@@ -44,11 +44,11 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
- let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,unwrap:(()=>void)|undefined,helps=0
+ let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,unwrap:(()=>void)|undefined,helps=0,quiet=0
  const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun,(1-.86*sky.wet)*clip((d.sun[0]-.5)*1.6)*(.24+.55*clip(1.05-d.from[1])))
- const palm=openHand(set.world),aid=helper(set.world),was={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3
+ const palm=openHand(set.world),aid=helper(set.world),was:{x:number,y:number,aim?:Aim}={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3
  // What has been heard already, so that nothing sounds twice.
  const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false}
  const shine=(h:Hour)=>{
@@ -176,9 +176,13 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   // What is on its way up to the nail has a hand on it, and the horse looks.
   prizes?.want(pointed==='won');if(prizes?.step(dt))hear?.knock(.30,.25,1)
   const moving=prizes&&prizes.fresh===0&&!prizes.hung&&prizes.middle;helps=clip(helps+(moving?dt/.22:-dt/.30));if(prizes?.middle)aid.hold(prizes.middle,helps,c)
-  const minded=pointed==='won'||moving?prizes?.middle&&{at:prizes.middle,kind:'won'}:pointed&&things?{at:things.middle(pointed),kind:pointed}:reading&&things?{at:things.slate(),kind:'slate'}:undefined
+  // If nobody touches it for a while the horse has a look at it, as horses do
+  // with everything that is new on their door. A tired one leaves it alone.
+  const door=guest?.mood.manner.door,may=prizes?.fresh&&pointed===was.aim&&pointed!=='won'&&!reading&&(!h.on||(meet?.state.off??9)>.7)&&(guest?.back?.tired??0)<.6&&(door==='comes'||door==='looks');quiet=may&&walked>1?quiet+dt:0;was.aim=pointed
+  const turn=quiet%13,tries=ease(clip((turn-5.2)/1.1))*(1-ease(clip((turn-8.6)/.9)));prizes?.tried(ease(clip((turn-6.4)/.5))*(1-ease(clip((turn-8.4)/.5))))
+  const minded=tries>.01&&prizes?.middle?{at:prizes.middle,kind:'won'}:pointed==='won'||moving?prizes?.middle&&{at:prizes.middle,kind:'won'}:pointed&&things?{at:things.middle(pointed),kind:pointed}:reading&&things?{at:things.slate(),kind:'slate'}:undefined
   if(meet&&horse){
-   for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(minded?{thing:minded}:{})}))
+   for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(minded?{thing:minded}:{}),...(tries>.01?{tries}:{})}))
    const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,shown,c)
    if(meet.state.shy>.9){others.startle();puss?.flee()}else if(meet.state.blew>.9)puss?.flee()
   }

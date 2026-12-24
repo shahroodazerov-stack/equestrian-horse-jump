@@ -205,7 +205,7 @@ function walkTo(i:number){
 function place(){
  if(!made||mode!=='box')return
  // Where the row at the foot begins, less the height of a label of two lines.
- const row=ui.querySelector('footer')?.getBoundingClientRect(),foot=row&&row.height?(row.top-52)/innerHeight:.9
+ const row=ui.querySelector('footer')?.getBoundingClientRect(),foot=row&&row.height?(row.top-62)/innerHeight:.9
  for(const k of [...hung,'slate','won'] as const){
   const e=ui.querySelector<HTMLElement>(`[data-hung=${k}]`),p=k==='slate'?made.slate():k==='won'?made.loose():made.spot(k);if(!e||!p)continue
   const w=Math.max(p.w,.03),top=p.y-Math.max(p.h,.05)/2,h=Math.max(.05,Math.min(Math.max(p.h,.05),foot-top)),out=p.x-w/2>.97||top>.95||p.x+w/2<.02

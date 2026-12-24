@@ -101,7 +101,7 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
  // Those on the ledge lean against the post with their tails over the edge.
  const lying=sewn.slice(0,fresh).map((s,i)=>{const g=new T.Group();g.add(shape([{s,at:[0,0,0],turn:0,phase:1.7*i}]));root.add(g);return {g,went:-1,i}})
  const from=(i:number):{p:P,r:P}=>({p:[ledge[0]-.105*i,ledge[1]+.048,ledge[2]+.004*i],r:[-.42,.10-.16*i,.30-.55*i]}),q0=new T.Quaternion(),q1=new T.Quaternion(),e=new T.Euler()
- let up=0,asked=false,began=-1,t=0,hit=0
+ let up=0,asked=false,began=-1,t=0,hit=0,lips=0
  const long=.95,apart=.42
  function lay(){
   for(const q of lying){
@@ -109,7 +109,7 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
    // Off the ledge, towards you, and in to the post. The last centimetre is the pin.
    const near=Math.sin(Math.PI*Math.min(1,s*1.08))*.16,press=s>.86?(1-(s-.86)/.14)*.020:.020*clip(s*4)
    q.g.position.set(mix(a.p[0],n.x,u),mix(a.p[1],n.y,u)+lift*(1-u),mix(a.p[2],post(q.i),u)+Math.max(0,near)+press+.012*lift/.03*(1-u))
-   q0.setFromEuler(e.set(a.r[0]+.25*up*(1-u),a.r[1],a.r[2]));const swing=s>=1?.16*Math.exp(-2.6*(t-began-q.i*apart-long))*Math.sin(11*(t-began-q.i*apart-long)):-.20*Math.sin(Math.PI*u);q1.setFromEuler(e.set(0,0,n.turn+swing));q.g.quaternion.copy(q0).slerp(q1,u)
+   q0.setFromEuler(e.set(a.r[0]+.25*up*(1-u)-.16*lips*(1-u),a.r[1]+.10*lips*Math.sin(t*5.3)*(1-u),a.r[2]+(q.i?.05:.20)*lips*Math.sin(t*7.9)*(1-u)));const swing=s>=1?.16*Math.exp(-2.6*(t-began-q.i*apart-long))*Math.sin(11*(t-began-q.i*apart-long)):-.20*Math.sin(Math.PI*u);q1.setFromEuler(e.set(0,0,n.turn+swing));q.g.quaternion.copy(q0).slerp(q1,u)
   }
  }
  lay()
@@ -119,6 +119,8 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
   get middle(){const g=lying[0]?.g;return g?b.root.localToWorld(g.position.clone()):undefined},half:[.10,.11] as [number,number],
   // One presses, and it goes up. True for each pin that has just gone in.
   hang(){if(began<0&&fresh)began=t},want(on:boolean){asked=on},
+  // A muzzle is at it, from 0 to 1.
+  tried(k:number){lips=began<0?k:0},
   step(dt:number){
    t+=dt;tick.value=t;up=clip(up+(asked&&began<0?dt:-dt)/.16);if(lying.length)lay()
    const done=began<0?0:lying.filter(q=>t-began-q.i*apart>=long*.95).length,now=done>hit;hit=done;return now

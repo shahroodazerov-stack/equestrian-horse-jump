@@ -19,7 +19,8 @@ const feel={
  smell:[1.7,3.4]              // seconds it smells an empty hand, the greedy one longer
 }
 // The hand on its way over the picture, and what it is pointing at.
-export type Offer={ray:T.Ray,on:boolean,speed:number,thing?:{at:T.Vector3,kind:string}}
+// `tries`: it has found the thing itself, and how far its lips are on the way there.
+export type Offer={ray:T.Ray,on:boolean,speed:number,thing?:{at:T.Vector3,kind:string},tries?:number}
 export type Meeting=ReturnType<typeof meeting>
 export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
  const calm=settle(6.5,13),willing={comes:1,looks:.82,waits:.45,turns:0}[m.door],lively=who.lively
@@ -70,6 +71,9 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
   // Towards the bucket it stretches a little, as if that would help.
   if(hope>.4&&s.near<.05){rest.lerp(o.thing!.at,.16*hope)}
   w.reach=rest.clone().lerp(spare.copy(hand).add(V(0,.02,0)),ease(s.near*1.15));w.near=Math.max(n0*(1-ease(s.near*1.4)),0)+ease(s.near)*(willing>.9?1:mix(.72,.96,willing))
+  // Something new lies on the door. It is not eaten, but one can find out. For
+  // that it goes back half a step, because the neck does not fold so short.
+  if(o.tries&&o.thing){const k=ease(o.tries);w.place=w.place!.clone().addScaledVector(b.out,-.42*k);w.reach!.lerp(spare.copy(o.thing.at).add(V(0,.055,0)),k);w.near=mix(w.near!,.94,k);w.lip=Math.max(w.lip??0,.62*k);w.flare=Math.max(w.flare??0,.5*k);w.level=mix(w.level??0,-.35,.6*k)}
   pose=l.pose(s.t,calm(dt,w));return pose
  }
  const u=(a:T.Vector3|undefined,c:T.Vector3,k:number)=>(a??c).clone().lerp(c,k)
