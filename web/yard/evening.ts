@@ -21,13 +21,14 @@ export const minutes:Record<Care,number>={ice:20,walk:40,peace:0}
 // Tomorrow against today, in points of energy and suppleness, and what the legs
 // and the trust get from it for good. Every line has its price: ice makes a back
 // cold, a walk takes strength, and whoever is left alone keeps what he has. A
-// hot horse walks its box if somebody is busy in it until ten.
+// hot horse walks its box if somebody is busy in it until ten, and has tight
+// muscles for it in the morning. tools/yard/felt.ts nights=1 rides all twelve.
 type Worth=[energy:number,supple:number,legs:number,trust:number]
 const worth:Record<Find,Record<Care,Worth>>={
  well:{ice:[-3,-3,3,0],walk:[-6,5,0,.4],peace:[5,0,1,.4]},
  leg:{ice:[-3,-2,8,.4],walk:[-6,-9,-5,0],peace:[4,-14,-3,0]},
  stiff:{ice:[-3,-15,1,0],walk:[-6,3,0,.4],peace:[5,-12,0,0]},
- hot:{ice:[-13,-4,2,-.5],walk:[-10,4,0,0],peace:[3,0,1,.6]}
+ hot:{ice:[-13,-8,2,-.5],walk:[-12,-5,0,0],peace:[0,2,1,.6]}
 }
 const right:Record<Find,Care>={well:'peace',leg:'ice',stiff:'walk',hot:'peace'}
 // The groom does what is right, as well as somebody can who has six of them.

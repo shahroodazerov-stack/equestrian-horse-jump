@@ -15,16 +15,19 @@ export const doneThis=(l:Life,at:Moment,did:Deed['did'])=>l.did?.[0]===at&&!!(l.
 const warm=(l:Life,by:number,most:number)=>by>0?by*clamp((most-l.trust)/(most-48),0,1.2)*(.75+temper(l,'friendly')/200):by*(1.2-temper(l,'friendly')/250)
 export const trusted=(l:Life,by:number,most=100)=>{l.trust=clamp(tenth(l.trust+warm(l,by,most)))}
 const learn=(l:Life,found:string[],key:string)=>{const i=l.likes.indexOf(key),k=l.fears.indexOf(key),bit=i>=0?i:k>=0?3+k:-1;if(bit>=0&&!(l.known>>bit&1)){l.known|=1<<bit;found.push(key)}}
+// The leg that somebody has to feel: the one that is hurt, the one with a sign, the
+// one that was warm at the last show. Without any of them each horse has its own.
+export const warmLeg=(l:Life):number=>{const own=[l.body.hurt?.[2],l.signs?.find(s=>s[0]==='heat')?.[2],l.eve?.[2]===1?l.eve[3]:undefined].find(k=>k!==undefined&&k>=0);return own??Math.floor((l.seed%4+4)%4)}
 const legs=['near hind','near fore','off hind','off fore']
 
 function groomed(l:Life,d:Groomed,at:Moment,said:Outcome['said'],found:string[]){
- const parts=Object.values(d.clean),share=clamp(parts.reduce((n,v)=>n+v,0)/7,0,1),b=l.body,sore=at<(b.hurt?.[1]??0)||b.legs<60
+ const parts=Object.values(d.clean),share=clamp(parts.reduce((n,v)=>n+v,0)/7,0,1),b=l.body,sore=at<(b.hurt?.[1]??0)||b.legs<60||!!l.signs?.some(s=>s[0]==='heat')
  b.dirt=tenth(clamp(b.dirt*(1-share*.92)));b.shine=tenth(clamp(b.shine+share*(8+8*d.lay)))
  let by=.5+1.5*share
  if(d.lay<.45){by-=1.6;said.push(['against'])}
  if(d.itched){by+=1.2;said.push(['itch',itchOf(l)]);learn(l,found,'scratch')}
  if((d.clean[tickleOf(l)]??0)>.15){by+=(d.gentle-.55)*2.6;said.push([d.gentle>.55?'gently':'tickle',tickleOf(l)])}
- if(d.felt&&sore)said.push(['heat',legs[b.hurt?.[2]??Math.floor((l.seed%4+4)%4)]])
+ if(d.felt&&sore)said.push(['heat',legs[warmLeg(l)]])
  else if(d.felt)said.push(['cold'])
  const feet=d.feet.filter(Boolean).length
  if(feet)by+=.12*feet

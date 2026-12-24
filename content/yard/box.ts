@@ -2,6 +2,7 @@
 // there. A groom writes down what the next groom has to know: a word and a number.
 import {counted,say,tr} from '../text'
 import {doneThis} from '../../web/yard/care'
+import {hooks} from '../../web/yard/hooks'
 import {ageOf,heat,knows,tempers,temper,type Life,type Moment} from '../../web/yard/life'
 import {sayLine,type Register} from '../../web/yard/pedigree'
 import {ills,troubleOf} from './health'
@@ -33,10 +34,12 @@ const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
 const list=(all:string[])=>upper(all.join(', '))
 export type Slate={name:string,about:string,blood:string,rows:[label:string,text:string,number:string][],found:[label:string,text:string][],standing:string,trust:number}
 export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,papers:Register={}):Slate{
- const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round
+ const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round,show=hooks.show?.(h as {id?:number},l)
  return {
   name:h.name,about:tr`${sex(h.sex)}, ${counted(h.age??ageOf(l,at),'year')}, ${whole(l.size)} cm`,blood:say(sayLine(l.sire,l.dam,papers)),
   rows:[
+   // Only in the week after a show.
+   ...(show?[[...show,''] as [string,string,string]]:[]),
    [tr`Feed`,scoops(l),''],
    [tr`Weight`,grade(b.weight,[[30,tr`Ribs show`],[42,tr`Light`],[58.1,tr`Good`],[70,tr`Heavy`],[101,tr`Too heavy`]]),String(whole(b.weight))],
    [tr`Legs`,b.hurt&&b.hurt[1]>at?tr`Rest, ${counted(b.hurt[1]-at,'week')}`:grade(b.legs,[[35,tr`Lame`],[60,tr`Warm`],[82,tr`Filled`],[101,tr`Cold`]]),String(whole(b.legs))],
