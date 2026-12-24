@@ -4,7 +4,7 @@ import type {Rig} from './photo-sky'
 import {landLight} from './light/places'
 import type {Species} from './groves'
 
-export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'|'lavandin'|'campo'|'window'|'heliconia'|'taro'|'fronds'
+export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'|'lavandin'|'campo'|'lupin'|'window'|'heliconia'|'taro'|'fronds'
 // Layers of the ground sheet, in the order of tools/assets/wildground.py.
 export const layer={turf:0,meadow:1,dry:2,leaves:3,litter:4,mossy:5,pebbles:6,sand:7,trail:8,moss:9,cliff:10,gravel:11}
 export type Biome={
@@ -30,7 +30,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x0f6e76,shallow:0x4fb3aa,clear:.72,rush:.9},
   woods:{...none,olive:['spruce0','spruce1','spruce2'],pine:['pine1','spruce3'],cypress:['spruce3','birch1+'],scrub:['bush0','bush2'],palm:['birch1+','birch2+','spruce4']},wood:[.020,.040,.014],
   dense:{near:.10,inside:.10,hills:.72,clear:16,shrubs:.06,size:15,mix:[.86,.08,.06]},
-  herbs:[['alpine',.42,1.08,0],['meadow',.34,1.05,0],['green',.26,.95,0],['fern',.26,.8,.8],['wild',.14,.9,.55]],
+  herbs:[['lupin',.46,1.20,0],['meadow',.42,1.05,0],['green',.30,.95,0],['fern',.26,.8,.8],['wild',.14,.9,.55]],
   canvas:0x7c2420,
   blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80,peaks:true},fence:'rail',stones:1.3,span:'timber'},
  jungle:{...landLight('jungle'),horizon:'gericino',murk:5,
@@ -81,7 +81,8 @@ export const biomes:Record<string,Biome>={
   herbs:[['heather',.74,1.02,0],['bracken',.36,1.04,.3],['rush',.12,1,0]],
   canvas:0x2d4840,
   blade:{tall:1,cover:.7,base:[.115,.125,.040],ripe:[.24,.185,.085]},drift:'pollen',mist:.6,village:'croft',style:'weald',stones:1.4,fence:'wall',span:'stone'},
- bluegrass:{...landLight('bluegrass'),horizon:'wellington',murk:2,
+ // The plate of Wellington has a radio mast in it that climbs thirty degrees into the sky. Low woods all round are right for the Bluegrass.
+ bluegrass:{...landLight('bluegrass'),horizon:'chantilly',murk:2,
   hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x5f8f36,pale:0x8ea34e,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.80,.86,.72],bare:.2,
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.55,rush:.05},
   woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple3+'],scrub:['bush0','small0']},wood:[.026,.044,.014],

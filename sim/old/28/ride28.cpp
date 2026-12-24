@@ -60,8 +60,6 @@ struct World{
  int early,wasGait,wasLead;float oldU,oldV,oldYaw;
  float hand[2],press[2],dull,met,given,said;            // the hands, how long each leg has pressed, how deaf that made him
  float rein,high,sat,heave,went,rose;                   // on their way: length of the reins, the seat; how the saddle moved
- float sent;                                            // seconds for which a firm leg out of the walk still counts
- float line;                                            // the way he looked when nobody asked for a turn any more
  float keeps;                                           // the work he goes on with by himself
  float hip,word;                                        // to which side the hip goes, and for how long the rider still asks
  float bent,firm,drive,side,offer;                      // the trained hands: turn, hand, leg, what they add for the way aside, and how much of a figure they ask
@@ -135,11 +133,7 @@ void carries(horse::Aids&a){
  const float both=.5f*(w.hand[0]+w.hand[1]),driven=w.press[0]>0&&w.press[1]>0?0.f:most(w.press[0],w.press[1])>0?.12f:1.f;
  // A hand that asks and a leg that does not: less. Nothing at all: back to his usual pace, slowly.
  w.keeps=clamp(w.keeps-dt*1.1f*driven*most(0,both-.14f)*(1+2.5f*most(0,-w.sat)),.05f,1.9f);
- // A trot that has become longer than he likes he takes back by himself, unless the legs go on.
- w.keeps=mix(w.keeps,horse::ease_[b.gait]*1.02f,dt*(.05f+(b.gait==2?.5f*most(0,b.speed-4.6f):0.f)));
- // A light leg makes the walk longer, and only a firm one is the word to trot.
- if(input.leg[0]>.6f&&input.leg[1]>.6f)w.sent=1.6f;else w.sent=most(0,w.sent-dt);
- if(b.gait==1&&w.sent<=0)w.keeps=least(w.keeps,.36f);
+ w.keeps=mix(w.keeps,horse::ease_[b.gait]*1.02f,dt*.05f);
  const float need=w.keeps-b.work+.04f,x=clamp(need/.19f,0,1.1f),u=x/(1-.5f*x);
  for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f)a.leg[i]=most(a.leg[i],u*45*b.rate/.13f);}
 }
@@ -229,9 +223,8 @@ void ride(){
  else{
   // The hands. Each rein is taken for itself, and a light contact is always there.
   const float sharp=1+.25f*settings[32],take[2]={clamp(input.collection-.5f*input.stride),clamp(input.collection+.5f*input.stride)};
-  for(int i=0;i<2;i++){w.hand[i]=follow(w.hand[i],take[i],take[i]>w.hand[i]?9.f:13.f);a.hand[i]=(b.gait==1?.002f:.010f)+.054f*w.hand[i]*sharp;} // in the walk the hand goes along with his nod
+  for(int i=0;i<2;i++){w.hand[i]=follow(w.hand[i],take[i],take[i]>w.hand[i]?9.f:13.f);a.hand[i]=.010f+.054f*w.hand[i]*sharp;}
   if(helps(1)){for(float&h:a.hand)h=most(h,.020f);if(b.speed>(b.gait>=3?5.6f:4.6f))for(float&h:a.hand)h=most(h,.040f);}
-  if(b.gait==1)a.rein-=.018f*(1-.7f*most(w.hand[0],w.hand[1]));
   pressing(a);carries(a);
   // Two legs that do the same drive. One that does more bends him or sends him aside, and it
   // lies behind the girth when he is asked to look the other way: that is travers and half-pass.
@@ -241,11 +234,7 @@ void ride(){
   s.spec=0;
  }
  // Turns that are ridden for the player: not while the legs send him to the side.
- // Asked for nothing, they keep him on the line that he is on.
- const bool on=turns()&&!helps(0)&&size(s.steer)<.012f&&size(input.leg[0]-input.leg[1])<.12f&&b.gait>0;
- if(!on)w.line=s.yaw+.35f*s.turn;
- const float straight=on?clamp(1.1f*(w.line-s.yaw),-.16f,.16f):0;
- if(turns()||helps(0))steers(a,s.steer+straight,helps(0)?size(w.side)<.05f:size(input.leg[0]-input.leg[1])<.12f);
+ if(turns()||helps(0))steers(a,s.steer,helps(0)?size(w.side)<.05f:size(input.leg[0]-input.leg[1])<.12f);
  hips(a);
  const bool halt=s.stands||(helps(0)&&s.target==0);
  if(halt){a.leg[0]=a.leg[1]=0;for(float&h:a.hand)h=most(h,b.gait>1?.060f:.045f);a.ahead=least(a.ahead,-.08f);w.keeps=.1f;}

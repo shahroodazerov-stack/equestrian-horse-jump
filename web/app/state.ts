@@ -75,6 +75,8 @@ export type State={
  byHand:boolean
  presentation:ReturnType<typeof firstView>|undefined
  opening:boolean
+ // He starts once more and knows the way in.
+ again:boolean
  openUntil:number
  primed:{course:Course,horse:number}|undefined
  tiredFrom:number
@@ -168,7 +170,7 @@ export const app:State={
  tickTime:0,
  byHand:false,
  presentation:undefined,
- opening:false,
+ opening:false,again:false,
  openUntil:0,
  primed:undefined,
  tiredFrom:0,

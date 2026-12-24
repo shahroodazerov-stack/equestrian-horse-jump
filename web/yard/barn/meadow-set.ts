@@ -58,7 +58,7 @@ export function outside({at,wet}:Hour,week:number,seed=0){
 // --- The land ---------------------------------------------------------------------------
 let land:Promise<HTMLImageElement>|undefined
 const plates=new Map<number,Promise<HTMLImageElement>>(),picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
-const loadSky=(id:number)=>{if(!plates.has(id))plates.set(id,picture(`./sky/${id}.webp`));return plates.get(id)!}
+export const loadSky=(id:number)=>{if(!plates.has(id))plates.set(id,picture(`./sky/${id}.webp`));return plates.get(id)!}
 export const loadMeadow=(plate:number)=>Promise.all([land??=picture('./stable/wood.webp'),loadSky(plate),loadWildGround(),loadTrees(field.trees.map(t=>t.name)),loadNear(field.trees.map(t=>t.name)),loadWilds(),loadCountry()])
 // How far away the land is that the photograph shows in this direction, in
 // metres. The wood stands close, the table mountain a mile off, though the air
@@ -139,6 +139,12 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  const {low,rich,software}=quality,o=outside(hour,week,seed),{rig}=o.sky,[wood,sky]=await loadMeadow(o.sky.plate)
  shareDiffuse();shareSun()
  const world=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.08,tall.far),view=broadcast(r,rich,low,!(software&&low)),clock={value:0},focus={value:V()}
+ // A graduated filter in front of the lens, as for every photograph into a white sky: the
+ // upper edge gets a quarter of the light, a third of the way down gets all of it.
+ const filter=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false,fog:false,
+  vertexShader:'varying float up;void main(){up=uv.y;gl_Position=vec4(position.xy,-1.,1.);}',
+  fragmentShader:'varying float up;void main(){float k=clamp((up-.66)/.24,0.,1.);gl_FragColor=vec4(.0,.0,.0,.76*k*k*(3.-2.*k));}'}))
+ filter.frustumCulled=false;filter.renderOrder=1e4;filter.castShadow=filter.receiveShadow=false;world.add(filter)
  // A closed sky has no bright part to turn to the sun.
  const a=asin(o.sun.y)/(PI/2),e=o.sky.source/90,plate:Plate={id:o.sky.plate,image:sky,azimuth:atan2(o.sun.z,o.sun.x),bias:o.kind==='grey'?0:(a/e-1)/(1-a)}
  const dome=new T.Mesh(new T.SphereGeometry(1,64,32),skyDome(plate,o.sun,rig));dome.name='Sky of the field';dome.scale.setScalar(300);dome.frustumCulled=false;dome.renderOrder=-30;dome.userData.horizon=true
@@ -178,7 +184,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
    c.addScaledVector(right,Math.round(p/snap)*snap-p).addScaledVector(up,Math.round(q/snap)*snap-q);sun.target.position.copy(c);sun.position.copy(c).addScaledVector(o.sun,75);sun.updateMatrixWorld();sun.target.updateMatrixWorld()
   },
   draw(shot:Partial<Shot>&{focus:number}){
-   camera.updateProjectionMatrix();camera.updateMatrixWorld();tiles(camera.position.x,camera.position.z);closeTrees(root,camera,low?0:30,low?0:3);dome.position.copy(camera.position)
+   filter.visible=camera.aspect>1.1;camera.updateProjectionMatrix();camera.updateMatrixWorld();tiles(camera.position.x,camera.position.z);closeTrees(root,camera,low?0:30,low?0:3);dome.position.copy(camera.position)
    const was=economy(low);try{view(world,camera,{aperture:.02,exposure:1,...shot})}finally{economy(was)}
   },
   async ready(){

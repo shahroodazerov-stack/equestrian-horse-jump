@@ -14,8 +14,10 @@ import {pages,shown} from '../../web/show/reading'
 import {rules,type Ctx} from './rules'
 
 // --- The table by itself -------------------------------------------------------
+// The country has a table of its own and shares a few lines with the ring.
+const every=[...new Set([...en.lines,...en.woods!])]
 const ids=new Set<string>(),texts=new Set<string>()
-for(const l of en.lines){
+for(const l of every){
  assert.ok(!ids.has(l.id),`Two lines are called ${l.id}`);ids.add(l.id)
  for(const p of l.text.split(' | ')){
   assert.ok(!/[!—–]|  |\bvery very\b/.test(p),`${l.id}: ${p}`)
@@ -30,6 +32,13 @@ for(const l of en.lines){
  for(const p of l.text.split(' | ')){const t=p.toLowerCase().replace(/[^a-z0-9{} ]/g,'');assert.ok(!texts.has(t),`Twice the same: ${l.id} ${p}`);texts.add(t)}
 }
 assert.ok(en.lines.length>=600)
+// Two short sentences of which the second turns the first round is how a slogan is
+// built. People at a microphone go on talking. A name, a number or one word may follow.
+{
+ const parts=every.flatMap(l=>l.text.split(' | ').map(t=>[l.id,t.replace(/\{(?!he|she|him|her|hers|his|himself|need|s\})[^}]*\}/gi,'#').split(/(?<=[.?])\s+/)] as const))
+ const turned=parts.filter(([,s])=>s.length===2&&!s.join().includes('#')&&s[0].split(' ').length<=7&&s[1].split(' ').length<=6&&s[1].split(' ').length>1)
+ assert.ok(turned.length<=parts.length*.02,`${turned.length} of ${parts.length} lines are two short sentences: ${turned.map(([id])=>id).join(' ')}`)
+}
 const mine=en.lines.filter(l=>l.voice==='caller').length/en.lines.length;assert.ok(mine>.52&&mine<.68,`Caller has ${mine}`)
 // A fact that is not known never lets a line through, and no slot stays open.
 assert.ok(!holds({plane:1},{})&&!holds({clean:true},{})&&holds({rank:[1,3]},{rank:2})&&!holds({rank:[1,3]},{rank:4})&&holds({nshape:['oxer','water']},{nshape:'water'}))

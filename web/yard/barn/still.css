@@ -1,8 +1,8 @@
-/* The barn before the barn is there: a photograph of the game, taken from where
-   you come in. It lies under the canvas, and the real picture grows out of it. */
+/* The barn before the horse is there. Who comes in from the sun sees nothing for a
+   moment, only where it is light: the photograph lies far out of focus and dark under
+   the canvas, so that nobody takes the box for an empty one, and the name stands on it. */
 #yard-still{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;opacity:1}
-#yard-still.early{filter:brightness(.90) saturate(.86) hue-rotate(6deg)}
-#yard-still.wet{filter:brightness(.78) saturate(.72)}
+#yard-still.wet{filter:brightness(.82) saturate(.7)}
 body.in-yard.yard-first canvas#arena{transition:opacity .75s cubic-bezier(.4,0,.4,1)}
 /* On the way to the box the names of the things wait until one can read them. */
 .yard.box .things{transition:opacity .6s}

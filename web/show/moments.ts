@@ -5,7 +5,7 @@
 // A Reader follows a ride tick by tick and only ever says what is already
 // known. Used live and on a stored ride, it gives the same list.
 import type {Course,Gate} from '../../content/courses'
-import {Happens,causes,type Cause,type Detail,type Jump as Leap} from '../../content/ride-events'
+import {Happens,St,causes,type Cause,type Detail,type Jump as Leap} from '../../content/ride-events'
 import {nearest,type RideEvent} from '../sim'
 import {label,len} from '../../content/courses'
 import {takeOff} from '../stride'
@@ -38,8 +38,9 @@ import {takeOff} from '../stride'
 // buck      after a fence
 // judged    one stride after a fence: what that jump was worth and why
 // empty     the horse has little left
+// broke     he has fallen out of canter, counted from the start line on
 export type Kind='start'|'approach'|'takeoff'|'rub'|'knock'|'rail'|'splash'|'clear'|'land'|'stop'|'clock'|'home'|'finish'|'out'
- |'look'|'spook'|'chip'|'long'|'runout'|'stumble'|'slip'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'judged'|'empty'
+ |'look'|'spook'|'chip'|'long'|'runout'|'stumble'|'slip'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'judged'|'empty'|'broke'
 const H=Happens
 const later:Record<number,Kind>={[H.Look]:'look',[H.Spook]:'spook',[H.Chip]:'chip',[H.LongSpot]:'long',[H.RunOut]:'runout',[H.Stumble]:'stumble',[H.Slip]:'slip',[H.StirrupLost]:'stirrup',[H.StirrupFound]:'found',[H.Unseated]:'unseated',[H.RiderFall]:'fall',[H.Buck]:'buck',[H.Jumped]:'judged',[H.Empty]:'empty'}
 export type {Cause}
@@ -70,6 +71,12 @@ export type Jump={
  // fore, `plane` 1 for the back rail of an oxer, `at` metres right of the middle.
  land:number,to:[number,number],peak:number,air:number,leg:number,plane:number,at:number
  touched:boolean,down:boolean,wet:boolean
+ // From version 26 on a pole is down when it has rolled out of its cups, and that can be
+ // half a second after the landing. `fell` is that tick, `rocks` says that
+ // it was not decided at the touch. Whoever reads a stored ride knows `down` too early.
+ fell?:number,rocks?:boolean
+ // He jumped it out of a trot.
+ trot?:boolean
  // Rides from revision 22 on say more, and `good` is what the jump was worth.
  report?:Partial<Report>,good?:number
 }
@@ -118,6 +125,7 @@ export class Reader{
  private readonly station:Float64Array
  private feet=new Float32Array(16)
  private ready=false
+ private slow=0;private cantered=false;private halts=0
  private readonly efforts:number[]
  constructor(readonly c:Course){
   this.efforts=c.g.flatMap((g,i)=>g.k&&!g.alt?[i]:[])
@@ -154,20 +162,28 @@ export class Reader{
      room:this.from?this.room:0,strides:this.from?Math.round(this.strides):0,walked:prev?walk(len(this.c.g[prev.gate].p,g.p)-this.c.g[prev.gate].l):0,related,
      turn:this.turn*deg,radius:this.radius,straight:this.straight,
      lift:s[0],speed:s[4],balance:s[11],aid:this.aid,danger:s[44],spot:e.value-takeOff(g,s[4],align),offset:s[22],angle:Math.acos(Math.min(1,align))*deg,
-     ...(e.jump?{report:e.jump}:{}),from:[s[1],s[2]],land:0,to:[s[1],s[2]],peak:0,air:Infinity,leg:-1,plane:0,at:0,touched:false,down:false,wet:false}
+     ...(s[6]<3?{trot:true}:{}),...(e.jump?{report:e.jump}:{}),from:[s[1],s[2]],land:0,to:[s[1],s[2]],peak:0,air:Infinity,leg:-1,plane:0,at:0,touched:false,down:false,wet:false}
     this.jumps.push(this.jump);this.told=e.index;this.say('takeoff',s,e.index);break
    }
    case H.Rattle:{
     const down=s[64+e.index]===(e.plane?e.tick:-e.tick)
-    if(this.jump){this.jump.touched=true;if(down)this.jump.down=true}
+    if(this.jump){this.jump.touched=true;if(down){this.jump.down=true;this.jump.fell=s[0]}else if(s[St.Aids]>1)this.jump.rocks=true}
     this.say(down?'knock':'rub',s,e.index,{value:e.value});break
    }
-   case H.Rail:{this.faults+=e.value;const jump=this.jumps.filter(j=>j.gate===e.index).at(-1);this.say('rail',s,e.index,{value:e.value,...(jump?{jump}:{})});break}
+   case H.Rail:{
+    this.faults+=e.value;const jump=this.jumps.filter(j=>j.gate===e.index).at(-1)
+    if(jump&&!jump.down){
+     jump.down=jump.touched=true;jump.fell=s[0]
+     if(e.limb>=0){jump.leg=e.limb;jump.plane=Math.max(0,e.plane)}
+     this.say('knock',s,e.index,{value:e.value,jump})
+    }
+    this.say('rail',s,e.index,{value:e.value,...(jump?{jump}:{})});break
+   }
    case H.Water:this.faults+=e.value;if(this.jump)this.jump.wet=true;this.say('splash',s,e.index,{value:e.value});break
    case H.Refusal:this.stops++;this.faults+=e.value;this.jump=undefined;this.told=-1;this.say('stop',s,e.index,{value:e.value,...(e.side===undefined?{}:{side:e.side}),...(e.cause===undefined?{}:{cause:causes[e.cause]??'none'}),...(e.decision?{why:e.decision}:{})});this.again(s);break
    case H.Landing:{
     const j=this.jump;if(!j)break
-    j.land=s[0];j.to=[s[1],s[2]]
+    this.halts=this.stops;j.land=s[0];j.to=[s[1],s[2]]
     this.say(j.down||j.wet?'land':'clear',s,e.index)
     this.again(s);break
    }
@@ -210,6 +226,11 @@ export class Reader{
    this.told=i;this.jump=undefined
    this.say('approach',s,i,{room:Math.max(0,s[21]-takeOff(c.g[i],Math.max(3,s[4])))})
   }
+  // A third of a second without canter. After a stop he may trot until he has jumped, out in
+  // the country he always may, and nobody who has fallen off is told that the horse trots.
+  this.slow=s[19]>=0||s[6]>=3?0:this.slow+1
+  if(s[19]<0&&s[6]>=3)this.cantered=true
+  if(this.slow===40&&this.cantered&&this.stops===this.halts&&!c.land&&!s[St.Down]){this.cantered=false;this.say('broke',s,s[24],{...(s[St.Tank]&&s[St.Tank]<.3?{cause:'tired'}:{})})}
   if(!this.homeward&&s[24]===this.efforts.at(-1)&&s[19]<0){this.homeward=true;this.jump=undefined;this.say('home',s,s[24])}
   // Past half way, and an even pace from here no longer reaches the time.
   if(!this.warned&&s[19]<0&&s[30]>=this.efforts.length*.5&&this.behind(s)>.6){this.warned=true;this.say('clock',s,s[24],{value:this.behind(s)})}

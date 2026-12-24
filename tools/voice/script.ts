@@ -10,24 +10,35 @@ import {bare,crumbs,from,isValue,pieces,to} from '../../web/show/voice/pieces'
 import {nth,number} from '../../web/show/lines/en/words'
 import {nations,horseNames} from '../../content/people'
 import {coursesAt,stops} from '../../content/circuit'
+import {jumpName,lands,trails} from '../../content/country'
 import {grandPrix,rest} from '../../tests/show/gp'
+import {trail} from '../../tests/show/trails'
 import {upset} from '../../tests/show/upset'
+import {fromTrail} from '../../web/show/from-trail'
 import type {Situation} from '../../web/show/situation'
+import {inWeek} from '../../content/season-plan'
 import {pairs} from '../../web/competition'
-import {roster} from '../../web/show'
+import {classes} from '../../web/contest'
+import {field,roster} from '../../web/show'
+import {nattergal} from '../../web/rivals'
 import {people as story} from '../../content/story/people'
 import {horses} from '../../content/horses'
+import {classOf} from '../../web/show/ring/classes'
 import {lines as ring,type Call} from '../../web/show/ring/lines'
 import type {Voice} from '../../web/show/voice/shelf'
-import {calls,fileOf,moments,people,plain} from './studio'
+import {script as trainer} from '../../web/show/trainer/words'
+import {calls,fileOf,moments,people,plain,rail} from './studio'
 
 export type Row={file:string,voice:Voice,kind:'line'|'phrase'|'number'|'name',group:string,text:string,read:string,when:string,how:string,energy:number,room:number,n:number,after?:string,
  // A piece of a sentence: what is spoken before it, the piece, and what follows.
  say?:[before:string,piece:string,after:string]}
 const [out,times='2',before]=process.argv.slice(2),turn=(l:Line,i:number):Voice=>i%2?l.voice==='caller'?'expert':'caller':l.voice
-const heard:Record<Voice,Map<string,number>>={caller:new Map(),expert:new Map(),ring:new Map()}
+const heard:Record<Voice,Map<string,number>>={caller:new Map(),expert:new Map(),ring:new Map(),trainer:new Map()}
 const tongue:Tongue={...en,spoken:(_,p)=>seconds(p.join(' '),en.pace)}
 let sentences=0,rides=0
+const count=(said:readonly {voice:'caller'|'expert',text:string,pieces?:readonly string[]}[])=>{rides++;for(const s of said){sentences++;for(const p of s.pieces??[s.text])heard[s.voice].set(p,(heard[s.voice].get(p)??0)+1)}}
+// Now and then a round that is placed later: a team, a final, one phase after the other.
+const later=[['nations',1],['phases',1],['final',2],['championship',1],['championship',2],['bars',2],['nations',2],['final',1],['championship',3]] as const
 // Counting takes a quarter of an hour. An earlier script can lend its numbers.
 if(before){const b=JSON.parse(readFileSync(before,'utf8')) as {rides:number,sentences:number,rows:Row[]};rides=b.rides;sentences=b.sentences;for(const r of b.rows)if(r.n)heard[r.voice].set(r.text,r.n)}
 for(const [k,site] of [...stops.keys()].entries())for(let q=0;q<+times;q++){
@@ -36,11 +47,16 @@ for(const [k,site] of [...stops.keys()].entries())for(let q=0;q<+times;q++){
   memory=nextClass(memory)
   for(const [i,r] of cls.rounds.entries()){
    if(i%3===0)memory=nextClass(memory)
-   const stage=r.sit.class.stage==='jumpoff'?'jumpoff':i%2?'only':'first',sit:Situation={...r.sit,class:{...r.sit.class,stage},rider:{...r.sit.rider,name:pairs[i%3].name,you:true,pronoun:'they'},horse:{...r.sit.horse,name:pairs[i%3].horse,sex:i%2?'mare':'gelding'}}
-   rides++;for(const s of comment(tongue,r.course,sit,i*1000+r.seed,r.reader.moments,memory,9,rest(sit)).said){sentences++;for(const p of s.pieces??[s.text])heard[s.voice].set(p,(heard[s.voice].get(p)??0)+1)}
+   const [kind,part]=later[(i+k)%later.length],stage=r.sit.class.stage==='jumpoff'?'jumpoff':i%6===4?'second':i%2?'only':'first',sit:Situation={...r.sit,class:{...r.sit.class,stage,...(stage==='second'?{kind,part,placed:false as const}:{})},rider:{...r.sit.rider,name:pairs[i%3].name,you:true,pronoun:'they'},horse:{...r.sit.horse,name:pairs[i%3].horse,sex:i%2?'mare':'gelding'}}
+   count(comment(tongue,r.course,sit,i*1000+r.seed,r.reader.moments,memory,9,rest(sit)).said)
   }
  }
 }
+// Across the country everybody rides alone, now the short way and now the long one.
+for(let q=0;q<+times*3;q++){let memory:Memory|undefined;for(const [k,c] of trails.entries()){
+ const {reader}=trail(c.land!,(q+k)%4?'good':'beginner',!!(q%2),q*31+k,(q+k)%3?'bold':'plain'),you=pairs[(q+k)%3];memory=nextClass(memory)
+ count(comment(tongue,c,fromTrail(c,k%3,{name:you.name,team:you.team,horse:you.horse},field(c,k%3,1))!,q*977+k,reader.moments,memory,5,10).said)
+}}
 const rows:Row[]=[],told=new Set<string>(),names=new Set<string>()
 const add=(voice:Voice,kind:Row['kind'],group:string,file:string,text:string,read=text,after?:string,say?:Row['say'],[when,how,energy]=moments[group]??['','',2])=>{
  if(told.has(voice+text))return
@@ -53,7 +69,8 @@ const add=(voice:Voice,kind:Row['kind'],group:string,file:string,text:string,rea
 const like:Record<string,string>={rider:'Elena Vardis',last:'Vardis',horse:'Thalia',leader:'Heller',prev:'Delcourt',country:'Italy',city:'Aachen',lastCity:'Rome',venue:'Hickstead',cls:'the Olive Crown',metres:'1.60 m',time:'68.42',leadT:'41.07',firstT:'70.15',limit:'82',rank:'12th',place:'4th',nshape:'oxer',tshape:'double'}
 const example=(t:string)=>bare(t).replace(/#(\w+?)(?:_(\w+))?(?![A-Za-z_])/g,(_,k:string,form?:string)=>like[k]??(form==='th'?'5th':form==='gap'?'1.4 seconds':/^(at|nat|railat|downat|worst|worst2|closelabel|water)$/i.test(k)?'7A':/^ats$/i.test(k)?'4, 7A and 9':'5'))
 // Sentences and phrases, in the order of the table.
-for(const l of en.lines){
+const table=new Set(en.lines.map(l=>l.id))
+for(const l of [...en.lines,...en.woods!.filter(l=>!table.has(l.id))]){
  // Whatever is said of a stallion is never said of a mare.
  const kind=l.when.sex as string|string[]|undefined,only=kind===undefined?undefined:[kind].flat().includes('mare')?'mare':'gelding' as const
  const parts=l.text.split(' | ')
@@ -76,6 +93,10 @@ for(const l of en.lines){
 // and once with the voice down. A number is there whether or not it came up, a name
 // only if this voice says names of that kind at all.
 const known=[...pairs,...roster,...(['halvard','luana','valentin'] as const).map(k=>story[k])].map(p=>p.name),words=(t:string)=>t.split(' '),unique=(l:string[])=>[...new Set(l)],land=Object.values(nations)
+// Every horse: yours, those of the riders who come to every single class, the one of Halvard Nesset, and the others.
+const stud=unique([...horses.map(h=>h.name),...roster.map(q=>q.horse),nattergal,...horseNames])
+// The classes of a career, but not the rides across the country: those go by their town.
+const career=[0,1,2,3].flatMap(y=>[...Array(53).keys()].flatMap(w=>inWeek(y,w))).flatMap(s=>classes(s)).filter(k=>k.kind!=='ride'&&k.kind!=='combined').map(k=>k.name)
 const lists:[title:string,kind:Row['kind'],values:string[]][]=[
  ['number','number',[...Array(101).keys(),200,300,400,500,600].map(String)],
  ['fence','number',[...Array(15).keys()].flatMap(i=>['A','B','C'].map(x=>i+1+x))],
@@ -85,11 +106,12 @@ const lists:[title:string,kind:Row['kind'],values:string[]][]=[
  ['tenths','number',[...Array(10).keys()].map(i=>`.${i} seconds`)],
  ['family name','name',unique([...known.flatMap(n=>words(n).slice(1)),...land.flatMap(n=>words(n.last))])],
  ['first name','name',pairs.map(p=>words(p.name)[0])],
- ['horse','name',unique([...horses.map(h=>h.name),...horseNames].flatMap(words))],
+ ['horse','name',unique(stud.flatMap(words))],
  ['country','name',land.map(n=>n.country)],
- ['town','name',unique(stops.map(s=>s.city))],
- ['venue','name',unique(stops.map(s=>s.name))],
- ['class','name',unique(stops.flatMap((_,i)=>coursesAt(i).map(c=>/^the /i.test(c.name)?c.name:'the '+c.name)))],
+ ['town','name',unique([...stops,...lands].map(s=>s.city))],
+ ['venue','name',unique([...stops,...lands].map(s=>s.name))],
+ ['fence in the country','name',unique(trails.flatMap(c=>c.g.flatMap(g=>g.k?['the '+jumpName(c,g).replace(/^The /,'')]:[])))],
+ ['class','name',unique([...stops.flatMap((_,i)=>coursesAt(i).map(c=>c.name)),...career].flatMap(n=>classOf(n)??[]))],
  ['kind of fence','name',['vertical','oxer','double','treble','water','wall']]]
 const parts=['100 and …','200 and …','300 and …','400 and …','500 and …','600 and …','And …','0 …','… of a second,','… of a second.','… centimetres,','… centimetres.','… metres,','… metres.']
 const whole=(p:string)=>p.endsWith('…')?p.replace('…','7.'):p.startsWith('…')?(/second/.test(p)?'Two tenths':/centimetre\b/.test(p)?'1':'5')+p.slice(1):p
@@ -112,7 +134,7 @@ for(const voice of ['caller','expert'] as const){
 const drop=(e:string)=>e==='.'?'down':'up',span=(a:number,b:number)=>[...Array(b-a+1).keys()].map(i=>String(a+i))
 const riders=[...known,...land.flatMap(n=>[...words(n.first).map(f=>f+' Heller'),...words(n.last).map(l=>'Clara '+l)])]
 const every:Record<string,[title:string,values:string[],before:string]>={
- country:['country',land.map(n=>n.country),'In third place, for'],rider:['',riders,'For Italy,'],horse:['horse',unique([...horses.map(h=>h.name),...horseNames]),'Riding'],
+ country:['country',land.map(n=>n.country),'In third place, for'],rider:['',riders,'For Italy,'],horse:['horse',stud,'Riding'],
  city:['town',unique(stops.map(s=>s.city)),'Welcome to'],cls:['class',lists.find(l=>l[0]==='class')![2],'The winner of'],
  time:['number',[...span(20,120).map(n=>n+'.00'),...span(0,99).map(h=>'68.'+h.padStart(2,'0'))],'The time,'],faults:['number',span(2,60),''],efforts:['number',span(6,20),'It is'],limit:['number',span(40,120),'It is']}
 const wanted=new Map<string,number>(),low=(t:string)=>t[0].toLowerCase()+t.slice(1)
@@ -139,6 +161,11 @@ for(const [k,often] of wanted){
   }
  }
 }
+// The trainer has whole sentences only. A first career hears nearly all of them.
+for(const {text,on,now} of trainer()){
+ const kind=now?'now':/^[a-z-]+\d*$/.test(on)?'after':'ride';heard.trainer.set(text,kind==='after'?10:30)
+ add('trainer','line',kind,`${people.trainer}_${kind}_${plain(text).split('-').slice(0,7).join('-')}`,text,text,undefined,undefined,rail[kind])
+}
 writeFileSync(out,JSON.stringify({rides,sentences,rows})+'\n')
-const count=(v:Voice,k:Row['kind'])=>rows.filter(r=>r.voice===v&&r.kind===k)
-for(const v of ['caller','expert','ring'] as const)console.error(people[v],(['line','phrase','number','name'] as const).map(k=>`${count(v,k).length} ${k}s (${count(v,k).filter(r=>r.n).length} heard)`).join(', '))
+const some=(v:Voice,k:Row['kind'])=>rows.filter(r=>r.voice===v&&r.kind===k)
+for(const v of ['caller','expert','ring','trainer'] as const)console.error(people[v],(['line','phrase','number','name'] as const).map(k=>`${some(v,k).length} ${k}s (${some(v,k).filter(r=>r.n).length} heard)`).join(', '))

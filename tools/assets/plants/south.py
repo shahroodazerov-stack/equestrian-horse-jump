@@ -1,6 +1,6 @@
-"""Herbs of two warm countries. The Alban hills: lavender stem by stem, poppies
-and cornflowers. The Atlantic forest: leaves with windows, lobster claws,
-taro and long ferns.
+"""Herbs drawn by hand. The Alban hills: lavender stem by stem, poppies and
+cornflowers. The Atlantic forest: leaves with windows, lobster claws, taro and
+long ferns. The valleys of Montana: silky lupin.
 
     python3 -I south.py FLORA
 
@@ -19,7 +19,8 @@ from park import G, S, Pen, strip, tau
 from trees import srgb, turn, unit
 
 CELL = {'spike0': (0, 0, 64, 512), 'spike1': (64, 0, 64, 512), 'spike2': (128, 0, 64, 512), 'bunch': (192, 0, 256, 256), 'sage': (192, 256, 256, 256), 'window': (448, 0, 256, 256), 'window1': (704, 0, 256, 256), 'taro': (448, 256, 192, 256), 'claw': (640, 256, 128, 256), 'cup': (768, 256, 128, 128), 'open': (896, 256, 128, 128), 'corn': (768, 384, 128, 128), 'cornside': (896, 384, 128, 128),
-        'paddle0': (0, 512, 128, 512), 'paddle1': (128, 512, 128, 512), 'frond0': (256, 512, 192, 512), 'frond1': (448, 512, 192, 512), 'stalks': (640, 512, 128, 512), 'reed': (960, 0, 64, 256)}
+        'paddle0': (0, 512, 128, 512), 'paddle1': (128, 512, 128, 512), 'frond0': (256, 512, 192, 512), 'frond1': (448, 512, 192, 512), 'stalks': (640, 512, 128, 512), 'reed': (960, 0, 64, 256),
+        'lupin0': (768, 512, 64, 256), 'lupin1': (832, 512, 64, 256), 'lupin2': (896, 512, 64, 256), 'lupin3': (960, 512, 64, 256), 'silk': (768, 768, 256, 256)}
 park.CELL = CELL
 grey, bloom, deep = np.array([.145, .175, .100]), np.array([.250, .155, .500]), np.array([.105, .058, .235])
 
@@ -106,7 +107,7 @@ def frond(seed):
 
 def flower(kind, seed):
     """A poppy from above and from the side, a cornflower from above and from the side."""
-    p = Pen(128, 128, seed); r = p.r; red, blue = np.array([.60, .030, .012]), np.array([.060, .085, .56])
+    p = Pen(128, 128, seed); r = p.r; red, blue = np.array([.50, .046, .026]), np.array([.095, .125, .47])
     if kind == 'open':
         for i in range(4): a = i * tau / 4 + r.normal() * .1; [p.d.polygon(p.at([[0, 1]] + [[(.55 + .40 * np.cos(u * .9)) * np.sin(a + u) * 1.0, 1 + (.55 + .40 * np.cos(u * .9)) * np.cos(a + u)] for u in np.linspace(-1.0, 1.0, 13)]), fill=p.ink(red * (1.15 if i % 2 else .80), .04))]
         for i in range(46): a = r.random() * tau; q = r.uniform(.12, .30); x, y = p.at([q * np.cos(a), 1 + q * np.sin(a)])[0]; p.d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=p.ink([.014, .010, .014]))
@@ -130,13 +131,44 @@ def stalks(seed):
     x, y = p.at([.5, 4.6])[0]; p.d.ellipse([x - 12, y - 18, x + 12, y + 18], fill=p.ink(g * .8)); return p.done()
 
 
+def lupin(seed, open_):
+    """Lupinus sericeus: a loose spike of pea flowers in whorls. The lowest are over and brown, those in the
+    middle stand open with a pale patch on the banner, the top is still grey bud. open_ says how far it has come."""
+    p = Pen(64, 256, seed); r = p.r; H = 7.7; g = np.array([.150, .172, .108]); blue, pale, white, brown = [np.array(c) for c in ([.112, .104, .330], [.265, .258, .515], [.560, .545, .600], [.165, .118, .080])]
+    lean = r.uniform(-.25, .25); X = lambda y: lean * (y / H) ** 2; foot = r.uniform(3.0, 3.6); p.line([[X(y), y] for y in np.linspace(0, H - .3, 9)], g, .15)
+    n = r.integers(13, 17)
+    for i in range(n):                                                   # from the foot to the tip, the later ones lie on top
+        t = i / (n - 1); y = foot + (H - foot - .25) * t ** .92; late = np.clip((open_ - t) / .30, 0, 1); bud = np.clip((t - open_ - .18) / .25, 0, 1); wide = .66 * (1 - .74 * t ** 1.5); size = .36 * (1 - .46 * t)
+        for j in r.permutation(5):
+            u = (j - 2) / 2 + r.normal() * .10; c = np.array([X(y) + u * wide, y + .12 * (1 - abs(u)) + r.normal() * .05]); q = np.sign(u) or 1.; f = r.uniform(.78, 1.20) * (1.06 - .20 * abs(u))
+            if r.random() < .13: continue                                # one that fell, or never opened
+            if late > .75 and r.random() < .80:                          # over: a dry rag or a small silky pod
+                a = np.array([q * .75, .55]); p.leaf(c - a * .05, a, size * 1.5, .19, (g * 1.25 if r.random() < .5 else brown) * f, None, 0, .7, .2); continue
+            if bud > .5: p.leaf(c - [u * .12, .22], [u * .55, 1], size * 2.0, size * 1.25, (np.array([.205, .222, .215]) * bud + blue * 1.3 * (1 - bud) * .8) * f); continue
+            fade = .55 * late; body = blue * (1 - fade) + np.array([.150, .080, .165]) * fade; x, y_ = p.at(c)[0]; k = p.k * size
+            p.line([[X(y), y - .10], c], g * .9, .04)
+            # Wings below, the banner behind and above them, bent back, its middle white and later wine red.
+            p.d.ellipse([x - k * .66, y_ - k * .25, x + k * .66, y_ + k * .62], fill=p.ink(body * f, .08)); p.d.ellipse([x - k * .56, y_ - k * .92, x + k * .56, y_ + k * .16], fill=p.ink((pale * (1 - fade) + body * fade) * f, .08))
+            p.d.ellipse([x - k * .24, y_ - k * .66, x + k * .24, y_ - k * .06], fill=p.ink((white * (1 - late) + np.array([.30, .12, .22]) * late) * f, .06))
+    return p.done()
+
+
+def silk(seed):
+    """The leaves of a lupin: seven to nine narrow fingers from one point, grey with silky hair, held at all heights."""
+    p = Pen(256, 256, seed); r = p.r; g = np.array([.118, .150, .078])
+    for i in range(34):
+        x = r.normal() * .34; y = r.uniform(.25, 1.45) * (1 - .35 * abs(x)); c = np.array([x * 1.25, y]); p.line([[x * .30, 0], [x * .8, y * .55], c], g * r.uniform(.6, .9), .016); m = r.integers(7, 10); a0 = r.normal() * .5; squash = r.uniform(.45, .95); f = r.uniform(.55, 1.25)
+        for j in range(m): a = a0 + (j / (m - 1) - .5) * 4.6; d = np.array([np.sin(a), np.cos(a) * squash]); p.leaf(c, d, r.uniform(.24, .34) * np.hypot(*d), .062, g * f * (1.15 if np.cos(a) > 0 else .85), None, 0, .62, .10)
+    return p.done()
+
+
 def reed(seed):
     p = Pen(64, 256, seed); p.line([[0, 0], [0, 7.9]], [.115, .160, .040], .5); p.line([[-.12, 0], [-.12, 7.9]], [.16, .22, .055], .16); return p.done()
 
 
 def sheet(flora):
     s = np.zeros((S, S, 4), 'f4'); s[..., :3] = .1
-    art = {f'spike{i}': spike(20 + i) for i in range(3)} | dict(bunch=bunch(31), sage=sage(32), window=window(33), window1=window(36), taro=taro(34), claw=claw(35), paddle0=paddle(37), paddle1=paddle(38), frond0=frond(39), frond1=frond(40), stalks=stalks(41), reed=reed(42)) | {k: flower(k, 50 + i) for i, k in enumerate(('open', 'cup', 'corn', 'cornside'))}
+    art = {f'spike{i}': spike(20 + i) for i in range(3)} | dict(bunch=bunch(31), sage=sage(32), window=window(33), window1=window(36), taro=taro(34), claw=claw(35), paddle0=paddle(37), paddle1=paddle(38), frond0=frond(39), frond1=frond(40), stalks=stalks(41), reed=reed(42), silk=silk(43)) | {f'lupin{i}': lupin(60 + i, o) for i, o in enumerate((.10, .34, .62, .22))} | {k: flower(k, 50 + i) for i, k in enumerate(('open', 'cup', 'corn', 'cornside'))}
     for n, t in art.items(): x, y = CELL[n][:2]; i = distance_transform_edt(t[..., 3] < .5, return_distances=False, return_indices=True); h, w = t.shape[:2]; s[y:y + h, x:x + w, :3] = t[..., :3][i[0], i[1]]; s[y:y + h, x:x + w, 3] = t[..., 3]
     Image.fromarray(grow.im8(np.dstack([srgb(np.clip(s[..., :3], 0, 1)), s[..., 3]])), 'RGBA').save(flora + '/south.webp', quality=82, method=6, alpha_quality=70, exact=True)
 
@@ -146,7 +178,7 @@ def face(b, at, yaw, tilt, name, w):
     x, y, cw, ch = CELL[name]; q = np.array([[[-.5, 0, -.5], [.5, 0, -.5]], [[-.5, 0, .5], [.5, 0, .5]]]) * w; R = turn(yaw, tilt); b.grid(q @ R.T + at, np.array([[[x + 1, y + 1], [x + cw - 1, y + 1]], [[x + 1, y + ch - 1], [x + cw - 1, y + ch - 1]]]) / S, sway=1.)
 
 
-KINDS = ['lavandin', 'campo', 'window', 'heliconia', 'taro', 'fronds']
+KINDS = ['lavandin', 'campo', 'window', 'heliconia', 'taro', 'fronds', 'lupin']
 
 
 def build(kind, level):
@@ -173,6 +205,10 @@ def build(kind, level):
         for i in range(f(3, 3, 2)): a = i * 2.2 + .6; at = ring(i, 3, .22); rise = r.uniform(.75, 1.20); top = at * [1.5, 1, 1.5] + [0, rise, 0]; [stem(at, top, .009) for _ in range(level < 2)]; strip(b, top - [0, .02, 0], -a, 'claw', r.uniform(.36, .50), .21, (0, r.uniform(.1, .4)), 1, cross=level == 0)
     if kind == 'fronds':
         for i in range(f(11, 8, 5)): a = i * G; strip(b, ring(i, 11, .09), -a + r.normal() * .2, f'frond{i % 2}', r.uniform(.75, 1.25), r.uniform(.26, .36) * f(1, 1.05, 1.15), (r.uniform(.15, .55), r.uniform(1.5, 2.3)), f(5, 3, 2), f(.25, .2, 0))
+    if kind == 'lupin':                                                  # some stand alone, some bring ten spikes out of one crown
+        n = f(9, 7, 4)
+        for i in range(f(5, 4, 2)): a = i * (G if level < 2 else np.pi / 2); strip(b, ring(i, 5, .10 if level < 2 else 0.) - [0, .02, 0], -a, 'silk', r.uniform(.26, .38), f(.30, .34, .44), (r.uniform(.0, .2), r.uniform(.2, .6)), f(2, 1, 1))
+        for i in range(n): a = i * G; q = np.sqrt((i + .5) / n); strip(b, ring(i, n, .19) + [0, .015, 0], r.uniform(0, tau), 'lupin%d' % [0, 1, 3, 1, 2, 0, 1, 3, 2][i], r.uniform(.30, .54) * (1.06 - .26 * q), f(.072, .078, .105), (r.uniform(-.05, .10), r.uniform(.02, .34) * (.4 + q)), f(2, 1, 1), cross=level < 2)
     for i in range(len(b.C)): b.C[i][:, 3] = np.clip(b.P[i][:, 1] / .9, 0, 1) ** .8
     return b
 

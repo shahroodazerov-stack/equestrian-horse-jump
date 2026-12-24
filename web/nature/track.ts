@@ -22,11 +22,11 @@ export function treads(){
  for(let i=0;i<460;i++){
   // A shoe is 13 cm long. The toe digs deepest and throws a clod out behind
   // it; the edge crumbles, and later horses tread most of it shut again.
-  const cx=q()*n,cy=q()*n,a=q()*6.28,ca=Math.cos(a),sa=Math.sin(a),old=1-i/460*.9,r=px*(.058+.012*q()),deep=(.10+.30*q()*q())*(1.15-.6*old),R=Math.ceil(r*1.9),slip=1+.7*q()*q(),soft=2.2+5*(1-old),clod=q()*6.28,X0=Math.floor(cx),Y0=Math.floor(cy)
+  const cx=q()*n,cy=q()*n,a=q()*6.28,ca=Math.cos(a),sa=Math.sin(a),old=1-i/460*.9,r=px*(.046+.030*q()),deep=(.06+.36*q()*q())*(1.15-.6*old),R=Math.ceil(r*1.9),slip=1+1.5*q()*q(),soft=2.2+5*(1-old),clod=q()*6.28,X0=Math.floor(cx),Y0=Math.floor(cy)
   for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){
-   const k=(Y0+y&m)*n+(X0+x&m),torn=(rough[(k*7+i*977)%(n*n)]-.62)*.25+(rough[k]-.62)*1.9,u=(x*ca+y*sa)/r/slip,v=(y*ca-x*sa)/r/.92,d=Math.hypot(u,v)+torn
+   const k=(Y0+y&m)*n+(X0+x&m),torn=(rough[(k*7+i*977)%(n*n)]-.62)*.25+(rough[k]-.62)*3.6,u=(x*ca+y*sa)/r/slip,v=(y*ca-x*sa)/r/.92,d=Math.hypot(u,v)+torn
    if(d<1.1){const in_=clip((1.06-d)*soft),wall=clip((d-.62)*4)*clip((1.02-d)*7)*clip((u+.9)*2);h[k]=h[k]*(1-in_*.86)+in_*.86*(.585-deep*(.62+.38*u)+(rough[k]-.62)*.65)-wall*deep*.22}
-   else if(d<1.8)h[k]+=deep*.55*clip((1.8-d)*1.5)*clip((d-1.02)*5)*clip(.5+.8*Math.cos(Math.atan2(v,u)-clod)+torn*2)
+   else if(d<1.8)h[k]+=deep*.42*clip((1.8-d)*1.5)*clip((d-1.02)*5)*clip(.5+.8*Math.cos(Math.atan2(v,u)-clod)+torn*2)
   }
  }
  const out=new Uint8Array(4*n*n)
@@ -57,6 +57,8 @@ export const trackShader=(r:Relief,low:boolean)=>`
  Trod trodden(vec2 q,vec2 uv,float ridden,vec2 out_,float over,float n1,float d){
   vec4 lie=texture2D(lieMap,uv);vec3 go=goingAt(lie,weather.x,weather.y);float press=clamp(.42+.55*lie.w+1.1*go.y,0.,1.5)*ridden;
   vec4 a=texture2D(treadMap,q/3.1);${low?'float h=a.z;vec2 s=a.xy-.502;':'vec2 q2=vec2(q.x*.743+q.y*.669,q.y*.743-q.x*.669);vec4 b=texture2D(treadMap,q2/4.3+.37);float h=min(a.z,b.z+.06);vec2 s=(a.xy-.502)+(b.xy-.502)*mat2(.743,-.669,.669,.743)*.7;'}
+  // Where many have gone lies loose crumb and dust, and here and there one shoe stands clear: never print beside print.
+  float clear_=.22+.78*smoothstep(.40,.66,noise(q*.47+33.)*.55+noise(q*1.9+8.)*.45);h=mix(.56+.16*(noise(q*2.7+3.)-.5),h,clear_);s*=clear_;
   Trod o;o.lean=s*vec2(-1.,1.)*4.2*press;o.bare_=smoothstep(.62,.34,h)*min(1.,press*1.1)*.75+(.30+.45*lie.w)*smoothstep(-.1,-.7,over)*smoothstep(.3,.62,n1+.2*lie.w);
   // The line itself is a shallow trough. Turf breaks off along its rim.
   float whole=smoothstep(.34,.62,noise(q*.57+21.)*.7+noise(q*2.3)*.3),lip=smoothstep(-.24,-.02,over)*smoothstep(.22,.03,over)*whole,foot=smoothstep(-.50,-.06,over)*smoothstep(.08,-.06,over)*whole;

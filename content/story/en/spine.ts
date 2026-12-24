@@ -67,7 +67,7 @@ export const spine:Spine={
  'young.kept.few':['Not more than {n_count} shows','Kept, last start with {horse} {inplace}, the plan is open again.'],
  'young.broke.under':['{Tall}, agreed was {limit}','Broken: {horse} started too high {inplace}, {month}, and Hanneke saw the results.'],
  'young.broke.few':['One show more than {n_count}','Broken: {horse} went to {place} as well, {month}, and Hanneke saw the results.'],
- 'young.refused':['Offer of {money}, not sold','{Horse} is {age}, {n_starts} starts. The next offer may be lower.'],
+ 'young.refused':['Offer of €{money}, not sold','{Horse} is {age}, {n_starts} starts. The next offer may be lower.'],
  'young.hurt':['Lame, {n_gap} weeks','{Horse} is {age}. Walking in hand until the vet says trot.'],
  'young.end.ready':['{n_starts} starts, clear at {tall}','{Horse} is {age} and can go in the bigger classes now.'],
  'young.end.slow':['{n_starts} starts, not clear at 1.20 yet','{Horse} is {age}. Last start {inplace}. Another year at this height.'],

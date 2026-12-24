@@ -1,6 +1,6 @@
 # Dressage
 
-A new dressage test is ridden on revision 28: `sim/ride28.cpp`, built by `bash tools/compile-ride28.sh` (clang only). It shares the body of the horse with the jumping, `sim/world/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The career and the championships ride revision 21, on which their rivals were measured.
+A new dressage test is ridden on revision 29: `sim/ride29.cpp`, built by `bash tools/compile-ride29.sh` (clang only). It shares the body of the horse with the jumping, `sim/world/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The career and the championships ride revision 21, on which their rivals were measured.
 
 ## What a figure is made of
 
@@ -33,7 +33,7 @@ Guided, the player steers nothing and asks for the figures with the keys of the 
     npx tsx tools/riding/dressage.ts aids gp      # eyes, reins, legs, weight and hip. A line for each movement
     npx tsx tools/riding/dressage.ts keys gp      # the same rider tapping keys
 
-`tests/riding/dressage28.test.ts` rides all five tests with the first two and the Grand Prix with the keys, keeps the rides, plays them again and compares good aids with bad ones.
+`tests/riding/dressage29.test.ts` rides all five tests with the first two and the Grand Prix with the keys, keeps the rides, plays them again and compares good aids with bad ones.
 
 | Test | asks | aids | keys |
 | --- | --- | --- | --- |

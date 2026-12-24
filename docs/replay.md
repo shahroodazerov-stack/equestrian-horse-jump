@@ -64,14 +64,18 @@ The round opens with a wide picture at the entrance. For each fence the first ro
 
 | Fence | Pictures |
 |---|---|
-| The biggest oxer | low, head on |
+| The biggest oxer | on the grass behind the wing if it stands alone, low, head on |
 | A combination | the whole row from the side, trackside, from the stand |
-| A line | trackside, head on, stand, follow |
+| A line | the 400 mm lens from the edge of the ring, trackside, head on, stand, follow |
 | Something happened | side, trackside, stand |
 | The last fence | head on, low, side |
 | Any other | the one longest unseen |
 
-Between two fences there is time for a corner, a wide picture, or one of the cameras of the game, again the one longest unseen.
+The way to the last fence and the fence itself belong to the lens on the cable, from four seconds before the take-off on, unless a rail fell there or it is the biggest oxer.
+
+Between two fences there is time for a corner, the 400 mm lens, the carriage at the outside rail, a wide picture, or one of the cameras of the game, again the one longest unseen. The carriage is only asked while the horse goes along the long side.
+
+Four of these lenses belong to Light and lens (`web/view/tv.ts`, table `live` in the director). They have no `eye`: the game draws them by their number. `shows` asks them all the same, in the order of the pictures, because they take their place in the first one.
 
 **To add a picture:** a function in `web/show/replay/shots.ts` that gives a list of places, best first, to `place`, which takes the first that is free and sees everything it has to. It returns a `Shot` with its look and an `eye` that says for every position of the horse where the lens stands, where it points and how long it is. Give it a name in `make`, and put that name in a row of `table`, or in `single` or `between`. The test then judges it over some 2,000 pictures.
 

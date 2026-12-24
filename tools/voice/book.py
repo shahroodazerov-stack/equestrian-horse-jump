@@ -27,7 +27,11 @@ WHO={
  'ring':('Ring announcer','The voice of the loudspeakers on the ground.',[
   'A man or a woman, neutral English, any age. Not a commentator: somebody who reads out what everybody in the ground has to know.',
   'Slow, even and complete, because the words have to reach the last row. A stop before every name.',
-  'The echo and the sound of the loudspeakers are added in the game. Please record without any of it.'])}
+  'The echo and the sound of the loudspeakers are added in the game. Please record without any of it.']),
+ 'trainer':('Hanneke Boswinkel','The trainer. She teaches you to ride.',[
+  'A woman in her sixties, Dutch, at home in English. A light accent is welcome, a comic one is not.',
+  'She stands at the rail and calls across a ring, so she speaks up without shouting. Everything is about the next thing to do.',
+  'She praises little and means it. She is never cross, and never sweet either.'])}
 INK,PAPER,RED,EDIT='111315','F3F1EC','C8102E','FFF7C2'
 line=Side(style='thin',color='D5D2CB');box=Border(bottom=line)
 def font(size=10,bold=False,color=INK):return Font(name='Arial',size=size,bold=bold,color=color)
@@ -37,7 +41,7 @@ def share(rows):
     for r in sorted(rows,key=lambda r:-r['n']):r['first']='A' if t<.6*all else 'B' if t<.9*all and r['n'] else 'C';t+=r['n']
 # Every rival is as likely as the next one, so the kind of a name decides, not the dice of
 # the count. The names with which the game begins are heard in every round.
-FIRST={'first name':'A','town':'A','venue':'A','kind of fence':'A','family name':'B','country':'B','class':'B','horse':'C'}
+FIRST={'first name':'A','town':'A','venue':'A','kind of fence':'A','fence in the country':'B','family name':'B','country':'B','class':'B','horse':'C'}
 RING={**FIRST,'country':'A','class':'A','first name':'B','town':'B'}
 def sounds():
     out={}
@@ -65,7 +69,7 @@ def table(book,title,heads,rows,tall):
 
 def main():
     rows=json.load(open(sys.argv[1],encoding='utf8'))['rows'];out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True);said=sounds()
-    for number,(voice,(name,role,notes)) in enumerate(WHO.items(),1):
+    for number,(voice,(name,role,notes)) in zip((1,2,3,5),WHO.items()):   # the sounds are book 4
         mine=[r for r in rows if r['voice']==voice];book=Workbook();me=book.active;me.title='Read me first';tabs=[]
         # From the quiet ones to the loud ones, as a voice wants it, and inside of that by occasion.
         lines=[r for r in mine if r['kind'] in('line','phrase')];share(lines);place={g:i for i,g in enumerate(dict.fromkeys(r['group'] for r in mine))}
@@ -133,5 +137,5 @@ def main():
           'All riders, horses and classes are invented. Please do not imitate a real commentator.']:put(t)
         me.page_setup.orientation='landscape';me.page_setup.paperSize=9;me.page_setup.fitToWidth=1;me.page_setup.fitToHeight=0;me.sheet_properties.pageSetUpPr.fitToPage=True
         f=out/f'{number} {name}.xlsx';book.save(f);print(f.name,{t[0]:len(t[1]) for t in tabs})
-WHOFILE={'caller':'fergal','expert':'isolde','ring':'announcer'}
+WHOFILE={'caller':'fergal','expert':'isolde','ring':'announcer','trainer':'hanneke'}
 if __name__=='__main__':main()

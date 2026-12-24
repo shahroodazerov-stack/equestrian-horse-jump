@@ -38,7 +38,7 @@ export const lines:Record<string,Line[]>={
   {key:'groundMix',name:tr`Hooves and fences`,note:'',range:[0,1,.05],show:percent},
   {key:'horseMix',name:tr`Horse and tack`,note:'',range:[0,1,.05],show:percent},
   {key:'spaceMix',name:tr`Crowd and surroundings`,note:'',range:[0,1,.05],show:percent},
-  {key:'voiceMix',name:tr`Commentators`,note:tr`At 0 % captions only.`,range:[0,1,.05],show:percent},
+  {key:'voiceMix',name:tr`Voices`,note:tr`Commentators, announcer, trainer. At 0 % captions only.`,range:[0,1,.05],show:percent},
   {key:'bellMix',name:tr`Bell`,note:'',range:[0,1,.05],show:percent},
   {key:'cueMix',name:tr`Take-off tone`,note:'',range:[0,1,.05],show:percent},
   {key:'quiet',name:tr`Reduce loud sounds`,note:tr`Evens out loud and soft.`},
