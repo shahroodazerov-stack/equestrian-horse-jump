@@ -36,21 +36,23 @@ export function clockOf(ride:Pick<Ride,'events'|'ticks'|'result'>,from?:number){
 }
 export const timeOf=(ride:Ride,from?:number)=>{const c=clockOf(ride,from);return from===undefined?ride.result.time:(c.end-c.from)/120}
 
-// What a metre a second more in the plan of the rider makes on the whole way.
-const answers=.95,quiet=5.78
+// How fast the rider of the plan comes round, and what a metre a second more in the plan makes
+// on the whole way. From version 26 on he takes longer reins for a round that is to be quick.
+type Going={quiet:number,answers:number,longer:number}
+const going=(version:number,goal:number):Going=>version<26?{quiet:5.78,answers:.95,longer:0}:goal>6.45?{quiet:6.62,answers:.35,longer:2}:{quiet:6.15,answers:.45,longer:0}
 // From version 25 on hand, seat and leg are his own, and on his own nobody of the scripted
 // riders gets faster than 6.5 metres a second. The best of the list do, so these two are left
-// to the horse. It is not seen from outside.
-const saddle=(version:number)=>version<25?skills.near:{...skills.near,help:{...presets.expert,balance:true,seat:true}}
+// to the horse, and from version 26 on the legs and the turns as well. It is not seen from outside.
+const saddle=(version:number)=>version<25?skills.near:{...skills.near,help:{...presets.expert,balance:true,seat:true,...(version<26?{}:{turn:true,takeOff:true})}}
 export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:number|string,tries:number,more:More):Generator<undefined,Found|undefined>{
  if(want.status||!(want.time>0))return
  const r=dice('watch',seed,course.id),version=more.version??measured,who=saddle(version),c:Course=look?{...course,entry:look}:course,way=walk(course),len=want.from===undefined?course.len:way.at[way.at.length-1]-way.stops[want.from].at
- const goal=len/want.time,gates=course.g.flatMap((g,i)=>g.k===1&&!g.alt?[i]:[]),rails=Math.floor(want.faults/4)
+ const goal=len/want.time,{quiet,answers,longer}=going(version,goal),gates=course.g.flatMap((g,i)=>g.k===1&&!g.alt?[i]:[]),rails=Math.floor(want.faults/4)
  let best:Found|undefined,off=0,n=0,sum=0;yield
  for(let k=0;k<tries;k++){
   // The first tries ride as planned. Later ones look a little to both sides.
   const fast=Math.min(2,Math.max(-1.2,(goal-quiet-off)/answers+(k<2?0:.09*(r()-.5)*Math.min(4,k/4))))
-  const run=new Run(more.core,c,0,packAssists(who.help),0,0,undefined,{version,mount,ground:more.ground}),rider=new Rider(course,who,Math.floor(r()*1e9),fast);yield
+  const run=new Run(more.core,c,0,packAssists(who.help,version),0,0,undefined,{version,mount,ground:more.ground}),rider=new Rider(course,who,Math.floor(r()*1e9),fast);rider.longer=longer;yield
   // As many mistakes as there are rails on the sheet. The sheet doesn't say at which fence.
   const slips=new Set<number>();while(slips.size<Math.min(rails,gates.length))slips.add(gates[Math.floor(r()*gates.length)])
   const how=r()
