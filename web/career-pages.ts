@@ -33,6 +33,7 @@ import {horizons,type Where} from './career/horizons'
 import {rival} from './career/rival'
 import {news,type When} from './career/sudden'
 import type {Session,Trained} from './career/training'
+import {high} from './career/riding'
 import {goalLines,goalNotes,oddBox,prospectLines,rivalLine,sessionBox,sessionEnd} from './career/pages/goals'
 import {greatDay} from './career/pages/greatday'
 import {greatOf} from './career/day'
@@ -79,6 +80,8 @@ export type Host={
  ride(c:Course,fatigue:number,from:number):void,tell(text:string,seconds:number):void,prime(c:Course,horse:number):void,preview(list:boolean):void
  // The first look at a show. False where there is none, otherwise `then` comes after it.
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
+ // {jump} and the like as the key or the button that the player has.
+ keyed?(text:string):string
 }
 const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
@@ -289,7 +292,7 @@ export function careerPages(h:Host){
     // How a class is ridden is said before the first one of its kind, and what it gives
     // to the others as well. After that a rider knows.
     const told=rode(k.kind)?'':[say(how[k.kind]),e?.on&&e.role!=='more'&&!before.less('gives')?e.gives:''].filter(Boolean).join(' ')
-    side=`<span class="tag">${say(days[k.day])}${e?.on?` · ${e.name}`:''}</span><h3>${say(k.name)}</h3>${aims('show')}${shut?'':prospectLines(prospect(c,s,k,y.horses.find(q=>q.id===mount)))}${told&&!shut?`<p>${told}</p>`:''}${known&&!shut?`<p class="seen">${known.say}</p>`:''}${shut?`<p>${shut}.</p>`:`<div${v!.horses.length>2?' class="several"':''} role="group" aria-label="${tr`Horse`}">${y.horses.filter(q=>v!.horses.includes(q.id)).map(q=>`<button class="stall pick" ${K.fits(q,k)?'':'disabled'} data-act="c-mount${q.id}" aria-pressed="${q.id===mount}">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>${tiredness(y.horses.find(q=>q.id===mount)!)}${!ring&&done?`<p class="seen">${tr`Warmed up. ${done.n} of ${done.of} goals.`}</p>`:''}`}`
+    side=`<span class="tag">${say(days[k.day])}${e?.on?` · ${e.name}`:''}</span><h3>${say(k.name)}</h3>${aims('show')}${shut?'':prospectLines(prospect(c,s,k,y.horses.find(q=>q.id===mount)))}${told&&!shut?`<p>${told}</p>`:''}${shut?'':legs(courseOf(s,c.season,k,0))}${known&&!shut?`<p class="seen">${known.say}</p>`:''}${shut?`<p>${shut}.</p>`:`<div${v!.horses.length>2?' class="several"':''} role="group" aria-label="${tr`Horse`}">${y.horses.filter(q=>v!.horses.includes(q.id)).map(q=>`<button class="stall pick" ${K.fits(q,k)?'':'disabled'} data-act="c-mount${q.id}" aria-pressed="${q.id===mount}">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>${tiredness(y.horses.find(q=>q.id===mount)!)}${!ring&&done?`<p class="seen">${tr`Warmed up. ${done.n} of ${done.of} goals.`}</p>`:''}`}`
     act=(shut?'':primary('c-enter',K.feeOf(c,s,k)&&!before.less('fee')?tr`Enter for ${money(K.feeOf(c,s,k))}`:'Enter'))+(ring?btn('c-ring',warm?tr`Into the warm-up ring`:tr`Warm up first`,'secondary'):'')+(shut?primary('c-skip',v!.next<cs.length-1?tr`Next class`:tr`End the show`):btn('c-skip',tr`Leave it out`,'link'))+btn('weekend',tr`The weekend`,'link')+(eveningDue(c)?btn('yard-evening',evenings.way(),'secondary'):'')
    }
   }else if(s.week>=y.week&&!old){
@@ -365,9 +368,12 @@ export function careerPages(h:Host){
   centre(ui.querySelector('.order .me'),'.scroll')
   // On the page before the ride there is room for one thing: something to decide, somebody
   // who speaks, or the line of this course that you know from home.
-  word=oddBox(happens('before'))||voice||(stage?'':hosts.known(t.course));h.preview(whole)
+  word=oddBox(happens('before'))||legs(t.course)||voice||(stage?'':hosts.known(t.course));h.preview(whole)
  }
  let word=''
+ // Said on the way into the first class over 1.30 m, and never again once it was ridden. The
+ // mark has the name of a person, because those are the ones that `heard` never drops.
+ const legs=(c:Course)=>high(c)&&!h.help()&&!state().heard?.includes('met.leg')?`<p class="says">${(h.keyed??String)(tr`From 1.35 m on a horse jumps better from your own leg than from the leg help. {jump}, once a stride, with Leg off under Assists.`)}</p>`:''
  const courseMoves=(c:Course)=>test(c.id).length
 
  // --- After the round -----------------------------------------------------------
@@ -400,6 +406,7 @@ export function careerPages(h:Host){
   if(hosts.finished(r))return[]
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
+  if(legs(c))(state().heard??=[]).push('met.leg')
   yardSays=because(r)
   const seen=D.describe(life());if(seen)D.after(r,seen)
   let part:number|undefined

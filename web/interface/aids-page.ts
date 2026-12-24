@@ -18,7 +18,7 @@ const about=():Record<Name,{name:string,does:string,values:string[]}>=>({
  line:{name:tr`Line`,does:tr`The horse keeps to the line. Your reins still count.`,values:[tr`Off`,tr`On`]},
  eye:{name:tr`Eye`,does:tr`The horse makes the strides fit the distance.`,values:[tr`Off`,tr`Half`,tr`Full`]},
  takeOff:version()<realAids?{name:tr`Take-off`,does:tr`The horse takes off alone.`,values:[tr`Off`,tr`On`]}:
-  {name:tr`Leg`,does:tr`The rider gives the leg in each stride. Off: you do, once a stride.`,values:[tr`Off`,tr`On`]},
+  {name:tr`Leg`,does:tr`The rider gives the leg in each stride. Off: you do, once a stride. In a career a horse then drops fewer rails over 1.30 m.`,values:[tr`Off`,tr`On`]},
  balance:version()<realAids?{name:tr`Balance`,does:tr`Half-halts before a fence are given for you.`,values:[tr`Off`,tr`On`]}:
   {name:tr`Hands`,does:tr`The rider takes and gives with both reins. Off: you do.`,values:[tr`Off`,tr`On`]},
  seat:{name:tr`Seat`,does:tr`The rider stays with the horse in the air. Off: you fold and give the reins.`,values:[tr`Off`,tr`On`]},
