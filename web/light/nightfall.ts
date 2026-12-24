@@ -112,9 +112,9 @@ export function show(sc:T.Scene,c:Course,low:boolean){
     // Too far off to tell the windows apart, all of them glow a little.
     s.fragmentShader=s.fragmentShader.replace('step(1.-0.00,r)','mix(.24,step(.62,r),fade)').replace('lamp_*0.;','lamp_*.30;')
     // From half a kilometre a facade of web/estate.ts shines evenly, like paper before a
-    // lamp. One window in six is lit there, and no two of them alike.
-    if(s.fragmentShader.includes('totalEmissiveRadiance+=glow;'))s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance+=glow;',`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),c_=floor(w_/vec3(5.,3.8,5.));float r_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453);
-     totalEmissiveRadiance+=glow*mix(1.,step(.84,r_)*(.5+2.2*fract(r_*57.))+.03,smoothstep(60.,220.,length(w_.xz)));}`)
+    // lamp. One window in five or six is lit there, and no two of them alike.
+    if(s.fragmentShader.includes('totalEmissiveRadiance+=glow;'))s.fragmentShader=s.fragmentShader.replace('totalEmissiveRadiance+=glow;',`{vec3 w_=cameraPosition-vViewPosition*mat3(viewMatrix),c_=floor(w_/vec3(4.,3.8,4.));float r_=fract(sin(dot(c_,vec3(12.9898,78.233,37.719)))*43758.5453);
+     totalEmissiveRadiance+=glow*mix(1.,step(.82,r_)*(.3+1.5*fract(r_*57.))+.04,smoothstep(60.,220.,length(w_.xz)));}`)
     if(m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
     s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,' {float dark_=mix(1.,.035,smoothstep(16.,120.,length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));gl_FragColor.rgb=max(gl_FragColor.rgb-totalEmissiveRadiance,0.)*dark_+totalEmissiveRadiance;}\n}')
    }

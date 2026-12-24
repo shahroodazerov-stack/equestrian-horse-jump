@@ -79,7 +79,7 @@ export const spots:Record<string,Spot>={
  // February, noon, without a cloud.
  wellington:{plate:16,sun:[128,46],rig:s(5.7,[1.05,1,.93],1.05,1.32,.0003),clouds:false},
  // Two in the afternoon on white sand.
- miami:{plate:26,sun:[-82,62],rig:s(5.8,[1.05,1,.93],1.2,1.34,.0003),clouds:[.20,.60]},
+ miami:{plate:26,sand:[.66,.66,.665],sun:[-82,62],rig:s(5.8,[1.05,1,.93],1.2,1.34,.0003),clouds:[.20,.60]},
  // September, early afternoon.
  newyork:{plate:26,sun:[105,42],rig:s(5.5,[1.06,1,.91],1.05,1.36,.0003),clouds:false},
  // The sun stands overhead. Helmets put the faces in the dark.
