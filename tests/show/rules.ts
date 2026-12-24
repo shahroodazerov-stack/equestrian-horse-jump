@@ -101,7 +101,7 @@ export const rules=[
  rule('how many to jump',at(new RegExp(`${N} (?:to jump|left|still to come|jumps between|to go|more like|jumps left)\\b`,'i'),'run','rail','neat'),(c,x)=>{const all=c.r.course.g.filter(g=>g.k&&!g.alt).length;return all-new Set(c.jumps.map(j=>j.gate)).size===num(x[1])}),
  rule('faults',at(new RegExp(`\\b${N} faults`,'i'),'rail','run'),(c,x)=>{const f=c.m!.faults,n=num(x[1]);return n===f||n===f+4||/space of a few|cost|on four/.test(c.t)}),
  rule('faults at the end',at(new RegExp(`\\b${N} faults\\b(?! each)`,'i'),'end'),(c,x)=>num(x[1])===c.end!.faults),
- rule('clear at the end',c=>c.s.group==='end'&&/\bclear\b/i.test(c.t),c=>c.end!.faults===0||/clear (over|round\b.*short|all the way)|still not clear|could have/i.test(c.t)),
+ rule('clear at the end',c=>c.s.group==='end'&&/\bclear\b/i.test(c.t),c=>c.end!.faults===0||/clear (over|round\b.*short|all the way)|not clear, but|still not clear|could have/i.test(c.t)),
  rule('a time',at(/(?<!\b(?:to|is|at|jumping) )\b\d+\.\d\d\b(?! m\b)/),(c,x)=>{const t=+x[0],own=c.end?[c.end.clock]:[],all=[...own,...c.went.map(q=>q.time),...(c.r.sit.first?[c.r.sit.first.time]:[])];return all.some(a=>Math.abs(a-t)<.006)||all.some(a=>all.some(b=>Math.abs(Math.abs(a-b)-t)<.011))}),
  rule('the world list',at(new RegExp(`${O} (?:in the world|on the world list|in the rankings|on the list)`,'i')),(c,x)=>num(x[1])===c.r.sit.rider.rank),
  rule('years old',at(/([a-z-]+|\d+)[- ]years?[- ]old/i),(c,x)=>{const w=x[1].toLowerCase(),v=[c.r.sit.horse.age,c.r.sit.rider.age].map(n=>fill('{age}',{age:n},{},en)!.toLowerCase());return v.includes(w)||w==='ten'&&c.r.sit.horse.age===10}),

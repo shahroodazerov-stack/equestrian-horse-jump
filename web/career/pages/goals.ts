@@ -22,12 +22,12 @@ export const goalNotes=(q:Horizons)=>[q.round,q.weekend].flatMap(g=>g?[`<p class
 // How the last meeting ended, from your side.
 function last(q:Rival):string{
  const l=q.last;if(!l)return ''
- const by=l.gap!==undefined?tr` by ${Math.abs(l.gap).toFixed(2)} s`:l.faults?tr`, ${l.faults[0]} faults to ${l.faults[1]}`:''
- return l.won?tr`${l.place}: you in front${by}`:tr`${l.place}: ${short(q.name)} in front${by}`
+ const by=l.gap!==undefined?tr`by ${Math.abs(l.gap).toFixed(2)} s`:l.faults?tr`${l.faults[0]} faults to ${l.faults[1]}`:'',how=by&&(l.gap!==undefined?' ':', ')+by
+ return (l.won?tr`${l.place}: you in front`:tr`${l.place}: ${short(q.name)} in front`)+how
 }
 export function rivalLine(q:Rival|undefined,flag:(team:string)=>string):string{
  if(!q)return ''
- const met=q.you+q.they?tr`You ${q.you}, ${short(q.name)} ${q.they}. `:''
+ const met=q.you+q.they?tr`You ${q.you}, ${short(q.name)} ${q.they}.`+' ':''
  return `<dl class="ridefor wishes foe"><div><dt>${tr`Rival`}</dt><dd>${flag(q.team)}<b>${clean(q.name)}</b>, ${clean(q.horse)}<small>${clean(q.back?tr`Hurt, back in week ${q.back}`:met+last(q))}</small></dd></div></dl>`
 }
 const short=(name:string)=>name.split(' ').slice(1).join(' ')||name
