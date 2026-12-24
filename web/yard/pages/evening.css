@@ -22,7 +22,7 @@ body.in-evening #behind{visibility:hidden}
 .evening .two{display:flex;gap:1.1rem;font-size:1.02rem;font-weight:520;font-stretch:80%;letter-spacing:0;line-height:1;text-transform:none;align-items:baseline;font-variant-numeric:tabular-nums}
 .evening .two i{font-style:normal;font-size:1.7em;font-weight:760;font-stretch:78%}
 .evening .two em{font-style:normal;font-weight:640}
-.evening .worth{margin-top:.5rem}
+.evening .worth{margin-top:.5rem;color:#fff}
 .evening .worth .two{font-size:1.5rem;gap:2rem}
 .evening .worth .two i{font-size:3rem}
 .evening .skip{position:absolute;inset:0;width:100%;height:100%;outline:0!important;pointer-events:auto;cursor:default}

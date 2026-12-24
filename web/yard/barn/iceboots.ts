@@ -7,7 +7,7 @@ import {V,clip,mix} from '../../mesh'
 import {landmarks} from '../../anatomy'
 import type {Loose} from '../loose'
 
-const cloth=[.012,.016,.034],strap=[.014,.014,.016]
+const cloth=[.0060,.0078,.0165],strap=[.0048,.0048,.0055]
 export type Iced=ReturnType<typeof iceBoots>
 export function iceBoots(l:Loose){
  const all=[0,1,2,3].map(leg=>boot(l,leg)).filter(q=>!!q),shown=(on:boolean)=>{for(const q of all)q.mesh.visible=on}
@@ -31,13 +31,13 @@ function boot(l:Loose,leg:number){
   // It is one tube: the padding fills the hollow behind the bone, so the outside
   // goes towards a round of the same width at each height.
   const x=p.getX(v)*k.x,y=p.getY(v)*k.y,z=p.getZ(v)*k.z,[cx,cz]=centre(y),s=(y-low)/(high-low),dx=x-cx,dz=z-cz,r=Math.max(.004,Math.hypot(dx,dz)),a=Math.atan2(dz,dx)
-  const cell=Math.pow(Math.abs(Math.sin(s*Math.PI*5)),.42),post=Math.pow(Math.abs(Math.cos(a*2.5)),.30),ends=clip(Math.min(s,1-s)*13),want=mix(.050,.057,clip(1-s*2.2))+(fore?0:.004),R=Math.max(r+.010,mix(r+.016,want,.80))+.010*cell*post*ends-.006*(1-ends)
+  const cell=Math.pow(Math.abs(Math.sin(s*Math.PI*5)),.42),post=Math.pow(Math.abs(Math.cos(a*2.5)),.30),ends=clip(Math.min(s,1-s)*13),want=mix(.056,.063,clip(1-s*2.2))+(fore?0:.004),R=Math.max(r+.009,mix(r+.016,want,.92))+.008*cell*post*ends-.006*(1-ends)
   const nx=dx/r,nz=dz/r;at.set([(cx+nx*R)/k.x,y/k.y,(cz+nz*R)/k.z],3*i);up.set([nx,n.getY(v)*.15,nz],3*i);turns.set([a,s,r],3*i)
  })
  g.setAttribute('position',new T.BufferAttribute(at,3));g.setAttribute('turns',new T.BufferAttribute(turns,3))
  for(const name of ['skinIndex','skinWeight']){const from=skin.getAttribute(name),a=from.clone() as T.BufferAttribute,out=new T.BufferAttribute(new (a.array.constructor as Float32ArrayConstructor)(list.length*4),4,from.normalized);list.forEach((v,i)=>{for(let q=0;q<4;q++)out.setComponent(i,q,from.getComponent(v,q))});g.setAttribute(name,out)}
  g.setIndex(faces);g.setAttribute('normal',new T.BufferAttribute(up,3));g.computeVertexNormals()
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.74,side:T.DoubleSide,sheen:.35,sheenRoughness:.5,sheenColor:new T.Color(.07,.08,.12)})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.74,side:T.DoubleSide,sheen:.18,sheenRoughness:.5,sheenColor:new T.Color(.05,.06,.09)})
  m.onBeforeCompile=s=>{
   s.vertexShader='attribute vec3 turns;varying vec3 turn_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n turn_=turns;')
   s.fragmentShader='varying vec3 turn_;float strap_;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -45,9 +45,9 @@ function boot(l:Loose,leg:number){
    // Seams between the cells, a bound edge at both ends, three wide straps.
    float row_=abs(sin(turn_.y*15.708)),col_=abs(cos(turn_.x*2.5)),seam_=smoothstep(.0,.20,row_)*smoothstep(.0,.16,col_),edge_=step(min(turn_.y,1.-turn_.y),.030);
    float at_=min(min(abs(turn_.y-.16),abs(turn_.y-.52)),abs(turn_.y-.87));strap_=(1.-smoothstep(.050,.056,at_))*(1.-edge_);
-   vec3 base_=mix(vec3(${cloth.join(',')})*(.45+.75*seam_),vec3(.19,.20,.21),edge_);
+   vec3 base_=mix(vec3(${cloth.join(',')})*(.45+.75*seam_),vec3(.115,.120,.125),edge_);
    // Rime: the cold comes through where the cells are.
-   base_+=vec3(.040,.048,.058)*seam_*(1.-edge_)*smoothstep(.35,1.,row_)*(.6+.4*sin(turn_.x*37.)*sin(turn_.y*210.));
+   base_+=vec3(.0100,.0125,.0155)*seam_*(1.-edge_)*smoothstep(.45,1.,row_);
    diffuseColor.rgb=mix(base_,vec3(${strap.join(',')})*(1.+.5*smoothstep(.042,.050,at_)),strap_);`)
  }
  m.customProgramCacheKey=()=>'yard-iceboot'

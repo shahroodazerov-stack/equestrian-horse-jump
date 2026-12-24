@@ -20,16 +20,17 @@ const {PI,sin,cos,max,min,exp,sqrt}=Math
 export type Taking='likes'|'minds'|'takes'
 // Seconds of each, and where the second picture begins.
 export const film:Record<Care,{long:number,cut:number}>={ice:{long:4.6,cut:1.9},walk:{long:5,cut:9},peace:{long:5,cut:1.9}}
-const dark:Daylight={tone:[.030,.032,.046],pane:[.004,.006,.014],around:[.105,.115,.165],sun:[0,0,0],from:[0,1],lamp:.10}
-const under:Daylight={tone:[.10,.092,.10],pane:[.004,.006,.014],around:[.30,.28,.30],sun:[0,0,0],from:[0,1],lamp:.9}
+const dark:Daylight={tone:[.030,.032,.046],pane:[.0005,.0006,.0009],around:[.105,.115,.165],sun:[0,0,0],from:[0,1],lamp:.10}
+const under:Daylight={tone:[.10,.092,.10],pane:[.0005,.0006,.0009],around:[.30,.28,.30],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Deed=ReturnType<typeof deed>
 export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLight,lamp:ReturnType<typeof lantern>,night:Daylight,meter:{power:number,lens:number},stand:{at:T.Vector3,heading:number},few?:boolean}){
  const boots=iceBoots(l),lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.2*o.meter.lens},s={t:0,on:false,care:'peace' as Care,how:'takes' as Taking,scene:-1,foot:0,breath:0}
  const shape=shaping(grown),rest=lying({front:0,rear:0,roll:.30,x:0,z:0,yaw:0,legs:[0,1,2,3].map(()=>({down:0,x:0,z:0,up:0})) as never},shape)
  // --- The way under the lamps ---
  const {axis,wall}=set.out,u=V(cos(axis),0,sin(axis)),v=V(-sin(axis),0,cos(axis)),door=u.clone().multiplyScalar(wall).addScaledVector(v,1.95),from=(a:number,c:number)=>door.clone().addScaledVector(u,a).addScaledVector(v,c),flat=(p:T.Vector3)=>[p.x,p.z] as [number,number]
- const way=track([flat(b.at(0,0,1.5)),flat(b.at(.55,0,3.0)),flat(b.at(1.95,0,3.55)),flat(b.at(3.4,0,2.75)),flat(from(-4.6,.42)),flat(from(-1.75,.32)),flat(from(2,.3))])
- const start=max(0,way.length-10.2),lamps=[start+1.4,start+4.9].map(x=>way.at(x)),hung=lamps.map(p=>{const q=lantern();q.root.position.copy(p).setY(2.95);q.root.visible=false;q.root.traverse(m=>{m.castShadow=false});set.world.add(q.root);return q})
+ // Straight down the aisle to the wide door, a little across it, as one walks a horse that is tired.
+ const way=track([flat(from(-13,1.0)),flat(from(-9.5,.80)),flat(from(-6,.50)),flat(from(-3,.40)),flat(from(2.5,.35))]),start=3.6
+ const lamps=[start-.3,start+3.4,start+7.4].map(x=>way.at(x)),hung=lamps.map(p=>{const q=lantern();q.root.position.copy(p).setY(2.95);q.root.visible=false;q.root.traverse(m=>{m.castShadow=false});set.world.add(q.root);return q})
  const steam=breath(set.world),rope=lay(set.world),snap=thing('snap'),collar=thing('collar');snap.matrixAutoUpdate=false;set.world.add(snap);rope.mesh.visible=snap.visible=false
  collar.traverse(m=>{if(m instanceof T.Mesh)m.geometry=l.bent(m.geometry,true)});collar.visible=false;l.head.add(collar);indoors(collar)
  let last:ReturnType<Loose['pose']>|undefined;const nose=V(),ring=V(),out=V(),lag=V(),colour=o.spot.color.clone(),power=o.spot.intensity,faint=o.aisle.intensity,wide=o.spot.angle,places=[o.spot.position,o.spot.target.position,o.aisle.position].map(p=>[p,p.clone()] as const)
@@ -40,11 +41,11 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
  }
  function scene(n:number){
   if(s.scene===n)return;s.scene=n;home();const care=s.care
-  boots.show(care==='ice');const walks=care==='walk'
+  boots.show(care==='ice');const walks=care==='walk';if(care==='ice'&&n===1)b.open(0)
   for(const q of hung){q.root.visible=walks;q.burn(.75)}
   rope.mesh.visible=snap.visible=collar.visible=walks
   if(walks){
-   set.shine(under);set.hangLamp(lamps[1].clone().setY(2.8));o.spot.position.copy(lamps[1]).setY(2.92);o.spot.target.position.copy(lamps[1]);o.spot.intensity=power*1.7;o.spot.angle=1.12;o.aisle.position.copy(lamps[0]).setY(2.6);o.aisle.intensity=faint*2.2
+   set.shine(under);set.hangLamp(lamps[1].clone().setY(2.8));o.spot.position.copy(lamps[1]).setY(2.92);o.spot.target.position.copy(lamps[1]).lerp(lamps[0],.25);o.spot.intensity=power*1.7;o.spot.angle=1.2;o.aisle.position.copy(lamps[2]).setY(2.5);o.aisle.intensity=faint*2.2
   }
   if(care==='peace'&&n===1){
    // The lamp of the aisle comes over the door, cold and weak.
@@ -118,18 +119,18 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
 function breath(world:T.Object3D,count=260){
  const pos=new Float32Array(3*count),info=new Float32Array(2*count),speed=new Float32Array(3*count),age=new Float32Array(count).fill(9),force=new Float32Array(count),r=rand(417),g=new T.BufferGeometry();let next=0
  g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('info',new T.BufferAttribute(info,2));g.boundingSphere=new T.Sphere(V(),60)
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{light:{value:new T.Color(.62,.57,.52)}},
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{light:{value:new T.Color(.40,.37,.34)}},
   vertexShader:'attribute vec2 info;varying float a_;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;a_=info.x;gl_PointSize=min(220.,info.y*projectionMatrix[1][1]*540./-p.z);}',
   fragmentShader:'varying float a_;uniform vec3 light;void main(){float d=length(gl_PointCoord-.5)*2.;float k=a_*pow(max(0.,1.-d*d),2.);if(k<.002)discard;gl_FragColor=vec4(light,k);}'})
  const points=new T.Points(g,m);points.frustumCulled=false;points.name='Breath';world.add(points)
  return {
-  puff(at:T.Vector3,out:T.Vector3,much:number){for(let n=0;n<4;n++){const i=next=(next+1)%count,fast=.55+.55*r();pos.set([at.x,at.y,at.z],3*i);speed.set([out.x*fast+.10*(r()-.5),out.y*fast+.10*(r()-.5),out.z*fast+.10*(r()-.5)],3*i);age[i]=0;force[i]=much*(.6+.4*r())}},
+  puff(at:T.Vector3,out:T.Vector3,much:number){for(let n=0;n<4;n++){const i=next=(next+1)%count,fast=.55+.55*r();pos.set([at.x,at.y,at.z],3*i);speed.set([out.x*fast+.22*(r()-.5),out.y*fast+.22*(r()-.5),out.z*fast+.22*(r()-.5)],3*i);age[i]=0;force[i]=much*(.6+.4*r())}},
   clear(){age.fill(9);info.fill(0);g.attributes.info.needsUpdate=true},
   step(dt:number){
    for(let i=0;i<count;i++){
     age[i]+=dt;const u=age[i]/1.6;if(u>=1){info[2*i]=0;continue}
     const drag=exp(-dt*3.4);for(let k=0;k<3;k++){speed[3*i+k]*=drag;pos[3*i+k]+=speed[3*i+k]*dt}
-    speed[3*i+1]+=dt*.16;info[2*i]=.085*force[i]*(1-u)**1.6*min(1,u*14);info[2*i+1]=.030+.26*sqrt(u)
+    speed[3*i+1]+=dt*.16;info[2*i]=.026*force[i]*(1-u)**1.6*min(1,u*14);info[2*i+1]=.022+.20*sqrt(u)*(.6+.8*((i*.618)%1))
    }
    g.attributes.position.needsUpdate=g.attributes.info.needsUpdate=true
   },
