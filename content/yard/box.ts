@@ -38,10 +38,10 @@ export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,
   name:h.name,about:tr`${sex(h.sex)}, ${counted(h.age??ageOf(l,at),'year')}, ${whole(l.size)} cm`,blood:say(sayLine(l.sire,l.dam,papers)),
   rows:[
    [tr`Feed`,scoops(l),''],
-   [tr`Weight`,grade(b.weight,[[30,tr`Ribs show`],[42,tr`Light`],[58.1,tr`Right`],[70,tr`Heavy`],[101,tr`Too heavy`]]),String(whole(b.weight))],
+   [tr`Weight`,grade(b.weight,[[30,tr`Ribs show`],[42,tr`Light`],[58.1,tr`Good`],[70,tr`Heavy`],[101,tr`Too heavy`]]),String(whole(b.weight))],
    [tr`Legs`,b.hurt&&b.hurt[1]>at?tr`Rest, ${counted(b.hurt[1]-at,'week')}`:grade(b.legs,[[35,tr`Lame`],[60,tr`Warm`],[82,tr`Filled`],[101,tr`Cold`]]),String(whole(b.legs))],
    [tr`Coat`,grade(b.shine,[[35,tr`Dull`],[60,tr`Fair`],[80,tr`Good`],[101,tr`Very good`]]),String(whole(b.shine))],
-   [tr`Shoes`,shoes>=7?tr`Farrier due`:shoes?tr`${counted(shoes,'week')} old`:tr`New`,String(shoes)],
+   [tr`Shoes`,shoes>=7?tr`Farrier due`:shoes?tr`${counted(shoes,'week')} old`:tr`New`,''],
    [tr`Field`,[tr`In`,tr`By day`,tr`Day and night`][l.field]??'','']
   ],
   // What has not been found out has no line.
