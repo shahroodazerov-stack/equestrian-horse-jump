@@ -62,7 +62,7 @@ export function idle(t:number,seed:number,free=1):Readonly<Mood>{
 }
 // The same in a ride, laid over what he feels. w takes it off over a fence. s is the state
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.
-export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
+export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig}:{look:number,jig:number}={look:0,jig:0}){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
  m.heave=Math.max(m.heave,blown);m.nostril+=.55*blown;m.neck-=.10*blown*(1-.5*still)
@@ -77,6 +77,12 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
  // The leg closes for the take-off. Some horses at some fences answer with the tail.
  const cross=die(seed+.9,s[20]+.5);if(cross>.55)m.swish+=w*(cross>.78?1:-1)*.55*smooth(prep/.3)*smooth((1-prep)/.45)
  const fly=turnOf(t,9.1,1.5,seed,1);if(fly.a>.4)m.swish+=w*(1-prep)*(1-still)*(.55-.30*canter)*switched(fly.age,fly.b>.5?1:-1)
+ // One horse looks at everything there is on the way, another at nothing: the neck goes over to
+ // it and both ears with it, most of all at the walk and never on the way to a fence.
+ const calmly=w*(1-still)*(1-smooth(prep/.3)),seen=turnOf(t,7.7,3.3,seed,7),stare=seen.a<look?calmly*(1-.75*canter)*bell(seen.age,.38,.7+1.5*seen.b,.8):0
+ if(stare){const side=seen.b*7%1>.5?1:-1;m.bend+=side*.19*stare;m.face+=side*.15*stare;m.neck+=.075*stare;m.head+=.03*stare;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-stare)+.85*stare}
+ // A hot one that may not go throws its head up against the hand.
+ const toss=turnOf(t,8.9,1,seed,8);if(toss.a<.7*jig){const a=calmly*jig*(1-.6*canter)*bell(toss.age,.13,.03,.42);m.neck+=.11*a;m.head+=.14*a;m.jaw+=.3*a;m.ears[0]-=.4*a;m.ears[1]-=.4*a}
  // In the canter he blows the dust out with the beat.
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
@@ -103,6 +109,6 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood})
   country(m,s,free,{c,landed:ago(H.Landing)})
-  ridden(m,clock,way.seed??0,s,free)
+  ridden(m,clock,way.seed??0,s,free,way.manner)
  })
 }

@@ -126,7 +126,18 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 
 ## Each horse its own way of going
 
-`web/horse/style-table.ts`. The core has the length of the stride. The table has what is seen: height of knee and hock, how far the forefoot is thrown on, carriage of neck and nose, how much back and neck swing, ears, how round and tight it jumps, a twist behind. Thalia is the plain one, moved as measured above. `styleOf(mount, seed)` makes one from the traits and training of any horse. All of it is by eye. Nothing was measured on six horses.
+`web/horse/style-table.ts`. The core has the length of the stride and where each hoof stands. The table has the rest. All of it is by eye, after types that any horse person knows. Nothing was measured on six horses. The table below is what `tests/horse/going.test.ts` measures on all six in one and the same ride with one and the same body: height of the poll, how far it nods, angle of the nose, how far the withers go up and down, how high the end of the tail hangs, how high fore and hind foot come up. Centimetres and degrees.
+
+| | What it is | Walk: poll, nod, nose, tail, feet | Trot: poll, nose, withers, tail, feet |
+| --- | --- | --- | --- |
+| Thalia | warmblood of the textbook | 208, 4, -1°, 41, 11 and 11 | 208, 0°, 10, 50, 20 and 20 |
+| Orion | thoroughbred: long and low, daisy-cutting | 189, 16, -2°, 46, 9 and 9 | 197, 2°, 6, 57, 15 and 16 |
+| Sienna | pony: upright, knees up | 222, 4, 1°, 49, 20 and 14 | 220, 1°, 10, 62, 38 and 25 |
+| Selene | dressage mare: nose in, sits and swings | 212, 6, -12°, 39, 15 and 14 | 214, -13°, 13, 49, 27 and 26 |
+| Mistral | cob: on the forehand, nose out, tail down, rolls | 195, 12, 4°, 37, 10 and 13 | 201, 7°, 7, 43, 18 and 23 |
+| Vesper | hot mare: jogs, nose in the wind, tail up | 219, 7, 14°, 71, 13 and 17 | 216, 14°, 11, 90, 23 and 32 |
+
+The test fails when two of the six come closer than a person can tell from the rail. `look` and `jig` are habits: how often he looks about him, and whether he bounces on every foot of the walk and throws his head up when he is held. `styleOf(mount, seed)` makes one from the traits and training of any horse.
 
 ## What it feels
 

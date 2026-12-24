@@ -17,5 +17,5 @@ export const curl=(gaits:Gaits,fore:boolean,long=false)=>1-(long?fore?.68:.52:fo
 export const folding=(x:number)=>1-.72*smooth((x-.72)/.42)
 // share is what this horse adds or takes off by its own way of going, at every gait.
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6){
- return air?0:(usual*gaits.canter+share*(.35*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
+ return air?0:(usual*gaits.canter+share*(.85*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
 }

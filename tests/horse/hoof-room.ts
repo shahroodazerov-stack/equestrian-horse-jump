@@ -9,11 +9,11 @@ import {styles} from '../../web/horse/style-table'
 // and the way of going of this horse, and in the air clear of every rail (hoofForm).
 // A hoof on the ground or at a rail is exactly where the core has it.
 export function hoofRoom(s:Float32Array,i:number,toe:Vector3,mount:number,course:Course){
- const fore=i%2>0,l=48+4*i,{knee,hock,reach}=styles[mount],x=s[l]+(fore&&!(s[15]&1<<i)?foreCarry(s):0),y=s[l+1]
+ const fore=i%2>0,l=48+4*i,{knee,hock,reach,step}=styles[mount],x=s[l]+(fore&&!(s[15]&1<<i)?foreCarry(s):0),y=s[l+1]
  const up=toe.y-y,on=toe.x-x,near=1e-6
  assert(Math.abs(toe.z-s[l+2])<near)
  if(s[19]<0){
-  const share=fore?knee:hock,thrown=fore?Math.abs(reach)*Math.min(1,1.5*Math.max(0,y)/.12):0
+  const share=fore?knee:hock,thrown=Math.abs(fore?reach:step)*Math.min(1,1.5*Math.max(0,y)/.12)
   assert(up>Math.min(0,share)*y-near&&up<((fore?.6:0)+Math.max(0,share))*y+near,`hoof ${i} at ${y} m is ${up} m off`)
   assert(Math.abs(on)<thrown+near,`hoof ${i} at ${y} m is ${on} m ahead`)
   return
