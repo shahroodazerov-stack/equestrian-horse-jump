@@ -67,6 +67,8 @@ try{
   const at=await screen();if(at==='arrival'){await arrived();continue}
   const now_=at+(await text());if(now_===last){if(++same>2){lap('nothing moves on '+at);break}}else same=0
   last=now_;await shot(at)
+  // A frame that took too long holds the clock, and the ride ends on the next turn of this loop.
+  if(at==='away'){await over();continue}
   if(await has('c-ride')){
    for(let k=0;k<100&&await p.evaluate('w.busy()');k++)await p.waitForTimeout(100)
    if(await has('watch-lead')&&!still){await shot('watch-offered');await p.evaluate('hold()');await press('watch-lead');for(let k=0;k<600&&await screen()!=='watch';k++){await p.waitForTimeout(100);await p.evaluate('tick(1)')}for(let k=0;k<8&&await draw('watch');k++){await shot('leader');await pass(3000)}for(let k=0;k<600&&await screen()==='watch';k++){await p.waitForTimeout(30);await p.evaluate('tick(33)')}await p.evaluate('free()');await p.waitForTimeout(300);lap('back on '+await screen())}
