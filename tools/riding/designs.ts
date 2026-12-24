@@ -25,8 +25,9 @@ export const lap:typeof one=(wasm,c,k,traits,seed,_tune,each)=>{
   if(marks.length){
    const [x,v]=marks[0],a=x-s[1],b=v-s[2],d=Math.hypot(a,b),t=s[0];m=empty();m[6]=1
    m[0]=Math.max(-1,Math.min(1,2*Math.sin(Math.max(-1.5,Math.min(1.5,angle(Math.atan2(a,b)-s[3]))))/Math.min(d,6)*Math.max(2,s[4])/Math.min(1.21,5.95/Math.max(1,s[4]))))
-   if(s[5]<3&&t%30===0)m[5]|=1;if(s[4]>6)m[3]=.4
-   if(d<3.4||d<9&&a*Math.sin(s[3])+b*Math.cos(s[3])<0)marks.shift()
+   // He trots, because a loop between two related fences has no room for a canter.
+   if(s[5]<2&&t%30===0)m[5]|=1;if(s[4]>4)m[3]=.5
+   if(d<2.2||d<6&&a*Math.sin(s[3])+b*Math.cos(s[3])<0)marks.shift()
   }
   core.step(m,e=>{
    if(e.type!==Happens.Step)events.push(e)
@@ -34,7 +35,7 @@ export const lap:typeof one=(wasm,c,k,traits,seed,_tune,each)=>{
     past++;const g=c.g[e.index],a=c.g[s[24]],side=Math.sign((s[1]-g.p[0])*g.d[1]-(s[2]-g.p[1])*g.d[0])||1,at=(q:typeof g,f:number,x:number):[number,number]=>[q.p[0]+f*q.d[0]+x*q.d[1],q.p[1]+f*q.d[1]-x*q.d[0]]
     // The loop stays clear of the fence before: whoever jumps that one again is out.
     const last=c.g.filter(q=>q.num<a.num).at(-1)!,room=Math.min(52,Math.hypot(last.p[0]-a.p[0],last.p[1]-a.p[1]))-9
-    marks=[at(g,2,side*(g.w/2+7)),at(g,-7,side*(g.w/2+8)),at(a,-room*.6,side*8),at(a,-room,side*3)]
+    marks=[at(g,2,side*(g.w/2+7)),at(g,-7,side*(g.w/2+8)),at(a,-room*.6,side*8),at(a,-room-1,side*3),at(a,-room+5,0)]
    }
   });each?.(s,hand as never)
  }

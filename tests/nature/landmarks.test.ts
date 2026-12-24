@@ -46,7 +46,7 @@ for(const c of trails){
   for(const b of sown.slice(beds)){for(const g of jumps){const e={x:b.x,z:b.z},a=Math.abs((e.x-g.p[0])*g.d[1]-(-e.z-g.p[1])*g.d[0]),f=(e.x-g.p[0])*g.d[0]+(-e.z-g.p[1])*g.d[1];if(Math.abs(f)<(g.w>4&&!g.alt&&g.part<2?20:4))ok(a>g.w/2+gap,`${c.land} ${g.num} ${ideaOf(c,g)![0]}: flowers in the way`,a)}}
   const kept:{x:number,v:number,r:number}[]=[],trees:{x:number,v:number}[]=[],grounds=new T.Group();park(grounds,r,kept,[],trees as never,low)
   // What stands in the park keeps off the track, up to the height of a rider with an arm in the air.
-  for(const o of grounds.children as T.Mesh[]){const p=o.geometry.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),v=-p.getZ(i);if(r.near(x,v)<4.6)ok(p.getY(i)-r.height(x,v)>4,`${c.land} ${o.name}: too close, metres from the line`,r.near(x,v))}}
+  for(const o of grounds.children as T.Mesh[]){const p=o.geometry.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),v=-p.getZ(i);if(r.near(x,v)<4.6)ok(p.getY(i)+o.position.y-r.height(x,v)>4,`${c.land} ${o.name}: too close, metres from the line`,r.near(x,v))}}
   for(const t of trees)ok(r.near(t.x,t.v)>8,c.land+': a tree in the ride')
   if(!low)places+=grounds.children.length
   triangles(root);triangles(grounds)

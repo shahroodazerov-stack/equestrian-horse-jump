@@ -72,38 +72,38 @@ const one=(...jumps:Jump[]):Site=>({jumps}),bent=(...jumps:Jump[]):Site=>({jumps
 export const plans:Record<string,readonly Site[]>={
  // Kentucky: broad tables on galloping turf and room before every question.
  bluegrass:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),one(log(.95),then(3,either(brush(.95,2.)))),one(brush(1.0)),one(table(1.0)),
-  one(pond(),on(8,either(brush(.95,2.)))),one(table(1.02)),one(ditch(1.6)),bent(brush(1.0),on(7,either(log(.95,2.)))),one(log(.95)),
-  one(table(1.0,1.0),then(3,either(brush(1.0,1.85)))),one(brush(1.02)),one(table(1.02,1.2)),one(log(.95),on(6,pond())),one(brush(1.0)),one(log(.98)),bent(log(.95),on(7,either(brush(.95,2.)))),one(brush(.98))],
+  one(pond(),on(8,either(brush(.95,2.)))),one(table(1.02)),one(ditch(1.6)),bent(brush(1.0),on(7,either(log(.95,1.85)))),one(log(.95)),
+  one(table(1.0,1.0),then(3,either(brush(1.0,1.85)))),one(brush(1.02)),one(table(1.02,1.2)),one(log(.95),on(6,pond())),one(brush(1.0)),one(log(.98)),bent(log(.95),on(7,either(brush(.95,1.85)))),one(brush(.98))],
  // Karuizawa: lines that swing from hedge to hedge through the avenues.
- blossom:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),bent(brush(1.0),on(7,either(brush(.98,2.4)))),one(log(.96)),
-  one(pond(),on(8,either(brush(.96,2.1)))),one(table(1.02)),one(brush(1.02)),bent(log(.96),on(7,either(log(.96,2.3)))),one(brush(1.02)),one(brush(1.0),then(3,either(brush(1.0,1.9)))),one(table(1.02,1.2)),one(ditch(1.7)),bent(brush(1.02),on(7,either(brush(1.0,2.4)))),one(log(1.0)),
-  one(log(.96),on(6,pond())),one(brush(1.02)),bent(brush(1.0),on(7,either(brush(1.0,2.3)))),one(brush(1.0))],
+ blossom:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),bent(brush(1.0),on(7,either(brush(.98,2.2)))),one(log(.96)),
+  one(pond(),on(8,either(brush(.96,2.1)))),one(table(1.02)),one(brush(1.02)),bent(log(.96),on(7,either(log(.96,2.1)))),one(brush(1.02)),one(brush(1.0),then(3,either(brush(1.0,1.9)))),one(table(1.02,1.2)),one(ditch(1.7)),bent(brush(1.02),on(7,either(brush(1.0,2.2)))),one(log(1.0)),
+  one(log(.96),on(6,pond())),one(brush(1.02)),bent(brush(1.0),on(7,either(brush(1.0,2.1)))),one(brush(1.0))],
  // Pratoni: ditches and walls between the vines, up and down the old volcano.
  lavender:[one(log(.92)),one(brush(1.02)),one(table(1.0,1.0)),one(ditch(1.7),then(3,either(brush(1.0,2.)))),one(brush(1.04)),one(table(1.04)),
-  one(pond(),on(7,either(log(.98,2.)))),one(brush(1.05)),bent(table(1.04),on(7,either(brush(1.02,1.95)))),one(log(1.0)),one(log(1.0),then(2,ditch(1.6)),then(3,either(brush(1.0,1.9)))),one(brush(1.04)),one(table(1.06,1.2)),bent(brush(1.04),on(6,either(log(1.0,1.95)))),one(table(1.04)),
+  one(pond(),on(7,either(log(.98,2.)))),one(brush(1.05)),bent(table(1.04),on(7,either(brush(1.02,2.)))),one(log(1.0)),one(log(1.0),then(2,ditch(1.6)),then(3,either(brush(1.0,1.9)))),one(brush(1.04)),one(table(1.06,1.2)),bent(brush(1.04),on(6,either(log(1.0,2.)))),one(table(1.04)),
   one(log(.98),on(6,pond()),on(8,either(brush(1.0,1.9)))),one(brush(1.04)),one(log(1.0)),one(brush(1.0))],
  // Norfolk: big hedges at a gallop along the surf, then the twisting dunes.
- shore:[one(log(.94)),one(brush(1.04)),one(table(1.04,1.0)),bent(brush(1.04),on(7,either(brush(1.02,1.7)))),one(brush(1.08)),one(table(1.06,1.2)),one(brush(1.04),then(3,either(brush(1.02,1.7)))),bent(log(1.02),on(6,either(brush(1.04,1.6)))),
-  one(table(1.08,1.3)),one(log(1.0),then(2,either(brush(1.02,1.7)))),one(brush(1.06)),bent(table(1.04),on(6,either(log(1.0,1.7)))),one(brush(1.02))],
+ shore:[one(log(.94)),one(brush(1.04)),one(table(1.04,1.0)),bent(brush(1.04),on(7,either(brush(1.02,1.8)))),one(brush(1.08)),one(table(1.06,1.2)),one(brush(1.04),then(3,either(brush(1.02,1.7)))),bent(log(1.02),on(6,either(brush(1.04,1.7)))),
+  one(table(1.08,1.3)),one(log(1.0),then(2,either(brush(1.02,1.7)))),one(brush(1.06)),bent(table(1.04),on(6,either(log(1.0,1.8)))),one(brush(1.02))],
  // Blair: walls, burns and heather on ground that never lies still.
  heather:[one(log(.95)),one(brush(1.05)),one(table(1.04,1.0)),one(log(1.0),then(3,either(log(1.0,1.8)))),one(brush(1.06)),one(ditch(1.8)),
   one(pond(),on(7,either(brush(1.02,1.8)))),one(table(1.06,1.2)),bent(log(1.02),on(7,either(brush(1.04,1.7)))),one(log(1.02)),one(log(1.0),then(2,ditch(1.7)),then(2,either(log(1.0,1.7)))),one(brush(1.08)),one(table(1.08,1.2)),one(brush(1.05),then(3,either(brush(1.02,1.7)))),one(brush(1.06)),
   one(log(1.0),on(6,pond()),on(7,either(log(1.0,1.8)))),one(brush(1.06)),one(table(1.05)),one(brush(1.02))],
  // Deodoro: little room between the trees, and the next element is always there.
  jungle:[one(log(.96)),one(brush(1.06)),one(table(1.06,1.0)),one(table(1.04,1.0),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.2)),
-  one(pond(),on(7,either(brush(1.04,1.9)))),one(brush(1.08)),bent(log(1.02),on(6,either(brush(1.04,1.95)))),one(table(1.08,1.2)),one(brush(1.06),then(2,either(brush(1.04,1.9))),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.3)),bent(brush(1.06),on(6,either(log(1.02,1.95)))),one(log(1.04)),one(table(1.06,1.1),then(3,either(log(1.02,1.8)))),
+  one(pond(),on(7,either(brush(1.04,1.9)))),one(brush(1.08)),bent(log(1.02),on(6,either(brush(1.04,1.85)))),one(table(1.08,1.2)),one(brush(1.06),then(2,either(brush(1.04,1.9))),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.3)),bent(brush(1.06),on(6,either(log(1.02,1.85)))),one(log(1.04)),one(table(1.06,1.1),then(3,either(log(1.02,1.8)))),
   one(log(1.0),on(5,pond()),on(7,either(brush(1.04,1.9)))),one(table(1.06)),one(log(1.02)),one(brush(1.04))],
  // Kalispell: the timber of a wood yard, high and wide.
  alps:[one(log(.98)),one(table(1.05,1.0)),one(brush(1.08)),one(table(1.06,1.0),then(2,either(log(1.02,1.7)))),one(brush(1.10)),one(table(1.10,1.3)),
-  one(log(1.02),on(6,pond()),on(7,either(brush(1.05,1.8)))),one(brush(1.10)),bent(table(1.08),on(6,either(brush(1.06,1.85)))),one(table(1.12,1.3)),one(log(1.05),then(2,either(log(1.02,1.7))),then(3,either(brush(1.05,1.7)))),one(brush(1.10)),bent(table(1.10,1.2),on(7,either(log(1.04,1.75)))),one(table(1.08,1.1),then(3,either(brush(1.06,1.6)))),
+  one(log(1.02),on(6,pond()),on(7,either(brush(1.05,1.8)))),one(brush(1.10)),bent(table(1.08),on(6,either(brush(1.06,1.9)))),one(table(1.12,1.3)),one(log(1.05),then(2,either(log(1.02,1.7))),then(3,either(brush(1.05,1.7)))),one(brush(1.10)),bent(table(1.10,1.2),on(7,either(log(1.04,1.8)))),one(table(1.08,1.1),then(3,either(brush(1.06,1.6)))),
   one(log(1.02),on(5,pond()),on(7,either(log(1.02,1.7)))),one(brush(1.10)),one(table(1.10,1.2)),one(brush(1.05))],
  // Burghley: everything there is, at full height, and no let-up lasts long.
  autumn:[one(log(1.0)),one(brush(1.10)),one(table(1.10,1.1)),one(table(1.08,1.0),then(2,either(brush(1.06,1.6)))),one(brush(1.12)),
-  one(log(1.05),on(5,pond()),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.6)))),one(brush(1.12)),one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6)))),one(table(1.12,1.3)),
-  one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.6)))),one(brush(1.05))]
+  one(log(1.05),on(5,pond()),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.65)))),one(brush(1.12)),one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6)))),one(table(1.12,1.3)),
+  one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.65)))),one(brush(1.05))]
 }
 // How far the way turns between two related fences, in radians. The more it does, the later the rider sees his line.
-const sweep:Record<string,number>={blossom:.12,bluegrass:.17,lavender:.20,shore:.23,heather:.26,jungle:.18,alps:.24,autumn:.32}
+const sweep:Record<string,number>={blossom:.17,bluegrass:.21,lavender:.18,shore:.19,heather:.26,jungle:.19,alps:.19,autumn:.18}
 // From the back rail to the next front rail, for so many strides at the pace of
 // the country: a metre more than in the ring (content/distances.ts).
 export const reach=(strides:number)=>[0,7.6,10.95,14.55,17.95,21.5,25.1,28.6,32.1][strides]+1
@@ -148,7 +148,7 @@ function track(l:Land):Course{
  let from=0;for(const to of [...wet,sites.length]){
   const a=from?start[from-1]+laid[from-1].end+88:92,z=to<sites.length?start[to]-74:total-64
   let free=z-a;for(let i=from;i<to;i++)free-=laid[i].end
-  const gap=free/Math.max(1,to-from-(to<sites.length?0:from?.5:1));let d=a+(from&&to===sites.length?gap*.5:0),low=a
+  const gap=free/Math.max(1,to-from-(to<sites.length?0:from?.38:1));let d=a+(from&&to===sites.length?gap*.62:0),low=a
   for(let i=from;i<to;i++){
    const rest=laid.slice(i,to).reduce((n,q)=>n+q.end+52,-52);let best=d,score=1e9
    const far=sites[i].turn?64:46;for(let q=Math.max(low,d-far);q<=Math.min(z-rest,d+far);q+=2){const s=cost(i,q)+.0018*Math.abs(q-d);if(s<score){score=s;best=q}}
@@ -176,13 +176,17 @@ function track(l:Land):Course{
  })
  const g:Gate[]=[gate(station(0).p,station(0).f)],fords:number[]=[],shift:[number,number][]=[[0,0]];let num=0
  sites.forEach((s,i)=>{
-  const {at,round}=laid[i];let part=0,side=false
+  const {at,round}=laid[i];let part=0,side=0
   s.jumps.forEach((j,k)=>{
    part=j.same?part+1:s.jumps[k+1]?.same?1:0;if(!j.same)num++
    if(j.ford)fords.push(num)
    const {p,f}=station(start[i]+at[k]),style=(num+l.seed)%6;g.push(gate(p,f,num,j.h,j.l,style,part,j.k,j.w))
    if(!j.way)return
-   const d=start[i]+round[k],q=station(d);if(!side)shift.push([Math.max(shift.at(-1)![0],d-run-swing),0],[d-run,aside]);side=true
+   let d=start[i]+round[k]
+   // Beside the way a bend is longer or shorter than on it, so between two fences out there the metres are counted again.
+   const out=(m:number):P=>{const {p,f}=station(m);return [p[0]+aside*f[1],p[1]-aside*f[0]]}
+   if(side){d=side;for(let n=0,a=out(d);n<reach(5);){d+=.1;const b=out(d);n+=len(a,b);a=b}}else shift.push([Math.max(shift.at(-1)![0],d-run-swing),0],[d-run,aside])
+   side=d+j.way.l;const q=station(d)
    g.push(gate([q.p[0]+aside*q.f[1],q.p[1]-aside*q.f[0]],q.f,num,j.way.h,j.way.l,style,part,j.way.k,j.way.w,1))
    if(!s.jumps[k+1]?.way)shift.push([d+j.way.l+3,aside],[d+j.way.l+4+swing,0])
   })
