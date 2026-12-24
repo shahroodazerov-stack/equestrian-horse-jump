@@ -16,7 +16,7 @@ const who=(more:Partial<Rival>={}):Rival=>({id:1,n:'A',t:'BEL',b:38,s:60,q:0,k:0
 type Sum={rails:number,late:number,stops:number,out:number,time:number,clear:number,n:number}
 // The same classes for both sides, each round with the same dice.
 function ride(q:Rival,h:(i:number)=>Mount,o:{big?:boolean,way?:Task['way'],tall?:number,kind?:string}={},n=2400):Sum{
- const out:Sum={rails:0,late:0,stops:0,out:0,time:0,clear:0,n},kind=o.kind??'jumpoff',list=shows.flatMap(s=>classes(s).filter(k=>k.kind===kind).map(k=>({s,k})))
+ const out:Sum={rails:0,late:0,stops:0,out:0,time:0,clear:0,n},kind=o.kind??'jumpoff',list=shows.flatMap(s=>classes(s).filter(k=>k.kind===kind&&!k.back).map(k=>({s,k})))
  for(let i=0;i<n;i++){const {s,k}=list[i%list.length],c=courseOf(s,2,k,0),falls:Record<number,number>={},r:Sheet=round(q,h(i),{course:c,tall:o.tall??k.tall,way:o.way??'allowed',big:!!o.big,grass:false,build:0},dice(7,'rating',i),falls)
   for(const [at,m] of Object.entries(falls)){out.rails+=m;if(+at>c.g.length*.6)out.late+=m}
   out.out+=+!!r[2];out.stops+=+!!r[2]||+((r[0]/4)>Object.values(falls).reduce((a,b)=>a+b,0));out.time+=c.len/r[1];out.clear+=+(!r[0]&&!r[2])}

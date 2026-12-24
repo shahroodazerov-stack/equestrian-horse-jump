@@ -15,6 +15,8 @@ export const muchAbout:Record<Much,Say>={
  grand:{en:'One class. You go early in it, and the horse has not seen the ring.',de:'Eine Prüfung. Du startest früh, und das Pferd kennt den Platz noch nicht.'},
  main:{en:'The class before it as well. It decides how late you start.',de:'Auch die Prüfung davor. Sie entscheidet, wie spät du startest.'},
  all:{en:'Every class your horses are ready for.',de:'Jede Prüfung, für die deine Pferde so weit sind.'}}
+// At a star show the class before it decides who rides on Sunday.
+export const grandLine:Say={en:'With its qualifier. The first places of it ride on Sunday.',de:'Mit der Qualifikation. Ihre ersten Plätze reiten am Sonntag.'}
 export type Role='opening'|'qualifier'|'big'|'team'|'more'
 export const roleName:Record<Role,Say>={opening:{en:'Opening class',de:'Eröffnung'},qualifier:{en:'Qualifier',de:'Qualifikation'},big:{en:'The big one',de:'Die große Prüfung'},team:{en:'For the team',de:'Für die Mannschaft'},more:{en:'One more class',de:'Noch eine Prüfung'}}
 const dayNames:Record<Lang,string[]>={en:['Wednesday','Thursday','Friday','Saturday','Sunday'],de:['Mittwoch','Donnerstag','Freitag','Samstag','Sonntag']}
