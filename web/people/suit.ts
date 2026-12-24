@@ -71,20 +71,24 @@ export const drape=():Drape=>({strain:{value:new T.Vector4()},arms:{value:new T.
 // Where the vents are, in metres from the middle of the back, and where they begin.
 export const VENT={at:.066,top:.012}
 const drapeOf='uniform vec4 strain_,flap_;uniform vec2 arms_;\n'
-export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,bare:{value:number},jaw:{value:T.Vector4},hands:Hands,open:{value:T.Vector2},cloth:Drape){
+export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,bare:{value:number},jaw:{value:T.Vector4},hands:Hands,open:{value:T.Vector2},cloth:Drape,elbow:number){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.5,sheen:1,sheenRoughness:.5,clearcoat:.5,side:T.DoubleSide}),all=stuffs.map(([k,s])=>({k,s,id:pieces.indexOf(k),...tailored(k,s)}))
  const each=(f:(q:typeof all[number])=>string|undefined)=>all.map(q=>{const t=f(q);return t?`if(kind_==${q.id}){${t}\n}`:''}).filter(Boolean).join('else ')
  const size=pieces.length,table=(f:(s:Stuff)=>T.Vector4)=>{const t=Array.from({length:size},()=>new T.Vector4());for(const q of all)t[q.id]=f(q.s);return {value:t}}
  // Roughness, sheen's roughness, lacquer and its roughness. Sheen's colour times its strength.
  const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0)})
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,bare_:bare,jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap},...all.map(q=>q.uniforms))
-  shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform float bare_;uniform vec4 jaw_;\n'+handPars+shader.vertexShader
+  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,bare_:bare,elbow_:{value:elbow},jaw_:jaw,hands_:{value:hands.table},points_:{value:hands.points},open_:open,strain_:cloth.strain,arms_:cloth.arms,flap_:cloth.flap},...all.map(q=>q.uniforms))
+  shader.vertexShader=drapeOf+'attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform float bare_,elbow_;uniform vec4 jaw_;\n'+handPars+shader.vertexShader
    // A hand between two of its states. The soft fist is already there.
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n vec3 hand_=position;\n if(int(_rest.w*32.767+.5)==4&&color.a<.5){float o_=open_[position.z>0.?1:0];if(abs(o_-3.)>.002){int id=int(_rest.x*32767.+.5),k=int(floor(o_));vec4 a=held(id,k),b=held(id,min(k+1,4));float t=o_-float(k);hand_=mix(a.xyz,b.xyz,t);objectNormal=normalize(mix(facing(a.w),facing(b.w),t));}}')
    .replace('#include <begin_vertex>','#include <begin_vertex>\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // The chin strap gives way when the mouth opens.\n if(kind_==4&&color.a>.5&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // The skirts behind are three sheets between two vents. Each has its own beat.\n if(kind_==0&&body.x<.03&&body.y<.03){float az_=abs(body.z),w_=smoothstep(.03,-.165,body.y)*smoothstep(.03,-.02,body.x),out_=smoothstep(.050,.082,az_),s_=sign(body.z);\n  float open_v=body.z<0.?flap_.x:flap_.y,beat_=sin(flap_.w-14.*body.y+out_*(1.4+.8*s_)+6.*body.z)*(.25+.75*flap_.z);\n  transformed+=normal*w_*(w_*flap_.z*mix(.018,.030,out_)+.012*out_*open_v*w_+.0055*beat_);}\n if(kind_==4&&color.a<.5)transformed=hand_;')
    // From the saddle the head is left out.
-   .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)+(n==='linen'?'&&color.a<.5':'')).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
+   .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)+(n==='linen'?'&&color.a<.5':'')).join('||')}))gl_Position=vec4(2.,2.,2.,1.);
+    // The lens of the saddle view leaves out whatever lies close to it. Not the crook of the
+    // arm: a sleeve cut open there shows that nobody is in it. Its depth is pressed together.
+    if(bare_>.5&&kind_==0&&(color.g-.2)*.8>elbow_-.13){float n_=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.),k_=1.3*n_,d_=-mvPosition.z;
+     if(d_<k_&&d_>.02)gl_Position.z=gl_Position.w*mix(-.9999,-projectionMatrix[2][2]+projectionMatrix[3][2]/k_,d_/k_);}`)
   shader.fragmentShader=drapeOf+'varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
    .replace('#include <map_fragment>',each(q=>q.colour))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=looks_[kind_].x;\n'+each(q=>q.bumpy))

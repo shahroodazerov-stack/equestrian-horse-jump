@@ -98,14 +98,14 @@ export function skinMaterial({maps,tone,shirt,roots,beard,moves,felt}:SkinLook){
    .replace('#include <begin_vertex>',`#include <begin_vertex>
  transformed+=faceWay;body=_rest*2.;at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;
  // Teeth, gums and tongue: alpha .3, red the enamel, green how open the mouth lets them lie.
- if(color.a>.15&&color.a<.5){under_=-1.-color.r;round_=color.g;meat_=1.;}`)
+ if(color.a>.15&&color.a<.5){under_=-1.-color.r;round_=color.g*mix(.10,1.,clamp(3.*faceNow[2].y+1.6*faceNow[3].w+faceNow[3].z+.7*max(faceNow[1].w,faceNow[2].x),0.,1.));meat_=1.;}`)
   shader.fragmentShader='varying vec3 body;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
    .replace('#include <map_fragment>',`
     vec3 p_=texture2D(pigment,at_).rgb,s_=texture2D(shade,at_).rgb;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=p_.b/.9;
     open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;
-    if(meat_>.5){brown=.0;blood=1.6;red_=.55;open2_=.15;thin_=0.;oil_=.6;shut_=.8;}
+    if(meat_>.5){brown=2.2;blood=1.9;red_=.55;open2_=.08;thin_=0.;oil_=.4;shut_=.8;}
     // Brown pigment takes blue first, blood takes green. Deep skin shows its
     // blood less and its lips keep more brown.
     vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);

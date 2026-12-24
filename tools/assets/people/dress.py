@@ -840,7 +840,7 @@ class Outfit(Wardrobe):
         says so, red how much of it is enamel, green how much light comes in between the lips."""
         from PIL import Image
         E = (self.E[0] + self.E[1]) / 2; V, n_, *both = teeth(self.F.h, self.data, E)
-        for folder, back, tongue in (('/sys/teeth/teeth_base', -.032, False), ('/sys/tongue/tongue01', -.030, True)):
+        for folder, back, tongue in (('/sys/teeth/teeth_base', -.055, False), ('/sys/tongue/tongue01', -.030, True)):
             a = both[tongue]; v, q = (V[n_:] if tongue else V[:n_]), a['f']; f = triangles(q); ft = triangles(a['ft'])
             keep = (v[f, 0] > back).all(1) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f, ft = f[keep], ft[keep]
             white = np.zeros(len(v))
