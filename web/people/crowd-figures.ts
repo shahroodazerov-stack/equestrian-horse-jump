@@ -194,7 +194,7 @@ ${crowdLight}
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||a<0)continue
    const id=o.pose[j];W[count]=w;const own_=id===0?turnsOf[i]:undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
    const stands=!n.seated||upright.has(id);if(id===stool||id===kneel){ry+=w*(id===stool?.455:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?-q.floor:id===risen?.72:.53)
-   if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)||id===0&&n.act==='read')paper+=w
+   if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read')paper+=w
   }
   if(!count){W[0]=sum=1;S[0]=turnsOf[i]??q.turns;R[count++]=0;ry=n.seated?.53:0}
   rx/=sum;ry/=sum;ry+=o.bounce

@@ -9,6 +9,9 @@ import {prams} from './people/crowd-pram'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
 import {feel,sitsUp} from './people/crowd-mood'
+import {fieldPeople} from './people/crowd-field'
+import {fieldThings} from './people/crowd-things'
+import {heightOn} from './wild-relief'
 import {cardRise,frontRow,standsUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
@@ -60,7 +63,7 @@ const shapes={
 }
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},clap:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -71,16 +74,18 @@ const common=(kind:Kind)=>`
 // What each person does now. One picture for each: watch, clap, clap, take it
 // badly, stand and cheer. Nobody starts on the same beat.
 const acting=`
- uniform vec4 ride,mood,gasp,groan,relief,fall;uniform float wide; // where all look, and time; hush, breath, roar, polite; where, how long ago, how much
+ uniform vec4 ride,mood,gasp,groan,relief,clap,fall;uniform float wide; // where all look, and time; hush, breath, roar, polite; where, how long ago, how much
  float since(vec4 e,float slow){return e.z-.10-distance(e.xy,place.xz)*.005-slow*fract(trait.y*3.3);}
  float close_(vec4 e,float reach){vec2 d=(e.xy-place.xz)/reach;return e.w*exp(-dot(d,d));}
  float act(float front,out float up,out float rise){
   float a=fract(trait.y*7.13),b=fract(trait.y*5.31),c=fract(trait.y*2.93),beat=1.+step(.5,fract(ride.y*(2.7+1.3*b)+trait.y)),pose=0.;up=rise=0.;
   float t=since(relief,.4);if(t>0.&&t<.7+.9*b&&a<.30*close_(relief,17.))pose=beat;
+  t=clap.z-.30-distance(clap.xy,place.xz)*.022-.8*c;if(clap.z>0.&&t>0.&&t<1.5+2.2*b&&a<.86*min(1.,1.6*close_(clap,26.)))pose=beat;
+  float lag=clamp(.5+(place.x-.7*place.z)/150.,0.,1.);
   t=since(gasp,.18);if(t>0.&&t<.5+.8*b&&c<.36*close_(gasp,24.*wide))pose=3.;
   t=since(groan,.26);if(t>0.&&t<.9+1.6*b&&c<.10*groan.w+(.52+front)*close_(groan,46.))pose=3.;
-  t=mood.w-.45-.9*c;if(mood.w>0.&&t>0.&&t<2.6+2.2*b&&a<.78)pose=beat;
-  t=mood.z-.12-1.0*c*c;if(mood.z>0.&&t>0.&&t<9.5+3.*b){pose=a<.93?beat:0.;if(b<.70&&t<5.4+3.*c){pose=4.;up=smoothstep(0.,.22,t)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
+  t=mood.w-.45-.7*c-1.1*lag;if(mood.w>0.&&t>0.&&t<2.6+2.2*b&&a<.78)pose=beat;
+  t=mood.z-.12-1.0*c*c-.45*lag;if(mood.z>0.&&t>0.&&t<9.5+3.*b){pose=a<.93?beat:0.;if(b<.70&&t<5.4+3.*c){pose=4.;up=smoothstep(0.,.22,t)*(1.+.045*abs(sin(t*(6.+2.*a)))*step(c,.5));}}
   // The rider has fallen: hands to the head, then applause when they sit up. See crowd-acting.ts.
   t=since(fall,.22);if(fall.w>0.&&t>0.){
    float after=fall.z-${sitsUp.toFixed(2)}-.12-.45*fract(trait.y*3.3),on=after-.12-.55*c;pose=after<.28&&c<.30+.38*close_(fall,60.)?3.:0.;if(a<.92&&on>.08&&on<4.4+2.*b)pose=beat;
@@ -257,7 +262,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const jobs:Guest[]=[]
  if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
  const tools=kit(jobs,course);if(tools)sc.add(tools)
- const shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
+ const shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const field=course?.mode===2?fieldPeople(course,list,low):undefined;if(field){list.push(...field.people);if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
+ const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // Nobody stands about in front of those who have to see the ring.
  for(const j of jobs)if(j.job==='groom'||j.job==='vet'){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}
  if(low)list.push(...jobs.splice(0));const bare=jobs.length>0&&!hasFigure(jobs[0]);if(bare)list.push(...jobs.splice(0))
@@ -284,6 +290,6 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   const m=soul.read(s,touchdown);close?.feel(s,m);wet?.read(s)
   live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],0);live.wide.value=m.gasp.reach
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite)
-  for(const k of ['gasp','groan','relief','fall'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)
+  for(const k of ['gasp','groan','relief','clap','fall'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)
  },{guests:list})
 }

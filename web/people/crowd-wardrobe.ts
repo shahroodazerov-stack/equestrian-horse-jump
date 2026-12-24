@@ -37,7 +37,13 @@ const places:Record<string,Place>={
  shanghai:{dress:'asia',cool:1.3,draw:.88,who:{a:.86,b:.01}},tokyo:{dress:'asia',cool:2.5,draw:.86,who:{a:.92,b:.01}},sydney:{dress:'florida',cool:.9,draw:.82,brim:.5},alula:{dress:'gulf',cool:1.5,draw:.74,who:{g:.44,b:.12}},
  ramatuelle:{dress:'riviera',cool:.1,draw:.82,brim:.4},cascais:{dress:'south',cool:.7,draw:.84},vejer:{dress:'south',cool:.8,draw:.62,brim:.3},barcelona:{dress:'south',cool:.9,draw:.95}
 }
+// The countryside: rain jackets and tweed in Burghley in October, shirts under the pines of Lazio.
+const fields:Record<string,Place>={
+ attica:{dress:'south',cool:.35,draw:1,brim:.7},alps:{dress:'prairie',cool:1.5,draw:1,brim:.4},jungle:{dress:'latin',cool:.35,draw:1,who:{b:.34},brim:.5},shore:{dress:'isles',cool:1.7,draw:1},autumn:{dress:'isles',cool:1.95,draw:1},
+ blossom:{dress:'asia',cool:1.35,draw:1,who:{a:.88,b:.01}},lavender:{dress:'south',cool:.5,draw:1,brim:.7},heather:{dress:'isles',cool:1.9,draw:1},bluegrass:{dress:'prairie',cool:1.1,draw:1,brim:.4,who:{b:.10,a:.05}}
+}
 export function placeOf(c?:Course):Place{
+ if(c?.mode===2)return fields[c.land??'attica']??fields.attica
  const s=stops[c?.circuit?.site??0]
  return places[s.scene==='survey'?s.place??'':s.scene]??places.athens
 }
