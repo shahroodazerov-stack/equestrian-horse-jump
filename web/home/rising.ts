@@ -10,7 +10,7 @@ import {canvasTexture,rand} from '../mesh'
 import {pole} from '../poles'
 import {faded,wing} from './gear'
 import type {Hung} from './fences'
-const strap=iron(0x2b2825,{rough:.55,wear:.8}),most=4,tall=1.93
+const strap=iron(0x2b2825,{rough:.55,wear:.8}),most=4,tall=1.86
 // From the top down: a red and white one that is seen from the far end, then what lay about.
 const paints=[[0x9a3c30,0xd3ccba],[0x4e6680,0xc4bca8],[0xa58543,0xc9c1ae],[0x5f7258,0xbfb7a4]] as const
 export function risingFence(local:T.Group,g:Gate,i:number,low:boolean,material:T.Material,finish:T.Material){

@@ -4,6 +4,7 @@
 // by the riding simulation alone.
 import {clamp,remember,tenth,write,type Life,type Moment} from './life'
 import {heightOf} from './growth'
+import type {Mount} from '../../content/horse'
 
 const {max,min,round}=Math
 export const hole=5,lowest=70,highest=175
@@ -30,7 +31,14 @@ export function met(was:Hole,went:Went):Hole{
 // --- What stays ---------------------------------------------------------------------------
 // The height of this horse at home, when that was, and the one before it.
 export type Tall=[cm:number,at:Moment,before:number,then:Moment]
-type Kept=Life&{tall?:Tall}
+// How well it knows this fence: one more for every week in which it went home with a clear
+// one near its limit, one less after a rail or a stop. From the third week without it, it goes.
+type Known=[n:number,at:Moment]
+type Kept=Life&{tall?:Tall,upright?:Known}
+export const knows={most:10,power:1.8,scope:1.8,technique:1}
+export const knownOf=(l:Life,at:Moment):number=>{const q=(l as Kept).upright;return Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)?clamp(q[0]-.5*max(0,at-q[1]-2),0,knows.most):0}
+// The horse in its own ring. What it learned at this fence it has here, not at a show.
+export const ownRing=(m:Mount,n:number):Mount=>n?{...m,power:min(100,m.power+knows.power*n),scope:min(100,m.scope+knows.scope*n),technique:min(100,m.technique+knows.technique*n)}:m
 export const tallOf=(l:Life):Tall|undefined=>{const q=(l as Kept).tall;return Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&q[0]>=lowest&&q[0]<=highest?q:undefined}
 // What it is ready for where nothing but its life is known.
 export const readyFor=(l:Life)=>heightOf(l.skill)
@@ -42,6 +50,7 @@ export function took(was:Life,at:Moment,q:Hole,first:boolean):Life{
  l.body.legs=tenth(clamp(l.body.legs-.35*q.asked-.35*many))
  if(q.last==='clear'){if(first){l.trust=tenth(max(l.trust,min(92,l.trust+.6+.25*min(4,q.asked))));remember(l,'upright',q.asked>1?8:4,at)}}
  else{l.trust=tenth(clamp(l.trust-(q.last==='stop'?1.2:.6)));remember(l,'upright',q.last==='stop'?-14:-7,at)}
+ if(first&&q.asked>=.75)l.upright=[clamp(knownOf(was,at)+(q.last==='clear'?1:-1),0,knows.most),at]
  if(q.best>(old?.[0]??0)){l.tall=[q.best,at,...(old&&old[1]!==at?[old[0],old[1]]:old?[old[2],old[3]]:[0,at]) as [number,Moment]];write(l,at,'hole',q.best)}
  return l
 }

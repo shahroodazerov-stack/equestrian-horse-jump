@@ -24,7 +24,7 @@ import {carried} from '../../stride'
 import {travel} from '../../travel'
 import {HomeRide,enough,firstRide,mayRide,mounted,outside,ridden,round,warmth} from '../homeride'
 import {learned} from '../growth'
-import {readyFor,startAt,tallOf,took,type Tall} from '../hole'
+import {knownOf,ownRing,readyFor,startAt,tallOf,took,type Tall} from '../hole'
 import {moment,tenth,type Life} from '../life'
 import {asHorse,type Young} from '../shelf'
 import {front,home as back,lifeIn,stalls,store,type Stall} from './stalls'
@@ -39,7 +39,8 @@ const inFront=(horse=front.horse)=>{const all=stalls(app.disk?.career),s=all.lis
 // While a class is open the rider sits on another horse.
 export const mayRideNow=(horse=front.horse)=>{const q=inFront(horse);return !!q&&!(q.all.saved&&app.disk.career?.state?.visit?.live)&&mayRide(q.life,q.all.at,q.s.horse as {fresh?:number,hurt?:unknown})}
 // What the career says he is ready for, or his own work where there is no career.
-const gradeOf=(s:Stall,l:Life)=>(s.horse as {grade?:number}).grade??readyFor(l)
+// What it has learned at this fence it is ready for here, a centimetre a week.
+const gradeOf=(s:Stall,l:Life)=>((s.horse as {grade?:number}).grade??readyFor(l))+knownOf(l,stalls(app.disk?.career).at)
 let ours:Course|undefined,who:Stall|undefined,ride:HomeRide|undefined
 export function rideHome(){
  const q=inFront();if(!q||!mayRideNow())return
@@ -47,7 +48,7 @@ export function rideHome(){
  void travel(course).catch(()=>{});back.line=''
  goOut(h,()=>{
   // The classes are ridden on the riding that the rivals were measured on. At home nobody is measured.
-  const day=y&&today(app.disk.career!,h.name);if(day)free.lent={...day,version:newest(0),horse:h as Horse}
+  const day=y&&today(app.disk.career!,h.name);if(day)free.lent={...day,version:newest(0),mount:ownRing(day.mount,knownOf(q.life,q.all.at)),horse:h as Horse}
   ours=course;who=q.s;app.lessonAt=-1;app.round=app.grandPrix=undefined;app.rehearsal=true;app.wide=app.withGhost=false;app.planned=round();app.course=course;app.horse=h.look;app.briefFrom='yard';app.rideStart=0
   begin(true)
  })

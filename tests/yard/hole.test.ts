@@ -9,7 +9,7 @@ import {setWorld} from '../../web/physics/module'
 import {Run} from '../../web/run'
 import {empty,type Controls} from '../../web/sim'
 import {HomeRide,lap,mounted,ridden,round} from '../../web/yard/homeride'
-import {beginAt,hole,met,startAt,tallOf,took,type Went} from '../../web/yard/hole'
+import {beginAt,hole,knownOf,met,ownRing,startAt,tallOf,took,type Went} from '../../web/yard/hole'
 import {moment,sound} from '../../web/yard/life'
 import {lifeFor} from '../../web/yard/origin'
 import {marksOf} from '../../web/yard/years'
@@ -78,5 +78,8 @@ const over=(cm:number,mount=strong)=>{const q=out(mount);for(let t=0;t<120*3;t++
  assert.equal(newHeight(tallOf(a)!),'1.30\u00a0m at home');assert.equal(newHeight(tallOf(later)!),'1.35\u00a0m at home, 5 cm more than in June')
  assert.equal(sentence(later.diary.at(-1)!),'1.35\u00a0m at home.');assert.deepEqual(slateOf({name:'x',sex:0,age:9},later,at+11).rows[0],['At home','1.35\u00a0m',''])
  assert.equal(marksOf(later,at+12,'x').filter(m=>m.line.includes('at home')).length,1);assert.equal(tallOf(l),undefined);assert.equal(tallOf({...l,tall:['x']} as never),undefined)
+ // Good weeks at this fence are kept, a bad end costs one, and it goes when nobody asks for it.
+ let k=was;for(let w=0;w<5;w++)k=took(k,at+w,good,true);assert.equal(knownOf(k,at+4),5);assert.equal(knownOf(took(k,at+5,over,true),at+5),4);assert.equal(knownOf(took(k,at+4,good,false),at+4),5,'Once a week');assert.equal(knownOf(k,at+6),5);assert.equal(knownOf(k,at+10),3);assert.equal(knownOf(k,at+60),0);assert.ok(sound(k))
+ assert.equal(knownOf({...k,upright:['x',2]} as never,at),0);assert.ok(ownRing({...neutral},5).power>neutral.power+5&&ownRing({...neutral},0).power===neutral.power)
  console.log(newHeight(tallOf(later)!),'| trust after a clear one',(a.trust-was.trust).toFixed(1),'after a rail',(b.trust-was.trust).toFixed(1),'| legs',(a.body.legs-was.body.legs).toFixed(1),(b.body.legs-was.body.legs).toFixed(1))
 }

@@ -1,6 +1,7 @@
 // The fence at home that goes up a hole, ridden by script: how high a horse of a given
 // grade comes, in how many jumps and minutes, and what it costs.
 //   npx tsx tools/yard/hole.ts [grades=110,140] [who=pace,beginner,good] [n=6] [minutes=8] [say=1]
+//   [known=5] so many good weeks at this fence before
 //   [weeks=12] rides it after so many weeks of a plan of the groom (plan=2: poles and flatwork)
 import {readFileSync} from 'node:fs'
 import {recordOf} from '../../content/horse'
@@ -10,7 +11,7 @@ import {setWorld} from '../../web/physics/module'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {HomeRide,lap,mounted,ridden,round} from '../../web/yard/homeride'
-import {took,tallOf} from '../../web/yard/hole'
+import {ownRing,took,tallOf} from '../../web/yard/hole'
 import {moment} from '../../web/yard/life'
 import {lifeFor} from '../../web/yard/origin'
 import {settled} from '../../web/yard/record'
@@ -24,11 +25,11 @@ for(const grade of (o.grades??'110,140').split(',').map(Number))for(const who of
  const rows:number[][]=[]
  for(let n=0;n<Number(o.n??6);n++){
   let l=lifeFor({id:1+n,look:n%6,age:9,scope:Math.min(165,grade+15),grade,sex:0,coat:'darkbay',face:'none',legs:['none','none','none','none']} as never,11+n,at);for(let w=0;w<Number(o.weeks??0);w++)l=pass(l,{away:false,rounds:0,tall:grade/100,plan:Number(o.plan??2)},at-Number(o.weeks)+w)
-  const mount=mountFor(settled(recordOf({id:1,name:'x',look:l.frame,sex:0,age:9},7),l,at),l,at)
+  const mount=ownRing(mountFor(settled(recordOf({id:1,name:'x',look:l.frame,sex:0,age:9},7),l,at),l,at),Number(o.known??0))
   const skill=skills[who],h=packAssists(skill.help,26),course=mounted(),way=round(),again=lap();for(let k=0;k<40;k++)way.push(...again)
   // The scripted rider knows one way: up the long side and then the lap, again and again.
   const his={...course,route:[[-30,-51.5],[-29.6,-30],...Array.from({length:40},()=>again).flat()] as [number,number][]}
-  const run=new Run(wasm,course,0,h,0,0,undefined,{version:26,mount}),home=new HomeRide(run,grade),s=run.s,log:string[]=[];if(!n&&o.say)console.log(JSON.stringify(mount),'legs',l.body.legs)
+  const run=new Run(wasm,course,0,h,0,0,undefined,{version:26,mount}),home=new HomeRide(run,grade+Number(o.known??0)),s=run.s,log:string[]=[];if(!n&&o.say)console.log(JSON.stringify(mount),'legs',l.body.legs)
   if(skill.line){run.line=round();run.follow=true}
   const man=new Rider(his,skill,n);let q=home.hole!,shutAt=0
   while(!run.finished&&s[0]<120*60*Number(o.minutes??8)){
