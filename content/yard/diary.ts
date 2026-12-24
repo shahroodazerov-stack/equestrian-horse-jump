@@ -22,9 +22,9 @@ export const fenceNames:Record<string,()=>string>={
 // What the groom saw on an ordinary day, for a horse that has much of a trait
 // and for one that has little. It is how a player learns what he has bought.
 const seen:Record<string,[much:Told[],little:Told[]]>={
- calm:[[()=>tr`Stood still for the farrier.`,()=>tr`Quiet in traffic.`,()=>tr`Lies down to sleep.`],[()=>tr`Walks the box at night.`,()=>tr`Came in wet from running.`,()=>tr`Could not be plaited. Try again tomorrow.`]],
- bold:[[()=>tr`Went into a strange lorry at once.`,()=>tr`Passed the digger without a lead horse.`],[()=>tr`Shied at the wheelbarrow.`,()=>tr`Needs a lead horse at the gate.`,()=>tr`Would not pass the painted door.`]],
- careful:[[()=>tr`Touched a pole, jumped the next one higher.`,()=>tr`Steps over the hose.`],[()=>tr`Treads on the ground poles.`,()=>tr`New scrape, off hind. Cleaned.`,()=>tr`Bucket broken. Replaced.`]],
+ calm:[[()=>tr`Stood still for the farrier.`,()=>tr`Lies down to sleep.`],[()=>tr`Walks the box at night.`,()=>tr`Could not be plaited. Try again tomorrow.`]],
+ bold:[[()=>tr`Went into a strange lorry at once.`,()=>tr`Passed the digger without a lead horse.`],[()=>tr`Shied at the wheelbarrow.`,()=>tr`Needs a lead horse at the gate.`]],
+ careful:[[()=>tr`Touched a pole, jumped the next one higher.`,()=>tr`Steps over the hose.`],[()=>tr`Treads on the ground poles.`,()=>tr`New scrape, off hind. Cleaned.`]],
  friendly:[[()=>tr`Easy to catch.`,()=>tr`Safe with children.`],[()=>tr`Hard to catch.`,()=>tr`Turns away from the headcollar.`]],
  quick:[[()=>tr`Opens the bolt. Put a chain on.`,()=>tr`New exercise right the second time.`],[()=>tr`Took a week to use the new drinker.`,()=>tr`New exercise needs more time.`]],
  'likes peppermint':[[()=>tr`Searches pockets for peppermints.`],[]],
