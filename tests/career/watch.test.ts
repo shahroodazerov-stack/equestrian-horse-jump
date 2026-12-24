@@ -13,9 +13,10 @@ import {empty} from '../../web/sim'
 
 const core=coreAt(versionFor(0)),all=cases('fair',4,1),leads=all.filter(c=>c.who==='lead'),wanted=(c:typeof all[number]):Want=>({faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})})
 assert.ok(leads.length>8,'Somebody has set a time before you')
-// With the riding of the career. The next one comes in here when its riders are measured on it.
+// With the riding of the career, and with the one before: a weekend that was begun on it is
+// ridden to its end on it.
 const said:string[]=[]
-for(const version of [measured]){
+for(const version of new Set([25,measured])){
 let found=0
 const core=coreAt(version)
 for(const c of leads.slice(0,12)){

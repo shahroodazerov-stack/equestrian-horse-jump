@@ -24,7 +24,8 @@ import {Run} from '../../web/run'
 import {groundOf} from '../../web/ride/ground'
 import {keep,lifeOf} from '../../web/yard/record'
 import {moment} from '../../web/yard/life'
-import {Rider,skills} from '../riding/players'
+import {skills} from '../riding/players'
+import {aboard} from '../../web/career/watch/aboard'
 import {hurry,practised,whos,type Who} from './balance'
 import {coreAt,ridden} from './saddle'
 
@@ -42,7 +43,7 @@ function career(e:Entry,who:Who,seed:number):Kept{
 }
 const jumping=programs.filter(p=>p.stages.every(c=>!c.mode)),courses=[...new Set(jumping.flatMap(p=>p.stages))]
 function round(course:string,who:Who,horse:number,seed:number,tired:number,fast:number):Menu{
- const c=courses.find(c=>c.id===course)!,run=new Run(coreAt(measured),c,horse,packAssists(skill(who).help),strain(tired),0,undefined,{version:measured,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c)}),rider=new Rider(c,skill(who),seed,fast)
+ const c=courses.find(c=>c.id===course)!,run=new Run(coreAt(measured),c,horse,packAssists(skill(who).help,measured),strain(tired),0,undefined,{version:measured,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c)}),rider=aboard(c,skill(who),seed,fast)
  while(!run.finished&&run.s[0]<240*c.limit)run.step(rider.ride(run.s))
  return {course,who,horse,tired,fast,sheet:sheetOf(run.finish(run.finished?0:6).result),end:run.s[12]}
 }
