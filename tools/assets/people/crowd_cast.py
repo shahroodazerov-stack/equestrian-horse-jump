@@ -277,7 +277,7 @@ def scalp(z, p, hi, who, eye, hue):
     """Where hair grows the skin has its shade, in short strokes that thin out towards the edge."""
     m = np.nonzero(z.name == 'skin')[0]; m = m[z.at[m][:, 1] > eye[1] - .10]; at = z.at[m]; t = p.scalp.thick(at, dict(tomek=.022, philippa=.036).get(who, .016)); a = np.arctan2(at[:, 2], at[:, 0] - eye[0] + .085); st = noise(np.stack([np.cos(a) * 120, np.sin(a) * 120, at[:, 1] * 40], 1), 21) + .6 * noise(at * 900, 22) if who != 'philippa' else noise(at * 1400, 21) + .7 * noise(at * 700, 22)
     if who == 'philippa': d = at - eye; bare_ = np.median(z.rgb[m][(abs(d[:, 2]) < .03) & (d[:, 1] > .035) & (d[:, 1] < .052) & (d[:, 0] > -.03)], 0); toward(z, m, bare_ * .82, .92 * ramp(p.scalp.line(at), -.030, -.004) * ramp(d[:, 0], -.02, -.04))      # the photograph has black hair there
-    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < .004; k = np.clip(t * (dict(tomek=.95).get(who, .72) + dict(tomek=.22).get(who, .5) * st) * dict(tomek=1., hanneke=1.1, philippa=.46)[who], 0, .97) * ~ear; toward(z, m, hue * dict(tomek=.40, hanneke=.55, philippa=.52)[who], k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
+    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < dict(tomek=.011).get(who, .004); k = np.clip(t * (dict(tomek=.95).get(who, .72) + dict(tomek=.22).get(who, .5) * st) * dict(tomek=1., hanneke=1.1, philippa=.46)[who], 0, .97) * ~ear; toward(z, m, hue * dict(tomek=.40, hanneke=.55, philippa=.52)[who], k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
 
 
 def dirt(z, m, amount, colour, seed): toward(z, m, hexa(colour), np.clip(amount * (.55 + .6 * noise(z.at[m] * 38, seed) + .4 * noise(z.at[m] * 130, seed + 1)), 0, .9))
@@ -512,7 +512,10 @@ def build(who, shop, work):
         name = q['name']
         if q['alpha']: continue
         v, f = q['v'], q['f']; vis = N.seen(everything if name == 'eyes' else tracer(*join([o for o in solid if o is not q and o['name'] not in N.HAIR])), v, f, 48); keep = vis > (.0 if name in N.HAIR else .008)
-        if name == 'skin': hd = v[f, 1].min(1) > head_y; side_ = (abs(v[f[hd]].mean(1)[:, 2]) > .060) & (v[f[hd]].mean(1)[:, 1] > eye[1] - .06); keep[hd] = (vis[hd] > .008) & (N.seen(everything, v, f[hd], 48) > .008) | side_; lips = np.abs(moves[0]).sum(1) > .001; nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep &= sleeveless(p, v[f].mean(1)) if who == 'tomek' else True; keep |= (lipd[f] < .0055).all(1) | (nr[f].any(1) & lips[f].all(1))
+        if name == 'skin': hd = v[f, 1].min(1) > head_y; side_ = (abs(v[f[hd]].mean(1)[:, 2]) > .060) & (v[f[hd]].mean(1)[:, 1] > eye[1] - .10); keep[hd] = (vis[hd] > .008) & (N.seen(everything, v, f[hd], 48) > .008) | side_; lips = np.abs(moves[0]).sum(1) > .001; nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep &= sleeveless(p, v[f].mean(1)) if who == 'tomek' else True; keep |= (lipd[f] < .0055).all(1) | (nr[f].any(1) & lips[f].all(1))
+        if name == 'skin' and who == 'tomek':                 # the neck goes on well inside the collar, so that its cut edge is never seen
+            c_ = v[f].mean(1); nk = (abs(c_[:, 1] - head_y) < .075) | (abs(c_[:, 2]) > .058) & (abs(c_[:, 1] - eye[1] + .03) < .08)      # and the ears are whole
+            for _ in range(4): nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= nr[f].any(1) & nk
         elif name in N.HAIR: keep[:] = True
         else:
             if name == 'tshirt': keep |= v[f].mean(1)[:, 1] - (head_y + .024 - .62 * (v[f].mean(1)[:, 0] - rest['neck_01'][0])) > -.024
