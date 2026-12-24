@@ -94,6 +94,10 @@ ABI horse::Landed*horse_comes(float speed,float up,float fall,float water,float 
  static horse::Landed o;o=horse::comes(ridden,{speed,up,fall,water,slope,ahead,touched,lead});return &o;
 }
 
+ABI horse::Met*horse_meets(float speed,float up,float low,float above,float round,float gives,float fall,float ahead,int hind){
+ static horse::Met o;o=horse::meets(ridden,{speed,up,low,above,round,gives,fall,ahead,hind});return &o;
+}
+
 // Hooves and legs at the edge of a bank, see edge.h, for the bench.
 static edge::Step edges[16];static int edged;static edge::Lift lifts[4];static edge::Trunk trunk;
 static float ground_(float x,float v){return edge::height(edges,edged,x,v);}

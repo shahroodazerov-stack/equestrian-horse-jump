@@ -137,6 +137,48 @@ inline Landed comes(Horse&h,const Landing&l){
  return o;
 }
 
+// A fence that does not fall. `low` is how far under its upper edge the limb meets it and
+// `above` how high his middle is over that edge then, metres; `up` his speed upwards. `round`
+// 1 for a log, over which a limb slides, 0 for a square edge. `gives` is the push after which
+// a pin lets the fence go, newton seconds, 0 for one that never does. `fall` and `ahead` as above.
+struct Solid{float speed,up,low,above,round,gives,fall,ahead;int hind;};
+enum How{Rubs,Scrambles,Sits,Over};
+struct Met{
+ float hard;                       // m/s of his pace that the fence took in the blow
+ float speed;                      // ahead, afterwards
+ float turns;                      // 0 to 1: how far he goes over his head. From .7 on he does not come down on his feet
+ float throws;                     // 0 to 1, for the seat of the rider
+ int how,stays,broke;              // a How; 1 if a rider can stay on; 1 if the pin has let go
+};
+// He is stopped below his middle and goes on above it, so he turns about the limb that is
+// caught. Whether that ends on his feet depends on how much pace is left in it and on how
+// long he is in the air: a slow horse scrambles where a fast one turns over.
+inline Met meets(Horse&h,const Solid&l){
+ Met o{};const float carried=within((h.spring-.25f)/.45f,0,1);
+ // A hoof folds away, a forearm less, a chest not at all. Hind legs trail and give.
+ float caught=ease((l.low-.03f)/.37f)*(1-.38f*within(l.round,0,1))*(l.hind?.50f:1.f);
+ float took=l.speed*caught*.62f;
+ if(l.gives>0&&took*whole>l.gives){took=l.gives/whole;o.broke=1;}
+ o.hard=took;
+ // Can his middle still get over? Else he hangs on it with his breast or his belly and sits down.
+ const float rises=l.above+(l.up>0?l.up*l.up/(2*g):0),deep=l.hind?0:ease((l.low-.26f)/.30f);
+ if(!o.broke&&deep>.5f&&(rises<.28f+.25f*within((7-l.speed)/2.5f,0,1)||l.speed-took<1.6f)&&l.speed<7.5f){
+  o.how=Sits;o.speed=0;o.hard=l.speed;o.turns=within(.10f*l.speed*l.above,0,.5f);o.throws=within(.13f*l.speed+2.2f*most(0,l.ahead),0,1);
+ }else{
+  // The push acts that far below his middle; his own body resists with a radius of .75 m.
+  const float arm=most(.1f,l.above+l.low),spin=.78f*took*arm/.56f;
+  const float down=l.above+most(0,l.fall)+.55f,time=(l.up+root(most(.01f,l.up*l.up+2*g*most(.05f,down))))/g;
+  // Gathered he gets his forelegs out in time and holds against it.
+  const float angle=most(0,spin*time*(1-.22f*carried)+.9f*most(0,l.ahead)-.10f);
+  o.turns=within(angle/1.7f,0,1);o.how=o.turns>=.7f?Over:took>.35f?Scrambles:Rubs;
+  o.speed=(l.speed-took)*(1-.45f*o.turns);if(o.how==Over)o.speed*=.3f;
+  o.throws=within(.16f*took+.75f*o.turns+1.6f*most(0,l.ahead),0,1);
+ }
+ o.stays=o.how!=Over&&o.throws<.8f;
+ h.poise=within(h.poise-.9f*o.turns-.12f*took,0,1);h.work=most(.05f,h.work-.16f*took);h.spring=within(h.spring-.10f*took,.08f,1.1f);h.wild=least(1,h.wild+.22f*took);
+ return o;
+}
+
 inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float speed=most(h.speed,.5f);
  // 1. The reins. The mouth goes forward and back once in a stride. A hand that stays
