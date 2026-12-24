@@ -1,11 +1,14 @@
 // Riding 28: every dressage test is ridden to its end, by a rider who asks for the figures and
 // by one who has only eyes, reins, legs, weight and hip, and the judge tells good aids from bad.
 import assert from 'node:assert/strict'
-import {aids,asks,module28,rideTest,tests,type Hand} from '../../tools/riding/dressage'
+import {aids,asks,keyed,module28,rideTest,tests,type Hand} from '../../tools/riding/dressage'
 import {Core} from '../../web/ride/core'
 import {dressage} from '../../content/courses'
-import {St} from '../../content/ride-events'
-import {hash} from '../../web/sim'
+import {empty,hash,type Controls} from '../../web/sim'
+import {packAssists,presets,St} from '../../content/ride-events'
+import {newest} from '../../web/riding-core'
+import {Run} from '../../web/run'
+import {checked,fresh} from '../../web/vault'
 const wasm=module28(),said:string[]=[]
 const ridden=Object.fromEntries(tests.map(id=>[id,[asks(),aids()].map(h=>rideTest(wasm,id,h))]))
 for(const id of tests){
@@ -33,5 +36,20 @@ for(const [name,least,f] of [
  two.restore(one.snapshot());for(let i=0;i<1500;i++){one.step(x as any,()=>{});two.step(x as any,()=>{})}
  assert.deepEqual(Array.from(two.state),Array.from(one.state),'put away and taken out again')
  assert.ok(one.state[St.Length]>=0)
+}
+// On a keyboard, in the game itself: he comes through the hardest of the tests, the save takes
+// the ride, and it plays again to the same marks. Guided he rides by the keys of the figures.
+{
+ const c=dressage('gp','Grand Prix'),version=newest(1);assert.equal(version,28)
+ for(const [name,hand,help] of [['keys',keyed(),presets.club],['guided',asks(),presets.guided]] as const){
+  const run=new Run(wasm,c,0,packAssists(help,version),0,2,undefined,{version}),j=run.judge!
+  while(!run.finished&&run.s[0]<120*600){const x=empty();while(x.length<10)x.push(0);hand(run.s,j,j.m,x,undefined as unknown as Core);x[6]=packAssists(help,version);run.step(x)}
+  assert.ok(run.finished&&j.done&&j.score>68,`${name}: ${j.score.toFixed(1)} %, ${j.marks.length} marks`)
+  run.finish()
+  const kept=checked({...fresh(),rides:[JSON.parse(JSON.stringify(run.rec))]}).rides;assert.equal(kept.length,1,name+' is in the archive')
+  const again=new Run(wasm,kept[0].c,0,kept[0].help,0,2,JSON.parse(JSON.stringify(kept[0])))
+  let k=0,x=empty();while(again.s[0]<run.rec.ticks){if(kept[0].steps[k]?.tick===again.s[0]+1)x=kept[0].steps[k++].input;again.step([...x] as Controls)}
+  assert.deepEqual(again.judge!.marks.map(m=>m.mark),j.marks.map(m=>m.mark),name+' plays again as it was');said.push(`${name} ${j.score.toFixed(0)}`)
+ }
 }
 console.log('OK '+said.join(', '))

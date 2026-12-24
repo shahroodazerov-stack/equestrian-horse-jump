@@ -4,6 +4,7 @@
 import type {Movement} from '../../content/tests'
 import {St} from '../../content/ride-events'
 import {angle} from '../sim'
+import {insideAt} from './court'
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x)),part=(a:number,b:number,x:number)=>clip((x-a)/(b-a))
 // Metres of a stride when he goes along by himself, and the longest and the shortest that are asked for.
 const steps:Record<number,[own:number,long:number,short:number]>={1:[1.70,1.95,1.5],2:[2.75,3.6,2.35],3:[3.05,3.55,2.3]}
@@ -14,7 +15,7 @@ export function figure(s:Float32Array,m:Movement,j:number,path=m.path){
  const [own,long,short]=steps[gait]??steps[2],at=path[j],to=path[Math.min(j+1,path.length-1)],back=path[Math.max(0,j-1)]
  const way=Math.atan2(to[0]-back[0],to[1]-back[1]),turnedIn=Math.abs(angle(s[3]-way))*180/Math.PI
  // Which side the middle of the court is on, 1 right.
- const inside=-at[0]*Math.cos(s[3])-(30-at[1])*Math.sin(s[3])>0?1:-1,bent=s[St.Bend]+1.6*s[St.Rib]
+ const inside=insideAt(s,at[0],at[1]),bent=s[St.Bend]+1.6*s[St.Rib]
  if(gait!==m.gait)return .2
  if(kind===1)return willing*clip(.15+s[St.Lofty]*1.55)*part(1.1,.35,speed)
  if(kind===2)return willing*clip(.15+s[St.Lofty]*2.1)*part(.35,1.05,speed)*part(3,2.4,speed)
