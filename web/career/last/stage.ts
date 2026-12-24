@@ -54,7 +54,8 @@ function goes(l:Leg,t:number){
  return {at:[mix(l.from[0],l.to[0],u),mix(l.from[1],l.to[1],u)] as [number,number],phi:mix(l.phi0,l.phi1,smooth(k)),gone:(l.back?-1:1)*way*u,stride,going:bell(t-l.t0,min(.35,long/3),max(0,long-.7),min(.35,long/3))}
 }
 const stand=(at:[number,number],phi:number)=>({at,phi,gone:0,stride:1.36,going:0})
-const grip={front:V(.335,1.60,0),back:V(-.27,1.70,0)},heart=V(.03,1.40,0)
+// Where one holds a saddle: under the arch in front and under the cantle, on the near side.
+const grip={front:V(.315,1.56,-.10),back:V(-.27,1.65,-.12)},heart=V(.03,1.40,0)
 // What goes up for a winner. Nobody has won anything here.
 const loud=new Set(['Paper','Fireworks','Show lights','Fountains'])
 export class Stage{
@@ -139,8 +140,8 @@ export class Stage{
    if(shot==='face')l=goes({from:[-7.4,-1.9],to:[-.9,-1.25],t0:.2,t1:5.6,phi0:.12,phi1:.35},t)
    else if(shot==='saddle'){
     // He takes the girth, then the saddle, two steps back with it, and turns round.
-    const back=goes({from:[.08,-.74],to:[.02,-1.34],t0:lifts+.75,t1:lifts+1.75,phi0:PI/2,phi1:PI/2,back:true},t)
-    l=t<lifts+1.75?back:goes({from:[.02,-1.34],to:[.72,-2.12],t0:lifts+1.75,t1:lifts+3.3,phi0:PI/2,phi1:-.75},t);holds=smooth((t-lifts)/1.35)
+    const back=goes({from:[.06,-.68],to:[.02,-1.28],t0:lifts+.75,t1:lifts+1.75,phi0:PI/2,phi1:PI/2,back:true},t)
+    l=t<lifts+1.75?back:goes({from:[.02,-1.28],to:[.72,-2.06],t0:lifts+1.75,t1:lifts+3.3,phi0:PI/2,phi1:-.75},t);holds=smooth((t-lifts)/1.35)
     const girth=1-smooth((t-1.9)/.8)
     d={lean:.30*girth+.10*(1-holds)*smooth((t-1.9)/.8)-.05*holds,bow:.42*girth+.06*(1-holds),sinks:.05*girth,elbows:.15}
     if(t<lifts){
@@ -157,7 +158,7 @@ export class Stage{
     const body=new T.Matrix4().compose(w.at,upright(w.turn),V(1,1,1)),carried=body.multiply(new T.Matrix4().makeBasis(V(0,0,-1),V(0,1,0),V(1,0,0)).setPosition(.40,1.02+.012*sin(2*PI*(l.gone/l.stride)*2)*l.going,0)).multiply(new T.Matrix4().makeScale(1,1,.74)).multiply(new T.Matrix4().makeTranslation(-heart.x,-heart.y,-heart.z))
     this.lifted??=holds<1?tack.at.clone():carried
     const [p0,q0,k0,p1,q1,k1]=[V(),new T.Quaternion(),V(),V(),new T.Quaternion(),V()];this.lifted.decompose(p0,q0,k0);carried.decompose(p1,q1,k1)
-    const over=smooth((holds-.22)/.78),p=p0.clone().lerp(p1,over);p.y=mix(p0.y,p1.y,over)+.20*bell(holds,.3,.12,.58)
+    const over=smooth((holds-.12)/.88),p=p0.clone().lerp(p1,over);p.y=mix(p0.y,p1.y,over)+.15*bell(holds,.26,.12,.6)
     tack.put(new T.Matrix4().compose(p,q0.slerp(q1,over),k0.lerp(k1,over)))
     d.hands=[grip.front.clone().applyMatrix4(tack.at),grip.back.clone().applyMatrix4(tack.at)];closed=[.8,.8]
     d.look??=shot==='saddle'?holds<1?heart.clone().applyMatrix4(tack.at):spot(s,1.5,0,1.5):moves?spot(s,-.4,0,1.5):spot(s,.4,0,1.5)
