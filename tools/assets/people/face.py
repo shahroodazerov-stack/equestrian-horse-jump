@@ -13,7 +13,7 @@ of strand the row it reads, then row by row for each shape where it moves and tu
 import json, os, struct, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from figure import Figure
+from figure import Figure, teeth
 from human import Library
 
 # Name, and what it is made of. The game mixes them in web/people/ride-face.ts.
@@ -28,7 +28,7 @@ SHAPES = [
     ('noseL', dict(noseSneerLeft=.7, mouthUpperUpLeft=.8)), ('noseR', dict(noseSneerRight=.7, mouthUpperUpRight=.8)),
     ('blow', dict(mouthFunnel=.7, mouthPucker=.25)),
     # What a smile that one cannot help adds: the upper teeth come free and the lips draw wide.
-    ('grin', dict(mouthUpperUpLeft=.62, mouthUpperUpRight=.62, mouthStretchLeft=.25, mouthStretchRight=.25, mouthLowerDownLeft=.18, mouthLowerDownRight=.18, jawOpen=.10))]
+    ('grin', dict(mouthUpperUpLeft=1.15, mouthUpperUpRight=1.15, mouthStretchLeft=.25, mouthStretchRight=.25, mouthLowerDownLeft=.12, mouthLowerDownRight=.12))]
 KIND = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 TOP = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}
 
@@ -84,10 +84,10 @@ def bake(lib, which, out, data):
     order = np.lexsort((hair['TEXCOORD_0'][:, 1], of)); first = np.r_[True, of[order][1:] != of[order][:-1]]; root = np.empty(nh, int); root[of[order][first]] = order[first]
     dist, near = cKDTree(skin['POSITION']).query(hair['POSITION'][root], k=4); w = 1 / np.maximum(dist, 2e-4) ** 2; w /= w.sum(1, keepdims=True)
     # Teeth and tongue hang on the bones and not on the skin: the figure's own say where they go.
-    inside = np.flatnonzero((skin['COLOR_0'][:, 3] > .15) & (skin['COLOR_0'][:, 3] < .5)); sets = [data + '/sys/teeth/teeth_base', data + '/sys/tongue/tongue01']; raw = h.raw
-    fitted = lambda: np.vstack([h.fit(s)['v'] for s in sets]); still = fitted(); miss, tooth = cKDTree((still - E) * [1, 1, .92] - [.0030, 0, 0]).query(at[inside] - E); print('   teeth and tongue', len(inside), 'off by', round(miss.max() * 1e3, 2) if len(inside) else '-', 'mm')
+    inside = np.flatnonzero((skin['COLOR_0'][:, 3] > .15) & (skin['COLOR_0'][:, 3] < .5)); raw = h.raw
+    fitted = lambda: teeth(h, data, E)[0]; still, rows_, *_ = teeth(h, data, E); miss, tooth = cKDTree(still).query(at[inside] - E); print('   teeth and tongue', len(inside), 'off by', round(miss.max() * 1e3, 2) if len(inside) else '-', 'mm')
     # The row of teeth as seen from above. Lips that draw back slide round it and not through it.
-    row_ = (still - E)[:3868] * [1, 1, .92] - [.0030, 0, 0]; side_ = np.linspace(0, .030, 31); front_ = np.array([row_[abs(abs(row_[:, 2]) - z) < .0012, 0].max() if (abs(abs(row_[:, 2]) - z) < .0012).any() else -.05 for z in side_]); low_, high_ = row_[:, 1].min(), row_[:, 1].max()
+    row_ = still[:rows_]; side_ = np.linspace(0, .030, 31); front_ = np.array([row_[abs(abs(row_[:, 2]) - z) < .0012, 0].max() if (abs(abs(row_[:, 2]) - z) < .0012).any() else -.05 for z in side_]); low_, high_ = row_[:, 1].min(), row_[:, 1].max()
     def arch(v0, v):
         a, b = v0 - E, v - E; fr = lambda z: np.interp(abs(z), side_, front_, right=-.05); way = np.linalg.norm(b - a, axis=1); m = (a[:, 0] > fr(a[:, 2]) + .0002) & (a[:, 1] > low_ - .004) & (a[:, 1] < high_ + .002) & (abs(a[:, 2]) < .030) & (way > 1e-5)
         need = fr(b[:, 2]) + np.minimum(.0014, a[:, 0] - fr(a[:, 2])); v = v.copy(); v[:, 0] = np.where(m, np.maximum(v[:, 0], E[0] + need), v[:, 0]); return v

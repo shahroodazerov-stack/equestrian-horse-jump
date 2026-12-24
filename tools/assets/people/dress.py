@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from mend import mend
 from human import Library, axis, normals, read_obj, triangles
-from figure import FOLD, HEAD, SIDES
+from figure import FOLD, HEAD, SIDES, teeth
 from tailor import Surface, Wardrobe, compact, cut, ease, edges, laplacian, largest, ramp, remesh, shell, unit
 
 BONES = ['Pelvis', 'Lumbar', 'Thorax', 'Neck', 'Head', 'EyeL', 'EyeR', 'LidL', 'LidR'] + \
@@ -337,7 +337,7 @@ class Outfit(Wardrobe):
         self.neckband()
         # Front buttons, then three on each cuff.
         for i in range(4):
-            y = self.top - .010 - (self.top - self.low - .012) * i / 3
+            y = self.top - .017 - (self.top - self.low - .019) * i / 3
             self.button(self.on([[y]], [[-.0065]], .0004)[0, 0], .0092)
         for s, k in SIDES:
             H, B = self.J(s + '-hand'), self.J(s + '-elbow'); d = unit(H - B); back = unit(np.cross(d, [0, 0, k]) * -1)
@@ -813,19 +813,18 @@ class Outfit(Wardrobe):
         """Teeth, gums and tongue. They wear the skin's material, in a shade of their own: alpha .3
         says so, red how much of it is enamel, green how much light comes in between the lips."""
         from PIL import Image
-        E = (self.E[0] + self.E[1]) / 2; h = self.F.h
+        E = (self.E[0] + self.E[1]) / 2; V, n_, *both = teeth(self.F.h, self.data, E)
         for folder, back, tongue in (('/sys/teeth/teeth_base', -.032, False), ('/sys/tongue/tongue01', -.030, True)):
-            a = h.fit(self.data + folder); v, q = a['v'], a['f']; f = triangles(q); ft = triangles(a['ft'])
-            keep = (v[f, 0] - E[0] > back).all(1) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f, ft = f[keep], ft[keep]
+            a = both[tongue]; v, q = (V[n_:] if tongue else V[:n_]), a['f']; f = triangles(q); ft = triangles(a['ft'])
+            keep = (v[f, 0] > back).all(1) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f, ft = f[keep], ft[keep]
             white = np.zeros(len(v))
             if not tongue:
                 img = np.asarray(Image.open(self.data + folder + '/teeth.png').convert('RGB')).astype(float); t = a['vt'][ft]; H, W_ = img.shape[:2]
                 c = img[np.clip(((1 - t[..., 1]) * H).astype(int), 0, H - 1), np.clip((t[..., 0] * W_).astype(int), 0, W_ - 1)]; white[f] = np.clip((c[..., 1] / np.maximum(c[..., 0], 1) - .62) / .2, 0, 1)
-            k, i = np.unique(f, return_inverse=True); p = v[k] - E; f = i.reshape(f.shape); n = normals(p, f); w = white[k]
+            k, i = np.unique(f, return_inverse=True); p = v[k]; f = i.reshape(f.shape); n = normals(p, f); w = white[k]
             # Dark towards the back and the sides. The arch of the teeth, seen from its middle.
-            open_ = (.10 + .90 * ramp(p[:, 0] - 9. * p[:, 2] ** 2, -.020, .017)) * (.55 + .45 * np.clip(n[:, 0], 0, 1)); open_ *= .55 if tongue else .55 + .45 * w
-            # A hair's breadth behind the lips, or they would come through a smile.
-            p = p * [1, 1, .92] - [.0030, 0, 0]; M = self.mats['head'][:3, :3]; R = np.zeros((len(p), len(BONES))); R[:, K['Head']] = 1
+            open_ = (.10 + .90 * ramp(p[:, 0] - 9. * p[:, 2] ** 2, -.020, .017)) * (.55 + .45 * np.clip(n[:, 0], 0, 1)); open_ *= .40 if tongue else .60 + .40 * w; open_ = open_ ** (1. if tongue else .7)
+            M = self.mats['head'][:3, :3]; R = np.zeros((len(p), len(BONES))); R[:, K['Head']] = 1
             self.add('skin', self.head(p + E), f, R, np.full((len(p), 2), .002), p, np.stack([w, open_, open_, np.full(len(p), .3)], 1), n=n @ M.T); self.parts['skin'][-1]['bent'] = n @ M.T
             print('mouth', folder.split('/')[-1], len(p), len(f), 'enamel', w.mean().round(2))
 

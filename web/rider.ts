@@ -265,8 +265,8 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk'):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet)],['hard',()=>hardware(xc,kit.buttons)]]
  const palm=(p:number[])=>new T.Matrix4().makeBasis(V(p.slice(0,3) as P3),V(p.slice(3,6) as P3),V(p.slice(6,9) as P3)).setPosition(...p.slice(9) as P3)
- const bare={value:0},jaw={value:new T.Vector4()},open={value:new T.Vector2()},cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare,jaw,{value:[palm(fit.palmL),palm(fit.palmR)]},open),low)
- cut.name='Rider suit';cut.userData.bare=bare;cut.userData.jaw=jaw;jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
+ const bare={value:0},jaw={value:new T.Vector4()},open={value:new T.Vector2()},palms={value:[palm(fit.palmL),palm(fit.palmR)]},cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare,jaw,palms,open),low)
+ cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,palms});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
   if(single&&low)continue

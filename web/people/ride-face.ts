@@ -31,23 +31,25 @@ export type Face=Record<Shape,number>&{
 }
 export const blank=():Face=>({...Object.fromEntries(shapes.map(n=>[n,0])) as Record<Shape,number>,gaze:0,raise:0,close:0,nod:0,turn:0,blinks:true})
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{exp,sin,min,max,hypot}=Math
-// Which side of the mouth goes first, and how much each of the three shows.
-const tempers=[{left:1,right:.82,much:1},{left:.84,right:1,much:.95},{left:1,right:.88,much:1.08}] as const
+// Which side of the mouth goes first, how much each of the three shows, and how far the
+// lids may close: Marcus looks out of narrow eyes as it is.
+const tempers=[{left:1,right:.86,much:1,lids:1},{left:.88,right:1,much:.95,lids:.55},{left:1,right:.90,much:1.05,lids:.72}] as const
 const LATE={brow:0,eyes:.09,mouth:.19}
 const lag=(n:number)=>((n*.61803)%1+1)%1
 
 // ---- One at a time. Each takes the seconds for one part of the face --------------------
 type Part=Partial<Face>
-// tau: seconds until the ground is left.
+// tau: seconds until the ground is left. It fades in the first third of a second of the flight,
+// while the effort comes up.
 export function looking(tau:number):Part{
- const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.05)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes),mouth=from(tau+.5)
+ const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes),mouth=from(tau+.5)
  // In the last stride the lips close and the jaw sets.
- const set=smooth((.55-tau)/.35)*smooth((tau+.05)/.2)
+ const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
  return {browDownL:.42*brow+.10*set,browDownR:.36*brow+.12*set,cheekL:.26*eyes+.10*set,cheekR:.30*eyes+.10*set,jaw:.075*mouth*(1-set),press:.40*set,noseL:.05*brow,noseR:.05*brow}
 }
 // t: seconds since the ground was left. fly: seconds in the air, as far as they are known.
 export function effort(t:number,fly:number):Part{
- const hold=(l:number)=>bell(t-l+.16,.16,max(.1,fly*.72),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
+ const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
  return {browDownL:.50*brow,browDownR:.40*brow,cheekL:.42*eyes,cheekR:.36*eyes,press:.62*mouth,down:.14*mouth,noseL:.12*mouth,noseR:.09*mouth}
 }
 export function relief(t:number,much=1):Part{
@@ -69,8 +71,9 @@ export function joy(t:number,who:number):Part{
  const w=tempers[who]??tempers[0],fade=1-.34*smooth((t-4.5)/4),wave=.92+.08*sin(1.9*t+who)
  const brow=bell(t-.25,.45,.4,2.2),eyes=smooth((t-.45)/.95)*fade*wave,mouth=smooth((t-.85)/1.35)*fade,other=smooth((t-1.03)/1.45)*fade,breath=bell(t-.55,.30,.30,.70)
  const left=w.left>w.right?mouth:other,right=w.left>w.right?other:mouth
- return {browOut:.22*brow,browIn:.12*brow,cheekL:.62*w.much*eyes*(.4+.6*w.left),cheekR:.62*w.much*eyes*(.4+.6*w.right),smileL:.66*w.much*w.left*left,smileR:.66*w.much*w.right*right,
-  jaw:.10*breath+.075*mouth,noseL:.10*left,noseR:.10*right,blow:.25*breath*(1-mouth),nod:.02*eyes}
+ return {browOut:.26*brow+.06*eyes,browIn:.12*brow,browDownL:-.03*eyes,browDownR:-.03*eyes,cheekL:.88*w.lids*eyes*(.4+.6*w.left),cheekR:.88*w.lids*eyes*(.4+.6*w.right),smileL:.62*w.much*w.left*left,smileR:.62*w.much*w.right*right,
+  // The lips part last, and then one sees the upper teeth.
+  grin:.85*w.much*smooth((t-1.15)/1.2)*fade,jaw:.08*breath*(1-mouth),blow:.22*breath*(1-mouth),nod:.02*eyes}
 }
 export function honest(t:number):Part{
  const brow=bell(t-.3,.35,.9,1.6),breath=bell(t-.55,.28,.30,.80),after=smooth((t-1.5)/.7)*(1-.5*smooth((t-4.5)/2)),down=bell(t-1.05,.45,1.15,.8)
@@ -89,7 +92,7 @@ export function fallen(t:number,lands:number,sits:number):Part{
 const add=(f:Face,p:Part,much=1)=>{for(const k in p)(f as unknown as Record<string,number>)[k]+=(p as Record<string,number>)[k]*much}
 // More than one thing at a time still leaves a face that can do it.
 const soft=(x:number,most:number)=>x<=0?max(x,-.1):x<.6*most?x:most*(.6+.4*Math.tanh((x/most-.6)/.4))
-const most:Partial<Record<Shape,number>>={jaw:.34,smileL:.72,smileR:.72,press:.8,blow:.75,down:.6,noseL:.7,noseR:.7}
+const most:Partial<Record<Shape,number>>={jaw:.25,cheekL:.95,cheekR:.95,grin:.9,smileL:.72,smileR:.72,press:.8,blow:.75,down:.6,noseL:.7,noseR:.7}
 export type Scene={events:readonly Told[],c?:Course,version:number}
 export type Ends={last:number,clean:boolean,done:number}
 // The last landing of the round, whether all of it was clean, and when the clock stopped.
@@ -143,7 +146,8 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   const near=seen*smooth((4-tau)/1.4)
   // Down to the top rail and, while there is time, a glance at the horse's neck.
   const slip=lag(Math.floor(tau/.9)+7*s[24]),glance=tau>1.7?seen*bell(.9*(1-(tau/.9)%1)-.15-.25*slip,.07,.16,.09)*(slip>.45?1:0):0
-  f.raise+=-near*Math.atan2(2.35-(next.h??1.2),max(2.5,far))*.55-.36*glance;f.close+=.10*glance
+  // In the last stride he is already looking past it.
+  f.raise+=-near*smooth((tau-.08)/.5)*Math.atan2(2.35-(next.h??1.2),max(2.5,far))*.55-.36*glance;f.close+=.10*glance
   if(tau<1.9&&seen>.3)f.blinks=false
   // Eyes are never quite at rest.
   f.gaze+=.018*sin(3.1*t)*sin(1.27*t+1)*(1-near)
@@ -152,6 +156,7 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.smileL+=.07*good*much;f.smileR+=.05*good*much}
  }
  if(air)f.blinks=false
+ if(jumped<.5)add(f,looking(-jumped))
  if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6),.9)
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))

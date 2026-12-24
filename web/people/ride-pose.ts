@@ -38,7 +38,7 @@ const BAR=[.105,1.598] as const
 const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:.10}
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
-const NECK=[.58,1.725,.074],FLAT=[-.42,.0,.10]
+const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
 function ease(x:number){return x*x*(3-2*x)}
 function link(g:Object3D,a:Vector3,b:Vector3){
@@ -148,7 +148,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(j_){
    sit.pelvis+=j_.pelvis;sit.chest+=j_.chest;sit.ahead+=j_.ahead;sit.lift+=j_.rise;sit.head+=j_.nod;sit.slack=Math.max(sit.slack,j_.slack)
   }
-  if(pat){sit.pelvis+=.09*pat.lean;sit.chest+=.24*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
+  if(pat){sit.pelvis+=.17*pat.lean;sit.chest+=.36*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
   const seat=apply(V(SEAT[0]+sit.ahead,SEAT[1]+sit.lift,j_?across+j_.across:across),spine)
   // The saddle begins lifting first. Hip and elbows take the rest as the ballistic part
   // of the flight starts.

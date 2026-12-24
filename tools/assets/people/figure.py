@@ -70,6 +70,23 @@ def bend(a, b, la, lb, pole):
     return a + d * x + p * h
 
 
+def teeth(h, data, E):
+    """Teeth and gums, then the tongue, as they lie in the mouth: measured from the middle of the
+    eyes, a hair's breadth behind the lips, or they would come through a smile. The lower
+    row closes behind the upper one."""
+    a, b = h.fit(data + '/sys/teeth/teeth_base'), h.fit(data + '/sys/tongue/tongue01'); n = len(a['v'])
+    if not hasattr(h, 'bite'):                             # settled once, with the mouth shut
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        f = triangles(a['f']); e = np.vstack([f[:, :2], f[:, 1:]]); _, of = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
+        p = a['v']; mean = np.bincount(of, p[:, 1]) / np.bincount(of); tooth = np.bincount(of)[of] < n / 8; edge = p[tooth, 1].mean(); up = np.where(tooth, mean[of], p[:, 1]) > edge; front = tooth & (abs(p[:, 2]) < .007) & (p[:, 0] > p[:, 0].max() - .012)
+        # The lower row closes behind the upper one and reaches two millimetres over its edge.
+        gap = p[up & front, 1].min() - p[~up & front, 1].max(); h.bite = up, gap; print('   teeth apart by', round(gap * 1e3, 1), 'mm, pieces', of.max() + 1, 'teeth', int(tooth.sum()), 'of', n)
+    up, gap = h.bite; v = np.vstack([a['v'], b['v']]) - E; v = v * [1, 1, .97] - [.0030, 0, 0]
+    v[:n, 1] += np.where(up, -.0004, -.0004 + gap + .0020); v[:n, 0] -= np.where(up, 0, .0016); v[n:] -= [.004, .0015, 0]
+    return v, n, a, b
+
+
 class Figure:
     def __init__(self, lib, which):
         self.lib, self.spec = lib, RIDERS[which]
