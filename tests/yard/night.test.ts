@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {moment,moments,newborn,nextRest,pose,rests} from '../../web/yard/barn/newborn'
 import {carriage,shaping} from '../../web/yard/loose'
-import {nightly} from '../../content/yard/night'
+import {nightHint,nightWords} from '../../content/yard/night'
 
 const shape=shaping(newborn),dt=1/60,k=shape.k
 let was:ReturnType<typeof pose>|undefined,slip=0,fast=0,at='',low=1,held=0,longest=[0,0,0,0].map(()=>[9,0])
@@ -36,5 +36,6 @@ assert.equal(nextRest(60),undefined)
 // Between a horse that is carried by this and one that is not nothing changes.
 const plain=carriage(3,{seed:3,lively:.5}),same=carriage(3,{seed:3,lively:.5},{bend:[0,0,0]});assert.ok(plain.head.elements.every((v,i)=>Math.abs(v-same.head.elements[i])<1e-12))
 const lies=carriage(3,{seed:3,lively:.5},{body:pose(moment(8),shape)},shape),head=new T.Vector3(1.4,1.455,0).applyMatrix4(lies.head).applyMatrix4(lies.root);assert.ok(head.y>.02,'The nose is under the straw')
-for(const f of Object.values(nightly))for(const filly of [true,false])assert.ok(f({mare:'Bright Harbour',filly,stood:49,drank:90}).length>5)
+// One short instruction for each device, and the clock in the heading of the form.
+for(const f of Object.values(nightHint))assert.ok(f().length>5&&f().split(' ').length<=8);for(const filly of [true,false])assert.ok(nightWords.born(filly,'05:57').includes('05:57'))
 console.log(`Night: five tries, ${best.map(h=>(h*50).toFixed(0)+'%').join(' ')} of the way up; the fastest joint ${fast.toFixed(1)} m/s, a standing foot moves ${(held*1000).toFixed(1)} mm`)

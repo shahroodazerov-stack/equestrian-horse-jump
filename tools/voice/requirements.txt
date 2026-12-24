@@ -1,0 +1,9 @@
+# For a venv of Python 3.12 outside the repository, see docs/voices.md.
+# torch and torchaudio from https://download.pytorch.org/whl/cpu
+torch==2.8.0
+kokoro==0.9.4
+misaki[en]==0.9.4
+faster-whisper
+numpy
+scipy
+soundfile

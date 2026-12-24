@@ -63,7 +63,10 @@ export function prams(list:Guest[],most=2){
    at.push([x,p.y,z,q+(way>0?0:PI)+.22*sin(p.phase*5)]);break
   }
  }
- if(!at.length)return undefined
+ return at.length?parked(at):undefined
+}
+// Prams at given places: x, y, z and the way they face.
+export function parked(at:readonly number[][]){
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,metalness:.05,side:T.DoubleSide}),mesh=new T.InstancedMesh(pram(0x27364a,0xcfc3ab),m,at.length),o=new T.Object3D()
  at.forEach(([x,y,z,yaw],i)=>{o.position.set(x,y,z);o.rotation.y=yaw;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)})
  mesh.name='Prams';mesh.castShadow=mesh.receiveShadow=true;return mesh

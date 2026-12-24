@@ -53,7 +53,7 @@ export function begin(again=false){
  // A championship and the career say themselves which riding they are ridden on,
  // because their rivals were measured against it. The career brings its own horse.
  const day=app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined;if(day)app.tiredFrom=day.fatigue
-  const version=day?.version??(app.course.entry?ratedVersion:app.lessonAt>=0?schoolVersion:app.round?ridingOf(app.round,app.course):newest(app.course.mode))
+ const version=day?.version??(app.course.entry?ratedVersion:app.lessonAt>=0?schoolVersion:app.round?ridingOf(app.round,app.course):newest(app.course.mode))
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
  if(app.lessonAt<0)steer(app.run,app.cfg)
@@ -242,7 +242,7 @@ export function advanceRide(live:boolean){
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   const audible=live||app.play&&app.seekSpeed===1
-  if(audible)app.audio.impacts.listen(app.view.listener())
+  if(audible){app.audio.impacts.listen(app.view.listener());app.audio.saddle(app.cam===2)}
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index

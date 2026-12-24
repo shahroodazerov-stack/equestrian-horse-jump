@@ -2,13 +2,16 @@
 // speak and keeps what they said, so that a replay has the same words.
 import type {Course} from '../../content/courses'
 import type {RideEvent} from '../sim'
-import {comment,Commentary,fresh,nextClass,type Memory,type Said} from './commentary'
+import {comment,Commentary,fresh,nextClass,type Memory,type Said,type Tongue} from './commentary'
 import {en as english} from './lines/en'
 import {Reader,type Moment} from './moments'
 import type {Situation} from './situation'
 
 // What was said in the rounds of this evening, by the name of the ride.
 const kept=new Map<string,Said[]>(),room=12
+// With voices they say what has been recorded, and a sentence is as long as it is.
+let tongue:Tongue=english
+export const speak=(spoken?:Tongue['spoken'])=>{tongue=spoken?{...english,spoken}:english}
 let memory:Memory=fresh(),class_=''
 export const seedOf=(id:string)=>[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0
 
@@ -20,7 +23,7 @@ export class Booth{
   const now=[sit.show.city,sit.class.name.replace(/jump-?off/i,''),sit.start.of].join('|')
   if(now!==class_){class_=now;memory=nextClass(memory)}
   this.reader=new Reader(course)
-  this.talk=new Commentary(english,course,sit,seed,memory)
+  this.talk=new Commentary(tongue,course,sit,seed,memory)
   // Nobody walks in yet, so the introduction runs into the first canter.
   this.talk.enter(9,0)
  }
@@ -42,5 +45,5 @@ export class Booth{
 export function wordsTo(id:string,course:Course,sit:()=>Situation|undefined,moments:()=>readonly Moment[]):readonly Said[]{
  const was=kept.get(id);if(was)return was
  const s=sit();if(!s)return []
- const said=comment(english,course,s,seedOf(id),moments(),fresh(),0,8).said.slice();kept.set(id,said);return said
+ const said=comment(tongue,course,s,seedOf(id),moments(),fresh(),0,8).said.slice();kept.set(id,said);return said
 }
