@@ -19,12 +19,12 @@ export function button(id:string,i:number){
 const touch:Record<string,string>={up:'+',down:'−',left:'◀',right:'▶'}
 // What to press for a riding aid. With the aids of a rider a controller has other
 // buttons for them (from version 25 on).
-export function aid(input:Input,k:string,rider=!!input.saddle()){
+export function aid(input:Input,k:string,rider=!!input.saddle(),own=!!input.saddle()?.own){
  if(input.device==='pad'){
   if(k==='left'||k==='right')return `<kbd class="pad">${input.cfg.layout===2?'RS':'LS'} ${k==='left'?'←':'→'}</kbd>`
   if(!rider)return button(input.pad,buttonFor(input.cfg.layout,k))
   if(k==='up'||k==='down')return `<kbd class="pad">${input.cfg.layout===2?'RS':'LS'} ${k==='up'?'↑':'↓'}</kbd>`
-  return (input.saddle()?.own?legButtons:aidButtons)(input.cfg.layout,k).map(i=>button(input.pad,i)).join('')
+  return (own?legButtons:aidButtons)(input.cfg.layout,k).map(i=>button(input.pad,i)).join('')
  }
  if(input.device==='touch')return touch[k]?'<kbd>'+touch[k]+'</kbd>':''
  return '<kbd>'+keyname(input.cfg.bindings[k])+'</kbd>'

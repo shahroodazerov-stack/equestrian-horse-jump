@@ -1,9 +1,62 @@
-/* The assists: lines on the left, what the chosen one does and teaches beside
-   them. */
-.aids .presetnote{margin:.1rem 0 1rem;min-height:1.5em}
-.aids .fair{margin-top:1.3rem;max-width:46ch}
-.aids #aid{align-self:start;position:sticky;top:0;padding-top:3.1rem}
-.aids #aid h3{margin-bottom:.45rem}
-.aids #aid .learn{margin-top:.8rem;color:var(--white);font-size:1.14rem;font-weight:700;font-stretch:82%;line-height:1.4}
-.aids .opt:is(button) output{min-width:9.4rem}
-@media (max-aspect-ratio:11/10),(max-width:850px){.aids #aid{position:static;padding-top:0}}
+/* The assists: the switches at the left, the sets along the lower edge, and the picture
+   is that of the switch under the board. */
+.aidspage.panel{--flap:40vw;display:flex;flex-direction:column;align-items:stretch;padding:4.6vh var(--edge) 3.6vh}
+.aidspage>:is(header,aside,footer){flex:none}
+.aidspage h1{font-size:min(4.6rem,9.6vh);letter-spacing:-.036em;margin-left:-.04em}
+.aidspage>header p{margin:.7rem 0 0;max-width:none;font-size:1.46rem;font-weight:620;font-stretch:80%;line-height:1.15;color:var(--white)}
+.switches{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;margin-left:-1rem;overflow:hidden auto;scrollbar-width:none}
+.switches button{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:1.6rem;width:27.5rem;padding:min(.52rem,1.06vh) calc(1rem + var(--redge)) min(.56rem,1.14vh) 1rem;line-height:1;white-space:nowrap;text-align:left;color:var(--white)}
+.switches span{font-size:1.5rem;font-weight:760;font-stretch:125%;letter-spacing:-.018em;text-transform:uppercase}
+.switches output{font-size:1.42rem;font-weight:520;font-stretch:80%;color:var(--soft)}
+.switches .on output{font-weight:760;color:var(--white)}
+.switches .here :is(span,output){color:var(--mark)}
+/* What the rider does with the switch off, and what the value under the board does. */
+.aidspage #aid{height:min(6.2rem,13vh);margin:0 0 min(1.2rem,2.4vh);display:flex;flex-direction:column;justify-content:flex-end;gap:.62rem}
+.aidspage #aid p{display:flex;align-items:center;margin:0;max-width:none;font-size:1.36rem;font-weight:520;font-stretch:80%;line-height:1.1;color:var(--soft);white-space:nowrap}
+.aidspage #aid .now{font-weight:660;color:var(--white)}
+.aidspage #aid b{min-width:6.3rem;font-weight:760}
+.aidspage #aid span{display:flex;align-items:center}
+.aidspage #aid kbd{font-size:1.06rem;margin:0 .36rem 0 0;height:1.62em;min-width:1.72em}
+.aidspage #aid kbd:last-of-type{margin-right:.8rem}
+/* The sets. The one that is chosen is large, wherever the board lies. */
+.aidspage .bar{display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:min(4.6rem,10vh);width:auto}
+.aidspage #presets{display:flex;align-items:center;gap:0 .5rem;margin:0 0 0 -1rem;border:0;flex-wrap:nowrap}
+.aidspage #presets button{position:relative;padding:.3em calc(1rem + var(--redge)) .32em 1rem;font-size:min(1.3rem,1.7vw);font-weight:740;font-stretch:125%;letter-spacing:-.014em;line-height:1;text-transform:uppercase;white-space:nowrap;color:var(--white)}
+.aidspage #presets .active{font-size:min(3.5rem,4.2vw);font-weight:850;letter-spacing:-.036em;padding-block:.12em .15em}
+.aidspage #presets .here{color:var(--mark)}
+.aidspage .prompts{display:flex;align-items:center;gap:1.7rem;margin:0;padding:0;flex:none;font-size:1rem;color:var(--white)}
+.aidspage .prompts .crumb{color:var(--white);font:inherit;padding:0;background:none}
+.aidspage .prompts>*{display:flex;align-items:center}
+.aidspage .prompts kbd{margin-right:.5em}
+.aidspage .how kbd:first-child{margin-right:.22em}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .aidspage.panel{padding:3vh var(--edge) 2vh}
+ .aidspage h1{font-size:2.3rem}
+ .aidspage>header{margin-top:26vh}
+ .aidspage>header p{font-size:1.1rem;margin-top:.4rem}
+ .switches{justify-content:flex-start;margin-top:.8rem}
+ .switches button{width:calc(100vw - 2*var(--edge) + 1.4rem);padding-block:.38rem}
+ .switches span{font-size:1.1rem}.switches output{font-size:1.1rem}
+ .aidspage #aid{height:4.8rem;margin-bottom:.6rem}
+ .aidspage #aid p{font-size:1.05rem;white-space:normal}
+ .aidspage #aid b{min-width:4.4rem}
+ .aidspage #aid kbd{font-size:.94rem}
+ .aidspage .bar{display:block;min-height:0}
+ .aidspage #presets{margin-left:-.7rem}
+ .aidspage #presets{flex-wrap:wrap}
+ .aidspage #presets button{font-size:1rem;padding-inline:.7rem}
+ .aidspage #presets .active{font-size:1.7rem}
+ .aidspage .prompts{margin-top:.5rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .aidspage h1{font-size:2.2rem}
+ .aidspage>header p{font-size:1.1rem;margin-top:.3rem}
+ .switches button{padding-block:.2rem;width:22rem}
+ .switches span{font-size:1.05rem}.switches output{font-size:1.05rem}
+ .aidspage #aid{height:3.2rem;gap:.2rem;margin-bottom:.2rem}
+ .aidspage #aid p{font-size:1.02rem}
+ .aidspage #aid kbd{font-size:.86rem}
+ .aidspage .bar{min-height:2.8rem}
+ .aidspage #presets button{font-size:.95rem}
+ .aidspage #presets .active{font-size:1.9rem}
+}

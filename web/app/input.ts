@@ -24,4 +24,6 @@ export function relabelPage(){
  document.body.classList.toggle('pad',pad)
  relabel(pad?button(input.pad,1):`<kbd>${tr`Esc`}</kbd>`,pad?`<span>${tr`${button(input.pad,0)}Select`}</span>${(ui.querySelector('.tabs[data-main],.zones')?`<span>${tr`${button(input.pad,4)}${button(input.pad,5)}Section`}</span>`:'')}`:'')
  app.shown=''
+ // Pages that show keys of a ride write them again for the device in hand.
+ ui.dispatchEvent(new Event('device'))
 }

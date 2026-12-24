@@ -11,8 +11,6 @@ export const titles:Record<string,string>={Riding:tr`Riding`,Controls:tr`Control
 export const sections=Object.keys(titles)
 export const lines:Record<string,Line[]>={
  Riding:[
-  {key:'help',name:tr`Assists`,note:tr`Guided: the horse follows the line and jumps. Club: you steer and ask for the jump. Expert: no marks, no plan.`,items:[tr`Guided`,tr`Club`,tr`Expert`]},
-  {key:'cues',name:tr`Marks and prompts`,note:tr`Number over the next fence, take-off spot, prompts.`},
   {key:'beeps',name:tr`Take-off tone`,note:''},
   {key:'dist',name:tr`Camera distance`,note:'',range:[4.8,8,.1],show:v=>v.toFixed(1)+' m'},
   {key:'fov',name:tr`Field of view`,note:'',range:[39,61,1],show:v=>v+'°'}],
