@@ -122,7 +122,8 @@ const pound:Build=({k,low,q,at})=>{const n=low?16:30,s:C=[.215,.195,.148];for(le
 const wet:C=[.105,.088,.066],weed:C=[.045,.055,.020],tar:C=[.028,.026,.025],flintC:C=[.235,.232,.222],pan:C=[.36,.135,.060],orange:C=[.66,.17,.02],sea:C=[.05,.17,.28]
 // Timbers run out from the ride into the sea and hold the sand. Weed grows as high as the tide comes.
 const groyne:Build=({k,low,q,at})=>{for(let x=-6.8,i=0;x>-47;x-=1.95,i++){const y=at(x,0),top=1.45-.022*(-x-6.8)+.22*q(),lean=(q()-.5)*.12;k.beam([x,y-.8,0],[x+lean,top,lean],.30,L.boards,wet);k.beam([x+.02,y-.5,.02],[x+lean*.3,min(top-.3,.42),.02],.325,L.thatch,weed);if(i%(low?2:1)===0)for(let j=0;j<4;j++){const h=.05+j*.33;if(h+.3>top||j>1&&q()<.22)continue;k.box(x-.97,h,.20,1.96,.27,.09,L.boards,j?wet:weed,0,.8+.4*q())}}
- for(let i=0;i<(low?4:14);i++){const x=-8-22*q(),z=.9+1.2*q(),b=.2+.3*q();k.box(x,at(x,z)+b*.2,z,b*1.5,b,b,L.rubble,[.16,.155,.145],q()*6)}}
+ for(let i=0;i<(low?4:14);i++){const x=-8-22*q(),z=.9+1.2*q(),b=.2+.3*q(),y=at(x,z);// Worn round and dark with weed: a square block shines through the shallows like a sheet of paper.
+  turned(k,x,z,[[b*.80,y-.12],[b*.84,y+b*.10],[b*.60,y+b*.34],[b*.10,y+b*(.38+.14*q())]],7,L.rubble,[.075,.074,.055],.95)}}
 // The ribs of a coasting ship that came ashore in a January gale. Only the sea knows her name.
 const wreck:Build=({k,low,at})=>{const n=low?6:10,c:C=[.085,.068,.050];limb(k,[[-7.6,at(-7.6,0)+.1,0],[-4,at(-4,0)-.05,0],[0,at(0,0)-.1,0],[4,at(4,0)+.05,0],[6.6,at(6.6,0)+.9,0],[7.9,at(7.9,0)+3.1,0],[8.3,at(8.3,0)+4.3,.05]],.30,.18,n,c,.10)
  for(let i=0;i<12;i++){const x=-6.4+i*1.12,w=2.35*Math.sqrt(max(.06,1-((x+.4)/8)**2)),y=at(x,0);for(const e of [-1,1]){const h=([1.2,2.1,.7,2.9,3.2,1.6,3.4,2.6,.9,3.1,3.6,3.3][i])*(e>0?1:([.6,.9,1.3,.5,1,.7,.35,1.1,1.4,.8,.9,1][i]));const p=(u:number):P=>[x+.12*u,y-.15+h*u**1.5,e*w*sin(min(1,u*.62+.12)*PI/2)*(1+.10*u)];limb(k,[[x,y-.2,e*.1],p(.35),p(.7),p(1)],.155,.085,max(5,n>>1),c,.14)}}

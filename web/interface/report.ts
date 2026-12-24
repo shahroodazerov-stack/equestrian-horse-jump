@@ -70,6 +70,7 @@ function sentence(q:Sheet){
 const figure=(name:string,value:string,kind='')=>stat(name,value).replace('"stat"',`"stat ${kind}"`)
 // What is true for this class, most telling first.
 function figures(q:Sheet,all:boolean,own?:ReturnType<typeof career.after>){
+ if(own?.title&&!all)return own.facts?`<div class="stats">${own.facts}</div>`:''
  const {ride,account:a}=q,r=ride.result,c=app.course,v=rivalry(),out=app.outcome,list:string[]=[],session=app.round
  const final=session?.reason==='Championship complete'?finalRank(session):0
  if(final&&final<Infinity)list.push(figure(tr`Place`,ordinal(final)))
@@ -129,7 +130,8 @@ export function report(){
  const ride=app.lastResult,c=app.course,r=ride.result,fresh=shown?.ride!==ride,q=shown=sheetOf(ride),a=q.account,session=app.round,out=app.outcome,lesson=app.lessonAt
  const own=c.entry?career.after():undefined,rounds=app.disk.rides.length
  if(fresh){whole=kept.open&&rounds>=3;part=0}
- const headline=r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
+ // A warm-up and a horse on trial are no class: the page is called what it was.
+ const headline=own?.title?own.title:r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
  const said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{index:fault.index,name:fault.fence}}:{})})
@@ -141,7 +143,9 @@ export function report(){
  const board=session?standings(session):out?leaders(out):own?.body??''
  const parts:[string,string][]=[[tr`Fences`,a.jumps.length?rows(a,ride.version):''],[tr`Time`,c.mode===2?fieldReport(ride)||clock(a):clock(a)],[session||out||own?tr`Standings`:'',board]].filter((q):q is [string,string]=>!!q[0]&&!!q[1])
  part=Math.min(part,Math.max(0,parts.length-1))
- const speech=said?`<blockquote>${first?.said??said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
+ // Somebody of the career who was there speaks first. The trainer's look at the
+ // round is on the whole report.
+ const speech=!whole&&own?.voice?own.voice:said?`<blockquote>${first?.said??said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
  const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
  // Out of the archive the way back leads there, also after a replay.
  const filed=!!q.filed;if(filed)app.backPage='archive'
@@ -149,7 +153,7 @@ export function report(){
  const small=(more?btn(more,tr`Ride again`,'link'):'')+(parts.length?btn('whole',whole?tr`Less`:tr`The whole report`,'link'):'')+(ride.steps.length?btn('last',tr`Replay`,'link'):'')+(app.rehearsal&&c.mode===2&&!own?btn('practicebrief',tr`Practice options`,'link'):'')+(c.circuit&&!own?btn('circuit',tr`Choose a class`,'link'):'')
  const offered=own?own.actions:`<button class="primary" data-act="${first?.act??next!.act}" data-first>${first?.button??next!.text}</button>`
  const top=`<header><div><h2>${headline}</h2><p class="kicker">${where}. ${who}.</p></div>`
- ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
+ ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:own?.voice?`${top}</header><div class="body">${words}${figures(q,false,own)}</div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
  announce([headline,where,said?.text].filter(Boolean).join('. '))
  point();unroll();cover=(ui.querySelector('.report .sheet')?.getBoundingClientRect().right??0)/innerWidth
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,c.g[j.index].w).grade||1,tick:j.tick,height:c.g[j.index].h})))

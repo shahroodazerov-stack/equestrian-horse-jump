@@ -11,6 +11,7 @@ import {wakeShader,wakeUniform} from './shallows'
 import {breath,setWind,windShader} from './nature/wind'
 import {waterSheets,waveShader} from './nature/waves'
 import {surfShader} from './nature/strand'
+import {breaker} from './nature/breaker'
 import {mirrorShader,pairMirror} from './nature/mirror'
 
 export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean,range?:Skyline){
@@ -60,7 +61,9 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;bool here=uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.;vec2 hl=texture2D(relief_,(clamp(uv,.0,1.)*(cells-1.)+.5)/cells).rg;
     float depth=here?at3.y-hl.r:9.;
     #ifdef SEA
-    float D=(here?${tide.toFixed(3)}-hl.r:0.)+max(0.,-q.y-${sands})*.03;vec2 swell=surfAt(D,q,clock),sheet_=swashAt(D,q,clock);float ph=surfPhase(D,q,clock),since=fract(ph);
+    float D=(here?${tide.toFixed(3)}-hl.r:0.)+max(0.,-q.y-${sands})*.03;
+    // The bed of a beach is never quite even, so still water ends in tongues, not on a line.
+    D=tongues(D,q);vec2 swell=surfAt(D,q,clock),sheet_=swashAt(D,q,clock);float ph=surfPhase(D,q,clock),since=fract(ph);
     // A thin sheet near its edge, a wave farther out.
     float thin=clamp(sheet_.x*.014,-.02,.075);depth=mix(thin,max(thin,D+swell.x),smoothstep(-.01,.10,D));
     #endif
@@ -131,7 +134,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      // The roller tumbles with the front of the wave. What it leaves behind stays
      // where it is, tears into a net and thins until the next one comes.
      vec2 roll=vec2(q.x*.23,ph*3.1+q.x*.02);float tumble=texture2D(laceMap,roll+vec2(0.,clock*.23)).r*.55+texture2D(laceMap,roll*vec2(3.1,2.3)-clock*.11).b*.45;
-     float front=swell.y*smoothstep(.0,.030,since)*exp(-since*7.5)*surfSize(ph,q);foam=smoothstep(.30,.62,front*(.55+.95*tumble));
+     float front=swell.y*smoothstep(.0,.030,since)*exp(-since*8.5)*surfSize(ph,q);foam=smoothstep(.40,.86,front*(.20+1.45*tumble));
      vec2 z=q*.31+.05*vec2(texture2D(laceMap,q*.05+clock*.011).b,texture2D(laceMap,q*.05-clock*.009+.5).b);float net=texture2D(laceMap,z).r*.62+texture2D(laceMap,z*2.7+.2).r*.38;
      float left=swell.y*exp(-since*2.3)*(.55+.75*clouds)+.10*clouds*smoothstep(2.4,.6,D);
      // On the sand a lip of foam runs ahead of the sheet and strands of it stay behind.
@@ -159,6 +162,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
    }`})
  mat.userData.emitter=true
  const m=new T.Mesh(g,mat);m.name='Living water';m.frustumCulled=false;m.renderOrder=2;root.add(m)
+ if(sea)breaker(root,mat,l.strand!,sands,low)
  // Where the pair can be mirrored: over water, and on sand that the sea has wetted.
  m.userData.level=(x:number,z:number)=>{if(sea)return -z>l.strand!-34&&r.height(x,-z)<tide+1?Math.max(tide,r.height(x,-z)):undefined;const w=waterAt(r.c,x,-z);return w!==undefined&&r.height(x,-z)<w+.6?w:undefined}
  void step

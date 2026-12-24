@@ -15,6 +15,8 @@ import {plume} from '../tail'
 import {fit} from '../fit'
 import {V,clip,group,mix} from '../mesh'
 import {bearingToe} from '../hoof'
+import {rasped} from './hoofs'
+import {fitOf,moved,shaped,standard,wear,type Build as Frame} from '../horse/build'
 import type {Horse} from '../../content/wardrobe'
 
 const {PI:pi,sin,cos,floor,hypot,atan2,abs,max,min}=Math
@@ -68,7 +70,7 @@ function along(x:number,y:number){
 const supple=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
 function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
  const known=supple.get(g);if(known)return known
- const out=new T.BufferGeometry(),at=g.attributes.position,index=g.attributes.skinIndex,weight=g.attributes.skinWeight,n=at.count
+ const out=new T.BufferGeometry(),at=g.attributes.rest??g.attributes.position,index=g.attributes.skinIndex,weight=g.attributes.skinWeight,n=at.count
  const I=new Uint8Array(4*n),W=new Float32Array(4*n)
  for(let v=0;v<n;v++){
   let neck=0;const rest:[number,number][]=[]
@@ -139,7 +141,7 @@ export function shaping(b:Build){
   const lower=thin(A,B),cannon=thin(B,C),foot=thin(C,D),knee=thin(B,V(B.x,0,B.z)),elbow=about(A,Math.sqrt(deep*bone),Math.sqrt(deep),Math.sqrt(wide*bone))
   return {move,all:[trunk,upper,elbow,lower,knee,cannon,thin(C,V(C.x,0,C.z)),foot]}
  })
- return {k,neck,head,ear,trunk,legs,plain:[k,long,deep,wide,neck,head,ear,bone].every(v=>v===1)}
+ return {k,neck,head,ear,trunk,legs,lips:undefined as T.Vector3|undefined,plain:[k,long,deep,wide,neck,head,ear,bone].every(v=>v===1)}
 }
 const plain=shaping(grown)
 
@@ -216,8 +218,9 @@ const keep=(b:Bend):Bend=>({...b,pitch:clip(b.pitch,limits.neckDown,limits.neckU
 // Bring the lips to a point. The poll goes where the length of the head fits
 // between it and the point, with the neck as high as that allows, and the head
 // then turns to it. The same point always gives the same neck.
-const jib=lips.clone().sub(pollAt),muzzle=jib.length(),jibAngle=atan2(jib.y,jib.x)
 function reaching(trunk:T.Matrix4,to:T.Vector3,shape:Shape):Bend{
+ // A longer head has its lips elsewhere.
+ const jib=(shape.lips??lips).clone().sub(pollAt),muzzle=jib.length(),jibAngle=atan2(jib.y,jib.x)
  // For another build the poll is moved to where that build has it.
  const start=bones[0].clone().applyMatrix4(trunk),from=bones[0].clone().applyMatrix4(shape.trunk).applyMatrix4(trunk),jaw=muzzle*shape.head,nape=(face:T.Matrix4)=>p.copy(pollAt).applyMatrix4(face).sub(start).multiplyScalar(shape.neck).add(from)
  const local=to.clone().applyMatrix4(m0.copy(trunk).invert()),away=atan2(-local.z,max(.30,local.x-.53))
@@ -332,25 +335,31 @@ export type Carriage=ReturnType<typeof carriage>
 
 // --- The horse on the screen -------------------------------------------------
 export type Loose=ReturnType<typeof loose>
-export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:{look:Horse,who:Temper,low?:boolean,build?:Build,shape?:number}){
+export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,body:frame=standard}:{look:Horse,who:Temper,low?:boolean,build?:Build,shape?:number,body?:Readonly<Frame>}){
+ // `build` is how far it has grown, `body` is what kind of horse it is: thin or
+ // round, fine or heavy. All that lies on the skin goes through the same bend.
+ const fit_=fitOf(frame),bent=<G extends T.BufferGeometry>(g:G,over=false)=>shaped(g,frame,over)
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig);root.matrixAutoUpdate=false
- const {material,state,film}=hide(look,low)
+ const {material,state,film}=hide(look,low,fit_!==fit)
  // Seven more joints for the neck, on the same skeleton.
  const old=horse.skeleton,extra=names.map(name=>{const b=new T.Bone();b.name=name;b.matrixAutoUpdate=false;return b}),parent=old.bones[0].parent!
  for(const b of extra)parent.add(b)
  const first=old.bones.length,skeleton=new T.Skeleton([...old.bones,...extra],[...old.boneInverses,...extra.map(()=>new T.Matrix4())])
  const from=['NeckRoot','Neck'].map(n=>old.bones.findIndex(b=>b.name===n))
- horse.geometry=limber(horse.geometry,from,first,horse.scale)
- horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix)
- const flesh=articulate(skeleton,fit),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
+ horse.geometry=limber(bent(rasped(horse.geometry,horse.scale)),from,first,horse.scale)
+ horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix);wear(skeleton,frame)
+ const flesh=articulate(skeleton,fit_),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
- const sight=eyes(head,skeleton,fit,low)
+ const sight=eyes(head,skeleton,fit_,low)
  const {mane,set:setMane}=crest(root,horse,look,false,false)
- mane.traverse(o=>{if(o instanceof T.SkinnedMesh){o.geometry=limber(o.geometry,from,first,one);o.bind(skeleton,o.bindMatrix)}})
- const tail=plume(body,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
+ mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
+  // The short hair at the outline was made from the skin as it is now.
+  if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})
+ const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
+ const tail=plume(rump,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
  const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
- const shape_=shaping(build),part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit.ear[0],fit.ear[1],Math.abs(fit.ear[2])*(k?1:-1))}))
+ const shape_=shaping(build),mouth=V(...moved(frame,[lips.x,lips.y,lips.z]));shape_.lips=mouth;const part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])*(k?1:-1))}))
  const leg=['LH','LF','RH','RF'].map((n,i)=>(i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','Fetlock','Foot']:['Hip','Upper','Stifle','Lower','Hock','Cannon','Fetlock','Foot']).map(k=>part.get(n+k)!))
  // The bones have been set for a grown horse. Now each is drawn in.
  function reshape(c:Carriage){
@@ -403,5 +412,5 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:
    o.geometry.dispose();for(const m of [o.material].flat() as T.Material[])if(!m.userData.kept)m.dispose()
   })
  }
- return {root,horse,head,body,feet,skeleton,mane,dispose,limber:(g:T.BufferGeometry)=>limber(g,from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
+ return {root,horse,head,body,feet,skeleton,mane,dispose,lips:mouth,bent,limber:(g:T.BufferGeometry)=>limber(bent(g),from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
 }

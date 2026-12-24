@@ -5,20 +5,35 @@ import {Ends} from '../../content/ride-events'
 import type {Course,Gate} from '../../content/courses'
 import {answers} from '../../content/story/answers'
 import {classes,courseOf,kinds,type Class} from '../contest'
+import {pages} from './notebook'
+import {year} from './year'
 import {blank,cast,riders,type Fact,type FactOf,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Said,type Spot,type Theirs,type Trade,type Vow,type Who} from './facts'
 
 // --- Time --------------------------------------------------------------------
 export const seasonOf=(at:number)=>Math.floor(at/52),weekOf=(at:number)=>at%52
 export const weeksSince=(at:number,now:number)=>now-at
 // Newest first is what people think of, so most lists here come that way.
-export const all=<K extends Fact['k']>(m:Memory,...k:K[])=>m.facts.filter((f):f is FactOf<K>=>(k as string[]).includes(f.k))
-export const latest=<X extends Fact>(list:X[],ok:(f:X)=>unknown=()=>true):X|undefined=>list.filter(f=>ok(f)).at(-1)
+// The same list is asked a thousand times between two facts, so it is sorted
+// once by kind and by horse. A new fact, or a list cut short, sorts it again.
+type Shelf={n:number,a?:Fact,z?:Fact,by:Map<string,Fact[]>}
+const shelves=new WeakMap<Fact[],Shelf>(),none:Fact[]=[]
+function shelf(m:Memory,key:string):Fact[]{
+ const l=m.facts;let s=shelves.get(l)
+ if(!s||s.n!==l.length||s.a!==l[0]||s.z!==l.at(-1)){
+  s={n:l.length,a:l[0],z:l.at(-1),by:new Map()};const put=(k:string,f:Fact)=>{const q=s!.by.get(k);if(q)q.push(f);else s!.by.set(k,[f])}
+  for(const f of l){put(f.k,f);if(f.k==='round'||f.k==='result')put(f.k+f.h,f)}
+  shelves.set(l,s)
+ }
+ return s.by.get(key)??none
+}
+export const all=<K extends Fact['k']>(m:Memory,...k:K[]):readonly FactOf<K>[]=>(k.length===1?shelf(m,k[0]):m.facts.filter(f=>(k as string[]).includes(f.k))) as FactOf<K>[]
+export const latest=<X extends Fact>(list:readonly X[],ok:(f:X)=>unknown=()=>true):X|undefined=>list.filter(f=>ok(f)).at(-1)
 const same=(a:{at:number,place:string,cls:string,tall:number},b:{at:number,place:string,cls:string,tall:number})=>a.at===b.at&&a.place===b.place&&a.cls===b.cls&&a.tall===b.tall
 
 // --- Rounds ------------------------------------------------------------------
 export type Asked={h?:number,from?:number,to?:number,place?:string,stage?:number}
-export const rounds=(m:Memory,q:Asked={})=>all(m,'round').filter(f=>(q.h===undefined||f.h===q.h)&&(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place)&&(q.stage===undefined||f.stage===q.stage))
-export const results=(m:Memory,q:Asked={})=>all(m,'result').filter(f=>(q.h===undefined||f.h===q.h)&&(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place))
+export const rounds=(m:Memory,q:Asked={})=>(shelf(m,'round'+(q.h??'')) as Round[]).filter(f=>(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place)&&(q.stage===undefined||f.stage===q.stage))
+export const results=(m:Memory,q:Asked={})=>(shelf(m,'result'+(q.h??'')) as Result[]).filter(f=>(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place))
 export const done=(r:Round)=>r.end===Ends.Complete,clear=(r:Round)=>done(r)&&!r.faults
 export const resultOf=(m:Memory,r:Round)=>results(m,{h:r.h,from:r.at,to:r.at}).find(f=>same(f,r))
 export const roundsOf=(m:Memory,q:Result)=>rounds(m,{h:q.h,from:q.at,to:q.at}).filter(f=>same(f,q))
@@ -109,7 +124,9 @@ export const earnest=(m:Memory,from=0,to=1e9)=>meetings(m,'halvard',from,to).fil
 // --- Promises ---------------------------------------------------------------------
 export const settled=(m:Memory,v:Vow)=>all(m,'kept','broke').find(f=>f.vow===v.id)
 export const vows=(m:Memory,to?:Who,what?:string)=>all(m,'vow').filter(v=>(!to||v.to===to)&&(!what||v.what===what))
-export const open=(m:Memory,to?:Who,what?:string)=>vows(m,to,what).filter(v=>!settled(m,v))
+// A date that was moved in time is not broken. The new one stands in its place.
+export const moved=(m:Memory,v:Vow)=>v.h!==undefined&&v.to==='philippa'&&vows(m,v.to,v.what).some(w=>w.h===v.h&&w.id>v.id)
+export const open=(m:Memory,to?:Who,what?:string)=>vows(m,to,what).filter(v=>!settled(m,v)&&!moved(m,v))
 export const overdue=(m:Memory,now:number,to?:Who)=>open(m,to).filter(v=>v.until<now)
 
 // --- What was said -----------------------------------------------------------------
@@ -124,7 +141,9 @@ const half:Record<Who,number>={hanneke:36,tomek:30,philippa:40,halvard:14,luana:
 type Rule={who:Who,why:string,n:number,half?:number,find:(m:Memory,now:number)=>Fact[]}
 const tired=62
 const bad=(r:Round)=>!!r.stops?.length||r.faults>8
-const liked=(m:Memory,f:Trade)=>f.what==='sold'&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
+// A horse that goes back to its owner was not sold by you.
+const parted=(m:Memory,f:Trade)=>f.what==='sold'&&!m.horses[f.h]?.owner
+const liked=(m:Memory,f:Trade)=>parted(m,f)&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
 const rules:Rule[]=[
  {who:'hanneke',why:'rested',n:1.4,find:m=>all(m,'home').filter(f=>f.rested?.length&&f.open)},
  {who:'hanneke',why:'retired',n:1.6,find:m=>rounds(m).filter(r=>r.end===Ends.Retired&&(bad(r)||r.faults>3))},
@@ -132,7 +151,7 @@ const rules:Rule[]=[
  {who:'hanneke',why:'tired',n:-2,find:m=>rounds(m,{stage:0}).filter(r=>r.fresh<tired)},
  {who:'hanneke',why:'sold',n:-2.6,half:52,find:m=>trades(m).filter(f=>liked(m,f))},
  {who:'tomek',why:'rested',n:.8,find:m=>all(m,'home').filter(f=>f.rested?.length)},
- {who:'tomek',why:'sold',n:-3,half:78,find:m=>trades(m).filter(f=>f.what==='sold')},
+ {who:'tomek',why:'sold',n:-3,half:78,find:m=>trades(m).filter(f=>parted(m,f))},
  {who:'tomek',why:'old',n:4,half:300,find:m=>trades(m).filter(f=>f.what==='retired')},
  {who:'tomek',why:'soon',n:-1,find:m=>rounds(m,{stage:0}).filter(r=>r.fresh<70&&rounds(m,{h:r.h,from:r.at-1,to:r.at-1}).length>0)},
  {who:'philippa',why:'kept',n:4,find:m=>all(m,'kept','broke').filter(k=>k.k==='kept'&&all(m,'vow').some(v=>v.id===k.vow&&v.to==='philippa'))},
@@ -164,7 +183,9 @@ export function warmth(m:Memory,who:Who,now:number):{n:number,why:Reason[]}{
 }
 
 // --- Forgetting ----------------------------------------------------------------------
-export const most=900
+// Enough for thirteen years with every round of your own horses in it, about
+// 400 KB of a save. After that the plain days of the oldest years go.
+export const most=2400
 // Would somebody still talk about it in five years? 0 is no.
 function lasting(m:Memory){
  const keep=new Map<Fact,number>(),mark=(f:Fact|undefined,n:number)=>{if(f)keep.set(f,Math.max(n,keep.get(f)??0))}
@@ -180,6 +201,12 @@ function lasting(m:Memory){
   case 'result':if(f.pos===1)mark(f,2+f.level);if(f.pos&&f.pos<4&&['championship','final','nations'].includes(f.cls))mark(f,9);if(f.led)mark(f,3);break
   case 'round':if(f.fell)mark(f,6);break
  }
+ // Tomek's notebook goes back to the first page. Every round of your own horses
+ // stays, and what the book says about them stays longest.
+ for(const f of m.facts)if((f.k==='round'||f.k==='result'||f.k==='raised'||f.k==='body'||f.k==='home')&&!keep.has(f))mark(f,1)
+ for(const h of Object.keys(m.horses).map(Number))if(h>0)for(const p of pages(m,h))for(const f of p.facts)mark(f,4)
+ // And what the page of a winter has told stays as long as anything.
+ {const a=m.facts[0],z=m.facts.at(-1);if(a&&z)for(let s=seasonOf(a.at);s<=seasonOf(z.at);s++)for(const l of year(m,s)?.lines??[])for(const f of l.facts)mark(f,8)}
  // The last time each thing was said, so that nobody tells it for the first time twice.
  for(const s of new Map(all(m,'said').map(s=>[s.scene+' '+s.h,s])).values())mark(s,8)
  for(const v of all(m,'vow'))if(!settledVows.has(v.id))mark(v,10)
@@ -195,6 +222,8 @@ function lasting(m:Memory){
  // A sentence somebody has said about a horse needs what it was about.
  for(const s of all(m,'said'))if(s.h!==undefined&&keep.get(s))for(const f of m.facts)if('h' in f&&f.h===s.h&&f.at===s.at&&f.k!=='said')mark(f,s.answer!==undefined?8:5)
  for(const f of m.facts)if(f.k==='round'&&keep.has(f)){const r=resultOf(m,f);if(r)mark(r,keep.get(f)!-1||1)}
+ // Every round of your own stays.
+ for(const f of m.facts)if((f.k==='round'||f.k==='result'||f.k==='raised'||f.k==='body'||f.k==='home')&&!keep.has(f))mark(f,1)
  return keep
 }
 // The current season and the last stay whole. Older facts stay for a reason.
@@ -224,12 +253,13 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  result:(f:Result)=>inClass(f as unknown as Round)&&int(f.h,-1e9)&&int(f.pos,0,200)&&int(f.of,0,200)&&num(f.prize)&&num(f.points)&&maybe(f.with,v=>!!v&&int((v as {id:number}).id)&&gap(v as {}))&&maybe(f.cast,v=>Array.isArray(v)&&v.length<4&&v.every(c=>!!c&&(riders as readonly unknown[]).includes(c.who)&&int(c.pos,0,200)&&gap(c)))&&maybe(f.team,v=>int(v,0,40)),
  theirs:(f:Theirs)=>inClass(f as unknown as Round)&&(riders as readonly unknown[]).includes(f.who)&&int(f.pos,0,200)&&int(f.of,0,200)&&text(f.horse),
  home:f=>maybe(f.rested,v=>Array.isArray(v)&&v.every(n=>int(n)))&&maybe(f.open,v=>text(v)),
- trade:f=>one('bought','sold','gone','offer','refused','retired')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person),
+ trade:f=>one('bought','sold','gone','offer','refused','retired','returned')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person),
  raised:f=>int(f.h)&&num(f.tall,50,260),door:f=>one('licence','stars','final','team','rank')(f.what)&&num(f.n),money:f=>one('owing','even','lift','big')(f.what)&&num(f.n),
  body:f=>int(f.h)&&one('hurt','sound','shoe','sour')(f.what)&&maybe(f.weeks,v=>num(v,0,500)),care:f=>int(f.h)&&text(f.what)&&maybe(f.n,v=>num(v)),
  vow:f=>int(f.id)&&person(f.to)&&text(f.what)&&int(f.until)&&maybe(f.h,v=>int(v))&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.n,v=>num(v)),
  kept:f=>int(f.vow),broke:f=>int(f.vow),said:f=>text(f.scene)&&person(f.who)&&maybe(f.take,v=>int(v,0,99))&&maybe(f.answer,v=>int(v,0,9))&&maybe(f.h,v=>int(v,-1e9)),
- year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0)
+ year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0),
+ warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what),off:f=>text(f.what)&&int(f.weeks,0,99)
 }
 // What is broken is left out. A bad line in a diary does not cost the diary.
 export function checkedMemory(x:unknown):Memory{

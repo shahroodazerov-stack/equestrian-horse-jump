@@ -4,7 +4,7 @@ import {see,type Texts} from '../text'
 export const tomek:Texts={
  notebook:[
   {lines:[
-   see('Tomek schlägt ein neues Schulheft auf, das {nth}. Der Name, den er draufschreibt, steht auf keiner Startliste.'),
+   see('Tomek schlägt ein neues Schulheft auf, das {nth}. Der Name darauf steht auf keiner Startliste.'),
    '{Nick}. Das heißt {meaning}.',
    'Vor Leuten heißt {er} {horse}.']},
   {lines:[
