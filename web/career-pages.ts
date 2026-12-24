@@ -24,6 +24,7 @@ import {chapterAt} from '../content/season-shape'
 import {settle} from './career/story'
 import {talker} from './career/talk'
 import {passedText,reasons,weekPage} from './career/week'
+import {atStake} from './career/pages/stake'
 import {podium} from './career/podium'
 import {prizePage,ribbon,type Prize} from './career/pages/prize'
 import {planPage,type Open} from './career/pages/plan'
@@ -149,14 +150,15 @@ export function careerPages(h:Host){
  }
  const letters=()=>{const c=life(),y=state();return [advised(L.advice(c)),...y.offer?[`<div class="letter"><p><b>${y.offer.name}</b>${tr`, ${y.offer.trade}, would like to support you: ${money(y.offer.week)} a week and ${money(y.offer.podium)} for each place in the first three, until the end of season ${y.offer.until}. They ask for ${y.offer.starts} classes a season.`}</p><div class="inline">${btn('c-yes',tr`Accept`,'secondary')}${btn('c-no',tr`Decline`,'link')}</div></div>`]:[],
    ...y.invites.map(q=>{const s=showOf(c.season,q.show)!;return `<div class="letter"><p><b>${places[s.place].city}</b> ${tr`invites you to its ${lv(s)} show in week ${s.week}. ${btn('c-show'+s.id,tr`Look at the show`,'link')}`}</p></div>`})].join('')}
- const stable=()=>state().horses.map(q=>`<div class="stall">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span><select data-plan="${q.id}" aria-label="${tr`Week at home for ${q.name}`}">${K.plans.map((p,i)=>`<option value="${i}"${i===q.plan?' selected':''}>${p}</option>`).join('')}</select>${btn('yard-week'+q.id,tr`Day by day`,'link')}</div>`).join('')
+ // One line for each horse. What the columns are stands once above them.
+ const stable=()=>`<div class="atthe" role="group" aria-label="${tr`Horses`}"><p aria-hidden="true"><span>${tr`Horses`}</span><span>${tr`Freshness`}</span><span>${tr`The week at home`}</span></p>${state().horses.map(q=>`<div class="stall">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span><select data-plan="${q.id}" aria-label="${tr`Week at home for ${q.name}`}">${K.plans.map((p,i)=>`<option value="${i}"${i===q.plan?' selected':''}>${p}</option>`).join('')}</select>${btn('yard-week'+q.id,tr`Day by day`,'link')}</div>`).join('')}</div>`
  // The page of the week: a person, a horse, one decision.
  function week(){
   const c=life(),y=state();tab=0;all=false;redraw=week
   if(y.visit){picked=y.visit.show;show();return}
   back='home';h.page('career','home')
   if(y.review){review();return}
-  memory();const p=plan(),voice=talk.at(['morning','plan','letter','market']),page=weekPage(c,memory(),p,{talk:(voice||talk.quiet(K.advice(c)))+wayOn(c,wrong(),sure),aims:talk.aims(),stable:stable(),letters:letters(),photo,flag:fl})
+  memory();const p=plan(),voice=talk.at(['morning','plan','letter','market']),page=weekPage(c,memory(),p,{talk:(voice||talk.quiet(K.advice(c)))+wayOn(c,wrong(),sure),stakes:atStake(c,memory()),aims:talk.aims(),stable:stable(),letters:letters(),photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
  // Every show of the week, the next ones, last week's winners and the goals.

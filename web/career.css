@@ -45,6 +45,19 @@
 /* Wide enough for "Flatwork and gallops". */
 .career.career :is(.stall,.deal) select{padding:.4em .5em;width:12.6em;flex:none}
 .career.career .deal select{width:11.4em}
+/* The horses on the page of the week. The name needs its room beside a choice
+   and a link, so what the columns are stands above them only once. */
+.atthe{--cols:minmax(0,1fr) 3.8rem 10.6rem 4.9rem}
+.atthe>p,.atthe .stall{display:grid;grid-template-columns:var(--cols);gap:0 .9rem;align-items:center}
+.atthe>p{margin:0 0 .1rem;padding:0 .2rem 0 .3rem;max-width:none;font-size:.86em;color:var(--soft)}
+.atthe .hl{gap:.6em}.atthe .hl .pic{width:3.1em;height:2.3em}
+.atthe .stall{padding:.24rem .2rem .3rem .3rem}
+.atthe .stall:last-child{border-bottom:0}
+.atthe .fresh{width:auto;grid-template-columns:minmax(0,1fr)}
+.atthe .fresh small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.atthe .fresh b{text-align:left}.atthe .fresh .gauge{grid-column:1;min-width:0;margin-top:.15em}
+.career.career .atthe select{width:100%;font-size:.94em;padding:.34em .4em}
+.atthe .link{justify-self:end;white-space:nowrap}
 .pick:hover:not(:disabled){background:#ffffff1c}
 .pick:disabled{opacity:.42;cursor:default}
 .fresh{display:grid;grid-template-columns:auto auto;gap:0 .6em;width:7.7em;align-items:baseline}
@@ -205,6 +218,9 @@ tr.me .move{color:inherit}
  .horse{grid-template-columns:auto 1fr}
  .horse .figs{grid-column:1/3}
  .deal{grid-column:1/3;display:flex}
+ .atthe>p{display:none}
+ .atthe .stall{grid-template-columns:4.6rem minmax(0,1fr) auto;gap:.35rem .9rem;padding:.5rem .1rem}
+ .atthe .hl{grid-column:1/4}
  .plan{order:-1}
  .ring .order{max-height:60vh}
  .order td:nth-child(2){white-space:normal;max-width:none}
@@ -240,6 +256,30 @@ tr.me .move{color:inherit}
 .nextshow .name b{font:560 2em/1.1 var(--serif,Georgia,'Times New Roman',serif);letter-spacing:-.015em}
 .nextshow .when{text-align:right}
 .athome{padding-top:.4rem}
+.athome .atthe{margin-top:.9rem}
+/* What runs through the season, and what those who pay want from it. */
+.thread{margin:0 0 1.1rem}
+.thread h4{font:600 1.06em/1.3 var(--serif);color:#d3ae62;margin:0 0 .2em}
+.thread h4 small{font:450 .86em/1.3 'Archivo Variable',Arial,sans-serif;color:var(--soft);margin-left:.7em}
+.thread p{margin:0;max-width:46ch}
+.wishes{margin-top:.9rem}
+.wishes dd small{display:block;color:var(--soft)}
+/* One or the other. The word stands on the line between the two. */
+.wishes .either{display:block;padding:0 0 0 .8em;border-left:2px solid #d3ae62;position:relative}
+.either>div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:.8em;padding:.48em 0}
+.either>i{display:flex;align-items:center;gap:.7em;height:0;margin:.3em 0;font:480 .95em/1 var(--serif);color:#d3ae62}
+.either>i:before{content:'';flex:1;border-top:1px solid var(--line)}
+@media (max-height:800px) and (min-width:900px){
+ .athome .nextshow{aspect-ratio:16/4.2;margin-bottom:.6rem}
+ .athome .nextshow .name b{font-size:1.7em}
+ .athome .talk{margin-bottom:.9rem}
+ .athome :is(.says,.replies button){line-height:1.32}
+ .athome .replies{gap:0;margin-top:.4em}
+ .athome .replies button{padding-block:.28em}
+ .athome .ridefor{margin-bottom:.9rem}
+ .athome .ridefor>div,.either>div{padding-block:.34em}
+ .athome section>p{margin-bottom:.4rem}
+}
 .athome h4.chapter{font:600 1.15em/1.3 var(--serif,Georgia,'Times New Roman',serif);margin:1.1rem 0 .2rem}
 .stops td:nth-child(3){white-space:normal;text-align:left!important}
 .stops td{vertical-align:baseline}
