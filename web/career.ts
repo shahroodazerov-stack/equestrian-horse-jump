@@ -161,6 +161,13 @@ export function tourTable(y:State,t:Tour):Seat[]{
  rows.sort((a,b)=>b.points-a.points||a.starts-b.starts||a.id-b.id);rows.forEach((q,i)=>{q.place=i&&rows[i-1].points===q.points?rows[i-1].place:i+1})
  return rows
 }
+// The same on a day at a show, with what was ridden there: the others count it on Monday.
+export function tourToday(y:State,t:Tour):Seat[]{
+ const v=y.visit,s=v&&showOf(v.season,v.show);if(!v||!s)return tourTable(y,t)
+ const more:Record<number,number[]>={...y.tours[t]}
+ classes(s).forEach((k,i)=>{const d=v.done[i];if(k.tour===t&&d)for(const b of standings(k,d.rows)){const n=tourPoints(b.place);if(n)more[b.row.id]=[...more[b.row.id]??[],n]}})
+ return tourTable({...y,tours:{...y.tours,[t]:more}},t)
+}
 const quotaOf=(y:State,t:Tour)=>tourTable(y,t).slice(0,series[t].places).map(q=>q.id)
 export const qualified=(y:State,t:Tour)=>quotaOf(y,t).includes(0)
 export const riderOf=(y:State,id:number)=>id?y.world.riders.find(q=>q.id===id):undefined

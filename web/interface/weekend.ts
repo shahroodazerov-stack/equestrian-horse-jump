@@ -72,9 +72,9 @@ function needsOf(c:Career,k:Class,l:Live,rows:readonly Row[]):Need[]{
  // The lead counts among those who have ridden this round.
  const gone=others.filter(q=>q.r[stage]),clear=k.kind==='grandprix'||k.kind==='jumpoff'||k.kind==='bars'
  if(gone.length&&!(clear&&!stage)&&k.kind!=='nations'&&k.kind!=='bars'){
-  const q=least((f,t)=>leads(k,[...gone,mine(f,t)],stage),40),first=standings(k,gone,stage)[0]
-  // Where nobody has come home yet, whoever finishes leads. That needs no sum.
-  if(q&&(q.faults<40||q.time!==undefined))list.push({what:'lead',...q,...(first?.place?{by:pairOf(y,first.row)}:{})})
+  const q=least((f,t)=>leads(k,[...gone,mine(f,t)],stage)),first=standings(k,gone,stage)[0]
+  // Behind somebody with three rails and more nobody counts any further.
+  if(q&&(q.faults<12||q.time!==undefined))list.push({what:'lead',...q,...(first?.place?{by:pairOf(y,first.row)}:{})})
  }
  return list
 }

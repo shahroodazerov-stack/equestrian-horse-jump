@@ -83,7 +83,7 @@ export function cut(c:Course):Course{
  const out=lay(c,(plans as Record<string,number[]>)[c.id]);made.set(c.id,out);return out
 }
 // With the fences as they were drawn some jump-offs kept others of them.
-const drawn:Record<string,number[]>={masters6s:[0,2,5,8,9],masters0:[0,1,5,8,12,15],gp17m:[0,1,4,6,8],masters21:[0,2,6,10,12],gp23m:[0,1,4,8,11,12],masters27:[0,1,4,6,7,9],gp28m:[0,1,3,5,7]}
+const drawn:Record<string,number[]>={masters0:[0,1,5,8,12,15],gp17m:[0,1,4,6,8],masters21:[0,2,6,10,12],gp23m:[0,1,4,8,11,12],masters27:[0,1,4,6,7,9],gp28m:[0,1,3,5,7],masters6s:[0,2,5,8,9]}
 export const cutBefore=(c:Course)=>lay(c,drawn[c.id]??(plans as Record<string,number[]>)[c.id])
 // The turn that saves the most ground against the round before.
 export function shortcut(c:Course,j:Pick<Course,'g'|'route'>):{from:number,to:number,metres:number}|undefined{

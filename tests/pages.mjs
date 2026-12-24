@@ -48,7 +48,8 @@ async function found(p){
   if(await p.locator('[data-act=c-found]').count()){
    await act(p,'c-found')
    for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
-   await hub(p);await act(p,'stable');await act(p,'yard-week');assert.equal(await at(p),'week-turn','The sheet of a horse that is away');await plate(p,'The week of a horse that is away')
+   await hub(p);await act(p,'stable');await act(p,'yard-week');// Unless somebody asks something in that very week, which the seed decides.
+   assert.match(await at(p),/^week-(turn|say\d)$/,'The sheet of a horse that is away');await plate(p,'The week of a horse that is away')
    for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
    await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
    await act(p,'c-list');await act(p,'c-scratch');await act(p,'c-scratch')

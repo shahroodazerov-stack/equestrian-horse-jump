@@ -15,6 +15,7 @@ import {riders,type Memory,type Rider,type Vow,type Who} from './facts'
 import {all,warmth} from './memory'
 import * as R from './rail'
 import {side} from './side'
+import {monday,type Word} from './monday'
 import {nearest,read,remember,scene,type Coming,type Effect,type Moment,type Told,type Where} from './story'
 
 export type Host={
@@ -124,7 +125,7 @@ export function talker(h:Host){
   ${chosen?`<p class="mine">${plain(chosen.say)}</p>${chosen.reply.map(line).join('')}`:r.answers.length&&o.answer===undefined?`<div class="replies">${r.answers.map((a,i)=>`<button data-act="c-say${i}">${plain(a.say)}</button>`).join('')}</div>`:''}</div></div>`
  }
  // One sentence at the rail, drawn like a scene and forgotten sooner.
- const spoken=new WeakMap<object,string>()
+ const spoken=new WeakMap<object,string>(),mondays=new WeakMap<object,Word|undefined>()
  function short(who:Who,lines:Line[],look:Look,first?:boolean){
   const face=faces[who]?.includes(look)?look:faces[who]?.[0]
   return `<div class="talk rail" data-who="${who}">${face?`<img class="face" alt="" src="./people/${who}-${face}.webp">`:''}<div><h4>${people[who].name}${first?`<small>${people[who].is[lang()]}</small>`:''}</h4>${lines.map(line).join('')}</div></div>`
@@ -148,6 +149,8 @@ export function talker(h:Host){
    h.store();if(page)h.redraw()
    return html(o)
   },
+  // The Monday after a show. The page may be drawn again, the words stay.
+  monday(){const y=h.life().state!,p=y.past;if(!p)return;if(!mondays.has(p)){mondays.set(p,monday(h.life(),h.memory()));h.store()}return mondays.get(p)},
   // One line that somebody else has already chosen.
   one:(who:Who,text:string)=>short(who,[text],'rest'),
   // What you ride for, in three sentences.
