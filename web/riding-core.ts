@@ -7,7 +7,8 @@ const cores:{last:number,file:string}[]=[
  {last:22,file:'ride22.wasm'},
  {last:23,file:'ride23.wasm'},
  {last:24,file:'ride24.wasm'},
- {last:25,file:'ride25.wasm'}
+ {last:25,file:'ride25.wasm'},
+ {last:26,file:'ride26.wasm'}
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own
 // line.

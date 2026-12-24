@@ -117,6 +117,14 @@ export const St={
  Hang:163,       // the side he hangs to, -1 left, 1 right
  Against:164,    // how much he goes against the hand, 0 to 1
  Beat:165,       // how well the last leg aid met the stride, 0 to 1
- Aids:166        // 1: leg, reins and weight are the rider's own
+ Aids:166,       // 1: leg, reins and weight are the rider's own
+ // From version 26 on, where the horse is a body that the aids push on.
+ Rein:167,       // how long the reins are, a notch at a time: -2 long to 2 short
+ Perch:168,      // how the rider sits, 0 deep in the saddle to 3 well out of it
+ LegL:169,       // his left leg, 0 to 1
+ LegR:170,       // and his right one
+ Bend:171,       // the neck of the horse, below 0 to the left
+ Drift:172,      // metres a second that he goes sideways, below 0 to the left
+ Length:173      // metres of a stride
 } as const
 export const stateSize=192

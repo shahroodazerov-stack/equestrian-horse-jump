@@ -57,6 +57,8 @@ X(legFades,     .35f,  "1/s",   "he forgets the leg sooner, so it takes more of 
 X(legFills,     .20f,  "share", "a leg aid in the beat, caught by the hand, fills him more") \
 X(handFills,    1.70f, "",      "his own hand, taking and giving, keeps the push in") \
 X(gives,        .30f,  "share", "a half-halt that is let go in time gives him more balance") \
+X(quartersLow,  .15f,  "",      "it takes less to fill him: what the hind legs can give at nothing") \
+X(quartersHigh, .33f,  "",      "it takes more to fill him to the top") \
 X(takes,        1.55f, "",      "a squeeze of the hand does more") \
 X(against,      1.6f,  "1/s",   "he goes against a hand that holds sooner") \
 X(seatPace,     .075f, "share", "the rider's weight changes the pace more") \
