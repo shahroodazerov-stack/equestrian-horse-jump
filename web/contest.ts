@@ -43,7 +43,7 @@ const middle:Kind[]=['clock','phases','jumpoff','phases','jumpoff','jumpoff']
 export const days=['Wednesday','Thursday','Friday','Saturday','Sunday']
 // Starters of a Grand Prix with one to five stars, about six of ten who came. Decided:
 // the sport takes more of them, out of longer lists. With 40 of 50 nobody would miss it.
-export const seats=[0,16,18,20,23,26]
+export const seats=[0,18,19,21,24,27]
 export const turned=(show:Show,season:number)=>(season+show.week)%2===1
 export function classes(show:Show):Class[]{
  const {level,legs}=show,t={...table[level],purse:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]

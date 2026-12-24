@@ -24,9 +24,9 @@ export function goal(k:Drill,n:number,time:number,l:Lang):string{
   case 'oxer':return de?`${n} Oxer, ohne anzuschlagen`:`${n} oxers without a touch`
   case 'double':return de?`${n} Kombinationen, ohne anzuschlagen`:`${n} combinations without a touch`
   case 'late':return de?`Die letzten ${n}, ohne anzuschlagen`:`The last ${n} without a touch`
-  case 'water':return de?`${n} hintereinander, zweimal Wasser, ohne Verweigerung und ohne anzuschlagen`:`${n} in a row, twice over water, no stop, no touch`
+  case 'water':return de?`${n} hintereinander, zweimal Wasser, ohne Verweigerung und ohne Abwurf`:`${n} in a row, twice over water, no stop, no rail`
   case 'turn':return de?`${n} Sprünge in ${secs(time,l)} s`:`${n} fences in ${secs(time,l)} s`
-  case 'calm':return de?`${n} hintereinander, ohne Verweigerung und ohne anzuschlagen`:`${n} in a row, no stop, no touch`
+  case 'calm':return de?`${n} hintereinander, ohne Verweigerung und ohne Abwurf`:`${n} in a row, no stop, no rail`
   case 'line':return de?`${n} gute Distanzen`:`${n} good distances`
  }
 }

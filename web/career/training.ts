@@ -86,7 +86,7 @@ export function counted(k:Drill,c:Course,events:readonly Seen[]):number{
   case 'double':return [...new Set(list.filter(o=>o.g.part).map(o=>o.g.num))].filter(num=>list.every(o=>o.g.num!==num||!!o.q?.done&&!o.q.touch)).length
   case 'late':return list.slice(-3).filter(o=>o.q?.done&&!o.q.touch).length
   case 'turn':return n(o=>o.q!.done<=seconds(c)&&!o.q!.rail)
-  case 'water':case 'calm':return list.reduce((o,p)=>{const row=p.q?.done&&!p.q.shy&&!p.q.touch?o.row+1:0;return {row,best:Math.max(o.best,row)}},{row:0,best:0}).best
+  case 'water':case 'calm':return list.reduce((o,p)=>{const row=p.q?.done&&!p.q.shy&&!p.q.rail?o.row+1:0;return {row,best:Math.max(o.best,row)}},{row:0,best:0}).best
   case 'line':return n(o=>o.q!.good)
  }
 }

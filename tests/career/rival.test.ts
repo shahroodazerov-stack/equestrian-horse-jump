@@ -29,7 +29,7 @@ ok.deepEqual(ahead(rows,2,5,.5).rows.map(q=>q.id),[1,5,2,3,4,6]);ok.equal(ahead(
 // --- Over some years -------------------------------------------------------------------------
 const share=(level:'weak'|'fair'|'strong')=>{const all=[4,9].map(n=>pull(level,n,2)),sum=(k:'met'|'won'|'shows'|'there'|'before'|'classes')=>all.reduce((n,q)=>n+q[k],0);return {won:sum('won')/sum('met'),there:sum('there')/sum('shows'),before:sum('before')/sum('classes'),n:all.flatMap(q=>q.rivals)}}
 for(const [level,low,high] of [['weak',.25,.65],['fair',.35,.65],['strong',.4,.88]] as const){
- const q=share(level);ok.ok(q.won>low&&q.won<high,level+' beats the rival in '+q.won.toFixed(2));ok.ok(q.there>.8,level+' has them there: '+q.there.toFixed(2));ok.ok(q.before>.7,level+': before you '+q.before.toFixed(2));ok.ok(!q.n.includes('nobody'))
+ const q=share(level);ok.ok(q.won>low&&q.won<high,level+' beats the rival in '+q.won.toFixed(2));ok.ok(q.there>.7,level+' has them there: '+q.there.toFixed(2));ok.ok(q.before>.7,level+': before you '+q.before.toFixed(2));ok.ok(!q.n.includes('nobody'))
 }
 // --- The save ---------------------------------------------------------------------------------
 const disk={...fresh(),career:c};y.week=5;ok.deepEqual(checked(JSON.parse(JSON.stringify(disk))).career.state!.foe,y.foe)

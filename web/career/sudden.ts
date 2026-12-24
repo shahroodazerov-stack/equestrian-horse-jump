@@ -22,7 +22,7 @@ import {bigOf} from './weekend'
 import type {Fact,Memory} from './facts'
 
 export type When='arrive'|'before'|'after'
-export const chance=.36
+export const chance=.3
 // `who` is a rider of the world list, `h` a horse of yours, `i` a class, `n` money, `to` a
 // show. `did` is what you said.
 export type Happened={id:Odd,when:When,who?:number,h?:number,i?:number,n?:number,x?:number,to?:string,name?:string,age?:number,q?:number,did?:number}

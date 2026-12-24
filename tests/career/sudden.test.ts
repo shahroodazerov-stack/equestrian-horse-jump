@@ -43,7 +43,7 @@ const found=(seed=5)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,l
 // --- Every one of them, and what it does ---------------------------------------------------------
 const facts:Fact[]=[];let shows=0,odd=0,rides=0
 for(const [level,seed] of [['fair',4],['strong',9]] as const){const q=pull(level,seed,3);shows+=q.shows;odd+=Object.values(q.odd).reduce((a,b)=>a+b,0);rides+=Object.values(q.drills).reduce((a,b)=>a+b[0],0);ok.equal(q.twice,0,'Never twice in a season');for(const t of q.said)ok.ok(!/undefined|NaN/.test(t),t);ok.ok(Object.keys(q.odd).length>4,'Most of them come in three years');ok.ok(rides>10)}
-ok.ok(odd/shows>.17&&odd/shows<.36,'About one show in four: '+(odd/shows).toFixed(2))
+ok.ok(odd/shows>.15&&odd/shows<.35,'About one show in four: '+(odd/shows).toFixed(2))
 // By hand, at one show after the other: the same save says the same, and each answer changes what it names.
 const seen=new Set<Odd>()
 for(let seed=1;seed<60&&seen.size<5;seed++){
