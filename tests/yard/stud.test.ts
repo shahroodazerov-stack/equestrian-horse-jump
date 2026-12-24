@@ -46,7 +46,7 @@ for(const seed of [3,8,14,21]){
  if(print)console.log('The right way, of 240:',count);assert.ok(Object.values(count).length===3&&Object.values(count).every(n=>n>25),JSON.stringify(count))
  const c=found(4);let n=0;while(pasture(c).length&&n++<6)assert.equal(buyYoung(c,0),'');const at=now(c),young=shelfOf(c.state!).young;assert.ok(young.length>=3)
  for(const q of young){const k=lessonsFor(q,at)[0];if(!k)continue;const s=suits(q.life),best=(Object.values(s).sort((a,b)=>b-a))[0],r=lesson(c,q.id,k.id,best);assert.ok('went' in r&&r.went==='well',JSON.stringify(r));assert.equal(lessonsFor(q,at).length,0,'One thing a week')}
- void results;for(const v of Object.values(went))for(const f of v)assert.ok(f('Thalia').includes('Thalia'))
+ void results;for(const v of Object.values(went))assert.ok(v('Thalia').includes('Thalia'))
  for(const q of young){const m=marks(q.life as Life,at);assert.ok(m.every((k,i)=>!i||k.cm>=m[i-1].cm)&&m[0].cm>70)}
 }
 console.log('The stud book promises what comes, names relatives first, and every foal learns in its own way')

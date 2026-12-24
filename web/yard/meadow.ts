@@ -19,7 +19,7 @@ export function folk(c:Career):Folk[]{
  const y=c.state!,s=shelfOf(y),at=now(c),out:Folk[]=[]
  for(const d of s.due){const q=find(y,d.mare,at);if(!q)continue;const left=48-(at-d.c.at);out.push({id:q.id,group:'due',name:q.name,named:true,life:q.life,about:nameOf(d.c.sire,papers(y,c.season)),line:d.seen?say.due(Math.max(0,left)):say.waits(),due:d})}
  for(const q of [...s.young].sort((a,b)=>b.life.born-a.life.born)){const name=callOf(c,q);out.push({id:q.id,group:'young',name,named:!!q.name,life:q.life,about:about(q.life,at),line:lately(q.life,name,at,q.id)||ageAt(q.life,at).says,young:q})}
- for(const q of s.old)out.push({id:q.id,group:'old',name:q.name,named:true,life:q.life,about:say.years(ageOf(q.life,at),q.life.sex===0),line:lately(q.life,q.name,at,q.id)||say.old(q.name)})
+ for(const q of s.old)out.push({id:q.id,group:'old',name:q.name,named:true,life:q.life,about:say.years(ageOf(q.life,at),q.life.sex===0),line:lately(q.life,q.name,at,q.id)})
  return out
 }
 // How well each of the three ways suits this one for this lesson. The best is
