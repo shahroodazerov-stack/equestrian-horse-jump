@@ -72,7 +72,7 @@ struct Halt{float time,span,step,speed,brake,u,v,lift[4],down[4],to[4],from[4],v
 struct World{
  State s;Traits t;Arc a;Report report[2];
  float anchor[4][2],hash,seed,grip,deep;
- Foot from[4],vel[4],before[4],splice[4];
+ Foot from[4],vel[4],before[4],splice[4],swing[4];
  float fromAt[4];              // phase or time at which a foot left its last contact
  int leg[4],bridge[4],span[4]; // leg: 0 on its way down, 1 stands, 2 flies
  int early,wasLead,wasBacking,wasGait;
@@ -763,9 +763,9 @@ void groundFeet(float dx,float dz){
  for(int i=0;i<4;i++){
   Foot&f=s.foot[i];const bool fore=i%2;const float side=i<2?-1:1;
   const Beat b=footOf(i,gait,s.phase,w.even,right);
-  const float from=b.from,q=b.q,duty=b.duty,base=fore?foreHome:hindHome,home=base+(fore?0:tune.underReach*w.under);
+  const float from=b.from,q=b.q,duty=b.duty,planX=b.x,planY=b.y,base=fore?foreHome:hindHome,home=base+(fore?0:tune.underReach*w.under);
   const float reach=w.backing?-.545f:clamp(s.speed/max(.3f,w.even)*duty,0,sweep);
-  float x=b.x,y=b.y,flex=b.flex,z=side*beside(i);bool stance=b.stance;
+  float x=b.x,y=b.y,flex=b.flex,z=side*beside(i);bool stance=b.stance,arrives=false;
   const float curve=clamp(s.turn*home*duty/(2*max(.7f,s.rate)),-.124f,.124f);
   z+=curve*(stance?1-2*q/duty:2*ease(0,1,(q-duty)/(1-duty))-1);
   // Before a fence the forehand comes up and the forefeet do not reach out again.
@@ -781,10 +781,11 @@ void groundFeet(float dx,float dz){
   if(w.leg[i]==2){
    // From the air back into the canter: straight to the next place it stands.
    const float at=w.fromAt[i],to=from>at?from:from+1,now=s.phase<at?s.phase+1:s.phase;
-   if(now>=to||!run)w.leg[i]=1;
+   if(now>=to||!run){w.leg[i]=1;if(stance)arrives=true;}
    else{
     const float T=(to-at)/s.rate,t=(now-at)/s.rate;
-    const Foot v=w.vel[i];const float x1=home+.5f*reach;
+    // As far forward as he can still bring it in the time that is left.
+    const Foot v=w.vel[i];const float rolls=w.from[i].x+.5f*(v.x-s.speed)*T,can=40*T*T,x1=clamp(home+.5f*reach,rolls-can,rolls+can);
     x=hermite(w.from[i].x,v.x,x1,-s.speed,T,t);y=max(0.f,hermite(w.from[i].y,v.y,0,-.5f,T,t));
     z=hermite(w.from[i].z,v.z,side*beside(i),0,T,t);flex=max(0.f,hermite(w.from[i].flex,v.flex,0,0,T,t));
     stance=false;
@@ -806,16 +807,24 @@ void groundFeet(float dx,float dz){
    if((change&&(!planted||!stance)&&!lands)||(planted&&!stance)){
     // The farther it has to go, the longer it takes.
     w.span[i]=w.bridge[i]=clamp(6+17*fabsf(oldX-x),change?16:12,28);
-    w.splice[i]={oldX-x,max(0.f,oldY)-y,oldZ-z,f.flex-flex};
+    // It was moving, too: both ways of going are carried on from a tick ago, and
+    // what is left of the old one is gone in a twelfth of a second.
+    const float ahead=s.phase+w.even*dt;const Beat n=footOf(i,gait,ahead<1?ahead:ahead-1,w.even,right);
+    const float goes=n.x-planX,rises=n.y-planY;
+    w.splice[i]={f.x-x+goes,max(0.f,f.y)-y+rises,oldZ-z,f.flex-flex};
+    w.swing[i]={w.vel[i].x-goes/dt,planted?0:w.vel[i].y-rises/dt,0,0};
    }
    if(w.bridge[i]>0){
     const int k=--w.bridge[i];const float h=ease(0,w.span[i],k);const Foot d=w.splice[i];
-    x+=h*d.x;z+=h*d.z;y=max(0.f,y+h*d.y);flex=max(0.f,flex+h*d.flex);
+    const float t=(w.span[i]-k)*dt;const Foot&v=w.swing[i];
+    x+=h*d.x+hermite(0,v.x,0,0,.085f,t);z+=h*d.z;y=max(0.f,y+h*d.y+hermite(0,v.y,0,0,.085f,t));flex=max(0.f,flex+h*d.flex);
     if(k){stance=false;y=max(y,.064f*wave(h));flex=max(flex,.30f*wave(h));}
    }
    if(run&&!fore&&!planted&&w.wasGait>=3&&s.speed>6.8f&&w.leg[i]!=2)x=f.x+clamp(x-f.x,-.095f,.095f);
    // However much comes together, no leg is quicker than this.
    if(!planted)x=f.x+clamp(x-f.x,-.18f,.18f);
+   // Out of the air it stands where it comes down, not where it would have come later.
+   if(arrives)x=f.x-s.speed*dt;
   }
   if(stance){
    s.mask+=bit;
@@ -1199,7 +1208,7 @@ void canter(const Gate*g,float runway,float align){
  s.rate*=w.quick;
  w.late=w.jumped&&w.strides==0?follow(w.late,.10f,.6f):follow(w.late,0,.18f);
  // The first beat of a canter takes longer: the diagonal pair is still far behind.
- w.even=s.rate;
+ w.even=follow(w.even,s.rate,5);
  if(w.strike>0){s.rate*=1-.42f*w.strike;if(s.phase>.2f)w.strike=max(0.f,w.strike-6*dt);if(s.gait<3)w.strike=0;}
  s.stride=s.rate?s.speed/s.rate:0;
 }
