@@ -346,8 +346,7 @@ try{
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*nothing else/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/of 21/)
   await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Chelsea Trophy/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
-  // How well the last lesson went depends on the pictures a busy machine makes, so the
-  // number does too. What was offered is what is kept.
+  // What was offered is what is kept.
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
