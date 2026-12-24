@@ -8,7 +8,7 @@ import {photographed,surroundOf} from '../daylit'
 import {diffuseProbe,horizonColour,skyTurns} from '../photo-sky'
 import {cloudsOf,placeClouds,type Clouds} from './clouds'
 import {conditionsOf,endOf,turnedAt} from './conditions'
-import {moodOf,moods,type Mood} from './moods'
+import {moodFor,type Mood} from './moods'
 import {skyKind} from './skies'
 
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
@@ -40,6 +40,8 @@ export function turnLight(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  if(same&&from.rig.haze===to.rig.haze&&from.rig.sky===to.rig.sky)return
  const a=from.rig,b=to.rig,v=new T.Vector3(),tint=(r:typeof a)=>new T.Vector3(...r.tint).multiplyScalar(r.sun),k0=tint(a),k1=tint(b)
  const {surround,total}=surroundOf(after,to),first=sc.environment
+ // Prepared behind the loading screen, see web/view/warm.ts.
+ sc.userData.nextEnvironment=surround
  const probe=sc.getObjectByName('Diffuse surround') as T.LightProbe|undefined,next=diffuseProbe(surround,0)
  next.name='Diffuse surround to come';sc.add(next)
  const dome=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material
@@ -49,7 +51,7 @@ export function turnLight(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  sky?.upwind.value.set(-Math.sin(w.wind[1]),Math.cos(w.wind[1]))
  const disc=sky?.disc.value as number|undefined,shafts=sc.userData.shafts as {key:T.Vector3}|undefined,beam=shafts?.key.clone()
  const air0=fog?.color.clone(),air1=horizonColour(to.plate,b.sky),thin=fog?.density??0,sign=Math.sign(thin)||1
- const m0=moodOf(c),m1=moodOf(after),mood=m0&&m1?structuredClone(moods[m0]):undefined
+ const m0=moodFor(c),m1=moodFor(after),mood=m0&&m1?structuredClone(m0):undefined
  if(mood)sc.userData.mood=mood
  return {update(seconds:number){
   const t=turnedAt(w,seconds)
@@ -66,6 +68,6 @@ export function turnLight(sc:T.Scene,c:Course,sun:T.DirectionalLight){
   if(fog&&air0){fog.color.lerpColors(air0,air1,t);fog.density=sign*mix(a.haze,b.haze,t)}
   if(shafts&&beam)shafts.key.copy(beam).multiplyScalar(a.disc?mix(1,b.disc?1:0,t):t)
   sc.userData.exposure=mix(a.exposure,b.exposure,t);sc.userData.ambient=mix(a.sky,b.sky,t)/Math.PI
-  if(mood)mixMood(moods[m0!],moods[m1!],t,mood)
+  if(mood)mixMood(m0!,m1!,t,mood)
  },dispose(){(sc.environment===surround?first:surround)?.dispose()},total}
 }

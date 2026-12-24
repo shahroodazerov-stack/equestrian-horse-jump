@@ -10,7 +10,8 @@ import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
-import {moodOf,moods} from './light/moods'
+import {moodFor} from './light/moods'
+import {spotFor} from './light/places'
 import {skyKind,closed,weatherLight,weatherPlate} from './light/skies'
 
 const {PI,sin,cos,atan2,sqrt,min,max}=Math
@@ -46,18 +47,22 @@ export const dusk=(site:number)=>site===4?28:27+(site+2)%3
 export function plateFor(c:Course){
  const weather=weatherPlate(c)
  if(weather!==undefined)return weather
+ const spot=spotFor(c)
+ if(spot)return spot.plate
  const site=c.circuit?.site??0
  if(c.land)return biomes[c.land].plate
  return c.mode===2?12:c.mode===1?0:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
 }
 export function rigFor(c:Course):Rig{
- const rig=weatherLight(c,clearRig(c),rigs),mood=moodOf(c),polar=rig.polar??0
+ const rig=weatherLight(c,clearRig(c),rigs),mood=moodFor(c),polar=rig.polar??0
  // A clear blue sky is dark enough behind its polarizing filter.
- const filter=mood?1-(1-moods[mood].sky)*(1-.75*polar):1
+ const filter=mood?1-(1-mood.sky)*(1-.75*polar):1
  return filter===1?rig:{...rig,filter}
 }
 function clearRig(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
+ const spot=spotFor({...c,conditions:undefined})
+ if(spot)return {...rigs[spot.plate],...spot.rig}
  let rig=rigs[plateFor({...c,conditions:undefined})]
  const murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.2:1)
  // A sun that stands low is warmer, and the shade under it bluer and deeper.
@@ -92,12 +97,14 @@ function elevationBias(id:number,sun:T.Vector3){
  return (a/b-1)/(1-a)
 }
 
+// Skies without a bright part that would have to follow the sun.
+const flat=new Set([30,33,36,40])
 export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)
  if(!image)return
  // A closed sky has no bright part to turn to the sun.
- return {id,image,azimuth:atan2(sun.z,sun.x),bias:closed(skyKind(c))||id===30?0:elevationBias(id,sun)}
+ return {id,image,azimuth:atan2(sun.z,sun.x)+(spotFor(c)?.turn??0)*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:elevationBias(id,sun)}
 }
 
 let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined
@@ -179,8 +186,13 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  return mat
 }
 
-const plateMap=(p:Plate)=>{
- const map=new T.Texture(p.image)
+// The dome and the air before the hills show the same sky, so they share one
+// picture on the card. Both leave with the venue, and the next one that needs
+// the picture sends it to the card again.
+const shown=new WeakMap<HTMLImageElement,T.Texture>()
+export const plateMap=(p:Plate)=>{
+ const was=shown.get(p.image);if(was)return was
+ const map=new T.Texture(p.image);shown.set(p.image,map)
  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
  return map

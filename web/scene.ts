@@ -24,15 +24,19 @@ import {currentRevision} from './sim'
 import {spot} from './spot'
 import {surfaceView} from './surface-view'
 import {venue} from './venue'
-import {cameraman} from './view/cameras'
+import {cameraman,type Optics} from './view/cameras'
+import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {loadModels} from './view/load'
+import {letGo,warm} from './view/warm'
+import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
+ picturesFor(r)
  const smooth=software
  // The camera that takes the picture. One is kept per quality tier.
  let picture:ReturnType<typeof broadcast>|undefined
@@ -70,15 +74,15 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
- let cinematic=false,compactVenue=false,tier:Preset=presetFor(false)
+ let cinematic=false,compactVenue=false,fresh=false,tier:Preset=presetFor(false)
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
   rich=rich&&!perf
   const light=perf||!!(reduceScenery&&software&&smooth)
   crew.reset();saved=masked=false
   rival.hide()
   if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier){land.clear();return}
-  if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
-  picture??=broadcast(r,rich,light,!(software&&light))
+  if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
+  picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
    sc.userData.airlight?.field.dispose()
    land.relay?.dispose();land.dispose()
@@ -96,11 +100,11 @@ export async function gameView(canvas:HTMLCanvasElement){
     if(o instanceof T.SkinnedMesh)o.skeleton.dispose()
     if(o instanceof T.Sprite){o.material.map?.dispose();o.material.dispose()}
    })
-   mats.forEach(m=>{if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
+   mats.forEach(m=>{for(const one of [m].flat())letGo(r,one);if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
   }
   rival.gone()
-  groundDetail(perf)
-  sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;low=perf;course=c;horse=h;fitted=fitting()
+  groundDetail(perf);pictureSize(preset.pictures)
+  sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;fresh=true;low=perf;course=c;horse=h;fitted=fitting()
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light,cinematic))
@@ -149,13 +153,15 @@ export async function gameView(canvas:HTMLCanvasElement){
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
   syncInstances(s[0])
-  const {pos,target,home,narrow,cut,h,x,z,lens,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
+  const {pos,target,home,narrow,cut,h,x,z,lens,rest,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
   fov=angle_
   const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
   // From the saddle the near plane passes in front of the rider's own face,
   // so the hands, the reins and the rider's shadow all stay in the picture.
-  if(masked!==(cam===2))headless(actor.rider,masked=cam===2)
+  // Who has fallen off is seen from outside, with a head, once the lens is clear of it.
+  const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
+  if(masked!==saddle)headless(actor.rider,masked=saddle)
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?.27:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
@@ -172,7 +178,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur),pair:actor.root,cut}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()
@@ -187,12 +193,16 @@ export async function gameView(canvas:HTMLCanvasElement){
    const fine=2000*view.focus/(canvas.height*eye.projectionMatrix.elements[5])
    economy(low||cam!==2&&fine>tier.brief)
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
+   // The loading screen is still up. On the processor alone every shader costs
+   // a fifth of a second and nobody waits for those that may never come.
+   if(fresh&&!home){fresh=false;if(!software){warm(r,sc,camera);picture!.warm()}}
   }
  }
  // How the player likes the picture: length of the exposure, sway of the
  // camera, how far it opens with the pace, and the blur of near and far.
  // side moves the subject out from behind the text of a page, as a part of the width.
- const optics={blur:1,shake:.6,speed:1,depth:1,side:0}
+ // still takes every picture as a photograph, with the iris right at once.
+ const optics:Optics={blur:1,shake:.6,speed:1,depth:1,side:0}
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
@@ -202,5 +212,5 @@ export async function gameView(canvas:HTMLCanvasElement){
   reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
- return {optics,jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
+ return {optics,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
 }

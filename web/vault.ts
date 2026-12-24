@@ -14,7 +14,7 @@ import {judging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
-import {checkedConditions} from './light/conditions'
+import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground}
@@ -124,8 +124,9 @@ function validCareer(c:Career):Career{
  return {season:c.season,cash:c.cash,places:{...c.places},...(owned?{owned}:{}),...(c.state?{state:checkedState(c.state)}:{})}
 }
 // Where the best result of a ride is kept. Help of the new riding is another
-// number, so it gets a letter and never meets an old best.
-export const bestKey=(r:Ride)=>r.c.id+(r.c.circuit&&challenge(r.c)?'m'+r.c.circuit.mount:'')+'-'+(r.version<22?'':'a')+r.help+'-'+Number(r.follow)
+// number, so it gets a letter and never meets an old best. So does a ride with
+// rain or wet ground, which must not beat a dry one or be beaten by it.
+export const bestKey=(r:Ride)=>r.c.id+(r.c.circuit&&challenge(r.c)?'m'+r.c.circuit.mount:'')+(everWet(conditionsOf(r.c))?'w':'')+'-'+(r.version<22?'':'a')+r.help+'-'+Number(r.follow)
 export function checked(x:Disk){
  assert(x&&[1,2].includes(x.version)&&Array.isArray(x.rides),'Unrecognized save')
  if(x.version===1)x={...fresh(),...x,version:2}
