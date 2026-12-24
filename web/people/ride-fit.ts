@@ -127,12 +127,14 @@ export function kneeOf(room:Room,leg:Lengths,hip:Vector3,foot:Vector3,turns=4,fo
 // The iron hangs where the leather leaves the horse's side. The ankle must be so far out
 // that knee and calf can both touch: with a wide horse the lower leg points outwards a
 // little. Height as before: the leather is as long as the leg asks for in this seat.
+// By mode: show jumping, dressage, cross-country. Every other mode, such as a speed class
+// or a jump-off (3), is ridden in the show jumper's length.
 const share=[.80,.945,.79]
 export function ironOf(room:Room,leg:Lengths,mode:number,x:number,seat:readonly [number,number]):[number,number,number]{
  const whole=leg.thigh+leg.shin
  let z=.35,y=1.15
  for(;z<.44;z+=.002){
-  y=seat[1]+.008-Math.sqrt((whole*share[mode])**2-(x-seat[0])**2-(z-leg.hip)**2)
+  y=seat[1]+.008-Math.sqrt((whole*(share[mode]??share[0]))**2-(x-seat[0])**2-(z-leg.hip)**2)
   const {lift,short}=kneeOf(room,leg,V(seat[0],seat[1]+.01,leg.hip),V(x,y,z),6)
   if(lift<.010&&short<.006)break
  }
