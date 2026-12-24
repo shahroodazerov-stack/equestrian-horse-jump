@@ -188,19 +188,19 @@ export function play(o:Options){
   // --- At home: build, buy, sell -------------------------------------------
   // A second groom is a wage and not a building: only with a year of it in the bank.
   for(const w of K.works)if(c.cash>(w.cost[K.step(y,w.id)]??1e12)*2.6&&(w.id!=='groom'||c.cash>60000))d.build(w.id)
-  const top=Math.max(...y.horses.map(q=>q.scope)),wish=y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>top||q.h.scope===top&&q.h.grade>Math.max(...y.horses.map(p=>p.grade))).sort((a,b)=>b.h.scope-a.h.scope||b.h.grade-a.h.grade)
+  const bought=y.horses.filter(h=>!h.call),top=Math.max(0,...bought.map(q=>q.scope)),wish=y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>top||q.h.scope===top&&q.h.grade>Math.max(...bought.map(p=>p.grade))).sort((a,b)=>b.h.scope-a.h.scope||b.h.grade-a.h.grade)
   const yes=wish.find(q=>q.h.paid<c.cash*.6&&!y.talks?.[q.h.id]?.out&&!y.talks?.[q.h.id]?.found)
   // With one horse and an empty box, a second one that costs less than half of
   // what is there. The better character of those that go high enough. Not in the
   // first spring: Philippa asks for that box then.
-  const second=yes||season<2&&y.week<27||y.horses.length>1||K.boxes(y)<2?undefined:y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>=130&&q.h.age<13&&q.h.paid<c.cash*.45&&!y.talks?.[q.h.id]?.out&&!y.talks?.[q.h.id]?.found).sort((a,b)=>b.h.scope-a.h.scope||K.characterOf(b.h)-K.characterOf(a.h))[0]
+  const second=yes||season<2&&y.week<27||K.housed(y)>1||K.boxes(y)<2?undefined:y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>=130&&q.h.age<13&&q.h.paid<c.cash*.45&&!y.talks?.[q.h.id]?.out&&!y.talks?.[q.h.id]?.found).sort((a,b)=>b.h.scope-a.h.scope||K.characterOf(b.h)-K.characterOf(a.h))[0]
   // One that can't be paid alone, and half of it can.
-  const half=yes||y.horses.length>=K.boxes(y)?undefined:wish.find(q=>{const n=K.halfOf(c,q.i);return n>0&&n<c.cash*.7&&!y.talks?.[q.h.id]?.out})
+  const half=yes||K.housed(y)>=K.boxes(y)?undefined:wish.find(q=>{const n=K.halfOf(c,q.i);return n>0&&n<c.cash*.7&&!y.talks?.[q.h.id]?.out})
   if(half)d.share(half.i)
   else if(second)deal(second.i)
   else if(yes){
-   if(y.horses.length>=K.boxes(y)){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>a.scope-b.scope||a.grade-b.grade)[0];if(out)d.sell(out.id)}
-   if(y.horses.length<K.boxes(y))deal(yes.i)
+   if(K.housed(y)>=K.boxes(y)){const out=y.horses.filter(h=>!on.theirs?.(h)&&!h.call).sort((a,b)=>a.scope-b.scope||a.grade-b.grade)[0];if(out)d.sell(out.id)}
+   if(K.housed(y)<K.boxes(y))deal(yes.i)
   }else{
    // One it cannot pay and goes to see all the same.
    const dear=wish.find(q=>q.h.paid<160000);if(dear&&!d.looked.length&&r()<.2)d.look(dear.i)
@@ -208,6 +208,8 @@ export function play(o:Options){
   for(const h of y.horses)if(on.theirs?.(h))m.horses[h.id].owner??='philippa'
   b.poor(c,d)
   if(y.offer)d.answer(true)
+  // Takes every horse that is sent, and buys one that it can pay from what is left over.
+  if(y.call)d.call(!('sale' in y.call)||y.horses.find(h=>h.id===(y.call as {sale:number}).sale)!.call!.price!<c.cash*.7&&K.housed(y)<K.boxes(y))
   // --- Which show -----------------------------------------------------------
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.

@@ -60,6 +60,8 @@ export function likes(y:K.State,h:K.Horse):Liking|undefined{
 // The weeks as they should go: journeys, fees, freshness, heights. The horses
 // are copies. Fresh and money follow the rules of endWeek in web/career.ts.
 type Beast={id:number,fresh:number,fit:number,grade:number,good:number,cap:number,
+ // Sent by an owner who waits for something. It goes on the lorry before the others.
+ sent?:1,
  // The first week in which it can start again.
  back?:number}
 export type Leg={show:string,week:number,cash:number,cost:number,fresh:Record<number,number>,open:boolean,classes:number}
@@ -69,7 +71,7 @@ type Now={week:number,cash:number,horses:Beast[],licence:number,rank:number,past
  been:Record<number,number>}
 const start=(c:K.Career):Now=>{
  const y=c.state!,past=y.past&&y.past.season===c.season?showOf(c.season,y.past.show):undefined
- return {week:y.week,cash:c.cash,horses:y.horses.map(h=>({id:h.id,fresh:h.fresh,fit:h.fit,grade:h.grade,good:h.good,cap:Math.min(h.scope,K.ripe(h.age)),...(h.hurt?{back:h.hurt.until-c.season*52}:{})})),licence:y.licence,rank:K.rankOf(c),past,points:{},been:Object.fromEntries(y.horses.map(h=>[h.id,outings(c,h)]))}
+ return {week:y.week,cash:c.cash,horses:y.horses.map(h=>({id:h.id,fresh:h.fresh,fit:h.fit,grade:h.grade,good:h.good,cap:Math.min(h.scope,K.ripe(h.age)),...(h.call&&!h.call.kept?{sent:1 as const}:{}),...(h.hurt?{back:h.hurt.until-c.season*52}:{})})),licence:y.licence,rank:K.rankOf(c),past,points:{},been:Object.fromEntries(y.horses.map(h=>[h.id,outings(c,h)]))}
 }
 const well=(q:Now)=>q.horses.filter(h=>!(h.back!>q.week))
 const best=(q:Now)=>[...well(q).length?well(q):q.horses].sort((a,b)=>b.grade-a.grade||b.fresh-a.fresh)
@@ -258,7 +260,7 @@ function ahead(c:K.Career,q:Now,stops:Stop[],to:number,force=false):boolean{
   if(p){
    const s=showOf(c.season,p.show)!,need=Math.min(...classes(s).map(k=>k.need)),able=best(q).filter(h=>h.fresh>=rested&&h.grade>=need),free=able.filter(h=>!spare(c,q.been[h.id],h.id)),fit=free.length?free:able,own=p.why.find(w=>w.k==='wish'&&w.h)
    if(!fit.length&&!force)return false
-   if(!p.h.length||!p.h.every(id=>q.horses.some(h=>h.id===id)))p.h=(fit.length?fit:best(q)).filter((h,i)=>!i||!(h.back!>q.week)).slice(0,road(c,s,q,1).air?1:2).map(h=>h.id)
+   if(!p.h.length||!p.h.every(id=>q.horses.some(h=>h.id===id)))p.h=(fit.length?[...fit].sort((a,b)=>(b.sent??0)-(a.sent??0)):best(q)).filter((h,i)=>!i||!(h.back!>q.week)).slice(0,road(c,s,q,1).air?1:2).map(h=>h.id)
    // The one that was asked for comes along, whoever else does.
    if(own?.k==='wish'&&!p.h.includes(own.h!)&&able.some(h=>h.id===own.h))p.h=[own.h!,...p.h].slice(0,2)
    const was=q.cash;visit(c,q,p);if(!force&&q.cash<floor(was)-1)return false
@@ -370,13 +372,15 @@ export const gistOf=(facts:readonly Fact[])=>[...facts].sort((a,b)=>weight(b)-we
 export function pass(c:K.Career,m:Memory,p?:Plan,each?:()=>void,most=99):Passed{
  const facts:Fact[]=[];let weeks=0,stop:Passed['for']='week'
  while(weeks<most){
-  const y=c.state!,season=c.season,offer=!!y.offer,asked=y.invites.length
+  const y=c.state!,season=c.season,offer=!!y.offer||!!y.call,asked=y.invites.length
   each?.();const e=eve(c,m.ids);K.endWeek(c);facts.push(...remember(m,c,weekFacts(e,still(c))));weeks++
   if(c.season>season){stop='winter';break}
   if(p?.stops.some(q=>q.week===y.week)){stop='show';break}
   // Somebody is hurt, or something has come out: the player hears it in that week.
   if(facts.some(f=>f.k==='off'||f.k==='found'||f.k==='body'&&f.what==='hurt'||f.k==='trade'&&f.what==='retired'))break
-  if(y.offer&&!offer){stop='offer';break}
+  if((y.offer||y.call)&&!offer){stop='offer';break}
+  // An owner waits three weeks. The last of them is a week to answer in.
+  if(y.call&&y.call.until-stamp(c.season,y.week)===1){stop='offer';break}
   if(y.invites.length>asked){stop='invited';break}
  }
  const gist=facts.length?gistOf(facts):undefined
