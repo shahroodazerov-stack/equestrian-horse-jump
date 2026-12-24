@@ -351,7 +351,7 @@ tr.me .move{color:inherit}
 @media (max-width:760px){
  #ui .panel.giving{--flap:100vw}
  .giving .ribbon{left:auto;right:1rem;top:1rem;width:7.4rem;transform:none}
- .giving .purse{position:static;font-size:1.1rem;margin-top:-1.4rem}
+ .giving .purse{position:static;font-size:1.1rem;margin-top:.25rem}
  .career.giving header{padding:0}
  #ui[data-enter=in] .giving .ribbon{animation:none}
 }
