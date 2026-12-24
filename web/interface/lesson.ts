@@ -8,6 +8,8 @@ import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {approach} from '../stride'
 import {Eye} from '../ride/cue'
+import {ownBody} from '../ride/core'
+import {schoolVersion} from '../riding-core'
 import {placeBefore,rideFrom} from './lesson-again'
 import {afterStop,counted,eased,goals,heavy,lent,lines,offMiddle,powerless,wrong,type View} from './lesson-words'
 import {judge,liftOf,type Judged,type Why} from './verdict'
@@ -16,22 +18,26 @@ type Reason=Why|'past'|'order'|'lost'
 // from which it comes again. Nothing said means the goal is met there.
 type Plan={of:number,counts?:(i:number)=>boolean,first?:(i:number)=>number,check?:(j:Judged,l:Lesson)=>{say:string,why:Reason}|undefined,line?:boolean}
 const asked:Record<number,number>={2:6,4:7,6:5}
-export const enough={power:.5,balance:.72,fold:.42,mouth:.45,beats:3}
+// As he comes they are six, or five for who comes on. Shorter is seven or more, longer is five or four.
+const off=(n:number,i:number)=>i===2?n<5||n>7:i===4?n<7:n>5
+export const enough={power:.5,balance:.66,fold:.42,mouth:.45,beats:3}
 // Without a leg he still jumps what a beginner jumps, but he brings nothing with him.
 const empty=(j:Judged,at:number[])=>at.includes(j.index)&&(j.impulsion??1)<enough.power*.92?{say:powerless(),why:'impulsion' as const}:undefined
 const plans:Plan[]=[
  {of:6,line:true},
  {of:3,check:j=>Math.abs(j.side??0)>.8?{say:offMiddle(j),why:'line'}:undefined},
  {of:4,counts:i=>i>1,check:j=>j.index>1&&(j.impulsion??1)<enough.power?{say:powerless(),why:'impulsion'}:undefined},
- {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.88?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
- {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden!==asked[j.index]?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
- {of:4,check:j=>{const why=j.fold===undefined?'none':j.fold<-enough.fold?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
+ {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.72?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
+ {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
+ // Over a small fence the horse carries along who does nothing. Here he is asked to go himself.
+ {of:4,check:(j,l)=>{const why=j.fold===undefined?'none':j.fold<-enough.fold||!l.went?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
  {of:2,counts:i=>i===3||i===5,first:i=>i===3||i===5?i-1:i,check:j=>empty(j,[2,4])},
  {of:7,check:j=>empty(j,[2,3,5,7])}
 ]
 // What is in the rider's hands in each lesson. One thing is new, and what is not
-// about it yet the horse and the seat do by themselves.
-const taught:Assists[]=[
+// about it yet the horse and the seat do by themselves. The turns are helped in all of them:
+// they are an exercise of their own (content/exercises.ts).
+const taught:Assists[]=([
  {eye:2,takeOff:false,balance:true,seat:true},
  {eye:2,takeOff:true,balance:true,seat:true},
  {eye:2,takeOff:false,balance:true,seat:true},
@@ -39,9 +45,9 @@ const taught:Assists[]=[
  {eye:0,takeOff:false,balance:false,seat:true},
  {eye:2,takeOff:true,balance:true,seat:false},
  presets.club,presets.club
-]
+] as Assists[]).map(a=>({...a,turn:true}))
 // As one number for the ride. `ask` is the horse that does all of it by himself.
-export const helpOf=(number:number,ask:boolean)=>packAssists(ask?presets.guided:taught[number])
+export const helpOf=(number:number,ask:boolean)=>packAssists(ask?presets.guided:taught[number],schoolVersion)
 // How much the horse does in a lesson: everything but the pace, a hand after
 // the second mistake, or only what he is asked.
 export type Ease='all'|'some'|'none'
@@ -52,6 +58,7 @@ export class Lesson{
  private eye=new Eye()
  lean=0;leant=0                     // how much he leant on the hand since the last landing
  private beats=0;private last=9;private struck=0;private missed=0;private took=0;private gave=9;private tick=0
+ went=false                 // his weight went forward as the horse left the ground
  ridden=0                   // and between the last landing and the last take-off
  met=new Set<number>()      // what is done of the goal
  mistakes:{tick:number,why:Reason,said:string}[]=[]
@@ -62,7 +69,7 @@ export class Lesson{
  private due?:{at:number,lift?:RideEvent,stop?:RideEvent}
  private away?:{at:number,tick:number,first:number,index:number,text:string,why:Reason}
  private tries=new Map<number,number>();private helped?:{index:number,line:boolean,ask:boolean}
- private gait=0;private from=0;private landing=-999;private progress=0;private moved=0;private own=false
+ private gait=0;private fell=false;private from=0;private landing=-999;private progress=0;private moved=0;private own=false
  private bends:{at:number,to:number,way:-1|1}[];private far:number[]
  constructor(public run:Run,public course:Course,public number:number,private horse='Orion',private look:()=>string=()=>'',private lend:(ask:boolean)=>void=()=>{},public ease:Ease='some'){
   this.plan=plans[number];run.follow=this.own=this.line
@@ -91,7 +98,8 @@ export class Lesson{
   const leg=s[St.Leg];this.last+=dt;this.missed=Math.max(0,this.missed-dt);this.gave+=dt
   if(leg>.9&&this.struck<=.9){const met=s[St.Beat]>.5;this.last=0;if(met){this.beats++;this.missed=0}else this.missed=1.8;if(this.number===0&&this.beats>=enough.beats)this.met.add(-4)}
   this.struck=leg
-  const held=(this.run.rec.steps.at(-1)?.input[3]??0)>.3
+  const input=this.run.rec.steps.at(-1)?.input,held=(input?.[3]??0)>.3
+  if(s[19]>=0&&s[19]<.35&&(input?.[4]??0)>.3)this.went=true
   if(held){this.took+=dt;this.gave=9}else if(this.took){this.gave=this.took>.12?0:9;this.took=0}
   this.lean=Math.max(this.lean,s[St.Against])
  }
@@ -102,7 +110,7 @@ export class Lesson{
   // One stride after the landing the horse has told how it was.
   if(e.type===Happens.Landing){this.count=0;this.landing=this.t;this.due={at:s[0]+130,lift:liftOf(this.run.rec.events,e)}}
   if(e.type===Happens.Jumped&&this.due)this.due.at=s[0]+1
-  if(e.type===Happens.TakeOff){this.ridden=this.count;this.leant=this.lean;this.lean=0}
+  if(e.type===Happens.TakeOff){this.went=false;this.ridden=this.count;this.leant=this.lean;this.lean=0}
   if(e.type===Happens.Refusal)this.due={at:s[0]+4,stop:e}
  }
  // After every step or every picture, when the simulation stands still. True
@@ -111,7 +119,7 @@ export class Lesson{
   const {run,course:c}=this,s=run.s,t=this.t
   if(run.finished)return false
   this.feel()
-  if(s[5]!==this.gait){this.gait=s[5];this.from=t}
+  if(s[5]!==this.gait){if(this.gait>=3)this.fell=true;this.gait=s[5];this.from=t}
   if(this.number===0){if(s[6]>0&&s[4]>.6)this.met.add(-1);if(s[6]===2)this.met.add(-2);if(s[6]>=3){this.met.add(-1);this.met.add(-2);this.met.add(-3)}}
   if(this.away){
    if(s[0]>=this.away.at)return this.again()
@@ -130,6 +138,7 @@ export class Lesson{
   const {plan}=this,bad=!!j.fault
   const lack=bad||this.helped||this.ease==='all'?undefined:plan.check?.(j,this)
   if(!bad&&!lack){
+   if(this.ease==='all')this.run.quiet=0
    // Whoever leaves everything to the horse is not sent back for how it looked.
    if(this.helped&&j.index>=this.helped.index)this.release()
    // What the horse did alone lets the lesson go on, and is not the rider's.
@@ -164,33 +173,38 @@ export class Lesson{
   const {tick,first,index,text,why}=this.away!,{run}=this;this.away=this.due=undefined
   // Riding past costs a turn, so it comes again from before the turn.
   const turned=['past','lost','line','angle','turn','order'].includes(why)
-  rideFrom(run,placeBefore(run,tick,first,turned?8:5))
+  // Every further try begins earlier: the last place may have been where it was already lost.
+  // Whoever has been taken back five times in one lesson has worked enough: from there on the
+  // horse helps at once.
+  const n=(this.tries.get(index)??1)+(this.back>4?2:0)
+  rideFrom(run,placeBefore(run,tick,first,(turned?8:5)+3*Math.max(0,n-2)))
   this.back++;this.count=0;this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
-  const n=this.tries.get(index)??1
+  // Whatever went wrong while the horse did it, he does it quieter this time, and not the same again.
+  run.quiet=this.ease==='all'?.15*Math.min(4,n):0
   let help=''
   if(n>=2&&this.ease==='some'){
    const line=turned||n>3,ask=!turned||n>3
    this.own=run.follow
    this.helped={index,line,ask}
    if(line)run.follow=true
-   if(ask)this.lend(true)
+   if(ask){this.lend(true);run.quiet=.15*Math.min(4,n-1)}
    help=(line&&ask?lent.all:line?lent.line:lent.ask)(this.horse)
   }
   this.hold=Math.max(1.5,Math.min(4.2,readable(help||text)-(help?0:.6)))
   this.note={text:help||text,until:this.t+(help?2.6:.4)};this.words=this.note.text;this.since=this.t
   return true
  }
- private release(){if(this.helped){this.helped=undefined;this.lend(this.ease==='all');this.run.follow=this.own}}
+ private release(){if(this.helped){this.helped=undefined;this.run.quiet=0;this.lend(this.ease==='all');this.run.follow=this.own}}
  // The horse does it alone this time.
  get alone(){return !!this.helped?.line||this.line}
  view():View{
   const {run,course:c}=this,s=run.s,i=s[24],near=approach(c,s),mine=near&&near.index===i?near:undefined,at=this.far[run.j]??0
   const bend=this.bends.find(b=>b.to>at+2.5),far=bend?bend.at-at:999
   const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
-  const held=this.run.rec.steps.at(-1)?.input??[]
-  return {horse:this.horse,look:this.look(),gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
+  const held=this.run.rec.steps.at(-1)?.input??[],help=unpackAssists(held[6]??run.rec.help)
+  return {horse:this.horse,look:this.look(),legs:run.version>=ownBody&&!help.takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
    strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
-   fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<6?0:unpackAssists(run.rec.help).eye),
+   fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<6?0:help.eye),
    beats:this.beats,idle:this.last,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}
  }
  // The line on the screen now.
