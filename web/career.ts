@@ -633,6 +633,8 @@ export function weekFor(y:State,h:Horse,plan:number,away=false):{fresh:number,fi
  return {fresh:tenth(clamp(h.fresh+(away?step(y,'groom')?20:10:[31,20,12][plan]*[1,1.2,1.4][step(y,'care')])*slow,0,100)),
   fit:tenth(clamp(h.fit+(away?1.4:plan===0?-1.8:plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,old?80:100))}
 }
+// Up to what height jumping at home counts, every second week, as a good round.
+export const schools=(y:State,h:Horse)=>h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))
 export function endWeek(c:Career){
  const y=c.state!,v=y.visit
  if(v?.live)return
@@ -643,7 +645,7 @@ export function endWeek(c:Career){
  for(const h of y.horses){
   const away=v?.horses.includes(h.id),plan=h.hurt||y.dealer&&!v?0:h.plan
   Object.assign(h,weekFor(y,h,plan,away))
-  if(!away&&plan===2&&h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
+  if(!away&&plan===2&&schools(y,h)&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
  }
  yard.week?.(y,c.season,v?.horses??[])
  const paid:NonNullable<State['paid']>=[],pay=(what:Line,sum:number,h?:number)=>{c.cash+=sum;tally(y,what,sum);paid.push({what,sum,...(h?{h}:{})})}
