@@ -11,6 +11,7 @@ import {label,len,suggested,type Course,type Gate,type P} from '../../content/co
 import {off} from '../../content/distances'
 import {relief} from '../../web/wild-relief'
 import {landmarks} from '../../web/nature/landmarks'
+import {edgeOf} from '../../web/nature/ground-steps'
 import {ride} from '../../tools/riding/designs'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -30,6 +31,9 @@ function meet(way:readonly P[],m:readonly number[],g:Gate){
  }
  return best
 }
+// Steps have distances of their own, measured with tools/riding/physics/steps.ts: metres from the back of one to the front of the next.
+const stepped:Record<string,readonly (readonly [number,number])[]>={'up up':[[3.9,4.4],[7.5,8.2]],'up drop':[[8.4,12.6]],'drop up':[[7.8,9.0],[11.6,12.6]],'up fence':[[7.1,8.1],[10.1,13.2]],'drop fence':[[7.6,8.5],[10.1,13.2]],'fence up':[[6.2,6.9],[9.6,10.4]]}
+const sort=(g:Gate)=>g.k!==7?'fence':g.h?'up':'drop'
 const direct=(c:Course)=>c.g.filter(g=>!g.alt),wide=(c:Course)=>c.g.filter((_,i)=>!c.g[i+1]?.alt)
 let lines=0,questions=0
 for(const c of trails){
@@ -47,7 +51,9 @@ for(const c of trails){
  for(let n=1;n<=numbers[land];n++){
   const own=jumps.filter(g=>g.num===n),hard=own.filter(g=>narrow(g)&&!g.alt);if(!own.some(g=>g.part>1)&&!hard.length)continue
   questions++;ok(own.some(g=>g.alt===1),`${land} ${n} has no longer way`)
-  own.forEach((g,i)=>{if(!g.alt)return;const d=own[i-1];ok(d.part===g.part&&!d.alt,`${land} ${n}: the longer way follows its element`);ok(g.h<=d.h&&g.w>=d.w+1.5,`${land} ${n}: the longer way is lower and wider`)})
+  own.forEach((g,i)=>{if(!g.alt)return;const d=own[i-1];ok(d.part===g.part&&!d.alt,`${land} ${n}: the longer way follows its element`);
+   // Beside a step the longer way stays on the meadow: a low, broad fence and no edge.
+   if(edgeOf(c,d))ok(!edgeOf(c,g)&&g.h<=.85&&g.w>=4.4,`${land} ${n}: the longer way goes without the step`);else ok(g.h<=d.h&&g.w>=d.w+1.5,`${land} ${n}: the longer way is lower and wider`)})
  }
  // Each question is followed by a fence that asks nothing.
  for(const [way,list,name] of [[c.route,direct(c),'straight'],[suggested(c,true),wide(c),'longer']] as const){
@@ -59,6 +65,8 @@ for(const c of trails){
    ok(Math.abs(q.beside)<=.12*g.w,`${n}: ${q.beside.toFixed(2)} m beside the middle`);ok(q.square>.99,`${n}: crooked, ${(Math.acos(Math.min(1,q.square))*57.3).toFixed(0)} degrees`)
    if(before){
     const gap=q.at-before.at-before.g.l,over=off(gap-1);lines++
+    const own=stepped[sort(before.g)+' '+sort(g)]
+    if(own&&gap<30.6){ok(own.some(([a,b])=>gap>=a&&gap<=b),`${n}: ${gap.toFixed(2)} m from ${label(before.g)} is no distance for a step`);before={g,at:q.at};continue}
     ok(gap>7,`${n}: ${gap.toFixed(1)} m behind the last`)
     // The turf of a landscape gives and takes a quarter of a metre more than a ring.
     if(gap<30.6)ok(over<=.25,`${n}: ${gap.toFixed(2)} m from the fence before cannot be ridden`)
