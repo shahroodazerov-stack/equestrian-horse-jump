@@ -460,7 +460,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     float bloom_=careNow.x*(1.-hideHorn);
     {
      float up_=smoothstep(1.02,1.50,R.y+.10*cloudA)*(1.-smoothstep(.95,1.15,R.x)),lain_=smoothstep(.10,.42,cloud3(R*vec3(3.1,3.7,3.1)+careNow.w)-.42)*smoothstep(1.55,1.2,R.y)*smoothstep(.5,.8,R.y);
-     float grey_=careNow.y*(1.-hideHorn)*(1.-max(rainOn,.8*hideSweat))*clamp((.28*up_+.36*lain_+.08)*(1.+.9*tone+.8*hideFine+.5*cloudB),0.,.62);
+     float grey_=careNow.y*(1.-hideHorn)*(1.-max(rainOn,.8*hideSweat))*clamp((.24*up_+.31*lain_+.07)*(1.+.9*tone+.8*hideFine+.5*cloudB),0.,.62);
      dye=mix(dye,vec3(.245,.205,.155)*(1.+.3*cloudC),grey_*mix(.55,.95,smoothstep(.02,.2,dot(dye,vec3(.3,.6,.1)))));bloom_-=1.2*grey_;
     }
     dye*=1.-.07*bloom_;
@@ -621,7 +621,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // However strong the sun, a coat gives back no more than two or three times what the hair
      // beside it does. Above that it lay there white and flat with an edge round it, like paint. The
      // strands show in the light, and darkest between them.
-     reflectedLight.directSpecular*=mix(vec3(1.),hue_,.62*(1.-.6*hideInk)*(1.-hideWhite)*furry)/(1.+s_/mix(.36,.21,hideInk))*mix(1.,clamp(1.+.42*hideFine+.9*tone+.5*cloudB,.35,1.7),furry);
+     reflectedLight.directSpecular*=mix(vec3(1.),hue_,(.84-.50*hideInk)*(1.-hideWhite)*furry)/(1.+s_/mix(.36,.21,hideInk))*mix(1.,clamp(1.+.42*hideFine+.9*tone+.5*cloudB,.35,1.7),furry);
      // The sky as well. Its blue on a brown breast was a lilac bruise before the shoulder.
      reflectedLight.indirectSpecular*=mix(vec3(1.),hue_,.45*furry);}
     reflectedLight.indirectSpecular*=mix(seen,1.,.12)*mix(1.,.72,furry)*(1.-.72*hideVelvet*(1.-hideHorn))*(1.-.6*nose_);
