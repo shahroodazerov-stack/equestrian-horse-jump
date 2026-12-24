@@ -58,10 +58,13 @@ function end(){
  const w=now_;now_=undefined;if(!w)return
  app.view.lend();app.view.reset();app.view.land.clear();app.view.optics.still=false
  // A ride that begins has set the size of its picture already.
- if(app.screen==='career'&&app.view.scale!==w.scale)app.view.resize(w.scale)
+ if(page()&&app.view.scale!==w.scale)app.view.resize(w.scale)
 }
-// Only behind a page of the career that hides the canvas from edge to edge.
-const hidden=()=>app.screen==='career'&&!!ui.querySelector('.cover.panel')&&!ui.querySelector('.cover.over')
+// Only behind a page of the career that hides the canvas from edge to edge. The page before
+// the jump-off is one of them: the ring of the first round still stands until he rides in,
+// and a clear round goes straight there.
+const page=()=>app.screen==='career'||app.screen==='brief'
+const hidden=()=>page()&&!!ui.querySelector('.cover.panel')&&!ui.querySelector('.cover.over')
 function wake(){if(!timer&&(queue.length||now_))timer=window.setTimeout(()=>{timer=0;requestAnimationFrame(work)},now_?0:240)}
 function work(){
  if(document.hidden||!hidden()){if(now_){queue.unshift(now_.job);end()}wake();return}

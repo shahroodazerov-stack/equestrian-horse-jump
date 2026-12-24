@@ -13,12 +13,13 @@ const {abs,atan,cos,hypot,max,min,sin,tan,PI}=Math
 export type Horse={x:number,y:number,z:number,up:number,yaw:number}
 export type Place={at:At,room:number,style:Style}
 export type Style='quarter'|'near'|'front'|'side'
-// Metres before the horse, to the side of it, and over the ground.
+// Metres before the horse, to the side of it, and over the ground. The last ones are taken
+// from the small ladder that every one of them has with him, over the post of a wing.
 const styles:Record<Style,[number,number,number][]>={
- quarter:[[14,9,1.2],[12,8,1.15],[16.5,10,1.3],[11,8.6,1.2],[19,12,1.4]],
- near:[[8,13,1.2],[9.5,15,1.3],[6.5,11.5,1.15],[11,18,1.5]],
+ quarter:[[14,9,1.2],[12,8,1.15],[16.5,10,1.3],[11,8.6,1.2],[19,12,1.4],[14,9,2.3],[17,11,2.6]],
+ near:[[8,13,1.2],[9.5,15,1.3],[6.5,11.5,1.15],[11,18,1.5],[8,13,2.4],[10.5,17,2.7]],
  front:[[19,2.6,1.35],[22,3.4,1.5],[16.5,2.9,1.3],[25,4.6,1.7]],
- side:[[2.2,15,1.3],[2.8,18,1.5],[1.6,12.5,1.25]]
+ side:[[2.2,15,1.3],[2.8,18,1.5],[1.6,12.5,1.25],[2.4,15,2.4],[2.8,18,2.7]]
 }
 // The picture that a kind asks for first. Two of the same kind on one Monday would look
 // alike, so `turn` begins the list somewhere else.
@@ -48,7 +49,7 @@ export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[numb
   if(room<=.12){if(least===9&&room>best.room)best={at,room,style};continue}
   const cost=.3*i+.02*k+.9*max(0,.35-lit(at))+(not.includes(style)?.8:0)
   if(cost>=least)continue
-  const all=cost+(body.every(q=>view(q)>.02)?0:2);if(all<least){least=all;best={at,room,style}}
+  const cut=body.filter(q=>view(q)<=.02).length,all=cost+(cut&&1+.5*cut);if(all<least){least=all;best={at,room,style}}
  }
  return best
 }

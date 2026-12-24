@@ -31,7 +31,7 @@ const stride=34
 const forehand=(s:Float32Array)=>s[53]+s[61]
 // A rail that was called down still lies in its cups for a moment, and a print of it there
 // shows nothing. He waits until it hangs this far below them, and no longer than this.
-const sunk=.14,patience=46
+const sunk=.18,patience=50
 export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
 // One step is one `next()`. It returns early with nothing where no place has a free view.
 export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],not?:readonly Style[],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
