@@ -23,6 +23,7 @@ import {add,drop,pass,propose,renew,swap,type Plan} from './career/plan'
 import {chapterAt} from '../content/season-shape'
 import {settle} from './career/story'
 import {talker} from './career/talk'
+import {sunday,type Shown} from './career/monday'
 import {passedText,reasons,weekPage} from './career/week'
 import {atStake,wishList} from './career/pages/stake'
 import {homecoming,spoken} from './career/evening'
@@ -146,7 +147,7 @@ export function careerPages(h:Host){
  }
  const season=(c:K.Career)=>tr`Season ${c.season}`
  const head=(look:number)=>`<span class="pic">${h.head(look)}</span>`
- const horseLine=(q:K.Horse)=>`<span class="hl">${head(q.look)}<span><b>${q.name}</b><small>${q.hurt?tr`Out until week ${harmed(q.hurt.until)}`:tr`Ready for ${m(q.grade)}`}</small></span></span>`
+ const horseLine=(q:K.Horse,was='')=>`<span class="hl">${head(q.look)}<span><b>${q.name}</b><small>${was||(q.hurt?tr`Out until week ${harmed(q.hurt.until)}`:tr`Ready for ${m(q.grade)}`)}</small></span></span>`
 
  // --- Founding -------------------------------------------------------------
  function founding(from='home'){
@@ -180,7 +181,9 @@ export function careerPages(h:Host){
  const letters=()=>{const c=life(),y=state();return [advised(L.advice(c)),...news(c).map(t=>`<div class="letter"><p>${t}</p></div>`),...wished(c).map(t=>`<div class="letter"><p>${t}</p></div>`),...rings(),...y.offer?[`<div class="letter"><p><b>${y.offer.name}</b>${tr`, ${y.offer.trade}, would like to support you: ${money(y.offer.week)} a week and ${money(y.offer.podium)} for each place in the first three, until the end of season ${y.offer.until}. They ask for ${y.offer.starts} classes a season.`}</p><div class="inline">${btn('c-yes',tr`Accept`,'secondary')}${btn('c-no',tr`Decline`,'link')}</div></div>`]:[],
    ...y.invites.map(q=>{const s=showOf(c.season,q.show)!;return `<div class="letter"><p>${tr`Invited: ${btn('c-show'+s.id,places[s.place].city,'link')}, ${lv(s)}, week ${s.week}`}</p></div>`})].join('')}
  // One line for each horse. What it does in the week stands with the horses.
- const stable=()=>`<div role="group" aria-label="${tr`Horses`}">${state().horses.map(q=>`<div class="stall">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></div>`).join('')}</div>`
+ // On the first page after a show each horse stands there with what it did.
+ const lately=(q?:Shown)=>!q?'':q.how?tr`${places[q.place].city}: ${q.how}`:tr`${ordinal(q.pos)} of ${q.of} in ${places[q.place].city}`
+ const stable=(was?:Map<number,Shown>)=>`<div role="group" aria-label="${tr`Horses`}">${state().horses.map(q=>`<div class="stall">${horseLine(q,q.hurt?'':lately(was?.get(q.id)))}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></div>`).join('')}</div>`
  // The page of the week: a person, a horse, one decision.
  function week(){
   const c=life(),y=state();tab=0;all=false;redraw=week
@@ -189,8 +192,10 @@ export function careerPages(h:Host){
   if(y.review){review();return}
   if(session?.out)session.seen=true
   const m2=memory(),p=plan(),voice=once('week',()=>talk.at(['morning','plan','letter','market'])),q=drill()?.q
-  const page=weekPage(c,m2,p,{talk:voice+wayOn(c,wrong(),sure),
-   session:q?sessionBox(q):session?.out?sessionEnd(session.out):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(),letters:letters(),photo,flag:fl})
+  // Whoever wasn't at the show has read how it went. A win or a fall is worth a second voice.
+  const word=talk.monday(),heard=word&&(!voice||word.must)?talk.one(word.who,word.text):''
+  const page=weekPage(c,m2,p,{talk:heard+voice+wayOn(c,wrong(),sure),
+   session:q?sessionBox(q):session?.out?sessionEnd(session.out):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),letters:letters(),photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
  // Every show of the week, the next ones, last week's winners and the goals.
