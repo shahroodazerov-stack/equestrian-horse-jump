@@ -14,9 +14,11 @@ body.in-night canvas#arena{transition:opacity .9s}
 .night footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
 .night .watch{font-size:7.4rem;font-weight:740;font-stretch:76%;line-height:.92;letter-spacing:-.02em}
 .night .bar{margin-top:.8rem}
-.night input{width:min(34rem,100%);padding:.3rem 0;border:0;border-bottom:var(--redge) solid #fff;border-radius:0;background:none;color:#fff;font:740 3.4rem/1.1 Archivo,Arial;font-stretch:78%;outline:0}
+.night input{width:min(34rem,100%);padding:.3rem 0;border:0;border-bottom:var(--redge) solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:78%;line-height:1.1;outline:0}
 .night input:focus{border-color:#c8102e}
 @media(max-width:760px),(max-aspect-ratio:10/11){
+ /* The foal lies in the middle of a tall picture, so the shade begins below it. */
+ .night.panel:before{inset:0 0 -62vh}
  .night header{top:3.4vh;max-width:none;right:var(--edge)}
  .night header p{margin-top:.4rem;font-size:1.25rem}
  .night header .said{font-size:1.15rem}
