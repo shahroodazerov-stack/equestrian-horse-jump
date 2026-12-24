@@ -108,7 +108,7 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
    for(int i=0;i<${prints};i++){vec2 d=at-steps[i].xy;float w=(1.-smoothstep(.045,.115,length(d)))*steps[i].z;if(w>load){load=w;push=d;}}
    // Now and then a leaf that the mower missed. Some lie flat.
    float len=${site.height.toFixed(4)}*tall*(.62+.62*h_.x+.55*step(.965,h_.w))*(1.-.80*load),dead=step(h_.y*.9+.1*h_.x,.075),flat_=step(.88,h_.z);
-   vec2 B_=mower.xy*combed*.95+(h_.yz-.5)*1.15+o_*.30;B_*=1.+1.4*flat_;B_+=push*load*9.;float A_=min(length(B_),1.36);B_/=max(length(B_),.001);
+   vec2 B_=layDir*combed*.95+(h_.yz-.5)*1.15+o_*.30;B_*=1.+1.4*flat_;B_+=push*load*9.;float A_=min(length(B_),1.36);B_/=max(length(B_),.001);
    float an=A_*(.45+.55*t_);vec3 T_=vec3(B_.x*sin(an),cos(an),B_.y*sin(an)),stem=vec3(at.x,ground-.003,at.y)+T_*len*t_;
    vec3 look_e=cameraPosition-stem;float far_=length(look_e);look_e/=far_;vec3 W_=normalize(cross(look_e,T_)+vec3(1e-4,0.,0.));
    float w_=max(.0021*(.75+.6*h_.w),.5*pix*far_*${low?'1.25':'.92'});
@@ -190,7 +190,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     float c=cos(root.z),s=sin(root.z);
     float lean=(look.z*.55+.22*sin(at.x*3.1+at.y*1.7))*position.y*h+load*.05*position.y;
     vec3 transformed=vec3(at.x+c*position.x*${wide.toFixed(3)}-s*lean+push.x*load*.5*position.y,ground+h*position.y-.004,at.y+s*position.x*${wide.toFixed(3)}+c*lean+push.y*load*.5*position.y);
-    ${site.short?'transformed.xz+=mower.xy*combed*.55*position.y*h;transformed.y-=.14*abs(combed)*position.y*h;':''}
+    ${site.short?'transformed.xz+=layDir*combed*.55*position.y*h;transformed.y-=.14*abs(combed)*position.y*h;':''}
     ${site.uniforms.wake?'{vec2 b_=bow(at)*position.y*h*1.5;transformed.xz+=b_;transformed.y-=dot(b_,b_)/max(h,.05)*.45;}':''}
     if(tall<.06)transformed=vec3(0.,-50.,0.);
     lawnBase*=look.w*(1.-.35*load);

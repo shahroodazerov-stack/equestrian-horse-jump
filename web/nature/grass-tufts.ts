@@ -62,7 +62,7 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [[1,1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
  if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.4:2.2,blades:low?3:4,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
- if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:11.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:g.petals?22:13,blades:4,rows:[],least:0,wide:1})
+ if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:11.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:g.petals?20:13,blades:4,rows:[],least:0,wide:1})
  if(g.finds)l.push({name:'Small things',kind:'thing',reach:low?9:15,full:low?4:7,cell:2,tufts:low?1.7:5,blades:1,rows:[],least:0,wide:1})
  return l
 }
@@ -133,6 +133,8 @@ ${tussockShader(r.c.land)}
   // Nobody mows away from the rides. Under a crown the grass is thin and low.
   float under=smoothstep(.22,.70,wood);
   rough_=smoothstep(5.4,9.5,route+4.*(slow-.5)+1.4*(n1-.5))*smoothstep(${(.80-.62*g.share).toFixed(3)},${(.94-.62*g.share).toFixed(3)},slow+.22*(mid-.5))*(1.-.9*under);
+  // At the edge of a wood nobody mows and nothing grazes: long grass runs out of it in tongues.
+  rough_=max(rough_,(1.-mown)*smoothstep(.05,.20,wood)*smoothstep(.74,.42,wood)*smoothstep(4.4,8.,route+3.*(mid-.5))*smoothstep(.40,.58,mid+.6*(slow-.5)));
   tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},smoothstep(1.0,4.4,over+1.8*(mid-.5)));tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.66+.68*mid)*mix(1.,.62,under);
   // Sappy and long where the ground is damp.
   float bank_=ground_-hl.g;tall_*=1.+.8*smoothstep(1.5,.35,bank_);
