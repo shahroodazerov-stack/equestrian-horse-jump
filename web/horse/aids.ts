@@ -58,13 +58,15 @@ export function pulls(s:Float32Array,turn=s[32],[left,right]:readonly number[]=[
 // of them counts as much as two springs in a row have taken it in by now. That is the same picture
 // forwards and backwards. The numbers are those of reins() in the core. Where the game rides the
 // hands, or nobody kept the controls, the rein of the state has to do.
-export function neckAfter(steps:Steps|undefined,s:Float32Array,version:number):readonly number[]|undefined{
+export function neckAfter(steps:Steps|undefined,s:Float32Array,version:number,turn=s[32]):Pull{
  let i=(steps?.length??0)-1;while(i>=0&&steps![i].tick>s[0])i--
- if(version<since||i<0||Math.floor(steps![i].input[6]/6)%2)return
- const tau=9,taken=(age:number)=>1-(1+age/tau)*Math.exp(-age/tau);let steer=0,apart=0,took=0,had=0
- for(;i>=0&&had<1;i--){const age=s[0]-steps![i].tick,now=i&&age<150?taken(age):1,q=steps![i].input,w=now-had;steer+=w*clip(q[0],-1,1);apart+=w*clip(q[2],-1,1);took+=w*clip(q[3]);had=now}
- const slack=.55*Math.max(0,s[Aid.Weight]),soft=.42*(1-.9*slack)+.5*took*(1-.8*slack),turn=.22*steer+.4*apart
- return [clip(soft-turn),clip(soft+turn)]
+ if(version<since||i<0||Math.floor(steps![i].input[6]/6)%2)return pulls(s,turn)
+ const tau=9,taken=(age:number)=>1-(1+age/tau)*Math.exp(-age/tau),slack=.55*Math.max(0,s[Aid.Weight]);let one=0,both=0,had=0
+ for(;i>=0&&had<1;i--){
+  const age=s[0]-steps![i].tick,now=i&&age<150?taken(age):1,w=now-had,q=steps![i].input;had=now;if(!w)continue
+  const soft=.42*(1-.9*slack)+.5*clip(q[3])*(1-.8*slack),by=.22*clip(q[0],-1,1)+.4*clip(q[2],-1,1),p=pulls(s,turn,[clip(soft-by),clip(soft+by)]);one+=w*p.one;both+=w*p.both
+ }
+ return {one,both}
 }
 // free is nought over a fence, where the jump has the body, t the clock in seconds.
 export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],pull:Pull=pulls(s)){

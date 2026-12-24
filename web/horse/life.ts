@@ -13,7 +13,7 @@
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
 import {afterwards} from './afterwards'
-import {answer,kept,neckAfter,pulls,ridden as aided} from './aids'
+import {answer,kept,neckAfter,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
 import {askedFor,asking,manage,wanted} from './pace-change'
@@ -128,7 +128,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
   const land=ago(H.Landing);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,over(events,s[0],c),version);digs(m,s,free,turn,version);if(c.mode!==1)quartersOf(m,s,free,version)
   const riderless=s[St.Down]>0
-  if(!riderless){aided(m,s,version,free,clock,events,pulls(s,turn,neckAfter(steps,s,version)));answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25)fights(m,s,free,way.manner);kept(m)}
+  if(!riderless){aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25)fights(m,s,free,way.manner);kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)

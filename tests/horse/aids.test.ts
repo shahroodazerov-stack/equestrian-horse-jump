@@ -28,14 +28,16 @@ assert(of({ReinL:1}).face>.1&&of({ReinR:1}).face<-.1,'the poll gives to the rein
  assert(round({Flow:.8},'swish')[1]>.5&&round({Flow:.8},'swish')[0]<-.5&&round({Flow:.8},'flag')[0]>.3,'flow: a tail that swings to both sides')
  assert(at({Frame:.1},.3).clamp>.3&&at({Frame:.1},.3).step<-.15,'strung out: a dead tail and feet that are not picked up');assert(at({Against:.8},.3).neck>.3,'against: the head above the hand')}
 // The hand jumps, his neck follows: he pulls at 200 and lets go at 300. No more than a tenth of the way in one tick,
-// never past it, all of it there after a third of a second, and backwards the same as forwards. Where the game
+// never past it, nearly all of it there after three eighths of a second, and backwards the same as forwards. Where the game
 // holds the reins, or nobody kept the controls, what stands in the state counts.
-{const play=[{tick:0,input:[0,0,0,0,0,0,0,0]},{tick:200,input:[0,0,-1,.4,0,0,0,0]},{tick:300,input:[0,0,0,0,0,0,0,0]}],at=(t:number)=>{const s=state();s[0]=t;return pulls(s,0,neckAfter(play,s,since)).one}
+{const play=[{tick:0,input:[0,0,0,0,0,0,0,0]},{tick:200,input:[0,0,-1,.4,0,0,0,0]},{tick:300,input:[0,0,0,0,0,0,0,0]}],at=(t:number)=>{const s=state();s[0]=t;return neckAfter(play,s,since,0).one}
  let most=0;const line:number[]=[];for(let t=180;t<380;t++){line.push(at(t));if(t>180)most=Math.max(most,Math.abs(line.at(-1)!-line.at(-2)!))}
- assert(line[20]===0&&most>.01&&most<.10,`${most} in a tick`);assert(at(240)>.95*at(299)&&at(299)>.75&&line.every(x=>x>=0&&x<=at(299)+1e-9),`${at(240)} and ${at(299)}`);assert(at(345)<.02&&at(210)<.35*at(299))
+ assert(line[20]===0&&most>.01&&most<.10,`${most} in a tick`);assert(at(246)>.95*at(299)&&at(299)>.75&&line.every(x=>x>=0&&x<=1),`${at(246)} and ${at(299)}`);assert(at(360)<.02&&at(210)<.35*at(299))
  for(let t=379;t>=180;t-=7)assert.equal(at(t),line[t-180])
- const s=state({ReinR:.95});s[0]=250;const game=play.map(q=>({...q,input:q.input.map((x,i)=>i===6?6:x)}));assert.equal(neckAfter(game,s,since),undefined);assert.equal(neckAfter(undefined,s,since),undefined);assert.equal(neckAfter(play,s,since-1),undefined)
- assert(pulls(s,0,neckAfter(game,s,since)).one<-.9)}
+ const s=state({ReinR:.95});s[0]=250;const game=play.map(q=>({...q,input:q.input.map((x,i)=>i===6?6:x)}));for(const p of [neckAfter(game,s,since),neckAfter(undefined,s,since),neckAfter(play,s,since-1)])assert.deepEqual(p,pulls(s))
+ assert(neckAfter(game,s,since).one<-.9)
+ // In a left turn from the outside rein over to the inside one: the neck swings round and does not snap round.
+ const over=[play[0],{tick:100,input:[-.5,0,1,.4,0,0,0,0]},{tick:200,input:[-.5,0,-1,.4,0,0,0,0]}],bent=(t:number)=>{const q=state();q[0]=t;return neckAfter(over,q,since,-.5).one};for(let t=190;t<260;t++)assert(Math.abs(bent(t+1)-bent(t))<.06);assert(Math.abs(bent(199))<.15&&bent(260)>.75)}
 // Over the fence only the mouth counts, and only if he is held.
 assert(size(of({Frame:1,Forehand:1,Flow:1,ReinL:.5,ReinR:.4},since,0))<1e-6);assert(of({ReinL:.9,ReinR:.9},since,0).tuck<-.05)
 
