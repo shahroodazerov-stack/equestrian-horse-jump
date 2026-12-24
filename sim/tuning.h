@@ -84,7 +84,7 @@ X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
 X(thrustDeep,   .10f,  "share", "deep ground costs more height") \
 X(thrustBend,   .16f,  "share", "taking off out of a turn costs more height") \
-X(vault,        .20f,  "",      "a fast horse gets more height out of his speed") \
+X(vault,        .28f,  "",      "a fast horse gets more height out of his speed") \
 X(sweepEnd,     1.25f, "m",     "the hind feet push for longer") \
 X(underReach,   .20f,  "m",     "a well-timed aid is worth more height") \
 X(underSelf,    .42f,  "share", "he jumps better when you forget the aid") \
