@@ -22,7 +22,7 @@ if(existsSync(list)){
  assert.equal(new Set(x.list.map(q=>q[0])).size,x.list.length);console.log(x.list.length,'recordings,',(sizes.reduce((a,b)=>a+b)/1e6).toFixed(1),'MB')
  // Each one is a sentence that somebody can say. One that nobody says any more is dead weight.
  const shelf=new Shelf();shelf.fill(x)
- const known=en.lines.flatMap(l=>l.text.split(' | ').map((t,i)=>[i%2?l.voice==='caller'?'expert':'caller':l.voice,t] as const)).filter(([,t])=>!t.includes('{')),have=known.filter(([v,t])=>shelf.find(v,t)).length
+ const known=en.lines.flatMap(l=>l.text.split(' | ').map((t,i)=>[i%2?l.voice==='caller'?'expert':'caller':l.voice,t] as const)).filter(([,t])=>!t.includes('{')),have=known.filter(([v,t])=>shelf.find(v,[t])).length
  console.log('of',known.length,'sentences without a slot',have,'are recorded')
 }
 // A desk with a clock and nothing else.
@@ -32,7 +32,7 @@ const a:any={currentTime:0,state:'running',createBufferSource:()=>{const n=node(
 const desk={a,voice:node(),under:(s:number)=>{ducks.push(s)},over:()=>{released++}}
 const clip={pack:0,at:0,size:1,seconds:2},buffer={duration:2} as AudioBuffer,missing=new Set<string>()
 let slow=false
-const shelf={find:(_:Voice,t:string)=>missing.has(t)?undefined:clip,read:()=>slow?new Promise<AudioBuffer>(()=>{}):Promise.resolve(buffer)}
+const shelf={find:(_:Voice,t:readonly string[])=>t.some(x=>missing.has(x))?undefined:t.map((_,i)=>({clip,at:2*i})),read:()=>slow?new Promise<AudioBuffer>(()=>{}):Promise.resolve(buffer)}
 const say=(at:number,text:string,more:Partial<Said>={}):Said=>({id:text,voice:'caller',text,at,until:at+240,group:'run',on:'clear',gate:1,...more})
 const play=async(said:Said[],from:number,to:number,speaker=new Speaker(shelf,desk))=>{for(let t=from;t<to;t+=2){a.currentTime+=2/120;speaker.step(said.filter(s=>s.at<=t+1),t);await null;await null}return speaker}
 {
@@ -40,6 +40,14 @@ const play=async(said:Said[],from:number,to:number,speaker=new Speaker(shelf,des
  made.length=0;missing.add('Two.');await play(said,0,900);assert.equal(made.length,1,'what is not recorded is read');missing.clear()
  // The recording comes too late: its moment has gone.
  made.length=0;slow=true;await play([say(240,'Late.')],0,700);assert.equal(made.length,0);slow=false
+}
+// A sentence of three recordings: one after the other, and all of them stop at once.
+{
+ made.length=0;const s=say(240,'This is Thalia, a mare.',{pieces:['This is …','Thalia,','a mare.']}),speaker=await play([s],0,300);assert.equal(made.length,3);assert.ok(speaker.speaking)
+ s.cut=true;s.until=310;await play([s],300,330,speaker);assert.ok(made.every(n=>!n.on));released=0
+ const own=new Shelf(),key=(t:string,h:number):[string,number,number,number,number]=>[keyOf('caller',t),0,0,1,h];own.fill({packs:['a'],list:[key('This is …',60),key('Ana,',50),key('Lane.',60),key('68,',90),key('.42.',80),key('Time,',50)]})
+ assert.deepEqual(own.find('caller',['This is …','Ana Lane.'])!.map(x=>+x.at.toFixed(2)),[0,.47,.84]);assert.equal(own.find('caller',['Time,','68.42.'])!.length,3);assert.equal(own.find('caller',['This is …','Thalia.']),undefined)
+ assert.ok(Math.abs(own.spoken('caller',['This is …','Ana Lane.'])!-1.44)<.001)
 }
 // Cut in the middle, and a jump back and forth.
 {
@@ -50,12 +58,12 @@ const play=async(said:Said[],from:number,to:number,speaker=new Speaker(shelf,des
 // The words of a round, when only sentences without a slot are recorded: they keep
 // talking, every sentence is as long as its recording, and nothing overlaps.
 {
- const fixed=new Set(en.lines.flatMap(l=>l.text.split(' | ')).filter(t=>!t.includes('{'))),long=(v:Voice,t:string)=>fixed.has(t)?+(seconds(t,en.pace)*(v==='caller'?.9:1.1)).toFixed(2):undefined
+ const fixed=new Set(en.lines.flatMap(l=>l.text.split(' | ')).filter(t=>!t.includes('{'))),long=(v:Voice,[t,...more]:readonly string[])=>!more.length&&fixed.has(t)?+(seconds(t,en.pace)*(v==='caller'?.9:1.1)).toFixed(2):undefined
  let heard=0,read_=0,time=0,all=0
  for(const r of klass(1,0,8,5)){
   const m=read(again(r),empty).moments,s=fromSingle(r.c,r.horse,{name:'Robin Hale',team:'CAN',horse:'Thalia'},field(r.c,r.horse,1),'only')!,said=comment({...en,spoken:long},r.c,s,r.horse+3,m,undefined,9,8).said
   for(const [i,q] of said.entries()){
-   const t=long(q.voice,q.text);if(t){heard++;time+=t;if(!q.cut)assert.equal(q.until-q.at,Math.round(t*120),q.text)}else read_++
+   const t=long(q.voice,q.pieces??[q.text]);if(t){heard++;time+=t;if(!q.cut)assert.equal(q.until-q.at,Math.round(t*120),q.text)}else read_++
    if(i)assert.ok(q.at>=said[i-1].until,`${q.text} over ${said[i-1].text}`)
   }
   all+=(m.at(-1)!.tick-m[0].tick)/120

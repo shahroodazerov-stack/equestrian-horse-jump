@@ -13,6 +13,11 @@ const title=(s:string)=>/^the /i.test(s)?'the'+s.slice(3):/^(Final|Against|Schoo
 // Less than a second is spoken in tenths. `:gap` brings its own unit.
 const short=(v:number)=>{const n=Math.round(v*10)/10;return Number.isInteger(n)&&n<=12?word(n):String(n)}
 const tenths=(v:number)=>{const n=Math.round(v*10);return n===5?'half a second':n===1?'a tenth':small[n]+' tenths'}
+// The figure for a number that is written as a word, and 21st for twenty-first.
+const figures=new Map<string,string>(Array.from({length:100},(_,n)=>[[word(n),String(n)],[nth(n),n<21?n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'):nth(n)]] as [string,string][]).flat().filter(([w])=>w&&!/^\d/.test(w)))
+export const number=(v:string)=>figures.get(v.toLowerCase())
+// These have only a few words each. A phrase with one of them is recorded whole.
+export const inside:ReadonlySet<string>=new Set(['strides','walked','usual','twalk','nwalk','hand','nhand','side','rein','sex','nline','nshape','tshape','shape','air','closeLabel'])
 export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?key==='cls'?title(v):v.split(' + ').join(', ').replace(/, ([^,]+)$/,v.includes(' + ')?' and $1':', $1'):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?(v<1?tenths(v)+(/tenth/.test(tenths(v))?' of a second':''):v.toFixed(1)+' seconds'):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
 
 // {she} {her} {hers} speak of the rider, {hers} stands before a noun, {s} and
@@ -31,4 +36,4 @@ export const horse=(sex?:string):Words=>{
 const named:Words={he:'the horse',him:'the horse',his:'the horse’s',"he's":'the horse is',"he'd":'the horse would',"he'll":'the horse will'}
 export const before=(p:string,say:Words)=>say.she!==say.he||!/\{(she|hers?|herself|she'\w+)\}/i.test(p)?p:p.replace(/\{(he|him|his|he's|he'd|he'll)\}/i,(_,w:string)=>{const v=named[w.toLowerCase()];return w[0]<'a'?v[0].toUpperCase()+v.slice(1):v})
 // One second, not one seconds.
-export const after=(s:string)=>s.replace(/'/g,'’').replace(/(?<![\d.,-])\b(one|1) (second|centimetre|rail|jump|rider|round|effort|stride|time|starter|double|turn|metre|fence|fault|clear|touche|other)s\b/gi,(_,n:string,w:string)=>n+' '+(w==='touche'?'touch':w))
+export const after=(s:string)=>s.replace(/'/g,'’').replace(/(?<![\d.,-])\b(one|1\u0002?|one\u0002) (second|centimetre|rail|jump|rider|round|effort|stride|time|starter|double|turn|metre|fence|fault|clear|touche|other)s\b/gi,(_,n:string,w:string)=>n+' '+(w==='touche'?'touch':w))

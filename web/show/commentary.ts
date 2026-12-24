@@ -9,6 +9,7 @@ import {takeOff} from '../stride'
 import {boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,pairFacts,ranking,reason,sinceFacts,ways,type Facts,type Key,type Way} from './facts'
 import type {Jump,Kind,Moment} from './moments'
 import {pronounOf} from './pronouns'
+import {bare,from,pieces,to} from './voice/pieces'
 import type {Pronoun,Situation} from './situation'
 
 export type Voice='caller'|'expert'
@@ -25,8 +26,9 @@ type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:re
 export type When={readonly [K in Key]?:Want<K>}&{readonly is?:(f:Facts)=>boolean}
 // `topic` is one word or more. Each is said once in a round, with ! at the end
 // once in a class. A | hands over to the other voice, and both halves are one
-// unit. `sound` is the file of a recorded voice, once there is one.
-export type Line={id:string,voice:Voice,group:Group,text:string,when:When,topic?:string,weight:number,sound?:string}
+// unit. A name or a number stands at the start or at the end of a phrase, see
+// voice/pieces.ts.
+export type Line={id:string,voice:Voice,group:Group,text:string,when:When,topic?:string,weight:number}
 export type Row=readonly [text:string,when?:When,topic?:string,weight?:number]
 const table=(voice:Voice)=>(group:Group,rows:Record<string,Row>):Line[]=>Object.entries(rows).map(([key,[text,when={},topic,weight=0]])=>({id:group+'.'+voice[0]+key,voice,group,text,when,weight,...(topic?{topic}:{})}))
 export const caller=table('caller'),expert=table('expert')
@@ -38,7 +40,9 @@ export const caller=table('caller'),expert=table('expert')
 export type Memory={used:string[],old?:string[],topics:string[],heard:[string,number][],clock:number,last?:Voice,streak:number}
 export const fresh=():Memory=>({used:[],topics:[],heard:[],clock:0,streak:0})
 export const nextClass=(m?:Memory):Memory=>({...fresh(),old:[...m?.old??[],...m?.used??[]].slice(-600)})
-export type Said={id:string,voice:Voice,text:string,at:number,until:number,group:Group,on:Kind|'open'|'enter'|'after',gate:number,cut?:boolean,sound?:string}
+export type Said={id:string,voice:Voice,text:string,at:number,until:number,group:Group,on:Kind|'open'|'enter'|'after',gate:number,cut?:boolean,
+ // Of which recordings it is made, if it is more than one. See voice/pieces.ts.
+ pieces?:readonly string[]}
 
 export const holds=(w:When,f:Facts)=>{
  for(const k in w){
@@ -64,20 +68,25 @@ export type Tongue={
  rider:Readonly<Record<Pronoun,Words>>,horse(sex?:string):Words
  // How long a recording of these words is, in seconds. With it only what has been
  // recorded is said, and beside it what cannot be left out.
- spoken?(voice:Voice,text:string):number|undefined
+ spoken?(voice:Voice,pieces:readonly string[]):number|undefined
+ // Slots that have only a few words and are recorded with their phrase.
+ inside?:ReadonlySet<string>
+ // The one name of a number among the recordings: 12 for twelve.
+ number?(value:string):string|undefined
  // Before the slots are filled, and after.
  before?(text:string,say:Words):string,after?(text:string):string
 }
-export function fill(text:string,f:Facts,extra:Words,tongue:Pick<Tongue,'say'|'after'>):string|undefined{
+export function fill(text:string,f:Facts,extra:Words,tongue:Pick<Tongue,'say'|'after'|'inside'>,mark=false):string|undefined{
  let ok=true
  const out=text.replace(/\{([^}:]+)(?::(\w+))?\}/g,(_,name:string,form?:string)=>{
   const low=name[0].toLowerCase()+name.slice(1),v=(extra[low]??f[low as Key]) as string|number|boolean|undefined
   if(v===undefined||v===''||typeof v==='boolean'){ok=false;return ''}
   const cap=low!==name,s=extra[low]??tongue.say(low,v,form,cap,f)
-  return cap?s[0].toUpperCase()+s.slice(1):s
+  const w=cap?s[0].toUpperCase()+s.slice(1):s
+  return mark&&!(low in extra)&&!tongue.inside?.has(low)?from+w+to:w
  })
  if(!ok)return undefined
- const line=out[0].toUpperCase()+out.slice(1);return tongue.after?tongue.after(line):line
+ const line=out[0]===from?from+out[1].toUpperCase()+out.slice(2):out[0].toUpperCase()+out.slice(1);return tongue.after?tongue.after(line):line
 }
 // Words as they are spoken: 68.42 takes four, 5A two.
 export const spoken=(s:string)=>s.split(/\s+/).filter(Boolean).reduce((n,w)=>{
@@ -380,11 +389,11 @@ export class Commentary{
 
  // --- Choosing --------------------------------------------------------------
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
- private long(voice:Voice,text:string){return this.tongue.spoken?.(voice,text)??seconds(text,this.tongue.pace)}
+ private long(voice:Voice,text:string,made?:readonly string[]){return made&&this.tongue.spoken?.(voice,made)||seconds(text,this.tongue.pace)}
  private pick(w:Weights,room:number,f=this.f):boolean{
   const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),old=new Set(mem.old),quiet=this.now-this.busy>12*rate,clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
-  let best:{l:Line,parts:string[]}|undefined,top=-Infinity
+  let best:{l:Line,parts:string[],made?:string[][]}|undefined,top=-Infinity
   for(const g in w){
    const base=w[g as Group]!;if(base<=0)continue
    for(const l of this.by.get(g)??[]){
@@ -393,21 +402,21 @@ export class Commentary{
     // in which nobody speaks.
     const again=used.has(l.id)
     if(again&&!(quiet&&far.has(l.id))||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
-    const parts:string[]=[];let ok=true
-    for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue);if(!s){ok=false;break}parts.push(s)}
-    const mute=!!tongue.spoken&&parts.some((s,i)=>!tongue.spoken!(voiceOf(l,i),s))
+    const parts:string[]=[],made:string[][]|undefined=tongue.spoken&&[];let ok=true
+    for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue,!!made);if(!s){ok=false;break}parts.push(bare(s));made?.push(pieces(s,tongue.number))}
+    const mute=!!made?.some((p,i)=>!tongue.spoken!(voiceOf(l,i),p))
     if(!ok||mute&&!must.has(l.group))continue
-    if(parts.reduce((n,s,i)=>n+this.long(voiceOf(l,i),s)+.25,-.25)>room)continue
+    if(parts.reduce((n,s,i)=>n+this.long(voiceOf(l,i),s,made?.[i])+.25,-.25)>room)continue
     // What has to be said, such as who has won, is said in any case.
     if(l.weight<5&&parts.some(s=>heard.has(opening(s))))continue
     const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)-(again?12:0)-(mute?4:0)
-    if(score>top){top=score;best={l,parts}}
+    if(score>top){top=score;best={l,parts,...(made?{made}:{})}}
    }
   }
   if(!best)return false
-  const {l,parts}=best;let t=this.now
+  const {l,parts,made}=best;let t=this.now
   parts.forEach((text,i)=>{
-   const voice=voiceOf(l,i),until=t+Math.round(this.long(voice,text)*rate),s:Said={id:l.id+(i?'/'+(i+1):''),voice,text,at:t,until,group:l.group,on:this.on,gate:this.gate,...(l.sound?{sound:l.sound}:{})}
+   const voice=voiceOf(l,i),until=t+Math.round(this.long(voice,text,made?.[i])*rate),s:Said={id:l.id+(i?'/'+(i+1):''),voice,text,at:t,until,group:l.group,on:this.on,gate:this.gate,...(made&&made[i].length>1?{pieces:made[i]}:{})}
    this.said.push(s);this.fresh_.push(s);mem.heard.push([opening(text),clock])
    mem.streak=mem.last===voice?mem.streak+1:1;mem.last=voice
    if(this.began>=0&&!this.over)this.talk+=(until-t)/rate
