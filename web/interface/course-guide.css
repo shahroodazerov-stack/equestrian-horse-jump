@@ -41,7 +41,7 @@
 .campaign.turning .numbers{margin:4vh 0 2.4vh}
 .campaign.turning .clock dd{font-size:calc(6*var(--big));font-weight:820;letter-spacing:-.03em;line-height:.8;min-width:3.2em}
 .campaign.turning .numbers{align-items:flex-end}
-.campaign.turning .offer{font-size:1.32rem;font-weight:640;font-stretch:80%;width:36rem}
+.campaign.turning .offer{font-size:1.32rem;font-weight:640;font-stretch:80%;width:calc(36*var(--big))}
 .campaign.turning .offer output{min-width:4.6rem;font-weight:760}
 .campaign.turning .full{width:30rem;margin-top:1vh}
 .campaign.turning .full tr{height:2.4rem}

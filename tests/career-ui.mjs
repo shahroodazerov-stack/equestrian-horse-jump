@@ -145,7 +145,7 @@ try{
  // The report lies over the page of the round: back there, and the way on stands in the row.
  await p.keyboard.press('Escape')
  assert.match(await shown('.after .primary'),/^On to |evening$/i)
- await act('c-here')
+ await p.keyboard.press('Escape');await p.waitForSelector('.classrows')
  assert.match(await shown('.classrows'),/\bRT\b|Retired/i)
  // Every step is saved, so a reload comes back to the same show.
  const town=await title()

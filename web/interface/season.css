@@ -92,6 +92,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign.sunday h1{font-size:calc(1.9*var(--big));font-weight:800;letter-spacing:-.02em}
 .campaign.sunday .top{margin-top:calc(2.6*var(--big));min-height:0}
 .campaign.sunday .large{color:var(--white)}
+.campaign.sunday.word .large{text-transform:uppercase}
 .campaign.sunday .rest{margin-top:calc(2.4*var(--big))}
 .campaign.sunday .tell{margin:0 0 calc(1.6*var(--big));font-size:1.7rem;font-weight:600;font-stretch:80%}
 @media (max-width:760px),(max-aspect-ratio:10/11){
