@@ -141,9 +141,9 @@ async function reach(p,name){
 }
 // Pages and the way to each from the main menu.
 const routes={
- 'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
+ 'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','drill2','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
  'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
- Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
+ Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','drill2','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
@@ -174,10 +174,12 @@ try{
  for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
   // PAGES='Before|Assists' takes only pages with these words in the name.
-  for(const [name,path] of Object.entries(routes).filter(([n])=>new RegExp(process.env.PAGES||'').test(n))){
+  const bad=[]
+  for(const [name,path] of Object.entries(routes).filter(([n])=>new RegExp(process.env.PAGES||'').test(n)))try{
    await visit(p,path);await sound(p,`${name} at ${w} × ${h}`);await plate(p,`${name} at ${w} × ${h}`)
    if(w===1280)await reach(p,name)
-  }
+  }catch(e){bad.push(e.message.replace(/\s+/g,' ').slice(0,420))}
+  assert.deepEqual(bad,[],bad.length+' pages at '+w+' × '+h)
   console.log(Object.keys(routes).length+' pages fit '+w+' × '+h+(w===1280?', every control within reach of the arrows':''))
   await p.context().close()
  }

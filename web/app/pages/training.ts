@@ -6,7 +6,7 @@ import {homeRide,skills} from '../../../content/exercises'
 import {practice} from '../../competition'
 import {personal} from '../../field'
 import {btn,tabs,ui} from '../../ui'
-import {listPage,tellLine} from '../../interface/leaf'
+import {listPage,tellLine,type Line} from '../../interface/leaf'
 import {on} from '../actions'
 import {page} from '../flow'
 import {entryName} from '../format'
@@ -16,13 +16,15 @@ import {strength} from '../../interface/level-page'
 import {minutes} from '../../interface/names'
 import {brief,pick} from './brief'
 import {nextLesson,passed} from './home'
+// Four short lists instead of one long one: the page opens on the one ridden last.
+let part=0
 export function training(){
  page('train')
- const n=nextLesson()
- listPage({title:tr`Training`,groups:[
-  [tr`Riding lessons`,[{act:'first',name:tr`The first minute`},...lessons.map((c,i)=>({act:'lesson'+i,name:c.name,note:passed(c)?tr`Clear`:'',first:i===n}))]],
+ const n=nextLesson(),groups:[string,Line[]][]=[
+  [tr`Lessons`,[{act:'first',name:tr`The first minute`},...lessons.map((c,i)=>({act:'lesson'+i,name:c.name,note:passed(c)?tr`Clear`:'',first:i===n}))]],
   [tr`Five tries`,skills.map((k,i)=>({act:'exercise'+i,name:homeRide(k,110).name}))],
-  [tr`Practice`,[{act:'field',name:tr`Cross-country school`},...[intro,...practice].map((c,i)=>({act:'school'+i,name:c.name})).slice(2),{act:'level',name:tr`Other riders`,note:String(strength())}]]]})
+  [tr`Practice`,[{act:'field',name:tr`Cross-country school`},...[intro,...practice].map((c,i)=>({act:'school'+i,name:c.name})).slice(2),{act:'level',name:tr`Other riders`,note:String(strength())}]]]
+ listPage({title:tr`Training`,tabs:tabs(groups.map(g=>g[0]),part,'drill',true),groups:[['',groups[part][1]]]})
 }
 // The school in the open: ten stretches of the long course, and at the lower edge each
 // of its fences alone.
@@ -44,6 +46,7 @@ export function ghostControl(){
 }
 // What the buttons do.
 on('train',()=>training())
+on('drill*',i=>{part=i;training()})
 on('field',()=>fieldSchool())
 // A press on the chosen stretch rides it.
 on('region*',id=>{if(app.screen!=='field'||app.region!==id){app.region=id;if(app.screen==='field')choose(id);else fieldSchool()}else pick(linked[id],'field',true)})
