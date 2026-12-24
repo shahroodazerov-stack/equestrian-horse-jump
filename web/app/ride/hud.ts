@@ -176,6 +176,8 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   const before=app.disk.rides.filter(r=>r.version>=realAids&&r.steps.length>200).length
   quiet=new Quiet(before>2?{leg:3,hand:3}:quiet.known)
  }
+ // In a lesson that is hers to say.
+ if(app.lessonAt>=0)return
  const ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),unpackAssists(helpNow(run)))
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]

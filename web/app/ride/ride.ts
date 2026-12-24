@@ -38,6 +38,7 @@ import {classResult,results,rivals} from '../pages/results'
 import {rideAway} from '../../show/away'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
+import {helpOf} from '../../interface/lesson'
 import {finish,televised,verdict} from '../../interface/finish'
 import {counting,todayDone} from '../../interface/today-page'
 import {aids,caption,hudView,notify} from './hud'
@@ -55,7 +56,7 @@ export function begin(again=false){
  const day=app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined;if(day)app.tiredFrom=day.fatigue
  const version=day?.version??(app.course.entry?ratedVersion:app.lessonAt>=0?schoolVersion:app.round?ridingOf(app.round,app.course):newest(app.course.mode))
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
- page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
+ page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
  if(app.lessonAt<0)steer(app.run,app.cfg)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true

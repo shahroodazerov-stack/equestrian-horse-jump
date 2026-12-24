@@ -1,8 +1,9 @@
 // Somebody who has never sat on a horse, for the tests. Knows no key and no
 // rule. Does only what the words on the screen say at that moment, reads them
-// first, reacts 0.4 to 0.7 s late, steers with errors, asks too early or too
-// late, and overlooks every fifth instruction until it has stood there for a
-// while. The keys go through the real Input, on a clock of the game.
+// first, reacts 0.4 to 0.7 s late, steers with errors, puts the leg on beside the
+// beat at first and closer to it with every stride, folds too early or too late, and
+// overlooks every fifth instruction until it has stood there for a while. The keys go
+// through the real Input, on a clock of the game.
 // The same seed rides the same ride.
 import type {Course} from '../../content/courses'
 import {Input,defaults} from '../../web/controls'
@@ -10,7 +11,7 @@ import {rand} from '../../web/mesh'
 import {angle} from '../../web/sim'
 import type {Approach} from '../../web/stride'
 // What stands on the screen. Aids are written in braces, as in the lessons.
-export type Seen={line:string,cue?:string,ready?:boolean,near?:Approach,target:number,alone?:boolean,path?:readonly (readonly [number,number])[],j?:number}
+export type Seen={line:string,cue?:string,near?:Approach,target:number,alone?:boolean,path?:readonly (readonly [number,number])[],j?:number}
 let clock=0
 performance.now=()=>clock*1000
 const aidsIn=(t:string)=>[...t.matchAll(/\{(\w+)\}/g)].map(m=>m[1])
@@ -20,9 +21,8 @@ export class Beginner{
  input=new Input({...defaults},()=>{},()=>{})
  private r:()=>number
  private known=new Set<string>();private told=0;private line?:Heard;private cue?:Heard
- private jumps=0;private plan=0;private planned=-1;private wander=0;private seen:[number,number][]=[];private holding=new Map<string,number>()
+ private legs=0;private legging=0;private aimed=false;private folds=0;private plan=0;private planned=-1;private wander=0;private seen:[number,number][]=[];private holding=new Map<string,number>()
  private touch=0;private pause=0
- private bias=0;private heeded=''
  private later:[number,()=>void][]=[]
  constructor(seed:number,public steady=1){this.r=rand(seed);this.input.device='keys'}
  private within=(a:number,b:number)=>a+(b-a)*this.r()
@@ -39,7 +39,7 @@ export class Beginner{
  // An instruction in words becomes a finger on a key.
  private obey(h:Heard|undefined){
   if(!h||clock<h.at)return
-  const t=h.text,keys=aidsIn(t).filter(k=>!['left','right','jump'].includes(k))
+  const t=h.text,keys=aidsIn(t).filter(k=>!['left','right','jump'].includes(k)&&!/while he is in the air|Go with him/.test(t))
   for(const k of keys){
    const before=t.slice(0,t.indexOf('{'+k+'}'))
    if(/\b(let go|release)\b[^.]*$/i.test(before)){if(!h.done){this.holding.delete(k);this.input.press(k,false)}}
@@ -57,28 +57,33 @@ export class Beginner{
   clock=t
   this.line=this.hear(q.line,this.line,false);this.cue=this.hear(q.cue??'',this.cue,true)
   this.obey(this.line);this.obey(this.cue)
-  // "Too soon" makes him wait, "too late" makes him hurry.
-  if(this.line&&clock>=this.line.at&&this.heeded!==this.line.text){this.heeded=this.line.text;const w=/too soon/i.test(q.line)?1:/too late|sooner\.|Nobody asked/i.test(q.line)?-1:0;if(w)this.bias=Math.max(-.2,Math.min(.2,this.bias+w*.1))}
   this.later=this.later.filter(([at,go])=>at>clock||(go(),false))
   for(const [k,until] of this.holding)if(clock>until){this.holding.delete(k);this.input.press(k,false)}
-  this.ask(q,s);this.steer(q,c,s)
+  this.leg(s);this.fold(q,s);this.steer(q,c,s)
  }
- // The first two times the flash of the mark has to be seen before the thumb
- // moves. After that he sees it coming, and is still not exact.
- private ask(q:Seen,s:Float32Array){
+ // The words say when: as he lifts. He goes on for a few strides after they are gone,
+ // and what he taps is a little less beside the beat every time.
+ private leg(s:Float32Array){
+  const h=this.line
+  if(h&&clock>=h.at&&h.text.includes('{jump}'))this.legging=clock+2.5
+  if(clock>this.legging||s[19]>=0||s[5]<3)return
+  const to=(1-s[7]%1)/Math.max(.6,s[10])
+  if(to>.45)this.aimed=false
+  if(this.aimed)return
+  if(!this.plan)this.plan=.17+this.within(-1,1)*Math.max(.09,.24-.02*this.legs)*this.steady
+  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap('jump',.09)}
+ }
+ // Told to go with him, he waits for the horse to leave the ground: twice too late, and
+ // then he sees it coming.
+ private fold(q:Seen,s:Float32Array){
   const a=q.near
-  if(s[19]>=0&&this.planned>=0){this.jumps++;this.planned=-1;this.plan=0}
-  if(s[4]<1&&this.planned>=0){this.planned=-1;this.plan=0}
-  if(!a||!a.last)return
-  if(this.planned!==a.index){
-   if(this.jumps<2){if(!q.ready)return;this.plan=clock+this.within(.4,.7)}
-   else{if(a.strides>2.6||a.strides<.4)return;this.plan=clock+Math.max(.05,a.left/Math.max(1,s[4])-.27+this.bias+this.within(-.3,.3)*this.steady)}
-   if(this.r()<.06)this.plan+=.5
-   this.planned=a.index
-  }
-  if(this.plan&&clock>=this.plan){this.plan=0;this.tap('jump')}
+  if(!/while he is in the air|Go with him/.test(q.line)||!a?.last){if(s[19]<0)this.planned=-1;return}
+  if(this.planned===a.index||s[19]>=0)return
+  const left=a.left/Math.max(1,s[4]);if(left>.55)return
+  this.planned=a.index;this.folds++
+  this.later.push([clock+Math.max(.02,left+(this.folds<3?this.within(.12,.4):this.within(-.12,.2)*this.steady)),()=>this.hold('up',clock+this.within(.3,.5))])
  }
- again(){this.planned=-1;this.plan=0;this.line=this.cue=undefined;this.seen=[]}
+ again(){this.planned=-1;this.plan=0;this.legging=0;this.line=this.cue=undefined;this.seen=[]}
  // Looks at the number over the next fence and goes there, not knowing that a
  // turn needs room.
  private steer(q:Seen,c:Course,s:Float32Array){
