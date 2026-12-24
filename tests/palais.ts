@@ -105,3 +105,36 @@ for(const [pier,n] of supports){
 }
 assert.equal(single,4)
 console.log(supports.size,'supports, paired across all four corners')
+
+// The hired stands. Whoever is booked has a tread and a seat under him, no
+// stair, way out or missing field; blocks keep clear of one another and of the
+// great piers, which come down to their stone between them.
+{
+ await (await import('./rig-canvas')).backlot()
+ const {blocks,cabins,palaisStands,tread,edge}=await import('../web/arena/palais-stands')
+ const {paired}=await import('../web/arena/palais-wall')
+ const bays:import('../web/terrace').Bay[]=[],guests:import('../web/terrace').Patron[]=[],chairs:number[][]=[]
+ palaisStands({sc:new T.Group(),at:new T.Object3D(),w:0,side:4,low:true,night:false,trim:0x2f5f56,gold:0xd9ac5d,seat:0x486966,site:5,guests,chairs,bays},()=>{})
+ const local=(side:number,x:number,z:number)=>{const a=side*Math.PI/2,d=side%2?45:60,u=x+d*Math.sin(a),v=z+d*Math.cos(a);return [u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)]}
+ const near=(p:{x:number,z:number})=>[0,1,3].map(side=>({side,at:local(side,p.x,p.z)})).filter(({side,at})=>blocks[side].some(o=>at[0]>o.u0&&at[0]<o.u1&&at[1]<edge(o.first)&&at[1]>edge(o.last+1)))
+ let seated=0
+ for(const {people} of bays)for(const p of people){
+  const on=near(p);assert.equal(on.length,1,'Someone sits beside the stands')
+  const {side,at:[u]}=on[0],o=blocks[side].find(q=>u>q.u0&&u<q.u1)!
+  assert(Math.abs(p.y-tread(p.row))<1e-9&&p.row>=o.first&&p.row<=o.last,'Someone sits in the air')
+  assert(o.aisles.every(x=>Math.abs(u-x)>.8),'Someone sits on the stairs')
+  assert(!o.hole||p.row<o.hole.from||p.row>o.hole.to||u<o.hole.u0-.2||u>o.hole.u1+.2,'Someone sits in the way out')
+  if(o.kind==='shell')assert(chairs.some(c=>Math.hypot(c[0]-p.x,c[2]-p.z)<.12&&Math.abs(c[1]-p.y)<1e-9),'A guest without a chair')
+  seated++
+ }
+ assert(seated>1500,'The stands are empty: '+seated)
+ const widths:string[]=[]
+ for(const side of [0,1,3]){
+  const list=[...blocks[side].map(o=>({u0:o.u0,u1:o.u1,back:edge(o.last+1)})),...cabins[side].map(x=>({u0:x-5.25,u1:x+5.25,back:-11.2}))].sort((a,b)=>a.u0-b.u0)
+  widths.push(...blocks[side].map(o=>(o.u1-o.u0).toFixed(1)))
+  for(let i=1;i<list.length;i++)assert(list[i].u0-list[i-1].u1>.7,'Two blocks touch at '+list[i].u0)
+  if(side%2)for(const z of paired){const u=side===1?-z:z,half=(Math.abs(z)===cross.pier?1.15:.85)+.7;for(const b of list)assert(Math.abs(z)!==cross.pier||u+half<b.u0||u-half>b.u1,'A great pier stands in the seats')}
+ }
+ assert.equal(new Set(widths).size,widths.length,'Two blocks came out of one mould')
+ console.log({seated,chairs:chairs.length,blocks:widths.length})
+}

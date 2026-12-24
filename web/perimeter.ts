@@ -13,7 +13,8 @@ import {canopies,grandstand,horseshoe,flagFeet} from './tribunes'
 import {lowerRows,owns} from './arena/rows'
 import {takes} from './arena/aachen'
 import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-boards'
-import {railed,timberRail} from './arena/ringside'
+import {ringRail} from './arena/ringside'
+import {openAt} from './arena/rail-table'
 import {hedgerow} from './village'
 import {gated,gateway,poles as gatePoles} from './arena/gates'
 import {boardsAt,paintBoard} from './arena/sponsors'
@@ -313,7 +314,8 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
 }
 
 const flat={sag:0,z:0}
-type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
+// `use` and `lot`: what the wind, the sun and the crew have done to this one, 0 to 1.
+type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number,use?:number,lot?:number}
 function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
  const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?low?3:7:low?6:12):low?2:4
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
@@ -370,8 +372,10 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
      const scale=a.width/flyLength
      p.setXYZ(t++,a.x+f.x*scale,a.y+f.y*scale,a.z+f.z*scale)
     }else{
-     const f=stiff?flat:cloth(u,v,a.phase,time)
-     p.setXYZ(t++,a.x+a.width*u*c+s*f.z,a.y+stripHeight*v-f.sag,a.z+c*f.z-a.width*u*s)
+     const f=stiff?flat:cloth(u,v,a.phase,time),{use=.5,lot=.5}=a
+     // One hangs a hand lower where a tie has gone, one has lost its corner, one was hit by a hoof.
+     const down=use<.13?.045*(lot<.5?u:1-u):use>.93?.022:0,fold=!stiff&&use>.13&&use<.21&&v===1&&u===(lot<.5?0:1)?1:0,hit=lot>.86?.055*Math.exp(-(((u-use)*a.width/.42)**2)-((v-.45)/.28)**2):0,Z=f.z-hit+.10*fold
+     p.setXYZ(t++,a.x+a.width*(u+(fold?(.5-u)*.05:0))*c+s*Z,a.y+stripHeight*v-f.sag-down-.17*fold,a.z+c*Z-a.width*(u+(fold?(.5-u)*.05:0))*s)
     }
    }
   }
@@ -386,10 +390,13 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   }
  }
  pose(0)
- if(!flags&&!course.circuit?.site&&!course.night){
+ if(!flags){
+  // The sun takes the colour from one end first, where the roof of the stand stops.
+  const tone=new Float32Array(p.count*3);let t=0
+  for(const {use=.5,lot=.5} of panels)for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const u=i/cols,k=lot<.45?.93+.16*Math.max(0,1-(use<.5?u:1-u)*2.4):.95+.06*use;tone.set([k,k*(1-.012*lot),k*(1-.03*lot)],3*t++)}
+  g.setAttribute('color',new T.BufferAttribute(tone,3));m.material.vertexColors=true
   // The tied panels move only a few centimetres between their pins.
-  g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3))
-  shadeBoundary(g);m.material.vertexColors=true
+  if(!course.circuit?.site&&!course.night)shadeBoundary(g)
  }
  g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
@@ -443,6 +450,8 @@ export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:
 // Wrap the exposed returns with doors, window mullions and striped
 // louvers. No turf, outdoor masts or canvas tents inside the halls.
 function concourse(st:T.Group,side:number,w:number,glass:boolean,low:boolean){
+ // In Paris the arches of the hall stand open behind the stands: web/arena/palais-stands.ts.
+ if(glass)return
  const frame=glass?0x244e49:0x172738,pier=glass?0xd1c5ad:0x38475a
  const band=glass?0xb0925c:0xc53838,soffit=glass?0xeee7d2:0xc2c9cc
  const extent=w+(side===0?16:14),length=2*extent
@@ -540,6 +549,8 @@ export function fieldTube(span:number,level:number,roofEdge:boolean,low:boolean)
  alignCuts(g,span,cuts,level)
  return enamel(g,y=>.36+.29*y/.047+.34*(y/.047)**2)
 }
+// Two tubes, at the knee and at the breast of a horse.
+const athensRail=[.60,1.08]
 export const fitting={shaft:.609,lip:1.214,cap:1.31}
 export function fieldPost(low:boolean){
  // Socket, flared lip and ball overlap so the cap remains seated
@@ -607,36 +618,28 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    board(0x7f817a,.023,-2.76,.092,.19)
    board(0x485361,.112,-3.082,.252,.1)
    if(!athens)board(0x626461,-.001,-.16,.024,.28)
-   if(!railed(course.circuit?.site??0))for(const y of [.312,.696,1.08]){
-    if(athens)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
-    else if(room==='cable')board(white,y,-.1,.094,.088)
-    // One plank after the other: this one is from another tin, that one has gone yellow,
-    // and in an old ground the next has come down a little at its peg.
-    else for(let i=0,v=span/posts;i<posts;i++){const u=start+(i+.5)*v,q=odd(u+y*9+side*31),low_=odd(u*1.7+y*5+side)<.14*age?.010:0;box(root,q<.09*age?0xfbfdff:q>1-.18*age?0xe6dfca:q>.6?0xf1efe7:white,u,y-low_,-.1,v-.004,.094,.088)}
-   }
-   if(!railed(course.circuit?.site??0))for(let i=0;i<=posts;i++){
+   // The rail of every other place is one mesh for the whole ring (web/arena/ringside.ts).
+   if(athens)for(const y of athensRail)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
+   if(post)for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
-    if(post){
-     mesh(root,post.shaft,white,u,fitting.shaft,-.173)
-     mesh(root,post.lip,white,u,fitting.lip,-.173)
-     mesh(root,post.cap,white,u,fitting.cap,-.173)
-    }else{
-     box(root,white,u,.59,-.173,.147,1.205,.131)
-     // Two coach bolts where a plank meets its neighbour, and what rust has run from them.
-     if(!low&&room!=='cable'&&!athens)for(const y of [.312,.696,1.08])for(const e of [-1,1])if(i+(e-1)/2>=0&&i+(e-1)/2<posts){box(root,odd(u*7.3+y*3+e)<.35+.4*age?0x7d6f60:0xa3a9a8,u+e*.043,y+e*.014,-.0535,.021,.021,.007)}
-     if(!low&&(i===0||i===posts||odd(u*2.3+side)>.08*age))box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
-    }
+    mesh(root,post.shaft,white,u,fitting.shaft,-.173)
+    mesh(root,post.lip,white,u,fitting.lip,-.173)
+    mesh(root,post.cap,white,u,fitting.cap,-.173)
    }
    // Beside the gate the place frames its own picture (arena/gate-frame.ts): no board is cut in two there.
    const south=side===2,from=south&&start>-end_?start+3.35:start,to=south&&finish<end_?finish-3.35:finish,boards=to-from<1.5?0:south?Math.max(1,Math.round((to-from)/9)):count,wide=boards?(to-from)/boards:0
    for(let j=0;j<boards;j++){
-    const a=from+j*wide+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
-    if(hedged(made,j,boards)){const near=j&&hedged(made,j-1,boards)?0:.1,far=j<boards-1&&hedged(made,j+1,boards)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+wide-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
-    cloths.push({x:c*a-(d+depth)*s,y:.221,z:-s*a-(d+depth)*c,turn,width:wide-.072,phase:r()*6,band})
+    // Nobody measures the gaps between them, and before some stands there are none at all.
+    const q=odd(j*3.1+side*7.7+start),loose=.03+(made.kind==='cloth'?.16*q*q:.05*q),a=from+j*wide+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
+    const free=openAt(course.circuit?.site??0,side,a+wide/2);if(free==='none'||free==='pots')continue
+    if(free||hedged(made,j,boards)){const near=j&&hedged(made,j-1,boards)?0:.1,far=j<boards-1&&hedged(made,j+1,boards)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+wide-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
+    cloths.push({x:c*(a+loose-.03)-(d+depth)*s,y:.221,z:-s*(a+loose-.03)-(d+depth)*c,turn,width:wide-.042-loose,phase:r()*6,band,use:q,lot:odd(q*91+j)})
     if(made.kind==='wall'){for(const u of j===boards-1?[a-.036,a-.036+wide]:[a-.036]){box(root,made.post,u,.85,-2.99,.42,1.70,.36);box(root,made.cap,u,.13,-2.99,.45,.26,.39)}}
     else for(const u of made.hedge?[a-.036,a-.036+wide]:[a-.036])box(root,made.post,u,.865,-3.021,made.kind==='cloth'?.073:.10,1.73,.088)
     if(made.hedge)box(root,made.cap,a-.036+wide/2,1.69,-2.99,wide+.1,.05,.15)
     if(!athens)strut(root,a-.036,wide,made,side===2,low)
+    // Cable ties at the posts, their ends never cut, and one of them black.
+    if(!low&&made.kind==='cloth')for(const [e,u] of [[1,a+loose+.02],[-1,a+wide-.105]] as const)for(const y of [.30,.95,1.60])if(odd(u*3+y)>.08){const t=box(root,odd(u+y*7)<.3?0x26292b:0xe9e8e2,u-e*.04,y,-2.955,.10,.010,.012);t.rotation.z=.25*(odd(u*5+y)-.5);if(odd(u*9+y)<.5)box(root,0xe9e8e2,u-e*.075,y+.03,-2.945,.006,.075,.004).rotation.z=.5*e}
    }
    const cap_=(y:number,z:number,h:number,t:number)=>{if(boards)box(root,made.cap,(from+to)/2,y,z,to-from,h,t)}
    if(!made.hedge)cap_(made.kind==='cloth'?1.675:1.70,made.kind==='cloth'?-3.011:-2.99,made.kind==='cloth'?.052:.045,made.kind==='cloth'?.067:made.kind==='wall'?.30:.15)
@@ -709,7 +712,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    flags.push({x:c*x-(d-poleZ)*s,y:base,z:-s*x-(d-poleZ)*c,turn,phase:r()*PI*2,width:flyLength,band:parade(stops[course.circuit?.site??0].flag??room,course.circuit?.site??0,side,i)})
   }
  }
- if(railed(course.circuit?.site??0))timberRail(sc,[0,1,2,3].flatMap(side=>enclosure(side,entry).map(({start,finish})=>({side,start,finish}))),low,course.circuit!.site)
+ if(course.circuit)hedges.push(...ringRail(sc,course.circuit.site,entry,[0,1,2,3].flatMap(side=>enclosure(side,entry).map(({start,finish})=>({side,start,finish}))),low,!!course.night))
  const site=course.circuit?.site??0
  if(gated(site)){
   gateway(sc,site,entry,low)

@@ -4,13 +4,14 @@ import * as T from 'three'
 import {around,lamps} from './skin-shader'
 import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
 
-export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,felt:Felt){
+// stir: how a loose hair hangs now: forward, up and to the right in centimetres, and where it is in its flutter.
+export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,felt:Felt,stir:{value:T.Vector4}){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,side:T.DoubleSide,alphaToCoverage:!low})
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{hair0:{value:hair},tip0:{value:tip}},uniformsOf(moves,felt))
-  shader.vertexShader='attribute vec4 color;varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+movesPars+shader.vertexShader
+  Object.assign(shader.uniforms,{hair0:{value:hair},tip0:{value:tip},stir},uniformsOf(moves,felt))
+  shader.vertexShader='uniform vec4 stir;attribute vec4 color;varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+movesPars+shader.vertexShader
    // A hair goes with the skin it grows from.
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n feel();transformed+=faceWay;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n feel();transformed+=faceWay;\n // What has come loose swings behind the head: the end late, each hair a little by itself.\n if(color.r>.55&&color.r<.7){float f_=uv.y*uv.y,g_=color.a*6.28;transformed+=.01*f_*(stir.xyz*(.75+.5*color.a)+vec3(.22*sin(stir.w+g_),.10*sin(stir.w*1.3+g_*2.),.20*sin(stir.w*.8+g_*3.)));}')
    .replace('#include <project_vertex>',`#include <project_vertex>
     {along_=normalize(transformedNormal);vec3 s=normalize(cross(along_,mvPosition.xyz));
      // Half a pixel at this distance, for a picture of about a thousand lines.
@@ -35,6 +36,6 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,
    .replace('#include <lights_fragment_end>',`{vec3 a=normalize(along_),n=normalize(geometryViewDir-a*dot(a,geometryViewDir));reflectedLight.indirectDiffuse+=.5*(soft_(n)+soft_((viewMatrix*vec4(0.,.3,0.,0.)).xyz))*.31831*dye_*mix(.35,1.,open_);}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'strands-'+low
+ m.customProgramCacheKey=()=>'strands-2'+low
  return m
 }
