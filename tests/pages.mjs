@@ -123,8 +123,8 @@ async function reach(p,name){
 // Pages and the way to each from the main menu.
 const routes={
  'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
- 'The gate':['else','circuit','enterGP'],'Grand Prix briefing':['else','circuit','enterGP','details'],'Course guide':['else','circuit','enterGP','details','guide'],'Plan the turns':['else','circuit','enterGP','details','guide','design'],
- Assists:['else','circuit','enterGP','details','aids'],'Dressage briefing':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Cross-country briefing':['else','train','school5'],'Championship briefing':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','draw'],
+ 'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
+ Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
@@ -154,7 +154,8 @@ try{
  const only=process.env.ONLY||'' // One part: a width, keys, pad, first, lesson, many or text.
  for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
-  for(const [name,path] of Object.entries(routes)){
+  // PAGES='Before|Assists' takes only pages with these words in the name.
+  for(const [name,path] of Object.entries(routes).filter(([n])=>new RegExp(process.env.PAGES||'').test(n))){
    await visit(p,path);await sound(p,`${name} at ${w} × ${h}`);await plate(p,`${name} at ${w} × ${h}`)
    if(w===1280)await reach(p,name)
   }
@@ -329,7 +330,7 @@ try{
   // what was seen, and one press takes it to the first class.
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
-  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Classic 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
+  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
@@ -337,7 +338,7 @@ try{
   assert.match(await p.locator('[data-act=first-class]').innerText(),/London, 1\.10 m/)
   console.log('Lesson: eight clear rounds on the marks')
   // Restarting is immediate and costs one key.
-  await visit(p,['else','comp','quick0']);await act(p,'start')
+  await visit(p,['else','comp','quick0']);await act(p,'before-ride')
   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
   await p.keyboard.press('KeyW');await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
   const took=await p.evaluate(()=>new Promise(done=>{const t=performance.now();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));const look=()=>Number(document.querySelector('#hud')?.dataset.pace)===0?done(performance.now()-t):requestAnimationFrame(look);look()}))
@@ -346,7 +347,7 @@ try{
   // Off, minimal and full graphics.
   const cfg=v=>p.evaluate(v=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');localStorage.setItem('athens-04',JSON.stringify({...c,hud:v}))},v)
   for(const [v,strap,name] of [[1,true,false],[2,false,false],[0,true,true]]){
-   await cfg(v);await p.reload();await p.waitForSelector('.home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'start')
+   await cfg(v);await p.reload();await p.waitForSelector('.home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'before-ride')
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
    assert.equal(await p.locator('#clock').isVisible(),strap);assert.equal(await p.locator('.who').isVisible(),name)
   }
@@ -376,12 +377,12 @@ try{
   const rounds=Number(process.env.ROUNDS||40)
   // Guided, so that a slow machine cannot miss a jump.
   const round=async()=>{
-   await act(p,'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
+   await act(p,await p.locator('[data-act=before-ride]').count()?'before-ride':'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
    await p.keyboard.press('KeyW');await p.locator('.after').waitFor()
    // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
    while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.after').waitFor()}
   }
-  await visit(p,['else','comp','quick0','details']);await act(p,'help0')
+  await visit(p,['else','comp','quick0','aids']);await act(p,'preset-guided');await p.keyboard.press('Escape');await p.locator('.before').waitFor()
   await p.evaluate(()=>{window.warp=6})
   // The archive keeps eight rides, so it has to be full before the count.
   for(let i=0;i<10;i++)await round()

@@ -93,7 +93,8 @@ function ride(walkIn:number){
   if((app.screen as string)!=='riding')return
   // The name card said who comes in. The page before the ride has said it.
   const card=document.getElementById('card');if(card)card.hidden=true
-  if(app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
+  // A slow machine and whoever wants no movement get a cut.
+  if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
   fly(up)
   document.getElementById('hud')?.classList.add('coming')
   // The letters leave the picture while the camera sets off.

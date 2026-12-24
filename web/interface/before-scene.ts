@@ -9,6 +9,7 @@ import {suggested,type Course} from '../../content/courses'
 import {test} from '../../content/tests'
 import {prepareRide,quality} from '../app/apply'
 import {boardLine} from '../app/format'
+import {input} from '../app/input'
 import {app} from '../app/state'
 import {firstView} from '../present'
 import {groundOf} from '../ride/ground'
@@ -113,11 +114,12 @@ export function strike(){
  now.ready?.dispose();now.line?.dispose();now=undefined;marks=[];app.view.lend()
 }
 // --- The way down ---
-type Flight={from:Stand,line?:Place['line'],still?:Place,t:number,begun:boolean}
+// `held`: the button that pressed RIDE has to be let go before it can skip.
+type Flight={from:Stand,line?:Place['line'],still?:Place,t:number,begun:boolean,held:boolean}
 let flight:Flight|undefined
 // Called before the page of the ride is made: what is up there now goes along.
 export function hold():Flight{
- const p=now,c=app.course,aspect=innerWidth/innerHeight,f:Flight={from:p?.on&&!calm()?drift(p.stand,p.at):standOf(c,aspect,floorOf(c)),t:0,begun:false}
+ const p=now,c=app.course,aspect=innerWidth/innerHeight,f:Flight={from:p?.on&&!calm()?drift(p.stand,p.at):standOf(c,aspect,floorOf(c)),t:0,begun:false,held:true}
  if(p?.on){f.line=p.line;f.still=p;p.line=undefined;now=undefined;marks=[];app.view.lend()}
  return f
 }
@@ -131,7 +133,8 @@ export const skip=()=>{if(flight?.begun)app.openUntil=1}
 export function depart(){if(flight)flight.begun=true;return Infinity}
 export function flightFrame(dt:number){
  const f=flight;if(!f)return
- if(f.begun)f.t=Math.min(1,f.t+(Math.min(dt,.05)+trial.skip)/lasts)
+ if(f.begun)f.t=Math.min(1,f.t+(Math.min(dt,.1)+trial.skip)/lasts)
+ const again=!!navigator.getGamepads?.()[input.index]?.buttons[0]?.pressed;if(again&&!f.held)skip();f.held=again
  // Where the camera of the ride stands: the picture before this one has put it there.
  const c=app.view.camera,m=c.matrixWorld.elements,reach=9,end:Stand={at:[c.position.x,c.position.y,c.position.z],to:[c.position.x-m[8]*reach,c.position.y-m[9]*reach,c.position.z-m[10]*reach] as V3,fov:c.fov}
  const e=f.t?down(f.from,end,f.t):f.from
@@ -149,5 +152,5 @@ export function flightFrame(dt:number){
 }
 function strapIn(){const h=document.getElementById('hud');if(h?.classList.contains('coming'))h.classList.replace('coming','came')}
 export function landed(){if(!flight)return false;strapIn();flight.line?.dispose();flight=undefined;app.view.lend();return true}
-addEventListener('keydown',e=>{if(flight&&(e.code==='Enter'||e.code==='Space'))skip()})
+addEventListener('keydown',e=>{if(flight&&!e.repeat&&(e.code==='Enter'||e.code==='Space'))skip()})
 addEventListener('pointerdown',()=>skip())
