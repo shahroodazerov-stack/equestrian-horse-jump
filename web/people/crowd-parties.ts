@@ -6,7 +6,7 @@ import type {Course} from '../../content/courses'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
-import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,railKit,seatedKit,standingKit} from './crowd-wardrobe'
+import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {floor,min,max,abs,sin,cos,hypot,round,PI,atan2}=Math
 export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:boolean,tilt:number,
@@ -81,8 +81,13 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   // A child whose double is already here stays at home and a grown-up comes.
   const start=r(),kids=child?young[sheet].filter(i=>!double(i,p,sheet)):[];let who=kids.length?kids[floor(start*kids.length)]:draw(lists[sheet],start)
   for(let i=0;i<9&&!kids.length&&double(who,p,sheet);i++)who=draw(lists[sheet],r())
+  const kit=kits[sheet][who]??'',shy=r();let cloth=colourFor(dress,cool,shy,r());
+  // Pale sleeves run into each other and into the hands. One of them is enough for a few seats.
+  if(pale(cloth)){let next=false;for(let a=-1;a<=1&&!next;a++)for(let b=-1;b<=1&&!next;b++)for(const q of met.get('pale'+block(p.x+3*a,p.z+3*b))??[])if(hypot(q.x-p.x,q.z-p.z)<1.75){next=true;break}
+   if(next)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1)}
+  if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
-  const kit=kits[sheet][who]??'';let cloth=colourFor(dress,cool,r(),r());if(kit.includes('G'))cloth=[0xdedbd2,0xdedbd2,0xd3cdbd,0xb9b2a4][floor(4*r())]
+  if(kit.includes('G'))cloth=[0xdedbd2,0xdedbd2,0xd3cdbd,0xb9b2a4][floor(4*r())]
   return {...p,who,sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,size:(.945+.115*r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
  }
  groups.forEach((g,i)=>{
@@ -90,7 +95,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   const n=g.people.length,r=rand(place(g.people[0])^5077),alike=r()<.30?[r(),r()]:undefined,lean=(r()-.5)*.5,adults=g.kind==='family'?max(1,n-1-(n>3?1:0)):n
   g.people.forEach((p,k)=>{
    const c=club(p),q=guest(p,'seated',r,g.kind==='family'&&k>0&&k<=n-adults||!!c?.young&&r()<.4),kit=seatedKit[q.who!]
-   if(alike&&!kit.includes('G')&&r()<.6)q.cloth=colourFor(dress,cool,alike[0],alike[1])
+   if(alike&&!kit.includes('G')&&r()<.6){const same=colourFor(dress,cool,alike[0],alike[1]);if(!pale(same))q.cloth=same}
    if(c&&!kit.includes('F')&&!kit.includes('G')&&r()<.86)q.cloth=c.colour
    // Knees go where there is room. People who know each other turn and lean in.
    const e=n>1?(k<(n-1)/2?1:k>(n-1)/2?-1:0):0,near=g.kind==='two'?1:.6,s=sin(p.yaw),w=cos(p.yaw),dx=e*.045*near+(r()-.5)*.07,dz=(r()-.5)*.09

@@ -12,7 +12,7 @@ import {natures} from './crowd-acting'
 import {ringLight} from './crowd-light'
 import {neckAt} from './crowd-necks'
 import {drift,pairFrom,type Guest} from './crowd-parties'
-import {dressOf} from './crowd-wardrobe'
+import {dressOf,pale} from './crowd-wardrobe'
 
 const {sin,cos,max,min,floor,PI,hypot,sqrt}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},part=(x:number)=>x-floor(x)
@@ -47,7 +47,7 @@ export function rainOn(list:Guest[],w:Shower,over:(p:Guest)=>boolean):Guest[]{
  const taking=(g:Guest)=>g.who!==undefined&&(g.sheet==='seated'?g.who>=28:g.sheet==='standing'&&g.who>=16),gone=w.during?0:.06+.36*sqrt(k)
  const out=list.filter(g=>{g.dry=over(g);return g.dry||taking(g)||drift(g.x+9,g.z*1.3-g.y*2,4.4)+.14*(own(g,1)-.5)>gone})
  // As shares of all who sit in the open.
- const umbrella=clip((k-.1)*1.1)*(k>.6?1.1:1)*.92,cape=.04+.40*clip(k-.1),hood=.42-.12*k,paper=k>.3?.05:.02
+ const umbrella=min(.80,clip((k-.1)*1.22)*(k>.6?1.1:1)*.92),cape=.04+.40*clip(k-.1),hood=.42-.12*k,paper=k>.3?.05:.02
  const nature=natures(out),shades=new Map<string,Guest[]>(),cell=(x:number,z:number)=>floor(x/2)+','+floor(z/2)
  // Nobody builds a wall of umbrellas: a third one in a row stays in the bag.
  const wall=(g:Guest)=>{let n=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of shades.get(cell(g.x+2*a,g.z+2*b))??[]){const dx=q.x-g.x,dz=q.z-g.z,s=sin(g.yaw),c=cos(g.yaw);if(Math.abs(q.y-g.y)<.2&&Math.abs(dx*s+dz*c)<.5&&Math.abs(dx*c-dz*s)<1.9)n++;else if(q.y-g.y<-.2&&dx*s+dz*c>0&&hypot(dx,dz)<1.25)n+=.6}return n>=2}
@@ -78,7 +78,7 @@ const golf=[[0x1b2440,white],[0x1d3b2c,white],[0x8a2320,white],[0x14161a,0x74797
 function silk(g:Guest,course:Course|undefined,r:(n:number)=>number){
  const d=dressOf(course),q=r(11),pick=(a:number[],n:number)=>a[floor(a.length*r(n))]
  if(q<.50)return {a:pick(plain,12),b:0,mode:0,wide:.50+.06*r(13)}
- if(q<.80)return {a:pick([...d.some,...d.most].filter(c=>c!==0xcbced0&&c!==0xc9bfa8),12),b:0,mode:0,wide:.48+.07*r(13)}
+ if(q<.80)return {a:pick([...d.some,...d.most].filter(c=>!pale(c)),12),b:0,mode:0,wide:.48+.07*r(13)}
  if(q<.88)return {a:pick([...d.rare,0xa3211d,0xc9961f,0x1f5fa8],12),b:0,mode:0,wide:.48+.05*r(13)}
  const [a,b]=golf[floor(golf.length*r(12))];return {a,b,mode:q<.96?1:2,wide:.60+.08*r(13)}
 }
@@ -130,7 +130,7 @@ export function rain(sc:T.Scene,list:Guest[],w:Shower,course:Course|undefined,lo
  }
  if(!low)for(const [part_,n] of [[-1,3],[-2,4]])for(let i=0;i<n;i++){const p=(j:number,e:number)=>[part_,j%n/n*2*PI,e];tri(p(i,0),p(i+1,0),p(i+1,1),p(i,0),p(i+1,1),p(i,1))}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3))
- const canopies=wear('Umbrellas',list.filter(p=>p.gear===Gear.umbrella),g,compile(material(.40),head('umbrella')+`
+ const canopies=wear('Umbrellas',list.filter(p=>p.gear===Gear.umbrella),g,compile(material(.52),head('umbrella')+`
  uniform vec4 ride;varying vec3 slope_,silkA,silkB;varying vec4 at_;`,`
   vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);float size=abs(trait.z),flip=sign(trait.z),o=opening(hold.x),rise=eased(o*2.4),spread=eased(o*1.5-.5);
   vec3 grip=place.xyz+size*(facing*mix(.22,.27,cell.w)+right*flip*.13+vec3(0.,mix(1.30,.93,cell.w),0.));
@@ -143,7 +143,7 @@ export function rain(sc:T.Scene,list:Guest[],w:Shower,course:Course|undefined,lo
   if(position.x>-.5){
    float r=position.z,rim=step(.99,r),mid=1.-abs(position.y),a=(position.x+.5+.5*position.y)*.785398+hold.z,c=(position.x+.5+.22*position.y)*.785398+hold.z;
    vec3 out_=X*cos(a)+Z*sin(a),flat_=X*cos(c)+Z*sin(c);float far=r*R*(1.-.05*rim*mid);
-   vec3 closed=out_*.030*step(.01,r)*(1.+.5*mid)-axis*r*R*.97,spreads=out_*far*.96-axis*R*(.40*pow(r,1.8)-.035*rim*mid);
+   vec3 closed=out_*.030*step(.01,r)*(1.+.5*mid)-axis*r*R*.97,spreads=out_*far*.95-axis*R*(.45*pow(r,1.9)-.035*rim*mid);
    transformed=top+mix(closed,spreads,spread)*step(.002,o);slope_=normalize(mix(out_,axis+flat_*.66*pow(max(r,.01),.8),spread));at_=vec4(position.y,r,position.x,0.);
   }else{
    float grip_=step(position.x,-1.5),e=position.z;vec3 out_=X*cos(position.y)+Z*sin(position.y);
@@ -161,6 +161,7 @@ export function rain(sc:T.Scene,list:Guest[],w:Shower,course:Course|undefined,lo
   }else diffuseColor.rgb=at_.z<-1.5?vec3(.018,.016,.015):vec3(.20,.21,.22);`)
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(n_,0.)).xyz);if(below>.5)normal=-normal;')
   .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  reflectedLight.indirectSpecular*=.45;
   // What falls on top comes through as the colour of the cloth, and the ring lights it from below.
   if(below>.5){reflectedLight.directDiffuse*=.15;float l=dot(reflectedLight.indirectDiffuse,vec3(.3333))/max(.02,dot(diffuseColor.rgb,vec3(.3333)));reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.62*(vec3(1.)+bounce)+.55*l*diffuseColor.rgb*sqrt(diffuseColor.rgb);}`)),p=>{
   const s=silk(p,course,n=>own(p,n)),a=new T.Color(s.a),b=new T.Color(s.b),dull=.82+.3*own(p,14)

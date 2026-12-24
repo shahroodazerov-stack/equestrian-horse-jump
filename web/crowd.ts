@@ -88,7 +88,9 @@ const acting=`
   // The rider has fallen: hands to the head, then applause when they sit up. See crowd-acting.ts.
   t=since(fall,.22);if(fall.w>0.&&t>0.){
    float after=fall.z-${sitsUp.toFixed(2)}-.12-.45*fract(trait.y*3.3),on=after-.12-.55*c;pose=after<.28&&c<.30+.38*close_(fall,60.)?3.:0.;if(a<.92&&on>.08&&on<4.4+2.*b)pose=beat;
-   rise=step(b,${standsUp.toFixed(2)})*smoothstep(.45,1.3,t)*(1.-smoothstep(2.4+1.7*c,3.6+1.7*c,after));}
+   rise=step(b,${standsUp.toFixed(2)})*smoothstep(.45,1.3,t)*(1.-smoothstep(2.4+1.7*c,3.6+1.7*c,after));
+   // Every other one of them has a picture on their feet with the hands together: far up in the stand that is what one sees.
+   if(front<.01&&mod(trait.x,2.)>.5&&rise>.01){pose=4.;up=rise*(1.+.04*abs(sin(t*(5.+2.*a)))*step(.1,on));rise=0.;}}
   return pose;
  }`
 // In the rain. Those under a cape or an umbrella keep their seats, and one hand is not enough to clap.
@@ -260,6 +262,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
  const tools=kit(jobs,course);if(tools)sc.add(tools)
  const shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
+ // Nobody stands about in front of those who have to see the ring.
+ for(const j of jobs)if(j.job==='groom'||j.job==='vet'){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}
  if(low)list.push(...jobs.splice(0));const bare=jobs.length>0&&!hasFigure(jobs[0]);if(bare)list.push(...jobs.splice(0))
  crush(list);const above=openness(sc,list,!!shower)
  if(shower){list=rainOn(list,shower,above.over);crush(list)

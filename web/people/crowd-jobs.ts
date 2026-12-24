@@ -36,7 +36,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  if(!c||c.mode!==0&&c.mode!==3||!c.g.length||!c.route.length)return []
  const out:Guest[]=[],free=freeGround(c,things),gate=c.g[0].p[0],taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
  // At the gate: the groom inside the lane at the rail, the vet behind.
- out.push(worker(gate-2.30,61.25,PI-.12,'groom','job0',cast.crew[0],2.4,{follow:1.3}),worker(gate-2.32,62.75,PI-.25,'vet','job2',cast.steward[1],4.1,{cloth:0x274a3c}))
+ out.push(worker(gate-2.30,61.25,PI-.12,'groom','job0',cast.crew[0],2.4,{follow:1.3}),worker(gate-1.82,62.65,PI-.22,'vet','job2',cast.steward[1],4.1,{cloth:0x274a3c}))
  // Beside a fence, outside the wing. `u` runs along the fence, `v` with the horse.
  const jumps=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k),at=(g:(typeof c.g)[number],u:number,v:number)=>[g.p[0]+u*g.d[1]+v*g.d[0],-(g.p[1]-u*g.d[0]+v*g.d[1])]
  let best=-1,crew:{g:(typeof c.g)[number],u:number,i:number}|undefined

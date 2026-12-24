@@ -156,12 +156,13 @@ export function actor(poses:string[]){
    o.look*=1-still;o.twist*=1-still;o.pitch*=1-still;o.cheer*=1-still;o.bounce*=1-still
    o.lift+=1.5*swell(t,1.5,.11,1)*shock-1.2*swell(after,1.5,.3,.9);o.lean+=.13*exp(-t*3.2)*ease(t/.09)-(seated?.10:.05)*(.4+h[1])*ease((t-.35)/.7)*shock
    o.dismay=max(o.dismay*(1-ease(after/.7)),(.70+.30*h[0])*hold);o.cheer=max(o.cheer,.46*swell(after-.1,6.5,.7,1.6))
-   const rises=seated&&n.behind&&!n.child&&b<standsUp,up=rises?ease((t-.30-.7*h[3])/.85)*(1-ease((after-2.4-1.7*c)/1.2)):0,tall=up*free,hands=c<.30+.38*close
+   const rises=seated&&n.behind&&!n.child&&b<standsUp,card=rises&&(g.who??0)%2===1,up=rises?ease((t-.45+(.15-.7*h[3])*free)/.85)*(1-ease((after-2.4-1.7*c)/1.2)):0,tall=up*free,hands=c<.30+.38*close
    // Whatever they had in mind before, they now sit upright and look.
    if(seated&&!hands)over(o,h[5]<.30?N.clasp:h[5]<.52?N.knees:h[5]<.70?N.thighs:N.watch,hold*free*.92);else if(!hands&&n.act!=='rail')over(o,N.sfold,hold*free*(h[5]<.4?1:0))
    if(hands)over(o,horror(n,free),hold*(1-(seated?ease(tall*1.6-.3):0)))
    if(tall>0){over(o,N.rise,min(1,3.4*tall*(1-tall)*1.2));over(o,N.stand,tall*tall*(3-2*tall));if(hands||h[5]<.35)over(o,h[7]<.62?N.smouth:N.shead,ease(tall*2.2-1.2)*hold)}
-   o.bounce+=cardRise*up*(1-free)
+   if(card&&free<1){const w=up*(1-free);over(o,N.rise,min(1,3.4*w*(1-w)*1.2));over(o,N.stand,w*w*(3-2*w));over(o,N.up,w)}
+   o.bounce+=card?0:cardRise*up*(1-free)
    const w=a<.92?swell(after-.12-.55*c,4.6+2*b,.32,.7):0,on=ease(tall*2-.5);if(seated)claps(o,n,now,w*(1-on),false);if(!seated||on>0)claps(o,n,now,w*(seated?on:1),true)
   }
   // The cards of those on their feet only stand, so near the edge the figures do too.
