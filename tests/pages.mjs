@@ -32,6 +32,13 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  await p.goto(base);await p.waitForSelector(fresh?'#first':'.home')
  return p
 }
+// W makes him walk on, and into the canter he goes from both legs, for as long as somebody
+// rides him there.
+async function canter(p){
+ await p.keyboard.press('KeyW')
+ await p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{code:'Space',key:' ',bubbles:true})),pace=()=>Number(document.querySelector('#hud')?.dataset.pace)
+  const legs=setInterval(()=>{if(!(pace()<5.5))return clearInterval(legs);key('keydown');setTimeout(()=>key('keyup'),160)},480)})
+}
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page behind "Everything else". A new player has only "Ride" on
 // the first page, so there the test hangs up the line that comes later.
@@ -356,7 +363,8 @@ try{
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'start')
   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
-  await p.keyboard.press('KeyW');await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
+  await canter(p)
+  await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
   const took=await p.evaluate(()=>new Promise(done=>{const t=performance.now();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));const look=()=>Number(document.querySelector('#hud')?.dataset.pace)===0?done(performance.now()-t):requestAnimationFrame(look);look()}))
   assert.ok(took<400,'Restart took '+Math.round(took)+' ms')
   console.log('Restart in '+Math.round(took)+' ms')
@@ -373,7 +381,7 @@ try{
   await p.keyboard.press('Escape');assert.equal(await heading(p),'Paused')
   await p.keyboard.press('Escape');await p.waitForSelector('#hud')
   // Back at a canter, the ride and its clock wait for a count of three.
-  await p.keyboard.press('KeyW');await p.waitForFunction(()=>document.getElementById('clock').textContent>'0:00.40')
+  await canter(p);await p.waitForFunction(()=>document.getElementById('clock').textContent>'0:00.40')
   await p.keyboard.press('Escape');await p.waitForSelector('.stats .stat');await p.keyboard.press('Escape')
   await p.waitForSelector('#count');const held=await p.locator('#clock').innerText();await p.waitForTimeout(300)
   assert.equal(await p.locator('#count').count(),1);assert.equal(await p.locator('#clock').innerText(),held)

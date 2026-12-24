@@ -1520,7 +1520,7 @@ void carry(float wanted){
  s.speed=b.speed;s.turn=b.turn;s.lat=b.drift;
  // What the rest of the ride and the page read of him.
  const float leg=clamp(max(a.leg[0],a.leg[1])/220);
- s.leg=max(.85f*leg,follow(s.leg,0,2.2f));s.legL=follow(s.legL,clamp(a.leg[0]/260),14);s.legR=follow(s.legR,clamp(a.leg[1]/260),14);
+ s.leg=helps(0)?follow(s.leg,.7f*leg,4):follow(s.leg,0,2.2f);s.legL=follow(s.legL,clamp(a.leg[0]/260),14);s.legR=follow(s.legR,clamp(a.leg[1]/260),14);
  w.drive=max(0.f,w.drive*(1-dt*.55f));w.drive+=(1-w.drive)*clamp((a.leg[0]*opens(0)+a.leg[1]*opens(1))*dt/45*.55f);
  s.pace=follow(s.pace,min(1.f,1.25f*w.drive),2.f);
  s.collect=follow(s.collect,clamp((b.hold-48)/150),3.f);w.holds=s.collect;
@@ -1532,7 +1532,8 @@ void carry(float wanted){
  // Against the hand, if it takes and does not give.
  const float push_=held?tune.against*(w.both-.12f)*ease(.40f,.95f,w.holding)*(1+.45f*settings[32])*(1.35f-.7f*w.t.trust+.4f*pull):-1.25f;
  s.against=clamp(s.against+dt*(helps(1)?-1.25f:push_));
- s.reinL=follow(s.reinL,clamp(b.pull[0]/95),14);s.reinR=follow(s.reinR,clamp(b.pull[1]/95),14);
+ // Within a stride the reins tighten and give. What the hands hold over the whole of it is the contact.
+ s.reinL=follow(s.reinL,clamp(b.pull[0]/95),1.1f);s.reinR=follow(s.reinR,clamp(b.pull[1]/95),1.1f);
  // What his hind legs could give now: how much weight they carry, how far they are under him.
  const float under=.5f*(b.under[0]+b.under[1]),quarters=(1.6f*b.rear+1.05f*b.spring-.02f)*(.17f+.30f*under)*(1-.35f*b.wild)*(b.gait<3?.6f:1);
  s.imp=follow(s.imp,clamp((quarters-tune.quartersLow)/(tune.quartersHigh-tune.quartersLow)),1.6f);
