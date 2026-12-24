@@ -142,9 +142,9 @@ details p{margin-bottom:.6em}
 [data-page=pause] .stats{gap:.4rem 2.4rem;margin:1.6rem 0 0}
 [data-page=pause] .stat strong{font-size:2.6rem;line-height:1.05}
 [data-page=pause] .body>p{margin-top:.8rem}
-[data-page=pause] .bar{order:2;margin-top:1.6rem}
+[data-page=pause] .panel .sheet>.bar{order:2;width:auto;margin-top:1.6rem}
 [data-page=pause] .bar .actions{flex:1;margin-inline:calc(-1*var(--in))}
-[data-page=pause] .primary{width:100%;font-size:1.6rem;min-height:2.9rem}
+[data-page=pause] .bar .primary{width:100%;padding-left:var(--in);font-size:1.6rem;min-height:2.9rem}
 [data-page=pause] .legend{display:none}
 [data-page=pause] .list{order:3;margin-top:.2rem}
 /* Settings */
