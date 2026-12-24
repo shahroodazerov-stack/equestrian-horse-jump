@@ -5,7 +5,7 @@ import {putGates} from './over'
 import type {FencePlan} from './plan'
 type Out={memory:WebAssembly.Memory,world_plan():number,world_set(i:number):void,world_in():number,world_leg(i:number,leg:number):void,world_no_leg(i:number,leg:number):void
  world_hold(i:number,held:number):void,world_open(i:number,e:number,sides:number):void,world_step(i:number):number,world_resting(i:number,e:number):number
- world_knocks(i:number):number,world_knocked(i:number):number,world_press(i:number):number,world_pose(i:number):number,world_put(i:number,e:number):void
+ world_knocks(i:number):number,world_knocked(i:number):number,world_press(i:number):number,world_pose(i:number):number,world_put(i:number,e:number):void,world_wings(i:number):number
  over_gate(i:number):number,over_state():number,over_set(i:number):void,over_near(i:number):number,over_feet(i:number):void}
 export type Knock={x:number,z:number,speed:number,mass:number,what:number,with:number}
 export const Met={ground:20,cup:21,upright:22,wall:23,leg:30} as const
@@ -43,6 +43,8 @@ export class World{
   return Array.from({length:this.o.world_knocked(i)},(_,j)=>{const b=a+6*j,{f,n}=this;return {x:f[b],z:f[b+1],speed:f[b+2],mass:f[b+3],what:n[b+4],with:n[b+5]}})
  }
  press(i:number,rail:number){const a=this.o.world_press(i)/4+3*rail;return [...this.f.subarray(a,a+3)]}
+ // How far each wing leans the way the horse goes, radians: left and right of the front, then of the back.
+ wings(i:number){const a=this.o.world_wings(i)/4,f=this.f;return [f[a],f[a+2],f[a+4],f[a+6]] as const}
  // Lays every rail where a pose from here says, at rest.
  put(i:number,pose:Float32Array){for(let e=0;7*e<pose.length;e++){this.f.set(pose.subarray(7*e,7*e+7),this.input);this.o.world_put(i,e)}}
  // Seven numbers for each rail: where its middle is and how it is turned.
