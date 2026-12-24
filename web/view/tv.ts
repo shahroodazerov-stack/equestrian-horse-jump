@@ -43,8 +43,11 @@ function choose(c:Course,list:At[],i:number,see:At[],keep:boolean,cost:(p:At)=>n
  }
  return best
 }
+// How quickly the man behind a camera answers when the horse goes up and comes down.
+// In the moment of the landing he is still on his way down, by a hand's breadth.
+export const tilting=12
 // A place that follows another one like a carriage with some weight.
-function carriage(){
+export function carriage(){
  let x=0,v=0,was=0,fresh=true
  return {to(goal:number,dt:number,w:number,cut:boolean,led=true){
   if(cut||dt<=0){if(cut){x=goal;fresh=true}was=goal;return x}
@@ -57,12 +60,12 @@ function carriage(){
 }
 export function television(){
  let cam=-1,time=-1,place:At=[0,0,0],aim:At=[0,0,0],hand=1
- const a=carriage(),b=carriage(),c_=carriage(),turn=carriage()
+ const a=carriage(),b=carriage(),c_=carriage(),turn=carriage(),height=carriage()
  let heading=0
  const swing=carriage()
  return (which:number,c:Course,s:Float32Array,reset:boolean,aspect:number,inset:number):Seen=>{
   const t=s[0]/120,dt=t-time,cut=reset||which!==cam||dt<0||dt>.55;cam=which;time=t
-  const x=s[1],z=-s[2],y=s[33],h=s[17],f=gate(c,s),room=1-inset
+  const x=s[1],z=-s[2],y=s[33],h=height.to(s[17],dt,tilting,cut),f=gate(c,s),room=1-inset
   const fit=(tall:number,wide:number,away:number)=>2*Math.atan(Math.max(tall/2/room,wide/2/aspect)/away)*degrees
   if(which===tv.fence){
    const n=lens.fence

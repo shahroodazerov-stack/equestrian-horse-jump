@@ -15,15 +15,15 @@ import {afterFall,type Fallen} from './fallen'
 import {approach,aside,downFor,standing,weight} from './follow'
 import {arc,crane as raise,overFences} from './over-fences'
 import {saddle,seat} from './saddle'
-import {television} from './tv'
+import {carriage,television,tilting} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math,smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
 export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number}}
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television()
+ const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage()
  let lens:Lens=steadyLens
- let yaw=0,reset=true,offset=0,tilt=0,lift=0
+ let seen=-1,filming=-9,yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
  function frame(course:Course,actor:ReturnType<typeof pair>,take:Take){
   const {s,dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look}=take,optics=settings()
@@ -50,6 +50,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    camera.setViewOffset(innerWidth,innerHeight,-innerWidth*(narrow?.117:.191),narrow?innerHeight*.248:0,innerWidth,innerHeight)
   }else{
    camera.clearViewOffset()
+   // Whoever films from the ground swings along with the jump and doesn't stop dead
+   // in the instant in which the horse lands.
+   const step=s[0]/120-seen,h=[1,3,5,6,7].includes(cam)?operator.to(s[17],step,tilting,cut||cam!==filming||step<0||step>.55):s[17]
+   seen=s[0]/120;filming=cam
    if(cam===1){pos=pt(-9,7.2+.22*h);target=pt(2.7,.6);fov=51}
    if(cam===2){
     // How near the next fence is: he looks up and the rail stands between the ears.
