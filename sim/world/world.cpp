@@ -7,6 +7,7 @@
 #include "horse.h"
 #include "over.h"
 #include "rider.h"
+#include "strap.h"
 #define ABI extern "C" __attribute__((visibility("default")))
 extern "C" void*memset(void*d,int v,unsigned long n){char*p=(char*)d;while(n--)*p++=(char)v;return d;}
 extern "C" void*memcpy(void*d,const void*s,unsigned long n){char*p=(char*)d;const char*q=(const char*)s;while(n--)*p++=*q++;return d;}
@@ -107,3 +108,12 @@ ABI rider::Want*rider_want(){return &wants;}
 ABI rider::Move*rider_move(){return &moves;}
 ABI void rider_set(float mass){rider::set(sits,mass);}
 ABI void rider_step(){rider::step(sits,wants,moves);}
+
+// The leather of one horse, see strap.h: up to eight pieces.
+static strap::Strap leather[8];static strap::In held;
+ABI strap::In*strap_in(){return &held;}
+ABI void strap_step(int i,int ticks){strap::step(leather[i],held,ticks);}
+ABI void strap_hang(int i){strap::hang(leather[i],held);}
+ABI void strap_carry(int i,float ahead){for(auto&v:leather[i].v)v.x+=ahead;}
+ABI strap::Strap*strap_at(int i){return &leather[i];}
+ABI int strap_size(){return sizeof(strap::Strap);}
