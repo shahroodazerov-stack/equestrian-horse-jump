@@ -12,6 +12,8 @@ import {box,type Box} from '../barn/door'
 import {cat,loadCat,type Cat} from '../barn/cat'
 import {daylight,lantern,outside,type Hour} from '../barn/hour'
 import {row,type Neighbour} from '../barn/row'
+import {loadLeader,hasLeader} from '../barn/leader'
+import {sweeper,sweeps,type Sweeper} from '../barn/sweeper'
 import type {Ears} from '../barn/sound'
 import {feed} from '../barn/feed'
 import {groom} from '../barn/groom'
@@ -42,13 +44,16 @@ export type Frame=''|'week'|'stud'
 const first={wide:{from:[-2.12,1.60,5.25],to:[1.37,1.52,.15],fov:37.5},tall:{from:[-1.30,1.60,5.0],to:[.55,1.36,.2],fov:52},dusk:.62} as const
 type Work={kind:Hung,scene:ReturnType<typeof groom>|ReturnType<typeof feed>|Awaited<ReturnType<typeof lead>>,over:number}
 const {PI}=Math,ends=1e3,lampAt=[.62,2.62,.95] as const
+// For pictures: he is there whatever the hour and the machine.
+let forced=false
+export const wantMan=(yes=true)=>{forced=yes}
 export type Yard=Awaited<ReturnType<typeof yard>>
 export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{low:boolean,rich:boolean,software:boolean},size:()=>[number,number],hear?:Ears){
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
  let asked:Frame='',held:Frame='',lean=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,rack:Wall|undefined,close=0,closer=false,ranks:readonly Rosette[]=[],first_=0,unwrap:(()=>void)|undefined,helps=0,quiet=0
- const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
+ const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false,man:Sweeper|undefined,asked_=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun.map(v=>v*.9),(d.aisle?.[2]??0)*(.28+.65*clip(1.05-d.from[1])))
  const palm=openHand(set.world),aid=helper(set.world),was:{x:number,y:number,aim?:Aim}={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3
@@ -62,6 +67,12 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // The cat comes when everything else is there. A phone held upright does not see that far.
  function call(){
   called=true;void loadCat().then(async m=>{if(over)return;const c=puss=cat(set,m);if(stall)c.face(stall);beams(daylight(sky,guest?.week));await set.ready().catch(()=>{});if(!over)c.shown()}).catch(()=>{})
+ }
+ // Tomek sweeps across the way on some mornings. Not on weak devices, and never on a phone
+ // held upright, which does not see that far.
+ function sweep(){
+  asked_=true;if(!guest||!forced&&(set.low||quality.software||!sweeps(sky.at,guest.week??0)))return
+  void loadLeader().then(async()=>{if(over||!hasLeader())return;const m=sweeper(set,(guest?.week??0)+.5,(pan,k)=>hear?.broom(.8,pan,k));if(stall)m.face(stall);m.step(1e-3,lens.from);await set.ready().catch(()=>{});if(over){m.dispose();return}man=m;m.show(!work)}).catch(()=>{})
  }
  const leather=()=>guest?.look.leather==='black'?'black':'oak'
  // Where one stands in front of the box. Wide pictures have the head on the
@@ -132,7 +143,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   Object.assign(lens,at)
  }
  function clear(){
-  others.root.removeFromParent();puss?.root.removeFromParent();lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
+  others.root.removeFromParent();puss?.root.removeFromParent();man?.show(false);lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
  }
  function drop(){unwrap?.();unwrap=undefined;if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
@@ -142,7 +153,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   // What it has won, and what it wore on the road.
   prizes=ribbons(stall,guest?.won??[],guest?.fresh??0,set.low);if(guest?.back&&!narrow)airing=boots(stall,guest.mood.seed);if(guest?.warm!==undefined)cold=ice(stall,narrow,guest.mood.seed);for(const m of [prizes.root,airing?.root,cold?.root])if(m)thrifty(m)
   // The others across the way, and the lamp over the door.
-  others.face(stall);others.show(true);puss?.face(stall);lamp.root.position.set(...lampAt);stall.root.add(lamp.root);set.hangLamp(stall.at(lampAt[0],lampAt[1]-.02,lampAt[2]))
+  others.face(stall);others.show(true);puss?.face(stall);man?.face(stall);man?.show(true);lamp.root.position.set(...lampAt);stall.root.add(lamp.root);set.hangLamp(stall.at(lampAt[0],lampAt[1]-.02,lampAt[2]))
   if(horse){const c=collar();if(c)horse.head.remove(c)}
  }
  // Somebody steps up to a box: from the yard, from the next box, or after work.
@@ -229,6 +240,8 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
    if(meet.state.shy>.9){others.startle();puss?.flee()}else if(meet.state.blew>.9)puss?.flee()
   }
   if(!called&&!narrow&&walked>1.2)call()
+  if(!asked_&&!narrow&&walked>.4)sweep()
+  man?.step(dt,lens.from,others.nose)
   puss?.step(dt,lens.from,meet?.nose,hand.on&&speed>1.4)
   others.step(dt,lens.from,w/H,hand.on&&speed>.05)
   listen(dt)
@@ -242,7 +255,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   get work(){return work},get meet(){return meet},get horse(){return horse},get lens(){return work?work.scene.lens:lens},get near(){return way!=='in'||walked/2.9>.42},get settled(){return walked>.99*({in:2.9,left:1.5,right:1.5,back:1.0}[way])},
   // For the still pictures: nobody at home, and the door shut.
   empty(){stall?.open(0)},
-  noon:shine,get others(){return others},get hour(){return sky},get cat(){return puss},get reading(){return reads},read(on:boolean){reading=on},
+  noon:shine,get others(){return others},get hour(){return sky},get cat(){return puss},get man(){return man},get reading(){return reads},read(on:boolean){reading=on},
   resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;if(rack){first_=rack.at;rack.dispose();rack=undefined}things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
   write(s:Slate){if(guest)guest.slate=s;things?.write(s)},
   spot(k:Hung){return things&&!work?box_(things.middle(k),things.half[k]):undefined},
@@ -256,6 +269,6 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   // The hand goes down. What was done so far is what was done.
   stop():Deed|undefined{if(!work||work.over)return undefined;work.over=1e-3;palm.hold(V(),0,set.camera);return work.scene.begun?work.scene.deed():undefined},
   draw(){const [w,h]=size();if(work)work.scene.draw(w,h,cut);else set.draw(lens,w,h,cut);cut=false},
-  dispose(){over=true;clear();others.dispose();puss?.dispose();lamp.dispose();face.dispose();drop();palm.dispose();aid.dispose();set.dispose();restThings()}
+  dispose(){over=true;clear();others.dispose();puss?.dispose();man?.dispose();lamp.dispose();face.dispose();drop();palm.dispose();aid.dispose();set.dispose();restThings()}
  }
 }
