@@ -9,7 +9,7 @@ import {frameOf} from '../cloth'
 export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin'] as const
 export type Piece=typeof pieces[number]
 // What a lens in front of the face must not see, see web/saddle-view.ts.
-const head:readonly Piece[]=['collar','linen','shell','hard','hair']
+const head:readonly Piece[]=['collar','linen','shell','hard','hair','badge','vest'],elbow=.2 // metres down the sleeve
 export type Stuff={
  rough:number,sheen?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
  uniforms:Record<string,{value:unknown}>,pars:string,colour:string,bumpy?:string,normal?:string,after?:string,done?:()=>void
@@ -73,8 +73,11 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,bare:{
    .replace('#include <begin_vertex>','#include <begin_vertex>\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // The chin strap gives way when the mouth opens.\n if(kind_==4&&color.a>.5&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // A fist opens: the gloves know how they lie on the straight hand.\n flat_=0.;if(kind_==4&&color.a<.5){int h_=position.z>0.?1:0;flat_=open_[h_];if(flat_>0.)transformed=mix(transformed,(palms_[h_]*vec4(body,1.)).xyz,flat_);}')
    // From the saddle the head is left out.
    .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
-  shader.fragmentShader='varying float flat_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
-   .replace('#include <map_fragment>',each(q=>q.colour))
+  shader.fragmentShader='uniform float bare_;varying float flat_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
+   .replace('#include <map_fragment>',`// The jacket's trunk and the chin strap, which is sewn with the gloves, are left out, too.
+    // The green of a corner counts the metres down the sleeve (web/rider.ts).
+    if(bare_>.5&&(kind_==${pieces.indexOf('wool')}&&(trim.g-.2)*.8<${elbow.toFixed(3)}||kind_==${pieces.indexOf('hide')}&&trim.a>.5))discard;
+    `+each(q=>q.colour))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=looks_[kind_].x;\n'+each(q=>q.bumpy))
    .replace('#include <normal_fragment_maps>','if(flat_>.01){vec3 f_=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(normal,f_*sign(dot(f_,vViewPosition)),flat_));}\n'+each(q=>q.normal))
    .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>

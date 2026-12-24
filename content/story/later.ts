@@ -3,7 +3,8 @@
 // has grown older beside you. Ida, who comes on a bicycle, is heard through Tomek.
 import type {Memory,Result,Round} from '../../web/career/facts'
 import type {Moment,Scene} from '../../web/career/story'
-import {all,clear,earnest,fears,firstClear,firstStart,firstWin,horse,left,meetings,passage,results,rounds,said,seasonOf,theirs,trades,weekOf} from '../../web/career/memory'
+import {all,clear,earnest,fears,firstClear,firstStart,firstWin,horse,left,meetings,passage,results,rounds,said,score,seasonOf,theirs,trades,weekOf} from '../../web/career/memory'
+import {hard} from './bigday'
 import {first,good,here,in_,other,stamp,today,yours} from './found'
 
 const years=(o:Moment,f:{at:number})=>seasonOf(o.at)-seasonOf(f.at),season=(o:Moment)=>seasonOf(o.at)
@@ -20,7 +21,8 @@ const nattergal=(m:Memory)=>theirs(m,'halvard').filter(f=>f.horse==='Nattergal')
 // They do not all arrive in the same year. Before this one nobody says it.
 const from:Record<string,number>={notmentioned:5,caught:5,hurryup:5,askedafter:6,thewind:6,counthorses:6,thedrawers:6,therein:5,wrongend:7,stillthere:7,firstpage:7,herlorry:7,watch:8,newone:8,lasttime:8,underpaint:8,stillno:5,atsix:7,high:4,samering:4,thebicycle:4,glasses:4,forme:6,thread:4,idarides:7,
  bythetap:3,nolonger:3,behind:5,bluebucket:6,allafraid:6,firstname:6,nextyear:6,herboots:8,theprize:6,pronounced:8,onepage:8,mistake:8,
- tenyears:10,bycar:9,lastyear:9,herfather:9,wellridden:9,thefold:9,whichdrawer:9,undercup:9,themirror:9,stillseven:10}
+ tenyears:10,bycar:9,lastyear:9,herfather:9,wellridden:9,thefold:9,whichdrawer:9,undercup:9,themirror:9,stillseven:10,
+ isfive:9,thedoors:9,thechair:10,stopcounting:10,thepencil:11,ofmine:11,thefirm:11,backmonday:12}
 const list:Scene[]=[
  // --- Hanneke ---------------------------------------------------------------------
  {id:'seventy',who:'hanneke',where:['morning','plan'],often:'season',weight:84,
@@ -189,6 +191,40 @@ const list:Scene[]=[
    return f&&(o.where==='letter'||here(o,'valentin'))?{facts:[f],h:first(m,o),then:f}:undefined}},
  {id:'thefold',who:'philippa',where:['letter','arrive','evening'],often:'once',weight:88,
   find:(m,o)=>{const s=said(m,'note')[0];return s&&years(o,s)>4?{facts:[s],h:first(m,o),num:{years:years(o,s)}}:undefined}},
+ // --- Winter, with a year behind it --------------------------------------------------------------
+ // Poles for each round, this year and last. A few more or less are the same.
+ {id:'poles',who:'hanneke',where:['winter'],often:'season',weight:78,
+  find:(m,o)=>{
+   const s=season(o),of=(s:number)=>rounds(m,{from:stamp(s,0),to:stamp(s,51)}).filter(r=>r.cls!=='ride'&&r.cls!=='combined'),a=of(s-1),b=of(s),down=(l:Round[])=>l.reduce((n,r)=>n+(r.rails?.length??0),0),x=down(a),y=down(b);if(a.length<8||b.length<8||x<2||y<2)return
+   const d=y/b.length-x/a.length;return {facts:[a.at(-1)!,b.at(-1)!],h:first(m,o),num:{starts:b.length,down:y,starts0:a.length,down0:x},only:[d<-.12?0:d>.12?1:2]}
+  }},
+ {id:'midnight',who:'tomek',where:['winter'],often:'season',weight:77,
+  find:(m,o)=>{const h=o.horses.map(q=>q.h).filter(h=>horse(m,h)&&firstStart(m,h)&&years(o,firstStart(m,h)!)>0).sort((a,b)=>firstStart(m,a)!.at-firstStart(m,b)!.at)[0];return h===undefined?undefined:{facts:[firstStart(m,h)!],h}}},
+ {id:'twocolumns',who:'luana',where:['winter'],often:'season',weight:79,after:'onenil',
+  find:(m,o)=>{
+   const s=season(o),of=(s:number)=>meetings(m,'luana',stamp(s,0),stamp(s,51)),a=of(s-1),b=of(s),x=score(a),y=score(b);if(x.you+x.they<2||y.you+y.they<2)return
+   return {facts:[a.at(-1)!.fact,b.at(-1)!.fact],h:first(m,o),num:{you:y.you,they:y.they,you0:x.you,they0:x.they},only:[y.you>y.they?0:y.you<y.they?1:2]}
+  }},
+ // --- Years nine to twelve -------------------------------------------------------------------------
+ // Nattergal was seventeen when you came, so a horse of five needs twelve more.
+ {id:'isfive',who:'halvard',where:['arrive','evening'],often:'once',weight:84,after:'buckets apple',
+  find:(m,o)=>{const q=met(m,'halvard');return q&&here(o,'halvard')?{facts:[q.fact],h:first(m,o),num:{age:ages.halvard+season(o),sum:ages.halvard+season(o)+12}}:undefined}},
+ {id:'thedoors',who:'philippa',where:['letter','arrive','evening'],often:'once',weight:84,
+  find:(m,o)=>{const s=said(m,'note')[0];return s&&{facts:[s],h:first(m,o)}}},
+ {id:'thechair',who:'hanneke',where:['walk'],often:'once',weight:88,
+  find:(m,o)=>{const f=rounds(m)[0],q=hard(o);return f&&q&&!o.cls!.stage?{facts:[f],h:o.h,num:{n:q.n}}:undefined}},
+ {id:'stopcounting',who:'luana',where:['evening','arrive'],often:'once',weight:86,after:'onenil',
+  find:(m,o)=>{const l=meetings(m,'luana'),s=score(l);return l.length>9&&s.you&&s.they&&here(o,'luana')?{facts:[l[0].fact,l.at(-1)!.fact],h:first(m,o),then:l[0].fact,score:[s.you,s.they]}:undefined}},
+ {id:'thepencil',who:'hanneke',where:['winter','morning'],often:'once',weight:92,
+  find:(m,o)=>{const l=rounds(m);return l.length>99?{facts:[l[0],l.at(-1)!],h:first(m,o),num:{count:l.length}}:undefined}},
+ // Those that are still here, and those that went to the field and not to somebody.
+ {id:'ofmine',who:'tomek',where:['morning','plan'],often:'once',weight:89,
+  find:(m,o)=>{
+   const mine=Object.keys(m.horses).map(Number).filter(h=>h>0&&firstStart(m,h)),near=mine.filter(h=>{const t=left(m,h);return !t||t.what==='retired'});return mine.length>2&&near.length>1?{facts:[firstStart(m,near[0])!],h:near[0],num:{count:mine.length,old:near.length}}:undefined}},
+ {id:'thefirm',who:'valentin',where:['letter','arrive','evening'],often:'once',weight:85,
+  find:(m,o)=>{const q=met(m,'valentin');return q&&(o.where==='letter'||here(o,'valentin'))?{facts:[q.fact],h:first(m,o)}:undefined}},
+ {id:'backmonday',who:'tomek',where:['morning'],often:'once',weight:88,
+  find:(m,o)=>{const f=rounds(m)[0];return f&&o.horses.length?{facts:[f],h:first(m,o)}:undefined}}
 ]
 export const later:Scene[]=list.map(s=>from[s.id]?{...s,find:(m,o)=>season(o)<from[s.id]?undefined:s.find(m,o)}:s)
 export type {Round}

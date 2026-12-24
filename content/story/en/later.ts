@@ -525,5 +525,121 @@ export const later:Texts={
   {lines:[
    'I’ve had George’s note in this coat for {years} years. It went to the cleaner’s on Friday.',
    see('She shows you a small white ball of paper.'),
-   'I found I didn’t have to look anything up.']}]
+   'I found I didn’t have to look anything up.']}],
+ // --- Winter, with a year behind it -----------------------------------------------------------
+ poles:[
+  {lines:[
+   see('Hanneke has two sheets of paper in front of her, one for each year.'),
+   '{Starts} rounds and {down} poles. Last year it was {starts0} and {down0}.',
+   'That is fewer. I looked for a mistake in it, and there is none.']},
+  {lines:[
+   'Last year {down0} poles fell in {starts0} rounds. This year {down} in {starts}.',
+   see('She moves the sheet across the table until it lies in front of you.'),
+   'I do not say anything about it. I only do not like to be alone with it.']},
+  {lines:[
+   'This year {down} poles in {starts} rounds, last year {down0} in {starts0}.',
+   'So we have worked for a year and stand in the same place.',
+   'The others have worked as well. In the same place is not nothing.']}],
+ midnight:[
+  {lines:[
+   'At home they say that on Christmas Eve, at midnight, the animals can talk.',
+   'Last year I went to bed. This year I stayed. {Call} looked at me until ten past.',
+   see('He is sweeping the aisle, which is clean.'),
+   '{He} just doesn’t want to be the first.']},
+  {lines:[
+   'On Christmas Eve at midnight the animals talk. So at home nobody goes to the stable then.',
+   'You might hear something about yourself.',
+   see('{Horse} breathes into his collar.'),
+   'I went. It was all right. It was mostly about oats.']}],
+ twocolumns:[
+  {lines:[
+   see('A card from Luana, with a horse in a red hat. On the back are two columns.'),
+   'You {you}, me {they}. Last year it was {you0} and {they0}.',
+   'I’ve asked for a recount. Happy Christmas.']},
+  {lines:[
+   see('A card from Luana, with a horse in a red hat. She has glued a paper star over one corner.'),
+   'Me {they}, you {you}. Last year {they0} and {you0}. I’m only mentioning it because it’s Christmas.',
+   see('Under the star it says: “Come and get it back.”')]},
+  {lines:[
+   see('A card from Luana, with a horse in a red hat. The numbers on it have been crossed out twice.'),
+   '{You} each. I’ve counted three times, and my mother has counted too.',
+   'She says we should simply marry the horses.']}],
+ // --- Years nine to twelve -----------------------------------------------------------------------
+ isfive:[
+  {lines:[
+   see('Halvard is leading a brown horse that wants to be everywhere at once.'),
+   'He’s five. When he’s as old as Nattergal was when you came, I’ll be {sum}.',
+   'I did that sum twice. Then I bought him.']},
+  {lines:[
+   'I’ve got a five-year-old again. Yesterday he was afraid of a cup.',
+   'I’m {age}. I ought to know better.',
+   see('He takes the cup out of his coat pocket. It has a dent in it.'),
+   'We practise in the evenings.']}],
+ thedoors:[
+  {lines:[
+   'I’ve had the stable doors at home painted. Green. It took a week.',
+   'The man asked what to do about the writing. George’s, on every door.',
+   'I told him to paint round it.']},
+  {lines:[
+   'There’s a young man who wants to buy my boxes. He means the building.',
+   'I showed him the doors, and he said that the writing would come off with a sander.',
+   see('Philippa folds the start list, once and exactly.'),
+   'He was back on the road in four minutes.']}],
+ thechair:[
+  {lines:[
+   see('Hanneke sits down at number {n}. She has brought a folding chair, and nobody has seen her carry it.'),
+   'I walk as far as here. You walk the rest and come back and tell me.',
+   'If it is right, I nod. If it is wrong, I stand up.']},
+  {lines:[
+   'From the chair I see what I never saw while walking. They all look down at number {n}.',
+   see('She sits with her back very straight, as if the chair were moving.'),
+   'I should have sat down twenty years ago.']}],
+ stopcounting:[
+  {lines:[
+   see('Luana shows you her forearm. {You} to {they}, in biro, half washed off.'),
+   'I’ve been counting us since {place}. I’m stopping now.',
+   'I noticed that I hope you’ll go clear. That ruins the whole sum.']},
+  {lines:[
+   'It’s {you} to {they}. I’m handing it over to you, I haven’t got room in the lorry.',
+   see('It is a school notebook. On the first page it says {place}, in a very young hand.'),
+   'Don’t show it to anybody. I was cheating in the first year.']}],
+ thepencil:[
+  {lines:[
+   see('Hanneke puts a notebook on the table and her pencil on top of it. The notebook is full.'),
+   '{Count} rounds. All of them are yours.',
+   'The next one you write yourself. I look at it on Tuesdays.']},
+  {lines:[
+   'I have written down {count} rounds of yours. Yesterday I wanted to write one down and I was asleep.',
+   'So from now on you do it. The date, the horse, and what you would do differently. One line.',
+   see('The pencil has tooth marks on it. You had always thought that they were {horse}’s.')]}],
+ ofmine:[
+  {lines:[
+   'Before you I had nine. All of them were sold. I’ve got their notebooks.',
+   'With you I’ve had {count}. {Old} of them I can go and see whenever I like.',
+   see('He gets a carrot out of his pocket and breaks it into {old}.'),
+   'So I go.']},
+  {lines:[
+   'My mother asks on the telephone what I’ve got to show for it all.',
+   'I said: {old}. I said they’re standing by the fence.',
+   see('Tomek counts them once more from where he is standing. It still comes out right.')]}],
+ thefirm:[
+  {lines:[
+   'My father wants to stop working. He asked me whether I want the firm.',
+   'I said that I ride at six in the morning. He said: I know. I hear the gate.',
+   see('Valentin looks at his gloves.'),
+   'He has heard it for twenty-five years, and never said so.']},
+  {lines:[
+   'I have been to see the valves. I am a partner now, on Thursdays.',
+   'A man there has worked for us for forty years. He asked me what {horse} is like to ride. He has read all your lists.',
+   'Nobody in the building had ever asked me about a horse.']}],
+ backmonday:[
+  {lines:[
+   see('A note is hanging on the door of the feed room. “Back on Monday.” It is Tomek’s writing.'),
+   see('It says who gets what, and when, and who has to be spoken to. The note has four pages.'),
+   see('At the bottom it says: “Tell {call} where I am. {He} doesn’t need to know why.”')]},
+  {lines:[
+   'I was away for three days. The first time since I’ve been with you.',
+   'There was a sea. It’s big. Nobody has to muck it out.',
+   see('{Horse} has turned round in the box and is looking at the wall.'),
+   '{He}’ll be cross until Wednesday. I like that.']}]
 }

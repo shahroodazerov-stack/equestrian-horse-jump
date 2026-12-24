@@ -4,8 +4,12 @@
 import type {HorseRecord} from '../../content/horse'
 import type {Kept} from './record'
 type Yard={seed:number,week:number,horses:(Kept&{plan:number})[],works:Record<string,number>,yard?:unknown}
+type Asks={season:number,cash:number,state?:Yard}
 export const hooks:{
  record?:(y:Yard,h:Kept)=>HorseRecord                         // for a horse that has none yet
  week?:(y:Yard,season:number,away:readonly number[])=>void     // the week is over, before the next one begins
  barred?:(y:Yard,h:Kept,season:number)=>string                 // why a horse has to stay at home, as a sentence
+ // The best young horse in the field that somebody might ask for, and its sale.
+ sought?:(c:Asks)=>{id:number,name:string,n:number}|undefined
+ sold?:(c:Asks,id:number,price:number)=>boolean
 }={}
