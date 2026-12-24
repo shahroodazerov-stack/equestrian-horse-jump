@@ -43,7 +43,7 @@ struct Event{float tick,type,index,value,limb,plane,u,v,cause,side,report,spare;
 struct Input{float tick,steer,pace,stride,collection,lateral;uint32_t actions,assist;float specialty;};
 struct Foot{float x,y,z,flex;};
 // One fence, as the page shows it. The order is that of reportNames in core.ts.
-struct Report{float index,call,off,cause,forward,up,takeOff,landing,peak,top,fore,hind,impulsion,balance,landed,aid,strides,saved;};
+struct Report{float index,call,off,cause,forward,up,takeOff,landing,peak,top,fore,hind,impulsion,balance,landed,aid,strides,saved,fold,mouth;};
 struct State{
  float tick,u,v,yaw,speed,target,gait,phase,lead,stride,rate,balance,fatigue,collect,steer,mask; //0
  float height,lift,pitch,air,focus,dist,offset,request,next,start,elapsed,penalty,refusals,status,efforts,limit; //16
@@ -56,7 +56,13 @@ struct State{
  float surface,depth;  //152, what the last hoof stood on, order of going::Surface, and how deep. -1 where nobody asked
  float slid,slider; //154, metres that a hoof has slipped over the ground so far, and which one: 0 to 3, or -1
  float flow; //156, how well he has found his rhythm over the last fences: 0 at the start, 1 when all goes by itself
- float spare[35];
+
+ // The aids of the rider and what they make of the horse, all smooth: the contact of each
+ // rein (0 lost, .5 soft, 1 hard), the leg, his weight (-1 behind the movement, 1 before
+ // it), then the horse: collected, on the forehand, hanging to a side, against the hand,
+ // and how well the last leg aid met the stride.
+ float reinL,reinR,leg,weight,frame,forehand,hang,against,beat; //157
+ float spare[26]; //166
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -107,9 +113,13 @@ struct World{
  float cut;                    // the depth of the fence he is over, where he jumps it
  float fromOn[4];              // height of the ground under each foot when he landed
  float over[4];                // how much of the clearance over a step each foot on its way takes, see Swing
+ float drive,dull,tapped,holds;       // what the leg aids have built up, how deaf they made him, seconds since the last,
+                               // and the hand as his pace feels it, slower than his balance
+ float took,holding,crooked;   // both reins together, how long they have been held, and the side he is born with
+ float sat,sinceSeat,ahead,behind,heavyFore,heavyHind; // where the rider sits, how his fold failed, metres the legs hang for it
  float shun,slow;              // how he turns to get round a thing by himself, and the pace at which he still can
 };
-static_assert(sizeof(State)==192*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==72);
+static_assert(sizeof(State)==192*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==80);
 static World world,copybuf;static World& w=world;static State& s=world.s;
 static Gate gates[64],loadbuf[64];static int n;
 // A corner in the country: a point on one flag, -1 on the right one and 1 on the left one, and
@@ -404,7 +414,9 @@ float worth(float early){
  return late*(1-.55f*ease(0,1,(early-tune.aidHold)/tune.aidFade));
 }
 int eyeLevel(){return input.assist%3;}
-bool helps(int bit){return (input.assist/3)>>bit&1;} // 0 take-off, 1 balance, 2 seat
+// 0 take-off and leg, 1 balance and hand, 2 seat and fold. What the game rides itself it rides
+// well, not perfectly.
+bool helps(int bit){return (input.assist/3)>>bit&1;}
 
 // ---- The rider -----------------------------------------------------------
 float sign(float x){return x<0?-1:1;}
@@ -554,7 +566,10 @@ void launch(int i,float off,float align,float will,int why){
  a.foldF+=tuck+folds;a.foldH+=tuck+folds;
  const float air=mix(tune.marginLow,tune.marginHigh,own)+tune.flowAir*s.flow+hump(g);
  const float half=1-tune.halfHeart*ease(.28f,0,will);
- const float can=thrust()*half*a.worth+vault(s.speed);
+ // Whoever folds before he goes lies on the shoulders that have to come up, and a hand that
+ // still holds keeps the head from going out.
+ w.ahead=helps(2)?.06f:clamp((w.sat-.30f)/.6f);w.behind=w.heavyFore=w.heavyHind=0;
+ const float can=thrust()*half*a.worth*(1-tune.foldEarly*w.ahead-(helps(1)?0:.05f*w.took))+vault(s.speed);
  const float least=usual(g)-.16f+.25f*own;
  w.base=s.ground;w.slope=slope();
  float need=least,extra=0;
@@ -664,11 +679,11 @@ void moment(int i,float align){
  const float plain=needs(a,i,s.spot,align,above),real=min(plain+1,needs(a,i,s.spot+then,align,above));
  const float high=max(usual(g),mix(plain,real,.4f))/max(.1f,thrust()*a.worth+vault(s.speed));
  const Doubt d=doubts(g,high,then,align);
- const float will=boldness(asked)-d.sum;
+ const float will=boldness(asked)-d.sum-(helps(2)?0:.12f*clamp((w.sat-.30f)/.6f));
  s.will=will;s.doubt=d.sum;
  if(wait){
   // One more whole stride. An aid now makes a hot horse rush and leaves a cold one unmoved.
-  if(asked>0){w.rush=asked*w.t.temper;w.asked+=.35f*(1-w.t.temper);}
+  if(asked>0){w.rush=asked*w.t.temper*(helps(0)?1:.25f);w.asked+=.35f*(1-w.t.temper);}
   if(!trot)w.size=last?w.size*ends:longer;
   // To get past it he has to begin early. For a stop he can wait.
   if(will<-.05f&&(last||room(g,align))){
@@ -723,11 +738,13 @@ Foot flying(int i,float t){
   // At the first contact the leg is long. The leading one still reaches.
   const float hang=a.receive-shoulder*sinf(a.tail);
   f.y=y+shoulder*sinf(p)+a.foldF*fold-open*(hang-.13f*(1-first));
+  f.y-=w.heavyFore*fold;
   f.z=side*(beside(i)+.018f*fold);f.flex=1.9f*fold*clamp(a.foldF/.8f)+.18f*(1-first)*open;
  }else{
   const float fold=hindFold(a,t)/max(.1f,a.foldH),back=ease(a.total-.14f,a.total+.10f,t);
   f.x=mix(-1.20f,hindFolded+.05f-.10f*left,ease(a.push,a.push+.22f,t))+.30f*back;
   f.y=y-croup*sinf(p)+a.foldH*fold+(.02f-.04f*left)*fold;
+  f.y-=w.heavyHind*fold;
   f.z=side*(beside(i)+.03f*fold);f.flex=1.1f*fold;
  }
  return f;
@@ -1040,6 +1057,18 @@ void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,floa
  }
 }
 
+// The rider over the fence. He folds as the forehand comes up, gives both reins, and sits
+// up again as it goes down. Who is left behind hangs on the mouth and the hind legs drop.
+void fold(){
+ const bool own=!helps(2),rein=!helps(1);const float x=s.air;Report&r=w.report[w.slot];
+ const float right=.8f*ease(.02f,.34f,x)*(1-ease(.66f,.98f,x)),took=rein?w.took:0;
+ if(x<.72f)w.behind=min(1.f,w.behind+dt*max(0.f,right-w.sat-.20f)/(.27f*w.a.total));
+ const float mouth=clamp(max(took*ease(0,.15f,x),.55f*w.behind-.08f)),soon=x>.35f&&x<.9f?max(0.f,-w.sat-.1f):0;
+ const bool with=own&&w.behind<.12f&&w.ahead<.12f&&took<.12f;
+ w.heavyHind=follow(w.heavyHind,with?-tune.foldRight:tune.foldLate*w.behind+.13f*soon,1.1f);
+ w.heavyFore=follow(w.heavyFore,with?-tune.foldRight:.12f*took+.05f*w.behind+.05f*w.ahead,1.1f);
+ r.mouth=max(r.mouth,mouth);r.fold=w.ahead>w.behind?w.ahead:-w.behind;
+}
 struct Bob{float height,pitch;};
 // The trunk over one stride, and how it sinks before a fence.
 Bob bob(float phase){
@@ -1119,6 +1148,8 @@ ABI int sim_load_course(int len,int version){
  s.seat=s.will=1;s.lookAt=s.left=s.surface=s.slider=-1;w.slipFoot=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
  if(placed){tread(s.u,s.v,1);w.grip=w.toGrip;w.deep=w.toDeep;}
  s.grip=w.grip;
+ {const float x=7.13f*w.t.power+5.37f*w.t.care+3.71f*w.t.temper+2.93f*w.t.scope,part=x-floorf(x);w.crooked=tune.crooked*(part<.5f?-1:1)*(.35f+1.3f*fabsf(part-.5f));}
+ s.reinL=s.reinR=.42f;s.frame=.4f;w.tapped=9;w.sinceSeat=9;
  w.slow=99;w.size=w.quick=1;w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
  for(int i=0;i<n;i++){
   const Gate&g=gates[i];spreads[i]=g.depth;
@@ -1210,15 +1241,74 @@ float around(float turn){
  w.shun=follow(w.shun,goes,9);
  return turn+w.shun;
 }
+// The leg. He takes it when a hind foot is on its way forward: a tap just before they
+// land drives him on, anywhere else it says little, and a leg that never lets go or
+// nags says less every time.
+constexpr float legEarly=.17f; // seconds before the hind feet come under
+void legs(bool tap){
+ const float calm=1.35f-.6f*w.t.temper;
+ w.drive=max(0.f,w.drive*(1-dt*tune.legFades*calm));w.dull=max(0.f,w.dull-.16f*dt);w.tapped+=dt;
+ s.leg=follow(s.leg,0,2.2f);
+ if(!tap||helps(0))return;
+ const float half=s.gait==2?.5f:1,to=(half-fmodf(s.phase,half))/max(.6f,s.rate),from=fmodf(s.phase,half)/max(.6f,s.rate);
+ const float miss=min(fabsf(to-legEarly),from+legEarly),nags=ease(.75f,.45f,w.tapped*max(1.f,s.rate)/half*1.f);
+ s.beat=s.air>=0?0:(1-.85f*ease(.065f,.22f,miss))*(1-.6f*nags);
+ w.drive+=(1-w.drive)*tune.legTap*s.beat*(1-.7f*w.dull)*firm();
+ w.dull=clamp(w.dull+.05f+.16f*(1-s.beat));
+ // What the leg sends forward stays in him when a hand is there that catches it.
+ if(s.gait>=3)s.imp+=(1-s.imp)*tune.legFills*s.beat*(1-.7f*w.dull)*(.45f+.9f*min(.6f,s.collect))*(1-.6f*s.against)*firm()*(1-.5f*sq(1-s.tank));
+ s.leg=1;w.tapped=0;
+}
+// Where he sits. His body is behind the horse's: it goes up without him and comes down
+// before him.
+void weight(){
+ float to=clamp(input.lateral,-1,1);
+ if(helps(2)){
+  if(s.air>=0)to=.72f*ease(.04f,.36f,s.air)*(1-ease(.64f,1.f,s.air));
+  else if(w.sinceSeat<.5f)to=min(to,-.35f);
+ }
+ if(s.down>0)to=0;
+ w.sat=follow(w.sat,to,6.5f);s.weight=follow(s.weight,w.sat,9);
+ w.sinceSeat=s.air>=0?0:w.sinceSeat+dt;
+}
+// The hand. It takes and gives. Held on, he leans against it, and in the end he pulls.
+void reins(){
+ const bool own=!helps(1);
+ const float take=own?clamp(input.collection):0,apart=own?clamp(input.stride,-1,1):0;
+ const bool held=w.took>.35f;
+ w.took=follow(w.took,take,take>w.took?7.f:9.f);
+ // A half-halt is worth something at the moment it is let go: he sits down behind.
+ if(held&&w.took<=.35f&&w.holding>.12f&&s.air<0&&s.gait>=3)s.balance+=tune.gives*(1-s.balance)*ease(.12f,.3f,w.holding)*(1-ease(.15f,.6f,s.against));
+ w.holding=w.took>.35f?w.holding+dt:max(0.f,w.holding-2.6f*dt);
+ const float push=w.took>.35f?tune.against*(w.took-.15f)*ease(.40f,.95f,w.holding)*(1.35f-.7f*w.t.trust+.4f*s.heat*w.t.temper):-1.25f;
+ s.against=clamp(s.against+dt*push);
+ // What he feels in each hand: the soft weight of the bit, the squeeze, and his own neck.
+ const float leans=.22f*ease(.8f,.4f,s.balance)+.30f*s.against+.25f*s.heat*w.t.temper,slack=clamp(max(0.f,w.sat)*(s.air>=0?1.f:.55f)),soft=.42f*(1-.9f*slack);
+ const float turn=.22f*s.steer+.4f*apart,both=own?w.took:.8f*s.collect;
+ s.reinL=follow(s.reinL,clamp(soft+(leans+.5f*both)*(1-.8f*slack)-turn),6);
+ s.reinR=follow(s.reinR,clamp(soft+(leans+.5f*both)*(1-.8f*slack)+turn),6);
+}
 void ride(){
  const bool xc=s.mode==2,riderless=s.down>0;
  const float hold=riderless?0:firm();
  float collection=clamp(input.collection),pace=clamp(input.pace,-1,1),wanted=clamp(input.steer,-1,1);
  // Sits up for the rider, but later and less than a good one would.
+ if(helps(0))s.leg=follow(s.leg,.7f*max(0.f,s.pace),4);
  if(helps(1)&&s.gait>=3)collection=max(collection,.55f*max(ease(.25f,.6f,fabsf(s.turn)),.8f*ease(.75f,.5f,s.balance)));
- s.collect=follow(s.collect,collection*hold,1.6f);
- s.pace=follow(s.pace,pace>0?pace*hold:pace,1.8f);
- w.lengthen=follow(w.lengthen,clamp(input.stride,-1,1)*hold,1.8f);
+ const bool legs=!helps(0),hands=!helps(1);
+ const float before=max(0.f,w.sat),deep=max(0.f,-w.sat);
+ if(hands){
+  // A squeeze that is let go again works better than any hand that is held, and with a
+  // deep seat behind it better still.
+  collection=tune.takes*w.took*(1-.85f*s.against)*(1+.25f*deep)*(1-.5f*before);
+  s.collect=follow(s.collect,min(1.f,collection)*hold,collection>s.collect?3.4f:1.3f);
+ }else s.collect=follow(s.collect,.9f*collection*hold,1.6f);
+ if(legs)s.pace=follow(s.pace,min(1.f,w.drive)*hold-.25f*deep,1.1f);
+ else s.pace=follow(s.pace,pace>0?.92f*pace*hold:pace,1.8f);
+ w.holds=hands?follow(w.holds,s.collect,.7f):s.collect; // a half-halt that is let go again leaves the pace as it was
+ // His weight goes before the horse and the stride opens, or behind and it comes back.
+ const float open=(hands?0:clamp(input.stride,-1,1))+(s.air<0?w.sat:0);
+ w.lengthen=follow(w.lengthen,clamp(open,-1,1)*hold,1.8f);
  // A hot horse pulls through the hand, and takes the pace he likes.
  const float pull=s.heat*w.t.temper,leg=max(0.f,s.pace),hand=s.collect*(1-tune.heatDeaf*pull);
  const float build=1+tune.strideTrait*(w.t.stride-.5f);
@@ -1231,7 +1321,7 @@ void ride(){
   if(!xc&&(fabsf(ahead)>38||fabsf(beyond)>53))wanted=sign(sinf(atan2f(-s.u,-s.v)-s.yaw));
  }
  float speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.target)]*build;
- speed*=1+tune.flowPace*s.flow*leg+tune.paceLeg*s.pace-tune.paceHand*hand+.5f*tune.lengthen*w.lengthen;
+ speed*=1+tune.flowPace*s.flow*leg+tune.paceLeg*s.pace-tune.paceHand*w.holds*(1-tune.heatDeaf*pull)+.5f*tune.lengthen*w.lengthen+tune.seatPace*w.sat;
  if(s.target>=3){
   speed*=1+tune.landFast*(1-s.balance)-.05f*w.deep+tune.heatPull*pull+.10f*w.rush;
   // He looks and backs off. The rider's leg takes that away again.
@@ -1278,15 +1368,21 @@ void ride(){
  }
  w.narrow=follow(w.narrow,s.gait>=2&&s.speed>2?1:0,1.4f);
 
+ // Without the other rein to hold the shoulder he bends his neck and goes on outwards.
+ const float held_=hands?clamp(.30f+1.1f*s.collect+.25f*deep):1,falls=(1-held_)*fabsf(s.steer);
+ if(hands&&!riderless)wanted*=1-tune.shoulder*(1-held_);
  if(w.duck!=0){wanted=w.duck*1.5f;w.duckAt+=dt;}
  s.steer=follow(s.steer,wanted,(w.duck!=0?9:5.4f)*(1-.6f*w.recover)*(.5f+.5f*(w.duck!=0?1:hold+riderless)));
  s.turn=s.steer*min(1.21f,tune.turnGrip*(.55f+.45f*s.grip)/max(1.f,s.speed))*ease(.02,.72,s.speed);
  // Jumping aside: the shoulder goes first, then the rest of him.
- s.lat=0;
+ s.lat=-sign(s.steer)*.55f*falls*ease(3.5f,6.5f,s.speed);
+ // No horse is straight. To one side he always goes a little, more when nobody holds him
+ // and when he is tired.
+ s.turn+=w.crooked*(hands?1-.65f*min(1.f,2.5f*w.took):.2f)*(1.6f-.6f*s.tank)*ease(2.f,5.f,s.speed)*(1-min(1.f,2*fabsf(s.steer)))*(riderless?0:1);
  if(w.shyHow>0){
   w.shyAt+=dt;const float x=w.shyAt/.5f;
   if(x>=1)w.shyHow=0;
-  else{s.lat=w.shySide*w.shyHow*1.5f*wave(x)*wave(x);s.turn+=w.shySide*w.shyHow*.9f*wave(2*x);}
+  else{s.lat+=w.shySide*w.shyHow*1.5f*wave(x)*wave(x);s.turn+=w.shySide*w.shyHow*.9f*wave(2*x);}
  }
  s.turn=around(s.turn);
  s.yaw+=dt*s.turn;
@@ -1303,7 +1399,7 @@ void ride(){
  // Going downhill the weight falls forward.
  const float hill=slope();
  const float fast=xc?tune.poiseField/tune.poiseFast*max(0.f,s.speed-7.4f):max(0.f,s.speed-6.4f);
- const float poise=clamp(tune.poise+tune.poiseHand*hand-tune.poiseLeg*leg*(1-hand)-tune.poiseFast*fast-.12f*(1-s.tank)-tune.poiseHill*max(0.f,-hill)-.14f*water-.12f*pull);
+ const float poise=clamp(tune.poise+tune.poiseHand*hand-tune.poiseLeg*leg*(1-hand)-tune.poiseFast*fast-.12f*(1-s.tank)-tune.poiseHill*max(0.f,-hill)-.14f*water-.12f*pull-.12f*before+.05f*deep-.20f*s.against);
  s.balance=clamp(s.balance+dt*((tune.regain+tune.regainHand*hand)*(1-.35f*pull)*(1+tune.flowPoise*s.flow)*(poise-s.balance)-tune.turnTip*(1-.5f*tune.flowPoise*s.flow)*side*(s.lead*s.turn<-.15f?1.5f:1)-tune.wobble*wobble),.12f,1);
  s.hand=follow(s.hand,riderless?0:clamp(.22f+.45f*s.collect+.2f*(1-s.balance)+.35f*pull-.15f*leg*(1-s.collect)),2.5f);
 
@@ -1325,6 +1421,9 @@ void ride(){
   w.slide=-2;w.slipDue=clamp(.12f+1.1f*over); // for some seconds he takes care where he steps
  }
  if(!riderless)sit();
+ s.frame=follow(s.frame,clamp(.25f+.55f*s.collect+.45f*(s.imp-.45f)-.5f*s.against-.35f*max(0.f,w.lengthen)),1.2f);
+ s.forehand=follow(s.forehand,clamp(1.25f*(.84f-s.balance)+.18f*before),1.6f);
+ s.hang=follow(s.hang,clamp(w.crooked/max(.01f,tune.crooked)*.55f*(hands?1-.65f*min(1.f,2.5f*w.took):.2f)-1.2f*falls*sign(s.steer),-1,1),1.6f);
  // Bucks come one or two strides after a fence, from a fresh and heated horse.
  if(w.buckAt>0){
   w.buckAt-=dt;
@@ -1398,7 +1497,9 @@ void land(){
  w.bobFrom[1]=w.plain[1];w.bobVel[1]=a.swing*1.15f;w.bobAt=-9;w.bobSpan=.26f;
  if(w.landLead!=s.lead){s.lead=w.landLead;w.wasLead=s.lead;emit(LeadChange);}
  // What the fence took.
- s.imp=clamp(s.imp*(1-tune.spend*effort*effort));
+ // Who went with him over the fence lands on a horse that goes on as before.
+ const float with=helps(2)?.45f:1-ease(.08f,.5f,max(fabsf(r.fold),r.mouth));
+ s.imp=clamp(s.imp*(1-tune.spend*(1.25f-.6f*with)*effort*effort));s.balance+=.10f*with*(1-s.balance);
  const float fell=max(0.f,fallAt[at]),hard=clamp((fell>0?sqrtf(a.up*a.up+2*g0*fell):a.up)/3.4f),touched=clamp(-min(0.f,min(r.fore,r.hind))*5);
  s.balance=clamp(s.balance-(tune.landTip+tune.landTipDrop*(hard+clamp(g.depth/1.6f))+.15f*touched)*(1.4f-s.balance)-.5f*max(0.f,downhill[at])-tune.dropTip*fell,.12f,1);
  r.landed=s.balance;
@@ -1422,6 +1523,12 @@ void land(){
   w.wary=1;s.tank=clamp(s.tank-.04f*how);stumble(how,first,Touch);
  }else if(trip>.1f&&s.down<=0)w.wary=1,stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
  else shake(tune.seatLand*(1.1f-s.balance)*(.4f+.6f*hard)*(1.3f-s.seat),Balance,0);
+ // Still folded as the forefeet land, he falls onto the neck. And the horse remembers a hand
+ // that caught him in the mouth.
+ const float over=helps(2)?0:max(0.f,w.sat-.32f);
+ if(over>0){shake(tune.seatFold*over,Rider,0);s.balance=max(.12f,s.balance-.16f*over);}
+ if(r.mouth>.22f){s.trust=max(0.f,s.trust-.035f*r.mouth);s.against=max(s.against,.7f*r.mouth);upset(1-.45f*r.mouth);}
+ if(w.behind>.5f)shake(tune.seatFold*.5f*w.behind,Rider,0);
  // Down a step the rider has to sit back. Who holds him together does.
  if(fell>.3f)shake(tune.seatDrop*fell*(1.15f-.8f*s.collect),Rider,0);
  if(wade()>.1f||(s.mode==2&&(pools[0].gate==at||pools[1].gate==at))){
@@ -1445,7 +1552,7 @@ void tell(){
  const float off=fabsf(r.off);
  if(gap<0)upset(.75f);
  else if(off>.55f||r.landed<.42f)upset(off>.9f?.6f:.85f);
- else s.flow+=(1-s.flow)*(.20f+.16f*ease(.35f,.12f,off));
+ else s.flow+=(1-s.flow)*(.20f+.16f*ease(.35f,.12f,off)+(!helps(2)&&fabsf(r.fold)<.15f&&r.mouth<.15f?.08f:0));
  emit(Jumped,r.index,good,-1,-1,0,0,r.cause,0,w.slot);
  w.jumped=0;w.slot^=1;
 }
@@ -1461,6 +1568,7 @@ ABI int sim_step(){
  if(buttons&4)s.target=0;
  if(buttons&8)w.asked=0,w.prompted=0;else if(w.asked>=0){w.asked+=dt;if(w.asked>1.25f)w.asked=-1;}
  if(buttons&16)s.change=1;
+ legs(buttons&8);weight();reins();
  w.backing=(buttons&64)&&s.gait==0&&s.target==0;
  w.finding=max(0.f,w.finding-1.3f*dt); // he finds his feet before he picks up speed again
  w.recover=w.recover>0?max(0.f,w.recover-3.2f*dt):0;w.wait=max(0.f,w.wait-dt);
@@ -1622,6 +1730,7 @@ ABI int sim_step(){
  if(s.air>=0){
   s.air=min(1.f,w.time/w.a.total); // the last tick runs on to its end, so nothing is cut off
   s.lift=w.base+w.slope*w.travelled+loft(w.a,w.time)-s.ground;
+  fold();
   if(fallAt[w.active]>-.1f)s.lift=max(0.f,s.lift); // coming up a step he is lower than he stands up there
   s.rise=climb(w.a,w.time)+w.slope*s.speed;s.pitch=tilt(w.a,w.time);
   s.height=s.lift;

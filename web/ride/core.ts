@@ -57,12 +57,13 @@ export function felt(h:Ridden){
  const over=(k:keyof Training)=>(h[k]??50)-50,strong=over('strength'),supple=over('suppleness'),kind=over('rideability'),taught=over('technique')
  return [h.power+.24*strong,h.scope+.12*taught+.12*supple,h.care+.16*taught,h.courage,h.temper-.2*kind,h.stamina+.24*strong,h.stride+.1*supple,h.trust+.12*kind].map(share)
 }
-const wordsPerEvent=12,wordsPerReport=18
+const wordsPerEvent=12
 const reader=new TextDecoder()
 export class Core{
  version:number
  state:Float32Array
  knobs:Knob[]
+ private words:number // of a report
  private a:any;private mem:ArrayBuffer
  private input:Float32Array;private buttons:Uint32Array;private events:Float32Array;private reports:Float32Array;private values:Float32Array
  constructor(wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
@@ -73,7 +74,8 @@ export class Core{
   this.input=new Float32Array(this.mem,a.sim_input(),9)
   this.buttons=new Uint32Array(this.mem,a.sim_input(),9)
   this.events=new Float32Array(this.mem,a.sim_read_events(),24*wordsPerEvent)
-  this.reports=new Float32Array(this.mem,a.sim_reports(),2*wordsPerReport)
+  this.words=this.version>=25?20:18
+  this.reports=new Float32Array(this.mem,a.sim_reports(),2*this.words)
   this.values=new Float32Array(this.mem,a.sim_knobs(),a.sim_knob_count())
   const bytes=new Uint8Array(this.mem),from=a.sim_knob_text()
   const text=reader.decode(bytes.slice(from,bytes.indexOf(0,from)))
@@ -121,8 +123,8 @@ export class Core{
   }
  }
  private report(slot:number):Jump{
-  const r=this.reports.subarray(slot*wordsPerReport)
-  return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17]}
+  const r=this.reports.subarray(slot*this.words)
+  return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17],...(this.version>=25?{fold:r[18],mouth:r[19]}:{})}
  }
  // Surface, grip and depth at one place, for the test. Only after a load with wet or passes.
  groundAt(u:number,v:number,wet:number,passes:number){

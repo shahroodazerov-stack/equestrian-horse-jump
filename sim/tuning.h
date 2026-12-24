@@ -52,6 +52,19 @@ X(flowPower,    .02f,  "share", "and jumps with more power") \
 X(flowPace,     .035f, "share", "and has another gear when the leg asks for it") \
 X(flowAir,      .012f, "m",     "and leaves more air over the rail") \
 X(flowSpring,   .30f,  "share", "and his canter shows it") \
+X(legTap,       .62f,  "share", "each leg aid in the beat gives more") \
+X(legFades,     .42f,  "1/s",   "he forgets the leg sooner, so it takes more of them") \
+X(legFills,     .17f,  "share", "a leg aid in the beat, caught by the hand, fills him more") \
+X(gives,        .22f,  "share", "a half-halt that is let go in time gives him more balance") \
+X(takes,        1.55f, "",      "a squeeze of the hand does more") \
+X(against,      1.9f,  "1/s",   "he goes against a hand that holds sooner") \
+X(seatPace,     .075f, "share", "the rider's weight changes the pace more") \
+X(shoulder,     .46f,  "share", "without the outside rein his turns get wider") \
+X(crooked,      .050f, "1/s",   "horses hang more to one side") \
+X(foldEarly,    .09f,  "share", "folding before the take-off costs more height") \
+X(foldLate,     .14f,  "m",     "a rider who is left behind makes the hind legs hang lower") \
+X(foldRight,    .025f, "m",     "a rider who goes with him gives more room over the rail") \
+X(seatFold,     .55f,  "share", "still folded at the landing he comes off more easily") \
 X(poiseField,   .11f,  "s/m",   "a gallop in the country strings him out more") \
 X(poiseHill,    1.1f,  "",      "going downhill tips him on his forehand more") \
 X(trip,         1.0f,  "",      "he stumbles more often and worse") \
