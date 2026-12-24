@@ -134,4 +134,4 @@ def main():
         me.page_setup.orientation='landscape';me.page_setup.paperSize=9;me.page_setup.fitToWidth=1;me.page_setup.fitToHeight=0;me.sheet_properties.pageSetUpPr.fitToPage=True
         f=out/f'{number} {name}.xlsx';book.save(f);print(f.name,{t[0]:len(t[1]) for t in tabs})
 WHOFILE={'caller':'fergal','expert':'isolde','ring':'announcer'}
-main()
+if __name__=='__main__':main()
