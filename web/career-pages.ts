@@ -317,7 +317,7 @@ export function careerPages(h:Host){
   back='home';h.page('career','home');tab=0;redraw=evening
   const m2=memory(),cs=classes(s),big=cs.filter((_,i)=>v.done[i]).reverse().find(k=>greatOf({cls:k.kind,place:s.place,level:s.level})),quiet=greatDay(c,m2,'drive',big,big?v.done[cs.indexOf(big)]!.horse:0)
   drawUp();const e=homecoming(c,m2),q=happens('after'),scene=q?oddBox(q):K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')),voice=scene||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),sums=!quiet.less('sums')
-  const rows=cs.flatMap((k,i)=>{const d=v.done[i];return d?[row([say(days[k.day]),`${say(k.name)}, ${m(k.tall)}`,`<b>${d.place?ordinal(d.place):tr`Out`}</b> ${tr`of ${d.rows.length}`}`,sums&&d.prize?money(d.prize):''],false,'c-sheet'+i)]:[]})
+  const rows=cs.flatMap((k,i)=>{const d=v.done[i];return d?[row([say(days[k.day]),`${say(k.name)}, ${m(k.tall)}`,d.place?`<b>${ordinal(d.place)}</b> ${tr`of ${d.rows.length}`}`:`<b>${tr`Out`}</b>`,sums&&d.prize?money(d.prize):''],false,'c-sheet'+i)]:[]})
   const n=e.next,at=n&&places[n.place],next=n&&at?`<div class="nextshow"><img alt="" src="./venues/${photo(n.place)}.webp"><span class="name"><b>${at.city}</b><small>${fl(at.flag)}${n.cls?`${kinds[n.cls]}${n.tall?' '+m(n.tall):''}`:lv(showOf(c.season,n.show)!)}</small></span><span class="when"><b>${tr`Week ${n.week}`}</b><small>${n.dates}</small></span></div>`:''
   frame(places[s.place].city,tr`${say(days[cs.at(-1)!.day])} evening · week ${s.week}`,`<div class="duo"><section>${voice}${rows.length?`<table class="ledger lasts">${rows.join('')}</table>`:`<p>${tr`No class ridden.`}</p>`}${sums?shift(false):''}</section><section>${next}${aims('after',['season'])}${foe()}</section></div>`,
    primary('c-leave',y.week>=closing?tr`Finish the season`:tr`Home`),photo(s.place),'show',false)
@@ -542,7 +542,7 @@ export function careerPages(h:Host){
   }else if(n<4){
    const t=(['gold','silver','bronze'] as Tour[])[n-1],q=series[t],rows=K.tourTable(y,t)
    note=`${say(q.about)}. The best ${q.best} results count. The first ${q.places} ride the final in ${places[calendar(c.season).find(s=>s.legs.includes(t==='gold'?'worldFinal':t==='silver'?'silverFinal':'bronzeFinal'))!.place].city} in week ${q.final}`
-   body=rows.length?table(['>',tr`Rider`,tr`Horse`,'>'+tr`Results`,'>'+tr`Points`],rows.map((r,i)=>row([r.place,fl(K.teamOf(y,r.id))+listed(K.nameOf(y,r.id)),K.riderOf(y,r.id)?.h[0][0]??[...y.horses].sort((a,b)=>b.grade-a.grade)[0].name,r.starts,r.points],!r.id,'c-who'+r.id).replace('<tr',i===q.places?'<tr data-cut':'<tr')),q.name,'ranks'):`<p>${tr`No points have been given yet this season.`}</p>`
+   body=rows.length?table(['>',tr`Rider`,tr`Horse`,'>'+tr`Results`,'>'+tr`Points`],rows.map((r,i)=>row([r.place,fl(K.teamOf(y,r.id))+listed(K.nameOf(y,r.id)),K.riderOf(y,r.id)?.h[0][0]??[...y.horses].sort((a,b)=>b.grade-a.grade)[0].name,r.starts,r.points],!r.id,'c-who'+r.id).replace('<tr',i===q.places?'<tr data-cut':'<tr')),q.name,'ranks tours'):`<p>${tr`No points have been given yet this season.`}</p>`
    if(rider<0&&rows[0])rider=rows.find(r=>r.id)?.id??-1
   }else{
    const now=K.ranks(c),by=Object.keys(nations).map(t=>({t,four:now.filter(q=>K.teamOf(y,q.id)===t&&q.points).slice(0,4)})).filter(q=>q.four.length>3).map(q=>({...q,sum:q.four.reduce((a,b)=>a+b.points,0)})).sort((a,b)=>b.sum-a.sum)

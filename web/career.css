@@ -89,7 +89,7 @@
 .ledger td{padding:.42em .7em .42em 0;color:var(--soft)}
 .ledger td:last-child{text-align:right;padding-right:.2em}
 .ledger tr.me td:last-child{padding-right:.6em}
-.ledger tr.me td{color:var(--ink)}
+.ledger tr.me td{color:var(--white)}
 .aims td{white-space:normal}
 tr.won td{color:var(--white)}
 /* Tables */
@@ -114,7 +114,7 @@ tr.won td{color:var(--white)}
 .classes2+p,.classes2~p{margin-top:.9rem}
 .leaders .fl{margin-right:.6em}
 .mates{white-space:normal!important;color:var(--soft);font-size:.92em}
-tr.me .mates{color:var(--ink)}
+tr.me .mates{color:var(--white)}
 .career .stall+.inline{margin-top:1rem}
 .career [role=group]+p{margin-top:.8em}
 .career p .fl{margin:0 .4em 0 .15em}
@@ -201,7 +201,7 @@ tr.me .move{color:inherit}
  .trails .showrow .far:not(.when){display:none}
  .career.full .body{display:block}
  .classend .duo{grid-template-columns:minmax(0,1fr)}
- .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
+ .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.tours :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
  .career :is(td,th),.classend :is(td,th){padding-left:.42em;padding-right:.42em}
  .career .ledger td{padding:.42em .4em .42em 0;vertical-align:top}
  .career .ledger td:last-child{white-space:normal}
@@ -276,8 +276,11 @@ tr.me .move{color:inherit}
 .either>i{display:flex;align-items:center;gap:.7em;height:0;margin:.3em 0;font-size:.95em;line-height:1;color:var(--soft)}
 .either>i:before{content:'';flex:1;border-top:1px solid var(--line)}
 @media (min-width:900px) and (min-aspect-ratio:7/5){
- .athome .nextshow{aspect-ratio:16/4.2;margin-bottom:.6rem}
- .athome.full .nextshow{aspect-ratio:16/3.3}
+ .athome .nextshow{margin-bottom:.6rem}
+ .athome .nextshow>img{aspect-ratio:16/4.2}
+ .athome.full .nextshow>img,.weeksathome~.athome .nextshow>img{aspect-ratio:16/3.2}
+ /* Season and rival are one list. */
+ .athome .ridefor:has(+.foe){margin-bottom:0}.athome .ridefor:has(+.foe)>div:last-child{border-bottom:0}.athome .ridefor+.foe{margin-top:0}
  .athome.full .stall{padding-block:.12rem .18rem}
  .athome .nextshow .name b{font-size:1.7em}
  .athome .talk{margin-bottom:.9rem}
@@ -480,7 +483,7 @@ tr.me .move{color:inherit}
 .stopsofyear,.stopsofyear tbody{display:block;width:100%}
 .stopsofyear tr{display:grid;grid-template-columns:2.4rem minmax(0,15rem) minmax(0,1fr);border-top:1px solid var(--line);align-items:baseline}
 .stopsofyear .chapter{display:block;border:0}
-.stopsofyear .home td:last-child{grid-column:2/-1}
+.stopsofyear .weekoff td:last-child{grid-column:2/-1}
 .stopsofyear .chapter th{display:block;text-align:left;border:0;white-space:normal;background:none;padding:1rem 0 .3rem;font-weight:430}
 .stopsofyear tbody:first-child .chapter th{padding-top:.2rem}
 .stopsofyear .chapter b{font-size:1.3rem;font-weight:700;font-stretch:82%;line-height:1.2;color:var(--white)}
@@ -491,7 +494,7 @@ tr.me .move{color:inherit}
 .career.full .body>.yearplan{flex:none;align-items:start}
 @media (min-width:761px){.career.full .body>.yearplan{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(1.4rem,2.8vw,4rem)}.stopsofyear tr{grid-template-columns:2.4rem minmax(0,13rem) minmax(0,1fr)}.yearplan>section:last-child{position:sticky;top:0;max-height:58vh;overflow:auto;scrollbar-width:thin}}
 .stopsofyear td small{margin-left:.6rem;color:var(--soft)}
-.stopsofyear .home td{padding-block:.16rem;color:var(--soft);font-size:.94em}
+.stopsofyear .weekoff td{padding-block:.16rem;color:var(--soft);font-size:.94em}
 .stopsofyear .done td{color:var(--soft)}
 .stopsofyear .to{cursor:pointer}
 .yearplan .venue{display:block;width:100%;aspect-ratio:16/6;object-fit:cover;margin-bottom:.7rem}

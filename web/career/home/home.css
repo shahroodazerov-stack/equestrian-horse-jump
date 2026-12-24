@@ -1,6 +1,6 @@
 /* The weeks at home, beside each other on the page of the week. The white board with the
    red edge is the one that is next. */
-.weeksathome{margin:0 0 1.5rem}
+.weeksathome{margin:0 0 1.2rem}
 .weeksathome ol{display:flex;list-style:none;margin:0;padding:0;border-top:1px solid #ffffff40}
 .weeksathome li{flex:1 1 0;min-width:0}
 .weeksathome li,.weeksathome button{font-stretch:80%;line-height:1.25}
