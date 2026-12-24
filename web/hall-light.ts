@@ -1,5 +1,6 @@
 import {beamPitch,lightLevel,lampAt} from './palexpo'
 import * as T from 'three'
+import {bay,nave,sight} from './arena/palais-form'
 
 // Static incident light from the middle of the competition floor. The
 // sampler intersects the same ceiling profiles and lamp grid as the hall.
@@ -42,12 +43,11 @@ export function hallRadiance(glass:boolean,width=512){
        red+=.899*p.r;green+=.899*p.g;blue+=.899*p.b
       }
      }
-    }else if(glass&&h>18){
-     // Intersect the half ellipse (x/68)^2 + ((height-18)/18)^2 = 1.
-     const A=(x/68)**2+(y/18)**2,B=.9*y/18
-     const s=(B+Math.sqrt(B*B+.19*A))/A
-     const u=s*x/68
-     const iron=repeat(Math.acos(Math.min(1,Math.max(-1,u))),Math.PI/24)<.009||repeat(s*z,8.2)<.26
+    }else if(glass&&h>nave.eave){
+     // Meet the same vault as the roof itself: web/arena/palais-form.ts.
+     const s=sight(x,y)
+     const u=s*x/nave.half
+     const iron=repeat(Math.acos(Math.min(1,Math.max(-1,u))),Math.PI/17)<.009||repeat(s*z,bay)<.26
      const sun=Math.max(0,(12*x+32*y-14*z)/Math.sqrt(1364))
      const f=iron?.19:1.07+.93*y+6.5*sun**26
      red=f*.916;green=f;blue=f*1.113

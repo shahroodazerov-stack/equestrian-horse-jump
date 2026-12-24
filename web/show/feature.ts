@@ -50,6 +50,9 @@ function turn(){
   if(app.screen!=='replay'||app.play&&app.seekSpeed===1)speaker.step(words,app.run.s[0]);else speaker.stop()
   // He canters on after the finish, and what is left of the words goes with him to the page.
   if(over){ended=app.run.s[0];over=performance.now()}
+ }else if(over&&app.screen==='honour'){
+  // At the prize-giving one man speaks, and it is the announcer.
+  over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside)}
   const at=ended+(performance.now()-over)*.12;captions.step(words,at);speaker.step(words,at)

@@ -39,10 +39,39 @@ export const hedge=(w:number,h:number,top:Top='plain',leaf:Sprig='box',tint?:num
 })
 export const hedgeCorner=(a:number,h:number,leaf:Sprig='box')=>piece(g=>{mass(g,-.2,0,-a/2+.3,a,h,.55,0,leaf);mass(g,-a/2+.07,0,.2,a*.72,h,.55,PI/2,leaf);ball(g,-a/2+.07,h+.2,-a/2+.3,.34)})
 export const hedgeArc=(R:number,turn:number,h:number,leaf:Sprig='box',tint?:number)=>piece(g=>{const n=max(4,round(R*turn/.8));for(let i=0;i<n;i++){const a=-turn/2+turn*(i+.5)/n;mass(g,R*sin(a),0,-R*cos(a)+R*.35,R*turn/n+.12,h,.5,-a,leaf,tint===undefined?undefined:C(tint))}})
+// What a small tree stands in. The white box with a ball on each corner belongs to the
+// orangeries of Versailles and, in green, to the hall in Paris; every other place has its
+// own way of keeping a tree alive in a ring.
+const square=(g:G,m:Mat,w:number,h:number,t:number,rim=0)=>{const {k}=g;chest(k,m,0,.03,0,w,h-.03,w,t);if(rim)for(const s of [-1,1]){k.box(m,0,h,s*(w-t)/2,w+rim*2,rim*1.3,t+rim*2,{b:.006});k.box(m,s*(w-t)/2,h,0,t+rim*2,rim*1.3,w-2*t-rim,{b:.006})}k.box(M('soil',undefined,{wear:0}),0,h-.05,0,w-t,.03,w-t,{b:0});return h-.04}
+export const tub=(g:G):number=>{
+ const {k,paint,site}=g
+ switch(site){
+  case 11:caisse(g,0,0,1.15,painted(paint[1]));return .52
+  case 5:caisse(g,0,0,1.15,painted(0x31493e,{wear:.55}));return .52
+  // Aachen: zinc tubs from the town nursery. Rotterdam: a galvanised ring from the docks.
+  case 1:return stand(g,'tank')
+  case 17:{const m=M('zinc',0x9aa6ab,{rough:.42,metal:.7,wear:.55});k.turn(m,Array.from({length:13},(_,i)=>[.45+(i%2?.014:0),.02+i*.036] as P2),0,0,0,{n:20});k.turn(m,[[.47,.44],[.48,.47],[.44,.47],[.43,.40]],0,0,0,{n:20});earth(g,0,.42,0,.43);return .42}
+  // Dublin: the trough a horse drank from. Wellington: sawn coral rock.
+  case 3:return square(g,M('granite',0xa7a59c,{wear:.6,rough:.9}),.74,.46,.09)
+  case 19:return square(g,M('coral',0xe9ddc2,{wear:.45,rough:.9}),.76,.50,.10)
+  // London: lead. New York: oiled steel that has gone brown.
+  case 9:{const m=M('zinc',0x6f777c,{rough:.62,metal:.45,wear:.35}),y=square(g,m,.70,.50,.04,.018);for(let i=0;i<4;i++)k.in(0,.28,0,()=>k.bar(m,[[0,-.11],[.15,0],[0,.11],[-.15,0]],.353,.018,.014,true),{ry:i*PI/2});return y}
+  case 21:return square(g,M('rust',0x7a4a30,{rough:.85,wear:.4}),.72,.50,.02,.012)
+  case 10:return stand(g,'cask')
+  case 12:case 29:return stand(g,'clay')
+  // La Baule and Stockholm: willow, with the two ears it is carried by.
+  case 13:case 15:{const m=M('wicker',site===13?0xc9a878:0x8f6a45,{rough:.85,wear:.3});k.turn(m,[[.34,0],[.38,.03],[.45,.26],[.47,.44],[.50,.46],[.47,.485],[.43,.46],[.42,.40]],0,0,0,{n:20});for(const s of [-1,1])k.in(s*.47,.44,0,()=>k.bar(m,arc(0,0,.10,.10,0,PI,9),0,.028,.03),{ry:PI/2});earth(g,0,.40,0,.42);return .40}
+  // Hamburg: four courses of the brick the town is built of.
+  case 14:{const b=M('brick',0x9b4a38,{wear:.4});for(let j=0;j<6;j++)k.in(0,.035+j*.072,0,()=>chest(k,b,0,-.033,0,.74,.066,.74,.11),{ry:(j%2?.004:-.004)});k.box(M('soil',undefined,{wear:0}),0,.40,0,.56,.03,.56,{b:0});return .41}
+  // Miami: a cast ring in the pink of the beach houses.
+  case 20:{k.turn(M('plaster',0xf0a9a0,{rough:.7,wear:.3}),[[.30,0],[.34,.02],[.44,.42],[.46,.46],[.44,.49],[.38,.49],[.37,.42]],0,0,0,{n:22});earth(g,0,.44,0,.37);return .44}
+ }
+ return stand(g,'clay')
+}
 // Cut with string and patience: cone, spiral, balls on one stem, or a column.
 export const topiary=(kind:'cone'|'spiral'|'balls'|'column',h:number,foot:'box'|'pot'|'plinth'|'ground'='box',m?:Mat)=>piece(g=>{
- const {k,l,paint}=g,y=foot==='ground'?0:foot==='plinth'?.42:.44
- if(foot==='box')caisse(g,0,0,1,m??painted(paint[1]));if(foot==='pot'){pot(k,m??M('clay',0xbd6b41,{wear:.45,rough:.8}),0,0,.32,.46);earth(g,0,.42,0,.28)}
+ const {k,l}=g,y=foot==='ground'?0:foot==='plinth'?.42:foot==='box'?tub(g)-.02:.44
+ if(foot==='pot'){pot(k,m??M('clay',0xbd6b41,{wear:.45,rough:.8}),0,0,.32,.46);earth(g,0,.42,0,.28)}
  if(foot==='plinth'){const s=m??stone(0xe0d3b6);k.box(s,0,.05,0,.72,.10,.72,{b:.012});k.box(s,0,.23,0,.58,.30,.58,{b:.01});k.box(s,0,.40,0,.68,.05,.68,{b:.012})}
  const H=h
  if(kind==='cone'){cone(g,0,y,0,H*.24,H);return}
@@ -55,9 +84,10 @@ export const topiary=(kind:'cone'|'spiral'|'balls'|'column',h:number,foot:'box'|
  l.skin('boxT',round(150*H*H*.36),.13,on,{tint:new T.Color(1.12,1.12,1.02)});shoots(g,round(9*H),on)
 })
 type Pot='box'|'clay'|'jar'|'tank'|'cube'|'brass'|'cask'|'ground'
-const stand=(g:G,p:Pot)=>{
- const {k,paint}=g
- if(p==='box')caisse(g,0,0,1.15,painted(paint[1]));else if(p==='clay'){pot(k,M('clay',0xbd6b41,{wear:.45,rough:.8}),0,0,.42,.56,0,.13);earth(g,0,.52,0,.38)}
+const stand=(g:G,p:Pot):number=>{
+ const {k}=g
+ if(p==='box'||p==='cube'&&g.site!==6)return tub(g)
+ if(p==='clay'){pot(k,M('clay',0xbd6b41,{wear:.45,rough:.8}),0,0,.42,.56,0,.13);earth(g,0,.52,0,.38)}
  else if(p==='jar'){k.turn(M('plaster',0xf7f2e6,{rough:.75,wear:.45}),[[.22,0],[.25,.03],[.40,.26],[.44,.44],[.36,.60],[.30,.66],[.35,.70],[.34,.73],[.28,.72]],0,0,0,{n:20});earth(g,0,.66,0,.29)}
  else if(p==='tank'){k.turn(M('zinc',0xaeb6b8,{rough:.45,metal:.6,wear:.4}),[[.40,0],[.42,.18],[.41,.19],[.43,.36],[.42,.37],[.44,.54],[.46,.56],[.41,.56],[.40,.50]],0,0,0,{n:20});earth(g,0,.50,0,.41)}
  else if(p==='cube'){k.box(black,0,.02,0,.62,.04,.62);chest(k,painted(0xfbfaf6,{rough:.2,wear:.12}),0,.04,0,.72,.54,.72,.04);k.box(M('soil',undefined,{wear:0}),0,.52,0,.62,.03,.62,{b:0})}

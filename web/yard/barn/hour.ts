@@ -19,25 +19,29 @@ export function hourOf(week:number,deeds:number,seed=0):Hour{
 // one waits for the rain to stop.
 export const outside=(h:Hour):Hour=>({at:clip(h.at,8,15.5),wet:0})
 
-// The light at some moments of a day whose sun sets at 19 o'clock.
+// The light at some moments of a day whose sun sets at 19 o'clock. At the door of
+// the box it comes down the aisle, from the left in the morning and from the right
+// in the evening, so that it always lies on the head and not on the wall behind it.
+// After sunset the window is black, and the next lamp along the aisle takes its place.
 const day:[number,Daylight][]=[
- [6.2,{tone:[.50,.56,.70],pane:[.42,.50,.70],around:[.44,.50,.66],sun:[.45,.42,.45],from:[-16,.62],lamp:.55}],
- [7.6,{tone:[.70,.76,.90],pane:[1.10,1.0,.90],around:[.74,.84,1.06],sun:[1.22,.98,.70],from:[-17,.62],lamp:0}],
- [10,{tone:[.94,.97,1.03],pane:[1,1,1],around:[.96,.98,1.04],sun:[1.04,.99,.92],from:[-6,.92],lamp:0}],
- [13,{tone:[1,1,1],pane:[1,1,1],around:[1,1,1],sun:[1,1,1],from:[0,1],lamp:0}],
- [16.4,{tone:[1.05,.94,.80],pane:[1.10,.90,.66],around:[.98,.93,.84],sun:[1.14,.88,.60],from:[12,.78],lamp:0}],
- [18.2,{tone:[.76,.58,.43],pane:[1.10,.68,.38],around:[.66,.60,.58],sun:[1.42,.66,.24],from:[22,.46],lamp:.10}],
- [19.4,{tone:[.24,.23,.32],pane:[.16,.19,.36],around:[.32,.31,.42],sun:[.20,.20,.28],from:[22,.6],lamp:.85}],
- [20.4,{tone:[.056,.060,.092],pane:[.005,.007,.016],around:[.175,.165,.205],sun:[.050,.065,.12],from:[10,1],lamp:1}]
+ [6.2,{tone:[.50,.56,.70],pane:[.42,.50,.70],around:[.44,.50,.66],sun:[.18,.17,.18],from:[-16,.62],lamp:.55,aisle:[284,24,0]}],
+ [7.6,{tone:[1.22,1.27,1.36],pane:[1.4,1.35,1.28],around:[.66,.72,.84],sun:[1.72,1.50,1.20],from:[-17,.62],lamp:0,aisle:[284,24,.85]}],
+ [10,{tone:[1.42,1.44,1.48],pane:[1.4,1.4,1.4],around:[.74,.76,.80],sun:[1.68,1.60,1.48],from:[-6,.92],lamp:0,aisle:[276,31,.85]}],
+ [13,{tone:[1.5,1.5,1.5],pane:[1.4,1.4,1.4],around:[.78,.78,.78],sun:[1.60,1.56,1.46],from:[0,1],lamp:0,aisle:[264,38,.85]}],
+ [16.4,{tone:[1.46,1.38,1.26],pane:[1.4,1.24,1.02],around:[.74,.72,.68],sun:[1.72,1.44,1.12],from:[12,.78],lamp:0,aisle:[194,27,.85]}],
+ [18.2,{tone:[.96,.82,.66],pane:[1.2,.80,.46],around:[.62,.58,.56],sun:[1.60,1.10,.68],from:[22,.46],lamp:.10,aisle:[184,17,.80]}],
+ [19.4,{tone:[.30,.30,.34],pane:[.20,.23,.36],around:[.36,.35,.44],sun:[.46,.39,.34],from:[22,.6],lamp:.85,aisle:[268,40,0]}],
+ [20.4,{tone:[.060,.062,.074],pane:[.005,.007,.016],around:[.175,.165,.205],sun:[.46,.36,.26],from:[10,1],lamp:1,aisle:[272,42,0]}]
 ]
-const blend=(a:Daylight,b:Daylight,u:number)=>Object.fromEntries(Object.entries(a).map(([k,v])=>{const w=b[k as keyof Daylight];return [k,Array.isArray(v)?v.map((x,i)=>mix(x,(w as number[])[i],u)):mix(v as number,w as number,u)]})) as unknown as Daylight
+const blend=(a:Daylight,b:Daylight,u:number)=>Object.fromEntries(Object.entries(a).map(([k,v])=>{const w=b[k as keyof Daylight];return [k,typeof v==='boolean'?v:Array.isArray(v)?v.map((x,i)=>mix(x,(w as number[])[i],u)):mix(v as number,w as number,u)]})) as unknown as Daylight
 export function daylight({at,wet}:Hour,week=12):Daylight{
  // In summer the evening is longer, in winter it comes at tea-time.
  const late=sets(((week%52)+52)%52)-19,t=at>13?13+(at-13)*6/(6+late):at,k=Math.max(1,day.findIndex(q=>q[0]>=t)),n=t>=day[day.length-1][0]?day.length-1:k
- const d=blend(day[n-1][1],day[n][1],clip((t-day[n-1][0])/(day[n][0]-day[n-1][0])))
+ const d={...blend(day[n-1][1],day[n][1],clip((t-day[n-1][0])/(day[n][0]-day[n-1][0]))),film:true}
  if(!wet)return d
- // Clouds: the sun is gone, the windows are white and a little blue, and all of it is flatter.
- const grey=blend(d,{tone:[.70*d.tone[1],.76*d.tone[1],.82*d.tone[1]],pane:[.50*d.pane[1],.57*d.pane[1],.66*d.pane[1]],around:[.86*d.around[1],.93*d.around[1],1.02*d.around[1]],sun:[.36*d.sun[1],.41*d.sun[1],.47*d.sun[1]],from:d.from,lamp:Math.max(d.lamp,.10)},wet)
+ // Clouds: the sun is gone and with it the patches, the openings are white and a little
+ // blue. What comes in is soft, and still comes from one side.
+ const grey=blend(d,{tone:[.62*d.tone[1],.65*d.tone[1],.68*d.tone[1]],pane:[1.1*d.pane[1],1.16*d.pane[1],1.24*d.pane[1]],around:[.80*d.around[1],.84*d.around[1],.90*d.around[1]],sun:[.70*d.sun[1],.74*d.sun[1],.79*d.sun[1]],from:d.from,lamp:Math.max(d.lamp,.10),aisle:[d.aisle![0],Math.max(34,d.aisle![1]),0],film:true},Math.min(1,wet*1.4))
  return grey
 }
 // An enamel shade on a cord. It hangs there by day too.

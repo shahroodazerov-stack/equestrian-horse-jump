@@ -399,12 +399,13 @@ export function careerPages(h:Host){
   K.onward(life());const cs=classes(s),k=cs[v.next];return !k?tr`${say(days[cs.at(-1)!.day])} evening`:k.day===cs[v.next-1]?.day?tr`On to the next class`:tr`On to ${say(days[k.day])}`
  }
  // From one round to the next start list. The page of the show comes between them only
- // if there is a choice of horses, a great day ahead, or somebody who wants something.
+ // if there is a choice of horses, a great day ahead, somebody who wants something, or
+ // an evening in the stable before the next day.
  function straight(){
   const c=life(),y=state(),v=y.visit,s=K.visiting(c);if(!v||!s||v.live){show();return}
   K.onward(c);picked=s.id
   const cs=classes(s),k=cs[v.next],able=k&&v.next?K.eligible(y,k):[],h=able[0]
-  if(able.length!==1||K.classOpen(c,s,k)||greatOf({cls:k.kind,place:s.place,level:s.level})||now().sudden('arrive')||saying(cs,h.id)||now().enter(h.id)){show();return}
+  if(able.length!==1||eveningDue(c)||K.classOpen(c,s,k)||greatOf({cls:k.kind,place:s.place,level:s.level})||now().sudden('arrive')||saying(cs,h.id)||now().enter(h.id)){show();return}
   mount=h.id;whole=warm=false;go(starting)
  }
  // What is said between two classes: about the day that was, or about the one to come.

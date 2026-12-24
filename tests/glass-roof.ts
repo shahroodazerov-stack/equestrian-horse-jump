@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {roofShadow} from '../web/roof-shadow'
 import {barrelFrame,palaceLight} from '../web/glass-roof'
+import {forge,roofIron} from '../web/arena/palais-iron'
+import {cross,dome,mouth,nave} from '../web/arena/palais-form'
 import {V,rand} from '../web/mesh'
 import {daylightAxis} from '../web/mast'
 import {coverMap} from '../web/cover'
@@ -10,9 +12,28 @@ import {coverMap} from '../web/cover'
 // frame, including the slender glazing bars, deck ribs and diagonals.
 const frame=new T.Group(),panes=new T.Group(),key=daylightAxis(5)
 barrelFrame(frame,panes)
-// The barrel leaves 52 panes out under the dome at the crossing.
-assert.equal(panes.children.length,908)
+// One skin over the whole hall: nave, side barrels and dome meet without a gap
+// and without lying over each other. Every ray straight up leaves through
+// exactly one sheet, wherever it does not run along the seam itself.
+panes.updateMatrixWorld(true)
+{
+ const up=new T.Raycaster(),sky=rand(9071);let through=0
+ for(const o of panes.children)((o as T.Mesh).material as T.Material).side=T.DoubleSide
+ for(let i=0;i<900;i++){
+  const x=124*(sky()-.5),z=164*(sky()-.5),R=Math.hypot(x,z)
+  // The seam of a side barrel runs where its circle meets the height of the nave over x.
+  const y=nave.spring+nave.rise*Math.sqrt(1-(x/nave.half)**2)
+  if(Math.abs(R-dome.radius)<.35||Math.abs(x)>30&&y<nave.spring+cross.radius+.5&&Math.abs(Math.abs(z)-mouth(Math.min(y,nave.spring+cross.radius)))<.6)continue
+  up.set(V(x,nave.spring,z),V(0,1,0))
+  const hits=up.intersectObjects(panes.children,false).map(h=>h.distance).filter((d,j,l)=>!j||d-l[j-1]>1e-6)
+  assert.equal(hits.length,1,`${hits.length} sheets of glass over ${x.toFixed(2)},${z.toFixed(2)}`)
+  through++
+ }
+ assert(through>800);console.log('Sheets of glass overhead',through)
+}
 frame.updateMatrixWorld(true)
+// What throws the shadow is what the camera sees, bar for bar.
+assert.equal(frame.children.length,roofIron().length)
 const plate=new T.Box3(V(-.5,-.5,-.5),V(.5,.5,.5))
 const point=V(),ray=new T.Ray()
 const members=frame.children.map(o=>{
@@ -27,6 +48,11 @@ const grid=roofShadow(frame,key)
 const w=576,h=768,step=90/w,random=rand(50197)
 const light=palaceLight(),cover=coverMap(5,false)
 assert.equal(grid.length,w*h)
+{
+ const seen=new T.Group(),iron=new T.Mesh(forge(roofIron()));iron.castShadow=true;seen.add(iron)
+ const same=roofShadow(seen,key);let off=0;for(let i=0;i<grid.length;i++)off=Math.max(off,Math.abs(grid[i]-same[i]))
+ assert(off<.02,'The displayed iron throws another shadow: '+off)
+}
 let min=1,max=0,total=0,checks=0,worst=0
 // The distribution of three independent 3-tap box filters.
 const k=[1,3,6,7,6,3,1]
