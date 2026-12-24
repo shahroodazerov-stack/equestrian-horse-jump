@@ -13,7 +13,7 @@ const cores:{last:number,file:string}[]=[
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own
 // line.
-export const newest=(mode:number)=>mode===1?21:25
+export const newest=(mode:number)=>mode===1?21:26
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.
 export const ratedVersion=21

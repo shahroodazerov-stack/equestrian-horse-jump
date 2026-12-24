@@ -95,8 +95,8 @@ function validateRide(r:Ride){
  let prev=0
  for(const step of r.steps){
   const v=step.input
-  assert(int(step.tick,prev+1,r.ticks)&&Array.isArray(v)&&v.length===8&&v.every(x=>finite(x,-5,255))&&
-   int(v[5],0,255)&&int(v[6],0,mostHelp(r.version))&&int(v[7],-5,8)&&v.slice(0,5).every(x=>finite(x,-2,2)),'Broken input stream')
+  assert(int(step.tick,prev+1,r.ticks)&&Array.isArray(v)&&v.length===(r.version>=26?10:8)&&v.every((x,i)=>finite(x,-5,i===5?4095:255))&&
+   int(v[5],0,r.version>=26?4095:255)&&v.slice(8).every(x=>finite(x,0,1))&&int(v[6],0,mostHelp(r.version))&&int(v[7],-5,8)&&v.slice(0,5).every(x=>finite(x,-2,2)),'Broken input stream')
   prev=step.tick
  }
  assert(Array.isArray(r.events)&&r.events.length<=r.ticks*24&&Array.isArray(r.marks),'Missing decisions')

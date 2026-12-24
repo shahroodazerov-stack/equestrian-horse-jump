@@ -26,16 +26,20 @@ assert.ok(ahead.rear<none.rear-.05&&ahead.push<none.push-.3)
 // The same turn, several ways.
 const T=Object.fromEntries(Object.entries(turns).map(([n,w])=>[n,corner(w)])),seat=T['weight and look'],inside=T['inside rein'],proper=T['outside rein, inside leg'],both=T['the same with both legs']
 for(const [n,r] of Object.entries(T))assert.ok(r.done&&r.used<1.001,n)
-assert.ok(inside.out>1.15*proper.out,`out over the shoulder: ${inside.out}, ${seat.out}, ${proper.out}`)
-assert.ok(proper.wide<.67*inside.wide&&proper.wide<.6*seat.wide,'the outside rein turns tightest')
-assert.ok(seat.from-seat.to<inside.from-inside.to-.4,'weight costs least speed')
-assert.ok(both.push>proper.push+.2&&both.to>proper.to+.4&&both.wide>proper.wide+2,'more leg keeps the jump and needs more room')
+assert.ok(inside.out>3*proper.out,`out over the shoulder: ${inside.out}, ${proper.out}`)
+assert.ok(proper.wide<.45*seat.wide&&proper.from-proper.to<inside.from-inside.to-.6&&proper.push-proper.pushFrom>inside.push-inside.pushFrom+.3,'round the inner leg he keeps his pace and his push')
+assert.ok(both.push>proper.push+.1&&both.wide>proper.wide+2,'more leg gives more to jump with and needs more room')
+// Inside one stride the turn goes on evenly, though one foot after the other makes it.
+{
+ const h=new Ridden(6,1,undefined,module()),w=turns['outside rein, inside leg'],r:number[]=[];for(let i=0;i<480;i++){h.step(aids(h,w));if(i>=360)r.push(h.body.turn)}
+ const mean=r.reduce((a,b)=>a+b)/r.length;assert.ok((Math.max(...r)-Math.min(...r))/2<.4*mean,`${Math.min(...r)} to ${Math.max(...r)}`)
+}
 // Three seconds of the same turn. Weight and eyes alone bring him round a little; a rein or
 // a leg turns him more, and only all together turn him within the room of a course.
 {
  const deg=(w:Way)=>{const h=new Ridden(6,1,undefined,module()),on={leg:60,up:.1};for(let i=0;i<360;i++)h.step(aids(h,on));const y=h.body.yaw;for(let i=0;i<360;i++)h.step(aids(h,{...on,...w}));return (h.body.yaw-y)*180/Math.PI}
  const key={side:.08,look:1},steer=deg(key),rein=deg({inner:.05}),two=deg({inner:.05,...key}),full=deg({...turns['outside rein, inside leg'],leg:60})
- console.log({steer,rein,two,full});assert.ok(steer>20&&steer<38&&rein>steer+20&&two>rein+30&&full>80)
+ console.log({steer,rein,two,full});assert.ok(steer>20&&steer<38&&rein>steer+20&&two>rein+30&&full>70)
 }
 // Weight before the rein: he leans first and turns tighter in the first second.
 {

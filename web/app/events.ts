@@ -87,7 +87,21 @@ window.addEventListener('pointermove',()=>{
  ui.classList.add('awake');clearTimeout(drowsy)
  drowsy=window.setTimeout(()=>ui.classList.remove('awake'),2400)
 },{passive:true})
-canvas.onpointerdown=e=>{if(app.photo)return;if(app.screen==='riding'||app.screen==='replay'){pointer=e.pointerId;canvas.setPointerCapture(pointer);canvas.style.cursor='grabbing'}}
+// Where each leg is the rider's own (from version 26 on) the two buttons of the mouse are his
+// legs, the wheel is the length of the reins, and the middle button looks around.
+const legged=()=>{const at=!app.photo&&input.saddle();return !!at&&!!at.own&&!at.help.takeOff}
+const sides:Record<number,string>={0:'latL',2:'latR'}
+canvas.onmousedown=e=>{const k=sides[e.button];if(k&&legged()){e.preventDefault();input.press(k,true)}}
+window.addEventListener('mouseup',e=>{const k=sides[e.button];if(k&&input.held.has(k))input.press(k,false)})
+canvas.oncontextmenu=e=>{if(app.screen==='riding')e.preventDefault()}
+let rolled=0
+canvas.addEventListener('wheel',e=>{
+ if(app.photo||!input.saddle()?.own)return
+ rolled=Math.sign(rolled)===Math.sign(e.deltaY)?rolled+e.deltaY:e.deltaY
+ if(Math.abs(rolled)<40)return
+ input.press(rolled>0?'reinIn':'reinOut',true);rolled=0
+},{passive:true})
+canvas.onpointerdown=e=>{if(app.photo||e.pointerType==='mouse'&&e.button!==1&&legged())return;if(app.screen==='riding'||app.screen==='replay'){pointer=e.pointerId;canvas.setPointerCapture(pointer);canvas.style.cursor='grabbing'}}
 canvas.onpointermove=e=>{if(!app.photo&&e.pointerId===pointer){app.view.rotate(e.movementX*-.005,e.movementY*.009*(app.cfg.invert?-1:1));app.lastView=0}}
 canvas.onlostpointercapture=()=>{pointer=-1;canvas.style.cursor='grab'}
 canvas.ondblclick=()=>app.view?.reset()
