@@ -3,8 +3,9 @@
 // what they are, and by luck.
 import {dreads as feared,loves as loved} from '../../content/yard/things'
 import {bell,dice,pickOf,type Dice} from '../../content/people'
-import {books,heredity,newcomer,stallions,type Stallion} from '../../content/yard/stallions'
-import {colts,doubts,middling,plain,dreads,evenly,fillies,gifts,inherited,kin,loves,rare,ring,scenes,tooClose,traits,worries,type Say} from '../../content/yard/names'
+import {tr} from '../../content/text'
+import {books,heredity,stallions,type Stallion} from '../../content/yard/stallions'
+import {colts,fillies,gifts,inherited,traits} from '../../content/yard/names'
 import {monthOf} from '../../content/season-plan'
 import {clamp,moment,seasonOf,weekOf,type Five,type Life,type Moment,type Six} from './life'
 import {anyGenes,carries,coatName,copies,crossed,exactCoat,markingsOf,read,write,type AnyCoat} from './genes'
@@ -184,11 +185,8 @@ export function bookAt(seed:number,season:number):Book{
   if(best){
    const l=best.life,k='y'+season,g=l.genes.split(' '),taken=new Set(list.map(q=>q.name)),pool=colts[book].filter(n=>!taken.has(n)),name=pool.length?pickOf(r,pool):pickOf(r,colts[book])+' II'
    own[k]=[name,l.sire,l.dam]
-   // The judges compare him with the other young stallions, who can all jump.
-   const saw=shown(l),rank=heredity.map((q,i)=>[q.key,(saw[i]-q.mean-(i<6?better+3:0))/q.spread] as [string,number]).filter(q=>newcomer.known[q[0]]).sort((x,y)=>y[1]-x[1])
-   const used=new Set(list.flatMap(q=>[q.known,q.fault])),line=(from:string[])=>{const fresh=from.filter(q=>!used.has(q));return fresh.length?pickOf(r,fresh):''},say=(of:'known'|'fault',order:[string,number][])=>{for(const [q] of order){const v=line(newcomer[of][q]);if(v)return v}return newcomer[of][order[0][0]][0]}
    list.push({key:k,name,book,by:l.sire,dam:nameOf(mare.key),out:[by[0],by[1],by[2]],age:3,born:season-3,genes:g.slice(0,-2).join(' '),shades:g.at(-2)!,size:l.size,frame:l.frame,stride:l.stride,can:l.cap,nature:l.nature,gives:{},
-    fee:Math.round(clamp(900+(mark-88)*230,600,5400)/50)*50,fertile:Math.round((.9+r()*.1)*100)/100,known:say('known',rank),fault:say('fault',[...rank].reverse())})
+    fee:Math.round(clamp(900+(mark-88)*230,600,5400)/50)*50,fertile:Math.round((.9+r()*.1)*100)/100})
    studs.set(k+'/'+seed,{key:k,genes:l.genes,frame:l.frame,fertile:.96})
   }
  }
@@ -204,47 +202,39 @@ export const papersOf=(seed:number,season:number,own:Register={}):Register=>({..
 export const waysOf=(s:Stallion&{born:number},season:number):Way[]=>season-s.born>oldest?['frozen']:['natural','chilled','frozen']
 
 // --- In words ----------------------------------------------------------------------------------
-const numbers=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve']
-export function clock(hour:number,minute:number):string{
- const near=Math.round(minute/5)*5,h=(near>30?hour+1:hour)%24,name=near%60||h%12?numbers[h%12||12]:h?'noon':'midnight',past:Record<number,string>={0:'',5:'five past ',10:'ten past ',15:'a quarter past ',20:'twenty past ',25:'twenty-five past ',30:'half past ',35:'twenty-five to ',40:'twenty to ',45:'a quarter to ',50:'ten to ',55:'five to ',60:''}
- return past[near]+name
-}
+export const clock=(hour:number,minute:number)=>String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')
 const plainName=(id:AnyCoat)=>coatName(id).toLowerCase().replace(/ foal$/,'')
 const capital=(s:string)=>s[0].toUpperCase()+s.slice(1)
-const spoken=(s:string,her:boolean,more:Record<string,string>={})=>{const w:Record<string,string>={he:her?'she':'he',his:her?'her':'his',him:her?'her':'him',himself:her?'herself':'himself',...more};return s.replace(/\{(\w+)\}/g,(_,k:string)=>{const low=k[0].toLowerCase()+k.slice(1),v=w[k]??w[low]??k;return k===low?v:capital(v)})}
 // White legs as the vet writes them into the passport.
 export function sayWhite(l:Pick<Life,'face'|'legs'>):string{
- const words:Record<string,string>={star:'a star',snip:'a snip',both:'a star and a snip',stripe:'a stripe',blaze:'a blaze',bald:'a white face'},n=(...i:number[])=>i.filter(k=>l.legs[k]!=='none').length,hind=n(0,2),fore=n(1,3)
- const legs=hind+fore===4?'four white legs':[hind&&(hind===2?'both hind legs white':'one white hind leg'),fore&&(fore===2?'both forelegs white':'one white foreleg')].filter(q=>q).join(' and ')
- return [words[l.face],legs].filter(q=>q).join(', ')
+ const words:Record<string,string>={star:tr`star`,snip:tr`snip`,both:tr`star and snip`,stripe:tr`stripe`,blaze:tr`blaze`,bald:tr`white face`},n=(...i:number[])=>i.filter(k=>l.legs[k]!=='none').length,hind=n(0,2),fore=n(1,3)
+ const legs=hind+fore===4?[tr`four white legs`]:[hind&&(hind===2?tr`both hind legs white`:tr`one hind leg white`),fore&&(fore===2?tr`both forelegs white`:tr`one foreleg white`)]
+ return [words[l.face],...legs].filter(q=>q).join(', ')
 }
-// Five lines about a foal: the night, the looks, the first two weeks, whose
-// child it is, and what the trainer thinks. He sees less than the numbers
-// know, and says how far he would trust himself.
+// Up to five lines about a foal: birth, looks, temper, what it has from whom, and
+// what the trainer expects. He sees less than the numbers know, so he gives a range.
 export function portrait(b:Born,own:Register={},parents?:[sire:readonly number[],dam:readonly number[]]):string[]{
- const l=b.life,her=l.sex===0,r=dice(l.seed,'words'),pick=(s:Say)=>pickOf(r,s),sire=nameOf(l.sire,own),dam=nameOf(l.dam,own),say=(s:string,m={})=>spoken(s,her,{sire,dam,...m})
- // The night.
- const week=weekOf(l.born),{hour,minute,stood}=b.night,time=clock(hour,minute),when=/midnight|noon/.test(time)?'':hour<5?' in the night':hour<9?' in the morning':hour<12?' in broad daylight':hour<18?' in the afternoon':hour<22?' in the evening':' at night'
- const scene=pick(hour>=8&&hour<18?scenes.day:r()<.5?scenes.any:week<12?scenes.cold:week<20?scenes.spring:scenes.warm),up=stood<28?'On {his} feet after '+stood+' minutes, before the towel was dry.':stood>75?'It took '+stood+' minutes and a good many attempts to stand.':'Stood after '+stood+' minutes.'
- const night='Born at '+time+when+' in '+monthOf(week)+', by '+sire+' out of '+dam+'. '+scene+' '+say(up)
+ const l=b.life,her=l.sex===0,r=dice(l.seed,'words'),sire=nameOf(l.sire,own),dam=nameOf(l.dam,own),{hour,minute,stood}=b.night
+ const night=tr`Born ${clock(hour,minute)} in ${monthOf(weekOf(l.born))}, by ${sire} out of ${dam}. Stood after ${stood} minutes.`
  // The looks.
- const coat=exactCoat(l.genes,.1),later=exactCoat(l.genes,6),grey=copies(l.genes,'G','G')?' Grey hairs round the eyes: will turn grey.':copies(l.genes,'G','S')?' Will turn grey, but not for years.':plainName(later)===plainName(coat)?'':' Will be '+plainName(later)+' when the first coat has gone.'
- const white=sayWhite(l),looks=capital(plainName(coat))+(her?' filly':' colt')+(white?' with '+white:', '+say(pick(plain)))+'.'+grey+' '+Math.round(l.size*.63)+' cm tall today, and about '+(Math.round(l.size/2)*2/100).toFixed(2)+' m one day.'
- // The first two weeks.
- const far=(['calm','bold','careful','friendly','quick'] as const).map((k,i)=>[k,l.nature[i]-heredity[traitIndex[k]].mean] as const).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])),[first,second]=far,strong=Math.abs(second[1])>16,tale=(q:readonly [keyof typeof traits,number])=>say(pick(traits[q[0]][q[1]>0?0:1]))
- const weeks=l.nature[1]>=72&&l.nature[2]>=72?rare:(Math.abs(first[1])<9?say(pick(evenly)):tale(first))+' '+(strong?tale(second):r()<.5?say(pick(loves[l.likes[0]]??loves.other)):say(pick(dreads[l.fears[0]]??dreads.other)))
+ const coat=exactCoat(l.genes,.1),later=exactCoat(l.genes,6),turns=copies(l.genes,'G','G')?tr`Will turn grey.`:copies(l.genes,'G','S')?tr`Will turn grey late.`:plainName(later)===plainName(coat)?'':tr`Will be ${plainName(later)}.`
+ const white=sayWhite(l),body=capital(plainName(coat))+' '+(her?tr`filly`:tr`colt`)+(white?', '+white:'')
+ const looks=[body+'.',tr`${Math.round(l.size*.63)} cm at birth, about ${(Math.round(l.size/2)*2/100).toFixed(2)} m grown.`,turns].filter(Boolean).join(' ')
+ // The temper, in the one or two things that stand out.
+ const far=(['calm','bold','careful','friendly','quick'] as const).map((k,i)=>[k,l.nature[i]-heredity[traitIndex[k]].mean] as const).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])),out=far.filter((q,i)=>Math.abs(q[1])>(i?16:9)).slice(0,2)
+ const temper=out.length?tr`Temper: ${out.map(([k,v])=>traits[k][v>0?0:1]).join(', ')}.`:tr`Temper: average.`
  // Whose child it is, in the two things that stand out most and have not been
  // said. Every sire in the book can jump, so what counts there is to be better
  // than children of the book usually are.
- const z=(v:readonly number[],i:number)=>(v[i]-heredity[i].mean)/heredity[i].spread,mine=shown(l),told=new Map<keyof typeof kin,string[]>(),odd=([i,v]:readonly [number,number])=>Math.abs(i<6?v-.9:v)
- if(parents)for(const [i,v] of heredity.map((_,i)=>[i,z(mine,i)] as const).filter(([i,v])=>Math.abs(v)>.3&&heredity[i].key!==first[0]&&!(strong&&heredity[i].key===second[0])).sort((x,y)=>odd(y)-odd(x)).slice(0,2)){
-  const [a,d]=parents.map(p=>z(p,i)*v>0&&Math.abs(z(p,i))>.7),k=a&&d?'both':a?'sire':d?'dam':'neither';told.set(k,[...told.get(k)??[],pick(inherited[heredity[i].key][v>0?0:1])])
+ const z=(v:readonly number[],i:number)=>(v[i]-heredity[i].mean)/heredity[i].spread,mine=shown(l),told=new Map<string,string[]>(),odd=([i,v]:readonly [number,number])=>Math.abs(i<6?v-.9:v)
+ if(parents)for(const [i,v] of heredity.map((_,i)=>[i,z(mine,i)] as const).filter(([i,v])=>Math.abs(v)>.3&&!out.some(q=>q[0]===heredity[i].key)).sort((x,y)=>odd(y)-odd(x)).slice(0,2)){
+  const [a,d]=parents.map(p=>z(p,i)*v>0&&Math.abs(z(p,i))>.7),from=a&&d?tr`both parents`:a?sire:d?dam:'';if(from)told.set(from,[...told.get(from)??[],inherited[heredity[i].key][v>0?0:1]])
  }
- const child=[...[...told].map(([k,what])=>say(pick(kin[k]),{what:what.join(' and ')})),...(b.f>freeOf?['Inbreeding '+(b.f*100).toFixed(1)+' per cent. '+costOf(b.f).says]:[])].join(' ')
+ const child=[...[...told].map(([from,what])=>tr`From ${from}: ${what.join(', ')}.`),...(b.f>freeOf?[tr`Inbreeding ${(b.f*100).toFixed(1)}%.`]:[])].join(' ')
  // The trainer.
- const skill=(['strength','stamina','supple','rideable','technique','courage'] as const).map((k,i)=>[k,(l.cap[i]-heredity[traitIndex[k]].mean)/12] as [keyof typeof gifts,number]).sort((x,y)=>y[1]-x[1]),best=skill[0],worst=skill.at(-1)!
+ const skill=(['strength','stamina','supple','rideable','technique','courage'] as const).map((k,i)=>[k,(l.cap[i]-heredity[traitIndex[k]].mean)/12] as const).sort((x,y)=>y[1]-x[1]),best=skill[0],worst=skill.at(-1)!
  const guess=Math.round((heightOf(l.cap)+bell(r)*6)/5)*5,low=clamp(guess-10,100,155),high=clamp(guess+10,low+10,165),m=(n:number)=>(n/100).toFixed(2)
- const good=best[1]>.4?say(pick(gifts[best[0]][0])):say(pick(middling)),bad=worst[1]<-.6?say(pick(gifts[worst[0]][1])):'',doubt=say(pick(doubts))
- const trainer='The trainer: “'+capital(good)+(bad?', but '+bad+'. ':'. '+pick(b.f>freeOf?tooClose:worries)+'. ')+say(pick(ring.find(q=>high>=q[0])![1]))+'. '+(low<=100?'Up to '+m(high):m(low)+' to '+m(high))+' m, '+doubt+'.”'
- return [night,looks,weeks,child,trainer].filter(q=>q)
+ const sees=[best[1]>.4?gifts[best[0]][0]:'',worst[1]<-.6?gifts[worst[0]][1]:''].filter(Boolean).join(', ')
+ const trainer=tr`Trainer: ${(sees?sees+', ':'')+(low<=100?tr`up to ${m(high)} m`:tr`${m(low)} to ${m(high)} m`)}.`
+ return [night,looks,temper,child,trainer].filter(q=>q)
 }

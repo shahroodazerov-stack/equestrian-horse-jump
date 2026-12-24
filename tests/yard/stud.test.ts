@@ -3,7 +3,7 @@
 // is paid, and none of the three ways to teach is right for all.
 import assert from 'node:assert/strict'
 import * as K from '../../web/career'
-import {asked,comes,does,qualities,rests,seen,share,steps,warns} from '../../content/yard/studbook'
+import {asked,comes,does,qualities,rests,share,steps,warns} from '../../content/yard/studbook'
 import {manners,went} from '../../content/yard/meadow'
 import {stallions} from '../../content/yard/stallions'
 import {existsSync} from 'node:fs'
@@ -20,8 +20,9 @@ import {expect,gives,kin,lacks,leaves,level,mares,proof} from '../../web/yard/st
 const print=process.argv.includes('--print'),mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length
 const found=(seed:number,look=seed%6)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look,horse:'Paperboat',hard:1,seed},90000);c.state!.week=14;c.state!.horses[0].sex=0;return c}
 // --- What is printed ----------------------------------------------------------------------------
-for(const k of asked){assert.ok(qualities[k]().length>2);for(const f of seen[k])assert.ok(f().length>8)}
-assert.ok(does.every(v=>v.length===5&&v.every(f=>f().length>8))&&rests.length===4&&share(.5)==='1 in 2'&&share(.99)==='always');for(const s of stallions)assert.ok(existsSync(`public/stable/stud-${s.key}.webp`),'No photograph of '+s.name)
+for(const k of asked){assert.ok(qualities[k]().length>2)}
+assert.equal(new Set(asked.map(k=>qualities[k]())).size,asked.length)
+assert.ok(does.length===5&&new Set(does.map(f=>f())).size===5&&rests.length===4&&share(.5)==='1 in 2'&&share(.99)==='always');for(const s of stallions)assert.ok(existsSync(`public/stable/stud-${s.key}.webp`),'No photograph of '+s.name)
 for(const f of [comes.range(120,140),comes.range(130,130),comes.high(1),comes.high(7),comes.none(),warns.untested('A'),steps.scan('May')])assert.ok(!/undefined|NaN/.test(f))
 // --- In which order they stand ----------------------------------------------------------------------
 for(const seed of [3,8,14,21]){
