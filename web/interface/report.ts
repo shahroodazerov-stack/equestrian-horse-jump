@@ -23,7 +23,7 @@ import {kindOf,sizeOf} from './ahead'
 import {mayFence} from './fence-again-page'
 import {standing} from './finish'
 import {minutes} from './names'
-import {ridden} from './ridden'
+import {measured,ridden} from './ridden'
 import {sentence,sheetOf,table as lay,type Sheet} from './sheet'
 import {splitsIn,splitsOf} from './splits'
 import {cm,perMinute} from './trainer'
@@ -33,7 +33,8 @@ import './report.css'
 let open=false,at=-1,view:'fences'|'board'|'marks'='fences',filed=false
 // Whether it lies open. Whoever comes back from the replay finds it as it was.
 export const reporting=()=>open
-const plus=(n:number)=>(n<0?'−':'+')+Math.abs(n).toFixed(2)
+const plus=(n:number)=>Math.abs(n)<.005?'':(n<0?'−':'+')+Math.abs(n).toFixed(2)
+const paceOf=(line:Parameters<typeof measured>[0],asked:number)=>{const q=measured(line,asked);return q.own?tr`Your pace ${perMinute(q.pace)} m/min`:tr`Asked ${perMinute(q.pace)} m/min`}
 // Seconds from the fence before, against the one in front or the own best round.
 type Leg={seconds:number,against?:number,from:string}
 function legs(q:Sheet):Map<number,Leg>&{who?:string}{
@@ -57,7 +58,7 @@ function facts(a:Account,j:Jump,leg:Leg|undefined,who:string|undefined){
   ...(distance(j)?[[tr`Distance`,distance(j)] as [string,string]]:[]),
   ...(j.pace===undefined?[]:[[tr`Pace`,tr`${perMinute(j.pace)} m/min`] as [string,string]]),
   ...(j.fore===undefined&&j.hind===undefined?[]:[[tr`To spare`,j.word==='rail'?tr`Rail down`:[spare(j.fore)&&tr`${spare(j.fore)} in front`,spare(j.hind)&&tr`${spare(j.hind)} behind`].filter(Boolean).join(', '),j.word==='rail'?'bad':''] as [string,string,string]]),
-  ...(leg&&leg.from?[[tr`From ${leg.from}`,app.course.mode===2?minutes(leg.seconds):tr`${leg.seconds.toFixed(2)} s`+(leg.against===undefined?'':`<em class="${leg.against>.004?'behind':'ahead'}">${plus(leg.against)}</em>`)] as [string,string]]:[])]
+  ...(leg&&leg.from?[[tr`From ${leg.from}`,app.course.mode===2?minutes(leg.seconds):tr`${leg.seconds.toFixed(2)} s`+(leg.against===undefined||!plus(leg.against)?'':`<em class="${leg.against>.004?'behind':'ahead'}">${plus(leg.against)}</em>`)] as [string,string]]:[])]
  const why=j.why==='none'?'':[call,phrase(j.why),instead(j.why)].filter(Boolean).map(t=>t.replace(/\.$/,'')).join('. ')+'.'
  return `<h1 class="large">${tr`Fence ${j.fence}`}</h1><dl>${list.map(([k,v,c])=>`<div${c?` class="${c}"`:''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="why">${why||(j.faults?say(called[j.word])+'.':'')}</p>${who&&leg?.against!==undefined?`<p class="note">${tr`Times against ${who}`}</p>`:''}`
 }
@@ -84,7 +85,7 @@ export function report(){
  const tab=(id:string,name:string,on:boolean)=>`<button class="secondary${on?' active':''}" data-act="${id}" aria-pressed="${on}">${name}</button>`
  const tabs=[hasFences&&(table||hasMarks)?tab('view0',tr`Fences`,view==='fences'):'',hasMarks&&table?tab('view2',tr`Marks`,view==='marks'):'',table&&(hasFences||hasMarks)?tab('view1',tr`Standings`,view==='board'):''].join('')
  const said=sentence(q,standing())?.text??''
- ui.innerHTML=`<div class="cover stage panel over after report by-${view}"><div class="body"><p class="where">${whereOf(q)}</p>${view==='fences'?`<div class="one">${facts(a,j,times.get(c.g[j.index].num),times.who)}</div>${line.length>2?`<figure class="line${c.mode===2?' wild':''}">${ridden(c,line,a.asked,bad,j.index)}<figcaption><i class="slower">${tr`Slow`}</i><i class="faster">${tr`Fast`}</i>${tr`Asked ${perMinute(a.asked)} m/min`}</figcaption></figure>`:''}`:`<h1 class="large">${view==='marks'?tr`Marks`:tr`Standings`}</h1><div class="full">${view==='marks'?marks(ride):table}</div>`}</div>
+ ui.innerHTML=`<div class="cover stage panel over after report by-${view}"><div class="body"><p class="where">${whereOf(q)}</p>${view==='fences'?`<div class="one">${facts(a,j,times.get(c.g[j.index].num),times.who)}</div>${line.length>2?`<figure class="line${c.mode===2?' wild':''}">${ridden(c,line,a.asked,bad,j.index)}<figcaption><i class="slower">${tr`Slow`}</i><i class="faster">${tr`Fast`}</i>${paceOf(line,a.asked)}</figcaption></figure>`:''}`:`<h1 class="large">${view==='marks'?tr`Marks`:tr`Standings`}</h1><div class="full">${view==='marks'?marks(ride):table}</div>`}</div>
  ${view==='fences'?strip(a,times):''}<footer class="bar"><div class="actions">${view==='fences'?`<button class="primary" data-act="watch">${tr`Watch fence ${j.fence}`}</button>${more?`<button class="secondary" data-act="fence${at}">${tr`Ride it again`}</button>`:''}`:''}${tabs}${ride.steps.length?`<button class="secondary" data-act="last">${tr`Whole replay`}</button>`:''}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${filed?'back':'whole'}"><i>${legend.back}</i>${filed?tr`Replays`:tr`Result`}</button></div></footer></div>`
  announce([whereOf(q),said].filter(Boolean).join('. '))
  const row=ui.querySelector<HTMLElement>('.fencerow'),here=row?.querySelector<HTMLElement>('.at');if(row&&here)row.scrollLeft=here.offsetLeft-(row.clientWidth-here.offsetWidth)/2

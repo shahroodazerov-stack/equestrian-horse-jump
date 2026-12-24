@@ -16,11 +16,19 @@ function frame(c:Course):Box{
  const l=Math.min(...xs),b=Math.min(...ys),across=Math.max(...xs)-l,up=Math.max(...ys)-b,lies=up>across,m=.07*Math.max(across,up),scale=width/(Math.max(across,up)+2*m)
  return lies?{scale,w:width,h:(across+2*m)*scale,px:(x,y)=>[(y-b+m)*scale,(x-l+m)*scale]}:{scale,w:width,h:(up+2*m)*scale,px:(x,y)=>[(x-l+m)*scale,(b+up+m-y)*scale]}
 }
+// What the line is held against: what the course asks for, and where nearly the
+// whole of it lies on one side of that, the pace the rider kept. A line in one
+// ink says nothing about where the time went.
+export function measured(line:readonly Point[],asked:number):{pace:number,hold:number,own:boolean}{
+ const all=line.at(-1)!.metres-line[0].metres,one=['slower','faster'].some(ink=>runs(line,asked).filter(r=>r.ink===ink).reduce((s,r)=>s+line[r.to].metres-line[r.from].metres,0)>all*.8)
+ if(!one)return {pace:asked,hold:asked,own:false}
+ const pace=line.map(p=>p.speed).sort((a,b)=>a-b)[line.length>>1];return {pace,hold:pace*.95,own:true}
+}
 export function ridden(c:Course,line:readonly Point[],asked:number,bad:ReadonlySet<number>,at:number){
  const b=frame(c),wild=c.mode===2,out:string[]=[],step=wild?8:2,size=wild?25:27
  // The ground of the ring, so that one sees how much room there was.
  if(!wild)out.push(`<rect class="ring" x="1" y="1" width="${n(b.w-2)}" height="${n(b.h-2)}"/>`)
- for(const {ink,from,to} of runs(line,asked)){
+ for(const {ink,from,to} of runs(line,measured(line,asked).hold)){
   let d='';for(let i=from;i<to;i+=step)d+=(d?'L':'M')+b.px(line[i].x,line[i].y).map(n).join(' ')
   out.push(`<path class="way ${ink}" d="${d}L${b.px(line[to].x,line[to].y).map(n).join(' ')}"/>`)
  }
