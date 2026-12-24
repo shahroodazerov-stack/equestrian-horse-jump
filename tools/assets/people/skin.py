@@ -131,7 +131,7 @@ LIFE = dict(elena=dict(lines=.80, brows=1.5, pores=1.35, freckle=.42, blood=1.05
             # Thirty years of wind on fair skin. full: a beard that stands, whiskers() says where.
             halvard=dict(lines=2.9, brows=1.1, pores=1.75, freckle=.55, blood=1.55, lips=.52, moles=((-29, -34, .8), (41, -8, .7), (12, 38, .5)), scars=((-20, 47, -9, 43, .6),), patch=1.25, beard=0., full=1., photo='middleage_caucasian_male/middleage_lightskinned_male_diffuse', old='old_caucasian_male/old_lightskinned_male_diffuse', seed=14),
             # Freckles thick across the nose and thinner over the cheeks, on brown skin.
-            luana=dict(lines=.25, brows=1.6, pores=1.15, freckle=2.3, blood=.95, moles=((15, -52, .85), (-37, -20, .6), (-12, -96, .6)), scars=((27, 44, 33, 40, .5),), patch=.75, beard=0., photo='young_african_female/young_darkskinned_female_diffuse', old='middleage_african_female/middleage_darkskinned_female_diffuse', seed=22),
+            luana=dict(lines=.25, brows=1.6, pores=1.15, freckle=2.1, spot=1.35, dark=1.75, blood=.95, moles=((15, -52, .85), (-37, -20, .6), (-12, -96, .6)), scars=((27, 44, 33, 40, .5),), patch=.75, beard=0., photo='young_african_female/young_darkskinned_female_diffuse', old='middleage_african_female/middleage_darkskinned_female_diffuse', seed=22),
             # Even, pale and well looked after, and he sleeps badly: tired, the shade under the eyes.
             valentin=dict(lines=.45, brows=1.35, pores=.95, freckle=.06, blood=.72, moles=((31, -44, .7),), scars=(), patch=.45, beard=.42, tired=1.7, photo='young_caucasian_male/young_lightskinned_male_diffuse', old='middleage_caucasian_male/middleage_lightskinned_male_diffuse', seed=9))
 RED = ['young_caucasian_female/young_lightskinned_female_diffuse', 'young_caucasian_female2/young_lightskinned_female_diffuse2', 'young_asian_female/young_lightskinned_female_diffuse3', 'young_caucasian_male2/young_lightskinned_male_diffuse2', 'middleage_caucasian_female/middleage_lightskinned_female_diffuse']
@@ -243,7 +243,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
         i = rng.choice(len(f), n, p=tri / tri.sum()); u = rng.random((n, 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]; b = np.c_[1 - u.sum(1), u]; q = (r[f[i]] * b[..., None]).sum(1); k = rng.random(n) < chance(q); return q[k], (at[f[i]] * b[..., None]).sum(1)[k]
     sun = lambda q: np.clip(1.2 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [24, tip[1] + 8], [30, 20]) + .35 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, 40], [60, 30]), 0, 1) * (q[:, 0] > mouth[0] - 70)
     spots = np.zeros(on.shape); q, a = strew(int(6400 * life['freckle']), sun); n = len(q)
-    if n: pits(spots, a, np.clip(rng.lognormal(np.log(.72), .52, n), .3, 2.3), rng.uniform(.10, .60, n), mx, my)
+    if n: pits(spots, a, np.clip(rng.lognormal(np.log(.72 * life.get('spot', 1.)), .52, n), .3, 2.3 * life.get('spot', 1.)), rng.uniform(.10, .60, n) * life.get('dark', 1.), mx, my)
     q, a = strew(150, lambda q: np.where(q[:, 1] < 40, .11, 0)); pits(spots, a, np.clip(rng.lognormal(np.log(.8), .3, len(q)), .5, 1.6), rng.uniform(.8, 1.9, len(q)), mx, my)
     brown += np.clip(-spots, 0, 2.2) * (1 - lip) * (.9 + .8 * (life['freckle'] > .9))
     # What only this face has: a few moles in their places, and old scars, pale, smooth and a little drawn in.
@@ -261,7 +261,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
     full = np.zeros(on.shape)
     if life.get('full'):
         # Between the hairs that stand (dress.py) the ground is drawn: short strokes of hair along their way.
-        full = whiskers(P, lips, low) * on; fall = value(np.stack([P[..., 2] * 2.6 + .8 * n1, P[..., 1] * .45, P[..., 0] * 1.4], -1), 21); full = np.clip(full * (1.10 + .30 * fall), 0, 1); beard = np.maximum(beard, full)
+        full = whiskers(P, lips, low) * on; fall = value(np.stack([P[..., 2] * 2.6 + .8 * n1, P[..., 1] * .45, P[..., 0] * 1.4], -1), 21); full = np.clip(full ** 1.7 * (1.02 + .42 * fall), 0, 1); beard = np.maximum(beard, full)
         brown = np.minimum(brown, .45) * (1 - full) + full * (1.62 + .34 * fall); blood = blood * (1 - .7 * full)
     if life.get('tired'):
         g = life['tired'] * blob(np.stack([side, P[..., 1]], -1), [25, -14], [12, 5.5]) + .45 * life['tired'] * blob(p2, [19, 4], [7, 7]); brown += .42 * g; blood += .34 * g

@@ -66,12 +66,13 @@ function tailored(k:Piece,s:Stuff){
 // against the hips, how far it hangs over to the right, how far the loin is bent, and nought.
 // arms: how far the left and the right arm reach forward. flap: how wide the left and the right
 // vent stand open, how far the skirts have come up, and where they are in their flutter.
-// stood: 1 for one who stands on the ground, and how far the trunk was bent when the coat was made.
-export type Drape={strain:{value:T.Vector4},arms:{value:T.Vector2},flap:{value:T.Vector4},stood:{value:T.Vector2}}
-export const drape=():Drape=>({strain:{value:new T.Vector4()},arms:{value:new T.Vector2()},flap:{value:new T.Vector4()},stood:{value:new T.Vector2()}})
+// stood: 1 for one who stands on the ground, how far the trunk was bent when the coat was made, and
+// 1 for a coat that was bought too wide: it hangs from the shoulders.
+export type Drape={strain:{value:T.Vector4},arms:{value:T.Vector2},flap:{value:T.Vector4},stood:{value:T.Vector3}}
+export const drape=():Drape=>({strain:{value:new T.Vector4()},arms:{value:new T.Vector2()},flap:{value:new T.Vector4()},stood:{value:new T.Vector3()}})
 // Where the vents are, in metres from the middle of the back, and where they begin.
 export const VENT={at:.066,top:.012}
-const drapeOf='uniform vec4 strain_,flap_;uniform vec2 arms_,stood_;\n'
+const drapeOf='uniform vec4 strain_,flap_;uniform vec2 arms_;uniform vec3 stood_;\n'
 // From the saddle the lens hangs behind his face, so his shoulders would stand before it. They
 // are left out, and the upper arms are laid on along the forearms, twice as long as they
 // are: the sleeves run out of the picture below, and nobody sees where they end. Until now

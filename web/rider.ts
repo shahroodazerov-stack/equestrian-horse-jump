@@ -105,6 +105,9 @@ const bumpOf=`
   float over=smoothstep(.02,.075,az)*(1.-smoothstep(.135,.175,az)),up=exp(-sq_((q.y-.325-.25*(az-.09))/.050));
   float g=folds((q.y+.62*az)/.044+.5*uneven),pull=clamp(1.25*reach-.25+1.6*s*-strain_.x,0.,1.)*over*up;h+=.0048*pull*g;d+=.8*pull*(1.-g);
   float hang=clamp(2.6*s*strain_.x-.08,0.,1.)*smoothstep(.05,.09,az)*(1.-smoothstep(.15,.18,az))*exp(-sq_((q.y-.27)/.085)),k=folds(az/.036+.4*uneven);h+=.0056*hang*k;d+=.8*hang*(1.-k);
+  // Too wide: what the back does not fill falls from the blades in long folds, and drags across to the waist.
+  if(stood_.z>0.){float w=stood_.z*smoothstep(.40,.33,q.y),v=exp(-sq_((q.y-.215)/.095))*smoothstep(.012,.050,az),k2=folds((az+.10*(q.y-.2))/.052+.55*uneven);h+=.0125*w*v*k2;d+=1.1*w*v*(1.-k2);
+   float u=exp(-sq_((q.y-.150+.35*az)/.060))*(1.-.5*smoothstep(.10,.16,az)),k3=folds((q.y-.80*az)/.058+.7*uneven);h+=.0105*w*u*k3;d+=.85*w*u*(1.-k3);}
   return vec2(h,min(d,1.))*back*much;
  }
  // The body under it: two shoulder blades and the hollow of the spine. The blade of an arm that
@@ -476,7 +479,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
   cloth.strain.value.set(-Math.atan2(e_[8],e_[10]),Math.asin(Math.max(-1,Math.min(1,-e_[9]))),Math.asin(Math.max(-1,Math.min(1,e_[1]))),0)
   limbs.forEach((l,i)=>{n.copy(l.sleeve.position).sub(l.arm.position).normalize();u.setFromMatrixColumn(chest,0).normalize();cloth.arms.value.setComponent(i,Math.max(0,Math.min(1,.5+.9*n.dot(u))))})
   cloth.flap.value.set(...life.vents??[.25,.25,0,0] as [number,number,number,number])
-  cloth.stood.value.set(life.stood??0,fit.fold)
+  cloth.stood.value.set(life.stood??0,fit.fold,which===4?1:0)
   stir.value.set(...life.stir??[0,0,0,0] as [number,number,number,number])
   A.multiplyMatrices(head.matrix,head0);set(at.Head,A)
   const crown=at.Head.matrix
