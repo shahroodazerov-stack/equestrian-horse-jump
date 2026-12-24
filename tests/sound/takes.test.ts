@@ -37,7 +37,7 @@ const has=(g:string,k:number)=>assert.ok(files[g+'-'+k],`No take ${g} ${k}`)
 const feet=['grass','sand','earth','water']
 let rounds=0,refusals=0,rubs=0,knocks=0,falls=0,answers=0,contacts=0
 const heavy:number[]=[],light:number[]=[]
-for(const [site,seed] of [[1,1],[8,2],[6,5]] as const)for(const ride of klass(site,0,10,seed)){
+for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(site,0,10,seed)){
  const run=again(ride),c=ride.c,s=run.s,fx=new Impacts(),reader=new Reader(c),takes=new Takes()
  const events:{type:number,tick:number,index:number,plane:number,limb:number,down:boolean}[]=[],due:typeof fx.answers.list=[]
  while(!run.finished&&s[0]<ride.ticks){
