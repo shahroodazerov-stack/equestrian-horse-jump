@@ -334,7 +334,7 @@ function compose(m:Memory,season:number):Composed|undefined{
    beats=told.map(q=>q.b).filter(b=>b!==least.b)
   }
   const n=told.reduce((n,q)=>n+phrases(q.line),0);if(n<6&&t.kind!=='plain'||!told.at(-1)?.b.key.includes('.end'))continue
-  const title=choose(t.head,undefined,[]);if(!title)continue
+  const title=choose(t.head,undefined,[]);if(!title||title.line===past.at(-1)?.head)continue
   return {season,thread:t.kind,head:title.line,about:t.about,lines:told.map(q=>({at:Math.floor(q.b.at),key:q.b.key,take:q.take,line:q.line,facts:q.b.f.facts})),t,told:told.map(({b,take})=>({b,take})),title:title.i}
  }
 }

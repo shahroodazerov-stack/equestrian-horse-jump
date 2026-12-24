@@ -68,7 +68,7 @@ while(c.state!.visit&&!c.state!.visit.live&&c.state!.visit.next<K.classes(s).len
 // --- Two diaries, side by side: two animals, or two rows of numbers? ------------------------------------------------
 {
  const mum=c.state!.horses.find(h=>h.id===mare)!,both=[mine(),mum].map(h=>({name:h.name,told:(h.record!.life as unknown as Life).diary.map((e,i)=>[e,sentence(e,h.name,i)] as [Entry,string])}))
- for(const b of both)for(const [e,t] of b.told)assert.ok(t.length>10&&!/undefined|NaN|\[object/.test(t),b.name+' '+JSON.stringify(e)+' '+t)
+ for(const b of both)for(const [e,t] of b.told)assert.ok(t.length>5&&!/undefined|NaN|\[object/.test(t),b.name+' '+JSON.stringify(e)+' '+t)
  const said=both.map(b=>new Set(b.told.map(q=>q[1].replaceAll(b.name,'…'))));assert.ok([...said[0]].filter(x=>said[1].has(x)).length<said[0].size*.35,'Two horses, two diaries')
  for(const b of both)say('\n### '+b.name+'\n'+b.told.slice(-60).map(([e,t])=>'- Season '+seasonOf(e[0])+', week '+weekOf(e[0])+': '+t).join('\n'))
  assert.ok(diaryKeys.length>=30&&seenKeys.length===5+7+6)

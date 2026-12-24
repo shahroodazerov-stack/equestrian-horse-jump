@@ -15,36 +15,38 @@ const wrong=new Map<string,number>(),ok=(good:boolean,text:string,by=0)=>{if(!go
 const triangles=(o:T.Object3D)=>{let n=0;o.traverse(m=>{if(m instanceof T.Mesh){const p=m.geometry.getAttribute('position');for(let i=0;i<p.array.length;i++)if(!Number.isFinite(p.array[i]))assert.fail(m.name+' has a hole in it');n+=(m.geometry.index?.count??p.count)/3*(m instanceof T.InstancedMesh?m.count:1)}});return n}
 // What stands within reach of the lens, as sight() in web/cells.ts decides it, in the direction of the ride.
 const inView=(root:T.Object3D,x:number,z:number,dx:number,dz:number)=>{
- let n=0,calls=0;for(const o of root.children as T.Mesh[]){const b=o.geometry.boundingSphere!,ex=b.center.x-x,ez=b.center.z-z,d=Math.hypot(ex,ez);if(d-b.radius>(o.userData.far??1e9))continue;if(d>b.radius&&(ex*dx+ez*dz)/d<.62-b.radius/Math.max(d,1))continue;calls++;n+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}return [n,calls]
+ let n=0,calls=0;for(const o of root.children as T.Mesh[]){const b=o.geometry.boundingSphere!,ex=b.center.x-x,ez=b.center.z-z,d=Math.hypot(ex,ez);if(d-b.radius>(o.userData.far??1e9)||d-b.radius<(o.userData.instead?.userData.far??-1e9))continue;if(d>b.radius&&(ex*dx+ez*dz)/d<.62-b.radius/Math.max(d,1))continue;calls++;n+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}return [n,calls]
 }
 // Flowers are drawn in shared batches. A bed is 1 300 triangles near the lens and a picture far away.
 const most={fence:0,calls:0,park:0,parkCalls:0,low:0,lowPark:0};let fences=0,people=0,places=0
 for(const c of trails){
  const r=relief(c)!,jumps=c.g.filter(g=>g.k&&g.num>0&&g!==c.g.at(-1))
+ const marks_=jumps.at(-1)!.num
  for(const low of [false,true]){
   roster.length=0;const beds=sown.length,root=new T.Group();landmarks(root,r,low)
   for(const g of jumps){
    assert.ok(ideaOf(c,g),`${c.land} ${g.num} has an idea of its own`)
-   const half=g.w/2+gap,side=(x:number,v:number)=>Math.abs((x-g.p[0])*g.d[1]-(v-g.p[1])*g.d[0]),ahead=(x:number,v:number)=>(x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]
+   // Around the later elements and on the longer way the first fence of the question stands near by. There the last stride and the landing count, and tests/nature/courses.test.ts goes along both ways.
+   const lone=!g.alt&&!g.part&&g.w>4,crowded=c.g.some(o=>o!==g&&o.k&&Math.hypot(o.p[0]-g.p[0],o.p[1]-g.p[1])<50),half=g.w/2+gap,side=(x:number,v:number)=>Math.abs((x-g.p[0])*g.d[1]-(v-g.p[1])*g.d[0]),ahead=(x:number,v:number)=>(x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]
    // Free between the flags over the whole height of a horse and rider in flight, from the last stride before to the second after.
    // Every face of the wings is felt for at least each quarter of a metre.
    const p=(root.children.find(o=>o.name.startsWith('Landmark '+g.num+' ')) as T.Mesh).geometry.getAttribute('position') as T.BufferAttribute,P=[new T.Vector3,new T.Vector3,new T.Vector3],name=ideaOf(c,g)![0];let low_=1e9
    for(let i=0;i<p.count;i+=3){
     P.forEach((q,j)=>q.fromBufferAttribute(p,i+j));const n=Math.min(40,Math.max(1,Math.ceil(Math.max(P[0].distanceTo(P[1]),P[1].distanceTo(P[2]),P[2].distanceTo(P[0]))/.25)))
-    for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){const u=j/n,w=k/n,t=1-u-w,x=P[0].x*u+P[1].x*w+P[2].x*t,v=-(P[0].z*u+P[1].z*w+P[2].z*t),a=side(x,v),f=ahead(x,v);if(a>=half-.02||f<-32||f>26)continue
+    for(let j=0;j<=n;j++)for(let k=0;k<=n-j;k++){const u=j/n,w=k/n,t=1-u-w,x=P[0].x*u+P[1].x*w+P[2].x*t,v=-(P[0].z*u+P[1].z*w+P[2].z*t),a=side(x,v),f=ahead(x,v);if(a>=half-.02||f<(lone?-32:-6)||f>(lone?26:5))continue
      const h=P[0].y*u+P[1].y*w+P[2].y*t-r.height(x,v);low_=Math.min(low_,h);ok(h>(a<1.8?4.2:3.6),`${c.land} ${g.num} ${name}: solid between the flags, metres from the middle`,a)}
    }
-   for(const p of roster){const a=side(p.x,-p.z),f=ahead(p.x,-p.z);if(f>-45&&f<35)ok(a>6.6,`${c.land} ${g.num}: somebody in the way, metres from the line`,a)}
+   for(const p of roster){const a=side(p.x,-p.z),f=ahead(p.x,-p.z);if(lone&&f>(crowded?-18:-45)&&f<(crowded?18:35))ok(a>(crowded?5:6.6),`${c.land} ${g.num}: somebody in the way, metres from the line`,a)}
   }
   // Nobody stands in the water or in the ground, and nobody on the track of another fence.
   for(const p of roster){ok(!inWater(c,p.x,-p.z),c.land+': somebody in the water');ok(Math.abs(p.y-r.height(p.x,-p.z))<.06,c.land+': feet off the ground');ok(r.near(p.x,-p.z)>5,c.land+': somebody on the track',r.near(p.x,-p.z))}
   // People come in groups. Whoever stands has company within two metres, but for the judge and the photographer.
-  if(!low){people+=roster.length;const alone=roster.filter(p=>roster.every(q=>q===p||Math.hypot(q.x-p.x,q.z-p.z)>2.2)).length;ok(alone<=jumps.length*1.4,`${c.land}: ${alone} stand alone`);ok(roster.length>=jumps.length*5,`${c.land}: ${roster.length} came`)}
+  if(!low){people+=roster.length;const alone=roster.filter(p=>roster.every(q=>q===p||Math.hypot(q.x-p.x,q.z-p.z)>2.2)).length;ok(alone<=marks_*1.4,`${c.land}: ${alone} stand alone`);ok(roster.length>=marks_*5,`${c.land}: ${roster.length} came`)}
   // Flowers grow beside the flags, not between them.
-  for(const b of sown.slice(beds)){for(const g of jumps){const e={x:b.x,z:b.z},a=Math.abs((e.x-g.p[0])*g.d[1]-(-e.z-g.p[1])*g.d[0]),f=(e.x-g.p[0])*g.d[0]+(-e.z-g.p[1])*g.d[1];if(Math.abs(f)<20)ok(a>g.w/2+gap,`${c.land} ${g.num} ${ideaOf(c,g)![0]}: flowers in the way`,a)}}
+  for(const b of sown.slice(beds)){for(const g of jumps){const e={x:b.x,z:b.z},a=Math.abs((e.x-g.p[0])*g.d[1]-(-e.z-g.p[1])*g.d[0]),f=(e.x-g.p[0])*g.d[0]+(-e.z-g.p[1])*g.d[1];if(Math.abs(f)<(g.w>4&&!g.alt&&g.part<2?20:4))ok(a>g.w/2+gap,`${c.land} ${g.num} ${ideaOf(c,g)![0]}: flowers in the way`,a)}}
   const kept:{x:number,v:number,r:number}[]=[],trees:{x:number,v:number}[]=[],grounds=new T.Group();park(grounds,r,kept,[],trees as never,low)
   // What stands in the park keeps off the track, up to the height of a rider with an arm in the air.
-  for(const o of grounds.children as T.Mesh[]){const p=o.geometry.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),v=-p.getZ(i);if(r.near(x,v)<4.6)ok(p.getY(i)-r.height(x,v)>4,`${c.land} ${o.name}: too close, metres from the line`,r.near(x,v))}}
+  for(const o of grounds.children as T.Mesh[]){const p=o.geometry.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),v=-p.getZ(i);if(r.near(x,v)<4.6)ok(p.getY(i)+o.position.y-r.height(x,v)>4,`${c.land} ${o.name}: too close, metres from the line`,r.near(x,v))}}
   for(const t of trees)ok(r.near(t.x,t.v)>8,c.land+': a tree in the ride')
   if(!low)places+=grounds.children.length
   triangles(root);triangles(grounds)

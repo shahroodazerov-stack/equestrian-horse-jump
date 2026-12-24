@@ -13,7 +13,7 @@ import {helpAt} from '../../web/ride/help'
 import {approach} from '../../web/stride'
 import type {Ride} from '../../web/vault'
 import {Beginner} from './beginner'
-// The lessons as the game starts them: the newest riding, on the schoolmaster.
+// The lessons as the game starts them: schoolVersion in web/riding-core.ts, on the schoolmaster.
 export const wasm=new WebAssembly.Module(readFileSync('public/ride24.wasm'))
 const riding={version:24,mount:{...neutral,...schoolmaster}}
 export type Told={t:number,text:string}
