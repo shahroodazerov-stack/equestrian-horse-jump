@@ -94,8 +94,9 @@ export function farewell(m:Memory,h:number,prints:readonly Print[]):Leaf[]{
  const good=list.find(d=>['win','final','team','aachen','dublin','height','placed'].includes(d.key))??list[0],bad=list.find(d=>d!==good&&d.at!==good?.at&&['cost','fell','out','close'].includes(d.key))??list.find(d=>d.at!==good?.at)
  const came=all(m,'trade').find(t=>t.h===h&&t.what==='bought'),pages:Leaf[]=[{k:'horse',key:'horse',at:came?.at??rode[0].at,h,place:rode[0].place,...(came?{trade:came}:{})},...[good,bad].flatMap(d=>d?[{...d}]:[]).sort((a,b)=>a.at-b.at).map(({z,...d}:Day)=>d),{k:'count',key:'count',at:gone.at,h,place:last(rode).place,trade:gone}]
  const middle=laid(pages.slice(1,-1),mine),free=()=>mine.filter(p=>!pages.some(d=>d.print===p)&&!middle.some(d=>d.print===p))
- const whole=[pages[0],...middle,pages[pages.length-1]],end=best(free().filter(p=>p.shot.kind!=='stop'),p=>p.at);if(end)last(whole).print=end
- const face=best(free().filter(p=>!whole.some(d=>d.print===p)&&p.shot.kind!=='stop'&&p.shot.kind!=='rail'),p=>(p.kept?3:0)+value(p.shot,p.pos));if(face)whole[0].print=face
+ // The front takes the best that is left, and the last page the latest of the others.
+ const whole=[pages[0],...middle,pages[pages.length-1]],face=best(free().filter(p=>p.shot.kind!=='stop'&&p.shot.kind!=='rail'),p=>(p.kept?3:0)+value(p.shot,p.pos));if(face)whole[0].print=face
+ const end=best(free().filter(p=>p!==face&&p.shot.kind!=='stop'),p=>p.at);if(end)last(whole).print=end
  return whole
 }
 // What the page of the numbers says about a horse, and about a year.
