@@ -47,7 +47,7 @@ WHO = dict(
     philippa=dict(tall=1.74, body=dict(gender=0., age=.80, muscle=.50, weight=.66, height=.4, proportions=.60, race=(0., 1., 0.), cup=.60, firmness=.45, more=[
         ('head/head-oval', .60), *both('cheek/L-cheek-bones-incr', .45), *both('cheek/L-cheek-volume-incr', .50), ('nose/nose-width2-decr', .25), ('nose/nose-point-width-decr', .20), ('nose/nose-scale-vert-incr', .15), ('chin/chin-width-decr', .45), ('chin/chin-height-decr', .20), ('chin/chin-prominent-incr', .10),
         ('mouth/mouth-scale-horiz-incr', .10), ('mouth/mouth-lowerlip-volume-incr', .20), ('asym/asym-brown-1-r', .30), ('asym/asym-mouth-1-l', .30), ('asym/asym-jaw-1-r', .20), ('asym/asym-eye-3-r', .25), ('forehead/forehead-scale-vert-incr', .25), ('eyebrows/eyebrows-trans-up', .55), ('eyebrows/eyebrows-angle-up', .35), ('faceunits/browInnerUp', .42), *both('eyes/L-eye-height2-incr', .45), *both('eyes/L-eye-scale-incr', .20), ('faceunits/eyeSquintLeft', .10), ('faceunits/eyeSquintRight', .12), ('faceunits/mouthSmileLeft', .12), ('faceunits/mouthSmileRight', .16), *both('eyes/L-eye-bag-incr', .30), *both('eyes/L-eye-eyefold-down', .30)]),
-        skin='middleage_african_female', tan=(.80, .80, .82), eyes='brown', hair=0x86827c, brow='eyebrow002',
+        skin='middleage_african_female', tan=(.52, .66, .74), eyes='brown', hair=0x5e5b56, brow='eyebrow002',
         wear=[dict(name='punkduck_female_tight_jeans', colour=0x24252b, keep=0., push=.007, fold=.004), dict(name='toigo_ankle_boots_male', push=.003, fold=0.)]))
 
 # The face -------------------------------------------------------------------
@@ -124,6 +124,7 @@ def shapes(p, names, who, store=None):
     p.room = room = cast_cloth.Room(p, keep=store); sewn = cast_cloth.SEWN[who](p, room); top = sewn[-1]['v'][:, 1].min() if who != 'tomek' else sewn[0]['v'][:, 1].min(); n1 = p.rest['neck_01']
     for q, name in zip(p.parts, names):                      # trousers lie close where something hangs over them
         if name in N.TROUSERS: d = room.of(room.all, q['v']); q['v'] = q['v'] - q.get('out', normals(q['v'], q['f'])) * (np.maximum(0, d - .007) * ramp(q['v'][:, 1], max(top, -.16) - .01, max(top, -.16) + .03))[:, None]
+    if who == 'philippa': q = p.parts[names.index('punkduck_female_tight_jeans')]; q['v'] = q['v'] - normals(q['v'], q['f']) * (.015 * ramp(q['v'][:, 1], -.62, -.50) * ramp(q['v'][:, 1], .16, .06))[:, None]      # nothing of them comes through the coat when she sits
     if who == 'tomek': N.beneath(p.parts[names.index('toigo_ankle_boots_male')], p.parts[names.index('mindfront_male_trousers_1')], .005, False)
     p.parts += sewn; names += [q['name'] for q in sewn]; hi = []
     for q, name in zip(p.parts, names):
@@ -230,7 +231,7 @@ def flesh(z, p, hi, who, eye):
     m = np.nonzero(z.name == 'skin')[0]; at = z.at[m]; q = at - eye; head = at[:, 1] > p.rest['neck_01'][1]; old = who == 'hanneke'; L = lum(z.rgb[m]); g = np.zeros(len(z.a)); g[m] = L; fine, wide = z.soft(np.where(z.name == 'skin', g, 0), 1.0)[m], z.soft(np.where(z.name == 'skin', g, 0), 9.)[m]; line = np.clip(fine / np.maximum(wide, 1e-3) - 1, -.5, .25); ll = np.vstack(N.lipline(p)); lip = cKDTree(ll).query(at)[0]; lips = 1 - ramp(lip, .003, .0065)
     face = head * ramp(q[:, 0], -.09, -.04)
     z.h[m] += line * (.0030 if old else .0016) * (1 - lips * .5); z.rgb[m] *= (1 + line * (.9 if old else .5) * face)[:, None]
-    z.h[m] += (.000035 * noise(at * 900, 41) + .00003 * noise(at * 1700, 42)) * (1 + face); z.rough[m] = .54 - .08 * near(q, np.array([.02, -.02, 0]), .05) + .05 * noise(at * 160, 43) - .10 * lips
+    z.h[m] += (.000035 * noise(at * 900, 41) + .00003 * noise(at * 1700, 42)) * (1 + face); z.rough[m] = (.63 if who == 'philippa' else .54) - .08 * near(q, np.array([.02, -.02, 0]), .05) + .05 * noise(at * 160, 43) - .10 * lips
     blood = lambda k, c=(1.05, .74, .66): z.rgb.__setitem__(m, z.rgb[m] * (1 + (np.array(c) - 1) * k[:, None]))
     nose = near(q * [1, 1, 1.1], np.array([.030, -.034, 0]), .024) + .6 * near(q, np.array([.022, -.010, 0]), .016); cheek = near(q * [1, 1.2, 1], np.array([-.004, -.036, .044]), .026) + near(q * [1, 1.2, 1], np.array([-.004, -.036, -.044]), .026); ear = ramp(abs(q[:, 2]), .066, .078) * ramp(q[:, 0], -.045, -.075) * head
     patchy = .75 + .5 * noise(at * 70, 44) + .25 * noise(at * 190, 45); blood(np.clip((nose * 1.0 + cheek * .5 + ear * .65 + .18 * face) * patchy, 0, 1.15) * (1. if who == 'tomek' else .55 if old else .30))
@@ -258,13 +259,14 @@ def flesh(z, p, hi, who, eye):
     # Brows and lashes, drawn on the skin beneath them with their own hairs.
     up = head
     for brow in (b for b in hi if b['alpha']):
-        nr = m[(np.linalg.norm(q, axis=1) < .11) & up]; rb = tracer(brow['v'], brow['f']); o = z.at[nr] + z.nor[nr] * .012; L_, r, j = rb.intersects_location(o, -z.nor[nr], multiple_hits=False); ok = np.linalg.norm(L_ - o[r], axis=1) < .017; r, j, L_ = r[ok], j[ok], L_[ok]; g_ = brow['f'][j]; w = bary(*(brow['v'][g_[:, i]] for i in range(3)), L_); tuv = brow['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); e = sample(brow['tex'], u[:, 0], u[:, 1]); a = np.clip(e[:, 3] * (1.15 if brow['name'] != 'brow' or not old else .62), 0, .92)[:, None]; tint = (np.outer(lum(e[:, :3]), [.95, .93, .88]) * .9 if old else e[:, :3] * (.40 if who == 'tomek' else .20)); z.rgb[nr[r]] = z.rgb[nr[r]] * (1 - a) + (tint + z.rgb[nr[r]] * .10) * a; z.h[nr[r]] += .00035 * a[:, 0]; z.rough[nr[r]] = .62
+        nr = m[(np.linalg.norm(q, axis=1) < .11) & up]; rb = tracer(brow['v'], brow['f']); o = z.at[nr] + z.nor[nr] * .012; L_, r, j = rb.intersects_location(o, -z.nor[nr], multiple_hits=False); ok = np.linalg.norm(L_ - o[r], axis=1) < .017; r, j, L_ = r[ok], j[ok], L_[ok]; g_ = brow['f'][j]; w = bary(*(brow['v'][g_[:, i]] for i in range(3)), L_); tuv = brow['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); e = sample(brow['tex'], u[:, 0], u[:, 1]); a = np.clip(e[:, 3] * (1.15 if brow['name'] != 'brow' or not old else .62), 0, .92)[:, None]; tint = (np.outer(lum(e[:, :3]), [.95, .93, .88]) * .9 if old else e[:, :3] * .40 if who == 'tomek' else np.outer(.6 + .8 * noise(z.at[nr[r]] * [500, 900, 500], 57), [.036, .029, .025]))
+        if who == 'philippa': a = a * np.clip(.62 + .75 * noise(z.at[nr[r]] * [420, 760, 420], 58), .10, .92)[:, None]; z.rgb[nr[r]] = z.rgb[nr[r]] * (1 - a) + (tint + z.rgb[nr[r]] * .10) * a; z.h[nr[r]] += .00035 * a[:, 0]; z.rough[nr[r]] = .62
 
 
 def scalp(z, p, hi, who, eye, hue):
     """Where hair grows the skin has its shade, in short strokes that thin out towards the edge."""
     m = np.nonzero(z.name == 'skin')[0]; m = m[z.at[m][:, 1] > eye[1] - .10]; at = z.at[m]; t = p.scalp.thick(at, .016); a = np.arctan2(at[:, 2], at[:, 0] - eye[0] + .085); st = noise(np.stack([np.cos(a) * 120, np.sin(a) * 120, at[:, 1] * 40], 1), 21) + .6 * noise(at * 900, 22) if who != 'philippa' else noise(at * 1400, 21) + .7 * noise(at * 700, 22)
-    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < .004; k = np.clip(t * (.72 + .5 * st) * dict(tomek=1.25, hanneke=1.1, philippa=.80)[who], 0, .97) * ~ear; toward(z, m, hue * dict(tomek=.42, hanneke=.55, philippa=.34)[who], k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
+    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < .004; k = np.clip(t * (.72 + .5 * st) * dict(tomek=1.25, hanneke=1.1, philippa=.55)[who], 0, .97) * ~ear; toward(z, m, hue * dict(tomek=.42, hanneke=.55, philippa=.30)[who], k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
 
 
 def dirt(z, m, amount, colour, seed): toward(z, m, hexa(colour), np.clip(amount * (.55 + .6 * noise(z.at[m] * 38, seed) + .4 * noise(z.at[m] * 130, seed + 1)), 0, .9))
@@ -291,26 +293,27 @@ def worn_tomek(z, p, hi, names):
     k = names.index('toigo_ankle_boots_male'); m = np.nonzero(z.part == k)[0]; at = at_[m]; y = lum(z.raw[m]); y = np.clip(y / np.percentile(y, 60), .3, 1.6); z.rgb[m] = hexa(0x4a3120) * (y ** .8)[:, None]; z.h[m] += .0003 * noise(at * 150, 95) + .0006 * noise(at * [60, 160, 60], 96) * near(at[:, 1:2], np.array([fl + .07]), .03); z.rough[m] = .62; dirt(z, m, .25 + .7 * ramp(at[:, 1], fl + .075, fl + .015), 0x8a7455, 97); z.rough[m] = np.where(at[:, 1] < fl + .05, .92, z.rough[m])
 
 
-def scarf(z, p, everything, hi, lower):
+def scarf(z, p, hi, lower):
     """Dark blue silk, twice around the neck and knotted at the side: narrow folds, a soft shine."""
-    x0, w, h, y0 = 672, 236, STRIP - 6, z.y0; yy, xx = np.mgrid[0:h, 0:w]; c = np.ones((h, w, 3)) * hexa(0x111c3c); dots = (np.hypot((xx % 24) - 12, (yy % 24) - 12) < 1.5) | (np.hypot(((xx + 12) % 24) - 12, ((yy + 12) % 24) - 12) < 1.5); c[dots] = hexa(0x8f8468); z.spot(x0, y0, w, h, hexa(0x14224a), .34); z.c[y0:y0 + h, x0:x0 + w, :3] = srgb(c)
+    x0, w, h, y0 = 672, 236, STRIP - 6, z.y0; yy, xx = np.mgrid[0:h, 0:w]; c = np.ones((h, w, 3)) * hexa(0x0c1330); dots = (np.hypot((xx % 24) - 12, (yy % 24) - 12) < 1.5) | (np.hypot(((xx + 12) % 24) - 12, ((yy + 12) % 24) - 12) < 1.5); c[dots] = hexa(0x5b5547); z.spot(x0, y0, w, h, hexa(0x0c1330), .56); z.c[y0:y0 + h, x0:x0 + w, :3] = srgb(c)
+    pick_ = lambda *l: [q for q in hi if q['name'] in l]; under_, over_ = (tracer(np.vstack([q['v'] for q in l]), np.vstack([q['f'] + o for q, o in zip(l, np.cumsum([0] + [len(q['v']) for q in l]))])) for l in (pick_('skin', 'jumper'), pick_('camel coat'))); gap = pick_('camel coat')[0]['src']['gap']
     n1, hd = p.rest['neck_01'], p.J('head') if hasattr(p, 'J') else p.rest['head']; wt = np.zeros(26); wt[BONES.index('neck_01')] = .45; wt[BONES.index('spine_03')] = .55; A, B = 42, 11; an = np.arange(A) / A * 2 * np.pi; V, UV, WW = [], [], []
     axis_ = lambda t: n1 + (hd - n1) * (t * .62) + np.array([.004, -.012, 0])
     for j in range(B):
-        t = j / (B - 1); c0 = axis_(t); d = np.stack([np.cos(an), np.zeros(A), np.sin(an)], 1); o = np.repeat(c0[None], A, 0); o[:, 1] += .010 * np.cos(an) * -1 - .020 * np.clip(np.cos(an), 0, 1) * (1 - t); L, r, _ = everything.intersects_location(o + d * .16, -d, multiple_hits=False); rad = np.full(A, .066); rad[r] = np.clip(np.linalg.norm(L - o[r], axis=1), .050, .098); rad = np.minimum(rad, .098)
-        for _ in range(3): rad = .25 * np.roll(rad, 1) + .5 * rad + .25 * np.roll(rad, -1)
-        fold = .0050 * np.sin(j * 1.55 + 1.2 * np.sin(an * 2 + .4) + an) + .0030 * np.sin(j * 2.9 + an * 3); puff = .010 * np.sin(np.pi * np.clip(t, .02, .98)) ** .6; V.append(o + d * (rad + .004 + puff + fold)[:, None]); UV.append(np.stack([x0 + 4 + (w - 8) * abs(np.arange(A) / A * 2 - 1), np.full(A, y0 + 3 + (h - 6) * t)], 1)); WW.append(np.repeat(((1 - t) * np.eye(26)[BONES.index('spine_03')] + t * np.eye(26)[BONES.index('neck_01')])[None], A, 0))
+        t = j / (B - 1); c0 = axis_(t); d = np.stack([np.cos(an), np.zeros(A), np.sin(an)], 1); o = np.repeat(c0[None], A, 0); o[:, 1] += .010 * np.cos(an) * -1 - .020 * np.clip(np.cos(an), 0, 1) * (1 - t); L, r, _ = under_.intersects_location(o + d * .16, -d, multiple_hits=False); rad = np.full(A, .066); rad[r] = np.clip(np.linalg.norm(L - o[r], axis=1), .050, .098); wall = np.full(A, .30); L, r, _ = over_.intersects_location(o + d * .035, d, multiple_hits=False); wall[r] = np.linalg.norm(L - o[r], axis=1); wall = np.minimum(np.minimum(np.roll(wall, 1), np.roll(wall, -1)), wall)
+        for _ in range(3): rad = .25 * np.roll(rad, 1) + .5 * rad + .25 * np.roll(rad, -1); wall = np.minimum(wall, .25 * np.roll(wall, 1) + .5 * wall + .25 * np.roll(wall, -1))
+        fold = .0050 * np.sin(j * 1.55 + 1.2 * np.sin(an * 2 + .4) + an) + .0030 * np.sin(j * 2.9 + an * 3); puff = .010 * np.sin(np.pi * np.clip(t, .02, .98)) ** .6; V.append(o + d * np.minimum(rad + .004 + puff + fold, wall - .0045)[:, None]); UV.append(np.stack([x0 + 4 + (w - 8) * abs(np.arange(A) / A * 2 - 1), np.full(A, y0 + 3 + (h - 6) * t)], 1)); WW.append(np.repeat(((1 - t) * np.eye(26)[BONES.index('spine_03')] + t * np.eye(26)[BONES.index('neck_01')])[None], A, 0))
     V = np.vstack(V); F = np.array([[j * A + i, j * A + (i + 1) % A, (j + 1) * A + (i + 1) % A, (j + 1) * A + i] for j in range(B - 1) for i in range(A)]); F = np.concatenate([F[:, [0, 2, 1]], F[:, [0, 3, 2]]]); n = normals(V, F); out = V - V.mean(0)
     if (n * out).sum(1).mean() < 0: F = F[:, ::-1]; n = -n
-    z.add(V, F, np.vstack(UV), np.vstack(WW), CLOTH, n=n)
+    z.add(V, F, np.vstack(UV), np.vstack(WW), CLOTH, n=n, thing=9); A2, rows = A // 3, (0, 3, 6, 10); at_ = lambda j, i: rows[j] * A + (i % A2) * 3; G = np.array([[at_(j, i), at_(j, i + 1), at_(j + 1, i + 1), at_(j + 1, i)] for j in range(3) for i in range(A2)]); G = np.concatenate([G[:, [0, 2, 1]], G[:, [0, 3, 2]]]); G = G if (normals(V, G)[np.unique(G)] * out[np.unique(G)]).sum(1).mean() > 0 else G[:, ::-1]; z.add(V, G, np.vstack(UV), np.vstack(WW), CLOTH, n=n, thing=8)
     # The knot, and two ends that lie on the coat.
-    k0 = V[np.argmin(((V - (n1 + [.10, -.012, -.030])) ** 2).sum(1))]; K = pipe([k0 + [.000, .016, .002], k0 + [.010, .006, 0], k0 + [.012, -.006, -.002], k0 + [.004, -.018, -.003]], .0135, 9); z.add(*K, [x0 + 40, y0 + 60], 'spine_03', CLOTH)
-    for tail, (dz, L0) in enumerate(((-.016, .15), (.022, .115))):
+    k0 = V[np.argmin(((V - (n1 + [.10, -.012, -.012])) ** 2).sum(1))]; K = pipe([k0 + [.000, .016, .002], k0 + [.010, .006, 0], k0 + [.012, -.006, -.002], k0 + [.004, -.018, -.003]], .0135, 9); z.add(*K, [x0 + 40, y0 + 60], 'spine_03', CLOTH)
+    for tail, (dz, L0) in enumerate(((-.011, .15), (.016, .115))):
         P, uv = [], []; x_ = k0[0]
         for a in range(11):
-            t = a / 10; y = k0[1] - .012 - L0 * t; mid = k0[2] + dz * (1.2 * t + .2 * np.sin(t * 5)); half = .008 + .021 * t
+            t = a / 10; y = k0[1] - .012 - L0 * t; mid = k0[2] * (1 - .7 * t) + dz * (1.2 * t + .2 * np.sin(t * 5)); half = .008 + .017 * t; wide = gap(np.array([y]))[0] - .007
             for b in range(5):
-                u = b / 4 * 2 - 1; q = np.array([1., y, mid + half * u]); L, r, _ = everything.intersects_location(q[None], np.array([[-1., 0, 0]]), multiple_hits=False); x = L[0][0] if len(L) else x_; P.append([x + .006 + .004 * np.cos(u * 4 + t * 3 + tail) + .004 * (1 - t), y - .010 * abs(u) * t, q[2]]); uv.append([x0 + 6 + 90 * (u + 1) + 30 * tail, y0 + 4 + (h - 10) * t])
+                u = b / 4 * 2 - 1; q = np.array([1., y, np.clip(mid + half * u, -wide, wide)]); L, r, _ = under_.intersects_location(q[None], np.array([[-1., 0, 0]]), multiple_hits=False); x = L[0][0] if len(L) else x_; P.append([x + .006 + .004 * np.cos(u * 4 + t * 3 + tail) + .004 * (1 - t), y - .010 * abs(u) * t, q[2]]); uv.append([x0 + 6 + 90 * (u + 1) + 30 * tail, y0 + 4 + (h - 10) * t])
         F = np.array([[a * 5 + b, a * 5 + b + 1, (a + 1) * 5 + b + 1, (a + 1) * 5 + b] for a in range(10) for b in range(4)]); F = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); P = np.array(P); n = normals(P, F)
         if n[:, 0].mean() < 0: F = F[:, ::-1]; n = -n
         z.add(P, F, uv, 'spine_03', CLOTH, n=n)
@@ -334,7 +337,7 @@ def sheet(z, p):
 def worn_philippa(z, p, hi, names):
     fl = p.floor; at_ = z.at; n1 = p.rest['neck_01']
     # Camel hair: matt and dense, a nap brushed downwards, a shade lighter where it is worn, stitched a finger's breadth from every edge.
-    k = names.index('camel coat'); q = hi[k]['src']; m = np.nonzero(z.part == k)[0]; at = at_[m]; nap = .055 * noise(at * [1500, 330, 1500], 131) + .045 * noise(at * [600, 130, 600], 132) + .05 * noise(at * [90, 26, 90], 133); big = noise(at * 11, 134); z.rgb[m] = hexa(0x8f6a42) * (1 + nap + .05 * big)[:, None]; edge = np.where(at[:, 0] > .0, abs(at[:, 2]) - q['gap'](at[:, 1]), 1.); toward(z, m, hexa(0xa9845a), .25 * ramp(edge, .012, .002) + .10 * ramp(big, .2, .8)); st = ramp(abs(edge - .011), .0013, .0003) + ramp(abs(at[:, 1] - q['hem'] - .03), .0015, .0004); z.h[m] += .00007 * noise(at * [1500, 330, 1500], 131) + .00016 * noise(at * [420, 120, 420], 135) - .0008 * np.clip(st, 0, 1); z.rgb[m] *= (1 - .12 * np.clip(st, 0, 1))[:, None]; z.rough[m] = .98
+    k = names.index('camel coat'); q = hi[k]['src']; m = np.nonzero(z.part == k)[0]; at = at_[m]; nap = .055 * noise(at * [1500, 330, 1500], 131) + .045 * noise(at * [600, 130, 600], 132) + .05 * noise(at * [90, 26, 90], 133); big = noise(at * 11, 134); z.rgb[m] = hexa(0x76553a) * (1 + nap + .05 * big)[:, None]; edge = np.where(at[:, 0] > .0, abs(at[:, 2]) - q['gap'](at[:, 1]), 1.); toward(z, m, hexa(0x8c6b4a), .25 * ramp(edge, .012, .002) + .10 * ramp(big, .2, .8)); st = ramp(abs(edge - .011), .0013, .0003) + ramp(abs(at[:, 1] - q['hem'] - .03), .0015, .0004); z.h[m] += .00007 * noise(at * [1500, 330, 1500], 131) + .00016 * noise(at * [420, 120, 420], 135) - .0008 * np.clip(st, 0, 1); z.rgb[m] *= (1 - .12 * np.clip(st, 0, 1))[:, None]; z.rough[m] = .98
     # Fine wool, the colour of milk with a little tea in it.
     k = names.index('jumper'); m = np.nonzero(z.part == k)[0]; at = at_[m]; rib = np.sin(np.arctan2(at[:, 2], at[:, 0]) * 230); z.rgb[m] = hexa(0xb5aa95) * (1 + .05 * rib + .04 * noise(at * 500, 136))[:, None]; z.h[m] += .00028 * rib; z.rough[m] = .95
     k = names.index('punkduck_female_tight_jeans'); m = np.nonzero(z.part == k)[0]; at = at_[m]; z.rgb[m] = hexa(0x1a1b20) * (1 + .10 * noise(at * [700, 420, 700], 136) + .06 * noise(at * 20, 137))[:, None]; z.h[m] += .0009 * noise(at * [44, 80, 44], 138); z.rough[m] = .93
@@ -469,9 +472,9 @@ def hannekes(x, p, eye, hue, lower):
 
 
 def philippas(x, p, eye, hue, lower):
-    z = p.scalp; cast_hair.nap(x, z, np.array([.40, .385, .365]), lower, HAIRY, 1130); cast_hair.bundles(x, 1640, 2, np.array([.40, .385, .365]), 13, strands=11, thin=1.2, tip=1.3, w=40)
+    z = p.scalp; grey = np.array([.185, .178, .168]); cast_hair.nap(x, z, grey, lower, HAIRY, 1130); cast_hair.bundles(x, 1964, 2, grey, 13, strands=11, thin=1.2, tip=1.3, w=40)
     def look(q, n, r): way = r.normal(0, 1., q.shape); high = .0030 + .0022 * r.random(len(q)); return way, .0030, .0036, high * .7, high
-    cast_hair.comb(x, z, 1500, look, lower, HAIRY, 1640, 2, 23, steps=1, w=40)
+    cast_hair.comb(x, z, 1500, look, lower, HAIRY, 1964, 2, 23, steps=1, w=40, far=False)
 
 
 HAIRDO = dict(tomek=tomeks, hanneke=hannekes, philippa=philippas)
@@ -502,7 +505,7 @@ def build(who, shop, work):
         f = f[keep]; bone = np.array(lib.bones)[q['W'].argmax(1)]; fields = [q['n']]; weights = [.012 if name == 'skin' else .010] * 3
         if name == 'skin':
             d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 4400
-        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3400, 'tshirt': 520, 'wax jacket': 6400, 'shirt': 1100, 'camel coat': 6200, 'jumper': 400, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
+        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3400, 'tshirt': 520, 'wax jacket': 6400, 'shirt': 1100, 'camel coat': 5700, 'jumper': 900, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
         jobs.append((v, f, np.hstack(fields), weights, want, 0)); which.append(k)
     short = N.shorten(jobs); print('  ', {hi[k]['name']: (len(j[1]), len(f)) for k, j, f in zip(which, jobs, short)}); P, Nn, W, Fl, part, kind, M = [], [], [], [], [], [], []; o = 0
     for k, f in zip(which, short):
@@ -523,11 +526,11 @@ def build(who, shop, work):
     A = dict(P=[P], N=[Nn], W=[W], uv=[uv], kind=[kind], M=[M], F=[idx], thing=[np.zeros(len(P), int)]); x = Extra(A, colour, slope, SIZE - STRIP); x.body = h.v; mouth(x, p, who, body_moves); lashes(x, hi, body_moves, own, lower, hexa(0x4a443c) if who == 'hanneke' else hexa(0x1c130d))
     HAIRDO[who](x, p, eye, hue, lower)
     if who == 'tomek': towel(x, p, worn, hi, lower); strings(x, p, hi, lower); pick(x, p, worn)
-    elif who == 'philippa': scarf(x, p, worn, hi, lower); studs(x, p); sheet(x, p)
+    elif who == 'philippa': scarf(x, p, hi, lower); studs(x, p); sheet(x, p)
     else: glasses(x, p, worn, hi, lower)
     n0, F2 = 0, []
     for v_, f_ in zip(A['P'], A['F']): F2.append(f_ + n0); n0 += len(v_)
-    P, Nn, W, uv, kind, M, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M', 'thing')); full = np.vstack(F2); nb, nv = len(idx), len(vm); fields = np.hstack([uv[:nv] / SIZE * .5, Nn[:nv] * .006]); lite = np.vstack([*N.shorten([(P[:nv], full[:nb][part == k], fields, [1.] * 5, max(24, int((part == k).sum() * (.20 if hi[k]['name'] == 'skin' else .28 if hi[k]['name'] == 'camel coat' else .13))), 0) for k in np.unique(part)]), full[nb:][np.isin(thing[full[nb:, 0]], (0, 8))]]); full = np.vstack([full[:nb], full[nb:][thing[full[nb:, 0]] != 8]])
+    P, Nn, W, uv, kind, M, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M', 'thing')); full = np.vstack(F2); nb, nv = len(idx), len(vm); fields = np.hstack([uv[:nv] / SIZE * .5, Nn[:nv] * .006]); lite = np.vstack([*N.shorten([(P[:nv], full[:nb][part == k], fields, [1.] * 5, max(24, int((part == k).sum() * (.20 if hi[k]['name'] == 'skin' else .19 if hi[k]['name'] == 'camel coat' else .13))), 0) for k in np.unique(part)]), full[nb:][np.isin(thing[full[nb:, 0]], (0, 8))]]); full = np.vstack([full[:nb], full[nb:][thing[full[nb:, 0]] != 8]])
     from scipy.spatial.transform import Rotation as Ro
     src = dict(N.SOURCE); 
     if who in COUNTS: src.update(fingers_r='index_01_r', tips_r='index_02_r')

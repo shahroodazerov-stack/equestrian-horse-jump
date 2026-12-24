@@ -167,7 +167,7 @@ def philippa(p, room):
     n1 = p.rest['neck_01']; B = lambda q: room.of(room.all, q); hem = -.66; out = []; hip = p.h.v[room.own]; hip = hip[abs(hip[:, 1] + .02) < .03]; hip = hip[abs(hip[:, 2]) < .25]; cx, a0, b0 = (hip[:, 0].max() + hip[:, 0].min()) / 2, np.ptp(hip[:, 0]) / 2, np.ptp(hip[:, 2]) / 2
     gap = lambda y: .014 + .058 * ramp(y, n1[1] - .34, n1[1] - .04) + .050 * ramp(y, .05, -.55); lap = lambda y: .058 + .072 * ramp(y, .16, n1[1] - .12) - .050 * ramp(y, n1[1] - .10, n1[1] + .01)
     def knit(q):
-        neck = q[:, 1] - (n1[1] + .020 - .60 * (q[:, 0] - n1[0])); return smax(smax(B(q) - .0065 - .0022 * ridge(noise(q * [24, 12, 24], 71)), neck, .004), -.03 - q[:, 1], .003)
+        neck = q[:, 1] - (n1[1] + .020 - .60 * (q[:, 0] - n1[0])); return smax(smax(B(q) - .0085 - .0022 * ridge(noise(q * [24, 12, 24], 71)), neck, .004), -.03 - q[:, 1], .003)
     v, f = nets(room, knit, [-.15, -.05, -.16], [.22, n1[1] + .08, .16], .0045); out.append(worn(p, room, 'jumper', v, f))
     def coat(q):
         t1, t2, r, a = room.along(q); y = q[:, 1]; arm = (r < .12) & (t1 > .5) & (y > -.10); s = abs(q[:, 2]); down = np.maximum(0, .02 - y); an = np.arctan2(q[:, 2] / (b0 + .03), (q[:, 0] - cx) / (a0 + .03)); wave = .010 * ramp(down, .05, .5) * np.cos(an * 7 + .8 * np.sin(an * 3)); A_, B_ = a0 + .012 + .070 * down, b0 + .010 + .075 * down
