@@ -15,7 +15,12 @@ export const isStar=(who?:string):who is Star=>who==='tomek'||who==='hanneke'||w
 // at home. How somebody feels may change during the ride. Without a career Tomek and Hanneke
 // are there, at rest. Philippa sits in the first row and comes only when she is named.
 let today:Partial<Record<Star,Feel>>={tomek:'rest',hanneke:'rest'}
-export function present(ids?:Partial<Record<Star,Feel>>){today=ids??{tomek:'rest',hanneke:'rest'}}
+// The career's own list does as well: {tomek:{look:'worry'},luana:{look:'joy',horse:'Koenji'}}. The
+// rivals in it ride and are not for this file.
+export function present(ids?:Readonly<Record<string,Feel|{look:string}>>){
+ if(!ids){today={tomek:'rest',hanneke:'rest'};return}
+ today={};for(const [who,how] of Object.entries(ids))if(isStar(who))today[who]=(typeof how==='string'?how:how.look) as Feel
+}
 export const feels=(who:Star):Feel|undefined=>today[who]
 
 const {abs,floor,max,min,sin}=Math
