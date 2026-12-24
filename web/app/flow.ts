@@ -58,10 +58,9 @@ function perform(a:string){
  if(a==='calibrate'){calibrate();return}
  if(!a)return
  if(app.photo){
+  if(app.photo.press(a))return
   if(a==='shutter')void app.photo.shutter()
   else if(a==='back'||a==='pause'||a==='padstart'){app.photo.end();app.photo=undefined;app.lastView=0}
-  else if(a==='enter')(document.activeElement as HTMLElement)?.click()
-  else if(a.startsWith('go-')){app.byHand=true;move(a.slice(3) as 'up')}
   return
  }
  if(app.screen==='bow'){
