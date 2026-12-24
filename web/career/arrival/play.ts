@@ -36,7 +36,7 @@ type Play={
  // One picture instead of three shots: with reduced motion, and on machines that need
  // all their time for the ride.
  still:boolean
- since:number,there:boolean,painted:number,stage?:Stage,first?:ReturnType<typeof firstView>,seen:boolean,clock:number,pad:boolean,cut:number
+ since:number,there:boolean,painted:number,stage?:Stage,first?:ReturnType<typeof firstView>,seen:boolean,clock:number,puff:number,pad:boolean,cut:number
 }
 let now_:Play|undefined,stands:Course|undefined,held=false
 export function known(c:Course):Course{return stands&&(stands===c||JSON.stringify(stands)===JSON.stringify(c))?stands:c}
@@ -47,7 +47,7 @@ export function arrival(career:Career|undefined,memory:Memory,done:()=>void):boo
  if(app.view.software&&!held)return false
  const a=career&&!now_&&arrivalOf(career,memory);if(!career||!a)return false
  page('arrival','arrival')
- now_={a,career,done,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,pad:padDown(),cut:-1}
+ now_={a,career,done,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,puff:0,pad:padDown(),cut:-1}
  // The photograph of the place stays until the ring has been drawn behind it.
  ui.innerHTML=`<div class="arrival"><img class="ground" alt="" src="./venues/${scenery(a.course)}.webp">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
@@ -112,6 +112,9 @@ onScreen('arrival',{open:go,frame(_,dt){
  if(stage.at>=stage.seconds){end();return}
  plate(w);if(!canDraw())return
  discardDraw();draw(w,dt)
+ // One hears it when he blows.
+ if(stage.puff>.3&&w.puff<=.3)app.audio.impacts['nose'](stage.horse,.05,{how:'snort'})
+ w.puff=stage.puff
  if(app.view.software)app.pendingDraw=firstView(app.view.r)
 }})
 // For the pictures of a test: hold the clock, and show one moment.

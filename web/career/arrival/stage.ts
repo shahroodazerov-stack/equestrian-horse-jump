@@ -66,6 +66,9 @@ export class Stage{
   return moodOf(does==='fence'&&!halt?'walks':does,w.ticks/120-Math.max(-1.2,halt?halt/pace-2.6:0),w.still,-this.scene.side,on)
  }
  get part(){return this.parts.find(p=>this.at<p.to)??this.parts.at(-1)!}
+ // How hard he blows in the picture that was drawn last, and the state he was drawn in.
+ get puff(){return this.mind.mood.puff}
+ get horse(){return this.part.walk.sample()}
  get index(){return this.parts.indexOf(this.part)}
  get last(){return this.parts.length-1}
  // For the ear: ticks of the walk that is seen, with the part of one that is still to come.
