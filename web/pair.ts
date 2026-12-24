@@ -180,7 +180,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The wave of the stride through trunk and neck. In the air the phase of the
   // stride is held, so the wave fades there and comes back over the landing.
   const stay=air?1-ease(clip(arc/.155)):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232)):ease(clip(resume/.42))
-  const {asked,stop:refusing,ran,left}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),wave=trunkWave(phase+mood.late,stride,active*stay,astride)
+  const {asked,stop:refusing,ran,left,fresh}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran,fresh),wave=trunkWave(phase+mood.late,stride,active*stay,astride)
   // Its own way of going, as far as it has the freedom. In a dressage frame and over a
   // fence every trunk and every neck does the same.
   const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),manner=way.manner,going=ownWave(phase,stride,own,s[16]-s[17],mood.bounce?{...manner,bounce:Math.min(1.6,manner.bounce+mood.bounce)}:manner)
