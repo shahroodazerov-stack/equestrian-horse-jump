@@ -15,7 +15,7 @@ try{
  const t0=Date.now(),lap=(t:string)=>{const l=((Date.now()-t0)/1000).toFixed(1).padStart(6)+' '+t;book.push(l);console.log(l)}
  p.on('pageerror',e=>{lap('PAGE '+e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|vite|program not valid|parallel_shader|AudioContext/.test(m.text()))lap(m.type()+' '+m.text().slice(0,400))})
  await p.routeWebSocket(/./,()=>{})
- await p.addInitScript({content:`localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:${+(process.env.Q??1)}}));
+ await p.addInitScript({content:`localStorage.setItem('last-stride-first','1');localStorage.setItem('athens-04',JSON.stringify({quality:${+(process.env.Q??2)}}));
   {const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[];performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length};window.hold=()=>{if(!held){mine=clock();held=true}};window.free=()=>{if(held){held=false;const q=queue;queue=[];q.forEach(f=>real(f))}};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}}`})
  await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('.home');lap('the game is open')
  await p.evaluate(`(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.own=own;window.s=(await import(own('/web/app/state.ts'))).app;window.w=await import(own('/web/career/watch/watch.ts'));window.fv=(await import(own('/web/present.ts'))).firstView;window.trial=(await import(own('/web/career/arrival/play.ts'))).trial;window.press=a=>{const e=document.querySelector('[data-act="'+a+'"]');if(e){e.click();return true}const n=document.createElement('button');n.dataset.act=a;document.getElementById('ui').append(n);n.click();n.remove();return false}})()`)
@@ -29,7 +29,7 @@ try{
  const arrived=async()=>{
   if(await screen()!=='arrival')return
   for(let i=0;i<900&&!(await p.evaluate('trial.state?.seen'));i++)await p.waitForTimeout(200)
-  for(const t of [2,6,10]){await p.evaluate(`trial.to(${t})`);await shot('arrival-'+t)}
+  for(const t of await p.evaluate('trial.state.still')?[0]:[2,10]){await p.evaluate(`trial.to(${t})`);await shot('arrival-'+t)}
   await p.keyboard.press('Space');for(let i=0;i<100&&await screen()==='arrival';i++)await p.waitForTimeout(100)
  }
  await press('career');await p.waitForSelector('#horsename');await p.locator('#ridername').fill('Robin Sample');await p.locator('#horsename').fill('Paperboat')
