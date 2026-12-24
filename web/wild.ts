@@ -74,19 +74,21 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  blossom:({x,v,edge,crest,d,q})=>{
   const dark=noise(x*.017+23,v*.017+5)*.68+noise(x*.055,v*.055+17)*.32+.035*clip(crest)+.09*smooth(24,70,d)
   // Cedars keep together. Where a stand of them ends, red pines and seedling cherries stand before it.
-  if(dark>.635)return edge>.42?deal(q(),['spruce1!',.60,22],['spruce1!',.24,15.5],['pine2',.16,14]):deal(q(),['pine2',.44,12.5],['cherry0',.30,8.4],['spruce1!',.26,13])
+  if(dark>.635)return edge>.42?deal(q(),['spruce6',.54,23],['spruce5',.26,16.5],['pine2',.12,14],['spruce4!',.08,20]):deal(q(),['pine2',.32,12.5],['cherry0',.30,8.4],['spruce5',.22,14],['spruce4!',.16,17])
+  // Larches were planted here by the thousand. In April they carry a breath of the first green.
+  if(d>44&&noise(x*.019+44,v*.019+68)*.7+noise(x*.07+3,v*.07)*.3>.60)return deal(q(),['spruce4!',.78,20],['cherry1',.22,10])
   if(noise(x*.031+71,v*.031+2)*.8+noise(x*.11,v*.11+6)*.2>.70&&d>42)return ['bamboo0',9]
   if(edge<.42)return deal(q(),['cherry0',.74,9.2],['cherry1',.18,10],['pine2',.08,12])
-  return deal(q(),['cherry0',.44,9.2],['cherry1',.46,10.4],['cherry2',.04,8],['spruce1!',.06,20])
+  return deal(q(),['cherry0',.44,9.2],['cherry1',.46,10.4],['cherry2',.04,8],['spruce5',.06,17])
  },
- // Flathead: spruce to the ground where it stands free or at the edge, bare below and narrow inside the wood.
+ // Flathead: old spruces with a broken top and the narrow spires of the fir among them, spruce to the ground where it stands free or at the edge, bare below and narrow inside the wood.
  // Aspens stand before it in clones, all of one age and one green, and larch in lighter flames between the spruces.
  alps:({x,v,edge,crest,d,q})=>{
   if(d<170&&noise(x*.026+11,v*.026+83)*.72+noise(x*.09+4,v*.09+7)*.28-.05*smooth(60,170,d)>.60)return deal(q(),['birch1+',.62,13.5],['birch2+',.38,10.5])
-  if(noise(x*.022+91,v*.022+13)*.7+noise(x*.08,v*.08+21)*.3>.60)return deal(q(),['spruce0!',.58,20],['spruce0',.42,17])
-  if(noise(x*.02+31,v*.02+47)*.7+noise(x*.07,v*.07)*.3+.05*clip(crest)>.66)return deal(q(),['pine1',.7,19],['pine2',.3,15])
-  if(edge<.55||d<46)return deal(q(),['spruce0',.76,17.5],['spruce1',.12,19],['spruce0!',.12,18])
-  return deal(q(),['spruce1',.60,22],['spruce0',.30,18.5],['spruce0!',.10,20])
+  if(noise(x*.022+91,v*.022+13)*.7+noise(x*.08,v*.08+21)*.3>.60)return deal(q(),['spruce4',.58,21],['spruce0',.24,17],['spruce3',.18,14.5])
+  if(noise(x*.02+31,v*.02+47)*.7+noise(x*.07,v*.07)*.3+.05*clip(crest)>.66)return deal(q(),['pine1',.52,19],['pine1',.20,14],['spruce2',.14,16],['spruce3',.14,14])
+  if(edge<.55||d<46)return deal(q(),['spruce0',.44,17.5],['spruce3',.24,14.5],['spruce2',.16,16.5],['spruce1',.08,19],['spruce4',.08,18.5])
+  return deal(q(),['spruce1',.42,22],['spruce0',.20,18.5],['spruce3',.18,17],['spruce2',.13,18.5],['spruce4',.07,21])
  },
  // Holkham: Corsican pines planted behind the dunes to hold the sand, a dark wall towards the land, birch at its foot.
  shore:({edge,d,q})=>edge<.35?deal(q(),['pine2',.62,10.5],['birch2',.22,8],['pine1',.16,14]):deal(q(),['pine1',.66,19.5],['pine2',.30,14.5],['birch2',.04,d>200?11:9]),
@@ -119,7 +121,7 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  heather:({x,v,edge,slope,crest,d,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine3',d<170?.58:.42,17],['pine4',.34,13],['pine1',d<170?0:.18,16.5],['birch2',.06,9]):deal(q(),['birch1',.36,11.5],['birch2',.32,9],['birch1+',.18,10.5],['pine4',.14,12.5])
 }
 // How much room a tree keeps for itself, in metres from its trunk. Without it the crowns of a wood run into one hedge.
-const room:Record<string,(n:string)=>number>={autumn:n=>n.startsWith('oak')?2.9:n.startsWith('maple')?2.5:n.startsWith('beech')?2.2:n.startsWith('pine')?1.6:1.2,shore:n=>n==='pine2'?1.5:1.7,blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:n.startsWith('spruce')?1.7:2.1,alps:n=>n.startsWith('spruce0')?2.4:n.startsWith('birch')?1.25:1.9,heather:n=>n.startsWith('pine')?2.3:1.4,bluegrass:n=>n==='oak2+'||n==='maple2+'?2.9:3.9,jungle:n=>n.startsWith('giant4')?2.3:n.startsWith('giant')?4.4:1.5,lavender:n=>n.startsWith('stone')?3.9:n.startsWith('olive')?2.9:n.startsWith('cypress')?1.35:2.6}
+const room:Record<string,(n:string)=>number>={autumn:n=>n.startsWith('oak')?2.9:n.startsWith('maple')?2.5:n.startsWith('beech')?2.2:n.startsWith('pine')?1.6:1.2,shore:n=>n==='pine2'?1.5:1.7,blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:n==='spruce5'?2.2:n.startsWith('spruce')?1.8:2.1,alps:n=>n==='spruce0'||n==='spruce2'?2.4:n==='spruce3'?1.5:n.startsWith('birch')?1.25:1.9,heather:n=>n.startsWith('pine')?2.3:1.4,bluegrass:n=>n==='oak2+'||n==='maple2+'?2.9:3.9,jungle:n=>n.startsWith('giant4')?2.3:n.startsWith('giant')?4.4:1.5,lavender:n=>n.startsWith('stone')?3.9:n.startsWith('olive')?2.9:n.startsWith('cypress')?1.35:2.6}
 // Trees along the water.
 const banks:Record<string,readonly (readonly [string,number,number])[]>={autumn:[['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]],bluegrass:[['maple3+',.66,20],['oak1+',.20,16],['maple0+',.14,14]],heather:[['birch1',.46,10.5],['birch2',.36,8.5],['birch1+',.18,10]],alps:[['birch1+',.55,13],['birch2+',.30,10],['spruce0',.15,14]],blossom:[['cherry2',.36,8.2],['cherry0',.40,8.8],['cherry1',.24,9.6]]}
 // One old tree alone on a rise, seen from the ride a hundred metres before: where along the route (0..1), which side.
@@ -130,7 +132,7 @@ const across:Record<string,{name:string,h:number,side:number,at:readonly number[
 // The kinds that a row of trees is made of, and the one that has taken the place of a lost tree.
 const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]],lavender:[['cypress2',14,'cypress3',11.5]],jungle:[['palm3',14.5,'palm3',11]],bluegrass:[['oak0+',17.5,'maple1+',15.5],['maple1+',17,'maple0+',15],['maple3+',20,'oak1+',17.5]],blossom:[['cherry1',10.4,'cherry0',9.2],['cherry0',9.6,'cherry1',10],['cherry0',9.4,'cherry0',9.8],['cherry1',10,'cherry2',8.2]]}
 // Old trees that stand alone in the open, and what lies below them: cattle, sheep and deer seek their shade and tread the ground bare.
-const veterans:Record<string,{many:number,names:readonly (readonly [string,number])[]}>={autumn:{many:13,names:[['oak0',18],['oak1+',18.5],['oak3',17],['oak0',17],['beech0',18.5]]},bluegrass:{many:15,names:[['oak0+',18.5],['oak1+',19],['maple3+',21],['oak0+',17.5]]},heather:{many:9,names:[['pine3',16.5],['pine4',13.5],['pine3',14.5]]},alps:{many:8,names:[['pine1',19],['spruce0',21],['pine1',17]]}}
+const veterans:Record<string,{many:number,names:readonly (readonly [string,number])[]}>={autumn:{many:13,names:[['oak0',18],['oak1+',18.5],['oak3',17],['oak0',17],['beech0',18.5]]},bluegrass:{many:15,names:[['oak0+',18.5],['oak1+',19],['maple3+',21],['oak0+',17.5]]},heather:{many:9,names:[['pine3',16.5],['pine4',13.5],['pine3',14.5]]},alps:{many:8,names:[['pine1',19],['spruce0',21],['spruce2',19],['pine1',17]]}}
 const rests=new WeakMap<Relief,{x:number,v:number,r:number}[]>()
 const kindOf=(name:string):Species=>name.startsWith('pine')?'pine':name.startsWith('cypress')?'cypress':name.startsWith('palm')?'palm':/^(banana|treefern)/.test(name)?'scrub':'olive'
 export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number,name?:string}[],low:boolean){
