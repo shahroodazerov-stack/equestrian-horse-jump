@@ -220,9 +220,10 @@ export function single(color:T.ColorRepresentation){
     transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0016,.0006,half_),color.g);
    }`).replace('#include <project_vertex>',`#include <project_vertex>
    if(share.x<.04)gl_Position=vec4(0.,0.,-2.,1.);`)
-  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;')
+  // A hair is no mirror at a flat angle: with the sun beside it, it stood there as a white dot.
+  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularColor*=.5;material.specularF90*=.12;')
  }
- m.customProgramCacheKey=()=>'single-hair'
+ m.customProgramCacheKey=()=>'single-hair-2'
  return m
 }
 export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean,low=true){
