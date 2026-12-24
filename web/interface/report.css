@@ -135,7 +135,7 @@ body.hc .courseplan text{stroke:#fff}
 }
 /* A low window: what is opened scrolls as one sheet, with the buttons in reach. */
 @media (max-height:560px){
- .report{--flap:min(31rem,52vw)}
+ .report{--flap:min(31rem,49vw)}
  .report .sheet{gap:.7rem;padding-block:.9rem .5rem}
  .report header{gap:.6rem}
  .report h2,.report.whole h2{font-size:2.1rem}
