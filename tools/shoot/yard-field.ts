@@ -23,7 +23,7 @@ export async function open(W:number,H:number,low:boolean){
   const all:Record<string,Grazer[]>={one:[{id:1,look:coat(f.coat??'bay',0,'star'),who:{seed:3,lively:Number(f.lively??.6)},trust}],
    mare:[{id:1,look:coat(f.coat??'chestnut',1,'blaze'),who:{seed:3,lively:.3},trust}],foal:[{id:2,look:coat('bay'),who:{seed:7,lively:.8},trust,dam:1,build:buildAt(Number(f.weeks??7))}],
    young:[{id:3,look:coat('dapple'),who:{seed:5,lively:.9},trust,build:buildAt(58)}],old:[{id:4,look:coat('darkbay',3,'star'),who:{seed:9,lively:.1},trust,old:true}],two:[{id:5,look:coat('palomino',4),who:{seed:12,lively:.4},trust}]}
-  const herd=(f.herd??'one').split('+').flatMap(k=>all[k]),t0=performance.now()
+  const herd=(f.herd??'one').split('+').filter(k=>k!=='none').flatMap(k=>all[k]),t0=performance.now()
   const said:string[]=[],heard:Record<string,number>={};now=await out!(r,{full:body.scene,light:light.scene},new Float32Array(96),{low,rich:!low,software:false},{herd,hour:{at:Number(f.hour??18),wet:Number(f.wet??0)},week:Number(f.week??22),seed:Number(f.seed??5),still:f.still==='1',...(f.free?{free:Number(f.free)}:{}),say:(k,id)=>said.push(clock.toFixed(1)+' '+k+id),hears:k=>{heard[k]=(heard[k]??0)+1}})
   let clock=0;const built=performance.now()-t0,p=(now as unknown as {probe:{herd:Sheep[],place:{world:T.Scene},lens:{from:T.Vector3,to:T.Vector3,fov:number,focus:number},camera:T.PerspectiveCamera}}).probe
   await now.ready();if(f.at)now.look(Number(f.at))

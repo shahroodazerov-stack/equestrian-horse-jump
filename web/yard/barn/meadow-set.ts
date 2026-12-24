@@ -23,6 +23,7 @@ import {wake} from '../../wake'
 import type {Course} from '../../../content/courses'
 import type {Impression} from '../../footing'
 import {sets,type Hour} from './hour'
+import {coldOf,kindOf,type Kind} from './outdoors'
 import {herbs} from './meadow-herbs'
 import {mist} from './meadow-mist'
 import {furniture} from './meadow-fence'
@@ -35,7 +36,7 @@ const tall={blade:.225,far:700}
 
 // --- The light of an hour ------------------------------------------------------------
 type Sky={plate:number,source:number,rig:Rig,mood:MoodName}
-const skies:Record<'dawn'|'day'|'fair'|'evening'|'dusk'|'grey'|'winter',Sky>={
+const skies:Record<Kind,Sky>={
  dawn:{plate:23,source:13.2,rig:{sun:4.2,tint:[1.22,1,.66],sky:1.05,exposure:1.62,haze:.0046,disc:true,mist:.42},mood:'late'},
  day:{plate:26,source:28.3,rig:{sun:4.9,tint:[1.12,1,.79],sky:1.05,exposure:1.44,haze:.0016,disc:true},mood:'country'},
  fair:{plate:14,source:47.9,rig:{sun:4.9,tint:[1.10,1,.82],sky:1.12,exposure:1.38,haze:.0016,disc:true},mood:'country'},
@@ -48,9 +49,7 @@ export type Outside=ReturnType<typeof outside>
 // Which sky, where the sun stands and how the grass is at this time of the year.
 export function outside({at,wet}:Hour,week:number,seed=0){
  const n=((week%52)+52)%52,set=sets(n),rise=25.4-set,high=38+22*cos(2*PI*(n-25)/52),u=clip((at-rise)/(set-rise)),up=high*sin(PI*u)
- // The middle of winter is at the turn of the year.
- const cold=clip(.5+.75*cos(2*PI*(n-3)/52)),dawn=at<rise+3.4,late=at>set-3.6
- const kind=wet>.3?'grey':at>set+.15?'dusk':late?'evening':dawn?'dawn':cold>.8?'winter':(week*7+seed)%3?'day':'fair'
+ const cold=coldOf(n),kind=kindOf({at,wet},week,seed)
  const elevation=kind==='grey'?46:kind==='dusk'?4.5:clip(up,kind==='evening'?6.2:kind==='dawn'?9.5:12,kind==='evening'?17:kind==='dawn'?21:36)
  // From the end of the wood on the left to the foot of the hill on the right.
  const bearing=mix(.655,.812,u)*2*PI,sun=V(cos(bearing)*cos(elevation*rad),sin(elevation*rad),sin(bearing)*cos(elevation*rad))

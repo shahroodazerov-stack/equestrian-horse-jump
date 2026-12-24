@@ -8,7 +8,7 @@ import {V,clip,mix} from '../../mesh'
 import {bearingToe} from '../../hoof'
 import {ease,type Foot,type Wish} from '../loose'
 
-const {PI,sin,cos,atan2,floor,min,max,abs,hypot,exp,sqrt}=Math
+const {PI,sin,cos,atan2,min,max,abs,hypot,exp,sqrt}=Math
 type Four=[number,number,number,number]
 // Shares of the stride at which each foot lands, near hind, near fore, off hind,
 // off fore. The canter is written for either lead, in the clock of the trot, so
@@ -26,7 +26,7 @@ type Limb={at:T.Vector3,from:T.Vector3,yaw:number,turn:number,u:number,took:numb
 export type Runner=ReturnType<typeof runner>
 // `k` is how long its legs are beside those of a grown horse of standard size.
 export function runner(o:{x:number,z:number,heading:number,k:number,ground:(x:number,z:number)=>number,landed?:(foot:number,at:T.Vector3,speed:number,yaw:number)=>void}){
- const {k,ground}=o,s={x:o.x,z:o.z,heading:o.heading,speed:0,turning:0,phase:0,lead:-1 as -1|1,lean:0,rest:0,resting:-1,stood:9,going:0,graze:0,wide:0,tilt:[0,0] as [number,number],y:ground(o.x,o.z)}
+ const {k,ground}=o,s={x:o.x,z:o.z,heading:o.heading,speed:0,turning:0,phase:0,lead:-1 as -1|1,lean:0,rest:0,resting:-1,stood:9,going:0,graze:0,tilt:[0,0] as [number,number],y:ground(o.x,o.z)}
  const at=(i:number,x:number,z:number,h:number,ahead=0)=>{const fore=i%2===1,a=((fore?.699:-.710)+bearingToe+ahead)*k,b=(i<2?-1:1)*((fore?.112:.110)+.034*(1-min(1,s.speed/1.5)))*k;return V(x+a*cos(h)+b*sin(h),0,z-a*sin(h)+b*cos(h))}
  const feet=[0,1,2,3].map(i=>{const p=at(i,o.x,o.z,o.heading);p.y=ground(p.x,p.z);return {at:p,from:p.clone(),yaw:o.heading,turn:o.heading,u:1,took:.5,flying:false,late:0,lone:false,high:0} as Limb}) as [Limb,Limb,Limb,Limb]
  // Where the middle of the horse will be in so many seconds.
@@ -78,17 +78,16 @@ export function runner(o:{x:number,z:number,heading:number,k:number,ground:(x:nu
    const roll=a*(paces.walk.roll*g.walk*sin(p+.2)+paces.trot.roll*g.trot*sin(p)+paces.canter.roll*g.canter*sin(canter)*s.lead)+l+.014*still*sin(t*.41+seed*3)+(s.resting>=0?(s.resting?-1:1)*.030*s.rest:0)
    const side=a*(paces.walk.side*g.walk*sin(p+.5)+paces.trot.side*g.trot*sin(p))-1.16*l*.92+.012*still*sin(t*.37+seed*5)+(s.resting>=0?(s.resting?-1:1)*.030*s.rest:0)
    // The neck does not nod with the trunk. At the canter it is highest in the air.
-   const nod:[number,number,number,number]=[g.canter*(2.2*pitch+.075*cos(canter+.75))+g.trot*a*.022*cos(two-.7)-2.2*s.tilt[0]*-1*0,0,0,-g.canter*.070*cos(canter-.70)]
+   const nod:[number,number,number,number]=[g.canter*(2.2*pitch+.075*cos(canter+.75))+g.trot*a*.022*cos(two-.7),0,0,-g.canter*.070*cos(canter-.70)]
    return {place:V(s.x,s.y,s.z),heading:s.heading,sway:[.006*a*g.walk*sin(two+.4),rise,side,roll,pitch+s.tilt[0],a*.018*(g.walk*sin(p+1.9)+.4*g.trot*sin(p))+.05*g.canter*s.lead*-1],bend:nod,
     feet:feet.map((f,i)=>{
      const fore=i%2,gaitFlex=(paces.walk.flex[fore]*g.walk*mix(.55,1,clip(v/1.0))+paces.trot.flex[fore]*g.trot+paces.canter.flex[fore]*g.canter),heel=paces.walk.heel*g.walk+paces.trot.heel*g.trot+paces.canter.heel*g.canter
      if(f.flying){const u=f.u,full=f.lone?.5:gaitFlex;return {at:V(f.at.x,f.at.y+f.high,f.at.z),flex:heel*(f.lone?0:1)*(1-ease(u*1.1))+full*sin(PI*Math.pow(u,.70))-.12*full*ease((u-.70)/.16)*(1-ease((u-.9)/.1)),yaw:f.yaw}}
      // A hind foot that rests stands on its toe.
-     const r=i===s.resting?s.rest:0;return {at:V(f.at.x,f.at.y+.0*r,f.at.z),flex:heel*f.late+.62*r,yaw:f.yaw}
+     const r=i===s.resting?s.rest:0;return {at:f.at.clone(),flex:heel*f.late+.62*r,yaw:f.yaw}
     }) as [Foot,Foot,Foot,Foot]}
   },
   // Let one hind leg rest, or -1 for none. It is unloaded and loaded slowly.
-  settle(dt:number,leg:number){if(s.resting!==leg){s.rest=max(0,s.rest-dt/.9);if(s.rest===0)s.resting=leg}else if(leg>=0)s.rest=min(1,s.rest+dt/1.4);else s.rest=0},
-  floor
+  settle(dt:number,leg:number){if(s.resting!==leg){s.rest=max(0,s.rest-dt/.9);if(s.rest===0)s.resting=leg}else if(leg>=0)s.rest=min(1,s.rest+dt/1.4);else s.rest=0}
  }
 }
