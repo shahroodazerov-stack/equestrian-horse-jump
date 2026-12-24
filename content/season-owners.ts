@@ -22,11 +22,11 @@ export type House={name:string,is:Say,wants:Term,
  good:readonly Trait[],bad:readonly [Trait,number],names:readonly string[]}
 export const houses:Record<Patron,House>={
  // Wants a young horse made and has time.
- philippa:{name:'Philippa Adeyemi',is:{en:'Suffolk',de:'Suffolk'},wants:'ready',scope:[160,165],step:5,age:[8,9],weeks:52,good:['care','stamina'],bad:['courage',26],names:rivers},
+ philippa:{name:'Philippa Adeyemi',is:{en:'Suffolk',de:'Suffolk'},wants:'ready',scope:[155,160],step:5,age:[8,9],weeks:52,good:['care','stamina'],bad:['courage',26],names:rivers},
  // Has lorries and wants to stand at the ring when the first five ride in.
- dekkers:{name:'Margriet Dekkers',is:{en:'haulage, Zwolle',de:'Spedition, Zwolle'},wants:'top',scope:[160,165],step:10,age:[10,11],weeks:36,good:['courage','power'],bad:['temper',80],names:['Harderwijk','Kampen','Ommen','Hattem','Elburg','Staphorst']},
+ dekkers:{name:'Margriet Dekkers',is:{en:'haulage, Zwolle',de:'Spedition, Zwolle'},wants:'top',scope:[155,165],step:10,age:[10,11],weeks:36,good:['courage','power'],bad:['temper',80],names:['Harderwijk','Kampen','Ommen','Hattem','Elburg','Staphorst']},
  // Breeds, and sells what people have seen.
- deasy:{name:'Cathal Deasy',is:{en:'breeder, Fermoy',de:'Züchter, Fermoy'},wants:'shows',scope:[155,160],step:5,age:[8,9],weeks:26,good:['courage','stamina'],bad:['care',30],names:['Araglin','Funshion','Awbeg','Bride','Dalua','Owenboy']}}
+ deasy:{name:'Cathal Deasy',is:{en:'breeder, Fermoy',de:'Züchter, Fermoy'},wants:'shows',scope:[150,155],step:5,age:[8,9],weeks:26,good:['courage','stamina'],bad:['care',30],names:['Araglin','Funshion','Awbeg','Bride','Dalua','Owenboy']}}
 
 const euros=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB').replace(/,/g,'\u00a0')
 const traits:Partial<Record<Trait,{good:Say,bad:Say}>>={

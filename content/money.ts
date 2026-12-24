@@ -170,7 +170,7 @@ export const asks={federation:(rep:number)=>200+Math.round(rep/10)*150,squad:3/4
 // asks from the rider who shows his horse, as a share of what it is worth on the first
 // day, and what is his if it is sold to somebody else. Decided. A tenth is what a sale
 // usually brings whoever arranged it.
-export const called={share:.36,high:165,price:.9,tenth:.1} as const
+export const called={share:.36,high:160,price:.9,tenth:.1} as const
 
 // --- Wishes ---------------------------------------------------------------------------
 // What a rider who wins still wants, after everything in `works` of

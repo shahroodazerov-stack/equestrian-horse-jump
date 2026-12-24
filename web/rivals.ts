@@ -269,7 +269,14 @@ export type Sheet=[faults:number,time:number,out:number,part?:number]
 // `level` is the strength of the field from content/strength.ts, 0 to 110.
 export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,level?:number,split?:number,
  // Rounds that this pair has had in the same class.
- wear?:number}
+ wear?:number,
+ // Somebody who came to win this one: quicker against the clock, and more rails for it,
+ // in standard deviations of what a rider decides on the day.
+ keen?:number}
+// Your rival rides for the win and not for a place, at every show, whoever you are and
+// however it stands between you. In a class of two phases that would be stupid: a rail
+// in the first one and nobody asks for the time.
+export const keen=(kind:string)=>kind==='phases'?0:2
 // Metres a second of a quiet clear round on an even stride. A field is set to
 // most of the difference in stride of the horse it meets, so that no build of
 // horse is a handicap.
@@ -298,7 +305,7 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  // without stamina has its rails down on the way home.
  const stop=.055*Math.max(.15,1-own('courage')*5)*(1.5-seenOf(q)/100),home=1-own('stamina')*2.5,late=c.g.length*.6
  const load=field?undefined:loads(c)
- const dare=push?bell(r):0,risk=Math.exp(clock.dares*dare)
+ const dare=push?bell(r)+(t.keen??0):0,risk=Math.exp(clock.dares*dare)
  let faults=0,stops=0,out=0
  for(let i=1;i<c.g.length-1;i++){
   const g=c.g[i];if(g.alt||!g.k)continue

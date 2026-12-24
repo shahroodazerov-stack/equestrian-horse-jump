@@ -47,12 +47,12 @@ export const wanted=(y:K.State)=>{const q=merit(y);return y.log.length>=least&&y
 export function turn(c:K.Career,o:Rules):void{
  const y=c.state!,now=stamp(c.season,y.week),q=y.calls
  if(y.call){if(y.call.until>now)return;if('sale' in y.call)return;answer(c,false,o)}
- if(y.visit||y.hurt||y.week<4||y.week>closing-6||q&&now-q.at<apart||y.horses.filter(h=>h.call&&!h.call.kept).length>1||y.horses.length>5||!wanted(y))return
+ if(y.visit||y.hurt||y.week<4||y.week>closing-6||q&&now-q.at<apart||y.horses.some(h=>h.call&&!h.call.kept)||y.horses.filter(h=>h.call).length>1||y.horses.length>5||!wanted(y))return
  const r=dice(y.seed,'owner',c.season,y.week);if(r()>.3)return
  const m=merit(y),best=m.horse!,top=Math.max(...y.horses.map(h=>h.grade)),free=patrons.filter(p=>!(q?.cross?.[p]!>now))
  // Philippa is the one you know. After her whoever has not rung yet.
  const who=!q?.had?.length&&free.includes('philippa')?'philippa':[...free].sort((a,b)=>times(q,a)-times(q,b)||(r()<.5?-1:1))[0];if(!who)return
- const h=houses[who],age=h.age[0]+Math.floor(r()*(h.age[1]-h.age[0]+1)),scope=Math.max(Math.min(165,best.scope+5),h.scope[0]+5*Math.floor(r()*((h.scope[1]-h.scope[0])/5+1))),grade=Math.min(scope,o.ripe(age),top+h.step+(m.share>=.5?5:0))
+ const h=houses[who],age=h.age[0]+Math.floor(r()*(h.age[1]-h.age[0]+1)),scope=Math.max(Math.min(165,best.scope+5),h.scope[0]+5*Math.floor(r()*((h.scope[1]-h.scope[0])/5+1))),grade=Math.min(scope,o.ripe(age),top+h.step)
  if(scope<=best.scope)return
  const used=new Set([...y.horses,...y.gone,...y.market].map(p=>p.name)),names=h.names.filter(n=>!used.has(n)),name=names.length?pickOf(r,names):pickOf(r,horseNames)
  const horse=o.make({name,sex:r()<.45?0:1,age,scope,grade,owner:'philippa'})
