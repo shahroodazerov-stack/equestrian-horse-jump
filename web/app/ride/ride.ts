@@ -47,6 +47,7 @@ import {tell} from './listen'
 import {atLiberty,free} from './free'
 import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page'
 import {afterwards} from '../../career/watch/page'
+import {guestIn} from '../../career/home/guest'
 import {groundEvent} from './replay'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -69,8 +70,9 @@ export function begin(again=false){
  app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
- app.ghost=best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
- if(app.ghost)app.view.prepareGhost()
+ const guest=guestIn(app.course),his=guest?.ride
+ app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
+ if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
  tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  again=again||from==='riding'||from==='pause'

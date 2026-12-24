@@ -36,11 +36,13 @@ const bend=(c:Course,a:number,b:number)=>{const p=c.g[a].d,q=c.g[b].d;return aco
 export const round=(x:number,d=2)=>+x.toFixed(d)
 
 // `most` pictures, the best first. A round that was not worth the way to the fence, or
-// a test without fences, has none.
-export function shots(r:Taken,most=3):Shot[]{
+// a test without fences, has none. `sun` is the way the light falls along the ground: of two
+// fences of the same size he has gone to the one that is jumped into the light.
+export function shots(r:Taken,most=3,sun?:readonly [number,number]):Shot[]{
  const c=r.c;if(c.mode===1||!r.ticks)return []
  const all=efforts(r).filter(e=>c.g[e.i]?.k),tallest=max(0,...all.map(e=>c.g[e.i].h)),clear=r.result.status===Ends.Complete&&!r.result.score
- const found:(Shot&{n:number})[]=[],add=(n:number,kind:Kind,tick:number,i:number,more:Partial<Shot>={})=>{found.push({n,kind,tick:max(1,min(r.ticks-1,Math.round(tick))),...about(c,i),...more})}
+ const dark=(i:number)=>sun?.7*max(0,.2+c.g[i].d[0]*sun[0]-c.g[i].d[1]*sun[1]):0
+ const found:(Shot&{n:number})[]=[],add=(n:number,kind:Kind,tick:number,i:number,more:Partial<Shot>={})=>{found.push({n:n-dark(i),kind,tick:max(1,min(r.ticks-1,Math.round(tick))),...about(c,i),...more})}
  const air=(e:Effort,k:number)=>e.lift+k*(e.down-e.lift)
  for(const e of all){
   const g=c.g[e.i]
@@ -54,8 +56,9 @@ export function shots(r:Taken,most=3):Shot[]{
  for(const e of r.events)if(e.type===H.Refusal&&c.g[e.index]?.k)add(7.5+c.g[e.index].h,'stop',e.tick+4,e.index)
  if(clear&&all.length){const e=all.at(-1)!;add(5.9,'last',air(e,.5),e.i)}
  // The shortest way round, only where there was one to be ridden: a turn of more than a
- // quarter in less time than any other of its kind.
- const turns=all.slice(1).map((e,k)=>({a:all[k],b:e,deg:bend(c,all[k].i,e.i),s:(e.lift-all[k].down)/120})).filter(t=>t.deg>115&&t.s>1.2&&t.s<6)
+ // quarter in less time than any other of its kind. From one landing to the next take-off
+ // it takes ten seconds to thirteen in the courses of the game.
+ const turns=all.slice(1).map((e,k)=>({a:all[k],b:e,deg:bend(c,all[k].i,e.i),s:(e.lift-all[k].down)/120})).filter(t=>t.deg>115&&t.s>1.2&&t.s<14)
  const quick=turns.sort((a,b)=>a.s/a.deg-b.s/b.deg)[0]
  // A jump-off is won there. In a first round it is one picture among others.
  if(quick)add((clear?5.6:4.2)+(all.length<10?2:0),'turn',quick.a.down+.55*(quick.b.lift-quick.a.down),quick.b.i,{from:label(c.g[quick.a.i]).replace(' • wide',''),seconds:round(quick.s,1)})
