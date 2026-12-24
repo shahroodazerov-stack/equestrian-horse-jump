@@ -9,6 +9,8 @@ const fences:Record<FenceKind,Record<Lang,string>>={
  timber:{en:'the timber',de:'an den Balken'},brush:{en:'the brush',de:'am Buschhindernis'},bank:{en:'the bank',de:'am Wall'},ford:{en:'the ford',de:'an der Furt'}}
 type H={horse:string}
 export const line={
+ // Under the name of whoever won here a year ago.
+ won:(o:{year:number,small:boolean,here:boolean,you:boolean})=>`won ${o.small?'the Small Grand Prix ':''}here in ${o.year}${o.here&&!o.you?', rides again':''}`,
  fell:(o:H&{n:number}&Ago,l:Lang)=>l==='de'?`${o.horse}: Sturz an Hindernis ${o.n} hier, ${ago(o,l)}`:`${o.horse}: fall at fence ${o.n} here ${ago(o,l)}`,
  stopped:(o:H&{n:number}&Ago,l:Lang)=>l==='de'?`${o.horse}: verweigert an Hindernis ${o.n} hier, ${ago(o,l)}`:`${o.horse}: stopped at fence ${o.n} here ${ago(o,l)}`,
  elsewhere:(o:H&{kind:FenceKind,city:string}&Ago,l:Lang)=>l==='de'?`${o.horse}: ${fences[o.kind].de} verweigert, ${o.city} ${ago(o,l)}`:`${o.horse}: stopped at ${fences[o.kind].en}, ${o.city} ${ago(o,l)}`,

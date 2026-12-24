@@ -233,7 +233,7 @@ export function sunday(c:Career,s=visiting(c)):Sunday|undefined{
 }
 // The class as it was ridden, by you or without you.
 let kept:{world:World,at:number,rows:Map<string,Row[]>}|undefined
-function boardOf(c:Career,s:Show,list:Class[],j:number):Row[]{
+export function boardOf(c:Career,s:Show,list:Class[],j:number):Row[]{
  const y=c.state!,v=y.visit!,had=v.done[j]?.rows;if(had)return had
  const key=[s.id,v.season,j,levelOf(y)].join('/');if(kept?.world!==y.world||kept.at!==stamp(v.season,y.week))kept={world:y.world,at:stamp(v.season,y.week),rows:new Map()}
  let rows=kept.rows.get(key);if(!rows)kept.rows.set(key,rows=settle(list[j],sheets(y.world,s,v.season,list[j],j,v.line,y.seed,0,levelOf(y)).rows))

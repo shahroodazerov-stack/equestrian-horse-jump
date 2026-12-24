@@ -14,7 +14,8 @@
 // world as they were in those years, so the same career has always had the same past.
 import {bell,dice,horseNames,nations,pickOf} from '../../content/people'
 import {calendar,places,type Show} from '../../content/season-plan'
-import {nine,past,rows} from '../../content/season-walls'
+import {nine,past,rows,yearOf} from '../../content/season-walls'
+import type {Slat} from './arrival/board'
 import type {Career,Rec,State} from '../career'
 import {classes,type Class} from '../contest'
 import {people,travelled,type Mount,type Rival} from '../rivals'
@@ -105,6 +106,13 @@ export function winners(c:Career,show:Show,n=most(show)):Won[]{
  }
  const oldest=past[show.id]?.find(q=>q.s<out.at(-1)!.s);if(oldest&&n===most(show))out[out.length-1]={...oldest}
  return out
+}
+// What hangs on the board on arrival or on the evening of the last class: the slat of this
+// year first, with a name only if it is yours, and then the years before it.
+export function slats(c:Career,show:Show):Slat[]{
+ const list=winners(c,show),two=!show.level&&classes(show).some(k=>k.upto),of=(w:Won):Slat=>({year:yearOf(w.s),name:w.n,team:w.t,horse:w.h,...(w.you?{you:true}:{}),...(w.small?{small:true}:{})}),now=list.filter(w=>w.s===c.season),had=list.filter(w=>w.s<c.season)
+ const own=(small:boolean):Slat=>{const w=now.find(w=>!!w.small===small);return w?of(w):{year:yearOf(c.season),...(small?{small:true}:{})}}
+ return [own(false),...(two?[own(true)]:[]),...had.map(of)].slice(0,16)
 }
 export const lastYear=(c:Career,show:Show,cls:Pick<Class,'kind'|'upto'>={kind:'grandprix'}):Won|undefined=>has(show)&&onBoard(cls)?winners(c,show,4).find(w=>w.s===c.season-1&&!!w.small===!!cls.upto):undefined
 // The rings where your name stands on a board, in the order in which they were won.

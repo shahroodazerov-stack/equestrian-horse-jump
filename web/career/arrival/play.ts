@@ -52,7 +52,7 @@ export function arrival(career:Career|undefined,memory:Memory,done:()=>void):boo
  // The photograph of the place stays until the ring has been drawn behind it.
  ui.innerHTML=`<div class="arrival"><img class="ground" alt="" src="./venues/${scenery(a.course)}.webp">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
- announce([a.city,a.name,a.days,a.says].join('. '))
+ announce([a.city,a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
  const w=now_
  travel(a.course).then(()=>{w.there=true},()=>{if(now_===w)end()})
  return true
@@ -86,7 +86,7 @@ const draw=(w:Play,dt:number)=>{w.stage!.draw(dt,{calm:w.still,depth:Number(app.
 function plate(w:Play){
  const i=w.stage!.index;if(i===w.cut)return
  w.cut=i;const box=ui.querySelector<HTMLElement>('.arrival');if(!box)return
- box.dataset.cut=w.still?'still':i===w.stage!.last?'last':i?'':'first'
+ box.dataset.cut=w.still?'still':w.stage!.part.kind==='wall'?'wall':i===w.stage!.last?'last':i?'':'first'
 }
 function heard(w:Play){
  return (e:Parameters<typeof app.audio.play>[0],s:Float32Array)=>{
