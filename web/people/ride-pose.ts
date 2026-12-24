@@ -164,6 +164,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   for(const k in wave_)wave_[k as keyof typeof wave_]*=down*(dress?.3:1)
   const across=behind.across+.010*bend
   sit.lift+=wave_.drop+habits[who].deep;sit.pelvis+=wave_.pelvis;sit.chest+=wave_.chest+early(air?prepared*(1-ramp(arc,0,.35)):Math.min(s[36],prepared),who);sit.heel+=wave_.heel;sit.head+=wave_.nod
+  const his=habits[who];sit.chest+=his.stoop;sit.head=sit.head*his.neck+his.chin
   // How much of him belongs to the jump, with the same weights as in seatOf.
   const flying=1-(air?1-ramp(arc,0,.22):1)*(1+since/.9<1.63?ramp(1+since/.9,1.14,1.62):1)
   // Across the country he is down there already, and the light seat adds less.
@@ -239,7 +240,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   face.position.copy(V(fx*cos(nick)-fy*sin(nick),fx*sin(nick)+fy*cos(nick),0).applyMatrix4(back.thoracic.clone().setPosition(0,0,0)).applyQuaternion(torso.quaternion).add(nape))
   face.position.y-=.18*bob*(1-k)
   face.rotation.z=-.035-.05*(sit.chest-.26)+sit.head-.28*salute+mien.nod
-  face.rotation.y=told_?-sight.head-.24*bend*(1-Math.abs(sight.head)):-.396*bend-scan
+  face.rotation.y=told_?-sight.head*his.neck-.24*bend*(1-Math.abs(sight.head)):-.396*bend-scan
   // The eyes stay level, whatever the shoulders do.
   face.rotation.x=shoulderRoll*.24-.063*(told_?.7*sight.head:scan)+.12*(chestRoll-.74*load)
   // The eyes stay level: of what the trunk hangs over, the head takes a fifth.

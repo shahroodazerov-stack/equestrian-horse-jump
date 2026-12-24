@@ -15,6 +15,12 @@ def both(**w):
     return [(f"{k.split('__')[0]}/{s}-{k.split('__')[1].replace('_', '-')}", x[i] if isinstance(x, tuple) else x) for k, x in w.items() for i, s in enumerate('lr')]
 
 
+# What is unusual about a body below the neck. The cloth is simulated on it: a change here costs eight minutes.
+BODIES = dict(
+    halvard=both(arms__upperarm_scale_vert_incr=.22, arms__lowerarm_scale_vert_incr=.30, hands__hand_scale_incr=.30) + [('torso/torso-scale-horiz-decr', .10)],
+    luana=both(arms__upperarm_muscle_incr=.15) + [],
+    valentin=[('torso/torso-vshape-incr', .15)])
+
 # What makes each face known again. Skull and crown stay, because the helmet
 # is built on them. Every face keeps the vertices of the base figure.
 FACES = dict(
@@ -42,7 +48,44 @@ FACES = dict(
        ('chin/chin-height-incr', .06), ('chin/chin-width-decr', .20), ('chin/chin-prominent-incr', .12), ('chin/chin-bones-decr', .75), ('chin/chin-jaw-drop-decr', .6), ('head/head-fat-decr', .20), ('head/head-oval', .12), ('head/head-age-incr', .25),
        ('mouth/mouth-scale-horiz-incr', .26), ('mouth/mouth-lowerlip-volume-incr', .25), ('mouth/mouth-upperlip-height-incr', .15), ('mouth/mouth-cupidsbow-width-incr', .4), ('mouth/mouth-laugh-lines-in', .32), ('mouth/mouth-angles-up', .16), ('mouth/mouth-philtrum-volume-incr', .4),
        ('faceunits/eyeBlinkLeft', .20), ('faceunits/eyeBlinkRight', .18), ('faceunits/eyeSquintLeft', .42), ('faceunits/eyeSquintRight', .48), ('eyebrows/eyebrows-trans-up', .42), ('eyebrows/eyebrows-trans-backward', .5), ('neck/neck-scale-horiz-decr', .50), ('neck/neck-scale-depth-decr', .35),
-       ('asym/asym-nose-1-r', .25), ('asym/asym-jaw-3-l', .16), ('asym/asym-mouth-2-l', .25), ('asym/asym-cheek-2-l', .14)])
+       ('asym/asym-nose-1-r', .25), ('asym/asym-jaw-3-l', .16), ('asym/asym-mouth-2-l', .25), ('asym/asym-cheek-2-l', .14)],
+    # Halvard: a long narrow head on a long neck that he carries forwards, deep eyes under a straight brow, a long nose with a
+    # bridge that was knocked to the right once, long hollow cheeks, big ears.
+    halvard=both(cheek__cheek_volume_decr=(.36, .26), cheek__cheek_bones_incr=(.22, .30), cheek__cheek_inner_decr=.12, cheek__cheek_trans_down=.15,
+                 eyes__eye_push1_in=(.30, .26), eyes__eye_push2_in=.15, eyes__eye_eyefold_down=(.20, .38), eyes__eye_height2_incr=(.42, .34), eyes__eye_corner1_down=(.35, .5), eyes__eye_bag_incr=(.42, .34), eyes__eye_scale_incr=.22, eyes__eye_trans_in=.12,
+                 ears__ear_scale_incr=.58, ears__ear_wing_incr=(.48, .34), ears__ear_lobe_incr=.5)
+    + [('nose/nose-scale-vert-incr', .20), ('nose/nose-hump-incr', .30), ('nose/nose-width1-incr', .12), ('nose/nose-width2-decr', .25), ('nose/nose-point-down', .06), ('nose/nose-point-width-incr', .30), ('nose/nose-scale-depth-decr', .12),
+       ('head/head-scale-horiz-decr', .34), ('head/head-rectangular', .30), ('head/head-age-incr', .20), ('head/head-fat-decr', .45), ('forehead/forehead-scale-vert-incr', .15), ('forehead/forehead-temple-decr', .25),
+       ('chin/chin-height-incr', .28), ('chin/chin-width-decr', .38), ('chin/chin-prominent-incr', .15), ('chin/chin-bones-decr', .25), ('chin/chin-jaw-drop-decr', .5),
+       ('mouth/mouth-scale-horiz-incr', .12), ('mouth/mouth-upperlip-volume-decr', .10), ('mouth/mouth-upperlip-height-incr', .30), ('mouth/mouth-lowerlip-volume-incr', .10), ('mouth/mouth-laugh-lines-in', .30), ('mouth/mouth-trans-up', .25), ('mouth/mouth-angles-up', .28),
+       ('faceunits/eyeBlinkLeft', .08), ('faceunits/eyeBlinkRight', .11), ('faceunits/eyeSquintLeft', .34), ('faceunits/eyeSquintRight', .40), ('faceunits/browInnerUp', .30), ('eyebrows/eyebrows-trans-forward', .15), ('eyebrows/eyebrows-trans-up', .25),
+       ('neck/neck-scale-vert-incr', .30), ('neck/neck-scale-horiz-decr', .35), ('neck/neck-double-decr', .3),
+       ('asym/asym-nose-2-r', .45), ('asym/asym-jaw-1-l', .25), ('asym/asym-mouth-2-r', .40), ('asym/asym-brown-2-l', .30), ('asym/asym-eye-3-r', .20)]
+    + BODIES['halvard'],
+    # Luana: a short round face with a wide lower half, wide-set round eyes, a small broad nose with a turned-up tip, a full
+    # lower lip and a pointed chin with a dimple.
+    luana=both(cheek__cheek_volume_incr=(.22, .15), cheek__cheek_bones_incr=(.40, .48), cheek__cheek_trans_up=.10, cheek__cheek_inner_incr=.15,
+               eyes__eye_scale_incr=.42, eyes__eye_trans_out=.35, eyes__eye_height1_incr=.30, eyes__eye_height2_incr=(.50, .40), eyes__eye_corner2_up=(.45, .35), eyes__eye_bag_decr=.4, ears__ear_scale_decr=.35, ears__ear_wing_incr=(.12, .25))
+    + [('nose/nose-scale-vert-decr', .20), ('nose/nose-width3-decr', .28), ('nose/nose-width2-decr', .10), ('nose/nose-point-up', .45), ('nose/nose-curve-concave', .25), ('nose/nose-point-width-incr', .18), ('nose/nose-flaring-decr', .25), ('nose/nose-scale-depth-decr', .15),
+       ('head/head-diamond', .12), ('head/head-scale-vert-decr', .12), ('head/head-fat-decr', .45), ('forehead/forehead-nubian-incr', .20),
+       ('chin/chin-height-decr', .12), ('chin/chin-triangle', .30), ('chin/chin-width-decr', .40), ('chin/chin-prominent-incr', .36), ('chin/chin-bones-decr', .35), ('chin/chin-cleft-incr', .30), ('chin/chin-jaw-drop-decr', .5),
+       ('mouth/mouth-scale-horiz-incr', .20), ('mouth/mouth-lowerlip-volume-incr', .38), ('mouth/mouth-upperlip-volume-incr', .12), ('mouth/mouth-upperlip-height-incr', .25), ('mouth/mouth-cupidsbow-width-incr', .3), ('mouth/mouth-angles-up', .15), ('mouth/mouth-trans-up', .10),
+       ('faceunits/eyeBlinkLeft', .08), ('faceunits/eyeBlinkRight', .12), ('faceunits/eyeSquintLeft', .16), ('faceunits/eyeSquintRight', .10), ('eyebrows/eyebrows-trans-up', .20), ('eyebrows/eyebrows-angle-up', .05), ('eyebrows/eyebrows-trans-backward', .25),
+       ('neck/neck-scale-horiz-decr', .60), ('neck/neck-scale-depth-decr', .45), ('neck/neck-double-decr', .5),
+       ('asym/asym-nose-3-l', .25), ('asym/asym-jaw-2-r', .20), ('asym/asym-mouth-1-r', .45), ('asym/asym-brown-1-r', .42), ('asym/asym-eye-5-l', .15)]
+    + BODIES['luana'],
+    # Valentin: an even oval with a high forehead, a long thin straight nose, a small mouth with thin lips held shut, a square
+    # narrow chin, heavy lids and shadows under the eyes.
+    valentin=both(cheek__cheek_volume_decr=(.10, .04), cheek__cheek_bones_decr=(.15, .22), cheek__cheek_trans_up=.25,
+                  eyes__eye_bag_incr=(.30, .36), eyes__eye_height2_incr=(.36, .28), eyes__eye_corner1_down=.10, eyes__eye_trans_in=.20, eyes__eye_scale_incr=.32, ears__ear_wing_decr=(.35, .2), ears__ear_scale_vert_incr=.25)
+    + [('nose/nose-width1-decr', .55), ('nose/nose-width2-decr', .80), ('nose/nose-width3-decr', .55), ('nose/nose-point-width-decr', .45), ('nose/nose-greek-incr', .20), ('nose/nose-scale-vert-incr', .10), ('nose/nose-scale-depth-decr', .22), ('nose/nose-flaring-decr', .5), ('nose/nose-nostrils-angle-up', .3), ('nose/nose-hump-decr', .2),
+       ('head/head-oval', .45), ('head/head-fat-decr', .30), ('head/head-scale-depth-incr', .12), ('head/head-scale-horiz-decr', .15), ('forehead/forehead-scale-vert-incr', .15), ('forehead/forehead-trans-backward', .15),
+       ('chin/chin-width-decr', .15), ('chin/chin-bones-incr', .22), ('chin/chin-prominent-decr', .10), ('chin/chin-height-incr', .12), ('chin/chin-jaw-drop-decr', .7),
+       ('mouth/mouth-scale-horiz-decr', .32), ('mouth/mouth-upperlip-height-incr', .40), ('mouth/mouth-upperlip-volume-incr', .10), ('mouth/mouth-lowerlip-volume-incr', .15), ('mouth/mouth-cupidsbow-incr', .45), ('mouth/mouth-angles-up', .10),
+       ('faceunits/eyeBlinkLeft', .12), ('faceunits/eyeBlinkRight', .09), ('faceunits/eyeSquintLeft', .10), ('faceunits/eyeSquintRight', .12), ('eyebrows/eyebrows-trans-up', .55), ('faceunits/browInnerUp', .14), ('eyebrows/eyebrows-trans-backward', .2),
+       ('neck/neck-scale-vert-incr', .18), ('neck/neck-scale-horiz-decr', .45), ('neck/neck-double-decr', .6),
+       ('asym/asym-nose-1-l', .22), ('asym/asym-jaw-2-l', .16), ('asym/asym-mouth-2-l', .22), ('asym/asym-brown-2-r', .20), ('asym/asym-ear-1-r', .25)]
+    + BODIES['valentin'])
 
 RIDERS = [
     dict(name='elena', skin='sys/skins/young_caucasian_female/young_lightskinned_female_diffuse.png',
@@ -51,6 +94,12 @@ RIDERS = [
          body=dict(gender=1, age=.57, muscle=.60, weight=.42, height=.47, proportions=.88, race=(.22, .78, 0)), face=FACES['marcus']),
     dict(name='marta', skin='skins/skins/toigo_light_skin_female_ginger/young_lightskinned_female_diffuse_ginger.png',
          body=dict(gender=0, age=.58, muscle=.62, weight=.44, height=.57, proportions=.85, race=(1, 0, 0), cup=.42, firmness=.75), face=FACES['marta']),
+    dict(name='halvard', skin='sys/skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png',
+         body=dict(gender=1, age=.68, muscle=.56, weight=.40, height=.616, proportions=.86, race=(1, 0, 0)), face=FACES['halvard']),
+    dict(name='luana', skin='sys/skins/young_african_female/young_darkskinned_female_diffuse.png',
+         body=dict(gender=0, age=.485, muscle=.70, weight=.36, height=.522, proportions=.88, race=(.42, .46, .12), cup=.32, firmness=.85), face=FACES['luana'], apart=.00085),
+    dict(name='valentin', skin='sys/skins/young_caucasian_male/young_lightskinned_male_diffuse.png',
+         body=dict(gender=1, age=.545, muscle=.50, weight=.35, height=.535, proportions=.96, race=(.97, 0, .03)), face=FACES['valentin']),
 ]
 FOLD = -.42                                            # trunk, radians about +z
 HEAD = -.03
@@ -81,9 +130,12 @@ def teeth(h, data, E):
         f = triangles(a['f']); e = np.vstack([f[:, :2], f[:, 1:]]); _, of = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), directed=False)
         p = a['v']; mean = np.bincount(of, p[:, 1]) / np.bincount(of); tooth = np.bincount(of)[of] < n / 8; edge = p[tooth, 1].mean(); up = np.where(tooth, mean[of], p[:, 1]) > edge; front = tooth & (abs(p[:, 2]) < .007) & (p[:, 0] > p[:, 0].max() - .012)
         # The lower row closes behind the upper one and reaches two millimetres over its edge.
-        gap = p[up & front, 1].min() - p[~up & front, 1].max(); h.bite = up, gap; print('   teeth apart by', round(gap * 1e3, 1), 'mm, pieces', of.max() + 1, 'teeth', int(tooth.sum()), 'of', n)
+        gap = p[up & front, 1].min() - p[~up & front, 1].max(); h.bite = up, gap; h.push = np.zeros(n)
+        if getattr(h, 'apart', 0):                         # a gap between the two front teeth, for which the next ones make room
+            mz = np.bincount(of, p[:, 2]) / np.bincount(of); h.push = np.where(tooth & up & (p[:, 0] > p[:, 0].max() - .022), np.sign(mz[of]) * h.apart * np.interp(abs(mz[of]), [.0045, .012, .020], [1, .55, 0]), 0)
+        print('   teeth apart by', round(gap * 1e3, 1), 'mm, pieces', of.max() + 1, 'teeth', int(tooth.sum()), 'of', n)
     up, gap = h.bite; v = np.vstack([a['v'], b['v']]) - E; v = v * [1, 1, .97] - [.0030, 0, 0]
-    v[:n, 1] += np.where(up, -.0004, -.0004 + gap + .0020); v[:n, 0] -= np.where(up, 0, .0016); v[n:] -= [.004, .0015, 0]
+    v[:n, 2] += h.push; v[:n, 1] += np.where(up, -.0004, -.0004 + gap + .0020); v[:n, 0] -= np.where(up, 0, .0016); v[n:] -= [.004, .0015, 0]
     return v, n, a, b
 
 
@@ -93,7 +145,7 @@ class Figure:
         h = self.h = Human(lib, **self.spec['body'], more=self.spec.get('face', ()))
         J = lambda n: h.joint('joint-' + n)
         self.root = (J('l-upper-leg') + J('r-upper-leg')) / 2
-        h.v -= self.root; h.root = self.root
+        h.v -= self.root; h.root = self.root; h.apart = self.spec.get('apart', 0.)
         self.parent = {b: (h.lib.rig[b]['parent'] or None) for b in lib.bones}
         self.rest = {b: h.ends(b)[0] for b in lib.bones}
         self.R = {b: np.eye(3) for b in lib.bones}

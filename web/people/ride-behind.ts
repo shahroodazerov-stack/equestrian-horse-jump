@@ -16,17 +16,23 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((t-up)/down)
 
-// ---- Three people ----------------------------------------------------------------
+// ---- Six people ----------------------------------------------------------------
 // hips: how far they go. loin: how much of it the loin takes, the rest arrives in the shoulders.
 // crooked: everybody sits a little to one side and knows it. left: the left hip is not the right.
 // elbow: how far off the body, and how busy. tips: how much he folds before a fence.
 // boot: nearer to the horse by this at the gallop, where long legs press harder.
 // still: what is left of width and life of the elbow since the player carries the hands himself.
-export type Habit={hips:number,loin:number,crooked:number,left:number,elbow:number,busy:number,tips:number,deep:number,calf:number,boot:number,still:number}
+// lead: how far in front of the stride his body is, in radians of it; the first three go with it.
+// stoop: how much rounder he carries his shoulders. neck: how much of a look or a nod the neck gives. chin: how high he carries it.
+export type Habit={hips:number,loin:number,crooked:number,left:number,elbow:number,busy:number,tips:number,deep:number,calf:number,boot:number,still:number,lead:number,stoop:number,neck:number,chin:number}
 export const habits:readonly Habit[]=[
- {hips:.94,loin:1.06,crooked:.010,left:1.10,elbow:.018,busy:.8,tips:0,deep:0,calf:.8,boot:0,still:.55},   // Elena sits deep and is quiet
- {hips:.90,loin:1.14,crooked:-.014,left:.96,elbow:.040,busy:1.6,tips:.01,deep:.0003,calf:1.05,boot:-.015,still:.66}, // Marcus is lively, his elbows most of all
- {hips:.90,loin:.66,crooked:.016,left:1.14,elbow:.028,busy:1,tips:.065,deep:0,calf:1,boot:0,still:.8}      // Marta is stiff in the loin and goes too early
+ {hips:.94,loin:1.06,crooked:.010,left:1.10,elbow:.018,busy:.8,tips:0,deep:0,calf:.8,boot:0,still:.55,lead:0,stoop:0,neck:1,chin:0},   // Elena sits deep and is quiet
+ {hips:.90,loin:1.14,crooked:-.014,left:.96,elbow:.040,busy:1.6,tips:.01,deep:.0003,calf:1.05,boot:-.015,still:.66,lead:0,stoop:0,neck:1,chin:0}, // Marcus is lively, his elbows most of all
+ {hips:.90,loin:.66,crooked:.016,left:1.14,elbow:.028,busy:1,tips:.065,deep:0,calf:1,boot:0,still:.8,lead:0,stoop:0,neck:1,chin:0},     // Marta is stiff in the loin and goes too early
+ // The rivals of the career, see ride-rivals.ts.
+ {hips:.84,loin:1.12,crooked:.011,left:.98,elbow:.010,busy:.45,tips:-.022,deep:.0002,calf:.62,boot:-.012,still:.5,lead:-.24,stoop:.060,neck:1,chin:-.03}, // Halvard waits for the horse, a tall man who stoops
+ {hips:.98,loin:1.02,crooked:-.009,left:1.06,elbow:.030,busy:1.35,tips:.050,deep:0,calf:1.1,boot:0,still:.75,lead:.34,stoop:-.010,neck:1.12,chin:.01}, // Luana is always half a movement ahead
+ {hips:.80,loin:.90,crooked:.003,left:1,elbow:.014,busy:.55,tips:.008,deep:0,calf:.7,boot:-.004,still:.55,lead:0,stoop:-.022,neck:.74,chin:.05}  // Valentin sits as in the book, and his neck knows it
 ]
 // No two strides are alike. From the clock of the ride, so a replay has the same ones.
 export const alive=(t:number,who:number,k=0)=>1+.10*sin(5.93*t+1.9*who+2.1*k)+.07*sin(3.41*t+.7+who-1.3*k)
@@ -46,7 +52,8 @@ export type Behind={
 }
 const WIDE=2*PI
 export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,changed,field,own:his}:Riding):Behind{
- const h=habits[who]??habits[0],{walk,trot,canter,gallop}=gaits,a=alive(t,who),b=alive(t,who,1)
+ const h=habits[who]??habits[0];phase+=h.lead
+ const {walk,trot,canter,gallop}=gaits,a=alive(t,who),b=alive(t,who,1)
  const hop=carriage*canter,light=gallop*(field?.72:.42),L=leadOf(lead,changed),late=leadOf(lead,changed,.12)
  const uneven=(l:number)=>l<0?h.left:1
  // Canter. The leading forefoot carries at .60 of the stride: that hip is lowest there, and

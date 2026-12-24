@@ -17,6 +17,7 @@ import {VENT,drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
 import {JOINTS,layTails,type Cut,type Flying} from './people/ride-tails'
+import {kitOf,standIn} from './people/ride-rivals'
 import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
@@ -24,11 +25,14 @@ type P3=[number,number,number]
 // Skin from fair to deep. The faces carry only what differs from place to
 // place, so each of them can wear each tone.
 const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
-export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
+export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca],
+ // Blond that has gone grey, as Halvard has it. The player is not offered it.
+ fallow:[0x7a6f5f,0xb3a78f]}
 
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3,front:[number,number],palmL:number[],palmR:number[]}&Record<`${'gap'|'under'|'over'|'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
 type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture,cut?:Cut}
-const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
+// The first three belong to the player and are always there, the others see web/people/ride-rivals.ts.
+const people=['elena','marcus','marta','halvard','luana','valentin'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
 // One pattern of a glove for all hands.
 let pattern:Promise<T.Texture>|undefined
@@ -41,6 +45,7 @@ async function picture(url:string,one=false,tiles=false){
  t.needsUpdate=true
  return t
 }
+// Loads one rider once. Whoever wants to see number 3 to 5 waits for it before he builds the pair.
 export function loadRider(which:number){
  return waiting[which]??=Promise.all([
   new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true),
@@ -57,6 +62,7 @@ export function loadRider(which:number){
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,cut}
  })
 }
+export const riderReady=(which:number)=>!!assets[which]
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
 
 // The irons are the second tone of the hardware. Their treads have the tone of the sole
@@ -244,8 +250,10 @@ function foam(tone:T.Color,second:T.Color,number:number){
  `,'',`normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.35*(1.-number_)*exp(-length(fwidth(at))*420.));`)
 }
 // Four-way stretch breeches with a tone-on-tone grip on the inner leg.
-function stretch(tone:T.Color){
- return stuff({rough:.80,sheen:.25,sheenRough:.5,sheenTone:new T.Color(.6,.6,.58)},{tile:{value:weave('twill')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;float grip_,relief_;',`
+// mended: the leg of whom, if one knee has been sewn. On the left, where everybody at the rail sees it.
+function stretch(tone:T.Color,mended?:Build){
+ const at=mended?new T.Vector3(.018,-mended.thigh+.004,-mended.hip-.042):undefined
+ return stuff({key:at?'mended':'',rough:.80,sheen:.25,sheenRough:.5,sheenTone:new T.Color(.6,.6,.58)},{tile:{value:weave('twill')},tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;float grip_,relief_;'+(at?'uniform vec3 knee;':''),`
   #define HAIRS(P,K) {vec2 c_=(P)*K,i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,K)),a_=6.2832*fract(h_*7.31),l_=dot(f_,vec2(cos(a_),sin(a_)))+.0,d_=abs(dot(f_,vec2(-sin(a_),cos(a_)))+1.1*l_*l_-.05),w_=max(.00010*K,.7*fwidth(c_.x));coat_=max(coat_,smoothstep(w_,.0,d_)*min(1.,.00016*K/w_)*step(abs(l_),.36)*step(1.-lies_,fract(h_*13.7)));}
   tl=texture2D(tile,at*13.).rgb;vec3 q=body;float side=sign(q.z),leg=abs(q.z)-.093;
   float in_=atan(leg,q.x);                                 // -90 degrees faces the saddle
@@ -264,7 +272,11 @@ function stretch(tone:T.Color){
   float lies_=.62*smoothstep(.05,-.10,q.y)*smoothstep(1.9,.2,edge_+1.)+.10,coat_=0.;
   HAIRS(at,58.) HAIRS(at+.31,83.)
   float soil=smoothstep(.35,.85,.6*un+.4*nn(q*vec3(70.)))*smoothstep(.02,-.20,q.y);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.060,.034),.62*coat_);diffuseColor.rgb*=1.-vec3(.05,.075,.11)*soil;
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.060,.034),.62*coat_);diffuseColor.rgb*=1.-vec3(.05,.075,.11)*soil;${at?`
+  // One knee went through, and she has sewn a patch on it herself: whiter than the rest, the stitches not quite even.
+  {vec2 m_=vec2((atan(q.z-knee.z,q.x-knee.x)+.42)*.056,q.y-knee.y-.004);if(q.z<0.&&abs(m_.y)<.06){float cut_=length(max(abs(m_)-vec2(.0155,.0215),0.))-.010+.0012*sin(m_.y*310.),p_=max(fwidth(cut_),1e-5),on_=smoothstep(p_,-p_,cut_),way_=atan(m_.y,m_.x)*.034;
+   float hold_=smoothstep(.0012+p_,.0002,abs(cut_+.0032+.0011*sin(way_*640.)))*min(1.,.0024/p_),rim_=smoothstep(.0014+p_,.0,abs(cut_))*min(1.,.0022/p_);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.80,.78)*(1.+.30*(tl.b-.5))*(1.-.10*un),on_);diffuseColor.rgb*=1.-.42*rim_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.20),.62*hold_*on_);relief_+=.0011*on_-.0009*hold_;grip_*=1.-on_;}}`:''}
  `,'roughnessFactor-=.16*grip_;',`
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.26*exp(-length(fwidth(at))*420.));`)
 }
@@ -307,7 +319,7 @@ function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
 }
 function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,which:number){
  const shiny=finish==='gloss',nap=finish==='velvet'
- return stuff({rough:cover?.5:shiny?.26:nap?.92:.50,coat:cover?0:shiny?.9:nap?.001:.16,coatRough:shiny?.09:.34,sheen:cover?.5:nap?.9:.12,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.12:1},steel_:{value:new T.Vector3(...([[.30,.29,.28],[.075,.076,.080],[.42,.36,.27]] as P3[])[which])}},'uniform vec3 tone0,tone1,steel_;uniform float gems,grainy;float relief_,gem_,worn_,nick_,metal_,strip_,floor_,mark_,dusty_,wire_;vec2 cut_;',`
+ return stuff({rough:cover?.5:shiny?.26:nap?.92:.50,coat:cover?0:shiny?.9:nap?.001:.16,coatRough:shiny?.09:.34,sheen:cover?.5:nap?.9:.12,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.12:1},steel_:{value:new T.Vector3(...([[.30,.29,.28],[.075,.076,.080],[.42,.36,.27],[.050,.044,.036],[.13,.13,.135],[.42,.42,.43]] as P3[])[which])}},'uniform vec3 tone0,tone1,steel_;uniform float gems,grainy;float relief_,gem_,worn_,nick_,metal_,strip_,floor_,mark_,dusty_,wire_;vec2 cut_;',`
   // What the piece is made of (dress.py): shell, strip of suede, floor of an intake, metal, our mark.
   float made_=trim.a<.5?trim.g:-1.;strip_=${cover?'0.':'step(.1,made_)*step(made_,.3)'};floor_=${cover?'0.':'step(.3,made_)*step(made_,.5)'};metal_=${cover?'0.':'step(.5,made_)*step(made_,.7)'};mark_=${cover?'0.':'step(.7,made_)'};
   float fine=nn(body*2600.),far_px=length(fwidth(body)),bear_=atan(at.y,at.x);
@@ -340,12 +352,12 @@ function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,which:numb
   {float dull_=max(.9*strip_*(1.-gem_),.7*floor_*(1.-wire_));reflectedLight.directSpecular*=1.-dull_;reflectedLight.indirectSpecular*=1.-dull_;reflectedLight.indirectDiffuse*=1.-.6*floor_;reflectedLight.directDiffuse*=1.-.5*floor_;}`)
 }
 const pal:[number,number,number,number,number][]=[
- [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0]]
+ [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0],[.80,.43,.018,.62,0]]
 const studs:Record<string,[number,number,number,number,number]>={silver:[.56,.55,.53,.22,1],dark:[.014,.013,.013,.32,0]}
 function hardware(xc:boolean,buttons:string){
  const palette=pal.map((p,i)=>i===3&&studs[buttons]||p)
- return stuff({rough:.4,key:String(xc)},{pal:{value:palette.map(p=>new T.Vector4(p[0],p[1],p[2],p[3]))},metal:{value:palette.map(p=>p[4])}},'uniform vec4 pal[9];uniform float metal[9];int pick_;',
-  'pick_=int(trim.a*16.);'+(xc?'if(pick_==3||pick_==2||pick_>6&&body.y>.045)discard;':'')+`diffuseColor.rgb=pal[pick_].rgb;
+ return stuff({rough:.4,key:String(xc)},{pal:{value:palette.map(p=>new T.Vector4(p[0],p[1],p[2],p[3]))},metal:{value:palette.map(p=>p[4])}},'uniform vec4 pal[10];uniform float metal[10];int pick_;',
+  'pick_=int(trim.a*16.);'+(xc?'if(pick_==3||pick_==2||pick_>6&&pick_<9&&body.y>.045)discard;':'')+`diffuseColor.rgb=pal[pick_].rgb;
   // Buttons: four holes with thread in them, or a rim and a horseshoe struck in metal.
   // The intake in front: bars of a fine grille over a dark hollow.
   if(pick_==7){vec2 g_=vec2(at.x+at.y*.577,at.y*1.155)/.0021,f_=abs(fract(g_)-.5);float p_=fwidth(g_.y),bar=smoothstep(.30-p_*.5,.36+p_,max(f_.x,f_.y));diffuseColor.rgb=mix(vec3(.0016),vec3(.032,.032,.034),mix(bar,.40,smoothstep(.4,1.3,p_)));}
@@ -360,7 +372,11 @@ function crested(team:string){
 
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
-export function rider(which:number,mode:number,low:boolean,kit:Rider){
+// What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
+const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.235,.190,.135]},{shaved:0},{shaved:.45}]
+export function rider(asked:number,mode:number,low:boolean,given:Rider){
+ // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
+ const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)void loadRider(asked)
  const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
@@ -376,14 +392,14 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const stir={value:new T.Vector4()},tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState(),felt=still()
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:which===1?1:0,drawn:low,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
   strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir),
   hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
   locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss})
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
+  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
   ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
