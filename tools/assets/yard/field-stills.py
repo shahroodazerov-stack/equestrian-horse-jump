@@ -7,9 +7,9 @@ import sys,os
 from PIL import Image
 src,out=sys.argv[1:3]
 for shape,most in (('wide',70_000),('tall',38_000)):
-    sheet=Image.open(f'{src}/{shape}.png').convert('RGB');h=sheet.height//5
     for i,name in enumerate(('evening','dawn','day','grey','winter')):
-        im=sheet.crop((0,i*h,sheet.width,(i+1)*h));path=f'{out}/field-{name}{"-tall" if shape=="tall" else ""}.webp'
+        if not os.path.exists(f'{src}/{shape}-{i+1}.png'):continue
+        im=Image.open(f'{src}/{shape}-{i+1}.png').convert('RGB');path=f'{out}/field-{name}{"-tall" if shape=="tall" else ""}.webp'
         for q in range(86,30,-3):
             im.save(path,quality=q,method=6)
             if os.path.getsize(path)<=most:break
