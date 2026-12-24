@@ -462,14 +462,15 @@ export const gate=(paint?:C):Body=>b=>{
  for(const x of [-w-.05,w+.05])b.log(parts.timber,V(x,at(x,z)-.12,z),V(x,top-.01,z),.090,.02,1.05,1.05,.004);if(!low){b.k.box(w-.10,top-.20,z+.24,.16,.03,.02,L.plain,rust);b.k.box(-w+.16,top-.20,z+.24,.26,.045,.012,L.plain,rust);b.k.box(-w+.16,.20,z+.24,.26,.045,.012,L.plain,rust)}
  b.inside(low0,top-.12,-l+.02,w-.05)
 }
-// Boards of a paddock, black or white, twice one behind the other under a broad cap.
-export const boards=(paint:C=[.030,.029,.027],cap:C=[.62,.60,.54]):Body=>b=>{
- const {w,l,r,low0,top,parts,low}=b,t=b.brush?.0:.075,H=top-t
+// Boards of a paddock, black or white, twice one behind the other under a broad cap. Tar goes grey in the sun, and on black boards the posts and the brace
+// are white: all black it was a slab with a hole behind it, and one looks through a paddock fence.
+export const boards=(paint:C=[.052,.053,.052],cap:C=[.62,.60,.54]):Body=>b=>{
+ const {w,l,r,low0,top,parts,low}=b,t=b.brush?.0:.075,H=top-t,frame=paint[0]<.1?cap:paint
  // Four boards with air between them, posts in front, and one bay braced crosswise as a gate is.
- const posts=b.slim?[-w+.06,w-.06]:[-w+.06,-w*.36,w*.30,w-.06],air=(H-low0-.10)/4;for(const [z,s] of [[-.06,1],[-l+.06,-1]] as const){for(let i=0;i<4;i++){const y=low0+.08+air*(i+.5),j=posts[1+i%2];for(const [x0,x1] of b.slim?[[-w,w]]:[[-w,j-.004],[j+.004,w]])b.k.box((x0+x1)/2,y+.012*(r()-.5),z,x1-x0,air-.055-.012*r(),.032,L.boards,paint,.004*(r()-.5),.75+.55*r())}
-  for(const x of posts)b.k.box(x,(low0+H)/2,z+.040*s,.115,H-low0,.055,L.boards,paint,0,1.1)
-  if(!b.slim&&s>0)for(const e of [-1,1])b.k.beam([posts[1]+.05,low0+(e>0?.12:H-low0-.06),z+.030+.012*e],[posts[2]-.05,low0+(e>0?H-low0-.06:.12),z+.030+.012*e],.095,L.boards,dim(paint,1.15),.022)}
- b.inside(low0,H,-l*.5);if(t)b.k.box(0,top-t/2,-l/2,2*w+.16,t,l+.10,L.boards,cap);b.log(parts.bark,V(-w-.08,Math.max(low0+.11,.0),.05),V(w+.1,Math.max(low0+.11,.0),.05),.10,.05,.98,1,.01)
+ const posts=b.slim?[-w+.06,w-.06]:[-w+.06,-w*.36,w*.30,w-.06],air=(H-low0-.10)/4;for(const [z,s] of [[-.06,1],[-l+.06,-1]] as const){for(let i=0;i<4;i++){const y=low0+.08+air*(i+.5),j=posts[1+i%2];for(const [x0,x1] of b.slim?[[-w,w]]:[[-w,j-.004],[j+.004,w]])b.k.box((x0+x1)/2,y+.012*(r()-.5),z,x1-x0,air-.078-.012*r(),.032,L.boards,paint,.004*(r()-.5),.65+.85*r())}
+  for(const x of posts)b.k.box(x,(low0+H)/2,z+.040*s,.115,H-low0,.055,L.boards,frame,0,.86+.12*r())
+  if(!b.slim&&s>0)for(const e of [-1,1])b.k.beam([posts[1]+.05,low0+(e>0?.12:H-low0-.06),z+.030+.012*e],[posts[2]-.05,low0+(e>0?H-low0-.06:.12),z+.030+.012*e],.095,L.boards,dim(frame,.92),.022)}
+ if(b.brush)b.inside(low0,H,-l*.5);if(t)b.k.box(0,top-t/2,-l/2,2*w+.16,t,l+.10,L.boards,cap);b.log(parts.bark,V(-w-.08,Math.max(low0+.11,.0),.05),V(w+.1,Math.max(low0+.11,.0),.05),.10,.05,.98,1,.01)
  if(!low&&!b.brush)along(b,.5,x=>b.disc([x,top-t*.5,.052],'z',1,.011,5,L.plain,rust))
 }
 // Half casks full of green, in a row.
