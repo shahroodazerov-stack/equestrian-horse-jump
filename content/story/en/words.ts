@@ -31,6 +31,8 @@ export function fence(s:Spot){
  return s.part?s.n+' ABC'[s.part]:'the '+({upright:'upright',oxer:'oxer',timber:'timber',brush:'brush',bank:'bank',ford:'water'} as Record<string,string>)[s.kind]+' at '+s.n
 }
 const ordinal=(n:number):string=>n<13?['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth'][n]:n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
+// The number on a fence, a score and strides are read, not spelled out.
+const board=['n','a','b','prev','more','rank']
 const he=[['she','her','her','mare'],['he','him','his','gelding'],['he','him','his','stallion']]
 export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  const out:Record<string,string>={now:month(o.at)},horse=(h:number|undefined,p:string)=>{
@@ -54,8 +56,8 @@ export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.money)out.money=number(f.money)
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
- if(f.score){const w=Math.max(...f.score)>12?String:number;out.you=w(f.score[0]);out.they=w(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='off'||k==='togo'?weeks(v):k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):k==='rank'?String(v):number(v)
+ if(f.score){out.you=String(f.score[0]);out.they=String(f.score[1])}
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=board.includes(k)?String(v):k==='off'||k==='togo'?weeks(v):k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):number(v)
  Object.assign(out,f.name)
  return out
 }
@@ -106,8 +108,6 @@ export function yearEn(m:Memory,b:Beaten,prev:number|undefined,from:number):Reco
  if(b.span?.years)out.years=b.span.years===1?'one year':number(b.span.years)+' years'
  if(b.span?.weeks)out.weeks=weeks(b.span.weeks)
  if(b.span?.from!==undefined){out.from=month(b.span.from);out.to=month(b.span.to!)}
- // A long score is read off a board, a short one is said.
- if(f.score){out.you_=number(f.score[0]);out.they_=number(f.score[1])}
  if(f.name?.who)out.whose=f.name.who+'’s'
  if(f.num?.clear!==undefined)out.clear=times(f.num.clear)
  return out

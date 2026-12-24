@@ -14,7 +14,7 @@ import {nationOf} from '../../content/story/nations'
 import {hard} from '../../content/story/bigday'
 import type {Lang} from '../../content/story/text'
 import type {Memory,Result,Round} from './facts'
-import {clear,done,firstStart,results,resultOf,rounds} from './memory'
+import {clear,done,firstStart,results,rounds} from './memory'
 import type {InClass,Moment} from './story'
 
 export type DayPage='eve'|'walk'|'gate'|'after'|'drive'

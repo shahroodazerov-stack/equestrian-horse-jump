@@ -13,7 +13,7 @@ import {briefOf,wordsOf} from '../../content/story/language'
 import {extraOf,spineOf} from '../../content/story/spine'
 import type {Lang} from '../../content/story/text'
 import type {Fact,FenceKind,Memory,Round,Trade,Vow} from './facts'
-import {all,clear,done,earnest,fenceKinds,has,horse,latest,left,passage,resultOf,results,rounds,said,seasonOf,settled,theirs,trades,vows,weekOf} from './memory'
+import {all,clear,done,earnest,fenceKinds,has,horse,latest,left,passage,results,rounds,said,seasonOf,settled,theirs,trades,vows,weekOf} from './memory'
 import type {Found} from './story'
 
 export type SpineKind='fear'|'young'|'old'|'natter'

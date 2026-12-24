@@ -82,7 +82,7 @@ export function candidates(m:Memory,o:Moment):Told[]{
  for(const s of scenes){
   const jitter=r()*4;if(!s.where.includes(o.where))continue
   // Whom you took a ride from does not talk to you for a month.
-  if(s.who==='luana'&&sulks(m,o.at)&&s.id!=='herquestion')continue
+  if(s.who==='luana'&&sulks(m,o.at))continue
   if(s.after&&!spoken.some(f=>s.after!.split(' ').includes(f.scene)))continue
   const before=said(m,s.id)
   // Nothing twice in a season, and nothing in January that was said in November.

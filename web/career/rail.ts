@@ -8,7 +8,7 @@ import {wordsOf} from '../../content/story/language'
 import type {Lang,Line} from '../../content/story/text'
 import type {Memory,Result,Rider,Round,Spot,Who} from './facts'
 import {ago,brief as briefEn,inside} from '../../content/story/en/words'
-import {all,clear as clean,clears,courseFor,done,rounds,seasonOf,spots,trades,warmth} from './memory'
+import {clear as clean,clears,courseFor,done,rounds,seasonOf,spots,trades,warmth} from './memory'
 import type {Moment} from './story'
 import {known,trim} from './meet'
 
@@ -72,7 +72,7 @@ function sore(m:Memory,q:Heard,o:Moment):Round|undefined{
 }
 const cold=(m:Memory,o:Moment)=>warmth(m,'tomek',o.at).n<-2
 // She does not speak for a month to somebody who took a ride from her.
-export const sulks=(m:Memory,at:number)=>trades(m).some(t=>t.from==='luana'&&t.what==='bought'&&at-t.at<5)||all(m,'said').some(s=>s.scene==='herquestion'&&s.answer===0&&at-s.at<5)
+export const sulks=(m:Memory,at:number)=>trades(m).some(t=>t.from==='luana'&&t.what==='bought'&&at-t.at<5)
 // One of the three stands there too, if it was close and they have not spoken just now.
 export function guest(q:Heard,heard:readonly string[],m?:Memory):string|undefined{
  if(q.again||!q.result||q.round.end!==Ends.Complete||q.round.stops?.length||heard.slice(-5).some(k=>/^(luana|halvard|valentin)/.test(k)))return
