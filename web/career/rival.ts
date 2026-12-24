@@ -86,7 +86,7 @@ export function choose(c:K.Career):Foe|undefined{
  if(!known.size){const lu=castOf(y.world,'luana');return lu&&free.includes(lu)?make(lu):undefined}
  const rank=new Map(ranking(y.world,now,y.p).map(q=>[q.id,q.place])),mine=rank.get(0)??300,level=Math.max(0,...y.log.slice(-6).map(e=>e.l)),off=(q:Rider)=>Math.abs(known.get(q.id)!-even)
  const may=free.filter(q=>rank.get(q.id)!<=doors[level]),cast=may.filter(q=>q.cast&&off(q)<=.08).sort((a,b)=>off(a)-off(b))[0];if(cast)return make(cast)
- const z=(q:Rider)=>off(q)*7+Math.abs(rank.get(q.id)!-mine)/300+(land(q.t)===land(y.team)?0:.6)+travelled(home(q.t),y.log.at(-1)!.p)/9000
+ const z=(q:Rider)=>off(q)*12+Math.abs(rank.get(q.id)!-mine)/300+(land(q.t)===land(y.team)?0:.6)+travelled(home(q.t),y.log.at(-1)!.p)/9000
  const best=may.sort((a,b)=>z(a)-z(b)||a.id-b.id)[0];return best&&make(best)
 }
 
@@ -137,7 +137,7 @@ export function week(c:K.Career,placed:readonly number[],there:boolean|undefined
   if(there===false&&!injured(q,now))f.apart=(f.apart??0)+1;else if(there)delete f.apart
   const won=f.lot.reduce((a,b)=>a+b,0),left=f.lot.length>=least&&(won>=Math.min(far,f.lot.length)||won<=Math.max(0,f.lot.length-far))
   if(!left&&(f.apart??0)<3)return
-  y.foes=[...y.foes??[],f.id].slice(-5)
+  y.foes=[...y.foes??[],f.id].slice(-2)
  }
  y.foe=choose(c);if(!y.foe)delete y.foe
 }

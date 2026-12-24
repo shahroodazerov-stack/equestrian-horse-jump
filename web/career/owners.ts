@@ -33,7 +33,7 @@ type Rules={ripe:(age:number)=>number,make:(more:Partial<K.Horse>)=>K.Horse,valu
 // --- Who is noticed ---------------------------------------------------------------------
 // The last fourteen classes in a ring, of a rider with a licence and half a season behind him. In the first quarter of one of them is a result
 // that people see. Fences in the country are another sport to those who own jumpers.
-const looks=14,least=22
+const looks=14,least=30
 export const apart=26,open=3                     // weeks between two offers, weeks for an answer
 export function merit(y:K.State):{n:number,of:number,share:number,horse?:K.Horse}{
  const list=y.log.filter(q=>!['ride','combined'].includes(q.k)).slice(-looks),n=list.filter(q=>q.n&&q.n<=Math.max(1,Math.ceil(q.of/4))).length
@@ -52,8 +52,7 @@ export function turn(c:K.Career,o:Rules):void{
  const m=merit(y),best=m.horse!,top=Math.max(...y.horses.map(h=>h.grade)),free=patrons.filter(p=>!(q?.cross?.[p]!>now))
  // Philippa is the one you know. After her whoever has not rung yet.
  const who=!q?.had?.length&&free.includes('philippa')?'philippa':[...free].sort((a,b)=>times(q,a)-times(q,b)||(r()<.5?-1:1))[0];if(!who)return
- const h=houses[who],age=h.age[0]+Math.floor(r()*(h.age[1]-h.age[0]+1)),scope=Math.max(Math.min(165,best.scope+5),h.scope[0]+5*Math.floor(r()*((h.scope[1]-h.scope[0])/5+1))),grade=Math.min(scope,o.ripe(age),top+h.step)
- if(scope<=best.scope)return
+ const h=houses[who],age=h.age[0]+Math.floor(r()*(h.age[1]-h.age[0]+1)),scope=Math.min(165,best.scope+h.more[0]+5*Math.floor(r()*((h.more[1]-h.more[0])/5+1))),grade=Math.min(scope,o.ripe(age),top+h.step)
  const used=new Set([...y.horses,...y.gone,...y.market].map(p=>p.name)),names=h.names.filter(n=>!used.has(n)),name=names.length?pickOf(r,names):pickOf(r,horseNames)
  const horse=o.make({name,sex:r()<.45?0:1,age,scope,grade,owner:'philippa'})
  // One side that is good, a second one, and the flaw that is told.

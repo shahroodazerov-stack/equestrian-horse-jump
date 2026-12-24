@@ -1,7 +1,7 @@
 // The plan of the year on one page: five chapters, the shows in them, the rests
 // between, and what a change would cost. The trainer proposes it. Every line of
 // it can be swapped or left out, and every rest can become a show.
-import {counted,tr} from '../../../content/text'
+import {counted,say,tr} from '../../../content/text'
 import {calendar,dates,places,series,showOf,type Show} from '../../../content/season-plan'
 import {aimText,because,chapterAt,chapters} from '../../../content/season-shape'
 import {tongue} from '../../../content/season-weekend'
@@ -11,6 +11,8 @@ import {money} from '../../show'
 import {btn} from '../../ui'
 import type {Memory} from '../facts'
 import {add,drop,price,rests,swap,type Cost,type Plan} from '../plan'
+import {prospect} from '../prospect'
+import {prospectLines} from './goals'
 import {level,namesOf,truly} from '../week'
 
 export type Open={k:'stop',show:string}|{k:'gap',from:number,to:number}|undefined
@@ -51,9 +53,9 @@ export function planPage(c:K.Career,m:Memory,p:Plan,open:Open,d:Draw):string{
   ${stops.map(q=>{const s=showOf(c.season,q.show)!,r=off.find(r=>r.before===q.show&&r.to>=y.week);return `${r?gap(Math.max(r.from,y.week),r.to):''}<tr class="to" data-act="c-stop${q.show}" tabindex="0" role="button"${at===q?' aria-selected="true"':''}><td>${q.week}</td><td>${d.flag(s.place)}<b>${places[s.place].city}</b><small>${level(s)}</small></td><td>${whyOf(q)||(q.mine?tr`Your own choice.`:'')}</td></tr>`}).join('')}</tbody>`}).join('')
  let side=''
  if(at){
-  const s=showOf(c.season,at.show)!,t=K.trip(c,s,Math.max(1,at.h.length)),less=costText(c,price(c,p,drop(p,at.show))).slice(0,2),alt=free(c,p,at.week-1,at.week+1,at.show)
+  const s=showOf(c.season,at.show)!,t=K.trip(c,s,Math.max(1,at.h.length)),less=costText(c,price(c,p,drop(p,at.show))).slice(0,2),lead=[...y.horses].filter(h=>at.h.includes(h.id)).sort((a,b)=>b.grade-a.grade)[0],big=lead&&classes(s).filter(k=>K.fits(lead,k)&&!K.classOpen(c,s,k)).sort((a,b)=>b.points-a.points||b.tall-a.tall)[0],alt=free(c,p,at.week-1,at.week+1,at.show)
   side=`<img class="venue" alt="" src="./venues/${d.photo(s.place)}.webp"><h3>${places[s.place].city}</h3><p>${tr`Week ${at.week}, ${dates(at.week)}. ${level(s)}. ${at.h.map(names.horse).filter(Boolean).join(', ')}.`}</p>
-  ${truly(c,p,at).map((w,i)=>`<p class="${i?'':'says'}">${because(w,names,l)}</p>`).join('')}<p class="muted">${t.km<30?tr`At home.`:t.cost?tr`The journey costs ${money(t.cost)}.`:tr`The journey is paid for.`}</p>
+  ${truly(c,p,at).map((w,i)=>`<p class="${i?'':'says'}">${because(w,names,l)}</p>`).join('')}${big?prospectLines(prospect(c,s,big,lead),say(big.name)):''}<p class="muted">${t.km<30?tr`At home.`:t.cost?tr`The journey costs ${money(t.cost)}.`:tr`The journey is paid for.`}</p>
   <div class="inline">${btn('c-show'+s.id,tr`Look at the show`,'secondary')}${btn('c-unplan'+s.id,tr`Leave it out`,'link')}</div>${less.length?`<p class="muted">${tr`Without it: ${less.join(' ')}`}</p>`:''}
   ${alt.length?`<span class="tag">${tr`Instead`}</span><ul class="steps insteads">${alt.slice(0,5).map(q=>option(c,q,costText(c,price(c,p,swap(c,p,at.show,q.id))),'c-swap'+q.id,tr`Swap`,d)).join('')}</ul>`:''}`
  }else if(open?.k==='gap'){

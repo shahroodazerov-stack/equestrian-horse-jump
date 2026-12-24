@@ -1,6 +1,8 @@
 // What there is to reach: this round, this weekend, this season. The words. Each line
 // holds the number that was counted in web/career/horizons.ts and what it opens.
 import {high,nth,type Lang} from './season-weekend'
+import {places,series,type Tour} from './season-plan'
+import {cityName} from './season-wishes'
 
 export const short=(name:string)=>(name.split(' ').slice(1).join(' ')||name).toUpperCase()
 export const secs=(n:number,l:Lang)=>n.toFixed(2).replace('.',l==='de'?',':'.')
@@ -48,3 +50,15 @@ export const words:T={
  height:(o,l)=>l==='de'?`${o.horse}: ${o.have} von ${o.need} guten Runden bis ${high(o.tall,l)}`:`${o.horse}: ${o.have} of ${o.need} good rounds to ${high(o.tall,l)}`,
  clears:(o,l)=>l==='de'?`${o.have} von ${o.need} Nullrunden in diesem Jahr`:`${o.have} of ${o.need} clear first rounds this year`,
  top:(o,l)=>l==='de'?`${o.have} von ${o.need} Plätzen unter den ersten fünf, Großer Preis ${star(o.level,l)}`:`${o.have} of ${o.need} top fives in a ${star(o.level,l)} Grand Prix`}
+// What one result would bring, said beforehand on the plan and before the start.
+export type Gain={k:'rank',from:number,to:number,stars?:number}|{k:'invited',place:string,stars:number,week:number}|{k:'final',tour:Tour,week:number}|{k:'licence',have:number}|{k:'height',horse:string,tall:number,left:number}
+export function brings(g:Gain,l:Lang):string{
+ const de=l==='de'
+ switch(g.k){
+  case 'rank':return (de?g.from?`Weltrangliste ${g.from} auf ${g.to}`:`Weltrangliste ${g.to}`:g.from?`World ranking ${g.from} to ${g.to}`:`World ranking ${g.to}`)+(g.stars?de?`, ${g.stars}* offen`:`, ${g.stars}* open`:'')
+  case 'invited':{const city=cityName(places[g.place].city,l);return de?`Einladung ${city}, ${star(g.stars,l)}, Woche ${g.week}`:`Invited to ${city}, ${star(g.stars,l)}, week ${g.week}`}
+  case 'final':{const name=series[g.tour].name;return de?`Startplatz im Finale ${name}, Woche ${g.week}`:`A place in the ${name} Final, week ${g.week}`}
+  case 'licence':return g.have>2?de?'Internationale Lizenz':'International licence':de?`Lizenz ${g.have} von 3`:`Licence ${g.have} of 3`
+  case 'height':return g.left>0?de?`${g.horse}: noch ${g.left} bis ${high(g.tall,l)}`:`${g.horse}: ${g.left} more to ${high(g.tall,l)}`:de?`${g.horse} bereit für ${high(g.tall,l)}`:`${g.horse} ready for ${high(g.tall,l)}`
+ }
+}

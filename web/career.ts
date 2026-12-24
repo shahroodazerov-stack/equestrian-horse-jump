@@ -538,6 +538,13 @@ export function ridden(c:Career,ride:Ridden):Verdict|undefined{
  }
  return {...close(c,notes),notes}
 }
+// The show that would hear of a win in this class: the nearest one a star higher in the
+// weeks after, if its door is shut today. A national Grand Prix is no reason to ring.
+export function invitation(c:Career,show:Show,cls:Class):Show|undefined{
+ const y=c.state!;if(cls.kind!=='grandprix'&&cls.kind!=='final'||!show.level)return
+ const to=calendar(c.season).filter(s=>s.week>show.week+1&&s.week<show.week+9&&s.level===show.level+1&&!s.legs.some(q=>['championship','worldFinal','nationsFinal','ride','combined'].includes(q))&&!y.invites.some(q=>q.show===s.id)).sort((a,b)=>distance(places[a.place],places[show.place])-distance(places[b.place],places[show.place]))[0]
+ return to&&!admission(c,to).open?to:undefined
+}
 function close(c:Career,notes:string[]):Verdict{
  const y=c.state!,v=y.visit!,l=v.live!,show=visiting(c)!,list=classes(show),cls=list[l.i],horse=y.horses.find(h=>h.id===l.horse)!
  const rows=settle(cls,rowsOf(y,l)),board=standings(cls,rows),mine=board.find(b=>!b.row.id)!,place=mine.place
@@ -567,11 +574,8 @@ function close(c:Career,notes:string[]):Verdict{
   if(team&&team<4){y.medals[team-1]++;y.titles.push({s:v.season,what:'The Championship, team',p:show.place,o:horse.name,n:team})}
  }
  // Win at one level and the next one hears of it.
- if((cls.kind==='grandprix'||cls.kind==='final')&&place&&place<=(show.level?2:0)){
-  const next=calendar(v.season).filter(s=>s.week>show.week+1&&s.week<show.week+9&&s.level===show.level+1&&!s.legs.some(q=>['championship','worldFinal','nationsFinal','ride','combined'].includes(q))&&!y.invites.some(q=>q.show===s.id))
-  const to=next.sort((a,b)=>distance(places[a.place],places[show.place])-distance(places[b.place],places[show.place]))[0]
-  if(to&&!admission(c,to).open){y.invites.push({show:to.id,why:'Invited after '+(place===1?'your win':'second place')+' in '+places[show.place].city});notes.push(tr`Invitation: ${places[to.place].city}, ${[tr`national`,'1*','2*','3*','4*','5*'][to.level]}, in week ${to.week}.`)}
- }
+ const to=place&&place<=(show.level?2:0)?invitation(c,show,cls):undefined
+ if(to){y.invites.push({show:to.id,why:'Invited after '+(place===1?'your win':'second place')+' in '+places[show.place].city});notes.push(tr`Invitation: ${places[to.place].city}, ${[tr`national`,'1*','2*','3*','4*','5*'][to.level]}, in week ${to.week}.`)}
  v.done[l.i]={rows,horse:horse.id,place,prize,points,falls:l.falls,...(team?{team}:{})}
  v.live=undefined;delete v.live;v.next=l.i+1
  if(list[v.next])overnight(y,list[v.next].day-cls.day)
