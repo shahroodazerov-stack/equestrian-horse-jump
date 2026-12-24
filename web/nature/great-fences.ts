@@ -131,7 +131,7 @@ const column=(s:Site,d:number)=>{const T_:C=[.56,.49,.38],n=of(d,10,20,32),drum=
 
 // —— Blair Atholl: the water horse ——
 // Every child there knows not to climb on its back. Laid of driftwood, stick by stick, by somebody who knows horses.
-const loch=(s:Site,d:number)=>{s.put(2.7,-.75,.55,k=>A.kelpie(k,d,1.18,s.q))}
+const loch=(s:Site,d:number)=>{s.put(2.7,-.75,.36,k=>A.kelpie(k,d,1.18,s.q))}
 const young=(s:Site,d:number)=>{s.put(1.75,-.62,.42,k=>A.kelpie(k,min(d,1),.52,s.q,0))}
 
 // —— Kentucky: the mallard and her three ——
