@@ -12,6 +12,9 @@ import {crest} from '../hair'
 import {hide} from '../hide'
 import {placeLeg} from '../limb'
 import {plume} from '../tail'
+import {ownTail} from '../horse/tail-strands'
+import {marksFor} from '../horse/marks'
+import {careOf} from '../horse/care'
 import {fit} from '../fit'
 import {V,clip,group,mix} from '../mesh'
 import {bearingToe} from '../hoof'
@@ -352,7 +355,10 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const fit_=fitOf(frame),bent=<G extends T.BufferGeometry>(g:G,over=false)=>shaped(g,frame,over)
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig);root.matrixAutoUpdate=false
- const {material,state,film}=hide(look,low,fit_!==fit)
+ // Its own whorls and scars, the oil on its hooves and the straw in its tail. The dust
+ // and the shine lie on top here, where the brush can reach them (barn/coat.ts).
+ const own=marksFor(frame),kept={...careOf(frame),bloom:0,dust:0}
+ const {material,state,film}=hide(look,low,fit_!==fit,own,kept)
  // Seven more joints for the neck, on the same skeleton.
  const old=horse.skeleton,extra=names.map(name=>{const b=new T.Bone();b.name=name;b.matrixAutoUpdate=false;return b}),parent=old.bones[0].parent!
  for(const b of extra)parent.add(b)
@@ -368,8 +374,9 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})
  const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0);const seat=rump.position.clone()
- const tail=plume(rump,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
+ const tail=plume(rump,low,shape,look,frame===standard?undefined:frame,kept),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
  const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
+ ownTail(rump,own,look.coat)
  const shape_=shaping(build),mouth=V(...moved(frame,[lips.x,lips.y,lips.z]));shape_.lips=mouth;const part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])*(k?1:-1))}))
  const leg=['LH','LF','RH','RF'].map((n,i)=>(i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','Fetlock','Foot']:['Hip','Upper','Stifle','Lower','Hock','Cannon','Fetlock','Foot']).map(k=>part.get(n+k)!))
  // The bones have been set for a grown horse. Now each is drawn in.

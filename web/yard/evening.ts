@@ -41,7 +41,7 @@ const right:Record<Find,Care>={well:'peace',leg:'ice',stiff:'walk',hot:'walk'}
 export type Ahead={stages:number,tall:number,grade:number,days:number}
 export type Need='strength'|'back'|'rest'|'plain'
 export const needOf=(a?:Ahead):Need=>!a?'plain':a.days>1?'rest':a.stages>1?'strength':a.tall>=a.grade?'back':'plain'
-const counts:Record<Need,[energy:number,supple:number,legs:number,sleep:number]>={plain:[.35,1,.6,0],strength:[.8,.7,.6,0],back:[.2,1.35,.5,0],rest:[.35,1,.6,2.4]}
+const counts:Record<Need,[energy:number,supple:number,legs:number,sleep:number]>={plain:[.35,1,.6,0],strength:[.8,.7,.6,0],back:[.2,1.35,.5,0],rest:[.35,1,.6,4]}
 // What is left of tonight after a day in between.
 const fades=.35
 // The groom does what is right, as well as somebody can who has six of them.
