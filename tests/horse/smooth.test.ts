@@ -17,7 +17,7 @@ assert.equal(wanted({events:[{type:7,tick:50}],start:3,steps:press(90,1)},99),1)
 const limits={withers:.95,croup:1.75,trunk:1.25,neck:1.35,head:1.25,pelvis:.95} as const,seen:string[]=[]
 const rides=[22,23].filter(v=>existsSync(`public/ride${v}.wasm`)).flatMap(version=>[
  [{rider:'good',seed:3,ring:2,version,most:2100},300,2000],[{rider:'paces',version},380,2300],[{rider:'paces',version},3650,4200],
- ...(version<23?[]:[[{rider:'balk',seed:60,version},880,1200],[{rider:'balk',seed:100,version},940,1250]])
+ ...(version<23?[]:[[{rider:'good',land:203,version},1300,2300],[{rider:'balk',seed:60,version},880,1200],[{rider:'balk',seed:100,version},940,1250]])
 ] as const)
 for(const [q,from,to] of rides as [Parameters<typeof ridden>[0],number,number][]){
  // The change from trot to canter and back of version 22 throws the phase about, and with it the weight.

@@ -252,7 +252,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const dy=s[l+1]-bearingToe*sin(flex)+(.079+bearingToe)*sin(angle)+.178*cos(angle)-1.22-s[16]+sink-.569*sin(pitch)-.018*cos(pitch)
     return Math.hypot(dx,dy)
    }
-   const excess=Math.max(0,reach(52)-1.282,reach(60)-1.282)
+   // From 22 on the blade turns on the ribs and gives the leg this length (glide in limb.ts), as
+   // over rails. Pulling the trunk down as well jolted him once in every stride of a gallop.
+   const long=revision<22?1.282:1.40,excess=Math.max(0,reach(52)-long,reach(60)-long)
    // At a fast departure the forefoot is still trailing as the trunk
    // rises. Loading the entire shoulder correction at its reach limit
    // made the reins kick back as soon as the toe came up. Spread most
@@ -341,7 +343,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   }
   // Soften the field horse's trunk without changing the ballistic
   // reference, judged foot positions or support on sloping ground.
-  const cushionXC=xc?fieldLoad(s,incoming,prepared,field?.g[s[20]]):undefined
+  const cushionXC=xc&&revision<22?fieldLoad(s,incoming,prepared,field?.g[s[20]]):undefined
   if(cushionXC){
    pitch+=cushionXC.angle
    sink-=cushionXC.height
