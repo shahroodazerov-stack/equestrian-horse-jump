@@ -403,12 +403,14 @@ try{
   const p=await open(),cdp=await p.context().newCDPSession(p)
   await cdp.send('Performance.enable')
   // Every sound that still plays holds the handler for its end, and faster than life the
-  // sounds of a whole round lie on each other. So it counts when no more of them go away.
+  // sounds of a whole round lie on each other. The page after a ride also reads and writes
+  // rides. So it looks until no more handlers go away, and what stays is the least it saw.
   const measure=async()=>{
-   for(let least=Infinity,same=0;;){
+   for(let heap=Infinity,least=Infinity,same=0;;){
     await cdp.send('HeapProfiler.collectGarbage');await p.waitForTimeout(700);await cdp.send('HeapProfiler.collectGarbage')
     const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q=>[q.name,q.value])),listeners=m.JSEventListeners
-    if(listeners<least){least=listeners;same=0}else if(++same===3)return {heap:m.JSHeapUsedSize/1e6,nodes:m.Nodes,listeners}
+    heap=Math.min(heap,m.JSHeapUsedSize/1e6)
+    if(listeners<least){least=listeners;same=0}else if(++same===4)return {heap,nodes:m.Nodes,listeners}
    }
   }
   const rounds=Number(process.env.ROUNDS||40)
