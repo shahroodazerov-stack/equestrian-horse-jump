@@ -604,7 +604,12 @@ export function careerPages(h:Host){
  function pictures(){
   const c=life(),who=P.sitters(c),n=who.findIndex(([id])=>id===sitter);if(n<0){horses();return}
   tab=2;back='career';h.page('career',state().horses.some(q=>q.id===sitter)?'c-horse'+sitter:'c-sub0');redraw=pictures
-  sheet({kind:'leaf album_',picture:'12',title:who[n][1],purse:[],back:tr`Back`,under:who.length>1?parts(who.map(([,name])=>name),n,'c-albumof'):'',body:P.album(c,sitter,shown),actions:''})
+  const at=P.opened(c,sitter,shown);if(!at){horses();return}
+  sheet({kind:'album_',picture:'',door:P.ground(at),title:who[n][1],purse:[],back:tr`Back`,under:who.length>1?parts(who.map(([,name])=>name),n,'c-albumof'):'',body:P.album(c,sitter,at),actions:''})
+  // The one that has the cursor is the page at once.
+  tellLine={kind:'album_',run:e=>{
+   const id=e.dataset.act?.replace(/^c-albumat-/,''),p=P.opened(c,sitter,id);if(!p||p.id!==id||shown===id)return
+   shown=id;const root=ui.querySelector('.album_')!;root.querySelector('.ground')!.outerHTML=P.ground(p);root.querySelector('.facts')!.innerHTML=P.facts(p);root.querySelectorAll('.strip button').forEach(q=>q.setAttribute('aria-pressed',String(q===e)))}}
  }
 
  // --- A table on the shade ------------------------------------------------------------

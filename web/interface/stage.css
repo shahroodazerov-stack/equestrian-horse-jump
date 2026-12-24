@@ -15,7 +15,7 @@
 .campaign.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.78) 0,rgb(var(--night)/.4) 13vh,rgb(var(--night)/0) 30vh),
   linear-gradient(0deg,rgb(var(--night)/.92) 0,rgb(var(--night)/.66) 11vh,rgb(var(--night)/0) 27vh),
   linear-gradient(90deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.8) calc(var(--flap)*.45),rgb(var(--night)/.6) calc(var(--flap)*.75),rgb(var(--night)/.34) var(--flap),rgb(var(--night)/.12) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 18vw))}
-.campaign.town:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.6) 24vh,rgb(var(--night)/.34) 40vh,rgb(var(--night)/0) 56vh),
+.campaign:is(.town,.album_):before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.6) 24vh,rgb(var(--night)/.34) 40vh,rgb(var(--night)/0) 56vh),
   linear-gradient(0deg,rgb(var(--night)/.95) 0,rgb(var(--night)/.84) 14vh,rgb(var(--night)/.56) 28vh,rgb(var(--night)/0) 46vh)}
 /* Where numbers stand over the whole width the right half of the picture stays clear. */
 .campaign:is(.honours,.year).panel:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.56) 22vh,rgb(var(--night)/.2) 42vh,rgb(var(--night)/0) 50vh),linear-gradient(0deg,rgb(var(--night)/.96) 0,rgb(var(--night)/.84) 20vh,rgb(var(--night)/.5) 38vh,rgb(var(--night)/0) 56vh),linear-gradient(90deg,rgb(var(--night)/.6) 0,rgb(var(--night)/.4) 34vw,rgb(var(--night)/0) 66vw)}
