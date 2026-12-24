@@ -50,7 +50,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    // Its own shadow: the rim keeps the sun off the floor.
    vec3 S=normalize(sunAt);vec2 sf=vec2(dot(S.xz,lie.xy),dot(S.xz,vec2(-lie.y,lie.x)));sun_=1.;for(int i=1;i<5;i++){float t=.012*float(i*i)*.55+.006;float over=tall(p+normalize(sf+1e-5)*t)-h-t*S.y/max(.05,length(sf));sun_=min(sun_,1.-smoothstep(0.,.004,over));}
    float kind=lie.z,wet=clamp(weather.x*1.3+smoothstep(.022,.06,real_.x)*(kind<3.5?.6:.2),0.,1.);
-   vec3 soil=kind<.5?earth*.55:kind<1.5?earth:kind<2.5?earth*.62:kind<3.5?vec3(.17,.15,.12):vec3(.36,.29,.20);
+   vec3 soil=kind<.5?earth*.55:kind<1.5?earth*1.45:kind<2.5?earth*.62:kind<3.5?vec3(.17,.15,.12):vec3(.36,.29,.20);
    float n1=tn(p*52.+seed_),n2=tn(p*190.+seed_);
    vec3 col=soil*(.62+.75*n1)*(.75+.5*n2)*mix(1.,.55,wet);
    // Crushed blades stick to the floor of a dry print, the wall is bare soil.
@@ -58,7 +58,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
    vec3 green=vec3(.120,.180,.040)*(.45+1.1*tn(p*vec2(60.,150.)+seed_));if(kind<.5)col=mix(col,mix(soil*.8,green,smoothstep(.2,.6,h/.012+.4*(n1-.5))),flap*(1.-cut));
    float crumb=smoothstep(.60,.72,tn(p*85.+seed_+4.))*smoothstep(1.95,1.1,r)*smoothstep(.0,.3,pull_.w*8.);
    // A shallow print only presses what is there, a deep one lays the soil bare.
-   float bare=mix(.42,.92,max(smoothstep(.010,.030,pit),smoothstep(.25,.9,length(slope))));
+   float bare=mix(.42,.92,max(smoothstep(.010,.030,pit),smoothstep(.25,.9,length(slope))))*(kind>.5&&kind<1.5?.72:1.);
    float cover=max(max(smoothstep(.10,.55,cut)*bare,flap),max(crumb*.9,(1.-cut)*smoothstep(.0012,.006,k.w)*smoothstep(.35,.7,n1)*.8));
    // After rain the bottom fills.
    water_=smoothstep(.35,.8,wet)*smoothstep(-.35*pit,-.62*pit,h)*cut;col=mix(col,soil*.30,water_*.8);
@@ -81,7 +81,7 @@ export function turfHoles(sc:T.Scene,c:Course,sun:T.DirectionalLight){
     y=groundAt(c,p.x,p.v)+.05
    }
    // Where everybody rides the green is gone, whatever the soil below is called.
-   tilt.setXYZW(n,y,a,b,p.surface==='turf'&&land&&land.near(p.x,p.v)<2.8?1:kinds[p.surface]??0)
+   tilt.setXYZW(n,y,a,b,p.surface==='turf'&&land&&land.near(p.x,p.v)<3.3?1:kinds[p.surface]??0)
    for(const q of list){q.addUpdateRange(n*4,4);q.needsUpdate=true}
    return last
   },

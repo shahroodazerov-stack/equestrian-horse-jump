@@ -52,6 +52,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     vec3 c=home.xyz+push.xyz*e;c.y-=weight*(t-e)/k;
     vec3 v=push.xyz*exp(-k*t);v.y-=weight*e;
     vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+    // The camera of the reflection looks straight up. Its drops turn to the eye below the water.
+    if(viewMatrix[1][2]<-.999){vec3 n=normalize(cameraPosition-c);R=normalize(vec3(n.z,0.,-n.x));U=cross(n,R);}
     float s=mix(trait.x,trait.y,1.-(1.-a)*(1.-a));
     // Sheets and flying drops point along their flight. The rest tumble.
     vec2 way=vec2(dot(v,R),dot(v,U));float pace=length(way);way/=max(pace,1e-4);
