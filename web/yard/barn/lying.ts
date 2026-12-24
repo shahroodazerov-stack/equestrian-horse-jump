@@ -9,7 +9,7 @@ import {landmarks} from '../../anatomy'
 import {placeLeg} from '../../limb'
 import {bearingToe} from '../../hoof'
 import {V,mix} from '../../mesh'
-import {ease,type Pose} from '../loose'
+import {ease,type Foot,type Pose,type Wish} from '../loose'
 
 const {PI,sin,max,min,abs,sqrt,atan2}=Math
 // `up`: 0 lies, 1 stands. `reach`: a foreleg is out in front with the foot down.
@@ -52,7 +52,7 @@ export function lie(s:Rise=down):Pose{
   let planted:T.Matrix4|undefined
   if(on>0){
    const x=fore?mix(.52,.02,ease(s.front)):mix(.30,0,ease(s.rear)),flex=(1-on)*.9,lift=sin(PI*on)
-   planted=new T.Matrix4().makeTranslation(D.x+bearingToe+x+s.ahead,.045*(1-up)+.09*lift*(1-up),D.z*(fore?1.05:1)).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
+   planted=new T.Matrix4().makeTranslation(D.x+bearingToe+x+s.ahead,.045*(1-up)+.09*lift*(1-up),own*mix(.175,fore?.158:.150,up)).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
    // On the way out the fetlock leads, and the knee stays where the two bones meet.
    const {points:p}=placeLeg(i,body,planted,flex*.55),[r,a,k_,c]=line,n=c.clone().sub(a).cross(k_.clone().sub(a)).normalize().lerp(V(0,0,fore?1:-1),on);r.lerp(p[0],on);a.lerp(p[1],on);c.lerp(p[3],on);c.y+=.12*lift
    a.sub(r).normalize().multiplyScalar(long[0]).add(r)
@@ -73,4 +73,9 @@ export function lie(s:Rise=down):Pose{
   limbs.push(all);points.push(line);shoulders.push(line[0].clone());soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))
  }
  return {trunk,hips,limbs,shoulders,soles,points,pitch,roll,yaw:0}
+}
+// How it stands when it is up: on all four, until somebody goes on from there.
+export function square(place:T.Vector3,heading:number):Pick<Wish,'feet'|'sway'>{
+ const c=Math.cos(heading),q=sin(heading)
+ return {sway:[0,0,0,0,0,0],feet:[0,1,2,3].map(i=>{const x=(i%2?.699:-.710)+bearingToe,z=(i<2?-1:1)*(i%2?.158:.150);return {at:V(place.x+x*c+z*q,0,place.z-x*q+z*c),flex:0,yaw:heading}}) as [Foot,Foot,Foot,Foot]}
 }

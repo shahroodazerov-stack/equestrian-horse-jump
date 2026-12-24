@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {landmarks} from '../../web/anatomy'
-import {down,lay,lie} from '../../web/yard/barn/lying'
+import {down,lay,lie,square} from '../../web/yard/barn/lying'
 import {carriage} from '../../web/yard/loose'
 import {rising} from '../../web/yard/barn/rest'
 import {finds,trusts,visited,went} from '../../web/yard/lastround'
@@ -34,7 +34,7 @@ for(let t=-.1;t<3;t+=dt){
  p.points.forEach((q,i)=>q.forEach((v,j)=>{assert.ok(Number.isFinite(v.x+v.y+v.z)&&v.y>-.012,`Joint ${j} of leg ${i} at ${v.y} after ${t}`);if(was){const s=v.distanceTo(was.points[i][j])/dt;if(s>fast){fast=s;where=`${t.toFixed(2)} s, leg ${i}, joint ${j}`}}}));was=p
 }
 assert.ok(front&&rear>front+.4,'A horse gets up in front first');assert.ok(fast<6.5,'A joint jumps: '+fast.toFixed(1)+' m/s at '+where)
-const up=lie(rising(4)),stands=carriage(4,{seed:3,lively:.4},{still:1});for(let i=0;i<4;i++)assert.ok(up.points[i][3].distanceTo(stands.points[i][3])<.16,'It does not stand as a horse stands, leg '+i)
+const up=lie(rising(4)),stands=carriage(4,{seed:3,lively:.4},square(new T.Vector3(),0));for(let i=0;i<4;i++)assert.ok(up.points[i][3].distanceTo(stands.points[i][3])<.03,'It does not stand as a horse stands, leg '+i)
 
 // --- What one finds
 const at=moment(2,30),life=(trust:number,more:Partial<Life>={}):Life=>({...structuredClone(lifeOf({seed:9},{id:4,name:'Paperboat',look:1,sex:0,age:8,grade:130,scope:140,rides:0,clear:0,fit:70} as never,at)),trust,sour:10,signs:[],...more})

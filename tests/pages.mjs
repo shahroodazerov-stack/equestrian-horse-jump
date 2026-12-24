@@ -171,7 +171,7 @@ Object.assign(routes,{'A light in the box':['foaled','stable','yard-night'],'The
 Object.assign(routes,{'The grey picture':['scanned','stable','yard-wait','wait-seek'],'Filly or colt':['asked','stable','yard-wait'],'Who sits up':['watched','stable','yard-wait'],'Who sat up':['watched','stable','yard-wait','wait-by-you'],
  'The morning after':['scanned','stable','yard-morning'],'A letter':['scanned','stable','yard-letters']})
 // Three years old, and nobody has sat on it yet.
-Object.assign(routes,{'Before the first rider':['raised','stable','yard-field-page'],'The years of a horse':['raised','stable','yard-field-page','yard-years2']})
+Object.assign(routes,{'Before the first rider':['raised','stable','yard-field-page'],'The years of a horse':['raised','stable','yard-field-page','yard-years2'],'The last round at night':['raised','stable','yard-round']})
 // Other saves: a mare has foaled this week and there is a light in her box, or
 // she is two, ten or forty-six weeks in foal.
 const saved=(file,...more)=>JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/'+file,...more],{encoding:'utf8',maxBuffer:1e8}).stdout)

@@ -14,7 +14,7 @@ import {breath} from './breath'
 import {box,type Box} from './door'
 import {grip} from './grip'
 import type {Hand} from './input'
-import {down,lie,type Rise} from './lying'
+import {down,lie,square,type Rise} from './lying'
 import {settle} from './settle'
 import type {Lens,Stage} from './stage'
 import {doorway,indoors,scanned,thing} from './things'
@@ -90,7 +90,7 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   const you=lens.from,wary=o.finds==='watches'?1:ease(max(s.nerve,s.rise>=0?.8:0)*1.2),shake=s.shook<1.3?sin(PI*s.shook/1.3):0,wag=shake*sin(s.shook*40),up=s.stood,quiet=(1-wary)*(1-s.hand*.3)
   const breathes=.5+.5*sin(s.t*2*PI/mix(5.2,2.6,wary)),chew=lies||o.finds==='dozes'?.8*quiet*ease((sin(s.t*.31+1)-.1)/.4):0
   const wish:Wish={place:at,heading,eye:you.clone(),watch:.7,look:s.glare>.4&&up<.5&&s.nerve>.35?b.at(1.9,.7,-1.4):you.clone(),still:1,
-   ...(lies&&s.rise<3?{body:lie(rising(s.rise))}:{}),
+   ...(!lies?{}:s.rise<3.2?{body:lie(rising(s.rise))}:square(at,heading)),
    heed:lies?mix(.92,.97,wary):o.finds==='dozes'?mix(.28+.4*s.came,.9,wary):.95,level:lies?mix(mix(-.30,-.46,s.hand),.35,max(wary,0)):o.finds==='dozes'?mix(-.62,.25,wary):.62,
    doze:lies?mix(.22,.42,s.hand)*quiet:o.finds==='dozes'?.62*(1-wary)*(1-.4*s.came):0,lip:lies?.12*quiet:o.finds==='dozes'?.42*(1-wary):0,chew,flare:.15+.5*wary,blow:.5*wary,
    hark:[you.clone(),wary>.3||sin(s.t*.43)>-.3?you.clone():undefined],bend:[(lies?-.10*(1-up)*(1-.8*wary):0)-.02*sin(s.t*.9)+.10*shake,.10*wag,.42*wag,lies?.36*(1-up)*(1-wary):0]}
