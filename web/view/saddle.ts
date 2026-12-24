@@ -13,9 +13,10 @@ export const seat={
  // face, or the hands would be below the picture. Head and trunk are left out of
  // the picture by name (web/saddle-view.ts), so nothing else has to be cut off.
  forward:-.17,up:2.55,near:.2,
- back:.2,ahead:.10,// metres it ever goes back when the forehand comes up, and forward when he folds
+ back:.2,ahead:.45,follow:1.15, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  down:.325,        // radians it looks down, so that the hands are in the picture
  lift:.06,         // and so much less over a fence, where he looks up and on
+ land:.07,         // and more on the way down, where he sees his hands and the neck before the ground
  reach:.8,         // radians he looks further down for each metre that he is lifted over his hands, or they would leave the picture
  steady:.12,       // how much of the nod of the horse the eyes let through
  calm:{forward:.26,up:2.29,near:.27} // with reduced motion, where the lens keeps its old place in front of the face
@@ -36,7 +37,8 @@ export const ride={
  knock:.011,jar:.010,  // a rail: metres and radians
  wide:6                // degrees the lens opens at a gallop
 }
-export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number,shake:number,speed:number,comfort:boolean,cut:boolean,knocks?:readonly Blow[]}
+const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
+export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number,arc:number,shake:number,speed:number,comfort:boolean,cut:boolean,knocks?:readonly Blow[]}
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
  let last=-1
@@ -52,15 +54,16 @@ export function saddle(){
   // out of it. What keeps the lens out of the neck when he folds stays.
   const own=g.ground*(.25+.75*much)+(1-g.ground)*(.6+.4*much)
   const step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
-  const body=high_.track(.9*h+.16*Math.tanh(own*1.05*(eye.y-h-2.431)/.16),dt,ride.spine)
-  const on=far_.track(own*(eye.x-.222),dt,ride.spine),far=on<0?seat.back:seat.ahead
+  // Going down he comes along, or his hands would drop out of the picture.
+  const body=high_.track(.97*h+.16*Math.tanh(own*1.05*(eye.y-h-2.431)/.16),dt,ride.spine)+(.25+.5*(high_.v-Math.hypot(high_.v,.5)))*1.3/ride.spine
+  const on=far_.track(own*seat.follow*(eye.x-.222),dt,ride.spine),far=on<0?seat.back:seat.ahead
   const land=k*landing(o.down)*clip(s[4]/5)*clip(.45+beat.top()),hit=k*knock(o.knocks,s[0])
   const tug=g.pull*(ride.arms+(1-ride.arms)*b.pull),before=Math.max(0,g.weight),behind=Math.max(0,-g.weight),flat=.5+.5*g.ground
   const forward=seat.forward+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug)
   const up=seat.up+body-much*rise(t,body,ride.heave,cut)+much*flat*(-ride.drop*before+.3*ride.drop*behind)-ride.knees*land+hard*(ride.hang*b.hang-ride.seat*b.sit-ride.back*b.pair-ride.fore*b.fore)-ride.knock*hit
   // Lifted over his hands he looks a little further down, or they would leave the picture.
-  const high=body-.9*h-.05
-  const down=seat.down+seat.reach*.5*(high+Math.hypot(high,.02))-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground)
+  const high=body-.97*h-.05,meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.4)
+  const down=seat.down+seat.reach*.5*(high+Math.hypot(high,.02))-seat.lift*o.near+seat.land*(.4+.6*much)*meet-seat.steady*much*s[18]*(.35+.65*g.ground)
    +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.jar*hit
   return {forward,up,down,near:seat.near,
    side:.05*Math.tanh(eye.z/.2)*own+hard*lead*ride.sway*b.sway,

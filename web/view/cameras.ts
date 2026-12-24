@@ -54,7 +54,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(cam===2){
     // How near the next fence is: he looks up and the rail stands between the ears.
     // On the way down he lowers his eyes again, all of it before he lands.
-    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(actor.face.position,{s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),down:touchdown,shake:optics.shake,speed:optics.speed,comfort,cut,knocks})
+    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(actor.face.position,{s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks})
     pos=pt(e.forward,e.up,e.side)
     target=pt(e.forward+10*cos(e.look),e.up-10*Math.tan(e.down),e.side+10*sin(e.look))
     fov=comfort?68:seat.lens+e.wide;near=e.near;own={...steadyLens,roll:e.roll}
