@@ -26,7 +26,7 @@ import {lessons} from '../../../content/yard/names'
 import {yearsName} from '../../../content/yard/years'
 import {sayLine} from '../pedigree'
 import {buyYoung,freeName,lessonsFor,mayMove,moveIn,nameFoal,now,papers,pasture,sellYoung,shelfOf,story,type Young} from '../shelf'
-import {ofIts} from '../../../content/yard/box'
+import {noteOn,ofIts} from '../../../content/yard/box'
 import {bids,callOf,folk,lastLesson,lately,marks,month,teachIt,type Folk} from '../meadow'
 import {hourOf as hourOfDue,filly} from '../waiting'
 import {nights,sex as sexSays,ways as hourWays} from '../../../content/yard/waiting'
@@ -101,7 +101,7 @@ export function openField(){
 // Your riding horses that are out by day stand there, too, and one knows them by name.
 function everyone():Folk[]{
  const at=now(c),list=folk(c),out=stalls(c).list.filter(s=>!s.away&&!list.some(f=>f.id===s.horse.id)).map(s=>({s,l:lifeIn(s,at)})).filter(q=>q.l.field>0)
- const own=out.map(({s,l}):Folk=>({id:s.horse.id,group:'own',name:s.horse.name,named:true,life:l,about:ofIts(s.horse,l,at),line:lately(l,s.horse.name,at,s.horse.id)}))
+ const own=out.map(({s,l}):Folk=>({id:s.horse.id,group:'own',name:s.horse.name,named:true,life:l,about:ofIts(s.horse,l,at),line:noteOn(l,at)||lately(l,s.horse.name,at,s.horse.id)}))
  return [...list.filter(f=>f.group!=='old'),...own,...list.filter(f=>f.group==='old')]
 }
 function read(){const id=all[who]?.id,g=all[who]?.group;all=everyone();const i=all.findIndex(f=>f.id===id&&f.group===g);who=i>=0?i:Math.max(0,all.findIndex(lit))}
