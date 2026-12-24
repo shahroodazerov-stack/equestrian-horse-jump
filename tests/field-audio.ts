@@ -125,6 +125,9 @@ for(const sand of [false,true]){
    if(e.type===1)feet.push([e.tick,e.limb])
    const start=fx.hits.length
    fx.event(e,c,s)
+   // At a canter he breathes out as the leading foreleg takes the weight: once in
+   // a stride, on the beat of the hooves. Before, the rib cage alone decided.
+   if(e.type===1&&s[6]>=3&&e.limb===(s[8]>0?3:1)&&e.tick-(breaths.at(-1)??-Infinity)>=30)breaths.push(e.tick)
    if(e.type===1){
     // A cold seek straight to either foot of a diagonal must select
     // the same take as continuous playback.
@@ -136,7 +139,7 @@ for(const sand of [false,true]){
   })
   fx.step(c,s)
   const air=breathing(s[0]/120,s[7],s[4])
-  if(air<.35&&lastAir>=.35&&i+1-(breaths.at(-1)??-Infinity)>=47)breaths.push(i+1)
+  if(s[6]<3&&air<.35&&lastAir>=.35&&i+1-(breaths.at(-1)??-Infinity)>=47)breaths.push(i+1)
   lastAir=air
  }
  const hits=fx.hits

@@ -26,7 +26,7 @@ export const lines:Record<string,Line[]>={
   {key:'rumble',name:tr`Vibration`,note:tr`Footfalls, take-off, landing and a knocked rail.`,range:[0,1,.1],show:v=>v?percent(v):tr`Off`},
   {key:'invert',name:tr`Invert camera tilt`,note:tr`Push the stick up to look down.`}],
  Graphics:[
-  {key:'quality',name:tr`Preset`,note:tr`Auto draws the full picture and lowers the resolution when frames run late. Performance: short coats, fewer blades of grass, no reflections. Balanced: full detail at normal resolution. Cinematic: supersampled, with the longest coat, water and glass reflections.`,items:[tr`Auto`,tr`Performance`,tr`Balanced`,tr`Cinematic`]},
+  {key:'quality',name:tr`Preset`,note:tr`Auto draws the full picture and lowers the resolution when frames run late. Performance: short coats, fewer blades of grass, no reflections. Balanced: normal resolution, with half the plants and a softer shade underfoot. Cinematic: supersampled, with the longest coat, water and glass reflections.`,items:[tr`Auto`,tr`Performance`,tr`Balanced`,tr`Cinematic`]},
   {key:'render',name:tr`Resolution scale`,note:tr`Pixels drawn against pixels shown. 70% halves the work of the graphics card.`,range:[.5,1.5,.05],show:percent},
   {key:'fps',name:tr`Frame limit`,note:tr`A steady lower rate looks smoother than an uneven high one and saves battery. 40 suits a display of 120 Hz.`,items:[tr`Display rate`,'60','40','30']},
   {key:'blur',name:tr`Motion blur`,note:tr`The length of the camera exposure. The horse stays sharp while the ground sweeps by.`,range:[0,1.5,.25],show:v=>v?percent(v):tr`Off`},

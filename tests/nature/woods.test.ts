@@ -9,6 +9,7 @@ import {woods} from '../../web/wild'
 import {clearings} from '../../web/nature/park'
 import {biomes} from '../../web/wild-lands'
 import {borrowed,palette} from '../../web/forest'
+import {rowAt,widened,type Spot} from '../../web/lavender'
 import {stops} from '../../content/circuit'
 
 const read=(f:string)=>JSON.parse(readFileSync('public/trees/'+f,'utf8')) as Record<string,{art?:string}>,book={...read('trees.json'),...read('wild.json')},near=JSON.parse(readFileSync('public/trees/near/near.json','utf8')) as Record<string,{file?:string,sheet?:string}>
@@ -39,6 +40,26 @@ for(const c of trails)for(const low of [false,true]){
   const boughs=cherry.filter(t=>t.h>=12&&r.near(t.x,-t.z)<9.4),alone=cherry.filter(t=>t.h===11.4&&!tall.some(o=>o!==t&&Math.hypot(o.x-t.x,o.z-t.z)<12));assert.ok(boughs.length>=3,'boughs over the ride '+boughs.length);assert.ok(alone.length>=3,'trees alone on a rise '+alone.length)
   if(!low)console.log(`Cherry valley: ${tall.length} trees, cherries ${Math.round(100*share)} and dark ones ${Math.round(100*dark.length/tall.length)} of 100, beside the ride ${Math.round(100*white)}; ${boughs.length} boughs over the ride, ${alone.length} trees alone`)
  }
+ // The Alban hills: olives, cypresses and umbrella pines and nothing from further north beside the ride, an old
+ // olive over it several times, avenues that lead up, and no lavender on the way itself.
+ if(c.land==='lavender'){
+  const front=tall.filter(t=>r.near(t.x,-t.z)<60),of=(k:string)=>front.filter(t=>t.name?.startsWith(k)).length/front.length;assert.ok(tall.every(t=>t.name),'every tree of the Alban hills has a name')
+  assert.ok(of('olive')>.25,'olives '+of('olive'));assert.ok(of('cypress')>.15,'cypresses '+of('cypress'));assert.ok(of('stone')>.10,'umbrella pines '+of('stone'));assert.ok(of('leaf')<.05,'trees of the north beside the ride '+of('leaf'))
+  const over=tall.filter(t=>t.name==='olive2'&&t.h===8.4&&r.near(t.x,-t.z)<7.4).length,alone=tall.filter(t=>t.name==='stone2'&&t.h===16.5).length;assert.ok(over>=5,'old olives over the ride '+over);assert.ok(alone>=4,'umbrella pines alone on a rise '+alone)
+  // One field, laid beside a straight piece of the ride.
+  const i=Math.round(c.route.length*.3),[x0,v0]=c.route[i],[x1,v1]=c.route[i+8],n=Math.hypot(x1-x0,v1-v0),cs=(x1-x0)/n,sn=(v1-v0)/n,f={x:x0-sn*30,v:v0+cs*30,c:cs,s:sn,w:17,l:30},keep=[{x:f.x,v:f.v,r:f.w+2}] as Spot[],[g]=widened(r,[f],keep)
+  assert.ok(Math.abs(g.w-19.2)<.01&&Math.hypot(g.x-x0,g.v-v0)<Math.hypot(f.x-x0,f.v-v0),'the field comes nearer to the ride');assert.ok(keep.every(k=>k.field),'an avenue may cross a field')
+  let plants=0,gaps=0;for(let a=-g.l+.5;a<g.l;a+=.4){const at=rowAt([g],g.x+a*g.c,g.v+a*g.s);assert.ok(at,'a row in the middle of the field');at[2]?plants++:gaps++}
+  assert.ok(gaps/(plants+gaps)<.16,'gaps in a row '+gaps/(plants+gaps));assert.equal(rowAt([g],g.x+1e3,g.v),undefined)
+  if(!low)console.log(`Alban hills: ${tall.length} trees; beside the ride olives ${Math.round(100*of('olive'))}, cypresses ${Math.round(100*of('cypress'))}, umbrella pines ${Math.round(100*of('stone'))} of 100; ${over} olives over the ride`)
+ }
+ // The Atlantic forest: storeys. Giants stand out above a roof of lesser trees, palms push through, and nothing from the old scans is left.
+ if(c.land==='jungle'){
+  const deep=tall.filter(t=>r.near(t.x,-t.z)<120),of=(k:RegExp)=>deep.filter(t=>k.test(t.name??'')).length/deep.length,giants=of(/^giant[23]/),shade=of(/^giant4/),palms=of(/^palm3/)
+  assert.ok(giants>.15&&giants<.45,'giants '+giants);assert.ok(shade>.30,'trees of the shade '+shade);assert.ok(palms>.08&&palms<.35,'palms '+palms);assert.ok(!tall.some(t=>/^(giant[01]|thicket|palm[012])/.test(t.name??'')),'no tree from the first bake')
+  const lone=tall.filter(t=>t.name==='giant2'&&t.h===37).length;assert.ok(lone>=4,'giants one can ride up to '+lone)
+  if(!low)console.log(`Atlantic forest: ${tall.length} trees, giants ${Math.round(100*giants)}, shade ${Math.round(100*shade)}, palms ${Math.round(100*palms)} of 100; ${lone} giants beside the ride`)
+ }
  if(c.land==='alps'){const spruce=tall.filter(t=>t.name?.startsWith('spruce')).length/tall.length;assert.ok(spruce>.6,'spruce in the alps '+spruce)}
  if(c.land!=='autumn'||low)continue
  const count=new Map<string,number>();for(const t of tall)count.set(look(t.name??'none'),(count.get(look(t.name??'none'))??0)+1)
@@ -59,7 +80,7 @@ for(const c of trails)for(const low of [false,true]){
 }
 // A tree is no heavier than the oaks and maples of the first round.
 const size=(f:string)=>existsSync(f)?statSync(f).size:0,root='public/trees/',weigh=(n:string)=>size(`${root}${book[n].art??n}.webp`)+size(`${root}${book[n].art??n}-light.webp`)+size(`${root}near/${near[n].file??n}.bin`)
-const most=Math.max(...['oak0','oak1','oak2','maple0','maple1','maple2'].map(weigh));for(const n of ['beech0','beech1','birch1','birch2','pine1','pine2','oak3','cherry0','cherry1','cherry2','spruce0','spruce1'])assert.ok(weigh(n)<=most*1.12,`${n}: ${weigh(n)>>10} KB, oaks and maples up to ${most>>10}`)
+const most=Math.max(...['oak0','oak1','oak2','maple0','maple1','maple2'].map(weigh));for(const n of ['beech0','beech1','birch1','birch2','pine1','pine2','oak3','cherry0','cherry1','cherry2','spruce0','spruce1','olive2','olive3','cypress2','cypress3','stone2','stone3','giant2','giant3','giant4','palm3'])assert.ok(weigh(n)<=most*1.12,`${n}: ${weigh(n)>>10} KB, oaks and maples up to ${most>>10}`)
 // Calgary and St. Gallen lie among spruces, whether a tree is planted by the town or by the park around the ring.
 for(const [i,s] of stops.entries())if(s.city==='Calgary'||s.city==='St. Gallen')for(const site of [i,s.region==='alps'?'alps':'foothills'] as const){
  const set=palette(site,false),all=[...set.olive,...set.pine,...set.cypress];assert.ok(all.filter(n=>n.startsWith('spruce')).length>=5&&!all.some(n=>/^(fir|pine0)/.test(n)),s.city+' '+site+': '+all.join(' '));assert.ok(borrowed(s.region==='alps'?'alps':'foothills').includes('spruce1'),s.city+' loads its spruces')

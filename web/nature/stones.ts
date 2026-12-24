@@ -13,6 +13,14 @@ import {breath,windShader} from './wind'
 import {waterSheets,waveShader} from './waves'
 
 type Spot={x:number,v:number,r:number}
+// Calls for each step of the ride: where the pair is, in world x and z. The
+// stones near it get their full shape, those far away a rough one.
+export const walk={step:undefined as ((x:number,z:number)=>void)|undefined}
+// Kind (round or broken), how fine, from and to how many metres. Seven rows of
+// stones, seven draws. Below .42 metres a stone casts no shadow of its own.
+const ranks=[{small:true,round:true,fine:[1,1],to:[60,30]},{small:true,round:false,fine:[1,1],to:[60,30]},
+ {round:true,fine:[5,2],to:[34,18]},{round:false,fine:[5,2],to:[34,18]},{round:true,fine:[2,1],from:[34,18],to:[130,80]},{round:false,fine:[2,1],from:[34,18],to:[130,80]},
+ {round:false,fine:[1,0],from:[130,80],to:[520,260],any:true}] as readonly {small?:boolean,round:boolean,fine:readonly [number,number],from?:readonly [number,number],to:readonly [number,number],any?:boolean}[]
 const shape=(river:boolean,own:number,detail:number)=>{
  const g=new T.IcosahedronGeometry(1,detail),p=g.getAttribute('position'),q=rand(own*977+5),o=own*13.7
  // Frost splits a rock along flat faces. The river rounds them off again.
@@ -23,10 +31,14 @@ const shape=(river:boolean,own:number,detail:number)=>{
   if(!river)k+=.055*(noise(x*4.1+z*2.2+o,y*4.1-z)-.5)+.03*(noise(x*9+o,y*9+z*5)-.5)
   p.setXYZ(j,x*k,y*k,z*k)
  }
- g.deleteAttribute('uv');g.computeVertexNormals();return g
+ g.deleteAttribute('uv');g.computeVertexNormals()
+ // Rough shapes share the light between their faces, or they glitter like cut glass from afar.
+ if(detail<3){const n=g.getAttribute('normal'),m=new Map<string,number[]>();for(let j=0;j<p.count;j++){const k=[p.getX(j),p.getY(j),p.getZ(j)].map(v=>Math.round(v*300)).join();const l=m.get(k);if(l)l.push(j);else m.set(k,[j])}
+  for(const l of m.values()){const a=V();for(const j of l)a.add(V(n.getX(j),n.getY(j),n.getZ(j)));a.normalize();for(const j of l)n.setXYZ(j,a.x,a.y,a.z)}}
+ return g
 }
 export function stones(root:T.Object3D,r:Relief,keep:readonly Spot[],sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
- const sheets=wildSheets()!,water=waterSheets(),{b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*4421),lists:T.Matrix4[][]=[[],[],[],[],[],[]],rings:number[]=[]
+ walk.step=undefined;const sheets=wildSheets()!,water=waterSheets(),{b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*4421),lists:T.Matrix4[][]=[[],[],[],[],[],[]],rings:number[]=[]
  const flow=(s:number)=>{const c1=(river.centre(s+2)-river.centre(s-2))/4,k=Math.hypot(1,c1),d=f.at(1,c1),o=f.at(0,0);return [(d[0]-o[0])/k,-(d[1]-o[1])/k]}
  const put=(x:number,v:number,s:number,sink:number,round:boolean,at?:number)=>{
   const size=V(s*(1+.55*q()),s*(round?.46+.36*q():.60+.42*q()),s*(.8+.4*q())),turn=q()*6.283,big=s>.42?1:0,y=r.height(x,v)-sink*size.y
@@ -72,10 +84,16 @@ export function stones(root:T.Object3D,r:Relief,keep:readonly Spot[],sun:T.Vecto
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev;reflectedLight.indirectSpecular*=crev*mix(.5,1.,wet_);')
  }
  mat.customProgramCacheKey=()=>'nature-stone'+rock+c.land+low
- lists.forEach((m,i)=>{
-  if(!m.length)return
-  const big=i%3>0,o=new T.InstancedMesh(shape(i<3,i,low?(big?2:1):big?5:2),mat,m.length);m.forEach((k,j)=>o.setMatrixAt(j,k));o.name='Stones '+i;o.castShadow=big;o.receiveShadow=true;o.frustumCulled=false;root.add(o)
- })
+ const e=low?1:0,small=[lists[0],lists[3]],big=[[...lists[1],...lists[2]],[...lists[4],...lists[5]]],rows=ranks.map((k,i)=>{
+  const own=k.any?[...big[0],...big[1]]:(k.small?small:big)[k.round?0:1];if(!own.length)return
+  const o=new T.InstancedMesh(shape(k.round,k.round?1:4,k.fine[e]),mat,own.length);o.name='Stones '+i;o.castShadow=!k.small&&!k.any;o.receiveShadow=true;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);return {k,o,own}
+ }).filter(v=>!!v)
+ let X=NaN,Z=NaN
+ const choose=(x:number,z:number)=>{
+  if(Math.hypot(x-X,z-Z)<5)return;X=x;Z=z
+  for(const {k,o,own} of rows){let n=0;const from=k.from?.[e]??-1,to=k.to[e];for(const m of own){const d=Math.hypot(m.elements[12]-x,m.elements[14]-z);if(d>=from&&d<to)o.setMatrixAt(n++,m)}o.count=n;o.instanceMatrix.needsUpdate=true}
+ }
+ choose(c.spawn[0],-c.spawn[1]);walk.step=choose
  if(!rings.length)return
  // One flat square of water for each stone that breaks the surface.
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,0,-1,1,0,-1,-1,0,1,1,0,1],3));g.setIndex([0,2,1,1,2,3])

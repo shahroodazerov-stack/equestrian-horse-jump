@@ -57,7 +57,7 @@ export function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:Retu
  }
  const {sky,light,night,axis}=heaven(sc,c,performanceMode,photo)
  if(xc)fieldAudience(audience(c))
- const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],...settings[surroundings]?.land,fair:{trim:stop.trim,...fairs[surroundings],open:openSides(c.circuit?.site??0),clear:clearance(c.circuit?.site??0),...settings[surroundings]?.fair},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening',photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
+ const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],...settings[surroundings]?.land,fair:{trim:stop.trim,...fairs[surroundings],open:openSides(c.circuit?.site??0),clear:clearance(c.circuit?.site??0),...settings[surroundings]?.fair},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening'||!!sc.userData.dusk,photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
  const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
  return {sky,updateGround,grove,court,wild,open,crowns:show?.plan.filter(p=>Math.abs(p.x)<92&&Math.abs(p.z)<108)}
 }

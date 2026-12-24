@@ -93,14 +93,16 @@ function timber(m:Model,u:Record<string,T.IUniform>){
  }
  mat.customProgramCacheKey=()=>'near wood '+m.tints.length;return mat
 }
-function leaves(m:Model,u:Record<string,T.IUniform>,through:string){
+function leaves(m:Model,u:Record<string,T.IUniform>,through:string,silver=false){
  const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide})
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u,{spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
-  s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
+  s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
    vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_)${stem?',face_=out_-v_*min(0.,2.*dot(out_,v_))':''},D=normalize(${stem?'face_*.75':'out_*.5'}+v_); // Leaves that look away are seen from behind.
    float own=fract(position.x*913.7+position.z*571.3)*6.28;
-   float wide=size*glow1.z*1.5*k_.y*smoothstep(1.,3.2,distance(cameraPosition,spot_)); // Twigs give way in front of the lens.
+${silver?`   // An olive is green in still air. A gust turns whole sprays over and their backs are silver.
+   pale_=.16*step(.6,fract(own*2.31))+smoothstep(.62,1.,fract(own*1.73)*.55+gust_/max(breath.z,.05)*.42*(.72+.28*sin(breeze*2.6+own*4.)));
+`:''}   float wide=size*glow1.z*1.5*k_.y*smoothstep(1.,3.2,distance(cameraPosition,spot_)); // Twigs give way in front of the lens.
    wide*=smoothstep(0.,1.,(shown*1.25-.25-.75*fract(own*5.3))/.25); // Each spray opens in its own moment, after the wood.
 ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the lens. One that
    // points at the lens would shrink to a line, so it leans aside by half.
@@ -109,13 +111,13 @@ ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the len
    spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
    float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*${(1/(m.info.rows??2)).toFixed(6)});nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
    .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
-  s.fragmentShader='uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
+  s.fragmentShader='uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;'+(silver?'varying float pale_;':'')+'\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
    .replace('#include <map_fragment>',`vec4 s_=texture2D(spray,at_${stem?',-1.3':''});vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))${stem?'-1.3':''}),solid=s_.a*(1.+${stem?'.10':'.24'}*level),edge=(solid-.42)/max(fwidth(solid),.12)+.5;
-    if(edge<.5)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);diffuseColor.rgb=s_.rgb*dye;`)
+    if(edge<.5)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);diffuseColor.rgb=s_.rgb*dye;${silver?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.262,.290,.222)*mix(.55,1.10,deep_)*dot(dye,vec3(.3,.6,.1)),min(.86,pale_)*.80);':''}`)
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.25':'.55'});vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
  }
- mat.customProgramCacheKey=()=>'near leaves '+through+(stem??'')+(m.info.rows??2);return mat
+ mat.customProgramCacheKey=()=>'near leaves '+through+(stem??'')+(m.info.rows??2)+silver;return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
@@ -127,7 +129,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
-   const o=new T.Mesh(g,leafy?leaves(m,u,s.through):timber(m,u));o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
+   const o=new T.Mesh(g,leafy?leaves(m,u,s.through,/^olive[23]/.test(s.name)):timber(m,u));o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
   }
   kinds.push({s,place,shape,dye,shapes,meshes,reach:own})
  }

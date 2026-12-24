@@ -12,13 +12,14 @@ import {chaseFrame,pursuit} from '../pursuit'
 import {saddleView} from '../saddle-view'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
+import {afterFall,type Fallen} from './fallen'
 import {arc,crane as raise,overFences} from './over-fences'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math
-export type Optics={blur:number,shake:number,speed:number,depth:number,side:number}
+export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
 export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number}}
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),feel=ridingLens()
+ const chase=pursuit(),feel=ridingLens(),leave=afterFall()
  let lens:Lens=steadyLens
  let yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
@@ -62,7 +63,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     fov=standLens(aspect,bottomInset)
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
    }
-   if(cam===9){lift+=dt;const c=crane(course.circuit?.site??0,lift,aspect);pos=V(c.at[0],c.at[1],c.at[2]);target=V(c.to[0],c.to[1],c.to[2]);fov=c.fov}else lift=0
+   if(cam===9){lift=cut?0:lift+dt;const c=crane(course.circuit?.site??0,lift,aspect);pos=V(c.at[0],c.at[1],c.at[2]);target=V(c.to[0],c.to[1],c.to[2]);fov=c.fov}else lift=0
    if(cam===6){
     // Look from the side of the supporting foot. Keep the hoof and point
     // of the shoulder above the transport on both screen orientations.
@@ -149,7 +150,11 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     pos.y+=Math.max(0,ground+(part===1?1.1:.6)-at)/part
    }
   }
-  return {pos,target,fov,lens,home,narrow,cut,h,x,z}
+  // Looking on from far above, at a hoof or at a face is a choice of its own.
+  if(home||cam===4||cam===6||cam===8||cam===9)return {pos,target,fov,lens,home,narrow,cut,h,x,z,rest:0}
+  const fallen=(actor?.way as {fallen?:Fallen}|undefined)?.fallen,end=leave(s,cam,cut,comfort,{pos,target,fov},fallen,course.mode===2?(x,v)=>heightOn(course,x,v):undefined)
+  if(fallen&&end.rest)lens={...lens,roll:lens.roll*(1-end.rest)}
+  return {...end,lens,home,narrow,cut,h,x,z}
  }
  return {frame,jolt:feel.jolt,rotate(x:number,y:number){offset+=x;tilt=clip(tilt+y,-1.3,5)},reset(){reset=true;offset=tilt=0}}
 }

@@ -7,16 +7,12 @@ import {breath} from './nature/wind'
 import * as T from 'three'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
+import {picture} from './view/textures'
 
 type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[],sides?:number,art?:string}
 let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
-async function picture(url:string,srgb:boolean){
- const img=new Image();img.src=url;await img.decode()
- const t=new T.Texture(img);t.anisotropy=4;t.needsUpdate=true
- if(srgb)t.colorSpace=T.SRGBColorSpace
- return t
-}
+const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4}),picture('trees/'+name+'-light',{anisotropy:4})])
 // Which specimens stand in for a species depends on the country.
 const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['stone0','stone1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
 const parkland:Record<Species,string[]>={palm:[],olive:['leaf1','leaf0','leaf2','small0'],pine:['leaf2','leaf1','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
@@ -63,7 +59,7 @@ export async function loadTrees(names:readonly string[]){
  await loadForest();const list=await (await fetch('./trees/wild.json')).json() as Record<string,Entry>
  // A summer dress of its own is better than a dyed autumn one.
  await Promise.all([...new Set(names.map(n=>list[n]?n:plain(n)))].filter(n=>list[n]&&!ready.has(n)).map(async name=>{
-  const art=list[name].art??name,pair=await Promise.all([picture(`./trees/${art}.webp`,true),picture(`./trees/${art}-light.webp`,false)])
+  const art=list[name].art??name,pair=await pictures(art)
   book![name]=list[name];ready.set(name,pair)
  }))
 }
@@ -72,7 +68,7 @@ export function loadForest(){
  return pending??=(async()=>{
   book=await (await fetch('./trees/trees.json')).json()
   await Promise.all(Object.keys(book!).map(async name=>{
-   ready.set(name,await Promise.all([picture(`./trees/${name}.webp`,true),picture(`./trees/${name}-light.webp`,false)]))
+   ready.set(name,await pictures(name))
   }))
  })()
 }
@@ -119,7 +115,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
+const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -161,9 +157,9 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
-const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|olive|small|gum|giant|thicket)/
+const built=/^(leaf|beech|maple|oak|cherry|spruce|blossom|stone|pine|fir|birch|olive|small|gum|giant|thicket|cypress[23]|palm3)/
 const petals=(name:string)=>name.startsWith('cherry')
-const lit=(name:string)=>petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
+const lit=(name:string)=>petals(name)?'vec3(.98,.86,.90)':/^(stone|fir|pine|spruce|cypress)/.test(name)?'.32':/^olive[23]/.test(name)?'.38':/^(giant[23]|palm3)/.test(name)?'1.15':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
 const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
 export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
  if(!known.has(root)){const l:((camera:T.Camera,limit:number,most:number)=>void)[]=[];root.traverse(o=>{if(o.userData.close)l.push(o.userData.close)});known.set(root,l)}
@@ -218,7 +214,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
        // Front leaves, then the darker ones between them, then the gaps.
        float front=smoothstep(.40,.30,a.x),behind=smoothstep(.46,.34,b.x);
        leaf=mix(mix(.30,.52+.34*b.y,behind),.80+.42*a.y+.55*a.z,front);leaf=mix(1.,leaf,close_);cut_.x=close_*mix(mix(-.60,-.05,behind),.16,front);}
-      float solid=(mix(c0.a,c1.a,mixed)+cut_.x*step(.02,mix(c0.a,c1.a,mixed)))*(1.+${petals(name)?'.13':'.22'}*level)*mix(.3,1.,stays)*step(.001,stays),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
+      float solid=(mix(c0.a,c1.a,mixed)+cut_.x*step(.02,mix(c0.a,c1.a,mixed)))*(1.+${petals(name)?'.13':'.22'}*level)*mix(.3,1.,stays)*step(.001,stays),edge=(solid-${/^(cypress[01]|bush|stone[01])/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
       if(edge<.5)discard;
       float t0=(1.-mixed)*(c0.a+1e-3),t1=mixed*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
@@ -235,8 +231,8 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':'reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
-   Object.assign(mat,{defines:{THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(name.startsWith('stone'))}})
-   mat.customProgramCacheKey=()=>'crown'+sides+roof+petals(name)+(name==='bush0')+/^(maple|oak).*!$/.test(name)+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
+   Object.assign(mat,{defines:{THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
+   mat.customProgramCacheKey=()=>'crown'+sides+roof+petals(name)+(name==='bush0')+/^(maple|oak).*!$/.test(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){
     m.castShadow=true

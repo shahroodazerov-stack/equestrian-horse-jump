@@ -95,7 +95,8 @@ export function updateHud(){
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
  filling=1
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
- const ready=!!cue?.[2],words=cue&&!(cue[0]&&call.includes('{'+cue[0]+'}'))?(cue[0]?hint(cue[0]):'')+cue[1]:''
+ // In a lesson the trainer speaks, and the page does not say it a second time.
+ const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?(cue[0]?hint(cue[0]):'')+cue[1]:''
  if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
  // Power or balance, against the line it has to reach before the fence. Where
  // the horse's own display shows the power already, the words are enough.

@@ -12,6 +12,7 @@ import {feel,sitsUp} from './people/crowd-mood'
 import {cardRise,frontRow,standsUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
+import {picture} from './view/textures'
 import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
 
 export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:number,shade:number,
@@ -40,14 +41,9 @@ type Sheet={colour:T.Texture,relief:T.Texture}
 type Kind='seated'|'standing'|'rail'
 const sheets=new Map<Kind,Sheet>()
 let pending:Promise<void>|undefined
-const picture=async(url:string,srgb:boolean)=>{
- const img=new Image();img.src=url;await img.decode()
- const t=new T.Texture(img);t.anisotropy=4;t.needsUpdate=true;if(srgb)t.colorSpace=T.SRGBColorSpace
- return t
-}
 export function loadCrowd(){
  return pending??=Promise.all((['seated','standing','rail'] as const).map(async kind=>{
-  const [colour,relief]=await Promise.all([picture(`./crowd/${kind}.webp`,true),picture(`./crowd/${kind}-relief.webp`,false)])
+  const [colour,relief]=await Promise.all([picture('crowd/'+kind,{srgb:true,anisotropy:4}),picture('crowd/'+kind+'-relief',{anisotropy:4})])
   sheets.set(kind,{colour,relief})
  }).concat(loadFigures())).then(()=>{})
 }
