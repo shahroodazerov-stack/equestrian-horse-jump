@@ -27,7 +27,7 @@ export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,sta
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
-export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days}
+export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,tack?:Record<string,Tack>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
 const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
@@ -69,6 +69,9 @@ function sameGates(c:Course,saved:Course){
     [0,1].every(j=>number(g.p[j],v.p[j])&&number(g.d[j],v.d[j]))
   })
 }
+const validTack=(t:Tack)=>!!t&&finite(t.bit,-1,1)&&finite(t.leathers,-1,1)&&int(t.spurs,0,2)&&int(t.studs,0,2)
+// What each horse goes in, by his number. What cannot be read is left out, and he has the standard.
+const checkedTack=(x:unknown)=>x&&typeof x==='object'?Object.entries(x as Record<string,Tack>).filter(([k,t])=>/^\d{1,3}$/.test(k)&&validTack(t)).map(([k,{bit,leathers,spurs,studs}])=>[k,{bit,leathers,spurs,studs}] as const):[]
 function validateRide(r:Ride){
  const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)??homeCourse(r.c.id)
  // A ride from before the fences stood to the stride has them where they were.
@@ -110,7 +113,7 @@ function validateRide(r:Ride){
  assert(r.mount===undefined||checkedMount(r.mount),'Invalid horse')
  assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
  assert(r.things===undefined||Array.isArray(r.things)&&r.things.length<=640&&r.things.every(t=>Array.isArray(t)&&t.length===3&&finite(t[0],-100,100)&&finite(t[1],-100,100)&&t[2]>0&&finite(t[2],0,8)),'Invalid ring')
- assert(r.tack===undefined||finite(r.tack.bit,-1,1)&&finite(r.tack.leathers,-1,1)&&int(r.tack.spurs,0,2)&&int(r.tack.studs,0,2),'Invalid tack')
+ assert(r.tack===undefined||validTack(r.tack),'Invalid tack')
  assert(r.version<26||Array.isArray(r.built)&&r.built.length===c.g.length&&c.g.every((g,i)=>{
   const b=r.built![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=15&&b.length%4===3&&int(b[0],1,4)&&int(b[1],0,4)&&b.slice(2).every(x=>finite(x,0,60)):!b.length)
  }),'Invalid poles')
@@ -148,8 +151,8 @@ export function checked(x:Disk){
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- const yard=checkedYard(x.yard,flags),days=checkedDays(x.days)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),tack=checkedTack(x.tack)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 let db:IDBDatabase|undefined
 export async function openVault(){

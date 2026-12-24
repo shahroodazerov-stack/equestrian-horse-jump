@@ -26,6 +26,7 @@ import {horseAt} from './pictures'
 import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
 import {dayRidden} from './today-page'
+import {chooses} from './tack'
 import {fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
@@ -66,7 +67,7 @@ type Choice=[act:string,name:string,state?:string]
 function choices():[Choice[],Choice[]]{
  const c=app.course,d=c.mode===1,xc=c.mode===2,list=!!(c.entry||app.round),sheet=c.entry?'before-list':'draw'
  const horse:Choice[]=c.entry||app.round&&app.round.stage||dayRidden(c)?[]:[[c.circuit&&!app.round?'circuit':'pair',tr`Horse`]]
- const first:Choice[]=[d?['guide',tr`The test`]:['walk',tr`Walk the course`],...horse,...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),['aids',tr`Assists`]]
+ const first:Choice[]=[d?['guide',tr`The test`]:['walk',tr`Walk the course`],...horse,...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(chooses(c)?[['tack',tr`Tack`] as Choice]:[]),['aids',tr`Assists`]]
  const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined
  const rest:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),

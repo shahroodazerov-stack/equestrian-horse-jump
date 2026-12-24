@@ -60,7 +60,7 @@ function told(a:Aids){
 // The picture of a switch. Where one can see whether it is on there are two.
 const shot=(a:Aids)=>at==='set'?'set':at==='line'?'line'+Number(a.line):at==='seat'?'seat'+Number(a.seat):at==='marks'?'marks'+Math.min(1,a.marks):({eye:'eye',takeOff:'leg',balance:'hands',turn:'turn'} as Record<string,string>)[at]
 export const arrows=()=>input.device==='pad'?button(input.pad,14)+button(input.pad,15):'<kbd>←</kbd><kbd>→</kbd>'
-ui.addEventListener('device',()=>{if(app.screen!=='aids')return;show();const how=ui.querySelector('.how');if(how)how.innerHTML=arrows()+tr`Change`})
+ui.addEventListener('device',()=>{const how=ui.querySelector('.aidspage .how');if(how)how.innerHTML=arrows()+tr`Change`;if(app.screen==='aids')show()})
 export function aidsPage(){
  page('aids',from);at='set'
  const a=mine(),all=about()

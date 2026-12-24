@@ -18,7 +18,7 @@ import {app} from '../state'
 import {pick} from './brief'
 // The horse behind the first page. He stays on the pages that lie over him and
 // is led away before anything else needs the canvas.
-const barn=barnFront(),over=['home','settings','aids','level','comp','circuit','train','field','archive','career','found','today']
+const barn=barnFront(),over=['home','settings','aids','tack','level','comp','circuit','train','field','archive','career','found','today']
 new MutationObserver(()=>{if(!barn.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))barn.page();else barn.close()}).observe(ui,{childList:true})
 let warm=false
 export function goHome(){
@@ -56,5 +56,5 @@ on('home',()=>goHome())
 onScreen('home',{open:goHome})
 // The other menus keep the music of the first page, and the horse goes on
 // looking while somebody chooses.
-onScreen('home settings comp train archive pair circuit field aids level',{frame(now,dt){menuMusic();barn.frame(now,dt)}})
+onScreen('home settings comp train archive pair circuit field aids tack level',{frame(now,dt){menuMusic();barn.frame(now,dt)}})
 function menuMusic(){if((app.screen==='home'||app.backPage!=='pause')&&!app.calibrating)app.audio.loop(true,undefined)}

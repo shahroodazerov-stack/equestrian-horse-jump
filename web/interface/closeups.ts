@@ -7,7 +7,7 @@ import {low} from '../app/apply'
 import {ui} from '../ui'
 import './closeups.css'
 // Where the subject is, as a share of the width: a narrow window is cut around it.
-const at:Record<string,number>={set:.66,line0:.6,line1:.66,eye:.68,leg:.72,hands:.62,seat0:.64,seat1:.64,turn:.6,marks0:.6,marks1:.66}
+const at:Record<string,number>={set:.66,line0:.6,line1:.66,eye:.68,leg:.72,hands:.62,seat0:.64,seat1:.64,turn:.6,marks0:.6,marks1:.66,bit:.66,leathers:.68,spurs:.62,studs:.62}
 const films=new Set<string>([])
 const calm=()=>app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches
 const src=(name:string)=>`./closeups/${name}.webp`
