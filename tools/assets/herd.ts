@@ -52,6 +52,7 @@ const maneAt=kept.length,tailAt=maneAt+stations*drops.length,count=tailAt+rows*a
 const hair:number[]=[];for(let k=0;k<stations-1;k++)for(let j=0;j<drops.length-1;j++){const a=maneAt+k*drops.length+j,b=a+drops.length;hair.push(a,a+1,b,b,a+1,b+1)}
 const tail:number[]=[];for(let r=0;r<rows-1;r++)for(let k=0;k<around;k++){const a=tailAt+r*around+k,b=tailAt+r*around+(k+1)%around;tail.push(a,a+around,b,b,a+around,b+around)}
 near_.push(...hair,...tail);far_.push(...hair,...tail)
+const short=.89
 function row(h:typeof mare,t:number,w:Wish,hang:{lift?:number,flag?:number}={}){
  const {P,dock}=skin(h,t,w),N=normals(P.map((p,i)=>P[same[i]]??p)),k=h===foal?.62:1,out:T.Vector3[]=kept.map(i=>P[i]),dir=kept.map(i=>N[same[i]])
  for(const r of roots)r.forEach((i,j)=>{const off=(h===foal?.016:[.012,.044,.044,.040,.024][j]);out.push(P[i].clone().addScaledVector(N[same[i]],off));dir.push(N[same[i]].clone())})
@@ -62,6 +63,8 @@ function row(h:typeof mare,t:number,w:Wish,hang:{lift?:number,flag?:number}={}){
   if(mid.y<.05){mid.x-=(.05-mid.y)*.8;mid.y=.05}
   for(let q=0;q<around;q++){const a=2*Math.PI*q/around,d=V(-Math.cos(a),0,Math.sin(a));if(hang.flag!==undefined){out.push(mid.clone().add(V(0,-d.x*deep*1.5,d.z*wide*.8)));dir.push(V(.1,-d.x,d.z).normalize());continue}out.push(mid.clone().add(V(d.x*deep,0,d.z*wide)));dir.push(d.setY(.12).normalize())}
  }
+ // A foal of eight weeks is as high as it is long: a tenth off the trunk, and that much more under it.
+ if(h===foal)for(const p of out){p.x*=short;p.y+=.085*Math.min(p.y,.62)}
  return {out,dir}
 }
 const poses:Record<string,number>={},P:{out:T.Vector3[],dir:T.Vector3[]}[]=[],put=(name:string,r:ReturnType<typeof row>)=>{poses[name]=P.length;P.push(r)}
@@ -93,6 +96,6 @@ const part=(i:number)=>i>=tailAt?[7,Math.round(255*Math.floor((i-tailAt)/around)
 const chunks:Buffer[]=[],head=new Int16Array(count*4);for(let i=0;i<count;i++){const p=i<maneAt?rest[kept[i]]:stand.out[i],[a,b]=part(i);head.set([p.x*8000,p.y*8000,p.z*8000,a*256+b],4*i)}
 chunks.push(Buffer.from(head.buffer),Buffer.from(new Uint16Array([...near_,...far_]).buffer));let at=chunks[0].length+chunks[1].length;if(at%4){chunks.push(Buffer.alloc(4-at%4));at+=4-at%4}
 for(const {out,dir} of P){const a=new Int16Array(count*4);out.forEach((p,i)=>{const d=dir[i],s=Math.abs(d.x)+Math.abs(d.y)+Math.abs(d.z)||1;let x=d.x/s,z=d.z/s;if(d.y<0){const o=x;x=(1-Math.abs(z))*(o<0?-1:1);z=(1-Math.abs(o))*(z<0?-1:1)}a.set([p.x*8000,p.y*8000,p.z*8000,((Math.round((x*.5+.5)*254)<<8|Math.round((z*.5+.5)*254))<<16)>>16],4*i)});chunks.push(Buffer.from(a.buffer))}
-writeFileSync('public/wild/horses.bin',Buffer.concat(chunks));writeFileSync('public/wild/horses.json',JSON.stringify({points:count,near:near_.length,far:far_.length,at,poses,foal:kid,stride:trot.stride,steps,bound,leap:run(false).stride,leapFoal:run(true).stride}))
+writeFileSync('public/wild/horses.bin',Buffer.concat(chunks));writeFileSync('public/wild/horses.json',JSON.stringify({points:count,near:near_.length,far:far_.length,at,poses,foal:kid*short,stride:trot.stride,steps,bound,leap:run(false).stride,leapFoal:run(true).stride}))
 const box=(r:{out:T.Vector3[]})=>{const b=new T.Box3().setFromPoints(r.out);return [b.min,b.max].map(p=>p.toArray().map(v=>v.toFixed(2)).join(' ')).join(' | ')}
 console.log(near.length/3,far.length/3);console.log(count,'points',near_.length/3,far_.length/3,'triangles',Object.keys(poses).length,'poses',Buffer.concat(chunks).length,'bytes');for(const [k,i] of Object.entries(poses))console.log(k.padEnd(14),box(P[i]))

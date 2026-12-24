@@ -21,7 +21,7 @@ export const loadMares=()=>going??=(async()=>{
 })().catch(e=>{going=undefined;throw e})
 
 export type Paddock={x:number,v:number,along:number,lane?:Lane}
-const fence=17.5
+const fence=17.5,close=10.6
 // The band that gallops beside the rider: metres along the course where it grazes, on which side, how far
 // from the ride, and how long it runs. One for each course.
 export type Lane={from:number,side:number,off:number,long:number}
@@ -30,8 +30,8 @@ export function laneOf(r:Relief,keep:readonly {x:number,v:number,r:number}[]):La
  const known=lanes.get(r);if(known!==undefined)return known??undefined
  const way=wayOf(r),{f,r:river}=riverOf(r.c)!,whole=way.metres[way.metres.length-1],p:[number,number,number]=[0,0,0],jumps=r.c.g.filter(g=>g.k).map(g=>{let k=0,b=1e9;r.c.route.forEach((o,i)=>{const e=(o[0]-g.p[0])**2+(o[1]-g.p[1])**2;if(e<b){b=e;k=i}});return way.metres[k]})
  let best:Lane|undefined,score=1e9
- for(const long of [92,74,60]){for(const off of [18.8])for(const side of [-1,1])for(let from=90;from<whole-long-60;from+=4){
-  let w=long===92?0:1.2,ok=true
+ for(const long of [118,104,92,74,60]){for(const off of [13.6])for(const side of [-1,1])for(let from=90;from<whole-long-60;from+=4){
+  let w=0,ok=true
   for(let m=-14;ok&&m<=long+16;m+=3){
    way.point(from+m,off*side,p);const [x,v]=p
    if(r.near(x,v)<off-1.6||keep.some(o=>Math.hypot(o.x-x,o.v-v)<o.r+2.5)){ok=false;break}
@@ -44,16 +44,16 @@ export function laneOf(r:Relief,keep:readonly {x:number,v:number,r:number}[]):La
   }
   if(!ok)continue
   // Not where he has to look at a fence, and neither at once nor at the very end.
-  w+=jumps.reduce((n,j)=>n+(j>from-46&&j<from+long*.55?.55:0),0)+1.5*Math.max(0,.10-from/whole)+.8*Math.max(0,from/whole-.62)
+  w+=jumps.reduce((n,j)=>n+(j>from-58&&j<from+long+48?1.6:0),0)+1.5*Math.max(0,.10-from/whole)+.8*Math.max(0,from/whole-.62)
   if(w<score){score=w;best={from,side,off,long}}
  }if(best)break}
  lanes.set(r,best??null);return best
 }
 // What has to stay open for them: the lane itself, and the view from the ride. The boards run between.
-export function laneKeep(r:Relief,lane:Lane){const way=wayOf(r),p:[number,number,number]=[0,0,0],out:{x:number,v:number,r:number}[]=[];for(let m=-18;m<=lane.long+22;m+=5){way.point(lane.from+m,(lane.off+1.5)*lane.side,p);out.push({x:p[0],v:p[1],r:5.5})}for(let m=-34;m<=lane.long;m+=5){way.point(lane.from+m,10.5*lane.side,p);out.push({x:p[0],v:p[1],r:3})}return out}
+export function laneKeep(r:Relief,lane:Lane){const way=wayOf(r),p:[number,number,number]=[0,0,0],out:{x:number,v:number,r:number}[]=[];for(let m=-18;m<=lane.long+22;m+=5){way.point(lane.from+m,(lane.off+1.5)*lane.side,p);out.push({x:p[0],v:p[1],r:5.5})}for(let m=-34;m<=lane.long;m+=5){way.point(lane.from+m,7.5*lane.side,p);out.push({x:p[0],v:p[1],r:2.4})}return out}
 export const inLane=(lane:Lane|undefined,side:number,m:number)=>!!lane&&side===lane.side&&m>lane.from-34&&m<lane.from+lane.long+30
 // Along the run the fence swings in towards the ride, and out again behind it. Metres from the middle of the ride.
-export const boards=(lane:Lane|undefined,side:number,m:number)=>lane&&side===lane.side?fence-3.7*ease((m-lane.from+62)/36)*ease((lane.from+lane.long+58-m)/36):fence
+export const boards=(lane:Lane|undefined,side:number,m:number)=>lane&&side===lane.side?fence-(fence-close)*ease((m-lane.from+66)/42)*ease((lane.from+lane.long+62-m)/42):fence
 // Where they stand: the band that will run first, then three quiet groups where a fence runs between them and the ride.
 export function paddocks(r:Relief,keep:{x:number,v:number,r:number}[]):Paddock[]{
  const {c}=r,{f,r:river,l}=riverOf(c)!,R=c.route,q=rand(51377),out:Paddock[]=[],lane=laneOf(r,keep),way=wayOf(r),p:[number,number,number]=[0,0,0]
@@ -86,15 +86,15 @@ const cast:readonly (readonly Stand[])[]=[
 // The band: how it grazes, and then its place in the gallop. A foal runs at the flank of its dam, on the side
 // of the fence, its nose at her stifle. A chestnut leads, the grey without a foal comes last and wide.
 const band:readonly (readonly [...Stand,m:number,off:number,late:number,last:number])[]=[
- [3.5,1.2,2.6,'graze',0,1,7.2,1.3,0,1.35],[5.2,-.9,.7,'watch',1,1,6.5,-.15,1.1,1.9],
- [-1.5,3.4,-.7,'graze',0,0,1.2,3.1,2.6,.75],[-3.1,1.9,-2.3,'graze',1,0,.4,1.75,3.0,1.2],
- [-7.4,.4,1.2,'watch',0,3,-4.6,.6,3.6,1.6],[-6.0,-1.5,2.2,'graze',1,4,-5.5,-.85,4.4,2.2],
- [-11.5,3.0,-1.9,'graze',0,2,-9.8,2.7,6.2,1.0]
+ [3.5,1.2,2.6,'graze',0,1,6.4,1.5,0,1.35],[5.2,-.7,.7,'watch',1,1,5.6,.05,.6,1.9],
+ [-1.5,3.4,-.7,'graze',0,0,2.0,3.7,1.2,.75],[-3.1,1.9,-2.3,'graze',1,0,1.1,2.35,1.6,1.2],
+ [-7.4,.6,1.2,'watch',0,3,-2.4,.9,1.9,1.6],[-6.0,-.9,2.2,'graze',1,4,-3.4,-.55,2.4,2.2],
+ [-11.5,3.0,-1.9,'graze',0,2,-5.6,3.2,3.1,1.0]
 ]
 const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)}
 // He is this many metres before them when they go. They need this much of his way to come to his pace and this
 // much to pull up. In between they run as fast as he rides, and that is what makes it a race.
-const race={lead:37,start:17,stop:27}
+const race={lead:27,start:17,stop:27}
 // How far one has run when he has come u metres since the start, and what share of his pace that is.
 const ran=(u:number,long:number):[number,number]=>{
  const {start:a,stop:b}=race,hold=long-(a+b)/2;if(u<=0)return [0,0];if(u<a)return [u*u/(2*a),u/a];if(u<a+hold)return [a/2+u-a,1]
@@ -124,8 +124,9 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
   Object.assign(s.uniforms,uniforms);s.vertexShader=posing+'varying vec3 body_,fell_;varying vec4 kind_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal;vec3 posed_=posed(objectNormal);').replace('#include <begin_vertex>',`vec3 transformed=posed_;body_=position;fell_=objectNormal;kind_=vec4(coat_.xyz,hair.x);${at}`)
   s.fragmentShader=`varying vec3 body_,fell_;varying vec4 kind_;${noiseShader}
    const vec3 coats[15]=vec3[15](${coats.flat().map(c=>`vec3(${c.map(v=>v.toFixed(3)).join()})`).join()});\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec3 at=body_;int k=int(kind_.x+.5)*3;float seed=kind_.y,young=kind_.z;vec3 fur=coats[k],mane=coats[k+1],legs=coats[k+2];
-    // A foal is born in a paler coat, with light legs and a soft brush of a mane.
-    fur=mix(fur,fur*1.25+vec3(.030,.018,.010),young);legs=mix(legs,fur*1.15+vec3(.05,.035,.022),young*.8);mane=mix(mane,fur*.62,young*.6);
+    // A foal is born in a coat that is duller and greyer than its dam's, woolly, with mouse-coloured legs and a brush of a tail.
+    fur=mix(fur,mix(vec3(dot(fur,vec3(.35,.5,.15))),fur,.50)*1.12+vec3(.020,.017,.013),young);legs=mix(legs,fur*.92+vec3(.028,.025,.021),young*.85);mane=mix(mane,fur*.55+vec3(.004),young*.7);
+    fur*=1.-young*.22*noise(vec2(at.x*26.+at.z*30.,at.y*17.)+seed*7.);
     float grey=step(5.5,float(k))*step(float(k),6.5);fur*=mix(1.,.70+.52*smoothstep(.30,.62,noise(at.xy*8.5+seed*9.)*.6+noise(at.zy*8.5+3.)*.4),grey);
     // Darker along the back, paler at the belly, the flank and the elbow.
     fur*=mix(.80,1.16,smoothstep(1.62,1.05,at.y));fur=mix(fur,fur*1.18+.006,smoothstep(1.02,.86,at.y)*step(.66,at.y));
@@ -149,6 +150,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
   const g=new T.BufferGeometry();g.setAttribute('position',from.attributes.position);g.setAttribute('hair',from.attributes.hair);g.setIndex(from.index)
   for(const n of ['row_','part_','coat_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a)}
   const o=new T.InstancedMesh(g,mat,all.length);o.name='Mares and foals';o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=shade;o.count=0;o.visible=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);void k;return o})
+ const torn=low||!places[0].lane?undefined:turf(root,all.filter(o=>o.go).length)
  const rider=new T.Vector3(1e9,0,0),row4=new T.Vector4(),part4=new T.Vector4()
  // Where along the course he passes each of them.
  const abreast=places.map(p=>p.lane?p.lane.from:way.nearest(p.x,p.v))
@@ -158,7 +160,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
   // Everything below follows from where he is and how fast he goes. Nothing is remembered but how far he has come.
   meet(s:Float32Array){way.follow(s);rider.set(s[1],0,-s[2])},
   roam(eye:T.Vector3){
-   const count=mesh.map(()=>0),t=clock.value as number
+   const count=mesh.map(()=>0),t=clock.value as number;torn?.begin()
    for(const o of all){
     let {x,z,turn}=o,lift=0,pace=0,gone=0
     const kin=o.foal?'foal-':'mare-',sway=ease(.5+1.1*Math.sin(t*(.10+.06*o.seed)+o.seed*40)),past=way.at-abreast[o.herd]
@@ -187,11 +189,41 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
      }else if(up<.5)parts([[kin+'left',(1-2*up)*(1-sway)],[kin+'right',(1-2*up)*sway],[kin+'half',2*up]])
      else parts([[kin+'half',2-2*up],...head(2*up-1)])
     }
+    if(o.go&&torn&&pace>2.5)torn.strike(o.seed,x,z,turn,gone,pace,o.foal?.45:1,(x,z)=>r.height(x,-z))
     const v=-z,y=r.height(x,v),k=o.size,dx=(r.height(x+.9,v)-r.height(x-.9,v))/1.8,dz=(r.height(x,v-.9)-r.height(x,v+.9))/1.8
     Q.setFromAxisAngle(Y,turn).premultiply(Q2.setFromUnitVectors(Y,n_.set(-dx*.85,1,-dz*.85).normalize()));M.compose(P.set(x,y-.015,z),Q,S.set(k,k,k))
     const j=!low&&Math.hypot(x-eye.x,z-eye.z)>42?1:0,g=mesh[j].geometry,i=count[j]++;mesh[j].setMatrixAt(i,M)
     ;(g.attributes.row_ as T.InstancedBufferAttribute).setXYZW(i,row4.x,row4.y,row4.z,row4.w);(g.attributes.part_ as T.InstancedBufferAttribute).setXYZW(i,part4.x,part4.y,part4.z,part4.w);(g.attributes.coat_ as T.InstancedBufferAttribute).setXYZW(i,o.coat,o.seed,Number(o.foal),Math.min(1,pace/4))
    }
+   torn?.end()
    mesh.forEach((o,j)=>{o.count=count[j];o.visible=count[j]>0;o.instanceMatrix.needsUpdate=true;for(const n of ['row_','part_','coat_'])o.geometry.attributes[n].needsUpdate=true})
   }}
+}
+// What their hooves throw: bits of sod that fly back and up, and thin dust that hangs behind them. Where a bit is
+// follows from how far the horse has run since that hoof came down, so it is the same in every replay.
+function turf(root:T.Object3D,runners:number){
+ const beats=4,bits=7,step=1.7,made=(o:T.InstancedMesh,name:string)=>{o.name=name;o.frustumCulled=false;o.count=0;o.visible=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);return o}
+ const clods=made(new T.InstancedMesh(new T.TetrahedronGeometry(1,0),new T.MeshLambertMaterial(),runners*beats*bits),'Torn turf')
+ const haze=new T.MeshLambertMaterial({color:0x8c8064,transparent:true,depthWrite:false});haze.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 puff_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
+   .replace('#include <project_vertex>','vec4 mvPosition=viewMatrix*(modelMatrix*instanceMatrix)*vec4(0.,0.,0.,1.);float wide_=length(instanceMatrix[0].xyz);puff_=vec3(position.xy*2.,length(instanceMatrix[1].xyz)/wide_);mvPosition.xyz+=vec3(position.xy*vec2(1.5,.85)*wide_,0.);gl_Position=projectionMatrix*mvPosition;')
+  s.fragmentShader='varying vec3 puff_;\n'+noiseShader+s.fragmentShader.replace('#include <map_fragment>','{float d=length(puff_.xy),n=noise(puff_.xy*2.3+puff_.z*37.)*.6+noise(puff_.xy*5.1+puff_.z*91.)*.4;diffuseColor.a=smoothstep(1.,.15,d+.55*(n-.5))*max(0.,2.-puff_.z)*.24;if(diffuseColor.a<.004)discard;}')}
+ haze.customProgramCacheKey=()=>'mares-dust'
+ const dust=made(new T.InstancedMesh(new T.PlaneGeometry(1,1),haze,runners*beats),'Dust behind the mares');dust.renderOrder=7
+ const M=new T.Matrix4(),P=new T.Vector3(),S=new T.Vector3(),Q=new T.Quaternion(),E=new T.Euler(),tone=new T.Color(),luck=(a:number)=>{const v=Math.sin(a)*43758.5453;return v-Math.floor(v)}
+ let n=0,m=0
+ return {
+  begin(){n=m=0},
+  strike(seed:number,x:number,z:number,turn:number,gone:number,pace:number,size:number,ground:(x:number,z:number)=>number){
+   const cs=Math.cos(turn),sn=Math.sin(turn)
+   for(let j=0,k=Math.floor(gone/step);j<beats&&k>0;j++,k--){
+    const past=gone-k*step,t=past/pace,own=seed*91+k*7.31,hx=x-cs*(past+.3),hz=z+sn*(past+.3)
+    for(let i=0;i<bits;i++){const a=own+i*3.17,up=(1.5+2.3*luck(a))*Math.min(1,pace/6),back=.4+2.0*luck(a+1),side=(luck(a+2)-.5)*1.7,h=.04+up*t-4.905*t*t;if(h<0)continue
+     const px=hx-cs*back*t+sn*side*t,pz=hz+sn*back*t+cs*side*t,s=size*(.012+.030*luck(a+3)**2);Q.setFromEuler(E.set(a+t*11*luck(a),a*2,t*9));M.compose(P.set(px,ground(px,pz)+h,pz),Q,S.set(s*1.5,s*.8,s));clods.setMatrixAt(n,M)
+     clods.setColorAt(n++,luck(a+4)<.4?tone.setRGB(.060,.085,.024):tone.setRGB(.082,.056,.034))}
+    // It grows and thins out for a second. The third number tells its age: 1 is fresh, 2 is gone.
+    const age=Math.min(1,t/1.05);if(age<1&&size>.5){const w=.55+1.5*Math.sqrt(age);M.makeScale(w,w*(1+age),w).setPosition(hx,ground(hx,hz)+.16+.34*age,hz);dust.setMatrixAt(m++,M)}
+   }},
+  end(){clods.count=n;dust.count=m;clods.visible=n>0;dust.visible=m>0;clods.instanceMatrix.needsUpdate=dust.instanceMatrix.needsUpdate=true;if(clods.instanceColor)clods.instanceColor.needsUpdate=true}
+ }
 }
