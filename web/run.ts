@@ -50,7 +50,8 @@ function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
 }
 export class Run{
  from=0
- line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
+ line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;quiet=0 // how much less pace than the rider asks for
+ readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
   this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1)
@@ -184,6 +185,7 @@ export class Run{
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round(followLine(s,this.path,judge?judge.j:this.j)*1000)/1000
    }
+   if(this.quiet)cmd[1]=Math.max(-1,cmd[1]-this.quiet)
    const prev=rec.steps.at(-1)
    if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
    if(this.follow)rec.follow=true

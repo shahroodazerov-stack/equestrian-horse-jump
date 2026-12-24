@@ -138,6 +138,7 @@ export class Lesson{
   const {plan}=this,bad=!!j.fault
   const lack=bad||this.helped||this.ease==='all'?undefined:plan.check?.(j,this)
   if(!bad&&!lack){
+   if(this.ease==='all')this.run.quiet=0
    // Whoever leaves everything to the horse is not sent back for how it looked.
    if(this.helped&&j.index>=this.helped.index)this.release()
    // What the horse did alone lets the lesson go on, and is not the rider's.
@@ -172,23 +173,26 @@ export class Lesson{
   const {tick,first,index,text,why}=this.away!,{run}=this;this.away=this.due=undefined
   // Riding past costs a turn, so it comes again from before the turn.
   const turned=['past','lost','line','angle','turn','order'].includes(why)
-  rideFrom(run,placeBefore(run,tick,first,turned?8:5))
-  this.back++;this.count=0;this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
+  // Every further try begins earlier: the last place may have been where it was already lost.
   const n=this.tries.get(index)??1
+  rideFrom(run,placeBefore(run,tick,first,(turned?8:5)+3*Math.max(0,n-2)))
+  this.back++;this.count=0;this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
+  // Whatever went wrong while the horse did it, he does it quieter this time, and not the same again.
+  run.quiet=this.ease==='all'?.15*Math.min(4,n):0
   let help=''
   if(n>=2&&this.ease==='some'){
    const line=turned||n>3,ask=!turned||n>3
    this.own=run.follow
    this.helped={index,line,ask}
    if(line)run.follow=true
-   if(ask)this.lend(true)
+   if(ask){this.lend(true);run.quiet=.15*Math.min(4,n-1)}
    help=(line&&ask?lent.all:line?lent.line:lent.ask)(this.horse)
   }
   this.hold=Math.max(1.5,Math.min(4.2,readable(help||text)-(help?0:.6)))
   this.note={text:help||text,until:this.t+(help?2.6:.4)};this.words=this.note.text;this.since=this.t
   return true
  }
- private release(){if(this.helped){this.helped=undefined;this.lend(this.ease==='all');this.run.follow=this.own}}
+ private release(){if(this.helped){this.helped=undefined;this.run.quiet=0;this.lend(this.ease==='all');this.run.follow=this.own}}
  // The horse does it alone this time.
  get alone(){return !!this.helped?.line||this.line}
  view():View{
