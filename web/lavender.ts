@@ -58,28 +58,33 @@ export function lavender(root:T.Object3D,r:Relief,fields:readonly Field[],clock:
   s.vertexShader='attribute vec4 hump;uniform float clock;varying vec4 hump_;varying vec3 at3;varying float far_,gust_;\n'+windShader+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;hump_=hump;
    {float d=distance(cameraPosition.xz,position.xz);far_=smoothstep(${from.toFixed(1)},${to.toFixed(1)},d);gust_=gustAt(position.xz,clock);
    transformed.y+=hump.x*mix(.44,1.18,far_)+.02+d*.0011;transformed.xz+=breath.xy*gust_*hump.x*hump.x*.42*far_;gust_/=max(breath.z,.05);}at3=transformed;`)
-  s.fragmentShader='varying vec4 hump_;varying vec3 at3;varying float far_,gust_;'+noiseShader+s.fragmentShader.replace('#include <color_fragment>',`{
+  s.fragmentShader='varying vec4 hump_;varying vec3 at3;varying float far_,gust_;vec3 nap_=vec3(0.);'+noiseShader+s.fragmentShader.replace('#include <color_fragment>',`{
    vec2 q=at3.xz;float px=max(length(dFdx(q)),length(dFdy(q))),up=hump_.x/.45,plant=smoothstep(.015,.09,up)*hump_.w;
    // Every pattern fades into its mean before it gets as small as a pixel.
-   float n1=mix(noise(q*6.3),.5,smoothstep(.05,.15,px)),n2=mix(noise(q*17.+at3.y*22.),.5,smoothstep(.02,.055,px)),n3=mix(noise(q*2.1+hump_.z*3.),.5,smoothstep(.16,.45,px)),slow=noise(q*.09+hump_.z);
+   float n1=mix(noise(q*6.3),.5,smoothstep(.05,.15,px)),n2=mix(noise(q*17.+at3.y*22.),.5,smoothstep(.02,.055,px)),n3=mix(noise(q*2.1+7.),.5,smoothstep(.16,.45,px)),row=floor(hump_.z/137.+.5),slow=noise(q*.09+row*1.7),
+    // One plant after the other: round on top, dark where it meets its neighbour.
+    dome=mix(pow(abs(sin(3.1416*(hump_.z*.86+.95*noise(vec2(hump_.z*.43,row*3.1))))),.55),.74,smoothstep(.20,.55,px)*.8);up*=mix(.80,1.09,dome);
    vec3 soil=vec3(.215,.142,.085)*(.62+.42*n1+.34*n2)*mix(1.,.72,smoothstep(.55,.95,abs(hump_.y)));
    // Dead stems and fallen flowers lie along the foot of a row.
    soil=mix(soil,vec3(.200,.170,.150),.35*smoothstep(.35,.7,n3)*smoothstep(.9,.55,abs(hump_.y)));
    vec3 leaf=vec3(.086,.106,.060)*(.36+.90*n2)*mix(.62,1.,far_),flower=mix(vec3(.105,.062,.235),vec3(.285,.190,.520),clamp(.16+.55*n1+.42*(n2-.5)+.30*(n3-.5),0.,1.));
    // Seen from the side a row shows stems, seen from above only flowers. Some rows bloom earlier.
    float bloom=smoothstep(.42,.86,up+.35*(n1-.5))*mix(.10,.93,far_);flower=mix(flower,flower*vec3(1.16,.98,.86),smoothstep(.45,.7,slow));
-   vec3 c=mix(leaf,flower,bloom)*mix(.30,1.06,smoothstep(.12,.95,up))*(1.+${low?'.12':'.24'}*(gust_-.75)*far_);
-   diffuseColor.rgb=mix(soil*mix(.86,.62,far_),c,plant);}`)
+   vec3 c=mix(leaf,flower${low?'*vec3(.80,.74,.84)':''},bloom)*mix(.30,1.06,smoothstep(.12,.95,up))*mix(.56,1.14,dome)*(1.+${low?'.12':'.24'}*(gust_-.75)*far_);
+   diffuseColor.rgb=mix(soil*mix(.86,.62,far_),c,plant);
+   // Heads of flowers catch the light one by one, so a row is rough and never a tube.
+   float rough_=1.-smoothstep(.09,.24,px);if(rough_>0.){vec3 g1=pn(q*4.1),g2=pn(q*11.);nap_=vec3(g1.y+.55*g2.y*(1.-smoothstep(.03,.09,px)),0.,g1.z+.55*g2.z*(1.-smoothstep(.03,.09,px)))*rough_*plant*.95;}}`)
+   .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n   normal=normalize(normal-mat3(viewMatrix)*nap_);')
  }
  m.customProgramCacheKey=()=>'lavender field '+low
  for(const f of fields){
-  const p:number[]=[],n:number[]=[],h:number[]=[],idx:number[]=[],gap=low?2.2:1.25,rows=Math.floor((f.w-.4)/rowGap)
+  const p:number[]=[],n:number[]=[],h:number[]=[],idx:number[]=[],gap=low?1.7:1.15,rows=Math.floor((f.w-.4)/rowGap)
   for(let row=-rows;row<=rows;row++){
    const o=row*rowGap,N=Math.ceil(2*f.l/gap);let old_=-1
    for(let i=0;i<=N;i++){
     const a=-f.l+2*f.l*i/N,[mx,mv]=place(f,a,o);if(r.near(mx,mv)<berth){old_=-1;continue}
-    const k0=p.length/3,end=i<1||i===N?.35:1,alive=missing(f,row,a)?.12:1,big=(.84+.34*noise(a*.9+row*9.7,row*3.3))*end*alive,e=.10*(noise(a*.5+row*3.1,row*7.7)-.5)
-    for(const [w,y,s] of side){const [x,v]=place(f,a,o+w+(y?e:0));p.push(x,r.height(x,v),-v);h.push(y*big,w,row,alive);const nx=-f.s*s,nz=-f.c*s,l=Math.hypot(1,s);n.push(nx/l,1/l,nz/l)}
+    const k0=p.length/3,end=i<1||i===N?.35:1,alive=missing(f,row,a)?.12:1,big=(.78+.46*noise(a*1.1+row*9.7,row*3.3))*end*alive,e=.10*(noise(a*.5+row*3.1,row*7.7)-.5)
+    for(const [w,y,s] of side){const [x,v]=place(f,a,o+w+(y?e:0));p.push(x,r.height(x,v),-v);h.push(y*big,w,a+row*137,alive);const nx=-f.s*s,nz=-f.c*s,l=Math.hypot(1,s);n.push(nx/l,1/l,nz/l)}
     if(old_>=0)for(let j=0;j<side.length-1;j++){const a0=old_+j,b0=k0+j;idx.push(a0,b0,a0+1,a0+1,b0,b0+1)}
     old_=k0
    }

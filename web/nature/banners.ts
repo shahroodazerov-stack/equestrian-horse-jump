@@ -113,7 +113,7 @@ const lens=new T.Frustum(),grid=new T.Matrix4(),ball=new T.Sphere()
 export const close=4
 export function hang(root:T.Object3D,land:string,all:readonly Banner[],low:boolean){
  if(!all.length)return
- const {lit,cast}=material(land,low),fine=weft(low?6:12,low?10:26,close),plain=weft(low?4:6,low?4:8,all.length)
+ const {lit,cast}=material(land,low),fine=weft(low?6:12,low?10:26,close),plain=weft(low?4:6,low?4:7,all.length)
  const middle=new T.Box3().setFromPoints(all.map(b=>new T.Vector3(b.x,b.y,b.z))).getBoundingSphere(new T.Sphere());middle.radius+=long+2
  const meshes=[plain,fine].map((g,i)=>{g.boundingSphere=middle.clone();const o=new T.Mesh(g,lit);o.name=i?'Fence banners near':'Fence banners';o.customDepthMaterial=cast;o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false;root.add(o);return o})
  const rows=all.map(b=>[[b.x,b.y,b.z,b.turn],[b.side,b.num,b.seed,0]] as const);let last=''

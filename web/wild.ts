@@ -155,12 +155,12 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  // Rows of trees along stretches of the track and the banks of the river.
  if(b.rows){
   const {kind,gap,off,share,size}=b.rows,R=c.route;let run=0,k=0
-  // In the Alban hills a double row of cypresses leads up to a rise, three times on the way.
+  // In the Alban hills a double row of cypresses leads up to a rise, four times on the way.
   const climbs=new Set<number>();if(c.land==='lavender'){
-   const up:{i:number,j:number,k:number}[]=[];for(let i=20;i<R.length-60;i+=6){let j=i,l=0;while(j<R.length-6&&l<105){j++;l+=Math.hypot(R[j][0]-R[j-1][0],R[j][1]-R[j-1][1])}
-    const bend=Math.hypot(R[j][0]-R[i][0],R[j][1]-R[i][1])/l,room_=[.1,.3,.5,.7,.9].reduce((m,t)=>{const n=Math.round(i+(j-i)*t),dx=R[n+2][0]-R[n-2][0],dv=R[n+2][1]-R[n-2][1],w=Math.hypot(dx,dv)||1;return m+[-1,1].filter(s=>firm(R[n][0]+s*dv/w*off,R[n][1]-s*dx/w*off,2)).length},0)/10
-    up.push({i,j,k:r.height(...R[j] as [number,number])-r.height(...R[i] as [number,number])+6*(bend-1)*8+9*room_})}
-   up.sort((a,b)=>b.k-a.k);const took:typeof up=[];for(const u of up)if(took.length<3&&took.every(t=>u.i>t.j+80||u.j<t.i-80)){took.push(u);for(let i=u.i;i<=u.j;i++)climbs.add(i)}
+   const up:{i:number,j:number,k:number}[]=[];for(let i=20;i<R.length-60;i+=6){let j=i,l=0;while(j<R.length-6&&l<82){j++;l+=Math.hypot(R[j][0]-R[j-1][0],R[j][1]-R[j-1][1])}
+    const bend=Math.hypot(R[j][0]-R[i][0],R[j][1]-R[i][1])/l,room_=[.05,.15,.25,.35,.45,.55,.65,.75,.85,.95].reduce((m,t)=>{const n=Math.round(i+(j-i)*t),dx=R[n+2][0]-R[n-2][0],dv=R[n+2][1]-R[n-2][1],w=Math.hypot(dx,dv)||1;return m+[-1,1].filter(s=>firm(R[n][0]+s*dv/w*off,R[n][1]-s*dx/w*off,2)&&!wet(R[n][0]+s*dv/w*off,R[n][1]-s*dx/w*off,3)).length},0)/20
+    up.push({i,j,k:r.height(...R[j] as [number,number])-r.height(...R[i] as [number,number])+6*(bend-1)*8-70*(1-room_)})}
+   up.sort((a,b)=>b.k-a.k);const took:typeof up=[];for(const u of up)if(took.length<4&&took.every(t=>u.i>t.j+80||u.j<t.i-80)){took.push(u);for(let i=u.i;i<=u.j;i++)climbs.add(i)}
   }
   for(let i=1;i<R.length-3;i++){
    run+=Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);if(run<gap)continue
@@ -336,7 +336,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const see=sight(root)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
   // Leaves fly from the hooves, and the grass goes down under them.
   tread(m:Impression){kick?.strike(m);hoofs.push(m);if(hoofs.length>400)hoofs.splice(0,200)},settle(){kick?.clear();hoofs.length=0},
   step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
