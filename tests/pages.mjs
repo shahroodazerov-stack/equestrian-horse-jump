@@ -120,7 +120,7 @@ async function reach(p,name){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
  await p.evaluate(()=>document.activeElement?.blur())
- const all=await p.evaluate(()=>{const l=[...document.querySelectorAll('#ui :is(button,summary,input:not([hidden]),select,a[href],.scroll)')].filter(e=>e.offsetWidth);l.forEach((e,i)=>e.dataset.n=i);return l.length})
+ const all=await p.evaluate(()=>{const l=[...document.querySelectorAll('#ui :is(button,summary,input:not([hidden]),select,a[href],.scroll,tr[data-act])')].filter(e=>e.offsetWidth);l.forEach((e,i)=>e.dataset.n=i);return l.length})
  const seen=new Set()
  // Follow every direction from every control that has been reached.
  await p.keyboard.press('ArrowDown')
