@@ -182,6 +182,7 @@ tr.me .move{color:inherit}
 .found p{margin-bottom:.8rem}
 @media (max-width:1100px){.horse{grid-template-columns:auto 1fr auto}.horse .figs{grid-column:1/4;grid-row:2}}
 @media (max-width:1160px){.stall{flex-wrap:wrap}.stall .hl{flex-basis:11em}.order :is(td,th):nth-child(3){display:none}.classes2 :is(td,th){padding-left:.4em;padding-right:.4em}}
+@media (min-width:761px) and (max-width:1160px){.atthe{--cols:minmax(0,1fr) 3.8rem 9.4rem 4.6rem}.atthe>p,.atthe .stall{column-gap:.6rem}.atthe .hl .pic{display:none}.several .stall{flex-wrap:nowrap}.several .hl.hl{flex-basis:0}}
 @media (max-width:900px){.order :is(td,th):nth-child(4){display:none}}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .duo,.ring,.ranked{grid-template-columns:minmax(0,1fr);height:auto}
