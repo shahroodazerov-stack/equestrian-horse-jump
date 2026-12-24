@@ -1,7 +1,7 @@
 // How many of the rounds of the others can be watched: every round that led when it was
 // your turn, and every one of the rival, in simulated careers.
 //
-//   npx tsx tools/career/watch.ts [careers=fair:4:3,strong:7:4,weak:9:2] [rides=48] [every=1] [who=lead|rival]
+//   npx tsx tools/career/watch.ts [careers=fair:4:3,strong:7:4,weak:9:2] [rides=48] [every=1] [who=lead|rival] [version=25]
 import {pathToFileURL} from 'node:url'
 import * as K from '../../web/career'
 import {phaseEnd} from '../../web/contest'
@@ -27,10 +27,10 @@ export function cases(level:Level,seed:number,seasons:number):Case[]{
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const o=Object.fromEntries(process.argv.slice(2).map(a=>a.split('=') as [string,string])),tries=+(o.rides??budget),every=+(o.every??1)
  let all=(o.careers??'fair:4:3,strong:7:4,weak:9:2').split(',').flatMap(s=>{const [l,seed,n]=s.split(':');return cases(l as Level,+seed,+n)});if(o.who)all=all.filter(c=>c.who===o.who)
- const rows=new Map<string,{n:number,found:number,off:number[],ms:number[],tries:number[]}>(),core=coreAt(versionFor(0))
+ const version=+(o.version??versionFor(0)),rows=new Map<string,{n:number,found:number,off:number[],ms:number[],tries:number[]}>(),core=coreAt(version)
  all.forEach((c,i)=>{
   if(i%every)return
-  const t0=performance.now(),want={faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})},f=find(c.course,want,mountOf(c.h),undefined,c.seed,tries,{core,ground:groundOf(c.course)}),ms=performance.now()-t0
+  const t0=performance.now(),want={faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})},f=find(c.course,want,mountOf(c.h),undefined,c.seed,tries,{core,version,ground:groundOf(c.course)}),ms=performance.now()-t0
   const what=c.r[2]?'out':c.r[0]?c.r[0]%4?'time faults':c.r[0]>8?'12 and more':c.r[0]+' faults':'clear'
   for(const k of [c.who,`${c.who} ${c.stage?'later round':c.kind}`,`${c.who} level ${c.level}`,`${c.who} ${what}`]){const q=rows.get(k)??{n:0,found:0,off:[],ms:[],tries:[]};q.n++;q.ms.push(ms);if(f){q.found++;q.off.push(Math.abs(f.stretch-1)*100);q.tries.push(f.tries)}rows.set(k,q)}
   if(!f&&o.say)console.log('not found',c.who,c.level,c.kind,c.stage,c.tall,c.h[2],c.r.join('/'),'course',c.course.len.toFixed(0),(c.course.len/c.r[1]).toFixed(2))

@@ -7,7 +7,7 @@
 //   find(…)     the whole search at once, for scripts and the worker
 //   search(…)   the same in small pieces, for a page that has other things to do
 import {dice} from '../../../content/people'
-import {packAssists} from '../../../content/ride-events'
+import {packAssists,presets} from '../../../content/ride-events'
 import type {Course} from '../../../content/courses'
 import type {Mount} from '../../../content/horse'
 import {Rider,skills} from '../../../tools/riding/players'
@@ -38,15 +38,19 @@ export const timeOf=(ride:Ride,from?:number)=>{const c=clockOf(ride,from);return
 
 // What a metre a second more in the plan of the rider makes on the whole way.
 const answers=.95,quiet=5.78
+// From version 25 on hand, seat and leg are his own, and on his own nobody of the scripted
+// riders gets faster than 6.5 metres a second. The best of the list do, so these two are left
+// to the horse. It is not seen from outside.
+const saddle=(version:number)=>version<25?skills.near:{...skills.near,help:{...presets.expert,balance:true,seat:true}}
 export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:number|string,tries:number,more:More):Generator<undefined,Found|undefined>{
  if(want.status||!(want.time>0))return
- const r=dice('watch',seed,course.id),version=more.version??measured,c:Course=look?{...course,entry:look}:course,way=walk(course),len=want.from===undefined?course.len:way.at[way.at.length-1]-way.stops[want.from].at
+ const r=dice('watch',seed,course.id),version=more.version??measured,who=saddle(version),c:Course=look?{...course,entry:look}:course,way=walk(course),len=want.from===undefined?course.len:way.at[way.at.length-1]-way.stops[want.from].at
  const goal=len/want.time,gates=course.g.flatMap((g,i)=>g.k===1&&!g.alt?[i]:[]),rails=Math.floor(want.faults/4)
  let best:Found|undefined,off=0,n=0,sum=0
  for(let k=0;k<tries;k++){
   // The first tries ride as planned. Later ones look a little to both sides.
   const fast=Math.min(2,Math.max(-1.2,(goal-quiet-off)/answers+(k<2?0:.09*(r()-.5)*Math.min(4,k/4))))
-  const run=new Run(more.core,c,0,packAssists(skills.near.help),0,0,undefined,{version,mount,ground:more.ground}),rider=new Rider(course,skills.near,Math.floor(r()*1e9),fast)
+  const run=new Run(more.core,c,0,packAssists(who.help),0,0,undefined,{version,mount,ground:more.ground}),rider=new Rider(course,who,Math.floor(r()*1e9),fast)
   // As many mistakes as there are rails on the sheet. The sheet doesn't say at which fence.
   const slips=new Set<number>();while(slips.size<Math.min(rails,gates.length))slips.add(gates[Math.floor(r()*gates.length)])
   const how=r()
