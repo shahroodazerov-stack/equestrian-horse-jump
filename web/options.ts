@@ -48,10 +48,9 @@ export const lines:Record<string,Line[]>={
   {key:'showStrap',name:tr`Rider, faults and time`,note:tr`Lower left.`},
   {key:'showNext',name:tr`Next two fences`,note:tr`Upper right. Off in Expert.`},
   {key:'showGap',name:tr`Gap to the leader`,note:tr`Ahead or behind, at three or four fences.`},
-  {key:'showNumber',name:tr`Number at the fence`,note:tr`With the strides left.`},
-  {key:'showMap',name:tr`Map in the corner`,note:'',items:[tr`Off`,tr`Cross-country`,tr`Everywhere`]},
+  {key:'showNumber',name:tr`Number at the fence`,note:''},
+  {key:'showMap',name:tr`Course in the corner`,note:tr`Lower right.`,items:[tr`Off`,tr`On`]},
   {key:'showWord',name:tr`Word after a fence`,note:tr`Deep, right, long or rail, and why.`},
-  {key:'showHorse',name:tr`State of the horse`,note:tr`Power in the canter, and what the fence needs. Strength and temper when they matter.`,items:[tr`Off`,tr`Club and Expert`,tr`Always`]},
   {key:'hudSize',name:tr`Size while riding`,note:'',range:[.8,1.5,.05],show:percent},
   {key:'text',name:tr`Text size in menus`,note:'',range:[.95,1.35,.05],show:percent},
   {key:'contrast',name:tr`High contrast`,note:''},
@@ -66,7 +65,7 @@ const now=(cfg:Settings,key:Key)=>{
  if(key==='showMap')return cfg.hud?0:mapOf(cfg)
  if(!part(key)||!cfg.hud)return cfg[key]
  const on=cfg.hud===1&&least.some(p=>'show'+p[0].toUpperCase()+p.slice(1)===key)
- return key==='showHorse'?0:on
+ return on
 }
 export function valueOf(cfg:Settings,l:Line){
  const v=now(cfg,l.key)

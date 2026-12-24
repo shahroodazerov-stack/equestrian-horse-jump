@@ -28,6 +28,8 @@ export function parts(name:string):{first:string,family:string}{
 // ß becomes SS. An apostrophe and a hyphen stay.
 const capitals=(t:string)=>t.toLocaleUpperCase('en')
 export function rider(name:string){const {first,family}=parts(name);return first?first+' '+capitals(family):family}
+// Only the family, for the strap in the ring.
+export const surname=(name:string)=>capitals(parts(name).family)
 
 const two=(n:number)=>String(n).padStart(2,'0')
 // Rounded once, or 59.999 becomes 60.00 in one place and 59.99 in another.
@@ -47,4 +49,10 @@ export const outOf=(status:number):Out|undefined=>status<2?undefined:status===6?
 export function result(r:{faults:number[],time?:number,out?:Out}){
  const all=[...r.faults.map(faults),...(r.out?[r.out]:[])].join('/')
  return r.time===undefined||r.out?all:all+' '+seconds(r.time)
+}
+// Tenths while the clock runs, hundredths when it stands: more can not be read.
+export function clockOf(r:{seconds:number,running:boolean,minutes:boolean}){
+ if(r.minutes)return minutes(r.seconds)
+ if(!r.running)return seconds(r.seconds)
+ const tenths=Math.floor(r.seconds*10+1e-6);return Math.floor(tenths/10)+'.'+tenths%10
 }

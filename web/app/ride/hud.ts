@@ -1,24 +1,24 @@
 import {say,tr} from '../../../content/text'
 
-import {Course,label,len,progressAt} from '../../../content/courses'
+import {Course,label,len} from '../../../content/courses'
 import {Pace,challenge,paceSections} from '../../../content/pace'
 import {canFilm} from '../../clip'
 import {coach,lessonTitle} from '../../coach'
 import {unpackAssists} from '../../../content/ride-events'
 import {rumble} from '../../haptics'
-import {map} from '../../map'
 import {hideMark,mark} from '../../marker'
-import {condition,conditionHtml,placeCondition} from '../../interface/condition'
 import {watch} from '../../interface/ahead'
 import {card,cardHtml,freshCard} from '../../interface/card'
 import {gapLine,hearGap,leader,openGap} from '../../interface/gap'
+import {courseMap,mapHtml} from '../../interface/course-map'
 import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
-import {aidsOf,helpNow} from '../../interface/aids'
+import {helpNow} from '../../interface/aids'
 import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
+import {letters} from '../../venue'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
@@ -29,7 +29,7 @@ import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
 import {onRide} from './listen'
 import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
-import {allowed,minutes,timeOf} from '../../interface/names'
+import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {input} from '../input'
 import {app,canvas} from '../state'
 const replaySize=new ResizeObserver(([entry])=>{
@@ -44,10 +44,9 @@ export function hudView(replay=false){
  const buttons=challenge(app.course)?[...touch.slice(0,4),['long',tr`Lengthen`],...touch.slice(4)]:touch,button=([id,name]:string[])=>`<button data-held="${id}">${(id==='jump'&&app.run.judge?tr`Prepare`:name)}</button>`
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
  <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
- <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
  ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
- ${replay?'':nextHtml+conditionHtml}
- <div id="caption" aria-hidden="true"></div><canvas id="radar" width="300" height="360" aria-label="${tr`Course map`}"></canvas></div>`
+ ${replay?'':nextHtml}
+ <div id="caption" aria-hidden="true"></div>${mapHtml}</div>`
  const ticks=rec.events.filter(e=>e.type===3||e.type===7).map(e=>`<i style="left:${(100*e.tick/end).toFixed(2)}%"${rec.events.some(q=>[6,7,8,14].includes(q.type)&&q.index===e.index&&Math.abs(q.tick-e.tick)<140)?' class="bad"':''}>${app.course.g[e.index]?.part<2?app.course.g[e.index].num||'':''}</i>`).join('')
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline"><b id="moment"></b><span class="tiny">${titleOf(app.course)}</span><span class="push" id="replayclock"></span></div>
  <div class="track">${ticks}<input id="seek" aria-label="${tr`Replay position`}" type="range" min="0" max="${rec.ticks}" value="0"></div>
@@ -89,22 +88,15 @@ export function updateHud(){
  if(screenHud.hidden)return
  screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
  const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
- strap({seconds:courseTime,running:live&&!s[29]&&going,minutes:!!j||app.course.mode===2,fault,points:j?0:s[27],score:!!j,
-  ...(limit?{left:clip(1-courseTime/limit)}:{}),hurry:!!limit&&limit-courseTime<10,late:late>0,line:above(limit,late)})
- nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
+ strap({seconds:courseTime,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
+  late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
+ nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()
- condition(live&&shows('horse',app.cfg))
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
- filling=1
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
  const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?(cue[0]?hint(cue[0]):'')+cue[1]:''
  if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
- // Power or balance, against the line it has to reach before the fence. Where
- // the horse's own display shows the power already, the words are enough.
- const low=cue?.[0]==='collect'||!!cue&&filling<1&&!(shows('horse',app.cfg)&&!el('condition').classList.contains('away'))
- el('bar').hidden=!low
- if(low)el('bar').style.setProperty('--v',(80*clip(filling)).toFixed(0)+'%')
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
@@ -113,16 +105,12 @@ export function updateHud(){
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
  const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan
- if(plan){
-  // On the straight to a fence the eyes belong on the fence.
-  radar.classList.toggle('calm',live&&(s[19]>=0||!!near?.last&&near.strides<5))
-  map(radar as HTMLCanvasElement,app.course,s,app.run.path,true,false,live?app.ghostPose:undefined)
- }
+ if(plan)courseMap(app.course,app.run.path,s,app.run.rec.events,next,!!app.run.rec.wide,live?app.ghostPose:undefined)
 }
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
- stand(dt);placeCondition(dt)
+ stand(dt)
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
@@ -130,29 +118,31 @@ export function drawMarks(dt:number){
  const split=s[25]>=0&&app.course.g[s[24]+1]?.alt
  const i=s[25]<0?0:s[24]+(split&&(app.run.rec.wide||s[20]===s[24]+1)?1:0)
  if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
- mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined,aidsOf(app.cfg).marks===2?9.4:5.4)
+ mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined)
 }
 let shownNote=''
-// The line over the strap. The gap comes first, for its two seconds, then what
-// the clock says, then the time to beat.
-function above(limit:number,late:number):Line|undefined{
+// Where a dressage test goes next: the letter at the end of this movement.
+function letterAhead(){
+ const m=app.run.judge!.m,end=m?.path.at(-1);if(!end)return 'X'
+ let best=Math.hypot(end[0],end[1]-30),name='X'
+ for(const [t,x,y] of letters){const d=Math.hypot(end[0]-x,end[1]-y);if(d<best){best=d;name=t}}
+ return name
+}
+// The line over the strap: the gap for its three seconds, in the first seconds
+// what there is to beat, in the last ones what the clock allows. The page before
+// the ride has said the time allowed.
+function above(limit:number):Line|undefined{
  const s=app.run.s,j=app.run.judge,live=!app.run.replaying,xc=app.course.mode===2
  if(j){
   if(app.course.id==='music'&&s[25]>=0)return {text:phrase(Math.floor(s[26]/.625)).part.title,value:'96 BPM'}
-  return {text:tr`Movement ${Math.min(j.index+1,j.moves.length)} of ${j.moves.length}`,value:(j.m?.name||tr`Salute`).replace(/^.* · /,''),wide:true}
+  return {text:say((j.m?.name||tr`Salute`).replace(/^.* · /,'')),value:Math.min(j.index+1,j.moves.length)+'/'+j.moves.length}
  }
  const gap=live&&shows('gap',app.cfg)?gapLine():undefined
  if(gap)return gap
- if(limit&&late>0)return {tone:'warn',text:tr`Over the time`,value:'+'+(xc?(.4*Math.ceil(late)).toFixed(1):Math.ceil(late/(app.course.mode===3?1:4)))}
- if(limit&&limit-s[26]<10&&!s[29])return {tone:'warn',text:tr`Time allowed`,value:tr`${Math.ceil(limit-s[26])} s left`}
- if(live&&xc&&s[25]>=0&&aids()<2){
-  const delta=Math.round(s[26]-progressAt(app.course,app.run.j)*s[31])
-  return {text:tr`Pace`,value:delta===0?tr`On time`:delta>0?tr`${delta} s behind`:tr`${-delta} s ahead`}
- }
- const first=live?leader():undefined
- if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${first.name}`,value:watch(first.time,xc)}
- // Nobody to beat: at the start the time allowed is said once.
- if(live&&limit&&s[26]<5)return {text:tr`Time allowed`,value:allowed(app.course)}
+ if(limit&&limit-s[26]<10&&s[26]<limit+3&&!s[29])return {text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}
+ if(!live||s[26]>4)return
+ const first=leader()
+ if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${rider(first.name)}`,value:watch(first.time,xc)}
 }
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 function testCue():[string,string,boolean?]|undefined{
@@ -166,7 +156,6 @@ function testCue():[string,string,boolean?]|undefined{
  return [cue[0],cue[1],j.still&&j.hold>=j.holdGoal]
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
-let filling=1 // how far the thing asked for has come
 // What an aid is called when the rider has not found it yet.
 let quiet=new Quiet({leg:0,hand:0}),quietOf:unknown
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
@@ -199,7 +188,6 @@ function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  if(ask==='gallop')return ['up',tr`Gallop`]
  if(timed&&(s[20]>0&&s[20]!==s[24]&&s[21]<7||g.part>1))return
  if(ask==='jump'||ask==='soon')return aids()===0||s[23]>0||app.streak>2?undefined:['jump',tr`Jump`,ask==='jump']
- filling=fill
  // At most two things at once: the line first, then the distance, then the power.
  const parts:string[]=[],steer=side<0?'left':side>0?'right':''
  if(steer&&!(aids()===0&&app.run.follow))parts.push(hint(steer)+tr`Straighten`)
