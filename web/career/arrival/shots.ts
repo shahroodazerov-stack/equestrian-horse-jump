@@ -123,7 +123,9 @@ export function headLens(c:Course,way:Way,side:number,from:number,to:number,fenc
   const g=c.g[fence],rail=on(g,0,0,0),end=ahead(way,way.halt??0,0,c),mid:At=[(rail[0]+end[0])/2,(rail[1]+end[1])/2+1.3+ground(c,rail[0],rail[2])*(wild(c)?.5:0),(rail[2]+end[2])/2]
   return (_,__,aspect)=>({at,to:mid,fov:angle(1.75,2.85,gap(at,mid),aspect),open:.03})
  }
- return (_,horse,aspect)=>{const q=headOf(horse,way.yaw),away=gap(at,q),n=[(q[2]-at[2])/away,-(q[0]-at[0])/away];
-  // The words stand on the left, so the head is on the right.
-  const k=aspect>1.1?.2:0,aim:At=[q[0]+k*n[0],q[1]-.06,q[2]+k*n[1]];return {at,to:aim,fov:angle(.5,.5,away,aspect),open:.035}}
+ // The rider has to fit in beside the head, so the head stands on the other half: on the
+ // right for a lens on his right hand, and in the middle where the words would be under it.
+ const right=(at[0]-way.from[0])*cos(way.yaw)+(at[2]+way.from[1])*sin(way.yaw)>0
+ return (_,horse,aspect)=>{const q=headOf(horse,way.yaw),away=gap(at,q),n=[(q[2]-at[2])/away,-(q[0]-at[0])/away],k=aspect<=1.1?0:right?.28:-.12,aim:At=[q[0]+k*n[0],q[1]-.1,q[2]+k*n[1]]
+  return {at,to:aim,fov:angle(.64,.62,away,aspect),open:.035}}
 }

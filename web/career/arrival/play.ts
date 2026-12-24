@@ -43,9 +43,11 @@ export function known(c:Course):Course{return stands&&(stands===c||JSON.stringif
 
 const padDown=()=>!!(input.index>=0&&navigator.getGamepads()[input.index]?.buttons.some(b=>b.pressed))
 export function arrival(career:Career|undefined,memory:Memory,done:()=>void):boolean{
+ // Without a graphics card the ring takes longer to build than anybody would wait here.
+ if(app.view.software&&!held)return false
  const a=career&&!now_&&arrivalOf(career,memory);if(!career||!a)return false
  page('arrival','arrival')
- now_={a,career,done,still:app.cfg.reduced||low()||app.view.software&&!held,since:performance.now(),there:false,painted:0,seen:false,clock:0,pad:padDown(),cut:-1}
+ now_={a,career,done,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,pad:padDown(),cut:-1}
  // The photograph of the place stays until the ring has been drawn behind it.
  ui.innerHTML=`<div class="arrival"><img class="ground" alt="" src="./venues/${scenery(a.course)}.webp">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
@@ -87,7 +89,7 @@ function plate(w:Play){
 function heard(w:Play){
  return (e:Parameters<typeof app.audio.play>[0],s:Float32Array)=>{
   if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
-  app.audio.play(e,w.a.course,s,app.horse)
+  app.audio.play(e,w.a.course,s,w.a.course.entry!.mount%3)
  }
 }
 onScreen('arrival',{open:go,frame(_,dt){
