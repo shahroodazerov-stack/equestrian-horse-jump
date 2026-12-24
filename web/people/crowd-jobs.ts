@@ -14,7 +14,8 @@ import type {Bearing,Nature} from './crowd-acting'
 import {sitsUp,type Mood} from './crowd-mood'
 import type {Guest} from './crowd-parties'
 import {feels,type Star} from './cast'
-import {atGate} from './cast-gate'
+import {atGate,ownersPlace} from './cast-gate'
+import {crewColour} from './crowd-lane'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
@@ -53,7 +54,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
   const spots=[at(g,u*(g.w/2+far),-.75),at(g,u*(g.w/2+far),.75),at(g,u*(g.w/2+far+.9),0)],room=min(...spots.map(([x,z])=>free(x,z,.5)));if(room<3.4)continue
   const score=min(room,7)-.05*hypot(g.p[0]-gate,-g.p[1]-30)-.2*far;if(score>best){best=score;crew={g,u:u*(g.w/2+far),i}}
  }
- if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
+ if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{cloth:crewColour(c.circuit?.site),size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
  // Two photographers at the corner of the fences every picture desk wants.
  const wanted=[...jumps].filter(q=>q.i!==crew?.i).sort((a,b)=>(b.i===c.g.length-2?9:b.g.l+b.g.h)-(a.i===c.g.length-2?9:a.g.l+a.g.h));let sent=0
  for(const {g} of wanted){
@@ -68,15 +69,12 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  return out
 }
-// Philippa has a seat in the first row, as near to the gate as one can sit, and the seat
-// beside her stays empty. She takes the place of a guest; whoever sat next to them has not come.
-export function inTheFirstRow(c:Course|undefined,list:Guest[]):{her:Guest,list:Guest[]}|undefined{
- if(!c||!feels('philippa')||c.mode!==0&&c.mode!==3)return
- const x=entryOf(c),seats=list.filter(p=>p.sheet==='seated'&&!p.job&&p.y<3.4),away=(p:Guest)=>hypot(p.x-x,p.z-60),front=(p:Guest)=>!seats.some(q=>q!==p&&hypot(q.x-p.x,q.z-p.z)<2.2&&(q.x-p.x)*sin(p.yaw)+(q.z-p.z)*cos(p.yaw)>.45)
- const own=seats.sort((a,b)=>away(a)-away(b)).slice(0,160).find(front);if(!own)return
- const her:Guest={...own,job:'philippa',figure:'philippa',who:0,size:1,mirror:false,tilt:0,phase:.83,cloth:0xcfccc3,follow:1.1,near:undefined,behind:false,packed:own.packed*.6}
- const beside=list.filter(q=>q!==own&&q.sheet==='seated'&&abs(q.y-own.y)<.2&&hypot(q.x-own.x,q.z-own.z)<.85).slice(0,1)
- return {her,list:list.filter(q=>q!==own&&!beside.includes(q))}
+// Philippa has come to see her horse. She stands at the rail by herself, and whoever stood close to her
+// has gone on: nobody is nearer than a metre and a half.
+export function atTheOwnersRail(c:Course|undefined,list:Guest[],things:readonly Disc[]=[]):{her:Guest,list:Guest[]}|undefined{
+ if(!c||!feels('philippa')||c.mode!==0&&c.mode!==3||!c.g.length||staysHere(c))return
+ const at=ownersPlace(c,things);if(!at)return
+ return {her:worker(at.x,at.z,at.yaw,'philippa','philippa',0,.83,{follow:1.1}),list:list.filter(q=>q.y>1||hypot(q.x-at.x,q.z-at.z)>1.5)}
 }
 // Whoever already works on the grass, set there by the venue: they get bones too.
 export function promoted(p:Person):Partial<Guest>|undefined{
@@ -96,7 +94,12 @@ export function trade(poses:string[]){
   o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0
   o.sway=.010*sin(now*(.29+.2*h[1])+g.phase*5)
   const fell=m.fall.power>0?m.fall.age-late:-1,sits=m.fall.age-sitsUp-.2-.4*h[3],lies=fell>0?ease(fell/.35)*(1-ease(sits/1.2)):0,rail=m.groan.power>0?m.groan.age-late-.15:-1,over_=max(m.roar,m.polite)
-  if(job==='press'||job==='kneels'){o.tied=1;o.sway*=.5;o.lean=-.02*m.breath;return o}
+  if(job==='press'||job==='kneels'){
+   o.tied=1;o.sway*=.5;o.lean=-.02*m.breath
+   // Between two fences the lens comes down for a look at the last picture, or for a new card.
+   const span=19+7*(g.phase%1),t=(now/span+g.phase*3.1)%1*span,w=job==='press'?(1-ease(m.hush*2))*swell(t,4.6,.6,.6):0;if(w>0&&!(m.fall.power>0)){over(o,N.sphone,w);o.tied=1-w;o.look=.9*w;o.pitch=-.40*w}
+   return o
+  }
   // Between two jumps people shift their weight. In the approach nobody does.
   const u=now/(13+8*h[4])+h[5]*9,k=floor(u),turn=(q:number)=>{const x=sin(q*12.9898+g.phase*78.233)*43758.5453;return x-floor(x)},f=ease((u-k)*(13+8*h[4])/1.4),alt=job==='crew'?0:.0+(turn(k-1)<.42?1-f:0)+(turn(k)<.42?f:0)
   if(job==='groom')over(o,N.watched,min(1,alt+.9*ease((m.hush-.55)/.3)))

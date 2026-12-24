@@ -4,6 +4,7 @@
 // Everything goes into the buffers that are there already: no call of its own.
 import type * as T from 'three'
 import {stops} from '../../content/circuit'
+import {identities} from './identity'
 import {along,type Body,type P3} from './body'
 import type {Face} from './joinery'
 import {ageing,habit,paint,type Habit} from './surfaces'
@@ -18,7 +19,9 @@ const habits:Record<string,Partial<Habit>>={
  hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.85,sag:.07,box:.08},stgallen:{age:.75,sag:.07,box:.12},london:{age:.8,sag:.04,box:.05},versailles:{age:.6,sag:.02,box:0},chantilly:{age:.6,sag:.02,box:0},
  doha:{age:.25,sag:0,box:0},shanghai:{age:.35,sag:0,box:0},glass:{age:.35,sag:0,box:0},hall:{age:.15,sag:0,box:0},alula:{age:.6,sag:0,box:0},tokyo:{age:.6,sag:0,box:0},falsterbo:{age:.95,sag:.07,box:.06},sydney:{age:1,sag:.07},
  wellington:{age:.35,sag:.02},labaule:{age:.75,sag:.05,box:.09},barcelona:{age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
-export function live(site:number,low:boolean){const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
+let here=0
+export const site=()=>here
+export function live(site:number,low:boolean){here=site;const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
 
 // One lot out of [0,1) for a spot.
 export const lot=(p:P3,k=0)=>{const s=sin(p[0]*12.9898+p[1]*39.346+p[2]*78.233+k*21.17)*43758.5453;return s-floor(s)}
@@ -137,11 +140,14 @@ export function marquee(b:Body,x:number,y:number,z:number,yaw:number,l:number,w:
  for(const e of [-1,1]){const u=e*l/2,a=q(u,.03,-w/2),d=q(u,.03,w/2),g=q(u,h,-w/2),f=q(u,h,w/2),t=q(u,h+rise,0);b.leaf(A,a,d,f,g,[0,1,0]);b.tri(A,g,f,t);b.tri(A,g,t,f);b.pipe(K,[t,q(u,h+rise+.9,0)],.035,4);if(e>0)b.leaf(paint('canvas',flags),q(u,h+rise+.85,0),q(u+.1,h+rise+.35,.02),q(u+1.15,h+rise+.5,.15),q(u+1.1,h+rise+.75,.1))}
  if(!low)for(let i=0;i<=n;i++)for(const s of [-1,1]){const u=-l/2+l*i/n;b.pipe(paint('fibre',0xd9d2bd),[q(u,h,s*w/2),q(u+.2*(lot([i,s,1])-.5),.05,s*(w/2+1.7))],.016,3);b.pipe(K,[q(u,-.1,s*(w/2+1.7)),q(u,.3,s*(w/2+1.62))],.03,4)}
 }
-// A cloth in the colours of somebody's stable, tied to the rail by people who came early.
-// One knot has slipped, so it hangs askew and bellies where there is nothing to hold it.
-export function tied(b:Body,x:number,y:number,z:number,l:number,t:number){
- const two=[[0x8d2430,0xe9e2cf],[0x20406e,0xe6b93f],[0x2f5a3c,0xefe9da],[0xd8c9a0,0x5a2f3a],[0xc65a24,0x23303f]][floor(t*41)%5].map(c=>paint('canvas',c)),s=t<.5?1:-1,n=12,h=.62,q=(u:number,v:number):P3=>{const e=s>0?u:1-u,drop=.3*max(0,(e-.62)/.38)**1.6;return [x+l*(u-.5)+.05*drop,y-drop*(1-.35*v)-.05*sin(PI*min(1,e/.62))-h*v*(1+.05*sin(u*11)),z+.05+.03*sin(u*13+v*2)*v+.05*sin(PI*u)*v]}
- for(let j=0;j<3;j++)for(let i=0;i<n;i++){const m=two[j%2],g=.92+.12*sin(i*2.1+j);washed(b,grey(g),()=>b.leaf(m,q(i/n,(j+1)/3),q((i+1)/n,(j+1)/3),q((i+1)/n,j/3),q(i/n,j/3),[0,0,1]))}
+// A cloth in the colours of the place or of a nation that rides there, tied to the front of a stand
+// between x0 and x1 by people who came early. At most places there is none, and never in the same
+// spot. One knot has slipped, so it hangs askew and bellies where there is nothing to hold it.
+const nations=[[0xb3262e,0xf1efe8,0x24427e],[0x1d1d20,0xb3262e,0xd9a92f],[0xb3262e,0xf1efe8,0xb3262e],[0xb3262e,0xdcb03a,0xb3262e],[0x3f86b8,0xf1efe8,0x3f86b8],[0xf1efe8,0xb3262e,0xf1efe8]]
+export function tied(b:Body,x0:number,x1:number,y:number,z:number){
+ const o=(k:number)=>lot([x0+here*1.7,x1,z+here*.61],k);if(o(5)>.34)return
+ const [p,q_]=identities[here].paint,t=o(7),l=2.2+1.5*o(8),x=x0+l/2+.3+(x1-x0-l-.6)*o(6),two=(o(9)<.42?pick(nations,o(10)):o(11)<.5?[p,q_,p]:[q_,p,q_]).map(c=>paint('canvas',c)),s=t<.5?1:-1,n=12,h=.62,q=(u:number,v:number):P3=>{const e=s>0?u:1-u,drop=.3*max(0,(e-.62)/.38)**1.6;return [x+l*(u-.5)+.05*drop,y-drop*(1-.35*v)-.05*sin(PI*min(1,e/.62))-h*v*(1+.05*sin(u*11)),z+.05+.03*sin(u*13+v*2)*v+.05*sin(PI*u)*v]}
+ for(let j=0;j<3;j++)for(let i=0;i<n;i++){const m=two[j],g=.92+.12*sin(i*2.1+j);washed(b,grey(g),()=>b.leaf(m,q(i/n,(j+1)/3),q((i+1)/n,(j+1)/3),q((i+1)/n,j/3),q(i/n,j/3),[0,0,1]))}
  for(const [u,v,up] of [[0,0,.12],[1,0,.12],[.62,0,.1]] as number[][]){const p=q(s>0?u:1-u,v);b.pipe(paint('fibre',0xd9d2bd),[p,[p[0]+(u===1?.12:.02)*s,y+up,z]],.008,3)}
 }
 // A coat thrown over a rail: it hangs in folds, one sleeve lower than the other.
