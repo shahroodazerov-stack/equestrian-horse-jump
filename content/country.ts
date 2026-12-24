@@ -75,9 +75,9 @@ export const plans:Record<string,readonly Site[]>={
   one(pond(),on(8,either(brush(.95,2.)))),one(table(1.02)),one(ditch(1.6)),bent(brush(1.0),on(7,either(log(.95,1.85)))),one(log(.95)),
   one(table(1.0,1.0),then(3,either(brush(1.0,1.85)))),one(brush(1.02)),one(table(1.02,1.2)),one(log(.95),on(6,pond())),one(brush(1.0)),one(log(.98)),bent(log(.95),on(7,either(brush(.95,1.85)))),one(brush(.98))],
  // Karuizawa: lines that swing from hedge to hedge through the avenues.
- blossom:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),bent(brush(1.0),on(7,either(brush(.98,2.2)))),one(log(.96)),
-  one(pond(),on(8,either(brush(.96,2.1)))),one(table(1.02)),one(brush(1.02)),bent(log(.96),on(7,either(log(.96,2.1)))),one(brush(1.02)),one(brush(1.0),then(3,either(brush(1.0,1.9)))),one(table(1.02,1.2)),one(ditch(1.7)),bent(brush(1.02),on(7,either(brush(1.0,2.2)))),one(log(1.0)),
-  one(log(.96),on(6,pond())),one(brush(1.02)),bent(brush(1.0),on(7,either(brush(1.0,2.1)))),one(brush(1.0))],
+ blossom:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),bent(brush(1.0),on(7,either(brush(.98,2.15)))),one(log(.96)),
+  one(pond(),on(8,either(brush(.96,2.1)))),one(table(1.02)),one(brush(1.02)),bent(log(.96),on(7,either(log(.96,2.05)))),one(brush(1.02)),one(brush(1.0),then(3,either(brush(1.0,1.9)))),one(table(1.02,1.2)),one(ditch(1.7)),bent(brush(1.02),on(7,either(brush(1.0,2.15)))),one(log(1.0)),
+  one(log(.96),on(6,pond())),one(brush(1.02)),bent(brush(1.0),on(7,either(brush(1.0,2.05)))),one(brush(1.0))],
  // Pratoni: ditches and walls between the vines, up and down the old volcano.
  lavender:[one(log(.92)),one(brush(1.02)),one(table(1.0,1.0)),one(ditch(1.7),then(3,either(brush(1.0,2.)))),one(brush(1.04)),one(table(1.04)),
   one(pond(),on(7,either(log(.98,2.)))),one(brush(1.05)),bent(table(1.04),on(7,either(brush(1.02,2.)))),one(log(1.0)),one(log(1.0),then(2,ditch(1.6)),then(3,either(brush(1.0,1.9)))),one(brush(1.04)),one(table(1.06,1.2)),bent(brush(1.04),on(6,either(log(1.0,2.)))),one(table(1.04)),
@@ -99,17 +99,18 @@ export const plans:Record<string,readonly Site[]>={
   one(log(1.02),on(5,pond()),on(7,either(log(1.02,1.7)))),one(brush(1.10)),one(table(1.10,1.2)),one(brush(1.05))],
  // Burghley: everything there is, at full height, and no let-up lasts long.
  autumn:[one(log(1.0)),one(brush(1.10)),one(table(1.10,1.1)),one(table(1.08,1.0),then(2,either(brush(1.06,1.6)))),one(brush(1.12)),
-  one(log(1.05),on(5,pond()),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.65)))),one(brush(1.12)),one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6)))),one(table(1.12,1.3)),
-  one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.65)))),one(brush(1.05))]
+  one(log(1.05),on(5,pond()),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.6)))),one(brush(1.12)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6)))),one(table(1.12,1.3)),
+  one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.7)))),one(brush(1.05))]
 }
 // How far the way turns between two related fences, in radians. The more it does, the later the rider sees his line.
-const sweep:Record<string,number>={blossom:.17,bluegrass:.21,lavender:.18,shore:.19,heather:.26,jungle:.19,alps:.19,autumn:.18}
+const sweep:Record<string,number>={blossom:.17,bluegrass:.21,lavender:.18,shore:.19,heather:.26,jungle:.19,alps:.19,autumn:.21}
 // From the back rail to the next front rail, for so many strides at the pace of
 // the country: a metre more than in the ring (content/distances.ts).
 export const reach=(strides:number)=>[0,7.6,10.95,14.55,17.95,21.5,25.1,28.6,32.1][strides]+1
 // How far to the right the longer way lies, and the metres it takes to get there.
 export const aside=9
 const swing=27,run=18 // and how far it runs straight before its fence
+const gates:Record<string,readonly number[]>={autumn:[272,1165,1668],shore:[148,522,1228]}
 function track(l:Land):Course{
  const pts=l.strand?coast(l):loop(l),n=pts.length
  // Close the loop but leave a gap between the finish and the start.
@@ -137,6 +138,8 @@ function track(l:Land):Course{
  // The run into the water starts seven metres before the middle of the river.
  const start:number[]=[],wet=sites.flatMap((s,i)=>s.jumps.some(j=>j.ford)?[i]:[])
  wet.forEach((i,k)=>{const q=k?l.b:l.a;let best=1e9,at=0;for(let i=1;i<route.length;i++){const e=len(route[i],q);if(e<best){best=e;at=metres[i]}}start[i]=at-7-ford[i]})
+ // A gate that the way goes through in the open park leaves no room for a longer way beside it (web/nature/park.ts).
+ const taken=(i:number,d:number)=>sites[i].jumps.some(j=>j.way)&&(gates[l.id]??[]).some(at=>at>d-24&&at<d+laid[i].end+swing+16)
  // Between two waters the sites share the gallop evenly. Then each one settles
  // on the best ground within reach: straight, or on a bend where it asks for one.
  const cost=(i:number,d:number)=>{
@@ -151,7 +154,7 @@ function track(l:Land):Course{
   const gap=free/Math.max(1,to-from-(to<sites.length?0:from?.38:1));let d=a+(from&&to===sites.length?gap*.62:0),low=a
   for(let i=from;i<to;i++){
    const rest=laid.slice(i,to).reduce((n,q)=>n+q.end+52,-52);let best=d,score=1e9
-   const far=sites[i].turn?64:46;for(let q=Math.max(low,d-far);q<=Math.min(z-rest,d+far);q+=2){const s=cost(i,q)+.0018*Math.abs(q-d);if(s<score){score=s;best=q}}
+   const far=taken(i,d)?130:sites[i].turn?64:46;for(let q=Math.max(low,d-far);q<=Math.min(z-rest,d+far);q+=2){const s=cost(i,q)+.0018*Math.abs(q-d)+(taken(i,q)?2:0);if(s<score){score=s;best=q}}
    start[i]=best;low=best+laid[i].end+52;d+=laid[i].end+gap
   }
   from=to+1
