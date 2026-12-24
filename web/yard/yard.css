@@ -52,6 +52,8 @@ body.yard-dark .yard :is(header,.things){opacity:0;transition:none}
 .yard .hung.here b{padding:.24em .7em .28em;color:#0b0c0d;background:#fff;border-right:var(--redge) solid var(--red)}
 .yard .hung.flip>span{left:auto;right:0;transform:none;justify-items:end}
 .yard .hung.flop>span{left:0;transform:none;justify-items:start}
+.yard .hung[data-hung=post]>span{bottom:auto;top:40%;left:calc(100% + .5rem);transform:none}
+.yard .hung[hidden]{display:none}
 .yard .hung.off{position:static;display:inline-block;visibility:hidden}
 body.hc .yard .hung>span{background:#000}
 body.hc .yard .hung.here b{background:#fff}

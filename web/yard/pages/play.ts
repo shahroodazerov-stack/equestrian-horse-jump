@@ -24,6 +24,7 @@ import {helper,openHand} from '../barn/palm'
 import {boots} from '../barn/boots'
 import {ice,wrapped} from '../barn/ice'
 import {ribbons,type Ribbons} from '../barn/ribbons'
+import {wall,type Wall} from '../barn/wall'
 import type {Back,Rosette} from '../won'
 import {stage,type Lens,type Models} from '../barn/stage'
 import {loadThings,restThings,thing} from '../barn/things'
@@ -46,7 +47,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
- let asked:Frame='',held:Frame='',lean=0,tilt=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,unwrap:(()=>void)|undefined,helps=0,quiet=0
+ let asked:Frame='',held:Frame='',lean=0,tilt=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,rack:Wall|undefined,close=0,closer=false,ranks:readonly Rosette[]=[],first_=0,unwrap:(()=>void)|undefined,helps=0,quiet=0
  const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun,(1-.86*sky.wet)*clip((d.sun[0]-.5)*1.6)*(.24+.55*clip(1.05-d.from[1])))
@@ -93,6 +94,17 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(k==='week'){const x=mix(-.50,-.62,clip((a-1.8)/.4));return {from:b.at(x-.20,1.56,mix(3.75,3.3,wide)),to:b.at(x,1.25,.15),fov:mix(35,31,wide),open:.013,bright:face.lens}}
   return {from:b.at(-.06,1.55,mix(3.1,2.6,wide)),to:b.at(-.27,1.50,.2),fov:mix(34,28.5,wide),open:.012,bright:face.lens}
  }
+ // Up to the rosettes: first to the newest on the post, as fast as one walks up to
+ // something, and there the boards with all of them take over at the same distance.
+ const goes=.80,comes=.75
+ function approach(at:Lens,dt:number,calm:boolean){
+  close=closer?calm?goes+comes:Math.min(goes+comes,close+dt):calm?0:close>goes?goes:Math.max(0,close-dt)
+  if(close>=goes&&!rack&&closer){rack=wall(stall!,ranks as Rosette[],first_,set.low);thrifty(rack.root);cut=true}
+  if(rack&&(close<goes||!closer)){rack.dispose();rack=undefined;cut=true}
+  if(rack){Object.assign(at,rack.lens(narrow,(close-goes)/comes),{bright:face.lens});return}
+  const p=prizes?.newest;if(!close||!p)return
+  const u=close/goes,q=closer?u**1.7:ease(u),o=stall!.out;at.from.lerp(p.clone().addScaledVector(o,1.55),q);at.to.lerp(p,q);at.fov=mix(at.fov,narrow?34:26,q);at.focus=mix(at.focus??1,1.5,q)
+ }
  function view(dt:number,calm:boolean){
   const at=stand();headroom(at,dt);at.to.y+=tilt
   const b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
@@ -115,10 +127,11 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(reads>0&&things){const q=ease(reads),s=things.reading(size()[0]/size()[1]);at.from.lerp(s.from,q);at.to.lerp(s.to,q);at.fov=mix(at.fov,s.fov,q);at.open=mix(at.open,s.open,q);at.bright=mix(at.bright!,s.bright,q)}
   // Sharp is the face that comes towards you, and soon after the slate.
   const plain=at.from.distanceTo(at.to),face=meet&&guest?.mood.manner.door!=='turns'?at.from.distanceTo(meet.nose)+.12:plain;sharp=cut?face:mix(sharp,face,Math.min(1,dt*3));at.focus=mix(mix(plain,sharp,.8),plain,ease(reads))
+  if(close||closer)approach(at,dt,calm)
   Object.assign(lens,at)
  }
  function clear(){
-  others.root.removeFromParent();puss?.root.removeFromParent();lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
+  others.root.removeFromParent();puss?.root.removeFromParent();lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
  }
  function drop(){unwrap?.();unwrap=undefined;if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
@@ -200,6 +213,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(!stall)return
   view(dt,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c)
+  if(rack){if(rack.step(dt))hear?.knock(.10,.1*Math.random()-.05,1)}
   // What is on its way up to the nail has a hand on it, and the horse looks.
   prizes?.want(pointed==='won');if(prizes?.step(dt))hear?.knock(.30,.25,1)
   const moving=prizes&&prizes.fresh===0&&!prizes.hung&&prizes.middle;helps=clip(helps+(moving?dt/.22:-dt/.30));if(prizes?.middle)aid.hold(prizes.middle,helps,c)
@@ -231,6 +245,9 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
   write(s:Slate){if(guest)guest.slate=s;things?.write(s)},
   spot(k:Hung){return things&&!work?box_(things.middle(k),things.half[k]):undefined},
+  // The rosettes on the post, and all of them from close by.
+  post(){const n=things&&!work&&!rack?(guest?.won?.length??0)-(prizes?.fresh??0):0;return n>0?box_(stall!.at(.68,n>2?1.44:1.88,.05),[.09,n>2?.68:.24]):undefined},
+  rank(list:readonly Rosette[]|undefined,i=0){closer=!!list;if(list){ranks=list;first_=i;rack?.go(i)}},get rack(){return rack},
   // The rosette that nobody has hung yet, and the hand that does it.
   loose(){const at=!work&&prizes?.fresh?prizes.middle:undefined;return at&&box_(at,prizes!.half)},
   pin(){prizes?.hang()},get prizes(){return prizes},

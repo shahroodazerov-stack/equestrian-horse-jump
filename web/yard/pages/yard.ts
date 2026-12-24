@@ -34,6 +34,7 @@ import {yard,type Aim,type Frame,type Guest,type Way,type Yard} from './play'
 import {nextLine} from './next'
 import {waysOf} from './ways'
 import {besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
+import {rosettesName} from '../../../content/yard/rosettes'
 import {hourOf} from '../barn/hour'
 import {backFrom,loose,pin,rosettesOf,warmLeg} from '../won'
 import {hideStill,showStill,whileNobodyWaits} from '../barn/still'
@@ -43,7 +44,7 @@ let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:L
 let hands:Input|undefined,pointed:Aim|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],hear:Ears|undefined,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 // The pages that have the barn behind them, and what they want of it.
-const rooms=['yard','yard-week','yard-stud','yard-letters'],inRoom=()=>rooms.includes(app.screen)
+const rooms=['yard','yard-week','yard-stud','yard-letters','yard-won'],inRoom=()=>rooms.includes(app.screen)
 type Under={frame:Frame,guest?:()=>Omit<Guest,'hour'|'week'|'beside'>}
 let under:Under|undefined
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&inRoom())f()},ms))}
@@ -54,7 +55,7 @@ export function openYard(){
  page('yard','yard-out')
  const other=!!under?.guest;settle_();under=undefined
  // Back from a page that had the same horse behind it one only steps up again.
- if(!other&&made&&showing&&stood===stall().horse){mode='box';pointed=undefined;made.frame('');fresh();render();return}
+ if(!other&&made&&showing&&stood===stall().horse){mode='box';pointed=undefined;made.rank(undefined);made.frame('');fresh();render();return}
  render();raise(other&&made?'left':'in')
 }
 // Which horse it is. Whoever has turned the sheets in the tack room comes back to
@@ -67,7 +68,7 @@ function settle_(who=front.horse){
 // Another page wants the barn behind it, with one of your horses or with a guest.
 export function stand(q:Under,who?:Stall['horse'],way:Way='right'){
  const had=under?.guest;under=q;settle_(who)
- if(!q.guest&&!had&&made&&showing&&stood===stall().horse){mode='box';pointed=undefined;hush();made.frame(q.frame);return}
+ if(!q.guest&&!had&&made&&showing&&stood===stall().horse){mode='box';pointed=undefined;hush();made.rank(undefined);made.frame(q.frame);return}
  raise(made?way:'in')
 }
 const fresh=()=>{hands?.dispose();hands=handOf(canvas);made?.write(slate())}
@@ -147,10 +148,12 @@ function row(){
  const ways=waysOf(all.saved),first=ways.filter(w=>w.first),rest=ways.filter(w=>!w.first),deeds=now?hung.map(k=>({act:'yard-do-'+k,name:nameOfHung(k)})):[],big=[...first.map(w=>({act:w.act,name:w.name()})),...deeds],more=[...rest.map(w=>({act:w.act,name:w.name()})),{act:'yard-dress',name:tr`Tack room`}],lead=big.shift()??more.shift()!
  return `<footer class="bar"><div class="actions"><button class="primary${lead.name.length>9?' long':''}" data-act="${lead.act}" data-first>${lead.name}</button>${big.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}<div class="less">${more.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}</div></div>${escape_()}</footer>`
 }
+// Rosettes hang on the post, and one can go up to them.
+const rosetted=()=>{const c=own(),h=stall().horse;return !!c&&!!now&&rosettesOf(c,h).length>0}
 function render(){
  const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at)||nextLine(own(),s.horse)||(all.saved?'':tr`No career: nothing here is saved.`):q.about
  ui.innerHTML=`<div class="cover stage panel yard box"><header><div><h1 style="--n:${n.length}">${n}</h1><p role="status">${line}</p></div>${all.list.length>1?`<nav class="names" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</nav>`:''}</header>
- <div class="things">${hung.map(place_).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><span><b>${tr`Slate`}</b></span></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won"><span><b>${tr`Hang up the rosette`}</b></span></button>`:''}</div>${row()}</div>`
+ <div class="things">${hung.map(place_).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><span><b>${tr`Slate`}</b></span></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won"><span><b>${tr`Hang up the rosette`}</b></span></button>`:''}${rosetted()?`<button class="hung" data-act="yard-won" data-hung="post" tabindex="-1"><span><b>${rosettesName()}</b></span></button>`:''}</div>${row()}</div>`
  announce([n,line].filter(Boolean).join('. '));letters();place()
 }
 function readSlate(){
@@ -246,8 +249,8 @@ function place(){
  if(!made||mode!=='box')return
  // Where the row at the foot begins, less the height of a label of two lines.
  const row=ui.querySelector('footer')?.getBoundingClientRect(),foot=row&&row.height?(row.top-56)/innerHeight:.9
- for(const k of [...hung,'slate','won'] as const){
-  const e=ui.querySelector<HTMLElement>(`[data-hung=${k}]`),p=k==='slate'?made.slate():k==='won'?made.loose():made.spot(k);if(!e||!p)continue
+ for(const k of [...hung,'slate','won','post'] as const){
+  const e=ui.querySelector<HTMLElement>(`[data-hung=${k}]`),p=k==='slate'?made.slate():k==='won'?made.loose():k==='post'?made.post():made.spot(k);if(e&&k==='post')e.hidden=!p;if(!e||!p)continue
   const w=Math.max(p.w,.03),top=p.y-Math.max(p.h,.05)/2,h=Math.max(.05,Math.min(Math.max(p.h,.05),foot-top)),out=p.x-w/2>.97||top>.95||p.x+w/2<.02
   e.classList.toggle('off',out);if(out)continue
   e.style.cssText=`left:${(100*(p.x-w/2)).toFixed(2)}%;top:${(100*top).toFixed(2)}%;width:${(100*w).toFixed(2)}%;height:${(100*h).toFixed(2)}%`
