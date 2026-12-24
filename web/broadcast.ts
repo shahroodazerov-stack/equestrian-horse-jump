@@ -651,6 +651,8 @@ const openShader=`
  varying vec2 at;varying float iris;
  uniform sampler2D meter;uniform float overlay;
  void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
+// Stops over the middle where the knee begins, and the share that it holds back.
+export const knee=[3,.6]
 const gradeShader=`
  varying vec2 at;varying float iris;
  uniform float contrast,colour,fill,leaf,toe;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
@@ -703,6 +705,10 @@ const gradeShader=`
   // The camera opens the shade, most of it two and a half stops under the
   // middle. What is really black, a coat or the space under a roof, stays so.
   if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;c.rgb*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
+  // The knee of a television camera. From three stops over the middle on it hands on
+  // only a part of what comes in, so a bright sky keeps its clouds. The film alone
+  // presses the last three stops into three hundredths of the picture.
+  if(overlay<.5&&shade.w>.5){float over=max(log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)-KNEE.x,0.);c.rgb*=exp2(-KNEE.y*over*over/(over+.5));}
   vec3 o=film(c.rgb);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
   // Deep shade and clear whites, as far as the place asks for them.
@@ -813,7 +819,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55',KNEE:`vec2(${knee.join()})`})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
  const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)}},{KEY:'.43',WHOLE:float?'1.':'2.55'})
