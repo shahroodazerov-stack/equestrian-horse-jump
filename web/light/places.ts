@@ -134,7 +134,7 @@ export const lands:Record<string,Land>={
  // Seven in the evening in August. The dust of the day hangs in the last sun.
  lavender:{plate:25,sun:[252,13],rig:s(5.3,[1.42,.95,.42],.84,1.68,.0014,{polar:.2}) as Land['rig'],clouds:false,row:'late',mood:{fill:.56,cool:.08,contrast:1.06,balance:[1.05,.995,.94]}},
  // The Highlands make up their mind. Slate sky, and one patch of sun walks over the heather.
- heather:{low:[.0040,3.5],plate:30,sun:[196,24],rig:s(5.2,[1.16,1,.72],1.0,1.50,.0012,{polar:0,disc:false}) as Land['rig'],clouds:[.50,.86],damp:.50,blow:11,mood:{fill:.66,contrast:1.14,colour:.96,leaf:.55,cool:.12,balance:[.965,.985,1.09],sky:.90}},
+ heather:{low:[.0040,3.5],plate:30,sun:[196,24],rig:s(5.2,[1.16,1,.72],1.0,1.50,.0012,{polar:0,disc:false}) as Land['rig'],clouds:[.42,.84],damp:.50,blow:11,mood:{fill:.66,contrast:1.14,colour:.96,leaf:.55,cool:.12,balance:[.965,.985,1.09],sky:.90}},
  // Noon in June. Hot, green, and a cloud like cotton over every farm.
  bluegrass:{plate:18,sun:[276,57],rig:s(5.8,[1.03,1,.92],1.12,1.24,.0010,{polar:.3}) as Land['rig'],clouds:[.34,.70],mood:{contrast:1.12,colour:1.10,fill:.70,balance:[1.02,1,.97]}}
 }
