@@ -46,6 +46,8 @@ for(const site of stops.keys()){
   }
  }
 }
+// In a course with a way back there is a turn to be seen, in one round or the other.
+assert.ok((kinds.get('turn')??0)>2,`${kinds.get('turn')} turns`)
 assert.ok(free/taken>.9,`${free} of ${taken} with a free view`);assert.ok(tight/taken<.04)
 // A rail and a stop go before a good jump, and a stop is told as one.
 const stop=shots(ridden({rider:'stop',seed:'1'}).rec);assert.equal(stop[0]?.kind,'stop');assert.match(caption(stop[0]),/refusal$/)

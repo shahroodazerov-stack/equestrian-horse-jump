@@ -56,8 +56,9 @@ export function shots(r:Taken,most=3,sun?:readonly [number,number]):Shot[]{
  for(const e of r.events)if(e.type===H.Refusal&&c.g[e.index]?.k)add(7.5+c.g[e.index].h,'stop',e.tick+4,e.index)
  if(clear&&all.length){const e=all.at(-1)!;add(5.9,'last',air(e,.5),e.i)}
  // The shortest way round, only where there was one to be ridden: a turn of more than a
- // quarter in less time than any other of its kind.
- const turns=all.slice(1).map((e,k)=>({a:all[k],b:e,deg:bend(c,all[k].i,e.i),s:(e.lift-all[k].down)/120})).filter(t=>t.deg>115&&t.s>1.2&&t.s<6)
+ // quarter in less time than any other of its kind. From one landing to the next take-off
+ // it takes ten seconds to thirteen in the courses of the game.
+ const turns=all.slice(1).map((e,k)=>({a:all[k],b:e,deg:bend(c,all[k].i,e.i),s:(e.lift-all[k].down)/120})).filter(t=>t.deg>115&&t.s>1.2&&t.s<14)
  const quick=turns.sort((a,b)=>a.s/a.deg-b.s/b.deg)[0]
  // A jump-off is won there. In a first round it is one picture among others.
  if(quick)add((clear?5.6:4.2)+(all.length<10?2:0),'turn',quick.a.down+.55*(quick.b.lift-quick.a.down),quick.b.i,{from:label(c.g[quick.a.i]).replace(' • wide',''),seconds:round(quick.s,1)})

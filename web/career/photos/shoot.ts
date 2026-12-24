@@ -25,9 +25,10 @@ const eyesOf=(view:View)=>{
  return all.filter(a=>all.some(b=>b!==a&&b.geometry===a.geometry&&Math.abs(a.position.z+b.position.z)<1e-6&&Math.abs(a.position.x-b.position.x)<1e-6)).slice(0,2).map(o=>o.getWorldPosition(new Vector3()))
 }
 export const horseOf=(s:Float32Array):Horse=>({x:s[1],y:s[33],z:-s[2],up:s[17],yaw:s[3]})
-// In a turn the best picture is the one with the forehand up, so the tick is looked for
-// within a stride of the one that was asked for. Everywhere else the tick is the fact.
-const stride=34
+// Between two fences there is as much straight ground as bend, so in a turn the tick is
+// looked for within two seconds of the one that was asked for: where he turns the most, and
+// there with the forehand up. Everywhere else the tick is the fact.
+const about=240,arc=12
 const forehand=(s:Float32Array)=>s[53]+s[61]
 // A rail that was called down still lies in its cups for a moment, and a print of it there
 // shows nothing. He waits until it hangs this far below them, and no longer than this. But
@@ -41,8 +42,10 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  let run=make(),tick=shot.tick
  function* until(t:number){for(let from=now();run.s[0]<t&&!run.finished;)if(run.step(empty(),e=>{if(e.type===1&&e.tick>shot.tick-720)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)}),now()-from>(o.budget??6)){yield;from=now()}}
  if(shot.kind==='turn'){
-  yield* until(tick-stride);let most=-9
-  for(let t=tick-stride;t<=shot.tick+stride&&!run.finished;t++){run.step(empty());const n=forehand(run.s);if(n>most){most=n;tick=run.s[0]}}
+  yield* until(tick-about);const way:[number,number,number][]=[]
+  for(let t=tick-about;t<=shot.tick+about&&!run.finished;t++){run.step(empty());way.push([run.s[0],run.s[3],forehand(run.s)]);if(t%48===0)yield}
+  const bends=way.map((_,i)=>{const a=way[i-arc]?.[1],b=way[i+arc]?.[1];return a===undefined||b===undefined?0:Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)))}),most=Math.max(...bends);let up=-9
+  for(const [i,[t,,n]] of way.entries())if(bends[i]>=.85*most&&n>up){up=n;tick=t}
   run=make();yield
  }
  yield* until(tick)
