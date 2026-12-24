@@ -130,8 +130,9 @@ export const headOf=(horse:At,yaw:number):At=>[horse[0]+nose*sin(yaw),horse[1]+p
 export function headLens(c:Course,way:Way,side:number,from:number,to:number,fence=-1):Lens{
  const {at}=headEye(c,way,side,from,to,fence)
  if(fence>=0){
-  const g=c.g[fence],rail=on(g,0,0,0),end=ahead(way,way.halt??0,0,c),mid:At=[(rail[0]+end[0])/2,(rail[1]+end[1])/2+1.3+ground(c,rail[0],rail[2])*(wild(c)?.5:0),(rail[2]+end[2])/2]
-  return (_,__,aspect)=>({at,to:mid,fov:angle(1.75,2.85,gap(at,mid),aspect),open:.03})
+  // From behind the rail to behind his tail, which is nearly eight metres.
+  const g=c.g[fence],rail=on(g,0,0,0),end=ahead(way,way.halt??0,0,c),k=.68,mid:At=[rail[0]+k*(end[0]-rail[0]),(rail[1]+end[1])/2+1.35+ground(c,rail[0],rail[2])*(wild(c)?.5:0),rail[2]+k*(end[2]-rail[2])]
+  return (_,__,aspect)=>({at,to:mid,fov:angle(1.8,aspect<1?3:3.75,gap(at,mid),aspect),open:.03})
  }
  // The rider has to fit in beside the head, so the head stands on the other half: on the
  // right for a lens on his right hand, and in the middle where the words would be under it.
