@@ -394,10 +394,14 @@ try{
   // Many rounds in one sitting leave nothing behind.
   const p=await open(),cdp=await p.context().newCDPSession(p)
   await cdp.send('Performance.enable')
+  // Every sound that still plays holds the handler for its end, and faster than life the
+  // sounds of a whole round lie on each other. So it counts when no more of them go away.
   const measure=async()=>{
-   await cdp.send('HeapProfiler.collectGarbage');await p.waitForTimeout(120);await cdp.send('HeapProfiler.collectGarbage')
-   const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q=>[q.name,q.value]))
-   return {heap:m.JSHeapUsedSize/1e6,nodes:m.Nodes,listeners:m.JSEventListeners}
+   for(let least=Infinity,same=0;;){
+    await cdp.send('HeapProfiler.collectGarbage');await p.waitForTimeout(700);await cdp.send('HeapProfiler.collectGarbage')
+    const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q=>[q.name,q.value])),listeners=m.JSEventListeners
+    if(listeners<least){least=listeners;same=0}else if(++same===3)return {heap:m.JSHeapUsedSize/1e6,nodes:m.Nodes,listeners}
+   }
   }
   const rounds=Number(process.env.ROUNDS||40)
   // Guided, so that a slow machine cannot miss a jump.
