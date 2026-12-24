@@ -29,10 +29,47 @@ const shards=(c:Pen,r:()=>number,n:number,ink:(x:number,y:number)=>string,lime='
 }
 const sail=(c:Pen,k:string,ink:string,x:number,y:number,w:number,h:number)=>{const p:P[]=[[x-w,y],...wave(8,t=>[x-w+.22*w*sin(PI*t)-.12*w*t,y+h*t]),[x+w*.8,y+h],...wave(8,t=>[x+w*(.8+.2*t)+.24*w*sin(PI*t),y+h*(1-t)])];fill(c,k,p);line(c,ink,.008,[...p,p[0]])}
 
+// The trotting horse of the downs, for a bill. A copy, or two files would wait for each other.
+const horse:P[]=[[1.10,1.01],[1.15,1.07],[1.07,1.18],[.98,1.28],[.955,1.37],[.92,1.30],[.80,1.28],[.65,1.17],[.52,1.03],[.42,.99],[.28,.945],[.10,.94],[-.06,.99],[-.19,.96],[-.31,.91],[-.40,.76],[-.42,.62],[-.52,.44],[-.66,.36],[-.74,.22],[-.67,.20],[-.58,.29],[-.40,.40],[-.28,.52],[-.24,.44],[-.38,.30],[-.50,.14],[-.43,.11],[-.32,.24],[-.14,.42],[-.02,.50],[.12,.50],[.25,.52],[.42,.52],[.56,.48],[.74,.50],[.90,.40],[.93,.30],[.86,.28],[.82,.36],[.70,.42],[.62,.40],[.78,.24],[.74,.14],[.68,.16],[.69,.24],[.56,.36],[.50,.44],[.58,.60],[.67,.73],[.70,.88],[.80,1.03],[.90,1.10],[1.02,1.06]]
+// Lettering in a sheet whose y runs upwards: size in units of the square, no wider than `w`.
+// `flat` undoes the squeeze of a cell that is wider than high.
+const say=(c:Pen,t:string,x:number,y:number,s:number,ink:string,weight:string,face:string,w=9,line_?:string,flat=1)=>{c.save();c.translate(x,y);c.scale(.01*flat,-.01);c.font=`${weight} ${s*100}px "${face}",Georgia,serif`;c.textAlign='center';c.textBaseline='middle';const m=c.measureText(t).width*.01*flat,k=min(1,w/m);c.scale(k,1);if(line_){c.fillStyle=line_;c.fillText(t,s*4.5,s*4.5)}c.fillStyle=ink;c.fillText(t,0,0);c.restore()}
+// Paper that has hung for a month: folds, damp, a corner that somebody tore.
+const aged=(c:Pen,r:()=>number,H:number)=>{for(const y of [H/3,2*H/3]){c.globalAlpha=.16;line(c,'#2a1c10',.006,[[0,y],[1,y]]);c.globalAlpha=.22;line(c,'#fff8e4',.004,[[0,y+.006],[1,y+.006]])}for(let i=0;i<34;i++){c.globalAlpha=.05;disc(c,r()<.6?'#3a2814':'#fff6df',r(),r()*H,.04+.2*r(),.03+.16*r(),r()*3)}c.globalAlpha=.30;for(let i=0;i<7;i++)line(c,'#4a321c',.02+.02*r(),[[.08+.14*i,H],[.08+.14*i+.02*r(),H-.12*r()-.02]]);c.globalAlpha=1;const s=r()<.5?0:1;fill(c,'#2c5b48',[[s,0],[s?1-.13:.13,0],[s?1-.09:.09,.05],[s?1-.05:.05,.055],[s,.12]])}
+// Vitreous enamel: a rim, a shine, rust at the holes.
+const plate=(c:Pen,r:()=>number,k:string,rim:string)=>{c.fillStyle=rim;c.fillRect(0,0,1,1);c.fillStyle=k;c.fillRect(.022,.044,.956,.912);c.strokeStyle='#f3efe2';c.lineWidth=.006;c.strokeRect(.034,.068,.932,.864);const g=c.createLinearGradient(0,1,.3,0);g.addColorStop(0,'rgba(255,255,255,.16)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,20,.18)');c.fillStyle=g;c.fillRect(0,0,1,1);for(const x of [.055,.945])for(const y of [.11,.89]){c.globalAlpha=.7;disc(c,'#6d351a',x,y,.016,.032);c.globalAlpha=.35;line(c,'#6d351a',.006,[[x,y],[x+.003,y-.10-.12*r()]]);c.globalAlpha=1}for(let i=0;i<4;i++)disc(c,'#23201c',.03+.94*r(),r()<.5?.03:.965,.010+.010*r(),.018+.02*r())}
+
 // Column, row, width and height in eighths of the sheet, then the brush in a
 // unit square.
 type Cell=[number,number,number,number,(c:Pen,r:()=>number,w:number,h:number)=>void]
 const sheets:Record<number,Record<string,Cell>>={
+ // Paris: bills, enamel and a pane of a café. Flat inks laid one over the other, a line
+ // round everything, letters cut by the man who cut the rest.
+ 5:{
+  ride:[0,0,2,3,(c,r)=>{const H=1.5;c.fillStyle='#e2a63c';c.fillRect(0,0,1,H);disc(c,'#f0c766',.60,.92,.40);disc(c,'#e58a34',.60,.92,.33)
+   // A bank of turf, a fence of brush, and over it a grey with a rider in red.
+   fill(c,'#2f5a45',[[0,.30],[.3,.36],[.7,.33],[1,.40],[1,.18],[0,.18]]);fill(c,'#7a4a24',[[.40,.36],[.72,.35],[.70,.56],[.43,.57]]);for(let i=0;i<13;i++)line(c,'#3b2413',.008,[[.42+i*.023,.37],[.43+i*.022,.60+.02*r()]])
+   c.save();c.translate(.50,.86);c.rotate(.36);c.scale(.50,.50);c.translate(-.30,-.62);const h=horse;fill(c,'#efe6d2',h);line(c,'#33241b',.030,[...h,h[0]]);fill(c,'#33241b',[[-.26,.80],[-.52,.66],[-.70,.40],[-.60,.62],[-.40,.84]])
+   fill(c,'#b3271f',[[.18,.92],[.40,1.02],[.56,1.36],[.44,1.50],[.28,1.42],[.20,1.16]]);line(c,'#33241b',.026,[[.18,.92],[.40,1.02],[.56,1.36],[.44,1.50],[.28,1.42],[.20,1.16],[.18,.92]]);line(c,'#b3271f',.085,[[.46,1.32],[.66,1.14],[.80,1.12]]);line(c,'#f2ead8',.10,[[.26,.94],[.44,.80],[.36,.62]]);line(c,'#1d1613',.085,[[.42,.78],[.34,.52]]);disc(c,'#e9c39c',.52,1.60,.085,.10);fill(c,'#1d1613',[[.38,1.66],[.42,1.86],[.62,1.84],[.62,1.68],[.72,1.64],[.36,1.62]]);c.restore()
+   for(const [t,x,y,s,k] of [['CONCOURS',.5,1.355,.150,.90],['HIPPIQUE',.5,1.215,.150,.90]] as const)say(c,t,x,y,s,'#b3271f','900','Besley',k,'#33241b');c.fillStyle='#33241b';c.fillRect(0,0,1,.18);say(c,'GRAND PALAIS',.5,.120,.092,'#f0c766','700','Barlow Condensed',.9);say(c,'du 21 mars au 9 avril',.5,.045,.062,'#efe6d2','500','Besley',.8);aged(c,r,H)}],
+  hat:[2,0,2,3,(c,r)=>{const H=1.5;c.fillStyle='#a83a24';c.fillRect(0,0,1,H);fill(c,'#c4553a',[[0,.0],[1,.62],[1,H],[.55,H]]);c.save();c.translate(.52,.80);c.rotate(-.14);fill(c,'#15130f',[[-.24,-.06],[-.29,.42],...wave(10,t=>[-.29+.58*t,.42+.045*sin(PI*t)]),[.29,.42],[.24,-.06]]);disc(c,'#2b2721',0,.43,.285,.050);fill(c,'#15130f',[...wave(14,t=>[-.46+.92*t,-.05-.13*sin(PI*t)]),...wave(14,t=>[.46-.92*t,.02-.05*sin(PI*t)])]);fill(c,'#efe2c6',[[-.247,.00],[-.255,.085],...wave(8,t=>[-.255+.51*t,.085-.03*sin(PI*t)]),[.247,.00],...wave(8,t=>[.247-.494*t,-.035*sin(PI*t)])]);fill(c,'#3d3830',[[-.20,.12],[-.22,.38],[-.17,.38],[-.15,.12]]);c.restore()
+   // Gloves and a whip lie under it.
+   line(c,'#efe2c6',.012,[[.12,.36],[.92,.60]]);line(c,'#c9a24f',.020,[[.12,.36],[.24,.396]]);for(const [x,y,t] of [[.34,.46,.3],[.42,.43,-.1]]){c.save();c.translate(x,y);c.rotate(t);fill(c,'#e3bf86',[[-.05,-.07],[.05,-.07],[.06,.03],[.045,.10],[.02,.10],[.012,.05],[0,.11],[-.022,.11],[-.028,.05],[-.045,.095],[-.066,.085]]);line(c,'#6b2a18',.006,[[-.05,-.045],[.05,-.045]]);c.restore()}
+   say(c,'Delaunoy',.5,1.375,.165,'#efe2c6','800','Besley',.86,'#15130f');say(c,'CHAPEAUX DE CHEVAL',.5,.215,.092,'#efe2c6','700','Barlow Condensed',.88);say(c,'14, passage du Havre',.5,.115,.062,'#efe2c6','500','Besley',.8);aged(c,r,H)}],
+  bill:[4,0,2,3,(c,r)=>{const H=1.5;c.fillStyle='#e9ddbf';c.fillRect(0,0,1,H);c.fillStyle='#24437a';c.fillRect(.05,1.30,.90,.13);const k='#1c1a17',e='#a32a20'
+   for(const [t,y,s,q,f,w] of [['VILLE DE PARIS',1.365,.080,'#e9ddbf','600','Barlow Condensed'],['Samedi',1.235,.090,e,'700','Besley'],['PRIX DU PONT DES ARTS',1.140,.076,k,'700','Barlow Condensed'],['à deux heures',1.070,.052,k,'500','Besley'],['Dimanche',.965,.090,e,'700','Besley'],['GRAND',.835,.165,k,'900','Besley'],['PRIX',.690,.165,k,'900','Besley'],['à trois heures',.575,.052,k,'500','Besley'],['Musique de la Garde',.480,.066,k,'600','Besley'],['TRIBUNES 2 F · PROMENOIR 50 c',.385,.058,k,'600','Barlow Condensed'],['Location au bureau du Palais',.300,.050,k,'500','Besley']] as const)say(c,t,.5,y,s,q,f,w,.86)
+   for(const y of [1.015,.530,.245]){line(c,k,.004,[[.2,y],[.8,y]]);disc(c,k,.5,y,.014,.010)}c.strokeStyle=k;c.lineWidth=.008;c.strokeRect(.035,.035,.93,H-.07);say(c,'Imp. Lemoine, r. de Seine',.5,.090,.036,k,'400','Besley',.8);aged(c,r,H)}],
+  small:[6,0,2,2,(c,r)=>{c.fillStyle='#22405c';c.fillRect(0,0,1,1);disc(c,'#e9d9a6',.70,.70,.17);disc(c,'#22405c',.77,.75,.15);for(let i=0;i<16;i++)disc(c,'#e9d9a6',r(),.45+.5*r(),.006);fill(c,'#101c2a',[[0,.30],[.12,.30],[.12,.46],[.2,.46],[.2,.38],[.34,.38],[.34,.52],[.38,.60],[.42,.52],[.42,.36],[.6,.36],[.6,.44],[.74,.44],[.74,.34],[1,.34],[1,0],[0,0]]);for(let i=0;i<14;i++){c.fillStyle='#e8b74e';c.fillRect(.04+.93*r(),.31-.05*r(),.016,.022)}say(c,'BAL',.27,.80,.24,'#d8573a','900','Besley',.46);say(c,'des Cavaliers',.5,.175,.110,'#e9d9a6','700','Besley',.88);say(c,'SALLE WAGRAM',.5,.070,.066,'#e9d9a6','600','Barlow Condensed',.8);aged(c,r,1)}],
+  glass:[0,3,3,4,(c,r)=>{const H=4/3,g=c.createLinearGradient(0,0,1,H);g.addColorStop(0,'#33312c');g.addColorStop(.42,'#4a4a43');g.addColorStop(.5,'#6d7470');g.addColorStop(.58,'#45463f');g.addColorStop(1,'#2a2b29');c.fillStyle=g;c.fillRect(0,0,1,H)
+   // Lamps inside, bottles on the shelf, the shine of the hall across it.
+   for(const [x,y,s] of [[.24,1.02,.05],[.62,1.10,.04],[.80,.96,.045]]){const q=c.createRadialGradient(x,y,0,x,y,s*4);q.addColorStop(0,'rgba(255,214,140,.95)');q.addColorStop(.25,'rgba(255,190,100,.40)');q.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=q;c.fillRect(0,0,1,H)}for(let i=0;i<17;i++){c.fillStyle=['#5a7a55','#a8762e','#7c3a2a','#c4c0a8'][floor(r()*4)];c.globalAlpha=.55;c.fillRect(.05+i*.054,.60,.026,.10+.05*r());c.globalAlpha=1}
+   c.globalAlpha=.10;fill(c,'#ffffff',[[.05,0],[.30,0],[.85,H],[.55,H]]);fill(c,'#ffffff',[[.38,0],[.44,0],[1,H],[.93,H]]);c.globalAlpha=1
+   // Lace half way up.
+   c.fillStyle='#eae2cc';c.fillRect(0,0,1,.44);for(let i=0;i<22;i++){c.globalAlpha=.16;line(c,'#8d8468',.012,[[i/21,0],[i/21+.006*sin(i),.44]]);c.globalAlpha=1}for(let i=0;i<12;i++){const x=(i+.5)/12;disc(c,'#2f2d28',x,.440,.030,.022);ring(c,'#bdb291',.006,x,.33,.026);for(let j=0;j<5;j++)disc(c,'#bdb291',x+.014*cos(j*1.257),.33+.014*sin(j*1.257),.007);disc(c,'#a79c7c',x,.23,.010,.018)}
+   c.save();for(const [t,a] of [['C',-.42],['A',-.14],['F',.14],['É',.42]] as const){c.save();c.translate(.5,.42);c.rotate(-a);say(c,t,0,.56,.23,'#d6ab52','900','Besley',.3,'#2a1a10');c.restore()}c.restore();say(c,'du Cirque',.5,.735,.10,'#d6ab52','600','Besley',.7,'#2a1a10');const q='#d6ab52';c.strokeStyle=q;c.lineWidth=.007;c.strokeRect(.045,.50,.91,H-.55);for(const [x,y] of [[.045,.50],[.955,.50],[.045,H-.05],[.955,H-.05]]){ring(c,q,.007,x+(x<.5?.045:-.045),y+(y<.8?.045:-.045),.03)}}],
+  enamel:[3,3,3,1.5,(c,r)=>{plate(c,r,'#1f3f86','#f3efe2');say(c,'DÉFENSE D’AFFICHER',.5,.66,.27,'#f3efe2','700','Barlow Condensed',.84,undefined,.5);say(c,'loi du 29 juillet 1881',.5,.27,.17,'#f3efe2','500','Besley',.74,undefined,.5)}],
+  street:[3,4.5,3,1.5,(c,r)=>{plate(c,r,'#1f3f86','#2f7a55');say(c,'8ᵉ Arrᵗ',.5,.80,.15,'#f3efe2','500','Besley',.4,undefined,.5);say(c,'QUAI DES ÉCUYERS',.5,.42,.31,'#f3efe2','700','Barlow Condensed',.84,undefined,.5)}],
+ },
  17:{
   tile:[0,0,2,2,(c,r)=>{c.fillStyle='#f1f0e8';c.fillRect(0,0,1,1);const b='#24509c',l='#7f9fd0'
    four(c,()=>{line(c,b,.028,[[-.44,.30],[-.40,.40],[-.30,.44]]);disc(c,b,-.40,.40,.035);for(const s of [-1,1])line(c,b,.02,wave(6,t=>s>0?[-.40+.14*t,.34+.02*sin(PI*t)]:[-.34-.02*sin(PI*t),.40-.14*t]))})
@@ -76,7 +113,7 @@ const sheets:Record<number,Record<string,Cell>>={
 const S=1024
 export const hasArt=(site:number)=>!!sheets[site]
 export function artwork(site:number,low=false){
- const px=low?512:S
+ const px=low?512:site===5?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
    c.save();c.setTransform(px/8*w,0,0,-px/8*w,px/8*x,px-px/8*y);c.beginPath();c.rect(0,0,1,h/w);c.clip()

@@ -10,6 +10,7 @@ import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,placed,ranked,twoRounds,type Line} from '../../show'
 import {empty} from '../../sim'
+import {lastToGo} from '../../career/watch/page'
 import {after} from '../../interface/after'
 import {walkFrame,walking} from '../../interface/cooldown'
 import {report,reporting} from '../../interface/report'
@@ -59,6 +60,8 @@ export function fieldReport(ride:Ride){
 // One page after every ride: web/interface/after.ts. The report lies behind it, and
 // whoever comes back from the replay finds the one that was open.
 export function results(){
+ // Somebody is still to go who can pass you. web/career/watch.
+ if(app.course.entry&&lastToGo(results))return
  // The horses that came in for the prize-giving go out again: web/show/honour.
  const prizes=app.screen==='honour';if(prizes)ceremony()
  // After a career round Esc leads back to the show, not out of the career.

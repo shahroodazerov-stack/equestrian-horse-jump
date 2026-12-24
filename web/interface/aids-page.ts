@@ -1,6 +1,7 @@
 // The assists. Three ways to set them all, and each switch by itself. The page
 // opens from the settings, the briefing and the pause, and goes back there.
 import {announce,panel,ui} from '../ui'
+import {realAids} from '../ride/core'
 import {newest} from '../riding-core'
 import {on} from '../app/actions'
 import {settings} from '../app/apply'
@@ -15,16 +16,18 @@ type Name=keyof Aids
 // What a switch does and what its values are called.
 const about=():Record<Name,{name:string,does:string,values:string[]}>=>({
  line:{name:tr`Line`,does:tr`The horse keeps to the line. Your reins still count.`,values:[tr`Off`,tr`On`]},
- eye:{name:tr`Eye`,does:tr`The horse makes his strides fit the distance.`,values:[tr`Off`,tr`Half`,tr`Full`]},
- takeOff:{name:tr`Take-off`,does:tr`The horse takes off by himself.`,values:[tr`Off`,tr`On`]},
- balance:{name:tr`Balance`,does:tr`Half-halts before a fence are given for you.`,values:[tr`Off`,tr`On`]},
- seat:{name:tr`Seat`,does:tr`The rider stays with the horse in the air.`,values:[tr`Off`,tr`On`]},
+ eye:{name:tr`Eye`,does:tr`The horse makes the strides fit the distance.`,values:[tr`Off`,tr`Half`,tr`Full`]},
+ takeOff:version()<realAids?{name:tr`Take-off`,does:tr`The horse takes off alone.`,values:[tr`Off`,tr`On`]}:
+  {name:tr`Leg`,does:tr`The rider gives the leg in each stride. Off: you do, once a stride.`,values:[tr`Off`,tr`On`]},
+ balance:version()<realAids?{name:tr`Balance`,does:tr`Half-halts before a fence are given for you.`,values:[tr`Off`,tr`On`]}:
+  {name:tr`Hands`,does:tr`The rider takes and gives with both reins. Off: you do.`,values:[tr`Off`,tr`On`]},
+ seat:{name:tr`Seat`,does:tr`The rider stays with the horse in the air. Off: you fold and give the reins.`,values:[tr`Off`,tr`On`]},
  marks:{name:tr`Distance marks`,does:tr`Number over the next fence, and a mark for each stride to it.`,values:[tr`Off`,tr`On the approach`,tr`All the way`]}
 })
 const presetName=():Record<Preset,string>=>({guided:tr`Guided`,club:tr`Club`,expert:tr`Expert`})
 const presetNote=():Record<Preset,string>=>({
  guided:tr`The horse follows the line and jumps. You set the pace.`,
- club:tr`You steer and ask for the jump. Marks show the distance.`,
+ club:version()<realAids?tr`You steer and ask for the jump. Marks show the distance.`:tr`You steer, and leg and reins are yours. Marks show the distance.`,
  expert:tr`No marks, no plan.`
 })
 let from='settings'

@@ -3,22 +3,29 @@
 import type * as T from 'three'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
+import './contact'
+import './bounce'
 import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {lowMist} from './low-mist'
 import {moodFor} from './moods'
 import {show} from './nightfall'
-import {dampOf} from './places'
+import {dampOf,sandTone,spotFor} from './places'
 import {puddles} from './puddles'
+import {palaceLamps} from './palace'
 import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
 
 onVenue('mood',({scene,course})=>{
  scene.userData.mood=moodFor(course)
+ const floor=(scene.getObjectByName('Competition surface') as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined
+ if(floor&&course.circuit?.sand)floor.color.setRGB(...spotFor(course)?.sand??sandTone)
  return undefined
 })
 // The house lights go down in Geneva, and Doha switches its lamps on.
 onVenue('night',({scene,course,low})=>show(scene,course,low))
+// Paris on Saturday evening.
+onVenue('palace',({scene,course,sun})=>palaceLamps(scene,course,sun))
 // Shadows of clouds drift over the place, wherever a photographed sky lights it.
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)
@@ -46,7 +53,7 @@ onVenue('wet',({scene,course,low,sun})=>{
  const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&puddles(scene,floor)
  return {dispose:()=>mirror?.dispose(),update:s=>{
   const seconds=s[0]/120
-  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet((sun.intensity-1)/4);trodden.value.x=now.wet
+  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet(course.night?.18:(sun.intensity-1)/4);trodden.value.x=now.wet
  }}
 })
 onVenue('rain',({scene,course,low,sun})=>rainfall(scene,course,low,sun))

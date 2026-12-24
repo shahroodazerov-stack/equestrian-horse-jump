@@ -14,13 +14,13 @@ export const ratingName:Record<RiderKey|HorseKey,Say>={
 export const ratingAbout:Record<RiderKey|HorseKey,Say>={
  precision:{en:'Fewer rails at the same height.',de:'Weniger Abwürfe bei gleicher Höhe.'},
  speed:{en:'Faster where the time decides.',de:'Schneller, wo die Zeit entscheidet.'},
- nerve:{en:'The big class is ridden like any other, or better.',de:'Die große Prüfung wird geritten wie jede andere, oder besser.'},
+ nerve:{en:'As good in the big class as in the others.',de:'In der großen Prüfung so gut wie in den anderen.'},
  experience:{en:'Fewer rounds that end at a stop.',de:'Weniger Runden, die an einer Verweigerung enden.'},
- power:{en:'Something left when the fences are high.',de:'Reserve, wenn es hoch wird.'},
+ power:{en:'More room over high fences.',de:'Mehr Luft über hohen Sprüngen.'},
  care:{en:'Does not like to touch a rail.',de:'Fasst ungern eine Stange an.'},
- courage:{en:'Looks at less and goes.',de:'Guckt weniger und geht.'},
+ courage:{en:'Looks less, stops less.',de:'Guckt weniger, bleibt seltener stehen.'},
  stamina:{en:'Jumps the last fences like the first.',de:'Springt die letzten Sprünge wie die ersten.'},
- rideability:{en:'Comes back to the hand and turns.',de:'Lässt sich aufnehmen und wenden.'}}
+ rideability:{en:'Easier to shorten and to turn.',de:'Leichter aufzunehmen und zu wenden.'}}
 export type Why=
  {k:'clean',n:number,of:number,tall:number}|{k:'rails',n:number,of:number,tall:number}
  |{k:'quick'|'slow',place:string,clock:number}|{k:'big',clear:number,of:number}|{k:'bigRails',n:number,of:number}

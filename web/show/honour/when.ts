@@ -72,5 +72,8 @@ export function fromCareer(c:Career|undefined):Honour|undefined{
 // The ride that has just ended. Whoever asks for its page takes it, whether there is
 // a ceremony or not, so coming back to the page never brings the horses in again.
 let fresh=''
-export const ended=(id:string)=>{fresh=id}
+export const ended=(id:string)=>{fresh=id},waits=(id:string)=>!!id&&fresh===id
 export function takes(id:string){const yes=!!id&&fresh===id;fresh='';return yes}
+// Whose ceremony has been held, so that the career does not hold it a second time on a page.
+let last=''
+export const holds=(id:string)=>{last=id},held=(id:string)=>!!id&&last===id

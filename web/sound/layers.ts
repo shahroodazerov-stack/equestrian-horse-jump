@@ -60,6 +60,10 @@ export function layers(h:Hit,takes:Takes):Layer[]{
    const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at+under,10),level:-10-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
    return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+under,8),level:-9,rate:.86,after:.02,cut:1800}]:[thud,creak(-7,1.35,5200,.01)]
   }
+  // He throws his head up against the hand: the bit and all its rings.
+  if(h.how==='caught')return [{group:'ring',take:takes.pick('ring',at+under,14),level:-3,rate:.9+.08*near(at+4),after:0},creak(-6,1.3,5200,.012)]
+  // The rider comes down in the saddle.
+  if(h.how==='sit')return [{group:'heave',take:takes.pick('heave',at+under,8),level:-5,rate:.88+.08*near(at),after:0},{group:'thud',take:takes.pick('thud',at+under,10),level:-10,rate:1.15,after:.006,cut:900}]
   // Thin leather, and the bit moves in his mouth.
   if(h.how==='rein')return [creak(-5,1.22,5200),{group:'ring',take:takes.pick('ring',at+under,14),level:-11-5*near(at)**2,rate:.94+.1*near(at+4),after:.03}]
   const list:Layer[]=[{group:'creak',take:takes.pick('creak',at,14),level:-3-7*near(at),rate:rate*(.92+.16*near(at+3)),after:.01,cut:h.landed?undefined:3600}]

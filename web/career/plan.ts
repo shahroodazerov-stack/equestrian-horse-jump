@@ -96,7 +96,7 @@ const road=(c:K.Career,s:Show,q:Now,horses:number)=>{const y=c.state!,{past,...r
 function entries(s:Show,q:Now,ids:number[]):{k:Class,h:Beast}[]{
  const out:{k:Class,h:Beast}[]=[],list=well(q).filter(h=>ids.includes(h.id)),left=new Map(list.map(h=>[h.id,h.fresh]))
  for(const k of classes(s)){
-  if(k.kind==='nations'||k.kind==='bars'||k.kind==='championship')continue
+  if(k.kind==='nations'||k.kind==='bars'||k.kind==='championship'||k.back)continue
   const h=list.filter(h=>K.fits(h,k)&&left.get(h.id)!>55).sort((a,b)=>k.kind==='grandprix'||k.kind==='final'?b.grade-a.grade:left.get(b.id)!-left.get(a.id)!)[0]
   if(h){out.push({k,h});left.set(h.id,left.get(h.id)!-14)}
  }

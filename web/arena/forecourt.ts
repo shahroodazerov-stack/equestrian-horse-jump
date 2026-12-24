@@ -12,18 +12,20 @@ import {potted,sow} from '../flora'
 import {Body,type P3} from './body'
 import {identity} from './identity'
 import {Face,courses,gable} from './joinery'
+import {shed,shedded} from './forecourt-sheds'
+import {came,lorries,type Parked} from './lorries'
 import {arches,ball,parapet,urn} from './masonry'
 import {P} from './parts'
 import {paint,settle} from './surfaces'
 
 const {sin,cos,PI,abs,min,max,round}=Math
 type M=T.Material
-// What the show village lends: its people, tables, parasols, strings of lamps, lorries and loose boxes.
+// What the show village lends: its people, horses, tables, parasols, strings of lamps and loose boxes.
 export type Hands={r:()=>number,low:boolean,
  person:(x:number,y:number,z:number,yaw:number,who?:number)=>void
  table:(x:number,z:number,y:number)=>void,parasol:(x:number,z:number,y:number,paint:number,R?:number)=>void
  festoon:(a:T.Vector3,c:T.Vector3,sag?:number,gap?:number)=>void,lantern:(x:number,y:number,z:number,size?:number,pool?:number)=>void
- lorry:(x:number,z:number,yaw:number,paint:number,band:number,ramp:boolean)=>void,loose:(x:number,z:number,w:number,deep:number)=>void
+ horse?:(x:number,y:number,z:number,yaw:number)=>void,loose:(x:number,z:number,w:number,deep:number)=>void
  cloth:(rows:T.Vector3[][],paint:number,lit?:number)=>void,flag:(x:number,y:number,z:number,w:number,h:number,paint:number)=>void}
 type Lodge={kind:'lodge',wall:number,trim:number,roof:number[],post:number,make?:'logs'|'boards'|'sheet',rise?:number,gables?:number}
 type Arcade={kind:'arcade',wall:number,trim:number,roof?:number[],back:number,brick?:boolean,band?:number,w?:number,urns?:boolean,flat?:boolean}
@@ -167,22 +169,23 @@ function terrace({b,h,x0,x1,z}:Site,q:Terrace){
 }
 export function forecourt(root:T.Object3D,site:number,entry:number,h:Hands){
  const q=styles[site];if(!q)return
- const id=identity(site),b=new Body(),g=group(root),frame=group(root),low=h.low;g.name='Forecourt windows';frame.name='Forecourt';holder=root
+ const parked:Parked[]=[],yard=came(site),b=new Body(),g=group(root),frame=group(root),low=h.low;g.name='Forecourt windows';frame.name='Forecourt';holder=root
  const runs=([[-43,entry-5.4],[entry+5.4,43]] as [number,number][]).filter(([a,c])=>c-a>5).sort((p,r)=>(r[1]-r[0])-(p[1]-p[0])),z=71.6
  const build=(x0:number,x1:number,Z:number)=>{const s:Site={b,h,x0,x1,z:Z,windows:g};q.kind==='lodge'?lodge(s,q):q.kind==='arcade'?arcade(s,q):q.kind==='tents'?tents(s,q):q.kind==='tea'?tea(s,q):terrace(s,q)}
  for(const [i,[a,c]] of runs.entries()){
   const near=entry<(a+c)/2?1:-1,len=c-a
   if(len<20){// The short piece: a small house of the same family, or horses.
-   if(q.beside==='boxes')h.loose((a+c)/2,z+3.2,len-.6,5.4)
-   else if(q.beside==='lorries')for(let j=0;j*3.6<len-2.4;j++)h.lorry(a+2+j*3.6,z+5.2,-PI/2+(j%2?.03:-.02),[0xe9e8e3,0x22384f,0x234233,0x6d1f22][(site+j)%4],[id.paint[0],0xb59a5b][j%2],j%2===0)
+   if(q.beside==='boxes'&&shedded(site))shed(site,b,h,a+.4,c-.4,z+.4)
+   // Parked by people in a hurry: a step out of line, one turned about, one door open.
+   else if(q.beside==='lorries')yard.slice(0,Math.floor((len-1)/3.9)).forEach(([make,paint,band],j)=>parked.push({make,x:a+2.1+j*(len-3.6)/Math.max(1,Math.floor((len-1)/3.9)-1||1),z:z+5.6+[0,.7,-.3][j%3],yaw:-PI/2+[.05,-.07,.03][j%3],paint,band,open:j!==1}))
    else build(a,c,z)
    continue
   }
   // The long piece: the house first, near the gate where it is seen, then a yard, then a second wing.
   const first=min(len,q.kind==='tents'?31:q.kind==='tea'?27:29),x=(u:number,v:number)=>near>0?[a+u,a+v]:[c-v,c-u],one=x(0,first);build(one[0],one[1],z)
-  if(len>first+14){const from=first+4.5,yard=x(from,min(len,from+17));for(let j=0;j<4;j++)if(q.beside!=='boxes'||j<2)h.lorry(yard[0]+2.2+j*3.9,z+6.5+(j%2)*.5,-PI/2+.03*(j-1.5),[0xe9e8e3,0x2b2f33,0x22384f,0xd9d7cf,0x234233][(site*3+j)%5],[id.paint[0],id.paint[2],0xb59a5b][(site+j)%3],j%3===0)
+  if(len>first+14){const from=first+4.5,place=x(from,min(len,from+17));yard.forEach(([make,paint,band],j)=>parked.push({make,x:place[0]+2.4+j*5.0+(site%3)*.5,z:z+6.4+[.4,0,1.1][(j+site)%3],yaw:(site+j)%3===2?PI/2+.06:-PI/2+.05*(j-1),paint,band,open:(site+j)%2===0}))
    if(len>from+31){const two=x(from+20,len);build(two[0],two[1],z)}}
  }
- b.into(frame);settle(frame);holder=undefined
+ b.into(frame);settle(frame);lorries(frame,site,low,parked);holder=undefined
  return {seats:q.seats??'parasol',hedge:q.hedge??false}
 }

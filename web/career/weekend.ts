@@ -31,12 +31,12 @@ const great:Kind[]=['grandprix','final','championship','ride','combined'],open:K
 // or the small Grand Prix, or failing that the highest there is.
 export function bigOf(list:readonly Class[],can:(i:number)=>boolean=()=>true):number{
  const may=list.map((_,i)=>i).filter(can),pick=(ok:(k:Class)=>boolean)=>may.filter(i=>ok(list[i])).at(-1)
- return pick(k=>great.includes(k.kind))??pick(k=>!!k.upto)??[...may].sort((a,b)=>list[b].tall-list[a].tall||b-a)[0]??-1
+ return pick(k=>great.includes(k.kind))??pick(k=>!!k.back)??pick(k=>!!k.upto)??[...may].sort((a,b)=>list[b].tall-list[a].tall||b-a)[0]??-1
 }
 // The class on an earlier day that decides the order of start.
 export function qualifierOf(list:readonly Class[],i:number):number{
- const k=list[i];if(!k||!(k.kind==='grandprix'||k.kind==='final'||k.upto))return -1
- for(let j=i-1;j>=0;j--)if(list[j].day<k.day&&open.includes(list[j].kind)&&!list[j].upto)return j
+ const k=list[i];if(!k||!(k.kind==='grandprix'||k.kind==='final'||k.upto||k.back))return -1
+ for(let j=i-1;j>=0;j--)if(list[j].day<k.day&&open.includes(list[j].kind)&&!list[j].upto&&!list[j].back)return j
  return -1
 }
 export function roleOf(list:readonly Class[],i:number,big:number):Role{
@@ -44,7 +44,8 @@ export function roleOf(list:readonly Class[],i:number,big:number):Role{
 }
 export function chosen(list:readonly Class[],i:number,much:Much|undefined,can:(i:number)=>boolean=()=>true):boolean{
  if(!much||much==='all')return true
- const big=bigOf(list,can);return i===big||much==='main'&&(i===qualifierOf(list,big)||['nations','derby','final','grandprix'].includes(list[i].kind))
+ // Where the Grand Prix has a line, the class before it belongs to it.
+ const big=bigOf(list,can);return i===big||!!list[big]?.seats&&i===qualifierOf(list,big)||much==='main'&&(i===qualifierOf(list,big)||['nations','derby','final','grandprix'].includes(list[i].kind))
 }
 
 // --- The order of start -------------------------------------------------------
@@ -87,7 +88,7 @@ const strides=(q:Ask)=>Math.max(1,Math.round((q.since-3.6)/3.65))
 export function ringOf(show:Show,season:number,k:Class):Course|undefined{
  const at=places[show.place];if(at.land||at.site===undefined||k.kind==='ride'||k.kind==='combined')return
  const [grand,,classic]=coursesAt(at.site),x=turned(show,season),tall=Math.max(100,Math.min(135,Math.round((Math.min(k.tall,155)-20)/5)*5)),small=k.kind==='grandprix'&&show.level>1?classic:grand
- const base=[small,classic,grand].find(shortened);return base&&raised(cut(base),tall,!(k.upto&&!sundayOf(coursesAt(at.site))?!x:x))
+ const base=[small,classic,grand].find(shortened);return base&&raised(cut(base),tall,!((k.upto||k.back)&&!sundayOf(coursesAt(at.site))?!x:x))
 }
 type Sorts=Record<Sort|'fences'|'doubles'|'lines',number>
 const sortOf=(c:Course,i:number):Sort|undefined=>{const g=c.g[i];return !g?.k||g.alt?undefined:g.k===2||g.k===6?'water':g.k!==1?undefined:g.l?'oxer':'upright'}

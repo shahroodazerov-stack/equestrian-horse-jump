@@ -7,10 +7,10 @@ export type Look='rest'|'warm'|'cold'|'worry'|'hurt'|'joy'
 export const people:Record<Who,{name:string,is:Record<Lang,string>}>={
  hanneke:{name:'Hanneke Boswinkel',is:{en:'your trainer',de:'deine Trainerin'}},
  tomek:{name:'Tomek Wilga',is:{en:'your groom',de:'dein Pfleger'}},
- philippa:{name:'Philippa Adeyemi',is:{en:'owns horses, rides none of them',de:'besitzt Pferde und reitet keins davon'}},
- halvard:{name:'Halvard Nesset',is:{en:'rides for Norway',de:'reitet für Norwegen'}},
- luana:{name:'Luana Prates',is:{en:'rides for Brazil',de:'reitet für Brasilien'}},
- valentin:{name:'Valentin Thorau',is:{en:'rides for Germany and buys horses',de:'reitet für Deutschland und kauft Pferde'}}
+ philippa:{name:'Philippa Adeyemi',is:{en:'owner',de:'Besitzerin'}},
+ halvard:{name:'Halvard Nesset',is:{en:'rider, Norway',de:'Reiter, Norwegen'}},
+ luana:{name:'Luana Prates',is:{en:'rider, Brazil',de:'Reiterin, Brasilien'}},
+ valentin:{name:'Valentin Thorau',is:{en:'rider, Germany',de:'Reiter, Deutschland'}}
 }
 // public/people/<who>-<look>.webp. A picture that is not in this list is not
 // asked for, and the words stand alone.

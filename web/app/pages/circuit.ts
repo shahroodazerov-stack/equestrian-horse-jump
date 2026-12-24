@@ -1,5 +1,5 @@
 import {tr} from '../../../content/text'
-import {coursesAt,hours,stops,visit,zones} from '../../../content/circuit'
+import {coursesAt,floodlit,hours,stops,visit,zones} from '../../../content/circuit'
 import {landOf,trails} from '../../../content/country'
 import {Course} from '../../../content/courses'
 import {challenge} from '../../../content/pace'
@@ -23,7 +23,7 @@ import '../../interface/stage.css'
 import '../../interface/place.css'
 // Day, evening or floodlights, as far as the place has them.
 const light=()=>hours(app.site).includes(app.hour)?app.hour:hours(app.site)[0]
-const fair=()=>visit(coursesAt(app.site)[app.track],app.site,app.mount,app.sand,!app.site&&light()==='night',light()==='evening')
+const fair=()=>visit(coursesAt(app.site)[app.track],app.site,app.mount,app.sand,light()==='night'&&floodlit(app.site),light()==='evening')
 export const enter=()=>withWeather(fair())
 // A ride with water in it has a best of its own, see bestKey in web/vault.ts.
 const wetKey=(c:Course)=>everWet(conditionsOf(c))?'w':''

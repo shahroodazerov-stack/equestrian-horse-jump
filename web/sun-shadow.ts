@@ -12,6 +12,7 @@ export function shareSun(){
  const lights=T.ShaderChunk.lights_pars_begin,known='getDirectionalLightInfo(',begin=lights.indexOf(known),close=lights.indexOf('#endif',begin)
  if(begin<0||close<0)throw Error('Unexpected light declarations')
  T.ShaderChunk.lights_pars_begin=lights.slice(0,close)+cloudShader+lights.slice(close)
+ T.ShaderChunk.shadowmap_pars_fragment+=highShader
  const chunk=T.ShaderChunk.lights_fragment_begin
  const at=chunk.lastIndexOf('RE_Direct( directLight'),end=chunk.indexOf(';',at)+1
  const loop=chunk.indexOf('directionalLight = directionalLights[ i ]')
@@ -20,7 +21,7 @@ export function shareSun(){
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
    #if UNROLLED_LOOP_INDEX == 0
    directLight.color*=cloudShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix));
-   if(receiveShadow&&directionalLights[ 1 ].color.g<=0.)directLight.color*=getShadow(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
+   if(receiveShadow&&directionalLights[ 1 ].color.g<=0.)directLight.color*=highShade(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
    #elif UNROLLED_LOOP_INDEX == 1
    // The distant light carries the clouds and gives no light of its own.
    if(directionalLights[ 1 ].color.g<=0.)directLight.color=vec3(0.);
@@ -28,6 +29,25 @@ export function shareSun(){
   #endif
  `+chunk.slice(at,end)+chunk.slice(end)
 }
+
+// The sun is half a degree wide. A bar of a roof 35 m up is narrower than that and
+// only dims it: a soft grey line on the sand, never as dark as the shadow of the
+// horse. A distant light whose shadow radius lies above highFrom is read like that;
+// what lies over it is the reach of the blur in points of its map.
+export const highFrom=100
+const highShader=`
+ #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+ float highShade(sampler2D map,vec2 size,float strength,float bias,float radius,vec4 at){
+  if(radius<=${highFrom}.)return getShadow(map,size,strength,bias,radius,at);
+  vec3 p=at.xyz/at.w;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
+  float reach=radius-${highFrom}.,turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),lit=0.;
+  // As much nearer to the sun as sloping ground rises within the blur.
+  p.z+=bias-.35*reach/size.x;
+  for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.)*reach,a=float(i)*2.39996+turn;lit+=texture2DCompare(map,p.xy+r/size*vec2(cos(a),sin(a)),p.z);}
+  return mix(1.,lit/20.,strength);
+ }
+ #endif
+`
 
 // Where light only grazes a rounded body, texels of the map cut the edge of
 // the shade into teeth. Read the map from further off the skin there.
@@ -111,13 +131,17 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
 // each unit of depth. The filter is taken out again when the room closes, so
 // that no shader of the ride carries it.
 export const paneFrom=64
-export function windowShade(low:boolean){
+// The sun itself comes through a row of openings in the long wall and falls on
+// what stands in the aisle in patches. `share` is how much of the light is sun: 0
+// on a grey day, when the window only is wide and soft. It travels in the shadow
+// radius as well, in whole thirty-seconds. The row hangs on the target of the light.
+export const openings={wide:1.7,gap:1.5,below:.30,above:.62,soft:.045}
+export const paneRadius=(lamp:number,share=0)=>paneFrom+Math.min(.95,lamp)+Math.round(32*share)
+export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4]){
  const search=low?8:16,taps=low?14:36
  const chunk=T.ShaderChunk.shadowmap_pars_fragment,head='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
  const at=chunk.indexOf(head)
  if(at<0)throw Error('Unexpected shadow filter')
- const seen='if ( frustumTest ) {',inside=chunk.indexOf(seen,at)
- if(inside<0)throw Error('Unexpected shadow filter')
  T.ShaderChunk.shadowmap_pars_fragment=chunk.slice(0,at)+`
   float paneShade(sampler2D map,vec2 size,float lamp,vec3 at){
    float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
@@ -136,8 +160,18 @@ export function windowShade(low:boolean){
    }
    return lit/${taps}.;
   }
- `+chunk.slice(at,inside+seen.length)+`
-  if(shadowRadius>${paneFrom}.)return mix(1.,paneShade(shadowMap,shadowMapSize,shadowRadius-${paneFrom}.,shadowCoord.xyz),shadowIntensity);
- `+chunk.slice(inside+seen.length)
+  float openRow(vec2 at){
+   vec2 m=(at-.5)*vec2(${(2*half[0]).toFixed(2)},${(2*half[1]).toFixed(2)});const float each=${(openings.wide+openings.gap).toFixed(2)},e=${openings.soft.toFixed(3)};
+   float x=abs(m.x-each*floor(m.x/each+.5));
+   return smoothstep(-e,e,${(openings.wide/2).toFixed(3)}-x)*smoothstep(-e,e,m.y+${openings.below.toFixed(2)})*smoothstep(-e,e,${openings.above.toFixed(2)}-m.y);
+  }
+ `+chunk.slice(at,at+head.length)+`
+  if(shadowRadius>${paneFrom}.){
+   vec3 in_=shadowCoord.xyz/shadowCoord.w;in_.z+=shadowBias;float lamp_=fract(shadowRadius),share_=floor(shadowRadius-${paneFrom}.)/32.;
+   float shade_=share_>0.?mix(1.,openRow(in_.xy),share_):1.;
+   if(shade_>.004&&all(greaterThanEqual(in_.xy,vec2(0.)))&&all(lessThanEqual(in_,vec3(1.))))shade_*=paneShade(shadowMap,shadowMapSize,lamp_,in_);
+   return mix(1.,shade_,shadowIntensity);
+  }
+ `+chunk.slice(at+head.length)
  return ()=>{T.ShaderChunk.shadowmap_pars_fragment=chunk}
 }

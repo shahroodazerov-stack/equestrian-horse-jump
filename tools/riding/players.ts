@@ -9,7 +9,7 @@ import {len,type Course,type P} from '../../content/courses'
 import {approach} from '../../web/stride'
 import {Eye,cueOf,type Taught} from '../../web/ride/cue'
 import {roomToTurn,roundAgain} from '../../web/ride/round-again'
-import {walk,type Walk} from './walk'
+import {walk,type Stop,type Walk} from './walk'
 import {Hands,Keys,type Timing} from './hands'
 
 export type Skill={
@@ -75,6 +75,8 @@ export class Rider{
  private trim=0                  // what this horse needs more or less than others
  // For trials: makes a mistake on purpose at this fence.
  slip?:(i:number)=>{eye?:number,late?:number,skip?:string}|undefined
+ // The strides that he was told to ride between two fences, for the trainer's exercise.
+ told?:(i:number)=>number|undefined
  private body?:Hands;private fingers?:Keys;private own:Dice
  constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
   this.walk=walk(c);this.r=dice('rider',skill.name,c.id,seed)
@@ -186,7 +188,7 @@ export class Rider{
    if(q.bend>25||q.gap>31)return 0
    // Five and a half metres go to landing and take-off, and the first and the
    // last stride are short, together by two fifths of one.
-   const ground=q.gap-5.5,n=Math.max(1,Math.round(ground/3.45+.4))
+   const ground=q.gap-5.5,n=this.told?.(q.i)??Math.max(1,Math.round(ground/3.45+.4))
    return clip((ground/(n-.4)/3.45-1)/.12,-1,1)
   }
   const miss=this.sight(o)/stride

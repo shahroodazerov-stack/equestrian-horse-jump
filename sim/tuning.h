@@ -74,9 +74,9 @@ X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
 X(studs,        .70f,  "share", "studs give back more of the hold that wet ground takes") \
 X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
-X(thrustLow,    16.3f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   18.6f, "m/s2",  "horses full of power jump higher") \
-X(thrustEmpty,  .74f,  "share", "less depends on impulsion") \
+X(thrustLow,    15.6f, "m/s2",  "horses without power jump higher") \
+X(thrustHigh,   19.2f, "m/s2",  "horses full of power jump higher") \
+X(thrustEmpty,  .76f,  "share", "less depends on impulsion") \
 X(thrustTipped, .72f,  "share", "less depends on balance") \
 X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
@@ -109,7 +109,7 @@ X(foldFull,     .11f,  "m",     "full horses fold more over high fences, empty o
 X(foldTime,     .30f,  "s",     "he folds more slowly, so a deep spot is worse") \
 X(foldTimeHind, .30f,  "s",     "the hind legs fold more slowly") \
 X(cup,          .034f, "m",     "a pole stands a harder knock") \
-X(cupFlat,      1.0f,  "share", "at the highest fences the cups are flat and a touch is a rail") \
+X(cupFlat,      .5f,   "share", "at 1.60 m the cups are this much flatter: 17 mm, as deep as a real one") \
 /* Distance */ \
 X(eyeOff,       .012f, "share", "the horse helps more by himself") \
 X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \

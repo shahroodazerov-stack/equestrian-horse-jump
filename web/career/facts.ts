@@ -84,7 +84,14 @@ export type Off=When&{k:'off',what:string,weeks:number}
 // Somebody wanted something of this season and got it, or did not. `what` is an Ask
 // of content/season-wishes.ts.
 export type Wished=When&{k:'wish',who:'federation'|'owner'|'sponsor',what:string,ok:0|1,h?:number}
-export type Fact=Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
+// One ride at home between two shows. `what` is a Drill of content/exercises.ts, `n` of
+// `need` were reached.
+export type Drilled=When&{k:'drill',h:number,what:string,n:number,need:number,ok:0|1}
+// Something nobody saw coming at a show. `what` is an Odd of content/season-sudden.ts,
+// `did` the answer counted from 0, `who` a rider of the world list by number, `h` a horse:
+// the one that was ridden for somebody, or yours.
+export type Sudden=When&{k:'odd',place:string,what:string,did:number,who?:number,h?:number}
+export type Fact=Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.

@@ -76,14 +76,16 @@ export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {typ
  })
  return goal
 }
-export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number}
-// stood is how many seconds he has stood since he last went.
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9}:Seen={}){
+export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number,ran?:number}
+// stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
+export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9,ran=0}:Seen={}){
  if(study.off)return
  const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
- if(goal>=3&&v>2.6&&v<6){
-  const up=w*ramp(v,3.75,4.45)*(1-ramp(v,4.75,5.85))
+ // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
+ const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
+ if(still&&went>2.6&&went<6){
+  const up=w*still*ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85))
   m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
  }
  // And from a halt into the walk he leans into it.

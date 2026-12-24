@@ -10,7 +10,10 @@ const {PI,cos,sin,max}=Math
 const strokes:Record<string,P2[][]>={
  S:[[[1,.84],[.78,1],[.22,1],[0,.84],[0,.66],[.22,.52],[.78,.48],[1,.34],[1,.16],[.78,0],[.22,0],[0,.16]]],T:[[[0,1],[1,1]],[[.5,1],[.5,0]]],
  A:[[[0,0],[.5,1],[1,0]],[[.2,.36],[.8,.36]]],R:[[[0,0],[0,1],[.72,1],[1,.86],[1,.64],[.72,.5],[0,.5]],[[.52,.5],[1,0]]],
- F:[[[0,0],[0,1],[1,1]],[[0,.53],[.82,.53]]],I:[[[.5,0],[.5,1]]],N:[[[0,0],[0,1],[1,0],[1,1]]],H:[[[0,0],[0,1]],[[1,0],[1,1]],[[0,.52],[1,.52]]]
+ F:[[[0,0],[0,1],[1,1]],[[0,.53],[.82,.53]]],I:[[[.5,0],[.5,1]]],N:[[[0,0],[0,1],[1,0],[1,1]]],H:[[[0,0],[0,1]],[[1,0],[1,1]],[[0,.52],[1,.52]]],
+ D:[[[0,0],[0,1],[.62,1],[1,.74],[1,.26],[.62,0],[0,0]]],E:[[[1,0],[0,0],[0,1],[1,1]],[[0,.53],[.80,.53]]],P:[[[0,0],[0,1],[.74,1],[1,.86],[1,.62],[.74,.48],[0,.48]]],V:[[[0,1],[.5,0],[1,1]]],L:[[[0,1],[0,0],[1,0]]],O:[[[.26,0],[0,.22],[0,.78],[.26,1],[.74,1],[1,.78],[1,.22],[.74,0],[.26,0]]],
+ M:[[[0,0],[0,1],[.5,.42],[1,1],[1,0]]],Z:[[[0,1],[1,1],[0,0],[1,0]]],G:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.20],[1,.46],[.58,.46]]],C:[[[1,.82],[.76,1],[.24,1],[0,.80],[0,.20],[.24,0],[.76,0],[1,.18]]],B:[[[0,0],[0,1],[.70,1],[.95,.87],[.95,.65],[.70,.52],[0,.52]],[[.70,.52],[1,.38],[1,.14],[.74,0],[0,0]]],
+ 'É':[[[1,0],[0,0],[0,.84],[1,.84]],[[0,.45],[.80,.45]],[[.42,.97],[.74,1.12]]],'Å':[[[0,0],[.5,.84],[1,0]],[[.2,.30],[.8,.30]],[[.38,.94],[.5,1.10],[.62,.94],[.38,.94]]],
 }
 function word(k:Craft,text:string,mat:Mat,x:number,y:number,z:number,w:number,h:number,down=false){
  const n=text.length,cell=down?h/n:w/n,W=down?w*.62:cell*.66,H=down?cell*.70:h,t=max(.014,H*.17)
@@ -62,10 +65,18 @@ const outfit=(root:T.Object3D,low:boolean,seed:number,at:T.Matrix4,make:(k:Craft
  const lot=ringLot(root);if(!lot)return false
  const k=new Craft(low,seed,low?.3:.7);make(k);root.updateWorldMatrix(true,false);lot.craft.take(k,at.premultiply(root.matrixWorld));return true
 }
-// Beside the line at x, turned a little to the rider who comes from +z.
+// How the word is written there. Most of the world jumps from START to FINISH.
+const french=['DÉPART','ARRIVÉE'],spanish=['SALIDA','META'],german=['START','ZIEL'],swedish=['START','MÅL'],portuguese=['PARTIDA','CHEGADA']
+const says:Record<number,string[]>={1:german,4:['PARTENZA','ARRIVO'],5:french,6:french,8:french,11:french,12:french,13:french,14:german,15:swedish,16:german,18:swedish,22:spanish,23:portuguese,28:french,29:portuguese,30:spanish,31:['SORTIDA','ARRIBADA']}
+// Which sides have a sign: b both, r and l one only, and - where the two flags have to
+// do, as at most shows. Behind it how far it stands off and how far from the line.
+const spots='r b l r b - r l b r l - b r l b l - b r - b l r b - r - l b r l'.split(' ')
+// Beside the line at x, turned a little to the rider who comes from +z. True also where
+// the place wants no sign, so that nobody puts another one there.
 export function lineSign(local:T.Object3D,site:number,x:number,side:number,end:boolean,low:boolean){
- const [a,b,c]=identity(site).paint
- return outfit(local,low,site*17+side+(end?5:0),new T.Matrix4().makeRotationY(-side*.14).setPosition(x,0,0),k=>makes[kinds[site]??'column']({k,text:end?'FINISH':'START',end,a,b,c}))
+ const want=spots[site]??'b';if(want==='-'||want==='r'&&side<0||want==='l'&&side>0)return !!ringLot(local)
+ const [a,b,c]=identity(site).paint,o=(n:number)=>{const q=Math.sin(site*17.3+side*5.1+(end?9.7:0)+n*31.7)*9371.13;return q-Math.floor(q)}
+ return outfit(local,low,site*17+side+(end?5:0),new T.Matrix4().makeRotationY(-side*(.02+.34*o(1))).setPosition(x+side*(.42*o(2)-.18),0,1.1*o(3)-.55),k=>makes[kinds[site]??'column']({k,text:(says[site]??['START','FINISH'])[end?1:0],end,a,b,c}))
 }
 export function flagPost(local:T.Object3D,site:number,x:number,h:number,z:number,low:boolean){
  const [a,b,c]=identity(site).paint,own=dark(a)?a:dark(b)?b:c

@@ -17,8 +17,9 @@ from manner import manner,CASTS
 from words import Words,plain
 
 # Seconds of quiet that a full stop and a comma are worth. The caller has the
-# next fence in his neck, she has ridden it already.
-STILL={'caller':(.36,.12),'expert':(.52,.2)}
+# next fence in his neck, she has ridden it already, and the man at the loudspeakers
+# waits for his own echo.
+STILL={'caller':(.36,.12),'expert':(.52,.2),'ring':(.6,.26)}
 def breathe(x,marks,still,gap):
     """Makes the pauses inside a line as long as they should be. The silence goes
     in where the pause is quietest, so nothing is stretched and nothing clicks."""
@@ -33,7 +34,7 @@ def breathe(x,marks,still,gap):
     return np.concatenate([*out,x[at:]])
 
 LOUD={'rail':1.5,'stop':1.2,'rub':.6,'end':.8,'board':-.5}
-SHORT,ROW,FAST=20,{'expert':35},{'caller':4.6,'expert':4.}
+SHORT,ROW,FAST=20,{'expert':35},{'caller':4.6,'expert':4.,'ring':3.4}
 class Booth:
     def __init__(self,model):
         import torch;torch.set_num_threads(2)
@@ -56,6 +57,32 @@ class Booth:
         end=min(len(x),spoken[-1][2]+6000);x=x[:end].copy();n=1200;x[-n:]*=np.cos(np.linspace(0,np.pi/2,n))**2
         x=breathe(x,marks,STILL[voice],m['gap'])
         return box.treat(x,low=extra.get('low',85.),lufs=-20.+LOUD.get(group,0)),marks
+    def piece(self,cast,voice,group,say,id='',**more):
+        """A phrase, a name or a number, cut out of a sentence. Alone it would be
+        said like a word in a list. `say` is what stands before it, the piece, and
+        what follows. The cut lies where it is quietest between the two words."""
+        text=''.join(say) if say[2] else say[0]+say[1];before,mine=(len(self.words.sound(t)[0].split()) if t.strip() else 0 for t in say[:2])
+        colour,temper,extra=CASTS[cast][voice];m={**manner(voice,group,id,text)}
+        m['rate']*=extra.get('rate',1)*more.pop('slower',1);m['lift']+=extra.get('lift',0);m['span']*=extra.get('span',1);m.update(more)
+        x,marks=self.mic.say(self.words.sound(text)[0],colour,temper,**m)
+        # The words of the sentence, each from its first sound to its last.
+        words=[];new=True
+        for c,a,b in marks[1:-1]:
+            if c in ' ,.;:!?—…':new=True
+            elif new:words.append([a,b]);new=False
+            else:words[-1][1]=b
+        rest=len(words)-before-mine
+        if rest<0 or bool(say[2].strip(' ,.'))!=bool(rest):raise ValueError(f'{len(words)} words, not {before}+{mine}: {text}')
+        e=np.sqrt(np.convolve(x**2,np.ones(120)/120,'same'))
+        def edge(i):
+            a,b=words[i-1][1]-360,words[i][0]+360;return a+int(np.argmin(e[a:max(a+1,b)]))
+        a=edge(before) if before else 0;b=edge(before+mine) if rest else None
+        y,(i,j)=box.treat(x[:words[-1][1]+6000],low=extra.get('low',85.),lufs=-20.,cut=(a/24000,(b or 0)/24000));self.whole=y;y=y[i if before else 0:j if rest else len(y)].copy()
+        # Quiet of the same length as at the ends of a whole sentence.
+        n=int(.006*box.RATE);still=np.zeros(int(.05*box.RATE))
+        if before:y[:n]*=np.linspace(0,1,n);y=np.concatenate([still,y])
+        if rest:y[-n:]*=np.linspace(1,0,n);y=np.concatenate([y,still])
+        return y,text
 # What sounds the same is the same, and the recogniser's spelling of a name that
 # stands in lexicon.txt says nothing about how it was spoken.
 ALIKE={'too':'two','to':'two','for':'four','fore':'four','st':'saint','ok':'okay','metre':'meter','metres':'meters','centre':'center','colour':'color','its':'it is','thats':'that is','im':'i am','id':'i would','hes':'he is','shes':'she is','uprights':'upright is','theyre':'they are','grey':'gray','their':'there','whos':'who is','whats':'what is','lets':'let us','weve':'we have','ive':'i have','youre':'you are','won':'one','cantor':'canter','ate':'eight','right':'right'}

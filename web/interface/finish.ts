@@ -2,6 +2,8 @@
 // and the stand claps. Two and a half seconds later the page comes over the same
 // picture: after.ts. Here also stands who is where, for every kind of ride.
 import {since,goOn} from '../show/away'
+import {skillOf} from '../../content/exercises'
+import {held} from '../career/watch/page'
 import {order,placeOf} from '../competition'
 import {ranked} from '../show'
 import {announce} from '../ui'
@@ -28,7 +30,8 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   const all=order(q),name=entryName(app.course,app.horse)
   return {open:!q.ended,points:true,rows:all.map((r):Row=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?name:'',...(r.out?{}:{faults:+r.total.toFixed(2),time:r.results.at(-1)?.time}),you:r.player}))}
  }
- if(app.course.entry)return ownStanding(own??career.after())
+ // The one who can still pass you is seen first: until then nobody names a place.
+ if(app.course.entry)return held()?undefined:ownStanding(own??career.after())
 }
 // The table the career shows on its own page. Two columns count: the faults of
 // the last round somebody rode with the time beside them, or the total. The
@@ -58,6 +61,6 @@ export function verdict(){
 // Until the page comes the pair has the whole picture.
 const whole=free({w:1,h:1})
 export const beside=()=>whole
-export const televised=()=>app.lessonAt<0&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
+export const televised=()=>app.lessonAt<0&&!skillOf(app.course)&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
 // Where there is no ring to canter on in, the page comes at once.
 export const finish=()=>results()

@@ -11,7 +11,7 @@ import type {Making} from '../tribunes'
 import {Body,along,type P3} from './body'
 import {paint,settle,shelter,type Open} from './surfaces'
 import {P,Print,arch,bank,begin,bend,clear,commentary,dice,fence,flank,flight,heads,hues,lounge,roof,screen,speakers,words,type Work} from './parts'
-import {strip,sponsors} from './sponsors'
+import {strip} from './sponsors'
 
 const {sin,cos,PI,floor,round,max,min,abs,hypot,pow}=Math
 // Set by whole.ts once venue code leaves the lower rows to these stands.
@@ -66,7 +66,7 @@ export function longStand(m:Making){
   b.quad(P.concrete(),[-half,y+rows*up-1.1,rear],[half,y+rows*up-1.1,rear],[half,y-.92,z+run/2+.1],[-half,y-.92,z+run/2+.1],[1,0,0])
   for(let i=0;i<=11;i++){const x=-half+.18+i*(2*half-.36)/11;b.bar(P.concrete(),[x,y-1.2,z+.1],[x,y+rows*up-1.45,rear],.36,.62);b.slab(P.concrete(),x,(crest+y)/2-.6,-19.35,.36,y-crest-1,.6,'tb')}
   // Boards along the front of the upper rows.
-  const n=22;for(let i=0;i<n;i++)k.print.board(-half+(i+.5)*2*half/n,y-.33,z+run/2+.24,2*half/n-.05,.86,strip(k.print,(i*5+3)%sponsors.length))
+  const n=22;for(let i=0;i<n;i++)k.print.board(-half+(i+.5)*2*half/n,y-.33,z+run/2+.24,2*half/n-.05,.86,strip(k.print,1,(i*5+3)%7))
   // The way round behind the last row, and the wall towards the park.
   b.slab(paint('precast',0x9c978b),0,y+rows*up-.65,(rear+back)/2,2*half,.24,rear-back,'',[1,0,0]);b.slab(P.concrete(),0,y+rows*up+.1,rear-.1,2*half,1.3,.16,'b',[1,0,0]);fence(b,[-half,y+rows*up-.53,back+.1],[half,y+rows*up-.53,back+.1],1.1,'tube',low)
   for(const s of [-1,1]){const x=s*(half-.02),q:P3[]=[[x,y-.92,z+run/2+.2],[x,y+.5,z+run/2+.2],[x,y+rows*up+.75,rear],[x,y+rows*up-1.1,rear]];s>0?b.leaf(P.concrete(),q[0],q[3],q[2],q[1],[0,0,1]):b.leaf(P.concrete(),q[0],q[1],q[2],q[3],[0,0,1])}
@@ -157,7 +157,7 @@ export function judges(root:T.Object3D,night:boolean){
  b.pipe(P.zinc(),[[0,y0+4.4,0],[0,y0+7.2,0]],.07,8);b.slab(white,1.9,y0+4.9,-1.2,1.3,.9,1.6,'b');b.pipe(P.zinc(),[[3.6,y0+4.4,1],[3.6,y0+8.4,1]],.02,5);for(const q of [7.4,7.8,8.2])b.pipe(P.zinc(),[[3.2,y0+q,1],[4,y0+q,1]],.01,4)
  for(const [col,pts] of [[0xc8362f,[[-1.5,.5],[-.7,.95],[.2,.95],[.5,.6],[-.6,.5]]],[0x2c63a8,[[.2,.95],[.95,1.6],[1.35,1.4],[1.05,1.15],[.5,.6]]],[0xe3b43c,[[.5,.7],[1.2,.55],[1.5,.2],[1.05,.38],[.3,.5]]],[0x2f2f33,[[-1.5,.5],[-1.2,.0],[-1.75,-.45],[-1,.02],[-.9,.5]]]] as [number,number[][]][])for(let i=1;i<pts.length-1;i++){const q=(j:number):P3=>[pts[j][0],y0+7.1+pts[j][1],0];b.leaf(paint('steel',col),q(0),q(i),q(i+1),q(i+1))}
  // The names round the band. Each repeats four times.
- const f=print.face('ring',1500,96,(x,w,h)=>{x.fillStyle='#f3f1ea';x.fillRect(0,0,w,h);x.fillStyle='#1d3f7d';x.textAlign='center';x.textBaseline='middle';x.font='700 58px "Barlow Condensed",sans-serif';x.fillText('A A C H E N',w*.18,h*.53);x.font='600 46px "Barlow Condensed",sans-serif';x.fillText(sponsors[0].name.toUpperCase(),w*.52,h*.53);x.fillText('SOERS',w*.82,h*.53)})
+ const f=print.face('ring',1500,96,(x,w,h)=>{x.fillStyle='#f3f1ea';x.fillRect(0,0,w,h);x.fillStyle='#1d3f7d';x.textAlign='center';x.textBaseline='middle';x.font='700 58px "Barlow Condensed",sans-serif';x.fillText('A A C H E N',w*.18,h*.53);x.font='600 46px "Barlow Condensed",sans-serif';x.fillText('HAUPTSTADION',w*.52,h*.53);x.fillText('SOERS',w*.82,h*.53)})
  for(let i=0;i<56;i++){const a=i*2*PI/56,c2=(i+1)*2*PI/56,q=(e:number,y:number):P3=>[(D+.035)*sin(e),y,(D+.035)*cos(e)],t=i%14;print.quad(q(a,y0+.12),q(c2,y0+.12),q(c2,y0+1.12),q(a,y0+1.12),f,[t/14,(t+1)/14])}
  // Door and window in the pillar, and a low house at its foot with a small screen.
  b.slab(P.frame(),0,1.15,R-.02,1.1,2.2,.14,'k');b.slab(paint('glass',0x23313a),.9,5.6,R*.92,.8,1.05,.2,'k')

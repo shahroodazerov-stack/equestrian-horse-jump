@@ -23,8 +23,8 @@ for(const mount of [2,4]){
     const k=3*(i*(n+1)+j),l=k-3,p=m.points,d=Math.hypot(p[k]-p[l],p[k+1]-p[l+1],p[k+2]-p[l+2])
     assert.ok(Math.abs(d/step[i]-1)<.02,`${style} lock ${i} is ${(100*d/step[i]).toFixed()} % of its length ${when}`)
     // Against the nearest skin that is known.
-    let near=9,h=0;const top=m.skin[3*i*(n+1)+2],z=p[k+2]<top?2*top-p[k+2]:p[k+2]  // the other side is this one in a mirror
-    for(let q=0;q<crest*(n+1);q++){const e=Math.hypot(p[k]-m.skin[3*q],p[k+1]-m.skin[3*q+1],z-m.skin[3*q+2]);if(e<near){near=e;h=(p[k]-m.skin[3*q])*m.out[3*q]+(p[k+1]-m.skin[3*q+1])*m.out[3*q+1]+(z-m.skin[3*q+2])*m.out[3*q+2]}}
+    let near=9,h=0;const top=m.skin[3*i*(n+1)+2]-m.rest.skin[3*i*(n+1)+2],over=(v:number)=>v<top?2*top-v:v,z=over(p[k+2])  // the other side is this one in a mirror
+    for(let q=0;q<crest*(n+1);q++){const e=Math.hypot(p[k]-m.skin[3*q],p[k+1]-m.skin[3*q+1],z-over(m.skin[3*q+2]));if(e<near){near=e;h=(p[k]-m.skin[3*q])*m.out[3*q]+(p[k+1]-m.skin[3*q+1])*m.out[3*q+1]+(z-over(m.skin[3*q+2]))*m.out[3*q+2]*(m.skin[3*q+2]<top?-1:1)}}
     if(i<crest&&near<.05){deep=Math.max(deep,-h);if(h<-.004)out++;}
    }
    return [deep,out]

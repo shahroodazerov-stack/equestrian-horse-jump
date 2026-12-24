@@ -29,15 +29,16 @@ import type {Deed} from '../hands'
 import {weekOf,type Life} from '../life'
 import {treats} from '../care'
 import {didOnce,isNew} from '../known'
-import {yard,type Way,type Yard} from './play'
+import {yard,type Aim,type Way,type Yard} from './play'
 import {waysOn} from './ways'
 import {besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
 import {hourOf} from '../barn/hour'
+import {backFrom,loose,pin,rosettesOf,warmLeg} from '../won'
 import {hideStill,showStill,whileNobodyWaits} from '../barn/still'
 
 type Mode='box'|'slate'|'work'|'after'
 let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined
-let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],hear:Ears|undefined,told=new Set<string>(),field:1|2=1
+let hands:Input|undefined,pointed:Aim|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],hear:Ears|undefined,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='yard')f()},ms))}
 const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
@@ -77,7 +78,10 @@ async function build(mine:number){
   made=got;step_('in')
  }catch(error){console.error(error);light();document.body.classList.remove('yard-far');if(mine===turn)toast(tr`The picture of the yard could not be loaded.`)}
 }
-const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],...monday()}}
+// What a career horse has brought home, and what of it nobody has put away yet.
+const own=()=>all.saved?app.disk.career:undefined
+function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at,c,s.horse),back:backFrom(c.state,s.horse,now,all.at),warm:warmLeg(now,all.at)}}
 // The same clothes stay the same object, so that nobody is built twice.
 const worn=new WeakMap<object,{key:string,look:ReturnType<typeof dressed>}>()
 function looks(s:Stall){const look=dressed(s.horse),key=JSON.stringify(look),had=worn.get(s.horse);if(had?.key===key)return had.look;worn.set(s.horse,{key,look});return look}
@@ -101,7 +105,7 @@ function watch(){
  new MutationObserver(()=>{if(app.screen!=='yard'&&document.body.classList.contains('in-yard'))leaveYard()}).observe(ui,{childList:true})
  for(const [kind_,go] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]] as const)ui.addEventListener(kind_,e=>{
   if(app.screen!=='yard'||mode!=='box')return
-  const k=(e.target as HTMLElement).closest<HTMLElement>('[data-hung]')?.dataset.hung;if(k&&k!=='slate')pointed=go?k as Hung:pointed===k?undefined:pointed
+  const k=(e.target as HTMLElement).closest<HTMLElement>('[data-hung]')?.dataset.hung;if(k&&k!=='slate')pointed=go?k as Aim:pointed===k?undefined:pointed
  })
 }
 
@@ -110,7 +114,7 @@ const thingButton=(k:Hung)=>`<button class="hung" data-act="yard-do-${k}" data-h
 function render(){
  const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at):q.about
  ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${line}</p>${all.saved?'':`<small>${tr`No career: nothing here is saved.`}</small>`}</header>
- <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button></div>
+ <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won" aria-label="${tr`Hang up the rosette`}"></button>`:''}</div>
  <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways" style="flex-wrap:wrap;justify-content:flex-end">${waysOn(all.saved)}<button class="plain" data-act="yard-dress">${tr`Tack room`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
  announce([n,line].filter(Boolean).join('. '));place()
 }
@@ -200,11 +204,13 @@ function walkTo(i:number){
 // The buttons lie on the things that they stand for.
 function place(){
  if(!made||mode!=='box')return
- for(const k of [...hung,'slate'] as const){
-  const e=ui.querySelector<HTMLElement>(`[data-hung=${k}]`),p=k==='slate'?made.slate():made.spot(k);if(!e||!p)continue
-  const w=Math.max(p.w,.03),h=Math.max(p.h,.05),out=p.x-w/2>.97||p.y-h/2>.95||p.x+w/2<.02
+ // Where the row at the foot begins, less the height of a label of two lines.
+ const row=ui.querySelector('footer')?.getBoundingClientRect(),foot=row&&row.height?(row.top-62)/innerHeight:.9
+ for(const k of [...hung,'slate','won'] as const){
+  const e=ui.querySelector<HTMLElement>(`[data-hung=${k}]`),p=k==='slate'?made.slate():k==='won'?made.loose():made.spot(k);if(!e||!p)continue
+  const w=Math.max(p.w,.03),top=p.y-Math.max(p.h,.05)/2,h=Math.max(.05,Math.min(Math.max(p.h,.05),foot-top)),out=p.x-w/2>.97||top>.95||p.x+w/2<.02
   e.classList.toggle('off',out);if(out)continue
-  e.style.cssText=`left:${(100*(p.x-w/2)).toFixed(2)}%;top:${(100*(p.y-h/2)).toFixed(2)}%;width:${(100*w).toFixed(2)}%;height:${(100*h).toFixed(2)}%`
+  e.style.cssText=`left:${(100*(p.x-w/2)).toFixed(2)}%;top:${(100*top).toFixed(2)}%;width:${(100*w).toFixed(2)}%;height:${(100*h).toFixed(2)}%`
   e.classList.toggle('flip',p.x>.80);e.classList.toggle('flop',p.x<.22)
  }
 }
@@ -232,6 +238,12 @@ onScreen('yard-done',{open:finish})
 on('yard',()=>{from=app.screen==='career'?'career':'home';openYard()})
 on('yard-do-*',(_,a)=>start(a.slice(8) as Hung))
 on('yard-slate',readSlate)
+// One press and it hangs. The button has done its work, the picture does the rest.
+on('yard-pin',()=>{
+ if(mode!=='box'||!now||!made)return
+ const s=stall();store(s,pin(now,all.at),all.at);now=lifeIn(s,all.at);if(all.saved)persist()
+ made.pin();pointed=undefined;ui.querySelector('[data-hung=won]')?.remove();if(app.byHand)land('yard')
+})
 on('yard-box*',walkTo)
 on('yard-tool*',choose)
 on('yard-treat*',offer)

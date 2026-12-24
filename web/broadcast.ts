@@ -45,7 +45,7 @@ const occlusionShader=`
  varying vec2 at;
  uniform sampler2D src;
  uniform vec2 pixel;
- uniform float reach;
+ uniform float reach,apart;
  ${unproject}
  vec3 tangent(vec3 p,vec2 uv,vec2 d){
   vec3 a=positionAt(uv+d)-p,b=p-positionAt(uv-d);
@@ -63,6 +63,9 @@ const occlusionShader=`
   vec2 cell=mod(floor(gl_FragCoord.xy),4.);
   float turn=fract(dot(cell,vec2(.4375,.1875))),shift=fract(dot(cell,vec2(.3125,.6875)));
   float open=0.;
+  // The pair shades the ground by its bones, see web/light/contact.ts, and takes its
+  // light from the ground. Here each of them only sees itself.
+  bool mine=texture2D(src,uv).a<.97;
   vec3 gather=vec3(0.);
   for(int i=0;i<SLICES;i++){
    float phi=(float(i)+turn)*3.14159265/float(SLICES);
@@ -78,6 +81,7 @@ const occlusionShader=`
      float t=(float(j)+shift)/float(STEPS);
      vec2 to=uv+floor(way*axis*max(float(j)+1.,span*t*t)+.5)*pixel;
      if(any(lessThan(to,pixel*.5))||any(greaterThan(to,1.-pixel*.5)))break;
+     if(apart>.5&&(texture2D(src,to).a<.97)!=mine)continue;
      vec3 ray=positionAt(to)-p;
      float dist=length(ray)+.00001;
      float keep=1.-smoothstep(radius*.45,radius,dist);
@@ -182,7 +186,7 @@ const combineShader=`
  uniform sampler2D src,contacts,beams;
  uniform vec3 beamKey;
  uniform vec2 pixel;
- uniform float ambient;
+ uniform float ambient,apart;
  ${unproject}
  ${airShader}
  ${mistShader}
@@ -206,7 +210,8 @@ const combineShader=`
    float open=near.a;
    vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
    vec3 light=open+(1.-open)*bounce*.62;
-   c.rgb*=mix(vec3(1.),light,.86);
+   // The skin of the pair already knows its own hollows. Counted twice he turns black.
+   c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.5:.86);
    c.rgb=atmosphere(at,c.rgb);
   }
   c.rgb=mistOver(at,c.rgb,raw);
@@ -290,22 +295,32 @@ const focusShader=`
   gl_FragColor=vec4(mix(c.rgb,s.rgb,k),c.a);
  }`
 // How far every limb of the pair has moved across the picture since the last
-// frame. The parts that carry the others are drawn once more, small, with the
-// bones of this frame and of the one before.
-const carriers=/^(Thalia|Rider suit|Tack (boot|leather|cloth))$/
+// frame. Skin, clothes, tack and reins are drawn once more with the bones of
+// this frame and of the one before, straps that are laid anew each time with
+// their last points. As large as the picture: at half the size every other
+// pixel of an edge followed its neighbour, which put steps into the outline,
+// and a rein took the movement of the neck behind it and faded away.
+// Loose hair has none of its own and takes that of the skin it grows on.
+const carried=/^(Short hair|whiskers|wisps|Tail strands|Rider (strand|locks))$/
 function motion(){
  const field=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,colorSpace:T.LinearSRGBColorSpace}),scene=new T.Scene()
  scene.matrixWorldAutoUpdate=false
  const clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()}
- type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture}
+ type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture,last?:T.BufferAttribute}
  let parts:Part[]=[],of:T.Object3D|undefined
- const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture)=>new T.ShaderMaterial({side:T.DoubleSide,
+ const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false)=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{})},
   uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null}},
   vertexShader:`
    #include <common>
    #include <skinning_pars_vertex>
    uniform mat4 clipNow,clipThen,anchorThen;uniform highp sampler2D boneThen;
    varying vec4 here,there;
+   #ifdef LAID
+   attribute vec3 before;
+   #endif
+   #ifdef STRAP
+   attribute vec3 core;
+   #endif
    #ifdef USE_SKINNING
    mat4 boneBefore(float i){
     int size=textureSize(boneThen,0).x,j=int(i)*4,x=j%size,y=j/size;
@@ -318,6 +333,13 @@ function motion(){
      vec4 b=bindMatrix*p;
      world=modelMatrix*bindMatrixInverse*(getBoneMatrix(skinIndex.x)*b*skinWeight.x+getBoneMatrix(skinIndex.y)*b*skinWeight.y+getBoneMatrix(skinIndex.z)*b*skinWeight.z+getBoneMatrix(skinIndex.w)*b*skinWeight.w);
      past=anchorThen*(boneBefore(skinIndex.x)*b*skinWeight.x+boneBefore(skinIndex.y)*b*skinWeight.y+boneBefore(skinIndex.z)*b*skinWeight.z+boneBefore(skinIndex.w)*b*skinWeight.w);
+    #elif defined(LAID)
+     vec4 more=vec4(0.);
+     #ifdef STRAP
+      // The picture keeps a strap at least a pixel wide. A broad one here covers all of it.
+      more.xyz=(position-core)*1.6;
+     #endif
+     world=modelMatrix*(p+more);past=anchorThen*(vec4(before,1.)+more);
     #else
      world=modelMatrix*p;past=anchorThen*p;
     #endif
@@ -327,13 +349,34 @@ function motion(){
   fragmentShader:`
    varying vec4 here,there;
    void main(){gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,there.w>.01?1.:0.);}`})
- const release=()=>{for(const p of parts){(p.twin.material as T.Material).dispose();p.bones?.dispose();scene.remove(p.twin)}parts=[];of=undefined}
+ const shown=(o:T.Object3D)=>{for(let q=o.parent;q&&q!==of;q=q.parent)if(!q.visible)return false;return true}
+ const release=()=>{
+  for(const p of parts){
+   (p.twin.material as T.Material).dispose();p.bones?.dispose();scene.remove(p.twin)
+   // Its points belong to the strap. Only the last ones are ours.
+   if(p.last){p.twin.geometry.deleteAttribute('position');p.twin.geometry.deleteAttribute('core');p.twin.geometry.setIndex(null);p.twin.geometry.dispose()}
+  }
+  parts=[];of=undefined
+ }
  const follow=(root:T.Object3D)=>{
   if(of===root)return false
   release();of=root
   root.traverse(o=>{
-   if(!(o instanceof T.SkinnedMesh)||!carriers.test(o.name))return
-   const anchor=new T.Matrix4(),source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
+   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||carried.test(o.name)||[o.material].flat()[0].transparent)return
+   const anchor=new T.Matrix4()
+   if(!(o instanceof T.SkinnedMesh)){
+    const points=o.geometry.attributes.position as T.BufferAttribute,laid=points.version>0||points.usage!==T.StaticDrawUsage
+    let last:T.BufferAttribute|undefined,shape=o.geometry
+    if(laid){
+     last=new T.BufferAttribute(points.array.slice(),3).setUsage(T.DynamicDrawUsage)
+     shape=new T.BufferGeometry().setAttribute('position',points).setAttribute('before',last).setIndex(o.geometry.index)
+     if(o.geometry.attributes.core)shape.setAttribute('core',o.geometry.attributes.core)
+    }
+    const twin=new T.Mesh(shape,material(anchor,undefined,laid,laid&&!!o.geometry.attributes.core))
+    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
+    scene.add(twin);parts.push({own:o,twin,anchor,last});return
+   }
+   const source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
    const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
    const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones))
    twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
@@ -349,6 +392,7 @@ function motion(){
   // The pose as it was just drawn becomes the past of the next frame.
   remember(){
    for(const p of parts){
+    if(!p.bones){p.anchor.copy(p.own.matrixWorld);if(p.last){p.last.array.set(p.own.geometry.attributes.position.array);p.last.needsUpdate=true};continue}
     const o=p.own as T.SkinnedMesh
     p.anchor.multiplyMatrices(o.matrixWorld,o.bindMatrixInverse)
     ;(p.bones!.image.data as Float32Array).set(o.skeleton.boneMatrices!.subarray(0,o.skeleton.bones.length*16));p.bones!.needsUpdate=true
@@ -358,8 +402,8 @@ function motion(){
    clipNow.value.copy(now);clipThen.value.copy(then)
    for(const m of movers){m.clipNow.value.copy(now);m.clipThen.value.copy(then);if(m.mesh.parent!==scene)scene.add(m.mesh)}
    for(const {own,twin} of parts){
-    twin.visible=own.visible;twin.matrixWorld.copy(own.matrixWorld)
-    ;(twin as T.SkinnedMesh).bindMatrixInverse.copy((own as T.SkinnedMesh).bindMatrixInverse)
+    twin.visible=own.visible&&shown(own);twin.matrixWorld.copy(own.matrixWorld)
+    if(own instanceof T.SkinnedMesh)(twin as T.SkinnedMesh).bindMatrixInverse.copy((own as T.SkinnedMesh).bindMatrixInverse)
    }
    const alpha=renderer.getClearAlpha(),automatic=renderer.shadowMap.autoUpdate
    renderer.setClearAlpha(0);renderer.shadowMap.autoUpdate=false
@@ -419,15 +463,18 @@ const settleShader=`
   now/=total;
   if(keep<.5){gl_FragColor=vec4(unpack(now.xyz),now.a);return;}
   mean/=9.;vec3 spread=sqrt(max(square/9.-mean*mean,0.));
-  bool pair=texture2D(src,nearest).a<.97;
+  // Only a pixel that the pair covers in part goes with it. The place right
+  // beside an outline stays with the ground, or it carries a seam of old colours along.
+  bool pair=now.a<.93&&texture2D(src,nearest).a<.97;
+  if(!pair)nearest=at;
   vec4 clip=before*vec4(positionAt(nearest),1.);
   vec2 was=at+(clip.xy/clip.w*.5+.5)-(nearest-shake);
   if(pair){
-   // Hair and buckles take the movement of what carries them.
+   // Loose hair takes the movement of what carries it.
    vec4 m=texture2D(moves,nearest);
    for(int i=0;i<16&&m.a<.5;i++){
     float a=float(i)*2.399963;
-    m=texture2D(moves,nearest+vec2(cos(a),sin(a))*pixel*(2.+float(i)*1.1));
+    m=texture2D(moves,nearest+vec2(cos(a),sin(a))*pixel*(1.+.075*float(i*i)));
    }
    if(m.a>.5)was=at+m.xy;
   }
@@ -439,11 +486,13 @@ const settleShader=`
   vec3 centre=.5*(a+b),half_=.5*(b-a)+.0008,off=old.xyz-centre,r=abs(off/half_);
   float beyond=max(r.x,max(r.y,r.z));
   if(beyond>1.)old.xyz=centre+off/beyond;
+  // What the pair has just left was never seen before.
+  float left=pair?0.:smoothstep(.02,.3,1.-old.a);
   old.a=clamp(old.a,alow,ahigh);
   float moved=length((was-at)/pixel);
   float share=mix(.07,.13,smoothstep(1.,14.,moved));
   // Trust the present sooner where the past was wrong.
-  share=mix(share,.22,smoothstep(1.2,4.,beyond));
+  share=max(mix(share,.22,smoothstep(1.2,4.,beyond)),left);
   vec4 o=mix(old,now,share);
   gl_FragColor=vec4(unpack(o.xyz),o.a);
  }`
@@ -466,16 +515,32 @@ const shutterShader=`
  }
  // The share of a pixel that the pair covers.
  float cover(float a){return clamp(2.-2.*a,0.,1.);}
+ // The place behind an outline, sharp, from the pixels beside it that the pair leaves free.
+ vec4 behind(){
+  vec4 sum=vec4(0.);
+  for(int i=0;i<16;i++){
+   vec2 k=i<8?vec2(float(i%3)-1.,float(i/3)-1.):vec2(0.);
+   if(i<8){if(i>=4)k=vec2(float((i+1)%3)-1.,float((i+1)/3)-1.);}
+   else{float a=float(i-8)*.7853982;k=2.*vec2(cos(a),sin(a));}
+   vec4 s=texture2D(src,at+k*pixel);
+   float w=(1.-smoothstep(0.,.06,cover(s.a)))*(i<8?1.:.25);
+   sum+=vec4(s.rgb,1.)*w;
+  }
+  return sum;
+ }
  void main(){
   vec4 c=texture2D(src,at);
   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
-  vec2 d=sweep(at);
-  // Where the outline crosses a pixel, its own mixture of the two stays.
-  float keep=smoothstep(0.,.4,cover(c.a));
-  if(keep>.98||dot(d,d)<.6){gl_FragColor=c;return;}
+  float keep=cover(c.a);
+  if(keep>.98){gl_FragColor=c;return;}
+  // On the outline the depth is that of the pair, and what sweeps is behind it.
+  vec2 from=at;
+  if(keep>.01){float deep=0.;for(int i=0;i<9;i++){vec2 q=at+vec2(float(i%3)-1.,float(i/3)-1.)*pixel;float z=texture2D(depthMap,q).x;if(z>deep){deep=z;from=q;}}}
+  vec2 d=sweep(from);
+  if(dot(d,d)<.6){gl_FragColor=c;return;}
   float phase=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
-  vec3 sum=c.rgb*(1.05-keep);
-  float total=1.05-keep;
+  float total=keep<.01?1.:.0001;
+  vec3 sum=c.rgb*total;
   for(int i=0;i<14;i++){
    vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/14.-.5);
    if(any(lessThan(to,vec2(0.)))||any(greaterThan(to,vec2(1.))))continue;
@@ -483,7 +548,14 @@ const shutterShader=`
    float w=1.-cover(s.a);w*=w;
    sum+=s.rgb*w;total+=w;
   }
-  gl_FragColor=vec4(mix(sum/total,c.rgb,keep),c.a);
+  sum/=total;
+  if(keep<.01||total<.01){gl_FragColor=vec4(keep<.01?sum:c.rgb,c.a);return;}
+  // The outline crosses this pixel. The share of the pair stays as it is and
+  // only the place behind it moves: a softer mask would round the outline off,
+  // a harder one gives it steps.
+  vec4 still=behind();
+  vec3 there=still.a>.01?still.rgb/still.a:sum;
+  gl_FragColor=vec4(max(c.rgb+(1.-keep)*(sum-there),min(c.rgb,sum)),c.a);
  }`
 const downShader=`
  varying vec2 at;
@@ -558,7 +630,7 @@ const openShader=`
  void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour,fill,leaf;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
+ uniform float contrast,colour,fill,leaf,toe;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
@@ -591,15 +663,17 @@ const gradeShader=`
   vec4 c=texture2D(src,at);
   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   #if RICH
-  c.r=texture2D(src,at-q*edge*.0011).r;
-  c.b=texture2D(src,at+q*edge*.0011).b;
+  c.r=texture2D(src,at-q*edge*.0003).r;
+  c.b=texture2D(src,at+q*edge*.0003).b;
   #endif
   float alpha=1.;
   if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
-  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.055);
+  // A clean television lens scatters under two per cent.
+  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.018);
   if(wet.z>0.)c.rgb=mix(c.rgb,textureLod(glow,clamp(at+wet.xy,.01,.99),0.).rgb*mix(.72,1.12,wet.z),wet.z*.86);
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
-  float fall=1./(1.+.72*dot(r,r));
+  // A fifth of a stop in the corners: one measures it, one does not see it.
+  float fall=1./(1.+.26*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
   if(overlay<.5)c.rgb*=balance;
   c.rgb*=exposure*iris;
@@ -629,6 +703,11 @@ const gradeShader=`
     o=mix(o,calm*(l>0.?dot(o,vec3(.2126,.7152,.0722))/max(dot(calm,vec3(.2126,.7152,.0722)),1e-4):1.),key);
     o=clamp(o,0.,1.);
    }
+   // The film alone is black two and a half stops under the middle. A camera still sees a
+   // brown flank there, and grass in the shadow of the horse. Under this line nothing
+   // falls: it is the plain picture, toe stops darker.
+   vec3 t=c.rgb*toe;t=clamp(mix(vec3(dot(t,vec3(.2126,.7152,.0722))),t,1.28),0.,1.);t=mix(t*12.92,1.055*pow(max(t,.0031308),vec3(1./2.4))-.055,step(.0031308,t));
+   vec3 o2=o*o,t2=t*t;o=pow(o2*o2*o+t2*t2*t,vec3(.2));
   }
   gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
  }`
@@ -646,7 +725,8 @@ const finishShader=`
   float high=max(m.a,max(max(n.a,s.a),max(e.a,w.a))),low=min(m.a,min(min(n.a,s.a),min(e.a,w.a)));
   vec3 c=m.rgb;
   float range=high-low;
-  if(single>.5&&range>max(.085,high*.2)){
+  // Gathered frames are smooth, except where something moved out of its own past.
+  if(range>(single>.5?max(.085,high*.2):max(.15,high*.3))){
    // Follow the edge a few pixels each way and blend across it.
    float nw=tap(-1.,1.).a,ne=tap(1.,1.).a,sw=tap(-1.,-1.).a,se=tap(1.,-1.).a;
    vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));
@@ -656,10 +736,14 @@ const finishShader=`
    vec3 b=a*.5+.25*(texture2D(src,at-d*pixel*.5).rgb+texture2D(src,at+d*pixel*.5).rgb);
    float l=dot(b,vec3(.299,.587,.114));
    c=l<low||l>high?a:b;
+   // A step gives way by half at most. What would change more is no edge but a
+   // small thing of its own, like the light in an eye.
+   c=mix(c,m.rgb,smoothstep(.38,.62,abs(dot(c,vec3(.299,.587,.114))-m.a)/range));
   }else{
    // Contrast adaptive detail, as added by the camera control unit.
    vec3 mx=max(m.rgb,max(max(n.rgb,s.rgb),max(e.rgb,w.rgb))),mn=min(m.rgb,min(min(n.rgb,s.rgb),min(e.rgb,w.rgb)));
-   vec3 k=-sqrt(clamp(min(mn,1.-mx)/max(mx,.001),0.,1.))*SHARP;
+   // Never across a strong edge: there it only gives steps back what the gathering took.
+   vec3 k=-sqrt(clamp(min(mn,1.-mx)/max(mx,.001),0.,1.))*SHARP*(1.-smoothstep(.10,.34,range));
    c=clamp((m.rgb+(n.rgb+s.rgb+e.rgb+w.rgb)*k)/(1.+4.*k),mn,mx); // no halo
   }
   // Sensor noise doubles as dither for the gradients of the sky.
@@ -693,20 +777,20 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  }
  const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
- const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
+ const contact=rich?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
  const calm=rich?make(smoothShader,{}):undefined
  const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value},rainbow:{value:0}}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},apart:{value:0},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
  const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)}},{KEY:'.43',WHOLE:float?'1.':'2.55'})
@@ -727,7 +811,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
   across=width;down_=height;last.frames=0
   stage.setSize(width,height);picture.setSize(width,height)
   for(const t of [...full,...gathered])t.setSize(width,height)
-  limbs?.field.setSize(Math.ceil(width/2),Math.ceil(height/2))
+  limbs?.field.setSize(width,height)
   for(const t of half)t?.setSize(Math.ceil(width/2),Math.ceil(height/2))
   for(const t of shafts)t?.setSize(Math.ceil(width/3),Math.ceil(height/3))
   let w=width,h=height
@@ -779,12 +863,13 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(contact&&calm&&combine&&!shot.overlay){
     contact.uniforms.src.value=stage.texture;texel(contact,stage)
     contact.uniforms.reach.value=world.userData.occlusionReach??.95
+    contact.uniforms.apart.value=Number(!!world.userData.contact)
     run(contact,half[0]!)
     calm.uniforms.src.value=half[0]!.texture;texel(calm,half[0]!)
     run(calm,half[1]!)
     const field=world.userData.airlight as Airlight|undefined,u=combine.uniforms
     u.src.value=stage.texture;u.contacts.value=half[1]!.texture;texel(combine,stage)
-    u.ambient.value=world.userData.ambient??.35
+    u.ambient.value=world.userData.ambient??.35;u.apart.value=contact.uniforms.apart.value
     u.airWorld.value.copy(eye.matrixWorld);u.airField.value=field?.field??null;u.extinction.value=field?.extinction??0
     if(field){
      if(field.towers)u.towers.value.copy(field.towers)
@@ -794,7 +879,6 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     }
     const mist=world.userData.lowMist as LowMist|undefined
     if(mist){u.lowMist.value.copy(mist.low);u.mistAir.value.copy(mist.air);u.mistKey.value.copy(mist.key);u.mistSun.value.copy(mist.sun)}else u.lowMist.value.setScalar(0)
-    u.rainbow.value=mist?.bow??0
     // Beams of sunlight, only while the lens looks towards the sun.
     const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
     u.beamKey.value.setScalar(0)
@@ -871,7 +955,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.fromArray(mood?.punch??(world.userData.punch as number[]|undefined)??[0,0])
-   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    finish.uniforms.src.value=picture.texture;texel(finish,picture)

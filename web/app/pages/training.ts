@@ -2,6 +2,7 @@ import {tr} from '../../../content/text'
 import {intro} from '../../../content/courses'
 import {linked,sectors,singles} from '../../../content/field'
 import {lessons} from '../../../content/lessons'
+import {homeRide,skills} from '../../../content/exercises'
 import {practice} from '../../competition'
 import {personal} from '../../field'
 import {btn,tabs,ui} from '../../ui'
@@ -20,6 +21,7 @@ export function training(){
  const n=nextLesson()
  listPage({title:tr`Training`,groups:[
   [tr`Riding lessons`,[{act:'first',name:tr`The first minute`},...lessons.map((c,i)=>({act:'lesson'+i,name:c.name,note:passed(c)?tr`Clear`:'',first:i===n}))]],
+  [tr`Five tries`,skills.map((k,i)=>({act:'exercise'+i,name:homeRide(k,110).name}))],
   [tr`Practice`,[{act:'field',name:tr`Cross-country school`},...[intro,...practice].map((c,i)=>({act:'school'+i,name:c.name})).slice(2),{act:'level',name:tr`Other riders`,note:String(strength())}]]]})
 }
 // The school in the open: ten stretches of the long course, and at the lower edge each
@@ -48,6 +50,7 @@ on('region*',id=>{if(app.screen!=='field'||app.region!==id){app.region=id;if(app
 on('chain*',id=>pick(linked[id],'field',true))
 on('single*',id=>pick(singles[id],'field',true))
 on('ghost*',id=>{app.withGhost=!!id;brief()})
+on('exercise*',i=>pick(homeRide(skills[i],110),'train',true))
 on('school*',id=>pick([intro,...practice][id],'train',true))
 onScreen('train',{open:training})
 onScreen('field',{open:fieldSchool})
