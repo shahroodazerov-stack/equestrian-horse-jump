@@ -591,15 +591,17 @@ const gradeShader=`
   vec4 c=texture2D(src,at);
   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   #if RICH
-  c.r=texture2D(src,at-q*edge*.0011).r;
-  c.b=texture2D(src,at+q*edge*.0011).b;
+  c.r=texture2D(src,at-q*edge*.0003).r;
+  c.b=texture2D(src,at+q*edge*.0003).b;
   #endif
   float alpha=1.;
   if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
-  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.055);
+  // A clean television lens scatters under two per cent.
+  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.018);
   if(wet.z>0.)c.rgb=mix(c.rgb,textureLod(glow,clamp(at+wet.xy,.01,.99),0.).rgb*mix(.72,1.12,wet.z),wet.z*.86);
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
-  float fall=1./(1.+.72*dot(r,r));
+  // A fifth of a stop in the corners: one measures it, one does not see it.
+  float fall=1./(1.+.26*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
   if(overlay<.5)c.rgb*=balance;
   c.rgb*=exposure*iris;
@@ -699,7 +701,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value},rainbow:{value:0}}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
@@ -794,7 +796,6 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     }
     const mist=world.userData.lowMist as LowMist|undefined
     if(mist){u.lowMist.value.copy(mist.low);u.mistAir.value.copy(mist.air);u.mistKey.value.copy(mist.key);u.mistSun.value.copy(mist.sun)}else u.lowMist.value.setScalar(0)
-    u.rainbow.value=mist?.bow??0
     // Beams of sunlight, only while the lens looks towards the sun.
     const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
     u.beamKey.value.setScalar(0)

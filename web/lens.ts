@@ -1,9 +1,10 @@
 import {Vector3} from 'three'
-// Entrance pupil of each camera position in metres. The long zooms on
-// the touchline throw the stands out of focus. The chase camera is a
-// short lens that holds the whole line to the next fence.
+// Entrance pupil of each camera position in metres. The chip of a television
+// camera is two thirds of an inch, so everything between horse and stands is
+// sharp: 27 mm at f 2.8 is a pupil of one centimetre. Only the long lens from the
+// stand and the portrait of a photographer let the background go.
 //             Follow Tactical Rider Trackside Overhead Portrait Footwork Grandstand Close-up
-const pupils=[.0065,.004,.003,.042,.004,.036,.016,.05,.022]
+const pupils=[.0012,.0012,.0008,.011,.0012,.030,.008,.018,.014]
 export function pupil(cam:number){return cam<0?.03:pupils[cam]??.006}
 // Movement of the camera during the exposure. It travels with the
 // horse, so the ground sweeps by while the pair stays sharp.

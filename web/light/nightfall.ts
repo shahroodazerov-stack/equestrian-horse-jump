@@ -1,5 +1,5 @@
-// The two places that ride under lamps in the season: Doha at the blue hour and
-// the final in Geneva. The ring is lit for television, everything round it is not.
+// The places that ride under lamps: Doha at the blue hour, the final in Geneva,
+// and the night classes under floodlights. The ring is lit for television, everything round it is not.
 //
 // Whether a surface lies in the ring is asked in the shared fog chunk, which every
 // lit material runs last. A fog density above one names the place: the whole part
@@ -9,6 +9,8 @@ import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
+import {bankAxis} from '../floodlights'
+import {followSun} from '../sun'
 import {houseLights} from './air'
 import {spotFor} from './places'
 
@@ -16,7 +18,7 @@ houseLights()
 const lamp=(l:T.DirectionalLight,colour:[number,number,number],strength:number)=>{l.color.setRGB(...colour);l.intensity=strength}
 const lights=(sc:T.Scene)=>sc.children.filter((o):o is T.DirectionalLight=>o instanceof T.DirectionalLight)
 // Called when the old lamps of a night are up. Returns the air of the place.
-export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.DirectionalLight):T.FogExp2|undefined{
+export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.DirectionalLight,rich=false):T.FogExp2|undefined{
  const row=spotFor(c)?.row,sky=sc.children.find((o):o is T.HemisphereLight=>o instanceof T.HemisphereLight)
  if(row==='blue'){
   // The lamps on the masts are white. All the rest of the light is sky.
@@ -27,27 +29,63 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   const surround=skyProbe(plate,rig,axis,{ground:[.30,.30,.30],total:1.3,stands:standLine(c),crowd:[.20,.125,.07]})
   sc.environment=surround;sc.environmentIntensity=1
   sc.add(diffuseProbe(surround,1));sc.remove(sky)
-  lamp(key,[.80,.94,1.17],3.5);lamp(rim,[.76,.93,1.22],1.7)
+  lamp(key,[.95,1,1.06],3.5);lamp(rim,[.95,1,1.06],1.3)
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
   return new T.FogExp2(horizonColour(plate,rig.sky).multiplyScalar(.55),2+rig.haze)
  }
+ if(row==='lamps'){
+  // Four masts, four shadows round everything that stands in the ring. The seats
+  // get what spills over, and that is what lights a horse from below and beside.
+  const photo=photographed(c)
+  if(!photo||!sky)return
+  shareDiffuse()
+  const floor:[number,number,number]=c.circuit?.sand?[.34,.32,.29]:[.10,.12,.06]
+  const surround=skyProbe(photo.plate,photo.rig,new T.Vector3(0,1,0),{ground:floor,total:3.1,stands:standLine(c),crowd:[.085,.083,.082]})
+  sc.environment=surround;sc.environmentIntensity=1
+  sc.add(diffuseProbe(surround,1));sc.remove(sky)
+  const all=[key,rim],moving:ReturnType<typeof followSun>[]=[]
+  for(let i=0;i<2;i++){const l=new T.DirectionalLight();l.name='Bank of lamps';sc.add(l,l.target);all.push(l)}
+  // The key follows the horse already, see web/venue/light.ts.
+  for(const [i,[side,end]] of ([[1,-1],[-1,1],[-1,-1],[1,1]] as const).entries()){
+   const l=all[i],tone=side<0?[1.02,1,.95]:[.97,1,1.03]
+   lamp(l,tone as [number,number,number],[1.75,1.25,1.45,1.15][i]);l.color.multiplyScalar(1)
+   if(!i)continue
+   if(!l.target.parent)sc.add(l.target)
+   l.position.copy(bankAxis(side,end))
+   if(!rich)continue
+   l.castShadow=true;l.shadow.mapSize.setScalar(1536);Object.assign(l.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:110});l.shadow.normalBias=.012;l.shadow.bias=-.00019;l.shadow.radius=2.4
+   moving.push(followSun(l,31,bankAxis(side,end)))
+  }
+  sc.userData.lampShadows=moving
+  sc.userData.exposure=1.5
+  sc.userData.ambient=.10
+  return new T.FogExp2(0x05070b,3+photo.rig.haze)
+ }
  if(row==='final'){
-  // White from the bridges overhead, a cold edge from behind, hardly any fill.
-  lamp(key,[.88,.97,1.10],2.8);lamp(rim,[.70,.88,1.25],2.0)
-  for(const l of lights(sc))if(l!==key&&l!==rim)lamp(l,[.70,.84,1.2],.75)
-  if(sky){sky.intensity*=.42;sky.color.setRGB(.78,.88,1.1)}
-  sc.environmentIntensity=.25
-  sc.userData.exposure=1.7
+  // White from the bridges overhead. The house lights over the seats stay half up,
+  // as in every hall with television in it.
+  lamp(key,[.98,1,1.02],2.8);lamp(rim,[.96,1,1.05],1.3)
+  for(const l of lights(sc))if(l!==key&&l!==rim)lamp(l,[.96,1,1.05],.9)
+  if(sky){sky.intensity*=.62;sky.color.setRGB(.96,1,1.04)}
+  sc.environmentIntensity=.40
+  sc.userData.exposure=1.6
   return new T.FogExp2(0x0c1220,1.0016)
  }
 }
 
 // What only a show needs: beams on the fences, and the small lights in the dark.
 export function show(sc:T.Scene,c:Course,low:boolean){
+ const follow=sc.userData.lampShadows as ReturnType<typeof followSun>[]|undefined
+ if(follow){
+  // A lamp that looks into the lens burns out and has a small halo, no more.
+  sc.traverse(o=>{if(o.name==='Bank glow'){o.scale.multiplyScalar(.30);(o as T.Sprite).material.opacity*=.8}})
+  delete sc.userData.lampShadows
+  return {update:(s:Float32Array)=>{for(const f of follow)f(s[1],0,-s[2])},dispose:()=>{}}
+ }
  if(spotFor(c)?.row!=='final')return
  const dim=(name:string,by:number)=>{const m=(sc.getObjectByName(name) as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined;m?.color?.multiplyScalar(by)}
- dim('LED matrices',.16);dim('Lamp diffusion',.25);dim('Lake at dusk',.62);dim('Halo',1.7)
+ dim('LED matrices',.34);dim('Lamp diffusion',.5);dim('Lake at dusk',.62)
  const time={value:0},beams=spots(sc,c,low),phones=stars(sc,low,time)
  return {update:(s:Float32Array)=>{time.value=s[0]/120},dispose:()=>{for(const o of [beams,phones])if(o){o.geometry.dispose();(o.material as T.Material).dispose()}}}
 }
@@ -66,25 +104,25 @@ function spots(sc:T.Scene,c:Course,low:boolean){
  const m=new T.ShaderMaterial({name:'Final beams',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,vertexShader:`attribute vec4 head;attribute vec3 aim;varying vec3 q;varying float near_;
    void main(){vec3 d=aim-head.xyz,p=head.xyz+d*position.y;near_=distance(cameraPosition,p);
     p+=normalize(cross(d,cameraPosition-p))*position.x*mix(.14,2.3,position.y);q=vec3(position.xy,head.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`varying vec3 q;varying float near_;void main(){float e=1.-q.x*q.x,a=e*e*mix(1.,.10,pow(q.y,.6))*smoothstep(1.,.80,q.y)*smoothstep(5.,16.,near_)*(.75+.5*q.z);gl_FragColor=vec4(vec3(.80,.90,1.)*a*.34,1.);}`})
+  fragmentShader:`varying vec3 q;varying float near_;void main(){float e=1.-q.x*q.x,a=e*e*mix(1.,.10,pow(q.y,.6))*smoothstep(1.,.80,q.y)*smoothstep(5.,16.,near_)*(.75+.5*q.z);gl_FragColor=vec4(vec3(.92,.96,1.)*a*.07,1.);}`})
  m.userData.emitter=true
  const o=new T.Mesh(g,m);o.name='Final beams';o.frustumCulled=false;o.renderOrder=5;o.userData.noShadow=true
  const p=quad([-1,0,1,1,0,1,1,0,-1,-1,0,-1]);p.setAttribute('pool',new T.InstancedBufferAttribute(new Float32Array(pools),4));p.instanceCount=pools.length/4
  const w=new T.ShaderMaterial({name:'Pools of light',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,blending:T.CustomBlending,blendSrc:T.DstColorFactor,blendDst:T.OneFactor,
   vertexShader:'attribute vec4 pool;varying vec2 on;void main(){on=position.xz;gl_Position=projectionMatrix*viewMatrix*vec4(pool.x+position.x*pool.z,.018,pool.y+position.z*pool.z,1.);}',
   // What lies there is multiplied, so the pattern of the harrow stays.
-  fragmentShader:'varying vec2 on;void main(){float d=smoothstep(1.,.25,length(on));gl_FragColor=vec4(vec3(.80,.86,.96)*d,0.);}'})
+  fragmentShader:'varying vec2 on;void main(){float d=smoothstep(1.,.25,length(on));gl_FragColor=vec4(vec3(.44,.46,.48)*d,0.);}'})
  w.userData.emitter=true
  const floor=new T.Mesh(p,w);floor.name='Pools of light';floor.frustumCulled=false;floor.renderOrder=1;floor.userData.noShadow=true
  o.add(floor);sc.add(o);return o
 }
-// One in five in the dark holds up a small light.
+// One in forty has the telephone out.
 function stars(sc:T.Scene,low:boolean,time:{value:number}){
  const at:number[]=[],seed:number[]=[]
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||!/^(Seated|Standing) public$/.test(o.name))return
   const place=o.geometry.getAttribute('place') as T.InstancedBufferAttribute|undefined
-  if(place)for(let i=0;i<place.count;i++){const x=place.getX(i),y=place.getY(i),z=place.getZ(i),r=Math.abs(Math.sin(x*12.9898+z*78.233+y*37.7)*43758.5453)%1;if(r<(low?.10:.20)){at.push(x+.12*Math.sin(r*999),y+.62+.8*r,z);seed.push(r*(low?10:5))}}
+  if(place)for(let i=0;i<place.count;i++){const x=place.getX(i),y=place.getY(i),z=place.getZ(i),r=Math.abs(Math.sin(x*12.9898+z*78.233+y*37.7)*43758.5453)%1;if(r<(low?.012:.025)){at.push(x+.12*Math.sin(r*999),y+.62+.8*r,z);seed.push(r*(low?80:40))}}
  })
  if(!at.length)return
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('seed',new T.Float32BufferAttribute(seed,1))

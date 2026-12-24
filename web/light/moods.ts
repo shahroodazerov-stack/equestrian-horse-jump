@@ -19,16 +19,24 @@ export type Mood={
  balance:[number,number,number]    // what the camera calls white
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
+// Set against photographs of live shows (notes.md of the department, slice 6): white
+// fences are white, the shade is dark, a grey sky runs into white. The camera is
+// balanced for daylight, so the balance is one unless the hour is really warm.
+const true_:Mood['balance']=[1,1,1]
 export const moods={
  //          fill curve black calm cool leaf contrast colour open  sky  white
- midday: row(.66, .75, .040, .26, .08, .25, 1.12,   1.10,  1.17, .76, [1.045,1,.945]),
- late:   row(.25, .60, .030, .10, .04, .10, 1,      1.02,  1.05, 1,   [1.045,1,.945]),
- country:row(.62, .45, .015, .15, .05, .15, 1.06,   1.05,  1.12, .86, [1.045,1,.945]),
- grey:   row(.32, .60, .028, .10, .03, .20, 1.10,   1.10,  1.12, 1,   [1.02,1,.98]),
- // The sun is back, low, on ground that shines.
- after:  row(.86, .66, .026, .10, .10, .12, 1.12,   1.08,  1.10, 1,   [1.02,1,.97]),
- blue:   row(.34, .50, .016, .06, .03, 0,   1.06,   1.10,  1.08, 1,   [1,1,1]),
- final:  row(.30, .50, .016, .06, .02, 0,   1.10,   1.08,  1.02, 1,   [1,1,1])
+ midday: row(.26, .66, .048, .20, .02, .22, 1.18,   1.0,   1.22, .86, true_),
+ // Cloud with holes in it, and a closed sky without rain.
+ broken: row(.22, .64, .046, .14, .01, .20, 1.18,   1.0,   1.24, 1,   true_),
+ flat:   row(.10, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1,   true_),
+ late:   row(.18, .62, .042, .10, .02, .12, 1.12,   1.0,   1.14, 1,   [1.01,1,.985]),
+ country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, .92, true_),
+ grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.12, 1,   true_),
+ // The sun is back on wet ground.
+ after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
+ blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
+ lamps:  row(.10, .50, .020, .06, 0,   .15, 1.12,   1.0,   1.0,  1,   true_),
+ final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_)
 }
 export type MoodName=keyof typeof moods
 export function moodOf(c:Course):MoodName|undefined{

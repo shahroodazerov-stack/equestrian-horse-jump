@@ -61,14 +61,16 @@ export function coursesAt(site:number){
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
 // The light a venue can be ridden in. The two halls and the night class in
-// Doha have one light only, and Athens alone has floodlights.
-export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:site?['day','evening']:['day','evening','night']
+// Doha have one light only, and these seven have a night class under floodlights.
+const lit=['athens','wellington','calgary','mexico','sydney','newyork','rome']
+export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
+export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 export const courseAt=(site:number,id:string)=>coursesAt(site).find(c=>c.id===id)??variant(id,coursesAt(site))
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
- if(typeof floodlights!=='boolean'||(floodlights&&site!==0))throw Error('Invalid Athens lighting option')
+ if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')
  if(typeof evening!=='boolean'||evening&&(floodlights||!hours(site).includes('evening')))throw Error('No evening class here')
  const place=stops[site]
  const circuit={site,mount,sand,...(floodlights?{floodlights:true as const}:{}),...(evening?{hour:'evening' as const}:{})}

@@ -5,7 +5,7 @@
 // haze. It lifts the dark stands behind a dark horse.
 import * as T from 'three'
 
-const veil={share:215,most:.05,reach:75}
+const veil={share:215,most:.022,reach:75}
 // A scene asks for it with a density below zero. The haze itself squares it, so
 // the sign changes nothing else. Landscapes have mist of their own.
 export const veiled=(haze:number)=>-haze
@@ -33,11 +33,14 @@ export function houseLights(){
   if(fogDensity>.5){
    vec3 at=cameraPosition-vViewPosition*mat3(viewMatrix);
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
-   // Geneva: a third of the light, and cold. Doha: gold from the edge of the shells.
-   // The three bridges leave darker sand between them.
-   if(fogDensity<1.5){float to=(abs(mod(at.z+60.,40.)-20.))/10.;gl_FragColor.rgb*=mix(vec3(.62+.44*exp(-to*to)),vec3(.15,.18,.28),max(smoothstep(0.,5.,out_),up*.8));}
+   // Geneva: half of the light over the seats. Doha: a warm edge from the shells.
+   // The three bridges leave slightly darker sand between them.
+   if(fogDensity<1.5){float to=(abs(mod(at.z+60.,40.)-20.))/10.;gl_FragColor.rgb*=mix(vec3(.82+.20*exp(-to*to)),vec3(.44,.45,.47),max(smoothstep(0.,5.,out_),up*.8));}
+   // Four banks aimed at a quarter of the ring each: brightest there, a little less in
+   // the middle and at the rail. The first rows still catch some of it, the roofs nothing.
+   else if(fogDensity>2.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb*=mix(vec3(.70+.38*exp(-dot(q,q))),vec3(.30,.31,.33)*(1.-.82*smoothstep(3.,15.,at.y)),smoothstep(-.5,7.,out_));}
    // The masts reach the middle best, and the last metres of sand are left to the shells.
-   else gl_FragColor.rgb*=mix(vec3(1.-.42*smoothstep(.35,1.15,length(at.xz/vec2(46.,62.)))),vec3(.86,.56,.31),smoothstep(-2.,7.,out_-2.*(1.-up)));
+   else gl_FragColor.rgb*=mix(vec3(1.-.42*smoothstep(.35,1.15,length(at.xz/vec2(46.,62.)))),vec3(.62,.50,.40),smoothstep(-2.,7.,out_-2.*(1.-up)));
   }
   #endif`)
 }
