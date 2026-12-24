@@ -77,6 +77,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   crew.reset();saved=masked=false
   rival.hide()
   if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier){land.clear();return}
+  // The next course in the same ring: only the fences change.
+  if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
   if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light))
   if(sc){

@@ -5,8 +5,10 @@
 import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {trails} from '../../content/country'
+import {raised} from '../../content/classes'
+import {cut} from '../../content/jumpoff'
 import {intro,xc,type Course} from '../../content/courses'
-import {gatesOf,points,splitsIn,splitsOf} from '../../web/interface/splits'
+import {gatesOf,known,modelled,points,sharesOf,splitsIn,splitsOf} from '../../web/interface/splits'
 import {field} from '../../web/show'
 import {ride} from './rider'
 const arenas=stops.flatMap((_,site)=>[0,1,2,3].map(t=>visit(coursesAt(site)[t],site,site%6,false)))
@@ -28,6 +30,17 @@ for(const c of [...arenas,...trails,xc] as Course[]){
 const c=arenas[0],a=splitsOf(c,{name:'Iris Vos',time:70}),b=splitsOf(c,{name:'Jo Vale',time:70})
 assert.ok(a.some((q,i)=>Math.abs(q.at-b[i].at)>.05)&&a.at(-1)!.at===b.at(-1)!.at)
 assert.deepEqual(points(intro),[]);assert.deepEqual(splitsOf(c,{name:'x',time:0}),[])
+// Every course of the tour has been ridden for the table, at any height and both
+// ways round. What has no row is worked out from its line and still adds up.
+let ridden=0
+for(const c of arenas){const row=known(c);if(!row)continue;ridden++;assert.equal(sharesOf(row[0]).length,gatesOf(c).length,c.id);assert.equal(row[1].length,c.g.filter(g=>g.k&&!g.alt).length,c.id);assert.ok(sharesOf(row[0]).every((q,i,all)=>q>(all[i-1]??0)),c.id)}
+assert.equal(ridden,arenas.length,'A course without a row: run tools/interface/splits.mts')
+const grand=coursesAt(3)[0];assert.deepEqual(known(raised(grand,140,true)),known(grand));assert.ok(known(cut(grand)),'The jump-off as well')
+assert.equal(known(intro),undefined);assert.ok(Math.abs(modelled(intro).at(-1)!-1)<1e-9)
+// How far his own way lies from the common one.
+let own=0,m=0
+for(const a of arenas.slice(0,60)){const q=sharesOf(known(a)![0]),r=splitsOf(a,{name:'Iris Vos',time:70});for(const p of points(a)){const i=r.findIndex(k=>k.gate===p);own+=Math.abs(r[i].at-q[i]*70);m++}}
+assert.ok(own/m>.04&&own/m<.16,`His own way: ${(own/m).toFixed(2)} s`)
 // Against real rounds.
 let far=0,worst='',n=0,sum=0
 for(const c of [0,1,8,14,20].flatMap(site=>[0,3].map(t=>visit(coursesAt(site)[t],site,site%3,false)))){
@@ -39,5 +52,5 @@ for(const c of [0,1,8,14,20].flatMap(site=>[0,3].map(t=>visit(coursesAt(site)[t]
   if(d>far){far=d;worst=c.name+' fence '+c.g[g].num}
  }
 }
-assert.ok(far<4.5&&sum/n<1.6,`${far.toFixed(2)} s at ${worst}, mean ${(sum/n).toFixed(2)}`)
-console.log(`${count} rounds end on their final time, shortest section ${least.toFixed(2)} s, against real rounds ${(sum/n).toFixed(2)} s on average and ${far.toFixed(2)} s at most (${worst})`)
+assert.ok(far<1.6&&sum/n<.45,`${far.toFixed(2)} s at ${worst}, mean ${(sum/n).toFixed(2)}`)
+console.log(`${count} rounds end on their final time, shortest section ${least.toFixed(2)} s, against real rounds ${(sum/n).toFixed(2)} s on average and ${far.toFixed(2)} s at most (${worst}), his own way ${(own/m).toFixed(2)} s`)

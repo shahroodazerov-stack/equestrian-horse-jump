@@ -32,7 +32,7 @@ export function levelOffer(a:Account,ride:Ride,lesson:number):{said?:string,text
  ready=undefined;if(!first||chosen()||c.mode||ride.result.status!==1)return
  const q=seen(a,ride,c.g.filter(g=>g.k).length,c.len,par(c,app.horse)),on=lesson>=0&&a.clear;ready=propose(q)
  const help=presetOf(aidsOf(app.cfg))===ready.aids?'':tr`Help: ${helps()[presetNames.indexOf(ready.aids)]}.`+' '
- const text=`<div class="levelled"><strong>${ready.level}</strong><div>${tr`Other riders: ${word(ready.level)}`}${scale(ready.level)}<small>${on?'':because(q)+' '}${help}${tr`The number changes the other riders and nothing else.`}</small><p>${on?'':btn('level-take',tr`Take it`,'link')}${btn('level',tr`Choose another`,'link')}</p></div></div>`
+ const text=`<div class="levelled"><strong>${ready.level}</strong><div>${tr`Other riders: ${word(ready.level)}`}${scale(ready.level)}<small>${on?'':because(q,false)+' '}${help}${tr`The number changes the other riders and nothing else.`}</small><p>${on?'':btn('level-take',tr`Take it`,'link')}${btn('level',tr`Choose another`,'link')}</p></div></div>`
  return on?{said:because(q),text,act:'level-take',button:tr`Ride against them`}:{text}
 }
 on('level-take',()=>{
