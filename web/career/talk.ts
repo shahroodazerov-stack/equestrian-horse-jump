@@ -148,8 +148,8 @@ export function talker(h:Host){
    h.store();if(page)h.redraw()
    return html(o)
   },
-  // Nobody has anything to tell you today. The trainer says what is to be done.
-  quiet:(text:string)=>`<div class="talk quiet" data-who="hanneke"><div><h4>${people.hanneke.name}</h4><p class="says">${text}</p></div></div>`,
+  // One line that somebody else has already chosen.
+  one:(who:Who,text:string)=>short(who,[text],'rest'),
   // What you ride for, in three sentences.
   aims(show?:{classes:Now['classes']}){
    const c=h.life(),y=c.state!,m=h.memory(),soon=stops(),now:Now={at:week(),horses:stabled(),soon,doors:soon.filter(q=>q.first),licensed:K.licensed(y),...show},a=aims(m,now)
