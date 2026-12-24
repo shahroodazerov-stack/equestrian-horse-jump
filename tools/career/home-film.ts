@@ -37,12 +37,17 @@ try{
  await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('.home');lap('the game is open')
  await p.evaluate(`(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.fv=(await import(own('/web/present.ts'))).firstView;s.disk.career=${saved};const n=document.createElement('button');n.dataset.act='career';document.querySelector('.home nav').append(n);n.click()})()`)
  await p.waitForSelector('[data-act=c-home]');lap('the page of the week');await p.screenshot({path:out+'page.png'})
- await p.evaluate(`document.querySelector('[data-act=c-home]').click()`);await p.waitForFunction(`s.screen==='riding'&&s.run?.rec.c===s.course&&!document.getElementById('preparing')`);lap('in the ring')
+ // The clock stands from here on: a frame takes seconds without a graphics card, and the game
+ // stops a ride when nothing was drawn for three.
+ await p.evaluate(`hold();document.querySelector('[data-act=c-home]').click()`)
+ for(let i=0;i<1500&&!await p.evaluate(`s.screen==='riding'&&s.run?.rec.c===s.course&&!s.presentation&&!document.getElementById('preparing')`);i++){await p.waitForTimeout(60);await p.evaluate('tick(1)')}
+ lap('in the ring')
  // From here on nobody looks while time passes. The scripted rider holds the reins.
- await p.evaluate(`(async()=>{hold();const {Rider,skills}=await import('/tools/riding/players.ts');const run=s.run,step=run.step.bind(run),r=new Rider(s.course,skills['${o.who??'near'}'],3,${+(o.fast??.4)});run.step=()=>step(r.ride(run.s))})()`)
- const draw=()=>p.evaluate(`(async()=>{for(let i=0;i<3;i++){s.lastView=1e-9;tick(i?1:16);const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose();s.pendingDraw=undefined}})()`)
+ await p.evaluate(`(async()=>{const {Rider,skills}=await import('/tools/riding/players.ts');const run=s.run,step=run.step.bind(run),r=new Rider(s.course,skills['${o.who??'near'}'],3,${+(o.fast??.4)});run.step=()=>step(r.ride(run.s))})()`)
+ const draw=()=>p.evaluate(`(async()=>{for(let i=0;i<3;i++){s.lastView=1e-9;s.lastDisplay=performance.now();tick(i?1:16);const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose();s.pendingDraw=undefined}})()`)
  const pass=(ms:number)=>p.evaluate(`(()=>{for(let t=0;t<${ms};t+=33){s.pendingDraw={poll:()=>'pending',dispose(){}};s.lastDisplay=performance.now();tick(33)}s.pendingDraw=undefined})()`)
  const every=+(o.every??2)*1000;await pass(+(o.from??4)*1000)
+ lap(String(await p.evaluate('s.screen')))
  for(let i=0;i<30&&await p.evaluate('s.screen')==='riding';i++){
   await draw();await p.screenshot({path:`${out}${String(i).padStart(2,'0')}.png`});lap('picture '+i+' at '+await p.evaluate(`(s.run.s[0]/120).toFixed(1)+' s, clock '+s.run.s[26].toFixed(2)`)+', '+String(await p.evaluate(`document.querySelector('#ui').innerText.replace(/\\s+/g,' ').trim()`)).slice(0,160));await pass(every)
  }
