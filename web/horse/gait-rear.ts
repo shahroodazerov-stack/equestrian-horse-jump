@@ -24,7 +24,7 @@ type Wave=[number,number,number][]
 const at=(w:Wave,p:number)=>w.reduce((a,[n,c,s])=>a+c*Math.cos(n*p)+s*Math.sin(n*p),0)*deg
 const WALK={
  roll:[[1,-.68,3.65],[3,-1.33,-.56],[5,.12,-.37]] as Wave,
- yaw:[[1,-4.15,-.17],[3,0,-.21]] as Wave,
+ yaw:[[1,-4.70,-.19],[3,0,-.24]] as Wave,
  bend:[[1,-5.4,1.44],[3,-.35,-.28]] as Wave,
  dock:[[2,-1.4,2.6]] as Wave,
  swing:[[1,.55,-.28],[3,-.75,1.12]] as Wave
@@ -41,7 +41,7 @@ const CANTER={
  bend:[[1,.45,1.64],[2,1.56,-.47],[3,-1.25,-.03]] as Wave,
  swing:[[1,-.53,-1.83],[2,-.53,-.51]] as Wave
 }
-export type Rear={roll:number,yaw:number,tip:number,bend:number,swing:number,sway:number,ribs:number,load:number}
+export type Rear={lift:number,roll:number,yaw:number,tip:number,bend:number,swing:number,sway:number,ribs:number,load:number}
 export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astride:number):Rear{
  const walk=loaded*gaits.walk,trot=loaded*gaits.trot*(1-gaits.walk),canter=astride*gaits.canter
  // The lead changes where the phase wraps. The waves of the canter are small there
@@ -49,6 +49,8 @@ export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astr
  const turn=phase/(2*Math.PI),side=(lead||1)*smooth(Math.min(turn,1-turn)/.10)*canter,quick=1-.35*gaits.gallop
  const bend=walk*at(WALK.bend,phase)+trot*at(TROT.bend,phase)+side*quick*at(CANTER.bend,phase)
  return {
+  // Over each hind foot that carries the croup stands higher than the back alone would have it.
+  lift:walk*.015*Math.cos(2*phase-3.9),
   roll:walk*at(WALK.roll,phase)+trot*at(TROT.roll,phase),
   yaw:walk*at(WALK.yaw,phase)+trot*at(TROT.yaw,phase)+side*quick*at(CANTER.yaw,phase)
    // The inside hip is carried forward for the whole of the stride.

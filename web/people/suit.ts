@@ -1,0 +1,122 @@
+// Everything the rider wears in one draw. The pieces keep their own look: which piece
+// a point belongs to travels with it, and the shader asks. Skin and hair lie behind them in
+// the same buffers, so that one mesh throws the whole rider's shadow.
+import * as T from 'three'
+import {economy} from '../lite'
+import {frameOf} from '../cloth'
+
+// The order is the number in the buffer.
+export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin'] as const
+export type Piece=typeof pieces[number]
+// What a lens in front of the face must not see, see web/saddle-view.ts.
+const head:readonly Piece[]=['collar','linen','shell','hard','hair']
+export type Stuff={
+ rough:number,sheen?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
+ uniforms:Record<string,{value:unknown}>,pars:string,colour:string,bumpy?:string,normal?:string,after?:string,done?:()=>void
+ key?:string,bare?:boolean // bare: no baked shade in its colours
+}
+type Parts=Map<string,{geometry:T.BufferGeometry,base:number}>
+type Lists=Record<'full'|'lite',Map<Piece,Uint32Array>>
+export type Suit={buffers:Record<string,T.BufferAttribute>,lists:Lists,made:Map<string,Worn>}
+type Worn={geometry:T.BufferGeometry,whole:T.BufferGeometry,near:T.BufferAttribute,nearLite:T.BufferAttribute,far:T.BufferAttribute,farLite:T.BufferAttribute}
+
+export function sew(parts:Parts):Suit{
+ const own=pieces.filter(n=>parts.has(n)),used=(n:Piece)=>{
+  // Of the skin only the shadow is needed here.
+  const g=parts.get(n)!.geometry,short=(g.userData.lite as T.BufferAttribute|undefined)??g.index!
+  return n==='skin'?[...new Set(short.array as Uint32Array)]:Array.from({length:g.attributes.position.count},(_,i)=>i)
+ },picks=own.map(used),n=picks.reduce((s,p)=>s+p.length,0)
+ const at=new Float32Array(3*n),up=new Int8Array(4*n),uv=new Float32Array(2*n),rest=new Int16Array(4*n),tint=new Uint8Array(4*n),joint=new Uint8Array(4*n),pull=new Uint8Array(4*n)
+ const lists:Lists={full:new Map(),lite:new Map()};let from=0
+ own.forEach((name,k)=>{
+  const g=parts.get(name)!.geometry,{position:p,normal:q,uv:t,_rest:r,color:c,skinIndex:j,skinWeight:w}=g.attributes,to=new Int32Array(p.count).fill(-1),id=pieces.indexOf(name)
+  picks[k].forEach((i,m)=>{
+   const o=from+m;to[i]=o
+   at.set([p.getX(i),p.getY(i),p.getZ(i)],3*o);up.set([q.getX(i)*127,q.getY(i)*127,q.getZ(i)*127].map(Math.round),4*o);uv.set([t.getX(i),t.getY(i)],2*o)
+   rest.set([...(r?[r.getX(i),r.getY(i),r.getZ(i)].map(v=>Math.round(v*32767)):[0,0,0]),id*1000],4*o)
+   tint.set([c.getX(i),c.getY(i),c.getZ(i),c.getW(i)].map(v=>Math.round(v*255)),4*o);joint.set([j.getX(i),j.getY(i),j.getZ(i),j.getW(i)],4*o)
+   pull.set([w.getX(i),w.getY(i),w.getZ(i),w.getW(i)].map(v=>Math.round(v*255)),4*o)
+  })
+  const moved=(list:ArrayLike<number>)=>Uint32Array.from(list,i=>to[i]),short=(g.userData.lite as T.BufferAttribute|undefined)??g.index!
+  if(name!=='skin')lists.full.set(name,moved(g.index!.array))
+  lists.lite.set(name,moved(short.array));from+=picks[k].length
+ })
+ return {lists,made:new Map(),buffers:{position:new T.BufferAttribute(at,3),normal:new T.BufferAttribute(up,4,true),uv:new T.BufferAttribute(uv,2),_rest:new T.BufferAttribute(rest,4,true),color:new T.BufferAttribute(tint,4,true),skinIndex:new T.BufferAttribute(joint,4),skinWeight:new T.BufferAttribute(pull,4,true)}}
+}
+// The pieces that are worn, from near by, from far away and as a shadow. Kept, because the
+// same rider comes back at every venue.
+function wornBy(suit:Suit,names:readonly Piece[],low:boolean):Worn{
+ const key=names.join()+low,known=suit.made.get(key);if(known)return known
+ const list=(from:Map<Piece,Uint32Array>,of:readonly Piece[])=>{const all=of.filter(n=>from.has(n)).map(n=>from.get(n)!),out=new Uint32Array(all.reduce((s,l)=>s+l.length,0));let i=0;for(const l of all){out.set(l,i);i+=l.length}return new T.BufferAttribute(out,1)}
+ const {full,lite}=suit.lists,behind=[...names,'hair'] as Piece[],geometry=new T.BufferGeometry(),whole=new T.BufferGeometry()
+ for(const [k,a] of Object.entries(suit.buffers)){geometry.setAttribute(k,a);if(/position|skin/.test(k))whole.setAttribute(k,a)}
+ const w:Worn={geometry,whole,near:list(full,names),nearLite:list(lite,names),far:list(full,behind),farLite:list(lite,behind)}
+ geometry.setIndex(low?w.far:w.near);geometry.userData={part:'suit'};whole.setIndex(list(lite,[...behind.filter(n=>n!=='badge'),'skin']))
+ geometry.addEventListener('dispose',()=>whole.dispose())
+ suit.made.set(key,w);return w
+}
+// Put everything a piece declares under its own name, so that no two meet.
+const word=(s:string)=>new RegExp('(?<![.\\w])'+s+'\\b','g')
+function tailored(k:Piece,s:Stuff){
+ const own=[...s.pars.matchAll(/(?:uniform\s+)?(?:sampler2D|float|vec[234]|int)\s+([^;(]+);/g)].flatMap(m=>m[1].split(',').map(n=>n.trim().replace(/\[.*/,''))),named=(t='')=>own.reduce((t,n)=>t.replace(word(n),k+'_'+n),t)
+ return {uniforms:Object.fromEntries(Object.entries(s.uniforms).map(([n,v])=>[k+'_'+n,v])),pars:named(s.pars),colour:named(s.colour),bumpy:named(s.bumpy),normal:named(s.normal),after:named(s.after)}
+}
+export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,bare:{value:number},jaw:{value:T.Vector4},palms:{value:T.Matrix4[]},open:{value:T.Vector2}){
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.5,sheen:1,sheenRoughness:.5,clearcoat:.5,side:T.DoubleSide}),all=stuffs.map(([k,s])=>({k,s,id:pieces.indexOf(k),...tailored(k,s)}))
+ const each=(f:(q:typeof all[number])=>string|undefined)=>all.map(q=>{const t=f(q);return t?`if(kind_==${q.id}){${t}\n}`:''}).filter(Boolean).join('else ')
+ const size=pieces.length,table=(f:(s:Stuff)=>T.Vector4)=>{const t=Array.from({length:size},()=>new T.Vector4());for(const q of all)t[q.id]=f(q.s);return {value:t}}
+ // Roughness, sheen's roughness, lacquer and its roughness. Sheen's colour times its strength.
+ const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0)})
+ m.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,bare_:bare,jaw_:jaw,palms_:palms,open_:open},...all.map(q=>q.uniforms))
+  shader.vertexShader='attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform float bare_;uniform vec4 jaw_;uniform mat4 palms_[2];uniform vec2 open_;varying float flat_;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // The chin strap gives way when the mouth opens.\n if(kind_==4&&color.a>.5&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}\n // A fist opens: the gloves know how they lie on the straight hand.\n flat_=0.;if(kind_==4&&color.a<.5){int h_=position.z>0.?1:0;flat_=open_[h_];if(flat_>0.)transformed=mix(transformed,(palms_[h_]*vec4(body,1.)).xyz,flat_);}')
+   // From the saddle the head is left out.
+   .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
+  shader.fragmentShader='varying float flat_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
+   .replace('#include <map_fragment>',each(q=>q.colour))
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=looks_[kind_].x;\n'+each(q=>q.bumpy))
+   .replace('#include <normal_fragment_maps>','if(flat_>.01){vec3 f_=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));normal=normalize(mix(normal,f_*sign(dot(f_,vViewPosition)),flat_));}\n'+each(q=>q.normal))
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+    material.sheenColor=sheens_[kind_].rgb;material.sheenRoughness=clamp(looks_[kind_].y,.07,1.);
+    material.clearcoat=looks_[kind_].z;material.clearcoatRoughness=min(max(looks_[kind_].w,.0525)+geometryRoughness,1.);`)
+   .replace('#include <aomap_fragment>',`
+    if(kind_!=${pieces.indexOf('badge')}){
+     float open_=clamp(trim.b,0.,1.);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=clamp(open_*open_*1.1,0.,1.);
+     reflectedLight.directDiffuse*=.55+.45*open_;
+     float down_=mix(1.,.34,smoothstep(.16,-.28,inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix).y));
+     reflectedLight.indirectSpecular*=down_;
+     clearcoatSpecularIndirect*=down_*open_;
+     // Rain lies on cloth as a dull film, not as lacquer.
+     if(looks_[kind_].z==0.){clearcoatSpecularDirect*=.35;clearcoatSpecularIndirect*=.35;}
+    }
+    ${each(q=>q.after)}`)
+ }
+ m.customProgramCacheKey=()=>'tack-suit-'+all.map(q=>q.k+(q.s.key??'')).join()
+ m.addEventListener('dispose',()=>{for(const q of all)q.s.done?.()})
+ return m
+}
+// ---- Drawing it ------------------------------------------------------------------------
+// Metres beyond which nobody can tell brows, lashes and loose hairs, for the lens that
+// follows the horse. Through a longer lens he is nearer.
+const FAR=15,eye=new T.Vector3(),him=new T.Vector3()
+export function distant(o:T.Object3D,camera:T.Camera){
+ him.setFromMatrixPosition(((o as T.SkinnedMesh).skeleton?.bones[4]??o).matrixWorld)
+ return eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(him)*2.3/camera.projectionMatrix.elements[5]>FAR
+}
+const brief=()=>{const on=economy(false);economy(on);return on}
+export function suitMesh(suit:Suit,names:readonly Piece[],material:T.Material,low:boolean){
+ const worn=wornBy(suit,names,low),g=worn.geometry,m=new T.SkinnedMesh(g,material),rest=g.index!
+ m.userData={ownLists:true,whole:worn.whole}
+ m.onBeforeShadow=()=>{g.index=worn.whole.index}
+ m.onBeforeRender=(_r,_s,camera)=>{const far=low||distant(m,camera);g.index=brief()?far?worn.farLite:worn.nearLite:far?worn.far:worn.near}
+ m.onAfterShadow=m.onAfterRender=()=>{g.index=rest}
+ return m
+}
+// The parts that only the near rider has: beyond FAR they are not drawn at all.
+export function nearOnly(m:T.SkinnedMesh){
+ const g=m.geometry,full=g.index!,short=(g.userData.lite as T.BufferAttribute|undefined)??full
+ m.userData={ownLists:true}
+ m.onBeforeRender=(_r,_s,camera)=>{if(distant(m,camera))g.setDrawRange(full.count+3,0);else if(brief())g.index=short}
+ m.onAfterRender=()=>{g.index=full;g.setDrawRange(0,Infinity)}
+}

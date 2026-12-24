@@ -21,7 +21,7 @@ const inkHair:Hair={mane:0x121117,streak:0x231f23,tip:0x393033,tail:[0x171416,0x
 const redHair:Hair={mane:0x5e2f1b,streak:0x875037,tip:0xb67c50,tail:[0x6b412b,0x5a301f,0x7a4c34,0x6e4028,0x4f2b1c,0x5e3525]}
 const steelHair:Hair={mane:0x747374,streak:0xb6b5b1,tip:0xdddad3,tail:[0x918e8b,0x706e70,0x969699,0xa8a5a1,0x646369,0x7e7c7c],silver:true}
 const whiteHair:Hair={mane:0xb8b4ab,streak:0xdad7ce,tip:0xebe7de,tail:[0xcbc7be,0xb9b5ad,0xd2cfc7,0xdad7cf,0xadaaa2,0xc2beb6],silver:true}
-const flaxHair:Hair={mane:0xb08c5c,streak:0xd8b985,tip:0xf0dcb4,tail:[0xc09b68,0xa9834f,0xcbaa78,0xd8ba8a,0x97713f,0xb28d5b]}
+const flaxHair:Hair={mane:0xb48c69,streak:0xdab895,tip:0xf1dcc2,tail:[0xc39b78,0xab825e,0xcdaa86,0xdaba98,0x99704c,0xb58c69]}
 const creamHair:Hair={mane:0xc9bda4,streak:0xe6dcc6,tip:0xf6efde,tail:[0xd8ccb3,0xc4b79c,0xdfd5bf,0xe8dfcb,0xb9ab8e,0xcec2a8]}
 const seal:Hair={mane:0x201716,streak:0x382523,tip:0x67402e,tail:[0x32201d,0x211617,0x3b2921,0x281c1a,0x170f0e,0x201a18]}
 const dusk:Hair={mane:0x181416,streak:0x352824,tip:0x513932,tail:[0x231e21,0x151217,0x332624,0x221816,0x201c19,0x151317]}
@@ -40,7 +40,7 @@ export const coats={
  fleabitten:{label:'Flea-bitten grey',group:'Black and grey',coat:[.60,.575,.535],pale:[.62,.585,.54],dark:[.150,.130,.122],points:.62,mealy:.5,gloss:.62,sheen:.18,fleck:1,hair:{...whiteHair,mane:0xa39c90}},
  white:{label:'White grey',group:'Black and grey',coat:[.655,.635,.60],pale:[.63,.595,.555],dark:[.175,.160,.158],points:.52,mealy:.5,gloss:.60,sheen:.18,hair:whiteHair},
  palomino:{label:'Palomino',group:'Dun and cream',coat:[.445,.248,.094],pale:[.640,.460,.270],dark:[.330,.180,.070],points:.45,mealy:.9,gloss:1,sheen:.2,hair:creamHair},
- buckskin:{label:'Buckskin',group:'Dun and cream',coat:[.40,.225,.083],pale:[.60,.42,.23],dark:[.0125,.0095,.008],points:1,mealy:.75,gloss:.95,sheen:.18,hair:dusk},
+ buckskin:{label:'Buckskin',group:'Dun and cream',coat:[.335,.196,.092],pale:[.545,.395,.250],dark:[.0125,.0095,.008],points:1,mealy:.95,top:1.9,gloss:.95,sheen:.18,dapple:[.8,.20,0],hair:dusk},
  dun:{label:'Dun',group:'Dun and cream',coat:[.290,.178,.092],pale:[.470,.335,.205],dark:[.030,.0205,.0150],points:.95,mealy:.95,gloss:.74,sheen:.18,line:1,hair:{mane:0x2b211b,streak:0xa98d68,tip:0xb9a07c,tail:[0x3a2d25,0x261d19,0x4d3d31,0x7a654d,0x1f1815,0x2f2520]}},
  blue:{label:'Blue dun',group:'Dun and cream',coat:[.142,.128,.114],pale:[.265,.235,.200],dark:[.0150,.0130,.0125],points:1,mealy:.8,gloss:.76,sheen:.14,line:1,hair:{mane:0x1b1819,streak:0x6b655f,tip:0x7d766e,tail:[0x2a2627,0x1b1819,0x393536,0x58524e,0x151314,0x242122]}},
  cremello:{label:'Cremello',group:'Dun and cream',coat:[.650,.545,.385],pale:[.700,.625,.500],dark:[.560,.440,.310],points:.4,mealy:.6,gloss:.85,sheen:.2,hair:creamHair},
