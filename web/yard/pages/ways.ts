@@ -5,4 +5,5 @@ export type Way={act:string,name:()=>string,order:number,when?:()=>boolean,lit?:
 const all:Way[]=[]
 export function way(w:Way){all.push(w);all.sort((a,b)=>a.order-b.order)}
 // `lit` is a way that somebody is waiting for behind: a birth, a sign of trouble.
-export const waysOn=(saved:boolean)=>all.filter(w=>w.when?w.when():saved).map(w=>`<button class="plain${w.lit?.()?' lit':''}" data-act="${w.act}">${w.name()}</button>`).join('')
+// `first` are the ways that come before everything else at the box.
+export const waysOf=(saved:boolean)=>all.filter(w=>w.when?w.when():saved).map(w=>({...w,first:w.order<1||w.act==='yard-wait'&&!!w.lit?.()}))

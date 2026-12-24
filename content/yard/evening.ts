@@ -3,20 +3,28 @@
 import {say,tr} from '../text'
 import {leg} from './diary'
 import type {Care,Find,Habit} from '../../web/yard/evening'
+import {kinds,type Class} from '../../web/contest'
 
 const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
 export const legName=(k:number)=>upper(leg(k))
 export const evening={
  way:()=>tr`Stable`,
  head:(day:string,clock:string)=>`${say(day)}, ${clock}`,
+ // Tomorrow's class: the day, how high and which.
+ class:(day:string,k:Pick<Class,'kind'|'tall'>)=>[say(day),`${say(kinds[k.kind])}, ${(k.tall/100).toFixed(2)} m`] as const,
  legs:()=>tr`Legs`,
- hint:{mouse:()=>tr`Hold on each leg, knee to fetlock`,touch:()=>tr`Hold on each leg, knee to fetlock`,keys:()=>tr`Arrows to a leg, hold Space`,pad:()=>tr`Stick to a leg, hold the trigger`} as Record<'mouse'|'touch'|'keys'|'pad',()=>string>,
- all:()=>tr`Groom checks the legs`,
+ hint:{mouse:()=>tr`Hold on each leg`,touch:()=>tr`Hold on each leg`,keys:()=>tr`Arrows to a leg, hold Space`,pad:()=>tr`Stick to a leg, hold the trigger`} as Record<'mouse'|'touch'|'keys'|'pad',()=>string>,
+ all:()=>tr`Groom checks legs`,
  cold:()=>tr`cold`,
  warm:()=>tr`warm`,
  // One finding, as it would stand on the board of the vet.
- found:{well:()=>tr`Eats and drinks.`,leg:()=>tr`Sound at the trot.`,stiff:()=>tr`Stiff behind. Short first steps.`,hot:()=>tr`Walks the box. Hay not touched.`} as Record<Find,()=>string>,
+ found:{well:()=>tr`Eats and drinks.`,leg:()=>tr`Sound at the trot.`,stiff:()=>tr`Stiff behind, short first steps.`,hot:()=>tr`Walks the box, hay not touched.`} as Record<Find,()=>string>,
  care:{ice:()=>tr`Ice`,walk:()=>tr`Walk out`,peace:()=>tr`Leave in peace`} as Record<Care,()=>string>,
+ // How this one took it, as the groom would tell it in the morning.
+ took:{
+  likes:{ice:()=>tr`Asleep in the ice after 5 min.`,walk:()=>tr`Long, loose steps after 10 min.`,peace:()=>tr`Lay down at 21:30.`},
+  minds:{ice:()=>tr`Kicked at the boots for 20 min.`,walk:()=>tr`Pulled back to the box.`,peace:()=>tr`Banged the door until 22:00.`}
+ } as Record<'likes'|'minds',Record<Care,()=>string>>,
  minutes:(n:number)=>n?tr`${n} min`:'',
  energy:()=>tr`Energy`,
  supple:()=>tr`Supple`,

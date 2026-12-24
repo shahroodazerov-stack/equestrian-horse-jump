@@ -6,7 +6,8 @@
 // rail=FENCE,SECONDS a rail that fell so long ago, to=FENCE,METRES the approach,
 // fall=SECONDS the rider fell so long ago where to= put the pair,
 // event=TYPE,SECONDS,VALUE,FENCE one event of content/ride-events.ts,
-// and cards=1 leaves everybody on their cards. LOW=1 for Performance.
+// landed=SECONDS a landing, mood=TOMEK,HANNEKE how the two feel (0 rest, 1 warm, 2 cold,
+// 3 worry, 4 hurt, 5 joy), and cards=1 leaves everybody on their cards. LOW=1 for Performance.
 // WEATHER=wet,rain,cloud,mist,wind,change sets the sky, see stand-page.ts.
 // It serves its own files and takes the render lock, like quick.mjs.
 import {mkdirSync,writeFileSync} from 'node:fs'

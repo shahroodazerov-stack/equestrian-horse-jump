@@ -22,22 +22,22 @@ export const fenceNames:Record<string,()=>string>={
 // What the groom saw on an ordinary day, for a horse that has much of a trait
 // and for one that has little. It is how a player learns what he has bought.
 const seen:Record<string,[much:Told[],little:Told[]]>={
- calm:[[()=>tr`Stood still for the farrier.`,()=>tr`Lies down to sleep.`],[()=>tr`Walks the box at night.`,()=>tr`Could not be plaited. Try again tomorrow.`]],
+ calm:[[()=>tr`Stood still for the farrier.`,()=>tr`Lies down to sleep.`],[()=>tr`Walks the box at night.`,()=>tr`Would not be plaited today.`]],
  bold:[[()=>tr`Went into a strange lorry at once.`,()=>tr`Passed the digger without a lead horse.`],[()=>tr`Shied at the wheelbarrow.`,()=>tr`Needs a lead horse at the gate.`]],
- careful:[[()=>tr`Touched a pole, jumped the next one higher.`,()=>tr`Steps over the hose.`],[()=>tr`Treads on the ground poles.`,()=>tr`New scrape, off hind. Cleaned.`]],
+ careful:[[()=>tr`Touched a pole, jumped the next one higher.`,()=>tr`Steps over the hose.`],[()=>tr`Treads on the ground poles.`,()=>tr`New scrape off hind, cleaned.`]],
  friendly:[[()=>tr`Easy to catch.`,()=>tr`Safe with children.`],[()=>tr`Hard to catch.`,()=>tr`Turns away from the headcollar.`]],
- quick:[[()=>tr`Opens the bolt. Put a chain on.`,()=>tr`New exercise right the second time.`],[()=>tr`Took a week to use the new drinker.`,()=>tr`New exercise needs more time.`]],
+ quick:[[()=>tr`Opens the bolt, has a chain now.`,()=>tr`New exercise right the second time.`],[()=>tr`Took a week to use the new drinker.`,()=>tr`New exercise needs more time.`]],
  'likes peppermint':[[()=>tr`Searches pockets for peppermints.`],[]],
  'likes apple':[[()=>tr`Eats apples before oats.`],[]],
  'likes carrot':[[()=>tr`Eats carrots before oats.`],[]],
  'likes scratch':[[()=>tr`Rubs the withers on the tree.`],[]],
  'likes rain':[[()=>tr`Stayed out in the rain.`],[]],
  'likes company':[[()=>tr`Leaves the hay when the next box is empty.`],[]],
- 'likes roll':[[()=>tr`Rolled in the mud. Needs the brush.`],[]],
+ 'likes roll':[[()=>tr`Rolled in the mud.`],[]],
  'fears bag':[[],[()=>tr`Ran from a feed sack.`]],
  'fears umbrella':[[],[()=>tr`Shied at an umbrella.`]],
  'fears water':[[],[()=>tr`Would not cross a puddle.`]],
- 'fears farrier':[[],[()=>tr`Sweated at the farrier. Two people next time.`]],
+ 'fears farrier':[[],[()=>tr`Sweated at the farrier, needs two people.`]],
  'fears clippers':[[],[()=>tr`Would not stand for the clippers.`]],
  'fears lorry':[[],[()=>tr`Stopped at the ramp of the lorry.`]]
 }
@@ -59,11 +59,11 @@ const lines:Record<string,Told>={
  won:(_,k,cm)=>tr`${k}, ${m(cm)}: 1st.`,
  stopped:(_,k,q)=>Number(q)>1?tr`Stopped twice at the ${single(k)}.`:tr`Stopped at the ${single(k)}.`,
  easy:(_,k)=>tr`${upper(thing(String(k)))}: no more stops.`,
- fell:()=>tr`Rider fell. Horse caught, sound.`,
+ fell:()=>tr`Rider fell, horse caught and sound.`,
  // --- How it is
- empty:()=>tr`Too much work this week. Lies down by day.`,
+ empty:()=>tr`Lies down by day, worked too hard.`,
  spent:()=>tr`Tired before the last fences.`,
- sour:()=>tr`Ears back at the saddle. Needs a week off.`,
+ sour:()=>tr`Ears back at the saddle, needs a week off.`,
  found:(_,k)=>['calm','bold','careful','friendly','quick'].includes(String(k))?tr`Temper added to the slate.`:dreaded.has(String(k))?tr`Shies at ${thing(String(k))}.`:tr`Likes ${thing(String(k))}.`,
  well:(_,k)=>k==='groom'?tr`Stood well for grooming.`:k==='feed'?tr`Waited for the feed.`:tr`Led well.`,
  seen:(_,k,q,i)=>{const list=seen[String(k)]?.[Number(q)?0:1]??[];return list.length?list[Number(i)%list.length](''):''},
@@ -78,7 +78,7 @@ const lines:Record<string,Told>={
  // --- Mares, and later
  covered:(_,k,who)=>tr`Covered by ${who||k}.`,
  foaled:(_,k,sex)=>Number(sex)===0?tr`Foaled: filly.`:tr`Foaled: colt.`,
- retired:()=>tr`Shoes off. Retired to the field.`,
+ retired:()=>tr`Shoes off, retired to the field.`,
  friend:()=>tr`Shares a field now.`
 }
 const dreaded=new Set(['bag','umbrella','water','farrier','clippers','lorry'])

@@ -15,6 +15,8 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
  early:number,      // seconds in the air over the last fence. Somebody always starts too soon
  fall:Moment,       // the rider lies on the ground, and `sitsUp` seconds later sits up
  irons:number,      // how much of a lost stirrup those have understood who ride themselves
+ air:number,landed:number,// seconds in the air and since the last landing, below 0 while there is none
+ stride:number,     // how far the horse is in this stride, 0 to 1
  eyes:[number,number]}// where everybody looks: the horse, or the rider without one
 
 // The ride that a state belongs to. feature.ts answers for the game, a study or a
@@ -44,7 +46,7 @@ export function feel(course:Course|undefined){
  const jumping=course&&(course.mode===0||course.mode===3),field=course?.mode===2,quiet=9
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,eyes:[s[1],-s[2]]}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,stride:0,eyes:[s[1],-s[2]]}
    if(!course||!(jumping||field))return m
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0
@@ -54,6 +56,7 @@ export function feel(course:Course|undefined){
     const at=ride?.at?.(e);if(at)return [at[0],-at[1]]
     const back=s[4]*min(3,max(0,now-e.tick/120));return [s[1]-sin(s[3])*back,-(s[2]-cos(s[3])*back)]
    }
+   m.air=air?s[19]:-1;m.stride=s[4]>2?s[7]:0
    let clear=true
    for(let i=0;i<g.length;i++){
     const hit=abs(s[64+i]);if(!hit)continue;clear=false
@@ -65,6 +68,7 @@ export function feel(course:Course|undefined){
    for(let i=list.length-1;i>=0;i--){
     const e=list[i],age=now-e.tick/120;if(age>quiet+(down>0?down:0))break
     if(age<0)continue
+    if(e.type===H.Landing&&!air&&m.landed<0)m.landed=age
     if(e.type===H.RiderFall)fell??=e
     else if(e.type===H.StirrupLost){if(lost<0)lost=age}
     else if(e.type===H.StirrupFound){if(found<0)found=age}

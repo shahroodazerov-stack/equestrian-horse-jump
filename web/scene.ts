@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
+import {asHome} from '../content/home'
 import {Course} from '../content/courses'
 import {joinedInstances} from './batches'
 import {broadcast,subject,tagSubject,type Shot} from './broadcast'
@@ -78,11 +79,13 @@ export async function gameView(canvas:HTMLCanvasElement){
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
  let cinematic=false,compactVenue=false,fresh=false,tier:Preset=presetFor(false)
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
-  rich=rich&&!perf
+  rich=rich&&!perf;c=asHome(c)
   const light=perf||!!(reduceScenery&&software&&smooth)
+  // Whoever looked from the saddle last gives the rider his head and jacket back.
+  if(masked)headless(actor.rider,false)
   crew.reset();saved=masked=false
   rival.hide()
-  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier){land.clear();return}
+  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!land.stale()){land.clear();return}
   // The next course in the same ring: only the fences change.
   if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
@@ -132,7 +135,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
    const marks=land.turfLayer?.records??land.court?.grid.impressions
-   const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0)
+   const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0,c.home)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(c.night&&(c.mode===0||c.mode===3)){

@@ -13,6 +13,9 @@ import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
 import {trade} from './crowd-jobs'
 import {Gear,type Rain} from './crowd-rain'
+import {isStar,play,type Star} from './cast'
+import {body,loadCast,packOf,packs,type Body} from './cast-body'
+import type {Frame} from './cast-pack'
 
 // The switch. Off, everybody stays a card.
 export const nearFigures={on:true}
@@ -21,15 +24,21 @@ let poses:string[]=[],loading:Promise<void>|undefined
 const members=new Map<string,Member>();let couples=new Map<number,Couple>()
 export function loadFigures(){
  return loading??=(async()=>{
-  const file=await fetch('./crowd/near.bin');if(!file.ok)return
-  const pack=await unpack(await file.arrayBuffer());poses=pack.poses;couples=pack.couples;tie(poses)
+  const [file]=await Promise.all([fetch('./crowd/near.bin'),loadCast().catch(e=>console.warn('Nobody of the story: '+(e as Error).message))]);if(!file.ok)return
+  const pack=await unpack(await file.arrayBuffer());poses=joined(pack.poses);couples=pack.couples;tie(poses)
   const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i}
   await Promise.all([...pack.people.values()].map(async f=>{const [colour,slope,small]=await Promise.all([picture(f.colour),picture(f.slope),picture(f.small)]);members.set(f.key,{shape:f.shape,colour,slope,small})}))
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
 }
+// The people of the story bring poses of their own, behind those that all others share.
+function joined(all:string[]){
+ const out=[...all]
+ for(const p of packs()){p.frame.poses=new Int16Array(all.length+packs().reduce((n,q)=>n+q.names.length,0)).fill(-1);p.names.forEach((n,i)=>{p.frame.poses[out.length]=i;out.push(p.who+' '+n)})}
+ return out
+}
 const keyOf=(g:Guest)=>g.figure??g.sheet+g.who
 const twoOf=(g:Guest)=>g.job?undefined:g.sheet==='rail'?couples.get(g.who??0):undefined
-export const hasFigure=(g:Guest)=>{const two=twoOf(g);return nearFigures.on&&(two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
+export const hasFigure=(g:Guest)=>{if(isStar(g.job))return nearFigures.on&&!!packOf(g.job);const two=twoOf(g);return nearFigures.on&&(two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
 const wide=64,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
@@ -73,10 +82,11 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   firstOf[i]=crew.length;if(!g.near)return
   const two=twoOf(g);if(!two){crew.push(g);return}
   for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth})}
- });firstOf[list.length]=crew.length;const hired=crew.length;crew.push(...jobs.filter(hasFigure))
- const present=[...new Set(crew.map(keyOf))]
- if(!present.length||most<=0)return undefined
- const slots=most+90+crew.length-hired,known=new Map(present.map((k,i)=>[k,i])),team=present.map(k=>members.get(k)!)
+ });firstOf[list.length]=crew.length;const hired=crew.length;crew.push(...jobs.filter(g=>!isStar(g.job)&&hasFigure(g)))
+ const present=[...new Set(crew.map(keyOf))],known=new Map(present.map((k,i)=>[k,i])),stars=jobs.filter(g=>isStar(g.job)&&hasFigure(g)),own=[...crew.map(q=>known.get(keyOf(q))!),...stars.map((_,i)=>present.length+i)]
+ if(!stars.length&&(!present.length||most<=0))return undefined
+ crew.push(...stars)
+ const slots=most+90+crew.length-hired,team=present.map(k=>members.get(k)!),frames:(Shape|Frame)[]=[...team.map(m=>m.shape),...stars.map(g=>packOf(g.job!)!.frame)]
  // Everybody who may come, one after the other in the same buffers.
  const verts=team.reduce((n,m)=>n+m.shape.n+m.shape.far.n,0),index=new Uint32Array(team.reduce((n,m)=>n+m.shape.full.length+m.shape.lite.length+m.shape.far.index.length,0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
  let v=0,k=0
@@ -173,7 +183,8 @@ ${crowdLight}
  const picked=mesh._indirectTexture,cast=order(slots*2),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
  mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,smalls,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
- const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),own=crew.map(q=>known.get(keyOf(q))!),work=trade(poses)
+ const bodies=stars.map(g=>body(g.job as Star,stage,live,most<=0,g));for(const b of bodies)sc.add(b.mesh)
+ const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),work=trade(poses),part=play(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
  const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink'].map(has)),risen=has('rise'),standing=has('stand'),stool=has('stool'),kneel=has('kneel')
@@ -187,19 +198,19 @@ ${crowdLight}
   else{Q[i]=c*x-s*y;Q[i+1]=c*y+s*x;Q[i+2]=c*z+s*w;Q[i+3]=c*w-s*z}
  }
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
-  const n=nature[i],p=crew[i],q=team[own[i]].shape,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  const goes=p.walk?p.going??0:0,swings=goes>0&&n.a<.62
+  const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
+  o.forth=0;const goes=p.walk?p.going??0:0,swings=goes>0&&n.a<.62
   if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=0;const k=cos(p.step!);o.bounce=-.88*(1-cos(.42*k))*goes}
-  else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
+  else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
   let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0
   for(let j=0;j<o.count;j++){
-   const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||a<0)continue
+   const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||!(a>=0))continue
    const id=o.pose[j];W[count]=w;const own_=id===0?turnsOf[i]:undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
-   const stands=!n.seated||upright.has(id);if(id===stool||id===kneel){ry+=w*(id===stool?.455:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?-q.floor:id===risen?.72:.53)
+   const stands=!n.seated||upright.has(id);if(id===stool||id===kneel){ry+=w*(id===stool?.455:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?(rises?rises[a]:0)-q.floor:id===risen?.72:.53)
    if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)&&n.absent)phone+=w;else if(papers.has(id)||id===0&&n.act==='read')paper+=w
   }
   if(!count){W[0]=sum=1;S[0]=turnsOf[i]??q.turns;R[count++]=0;ry=n.seated?.53:0}
-  rx/=sum;ry/=sum;ry+=o.bounce
+  rx=rx/sum+o.forth;ry=ry/sum+o.bounce
   // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
   const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,seen=atan2(-dx*c+dz*s,dx*s+dz*c)*flip,e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed),aim=min(1.3,max(-1.3,seen))
   const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
@@ -256,11 +267,11 @@ ${crowdLight}
   for(const [array,name] of [[tiles,'colour'],[slopes,'slope'],[smalls,'small']] as const)team.forEach((q,i)=>{const t=new T.Texture(q[name]);array.generateMipmaps=i===0||i===last;to.z=i;r.copyTextureToTexture(t,array,null,to);t.dispose()})
   r.setRenderTarget(back)
  }
- const who=new Int32Array(slots),far_=new Float32Array(slots),there=new Float32Array(slots),lineOf=new Int32Array(crew.length).fill(-1),holder=new Int32Array(slots).fill(-1),seen=new Int32Array(slots),posedAt=new Float64Array(slots).fill(-1e9),freeAt=new Float32Array(slots),size_=new T.Vector2();let pass_=0,many=0
+ const storied=crew.length-stars.length,none=[0,0,0,0,0,0],who=new Int32Array(slots),far_=new Float32Array(slots),there=new Float32Array(slots),lineOf=new Int32Array(crew.length).fill(-1),holder=new Int32Array(slots).fill(-1),seen=new Int32Array(slots),posedAt=new Float64Array(slots).fill(-1e9),freeAt=new Float32Array(slots),size_=new T.Vector2();let pass_=0,many=0
  const before=sc.onBeforeRender
  sc.onBeforeRender=(...all)=>{
   before.apply(sc,all);const [r,,eye]=all
-  shown[0]=shown[1]=cost.moving=0;stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false
+  shown[0]=shown[1]=cost.moving=0;stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false;for(const b of bodies)b.mesh.visible=false
   if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
   const e=eye.matrixWorld.elements;if(e[13]>400)return
   const t0=performance.now()
@@ -289,15 +300,16 @@ ${crowdLight}
   let draws=0,lines=0
   const draw=(w:number,start:number,count:number)=>{ids[draws]=w;starts[0][draws]=start*4;counts[0][draws++]=count;tri+=count/3}
   for(let j=0;j<n;j++){
-   const i=who[j],w=lineOf[i],at=w*wide*4,d=far_[j],works=j>=guests_,run=runs[own[i]],edge=works?1e6:found.edge,band=works?1:found.band,sharp=works?min(11,found.sharp):found.sharp,light=works?min(18,found.light||18):found.light
+   const i=who[j],w=lineOf[i],at=w*wide*4,star=bodies[i-storied] as Body|undefined,d=far_[j],works=j>=guests_,run=runs[own[i]]??none,edge=works?1e6:found.edge,band=works?1:found.band,sharp=works?min(11,found.sharp):found.sharp,light=works?min(18,found.light||18):found.light
    // One where only the third level is drawn, nothing where only the first two are.
    const third=min(1,max(0,(d-light)/(.10*light+.4))),level=d<=sharp?0:third<1?1:2,turn=level+1,age=state.now-posedAt[w],free=min(1,max(0,(edge-band-d)/3))
    // Each in turn. Whoever has just come, a leap in time and a picture that stands still have no turn to wait for.
-   if(age!==0?turn===1||age<0||age>.24||still>1||crew[i].walk||(i+pass_)%turn===0:abs(free-freeAt[w])>.02){
+   if(age!==0?star||turn===1||age<0||age>.24||still>1||crew[i].walk||(i+pass_)%turn===0:abs(free-freeAt[w])>.02){
     const known=age>0&&age<.1&&level===0;if(known)then_.set(data.subarray(at,at+wide*4),at)
     pose(w,i,d,there[j],edge,band);if(level===0&&!known)then_.set(data.subarray(at,at+wide*4),at)
-    posedAt[w]=state.now;freeAt[w]=free;posed++
+    posedAt[w]=state.now;freeAt[w]=free;posed++;star?.face.set(o.face)
    }
+   if(star){star.at(w,d,crew[i].x,crew[i].y,crew[i].z);data[at+55*4]=1;data[at+63*4+3]=0;if(w>=lines)lines=w+1;continue}
    data[at+55*4]=there[j];data[at+63*4+3]=third;if(level)data[at+55*4+3]=0
    if(third<1)draw(w,run[level?2:0],run[level?3:1]);if(third>0)draw(w,run[4],run[5])
    if(w>=lines)lines=w+1
@@ -306,7 +318,7 @@ ${crowdLight}
   }
   stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred)thenStage.value.needsUpdate=stirIds.needsUpdate=true
   rain?.seat(lines,w=>{const i=seen[w]===pass_?holder[w]:-1;return i<0?-1:i>=hired?list.length+jobs.indexOf(crew[i]):i===firstOf[guestOf[i]]?guestOf[i]:-1})
-  shown[0]=draws;many=n;if(n){if(!filled)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=true}
+  shown[0]=draws;many=n;if(n){if(!filled&&team.length)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=draws>0}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:n,posed,triangles:tri,edge:found.edge,light:found.light})
  }
  const P=new T.Vector4()
@@ -315,9 +327,9 @@ ${crowdLight}
  // Only those in the small picture of the sun that follows the pair throw a shadow of their own.
  mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{
   let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)
-  for(let j=0;j<many;j++){const p=crew[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
+  for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
- sc.add(mesh);mesh.userData.cost=cost;mesh.visible=false
+ sc.add(mesh);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  return {mesh,cost,own,stage,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=m.eyes[0];state.z=m.eyes[1];state.mood=m}}
 }

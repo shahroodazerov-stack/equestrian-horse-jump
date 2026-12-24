@@ -36,8 +36,8 @@ const price=costOf(c,mare,dear,'chilled');assert.equal(price,dear.fee+prices.chi
 assert.equal(costOf(c,mare,dear,'chilled'),prices.chilled+prices.scan,'The fee is for the season');assert.equal(costOf(c,mare,own,'natural',true),prices.scan+prices.lent)
 assert.ok(shelfOf(y).names[keyOf(mare)]&&lifeOf(y,y.horses[0],now()).diary.at(-1)![1]==='covered');round()
 // Until she carries one. Nobody is told before the scan.
-let tries=1;until(()=>{const d=dueOf(y,mare);if(d&&!d.seen)assert.ok(!board().some(t=>t.includes('heartbeat')));if(!d&&!mayCover(c,mare)){tries++;assert.equal(coverMare(c,mare,tries%2?dear.key:own.key),'')}return !!d?.seen&&d.end[0]==='foal'},200)
-say('In foal after',tries,'tries, week',weekOf(now()),'of season',c.season);assert.ok(board().some(t=>t.includes('heartbeat')))
+let tries=1;until(()=>{const d=dueOf(y,mare);if(d&&!d.seen)assert.ok(!board().some(t=>t.includes('heart seen')));if(!d&&!mayCover(c,mare)){tries++;assert.equal(coverMare(c,mare,tries%2?dear.key:own.key),'')}return !!d?.seen&&d.end[0]==='foal'},200)
+say('In foal after',tries,'tries, week',weekOf(now()),'of season',c.season);assert.ok(board().some(t=>t.includes('heart seen')))
 const due=dueOf(y,mare)!;assert.equal(barred(y,mare,due.c.at+barredFrom-1),'');assert.equal(barred(y,mare,due.c.at+barredFrom),'infoal','The rule of the FEI')
 
 // --- The night, the name, the first weeks ---------------------------------------------------

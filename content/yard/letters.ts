@@ -18,8 +18,8 @@ export const people:readonly {who:string,where:string,ends:string,hand:Hand,tall
 // After a year, by what stands out most in the horse. First much, then little.
 export const year:Record<'calm'|'bold'|'careful'|'friendly'|'quick',[readonly string[],readonly string[]]>={
  calm:[['Farrier, vet and lorry in one week, no fuss from {n}.','Fireworks next door at New Year. {n} went on eating.'],['{n} still walks the fence when the others come in. We bring {him} in first now.','{n} does not like the lorry yet. We practise on Sundays.']],
- bold:[['Took {n} to the beach in June. {He} went straight in.','{n} hacks out alone and passes tractors without looking.'],['{n} needs a lead past the bins. Better than in spring.','Took {n} to a show in May just to look round. The second day was fine.']],
- careful:[['{n} has not had a rail down since Easter.','Pole work with {n} twice a week. {He} does not touch one.'],['Eight faults with {n} at the first show, four at the second.','{n} is careless over small fences. From one metre up it gets better.']],
+ bold:[['Took {n} to the beach in June. {He} went straight in.','{n} hacks out alone and passes tractors without looking.'],['{n} needs a lead past the bins. Better than in spring.','Took {n} to a show in May to look round, and the second day was fine.']],
+ careful:[['{n} has not had a rail down since Easter.','Pole work with {n} twice a week, and not one pole touched.'],['Eight faults with {n} at the first show, four at the second.','{n} is careless over small fences. From one metre up it gets better.']],
  friendly:[['{n} waits at the gate every morning. My daughter grooms {him}.','{n} is well and has put on 30 kilos.'],['{n} works well and wants to be left alone in the box. We leave {him} alone.','It took three months until {n} came to the gate.']],
  quick:[['{n} opens the box door. We have fitted a second bolt.','{n} learned the flying change in four weeks.'],['{n} needs time with new things. The contact is good now, changes come next year.','We started again from the beginning with {n} in March. It helped.']]
 }

@@ -11,7 +11,7 @@ import {setWeek} from './board'
 import {doneThis,warmLeg} from './care'
 import {ill,signsOf} from './health'
 import {moment,type Life,type Moment} from './life'
-import {lifeOf} from './record'
+import {keep,lifeOf} from './record'
 import {backFrom} from './won'
 import {planFor} from './training'
 
@@ -25,19 +25,32 @@ export function homeFrom(c:Career|undefined,h:{id:number,fresh?:number},l:Life):
 }
 export const restDays=3
 const field=0,grid=4,course=6
+// What the last Mondays offered, as numbers, the newest first. It lies in the life
+// and is written when the show ends. The same offer never comes three times running.
+type Asked=Life&{asked?:[at:Moment,now:number,last:number,before:number]}
+const kindsOf:FenceKind[]=['upright','oxer','combination','water','timber','brush','bank','ford'] as FenceKind[]
+const codeOf=(q?:First)=>!q?-1:q.do==='leg'?q.leg:q.do==='field'?4:5+Math.max(0,kindsOf.indexOf(q.kind))
+const askedOf=(l:Life):Asked['asked']=>{const q=(l as Asked).asked;return Array.isArray(q)&&q.length===4&&q.every(n=>Number.isFinite(n))?q:undefined}
+export function noted(c:Career,h:Horse):void{
+ const at=now(c),l=lifeOf(c.state!,h,at),old=askedOf(l),n=(k:number)=>old?.[k]??-1;if(old?.[0]===at)return
+ const next={...l,asked:[at,-1,n(1),n(2)]} as Asked;keep(c.state!,h,next,at);next.asked![1]=codeOf(firstThing(c,h));keep(c.state!,h,next,at)
+}
+// Whoever stays in the field until Wednesday, or is out, is not ridden.
+export const rests=(c:Career,h:Horse)=>!!h.hurt||planFor(lifeOf(c.state!,h,now(c)),h.plan).slice(0,restDays).every(k=>k===field)
 export function firstThing(c:Career|undefined,h:Horse):First|undefined{
  const y=c?.state;if(!c||!y)return
  const at=now(c),l=lifeOf(y,h,at),from=homeFrom(c,h,l);if(!from||ill(l,at))return
+ const past=askedOf(l),stale=(n:number)=>past?.[0]===at&&past[2]===n&&past[3]===n
  const days=planFor(l,h.plan),grooms=doneThis(l,at,'groom')
  // The leg comes before everything else, also after a win.
- if(!grooms&&(l.body.legs<60||signsOf(l).some(s=>s[0]==='heat'&&s[3]===undefined)||l.eve&&l.eve[0]>=from.at&&l.eve[2]===1))return {do:'leg',leg:warmLeg(l)}
+ if(!grooms&&(l.body.legs<60||signsOf(l).some(s=>s[0]==='heat'&&s[3]===undefined)||l.eve&&l.eve[0]>=from.at&&l.eve[2]===1&&!stale(warmLeg(l))))return {do:'leg',leg:warmLeg(l)}
  // A horse that is out has its orders from the vet.
  if(h.hurt)return
- if(from.tired>=.35&&days.slice(0,restDays).some(k=>k!==field))return {do:'field',days:restDays}
+ if(from.tired>=.35&&!stale(4)&&days.slice(0,restDays).some(k=>k!==field))return {do:'field',days:restDays}
  // Whoever rests until Wednesday does not jump this week.
  if(days.slice(0,restDays).every(k=>k===field))return
  if(from.v.done.some(d=>d?.horse===h.id&&d.place===1))return
- const q=fallen(y.memory,h.id,from.at)[0]
+ const q=fallen(y.memory,h.id,from.at).find(([k])=>!stale(codeOf({do:'fence',kind:k,rails:0,stops:0})))
  // A stop is about courage and gets a whole course, a rail is about the front legs and gets a grid.
  if(q&&q[1]+q[2]>1&&!days.some(k=>k===(q[2]?course:grid)))return {do:'fence',kind:q[0],rails:q[1],stops:q[2]}
 }
