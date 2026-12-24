@@ -120,7 +120,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,drawn,moves,felt}:Skin
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
     albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
     // Under the hairs of a brow the ground is plain dark, not brown.
-    if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(1.9*roots+drawn)*b_));}
+    if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
     if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));}
     // Behind the lips and in the nose it is dark.
