@@ -218,6 +218,13 @@ class Person:
                 n = np.cross(knee - hip, ank - hip); n *= np.sign(n[2])
                 R['thigh_' + s] = frame(knee - hip, n) @ frame(b - a, z).T; R['calf_' + s] = frame(ank - knee, n) @ frame(c - b, z).T
                 toe = rest['ball_' + s] - c; F = axis(y, np.arctan2(toe[2], toe[0]) - k * .22); R['foot_' + s] = R['ball_' + s] = F
+            elif legs == 'kneel':                             # the right knee on the ground, toes tucked, the left foot ahead
+                la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); hip = a; low = hip[1] - la - .055
+                if k > 0: knee = hip + unit(np.array([-.03, -1, .05])) * la; ank = knee + unit(np.array([-1, .30, -.04])) * lb
+                else: ank = np.array([.40, low + .095, -.15]); knee = bend(hip, ank, la, lb, np.array([.75, .75, -.24]))
+                n = np.cross(knee - hip, ank - hip); n *= np.sign(n[2])
+                R['thigh_' + s] = frame(knee - hip, n) @ frame(b - a, z).T; R['calf_' + s] = frame(ank - knee, n) @ frame(c - b, z).T
+                toe = rest['ball_' + s] - c; F = axis(y, np.arctan2(toe[2], toe[0]) - k * .12); R['foot_' + s] = R['ball_' + s] = (axis(z, -1.12) if k > 0 else np.eye(3)) @ F
             elif legs == 'stand':
                 q = axis(np.array([1., 0, 0]), k * (.075 + j(.03))) @ axis(z, j(.05)); R['thigh_' + s] = q; R['calf_' + s] = axis(np.array([1., 0, 0]), k * .05); toe = rest['ball_' + s] - c; R['foot_' + s] = R['ball_' + s] = axis(y, np.arctan2(toe[2], toe[0]) - k * (.20 + j(.12)))
             sh = at('clavicle_' + s, rest['upperarm_' + s]); a, b, c = rest['upperarm_' + s], rest['lowerarm_' + s], rest['hand_' + s]

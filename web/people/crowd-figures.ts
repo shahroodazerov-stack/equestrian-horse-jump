@@ -10,6 +10,7 @@ import {carrier,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
+import {trade} from './crowd-jobs'
 import {Gear,type Rain} from './crowd-rain'
 
 // The switch. Off, everybody stays a card.
@@ -25,8 +26,9 @@ export function loadFigures(){
   await Promise.all([...pack.people.values()].map(async f=>{const [colour,slope]=await Promise.all([picture(f.colour),picture(f.slope)]);members.set(f.key,{shape:f.shape,colour,slope})}))
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
 }
-const twoOf=(g:Guest)=>g.sheet==='rail'?couples.get(g.who??0):undefined
-export const hasFigure=(g:Guest)=>{const two=twoOf(g);return nearFigures.on&&(two?two.of.every(k=>members.has('rail'+k)):members.has(g.sheet+g.who))}
+const keyOf=(g:Guest)=>g.figure??g.sheet+g.who
+const twoOf=(g:Guest)=>g.job?undefined:g.sheet==='rail'?couples.get(g.who??0):undefined
+export const hasFigure=(g:Guest)=>{const two=twoOf(g);return nearFigures.on&&(two?two.of.every(k=>members.has('rail'+k)):members.has(keyOf(g)))}
 const wide=64,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
@@ -63,17 +65,17 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number}},most:number,rain?:Rain){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number}},most:number,rain?:Rain,jobs:Guest[]=[]){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
   firstOf[i]=crew.length;if(!g.near)return
   const two=twoOf(g);if(!two){crew.push(g);return}
   for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth})}
- });firstOf[list.length]=crew.length
- const present=[...new Set(crew.map(g=>g.sheet+g.who))]
+ });firstOf[list.length]=crew.length;const hired=crew.length;crew.push(...jobs.filter(hasFigure))
+ const present=[...new Set(crew.map(keyOf))]
  if(!present.length||most<=0)return undefined
- const slots=most+40,known=new Map(present.map((k,i)=>[k,i])),team=present.map(k=>members.get(k)!)
+ const slots=most+40+crew.length-hired,known=new Map(present.map((k,i)=>[k,i])),team=present.map(k=>members.get(k)!)
  // Everybody who may come, one after the other in the same buffers.
  const verts=team.reduce((n,m)=>n+m.shape.n,0),index=new Uint32Array(team.reduce((n,m)=>n+m.shape.full.length+m.shape.lite.length,0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
  let v=0,k=0
@@ -157,10 +159,10 @@ ${crowdLight}
  const picked=mesh._indirectTexture,cast=order(slots),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
  mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
- const nature=natures(crew,acts),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),own=crew.map(q=>known.get(q.sheet+q.who)!)
+ const nature=natures(crew,acts,hired),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),own=crew.map(q=>known.get(keyOf(q))!),work=trade(poses)
  list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
  if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
- const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink'].map(has)),risen=has('rise')
+ const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink'].map(has)),risen=has('rise'),stool=has('stool'),kneel=has('kneel')
  const Q=new Float32Array(26*4),A=new Float32Array(26*3),W=new Float32Array(10),R=new Int32Array(10),S:Float32Array[]=[]
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // Turn what hangs on a bone by an angle about one axis of the body.
@@ -172,12 +174,12 @@ ${crowdLight}
  }
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=team[own[i]].shape,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  act(n,now,m_,free*free*(3-2*free),o)
+  if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
   let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0
   for(let j=0;j<o.count;j++){
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||a<0)continue
    const id=o.pose[j];W[count]=w;const own_=id===0?turnsOf[i]:undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
-   const stands=!n.seated||upright.has(id);rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?-q.floor:id===risen?.72:.53)
+   const stands=!n.seated||upright.has(id);if(id===stool||id===kneel){ry+=w*(id===stool?.455:hypot(q.joints[66]-q.joints[60],q.joints[67]-q.joints[61],q.joints[68]-q.joints[62])+.055);continue}rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?-q.floor:id===risen?.72:.53)
    if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)||id===0&&n.act==='read')paper+=w
   }
   rx/=sum;ry/=sum;ry+=o.bounce
@@ -255,7 +257,15 @@ ${crowdLight}
    }
   }
   stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred)thenStage.value.needsUpdate=stirIds.needsUpdate=true
-  rain?.seat(slot,j=>who[j]===firstOf[guestOf[who[j]]]?guestOf[who[j]]:-1)
+  // People at work, as far as one can see what they do.
+  for(let i=hired;i<crew.length&&slot<slots;i++){
+   const p=crew[i],px=p.x,py=p.y+.9,pz=p.z,d=hypot(px-lens.x,py-lens.y,pz-lens.z)*lens.zoom;let hid=d>125;for(let k=0;k<16;k+=4)if(L[k]*px+L[k+1]*py+L[k+2]*pz+L[k+3]<-1.4){hid=true;break}
+   if(hid)continue
+   pose(slot,i,d,1,1e6,1);const run=runs[own[i]],lite=d>11?2:0,at=slot*wide*4;if(lite)data[at+55*4+3]=0
+   if(data[at+55*4+3]){const j=pastOf[i];then_.set(j<0?data.subarray(at,at+wide*4):past.subarray(j*wide*4,(j+1)*wide*4),at);const l=stirIds.image.data as unknown as Uint32Array;l[stirred]=slot;stir._multiDrawStarts[stirred]=run[2]*4;stir._multiDrawCounts[stirred]=run[3];cost.moving+=run[3]/3;stirred++;stir._multiDrawCount=stirred;stir.visible=true;thenStage.value.needsUpdate=stirIds.needsUpdate=true}
+   ids[slot]=slot;starts[0][slot]=run[lite]*4;counts[0][slot]=run[lite+1];tri+=run[lite+1]/3;who[slot]=i;slot++
+  }
+  rain?.seat(slot,j=>who[j]>=hired?list.length+jobs.indexOf(crew[who[j]]):who[j]===firstOf[guestOf[who[j]]]?guestOf[who[j]]:-1)
   shownLast=slot;shown[0]=slot;if(slot){if(!filled)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=true}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:slot,triangles:tri,edge:found.edge})
  }

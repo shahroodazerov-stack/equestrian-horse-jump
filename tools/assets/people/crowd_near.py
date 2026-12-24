@@ -15,7 +15,7 @@ import json, os, struct, subprocess, sys, tempfile, zlib
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crowd as C
-from crowd import Closet, Library, Person, RAIL, SEATED, FANS, STANDING, dressed, hexa, linear, noise, srgb, unit
+from crowd import BROWN, SAND, SILVER, Closet, Library, Person, RAIL, SEATED, FANS, STANDING, dressed, hexa, linear, noise, srgb, unit
 from human import axis, normals
 import numba as nb
 from scipy.spatial import cKDTree
@@ -82,11 +82,29 @@ def poses_of(kind, i, s):
     act, yaw = s['act'], s['yaw']; reach = 'rail' in act
     watch = dict(arms=act, legs='stand', yaw=0 if act in ('tele', 'phone', 'read') else yaw, twist=0 if reach else yaw * .25, nod=-.38 if act == 'read' else -.05, lean=-.05 if act == 'tele' else -.34 if act == 'rail' else 0)
     out = [('watch', watch, 700 + 2 * i)]
-    return out + [(n, k, i) for n, k in standing_poses(i, s).items()]
+    return out + [(n, k, i) for n, k in standing_poses(i, s).items()] + job_poses(kind, i)
+
+
+# People with a job at the ring. They are always figures and have no card of their own:
+# with Performance the crew, a steward or an official stands in for them.
+JOBS = [
+    ('f', 25, 'c', .4, 'ponytail01', SAND, ('polo', 0x2b3d5c, 0), 'dark', '', None, 'fold', 0, 'J'),          # the groom
+    ('m', 58, 'c', .6, 'short04', SILVER, 'field', 'beige', 'capg', 'clear', 'fold', 0, 'J'),                 # the course builder
+    ('f', 42, 'c', .4, 'bob01', BROWN, 'gilet', 'dark', '', None, 'behind', 0, 'J'),                          # the vet
+]
+
+
+def job_poses(kind, i):
+    """What only those do who work: kneel behind a long lens, sit on a low stool, get ready to run."""
+    if kind == 'standing' and i in (21, 22, 23): return [('kneel', dict(arms='tele', legs='kneel', lean=-.12, nod=-.03), i)]
+    if kind == 'job' or kind == 'standing' and i in (27, 28):
+        return [('stool', dict(arms='thigh' if i % 2 else ('thigh', 'lap'), lean=-.30, nod=.16, seat=.36, feet=.34), i), ('ready', dict(arms='hang', legs='stand', lean=-.30, nod=.22), i), ('watched', dict(arms=('brace', 'chin') if i % 2 else ('hip', 'hang'), legs='stand', lean=-.03, nod=-.02), i)]
+    return []
 
 
 def row_of(kind, i):
     """The same line of the wardrobe, dressed as crowd.py dresses it."""
+    if kind == 'job': s = dressed(i + 300, JOBS[i]); s['job'] = i; return s
     if kind == 'seated':
         if i < len(SEATED): return dressed(i, SEATED[i])
         who, head, up = FANS[i - len(SEATED)]; row = list(SEATED[who]); row[6], row[8] = up, head; return dressed(i, row)
@@ -135,7 +153,7 @@ def slighter(s):
     if s['body']['age'] < .3: return s
     s['body']['more'] = [('torso/measure-shoulder-dist-decr', .75 if male else .45), ('torso/torso-muscle-dorsi-decr', .8 if male else .5), ('torso/torso-vshape-decr', .35 if male else .0), ('arms/' + 'l-upperarm-muscle-decr', .7), ('arms/' + 'r-upperarm-muscle-decr', .7)]
     s['wear'] = [dict(w, cut=.36, loose=.020, quilt=.009) if isinstance(w, dict) and w['name'] == 'vest' else w for w in s['wear']]; return s
-def everyone(): return [('seated', i) for i in range(len(SEATED) + len(FANS))] + [('standing', i) for i in range(len(STANDING))] + [('rail', i) for i in range(len(RAIL))] + [('pair', i) for i in range(len(C.PAIRS))]
+def everyone(): return [('seated', i) for i in range(len(SEATED) + len(FANS))] + [('standing', i) for i in range(len(STANDING))] + [('rail', i) for i in range(len(RAIL))] + [('pair', i) for i in range(len(C.PAIRS))] + [('job', i) for i in range(len(JOBS))]
 
 
 # Building --------------------------------------------------------------------
@@ -323,7 +341,7 @@ def build(data, kind, i, shop, work):
     colour, slope = bake(hi, everything, P, N, Fl, part, uv, s, hair, e, head_y)
     # The strip at the lower edge: things in the hand, glasses, the dark of a mouth.
     A = dict(P=[P], N=[N], W=[W], uv=[uv], kind=[kindof], M0=[M0], M1=[M1], F=[Fl], thing=[np.zeros(len(P), int)]); extras(p, s, A, colour, slope, SIZE - STRIP, e)
-    if hair is not None: wisps(hair, A, colour, e, i + {'seated': 0, 'standing': 100, 'rail': 200}[kind], cover is not None)
+    if hair is not None: wisps(hair, A, colour, e, i + {'seated': 0, 'standing': 100, 'rail': 200, 'job': 300}[kind], cover is not None)
     n0 = 0; F2 = []
     for v_, f_ in zip(A['P'], A['F']): F2.append(f_ + n0); n0 += len(v_)
     P, N, W, uv, kindof, M0, M1, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M0', 'M1', 'thing')); full = np.vstack(F2)
@@ -436,6 +454,21 @@ def extras(p, s, A, colour, slope, top, eye):
             if key not in ink: ink[key] = 350 + 14 * len(ink); spot(ink[key], y0, 12, 38, np.clip(c, .010, 1))
             v_ = back(q['v'], 'head', M); add(v_, q['f'], np.tile([ink[key] + 6, y0 + 19], (len(v_), 1)), 'head', THING, N=q['n'] @ M[:3, :3])
         del p.tube
+    if s.get('job') == 0:                                   # the groom's towel, laid over the left shoulder, and the hoof pick in the back pocket
+        V = np.vstack([q['v'] for q in p.parts if q['mask'] or len(q['v']) > 500]); sh = p.h.joint('joint-l-shoulder'); z0 = sh[2] * .62; top_ = lambda x, z: V[(abs(V[:, 0] - x) < .025) & (abs(V[:, 2] - z) < .025) & (abs(V[:, 1] - sh[1]) < .13), 1].max(initial=sh[1] - .01); face = lambda y, z, k: k * (k * V[(abs(V[:, 1] - y) < .022) & (abs(V[:, 2] - z) < .03), 0]).max(initial=.05)
+        spot(300, y0, 22, 38, hexa(0xc8c4b6)); spot(300, y0 + 3, 22, 3, hexa(0x35557a)); spot(300, y0 + 32, 22, 3, hexa(0x35557a)); path = []
+        for y in np.linspace(sh[1] - .30, sh[1] - .06, 5): path.append(lambda z, y=y: [face(y, z, 1) + .012, y, z])
+        for x in (.055, .015, -.025, -.06): path.append(lambda z, x=x: [x, top_(x, z) + .011, z])
+        for y in np.linspace(sh[1] - .07, sh[1] - .26, 4): path.append(lambda z, y=y: [face(y, z, -1) - .012, y, z])
+        P, uv, F = [], [], []; W_ = 4
+        for a, f_ in enumerate(path):
+            for b in range(W_ + 1): z = z0 + (b / W_ - .5) * .135; q = np.array(f_(z)); q[1] += .006 * np.sin(b * 2.4 + a); P.append(q); uv.append([301 + 20 * b / W_, y0 + 1 + 36 * a / (len(path) - 1)])
+        P = np.array(P); g = P.reshape(len(path), W_ + 1, 3); g[1:-1] = .25 * g[:-2] + .5 * g[1:-1] + .25 * g[2:]; g[1:-1, :, 0] += np.sign(g[1:-1, :, 0]) * .004; P = g.reshape(-1, 3)
+        for a in range(len(path) - 1):
+            for b in range(W_): k = a * (W_ + 1) + b; F += [[k, k + 1, k + W_ + 2], [k, k + W_ + 2, k + W_ + 1]]
+        n_ = normals(P, np.array(F)); n_ = n_ if n_[:, 1].mean() > 0 else -n_; add(P, F, uv, 'spine_03', CLOTH, N=n_); A['F'][-1] = np.array(F)
+        spot(326, y0, 8, 20, hexa(0xb23a22)); spot(326, y0 + 20, 8, 18, hexa(0x9aa0a4)); y = .02; x = face(y, .085, -1) - .010
+        for a, b, r_, v in ((-.03, .055, .0085, 8), (.05, .10, .0035, 30)): q = p.tube(np.array([x, y + a, .085]), np.array([x - .004, y + b, .090]), r_, 0xb23a22, 6); add(q['v'], q['f'], np.tile([329, y0 + v], (len(q['v']), 1)), 'pelvis', THING, N=q['n'])
     # In the right hand or both: placed in the pose that uses them, brought back to rest.
     def box(c, size, R): v_ = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) * np.array(size) / 2; return v_ @ R.T + c
     faces = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
@@ -564,6 +597,9 @@ def main():
         with Pool(int(os.environ.get('JOBS', 2))) as pool:
             for _ in pool.imap_unordered(one, [(data, work, k, i) for k, i in people]): pass
     elif what == 'proof': proof(work, rest[0], people, opts)
+    elif what == 'splice':
+        from crowd_pack import splice
+        splice(work, rest[0], people)
     elif what == 'pack':
         from crowd_pack import pack
         pack(work, rest[0], people)

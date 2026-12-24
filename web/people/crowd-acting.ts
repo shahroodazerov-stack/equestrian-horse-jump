@@ -37,7 +37,8 @@ export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
 export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0})
 
 // Company within an arm's reach on the same level.
-export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
+// From `alone` on they are at work and nobody talks to them.
+export function natures(list:Guest[],acts:(string|undefined)[]=[],alone=list.length):Nature[]{
  const cells=new Map<string,number[]>(),key=(x:number,z:number)=>floor(x)+','+floor(z)
  list.forEach((p,i)=>{const k=key(p.x,p.z),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
  const all=list.map((g,i):Nature=>{
@@ -46,10 +47,10 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
    behind:!!g.behind,rides:g.sheet==='rail'?[0,4,8,9,19].includes(who):seated?!(seatedKit[who]??'').match(/[KG]/)&&loop(p+g.x*.37+g.z*.61,10)<.24:who===7||who===13,shows:false,glass:(seated?[2,10,14,18,19]:g.sheet==='rail'?[3,14,20]:[8,10,30]).includes(who)}
  })
  all.forEach((n,i)=>{
-  if(n.side)return
+  if(n.side||i>=alone)return
   const g=n.guest,s=sin(g.yaw),c=cos(g.yaw);let best=-1,near=.98,way=0
   for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const j of cells.get(key(g.x+u,g.z+v))??[]){
-   const q=list[j];if(j===i||all[j].side||q.sheet==='seated'!==n.seated||abs(q.y-g.y)>.15)continue
+   const q=list[j];if(j===i||j>=alone||all[j].side||q.sheet==='seated'!==n.seated||abs(q.y-g.y)>.15)continue
    const dx=q.x-g.x,dz=q.z-g.z,d=hypot(dx,dz),across=-dx*c+dz*s;if(d<near&&abs(across)>.72*d&&cos(q.yaw-g.yaw)>.4){near=d;best=j;way=across>0?1:-1}
   }
   if(best<0)return

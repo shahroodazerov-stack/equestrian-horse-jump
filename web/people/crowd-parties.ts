@@ -18,7 +18,9 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  behind?:boolean,
  // In the rain (crowd-rain.ts): what they wear or hold, how long they wait with it, its
  // colour, towards whom the umbrella leans, whether they stay dry, and under whose umbrella.
- gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest}
+ gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
+ // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
+ job?:string,figure?:string,rail?:number}
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0
 // Smooth noise over the ground, so that a block fills or empties as one.
 export function drift(x:number,z:number,size:number){

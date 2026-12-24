@@ -12,6 +12,7 @@ import {feel,sitsUp} from './people/crowd-mood'
 import {cardRise,frontRow,standsUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
+import {atWork,kit,promoted} from './people/crowd-jobs'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
 
@@ -254,13 +255,19 @@ export function applaud(course:Course){
  }
 }
 export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boolean,sun?:T.Vector3,strength=.62){
+ // Whoever works on the grass is a figure at any distance and has no card.
+ const jobs:Guest[]=[]
+ if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
+ const tools=kit(jobs,course);if(tools)sc.add(tools)
  const shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
- crush(list);const above=openness(sc,list)
- if(shower){list=rainOn(list,shower,above.over);crush(list)}
+ if(low)list.push(...jobs.splice(0));const bare=jobs.length>0&&!hasFigure(jobs[0]);if(bare)list.push(...jobs.splice(0))
+ crush(list);const above=openness(sc,list,!!shower)
+ if(shower){list=rainOn(list,shower,above.over);crush(list)
+  for(const p of jobs){p.dry=above.over(p);p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  for(const p of list)p.near=!low&&hasFigure(p)
- const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,list,shower,course,low,live,actsWet('hold.w'),neckTable,seen)
+ const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
  live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
@@ -270,7 +277,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  }
  const upright=list.filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
- const soul=feel(course),close=figures(sc,list,live,low?0:near.most,wet)
+ const soul=feel(course),close=figures(sc,list,live,low?0:near.most,wet,jobs)
  if(close)seen.stage=close.stage
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
