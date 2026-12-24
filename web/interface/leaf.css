@@ -1,7 +1,7 @@
 /* The paper beside a long list: leaf.ts. */
 .leaf{display:none}
 @media (min-width:1000px) and (min-aspect-ratio:13/10){
- #ui:is([data-page=comp],[data-page=train],[data-page=archive]) .panel:has(.leaf){--flap:min(45rem,54vw)}
+ #ui:is([data-page=comp],[data-page=train],[data-page=archive],[data-page=field]) .panel:has(.leaf){--flap:min(45rem,54vw)}
  #ui:is([data-page=comp],[data-page=train],[data-page=archive]) .panel:has(.leaf) .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
  .leaf{position:absolute;display:flex;flex-direction:column;left:calc(var(--flap) + 2.2rem);top:6vh;max-height:88vh;width:min(24.5rem,calc(100vw - var(--flap) - 4.4rem));padding:1.35rem 1.5rem 1.3rem;transform:rotate(.35deg);box-shadow:0 1px 3px #0009,0 1rem 2.4rem #0007}
  .leaf h3{margin:0;font:600 1.6rem/1.14 var(--serif);letter-spacing:-.012em;color:var(--paper-ink);text-wrap:balance}
@@ -31,8 +31,14 @@
  .courseplan .soft{fill:var(--paper-soft);font-weight:480}
  .leaf .manege rect{stroke-width:1.6}
  .leaf .manege .gateway{stroke-width:.9;stroke-dasharray:4 3.4}
+
+ /* The horse of the photograph would stand under the paper, so here it is the open barn door too. */
+ body.barn #ui[data-page=field] .panel:has(.leaf) .ground{display:none}
+ body.barn #ui[data-page=field] .panel:has(.leaf){background:none}
+ .panel:has(.leaf) .fieldschool{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
+ .panel:has(.leaf) .fieldschool p{display:none}
  /* What stands on the paper does not stand on the leather as well. */
- .panel:has(.leaf) :is([data-act^=program],[data-act^=quick],[data-act^=lesson],[data-act^=school],[data-act=first],[data-act=field],[data-act=level]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .panel:has(.leaf) :is([data-act^=program],[data-act^=quick],[data-act^=lesson],[data-act^=school],[data-act=first],[data-act=field],[data-act=level],[data-act^=region],[data-act^=chain],[data-act^=single]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #ui[data-page=archive] .panel:has(.leaf) .choice:not([data-act^=watch]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 body.hc .leaf{--slower:#000;--steady:#000;--faster:#000}

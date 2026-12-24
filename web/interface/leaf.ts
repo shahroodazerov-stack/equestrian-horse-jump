@@ -6,7 +6,7 @@
 import {counted,say,tr} from '../../content/text'
 import {intro,ring,schooling,xc,type Course} from '../../content/courses'
 import {test} from '../../content/tests'
-import {linked} from '../../content/field'
+import {linked,sectors,singles} from '../../content/field'
 import {lessons} from '../../content/lessons'
 import {create,disciplines,practice,programs} from '../competition'
 import {personal} from '../field'
@@ -25,10 +25,10 @@ import './report.css'
 import './leaf.css'
 type Leaf={title:string,says:string,figure?:string,facts?:[string,string][],kind?:string,later?:()=>Promise<string|undefined>}
 const asked=6
-// The way of the course as a line of one ink, one point for every two metres.
+// The way of the course as a line of one ink, five hundred points at most.
 function way(c:Course):Point[]{
- const out:Point[]=[];let metres=0,last=-9
- c.route.forEach(([x,y],i)=>{const p=c.route[i-1];if(p)metres+=Math.hypot(x-p[0],y-p[1]);if(metres-last>=(c.mode===2?8:1)||i===c.route.length-1){out.push({x,y,speed:asked,tick:0,metres});last=metres}})
+ const out:Point[]=[],step=Math.max(1,c.len/500);let metres=0,last=-99
+ c.route.forEach(([x,y],i)=>{const p=c.route[i-1];if(p)metres+=Math.hypot(x-p[0],y-p[1]);if(metres-last>=step||i===c.route.length-1){out.push({x,y,speed:asked,tick:0,metres});last=metres}})
  return out
 }
 // The same plan is asked for again and again as the plate goes up and down.
@@ -46,7 +46,7 @@ function facts(c:Course):[string,string][]{
  if(best)list.push([tr`Your best`,time(best.result.time)])
  return list.slice(0,4)
 }
-const course=(c:Course):Leaf=>({title:titleOf(c),says:say(c.question),figure:figure(c),facts:facts(c),kind:c.mode===2?'land':''})
+const course=(c:Course):Leaf=>({title:titleOf(c).replace(' · ',', '),says:say(c.question),figure:figure(c),facts:facts(c),kind:c.mode===2?'land':''})
 const rounds:Record<string,string>={jump:tr`Three qualifiers, then Final A and Final B.`,short:tr`Two rounds under floodlights.`,team:tr`The best three of four count for each nation.`,
  dress:tr`The mean of the three tests decides.`,event:tr`Dressage, cross-country and two rounds of jumping.`}
 // All rounds of a championship beside each other, in the order they are ridden.
@@ -77,6 +77,10 @@ function leafOf(page:string,act:string,e:HTMLElement):Leaf|undefined{
   if(act==='first')return plain(own,said)
   if(act==='level')return {title:own,says:tr`How well the others ride. Your horse and the fences stay as they are.`,facts:[[tr`Strength`,String(strength())],[tr`Level`,word(strength())]]}
  }
+ if(page==='field'){
+  if(name==='region'||name==='chain')return {...course(linked[n]),title:say(sectors[n].name),says:say(sectors[n].cue)}
+  if(name==='single')return course(singles[n])
+ }
  if(page==='archive'){
   if(name==='watch')return app.disk.rides[n]&&ridden(app.disk.rides[n])
   const c={demo:schooling,compare:schooling,riderclose:schooling,stance:schooling,rise:schooling,recovery:practice[4],push:linked.find(q=>q.id==='sector4'),orion:linked.find(q=>q.id==='sector4'),extension:ring[0],salutestudy:disciplines[1].courses[0]}[name]
@@ -94,7 +98,7 @@ function put(leaf:Leaf,act:string){
  const slow=leaf.later;if(slow)setTimeout(()=>{if(mine===turn)slow().then(svg=>{const at=paper?.querySelector('.drawn');if(svg&&at&&mine===turn){at.innerHTML=svg;at.classList.add('ridden')}}).catch(()=>{})},280)
 }
 ui.addEventListener('laid',e=>{
- if(!['comp','train','archive'].includes(app.screen))return
+ if(!['comp','train','archive','field'].includes(app.screen))return
  const at=(e as CustomEvent<HTMLElement>).detail,act=at.dataset?.act??'',leaf=leafOf(app.screen,act,at)
  if(leaf)put(leaf,act)
  // Nothing on this page has a leaf under the plate: take the first line that has.
