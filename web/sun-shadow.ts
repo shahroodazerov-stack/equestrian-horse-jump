@@ -138,6 +138,9 @@ export const paneFrom=64
 export const openings={wide:1.7,gap:1.5,below:.30,above:.62,soft:.045}
 export const paneRadius=(lamp:number,share=0)=>paneFrom+Math.min(.95,lamp)+Math.round(32*share)
 export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4]){
+ // What the ride adds to the same chunk goes in first. Added while the pane is in,
+ // it was taken out together with the pane, and no ride after the barn had a ground.
+ shareSun()
  const search=low?8:16,taps=low?14:36
  const chunk=T.ShaderChunk.shadowmap_pars_fragment,head='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
  const at=chunk.indexOf(head)
