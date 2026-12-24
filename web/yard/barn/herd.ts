@@ -55,7 +55,8 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   const set=(m:readonly [number,number,number])=>{speed=m[0];turn=m[1];return m[2]},onto=(h:number,rate=1.6)=>{const e=wrap(h-r.heading);turn=e*rate;return abs(e)},on=s.doing
   if(on==='graze'){
    // Two or three mouthfuls in one place, a step, and on.
-   s.next-=dt;if(s.next<0){s.next=2.6+4.6*q();s.step=.42+.30*q();s.side=q()<.5?1:-1;s.hope=(q()-.5)*.5}
+   s.next-=dt;if(s.next<0&&w.others().some(o=>o.g.dam===g.id&&o.s.doing==='drink'))s.next=.8      // she stands still while the foal drinks
+   if(s.next<0){s.next=2.6+4.6*q();s.step=.42+.30*q();s.side=q()<.5?1:-1;s.hope=(q()-.5)*.5}
    if(s.step>0){speed=.42*k;turn=s.hope*.35;s.step-=r.speed*dt;if(s.step<=0)s.step=0}
    // A horse with the rain in its face turns round.
    if(w.wet>.3&&r.speed===0){const e=wrap(w.wind-r.heading);if(abs(e)>.5&&q()<dt*.5)s.step=.7;if(s.step>0)turn=clip(e,-.6,.6)}
