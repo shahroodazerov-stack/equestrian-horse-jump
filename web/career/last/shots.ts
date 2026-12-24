@@ -55,7 +55,7 @@ export function setOf(c:Course,side:Side):Set{
  const on=(w:Way,d:number,up=1.5):At=>{const p=beside(w.from,w.yaw,d,0);return [p[0],up,-p[1]]}
  const out:Way={from:[entryOf(c),-52.5],yaw:PI},horse=[-1.2,.3,1.4].map(a=>eyeAt(slot,a,0,1.5))
  const alone=best(c,list(slot,[17,20,14,23,12,26],[-6,6,-9,9,-3,3,-12,12,-16,16],[1.8,2.4,3.2,4.4,6],(a,l,u)=>.10*abs(a-17)+.05*abs(abs(l)-6)+.35*(u-1.8)),horse,.6,[-3.2,-1.6,0,1.6,3.2].flatMap(k=>[eyeAt(slot,.2,k,.4),eyeAt(slot,.2,k,1.6)]))
- const face=best(c,list(slot,[3.7,3.3,4.1,2.9],[-1.9,-1.5,-2.3,-2.7,-1.1],[1.55,1.75,2.05],(a,l)=>abs(a-3.7)+abs(l+1.9)),[eyeAt(slot,1.5,.2,1.6)],.05)
+ const face=best(c,list(slot,[3.7,3.3,4.1,2.9,2.6],[-1.9,-1.5,-2.3,-2.7,-1.1,-.6,0],[1.55,1.75,2.05,2.4],(a,l)=>abs(a-3.7)+abs(l+1.9)),[eyeAt(slot,1.5,.2,1.6)],.05)
  const saddle=best(c,list(slot,[3.6,4.6,2.6,5.6,1.6,6.6],[6.2,5.4,7,4.8,8,4.2],[1.6,1.95,2.5,3.2],(a,l,u)=>.3*abs(a-3.6)+.3*abs(l-6.2)+(u-1.6)),[...horse,eyeAt(slot,0,1,1.3)],.15)
  const rug=best(c,list(slot,[-1.9,-1.2,-2.7,-.4,.5,1.4],[5.4,4.8,6.2,4.2,7.2],[1.6,1.9,2.4],(a,l,u)=>.4*abs(a+1.9)+.3*abs(l-5.4)+(u-1.6)),horse,.15)
  // The lens there has to see all of it. If it cannot, they walk somewhere else.
