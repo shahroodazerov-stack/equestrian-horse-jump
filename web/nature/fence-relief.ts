@@ -53,7 +53,7 @@ export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,
   const n=g.map((row,j)=>row.map((_,i)=>{const a=g[j][min(nu,i+1)],c=g[j][max(0,i-1)],d=g[min(nv,j+1)][i],e=g[max(0,j-1)][i],x=[a.X-c.X,a.Y-c.Y,a.Z-c.Z],y=[d.X-e.X,d.Y-e.Y,d.Z-e.Z],m=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],s=hypot(...m);return (s<1e-7?[0,.7071,.7071]:m.map(q=>q/s)) as P}))
   // Light that reaches a groove: how much stands higher around it.
   const lit=g.map((row,j)=>row.map((p,i)=>{let s=0,c=0;for(const [a,d] of [[1,0],[-1,0],[0,1],[0,-1],[2,1],[-2,1],[2,-1],[-2,-1],[0,2]]){const q=g[j+d]?.[i+a];if(q){s+=max(0,q.Z-p.Z-.004);c++}}return 1-min(.80,s/(c||1)/.036*(low?.15:.95))}))
-  const colour=(i:number,j:number):C=>{const p=g[j][i],o=p.o,L=lit[j][i],grain=.90+.16*bump(3.3,p.X*2.1,p.Y*19);if(!o.l||p.edge<.25){const c=mix([.135,.090,.055],mix(dim(ground,.20),ground,ease(-.01,.085,p.off+.015*bump(4,p.X*7,p.Y*9))),ease(.2,.75,p.edge));return dim(c,L*grain)}
+  const colour=(i:number,j:number):C=>{const p=g[j][i],o=p.o,L=lit[j][i],grain=.90+.16*bump(3.3,p.X*2.1,p.Y*19);if(!o.l||p.edge<.25){const c=mix([.135,.090,.055],mix(dim(ground,fine_?.34:.20),ground,ease(-.01,fine_?.045:.085,p.off+.015*bump(4,p.X*7,p.Y*9))),ease(.2,.75,p.edge));return dim(c,L*grain)}
    const c=typeof o.l.c==='function'?o.l.c(o.t,o.q,p.lx,p.ly):o.l.c;return dim(c,L*grain*(1-.58*ease(.74,.98,o.q)))}
   const C_=g.map((row,j)=>row.map((_,i)=>colour(i,j)))
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const q=[[j,i],[j,i+1],[j+1,i+1],[j+1,i]] as const,[a,c]=[abs(g[j][i].Z-g[j+1][i+1].Z),abs(g[j][i+1].Z-g[j+1][i].Z)]
@@ -77,7 +77,7 @@ const fox=(c:C,pale:C):Figure=>{const coat=(t:number,q:number,x:number,y:number)
   {p:[[.80,.05,.070],[1.02,-.07,.100],[.88,-.190,.125],[.48,-.200,.140],[.08,-.190,.135],[-.26,-.200,.090],[-.46,-.215,.022]],c:(t,q,x,y)=>t>.70+.04*sin(y*60)?pale:mix(fur(c,1.3)(t,q,x,y),sock,.25+.2*sin(t*9)),out:.13,on:.12}]}}
 // A hound at full cry. Lying down it was a brown patch from ten metres; stretched out it is a hound from a hundred. Black saddle, tan head and
 // thighs, white legs, white blaze and white tip, each with an edge as clear as a brush would paint it.
-const hound=(c:C,pale:C,step:number):Figure=>{const white=(t:number,q:number,x:number,y:number):C=>fur(pale,.5)(t,q,x,y),tan=(t:number,q:number,x:number,y:number):C=>fur(c,.7)(t,q,x,y),coat=(t:number,q:number,x:number,y:number):C=>y<-.045-.07*(x+.1)+.012*sin(x*31)?pale:x>-.20+.02*sin(y*40)&&x<.21+.03*sin(y*33)&&y>-.015+.02*sin(x*17)?dim([.045,.035,.030],.9+.5*q):x<-.13&&y<.05-.5*(x+.2)?white(t,q,x,y):tan(t,q,x,y),leg=(from:number)=>(t:number,q:number,x:number,y:number):C=>t>from?pale:tan(t,q,x,y),g=.03*step
+const hound=(c:C,pale:C,step:number):Figure=>{const white=(t:number,q:number,x:number,y:number):C=>fur(pale,.5)(t,q,x,y),tan=(t:number,q:number,x:number,y:number):C=>fur(c,.7)(t,q,x,y),coat=(t:number,q:number,x:number,y:number):C=>y<-.045-.07*(x+.1)+.012*sin(x*31)?pale:x>-.20+.02*sin(y*40)&&x<.21+.03*sin(y*33)&&y>-.015+.02*sin(x*17)?dim([.062,.048,.040],.9+.6*q):x<-.13&&y<.05-.5*(x+.2)?white(t,q,x,y):tan(t,q,x,y),leg=(from:number)=>(t:number,q:number,x:number,y:number):C=>t>from?pale:tan(t,q,x,y),g=.03*step
  return {wide:1.62,keen:9,limbs:[
   {p:[[.24,-.02,.060],[.36,-.10-g,.044],[.47,-.10-g,.031],[.58,-.185,.027],[.65,-.195,.024]],c:dim(pale,.70),out:.05,on:.0},{p:[[-.22,-.04,.060],[-.36,-.13-g,.038],[-.49,-.175,.029],[-.58,-.165,.027]],c:dim(pale,.70),out:.05,on:.0},
   {p:[[.30,.075,.028],[.42,.135,.025],[.53,.205,.020],[.60,.245,.012]],c:(t,q,x,y)=>t>.62?pale:tan(t,q,x,y),out:.05,on:.03},
@@ -121,7 +121,7 @@ function big(k:number,[a,b]:readonly [number,number],l:readonly Limb[]):readonly
 export type Kind='fox'|'hound'|'seal'
 export const beast=(kind:Kind,c:C,c2:C,ground?:C)=>(b:Bench)=>{
  const s=b.g.num%2?1:-1,one=kind==='fox'?fox(c,c2):kind==='hound'?hound(c,c2,1):seal(c,[.075,.070,.064]),two=kind==='seal'?seal(c2,[.13,.12,.10]):one
- carved(b,b.slim?[{f:one,x:0,flip:s,size:kind==='hound'?1.02:.68}]:kind==='hound'?[{f:one,x:-1.60,flip:s,size:1.04,y:.004},{f:hound(c,c2,-1),x:-.03,flip:s,size:.98,y:-.018},{f:hound(c,c2,.2),x:1.52,flip:s,size:1.01,y:.0}]:kind==='seal'?[{f:one,x:-s*1.08,flip:s,size:.98},{f:two,x:s*1.52,flip:-s,size:.64,y:-.09}]:[{f:one,x:-s*1.02,flip:s,size:.98},{f:two,x:s*.93,flip:s,size:.54,y:-.045},{f:two,x:s*1.97,flip:-s,size:.44,y:-.075}],ground)
+ carved(b,b.slim?[{f:one,x:0,flip:s,size:kind==='hound'?1.02:.68}]:kind==='hound'?[{f:one,x:-1.60,flip:s,size:1.04,y:.004},{f:hound(c,c2,-1),x:-.03,flip:s,size:.98,y:-.018},{f:hound(c,c2,.2),x:1.52,flip:s,size:1.01,y:.0}]:kind==='seal'?[{f:one,x:-s*1.08,flip:s,size:.98},{f:two,x:s*1.52,flip:-s,size:.64,y:-.09}]:[{f:one,x:-s*1.02,flip:s,size:.98},{f:two,x:s*.93,flip:s,size:.54,y:-.045},{f:two,x:s*1.97,flip:-s,size:.44,y:-.075}],ground??(kind==='hound'?[.54,.37,.165]:undefined))
 }
 export const crocodile=(c:C,pale:C)=>(b:Bench)=>carved(b,[{f:caiman(c,pale),x:0,flip:b.g.num%2?1:-1,size:b.slim?.4:1}],[.36,.23,.12])
 export const kois=(red:C,white:C)=>(b:Bench)=>carved(b,b.slim?[{f:koi(red,white,3),x:0,size:.72}]:[{f:koi(red,white,3),x:-1.18},{f:koi(red,white,7),x:1.20,flip:-1}],[.055,.085,.105])
