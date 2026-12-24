@@ -72,6 +72,8 @@ export type Options={seed:number,level:Level,seasons:number,team?:string,name?:s
  careful?:boolean,
  // false: never rides at home for a reason.
  trains?:boolean,
+ // false: nobody's horse but your own, whoever rings.
+ owners?:boolean,
  // How much of every show is ridden. All of it if you say nothing.
  much?:Much,on?:On}
 
@@ -213,7 +215,7 @@ export function play(o:Options){
   b.poor(c,d)
   if(y.offer)d.answer(true)
   // Takes every horse that is sent, and buys one that it can pay from what is left over.
-  if(y.call){d.call(!('sale' in y.call)||y.horses.find(h=>h.id===(y.call as {sale:number}).sale)!.call!.price!<c.cash*.7&&K.housed(y)<K.boxes(y));if(plan?.season===season)plan=P.crew(c,plan)}
+  if(y.call){d.call(o.owners!==false&&(!('sale' in y.call)||y.horses.find(h=>h.id===(y.call as {sale:number}).sale)!.call!.price!<c.cash*.7&&K.housed(y)<K.boxes(y)));if(plan?.season===season)plan=P.crew(c,plan)}
   // --- Which show -----------------------------------------------------------
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.
