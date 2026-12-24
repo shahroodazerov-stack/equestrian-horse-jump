@@ -52,7 +52,7 @@ async function found(p){
    await hub(p);await act(p,'stable');await act(p,'yard-week');assert.equal(await at(p),'week-turn','The sheet of a horse that is away');await plate(p,'The week of a horse that is away')
    for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
    await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
-   await act(p,'c-list');await act(p,'c-scratch');await act(p,'c-scratch')
+   await act(p,'before-list');await act(p,'c-scratch');await act(p,'c-scratch')
    for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act(p,'c-skip')
    await act(p,'c-leave')
   }
@@ -351,8 +351,8 @@ try{
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),9,'All that one can do, as a list')
-  assert.match(await p.locator('[data-act=first-class]').innerText(),/London, 1\.10 m/)
+  assert.equal(await p.locator('.home nav button').count(),10,'All that one can do, as a list, and the settings')
+  assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
   console.log('Lesson: eight clear rounds on the marks')
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'before-ride')
@@ -365,7 +365,7 @@ try{
   const cfg=v=>p.evaluate(v=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');localStorage.setItem('athens-04',JSON.stringify({...c,hud:v}))},v)
   for(const [v,strap,name] of [[1,true,false],[2,false,false],[0,true,true]]){
    await cfg(v);await p.reload();await p.waitForSelector('.home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'before-ride')
-   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
+   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud:not(.coming)'))
    assert.equal(await p.locator('#clock').isVisible(),strap);assert.equal(await p.locator('.who').isVisible(),name)
   }
   // Photo mode from the pause menu, with the picture handed over as a file.
