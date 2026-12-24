@@ -1420,7 +1420,9 @@ void helped(horse::Aids&a,float wanted){
  }
  if(turns()&&turn>.03f){
   a.hand[out]=max(a.hand[out],.034f*turn);a.hand[in]=max(a.hand[in],.018f*turn);
-  const float q=gone(in);if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*.62f*turn*45*r/.13f);
+  // The inner leg gives back what the turn takes, and no more: the pace stays with the rider.
+  const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,0,.6f)*(1-.8f*max(w.hand[0],w.hand[1]));
+  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
  }
 }
 // The word for the other lead: weight, and the outer leg behind the girth.
@@ -1711,7 +1713,9 @@ void canter(const Gate*g,float runway,float align){
   // Up there no help replaces the eye of a rider: at 1.55 m less than half of it is left.
   const float up=1-tune.eyeHigh*ease(1.15f,1.55f,g->h),most=max(s.mode==2&&s.down<=0?tune.fieldEye:tune.eyeOff,std::array<float,3>{0,tune.eyeLittle,tune.eyeFull}[s.down>0?0:eyeLevel()]*up);
   // Between two parts of one fence nobody has time to say much. There he looks for himself.
-  const float own=g->part>=2&&w.jumped+w.strides<4?tune.eyeWithin*(.7f+.6f*w.t.scope):0;
+  const float within=g->part>=2&&w.jumped+w.strides<4?tune.eyeWithin*(.7f+.6f*w.t.scope):0;
+  // A horse in balance, who is not held and trusts the hand, looks for his own stride. One who is run off his feet does not.
+  const float own=max(within,w.carried&&s.mode!=2?tune.eyeOwn*ease(.60f,.88f,s.balance)*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-max(most,own),max(most,own));

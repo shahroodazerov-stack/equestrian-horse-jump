@@ -117,6 +117,8 @@ X(eyeOff,       .012f, "share", "the horse helps more by himself") \
 X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \
 X(eyeFull,      .09f,  "share", "the full help with the distance does more") \
 X(eyeHigh,      .50f,  "share", "the help with the distance does less at high fences") \
+X(eyeOwn,       .03f,  "share", "a horse in balance finds more of the distance by himself") \
+X(legKeeps,     .10f,  "share", "with the help for turns the horse goes through them with more pace") \
 X(eyeWithin,    .05f,  "share", "the horse finds the second part of a double by himself") \
 X(poiseCarried, .24f,  "share", "he carries himself on a hind leg that steps under") \
 X(leftFree,     .035f, "m",     "a rider a little behind costs nothing") \

@@ -81,7 +81,7 @@ export class Rider{
  told?:(i:number)=>number|undefined
  private body?:Hands;private fingers?:Keys;private own:Dice
  // From version 26 on he sits on a horse that his aids push on.
- version=25;private bends=0;private man?:Horseman;private wish={turn:0,speed:6,gather:.4,still:false}
+ version=25;private bends=0;private man?:Horseman;private idea={turn:0,speed:6,gather:.4,still:false}
  constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
   this.walk=walk(c);this.r=dice('rider',skill.name,c.id,seed)
   this.own=dice('body',skill.name,c.id,seed)
@@ -155,8 +155,8 @@ export class Rider{
   if(this.man){
    if(tick-this.decided>=skill.think*60){this.decided=tick;this.think(s,o,q)}
    const path=this.way?.path??w.path
-   this.wish.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift)
-   this.man.ride(s,m,this.wish,o)
+   this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift)
+   this.man.ride(s,m,this.idea,o)
    return m
   }
   // He makes up his mind a few times a second, and hands and legs take a moment.
@@ -188,7 +188,7 @@ export class Rider{
    const ground=q.gap-5.5,n=this.told?.(q.i)??Math.max(1,Math.round(ground/3.45+.4))
    speed=clip(ground/(n-.4)*rate,5,7.4)
   }
-  this.wish={...this.wish,speed,gather,still:still||this.skip==='leg'&&strides>=0&&strides<1.35}
+  this.idea={...this.idea,speed,gather,still:still||this.skip==='leg'&&strides>=0&&strides<1.35}
  }
  // Leg, hand and stride. Everything about the canter.
  private canter(s:Float32Array,o:Float32Array,q:Stop){
