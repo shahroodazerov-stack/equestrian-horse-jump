@@ -21,8 +21,8 @@ export const halvard:Texts={
    {say:'He looked good.',reply:['Good. Thanks.']}]},
   {lines:['{Pos} today, and {inwas} he won. What did you see?'],answers:[
    {say:'He’s {years} now and he’s got slower.',reply:['My wife says that too. You’ll listen when I say it about yours?']},
-   {say:'He had a bad day.',reply:['Maybe. Do you want a coffee?']}]},
-  {lines:['Watch Nattergal trot up, will you? Is he short in front?'],answers:[
+   {say:'He had a bad day.',reply:['Maybe. Coffee?']}]},
+  {lines:['Watch Nattergal trot up for me. Is he short in front?'],answers:[
    {say:'A bit. He’s {years}.',reply:['I see it as well, thanks.']},
    {say:'No, he looks fine.',reply:['Okay. I’ll keep looking.']}]}],
  told:[

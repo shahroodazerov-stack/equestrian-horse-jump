@@ -131,13 +131,17 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
 // each unit of depth. The filter is taken out again when the room closes, so
 // that no shader of the ride carries it.
 export const paneFrom=64
-export function windowShade(low:boolean){
+// The sun itself comes through a row of openings in the long wall and falls on
+// what stands in the aisle in patches. `share` is how much of the light is sun: 0
+// on a grey day, when the window only is wide and soft. It travels in the shadow
+// radius as well, in whole thirty-seconds. The row hangs on the target of the light.
+export const openings={wide:1.7,gap:1.5,below:.30,above:.62,soft:.045}
+export const paneRadius=(lamp:number,share=0)=>paneFrom+Math.min(.95,lamp)+Math.round(32*share)
+export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4]){
  const search=low?8:16,taps=low?14:36
  const chunk=T.ShaderChunk.shadowmap_pars_fragment,head='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
  const at=chunk.indexOf(head)
  if(at<0)throw Error('Unexpected shadow filter')
- const seen='if ( frustumTest ) {',inside=chunk.indexOf(seen,at)
- if(inside<0)throw Error('Unexpected shadow filter')
  T.ShaderChunk.shadowmap_pars_fragment=chunk.slice(0,at)+`
   float paneShade(sampler2D map,vec2 size,float lamp,vec3 at){
    float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
@@ -156,8 +160,18 @@ export function windowShade(low:boolean){
    }
    return lit/${taps}.;
   }
- `+chunk.slice(at,inside+seen.length)+`
-  if(shadowRadius>${paneFrom}.)return mix(1.,paneShade(shadowMap,shadowMapSize,shadowRadius-${paneFrom}.,shadowCoord.xyz),shadowIntensity);
- `+chunk.slice(inside+seen.length)
+  float openRow(vec2 at){
+   vec2 m=(at-.5)*vec2(${(2*half[0]).toFixed(2)},${(2*half[1]).toFixed(2)});const float each=${(openings.wide+openings.gap).toFixed(2)},e=${openings.soft.toFixed(3)};
+   float x=abs(m.x-each*floor(m.x/each+.5));
+   return smoothstep(-e,e,${(openings.wide/2).toFixed(3)}-x)*smoothstep(-e,e,m.y+${openings.below.toFixed(2)})*smoothstep(-e,e,${openings.above.toFixed(2)}-m.y);
+  }
+ `+chunk.slice(at,at+head.length)+`
+  if(shadowRadius>${paneFrom}.){
+   vec3 in_=shadowCoord.xyz/shadowCoord.w;in_.z+=shadowBias;float lamp_=fract(shadowRadius),share_=floor(shadowRadius-${paneFrom}.)/32.;
+   float shade_=share_>0.?mix(1.,openRow(in_.xy),share_):1.;
+   if(shade_>.004&&all(greaterThanEqual(in_.xy,vec2(0.)))&&all(lessThanEqual(in_,vec3(1.))))shade_*=paneShade(shadowMap,shadowMapSize,lamp_,in_);
+   return mix(1.,shade_,shadowIntensity);
+  }
+ `+chunk.slice(at+head.length)
  return ()=>{T.ShaderChunk.shadowmap_pars_fragment=chunk}
 }

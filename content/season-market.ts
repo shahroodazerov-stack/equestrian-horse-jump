@@ -55,7 +55,7 @@ export const seen:Record<Quality,[Say,Say]>={
  power:[{en:'Plenty of room over all three.',de:'Viel Luft über allen dreien.'},{en:'It had to work for the oxer.',de:'Für den Oxer musste es sich anstrengen.'}],
  care:[{en:'It pulls its legs up every time.',de:'Die Beine zieht es jedes Mal hoch.'},{en:'It touches, and it doesn’t learn from it.',de:'Es schlägt an, und es stört sich nicht daran.'}],
  courage:[{en:'It pulled you to the next fence.',de:'Es hat dich zum nächsten Sprung gezogen.'},{en:'It looks before it goes.',de:'Es guckt, bevor es geht.'}],
- temper:[{en:'It gets quicker with every fence.',de:'Es wird mit jedem Sprung schneller.'},{en:'Quiet from the first fence to the last.',de:'Ruhig vom ersten bis zum letzten Sprung.'}],
+ temper:[{en:'It gets quicker from fence to fence.',de:'Es wird mit jedem Sprung schneller.'},{en:'Quiet from the first fence to the last.',de:'Ruhig vom ersten bis zum letzten Sprung.'}],
  stamina:[{en:'It isn’t blowing at all.',de:'Es schnauft nicht einmal.'},{en:'Three fences, and it is blowing.',de:'Drei Sprünge, und es schnauft.'}],
  stride:[{en:'A big canter, you will have to shorten it often.',de:'Großer Galopp. Den musst du oft verkürzen.'},{en:'A short canter, long distances will cost you.',de:'Kurzer Galopp. Weite Distanzen werden dich etwas kosten.'}]}
 export const nothingSeen:Say={en:'Normal. I can’t tell you more after three fences.',de:'Normal. Mehr kann ich nach drei Sprüngen nicht sagen.'}

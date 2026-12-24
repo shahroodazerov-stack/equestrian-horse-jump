@@ -33,13 +33,19 @@ const stands={
  turns:{x:-.04,back:1.56,turn:2.52}     // the tail to you and the head in the corner
 }
 // What the horse does from the moment the yard door creaks. Seconds since then.
-export function greeting(b:Box,m:Manner,you:T.Vector3,t:number):Wish{
+// After a hard weekend (`tired`, 0 to 1) all of it is slower and lower.
+export function greeting(b:Box,m:Manner,you:T.Vector3,t:number,tired=0):Wish{
+ const w=greets(b,m,you,t*(1-.45*tired));if(!tired)return w
+ return {...w,level:mix(w.level??0,-.52,.85*tired),near:(w.near??0)*(1-.62*tired),heed:(w.heed??0)*(1-.45*tired),doze:Math.max(w.doze??0,.62*tired),hark:tired>.5?[w.hark?.[0],undefined]:w.hark,flare:(w.flare??0)*(1-.6*tired)}
+}
+function greets(b:Box,m:Manner,you:T.Vector3,t:number):Wish{
  const quick=mix(1.5,.8,m.lively)*{comes:.75,looks:1.1,waits:1.5,turns:1.7}[m.door],u=ease((t-.5*quick)/(1.6*quick)),at=stands[m.door],place=b.at(at.x,0,-at.back),heading=b.heading+at.turn
  // At first it looks at the back wall and one ear knows already.
  const wall=b.at(-1.1,1.1,-1.9),smell=.5*ease((t-1.8)/.8)*(1-ease((t-3.4)/1.2))
  if(m.door==='comes')
   // The nose comes over the door and on towards you, both ears in front of it.
-  return {place,heading,look:wall.lerp(you,u),heed:.70,level:mix(-.35,mix(.02,.30,m.lively),u),reach:b.at(-.06+.02*Math.sin(t*.7),1.52+.03*Math.sin(t*.9),1.04),near:.92*u,hark:u<.4?[you,undefined]:[you,you],flare:smell}
+  // It takes in who that is with the nose far out, and then stands and looks.
+  return {place,heading:heading+.08*u,look:wall.lerp(you,u),heed:.66,level:mix(-.35,mix(.20,.34,m.lively),u),reach:b.at(.04+.02*Math.sin(t*.7),1.50+.03*Math.sin(t*.9),.98),near:mix(.52,.86,2*smell)*u,hark:u<.4?[you,undefined]:[you,you],flare:smell}
  if(m.door==='looks')
   // The head goes up behind the door. It has seen you, and that will do.
   return {place,heading,look:wall.lerp(you,u),heed:.62,level:mix(-.40,mix(.15,.50,m.lively),u),reach:b.at(.2,1.5,.3),near:0,hark:[you,u>.7?you:undefined],flare:smell}

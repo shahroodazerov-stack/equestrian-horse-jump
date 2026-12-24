@@ -40,6 +40,19 @@ const play=async(said:Said[],from:number,to:number,speaker=new Speaker(shelf,des
  made.length=0;missing.add('Two.');await play(said,0,900);assert.equal(made.length,1,'what is not recorded is read');missing.clear()
  // The recording comes too late: its moment has gone.
  made.length=0;slow=true;await play([say(240,'Late.')],0,700);assert.equal(made.length,0);slow=false
+ // A slow computer: a rail that is ready within half a second is still called, also
+ // between two pictures, and after that it is only read. A remark may take longer.
+ for(const [group,ticks,n] of [['rail',40,1],['rail',80,0],['run',80,1],['run',130,0]] as const){
+  let ready=(_:AudioBuffer)=>{};made.length=0;const lazy=new Speaker({find:shelf.find,read:()=>new Promise<AudioBuffer>(f=>{ready=f})},desk),s=say(240,'Down.',{group})
+  lazy.step([s],240);await null;lazy.step([s],240+ticks);ready(buffer);for(let i=0;i<9;i++)await null
+  assert.equal(made.length,n,`${group} after ${ticks} ticks`)
+  if(n){lazy.stop();const t=say(400,'Next.',{group});made.length=0;lazy.step([t],400);await null;lazy.stop();ready(buffer);for(let i=0;i<9;i++)await null;assert.equal(made.length,0,'nobody begins during a pause')}
+ }
+ // A remark lets the other one finish the last word. A rail does not.
+ for(const [group,n] of [['run',1],['rail',2]] as const){
+  made.length=0;const one=say(240,'And that is that.'),two=say(440,'Down.',{group}),speaker=await play([one,two],0,452);assert.equal(made.length,n,group)
+  await play([one,two],452,520,speaker);assert.equal(made.length,2)
+ }
 }
 // A sentence of three recordings: one after the other, and all of them stop at once.
 {
