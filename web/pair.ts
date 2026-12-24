@@ -582,7 +582,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway,touch)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail),stride)
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81),stride)
   sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
@@ -590,7 +590,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
 }
 function ease(x:number){return x*x*(3-2*x)}
 // How he carries his tail by habit, under what he feels.
-function carriedTail(mood:Readonly<Mood>,own:number){return own?{swish:mood.swish,flag:Math.max(mood.flag,own*(1-mood.clamp)),clamp:Math.max(mood.clamp,-own*(1-mood.flag))}:mood}
+// In a turn it weighs a third more and hangs outwards by as much as he leans in, 19 degrees at a
+// tight one. A tail that is carried high all the same stood out sideways like a flag in the wind, with its
+// ends above the dock (99 degrees out, 23 now): there the weight takes it down, and the bend of the back does not throw it.
+function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number){
+ const heavy=bend?ease(clip(Math.abs(pull)/.28)):0;if(!own&&!heavy)return mood
+ return {swish:mood.swish+.55*heavy*bend,flag:(1-.75*heavy)*(own?Math.max(mood.flag,own*(1-mood.clamp)):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
+}
 // The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
 function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){
  const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(share*roll,share*yaw,share*tilt)),o=V(-.02,1.46,0)
