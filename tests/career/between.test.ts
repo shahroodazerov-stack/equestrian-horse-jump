@@ -40,6 +40,8 @@ function brings(key:string,facts:Fact[],from:number){
  ok.fail(key+' is never said')
 }
 for(const w of riders){brings(w+'.gap.you',met(w,20,.2),at(1,20));brings(w+'.gap.they',met(w,20,-.2),at(1,20));brings(w+'.long',[...met(w,20,1.2),...met(w,20,1.4,5)],at(5,20));brings(w+'.away',met(w,3,.2),at(1,30))}
+// She lives next door and rides the same small classes, so only the first days are without her.
+brings('luana.none',[{k:'trade',at:at(1,3),what:'bought',h:1}],at(1,3))
 for(const [scene,who,n,key] of [['askme','halvard',0,'true'],['askme','halvard',1,'kind'],['rein','luana',0,'rein'],['rein','luana',1,'bootlace']] as const)brings(who+'.'+key,[...met(who,20,1.2),{k:'said',at:at(1,20),scene,who,answer:n,take:0}],at(1,20))
 for(const n of [0,1])brings('valentin.'+(n?'hidden':'told'),[{k:'round',at:at(1,9),place:'rome',level:1,cls:'clock',tall:120,stage:0,h:1,fresh:90,end:1,faults:4,time:60,limit:70,stops:[{n:5,kind:'water'}]},...met('valentin',20,1.2),{k:'said',at:at(1,20),scene:'question',who:'valentin',answer:n,h:1},{k:'trade',at:at(1,21),what:'sold',h:1,price:3e4,to:'valentin'}],at(1,21))
 {const [r,q]=met('halvard',20,1.2);brings('halvard.retired',[r,q,{...r,at:at(1,21),end:6} as Fact],at(1,21));brings('halvard.fell',[...met('halvard',20,1.2),{...r,at:at(1,21),end:8,fell:{n:5,kind:'oxer'}} as Fact],at(1,21));brings('halvard.rested',[...met('halvard',20,1.2),{k:'home',at:at(1,22),rested:[1],open:'rome'}],at(1,22))

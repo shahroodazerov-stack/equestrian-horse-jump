@@ -4,6 +4,8 @@
 import type {RideEvent} from '../sim'
 import type {Run} from '../run'
 import {told,type Told} from './crowd-mood'
+import {near} from './crowd-near'
+import {presetOf} from '../view/presets'
 
 // The test pictures (tools/shoot) load this file without the menus of the game,
 // where the state of the app would not load. A study answers for itself.
@@ -25,3 +27,6 @@ const placeIn=(run:Run)=>(e:RideEvent)=>{
 }
 export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,at:placeIn(run)})
 told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}
+// How many of the public the present setting wants as figures. It may change while a venue stands.
+const crews={performance:0,balanced:200,cinematic:500}
+near.wanted=()=>game?.app.view?crews[presetOf(game.app.cfg.quality,!!game.app.view.software).name as keyof typeof crews]??500:500

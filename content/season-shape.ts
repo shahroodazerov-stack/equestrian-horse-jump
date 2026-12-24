@@ -9,11 +9,11 @@ export type ChapterId=typeof chapterIds[number]
 // Weeks of content/season-plan.ts. `shows` is how many the plan looks for.
 export type Chapter={id:ChapterId,from:number,to:number,shows:[number,number],name:Say,about:Say}
 export const chapters:readonly Chapter[]=[
- {id:'winter',from:3,to:12,shows:[2,3],name:{en:'Winter',de:'Winter'},about:{en:'Halls and southern sand. Small classes, no hurry.',de:'Hallen und Sand im Süden. Kleine Prüfungen, keine Eile.'}},
- {id:'spring',from:13,to:21,shows:[2,3],name:{en:'Spring',de:'Frühjahr'},about:{en:'The first grass. Find out what this horse can do this year.',de:'Das erste Gras. Herausfinden, was dieses Pferd in diesem Jahr kann.'}},
- {id:'summer',from:22,to:34,shows:[3,4],name:{en:'Summer',de:'Sommer'},about:{en:'The big grounds, outdoors, and long journeys. Leave room for rest.',de:'Die großen Plätze unter freiem Himmel und weite Wege. Pausen einplanen.'}},
- {id:'autumn',from:35,to:44,shows:[2,3],name:{en:'Autumn',de:'Herbst'},about:{en:'What still counts has to be ridden now.',de:'Was noch zählen soll, muss jetzt geritten werden.'}},
- {id:'final',from:45,to:49,shows:[1,1],name:{en:'The final',de:'Das Finale'},about:{en:'One last show, the biggest that takes you.',de:'Ein letztes Turnier, das größte, das dich nimmt.'}}]
+ {id:'winter',from:3,to:12,shows:[2,3],name:{en:'Winter',de:'Winter'},about:{en:'Indoor halls, and sand in the south. Small classes.',de:'Hallen, und Sand im Süden. Kleine Prüfungen.'}},
+ {id:'spring',from:13,to:21,shows:[2,3],name:{en:'Spring',de:'Frühjahr'},about:{en:'The first shows on grass.',de:'Die ersten Turniere auf Gras.'}},
+ {id:'summer',from:22,to:34,shows:[3,4],name:{en:'Summer',de:'Sommer'},about:{en:'The big outdoor shows. The journeys are long, so plan weeks at home.',de:'Die großen Turniere im Freien. Die Wege sind weit, also Wochen zu Hause einplanen.'}},
+ {id:'autumn',from:35,to:44,shows:[2,3],name:{en:'Autumn',de:'Herbst'},about:{en:'The last shows that count for the finals.',de:'Die letzten Turniere, die für die Finale zählen.'}},
+ {id:'final',from:45,to:49,shows:[1,1],name:{en:'The final',de:'Das Finale'},about:{en:'One show, the biggest you can enter.',de:'Ein Turnier, das größte, für das du nennen kannst.'}}]
 export const chapterAt=(week:number)=>chapters.find(q=>week>=q.from&&week<=q.to)??chapters[0]
 
 // Why a show stands in the plan. Every number in it was counted, not made up.
@@ -38,9 +38,9 @@ export function because(w:Why,q:Names,l:Lang):string{
   case 'tour':if(!w.have)return de?`Zählt für die ${tours[w.tour]}. Die besten ${count(w.need,l)} Ergebnisse kommen in die Wertung.`:`Counts for the ${tours[w.tour]}. The best ${count(w.need,l)} results are added up.`
    return de?`Zählt für die ${tours[w.tour]}. Bisher hast du ${some(w.have)} von ${count(w.need,l)} Ergebnissen.`:`Counts for the ${tours[w.tour]}. You have ${count(w.have,l)} of ${count(w.need,l)} results.`
   case 'team':return de?`Du reitest für die Mannschaft.`:`You ride for ${w.country}.`
-  case 'vow':return de?`Versprochen ist versprochen: ${up(w.to)} rechnet damit.`:`${up(w.to)} counts on it. You gave your word.`
-  case 'wish':return w.who==='federation'?de?'Darum hat der Verband gebeten.':'The federation has asked for this one.':w.who==='owner'?de?'Darum hat Philippa gebeten.':'Philippa has asked for this one.':de?`${w.firm} hat Gäste eingeladen, und du bist das Programm.`:`${w.firm} has invited guests, and you are the entertainment.`
-  case 'dream':return de?'Eine kleine Prüfung auf dem Platz, von dem du redest.':'A small class on the ground you talk about.'
+  case 'vow':return de?`${up(w.to)} hast du das versprochen.`:`You promised this one to ${up(w.to)}.`
+  case 'wish':return w.who==='federation'?de?'Darum hat der Verband gebeten.':'The federation has asked for this one.':w.who==='owner'?de?'Darum hat Philippa gebeten.':'Philippa has asked for this one.':de?`Darum hat ${w.firm} gebeten. Sie bringen Gäste mit.`:`${w.firm} asked for this one. They bring guests.`
+  case 'dream':return de?'Eine kleine Prüfung in Aachen.':'A small class in Aachen.'
   case 'again':return de?`Wassergraben in der Prüfung über ${high(w.tall,l)}. In ${q.place(w.at)} blieb ${q.horse(w.h)} davor stehen.`:`Open water in the ${high(w.tall,l)} class. ${q.horse(w.h)} stopped at it in ${q.place(w.at)}.`
   case 'water':return de?`Wassergraben bei ${high(w.tall,l)}. In ${q.place(w.then)} kommt er bei ${high(w.high,l)}.`:`Open water in a ${high(w.tall,l)} class. In ${q.place(w.then)} it comes at ${high(w.high,l)}.`
   case 'raise':return de?`Noch ${count(w.left,l)} gute ${w.left===1?'Runde':'Runden'}, dann ist ${q.horse(w.h)} so weit für ${high(w.tall,l)}.`:`${up(count(w.left,l))} good ${w.left===1?'round':'rounds'} and ${q.horse(w.h)} is ready for ${high(w.tall,l)}.`
@@ -48,11 +48,11 @@ export function because(w:Why,q:Names,l:Lang):string{
   case 'door':return de?`Dein erstes Turnier mit ${count(w.level,l)==='ein'?'einem Stern':count(w.level,l)+' Sternen'}.`:`Your first ${w.level}* show.`
   case 'surface':return de?`${w.sand?'Sand':'Gras'}. Darauf war ${q.horse(w.h)} in ${w.clear} von ${w.of} Prüfungen null, auf ${w.sand?'Gras':'Sand'} in ${w.clear2} von ${w.of2}.`:`${w.sand?'Sand':'Grass'}. ${q.horse(w.h)} was clear in ${w.clear} of ${w.of} classes on it, on ${w.sand?'grass':'sand'} in ${w.clear2} of ${w.of2}.`
   case 'back':return w.pos===1?de?'Hier hast du schon einmal gewonnen.':'You have won here before.':de?`Hier warst du schon einmal auf Platz ${count(w.pos,l)}.`:`You have been ${nth(w.pos)} here before.`
-  case 'near':if(w.km<30)return de?'Zu Hause. Der Lastwagen bleibt im Hof.':'At home. The lorry stays in the yard.';return de?`${w.km} Kilometer. Am Sonntagabend seid ihr wieder zu Hause.`:`${w.km} kilometres. Home again on Sunday night.`
-  case 'indoor':return de?'Halle. Kurze Wege, enge Wendungen, kein Wetter.':'Indoors. Short lines, tight turns, no weather.'
+  case 'near':if(w.km<30)return de?'Zu Hause, ohne Fahrt.':'At home, no journey.';return de?`Nur ${w.km} Kilometer weit.`:`Only ${w.km} km away.`
+  case 'indoor':return de?'Halle. Kurze Linien und enge Wendungen.':'Indoors. Short lines and tight turns.'
   case 'purse':return de?`${w.fee}\u00a0€ Nenngeld für alles, und zwölf Plätze verdienen.`:`€${w.fee} to enter everything, and twelve places are paid.`
-  case 'big':return de?`Das stärkste Feld, das dich in diesen Wochen nimmt.`:`The strongest field that will have you in these weeks.`
-  case 'country':return de?'Einmal im Jahr über richtiges Gelände.':'Once a year over real ground.'
+  case 'big':return de?`Das größte Turnier, für das du in diesen Wochen nennen kannst.`:`The biggest show you can enter in these weeks.`
+  case 'country':return de?'Gelände, einmal im Jahr.':'Cross-country, once a year.'
   case 'points':return de?`${w.n} Punkte für die Rangliste am Sonntag, wenn es ganz gut geht.`:`${w.n} ranking points on Sunday for the winner.`
  }
 }

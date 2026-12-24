@@ -11,8 +11,8 @@ import {six} from '../../../content/yard/stallions'
 import {places,showOf} from '../../../content/season-plan'
 import type {Career} from '../../career'
 import {wardrobe} from '../../wardrobe'
-import {moment,seasonOf,temper,tempers,type Life,type Moment} from '../life'
-import {again,greets,shows} from '../../../content/yard/words'
+import {moment,seasonOf,type Life,type Moment} from '../life'
+import {noteOn} from '../../../content/yard/box'
 import {mannerOf} from '../manner'
 import type {Manner} from '../hands'
 import {papersOf} from '../foal'
@@ -50,18 +50,8 @@ export type Born=Pick<Horse,'name'|'coat'|'face'|'legs'>
 export const bornWith=(h:Kept|undefined,at:Moment):Born|undefined=>{const l=h?.record?.life;if(!h||!sound(l)||!homebred(l))return;const {coat,face,legs}=wornBy(h,at);return {name:h.name,coat,face,legs}}
 export type Mood={manner:Manner,seed:number,lively:number}
 export function moodOf(l:Life,at:Moment):Mood{const manner=mannerOf(l,at);return {manner,seed:Math.abs(l.seed)%997,lively:manner.lively}}
-// What one sees from in front of a box. Two horses that behave alike get
-// different words, because the words go round in the order of the boxes, and a
-// week later the same horse is seen with other eyes.
-const strong=(l:Life)=>{const [k,v]=tempers.map(k=>[k,temper(l,k)-50] as const).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))[0];return Math.abs(v)<17?undefined:{key:k as string,up:v>0}}
-export function firstLine(all:Stalls,i:number,worked=false):string{
- const lives=all.list.slice(0,i+1).map(s=>s.away?undefined:lifeIn(s,all.at)),l=lives[i]!,n=all.list[i].horse.name,door=mannerOf(l,all.at).door
- if(worked)return again[door](n)
- const before=lives.slice(0,i).filter(q=>q&&mannerOf(q,all.at).door===door).length,lines=greets[door],seen=strong(l),beside=i&&lives[i-1]?strong(lives[i-1]!):undefined
- // The neighbour had this trait already: once is enough.
- const trait=seen&&!(beside?.key===seen.key&&beside.up===seen.up)?' '+shows[seen.key][+seen.up]():''
- return lines[(before+all.at+(all.list[0]?.seed??0))%lines.length](n)+trait
-}
+// What stands under the name: the note of the groom, if there is one.
+export const firstLine=(all:Stalls,i:number,_worked=false):string=>all.list[i].away?'':noteOn(lifeIn(all.list[i],all.at),all.at)
 // Whoever else stands in the yard: your own horses first, the next boxes before
 // the far ones. If there are too few, the other doors belong to somebody else.
 export type Beside={look:Horse,mood:Mood,body?:Readonly<Build>}

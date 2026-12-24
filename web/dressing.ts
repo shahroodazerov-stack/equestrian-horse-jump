@@ -1,7 +1,7 @@
 import {ropeOffset} from './banks'
 import {sow,potted} from './flora'
 import * as T from 'three'
-import {fordsOf,type Course,type Gate} from '../content/courses'
+import {fordsOf,suggested,type Course,type Gate} from '../content/courses'
 import {heightOn} from './wild-relief'
 import {waterAt} from '../content/country'
 import {biomes} from './wild-lands'
@@ -14,8 +14,9 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
  if(!g.k||g.alt)return
  const split=c.g.some(f=>f.num===g.num&&f.alt)
  const at=(x:number,z:number)=>heightOn(c,g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
- // Posts and tents keep to dry ground.
- const dry=(x:number,z:number)=>{if(!c.land)return true;const a=g.p[0]+x*g.d[1]-z*g.d[0],b=g.p[1]-x*g.d[0]-z*g.d[1];return heightOn(c,a,b)>(waterAt(c,a,b)??-99)+.12}
+ // Posts and tents keep to dry ground, and off the longer way of the fence behind this one.
+ const lane=c.land?suggested(c,true).filter(p=>Math.hypot(p[0]-g.p[0],p[1]-g.p[1])<42):[]
+ const dry=(x:number,z:number)=>{if(!c.land)return true;const a=g.p[0]+x*g.d[1]-z*g.d[0],b=g.p[1]-x*g.d[0]-z*g.d[1];return !lane.some(p=>Math.hypot(p[0]-a,p[1]-b)<4.2)&&heightOn(c,a,b)>(waterAt(c,a,b)??-99)+.12}
  const ink=c.land?biomes[c.land].canvas:0x0d52a0,linen=c.land?0xf3ecdc:0xfffcef
  const furniture=group(local)
  for(const side of [-1,1]){

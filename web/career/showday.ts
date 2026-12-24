@@ -5,7 +5,7 @@
 //
 //   scales(c,horses)     before K.arrive: the three choices, with their classes
 //   timetable(c)         the days and what each class gives to the next
-//   warmUp(c,h)          the ring and the goals, before K.enter of the first class
+//   warmUp(c,h)          the ring and the goals, before the first round of the day
 //   count(goals,…)       after every fence of the warm-up
 //   warmed(c,h,w,…)      when it is over
 //   mountFor(c,h)        the horse as it goes into the class
@@ -50,7 +50,7 @@ export type Warm={course:Course,goals:T.Goal[],say:{goal:string,why:string}[],da
 // Before the first class of a day, once for each horse. Nothing if it is done
 // already, or if the class is one that has no ring beside it.
 export function warmUp(c:K.Career,h:number,m?:Memory,l:Lang=T.tongue()):Warm|undefined{
- const o=here(c);if(!o||o.v.live)return
+ const o=here(c);if(!o||o.v.live?.me.length)return
  const {v,s,list}=o,y=c.state!,k=list[v.next],horse=y.horses.find(q=>q.id===h);if(!k||!horse||!K.fits(horse,k)||v.warm?.some(q=>q.day===k.day&&q.h===h)||v.done.some((d,i)=>d?.horse===h&&list[i].day===k.day))return
  const at=places[s.place],ring=W.ringOf(s,v.season,k);if(!ring||at.site===undefined)return
  const rounds=(m?.facts??[]).filter((f):f is Round=>f.k==='round'&&f.h===h),goals=W.goalsOf({ring,course:courseOf(s,v.season,k,0),tall:k.tall,mount:K.bodyOf(y,horse),rounds,city:p=>places[p]?.city??'',seed:Math.floor(dice(y.seed,'warm',v.season,s.id,k.day,h)()*1e9)})

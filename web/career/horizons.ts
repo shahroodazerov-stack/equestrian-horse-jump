@@ -44,9 +44,10 @@ function before(c:K.Career,m:Memory,l:Lang):Goal|undefined{
  }
  if(!gone.length)return {text:W.first({limit:Math.round(t.course.limit),of},l),need:Math.round(t.course.limit),unit:'s'}
  if((k.kind==='grandprix'||k.kind==='jumpoff'||k.kind==='bars')&&(!stage||k.kind==='bars')){const clear=gone.filter(q=>!q.r[stage][0]&&!q.r[stage][2]).length;return {text:W.clear({clear,gone:gone.length},l),have:clear,need:gone.length}}
- // Those before you as they stand now. Of them the best that you can reach: the rival
- // if they are within a tenth of your pace, or whoever is within three hundredths.
- const board=standings(k,gone.map((q):Row=>({...q,r:q.r.slice(0,stage+1)})),stage).filter(b=>b.place),time=(b:Standing)=>{const s=b.row.r[stage];return k.kind==='phases'?s?.[3]??s?.[1]:s?.[1]},mine=t.course.len*(k.kind==='phases'?.48:1)/speed(m),far=(b:Standing)=>mine/(time(b)||mine)-1,foe=board.find(b=>b.row.id===y.foe?.id)
+ // Those before you as they stand now. Of the first eight the best that you can reach:
+ // the rival if they are within a tenth of your pace, or whoever is within three
+ // hundredths, or the eighth. Nobody rides for twelfth place.
+ const board=standings(k,gone.map((q):Row=>({...q,r:q.r.slice(0,stage+1)})),stage).filter(b=>b.place&&b.place<9),time=(b:Standing)=>{const s=b.row.r[stage];return k.kind==='phases'?s?.[3]??s?.[1]:s?.[1]},mine=t.course.len*(k.kind==='phases'?.48:1)/speed(m),far=(b:Standing)=>mine/(time(b)||mine)-1,foe=board.find(b=>b.row.id===y.foe?.id)
  const who=foe&&far(foe)<.1?foe:board.find(b=>far(b)<.03)??board.at(-1);if(!who)return {text:W.first({limit:Math.round(t.course.limit),of},l)}
  return {text:W.beat({name:short(K.nameOf(y,who.row.id)),f:who.total,t:time(who)??0,place:who.place},l),need:time(who),unit:'s'}
 }
@@ -54,7 +55,7 @@ function before(c:K.Career,m:Memory,l:Lang):Goal|undefined{
 function after(c:K.Career,l:Lang):Goal|undefined{
  const y=c.state!,v=y.visit,s=K.visiting(c);if(!v||!s||v.live)return
  const i=v.done.reduce((n,d,j)=>d?j:n,-1),d=v.done[i],k=K.classes(s)[i];if(!d||!k||['nations','championship','bars'].includes(k.kind))return
- const board=standings(k,d.rows),at=board.findIndex(b=>!b.row.id),mine=board[at],next=mine.place===1?board[at+1]:board.slice(0,at).filter(b=>b.place&&b.place<mine.place).at(-1);if(!mine.place||!next?.place||next.place===mine.place)return
+ const board=standings(k,d.rows),at=board.findIndex(b=>!b.row.id),mine=board[at],next=mine.place===1?board[at+1]:board.slice(0,at).filter(b=>b.place&&b.place<mine.place).at(-1);if(!mine.place||!next?.place||next.place===mine.place||next.place>8)return
  const last=(b:Standing)=>{const q=b.row.r.at(-1)!;return k.kind==='phases'?q[3]??q[1]:q[1]},same=next.row.r.length===mine.row.r.length&&next.total===mine.total,gap=same?{s:Math.round(Math.abs(last(next)-last(mine))*100)/100}:next.row.r.length===mine.row.r.length?{f:Math.round(Math.abs(next.total-mine.total)*10)/10}:{f:Math.max(4,mine.row.r[0][0],next.row.r[0][0])}
  const o={name:short(K.nameOf(y,next.row.id)),...gap};return {text:mine.place===1?W.won(o,l):W.behind({...o,place:next.place},l),need:gap.s??gap.f,unit:gap.s===undefined?'faults':'s'}
 }
@@ -71,10 +72,11 @@ function weekend(c:K.Career,l:Lang):Goal|undefined{
   return {text:W.line({seats:q.seats,you:q.you,...(last&&last.id?{name:short(K.nameOf(y,last.id))}:{})},l),have:q.you,need:q.seats,unit:'place',line:{at:q.seats,you:q.you,...(q.in?out?{behind:near(c,out.id,out.best-own.best)}:{}:{ahead:near(c,last.id,own.best-last.best)})}}
  }
  if(!ridden)return
- // What the show has cost, and how it stands between you and the rival here.
+ // What the show has cost, once a good part of it is won, and how it stands between
+ // you and the rival here.
  const won=v.done.reduce((n,d)=>n+(d?.prize??0),0),cost=v.paid??0,f=y.foe,duel=f?v.done.reduce((n,d,i)=>{if(!d)return n;const b=standings(list[i],d.rows),a=b.find(q=>!q.row.id)!.place||99,e=b.find(q=>q.row.id===f.id);return e?[n[0]+Number(a<(e.place||99)),n[1]+Number((e.place||99)<a)]:n},[0,0]):[0,0]
  return nearest([
-  cost&&won<cost?{text:W.paid({won,cost},l),have:won,need:cost,unit:'€',z:won/cost}:undefined,
+  cost&&won<cost&&won>cost*.3?{text:W.paid({won,cost},l),have:won,need:cost,unit:'€',z:won/cost}:undefined,
   f&&duel[0]+duel[1]&&duel[0]<=duel[1]?{text:W.duel({name:short(K.nameOf(y,f.id)),you:duel[0],they:duel[1]},l),have:duel[0],need:duel[1]+1,z:duel[0]/(duel[1]+1)+.1}:undefined])
 }
 // At home: the next show that you have said you ride.

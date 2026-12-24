@@ -87,7 +87,7 @@ function slots({m,q,o,past,mine,n}:State,l:Lang):Record<string,string>{
 const idOf=(q:Result)=>'p.'+Math.floor(dice('podium',q.at,q.day??0,q.cls,q.tall,q.h)()*36**6).toString(36)
 export const chosen=(entry:string)=>entry.split(' ')[1]??''
 // The days that come often are the quiet ones.
-const often=['sunday','win','second','third','big'],soon=8
+const often=['sunday','win','second','third','big'],soon=6
 export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|undefined{
  const n=placeOf(q);if(n<1||n>3)return
  const s=state(m,q,o,heard),lines=standOf(lang).line,words=slots(s,lang),mine=keys(s)
@@ -101,11 +101,11 @@ export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|u
  // An entry from words that are no longer there is chosen again.
  if(found==='-'||found&&/^\w+\/\d+$/.test(found)&&heard[at].split(' ').length===2&&fits(found.split('/')[0],+found.split('/')[1]))return show(found)
  if(at>=0)heard.splice(at,1)
- const r=dice(o.seed,'podium',id),before=heard.filter(x=>x.startsWith('p.')).map(chosen),since=(t:string)=>before.includes(t)?before.length-before.lastIndexOf(t):Infinity
+ const r=dice(o.seed,'podium',id),before=heard.filter(x=>x.startsWith('p.')).map(chosen).filter(t=>t!=='-'),since=(t:string)=>before.includes(t)?before.length-before.lastIndexOf(t):Infinity
  let pick='-'
  for(const k of mine){
   if(often.includes(k)&&r()<.45)break
-  // What is particular is said once. A plain word may come back after a while.
+  // What is particular is said once. A plain word may come back after six others.
   const line=(lines[k]??[]).map((_,i)=>({i,t:k+'/'+i,z:r()})).filter(q=>fits(k,q.i)&&since(q.t)>(often.includes(k)?soon:1e6)).sort((a,b)=>since(b.t)===since(a.t)?a.z-b.z:since(b.t)-since(a.t))[0]
   if(line){pick=line.t;break}
  }

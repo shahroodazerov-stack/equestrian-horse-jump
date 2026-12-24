@@ -9,7 +9,7 @@ import {schooling,xc} from '../../content/courses'
 import {tracer} from '../../tools/shoot/trace'
 import {ridden} from '../../tools/shoot/scripted'
 
-const run=ridden({rider:'guided',land:203}),{course:c,s}=run,land=run.rec.events.filter(e=>e.type===H.Landing)
+const run=ridden({rider:'guided',land:203,before:true}),{course:c,s}=run,land=run.rec.events.filter(e=>e.type===H.Landing)
 const smooth=(t:number)=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)}
 const feel=(tick:number,course=c)=>{
  run.seek(tick);const l=land.filter(e=>e.tick<=tick).at(-1),landed=l?(tick-l.tick)/120:9,m=blank()
