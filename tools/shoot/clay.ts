@@ -72,9 +72,9 @@ function ride25(s:Float32Array){if(aid===undefined)return;const said={...quiet,.
 // The controls of the ride with one more aid in them, and what the core would make of it.
 function tapped(steps:typeof lives[0]['rec']['steps'],s:Float32Array){
  const q=o.tap as {tick:number,kind?:string,beat?:number}|undefined;if(!q)return steps
- const before=steps.filter(x=>x.tick<q.tick),was=before.at(-1)?.input??[0,0,0,0,0,0,0,0],now=[...was] as typeof steps[0]['input'];if(q.kind==='left')now[0]=-.5;else if(q.kind==='right')now[0]=.5;else now[5]=1
+ const before=steps.filter(x=>x.tick<q.tick),was=before.at(-1)?.input??[0,0,0,0,0,0,0,0],now=[...was] as typeof steps[0]['input'];if(q.kind==='left')now[0]=-.5;else if(q.kind==='right')now[0]=.5;else now[5]=8
  const t=s[0]-q.tick;if(t>=0&&(q.kind??'leg')==='leg'){s[Aid.Leg]=Math.max(0,1-t/60);s[Aid.Beat]=q.beat??0}
- return [...before,{tick:q.tick,input:now},{tick:q.tick+(q.kind==='leg'||!q.kind?1:40),input:was},...steps.filter(x=>x.tick>q.tick+40)] as typeof steps
+ return [...before,{tick:q.tick,input:now},{tick:q.tick+(q.kind==='leg'||!q.kind?1:40),input:was},...steps.filter(x=>x.tick>q.tick+40)].map(x=>({...x,input:x.input.map((v,i)=>i===6?0:v)})) as typeof steps // nobody helps him with the leg
 }
 let from_=live?moment(live,Array.isArray(o.ats)?o.ats[0]:o.at):0
 // One whole stride by its phase, and the ticks of it.
@@ -107,8 +107,8 @@ live=own;if(style!==undefined)actor.way.manner=styles[style]
 if(live)from_=moment(live,Array.isArray(o.ats)?o.ats[nth]:o.at)
 if(live&&o.fps){times.length=0;times.push(...Array.from({length:Math.round(o.fps*(o.seconds??2))},(_,i)=>i/o.fps))}
 if(live&&o.strides){
- times.length=0;let was=9,best:number[]=[];const d=(x:number)=>Math.abs(x-o.same)
- for(let t=from_;times.length<o.strides&&t<from_+2400;t++){live.seek(t);const p=live.s[7];if(p<was-.5&&best.length){times.push((best[1]-from_)/120);best=[]}if(t>from_+5&&(!best.length||d(p)<best[0]))best=[d(p),t];was=p}
+ times.length=0;let was=0,whole=false,best:number[]=[];const d=(x:number)=>Math.abs(x-o.same)
+ for(let t=from_;times.length<o.strides&&t<from_+2400;t++){live.seek(t);const p=live.s[7];if(p<was-.5){if(best.length)times.push((best[1]-from_)/120);best=[];whole=true}if(whole&&(!best.length||d(p)<best[0]))best=[d(p),t];was=p}
 }
 if(live&&o.stride){times.length=0;times.push(...strideFrom(live,from_,o.stride))}
 const cam=new T.PerspectiveCamera(from==='side'?27:24,W/H,.1,100)

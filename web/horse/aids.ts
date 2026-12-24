@@ -130,12 +130,15 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
   m.ears[own]-=.95*ear;m.ears[1-own]-=.20*ear
   // On the beat it was easy for him: he blows softly and looks ahead. Off the beat it was a
   // kick, and the tail says so.
-  let puff=0,open=0,ahead=0,lash=0,shut=0,flat=0,back=0
+  let puff=0,open=0,ahead=0,lash=0,shut=0,flat=0,back=0,push=0
   for(const {t,beat} of h.leg)if(beat!==undefined){
    const good=w*smooth((beat-.55)/.35),bad=w*smooth((.42-beat)/.34),at=(after:number,a:number,b:number,c:number)=>bell(t-after,a,b,c),blow=at(.13,.06,.09,.28),looks=at(.30,.14,.30,.40)
-   puff=Math.max(puff,good*blow);open=Math.max(open,good*(blow+.5*looks));ahead=Math.max(ahead,good*looks)
+   push=Math.max(push,good*at(.02,.09,.10,.30));puff=Math.max(puff,good*blow);open=Math.max(open,good*(blow+.5*looks));ahead=Math.max(ahead,good*looks)
    lash+=bad*(at(.05,.13,.02,.22)-.55*at(.27,.16,.02,.30));shut=Math.max(shut,bad*at(0,.06,.10,.25));flat=Math.max(flat,bad*at(.02,.05,.22,.35));back=Math.max(back,bad*at(.03,.05,.20,.35))
   }
+  // From behind his ears are hidden by the rider. There it is the croup that sits under the
+  // leg and pushes, and the root of the tail that comes up with it.
+  m.tuck+=.055*push;m.sink+=.012*push;m.up+=.010*push;m.flag+=.34*push;m.step+=.10*push;m.bounce+=.05*push
   m.puff+=.42*puff;m.nostril+=.45*open;m.neck-=.022*puff;m.ears[0]+=.55*ahead;m.ears[1]+=.55*ahead
   m.swish+=(own?1:-1)*.85*clip(lash,-1,1);m.clamp+=.25*shut;m.ears[own]-=.35*flat;m.ears[1-own]-=.45*back
  }
