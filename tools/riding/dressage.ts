@@ -10,7 +10,7 @@ import {Judge,judgingOf} from '../../web/dressage'
 import {dressage} from '../../content/courses'
 import {packAssists,presets,St} from '../../content/ride-events'
 import type {Movement} from '../../content/tests'
-import {empty,type Controls} from '../../web/sim'
+import {angle,empty,type Controls} from '../../web/sim'
 import {court,followTest} from '../../web/ride/court'
 export type Hand=(s:Float32Array,j:Judge,m:Movement,x:Controls)=>void
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
@@ -27,7 +27,7 @@ export function asks():Hand{
   if(kind===7||far<9)x[3]=1
   if(kind===4||Math.abs(kind)===5){x[4]=kind<0?-1:1;x[7]=kind}
   if(kind>=1&&kind<=3)x[7]=kind
-  if(s[6]===3&&(kind===8?j.changes<4&&j.j>4&&s[0]-last>260:m.lead&&s[8]!==m.lead&&s[0]-last>240)){x[5]|=16;last=s[0]}
+  if(s[6]===3&&(kind===8?j.changes<4&&j.j>4&&s[0]-last>260:(m.lead?s[8]!==m.lead:s[8]*x[0]<-.3)&&s[0]-last>240)){x[5]|=16;last=s[0]}
   if(far<2.2)x[5]=x[5]&~3|4
   if(m.gait===0&&j.hold>=j.holdGoal)x[5]|=8
  }
@@ -52,23 +52,31 @@ export function aids(error=0,seed=1):Hand{
     if(gait>m.gait)both=gait===2&&m.gait===1&&speed<2.1?0:.6;else l=rr=gait===2?.5:.9
     if(gait===2&&m.gait===3&&s[0]-last>150){keep[5]|=16;last=s[0]}
    }else{
-    both=clip((high?.72:kind===7||kind===4||Math.abs(kind)===5?.45:m.gait===3?.25:.1)-slow*.35,0,.95)
-    l=rr=clip((high?.8:kind===7?.35:0)+slow*.6)
+    both=clip((high?.72:kind===7?.36:kind===4||Math.abs(kind)===5?.25:.06)-slow*(slow<0?.45:.25),0,.95)
+    l=rr=slow>.25||high||kind===7?clip((high?.8:kind===7?.25:0)+slow*.45):0
    }
    if(m.lead&&gait===3&&s[8]!==m.lead&&s[0]-last>240){keep[5]|=16;last=s[0]}
    if(kind===8&&gait===3&&j.changes<4&&j.j>4&&s[0]-last>240){keep[5]|=16;last=s[0]}
-   const bend=(q:number)=>{ // inner rein and inner leg to the side of q
-    if(q>0){right+=.55*q;rr=Math.max(rr,.9*q);l*=1-.5*q}else{left-=.55*q;l=Math.max(l,-.9*q);rr*=1+.5*q}
+   // Round the inner leg, with as much of it as the bend asks for, and the outer rein holds him.
+   // Round a corner on the wrong lead he has nothing to lean on.
+   if(gait===3&&kind!==8&&!m.lead&&s[8]*turn<-.3&&s[0]-last>240){keep[5]|=16;last=s[0]}
+   const bend=(q:number)=>{const n=Math.abs(q),leg=clip(.15+.75*n),inner=.12+.38*n,outer=.10+.22*n
+    if(q>0){right+=inner;left+=outer;rr=Math.max(rr,leg)}else{left+=inner;right+=outer;l=Math.max(l,leg)}
    }
+   // To the side: the leg says how far, the eyes and the weight keep him on the line.
+   const goes=Math.atan2(s[39],Math.max(1.2,speed))*57.3
    if(gait===m.gait&&kind===4){
     // The middle of the court is the inside.
-    const inn=-s[1]*Math.cos(s[3])-(30-s[2])*Math.sin(s[3])>0?1:-1
-    if(inn>0){rr=.95;l=.2;left+=.4;right+=.2}else{l=.95;rr=.2;right+=.4;left+=.2}
-    look=clip(turn*.8,-.6,.6)
+    const inn=-s[1]*Math.cos(s[3])-(30-s[2])*Math.sin(s[3])>0?1:-1,leg=clip(.55+.05*(14+goes*inn),.1,1)
+    if(inn>0){rr=leg;l*=.3;left+=.3;right+=.15}else{l=leg;rr*=.3;right+=.3;left+=.15}
+    look=clip(turn*1.5,-.7,.7)
    }else if(gait===m.gait&&Math.abs(kind)===5){
-    if(side>0){l=.95;rr=.5;right+=.25}else{rr=.95;l=.5;left+=.25}
-    look=clip(side*.45+turn*.8,-1,1)
-   }else if(kind===3&&gait===3){look=m.lead;bend(m.lead*.5);if(m.lead>0){l=1;rr=1}else{l=rr=1}}
+    // His head goes nearly along the track. How far he crosses his legs follows from the line.
+    const p=m.path,a=p[Math.min(j.j+2,p.length-2)],b=p[Math.min(j.j+6,p.length-1)],way=Math.atan2(b[0]-a[0],b[1]-a[1])
+    const off=angle(way-side*clip(.42-.9*turn*side,.12,.45)-s[3]),leg=clip(.62+.03*(24-goes*side)+1.6*turn*side,.1,1)
+    if(side>0){l=leg;rr*=.4;right+=.2}else{rr=leg;l*=.4;left+=.2}
+    look=clip(side*.35+1.6*off,-1,1)
+   }else if(kind===3&&gait===3){look=m.lead;l=rr=1;if(m.lead>0)right+=.1;else left+=.1}
    else if(Math.abs(turn)>.05)bend(clip(turn*1.3,-1,1))
    rein=kind===1||kind===3?1:0
    keep[0]=Math.round(clip(look+slip()*.2,-1,1)*32)/32;left=clip(left+both);right=clip(right+both)

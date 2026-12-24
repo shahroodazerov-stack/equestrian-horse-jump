@@ -106,18 +106,20 @@ void hips(horse::Aids&a){
 // The leg. How long it presses is how strong it is, and one that stays on goes dead.
 void pressing(horse::Aids&a){
  const float strong=300*(1-.14f*settings[33])*(1+.16f*settings[34])*(1-.65f*w.dull);
+ const bool two=input.leg[0]>0&&input.leg[1]>0;const float gate=.5f*(open(0)+open(1)); // two legs that close together are one word
  for(int i=0;i<2;i++){
   const float l=clamp(input.leg[i]);
   if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=w.said=0;
   w.press[i]=l>0?w.press[i]+dt:0;
   // A schooled horse feels the light leg that stays at his side too: with it he bends and goes sideways.
-  const float n=l*strong*(.38f*(open(i)?1.f:0.f)+.62f*ease(.25f,.17f,w.press[i])),good=opens(i),one=n*dt/45;
+  const float n=l*strong*(.38f*(two?gate:open(i)?1.f:0.f)+.62f*ease(.25f,.17f,w.press[i])),good=opens(i),one=n*dt/45;
   a.leg[i]=n;
   if(l>0){
    w.given+=one;w.met+=one*good;s.beat=w.met/most(.001f,w.given);
    w.dull=clamp(w.dull+one*(.015f+.22f*(1-good))*(1+.5f*settings[34]));
    // What he was asked for he goes on doing, until he is asked for something else.
-   w.keeps=clamp(w.keeps+one*good*.42f,.05f,1.9f);
+   // Both legs mean more of it. One alone bends him or sends him aside.
+   w.keeps=clamp(w.keeps+one*good*.42f*mix(.15f,1,least(input.leg[0],input.leg[1])/most(.1f,most(input.leg[0],input.leg[1]))),.05f,1.9f);
   }
  }
  const float on=most(w.press[0],w.press[1]);
@@ -128,9 +130,9 @@ void pressing(horse::Aids&a){
 // He carries himself: the light leg that lies there anyway keeps him at what he does.
 void carries(horse::Aids&a){
  const horse::Horse&b=w.body;if(b.gait<1||s.stands)return;
- const float both=.5f*(w.hand[0]+w.hand[1]),driven=most(w.press[0],w.press[1])>0?0.f:1.f;
+ const float both=.5f*(w.hand[0]+w.hand[1]),driven=w.press[0]>0&&w.press[1]>0?0.f:most(w.press[0],w.press[1])>0?.12f:1.f;
  // A hand that asks and a leg that does not: less. Nothing at all: back to his usual pace, slowly.
- w.keeps=clamp(w.keeps-dt*.55f*driven*most(0,both-.22f),.05f,1.9f);
+ w.keeps=clamp(w.keeps-dt*1.1f*driven*most(0,both-.14f)*(1+2.5f*most(0,-w.sat)),.05f,1.9f);
  w.keeps=mix(w.keeps,horse::ease_[b.gait]*1.02f,dt*.05f);
  const float need=w.keeps-b.work+.04f,x=clamp(need/.19f,0,1.1f),u=x/(1-.5f*x);
  for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f)a.leg[i]=most(a.leg[i],u*45*b.rate/.13f);}
@@ -253,7 +255,7 @@ void ride(){
  static const float usual[]={1,1.70f,2.85f,3.1f};
  s.pace=follow(s.pace,b.gait?clamp((b.length/usual[(int)s.gait]-1)*(b.gait==1?4.5f:b.gait==2?3.4f:4.f),-1,1):0,2.f);
  s.bend=b.bend;s.drift=b.drift;s.length=b.length;s.mood=w.mood;w.dull=most(0,w.dull-.16f*dt);
- s.lofty=b.lofty;s.round=b.round;s.rib=b.rib;s.poise=b.poise;s.wild=b.wild;s.work=b.work;s.spring=b.spring;
+ s.spare[0]=w.keeps;s.lofty=b.lofty;s.round=b.round;s.rib=b.rib;s.poise=b.poise;s.wild=b.wild;s.work=b.work;s.spring=b.spring;
  s.spec=b.gait==2&&b.lofty>.35f?(b.speed<.75f?1:b.speed<2.7f?2:0):b.gait==3&&b.round>.5f?3:0;
  // Leaning on a hand that takes and never gives.
  const float held=clamp((b.hold-95)/170);

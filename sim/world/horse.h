@@ -276,7 +276,9 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // more with the square of the speed. The hand asks the forelegs to hold back, and if
  // the hind feet are under him they do a part of it.
  const float slow=h.gait>2?1.f:h.gait>1?.80f:.55f; // the spring of a walk is another one
- const float used=costs(h,e,speed)*(1+.6f*within(e.slope,0,.4f));
+ // Beyond the longest step of a trot more leg only makes him tight.
+ const float beyond=h.gait==2?t.school*most(0,speed-4.9f):0;
+ const float used=costs(h,e,speed)*(1+.6f*within(e.slope,0,.4f))+.10f*beyond*beyond;
  const float closed=ease((h.hold-36)/190);
  // A schooled horse keeps back more of it the more he is gathered. In a trot that ends in the
  // passage, and in the piaffe if the hand lets nothing out at all.
@@ -309,13 +311,14 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.round=toward(h.round,h.gait==3?learnt*into*carried*ease((h.hold-115)/50)*ease((4.1f-speed)/1.3f)*within(positive(h.leans)*14,0,1):0,3);
  const float across_=within(learnt*(-4.6f*sends*(1-into)+.95f*h.wide*(.35f+.65f*within(a.side*(h.wide<0?-1.f:1.f)/.04f,0,1)))*(1-h.round),-.52f,.52f);
  // A small circle takes a light leg on him, where the common horse needs a strong rein.
- const float volte=learnt*into*(1-h.round)*(1-within(positive(h.wide)*3,0,1))*(1.5f*h.leans+.5f*a.side);
+ // In a half-pass eyes and weight say how much he turns with it.
+ const float sent=within(positive(h.wide)*3,0,1),volte=learnt*(1-h.round)*(into*(1-sent)*(1.5f*h.leans+.5f*a.side)+sent*4.5f*(a.side-(h.wide<0?-.034f:.034f)));
  const float room=.42f+.40f*learnt*ease((3.6f-speed)/1.6f)+.35f*h.round;
  const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.70f*held*h.rib*(1-learnt*(1-into))+.10f*least(0,h.bend*s)*s+across_+h.round*(6.5f*h.leans+1.6f*a.side)+volte,-room,room)*(1+0.4f*h.run);
  // The hindquarters go out round the inner leg, until the outer rein or the outer leg
  // behind the girth keeps them on the line.
  const float guard=within(positive(h.wide)*2.2f+.85f*least(held,1),0,.9f);
- const float trail=within(-.30f*h.rib*(1-guard)+.10f*h.wide-s*.65f*escape+(.08f+.08f*joined)*a.side*seat+across_,-.30f-.25f*learnt,.30f+.25f*learnt);
+ const float trail=within(-.30f*h.rib*(1-guard)+.10f*h.wide-s*.65f*escape+(.08f+.08f*joined)*a.side*seat+across_-.35f*learnt*sent*(1-h.round)*volte,-.30f-.25f*learnt,.30f+.25f*learnt);
  h.out=toward(h.out,escape,4);
  // How hard the feet stand together, so that the mean over a stride is his weight.
  const float mean=stand*4*(2.f/3),press=weight>0?whole*g/mean:0;
