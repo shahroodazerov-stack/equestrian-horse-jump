@@ -58,7 +58,7 @@ MOODS = ('joy', 'worry', 'warm', 'cold', 'hurt', 'blink')
 POSES = dict(
     tomek=dict(
         watch=dict(arms=('grip', 'pocket'), legs='easeL', side=.055, lean=-.02, nod=-.03), towel=dict(arms=('grip', 'rub'), legs='easeL', side=.050, lean=-.05, nod=-.06), other=dict(arms=('hang', 'hip'), legs='easeR', side=-.055, lean=-.01, nod=-.02),
-        still=dict(arms=('grip', 'hang'), legs='bow', lean=-.05, nod=.0), low=dict(arms='knee', legs='low', lean=-.34, nod=.26, rise=-.11), toes=dict(arms=('fist', 'fist'), legs='toes', lean=.02, nod=.05, rise=.05), rail=dict(arms='hold', legs='easeL', side=.04, lean=-.20, nod=.10),
+        still=dict(arms=('grip', 'hang'), legs='bow', lean=-.05, nod=.0), low=dict(arms='knee', legs='low', lean=-.34, nod=.26, rise=-.11), toes=dict(arms=('grip', 'hang'), legs='toes', lean=.02, nod=.05, rise=.05), rail=dict(arms='hold', legs='easeL', side=.04, lean=-.20, nod=.10),
         mount=dict(arms='hold', legs='mount', lean=-.42, nod=.30, rise=.30), over=dict(arms='hold', legs='over', lean=-.50, nod=.34, rise=.52), head=dict(arms='head', legs='bow', lean=-.04, nod=-.12), raise_=dict(arms='raise', legs='bow', lean=.05, nod=.10), pump=dict(arms=('grip', 'pump'), legs='bow', lean=.0, nod=.06),
         clapA=dict(arms='clapA', legs='bow', lean=-.02), clapB=dict(arms='clapB', legs='bow', lean=-.02)),
     hanneke=dict(
@@ -294,7 +294,7 @@ def scalp(z, p, hi, who, eye, hue):
     """Skin under hair has its colour. Hair itself: locks, strands, and what the sun has bleached."""
     m = np.nonzero(z.name == 'skin')[0]; hair = next(b for b in hi if b['name'] in N.HAIR); sk = m[z.at[m][:, 1] > p.rest['neck_01'][1]]; rh = tracer(hair['v'], hair['f']); L, r, j = rh.intersects_location(z.at[sk] + z.nor[sk] * .0005, z.nor[sk], multiple_hits=False); g = hair['f'][j]; w = bary(*(hair['v'][g[:, i]] for i in range(3)), L); tuv = hair['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); thick = sample(hair['tex'], u[:, 0], u[:, 1])[:, 3] > .3; r, L = r[thick], L[thick]; d = np.full(len(sk), 1.); d[r] = np.linalg.norm(L - z.at[sk][r], axis=1); k = np.clip((.030 - d) / .014, 0, 1) * .85 * (1 - N.window(z.at[sk], eye)); toward(z, sk, hue * .5, k); z.rough[sk] = np.where(k > .5, .7, z.rough[sk])
     m = np.nonzero(np.isin(z.name, list(N.HAIR)))[0]; at = z.at[m] - (eye + [-.085, .02, 0]); y = lum(z.rgb[m]); y = y / np.percentile(y, 60); a = np.arctan2(at[:, 2], at[:, 0]); strand = noise(np.stack([np.cos(a) * 95, np.sin(a) * 95, at[:, 1] * 34], 1), 21) + .7 * noise(np.stack([np.cos(a) * 210, np.sin(a) * 210, at[:, 1] * 60], 1), 22); lock = noise(np.stack([np.cos(a) * 24, np.sin(a) * 24, at[:, 1] * 12], 1), 23); top = ramp(at[:, 1], .02, .09)
-    base = hue * (np.clip(y, .35, 1.5) ** .8)[:, None]; grey = np.array(hexa(0x8f8b84)) if who == 'hanneke' else hexa(0x54432f); z.rgb[m] = base * (1 + .20 * strand + .10 * lock)[:, None]; toward(z, m, grey, np.clip(.30 * ramp(lock, .1, .7) + .22 * (1 - ramp(at[:, 1], -.10, .02)), 0, .8)); z.rgb[m] *= (1 + .14 * top)[:, None]; z.h[m] += .00042 * strand + .0007 * lock; z.rough[m] = .55
+    base = hue * (np.clip(y, .62, 1.4) ** .8)[:, None]; grey = np.array(hexa(0x8f8b84)) if who == 'hanneke' else hexa(0x54432f); z.rgb[m] = base * (1 + .20 * strand + .10 * lock)[:, None]; toward(z, m, grey, np.clip(.30 * ramp(lock, .1, .7) + .22 * (1 - ramp(at[:, 1], -.10, .02)), 0, .8)); z.rgb[m] *= (1 + .14 * top)[:, None]; z.h[m] += .00042 * strand + .0007 * lock; z.rough[m] = .55
 
 
 def dirt(z, m, amount, colour, seed): toward(z, m, hexa(colour), np.clip(amount * (.55 + .6 * noise(z.at[m] * 38, seed) + .4 * noise(z.at[m] * 130, seed + 1)), 0, .9))
@@ -358,7 +358,7 @@ def mouth(z, p, who, moves):
     """Teeth above, dark below, behind the lips. Tomek lost the corner of one to a pony."""
     y0, W, H = z.y0, 196, STRIP - 6; yy, xx = np.mgrid[0:H, 0:W]; u = (xx + .5) / W * 2 - 1; img = np.ones((H, W, 3)) * hexa(0x2a0d0c); teeth = 9; t = (np.sign(u) * abs(u) ** .85) * teeth / 2 + .5 * (teeth % 2 == 0); cell = np.floor(t + .5); f = t + .5 - cell; tall = 46 - 7 * abs(cell) * (abs(cell) < 3) + 0 * f; tall = tall - 5 * (abs(f - .5) * 2) ** 3
     if who == 'tomek': tall = tall - np.where(cell == 1, 17 * np.clip((f - .45) / .4, 0, 1), 0)
-    on = (yy < tall) & (abs(f - .5) < .46); ivory = np.array([.40, .345, .262]) if who == 'tomek' else np.array([.36, .30, .215]); img = np.where(on[..., None], ivory * (1 - .10 * abs(cell))[..., None] * (.72 + .28 * np.clip(yy / 26, 0, 1))[..., None], img); img = np.where(((yy > 78) & (abs(u) < .75))[..., None], hexa(0x6a2a28), img); z.c[y0:y0 + H, 0:W, :3] = srgb(img); z.c[y0:y0 + H, 0:W, 3] = 1; z.s[y0:y0 + H, 0:W, :3] = .5; z.s[y0:y0 + H, 0:W, 3] = .28
+    on = (yy < tall) & (abs(f - .5) < .46); ivory = np.array([.27, .23, .17]) if who == 'tomek' else np.array([.21, .17, .12]); img = np.where(on[..., None], ivory * (1 - .10 * abs(cell))[..., None] * (.72 + .28 * np.clip(yy / 26, 0, 1))[..., None], img); img = np.where(((yy > 78) & (abs(u) < .75))[..., None], hexa(0x6a2a28), img); z.c[y0:y0 + H, 0:W, :3] = srgb(img); z.c[y0:y0 + H, 0:W, 3] = 1; z.s[y0:y0 + H, 0:W, :3] = .5; z.s[y0:y0 + H, 0:W, 3] = .28
     ul, ll = N.lipline(p); m = (ul.mean(0) + ll.mean(0)) / 2; front = max(ul[:, 0].max(), ll[:, 0].max()); wide = np.percentile(abs(np.vstack([ul, ll])[:, 2] - m[2]), 95) * .80; lib = p.h.lib; own = np.unique(lib.faces[lib.group == 'body']); q = own[np.argsort(np.linalg.norm(p.h.v[own] - ll.mean(0), axis=1))[:14]]; drop = moves[:, q].mean(1); P, uv, F, M = [], [], [], []
     for r, (dy, deep, k) in enumerate(((.011, .0180, 0.), (-.0015, .0180, 0.), (-.006, .0200, 1.))):
         for zz in np.linspace(-1, 1, 9): P.append([front - deep - .026 * zz * zz, m[1] + dy - (.0030 * (1 - zz * zz) if r == 1 else 0), m[2] + zz * wide]); uv.append([3 + 190 * (zz + 1) / 2, y0 + (1, 48, H - 3)[r]]); M.append(drop * k)
@@ -446,7 +446,7 @@ def build(who, shop, work):
         if who in COUNTS and b.endswith('_r') and b.startswith(('middle', 'ring', 'pinky')): c = 'hand_r'
         lower[BONES.index(c), a] = 1
     # Which triangles stay: all that can ever be seen, thinned as far as their outline allows.
-    jobs, which = [], []; lipd = np.minimum(*(cKDTree(l).query(hi[sk]['v'])[0] for l in N.lipline(p)))
+    flesh_ = h.v[np.unique(h.lib.faces[h.lib.group == 'body'])]; jobs, which = [], []; lipd = np.minimum(*(cKDTree(l).query(hi[sk]['v'])[0] for l in N.lipline(p)))
     for k, q in enumerate(hi):
         name = q['name']
         if q['alpha']: continue
@@ -455,11 +455,16 @@ def build(who, shop, work):
         elif name in N.HAIR: keep[:] = True
         else:
             # Under a vest the sweater ends out of sight, also when an arm goes up.
-            for _ in range(6 if 'hooded' in name else 2): nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= nr[f].sum(1) >= 2
+            # Sheets that lie inside their own garment come through it as shards. What is behind an opening is the back of the outer one.
+            if name in ('elvs_hooded_sweat_jacket1', 'male_casualsuit05'):
+                c = v[f].mean(1); out_ = unit_(c - flesh_[cKDTree(flesh_).query(c)[1]]); L_, r_, _j = tracer(v, f).intersects_location(c + out_ * .0008, out_, multiple_hits=False); inner = np.zeros(len(f), bool); inner[r_] = np.linalg.norm(L_ - c[r_], axis=1) < .013; keep &= ~inner; print('  ', name, 'inside', int(inner.sum()), 'of', len(f))
+            if 'hooded' in name: arm = q['W'][:, [i for i, b in enumerate(lib.bones) if b.startswith(('upperarm', 'clavicle', 'lowerarm'))]].sum(1); keep |= (arm > .10)[f].any(1)
+            for _ in range(3 if 'hooded' in name else 2): nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= nr[f].sum(1) >= 2
+            if name in ('elvs_hooded_sweat_jacket1', 'male_casualsuit05'): keep &= ~inner
         f = f[keep]; bone = np.array(lib.bones)[q['W'].argmax(1)]; fields = [q['n']]; weights = [.012 if name == 'skin' else .009] * 3
         if name == 'skin':
-            d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 3900
-        else: want = {'eyes': 200, 'vest': 1300, 'elvs_hooded_sweat_jacket1': 1500, 'male_casualsuit05': 2100, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 600, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 1000}.get(name, 1500)
+            d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 3700
+        else: want = {'eyes': 200, 'vest': 1300, 'elvs_hooded_sweat_jacket1': 1500, 'male_casualsuit05': 2600, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
         jobs.append((v, f, np.hstack(fields), weights, want, 0)); which.append(k)
     short = N.shorten(jobs); print('  ', {hi[k]['name']: (len(j[1]), len(f)) for k, j, f in zip(which, jobs, short)}); P, Nn, W, Fl, part, kind, M = [], [], [], [], [], [], []; o = 0
     for k, f in zip(which, short):
@@ -521,7 +526,7 @@ def pack(work, out, whos, quality=(90, 90)):
     for who in whos:
         z = dict(np.load(f'{work}/{who}.npz')); u, first = np.unique(np.concatenate([z['full'].ravel(), z['lite'].ravel()]), return_index=True); order = u[np.argsort(first)]; new = np.full(len(z['P']), -1); new[order] = np.arange(len(order)); W = z['W'][order]; top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w8 = np.floor(w * 255).astype(int); w8[:, 0] += 255 - w8.sum(1)
         M = np.round(np.clip(z['M'][order] * 20000, -32000, 32000)).astype('i2'); moving = np.nonzero(abs(M).reshape(len(M), -1).max(1) > 2)[0]
-        streams = [squeeze(np.round(z['P'][order] * 12000).astype('i2')), squeeze(np.round(np.clip(z['uv'][order] / SIZE, 0, 1) * 65535).astype('u2')), squeeze(np.hstack([top, z['kind'][order][:, None], w8]).astype('u1')), squeeze(moving.astype('u2')[:, None]), squeeze(M[moving].reshape(-1, 18)), new[z['full']].astype('<u2').tobytes(), new[z['lite']].astype('<u2').tobytes(), np.round(z['joints'] * 6000).astype('<i2').tobytes(), small3(z['turns'].reshape(-1, 4)).astype('<u4').tobytes()]
+        streams = [squeeze(np.round(z['P'][order] * 12000).astype('i2')), squeeze(np.round(np.clip(z['uv'][order] / SIZE, 0, 1) * 65535).astype('u2')), squeeze(np.round(z['N'][order] * 127 + 128).astype('u1')), squeeze(np.hstack([top, z['kind'][order][:, None], w8]).astype('u1')), squeeze(moving.astype('u2')[:, None]), squeeze(M[moving].reshape(-1, 18)), new[z['full']].astype('<u2').tobytes(), new[z['lite']].astype('<u2').tobytes(), np.round(z['joints'] * 6000).astype('<i2').tobytes(), small3(z['turns'].reshape(-1, 4)).astype('<u4').tobytes()]
         # Numbers are aligned to four bytes for the reader.
         raw = b''.join(s + b'\0' * (-len(s) % 4) for s in streams); used = z['used']; from scipy.ndimage import binary_dilation as grow_; used = grow_(used, iterations=6)
         row = dict(who=who, points=len(order), moving=len(moving), full=len(z['full']), lite=len(z['lite']), floor=float(z['floor']), poses=[str(a) for a in z['poses']], rises=[float(a) for a in z['rises']], data=put(zlib.compress(raw, 9)), colour=put(image(calm(z['colour'], used), quality[0])), slope=put(image(calm(z['slope'], used), quality[1]))); table.append(row); print(who, {k: row[k][1] // 1024 for k in ('data', 'colour', 'slope')}, 'KB')

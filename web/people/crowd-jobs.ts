@@ -84,14 +84,14 @@ export function trade(poses:string[]){
  const claps=(o:Bearing,n:Nature,now:number,w:number)=>{if(w<=.001)return;const f=now*(2.5+1.1*n.h[2])+n.guest.phase,x=f-floor(f),close=x<.30?1-ease((x+.32)/.40):ease((x-.30)/.22)*(1-ease((x-.68)/.40));over(o,N.sclapA,w);over(o,N.sclapB,w*close)}
  return (n:Nature,now:number,m:Mood,o:Bearing)=>{
   const g=n.guest,job=g.job as Job,h=n.h,far=(e:{x:number,z:number})=>hypot(e.x-g.x,e.z-g.z),late=.10+.25*h[0]
-  o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
+  o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0
   o.sway=.010*sin(now*(.29+.2*h[1])+g.phase*5)
   const fell=m.fall.power>0?m.fall.age-late:-1,sits=m.fall.age-sitsUp-.2-.4*h[3],lies=fell>0?ease(fell/.35)*(1-ease(sits/1.2)):0,rail=m.groan.power>0?m.groan.age-late-.15:-1,over_=max(m.roar,m.polite)
   if(job==='press'||job==='kneels'){o.tied=1;o.sway*=.5;o.lean=-.02*m.breath;return o}
   // Between two jumps people shift their weight. In the approach nobody does.
   const u=now/(13+8*h[4])+h[5]*9,k=floor(u),turn=(q:number)=>{const x=sin(q*12.9898+g.phase*78.233)*43758.5453;return x-floor(x)},f=ease((u-k)*(13+8*h[4])/1.4),alt=job==='crew'?0:.0+(turn(k-1)<.42?1-f:0)+(turn(k)<.42?f:0)
   if(job==='groom')over(o,N.watched,min(1,alt+.9*ease((m.hush-.55)/.3)))
-  else if(job==='builder')over(o,N.watched,alt*.95);else if(job==='vet')over(o,N.sfold,alt);else if(job==='hand')over(o,N.sfold,alt)
+  else if(job==='builder')over(o,N.watched,alt*.95);else if(job==='vet'&&g.has!=='case')over(o,N.sfold,alt);else if(job==='hand')over(o,N.sfold,alt)
   if(job==='groom'){
    // Rides every stride along, and holds the breath with the horse in the air.
    o.lean=-.045*m.hush-.05*m.breath;o.lift=.7*m.breath
@@ -109,6 +109,8 @@ export function trade(poses:string[]){
    over(o,N.ready,(job==='crew'?ease(up*2-1):1)*max(busy*.85,lies))
    if(rail>0)o.dismay=.25*swell(rail,1.6,.2,.8)
   }
+  // From her case the vet steps forward when she gets up.
+  if(g.has==='case')o.forth=.36*lies
   if(lies>0||fell>0){
    // They all know what a fall looks like. They start, and stop when the rider sits up.
    if(job==='groom'){over(o,N.smouth,swell(fell,sitsUp+1.0,.16,.8));o.lean-=.16*lies;o.lift+=1.2*swell(fell,1.4,.1,.9);over(o,N.shead,.0);o.dismay=max(o.dismay,lies);claps(o,n,now,0)}
