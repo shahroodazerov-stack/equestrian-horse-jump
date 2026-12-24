@@ -35,7 +35,7 @@ export function girth(saddle:T.Object3D,world:T.Object3D,leather:string,build?:R
  const fist=thing('hand'),arm=sleeve(),hand=new T.Matrix4(),basis=new T.Matrix4();fist.matrixAutoUpdate=false;world.add(fist,arm.mesh)
  const q=new T.Quaternion(),one=V(1,1,1),cross=V(-1,0,0)
  return {
-  root,
+  root,hand:[fist,arm.mesh] as T.Object3D[],
   // `time` in seconds of the film. The eye is where the shoulder hangs from.
   step(time:number,eye:T.Vector3,look:T.Vector3){
    const pull=ease((time-beats.hold)/(beats.pull-beats.hold)),over=.009*Math.sin(Math.PI*clip((time-beats.pull+.10)/(beats.drop-beats.pull+.10))),strain=.0022*Math.sin(time*41)*pull*(1-ease((time-beats.pull)/.1)),lift=hole*pull+over+strain*.4,back=ease((time-beats.drop)/(beats.down-beats.drop))

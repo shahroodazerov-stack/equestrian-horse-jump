@@ -54,6 +54,7 @@ export async function rideOut(set:Stage,models:Models,idle:Float32Array,o:{horse
  const probe=world.children.find(q=>q instanceof T.LightProbe) as T.LightProbe,mark=world.children.find(q=>q instanceof T.PointLight&&!q.name) as T.PointLight
  const was={sky:world.environmentIntensity,soft:probe.intensity,mark:mark.intensity,colour:mark.color.clone(),at:mark.position.clone(),near:set.camera.near,exposure:world.userData.exposure as number,ambient:world.userData.ambient as number,around:world.environment,sh:probe.sh.coefficients.map(c=>c.clone()),far:set.camera.far}
  set.camera.far=260;set.way.beamAt.value.w=rig.disc?1.9*rig.sun*1.7:0
+ for(const q of [belt.root,...belt.hand])q.traverse(m=>{m.renderOrder=1})
  // --- What keeps the sun out ---
  // The gable throws its shadow, so the light comes over the ears first and then
  // down the mane, as far as the sun looks in.
@@ -69,7 +70,7 @@ export async function rideOut(set:Stage,models:Models,idle:Float32Array,o:{horse
   vertexShader:'varying vec2 at;void main(){at=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 at;uniform vec3 light;uniform vec2 from_;uniform float much;void main(){vec2 d=(at-from_)*vec2(1.,.62);gl_FragColor=vec4(light*much*(.22+.78*exp(-dot(d,d)*1.5)),0.);}'})
  const veil=new T.Mesh(new T.PlaneGeometry(2,2),flood);veil.frustumCulled=false;veil.renderOrder=99;veil.name='Veil';world.add(veil)
  function state(at:number,speed:number,time:number){
-  const w=walk(way,at,clip(speed/.75)),h=w.heading,c=cos(h),n=sin(h),place=w.place
+  const w=walk(way,at,clip(speed/.75),speed?0:1),h=w.heading,c=cos(h),n=sin(h),place=w.place
   s.fill(0,48,64);s[0]=time*120;s[1]=place.x;s[2]=-place.z;s[33]=0;s[3]=PI/2-h;s[4]=speed;s[5]=1;s[6]=1;s[7]=((at/gait.stride)%1+1)%1;s[8]=1;s[10]=speed/gait.stride;s[16]=s[17]=s[18]=0;s[19]=-1;s[20]=-1;s[32]=0;s[35]=s[36]=0
   w.feet.forEach((f,i)=>{const dx=f.at.x-place.x,dz=f.at.z-place.z,l=48+4*i;s[l]=dx*c-dz*n-bearingToe;s[l+1]=f.at.y;s[l+2]=dx*n+dz*c;s[l+3]=f.flex})
  }
@@ -103,12 +104,12 @@ export async function rideOut(set:Stage,models:Models,idle:Float32Array,o:{horse
     const b=ease(time/film.girth),r=ease((time-beats.hold-.06)/.35)*(1-.6*ease((time-beats.drop)/.45)),one=ease((time-beats.hold)/.22)
     mind.mood={...calm,neck:.06+.05*r*minds,ears:[mix(.5,-.55-.4*minds,one*(minds>.35?1:.9)),mix(.6,minds>.35?-.5-.45*minds:.45,ease((time-beats.hold-.10)/.25))],bend:side*.34*r*minds,face:side*.30*r*(.25+minds),swish:minds>.35?1.1*sin(PI*clip((time-.55)/.6))*minds:0}
     actor.pose(s,time+3);actor.root.updateMatrixWorld()
-    const eye=[mix(-.30,-.24,b),mix(1.40,1.36,b),mix(-1.10,-1.04,b)+.005*sin(time*5)];lens.from.copy(local(eye[0],eye[1],eye[2]));lens.to.copy(local(eye[0]+.74,eye[1]-mix(.06,.09,b),eye[2]+mix(.70,.74,b)));lens.fov=mix(47,72,tall);lens.focus=1.12;lens.open=.009;lens.bright=1.8/dim
+    const eye=[mix(-.36,-.30,b),mix(1.50,1.46,b),mix(-1.20,-1.13,b)+.005*sin(time*5)];lens.from.copy(local(eye[0],eye[1],eye[2]));lens.to.copy(local(eye[0]+.78,eye[1]+mix(.01,-.02,b),eye[2]+mix(.70,.74,b)));lens.fov=mix(60,80,tall);lens.focus=1.15;lens.open=.009;lens.bright=1.8/dim
     // A window over the aisle, on the side where one stands.
     mark.position.copy(local(.75,2.5,-1.9));mark.intensity=11*dim;world.environment=was.around;world.environmentIntensity=was.sky*.5;probe.sh.coefficients.forEach((c,i)=>c.copy(was.sh[i]).multiplyScalar(was.soft*.5));world.userData.ambient=was.ambient;sun.intensity=0;mark.color.setRGB(1,.97,.92);belt.step(time,lens.from,lens.to);actor.root.userData.lean=.05-.03*b
    }
    belt.show(!out);veil.visible=out
-   world.userData.exposure=was.exposure;out_.step(lens.from);air.step(time+(out?0:20),a,lens.from)
+   world.userData.exposure=was.exposure;out_.step(lens.from);air.step(time+(out?0:20),a,out?1:.35)
    return lens
   },
   draw(w:number,h:number,cut=false){set.camera.up.set(0,1,0).applyAxisAngle(V().subVectors(lens.to,lens.from).normalize(),actor.root.userData.lean??0);try{set.draw(lens,w,h,cut)}finally{set.camera.up.set(0,1,0)}},
@@ -159,5 +160,6 @@ function beam(set:Stage,g:Gate,strong:number,tint:readonly number[],count=1500){
    }`,
   fragmentShader:`varying float a_;uniform vec3 much;void main(){float d=length(gl_PointCoord-.5)*2.,k=a_*pow(max(0.,1.-d*d),1.5);if(k<.004)discard;gl_FragColor=vec4(much*k*6.,0.);}`})
  const points=new T.Points(geo,specks);points.frustumCulled=false;points.name='Specks';set.world.add(points)
- return {step(time:number,a:number,_eye:T.Vector3){shared.time.value=time;wall.visible=a<-.05},dispose(){set.world.remove(wall,points);wall.geometry.dispose();haze.dispose();geo.dispose();specks.dispose()}}
+ const full=shared.much.value.clone()
+ return {step(time:number,a:number,share:number){shared.time.value=time;shared.much.value.copy(full).multiplyScalar(share);wall.visible=a<-.05},dispose(){set.world.remove(wall,points);wall.geometry.dispose();haze.dispose();geo.dispose();specks.dispose()}}
 }
