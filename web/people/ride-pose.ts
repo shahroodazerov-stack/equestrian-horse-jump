@@ -44,7 +44,7 @@ const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
 // Where both hands lie on the crest: of somebody who lies on the neck, and of one who props himself.
-const CREST={up:[.70,1.935],low:[.57,1.855],wide:.056}
+const CREST={up:[.88,1.850],low:[.57,1.855],wide:.056,round:.096}
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
 function ease(x:number){return x*x*(3-2*x)}
 // A joint of the back so high above the hip.
@@ -212,7 +212,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(under){seat.x+=onBy;seat.y+=upBy;seat.z+=sideBy;torso.position.copy(seat)}
   const swayAtHip=shift+barrel*(seat.y-s[16]+sink-1.22),follows=told_?0:.118*bend
   const hipRoll=.92*saddleRoll-.5*slope+behind.roll+wave_.roll+rollBy,hipTurn=.6*saddleTurn+behind.turn+sight.hips+follows+turnBy
-  const chestRoll=.74*load+.2*slope+behind.chestRoll+wave_.chestRoll-1.15*(behind.across+swayAtHip+.5*behind.ribs)+.10*sight.chest,chestTurn=.25*saddleTurn+behind.chestTurn+sight.chest+.04*bend+follows+(does?.turn??0)
+  const chestRoll=.74*load+.2*slope+behind.chestRoll+wave_.chestRoll-1.15*(behind.across+swayAtHip+.5*behind.ribs)+.10*sight.chest+(does?.sway??0),chestTurn=.25*saddleTurn+behind.chestTurn+sight.chest+.04*bend+follows+(does?.turn??0)
   // Flat over a fence, long in the loin on the flat. What the pelvis does more than the
   // chest is taken up below the ribs.
   const hips=new Quaternion().setFromEuler(new Euler(hipRoll,-hipTurn,-sit.pelvis-.19*salute)),ribs=hips.clone().invert().multiply(new Quaternion().setFromEuler(new Euler(chestRoll,-chestTurn,-sit.chest-.19*salute)))
@@ -321,7 +321,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.
     grip.add(V(does.hand[i][0]*(1-.6*flying),does.hand[i][1],0));grip.z-=side*.010*does.turned[i]
-    if(does.hug)grip.lerp(apply(V(CREST.up[0]-.05*i,CREST.up[1]-.03*i,CREST.wide*side),neckM),does.hug)
+    if(does.hug)grip.lerp(apply(V(CREST.up[0]-.05*i,CREST.up[1]-.03*i,CREST.round*side),neckM),does.hug)
     if(does.prop)grip.lerp(apply(V(CREST.low[0]-.04*i,CREST.low[1]-.02*i,CREST.wide*side),neckM),Math.min(1,does.prop))
    }
    if(cushionXC){
