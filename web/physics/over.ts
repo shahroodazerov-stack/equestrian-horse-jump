@@ -1,16 +1,13 @@
 // The page's side of sim/world/over.h: the way over a fence where the poles decide.
 import {groundAt,type Course} from '../../content/courses'
-import {polesAt} from '../arena/fence-style'
+import {polesAt,rowOf} from '../arena/fence-style'
 // The numbers of over::Gate, in their order. The ride gets the same ones, so both
 // build the same fence to the last bit.
 export const gateWords=26
 // The poles of each fence as a ride keeps them: rows in front, rows behind, how high the
 // filling stands, and height, breadth, thickness and mass of each board. A fence that is
 // built in another way next year leaves the old rides as they were.
-export const builtOf=(c:Course):number[][]=>c.g.map(g=>{
- if(g.k!==1)return []
- const p=polesAt(c,g);return [p.front,p.back,p.room,...(p.hung??[]).slice(0,3).flatMap(d=>[d.y,d.height,d.thick,d.mass])]
-})
+export const builtOf=(c:Course):number[][]=>c.g.map(g=>g.k===1?rowOf(polesAt(c,g)):[])
 export function gatesOf(c:Course,built=builtOf(c)){
  const all=new ArrayBuffer(4*gateWords*c.g.length),f=new Float32Array(all),n=new Int32Array(all)
  c.g.forEach((g,i)=>{
@@ -36,4 +33,4 @@ export class Over{
   return {gate:n[a],down:n[a+1],touched:n[a+2],blow:[f[a+3],f[a+4],f[a+5]],hard:f[a+6],behind:f[a+7]}
  }
 }
-export function putGates(o:Pick<Out,'memory'|'over_gate'>,c:Course){new Uint8Array(o.memory.buffer).set(new Uint8Array(gatesOf(c)),o.over_gate(0))}
+export function putGates(o:Pick<Out,'memory'|'over_gate'>,c:Course,built?:number[][]){new Uint8Array(o.memory.buffer).set(new Uint8Array(gatesOf(c,built)),o.over_gate(0))}

@@ -25,7 +25,7 @@ export class World{
  }
  // For rides whose poles decide: the fence and the feet as sim/world/over.h builds them,
  // the same in the ride and here. `gates` once for a course, `look` once a tick.
- gates(c:Course){putGates(this.o,c)}
+ gates(c:Course,built?:number[][]){putGates(this.o,c,built)}
  build(i:number){this.o.over_set(i)}
  look(s:Float32Array){this.f.set(s.subarray(0,64),this.o.over_state()/4)}
  near(i:number){return !!this.o.over_near(i)}

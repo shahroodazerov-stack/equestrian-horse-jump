@@ -13,6 +13,7 @@ import {nations} from '../content/people'
 import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events'
 import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
+import {asBuilt} from './arena/fence-style'
 import {checkedState,type Career} from './career'
 import {newestJudging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
@@ -128,6 +129,8 @@ function validateRide(r:Ride){
   assert(summary.result.status===r.result.status&&Math.abs(summary.result.time-r.result.time)<.001&&
     Math.abs(summary.result.score-r.result.score)<.0001,'Inconsistent total')
  }
+ // Its fences are drawn as they stood then. Rides from before 26 did not say.
+ c=asBuilt(c,r.built)
  return {...r,c,hash:hash(c),events:summary.events}
 }
 function validCareer(c:Career):Career{
