@@ -74,15 +74,37 @@ console.log({long:open.length,short:closed.length,wide:Object.values(T).map(r=>+
 // From a halt to a canter and back, by nothing but more or less work: walk, trot, canter,
 // on the lead that leg and weight ask for, and the change of lead in the air.
 {
- const said=(b:{gait:number,lead:number})=>['halt','walk','trot','canter'][b.gait]+(b.gait<3?'':b.lead>0?' right':' left')
+ const said=(b:{gait:number,lead:number})=>['halt','walk','trot','canter','gallop'][b.gait]+(b.gait<3?'':b.lead>0?' right':' left')
  for(const side of [1,-1]){
   const h=new Ridden(0,1,undefined,module()),way:string[]=[said(h.body)],own=side>0?' right':' left',other=side>0?' left':' right'
   const go=(s:number,w:Way,back:[number,number]=[0,0])=>{for(let i=0;i<s*120;i++){const a=aids(h,w);a.behind=back;if(h.body.gait===0&&w.leg&&i%90<20)a.leg=[w.leg,w.leg];h.step(a);const n=said(h.body);if(n!==way.at(-1))way.push(n)}return h.body}
   const outer:[number,number]=side>0?[1,0]:[0,1],inner:[number,number]=side>0?[0,1]:[1,0]
   go(3,{leg:50});const walk=go(6,{});assert.equal(way.join(', '),'halt, walk');assert.ok(walk.speed>1.3&&walk.speed<2.1)
   go(3,{leg:130});const trot=go(6,{});assert.equal(way.join(', '),'halt, walk, trot');assert.ok(trot.speed>3&&trot.speed<4.3)
-  go(4,{leg:200,side:.05*side},outer);const canter=go(4,{leg:50});assert.equal(way.join(', '),'halt, walk, trot, canter'+own);assert.ok(canter.speed>5&&canter.speed<7.5)
+  go(2,{leg:200,side:.05*side},outer);const canter=go(4,{leg:50});assert.equal(way.join(', '),'halt, walk, trot, canter'+own);assert.ok(canter.speed>5&&canter.speed<7.5)
   go(3,{leg:150,hand:.03,side:-.08*side,look:-side},inner);assert.equal(way.at(-1),'canter'+other,way.join(', '));assert.equal(way.length,5)
   go(3,{leg:50});go(14,{hand:.055,ahead:-.08,up:0});assert.equal(way.slice(5).join(', '),'trot, walk, halt');assert.equal(h.body.speed,0)
  }
+}
+// The gallop. Leg and an open hand stretch him out of the canter into four beats and strides of
+// six metres. It comes and goes over some strides without a jerk, wants to be held together
+// before a fence, and a turn at that pace needs room.
+{
+ const open:Way={leg:200,rein:-.02,up:.2,ahead:.05},m=module(),run=(h:Ridden,w:Way,s:number,soil?:{slope?:number,water?:number},look?:()=>void)=>{for(let i=0;i<s*120;i++){h.step(aids(h,w),{grip:1,slope:0,deep:0,...soil});look?.()}return h.body}
+ const h=new Ridden(6,1,undefined,m);let was=h.body,jerk=0,part=0,last=0
+ const g=run(h,open,8,undefined,()=>{const b=h.body,a=(b.speed-was.speed)*120;if(b.v>3)jerk=Math.max(jerk,Math.abs(a-last));part=Math.max(part,Math.abs(b.run-was.run));last=a;was=b})
+ assert.ok(g.gait===4&&g.run===1&&g.speed>11&&g.speed<12.3&&g.length>6&&g.length<6.7,`${g.speed} m/s, ${g.length} m`)
+ assert.ok(part<.01&&jerk<2.5,`${part} in a tick, ${jerk} m/s2`);assert.ok(Math.abs(g.yaw)<.45&&Math.abs(g.turn)<.12&&Math.abs(g.drift)<.4,`he goes straight on: ${g.yaw} ${g.turn} ${g.drift}`)
+ const light=run(h,{leg:80,up:.2},8);assert.ok(light.gait===4&&light.speed>9&&light.speed<11,`${light.speed}`)
+ const kept=h.save(),turned=run(h,{leg:60,look:1,side:.055,outer:.045,inner:.015,innerLeg:220,up:.12},3),deg=(turned.yaw-light.yaw)*180/Math.PI;assert.ok(deg>35&&deg<110&&turned.speed>8,`${deg}`)
+ h.restore(kept);const back=run(h,{leg:180,hand:.045,rein:.01,ahead:-.05},4);assert.ok(back.gait===3&&back.speed<8&&back.rear>light.rear+.1&&back.spring>light.spring+.3,'held together he comes back and sits down behind')
+ // Uphill he loses pace and pushes from behind. Downhill he runs away with shorter steps, and
+ // comes quietly if hand, leg and seat hold him.
+ const hill=(slope:number,w:Way)=>run(new Ridden(6,1,undefined,m),w,6,{slope}),go={leg:90},flat=hill(0,go),up=hill(.2,go),down=hill(-.2,go),held=hill(-.2,{leg:120,hand:.035,ahead:-.1})
+ assert.ok(up.speed<flat.speed-.7&&up.rear>flat.rear+.05&&up.rate>flat.rate,`${up.speed} ${flat.speed}`)
+ assert.ok(down.speed>flat.speed+1&&down.rear<flat.rear-.05&&held.speed<7.2&&held.rear>down.rear+.05,`${down.speed} ${held.speed}`)
+ assert.ok(held.length<.9*held.speed/flat.rate,'short steps')
+ // Water holds him, the deeper the more.
+ const wade=[0,.3,.6,1].map(water=>run(new Ridden(6,1,undefined,m),{leg:150},5,{water}).speed);for(let i=1;i<4;i++)assert.ok(wade[i]<wade[i-1]-.8,wade.join(' '))
+ console.log({gallop:[g.speed,g.length].map(n=>+n.toFixed(2)),'turn in 3 s':+deg.toFixed(0),'up and down':[up.speed,flat.speed,down.speed,held.speed].map(n=>+n.toFixed(1)),water:wade.map(n=>+n.toFixed(1))})
 }

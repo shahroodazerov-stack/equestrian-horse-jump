@@ -5,6 +5,7 @@
 #include "tail.h"
 #include "water.h"
 #include "horse.h"
+#include "edge.h"
 #include "over.h"
 #include "rider.h"
 #include "strap.h"
@@ -79,7 +80,7 @@ ABI int water_part(int i){
 }
 
 // The ridden horse on its own, for the bench and the tests. The ride carries it inside.
-static horse::Horse ridden;static horse::Aids aids;static horse::Ground under{1,0,0};static horse::Traits traits{1,1,1,1,0};
+static horse::Horse ridden;static horse::Aids aids;static horse::Ground under{1,0,0,0};static horse::Traits traits{1,1,1,1,0};
 ABI horse::Horse*horse_at(){return &ridden;}
 ABI horse::Aids*horse_aids(){return &aids;}
 ABI horse::Ground*horse_ground(){return &under;}
@@ -87,6 +88,26 @@ ABI horse::Traits*horse_traits(){return &traits;}
 ABI void horse_set(float speed,int lead){horse::set(ridden,speed,lead);}
 ABI void horse_step(){horse::step(ridden,aids,under,traits);}
 ABI int horse_size(){return sizeof(horse::Horse);}
+
+// How he lands where the ground is higher, lower or under water.
+ABI horse::Landed*horse_comes(float speed,float up,float fall,float water,float slope,float ahead,float touched,int lead){
+ static horse::Landed o;o=horse::comes(ridden,{speed,up,fall,water,slope,ahead,touched,lead});return &o;
+}
+
+ABI horse::Met*horse_meets(float speed,float up,float low,float above,float round,float gives,float fall,float ahead,int hind){
+ static horse::Met o;o=horse::meets(ridden,{speed,up,low,above,round,gives,fall,ahead,hind});return &o;
+}
+
+// Hooves and legs at the edge of a bank, see edge.h, for the bench.
+static edge::Step edges[16];static int edged;static edge::Lift lifts[4];static edge::Trunk trunk;
+static float ground_(float x,float v){return edge::height(edges,edged,x,v);}
+ABI edge::Step*edge_steps(int n){edged=n;return edges;}
+ABI float edge_height(float x,float v){return ground_(x,v);}
+ABI edge::Spot*edge_settle(float x,float v,float dx,float dv,float high,float time){static edge::Spot o;o=edge::settle(ground_,x,v,dx,dv,high,time);return &o;}
+ABI edge::Lift*edge_lift(int i){return &lifts[i];}
+ABI void edge_over(int i,float x,float v,float ux,float uv,float want){edge::over(lifts[i],ground_,x,v,ux,uv,want);}
+ABI edge::Trunk*edge_trunk(float hard){if(hard<0)trunk={};else edge::hits(trunk,hard);return &trunk;}
+ABI void edge_sink(float rear){edge::sink(trunk,rear);}
 
 // A ride whose poles decide the faults, see over.h: the page builds the same fence
 // and puts the same feet to it.
