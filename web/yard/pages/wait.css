@@ -9,6 +9,8 @@
 .wait .caliper{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e9d58f;stroke-width:.42;stroke-linecap:round}
 .wait .caliper .dots{stroke-dasharray:.1 1.5}
 .wait .caliper .pen{stroke:#ffdf8a;stroke-width:.55}
+/* The first of two, frozen in the corner while the vet looks for the other. */
+.wait canvas.kept{position:absolute;left:auto;right:.7rem;top:.7rem;width:38%;height:auto;aspect-ratio:auto;border:1px solid #cfd3cf88;border-radius:.15rem;box-shadow:0 0 0 .2rem #000c}
 /* The machine throws a shadow, and the name does not stand in it. */
 .wait .aside_{position:relative;z-index:1}
 .wait .aside_ h2{font:640 clamp(2rem,3.4vw,3.6rem)/1.02 var(--serif);letter-spacing:-.02em;color:#f2ede2}
@@ -65,3 +67,4 @@ body.hc .wait .pick.here,body.hc .wait .pick.here :is(b,small){color:#000}
  .wait .note{padding:1.4rem 1.3rem 1.2rem;margin:auto 0 .6rem}
  .wait .note h2{font-size:1.9rem}
 }
+.wait .picks small{text-wrap:balance}
