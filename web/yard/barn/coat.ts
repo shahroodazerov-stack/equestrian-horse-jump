@@ -54,7 +54,7 @@ function dressed(material:Loose['material']):Taught{
     // Mud is browner and darker.
     float shows_=dust_*mix(.80+.40*grit_,1.,far_*.6)*mix(1.,tufts_,.5),light_=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
     vec3 tone_=mix(vec3(1.10,1.,.84)*.84,vec3(1.22,.96,.66)*(.52+.16*n_),cake_)*max(light_,.0075);
-    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*1.05+cake_*.15,0.,.88));
+    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*1.4+cake_*.15,0.,.90));
     // Brushed the wrong way the roots show, and they are darker and duller.
     diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
     // Clean and laid flat, the coat is deeper in colour than on the tray.

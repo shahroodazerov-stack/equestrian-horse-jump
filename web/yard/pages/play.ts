@@ -99,8 +99,8 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const goes=.80,comes=.75
  function approach(at:Lens,dt:number,calm:boolean){
   close=closer?calm?goes+comes:Math.min(goes+comes,close+dt):calm?0:close>goes?goes:Math.max(0,close-dt)
-  if(close>=goes&&!rack&&closer){rack=wall(stall!,ranks as Rosette[],first_,set.low);thrifty(rack.root);cut=true}
-  if(rack&&(close<goes||!closer)){rack.dispose();rack=undefined;cut=true}
+  if(close>=goes&&!rack&&closer){rack=wall(stall!,ranks as Rosette[],first_,set.low);thrifty(rack.root);cut=true;set.shine(daylight(sky,guest?.week));face.wall(stall!,rack.middle(),sky,guest?.week)}
+  if(rack&&(close<goes||!closer)){rack.dispose();rack=undefined;cut=true;shine(sky)}
   if(rack){Object.assign(at,rack.lens(narrow,(close-goes)/comes),{bright:face.lens});return}
   const p=prizes?.newest;if(!close||!p)return
   const u=close/goes,q=closer?u**1.7:ease(u),o=stall!.out;at.from.lerp(p.clone().addScaledVector(o,1.55),q);at.to.lerp(p,q);at.fov=mix(at.fov,narrow?34:26,q);at.focus=mix(at.focus??1,1.5,q)
@@ -213,7 +213,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(!stall)return
   view(dt,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c)
-  if(rack){if(rack.step(dt))hear?.knock(.10,.1*Math.random()-.05,1)}
+  if(rack){if(rack.step(dt))hear?.knock(.10,.1*Math.random()-.05,1);face.aim(rack.middle())}
   // What is on its way up to the nail has a hand on it, and the horse looks.
   prizes?.want(pointed==='won');if(prizes?.step(dt))hear?.knock(.30,.25,1)
   const moving=prizes&&prizes.fresh===0&&!prizes.hung&&prizes.middle;helps=clip(helps+(moving?dt/.22:-dt/.30));if(prizes?.middle)aid.hold(prizes.middle,helps,c)

@@ -56,7 +56,7 @@ ui.addEventListener('keydown',e=>{
 })
 // A finger draws the wall along. A press on another one goes to it.
 let held:{x:number,y:number,sx:number,sy:number,far:number,v:number,t:number}|undefined
-const metre=()=>(innerWidth<innerHeight*.95?.773:.573)/innerHeight
+const metre=()=>(innerWidth<innerHeight*.95?.753:.517)/innerHeight
 addEventListener('pointerdown',e=>{held=mine()&&!(e.target as HTMLElement).closest?.('button')?{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,far:0,v:0,t:performance.now()}:undefined})
 addEventListener('pointermove',e=>{
  if(!held||!mine())return
