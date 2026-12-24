@@ -29,7 +29,7 @@ const plans:Plan[]=[
  {of:4,counts:i=>i>1,check:j=>j.index>1&&(j.impulsion??1)<enough.power?{say:powerless(),why:'impulsion'}:undefined},
  {of:3,counts:i=>i>1,check:(j,l)=>{const say=j.index>1?l.round.fault:'';return say?{say,why:'turn'}:Math.abs(j.side??0)>1.1?{say:offMiddle(j),why:'line'}:undefined}},
  {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.72?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
- {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
+ {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
  // Over a small fence the horse carries along who does nothing. Here he is asked to go himself.
  {of:4,check:(j,l)=>{const why=j.fold===undefined?'none':j.fold<-enough.fold||!l.went?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
  {of:2,counts:i=>i===3||i===5,first:i=>i===3||i===5?i-1:i,check:j=>empty(j,[2,4])},
@@ -77,7 +77,8 @@ export class Lesson{
  private beats=0;private last=9;private struck=0;private missed=0;private took=0;private gave=9;private tick=0
  round=new Round()
  went=false                 // his weight went forward as the horse left the ground
- ridden=0                   // and between the last landing and the last take-off
+ ridden=0                   // and between the last landing and the last take-off, 0 if he came in halfway
+ private whole=true
  met=new Set<number>()      // what is done of the goal
  mistakes:{tick:number,why:Reason,said:string}[]=[]
  hold=0                     // seconds the ride waits, so that a sentence can be read
@@ -133,7 +134,7 @@ export class Lesson{
   // One stride after the landing the horse has told how it was.
   if(e.type===Happens.Landing){this.count=0;this.landing=this.t;this.due={at:s[0]+130,lift:liftOf(this.run.rec.events,e)}}
   if(e.type===Happens.Jumped&&this.due)this.due.at=s[0]+1
-  if(e.type===Happens.TakeOff){this.went=false;this.ridden=this.count;this.leant=this.lean;this.lean=0}
+  if(e.type===Happens.TakeOff){this.went=false;this.ridden=this.whole?this.count:0;this.whole=true;this.leant=this.lean;this.lean=0}
   if(e.type===Happens.Refusal)this.due={at:s[0]+4,stop:e}
  }
  // After every step or every picture, when the simulation stands still. True
@@ -201,18 +202,18 @@ export class Lesson{
   // Every further try begins earlier: the last place may have been where it was already lost.
   // Whoever has been taken back five times in one lesson has worked enough: from there on the
   // horse helps at once.
-  const n=(this.tries.get(index)??1)+(this.back>4?2:0)
+  const tried=this.tries.get(index)??1,n=tried+(this.back>4?2:0)
   rideFrom(run,placeBefore(run,tick,first,(turned?8:5)+3*Math.max(0,n-2)))
-  this.back++;this.count=0;this.round=new Round();if(this.turning)this.lend(this.ease==='all',this.turning=false);this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
+  this.back++;this.count=0;this.whole=false;this.round=new Round();if(this.turning)this.lend(this.ease==='all',this.turning=false);this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
   // Whatever went wrong while the horse did it, he does it quieter this time, and not the same again.
-  run.quiet=this.ease==='all'?.15*Math.min(4,n):0
+  run.quiet=this.ease==='all'?.15*Math.min(4,tried):0
   let help=''
   if(n>=2&&this.ease==='some'){
    const line=turned||n>3,ask=!turned||n>3
    this.own=run.follow
    this.helped={index,line,ask}
    if(line)run.follow=true
-   if(ask){this.lend(true);run.quiet=.15*Math.min(4,n-1)}
+   if(ask){this.lend(true);run.quiet=.15*Math.min(4,tried-1)}
    help=(line&&ask?lent.all:line?lent.line:lent.ask)(this.horse)
   }
   this.hold=Math.max(1.5,Math.min(4.2,readable(help||text)-(help?0:.6)))

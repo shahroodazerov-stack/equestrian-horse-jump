@@ -37,16 +37,21 @@ function serpentine():P[]{
 }
 // Metres after the turn, and width, of the rails that want the outside rein.
 const after=[20,14,12.5,11.5,10.5],wide=[3,3,3,2.8,2.6],narrow=[2.8,2.5,2.2,2,1.8]
+// On a horse with a body (riding 26) he comes round in the steps of his forehand and a third of
+// a second after he is asked to. The rails give him that way, and the narrow ones stay a little wider.
+const later=[22,18,16,14.5,13],wider=[3.4,3.4,3.2,3.2,3],slimmer=[3,2.8,2.6,2.4,2.2]
 // From well below what the horse is ready for to a little more than that.
 const rises=[-25,-15,-5,0,5],waters=[2.4,2.9,3.4,3.8,4.2]
 const metres=(tall:number,by:number,low:number,high:number)=>Math.min(high,Math.max(low,tall+by))/100
-// `tall`: what the horse is ready for, in centimetres.
-export function homeRide(skill:Skill,tall=110):Course{
+// `tall`: what the horse is ready for, in centimetres. `body`: for a horse with a body. Its id says
+// so, and a stored ride finds the ring again that it was ridden in.
+export function homeRide(skill:Skill,tall=110,body=false):Course{
+ const own=body&&(skill==='turn'||skill==='line')
  const route=serpentine(),g:Gate[]=[gate([sides[0],-47],[0,1])]
  sides.forEach((x,i)=>{
   const up=i%2===0?1:-1,d:P=[0,up],n=i+1,at=(v:number):P=>[x,v*up],look=[2,5,1,4,3][i]
-  if(skill==='turn')g.push(gate(at(bottom+after[i]),d,n,.45,0,[0,2,4,3,6][i],0,1,wide[i]))
-  else if(skill==='line')g.push(gate(at(4),d,n,metres(tall,-35,60,95),0,[1,4,2,5,3][i],0,1,narrow[i]))
+  if(skill==='turn')g.push(gate(at(bottom+(own?later:after)[i]),d,n,.45,0,[0,2,4,3,6][i],0,1,(own?wider:wide)[i]))
+  else if(skill==='line')g.push(gate(at(4),d,n,metres(tall,-35,60,95),0,[1,4,2,5,3][i],0,1,(own?slimmer:narrow)[i]))
   else if(skill==='oxer'){const h=metres(tall,rises[i],60,160);g.push(gate(at(2),d,n,h,.5+.5*Math.max(0,h-.6),[1,3,5,2,6][i]))}
   else if(skill==='water')g.push(gate(at(4),d,n,0,waters[i],0,0,2))
   else if(skill==='double'){const h=metres(tall,-20,70,110);g.push(gate(at(-8),d,n,h,0,look,1),gate(at(-.4),d,n,h,i>1?.6:0,look,2))}
@@ -61,13 +66,13 @@ export function homeRide(skill:Skill,tall=110):Course{
   water:[tr`Water, wider each time`,tr`From 2.40 to 4.20 metres. Bring pace and leave from close to the edge.`],
   turn:[tr`Out of the turn`,tr`Five tight turns with a rail after each. Hold the outside rein.`],
   calm:[tr`Seven short ones`,tr`24 metres between the poles. Six strides, six, seven, six, seven.`],
-  line:[tr`Narrow fences`,tr`From 2.80 down to 1.80 metres. Straight, with both reins.`],
+  line:[tr`Narrow fences`,own?tr`From 3.00 down to 2.20 metres. Straight, with both reins.`:tr`From 2.80 down to 1.80 metres. Straight, with both reins.`],
   distance:[tr`Six, five, seven`,tr`24 metres between the poles. Six strides, five, seven, five, six.`]}[skill]
- return {id:'home-'+skill+'-'+tall,name,question,mode:0,night:false,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
+ return {id:'home-'+skill+'-'+tall+(own?'-body':''),name,question,mode:0,night:false,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
 }
 // The course that belongs to an id, for rides out of a save.
 export function homeCourse(id:string){
- const [home,skill,tall]=id.split('-');return home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')?homeRide(skill as Skill,Number(tall)):undefined
+ const [home,skill,tall,made]=id.split('-');return home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')&&(!made||made==='body')?homeRide(skill as Skill,Number(tall),!!made):undefined
 }
 
 // --- What was right --------------------------------------------------------------
@@ -77,7 +82,7 @@ export function homeCourse(id:string){
 // horse that would not go.
 export type Miss='wide'|'flat'|'short'|'long'|'left'|'ahead'|'hand'|'wet'|'rail'|'stop'
 export type Answer={side:number,right:boolean,miss?:Miss,value:number}
-export const allows={wide:.45,balance:.6,fold:.3,hand:.35}
+export const allows={wide:.45,wider:.6,balance:.6,fold:.3,hand:.35}
 export type Told=Detail&{type:number,index:number,value?:number,approach?:number[]}
 export function answers(c:Course,events:readonly Told[]):Answer[]{
  const skill=skillOf(c);if(!skill)return []
@@ -89,7 +94,7 @@ export function answers(c:Course,events:readonly Told[]):Answer[]{
   const mine=own.slice(0,over+1),has=(t:number)=>mine.find(e=>e.type===t),off=mine.filter(e=>e.type===Happens.TakeOff),jumped=mine.filter(e=>e.type===Happens.Jumped).map(e=>e.jump),a=off.at(-1)?.approach??[]
   let miss:Miss|undefined,value=0
   if(has(Happens.Refusal)||has(Happens.RunOut))miss='stop'
-  else if(skill==='turn'||skill==='line'){value=Math.abs(a[3]??0);if(value>allows.wide*c.g[last].w/3)miss='wide';else if(skill==='turn'&&a[1]<allows.balance){miss='flat';value=a[1]}else if(has(Happens.Rail))miss='rail'}
+  else if(skill==='turn'||skill==='line'){value=Math.abs(a[3]??0);if(value>(c.id.endsWith('-body')?allows.wider:allows.wide)*c.g[last].w/3)miss='wide';else if(skill==='turn'&&a[1]<allows.balance){miss='flat';value=a[1]}else if(has(Happens.Rail))miss='rail'}
   else if(counts[skill]){// The horse counts the one in which he leaves the ground, a rider doesn't.
    value=(jumped.at(-1)?.strides??1)-1;const want=counts[skill]![side-1];if(value!==want)miss=value<want?'long':'short'}
   else if(skill==='water'){if(has(Happens.Water))miss='wet'}
