@@ -16,6 +16,7 @@ body.yard-dark .yard :is(header,.things){opacity:0;transition:none}
 /* The other horses, in one line. The one you see is white. */
 .names{display:flex;margin-right:-.7rem;min-width:0;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
 .names button{flex:none;padding:.4rem calc(.7rem + var(--redge)) .4rem .7rem;margin-left:calc(-1*var(--redge));font-size:1.16rem;font-weight:600;font-stretch:80%;line-height:1.1;color:var(--soft);white-space:nowrap}
+.names button:first-child{margin-left:0}
 .names button[aria-pressed=true]{color:var(--white);font-weight:720}
 .names button.here{color:var(--mark)}
 /* The one number of a page. */
@@ -29,9 +30,13 @@ body.yard-dark .yard :is(header,.things){opacity:0;transition:none}
 .yard .bar .actions{flex:1;min-width:0;flex-wrap:nowrap;margin-left:-1.2rem;gap:.2rem}
 .yard .bar .actions>button{flex:none}
 .yard .bar .primary.long{font-size:1.5rem}
+.yard.box .bar .actions>.secondary{padding-inline:.75rem calc(.75rem + var(--redge))}
 .yard .bar .less{display:flex;flex-wrap:wrap;gap:0;margin-left:.3rem;min-width:0}
-.yard .bar .less .secondary{font-size:.86rem;min-height:1.85rem;padding-inline:.5rem calc(.5rem + var(--redge));margin-right:calc(-1*var(--redge))}
+.yard .bar .less .secondary{font-size:.86rem;min-height:1.85rem;padding-inline:.45rem calc(.45rem + var(--redge));margin-right:calc(-1*var(--redge))}
 .yard .bar .legend{flex:none}
+/* What stands over the row and grows upwards. */
+.yard .foot{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
+.yard .foot .bar{position:relative;inset:auto}
 .yard .crumb{min-height:2.6em}
 /* A thing in the picture. Its word stands there while somebody points at it. */
 .yard .hung{position:absolute;display:block;min-width:2.8rem;min-height:2.8rem;pointer-events:auto;cursor:pointer}
@@ -86,6 +91,7 @@ body.hc .yard header>div{background:#000;padding:.4rem .8rem;margin:-.4rem -.8re
  .yard .number strong{font-size:5.6rem}
  .yard .number small{font-size:1.16rem;margin-top:.7rem}
  .yard .bar{bottom:2.4vh;flex-wrap:wrap;gap:.2rem}
+ .yard .foot{bottom:2.4vh}
  .yard .bar .actions{flex:1 1 100%;flex-wrap:wrap;margin-left:-1.2rem;gap:.1rem .2rem}
  .yard .bar .primary{margin-right:60%;white-space:nowrap}
  .yard .bar .primary+.secondary{margin-left:.5rem}
@@ -104,6 +110,7 @@ body.hc .yard header>div{background:#000;padding:.4rem .8rem;margin:-.4rem -.8re
  .yard .number small{font-size:1.1rem;margin-top:.6rem}
  .yard .number span{font-size:1.9rem}
  .yard .bar{gap:.6rem;bottom:2.6vh}
+ .yard .foot{bottom:2.6vh}
  .yard .bar .less .secondary{font-size:.82rem;min-height:1.9rem}
  .yard .said{bottom:calc(2.6vh + 3.2rem);font-size:1.2rem}
 }

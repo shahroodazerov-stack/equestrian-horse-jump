@@ -98,7 +98,7 @@ function render(){
  if(!mare){empty();return}
  const leaf=list[at],s=leaf.s.stallion,no=mayCover(c,mare.id),price=how?costOf(c,mare.id,leaf.s,road,lent):leaf.s.fee,size=s?.size??find(c.state!,leaf.s.own!,now(c))!.life.size,stop=whyNot(no)
  ui.innerHTML=`<div class="cover stage panel yard stud"><header><div><h1 style="--n:${leaf.s.name.length}">${leaf.s.name}</h1><p>${line(leaf.s.key)}, ${age(yearsOf(leaf))}, ${m(size)}</p></div><section class="number"><strong>${price?money(price):tr`No fee`}</strong><small>${tr`${at+1} of ${list.length}`}</small></section></header>
- ${blood?pedigree(leaf):match(leaf)}${stop?`<p class="stop">${stop}</p>`:''}<footer class="bar"><div class="actions">${rowOf(leaf,no)}</div>${back()}</footer></div>`
+ <div class="foot">${blood?pedigree(leaf):match(leaf)}${stop?`<p class="stop">${stop}</p>`:''}<footer class="bar"><div class="actions">${rowOf(leaf,no)}</div>${back()}</footer></div></div>`
  announce([leaf.s.name,line(leaf.s.key),price?money(price):tr`No fee`,tr`${at+1} of ${list.length}`].join(', '))
 }
 

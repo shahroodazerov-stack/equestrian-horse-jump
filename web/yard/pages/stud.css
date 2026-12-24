@@ -3,8 +3,8 @@
 .stud.stud{--flap:21vw}
 .stud h1[style]{font-size:min(6.2rem,calc(62rem/var(--n)))}
 .stud .number small{grid-column:1/3}
-.stud .number strong{white-space:nowrap}
-.stud .passes{position:absolute;left:var(--edge);bottom:calc(4vh + 5.6rem);width:min(24rem,40vw);pointer-events:auto}
+.stud .number strong{white-space:nowrap;font-size:6.2rem}
+.stud .passes{width:min(24rem,40vw);margin-bottom:1.6rem;pointer-events:auto}
 .stud .passes h2{font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.15}
 .stud .passes .names{margin:0 0 0 -.7rem;flex-wrap:wrap}
 .stud .passes ul{margin:.7rem 0 .8rem;padding:0;list-style:none}
@@ -14,8 +14,7 @@
 .stud .passes :is(.down,.same){color:var(--soft)}
 .stud .passes p,.stud .stop{max-width:none;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:var(--white)}
 .stud .passes .warn{margin-top:.3rem;color:var(--soft)}
-.stud .stop{position:absolute;left:var(--edge);bottom:calc(4vh + 4.1rem)}
-.stud:has(.stop) .passes{bottom:calc(4vh + 7.2rem)}
+.stud .stop{margin-bottom:.7rem}
 .stud .bar .secondary[aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto 1rem .5rem;height:.14rem;background:currentColor}
 .stud .bar .secondary{position:relative}
 .stud .bar .primary+.secondary{margin-left:.6rem}
@@ -32,17 +31,14 @@
  .stud h1[style]{font-size:min(3.4rem,calc(100vw/var(--n)))}
  .stud .number{position:absolute;right:0;top:5.4rem}
  .stud .number strong{font-size:3.6rem}
- .stud .passes{bottom:calc(2.4vh + 12.6rem);width:auto;right:var(--edge)}
- .stud .stop{bottom:calc(2.4vh + 10.4rem)}
- .stud:has(.stop) .passes{bottom:calc(2.4vh + 14rem)}
+ .stud .passes{width:auto;margin-bottom:1rem}
  .stud .passes li{font-size:1.5rem;line-height:1.25}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .stud h1[style]{font-size:min(3.4rem,calc(34rem/var(--n)))}
  .stud .number strong{font-size:3.6rem}
- .stud .passes{bottom:calc(2.6vh + 3.6rem);width:46vw}
- .stud:has(.stop) .passes{bottom:calc(2.6vh + 5rem)}
- .stud .stop{bottom:calc(2.6vh + 3.2rem)}
+ .stud .passes{width:46vw;margin-bottom:.6rem}
+ .stud .stop{margin-bottom:.3rem}
  .stud .passes li{font-size:1.32rem}
  .stud .passes li span,.stud .passes p,.stud .passes h2,.stud .stop{font-size:1.1rem}
  .stud .passes ul{margin:.3rem 0}

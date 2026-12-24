@@ -3,8 +3,7 @@
    one of the stage, drawn up twice as high. */
 .week.week:before{transform:scaleY(2.1);transform-origin:50% 100%}
 .week header .names{margin:.5rem 0 0 -.7rem}
-.week .seven{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh;display:grid;gap:.4rem;pointer-events:auto}
-.week .seven .bar{position:relative;inset:auto}
+.week .foot{display:grid;gap:.4rem;pointer-events:auto}
 .week .chart{height:min(8.4rem,17vh);overflow:visible}
 .week .chart svg{display:block;overflow:visible}
 .week .chart path{fill:none;stroke:var(--white);stroke-width:.19rem;stroke-linejoin:round}
@@ -21,9 +20,9 @@
 .week .day:disabled{cursor:default;opacity:1}
 .week.turned .day{min-height:4.2rem}
 .week footer{min-height:3rem}
-.week .seven footer .actions{margin-left:-.6rem;flex-wrap:wrap;gap:0}
-.week .seven footer .secondary{position:relative;font-size:1.06rem;min-height:2.4rem;padding-inline:.6rem calc(.6rem + var(--redge))}
-.week .seven.picking footer .secondary{font-size:.86rem}
+.week .foot footer .actions{margin-left:-.6rem;flex-wrap:wrap;gap:0}
+.week .foot footer .secondary{position:relative;font-size:1.06rem;min-height:2.4rem;padding-inline:.6rem calc(.6rem + var(--redge))}
+.week .foot.picking footer .secondary{font-size:.86rem}
 .week footer [aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto calc(.6rem + var(--redge)) .3rem .6rem;height:.14rem;background:currentColor}
 .week footer em{font-style:normal;font-stretch:80%}
 /* The week that was: what changed, the most first. */
@@ -34,18 +33,17 @@
 .week.turned{--flap:18rem}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .week.week:before{transform:translateY(22vh)}
- .week .seven{bottom:2.4vh}
  .week .chart{height:9vh}
  .week .days{grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem 0}
- .week .bar .day{min-height:4.4rem;font-size:.84rem}
- .week .seven footer{flex-wrap:nowrap;align-items:flex-end}
- .week .seven footer .actions{flex:1 1 0}
+ .week .bar .day{min-height:0;grid-template-rows:auto 3.2em auto;gap:.1rem;font-size:.84rem}
+ .week .foot footer{flex-wrap:nowrap;align-items:flex-end}
+ .week .foot footer .actions{flex:1 1 0}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
- .week .seven{bottom:2.6vh;gap:.2rem}
+ .week .foot{gap:.2rem}
  .week .chart{height:13vh}
  .week .bar .day{min-height:3.9rem;font-size:.8rem;padding-block:.3rem .2rem}
  .week footer{min-height:2.2rem}
- .week .seven footer .secondary{font-size:.86rem;min-height:2.1rem}
- .week .seven.picking footer .secondary{font-size:.76rem;padding-inline:.35rem calc(.35rem + var(--redge))}
+ .week .foot footer .secondary{font-size:.86rem;min-height:2.1rem}
+ .week .foot.picking footer .secondary{font-size:.76rem;padding-inline:.35rem calc(.35rem + var(--redge))}
 }
