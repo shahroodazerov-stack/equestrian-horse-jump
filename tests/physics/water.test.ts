@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {setWorld} from '../../web/physics/module'
 import {Water,cell,cells} from '../../web/physics/water'
-import {terrain,type Course} from '../../content/courses'
+import {groundAt,terrain,type Course} from '../../content/courses'
 import {inWater,trails,waterAt} from '../../content/country'
 import {coursesAt} from '../../content/circuit'
 import {stateSize} from '../../content/ride-events'
@@ -28,7 +28,7 @@ const wet=(w:Water)=>[...w.rest!].flatMap((r,k)=>r>0?[k]:[]),sum=(w:Water)=>wet(
 {
  const w=wade(new Water(c),{legs:0,ticks:240});assert.ok(w.near&&wet(w).length>2000)
  assert.ok(wet(w).every(k=>w.high![k]===0&&w.foam![k]===0));assert.equal(w.splashes.length,0)
- const {i,j}=w.square;for(let a=8;a<120;a+=16)for(let b=8;b<120;b+=16){const X=(i+a+.5)*cell,V=(j+b+.5)*cell,deep=Math.max(0,waterAt(c,X,V)!-terrain(X,V)),had=w.rest![((j+b)&127)*cells+((i+a)&127)];assert.ok(Math.abs(had-deep)<.03,`${had} for ${deep}`)}
+ const {i,j}=w.square;for(let a=8;a<120;a+=16)for(let b=8;b<120;b+=16){const X=(i+a+.5)*cell,V=(j+b+.5)*cell,deep=Math.max(0,waterAt(c,X,V)!-groundAt(c,X,V)),had=w.rest![((j+b)&127)*cells+((i+a)&127)];assert.ok(Math.abs(had-deep)<.03,`${had} for ${deep}`)}
 }
 // 2. One hoof comes down: a crown, rings that go out as fast as the depth lets them, and
 // then peace. All the while it is the same water.
