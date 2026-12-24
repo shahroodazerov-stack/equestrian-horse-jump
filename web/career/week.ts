@@ -38,7 +38,7 @@ export const level=(s:Show)=>s.level?tr`${levels[s.level]} show`:tr`National sho
 
 // `session` is the one ride of the week, `numbers` what this season is about. Each is
 // empty as long as there is nothing.
-export type Parts={talk:string,session:string,numbers:string,about?:string,stable:string,letters:string,photo:(place:string)=>string,flag:(team:string)=>string}
+export type Parts={talk:string,session:string,numbers:string,about?:string,stable:string,letters:(shown?:string)=>string,photo:(place:string)=>string,flag:(team:string)=>string}
 export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,actions:string,ground:string}{
  const y=c.state!,d=due(c,p),here=d?.show,stop=here?p.stops.find(s=>s.week===y.week):p.stops.find(s=>s.week>y.week&&inTime(c,s))
  const show=here??(stop&&showOf(c.season,stop.show))
@@ -47,9 +47,9 @@ export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,action
  const off=d&&d.why?{tired:tr`${tired.name} is at ${Math.round(tired.fresh)}% freshness and needs this week off.`,money:tr`Not enough money for the journey this week.`,shut:tr`You cannot enter the planned show yet. This one is open to you.`,horse:tr`None of your horses is ready for the planned show.`}[d.why]:''
  const big=show&&[...classes(show)].filter(k=>!K.classOpen(c,show,k)).sort((a,b)=>b.tall-a.tall||b.purse-a.purse)[0],away=show?show.week-y.week:0
  const way=show?K.trip(c,show,Math.max(1,d?.h.length??1)).cost:0,why=show?reasons(c,p,show.id,m,q.about)[0]:''
- const card=show?`<button class="nextshow" data-act="c-show${show.id}"><img alt="" src="./venues/${q.photo(show.place)}.webp"><span class="name"><b>${places[show.place].city}</b><small>${q.flag(places[show.place].flag)}${say(level(show))}</small></span><span class="when"><b>${away?tr`In ${counted(away,'week')}`:tr`This week`}</b><small>${dates(show.week)}</small></span></button>
+ const card=show?`<button class="nextshow" data-act="c-show${show.id}"><img alt="" src="./venues/${q.photo(show.place)}.webp"><span class="name"><b>${places[show.place].city}</b><small>${q.flag(places[show.place].flag)}${y.invites.some(i=>i.show===show.id)?tr`${say(level(show))}, invited`:say(level(show))}</small></span><span class="when"><b>${away?tr`In ${counted(away,'week')}`:tr`This week`}</b><small>${dates(show.week)}</small></span></button>
  ${off?`<p>${off}</p>`:''}${why?`<p class="says">${why}</p>`:''}${big?`<p class="muted">${tr`Up to ${K.metres(big.tall)}, ${money(big.purse)} in prizes.`}${way?` ${tr`Journey ${money(way)}.`}`:''}</p>`:''}`:`<p>${off||tr`Nothing more is planned this season.`}</p>`
- const body=`<div class="duo athome"><section>${q.talk}${q.session}${q.letters}${q.stable}</section><section>${card}${q.numbers}</section></div>`
+ const body=`<div class="duo athome"><section>${q.talk}${q.session}${q.letters(show?.id)}${q.stable}</section><section>${card}${q.numbers}</section></div>`
  // One press to the ring: the weeks at home go by, the horses of the plan are loaded
  // and the way is paid. The picture of the show leads to its page, for whoever wants
  // to take another horse along or see the list first.

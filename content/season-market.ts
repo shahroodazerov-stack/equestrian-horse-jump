@@ -31,7 +31,7 @@ export const gap:Record<Quality|'none',Say>={
  temper:{en:'Ask if it gets hot.',de:'Frag, ob es heiß wird.'},
  stamina:{en:'Ask how it is at the end of a course.',de:'Frag, wie es am Ende vom Parcours ist.'},
  stride:{en:'It does not say how short the canter is.',de:'Wie kurz der Galopp ist, steht nicht da.'},
- none:{en:'It’s all there. Go and ride it.',de:'Steht alles da. Reite es.'}}
+ none:{en:'It’s all written there, go and ride it.',de:'Steht alles da. Reite es.'}}
 // The dealer rings about a horse that he sold you: it has learned something with you,
 // or what he did not mention has come out.
 // Or a breeder has heard of a young horse in your field.
@@ -57,7 +57,7 @@ export const seen:Record<Quality,[Say,Say]>={
  courage:[{en:'It pulled you to the next fence.',de:'Es hat dich zum nächsten Sprung gezogen.'},{en:'It looks before it goes.',de:'Es guckt, bevor es geht.'}],
  temper:[{en:'It gets quicker with every fence.',de:'Es wird mit jedem Sprung schneller.'},{en:'Quiet from the first fence to the last.',de:'Ruhig vom ersten bis zum letzten Sprung.'}],
  stamina:[{en:'It isn’t blowing at all.',de:'Es schnauft nicht einmal.'},{en:'Three fences, and it is blowing.',de:'Drei Sprünge, und es schnauft.'}],
- stride:[{en:'A big canter. You will have to shorten it often.',de:'Großer Galopp. Den musst du oft verkürzen.'},{en:'A short canter. Long distances will cost you.',de:'Kurzer Galopp. Weite Distanzen werden dich etwas kosten.'}]}
+ stride:[{en:'A big canter, you will have to shorten it often.',de:'Großer Galopp. Den musst du oft verkürzen.'},{en:'A short canter, long distances will cost you.',de:'Kurzer Galopp. Weite Distanzen werden dich etwas kosten.'}]}
 export const nothingSeen:Say={en:'Normal. I can’t tell you more after three fences.',de:'Normal. Mehr kann ich nach drei Sprüngen nicht sagen.'}
 export const unseen:Say={en:'How it goes at a show you don’t see here.',de:'Wie es auf einem Turnier geht, siehst du hier nicht.'}
 
@@ -77,7 +77,7 @@ export function askText(a:Answer,f:Flaw|undefined,l:Lang=tongue()):string{
 export type Look='papers'|'small'|'large'
 export function lookText(w:Look,f:Flaw|undefined,l:Lang=tongue()):string{
  const de=l==='de'
- if(!f)return w==='papers'?de?'Pass, Impfungen und Ergebnisse passen zusammen.':'Passport, vaccinations and results agree with each other.':w==='small'?de?'Herz, Lunge und Beugeproben ohne Befund. Geröntgt wurde nicht.':'Heart, lungs and flexion tests show nothing. No pictures were taken.':de?'Achtzehn Bilder und eine Blutprobe. Nichts gefunden.':'Eighteen pictures and a blood test. Nothing found.'
+ if(!f)return w==='papers'?de?'Pass, Impfungen und Ergebnisse passen zusammen.':'Passport, vaccinations and results agree with each other.':w==='small'?de?'Herz, Lunge und Beugeproben ohne Befund. Geröntgt wurde nicht.':'Heart, lungs and flexion tests show nothing, and no pictures were taken.':de?'Achtzehn Bilder und eine Blutprobe. Nichts gefunden.':'Eighteen pictures and a blood test, nothing found.'
  const by:Record<Flaw,Say>={
   legs:{en:'The left fore is positive when it is flexed, and the X-ray shows an old injury.',de:'Die Beugeprobe vorn links ist positiv, und das Bild zeigt eine alte Verletzung.'},wind:{en:'There is a noise when it breathes in at the canter.',de:'Im Galopp hört man ein Geräusch beim Einatmen.'},hot:{en:'The blood test finds a sedative.',de:'In der Blutprobe ist ein Beruhigungsmittel.'},
   limit:{en:'Forty starts in the list, and none of them higher than this year.',de:'Vierzig Starts in der Liste und keiner höher als in diesem Jahr.'},old:{en:w==='papers'?'The passport and the brand do not give the same year.':'The teeth are two years older than the passport.',de:w==='papers'?'Pass und Brandzeichen nennen nicht dasselbe Jahr.':'Die Zähne sind zwei Jahre älter als der Pass.'},shy:{en:'Eliminated four times, always on grounds where it was new.',de:'Viermal ausgeschieden, immer auf Plätzen, wo es neu war.'}}
@@ -89,7 +89,7 @@ export type Reply='yes'|'counter'|'last'|'no'|'gone'
 export function offerText(r:Reply,sum:number,l:Lang=tongue()):string{
  const de=l==='de',s=euro(sum,l)
  return r==='yes'?de?`Handschlag bei ${s}.`:`You shake hands at ${s}.`:r==='counter'?de?`„${s}, und der Halfter ist dabei.“`:`“${s}, and the head collar is yours.”`:r==='last'?de?`„${s}. Darunter bleibt es hier.“`:`“${s}. Below that it stays here.”`
-  :r==='no'?de?'Zu wenig. Der Preis bleibt.':'Too low. The price stays.':de?'Das Pferd geht zurück in die Box. Hier wird dir keins mehr verkauft.':'The horse goes back to its box. It is no longer for sale to you.'
+  :r==='no'?de?'Zu wenig. Der Preis bleibt.':'That’s too low, the price stays.':de?'Das Pferd geht zurück in die Box. Hier wird dir keins mehr verkauft.':'The horse goes back to its box. It is no longer for sale to you.'
 }
 // --- And in May --------------------------------------------------------------------------
 export function outText(f:Flaw,horse:string,l:Lang=tongue()):string{
