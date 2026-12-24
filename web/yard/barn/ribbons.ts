@@ -11,14 +11,14 @@ import type {Rosette,Satin} from '../won'
 
 type P=[number,number,number]
 // Dyed satin as it is on a bolt, in linear light.
-const dye:Record<Exclude<Satin,'blue and yellow'>,P>={red:[.300,.010,.014],blue:[.014,.040,.215],yellow:[.560,.300,.018],white:[.560,.545,.505],green:[.012,.115,.034],pink:[.520,.150,.225],orange:[.520,.120,.010],gold:[.400,.225,.045],silver:[.300,.310,.325],brown:[.095,.038,.014]}
+const dye:Record<Exclude<Satin,'blue and yellow'>,P>={red:[.215,.0055,.0085],blue:[.0075,.024,.150],yellow:[.470,.225,.010],white:[.470,.455,.415],green:[.0065,.072,.021],pink:[.420,.095,.155],orange:[.430,.080,.006],gold:[.300,.155,.026],silver:[.215,.222,.235],brown:[.062,.024,.009]}
 const satin=(s:Satin):[P,P]=>s==='blue and yellow'?[dye.blue,dye.yellow]:[dye[s],s==='white'?dye.silver:dye.white]
 // Where the pins go in, in the frame of the box: along the post, over and under
 // the iron hook, each a bit out of line.
 const nails:readonly {x:number,y:number,turn:number}[]=[{x:.676,y:2.005,turn:.05},{x:.684,y:1.815,turn:-.07},{x:.673,y:1.455,turn:.09},{x:.682,y:1.270,turn:-.04},{x:.677,y:1.085,turn:-.09},{x:.683,y:.905,turn:.06}]
 const post=.0585,ledge:P=[.395,1.2320,.012]
 export const spots=nails.length
-const cell=128,tall=620                                        // of the sheet with the writing, for each rosette
+const cell=128,tall=620,size_=1.17                                        // of the sheet with the writing, for each rosette
 // Each has a strip of the sheet: the button above, below it the tail, and a
 // white corner for the plain cloth.
 function written(all:readonly Rosette[],k:number){
@@ -30,7 +30,7 @@ function written(all:readonly Rosette[],k:number){
   x.fillStyle='#8a5f14';x.textAlign='center';x.textBaseline='alphabetic';x.font='800 74px "Archivo Variable",Archivo,Arial,sans-serif';x.fillText(String(r.place),left+64,90)
   // Printed along the tail, from the button down.
   x.save();x.translate(left+42,cell+100);x.rotate(Math.PI/2);x.textAlign='left';x.textBaseline='middle';x.fillStyle=pale?'#7d5a17':'#f1cf78'
-  const line=r.town.toUpperCase()+'  '+r.year;let size=40;do{x.font=`700 ${size}px "Archivo Variable",Archivo,Arial,sans-serif`;size-=2}while(x.measureText(line).width>358&&size>16)
+  const line=r.town.toUpperCase()+'  '+r.year;let size=46;do{x.font=`700 ${size}px "Archivo Variable",Archivo,Arial,sans-serif`;size-=2}while(x.measureText(line).width>358&&size>16)
   x.fillText(line,0,1);x.restore()
  })
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
@@ -79,7 +79,9 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
  const root=new T.Group(),all=list.slice(0,spots),own:{dispose():void}[]=[],tick={value:0};root.name='rosettes';b.root.add(root)
  fresh=Math.min(fresh,all.length)
  const map=all.length?written(all,low?1:2):undefined;if(map)own.push(map)
- const cloth=new T.MeshPhysicalMaterial({vertexColors:true,map:map??null,side:T.DoubleSide,roughness:.40,sheen:.35,sheenRoughness:.32,sheenColor:new T.Color(.55,.55,.55)});own.push(cloth)
+ const cloth=new T.MeshPhysicalMaterial({vertexColors:true,map:map??null,side:T.DoubleSide,roughness:.36,sheen:.16,sheenRoughness:.30,sheenColor:new T.Color(.5,.5,.5)});own.push(cloth)
+ // Pleats throw no shadow on themselves: for the sun the cloth lies a finger deeper.
+ const deeper=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});deeper.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.z-=.013;')};own.push(deeper)
  // Each swings on its own pin, and the ends of the tails come after.
  cloth.onBeforeCompile=s=>{s.uniforms.tick=tick;s.vertexShader='attribute float hang;attribute vec3 pin;uniform float tick;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   {float gust=.5+.5*sin(tick*.23+pin.y*.6),k=hang*hang,a=.020*gust*sin(tick*.93+pin.z)+.045*k*gust*sin(tick*.93+pin.z-1.1);vec2 q=transformed.xy-pin.xy;
@@ -87,16 +89,16 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
  cloth.customProgramCacheKey=()=>'yard-rosettes'
  const shape=(parts:{s:Sheet,at:P,turn:number,phase:number}[])=>{
   const g=new T.BufferGeometry(),p:number[]=[],n:number[]=[],pin:number[]=[]
-  for(const {s,at,turn,phase} of parts){const c=Math.cos(turn),d=Math.sin(turn);for(let i=0;i<s.p.length;i+=3){const [x,y,z]=[s.p[i],s.p[i+1],s.p[i+2]];p.push(x*c-y*d+at[0],x*d+y*c+at[1],z+at[2]);n.push(s.n[i]*c-s.n[i+1]*d,s.n[i]*d+s.n[i+1]*c,s.n[i+2]);pin.push(at[0],at[1],phase)}}
+  for(const {s,at,turn,phase} of parts){const c=Math.cos(turn),d=Math.sin(turn);for(let i=0;i<s.p.length;i+=3){const [x,y,z]=[s.p[i],s.p[i+1],s.p[i+2]];p.push((x*c-y*d)*size_+at[0],(x*d+y*c)*size_+at[1],z*size_+at[2]);n.push(s.n[i]*c-s.n[i+1]*d,s.n[i]*d+s.n[i+1]*c,s.n[i+2]);pin.push(at[0],at[1],phase)}}
   const put=(k:string,a:number[],size:number)=>g.setAttribute(k,new T.BufferAttribute(new Float32Array(a),size))
   put('position',p,3);put('normal',n,3);put('pin',pin,3);put('color',parts.flatMap(q=>q.s.c),3);put('uv',parts.flatMap(q=>q.s.uv),2);put('hang',parts.flatMap(q=>q.s.hang),1);own.push(g)
-  const m=new T.Mesh(g,cloth);m.castShadow=m.receiveShadow=true;return m
+  const m=new T.Mesh(g,cloth);m.castShadow=m.receiveShadow=true;m.customDepthMaterial=deeper;return m
  }
  const sewn=all.map((r,i)=>sew(r,i,all.length)),there=sewn.slice(fresh).map((s,j)=>{const q=nails[j+fresh];return {s,at:[q.x,q.y,post] as P,turn:q.turn,phase:1.7*(j+fresh)}})
  if(there.length)root.add(shape(there))
  // Those on the ledge lean against the post with their tails over the edge.
  const lying=sewn.slice(0,fresh).map((s,i)=>{const g=new T.Group();g.add(shape([{s,at:[0,0,0],turn:0,phase:1.7*i}]));root.add(g);return {g,went:-1,i}})
- const from=(i:number):{p:P,r:P}=>({p:[ledge[0]-.105*i,ledge[1]+.040,ledge[2]+.004*i],r:[-.42,.10-.16*i,.30-.55*i]}),q0=new T.Quaternion(),q1=new T.Quaternion(),e=new T.Euler()
+ const from=(i:number):{p:P,r:P}=>({p:[ledge[0]-.105*i,ledge[1]+.048,ledge[2]+.004*i],r:[-.42,.10-.16*i,.30-.55*i]}),q0=new T.Quaternion(),q1=new T.Quaternion(),e=new T.Euler()
  let up=0,asked=false,began=-1,t=0,hit=0
  const long=.95,apart=.42
  function lay(){
@@ -112,7 +114,7 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
  return {
   root,get fresh(){return began<0?fresh:0},get hung(){return began>=0&&t-began>long+apart*(fresh-1)},
   // The place of the first one that is not up yet, for the button and for the horse.
-  get middle(){const g=lying[0]?.g;return g?b.root.localToWorld(g.position.clone()):undefined},half:[.085,.095] as [number,number],
+  get middle(){const g=lying[0]?.g;return g?b.root.localToWorld(g.position.clone()):undefined},half:[.10,.11] as [number,number],
   // One presses, and it goes up. True for each pin that has just gone in.
   hang(){if(began<0&&fresh)began=t},want(on:boolean){asked=on},
   step(dt:number){

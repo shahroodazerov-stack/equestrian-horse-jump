@@ -40,7 +40,7 @@ export function keyOf({at,wet}:Hour,week=12):Key{
 // the bones and leaves the rest black. A grey burns out in the light of a bay.
 export function metered(id:string){
  const [r,g,b]=coat(id).coat,y=.2126*r+.7152*g+.0722*b,dark=clip((.05-y)/.041),pale=Math.max(0,y-.09)
- return {power:mix(1,.92,dark)*Math.max(.42,1-pale*1.15),lens:mix(1,1.28,dark)*Math.max(.80,1-pale*.38),air:mix(1,1.15,dark),side:1.75*dark,back:mix(1,.55,dark)}
+ return {power:mix(1,.72,dark)*Math.max(.42,1-pale*1.15),lens:mix(1,1.46,dark)*Math.max(.80,1-pale*.38),air:mix(1,1.15,dark),side:1.75*dark,back:mix(1,.55,dark)}
 }
 const edge=.76                                                 // where the shade of it begins on the boards, metres right of the door
 const low=1.0                                                   // and how high the shade in the aisle reaches there

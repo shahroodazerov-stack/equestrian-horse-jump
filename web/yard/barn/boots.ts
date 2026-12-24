@@ -6,7 +6,7 @@ import {rand,clip,mix} from '../../mesh'
 import type {Box} from './door'
 
 type P=[number,number,number]
-const navy:P=[.016,.022,.052],fleece:P=[.50,.455,.36],strap:P=[.021,.021,.023],bound:P=[.30,.022,.028]
+const navy:P=[.0065,.0090,.0230],fleece:P=[.50,.455,.36],strap:P=[.0075,.0075,.0085],bound:P=[.155,.012,.016]
 // Over the upper edge of the door: up the front, round, and down inside.
 const top=1.2305,front=.036,back=-.050
 function over(s:number,hang:number,h:number):[P,P]{
@@ -32,8 +32,8 @@ export function boots(b:Box,seed:number){
   // The fleece shows at the sides, where the leg was.
   for(const side of [0,1])sheet(74,3,(u,v)=>place(side?1+.035*u-.01:-.035*u+.01,v,.001+.006*Math.sin(u*Math.PI)*(.7+.5*Math.sin(v*91+side)*Math.sin(v*57))),(_u,v)=>{const k=.62+.28*Math.sin(v*173)*Math.sin(v*61+i);return [fleece[0]*k,fleece[1]*k,fleece[2]*k]})
   for(let n=0;n<3;n++){
-   const v0=mix(.09,.38,n/2)+.01*wild(),out=.045+.035*wild(),droop=.020+.050*wild()
-   sheet(3,20,(u,v)=>{const a=-.02+u*(1.02+out/wide),past=Math.max(0,a-1),[X,Y,Z]=place(Math.min(a,1),v0+(v-.5)*.028/long,.006+puff*.95);return [X+past*wide*.82,Y-droop*(past*wide/out)**1.7,Z+.006*Math.sin(past*7)]},(u)=>{const k=u>.86?1.9:1;return [strap[0]*k,strap[1]*k,strap[2]*k]})
+   const v0=mix(.08,.37,n/2)+.035*(wild()-.5),out=.050+.045*wild(),droop=.045+.055*wild(),slant=.022*(wild()-.5)
+   sheet(3,20,(u,v)=>{const a=-.02+u*(1.02+out/wide),past=Math.max(0,a-1),[X,Y,Z]=place(Math.min(a,1),v0+slant*(a-.5)+(v-.5)*.028/long,.006+puff*.95);return [X+past*wide*(.82-.35*past*wide/out),Y-droop*(past*wide/out)**1.5,Z+.006*Math.sin(past*7)]},(u)=>{const k=u>.86?1.9:1;return [strap[0]*k,strap[1]*k,strap[2]*k]})
   }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(c),3))
@@ -41,6 +41,8 @@ export function boots(b:Box,seed:number){
  const n=new Map<string,T.Vector3>(),key=(i:number)=>`${Math.round(p[i]*2e4)},${Math.round(p[i+1]*2e4)},${Math.round(p[i+2]*2e4)}`,u=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3()
  for(let i=0;i<p.length;i+=9){u.set(p[i+3]-p[i],p[i+4]-p[i+1],p[i+5]-p[i+2]);v.set(p[i+6]-p[i],p[i+7]-p[i+1],p[i+8]-p[i+2]);w.crossVectors(u,v);for(const k of [i,i+3,i+6]){const h=key(k);(n.get(h)??n.set(h,new T.Vector3()).get(h)!).add(w)}}
  const N=new Float32Array(p.length);for(let i=0;i<p.length;i+=3)w.copy(n.get(key(i))!).normalize().toArray(N,i);g.setAttribute('normal',new T.BufferAttribute(N,3))
- const cloth=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82,sheen:.35,sheenRoughness:.5,sheenColor:new T.Color(.12,.14,.2)}),m=new T.Mesh(g,cloth);m.castShadow=m.receiveShadow=true;m.name='boots';b.root.add(m)
- return {root:m,dispose(){m.removeFromParent();g.dispose();cloth.dispose()}}
+ // Quilting throws no shadow on itself: for the sun the boots lie a finger deeper.
+ const deeper=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});deeper.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed-=normal*.014;')}
+ const cloth=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82,sheen:.25,sheenRoughness:.5,sheenColor:new T.Color(.05,.06,.09)}),m=new T.Mesh(g,cloth);m.castShadow=m.receiveShadow=true;m.name='boots';m.customDepthMaterial=deeper;b.root.add(m)
+ return {root:m,dispose(){m.removeFromParent();g.dispose();cloth.dispose();deeper.dispose()}}
 }
