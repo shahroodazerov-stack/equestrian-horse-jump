@@ -47,6 +47,24 @@
 .after .why{margin-top:3.6vh;font-size:1.46rem;font-weight:560;font-stretch:84%;line-height:1.32;color:var(--white);max-width:36rem}
 .after .why b{margin:0;font-weight:780}
 .after .note{margin-top:.6rem;font-size:1.05rem;font-weight:520;font-stretch:86%;color:var(--soft);max-width:40rem}
+/* The whole table on the same stage, where somebody asks for it. */
+.listed>.body,.final:has(.full)>.body{display:flex;flex-direction:column}
+.after .full{flex:1;min-height:0;margin:3vh 0 1.6rem -1.2rem;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-stretch:80%;font-size:1.2rem;font-weight:560;width:38.6rem;max-width:calc(100% + 1.2rem)}
+.after .full .scroll{max-height:none;overflow:visible;margin:0}
+.after .full table{width:100%}
+.after .full :is(td,th){border:0;background:none;padding:.42em 1.1em .42em 0;white-space:nowrap}
+.after .full th{position:static}
+.listed .full thead{display:none}
+.after .full :is(td,th):first-child{padding-left:1.2rem;width:3.6rem}
+.after .full tr.me td{background:#fff;color:#0b0c0d;font-weight:680}
+.after .full tr.me td:last-child{border-right:.62rem solid var(--red)}
+.after .full :is(p,.tag){margin:.8rem 1.2rem;color:var(--white);white-space:normal}
+.after .full .stages{display:none}
+.numbers{display:flex;gap:0 2.4rem;margin:1.9rem 0 0;line-height:1;white-space:nowrap}
+.numbers dt{font-size:1.05rem;font-weight:560;font-stretch:80%;color:var(--white)}
+.numbers dd{margin:.5rem 0 0;font-size:1.9rem;font-weight:760;font-stretch:80%}
+.five.sums li{grid-template-columns:2.6rem 1.8rem minmax(0,1fr) 6rem}
+.five.sums :is(.t,.g){display:none}
 /* Somebody of the career has a word. */
 .after .talk{margin:1.2rem 0 0;max-width:36rem;font-size:.96rem}
 .after .talk .face{display:none}
