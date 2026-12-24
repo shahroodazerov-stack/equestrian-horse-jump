@@ -1,8 +1,6 @@
 import {reflections} from './reflections'
 import {competitionBell} from './bell'
-import {Recordings} from './recordings'
 import {Programme} from './music/programme'
-import {LandSound} from './wild-sound'
 import {Course} from '../content/courses'
 import {atHome} from '../content/home'
 import {RideEvent} from './sim'
@@ -15,6 +13,7 @@ import {Takes,mix} from './sound/takes'
 import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
+import {Nature} from './sound/nature'
 import {Sounding,awake} from './sound/sounding'
 import {ovation,burst,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {touches,rest,other,type Touch} from './sound/touch'
@@ -85,8 +84,8 @@ export class ArenaAudio{
  heard?:(h:Heard)=>void
  // The game's own music, see web/music.
  songs?:Programme
- private location?:Recordings
- private land?:LandSound
+
+ private nature?:Nature
  private active?:Sounding
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
@@ -131,9 +130,9 @@ export class ArenaAudio{
  // have not yet started. Never re-use the audio epoch across a seek.
  // The stand goes on: the applause plays to its end, and the room it rings in stays.
  // Behind the finish the ring opens up again round a rider in the saddle.
- endRide(){this.saddle(false,.5);if(!this.applauding)this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
+ endRide(){this.saddle(false,.5);if(!this.applauding)this.closeRoom();this.nature?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
-  this.songs?.clear();this.location?.clear();this.land?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
+  this.songs?.clear();this.nature?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
   this.active?.end(0)
@@ -179,8 +178,7 @@ export class ArenaAudio{
   // Keep procedural audio available offline.
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
   this.songs=new Programme(a,this.music)
-  this.location=new Recordings(a,this.channels.space)
-  this.land=new LandSound(a,this.channels.space)
+  this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}))
   this.amb.connect(this.channels.space)
   const send=this.send=a.createGain();send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
@@ -327,6 +325,8 @@ export class ArenaAudio{
  // The bell and what follows it, at this moment.
  signal(e:RideEvent,c:Course,s:Float32Array){
   if(e.type===2){this.takes.start(e.tick);this.fallen=false}
+  // At home nobody rings a bell and nobody claps. He stretches his neck and that is all.
+  if(placeOf(c).alone){if(e.type===9){this.course=c;this.blow(mix(e.tick))}return}
   if(e.type===2||e.type===9){
    const a=this.a!,key='bell'+e.type
    let buffer=this.samples.get(key)
@@ -363,7 +363,7 @@ export class ArenaAudio{
  // gets the same applause.
  private applaud(o:Farewell,seed:number){
   const a=this.a,c=this.course
-  if(!a||!awake(a)||!this.ovation||!c||this.fallen||!this.packs.count('clap'))return
+  if(!a||!awake(a)||!this.ovation||!c||placeOf(c).alone||this.fallen||!this.packs.count('clap'))return
   // Said a moment later with more in it: only what is new is added.
   const p=this.parting,same=p&&this.applauding&&a.currentTime-p.at<4&&verdict(p.o)===verdict(o)
   const now=same?p:this.parting={at:a.currentTime,seed,o}
@@ -371,8 +371,12 @@ export class ArenaAudio{
   this.ovation.play(ovation(o,placeOf(c),now.seed),now.at,(x,at)=>this.told(x,at))
   if(same)return
   this.bed?.coast(this.ovation.ends-a.currentTime+16)
-  // The horse stretches his neck and blows, twice or three times.
-  if(c.mode!==1)for(const [i,after] of [1.5,3.7,6.3].entries()){
+  if(c.mode!==1)this.blow(seed)
+ }
+ // The horse stretches his neck and blows, twice or three times.
+ private blow(seed:number){
+  const a=this.a!
+  for(const [i,after] of [1.5,3.7,6.3].entries()){
    const take=this.packs.take('blow',(seed+i*5)%6)
    if(take)this.sound(a,[{h:{level:10**((-33-2.5*i-take.loud)/20),rate:.95+.1*((seed>>>i)%8)/8,pan:0},buffer:take.buffer,after:0,name:'blow '+(seed+i*5)%6,db:-33-2.5*i}],a.currentTime+after+.4*((seed>>>i+3)%8)/8,this.channels.horse,'horse')
   }
@@ -414,20 +418,19 @@ export class ArenaAudio{
     }
    }
    background=.0035+.00074*s[4]+.026*proximity*proximity
-   if(now>this.next&&proximity>.31){
+   if(!crowd&&now>this.next&&proximity>.31){
     this.next=now+.48+Math.random()*.84
     this.note(1450+Math.random()*680,.029*proximity,.78,0,true,pan,false,'space')
    }
   }
-  if(home)this.location?.clear();else this.songs?.ride()
+  if(home)this.nature?.clear();else this.songs?.ride()
   if(!home&&course&&s){
    this.course=course
-   this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1,crowd?.3:1)
-   // Across country people stand at the fences. Between them there is nobody.
-   if(!atHome(course)&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
+   this.nature?.ride(s,course)
+   // Across country people stand at the fences. Between them there is nobody, and none at home.
+   if(!placeOf(course).alone&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
    else this.bed?.clear(.3)
   }
-  if(!home&&course?.land&&s)this.land?.ride(s,course)
   if(!home&&s&&this.inSaddle)background+=.0009*s[4]**1.7
   this.amb!.gain.setTargetAtTime(background,now,.28)
   if(freestyle&&s){

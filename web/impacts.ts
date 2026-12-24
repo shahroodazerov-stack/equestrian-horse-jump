@@ -4,6 +4,7 @@ import {carriageHeight} from './carriage'
 import {margin} from './verge'
 import {breathing} from './coat'
 import type {Gate,Course} from '../content/courses'
+import {atHome} from '../content/home'
 import type {RideEvent} from './sim'
 import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
@@ -12,6 +13,8 @@ import {mix as shuffle} from './sound/takes'
 import {Ear,against,between,going,leap,told} from './sound/ear'
 import {bridge,road} from './sound/surface'
 
+// The course of a lesson does not say that it stands on the sand at home.
+const sandy=(c:Course)=>c.mode===1||!!c.circuit?.sand||atHome(c)
 // A landscape draws its own river. Older tracks have a pool at two jumps.
 export function water(g:Gate,c:Course){return c.mode===2&&!c.land&&(g.num===11||g.num===26)&&g.k}
 export function wet(c:Course,x:number,v:number){
@@ -164,13 +167,13 @@ export class Impacts{
  }
  event(e:RideEvent&{side?:number},c:Course,s:Float32Array,horse=0){
   this.answers.event(e,c,s)
-  const side=e.side??0,on=c.mode===1||c.circuit?.sand?'sand' as const:'grass' as const
+  const side=e.side??0,on=sandy(c)?'sand' as const:'grass' as const
   if(e.type===12)this.touch=e.tick
   if(e.type===1){
    if(!(s[15]&(1<<e.limb)))return
    this.feet[e.limb]=e
    const mix=pasture(c,e.u,e.v)
-   const kind=wet(c,e.u,e.v)?'water':(c.mode===1||c.circuit?.sand)?'sand':c.mode===2&&mix<1?'earth':'grass'
+   const kind=wet(c,e.u,e.v)?'water':sandy(c)?'sand':c.mode===2&&mix<1?'earth':'grass'
    const landing=e.impression?.landing||s[19]>.7
    const speed=clamp(Math.abs(e.value)/9)
    // Separate a light walk from a driving hind foot and a receiving
@@ -336,7 +339,7 @@ export class Impacts{
   else foot.deep=clamp(g.drive*(lead?.4:.8)+.35*asked+(!lead&&s[St.Left]>=0&&s[St.Left]<3.4?.2*g.drive:0))
   foot.hard=g.rush;foot.rate*=1-(fore?.05*g.heavy:.03*g.drive)+.05*g.rush
  }
- private ground(s:Float32Array,c:Course,late=0){this.say('scuff','body',s,strength.fall.body,0,.6*Math.sign(s[St.DownSide]),{on:c.mode===1||c.circuit?.sand?'sand':'grass',late})}
+ private ground(s:Float32Array,c:Course,late=0){this.say('scuff','body',s,strength.fall.body,0,.6*Math.sign(s[St.DownSide]),{on:sandy(c)?'sand':'grass',late})}
  // An iron without a foot in it, and both of them without a rider.
  private loose(s:Float32Array){return s[St.Down]>0?3:s[St.Irons]|0}
  // A sound from the nostrils, 1.3 m ahead of the saddle.
@@ -393,7 +396,7 @@ export class Impacts{
    // A hind foot that only trails along is dragged out of the ground.
    const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076*(1+.8*going(s).heavy)))
    if(force>.09){
-    const sand=c.mode===1||c.circuit?.sand
+    const sand=sandy(c)
     const mix=pasture(c,e.u,e.v)
     // At low speed the hoof rolls off its toe and brushes loose
     // material even with very little drive. Ease out on tight turns.
@@ -408,13 +411,13 @@ export class Impacts{
   for(let i=0;i<c.g.length;i++){
    const t=s[64+i],age=s[0]-Math.abs(t)
    if(!t||age<1||age>240)continue
-   const g=c.g[i],p=t>0?1:0,on=c.circuit?.sand?'sand' as const:'grass' as const
+   const g=c.g[i],p=t>0?1:0,on=sandy(c)?'sand' as const:'grass' as const
    // Every second front rail of an oxer meets a pole on its way down, and one in
    // five of the others. The motion does not know of it: only the ear does.
    const met=shuffle(Math.abs(t))%10<(!p&&g.l>.01?5:2)
    const motion=rails?.get(t)
    if(motion){
-    const sand=c.circuit?.sand
+    const sand=sandy(c)
     for(const hit of motion.sounds)if(hit.age===age){
      const d=(p?g.l:0)+hit.advance
      const x=g.p[0]+g.d[0]*d+g.d[1]*hit.across
@@ -428,7 +431,7 @@ export class Impacts{
    const first=age===Math.ceil(f.impact*120)
    if(!first&&!(age===Math.ceil(f.end*120)&&f.rebound>.79))continue
    const d=(p?g.l:0)+polePose(f,age/120).slide
-   const sand=c.circuit?.sand
+   const sand=sandy(c)
    const level=(first?.077*f.velocity:.092*f.rebound)*(sand?.74:1)
    this.add('pole',s,g.p[0]+g.d[0]*d,g.p[1]+g.d[1]*d,level,-1,(first?1:1.13)*(sand?.89:1),false,{nth:first?0:1,last:!first||f.rebound<=.79,on,met,back:!!p})
   }

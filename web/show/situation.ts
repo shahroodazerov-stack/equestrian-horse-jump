@@ -11,7 +11,9 @@ export type Went={name:string,horse?:string,nation?:string,faults:number,time:nu
 export type Situation={
  show:{venue:string,city:string,country?:string,nation?:string,level?:number,indoor:boolean,sand:boolean,light:'day'|'evening'|'night',weather?:Weather}
  // `tall` in centimetres. `fresh` is how many come back clear for a jump-off.
- class:{name:string,kind:string,tall:number,stage:'first'|'second'|'jumpoff'|'only',purse?:number,seconds?:boolean}
+ // `second` is a round whose placing is not settled on the spot: `placed` false says that
+ // the list so far makes no leader. `part` counts the rounds of such a class from 1.
+ class:{name:string,kind:string,tall:number,stage:'first'|'second'|'jumpoff'|'only',purse?:number,seconds?:boolean,placed?:false,part?:number}
  // The place in the order of this stage, from 1.
  start:{pos:number,of:number}
  // Everybody who has gone in this stage, in that order.

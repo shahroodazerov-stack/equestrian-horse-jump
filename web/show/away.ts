@@ -22,20 +22,20 @@ import './away.css'
 // What the stand knows about the rider. The commentary fills it in at the start.
 export const stand={home:false}
 // The camera of the ride goes along through the bend, then one on a tripod takes over.
-const cutAt=2.3
+const cutAt=3
 let out:RideOut|undefined,carry=0,shot:Tripod|undefined,moved=0
 const eye=new PerspectiveCamera(30,1,.04,1800)
 
-const leads=(faults:number,time:number)=>{
+export const leads=(faults:number,time:number)=>{
  const rows=app.outcome?.rows
  return !!rows&&rows.every(q=>q.you||q.out||q.faults>faults||q.faults===faults&&q.time>time)
 }
 // Takes the place of the results for a while. False when this ride has none of it:
-// a lesson, a rehearsal, an exercise at home, a test, the open country, or a round that
-// did not get home.
+// a rehearsal, an exercise at home, a test, the open country, or a round that did not get
+// home. After a lesson he canters on round his trainer, and nobody claps.
 export function rideAway(){
  const run=app.run,r=app.lastResult.result
- if(r.status!==1||app.lessonAt>=0||app.rehearsal||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
+ if(r.status!==1||app.rehearsal&&app.lessonAt<0||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
  page('away','results')
  out=new RideOut(run,app.course);carry=0;moved=0;app.hud=true
  hudView();el('hud').classList.add('away')

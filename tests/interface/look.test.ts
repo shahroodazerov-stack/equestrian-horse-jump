@@ -108,7 +108,7 @@ const spoken:[file:RegExp,text:string,why:string][]=[
 // of theirs still have one of these habits. A number may fall, never rise: who
 // repairs some writes the smaller number.
 const waiting:Record<string,number>={
- 'content/story':1,'web/career':0,'content/yard':0,'web/yard':0,'web/show':35,'content/show':0,'web/sound':0,'content':0,'web':0
+ 'content/story':1,'web/career':0,'content/yard':0,'web/yard':0,'web/show':16,'content/show':0,'web/sound':0,'content':0,'web':0
 }
 const ours=(f:string)=>/^web\/(?:interface|app|light|ride)\//.test(f)||/^web\/show\/replay\//.test(f)||/^web\/(?:options|score|awards|tackroom|controls|coach|ui|photo|planner|glyph)\.ts$/.test(f)||/^content\/(?:lessons|circuit|cross\w*|horses|field|courses|country|grounds|masters|challenge|tour|world|classes|today)\.ts$/.test(f)
 const placeOf=(f:string)=>/^web\/career/.test(f)?'web/career':/^content\/(?:season|people|strength)/.test(f)?'content/story':Object.keys(waiting).find(k=>k.includes('/')&&f.startsWith(k+'/'))??f.split('/')[0]

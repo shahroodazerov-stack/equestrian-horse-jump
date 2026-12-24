@@ -17,6 +17,7 @@ import {coreOf,newest} from '../riding-core'
 import {Run} from '../run'
 import {empty} from '../sim'
 import {canter} from '../stride'
+import {welcome} from '../show/ring/welcome'
 import {ui} from '../ui'
 import {heightOn} from '../wild-relief'
 import {boards,courseLine,place,raise,type Board} from './before-line'
@@ -100,7 +101,7 @@ export function frame(time:number,dt:number){
  p.line?.draw(k*k*(3-2*k))
  look(e);show(p,step);p.drawn=p.on?time:p.drawn+1
  if(p.on)put(p,e);else p.ready=firstView(app.view.r)
- if(p.on)app.audio.loop(false,p.run.s,false,p.c)
+ if(p.on){app.audio.loop(false,p.run.s,false,p.c);welcome.step?.(p.at)}
 }
 const show=(p:Place,dt:number)=>{
  const s=p.run.s,r=p.run

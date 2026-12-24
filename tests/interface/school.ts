@@ -1,4 +1,4 @@
-// The way of a beginner through the eight lessons, from the first line on the
+// The way of a beginner through the nine lessons, from the first line on the
 // screen to the first clear course. Seconds are those of a stopwatch beside
 // the player: the pages between two rides and the waiting count as well.
 import {readFileSync} from 'node:fs'
@@ -24,7 +24,7 @@ export function school(seed:number,o:{until?:number,from?:number,limit?:number,l
  let t=2,n=o.from??0
  while(n<(o.until??lessons.length)&&t<(o.limit??2400)){
   const c=lessons[n],run=new Run(wasm,c,0,helpOf(n,false),0,0,undefined,riding),s=run.s;let help=run.rec.help,wait=t,said=''
-  const l=new Lesson(run,c,n,'Orion',()=>'Drag with the mouse to look around.',ask=>{help=helpOf(n,ask)})
+  const l=new Lesson(run,c,n,'Orion',()=>'Drag with the mouse to look around.',(ask,turning)=>{help=helpOf(n,ask,turning)})
   d.rides[n]=(d.rides[n]??0)+1;b.again();b.input.clear();b.input.ups=()=>n===0?1:Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5],air:s[19]>=0,country:false,own:true})
   while(!run.finished&&s[0]<120*300&&t<(o.limit??2400)){
    t=wait+s[0]/120

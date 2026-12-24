@@ -13,7 +13,7 @@ import {advance,ridingOf,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
-import {coreVersion,realAids} from '../../ride/core'
+import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
 import {helpNow,helpOn,steer} from '../../interface/aids'
@@ -26,6 +26,7 @@ import {carried} from '../../stride'
 import {arrived} from '../../travel'
 import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
+import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
 import {confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
@@ -70,14 +71,14 @@ export function begin(again=false){
  app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
- const guest=guestIn(app.course),his=guest?.ride
- app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
- if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
- tell.begin(app.run,app.course)
- if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
- again=again||from==='riding'||from==='pause'
+  const guest=guestIn(app.course),his=guest?.ride
+  app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
+  if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
+  again=app.again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
+ tell.begin(app.run,app.course)
+ if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
 }
@@ -86,6 +87,7 @@ export function begin(again=false){
 function aidsNow(){
  const c=input.read(app.run.judge?.m?.special||0)
  c[6]=helpNow(app.run)
+ if(app.run.version>=ownBody)while(c.length<10)c.push(0)
  if(c[5]&8){app.asked=app.run.s[0]}
  if(app.run.version<coreVersion&&c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
  return c
@@ -206,7 +208,7 @@ export function endRide(retired=false){
  app.earned=[]
  honours(r)
  if(app.round){advance(app.round,r,app.run.s[12]);app.disk.session=app.round}
- if(app.course.entry)career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)))
+ if(app.course.entry){career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)));company()}
  app.outcome=app.course.circuit&&!app.course.entry?classResult(r):undefined
  if(app.outcome)todayDone(app.outcome,r)
  if(app.outcome?.place===1&&challenge(app.outcome.class))earn('gold')
