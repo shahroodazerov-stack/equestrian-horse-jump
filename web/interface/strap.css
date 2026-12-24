@@ -25,6 +25,25 @@
 .strap .above:is(.ahead,.behind) b{padding:0 .72em}
 .strap .ahead b{background:var(--lead)}
 .strap .behind b{background:var(--red)}
+/* Reins and seat, a notch at a time, in the place of the name for a second and a half. */
+.strap .who{position:relative}
+.strap.signed .who{min-width:17.9em}
+.strap.signed .who>:not(.sign){visibility:hidden}
+.strap .sign{position:absolute;inset:0;display:flex;align-items:center;padding:0 1.1em}
+.strap .sign[hidden]{display:none}
+.strap .sign em{flex:1;font-style:normal;font-size:1.34em;font-weight:800;font-stretch:125%;letter-spacing:-.012em;text-transform:uppercase}
+.strap .sign kbd{margin:0 .7em 0 0}
+.strap .sign i+kbd{margin:0 0 0 .7em}
+.strap .sign i{display:flex;gap:.5em;height:2.5em}
+.strap .sign i b{font-size:1em;width:.34em;background:var(--soft)}
+.strap .sign i .now{width:1.8em;background:#fff}
+.strap .sign .seat{align-items:flex-end}
+.strap .sign .rein b:nth-child(2){height:85%}.strap .sign .rein b:nth-child(3){height:70%}.strap .sign .rein b:nth-child(4){height:55%}.strap .sign .rein b:nth-child(5){height:40%}
+.strap .sign .seat b:nth-child(1){height:28%}.strap .sign .seat b:nth-child(2){height:52%}.strap .sign .seat b:nth-child(3){height:76%}.strap .sign .seat b:nth-child(4){height:100%}
+.strap .sign .left{animation:strap-left .16s}.strap .sign .right{animation:strap-right .16s}
+@keyframes strap-left{40%{transform:translateX(-.5em)}}@keyframes strap-right{40%{transform:translateX(.5em)}}
+.no-strap .strap.signed{display:grid}
+.no-strap .strap.signed .me>:not(.who){display:none}
 #cue{align-items:center;height:2.07em;font-size:1.16em;padding:0 .95em 0 .7em}
 #cue>*{flex:none}
 #cue:not(:has(kbd)){padding-inline:.95em}
@@ -54,7 +73,7 @@
 .ride-ui~.hud .lower{bottom:auto;top:var(--foot)}
 .ride-ui~.hud .strap .above{order:2}
 body.hc .strap{outline:.13rem solid #fff}
-@media (prefers-reduced-motion:reduce){.strap .pens.hit b{animation:none}}
+@media (prefers-reduced-motion:reduce){.strap :is(.pens.hit b,.sign i){animation:none}}
 /* A narrow picture has the horse nearer to the corner. */
 @media (max-aspect-ratio:29/20){.strap .who small{display:none}}
 @media (max-width:760px),(max-aspect-ratio:10/11){

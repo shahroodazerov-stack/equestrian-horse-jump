@@ -37,6 +37,7 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/interface/season.css','text-transform:uppercase','The pages of the career, its places and its classes are what one chooses there'],
  ['web/interface/setup.css','text-transform:uppercase','The groups of the settings are chosen like the lines of a menu'],
  ['web/interface/aids-page.css','text-transform:uppercase','The switches and the sets of the assists are chosen here'],
+ ['web/interface/strap.css','text-transform:uppercase','The word for reins and seat stands where the family name stood, in the same capitals'],
  ['web/interface/look.css','text-transform:uppercase','The mark, which the loading page and the main menu share'],
  ['web/show/replay/replay.css','skewX(','The two bars that close over the picture before a replay and a prize-giving'],
  ['web/style.css','url(/film/','The first picture of the film: the game opens on it']

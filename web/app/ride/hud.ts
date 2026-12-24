@@ -4,7 +4,7 @@ import {Course,label,len} from '../../../content/courses'
 import {Pace,challenge,paceSections} from '../../../content/pace'
 import {canFilm} from '../../clip'
 import {coach,lessonTitle} from '../../coach'
-import {unpackAssists} from '../../../content/ride-events'
+import {St,unpackAssists} from '../../../content/ride-events'
 import {rumble} from '../../haptics'
 import {hideMark,mark} from '../../marker'
 import {watch} from '../../interface/ahead'
@@ -13,6 +13,7 @@ import {gapLine,hearGap,leader,openGap} from '../../interface/gap'
 import {courseMap,mapHtml} from '../../interface/course-map'
 import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
+import {Notches,drawSign} from '../../interface/notch'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
 import {helpNow} from '../../interface/aids'
@@ -27,6 +28,7 @@ import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
+import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
@@ -71,6 +73,14 @@ export function caption(txt:string){
  el('caption').textContent=txt;captionUntil=performance.now()+1900
 }
 let near:ReturnType<typeof approach>
+// Reins and seat a notch at a time: only where the riding knows them, and only with all graphics on.
+let watched=new Notches(),watchedOf:unknown
+function notches(){
+ const run=app.run,s=run.s
+ if(watchedOf!==run){watchedOf=run;watched=new Notches()}
+ const on=!run.replaying&&run.version>=ownBody&&!run.judge?watched.look({rein:Math.round(s[St.Rein]),seat:Math.round(s[St.Perch])},k=>input.held.get(k),performance.now()):undefined
+ drawSign(app.cfg.hud===0?on:undefined,app.cfg,hint,settings)
+}
 // Who the aids are for: the lesson is always ridden with the marks on.
 export const aids=()=>app.run.replaying?stepOf(app.run.rec):app.lessonAt>=0?1:app.cfg.help
 export function updateHud(){
@@ -90,6 +100,7 @@ export function updateHud(){
  const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
  strap({seconds:courseTime,running:!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
   late:late>0,...(j?{letter:letterAhead()}:{}),line:above(limit)})
+ notches()
  nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''

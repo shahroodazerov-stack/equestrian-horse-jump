@@ -15,7 +15,7 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | Z / V, *left / right mouse button | *LB / RB | Left leg, right leg. *The inner leg into the outer rein turns him. |
 | Q / E | Left trigger / right trigger | Left rein, right rein. |
 | Shift | Both triggers | Both reins. Take him together, and let go before he leans on the hand: the balance comes when it is given back. |
-| *1 / 2, mouse wheel | *Cross up / down | Reins a notch shorter, a notch longer. |
+| *1 / 2, mouse wheel | *Cross up / down | Reins a notch shorter, a notch longer. Where they are now stands in the strap for a second and a half. |
 | *3 / 4 | *Cross right / left | Seat a notch lighter, a notch deeper. |
 | X | X | Change lead. |
 | H / B | B | Halt. Step back from a halt. |
