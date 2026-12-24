@@ -18,17 +18,21 @@ import {calendar,places,type Show} from '../../content/season-plan'
 import {classes,courseOf,settle,sheets,standings,teams,through,type Class,type Row} from '../../web/contest'
 import * as K from '../../web/career'
 import {advance,create,order,placeOf,programs,type Result} from '../../web/competition'
-import {measured,strain} from '../../web/career/riding'
+import {measured,rated,strain} from '../../web/career/riding'
 import {lineups,people,ranking,stamp,type Sheet} from '../../web/rivals'
 import {Run} from '../../web/run'
 import {groundOf} from '../../web/ride/ground'
 import {keep,lifeOf} from '../../web/yard/record'
 import {moment} from '../../web/yard/life'
 import {skills} from '../riding/players'
-import {aboard} from '../../web/career/watch/aboard'
+import {aboard,sheeted} from '../../web/career/watch/aboard'
 import {hurry,practised,whos,type Who} from './balance'
 import {coreAt,ridden} from './saddle'
 
+// Rides of each kind for the menu. SEEDS=3 is a table in a third of the time, ten points either way.
+// The riding of the menu. RIDING=26 tries the next one.
+const menuOn=+(process.env.RIDING??rated)
+const menuSeeds=+(process.env.SEEDS??8)
 const dir=process.env.KEEP??'/tmp/medals',skill=(w:Who)=>w==='practised'?practised:skills[w]
 const sheetOf=(r:Result):Sheet=>[r.score,Math.round(r.time*100)/100,r.status===1?0:r.status===6?2:1]
 export type Entry={id:string,key:string,show:Show,i:number,cls:Class}
@@ -43,9 +47,9 @@ function career(e:Entry,who:Who,seed:number):Kept{
 }
 const jumping=programs.filter(p=>p.stages.every(c=>!c.mode)),courses=[...new Set(jumping.flatMap(p=>p.stages))]
 function round(course:string,who:Who,horse:number,seed:number,tired:number,fast:number):Menu{
- const c=courses.find(c=>c.id===course)!,run=new Run(coreAt(measured),c,horse,packAssists(skill(who).help,measured),strain(tired),0,undefined,{version:measured,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c)}),rider=aboard(c,skill(who),seed,fast)
+ const c=courses.find(c=>c.id===course)!,run=new Run(coreAt(menuOn),c,horse,packAssists(skill(who).help,menuOn),strain(tired),0,undefined,{version:menuOn,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c)}),rider=aboard(c,skill(who),seed,fast)
  while(!run.finished&&run.s[0]<240*c.limit)run.step(rider.ride(run.s))
- return {course,who,horse,tired,fast,sheet:sheetOf(run.finish(run.finished?0:6).result),end:run.s[12]}
+ return {course,who,horse,tired,fast,sheet:sheetOf(sheeted(run,run.finished?0:6).result),end:run.s[12]}
 }
 const read=<T>(name:string)=>readdirSync(dir).filter(f=>f.startsWith(name)).flatMap(f=>JSON.parse(readFileSync(dir+'/'+f,'utf8')) as T[])
 const pct=(n:number,of:number,w=5)=>(100*n/of).toFixed(0).padStart(w),clean=(s:Sheet)=>!s[0]&&!s[2]
@@ -58,7 +62,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const [part,of]=share.split('/').map(Number),mine=(_:unknown,i:number)=>i%of===part-1;mkdirSync(dir,{recursive:true})
   // A ride that can't be read is said and left out.
   const jobs=only==='menu'?[]:list.flatMap(e=>whos.flatMap(who=>Array.from({length:e.cls.kind==='nations'&&e.show.level<5?4:20},(_,seed)=>({e,who,seed})))).filter(mine);if(only!=='menu')writeFileSync(`${dir}/career${part}.json`,JSON.stringify(jobs.flatMap(j=>{try{return [career(j.e,j.who,j.seed+1)]}catch(e){console.log(j.e.id,j.who,j.seed+1,String(e));return []}})))
-  const rounds=only==='career'?[]:courses.flatMap((c,k)=>whos.flatMap(who=>[0,1,2].flatMap(horse=>Array.from({length:who==='pace'?2:8},(_,seed)=>seed).flatMap(seed=>(who==='pace'||k%5<1?[0]:hurry).map(fast=>[c.id,who,horse,seed,k?.13:0,fast] as const))))).filter(mine)
+  const rounds=only==='career'?[]:courses.flatMap((c,k)=>whos.flatMap(who=>[0,1,2].flatMap(horse=>Array.from({length:who==='pace'?2:menuSeeds},(_,seed)=>seed).flatMap(seed=>(who==='pace'||k%5<1?[0]:hurry).map(fast=>[c.id,who,horse,seed,k?.13:0,fast] as const))))).filter(mine)
   if(only!=='career')writeFileSync(`${dir}/menu${part}.json`,JSON.stringify(rounds.map(q=>round(...q))));console.log(jobs.length,'classes and',rounds.length,'rounds')
  }else if(what==='menu'){
   const rounds=read<Menu>('menu'),of=(course:string,who:Who,fast:number)=>rounds.filter(r=>r.course===course&&r.who===who&&(r.fast===fast||who==='pace'||course===courses[0].id))

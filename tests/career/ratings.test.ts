@@ -46,11 +46,12 @@ const even=(z:number)=>{for(let i=0;;i++){const m=beast(z,i),d=natureOf(m);if(na
  {const [a,b]=pair('rideability',{way:'jumpoff'});ok.ok(b.time>a.time*1.004,'Rideability: shorter turns')}
 }
 // --- Yours and those of the market, in the riding they are made for -------------------------
-// The riding of revision 22 comes in another merge. From then on this part runs.
-// On the riding of the career.
+// On the riding of the career. A round on the horse of 26 takes five times as long to ride as
+// one on 25, so there are 22 of each and no longer 66, on the same courses with the same dice
+// for both sides. ROUNDS=66 rides them all.
 if(existsSync('tools/riding/round.ts')){
  process.env.RIDE22=`public/ride${measured}.wasm`
- const {round:real,rounds,entitled}=await import('../../tools/riding/round' as string),{skills}=await import('../../tools/riding/players' as string),tall=140,n=+(process.env.ROUNDS??66)
+ const {round:real,rounds,entitled}=await import('../../tools/riding/round' as string),{skills}=await import('../../tools/riding/players' as string),tall=140,n=+(process.env.ROUNDS??22)
  const go=(t:Partial<Body>)=>{const s={rails:0,late:0,looks:0};for(const q of rounds(tall,n)){const r=real(q.course,skills.good,{seed:q.seed,traits:{...neutral,...entitled(tall),...t}}),f=r.fences as {rail:boolean,look:number}[];s.rails+=r.rails;s.late+=f.filter((x,i)=>i>f.length*.6&&x.rail).length;s.looks+=f.filter(x=>x.look>.1).length}return s}
  const rate=(t:Partial<Body>)=>{const m={...neutral,...entitled(tall),...t},r=recordOf({id:1,name:'A',look:0,sex:0,age:9});for(const k of ['power','scope','care','courage','temper','stamina','stride'] as const)r.traits[k]=m[k];return R.horseOf(r)}
  const base={...neutral,...entitled(tall)} as Body

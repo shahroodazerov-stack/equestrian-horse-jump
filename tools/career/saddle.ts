@@ -16,7 +16,7 @@ import {packAssists} from '../../content/ride-events'
 import type {Today} from '../../web/career/showday'
 import type {Ride} from '../../web/vault'
 import {skills,type Skill} from '../riding/players'
-import {aboard} from '../../web/career/watch/aboard'
+import {aboard,sheeted} from '../../web/career/watch/aboard'
 
 const cores=new Map<string,WebAssembly.Module>()
 // CORE=/tmp/x.wasm tries a build that is not in the game yet.
@@ -30,7 +30,7 @@ export function ridden(c:Course,day:Today,who:Skill|keyof typeof skills='good',o
  if(day.version<coreVersion)return saddle(c,{aids:true,fatigue:day.fatigue})
  const skill=typeof who==='string'?skills[who]:who,run=new Run(coreAt(day.version),c,c.entry?c.entry.mount%3:0,packAssists(skill.help,day.version),day.fatigue,0,undefined,day),rider=aboard(c,skill,o.seed??1,o.fast)
  while(!run.finished&&run.s[0]<120*c.limit*2.2)run.step(rider.ride(run.s))
- return run.finish(run.finished?0:6)
+ return sheeted(run,run.finished?0:6)
 }
 export type Saddle={pace?:number,press?:number,aids?:boolean,seed?:number,fatigue?:number,until?:number}
 export function saddle(c:Course,o:Saddle={}){

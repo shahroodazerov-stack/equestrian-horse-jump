@@ -10,6 +10,8 @@
 import type {Course} from '../../../content/courses'
 import type {Wish} from '../../../tools/riding/horseman'
 import {Rider,type Skill} from '../../../tools/riding/players'
+import type {Run} from '../../run'
+import type {Ride} from '../../vault'
 
 type Mind={think(s:Float32Array,...rest:unknown[]):void,idea:Wish}
 // The quickest canter that anybody asks for, in metres a second.
@@ -25,4 +27,11 @@ export function aboard(course:Course,skill:Skill,seed:number|string,fast=0):Ride
   else if(fast>0)mind.idea={...q,speed:Math.min(most,q.speed+fast),gather:q.gather*Math.max(.3,1-.4*fast)}
  }
  return rider
+}
+// The sheet of a round. A horse of 26 can slip or throw the rider about in the very step in
+// which the judge ends the round, and the sheet refuses to read past the decision. What comes
+// behind it is no part of the round.
+export function sheeted(run:Run,status=0):Ride{
+ const e=run.rec.events,i=e.findIndex(q=>q.type===9||q.type===11);if(i>=0)e.length=i+1
+ return run.finish(status)
 }

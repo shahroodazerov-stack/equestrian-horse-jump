@@ -43,10 +43,11 @@ export type Level='weak'|'fair'|'strong'
 // beginner, a fair one is about as often clear as the good and the practised script, a
 // strong one as the nearly perfect one with and without the help of the club. On 26 the
 // horse has to be carried over a high fence by the rider, and height costs a good one much
-// more than it did.
+// more than it did. He also stops more often under somebody who disturbs him: 0.4 times a
+// round under the beginner up to 1.30 m, never under the others.
 type Skill={rail:number,steep:number,gain:number,stop:number,miss:number,fall:number,eye:number}
 export const skills:Record<Level,Skill>={
- weak:{rail:.07,steep:.027,gain:-.02,stop:.011,miss:.07,fall:.0022,eye:54},
+ weak:{rail:.068,steep:.027,gain:-.02,stop:.015,miss:.07,fall:.0022,eye:54},
  fair:{rail:.021,steep:.059,gain:.0,stop:.005,miss:.04,fall:.0010,eye:66},
  strong:{rail:.0085,steep:.088,gain:.035,stop:.002,miss:.025,fall:.0005,eye:76}}
 export type At={career:K.Career,memory:Memory,show?:Show,bank?:Bank}

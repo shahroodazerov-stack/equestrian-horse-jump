@@ -16,7 +16,7 @@ import {ownBody} from '../../ride/core'
 import {Run} from '../../run'
 import type {Ground,Ride} from '../../vault'
 import {measured} from '../riding'
-import {aboard} from './aboard'
+import {aboard,sheeted} from './aboard'
 
 // `status` as on the sheet: 0 came home, 1 eliminated, 2 retired. `from` is the fence that
 // closes the first phase: then the clock of the second one is what counts.
@@ -70,7 +70,7 @@ export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:numbe
   // A rail too many and the rest of the round is not worth riding.
   while(!run.finished&&run.s[0]<till&&run.s[27]<=want.faults&&!run.s[28]){run.step(rider.ride(run.s));if(run.s[0]%40===0)yield}
   yield;if(!run.finished)continue
-  const ride=run.finish(0),time=timeOf(ride,want.from);if(ride.result.status!==1)continue;yield
+  const ride=sheeted(run),time=timeOf(ride,want.from);if(ride.result.status!==1)continue;yield
   sum+=len/time-answers*fast;off=sum/++n-quiet
   const stretch=want.time/time
   if(Math.abs(ride.result.score-want.faults)>.01){
