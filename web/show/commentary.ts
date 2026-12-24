@@ -62,6 +62,9 @@ export type Tongue={
  say(key:string,value:string|number,form:string|undefined,first:boolean,f:Facts):string
  // {she} {her} … for the rider and {he} {him} … for the horse.
  rider:Readonly<Record<Pronoun,Words>>,horse(sex?:string):Words
+ // How long a recording of these words is, in seconds. With it only what has been
+ // recorded is said, and beside it what cannot be left out.
+ spoken?(voice:Voice,text:string):number|undefined
  // Before the slots are filled, and after.
  before?(text:string,say:Words):string,after?(text:string):string
 }
@@ -86,6 +89,10 @@ const opening=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu,'').split(
 
 // Facts of one jump that must not leak into the story of another.
 const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow','pstrides'] as Key[]).map(k=>[k,undefined]))
+// The two take turns inside a line.
+const voiceOf=(l:Line,part:number):Voice=>part%2?l.voice==='caller'?'expert':'caller':l.voice
+// Who rides and how it ended is told even if nobody has recorded it.
+const must:ReadonlySet<Group>=new Set(['who','end','board'])
 type Weights=Partial<Record<Group,number>>
 const rate=120,few=210
 // So many lines later one may come again in the same class. That is after about
@@ -373,6 +380,7 @@ export class Commentary{
 
  // --- Choosing --------------------------------------------------------------
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
+ private long(voice:Voice,text:string){return this.tongue.spoken?.(voice,text)??seconds(text,this.tongue.pace)}
  private pick(w:Weights,room:number,f=this.f):boolean{
   const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),old=new Set(mem.old),quiet=this.now-this.busy>12*rate,clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
@@ -387,17 +395,19 @@ export class Commentary{
     if(again&&!(quiet&&far.has(l.id))||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
     const parts:string[]=[];let ok=true
     for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue);if(!s){ok=false;break}parts.push(s)}
-    if(!ok||parts.reduce((n,s)=>n+seconds(s,tongue.pace)+.25,-.25)>room)continue
+    const mute=!!tongue.spoken&&parts.some((s,i)=>!tongue.spoken!(voiceOf(l,i),s))
+    if(!ok||mute&&!must.has(l.group))continue
+    if(parts.reduce((n,s,i)=>n+this.long(voiceOf(l,i),s)+.25,-.25)>room)continue
     // What has to be said, such as who has won, is said in any case.
     if(l.weight<5&&parts.some(s=>heard.has(opening(s))))continue
-    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)-(again?12:0)
+    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)-(again?12:0)-(mute?4:0)
     if(score>top){top=score;best={l,parts}}
    }
   }
   if(!best)return false
   const {l,parts}=best;let t=this.now
   parts.forEach((text,i)=>{
-   const voice:Voice=i%2?l.voice==='caller'?'expert':'caller':l.voice,until=t+Math.round(seconds(text,tongue.pace)*rate),s:Said={id:l.id+(i?'/'+(i+1):''),voice,text,at:t,until,group:l.group,on:this.on,gate:this.gate,...(l.sound?{sound:l.sound}:{})}
+   const voice=voiceOf(l,i),until=t+Math.round(this.long(voice,text)*rate),s:Said={id:l.id+(i?'/'+(i+1):''),voice,text,at:t,until,group:l.group,on:this.on,gate:this.gate,...(l.sound?{sound:l.sound}:{})}
    this.said.push(s);this.fresh_.push(s);mem.heard.push([opening(text),clock])
    mem.streak=mem.last===voice?mem.streak+1:1;mem.last=voice
    if(this.began>=0&&!this.over)this.talk+=(until-t)/rate
