@@ -8,9 +8,13 @@ import {attend,cast} from './crowd'
 import {sow,potted} from './flora'
 import {ponies} from './ponies'
 import {glance} from './arena/glance'
+import {courted,forecourt} from './arena/forecourt'
+import {greenery} from './arena/forecourt-green'
+import {identity} from './arena/identity'
+import {laneOf} from './passage'
 import type {Place} from './estate'
 
-export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:number,rows?:Row[],under?:number}
+export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],field?:boolean,sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:number,rows?:Row[],under?:number}
 // Trees set out along the ring: kind, height, spacing and distance from the rail.
 export type Row={kind:'pine'|'olive'|'cypress'|'palm',h:number,gap:number,off:number,sides:number[]}
 type Ground={height:(x:number,z:number)=>number,wet:(x:number,z:number)=>number,paved:(x:number,z:number)=>number,inside:(q:number[],x:number,z:number)=>boolean}
@@ -99,7 +103,7 @@ class Canvas{
   const o=new T.Mesh(g,m);o.name='Marquee canvas';o.receiveShadow=true;root.add(o)
  }
 }
-type Bench={g:T.Group,cloth:Canvas,r:()=>number,light:Light,fair:Fair,bulbs:number[],pools:number[][],flags:number[][],horses:Pony[]}
+type Bench={trees?:number[][],gate?:number,g:T.Group,cloth:Canvas,r:()=>number,light:Light,fair:Fair,bulbs:number[],pools:number[][],flags:number[][],horses:Pony[]}
 export type Pony={x:number,y:number,z:number,yaw:number,coat:number,gait:'stand'|'walk'|'trot'|'canter',track?:{x:number,z:number,a:number,b:number,yaw:number,speed:number,phase:number}}
 const world=(g:T.Object3D,x:number,y:number,z:number)=>{g.updateWorldMatrix(true,false);return V(x,y,z).applyMatrix4(g.matrixWorld)}
 function lantern(b:Bench,g:T.Group,x:number,y:number,z:number,size=.07,pool=0){const p=world(g,x,y,z);b.bulbs.push(p.x,p.y,p.z,size);if(pool)b.pools.push([p.x,world(g,x,0,z).y+.05,p.z,pool])}
@@ -260,23 +264,66 @@ function stables(b:Bench,s:Spot,w:number,deep:number){
  }
  for(let i=0;i<5;i++)crowdAt(b,root,(r()-.5)*w,0,(r()<.5?-1:1)*(deep/2+1.2+r()*1.4),r()*6.3,cast.crew[i%2])
 }
-// Sand, a white rail and three practice fences. The next riders loosen up.
-function warmUp(b:Bench,s:Spot,w:number,deep:number,sand:number){
- const {r,fair,light}=b,root=group(b.g,s.x,s.y,s.z);root.rotation.y=s.yaw;root.updateWorldMatrix(true,true)
- const map=canvasTexture(1024,Math.round(1024*deep/w),x=>{const W=x.canvas.width,H=x.canvas.height;x.fillStyle='#fff';x.fillRect(0,0,W,H);const q=x.getImageData(0,0,W,H),a=q.data;for(let i=0;i<a.length;i+=4){const X=i/4%W,Y=floor(i/4/W),v=228+18*sin(Y*.9+3*sin(X*.01))+(r()-.5)*34-26*(sin(X*.013+Y*.02)*sin(Y*.017-X*.006)>.55?1:0);a[i]=a[i+1]=a[i+2]=v}x.putImageData(q,0,0)
-  x.globalAlpha=.11;x.fillStyle='#2c2115';for(let i=0;i<5200;i++){const t=r()*6.283,k=.74+.2*(r()+r()-1);x.beginPath();x.ellipse(W/2+W*.47*k*cos(t),H/2+H*.47*k*sin(t),4+3*r(),3+2*r(),t,0,7);x.fill()}})
- const bed=box(root,sand,0,-s.drop/2+.03,0,w,s.drop+.06,deep);bed.castShadow=false
- const floor_=new T.Mesh(new T.PlaneGeometry(w-.3,deep-.3),new T.MeshStandardMaterial({color:sand,map,roughness:.95}));floor_.rotation.x=-PI/2;floor_.position.y=.075;floor_.receiveShadow=true;floor_.name='Warm-up sand'
+// The ring where the next riders loosen up: the ground, the rail and the paints of
+// the place, two practice fences, a trough, shade and seats for those who watch.
+// [ground, shade over the seats, seats]. One row per arena.
+type Warm=[ground:'sand'|'turf',shade:'awning'|'trees'|'parasols'|'sail'|'roof',seats:'bank'|'benches'|'bales']
+const warms:Record<number,Warm>={0:['sand','sail','benches'],1:['turf','trees','bank'],2:['sand','roof','bales'],3:['turf','awning','bank'],4:['sand','trees','benches'],6:['sand','sail','benches'],7:['sand','awning','benches'],9:['turf','awning','benches'],10:['turf','trees','bank'],11:['sand','trees','benches'],12:['sand','trees','benches'],
+ 13:['sand','parasols','benches'],14:['turf','trees','bank'],15:['sand','roof','benches'],16:['turf','roof','bales'],17:['turf','trees','bank'],18:['turf','parasols','bales'],19:['sand','awning','benches'],20:['sand','parasols','benches'],21:['sand','roof','benches'],22:['sand','awning','benches'],23:['sand','parasols','benches'],
+ 24:['sand','roof','benches'],25:['sand','roof','benches'],26:['sand','sail','bales'],27:['sand','awning','benches'],28:['sand','parasols','benches'],29:['turf','awning','benches'],30:['sand','trees','bales'],31:['turf','sail','benches']}
+function warmUp(b:Bench,s:Spot,w:number,deep:number,sand:number,site=0){
+ const {r,fair,light}=b,root=group(b.g,s.x,s.y,s.z),[ground,shade,seats]=warms[site]??warms[1],[edge,paint,cap,,post]=laneOf(site),id=identity(site),turf=ground==='turf',{low}=light;root.rotation.y=s.yaw;root.updateWorldMatrix(true,true)
+ // The way in lies where the lane from the gate ends, if it ends at this side.
+ const gate=V(b.gate??1e6,0,s.z).applyMatrix4(root.matrixWorld.clone().invert()).x,lx=abs(sin(s.yaw))<.1&&abs(gate)<w/2-2.8?gate:0
+ const M=root.matrixWorld,P=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(M),tone=(c:number,k:number)=>new T.Color(c).multiplyScalar(k).getHex()
+ const map=canvasTexture(1024,Math.round(1024*deep/w),x=>{const W=x.canvas.width,H=x.canvas.height;x.fillStyle='#fff';x.fillRect(0,0,W,H);const q=x.getImageData(0,0,W,H),a=q.data;for(let i=0;i<a.length;i+=4){const X=i/4%W,Y=floor(i/4/W),v=turf?214+(floor(X/93)%2?14:-10)+(r()-.5)*62:228+18*sin(Y*.9+3*sin(X*.01))+(r()-.5)*34-26*(sin(X*.013+Y*.02)*sin(Y*.017-X*.006)>.55?1:0);a[i]=a[i+1]=a[i+2]=v}x.putImageData(q,0,0)
+  // Hooves wear a track along the rail and before the fences.
+  x.globalAlpha=turf?.20:.11;x.fillStyle=turf?'#c9a878':'#2c2115';for(let i=0;i<5200;i++){const t=r()*6.283,k=.74+.2*(r()+r()-1);x.beginPath();x.ellipse(W/2+W*.47*k*cos(t),H/2+H*.47*k*sin(t),4+3*r(),3+2*r(),t,0,7);x.fill()}})
+ const soil=turf?0x5d7a34:sand,bed=box(root,soil,0,-s.drop/2+.03,0,w,s.drop+.06,deep);bed.castShadow=false
+ const floor_=new T.Mesh(new T.PlaneGeometry(w-.3,deep-.3),new T.MeshStandardMaterial({color:soil,map,roughness:.95}));floor_.rotation.x=-PI/2;floor_.position.y=.075;floor_.receiveShadow=true;floor_.name='Warm-up sand'
  floor_.applyMatrix4(root.matrixWorld);b.g.add(floor_)
- for(const [len,cx,cz,a] of [[w,0,deep/2,0],[w,0,-deep/2,0],[deep,w/2,0,PI/2],[deep,-w/2,0,PI/2]]){const f=group(root,cx,0,cz);f.rotation.y=a;const n=round(len/2.4);for(let i=0;i<=n;i++)box(f,0xf2efe6,-len/2+i*len/n,.62,0,.1,1.25,.1);for(const y of [.55,1.12])box(f,0xf5f2ea,0,y,.06,len,.11,.045)}
- for(const [x,z,yaw,c,y] of [[-w*.18,.6,.1,fair.trim,1.05],[w*.2,-.8,-.12,0x2f6fa8,1.2],[0,deep*.22,1.5,0xe0a83a,.7]]){
-  const f=group(root,x,.07,z);f.rotation.y=yaw+PI/2;for(const e of [-1,1]){box(f,0xf4f1e8,e*1.95,.8,0,.1,1.6,.1);box(f,0xf4f1e8,e*2.4,.55,0,.08,1.1,.08);for(let i=0;i<4;i++)box(f,c,e*2.17,.25+i*.27,0,.42,.1,.05);box(f,0xd8d3c4,e*2.15,.04,0,.6,.08,.6);b.flags.push([...world(f,e*1.95,1.95,0).toArray(),.3,.2,e<0?0xf4f1e8:0xc3262b]);rod(f,0xe8e4d8,V(e*1.95,1.5,0),V(e*1.95,2.06,0),.012,.012,4)}
-  for(let k=0;k<3;k++)for(let i=0;i<5;i++)rod(f,i%2?0xf5f2ea:c,V(-1.85+i*.74,y*(1-k*.42)+.02,0),V(-1.85+(i+1)*.74,y*(1-k*.42)+.02,0),.05,.05,7)
-  for(let i=0;i<2;i++)crowdAt(b,f,(i?1:-1)*2.9,-.02,(r()-.5)*2,r()*6,i?undefined:cast.crew[0])
+ // The rail is the one of the lane (web/passage.ts), with a way in towards the gate.
+ for(const [len,cx,cz,a] of [[w,0,deep/2,0],[w,0,-deep/2,0],[deep,w/2,0,PI/2],[deep,-w/2,0,PI/2]]){
+  const f=group(root,cx,0,cz),n=round(len/2.4),d=len/n;f.rotation.y=a
+  for(let i=0;i<=n;i++){const x=-len/2+i*d,tall=i%4===0;if(cz>0&&abs(x-lx)<2)continue;box(f,tall?post:edge==='rope'||edge==='cane'?cap:paint,x,tall?.70:.62,0,tall?.20:.11,tall?1.40:1.25,tall?.20:.11);if(tall)box(f,cap,x,1.43,0,.28,.06,.28)
+   if(i===n||cz>0&&abs(x+d/2-lx)<2.6)continue;const m=x+d/2
+   if(edge==='wall'){box(f,paint,m,.42,0,d,.84,.26);box(f,cap,m,.88,0,d,.08,.38);box(f,cap,m,1.18,0,d,.07,.07)}
+   else if(edge==='boards'){for(const y of [.32,.62,.92])box(f,paint,m,y,.05,d,.24,.05);box(f,cap,m,1.18,.05,d,.13,.06)}
+   else if(edge==='pales'){for(const y of [.30,1.0])box(f,paint,m,y,0,d,.08,.05);for(let j=0;j<(low?5:11);j++)box(f,paint,x+(j+.5)*d/(low?5:11),.66,.04,.06,1.16,.025);box(f,cap,m,1.27,.03,d,.05,.06)}
+   else if(edge==='rope'){for(const y of [.55,1.08]){let last=V(x,y,0);for(let k=1;k<=4;k++){const t=k/4,q=V(x+t*d,y-.4*t*(1-t),0);rod(f,paint,last,q,.024,.024,5);last=q}}}
+   else if(edge==='cane'){for(let j=0;j<(low?6:16);j++)box(f,tone(paint,.86+.05*((j*7)%5)),x+(j+.5)*d/(low?6:16),.60,.03,d/(low?6:16)-.012,1.12,.04);for(const y of [.25,1.0])box(f,cap,m,y,.07,d,.07,.04)}
+   else for(const [y,k] of [[.45,.94],[.82,1],[1.18,1.04]])box(f,tone(paint,k),m,y,.06,d,.13,.05)}
+ }
+ // One upright and one crossed pair, in the paints of the show.
+ for(const [x,z,yaw,c,e2,y] of [[-w*.17,.6,.1,id.paint[0],id.paint[2],1.10],[w*.19,-.8,-.12,id.paint[2],id.paint[0],.95]]){
+  const f=group(root,x,.07,z),white=0xf5f2ea;f.rotation.y=yaw+PI/2;for(const e of [-1,1]){box(f,white,e*1.95,.8,0,.1,1.6,.1);box(f,white,e*2.55,.55,0,.08,1.1,.08);for(let i=0;i<5;i++)box(f,i%2?white:c,e*2.25,.22+i*.21,0,.56,.13,.05);box(f,e2,e*2.25,1.36,0,.62,.09,.07);box(f,0xd8d3c4,e*2.2,.04,0,.8,.08,.6);b.flags.push([...world(f,e*1.95,1.95,0).toArray(),.3,.2,e<0?0xf4f1e8:0xc3262b]);rod(f,0xe8e4d8,V(e*1.95,1.5,0),V(e*1.95,2.06,0),.012,.012,4)}
+  const pole=(a:T.Vector3,q:T.Vector3,k:number)=>{for(let i=0;i<6;i++)rod(f,i%2?white:k,a.clone().lerp(q,i/6),a.clone().lerp(q,(i+1)/6),.05,.05,low?6:9)}
+  if(y>1)for(let k=0;k<3;k++)pole(V(-1.88,y*(1-k*.36)+.02,0),V(1.88,y*(1-k*.36)+.02,0),k===1?e2:c);else{pole(V(-1.88,y+.1,.06),V(1.88,.16,.06),c);pole(V(-1.88,.16,-.06),V(1.88,y+.1,-.06),e2);pole(V(-1.88,y+.14,-.95),V(1.88,y+.14,-.95),c);for(const e of [-1,1])box(f,white,e*1.95,.72,-.95,.1,1.44,.1)}
+  pole(V(-1.88,.06,y>1?1.5:1.7),V(1.88,.06,y>1?1.5:1.7),e2);for(let i=0;i<2;i++)crowdAt(b,f,(i?1:-1)*3.1,-.02,(r()-.5)*2,r()*6,i?undefined:cast.crew[0])
  }
  const ring=(k:number,gait:Pony['gait'],speed:number,way:number,i:number)=>b.horses.push({x:s.x,y:s.y+.075,z:s.z,yaw:0,coat:r(),gait,track:{x:s.x,z:s.z,a:(w/2-3.2)*k,b:(deep/2-3)*k,yaw:s.yaw,speed:speed*way,phase:i*1.13+r()}})
  ring(1,'canter',5.6,1,0);ring(.96,'canter',5.9,1,2.6);ring(.78,'walk',1.65,-1,1);ring(.60,'walk',1.6,1,4);ring(.98,'canter',5.2,1,4.4);ring(.86,'walk',1.7,1,3)
- for(let i=0,n=light.low?10:28;i<n;i++){const u=(r()-.5)*w,e=r()<.7?1:-1;crowdAt(b,root,u,-.03,e*(deep/2+.6+1.1*r()),e>0?PI+(r()-.5)*.6:(r()-.5)*.6)}
+ // Where the ground falls away the terrace goes on under the seats, with a ramp down to the lane.
+ if(s.drop>.45){const c=turf?0x55702f:0x8f7a55,q=box(root,c,lx,-s.drop/2-.04,deep/2+7.4,5.2,.12,hypot(4.6,s.drop));box(root,c,0,-s.drop/2-.03,deep/2+2.7,w+1.4,s.drop,5.4);q.rotation.x=atan2(s.drop,4.6);for(const e of [-1,1])box(root,0x8a6a48,lx+e*2.7,-s.drop*.25,deep/2+6.6,.14,s.drop*.9,2.6)}
+ // At the way in: the steward with the list on a board, a trough with a pump, buckets.
+ const z=deep/2;{const o=group(root,lx+3.6,0,z+.9);o.rotation.y=-.25;for(const e of [-1,1])box(o,id.paint[0],e*.62,.95,0,.08,1.9,.08);box(o,id.paint[0],0,1.95,0,1.42,.12,.12);box(o,0x1d2a26,0,1.32,0,1.18,1.12,.05);for(let i=0;i<8;i++)for(const e of [-1,1]){box(o,i?0xe9e6da:0xe0b45a,-.30,1.76-i*.125,e*.032,.10+.32*r(),.035,.01);box(o,0xe9e6da,.38,1.76-i*.125,e*.032,.16,.035,.01)}}
+ crowdAt(b,root,lx+2.55,0,z+.7,PI-.2,cast.steward[site%3]);crowdAt(b,root,lx+4.7,0,z+1.7,PI+.4)
+ {const o=group(root,lx-4.6,0,z+1.1),stone=edge==='wall'?tone(cap,.94):0x8f8a80,wood=turf||edge==='rails';if(wood){for(let k=0;k<3;k++)for(const e of [-1,1])box(o,tone(0x8a6a48,.9+.08*k),0,.20+k*.17,e*.36,2.4,.16,.06);for(const e of [-1,1])box(o,0x7a5c3e,e*1.2,.36,0,.08,.60,.80)}else{for(const e of [-1,1]){box(o,stone,0,.32,e*.36,2.5,.64,.14);box(o,stone,e*1.2,.32,0,.14,.64,.6)}}box(o,0x33464a,0,.50,0,2.3,.02,.62);box(o,post,1.55,.62,0,.16,1.24,.16);rod(o,0x3a4144,V(1.55,1.0,0),V(1.0,.95,0),.03,.025,7);rod(o,0x3a4144,V(1.0,.96,0),V(.98,.80,0),.03,.03,7)
+  for(const [u,v,c] of [[-1.7,.2,id.paint[0]],[-2.05,-.15,id.paint[2]]])rod(o,c,V(u,0,v),V(u,.32,v),.14,.17,low?7:12)}
+ // Seats along the long side that looks at the ring, and their shade.
+ const n=low?3:5,L=w*.78/n;for(let i=0;i<n;i++){
+  const u=-w*.39+(i+.5)*L;if(abs(u-lx)<7.3||abs(u-gate)<8||w<36)continue;const o=group(root,u,0,z+2.7);o.updateWorldMatrix(true,true)
+  if(seats==='bank')for(let k=0;k<3;k++){box(o,turf?0x64803a:0xa88a5c,0,.20+k*.19,k*.95+.2,L-.6,.40+k*.38,.95);box(o,0xa58a63,0,.43+k*.38,k*.95-.1,L-.8,.06,.30)}
+  else for(let k=0;k<2;k++)if(seats==='bales')for(let j=0;j<3;j++){const q=box(o,tone(0xcaa85c,.92+.12*r()),(j-1)*L*.28,.24+k*.02,k*1.3,1.15,.48,.52);q.rotation.y=(r()-.5)*.14}else{for(let j=0;j<3;j++)box(o,tone(fair.timber??0xa98a63,.95+.07*j),0,.46,k*1.3-.14+j*.14,L*.8,.04,.12);for(let j=0;j<2;j++)box(o,tone(fair.timber??0xa98a63,1),0,.70+j*.16,k*1.3+.26,L*.8,.11,.03);for(const e of [-1,0,1]){box(o,0x3a4144,e*L*.36,.22,k*1.3,.05,.44,.40);box(o,0x3a4144,e*L*.36,.65,k*1.3+.24,.05,.5,.04)}}
+  const rows=seats==='bank'?3:2,dz=seats==='bank'?.95:1.3,sit=seats==='bank'?.38:0;for(let k=0;k<rows;k++)for(let j=0;j<(low?1:3);j++)if(r()<.72)crowdAt(b,o,(j-1)*L*.27+(r()-.5)*.5,k*sit+(sit?.02:-.02),k*dz+(sit?.25:.75),PI+(r()-.5)*.5)
+  const Q=(x:number,y:number,v:number)=>V(x,y,v).applyMatrix4(o.matrixWorld),c1=id.paint[0],c2=0xf5f0e2
+  if(shade==='awning'){const m=low?4:8;for(let j=0;j<m;j++){const a=-L/2+.15+j*(L-.3)/m,q=a+(L-.3)/m,c=j%2?c2:c1;b.cloth.sheet([[Q(a,2.65,-.9),Q(q,2.65,-.9)],[Q(a,3.0,1),Q(q,3.0,1)],[Q(a,3.45,3),Q(q,3.45,3)]],c,.5);b.cloth.sheet([[Q(a,2.66,-.9),Q((a+q)/2,2.66,-.9),Q(q,2.66,-.9)],[Q(a,2.42,-.93),Q((a+q)/2,2.30,-.93),Q(q,2.42,-.93)]],j%2?c1:c2,.4)}for(const e of [-1,1])for(const [v,h] of [[-.85,2.65],[2.95,3.45]])rod(o,0xe9e6dc,V(e*(L/2-.2),0,v),V(e*(L/2-.2),h,v),.04,.04,6)}
+  else if(shade==='roof'){for(const e of [-1,1])for(const v of [-.7,2.7])box(o,post,e*(L/2-.25),1.4,v,.15,2.8,.15);for(const [v,y,t] of [[-.15,3.12,.36],[2.15,3.12,-.36]]){const q=box(o,site===24?0x3c4a48:site===25?0x44494c:site===2?0x7c2c24:site===21?0x6e7780:0x7a5c44,0,y,v,L+.5,.09,2.75);q.rotation.x=-t}box(o,cap,0,3.60,1,L+.6,.12,.2);for(const v of [-.7,2.7])box(o,cap,0,2.78,v,L,.14,.12);lantern(b,o,0,2.6,.2,.09,3.4)}
+  else if(shade==='sail'){const k=low?4:7,c=i%2?c1:c2;b.cloth.sheet(Array.from({length:k+1},(_,j)=>Array.from({length:k+1},(_,l)=>{const u2=l/k,v2=j/k;return Q((u2-.5)*(L-.3)*(1-.12*sin(PI*v2)),2.7+1.1*(u2*(1-v2)+v2*(1-u2)),-1+4*v2+.3*(.5-v2)*sin(PI*u2))})),c,.5);for(const [e,v,h] of [[-1,-1,2.75],[1,-1,3.85],[-1,3,3.85],[1,3,2.75]])rod(o,0xeceae2,V(e*(L/2-.15),0,v),V(e*(L/2-.15),h,v),.05,.04,7)}
+  else if(shade==='parasols')for(const e of [-1,1])parasol(b,o,e*L*.24,.75,0,(i+(e>0?1:0))%2?c1:c2,1.9)
+ }
+ if(shade==='trees')for(let i=0;i<n;i++){const u=-w*.39+(i+.5)*L;if(abs(u-lx)>6.5)b.trees?.push(P(u,0,z+5.6).toArray())}
+ for(let i=0,k=low?10:24;i<k;i++){const u=(r()-.5)*w,e=r()<.6?-1:1;if(e>0&&abs(u-lx)<6)continue;crowdAt(b,root,u,-.03,e*(deep/2+.6+.8*r()),e>0?PI+(r()-.5)*.6:(r()-.5)*.6)}
  for(const e of [-1,1])for(const f of [-1,1]){rod(root,0x6f7779,V(e*w/2,0,f*(deep/2+.8)),V(e*w/2,7.6,f*(deep/2+.8)),.07,.05,8);const h=box(root,0xc9cccb,e*(w/2-.3),7.6,f*(deep/2+.6),.9,.32,.4);h.rotation.y=atan2(-f*deep,e*w);lantern(b,root,e*(w/2-.4),7.52,f*(deep/2+.4),.17,9)}
 }
 // Lattice tower for a camera, dressed in cloth, or a crane on its trolley.
@@ -344,10 +391,10 @@ function bunting(root:T.Group,list:number[][],low:boolean){
 // under parasols, and a hedge with flags and lights at their back. The side
 // with the gate leaves a lane for the horses, the far end room for the tractor
 // and the water wagon of web/arena/ring-life.ts.
-function ringside(b:Bench,ground:Ground,side:number){
+function ringside(b:Bench,ground:Ground,side:number,entry=0,court?:{seats:string,hedge:boolean}){
  const {r,fair}=b,{low}=b.light,gate=side===2,w=side%2?59:44,edge=side%2?45:60,g=group(b.g,side===1?-edge:side===3?edge:0,0,side===0?-edge:side===2?edge:0),hedges:number[][]=[]
  g.rotation.y=[0,PI/2,PI,-PI/2][side];g.updateWorldMatrix(true,true)
- const at=(x:number,z:number)=>{const p=world(g,x,0,z);return {x:p.x,z:p.z,y:ground.height(p.x,p.z)-.07,dry:ground.wet(p.x,p.z)<-3}},clear=(x:number)=>gate?abs(x)>7.6:side!==0||abs(abs(x)-37.4)>4.4
+ const at=(x:number,z:number)=>{const p=world(g,x,0,z);return {x:p.x,z:p.z,y:ground.height(p.x,p.z)-.07,dry:ground.wet(p.x,p.z)<-3}},clear=(x:number)=>gate?abs(x+entry)>8.4:side!==0||abs(abs(x)-37.4)>4.4
  for(let x=-w+1+r();x<w-1;){
   // People come in twos and threes, and leave room between.
   for(let n=1+floor(r()*3.4);n>0&&x<w-1;n--,x+=.62+.3*r()){const p=at(x,-1.95);if(clear(x)&&p.dry&&(!low||r()<.5))crowdAt(b,g,x,p.y,-1.9-.35*r(),(r()-.5)*.7)}
@@ -357,20 +404,18 @@ function ringside(b:Bench,ground:Ground,side:number){
  const step=(2*w-6)/round((2*w-6)/7.4);let k=0
  for(let x=-w+3;x<w-2.9;x+=step,k++){
   const p=at(x,-5.3),q=at(x+step/2,-8.6);if(!clear(x)||!p.dry)continue
-  if(k%3!==2){parasol(b,g,x,-5.3,p.y,k%2?fair.cloth??0xf4f1e8:fair.trim);table(b,g,x+.8,-5.1,p.y);if(r()<.7)table(b,g,x-.85,-5.6,p.y)}
+  if(court?.seats==='none')continue
+  if(k%3!==2){if(court?.seats!=='bare')parasol(b,g,x,-5.3,p.y,k%2?fair.cloth??0xf4f1e8:fair.trim);table(b,g,x+.8,-5.1,p.y);if(r()<.7)table(b,g,x-.85,-5.6,p.y)}
   else{for(let n=0;n<4;n++){box(g,fair.timber??0xa98a63,x-1.5+n,p.y+.45,-4.9,.44,.05,.42);box(g,fair.timber??0xa98a63,x-1.5+n,p.y+.78,-5.12,.44,.36,.04);for(const [u,v] of [[-.18,-.16],[.18,-.16],[-.18,.16],[.18,.16]])box(g,dark,x-1.5+n+u,p.y+.22,-4.9+v,.03,.44,.03)}}
-  if(x+step/2>w-2||!clear(x+step/2)||!q.dry)continue
+  if(x+step/2>w-2||!clear(x+step/2)||!q.dry||court&&!court.hedge)continue
   const a=at(x+step/2-2.5,-8.6),c=at(x+step/2+2.5,-8.6);hedges.push([a.x,a.z,c.x,c.z,min(a.y,c.y)-.03,1.15,.8])
   for(const e of [-1,1])sow(g,'urn',V(x+step/2+e*3.1,q.y,-8.5),r()*6,1.2,potted[(k+3)%potted.length])
-  // Tall flags stand behind the hedge, with a string of lights between them.
+  // Tall flags stand behind the hedge, with a string of lights between them,
+  // but not where the houses of the forecourt stand.
+  if(court)continue
   const f=at(x,-9.5),h=7.4;rod(g,0xe9ebe8,V(x,f.y,-9.5),V(x,f.y+h,-9.5),.055,.03,8);rod(g,0xd2ae62,V(x,f.y+h,-9.5),V(x,f.y+h+.12,-9.5),.06,.03,8);b.flags.push([...world(g,x,f.y+h-.08,-9.5).toArray(),1.9,1.2,k%2?fair.trim:fair.second??0xf4f1e8])
   if(clear(x+step)&&x+step<w-2.8)festoon(b,g,V(x,f.y+3.5,-9.45),V(x+step,at(x+step,-9.5).y+3.5,-9.45),.5,.72)
   const l=world(g,x,f.y+.05,-7.4);b.pools.push([l.x,l.y,l.z,4.4])
- }
- if(gate)for(const e of [-1,1]){
-  // The lane to the gate runs between clipped hedges.
-  for(const z of [-4.2,-9.4]){const a=at(e*5.6,z+2.2),c=at(e*5.6,z-2.2);if(a.dry&&c.dry)hedges.push([a.x,a.z,c.x,c.z,min(a.y,c.y)-.03,1.05,.75])}
-  for(const z of [-1.7,-6.8,-11.9]){const p=at(e*5.6,z);if(p.dry)sow(g,'urn',V(e*5.6,p.y,z),r()*6,1.35,potted[1])}
  }
  return fair.hedges===false?[]:hedges
 }
@@ -384,8 +429,13 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  g.name='Show village'
  const [c0,c1,c2,c3]=clear,E=46+c3,W=-46-c1,S=61+c2,F=-61-c0,hedges:number[][]=[]
  const put=(s:Spot)=>{const o=group(g,s.x,s.y,s.z);o.rotation.y=s.yaw;o.updateWorldMatrix(true,true);return o}
+ // The forecourt and the lane out to the warm-up ring keep their ground.
+ const own=sc.userData.gateSite!==undefined&&courted(sc.userData.gateSite);if(own)map.block(-46,46,60,87)
  // Where the riders wait, near the gate.
- const [wx,wz]=fair.warm??[E*.55,S+26],warm=map.find(46,28,wx,wz,90,{hard:-1,slope:1.3})??map.find(36,22,wx,wz,110,{slope:1.8,wood:2});if(warm)warmUp(b,warm,warm.w,warm.deep,fair.sand??0xc6a878)
+ const [wx,wz]=fair.warm??[E*.55,S+26],gx:number=sc.userData.gateAt??0,wsite:number=sc.userData.gateSite??0
+ // At the end of the lane if there is room for it, or else where the place had it.
+ const field=()=>{const z=108,h=[-22,22].flatMap(u=>[-12,12].map(v=>ground.height(gx+3+u,z+v))),hi=max(...h);map.block(gx-20,gx+26,z-14,z+14);return {x:gx+3,z,yaw:PI,y:hi-.07,drop:hi-min(...h)+.3,w:40,deep:25}}
+ const warm=(sc.userData.gateSite===undefined?undefined:fair.field?field():map.find(46,28,gx+5,max(S+17,107),17,{turn:0,slope:1.8,wood:4,margin:6})??map.find(38,24,gx+4,max(S+15,104),22,{turn:0,slope:2.4,wood:3,margin:5})??map.find(30,20,gx+3,102,26,{slope:3.2,wood:2,margin:2}))??map.find(46,28,wx,wz,90,{hard:-1,slope:1.3})??map.find(36,22,wx,wz,110,{slope:1.8,wood:2});b.trees=[];b.gate=gx;if(warm)warmUp(b,warm,warm.w,warm.deep,fair.sand??0xc6a878,wsite)
  // Hospitality on the corners first, then wherever the ring can be seen.
  // An open side first: that is where the ring is looked at from a table.
  if(fair.open?.[0]||fair.axis){const a=fair.axis??15;map.bar(-a,a,F-110,F+2)}
@@ -402,7 +452,14 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  for(let k=0,n=fair.boxes??2;k<n;k++){const s=map.find(33,12,[E+30,W-30][k%2],S+44,120,{slope:2,hard:-.3});if(s)stables(b,s,30,8)}
  for(let k=0,left=fair.lorries??10;left>0&&k<4;k++){const s=map.find(38,17,[W-30,E+30,0,W-60][k],S+30,130,{hard:.8,slope:2.2,wood:3});if(!s)continue;const o=put(s);for(let i=0;i<5&&left>0;i++,left--){lorry(b,o,-15.2+i*7.4,0,(r()-.5)*1.2,-PI/2,[0xe9e8e3,0x22384f,0xd9d7cf,0x2b2f33,0x6d1f22,0xe9e8e3,0x234233][floor(r()*7)],[fair.trim,0xb59a5b,0x2f5f8a,0x9b2f2d][floor(r()*4)],r()<.6);if(r()<.7){const p=world(o,-15.2+i*7.4+3.4,0,-3-3*r());b.horses.push({x:p.x,y:p.y,z:p.z,yaw:r()*6.28,coat:r(),gait:'stand'});crowdAt(b,o,-15.2+i*7.4+2.3,0,-3.4,r()*6,cast.crew[i%2])}}}
  for(let k=0,left=fair.cars??60;left>0&&k<6;k++){const s=map.find(32,17,[W-50,E+50,E+50,W-50,0,0][k],[S+20,S+20,F-20,F-20,F-60,S+90][k],110,{hard:1,slope:2.4,wood:2,margin:1});if(!s)continue;const o=put(s);for(const z of [-5.6,5.6])for(let i=0;i<11&&left>0;i++,left--)if(r()<.88)car(b,o,-14.2+i*2.84+(r()-.5)*.2,0,z+(r()-.5)*.5,(z<0?PI/2:-PI/2)+(r()-.5)*.05,coats[floor(r()*coats.length)],r()<.45)}
- for(const [i,o] of (fair.open??[]).entries())if(o)hedges.push(...ringside(b,ground,i));else if(i!==2)kerb(b,i)
+ // The houses and tents behind the gate, with all this village can lend them.
+ const site:number|undefined=sc.userData.gateSite,entry:number=sc.userData.gateAt??0,court=site===undefined?undefined:forecourt(g,site,entry,{r,low,
+  person:(x,y,z,yaw,who)=>crowdAt(b,g,x,y,z,yaw,who),table:(x,z,y)=>table(b,g,x,z,y),parasol:(x,z,y,paint,R)=>parasol(b,g,x,z,y,paint,R),
+  festoon:(a,c,sag,gap)=>festoon(b,g,a,c,sag,gap),lantern:(x,y,z,size,pool)=>lantern(b,g,x,y,z,size,pool),
+  lorry:(x,z,yaw,paint,band,ramp)=>lorry(b,g,x,0,z,yaw,paint,band,ramp),loose:(x,z,w,deep)=>stables(b,{x,y:0,z,yaw:0,drop:0,w,deep},w,deep),
+  cloth:(rows,paint,lit)=>b.cloth.sheet(rows,paint,lit),flag:(x,y,z,w,h,paint)=>{b.flags.push([x,y,z,w,h,paint])}})
+ const green=court&&greenery(g,site??0,entry,low,b.trees)
+ for(const [i,o] of (fair.open??[]).entries())if(o)hedges.push(...ringside(b,ground,i,entry,i===2?court:undefined));else if(i!==2)kerb(b,i)
  // Television has its towers and a crane at the corners of the ring.
  for(const [x,z,crane] of fair.cameras??[])lens(b,x,z,!!crane)
  // Single tents, lamps, planters and flags in what is left around the ring.
@@ -415,7 +472,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   // Loose parts become a few large meshes. Canvas, glass and lamps stay apart.
   const windows=group(g);g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)windows.userData.any=true})
   glazing(sc,g,light.night,false,'Marquee windows')
-  const keep=g.children.filter(o=>o instanceof T.Mesh&&['Warm-up sand','Clipped hedges'].includes(o.name));for(const o of keep)o.removeFromParent();windows.removeFromParent()
+  const keep=g.children.filter(o=>o instanceof T.Mesh&&['Warm-up sand','Clipped hedges'].includes(o.name)||o===green||o.name==='Forecourt');for(const o of keep)o.removeFromParent();windows.removeFromParent()
   g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)o.visible=false})
   // Thousands of cables, bottles and bolts are finer than a pixel from the ring.
   glance(g,low)

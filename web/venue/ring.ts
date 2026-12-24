@@ -1,5 +1,7 @@
 // The dressage court and the gate through which a jumping ring is entered.
+import {entryOf} from '../arena/entry'
 import * as T from 'three'
+import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
 import {gateLane} from '../arena/ringside'
 import {attend,cast} from '../crowd'
@@ -9,6 +11,8 @@ import {approachSoil} from '../passage'
 import {illumination} from './illumination'
 import {gold,letters,metal,navy,pi,plaque,white} from './kit'
 import {soil} from './soil'
+// What the way in is strewn with: bark, grit, gravel or red earth. Elsewhere pale sand.
+const paths:Record<number,number>={2:0xb08e6a,3:0xb4aea2,4:0xe6cca2,9:0xd8c49c,10:0xcfc0a4,11:0xe9dcc0,12:0xe2cfa6,14:0xa58c6c,15:0xb7ab98,16:0xa99476,17:0xbcae98,18:0xddd2b8,21:0xaeaaa0,22:0xd9a97a,23:0xd9c3a2,24:0xb9aa98,25:0xd2cdc0,26:0xc2915f,27:0xdb9c68,29:0xe0d6c4,30:0xd6a272,31:0xd9bd94}
 export function rectangle(sc:T.Scene,low:boolean){
  const p=group(sc)
  p.userData.courtCaster=true
@@ -30,11 +34,13 @@ export function rectangle(sc:T.Scene,low:boolean){
  bake(p,true)
 }
 export function inGate(sc:T.Scene,c:Course,low:boolean){
- const x=c.g[0].p[0],p=group(sc,x,0,60),building=group(p)
+ const x=entryOf(c),p=group(sc,x,0,60),building=group(p)
+ // Whoever furnishes the side of the gate has to know where it is.
+ sc.userData.gateAt=x;sc.userData.gateSite=c.circuit?.site
  const soilMat=soil(true,false);soilMat.repeat.set(1.4,4)
  const {sun,soft}=illumination(c)
- const floor=c.circuit?.site?approachSoil(sun,c.night,soft,low):new T.PlaneGeometry(6,26)
- const apron=mesh(p,floor,new T.MeshStandardMaterial({map:soilMat,vertexColors:!!floor.attributes.color}),0,-.005,13)
+ const floor=c.circuit?.site?approachSoil(sun,c.night,soft,low,!['glass','hall'].includes(stops[c.circuit.site].scene)):new T.PlaneGeometry(6,26)
+ const apron=mesh(p,floor,new T.MeshStandardMaterial({color:paths[c.circuit?.site??0]??0xffffff,map:soilMat,vertexColors:!!floor.attributes.color}),0,-.005,13)
  apron.castShadow=false
  apron.rotation.x=-pi/2
  const gate=group(p,-2.71,0,.05)
@@ -56,7 +62,7 @@ export function inGate(sc:T.Scene,c:Course,low:boolean){
   for(let x of [.095,2.71,5.3])box(gate,navy,x,.74,0,.118,1.1,.13)
   box(gate,metal,5.3,1.08,.084,.21,.047,.06)
  }
- attend(p,V(2.37,0,1.42),Math.PI-.5,{who:cast.steward[1],phase:2.1,stand:true})
+ attend(p,V(2.37,0,1.42),Math.PI-.5,{who:cast.steward[(site??1)%3],phase:2.1,stand:true})
  if(site===undefined){bake(building,true);bake(gate,true)}
  return (s:Float32Array)=>{
   const t=clip((s[2]+71)/7),open=t*t*(3-2*t)

@@ -9,6 +9,7 @@ import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {cast,type Person} from '../crowd'
 import {staysHere} from '../venue/one-ring'
+import {entryOf} from '../arena/entry'
 import type {Bearing,Nature} from './crowd-acting'
 import {sitsUp,type Mood} from './crowd-mood'
 import type {Guest} from './crowd-parties'
@@ -37,7 +38,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // In the ring of the lessons the next course is built in a moment, and whoever sat
  // beside a fence would then stand in the way of the horse.
  if(!c||c.mode!==0&&c.mode!==3||!c.g.length||!c.route.length||staysHere(c))return []
- const out:Guest[]=[],free=freeGround(c,things),gate=c.g[0].p[0],taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
+ const out:Guest[]=[],free=freeGround(c,things),gate=entryOf(c),taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
  // At the gate: the groom inside the lane at the rail, the vet behind.
  out.push(worker(gate-2.30,61.25,PI-.12,'groom','job0',cast.crew[0],2.4,{follow:1.3}),worker(gate-1.82,62.65,PI-.22,'vet','job2',cast.steward[1],4.1,{cloth:0x274a3c}))
  // Beside a fence, outside the wing. `u` runs along the fence, `v` with the horse.

@@ -10,9 +10,9 @@ import {fillies} from '../../content/yard/names'
 import {recordOf} from '../../content/horse'
 import {checkedLooks} from '../../content/wardrobe'
 import type {Career,Horse,State} from '../career'
-import {clamp,moment,seasonOf,sound,tenth,weekOf,write,type Life,type Moment,ageOf} from './life'
+import {clamp,moment,seasonOf,sound,temper,tenth,weekOf,write,type Life,type Moment,ageOf} from './life'
 import {anyGenes,carries,coatOf,lociOf,oddsOf,read,sheetOf,write as writeGenes} from './genes'
-import {birth,bookAt,chanceOf,cover,indexOf,inSeason,nightOf,outcome,papersOf,parentOf,portrait,riskOf,shown,sireIn,waysOf,type Book,type Carrying,type News,type Night,type Parent,type Way} from './foal'
+import {birth,bookAt,chanceOf,cover,indexOf,inSeason,nightOf,outcome,papersOf,parentOf,portrait,riskOf,sexOf,shown,sireIn,twins,twoOf,waysOf,type Book,type Carrying,type News,type Night,type Parent,type Way} from './foal'
 import {heredity} from '../../content/yard/stallions'
 import {ageAt,heightOf,learned,matured,open,ripeAt,teach} from './growth'
 import {inbreeding,keyOf,mareKey,markOf,nameOf,parentsOf,type Register} from './pedigree'
@@ -20,13 +20,23 @@ import {keep,lifeOf} from './record'
 import {ill} from './health'
 import {observe} from './week'
 
-export type Young={id:number,name:string,life:Life,since:Moment,paid:number,lent?:1}
+// `miss`: nobody was there when it was born. 1 because you left them to it, 2
+// because you were at a show, 3 because you had gone for coffee.
+export type Young={id:number,name:string,life:Life,since:Moment,paid:number,lent?:1,miss?:1|2|3}
+// One that was sold and whose people write. What is needed for a letter and no
+// more: `of` is how high it will go and its five tempers.
+export type Sold={id:number,name:string,sex:number,born:Moment,at:Moment,seed:number,of:number[],sent:number}
+export type Letter=[at:Moment,kind:string,name:string,sold:number,read:0|1]
 // `end` is known from the first day and told when its time has come. `seen`
 // means that the vet has seen a heartbeat. `lent`: another mare carries it.
-export type Due={mare:number,c:Carrying,way:Way,end:[news:News,at:Moment,why:string],seen?:1,lent?:1}
+// `two`: there were two of them, and you wanted to wait. `saw` are the hours of
+// these eleven months that you have had, by bits, see web/yard/waiting.ts.
+// `sex`: you asked. `by`: who is there at night.
+export type Due={mare:number,c:Carrying,way:Way,end:[news:News,at:Moment,why:string],seen?:1,lent?:1,two?:1,saw?:number,sex?:1,by?:Watch}
+export type Watch='you'|'camera'|'alone'
 export type Old={id:number,name:string,life:Life,since:Moment,of:[rides:number,wins:number,won:number]}
 export type Told=[at:Moment,what:string,name:string,...more:(string|number)[]]
-export type Shelf={v:1,young:Young[],due:Due[],old:Old[],lab:Record<string,Moment>,names:Register,news:Told[],owe:number}
+export type Shelf={v:1,young:Young[],due:Due[],old:Old[],lab:Record<string,Moment>,names:Register,news:Told[],owe:number,cam?:Moment,sold?:Sold[],post?:Letter[]}
 
 // --- The save --------------------------------------------------------------------------
 export const empty=():Shelf=>({v:1,young:[],due:[],old:[],lab:{},names:{},news:[],owe:0})
@@ -45,12 +55,23 @@ export function checkedShelf(v:unknown):Shelf{
   lab:table<Moment>(q.lab,time),
   names:table<Register[string]>(q.names,r=>Array.isArray(r)&&r.length===3&&r.every(s=>word(s))),
   news:list<Told>(q.news,n=>Array.isArray(n)&&time(n[0])&&word(n[1])&&word(n[2])&&n.slice(3).every(a=>typeof a==='number'?Number.isFinite(a):word(a)),40),
-  owe:num(q.owe,0,1e7)?q.owe:0}
+  owe:num(q.owe,0,1e7)?q.owe:0,
+  ...(time(q.cam)?{cam:q.cam}:{}),
+  ...(q.sold?{sold:list<Sold>(q.sold,o=>num(o.id,1,1e9)&&word(o.name,40)&&num(o.sex,0,2)&&time(o.born)&&time(o.at)&&num(o.seed,-1e12,1e12)&&num(o.sent,0,3)&&Array.isArray(o.of)&&o.of.length===6&&o.of.every(n=>num(n,0,200)),24)}:{}),
+  ...(q.post?{post:list<Letter>(q.post,o=>Array.isArray(o)&&o.length===5&&time(o[0])&&word(o[1])&&word(o[2],40)&&num(o[3],1,1e9)&&num(o[4],0,1),24)}:{})}
+}
+// What came later than the first version costs only itself when it is broken.
+function mended<T extends Due|Young>(q:T):T{
+ const d=q as Partial<Due&Young>
+ if(d.saw!==undefined&&!num(d.saw,0,63))delete d.saw
+ if(d.by!==undefined&&!['you','camera','alone'].includes(d.by))delete d.by
+ if(d.miss!==undefined&&![1,2,3].includes(d.miss))delete d.miss
+ return q
 }
 const good=new WeakSet<object>()
 export function shelfOf(y:Pick<State,'yard'>):Shelf{
  const had=y.yard;if(had&&good.has(had))return had as unknown as Shelf
- const s=checkedShelf(had);good.add(s);y.yard=s as unknown as State['yard'];return s
+ const s=checkedShelf(had);s.due.forEach(mended);s.young.forEach(mended);good.add(s);y.yard=s as unknown as State['yard'];return s
 }
 
 // --- Who is who ----------------------------------------------------------------------------
@@ -162,7 +183,8 @@ export function valueOf(y:Y,l:Life,season:number,at:Moment):number{
 export function sellYoung(c:Career,id:number):string{
  const y=c.state!,s=shelfOf(y),q=s.young.find(q=>q.id===id);if(!q)return 'mare'
  if(!q.lent&&footOf(y,Number(q.life.dam.slice(3)),now(c))===q)return 'early'
- const v=Math.round(valueOf(y,q.life,c.season,now(c))*.85/100)*100;c.cash+=v;tally(y,'horses',v);s.young=s.young.filter(o=>o!==q);tell(s,now(c),'sold',q.name||nameOf(q.life.dam,papers(y,c.season)));return ''
+ const v=Math.round(valueOf(y,q.life,c.season,now(c))*.85/100)*100;c.cash+=v;tally(y,'horses',v);s.young=s.young.filter(o=>o!==q);tell(s,now(c),'sold',q.name||nameOf(q.life.dam,papers(y,c.season)))
+ const l=q.life;(s.sold??=[]).push({id:q.id,name:q.name||freeName(y,q.id),sex:l.sex,born:l.born,at:now(c),seed:l.seed,of:[heightOf(l.cap),...(['calm','bold','careful','friendly','quick'] as const).map(k=>Math.round(temper(l,k)))],sent:0});if(s.sold.length>24)s.sold.shift();return ''
 }
 // Four youngsters from other people's fields, new every quarter of a year.
 export type Offer={name:string,life:Life,price:number}
@@ -230,17 +252,37 @@ export function grown(was:Life,at:Moment):Life{
  if(!l.did||l.did[0]!==at)l.trust=tenth(l.trust+(52-l.trust)*.006)
  observe(l,at);return l
 }
+// The vet has looked. False if there is nothing to wait for any more.
+export function looked(s:Shelf,d:Due,name:string,at:Moment):boolean{
+ if(d.end[0]==='empty'){s.due=s.due.filter(o=>o!==d);tell(s,at,'empty',name);return false}
+ d.seen=1;tell(s,at,'infoal',name);return true
+}
+// Both are gone. The fee was for the season, so she may go again.
+export function lostBoth(s:Shelf,d:Due,name:string,at:Moment){s.due=s.due.filter(o=>o!==d);tell(s,at,'both',name)}
+export const proud=(l:Life)=>temper(l,'friendly')<42
+// A mare can wait with it for hours, until the yard is quiet. A proud one waits
+// until whoever sits there has gone to fetch coffee.
+export function missed(d:Due,l:Life,away:boolean):0|1|2|3{
+ if(d.by==='alone')return 1
+ if(d.by==='camera')return 0
+ return away?2:d.by==='you'&&proud(l)&&dice(d.c.seed,'coffee')()<.7?3:0
+}
 export function passShelf(y:Y,season:number){
  const s=shelfOf(y),at=moment(season,y.week),next=y.week>=49?moment(season+1,3):at+1
  for(const d of [...s.due]){
   const q=find(y,d.mare,at);if(!q){s.due=s.due.filter(o=>o!==d);continue}   // sold in foal, and the foal is somebody else's
-  if(!d.seen&&at-d.c.at>=2){if(d.end[0]==='empty'){s.due=s.due.filter(o=>o!==d);tell(s,at,'empty',q.name);continue}d.seen=1;tell(s,at,'infoal',q.name)}
+  // Whoever was not there when the vet came hears of it. He has done what had to
+  // be done, and it went well.
+  if(!d.seen&&at-d.c.at>=2&&!looked(s,d,q.name,at))continue
+  if(d.two&&at-d.c.at>=8)delete d.two
   if(d.end[0]==='lost'&&next>d.end[1]){s.due=s.due.filter(o=>o!==d);tell(s,at,'lost',q.name,d.end[2]);continue}
   if(d.end[0]==='foal'){
    const left=d.end[1]-at;if(left>0&&left<=2&&!s.news.some(n=>n[1]==='soon'&&n[2]===q.name&&at-n[0]<8))tell(s,at,'soon',q.name,left)
    if(next>d.end[1]){
     // Who was there finds two of them in the box. Who was not, finds them too.
-    const own=papers(y,season),b=birth(d.c,parentOf(q.life,keyOf(d.mare),d.c.at),own),id=y.nextHorse++,f:Young={id,name:'',life:b.life,since:b.life.born,paid:0,...(d.lent?{lent:1 as const}:{})}
+    const own=papers(y,season),b=birth(d.c,parentOf(q.life,keyOf(d.mare),d.c.at),own),id=y.nextHorse++,f:Young={id,name:'',life:b.life,since:b.life.born,paid:0,...(d.lent?{lent:1 as const}:{})},miss=missed(d,q.life,!!y.visit);if(miss)f.miss=miss
+    // She has thought about who was there, and who was not.
+    if(!d.lent&&d.by&&!y.visit)q.life={...q.life,trust:tenth(clamp(q.life.trust+(proud(q.life)?{you:-1,camera:0,alone:3}:{you:4,camera:0,alone:-1})[d.by]))}
     s.due=s.due.filter(o=>o!==d);s.young.push(f);s.names[keyOf(id)]=['',b.life.sire,b.life.dam];tell(s,b.life.born,'born',q.name,id,b.night.hour,b.night.minute)
     store(y,d.mare,write(structuredClone(q.life),b.life.born,'foaled',keyOf(id),b.life.sex),at)
    }
@@ -255,7 +297,18 @@ export function passShelf(y:Y,season:number){
   const l=o.life,b=l.body;l.sour=tenth(clamp(l.sour-8));b.weight=tenth(b.weight+(52-b.weight)*.1);b.dirt=tenth(clamp(b.dirt+9,0,46));b.legs=tenth(clamp(b.legs+1.5,0,90));if(b.hurt&&b.hurt[1]<=at)delete b.hurt;if(at-b.shod>=8)b.shod=at
   observe(l,at);s.owe+=prices.old
  }
+ post(s,at)
  // At nineteen the career sends a horse to the field in the winter. It arrives here.
  if(y.week>=49)for(const h of y.horses)if(h.age>=19)toField(y,h,lifeOf(y,h,at),at)
 }
-export {reason,ageAt,parentsOf}
+// --- Letters ---------------------------------------------------------------------------------------------
+// One after a year, one when it is grown. They come in ordinary weeks, never two
+// at once, and what stands in them was settled on the day it was sold.
+export function post(s:Shelf,at:Moment){
+ for(const q of s.sold??[]){
+  const r=dice(q.seed,'letter'),first=q.at+52+Math.floor(r()*9),grown=Math.max(q.at+80,moment(seasonOf(q.born)+7,22)+Math.floor(r()*18)),kind=!(q.sent&1)&&at>=first?'year':!(q.sent&2)&&at>=grown?'grown':'';if(!kind)continue
+  // Somebody who bought a grown one has only one letter to write.
+  q.sent|=kind==='grown'?3:grown-first<30?3:1;(s.post??=[]).push([at,kind,q.name,q.id,0]);if(s.post.length>24)s.post.shift();tell(s,at,'letter',q.name);return
+ }
+}
+export {reason,ageAt,parentsOf,sexOf,twins,twoOf}

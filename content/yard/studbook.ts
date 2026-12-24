@@ -58,6 +58,18 @@ export const warns={
  clear:(who:string)=>tr`${who} carries a bad gene, and she does not. Nothing can happen, and half of the foals will carry it on.`
 }
 export const roads:Record<'natural'|'chilled'|'frozen',()=>string>={natural:()=>tr`She goes to him`,chilled:()=>tr`Fresh, by parcel`,frozen:()=>tr`Frozen, from the tank`}
+// From the second spring on: what stands in the field already, and what follows
+// from it. One line, beside what he gives her.
+const two=(k:readonly Asked[])=>k.slice(0,2).map(k=>qualities[k]().toLowerCase()),list=(k:readonly Asked[])=>{const v=two(k);return v.length<2?v.join(''):tr`${v[0]} and ${v[1]}`}
+const count=(n:number)=>n===2?tr`two`:n===3?tr`three`:n===4?tr`four`:String(n)
+export const roadWords={
+ again:(who:string,n:number,name:string,gave:readonly Asked[],not:readonly Asked[])=>
+  n>1?gave.length>not.length?tr`You have ${count(n)} by him, and they have what she lacks: ${list(gave)}. One can also stop while it is going well.`:tr`You have ${count(n)} by him. Try the other road.`
+  :gave.length&&gave.length>=not.length?name?tr`${name} is by him and has what she lacks: ${list(gave)}. Again would be no mistake, and no surprise.`:tr`Her foal by him has what she lacks: ${list(gave)}.`
+  :not.length?name?tr`${name} is by him and is its mother all over again: ${list(not)}. He has had his turn.`:tr`Her foal by him is its mother all over again: ${list(not)}.`
+  :name?tr`${name} is by him and too young to say anything. A second one would be the same guess.`:tr`She has one by him, too young to say anything.`,
+ fresh:(before:string,gives:readonly Asked[])=>before?tr`Not ${before} this time. Nobody here has seen what he does with her ${list(gives)}.`:tr`She has never been to him. He might do something about her ${list(gives)}.`
+}
 // What happens when. The months are those of the calendar.
 export const steps={
  scan:(when:string)=>tr`${when}: the vet looks. Until then nobody knows.`,
