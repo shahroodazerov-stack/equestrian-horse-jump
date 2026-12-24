@@ -221,7 +221,7 @@ export function advanceRide(live:boolean){
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   const audible=live||app.play&&app.seekSpeed===1
-  if(audible)app.audio.impacts.listen(app.view.listener())
+  if(audible){app.audio.impacts.listen(app.view.listener());app.audio.saddle(app.cam===2)}
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index

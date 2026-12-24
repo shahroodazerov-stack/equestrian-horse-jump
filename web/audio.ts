@@ -58,6 +58,7 @@ function fallback(h:Hit){
 // How much the ring is raised before the compressor. The clicks of the menu and
 // the calls to the rider get half of it.
 const lifted=3.5
+const seated:Record<Bus,number>={ground:1.2,horse:1.85,space:.58,bell:.8,cue:1}
 // The last thing before the loudspeaker. Below .7 nothing changes. Above it the
 // tips of a falling pole are rounded, so that none ever reaches the edge.
 const rounding=Float32Array.from({length:4097},(_,i)=>{const x=i/2048-1,a=Math.abs(x);return a<.7?x:Math.sign(x)*(.7+.23*Math.tanh((a-.7)/.23))})
@@ -88,6 +89,11 @@ export class ArenaAudio{
  private active?:Sounding
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
+ // In the saddle the horse is under you and the ground right below. The stand is
+ // far away, and the wind of your own pace is in your ears.
+ private settings?:Settings
+ private inSaddle=false
+ saddle(on:boolean,slow=.12){if(on===this.inSaddle)return;this.inSaddle=on;if(this.settings)this.mix(this.settings,slow)}
  private compressor?:DynamicsCompressorNode
  private edge?:WaveShaperNode
  private send?:GainNode
@@ -109,7 +115,8 @@ export class ArenaAudio{
  // Keep the wind bed alive. Stop scheduled one-shots, including notes that
  // have not yet started. Never re-use the audio epoch across a seek.
  // The stand goes on: the applause plays to its end, and the room it rings in stays.
- endRide(){if(!this.applauding)this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
+ // Behind the finish the ring opens up again round a rider in the saddle.
+ endRide(){this.saddle(false,.5);if(!this.applauding)this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
   this.songs?.clear();this.location?.clear();this.land?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()
@@ -164,14 +171,20 @@ export class ArenaAudio{
   return Promise.all([field,packs])
  }
  set(c:Settings){
+  this.settings=c
   if(!this.a||!this.compressor)return
   const now=this.a.currentTime
   const change=(node:GainNode,v:number)=>node.gain.setTargetAtTime(v,now,.018)
   change(this.fx!,c.mute?0:c.master*c.fx*.86);change(this.music!,c.mute?0:c.master*c.music*.56)
-  for(const key of Object.keys(this.channels) as Bus[])change(this.channels[key],c[`${key}Mix`]*(key==='cue'?.58:1))
+  this.mix(c)
   this.compressor.threshold.setTargetAtTime(c.quiet?-24:-8,now,.02)
   this.compressor.ratio.setTargetAtTime(c.quiet?9:5,now,.02)
   this.correction=c.offsetMs/1000
+ }
+ private mix(c:Settings,slow=.018){
+  if(!this.a)return
+  for(const key of Object.keys(this.channels) as Bus[])
+   this.channels[key].gain.setTargetAtTime(c[`${key}Mix`]*(key==='cue'?.58:1)*(this.inSaddle?seated[key]:1),this.a.currentTime,slow)
  }
  buffer(a:BaseAudioContext,h:Hit){
   const step=h.kind==='grass'||h.kind==='sand'||h.kind==='earth'
@@ -388,6 +401,7 @@ export class ArenaAudio{
    else this.bed?.clear(.3)
   }
   if(!home&&course?.land&&s)this.land?.ride(s,course)
+  if(!home&&s&&this.inSaddle)background+=.0009*s[4]**1.7
   this.amb!.gain.setTargetAtTime(background,now,.28)
   if(freestyle&&s){
    const music=s[26]/.625

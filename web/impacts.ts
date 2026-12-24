@@ -9,6 +9,7 @@ import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
+import {Ear,against,going,leap,told} from './sound/ear'
 import {bridge,road} from './sound/surface'
 
 // A landscape draws its own river. Older tracks have a pool at two jumps.
@@ -40,6 +41,9 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
  // A breath that is something else, how hard the horse is working, 0 to 1, and
  // tack that takes the weight of a landing.
  how?:How,work?:number,landed?:boolean,
+ // How a canter goes, see sound/ear.ts: the push under a hind foot, the weight on
+ // a forefoot, and the hurry in all four. `good` is how well an aid or a jump was.
+ deep?:number,dull?:number,hard?:number,good?:number,
  // Seconds after its tick, when the ride ends before a thing has fallen.
  late?:number}
 // What one kind can be besides itself. Of the breath a snort, a grunt and a short
@@ -48,7 +52,9 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // sideways, one that slides, a step that goes wrong, the push of a take-off, the
 // weight of a landing, and the rider himself. Of the wood a hard blow that leaves
 // the rail where it is, and a tap on one that is already on its way down.
-export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'
+// What the rider does: the saddle that comes up under him, his leg on the girth and
+// his hand on the rein. And the long breath of a horse who is pleased.
+export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'blow'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -68,7 +74,8 @@ const strength={
  lost:[.075,0],found:[.03,0],
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
- buck:{grunt:[.03,.045],heave:[.04,.065],ring:[.004,.006]}
+ buck:{grunt:[.03,.045],heave:[.04,.065],ring:[.004,.006]},
+ lift:[.004,.022],leg:[.03,.05],rein:[.012,.03],blow:[.03,.03]
 }
 // The rider leaves the saddle and is on the ground this much later, in seconds.
 // Between two ticks, so that rounding never makes it none or two.
@@ -122,8 +129,11 @@ export class Impacts{
  private struck={index:-1,plane:-1,tick:-Infinity}
  private swing:number[]=[]
  private listener?:Listener
+ private ear=new Ear()
+ // How good the jump was that he is in the air over.
+ private leap?:number
  listen(l?:Listener){this.listener=l}
- clear(){this.answers.clear();this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.answers.clear();this.ear.clear();this.leap=undefined;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -185,6 +195,7 @@ export class Impacts{
     const g=s[20]>0&&s[20]===s[24]?c.g[s[20]]:undefined
     foot.level*=10**(gather(g?.k?Math.max(0,s[21]-2)/Math.max(3,s[4]):9)/20)
    }
+   if(!landing&&kind!=='water')this.carry(foot,s,fore,lead)
    if(kind==='earth'&&mix>0)foot.grassMix=mix
    if(kind!=='water'){
     if(this.wetness>0)foot.wet=clamp(this.wetness)
@@ -230,7 +241,11 @@ export class Impacts{
     const h=shuffle(e.tick*5+3)
     this.swing=[e.tick+8+h%16,...((h>>>6)%100<52?[e.tick+36+(h>>>14)%17]:[])]
    }
-   if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
+   if(e.limb===3&&s[6]>=2){
+    // A bit that he leans on, and everything that hangs loose when he hurries.
+    const pull=against(s)
+    this.add('buckle',s,s[1],s[2],.0021*(1+2.2*pull+1.6*going(s).rush),e.limb)
+   }
    // At a canter the gut swings with the stride and works the lungs like a
    // bellows: out as the leading foreleg takes the weight, once in every stride.
    if(s[6]>=3&&e.limb===(s[8]>0?3:1)&&e.tick-this.lastBreath>=30)this.exhale(s,!!landing)
@@ -238,10 +253,15 @@ export class Impacts{
    // Up and over something wide. Not over every oxer, or it would be a tick.
    const g=c.g[e.index],mass=g?g.h+.6*g.l:0
    if(g?.k===1&&g.l>.8&&mass>=1.75&&(e.index===biggest(c)||shuffle(e.tick)%5<2))this.nose(s,.021+.03*clamp(mass-1.6),{how:'grunt'})
-   if(g?.k)this.say('scuff','push',s,[.045,.14],effort(g),0,{on})
+   // Two hind feet that push as one, or one after the other and too late.
+   const good=this.leap=leap(e.jump)
+   if(g?.k)this.say('scuff','push',s,good===undefined?[.045,.14]:[.045+.03*good,.14],effort(g),0,{on,good})
   }else if(e.type===12){
    const g=c.g[e.index]
-   if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on})
+   if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on,good:this.leap})
+  // A stride after a very good one he lets his breath go, long and through the nose.
+  // It is rare, and it is his answer to the rider.
+  }else if(e.type===H.Jumped){if(e.value>=.8)this.nose(s,strength.blow[0]+strength.blow[1]*clamp((e.value-.8)/.2),{how:'blow'});this.leap=undefined
   }else if(e.type===7)this.nose(s,.05,{how:'snort'})
   else if(e.type===H.Look)this.say('breath','huff',s,strength.look,e.value)
   // Something beside the track, and he jumps away from it.
@@ -283,7 +303,7 @@ export class Impacts{
    const how:Partial<Hit>={limb:e.limb,force,down,back:!!e.plane}
    // From 22 on every foot tells of every rail it is too low for, up to a metre
    // below, and most of them come too late: the pair before them has thrown it.
-   if(s[St.Tank]>0){
+   if(told(s)){
     const t=s[64+e.index],was=this.struck,again=was.index===e.index&&was.plane===e.plane&&e.tick-was.tick<=3
     const off=!!t&&!down&&t>0===!!e.plane,age=e.tick-Math.abs(t)
     // Two feet of a pair are one blow, unless only the second one was enough.
@@ -301,6 +321,16 @@ export class Impacts{
    if(how.down)this.add('cup',s,x,v,.154,-1,1,false,how)
   }
  }
+ // The three beats of a canter. Which of them is the heavy one tells how he goes.
+ private carry(foot:Hit,s:Float32Array,fore:boolean,lead:boolean){
+  const g=going(s),asked=fore||lead?0:this.ear.answer()
+  if(!g.drive&&!g.heavy&&!g.rush)return
+  foot.level*=10**((fore?3.2*g.heavy*(lead?1:.4)-1.8*g.drive:2.6*g.drive*(lead?.5:1)-3.8*g.heavy)/20)
+  if(fore)foot.dull=g.heavy*(lead?1:.45)
+  // Before a fence the push grows stride by stride.
+  else foot.deep=clamp(g.drive*(lead?.4:.8)+.35*asked+(!lead&&s[St.Left]>=0&&s[St.Left]<3.4?.2*g.drive:0))
+  foot.hard=g.rush;foot.rate*=1-(fore?.05*g.heavy:.03*g.drive)+.05*g.rush
+ }
  private ground(s:Float32Array,c:Course,late=0){this.say('scuff','body',s,strength.fall.body,0,.6*Math.sign(s[St.DownSide]),{on:c.mode===1||c.circuit?.sand?'sand':'grass',late})}
  // An iron without a foot in it, and both of them without a rider.
  private loose(s:Float32Array){return s[St.Down]>0?3:s[St.Irons]|0}
@@ -316,7 +346,7 @@ export class Impacts{
   const airTime=s[19]>=0&&!down
   const landing=down?1:airTime?0:clamp(1-(s[0]-this.touch)/62)
   // A course costs breath. The last fences of a long one can be heard.
-  const spent=clamp(1.5*s[12]+.45*s[30]/14)
+  const spent=clamp(told(s)?.9*smooth(.7,.08,s[St.Tank])+.2*s[30]/14:1.5*s[12]+.45*s[30]/14)
   const pressure=.8+.31*cycle+.29*landing-(airTime?.24:0)+.42*spent
   const pitch=.89+.264*work+.057*Math.sin(3.56*t)+.038*cycle
   this.nose(s,(.016+.021*work)*pressure,{work:clamp(.55*work+.45*spent+.25*landing)},pitch)
@@ -337,6 +367,13 @@ export class Impacts{
     this.say('leather','swing',s,[.026,.026],((h>>>4)%64)/63,side)
    }
   }
+  for(const a of this.ear.step(s)){
+   if(a.kind==='lift')this.say('leather','lift',s,strength.lift,a.at*(1-.6*going(s).rush))
+   else if(a.kind==='leg')this.say('leather','leg',s,strength.leg,a.at,0,{good:a.good})
+   else if(a.kind==='rein')this.say('leather','rein',s,strength.rein,a.at,a.side)
+   else if(a.kind==='ease')this.nose(s,.03,{how:'blow'})
+   else this.say('breath','huff',s,strength.look,a.at)
+  }
   // Half a second after he has left the saddle.
   if(s[St.Down]>=fallen&&s[St.Down]-1/120<fallen)this.ground(s,c)
   if(!this.collection&&s[13]>.27)this.add('leather',s,s[1],s[2],.083,0,.84)
@@ -348,7 +385,8 @@ export class Impacts{
    // Release noise follows actual support loss. Steering and hind propulsion
    // are proxies for disturbed surface, not a measurement of hoof sliding.
    if(wet(c,e.u,e.v))continue
-   const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076))
+   // A hind foot that only trails along is dragged out of the ground.
+   const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076*(1+.8*going(s).heavy)))
    if(force>.09){
     const sand=c.mode===1||c.circuit?.sand
     const mix=pasture(c,e.u,e.v)
