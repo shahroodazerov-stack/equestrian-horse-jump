@@ -176,7 +176,8 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   quietOf=run
   // A horse with a body of his own is answered in another way, so what was learned before him counts for less.
   const mine=run.version>=ownBody,before=app.disk.rides.filter(r=>r.version>=(mine?ownBody:realAids)&&r.steps.length>200).length
-  quiet=new Quiet(before>2?{leg:3,hand:3,turn:3}:quiet.known)
+  const country=app.disk.rides.filter(r=>r.version===run.version&&r.c.mode===2&&r.steps.length>200).length
+  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}})
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
@@ -184,7 +185,9 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
   case 'canter':return [input.device==='pad'||own?'jump':'up',tr`Canter`]
-  case 'gallop':return ['',hint('up')+hint('jump')+tr`Gallop`]
+  // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
+  case 'gallop':return own?['',hint('seatUp')+hint('reinOut')+hint('jump')+tr`Light seat, long reins, leg`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
+  case 'check':return help.takeOff?['down',tr`Bring him back`]:['',hint('seatIn')+hint('reinIn')+hint('collect')+tr`Sit down, short reins, take`]
   case 'leg':return ['jump',own?tr`Leg, on the third beat`:tr`Leg as the shoulders lift`]
   case 'hands':return ['collect',tr`Take, and give`]
   case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
