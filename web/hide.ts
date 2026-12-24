@@ -107,7 +107,7 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
 // own: what makes it this one horse (horse/marks.ts).
 export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Readonly<Care>=usual){
  const c=coatOf(look.coat),pied=c.pied??0
- const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0}}
+ const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(0,0,0,0),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0}}
  const joint={value:-1}  // the lower jaw among the bones
  const material:T.MeshPhysicalMaterial&{defines?:Record<string,unknown>}=new T.MeshPhysicalMaterial({
   color:0xffffff,roughness:.44,ior:1.5,

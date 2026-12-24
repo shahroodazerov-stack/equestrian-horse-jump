@@ -10,7 +10,9 @@ import {setWorld} from '../../web/physics/module'
 import {Run} from '../../web/run'
 import {angle,empty,type Controls} from '../../web/sim'
 import {rideFrom} from '../../web/interface/lesson-again'
-import {HomeRide,mounted,round} from '../../web/yard/homeride'
+import {HomeRide,mayRide,mounted,ridden,rode,round,warmth} from '../../web/yard/homeride'
+import {moment,sound,type Life} from '../../web/yard/life'
+import {lifeFor} from '../../web/yard/origin'
 
 const print=process.env.PRINT==='1',V=26
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
@@ -57,4 +59,15 @@ for(const [seed,help] of [[1,'guided'],[2,'club'],[3,'expert']] as const){
  rideFrom(run,0);home.again()
  assert.deepEqual([s[0],s[1],s[2],s[4],s[29]],[0,-30,-51.5,0,0]);const n=home.jumps;for(let t=0;t<120*25;t++)tick({1:.25,...(s[5]<3&&t%60===4?{5:1}:{})})
  assert.ok(home.jumps>n&&!s[29]);console.log('On again at the gate')
+}
+// --- Who stands ready for it, and what stays: once a week, after a minute, and only a little.
+{
+ const at=moment(2,10),l=lifeFor({id:1,look:0,age:9,scope:140,grade:115,sex:0,coat:'darkbay',face:'none',legs:['none','none','none','none']} as never,11,at)
+ assert.ok(mayRide(l,at)&&mayRide(l,at,{fresh:35}));assert.ok(!mayRide(l,at,{fresh:34})&&!mayRide(l,at,{hurt:{until:3}})&&!mayRide({...l,body:{...l.body,legs:49}},at)&&!mayRide({...l,born:at-52*3},at),'Tired, lame or too young')
+ assert.equal(ridden(l,at,59,4),undefined);const once=ridden(l,at,60,4)!
+ assert.ok(sound(once)&&rode(once,at)&&!rode(once,at+1)&&once.trust>l.trust&&once.trust<=l.trust+1.0001);assert.deepEqual(once.diary.at(-1),[at,'rode',4])
+ assert.equal(ridden(once,at,600,30),undefined,'More of it is for joy');assert.ok(ridden(once,at+1,60,0));assert.equal(ridden({...once,did:[at,7]} as Life,at,61,0)!.did![1],15)
+ const n=l.skill.map((v,i)=>Math.abs(once.skill[i]-v));assert.ok(Math.max(...n)<1.5,'One easy day, no more: '+n)
+ assert.equal(warmth(10,.2),0);assert.ok(warmth(130,.88)<warmth(300,.5)&&warmth(9e3,0)<=.62)
+ console.log('Once a week: trust',(once.trust-l.trust).toFixed(1),'skills up to',Math.max(...n).toFixed(2))
 }

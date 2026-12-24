@@ -23,6 +23,7 @@ import type {Career} from '../../career'
 import {coatName,exactCoat} from '../genes'
 import {ageOf} from '../life'
 import {lessons} from '../../../content/yard/names'
+import {yearsName} from '../../../content/yard/years'
 import {sayLine} from '../pedigree'
 import {buyYoung,freeName,lessonsFor,mayMove,moveIn,nameFoal,now,papers,pasture,sellYoung,shelfOf,story,type Young} from '../shelf'
 import {bids,callOf,folk,lastLesson,marks,month,teachIt,type Folk} from '../meadow'
@@ -35,6 +36,8 @@ import {forSale,herdOf} from './grazing'
 import {front,spent,stalls} from './stalls'
 import {passOn,takes} from './pass'
 import {way} from './ways'
+import {rideFirst} from './home-ride'
+import {yearsOf} from './years'
 import './wait'
 import './letter'
 
@@ -113,9 +116,9 @@ function pageOf(f:Folk):Page{
  const y=f.young!,open=lessonsFor(y,at)[0],no=mayMove(c,f.id),four=ageOf(l,at)>=4,was=lastLesson(l),taught=l.diary.some(e=>e[0]===at&&['learned','balked','backed'].includes(e[1])),list=marks(l,at),sum=money(bids(c,y))
  // First what cannot wait, then the lesson of the week.
  const first=!f.named&&y.miss?main('yard-morning',tr`To the foal`,true):!f.named&&nightPage?main('yard-night',tr`Birth night`,true):four&&!no?main('field-move',move.door(),true):''
- const teach=!first&&open?(Object.keys(manners) as Manner3[]).map((k,i)=>main('field-teach'+i,manners[k](),!i)).join(''):''
- const line=said||(teach?[open.name,was?last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what):''].filter(Boolean).join('. '):four&&no&&no!=='early'?reason(no,f.name):taught?done():f.line)
- const rest=selling?less('field-sold',tr`Sell ${f.name} for ${sum}`)+less('field-keep',tr`Keep`):(f.named?'':less('field-name',tr`Name`))+(teach?'':call)+(f.named&&nightPage&&l.dam.startsWith('own')&&!y.paid&&!y.miss?less('yard-night'+f.id,tr`Birth night`):'')+less('field-sell',tr`Sell, ${sum}`)
+ const up=!first&&open?.id==='back'&&!!f.named,teach=up?main('field-ride',tr`First ride`,true):!first&&open?(Object.keys(manners) as Manner3[]).map((k,i)=>main('field-teach'+i,manners[k](),!i)).join(''):''
+ const line=said||(up?f.line:teach?[open.name,was?last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what):''].filter(Boolean).join('. '):four&&no&&no!=='early'?reason(no,f.name):taught?done():f.line)
+ const rest=selling?less('field-sold',tr`Sell ${f.name} for ${sum}`)+less('field-keep',tr`Keep`):(f.named?'':less('field-name',tr`Name`))+(teach?'':call)+(f.named&&nightPage&&l.dam.startsWith('own')&&!y.paid&&!y.miss?less('yard-night'+f.id,tr`Birth night`):'')+(yearsOf(f.id)?less('yard-years'+f.id,yearsName()):'')+less('field-sell',tr`Sell, ${sum}`)
  return {about:`${f.about}, ${sayLine(l.sire,l.dam,papers(c.state!,c.season))}`,tall:list.at(-1)?.cm,from:list[0]?.cm,line,row:first+teach+rest}
 }
 const names=(list:string[])=>list.length<2?'':`<nav class="names" aria-label="${tr`Field`}">${list.join('')}</nav>`
@@ -162,6 +165,7 @@ on('field-who*',show)
 on('field-others',()=>{mode='others';offer=0;app.backPage='yard-field-page';sound('paper');render();gather();again('field-buy')})
 on('field-offer*',i=>{offer=i;sound('press');render();play?.look(-1-i);again('field-offer'+i)})
 on('field-buy',()=>{const no=buyYoung(c,offer);if(no){toast(reason(no));return}persist();const id=shelfOf(c.state!).young.at(-1)!.id;all=folk(c);who=Math.max(0,all.findIndex(f=>f.id===id&&f.group==='young'));mode='field';app.backPage='field-out';sound('paper');render();gather();again('')})
+on('field-ride',()=>{const f=all[who]?.young;if(f)rideFirst(f)})
 on('field-teach*',i=>{
  const f=all[who];if(!f?.young)return
  const open=lessonsFor(f.young,now(c))[0];if(!open)return

@@ -11,13 +11,17 @@ import {input} from '../../app/input'
 import {free} from '../../app/ride/free'
 import {onRide} from '../../app/ride/listen'
 import {begin} from '../../app/ride/ride'
+import {bodyOf} from '../../career'
+import {versionFor} from '../../career/riding'
 import {screenOf} from '../../app/screens'
 import {app,motion} from '../../app/state'
 import {rideFrom} from '../../interface/lesson-again'
 import {carried} from '../../stride'
 import {travel} from '../../travel'
-import {HomeRide,mayRide,mounted,ridden,round,warmth} from '../homeride'
-import {tenth} from '../life'
+import {HomeRide,enough,firstRide,mayRide,mounted,outside,ridden,round,warmth} from '../homeride'
+import {learned} from '../growth'
+import {moment,tenth} from '../life'
+import {asHorse,type Young} from '../shelf'
 import {front,home as back,lifeIn,stalls,store,type Stall} from './stalls'
 import {way} from './ways'
 import {St} from '../../../content/ride-events'
@@ -39,6 +43,17 @@ export function rideHome(){
   begin(true)
  })
 }
+// The first ride. The horse still lives in the field, so the ride borrows it. Whoever walks
+// or stands after a minute is home, and nobody has to look for the pause.
+let green:Young|undefined
+export function rideFirst(q:Young){
+ const y=app.disk.career?.state;if(!y||y.visit||!q.name||learned(q.life,'back'))return
+ const at=moment(app.disk.career!.season,y.week),h=asHorse(y,q,at),course=mounted({mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name})
+ void travel(course).catch(()=>{})
+ ours=course;who=undefined;green=q;free.lent={version:versionFor(0),mount:bodyOf(y,h),fatigue:0,horse:h}
+ app.lessonAt=-1;app.round=app.grandPrix=undefined;app.rehearsal=true;app.wide=app.withGhost=false;app.planned=outside();app.course=course;app.horse=h.look;app.briefFrom='yard';app.rideStart=0
+ begin(true)
+}
 way({act:'yard-ride',name:()=>tr`Ride`,order:.9,when:may})
 on('yard-ride',rideHome)
 
@@ -53,27 +68,31 @@ const dress=(on:boolean)=>document.body.classList.toggle('free-ride',on)
 onRide({
  begin(run){
   if(run.course!==ours){drop();return}
-  went=calm=false;ride=new HomeRide(run);free.now={run,over:atGate,act:'ride-home',name:()=>tr`Back to the stable`};dress(true)
+  went=calm=false;ride=new HomeRide(run);free.now={run,over:atGate,act:'ride-home',name:()=>green?tr`Back to the field`:tr`Back to the stable`};dress(true)
  },
  event(e,run,live){if(live&&ride?.run===run)ride.event(e)},
  step(run,live){
   if(!live||ride?.run!==run)return
   ride.step()
+  if(green&&(ride.seconds>enough+4&&run.s[6]<2||ride.seconds>enough*1.6)){const r=ride;setTimeout(()=>{if(ride===r&&app.screen==='riding')goHome()});return}
   // Once he has cantered nobody has to be told how. What stays is the way out of a stop.
   if(run.s[5]>=3&&run.s[4]>4)went=true
   const on=went&&!run.s[28];if(on!==calm)document.body.classList.toggle('under-way',calm=on)
  },
  leave:drop
 })
-function drop(){ride=undefined;free.now=undefined;ours=undefined;dress(false);document.body.classList.remove('under-way')}
+function drop(){ride=undefined;free.now=free.lent=undefined;ours=green=undefined;dress(false);document.body.classList.remove('under-way')}
 // Home again: what stays of it is written down, and he stands in his box as warm as he is.
-on('ride-home',()=>{
- const r=ride,s=who;drop();if(!r||!s){screenOf('yard')!.open!();return}
+on('ride-home',goHome)
+function goHome(){
+ const r=ride,s=who,q=green;drop()
+ if(r&&q){const c=app.disk.career!,l=firstRide(q.life,moment(c.season,c.state!.week),r.seconds);if(l){q.life=l;persist()}screenOf('yard-field-page')!.open!();return}
+ if(!r||!s){screenOf('yard')!.open!();return}
  const all=stalls(app.disk.career),was=lifeIn(s,all.at),now=ridden(was,all.at,r.seconds,r.jumps),said:string[]=[]
  if(r.jumps)said.push([counted(r.jumps,'fence'),r.rails?counted(r.rails,'rail'):''].filter(Boolean).join(', '))
  if(now){store(s,now,all.at);if(all.saved)persist();said.push(`${standingOf()} ${Math.round(now.trust)}, +${tenth(now.trust-was.trust)}`)}
  Object.assign(back,{horse:s.horse,line:said.length?said.join('. ')+'.':'',warm:warmth(r.seconds,r.run.s[St.Tank]),since:Date.now()});front.horse=s.horse
  screenOf('yard')!.open!()
-})
+}
 // For the tests and the pictures.
 export const peekRide=()=>ride

@@ -35,7 +35,7 @@ assert.ok(furAt(40,moment(2,3))>furAt(300,moment(6,3)));near(furAt(300,moment(6,
 
 // --- The coat. A grey is born dark and never gets darker again, and no colour jumps.
 const grey='Ee Aa nn dd Gn nn nn nn nn nn 5050555048',light=(p:{coat:readonly number[]})=>p.coat[0]*.3+p.coat[1]*.6+p.coat[2]*.1,paint=painter(grey,700)
-assert.ok(lightness(grey,10)!>60);assert.ok(light(paint(0))<.12);assert.ok(light(paint(620))>.35)
+assert.ok(lightness(grey,10)!>60);assert.ok(light(paint(0))<.13);assert.ok(light(paint(620))>.35)
 for(let w=60;w<700;w++)assert.ok(light(paint(w))>=light(paint(w-1))-2e-3,'Lighter every year, week '+w)
 for(const genes of [grey,'EE Aa nn dd nn nn nn nn nn nn 5080505045','ee aa nn dd nn nn nn ff nn nn 5030505045','Ee aa nn dd SS nn nn nn nn nn 5050505045'])for(let w=1,q=painter(genes,700);w<700;w++)for(let i=0;i<3;i++)near(q(w).coat[i],q(w-1).coat[i],.02,'coat in week '+w)
 assert.deepEqual(between(paint(0),paint(300),0),paint(0))

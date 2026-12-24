@@ -2,6 +2,7 @@
 // clock stands still between two steps, so a slow machine rides the same ride.
 //   flock /tmp/render.lock node tools/yard/homeride.mjs OUT-PREFIX step step ...   (BASE, W, H, Q, TOUCH, LOOK; PLAIN=1 without a career, HELP=0 guided, 1 club, 2 expert; SET is run with c, h, l before the box opens)
 // Steps: box (opens it and waits for light), press (RIDE), ring (waits until the ride stands there), down=KeyW, up=KeyW, tap=Space, key=Escape,
+//   ride=60 (a hand with keys: it looks for the next fence ahead, comes to it straight, and presses the legs when the pace falls)
 //   go=2.5 (seconds of the ride), pic=name (one picture now), shot=name (after four), act=, until=, eval=, real=300, box2 (light after the ride)
 import {chromium} from 'playwright'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
@@ -39,6 +40,15 @@ try{
   else if(k==='tap'){await p.keyboard.down(v);await run(.12);await p.keyboard.up(v)}
   else if(k==='key'){await p.keyboard.press(v);await p.waitForTimeout(200)}
   else if(k==='go')await run(+v)
+  else if(k==='ride'){
+   // The hand sees what a player sees: where the fence stands and how far off the line one is. It has four keys and a tenth of a second.
+   let held='',goal=-1,legs=0;for(let n=0;n<+v*10;n++){
+    const q=await p.evaluate(goal=>{const x=s.run.s,g=s.run.course.g,at=i=>{const f=g[i];return [(x[1]-f.p[0])*f.d[0]+(x[2]-f.p[1])*f.d[1],(x[1]-f.p[0])*f.d[1]-(x[2]-f.p[1])*f.d[0]]};if(goal<0||at(goal)[0]>1.5||at(goal)[0]>-7&&Math.abs(at(goal)[1])>3){let best=1e9;goal=-1;g.forEach((f,i)=>{if(!f.k||f.h<.4)return;const [a]=at(i),px=f.p[0]-f.d[0]*18,py=f.p[1]-f.d[1]*18,far=Math.hypot(px-x[1],py-x[2]),turn=Math.abs(Math.atan2(Math.sin(Math.atan2(px-x[1],py-x[2])-x[3]),Math.cos(Math.atan2(px-x[1],py-x[2])-x[3])));const c=far+turn*14+(a>-6?40:0);if(c<best){best=c;goal=i}})}
+     const f=g[goal],[a,b]=at(goal),ahead=a<-20||Math.abs(b)>6&&a<-9?Math.max(-18,-18):Math.min(a+7,3),to=[f.p[0]+f.d[0]*ahead,f.p[1]+f.d[1]*ahead];const e=Math.atan2(Math.sin(Math.atan2(to[0]-x[1],to[1]-x[2])-x[3]),Math.cos(Math.atan2(to[0]-x[1],to[1]-x[2])-x[3]));return {goal,e,gait:x[6],v:x[4],down:x[142]}},goal)
+    goal=q.goal;const want=q.e>.09?'KeyD':q.e<-.09?'KeyA':'';if(want!==held){if(held)await p.keyboard.up(held);if(want)await p.keyboard.down(want);held=want}
+    if(q.gait<3||q.v<5.5){if(legs--<=0){await p.keyboard.press(q.gait<3?'KeyW':'Space',{delay:0});await p.keyboard.down('Space');await run(.16);await p.keyboard.up('Space');legs=3}}
+    await run(.1)
+   }if(held)await p.keyboard.up(held)}
   else if(k==='real')await p.waitForTimeout(+v)
   else if(k==='until'){for(let i=0;i<4000&&!await p.evaluate(v);i++)await run(1/20)}
   else if(k==='eval')console.log(JSON.stringify(await p.evaluate(v)))

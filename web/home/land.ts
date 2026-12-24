@@ -23,15 +23,17 @@ import {loadWood,wood} from './wood'
 import {beyond,levelled,worn} from './plan'
 const {hypot,min,max,sin,cos,exp}=Math
 
-// Old trees that nobody planted in a row.
+// Old trees that nobody planted in a row. Asked for late: the field and the ring at home
+// know each other, and whoever loads the field first has none of its trees yet.
 type Tree={name:string,x:number,z:number,h:number,w:number,yaw:number}
-export const trees:readonly Tree[]=[
+let stood:readonly Tree[]|undefined
+const trees=()=>stood??=[
  ...field.trees.map(t=>({...t,z:t.z+beyond})),
  {name:'oak1+',x:-74.5,z:12,h:16.5,w:8,yaw:2.2},{name:'oak0+',x:-71,z:-24,h:13.5,w:7,yaw:5.1},{name:'oak2+',x:-52.5,z:-41,h:11.6,w:5.8,yaw:.8},
  {name:'oak0+',x:62,z:-47,h:14,w:7.2,yaw:3.3},{name:'oak2+',x:71,z:22,h:12.8,w:6.6,yaw:4.6},{name:'oak1+',x:22,z:84,h:15.2,w:7.6,yaw:1.4},{name:'oak2+',x:-68,z:62,h:13,w:6.4,yaw:.3},{name:'oak0+',x:58,z:76,h:12.2,w:6,yaw:2.7}
 ]
-const names=[...new Set(trees.map(t=>t.name))]
-export const loadLand=()=>Promise.all([loadWood(),loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPonies()]).then(()=>{})
+const names=()=>[...new Set(trees().map(t=>t.name))]
+export const loadLand=()=>Promise.all([loadWood(),loadWildGround(),loadTrees(names()),loadNear(names()),loadWilds(),loadPonies()]).then(()=>{})
 
 const N=129
 // The slab of the ring lies a hand lower than the sand that is drawn on it.
@@ -54,7 +56,7 @@ export function relief(sun:T.Vector3,b:Biome):Relief{
  const c=(N-1)*step,chart=new Uint8Array(4*c*c)
  for(let j=0;j<c;j++)for(let i=0;i<c;i++){
   const x=x0+i+.5,z=z0+j+.5,k=4*(j*c+i);let litter=0,open=1
-  for(const t of trees){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz>3600)continue;const d=hypot(dx,dz)/t.w;litter=max(litter,.62*smooth(1.15,.3,d));const y=t.h*.62/max(.12,sun.y),e=hypot(dx+sun.x*y,dz+sun.z*y)/t.w;open=min(open,1-.55*smooth(1.1,.6,e))}
+  for(const t of trees()){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz>3600)continue;const d=hypot(dx,dz)/t.w;litter=max(litter,.62*smooth(1.15,.3,d));const y=t.h*.62/max(.12,sun.y),e=hypot(dx+sun.x*y,dz+sun.z*y)/t.w;open=min(open,1-.55*smooth(1.1,.6,e))}
   chart[k]=min(255,trodden(x,z)*255/16);chart[k+1]=255*litter;chart[k+2]=255*open;chart[k+3]=0
  }
  const map=new T.DataTexture(chart,c,c,T.RGBAFormat);map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true
@@ -81,7 +83,7 @@ export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean
  // A small machine keeps the blades at the feet and the tufts of the field, not those between.
  for(const m of blades?.meshes??[])if(low&&m.name==='Distant blades')m.layers.disableAll()
  for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'home-'+key+(pale>.6)+pale.toFixed(2)}
- const plan=trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees at home',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})
+ const plan=trees().map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees at home',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})
  // --- the field, with everything where the yard has it
  const pasture=new T.Group();pasture.position.z=beyond;root.add(pasture)
  const there=(x:number,z:number)=>ground(x,z+beyond),skin=skins()

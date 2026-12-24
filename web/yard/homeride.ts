@@ -9,7 +9,7 @@ import {Ends,Happens,St} from '../../content/ride-events'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {trusted} from './care'
-import {learned} from './growth'
+import {learned,teach} from './growth'
 import {ageOf,write,type Life,type Moment} from './life'
 import {day} from './training'
 
@@ -24,6 +24,10 @@ export function ridden(was:Life,at:Moment,seconds:number,jumps:number):Life|unde
  if(seconds<enough||rode(was,at))return
  const l=structuredClone(was);day(l,hack,at);trusted(l,.8,88);l.did=[at,(l.did?.[0]===at?l.did[1]:0)|rodeBit];return write(l,at,'rode',jumps)
 }
+// The first time somebody sits on a horse that was born here. A minute of it is the lesson:
+// it stands in the diary and in the years, and the horse trusts you more. Less than that
+// leaves nothing behind, neither good nor bad.
+export const firstRide=(was:Life,at:Moment,seconds:number):Life|undefined=>seconds<enough||learned(was,'back')?undefined:teach(was,'back',.95,at).life
 // How warm he comes home, 0 to 1. A quarter of his strength gone is a wet neck and girth.
 export const warmth=(seconds:number,tank:number)=>seconds<20?0:min(.62,.10+seconds/900+.5*(1-tank))
 
@@ -37,6 +41,10 @@ export function round():P[]{
  const w:P[]=[[-30,-42]]
  line(w,[-29,-10]);line(w,[-29,30]);arc(w,-13.5,30,15.5,PI,0);line(w,[2,-36]);arc(w,13,-36,11,PI,2*PI);line(w,[24,-13]);line(w,[27,3]);line(w,[27,34]);arc(w,9,34,18,0,PI);line(w,[-9,-42]);arc(w,-19.5,-42,10.5,0,-PI)
  return w
+}
+// The way of a first ride: round the outside, past everything and over nothing.
+export function outside():P[]{
+ const w:P[]=[[-37,-40]];line(w,[-37,38]);arc(w,-23,38,14,PI,PI/2);line(w,[23,52]);arc(w,23,38,14,PI/2,0);line(w,[37,-38]);arc(w,23,-38,14,0,-PI/2);line(w,[-23,-52]);arc(w,-23,-38,14,-PI/2,-PI);return w
 }
 const St_={next:24,start:25,faults:27,refused:28,status:29,rails:64} as const
 export class HomeRide{
