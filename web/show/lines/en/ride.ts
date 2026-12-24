@@ -97,7 +97,7 @@ export const ride=[
   a5:['Close, the first. Might wake {him} up a bit.',{...clean,first:true,air:[0,6]},'opening'],
   b1:['Good, and now {she\'has} got the turn to get {him} back.',{...clean,kind:'water',nturn:[60,300]},'water'],
   b2:['Got nice and close to it, and then it’s easy enough.',{...clean,kind:'water'},'water'],
-  b3:['{He\'s} landed a bit long off the water, so {she} need{s} to get {him} back for this next one.',{...clean,kind:'water',nshape:['vertical','double','treble'],tempo:['quick','even']},'water'],
+  b3:['{He} landed a bit long off the water, so {she} need{s} to get {him} back for this next one.',{...clean,kind:'water',nshape:['vertical','double','treble'],tempo:['quick','even']},'water'],
   b4:['Good. They can go a bit flat after the water, so just watch the next one.',{...clean,kind:'water'},'water'],
   b6:['Didn’t even look at it. Some of them do, with the sun on it.',{...clean,kind:'water',light:'day',indoor:false},'water'],
   c1:['Really straight through both of those.',{...clean,parts:2,elem:2,combo:true,centred:true},'combo'],

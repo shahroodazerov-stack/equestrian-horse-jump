@@ -88,7 +88,7 @@ export const result=[
   b2:['Same canter to every one so far. Lovely.',{clean:true,rubs:0,balanced:true,tempo:'even',since:[6,16]},'praise'],
   b3:['Long way to go yet. Keep concentrating.',{clean:true,done:[8,16],left:[3,7]},'mind'],
   b4:['Just think about {nat}.',{clean:true,stage:'first',left:[2,6]},'mind'],
-  b5:['{Her} legs will be going a bit now.',{done:[9,16],left:[2,6]},'mind'],
+  b5:['{Hers} legs will be going a bit now.',{done:[9,16],left:[2,6]},'mind'],
   b7:['Forget that one. Next.',{rails:1,since:[1,3]},'mind'],
   b8:['It’s been a good round, apart from the one.',{rails:1,faults:4,since:[4,16],done:[8,16]},'mind'],
   b9:['Yeah, I still like this horse.',{rails:1,faults:4,since:[3,16],balanced:true},'horse'],

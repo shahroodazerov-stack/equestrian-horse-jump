@@ -360,7 +360,7 @@ export const trouble=[
  ...caller('unseated',{
   a1:['Nearly off.'],a2:['{Last} is right up {his} neck.',{force:[.5,1]}],a3:['Hanging on there.'],a4:['Oh. No, still on.']
  }),
- ...expert('unseated',{b1:['Hold on. Hold the mane.'],b2:['How is {she} still on.']}),
+ ...expert('unseated',{b1:['Hold on. Hold the mane.'],b2:['How {is} {she} still on.']}),
  ...caller('fall',{
   a1:['Oh, {last} is off.'],a2:['{Last} is off. The horse is fine.',{cause:'rider'}],a3:['Oh, that’s a fall.'],a4:['A fall. Let’s just give them a moment.']
  }),
