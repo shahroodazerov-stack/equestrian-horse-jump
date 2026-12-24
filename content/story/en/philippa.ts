@@ -9,7 +9,7 @@ export const philippa:Texts={
  note:[
   {lines:['Philippa Adeyemi. You put your hand up {inplace} and saved somebody a vet’s bill.','I own a mare, {mare}, she’s seven. I want a clear round in Dublin. When?'],answers:when},
   {lines:['Philippa Adeyemi, I’m on the motorway. You had a clean one {inplace}, I’ve seen the list.','I’ve got a mare, {mare}, seven years old. My husband bred her for Dublin. When?'],answers:when},
-  {lines:['I’m told you had a nought {inplace} at {tall}, and that nought is what we want.','I’ve got {mare}, she’s seven, and I want one of those in Dublin. Tell me when.'],answers:when}],
+  {lines:['I’m told you had a nought {inplace} at {tall}, and that nought is what we want.','I’ve got {mare}, she’s seven, and I want to know when she can have one in Dublin.'],answers:when}],
  heard:[
   {lines:['There’s an {letter} behind {horse} {inplace}. What is that? Why does nobody ring me?']},
   {lines:['{Horse} didn’t finish {inplace} and I had to read it on my phone. You ring me next time.']},
@@ -22,7 +22,7 @@ export const philippa:Texts={
   {lines:['Was that clear? It was, wasn’t it? I want a photo with everybody. And with {horse}.']}],
  figure:[
   {lines:['You’re in the red, I hear. How much?'],answers:[
-   {say:'€{money}.',reply:['I’ll pay {horse}’s hay now, that’s €1,800. By {until} you’re out of it.']},
+   {say:'€{money}.',reply:['I’ll pay {horse}’s hay now, that’s €1,800, and by {until} you’re out of it.']},
    {say:'It’s under control.',reply:['That’s what my drivers say.']}]},
   {lines:['Your feed merchant uses my lorries. He says you owe him. What’s the figure?'],answers:[
    {say:'Minus €{money}.',reply:['Right. €1,800 today, for {horse}’s hay. The rest you sort out by {until}.']},

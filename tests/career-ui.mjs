@@ -12,11 +12,12 @@ const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
 const act=a=>p.locator('[data-act="'+a+'"]').first().click()
-const title=()=>p.locator('h2').innerText()
+// What is written, not how it is drawn: the letters of a title are capitals on the page.
+const title=()=>p.locator('h2').textContent()
 const sound=async name=>{
  const text=await p.locator('#ui').innerText()
  assert.doesNotMatch(text,/undefined|NaN|\[object|null/,name)
- const [right,has,room]=await p.locator('.body').evaluate(e=>[e.getBoundingClientRect().right-innerWidth,e.scrollWidth,e.clientWidth])
+ const [right,has,room]=await p.locator('#ui .body, #ui .before').first().evaluate(e=>[e.getBoundingClientRect().right-innerWidth,e.scrollWidth,e.clientWidth])
  // The paper lies a fifth of a degree askew, which is a little more than a pixel here.
  assert.ok(right<=2&&has<=room+1,`${name} is wider than the screen: ${right.toFixed(1)}, ${has} in ${room}`)
 }
@@ -45,20 +46,22 @@ try{
  assert.equal(await strength(),'80 International')
  await act('c-found')
  read+=await words();assert.ok(read<=60,read+' words before the first ride')
- assert.equal(await p.locator('.primary').innerText(),'Ride');assert.equal(await p.locator('.order tbody tr').count(),2,'Whoever leads, and you')
+ // The page before a round is the arena with the button. The list is one press away.
+ const gate=async()=>{await p.waitForSelector('#ui .before');assert.equal((await p.locator('#ui .primary').textContent()).toLowerCase(),'ride')}
+ await gate();assert.equal(await p.locator('.order').count(),0)
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The first start list at '+w);await p.screenshot({path:out+'/'+w+'-first.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
  // Every class of the first show is left out. Then it is evening, and the next show has
  // a name and a date.
- await act('c-list');const rowsOf=()=>p.locator('.order tbody tr').count();assert.ok(await rowsOf()>9)
+ await act('before-list');const rowsOf=()=>p.locator('.order tbody tr').count();assert.ok(await rowsOf()>9)
  // Escape closes the list, then leads out to the main menu, and "Career" comes back here.
- await p.keyboard.press('Escape');await p.waitForFunction(()=>document.querySelectorAll('.order tbody tr').length===2)
+ await p.keyboard.press('Escape');await gate()
  await p.keyboard.press('Escape');await p.waitForSelector('.home')
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b)})
- await act('career');assert.equal(await p.locator('.primary').innerText(),'Ride')
- await act('c-list');await act('c-scratch');await act('c-scratch')
+ await act('career');await gate()
+ await act('before-list');await act('c-scratch');await act('c-scratch')
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
- assert.match(await p.locator('.kicker').innerText(),/day evening · week \d+/)
+ assert.match(await p.locator('.kicker').textContent(),/day evening · week \d+/)
  assert.match(await p.locator('.nextshow').innerText(),/Week \d+\s+\d/)
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The evening at '+w);await p.screenshot({path:out+'/'+w+'-evening.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
@@ -107,7 +110,7 @@ try{
  assert.ok(price.startsWith('€'))
  await act('c-tab0')
  // The week names the next show with its reason and what the way costs, and one press leads there.
- assert.match(await p.locator('.athome').innerText(),/Getting there €/);assert.match(await p.locator('.primary').innerText(),new RegExp('^To '+named))
+ assert.match(await p.locator('.athome').innerText(),/Getting there €/);assert.match(await p.locator('.primary').textContent(),new RegExp('^To '+named))
  assert.ok((await p.locator('.nextshow~p').first().innerText()).length>10,'The next show has a reason')
  // The first show of the week that a new rider may enter.
  await act('c-all')
@@ -115,9 +118,9 @@ try{
  assert.equal(await p.locator('.entries tbody tr').count(),5)
  const [best]=await p.locator('.entries tbody td:first-child').allInnerTexts()
  await act('c-travel');await act('c-enter')
- // In short first, then the whole list with the aids and the question of the course.
- assert.ok(await p.locator('.order tbody tr').count()<6);await act('c-list');assert.ok(await p.locator('.order tbody tr').count()>9)
- assert.match(await p.locator('.order .me').innerText(),/Test bRider\/b\s+Bright Harbour/)
+ // The whole list with the aids and the question of the course.
+ await gate();await act('before-list');assert.ok(await p.locator('.order tbody tr').count()>9)
+ assert.match(await p.locator('.order .me').innerText(),/Test bRider\/b\s+Bright Harbour/i)
  assert.ok((await p.locator('.order').innerText()).includes(best.trim())||await p.locator('.order tbody tr').count()<40,'The best rider entered is on the list')
  await sound('Start list')
  // The longest names of the world list still leave room for the places.
@@ -135,10 +138,10 @@ try{
  assert.match(await title(),/Retired/)
  assert.ok((await p.locator('.talk p').first().innerText()).length>5,'Somebody says something about the round')
  await act('whole');const table=p.locator('.report [data-act=view1]');if(await table.count())await table.click()
- assert.match(await p.locator('.classend .me').innerText(),/Ret\./)
- assert.match(await p.locator('#ui .primary').innerText(),/^On to |evening$/)
+ assert.match(await p.locator('.classend .me').textContent(),/Ret\./)
+ assert.match(await p.locator('#ui .primary').textContent(),/^On to |evening$/)
  await act('c-here')
- assert.match(await p.locator('.classes2 tbody tr').first().innerText(),/Retired/)
+ assert.match(await p.locator('.classes2 tbody tr').first().textContent(),/Retired/)
  // Every step is saved, so a reload comes back to the same show.
  const town=await title()
  await p.waitForTimeout(600);await p.reload()
@@ -150,16 +153,16 @@ try{
  // the weeks at home, the classes, the start list.
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
  let pages=0;read=0
- for(;pages<9&&!await p.locator('[data-act=c-ride]').count();pages++){read+=await words();await p.locator('#ui .primary').first().click();await p.waitForTimeout(150)}
+ for(;pages<9&&!await p.locator('#ui .before').count();pages++){read+=await words();await p.locator('#ui .primary').first().click();await p.waitForTimeout(150)}
  read+=await words();pages++
  assert.ok(pages<=5,pages+' pages from one ring to the next');assert.ok(read<=330,read+' words from one ring to the next')
  await p.screenshot({path:out+'/next.jpg',quality:88})
  // One round of it, and then straight to the start list of the next class. The page of the
  // show comes between them only with somebody who has something to say, or with the evening
  // in the stable before the next day.
- await act('c-ride');await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing'))
+ await act('before-ride');await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing')&&!document.querySelector('.before'))
  await p.keyboard.press('Escape');await act('retire');await act('retired');await act('c-back')
- assert.ok(await p.locator('.order .me').count()||await p.locator('.show .talk,[data-act=yard-evening]').count(),'A page between two rounds without a reason: '+await title())
+ assert.ok(await p.locator('#ui .before').count()||await p.locator('.show .talk,[data-act=yard-evening]').count(),'A page between two rounds without a reason: '+await title())
  assert.deepEqual(errors,[])
  console.log(`Career pages: three sizes, two classes, one reload. ${pages} pages and ${read} words from one show to the next`)
 }finally{await b.close()}
