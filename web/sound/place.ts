@@ -46,11 +46,13 @@ export function talk(s:Float32Array,c:Course){
  if(next===last&&s[27]<=4)return faults?.3:0
  // Behind the last fence nothing can go wrong any more.
  if(next>last)return .95
- // Between the lines they talk about what they have seen, a little less the longer
- // a round stays clear. They stop when he turns to the next fence, and in front of
- // a combination and over the biggest oxer they stop altogether.
+ // Between the lines they talk about what they have seen. They stop when he turns to
+ // the next fence, and in front of a combination and over the biggest oxer they stop
+ // altogether. From the middle of a clear round on they talk less after every fence,
+ // until nobody dares to say a word two fences from home.
  const g=c.g[next],left=s[19]>=0?0:Math.max(0,Math.hypot(g.p[0]-s[1],g.p[1]-s[2])-2)/Math.max(3,s[4])
- const open=Math.min(1,.88-(faults?0:.14*smooth(.45,.9,done))+.04*Math.min(3,down)+.1*Math.min(2,s[28])),hush=g.part||next===biggest(c)?.02:.16
+ const clear=!faults&&!s[28],tense=clear?smooth(.35,.88,done):0
+ const open=Math.min(1,.88-.66*tense+.04*Math.min(3,down)+.1*Math.min(2,s[28])),hush=(g.part||next===biggest(c)?.02:.16)*(1-tense)
  // A rail that has just come down is talked about even before the next fence.
  return Math.max(hush+(open-hush)*smooth(1.2,2.8,left),.55*fresh+.12)
 }

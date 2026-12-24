@@ -9,7 +9,8 @@
 // More to set: "wetness" 0 to 1, "packs":false for the computed sounds alone,
 // "solo":"ground" for one bus, "bare":true without wind and hillside, "from" and "to" in seconds for a part of the ride,
 // "end":{"lead":true,"home":true} for what the game adds to the applause,
-// "behind" for the listener in metres, "round":8 for the ninth of the class
+// "hand":"good", "idle" or "rush" for a ride of today's riding, "saddle":true for the
+// mix from the saddle, "behind" for the listener in metres, "round":8 for the ninth of the class
 // whatever happens in it, "trace":"xc" for a ride in tests/traces, "file":"a.json"
 // for any stored ride.
 // A server on port 5181 is used if one runs. To render several at once, start it
@@ -72,7 +73,7 @@ async function render({ride,site,course,o}){
  await audio.build(a);await audio.location.preload()
  if(o.bare){audio.amb.disconnect();audio.location.sustain=()=>{}}
  audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0]))}:defaults)
- audio.enter(c)
+ audio.enter(c);if(o.saddle)audio.saddle(true)
  const hits=kept(audio.impacts.hits),answers=kept(audio.impacts.answers.list)
  audio.takes.start(signals.find(x=>x.e.type===2)?.e.tick??0)
  audio.schedule(hits,()=>hits.map(time))

@@ -24,6 +24,7 @@ for(const l of en.lines){
   // Somebody who is they takes are, were and have.
   const plural=p.replace(/\{([^}:]+)\}/g,(m,k:string)=>en.rider.they[k[0].toLowerCase()+k.slice(1)]??m)
   assert.ok(!/\bthey (is|was|has|does|\w+[^s]s)\b/i.test(plural)||/they (always|perhaps)/i.test(plural),`They: ${l.id}: ${plural}`)
+  assert.ok(!/they(’|')re (got|gone|been|won|had|done|left|put|seen|taken|given|lost|made|jumped|come)\b/i.test(plural),`They have: ${l.id}: ${plural}`)
   assert.ok(!/\ban? \{(hage|age|rank|high|horse|rider|last|country)/i.test(p),`An article before a slot in ${l.id}`)
  }
  for(const p of l.text.split(' | ')){const t=p.toLowerCase().replace(/[^a-z0-9{} ]/g,'');assert.ok(!texts.has(t),`Twice the same: ${l.id} ${p}`);texts.add(t)}
@@ -34,19 +35,27 @@ const mine=en.lines.filter(l=>l.voice==='caller').length/en.lines.length;assert.
 assert.ok(!holds({plane:1},{})&&!holds({clean:true},{})&&holds({rank:[1,3]},{rank:2})&&!holds({rank:[1,3]},{rank:4})&&holds({nshape:['oxer','water']},{nshape:'water'}))
 assert.equal(fill('{Rank:th} for {last}',{rank:3},{},en),undefined);assert.equal(fill('{Rank:th} for {last}',{rank:23,last:'Vos'},{},en),'23rd for Vos');assert.equal(fill('{Ahead} seconds and {ahead} rails',{ahead:1},{},en),'One second and one rail')
 
+// The rules read whole words: it’s is it is, or it has.
+const whole=(t:string)=>t.replace(/’s (?=(?:been|got|gone|had|won|jumped|done|come|put|left|taken|slowed|settled|lost|made|given|ridden|touched|stayed|hit|never|already|just|saved|turned|helped)\b)/g,' has ').replace(/\b(that|it|he|she|there|who|what|where|nobody|everybody|time|canter|here)’s\b/gi,'$1 is').replace(/’re\b/g,' are').replace(/’ve\b/g,' have').replace(/’ll\b/g,' will').replace(/can’t\b/g,'cannot').replace(/won’t\b/g,'will not').replace(/n’t\b/g,' not').replace(/I’m\b/g,'I am').replace(/’d\b/g,' would')
 // --- Every sentence of a class ------------------------------------------------------
 const ran:Record<string,number>={},wrong:string[]=[]
 // What does not hold is collected, so that one run shows all of it.
 const sure=(ok:boolean,what:string)=>{if(!ok)wrong.push(what)}
 function check(cls:Class){
- const falls:Record<string,Record<string,number>>={first:{},jumpoff:{}},said=new Set<string>(),words=new Set<string>(),shares:number[]=[]
+ const falls:Record<string,Record<string,number>>={first:{},jumpoff:{}},said=new Map<string,number>(),words=new Map<string,number>(),shares:number[]=[]
  const every=[...cls.opening.said.map(s=>[s,undefined] as const),...cls.rounds.flatMap(r=>r.talk.said.map(s=>[s,r] as const))]
- for(const [s] of every){
-  sure(!said.has(s.id),`${s.id} is said twice: ${s.text}`);said.add(s.id)
-  const w=s.text.toLowerCase().replace(/[^a-z0-9 ]/g,'');if(w.split(' ').length>2)sure(!words.has(w),`The same words twice: ${s.text}`);words.add(w)
+ // No line comes twice, except in a long class, after twenty rounds, where nobody
+ // had anything new to say.
+ let twice=0
+ const early=(was:number|undefined,i:number)=>was!==undefined&&i-was<380
+ for(const [i,[s]] of every.entries()){
+  sure(!early(said.get(s.id),i),`${s.id} is said twice: ${s.text}`);if(said.has(s.id)&&!s.id.includes('/'))twice++;said.set(s.id,i)
+  const w=s.text.toLowerCase().replace(/[^a-z0-9 ]/g,'');if(w.split(' ').length>2)sure(!early(words.get(w),i),`The same words twice: ${s.text}`);words.set(w,i)
  }
+ sure(twice<=.03*every.length,`${twice} of ${every.length} lines came again`)
+ if(twice)console.log(` came again after twenty rounds: ${twice} of ${every.length}`)
  // A horse called Clear Harbour or Long Sparrow says nothing about the round.
- const names=[...new Set(cls.rounds.map(r=>r.sit.horse.name))].sort((a,b)=>b.length-a.length),bare=(t:string)=>names.reduce((s,n)=>s.replaceAll(n,'Ash'),t)
+ const names=[...new Set(cls.rounds.map(r=>r.sit.horse.name))].sort((a,b)=>b.length-a.length),bare=(t:string)=>whole(names.reduce((s,n)=>s.replaceAll(n,'Ash'),t))
  // The words before the first one comes in.
  for(const s of cls.opening.said){const r=cls.rounds[0],c:Ctx={r,s,t:bare(s.text),jumps:[],down:[],went:[],cls,falls:{}};if(!s.id.includes('/'))for(const q of rules){const x=q.when(c);if(x)sure(q.check(c,x as RegExpExecArray),`${cls.name}, the opening, rule "${q.name}": ${s.text} [${s.id}]`)}}
  for(const r of cls.rounds){
@@ -92,6 +101,18 @@ for(const p of process.env.FULL?plans:plans.slice(0,3)){
  sure(mean>.33&&mean<.5,`Share of speech ${mean}`);sure(low<=4,`${low} silent rounds`)
  // The same class with other things going wrong.
  const u=check(upset(en,c,p.seed));console.log(` upset: ${u.used} lines, speech ${Math.round(u.mean*100)}%`)
+}
+// A class in which hardly anything stays up. The voices do not count every rail
+// to the bitter end: later ones fall without a word, and none sounds like the last.
+{
+ const p={site:3,seed:5,count:12},u=upset(en,grandPrix(en,p),p.seed,1.8),{mean}=check(u);let later=0,called=0,worst=0
+ for(const r of u.rounds){
+  const down=r.reader.jumps.filter(j=>j.down),from=down[3]?.land??Infinity,calls=r.talk.said.filter(s=>s.at>from&&(s.group==='rail'||s.group==='recap'))
+  worst=Math.max(worst,down.length);later+=Math.max(0,down.length-4);called+=calls.length
+  sure(new Set(calls.map(s=>s.text)).size===calls.length,`${r.sit.rider.name} hears the same twice`);sure(!r.talk.said.some(s=>s.group==='neat'&&s.at>from),`${r.sit.rider.name}: something neat after four rails`)
+ }
+ console.log(`A bad day: ${later} rails after the fourth, ${called} of them called, the worst round has ${worst}, speech ${Math.round(mean*100)}%`)
+ sure(worst>=12&&later>40&&called<later*.55,'Every rail is called')
 }
 // How often every rule had something to look at.
 if(process.env.SAY)console.log(Object.fromEntries(rules.map(q=>[q.name,ran[q.name]??0])))

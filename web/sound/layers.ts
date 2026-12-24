@@ -5,7 +5,8 @@ import type {Answer} from './answers'
 // What a hit sounds like in recorded takes. `level` is the loudness in dB that a
 // hit of level 1 has in the mix, whatever the take was recorded at. Hooves stay
 // where the computed ones were. The rail stands well above them: a knock is
-// 5 to 12 dB over a galloping hoof, a rub 3 to 6.
+// 5 to 12 dB over a galloping hoof, a rub 3 to 6. A second layer from the same
+// group asks for its take at a fraction later, so that it gets another one.
 export type Layer={group:string,take:number,level:number,rate:number,after:number,cut?:number,pan?:number}
 // A number from 0 to 1 that belongs to a moment, for what varies on its own.
 const near=(at:number)=>(mix(at*3+11)>>>8)%1024/1023
@@ -37,6 +38,8 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   return list
  }
  if(kind==='breath'){
+  // Long and slow, with loose nostrils.
+  if(h.how==='blow')return [{group:'blow',take:takes.pick('blow',at,6),level:-4,rate:.92+.1*near(at),after:.05}]
   if(h.how==='huff')return [{group:'huff',take:takes.pick('huff',at,8),level:-4,rate:.95+.12*near(at),after:0}]
   if(h.how==='snort')return [{group:'snort',take:takes.pick('snort',at,6),level:-4,rate,after:0}]
   if(h.how==='grunt')return [{group:'grunt',take:takes.pick('grunt',at,6),level:-4,rate:.94+.12*near(at),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9,after:.07,cut:3e3}]
@@ -48,6 +51,17 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]
   // How far it has swung decides how hard it comes back.
   if(h.how==='swing')return [{group:'swing',take:takes.pick('swing',at,12),level:-4,rate:.9+.2*near(at+1),after:0}]
+  const creak=(level:number,rate:number,cut:number,after=0):Layer=>({group:'creak',take:takes.pick('creak',at,14),level,rate:rate*(.94+.12*near(at+3)),after,cut})
+  // A soft seat, low and short. One feels it more than one hears it.
+  if(h.how==='lift')return [creak(-4,.78,1500)]
+  // A leg in time is a boot that closes round him, and all of him takes it up. One
+  // that comes too late or too early slaps on leather.
+  if(h.how==='leg'){
+   const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at,10),level:-10-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
+   return good>.5?[thud,{group:'heave',take:takes.pick('heave',at,8),level:-9,rate:.86,after:.02,cut:1800}]:[thud,creak(-7,1.35,5200,.01)]
+  }
+  // Thin leather, and the bit moves in his mouth.
+  if(h.how==='rein')return [creak(-5,1.22,5200),{group:'ring',take:takes.pick('ring',at,14),level:-11-5*near(at)**2,rate:.94+.1*near(at+4),after:.03}]
   const list:Layer[]=[{group:'creak',take:takes.pick('creak',at,14),level:-3-7*near(at),rate:rate*(.92+.16*near(at+3)),after:.01,cut:h.landed?undefined:3600}]
   if(h.landed)list.push({group:'iron',take:takes.pick('iron',at,6),level:-5-5*near(at+1),rate:.94+.12*near(at+2),after:.045})
   return list
@@ -55,7 +69,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  // Every ring lies differently each time, and on some strides hardly speaks.
  if(kind==='buckle')return [{group:'ring',take:takes.pick('ring',at,14),level:10-12*near(at)**2,rate:.9+.2*near(at+4),after:.012}]
  if(kind==='scuff'&&h.how){
-  const sand=h.on==='sand',thud=(level:number,rate:number,cut:number,after=0):Layer=>({group:'thud',take:takes.pick('thud',at,10),level,rate:rate*(.96+.08*near(at)),after,cut})
+  const sand=h.on==='sand',thud=(level:number,rate:number,cut:number,after=0):Layer=>({group:'thud',take:takes.pick('thud',after?at+.25:at,10),level,rate:rate*(.96+.08*near(at)),after,cut})
   // The ground that goes with it.
   const torn=(level:number,after:number):Layer=>({group:sand?'drag':'brush',take:takes.pick(sand?'drag':'brush',at^4,14),level,rate:.9+.1*near(at+2),after,cut:4200})
   if(h.how==='scrape')return [{group:sand?'scrapesand':'scrape',take:takes.pick('scrape',at,8),level:-5,rate:.95+.1*near(at),after:0}]
@@ -65,7 +79,12 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='stagger')return [thud(-7,.96,2400),torn(-13,.03)]
   // Both hind feet drive into the ground, or all of him comes down on it. Deep and
   // without an edge.
-  return h.how==='push'?[thud(-8,1.04,1100),torn(-19,.05)]:[thud(-7,.9,800),torn(-20,.03)]
+  const q=h.good
+  if(q===undefined)return h.how==='push'?[thud(-8,1.04,1100),torn(-19,.05)]:[thud(-7,.9,800),torn(-20,.03)]
+  // The better it was, the more the two feet are one, and the deeper and the
+  // cleaner. A bad one is two feet, a harder edge and torn ground.
+  if(h.how==='push')return [thud(-8+2*q,1.12-.22*q,1500-800*q),...(q<.6?[thud(-10-4*q,1.2,1700,.05+.05*(1-q))]:[]),torn(-14-9*q,.05)]
+  return [thud(-5.5-2.5*q,1-.16*q,1500-850*q),torn(-15-8*q,.03)]
  }
  if(kind==='scuff'){
   const turf=h.turf||(h.grassMix??0)>.5
@@ -80,7 +99,9 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  if(h.base==='road')return [{group:'road',take,level:-12,rate:rate*1.03,after:0}]
  if(kind==='water')return [{group:'water',take,level:-9.5,rate,after:0}]
  // A foot set down gently, or one that is just unloading, has no edge to it.
- const cut=h.light?3200:h.rolling?2400:undefined,w=h.wet??0,list:Layer[]=[]
+ const {deep=0,dull=0,hard=0}=h,w=h.wet??0,list:Layer[]=[]
+ // Weight that falls on a forefoot has no spring in it.
+ const cut=h.light?3200:h.rolling?2400:dull>.25?6200-3400*dull:undefined
  if(kind==='sand')list.push({group:'sand',take,level:-13.5-4*w,rate:rate*1.03,after:0,cut})
  else{
   // A packed track is turf without the grass, with a little loose grit on it.
@@ -88,6 +109,12 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   list.push({group:'turf',take,level:-13.5-.6*bare-4*w,rate:rate*(1.04-.05*bare),after:0,cut:bare?Math.min(cut??9e3,7000-5200*bare):cut})
   if(bare)list.push({group:'sand',take:other(7,3),level:-21+ratio(bare),rate:rate*1.12,after:0,cut})
  }
+ // Under the step what the whole horse does: a soft drum when he pushes, a flat blow
+ // when he falls on his forehand.
+ const body=(level:number,rate:number,cut:number):Layer=>({group:'thud',take:takes.pick('thud',at+.5,10),level,rate:rate*(.96+.08*near(at)),after:0,cut})
+ if(deep>.12)list.push(body(-16+ratio(deep),.8,420));if(dull>.2)list.push(body(-17+ratio(dull),1.02,1300))
+ // And in a hurry everything flies.
+ if(hard>.2)list.push({group:kind==='sand'?'drag':'brush',take:takes.pick(kind==='sand'?'drag':'brush',at+.5,14),level:-21+ratio(hard),rate:1.15,after:.01,cut:6500})
  if(w>.02)list.push({group:'wet',take:other(5,6),level:-13.5+ratio(w),rate:rate*(kind==='sand'?1.08:1),after:.003,cut})
  return list
 }
