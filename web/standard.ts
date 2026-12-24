@@ -65,7 +65,7 @@ export function wingBoard(p:T.Group,part:'picket'|'tie'|'post'|'shoe',paint:numb
 
 // Clear the full end of the loose pole, including its radius at tilt.
 // Distances are measured outwards from the end of the scored opening.
-export function standard(p:T.Group,side:number,w:number,z:number,top:number,level:number,paint:number,trim:number,cap:boolean,track:boolean,low:boolean){
+export function standard(p:T.Group,side:number,w:number,z:number,top:number,level:number,paint:number,trim:number,cap:boolean,track:boolean,low:boolean,bare=false){
  const pos:number[]=[],tint:number[]=[],index:number[]=[]
  const vertex=(x:number,y:number,d:number,c:T.Color,gain=1)=>{
   tint.push(c.r*gain,c.g*gain,c.b*gain)
@@ -93,6 +93,8 @@ export function standard(p:T.Group,side:number,w:number,z:number,top:number,leve
   }
  }
  const front=z===0
+ // Other uprights are built in arena/fence-posts.ts. The strip with its holes is the same.
+ if(!bare){
  timber(.153,.058,.08,.008,[0,.164,.255,top-.145,top],paint)
  // The bearer across: sawn off at a slant at both ends, a rubber sole under each, two
  // struts that hold the upright and the bolts that hold the struts.
@@ -118,6 +120,7 @@ export function standard(p:T.Group,side:number,w:number,z:number,top:number,leve
   }
  }
  if(cap)timber(.153,.064,.101,.011,front?[top-.08,top-.004]:[top-.027,top+.027],trim)
+ }
  function emit(slots:boolean){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
@@ -128,7 +131,7 @@ export function standard(p:T.Group,side:number,w:number,z:number,top:number,leve
   if(slots)piece.userData.sockets=true
   pos.length=tint.length=index.length=0
  }
- emit(false)
+ if(index.length)emit(false)
  if(track){
   // The three rails sit five pitches apart. Hide the stamped channel
   // below the bottom socket and terminate just under the cap.

@@ -100,7 +100,9 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
    // Water in the hair: the same air moves it half as much. It rides along with him, so to say.
    // In a turn the hair should lean out as far as he leans in. The rubbing of the strands in the core is
    // measured against a horse who goes straight on and holds it back, so the air carries it out again.
-   const wind=(at:number)=>{const w=air?.(at)??still(at),k=.42*a.wet*a.speed,out=.62*max(-6,min(6,a.speed*a.turn));return [w[0]+k*s-out*c,w[1]+k*c+out*s]}
+   // Behind half a ton the air goes along with him, and he leaves a third of his own wind to it: dry hair falls out of a
+   // carried dock instead of flying level from it.
+   const wind=(at:number)=>{const w=air?.(at)??still(at),k=(.30+.42*a.wet)*a.speed,out=.62*max(-6,min(6,a.speed*a.turn));return [w[0]+k*s-out*c,w[1]+k*c+out*s]}
    if(fresh){
     const N=30,EACH=3,then=(ago:number)=>{
      const r=to.slice(),y=yaw-a.turn*ago,m=yaw-.5*a.turn*ago

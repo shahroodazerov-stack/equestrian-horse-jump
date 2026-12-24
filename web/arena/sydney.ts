@@ -6,6 +6,9 @@ import * as T from 'three'
 import {group} from '../mesh'
 import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
+import {bleacher,herd,loft,marquee_,onlookers,schooling,stall,tables} from './far-end'
+import {lot,washed} from './lived'
+import {lorries} from './lorries'
 import {Body,type P3} from './body'
 import {Face,bracket,gable,hip,membrane,plan,towers,turning,type Tier} from './joinery'
 import {beneath,covered,sash,shadeOf,type Shape} from './masonry'
@@ -125,6 +128,22 @@ function outback(root:T.Object3D,low:boolean){
  const h=(x:number,z:number)=>{const a=ripple(x*.006+3,z*.006),c=ripple(x*.021,z*.021),e=ripple(x*.06,z*.06);return (62*ease(.34,.42,a+.14*(c-.5)+.05*(e-.5))+58*ease(.55,.60,a+.1*(c-.5)+.05*(e-.5))+14*c)*ease(540,640,z)*ease(1080,940,z)*ease(-980,-820,x)*ease(980,820,x)-3}
  massif(root,sandstone(1.5,2.6,{bed:7,light:0xdc9a5e,deep:0x9c5333}),{x0:-1000,x1:1000,z0:530,z1:1090,nx:low?90:230,nz:low?20:52,h,name:'Ranges behind'});hills(root,{name:'Gum forest',h:24,z:420,k:3,murk:1.5,low,wave:4.4,seed:53,cloth:['#b98f55','#c79d5c','#a5824c','#8c8450'],wood:['#5b6b48','#6b7a52','#4d5d40','#7d8a60'],trees:9000})
 }
+// Between the rail and the sea wall: red sand to school on, a bar under old iron, a bank of planks, the rigs.
+function harbourSide(k:Work,land:T.Group,m:Making){
+ const {b,low}=k,I=tin(),R=rust(),T_=paint('timber',0x8a7157),y=1.15,O=paint('timber',0x6b5640)
+ // The ground was made up with red sand behind old railway sleepers, so that from the ring one sees the horses and not only the heads.
+ b.slab(paint('render',0xa8763f),2,y-.65,-80.6,72,1.3,24.4,'b',[1,0,0]);for(let i=0,n=low?14:30;i<n;i++)for(let j=0;j<3;j++){const t=.8+.4*lot([i,j,26]);washed(b,[t,t*.98,t*.95],()=>b.slab(O,-34+72*(i+.5)/n+.4*(j%2),.18+j*.36,-68.25-.05*j,72/n-.05,.33,.26,'b',[1,0,0]))}for(let i=0;i<5;i++)b.slab(O,-29+i*.02,.1+i*.23,-67.9+.02*i-i*.34+.9,3,.2,.4,'b')
+ const ride=schooling(k,{x0:-24,x1:9,z0:-91.4,z1:-71.4,y,sand:0xbd7d49,edge:'pipe',poles:[[0xe8b653,0xf4efe2],[0x3a6b52,0xf4efe2]],gate:-2,seed:26})
+ // The bar: bush poles, a lean-to of sheets that came off three other roofs.
+ {const x0=13,x1=28,z0=-83,z1=-75,h0=y+3.1,h1=y+4.5;for(const x of [x0,x0+4.8,x0+10.2,x1])for(const z of [z0,z1])b.pipe(T_,[[x+.1*sin(x),y-.1,z],[x+.14*sin(x*3),z===z0?h0:h1,z]],.12,low?5:8,.09);for(const [z,h] of [[z0,h0],[z1,h1]])b.pipe(T_,[[x0-.5,h,z],[x1+.5,h+.06,z]],.1,6);const n=low?8:18;for(let i=0;i<n;i++){const u=x0-.8+i*(x1-x0+1.6)/n,w=(x1-x0+1.6)/n+.05,M=(i*7)%5<3?I[i%4]:R[i%3],l=.35*(((i*13)%7)/7);b.leaf(M,[u,h1+.42,z1+1.3+l*.6],[u+w,h1+.42,z1+1.3+l*.6],[u+w,h0+.02,z0-.8-l],[u,h0+.02,z0-.8-l],[0,0,1])}
+  b.slab(paint('render',0x4a3626),(x0+x1)/2,y+1.5,z0+.1,x1-x0,3,.1,'b');b.slab(T_,(x0+x1)/2-1,y+.55,-79,11,1.1,.6,'b');b.slab(paint('timber',0xb98f5f),(x0+x1)/2-1,y+1.13,-78.9,11.3,.07,.9);for(let i=0;i<(low?4:15);i++)k.person(x0+1+13*k.r(),y,-73.4-4.2*k.r(),false,PI*(k.r()<.5?1:0)+(k.r()-.5));for(let i=0;i<4;i++)k.person(x0+2+3*i,y,-80.2,false,0)
+  b.turn(I[1],x1+2.8,-81.5,[[1.35,0],[1.35,y+2.9],[1.4,y+2.95],[.2,y+3.5],[0,y+3.5]],low?9:18)}
+ tables(k,[[14,-71],[18.4,-70.2],[23.6,-71.4],[28.2,-70],[32.4,-71.6]],y,[0xe9dcc0,0x3a6b52,0xc8653a],264);stall(k,-29.6,y,-75.4,.18,4.4,0xe8b653,0xf4efe2,0x9c7a55,263)
+ bleacher(k,{x:45,y:0,z:-70.5,yaw:-.16,w:15,rows:7,plank:T_,tube:P.zinc(),full:.85,seed:265})
+ loft(k,{x:-28,y,z:-82,yaw:.1,w:8.6,d:6,h:3.1,floor:T_,post:T_,front:[0xe9dcc0,0xd8c69c],shade:{c1:0xe9dcc0,c2:0xe9dcc0,rise:.8,wave:.12},seed:266,full:.7});onlookers(k,{x0:-30,x1:28,z:-64.6,y:0,full:.34});onlookers(k,{x0:-20,x1:12,z:-69.4,y,full:.3})
+ for(const [x,z,s] of [[33.5,-89,1.1],[-14,-94.2,.0]])if(s)marquee_(b,x,y,z,7*s,3,4.6*s,0xf1ead8,low)
+ lorries(land,m.site,low,[{make:'gooseneck',x:46,z:-86,yaw:.22,paint:0xe6e0d0,band:0x8a4a2a,open:true},{make:'trailer',x:-41,z:-86.5,yaw:-.4,paint:0x9aa3a0,band:0x3a6b52}]);herd(land,[...ride,{x:-31.6,y,z:-71.8,yaw:1.4,coat:.6,gait:'stand'},{x:11.2,y,z:-73,yaw:-1.9,coat:.25,gait:'stand'},{x:30.6,y,z:-75,yaw:-.7,coat:.85,gait:'stand'}]);k.person(-30.2,y,-71.2,false,-1.6);k.person(10,y,-72.4,false,1.2)
+}
 function build(m:Making){
  const {k,end}=begin(m,()=>1,2621),{b,r}=k,low=m.low,land=group(m.sc);land.name='The harbour';arch(land,low);shells(land,low);boats(land,low);towers(land,city(),{murk:1.8,k:1.9,lit:0,name:'City across the water'});outback(land,low)
  mound(land,strand({sand:0xc8824a,sand2:0xb36a3a,grass:0xc7a75c,grass2:0xdcc27c,cover:.52,rib:7}),{x0:49,x1:154,z0:-104,z1:80,nx:low?36:84,nz:low?60:120,h:land_,name:'Ochre paddock'})
@@ -134,6 +153,7 @@ function build(m:Making){
  b.slab(sand(),8,.35,-94,176,.9,3,'b',[1,0,0]);b.slab(sand(),8,-1.2,-95.4,176,3,.6,'b',[1,0,0]);for(const x of [-26,42]){b.slab(paint('timber',0x9b8468),x,.55,-108,5,.3,26);for(let i=0;i<6;i++)for(const s of [-2.2,2.2])b.pipe(paint('timber',0x5f4d3c),[[x+s,-2,-98-i*4.6],[x+s,1.7,-98-i*4.6]],.22,6)}
  for(let i=0;i<9;i++){const x=-56+i*16;b.turn(P.dark(),x,-91.6,[[.24,.7],[.2,1.2],[.09,1.4],[.07,5.6],[.12,5.7]],low?6:10);b.turn(paint('glass',0xf4efe0),x,-91.6,[[.05,5.7],[.3,5.9],[.34,6.3],[.05,6.7]],low?6:10)}
  for(const [x,c] of [[-49,0],[-43.6,1]] as number[][])tank(b,x,-74,3.2,2.5,3.8,[rust()[0],tin()[0],tin()[1]][c],low);for(let i=0,c=low?18:84;i<c;i++){const s=i%2;k.person(s?-52+112*r():51+3*r(),0,s?-65-3*r():-54+104*r(),false,s?(r()-.5)*.8:-PI/2+(r()-.5))}
+ harbourSide(k,land,m)
  const root=end();root.name='Paddock and harbour wall';return root
 }
 const gum=(x:number,z:number,h:number,i:number,w=.44)=>({kind:'olive' as const,x,z,h,w:h*w,yaw:i*2.1,tint:.95+.25*sin(i*3)**2,up:max(0,land_(x,z))})
@@ -141,5 +161,5 @@ export const sydney:Setting={
  roofs:{1:{build:stand,way:'white',open:shadeOf(shape),full:.84}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,70],halls:2,shops:2,lorries:6,cars:30,rows:[],cameras:[[51.8,68.5,0]]},
  land:{quay:-95.6,keep:(x,z)=>!(z<-60)&&!(x>46&&x<170&&z<84)&&!(x<-44&&x>-82&&abs(z)<70)&&!(z>112&&z<190&&abs(x-10)<110),
-  plants:[...[[-70,-84,21],[-60,-88,18],[-36,-86,20],[-52,-84,16],[-80,-74,23]].map(([x,z,h],i)=>gum(x,z,h,i)),...[[64,-68,20],[78,-44,22],[84,-26,21],[100,-34,24],[72,6,20],[86,14,23],[64,30,19],[80,40,22],[98,6,24],[106,-62,25],[112,-84,22],[96,-88,21],[120,-40,26],[68,52,20]].map(([x,z,h],i)=>gum(x,z,h,i+9))]}
+  plants:[...[[-70,-84,21],[-60,-88,18],[-36,-86,20],[-52,-84,16],[-80,-74,23],[-25.6,-93.4,15],[35.6,-92.6,19],[41,-94,14]].map(([x,z,h],i)=>gum(x,z,h,i)),...[[64,-68,20],[78,-44,22],[84,-26,21],[100,-34,24],[72,6,20],[86,14,23],[64,30,19],[80,40,22],[98,6,24],[106,-62,25],[112,-84,22],[96,-88,21],[120,-40,26],[68,52,20]].map(([x,z,h],i)=>gum(x,z,h,i+9))]}
 }

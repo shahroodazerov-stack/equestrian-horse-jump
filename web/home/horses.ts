@@ -26,7 +26,17 @@ function front(horse:T.SkinnedMesh){
  for(let i=0;i<all.count;i+=3){const a=all.getX(i),b=all.getX(i+1),c=all.getX(i+2);if(ok(a)&&ok(b)&&ok(c))keep.push(a,b,c)}
  g.setIndex(keep);g.setDrawRange(0,Infinity)
 }
-const dim=new T.Color(.46,.53,.60)
+// Inside the door it is dark. A hand before it the sky reaches them, and only a nose
+// that is stretched out over the yard ever has the sun on it.
+function inDoor(m:T.Material){
+ const before=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.onBeforeCompile=(s,r)=>{before.call(m,s,r)
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   {vec3 at_=cameraPosition-vViewPosition*mat3(viewMatrix);float out_=smoothstep(${(barn.x1-.50).toFixed(2)},${(barn.x1+1.05).toFixed(2)},at_.x),low_=1.-.30*smoothstep(1.85,2.4,at_.y);
+   outgoingLight*=mix(.05,.36,out_)*low_*vec3(.92,1.,1.09);}
+   #include <opaque_fragment>`)}
+ m.customProgramCacheKey=()=>key+'-door';m.needsUpdate=true
+}
 type Seat={horse:Loose,x:number,z:number,sill:number,seed:number,keen:number}
 export function doorHorses(root:T.Object3D,low:boolean){
  const seats:Seat[]=[]
@@ -42,7 +52,7 @@ export function doorHorses(root:T.Object3D,low:boolean){
   // They stand under the eave with a dark barn behind them. The shade of the roof
   // is not drawn on them, so their coats take it into account.
   const shaded=new Set<T.Material>();horse.root.traverse(q=>{if(q instanceof T.Mesh)for(const m of [q.material].flat())shaded.add(m)})
-  for(const m of shaded){const c=(m as T.MeshStandardMaterial).color;c?.multiply(dim)}
+  for(const m of shaded)if((m as T.MeshStandardMaterial).isMeshStandardMaterial)inDoor(m)
   horse.root.name='Horse at the door';root.add(horse.root)
   seats.push({horse,x:o.x,z:o.z,sill:o.sill,seed,keen:.3+.7*chance(i,8)})
  }
