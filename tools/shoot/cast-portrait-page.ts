@@ -1,6 +1,7 @@
 // The part of cast-portrait.mjs that runs in the page: one person of the story (tomek,
 // hanneke, philippa) in daylight, in the shade or in a hall, with the skies, the lamps and
-// the lens of the game. What stands behind is out of focus: a ring, a yard, a white tent.
+// the lens of the game. What stands behind is out of focus: with `plate` a real stop of the game,
+// photographed there and kept in plates/, without it a ring, a yard or a white tent made of boxes.
 import * as T from 'three'
 import {renderer} from '../../web/render'
 import {broadcast,tagSubject} from '../../web/broadcast'
@@ -22,6 +23,8 @@ export type Shot={who:Star,sky:string,back:string,// where the lens stands: bear
  lens:[number,number,number,number],aim?:[number,number],look?:Feel|'none',face?:Partial<Record<(typeof moodsOfFace)[number],number>>,
  turn?:number,nod?:number,// the head to the side and up, in degrees, over the pose
  gaze?:'lens'|[number,number,number],// what the eyes are on: the lens, or a point ahead, up and to the right of the head
+ plate?:{file:string,x:number,y?:number,h?:number,power?:number},// the middle of the part of it that is seen, its height, and how bright it is
+ expose?:number,// how much light the picture gets, 1 as in the game
  t?:number,open?:number,low?:boolean,pose?:string}
 function behind(kind:string,world:T.Scene,yaw:number,noise=(i:number)=>{const x=Math.sin(i*91.7)*437.5;return x-Math.floor(x)}){
  const at=new T.Group();at.rotation.y=yaw;world.add(at)
@@ -43,10 +46,11 @@ function behind(kind:string,world:T.Scene,yaw:number,noise=(i:number)=>{const x=
  }else if(kind==='hall'){ground(0xa78d66);for(let i=0;i<9;i++)put(4.6,1.0,.08,-20+i*5,0,24,[0x1f3d5c,0xe8e4d8,0x7c2430][i%3]);put(70,7,.4,0,1.2,30,0x14161c)}
  else ground(0x9c8c70)
 }
+const plates=new Map<string,T.Texture>()
 export async function open(W:number,H:number){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();await loadCrowdFigures()
  const picture=broadcast(r,true),cam=new T.PerspectiveCamera(20,W/H,.05,200)
- let key='',world=new T.Scene(),made:ReturnType<typeof figures>,soul=feel(schooling),sun:T.DirectionalLight|undefined
+ let key='',back:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>|undefined,world=new T.Scene(),made:ReturnType<typeof figures>,soul=feel(schooling),sun:T.DirectionalLight|undefined
  const yaw=.4,guest=(who:Star)=>({x:0,y:0,z:0,yaw,size:1,phase:.31,shade:1,sheet:'standing',cloth:0,mirror:false,tilt:0,packed:0,sky:1,job:who,figure:who}) as unknown as Guest
  const build=async(q:Shot)=>{
   world=new T.Scene();const l=skies[q.sky],el=l.sun[0]*rad,az=yaw+Math.PI/2-Math.PI/2-l.sun[1]*rad,axis=new T.Vector3(Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az))
@@ -61,11 +65,12 @@ export async function open(W:number,H:number){
    const rig=rigFor(c),p=plate(c,axis)!,total=rig.sun*axis.y+rig.sky,env=skyProbe(p,rig,axis,{ground:[.40,.325,.235],total,stands:()=>.10});world.environment=env;world.add(diffuseProbe(env,1));lamp(new T.Color(...rig.tint),rig.sun*(l.share??1),axis,true)
    world.userData.exposure=rig.exposure*(l.share?1.5:1);world.userData.ambient=rig.sky/Math.PI;const dome=new T.Mesh(new T.SphereGeometry(110,48,24),skyDome(p,axis,rig));dome.frustumCulled=false;world.add(dome)
   }
-  behind(q.back,world,yaw+Math.PI-q.lens[0]*rad)
+  if(!q.plate)behind(q.back,world,yaw+Math.PI-q.lens[0]*rad)
+  back=undefined;if(q.plate){let t=plates.get(q.plate.file);if(!t){t=await new T.TextureLoader().loadAsync('/tools/shoot/plates/'+q.plate.file+'.webp');t.colorSpace=T.SRGBColorSpace;plates.set(q.plate.file,t)}back=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:t.clone(),fog:false}));back.frustumCulled=false;world.add(back)}
   made=figures(world,guest(q.who),!!q.low)
  }
  return async(q:Shot,frames=5)=>{
-  const next=[q.who,q.sky,q.back,q.lens[0],q.low].join();if(next!==key){await build(q);key=next}
+  const next=[q.who,q.sky,q.back,q.lens[0],q.low,q.plate?.file].join();if(next!==key){await build(q);key=next}
   const s=new Float32Array(200);s[0]=120*(q.t??50);s[19]=-1;s[4]=0;const side=(q.turn??0)*rad;s[1]=90*Math.sin(yaw-side);s[2]=-90*Math.cos(yaw-side);told.of=()=>({events:[],version:22,at:()=>[0,0]});present({[q.who]:q.look==='none'?'rest':q.look??'rest'})
   const m=soul.read(s,Infinity);m.eyes=[100*Math.sin(yaw-side),100*Math.cos(yaw-side)] as never;made!.feel(s,m)
   const body=made!.mesh.userData.stars[0] as Body
@@ -73,6 +78,8 @@ export async function open(W:number,H:number){
   const [bear,up,far,fov]=q.lens,h=made!.head(),a=yaw-bear*rad,eye=new T.Vector3(h.x,h.y,h.z)
   // The eyes look a little beside the lens, or exactly at it.
   cam.position.set(eye.x+Math.sin(a)*far,eye.y+up,eye.z+Math.cos(a)*far);cam.fov=fov;const tall=2*far*Math.tan(fov/2*rad),aim=q.aim??[0,-.10];cam.up.set(0,1,0);cam.lookAt(eye.x,eye.y,eye.z);const right=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);cam.lookAt(eye.x+right.x*aim[0]*tall,eye.y+aim[1]*tall,eye.z+right.z*aim[0]*tall);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  world.userData.lit??=world.userData.exposure;world.userData.exposure=world.userData.lit*(q.expose??1)
+  if(back&&q.plate){const far_=60,tall_=2*far_*Math.tan(fov/2*rad)*1.04,h_=q.plate.h??.56,map=back.material.map!,w_=h_*(W/H)/(map.image.width/map.image.height);back.position.copy(cam.position).add(new T.Vector3(0,0,-far_).applyQuaternion(cam.quaternion));back.quaternion.copy(cam.quaternion);back.scale.set(tall_*W/H,tall_,1);map.repeat.set(w_,h_);map.offset.set(q.plate.x-w_/2,1-(q.plate.y??.54)-h_/2);map.needsUpdate=true;back.material.color.setScalar((q.plate.power??.9)/(q.expose??1))}
   if(q.face){const keep=[...body.face];moodsOfFace.forEach((k,i)=>{keep[i]=q.face![k]??(q.look==='none'?0:keep[i])});made!.hold(keep)}else made!.hold(undefined)
   const g=q.gaze??'lens',f=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)),to=g==='lens'?cam.position:new T.Vector3(eye.x+f.x*g[0]-f.z*g[2],eye.y+g[1],eye.z+f.z*g[0]+f.x*g[2]);made!.look(to.x,to.y,to.z)
   world.updateMatrixWorld();for(let i=0;i<frames;i++)picture(world,cam,{focus:cam.position.distanceTo(eye)-.03,aperture:q.open??.02,cut:i===0} as never)
