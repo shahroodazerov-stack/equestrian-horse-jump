@@ -44,8 +44,9 @@ function cutOut(seed:number){
  // Card under satin, a little round, its edge turned under.
  grid(7,48,2,(u,v)=>{const t=-u*2*PI,R=.0234*(1-v);return [R*Math.sin(t),R*Math.cos(t),.0232+.0034*Math.sqrt(Math.max(0,1-(1-v)**4))]},(_u,v)=>v<.04?.30:v<.16?.75:1,()=>0,(u,v)=>{const t=-u*2*PI,R=(1-v)*.49;return [.5+R*Math.sin(t),.3125*(.5-R*Math.cos(t))]})
  // The loop goes up behind the rings and over the pin.
- const line=new T.CatmullRomCurve3([V(-.010,.030,.006),V(-.011,.066,.006),V(-.0035,pinUp+.0022,.004),V(.0035,pinUp+.0022,.004),V(.011,.066,.006),V(.010,.030,.006)]),tube=new T.TubeGeometry(line,30,.00115,7),tp=tube.getAttribute('position'),first=pos.length/3
- for(let i=0;i<tp.count;i++){pos.push(tp.getX(i),tp.getY(i),tp.getZ(i));uv.push(0,0);kind.push(4);hang.push(0);tone.push(1)}for(const i of tube.getIndex()!.array)index.push(first+i);tube.dispose()
+ const line=new T.CatmullRomCurve3([V(-.010,.030,.006),V(-.011,.066,.006),V(-.0035,pinUp+.0022,.004),V(.0035,pinUp+.0022,.004),V(.011,.066,.006),V(.010,.030,.006)]),tube=new T.TubeGeometry(line,30,.00115,7),tp=tube.getAttribute('position'),tu=tube.getAttribute('uv'),first=pos.length/3
+ // Satin asks each place which way its threads run. A cord without a way of its own is black spots in the picture.
+ for(let i=0;i<tp.count;i++){pos.push(tp.getX(i),tp.getY(i),tp.getZ(i));uv.push(tu.getX(i)*4,tu.getY(i));kind.push(4);hang.push(0);tone.push(1)}for(const i of tube.getIndex()!.array)index.push(first+i);tube.dispose()
  const g=new T.InstancedBufferGeometry(),put=(k:string,a:number[],n:number)=>g.setAttribute(k,new T.BufferAttribute(new Float32Array(a),n))
  for(let i=0;i<pos.length;i++)pos[i]*=size
  put('position',pos,3);put('uv',uv,2);put('part',kind,1);put('hang',hang,1);put('tone',tone,1);g.setIndex(index);g.computeVertexNormals();return g
@@ -70,7 +71,7 @@ function cloths(map:T.Texture,time:{value:number}){
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    if(part_>1.5)roughnessFactor=part_<2.5?.62:part_<3.5?mix(.33,diffuseColor.b>diffuseColor.r?.62:.24,print_):.9;`)
    // The tail with the writing lies flat to the light, and gold is read on a deep colour.
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(part_>2.5&&part_<3.5)material.specularColor*=.30;\n if(part_>3.5)material.specularColor=vec3(0.);')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(part_>2.5&&part_<3.5)material.specularColor*=.30;\n if(part_>3.5)material.specularColor*=.10;')
  }
  m.customProgramCacheKey=()=>'yard-wall-satin'
  const deep=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
