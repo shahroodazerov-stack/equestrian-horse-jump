@@ -30,8 +30,11 @@ try{
  while(!(await ask('state'))?.seen)await new Promise(r=>setTimeout(r,500))
  say('the ring stands',JSON.stringify(await ask('state')))
  if((await ask('state')).still)await pic('still');else for(const t of shots){await ask('to',t);await ask('to',t);await pic('at-'+t)}
- // A key ends it, and the page of the start comes with the same ring.
- await p.keyboard.press('Space');await p.waitForSelector('.arrival',{state:'detached'});await p.waitForTimeout(400);await pic('9-after')
+ // A key, a click (END=click) or a button of the controller (END=pad) ends it, and the page
+ // of the start comes with the same ring.
+ const how=process.env.END||'key'
+ if(how==='click')await p.mouse.click(W/2,H/3);else if(how==='pad')await p.evaluate(()=>{const b=i=>({pressed:i===2,value:Number(i===2)}),pad={id:'pad',index:0,connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>b(i))};navigator.getGamepads=()=>[pad]});else await p.keyboard.press('Space')
+ await p.waitForSelector('.arrival',{state:'detached'});await p.waitForTimeout(400);await pic('9-after')
  const built=await p.evaluate(async()=>{const {app}=await import('/web/app/state.ts'),{begin}=await import('/web/app/ride/ride.ts'),was=app.view.scene;begin();return {same:was===app.view.scene,screen:app.screen,way:!!app.view.actor.way.follow}})
  say('the ride',JSON.stringify(built));if(!built.same||built.screen!=='riding')process.exitCode=1
  await p.waitForTimeout(1500);await pic('9-ride')

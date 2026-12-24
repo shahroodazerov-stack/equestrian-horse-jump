@@ -13,7 +13,7 @@ import {tr} from '../../../content/text'
 import {firstView} from '../../present'
 import {coreOf} from '../../riding-core'
 import {travel} from '../../travel'
-import {btn,ui} from '../../ui'
+import {announce,btn,ui} from '../../ui'
 import {on} from '../../app/actions'
 import {low,prepareRide,quality} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -51,6 +51,7 @@ export function arrival(career:Career|undefined,memory:Memory,done:()=>void):boo
  // The photograph of the place stays until the ring has been drawn behind it.
  ui.innerHTML=`<div class="arrival"><img class="ground" alt="" src="./venues/${scenery(a.course)}.webp">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
+ announce([a.city,a.name,a.days,a.says].join('. '))
  const w=now_
  travel(a.course).then(()=>{w.there=true},()=>{if(now_===w)end()})
  return true
