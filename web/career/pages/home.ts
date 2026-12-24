@@ -7,24 +7,16 @@ import {tries,type Skill} from '../../../content/exercises'
 import {lineTries,told} from '../../../content/home-line'
 import {dateOf,dates,places} from '../../../content/season-plan'
 import type {Outcome,Duel,Entry,Try,Waits} from '../home/weeks'
-import {sayTry} from '../home/say'
+import {gapOf,sayTry} from '../home/say'
 import type {FactOf} from '../facts'
 import type {Session} from '../training'
 import {money} from '../../show'
 import {metres} from '../../career'
 import {btn} from '../../ui'
-import '../home/home.css'
 
 const clean=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
 const day=[tr`Sunday`,tr`Monday`,tr`Tuesday`,tr`Wednesday`,tr`Thursday`,tr`Friday`,tr`Saturday`],month=[tr`Jan`,tr`Feb`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`Aug`,tr`Sept`,tr`Oct`,tr`Nov`,tr`Dec`]
 const on=(e:Entry)=>{const d=dateOf(e.week,e.day);return tr`${day[e.day]} ${d.day} ${month[d.month]}`}
-const seconds=(n:number)=>tr`${Math.abs(n).toFixed(2)} s`
-// From your side: how far in front of the guest, or behind.
-export function gapOf(f:{won?:0|1|2,mine?:[number,number],theirs?:[number,number]}):string{
- const [a,b]=[f.mine!,f.theirs!];if(a[0]>=99)return tr`Not home`
- const by=a[0]===b[0]?seconds(b[1]-a[1]):Math.abs(a[0]-b[0])===1?tr`1 fault`:tr`${Math.abs(a[0]-b[0])} faults`
- return f.won===2?tr`The same time`:f.won?tr`${by} ahead`:tr`${by} behind`
-}
 export type Strip={list:Entry[],next?:Entry,city:string,drill?:Session,k?:Skill,duel?:Duel,before?:[number,number],line?:Waits}
 export function strip(q:Strip):string{
  const cell=(e:Entry):[string,string,string]=>{
@@ -62,3 +54,5 @@ export function lineEnd(w:Waits,list:Try[]):Page{
 }
 // At the show, beside the plan of the course.
 export const lineKnown=(q:{name:string,strides:string,n:number,of:number})=>`<p class="linehome"><b>${tr`Ridden at home: ${q.name}`}</b> ${tr`${high(q.strides)}, ${q.n} of ${q.of} clear.`}</p>`
+// Beside the head to head at the shows, on the page of a rider.
+export const homeMet=(you:number,they:number)=>`<div class="fig"><span>${tr`At home`}</span><b>${you} : ${they}</b></div>`

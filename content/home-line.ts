@@ -8,7 +8,7 @@
 //   lineCourse(id)         the same out of a saved ride
 //
 // The id holds everything, so a ride out of a save finds its fences again:
-// way-3.gp3mh125x.6.9-115 is the line from gate 6 to gate 9 of that course of the
+// way-3-gp3mh125x-6-9-115 is the line from gate 6 to gate 9 of that course of the
 // venue 3, at 1.15 m.
 import {tr} from './text'
 import {courseAt} from './circuit'
@@ -30,7 +30,9 @@ export function lies(c:Course):Lie[]{
   if(!g.k||g.alt)return
   let j=from,best=Infinity
   for(let k=from;k<c.route.length;k++){const d=len(c.route[k],g.p);if(d<best){best=d;j=k}else if(best<1.5&&d>best+6)break}
-  from=j;out.push({i,g,j,at:at[j]})
+  // The points of the way are up to a metre apart, so the fence lies between two of them.
+  const next=c.route[Math.min(j+1,c.route.length-1)],prev=c.route[Math.max(0,j-1)],l=len(prev,next)||1,on=((g.p[0]-c.route[j][0])*(next[0]-prev[0])+(g.p[1]-c.route[j][1])*(next[1]-prev[1]))/l
+  from=j;out.push({i,g,j,at:at[j]+on})
  })
  laid.set(c,out);return out
 }
@@ -73,11 +75,11 @@ function soft(p:P[],a:P,da:P,b:P,db:P){
  for(let i=1;i<=n;i++){const t=i/n,q=t*t,r=q*t,h=[2*r-3*q+1,r-2*q+t,3*q-2*r,r-q];p.push([0,1].map(k=>h[0]*a[k]+h[1]*l*da[k]+h[2]*b[k]+h[3]*l*db[k]) as P)}
 }
 const built=new Map<string,Course|undefined>()
-export const lineId=(site:number,course:string,q:Line,tall:number)=>`way-${site}.${course}.${q.from}.${q.to}-${tall}`
+export const lineId=(site:number,course:string,q:Line,tall:number)=>`way-${site}-${course}-${q.from}-${q.to}-${tall}`
 export const lineRide=(site:number,course:string,q:Line,tall:number)=>lineCourse(lineId(site,course,q,tall))
 export function lineCourse(id:string):Course|undefined{
  if(built.has(id))return built.get(id)
- const m=/^way-(\d{1,2})\.([a-z0-9]{2,30})\.(\d{1,2})\.(\d{1,2})-(\d{2,3})$/.exec(id);let c:Course|undefined
+ const m=/^way-(\d{1,2})-([a-z0-9]{2,30})-(\d{1,2})-(\d{1,2})-(\d{2,3})$/.exec(id);let c:Course|undefined
  if(m)try{c=make(id,+m[1],m[2],+m[3],+m[4],+m[5])}catch{}
  built.set(id,c);return c
 }
@@ -119,7 +121,7 @@ export function told(c:Course,q:Line):{from:string,to:string,name:string,strides
   if(shape)say.push(shape)
  })
  const from=String(nums[0]),to=String(nums.at(-1))
- return {from,to,name:tr`${from} to ${to}`,strides:say.reduce((s,w,k)=>k?tr`${s}, then ${w}`:w,'')}
+ return {from,to,name:tr`${from} to ${to}`,strides:say.flatMap((w,k)=>w===say[k-1]?[]:[w===say[k+1]?tr`${w} twice`:w]).reduce((s,w,k)=>k?tr`${s}, then ${w}`:w,'')}
 }
 // Ground from fence to fence, for whoever compares two places.
 export const measuresOf=(c:Course,from:number,to:number)=>{const part=lies(c).filter(l=>l.i>=from&&l.i<=to);return part.slice(1).map((q,k)=>({way:ground(part[k],q),bend:angle(heading(q.g)-heading(part[k].g)),aside:(q.g.p[0]-part[k].g.p[0])*part[k].g.d[1]-(q.g.p[1]-part[k].g.p[1])*part[k].g.d[0]}))}

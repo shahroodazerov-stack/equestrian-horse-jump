@@ -87,8 +87,8 @@ export function asked(c:K.Career,m:Memory,p:Plan):Ring|undefined{
  // Whoever was beaten here tells the next one to bring a better horse, and the other way
  // round: the last five at home say how good the next guest should be. It changes who
  // comes and never how they ride.
- const aim=.5-.1*had.filter(f=>f.what==='guest').slice(-5).reduce((n,f)=>n*.8+(f.won===1?1:f.won===0?-1:0),0)
- const far=(q:Rider)=>Math.abs((known.get(q.id)??0)-aim),q=free.map(q=>({q,z:far(q)-(q.cast?.14:0)+.1*r()})).sort((a,b)=>a.z-b.z||a.q.id-b.q.id)[0]?.q;if(!q||far(q)>.45)return
+ const aim=.5-.13*had.filter(f=>f.what==='guest').slice(-5).reduce((n,f)=>n*.8+(f.won===1?1:f.won===0?-1:0),0)
+ const far=(q:Rider)=>Math.abs((known.get(q.id)??0)-aim),q=free.map(q=>({q,z:far(q)-(q.cast?.11:0)+.1*r()})).sort((a,b)=>a.z-b.z||a.q.id-b.q.id)[0]?.q;if(!q||far(q)>.45)return
  return {k:'ring',what:'asked',at,who:q.id,horse:q.h[0][0]}
 }
 export type Duel={course:Course,h:K.Horse,fatigue:number,who:Rider,mount:Mount,horse:string,stake:'entry'|'poles',sum:number,city:string,
@@ -109,7 +109,7 @@ export function duelOf(c:K.Career,m:Memory,p:Plan,again=false):Duel|undefined{
 }
 // The rules of the career know the rings of the shows. Ours is smaller and all turns, and
 // there everybody loses a little, and some of what separates riders at a show is gone. Set against the scripted riders on these courses by tools/career/weeks.ts.
-const small=(len:number,plan:number,t:number)=>{const quick=len/6.61;return (quick*1.022+.8*(t-quick))*(plan===3?1.012:1)}
+const small=(len:number,plan:number,t:number)=>{const quick=len/6.61;return (quick*1.023+.65*(t-quick))*(plan===3?1.012:1)}
 const tallAt=(n:number,low:number,high:number)=>Math.min(high,Math.max(low,Math.round(n/5)*5))
 const tiredness=(h:K.Horse)=>strain(Math.max(0,Math.min(.85,(100-h.fresh)*.008)))
 const entryOf=(y:Career.State,h:K.Horse)=>({mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name})

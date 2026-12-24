@@ -21,7 +21,8 @@ import {measured} from '../riding'
 export type Want={faults:number,time:number,status:number,from?:number}
 export type Look=Course['entry']
 // `near` is how far the time may be off where no sheet says it: the guest in your own ring
-// has ridden what is seen there, see ../home/guest.ts.
+// has ridden what is seen there, see ../home/guest.ts. Then a rail that would not fall in
+// half of the tries has stayed up.
 export type More={core:WebAssembly.Module,version?:number,ground?:Ground,near?:number}
 // `stretch` is what the clock of the ride has to be taken times to end on the sheet.
 export type Found={ride:Ride,stretch:number,tries:number}
@@ -48,7 +49,7 @@ export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:numbe
  if(want.status||!(want.time>0))return
  const r=dice('watch',seed,course.id),version=more.version??measured,who=saddle(version),c:Course=look?{...course,entry:look}:course,way=walk(course),len=want.from===undefined?course.len:way.at[way.at.length-1]-way.stops[want.from].at
  const goal=len/want.time,gates=course.g.flatMap((g,i)=>g.k===1&&!g.alt?[i]:[]),rails=Math.floor(want.faults/4)
- let best:Found|undefined,off=0,n=0,sum=0;yield
+ let best:Found|undefined,clean:Found|undefined,off=0,n=0,sum=0;yield
  for(let k=0;k<tries;k++){
   // The first tries ride as planned. Later ones look a little to both sides.
   const fast=Math.min(2,Math.max(-1.2,(goal-quiet-off)/answers+(k<2?0:.09*(r()-.5)*Math.min(4,k/4))))
@@ -63,12 +64,16 @@ export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:numbe
   yield;if(!run.finished)continue
   const ride=run.finish(0),time=timeOf(ride,want.from);if(ride.result.status!==1)continue;yield
   sum+=len/time-answers*fast;off=sum/++n-quiet
-  if(Math.abs(ride.result.score-want.faults)>.01)continue
   const stretch=want.time/time
+  if(Math.abs(ride.result.score-want.faults)>.01){
+   if(more.near&&ride.result.score<want.faults&&Math.abs(stretch-1)<=more.near&&(!clean||Math.abs(stretch-1)<Math.abs(clean.stretch-1)))clean={ride,stretch,tries:k+1}
+   if(clean&&!best&&k>=tries/2)break
+   continue
+  }
   if(Math.abs(stretch-1)<=(more.near??most)&&(!best||Math.abs(stretch-1)<Math.abs(best.stretch-1)))best={ride,stretch,tries:k+1}
   if(best&&Math.abs(best.stretch-1)<=(more.near?most:enough))break
  }
- return best
+ return best??clean
 }
 export function find(course:Course,want:Want,mount:Mount,look:Look,seed:number|string,tries:number,more:More):Found|undefined{
  const s=search(course,want,mount,look,seed,tries,more)

@@ -12,10 +12,11 @@ import type {Desk} from '../desk'
 import type {Memory} from '../facts'
 import type {Plan} from '../plan'
 import type {Session} from '../training'
-import {duelEnd,lineEnd,lineKnown,strip} from '../pages/home'
+import {duelEnd,homeMet,lineEnd,lineKnown,strip} from '../pages/home'
 import {comes,goes,prepare,type Guest} from './guest'
 import {atHomeWith,knownLine,type Duel,type Entry,type Outcome,type Try,type Waits} from './weeks'
 import './plate'
+import './home.css'
 
 export type Uses={life():K.Career,memory():Memory,plan():Plan,desk():Desk,drill():{q:Session,h:number}|undefined,flag(team:string):string,time(t:number):string
  ride(c:Course,look:number,fatigue:number):void}
@@ -52,6 +53,8 @@ export function atHome(u:Uses){
    const y=u.life().state!;return now.k==='guest'?duelEnd(now.d,now.out as Outcome,{name:y.name,team:y.team},u.flag,u.time):lineEnd(now.w,now.out as Try[])
   },
   target:()=>now?.k==='guest'&&!now.out?now.g.time:undefined,
+  // In the head to head of the rankings: how often each of you was ahead at home.
+  met(id:number):string{const [a,b]=atHomeWith(u.memory(),id);return a+b?homeMet(a,b):''},
   leave(){now=undefined;goes()},
   // On the page before the start: this course has a line that you know.
   known(there:Course):string{const f=knownLine(u.life(),u.memory(),there);if(!f)return '';const t=told(there,{from:f.from!,to:f.to!});return lineKnown({...t,n:f.n!,of:f.of!})}

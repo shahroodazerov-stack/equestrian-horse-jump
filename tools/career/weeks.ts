@@ -33,7 +33,7 @@ for(const level of (only?[only]:['weak','fair','strong'] as Level[])){
    const all=ks.length-1;if(all===1)n.one++;if(all===2)n.two++;if(all===3)n.three++
    const day=(h:K.Horse,fatigue:number)=>({version:measured,mount:K.bodyOf(y,h),fatigue})
    if(ks.includes('guest')){
-    const d=duelOf(c,m,p)!,f=find(d.course,{...d.want,status:0},mountOf(d.mount),undefined,d.seed,16,{core:coreAt(measured),version:measured,near:.05}),his=f?{faults:f.ride.result.score,time:f.ride.result.time}:d.want
+    const d=duelOf(c,m,p)!,f=find(d.course,{...d.want,status:0},mountOf(d.mount),undefined,d.seed,16,{core:coreAt(measured),version:measured,near:.08}),his=f?{faults:f.ride.result.score,time:f.ride.result.time}:d.want
     found.push(+!!f);names.set(d.who.cast??'neighbour',(names.get(d.who.cast??'neighbour')??0)+1)
     // He rides at one of the two higher speeds of balance.ts, by turns. All four are looked at.
     const ways=hurry.map((fast,k)=>ridden(d.course,day(d.h,d.fatigue),who[level],{seed:seed*100+last+k,fast})),pick=(seed+last)%2?2:3

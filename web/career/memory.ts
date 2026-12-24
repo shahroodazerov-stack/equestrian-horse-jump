@@ -145,6 +145,7 @@ const bad=(r:Round)=>!!r.stops?.length||r.faults>8
 const parted=(m:Memory,f:Trade)=>f.what==='sold'&&!m.horses[f.h]?.owner
 const liked=(m:Memory,f:Trade)=>parted(m,f)&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
 const words=(m:Memory,to:Who,how:'kept'|'broke')=>all(m,'kept','broke').filter(k=>k.k===how&&all(m,'vow').some(v=>v.id===k.vow&&v.to===to&&['under','few','last'].includes(v.what)))
+const athome=(m:Memory,who:Rider,won:0|1)=>all(m,'ring').filter(f=>f.what==='guest'&&f.won===won&&f.who===m.ids[who])
 const rules:Rule[]=[
  {who:'hanneke',why:'rested',n:1.4,find:m=>all(m,'home').filter(f=>f.rested?.length&&f.open)},
  {who:'hanneke',why:'retired',n:1.6,find:m=>rounds(m).filter(r=>r.end===Ends.Retired&&(bad(r)||r.faults>3))},
@@ -172,6 +173,10 @@ const rules:Rule[]=[
  {who:'luana',why:'ahead',n:.5,half:3,find:m=>meetings(m,'luana').filter(q=>q.ahead<0).map(q=>q.fact)},
  {who:'luana',why:'taken',n:-6,half:60,find:m=>trades(m).filter(f=>f.what==='bought'&&f.from==='luana')},
  {who:'valentin',why:'beaten',n:.8,find:m=>meetings(m,'valentin').filter(q=>q.ahead>0).map(q=>q.fact)},
+ // A jump-off in your own ring counts for a bit less than one at a show.
+ {who:'luana',why:'home',n:-.6,half:3,find:m=>athome(m,'luana',1)},
+ {who:'luana',why:'homewon',n:.8,half:3,find:m=>athome(m,'luana',0)},
+ {who:'valentin',why:'home',n:.6,find:m=>athome(m,'valentin',1)},
  {who:'valentin',why:'refused',n:1.6,find:m=>trades(m).filter(f=>f.what==='refused'&&f.to==='valentin')},
  {who:'valentin',why:'hidden',n:-4,find:m=>trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&fears(m,f.h).some(q=>q.stops.length>1&&!q.healed)&&!said(m,'question',0).some(q=>q.h===f.h))}
 ]

@@ -24,7 +24,7 @@ export type Guest={course:Course,time:number,faults:number,
  ride?:Ride}
 type Work={key:string,guest:Guest,done:boolean,then?:(g:Guest)=>void,stop?:()=>void}
 // So many rides are tried. One takes about a fifteenth of a second.
-const rides=16,near=.05
+const rides=16,near=.08
 let work:Work|undefined,riding:Guest|undefined
 const keyOf=(d:Duel)=>d.seed+'/'+d.want.faults+'/'+d.want.time+'/'+d.horse
 const cents=(n:number)=>Math.round(n*100)/100
