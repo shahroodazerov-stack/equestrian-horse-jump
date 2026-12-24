@@ -187,7 +187,7 @@ details p{margin-bottom:.6em}
 .cities h4{padding:.9rem var(--in) .2rem;color:var(--soft);font-weight:560;font-stretch:100%;font-size:.94rem}
 .cities h4:first-child{padding-top:0}
 .cities button{position:relative;display:grid;grid-template-columns:1.5rem 6.2rem minmax(0,1fr) 2.7rem;align-items:center;gap:0 .65rem;width:100%;height:1.72rem;padding:0 .9rem 0 var(--in);white-space:nowrap}
-.cities button[data-act^=land]{grid-template-columns:1.5rem minmax(0,1.9fr) minmax(0,1fr) 3.4rem}
+.cities button[data-act^=land]{grid-template-columns:1.5rem minmax(0,1fr) 3.4rem}
 .cities button:before{content:'';position:absolute;inset:auto var(--in) 0;border-bottom:1px solid var(--line)}
 .cities button[aria-pressed=true]:before{border-bottom:.14rem solid var(--white)}
 .cities img{width:1.5rem;height:1rem;object-fit:cover}
@@ -365,7 +365,8 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  .panel,.home{--flap:100%!important;align-items:flex-end}
  .sheet{width:100%;height:auto;max-height:86vh;padding:1.6rem var(--edge) 1.6vh;gap:1.1rem}
  .wide .sheet{height:86vh}
- .panel .ground,#ui[data-page] .panel .ground{left:0;width:100%;height:34vh}
+ .panel .ground,#ui[data-page] .panel .ground{left:0;width:100%;height:34vh;object-position:calc(100%*var(--hx,.5)) 50%}
+ .home .ground{object-position:calc(100%*var(--hx,.5)) 50%}
  @keyframes page-in{from{transform:translateY(12%)}}
  #load:before{inset:auto 0 0;width:auto;height:9rem}
  #load{justify-content:flex-end;padding-bottom:3rem}
@@ -373,7 +374,7 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  .event .card:has(.minimap){position:static;width:min(100%,24rem);margin:1.4rem auto .6rem}
  .wide .ground.ground,.panel:has(.event) .ground.ground{height:17vh!important;object-position:50% 62%!important}
  .arrive .sheet>.body{display:flex;flex-direction:column;overflow:auto;gap:1.4rem;padding-bottom:1.2rem}
- .arrive .stop{overflow:visible;order:-1}
+ .arrive .stop{flex:none;overflow:visible;order:-1}
  .arrive .season,.arrive .cities{flex:none;overflow:visible}
  .panel:has(.event) .actions{flex-wrap:wrap}
  .leaders :is(td,th):nth-child(3){display:none}
@@ -409,6 +410,8 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  .hud{font-size:calc(.82rem*var(--hud,1))}
  .arrive{--flap:min(60rem,80vw)}
  .stop{gap:.5rem}.stop h3{font-size:1.7rem}
- .classes button{min-height:2.1rem}
+ .classes button{min-height:1.9rem}
+ .classes b{white-space:nowrap}
+ .stop .primary{position:sticky;bottom:0;z-index:2;flex:none;width:calc(100% + 2*var(--in));min-height:2.3rem;background:var(--page)}
 }
 #about:not(:has(p)){display:none}

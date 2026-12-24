@@ -22,6 +22,7 @@ h1,h2,h3,h4,p{margin:0}
 h1,h2{font-size:2.7rem;font-weight:800;font-stretch:78%;line-height:1}
 h3{font-size:1.25rem;font-weight:700;font-stretch:82%;line-height:1.2}
 h4{font-size:1.05rem;font-weight:700;font-stretch:82%}
+cite{font-style:normal}
 p{line-height:1.42;color:var(--soft);max-width:60ch}
 small{font-size:.94em}
 /* The board is the cursor. One stands on every page, on the control that a press
