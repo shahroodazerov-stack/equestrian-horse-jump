@@ -74,8 +74,9 @@ struct State{
  // What there was to feel before he stopped or ran past: strides since his first doubt (-1 without
  // one) and how far from the fence that was, whether he wavers under the rider now, 0 to 1, and
  // what he doubts, order of Cause.
- float since,from,wavers,doubts; //175
- float spare[13]; //179
+ float dressage[7]; //175, empty here: version 28 has its states there
+ float since,from,wavers,doubts; //182
+ float spare[6]; //186
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{

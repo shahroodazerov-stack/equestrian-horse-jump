@@ -120,8 +120,9 @@ export class Rider{
   // At a gallop he looks a second ahead and rides there, and what pulls him off his line all the
   // time he learns to lean against.
   if(this.c.mode===2&&!this.way){
-   this.leans=clip(this.leans-.10*clip(beside,-1,1)/120,-.22,.22)
-   const d=Math.max(5,((this.idea.gather>.3?.75:1.05)+2.6*Math.max(0,this.skill.react-.12))*v),p=ahead(path,k,d),q=ahead(path,k,d+1),dir=Math.atan2(q[0]-p[0],q[1]-p[1]),x=p[0]+off*Math.cos(dir)-u,y=p[1]-off*Math.sin(dir)-w
+   const straight=Math.abs(bend)<.05,most=.24-.62*Math.max(0,this.skill.react-.12)
+   this.leans=clip(straight?this.leans-.10*clip(beside,-1,1)/120:this.leans*(1-1.5/120),-most,most)
+   const d=Math.max(5,((this.idea.gather>.3?.75:1.05)+3*Math.max(0,this.skill.react-.12))*v),p=ahead(path,k,d),q=ahead(path,k,d+1),dir=Math.atan2(q[0]-p[0],q[1]-p[1]),x=p[0]+off*Math.cos(dir)-u,y=p[1]-off*Math.sin(dir)-w
    return clip(2*Math.sin(clip(angle(Math.atan2(x,y)-yaw),-1.5,1.5))/Math.max(d,Math.hypot(x,y))*v+this.leans,-1.1,1.1)
   }
   return clip(v*bend+1.5*angle(here-yaw)-.30*v/5*clip(beside,-1.6,1.6),-1.1,1.1)
@@ -180,7 +181,7 @@ export class Rider{
    this.soon=this.pace+clip(this.trend*.6,-.8,.8)
    if(tick-this.decided>=skill.think*60){this.decided=tick;this.think(s,o,q)}
    const path=this.way?.path??w.path
-   this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift)
+   this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift*(c.mode===2?clip(Math.abs(q.at-w.at[this.j])/30,.4):1))
    this.man.ride(s,m,this.idea,this.soon)
    // Longer reins once he is under way: more ground in every stride, and less of the horse in the turns.
    // Who has been told five strides or seven sets them on the way to the line, the long ones when
