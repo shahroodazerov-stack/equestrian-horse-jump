@@ -5,6 +5,7 @@ import {trails} from '../content/country'
 import {Course,intro} from '../content/courses'
 import {linked,singles} from '../content/field'
 import {checkedMount,type Mount} from '../content/horse'
+import {checkedDays,type Days} from '../content/today'
 import {formerly,lessons} from '../content/lessons'
 import {nations} from '../content/people'
 import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events'
@@ -23,7 +24,7 @@ export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,sta
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
-export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
+export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
 const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...trails]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
@@ -138,8 +139,8 @@ export function checked(x:Disk){
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- const yard=checkedYard(x.yard,flags)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ const yard=checkedYard(x.yard,flags),days=checkedDays(x.days)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 let db:IDBDatabase|undefined
 export async function openVault(){

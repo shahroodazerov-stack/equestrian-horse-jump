@@ -38,6 +38,7 @@ import {rideAway} from '../../show/away'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
 import {finish,televised,verdict} from '../../interface/finish'
+import {counting,todayDone} from '../../interface/today-page'
 import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
 import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page'
@@ -100,7 +101,7 @@ export function pause(reason=''){
  const d=app.run.judge,fence=fenceRow()
  panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,time(app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${fence?row(fence.act,fence.name,''):''}${app.course.entry?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()?row('retire',tr`Retire`,''):''}${app.course.entry?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
+ <div class="list">${fence?row(fence.act,fence.name,''):''}${app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()?row('retire',tr`Retire`,''):''}${app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
@@ -175,6 +176,7 @@ export function endRide(retired=false){
  if(app.round){advance(app.round,r,app.run.s[12]);app.disk.session=app.round}
  if(app.course.entry)career.finished(app.lastResult,app.course,app.run.s[12]).forEach(earn)
  app.outcome=app.course.circuit&&!app.course.entry?classResult(r):undefined
+ if(app.outcome)todayDone(app.outcome,r)
  if(app.outcome&&!app.outcome.waiting&&twoRounds(app.outcome.class)){
   if(app.outcome.place===1)earn('grandprix')
   if(app.outcome.class!==app.course&&r.status===1&&!r.score)earn('jumpoff')
@@ -248,6 +250,7 @@ on('again*',tick=>{const ride=app.screen==='replay'?app.run.rec:app.lastResult;i
 on('pause lost',(_,a)=>pause(a==='lost'?tr`Controller disconnected. Continue on the keyboard or reconnect.`:''))
 on('retry',(_,a)=>{
  if(app.course.entry){notify(tr`A round of the career cannot be ridden again.`);return}
+ if(counting()){notify(tr`The class of the day is ridden once. After that, as often as you like.`,3);return}
  // Only a championship round is worth a question.
  if(app.screen==='results'){if(!app.round&&!app.outcome?.waiting)begin(true)}
  else if(app.rehearsal||!app.round)begin(true)
@@ -258,7 +261,7 @@ on('leave',(_,a)=>{
  if(!app.round&&!app.course.entry&&app.run.s[26]<20)goHome()
  else confirmation('leave',tr`Leave the arena?`,tr`This attempt is discarded.`,'home',tr`Leave`)
 })
-on('retire',()=>confirmation('retire',tr`Retire?`,app.course.entry?tr`The round counts as retired. You keep your other results.`:app.round?tr`This ends the championship.`:tr`The round ends here.`,'retired',tr`Retire`))
+on('retire',()=>confirmation('retire',tr`Retire?`,app.course.entry?tr`The round counts as retired. You keep your other results.`:counting()?tr`The round counts as retired. You can ride the class again for practice.`:app.round?tr`This ends the championship.`:tr`The round ends here.`,'retired',tr`Retire`))
 on('retired',()=>endRide(true))
 on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();notify(app.run.follow?tr`Following the line`:tr`You have the reins`)})
 on('omit',()=>{resume();input.queue|=128})

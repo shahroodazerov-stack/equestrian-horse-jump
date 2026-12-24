@@ -16,6 +16,7 @@ import {onScreen,screenOf} from '../app/screens'
 import {app} from '../app/state'
 import {announce,btn,filesLink,panel,ui} from '../ui'
 import {counted,tr} from '../../content/text'
+import {todayLine} from './today-page'
 import './front.css'
 import './plate'
 type Line={act:string,name:string,fact?:string}
@@ -40,7 +41,7 @@ function now():Line{
 // With a season and a championship both begun, both are worth a line.
 const both=()=>riding()&&!!resumable()
 export function front(){
- const lines=fresh()?[{act:'lesson',name:tr`Ride`}]:[season(),both()?{act:'resume',name:tr`Continue the championship`,fact:resumable()}:now(),{act:'else',name:tr`Everything else`,fact:tr`Shows, championships, training, stable`}]
+ const lines=fresh()?[{act:'lesson',name:tr`Ride`}]:[season(),both()?{act:'resume',name:tr`Continue the championship`,fact:resumable()}:now(),...(nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)?[todayLine()]:[]),{act:'else',name:tr`Everything else`,fact:tr`Shows, championships, training, stable`}]
  ui.innerHTML=`<div class="cover home${fresh()?' firsthour':''}"><section class="sheet"><h1 class="foil">The Last Stride</h1><nav class="mainnav" aria-label="${tr`Main menu`}">${lines.map(line).join('')}</nav><div class="foot">${small('settings',tr`Settings`)}${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></section></div>`
  announce(tr`The Last Stride. Main menu.`)
  relabelPage()
@@ -53,7 +54,7 @@ function hub(){
  const picture=(act:string,src:string,name:string,note:string)=>`<button class="framed" data-act="${act}"><img alt="" src="./venues/${src}.webp"><b>${name}</b><small>${note}</small></button>`
  const extra=both()?line(now()):riding()||!resumable()?'':line({act:'career',name:tr`Start a career`,fact:tr`Your own horse and your first season`})
  panel(tr`Everything else`,'',`<div class="wall">${picture('circuit',String(app.site),tr`Grand Prix`,tr`${counted(stops.length,'venue')}, four classes at each`)}${picture('comp','night',tr`Championships`,tr`Jumping, dressage, eventing`)}${picture('trails','land-'+wild.id,tr`Cross-country`,tr`${counted(trails.length,'landscape')}, solid fences`)}</div>
- <div class="athome">${line({act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`})}${line({act:'train',name:tr`Training`,fact:tr`Lessons, single fences`})}${line({act:'archive',name:tr`Replays`,fact:tr`Your last eight rounds`})}${extra}</div>`,
+ <div class="athome">${line(todayLine(true))}${line({act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`})}${line({act:'train',name:tr`Training`,fact:tr`Lessons, single fences`})}${line({act:'archive',name:tr`Replays`,fact:tr`Your last eight rounds`})}${extra}</div>`,
  btn('settings',tr`Settings`)+(window.desktop?btn('quit',tr`Quit`):''),false,tr`Back`,'','hub')
  ui.querySelector('[data-act=circuit]')!.setAttribute('data-first','')
  relabelPage()

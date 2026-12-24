@@ -18,7 +18,7 @@ import {app} from '../state'
 import {pick} from './brief'
 // The horse behind the first page. He stays on the pages that lie over him and
 // is led away before anything else needs the canvas.
-const barn=barnFront(),over=['home','else','settings','aids','level','comp','circuit','train','field','archive','career','found']
+const barn=barnFront(),over=['home','else','settings','aids','level','comp','circuit','train','field','archive','career','found','today']
 new MutationObserver(()=>{if(!barn.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))barn.page();else barn.close()}).observe(ui,{childList:true})
 let warm=false
 export function goHome(){

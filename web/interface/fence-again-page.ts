@@ -17,6 +17,7 @@ import {carried} from '../stride'
 import {announce} from '../ui'
 import type {Ride} from '../vault'
 import {FenceLoop} from './fence-again'
+import {counting} from './today-page'
 import {round} from './verdict'
 import './fence-again.css'
 type Held={run:Run,steps:number[],streak:number,target:typeof app.target,ghost:typeof app.ghost,cam:number}
@@ -29,7 +30,7 @@ export const quick=()=>fencing()?breath:0
 export const fencing=()=>!!loop&&app.run===loop.run
 // Lessons send him back by themselves, and what counts against others is not
 // practised in the middle of it. Afterwards it may be, except in the career.
-const allowed=(c=app.course)=>app.lessonAt<0&&!app.round&&!c.entry&&c.mode!==1
+const allowed=(c=app.course)=>app.lessonAt<0&&!app.round&&!c.entry&&c.mode!==1&&!counting()
 export const mayFence=(ride:Ride)=>allowed(ride.c)&&ride.steps.length>0
 export function rideFence(ride:Ride,n:number,live=false){
  if(!mayFence(ride)||!round(ride)[n])return

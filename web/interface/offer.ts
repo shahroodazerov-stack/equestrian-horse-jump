@@ -13,6 +13,7 @@ import {begin} from '../app/ride/ride'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
 import {mayFence} from './fence-again-page'
+import {todayJumpOff,todayWords} from './today-page'
 export type Offer={text:string,act:string,again?:boolean,go?:()=>void}
 let ready:Offer|undefined
 // One fence again, by the number of its jump in the round, see fence-again.ts.
@@ -51,7 +52,9 @@ export function offer(s:State):Offer{
   if(q?.reason==='Championship complete')return {act:'salute',text:tr`Closing salute`}
   if(q&&!q.ended)return {act:'offer',text:tr`Ride the next round`,go:()=>{action('resume');begin()}}
   if(q)return {act:'comp',text:tr`Championships`}
-  if(out?.waiting)return {act:'offer',text:tr`Ride the jump-off`,go:()=>enter(twin(coursesAt(c.circuit!.site)[1],c.circuit!.site,c),app.grandPrix)}
+  if(out?.waiting)return {act:'offer',text:tr`Ride the jump-off`,go:()=>{if(!todayJumpOff())enter(twin(coursesAt(c.circuit!.site)[1],c.circuit!.site,c),app.grandPrix)}}
+  // The class of the day has been ridden: to the sheet of the month.
+  if(todayWords()?.counted)return {act:'today',text:tr`On to the month`}
   if(c.circuit&&out){
    const track=Math.max(0,coursesAt(c.circuit.site).findIndex(k=>k.id===out.class.id)),timed=challenge(c)
    if(timed)return !s.clear?repeat():s.time<=goldTime(c,app.horse)?further(c,track):{act:'start',text:tr`Again, ${(s.time-goldTime(c,app.horse)).toFixed(2)} s to gold`,again:true}

@@ -27,6 +27,7 @@ import {account,type Account,type Jump,type Section} from './account'
 import {another,offer,practised} from './offer'
 import {fenced,mayFence} from './fence-again-page'
 import {plan,type Fell} from './plan'
+import {todayWords} from './today-page'
 import {cm,perMinute,speak,trainer,type Said} from './trainer'
 import {near,phrase,words as called} from './verdict'
 import {counted,say,tr} from '../../content/text'
@@ -133,7 +134,7 @@ export function report(){
  if(fresh){whole=kept.open&&rounds>=3;part=0}
  const headline=r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
- const said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
+ const day=todayWords(),said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{name:fault.fence,n:a.jumps.indexOf(fault)}}:{})})
  // After the first course: how strong the others should be, and why.
  const first=own||session||q.filed?undefined:levelOffer(a,ride,lesson)
@@ -147,13 +148,13 @@ export function report(){
  part=Math.min(part,Math.max(0,parts.length-1))
  const speech=said?`<blockquote>${first?.said??said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
  const practice=again?.text?`<p class="noteline">${again.text}</p>`:''
- const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${practice}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
+ const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${practice}${day?.next?`<p class="noteline">${day.next}</p>`:''}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
  // Out of the archive the way back leads there, also after a replay.
  const filed=!!q.filed;if(filed)app.backPage='archive'
  const leave=c.entry?'':btn(filed?'back':'home',`<i>${legend.back}</i>${filed?tr`Replays`:tr`Main menu`}`,'crumb')
  const small=(through?btn(next!.act,next!.text,'link'):'')+(more?btn(more,tr`Ride again`,'link'):'')+(parts.length?btn('whole',whole?tr`Less`:tr`The whole report`,'link'):'')+(ride.steps.length?btn('last',tr`Replay`,'link'):'')+(app.rehearsal&&c.mode===2&&!own?btn('practicebrief',tr`Practice options`,'link'):'')+(c.circuit&&!own?btn('circuit',tr`Choose a class`,'link'):'')
  const offered=own?own.actions:`<button class="primary" data-act="${through?another({text:'',act:''})||'start':first?.act??next!.act}" data-first>${through?tr`Ride the whole round`:first?.button??next!.text}</button>`
- const top=`<header><div><h2>${headline}</h2><p class="kicker">${practised(ride)?tr`Practice.`+' ':''}${where}. ${who}.</p></div>`
+ const top=`<header><div><h2>${headline}</h2><p class="kicker">${practised(ride)?tr`Practice.`+' ':day?day.kind+' ':''}${where}. ${who}.</p></div>`
  ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
  announce([headline,where,said?.text].filter(Boolean).join('. '))
  point();unroll();cover=(ui.querySelector('.report .sheet')?.getBoundingClientRect().right??0)/innerWidth

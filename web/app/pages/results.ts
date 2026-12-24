@@ -6,6 +6,7 @@ import {challenge,goldTime} from '../../../content/pace'
 import {awards} from '../../awards'
 import {lessonTitle} from '../../coach'
 import {strength} from '../../interface/level-page'
+import {todayField} from '../../interface/today-page'
 import {convert} from '../../competition'
 import {splitSheet} from '../../field'
 import {reduceSheet} from '../../judging'
@@ -27,7 +28,11 @@ import {career} from './career'
 import {finalRank,standings} from './championships'
 const season=()=>app.disk.career?.season??1
 const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour)
-export const rivals=()=>app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined,strength())
+export const rivals=()=>{
+ // The class of the day has a field of its own, drawn from its date.
+ const day=todayField();if(day)return field(day.day.course,app.horse,day.day.n,day.day.off,day.level)
+ return app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined,strength())
+}
 export function classResult(r:{status:number,score:number,time:number}):Outcome{
  const p=entrant(),done=r.status===1
  let me:Line={name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,you:true}
@@ -41,7 +46,7 @@ export function classResult(r:{status:number,score:number,time:number}):Outcome{
  if(of!==app.course){me={...app.grandPrix!.line,off:{faults:done?r.score:99,time:r.time}};app.grandPrix=undefined}
  rows.push(me)
  const place=me.out?0:placed(rows),career=app.disk.career??={season:1,cash:0,places:{}},old=career.places[of.id]
- if(place&&(!old||place<old))career.places[of.id]=place
+ if(place&&!todayField()&&(!old||place<old))career.places[of.id]=place
  return {rows,place,waiting:false,class:of}
 }
 export function fieldReport(ride:Ride){
