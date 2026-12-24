@@ -80,10 +80,11 @@ export const keep=.09
 // In the order in which they are paid. Wages first, whatever happens. `built` is
 // what the yard has cost so far, `own` is true once it has been bought. Of
 // `all` horses in the yard only `horses` are yours. The others give Tomek work,
-// but their owner pays for the rest.
-export function bills(week:number,horses:number,all=horses,built=0,own=false):Bill[]{
+// but their owner pays for the rest. `second` is the second groom, who is there anyway
+// from six horses on.
+export function bills(week:number,horses:number,all=horses,built=0,own=false,second=false):Bill[]{
  return [
-  {what:'wages',sum:wage(all)},{what:'feed',sum:v('feed')*horses},
+  {what:'wages',sum:wage(all)+(second&&all<6?v('second'):0)},{what:'feed',sum:v('feed')*horses},
   ...(week%quarter===3?[{what:'farrier' as const,sum:v('farrier')*horses}]:[]),
   {what:'vet',sum:v('routine')*horses},...(own?[]:[{what:'lease' as const,sum:v('lease')}]),{what:'cover',sum:v('cover')*horses},...(built?[{what:'upkeep' as const,sum:Math.round(built*keep/47)}]:[])]
 }
@@ -141,6 +142,13 @@ export function journey(km:number,horses:number,air:boolean,own=0,share=1){
  const sum=air?700+horses*(2400+km*.24):v('van')+km*(v('road')+v('more')*(horses-1))
  return Math.round(sum*share*(air?1:[1,.67,.5][own])/10)*10
 }
+
+// Half of a horse from the market, for a rider whom people know: half of the price now,
+// half of what it wins, and the other half for the same money later. That is how riders
+// come to horses that nobody could pay for alone. Decided.
+export const partner={rank:120,from:60000} as const
+// A second groom starts with a month's pay in advance. Read: gehalt.
+export const hire=2300
 
 // --- What others want of a season -------------------------------------------------------
 // The wishes of web/career/wishes.ts. The federation pays a rider of the squad a

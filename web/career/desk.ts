@@ -96,6 +96,8 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // The page of a horse in the market was opened. `i` is its place in the list now.
   look(i:number){const h=c.state!.market[i];if(h&&!looked.includes(-1-h.id))looked.push(-1-h.id)},
   buy(i:number){const {x,facts}=act(()=>K.buy(c,i));return {done:x,facts}},
+  // Half of a horse, for half of its price. K.halfOf says what that is, 0 for no.
+  share(i:number){const {x,facts}=act(()=>K.share(c,i));return {done:x,facts}},
   sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>K.sell(c,h),to?{to}:{});return {done:x,facts}},
   build(id:string){const {x,facts}=act(()=>K.build(c,id));return {done:x,facts}},
   answer(yes:boolean){K.answer(c,yes)}}

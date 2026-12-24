@@ -66,9 +66,9 @@ export type State={v:1,seed:number,name:string,team:string,rider:number,
  // the horses that were promised to somebody during a show.
  // The table of content/money.ts is in force and the player knows. `floor` is how
  // far the bank waits for a debt from before it. `half` is a horse of which half
- // was sold, `worn` the horses that started tired this week, `dealer` a week on
+ // was sold, or of which you bought only half (`mine`), `worn` the horses that started tired this week, `dealer` a week on
  // other people's horses, `paid` every line of the account of last week.
- table?:2,floor?:number,half?:{h:number,paid:number},worn?:number[],dealer?:1,paid?:{what:Line,sum:number,h?:number}[],
+ table?:2,floor?:number,half?:{h:number,paid:number,mine?:1},worn?:number[],dealer?:1,paid?:{what:Line,sum:number,h?:number}[],
  // What has been asked, seen and offered for the horses of the market.
  talks?:Talks,
  // You are out yourself, and how many of your horses teach children now.
@@ -202,13 +202,15 @@ export function effortOf(c:Course,tall:number,h:Horse){
  const n=c.g.filter(g=>g.k&&!g.alt).length
  return tenth((c.len/(c.mode===2?125:90)+n*.42)*(1+Math.max(0,tall-125)*.006)*(1.32-.5*h.fit/100))
 }
-// Every four weeks. A rider with a name is also shown a finished horse.
+// Every four weeks. A rider with a name is also shown a finished horse, and one of the
+// first seventy, more often than not, a horse that is ready for 1.60 m today and costs
+// what that costs.
 function market(y:State,season:number,rank=0):Horse[]{
  const r=dice(y.seed,'market',season,Math.floor(y.week/4)),used=new Set([...y.horses.map(h=>h.name),...y.gone.map(h=>h.name),...y.world.riders.flatMap(q=>q.h.map(h=>h[0]))]),list:Horse[]=[],spare=[0,1,2,3,4,5].filter(k=>!y.horses.some(h=>h.look===k))
  for(let i=0;i<(rank&&rank<=120?6:5);i++){
   const free=spare.filter(k=>!list.some(h=>h.look===k)),open=spare.filter(k=>!used.has(named[k][0])),star=i===4&&open.length&&r()<.55?pickOf(r,open):-1
-  const ready=i===5,age=star>=0||ready?9+Math.floor(r()*3):[5,6,7,8,10][i]+Math.floor(r()*2),look=star>=0?star:free.length&&r()<.7?pickOf(r,free):Math.floor(r()*6),cap=ripe(age)
-  const scope=star>=0?160:ready?r()<(rank<=40?.45:.2)?165:160:clamp(Math.round((141+bell(r)*10+i)/5)*5,125,160),grade=clamp(Math.min(cap,scope)-5*Math.floor(r()*3)-(ready?5:0),110,scope)
+  const ready=i===5,made=ready&&rank<=70&&r()<.6,age=made?11+Math.floor(r()*2):star>=0||ready?9+Math.floor(r()*3):[5,6,7,8,10][i]+Math.floor(r()*2),look=star>=0?star:free.length&&r()<.7?pickOf(r,free):Math.floor(r()*6),cap=ripe(age)
+  const scope=made?165:star>=0?160:ready?r()<(rank<=40?.45:.2)?165:160:clamp(Math.round((141+bell(r)*10+i)/5)*5,125,160),grade=made?160:clamp(Math.min(cap,scope)-5*Math.floor(r()*3)-(ready?5:0),110,scope)
   let name=star>=0?named[star][0]:pickOf(r,horseNames);for(let k=0;star<0&&k<200&&used.has(name);k++)name=pickOf(r,horseNames)
   used.add(name)
   const h=newHorse(-1-i,look,season,{name,sex:star>=0?named[star][1]:Math.floor(r()*2.15),age,scope,grade,fit:48+Math.floor(r()*24),fresh:100})
@@ -244,6 +246,7 @@ export const works:Work[]=[
  {id:'lorry',name:tr`Transport`,does:[tr`Hired lorry`,tr`Own lorry: road travel costs a third less`,tr`Air-sprung lorry: half the price, and half as tiring`],cost:[32000,150000]},
  {id:'school',name:tr`Jumping arena`,does:[tr`Sand paddock: training up to 1.25 m`,tr`Sand arena: training up to 1.40 m`,tr`Full set of fences: training up to 1.50 m`],cost:[28000,140000]},
  {id:'indoor',name:tr`Indoor school`,does:[tr`Winter work outdoors, as the weather allows`,tr`Indoor school: no fitness is lost over the winter`],cost:[wish('indoor')]},
+ {id:'groom',name:tr`A second groom`,does:[tr`Tomek travels with you and does everything`,tr`One more pair of hands on the road: a horse comes home from a show as fresh as from a week on the flat`],cost:[M.hire]},
  {id:'own',name:tr`The yard`,does:[tr`Leased`,tr`Yours: no lease to pay`],cost:[wish('own')]}]
 export const step=(y:State,id:string)=>y.works[id]??0
 export const boxes=(y:State)=>2+step(y,'boxes')
@@ -254,6 +257,14 @@ export function build(c:Career,id:string){
 export function buy(c:Career,i:number){
  const y=c.state!,h=y.market[i];if(!h||housed(y)>=boxes(y)||c.cash<h.paid||y.visit||y.talks?.[h.id]?.out)return false
  c.cash-=h.paid;tally(y,'horses',-h.paid);y.market.splice(i,1);y.horses.push(brought(y,h,c.season));return true
+}
+// Half of it, for what half of it costs. 0 if nobody goes halves on this horse with you.
+export function halfOf(c:Career,i:number):number{
+ const y=c.state!,h=y.market[i],rank=rankOf(c);return h&&!y.half&&rank&&rank<=M.partner.rank&&h.paid>=M.partner.from?whole(h.paid/200)*100:0
+}
+export function share(c:Career,i:number){
+ const y=c.state!,h=y.market[i],sum=halfOf(c,i);if(!sum||housed(y)>=boxes(y)||c.cash<sum||y.visit||y.talks?.[h.id]?.out)return false
+ c.cash-=sum;tally(y,'horses',-sum);y.market.splice(i,1);const own=brought(y,h,c.season);y.horses.push(own);y.half={h:own.id,paid:sum,mine:1};return true
 }
 // From the market into your yard. It stays the horse it was: the record comes
 // along, under its new number.
@@ -323,7 +334,7 @@ export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
 export const visiting=(c:Career)=>{const v=c.state?.visit;return v?showOf(v.season,v.show):undefined}
 export const eligible=(y:State,k:Class)=>y.horses.filter(h=>y.visit!.horses.includes(h.id)&&!h.hurt&&fits(h,k))
 // Days passed at the show freshen every horse a little.
-function overnight(y:State,days:number){for(const h of y.horses)if(y.visit!.horses.includes(h.id))h.fresh=clamp(h.fresh+3*days,0,100)}
+function overnight(y:State,days:number){for(const h of y.horses)if(y.visit!.horses.includes(h.id))h.fresh=clamp(h.fresh+(step(y,'groom')?5:3)*days,0,100)}
 export function skip(c:Career){
  const y=c.state!,v=y.visit;if(!v||v.live)return
  const list=classes(visiting(c)!),day=list[v.next]?.day??0;v.next++
@@ -513,10 +524,10 @@ function finish(y:State,season:number,week:number,played:Played[]){
  for(const q of y.world.riders)if(q.p.length>12)q.p=q.p.filter(v=>Math.floor(v/10000)>at-52)
 }
 // What the steps of the yard have cost that were built so far.
-// The yard itself is not among them: it does not wear out.
-export const built=(y:State)=>works.filter(w=>w.id!=='own').reduce((n,w)=>n+w.cost.slice(0,step(y,w.id)).reduce((a,b)=>a+b,0),0)
+// The yard itself is not among them: it does not wear out. Nor does a groom.
+export const built=(y:State)=>works.filter(w=>w.id!=='own'&&w.id!=='groom').reduce((n,w)=>n+w.cost.slice(0,step(y,w.id)).reduce((a,b)=>a+b,0),0)
 // The bills of this week, line by line, and their sum.
-export const billsOf=(y:State,week=y.week)=>M.bills(week,y.horses.filter(h=>!h.owner).length,y.horses.length,built(y),step(y,'own')>0)
+export const billsOf=(y:State,week=y.week)=>M.bills(week,y.horses.filter(h=>!h.owner).length,y.horses.length,built(y),step(y,'own')>0,step(y,'groom')>0)
 export const upkeep=(y:State)=>M.total(billsOf(y))
 // A rider at home teaches, a known one is paid better, and with a show in the week
 // there is time for half of it.
@@ -538,7 +549,7 @@ export function endWeek(c:Career){
  weather(y.world,y.seed,c.season,y.week)
  for(const h of y.horses){
   const away=v?.horses.includes(h.id),plan=h.hurt||y.dealer&&!v?0:h.plan,old=h.age>15,top=old?80:100,slow=(old?.8:1)*(.82+.36*h.fit/100)
-  h.fresh=tenth(clamp(h.fresh+(away?10:[31,20,12][plan]*[1,1.2,1.4][step(y,'care')])*slow,0,100))
+  h.fresh=tenth(clamp(h.fresh+(away?step(y,'groom')?20:10:[31,20,12][plan]*[1,1.2,1.4][step(y,'care')])*slow,0,100))
   h.fit=tenth(clamp(h.fit+(away?1.4:plan===0?-1.8:plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,top))
   if(!away&&plan===2&&h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
  }
@@ -558,6 +569,8 @@ export function endWeek(c:Career){
  // Who asked for something this season gets it, or does not. A horse that goes home
  // goes when the week is over.
  const came=judge(c,more=>{const h=newHorse(y.nextHorse++,free(y),c.season,{fit:58,...more});h.record=marked(recordFor(y,h));return h});for(const q of came.pay)pay(q.what,q.sum)
+ // A groom who isn't paid does not wait for better days.
+ if(c.cash<0)delete y.works.groom
  y.paid=paid
  if(came.goes){const h=y.horses.find(h=>h.id===came.goes);if(h)part(y,h,'Returned')}
  for(const h of y.horses)surface(y,h,now(c))
@@ -620,7 +633,7 @@ export function ways(c:Career):Way[]{
  if(!soon(c)&&!y.hurt)out.push({k:'loan',n:0})
  if(c.cash<x.dealer.below&&!y.hurt)out.push({k:'dealer',n:x.dealer.sum})
  if(c.cash<x.sale.below&&y.horses.length>1)for(const h of mine)out.push({k:'sale',n:worthTo(y,h),h:h.id})
- if(y.half&&c.cash>=y.half.paid*x.half.back)out.push({k:'back',n:whole(y.half.paid*x.half.back/100)*100,h:y.half.h})
+ if(y.half&&c.cash>=y.half.paid*(y.half.mine?1:x.half.back))out.push({k:y.half.mine?'rest':'back',n:whole(y.half.paid*(y.half.mine?1:x.half.back)/100)*100,h:y.half.h})
  if(!y.half&&c.cash<x.half.below&&mine.length===1)out.push({k:'half',n:whole(valueOf(mine[0])*x.half.share/100)*100,h:mine[0].id})
  // The only horse for a younger one that can go as far.
  if(c.season>=x.swap.season&&c.cash<x.swap.below&&y.horses.length===1&&mine.length)for(const [i,q] of y.market.entries()){const h=mine[0],n=worthTo(y,h)-q.paid;if(q.scope>=h.scope&&q.age<h.age&&n>=worthTo(y,h)*(1-x.swap.most))out.push({k:'swap',n,h:h.id,i})}
@@ -634,7 +647,7 @@ export function take(c:Career,w:Way):boolean{
   case 'loan':borrow(c);return true
   case 'sale':return sell(c,q.h!)
   case 'half':y.half={h:q.h!,paid:q.n};c.cash+=q.n;tally(y,'half',q.n);return true
-  case 'back':c.cash-=q.n;tally(y,'half',-q.n);delete y.half;return true
+  case 'back':case 'rest':c.cash-=q.n;tally(y,'half',-q.n);delete y.half;return true
   case 'swap':return swap(c,q.h!,q.i!)
  }
 }
@@ -744,7 +757,7 @@ function must(ok:unknown,why:string):asserts ok{if(!ok)throw Error('Broken caree
 const cleanSheet=(r:Sheet)=>Array.isArray(r)&&r.length>2&&r.length<5&&r.every(n=>num(n,-1,1e5))
 const cleanRows=(rows:Row[])=>Array.isArray(rows)&&rows.length<80&&rows.every(q=>int(q.id)&&text(q.h)&&Array.isArray(q.r)&&q.r.length<5&&q.r.every(cleanSheet))
 export function checkedState(y:State):State{
- must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&(y.table===undefined||y.table===2)&&(y.floor===undefined||num(y.floor,-1e6,0))&&(!y.half||int(y.half.h)&&num(y.half.paid,0))&&(y.worn===undefined||Array.isArray(y.worn)&&y.worn.every(n=>int(n)))&&(y.dealer===undefined||y.dealer===1)&&(y.talks===undefined||checkedTalks(y.talks))&&(y.hurt===undefined||checkedOff(y.hurt))&&(y.school===undefined||int(y.school,0,M.school.most))&&(y.paid===undefined||Array.isArray(y.paid)&&y.paid.every(q=>lines.includes(q.what)&&num(q.sum)&&(q.h===undefined||int(q.h))))&&int(y.week,opening,closing),'rider')
+ must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&(y.table===undefined||y.table===2)&&(y.floor===undefined||num(y.floor,-1e6,0))&&(!y.half||int(y.half.h)&&num(y.half.paid,0)&&(y.half.mine===undefined||y.half.mine===1))&&(y.worn===undefined||Array.isArray(y.worn)&&y.worn.every(n=>int(n)))&&(y.dealer===undefined||y.dealer===1)&&(y.talks===undefined||checkedTalks(y.talks))&&(y.hurt===undefined||checkedOff(y.hurt))&&(y.school===undefined||int(y.school,0,M.school.most))&&(y.paid===undefined||Array.isArray(y.paid)&&y.paid.every(q=>lines.includes(q.what)&&num(q.sum)&&(q.h===undefined||int(q.h))))&&int(y.week,opening,closing),'rider')
  const horse=(h:Horse)=>int(h.id,-9)&&text(h.name,40)&&int(h.look,0,5)&&int(h.sex,0,2)&&int(h.age,4,25)&&int(h.grade,100,165)&&int(h.scope,100,165)&&int(h.good,0,9)&&num(h.fresh,0,100)&&num(h.fit,0,100)&&int(h.plan,0,2)&&num(h.paid,0)&&text(h.form)&&int(h.rides)&&int(h.wins)&&int(h.clear)&&num(h.won)&&(h.owner===undefined||cast.includes(h.owner))&&(h.cut===undefined||num(h.cut,0,1))&&(h.by===undefined||checkedOffer(h.by))&&(h.flaw===undefined||checkedFlaw(h.flaw))&&(h.hurt===undefined||checkedHurt(h.hurt))&&(h.shaken===undefined||h.shaken===1)&&(h.lent===undefined||h.lent===1)
  must(Array.isArray(y.horses)&&y.horses.length>0&&y.horses.length<=7&&y.horses.every(horse)&&Array.isArray(y.market)&&y.market.every(horse)&&int(y.nextHorse),'horses')
  must(y.world&&Array.isArray(y.world.riders)&&y.world.riders.length>100&&y.world.riders.length<600&&y.world.riders.every(q=>int(q.id,1)&&text(q.n)&&nations[q.t]&&num(q.s,0,100)&&Array.isArray(q.h)&&q.h.length&&q.h.every(h=>text(h[0])&&num(h[1])&&num(h[2]))&&Array.isArray(q.p)&&q.p.every(p=>int(p))),'world list')
