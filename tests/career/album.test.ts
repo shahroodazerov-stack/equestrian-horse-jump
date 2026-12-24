@@ -7,7 +7,7 @@ import * as K from '../../web/career'
 import {farewell,tally,yearLeaves,type Leaf} from '../../web/career/album/choose'
 import {aloud,wordsOf,type Book} from '../../web/career/album/words'
 import {greeting,parting,voiceOf} from '../../web/career/home/voice'
-import {all as drawer,goes as thrown,most,put,type Print} from '../../web/career/photos/store'
+import {all as drawer,aside,goes as thrown,most,put,type Print} from '../../web/career/photos/store'
 import {offered,yearOver} from '../../web/career/photos/sale'
 import {weekend} from '../../web/career/monday'
 import {rival} from '../../web/career/rival'
@@ -26,13 +26,16 @@ function read(l:Leaf,o:Book,of:string){
  assert.ok(aloud(w).length<420)
 }
 for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4]] as [Level,number][])play({level,seed,seasons:3,on:{
- week(_,at){
-  // As in the game: a few pictures of each round, and nobody buys any but at each fifth show.
-  const c=at.career,m=at.memory,w=weekend(c);if(w===undefined||c.state!.review)return
-  const rode=rounds(m,{from:w,to:w}).filter(r=>r.h>0);if(!rode.length)return;shows++
+ leave(at,show){
+  // As in the game: a few pictures of each round, taken before the lorry drives home.
+  const c=at.career,m=at.memory,w=c.season*52+show.week,rode=rounds(m,{from:w,to:w}).filter(r=>r.h>0);if(!rode.length)return;shows++
   rode.forEach((r,k)=>(['effort',r.rails?.length?'rail':'last'] as const).forEach((kind,i)=>put({id:[c.state!.seed,r.at,k,i].join('.'),of:c.state!.seed,h:r.h,horse:m.horses[r.h]?.name??'',at:r.at,season:c.season,week:r.at%52,place:r.place,level:r.level,cls:r.cls,name:'Class',tall:r.tall,day:r.day??3,stage:r.stage,nr:'PAR 1000',made:shows*10+i,shot:{tick:100+i,kind,gate:i,num:String(i+1),fence:'oxer',tall:r.tall/100,wide:1}},pic)))
+ },
+ week(_,at){
+  // Nobody buys any, and on each Monday of the year the page is looked at.
+  const c=at.career,m=at.memory,w=weekend(c);if(w===undefined||c.state!.review)return
   offered(c,m)
-  // Of the shows before it there is one each and no more.
+  // Of the shows before it there is one of each horse and no more.
   const before=drawer(c).filter(p=>p.at!==w);assert.equal(new Set(before.map(p=>p.at+'/'+p.h)).size,before.length,'More than one of a horse and a show');assert.ok(before.every(p=>p.held||p.kept));held=Math.max(held,before.length)
  },
  season(at,s){
@@ -58,15 +61,15 @@ for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4]] as [Le
 assert.ok(parted>0,'No horse left');assert.ok(kinds.size>9,[...kinds.keys()].join())
 // The drawer: those for the album have a limit of their own and push out nothing that was bought.
 {
- const p=(id:number,more:Partial<Print>)=>({id:String(id),at:id,made:id,...more}) as Print,bought=Array.from({length:most},(_,i)=>p(i,{kept:30})),aside=Array.from({length:most+3},(_,i)=>p(100+i,{held:1}))
- assert.deepEqual(thrown([...bought,...aside]).map(q=>q.id),['100','101','102'])
- assert.deepEqual(thrown([...aside.slice(0,most),p(105,{held:1,h:2,made:300})]).map(q=>q.id),['105'],'A show with two gives one up first')
+ const p=(id:number,more:Partial<Print>)=>({id:String(id),at:id,made:id,...more}) as Print,bought=Array.from({length:most},(_,i)=>p(i,{kept:30})),kept=Array.from({length:aside+3},(_,i)=>p(100+i,{held:1}))
+ assert.deepEqual(thrown([...bought,...kept]).map(q=>q.id),['100','101','102'])
+ assert.deepEqual(thrown([...kept.slice(0,aside),p(105,{held:1,h:2,made:300})]).map(q=>q.id),['105'],'A show with two gives one up first')
 }
 // The guest. Twelve words at most, whatever is filled in, and each sentence can be said.
 {
  const slots:Record<string,string>={horse:'Autumn Rambler',mine:'Paperboat',gap:'0.31\u00a0s',sum:'€240',place:'Saint-Tropez',you:'12',they:'9',sold:'Kestrel',f:'8'},words=(t:string)=>t.replace(/\{(\w+)\}/g,(_,k:string)=>{assert.ok(slots[k],k);return k==='horse'||k==='place'?'Name':slots[k]}).split(/\s+/).filter(Boolean).length
  for(const [when,book] of [['comes',comes],['goes',goes]] as const){const keys=Object.keys(book.luana).filter(k=>!k.startsWith('show'));for(const [v,q] of Object.entries(book))for(const k of [...keys,...Object.keys(q)]){assert.ok(q[k]?.length,`${v} ${when} says nothing for ${k}`);for(const t of q[k]){const n=words(t);assert.ok(n<=12,`${n} words, ${v} ${k}: ${t}`)}}}
- assert.equal(new Set([comes,goes].flatMap(b=>Object.values(b).flatMap(q=>Object.values(q).flat()))).size,[comes,goes].flatMap(b=>Object.values(b).flatMap(q=>Object.values(q).flat())).length-1,'Two of them say the same')
+ const every=[comes,goes].flatMap(b=>Object.values(b).flatMap(q=>Object.values(q).flat()));assert.equal(new Set(every).size,every.length,'Two of them say the same')
 }
 {
  const {desk}=await import('../../web/career/desk'),{propose}=await import('../../web/career/plan'),said=new Map<string,Set<string>>();let visits=0,empty=0

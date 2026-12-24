@@ -20,7 +20,7 @@ export const comes:Record<Voice,Record<string,string[]>>={
   entry:['Last time cost me {sum}. {horse} knows about it.'],
   you:['You won here last time. I have told nobody at home.','{gap} last time. I counted it all the way back.'],
   they:['I won here last time. You may mention it first.','Last time was mine. {horse} has seen the ring before.'],
-  'show.you':['Ahead of me in {place}. Enjoy it until the last fence.','{place} was yours. I have a different horse in my head today.'],
+  'show.you':['Ahead of me in {place}. Enjoy it until the last fence.','{place} was yours. I have stopped telling people about it.'],
   'show.they':['I was ahead in {place}. Somebody has to say it.','{place} was mine. I still have the start list.'],
   'lead.you':['{you} for you, {they} for me. I make it closer.'],
   'lead.they':['{they} for me, {you} for you. I checked twice.'],
@@ -36,7 +36,7 @@ export const comes:Record<Voice,Record<string,string[]>>={
   'show.they':['In {place} I was ahead. I would not mention it otherwise.'],
   'lead.you':['{you} to {they} for you. My father has not asked.'],
   'lead.they':['{they} to {you} for me. I looked it up this morning.'],
-  even:['{you} each. I looked it up this morning.']},
+  even:['{you} each at the shows. That is unusual.']},
  dry:{
   first:['I live down the road. {horse} needed somewhere to go.'],
   poles:['The poles are still where I left them.'],
