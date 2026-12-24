@@ -7,7 +7,7 @@ export const lane={
  less:(k:string)=>tr`${k} less`,more:(k:string)=>tr`${k} more`,
  front:()=>tr`Front`,hind:()=>tr`Hind`,cm:()=>tr`cm`,speed:()=>tr`m/s`,
  best:()=>tr`Best`,before:()=>tr`Before`,free:(m:string,day:string)=>tr`${m} free, ${day}`,
- inIt:()=>tr`Has in it`,range:(a:string,b:string)=>tr`${a} to ${b}`,
+ inIt:()=>tr`Potential`,range:(a:string,b:string)=>tr`${a} to ${b}`,
  marks:[()=>tr`Canter`,()=>tr`Scope`,()=>tr`Technique`,()=>tr`Attitude`],total:()=>tr`Total`,
  board:()=>tr`Best heights`,failed:()=>tr`The lane could not be shown`,
  went:{clear:()=>tr`Clear`,touched:()=>tr`Touched`,rail:()=>tr`Rail`,through:()=>tr`Through it`,stopped:()=>tr`Stopped`},
