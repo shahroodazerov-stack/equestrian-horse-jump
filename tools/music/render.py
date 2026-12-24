@@ -77,6 +77,8 @@ def kweight(x):
 class Bank:
     def __init__(self, root, keep):
         self.root = root; self.all = bank.survey(root, keep); self.hiss = {}
+        # A short pluck fools the ear of bank.py by a whole octave now and then. The name knows better.
+        for r in (r for rows in self.all.values() for r in rows): o = round((r['midi'] - r['note']) / 12); r['midi'] -= 12 * o; r['hz'] /= 2 ** o
     def rows(self, name): return self.all[{'violins2': 'violins'}.get(name, name)]
     def noise(self, name, layer):
         # What the room sounds like before anybody plays, from all the files of a layer.
@@ -167,7 +169,7 @@ def perform(b, name, text, when, total, loop, rng, jitter):
                 gap = notes[i + 1]['at'] - n['at'] - n['long'] if i + 1 < len(notes) else 9
                 rel *= rng.uniform(.8, 1.35) * (2.3 if gap >= .25 and name in STRINGS else 1.6 if gap >= .25 else 1)
                 if n['tied']: att = cross / 2
-                start = t0 + off * (.6 if n['tied'] else 1) + (.02 if name in STRINGS and not n['tied'] else 0); end = t1 + (cross / 2 if n['on'] else -(.05 if n['breath'] else 0) + rel * .55); fade = cross if n['on'] else rel
+                start = t0 + off * (.6 if n['tied'] else 1) + (.04 if name in STRINGS and not n['tied'] else 0); end = t1 + (cross / 2 if n['on'] else -(.05 if n['breath'] else 0) + rel * .55); fade = cross if n['on'] else rel
                 n_ = int((end - start + att) * R); s = start - att + np.arange(n_) / R; beat = np.interp(s, [t0, t1], [n['at'], n['at'] + n['long']])
                 a, z = n['arc']; u = np.clip((beat - a) / max(z - a, .5), 0, 1); dyn = loud(beat)
                 # A phrase opens and closes, a long note breathes, and higher is a little more.
@@ -182,10 +184,10 @@ def perform(b, name, text, when, total, loop, rng, jitter):
                     if min(abs(r['midi'] - key) for r in pick) > 4.5: L = 0
                     up, on, hold, r = b.note(name, b.pick(name, key, L, turn)); ratio = bank.hz(key) / r['hz']
                     # Slurred notes come in after their own beginning, others with it.
-                    lead = att * R * ratio; more = rng.uniform(.03, .16) * R if n['tied'] and name in STRINGS else (.03 * R if n['tied'] else 0)
+                    lead = att * R * ratio; more = rng.uniform(.14, .34) * R if n['tied'] and name in STRINGS else (.03 * R if n['tied'] else 0)
                     y = play(up, max(0, on + more - lead), ratio, n_)
-                    # Half of the swelling of the recorded player goes, for ours is written.
-                    e = moving(kweight(y).mean(1) ** 2, int(.35 * R)) / hold; y *= (np.clip(e, .25, 4) ** -.55)[:, None].astype(np.float32); x += y * (part / hold)[:, None].astype(np.float32)
+                    # Most of the swelling of the recorded player goes, for ours is written.
+                    e = moving(kweight(y).mean(1) ** 2, int(.24 * R)) / hold; y *= (np.clip(e, .25, 4) ** (-.75 if name in STRINGS else -.55))[:, None].astype(np.float32); x += y * (part / hold)[:, None].astype(np.float32)
                 env = np.ones(n_); f = min(int((cross if n['tied'] else att * .95) * R), n_ // 2); env[:f] = raised(f) if n['tied'] else raised(f) ** 1.5; f = min(int(fade * R), n_ // 2); env[-f:] *= raised(f)[::-1] if n['on'] else raised(f)[::-1] ** 1.6
                 x = tilt(x, max(0, (.75 - float(np.mean(dyn))) * (10 if name in STRINGS else 6)), 2600) * (env * db(curve + gain) * .1)[:, None].astype(np.float32); first = start - att
                 told.append((start, key, d, t1 - t0))
