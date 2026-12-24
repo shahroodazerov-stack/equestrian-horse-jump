@@ -344,7 +344,7 @@ function tread(r:Relief){
 // Plants around the rider in three levels of detail.
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
  const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
- const live=undergrowth(sc,kinds,capacity);if(!live)return
+ const live=undergrowth(sc,kinds,capacity,low);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
  const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',west=c.land==='alps',habit=(k:string)=>k==='heather'&&!moor?undefined:stand[k],planned=b.herbs.some(h=>habit(h[0])),
