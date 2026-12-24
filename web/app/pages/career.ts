@@ -19,7 +19,7 @@ export const career=careerPages({
  disk:()=>app.disk,store:persist,page,home:goHome,toast,
  // Jumping rounds end before three minutes, a ride across country takes longer.
  time:s=>s<180?seconds(s):minutes(s),colours,head:headOf,coat:i=>say(coat(lookOf(i).horse.coat).label),aids:assists,help:()=>app.cfg.help,preview(list){previewArena(list);offer(app.disk.career!)},
- tell:notify,keyed:spoken,
+ tell:notify,keyed:t=>spoken(t),
  setHelp(n){app.cfg.help=n;settings()},
  prime(c,h){app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
  arrive:(m,then)=>arrival(app.disk.career,m,then),
