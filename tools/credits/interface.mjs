@@ -7,4 +7,8 @@ const barn={author:'Showjumper; barn photographed by Adrian Kubasa, wood by Rob 
 // From the aisle and at the open door one sees the field of the yard as well.
 const field={...barn,author:barn.author+', field photographed by Andreas Mischok',source:barn.source.replace(' and https://sketchfab',', https://polyhaven.com/a/lilienstein and https://sketchfab'),
  rights:'Photographed in the game. Barn, wood and field CC0 1.0. Includes the horse under CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified'}
-export default id=>/^home-(wide|tall)\.webp$|^barn-wall\.webp$/.test(id)?barn:/^barn-(aisle|light)\.webp$/.test(id)?field:undefined
+// The film behind the main menu is a round in Geneva, drawn by the game.
+const film={author:'Showjumper; horse sculpted by artylobster, surfaces and sky from Poly Haven and ambientCG',
+ source:'tools/interface/film.mjs with https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 and the surfaces listed under their own names',
+ rights:'Filmed in the game. Surfaces CC0 1.0. Includes the horse under CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified',modification:'A ridden round, drawn picture by picture, WebM and WebP'}
+export default id=>/^film\//.test(id)?film:/^home-(wide|tall)\.webp$|^barn-wall\.webp$/.test(id)?barn:/^barn-(aisle|light)\.webp$/.test(id)?field:undefined
