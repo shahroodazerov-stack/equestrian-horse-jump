@@ -23,6 +23,7 @@ import {courseOf,type Class} from '../contest'
 import type {Memory,Round} from './facts'
 import * as W from './weekend'
 import {older,strain,versionFor} from './riding'
+import {drilled} from './training'
 
 type Lang=T.Lang
 const here=(c:K.Career)=>{const v=c.state!.visit,s=K.visiting(c);return v&&s?{v,s,list:K.classes(s)}:undefined}
@@ -70,7 +71,7 @@ export function warmed(c:K.Career,h:number,w:Pick<Warm,'goals'|'day'|'course'>,e
 export function mountFor(c:K.Career,h:number):Mount{
  const y=c.state!,m=K.bodyOf(y,y.horses.find(q=>q.id===h)!),o=here(c);if(!o)return m
  const day=o.list[o.v.live?.i??o.v.next]?.day,met=o.v.warm?.find(q=>q.day===day&&q.h===h)?.n,been=o.v.done.some(d=>d?.horse===h)
- return W.today(m,{met,been})
+ return drilled(W.today(m,{met,been}),y.horses.find(q=>q.id===h)!.drill)
 }
 // What a ride gets from the career, in the terms of web/run.ts: the riding of its
 // class, the horse as it is today and how tired it is. Between two classes, for the
