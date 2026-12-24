@@ -96,7 +96,7 @@ ${crowdLight}
  const range=(full:boolean)=>{g.setDrawRange(full?0:pack.full.length,full?pack.full.length:pack.lite.length)}
  mesh.onBeforeRender=()=>range(near);mesh.onBeforeShadow=()=>range(false)
  g.addEventListener('dispose',()=>{uniforms.colour_.value.dispose();uniforms.slope_.value.dispose();depth.dispose()})
- return {who,mesh,cost,face:uniforms.face_.value as Float32Array,
+ return {who,mesh,cost,live,face:uniforms.face_.value as Float32Array,
   // In which row the pose lies, and how far away the person is for this lens.
   at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=true}}
 }
