@@ -19,7 +19,22 @@ export const follow={
  pan:.5,           // how much of the turn of the rider's head the lens makes with him
  most:.33,         // radians it ever looks into a turn
  lean:.052,        // radians it leans with the horse in a full turn, at full strength of the setting
- swing:.17         // how far it swings out behind him in a turn
+ swing:.17,        // how far it swings out behind him in a turn
+ heavy:9           // how fast it answers when he changes his turn. Lower is heavier. Above 14 each small correction of the rider shakes the stands
+}
+// The lens has weight: it goes round with him a moment late, and a correction of the
+// rider that is over in a quarter of a second never reaches it.
+export function weight(){
+ let last=-1,yaw=0,turn=0,look=0,change=0,gaze=0,shift=0
+ return (f:ReturnType<ReturnType<typeof pursuit>>,head:number,time:number,cut:boolean)=>{
+  const dt=time-last,w=follow.heavy;last=time
+  if(cut||dt<0||dt>.55){yaw=f.yaw;look=f.look;gaze=head;turn=change=shift=0}
+  else{
+   const e=Math.exp(-w*dt),to=(x:number,v:number,goal:number)=>{const d=x-goal,m=(v+w*d)*dt;return [goal+(d+m)*e,(v-w*m)*e]}
+   ;[yaw,turn]=to(yaw,turn,f.yaw);[look,change]=to(look,change,f.look);[gaze,shift]=to(gaze,shift,head)
+  }
+  return {f:{...f,yaw,look},head:gaze}
+ }
 }
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 export function standing(f:ReturnType<ReturnType<typeof pursuit>>,dist:number,fov:number,speed:number,gaze:number){

@@ -20,7 +20,7 @@ const {sin,cos,exp,PI}=Math
 // The ground under a galloping horse is never flat. The bumps belong to the place.
 const bumps=(x:number,v:number)=>.5*sin(1.31*x+.62*v)+.36*sin(-.83*x+1.47*v+1.9)+.3*sin(2.1*x-1.63*v+4.1)
 export function ridingLens(){
- let last=-1,pace=0,height=0,force=0,since=9,seed=0,speed=0,top=.5,up=0,push=0,sway=0,dip=0
+ let last=-1,pace=0,height=0,force=0,since=9,seed=0,speed=0,top=.5,up=0,push=0,sway=0,dip=0,grip=0,drift=0
  const ease=(v:number,to:number,rate:number,dt:number)=>v+(to-v)*(1-exp(-rate*dt))
  return {
   // A blow from outside, such as a hoof on a rail. 1 is as hard as it gets.
@@ -36,7 +36,9 @@ export function ridingLens(){
    // One turn of the phase is a stride. The hind feet push in its first half, the
    // forehand carries in the second.
    const ground=s[19]<0?1:0,a=2*PI*s[7],lead=s[8]<0?-1:1,gait=s[6]
-   const k=ground*clip(v/6)*(1+.8*pace)*(1-.35*clip(s[13]-.35))*(open?1.2:1)
+   // In the air there is no stride. It fades out and in, so nothing jerks when he takes off or lands.
+   grip=ease(grip,ground,rate(9),far)
+   const k=grip*clip(v/6)*(1+.8*pace)*(1-.35*clip(s[13]-.35))*(open?1.2:1)
    const run=gait>=3?1:0,trot=gait===2?1:0,walk=gait===1?1:0
    // A soft mounting: it follows the horse a little late.
    const soft=rate(24)
@@ -44,12 +46,15 @@ export function ridingLens(){
    push=ease(push,k*run*sin(a-1.3),soft,far)
    sway=ease(sway,k*(run*lead*sin(a-.9)+trot*.3*sin(a)+walk*sin(a)),soft,far)
    dip=ease(dip,k*(run*-cos(a-4.2)+trot*.2*cos(2*a)),soft,far)
-   const land=touchdown<1.1?exp(-touchdown*5.2)*sin(touchdown*8.6)*clip(v/5)*clip(.45+top):0
+   // It sinks into the landing. Without the last factor it would drop within one picture.
+   const land=touchdown<1.1?1.12*exp(-touchdown*5.2)*sin(touchdown*8.6)*(1-exp(-touchdown*touchdown*180))*clip(v/5)*clip(.45+top):0
    const rough=open?bumps(s[1],s[2])*clip((v-5)/5)*ground:0
+   // How far he runs ahead of it when he lengthens and comes back to it when he collects.
+   drift=ease(drift,of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),rate(5),far)
    const blow=force*exp(-since*9),shiver=(k:number)=>sin(since*(61+k*17)+seed*k)*blow
    return {
     up:shake*(of.up*up-of.land*land+of.rough*rough+.03*shiver(1))-of.sink*pace,
-    back:of.fall*pace+of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace)+shake*(of.push*push+of.over*height-of.run*land),
+    back:of.fall*pace+drift+shake*(of.push*push+of.over*height-of.run*land),
     side:shake*of.sway*sway,
     tilt:shake*(of.dip*dip-of.nod*land+.12*of.rough*rough+.006*shiver(2)),
     roll:shake*(of.roll*sway+.005*shiver(3)),
