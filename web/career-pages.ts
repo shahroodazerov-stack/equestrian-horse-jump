@@ -51,7 +51,6 @@ import {wayOn,wentWrong} from './career/pages/setback'
 import {lineOf,lines} from '../content/season-ledger'
 import * as L from './career/level'
 import {advised,dial,turned as dialled} from './career/pages/strength'
-import {yearStory} from './career/pages/year'
 import {between} from './career/between'
 import {book,horseKeys,rated,riderKeys} from './career/pages/horse'
 import {horse as horseRated,horseOf,rider as riderRated} from './career/ratings'
@@ -601,15 +600,17 @@ export function careerPages(h:Host){
  }
 
  // --- The winter ----------------------------------------------------------------------
+ // The album has told the year and added it up. Here is what it leaves out: what the team
+ // says, who has won the others, what comes next and the account. `review` is 2 once the
+ // album was closed, so that it doesn't open again when the game is started in the winter.
  function review(){
-  const c=life(),y=state(),b=y.books.at(-1)!,prev=y.books.at(-2),w=(name:string,q?:[string,string,string])=>q?row([name,fl(q[1])+q[0],q[2]],q[0]===y.name):''
-  if(books.year(review))return
+  const c=life(),y=state(),b=y.books.at(-1)!,w=(name:string,q?:[string,string,string])=>q?row([name,fl(q[1])+q[0],q[2]],q[0]===y.name):''
+  if(y.review===1&&books.year(review))return
+  if(y.review===1){y.review=2;h.store()}
   back='home';h.page('career','home');tab=0;redraw=review;memory()
   const winter={at:stamp(c.season-1,50)},voices=[talk.at('winter',winter,'1'),talk.at('winter',winter,'2')]
-  const change=b.rank&&prev?.rank?prev.rank-b.rank:0
-  frame(tr`Season ${b.s}`,tr`The year in review`,`${yearStory(memory(),b.s,photo)}${voices.join('')?`<div class="duo voices">${voices.map(v=>`<section>${v}</section>`).join('')}</div>`:''}<div class="figs big">${fig(tr`World ranking`,b.rank?ordinal(b.rank):tr`None yet`,change?change>0?change+' places up':-change+' places down':'')}${fig(tr`Classes`,String(b.starts))}${fig(tr`Wins`,String(b.wins))}${fig(tr`First three`,String(b.top3))}${fig(tr`Clear first rounds`,b.starts?pct(100*b.clear/b.starts):'0%')}${fig(tr`Prize money`,money(b.prize))}${fig(tr`Goals`,tr`${b.goals} of 4`)}</div>
-  <div class="duo"><section>${b.best?`<span class="tag">${tr`Result of the year`}</span><p>${tr`${b.best.n?ordinal(b.best.n):tr`A start`} in ${places[b.best.p].city} with ${b.best.o}. ${b.best.k==='final'?['',tr`Bronze Tour Final`,'',tr`Silver Tour Final`,'',tr`World Final`][b.best.l]:kinds[b.best.k]}, ${m(b.best.h)}${b.best.e?', '+money(b.best.e):''}.`}</p>`:''}
-  <span class="tag">${tr`Winners of the season`}</span><table class="ledger">${w(tr`World Final`,b.finals.gold?.[0])}${w(tr`The Championship`,b.finals.championship?.[0])}${w(tr`Silver Tour Final`,b.finals.silver?.[0])}${w(tr`Bronze Tour Final`,b.finals.bronze?.[0])}${b.finals.nations?.[0]?row(['Nations Trophy',fl(b.finals.nations[0][1])+b.finals.nations[0][0].replace(/^the /,''),'']):''}</table>
+  frame(tr`Season ${b.s}`,tr`${b.goals} of 4 goals reached`,`${voices.join('')?`<div class="duo voices">${voices.map(v=>`<section>${v}</section>`).join('')}</div>`:''}
+  <div class="duo"><section><span class="tag">${tr`Winners of the season`}</span><table class="ledger">${w(tr`World Final`,b.finals.gold?.[0])}${w(tr`The Championship`,b.finals.championship?.[0])}${w(tr`Silver Tour Final`,b.finals.silver?.[0])}${w(tr`Bronze Tour Final`,b.finals.bronze?.[0])}${b.finals.nations?.[0]?row(['Nations Trophy',fl(b.finals.nations[0][1])+b.finals.nations[0][0].replace(/^the /,''),'']):''}</table>
   <span class="tag">${tr`Next season`}</span><table class="ledger aims">${y.goals.map(g=>row([K.progress(c,g).text.trim(),''])).join('')}</table>${b.acc?`<span class="tag">${tr`Account`}</span>${spent(b.acc)}`:''}</section>
   <section><span class="tag">${tr`World ranking at the end of the year`}</span>${table(['>',tr`Rider`,'>'+tr`Points`],b.world.map((q,i)=>row([i+1,fl(q[1])+q[0],q[2].toFixed(1)],q[0]===y.name)),tr`Top ten`)}<span class="tag">${tr`The horses`}</span>${y.horses.map(q=>`<div class="stall">${horseLine(q)}</div>`).join('')}</section></div>`,primary('c-year',tr`Start season ${c.season}`)+btn('c-book',tr`The year in pictures`,'secondary'),'8','full',false)
  }

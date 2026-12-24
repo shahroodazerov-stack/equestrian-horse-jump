@@ -43,7 +43,7 @@ export function albums(h:Host){
   left(before:Set<string>,then:()=>void){
    const c=h.life(),gone=parted(h.memory()).filter(t=>!before.has(key(t))).map(t=>farewell(h.memory(),t.h,prints())).filter(l=>l.length)
    if(!gone.length)return
-   if(c.state!.review&&!seen.has(ofYear(c)))owed=gone;else if(!book.on)part(gone,c.season,then)
+   if(c.state!.review===1&&!seen.has(ofYear(c)))owed=gone;else if(!book.on)part(gone,c.season,then)
   }
  }
 }

@@ -422,16 +422,8 @@ tr.me .move{color:inherit}
 
 
 .career.full .talk h4{color:var(--white)}
-/* The year, told. */
-.yearstory{display:grid;grid-template-columns:clamp(11rem,20vw,21rem) minmax(0,1fr);gap:0 clamp(1.4rem,2.6vw,3rem);align-items:start;margin-bottom:1.6rem}
-.yearstory.bare{grid-template-columns:minmax(0,1fr)}
-.yearstory figure{margin:0}
-.yearstory img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%}
-.yearstory figcaption{margin-top:.4rem;color:var(--soft)}
-.yearstory h3{font-size:clamp(1.9rem,3.1vw,3.1rem);font-weight:800;font-stretch:78%;line-height:1.08;margin:0 0 .8rem}
-.yearstory p{font-size:1.1rem;font-weight:500;line-height:1.38;color:var(--white);max-width:44em;margin:0 0 .6rem}
-.career.full .body:has(.yearstory,.book)>.duo{flex:none}
-.voices{margin-bottom:.6rem}
+.career.full :is(.body:has(.book)>.duo,.duo.voices){flex:none}
+.voices{margin-bottom:1.4rem}
 .versus{margin:.7rem 0 1rem}
 .versus .face{width:6rem}
 .versus .score{font-size:1.1rem;font-weight:500;line-height:1.38;color:var(--white)}
@@ -441,7 +433,6 @@ tr.me .move{color:inherit}
  .rated{grid-template-columns:minmax(0,1fr)}
  .rated .overall{display:flex;align-items:baseline;gap:.6rem;text-align:left}
  .rated .overall b{font-size:2.6rem}
- .yearstory{grid-template-columns:minmax(0,1fr);gap:.8rem}.yearstory img{aspect-ratio:16/10}
 .book{--rule:1.9rem;position:relative;padding:.2rem 0 1.4rem 6.2rem}
  .book li>span{position:static;display:block;text-align:left;width:auto;font-weight:600}
 }
