@@ -23,7 +23,7 @@ import {input as handOf,type Input} from '../barn/input'
 import {school,type School,type SchoolSay} from '../barn/school'
 import {ears,type Ears} from '../barn/sound'
 import {weekOf,type Life,type Moment} from '../life'
-import {begin,doneLane,enough,finish,first,fits,guess,jumperOf,laneOf,mayLane,spreadFor,steps,total,type Kept4,type Session,type Set,type Try} from '../lane'
+import {begin,doneLane,enough,finish,first,fits,guess,jumperOf,laneOf,mayLane,spreadFor,steps,total,wants,type Kept4,type Session,type Set,type Try} from '../lane'
 import type {Build,Temper} from '../loose'
 import {now as today,shelfOf} from '../shelf'
 import {buildAt,herdOf} from './grazing'
@@ -92,11 +92,13 @@ function render(){
 }
 const put=(q:string,text:string)=>{const e=ui.querySelector(q);if(e&&e.textContent!==text)e.textContent=text}
 function fresh(){if(!set||mode!=='lane')return;for(const k of ['high','wide','far'] as const)put(`[data-set=${k}]`,m(set[k]));const e=ui.querySelector('.lane .set');if(e)e.toggleAttribute('data-shut',!!play&&!play.open)}
-// What cost the most, in three words at the most and a number.
+// What the hand did wrong, in three words at the most and a number. Whoever
+// sends too long also comes too close. Then the hand is named, not the metres,
+// or one would move the oxer for it.
 function why(t:Try):string{
  if(t.went==='clear'||t.went==='touched')return ''
- const e=t.pace-(s!.h.pace+Math.min(1,Math.max(-.4,(t.high-115)/45))*.45),cost=[['fast',Math.max(0,e)/.9],['slow',Math.max(0,-e)/.9],['strong',t.fret*.9],['close',Math.max(0,-t.off)/.30],['far',Math.max(0,t.off)/.30]] as const,[k,n]=[...cost].sort((a,b)=>b[1]-a[1])[0]
- return n<.35?words.why.high():k==='close'||k==='far'?words.why[k](Math.round(Math.abs(t.off)*100)):words.why[k]()
+ const e=t.pace-wants(s!.h,t),off=Math.round(Math.abs(t.off)*100)
+ return t.fret>.5?words.why.strong():e>.4?words.why.fast():e<-.4?words.why.slow():off>=10?t.off<0?words.why.close(off):words.why.far(off):words.why.high()
 }
 function said(k:SchoolSay,t?:Try){
  if(!t||mode!=='lane')return
@@ -137,7 +139,7 @@ function sheet(){
  const next=all.filter(o=>o.key!==one!.key&&mayLane(o.life,o.at)&&!doneLane(o.life,o.at)),after=next[(all.findIndex(o=>o.key===one!.key)+next.length)%Math.max(1,next.length)];if(!kept)mode='sheet'
  if(acts){input.action=acts;acts=undefined}hands?.dispose();hands=undefined
  const today_=kept?.best??q.best
- ui.innerHTML=`<div class="lane"><section class="sheet"><h2>${one!.name}</h2><table><tr class="big"><td>${words.name()}</td><td>${today_?m(today_):''}</td></tr>${kept&&!kept.record?`<tr><td>${words.best()}</td><td>${words.free(m(q.best),day(q.at))}</td></tr>`:old?`<tr><td>${words.before()}</td><td>${m(old)}</td></tr>`:''}
+ ui.innerHTML=`<div class="lane"><section class="result"><h2>${one!.name}</h2><table><tr class="big"><td>${words.name()}</td><td>${today_?m(today_):''}</td></tr>${kept&&!kept.record?`<tr><td>${words.best()}</td><td>${words.free(m(q.best),day(q.at))}</td></tr>`:old?`<tr><td>${words.before()}</td><td>${m(old)}</td></tr>`:''}
  ${mine.map((v,i)=>`<tr><td>${words.marks[i]()}</td><td>${v.toFixed(1)}</td></tr>`).join('')}<tr><td><b>${words.total()}</b></td><td><b>${total(mine).toFixed(1)}</b></td></tr>
  <tr><td>${words.inIt()}</td><td>${before&&before.join()!==saw.join()?`<s>${words.range(m(before[0]),m(before[1]))}</s> `:''}<b>${saw[0]===saw[1]?m(saw[0]):words.range(m(saw[0]),m(saw[1]))}</b></td></tr></table>
  ${list.length?`<h3>${words.board()}</h3><table>${list.map(({o,k})=>`<tr${o.key===one!.key?' class="own"':''}><td>${o.name}</td><td>${day(k!.at)}</td><td><b>${m(k!.best)}</b></td></tr>`).join('')}</table>`:''}

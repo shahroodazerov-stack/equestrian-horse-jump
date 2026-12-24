@@ -2,6 +2,7 @@
 // lane with a pole, a cross, an upright and an oxer. The rules are in
 // `../lane.ts`, the movement in `leap.ts`. Here is what one sees of both.
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {V,clip,mix,material,mesh,rand} from '../../mesh'
 import {subject} from '../../broadcast'
 import {thrifty} from '../../lite'
@@ -63,7 +64,10 @@ export async function school(r:T.WebGLRenderer,models:Models,quality:Quality,wis
  for(const n of ['bark','stone','slab','ends','earth'] as const)skin[n].dispose()
  // --- Poles, uprights with holes, cups.
  const white=material(0xf4f1e8,.55),blue=material(0x1f4f8f,.5),iron=material(0x2b2f33,.5,.6),length=3.3
- const poleOf=()=>{const g=new T.Group(),bands=9,w=length/bands;for(let i=0;i<bands;i++){const c=new T.CylinderGeometry(.05,.05,w,low?10:18,1,i>0&&i<bands-1).rotateZ(PI/2).translate((i-(bands-1)/2)*w,0,0);mesh(g,c,i%2?blue:white)}root.add(g);return g}
+ // Every pole is two meshes, its white bands and its blue ones.
+ const bandsOf=(odd:number)=>{const w=length/9,parts:T.BufferGeometry[]=[];for(let i=odd;i<9;i+=2)parts.push(new T.CylinderGeometry(.05,.05,w,low?10:18,1,i>0&&i<8).rotateZ(PI/2).translate((i-4)*w,0,0));const g=mergeGeometries(parts);for(const q of parts)q.dispose();return g}
+ const bands=[bandsOf(0),bandsOf(1)]
+ const poleOf=()=>{const g=new T.Group();mesh(g,bands[0],white);mesh(g,bands[1],blue);root.add(g);return g}
  const stand=(x:number,p:number)=>{const tall=1.85,g=new T.Group();mesh(g,new T.BoxGeometry(.085,tall,.085),white,0,tall/2,0);mesh(g,new T.BoxGeometry(.012,tall*.82,.030),iron,x>lane.x?-.043:.043,tall*.52,0);mesh(g,new T.BoxGeometry(.62,.07,.09),white,0,.035,0);mesh(g,new T.BoxGeometry(.09,.07,.70),white,0,.035,0);g.position.set(x,flat,zOf(p));root.add(g);return g}
  const cup=(g:T.Object3D,dx:number)=>mesh(g,new T.BoxGeometry(.13,.028,.11),iron,dx,-.066,0),reach=length/2+.075
  // The number board: the height of the oxer, read from where you stand.

@@ -3,10 +3,10 @@ body.in-lane{background:#111315}
 body.in-lane #behind{visibility:hidden}
 body.in-lane canvas#arena{transition:none}
 .lane{position:absolute;inset:0;pointer-events:none;color:#fff;font-family:'Archivo Variable',Arial,sans-serif;font-variant-numeric:tabular-nums;text-shadow:none}
-.lane button,.lane .sheet{pointer-events:auto}
+.lane button,.lane .result{pointer-events:auto}
 .lane button:is(.here,:hover,:focus-visible){background:#0b0c0de6;border-image:none;box-shadow:none;text-shadow:none;outline:none;isolation:auto}
 .lane button.here:after{content:none}
-.lane .set button.here,.lane .sheet button.here{background:#fff;color:#111315}
+.lane .set button.here,.lane .result button.here{background:#fff;color:#111315}
 .lane .set[data-shut] button.here{background:none;color:#5c6166}
 .lane h2{margin:0;font:800 1.9rem/1 'Archivo Variable',Arial,sans-serif;font-stretch:78%;letter-spacing:0;color:inherit}
 .lane table{border-collapse:collapse}
@@ -32,18 +32,18 @@ body.in-lane canvas#arena{transition:none}
 .lane .over b{font-size:3rem;line-height:1.02}
 .lane .over p{margin:0 0 .2rem;font-size:1.25rem;font-weight:700}
 .lane .over small{display:block;font-size:1.05rem}
-.lane .sheet{position:absolute;left:0;top:0;bottom:0;width:min(27rem,100vw);overflow:auto;padding:4.6vh var(--edge) 4vh;background:#111315;box-sizing:border-box}
-.lane .sheet table{width:100%;margin:1rem 0 1.4rem}
-.lane .sheet td{padding-block:.32em;border-top:1px solid #ffffff2b;font-size:1.08rem}
-.lane .sheet .big td{font-size:1.9rem;font-weight:700;font-stretch:82%}
-.lane .sheet .own td{background:#fff;color:#111315;font-weight:700}
-.lane .sheet .own td:first-child{padding-left:.4rem}.lane .sheet .own td:last-child{padding-right:.4rem}
-.lane .sheet h3{margin:0;font:800 1.15rem/1 'Archivo Variable',Arial,sans-serif;font-stretch:78%;color:#fff}
-.lane .sheet button{display:block;width:100%;min-height:2.9rem;padding:.2rem .4rem;border-top:1px solid #ffffff2b;color:#fff;font-weight:700;font-size:1.1rem;text-align:left}
+.lane .result{position:absolute;left:0;top:0;bottom:0;width:min(27rem,100vw);overflow:auto;padding:4.6vh var(--edge) 4vh;background:#111315;box-sizing:border-box}
+.lane .result table{width:100%;margin:1rem 0 1.4rem}
+.lane .result td{padding-block:.32em;border-top:1px solid #ffffff2b;font-size:1.08rem}
+.lane .result .big td{font-size:1.9rem;font-weight:700;font-stretch:82%}
+.lane .result .own td{background:#fff;color:#111315;font-weight:700}
+.lane .result .own td:first-child{padding-left:.4rem}.lane .result .own td:last-child{padding-right:.4rem}
+.lane .result h3{margin:0;font:800 1.15rem/1 'Archivo Variable',Arial,sans-serif;font-stretch:78%;color:#fff}
+.lane .result button{display:block;width:100%;min-height:2.9rem;padding:.2rem .4rem;border-top:1px solid #ffffff2b;color:#fff;font-weight:700;font-size:1.1rem;text-align:left}
 @media(max-aspect-ratio:19/20){
  .lane .tries tr:not(:nth-last-child(-n+3)):not(:first-child){display:none}
  .lane .over{top:auto;bottom:calc(4vh + 12rem)}
  .lane .set{padding:.3rem .6rem}.lane .set th{display:none}
- .lane .sheet{top:38vh;width:100vw}
+ .lane .result{top:38vh;width:100vw}
 }
 @media(max-height:480px){.lane h2{font-size:1.3rem}.lane .top{padding:.4rem .6rem}.lane .tries tr:not(:nth-last-child(-n+3)):not(:first-child){display:none}.lane .set b{font-size:1.15rem}.lane .set button{min-height:2.1rem}.lane .over b{font-size:2rem}}
