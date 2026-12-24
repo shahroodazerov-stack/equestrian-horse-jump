@@ -6,11 +6,12 @@ import {Happens} from '../../content/ride-events'
 import {app} from '../app/state'
 import {rivals} from '../app/pages/results'
 import * as K from '../career'
+import {guestIn} from '../career/home/guest'
 import {splits} from '../career/watch/watch'
 import {ranked} from '../show'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
-import {points,splitsIn,splitsOf,type Post} from './splits'
+import {gatesOf,points,splitsIn,splitsOf,type Post} from './splits'
 import type {Line} from './strap'
 
 export type Leader={name:string,time:number,own?:boolean}
@@ -18,6 +19,7 @@ type Chase={leader:Leader,posts:Post[],at:number[]}
 let chase:Chase|undefined,gap:{by:number,until:number}|undefined,taken=-1
 
 function leaderNow():Leader|undefined{
+ const guest=guestIn(app.course);if(guest)return {name:guest.short,time:guest.time}
  if(app.ghost)return {name:tr`Your best round`,time:app.ghost.record.result.time,own:true}
  if(app.target===undefined)return
  if(app.course.entry){
@@ -33,7 +35,10 @@ export function openGap(run:Run){
  gap=undefined;taken=-1;chase=undefined
  if(run.replaying||run.judge||app.lessonAt>=0)return
  const leader=leaderNow()
- if(leader)chase={leader,posts:leader.own?splitsIn(app.ghost!.record):splits(run.course,leader)??splitsOf(run.course,leader),at:points(run.course)}
+ const guest=guestIn(run.course)
+ // Against one guest at home the gap is shown at each fence after the first.
+ if(leader&&guest)chase={leader,posts:guest.ride?splitsIn(guest.ride):splitsOf(run.course,leader),at:gatesOf(run.course).slice(1,-1).map(q=>q.gate)}
+ else if(leader)chase={leader,posts:leader.own?splitsIn(app.ghost!.record):splits(run.course,leader)??splitsOf(run.course,leader),at:points(run.course)}
 }
 export const leader=()=>chase?.leader
 // The clock is read when the horse leaves the ground, and shown when he is

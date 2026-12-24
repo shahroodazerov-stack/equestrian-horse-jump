@@ -3,6 +3,7 @@
 // the voices give the result. Any press goes on to the page.
 import {PerspectiveCamera} from 'three'
 import {skillOf} from '../../content/exercises'
+import {isLine} from '../../content/home-line'
 import {tr} from '../../content/text'
 import {btn,el,ui} from '../ui'
 import {page} from '../app/flow'
@@ -37,7 +38,7 @@ const leads=(faults:number,time:number)=>{
 // did not get home.
 export function rideAway(){
  const run=app.run,r=app.lastResult.result
- if(r.status!==1||app.lessonAt>=0||app.rehearsal||skillOf(app.course)||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
+ if(r.status!==1||app.lessonAt>=0||app.rehearsal||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
  page('away','results')
  out=new RideOut(run,app.course);carry=0;made=false;app.hud=true
  hudView();el('hud').classList.add('away')
