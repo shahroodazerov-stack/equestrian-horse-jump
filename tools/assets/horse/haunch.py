@@ -67,12 +67,12 @@ class Quarter:
         close they do not hang down, they shorten, and stay the straight line between their two ends."""
         c=s.x[s.t].mean(1);x,y=c[:,0],c[:,1];rear=lambda h:at(REAR,h);wide=np.interp(y,[.77,1.0,1.30],[.23,.40,.40]);e=(x-rear(y))/wide
         s.A0=np.c_[rear(1.30)+e*.40,np.full(len(c),1.30),c[:,2]];s.B0=np.c_[rear(.77)+e*.23,np.full(len(c),.77),c[:,2]*.75]
-        s.mus=ease(.95,.55,e)*ease(.76,.84,y)*ease(1.36,1.24,y);d=s.B0-s.A0;s.long=np.linalg.norm(d,axis=1);d[:,2]=0;s.way=d/np.linalg.norm(d,axis=1)[:,None];s.low=ease(1.20,.93,y)
+        s.mus=ease(.95,.55,e)*ease(.76,.84,y)*ease(1.36,1.24,y);d=s.B0-s.A0;s.long=np.linalg.norm(d,axis=1);d[:,2]=0;s.way=d/np.linalg.norm(d,axis=1)[:,None];s.low=ease(1.32,1.0,y)
     def shorter(s,M):
         # How long each band is now, and what the flesh should be: shorter along it, a little thicker across.
         B=s.B0@M[4,:,:3].T+M[4,:,3];A=s.A0@M[0,:,:3].T+M[0,:,3];l=np.clip(np.linalg.norm(B-A,axis=1)/s.long,.42,1.25);l=1+(l-1)*s.mus;D=np.einsum('na,nb->nab',s.way,s.way)
         # Across, the lower thigh draws in towards the gaskin, or its wide side would stand over it like an eave.
-        side=1-.62*np.clip(1-l,0,1)*s.low;k=l**-.10;Z=np.zeros((3,3));Z[2,2]=1;C=np.eye(3)-D-Z
+        side=1-np.clip(1.15*(1-l),0,.32)*s.low;k=l**-.10;Z=np.zeros((3,3));Z[2,2]=1;C=np.eye(3)-D-Z
         return l[:,None,None]*D+k[:,None,None]*C+side[:,None,None]*Z
     def lbs(s,x,w,M):
         T=np.einsum('vj,jab->vab',w,M);return np.einsum('vab,vb->va',T[:,:,:3],x)+T[:,:,3],T
