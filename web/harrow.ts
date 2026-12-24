@@ -16,29 +16,41 @@ export function sandTraffic(c:Course){
  return {wear,pixels,w,h}
 }
 
-// Travel direction, working width (m), spacing between teeth (m),
-// surface moisture and base colour of the sand and fibre mixture.
+// Travel direction, working width (m), spacing between teeth (m), how damp it
+// is kept, and the paint in sRGB: quartz with felt in it, from grey-beige to
+// nearly white. web/nature/arena-sand.ts draws the relief that belongs to it.
 const rings=[
- [4,2.7,.098,.35,202,170,127],[-15,2.45,.109,.51,188,157,116],
- [86,3.1,.123,.31,206,181,141],[21,2.8,.096,.49,192,167,131],
- [-26,2.65,.112,.30,221,184,132],[11,2.35,.084,.62,202,178,146],
- [75,2.5,.107,.37,214,196,164],[-6,3.12,.121,.23,227,199,153],
- [89,2.28,.087,.55,197,169,134],[32,2.83,.116,.47,213,198,171]
+ [4,2.7,.098,.35,205,193,178],[-15,2.45,.109,.51,196,188,175],
+ [86,3.1,.123,.31,207,199,186],[21,2.8,.096,.49,198,190,178],
+ [-26,2.65,.112,.30,212,200,180],[11,2.35,.084,.44,231,215,193],
+ [75,2.5,.107,.37,214,207,194],[-6,3.12,.121,.23,217,206,187],
+ [89,2.28,.087,.55,199,192,181],[32,2.83,.116,.47,212,204,190]
 ]
+// Two places have a row of their own in web/light/places.ts that turns sunset
+// sand into quartz (`sand`). Take that out of the paint, or it turns blue.
+const undo:Record<string,number[]>={hall:[.96,1.13,1.46],alula:[.90,1.05,1.40]}
+// The surveyed colour of a place keeps its lightness and most of its hue. Seen
+// from the ring sand is far greyer than on a sunny photograph of it.
+function quartz(c:number[],site:number){
+ const mid=.3*c[0]+.59*c[1]+.11*c[2],calm=stops[site].footing?c.map(v=>mid+(v-mid)*.62):c
+ const by=undo[stops[site].place??stops[site].scene]
+ return by?calm.map((v,i)=>255*(((v/255)**2.2)/by[i])**(1/2.2)):calm
+}
 export function harrow(site:number){
- const [degrees,width,spacing,damp,...own]=rings[like(site)],[red,green,blue]=stops[site].footing??own
+ const [degrees,width,spacing,damp,...own]=rings[like(site)],[red,green,blue]=quartz(stops[site].footing??own,site)
  const theta=degrees*Math.PI/180,x=Math.cos(theta),z=Math.sin(theta)
  const frequency=2*Math.PI/spacing,phase=site*1.931
+ // Only the broad passes are painted, each a little lighter or darker than the
+ // next, with a soft bank of loose sand between them.
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number){
   const across=x*u+z*v,along=z*u-x*v
   // Overlapping wheel paths wander together, disturbed locally by use.
   const drift=.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
-  const pass=(across+drift+.085*patch+.042*clump)/width
-  const mark=Math.abs(pass-Math.floor(pass)-.5)
-  const tyre=Math.max(0,1-Math.abs(mark-.293)*21)
-  const overlap=Math.max(0,1-Math.abs(mark-.46)*17)
-  const rib=Math.cos(2*Math.PI*pass*11+1.3*grain)
-  return (.015*rib-.092*tyre*tyre+.048*overlap)*(1-.93*rail)
+  const pass=(across+drift+.13*patch+.09*clump+.05*grain)/width
+  const here=Math.floor(pass),f=pass-here,tone=(k:number)=>Math.sin(k*2.399+phase)
+  const t=clip((f-.84)/.16),blend=t*t*(3-2*t)
+  const bank=Math.max(0,1-Math.abs(f-.92)*9)
+  return (.080*(tone(here)*(1-blend)+tone(here+1)*blend)+.034*bank*bank*(1+.8*clump))*(1-.93*rail)
  }
- return {x,z,width,frequency,phase,damp,red,green,blue,tracks}
+ return {x,z,width,spacing,frequency,phase,damp,red,green,blue,tracks}
 }

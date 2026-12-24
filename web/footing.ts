@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
+import {sandOf} from './nature/arena-sand'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
@@ -159,8 +160,8 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   const rgba=ctx.createImageData(96,96)
   for(let j=0;j<96;j++)for(let i=0;i<96;i++){
    const h=relief((i-48)/320,(48-j)/320,true,1)
-   const shade=h<0?[104,74,49]:[255,233,184]
-   rgba.data.set([...shade,Math.round(abs(h)*7680)],(i+96*j)*4)
+   const shade=h<0?[74,66,56]:[222,212,196]
+   rgba.data.set([...shade,Math.round(abs(h)*(h<0?7680:4200))],(i+96*j)*4)
   }
   ctx.putImageData(rgba,0,0)
  })
@@ -179,10 +180,14 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
  const base=(key:number)=>id(key%nx,nv-1-Math.floor(key/nx))
  let dirty=true,px=Infinity,pv=Infinity,reach=0
  function clear(){
-  grid.clear();far.count=0;dirty=true;for(const entry of cache)entry.key=-1
+  grid.clear();sandOf(mat)?.clear();far.count=0;dirty=true;for(const entry of cache)entry.key=-1
  }
  function stepAt(m:Impression){
   grid.add(m);dirty=true
+  // The same foot in the sheet of fine relief. The physics will give the depth
+  // and the slide one day: this is the only place that guesses them.
+  const front=m.limb%2===1,pace=clip(m.speed/7)
+  sandOf(mat)?.press(m.x,-m.v,sin(m.dir),-cos(m.dir),(front?.60:.52)+.22*pace+(m.landing?.22:0),.012+.035*pace+(m.landing?.03:0),!!m.landing)
  }
 
  function update(x:number,v:number,tick=Infinity){
@@ -254,7 +259,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
     const u=(left+i)*step-x0,w=(top+j)*step-v0,n=slot*samples+j*width+i,q=(j+1)*stride+i+1
     const y=h[q],dx=h[q-1]-h[q+1],dz=h[q+stride]-h[q-stride]
     const inv=1/sqrt(dx*dx+dz*dz+4*step*step)
-    const l=tint[j*width+i]*(1+25*y)
+    const l=tint[j*width+i]*(1+(low?25:4)*y)
     p.setXYZ(n,u,y,-w)
     normal.setXYZ(n,dx*inv,2*step*inv,dz*inv)
     color.setXYZ(n,l,l,l)
@@ -271,7 +276,9 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    attr.needsUpdate=true
   }
   far.count=0
+  const sheet=sandOf(mat)?.area
   for(const m of grid.impressions){
+   if(sheet?.w&&max(abs(m.x-sheet.x),abs(-m.v-sheet.y))<sheet.z-1.2)continue
    if(fade(m.x,m.v)>=1||far.count>=8192)continue
    matrix.makeRotationY(-Math.atan2(m.s,m.c)).setPosition(m.x,.0006,-m.v)
    far.setMatrixAt(far.count++,matrix)
