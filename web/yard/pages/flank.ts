@@ -11,6 +11,7 @@ import type {Lens,Stage} from '../barn/stage'
 import {grip} from '../barn/grip'
 import {ticking,type Hand} from '../barn/input'
 import {settle} from '../barn/settle'
+import {thing} from '../barn/things'
 import {touch,type Hit} from '../barn/touch'
 
 export type FlankSay='warm'|'moved'|'turns'|'kick'|'again'
@@ -38,6 +39,10 @@ export function flank(set:Stage,light:T.Object3D,o:{mare:{look:Horse,who:Temper,
  const s={t:0,quiet:0,laid:0,kicks:0,since:9,turned:9,ends:0,press:0,speed:0,out:0,touched:false,told:new Set<FlankSay>()}
  const ray=new T.Raycaster(),spot=V(),normal=V(0,0,-1),shoulder=V(),elbow=V(),rest=V(-.30,.98,-.33),spare=V();let last:Hit|undefined,now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
  hand.take('hand')
+ // The hand of the barn is bent over a brush. What lies on her here is the open
+ // one that also gives a carrot, turned over: fingers forward, palm to the coat.
+ const open=hand.root.children[0];for(const g of open.children)g.visible=false
+ open.add(thing('palm'));open.position.set(0,.021,-.012);open.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(0,0,1),V(0,-1,0),V(1,0,0)))
  const tell=(k:FlankSay)=>{if(!s.told.has(k)){s.told.add(k);o.say?.(k)}}
  // A foot from inside: there at once, held for a moment, gone more slowly. The
  // second one comes in two.
@@ -74,9 +79,7 @@ export function flank(set:Stage,light:T.Object3D,o:{mare:{look:Horse,who:Temper,
   const seen=(!!now||s.press>.05)&&s.ends<.4;hand.show(seen)
   if(seen){
    shoulder.set(.44,-.62,-.34).applyQuaternion(c.quaternion).add(lens.from);const at=spare.copy(spot).addScaledVector(normal,s.out*.95*s.press);elbow.set(.15,-.30,.17).applyQuaternion(c.quaternion).add(at).lerp(shoulder,.15)
-   // The hand of the barn is bent over a brush. Without one it lies a little
-   // higher and leans back, or its fingers would be under the skin.
-   hand.lay(at.addScaledVector(normal,.021),normal,elbow,shoulder,s.press,-.20-.05*hits)
+   hand.lay(at,normal,elbow,shoulder,s.press,-.07-.06*hits)
   }
   // One ear is with you all the time. After the second kick the head comes round.
   const you=lens.from,round=ease((s.since-.5)/1.3)*(s.kicks>1?1:s.kicks?.35*exp(-max(0,s.since-2)):0)

@@ -93,10 +93,11 @@ function frame(t:number,dt:number){
 export function openField(){
  c=app.disk.career!;if(!c?.state)return
  if(!app.screen.startsWith('yard-field')&&app.screen!=='field-out')from=app.screen
- guard();const again=document.body.classList.contains('in-meadow')&&(play||turnNow);page('yard-field-page','field-out');quality(true);mode='field';said='';selling=false;read();render()
- document.body.classList.add('in-meadow')
- const next=herdOf(c,seen()),same=again&&next.length===herd.length&&next.every((g,i)=>g.id===herd[i].id);if(same)return
- canvas.classList.add('away');app.audio.clear();hear??=ears(app.audio,()=>app.cfg.horseMix);herd=next;turnNow++;play?.dispose();play=undefined;running=showing=false;document.body.classList.remove('meadow-live')
+ guard();const again=document.body.classList.contains('in-meadow')&&(play||turnNow);page('yard-field-page','field-out');quality(true);mode='field';said='';selling=false;read()
+ // Who is out has to be known before the page is written: only they can be called.
+ const next=herdOf(c,seen()),same=again&&next.length===herd.length&&next.every((g,i)=>g.id===herd[i].id);herd=next;render()
+ document.body.classList.add('in-meadow');if(same)return
+ canvas.classList.add('away');app.audio.clear();hear??=ears(app.audio,()=>app.cfg.horseMix);turnNow++;play?.dispose();play=undefined;running=showing=false;document.body.classList.remove('meadow-live')
  const mine=turnNow;if(herd.length)setTimeout(()=>{if(mine===turnNow&&app.screen==='yard-field-page')void build()},80)
 }
 function read(){const id=all[who]?.id,g=all[who]?.group;all=folk(c);const i=all.findIndex(f=>f.id===id&&f.group===g);who=i>=0?i:Math.max(0,all.findIndex(lit))}
