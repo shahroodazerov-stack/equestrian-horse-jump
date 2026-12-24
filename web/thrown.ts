@@ -2,6 +2,7 @@ import * as T from 'three'
 import {clip,rand} from './mesh'
 import {harrow} from './harrow'
 import type {Impression} from './footing'
+import type {Splash} from './physics/water'
 import {puddleAt,wetness} from './light/soak'
 
 // What the feet throw up. Each hoof strike and each push-off sends out a few
@@ -24,7 +25,7 @@ type Kind=keyof typeof cell
 const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
 
 export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number}){
- const capacity=low?1400:3600
+ const capacity=low?1400:4200
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
  g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))
@@ -51,6 +52,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     vec3 c=home.xyz+push.xyz*e;c.y-=weight*(t-e)/k;
     vec3 v=push.xyz*exp(-k*t);v.y-=weight*e;
     vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+    // The camera of the reflection looks straight up. Its drops turn to the eye below the water.
+    if(viewMatrix[1][2]<-.999){vec3 n=normalize(cameraPosition-c);R=normalize(vec3(n.z,0.,-n.x));U=cross(n,R);}
     float s=mix(trait.x,trait.y,1.-(1.-a)*(1.-a));
     // Sheets and flying drops point along their flight. The rest tumble.
     vec2 way=vec2(dot(v,R),dot(v,U));float pace=length(way);way/=max(pace,1e-4);
@@ -126,6 +129,50 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
  const share=low?.45:1
  type Contact={m:Impression,struck?:boolean,left?:boolean}
  const contacts:Contact[]=[]
+ // Belly, tail and boots drip for a few strides. The drops leave a horse
+ // that has gone on, so they start where it will be by then.
+ function drip(m:Impression,y:number,e:number,f:number,b:number,r:()=>number,times:(n:number,act:(a:number)=>void)=>void){
+  const X=m.x,Z=-m.v
+  times(30*e,()=>{
+   const wait=.12+1.5*r()**1.6,go=m.speed*wait+(r()-.5)*1.5,out=(r()-.5)*.5,x=X+f*go+b*out,z=Z-b*go+f*out,here=place(x,-z),high=r()<.6?.85+.2*r():.25+.6*r(),slow=.80+.15*r()
+   if(Math.abs(here.y-y)<1)put('drop',r,x,here.y+high,z,m.tick+wait*120,f*m.speed*slow,.15*r(),-b*m.speed*slow,.35,.0026+.0036*r()**2,.0024,Math.sqrt(high/4.905)+.05,foam,1.,.9,high)
+  })
+ }
+ // Water that the physics saw leave the river: so many litres from this place, with this
+ // speed ahead and up. A hoof that comes down throws a crown, one that cuts through draws
+ // a sheet after it. All comes from the record, so any order of pictures shows the same.
+ let told=false,poured=0,before:Splash|undefined
+ function crown(q:Splash){
+  const {y}=place(q.x,q.v),r=rand(Math.imul(q.tick*13+q.limb*7+Math.round(q.litres*50),2654435761)),l=Math.min(4.2,q.litres),pace=Math.hypot(q.vx,q.vv),f=pace>.05?q.vx/pace:0,b=pace>.05?q.vv/pace:1
+  const hit=l>.9,X=q.x,Z=-q.v,U=q.up,ahead=Math.min(pace,7.5)
+  // on and out are metres a second along the push of the leg and across it.
+  const fly=(kind:Kind,on:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05)=>{
+   const w=Math.hypot(on,out)||1,a0=on/w*from,o0=out/w*from
+   put(kind,r,X+f*a0+b*o0,y+.005,Z-b*a0+f*o0,q.tick-1+1.4*r(),f*on+b*out,Math.max(.25,up),-b*on+f*out,drag,s0,s1,life,col,shade,alpha)
+  }
+  const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
+  if(hit){
+   const w=.55+.45*Math.sqrt(l/3.8),side=.9+.42*U
+   // The wall of the crown, thin and torn at its rim, leaning the way the leg pushed.
+   times(13*w*Math.sqrt(l),a=>{const g=.55+.6*r();fly('sheet',Math.cos(a)*side*g+ahead*(.25+.35*r()),Math.sin(a)*side*g,U*(.34+.42*r()),1.5,.07+.03*l,.20+.055*l+.10*r(),.34+.26*r(),foam,.92+.25*r(),.70,.10)})
+   times(44*l,a=>{const g=.25+1.15*r();fly('drops',Math.cos(a)*side*g+ahead*(.15+.65*r()),Math.sin(a)*side*g,U*(.22+.72*r()**1.3),1.45,.045,.11+.18*r()**2,.95,foam,.72+.45*r(),.5+.36*r(),.09)})
+   times(76*l,a=>{const g=.2+1.7*r()**1.2;fly('drop',Math.cos(a)*side*g+ahead*(.1+.9*r()),Math.sin(a)*side*g,U*(.18+.95*r()**1.4),.7,.0026+.0074*r()**3,.0022,1.5,foam,1.,.92,.09)})
+   times(3.2*l,a=>{const g=.3+.7*r();fly('mist',Math.cos(a)*side*g+ahead*.3,Math.sin(a)*side*g,U*(.18+.25*r()),2.4,.12,.42+.28*r(),.6+.4*r(),foam,1.,.30,.08)})
+   return
+  }
+  // The bow wave of a leg that goes through: a low fan to both sides and ahead.
+  times(3.4*l,()=>{const o=r()<.5?-1:1;fly('sheet',ahead*(.30+.4*r()),o*(.35+1.1*r()),U*(.35+.45*r()),1.5,.05,.13+.10*r(),.24+.18*r(),foam,.88+.25*r(),.58,.06)})
+  times(17*l,()=>{const o=r()<.5?-1:1;fly('drops',ahead*(.25+.6*r()),o*(.2+1.5*r()),U*(.30+.75*r()**1.3),1.5,.032,.07+.11*r()**2,.7,foam,.68+.45*r(),.42+.34*r(),.06)})
+  times(26*l,()=>{const o=r()<.5?-1:1;fly('drop',ahead*(.2+.85*r()),o*(.2+1.9*r()),U*(.35+1.05*r()**1.4),.7,.0022+.0056*r()**3,.002,1.2,foam,1.,.9,.06)})
+ }
+ function pour(all:readonly Splash[],tick:number){
+  // The list was cut short by a jump back in time, or it is the list of another ride.
+  if(poured>all.length||poured&&all[poured-1]!==before)poured=0
+  if(!poured){let k=all.length;while(k&&all[k-1].tick>tick-170)k--;poured=k}
+  while(poured<all.length&&all[poured].tick<=tick)crown(all[poured++])
+  before=poured?all[poured-1]:undefined
+  show(tick)
+ }
  function burst(m:Impression,kick:boolean){
   const {ground,y}=place(m.x,m.v),hind=m.limb%2===0
   const tick=kick?m.off!:m.tick,dir=kick?m.releaseDir??m.dir:m.dir
@@ -153,6 +200,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    times((kick?34:62)*p,a=>{const q=(.5+2.5*r())*e;fly('drops',kick?-(.4+2.7*r())*e:Math.cos(a)*q+.5*e,kick?(r()-.5)*2.*e:Math.sin(a)*q,(.6+2.2*r()**1.4)*e,1.6,.03,.08+.11*r()**2,.7,murk,.6+.5*r(),.5+.3*r(),.07)})
   }
   if(ground==='water'){
+   // The physics tells how much each leg threw and where: see `pour`. Then a step only drips.
+   if(told){if(!kick)drip(m,y,.30+.80*pace,f,b,r,times);return}
    const e=(kick?.62*pace*(hind?1:.7):.30+.80*pace)*(m.landing&&!kick?1.55:1)
    if(kick){
     // The foot pulls a rope of water up and back as it leaves.
@@ -165,12 +214,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    times(86*e,a=>{const q=(.35+2.1*r())*e;fly('drops',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.9+3.3*r()**1.4)*e,1.6,.035,.085+.14*r()**2,.8,foam,.55+.5*r(),.42+.34*r(),.08)})
    times(230*e,a=>{const q=(.3+3.3*r()**1.3)*e;fly('drop',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.8+4.3*r()**1.5)*e,.7,.0022+.0056*r()**3,.002,1.4,foam,1.,.9,.08)})
    times(7*e,a=>{const q=(.3+.7*r())*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.5+.9*r())*e,2.2,.09,.36+.2*r(),.55+.3*r(),pond,1.1,.34,.08,.05)})
-   // Belly, tail and boots drip for a few strides. The drops leave a horse
-   // that has gone on, so they start where it will be by then.
-   times(30*e,()=>{
-    const wait=.12+1.5*r()**1.6,go=m.speed*wait+(r()-.5)*1.5,out=(r()-.5)*.5,x=X+f*go+b*out,z=Z-b*go+f*out,here=place(x,-z),high=r()<.6?.85+.2*r():.25+.6*r(),slow=.80+.15*r()
-    if(Math.abs(here.y-y)<1)put('drop',r,x,here.y+high,z,tick+wait*120,f*m.speed*slow,.15*r(),-b*m.speed*slow,.35,.0026+.0036*r()**2,.0024,Math.sqrt(high/4.905)+.05,foam,1.,.9,high)
-   })
+   drip(m,y,e,f,b,r,times)
   }else if(ground==='sand'){
    const e=kick?1.32*pace*(hind?1:.55):m.landing?1.42:.12+.66*pace
    if(e<.05)return
@@ -209,21 +253,26 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   }
   count=0
  }
+ function show(tick:number){
+  upload()
+  now.value=tick;g.instanceCount=used
+  mesh.visible=!!sheet&&used>0&&tick>since&&tick<until
+ }
+ mesh.userData.pour=pour
  return {
   mesh,
   strike(m:Impression){if(contacts.length>=32)contacts.shift();contacts.push({m})},
   // A rail of water or a brushed edge, without a foot of its own.
   splash(x:number,v:number,dir:number,tick:number,limb:number,speed:number){contacts.push({m:{x,v,dir,tick,limb,speed:speed*.55},left:true})},
   draw(tick:number){
+   told=!!mesh.userData.records?.()
    for(const c of contacts){
     if(!c.struck&&tick>=c.m.tick){c.struck=true;if(tick-c.m.tick<150)burst(c.m,false)}
     if(!c.left&&c.m.off!==undefined&&tick>=c.m.off){c.left=true;if(tick-c.m.off<150)burst(c.m,true)}
    }
    while(contacts.length&&contacts[0].struck&&(contacts[0].left||tick-contacts[0].m.tick>240))contacts.shift()
-   upload()
-   now.value=tick;g.instanceCount=used
-   mesh.visible=!!sheet&&used>0&&tick>since&&tick<until
+   show(tick)
   },
-  clear(){contacts.length=0;slot=used=count=0;since=Infinity;until=-Infinity;g.instanceCount=0;mesh.visible=false}
+  clear(){contacts.length=0;poured=0;before=undefined;slot=used=count=0;since=Infinity;until=-Infinity;g.instanceCount=0;mesh.visible=false}
  }
 }

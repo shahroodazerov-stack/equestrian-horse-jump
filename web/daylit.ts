@@ -64,5 +64,9 @@ export function exposeUnlit(sc:T.Scene){
 // The same for things that come into a finished place.
 export function exposed(materials:Iterable<T.Material>,sc:T.Scene){
  const white=sc.userData.white as number|undefined
- if(white)for(const m of materials)if(!m.userData.emitter&&(m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial))m.color.multiplyScalar(white)
+ if(white)for(const m of materials)if(!m.userData.emitter&&(m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial)){
+  // One that stays for the next place starts from its own colour each time.
+  if(m.userData.kept)m.color.copy(m.userData.plain??=m.color.clone())
+  m.color.multiplyScalar(white)
+ }
 }

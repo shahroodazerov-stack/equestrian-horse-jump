@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {terrain,type Course} from '../content/courses'
+import {groundAt,type Course} from '../content/courses'
 import {canvasTexture,clip} from './mesh'
 import type {Approach} from './stride'
 
@@ -39,7 +39,7 @@ export function spot(sc:T.Scene){
   for(let r=0;r<=deep;r++)for(let k=0;k<=across;k++){
    const d=near-.2+a.zone*1.16*(1-r/deep),o=side+w*(k/across-.5)
    const u=g.p[0]-du*d+dv*o,v=g.p[1]-dv*d-du*o
-   p.setXYZ(i++,u,hills?terrain(u,v)+.03:.012,-v)
+   p.setXYZ(i++,u,hills?groundAt(c,u,v)+.03:.012,-v)
   }
   p.needsUpdate=true
  }

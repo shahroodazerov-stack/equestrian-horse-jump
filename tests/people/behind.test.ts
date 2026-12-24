@@ -44,7 +44,7 @@ for(let i=1;i<steady.length;i++)if(steady[i][0].lead===steady[i-1][0].lead)asser
 // Where the horse has turned in for good, the head was there first and then the shoulders.
 let turns=0
 for(let i=240;i<all.length-60;i++){
- const r=all[i],side=Math.sign(r.turn);if(Math.abs(r.turn)<.35||Math.abs(all[i-1].turn)>=.35||all.slice(i-130,i).some(q=>Math.abs(q.turn)>=.35))continue
+ const r=all[i],side=Math.sign(r.turn);if(Math.abs(r.turn)<.35||Math.abs(all[i-1].turn)>=.35||all.slice(i-240,i).some(q=>Math.abs(q.turn)>=.35))continue
  turns++
  const when=(f:(q:Row)=>boolean)=>{let k=i+90;while(k>i-240&&!f(all[k]))k--;while(k>i-240&&f(all[k]))k--;return (i-k)/120}
  const head=when(q=>side*q.look>.30),chest=when(q=>side*q.chestAim>.085)

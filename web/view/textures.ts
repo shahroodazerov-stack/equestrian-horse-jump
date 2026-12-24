@@ -43,6 +43,8 @@ const large:{t:T.Texture,full:Level[]}[]=[]
 function fit(t:T.Texture,full:Level[]){
  // Leave the largest levels out. The rest is the same picture, half as wide.
  let from=0;while(most&&from<full.length-1&&Math.max(full[from].width,full[from].height)>most)from++
+ // A compressed picture has to begin with a level that is a multiple of four wide and high, or it stays black.
+ while(from&&(full[from].width%4||full[from].height%4))from--
  const im=t.image as {width:number,height:number,depth?:number}
  if(im.width===full[from].width)return
  t.mipmaps=full.slice(from) as unknown as T.Texture['mipmaps']
