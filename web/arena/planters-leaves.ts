@@ -8,8 +8,16 @@ import type {P3} from './fences-craft'
 // white on the sheet and take a dye here.
 const cells=['box','olive','geranium','rose','trail','lavender','fir','pine','fern','bamboo','strap','grass','dune','reed','broad','croton','jungle','oleander','citrus','berry','pad','holly','rhodo','grape','moss','ivy','vine','cypress','feather','plume','frond',
  'geraniums','hydrangeas','roses','daisies','cornflowers','bracts','oleanders','lavenders','foxgloves','agapanthus','marigolds','dahlias','hibiscus','paws','heliconia','lotus','thrift','edelweiss','gentians','lantana','rhodos','parsley','lilacs','poppies'] as const
-export type Sprig=typeof cells[number]
-const at=new Map<Sprig,number>(cells.map((n,i)=>[n,i])),upright=new Set<Sprig>(['olive','lavender','fir','fern','bamboo','strap','grass','dune','reed','croton','jungle','oleander','holly','grape','feather','plume','frond','daisies','cornflowers','lavenders','foxgloves','agapanthus','paws','heliconia','lotus','thrift','parsley','lilacs'])
+// The twigs of the small trees below them, four in a row: how many metres one
+// cell is wide, so that an olive leaf is as long as an olive leaf.
+export const twigs={oliveT:.46,oliveS:.46,limeT:.56,limeS:.56,birchT:.52,birchS:.52,bayT:.42,roseT:.38,firT:.62,firS:.40,pineT:.42,padT:.30,cypressT:.34,bambooT:.58,boxT:.34,boxS:.24} as const
+export type Twig=keyof typeof twigs
+// How the drawn greens sit against the turf: measured by eye against photographs
+// taken in full sun. The glossy ones need most, the silver of the olive least.
+const gain:Partial<Record<Twig,P3>>={oliveT:[.86,.84,.80],oliveS:[.86,.84,.80],limeT:[1.30,1.05,1.05],limeS:[1.30,1.05,1.05],birchT:[.92,.76,.80],birchS:[.92,.76,.80],bayT:[3.2,2.6,2.3],roseT:[1.75,1.5,1.4],firT:[1.36,1.28,1.30],firS:[1.52,1.44,1.32],pineT:[1.22,1.0,.95],padT:[1.45,1.08,1.05],cypressT:[1.95,1.50,1.40],bambooT:[1.0,.95,.80],boxT:[1.25,1.02,.98],boxS:[1.30,1.10,1.0]}
+export type Sprig=typeof cells[number]|Twig
+// Left, top and side of each cell in pixels, on a sheet of 2048 x 5120.
+const wide=2048,high=5120,at=new Map<Sprig,[number,number,number]>([...cells.map((n,i)=>[n,[i%8*256,(i>>3)*256,256]] as [Sprig,[number,number,number]]),...(Object.keys(twigs) as Twig[]).map((n,i)=>[n,[i%4*512,2048+(i>>2)*512,512]] as [Sprig,[number,number,number]])]),upright=new Set<Sprig>([...(Object.keys(twigs) as Twig[]).filter(n=>n!=='boxT'),'olive','lavender','fir','fern','bamboo','strap','grass','dune','reed','croton','jungle','oleander','holly','grape','feather','plume','frond','daisies','cornflowers','lavenders','foxgloves','agapanthus','paws','heliconia','lotus','thrift','parsley','lilacs'])
 // The sheet is one texture from the start, so that every copy of the material
 // shows the leaves when they arrive. Until then there are none.
 const sheet=new T.Texture();sheet.image=typeof ImageData==='undefined'?undefined:new ImageData(1,1);sheet.colorSpace=T.SRGBColorSpace;sheet.anisotropy=8;if(sheet.image)sheet.needsUpdate=true
@@ -22,7 +30,7 @@ const domed=new Set<Sprig>(['hydrangeas','marigolds','rhodos'])
 
 const air={value:new T.Vector4(0,.5,1,0)}
 const {sin,cos,PI,sqrt,max,min,round,atan2}=Math
-function leafage(){
+function leafage(low:boolean){
  const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,vertexColors:true,map:sheet})
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{air,...stirred})
@@ -36,6 +44,9 @@ function leafage(){
     transformed+=push_;
    }`)
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vLeaf;')
+   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+   // A leaf has no lacquer: little of the sky lies on it, even where one looks along it.
+   if(twig){material.specularF90=.30;material.specularColor*=.7;}`)
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
    void RE_Greens(const in IncidentLight directLight,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 cn,const in PhysicalMaterial material,inout ReflectedLight r){
     IncidentLight l=directLight;l.color*=mix(1.,vLeaf.x,.62);
@@ -45,33 +56,45 @@ function leafage(){
    }
    #undef RE_Direct
    #define RE_Direct RE_Greens`)
+   // Sunlight comes through a twig yellower than it went in, less so deep in the crown.
+   .replace('r.directDiffuse+=max(0.,.15-dot(n,l.direction))*.55*l.color*','r.directDiffuse+=max(0.,.15-dot(n,l.direction))*(vMapUv.y<.6?.72*vLeaf.x:.55)*l.color*').replace('vec3(1.05,1.18,.72)','(vMapUv.y<.6?vec3(1.12,1.22,.55):vec3(1.05,1.18,.72))')
    .replace('#include <map_fragment>',`
     vec4 c=texture2D(map,vMapUv);
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
-    float solid=c.a*(1.+.22*level),dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    // Twigs lie in the lower part, and under them, half as large, the way each leaf looks.
+    bool twig=vMapUv.y<.6;
+    float solid=c.a*(1.+(twig?.16:.22)*level);
+    // A card seen along its edge is no leaf but a scratch in the picture.
+    // From afar the picture beside its own would bleed into the rim.
+    if(twig){vec2 in_=fract(vMapUv*vec2(4.,10.));in_=min(in_,1.-in_);solid*=step(exp2(level)*.7/512.,min(in_.x,in_.y))*smoothstep(.05,.30,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),normalize(vViewPosition))));}
+    float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     // Petals are grey on the sheet: only what has no colour takes the dye.
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));
-    c.rgb=mix(c.rgb*1.3*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,1.25)*1.25,petal);
+    c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,1.25)*1.25,petal);
     diffuseColor.rgb=c.rgb;`)
    .replace('#include <color_fragment>','')
-   .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;')
+   .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;
+   ${low?'':`if(twig){
+    // Leaf by leaf: one catches the sun, the next one shows its edge.
+    vec2 way_=texture2D(map,vMapUv*.5-vec2(0.,.1)).rg*2.-1.;vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition),N_=normalize(cross(q0,q1)),a_=cross(q1,N_),b_=cross(N_,q0);
+    vec2 s0=dFdx(vMapUv)*vec2(.4,1.),s1=dFdy(vMapUv)*vec2(.4,1.);vec3 X_=a_*s0.x+b_*s1.x,Y_=a_*s0.y+b_*s1.y;
+    normal=normalize(normal*.72+(normalize(X_+1e-9)*way_.x+normalize(Y_+1e-9)*way_.y)*1.15+N_*.12);
+   }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.60,.80,vLeaf.z)+vLeaf.w;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vLeaf.x;reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vMapUv.y<.6?.30+.85*vLeaf.x:vLeaf.x;reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
  }
- m.customProgramCacheKey=()=>'greens';m.name='Greens'
+ m.customProgramCacheKey=()=>'greens'+Number(low);m.name='Greens'
  return m
 }
-let cloth:{lit:T.MeshStandardMaterial,cast:T.MeshDepthMaterial}|undefined
-const material=()=>{
- if(!cloth){
-  cloth={lit:leafage(),cast:new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,alphaTest:.4,side:T.DoubleSide,map:sheet})}
- }
+const cloths:({lit:T.MeshStandardMaterial,cast:T.MeshDepthMaterial}|undefined)[]=[]
+const material=(low:boolean)=>{
+ const cloth=cloths[Number(low)]??={lit:leafage(low),cast:cloths[Number(!low)]?.cast??new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,alphaTest:.4,side:T.DoubleSide,map:sheet})}
  if(typeof fetch!=='undefined')loadGreens().catch(()=>{})
  return cloth
 }
 export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
-const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),palmGreen=new T.Color(.42,.66,.55)
+const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),palmGreen=new T.Color(.40,.585,.43)
 export class Leaves{
  pos:number[]=[];nor:number[]=[];uv:number[]=[];col:number[]=[];leaf:number[]=[];idx:number[]=[]
  r:()=>number
@@ -79,12 +102,12 @@ export class Leaves{
  get tris(){return this.idx.length/3}
  private strip(name:Sprig,rows:{p:T.Vector3,x:T.Vector3,t:number}[],o:Card){
   // Half a texel inside the cell, so that no neighbour shows at the edge.
-  const i=at.get(name)!,E=.0035,u0=(i%8)/8+E,u1=(i%8+1)/8-E,v1=1-(i>>3)/8-E,v0=1-((i>>3)+1)/8+E,base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,sw=o.sway??.3,n=o.n
+  const [X,Y,S]=at.get(name)!,u0=(X+1.5)/wide,u1=(X+S-1.5)/wide,v1=1-(Y+1.5)/high,v0=1-(Y+S-1.5)/high,twig=S>256,base=this.pos.length/3,c=o.tint??white,ao=o.ao??1,sw=o.sway??.3,n=o.n,[kr,kg,kb]=gain[name as Twig]??[1,1,1]
   for(const {p,x,t} of rows)for(const s of [-1,1]){
    this.pos.push(p.x+s*x.x,p.y+s*x.y,p.z+s*x.z);
    // Each leaf of a sprig looks its own way: one flat card would shine like a plate.
-   v.copy(x).multiplyScalar(s*.55/max(1e-4,x.length()));n?this.nor.push(n[0]+v.x,n[1]+v.y+(t-.5)*.5,n[2]+v.z):this.nor.push(v.x,1,v.z)
-   this.uv.push(s<0?u0:u1,v0+(v1-v0)*t);this.col.push(c.r,c.g,c.b)
+   v.copy(x).multiplyScalar(s*(twig?.30:.55)/max(1e-4,x.length()));n?this.nor.push(n[0]+v.x,n[1]+v.y+(t-.5)*.5,n[2]+v.z):this.nor.push(v.x,1,v.z)
+   this.uv.push(s<0?u0:u1,v0+(v1-v0)*t);this.col.push(c.r*kr,c.g*kg,c.b*kb)
    this.leaf.push(ao*(upright.has(name)&&!o.bloom?.55+.45*t:1),sw*(upright.has(name)?t:1),o.bloom?1:0,o.dull??0)
   }
   for(let j=0;j<rows.length-1;j++){const a=base+2*j;this.idx.push(a,a+1,a+2,a+1,a+3,a+2)}
@@ -96,6 +119,13 @@ export class Leaves{
   for(let j=0;j<=n;j++){const t=j/n;v.set(0,(foot+t)*height,(o.bend??0)*t*t).applyQuaternion(q);rows.push({p:new T.Vector3(x+v.x,y+v.y,z+v.z),x:new T.Vector3(width/2,0,0).applyQuaternion(q),t})}
   this.strip(name,rows,o)
  }
+ // A twig with its foot at a place, pointing along `d`, turned about itself by
+ // `roll`. `s` is its size against the real one. Flat work hangs by `sag`.
+ twig(name:Twig,x:number,y:number,z:number,d:P3,s:number,roll:number,o:Card&{sag?:number,wide?:number}={}){
+  const h=twigs[name]*s,w_=h*(o.wide??1)/2,D=new T.Vector3(...d).normalize(),X=new T.Vector3(-D.z,0,D.x);if(X.lengthSq()<1e-4)X.set(1,0,0);X.normalize().applyAxisAngle(D,roll).multiplyScalar(w_)
+  const rows=[],n=o.sag&&!this.low?2:1;for(let j=0;j<=n;j++){const t=j/n;rows.push({p:new T.Vector3(x+D.x*h*t,y+D.y*h*t-(o.sag??0)*h*t*t,z+D.z*h*t),x:X,t})}
+  this.strip(name,rows,o)
+ }
  // A clump seen from every side: a few cards through one stalk.
  tuft(name:Sprig,x:number,y:number,z:number,width:number,height:number,n=4,o:Card={}){
   if(this.low)n=max(2,round(n*.5))
@@ -105,12 +135,12 @@ export class Leaves{
  // One head of flowers, round, with its own shade at the rim. `whole` closes
  // it to a ball for a head that stands free on its stalk.
  knob(name:Sprig,x:number,y:number,z:number,r:number,n:P3,o:Card&{whole?:boolean}={}){
-  const [cx,cy,cr]=heads[name]![(this.r()*3)|0],i=at.get(name)!,base=this.pos.length/3,N=this.fine<.9?5:7,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[F,H,U]=o.whole?[[0,.72,1,.62],[1,.68,-.02,-.76],[0,.52,.80,1]]:[[0,.62,1],[.92,.70,.05],[0,.62,1]],L=F.length
+  const [cx,cy,cr]=heads[name]![(this.r()*3)|0],[X0,Y0,S0]=at.get(name)!,base=this.pos.length/3,N=this.fine<.9?5:7,c=o.tint??white,ao=o.ao??1,turn=this.r()*6.3,[F,H,U]=o.whole?[[0,.72,1,.62],[1,.68,-.02,-.76],[0,.52,.80,1]]:[[0,.62,1],[.92,.70,.05],[0,.62,1]],L=F.length
   q.setFromUnitVectors(v.set(0,0,1),w.set(...n).normalize())
   for(let j=0;j<L;j++)for(let k=0;k<(j?N:1);k++){
    const a=2*PI*(k+(j%2)*.5)/N,f=F[j],h=H[j],X=f*cos(a),Y=f*sin(a)
    v.set(r*X,r*Y,r*h).applyQuaternion(q);this.pos.push(x+v.x,y+v.y,z+v.z);v.set(X,Y,h).applyQuaternion(q);this.nor.push(v.x*.8+n[0]*.2,v.y*.8+n[1]*.2+.12,v.z*.8+n[2]*.2)
-   const t=turn+a,uu=cx+cr*U[j]*cos(t),vv=cy+cr*U[j]*sin(t);this.uv.push((i%8+uu)/8,1-((i>>3)+vv)/8);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*(o.whole?[1,.95,.78,.45]:[1,.93,.55])[j],o.sway??.25,1,o.dull??0)
+   const t=turn+a,uu=cx+cr*U[j]*cos(t),vv=cy+cr*U[j]*sin(t);this.uv.push((X0+uu*S0)/wide,1-(Y0+vv*S0)/high);this.col.push(c.r,c.g,c.b);this.leaf.push(ao*(o.whole?[1,.95,.78,.45]:[1,.93,.55])[j],o.sway??.25,1,o.dull??0)
   }
   for(let k=0;k<N;k++){this.idx.push(base,base+1+k,base+1+(k+1)%N);for(let j=1;j<L-1;j++){const s=base+1+(j-1)*N,a=s+k,b=s+(k+1)%N,c=a+N,d=b+N;j%2?this.idx.push(a,c,b,b,c,d):this.idx.push(a,c,d,a,d,b)}}
  }
@@ -154,15 +184,15 @@ export class Leaves{
   }
   this.strip(name,rows,{sway:.8,tint:name==='frond'?palmGreen:undefined,...o,n:[sin(yaw)*.25,.95,cos(yaw)*.25]})
  }
- take(o:Leaves,m:T.Matrix4){
+ take(o:Leaves,m:T.Matrix4,tone?:T.Color){
   const base=this.pos.length/3,n3=new T.Matrix3().getNormalMatrix(m)
   for(let i=0;i<o.pos.length;i+=3){v.set(o.pos[i],o.pos[i+1],o.pos[i+2]).applyMatrix4(m);this.pos.push(v.x,v.y,v.z);v.set(o.nor[i],o.nor[i+1],o.nor[i+2]).applyMatrix3(n3).normalize();this.nor.push(v.x,v.y,v.z)}
-  for(const x of o.uv)this.uv.push(x);for(const x of o.col)this.col.push(x);for(const x of o.leaf)this.leaf.push(x);for(const x of o.idx)this.idx.push(base+x)
+  for(const x of o.uv)this.uv.push(x);const c=o.col;if(tone)for(let i=0;i<c.length;i+=3){const bloom=o.leaf[i/3*4+2]>0;this.col.push(c[i]*(bloom?1:tone.r),c[i+1]*(bloom?1:tone.g),c[i+2]*(bloom?1:tone.b))}else for(const x of c)this.col.push(x);for(const x of o.leaf)this.leaf.push(x);for(const x of o.idx)this.idx.push(base+x)
  }
  build(){
   const g=new T.BufferGeometry(),f=(a:number[],n:number)=>new T.BufferAttribute(new Float32Array(a),n)
   g.setAttribute('position',f(this.pos,3));g.setAttribute('normal',f(this.nor,3));g.setAttribute('uv',f(this.uv,2));g.setAttribute('color',f(this.col,3));g.setAttribute('leaf',f(this.leaf,4));g.setIndex(this.idx)
-  const {lit,cast}=material(),m=new T.Mesh(g,lit);m.customDepthMaterial=cast;m.castShadow=m.receiveShadow=true;m.name='Greens'
+  const {lit,cast}=material(this.low),m=new T.Mesh(g,lit);m.customDepthMaterial=cast;m.castShadow=m.receiveShadow=true;m.name='Greens'
   // The breeze runs on the clock of the room. It decides nothing.
   m.onBeforeRender=()=>{const t=performance.now()/1000;air.value.set(t,.51+.25*sin(1.92*t)+.09*cos(2.3*t),1.01+.15*sin(1.51*t),0)}
   return m

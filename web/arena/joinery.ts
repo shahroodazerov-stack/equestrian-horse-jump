@@ -176,3 +176,12 @@ export function neon(root:T.Object3D,list:Tube[],power:number,name='Neon'){
  const any=new T.MeshBasicMaterial(),all:T.BufferGeometry[]=[],c=new T.Color();for(const t of list){const b=new Body(),g=new T.Group();b.pipe(any,t.pts,t.r,5,t.r,true);b.into(g);const o=(g.children[0] as T.Mesh).geometry,n=o.attributes.position.count,a=new Float32Array(3*n);c.set(t.c);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],3*i);o.deleteAttribute('lay');o.setAttribute('color',new T.BufferAttribute(a,3));all.push(o)}
  const m=new T.Mesh(mergeGeometries(all),new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(power,power,power)}));m.name=name;m.userData.noShadow=true;m.castShadow=false;root.add(m);return m
 }
+
+// A wheel or a set of sails that turns by itself, axis along its own z. s is
+// how many radians it makes in a second.
+export function turning(root:T.Object3D,b:Body,at:P3,yaw:number,s:number,name:string,settle:(g:T.Object3D)=>void){
+ const g=new T.Group();b.into(g);settle(g);g.position.set(...at);g.rotation.y=yaw;g.name=name;root.add(g);const spin=new T.Matrix4(),own=new T.Matrix4()
+ // The wheel is turned when it is drawn, so nobody has to remember it.
+ for(const o of g.children){o.matrixAutoUpdate=false;o.onBeforeRender=()=>{own.makeRotationZ(performance.now()/1000*s%(2*PI));spin.multiplyMatrices(g.matrixWorld,own);o.matrixWorld.copy(spin)}}
+ return g
+}
