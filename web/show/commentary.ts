@@ -254,7 +254,11 @@ export class Commentary{
   else if(j.report?.call==='deep'&&(j.report.off??0)<-.3)this.cue='deep'
   else if(j.report?.call==='long'&&(j.report.off??0)>.3)this.cue='long'
   else this.cue=room<3.4||this.roll('neat',t)<.22?'neat':undefined
+  // Nobody calls the fifth rail like the first. From the fourth on every other
+  // one falls without a word, and nobody finds a landing neat.
+  if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.5)){this.cue=undefined;this.owed=[]}
  }
+ private sore(){return this.rails.length>3}
  // Somebody could speak now. Is there time, is there something to say, and has
  // enough been said already?
  private ponder(){
@@ -285,7 +289,7 @@ export class Commentary{
    if(this.pick({later:9},room,{...f,...blank,...this.open_.own,ago:(t-was!.jump.land)/rate})){this.open_=undefined;this.think=this.busy+Math.round((.5+1.3*this.roll('then',t))*rate);return}
   }
   const ago=(t-Math.max(this.landed,this.halted))/rate,spent=this.talk/Math.max(8,(t-this.began)/rate)
-  const goal=this.hot()?.3:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
+  const goal=this.hot()?.3:this.sore()?.36:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
   if(!due&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
   const water=f.kind==='water'&&!this.halted
   const w:Weights={why:due&&!water?8.5:0,foot:due&&water?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:(f.done??0)<3?0:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}

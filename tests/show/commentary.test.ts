@@ -93,6 +93,18 @@ for(const p of process.env.FULL?plans:plans.slice(0,3)){
  // The same class with other things going wrong.
  const u=check(upset(en,c,p.seed));console.log(` upset: ${u.used} lines, speech ${Math.round(u.mean*100)}%`)
 }
+// A class in which hardly anything stays up. The voices do not count every rail
+// to the bitter end: later ones fall without a word, and none sounds like the last.
+{
+ const p={site:3,seed:5,count:12},u=upset(en,grandPrix(en,p),p.seed,1.8),{mean}=check(u);let later=0,called=0,worst=0
+ for(const r of u.rounds){
+  const down=r.reader.jumps.filter(j=>j.down),from=down[3]?.land??Infinity,calls=r.talk.said.filter(s=>s.at>from&&(s.group==='rail'||s.group==='recap'))
+  worst=Math.max(worst,down.length);later+=Math.max(0,down.length-4);called+=calls.length
+  sure(new Set(calls.map(s=>s.text)).size===calls.length,`${r.sit.rider.name} hears the same twice`);sure(!r.talk.said.some(s=>s.group==='neat'&&s.at>from),`${r.sit.rider.name}: something neat after four rails`)
+ }
+ console.log(`A bad day: ${later} rails after the fourth, ${called} of them called, the worst round has ${worst}, speech ${Math.round(mean*100)}%`)
+ sure(worst>=12&&later>40&&called<later*.55,'Every rail is called')
+}
 // How often every rule had something to look at.
 if(process.env.SAY)console.log(Object.fromEntries(rules.map(q=>[q.name,ran[q.name]??0])))
 assert.ok(!wrong.length,wrong.length+' lines do not hold:\n'+wrong.join('\n'))
