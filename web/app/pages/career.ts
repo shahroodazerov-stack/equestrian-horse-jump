@@ -1,6 +1,8 @@
 import {say} from '../../../content/text'
 import {coat} from '../../../content/coats'
 import {careerPages} from '../../career-pages'
+import {arrival,known} from '../../career/arrival/play'
+import {offer} from '../../career/watch/page'
 import {headOf} from '../../portraits'
 import {lookOf} from '../../wardrobe'
 import {persist,settings} from '../apply'
@@ -13,10 +15,11 @@ import {onScreen} from '../screens'
 import {app,assists} from '../state'
 import {goHome} from './home'
 export const career=careerPages({
- disk:()=>app.disk,store:persist,page,home:goHome,toast,time:s=>time(s),colours,head:headOf,coat:i=>say(coat(lookOf(i).horse.coat).label),aids:assists,help:()=>app.cfg.help,preview:previewArena,
+ disk:()=>app.disk,store:persist,page,home:goHome,toast,time:s=>time(s),colours,head:headOf,coat:i=>say(coat(lookOf(i).horse.coat).label),aids:assists,help:()=>app.cfg.help,preview(){previewArena();offer(app.disk.career!)},
  tell:notify,
  setHelp(n){app.cfg.help=n;settings()},
- prime(c,h){app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=c;app.horse=h;app.briefFrom='career'},
+ prime(c,h){app.lessonAt=-1;app.round=undefined;app.grandPrix=undefined;app.rehearsal=false;app.wide=false;app.planned=undefined;app.withGhost=false;app.course=known(c);app.horse=h;app.briefFrom='career'},
+ arrive:(m,then)=>arrival(app.disk.career,m,then),
  ride(c,fatigue,from){app.tiredFrom=fatigue;app.rideStart=from;begin()}
 })
 onScreen('career',{open:career.open})

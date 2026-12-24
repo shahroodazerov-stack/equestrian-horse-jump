@@ -4,6 +4,7 @@ import {Course,label} from '../../../content/courses'
 import {lessons as course4} from '../../../content/lessons'
 import {challenge,goldTime} from '../../../content/pace'
 import {awards} from '../../awards'
+import {lastToGo} from '../../career/watch/page'
 import {lessonTitle} from '../../coach'
 import {strength} from '../../interface/level-page'
 import {todayField} from '../../interface/today-page'
@@ -66,6 +67,8 @@ export function fieldReport(ride:Ride){
 // Jumping and cross-country are written on the report of web/interface. The
 // sheet of marks below is for dressage.
 export function results(){
+ // Somebody is still to go who can pass you. web/career/watch.
+ if(app.course.entry&&lastToGo(results))return
  // First the horses come back in, if there is a prize to give. web/show/honour.
  if(ceremony())return
  // After a career round Esc leads back to the show, not out of the career.

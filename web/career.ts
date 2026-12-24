@@ -398,7 +398,7 @@ export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
  const gate=admission(c,s);if(!gate.open)return gate.why
  const own=y.horses.filter(h=>horses.includes(h.id)),go=own.filter(h=>!absent(y,h,now(c)));if(!go.length)return own.length?closed.horse(own[0].name,back(own[0].hurt?.until??now(c)+1)):tr`Choose at least one horse.`
  for(const h of go){const no=yard.barred?.(y,h,c.season);if(no)return no}
- const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<limitOf(c))return tr`Your account cannot cover the journey.`
+ const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<limitOf(c))return tr`There is not enough money to get there.`
  c.cash-=t.cost;tally(y,'travel',-t.road);tally(y,'stable',-t.stable)
  for(const h of go)h.fresh=clamp(h.fresh-t.tired,0,100)
  const team=called(c,s),line=lineOf(c,s)
