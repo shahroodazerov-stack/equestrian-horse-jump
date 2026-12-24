@@ -118,8 +118,9 @@ async function reach(p,name){
  // Follow every direction from every control that has been reached.
  await p.keyboard.press('ArrowDown')
  const queue=[await p.evaluate(()=>document.activeElement?.dataset.n)]
- for(;queue.length&&seen.size<all;){
-  const n=queue.shift()
+ // A line may write others anew. Those are walked through as well, but only what stood there first has to be reached.
+ for(;queue.length&&seen.size<all*4;){
+  const n=queue.pop() // The last one first: what a line has just written is walked before another line writes it again.
   if(n===undefined||seen.has(n))continue
   seen.add(n)
   for(const way of ['ArrowDown','ArrowUp','ArrowRight','ArrowLeft']){
@@ -131,19 +132,21 @@ async function reach(p,name){
     e.focus()
     // A list scrolls to its end first.
     for(let i=0;i<40&&document.activeElement===e;i++)e.dispatchEvent(new KeyboardEvent('keydown',{key:way,code:way,bubbles:true}))
-    return document.activeElement?.dataset.n
+    const to=document.activeElement
+    if(to&&to!==document.body&&!to.dataset.n)to.dataset.n='new'+(window.anew=(window.anew||0)+1)
+    return to?.dataset.n
    },{n,way})
    if(next!==undefined&&!seen.has(next))queue.push(next)
   }
  }
- const missed=await p.evaluate(seen=>[...document.querySelectorAll('#ui [data-n]')].filter(e=>!seen.includes(e.dataset.n)).map(e=>e.textContent.trim().slice(0,24)||e.outerHTML.slice(0,60)),[...seen])
+ const missed=await p.evaluate(seen=>[...document.querySelectorAll('#ui [data-n]')].filter(e=>!e.dataset.n.startsWith('new')&&!seen.includes(e.dataset.n)).map(e=>e.textContent.trim().slice(0,24)||e.outerHTML.slice(0,60)),[...seen])
  assert.deepEqual(missed,[],name+': out of reach of the arrows')
 }
 // Pages and the way to each from the main menu.
 const routes={
- 'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
+ 'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','drill2','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
  'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
- Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
+ Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','drill2','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
@@ -174,10 +177,12 @@ try{
  for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
   // PAGES='Before|Assists' takes only pages with these words in the name.
-  for(const [name,path] of Object.entries(routes).filter(([n])=>new RegExp(process.env.PAGES||'').test(n))){
+  const bad=[]
+  for(const [name,path] of Object.entries(routes).filter(([n])=>new RegExp(process.env.PAGES||'').test(n)))try{
    await visit(p,path);await sound(p,`${name} at ${w} × ${h}`);await plate(p,`${name} at ${w} × ${h}`)
    if(w===1280)await reach(p,name)
-  }
+  }catch(e){bad.push(e.message.replace(/\s+/g,' ').slice(0,420))}
+  assert.deepEqual(bad,[],bad.length+' pages at '+w+' × '+h)
   console.log(Object.keys(routes).length+' pages fit '+w+' × '+h+(w===1280?', every control within reach of the arrows':''))
   await p.context().close()
  }

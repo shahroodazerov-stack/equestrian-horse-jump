@@ -7,7 +7,9 @@
 /* The horses of these pictures jump in the middle of the height. A step nearer and
    up, and they jump over the letters instead of behind them. */
 .tourpage .ground.ground{transform:scale(1.24);transform-origin:var(--ox,50%) 100%}
-.tourpage .towns{display:flex;align-items:baseline;gap:0 2.6rem;margin:0 calc(-1*var(--edge)) 0 -.35rem;overflow:hidden;white-space:nowrap}
+.tourpage .towns{display:flex;align-items:baseline;gap:0 2.6rem;margin:0 0 0 -.35rem;overflow:hidden;white-space:nowrap}
+/* The row of towns runs off the picture at the right. */
+.tourpage>.body{margin-right:calc(-1*var(--edge))}
 .tourpage .towns button{flex:none;font-weight:800;font-stretch:125%;line-height:1;text-transform:uppercase;letter-spacing:-.02em;font-size:1.7rem;padding:.3em 0;color:var(--white)}
 .tourpage .towns [aria-pressed=true]{font-size:min(9.6rem,86rem/var(--len));font-weight:860;letter-spacing:-.05em;line-height:.8;padding:.06em .1em .1em 0;cursor:default}
 .tourpage .towns button:not([aria-pressed=true]):hover{text-decoration:underline;text-decoration-thickness:.16rem;text-underline-offset:.3em}
