@@ -129,7 +129,9 @@ export function hairMaterial(o:Options){
    }`}
    vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
    ${o.pied?'dye=mix(dye,vec3(.50,.465,.41)*(.62+.8*st.r)*(.86+.28*lockOf.r),smoothstep(-.02,.03,bare_+.05*(st.r-.5)));':''}
-   ${o.own?'dye=vColor.rgb*(.34+1.3*dot(vColor.rgb,vec3(.3,.6,.1)));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
+   // At the edge of a thin strand the colour is carried on past its end and falls below nought.
+   // A power of that is no number, and the picture had black squares there.
+   ${o.own?'dye=max(vColor.rgb,vec3(0.));dye*=.34+1.3*dot(dye,vec3(.3,.6,.1));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
    ${o.scalp?`if(lockOf.a>.5){
     vec2 k_=lockAt*vec2(.9,34.);k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=fwidth(k_);
     float net=max(smoothstep(.5-.05-y_.x,.5,e_.x)*min(1.,.1/y_.x),smoothstep(.5-.05-y_.y,.5,e_.y)*min(1.,.1/y_.y));dye*=1.-.6*net;
