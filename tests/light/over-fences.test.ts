@@ -105,7 +105,10 @@ function framed(ride:ReturnType<typeof guided>,path:Path){
 }
 // Before the arc: 1.26 m and 3.67 m/s2 in Athens, 1.50 m and 18.05 m/s2 at Burghley.
 const athens=guided(visit(tracks[3],0,0,false)),burghley=guided(trails.find(t=>t.name==='Burghley park')!)
-for(const [name,ride,force] of [['Athens',athens,3.2],['Athens, new riding',ridden(athens.course),3.2],['Burghley',burghley,3.2]] as const){
+// A horse with a body of his own heaves himself up when he is wrong: a second in the air and a
+// metre higher where he needs two thirds of it. The lens goes up with him, faster and from closer,
+// and his rider cuts past other fences on the way, where the calm lens stays low.
+for(const [name,ride,force,clear,past] of [['Athens',athens,3.2,2.1,1.8],['Athens, new riding',ridden(athens.course),4.5,1.85,1.3],['Burghley',burghley,3.2,2.1,1.8]] as const){
  assert(ride.states.at(-1)!==undefined)
  const path=film(ride),r=measure(ride,path),f=framed(ride,path);say(name,r)
  assert(r.report.length>=14,'the round goes over the fences')
@@ -113,11 +116,11 @@ for(const [name,ride,force] of [['Athens',athens,3.2],['Athens, new riding',ridd
  // wing. In a combination the next element comes two strides later, and a calm arc has no time to rise as high.
  const kind=(q:Report)=>{const g=ride.course.g.find(g=>g.num+'.'+g.part===q.fence)!;return g.w<2.4?'narrow':g.part?'combination':'single'}
  const nearest=(of:string)=>Math.min(...r.report.filter(q=>kind(q)===of).map(q=>q.nearest),9),near=[nearest('single'),nearest('combination'),nearest('narrow')]
- assert(near[0]>2.1&&near[1]>1.75&&near[2]>1.5,name+': the lens keeps away from every rail '+near.map(n=>n.toFixed(2)));assert(r.force<force&&r.tilt<10,name+': a calm arc')
+ assert(near[0]>clear&&near[1]>1.75&&near[2]>1.5,name+': the lens keeps away from every rail '+near.map(n=>n.toFixed(2)));assert(r.force<force&&r.tilt<10,name+': a calm arc')
  assert(f.low>-.75&&f.high<.9,name+': the whole pair stays in the picture '+f.low.toFixed(2)+' '+f.high.toFixed(2))
  // Reduced motion: no arc and no hop, only the ground moves the lens.
  const calm=film(ride,true),c=measure(ride,calm),g=framed(ride,calm);say(name+', calm',c)
- assert(Math.min(...c.report.filter(q=>kind(q)==='single').map(q=>q.nearest))>1.8&&c.least>1.3&&c.force<.5&&c.tilt<.1&&c.speed<r.speed,name+': reduced motion is the calmest')
+ assert(Math.min(...c.report.filter(q=>kind(q)==='single').map(q=>q.nearest))>past&&c.least>1.3&&c.force<.5&&c.tilt<.1&&c.speed<r.speed,name+': reduced motion is the calmest')
  assert(g.low>-.8&&g.high<.9,name+': the whole pair stays in the calm picture')
 }
 // A player who changes the mind on the approach, over the fence or after it.

@@ -19,7 +19,7 @@ export const lens={
  long:{fov:3.44,high:[4.2,3.2,5.4],tall:3.7,least:46,most:125},
  // On the cable: metres up, behind and beside him, degrees. Before the last fence it swings
  // round to so many degrees before him, from so many metres away.
- wire:{high:8,away:11,from:154,to:48,start:34,end:8,fov:33,heavy:1.8,round:1.1},
+ wire:{high:8,away:11,from:154,to:48,start:34,end:8,fov:33,heavy:1.6,round:1.1},
  // At the rail: metres outside the ring, height, how tall the picture is at the horse in metres.
  rail:{out:1.5,high:1.22,tall:4.6,heavy:3.2,least:7,most:34}
 }

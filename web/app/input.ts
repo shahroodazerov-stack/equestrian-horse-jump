@@ -3,7 +3,7 @@ import {unpackAssists} from '../../content/ride-events'
 import {Input} from '../controls'
 import {button} from '../glyph'
 import {helpNow} from '../interface/aids'
-import {realAids} from '../ride/core'
+import {ownBody,realAids} from '../ride/core'
 import {relabel,ui} from '../ui'
 import {action} from './flow'
 import {app} from './state'
@@ -16,7 +16,7 @@ input.reverses=()=>app.course.mode!==1
 input.saddle=()=>{
  const run=app.run
  if(app.screen!=='riding'||!run||run.version<realAids||run.judge)return
- return {help:unpackAssists(helpNow(run)),target:run.s[5],air:run.s[19]>=0,country:app.course.mode===2}
+ return {help:unpackAssists(helpNow(run)),target:run.s[5],air:run.s[19]>=0,country:app.course.mode===2,own:run.version>=ownBody}
 }
 input.changed=()=>relabelPage()
 export function relabelPage(){

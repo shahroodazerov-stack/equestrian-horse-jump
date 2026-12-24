@@ -22,6 +22,7 @@ const about=():Record<Name,{name:string,does:string,learn:string,values:string[]
  balance:version()<realAids?{name:tr`Balance`,does:tr`Someone else keeps the canter together in front of each fence.`,learn:tr`Off, you learn how much canter a fence needs.`,values:[tr`Off`,tr`On`]}:
   {name:tr`Hands`,does:tr`Your rider takes and gives with both reins by himself. You ask for longer or shorter strides.`,learn:tr`Off, you learn to take him together, and to let go before he leans on you.`,values:[tr`Off`,tr`On`]},
  seat:{name:tr`Seat`,does:tr`Your rider goes with every jump, whatever the horse does.`,learn:tr`Off, you learn to stay with him over the fence.`,values:[tr`Off`,tr`On`]},
+ turn:{name:tr`Turns`,does:tr`Your rider holds the outer rein and puts the inner leg on while you look around the turn.`,learn:tr`Off, you ride each turn yourself: weight, inner leg, outer rein. How you mix them is up to you.`,values:[tr`Off`,tr`On`]},
  marks:{name:tr`Distance marks`,does:tr`The number over the next fence, and a mark for each stride that is left before it.`,learn:tr`Off, you learn to count for yourself.`,values:[tr`Off`,tr`On the approach`,tr`All the way`]}
 })
 const presetName=():Record<Preset,string>=>({guided:tr`Guided`,club:tr`Club`,expert:tr`Expert`})

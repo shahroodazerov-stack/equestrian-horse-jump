@@ -1,17 +1,16 @@
-// The championships of the main menu on the riding of today: whoever keeps one pace
+// The championships of the main menu on the riding that their rivals were measured on: whoever keeps one pace
 // does not win, the others can be beaten, and what was begun before is finished on the
 // riding and against the rivals it was begun with. Run: npx tsx tests/career/medals.test.ts
 import {strict as ok} from 'node:assert'
 import {ring} from '../../content/courses'
 import {advance,create,order,placeOf,programs,ridingOf,rivalResult,stagesOf,tiredOf} from '../../web/competition'
 import {measured,older} from '../../web/career/riding'
-import {newest} from '../../web/riding-core'
 import {checked,fresh} from '../../web/vault'
 
 const short=programs.find(p=>p.id==='short')!,event=programs.find(p=>p.id==='event')!
 // --- Which riding --------------------------------------------------------------------
-const s=create('short',0);ok.equal(ridingOf(s,short.stages[0]),newest(0));ok.equal(stagesOf(s),short.stages)
-ok.deepEqual(event.stages.map(c=>ridingOf(create('event',0),c)),[older,older,newest(0),newest(0)],'Dressage and the country stay where they are')
+const s=create('short',0);ok.equal(ridingOf(s,short.stages[0]),measured);ok.equal(stagesOf(s),short.stages)
+ok.deepEqual(event.stages.map(c=>ridingOf(create('event',0),c)),[older,older,measured,measured],'Dressage and the country stay where they are')
 s.fatigue=.14;ok.ok(tiredOf(s,short.stages[1])<.06&&tiredOf(s,short.stages[1])>.02,'A round in the legs is felt a little')
 // --- From a save ------------------------------------------------------------------------
 {
@@ -22,7 +21,7 @@ s.fatigue=.14;ok.ok(tiredOf(s,short.stages[1])<.06&&tiredOf(s,short.stages[1])>.
  // The first round of the third rider on the list, as it was before there was a second riding.
  const q=old.field.find(q=>!q.player)!,c=stagesOf(old)[0];ok.deepEqual(rivalResult(q,c,old.seed),rivalResult(q,c,old.seed,older));ok.notDeepEqual(rivalResult(q,c,old.seed),rivalResult(q,c,old.seed,measured))
  advance(old,{status:1,score:0,time:66},.3);ok.deepEqual(old.field.find(p=>p.bib===q.bib)!.results[0],rivalResult(q,c,old.seed,older))
- const now=checked(JSON.parse(JSON.stringify({...fresh(),session:create('jump',1)}))).session!;ok.equal(now.v,newest(0))
+ const now=checked(JSON.parse(JSON.stringify({...fresh(),session:create('jump',1)}))).session!;ok.equal(now.v,measured)
  ok.throws(()=>checked(JSON.parse(JSON.stringify({...fresh(),session:{...create('jump',1),v:3}}))))
 }
 // --- The field ----------------------------------------------------------------------------
@@ -38,5 +37,4 @@ s.fatigue=.14;ok.ok(tiredOf(s,short.stages[1])<.06&&tiredOf(s,short.stages[1])>.
   const slow=gold(quiet,v),fast=gold(quick,v);ok.ok(slow<most&&fast>.55&&fast>slow+.4,`Two clear rounds on ${v} win ${slow} at a quiet pace and ${fast} at a quick one`)
   console.log(`On ${v}, clear in the five rounds ${five.map(q=>Math.round(q*100)+' %').join(', ')}. Two clear rounds win ${Math.round(slow*100)} % quietly, ${Math.round(fast*100)} % quickly`)
  }
- ok.equal(newest(0),measured,'The other riders of a championship are measured on the riding of today')
 }

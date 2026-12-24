@@ -6,12 +6,13 @@ import assert from 'node:assert/strict'
 import {Impacts,type Hit} from '../../web/impacts'
 import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
-import {between,going,leap} from '../../web/sound/ear'
+import {Ear,between,going,leap} from '../../web/sound/ear'
 import {talk} from '../../web/sound/place'
 import {Happens as H,St,stateSize} from '../../content/ride-events'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {empty} from '../../web/sim'
 import {today,afresh} from '../../tools/sound/today'
+import {ridden} from '../../tools/shoot/scripted'
 
 const c=visit(coursesAt(1)[0],1,0,stops[1].sand)
 const state=(more:Record<number,number>={})=>{const s=new Float32Array(stateSize);s[0]=900;s[4]=6;s[6]=3;s[8]=1;s[9]=3.5;s[10]=1.65;s[11]=.85;s[15]=15;s[19]=-1;s[21]=30;s[St.Tank]=.8;s[St.Impulsion]=.85;s[St.Hand]=.4;s[St.Left]=-1;for(const [k,v] of Object.entries(more))s[+k]=v;return s}
@@ -95,6 +96,18 @@ await Promise.all((['good','rush'] as const).map(async hand=>{
  for(const [a,b] of air)assert.ok(!fx.hits.some(h=>h.tick>a+30&&h.tick<b-1&&(h.kind==='breath'||h.how==='lift'||h.how==='leg')),`silence from ${a} to ${b}`)
 }))
 assert.ok(deep.good>deep.rush+.4,JSON.stringify(deep))
+// Where each leg is his own (from version 26 on) one press is heard once, and a good one is told
+// from a dead one. What the hands do within a stride is no sound of its own.
+{
+ const run=ridden({rider:'near',version:26,most:4000}),legs:number[]=[],reins:number[]=[],ear=new Ear();let presses=0,on=false,strides=0,was=0
+ for(let t=1;t<run.rec.ticks;t++){
+  run.seek(t);const s=run.s;for(const a of ear.step(s)){if(a.kind==='leg')legs.push(a.good!);if(a.kind==='rein')reins.push(t)}
+  const now=s[St.LegL]>.3||s[St.LegR]>.3;if(now&&!on&&s[19]<0)presses++;on=now
+  if(s[6]>=3&&s[7]<was-.5)strides++;was=s[7]
+ }
+ console.log(`26: ${presses} presses, heard ${legs.length}, of them good ${legs.filter(g=>g>.55).length}; reins ${reins.length} in ${strides} strides`)
+ assert.ok(legs.length>presses*.7&&legs.length<presses*1.25);assert.ok(legs.filter(g=>g>.55).length>legs.length*.6);assert.ok(reins.length<strides*2)
+}
 // The longer a round stays clear, the less they talk between the fences. One rail
 // and it is over.
 {
