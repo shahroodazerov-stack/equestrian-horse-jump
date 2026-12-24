@@ -127,16 +127,18 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
   for(const [i,[when,where]] of l.entries()){const a=x+Math.floor(i/rows)*each,y=to-(rows-1-i%rows)*step;put(g,when,a,y,{...type,colour:soft});put(g,where,a+wideOf,y,type,each-wideOf-type.size*.4)}
  }
  // The last page: five numbers, those of the year before beside them, and all the pictures
- // of the book small along the lower edge.
+ // of the book small along the lower edge. A horse has too few of them for that: beside its
+ // numbers stands the last one of it, over half of the page.
  function numbers(){
-  const rows=d.rows??[],title:Type={size:tall?px(74):px(92),weight:840,width:'expanded',close:-.03},strip=picked(q.strip??[]).slice(0,tall?6:7),each=strip.length?tall?w/3:w/strip.length:0,deep=strip.length?tall?Math.ceil(strip.length/3)*each/1.5:Math.min(each/1.5,h*.24):0,foot_=h-deep
-  const y=m*(tall?1.3:1.1)+title.size*.74;put(g,d.unit.toLocaleUpperCase('en'),m,y,title,w-2*m)
-  const two=rows.some(r=>r[2]),a=tall?w*.44:w*.335,b=tall?w*.79:w*.66,top=y+(tall?m*1.2:44*k),end=foot_-(tall?m*2.4:Math.max(118*k,40)),step=(end-top-(two?note.size*1.6:0))/rows.length
+  const rows=d.rows??[],title:Type={size:tall?px(74):px(92),weight:840,width:'expanded',close:-.03},half=q.key==='count'&&!tall&&!!q.picture,wt=half?w*.54:w,strip=half?[]:picked(q.strip??[]).slice(0,tall?6:7),each=strip.length?tall?w/3:w/strip.length:0,deep=strip.length?tall?Math.ceil(strip.length/3)*each/1.5:Math.min(each/1.5,h*.24):0,foot_=h-deep
+  const y=m*(tall?1.3:1.1)+title.size*.74;put(g,d.unit.toLocaleUpperCase('en'),m,y,title,wt-2*m)
+  const two=rows.some(r=>r[2]),a=tall?w*.44:half?wt*.5:w*.335,b=tall?w*.79:w*.66,top=y+(tall?m*1.2:44*k),end=foot_-(tall?m*2.4:Math.max(118*k,40)),step=(end-top-(two?note.size*1.6:0))/rows.length
   let at=top;if(two&&d.before){put(g,d.before,b,at+note.size,note);at+=note.size*1.6}
   const big:Type={size:Math.min(step*.74,px(tall?58:84)),weight:800,close:-.03},then:Type={size:Math.min(step*.42,px(tall?34:46)),width:'semi-condensed',colour:soft},what:Type={size:px(tall?25:29),width:'semi-condensed'}
-  for(const [t,now,was] of rows){rule(g,m,at,w-2*m);const base=at+step*.5+big.size*.35;put(g,t,m,base,what,a-m*1.4);figured(g,now,a,base,big,Math.min(big.size,fitFigure(g,now,big,(two?b:w-m)-a-m*.5)));if(was)put(g,was,b,base,then,w-m-b);at+=step}
-  rule(g,m,at,w-2*m)
-  const x=foot_-(tall?m*.9:Math.max(44*k,14)),end_=d.lines[0]??'';if(end_)put(g,end_,m,x,{...unit,size:px(tall?28:31)},w-2*m-note.size*2.5);put(g,String(q.i+1),w-m,x,{...note,right:true,colour:ink})
+  for(const [t,now,was] of rows){rule(g,m,at,wt-2*m);const base=at+step*.5+big.size*.35;put(g,t,m,base,what,a-m*1.4);figured(g,now,a,base,big,Math.min(big.size,fitFigure(g,now,big,(two?b:wt-m)-a-m*.5)));if(was)put(g,was,b,base,then,w-m-b);at+=step}
+  rule(g,m,at,wt-2*m)
+  if(half)lay(g,q.picture,[wt,0,w-wt,h])
+  const x=foot_-(tall?m*.9:Math.max(44*k,14)),end_=d.lines[0]??'';if(end_)put(g,end_,m,x,{...unit,size:px(tall?28:31)},wt-2*m-note.size*2.5);put(g,String(q.i+1),wt-m,x,{...note,right:true,colour:ink})
   strip.forEach((p,i)=>lay(g,p,tall?[(i%3)*each,foot_+Math.floor(i/3)*each/1.5,each,each/1.5]:[i*each,foot_,each,deep]))
  }
 }
