@@ -23,7 +23,7 @@ export const ways:readonly (readonly Stand[])[]=[
  [{job:'hanneke',x:-3.70,z:.66,yaw:.18},{job:'tomek',x:3.40,z:.62,yaw:.14},{job:'vet',x:2.42,z:5.3,yaw:.24}]
 ]
 // By number of the stop.
-export const wayOf='01234012340123401234012340123401'
+export const wayOf='30341412414141201032320242302410'
 export function atGate(c:Course,things:readonly Disc[]=[]){
  const site=c.circuit?.site??0,gate=entryOf(c),way=ways[+wayOf[site]],free=(x:number,z:number,r:number)=>!things.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)
  return way.filter(p=>p.job==='groom'||p.job==='vet'||feels(p.job as Star)).map(p=>{
