@@ -4,7 +4,7 @@
 import './field.css'
 import {tr} from '../../../content/text'
 import {reason} from '../../../content/yard/breeding'
-import {done,empty,groups,manners,move,none,offers,short,sees,went,type Manner3} from '../../../content/yard/meadow'
+import {done,empty,groups,last,manners,move,none,offers,short,sees,sortSays,sorts,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
 import {answer,on} from '../../app/actions'
 import {persist} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -27,6 +27,8 @@ import {front} from './stalls'
 import {way} from './ways'
 import {headOf} from '../../portraits'
 import {likeness} from './likeness'
+import './wait'
+import './letter'
 
 // The night of the birth is a page of its own. It may not be there yet.
 const nights=Object.keys(import.meta.glob('./night.ts')).length>0
@@ -106,7 +108,7 @@ on('field-teach*',i=>{
  const f=all[who];if(!f?.young)return
  const open=lessonsFor(f.young,now(c))[0];if(!open)return
  const r=teachIt(c,f.young,open.id,(Object.keys(manners) as Manner3[])[i]);if('no' in r){toast(reason(r.no,f.name));return}
- persist();sound('press');const lines=went[r.went];read();said=lines[(now(c)+f.id)%lines.length](f.name);render();again('field-who'+who)
+ persist();sound('press');const lines=r.went==='badly'?undefined:went[r.went];read();said=lines?lines[(now(c)+f.id)%lines.length](f.name):wrong[(Object.keys(manners) as Manner3[])[i]][sorts[open.id]??'skin'](f.name)+' '+wrongEnds();render();again('field-who'+who)
 })
 on('field-name',()=>{const f=all[who];if(!f.young)return;nameFoal(c,f.id,freeName(c.state!,f.id));persist();read();render();again('field-who'+who)})
 on('field-sell',()=>{selling=true;render();again('field-keep')})

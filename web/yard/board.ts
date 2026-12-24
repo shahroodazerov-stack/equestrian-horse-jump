@@ -2,6 +2,9 @@
 // pages. Everything here reads, and what writes says so and returns why not, or
 // nothing. A page needs no other file of the training for a week, for the week
 // that was, for how ready a horse is, or for what is new.
+import {waits as hourWaits} from '../../content/yard/waiting'
+import {hourOf} from './waiting'
+import {letters} from './letters'
 import {boards,kinds,nameOfWork,presets,work} from '../../content/yard/work'
 import {bodyNames,boardName,effort,instead,pasts,quiet,remarks,skillNames,waits,weekdays} from '../../content/yard/board'
 import {says,unnamed} from '../../content/yard/breeding'
@@ -146,14 +149,16 @@ export function news(c:Career,back=4):News[]{
  for(const d of s.due){
   // Told by the calendar, never by what is already known behind it.
   const name=y.horses.find(h=>h.id===d.mare)?.name??s.old.find(o=>o.id===d.mare)?.name;if(!name)continue
-  const left=48-(at-d.c.at);if(!d.seen)wait(d.mare,name,'scan',Math.max(1,3-(at-d.c.at)));else if(left<=8)wait(d.mare,name,'due',Math.max(1,left))
+  const left=48-(at-d.c.at),hour=hourOf(d,at);if(hour){out.push({at,who:d.mare,name,kind:'wait',key:hour,text:hourWaits[hour](name)});continue}
+  if(!d.seen)wait(d.mare,name,'scan',Math.max(1,3-(at-d.c.at)));else if(left<=8)wait(d.mare,name,'due',Math.max(1,left))
  }
  for(const q of s.young){
   const name=called(c,q),four=ageOf(q.life,at)>=4;if(!q.name)wait(q.id,name,'name')
   if(four)wait(q.id,name,learned(q.life,'back')?'box':'raw')
   const l=lessonsFor(q,at)[0];if(l)wait(q.id,name,'lesson',l.name)
  }
- for(const [when,key,name,...more] of s.news)if(at-when<=back)out.push({at:when,who:0,name,kind:'news',key,text:says(key,name,...more)})
+ for(const l of letters(c).filter(l=>!l.letter[4]))out.push({at,who:0,name:l.name,kind:'wait',key:'letter',text:says('letter',l.name)})
+ for(const [when,key,name,...more] of s.news)if(key!=='letter')if(at-when<=back)out.push({at:when,who:0,name,kind:'news',key,text:says(key,name,...more)})
  const order={ask:0,wait:1,news:2,diary:2};return out.filter(n=>n.text).sort((a,b)=>order[a.kind]-order[b.kind]||b.at-a.at)
 }
 export const nothingNew=(c?:Career)=>quiet(c?now(c):0)
