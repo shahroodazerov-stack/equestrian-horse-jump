@@ -11,25 +11,25 @@ export const luana:Texts={
  score:[
   {lines:['{They} all. {Place} doesn’t count, there was something wrong with the timing.']},
   {lines:['{They} all. {Place} was only a warm-up for me.']},
-  {lines:['It’s {they} all this year. Don’t look it up.']},
-  {lines:['{They}–{you} to me this year. In case nobody told you.']},
+  {lines:['I make it {they} all this year.']},
+  {lines:['It’s {they} to {you} for me this year.']},
   {lines:['{They}–{you}. I’ve told my mother it’s {more}–{you}.']}],
  postcard:[
   {lines:['Won {inplace} with {ride}. Where were you?']},
   {lines:['{Ride} won {inplace}. I’ve sent you the video. Watch the last turn, it’s really good.']}],
  favour:[
   {lines:['Can I have the practice fence first? Mine won’t stand still.'],answers:[
-   {say:'Go on.',reply:['Thank you. One minute.']},
+   {say:'Go on.',reply:['Thank you, I’m really quick.']},
    {say:'No, I’m next.',reply:['Wow. Okay.']}]},
-  {lines:['I need the oxer for two minutes. Please, I’m so late.'],answers:[
+  {lines:['Can I have the oxer for two minutes, please, I’m so late?'],answers:[
    {say:'Take it.',reply:['I owe you one.']},
    {say:'Wait like everybody else.',reply:['Fine. I’ll remember that.']}]}],
  rein:[
   {lines:['Have you got spare spurs? Mine are at home. You’ll get them back.'],answers:[
-   {say:'Take mine. (€140)',reply:['You’re the best. After the class, promise.']},
+   {say:'Take mine. (€140)',reply:['You’re the best, I’ll bring them back after the class.']},
    {say:'I need them.',reply:['Both pairs? Sure.']}]},
   {lines:['Can I borrow your spurs? The steward has just taken mine, they’re too long.'],answers:[
-   {say:'Here. (€140)',reply:['You get them back tonight. Or tomorrow.']},
+   {say:'Here. (€140)',reply:['You get them back tonight, or tomorrow morning.']},
    {say:'No.',reply:['You’re so mean.']}]}],
  quits:[
   {lines:['{A} to {b}, do {yours} with yours. That’s for the practice fence {inplace}.']},

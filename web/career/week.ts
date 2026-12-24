@@ -5,11 +5,11 @@
 // the year, the bills with the horses.
 import {language,tr,counted,say} from '../../content/text'
 import {dates,levels,places,showOf,type Show} from '../../content/season-plan'
-import {because,type Lang,type Names} from '../../content/season-shape'
+import {because,type Lang,type Names,type Why} from '../../content/season-shape'
 import {classes} from '../contest'
 import * as K from '../career'
 import {inTime} from './onward'
-import {due,type Passed,type Plan} from './plan'
+import {due,type Passed,type Plan,type Stop} from './plan'
 import type {Fact,Memory} from './facts'
 import {people} from '../../content/story/people'
 import {money} from '../show'
@@ -17,12 +17,28 @@ import {btn} from '../ui'
 
 const lang=():Lang=>language==='de'?'de':'en'
 export const namesOf=(c:K.Career,m?:Memory):Names=>({horse:id=>c.state!.horses.find(h=>h.id===id)?.name??m?.horses[id]?.name??'',place:id=>places[id].city})
-export const reasons=(c:K.Career,p:Plan|undefined,id:string,m?:Memory)=>(p?.stops.find(q=>q.show===id)?.why??[]).map(w=>because(w,namesOf(c,m),lang()))
+// Why a show stands in the plan, with what is true today. The plan was drawn up with
+// good rounds in the head that nobody has ridden yet, so only the next show has numbers,
+// and they are counted again here.
+export function truly(c:K.Career,p:Plan,stop:Stop):Why[]{
+ const y=c.state!,next=p.stops.find(q=>q.week>=y.week)===stop
+ return stop.why.flatMap((w):Why[]=>{
+  switch(w.k){
+   case 'tour':case 'last':return [next?{...w,have:y.tours[w.tour][0]?.length??0}:{...w,later:1}]
+   case 'licence':return K.licensed(y)?[]:[next?{...w,left:3-y.licence}:{...w,later:1}]
+   case 'raise':{const h=y.horses.find(h=>h.id===w.h);return !h||h.grade>=w.tall?[]:[next&&w.tall===h.grade+5?{...w,left:Math.max(1,K.roundsFor(h.grade)-h.good)}:{...w,later:1}]}
+   default:return [w]
+  }
+ })
+}
+// `about` is what the page says elsewhere already: each fact stands there once.
+export const reasons=(c:K.Career,p:Plan|undefined,id:string,m?:Memory,about?:string)=>{const q=p?.stops.find(q=>q.show===id);return q?truly(c,p!,q).filter(w=>!about||aboutOf(w)!==about).map(w=>because(w,namesOf(c,m),lang())):[]}
+const aboutOf=(w:Why)=>w.k==='raise'?'height'+w.h:w.k==='licence'?'licence':w.k==='tour'||w.k==='last'||w.k==='hope'?w.tour:''
 export const level=(s:Show)=>s.level?tr`${levels[s.level]} show`:tr`National show`
 
 // `session` is the one ride of the week, `numbers` what this season is about. Each is
 // empty as long as there is nothing.
-export type Parts={talk:string,session:string,numbers:string,stable:string,letters:string,photo:(place:string)=>string,flag:(team:string)=>string}
+export type Parts={talk:string,session:string,numbers:string,about?:string,stable:string,letters:string,photo:(place:string)=>string,flag:(team:string)=>string}
 export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,actions:string,ground:string}{
  const y=c.state!,d=due(c,p),here=d?.show,stop=here?p.stops.find(s=>s.week===y.week):p.stops.find(s=>s.week>y.week&&inTime(c,s))
  const show=here??(stop&&showOf(c.season,stop.show))
@@ -30,7 +46,7 @@ export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,action
  // Why the show of the plan has to do without you, or you without it.
  const off=d&&d.why?{tired:tr`${tired.name} is at ${Math.round(tired.fresh)}% freshness and needs this week off.`,money:tr`Not enough money for the journey this week.`,shut:tr`You cannot enter the planned show yet. This one is open to you.`,horse:tr`None of your horses is ready for the planned show.`}[d.why]:''
  const big=show&&[...classes(show)].filter(k=>!K.classOpen(c,show,k)).sort((a,b)=>b.tall-a.tall||b.purse-a.purse)[0],away=show?show.week-y.week:0
- const way=show?K.trip(c,show,Math.max(1,d?.h.length??1)).cost:0,why=show?reasons(c,p,show.id,m)[0]:''
+ const way=show?K.trip(c,show,Math.max(1,d?.h.length??1)).cost:0,why=show?reasons(c,p,show.id,m,q.about)[0]:''
  const card=show?`<button class="nextshow" data-act="c-show${show.id}"><img alt="" src="./venues/${q.photo(show.place)}.webp"><span class="name"><b>${places[show.place].city}</b><small>${q.flag(places[show.place].flag)}${say(level(show))}</small></span><span class="when"><b>${away?tr`In ${counted(away,'week')}`:tr`This week`}</b><small>${dates(show.week)}</small></span></button>
  ${off?`<p>${off}</p>`:''}${why?`<p class="says">${why}</p>`:''}${big?`<p class="muted">${tr`Up to ${K.metres(big.tall)}, ${money(big.purse)} in prizes.`}${way?` ${tr`Journey ${money(way)}.`}`:''}</p>`:''}`:`<p>${off||tr`Nothing more is planned this season.`}</p>`
  const body=`<div class="duo athome"><section>${q.talk}${q.session}${q.letters}${q.stable}</section><section>${card}${q.numbers}</section></div>`

@@ -2,19 +2,19 @@ import type {Texts,Answer} from '../text'
 // Philippa's horses: the date for Dublin, the leg, the lorry that comes for one.
 const dublin:Answer[]=[
  {say:'We go to Dublin.',reply:['Then ice twice a day, and we drive at night.']},
- {say:'No Dublin. I’ll ring Philippa.',reply:['Good. Do it today.']},
- {say:'No Dublin. Don’t tell Philippa.',reply:['She rings me every week. What do I say?']}]
+ {say:'We leave Dublin out, I’ll ring Philippa.',reply:['Good. Do it today.']},
+ {say:'No Dublin, and please don’t tell Philippa.',reply:['She rings me every week. What do I say?']}]
 const know:Answer[]=[
  {say:'Tomek will write him a list.',reply:['Good. Put it in with the passport.']},
  {say:'No. He’ll find out.',reply:['Fine. Have {him} ready at ten.']}]
 export const owner:Texts={
  condition:[
-  {lines:['I’ve got another one, {second}. He’s eight.','I want him clear at {tall} in Dublin this August. Another man says he can do it. Can you?'],answers:[
+  {lines:['I’ve got another one, an eight-year-old called {second}.','I want him clear at {tall} in Dublin this August. Another man says he can do it. Can you?'],answers:[
    {say:'Yes. This August.',reply:['Good. If it’s no by September he goes to the other man.']},
-   {say:'Give him to the other man.',reply:['All right. That was quick.']}]},
+   {say:'Give him to the other man.',reply:['All right, that was quick.']}]},
   {lines:['{Horse} is {age} now, and there was no Dublin. Somebody else wants to try.','Is it this August with you, or do I send the lorry?'],answers:[
    {say:'This August, with me.',reply:['Right. But this is the last time.']},
-   {say:'Send the lorry.',reply:['Thursday. Tomek can have {him} ready at ten.']}]},
+   {say:'Send the lorry.',reply:['Tomek can have {him} ready on Thursday at ten.']}]},
   {lines:['{Second} is eight and he costs me money every month. Dublin, {tall}, this summer.','I’ve got an offer for him. Do you want to go first?'],answers:[
    {say:'Yes. August.',reply:['Put it in an email, please.']},
    {say:'No. Take the offer.',reply:['Okay. I’ll ring him now.']}]}],
@@ -33,11 +33,11 @@ export const owner:Texts={
   {lines:['{Off} off and no clear round. The other man doesn’t want {him} now, so {he} stays.']},
   {lines:['The vet rang me. {Off}. Did you know about that leg?']}],
  waits:[
-  {lines:['I’ve told the other man it’s not this August. He wasn’t pleased.']},
+  {lines:['I’ve told the other man it’s not this August and he wasn’t pleased.']},
   {lines:['Thanks for ringing. Next August, then. How’s the leg?']}],
  thelorry:[
   {lines:['It’s {now} and that was that. The lorry comes for {horse} on Thursday.','Is there anything the new man needs to know?'],answers:know},
-  {lines:['Tomek told me about the leg. I had to ask him.','The lorry comes on Thursday. Is there anything else I should know?'],answers:know},
+  {lines:['I had to hear about the leg from Tomek.','The lorry comes on Thursday. Is there anything else I should know?'],answers:know},
   {lines:['August is over, so {horse} goes to the other man. The lorry comes on Thursday.','Do I have to tell him anything?'],answers:know}],
  inthelist:[
   {lines:['{Horse} was {pos} {inplace}, with Valentin.']},
@@ -47,13 +47,13 @@ export const owner:Texts={
    {say:'Yes. We split the hay. (€2,400)',reply:['Good. She comes on Thursday.']},
    {say:'I haven’t got time for her.',reply:['Okay. I had to ask.']}]},
   {lines:['That mare of mine, {mare}. She’s been with somebody else since {month} and it’s no good.','Can she come to you?'],answers:[
-   {say:'Yes. We split the hay. (€2,400)',reply:['Thursday, then. Take your time with her.']},
+   {say:'Yes. We split the hay. (€2,400)',reply:['Thursday’s fine, take your time with her.']},
    {say:'No.',reply:['You said that the first time as well.']}]}],
  nodate:[
   {lines:['I’ve got one more, {third}. He’s five and nobody has done anything with him.'],answers:[
    {say:'Send him. We split the hay. (€2,400)',reply:['Good. No date this time.']},
    {say:'Not this year.',reply:['Fine. He can eat grass.']}]},
-  {lines:['Do you want {third}? He’s five. After that I’m out of horses.'],answers:[
+  {lines:['Do you want {third}? He’s five and the last one I’ve got.'],answers:[
    {say:'Yes. We split the hay. (€2,400)',reply:['I’ll put him on the Thursday lorry.']},
    {say:'Not this year.',reply:['Okay.']}]}]
 }

@@ -9,9 +9,9 @@ export const podium:Stand={
    ['hanneke','First win. Get the vet card back from the office before you do anything else.']],
   aachen:[
    ['hanneke','You won the Grand Prix of Aachen. I have to sit down, where is Tomek.'],
-   ['tomek','Hanneke is crying behind the horsebox. Don’t go there now.']],
+   ['tomek','Hanneke is behind the horsebox and doesn’t want to be seen.']],
   big:[
-   ['philippa','I had it on in the car and missed my exit. Did you win or did you win.'],
+   ['philippa','I had it on in the car and missed my exit.'],
    ['tomek','They want {horse} for the photo again. Ten minutes, then {he} goes in the ice boots.'],
    ['hanneke','Dope test for the winner, box four. Take {his} passport and our own bucket.']],
   team1:[
@@ -32,7 +32,7 @@ export const podium:Stand={
    ['tomek','Grand Prix. The money should come in six weeks, last time it was eleven.']],
   hisfirst:[
    ['tomek','First one for {horse}. Hold on in the lap of honour, {he} hasn’t done one.'],
-   ['hanneke','{Horse} can do more than this height. Not this month.']],
+   ['hanneke','{Horse} can do more than this height, next season maybe.']],
   luana:[
    ['luana','{Gap}. I had the wrong studs in, ask anybody.'],
    ['luana','You turned inside there? I was going to do that and then I didn’t.'],
@@ -46,7 +46,7 @@ export const podium:Stand={
    ['valentin','What do you want for {horse}? I mean today, before you call Philippa.'],
    ['valentin','{Gap}. My horse stumbled at three, you can see it on the video.']],
   there:[
-   ['hanneke','Last year here it was {was}. This was better.'],
+   ['hanneke','That’s better than last year, it was {was} then.'],
    ['tomek','Same show, same box as last time, the one with the bad door. Then it was {was}.']],
   third_:[['tomek','{Nth} time first {inhere}. The man at the gate still wants to see my pass.']],
   old:[
@@ -65,7 +65,7 @@ export const podium:Stand={
    ['hanneke','Good. {Fence} was the best one. The first line was still too fast.'],
    ['tomek','I need {him} back in ten minutes, the farrier waits.'],
    ['hanneke','Ja, okay.'],
-   ['tomek','Prize money goes to the office, you have to sign. Bring your own pen.'],
+   ['tomek','You have to sign for the prize money in the office.'],
    ['hanneke','Fine. Leave the class tomorrow out, {he} has done enough.'],
    ['tomek','{He} lost a stud in the ring, right hind. I have two left of that size.'],
    ['hanneke','You won, so I say it quietly. Your left leg was in Belgium again.']],
@@ -87,12 +87,12 @@ export const podium:Stand={
   second:[
    ['hanneke','{Gap}. It was the turns, I showed you that on foot.'],
    ['tomek','Second pays the diesel and the tolls, I worked it out.'],
-   ['hanneke','Second is okay. Don’t pull at the last one.'],
+   ['hanneke','Second is okay, but you pulled at the last one.'],
    ['luana','I watched from the bar. You waited in the last line, why?']],
   third:[
    ['hanneke','Third. {Who} did one less to the last, you had room for that.'],
    ['tomek','Third. {He} is dripping, so quick with the photo.'],
-   ['hanneke','{Fence} was good. The rest was a bit in a hurry.'],
+   ['hanneke','{Fence} was good, but you were in a hurry after it.'],
    ['philippa','Third? Out of how many? Then that’s good, no?']]
  }
 }

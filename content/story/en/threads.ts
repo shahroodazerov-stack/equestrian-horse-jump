@@ -9,19 +9,19 @@ export const threads:Texts={
   {lines:['I want a number from you for {horse}. {He} is {age}, the back is not finished.'],answers:[
    {say:'{Limit} until {until}.',reply:['Good. Also when {he} has won something.']},
    {say:'{Count} shows until {until}.',reply:['Then choose good ones.']},
-   {say:'{He}’s strong. We’ll see.',reply:['I don’t like it.']}]}],
+   {say:'{He}’s strong enough for more.',reply:['I don’t like it.']}]}],
  thenumber:[
-  {lines:['You kept to it with {horse}. Ja, okay.']},
+  {lines:['You kept to it with {horse}, that is good.']},
   {lines:['We had a limit for {horse} and you kept it, good.']},
-  {lines:['We had an agreement about {horse}. You did not keep it.']},
-  {lines:['You gave me your word about {horse}. I should have written it down.']}],
+  {lines:['We had an agreement about {horse} and you did not keep it.']},
+  {lines:['You gave me your word about {horse} and I should have had it in writing.']}],
  saywhich:[
   {lines:['{Call} is {age}. When do we stop with {him}?'],answers:[
    {say:'After {place}.',reply:['Okay. I’ll plait {him} properly for that one.']},
    {say:'At the end of the season.',reply:['Good. I’ll ask about a field.']},
-   {say:'I don’t know yet.',reply:['Think about it. The legs don’t get better.']}]},
+   {say:'I don’t know yet.',reply:['Think about it soon, because the legs won’t get better.']}]},
   {lines:['I need to know about {horse}. {He}’s {age}. Which show is the last one?'],answers:[
-   {say:'{Place}.',reply:['{Place}. I’ve got it.']},
+   {say:'{Place}.',reply:['{Place}, I’ve written it down.']},
    {say:'The last one before winter.',reply:['Okay. That’s still a few.']},
    {say:'We’ll see how {he} goes.',reply:['Okay. Tell me in time, please.']}]}],
  rubberbands:[

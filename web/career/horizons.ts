@@ -20,7 +20,8 @@ import {stamp,worth} from '../rivals'
 import type {Memory,Round} from './facts'
 
 export type Near={name:string,team:string,by:number}
-export type Goal={text:string,have?:number,need?:number,unit?:string,line?:{at:number,you:number,behind?:Near,ahead?:Near}}
+// `about` names the thing that is counted, so that a page can leave out what says the same.
+export type Goal={text:string,about?:string,have?:number,need?:number,unit?:string,line?:{at:number,you:number,behind?:Near,ahead?:Near}}
 export type Where='week'|'show'|'start'|'after'
 export type Horizons={round?:Goal,weekend?:Goal,season?:Goal}
 export function horizons(c:K.Career,m:Memory,where:Where,l:Lang=tongue()):Horizons{
@@ -87,7 +88,7 @@ function coming(c:K.Career,l:Lang):Goal|undefined{
 
 // --- This season ----------------------------------------------------------------------------
 export function season(c:K.Career,l:Lang=tongue()):Goal|undefined{return nearest([licence(c,l),rank(c,l),...(['bronze','silver','gold'] as const).map(t=>tour(c,t,l)),...heights(c,l),...asked(c,l),duel(c,l)])}
-function licence(c:K.Career,l:Lang):Open|undefined{const n=c.state!.licence;return n>2?undefined:{text:W.licence({have:n},l),have:n,need:3,unit:'rounds',z:n/3+.05}}
+function licence(c:K.Career,l:Lang):Open|undefined{const n=c.state!.licence;return n>2?undefined:{text:W.licence({have:n},l),about:'licence',have:n,need:3,unit:'rounds',z:n/3+.05}}
 // The next door of the world ranking, in points: a place is worth what the one on it has.
 function rank(c:K.Career,l:Lang):Open|undefined{
  const y=c.state!;if(!K.licensed(y))return
@@ -99,12 +100,12 @@ function tour(c:K.Career,t:'bronze'|'silver'|'gold',l:Lang):Open|undefined{
  const y=c.state!,q=series[t];if(y.week>=q.final)return
  const list=K.tourTable(y,t),i=list.findIndex(p=>!p.id),own=list[i];if(!own)return
  const last=list[q.places-1],out=list[q.places],name=q.name.replace(/ Tour$/,''),you=i+1,text=W.tour({seats:q.places,you,tour:name,final:q.final},l),far=1-(q.final-y.week)/60
- if(you<=q.places)return out?{text,have:own.points,need:out.points+1,unit:'points',line:{at:q.places,you,behind:near(c,out.id,own.points-out.points)},
+ if(you<=q.places)return out?{text,about:t,have:own.points,need:out.points+1,unit:'points',line:{at:q.places,you,behind:near(c,out.id,own.points-out.points)},
   // Reached for today, and somebody can take it away: shown while that is close.
   z:own.points-out.points<18?.55+far*.4:0}:undefined
- return {text,have:own.points,need:last.points+1,unit:'points',line:{at:q.places,you,ahead:near(c,last.id,last.points+1-own.points)},z:own.points/(last.points+1)}
+ return {text,about:t,have:own.points,need:last.points+1,unit:'points',line:{at:q.places,you,ahead:near(c,last.id,last.points+1-own.points)},z:own.points/(last.points+1)}
 }
-const heights=(c:K.Career,l:Lang):Open[]=>c.state!.horses.filter(h=>!h.hurt&&h.grade<Math.min(h.scope,K.ripe(h.age))).map(h=>{const need=K.roundsFor(h.grade);return {text:W.height({horse:h.name,have:h.good,need,tall:h.grade+5},l),have:h.good,need,unit:'rounds',z:h.good/need}})
+const heights=(c:K.Career,l:Lang):Open[]=>c.state!.horses.filter(h=>!h.hurt&&h.grade<Math.min(h.scope,K.ripe(h.age))).map(h=>{const need=K.roundsFor(h.grade);return {text:W.height({horse:h.name,have:h.good,need,tall:h.grade+5},l),about:'height'+h.id,have:h.good,need,unit:'rounds',z:h.good/need}})
 const asked=(c:K.Career,l:Lang):Open[]=>c.state!.goals.filter(g=>!g.done&&g.n>1&&(g.k==='clear'||g.k==='top')).map(g=>{const have=K.progress(c,g).at,o={have,need:g.n};return {text:g.k==='clear'?W.clears(o,l):W.top({...o,level:g.l??0},l),...o,z:have/g.n-.05}})
 function duel(c:K.Career,l:Lang):Open|undefined{
  const y=c.state!,f=y.foe,d=f&&y.duels[f.id];if(!f||!d||d[0]>d[1])return

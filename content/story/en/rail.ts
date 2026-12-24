@@ -17,7 +17,7 @@ export const rail:Rail={
   ['hanneke','You won. Keep {him} walking and leave the rug on until the prize-giving.'],
   ['hanneke','You won, and {saved} was still wrong. {He} got you out of it.'],
   ['hanneke','{Best} was the good one. I want them all like that.'],
-  ['tomek','I’ll get the white boots for the prize-giving. Don’t let {him} eat the ribbon.'],
+  ['tomek','I’ll get the white boots for the prize-giving.'],
   ['tomek','Won, good. They pay that in six weeks if we’re lucky, so don’t buy anything.'],
   ['tomek','Two people asked me what I feed {him}. Hay and oats. What do they think.']],
  near:[
@@ -29,9 +29,9 @@ export const rail:Rail={
  placed:[
   ['hanneke','{Gap} behind {who}. Watch the video and count your strides in the turns.'],
   ['hanneke','Stay on. Prize-giving first, then you walk {him}.'],
-  ['hanneke','{Best} was good. The rest was okay.'],
-  ['tomek','A ribbon and a bit of money. That pays the diesel.'],
-  ['tomek','They want you back in for the prize-giving. I’ll brush {him} quickly.']],
+  ['hanneke','{Best} was the best of them.'],
+  ['tomek','A ribbon, and enough money for the diesel.'],
+  ['tomek','They want you back in for the prize-giving, I’ll brush {him} quickly.']],
  againfirst:[
   ['hanneke','Your first clear at {tall}. We talk later. Turn inside from {from} to {to}.'],
   ['tomek','First time clear at {tall}. I’ve got {him}, go and look at the turn from {from} to {to}.'],
@@ -44,14 +44,14 @@ export const rail:Rail={
   ['hanneke','You had {left} over. So you can go faster than that.'],
   ['hanneke','You were wrong at {saved}. There is no time for that in the jump-off.'],
   ['hanneke','Clear. {Best} was right. Ride the jump-off in that canter.'],
-  ['tomek','Stay on, it won’t be long. I’ll get {him} some water.'],
+  ['tomek','Stay on, it won’t be long, and I’ll get {him} some water.'],
   ['tomek','I’ve put the girth up one hole. The rug stays on till they call you.'],
   ['tomek','Same boots for the jump-off? Fine.']],
  onward:[
-  ['hanneke','There is a second round. Get off and drink something.'],
-  ['tomek','Second round is after the break. I’ll keep {him} walking.']],
+  ['hanneke','You ride again, so get off and drink something now.'],
+  ['tomek','I’ll keep {him} walking till the second round.']],
  clearfirst:[
-  ['hanneke','First clear at {tall}. Ja, okay.'],
+  ['hanneke','That was the first clear at {tall}.'],
   ['tomek','Clear at {tall}. You haven’t had that before. I’ll put it in the book.']],
  clear:[
   ['hanneke','Ja, okay.'],
@@ -79,7 +79,7 @@ export const rail:Rail={
   ['hanneke','The last one. You ride to the finish before you have jumped it.'],
   ['hanneke','The last, for the {lasts} time in twelve weeks. We have to do something about that.'],
   ['hanneke','The last fence. Stay sitting there until {he} has landed.'],
-  ['tomek','The last. I already had the rug in my hand.'],
+  ['tomek','The last one, and I already had the rug in my hand.'],
   ['tomek','Only the last. The woman next to me said a word I won’t repeat.']],
  first:[
   ['hanneke','Number 1. Jump one more in the warm-up next time.'],
@@ -92,12 +92,12 @@ export const rail:Rail={
   ['tomek','{Fence}. I’ll have a look at {his} boots, they get cut in there.']],
  oxer:[
   ['hanneke','{Fence}. You need more canter for an oxer. You know this.'],
-  ['hanneke','{Fence} down. The others were okay.'],
+  ['hanneke','{Fence} down, the others were okay.'],
   ['hanneke','{Fence}. Look on the video how you ride away from {prev}.'],
   ['hanneke','{Fence}. Last year {inhere} it was {lastyear}.'],
   ['hanneke','{Fence}. We build that one at home, low and wide.'],
   ['hanneke','{Fence} was bad and {best} was good. Same canter for both, please.'],
-  ['tomek','{Fence}. Legs are fine, I checked.'],
+  ['tomek','{Fence}, and I checked the legs, they’re fine.'],
   ['tomek','Four faults. There’s paint on {his} boot, I’ll wash it off.']],
  upright:[
   ['hanneke','{Fence}. Sit up and wait there.'],
@@ -112,7 +112,7 @@ export const rail:Rail={
  wet:[
   ['hanneke','A foot in the water, four faults. Ride at it more forward.'],
   ['hanneke','In the water. I put the blue tarpaulin out on Tuesday.'],
-  ['tomek','{He} landed on the tape, I saw it. The boots are soaked.']],
+  ['tomek','{He} landed on the tape and the boots are soaked.']],
  rails:[
   ['hanneke','{Rails} down. The first was {fence}. We start there on Tuesday.'],
   ['hanneke','{Rails} down. When one falls you have to sit up and start again.'],
@@ -123,14 +123,14 @@ export const rail:Rail={
   ['tomek','{Rails} down. Give me {him}. You go and eat something.'],
   ['tomek','{Rails} down. {He} gets the ice boots and a quiet evening.']],
  tired:[
-  ['tomek','{He}’s tired. You can see it in {his} neck.'],
+  ['tomek','{He}’s tired, you can see it in {his} neck.'],
   ['hanneke','That horse is tired. I don’t want to talk about the {rails} rails.'],
-  ['hanneke','{He} was tired when you got on. I don’t like it.'],
+  ['hanneke','{He} was tired when you got on and I don’t like that.'],
   ['tomek','{He}’s empty. Put {him} in the field next week, please.']],
  clock:[
   ['hanneke','Time faults. Nothing down and still faults, that is stupid.'],
   ['hanneke','Too slow. More canter after you land, everywhere.'],
-  ['tomek','Time faults. I saw the clock run out.']],
+  ['tomek','I saw the clock run out on you.']],
  stop:[
   ['hanneke','{Fence}. More leg, five strides out. The second time you did it.'],
   ['hanneke','{Fence}. Was that you or {him}? I could not see it from here.'],
@@ -140,7 +140,7 @@ export const rail:Rail={
  stopwater:[
   ['hanneke','The water. Look over it to the next fence, and leg on. Tuesday I put the tray out.'],
   ['tomek','Stopped at the water. I’ll leave a hose running in the yard, maybe it helps.'],
-  ['hanneke','Water. {He} needs to see a lot more of it, small and every day.']],
+  ['hanneke','Water. {He} needs to see a small one every day.']],
  out:[
   ['hanneke','{Fence}. Out. Tuesday we jump that at sixty centimetres.'],
   ['hanneke','Go to the warm-up ring now and jump two small ones. {He} should not finish on that.'],
@@ -157,9 +157,9 @@ export const rail:Rail={
   ['hanneke','Fine. We look for it at home.']],
  many:[
   ['hanneke','No. That was bad. Walk {him} and we talk tonight.'],
-  ['hanneke','I stopped writing them down. Thursday one metre.'],
+  ['hanneke','Too many to write down, so Thursday we jump one metre.'],
   ['tomek','Give me {him}. Get a coffee, but from the one by the office.'],
-  ['tomek','{He} isn’t lame, I looked. I don’t know what that was.']],
+  ['tomek','I trotted {him} up and {he} isn’t lame.']],
  land:[
   ['tomek','{He}’s filthy. Twenty minutes walking, then ice on all four.'],
   ['tomek','The vet’s over there. Heart rate first, then you can have your coffee.'],
@@ -169,11 +169,11 @@ export const rail:Rail={
   ['hanneke','Wrong fence. From now on you walk the course twice.'],
   ['tomek','Wrong one. They rang twice before you heard it.']],
  slow:[
-  ['hanneke','Over the time limit. You have to ride forward.'],
-  ['tomek','That was the time limit. I thought the clock was broken.']],
+  ['hanneke','You were over the time limit, so ride forward.'],
+  ['tomek','That was the time limit, I thought the clock was broken.']],
  landstop:[
   ['hanneke','{Fence}. Out there you need the leg earlier, {he} sees it late.'],
-  ['tomek','{He} stopped at {fence}. No cuts, I looked.']],
+  ['tomek','{He} stopped at {fence}, but there are no cuts.']],
  other:[
   ['hanneke','Okay. We talk tonight.'],
   ['tomek','I’ll take {him}.']],
@@ -183,30 +183,30 @@ export const rail:Rail={
   ['hanneke','Okay. {Inthat} you should have left {thathorse} in the stable.'],
   ['hanneke','Clear, yes. I am still angry about {thathorse} {inthat}.']],
  tomekcold:[
-  ['tomek','No heat in the legs. Boots are off.'],
-  ['tomek','{He} drank. The rug is on.'],
-  ['tomek','I’ll do {him}. You go.'],
+  ['tomek','No heat in the legs, boots are off.'],
+  ['tomek','{He} drank well and the rug is on.'],
+  ['tomek','You go, I’ll do {him}.'],
   ['tomek','Legs okay. I’m in the lorry if there’s anything.']],
  // The three, when it was close and they were in the class.
  luanayou:[
   ['luana','{Gap}. I hate you. Have you got a spare pair of gloves?'],
   ['luana','{Gap}, seriously? That was my class.'],
-  ['luana','{Gap}, that’s nothing. Next time you go before me.'],
+  ['luana','{Gap}, that’s one tight turn.'],
   ['luana','Fine. {Gap}. You’re buying the coffee.'],
   ['luana','{Gap}. I had the better line, ask anybody.'],
   ['luana','{Gap}. My stirrup was too long, I said it before I went in.']],
  luanathey:[
   ['luana','{Gap}. Thank you, thank you.'],
-  ['luana','{Gap} faster than you. I’ve put it in the group already.'],
-  ['luana','What was your time again? No, I know. {Gap}.'],
+  ['luana','{Gap} faster than you, I’ve put it in the group already.'],
+  ['luana','I was {gap} quicker, I asked the timekeeper.'],
   ['luana','{Gap}. Want me to show you the turn? I’m free tonight.'],
-  ['luana','I’m ringing my mother. {Gap}, she’ll love that.'],
+  ['luana','I’m ringing my mother, she’ll love that {gap}.'],
   ['luana','{Gap}. You were really slow to the last, I had time to eat something.']],
  halvardyou:[
   ['halvard','{Gap}. Well ridden.'],
   ['halvard','Yes. {Gap}. Good.'],
   ['halvard','{Gap}. Mine was a bit flat today.'],
-  ['halvard','Good round. I have to see to my horse.'],
+  ['halvard','Good round, I have to see to my horse now.'],
   ['halvard','{Gap}. I should have turned inside.']],
  halvardthey:[
   ['halvard','{Gap}. You lose it after the landing. Most people do.'],
@@ -229,19 +229,19 @@ export const rail:Rail={
  overwin:[
   ['hanneke','You won one, okay. Monday {he} has off. Tuesday at eight.'],
   ['tomek','I’ve packed. The gearbox makes that noise again, just so you know.'],
-  ['tomek','Everything’s in. Let’s go now, before they all go.'],
-  ['tomek','Prize money goes to the account. They didn’t say when.'],
+  ['tomek','Everything’s in, let’s go before they all go.'],
+  ['tomek','The office says the prize money comes by bank, they didn’t say when.'],
   ['hanneke','Good show. Write down what was wrong while you still know it.']],
  overgood:[
-  ['hanneke','{Clears} clear out of {rides}. Okay.'],
-  ['tomek','Legs are cold and {he}’s eating. We can go in half an hour.'],
+  ['hanneke','{Clears} clear out of {rides} this weekend.'],
+  ['tomek','Legs are cold and {he}’s eating, so we can go in half an hour.'],
   ['hanneke','{Clears} of {rides} clear. Tuesday we do the others.'],
   ['tomek','They want the boxes swept or they keep the deposit. Give me ten minutes.'],
   ['tomek','Football’s on the radio at six. Can we go?']],
  overbad:[
   ['hanneke','Nothing clear. Monday off, then poles on the ground all week.'],
   ['tomek','Loaded. Legs are fine, all four.'],
-  ['tomek','I’ll drive first. You look terrible.'],
+  ['tomek','I’ll drive first, you look terrible.'],
   ['tomek','The toll on the way back only takes coins. Have you got any?'],
   ['hanneke','No clear round. Thursday one metre, and I mean one metre.']]
 }
