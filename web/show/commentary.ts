@@ -275,7 +275,7 @@ export class Commentary{
   else this.cue=room<3.4||this.roll('neat',t)<.22?'neat':undefined
   // Nobody calls the fifth rail like the first. From the fourth on every other
   // one falls without a word, and nobody finds a landing neat.
-  if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.5)){this.cue=undefined;this.owed=[]}
+  if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.56)){this.cue=undefined;this.owed=[]}
  }
  private sore(){return this.rails.length>3}
  // Somebody could speak now. Is there time, is there something to say, and has
@@ -391,7 +391,7 @@ export class Commentary{
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
  private long(voice:Voice,text:string,made?:readonly string[]){return made&&this.tongue.spoken?.(voice,made)||seconds(text,this.tongue.pace)}
  private pick(w:Weights,room:number,f=this.f):boolean{
-  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),old=new Set(mem.old),quiet=this.now-this.busy>7*rate,clock=mem.clock+(this.now-this.zero)/rate
+  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),old=new Set(mem.old),quiet=this.now-this.busy>8*rate,clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
   let best:{l:Line,parts:string[],made?:string[][]}|undefined,top=-Infinity
   for(const g in w){
