@@ -1,0 +1,67 @@
+// What the photographer at the ring has of a round: up to three pictures, each with its
+// tick and with the facts that stand under it. Only what the ride kept is read, so the
+// same ride always gives the same pictures. He sells what he has: a rail on its way down
+// is a picture, and so is a horse that stopped.
+import {fordsOf,label,type Course} from '../../../content/courses'
+import {Ends,Happens as H} from '../../../content/ride-events'
+import {fenceKind,type FenceKind} from '../../show/moments'
+import type {RideEvent} from '../../sim'
+import type {Ride} from '../../vault'
+
+export type Kind='effort'|'close'|'rail'|'stop'|'turn'|'last'
+// `gate` is the fence in the course, `num` what stands on it. `tall` and `wide` in metres.
+// Of a turn `from` is the fence behind him and `seconds` how long it took.
+export type Shot={tick:number,kind:Kind,gate:number,num:string,fence:FenceKind|'ford',tall:number,wide:number,last?:1,from?:string,seconds?:number}
+type Taken=Pick<Ride,'c'|'ticks'|'result'>&{events:readonly RideEvent[]}
+type Effort={i:number,lift:number,down:number,touch?:RideEvent,rail?:RideEvent,u:number,v:number,to:[number,number],took?:number}
+const {abs,min,max,acos,PI}=Math
+
+function efforts(r:Taken):Effort[]{
+ const out:Effort[]=[];let now:Effort|undefined
+ for(const e of r.events){
+  if(e.type===H.TakeOff)out.push(now={i:e.index,lift:e.tick,down:e.tick+100,u:e.u,v:e.v,to:[e.u,e.v],...(e.jump?.takeOff===undefined?{}:{took:e.jump.takeOff})})
+  if(!now||e.index!==now.i)continue
+  if(e.type===H.Landing){now.down=e.tick;now.to=[e.u,e.v]}
+  else if(e.type===H.Rattle&&(!now.touch||e.value>now.touch.value))now.touch=e
+  else if(e.type===H.Rail&&!now.rail)now.rail=e
+ }
+ return out
+}
+const about=(c:Course,i:number)=>{
+ const g=c.g[i],ford=c.mode===2&&(c.land?c.fords??[]:fordsOf(c)).includes(g.num),end=c.g.filter(q=>q.k).at(-1)!.num
+ return {gate:i,num:label(g).replace(' • wide',''),fence:ford?'ford' as const:fenceKind(g),tall:g.h,wide:g.l,...(g.num===end?{last:1 as const}:{})}
+}
+// Degrees between the way over one fence and the way over the next.
+const bend=(c:Course,a:number,b:number)=>{const p=c.g[a].d,q=c.g[b].d;return acos(max(-1,min(1,p[0]*q[0]+p[1]*q[1])))*180/PI}
+export const round=(x:number,d=2)=>+x.toFixed(d)
+
+// `most` pictures, the best first. A round that was not worth the way to the fence, or
+// a test without fences, has none.
+export function shots(r:Taken,most=3):Shot[]{
+ const c=r.c;if(c.mode===1||!r.ticks)return []
+ const all=efforts(r).filter(e=>c.g[e.i]?.k),tallest=max(0,...all.map(e=>c.g[e.i].h)),clear=r.result.status===Ends.Complete&&!r.result.score
+ const found:(Shot&{n:number})[]=[],add=(n:number,kind:Kind,tick:number,i:number,more:Partial<Shot>={})=>{found.push({n,kind,tick:max(1,min(r.ticks-1,Math.round(tick))),...about(c,i),...more})}
+ const air=(e:Effort,k:number)=>e.lift+k*(e.down-e.lift)
+ for(const e of all){
+  const g=c.g[e.i]
+  // The rail is in the air a tenth of a second after the blow, and he is still over it.
+  if(e.rail){add(8+g.h,'rail',min(e.down-6,(e.touch?.tick??air(e,.6))+12),e.i);continue}
+  if(g.k===2){add(4.5,'effort',air(e,.5),e.i);continue}
+  // The biggest effort: height counts most, then the width, then how far off he left the ground.
+  add(5+3*(g.h/(tallest||1)-.9)+.8*g.l+.3*min(1,max(0,(e.took??1.8)-1.8)),'effort',air(e,.44),e.i)
+  if(e.touch)add(6+min(1,e.touch.value*8),'close',max(e.lift+20,min(e.down-14,e.touch.tick)),e.i)
+ }
+ for(const e of r.events)if(e.type===H.Refusal&&c.g[e.index]?.k)add(7.5+c.g[e.index].h,'stop',e.tick+4,e.index)
+ if(clear&&all.length){const e=all.at(-1)!;add(5.9,'last',air(e,.5),e.i)}
+ // The shortest way round, only where there was one to be ridden: a turn of more than a
+ // quarter in less time than any other of its kind.
+ const turns=all.slice(1).map((e,k)=>({a:all[k],b:e,deg:bend(c,all[k].i,e.i),s:(e.lift-all[k].down)/120})).filter(t=>t.deg>115&&t.s>1.2&&t.s<6)
+ const quick=turns.sort((a,b)=>a.s/a.deg-b.s/b.deg)[0]
+ if(quick)add(clear?5.6:4.2,'turn',quick.a.down+.55*(quick.b.lift-quick.a.down),quick.b.i,{from:label(c.g[quick.a.i]).replace(' • wide',''),seconds:round(quick.s,1)})
+ // One picture of a fence, one of a kind, and never two within a second and a half.
+ const out:(Shot&{n:number})[]=[]
+ for(const q of found.sort((a,b)=>b.n-a.n||a.tick-b.tick))if(out.length<most&&out.every(p=>p.gate!==q.gate&&p.kind!==q.kind&&abs(p.tick-q.tick)>180))out.push(q)
+ return out.map(({n,...q})=>q)
+}
+// How much one of them is worth beside the others of a weekend.
+export const value=(s:Pick<Shot,'kind'|'tall'>,place=0,of=1)=>({rail:4,stop:4,close:3.4,last:3.2,effort:3.6,turn:2.6})[s.kind]+1.5*s.tall+(place===1?3:place&&place<=3?2:place&&place<=of/4?.8:0)
