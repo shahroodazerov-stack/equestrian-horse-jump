@@ -32,6 +32,8 @@ export function freeRide(high=.85):Course{
   // Three poles on the ground, a stride from one to the next.
   jump([-9,-24],down,.2,0,1),jump([-9,-31],down,.2,0,1),jump([-9,-38],down,.2,0,1)
  ]
+ // Poles of three and a half metres, as they lie in most yards. The others are from shows.
+ fences[rising-1].w=3.5
  const route:P[]=[[-30,-58]]
  line(route,[-30,22]);arc(route,-14,22,16,Math.PI,0);line(route,[2,-14]);arc(route,14,-14,12,Math.PI,2*Math.PI);line(route,[26,30])
  const g=[gate([-30,-56.5],up),...fences,...Array.from({length:spare},(_,i)=>jump([400+12*i,400],up,.7)),gate([-30,-460],up,1)]

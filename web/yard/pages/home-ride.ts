@@ -13,8 +13,9 @@ import {input} from '../../app/input'
 import {free} from '../../app/ride/free'
 import {onRide} from '../../app/ride/listen'
 import {begin,resume} from '../../app/ride/ride'
-import {bodyOf} from '../../career'
-import {versionFor} from '../../career/riding'
+import {bodyOf,type Horse} from '../../career'
+import {today} from '../../career/showday'
+import {newest} from '../../riding-core'
 import {screenOf} from '../../app/screens'
 import {announce} from '../../ui'
 import {app,motion} from '../../app/state'
@@ -45,6 +46,8 @@ export function rideHome(){
  const y=q.all.saved?app.disk.career!.state!:undefined,h=q.s.horse,course=mounted(y?{mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name}:undefined,undefined,startAt(gradeOf(q.s,q.life),tallOf(q.life)?.[0])/100)
  void travel(course).catch(()=>{});back.line=''
  goOut(h,()=>{
+  // The classes are ridden on the riding that the rivals were measured on. At home nobody is measured.
+  const day=y&&today(app.disk.career!,h.name);if(day)free.lent={...day,version:newest(0),horse:h as Horse}
   ours=course;who=q.s;app.lessonAt=-1;app.round=app.grandPrix=undefined;app.rehearsal=true;app.wide=app.withGhost=false;app.planned=round();app.course=course;app.horse=h.look;app.briefFrom='yard';app.rideStart=0
   begin(true)
  })
@@ -56,7 +59,7 @@ export function rideFirst(q:Young){
  const y=app.disk.career?.state;if(!y||y.visit||!q.name||learned(q.life,'back'))return
  const at=moment(app.disk.career!.season,y.week),h=asHorse(y,q,at),course=mounted({mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name},[-37,-45])
  void travel(course).catch(()=>{})
- ours=course;who=undefined;green=q;free.lent={version:versionFor(0),mount:bodyOf(y,h),fatigue:0,horse:h}
+ ours=course;who=undefined;green=q;free.lent={version:newest(0),mount:bodyOf(y,h),fatigue:0,horse:h}
  app.lessonAt=-1;app.round=app.grandPrix=undefined;app.rehearsal=true;app.wide=app.withGhost=false;app.planned=outside();app.course=course;app.horse=h.look;app.briefFrom='yard';app.rideStart=0
  begin(true)
 }
@@ -73,16 +76,16 @@ let went=false,calm=false,lifted=-99
 on('hole-keep',()=>{ride?.keep();resume()})
 // The height it stands at now, once and small, where the strap stands at a show.
 let hide=0
-function tell(cm:number){
+function tell(cm:number,text=metres(cm)){
  const hud=document.getElementById('hud');if(!hud)return
  let e=document.getElementById('holeup');if(!e){e=document.createElement('b');e.id='holeup';hud.append(e)}
- e.textContent=metres(cm);announce(metres(cm));clearTimeout(hide);hide=window.setTimeout(()=>e!.remove(),2600)
+ e.textContent=text;announce(text);clearTimeout(hide);hide=window.setTimeout(()=>e!.remove(),2600)
 }
 const dress=(on:boolean)=>document.body.classList.toggle('free-ride',on)
 onRide({
  begin(run){
   if(run.course!==ours){drop();return}
-  went=calm=false;ride=green||!who?new HomeRide(run):(l=>new HomeRide(run,gradeOf(who!,l),tallOf(l)?.[0]))(lifeIn(who,stalls(app.disk?.career).at));ride.raised=cm=>{tell(cm);lifted=run.s[0]};lifted=-99;free.now={run,over:atGate,act:'ride-home',name:()=>green?tr`Back to the field`:tr`Back to the stable`,more:()=>ride?.hole&&!ride.hole.shut&&ride.hole.tries?[['hole-keep',tr`Leave it at ${metres(ride.hole.cm)}`]]:[]};dress(true)
+  went=calm=false;ride=green||!who?new HomeRide(run):(l=>new HomeRide(run,gradeOf(who!,l),tallOf(l)?.[0]))(lifeIn(who,stalls(app.disk?.career).at));ride.raised=cm=>{tell(cm);lifted=run.s[0]};ride.stays=(cm,again,went)=>{tell(cm,again?tr`${metres(cm)} again`:tr`Stays at ${metres(cm)}`);if(went==='rail')lifted=run.s[0]};lifted=-99;free.now={run,over:atGate,act:'ride-home',name:()=>green?tr`Back to the field`:tr`Back to the stable`,more:()=>ride?.hole&&!ride.hole.shut&&ride.hole.tries?[['hole-keep',tr`Leave it at ${metres(ride.hole.cm)}`]]:[]};dress(true)
  },
  event(e,run,live){if(live&&ride?.run===run)ride.event(e)},
  step(run,live){

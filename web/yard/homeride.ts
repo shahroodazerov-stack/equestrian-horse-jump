@@ -67,6 +67,9 @@ export class HomeRide{
  private over=false;private fell=false
  // Called when somebody has put the pole up.
  raised?:(cm:number)=>void
+ // Called when a jump at it is judged and the height stays: the pole lies in its cups again
+ // for another try, or it stays there for the day.
+ stays?:(cm:number,again:boolean,went:Went)=>void
  // The rider says that it is high enough. It stays there, and he may jump it once more.
  keep(){if(this.hole)this.hole={...this.hole,shut:true}}
  constructor(readonly run:Run,grade=0,done=0){
@@ -98,6 +101,7 @@ export class HomeRide{
   const q=this.hole!;this.over=this.fell=false;this.hole=met(q,went)
   // Near the end of what he can he has to give more, and what went wrong stays with him.
   const n=near(q);this.tank-=worth.breath*n;this.spare(max(this.least,this.run.s[St.Tank]-worth.jump*n));if(went!=='clear'){this.run.s[St.Trust]=max(.05,this.run.s[St.Trust]-.03);this.trust=min(this.trust,this.run.s[St.Trust]+.02)}
+  if(this.hole.shut?!q.shut:went==='rail')this.stays?.(q.cm,!this.hole.shut,went)
  }
  // He has gone by, the poles lie still and the fence is behind him: now it is known how it
  // went, and somebody puts the pole where it belongs. Nobody sees it move.
