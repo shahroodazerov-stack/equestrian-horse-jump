@@ -432,7 +432,7 @@ float bestSpot(const Gate&g,float speed,float align){
   else{lo=c;c=d;at=then;d=hi-.381966f*(hi-lo);then=cost(d);}
  }
  // Over a low fence there is room behind it: he likes to leave the ground a little sooner.
- return .5f*(lo+hi)+tune.spotLow*clamp((1.42f-g.h)/.32f,0,1.2f);
+ return .5f*(lo+hi)+tune.spotLow*clamp((1.42f-g.h)/.32f,0,1.2f)*clamp(1-1.4f*g.depth);
 }
 
 // ---- The aid -------------------------------------------------------------

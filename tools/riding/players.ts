@@ -44,7 +44,7 @@ export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard',Skill>={
 // the marks for strides and miss, and what the seat tells him.
 const seen=[1,2,3,4,5,6,7,8,9,10,11,14,19,20,21,22,24,25,26,29,32,31,St.Impulsion,St.Heat,St.Seat,St.LookAt,St.LookHow,St.Left,St.Miss,St.Tank,St.Hand]
 const K=(globalThis as any).process?.env??{},LOW=+(K.LOW??4.6),TOP=+(K.TOP??7.8)
-const gain=+(K.GAIN??1.3),quick=+(K.QUICK??.4),rate=+(K.RATE??1.85) // how fast he mends a miss, how he rides at a fence, his strides a second
+const gain=+(K.GAIN??1.2),quick=+(K.QUICK??.1),rate=+(K.RATE??1.85) // how fast he mends a miss, how he rides at a fence, his strides a second
 const HAND=180 // where he remembers his own hands
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const bell=(r:Dice)=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())

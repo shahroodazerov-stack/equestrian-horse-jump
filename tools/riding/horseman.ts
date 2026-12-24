@@ -8,7 +8,7 @@ import type {Timing} from './hands'
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x)),fine=(x:number)=>Math.round(x*32)/32
 // The leg belongs where the leading foreleg lands: a little past half of the stride.
 export const moment=.55
-const K_=(globalThis as any).process?.env??{},LEGS=+(K_.LEGS??350),HAND=+(K_.HANDS??.75)
+const K_=(globalThis as any).process?.env??{},LEGS=+(K_.LEGS??250),HAND=+(K_.HANDS??.75)
 const presses=(ms:number)=>.35+.65*clip(ms/150)
 export type Wish={turn:number,speed:number,gather:number,still:boolean} // radians a second, metres a second, 0 to 1, and no leg now
 export class Horseman{
@@ -49,14 +49,14 @@ export class Horseman{
     // The inner rein opens the turn, and the outer one takes over as he comes round.
     const still=clip(1.1*turn-s[32]*side/.80),out=.42*turn*(1-.7*still),inn=.20*turn+.55*still;if(inner){r=Math.max(r,inn);l=Math.max(l,out)}else{l=Math.max(l,inn);r=Math.max(r,out)}}
    m[2]=fine(r-l);m[3]=fine((l+r)/2)
-   m[4]=air?0:gives?0:-.35*clip(q.gather*1.3-.4)
+   m[4]=air||s[St.Left]>=0&&s[St.Left]<+(K_.UP??1)?0:-.35*clip(q.gather*1.3-.4)
   }
   if(!help.seat){
    if(air){
     if(this.landed>0){this.err=t.fold*bell();this.folds=0}
     this.landed=0;this.folds+=1/120
-    m[4]=this.folds<.03+Math.abs(this.err)?0:s[19]<.62+this.err?.85:0
-   }else{this.landed+=1/120;if(this.landed<.4)m[4]=0}
+    m[4]=this.folds<+(K_.FO??.01)+Math.abs(this.err)?0:s[19]<.62+this.err?.85:0
+   }else{this.landed+=1/120;if(this.landed<.4)m[4]=0;if(s[St.Left]>=0&&s[St.Left]<+(K_.EA??0))m[4]=.5}
   }
   m[4]=fine(m[4])
  }
