@@ -438,7 +438,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Extend from the base of the neck, then let the poll come back
   // as the second forefoot takes support.
   const stretch=air?ease(clip((arc-.21)/.275))*ease(clip((.92-arc)/.267)):0
-  const catchLoad=air?ease(clip((arc-.897)/.103)):ease(clip(1-resume/.321))
+  // The weight comes into the neck with the forefeet and not before them: until the first one is
+  // down he carries it up and back, and then it gives over the next tenth of a second.
+  const touched=air?(fly-1)*s[43]:resume
+  const catchLoad=revision>=22?ease(clip((touched+.085)/.165))*ease(clip(1-(touched-.035)/.33)):air?ease(clip((arc-.897)/.103)):ease(clip(1-resume/.321))
   // As the forehand rises, let the neck reach forward relative to
   // the trunk. The poll flexes separately, staying closed a little
   // longer as the crest rounds, then yielding to the landing reach.

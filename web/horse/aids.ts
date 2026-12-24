@@ -48,7 +48,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
- const f=s[Aid.Frame],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(s[Aid.Against]*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.05),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(s[Aid.Against]*1.05),flow=w*smooth(rhythm(s,events))
+ const f=s[Aid.Frame],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(s[Aid.Against]*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(s[Aid.Against]*1.05),flow=w*smooth(rhythm(s,events))
  add(m,round,{neck:.215,head:-.42,chest:.025,up:.001,pitch:.022,tuck:.205,sink:.074,arch:.014,step:.42,under:.075,bounce:.10,crest:.034,flag:.40})
  ears(m,-.18*round)
  add(m,long,{neck:-.235,head:.235,chest:-.026,up:-.012,pitch:-.014,tuck:-.100,sink:-.014,arch:-.006,step:-.24,under:-.075,bounce:-.34,crest:-.010,clamp:.45})
