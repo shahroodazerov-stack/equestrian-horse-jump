@@ -26,9 +26,10 @@ export type Drilled={k:Drill,at:number,ok?:1}
 // What has to be reached. Seconds to the last fence of `turn` as metres a second.
 const need:Record<Drill,number>={oxer:3,double:2,late:3,water:4,turn:5,calm:5,line:5}
 export const brisk=6.1
-// What it is good for, in points of the character, and only at the next show. Measured
+// The riding has no trait that makes a horse quicker, so a ride against the clock gives
+// what lets you ride faster: rails that stay up. What it is good for, in points of the character, and only at the next show. Measured
 // by tools/career/drills.ts, see docs/career.md.
-export const gift:Record<Drill,Partial<Record<keyof Mount,number>>>={oxer:{power:8},double:{care:6},late:{stamina:16},water:{courage:14,trust:6},turn:{rideability:14,suppleness:14},calm:{trust:14,courage:6},line:{care:6}}
+export const gift:Record<Drill,Partial<Record<keyof Mount,number>>>={oxer:{power:8},double:{care:6},late:{stamina:16},water:{courage:14,trust:6},turn:{care:6},calm:{trust:14,courage:6},line:{care:6}}
 export const drilled=(m:Mount,d?:Drilled):Mount=>{if(!d?.ok)return m;const out={...m};for(const [k,n] of Object.entries(gift[d.k]))out[k as keyof Mount]=Math.min(100,out[k as keyof Mount]+n!);return out}
 // Weeks after which nobody speaks of that show any more.
 const fades=5

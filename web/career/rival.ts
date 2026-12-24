@@ -75,6 +75,9 @@ export function choose(c:K.Career):Foe|undefined{
  const best=may.sort((a,b)=>z(a)-z(b)||a.id-b.id)[0];return best&&make(best)
 }
 
+// Nobody yet, or somebody who has stopped over the winter.
+export const gone=(y:K.State,now:number)=>{const q=y.foe&&riderOf(y,y.foe.id);return !q||newcomer(q,now)}
+
 // --- Where they are -------------------------------------------------------------------
 // Puts them on the list of your show. Not into the country, not into a team, and not
 // where their ranking doesn't open the door.

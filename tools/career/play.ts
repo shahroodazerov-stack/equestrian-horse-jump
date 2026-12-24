@@ -156,6 +156,9 @@ export function play(o:Options){
  let plan:Plan|undefined
  // The ride at home has dice of its own.
  const own=dice('home',o.seed,o.level),yard={kind:'clock',tall:110} as Class
+ // A rail that rattles and stays is not in rideOne, because no class counts it. About two
+ // for one that falls, as with the riders of tools/career/drills.ts.
+ const touched=(e:RideEvent[])=>[...e,...e.filter(q=>q.type===Happens.Cleared&&own()<skills[o.level].rail*2.4).map(q=>({...q,type:Happens.Rattle}))]
  // So have the answers to what nobody saw coming.
  const lot=dice('sudden',o.seed,o.level),say=(when:When,s:Show)=>{const q=d.sudden(when);if(!q)return;const i=Math.floor(lot()*q.choices.length),{text,facts}=d.decide(q.id,i);on.sudden?.(at(s),q,i,text,facts)}
  let last=-9
@@ -218,7 +221,7 @@ export function play(o:Options){
   // not is decided by the same rider who rides the shows.
   if(!y.visit&&o.trains!==false)for(const h of y.horses){
    const s=d.session(h.id);if(!s)continue
-   const out=d.trained(h.id,s.id,rideOne(s.course,yard,0,h,K.bodyOf(y,h),habit(h.id),skills[o.level],s.fatigue,own).events)!;on.trained?.(at(),s,out);break
+   const out=d.trained(h.id,s.id,touched(rideOne(s.course,yard,0,h,K.bodyOf(y,h),habit(h.id),skills[o.level],s.fatigue,own).events))!;on.trained?.(at(),s,out);break
   }
   for(const h of y.horses)h.plan=h.fresh<72?0:h.fit<80?1:2
   // --- The week ends ----------------------------------------------------------

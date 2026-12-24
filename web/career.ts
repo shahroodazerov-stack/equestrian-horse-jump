@@ -23,7 +23,7 @@ import {closed} from '../content/season-setback'
 import type {Again} from '../content/season-market'
 import {older,versionFor} from './career/riding'
 import {chosen,lineUp,muches,qualifierOf,type Much} from './career/weekend'
-import {ahead,apart,brings,checkedFoe,choose,met,week as weekOf,type Foe} from './career/rival'
+import {ahead,apart,brings,checkedFoe,choose,gone,met,week as weekOf,type Foe} from './career/rival'
 import {lineIn,seats,starts,type Seat as Place} from './career/cut'
 import {checkedDrill,spent,type Drilled} from './career/training'
 import {back as returned,checkedHappened,checkedLater,checkedOdds,checkedTold,handover,type Happened,type Later,type Odds,type Told} from './career/sudden'
@@ -669,7 +669,7 @@ export function endWeek(c:Career){
 }
 // Asks for this season, where somebody has not asked yet. A save from before there
 // were wishes hears them when it is opened.
-export function wanted(c:Career){const y=c.state!;if(!y.foe){y.foe=choose(c);if(!y.foe)delete y.foe}turn(c,{open:s=>admission(c,s).open,called:s=>called(c,s)})}
+export function wanted(c:Career){const y=c.state!;if(gone(y,now(c))){y.foe=choose(c);if(!y.foe)delete y.foe}turn(c,{open:s=>admission(c,s).open,called:s=>called(c,s)})}
 const free=(y:State)=>[4,2,3,5,1,0].find(k=>!y.horses.some(h=>h.look===k))??4
 // What a horse has hidden comes out in its week. From then on it is that horse.
 function surface(y:State,h:Horse,now:number){
