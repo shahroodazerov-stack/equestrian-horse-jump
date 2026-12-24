@@ -4,6 +4,7 @@ import {onRide} from '../app/ride/listen'
 import {app,canvas} from '../app/state'
 import {setAnthem,trial} from '../show/honour/stage'
 import {placeOf} from '../sound/place'
+import {onLoad} from '../view/load'
 import {opening,prize} from './pieces'
 
 const inClass=()=>(app.course.mode===0||app.course.mode===3)&&!!(app.course.entry||app.course.circuit)&&app.lessonAt<0&&!app.rehearsal
@@ -29,7 +30,7 @@ onRide({
 })
 // The pictures of the ceremony begin when all three horses are there, and the music
 // with them. Whoever goes on early takes it along, but its last chord may ring.
-setAnthem(seconds=>{
+const ceremony=(seconds:number)=>{
  const {parts,last}=prize(seconds);let over=false
  const begin=()=>{
   if(over)return
@@ -38,9 +39,11 @@ setAnthem(seconds=>{
  }
  requestAnimationFrame(begin)
  return ()=>{over=true;app.audio.songs?.end(.9,true)}
-})
+}
 // Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
 // with them. The third falls where the bars meet.
-new MutationObserver(list=>{
+const crossing=(list:MutationRecord[])=>{
  if(app.screen==='replay'&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)
-}).observe(canvas.parentElement!,{childList:true})
+}
+// While the files load only the lists of the game may be filled, see docs/threads.md.
+onLoad(async()=>{setAnthem(ceremony);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})

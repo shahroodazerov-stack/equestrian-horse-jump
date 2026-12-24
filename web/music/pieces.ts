@@ -6,9 +6,10 @@ export type Name='menu'|'opening'|'opening-small'|'prize'|'sting'
 export type Part={at:number,from:number,long:number,gain?:number}
 export const level:Record<Name,number>={menu:1.2,opening:1,'opening-small':1,prize:1,sting:1}
 // The menu goes round. The file has a little more of the circle at both ends, so that
-// the join lies inside the coded sound and no player can put a gap there. `starts` are
+// the join lies inside the coded sound and no player can put a gap there. All of it is a
+// whole number of samples at 44.1 and at 48 kHz, or the join would be heard. `starts` are
 // the bars at which a voice begins. Whoever comes back to the menu comes in there.
-export const circle={margin:.4,long:132.1445,starts:[0,13.37,39.69,65.87,91.29,118.13]}
+export const circle={margin:.4,long:39643/300,starts:[0,13.37,39.69,65.87,91.29,118.13]}
 // The opening is made for the seven seconds of the ride in. If a slow machine only has
 // the still picture, the last of the three leaps is enough.
 export const opening=(seconds:number):Part=>seconds>5?{at:0,from:0,long:7.6}:{at:0,from:4.21,long:3.39}

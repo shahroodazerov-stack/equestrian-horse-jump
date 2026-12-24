@@ -275,7 +275,8 @@ WET = {'menu': .95, 'opening': .68, 'opening-small': .7, 'prize': .7, 'sting': .
 # The library was recorded warm. A little air, in decibels above 2 kHz.
 AIR = {'menu': 3.5, 'opening': 3, 'opening-small': 5, 'prize': 2.5, 'sting': 6}
 def render(b, name, out):
-    piece = score.PIECES[name]; loop = piece.get('loop', False); when, long = clock(piece); total = long if loop else piece.get('ends', long + piece.get('lead', 0) + 2.6); rng = np.random.default_rng(sum(map(ord, name))); jitter = piece.get('jitter', 1)
+    piece = score.PIECES[name]; loop = piece.get('loop', False); when, long = clock(piece); # A circle is a whole number of samples long at 44.1 and at 48 kHz, so that the join is exact.
+    total = round(long * 300) / 300 if loop else piece.get('ends', long + piece.get('lead', 0) + 2.6); rng = np.random.default_rng(sum(map(ord, name))); jitter = piece.get('jitter', 1)
     stems, told = {}, {}
     for part, text in piece['parts'].items():
         x, t = perform(b, part, text, when, total, loop, rng, jitter); stems[part] = x; told[part] = t

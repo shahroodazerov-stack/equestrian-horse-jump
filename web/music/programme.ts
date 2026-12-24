@@ -57,14 +57,14 @@ export class Programme{
   this.lay(name,parts,last,0)
  }
  private lay(name:Name,parts:Part[],last:number,rise:number){
-  const a=this.a,buffer=this.data.get(name)!,out=a.createGain(),nodes=new Sounding(a),at=Math.max(a.currentTime+.03,this.silent),loop=name==='menu'
+  const a=this.a,buffer=this.data.get(name)!,out=a.createGain(),nodes=new Sounding(a),at=Math.ceil(Math.max(a.currentTime+.03,this.silent)*a.sampleRate)/a.sampleRate,loop=name==='menu'
   out.gain.value=rise?0:level[name];if(rise)out.gain.setTargetAtTime(level[name],at,rise/3)
   out.connect(this.gate)
   parts.forEach((p,i)=>{
-   const src=a.createBufferSource(),g=a.createGain(),final=i===parts.length-1,from=Math.max(0,p.from-(i?early:0)),t=at+Math.max(0,p.at-(i?early:0)),v=p.gain??1
+   const src=a.createBufferSource(),g=a.createGain(),final=i===parts.length-1,from=Math.max(0,Math.round((p.from-(i?early:0))*100)/100),t=at+Math.max(0,p.at-(i?early:0)),v=p.gain??1
    src.buffer=buffer;src.connect(g).connect(out)
    if(loop){src.loop=true;src.loopStart=circle.margin;src.loopEnd=circle.margin+circle.long}
-   if(i||p.from&&!loop){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+join)}else g.gain.value=v
+   if(i||p.from&&!loop){g.gain.value=0;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+join)}else g.gain.value=v
    if(!final){const end=at+p.at+p.long-early;g.gain.setValueAtTime(v,end);g.gain.linearRampToValueAtTime(0,end+join);src.start(t,from);src.stop(end+join)}
    else src.start(t,from)
    // The last one takes the way out with it.
