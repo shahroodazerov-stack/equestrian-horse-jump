@@ -71,6 +71,16 @@ for(const k of [6,3,1])console.log(k,'strides out: free',(100*read[k].free/read[
 for(const k of [6,3,1]){assert(read[k].free/read[k].n>.5,'the take-off can be seen '+k+' strides out');assert.equal(read[k].whole,read[k].n,'the whole fence is in the picture '+k+' strides out')}
 // Three strides out the lens has gone to the side, and he sees the place where he wants to take off.
 assert(read[3].hid<=read[3].n/4,'the middle of the take-off is free three strides out')
+// Another lead, the next fence, a landing: nothing that changes in one tick may move the lens in one tick.
+for(const cam of [0,2]){
+ const all=film(cam),right=(f:Shot)=>new T.Vector3(1,0,0).applyQuaternion(f.eye.quaternion).setY(0).normalize();let side=0,roll=0
+ for(let i=62;i<all.length;i++){
+  const [a,b,c]=[all[i-2],all[i-1],all[i]],r=right(c)
+  side=Math.max(side,Math.abs(c.pos.clone().sub(b.pos).sub(b.pos.clone().sub(a.pos)).dot(r)));roll=Math.max(roll,Math.abs(c.roll-2*b.roll+a.roll))
+ }
+ console.log(cam?'Rider':'Follow','largest change of a step from one tick to the next:',(1000*side).toFixed(1),'mm sideways,',(1000*roll).toFixed(2),'mrad of roll')
+ assert(side<.004&&roll<.0012,'the lens has weight')
+}
 // A replay repeats every movement, at any rate of frames and from any moment.
 const again=film(0);now.forEach((f,i)=>assert(f.pos.equals(again[i].pos)&&f.roll===again[i].roll))
 for(const cam of [0,2]){
