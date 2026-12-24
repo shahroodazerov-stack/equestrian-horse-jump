@@ -60,8 +60,8 @@ export function plan(q:Stop,fast=0):Plan{
 
 // Across the country: how fast he comes to a fence, and how full. A table or a hedge is jumped
 // out of the gallop. What is narrow, a corner, a step or a drop wants a horse that has come back.
-export function field(q:Stop,close:boolean):Plan{
- const {h,w,k,corner}=q.g,hard=(w<2.4?1:0)+(corner?.8:0)+(k===7?1.3:0)+(k===6?.4:0)+(close?.9:0)
+export function field(q:Stop,close:number):Plan{
+ const {h,w,k,corner}=q.g,hard=(w<2.4?1:0)+(corner?.8:0)+(k===7?1.3:0)+(k===6?.4:0)+close
  return {speed:Math.max(6.4,8.9-1.1*hard-(k===7&&!h?.5:0)),fill:Math.min(.95,.55+.18*hard)}
 }
 
@@ -120,8 +120,8 @@ export class Rider{
   // At a gallop he looks a second ahead and rides there, and what pulls him off his line all the
   // time he learns to lean against.
   if(this.c.mode===2&&!this.way){
-   const straight=Math.abs(bend)<.05,most=.24-.62*Math.max(0,this.skill.react-.12)
-   this.leans=clip(straight?this.leans-.10*clip(beside,-1,1)/120:this.leans*(1-1.5/120),-most,most)
+   const straight=Math.abs(bend)<.05&&!this.air&&Math.abs(angle(here-yaw))<.12,most=.24-.62*Math.max(0,this.skill.react-.12)
+   this.leans=clip(straight?this.leans-.10*clip(beside,-1,1)/120:this.leans*(1-(this.air?6:1.5)/120),-most,most)
    const d=Math.max(5,((this.idea.gather>.3?.75:1.05)+3*Math.max(0,this.skill.react-.12))*v),p=ahead(path,k,d),q=ahead(path,k,d+1),dir=Math.atan2(q[0]-p[0],q[1]-p[1]),x=p[0]+off*Math.cos(dir)-u,y=p[1]-off*Math.sin(dir)-w
    return clip(2*Math.sin(clip(angle(Math.atan2(x,y)-yaw),-1.5,1.5))/Math.max(d,Math.hypot(x,y))*v+this.leans,-1.1,1.1)
   }
@@ -234,7 +234,7 @@ export class Rider{
  // takes up the reins and has him back by the time he looks for his distance.
  seat=0;reins=0;private leans=0
  private gallop(s:Float32Array,o:Float32Array,q:Stop){
-  const {skill,walk:w}=this,stride=Math.max(3,o[9]||5),far=this.way?60:q.at-w.at[this.j],after=w.stops.find(x=>x.i>q.i&&!x.g.alt),close=q.g.part>0||!!after&&after.gap<22&&after.i<w.stops.length-1
+  const {skill,walk:w}=this,stride=Math.max(3,o[9]||5),far=this.way?60:q.at-w.at[this.j],after=w.stops.find(x=>x.i>q.i&&!x.g.alt),near=!!after&&after.gap<22&&after.i<w.stops.length-1,close=near?after!.g.w<2.4?1.7:.9:q.g.part>0?.9:0
   const want=field(q,close),away=far/stride-.6,last=q.i>=w.stops.length-1
   // As fast as the bends in front of him let him: he sees them coming.
   let bends=99;for(let d=0;d<45;d+=5){let k=this.j;while(k<w.at.length-1&&w.at[k]<w.at[this.j]+d)k++;const r=Math.abs(w.turn[k]||0);if(r>.004)bends=Math.min(bends,Math.sqrt(3.9/r+2*2.2*d))}
