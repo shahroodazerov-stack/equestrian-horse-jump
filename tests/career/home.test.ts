@@ -9,6 +9,7 @@ import {len} from '../../content/courses'
 import {homeCourse} from '../../content/exercises'
 import {duelRide,duels,isDuel} from '../../content/home-duel'
 import {lies,lineTries,partsOf,told} from '../../content/home-line'
+import {asHome,atHome} from '../../content/home'
 import {neutral} from '../../content/horse'
 import {packAssists} from '../../content/ride-events'
 import {showOf} from '../../content/season-plan'
@@ -24,14 +25,26 @@ import {propose,type Plan} from '../../web/career/plan'
 import {classes,courseOf} from '../../web/contest'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
+import {things} from '../../web/home/gear'
+import {standsAt} from '../../web/home/people'
 import {beside} from '../../web/view/beside'
 import {bestKey,checked,fresh,type Ride} from '../../web/vault'
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const close=(a:number,b:number,by:number,what:string)=>ok.ok(Math.abs(a-b)<by,`${what}: ${a} and ${b}`)
 
+// They stand in the ring of the yard: nobody runs into what lies in its corners, and the
+// trainer finds a place that is off the line.
+const near=(c:ReturnType<typeof duelRide>,x:number,z:number)=>Math.min(...c.route.slice(1).map((b,i)=>{const a=c.route[i],dx=b[0]-a[0],dz=a[1]-b[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-t*dx,z+a[1]-t*dz)}))
+let wide=0
+function inTheYard(c:ReturnType<typeof duelRide>){
+ ok.ok(atHome(c),c.id+' is ridden at home');const q=asHome(c);ok.ok(q.circuit?.sand&&q.g===c.g&&q.route===c.route,c.id)
+ for(const t of things)ok.ok(near(c,t.x,t.z)>t.r+1.2,c.id+' runs into what stands in the corner')
+ const at=standsAt(c);ok.ok(near(c,at.x,at.z)>=4.2,c.id+': the trainer stands on the line');wide=Math.max(wide,...c.route.map(p=>Math.abs(p[0])))
+}
+
 // --- The jump-offs -----------------------------------------------------------------------
 for(let i=0;i<duels;i++)for(const x of [false,true])for(const tall of [90,115,135]){
- const c=duelRide(i,x,tall),jumps=c.g.filter(g=>g.k);ok.ok(isDuel(c)&&(jumps.length===5||jumps.length===6),c.id);ok.equal(homeCourse(c.id),c)
+ const c=duelRide(i,x,tall),jumps=c.g.filter(g=>g.k);ok.ok(isDuel(c)&&(jumps.length===5||jumps.length===6),c.id);ok.equal(homeCourse(c.id),c);inTheYard(c)
  for(const p of c.route)ok.ok(Math.abs(p[0])<=33&&Math.abs(p[1])<=50,c.id+' leaves the ring at '+p)
  for(const g of c.g)ok.ok(Math.min(...c.route.map(p=>len(p,g.p)))<.4,c.id+': the way goes through '+g.p)
  ok.ok(Math.max(...jumps.map(g=>g.h))<=tall/100+.001)
@@ -70,7 +83,7 @@ for(const [level,seed] of [['weak',3],['fair',8],['strong',5]] as const){
   // A week goes by without the trainer's ride: then it is the turn of the next one.
   if(s.from===y.week&&w.list.length>2&&s.stop.week-y.week>2){const c2=copy(c);c2.state!.week++;const k=weeksOf(c2,m,p,true)?.next?.k;ok.ok(k==='guest'||k==='line',k+' is next a week later');later++}
   const l=lineOf(c,p);if(!l)return
-  lines++
+  lines++;inTheYard(l.course)
   // The course is the one that stands there when you come: the class of that show.
   const show=showOf(c.season,s.stop.show)!,there=courseOf(show,c.season,classes(show).find(k=>k.kind===l.cls.kind&&k.tall===l.cls.tall)!,0);ok.equal(there.id,l.there.id)
   const own=lies(there).filter(q=>q.i>=l.line.from&&q.i<=l.line.to),n=partsOf(l.course);ok.ok(n>=2&&n<=4&&n===own.length,l.id)
@@ -93,7 +106,7 @@ for(const [level,seed] of [['weak',3],['fair',8],['strong',5]] as const){
   }
  }}})
 }
-console.log({gaps,guests,lines,later,rides});ok.ok(gaps>50&&lines>gaps*.7&&rides===3&&later>5);ok.ok(guests>gaps*.3&&guests<gaps*.75,'Not every time');ok.ok(sample&&luana)
+console.log({gaps,guests,lines,later,rides,wide});ok.ok(gaps>50&&lines>gaps*.7&&rides===3&&later>5);ok.ok(guests>gaps*.3&&guests<gaps*.75,'Not every time');ok.ok(sample&&luana)
 
 // --- Won, lost, and one more try -------------------------------------------------------------
 {

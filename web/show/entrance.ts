@@ -11,13 +11,15 @@ import type {At} from './replay/stock'
 import {RideIn,lasts,porch} from './ride-in'
 const eye=new PerspectiveCamera(30,1,.04,1800)
 let way:RideIn|undefined,lens:At,carry=0
+// Somebody is called in with the first picture of it, see web/show/feature.ts.
+export const gate:{call?:()=>void}={}
 // How long the opening of this ride lasts, in milliseconds. A slow machine keeps the
 // still picture that it had: a trot at one picture a second is none.
 export function welcome(){
  // From the page before the ride the crane comes down behind him instead.
  if(flying())return depart()
  const c=app.course,r=app.run.rec
- way=undefined;carry=0
+ way=undefined;carry=0;gate.call?.();gate.call=undefined
  if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit)return 3600
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount);lens=porch(c)
  return lasts*1000

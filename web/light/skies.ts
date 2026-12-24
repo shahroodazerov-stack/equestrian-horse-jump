@@ -4,14 +4,14 @@ import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {conditionsOf,type Conditions} from './conditions'
 
-type Light={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number}
+type Light={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,relief?:number}
 export type SkyKind='rain'|'grey'|'sunbreak'|'clearing'
 // The plates are in content/skies.json with the light of each as it was
 // photographed. A sunbreak is the sky that comes behind
 // the rain, and the front of the place names it.
 const kinds:Record<SkyKind,{plate:number,light?:Partial<Light>}>={
  rain:    {plate:30},
- grey:    {plate:31},
+ grey:    {plate:31,light:{relief:1.5}},
  sunbreak:{plate:30},
  clearing:{plate:21,light:{sun:3.2,tint:[1.10,1,.84],sky:1.5,exposure:1.50}}
 }
@@ -71,5 +71,5 @@ export function weatherLight<R extends Light>(c:Course,base:R,rigs:Record<number
  const front=frontOf(c),own={...rigs[weatherPlate(c)!],...kinds[k].light,...(k==='sunbreak'?front.after:{})}
  // Thicker rain is darker, and the camera doesn't hide all of it.
  const dim=k==='rain'?(1.12-.42*w.rain)*front.dim:1
- return {...base,...own,haze,mist:Math.min(1,w.mist*1.2+.30*w.rain),sky:own.sky*dim,sun:own.sun*(1-.5*w.mist),disc:k==='clearing'||k==='sunbreak'&&front.plate!==30,polar:undefined}
+ return {...base,...own,haze,mist:Math.min(1,w.mist*1.2+.30*w.rain),sky:own.sky*dim,sun:own.sun*(1-.5*w.mist),disc:k==='clearing'||k==='sunbreak'&&front.plate!==30,polar:undefined,relief:own.relief}
 }

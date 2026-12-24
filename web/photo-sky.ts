@@ -24,8 +24,11 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
 // Clear skies keep the measured ratio of about five to one. pale: share of its
-// colour that the light of the sky loses on the way to the ground.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number}
+// colour that the light of the sky loses on the way to the ground. relief: how much of
+// the shape of its clouds the picture shows, 1 as the plate has it. A plate of a closed
+// sky is softer than a photograph of one, and thin cloud round the sun is so bright that
+// half of the picture would be white: there it is less than 1.
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number,relief?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -107,8 +110,10 @@ export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)
  if(!image)return
- // A closed sky has no bright part to turn to the sun.
- return {id,image,azimuth:atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:elevationBias(id,sun)}
+ // A closed sky has no bright part to turn to the sun. The one of a grey day is lighter on
+ // one side all the same, and there it was white paper: that side lies behind the start.
+ const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined
+ return {id,image,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:elevationBias(id,sun)}
 }
 
 let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined
@@ -145,30 +150,34 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const map=plateMap(p)
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},
+  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},relief:{value:rig.relief??1},
    sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
-  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,disc,polar;uniform vec3 sun,tint;
+  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,relief,disc,polar;uniform vec3 sun,tint;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
+   float shaped(vec3 c,float relief){return pow(clamp(dot(c,vec3(.2126,.7152,.0722))*3.14159,.05,60.),relief-1.);}
    #ifdef MISTY
    uniform vec3 murky;uniform float mist;
    #endif
    #ifdef TURNS
-   uniform sampler2D nextPlate;uniform float nextAzimuth,nextBias,nextGain,turned;uniform vec2 upwind;
+   uniform sampler2D nextPlate;uniform float nextAzimuth,nextBias,nextGain,nextRelief,turned;uniform vec2 upwind;
    #endif
    void main(){
     vec3 d=normalize(ray);
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
     float e=t/(bias*(1.-t)+1.);
     float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
-    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb)*gain;
+    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb);
+    // Round the mean of a plate, one over pi: the ground gets the same light.
+    c*=gain*shaped(c,relief);
     // A filter on the lens takes the glare out of clear blue air.
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     #ifdef TURNS
     // The other sky comes up from where the wind blows.
     float here=smoothstep(0.,1.,turned*1.7-.7*(.5-.5*dot(normalize(d.xz+1e-4),upwind)));
-    c=mix(c,decode(texture2D(nextPlate,vec2(fract((atan(d.z,d.x)-nextAzimuth)/6.2831853),max(.0008,t/(nextBias*(1.-t)+1.)))).rgb)*nextGain,here);
+    vec3 coming=decode(texture2D(nextPlate,vec2(fract((atan(d.z,d.x)-nextAzimuth)/6.2831853),max(.0008,t/(nextBias*(1.-t)+1.)))).rgb);
+    c=mix(c,coming*nextGain*shaped(coming,nextRelief),here);
     #endif
     #ifdef MISTY
     c=mix(c,murky,mist*exp(-max(0.,d.y)*(5.-4.2*mist)));
@@ -206,7 +215,7 @@ export const plateMap=(p:Plate)=>{
 export function skyTurns(mat:T.ShaderMaterial,p:Plate,rig:Rig){
  const map=plateMap(p)
  mat.defines={...mat.defines,TURNS:''}
- Object.assign(mat.uniforms,{nextPlate:{value:map},nextAzimuth:{value:p.azimuth},nextBias:{value:p.bias},nextGain:{value:rig.sky*1.25*(rig.filter??1)},turned:{value:0},upwind:{value:new T.Vector2(0,-1)}})
+ Object.assign(mat.uniforms,{nextPlate:{value:map},nextAzimuth:{value:p.azimuth},nextBias:{value:p.bias},nextGain:{value:rig.sky*1.25*(rig.filter??1)},nextRelief:{value:rig.relief??1},turned:{value:0},upwind:{value:new T.Vector2(0,-1)}})
  if(rig.mist&&!mat.uniforms.mist){mat.defines.MISTY='';Object.assign(mat.uniforms,{mist:{value:0},murky:{value:horizonColour(p,rig.sky)}})}
  mat.addEventListener('dispose',()=>map.dispose());mat.needsUpdate=true
  return mat.uniforms

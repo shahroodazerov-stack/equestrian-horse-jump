@@ -201,7 +201,7 @@ export function herbage(sc:T.Scene,capacity:number){
 }
 
 // The same three levels for a list of kinds from any of the four sheets.
-const october=new Set(['bracken','dock','thistle','rush','nettle']),southern=new Set(['lavandin','campo','window','heliconia','taro','fronds'])
+const october=new Set(['bracken','dock','thistle','rush','nettle']),southern=new Set(['lavandin','campo','window','heliconia','taro','fronds','lupin'])
 export function undergrowth(sc:T.Scene,kinds_:readonly string[],capacity:number){
  if(!wild||!country||!parkland||!warm)return undefined
  const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland,warm],mats=sheets.map(map=>leafage(map,air,true))

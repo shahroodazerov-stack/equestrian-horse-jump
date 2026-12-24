@@ -4,7 +4,7 @@
 // _take2 at the end. tools/voice/pack.py finds the words by this name.
 import type {Call} from '../../web/show/ring/lines'
 import type {Voice} from '../../web/show/voice/shelf'
-export const people:Record<Voice,string>={caller:'fergal',expert:'isolde',ring:'announcer'}
+export const people:Record<Voice,string>={caller:'fergal',expert:'isolde',ring:'announcer',trainer:'hanneke'}
 const spelt:Record<string,string>={ß:'ss',ø:'o',æ:'ae',ł:'l',œ:'oe'}
 export const plain=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replace(/[ßøæłœ]/g,c=>spelt[c]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export function fileOf(voice:Voice,id:string,...change:string[]){
@@ -59,9 +59,18 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
 }
 // The same for the man at the loudspeakers. He does not comment. He reads out what
 // everybody in the ground has to know, for people who sit far away from him.
+// The trainer in the lessons, by when it comes.
+export const rail:Record<'ride'|'now'|'after',[when:string,how:string,voice:number]>={
+ ride:['In the lesson, while somebody rides.','From the middle of the ring to a rider on a horse. Clear, friendly, no hurry. You have said it ten thousand times and it still matters.',3],
+ now:['In the lesson, about this one stride, or right after a mistake.','Straight away, short, never cross.',4],
+ after:['After the round, standing beside the horse.','Quiet, to one person. You say what you saw. You are hard to please, and you like them.',2]
+}
 export const calls:Record<Call,[when:string,how:string,voice:number]>={
  open:['The class begins.','A welcome. Every word has to reach the last row.',3],
  ground:['Before the first rider.','A notice. The numbers clearly.',2],
+ single:['Before the first rider, in a class of one round.','A notice. The numbers clearly.',2],
+ through:['After the numbers, in a class with a jump-off.','Still a notice, a little warmer.',2],
+ decider:['Before the jump-off.','A notice, but everybody has waited for it.',3],
  ride:['A pair comes into the ring.','The same every time, like the name of a station.',3],
  last:['The last pair comes in.','As before. The crowd does the rest.',3],
  again:['A pair comes back for the jump-off.','As before, a little more awake.',3],
@@ -73,6 +82,12 @@ export const calls:Record<Call,[when:string,how:string,voice:number]>={
  one:['The result: a second too slow.','Level.',2],
  out:['Eliminated.','Quiet and plain.',2],
  gone:['The rider gives up.','Quiet and plain.',2],
+ five:['The start box of a cross-country ride. One word a second.','You stand beside the horse with a watch. Quiet, no hall around you.',2],
+ four:['A second later.','The same.',2],
+ three:['A second later.','The same.',2],
+ two:['A second later.','The same.',2],
+ ones:['A second later.','The same.',2],
+ go:['The horse may go.','Friendly and short. You have said it forty times today and you mean it.',3],
  third:['The prize-giving, the first name.','Festive. A stop before the name.',3],
  second:['The prize-giving, the second name.','A step more than the third.',4],
  winner:['The prize-giving. This is the one.','Take your time, and then give the name everything.',5],

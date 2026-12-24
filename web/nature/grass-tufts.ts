@@ -121,7 +121,7 @@ const place=(r:Relief,g:Growth,apron:string,tilled=false)=>{const {b}=r,above=b.
  // Banks and drops have a finer map of their own (built-map.ts). hand_ is 1 on it.
  float hand_=0.;vec2 land_(vec2 p){vec2 l=textureLod(relief_,((p-box_.xy)/box_.zw*(cells_-1.)+.5)/cells_,0.).rg,u=(p-builtBox.xy)*builtBox.zw;if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){l.r=textureLod(built_,u,0.).r;hand_=1.;}return l;}
  float tall_,rough_,there_,worn_,ground_,mown_;vec4 bunch;vec2 slope_,nap_,warp_,line_;float share_,coarse_,trod_;vec3 tone_;vec4 chart4;
-${tussockShader(r.c.land)}
+${tussockShader(r.c.land,'chart_','box_')}
  void grow(vec2 q){
   chart4=textureLod(chart_,(q-box_.xy)/box_.zw,0.);vec2 hl=land_(q);ground_=hl.r;float face_=0.,steep_=0.;
   if(hand_>.5){vec2 a=vec2(land_(q+vec2(.30,0.)).r,land_(q+vec2(0.,.30)).r),e=vec2(land_(q-vec2(.30,0.)).r,land_(q-vec2(0.,.30)).r);slope_=(a-e)/.60;face_=smoothstep(1.15,1.45,length(slope_));}
@@ -210,7 +210,7 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    vec2 at_=at+off;float g2=gustAt(at_,clock),beat=clock*(2.5+1.9*h.x)+h.y*6.283-dot(at_,breath.xy)*1.25;
    B+=(breath.xy*g2*(1.+.34*sin(beat))+vec2(-breath.y,breath.x)*g2*.20*sin(beat*1.31+1.))*(.10+1.9*min(len,.55));
    // A gust shows its way over the land: bowed blades turn their bright side up.
-   float gleam=mix(.90,1.26,smoothstep(.15,1.35,g2/max(breath.z,.05)))*(1.+.05*sin(beat));
+   float gleam=mix(.90,1.20,smoothstep(.15,1.35,g2/max(breath.z,.05)))*(1.+.05*sin(beat));
    float press=0.;if(distance(at_,horse.xy)<8.){B+=bow(at_)*1.1*min(1.,len*4.5);
     ${first||ring.kind==='stalk'?`for(int i=0;i<${prints};i++){vec4 s_=steps[i];if(s_.z<.02)continue;vec2 d=at_-s_.xy;float l=length(d),w=smoothstep(.07+.35*min(len,.4),.045,l)*s_.z;if(w>press){press=w;B=mix(B,d/max(l,.02)*.7+vec2(sin(s_.w),-cos(s_.w))*1.1,w);}}`:''}}
    // An arc of a circle: steep at the root, hanging over at the tip.

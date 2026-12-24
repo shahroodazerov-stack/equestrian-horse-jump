@@ -1,6 +1,6 @@
 # Spoken voices
 
-The game has three voices: Fergal Dunmore calls the round, Isolde Farrant explains it, and a ring announcer speaks over the loudspeakers. All three are stand-ins made with a speech model. They hold the place, the timing and the level for the recordings of a studio, which replace them file by file without a change to the program.
+The game has four voices: Fergal Dunmore calls the round, Isolde Farrant explains it, a ring announcer speaks over the loudspeakers, and Hanneke Boswinkel, your trainer, talks to you in the lessons and after a round. All four are stand-ins made with a speech model. They hold the place, the timing and the level for the recordings of a studio, which replace them file by file without a change to the program.
 
 The captions stay. They are the commentary for everybody who does not hear it, and a sentence without a recording is only read.
 
@@ -12,8 +12,10 @@ The captions stay. They are the commentary for everybody who does not hear it, a
 - With voices, a sentence in `web/show/commentary.ts` is as long as its recordings, and lines that were recorded are chosen first.
 - `web/show/voice/speaker.ts` looks at the list of what was said and at the clock of the ride, as the captions do. A replay therefore sounds the same as the ride. A sentence that would come more than 0.4 s late is not begun.
 - While somebody speaks the ring goes down by 5 dB, by 6 under a rail, a refusal and the result.
-- `web/show/ring/announcer.ts` speaks at the prize-giving, through the horns around the ring (`horns` in `web/audio.ts`).
-- *Options, Sound, Commentators* is the volume of all three. At nothing they are captions.
+- `web/show/ring/announcer.ts` speaks through the horns around the ring (`horns` in `web/audio.ts`): he calls you in when a class begins, and he does the prize-giving. With the commentary switched off he also reads your result after the finish. The two at the microphone wait until he has finished, and the caller does not give the names a second time. At the start box of a cross-country ride the same voice counts from five, without the horns.
+- `web/show/ring/welcome.ts` is the same man over the living page before the ride: three seconds after the arena stands there he says which class this is, over how many jumps and in what time, once for each class. A class without a real name ("Course 1") gets none, see `classes.ts`. He goes quiet when you press RIDE.
+- `web/show/trainer/` is Hanneke Boswinkel, who teaches you to ride. `words.ts` puts beside each of her sentences on the page what she says aloud, without the keys and the numbers, so that a player can look at the fence. `voice.ts` decides when: a thing is said once and not again for some seconds, what is about this stride cuts her short, and after a round she waits until everybody else has finished. Without a recording she is read. `tests/show/trainer.test.ts` lists the sentences of the lessons for which she has no words.
+- *Options, Sound, Voices* is the volume of all of them. At nothing they are captions.
 
 `docs/commentary.md` tells how the lines are written, `docs/honour.md` how the prize-giving waits for the announcer.
 
@@ -110,4 +112,4 @@ Steam asks about it. The content survey has a section on generative AI (https://
 3. **He does not shout.** A rail is higher, louder and quicker, and it is still a man at a desk.
 4. **Names are written from the lexicon by rule.** A person who speaks Swedish, Dutch and Portuguese should hear the list once.
 5. **Not everything has a voice.** `tests/show/voice.test.ts` prints how much of a class is heard. The rest is read.
-6. **The announcer only speaks at the prize-giving.** The words for the entries and the results are written and recorded.
+6. **The announcer is not heard for the others.** He calls you in and never the rider before you, because the game does not show that round.

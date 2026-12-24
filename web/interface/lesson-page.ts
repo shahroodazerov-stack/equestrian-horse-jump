@@ -21,7 +21,7 @@ let html='',pulled=false
 onRide({
  begin(run,course){
   const n=app.lessonAt
-  saddle.lesson=n>=0&&lessons[n]===course&&!run.judge?new Lesson(run,course,n,entryName(course,app.horse),look,ask=>lendHelp(run,helpOf(n,ask)),easeOf(app.cfg)):undefined
+  saddle.lesson=n>=0&&lessons[n]===course&&!run.judge?new Lesson(run,course,n,entryName(course,app.horse),look,(ask,turning)=>lendHelp(run,helpOf(n,ask,turning)),easeOf(app.cfg)):undefined
   html='';gaits()
   // The horse looks at the player until the reins are taken up.
   if(first.waiting&&!first.barn)app.cam=5

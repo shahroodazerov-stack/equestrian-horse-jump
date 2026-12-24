@@ -18,8 +18,9 @@ export const lens={
  // 400 mm on a full frame. It opens only when he comes so near that he would not fit.
  long:{fov:3.44,high:[4.2,3.2,5.4],tall:3.7,least:46,most:125},
  // On the cable: metres up, behind and beside him, degrees. Before the last fence it swings
- // round to so many degrees before him, from so many metres away.
- wire:{high:8,away:11,from:120,to:50,start:46,end:12,fov:33,heavy:1.5,round:1.1},
+ // round to so many degrees before him, from so many metres away. It answers a turn of the
+ // horse (turning) later than his way (heavy): eleven metres of cable swing slowly.
+ wire:{high:8,away:11,from:120,to:50,start:46,end:12,fov:33,heavy:1.8,turning:1,round:1.1},
  // At the rail: metres outside the ring, height, how tall the picture is at the horse in metres.
  rail:{out:1.5,high:1.22,tall:4.6,heavy:3.2,least:7,most:34}
 }
@@ -96,7 +97,7 @@ export function television(){
    const l=last(c),g=c.g[l],near=g&&s[24]>=l?s[24]>l?0:Math.hypot(g.p[0]-x,g.p[1]+z):99
    // On the side towards the middle of the ring, where the cable has room.
    if(cut)hand=-(x*Math.cos(s[3])-z*Math.sin(s[3]))>=0?1:-1
-   const round=swing.to((n.from+(n.to-n.from)*step((n.start-near)/(n.start-n.end)))/degrees,dt,n.round,cut,false),course=turn.to(heading,dt,n.heavy,cut)
+   const round=swing.to((n.from+(n.to-n.from)*step((n.start-near)/(n.start-n.end)))/degrees,dt,n.round,cut,false),course=turn.to(heading,dt,n.turning,cut)
    const az=course+hand*round
    const pos=V(a.to(x+Math.sin(az)*n.away,dt,n.heavy+1,cut),y+n.high,b.to(z-Math.cos(az)*n.away,dt,n.heavy+1,cut))
    pos.x=clip(pos.x,-side,side);pos.z=clip(pos.z,-end,end)

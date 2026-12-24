@@ -1,11 +1,14 @@
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
+import {atHome} from '../../content/home'
 import {St} from '../../content/ride-events'
 import {people,biggest} from './answers'
 // Who is there and what it sounds like to stand among them. The size comes from
 // the stands, and a class below 1.30 m is ridden before the lunch break: three in
 // ten have not come yet.
 export type Place={size:number,hall:boolean,
+ // Nobody is there but the trainer: no stand, no bell and no applause.
+ alone:boolean,
  // How far single people stand out, and how much of it is one great mass.
  near:number,mass:number}
 export const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -13,9 +16,9 @@ const known=new WeakMap<Course,Place>()
 export function placeOf(c:Course):Place{
  let p=known.get(c)
  if(!p){
-  const top=c.g.reduce((n,g)=>g.k===1?Math.max(n,g.h):n,0),size=people(c)*(c.mode!==2&&c.mode!==1&&top<1.3?.7:1)
-  const hall=c.mode!==2&&!stops[c.circuit?.site??0].sides
-  known.set(c,p={size,hall,near:hall?0:1-smooth(.3,.72,size),mass:smooth(.4,.9,size)})
+  const top=c.g.reduce((n,g)=>g.k===1?Math.max(n,g.h):n,0),alone=atHome(c),size=people(c)*(c.mode!==2&&c.mode!==1&&top<1.3?.7:1)
+  const hall=!alone&&c.mode!==2&&!stops[c.circuit?.site??0].sides
+  known.set(c,p={size,hall,alone,near:hall?0:1-smooth(.3,.72,size),mass:smooth(.4,.9,size)})
  }
  return p
 }

@@ -1,5 +1,6 @@
 import type {Course} from '../content/courses'
 import {like} from '../content/circuit'
+import {atHome} from '../content/home'
 
 // Approximate excess path lengths in metres from the boards, nearest
 // occupied stand, roof or opposite terrace, and back wall. Effective
@@ -16,7 +17,11 @@ const rings=[
  [7,13,21,33,1.41,3110], // Geneva
  [14,23,32,54,.72,2440]  // London
 ]
+// The ring at home has a rail and no boards. What little comes back is from the long side
+// of the barn and from the edge of the wood.
+const yard=[29,64,118,205] as const
 export function acoustic(c:Course){
+ if(atHome(c))return {taps:yard.map((metres,i)=>({time:metres/343,level:[.030,.034,.020,.010][i],pan:[-.55,-.3,.4,.1][i],cut:2100/(1+metres*.008)})),decay:0}
  const site=c.circuit?.site??0
  const enclosed=site===5||site===8
  const [a,b,d,e,wet,cut]=rings[like(site)]
