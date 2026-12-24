@@ -17,6 +17,10 @@ export function setWind(land?:string){
  if(land==='shore')breath.value.set(.26,.966,force,gusty);else breath.value.set(Math.cos(a),Math.sin(a),force,gusty)
  return breath
 }
+// Trees that have stood in it all their lives lean the way it goes: how far the top, in parts of its height,
+// where the shore lies (world z) and how many metres inland it can still be seen. Nothing leans without a shore.
+export const grown:{value:T.Vector4}={value:new T.Vector4(0,0,1,0)}
+export const grownBy=(strand?:number)=>{grown.value.set(strand===undefined?0:.24,strand===undefined?0:-strand,260,0)}
 // Gusts run at this many metres a second and are about this many metres long.
 const run=6.4,long=52
 const hash=(i:number,j:number)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296}

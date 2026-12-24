@@ -81,7 +81,8 @@ export const biomes:Record<string,Biome>={
   herbs:[['heather',.74,1.02,0],['bracken',.36,1.04,.3],['rush',.12,1,0]],
   canvas:0x2d4840,
   blade:{tall:1,cover:.7,base:[.115,.125,.040],ripe:[.24,.185,.085]},drift:'pollen',mist:.6,village:'croft',style:'weald',stones:1.4,fence:'wall',span:'stone'},
- bluegrass:{...landLight('bluegrass'),horizon:'wellington',murk:2,
+ // The plate of Wellington has a radio mast in it that climbs thirty degrees into the sky. Low woods all round are right for the Bluegrass.
+ bluegrass:{...landLight('bluegrass'),horizon:'chantilly',murk:2,
   hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x5f8f36,pale:0x8ea34e,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.80,.86,.72],bare:.2,
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.55,rush:.05},
   woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple3+'],scrub:['bush0','small0']},wood:[.026,.044,.014],
