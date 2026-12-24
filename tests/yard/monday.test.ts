@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {backFrom,honoured,loose,most,pin,rosettesOf,satinOf,warmLeg} from '../../web/yard/won'
 import {moment,type Life} from '../../web/yard/life'
 import {lifeFor} from '../../web/yard/origin'
+import {turnedOut} from '../../web/yard/turnout'
+import {calendar} from '../../content/season-plan'
 import type {Rec} from '../../web/career'
 
 const horse={id:1,name:'Paperboat',look:2,sex:0,age:9,grade:130,scope:150,coat:'bay',face:'star',legs:['none','none','none','none']}
@@ -35,6 +37,11 @@ assert.equal(warmLeg({...cold,body:{...cold.body,hurt:['strain',at+3,0]}},at),0)
 assert.equal(warmLeg({...cold,eve:[at-1,1,1,2,0,1]},at),2);assert.equal(warmLeg({...cold,eve:[at-2,1,1,2,0,1]},at),undefined);assert.equal(warmLeg({...cold,eve:[at-1,1,2,2,0,1]},at),undefined)
 
 // Tired from the show, and only in the week it came home and until it is cared for.
-const past={past:{season:1,show:'1-20',horses:[1]}} as never
-void past;assert.equal(backFrom({} as never,{id:1,fresh:40},cold,at),undefined)
+const show=calendar(1).find(q=>q.week===20)??calendar(1)[3],after=moment(1,show.week+1),past={past:{season:1,show:show.id,horses:[1]}} as never
+assert.ok(backFrom(past,{id:1,fresh:46},cold,after)!.tired>.9);assert.ok(backFrom(past,{id:1,fresh:90},cold,after)!.tired<.1)
+assert.equal(backFrom(past,{id:2,fresh:46},cold,after),undefined);assert.equal(backFrom(past,{id:1,fresh:46},cold,after+1),undefined);assert.equal(backFrom(past,{id:1,fresh:46},{...cold,did:[after,1]},after),undefined)
+
+// Into the ring: your brush is seen, an ordinary week changes nothing, dust dulls.
+const coat=(shine:number,dirt:number,field=1,did?:[number,number])=>turnedOut({body:{...cold.body,shine,dirt},field,...(did?{did}:{})},after)
+assert.deepEqual(coat(50,10),[1,0]);assert.ok(coat(72,4)[0]>1.25);assert.ok(coat(46,38)[0]<.85&&coat(46,38)[1]>.15);assert.ok(coat(46,46,2)[1]>coat(46,46)[1]);assert.equal(coat(50,40,1,[after,1])[1],0)
 console.log('monday')
