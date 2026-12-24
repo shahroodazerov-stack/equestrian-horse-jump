@@ -4,7 +4,7 @@
 // From version 26 on each leg is on its own, and as strong as its press is long.
 import type {Assists} from '../../content/ride-events'
 import {empty,type Controls} from '../sim'
-export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean}
+export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean,test?:boolean}
 // What a controller gives beside its buttons: the sticks from -1 to 1 and how far
 // both triggers are pulled.
 export type Pad={x:number,y:number,left:number,right:number,legs?:[number,number]}
@@ -16,7 +16,7 @@ const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x)),fine=(x:number)=>Math.r
 export const squeezes=(ms:number)=>Math.ceil(8*(.35+.65*clip(ms/150)))/8
 const closes=(ms:number)=>.45+.5*clip(ms/420),leans=(ms:number)=>.5+.5*clip(ms/260)
 export class Body{
- private sits=0;private looks=0
+ private sits=0;private holds:[number,number]=[0,0]
  // `since` says how long an aid has been held, in milliseconds, or nothing.
  read(at:Saddle,since:(k:string)=>number|undefined,steer:number,pad:Pad,dt=1/120):Controls{
   const c=empty(),{help}=at,on=(k:string,f:(ms:number)=>number)=>{const t=since(k);return t===undefined?0:f(t)}
@@ -24,10 +24,14 @@ export class Body{
   if(at.own){
    // In a turn the hands are a pair. The one on the outside holds against his shoulder and does
    // not pull him out of the turn, and the inner one stays with it. Both together are still the
-   // whole hand, and the inner one alone still pulls. A touch on the look lasts for a while.
-   this.looks=Math.abs(steer)>=Math.abs(this.looks)?steer:this.looks-Math.sign(this.looks)*Math.min(Math.abs(this.looks),dt/.9)
-   const outside=(out:number,inn:number,look:number):[number,number]=>{const held=out-Math.max(0,out-inn)*.55*look;return [held,Math.max(inn,.7*look*Math.min(out,held))]}
-   if(this.looks>0&&left>right)[left,right]=outside(left,right,clip(this.looks));else if(this.looks<0&&right>left)[right,left]=outside(right,left,clip(-this.looks))
+   // whole hand, and the inner one alone still pulls. A hand that has been the outer one goes on
+   // holding until it lets go, wherever he looks: to pull with it he takes the rein up again.
+   const pair=(rein:number,other:number,i:0|1,look:number):[number,number]=>{
+    if(rein<.05)this.holds[i]=0;else this.holds[i]=Math.max(this.holds[i],clip(look))
+    const by=this.holds[i];if(!by||rein<=other)return [rein,other]
+    const held=rein-(rein-other)*.55*by;return [held,Math.max(other,.7*by*held)]
+   }
+   if(left>=right){[left,right]=pair(left,right,0,steer);if(right<.05)this.holds[1]=0}else{[right,left]=pair(right,left,1,-steer);if(left<.05)this.holds[0]=0}
   }
   const weight=clip(on('up',leans)-on('down',leans)+pad.y,-1,1)
   c[0]=steer

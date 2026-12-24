@@ -15,7 +15,7 @@ import {heightOf,jumpOf,levelOf,within} from './growth'
 import {mountFor,reportOf} from './rounds'
 import {barred,passShelf,settleUp} from './shelf'
 import {ill} from './health'
-import {cared,eveOf,evenings,findOf,sensible} from './evening'
+import {aheadOf,cared,eveOf,evenings,findOf,sensible} from './evening'
 import {energyOf} from './effect'
 import {noted} from './monday'
 
@@ -43,7 +43,7 @@ export function mountOn(c:Career,h:Horse,course?:Course):Mount{const y=c.state!,
 export function nightFalls(y:State){
  for(const e of evenings(y)){
   const l=lifeOf(y,e.h,e.at);if(eveOf(l,e))continue
-  const [find,leg]=findOf(l,e.at,e.day,{rounds:e.rounds,down:e.down,energy:energyOf(l,e.at)});keep(y,e.h,cared(l,e.at,e.day,find,leg,sensible(find),false),e.at)
+  const [find,leg]=findOf(l,e.at,e.day,{rounds:e.rounds,down:e.down,energy:energyOf(l,e.at)},aheadOf(e));keep(y,e.h,cared(l,e.at,e.day,find,leg,sensible(find,aheadOf(e)),false,false,aheadOf(e)),e.at)
  }
 }
 

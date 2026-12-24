@@ -44,7 +44,8 @@ const colourOf=(c:Course,to:T.Color)=>{
 // quarters, left and right each. more: how wet the dirt still is, how high the last water
 // stood, how much came through it, and a number of this ride, so that no two look alike.
 export type Dirt={much:{value:T.Vector4},marks:{value:T.Vector4},more:{value:T.Vector4},tone:{value:T.Color}}
-export const clean=():Dirt=>({much:{value:new T.Vector4()},marks:{value:new T.Vector4()},more:{value:new T.Vector4()},tone:{value:new T.Color(...turf)}})
+// Four noughts written out: a Vector4 of its own accord ends in a 1, and that is mud up to the elbow.
+export const clean=():Dirt=>({much:{value:new T.Vector4(0,0,0,0)},marks:{value:new T.Vector4(0,0,0,0)},more:{value:new T.Vector4(0,0,0,0)},tone:{value:new T.Color(...turf)}})
 const smooth=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
 // Seconds on the way so far. The clock runs while he stands, what he has spent does not:
 // the smaller of the two counts, and both only ever grow.

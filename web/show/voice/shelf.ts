@@ -3,14 +3,14 @@
 // where each one lies. What is not here stays a caption.
 import type {Voice as Commentator} from '../commentary'
 import {close,crumbs} from './pieces'
-// The two at the microphone, and the man who speaks over the loudspeakers.
-export type Voice=Commentator|'ring'
+// The two at the microphone, the man who speaks over the loudspeakers, and your trainer.
+export type Voice=Commentator|'ring'|'trainer'
 export type Clip={pack:number,at:number,size:number,seconds:number}
 export type Placed={clip:Clip,at:number}
 // In the middle of a phrase the quiet at the ends of two clips goes into each other, so
 // many seconds of it. Between two phrases everybody has their own breath: after a comma,
 // and after a full stop.
-const tight=.1,breath:Record<Voice,[comma:number,stop:number]>={caller:[.03,.2],expert:[.08,.34],ring:[.14,.45]}
+const tight=.1,breath:Record<Voice,[comma:number,stop:number]>={caller:[.03,.2],expert:[.08,.34],ring:[.14,.45],trainer:[.06,.3]}
 type Index={packs:string[],list:[key:string,pack:number,at:number,size:number,hundredths:number][]}
 // The name of a recording is made of who says it and what. keys.py does the same sum.
 export function keyOf(voice:Voice,text:string){
@@ -48,8 +48,9 @@ export class Shelf{
   return f
  }
  // All packs, one after the other, what is most urgent first: the browser keeps
- // them on disk, and a word at a rail cannot wait for a download.
- async warm(){await this.open();for(let i=0;i<this.packs.length;i++)await this.file(i)}
+ // them on disk, and a word at a rail cannot wait for a download. In a lesson only one
+ // person speaks, and hers is small.
+ async warm(only?:string){await this.open();for(const [i,p] of this.packs.entries())if(!only||p===only+'.bin')await this.file(i)}
  async read(c:Clip):Promise<AudioBuffer|undefined>{
   const b=await this.file(c.pack);if(!b)return
   try{return await new OfflineAudioContext(1,1,24000).decodeAudioData(await b.slice(c.at,c.at+c.size).arrayBuffer())}catch{return}

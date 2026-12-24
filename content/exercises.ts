@@ -77,7 +77,8 @@ export function homeRide(skill:Skill,tall=110,body=false):Course{
 // The three kinds of ring that stand at home: the trainer's, the line of the next show
 // (home-line.ts) and the jump-off against a guest (home-duel.ts).
 export function homeCourse(id:string):Course|undefined{
- const [home,skill,tall,made]=id.split('-');return home==='way'?lineCourse(id):home==='duel'?duelCourse(id):home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')&&(!made||made==='body')?homeRide(skill as Skill,Number(tall),!!made):undefined
+ const [home,skill,tall,made]=id.split('-')
+ return home==='way'?lineCourse(id):home==='duel'?duelCourse(id):home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')&&(!made||made==='body')?homeRide(skill as Skill,Number(tall),!!made):undefined
 }
 
 // --- What was right --------------------------------------------------------------

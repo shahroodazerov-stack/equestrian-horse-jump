@@ -25,7 +25,7 @@ export class Beginner{
  private r:()=>number
  private known=new Set<string>();private told=0;private line?:Heard;private cue?:Heard
  private legs=0;private legging=0;private aimed=false;private folds=0;private plan=0;private planned=-1;private wander=0;private seen:[number,number][]=[];private holding=new Map<string,number>()
- private one?:string;private touch=0;private pause=0;private knock=0;private stopped=0;private waited?:Heard
+ private one?:string;private till=0;private touch=0;private pause=0;private knock=0;private stopped=0;private waited?:Heard
  private later:[number,()=>void][]=[]
  // `schooled`: straight from the lessons. He knows by himself that the last strides want a leg.
  constructor(seed:number,public steady=1,private schooled=false){if(schooled)this.legs=30;this.r=rand(seed);this.input.device='keys'}
@@ -74,9 +74,9 @@ export class Beginner{
   const h=this.line,own=s[St.Aids]>1&&!q.eased,rate=Math.max(.6,s[10])
   if(this.schooled&&q.near&&q.near.strides<8)this.legging=clock+.1
   if(h&&clock>=h.at&&/\{jump\}|Keep it/.test(h.text)){this.legging=clock+2.5;this.one=undefined}
-  const one=h&&clock>=h.at?/\{(lat[LR])\} once a stride|with \{(lat[LR])\}/.exec(h.text):null
-  if(one){this.one=one[1]??one[2];this.legging=clock+1.2}
-  if(this.one&&clock>this.legging)this.one=undefined
+  const one=h&&clock>=h.at?/\{(lat[LR])\}(?: again,)? once a stride|with \{(lat[LR])\}/.exec(h.text):null
+  if(one){this.one=one[1]??one[2];this.till=clock+1.2;this.legging=Math.max(this.legging,this.till)}
+  if(clock>this.till)this.one=undefined
   // A horse that has stopped under him twice for want of a leg gets one in every stride from then on.
   if(own&&h!==this.waited&&h&&clock>=h.at&&/waits for your legs/.test(h.text)){this.waited=h;this.stopped++}
   if(own&&(this.schooled||this.stopped>1))this.legging=clock+.1

@@ -22,7 +22,7 @@ const wide=(left:number):Build|undefined=>left>16?undefined:{...grown,trunk:[1,1
 export const most=8
 // Those that only live in the field have no page in the book of the stable. For
 // the picture they get one, with the genes they were born with.
-const plainly=(seed:number,at:Moment,id:number,name:string,l:Life):Stall=>{
+export const plainly=(seed:number,at:Moment,id:number,name:string,l:Life):Stall=>{
  const h:Horse={id,name,look:l.frame%6,sex:l.sex,age:Math.max(1,seasonOf(at)-seasonOf(l.born)),grade:120,scope:130,rides:0,clear:0,fit:60} as Horse
  return {seed,horse:{...h,record:{...recordOf(h,seed),genes:lociOf(l.genes),life:l}}} as unknown as Stall
 }

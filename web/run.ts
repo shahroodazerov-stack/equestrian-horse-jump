@@ -11,10 +11,11 @@ import {Happens,unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {builtOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,type Tack,type Things} from './ride/core'
+import {court,followTest} from './ride/court'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
-import {Judge,judging} from './dressage'
+import {Judge,judging,judgingOf} from './dressage'
 import type {Ground,Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
@@ -61,10 +62,10 @@ export class Run{
   const tack=this.version<ownBody?undefined:ride?ride.tack:{...plainTack,...day.tack},built=this.version<ownBody?undefined:ride?.built??day.built??builtOf(course)
   this.ground=new Footing(course,ground);this.water=new Water(course);belongs(this.rails,this)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built})
-  if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judging)
+  if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judgingOf(this.version))
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
   this.follow=(this.version<22?help===0:unpackAssists(help).eye===2)&&!this.judge
-  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built}:{})}
+  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:course.mode===1?judgingOf(this.version):judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}}),...(tack?{tack,built}:{})}
   this.replaying=!!ride;this.checkpoint()
  }
  // Transient view data. Replaying from a checkpoint may visit a tick
@@ -185,7 +186,7 @@ export class Run{
    if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
    if(this.round)this.comeAgain(cmd)
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
-    cmd[0]=Math.round(followLine(s,this.path,judge?judge.j:this.j)*1000)/1000
+    cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
    }
    if(this.quiet)cmd[1]=Math.max(-1,cmd[1]-this.quiet)
    const prev=rec.steps.at(-1)
@@ -210,7 +211,7 @@ export class Run{
      }
     }
    }
-   if(judge&&e.type===13)judge.changes++
+   if(judge&&e.type===13)judge.onChange(e.value)
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
     if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode!==2);this.j=0}

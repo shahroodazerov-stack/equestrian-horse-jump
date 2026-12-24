@@ -1,6 +1,6 @@
-# The rail, the hooves, the horse and the stand
+# The rail, the hooves, the horse, the stand and the open air
 
-Seven packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, the breath and the tack of the horse, what goes wrong in a ride, everything the stand does, and the menus. All of it comes from real recordings by people on Freesound, 87 under CC0 and six under CC BY. Nothing in these packs was generated. The makers and links are in `tools/sound/sources.json`. Those under CC BY have to be named on the credits page of the game: dobroide (41180), imagefilm.berlin (746444), GoodListener (322449 and 322454), ERH (32043) and Thimblerig (642555).
+Eight packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, the breath and the tack of the horse, what goes wrong in a ride, everything the stand does, the open air, and the menus. All of it comes from real recordings by people on Freesound, 125 under CC0 and 27 under CC BY. Nothing in these packs was generated. The makers and links are in `tools/sound/sources.json`. Those under CC BY have to be named on the credits page of the game: dobroide (41180), imagefilm.berlin (746444), GoodListener (322449 and 322454), ERH (32043) and Thimblerig (642555).
 
 | Pack | Groups and takes | Size |
 | --- | --- | ---: |
@@ -11,8 +11,9 @@ Seven packs of short recordings play every rub, knock, rattle and fall of a pole
 | `sound/moments.flac` | huff 8, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10 | 0.9 MB |
 | `sound/menu.flac` | slide 6, press 6, page 5, paper 6, back 5 | 0.2 MB |
 | `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
+| `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
 
-Decoded they take 59 MB, of which the stand has 33. They are decoded once, when the sound starts, and never in a ride.
+Decoded they take 130 MB, of which the open air has 71 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
 
 Until a pack has loaded, or if it never does, the older sounds in `web/impacts.ts` and `sound/stride.wav` play at the same moments. Without `stand.mp3` there is no murmur, and the applause is a short patter of noise.
 
@@ -115,6 +116,16 @@ It starts by itself on the finish. Two calls belong to the pages around the ride
 
 An ooh follows the biggest fence of a course when it was clear, a treble without a touch, and a take-off that was far off its place. At least 3.5 s lie between two answers. Thirty rounds had none to two each.
 
+## The open air
+
+`web/sound/air.ts` says what is heard where, in plain numbers. `web/sound/nature.ts` plays it. Everything hangs on the course, the tick and the weather, so a seek hears the same bird again.
+
+- **A landscape** has its water, its wind and its own birds: curlews and skylarks in the Highlands, a piha and toucans in the forest near Rio, a bush warbler and a cuckoo in Japan. The river is −25 dB on its bank and falls off with the distance, from the side where it runs. Its birds call every 4 to 8 s, from −42 dB far off in the trees, with an echo, to −29 dB close by.
+- **A ring** has what flies over that town in the month of its show, once in 11 s and 12 to 22 dB under the hooves, so one hears it in the hush before a fence: gulls in Monaco and La Baule, a cardinal in Wellington, crows in Tokyo, a skylark in Hickstead. In Athens and Saint-Tropez the cicadas sing. A hall and a night have none of it.
+- **Rain** can be heard: on the ground from −48 dB for a drizzle to −38 for a cloudburst, and on the umbrellas and the canvas round a ring. The birds sit in the leaves then.
+- **The ring at home** has no stand, no bell, no applause and no echo of a stadium. `web/sound/yard.ts` gives it what goes on there, each thing from its place in `web/home/plan.ts`: somebody sweeps in front of the barn for twenty seconds and then stops for forty, a bolt and a bucket at the half doors, on some turns the smith behind the barn or a tractor beyond the wood. A horse in the barn calls after him when he rides in. The trainer's voice comes from where she stands in the ring, up to 7 dB quieter and a little duller at the far end, and beside him again when the round is over.
+- **Beds** are loops of 10 to 24 s, a different stretch for each ear. In the file a tenth of a second of the other end lies on either side of each, because an MP3 comes back a few samples early or late.
+
 ## The horse
 
 At a canter he breathes out when the leading foreleg takes the weight, once in every stride. Speed, the landing and the length of the course make it louder and brighter. Standing, at a walk and at a trot he breathes with the rib cage that one can see. He grunts over some wide oxers, snorts at a refusal or when something frightens him, and blows three times after the finish. Leather speaks on one foreleg of each stride and, with the stirrup irons, once at a landing.
@@ -200,17 +211,52 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 | 545521 rsellick, 397595 Nightflame | The brass latches of a briefcase, a small latch |
 | 770050 Vrymaa, 767085 YourDarlingFluff | A leather jacket, papers in a leather book: the pages of leather |
 | 484920 SpaceJoe, 511402 KikeVilaplana, 235970 fabiopx, 398026 swordofkings128 | Paper |
+| 733774 gerainsan | A forest stream under a small stone bridge |
+| 735357 Vrymaa | A big waterfall from across the valley |
+| 200833 belloisec (CC BY 4.0) | Waves on a deserted island |
+| 714265 bruno.auzet | Gusts in the leaves of one tree |
+| 437018, 437019, 437021 SamuelGremaud | Cicadas in Provence, three places |
+| 516157 pmoss2 | A night at the edge of the jungle |
+| 414907 DanGasior | A meadow on a summer afternoon: the air round a ring |
+| 584268 SamsterBirdies, 817155 craigsmith | Rain on grass and leaves, rain on a tent |
+| 63549, 65810 aguasonic (CC BY 4.0) | Western meadowlarks, close |
+| 188812 kvgarlic, 824788 selsel | A wood thrush and a hermit thrush |
+| 72892 Benboncan, 565300 klankbeeld (CC BY 4.0) | Curlews |
+| 848753 iainmccurdy (CC BY 4.0) | A skylark |
+| 538016 Canardo55, 871298 naturenotesuk (CC BY 4.0) | Herring gulls, on a roof and overhead |
+| 437035 straget, 797983 klankbeeld (CC BY 4.0) | Oystercatchers |
+| 811988 richwise | A blackbird, very close |
+| 784986 freemaster2 | A robin |
+| 524526 warukunai | A bush warbler in Yokohama |
+| 121203 inchadney, 474062 MeicalJones (CC BY 4.0) | Cuckoos |
+| 653741, 653743 nonamethefish | Tinamous, short and long whistles |
+| 789765 RTB45 (CC BY 4.0) | A screaming piha |
+| 812935 zachrau | Two toucans call to each other |
+| 51031 dobroide (CC BY 4.0) | A hoopoe, under a singing blackcap |
+| 423701 straget | A chaffinch high in a tree |
+| 737543 itinerantmonk108, 616883 TRP, 511791 | Cardinals, one of them from two feet away |
+| 871301 Jon5515 (CC BY 4.0), 826096 TheKingOfGeeks360 | Bobwhites |
+| 456930 nathankwright | A mourning dove |
+| 383160 BeeProductive, 670176 freemaster2 | House sparrows |
+| 267269 YleArkisto (CC BY 4.0) | A barn swallow on a wire |
+| 816581 naturenotesuk (CC BY 4.0), 607224 D4XX | Wood pigeons |
+| 744595 genghisattenborough, 434847 mike_stranks | Rooks. Taken down to what is left of them after two hundred metres |
+| 734668 Vrymaa, 108276 klakmart, 522330 cyoung510 | Brooms, for somebody who sweeps across the yard |
+| 413070 tomstales, 436461 rabban625 | Buckets and a handle |
+| 710871 NapierFreesound, 391794 Alexbuk, 590114 Troutpack (CC BY 4.0) | Latches and a door bolt |
+| 157822, 157839 viertelnachvier (CC BY 4.0) | Two old tractors |
+| 180238, 180243 SilverPadfoot (CC BY 4.0), 321889 Duasun | A farrier and an anvil |
 
 ## Measuring and rebuilding
 
-    python3 -I tools/sound/build.py                          all seven packs, about a minute
+    python3 -I tools/sound/build.py                          all eight packs, two minutes
     python3 -I tools/sound/build.py --out /tmp/try rail      one pack, for a trial
     python3 tools/sound/measure.py out.png --ref a.mp3@1.2-1.5 -- public/sound/rail.json#knock
     node tools/sound/round.mjs out.mp3 '{"site":1,"course":0,"seed":1}'
 
-The first run fetches the 93 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
+The first run fetches the 152 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
 
-`tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/stand.test.ts` checks the murmur after a seek, the hush, the applause of every result and one breath in a stride. `tests/sound/mishaps.test.ts` rides badly on revision 22 and checks that every event has its sounds on its tick, once, louder with its value, the same after a seek, and that nobody makes a sound after a fall. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
+`tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/air.test.ts` checks the voices of every landscape and every ring. `tests/sound/stand.test.ts` checks the murmur after a seek, the hush, the applause of every result and one breath in a stride. `tests/sound/mishaps.test.ts` rides badly on revision 22 and checks that every event has its sounds on its tick, once, louder with its value, the same after a seek, and that nobody makes a sound after a fall. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
 
 ## How loud a round is
 

@@ -36,6 +36,7 @@ import {beats,recordOf} from './records'
 import {ribbon} from './ribbon'
 import {placed} from './rosette-won'
 import {reason,sheetOf,table as lay,type Sheet} from './sheet'
+import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
 import './stage.css'
 import './after.css'
@@ -43,7 +44,7 @@ export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
 // Where it was ridden and what: the first line of the page and of the report.
 export function whereOf(q:Sheet){
  const c=app.course,lesson=app.lessonAt,day=todayWords()
- const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
+ const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?titleOf(c).startsWith(townOf(c))?titleOf(c):`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
  return [day?.kind,practised(q.ride)?tr`Practice`:'',name].filter(Boolean).join(', ')
 }
 // Six numbers with two decimals each, or the percent of a dressage test.
@@ -127,6 +128,9 @@ export function after(){
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
  <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?app.disk.career?.state?.visit?tr`The show`:tr`The week`:tr`Main menu`}</button></div></footer></div>`
  announce([whereOf(q),head.big+(head.small??''),sum,gain,because].filter(Boolean).join('. '))
+ // What the trainer thinks of it is heard as well, once. After a lesson she also says
+ // what comes next.
+ if(fresh&&!q.filed&&!atHome&&!first?.said)rail.after(app.lessonAt>=0&&a.done?a.clear?'lesson'+app.lessonAt:'fallen':q.said?.id??'')
  // The place is taken in one move, as soon as the page has been seen.
  const box=ui.querySelector<HTMLElement>('.five');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
  behind(q)
