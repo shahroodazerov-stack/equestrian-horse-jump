@@ -66,20 +66,25 @@ export const mean=(r:Result[])=>r.reduce((s,v)=>s+v.score,0)/r.length
 // How the others jump on the riding of version 23, set beside the scripted riders by
 // tools/career/medals.ts: rails of one fence of 1.28 m for the weakest of them, how
 // much less the best has, how fast it grows with the height, stops, and metres a
-// second of the slowest, for the better one and for the day. From 24 on they ride like
-// the best of a show, see railAt.
-const field={rail:.12,better:.07,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.35,day:.5}
+// second of the slowest, for the better one and for the day. On 25 the player has the
+// aids in his own hands and is clear less often, so the others were measured again. On
+// 24, which only schools, they ride like the best of a show, see railAt.
+type Others={rail:number,better:number,steep:number,stop:number,shy:number,pace:number,swift:number,day:number}
+const others:Record<number,Others>={
+ 23:{rail:.12,better:.07,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.35,day:.5},
+ 25:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4}
+}
 export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  let r=rand(seed+q.bib*1234567),h=q.risk
  if(c.mode===1){
   const duration=c.id==='gp'?340:c.id==='special'?420:c.id==='music'?342:c.id==='event'?106:135
   return {status:1,score:52+h*21+r()*10,time:duration*(.94+r()*.14)}
  }
- const then=!c.mode&&riding===begun
- let time=Math.round(100*c.len/(then?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
+ const field=c.mode?undefined:others[riding]
+ let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
-  if(then){
+  if(field){
    if(r()<field.stop+field.shy*(1-h))stops++
    else if(r()<(field.rail-field.better*h)*Math.exp(field.steep*((g.k===2?1.28:g.h)-1.28)))score+=4
    continue
