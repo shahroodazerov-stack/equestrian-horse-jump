@@ -2,12 +2,15 @@
 // One thinner than a pixel is drawn a pixel wide and lets the rest through.
 import * as T from 'three'
 import {around,lamps} from './skin-shader'
+import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
 
-export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean){
+export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,felt:Felt){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,side:T.DoubleSide,alphaToCoverage:!low})
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{hair0:{value:hair},tip0:{value:tip}})
-  shader.vertexShader='attribute vec4 color;varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+shader.vertexShader
+  Object.assign(shader.uniforms,{hair0:{value:hair},tip0:{value:tip}},uniformsOf(moves,felt))
+  shader.vertexShader='attribute vec4 color;varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+movesPars+shader.vertexShader
+   // A hair goes with the skin it grows from.
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n feel();transformed+=faceWay;')
    .replace('#include <project_vertex>',`#include <project_vertex>
     {along_=normalize(transformedNormal);vec3 s=normalize(cross(along_,mvPosition.xyz));
      // Half a pixel at this distance, for a picture of about a thousand lines.

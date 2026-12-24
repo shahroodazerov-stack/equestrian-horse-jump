@@ -1,6 +1,6 @@
 import {Matrix4} from 'three'
 import {V,clip} from './mesh'
-import {landmarks} from './anatomy'
+import {border,landmarks} from './anatomy'
 
 export {landmarks}
 function ease(t:number){const u=clip(t);return u*u*(3-2*u)}
@@ -10,7 +10,7 @@ function bound(value:number,limit:number,soft:number){
  const x=value-limit+soft
  return x<0?value:limit-soft*Math.exp(-x/soft)
 }
-export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0,stage=0,carry=0){
+export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0,stage=0,carry=0,glide=false){
  const fore=index%2===1,bind=landmarks(index)
  const [H,A,B,C]=bind
  const a=H.distanceTo(A),b=A.distanceTo(B),c=B.distanceTo(C)
@@ -22,15 +22,31 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  const stride=end.clone().sub(root).dot(along)-(C.x-H.x)
  const swing=Math.tanh(stride*2.5)
  const tuck=fore?clip((flex-.7)/1.22):0
+ if(fore&&glide){
+  // No bone holds a foreleg to the trunk. The blade hangs in muscle and turns on the ribs
+  // about its upper border, so that the point of the shoulder goes round on a circle: up and
+  // forward with the leg, down and back until the hoof lets go of the ground. What the leg
+  // lacks in length comes out of that turn first. The rest further down is the sliding of the blade.
+  const px=border.x-H.x,py=border.y-H.y,side=V().setFromMatrixColumn(spine,2),hub=root.clone().addScaledVector(along,px).addScaledVector(up,py)
+  const to=end.clone().sub(hub),ex=to.dot(along),ey=to.dot(up),ez=to.dot(side),long=a+b+c-.008
+  let turn=.17*Math.max(0,swing)+.10*Math.min(0,swing)+.34*tuck,x=0,y=0
+  const at=()=>{const co=Math.cos(turn),si=Math.sin(turn);x=-px*co+py*si;y=-px*si-py*co}
+  for(let i=0;i<3;i++){
+   at();const far=Math.hypot(x-ex,y-ey,ez),lack=far-bound(far,long,.075),gain=((x-ex)*-y+(y-ey)*x)/far
+   turn=-bound(lack*gain/(gain*gain+.05)-turn,.56,.16)
+  }
+  at();root.copy(hub).addScaledVector(along,x).addScaledVector(up,y+.028*flex+.08*unfold)
+ }else{
  root.addScaledVector(along,(fore?.104:.035)*swing+.143*tuck)
  root.addScaledVector(up,(fore?.028:.008)*flex-.012*swing*swing+.14*unfold)
+ }
  // When the withers fall, slide the blade up the rib cage before
  // asking the elbow to close. Fade out as the shoulder-to-fetlock
  // span recovers, independent of jump height.
  if(gather){
   const span=root.distanceTo(end)
   const lift=.096*Math.tanh((-bound(-span,-.376,.055)-span)/.096)
-  root.addScaledVector(up,gather*lift)
+  root.addScaledVector(up,gather*lift*(glide?.55:1))
  }
  // As the horse folds, the blade rolls back on the rib cage. The
  // point of the shoulder then rises into the bascule before the foot
@@ -41,7 +57,7 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
   const brace=ease((stage-.34)/.215)*(1-ease((stage-.638)/.1))
   // Let the blade carry a little more reach while the back of
   // the folded cannon passes the flexor mass below the elbow.
-  root.addScaledVector(along,-.059*roll-.031*brace+.023*gather).addScaledVector(up,.041*brace)
+  root.addScaledVector(along,-.059*roll-.031*brace+.023*gather).addScaledVector(up,(glide?.018:.041)*brace)
  }
  const dir=end.clone().sub(root),direct=dir.length()
  dir.normalize()

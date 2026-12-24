@@ -87,3 +87,17 @@ def pack(work, out, people):
     head = json.dumps(dict(poses=names, people=table, pairs=pairs), separators=(',', ':')).encode(); os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     open(out, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(data)); size = lambda k: sum(r['at'][k][1] for r in table) / 1e6
     print(f'{len(table)} people, {os.path.getsize(out) / 1e6:.2f} MB: shape and bearing {size(0):.2f}, colour {size(1):.2f}, slopes {size(2):.2f}. {sum(r["full"] for r in table) / len(table):.0f} and {sum(r["lite"] for r in table) / len(table):.0f} triangles, {sum(r["n"] for r in table) / len(table):.0f} vertices each')
+
+
+def splice(work, old, people):
+    """Take a few people anew into a file that exists, and leave everybody else as they are."""
+    raw = open(old, 'rb').read(); n = struct.unpack('<I', raw[:4])[0]; head = json.loads(raw[4:4 + n]); base = 4 + n; blob = lambda a: raw[base + a[0]:base + a[0] + a[1]]; names = head['poses']
+    rows = {(r['kind'], r['who']): (r, [blob(a) for a in r['at']]) for r in head['people']}; pairs = [(q, blob(q['at'])) for q in head.get('pairs', [])]
+    for k, i in people:
+        row, blobs = one((work, k, i)); names += [p for p in row['poses'] if p not in names]; row['poses'] = [names.index(p) for p in row['poses']]; print(k, i, row['full'], row['lite'], sum(map(len, blobs)) // 1000, 'KB'); rows[k, i] = (row, blobs)
+    at, data = 0, []
+    for row, blobs in rows.values():
+        row['at'] = []
+        for b in blobs: row['at'].append([at, len(b)]); data.append(b); at += len(b)
+    for q, b in pairs: q['at'] = [at, len(b)]; data.append(b); at += len(b)
+    head = json.dumps(dict(poses=names, people=[r for r, _ in rows.values()], pairs=[q for q, _ in pairs]), separators=(',', ':')).encode(); open(old, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(data)); print(f'{os.path.getsize(old) / 1e6:.3f} MB')

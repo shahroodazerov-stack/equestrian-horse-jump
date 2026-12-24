@@ -8,7 +8,7 @@ export const carrier=bones.map(b=>{
  const s=b.slice(-2),up:Record<string,string>={spine_01:'pelvis',spine_02:'spine_01',spine_03:'spine_02',neck_01:'spine_03',head:'neck_01',clavicle:'spine_03',upperarm:'clavicle'+s,lowerarm:'upperarm'+s,hand:'lowerarm'+s,fingers:'hand'+s,tips:'fingers'+s,thumb:'hand'+s,thigh:'pelvis',calf:'thigh'+s,foot:'calf'+s}
  return b==='pelvis'?-1:at(up[b]??up[b.slice(0,-2)])
 })
-type Row={kind:'seated'|'standing'|'rail',who:number,n:number,points:number,faces:number,full:number,lite:number,floor:number,poses:number[],at:[number,number][]}
+type Row={kind:'seated'|'standing'|'rail'|'job',who:number,n:number,points:number,faces:number,full:number,lite:number,floor:number,poses:number[],at:[number,number][]}
 export type Shape={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,face:Int8Array,full:Uint16Array,lite:Uint16Array,
  joints:Float32Array,// 26 places at rest, in metres from the hips
  turns:Float32Array,// a quaternion for each bone in each pose, against its carrier

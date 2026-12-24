@@ -25,7 +25,9 @@ function between(out:T.Matrix4,u:T.Matrix4,v:T.Matrix4,at:T.Vector3,share=.5){
  q.copy(at).applyMatrix4(out)
  return out.setPosition(p.sub(q))
 }
-const lumbar=V(-.40,1.36,0),top=V(.41,1.545,0)
+const lumbar=V(-.40,1.36,0)
+// The upper border of the blade, about which it turns.
+export const border=V(.41,1.545,0)
 export type Life={breath:number,jaw:number,flare:number,blink:number,ears:T.Euler[],work?:number[]}
 export type Fit={ear:number[],lid:number[],gaze:number[],eye:number[],jaw:number[],nostril:number[]}
 export function articulate(skeleton:T.Skeleton,fit:Fit){
@@ -64,7 +66,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
    place(l[1],m[0]);place(l[3],m[1]);place(l[5],m[2]);place(l[7],m[3])
    if(i%2){
     // The blade swings about its upper border as the shoulder travels.
-    pivot.copy(top).setZ(H.z*.62)
+    pivot.copy(border).setZ(H.z*.62)
     from.subVectors(H,pivot);to.copy(shoulders[i]).applyMatrix4(inverse).sub(pivot)
     const slide=to.length()-from.length()
     turn.setFromUnitVectors(from.clone().normalize(),to.normalize())
