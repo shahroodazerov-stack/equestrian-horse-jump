@@ -29,7 +29,7 @@ export async function open(canvas:HTMLCanvasElement){
  const view=await gameView(canvas),rides=new Map<string,Ride>();let key='';const w=window as unknown as Record<string,unknown>;w.view=view
  // rider=stop takes all pace away from a timid horse before the third fence, as in
  // tools/shoot/scripted.ts. `only` picks one of the pictures, `turn` where the list of places begins.
- w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,low,evening=false,only,turn=0,fast=0,frames=5,course,want}:{course?:Course,want?:{kind?:string,num?:string,clear?:boolean},frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
+ w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,past=[],low,evening=false,only,turn=0,fast=0,frames=5,course,want}:{past?:Style[],course?:Course,want?:{kind?:string,num?:string,clear?:boolean},frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
   const name=[course?course.id+course.name:site,k,mount,low,evening].join(),preset=presets[low?'performance':'cinematic'],c:Course=course??visit(coursesAt(site)[k],site,mount,stops[site].sand,false,evening)
   if(name!==key){await travel(c);view.prepare(c,mount%3,preset.low,preset.rich,false,preset);key=name}
   view.resize(1);view.optics.still=true
@@ -44,7 +44,7 @@ export async function open(canvas:HTMLCanvasElement){
    ride=structuredClone(run.finish(run.finished?0:6));ride.c=c;rides.set(id,ride)
    }
   }
-  const all=shots(ride!,want?8:3,sunOf(view.scene)),hit=want?.kind?all.filter(q=>q.kind===want.kind&&(!want.num||q.num===want.num)):[],list=hit.length?hit.slice(0,1):want?all.filter(q=>q.kind==='effort'||q.kind==='last').slice(0,1):all,out:unknown[]=[],not:Style[]=[]
+  const all=shots(ride!,want?8:3,sunOf(view.scene)),hit=want?.kind?all.filter(q=>q.kind===want.kind&&(!want.num||q.num===want.num)):[],list=hit.length?hit.slice(0,1):want?all.filter(q=>q.kind==='effort'||q.kind==='last').slice(0,1):all,out:unknown[]=[],not:Style[]=[...past]
   for(const [i,shot] of list.entries()){
    if(only!==undefined&&i!==only)continue
    const make=(gather:number)=>develop(view,coreOf(ride!.version),ride!,shot,{turn:turn+i,sun:sunOf(view.scene),not,gather});let steps=make(1),n=steps.next()

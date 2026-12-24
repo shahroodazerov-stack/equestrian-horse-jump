@@ -12,12 +12,14 @@ export const price=(level:number)=>[25,30,35,40,50,60][level]??60
 // How the class ended for him, once it is over.
 const placed=(m:Memory,p:Print)=>results(m,{h:p.h,from:p.at,to:p.at}).filter(r=>r.cls===p.cls&&r.tall===p.tall).at(-1)
 // One of each horse and show is laid aside for the album of the year as soon as its Monday
-// has come: the best one, and the one in which something was new before the others.
+// has come: the best one, and the one in which something was new before the others. Of two
+// that are worth nearly the same it is the one from another place than at the show before,
+// or the album would be the same picture in nine arenas.
 function layAside(c:K.Career,m:Memory){
- const best=new Map<string,{p:Print,n:number}>(),of=(p:Print)=>p.at+'/'+p.h,there=new Set(all(c).filter(p=>p.kept||p.held).map(of))
+ const best=new Map<string,{p:Print,n:number}>(),of=(p:Print)=>p.at+'/'+p.h,mine=all(c).filter(p=>p.kept||p.held),there=new Set(mine.map(of)),before=(p:Print)=>mine.filter(q=>q.at<p.at).sort((a,b)=>b.at-a.at)[0]?.shot.style
  for(const p of all(c)){
   if(there.has(of(p))||!urlOf(p))continue
-  const r=placed(m,p),n=value(p.shot,r?.pos,r?.of)+(first(m,p)?1.5:0);if(n>(best.get(of(p))?.n??-1))best.set(of(p),{p,n})
+  const r=placed(m,p),n=value(p.shot,r?.pos,r?.of)+(first(m,p)?1.5:0)-(p.shot.style&&p.shot.style===before(p)?.9:0);if(n>(best.get(of(p))?.n??-1))best.set(of(p),{p,n})
  }
  for(const {p} of best.values()){const r=placed(m,p);keep(p.id,{held:1,...(r?.pos?{pos:r.pos,among:r.of}:{})})}
 }

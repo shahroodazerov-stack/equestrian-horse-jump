@@ -4,7 +4,7 @@
 // graphics card has in his drawer in the winter.
 //   BASE=http://127.0.0.1:5411/ npx tsx tools/career/album.ts OUT [level=fair] [seed=7] [season=3] [only=key]
 // A dev server has to run at BASE. Prints that are in OUT already are not taken again.
-import {existsSync,mkdirSync,writeFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import * as K from '../../web/career'
 import {places} from '../../content/season-plan'
 import type {Course} from '../../content/courses'
@@ -50,13 +50,16 @@ try{
  await p.routeWebSocket(/./,()=>{});await p.route('**/ride.html*',(r:any)=>r.fulfill({contentType:'text/html',body:page('<canvas></canvas>')}))
  await p.goto((process.env.BASE??'http://127.0.0.1:5411/')+'ride.html?graphics=gl')
  await p.evaluate(`(async()=>{await (await import('/tools/career/photo-page.ts')).open(document.querySelector('canvas'))})()`)
- for(const [i,j] of jobs.entries()){
-  const file=`${out}/${j.print.id}`;if(existsSync(file+'.jpg')||o.only&&o.only!==j.key)continue
+ // Where he stood for the picture before, so that the pages are not one angle nine times.
+ let past:string[]=[]
+ for(const [i,j] of [...jobs].sort((a,b)=>a.print.at-b.print.at).entries()){
+  const file=`${out}/${j.print.id}`;if(existsSync(file+'.jpg')){past=[JSON.parse(readFileSync(file+'.json','utf8')).shot.style];continue}
+  if(o.only&&o.only!==j.key)continue
   const t0=Date.now()
   try{
-   const got=await p.evaluate((a:any)=>(window as any).photos(a),{site:places[j.print.place].site!,mount:j.look,course:j.course,want:j.want,turn:i+(+(o.turn??0)),frames:+(process.env.FRAMES??3)}),q=got.list.find((q:any)=>q.data)
+   const got=await p.evaluate((a:any)=>(window as any).photos(a),{site:places[j.print.place].site!,mount:j.look,course:j.course,want:j.want,past,turn:i+(+(o.turn??0)),frames:+(process.env.FRAMES??3)}),q=got.list.find((q:any)=>q.data)
    console.log(j.key,j.print.place,JSON.stringify(got.score),((Date.now()-t0)/1000).toFixed(0)+' s',q?q.text+' '+q.style+' '+q.bytes:'no free view')
-   if(q){writeFileSync(file+'.jpg',Buffer.from(q.data,'base64'));writeFileSync(file+'.json',JSON.stringify({...j.print,shot:q.shot}))}
+   if(q){writeFileSync(file+'.jpg',Buffer.from(q.data,'base64'));writeFileSync(file+'.json',JSON.stringify({...j.print,shot:{...q.shot,style:q.style}}));past=[q.style]}
   }catch(e){console.log('FAILED',j.key,String(e).slice(0,500))}
  }
 }finally{await browser.close();await free()}

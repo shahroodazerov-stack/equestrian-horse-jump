@@ -82,7 +82,7 @@ function work(){
  try{
   const n=steps.next()
   if(!n.done){wake();return}
-  const c=n.value&&cutOut(canvas,n.value.cut);if(n.value)angles.push(n.value.place.style);end()
+  const c=n.value&&cutOut(canvas,n.value.cut);if(n.value){angles.push(n.value.place.style);job.print.shot={...job.shot,style:n.value.place.style}}end()
   if(c)void jpeg(c).then(b=>{if(b)put(job.print,b)},()=>{})
  }catch(error){console.error(error);end();queue=[]}
  wake()
