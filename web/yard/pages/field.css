@@ -14,8 +14,8 @@ body.meadow-live .meadow.cover:not(.others,.moving){background:linear-gradient(1
 .meadow .open_ .callme{pointer-events:auto;color:#fff3d8;text-shadow:0 1px 3px #000c;font-weight:560;visibility:hidden}
 body.meadow-live .meadow .open_ .callme{visibility:visible}
 .meadow .open_ .callme.here{text-shadow:none;color:var(--engraved)}
-.meadow .open_ .seen{max-width:30rem;text-align:center;color:#fff8e6;font:500 1.2rem/1.36 var(--serif);text-shadow:0 1px 2px #000c,0 0 1.1em #000b;text-wrap:balance;opacity:0;transition:opacity .4s}
-.meadow .open_ .seen.on{opacity:1}
+.meadow .open_ .outsays{max-width:30rem;text-align:center;color:#fff8e6;font:500 1.2rem/1.36 var(--serif);text-shadow:0 1px 2px #000c,0 0 1.1em #000b;text-wrap:balance;opacity:0;transition:opacity .4s}
+.meadow .open_ .outsays.on{opacity:1}
 .meadow>.herd{display:flex;align-items:stretch;gap:.15rem;flex:none;max-width:100%;align-self:flex-start;overflow-x:auto;overflow-y:hidden;padding:.35rem .4rem .4rem}
 .meadow>.herd h4{align-self:center;padding:0 .5rem 0 .8rem;font-size:.95rem;white-space:nowrap}
 .meadow>.herd h4:first-child{padding:0 .5rem 0 .5rem}

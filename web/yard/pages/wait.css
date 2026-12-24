@@ -6,15 +6,15 @@
 .wait .glass canvas{display:block;width:100%;height:100%;image-rendering:auto;filter:contrast(1.04)}
 .wait .side{position:absolute;left:.9rem;right:.9rem;bottom:.6rem;display:flex;justify-content:space-between;font:560 .84rem/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#e9d58f}
 .wait .mark{position:absolute;right:.9rem;bottom:1.9rem;margin:0;padding:.1em .3em;background:#000a;font:560 1.05rem/1 ui-monospace,Menlo,Consolas,monospace;color:#e9d58f}
-.wait .ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e9d58f;stroke-width:.42;stroke-linecap:round}
-.wait .ring .dots{stroke-dasharray:.1 1.5}
-.wait .ring .pen{stroke:#ffdf8a;stroke-width:.55}
-.wait .says h2{font:640 clamp(2rem,3.4vw,3.6rem)/1.02 var(--serif);letter-spacing:-.02em;color:#f2ede2}
+.wait .caliper{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e9d58f;stroke-width:.42;stroke-linecap:round}
+.wait .caliper .dots{stroke-dasharray:.1 1.5}
+.wait .caliper .pen{stroke:#ffdf8a;stroke-width:.55}
+.wait .aside_ h2{font:640 clamp(2rem,3.4vw,3.6rem)/1.02 var(--serif);letter-spacing:-.02em;color:#f2ede2}
 .wait .when{margin-top:.5rem;color:#a9adaf}
-.wait .says .line{min-height:7.2em;margin-top:1.5rem;font:460 clamp(1.18rem,1.5vw,1.5rem)/1.42 var(--serif);color:#f2ede2;text-wrap:pretty}
+.wait .aside_ .line{min-height:7.2em;margin-top:1.5rem;font:460 clamp(1.18rem,1.5vw,1.5rem)/1.42 var(--serif);color:#f2ede2;text-wrap:pretty}
 .wait .picks{display:grid;justify-items:start;gap:.5rem;margin-top:1.2rem}
 .wait .picks.row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem}
-.wait .says .pick{display:block;width:100%;padding:.6rem .9rem .7rem;text-align:left;color:#f2ede2;border-top:1px solid #f2ede22e;line-height:1.25}
+.wait .aside_ .pick{display:block;width:100%;padding:.6rem .9rem .7rem;text-align:left;color:#f2ede2;border-top:1px solid #f2ede22e;line-height:1.25}
 .wait .pick b{display:block;font:600 1.2rem/1.2 var(--serif)}
 .wait .pick small{display:block;margin-top:.15rem;font-size:1rem;color:#b9bcbc}
 .wait .pick.here,.wait .pick.here :is(b,small){color:var(--engraved)}
@@ -43,10 +43,10 @@ body.hc .wait .pick.here,body.hc .wait .pick.here :is(b,small){color:#000}
  .wait.cover{padding:.6rem 1rem .4rem}
  .wait .vet{gap:1.4rem;grid-template-columns:auto minmax(0,1fr)}
  .wait .glass{height:min(80vh,20rem);box-shadow:0 0 0 .3rem #15161a}
- .wait .says h2{font-size:1.6rem}
- .wait .says .line{min-height:5.4em;margin-top:.6rem;font-size:1.06rem}
+ .wait .aside_ h2{font-size:1.6rem}
+ .wait .aside_ .line{min-height:5.4em;margin-top:.6rem;font-size:1.06rem}
  .wait .picks{margin-top:.5rem;gap:.2rem}
- .wait .says .pick{padding:.3rem .7rem .4rem}
+ .wait .aside_ .pick{padding:.3rem .7rem .4rem}
  .wait .note{padding:1rem 1.2rem .9rem}
  .wait .note h2{font-size:1.6rem}
  .wait .note p{margin-top:.4rem;font-size:1rem}
@@ -58,8 +58,8 @@ body.hc .wait .pick.here,body.hc .wait .pick.here :is(b,small){color:#000}
  .wait.cover{padding:1rem 1rem .6rem}
  .wait .vet{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:1.4rem}
  .wait .glass{height:min(44vh,26rem);width:auto}
- .wait .says{width:100%;max-width:31rem}
- .wait .says .line{min-height:6.4em;margin-top:.8rem}
+ .wait .aside_{width:100%;max-width:31rem}
+ .wait .aside_ .line{min-height:6.4em;margin-top:.8rem}
  .wait .note{padding:1.4rem 1.3rem 1.2rem;margin:auto 0 .6rem}
  .wait .note h2{font-size:1.9rem}
 }

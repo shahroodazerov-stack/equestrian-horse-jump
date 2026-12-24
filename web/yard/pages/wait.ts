@@ -43,7 +43,7 @@ export function openWait(id?:number){
  if(w.hour==='watch'){render_watch();return}
  const n=rings(w.due),h=w.hour;picture=undefined;Object.assign(s,{x:h==='sex'?0:.02,to:0,t:0,drawn:-1,dwell:0,found:0,far:[false,false],led:false,done:false,since:0})
  text=h==='scan'?scan.begins(name()):h==='heart'?heart.begins(name()):sex.begins();choices=h==='sex'?button('wait-know',sex.yes(),'',true)+button('wait-quiet',sex.no()):button('wait-seek',scan.seek(),'',true)
- ui.innerHTML=`<div class="cover wait"><section class="vet"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mark"></p><svg class="ring" viewBox="0 0 62 70" aria-hidden="true"></svg></div><div class="says"><h2>${name()}</h2><p class="when">${after(now(c)-w.due.c.at)}</p><p class="line" role="status"></p><div class="picks"></div></div></section><footer><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
+ ui.innerHTML=`<div class="cover wait"><section class="vet"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mark"></p><svg class="caliper" viewBox="0 0 62 70" aria-hidden="true"></svg></div><div class="aside_"><h2>${name()}</h2><p class="when">${after(now(c)-w.due.c.at)}</p><p class="line" role="status"></p><div class="picks"></div></div></section><footer><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
  picture=sonogram(q<HTMLCanvasElement>('canvas')!,h==='sex'?filly(w.due)?'filly':'colt':n===0?'empty':h==='scan'?n===2?'two':'one':n===2?'hearts':'heart',Math.abs(w.due.c.seed)+17)
  listen();say(text,choices);if(app.byHand)land('yard-wait')
  if(h!=='sex')later(4200,()=>{if(!s.found&&!s.led)say(scan.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),choices)})
@@ -80,7 +80,7 @@ function frame(_t:number,dt:number){
 }
 // Two crosses and a dotted line, as the machine sets them.
 function measure(){
- const o=picture!.spots[s.found],r=o.size/2,ring=q<SVGElement>('.ring')!;ring.innerHTML=`<path d="M${o.x-r-1.2} ${o.y}h2.4M${o.x-r} ${o.y-1.2}v2.4M${o.x+r-1.2} ${o.y}h2.4M${o.x+r} ${o.y-1.2}v2.4"/><path class="dots" d="M${o.x-r+1.6} ${o.y}H${o.x+r-1.6}"/>`;q('.mark')!.textContent=machine.size(o.size)
+ const o=picture!.spots[s.found],r=o.size/2,ring=q<SVGElement>('.caliper')!;ring.innerHTML=`<path d="M${o.x-r-1.2} ${o.y}h2.4M${o.x-r} ${o.y-1.2}v2.4M${o.x+r-1.2} ${o.y}h2.4M${o.x+r} ${o.y-1.2}v2.4"/><path class="dots" d="M${o.x-r+1.6} ${o.y}H${o.x+r-1.6}"/>`;q('.mark')!.textContent=machine.size(o.size)
 }
 function there(){
  const {due,hour}=at!,spots=picture!.spots,n=name();s.dwell=s.since=0
@@ -88,13 +88,13 @@ function there(){
  measure();sound('press');s.found++
  const o=spots[s.found-1]
  if(hour==='scan'){
-  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.wait .ring')!.innerHTML='';q('.mark')!.textContent='';if(!s.led)say(scan.other(spots[1].size),choices)});return}
+  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.wait .caliper')!.innerHTML='';q('.mark')!.textContent='';if(!s.led)say(scan.other(spots[1].size),choices)});return}
   s.done=true
   if(spots.length===2){say(scan.two(n),button('wait-one',scan.pinch(),scan.pinches(),true)+button('wait-both',scan.leave(),scan.leaves()));return}
   saw(c,due,'scan');persist();say(scan.there(o.size),'');later(2800,()=>say(scan.one(n),button('wait-on',scan.on(),'',true)));return
  }
- if(s.found<spots.length){q('.ring')!.innerHTML='';say(heart.there(),choices);return}
- s.done=true;q('.ring')!.innerHTML='';q('.mark')!.textContent=machine.rate(150)
+ if(s.found<spots.length){q('.caliper')!.innerHTML='';say(heart.there(),choices);return}
+ s.done=true;q('.caliper')!.innerHTML='';q('.mark')!.textContent=machine.rate(150)
  if(spots.length===2){say(scan.late(),button('wait-one',scan.pinchLate(),scan.pinchesLate(),true));return}
  const gone=due.two;saw(c,due,'heart');persist();say(gone?heart.gone():heart.there(),button('wait-on',scan.on(),'',true))
 }
@@ -137,9 +137,9 @@ on('yard-wait*',id=>openWait(id))
 on('yard-morning',openMorning)
 on('wait-seek',()=>{s.led=true;if(!s.found)say(text,choices)})
 on('wait-on',close)
-on('wait-one',()=>{const late=!!at!.due.seen,left=one(c,at!.due);persist();const gone=q('.ring');if(gone)gone.innerHTML='';q('.mark')!.textContent='';if(picture){const [a]=picture.spots;picture.spots.splice(0);if(left)picture.spots.push(a);s.to=a.at}say(left?scan.pinched(name()):scan.lost(name()),button('wait-on',left?late?scan.on():scan.on():scan.shut(),'',true))})
+on('wait-one',()=>{const late=!!at!.due.seen,left=one(c,at!.due);persist();const gone=q('.caliper');if(gone)gone.innerHTML='';q('.mark')!.textContent='';if(picture){const [a]=picture.spots;picture.spots.splice(0);if(left)picture.spots.push(a);s.to=a.at}say(left?scan.pinched(name()):scan.lost(name()),button('wait-on',left?late?scan.on():scan.on():scan.shut(),'',true))})
 on('wait-both',()=>{wait(c,at!.due);persist();say(scan.waited(),button('wait-on',scan.on(),'',true))})
-const told=(know:boolean)=>{ask(at!.due,know);persist();if(know){const [x,y]=picture!.sign;q<SVGElement>('.ring')!.innerHTML=`<path class="pen" d="M${x-3.4} ${y+.6}c-.6-3.4 3.200-4.600 5-3.300 2.600 1.900 1.300 6.200-1.800 6.300-2.200.1-3.600-1.600-3-4.200"/>`}say(know?filly(at!.due)?sex.filly():sex.colt():sex.kept(),button('wait-on',scan.on(),'',true))}
+const told=(know:boolean)=>{ask(at!.due,know);persist();if(know){const [x,y]=picture!.sign;q<SVGElement>('.caliper')!.innerHTML=`<path class="pen" d="M${x-3.4} ${y+.6}c-.6-3.4 3.200-4.600 5-3.300 2.600 1.900 1.300 6.200-1.800 6.300-2.200.1-3.600-1.600-3-4.200"/>`}say(know?filly(at!.due)?sex.filly():sex.colt():sex.kept(),button('wait-on',scan.on(),'',true))}
 on('wait-know',()=>told(true));on('wait-quiet',()=>told(false))
 on('wait-by-*',(_,a)=>{const by=a.slice(8) as Watch,no=watch(c,at!.due,by);if(no){toast(reason(no));return}persist();sound('press');const p=q('.note')!,line=nights.chosen[by](name());p.innerHTML=`<p class="found">${line}</p><div class="picks row"><button class="primary" data-act="wait-on" data-first><b>${nights.good()}</b></button></div>`;announce(line);take(q<HTMLElement>('[data-first]'),false)})
 on('wait-name',named)

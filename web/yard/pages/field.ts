@@ -76,7 +76,7 @@ const name_=(id:number)=>all.find(f=>f.id===id)?.name??c.state!.horses.find(h=>h
 // One sentence at a time, low in the picture, and only about the one you look at.
 function said_(k:OutSay,id:number){
  const l=outs[k as keyof typeof outs],n=name_(id);if(!l||!n||mode!=='field'||id!==play?.state.at||spoke&&performance.now()-spoke<2500)return
- const p=q('.seen');if(!p)return;spoke=performance.now();p.textContent=l[(id+Math.floor(spoke/9000))%l.length](n);p.classList.add('on');clearTimeout(quiet);quiet=window.setTimeout(()=>p.classList.remove('on'),4600)
+ const p=q('.outsays');if(!p)return;spoke=performance.now();p.textContent=l[(id+Math.floor(spoke/9000))%l.length](n);p.classList.add('on');clearTimeout(quiet);quiet=window.setTimeout(()=>p.classList.remove('on'),4600)
 }
 function frame(t:number,dt:number){
  if(input.action!==mine){pass=input.action;input.action=mine}
@@ -133,7 +133,7 @@ function render(){
  if(!all.length){sheet(`<div class="pickets"><article class="card paper alone"><div class="text"><blockquote>${empty()}</blockquote></div></article></div>`,other.replace('<button','<button data-first'));return}
  let last=''
  const list=all.map((f,i)=>{const head=f.group===last?'':`<h4>${groups[f.group]()}</h4>`;last=f.group;return `${head}<button data-act="field-who${i}" aria-pressed="${i===who}"${i===who&&!lit(f)&&!wants(f)?' data-first':''}><b>${f.name}</b><small>${f.group==='due'?tr`by ${f.about}`:f.about}</small>${lit(f)||wants(f)?`<i class="pin${lit(f)?' lit':''}" title="${lit(f)?tr`waits for you`:tr`could learn something`}"></i>`:''}</button>`}).join('')
- sheet(`<div class="pickets">${all[who].young?post(all[who].life):'<i class="gap"></i>'}<div class="open_"><p class="seen" role="status"></p>${herd.some(g=>g.id===all[who].id)?`<button class="plain callme" data-act="field-call">${calls.hand()}</button>`:''}</div>${card(all[who])}</div><nav class="herd leather" aria-label="${tr`Who is out here`}">${list}</nav>`,other)
+ sheet(`<div class="pickets">${all[who].young?post(all[who].life):'<i class="gap"></i>'}<div class="open_"><p class="outsays" role="status"></p>${herd.some(g=>g.id===all[who].id)?`<button class="plain callme" data-act="field-call">${calls.hand()}</button>`:''}</div>${card(all[who])}</div><nav class="herd leather" aria-label="${tr`Who is out here`}">${list}</nav>`,other)
  announce([all[who].name,said||all[who].line].join('. '))
 }
 // --- On the back: what stands in the fields of other people ----------------------------------

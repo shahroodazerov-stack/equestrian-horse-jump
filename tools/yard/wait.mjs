@@ -20,6 +20,8 @@ try{
  },Number(process.env.Q||3))
  await p.goto(base);await p.waitForSelector('.home')
  await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.S=await import(own('/web/yard/shelf.ts'));window.H=await import(own('/web/yard/pages/hand.ts'));window.W=await import(own('/web/yard/pages/wait.ts'));window.F=await import(own('/web/yard/pages/field.ts'))})
+ // A picture takes longer than a sentence stands. For the camera the last one stays.
+ await p.addStyleTag({content:'.said:not(:empty){opacity:1!important}'})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look'+(process.env.LOOK||3));await act('c-found');await act('back');await p.waitForSelector('.home')
  await p.evaluate(()=>{window.c=s.disk.career;const m=c.state.horses[0];m.sex=0;if(m.record?.life)m.record.life.sex=0;c.state.week=12;c.cash=90000;const no=S.coverMare(c,m.id,S.suitors(c)[1].key);if(no)throw Error(no);window.due=()=>S.shelfOf(c.state).due[0]})
