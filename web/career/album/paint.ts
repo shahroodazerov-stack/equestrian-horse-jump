@@ -85,7 +85,7 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
   lay(g,q.picture,[0,0,w,ph]);put(g,d.when,a,y,date);put(g,d.where.toLocaleUpperCase('en'),a,y+name.size*1.12,name,b-a-m*.5)
   if(d.big){const size=Math.min(fitFigure(g,d.big,figure,c-b-m*.6),(h-ph)*.55);figured(g,d.big,b,ph+(h-ph)*.5+size*.36,figure,size)}
   let at=y;if(d.unit){put(g,d.unit,c,at,unit,w*.26);at+=small.size*1.5}for(const l of d.lines){put(g,l,c,at,small,w-c-m-w*.12);at+=small.size*1.34}
-  if(d.credit&&at+note.size*.2<bottom)put(g,d.credit,c,bottom,note,w*.2)
+  if(d.credit)put(g,d.credit,w-m,bottom-note.size*1.4,{...note,right:true},w*.2)
   put(g,q.foot,w-m-note.size*2,bottom,{...note,right:true},w*.2);put(g,String(q.i+1),w-m,bottom,{...note,right:true,colour:ink});return
  }
  // A day that went wrong has white all round its picture. The others go over three edges,
