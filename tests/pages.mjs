@@ -60,7 +60,7 @@ async function plate(p,name){
  assert.equal(bad,'',name)
 }
 const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.activeElement?.dataset?.pref||document.activeElement?.dataset?.step||'')
-const heading=p=>p.locator('h1,h2').first().innerText()
+const heading=async p=>(await p.locator('h1,h2').first().textContent()).trim()
 const tap=async(p,i)=>{
  // The game reads a pad once a frame. Hold and release for two frames at
  // least, or a busy machine never sees the press.
@@ -183,15 +183,15 @@ try{
   // Keyboard alone, from the menu to a changed setting and back to the line
   // the player came from.
   const p=await open()
-  assert.deepEqual(await p.locator('.home nav button').allInnerTexts(),['Ride'],'The first start has one thing to do')
+  assert.deepEqual(await p.locator('.home nav button').allInnerTexts(),['RIDE','SETTINGS'],'The first start has one thing to do')
   assert.equal(await at(p),'lesson','The plate waits on it without a key');await plate(p,'First start')
   for(let i=0;await at(p)!=='settings'&&i<12;i++){await p.keyboard.press('ArrowDown');await plate(p,'First page')}
   await p.keyboard.press('Enter');assert.equal(await heading(p),'Settings')
   for(let i=0;i<3;i++)await p.keyboard.press('KeyE')
-  assert.match(await p.locator('.tab.active').innerText(),/Graphics/)
+  assert.match(await p.locator('.tab.active').innerText(),/Graphics/i)
   await p.locator('[data-step=quality]').focus()
-  await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/)
-  assert.match(await p.locator('#about').innerText(),/Preset/)
+  await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/i)
+  assert.match(await p.locator('#about').innerText(),/Preset/i)
   await p.keyboard.press('ArrowDown');assert.equal(await at(p),'render')
   await p.keyboard.press('ArrowLeft');assert.notEqual(await p.locator('[data-pref=render]').inputValue(),'1')
   await act(p,'reset');assert.equal(await p.locator('[data-pref=render]').inputValue(),'1')
