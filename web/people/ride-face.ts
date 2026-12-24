@@ -64,7 +64,7 @@ export function wince(t:number,a:number,side:number):Part{
 }
 export function fright(t:number,a:number,side:number):Part{
  const brow=bell(t-.04,.09,.22,.75),eyes=bell(t-.07,.08,.28,.60),mouth=bell(t-.14,.10,.20,.60),l=side<0?1:.82,r=side<0?.82:1
- return {browIn:.62*a*brow,browOut:.50*a*brow*l,browDownL:.12*a*brow*r,browDownR:.12*a*brow*l,wide:.95*a*eyes,jaw:.24*a*mouth,down:.38*a*mouth,close:-.10*a*eyes}
+ return {browIn:.55*a*brow,browOut:.36*a*brow*l,browDownL:.12*a*brow*r,browDownR:.12*a*brow*l,wide:.50*a*eyes,jaw:.13*a*mouth,down:.16*a*mouth,close:-.06*a*eyes}
 }
 // It breaks out slowly and stays. t counts from the last landing.
 export function joy(t:number,who:number):Part{
