@@ -66,6 +66,8 @@ export type Host={
  disk():Disk,store():void,page(name:string,back?:string):void,home():void,toast(text:string):void
  time(t:number):string,colours(team:string):string,head(mount:number):string,coat(mount:number):string,help():number,setHelp(n:number):void,aids:string[]
  ride(c:Course,fatigue:number,from:number):void,tell(text:string,seconds:number):void,prime(c:Course,horse:number):void,preview():void
+ // The first look at a show. False where there is none, otherwise `then` comes after it.
+ arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
 }
 const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
@@ -585,6 +587,8 @@ export function careerPages(h:Host){
  }
  function again2(f:()=>void){const side=ui.querySelector('.ranked>section')?.scrollTop??0,top=ui.querySelector('.body')?.scrollTop??0,inner=ui.querySelector('.body .scroll')?.scrollTop??0;f();const b=ui.querySelector('.body');if(b)b.scrollTop=top;const s=ui.querySelector('.body .scroll');if(s&&inner)s.scrollTop=inner;const l=ui.querySelector('.ranked>section');if(l&&side)l.scrollTop=side}
  function go(f:()=>void){h.store();f()}
+ // The same after a journey: the ring is seen before the page of the show.
+ function there(f:()=>void){h.store();if(!h.arrive?.(memory(),f))f()}
  // A new career begins in the ring. The weeks to the nearest small show go by, the
  // journey and the entry are booked like every other one, and the plan of the year is
  // made when somebody has seen the two of you ride.
@@ -592,8 +596,8 @@ export function careerPages(h:Host){
   const c=life(),y=state(),s=(memory(),firstShow(c));if(!s){week();return}
   while(y.week<s.week)now().endWeek()
   sound(c,memory())
-  if(arrive(s,[y.horses[0].id])||now().enter(y.horses[0].id)){go(week);return}
-  mount=y.horses[0].id;go(starting)
+  const id=y.horses[0].id;if(arrive(s,[id])){go(week);return}
+  there(()=>{if(now().enter(id))go(week);else{mount=id;go(starting)}})
  }
  // Drives to a show with everything that can be ridden there. Says why, if it can't.
  function arrive(s:Show,horses:number[]){
@@ -611,7 +615,8 @@ export function careerPages(h:Host){
   }
   if(waiting(c)){go(week);if(told)h.toast(told);return}
   const to=ready(life(),plan()),why=to&&!(gone&&to.why)?arrive(to.show,to.h):''
-  go(to&&!why&&state().visit?show:week);if(why||told)h.toast(why||told)
+  const say=()=>{if(why||told)h.toast(why||told)}
+  if(to&&!why&&state().visit)there(()=>{show();say()});else{go(week);say()}
  }
  // The weeks until the next show of the plan. A tired horse rests first, whatever it
  // is meant to do after that.
@@ -679,7 +684,7 @@ export function careerPages(h:Host){
    else if(x==='week'){const t=weekEnds();taking=[];go(week);if(t)h.toast(t)}
    else if(x==='year'){y.review=undefined;delete y.review;y.memory=keep(memory(),K.now(c));go(week)}
    else if(is('take')){taking=taking.includes(n)?taking.filter(q=>q!==n):[...taking,n];again2(show)}
-   else if(x==='travel'){const s=showOf(c.season,picked),t=s&&K.trip(c,s,taking.length),{why}=now().arrive(picked,taking,t?.lift?{km:t.km}:undefined,much);if(why)h.toast(why);else{mount=0;tab=0}go(show)}
+   else if(x==='travel'){const s=showOf(c.season,picked),t=s&&K.trip(c,s,taking.length),{why}=now().arrive(picked,taking,t?.lift?{km:t.km}:undefined,much);if(why){h.toast(why);go(show)}else{mount=0;tab=0;there(show)}}
    else if(is('much')){const s=showOf(c.season,picked),q=s&&W.scales(c,s,taking)[n];if(q)much=q.much;again2(show)}
    else if(x==='ring'&&!warm){warm=true;again2(redraw);ui.querySelector<HTMLElement>('[data-act=c-ring]')?.focus({preventScroll:true});return true}
    else if(x==='ring'){warm=false;const id=y.visit?.live?.horse??mount,w=now().warmUp(id),q=y.horses.find(q=>q.id===id);if(!w||!q){show();return true}trying=session=undefined;warming={w,h:id,met:0};h.store();h.prime(w.course,q.look%3);h.ride(w.course,0,0)}
