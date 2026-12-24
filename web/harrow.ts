@@ -26,14 +26,33 @@ const rings=[
  [75,2.5,.107,.37,214,207,194],[-6,3.12,.121,.23,217,206,187],
  [89,2.28,.087,.55,199,192,181],[32,2.83,.116,.47,212,204,190]
 ]
-// Two places have a row of their own in web/light/places.ts that turns sunset
-// sand into quartz (`sand`). Take that out of the paint, or it turns blue.
-const undo:Record<string,number[]>={hall:[.96,1.13,1.46],alula:[.90,1.05,1.40]}
+// The light of a place dyes its sand: a blue evening, white lamps in a hall, a low sun. What
+// the paint takes back of it, red, green and blue in linear light, so that a lit patch
+// in the finished picture has the colour of that ring: grey in Geneva, warm beige in Doha,
+// broken shell in Miami. Measured beside the horse in the picture behind him, not guessed:
+// a value a tenth larger makes the patch about five steps of 255 darker.
+const undo:Record<string,number[]>={
+ monaco:[1.09,1.16,1.37],
+ doha:[0.69,0.83,1.31],
+ hall:[1.42,1.83,2.79],
+ london:[0.84,0.87,1.06],
+ versailles:[0.97,1.00,1.15],
+ wellington:[1.07,1.11,1.26],
+ miami:[1.38,1.50,1.89],
+ newyork:[1.10,1.12,1.34],
+ mexico:[1.35,1.38,1.56],
+ rio:[1.05,1.07,1.19],
+ shanghai:[0.96,1.01,1.23],
+ tokyo:[0.97,0.98,1.18],
+ alula:[.90,1.05,1.40]
+}
+// How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
+export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
 function quartz(c:number[],site:number){
  const mid=.3*c[0]+.59*c[1]+.11*c[2],calm=stops[site].footing?c.map(v=>mid+(v-mid)*.62):c
- const by=undo[stops[site].place??stops[site].scene]
+ const by=dyed(site)
  return by?calm.map((v,i)=>255*(((v/255)**2.2)/by[i])**(1/2.2)):calm
 }
 export function harrow(site:number){

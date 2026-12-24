@@ -4,15 +4,17 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {dressage} from '../../content/courses'
-import {harrow} from '../../web/harrow'
-import {arenaSand,earlier,layFor,layout,sandOf} from '../../web/nature/arena-sand'
+import {dyed,harrow} from '../../web/harrow'
+import {arenaSand,earlier,layFor,layout,sandOf,most} from '../../web/nature/arena-sand'
 
 const bed={width:90,length:120,mid:0,base:[.6,.5,.4] as [number,number,number],colour:[.5,.42,.34] as [number,number,number],sun:new T.Vector3(1,2,1)}
-// Quartz with felt in it is grey-beige. Two places take their row of light into
-// account, so there the paint is not the colour that is seen.
+// Quartz with felt in it is grey-beige. Most places take their light into account,
+// so there the paint is not the colour that is seen.
 stops.forEach((s,i)=>{
- if(!s.sand||s.scene==='hall'||s.place==='alula')return
- const {red,green,blue}=harrow(i)
+ // The sand of AlUla is red by nature.
+ if(!s.sand||s.place==='alula')return
+ // With its light put back the paint of every ring is judged, the halls and the blue evening as well.
+ const paint=harrow(i),by=dyed(i)??[1,1,1],[red,green,blue]=[paint.red,paint.green,paint.blue].map((v,k)=>255*((v/255)**2.2*by[k])**(1/2.2))
  assert.ok(red>=green&&green>=blue,s.city+' is not a warm grey')
  assert.ok(red-green<=22&&red-blue<=52,s.city+' is brown: '+[red,green,blue].map(Math.round))
 })
@@ -32,7 +34,7 @@ for(const site of [5,7]){
  // Four corners of 81 square metres against the ground around the fences.
  const area=c.g.filter(g=>g.k).length*113
  assert.ok(corner/324<.35*fence/area,`corners ${corner/324} against ${fence/area} at the fences`)
- assert.ok(marks.length>9000&&marks.length<20000,marks.length+' prints')
+ assert.ok(marks.length>9000&&marks.length<most,marks.length+' prints')
  const t=performance.now(),lay=layout(c,bed),ms=performance.now()-t,{data,width,height}=lay.image as {data:Uint16Array,width:number,height:number}
  assert.equal(data.length,width*height*4)
  for(let i=0;i<data.length;i++){const v=T.DataUtils.fromHalfFloat(data[i]);assert.ok(Number.isFinite(v)&&Math.abs(v)<8)}

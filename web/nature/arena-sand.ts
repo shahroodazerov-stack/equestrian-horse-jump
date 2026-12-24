@@ -77,6 +77,8 @@ function warmUp(c:Course,seed:number,press:Press){
 }
 // Everybody who rode here since the drag. The same lines as in the painted ring
 // map, so that the darker sand of a print lies in the print.
+// As many prints as the bed has room for. The strides at the fences come last: with too little room they are the ones missing.
+export const most=32000
 export function earlier(c:Course,press:Press){
  const site=c.circuit?.site??0,seed=21337+211*site
  if(c.mode===1){previousTests((x,z,fx,fz,landing,depth,drag)=>press(x,z-30,fx,fz,depth*.9,drag,landing));return}
@@ -239,7 +241,7 @@ type Rect=[number,number,number,number] // whole texels of the world, x and z fr
 // The fine sheet. It wraps around: a place in the ring always has the same
 // texel, so a step forward only draws the strip that comes into view.
 function closeUp(c:Course,bed:Bed,lay:T.Texture){
- const court=c.mode===1,rake=harrow(c.circuit?.site??0),room=court?14000:20000
+ const court=c.mode===1,rake=harrow(c.circuit?.site??0),room=court?14000:most
  const place=new T.InstancedBufferAttribute(new Float32Array(room*4),4),how=new T.InstancedBufferAttribute(new Float32Array(room*4),4)
  place.setUsage(T.DynamicDrawUsage);how.setUsage(T.DynamicDrawUsage)
  let count=0

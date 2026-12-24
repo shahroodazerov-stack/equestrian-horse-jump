@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
-import {trails,plans,narrow,inWater} from '../../content/country'
+import {trails,trailOf,plans,narrow,inWater} from '../../content/country'
 import {trailsBefore} from '../../content/country-before'
 import {label,len,suggested,type Course,type Gate,type P} from '../../content/courses'
 import {off} from '../../content/distances'
@@ -87,10 +87,12 @@ for(const c of trails){
 assert.ok(questions>=40&&plans.autumn.length<numbers.autumn,'questions: '+questions)
 for(const w of wrong)console.log('wrong:',w)
 assert.equal(wrong.length,0,'see above')
+// The career rides on, on the ground its rivals were measured on: flat, by the old name.
+for(const c of trails){const was=trailOf(c.land!)!;assert.ok(!was.steps&&was.g.every(g=>g.k<7&&!g.corner)&&was.id==='track-'+c.land,c.land+': the career would meet a step')}
 // A save holds rides and best times of the courses before and of these: nothing of it is lost.
-const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
+const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),stepping=new WebAssembly.Module(readFileSync('public/ride25.wasm'))
 for(const c of [...trailsBefore,...trails]){
- const run=new Run(wasm,c,0,0);for(let k=0;k<240&&!run.finished;k++){const m=empty();if(k<4)m[5]=1;run.step(m)}
+ const run=c.steps?new Run(stepping,c,0,0,0,0,undefined,{version:25}):new Run(wasm,c,0,0);for(let k=0;k<240&&!run.finished;k++){const m=empty();if(k<4)m[5]=1;run.step(m)}
  const r=run.finish(6),kept=checked(JSON.parse(JSON.stringify({version:2,rides:[r],best:{[bestKey(r)]:3500000}})))
  assert.equal(kept.rides[0].c.id,c.id);assert.equal(kept.best[bestKey(r)],3500000)
 }

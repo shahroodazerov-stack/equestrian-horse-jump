@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {terrain,type Course} from '../content/courses'
+import {groundAt,stepsAt,terrain,type Course} from '../content/courses'
 import {relief,type Impression} from './footing'
 import {groundNormal} from './ground'
 import {wet} from './impacts'
@@ -49,15 +49,17 @@ export function tread(fore:boolean,low:boolean){
 }
 
 const up=new T.Vector3(),right=new T.Vector3(),back=new T.Vector3()
-export function printFrame(m:Impression,out:T.Matrix4){
+export function printFrame(m:Impression,out:T.Matrix4,course?:Course){
  const {x,v,dir}=m,c=Math.cos(dir),s=Math.sin(dir)
  groundNormal(x,v,up)
+ // On a bank, a ramp or in a sunken road the ground is not the meadow.
+ if(course?.steps){const e=.05,a=(stepsAt(course,x+e,v)-stepsAt(course,x-e,v))/(2*e),b=(stepsAt(course,x,v+e)-stepsAt(course,x,v-e))/(2*e);if(a||b)up.set(up.x/up.y-a,1,up.z/up.y+b).normalize()}
  // Lift the footprint onto the worn strip and match its local slope.
  // Preserve the horizontal heading of the shoe in course coordinates.
  right.set(c,-(c*up.x+s*up.z)/up.y,s).normalize()
  back.crossVectors(right,up)
  const length=1+clip(m.speed/12)*.083+(m.landing?.109:0)
- return out.makeBasis(right,up,back.multiplyScalar(length)).setPosition(x,terrain(x,v)+.053,-v)
+ return out.makeBasis(right,up,back.multiplyScalar(length)).setPosition(x,(course?groundAt(course,x,v):terrain(x,v))+.053,-v)
 }
 
 export function fieldPrints(sc:T.Scene,c:Course,low:boolean){
@@ -80,7 +82,7 @@ export function fieldPrints(sc:T.Scene,c:Course,low:boolean){
  function stepAt(m:Impression){
   if(wet(c,m.x,m.v))return
   const i=m.limb%2,track=tracks[i],slot=counts[i]++%capacity
-  track.setMatrixAt(slot,printFrame(m,matrix))
+  track.setMatrixAt(slot,printFrame(m,matrix,c))
   track.setColorAt(slot,tint.setScalar((m.landing?.68:.95)+.097*Math.sin(m.tick*7.42)))
   track.count=Math.min(capacity,counts[i])
   track.instanceMatrix.needsUpdate=track.instanceColor!.needsUpdate=true
