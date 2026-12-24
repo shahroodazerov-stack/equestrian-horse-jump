@@ -247,15 +247,15 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   return {mane,plaited,set:()=>{}}
  }
  // Where every detail is drawn, a loose mane hangs hair by hair.
- if(!low&&look.mane!=='hogged'&&horse.geometry.attributes.skinIndex){
+ if(!low&&horse.geometry.attributes.skinIndex){
   const body=coat(look.coat).hair,palette=body.tail.map(h=>new T.Color(h)),streak=new T.Color(body.streak),bare=new T.Color().setRGB(.50,.465,.41),patches=pied?patchesOf(pied):[]
-  const long=look.mane==='long',hairy=maneStrands(mane,horse,long?'long':'pulled',!bonnet,{at(i,kind,x,y,z,r){
+  const long=look.mane==='long',brush=look.mane==='hogged',hairy=maneStrands(mane,horse,long?'long':brush?'hogged':'pulled',!bonnet&&!brush,{at(i,kind,x,y,z,r){
    // The mane of a coloured horse is white where it grows from white skin.
    if(patches.length&&kind!==1&&!patches.some(q=>Math.hypot(x-q.x,y-q.y,z-q.z)<q.w)){const t=.75+.35*r();return [bare.clone().multiplyScalar(t*.8),bare.clone().multiplyScalar(t)]}
-   const a=palette[i%palette.length].clone().lerp(dye,.35).lerp(streak,.22*r()**2).multiplyScalar(.62+.36*r())
+   const a=palette[i%palette.length].clone().lerp(dye,.35).lerp(streak,.22*r()**2).multiplyScalar((.62+.36*r())*(brush?1.7:1))
    return [a,a.clone().lerp(new T.Color(tip),(pale?.35:.22)*(.5+r()))]
   // Nobody pulls the mane of a heavy horse with hair on its heels as short.
-  }},long?1:1+1.1*bodyOf(horse.skeleton).feather)
+  }},long||brush?1:1+1.1*bodyOf(horse.skeleton).feather)
   return {mane,plaited,set:(t:number,speed:number,sweep:number,_touch:number)=>hairy.set(t,speed,sweep)}
  }
  const mat=hairMaterial({root:dye,tip:end,sway,pied}),depth=hairDepth(),styles={pulled:['mane','forelock'],long:['long','lock'],hogged:['hogged']} as Record<string,Part[]>
