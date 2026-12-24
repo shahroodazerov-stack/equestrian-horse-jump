@@ -1,5 +1,6 @@
 import {tr} from '../../content/text'
 import {saluteAt} from '../grip'
+import {lineInRing} from '../interface/first-class-page'
 import {firstView} from '../present'
 import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
@@ -68,8 +69,9 @@ export function loop(now:number){
    const pose=rep&&!app.play?s:motion.sample(s,app.carry)
    const salute=app.run.judge?saluteAt(pose[0],app.run.judge.saluteTick,app.run.judge.done):0
    // A lesson always shows the line: the first course is learned along it.
-   // Not while the horse looks at the player.
-   const guide=live&&app.hud&&(app.lessonAt>=0&&app.cam!==5||app.cfg.cues&&app.cfg.help===0&&app.run.follow)&&(app.course.mode===0||app.course.mode===3)
+   // Not while the horse looks at the player. At a show it stays until three
+   // courses are clear, see interface/first-class.ts.
+   const guide=live&&app.hud&&(app.lessonAt>=0&&app.cam!==5||lineInRing()||app.cfg.cues&&app.cfg.help===0&&app.run.follow)&&(app.course.mode===0||app.course.mode===3)
    app.view.land.guide?.(guide?app.run.path:undefined,app.run.j)
    const wide=app.opening&&live&&s[5]===0&&s[25]<0&&now<app.openUntil
    if(app.opening&&!wide&&app.openUntil){app.opening=false;app.view.reset()}

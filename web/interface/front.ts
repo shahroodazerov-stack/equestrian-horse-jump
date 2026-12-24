@@ -17,6 +17,7 @@ import {app} from '../app/state'
 import {announce,btn,filesLink,panel,ui} from '../ui'
 import {counted,tr} from '../../content/text'
 import {todayLine} from './today-page'
+import {firstOffer} from './first-class-page'
 import './front.css'
 import './plate'
 type Line={act:string,name:string,fact?:string}
@@ -34,6 +35,7 @@ function season():Line{
 function now():Line{
  const n=nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id))
  if(learning)return {act:'lesson',name:tr`Ride now`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
+ if(n<0&&firstOffer())return {act:'first-class',name:tr`Ride now`,fact:tr`Your first class, in London`}
  const c=quickCourse(),where=c.circuit?stops[c.circuit.site].city+', ':''
  const r=last?.result,how=!r||c===intro?'':r.status!==1?'':c.mode===1?tr`, last time ${r.score.toFixed(1)}%`:r.score?tr`, last time ${counted(+r.score.toFixed(1),'fault')}`:tr`, last time clear`
  return {act:'ride',name:tr`Ride now`,fact:where+titleOf(c)+how}

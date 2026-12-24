@@ -28,6 +28,7 @@ import {another,offer,practised} from './offer'
 import {fenced,mayFence} from './fence-again-page'
 import {plan,type Fell} from './plan'
 import {todayWords} from './today-page'
+import {lineWords} from './first-class-page'
 import {cm,perMinute,speak,trainer,type Said} from './trainer'
 import {near,phrase,words as called} from './verdict'
 import {counted,say,tr} from '../../content/text'
@@ -134,7 +135,7 @@ export function report(){
  if(fresh){whole=kept.open&&rounds>=3;part=0}
  const headline=r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
- const day=todayWords(),said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
+ const day=todayWords(),ring=own||q.filed?'':lineWords(a.clear),said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{name:fault.fence,n:a.jumps.indexOf(fault)}}:{})})
  // After the first course: how strong the others should be, and why.
  const first=own||session||q.filed?undefined:levelOffer(a,ride,lesson)
@@ -148,7 +149,7 @@ export function report(){
  part=Math.min(part,Math.max(0,parts.length-1))
  const speech=said?`<blockquote>${first?.said??said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
  const practice=again?.text?`<p class="noteline">${again.text}</p>`:''
- const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${practice}${day?.next?`<p class="noteline">${day.next}</p>`:''}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
+ const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${practice}${day?.next?`<p class="noteline">${day.next}</p>`:''}${ring?`<p class="noteline">${ring}</p>`:''}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
  // Out of the archive the way back leads there, also after a replay.
  const filed=!!q.filed;if(filed)app.backPage='archive'
  const leave=c.entry?'':btn(filed?'back':'home',`<i>${legend.back}</i>${filed?tr`Replays`:tr`Main menu`}`,'crumb')
