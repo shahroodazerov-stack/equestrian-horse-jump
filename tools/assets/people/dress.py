@@ -310,13 +310,16 @@ class Outfit(Wardrobe):
 
     def tailoring(self):
         top, C = self.top, self.C
-        gorge = C[1] - .050
+        gorge = C[1] - .050; e, n = edges(self.coat_rest.f); rim = np.unique(e[n == 1])
         for k in (-1, 1):
             # Lapel: rolls out of the opening, broadens to the notch.
             s = np.linspace(0, 1, 44)[:, None]; u = np.linspace(0, 1, 12)[None]
             y0 = top - .004 + (gorge - top) * s
             width = .004 + .040 * np.sin(np.clip(s, 0, 1) * np.pi / 2) ** 1.15
             zin = self.vee(y0) - .0022 * np.clip(s * 6, 0, 1)
+            # It starts on the cloth itself. Beside the edge there is nothing to lie on, and it would fold over.
+            q = self.coat_rest.v[rim]; q = q[(q[:, 0] > C[0] + .045) & (q[:, 1] > top) & (q[:, 1] < C[1] - .02) & (q[:, 2] * k > 0)]; o = np.argsort(q[:, 1])
+            zin = np.where(y0 > top + .010, np.maximum(zin, np.interp(y0, q[o, 1], abs(q[o, 2])) + .0008), zin)
             z = k * (zin + width * u)
             y = y0 - .004 * u * s ** 3 - .010 * u * (1 - s)
             lift = .0044 + .0050 * np.exp(-(u / .10) ** 2) * np.clip(s * 4, .3, 1) + .0012 * u
@@ -357,6 +360,9 @@ class Outfit(Wardrobe):
         for _ in range(2):
             h = np.minimum(h, L @ h)
         coat['p'] = v0 + coat['n'] * h[:, None]; coat['n'] = normals(coat['p'], coat['f'])
+        # At the edge of the opening a last triangle may look inwards and stand out like a thorn. It goes.
+        t = coat['p'][coat['f']]; look = unit(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])) @ self.trunk[0, :3]; R = self.coat_R[coat['f']]
+        thorn = (look < -.1) & (R[:, :, 1] > self.top).all(1) & (R[:, :, 0] > self.C[0] + .05).all(1) & (abs(R[:, :, 2]) < .09).all(1); coat['f'] = coat['f'][~thorn]; print('thorns cut', int(thorn.sum()))
         self.coat_now = Surface(coat['p'], coat['f']); self.lining(coat['p'], coat['f'], coat['w'], self.coat_R)
 
     def vest(self):
