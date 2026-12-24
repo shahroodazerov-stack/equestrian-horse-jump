@@ -49,7 +49,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
  const f=s[Aid.Frame],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(s[Aid.Against]*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(s[Aid.Against]*1.05),flow=w*smooth(rhythm(s,events))
- add(m,round,{neck:.215,head:-.42,chest:.025,up:.001,pitch:.022,tuck:.205,sink:.074,arch:.014,step:.42,under:.075,bounce:.10,crest:.034,flag:.40})
+ add(m,round,{neck:.215,head:-.42,chest:.014,up:-.004,pitch:.009,tuck:.205,sink:.074,arch:.014,step:.42,under:.075,bounce:.05,crest:.034,flag:.40})
  ears(m,-.18*round)
  add(m,long,{neck:-.235,head:.235,chest:-.026,up:-.012,pitch:-.014,tuck:-.100,sink:-.014,arch:-.006,step:-.24,under:-.075,bounce:-.34,crest:-.010,clamp:.45})
  // Every forefoot that comes down drives him a little farther into the ground.
@@ -63,7 +63,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  if(cross){
   // The jaw is never still. Two slow beats that do not fit each other.
   const work=.62+.38*Math.sin(5.1*t+1.3*Math.sin(1.9*t)),side=Math.tanh(1.8*Math.sin(2.3*t+.8*Math.sin(.71*t)))
-  add(m,cross,{neck:.285,head:.33+.05*work,chest:.030*(1-round),up:-.010,pitch:.018*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.12,under:-.060,bounce:-.10,clamp:.35,white:.45,nostril:.35,bend:.055*side,face:.12*side,tilt:-.12*side,swing:-.045*side,yaw:-.03*side})
+  add(m,cross,{neck:.285,head:.33+.05*work,chest:.022*(1-round),up:-.012,pitch:.012*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.12,under:-.060,bounce:-.10,clamp:.35,white:.45,nostril:.35,bend:.055*side,face:.12*side,tilt:-.12*side,swing:-.045*side,yaw:-.03*side})
   // The tail goes round and round. It stops for a moment and begins again.
   m.swish+=cross*(1.05*Math.sin(8.3*t+.9*Math.sin(2.1*t))*(.45+.55*smooth(.5+.9*Math.sin(1.3*t))));ears(m,-1.0*cross)
  }
@@ -74,7 +74,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*Math.cos((s[6]>=3?1:2)*phase+.6)
- add(m,flow,{neck:.050+.02*spring,head:.02,up:0,pitch:0,step:.34,bounce:.21,flag:.48,nostril:.20,lid:-.12,tuck:.03,swish:.30*Math.sin(phase+.4)});ears(m,.85*flow)
+ add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.21*(1-.95*round),flag:.48,nostril:.20,lid:-.12,tuck:.03,swish:.30*Math.sin(phase+.4)});ears(m,.85*flow)
  // Over the fence: who does not let go of the reins catches him in the mouth. The neck cannot
  // go out, so the back goes down and the hind legs drop after it.
  // It ends at the landing: what he takes up there is a rein again.

@@ -28,7 +28,7 @@ export function uneven(m:Mood,s:Float32Array,free:number,t:number,seed:number,c:
  const v=s[4],w=free*smooth(v/1.2);if(!w)return
  const {stiff,ear,foot,lazy}=habits(seed),near=1-.7*smooth(clip(s[36])/.5),phase=2*Math.PI*s[7],d=(every:number,kind:number)=>drift(t,every,seed,kind)
  // From one stride to the next.
- m.bounce+=.17*w*d(.71,1);m.nod+=.36*w*d(.83,2);m.lilt+=.17*w*d(.93,3);m.late+=.13*w*d(1.13,4)
+ m.bounce+=.15*w*d(.71,1);m.nod+=.36*w*d(.83,2);m.lilt+=.17*w*d(.93,3);m.late+=.13*w*d(1.13,4)
  m.neck+=.027*w*d(1.9,5);m.head+=.018*w*d(1.4,6);m.step+=.075*w*near*d(.67,7);m.up+=.004*w*d(1.6,8)
  m.bend+=.032*w*near*d(2.7,9);m.face+=.020*w*d(1.7,10);m.swing+=.008*w*near*d(3.1,11);m.bank+=.007*w*d(1.5,12)
  m.swish+=.20*w*d(1.2,13);m.flag+=.07*w*d(2.3,14)

@@ -140,6 +140,11 @@ export function hairMaterial(o:Options){
    }`:''}
    ${o.scalp||o.fine?'':`// Pale hair is full of small shadows. In the sun it is cream and silver, not paper.
    dye/=1.+1.9*max(0.,dot(dye,vec3(.3,.6,.1))-.05);`}
+   // A red mane keeps to its coat (hide.ts): brown with red in it, and browner under cold lamps.
+   dye+=vec3(-.05,.046,.050)*max(0.,dye.r-dye.b);
+   #if NUM_DIR_LIGHTS>0
+   {vec3 l_=directionalLights[0].color;float v_=dot(dye,vec3(.3,.6,.1));dye=mix(dye,v_*vec3(1.30,.92,.52),.30*smoothstep(1.05,1.35,l_.b/max(.001,l_.r)));}
+   #endif
    hairDye=dye*mix(vec3(1.),vec3(.40,.37,.34),wet_);dye=mix(dye,hairDye,.62);
    // The bake took every lock for solid. Light finds its way through, and
    // pale hair hands it on from strand to strand.
@@ -186,7 +191,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-2'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
