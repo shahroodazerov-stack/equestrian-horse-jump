@@ -12,6 +12,7 @@
 // drawn at a fixed early moment stays as it is.
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
+import {afterwards} from './afterwards'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
 import {asking,manage,wanted} from './pace-change'
@@ -109,6 +110,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood})
   country(m,s,free,{c,landed:ago(H.Landing)})
-  ridden(m,clock,way.seed??0,s,free,way.manner)
+  const riderless=s[St.Down]>0
+  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
+  afterwards(m,events,s,free,way.seed??0,way.manner.jig)
  })
 }

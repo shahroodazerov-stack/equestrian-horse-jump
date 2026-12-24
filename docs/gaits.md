@@ -177,6 +177,12 @@ Rides from before revision 22 know only refusal, run-out and rail. `tests/horse/
 
 At the landing the dock is thrown up over the quarters between the first forefoot and the first hind foot, as on Muybridge's plate 638. The hair runs after it and falls over last.
 
+## When it is over
+
+`web/horse/afterwards.ts`. The ride goes on for some seconds after the last line and after a fall. The core slows him down, the horse says the rest. After a clear round trust, heat, what is left in the tank and the horse itself decide: of a hundred rounds about 28 end with a buck of joy, 42 with a tossed and shaken head, 31 with pricked ears and the tail up. A tired one lets the neck go down as soon as he need not canter, and blows. After rails on the ground nothing of this. A horse without a rider throws up its head, trots off high with the tail over the back, looks round for him on both sides and stands with its head up, blowing. All of it by eye. In a buck of joy the hind feet stay where the core has them, so it is a hump and a kick with the croup and no leap.
+
+He breathes once in every stride of the canter: in while he is off the ground and over the hind feet, out from the first forefoot on.
+
 ## Turns, changes of pace, and the country
 
 `web/horse/pace-change.ts` and `web/horse/field-form.ts` lay this over the pose through the same numbers as the reactions (the mood). By eye, from photographs. Only the lean follows a formula. `npx tsx tools/shoot/trace.ts '{"rider":"paces","from":2040,"to":2280}'` prints withers, croup, neck and head tick by tick with and without it.

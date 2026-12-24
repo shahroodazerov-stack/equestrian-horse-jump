@@ -19,7 +19,8 @@
 // stride picks its pictures out of one whole stride, that many, evenly by the phase, from the
 // first one that begins after `at`: {"rider":"paces","at":820,"stride":8}. With it two
 // ridings or two horses can stand under each other: "versions":[22,23] and "styles":[0,1,2]
-// make a row each. "zoom":1.3 comes closer. "outline":1 draws the shape of the horse alone, black, without a rider.
+// make a row each. "over":T has the round end without a fault at tick T ("faults":4 with), and "fell":T
+// puts the rider on the ground then, for what the horse does afterwards. "zoom":1.3 comes closer. "outline":1 draws the shape of the horse alone, black, without a rider.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import * as T from 'three'
@@ -45,7 +46,7 @@ let live:typeof lives[0]|undefined=lives[0]
 if(live&&o.list){for(const e of live.rec.events)if(e.type!==1)console.log(e.tick,Object.entries(Happens).find(([,n])=>n===e.type)?.[0],e.index,(e.value??0).toFixed(2),e.side??'',e.limb??'');process.exit()}
 const told=o.ride?JSON.parse(readFileSync(o.ride,'utf8')):undefined,course=live?.course??told?.course??schooling
 const actor=pair(await mare(o.low??false),0,course.mode,true,course)
-actor.way.form={...good,...o.form};if(o.style!==undefined)actor.way.manner=styles[o.style]
+actor.way.form={...good,...o.form};if(o.style!==undefined)actor.way.manner=styles[o.style];actor.way.seed=o.habit
 const ride=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');ride.c=schooling;ride.version=14
 const run=new Run(new WebAssembly.Module(readFileSync('public/ride.wasm')),schooling,0,ride.help,0,0,ride)
 // Where the first steady stride of each gait begins in this ride, and how long it is.
@@ -62,7 +63,11 @@ function strideFrom(run:Run,tick:number,n:number){
  return Array.from({length:n},(_,k)=>{let best=a;for(let i=a;i<b;i++)if(Math.abs(seen[i]-k/n)<Math.abs(seen[best]-k/n))best=i;return (tick+best-from_)/120})
 }
 function frame(t:number):Frame{
- if(live){live.seek(Math.round(from_+120*t));return {s:live.s,touch:live.landingAt(),prepared:live.prepared,turn:live.leanAt(),look:live.lookAt(),shoes:live.shoesAt(),version:live.rec.version}}
+ if(live){
+  live.seek(Math.round(from_+120*t));const s=live.s.slice();for(const k in o.state??{})s[+k]=o.state[k]
+  if(o.over!==undefined)s[27]=o.faults??0
+  if(o.fell!==undefined){s[St.Down]=Math.max(0,(s[0]-o.fell)/120);s[St.DownSide]=o.side??1}
+  return {s,touch:live.landingAt(),prepared:live.prepared,turn:live.leanAt(),look:live.lookAt(),shoes:live.shoesAt(),version:live.rec.version}}
  if(told){const f=told.frames[Math.round(told.e.tick+120*t)-told.from];return {...f,touch:f.touch??Infinity,s:Float32Array.from(f.s),version:told.version}}
  run.seek(Math.round(begin+(o.idle!==undefined?0:feel?(t%.625+.625)%.625:t)*120))
  const s=new Float32Array(stateSize);s.set(run.s);s[St.Tank]=o.tank??1;s[St.Heat]=o.heat??.2;s[St.Hand]=o.hand??.3;s[St.LookHow]=o.look??0;s[St.Seat]=1
@@ -92,7 +97,7 @@ const at=new Float32Array(n*3),seen=new Float32Array(n*3),up=new Float32Array(n*
 const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='behind'||from==='quarter'?.35:.6).normalize()
 times.forEach((t,k)=>{
  const {s,touch,prepared,turn,look,shoes,version}=frame(t),X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
- if(live||told||feel||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:live.rec.events,c:course,version:live.rec.version,steps:live.rec.steps,start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:22},s)
+ if(live||told||feel||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:live.rec.version,steps:live.rec.steps,start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:22},s)
  if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm
