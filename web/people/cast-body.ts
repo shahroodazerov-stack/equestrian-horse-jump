@@ -58,7 +58,9 @@ ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+q.fragmentShader
    .replace('#include <map_fragment>',`
-  vec4 c_=texture2D(colour_,on_);if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
+  vec4 c_=texture2D(colour_,on_);
+  // Far away the ends of the hair would melt into the air before the rest does.
+  vec2 du_=dFdx(on_)*2048.,dv_=dFdy(on_)*2048.;c_.a*=1.+.22*max(0.,.5*log2(max(dot(du_,du_),dot(dv_,dv_))));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
   vec4 s_=texture2D(slope_,on_),q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);gloss_=s_.a;
   lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);diffuseColor.rgb=c_.rgb;
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);

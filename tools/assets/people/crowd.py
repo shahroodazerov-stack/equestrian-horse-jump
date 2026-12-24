@@ -339,9 +339,9 @@ class Person:
             elif kind == 'hip':
                 w = np.array([.02, .12, k * .22]); F, O = np.array([.7, -.45, -k * .55]), np.array([.2, .8, 0]); pole = sh + np.array([-.25, -.25, k * .6]); curl = 30
             elif kind == 'grip':                              # holds the end of the towel before the breast
-                w = np.array([.165, S - .20, k * .125]); F, O = np.array([.15, .95, -k * .45]), np.array([.45, .2, -k]); pole = np.array([.02, S - .6, k * .42]); curl = 62
+                w = np.array([.158, S - .185, k * .150]); F, O = np.array([.06, .62, -k * .80]), np.array([1, .10, k * .20]); pole = np.array([.02, S - .6, k * .42]); curl = 62
             elif kind == 'rub':                               # the other hand works at the same end
-                w = np.array([.215, S - .235, -k * .030]); F, O = np.array([.10, .25, -k]), np.array([-.1, 1, 0]); pole = np.array([.05, S - .6, k * .46]); curl = 50
+                w = np.array([.200, S - .245, -k * .020]); F, O = np.array([-.05, .30, -k]), np.array([.75, .7, 0]); pole = np.array([.05, S - .6, k * .46]); curl = 50
             elif kind == 'knee':                              # bent a little, hands on the thighs
                 w = np.array([.235, -.055, k * .185]); F, O = np.array([.80, -.62, -k * .22]), np.array([.35, .5, -k * .5]); pole = sh + np.array([-.25, -.35, k * .45]); curl = 24
             elif kind == 'hold':                              # hands on a rail, wide apart, arms nearly straight

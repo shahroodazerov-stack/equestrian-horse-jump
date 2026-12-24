@@ -4,7 +4,7 @@
 // the way of the horse: 2.3 m to either side of the middle of the lane, more in front of it.
 import type {Course} from '../../content/courses'
 import {entryOf} from '../arena/entry'
-import {feels,type Star} from './cast'
+import {feels,isStar,type Star} from './cast'
 
 type Disc={x:number,z:number,r:number}
 // `x` from the middle of the lane, below 0 on the left of whoever rides in; `z` out of
@@ -24,11 +24,22 @@ export const ways:readonly (readonly Stand[])[]=[
 ]
 // By number of the stop.
 export const wayOf='30341412414141201032320242302410'
+// Where something of the arena or one of its people stands in that place already: how far
+// from the middle of the lane and from the end of the ring they stand there. Measured
+// against the scenes at the gates, which tests/people/cast-gate.test.ts does again.
+const aside:Record<number,Partial<Record<Star,[number,number]>>>={
+ 1:{hanneke:[-4.35,0.62]},2:{hanneke:[3.35,1.47]},4:{tomek:[-3.5,0.62]},5:{tomek:[4.7,0.62]},6:{hanneke:[3.6,1.57]},7:{tomek:[-3.4,0.67]},
+ 8:{tomek:[5.15,0.62]},10:{tomek:[4.45,0.62]},11:{tomek:[-3.5,0.62]},12:{tomek:[-4.6,0.62]},14:{tomek:[-3.45,0.62]},
+ 15:{tomek:[4.3,0.62],hanneke:[5.25,0.62]},16:{hanneke:[3.45,0.62]},17:{tomek:[-3.45,0.62],hanneke:[4.35,1.07]},18:{hanneke:[4.25,0.62]},
+ 22:{hanneke:[-4.35,0.62]},24:{tomek:[-4.6,0.62]},26:{hanneke:[3.4,0.62]},27:{tomek:[3.5,0.62]},29:{tomek:[-4.6,0.62]},30:{hanneke:[3.4,1.32]},
+ 31:{hanneke:[4.35,1.07]}
+}
 export function atGate(c:Course,things:readonly Disc[]=[]){
  const site=c.circuit?.site??0,gate=entryOf(c),way=ways[+wayOf[site]],free=(x:number,z:number,r:number)=>!things.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)
- return way.filter(p=>p.job==='groom'||p.job==='vet'||feels(p.job as Star)).map(p=>{
-  // If something of the arena stands there, on the other side.
-  const middle=gate>0?-1:1,side=free(gate+p.x,60+p.z,.34)?1:-1
-  return {...p,x:gate+side*p.x,z:60+p.z,yaw:Math.PI-p.yaw*(p.has==='talk'?side:middle)}
+ return way.filter(p=>p.job==='groom'||p.job==='vet'||feels(p.job)).map(p=>{
+  const middle=gate>0?-1:1,own=isStar(p.job)?aside[site]?.[p.job]:undefined,x=own?.[0]??p.x
+  // Whatever lies about today: then on the other side.
+  const side=free(gate+x,60+p.z,.34)?1:-1
+  return {...p,x:gate+side*x,z:60+(own?.[1]??p.z),yaw:Math.PI-p.yaw*(p.has==='talk'?side:middle)}
  })
 }
