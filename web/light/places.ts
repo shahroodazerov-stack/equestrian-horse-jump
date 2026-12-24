@@ -9,6 +9,7 @@ import bearings from '../../content/evenings.json'
 import {surveyed} from '../../content/grounds'
 import type {Course} from '../../content/courses'
 import type {Rig} from '../photo-sky'
+import {V} from '../mesh'
 import type {Mood,MoodName} from './moods'
 import {skyKind} from './skies'
 
@@ -24,13 +25,17 @@ export type Spot={
  lamps?:boolean                    // the lamps of the stands are lit by day
  damp?:number                      // the ground is still damp from the night. Only the picture knows it
  low?:[number,number,number?]      // mist on the ground: how thick (the light that is lost in a metre), how high, and metres above the water
+ sand?:[number,number,number]       // times the colour of its sand. Without it: sandTone
  blow?:number                      // metres a second that the shadows of the clouds travel
 }
 type Three=[number,number,number]
+// The sand of a show is quartz with felt in it, grey-beige. The table in
+// web/harrow.ts paints it the colour of a beach at sunset, so it is cooled here.
+export const sandTone:Three=[.95,1.02,1.26]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 export const spots:Record<string,Spot>={
  // One in the afternoon in July. The sun is nearly overhead, the sky pale.
- athens:{plate:0,sun:[28,66],rig:s(6.0,[1.05,1,.93],1.0,1.34,.0003),clouds:false,mood:{fill:.16,contrast:1.20,sky:.95}},
+ athens:{plate:0,sun:[118,64],rig:s(6.0,[1.05,1,.93],1.0,1.34,.0003),clouds:false,mood:{fill:.22,contrast:1.20,sky:.95}},
  // High grey cloud, a weak sun behind it.
  aachen:{plate:10,sun:[-37,50],rig:s(1.7,[1.03,1,.96],2.6,1.36,.0004,{disc:false}),clouds:false,row:'flat'},
  // Clear, early afternoon.
@@ -42,17 +47,17 @@ export const spots:Record<string,Spot>={
  // Daylight through the glass roof.
  glass:{plate:5,row:'midday',rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06}},
  // Two in the afternoon, beside the water.
- monaco:{plate:6,sun:[-52,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
+ monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
  doha:{plate:33,rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.90,contrast:1.12}},
  // web/light/nightfall.ts lights the hall.
- hall:{plate:5,row:'final'},
+ hall:{plate:5,row:'final',sand:[1.0,1.13,1.52]},
  // Overcast. The sand is still damp.
  london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006),clouds:false,damp:.60,row:'flat'},
  // Big clouds, sun in between.
  hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken'},
  // Noon in May.
- versailles:{plate:18,sun:[72,56],rig:s(5.3,[1.05,1,.92],1.25,1.32,.0004),clouds:[.18,.60]},
+ versailles:{plate:1,sun:[72,56],rig:s(5.3,[1.05,1,.92],1.25,1.32,.0004),clouds:[.18,.60]},
  // Three in the afternoon in July.
  chantilly:{plate:19,sun:[-128,48],rig:s(5.4,[1.06,1,.91],1.15,1.34,.0003),clouds:[.28,.66]},
  // Thin cloud high up, a soft edge on every shadow.
@@ -68,7 +73,7 @@ export const spots:Record<string,Spot>={
  // Cloud off the sea. No shadows to speak of.
  falsterbo:{plate:21,sun:[84,46],rig:s(2.3,[1.03,1,.96],2.5,1.40,.0004,{disc:false}),clouds:false,row:'flat',mood:{contrast:1.18}},
  // February, noon, without a cloud.
- wellington:{plate:16,sun:[35,46],rig:s(5.7,[1.05,1,.93],1.05,1.32,.0003),clouds:false},
+ wellington:{plate:16,sun:[128,46],rig:s(5.7,[1.05,1,.93],1.05,1.32,.0003),clouds:false},
  // Two in the afternoon on white sand.
  miami:{plate:13,sun:[-82,62],rig:s(5.8,[1.05,1,.93],1.2,1.34,.0003),clouds:[.20,.60]},
  // September, early afternoon.
@@ -111,6 +116,9 @@ export const evenings:Record<string,Spot>={
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true}
 }
+// The masts of a night class are higher than the roofs, or each roof would put a
+// quarter of the ring in the dark.
+export const lampAxis=(side:number,end:number)=>V(31*side,40,32*end)
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black. Athens keeps the older light.
 export const nights:Record<string,Spot>=Object.fromEntries(['wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.012,haze:.0003,disc:false,polar:0},row:'lamps'} satisfies Spot]))

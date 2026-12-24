@@ -25,17 +25,17 @@ const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:nu
 const true_:Mood['balance']=[1,1,1]
 export const moods={
  //          fill curve black calm cool leaf contrast colour open  sky  white
- midday: row(.26, .66, .048, .20, .02, .22, 1.18,   1.0,   1.22, .86, true_),
+ midday: row(.36, .66, .048, .20, .02, .22, 1.18,   1.0,   1.22, .86, true_),
  // Cloud with holes in it, and a closed sky without rain.
- broken: row(.22, .64, .046, .14, .01, .20, 1.18,   1.0,   1.24, 1,   true_),
- flat:   row(.10, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1,   true_),
+ broken: row(.30, .64, .046, .14, .01, .20, 1.18,   1.0,   1.24, 1,   true_),
+ flat:   row(.18, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1,   true_),
  late:   row(.18, .62, .042, .10, .02, .12, 1.12,   1.0,   1.14, 1,   [1.01,1,.985]),
  country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, .92, true_),
  grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.12, 1,   true_),
  // The sun is back on wet ground.
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
- lamps:  row(.10, .50, .020, .06, 0,   .15, 1.12,   1.0,   1.0,  1,   true_),
+ lamps:  row(.10, .50, .020, .06, 0,   .15, 1.12,   1.0,   1.26, 1,   true_),
  final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_)
 }
 export type MoodName=keyof typeof moods

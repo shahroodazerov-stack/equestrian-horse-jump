@@ -25,7 +25,7 @@ export type Fall={
 // How dense a streak is, how dense a sheet, and how long the shutter of a camera
 // in poor light stays open. At sixty pictures a second a streak then nearly
 // reaches the next one, and the rain flows without looking like scratches. A picture can try others: scene.userData.fall.taste.
-const taste=[.44,.38,1/54]
+const taste=[.40,.24,1/54]
 // Boxes of drops that go along with the lens. Metres across, drops, and drops on Performance.
 const boxes=[[5,2600,800],[13,8000,2400],[30,8000,1200]],sheets=52,sheetBox=120
 
@@ -142,7 +142,7 @@ export function rainfall(sc:T.Scene,c:Course,low:boolean,key:T.DirectionalLight)
   u.wind.value.set(now.gust*sin,0,-now.gust*cos)
   // Drops on the glass, never while somebody rides behind them. Each camera has
   // its own, so a cut brings a clean pattern.
-  fall.glass.set(wetLenses.includes(cam)?Math.min(1,Math.sqrt(now.rain)*1.1):0,t,now.gust,cam)
+  fall.glass.set(wetLenses.includes(cam)?.4*Math.min(1,Math.sqrt(now.rain)):0,t,now.gust,cam)
   // Every camera but the crane goes along with the horse.
   const v=cam===9?0:s[4]
   u.pace.value.set(v*Math.sin(s[3]),0,-v*Math.cos(s[3]))

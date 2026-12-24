@@ -9,10 +9,10 @@ import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {photographed} from '../daylit'
 import {diffuseProbe,horizonColour,shareDiffuse,skyProbe,standLine} from '../photo-sky'
-import {bankAxis} from '../floodlights'
 import {followSun} from '../sun'
 import {houseLights} from './air'
-import {spotFor} from './places'
+import {conditionsOf} from './conditions'
+import {lampAxis,spotFor} from './places'
 
 houseLights()
 const lamp=(l:T.DirectionalLight,colour:[number,number,number],strength:number)=>{l.color.setRGB(...colour);l.intensity=strength}
@@ -52,12 +52,15 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
    lamp(l,tone as [number,number,number],[1.75,1.25,1.45,1.15][i]);l.color.multiplyScalar(1)
    if(!i)continue
    if(!l.target.parent)sc.add(l.target)
-   l.position.copy(bankAxis(side,end))
+   l.position.copy(lampAxis(side,end))
    if(!rich)continue
    l.castShadow=true;l.shadow.mapSize.setScalar(1536);Object.assign(l.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:110});l.shadow.normalBias=.012;l.shadow.bias=-.00019;l.shadow.radius=2.4
-   moving.push(followSun(l,31,bankAxis(side,end)))
+   moving.push(followSun(l,31,lampAxis(side,end)))
   }
   sc.userData.lampShadows=moving
+  // One sees a beam only when there is water in the air.
+  const air=sc.userData.airlight as {extinction:number}|undefined
+  if(air)air.extinction*=.25+.75*Math.min(1,conditionsOf(c).rain*1.6+conditionsOf(c).mist)
   sc.userData.exposure=1.5
   sc.userData.ambient=.10
   return new T.FogExp2(0x05070b,3+photo.rig.haze)

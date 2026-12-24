@@ -17,7 +17,7 @@ export function photographed(c:Course):Photo|undefined{
  return p&&{plate:p,rig:rigFor(c)}
 }
 // Seen from under a roof, paths, boards and people dilute the green.
-const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
+const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.38,.332,.27],dry:[number,number,number]=[.15,.135,.065]
 
 // What horse and stands see around them, and the light on open ground.
 export function surroundOf(c:Course,{plate:p,rig}:Photo){
