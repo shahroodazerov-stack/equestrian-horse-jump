@@ -115,7 +115,7 @@ export class Rider{
   // From version 25 on leg, hand and seat are his own.
   if(this.version>=26&&skill.body&&!this.man)this.man=new Horseman(skill.help,skill.body,()=>bell(this.own))
   if(this.version<26&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
-  m[6]=packAssists(skill.help)
+  m[6]=packAssists(skill.help,this.version)
   // Keep what he saw. He answers to the picture of a moment ago.
   const shot=new Float32Array(192);for(const k of seen)shot[k]=s[k];shot[0]=tick;shot.set(this.hands,HAND)
   this.past.push(shot);if(this.past.length>90)this.past.shift()
