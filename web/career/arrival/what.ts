@@ -75,7 +75,12 @@ function shownBy(c:K.Career,m:Memory,show:Show,course:Course,h:K.Horse,now:numbe
  // What it stopped at lately, if there is one of that kind in the ring.
  const fears=fenceKinds.map(k=>fear(m,h.id,k)).filter(f=>f.stops.length&&f.clean.length<2&&f.stops.at(-1)!.at<now&&now-f.stops.at(-1)!.at<30).sort((a,b)=>b.stops.at(-1)!.at-a.stops.at(-1)!.at)
  for(const f of fears){const r=f.stops.at(-1) as Round,fence=likeIt(course,{kind:f.kind});if(fence!==undefined&&places[r.place])return {does:'fence',fence,says:line.elsewhere({horse,kind:f.kind,city:cityName(places[r.place].city,l),...agoOf(r.at,now)},l)}}
- if(at.indoor&&!all.some(r=>places[r.place]?.indoor))return {does:bold(8),says:line.indoors({horse},l)}
+ // What is under the feet and over the head, if it is the first time.
+ const been=(so:(p:typeof at)=>boolean)=>all.some(r=>places[r.place]&&so(places[r.place]))
+ if(at.land&&!been(p=>!!p.land))return {does:bold(8),says:line.country({horse},l)}
+ if(at.indoor&&!been(p=>!!p.indoor))return {does:bold(8),says:line.indoors({horse},l)}
+ if(!at.indoor&&!been(p=>!p.indoor))return {does:bold(4),says:line.outside({horse},l)}
+ if(!at.land&&!been(p=>!p.land&&!!p.sand===!!at.sand))return {does:bold(),says:line[at.sand?'sand':'grass']({horse},l)}
  if(show.level>1&&all.every(r=>r.level<show.level))return {does:bold(),says:line.stars({horse,stars:show.level},l)}
  return {does:bold(),says:line.here({horse},l)}
 }

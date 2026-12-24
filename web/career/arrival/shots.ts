@@ -46,7 +46,7 @@ type View=[at:At,to:At,fov:number]
 const views:Record<string,View[]>={
  // The roof is the place. From low down it fills the picture as it does for whoever
  // stands there, and once from the gallery one sees the shadow of its ribs on the sand.
- paris:[[[-24,5.6,55],[5,13.5,-30],62],[[-36,15,54],[8,5,-24],56],[[27,4.4,54],[-8,14,-34],62]]
+ paris:[[[-14,3.4,55],[2,24,-30],64],[[-36,15,54],[8,5,-24],56],[[27,3.8,54],[-8,21,-34],63]]
 }
 const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
 export function viewsOf(c:Course):View[]{
@@ -112,7 +112,7 @@ export function headEye(c:Course,way:Way,side:number,from:number,to:number,fence
   return best(c,list.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),see.slice(0,1))
  }
  const turn:P=[a1[0],-a1[2]]
- for(const s of [side,-side])for(const far of [13,15,11,17,9])for(const a of [.5,.62,.4,.75,.3])for(const up of [1.75,2.2])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-13)*.1+abs(a-.5)*2+(up-1.75)*1.2])
+ for(const s of [side,-side])for(const far of [8.5,10,7.5,12,14])for(const a of [.5,.62,.4,.75,.3])for(const up of [1.75,2.2])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-8.5)*.1+abs(a-.5)*2+(up-1.75)*1.2])
  return best(c,list.filter(([p])=>wild(c)||abs(p[0])<42.5&&abs(p[2])<57),[a0,a1])
 }
 // `head` is where the lens has the head, and the horse is where its body is.
@@ -125,5 +125,5 @@ export function headLens(c:Course,way:Way,side:number,from:number,to:number,fenc
  }
  return (_,horse,aspect)=>{const q=headOf(horse,way.yaw),away=gap(at,q),n=[(q[2]-at[2])/away,-(q[0]-at[0])/away];
   // The words stand on the left, so the head is on the right.
-  const k=aspect>1.1?.3:0,aim:At=[q[0]+k*n[0],q[1]-.1,q[2]+k*n[1]];return {at,to:aim,fov:angle(.74,.7,away,aspect),open:.035}}
+  const k=aspect>1.1?.2:0,aim:At=[q[0]+k*n[0],q[1]-.06,q[2]+k*n[1]];return {at,to:aim,fov:angle(.5,.5,away,aspect),open:.035}}
 }

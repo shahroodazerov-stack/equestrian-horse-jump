@@ -18,6 +18,7 @@ import {free} from '../../web/show/ground'
 import {sight} from '../../web/show/replay/shots'
 import type {At} from '../../web/show/replay/stock'
 import * as K from '../../web/career'
+import {places} from '../../content/season-plan'
 import {classes} from '../../web/contest'
 import {ratedVersion} from '../../web/riding-core'
 import {moodOf,type Does} from '../../web/career/arrival/look'
@@ -136,7 +137,10 @@ for(const [level,seed,seasons] of [['weak',4,3],['fair',9,3],['strong',2,2]] as 
    // The horse is one that came along, and the line is true.
    const y=at.career.state!,h=y.horses.find(q=>q.id===a!.horse)!,mine=at.memory.facts.filter(f=>f.k==='round'&&f.h===h.id&&f.at<K.now(at.career)),here=mine.filter(f=>f.k==='round'&&f.place===show.place),fact=a.says.slice(h.name.length+2)
    ok.ok(a.says.startsWith(h.name+': ')&&y.visit!.horses.includes(h.id),a.says);lines.add(fact.replace(/\d+/g,'#'))
-   if(/first show/.test(fact))ok.equal(mine.length,0,a.says)
+   if(/^first show$/.test(fact))ok.equal(mine.length,0,a.says)
+   const been=(so:(p:(typeof places)[string])=>boolean)=>mine.some(f=>f.k==='round'&&so(places[f.place])),new_:Record<string,()=>boolean>={'first time indoors':()=>been(p=>!!p.indoor),'first show outdoors':()=>been(p=>!p.indoor),'first show on grass':()=>been(p=>!p.land&&!p.sand),'first show on sand':()=>been(p=>!p.land&&!!p.sand),'first time across country':()=>been(p=>!!p.land)}
+   if(new_[fact])ok.ok(!new_[fact](),a.says)
+   if(/^won here/.test(fact))ok.ok(at.memory.facts.some(f=>f.k==='result'&&f.h===h.id&&f.place===show.place&&f.pos===1),a.says)
    if(/first time here/.test(fact))ok.equal(here.length,0,a.says)
    if(/^stopped at fence \d+ here/.test(fact))ok.ok(here.some(f=>f.k==='round'&&f.stops?.some(s=>s.n===+fact.match(/\d+/)![0])),a.says)
    if(/^fall/.test(fact))ok.ok(here.some(f=>f.k==='round'&&f.fell),a.says)
