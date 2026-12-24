@@ -51,9 +51,14 @@ export function wingStyle(c:Course,g:Gate){
  return single(g)&&!c.g.some(a=>a.num>g.num&&single(a)&&!standard(c,a))?'island':''
 }
 
+// A plank or a gate that hangs in flat cups under the poles of the front plane and falls
+// like them. `y` is its middle; metres and kilograms. Oak of 25 mm and 20 cm height weighs
+// about 12 kg on 3.6 m, a gate of 60 cm about 20.
+export type Hung={y:number,height:number,thick:number,mass:number}
+export type Poles={front:number,back:number,room:number,hung?:Hung[]}
 // How many poles hang over each other in each of the two planes, the top one
 // included. `room` is the height of what stands on the ground below them.
-export function polesAt(c:Course,g:Gate):{front:number,back:number,room:number}{
+export function polesAt(c:Course,g:Gate):Poles{
  const own=design(c,g);if(own)return {front:own.rails,back:g.l?1:0,room:own.room}
  const style=wingStyle(c,g);if(style==='aqueduct')return {front:1,back:0,room:Math.max(0,g.h-.16)}
  const wave=(style==='athens'||style==='ionic')&&g.h-(g.l?.11:0)>.9
