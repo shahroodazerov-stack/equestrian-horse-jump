@@ -50,15 +50,17 @@ try{
   for(let i=0;i<900&&await screen()==='riding';i++){await p.waitForTimeout(20);await p.evaluate('tick(1)')}
   // Neither the round of the last one nor the prize-giving can be shown without a picture.
   if(still)await p.evaluate(`(async()=>{w.seen();(await import(own('/web/show/honour/when.ts'))).takes(s.lastResult?.id)})()`)
-  if(await screen()==='away'){await pass(2600);await draw('away');await shot('finish');await pass(3600);await draw('away');await shot('held');await press('sheet')}
-  for(let i=0;i<300;i++){
+  if(await screen()==='away'){await pass(2600);await draw('away');await shot('finish');await pass(3600);await draw('away');await shot('held')}
+  await p.evaluate('free()');await press('sheet')
+  for(let i=0;i<400;i++){
    const at=await screen()
-   if(at==='watch'){for(let k=0;k<14&&await draw('watch');k++){await shot('last-to-go');await pass(3500)}for(let j=0;j<80&&await screen()==='watch';j++){await p.waitForTimeout(50);await p.evaluate('tick(1)')}continue}
-   if(at==='honour'){for(let k=0;k<4;k++){await p.waitForTimeout(300);if(!await draw('honour'))break;await shot('honour');await pass(5000)}await p.evaluate('free()');for(let j=0;j<20&&await screen()==='honour';j++){await p.keyboard.press('Space');await p.waitForTimeout(400)}continue}
+   if(at==='watch'){await p.evaluate('hold()');for(let k=0;k<14&&await draw('watch');k++){await shot('last-to-go');await pass(3500)}for(let k=0;k<200&&await screen()==='watch';k++){await p.waitForTimeout(30);await pass(100)}await p.evaluate('free()');continue}
+   // The ceremony runs on the clock of the wall, as it does on a slow machine.
+   if(at==='honour'){await p.waitForFunction(`s.screen!=='honour'||document.querySelector('#plate')?.children.length`);for(let k=0;k<5&&await screen()==='honour';k++){await shot('honour');await p.waitForTimeout(1800)}while(await screen()==='honour'){await p.keyboard.press('Space');await p.waitForTimeout(400)}continue}
    if(at!=='riding'&&at!=='away'&&at!=='boot')break
-   await p.waitForTimeout(100);await p.evaluate('tick(1)')
+   await p.waitForTimeout(150)
   }
-  await p.evaluate('free()');await p.waitForTimeout(400)
+  await p.waitForTimeout(400)
  }
  let last='',same=0
  for(let i=0;i<80&&ridden<+(o.rounds??9);i++){
