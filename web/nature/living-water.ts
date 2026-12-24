@@ -69,7 +69,7 @@ function remember(all:Splash[],tick:number,i0:number,j0:number){
   const falls=q.up/4.9,b=min(a,falls+.25)
   if(a<falls+.6)spot(1,q.x+q.vx*.45*b,q.v+q.vv*.45*b,.22+.30*q.up*b,min(1,.30+.22*q.litres)*min(1,a*5)*(1-max(0,(a-falls)/.6)),i0,j0)
   // It takes air along. The bubbles come up and stay for some seconds.
-  if(a>falls*.35&&a<7)spot(3,q.x+q.vx*.30,q.v+q.vv*.30,.20+.055*q.up*min(2.2,.6+q.litres*.5)+.05*a,min(.9,.10+.27*q.litres)*min(1,(a-falls*.35)*5)*exp(-a/1.9),i0,j0)
+  if(a>falls*.35&&a<7)spot(3,q.x+q.vx*.30,q.v+q.vv*.30,.25+.055*q.up*min(2.2,.6+q.litres*.5)+.05*a,min(.9,.14+.27*q.litres)*min(1,(a-falls*.35)*5)*exp(-a/1.9),i0,j0)
   if(q.litres>.9&&a>.2)spot(2,q.x+q.vx*.2,q.v+q.vv*.2,.45+.16*q.up,.5*(1-a/24),i0,j0)
  }
  if(!any&&blank)return

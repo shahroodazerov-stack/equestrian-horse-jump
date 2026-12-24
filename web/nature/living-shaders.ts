@@ -37,10 +37,12 @@ export function livingBed(root:T.Object3D,mud:T.Color){
   rework(mat,'living',{...living,muddy_:{value:mud}},`${liveShader}float lift_=0.;uniform vec3 muddy_;\n`,bedChanges)
  }
 }
-// The patch of river around the horse: one point for every cell of the physics.
+// The patch of river around the horse: one point for every cell of the physics, but for
+// four rows along each edge, where the waves have faded.
+export const spared=4
 export function patch(){
- const n=cells,g=new T.BufferGeometry(),along=new Float32Array(2*n*n),index=new Uint16Array(6*(n-1)*(n-1))
- for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++){along[k++]=10+i;along[k++]=j}
+ const n=cells-2*spared,g=new T.BufferGeometry(),along=new Float32Array(2*n*n),index=new Uint16Array(6*(n-1)*(n-1))
+ for(let j=0,k=0;j<n;j++)for(let i=0;i<n;i++){along[k++]=10+spared+i;along[k++]=spared+j}
  for(let j=1,k=0;j<n;j++)for(let i=1;i<n;i++){const a=j*n+i;index.set((i+j)%2?[a-n-1,a-n,a-1,a-1,a-n,a]:[a-n-1,a-n,a,a-n-1,a,a-1],k);k+=6}
  g.setAttribute('position',new T.BufferAttribute(new Float32Array(3*n*n),3));g.setAttribute('along',new T.BufferAttribute(along,2));g.setIndex(new T.BufferAttribute(index,1));return g
 }
@@ -68,7 +70,7 @@ export const poolChanges:Change=[
 ]
 // The brown pond of a crossing.
 export const pondChanges:Change=[
- ['   wake=wakeAt(pondAt.xz,clock);','   wake=wakeAt(pondAt.xz,clock);{vec4 L=liveOf(livePlace);wake=mix(wake,vec3(0.),liveIn(livePlace)*.8);wake.xy+=L.zw;wake.z+=L.y*1.25;float mud_=marksOf(livePlace).x*wetness;diffuseColor=mix(diffuseColor,vec4(.150,.105,.060,.985),mud_*.85);}']
+ ['   wake=wakeAt(pondAt.xz,clock);','   wake=wakeAt(pondAt.xz,clock);{vec4 L=liveOf(livePlace);wake=mix(wake,vec3(0.),liveIn(livePlace)*.8);wake.xy+=L.zw;wake.z+=L.y*1.25;float mud_=marksOf(livePlace).x*wetness;diffuseColor=mix(diffuseColor,vec4(.120,.092,.054,.985),mud_*.75);}']
 ]
 export function livingPools(root:T.Object3D){
  const seen=new Set<T.Material>(),head=`${liveShader}varying vec2 livePlace,liveTurn;vec4 live_=vec4(0.);\n`,top=`${liveShader}varying vec2 livePlace,liveTurn;\n`

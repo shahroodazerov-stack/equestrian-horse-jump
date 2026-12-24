@@ -6,7 +6,7 @@ import * as T from 'three'
 import {setWorld} from '../../web/physics/module'
 import {Water,cells} from '../../web/physics/water'
 import {lay,living,rested} from '../../web/nature/living-water'
-import {bedChanges,livingPools,patch,pondChanges,poolChanges} from '../../web/nature/living-shaders'
+import {bedChanges,livingPools,patch,spared,pondChanges,poolChanges} from '../../web/nature/living-shaders'
 import {belongs,runOf} from '../../web/nature/run-of'
 import {pondWater,poolWater} from '../../web/pond'
 import {terrain} from '../../content/courses'
@@ -54,6 +54,6 @@ assert.equal(lay(undefined,1,false),false);assert.equal(living.liveAt.value.w,0)
  assert.equal(livingPools(root),2)
  mats.forEach((q,k)=>{const s=T.ShaderLib.standard,shader={uniforms:{} as Record<string,T.IUniform>,vertexShader:s.vertexShader,fragmentShader:s.fragmentShader};q.onBeforeCompile(shader as never,undefined as never);assert.equal(q.userData.missing,undefined);assert.ok(shader.uniforms.liveMap&&shader.vertexShader.includes('liveOf(w.xz)'));for(const [,then] of k?poolChanges:pondChanges)assert.ok(shader.fragmentShader.includes(then))})
 }
-// 6. One point for each cell, and no more triangles than were promised.
-{const g=patch();assert.equal(g.getAttribute('along').count,cells*cells);assert.ok(g.index!.count/3<=40000)}
+// 6. One point for each cell that is not at the edge, and no more triangles than were promised.
+{const g=patch();assert.equal(g.getAttribute('along').count,(cells-2*spared)**2);assert.ok(g.index!.count/3<=30000)}
 {const poles={},run={water:w,ground:{} as never};belongs(poles,run);assert.equal(runOf(poles),run);assert.equal(runOf(undefined),undefined)}

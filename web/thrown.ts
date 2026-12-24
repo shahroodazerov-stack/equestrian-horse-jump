@@ -25,7 +25,7 @@ type Kind=keyof typeof cell
 const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
 
 export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number}){
- const capacity=low?1400:5200
+ const capacity=low?1400:4200
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
  g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))

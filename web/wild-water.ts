@@ -14,7 +14,8 @@ import {surfShader} from './nature/strand'
 import {breaker} from './nature/breaker'
 import {mirrorShader,pairMirror} from './nature/mirror'
 import {liveFlow,liveLevel,liveShader} from './nature/living-water'
-import {livingBed,patch,patchUniforms,patchVertex,ringShader} from './nature/living-shaders'
+import {cell,cells} from './physics/water'
+import {livingBed,patch,spared,patchUniforms,patchVertex,ringShader} from './nature/living-shaders'
 
 export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean,range?:Skyline){
  const {f,r:river,l}=riverOf(r.c)!,p:number[]=[],along:number[]=[],index:number[]=[],sea=!!l.strand
@@ -63,7 +64,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 live_=liveOf(q);
     #if !defined(PLAIN)&&!defined(SEA)
     // Around the horse a finer sheet of the river takes over.
-    {vec2 d=abs(q-liveAt.xy);bool in_=liveAt.w>0.&&max(d.x,d.y)<liveAt.z;if(in_!=(patch_>.5))discard;}
+    {vec2 d=abs(q-liveAt.xy);bool in_=liveAt.w>0.&&max(d.x,d.y)<${((cells/2-spared-.6)*cell).toFixed(2)};if(in_!=(patch_>.5))discard;}
     #endif
     bool here=uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.;vec2 hl=texture2D(relief_,(clamp(uv,.0,1.)*(cells-1.)+.5)/cells).rg;
     float depth=here?at3.y-hl.r:9.;
@@ -178,9 +179,9 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     if(max(live_.y,mark_.a)>.004){
      // White water behind each leg: a dense crown that tears into a net and thins.
      vec2 z=q+live_.zw*.05;float net_=texture2D(laceMap,z*.93+clock*.006).r*.55+texture2D(laceMap,z*2.6-clock*.009).r*.45,fine_=texture2D(laceMap,z*7.3).r,f_=max(1.-exp(-2.6*live_.y),.80*mark_.a);
-     float white_=smoothstep(.98-.92*f_,1.30-.78*f_,net_*.9+.42*(fine_-.35)+.12*f_);foam=max(foam,.90*white_*smoothstep(.02,.14,f_));
+     float white_=smoothstep(.66-.52*f_,.98-.56*f_,net_*.9+.42*(fine_-.35)+.10*f_);foam=max(foam,.90*white_*smoothstep(.02,.14,f_));
      // Bubbles that went under show as a pale cloud below the surface.
-     float pale=.50*smoothstep(.04,.75,f_)*(1.-foam);col=mix(col,white*vec3(.40,.43,.42),pale);cover=mix(cover,1.,pale*.8);}
+     float pale=.26*smoothstep(.04,.75,f_)*(1.-foam);col=mix(col,white*vec3(.40,.43,.42),pale);cover=mix(cover,1.,pale*.8);}
     foam=clamp(foam,0.,1.);{float lit_=clamp(.72+.75*dot(normalize(vec3(-live_.z*1.6-wake.x*.5,1.,-live_.w*1.6-wake.y*.5)),sun)-.30*sun.y,.45,1.35)*(.62+.38*texture2D(laceMap,q*5.1).r);white*=mix(1.,lit_,liveIn(q));}
     col=mix(col,white,foam);cover=mix(cover,1.,foam*.94);
     float edge=smoothstep(-.004,.03,depth);col*=edge;cover*=edge;
@@ -192,7 +193,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  mat.userData.emitter=true
  const m=new T.Mesh(g,mat);m.name='Living water';m.frustumCulled=false;m.renderOrder=2;root.add(m)
  if(sea)breaker(root,mat,l.strand!,sands,low)
- livingBed(root,new T.Color(...(sea?[.34,.285,.20]:[.25,.175,.10]) as [number,number,number]))
+ livingBed(root,new T.Color(...(sea?[.34,.285,.20]:[.205,.142,.080]) as [number,number,number]))
  // The sheet around the horse. The physics says where it lies, the river how high.
  if(!low&&!sea){
   const near=new T.Mesh(patch(),mat);near.name='River around the horse';near.frustumCulled=false;near.renderOrder=2;near.visible=false;root.add(near)
