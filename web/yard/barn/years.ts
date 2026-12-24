@@ -35,7 +35,8 @@ export async function years(r:T.WebGLRenderer,models:Models,quality:{low:boolean
  const cloudy=(n:number)=>clip(.85*exp(-(((n-45)/3.6)**2))+.55*exp(-(((n-8)/3)**2))+.35*exp(-(((n-19)/2)**2)))
  function feet(t:number):[Foot,Foot,Foot,Foot]{
   // A newborn stands on four stilts, as wide as it can, and not on the same spot for long.
-  const n=newAt(w),k=partOf('leg',w),own=idle(t,who.who).feet.map((f,i)=>{const fore=i%2===1,out=i<2?-1:1,q=sin(t*1.7+i*2.1)*sin(t*.43+i);return {at:V(f.at.x+n*((fore?.10:-.12)+.012*q),f.at.y,f.at.z+out*n*(.115+.012*q)),flex:f.flex*(1-n),yaw:f.yaw+out*-.16*n}}) as [Foot,Foot,Foot,Foot]
+  // Later one foot stands before the other, so that four legs are seen from the side.
+  const n=newAt(w),k=partOf('leg',w),own=idle(t,who.who).feet.map((f,i)=>{const fore=i%2===1,out=i<2?-1:1,q=sin(t*1.7+i*2.1)*sin(t*.43+i);return {at:V(f.at.x+(1-n)*out*(fore?-.055:.085)+n*((fore?.10:-.12)+.012*q),f.at.y,f.at.z+out*n*(.115+.012*q)),flex:f.flex*(1-n),yaw:f.yaw+out*-.16*n}}) as [Foot,Foot,Foot,Foot]
   const c=cos(spot.heading),s=sin(spot.heading);return own.map(f=>({at:V(at.x+(f.at.x*c+f.at.z*s)*k,at.y+f.at.y*k,at.z+(-f.at.x*s+f.at.z*c)*k),flex:f.flex,yaw:f.yaw+spot.heading})) as [Foot,Foot,Foot,Foot]
  }
  function wish(t:number):Wish{

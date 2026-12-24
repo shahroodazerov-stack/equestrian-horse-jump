@@ -162,10 +162,12 @@ Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that w
 Object.assign(routes,{'A light in the box':['foaled','stable','yard-night'],'The name of a foal':['foaled','stable','yard-night','night-on']})
 Object.assign(routes,{'The grey picture':['scanned','stable','yard-wait','wait-seek'],'Filly or colt':['asked','stable','yard-wait'],'Who sits up':['watched','stable','yard-wait'],'Who sat up':['watched','stable','yard-wait','wait-by-you'],
  'The morning after':['scanned','stable','yard-morning'],'A letter':['scanned','stable','yard-letters']})
+// Three years old, and nobody has sat on it yet.
+Object.assign(routes,{'Before the first rider':['raised','stable','yard-field-page'],'The years of a horse':['raised','stable','yard-field-page','yard-years2']})
 // Other saves: a mare has foaled this week and there is a light in her box, or
 // she is two, ten or forty-six weeks in foal.
 const saved=(file,...more)=>JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/'+file,...more],{encoding:'utf8',maxBuffer:1e8}).stdout)
-const saves={foaled:['foaled.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46']},read_={}
+const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46']},read_={}
 async function foaled(p,which='foaled'){
  const born=read_[which]??=saved(...saves[which])
  if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
@@ -187,8 +189,14 @@ try{
   const bad=[]
   for(const [name,path] of Object.entries(routes).filter(([n])=>new RegExp(process.env.PAGES||'').test(n)))try{
    await visit(p,path);await sound(p,`${name} at ${w} × ${h}`);await plate(p,`${name} at ${w} × ${h}`)
-   if(w===1280)await reach(p,name)
-  }catch(e){bad.push(e.message.replace(/\s+/g,' ').slice(0,420))}
+   // On the years the arrows draw along the line, as on any slider. Esc is the way back.
+   if(w===1280&&name!=='The years of a horse')await reach(p,name)
+  }catch(e){bad.push(name+': '+e.message.replace(/\s+/g,' ').slice(0,420))}
+  // The ride at home has a pause of its own, and it leads back to the box. A page before it cannot be reached with Escape.
+  if(new RegExp(process.env.PAGES||'').test('At home on a horse'))try{
+   await visit(p,['raised','stable','yard-ride']);await p.waitForSelector('#hud',{timeout:90000});await p.waitForTimeout(200);if(touch)await act(p,'pause');else await p.keyboard.press('Escape');await p.waitForSelector('[data-act=ride-home]')
+   await sound(p,`At home on a horse at ${w} × ${h}`);await plate(p,`At home on a horse at ${w} × ${h}`);await act(p,'ride-home');await p.waitForSelector('.yard.box');await sound(p,`Home again at ${w} × ${h}`)
+  }catch(e){bad.push('At home on a horse: '+e.message.replace(/\s+/g,' ').slice(0,420))}
   assert.deepEqual(bad,[],bad.length+' pages at '+w+' × '+h)
   console.log(Object.keys(routes).length+' pages fit '+w+' × '+h+(w===1280?', every control within reach of the arrows':''))
   await p.context().close()
@@ -270,7 +278,20 @@ try{
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
   await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
-  console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, and a foal with a name')
+  // RIDE is the first word at the box, and one press is enough. No card, no bell, no result.
+  await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Riding is the first thing at the box')
+  await p.keyboard.press('Enter');await p.waitForSelector('#hud',{timeout:90000});await canter(p);await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
+  assert.equal(await p.locator('#card:visible').count(),0,'No card before it');assert.ok(await p.evaluate(()=>document.body.classList.contains('free-ride')))
+  await p.keyboard.press('Escape');await p.waitForSelector('[data-act=ride-home]');for(const a of ['retry','retire','leave'])assert.equal(await p.locator(`[data-act="${a}"]`).count(),0,a+' has no place in it')
+  await p.locator('[data-act=ride-home]').focus();await p.keyboard.press('Enter');await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Back in front of the same box')
+  // The years of a youngster: the arrows go along its life, the ends are its first day and today.
+  await visit(p,['raised','stable','yard-field-page']);assert.equal(await at(p),'field-ride','A first rider goes before every other word')
+  await act(p,'yard-years2');const old=()=>p.locator('.agenow').innerText(),tall=()=>p.locator('.tallness b').innerText().then(Number)
+  await p.keyboard.press('Home');await p.waitForFunction(()=>document.querySelector('.agenow').textContent==='First day');const small=await tall()
+  await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>document.querySelector('.diaryline').textContent.length>6);await p.keyboard.press('End');await p.waitForFunction(()=>/^3 years/.test(document.querySelector('.agenow').textContent.replace(/\u00a0/g,' ')));assert.ok(await tall()>small+.4,'It has grown')
+  await p.keyboard.press('Escape');await p.waitForSelector('.meadow');assert.equal(await p.locator('.lifetime').count(),0,'Back in the field')
+  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+  console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, a foal with a name, a ride at home, and the years of a horse')
   await p.context().close()
  }
  if(!only||only==='pad'){

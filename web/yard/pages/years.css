@@ -17,9 +17,9 @@ body.lifetime-live .lifetime.lifetime{background:none}
 .lifetime .lifeline:before{content:'';position:absolute;left:0;right:0;top:1.7rem;height:3px;background:#ffffff70}
 .lifetime .lifeline .lived{position:absolute;left:0;top:1.7rem;height:3px;width:100%;background:#fff;transform-origin:0 50%}
 .lifetime .lifeline .lifemark{position:absolute;top:1rem;width:4px;height:calc(1.4rem + 3px);margin-left:-2px;background:#fff}
-.lifetime .lifeline .birthday{position:absolute;top:2.7rem;transform:translateX(-50%);font-size:1.25rem;font-weight:560;font-stretch:78%;color:#b9bdc2;line-height:1}
-.lifetime .lifeline .birthday:before{content:'';position:absolute;left:50%;top:-.95rem;width:2px;height:.6rem;background:#ffffff70}
-.lifetime .lifeline .agenow{position:absolute;left:0;top:.45rem;display:flex;align-items:center;height:2.6rem;padding:0 calc(.8rem + var(--redge)) 0 .8rem;background:linear-gradient(90deg,#fff calc(100% - var(--redge)),#c8102e 0);color:#0b0c0d;font-size:1.35rem;font-weight:740;font-stretch:78%;line-height:1;white-space:nowrap;will-change:transform}
+.lifetime .lifeline .birthday{position:absolute;top:3.2rem;transform:translateX(-50%);font-size:1.25rem;font-weight:560;font-stretch:78%;color:#b9bdc2;line-height:1}
+.lifetime .lifeline .birthday:before{content:'';position:absolute;left:50%;top:-1.45rem;width:2px;height:.6rem;background:#ffffff70}
+.lifetime .lifeline .agenow{position:absolute;left:0;top:.45rem;display:flex;align-items:center;height:2.6rem;padding:0 .8rem;border-right:var(--redge) solid var(--red);background:#fff;color:#0b0c0d;font-size:1.35rem;font-weight:740;font-stretch:78%;line-height:1;white-space:nowrap;will-change:transform}
 .lifetime .lifeline .agenow.agenow{position:absolute;outline:0;cursor:grab}
 .lifetime .bar{margin-top:.2rem;justify-content:flex-end}
 .lifetime .turns{display:flex;gap:.1rem}
