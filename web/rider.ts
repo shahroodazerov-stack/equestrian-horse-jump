@@ -28,7 +28,7 @@ const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.
 const fleshOf=(skin:string):P3=>{const n=Number(skin),i=Math.floor(n),a=flesh[i]??flesh[2],b=flesh[i+1];return n===i||!b?a:a.map((v,k)=>v*(b[k]/v)**(n-i)) as P3}
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca],
  // Blond that has gone grey, as Halvard has it. The player is not offered it.
- fallow:[0x7a6f5f,0xb3a78f]}
+ fallow:[0x574c3d,0x94887a]}
 
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3,front:[number,number],palmL:number[],palmR:number[]}&Record<`${'gap'|'under'|'over'|'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
 type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture,cut?:Cut}
@@ -374,7 +374,7 @@ function crested(team:string){
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
-const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.235,.190,.135]},{shaved:0},{shaved:.45}]
+const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.45}]
 export function rider(asked:number,mode:number,low:boolean,given:Rider){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
  const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})

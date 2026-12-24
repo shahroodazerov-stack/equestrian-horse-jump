@@ -259,7 +259,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const gone=free?.[j].free??0,kick=j_?.foot[j]
    const press=does&&!gone?does:undefined
    const sole=(gone?mix(sit.heel,-.42+.07*sin(5.1*t+j),gone):sit.heel+(press?.sole??0))-(j_?.18*j_.grip*(1-gone):0),c=cos(sole)-cos(STAND),n=sin(sole)-sin(STAND)
-   const foot=V(iron[0]+.125*sit.shin+aids[j].heelForward+behind.calf[j]-c*BALL[0]+n*BALL[1],iron[1]-n*BALL[0]-c*BALL[1],iron[2]+habits[who].boot*light_)
+   const foot=V(iron[0]-(his.back??0)+.125*sit.shin+aids[j].heelForward+behind.calf[j]-c*BALL[0]+n*BALL[1],iron[1]-his.long-n*BALL[0]-c*BALL[1],iron[2]+his.boot*light_)
    if(press){foot.x+=press.foot[0];foot.y+=press.foot[1];foot.z+=press.foot[2]}
    if(kick){foot.x+=kick[0];foot.y+=kick[1];foot.z+=kick[2]}
    // Out of the iron the leg hangs long with the toe down, close to the horse, and the toe
@@ -271,8 +271,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    reach(h,foot,(build.thigh+build.shin)*(press?.982:.992),.034+.03*(press?.stretch??0))
    // Knee on the flap, calf on the horse.
    // Where the calf would lift it off, the iron swings out a little.
-   const near=iron[2]+(press?.foot[2]??0)
-   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=near+.024*Math.tanh((foot.z-near+1.2*lift)/.024)},press?.into)
+   const near=iron[2]+his.apart+(press?.foot[2]??0)
+   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=near+.024*Math.tanh((foot.z-near+1.2*lift)/.024)},press?.into,his.snug)
    for(const p of [knee,foot])p.z*=side
    const heel=apply(foot,spine);knee.applyMatrix4(spine)
    // The toe looks out a little and the outer edge of the foot is up, as the leg slopes.
@@ -315,10 +315,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const sway0=sit.base,elbow0=V(SEAT[0]+SX*cos(sway0)+SY*sin(sway0)+build.upper*sin(hang),SEAT[1]+sit.above-SX*sin(sway0)+SY*cos(sway0)-build.upper*cos(hang),0)
   const line=still.clone().setZ(0).sub(elbow0).normalize(),fist=elbow0.addScaledVector(line,build.fore+.080),low=1.80-(xc?.045*gallop:0)
   // At the gallop across the country the hands stand on the neck.
-  fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch;fist.y=.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
+  fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch+his.fist[0];fist.y=his.fist[1]+.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   const targets=sx.map((side,i)=>{
-   const cue=aids[i],apart=(REIN.apart-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
+   const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
    if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))

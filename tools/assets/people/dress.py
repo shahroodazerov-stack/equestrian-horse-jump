@@ -1256,7 +1256,7 @@ class Outfit(Wardrobe):
         tail = np.array([ear[0] - .070, -.061, 0]) if long else np.array([ear[0] - .066, -.075, 0])
         # Combed towards the bun: u across the strands, v along them.
         t = q - tail; L = np.linalg.norm(t, axis=1); a = np.arctan2(t[:, 2], t[:, 1] + .02)
-        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * .8], 1), q, np.stack([lock, ramp(d, .0015, .0075) if long else ramp(d, -.002, .019) ** .8, np.ones(len(p)), np.zeros(len(p))], 1))
+        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * .8], 1), q, np.stack([lock, ramp(d, .0015, .0075) if long else ramp(d, -.002, .019) ** (.45 if LOOKS[self.F.spec['name']].get('beard') else .8), np.ones(len(p)), np.zeros(len(p))], 1))
         self.locks(Surface(p, g), S, bands, off, E, ear, tail, W, long); self.wisps(Surface(p, g), S, bands, off, H, E, ear, tail, long)
         if LOOKS[self.F.spec['name']].get('beard'):
             self.beard(E, bands)

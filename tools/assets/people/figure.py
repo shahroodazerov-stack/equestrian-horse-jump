@@ -52,13 +52,13 @@ FACES = dict(
     # Halvard: a long narrow head on a long neck that he carries forwards, deep eyes under a straight brow, a long nose with a
     # bridge that was knocked to the right once, long hollow cheeks, big ears.
     halvard=both(cheek__cheek_volume_decr=(.36, .26), cheek__cheek_bones_incr=(.22, .30), cheek__cheek_inner_decr=.12, cheek__cheek_trans_down=.15,
-                 eyes__eye_push1_in=(.30, .26), eyes__eye_push2_in=.15, eyes__eye_eyefold_down=(.20, .38), eyes__eye_height2_incr=(.42, .34), eyes__eye_corner1_down=(.35, .5), eyes__eye_bag_incr=(.42, .34), eyes__eye_scale_incr=.22, eyes__eye_trans_in=.12,
+                 eyes__eye_push1_in=(.30, .26), eyes__eye_push2_in=.15, eyes__eye_eyefold_down=(.10, .24), eyes__eye_height2_incr=(.62, .54), eyes__eye_corner1_down=(.35, .5), eyes__eye_bag_incr=(.42, .34), eyes__eye_scale_incr=.22, eyes__eye_trans_in=.12,
                  ears__ear_scale_incr=.58, ears__ear_wing_incr=(.48, .34), ears__ear_lobe_incr=.5)
     + [('nose/nose-scale-vert-incr', .20), ('nose/nose-hump-incr', .30), ('nose/nose-width1-incr', .12), ('nose/nose-width2-decr', .25), ('nose/nose-point-down', .06), ('nose/nose-point-width-incr', .30), ('nose/nose-scale-depth-decr', .12),
-       ('head/head-scale-horiz-decr', .34), ('head/head-rectangular', .30), ('head/head-age-incr', .20), ('head/head-fat-decr', .45), ('forehead/forehead-scale-vert-incr', .15), ('forehead/forehead-temple-decr', .25),
+       ('head/head-scale-horiz-decr', .34), ('head/head-rectangular', .30), ('head/head-age-incr', .42), ('head/head-fat-decr', .45), ('forehead/forehead-scale-vert-incr', .15), ('forehead/forehead-temple-decr', .25),
        ('chin/chin-height-incr', .28), ('chin/chin-width-decr', .38), ('chin/chin-prominent-incr', .15), ('chin/chin-bones-decr', .25), ('chin/chin-jaw-drop-decr', .5),
-       ('mouth/mouth-scale-horiz-incr', .12), ('mouth/mouth-upperlip-volume-decr', .10), ('mouth/mouth-upperlip-height-incr', .30), ('mouth/mouth-lowerlip-volume-incr', .10), ('mouth/mouth-laugh-lines-in', .30), ('mouth/mouth-trans-up', .25), ('mouth/mouth-angles-up', .28),
-       ('faceunits/eyeBlinkLeft', .08), ('faceunits/eyeBlinkRight', .11), ('faceunits/eyeSquintLeft', .34), ('faceunits/eyeSquintRight', .40), ('faceunits/browInnerUp', .30), ('eyebrows/eyebrows-trans-forward', .15), ('eyebrows/eyebrows-trans-up', .25),
+       ('mouth/mouth-scale-horiz-incr', .12), ('mouth/mouth-upperlip-volume-decr', .10), ('mouth/mouth-upperlip-height-incr', .30), ('mouth/mouth-lowerlip-volume-incr', .10), ('mouth/mouth-laugh-lines-in', .55), ('mouth/mouth-trans-up', .25), ('mouth/mouth-angles-up', .28),
+       ('faceunits/eyeBlinkRight', .03), ('faceunits/eyeSquintLeft', .24), ('faceunits/eyeSquintRight', .30), ('faceunits/browInnerUp', .30), ('eyebrows/eyebrows-trans-forward', .15), ('eyebrows/eyebrows-trans-up', .25),
        ('neck/neck-scale-vert-incr', .30), ('neck/neck-scale-horiz-decr', .35), ('neck/neck-double-decr', .3),
        ('asym/asym-nose-2-r', .45), ('asym/asym-jaw-1-l', .25), ('asym/asym-mouth-2-r', .40), ('asym/asym-brown-2-l', .30), ('asym/asym-eye-3-r', .20)]
     + BODIES['halvard'],
@@ -77,12 +77,12 @@ FACES = dict(
     # Valentin: an even oval with a high forehead, a long thin straight nose, a small mouth with thin lips held shut, a square
     # narrow chin, heavy lids and shadows under the eyes.
     valentin=both(cheek__cheek_volume_decr=(.10, .04), cheek__cheek_bones_decr=(.15, .22), cheek__cheek_trans_up=.25,
-                  eyes__eye_bag_incr=(.30, .36), eyes__eye_height2_incr=(.36, .28), eyes__eye_corner1_down=.10, eyes__eye_trans_in=.20, eyes__eye_scale_incr=.32, ears__ear_wing_decr=(.35, .2), ears__ear_scale_vert_incr=.25)
+                  eyes__eye_bag_incr=(.34, .40), eyes__eye_height2_incr=(.56, .48), eyes__eye_corner1_down=.10, eyes__eye_trans_in=.20, eyes__eye_scale_incr=.32, ears__ear_wing_decr=(.35, .2), ears__ear_scale_vert_incr=.25)
     + [('nose/nose-width1-decr', .55), ('nose/nose-width2-decr', .80), ('nose/nose-width3-decr', .55), ('nose/nose-point-width-decr', .45), ('nose/nose-greek-incr', .20), ('nose/nose-scale-vert-incr', .10), ('nose/nose-scale-depth-decr', .22), ('nose/nose-flaring-decr', .5), ('nose/nose-nostrils-angle-up', .3), ('nose/nose-hump-decr', .2),
        ('head/head-oval', .45), ('head/head-fat-decr', .30), ('head/head-scale-depth-incr', .12), ('head/head-scale-horiz-decr', .15), ('forehead/forehead-scale-vert-incr', .15), ('forehead/forehead-trans-backward', .15),
        ('chin/chin-width-decr', .15), ('chin/chin-bones-incr', .22), ('chin/chin-prominent-decr', .10), ('chin/chin-height-incr', .12), ('chin/chin-jaw-drop-decr', .7),
-       ('mouth/mouth-scale-horiz-decr', .32), ('mouth/mouth-upperlip-height-incr', .40), ('mouth/mouth-upperlip-volume-incr', .10), ('mouth/mouth-lowerlip-volume-incr', .15), ('mouth/mouth-cupidsbow-incr', .45), ('mouth/mouth-angles-up', .10),
-       ('faceunits/eyeBlinkLeft', .12), ('faceunits/eyeBlinkRight', .09), ('faceunits/eyeSquintLeft', .10), ('faceunits/eyeSquintRight', .12), ('eyebrows/eyebrows-trans-up', .55), ('faceunits/browInnerUp', .14), ('eyebrows/eyebrows-trans-backward', .2),
+       ('mouth/mouth-scale-horiz-decr', .18), ('mouth/mouth-upperlip-height-incr', .40), ('mouth/mouth-upperlip-volume-incr', .10), ('mouth/mouth-lowerlip-volume-incr', .15), ('mouth/mouth-cupidsbow-incr', .45), ('mouth/mouth-angles-up', .10),
+       ('faceunits/eyeBlinkLeft', .03), ('faceunits/eyeBlinkRight', .01), ('eyebrows/eyebrows-trans-up', .50), ('faceunits/browInnerUp', .52), ('eyebrows/eyebrows-angle-down', .30), ('eyebrows/eyebrows-trans-backward', .2),
        ('neck/neck-scale-vert-incr', .18), ('neck/neck-scale-horiz-decr', .45), ('neck/neck-double-decr', .6),
        ('asym/asym-nose-1-l', .22), ('asym/asym-jaw-2-l', .16), ('asym/asym-mouth-2-l', .22), ('asym/asym-brown-2-r', .20), ('asym/asym-ear-1-r', .25)]
     + BODIES['valentin'])
