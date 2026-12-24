@@ -26,7 +26,7 @@ export function rider(horse:Horse,now:()=>Lead):Afoot{
    // `cheek` is beside the head: there the rider leans on him after a moment and stays.
    const side=w.how==='cheek',k=.5-.5*Math.cos(2*PI*w.t/3.4),near=side?bell(w.t-1.5,1.8,30,1):0,body=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(upright(w.turn)).add(w.at)
    const stroke=on(V(1.315,1.86,side?-.045:-.055).lerp(V(1.45,1.60,side?-.045:-.055),k)),hold=side?under.clone().add(V(0,-.10,0).add(V(-.04,0,.06).applyQuaternion(upright(w.turn)))):body(.27,1.10+.01*breath,-.10)
-   Object.assign(d,{bow:.08+.13*near,lean:.03+.09*near,look:on(side?V(1.24,1.80,-.09):bridge),nod:.10*near,tilt:side?.16*near:0,elbows:.06,hands:side?[stroke,hold]:[hold,stroke]})
+   Object.assign(d,{bow:.08+.15*near,lean:.03+.12*near,look:on(side?V(1.24,1.80,-.09):bridge),nod:.10*near,tilt:side?.16*near:0,elbows:.06,hands:side?[stroke,hold]:[hold,stroke]})
    return {body:afoot(frame,d),irons:w.irons,reins:[hold,hold],sag:side?.03:.08,flat:side?[1,0]:[0,1],gaze:0,raise:-.12,face:{browIn:.35*near,smileL:.25,smileR:.25,press:.2*near,close:side?.10+.80*bell(w.t-3.4,.5,2.4,.6):.1,blinks:true}}
   }
   // The right hand a hand's breadth below the bit, the left one with the end of the reins.

@@ -191,7 +191,7 @@ export class Stage{
    }
   }
   // The rider. On the way out there is somebody to look at.
-  const close=shot==='face',lead:[number,number]=moves?[1.22,-.60]:close?[1.56,-.47]:[1.90,-.06],look=moves?spot(s,mix(9,4,bell(t-1.5,.7,1.4,.8)),mix(-.6,-2.8,bell(t-1.5,.7,1.4,.8)),1.6):undefined
+  const close=shot==='face',lead:[number,number]=moves?[1.22,-.60]:close?[1.50,-.43]:[1.90,-.06],look=moves?spot(s,mix(9,4,bell(t-1.5,.7,1.4,.8)),mix(-.6,-2.8,bell(t-1.5,.7,1.4,.8)),1.6):undefined
   this.lead={how:moves?'leads':close?'cheek':'head',at:spot(s,...lead),turn:turn(s,moves?0:close?2.15:PI),gone:moves?gone:0,stride:1.40,going:moves?1:0,t:shot==='face'?t:t+3,irons:tack.irons(),look}
   this.mind.afoot=this.walks??=rider(actor as unknown as Parameters<typeof rider>[0],()=>this.lead!)
  }
