@@ -19,6 +19,10 @@ After a class in which you came first, second or third, the horses come back in.
 | `lead` | 4.2 | Low in front of you at the canter |
 | `shoulder` | 4.6 | Over your shoulder towards the stand |
 
+There is no black card before it. While the pair canters out (`web/show/away.ts`), the first of the other two horses is made and stays unseen. Then the two bars of `web/show/replay/wipe.ts` close over the running picture, the white one says which class it is, the rest is made behind them, and they open on the first shot. With reduced motion there are no bars: the last picture stands until the next one is ready.
+
+The words stand on the picture itself, at the left, and the horses have the rest. `tone()` in `stage.ts` looks once for each shot at what lies under them and makes the letters white or black. Only your own row lies on a white board.
+
 The table is `cuts.ts`. A slow machine gets the two pictures that stand still, nine seconds. With reduced motion it is one picture of you, seven seconds.
 
 ## The ground
@@ -29,7 +33,7 @@ The table is `cuts.ts`. A slow machine gets the two pictures that stand still, n
 
 Each of the three is a ride of its own in the simulation, over a course without fences (`march.ts`), so the legs are true. The scored ride is not touched. The other two are built like your own pair, with a coat, a kit and a body that follow from the name (`company.ts`). Their hairs and stitches are hidden, and the rest is drawn with fewer triangles over the same vertices. The coats of the three come from different families.
 
-They cost about 30 draws and 39,000 triangles each while the ceremony runs, and nothing before and after it. They are made behind the curtain and dropped when the page opens.
+They cost about 30 draws and 39,000 triangles each while the ceremony runs, and nothing before and after it. They are made while you canter out and behind the bars, and dropped when the page opens.
 
 ## Rosette and rug
 

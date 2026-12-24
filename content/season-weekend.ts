@@ -15,6 +15,8 @@ export const muchAbout:Record<Much,Say>={
  grand:{en:'One class. You go early in it, and the horse has not seen the ring.',de:'Eine Prüfung. Du startest früh, und das Pferd kennt den Platz noch nicht.'},
  main:{en:'The class before it as well. It decides how late you start.',de:'Auch die Prüfung davor. Sie entscheidet, wie spät du startest.'},
  all:{en:'Every class your horses are ready for.',de:'Jede Prüfung, für die deine Pferde so weit sind.'}}
+// At a star show the class before it decides who rides on Sunday.
+export const grandLine:Say={en:'With its qualifier. The first places of it ride on Sunday.',de:'Mit der Qualifikation. Ihre ersten Plätze reiten am Sonntag.'}
 export type Role='opening'|'qualifier'|'big'|'team'|'more'
 export const roleName:Record<Role,Say>={opening:{en:'Opening class',de:'Eröffnung'},qualifier:{en:'Qualifier',de:'Qualifikation'},big:{en:'The big one',de:'Die große Prüfung'},team:{en:'For the team',de:'Für die Mannschaft'},more:{en:'One more class',de:'Noch eine Prüfung'}}
 const dayNames:Record<Lang,string[]>={en:['Wednesday','Thursday','Friday','Saturday','Sunday'],de:['Mittwoch','Donnerstag','Freitag','Samstag','Sonntag']}
@@ -26,7 +28,7 @@ export function gives(r:Role,day:number,l:Lang):string{
   case 'opening':return de?'Das Pferd sieht den Platz, und du siehst, welcher Sprung am meisten fällt.':'The horse sees the ring, and you see which fence falls most.'
   case 'qualifier':return de?`Entscheidet über die Startfolge am ${d}. Die Besten gehen zuletzt.`:`Decides the order of start on ${d}. The best go last.`
   case 'big':return de?'Die meisten Punkte und das meiste Geld.':'The most points and the most money.'
-  case 'team':return de?'Drei andere rechnen mit deiner Runde.':'Three others count on your round.'
+  case 'team':return de?'Vier reiten, und die drei besten Runden zählen.':'Four ride, and the best three rounds count.'
   default:return de?'Preisgeld und eine Runde mehr für das Pferd.':'Prize money, and one more round for the horse.'
  }
 }
@@ -68,17 +70,17 @@ export function whyText(r:Reason,horse:string,l:Lang):string{
    return de?`Von den letzten ${count(r.all,l)} Abwürfen war${r.n===1?'':'en'} ${some(r.n,l)} ${at}.`:`${up(count(r.n,l))} of the last ${count(r.all,l)} rails fell ${at}.`}
   case 'hot':return de?`${horse} wird schnell heftig.`:`${horse} gets strong early.`
   case 'shy':return de?`${horse} guckt bei allem, was neu ist.`:`${horse} looks at everything that is new.`
-  case 'careless':return de?`${horse} stört es nicht, wenn es klappert.`:`${horse} does not mind the noise of a rail.`
+  case 'careless':return de?`${horse} schlägt oft an.`:`${horse} touches a lot of rails.`
   case 'ahead':return r.what==='oxer'?de?`In der Prüfung ${r.n===1?'steht ein Oxer':`stehen ${count(r.n,l)} Oxer`}.`:`There ${r.n===1?'is one oxer':`are ${count(r.n,l)} oxers`} in the class.`
    :r.what==='line'?de?`In der Prüfung ${r.n===1?'kommt ein Sprung':`kommen ${count(r.n,l)} Sprünge`} kurz nach dem davor.`:`In the class ${count(r.n,l)} fence${r.n===1?' comes':'s come'} soon after the one before.`
    :de?`In der Prüfung ${r.n===1?'steht eine Kombination':`stehen ${count(r.n,l)} Kombinationen`}.`:`There ${r.n===1?'is one combination':`are ${count(r.n,l)} combinations`} in the class.`
-  case 'height':return de?`Bei ${high(r.tall,l)} entscheidet die Distanz.`:`At ${high(r.tall,l)} it is the distance that decides.`
+  case 'height':return de?`Bei ${high(r.tall,l)} kostet eine schlechte Distanz einen Abwurf.`:`At ${high(r.tall,l)} a bad distance costs a rail.`
  }
 }
 export type Gift={trust:number,temper:number}
 export function warmText(n:number,of:number,g:Gift,horse:string,l:Lang):string{
  const de=l==='de'
- if(!n)return de?`${of===2?'Keins von beiden':'Keins davon'}. Für die Prüfung ändert das nichts.`:`${of===2?'Neither of them':'None of them'}. It changes nothing for the class.`
+ if(!n)return de?`Keins von ${count(of,l)}. Für die Prüfung ändert das nichts.`:`None of ${count(of,l)}. No change for the class.`
  const got=de?n===of?`Alle ${count(of,l)}.`:`${n===1?'Eins':up(count(n,l))} von ${count(of,l)}.`:n===of?of===2?'Both.':`All ${count(of,l)}.`:`${up(count(n,l))} of ${count(of,l)}.`
  return got+' '+(g.temper?de?`${horse} vertraut dir heute etwas mehr und ist ruhiger.`:`${horse} trusts you a little more today and is quieter.`:de?`${horse} vertraut dir heute etwas mehr.`:`${horse} trusts you a little more today.`)
 }
@@ -99,7 +101,7 @@ export function lessonText(q:Lesson,l:Lang):string{
   combination:de?'Mitten in der Kombination.':'It is inside the combination.',
   spread:de?'Es ist ein Oxer.':'It is an oxer.',
   turn:de?'Er kommt gleich nach der Wendung.':'It comes straight out of the turn.',
-  plain:de?'Man sieht ihm nichts an.':'It does not look like much.'} as Record<Asks,string>)[q.asks])
+  plain:de?'Es ist ein einfacher Steilsprung.':'It is a plain upright.'} as Record<Asks,string>)[q.asks])
  if(q.then){const d=dayName(q.then.day,l),M=q.then.fence+letter(q.then.part)
   out.push(q.then.same?de?`Am ${d} steht er wieder da.`:`On ${d} it is there again.`:de?`Am ${d} fragt Sprung ${M} dasselbe.`:`On ${d} fence ${M} asks the same.`)}
  return out.join(' ')
@@ -112,7 +114,7 @@ export function drawText(at:number,of:number,q:number,l:Lang):string{
 }
 export function targetText(q:{gone:number,clear:number,time?:number},l:Lang):string{
  const de=l==='de',t=q.time===undefined?'':q.time.toFixed(2).replace('.',de?',':'.')
- if(!q.gone)return de?'Vor dir war noch niemand.':'Nobody has gone before you.'
- if(t)return de?`${t} Sekunden sind zu schlagen.`:`${t} seconds are to be beaten.`
- return de?`${q.clear?up(q.clear===1?'einer':count(q.clear,l)):'Keiner'} von ${q.gone} ${q.clear>1?'waren':'war'} bisher null.`:`${q.clear?up(count(q.clear,l)):'None'} of ${q.gone} so far ${q.clear===1?'has':'have'} gone clear.`
+ if(!q.gone)return de?'Du gehst als Erster.':'You are the first to go.'
+ if(t)return de?`Zu schlagen: ${t} s.`:`Time to beat: ${t} s.`
+ return de?`Bisher ${q.clear} von ${q.gone} null.`:`${q.clear} of ${q.gone} clear so far.`
 }

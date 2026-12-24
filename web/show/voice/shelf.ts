@@ -1,8 +1,16 @@
 // The recorded sentences of the two at the microphone. tools/voice speaks them
 // before the game is built, one pack for each kind of line, and `index.json` says
 // where each one lies. What is not here stays a caption.
-import type {Voice} from '../commentary'
+import type {Voice as Commentator} from '../commentary'
+import {close,crumbs} from './pieces'
+// The two at the microphone, and the man who speaks over the loudspeakers.
+export type Voice=Commentator|'ring'
 export type Clip={pack:number,at:number,size:number,seconds:number}
+export type Placed={clip:Clip,at:number}
+// In the middle of a phrase the quiet at the ends of two clips goes into each other, so
+// many seconds of it. Between two phrases everybody has their own breath: after a comma,
+// and after a full stop.
+const tight=.1,breath:Record<Voice,[comma:number,stop:number]>={caller:[.03,.2],expert:[.08,.34],ring:[.14,.45]}
 type Index={packs:string[],list:[key:string,pack:number,at:number,size:number,hundredths:number][]}
 // The name of a recording is made of who says it and what. keys.py does the same sum.
 export function keyOf(voice:Voice,text:string){
@@ -20,9 +28,20 @@ export class Shelf{
  fill(x:Index){this.packs=x.packs;for(const [key,pack,at,size,h] of x.list)this.clips.set(key,{pack,at,size,seconds:h/100})}
  // The list is short and comes with the game. The packs wait for the first class.
  open(){return this.opened??=fetch(this.base+'index.json').then(r=>{if(!r.ok)throw Error('No voices');return r.json()}).then((x:Index)=>this.fill(x)).catch(()=>{})}
- find(voice:Voice,text:string){return this.clips.get(keyOf(voice,text))}
- // How long this sentence takes when it is spoken, or nothing if nobody recorded it.
- readonly spoken=(voice:Voice,text:string)=>this.find(voice,text)?.seconds
+ private one(voice:Voice,text:string){return this.clips.get(keyOf(voice,text))}
+ // The recordings that make a sentence, each with the second at which it begins, or
+ // nothing if one of them is missing. Every clip has a little quiet at both ends.
+ find(voice:Voice,pieces:readonly string[]):Placed[]|undefined{
+  const out:Placed[]=[];let at=0
+  for(const [n,p] of pieces.entries())for(const [i,q] of (this.one(voice,p)?[p]:crumbs(p)??[p]).entries()){
+   const clip=this.one(voice,q);if(!clip)return
+   if(i||n&&close(pieces[n-1],p))at-=tight;else if(n)at+=breath[voice][/[.?]$/.test(pieces[n-1])?1:0]
+   out.push({clip,at});at+=clip.seconds
+  }
+  return out
+ }
+ // How long this takes when it is spoken.
+ readonly spoken=(voice:Voice,pieces:readonly string[])=>{const all=this.find(voice,pieces),last=all?.at(-1);return last&&last.at+last.clip.seconds}
  private file(n:number){
   let f=this.files.get(n)
   if(!f){f=fetch(this.base+this.packs[n]).then(r=>r.ok?r.blob():undefined).catch(()=>undefined);this.files.set(n,f);void f.then(b=>{if(!b)this.files.delete(n)})}

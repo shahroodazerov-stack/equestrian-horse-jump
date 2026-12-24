@@ -3,6 +3,11 @@
   python3 -I tools/sound/build.py            every pack
   python3 -I tools/sound/build.py rail       one pack
   python3 -I tools/sound/build.py --out DIR rail     somewhere else, for a trial
+  python3 -I tools/sound/build.py --own FOLDER       with the recordings of a studio
+
+A FOLDER holds files such as rail_knock_1.wav: pack, group, number. As soon as there is
+one file of a group, all of its takes come from the folder, so that two rails never sound
+like two worlds. Nothing in the code changes.
 
 The recordings are listed in sources.json with author, page, licence and SHA-256.
 They are fetched once into $SOUND_CACHE (~/.cache/last-stride-sound) as previews,
@@ -19,6 +24,7 @@ is. See docs/sound-packs.md for what each recording is good for.
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from fractions import Fraction
@@ -215,9 +221,36 @@ def write(out, name, groups, rate=RATE, long={}, form='flac'):
     print(f"{name}: {len(pcm) / rate:.1f} s, {(out / f'{name}.{form}').stat().st_size / 1e6:.2f} MB, {len(pcm) * 4 / 1e6:.1f} MB decoded, {count}")
 
 
+def studio(folder, name, groups):
+    """The groups of a pack, with those that a studio has recorded in the place of ours."""
+    found = {}
+    for f in sorted(folder.rglob('*')):
+        m = re.fullmatch(rf'{name}_([a-z]+)_(\d+)', f.stem.lower())
+        if not m or f.suffix.lower() not in ('.wav', '.flac', '.aif', '.aiff'):
+            continue
+        if m[1] not in groups:
+            sys.exit(f'{f.name}: the pack {name} has no group {m[1]}, only {", ".join(groups)}')
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(f), '-af', 'pan=mono|c0=c0', '-ar', str(RATE), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+        found.setdefault(m[1], []).append((int(m[2]), np.frombuffer(raw, '<f4').astype(float)))
+    for g, takes in found.items():
+        groups[g] = list(groups[g])
+        takes = [fade(x) for _, x in sorted(takes, key=lambda t: t[0])]
+        n = len(groups[g])
+        # web/sound/layers.ts counts on so many. The knocks lie from soft to hard, so the order stays.
+        if len(takes) != n:
+            print(f'{name} {g}: {len(takes)} takes from the studio, the game plays {n}.', 'Some are heard twice as often' if len(takes) < n else 'The last ones stay out')
+        groups[g] = [takes[i * len(takes) // n] if len(takes) < n else takes[i] for i in range(n)]
+    return groups
+
+
 if __name__ == '__main__':
     import runpy
     args = sys.argv[1:]
+    own = None
+    if '--own' in args:
+        i = args.index('--own')
+        own = Path(args[i + 1])
+        del args[i:i + 2]
     out = HERE.parent.parent / 'public/sound'
     if '--out' in args:
         i = args.index('--out')
@@ -227,4 +260,5 @@ if __name__ == '__main__':
     for name in args or ['rail', 'hooves', 'crowd', 'stand', 'horse', 'moments', 'menu']:
         USED.clear()
         recipe = runpy.run_path(str(HERE / f'{name}.py'), init_globals=tools)
-        write(out, name, recipe['groups'](), recipe.get('RATE_OUT', RATE), recipe.get('LONG', {}), recipe.get('FORM', 'flac'))
+        groups = recipe['groups']()
+        write(out, name, studio(own, name, groups) if own else groups, recipe.get('RATE_OUT', RATE), recipe.get('LONG', {}), recipe.get('FORM', 'flac'))

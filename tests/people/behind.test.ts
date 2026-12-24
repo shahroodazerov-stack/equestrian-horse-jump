@@ -27,7 +27,7 @@ const steady=strides.filter(l=>l.every(r=>r.lead===l[0].lead)&&Math.abs(l[0].tur
 assert(steady.length>=6,'The ride has only '+steady.length+' steady strides')
 for(const l of steady){
  hold('hips roll at '+l[0].tick,span(wave(l,'hipRoll')),4.2,12);hold('hips turn at '+l[0].tick,span(wave(l,'hipTurn')),4.5,14)
- hold('shoulders roll at '+l[0].tick,span(wave(l,'chestRoll')),2,9.5);hold('head rolls at '+l[0].tick,span(l.map(r=>r.headRoll)),0,2.5)
+ hold('shoulders roll at '+l[0].tick,span(wave(l,'chestRoll')),2,8.5);hold('head rolls at '+l[0].tick,span(l.map(r=>r.headRoll)),0,2.5)
  // Loin: when the hip goes down on one side the shoulders don't go with it.
  const h=wave(l,'hipRoll'),c=wave(l,'chestRoll'),sum=h.reduce((a,x,i)=>a+x*c[i],0)/Math.sqrt(h.reduce((a,x)=>a+x*x,0)*c.reduce((a,x)=>a+x*x,0)||1)
  hold('hips and shoulders together at '+l[0].tick,sum,-1,.35)

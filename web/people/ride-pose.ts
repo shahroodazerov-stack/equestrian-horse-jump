@@ -140,7 +140,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Seconds since the last landing. A prepared take-off in a short combination has ended the recovery.
   const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)):touchdown:resume
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
-  const way=root.userData.way as Way|undefined,told=way?.told,under=(way as {back?:{across:number}}|undefined)?.back,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,letGo=fall?ramp(fall.t,0,.20):0
+  const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,letGo=fall?ramp(fall.t,0,.20):0
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
   // What his face does: ride-face.ts.
   const mien=told?faceAt(told,s[0],s,who,t):unmoved()
@@ -155,7 +155,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // ---- Seat ---------------------------------------------------------------------
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
   const told_=look.rider,sight=told_??{head:0,chest:0,hips:0}
-  const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,field:xc,own:!!aid,carried:!!under})
+  const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,field:xc,own:!!aid})
   const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*leadOf(s[8],way?.changed)*carriage,who),down=air?1-ramp(arc,0,.2):1
   for(const k in wave_)wave_[k as keyof typeof wave_]*=down*(dress?.3:1)
   const across=behind.across+.010*bend
@@ -207,10 +207,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   torso.position.copy(seat)
   const saddle=V(0,0,1).transformDirection(spine),saddleRoll=Math.asin(clip(-saddle.y,-1,1)),saddleTurn=-Math.atan2(saddle.x,saddle.z)
   const incline=roll-barrel,load=(shoulderRoll-.16*incline)/.28,slope=incline-load
-  // The place under him swings by itself once the horse says so (way.back), and spine has that already.
+  // The place under him swings by itself (web/pair.ts, way.back), and spine has that already.
   // He only has to know how far it carries him across: a part of that he takes up in the trunk,
   // so that the shoulders stay nearer to the middle than the hips.
-  const swung=shift+barrel*(seat.y-s[16]+sink-1.22),swayAtHip=under?.6*swung+.4*under.across:swung,follows=told_?0:.118*bend
+  const swung=shift+barrel*(seat.y-s[16]+sink-1.22),swayAtHip=.6*swung+.4*(way?.back.across??swung),follows=told_?0:.118*bend
   const hipRoll=.92*saddleRoll-.5*slope+behind.roll+wave_.roll,hipTurn=.6*saddleTurn+behind.turn+sight.hips+follows
   const chestRoll=.74*load+.2*slope+behind.chestRoll+wave_.chestRoll-1.15*(behind.across+swayAtHip+.5*behind.ribs)+.10*sight.chest+(does?.sway??0),chestTurn=.25*saddleTurn+behind.chestTurn+sight.chest+.04*bend+follows+(does?.turn??0)
   // Flat over a fence, long in the loin on the flat. What the pelvis does more than the
@@ -306,7 +306,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // this is where the fist belongs, for every rider on every horse.
   const mouthAt=starts[0].clone().lerp(starts[1],.5),stir=V()
   for(const [x,y,m,turn] of [[.575,1.46,neckM,wave.neck],[1.08,1.969,headM,wave.face]] as const){const q=apply(V(x,y,0),m);stir.x-=turn*(mouthAt.y-q.y);stir.y+=turn*(mouthAt.x-q.x)}
-  const still=mouthAt.clone().sub(stir).applyMatrix4(inverse),hang=dress?.03:under?.186:.15
+  const still=mouthAt.clone().sub(stir).applyMatrix4(inverse),hang=dress?.03:.186
   const sway0=sit.base,elbow0=V(SEAT[0]+SX*cos(sway0)+SY*sin(sway0)+build.upper*sin(hang),SEAT[1]+sit.above-SX*sin(sway0)+SY*cos(sway0)-build.upper*cos(hang),0)
   const line=still.clone().setZ(0).sub(elbow0).normalize(),fist=elbow0.addScaledVector(line,build.fore+.080),low=1.80-(xc?.045*gallop:0)
   // At the gallop across the country the hands stand on the neck.

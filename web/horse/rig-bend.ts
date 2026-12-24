@@ -2,8 +2,9 @@
 // on one joint, and the loin turns within a hand's breadth. Here the skin gets a
 // longer way to do it in: behind the saddle the weight goes over to the loin little
 // by little, and in front of it to a joint of its own, Chest, that carries withers,
-// breast, shoulders and the root of the neck. What lies under the saddle stays on
-// Spine, so saddle, girth and rider see no difference.
+// breast, shoulders and the root of the neck. Only what lies right under the rider stays on
+// Spine: pommel and cantle give a little with the back below them, or the back would be a
+// board as long as the saddle and bend at its two ends only.
 // It works on whatever is skinned to the horse, by place alone, so that skin, cloth,
 // strap and hair at one spot move as one. The files on the disk stay as they are.
 import * as T from 'three'
@@ -12,7 +13,7 @@ import {clip} from '../mesh'
 export const CHEST='Chest'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Shares of the weight of Spine that go to the front and to the back at this place.
-export const share=(x:number)=>[.92*smooth((x-.24)/.26),.90*smooth((-.12-x)/.34)] as const
+export const share=(x:number)=>[.92*smooth((x-.06)/.32),.92*smooth((-.05-x)/.38)] as const
 const done=new WeakSet<object>()
 
 // Adds the joint to a skeleton. It rests where all joints rest.

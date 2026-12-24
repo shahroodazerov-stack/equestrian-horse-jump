@@ -18,7 +18,7 @@ export const words:readonly {from:number,at:number,en:string,de:string,about:{en
  {from:35,at:50,en:'National',de:'National',about:{en:'A clear round is worth a place.',de:'Eine Nullrunde bringt eine Platzierung.'}},
  {from:65,at:80,en:'International',de:'International',about:{en:'You need a clear round and a plan for the jump-off.',de:'Du brauchst eine Nullrunde und einen Plan für das Stechen.'}},
  {from:92,at:100,en:'As in real life',de:'Wie im echten Sport',about:{en:'As many clear rounds as at real shows of the same height.',de:'So viele Nullrunden wie auf echten Turnieren derselben Höhe.'}},
- {from:106,at:110,en:'The day of their life',de:'Der Tag ihres Lebens',about:{en:'Every one of them has the best day of the year.',de:'Jeder von ihnen hat den besten Tag des Jahres.'}}]
+ {from:106,at:110,en:'Above real life',de:'Über dem echten Sport',about:{en:'More clear rounds than at any real show.',de:'Mehr Nullrunden als auf jedem echten Turnier.'}}]
 export const whole=(n:number)=>Math.min(strongest,Math.max(weakest,Math.round(Number.isFinite(n)?n:real)))
 export const wordAt=(n:number)=>words.filter(w=>w.from<=whole(n)).at(-1)!
 export const wordOf=(n:number,l:Lang='en')=>wordAt(n)[l]

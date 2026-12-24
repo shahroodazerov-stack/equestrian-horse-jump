@@ -10,7 +10,9 @@ import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
 import {swell} from './horse/flex'
-import {workOf} from './hide'
+import {filmOf,workOf} from './hide'
+import {dirty} from './horse/soil'
+import {askew,threaded,worked,wornPars} from './horse/worn'
 
 type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'|'braid'|'gem'|'wrap'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
@@ -20,7 +22,7 @@ export function loadTack(){
   scene.traverse(o=>{
    if(!(o instanceof T.Mesh))return
    const {part,base}=o.geometry.userData as {part:Part,base:number}
-   parts.set(part,{geometry:o.geometry,base})
+   parts.set(part,{geometry:part==='leather'?askew(o.geometry):part==='metal'?threaded(o.geometry):o.geometry,base})
   })
  })
 }
@@ -56,6 +58,12 @@ function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean){
  m.customProgramCacheKey=()=>key
  return m
 }
+// On a bent body the place on the standing horse comes with the geometry.
+function withRest(m:T.Material){
+ const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-rest'
+ m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.vertexShader='attribute vec3 rest;\n'+shader.vertexShader};m.customProgramCacheKey=()=>key
+ return m
+}
 // Sewn leather. The first colour channel is the distance to the cut edge.
 export function sewn(tone:T.Color,thread:T.Color,rough=.42,grain=9){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:rough,specularIntensity:.62,clearcoat:.12,clearcoatRoughness:.34,side:T.DoubleSide})
@@ -68,13 +76,14 @@ export function sewn(tone:T.Color,thread:T.Color,rough=.42,grain=9){
   vec2 g=vec2(dFdx(edge),dFdy(edge));vec2 su=vec2(dFdx(at.x),dFdy(at.x)),sv=vec2(dFdx(at.y),dFdy(at.y));
   float du=dot(su,vec2(-g.y,g.x)),dv=dot(sv,vec2(-g.y,g.x)),dl=max(length(vec2(du,dv)),1e-9);
   float along=dot(at,vec2(du,dv)/dl);
-  groove=smoothstep(.0011+wide,.0003,abs(edge-.0042))*trim.g;
-  float dash=smoothstep(.62,.42,abs(fract(along/.0036)-.5)*2.);
+  groove=smoothstep(.0009+wide,.0002,abs(edge-.0042))*trim.g;
+  // Ten to the inch and a little slanted, the thread dark from wax, grease and hands.
+  float dash=smoothstep(.66,.44,abs(fract((along+.55*(edge-.0042))/.0029)-.5)*2.);
   float far=smoothstep(.0009,.0026,wide);
   seam_=groove*mix(dash,.55,far)*step(.5,trim.g)*(1.-.6*far);
   vec3 tone=hideTone*(.72+.56*trim.a)*(1.+.35*(tile_.b-.5)+.45*broad);
   tone*=1.-.45*smoothstep(.0022,.0,edge)*step(.0001,trim.r);            // burnished edge
-  tone=mix(tone,tone*.45,groove*.7);tone=mix(tone,threadTone,seam_);
+  tone=mix(tone,tone*.45,groove*.7);tone=mix(tone,mix(threadTone,hideTone*1.6,clamp(.52+1.1*broad,.25,.85)),seam_);
   diffuseColor.rgb=tone;
  `,`
   roughnessFactor+=.16*(tile_.b-.5)+.12*broad+.25*seam_+.1*groove;roughnessFactor=clamp(roughnessFactor,.2,.9);
@@ -209,11 +218,13 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
  const worn=['','halter',...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[o.boots],o.browband]
+ // How well powder clings to each.
+ const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
-  const stuff=make[part](),m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(horse.material as T.Material),!!horse.geometry.attributes.rest):stuff)
+  const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(skin),built):built?withRest(stuff):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true
   root.add(m)

@@ -126,7 +126,7 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
   let changed=false
   for(const r of rails){
    const {position,rotation,userData}=r.rail
-   const down=position.y<.065&&rotation.z===0&&!userData.rolling
+   const down=!!userData.fallen&&!userData.rolling
    // A seek may skip directly between two falls of a reset combination.
    if(down!==r.down||down&&(r.z!==position.z||r.yaw!==rotation.y)){
     r.down=down;r.z=position.z;r.yaw=rotation.y;changed=true

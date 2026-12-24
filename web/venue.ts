@@ -53,7 +53,7 @@ export function venue(sc:T.Scene,first:Course,performanceMode=false,cinematic=fa
  const enter=c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
  const {sky,updateGround,grove,court,wild,open,crowns}=landscape(sc,ring,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
- const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish():undefined
+ const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(c.circuit?.site):undefined
  const roofed=['glass','hall'].includes(stops[c.circuit?.site??0].scene)
  // What belongs to the ring itself is planted first and stays.
  if(moves){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}

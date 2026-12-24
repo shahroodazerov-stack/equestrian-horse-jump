@@ -46,7 +46,7 @@ export function inGate(sc:T.Scene,c:Course,low:boolean){
  const gate=group(p,-2.71,0,.05)
  const site=c.circuit?.site
  if(site!==undefined){
-  gateLane(building,gate,site)
+  gateLane(building,gate,site,low)
  }else{
   for(const sign of [-1,1]){
    for(let j=0;j<=7;j++){
@@ -62,8 +62,8 @@ export function inGate(sc:T.Scene,c:Course,low:boolean){
   for(let x of [.095,2.71,5.3])box(gate,navy,x,.74,0,.118,1.1,.13)
   box(gate,metal,5.3,1.08,.084,.21,.047,.06)
  }
- attend(p,V(2.37,0,1.42),Math.PI-.5,{who:cast.steward[(site??1)%3],phase:2.1,stand:true})
- if(site===undefined){bake(building,true);bake(gate,true)}
+ // Who stands at the gate of a show is said in arena/gate-scenes.ts.
+ if(site===undefined){attend(p,V(2.37,0,1.42),Math.PI-.5,{who:cast.steward[1],phase:2.1,stand:true});bake(building,true);bake(gate,true)}
  return (s:Float32Array)=>{
   const t=clip((s[2]+71)/7),open=t*t*(3-2*t)
   gate.rotation.y=open*Math.PI/2

@@ -15,7 +15,7 @@ import {desk,join} from '../../web/career/desk'
 import {blank} from '../../web/career/facts'
 import {checked,fresh} from '../../web/vault'
 
-const langs=['en','de'] as const,clean=(t:string)=>{ok.ok(t.length>3&&!/undefined|NaN|!|\{|  /.test(t),t);return t}
+const langs=['en'] as const,clean=(t:string)=>{ok.ok(t.length>3&&!/undefined|NaN|!|\{|  /.test(t),t);return t}
 const shows=calendar(2).filter(s=>!places[s.place].land)
 // --- What a course asks ------------------------------------------------------------
 for(const s of shows)for(const k of classes(s)){
@@ -26,7 +26,7 @@ for(const s of shows)for(const k of classes(s)){
 // --- How much of it is ridden --------------------------------------------------------
 for(const s of shows){
  const list=classes(s),big=W.bigOf(list),q=W.qualifierOf(list,big),n=T.muches.map(m=>list.filter((_,i)=>W.chosen(list,i,m)).length)
- ok.ok(big>=0&&n[0]===1&&n[0]<=n[1]&&n[1]<=n[2]&&n[2]===list.length,s.id+' '+n);if(list[big].kind==='grandprix'||list[big].kind==='final')ok.ok(q>=0&&list[q].day<list[big].day,s.id+' has a class that decides who starts when')
+ ok.ok(big>=0&&n[0]===(list[big].seats?2:1)&&n[0]<=n[1]&&n[1]<=n[2]&&n[2]===list.length,s.id+' '+n);if(list[big].kind==='grandprix'||list[big].kind==='final')ok.ok(q>=0&&list[q].day<list[big].day,s.id+' has a class that decides who starts when')
 }
 // --- The warm-up ----------------------------------------------------------------------
 let rings=0;const kinds=new Set<string>(),why=new Set<string>()

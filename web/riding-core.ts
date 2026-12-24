@@ -1,6 +1,7 @@
 // Which simulation rides which ride. A finished one is never changed again, so
 // a replay stays what it was: tests/old-rides.ts knows their bytes.
 // To add a new riding, put it at the end of `cores` and raise `newest`.
+import {loadWorld} from './physics/module'
 const cores:{last:number,file:string}[]=[
  {last:4,file:'ride-v4.wasm'},
  {last:21,file:'ride.wasm'},
@@ -15,9 +16,9 @@ export const newest=(mode:number)=>mode===1?21:25
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.
 export const ratedVersion=21
-// Hanneke's lessons speak of the keys as they were. They stay on this riding until they
-// teach the aids of the next one.
-export const schoolVersion=24
+// Hanneke's lessons speak of the aids of this riding, so a newer one does not change
+// them by itself.
+export const schoolVersion=25
 // Versions from 5 on that a save may hold.
 export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1))
 export const coreFile=(version:number)=>{
@@ -27,6 +28,7 @@ export const coreFile=(version:number)=>{
 }
 const open=new Map<string,WebAssembly.Module>()
 export async function loadCore(version:number){
+ await loadWorld()
  const file=coreFile(version),had=open.get(file)
  if(had)return had
  const res=await fetch('./'+file)

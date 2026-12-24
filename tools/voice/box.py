@@ -38,7 +38,7 @@ def _room(seed=7):
     t=np.arange(n)/RATE;h+=r.standard_normal(n)*.045*np.exp(-t/.018)*(t>.004)
     return sosfilt(butter(2,[250,5200],'bandpass',fs=RATE,output='sos'),h)
 ROOM=_room()
-def treat(x,rate=24000,low=85.,lufs=-20.,wet=.2,head=.05,tail=.12,ceiling=-1.5):
+def treat(x,rate=24000,low=85.,lufs=-20.,wet=.2,head=.05,tail=.12,ceiling=-1.5,cut=()):
     y=resample_poly(np.concatenate([np.zeros(rate//4),x,np.zeros(rate//2)]),RATE//rate,1).astype(np.float64)
     y=sosfiltfilt(butter(2,low,'highpass',fs=RATE,output='sos'),y)
     y=_bell(y,280,-1.8,.9);y=_bell(y,3300,2.6,.8);y=_shelf(y,8500,2.)
@@ -52,6 +52,8 @@ def treat(x,rate=24000,low=85.,lufs=-20.,wet=.2,head=.05,tail=.12,ceiling=-1.5):
     e=np.sqrt(np.convolve(y**2,np.ones(480)/480,'same'));on=np.where(e>e.max()*10**(-46/20))[0];a=max(0,on[0]-int(head*RATE));b=min(len(y),on[-1]+int(tail*RATE));y=y[a:b].copy()
     f=np.sin(np.linspace(0,np.pi/2,int(.012*RATE)))**2;y[:len(f)]*=f;f=np.cos(np.linspace(0,np.pi/2,int(min(tail,.1)*RATE)))**2;y[-len(f):]*=f
     y*=10**((lufs-loudness(y))/20)
+    # The same places as in x, in seconds of what comes out.
+    cut=[min(len(y),max(0,round((c+.25)*RATE)-a)) for c in cut]
     # The ceiling looks 1.5 ms ahead and never clips.
     for _ in range(3):
         lim=10**(ceiling/20)
@@ -59,4 +61,4 @@ def treat(x,rate=24000,low=85.,lufs=-20.,wet=.2,head=.05,tail=.12,ceiling=-1.5):
         q=np.abs(resample_poly(y,4,1)).reshape(-1,4).max(1)[:len(y)];g=np.minimum(1,lim/np.maximum(q,1e-9));n=int(.0015*RATE)
         from scipy.ndimage import minimum_filter1d,uniform_filter1d
         y=y*uniform_filter1d(minimum_filter1d(g,2*n+1),2*n+1)
-    return y
+    return (y,cut) if cut else y

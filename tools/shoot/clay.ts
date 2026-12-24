@@ -7,6 +7,13 @@
 // them with a plus, one row each. The rest as JSON: times in seconds, form {"deep":1},
 // style 0 to 5, turn -1 to 1, cols, W, H. The rider is drawn as sticks along the joints,
 // the front rail as a blue post.
+// aid is how he is ridden from version 25 on, on any ride: {"aid":"frame:.9,against:.6"}, words flow,
+// reinL, reinR, leg, weight, frame, forehand, hang, against, beat. "aids":["","frame:.9"] makes a row for each.
+// "tap":{"tick":840,"kind":"leg","beat":.9} is one aid at that tick, leg, left or right, laid over the ride.
+// "eye":[ahead,up,side,ahead,up,side,opening] looks from one place to another, whatever `from` says.
+// "asks":[{"rider":"good"},{"rider":"near"}] is a row for each ride, with "ats" its moments. "play" is a
+// file with a `ridden` of its own, for a riding that this checkout does not have yet.
+// "same":.3 with "strides":8 is that one moment of eight strides in a row, to see if they are a loop.
 // feel is an event of the ride by its number in content/ride-events.ts, at second nought,
 // with the dip of the body that the core gives it from revision 22 on. look, tank, heat
 // and hand are the state beside it. idle is the seed of a horse that stands in the yard.
@@ -19,7 +26,7 @@
 // stride picks its pictures out of one whole stride, that many, evenly by the phase, from the
 // first one that begins after `at`: {"rider":"paces","at":820,"stride":8}. With it two
 // ridings or two horses can stand under each other: "versions":[22,23] and "styles":[0,1,2]
-// make a row each. "over":T has the round end without a fault at tick T ("faults":4 with), and "fell":T
+// make a row each. "fps":24 with "seconds":3 takes every picture of a film from `at` on, for a sheet that is cut up again. "over":T has the round end without a fault at tick T ("faults":4 with), and "fell":T
 // puts the rider on the ground then, for what the horse does afterwards. "zoom":1.3 comes closer. "outline":1 draws the shape of the horse alone, black, without a rider.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
@@ -34,6 +41,7 @@ import {good} from '../../web/horse/jump-form'
 import {follow,idle} from '../../web/horse/life'
 import {study} from '../../web/horse/pace-change'
 import {calm,type Told} from '../../web/horse/reactions'
+import {Aid,since} from '../../web/horse/aids'
 
 const {pair}=await import('../../web/pair')
 const [out='clay.png',what='jump',view='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
@@ -41,7 +49,8 @@ type Frame={s:Float32Array,touch:number,prepared:number,turn:number,look:{head:n
 study.off=!!o.before
 // Another file with the reactions of an earlier day, for a picture of before.
 const earlier=o.reactions?await import(o.reactions):undefined
-const lives:ReturnType<typeof ridden>[]=o.rider?(o.versions??[o.version]).map((version:number,i:number)=>ridden({...o,version,seed:o.seeds?.[i]??o.seed})):[]
+const play:typeof ridden=o.play?(await import(o.play)).ridden:ridden
+const lives:ReturnType<typeof ridden>[]=o.asks?o.asks.map((q:object)=>play({...o,...q})):o.rider?(o.versions??[o.version]).map((version:number,i:number)=>play({...o,version,seed:o.seeds?.[i]??o.seed})):[]
 let live:typeof lives[0]|undefined=lives[0]
 if(live&&o.list){for(const e of live.rec.events)if(e.type!==1)console.log(e.tick,Object.entries(Happens).find(([,n])=>n===e.type)?.[0],e.index,(e.value??0).toFixed(2),e.side??'',e.limb??'');process.exit()}
 const told=o.ride?JSON.parse(readFileSync(o.ride,'utf8')):undefined,course=live?.course??told?.course??schooling
@@ -55,6 +64,18 @@ const times:number[]=o.times??(what==='jump'?[-.17,-.08,.01,.06,.11,.21,.38,.55,
 const feel:Told|undefined=o.feel&&{tick:begin,value:.8,...o.feel}
 // What the core does with the body when it happens: metres, radians and seconds.
 const dips:Record<number,(a:number)=>number[]>={25:a=>[-.15*a,-.19*a,.34+.5*a],26:a=>[-.06*a,.05*a,.42],31:a=>[.07*a,-.20*a,.5]}
+// Words to places of the state. What is not named is a quiet horse on a soft contact.
+const quiet={flow:0,reinl:.5,reinr:.5,leg:0,weight:0,frame:.47,forehand:0,hang:0,against:0,beat:0} as Record<string,number>
+const placeOf=Object.fromEntries(Object.entries(Aid).map(([k,i])=>[k.toLowerCase(),i]))
+let aid:string|undefined=o.aid
+function ride25(s:Float32Array){if(aid===undefined)return;const said={...quiet,...Object.fromEntries(aid.split(',').filter(Boolean).map(q=>{const [k,v]=q.split(':');return [k.toLowerCase(),+v]}))};for(const k in said)s[placeOf[k]]=said[k]}
+// The controls of the ride with one more aid in them, and what the core would make of it.
+function tapped(steps:typeof lives[0]['rec']['steps'],s:Float32Array){
+ const q=o.tap as {tick:number,kind?:string,beat?:number}|undefined;if(!q)return steps
+ const before=steps.filter(x=>x.tick<q.tick),was=before.at(-1)?.input??[0,0,0,0,0,0,0,0],now=[...was] as typeof steps[0]['input'];if(q.kind==='left')now[0]=-.5;else if(q.kind==='right')now[0]=.5;else now[5]=8
+ const t=s[0]-q.tick;if(t>=0&&(q.kind??'leg')==='leg'){s[Aid.Leg]=Math.max(0,1-t/60);s[Aid.Beat]=q.beat??0}
+ return [...before,{tick:q.tick,input:now},{tick:q.tick+(q.kind==='leg'||!q.kind?1:40),input:was},...steps.filter(x=>x.tick>q.tick+40)].map(x=>({...x,input:x.input.map((v,i)=>i===6?0:v)})) as typeof steps // nobody helps him with the leg
+}
 let from_=live?moment(live,Array.isArray(o.ats)?o.ats[0]:o.at):0
 // One whole stride by its phase, and the ticks of it.
 function strideFrom(run:Run,tick:number,n:number){
@@ -77,27 +98,35 @@ function frame(t:number):Frame{
  }
  return {s,touch:run.landingAt(),prepared:run.prepared,turn:o.turn??run.leanAt(),look:run.lookAt(),shoes:run.shoesAt(),version:run.rec.version}
 }
-const shown=o.stride??times.length,list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i}))))
+const shown=o.stride??o.strides??(o.fps?Math.round(o.fps*(o.seconds??2)):times.length),list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.aids??[o.aid]) as (string|undefined)[]).flatMap(said=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i,said})))))
 const W=o.W??420,H=o.H??300,cols=o.cols??(list.length>1?shown:Math.min(shown,4)),deep=Math.ceil(shown/cols),rows=deep*list.length,img=new Uint8Array(W*cols*H*rows*3).fill(o.outline?205:120)
-list.forEach(({from,run:own,style,i:nth},row)=>{
+list.forEach(({from,run:own,style,i:nth,said},row)=>{
+aid=said
 live=own;if(style!==undefined)actor.way.manner=styles[style]
 // Each riding has its own moment for the same thing: "ats":[820,811].
 if(live)from_=moment(live,Array.isArray(o.ats)?o.ats[nth]:o.at)
+if(live&&o.fps){times.length=0;times.push(...Array.from({length:Math.round(o.fps*(o.seconds??2))},(_,i)=>i/o.fps))}
+if(live&&o.strides){
+ times.length=0;let was=0,whole=false,best:number[]=[];const d=(x:number)=>Math.abs(x-o.same)
+ for(let t=from_;times.length<o.strides&&t<from_+2400;t++){live.seek(t);const p=live.s[7];if(p<was-.5){if(best.length)times.push((best[1]-from_)/120);best=[];whole=true}if(whole&&(!best.length||d(p)<best[0]))best=[d(p),t];was=p}
+}
 if(live&&o.stride){times.length=0;times.push(...strideFrom(live,from_,o.stride))}
 const cam=new T.PerspectiveCamera(from==='side'?27:24,W/H,.1,100)
 if(from==='side'){cam.position.set(.12,o.zoom?1.22:1.35,9);cam.lookAt(.12,o.zoom?1.22:1.35,0)}
 else if(from==='behind'){cam.position.set(-6.4,2.7,.2);cam.lookAt(0,1.22,0)}
 else if(from==='quarter'){cam.position.set(-4.9,2.6,3.5);cam.lookAt(.05,1.26,0)}
-else if(from==='follow'){cam.fov=47;cam.position.set(-6.1,3.27,0);cam.lookAt(2.06,1.08,0)}
+else if(from==='follow'){cam.fov=47;cam.position.set(-6.1,3.27,0);if(o.zoom)cam.lookAt(0,1.22,0);else cam.lookAt(2.06,1.08,0)}
 else if(from==='front'){cam.position.set(6.2,1.9,.2);cam.lookAt(0,1.15,0)}
 else{cam.position.set(-.2,8,0);cam.up.set(1,0,0);cam.lookAt(-.2,0,0)}
+if(o.eye){const [a,b,c,d,e,f,g]=o.eye;cam.fov=g??24;cam.position.set(a,b,c);cam.lookAt(d,e,f)}
 cam.zoom=o.zoom??1;cam.updateMatrixWorld();cam.updateProjectionMatrix()
 const g=actor.horse.geometry,n=g.attributes.position.count,index=g.index!.array,end=Math.min(index.length,g.drawRange.count)
 const at=new Float32Array(n*3),seen=new Float32Array(n*3),up=new Float32Array(n*3),v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='behind'||from==='quarter'?.35:.6).normalize()
 times.forEach((t,k)=>{
  const {s,touch,prepared,turn,look,shoes,version}=frame(t),X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
- if(live||told||feel||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:live.rec.version,steps:live.rec.steps,start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:22},s)
+ ride25(s);const at25=(v:number)=>aid===undefined?v:Math.max(v,since)
+ if(live||told||feel||aid!==undefined||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:at25(live.rec.version),steps:tapped(live.rec.steps,s),start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:at25(22)},s)
  if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm
@@ -140,6 +169,8 @@ times.forEach((t,k)=>{
  }
  const coat=[40,50,110],white=[230,230,225]
  if(!o.outline)stick(actor.torso.position,actor.face.position,.10,coat)
+ // Hips and shoulders across: how a rider is carried shows in these two lines.
+ if(!o.outline){const [l,r]=actor.limbs;stick(l.thigh.position,r.thigh.position,.09,[70,80,150]);stick(l.arm.position,r.arm.position,.05,coat)}
  if(!o.outline)for(const l of actor.limbs){stick(l.thigh.position,l.shin.position,.07,white);stick(l.shin.position,l.shoe.position,.05,[20,20,20]);stick(l.arm.position,l.sleeve.position,.04,coat);stick(l.sleeve.position,l.hand.position,.035,coat)}
  if(from!=='top')stick(new T.Vector3(-3,0,0),new T.Vector3(3,0,0),.004,[60,90,50])
  if((what==='jump'||told||live)&&from==='side')for(const f of [course.g[s[46]],course.g[s[24]]])if(f?.k){
