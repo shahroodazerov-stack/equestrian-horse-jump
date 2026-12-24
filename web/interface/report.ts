@@ -30,6 +30,9 @@ import {plan,type Fell} from './plan'
 import {todayWords} from './today-page'
 import {lineWords} from './first-class-page'
 import {cm,perMinute,speak,trainer,type Said} from './trainer'
+import {placed,ribbons} from './rosette-won'
+import {tonesOf} from '../show/honour/rosette'
+import {fromCareer,fromOutcome} from '../show/honour/when'
 import {near,phrase,words as called} from './verdict'
 import {counted,say,tr} from '../../content/text'
 import './report.css'
@@ -113,6 +116,18 @@ function rows(a:Account,ride:Ride){
 }
 const post=(n:string)=>n==='S'?tr`Start`:n==='F'?tr`Finish`:n
 // From fence to fence: seconds, metres against the line, and what it cost.
+// The fences as a judge writes them: the number, and below it what it cost.
+const scored=(a:Account)=>a.jumps.length>1?`<ol class="scored">${a.jumps.map(j=>`<li${wrong(j)?' class="bad"':''}><span>${j.fence}</span><b>${+j.faults.toFixed(1)}</b></li>`).join('')}</ol>`:''
+// A round that was placed shows its ribbon, flat, in the colours that the country
+// of the show gives for this place. Behind the third they are the same everywhere.
+const hex=(n:number)=>'#'+n.toString(16).padStart(6,'0')
+function ribbon(){
+ const c=app.course,out=app.outcome,life=app.disk.career,visit=c.entry?life?.state?.visit:undefined,done=visit&&!visit.live?visit.done[visit.next-1]:undefined
+ const first=c.entry?fromCareer(life):fromOutcome(out),place=first?first.three[first.mine].place:c.entry?done?.place??0:out&&!out.waiting?out.place:0
+ if(!placed(place,c.entry?done?.rows.length:out?.rows.length))return ''
+ const [cloth,second,button]=place<4?tonesOf(first?.nation??'',place).map(hex):[ribbons[place-1].cloth,'#f3efe6','#f3efe6']
+ return `<svg class="wonribbon" viewBox="0 0 64 104" role="img" aria-label="${tr`Ribbon for place ${place}`}"><path fill="${second}" stroke="#0b0c0d" stroke-width=".8" d="M34 40L52 96L43 93L37 101L23 45Z"/><path fill="${cloth}" d="M30 40L12 96L21 93L27 101L41 45Z"/><circle cx="32" cy="32" r="30" fill="${cloth}"/><circle cx="32" cy="32" r="21" fill="${second}"/><circle cx="32" cy="32" r="15" fill="${button}"/><text x="32" y="39.4" fill="#0b0c0d">${place}</text></svg>`
+}
 function clock(a:Account){
  if(!a.sections.length)return ''
  const gold=challenge(app.course),best=a.sections.some(q=>q.best!==undefined),over=(q:Section)=>best?q.seconds-(q.best??q.seconds):q.seconds-q.allowed
@@ -160,9 +175,10 @@ export function report(){
  const small=(through?btn(next!.act,next!.text,'link'):'')+(more?btn(more,tr`Ride again`,'link'):'')+(parts.length?btn('whole',whole?tr`Less`:tr`The whole report`,'link'):'')+(ride.steps.length?btn('last',tr`Replay`,'link'):'')+(app.rehearsal&&c.mode===2&&!own?btn('practicebrief',tr`Practice options`,'link'):'')+(c.circuit&&!own?btn('circuit',tr`Choose a class`,'link'):'')
  const offered=own?own.actions:`<button class="primary" data-act="${through?another({text:'',act:''})||'start':first?.act??next!.act}" data-first>${through?tr`Ride the whole round`:first?.button??next!.text}</button>`
  const top=`<header><div><h2>${headline}</h2><p class="kicker">${practised(ride)?tr`Practice.`+' ':day?day.kind+' ':''}${where}. ${who}.</p></div>`
- ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:own?.voice?`${top}</header><div class="body">${words}${figures(q,false,own)}</div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
+ ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}${won}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:own?.voice?`${top}${won}${figures(q,false,own)}</header>${scored(a)}<div class="body">${words}</div>`:`${top}${won}${figures(q,false,own)}</header>${c.mode===1?'':scored(a)}<div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
+ const won=q.filed||session?'':ribbon()
  announce([headline,where,said?.text].filter(Boolean).join('. '))
- point();unroll();below=0;cover=(ui.querySelector('.report .sheet')?.getBoundingClientRect().right??0)/innerWidth
+ point();unroll();{const e=ui.querySelector<HTMLElement>('.report .sheet')!,all=e.offsetWidth>.9*innerWidth;cover=all?0:e.offsetWidth/innerWidth;below=all?Math.min(.7,e.offsetHeight/innerHeight):0}
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,c.g[j.index].w).grade||1,tick:j.tick,height:c.g[j.index].h})))
 }
 // The fence of the row in focus is marked on the plan.

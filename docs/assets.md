@@ -43,7 +43,7 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | The stand answering a rub or a rail: `sound/crowd.flac` and `.json` | [Freesound](https://freesound.org): CaptainVideo890 ([106237](https://freesound.org/s/106237/)), deleted_user_2104797 ([324897](https://freesound.org/s/324897/)), craigsmith ([480774](https://freesound.org/s/480774/)), IENBA ([488472](https://freesound.org/s/488472/)), mrrap4food ([619007](https://freesound.org/s/619007/)), ShangusBurger ([763880](https://freesound.org/s/763880/), [763884](https://freesound.org/s/763884/)), itmightgetloud ([829456](https://freesound.org/s/829456/)), CHallSmith ([870627](https://freesound.org/s/870627/), [870630](https://freesound.org/s/870630/), [870634](https://freesound.org/s/870634/)). See [sound-packs.md](sound-packs.md) |
 | Breath, tack, scuffs, and hooves until the packs have loaded | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
 
-Music, the murmur of the stand and the closing applause were made with Suno. See [sound.md](sound.md). Barlow Condensed, Archivo and Besley use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js uses the MIT licence.
+Music, the murmur of the stand and the closing applause were made with Suno. See [sound.md](sound.md). Barlow Condensed and Archivo use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js uses the MIT licence.
 
 ## How they were made
 

@@ -23,8 +23,8 @@ export function creditsPage(){
    tr`Hooves from ${to('https://freesound.org/s/41180/','“20070918.galloping.horse.wav”')} by dobroide, ${by()}, cut and layered with others.`+' '+
    tr`Jump poles, hooves, breath and spectators from CC0 recordings on ${to('https://freesound.org','Freesound')} by ${'RutgerMuller, mhtaylor67, rombart, reg7783, Adielees9, EpicWizard, kyles, craigsmith, pblzr, Sheyvan, leo153, 200221-WeanBekker, Profispiesser, Nox_Sound, zeteny_zpx, KrystianPawlowski, deadrobotmusic, WhiteFire43, obbus, Elements-Library, 5ro4, Vrymaa, RealSquink, DrFahrts, unfa, Oscar de Ávila, swiftoid, jonccox, Luisa_Sanchez, ChristopherJngs, CHallSmith, CaptainVideo890, IENBA, mrrap4food, ShangusBurger, itmightgetloud, gbnelso, Garuda1982'}.`+' '+
    tr`Menu music and location sounds made with Suno.`],
-  [tr`The letters`,tr`Names are set in Besley, numbers in Archivo.`,
-   tr`Besley, Archivo and Barlow Condensed under the SIL Open Font License 1.1. The picture is drawn with Three.js (MIT).`]
+  [tr`The letters`,tr`Every word and number is set in Archivo, the boards at the ring in Barlow Condensed.`,
+   tr`Both under the SIL Open Font License 1.1. The picture is drawn with Three.js (MIT).`]
  ]
  return `<div class="credits"><p class="thanks">${tr`Much of what you see and hear was given away by the people who made it. Thank you.`}</p>${parts.map(([head,line,rest])=>`<section><h4>${head}</h4><p class="line">${line}</p><p>${rest}</p></section>`).join('')}<p class="own">${tr`Original courses and fictional competitors. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation.`}</p></div>`
 }
