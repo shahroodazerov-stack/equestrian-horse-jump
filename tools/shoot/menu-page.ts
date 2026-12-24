@@ -8,13 +8,16 @@ import {open as reels} from './strip-page'
 // unless fence says which. off: seconds before (-) or after the middle of the jump.
 // at: where he stands, a share of the width. back, up: the lens in metres from him.
 // fov: height of the picture in degrees. foot: share of the picture under the ground at the fence.
-export type Row={name:string,site:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number}
+// way: no fence, he canters there. The degrees say where he goes to, seen by the lens: 0 away
+// from it, -90 to the left, 180 towards it. beat: the moment of the stride. nth: the second
+// best moment, the third best and so on. kind: which part of it the lists show, see menu.py. free: metres between him and the next fence.
+export type Row={name:string,site:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number,way?:number,beat?:number,nth?:number,free?:number,kind?:string}
 export async function open(canvas:HTMLCanvasElement){
  await reels(canvas)
  const w=window as any,deg=Math.PI/180
  const turn=(a:number)=>Math.abs(((a%360)+540)%360-180)
  const take=async(row:Row,frames:number)=>{
-  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012}=row
+  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012,way,beat=.28,nth=0,free=9}=row
   // Begin anywhere to have the place and the ride.
   const o={site,cam:0,from:240,every:2,lead:1,mount,evening,night,rider,weather}
   await w.reel(o)
@@ -26,6 +29,24 @@ export async function open(canvas:HTMLCanvasElement){
   const g=gates[best]
   // The tick at which he is nearest to the middle of the fence.
   let tick=0,close=1e9
+  // On the flat: where he goes the right way, with no fence near him or between him and the lens.
+  if(way!==undefined){
+   const at=gates.filter(g=>g.k).map(g=>g.p),wide=Math.max(...at.map(p=>Math.abs(p[0])))+6,deep=Math.max(...at.map(p=>Math.abs(p[1])))+6,found:{t:number,bad:number}[]=[]
+   for(run.seek(120);s[0]<run.rec.ticks-60;run.seek(s[0]+1)){
+    if(s[6]<3||s[19]>=0||Math.abs(((s[7]-beat+1.5)%1)-.5)>.02)continue
+    const x=s[1],y=s[2],ex=x-to[0]*back,ey=y+to[1]*back
+    let bad=Math.abs(turn(s[3]/deg-look-way))/6+4*Math.max(0,Math.abs(ex)-wide)+4*Math.max(0,Math.abs(ey)-deep)
+    for(const p of at){
+     const k=Math.max(0,Math.min(1,((p[0]-ex)*(x-ex)+(p[1]-ey)*(y-ey))/back**2)),off=Math.hypot(p[0]-ex-k*(x-ex),p[1]-ey-k*(y-ey))
+     bad+=2*Math.max(0,(k>.93?free:3.6+3*k)-off)
+    }
+    found.push({t:s[0],bad})
+   }
+   found.sort((a,b)=>a.bad-b.bad)
+   // Moments half a second apart, not the next stride.
+   const apart:typeof found=[];for(const f of found)if(apart.every(a=>Math.abs(a.t-f.t)>90))apart.push(f)
+   const got=apart[Math.min(nth,apart.length-1)];tick=got.t-Math.round(off*120);near=got.bad;best=-1
+  }else
   for(run.seek(0);s[0]<run.rec.ticks-20;run.seek(s[0]+4)){const d=(g.p[0]-s[1])**2+(g.p[1]-s[2])**2;if(d<close){close=d;tick=s[0]}else if(close<9&&d>close+60)break}
   const from=Math.max(40,Math.round(tick+off*120)-2*(frames-1))
   await w.reel({...o,from,lead:3})

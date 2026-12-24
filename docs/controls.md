@@ -1,6 +1,6 @@
 # Riding
 
-**Learn to ride** on the first page is the place to start: eight short rides, about eight minutes. Gaits and the first leg, steering, the leg in the beat, take and give, shorter and longer strides, going with him over the fence, a combination, a first course. Each puts one more aid into your hands, and what has not been taught yet the horse and your rider do by themselves. After a mistake it goes back a few seconds and says what happened.
+**Learn to ride** on the first page is the place to start: nine short rides, about ten minutes. Gaits and the first leg, steering, the leg in the beat, the turn on the inside leg and the outside rein, take and give, shorter and longer strides, going with him over the fence, a combination, a first course. Each puts one more aid into your hands, and what has not been taught yet the horse and your rider do by themselves. After a mistake it goes back a few seconds and says what happened.
 
 ## Aids
 

@@ -1,5 +1,8 @@
 // The show around a ride: two people at the microphone, heard and as captions.
 // Rides in class get them, lessons and practice do not.
+import {mounts} from '../../content/circuit'
+import {atHome} from '../../content/home'
+import {skillOf} from '../../content/exercises'
 import {empty} from '../sim'
 import {coreOf} from '../riding-core'
 import {onLoad} from '../view/load'
@@ -12,31 +15,41 @@ import {entrant,entryName} from '../app/format'
 import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
-import {stand} from './away'
+import {leads,stand} from './away'
 import {Booth,speak,wordsTo} from './booth'
 import {Captions} from './captions'
 import type {Said} from './commentary'
 import {fromCareer} from './from-career'
-import {fromSingle} from './from-single'
+import {fromSingle,mares} from './from-single'
+import {fromTrail} from './from-trail'
+import {gate} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
+import {entry,result} from './ring/announcer'
+import {Starter} from './ring/box'
+import {Welcome,welcome} from './ring/welcome'
 import type {Situation} from './situation'
-import {aloud,shelf} from './voice/shared'
+import {aloud,announcer,others,shelf,spotIn,trainer} from './voice/shared'
 import {Speaker} from './voice/speaker'
 
-let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,page='',turning=false
-const speaker=new Speaker(shelf,app.audio)
+let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,page='',stage='',turning=false
+const speaker=new Speaker(shelf,app.audio,()=>announcer.speaking||trainer.speaking),starter=new Starter(announcer,aloud),greeting=new Welcome(announcer,aloud)
+// After the finish the two at the microphone have the first word, and all of it.
+others.talking=()=>speaker.speaking||over>0&&ended+(performance.now()-over)*.12<(words.at(-1)?.until??0)
+others.mare=()=>{const name=entryName(app.course,app.horse),own=app.disk.career?.state?.horses.find(h=>h.name===name);return app.course.entry&&own?own.sex===0:mares.includes(mounts.findIndex(m=>m[0]===name))}
 // The list of what has been recorded comes with the first picture.
 onLoad(()=>shelf.open())
 // The results have no HUD. The last words stand beside them, on the side of the picture.
 const aside=document.createElement('div');aside.className='hud beside'
 
-const wanted=()=>app.cfg.commentary&&app.lessonAt<0&&!app.rehearsal&&[0,3].includes(app.course.mode)&&(!!app.course.entry||!!app.course.circuit)
+const inClass=()=>app.lessonAt<0&&!app.rehearsal&&!atHome(app.course)&&(!!app.course.land||[0,3].includes(app.course.mode)&&(!!app.course.entry||!!app.course.circuit))
+const wanted=()=>app.cfg.commentary&&inClass()
 // Where this round stands in its class. A class that is not known gets no words.
 function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
- const p=entrant(),off=!!first&&!twoRounds(app.course)
- return fromSingle(app.course,app.horse,{name:p.name,team:p.team,horse:entryName(app.course,app.horse)},rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined)
+ const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
+ if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
+ return fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined)
 }
 // One picture of the caption after another, for as long as there are words.
 function turn(){
@@ -45,7 +58,8 @@ function turn(){
  if(riding&&app.run){
   const hud=el('hud');if(hud&&!hud.querySelector('#spoken'))captions.attach(hud)
   if(app.run!==shown){shown=app.run;if(app.run.replaying)words=replayed(app.run.rec)}
-  captions.step(words,app.run.s[0])
+  // While he is called in over the loudspeakers, the two at the microphone wait.
+  captions.step(app.opening&&announcer.speaking?[]:words,app.run.s[0])
   // A replay speaks at its own pace only.
   if(app.screen!=='replay'||app.play&&app.seekSpeed===1)speaker.step(words,app.run.s[0]);else speaker.stop()
   // He canters on after the finish, and what is left of the words goes with him to the page.
@@ -66,21 +80,35 @@ function replayed(r:Ride):readonly Said[]{
  speak(aloud()?shelf.spoken:undefined);void shelf.warm()
  return wordsTo(r.id,r.c,()=>r.c.entry?undefined:situation(undefined),()=>{const run=new Run(coreOf(r.version),r.c,r.horse,r.help,r.fatigue,r.start,r);return read(run,empty).moments})
 }
+welcome.step=at=>{if(inClass())greeting.step(at,app.course,()=>{const s=situation();if(s)void shelf.warm('ring');return s})}
 onRide({
  begin(run,course){
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
   // Nobody announces a pair that is already on its way: that is practice.
-  if(!wanted()||run.s[0]>0)return
+  announcer.stop();starter.stop();trainer.clear();gate.call=undefined;if(aloud()&&(app.lessonAt>=0||skillOf(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
+  if(!inClass()||run.s[0]>0)return
   const s=situation();if(!s)return
-  speak(aloud()?shelf.spoken:undefined);void shelf.warm()
+  speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
+  if(course.land&&!app.again)starter.begin()
+  // The loudspeakers say who comes in, once: not when he tries again.
+  const [call,told]=entry(s),called=app.opening&&aloud()&&announcer.long(call,told)!==undefined
+  if(called)gate.call=()=>void announcer.say(call,told)
+  if(!wanted())return
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
-  booth=new Booth(course,s,run.rec.id);words=booth.said;start()
+  booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
  },
  event(e,run,live){if(live)booth?.event(e,run.s)},
- step(run,live){if(live)booth?.step(run.s);else if(!turning&&run!==shown)start()},
+ step(run,live){
+  if(live)booth?.step(run.s);else if(!turning&&run!==shown)start()
+  if(live&&run.course.land)starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!booth||words[0]?.until<=run.s[0]&&!speaker.speaking,el('hud'))
+ },
  end(ride,run){
-  if(!booth)return
+  // With nobody at the microphone the loudspeakers give the result.
+  if(!booth){
+   if(!app.cfg.commentary&&!run.replaying&&!run.from&&!run.course.land&&inClass()&&aloud())setTimeout(()=>{const r=ride.result,q=result(r,run.course.limit,stage,stage!=='second'&&leads(r.score,r.time));if(q&&app.lastResult===ride)void announcer.say(...q)},1100)
+   return
+  }
   booth.end(8);ended=run.s[0];over=performance.now();page='';booth=undefined
  },
- leave(){booth=undefined;if(!over){captions?.clear();speaker.clear()}}
+ leave(){booth=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
 })

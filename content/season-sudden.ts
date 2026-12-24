@@ -5,7 +5,7 @@ import {nth,type Lang} from './season-weekend'
 export const odds=['ride','storm','shoe','reserve','groom','buyer'] as const
 export type Odd=typeof odds[number]
 export type Bits={name?:string,horse?:string,own?:string,sum?:number,city?:string,stars?:number,weeks?:number,at?:number,of?:number,day?:string,extra?:number,foe?:string}
-const euros=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB')
+const euros=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB').replace(/,/g,'\u00a0')
 type Say={text:string,choices:{say:string,note?:string}[],after:string[]}
 export function words(k:Odd,o:Bits,l:Lang):Say{
  const de=l==='de',e=(n?:number)=>euros(n??0,l)

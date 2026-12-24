@@ -24,7 +24,8 @@ for(const c of trails){
  for(const d of dead){const l=d.kind===2?8.2*d.size:0;for(let s=0;s<=l;s+=1){const x=d.x+s*Math.cos(d.yaw),v=d.v+s*Math.sin(d.yaw);assert.ok(r.near(x,v)>7,`${c.land}: dead wood ${r.near(x,v).toFixed(1)} m from the ride`);if(s%4===0)assert.ok(Math.abs(d.y-s*Math.sin(d.lean)-r.height(x,v))<1.6,c.land+': a trunk that lies on the ground')}}
  assert.ok(dead.length>8&&dead.length<tall.length*.1,`${c.land}: ${dead.length} dead`)
  // No two trees beside each other have one colour.
- const inks=new Set(near.slice(0,200).map(p=>dyeOf(c.land!,p).getHexString()));assert.ok(inks.size>20,c.land+': shades '+inks.size)
+ // The dyes of Kentucky brighten, all three numbers are above one, and a hex number stops at one: compared at half their strength.
+ const inks=new Set(near.slice(0,200).map(p=>dyeOf(c.land!,p).multiplyScalar(.5).getHexString()));assert.ok(inks.size>20,c.land+': shades '+inks.size)
  console.log(`${c.land}: ${tall.length} trees, ${plan.length-tall.length} shrubs, heights ${low.toFixed(1)} to ${high.toFixed(1)} m, next tree at ${mean.toFixed(1)} m give or take ${(100*spread).toFixed(0)} %, ${dead.length} dead`)
 }
 // Every age occurs, and gaps are full of young ones.

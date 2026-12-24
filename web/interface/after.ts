@@ -16,6 +16,7 @@ import {take} from '../focus'
 import {conditionsOf,everWet} from '../light/conditions'
 import {judgeJump} from '../show'
 import {tried} from '../training/feature'
+import {ownBody} from '../ride/core'
 import {sum as triesOf} from '../training/words'
 import {ceremony} from '../show/honour/stage'
 import {fromCareer,fromOutcome} from '../show/honour/when'
@@ -34,6 +35,7 @@ import {beats,recordOf} from './records'
 import {ribbon} from './ribbon'
 import {placed} from './rosette-won'
 import {reason,sheetOf,table as lay,type Sheet} from './sheet'
+import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
 import './stage.css'
 import './after.css'
@@ -41,7 +43,7 @@ export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
 // Where it was ridden and what: the first line of the page and of the report.
 export function whereOf(q:Sheet){
  const c=app.course,lesson=app.lessonAt,day=todayWords()
- const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
+ const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?titleOf(c).startsWith(townOf(c))?titleOf(c):`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
  return [day?.kind,practised(q.ride)?tr`Practice`:'',name].filter(Boolean).join(', ')
 }
 // Six numbers with two decimals each, or the percent of a dressage test.
@@ -104,7 +106,7 @@ export function after(){
  const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,at=standing(own)
  const final=session?.reason==='Championship complete'?finalRank(session):0,mine=at?.rows.find(k=>k.you),place=at?.waiting||own?.title?0:final&&final<Infinity?final:mine?.place??0
  // Five tries at home with the trainer: how many were right, and what went wrong most.
- const home=tried(ride),atHome=home&&triesOf(c,home)
+ const home=tried(ride),atHome=home&&triesOf(c,home,ride.version>=ownBody)
  const head=atHome?{big:atHome.title,kind:'word'} as Head:own?.title?{big:own.title,kind:'word'} as Head:headOf(q,at,place),day=todayWords(),fault=r.status===Ends.Complete?a.jumps.find(wrong):a.jumps.filter(wrong).at(-1)??a.jumps.at(-1),out=outOf(r.status)
  const row=offer({clear:a.clear,done:a.done,time:r.time,place,...(fault?{fence:{name:fault.fence,n:a.jumps.indexOf(fault)}}:{})})
  // After the first course: how strong the others should be. From the last lesson
@@ -123,8 +125,11 @@ export function after(){
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
- <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?tr`The show`:tr`Main menu`}</button></div></footer></div>`
+ <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?app.disk.career?.state?.visit?tr`The show`:tr`The week`:tr`Main menu`}</button></div></footer></div>`
  announce([whereOf(q),head.big+(head.small??''),sum,gain,because].filter(Boolean).join('. '))
+ // What the trainer thinks of it is heard as well, once. After a lesson she also says
+ // what comes next.
+ if(fresh&&!q.filed&&!atHome&&!first?.said)rail.after(app.lessonAt>=0&&a.done?a.clear?'lesson'+app.lessonAt:'fallen':q.said?.id??'')
  // The place is taken in one move, as soon as the page has been seen.
  const box=ui.querySelector<HTMLElement>('.five');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
  behind(q)

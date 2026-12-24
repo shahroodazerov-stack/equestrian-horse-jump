@@ -117,7 +117,7 @@ function stick(){
 }
 const shot=()=>lineOf()?.pic??all()[at].pic
 const device=()=>input.pad?input.pad.replace(/\s*\(.*$/,''):''
-const under=()=>test()?tr`In a dressage test`:layoutName()+(device()?', '+device():'')
+const under=()=>test()?tr`In guided dressage`:layoutName()+(device()?', '+device():'')
 const legendOf=()=>{const pad=input.device==='pad',b=(i:number)=>button(input.pad,i);return `<button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button>${tryPrompt(from)}${touched()?`<button class="again" data-act="controls-reset" tabindex="-1"><i>${pad?b(2):'<kbd>R</kbd>'}</i>${performance.now()<sure?tr`Again to reset all`:tr`Reset`}</button>`:''}`}
 export function controlsPage(){
  const again=app.screen==='controls';page('controls',from);if(!again)requestAnimationFrame(live);said='';sure=0;input.heard=heardButton

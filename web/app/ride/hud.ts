@@ -24,9 +24,11 @@ import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
+import {Coach,type Aid} from '../../interface/court-cue'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
+import {trainer} from '../../show/voice/shared'
 import {on} from '../actions'
 import {settings} from '../apply'
 import {onRide} from './listen'
@@ -40,7 +42,8 @@ const replaySize=new ResizeObserver(([entry])=>{
   app.lastView=0
  }
 })
-const touch=()=>app.run.version<realAids||app.run.judge?[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect',tr`Collect`],['jump',app.run.judge?tr`Prepare`:tr`Jump`]]:[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect',tr`Reins`],['jump',tr`Leg`]]
+// In a dressage test each leg counts, and nobody asks for a gait.
+const touch=()=>input.saddle()?.test?[['left','◀'],['right','▶'],['latL',tr`Left leg`],['latR',tr`Right leg`],['collect',tr`Reins`],['lead','X'],['jump',tr`Leg`]]:app.run.version<realAids||app.run.judge?[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect',tr`Collect`],['jump',app.run.judge?tr`Prepare`:tr`Jump`]]:[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect',tr`Reins`],['jump',tr`Leg`]]
 export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
  const buttons=app.run.version<realAids&&challenge(app.course)?[...touch().slice(0,4),['long',tr`Lengthen`],...touch().slice(4)]:touch(),button=([id,name]:string[])=>`<button data-held="${id}">${name}</button>`
@@ -104,6 +107,7 @@ export function updateHud(){
  nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
+ if(live&&app.lessonAt>=0)trainer.hear(call)
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
  const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?(cue[0]?hint(cue[0]):'')+cue[1]:''
@@ -156,15 +160,23 @@ function above(limit:number):Line|undefined{
  if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${rider(first.name)}`,value:watch(first.time,xc)}
 }
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
+// The keys of the aids that the coach of a dressage test names, web/interface/court-cue.ts.
+const presses:Record<Aid,string>={legs:'jump',reins:'collect',back:'down',forward:'up',lead:'lead',left:'left',right:'right',legL:'latL',legR:'latR',reinL:'short',reinR:'long'}
+let coachOf=new Coach(),coached:unknown
 function testCue():[string,string,boolean?]|undefined{
  const s=app.run.s,j=app.run.judge!
  if(j.done)return
+ if(coached!==app.run){coached=app.run;coachOf=new Coach()}
  let cue:[string,string]=['',spoken(j.m.aid)]
  if(j.still)cue=j.hold>=j.holdGoal?['jump',tr`Salute`]:s[4]>.01?['halt',tr`Halt at X`]:['',tr`Hold still · ${Math.ceil(3-j.hold/120)} s`]
- if(j.m.special===1)cue=['jump',tr`Hold · Piaffe ${Math.max(0,Math.ceil((j.holdGoal-j.hold)/120))} s`]
- if(s[6]!==j.m.gait&&!j.still)cue=[s[6]<j.m.gait?'up':'down',gait[j.m.gait]]
+ const own=input.saddle()?.test,figure=j.m.special
+ if(figure===1){const n=Math.max(0,Math.ceil((j.holdGoal-j.hold)/120));cue=own?['',tr`Piaffe ${n} s`]:['jump',tr`Hold · Piaffe ${n} s`]}
+ if(own&&(!j.still||figure===1&&s[45]!==1)){
+  const told=coachOf.ask(s,j)
+  cue=['',told?told.aids.map(k=>hint(presses[k])).join('')+told.text:figure?'':cue[1]]
+ }else if(s[6]!==j.m.gait&&!j.still)cue=[s[6]<j.m.gait?'up':'down',gait[j.m.gait]]
  if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=['halt',tr`Halt at X`]
- return [cue[0],cue[1],j.still&&j.hold>=j.holdGoal]
+ return [cue[0],cue[1],j.still&&figure!==1&&j.hold>=j.holdGoal]
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.

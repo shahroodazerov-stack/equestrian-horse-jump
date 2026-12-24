@@ -27,6 +27,7 @@ const rules:[name:string,bad:RegExp][]=[
 // The few that have a reason. `sheet`, a piece of the rule, and why.
 const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/yard/pages/field.css','url(/stable/field.webp)','The photograph of the field, on which the horses stand'],
+ ['web/yard/pages/years.css','url(/stable/field.webp)','The same photograph, on which one horse grows up'],
  ['web/interface/barn-front.css','url(/','The barn as a still, until the living one is drawn'],
  ['web/style.css','url(/home-','The same still on the first page'],
  ['web/interface/stage.css','linear-gradient(','The one shade between picture and letters. It is made here for all pages and nowhere else'],
@@ -50,6 +51,7 @@ const table=new Set(['111315','0b0c0d','ffffff','000000','b9bdc2','54595f','c810
 const own:Record<string,[colours:string[],why:string]>={
  'web/speed/speed.css':[['0b1118'],'The plate of the measuring tool, not part of the game'],
  'web/yard/pages/field.css':[['57683c'],'The grass behind the photograph of the field, until it is there'],
+ 'web/yard/pages/years.css':[['57683c'],'The same grass behind the same photograph'],
  'web/interface/report.css':[['2b6d9c'],'Water on the course plan']
 }
 const full=(c:string)=>{const h=c.slice(1).toLowerCase();return (h.length<5?[...h].map(q=>q+q).join(''):h).slice(0,6)}
@@ -109,7 +111,7 @@ const spoken:[file:RegExp,text:string,why:string][]=[
 // of theirs still have one of these habits. A number may fall, never rise: who
 // repairs some writes the smaller number.
 const waiting:Record<string,number>={
- 'content/story':1,'web/career':0,'content/yard':0,'web/yard':0,'web/show':35,'content/show':0,'web/sound':0,'content':0,'web':0
+ 'content/story':1,'web/career':0,'content/yard':0,'web/yard':0,'web/show':16,'content/show':0,'web/sound':0,'content':0,'web':0
 }
 const ours=(f:string)=>/^web\/(?:interface|app|light|ride)\//.test(f)||/^web\/show\/replay\//.test(f)||/^web\/(?:options|score|awards|tackroom|controls|coach|ui|photo|planner|glyph)\.ts$/.test(f)||/^content\/(?:lessons|circuit|cross\w*|horses|field|courses|country|grounds|masters|challenge|tour|world|classes|today)\.ts$/.test(f)
 const placeOf=(f:string)=>/^web\/career/.test(f)?'web/career':/^content\/(?:season|people|strength)/.test(f)?'content/story':Object.keys(waiting).find(k=>k.includes('/')&&f.startsWith(k+'/'))??f.split('/')[0]

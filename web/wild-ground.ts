@@ -66,7 +66,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      vec2 there=texture2D(relief_,((q-box.xy)/box.zw*(cells-1.)+.5)/cells).rg;n=clamp(mix(top-there.r,depth,.15),.0,30.);q=S+down.xz/max(.3,-down.y)*n;depth=max(.001,n);px*=k;py*=k;path=n/max(.35,-down.y)+n*1.15;
     }
     open_=1.;float n1=noise(q*.93)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2,big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mid=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;
-    vec3 N=normalize(up3);float tilt=1.-N.y;vec4 kept=apron(q,n1,mid);float mown=kept.x*step(depth,-.02);wood*=1.-mown;
+    vec3 N=normalize(up3);float tilt=1.-N.y;vec4 kept=apron(q,n1,mid);float fresh=fresh_;float mown=kept.x*step(depth,-.02);wood*=1.-mown;
     // No mower drives along the side of a bank.
     {float side=1.-smoothstep(.06,.19,tilt+.13*(noise(q*.83+3.)-.5)+.07*(n1-.5));mown*=side;kept.w*=side;}
     sumC=vec3(0.);sumN=vec2(0.);sumW=sumA=1e-4;
@@ -139,7 +139,8 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      // Grass between the lens and the sun lets the light through.
      vec3 look_=normalize(at3-cameraPosition);float thru=pow(max(0.,dot(normalize(look_.xz),normalize(sunAt.xz))),3.)*(1.-abs(look_.y))*(1.-.6*sunAt.y);col*=1.+vec3(.95,.85,.25)*thru*g_*smoothstep(4.,30.,d);}
     // Mown short: paler than the meadow, each lane leaning the other way.
-    {float k=mown*g_;vec3 cut=mix(rich,pale,.50+.35*(big-.5));cut=mix(vec3(dot(cut,vec3(.3,.6,.1))),cut,.80)*vec3(.62,.64,.55);cut*=(1.+.17*kept.y*(1.-.3*smoothstep(60.,220.,d)))*(.80+.40*mid)*(.70+.60*n1);col=mix(col,mix(cut,col*1.16,.42),k*.84*(1.-.8*worn));slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
+    // A longer way was cut this morning: pale stubble, and the hay lies in a row along both edges.
+    {float k=mown*g_,hay=fresh*4.*mown*(1.-mown)*(.55+.6*n1);vec3 cut=mix(rich,pale,.50+.35*(big-.5));cut=mix(vec3(dot(cut,vec3(.3,.6,.1))),cut,.80)*vec3(.62,.64,.55);cut=mix(cut,vec3(dot(cut,vec3(.34,.56,.10)))*vec3(1.62,1.50,.80),.62*fresh);cut*=(1.+.17*kept.y*(1.-.3*smoothstep(60.,220.,d)))*(.80+.40*mid)*(.70+.60*n1);col=mix(col,mix(cut,col*1.16,.42-.22*fresh),k*.84*(1.-.8*worn));col=mix(col,vec3(.30,.245,.125)*(.55+.75*mid)*(.75+.5*n1),hay*.62*g_);slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
     ${sandy?'':`// Close by, turf is bunches of blades on a dark foot. Each throws its shadow over the next. The blades
     // of grass-tufts.ts stand in the same places. Where they thin out, the ground alone carries the pattern.
     {float turf_=g_*(1.-smoothstep(45.,95.,d))*step(depth,-.02);
@@ -173,7 +174,7 @@ ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y
      float mark=smoothstep(.045,.0,abs(up-.115-.05*(texture2D(laceMap,q*.071).b-.5)))*smoothstep(.42,.62,texture2D(laceMap,q*.37).r+.25*texture2D(laceMap,q*.05).b)*(1.-away)*(1.-rock)*step(-.5,still);
      col=mix(col,${r.c.land==='autumn'?'mix(vec3(.16,.085,.035),vec3(.36,.17,.04),noise(q*31.))':r.c.land==='blossom'?'vec3(.66,.50,.52)':'mix(vec3(.11,.08,.05),vec3(.34,.31,.25),noise(q*37.))'},mark*.75);
      damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));${wild?'damp=max(damp,max(trod.soak*line_*.9,trod.pool));film=max(film,trod.pool);puddle_=trod.pool;':''}}`}
-    if(depth>0.)damp=1.;col*=mix(vec3(1.),${sandy?'vec3(.55,.565,.60)':'vec3(.42,.39,.37)'},damp);shine=film*(1.-.5*away);still_=puddle_;
+    if(depth>0.)damp=1.;col*=mix(vec3(1.),${sandy?'vec3(.55,.565,.60)':'vec3(.41,.402,.355)'},damp);shine=film*(1.-.5*away);still_=puddle_;
     if(path>0.){
      vec3 through=exp(-path*${(b.water.clear>1?.95:.42/b.water.clear).toFixed(3)}*vec3(${b.water.clear>1?'.52,.13,.11':'1.05,.70,.92'}));
      // Ripples gather the sun into a net of light that wanders over the stones.
@@ -186,7 +187,7 @@ ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.95,${sandy?'.055':'mix(.34,.05,still_)'},shine);`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(sumN.x,0.,-sumN.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.42,.9,shine);material.specularF90=mix(.14,.8,shine);')
-   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
+   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${sandy?'':'{\n    // A film on mud is no mirror: what the sky gives it comes back muddy. Blue on red earth would be violet.\n    vec3 sky_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(sky_,dot(sky_,vec3(.28,.60,.12))*vec3(1.,.95,.76),min(1.,shine*3.)*(1.-.35*still_));reflectedLight.directSpecular*=mix(vec3(1.),vec3(.62,.56,.44),min(1.,shine*3.)*(1.-still_));float shade_=dot(reflectedLight.indirectDiffuse,vec3(.28,.60,.12));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,shade_*vec3(1.04,1.,.78),.70*shine);}'}${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
  }
  m.customProgramCacheKey=()=>'wild-ground-'+r.c.land+low
  return m

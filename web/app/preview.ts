@@ -4,6 +4,7 @@ import {firstView} from '../present'
 import {Run} from '../run'
 import {arrived,travel} from '../travel'
 import {low,quality} from './apply'
+import {company} from './company'
 import {boardLine} from './format'
 import {app} from './state'
 import {before} from '../interface/before'
@@ -58,7 +59,7 @@ function raiseArena(){
   }
   cancelPreview()
   if(status!=='ready'||!active())return
-  app.view.prepare(app.course,app.horse,true)
+  company();app.view.prepare(app.course,app.horse,true)
   // Yield between building the venue and uploading the geometry.
   settleBrief=window.setTimeout(()=>{
    if(!active())return

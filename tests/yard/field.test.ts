@@ -1,6 +1,8 @@
 // A horse at liberty: whatever it decides, no foot slides, the canter has its
 // beats and its moment in the air, and the leading foot is the inner one.
 import assert from 'node:assert/strict'
+// The ring at home and this meadow need each other. The game always loads the ring first.
+import '../../web/home/land'
 import {runner,paces} from '../../web/yard/barn/run'
 import {buildAt} from '../../web/yard/barn/newborn'
 import {animal,type Sheep} from '../../web/yard/barn/herd'

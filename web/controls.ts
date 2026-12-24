@@ -109,7 +109,8 @@ export class Input{
   if(at?.own&&k in notches){this.queue|=notches[k];return}
   if(at&&['up','down','jump'].includes(k)){
    this.steps.push(...goes(k==='jump'?'leg':k as 'up'|'down',at,this.ups(),this.held.has('up')||this.pad25.y>.5))
-   if(k==='jump'&&(!at.own||at.help.takeOff))this.queue|=8
+   // Before the judge the same key salutes, once he stands.
+   if(k==='jump'&&(!at.own||at.help.takeOff||at.test))this.queue|=8
    return
   }
   const code=({up:1,down:2,halt:4,jump:8,lead:16,collect:32} as Record<string,number>)[k]||0
