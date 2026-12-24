@@ -103,7 +103,7 @@ export const evenings:Record<string,Spot>={
  // The sea has cleared the sky: apricot below, turquoise above.
  labaule:{plate:38,sun:[35,11],rig:s(4.4,[1.34,.95,.60],1.12,1.70,.0005,{polar:0}),row:'late',mood:{fill:.62,cool:.0,balance:[1.0,1,1.0],colour:1.08}},
  // A black sky to the east, and the sun gets in under it.
- hickstead:{plate:30,sun:[-138,12],rig:s(5.6,[1.44,.93,.42],.62,1.86,.0006,{polar:0,disc:false}),damp:.34,row:'late',mood:{fill:.52,cool:.16,contrast:1.12,balance:[1.02,1,.99]}},
+ hickstead:{plate:30,sun:[30,10],rig:s(5.6,[1.44,.93,.42],.82,1.80,.0006,{polar:0,disc:false}),damp:.34,row:'late',mood:{fill:.52,cool:.16,contrast:1.12,balance:[1.02,1,.99]}},
  // Violet over the harbour. The sun is a memory on the Rock.
  monaco:{plate:7,sun:[-45,9],rig:s(2.2,[1.44,.86,.66],1.22,2.0,.0006,{polar:0}),row:'late',mood:{fill:.66,cool:.0,contrast:1.06,colour:1.10,balance:[1.0,.975,1.06]}},
  // Clear and cold off the river, and every tower has a gold side and a blue one.
