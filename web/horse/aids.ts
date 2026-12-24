@@ -78,8 +78,8 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // Over the fence: who does not let go of the reins catches him in the mouth. The neck cannot
  // go out, so the back goes down and the hind legs drop after it.
  // It ends at the landing: what he takes up there is a rein again.
- const caught=s[19]<0?0:(1-free)*(1-smooth((s[19]-.62)/.38))*smooth((Math.max(held,right)-.56)/.42)
- add(m,caught,{neck:.18,head:.24,jaw:.85,chest:.045,tuck:-.150,arch:-.030,crest:-.028,white:.5,swish:.5*one});ears(m,-.9*caught)
+ const caught=s[19]<0?0:(1-free)*(1-smooth((s[19]-.62)/.38))*smooth((Math.max(held,right)-.50)/.50)
+ add(m,caught,{neck:.14,head:.17,jaw:.85,chest:.045,tuck:-.150,arch:-.030,crest:-.028,white:.5,swish:.5*one});ears(m,-.9*caught)
 }
 // ---- At once -------------------------------------------------------------------------
 // The body needs a stride to do what it is told. That he has heard it he shows in a fiftieth of
