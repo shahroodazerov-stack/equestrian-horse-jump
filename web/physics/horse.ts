@@ -5,7 +5,7 @@ export type Aids={hand:[number,number],rein:number,leg:[number,number],behind:[n
 export type Soil={grip:number,slope:number,deep:number,water?:number}
 export type Kind={power:number,stride:number,forward:number,supple:number,crooked:number,school:number}
 export const still=():Aids=>({hand:[0,0],rein:0,leg:[0,0],behind:[0,0],ahead:0,side:0,up:.1,look:0})
-const names=['speed','drift','yaw','turn','x','v','lean','phase','rate','length','lead','gait','run','lofty','leans','round','quiet','crossed','work','wish','spring','underL','underR','rear','out','neck','bend','hold','nod','rib','pullL','pullR','askL','askR','yieldL','yieldR','wide','beat','gone','poise','wild','push'] as const
+export const names=['speed','drift','yaw','turn','x','v','lean','phase','rate','length','lead','gait','run','lofty','leans','round','quiet','crossed','work','wish','spring','underL','underR','rear','out','neck','bend','hold','nod','rib','pullL','pullR','askL','askR','yieldL','yieldR','wide','beat','gone','poise','wild','push'] as const
 export type Body=Record<typeof names[number],number>&{feet:{at:number,load:number,used:number,down:boolean}[]}
 type Out={memory:WebAssembly.Memory,horse_at():number,horse_aids():number,horse_ground():number,horse_traits():number,horse_set(speed:number,lead:number):void,horse_step():void,horse_size():number}
 export class Ridden{

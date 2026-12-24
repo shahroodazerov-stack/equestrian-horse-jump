@@ -12,7 +12,7 @@ import {packAssists,presets,St} from '../../content/ride-events'
 import type {Movement} from '../../content/tests'
 import {angle,empty,type Controls} from '../../web/sim'
 import {court,followTest} from '../../web/ride/court'
-export type Hand=(s:Float32Array,j:Judge,m:Movement,x:Controls)=>void
+export type Hand=(s:Float32Array,j:Judge,m:Movement,x:Controls,core:Core)=>void
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const tests=['test','event','gp','special','music'] as const
 // Where the halt that comes next is, metres from here.
@@ -41,7 +41,7 @@ export function aids(error=0,seed=1):Hand{
   if(m.gait===0){if(gait)x[5]|=4;if(j.hold>=j.holdGoal)x[5]|=8;return}
   if(far<2.2){x[5]|=4;return}
   if(s[0]%12===1){
-   const turn=followTest(s,m,j.j),side=kind===4?s[1]>0===Math.cos(s[3])<0?1:1:Math.sign(kind||1)
+   const line=followTest(s,m,j.j),turn=clip(line+.35*(line-s[32]/1.21),-1,1),side=kind===4?s[1]>0===Math.cos(s[3])<0?1:1:Math.sign(kind||1)
    // How fast, how short and how much spring they want.
    let want=m.gait===1?kind===6?2:1.7:m.gait===2?kind===6&&j.j<m.path.length-10?5:kind===7||kind===4||Math.abs(kind)===5?2.9:3.5:kind===6?6:kind===7?3:4.9
    if(far<9)want=2.8
@@ -52,8 +52,8 @@ export function aids(error=0,seed=1):Hand{
     if(gait>m.gait)both=gait===2&&m.gait===1&&speed<2.1?0:.6;else l=rr=gait===2?.5:.9
     if(gait===2&&m.gait===3&&s[0]-last>150){keep[5]|=16;last=s[0]}
    }else{
-    both=clip((high?.72:kind===7?.36:kind===4||Math.abs(kind)===5?.25:.06)-slow*(slow<0?.45:.25),0,.95)
-    l=rr=slow>.25||high||kind===7?clip((high?.8:kind===7?.25:0)+slow*.45):0
+    both=clip((high?.72:kind===7?.36:kind===8?.3:kind===4||Math.abs(kind)===5?.25:.06)-slow*(slow<0?.45:.25),0,.95)
+    l=rr=slow>.25||high||kind===7||m.gait===3?clip((high?.8:kind===7?.3:m.gait===3?.2:0)+slow*.45):0
    }
    if(m.lead&&gait===3&&s[8]!==m.lead&&s[0]-last>240){keep[5]|=16;last=s[0]}
    if(kind===8&&gait===3&&j.changes<4&&j.j>4&&s[0]-last>240){keep[5]|=16;last=s[0]}
@@ -78,6 +78,8 @@ export function aids(error=0,seed=1):Hand{
     look=clip(side*.35+1.6*off,-1,1)
    }else if(kind===3&&gait===3){look=m.lead;l=rr=1;if(m.lead>0)right+=.1;else left+=.1}
    else if(Math.abs(turn)>.05)bend(clip(turn*1.3,-1,1))
+   // Down into another gait: the leg waits, for a schooled horse stops on hand and seat alone.
+   if(gait>m.gait){l=rr=0;if(gait===3)left+=.15,right+=.15}
    rein=kind===1||kind===3?1:0
    keep[0]=Math.round(clip(look+slip()*.2,-1,1)*32)/32;left=clip(left+both);right=clip(right+both)
    keep[2]=right-left;keep[3]=(left+right)/2;keep[4]=high||kind===7||gait>m.gait?-.6:0
@@ -94,7 +96,7 @@ export function rideTest(wasm:WebAssembly.Module,id:string,hand:Hand,setup={}){
  const core=new Core(wasm,dressage(id,id),{start:2,...setup}),s=core.state,j=new Judge(id,judgingOf(court)),lines:Line[]=[]
  let at=0,n=0,sums=seen.map(()=>0)
  while(!j.done&&!s[29]&&s[0]<120*700){
-  const m=j.m,x=empty();hand(s,j,m,x);core.step(x,e=>{if(e.type===1)j.onStep(e.limb,e.tick,s[10]);if(e.type===13)j.onChange(e.value)})
+  const m=j.m,x=empty();hand(s,j,m,x,core);core.step(x,e=>{if(e.type===1)j.onStep(e.limb,e.tick,s[10]);if(e.type===13)j.onChange(e.value)})
   n++;seen.forEach(([,f],i)=>sums[i]+=f(s));j.update(s,!!(x[5]&8))
   if(j.index>at){const k=j.marks[at];lines.push({name:m.name,kind:m.special,mark:k.mark,metrics:k.metrics,seconds:n/120,means:Object.fromEntries(seen.map(([k],i)=>[k,sums[i]/n]))});at=j.index;n=0;sums=seen.map(()=>0)}
  }
