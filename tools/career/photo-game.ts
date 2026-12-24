@@ -1,18 +1,21 @@
 // The whole way once in the running game: a career stands at the gate, a scripted rider rides
 // the round, the photographer works behind the page after it, and on Monday the prints lie
 // on the page of the week and one is kept. The processor draws, so he is told not to mind.
-//   flock /tmp/render.lock npx tsx tools/career/photo-game.ts OUT [level=2] [place=paris] [nth=0] [stage=0]
+//   npx tsx tools/career/photo-game.ts OUT [level=2] [place=paris] [nth=0] [stage=0]
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium} from 'playwright'
-import * as K from '../../web/career'
 import {play} from './play'
+// @ts-expect-error a script without types
+import {heldByCaller,take} from '../shoot/lock.mjs'
 const [out,...rest]=process.argv.slice(2),o=Object.fromEntries(rest.map(a=>a.split('=') as [string,string])),W=+(process.env.W??1280),H=+(process.env.H??720);mkdirSync(out,{recursive:true})
 let saved='',seen=0
 try{play({level:'strong',seed:+(o.seed??7),seasons:4,on:{gate(at,t){
- if(t.show.level<+(o.level??1)||o.place&&t.show.place!==o.place||t.stage!==+(o.stage??0)||t.course.mode!==0||seen++<+(o.nth??0))return
+ if(o.list)console.log(t.show.place,t.show.level,t.cls.name,t.cls.tall,t.stage,t.course.mode);if(t.show.level<+(o.level??1)||o.place&&t.show.place!==o.place||t.stage!==+(o.stage??0)||t.course.mode!==+(o.mode??0)||o.tall&&t.cls.tall!==+o.tall||seen++<+(o.nth??0))return
  at.career.state!.memory=at.memory;saved=JSON.stringify(at.career);console.log(t.show.place,'level',t.show.level,t.cls.name,'round',t.stage+1);throw Error('enough')
 }}})}catch(e){if((e as Error).message!=='enough')throw e}
-if(!saved)throw Error('Nobody stands at that gate');void K
+if(!saved)throw Error('Nobody stands at that gate')
+if(o.list)process.exit()
+const free=heldByCaller()?()=>{}:await take(()=>console.log('waiting for the render lock'))
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{
  const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage();p.setDefaultTimeout(900000)
@@ -35,8 +38,12 @@ try{
  const got=await p.evaluate(`(async()=>Promise.all(S.all(app.disk.career).map(async q=>{const a=new Uint8Array(await (await fetch(S.urlOf(q))).arrayBuffer());let s='';for(const v of a)s+=String.fromCharCode(v);return {...q,data:btoa(s)}})))()`) as {id:string,data:string,shot:{kind:string,tick:number}}[]
  for(const [i,{data,...q}] of got.entries()){writeFileSync(`${out}/print-${i}.jpg`,Buffer.from(data,'base64'));console.log(' ',JSON.stringify(q).slice(0,420),Math.round(data.length*.75/1000)+' kB')}
  // The rest of the show is left out, the lorry drives home, and it is Monday.
- for(let i=0;i<40&&await p.evaluate(`!!app.disk.career.state.visit`);i++){const a=await p.evaluate(()=>{const all=[...document.querySelectorAll<HTMLElement>('#ui [data-act]')].map(e=>e.dataset.act!);return ['c-leave','c-skip','c-scratch','c-back','c-odd0','c-say0'].find(a=>all.includes(a))??all.find(a=>/^c-(skip|leave)/.test(a))??'career'});await press(a);await p.waitForTimeout(250)}
+ const out_=()=>p.evaluate(`!app.disk.career.state.visit`);await press('career')
+ for(let i=0;i<40&&!await out_();i++){
+  if(await p.evaluate(`!!app.disk.career.state.visit.live`)){await press('c-scratch');await press('c-scratch')}else await press(await p.$('#ui [data-act=c-leave]')?'c-leave':'c-skip')
+  await p.waitForTimeout(150)
+ }
  lap('Monday: '+await text());await p.waitForSelector('.prints img');await p.waitForTimeout(400);await p.screenshot({path:out+'/monday.png'})
  await p.click('.prints [data-act^=c-print]');await p.waitForTimeout(400);await p.screenshot({path:out+'/kept.png'});lap('kept: '+await p.evaluate(`JSON.stringify(S.prints(app.disk.career).map(q=>[q.horse,q.place,q.kept,q.pos,q.among]))`))
  const h=await p.evaluate(`S.prints(app.disk.career)[0].h`);await press('c-album'+h);await p.waitForSelector('.album img');await p.waitForTimeout(300);await p.screenshot({path:out+'/album.png'});lap('the pictures: '+await text())
-}finally{await b.close()}
+}finally{await b.close();await free()}

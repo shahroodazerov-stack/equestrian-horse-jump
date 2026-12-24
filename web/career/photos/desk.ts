@@ -22,8 +22,8 @@ import {cutOut,develop,jpeg} from './shoot'
 import {put,type Print} from './store'
 
 export type Of=Omit<Print,'id'|'shot'|'nr'|'made'>
-type Job={ride:Ride,shot:Shot,turn:number,print:Print,scene:unknown}
-let queue:Job[]=[],now_:{job:Job,steps:ReturnType<typeof develop>,scale:number}|undefined,timer=0,made=0
+type Job={ride:Ride,shot:Shot,turn:number,print:Print}
+let queue:Job[]=[],ring:unknown,now_:{job:Job,steps:ReturnType<typeof develop>,scale:number}|undefined,timer=0,made=0
 // For the pictures of a test, where nobody waits and the processor draws.
 export const trial={always:false,get left(){return queue.length+(now_?1:0)}}
 const able=()=>!!app.view&&(!app.view.software||trial.always)&&!!app.view.scene
@@ -41,9 +41,10 @@ export function after(ride:Ride,of:Of){
  const id=[of.of,of.at,of.day,of.stage,ride.id].join('.')
  // Of the round before only what is still to be taken in the same ring would be left, and
  // the fences are others now.
+ ring=undefined
  // Each of a round from another place.
  const from=Math.floor(dice(id)()*6)
- queue=shots(ride).map((shot,i)=>({ride,shot,turn:from+i,scene:app.view.scene,print:{...of,id:id+'.'+i,shot,nr:number(of,ride,i),made:++made}}))
+ queue=shots(ride).map((shot,i)=>({ride,shot,turn:from+i,print:{...of,id:id+'.'+i,shot,nr:number(of,ride,i),made:++made}}))
  wake()
 }
 export function stop(){
@@ -65,9 +66,10 @@ function work(){
  if(document.hidden||!hidden()){if(now_){queue.unshift(now_.job);end()}wake();return}
  if(!now_){
   const job=queue.shift();if(!job)return
-  // Somebody else has ridden in this ring since, or it was pulled down.
-  if(app.view.scene!==job.scene){queue=[];return}
-  prepareRide(job.ride.c,job.ride.horse);if(app.view.scene!==job.scene){queue=[];return}
+  // The first page after the round still has its ring, whoever was shown in it meanwhile.
+  // Once that is pulled down nothing is built again for a picture.
+  ring??=app.view.scene;if(app.view.scene!==ring){queue=[];return}
+  prepareRide(job.ride.c,job.ride.horse);if(app.view.scene!==ring){queue=[];return}
   const scale=app.view.scale,least=960/Math.min(innerWidth,innerHeight*1.5)
   app.view.optics.still=true;app.view.land.clear();if(scale<least)app.view.resize(Math.min(3,least))
   now_={job,scale,steps:develop(app.view,coreOf(job.ride.version),job.ride,job.shot,{turn:job.turn,sun:sunOf(app.view.scene)})}
