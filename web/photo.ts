@@ -36,7 +36,7 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
  const label=()=>{hands=input.device;for(const [k,pad,cap] of caps)panel.querySelector(`[data-cap=${k}]`)!.innerHTML=hands==='pad'?button(input.pad,pad):hands==='touch'?'':`<kbd>${cap}</kbd>`}
  const panel=document.createElement('div');panel.className='photo'
  panel.innerHTML=`<div class="thirds" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="strip"><div class="dials" role="group" aria-label="${tr`Camera`}">${order.map(k=>`<button class="dial" role="slider" data-dial="${k}" aria-label="${name[k]}" aria-valuemin="0" aria-valuemax="${marks[k].length-1}"><span>${name[k]}</span><b></b><i aria-hidden="true"><u>${marks[k].map(()=>'<s></s>').join('')}</u></i></button>`).join('')}</div>
- <div class="does"><button class="take" data-act="shutter" data-first><em data-cap="shutter"></em><span>${tr`Take the picture`}</span></button><button data-press="eye"><em data-cap="eye"></em><span>${tr`Focus on the eye`}</span></button><button data-press="bare"><em data-cap="bare"></em><span>${tr`Hide the dials`}</span></button><button data-act="back"><em data-cap="back"></em><span>${tr`Done`}</span></button></div></div>`
+ <div class="does"><button class="take" data-act="shutter" data-first><em data-cap="shutter"></em><span>${tr`Take the picture`}</span></button><small class="told" role="status"></small><button data-press="eye"><em data-cap="eye"></em><span>${tr`Focus on the eye`}</span></button><button data-press="bare"><em data-cap="bare"></em><span>${tr`Hide the dials`}</span></button><button data-act="back"><em data-cap="back"></em><span>${tr`Done`}</span></button></div></div>`
  ui.classList.add('framing');ui.append(panel);announce(tr`Photo mode`)
  const dials=Object.fromEntries([...panel.querySelectorAll<HTMLElement>('.dial')].map(e=>[e.dataset.dial,e])) as Record<Dial,HTMLElement>
  function show(k:Dial){
@@ -128,6 +128,10 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
   sharp=v.focus||(deep.length?Math.min(...deep):side.distanceTo(eye.position))
   view.lend(eye,{focus:sharp,aperture:v.lens/1000/v.stop,exposure:2**v.light,travel:undefined})
  }
+ // Said on the strip itself, so that nothing lies on the picture. With the strip away
+ // it is said as everywhere else.
+ let quiet=0
+ const tell=(t:string)=>{if(bare){done(t);return}const e=panel.querySelector('.told')!;e.textContent=t;e.setAttribute('title',t);panel.classList.add('saved');clearTimeout(quiet);quiet=window.setTimeout(()=>{e.textContent='';panel.classList.remove('saved')},4200)}
  const next=()=>new Promise<void>(go=>requestAnimationFrame(()=>go()))
  async function shutter(){
   if(busy)return
@@ -140,7 +144,7 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
    // A still gathers over a few pictures.
    for(let i=big>was?9:1;i>0;i--){aim();draw();if(i>1)await next()}
    const blob=await new Promise<Blob|null>(r=>canvas.toBlob(r,'image/png')),size=canvas.width+' × '+canvas.height
-   if(blob){const to=await saveFile('The Last Stride '+stamp()+'.png',blob);done(tr`Saved ${to}, ${size}.`)}
+   if(blob){const to=await saveFile('The Last Stride '+stamp()+'.png',blob);tell(tr`Saved ${to}, ${size}.`)}
   }finally{if(big>was)view.resize!(was);panel.classList.remove('open');dirty=9;busy=false}
  }
  return {
@@ -151,6 +155,7 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
   frame(){if(input.device!==hands)label();if(dirty<=0||busy)return;dirty--;aim();draw()},
   wake(){dirty=9},
   end(){
+   clearTimeout(quiet)
    canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',go);canvas.removeEventListener('lostpointercapture',release);canvas.removeEventListener('wheel',wheel);canvas.removeEventListener('contextmenu',menu);window.removeEventListener('keydown',typed,true)
    view.lend();view.reset();panel.remove();ui.classList.remove('framing')
   }
