@@ -60,7 +60,8 @@ export function gateLane(lane:T.Object3D,door:T.Object3D,site:number){
  const board=paint(finish,light),post=paint(finish,deep),show=paint('timber',first),band=paint('timber',colours[2]),b=new Body(),g=new Body()
  for(const s of [-1,1]){
   for(let j=1;j<=7;j++){b.slab(post,s*2.86,.64,3*j,.17,1.28,.17,'bt',[0,1,0]);cap(b,post,s*2.86,1.28,3*j,.17)}
-  for(let j=0;j<7;j++)for(const y of heights)b.slab(board,s*2.86,y,3*j+1.5,.05,.135,2.99,'',[0,0,1])
+  // Beside the gate one board is enough: the things of the grooms show under it.
+  for(let j=0;j<7;j++)for(const y of j<2?[heights[2]]:heights)b.slab(board,s*2.86,y,3*j+1.5,.05,.135,2.99,'',[0,0,1])
   b.slab(show,s*2.835,.82,0,.27,1.64,.27,'b',[0,1,0]);b.slab(band,s*2.835,1.5,0,.286,.08,.286,'');b.slab(show,s*2.835,1.655,0,.33,.03,.33,'');cap(b,show,s*2.835,1.67,0,.31,.11)
   for(const y of [.35,1.13])b.pipe(P.dark(),[[s*2.71,y-.075,.05],[s*2.71,y+.075,.05]],.033,8)
  }

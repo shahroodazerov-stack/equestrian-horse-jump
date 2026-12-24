@@ -103,7 +103,14 @@ export function daysOf(c:Pick<Carrying,'seed'|'at'>,dam:Pick<Parent,'key'>):numb
  const r=dice(c.seed,'days'),w=weekOf(c.at),month=w<14?1.7:w<18?.7:w<23?-1.2:-5.1
  return Math.round(clamp(338.5+(sexOf(c.seed)===2?1.3:-1.3)+month+bell(dice(dam.key,'carries'))*3.5+bell(r)*7.7,320,370))
 }
-const sexOf=(seed:number)=>dice(seed,'sex')()<.5?2:0
+export const sexOf=(seed:number)=>dice(seed,'sex')()<.5?2:0
+// Two at once. Some pregnancies begin like that, and none may
+// go on like that, because a mare can feed one. So a vet who sees two rings acts on
+// the day. Before the sixteenth day it nearly always goes well, later it is a
+// matter of luck. That order is the one of the literature (JAVMA 2014, 245, 70,
+// and others, search summaries only). The numbers here are ours.
+export const twins={share:.11,early:.94,late:.5,alone:.5}
+export const twoOf=(c:Pick<Carrying,'seed'>)=>dice(c.seed,'two')()<twins.share
 const crossedOf=(c:Pick<Carrying,'sire'|'genes'|'seed'>,dam:Parent,own:Register,near=close(c.sire,dam.key,own))=>crossed(c.genes,dam.genes,dice(c.seed,'genes'),near)
 // Inbred parents have less left to deal out.
 const close=(a:string,b:string,own:Register)=>[a,b].reduce((n,k)=>n+inbreeding(...parentsOf(k,own),own)/2,0)

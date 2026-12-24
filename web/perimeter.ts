@@ -1,9 +1,11 @@
+import {entryOf} from './arena/entry'
 import {dates} from './dates'
 import {salons} from './salon'
 import {standards} from './standards'
 import {parade,printFlag} from './home-colours'
 import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
+import {courted} from './arena/forecourt'
 import {collectingRing} from './collecting-ring'
 import type {Bay,Patron} from './terrace'
 import {cover,tribune,footing,type Roof} from './stand-kit'
@@ -13,7 +15,7 @@ import {takes} from './arena/aachen'
 import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-boards'
 import {railed,timberRail} from './arena/ringside'
 import {hedgerow} from './village'
-import {gated,gateway,poleHeight,poles as gatePoles} from './arena/gates'
+import {gated,gateway,poles as gatePoles} from './arena/gates'
 import {paintBoard,sponsors} from './arena/sponsors'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
@@ -563,7 +565,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
- const entry=course.g[0].p[0],athens=!course.circuit?.site,made=stock(course.circuit?.site??0),hedges:number[][]=[]
+ const entry=entryOf(course),athens=!course.circuit?.site,made=stock(course.circuit?.site??0),hedges:number[][]=[]
  if(indoor)salons(sc,enclosure(2,entry),room==='glass',low,guests)
  const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
@@ -583,7 +585,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const post=athens?fieldPost(low):undefined,cap=new T.SphereGeometry(.124,8,6)
  for(let side=0;side<4;side++){
   const turn=side*PI/2,c=cos(turn),s=sin(turn),long=side%2===1
-  const w=long?60:45,d=long?45:60
+  const w=long?60:45,d=long?45:60,end_=w-.01
   const root=group(solid,-d*s,0,-d*c),green=group(land,-d*s,0,-d*c)
   root.rotation.y=green.rotation.y=turn
   // Keep the whole entrance passage clear, including the opening arc.
@@ -619,18 +621,22 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
      if(!low)box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
     }
    }
-   for(let j=0;j<count;j++){
-    const a=start+j*pitch+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
-    if(hedged(made,j,count)){const near=j&&hedged(made,j-1,count)?0:.1,far=j<count-1&&hedged(made,j+1,count)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+pitch-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
-    cloths.push({x:c*a-(d+depth)*s,y:.221,z:-s*a-(d+depth)*c,turn,width:pitch-.072,phase:r()*6,band})
-    if(made.kind==='wall'){for(const u of j===count-1?[a-.036,a-.036+pitch]:[a-.036]){box(root,made.post,u,.85,-2.99,.42,1.70,.36);box(root,made.cap,u,.13,-2.99,.45,.26,.39)}}
-    else for(const u of made.hedge?[a-.036,a-.036+pitch]:[a-.036])box(root,made.post,u,.865,-3.021,made.kind==='cloth'?.073:.10,1.73,.088)
-    if(made.hedge)box(root,made.cap,a-.036+pitch/2,1.69,-2.99,pitch+.1,.05,.15)
-    if(!athens)strut(root,a-.036,pitch,made,side===2,low)
+   // Beside the gate the place frames its own picture (arena/gate-frame.ts): no board is cut in two there.
+   const south=side===2,from=south&&start>-end_?start+3.35:start,to=south&&finish<end_?finish-3.35:finish,boards=to-from<1.5?0:south?Math.max(1,Math.round((to-from)/9)):count,wide=boards?(to-from)/boards:0
+   for(let j=0;j<boards;j++){
+    const a=from+j*wide+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
+    if(hedged(made,j,boards)){const near=j&&hedged(made,j-1,boards)?0:.1,far=j<boards-1&&hedged(made,j+1,boards)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+wide-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
+    cloths.push({x:c*a-(d+depth)*s,y:.221,z:-s*a-(d+depth)*c,turn,width:wide-.072,phase:r()*6,band})
+    if(made.kind==='wall'){for(const u of j===boards-1?[a-.036,a-.036+wide]:[a-.036]){box(root,made.post,u,.85,-2.99,.42,1.70,.36);box(root,made.cap,u,.13,-2.99,.45,.26,.39)}}
+    else for(const u of made.hedge?[a-.036,a-.036+wide]:[a-.036])box(root,made.post,u,.865,-3.021,made.kind==='cloth'?.073:.10,1.73,.088)
+    if(made.hedge)box(root,made.cap,a-.036+wide/2,1.69,-2.99,wide+.1,.05,.15)
+    if(!athens)strut(root,a-.036,wide,made,side===2,low)
    }
-   if(!made.hedge)board(made.cap,made.kind==='cloth'?1.675:1.70,made.kind==='cloth'?-3.011:-2.99,made.kind==='cloth'?.052:.045,made.kind==='cloth'?.067:made.kind==='wall'?.30:.15)
-   if(made.kind==='wall')board(made.cap,.13,-3.03,.24,.16)
-   if(side===2&&athens)collectingRing(root,start,finish,low,course.night,guests)
+   const cap_=(y:number,z:number,h:number,t:number)=>{if(boards)box(root,made.cap,(from+to)/2,y,z,to-from,h,t)}
+   if(!made.hedge)cap_(made.kind==='cloth'?1.675:1.70,made.kind==='cloth'?-3.011:-2.99,made.kind==='cloth'?.052:.045,made.kind==='cloth'?.067:made.kind==='wall'?.30:.15)
+   if(made.kind==='wall')cap_(.13,-3.03,.24,.16)
+   // Where a forecourt stands (web/arena/forecourt.ts) the scrims of the old collecting ring do not.
+   if(side===2&&athens&&!courted(course.circuit?.site??0))collectingRing(root,start,finish,low,course.night,guests)
   }
   // A mitred fabric return closes the gap behind the corner post.
   const corner=[-c*w-(d+depth)*s,s*w-(d+depth)*c]
@@ -701,7 +707,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const site=course.circuit?.site??0
  if(gated(site)){
   gateway(sc,site,entry,low)
-  gatePoles.forEach(([x,z],i)=>flags.push({x:entry+x,y:poleHeight-hoist-.12,z:63.55+z,turn:0,phase:i*1.7,width:flyLength,band:parade(stops[site].flag??room,site,2,i)}))
+  gatePoles(site).forEach(([x,z,h],i)=>flags.push({x:entry+x,y:h-hoist-.12,z:63.55+z,turn:0,phase:i*1.7,width:flyLength,band:parade(stops[site].flag??room,site,2,i)}))
  }
  if(room==='crescent')dates(sc,land)
  const spot=stops[course.circuit?.site??0].screen,hung=typeof spot==='object',cabinet=group(solid,athens?scoreOffset:typeof spot==='number'?spot:0)
