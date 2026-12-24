@@ -2,7 +2,7 @@
 // the few numbers beneath it are those of the line on which the board lies. No paper
 // and no plan of a course: the picture says where it is, the numbers how long.
 import {counted,say,tr} from '../../content/text'
-import {intro,xc,type Course} from '../../content/courses'
+import {intro,schooling,xc,type Course} from '../../content/courses'
 import {test} from '../../content/tests'
 import {linked,sectors} from '../../content/field'
 import {lessons} from '../../content/lessons'
@@ -16,6 +16,7 @@ import {thousands} from '../show'
 import {announce,legend,ui} from '../ui'
 import {strength} from './level-page'
 import {word} from './level'
+import {stepSays} from './ladder-page'
 import {groundOf} from './pictures'
 import './stage.css'
 import './place.css'
@@ -58,6 +59,7 @@ function toldOf(page:string,act:string):Told|undefined{
  if(name==='lesson')return course(lessons[n])
  if(name==='school')return course([intro,...practice][n])
  if(name==='region')return {...course(linked[n]),says:tr`Fences ${sectors[n].a} to ${sectors[n].b}.`}
+ if(name==='less')return {...course(schooling),says:stepSays(n),picture:'../home-wide'}
  if(name==='watch')return app.disk.rides[n]&&ridden(app.disk.rides[n])
  return alone[act]?.()??(page==='archive'?{says:'',picture:'0'}:undefined)
 }
