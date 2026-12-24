@@ -8,8 +8,6 @@ export const nth=(n:number)=>order[n]??(n<20?small[n]+'th':n===20?'twentieth':n+
 // are metres, ages are words. Everything else is a word up to twelve, and at the
 // start of a sentence.
 const exact=new Set(['time','leadT','firstT','leadBy','offBy','second','clock','firstIn']),figure=new Set(['num','nnum','tnum','water','treble','limit','speed','asked']),metre=new Set(['high','nhigh','wide','nwide','tall']),inWords=new Set(['age','hage'])
-// The class takes the article: the Olive Crown, but Final A.
-const title=(s:string)=>/^the /i.test(s)?'the'+s.slice(3):/^(Final|Against|Schooling)\b/.test(s)?s:'the '+s
 // Less than a second is spoken in tenths. `:gap` brings its own unit.
 const short=(v:number)=>{const n=Math.round(v*10)/10;return Number.isInteger(n)&&n<=12?word(n):String(n)}
 const tenths=(v:number)=>{const n=Math.round(v*10);return n===5?'half a second':n===1?'a tenth':small[n]+' tenths'}
@@ -18,7 +16,7 @@ const figures=new Map<string,string>(Array.from({length:100},(_,n)=>[[word(n),St
 export const number=(v:string)=>figures.get(v.toLowerCase())
 // These have only a few words each. A phrase with one of them is recorded whole.
 export const inside:ReadonlySet<string>=new Set(['hand','nhand','side','rein','sex','shape'])
-export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?key==='cls'?title(v):v.split(' + ').join(', ').replace(/, ([^,]+)$/,v.includes(' + ')?' and $1':', $1'):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?(v<1?tenths(v)+(/tenth/.test(tenths(v))?' of a second':''):v.toFixed(1)+' seconds'):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
+export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?v.split(' + ').join(', ').replace(/, ([^,]+)$/,v.includes(' + ')?' and $1':', $1'):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?(v<1?tenths(v)+(/tenth/.test(tenths(v))?' of a second':''):v.toFixed(1)+' seconds'):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
 
 // {she} {her} {hers} speak of the rider, {hers} stands before a noun, {s} and
 // {es} end a verb. {he} {him} {his} are the horse.

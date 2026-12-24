@@ -3,6 +3,9 @@ import os, sys
 from PIL import Image, ImageDraw
 
 out, kind, *names = sys.argv[1:]
+# NAME or NAME:KIND, the kinds are in menu-rows.mjs.
+kinds = dict(n.split(':') for n in names if ':' in n)
+names = [n.split(':')[0] for n in names]
 if kind == 'sheet':
     w, h, across = 480, 203, 4
     board = Image.new('RGB', (w * across, h * -(-len(names) // across)))
@@ -18,8 +21,9 @@ else:
             a.save(f'{out}/{n}.webp', quality=q, method=6)
             if os.path.getsize(f'{out}/{n}.webp') < 350_000:
                 break
-        # The lists show the part with horse and rider.
-        b = a.resize((960, 405), Image.LANCZOS).crop((480, 100, 960, 280))
+        # The lists show the part with horse and rider, or the whole place.
+        part = {'canter': (320, 140, 960, 380), 'wide': (0, 45, 960, 405)}.get(kinds.get(n), (480, 100, 960, 280))
+        b = a.resize((960, 405), Image.LANCZOS).crop(part).resize((480, 180), Image.LANCZOS)
         b.save(f'{out}/{n}-small.webp', quality=80, method=6)
         os.remove(f'{out}/{n}.png')
         print(n, os.path.getsize(f'{out}/{n}.webp') // 1000, 'kB, quality', q)

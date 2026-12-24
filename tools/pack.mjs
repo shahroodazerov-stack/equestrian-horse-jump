@@ -30,11 +30,7 @@ let manifest=files.map(id=>{
  if(made)return {id,...made,status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),estimatedResident:resident(id,buf)}
  if(/^(sky|footing|country|trees|flora|wear|cloth|wild|land|horse|rider|crowd|stable|venues|places)\//.test(id))throw Error('Missing credit '+id)
  if(id==='sound/stride.wav')return {id,author:'craigsmith, gbnelso, Garuda1982 and mrrap4food',source:'Freesound CC0 recordings via tools/field_audio.py, see docs/field-audio.md',rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Forty trimmed, filtered and faded mono cues at 24 kHz',clips:[{duration:10.72}],estimatedResident:buf.length}
- if(id.startsWith('sound/')){
-  const duration=({'hillside.mp3':10.77})[id.slice(6)]
-  if(!duration)throw Error('Missing credit '+id)
-  return {id,author:'Showjumper with Suno',source:'audio-source/'+id.slice(6)+' via tools/sound.py',rights:'Suno generated output, see docs/sound.md',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Stereo edit, gain and encode at 32 kHz',clips:[{duration}],estimatedResident:Math.ceil(duration*32000)*8}
- }
+ if(id.startsWith('sound/'))throw Error('Missing credit '+id)
  const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('archivo')||id.includes('Archivo')?'Archivo Project Authors':id.includes('Three')?'Three.js authors':'Showjumper'
  const source=id==='extension.json'?'tests/studies/extension.ts':id==='thalia.json'?'tests/push-off.ts':id==='orion.json'?'tests/orion.ts':id.endsWith('wasm')?'sim/'+id.slice(0,-5)+'.cpp':id.includes('woff')?'npm / Fontsource':'Vite / web and content'
  const rights=author.includes('Project')?'OFL 1.1':author.includes('Three')?'MIT':'Original work with bundled dependencies credited in licenses'

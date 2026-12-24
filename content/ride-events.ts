@@ -127,6 +127,14 @@ export const St={
  Bend:171,       // the neck of the horse, below 0 to the left
  Drift:172,      // metres a second that he goes sideways, below 0 to the left
  Length:173,     // metres of a stride
- Mood:174        // what he has in mind himself: above 0 he runs on, below 0 he sucks back
+ Mood:174,       // what he has in mind himself: above 0 he runs on, below 0 he sucks back
+ // From version 28 on, in a dressage test.
+ Lofty:175,      // a trot that goes up more than ahead: passage, and on the spot piaffe, 0 to 1
+ Round:176,      // how much of his canter turns about the inner hind foot, 0 to 1
+ Rib:177,        // the bend of his trunk, below 0 to the left
+ Poise:178,      // how settled he is, 0 to 1
+ Wild:179,       // how much the legs disturb him, 0 to 1
+ Work:180,       // what his hind legs do in a stride
+ Spring:181      // what he keeps of it to go upwards, 0 to 1
 } as const
 export const stateSize=192

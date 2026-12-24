@@ -9,10 +9,11 @@ import type {Horse} from '../../../content/wardrobe'
 import type {Daylight} from '../../stable-set'
 import type {Lens,Stage} from '../barn/stage'
 import type {Box} from '../barn/door'
-import {track,walk} from '../barn/gait'
+import {gait,track,walk} from '../barn/gait'
 import {cuffAt,cuffTo,sleeve} from '../barn/grip'
 import {lantern} from '../barn/hour'
 import {iceBoots} from '../barn/iceboots'
+import {hasLeader,leader} from '../barn/leader'
 import {pose as lying} from '../barn/newborn'
 import {lay} from '../barn/rope'
 import {lane,showlane} from '../barn/showlane'
@@ -33,20 +34,22 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
  // It starts in the dark between two lamps and goes straight along the row.
  const out_=showlane(set,{other:o.other,few:o.few}),way=track([[-30,.05],[-8,.03],[0,0],[9,-.04],[30,-.05]]),start=30+lane.first-lane.gap*1.63
  const steam=breath(set.world),rope=lay(set.world),snap=thing('snap'),collar=thing('collar'),fist=thing('hand'),arm=sleeve();snap.matrixAutoUpdate=fist.matrixAutoUpdate=false;set.world.add(snap,fist,arm.mesh);arm.mesh.castShadow=false;fist.traverse(q=>{q.castShadow=false});rope.mesh.visible=snap.visible=fist.visible=arm.mesh.visible=false
+ // Tomek, if he has come. Without him an arm reaches into the picture.
+ const tomek=!o.few&&hasLeader()?leader(set.world,set.low):undefined;tomek?.show(false)
  collar.traverse(m=>{if(m instanceof T.Mesh)m.geometry=l.bent(m.geometry,true)});collar.visible=false;l.head.add(collar);indoors(collar)
  let last:ReturnType<Loose['pose']>|undefined;const nose=V(),ring=V(),out=V(),lag=V(),basis=new T.Matrix4(),hidden:T.Object3D[]=[],colour=o.spot.color.clone(),power=o.spot.intensity,faint=o.aisle.intensity,wide=o.spot.angle,places=[o.spot.position,o.spot.target.position,o.aisle.position].map(p=>[p,p.clone()] as const)
  // Everything back to the box with its one lamp.
  function home(){
   o.spot.color.copy(colour);o.spot.intensity=power;o.spot.angle=wide;o.aisle.intensity=faint;for(const [p,q] of places)p.copy(q)
-  set.shine(o.night);set.hangLamp(places[0][1].clone().setY(2.32));o.lamp.burn(.7);boots.show(false);rope.mesh.visible=snap.visible=collar.visible=fist.visible=arm.mesh.visible=false;steam.clear();steam.lit(1);out_.show(false);for(const q of hidden.splice(0))q.visible=true
+  set.shine(o.night);set.hangLamp(places[0][1].clone().setY(2.32));o.lamp.burn(.7);boots.show(false);rope.mesh.visible=snap.visible=collar.visible=fist.visible=arm.mesh.visible=false;tomek?.show(false);steam.clear();steam.lit(1);out_.show(false);for(const q of hidden.splice(0))q.visible=true
  }
  function scene(n:number){
   if(s.scene===n)return;s.scene=n;home();const care=s.care
   boots.show(care==='ice');const walks=care==='walk';if(care==='ice'&&n===1)b.open(0)
   if(walks){
    // Nothing of the stable is out here. The photograph of the barn least of all.
-   const stays=new Set<T.Object3D>([l.root,out_.root,rope.mesh,snap,fist,arm.mesh,steam.points]);for(const q of set.world.children)if(!stays.has(q)&&q.visible&&!(q instanceof T.Light)&&!(q instanceof T.LightProbe)){q.visible=false;hidden.push(q)}
-   out_.show(true);rope.mesh.visible=snap.visible=collar.visible=fist.visible=arm.mesh.visible=true
+   const stays=new Set<T.Object3D>([l.root,out_.root,rope.mesh,snap,fist,arm.mesh,steam.points,...(tomek?[tomek.mesh]:[])]);for(const q of set.world.children)if(!stays.has(q)&&q.visible&&!(q instanceof T.Light)&&!(q instanceof T.LightProbe)){q.visible=false;hidden.push(q)}
+   out_.show(true);rope.mesh.visible=snap.visible=collar.visible=true;fist.visible=arm.mesh.visible=!tomek;tomek?.show(true)
    set.shine(under);o.spot.color.setRGB(1,.84,.64);o.spot.angle=lane.cone
   }
   if(care==='peace'&&n===1){
@@ -55,6 +58,22 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
   }
  }
  const at=V(),shot=(p:T.Vector3,q:T.Vector3,fov:number,bright=1.2)=>{lens.from.copy(p);lens.to.copy(q);lens.fov=fov;lens.bright=bright*o.meter.lens;lens.focus=undefined}
+ // At its near shoulder, half a step behind its head, and in step with its forelegs.
+ // The hand stays below the chin and gives with every nod.
+ const ground=V(),wants=V()
+ function walks(root:T.Matrix4,dt:number){
+  const e=root.elements,x=e[12],z=e[14],run=x+30,minds=s.how==='minds',likes=s.how==='likes'
+  ground.set(x+(minds?1.18:likes?.62:.80),0,z-.66);wants.set(x+1.28,mix(1.06,ring.y-.30,.5),z-.30);lag.lerp(wants,lag.lengthSq()?min(1,dt*14):1)
+  tomek!.face(likes?.8:.25,s.t);tomek!.step(ground,2*PI*run/gait.stride+.6,lag,minds?.75:.30+.12*sin(s.t*.9),lens.from.distanceTo(ground))
+  const hand=tomek!.hand,pull=out.subVectors(hand,ring).normalize().multiplyScalar(.5).add(V(0,-.8,0)).normalize();snap.matrix.compose(V().copy(ring).addScaledVector(pull,.014),new T.Quaternion().setFromUnitVectors(V(0,-1,0),pull),V(1,1,1));snap.matrixWorldNeedsUpdate=true
+  const end=V().copy(ring).addScaledVector(pull,.10);rope.set(end,hand.clone().add(V(.01,.045,.01)),hand.clone().add(V(-.01,-.045,0)),end.distanceTo(hand)*1.10,V(-.05,0,.02*sin(s.t*3.6)))
+ }
+ function steams(dt:number,pose:ReturnType<Loose['pose']>){
+   // Out through the nose every other step, and it stands in the cold air for a moment.
+   const every=s.care==='walk'?1.35:3.1,before=s.breath;s.breath+=dt/every;const phase=s.breath%1
+   if(Math.floor(before*every*30)!==Math.floor(s.breath*every*30)&&phase<.42)for(const z of [-.055,.055]){nose.set(1.385,1.475,z).applyMatrix4(pose.face).applyMatrix4(pose.root);out.set(.62,-.78,z*4).transformDirection(pose.face).transformDirection(pose.root);steam.puff(nose,out,sin(PI*phase/.42)*(s.care==='walk'?1:.45),s.care==='walk'?1.05:0)}
+   steam.step(dt)
+ }
  return {
   get state(){return s},lens,boots,way,start,home(){s.on=false;home();b.open(1.25)},
   begin(care:Care,how:Taking){Object.assign(s,{on:true,t:0,care,how,scene:-1})},
@@ -75,8 +94,8 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
    if(s.care==='walk'){
     // The lens goes ahead of it on the off side and lets it come nearer. Whoever
     // leads it walks at its near shoulder, out of the picture but for the arm.
-    const pace=minds?1.04:likes?1.30:1.18,run=start+pace*(still?3.6:t),a=way.at(run),k=still?.75:ease(t/film.walk.long),ahead=mix(mix(4.2,3.05,k),mix(5.0,3.7,k),tall),side=mix(mix(1.25,1.02,k),mix(.62,.48,k),tall)
-    shot(V(a.x+ahead,mix(1.34,1.46,k)+(still?0:.010*sin(t*7.2)),a.z+side).add(at.set(0,0,still?0:.012*sin(t*3.6))),V(a.x+mix(.55,.95,k),mix(mix(1.12,1.34,k),mix(1.05,1.22,k),tall),a.z),mix(40,56,tall),1.30)
+    const pace=minds?1.04:likes?1.30:1.18,run=start+pace*(still?3.6:t),a=way.at(run),k=still?.75:ease(t/film.walk.long),off_=tomek?1.25:0,ahead=mix(mix(4.2,3.05,k),mix(5.0,3.7,k),tall)+off_,side=mix(mix(1.25,1.02,k),mix(.62,.48,k),tall)+.18*off_
+    shot(V(a.x+ahead,mix(1.34,1.46,k)+(still?0:.010*sin(t*7.2)),a.z+side).add(at.set(0,0,still?0:.012*sin(t*3.6))),V(a.x+mix(.55,.95,k),mix(mix(1.12,1.34,k),mix(1.05,1.22,k),tall),a.z-(tomek?.16:0)),mix(tomek?34:40,tomek?50:56,tall),1.30)
     // The one real lamp is the nearest to it. Halfway to the next it changes over, where neither reaches.
     const head=a.x+.75,{k:no,at:hangs,left}=out_.near(head),strong=power*lane.power
     o.spot.position.copy(hangs);o.spot.position.y-=.03;o.spot.target.position.copy(hangs).setY(0);o.spot.intensity=strong*mix(.25,1,left);out_.shines(left>.02?no:-99,strong)
@@ -112,6 +131,7 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
    last=pose;if(!s.on)return
    if(s.care==='walk'){
     ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root);out_.ground(l,pose.root)
+    if(tomek){walks(pose.root,dt);steams(dt,pose);return}
     // The right hand a little below the chin, on the near side. It gives with every nod.
     const a=pose.root.elements,x=a[12],z=a[14],hand=V(x+1.50+.02*sin(s.t*3.8),mix(1.10,ring.y-.22,.55),z-.42);lag.lerp(hand,lag.lengthSq()?.35:1)
     const toRing=out.subVectors(ring,lag).normalize(),fingers=V(-.62,-.02,.72).normalize(),thumb=V(0,.80,0).addScaledVector(toRing,.6);thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
@@ -120,12 +140,9 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
     const pull=out.subVectors(lag,ring).normalize().multiplyScalar(.45).add(V(0,-.8,0)).normalize();snap.matrix.compose(V().copy(ring).addScaledVector(pull,.014),new T.Quaternion().setFromUnitVectors(V(0,-1,0),pull),V(1,1,1));snap.matrixWorldNeedsUpdate=true
     const end=V().copy(ring).addScaledVector(pull,.10);rope.set(end,at_(.004,.056,-.006),at_(.004,-.030,-.006),end.distanceTo(lag)*1.08,V(.03,0,.02*sin(s.t*3.6)))
    }
-   // Out through the nose every other step, and it stands in the cold air for a moment.
-   const every=s.care==='walk'?1.35:3.1,before=s.breath;s.breath+=dt/every;const phase=s.breath%1
-   if(Math.floor(before*every*30)!==Math.floor(s.breath*every*30)&&phase<.42)for(const z of [-.055,.055]){nose.set(1.385,1.475,z).applyMatrix4(pose.face).applyMatrix4(pose.root);out.set(.62,-.78,z*4).transformDirection(pose.face).transformDirection(pose.root);steam.puff(nose,out,sin(PI*phase/.42)*(s.care==='walk'?1:.45),s.care==='walk'?1.05:0)}
-   steam.step(dt)
+   steams(dt,pose)
   },
-  dispose(){boots.dispose();steam.dispose();rope.dispose();set.world.remove(snap,fist,arm.mesh);arm.mesh.geometry.dispose();l.head.remove(collar);home();out_.dispose();void last;void sqrt;void min}
+  dispose(){tomek?.dispose();boots.dispose();steam.dispose();rope.dispose();set.world.remove(snap,fist,arm.mesh);arm.mesh.geometry.dispose();l.head.remove(collar);home();out_.dispose();void last;void sqrt;void min}
  }
 }
 // Breath in cold air: soft grey that leaves the nostrils fast, slows down,

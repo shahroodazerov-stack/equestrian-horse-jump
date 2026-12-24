@@ -18,7 +18,6 @@ import {deadwood,relicsOf,type Dead} from './nature/deadwood'
 import type {Plant,Species} from './groves'
 import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {loadPeaks,peaks} from './wild-peaks'
-import {tune} from './wild-sound'
 import {sight} from './cells'
 import {loadHorizon} from './land'
 import {loadWalls} from './estate'
@@ -47,7 +46,7 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadAnimals(),id==='bluegrass'?loadMares():undefined,b.falls?.peaks?loadPeaks():undefined,tune(id)]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadAnimals(),id==='bluegrass'?loadMares():undefined,b.falls?.peaks?loadPeaks():undefined]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }

@@ -20,6 +20,7 @@ import {canDraw,discardDraw} from '../../app/preview'
 import {onRide} from '../../app/ride/listen'
 import {onScreen} from '../../app/screens'
 import {app,canvas} from '../../app/state'
+import {rider} from '../../interface/names'
 import {firstView} from '../../present'
 import {onVenue} from '../../venue/parts'
 import {contactShadows} from '../../venue/shade'
@@ -140,13 +141,13 @@ const cut=(w:Show)=>w.cuts[w.cut],lap=(w:Show)=>w.cuts.find(q=>lapping(q.shot))?
 function plate(w:Show){
  const h=w.honour,me=h.in[h.mine],box=el('plate'),name=cut(w).shot,first=lap(w)
  // Names as the sport writes them: the family name in capitals.
- const named=(n:string)=>n.replace(/ (.+)$/,(_,last:string)=>' '+last.toLocaleUpperCase()),at=(q:Honour['in'][number])=>ordinal(q.place).toLocaleUpperCase()
+ const at=(q:Honour['in'][number])=>ordinal(q.place).toLocaleUpperCase()
  // A name comes when it is called: so many seconds after the change to this shot. One
  // that is called later than this shot lasts has no place in it.
  const from=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),plain=w.cuts===still||w.cuts===brief||!!h.side
  const due=(who:number)=>{if(plain)return .2+.2*who;const c=w.said.find(q=>q.who===who);return c?max(0,c.at+(c.until-c.at)*(h.in[who].place===1?.5:.3)-from):.3+.35*(h.in.length-1-who)},soon=(who:number)=>due(who)<cut(w).long-.6
- const row=(q:Honour['in'][number],i:number)=>`<div class="row${q.you?' me':''}" data-at="${due(i).toFixed(2)}"><i>${at(q)}</i>${teamFlag(q.team)}<b>${named(q.name)}</b><span>${q.horse}</span></div>`
- const big=(i:number)=>{const q=h.in[i];return soon(i)?`<div class="one" data-at="${due(i).toFixed(2)}"><i class="big">${at(q)}</i><b>${named(q.name)}</b><span>${teamFlag(q.team)}${q.horse}</span></div>`:''}
+ const row=(q:Honour['in'][number],i:number)=>`<div class="row${q.you?' me':''}" data-at="${due(i).toFixed(2)}"><i>${at(q)}</i>${teamFlag(q.team)}<b>${rider(q.name)}</b><span>${q.horse}</span></div>`
+ const big=(i:number)=>{const q=h.in[i];return soon(i)?`<div class="one" data-at="${due(i).toFixed(2)}"><i class="big">${at(q)}</i><b>${rider(q.name)}</b><span>${teamFlag(q.team)}${q.horse}</span></div>`:''}
  const text=name==='line'?`${h.side||w.cuts===still?`<small>${h.side??h.class}</small>`:''}${h.in.map((q,i)=>soon(i)?row(q,i):'').join('')}`:
   name==='you'?big(h.mine)+(w.cuts.length>2?'':h.lines.map(l=>`<p>${l}</p>`).join('')):
   name==='salute'?big(0)+(first?'':`<p>${h.lines[0]}</p>`):name===first?`<p>${h.lines[0]}</p>`:name==='lead'?`<p>${h.lines[1]}</p>`:''

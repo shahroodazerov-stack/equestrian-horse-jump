@@ -268,7 +268,9 @@ tr.me .move{color:inherit}
 .ridefor dd{margin:0}
 /* Two lists that follow each other are one: no empty box with a double line. */
 .ridefor:has(+.ridefor){margin-bottom:0}.ridefor:has(+.ridefor)>div:last-child{border-bottom:0}.ridefor.ridefor+.ridefor{margin-top:0}
-.nextshow+.ridefor{margin-top:0}.nextshow+.ridefor>div:first-child{border-top:0}
+:is(.nextshow,.horse)+.ridefor{margin-top:0}:is(.nextshow,.horse)+.ridefor>div:first-child{border-top:0}
+/* The horse somebody offers has two figures, not five. */
+.owner .horse .figs{grid-template-columns:auto auto;justify-content:start}.owner .horse .fig>span{white-space:nowrap}
 .nextshow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;width:100%;margin-bottom:.8rem;border-bottom:1px solid var(--line)}
 .nextshow>img{grid-column:1/3;width:100%;aspect-ratio:16/5;object-fit:cover}
 

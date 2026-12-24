@@ -18,7 +18,8 @@ import type {Mount} from '../../content/horse'
 import {stamp} from '../rivals'
 import type * as K from '../career'
 import type {Memory,Result,Round} from './facts'
-import {strain} from './riding'
+import {ownBody} from '../ride/core'
+import {measured,strain} from './riding'
 import {sum} from '../training/words'
 
 // On the horse: what it was ridden for, in which week, and whether it was reached.
@@ -61,7 +62,7 @@ export function session(c:K.Career,m:Memory,h:number,l:Lang=tongue()):Session|un
  // One try for one show. The next show brings its own reason, or none.
  if((horse.drill?.at??-1)>=last.at)return
  const why=reason(rounds.filter(q=>q.at===last.at),m.facts.filter((f):f is Result=>f.k==='result'&&f.h===h&&f.at===last.at));if(!why)return
- const {k}=why,base=homeRide(k,tallOf(horse)),course:Course={...base,entry:{mount:horse.look,rider:y.rider,name:y.name,team:y.team,horse:horse.name}}
+ const {k}=why,base=homeRide(k,tallOf(horse),measured>=ownBody),course:Course={...base,entry:{mount:horse.look,rider:y.rider,name:y.name,team:y.team,horse:horse.name}}
  return {id:`${k}-${now}-${h}`,course,fatigue:strain(Math.max(0,Math.min(.85,(100-horse.fresh)*.008))),why:T.why(why.of,{...why.o,city:cityName(places[last.place].city,l)},l),goal:T.goal(course.name,needs[k],tries,l),need:needs[k],gives:T.gives(k,horse.name,l)}
 }
 
@@ -71,7 +72,7 @@ export function session(c:K.Career,m:Memory,h:number,l:Lang=tongue()):Session|un
 export type Trained={n:number,need:number,done:boolean,gives?:string,say?:string}
 export function trained(c:K.Career,m:Memory,h:number,id:string,events:readonly Told[],_result?:unknown,l:Lang=tongue()):Trained|undefined{
  const y=c.state!,horse=y.horses.find(q=>q.id===h),now=stamp(c.season,y.week),k=drills.find(q=>id===`${q}-${now}-${h}`);if(!horse||!k||horse.drill?.at===now||y.visit)return
- const course=homeRide(k,tallOf(horse)),list=answers(course,events),n=list.filter(a=>a.right).length,done=n>=needs[k],{text}=sum(course,list)
+ const course=homeRide(k,tallOf(horse),measured>=ownBody),list=answers(course,events),n=list.filter(a=>a.right).length,done=n>=needs[k],{text}=sum(course,list,measured>=ownBody)
  horse.drill={k,at:now,...(done?{ok:1 as const}:{})};horse.fresh=Math.max(0,Math.round((horse.fresh-cost(course,horse))*10)/10)
  return {n,need:needs[k],done,...(done?{gives:T.gives(k,horse.name,l)}:{}),...(text&&list.some(a=>!a.right)?{say:text}:{})}
 }
