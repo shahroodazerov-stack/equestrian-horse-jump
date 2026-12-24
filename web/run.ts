@@ -48,6 +48,7 @@ export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
+  this.rails=new Rails(course)
   this.version=ride?.version??day.version??ratedVersion
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things})
@@ -66,7 +67,7 @@ export class Run{
  // Two short responses at the 120 Hz simulation cadence. The horse's
  // lean follows the turn without changing the actual path or foot anchors.
  // Save both stages and the prior output so seeking can also interpolate.
- readonly rails=new Rails()
+ readonly rails:Rails
  private plant=newPlant()
  shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
  private demand=0
@@ -177,9 +178,7 @@ export class Run{
    if(this.follow)rec.follow=true
   }
   const x=s[1],v=s[2],mask=s[15],heading=s[3]
-  this.rails.before(s)
   this.sim.step(cmd,e=>{
-   if(e.type===5)this.rails.strike(s,this.course,e)
    if(e.type===1){
     judge?.onStep(e.limb,e.tick,s[10])
     if(e.tick>this.collected){
@@ -217,6 +216,8 @@ export class Run{
    }
    onEvent?.(e)
   })
+  // The poles answer to where the feet are now.
+  this.rails.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance

@@ -31,23 +31,8 @@ const poles:number[][]=[
  [0xf8cb5c,0xc81e24],[0xfaf4e6,0xd43f2b],[0xf6cd36,0x24485c,0xf6f1e2],[0xfcf0d2,0xa63a1c],[0xfdf9f0,0x1388c8,0xf58a34],[0xfdfbf4,0x1c57c2,0xeeba3a],[0xfdfaf2,0x2070cc,0xcc5028],[0xf9f1e0,0x1896b4,0xe6432a]
 ]
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
-export type Design={site:number,v:number,name:string,rails:number,room:number}
-// Every ring has three designs of one family: the signature for the first
-// fence, a framed panel, and a low wall that carries the flowers of the place.
-// All parts of a combination wear the same one, so that it reads as one question.
-// `room` is the height of what stands under the poles, `rails` how many poles
-// hang over it.
-export function design(c:Course,g:Gate):Design|undefined{
- if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0
- if(!site&&g!==c.g.find(a=>a.k===1))return
- const v=!site||g.num===1||g.num%5===0?0:1+g.num%2,room=space(g.h,g.l,v)
- return {site,v,name:identity(site).fence+(v?'-'+v:''),...room}
-}
-// The same from its name, for callers that only know the style of a wing.
-const named=new Map(identities.map((d,i)=>[d.fence,i]))
-export function designOf(style:string,g:Gate):Design|undefined{const [fence,v]=style.split(/-(?=\d$)/),site=named.get(fence);return site===undefined?undefined:{site,v:Number(v??0),name:style,...space(g.h,g.l,Number(v??0))}}
-const space=(h:number,l:number,v:number)=>{const level=h-(l?.11:0),rails=level>=1.24||v===1?3:2;return {rails,room:v===1?0:v===2?Math.min(.34,Math.max(.14,level-(rails===3?.685:.415))):Math.max(.14,Math.min(.62,level-(rails===3?.685:.415)))}}
+export {design,designOf,space,type Design} from './fence-style'
+import {space,type Design} from './fence-style'
 export const apart=['hall','athens']
 const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean)=>{
  const out:T.Mesh[]=[]

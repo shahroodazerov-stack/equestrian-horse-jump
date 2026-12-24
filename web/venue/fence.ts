@@ -30,6 +30,8 @@ import {cup,pole} from '../poles'
 import {pondWater,poolWater} from '../pond'
 import {railFinish} from '../rail-finish'
 import type {Rails} from '../rail-motion'
+import {loosePoles} from '../physics/loose'
+import {polesAt} from '../arena/fence-style'
 import {socketRange,sortSockets,standard,wingBoard} from '../standard'
 import {decorateWing,filler,marker,wingStyle} from '../wings'
 import {blue,cos,field,metal,navy,pi,plaque,red,sin,white} from './kit'
@@ -194,7 +196,11 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   fenceDepth(o.geometry)
   if(sockets)range=socketRange(o.geometry,sockets)
  }
- for(const rail of parts)rail.userData.jumpingPole=true
+ parts.forEach((rail,j)=>{rail.userData.jumpingPole=true;rail.userData.level=h-(g.l&&!j?.11:0);rail.rotation.order='YZX'})
+ // The poles below the top one are part of the batch. Once they are knocked out of
+ // their cups their corners are moved, so that they cost nothing until then.
+ const {front,back}=k===1?polesAt(c,g):{front:0,back:0},under=[front]
+ const lower=k===1?loosePoles(p.children,Array.from({length:front+back},(_,n)=>n===0||n===front?undefined:n<front?{y:h-(g.l?.11:0)-n*.305,z:.045*n}:{y:h-(n-front)*.305,z:-g.l+.045*(n-front)}),g.w+.162):undefined
  const drops=parts.map((_,j)=>fall(g,j))
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
@@ -203,19 +209,21 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   const tick=s[64+i]
   parts.forEach((rail,j)=>{
    const t=tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
-   const motion=t&&rails?.get(tick)
-   rail.userData.rolling=!!motion&&t<motion.duration
-   if(motion){
-    const {y,slide,tilt,yaw,spin}=motion.at(t)
-    rail.position.set(0,y,-g.l*j-slide)
-    rail.rotation.set(spin,yaw,tilt,'YZX')
+   // How it lies follows from its weight and from what hit it. The page draws z the other way round.
+   const pose=rails?.at(i,j?under[0]:0,s[0])
+   rail.userData.rolling=!!pose?.moving
+   rail.userData.fallen=pose?pose.y<rail.userData.level-.06:t>0
+   if(pose){
+    rail.position.set(pose.x,pose.y,-pose.z)
+    rail.quaternion.set(-pose.q[0],-pose.q[1],pose.q[2],pose.q[3])
    }else{
     // A standalone course inspection can supply a state without
     // a ride history. Restore all three axes on every rewind.
-    const {y,slide,tilt}=polePose(drops[j],t)
+    const {y,slide,tilt}=polePose(drops[j],rails?.history?0:t)
     rail.position.set(0,y,-g.l*j-slide)
     rail.rotation.set(0,0,tilt*(i%2?-1:1),'YZX')
    }
   })
+  lower?.(k=>rails?.at(i,k,s[0]))
  }}
 }
