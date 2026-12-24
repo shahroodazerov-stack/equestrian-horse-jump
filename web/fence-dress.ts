@@ -3,10 +3,11 @@
 import * as T from 'three'
 import {rand} from './mesh'
 import {sow,type Kind} from './flora'
-import {inWater,themeOf} from '../content/country'
+import {themeOf} from '../content/country'
 import {Kit,L,lathe,houseMaterial,type C,type P} from './wild-houses'
 import type {Relief} from './wild-relief'
-import {landmarks} from './nature/landmarks'
+import {greatOf,landmarks,pairOf} from './nature/landmarks'
+import {dry} from './nature/ashore'
 import {breadth,builtGround} from './nature/ground-steps'
 
 const iron:C=[.055,.050,.048],oak:C=[.225,.130,.065],old:C=[.235,.205,.165],straw:C=[.50,.375,.170],rope:C=[.40,.30,.17]
@@ -86,14 +87,15 @@ export function dressFences(root:T.Group,r:Relief,low:boolean){
    const edge=Math.max(g.w/2+.30,breadth(c,g))
    // The wings stand beside the flags. What the place is known for lies in front of them.
    // A narrow fence keeps the way past it open, and only the first of a combination is dressed.
-   const slim=g.w<4;if(!wet&&land!=='autumn'&&!g.alt&&g.part<2){for(const [put,out,back,spin,up=0] of items){
-    const x=side*((slim?3.4:edge)+.35+out*.8),z=back-g.l*.3+2.15,[X,Z]=world(x,z);if(c.g.some(o=>o!==g&&Math.hypot(o.p[0]-X,o.p[1]+Z)<o.w/2+2.4)||r.near(X,-Z)<Math.max(2.7,g.w/2+.25)||inWater(c,X,-Z))continue
-    const k=new Kit();k.far=low;put(k,0,0,0,turn+side*spin,q);const y=r.height(X,-Z)-.015+up;for(let i=0;i<k.p.length;i+=3){p.push(k.p[i]+X,k.p[i+1]+y,k.p[i+2]+Z)}n.push(...k.n);m.push(...k.m);c4.push(...k.c)
+   const slim=g.w<4;const what=pairOf(c,g)[side<0?0:1],props=what==='.'&&q()<.45||what==='R'&&q()<.4;
+   if(props&&!wet&&!greatOf(c,g)&&land!=='autumn'&&!g.alt&&g.part<2){const spread=.9+.35*q(),spin_=.5*(q()-.5);for(const [put,out,back,spin,up=0] of items){
+    const x=side*((slim?3.4:edge)+.35+out*.8*spread),z=back-g.l*.3+2.15,[X,Z]=world(x,z);if(c.g.some(o=>o!==g&&Math.hypot(o.p[0]-X,o.p[1]+Z)<o.w/2+2.4)||r.near(X,-Z)<Math.max(2.7,g.w/2+.25)||!dry(r,X,-Z,.8))continue
+    const k=new Kit();k.far=low;put(k,0,0,0,turn+side*spin+spin_,q);const y=r.height(X,-Z)-.015+up;for(let i=0;i<k.p.length;i+=3){p.push(k.p[i]+X,k.p[i+1]+y,k.p[i+2]+Z)}n.push(...k.n);m.push(...k.m);c4.push(...k.c)
    }}
-   // A bed of flowers runs from the flag round the foot of it all.
-   const run=wet?[[.55,1.1,.8]]:[[.42,.62,.86]]
-   run.forEach(([out,z,s],i)=>{const [X,Z]=world(side*(edge+out),z);if(r.near(X,-Z)<g.w/2+.2||inWater(c,X,-Z)&&!wet)return;const y=r.height(X,-Z);sow(root,`bed${(g.num+i)%3}` as Kind,hold.set(X,y+.01,Z),q()*6.28,new T.Vector3(s*(.74+.12*q()),s*(1.02+.2*q()),s*(.74+.12*q())),colours[(g.num+i+(side>0?1:0))%colours.length])})
-   if(land==='jungle')for(const [a,b] of [[2.7,-.9],[3.6,.2]]){const [X,Z]=world(side*(edge+a),b);if(r.near(X,-Z)>g.w/2+1.2)sow(root,'cane',hold.set(X,r.height(X,-Z)-.05,Z),q()*6.28,.8+.3*q(),['white','white'])}
+   // Flowers at the foot of one flag, seldom of both, and never two alike: a single clump, or a short run of them.
+   const mine=(g.num*7+(g.part||0)*3)%5,run:[number,number,number][]=greatOf(c,g)||mine===4?[]:side>0===(mine%2>0)?Array.from({length:mine===0?3:mine<3?2:1},(_,i)=>[.42+i*(.75+.3*q()),.62-.25*i+.3*(q()-.5),(.92-.16*i)*(.85+.3*q())]):mine===1?[[.50,.45,.62]]:[]
+   run.forEach(([out,z,s],i)=>{const [X,Z]=world(side*(edge+out),z);if(r.near(X,-Z)<g.w/2+.2||!dry(r,X,-Z,.4))return;const y=r.height(X,-Z);sow(root,`bed${(g.num+i)%3}` as Kind,hold.set(X,y+.01,Z),q()*6.28,new T.Vector3(s*(.74+.12*q()),s*(1.02+.2*q()),s*(.74+.12*q())),colours[(g.num+i+(side>0?1:0))%colours.length])})
+   if(land==='jungle'&&q()<.6)for(const [a,b] of [[2.7+q(),-.9-q()],[3.9+1.4*q(),.2]].slice(0,q()<.5?1:2)){const [X,Z]=world(side*(edge+a),b);if(r.near(X,-Z)>g.w/2+1.2&&dry(r,X,-Z,.4))sow(root,'cane',hold.set(X,r.height(X,-Z)-.05,Z),q()*6.28,.8+.3*q(),['white','white'])}
   }
   if(!p.length)continue
   const own_=new T.BufferGeometry();own_.setAttribute('position',new T.Float32BufferAttribute(p,3));own_.setAttribute('normal',new T.Float32BufferAttribute(n,3));own_.setAttribute('matter',new T.Float32BufferAttribute(m,3));own_.setAttribute('color',new T.Float32BufferAttribute(c4,3))

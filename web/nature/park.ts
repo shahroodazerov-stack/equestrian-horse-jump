@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {rand} from '../mesh'
 import {inWater,riverOf} from '../../content/country'
+import {wingTrees} from './landmarks'
 import {Kit,L,houseMaterial,lathe,roof,type C,type P} from '../wild-houses'
 import {noise,type Relief} from '../wild-relief'
 import {board,hedge,round_,soft,sweep} from './wings'
@@ -304,6 +305,7 @@ export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:numb
   const from=along(c.route,max(0,m.at-(m.look?100:70))),face=m.gate?Math.atan2(-o.d[0],o.d[1]):Math.atan2(from.x-x,-(from.v-v))+(m.turn??0);raise(m,x,v,face,q);placed.push({mark:m,x,v,face,s:m.at})
   if(m.gate)flank(o);if(m.tree)trees.push({kind:'olive',x,v,h:m.tree});if(!m.gate)open(x,v,from,!!m.look)
  }
+ for(const t of wingTrees(r)){trees.push({kind:t.name.startsWith('cypress')?'cypress':t.name.startsWith('palm')?'palm':'olive',x:t.x,v:t.v,h:t.h,name:t.name});keep.push({x:t.x,v:t.v,r:2.4})}
  const list=places[c.land!];if(!list)return placed
  // The great ones choose first, then what belongs to the water, then the rest in the order of the ride.
  const w=measured(r),paths:{x:number,v:number}[][]=[],rank=(p:Place)=>p.great?0:p.ford?1:p.gate?2:3
