@@ -4,6 +4,7 @@ import * as T from 'three'
 import {V,rand} from './mesh'
 import {single} from './hair'
 import type {Fit} from './anatomy'
+import {most,type Gaze,type Spot} from './horse/gaze'
 
 type Eye=Fit&{gaze:number[],globe:number}
 function globe(fit:Eye){
@@ -53,7 +54,10 @@ function wet(fright:{value:number},wide:{value:number}){
    // The white is brown near the iris. It shows, if at all, in the corners.
    vec3 sclera=mix(vec3(.020,.012,.009),mix(vec3(.030,.018,.013),vec3(.105,.070,.056),smoothstep(20.5,24.5,abs(q.x))),smoothstep(1.10,1.34,limb));
    if(fright>.01){float vein=smoothstep(.60,.86,en(vec2(ang*13.+3.*en(q*.35),limb*2.6)))*.5;sclera=mix(sclera,mix(vec3(.47,.415,.375),vec3(.34,.115,.085),vein)*mix(.55,1.,smoothstep(1.12,1.45,limb)),smoothstep(1.03,1.16,limb)*smoothstep(0.,.35,fright)*.86);}
-   vec3 tint=mix(vec3(.047,.0190,.0088),vec3(.024,.0100,.0056),smoothstep(.45,1.0,iris))*(.22+1.30*fibre);
+   // Radial folds: ridges that catch the light and grooves between them, fine near the pupil and
+   // broader outwards, and a ring where the two layers of the iris meet.
+   float fold_=1.-abs(2.*en(vec2(ang*17.+1.5*en(iq*.3),iris*1.6+7.))-1.),ring_=exp(-pow((iris-.62-.05*en(vec2(ang*7.,2.)))/.07,2.));
+   vec3 tint=mix(vec3(.098,.0400,.0170),vec3(.046,.0185,.0092),smoothstep(.45,1.0,iris))*(.20+1.05*fibre+.55*fold_*fold_*fold_+.30*ring_);
    // The cornea is a lens. It throws the light from above on the lower half of the iris.
    float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.40,1.18,well*smoothstep(1.02,.66,iris)+.20*well);
    // Horizontal pupil, with the dark granules on its upper edge and small ones below.
@@ -83,7 +87,23 @@ function wet(fright:{value:number},wide:{value:number}){
     float comb=en(vec2(q.x*1.7+.25*q.y,q.y*.12))*.6+en(vec2(q.x*4.3+.6*q.y,q.y*.2))*.4;
     float lash=smoothstep(3.,9.5,q.y+4.*(comb-.5));
     // A bright door or window opposite must not whiten the whole globe.
-    clearcoatSpecularIndirect*=.80/(1.+46.*dot(clearcoatSpecularIndirect,vec3(.3,.6,.1)))*(.20+.80*lidShade)*mix(1.,.30+.6*comb,lash)*(.55+.45*smoothstep(-13.,4.,dot(q,eyeUp)));clearcoatSpecularDirect*=.45+.55*lidShade;
+    #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_CUBE_UV)
+    {
+     // The globe is a small round mirror, and what one knows an eye by is the bright sky in it with
+     // the land standing sharp and dark against it. The map of the surroundings is too soft for an
+     // edge, so only its colours are taken, from above and from below, and the line between
+     // them is drawn here: trees, a stand, somebody who stands there.
+     vec3 look_=normalize(vViewPosition),R_=inverseTransformDirection(reflect(-look_,normal),viewMatrix);
+     float az_=atan(R_.z,R_.x)*3.,land_=.035+.085*en(vec2(az_*1.3,1.))+.030*en(vec2(az_*5.,5.))+.012*en(vec2(az_*19.,9.));
+     vec2 man_=vec2(fract(az_*.8+.3)-.5,R_.y);land_=max(land_,.20*smoothstep(.052,.040,abs(man_.x))-.05*smoothstep(.012,.04,abs(man_.x)));
+     float sky_=smoothstep(-.014,.014,R_.y-land_);
+     vec3 high_=textureCubeUV(envMap,envMapRotation*normalize(vec3(R_.x,max(R_.y,.10)+.16,R_.z)),.14).rgb*envMapIntensity;
+     vec3 low_=textureCubeUV(envMap,envMapRotation*normalize(vec3(R_.x,min(R_.y,-.10)-.12,R_.z)),.45).rgb*envMapIntensity*mix(.22,.70,smoothstep(land_,-.22,R_.y));
+     float fresnel_=.026+.34*pow(1.-saturate(dot(normal,look_)),5.);
+     clearcoatSpecularIndirect=mix(low_,high_,sky_)*fresnel_;
+    }
+    #endif
+    clearcoatSpecularIndirect*=1.6/(1.+9.*dot(clearcoatSpecularIndirect,vec3(.3,.6,.1)))*(.20+.80*lidShade)*mix(1.,.30+.6*comb,lash)*(.55+.45*smoothstep(-13.,4.,dot(q,eyeUp)));clearcoatSpecularDirect*=.45+.55*lidShade;
     // Whatever is opposite, a flat angle must not lay a grey veil over the eye.
     {float skim_=1.-saturate(dot(normal,normalize(vViewPosition)));clearcoatSpecularIndirect*=1.-.62*smoothstep(.25,.85,skim_);}
     #if defined(USE_ENVMAP)||NUM_HEMI_LIGHTS>0
@@ -93,7 +113,7 @@ function wet(fright:{value:number},wide:{value:number}){
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-6'
+ m.customProgramCacheKey=()=>'horse-eye-7'
  return m
 }
 // Where the edge of the upper lid runs, in millimetres from the middle of the globe:
@@ -134,7 +154,8 @@ function lashes(fit:Eye,side:number){
  g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index)
  return g
 }
-export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean){
+const moved=V()
+export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze){
  const fright={value:0},wide={value:.3},glass=wet(fright,wide),hair=single(0x3f322a),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
  const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
@@ -147,7 +168,21 @@ export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean){
   if(y.y<0){y.negate();x.negate()}
   const rest=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))
   ball.quaternion.copy(rest);ball.receiveShadow=true;head.add(ball)
-  ball.onBeforeRender=(_r,scene)=>{wide.value=opened(scene)}
+  const at=V(),to=V(),turned=new T.Vector2(),before=new T.Vector2(),inverse=new T.Matrix4(),back=rest.clone().invert(),q=new T.Quaternion(),e=new T.Euler()
+  // How far this eye turns to see a thing: across him and up, from where it lies at rest. The eye
+  // on the far side goes along with the other and stops at the corner.
+  const seek=({at:thing,lens,up}:Spot,camera:T.Camera,out:T.Vector2)=>{
+   at.copy(thing)
+   if(lens){to.setFromMatrixPosition(camera.matrixWorld);const n=to.distanceTo(ball.getWorldPosition(moved));if(n>.25&&n<5.5)at.copy(to)}
+   at.applyMatrix4(inverse).sub(ball.position);const far=at.length();if(far<1e-4)return out.set(0,0)
+   at.applyQuaternion(back).multiplyScalar(1/far);const z=Math.max(.24,at.z)
+   return out.set(most.across*Math.tanh(1.15*Math.atan2(at.x,z)),most.up*Math.tanh(1.1*Math.atan2(at.y,z))+up)
+  }
+  ball.onBeforeRender=(_r,scene,camera)=>{
+   wide.value=opened(scene);if(!gaze?.on)return
+   inverse.copy(ball.parent!.matrixWorld).invert();seek(gaze.was,camera,before);seek(gaze.now,camera,turned).lerp(before,1-gaze.gone)
+   q.setFromEuler(e.set(-turned.y,turned.x,0));ball.quaternion.copy(rest).multiply(q);ball.updateMatrix();ball.matrixWorld.multiplyMatrices(ball.parent!.matrixWorld,ball.matrix)
+  }
   if(!low){
    const lash=new T.Mesh(lashes(fit,side),hair);lash.matrixAutoUpdate=false;lash.castShadow=false
    const lid=skeleton.getBoneByName(name)!

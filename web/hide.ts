@@ -9,6 +9,7 @@ import {creases,fold,foldsOut,smoothSkin,web} from './horse/creases'
 import {faceLines,facePars,feel,gape,slackFace} from './horse/face-skin'
 import {markPars,markUniforms,none,type Marks} from './horse/marks'
 import {clean,soilPars,soilUniforms,type Dirt} from './horse/soil'
+import {careUniforms,usual,type Care} from './horse/care'
 import {rand} from './mesh'
 import {picture} from './view/textures'
 import {coat as coatOf,patches} from '../content/coats'
@@ -104,7 +105,7 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
 // built: the body has been bent into another (horse/build.ts). Then every place on
 // it is known by where it was on the standing horse before.
 // own: what makes it this one horse (horse/marks.ts).
-export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
+export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Readonly<Care>=usual){
  const c=coatOf(look.coat),pied=c.pied??0
  const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0}}
  const joint={value:-1}  // the lower jaw among the bones
@@ -122,7 +123,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     dapples:{value:new T.Vector2(c.dapple?.[1]??0,c.dapple?.[2]??0)},mixOf:{value:new T.Vector4(c.roan??0,c.fleck??0,c.line??0,pied)},
     groomed:{value:new T.Vector2(clips[look.clip]??0,brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
     socks:{value:new T.Vector4(...look.legs.map((l,i)=>(heights[l]??heights.none)[i%2]) as [number,number,number,number])},blaze:{value:new T.Vector4(...faces[look.face]??faces.none)},
-    soil:{value:film.soil},bed:{value:film.bed},...soilUniforms(film.dirt),...markUniforms(own),coatLong:film.long,faceNow:{value:film.face},gapeNow:film.gape,jawBone:joint,
+    soil:{value:film.soil},bed:{value:film.bed},...soilUniforms(film.dirt),...markUniforms(own),...careUniforms(care),coatLong:film.long,faceNow:{value:film.face},gapeNow:film.gape,jawBone:joint,
     tailTone:{value:(()=>{const t=new T.Color(0),q=c.hair.tail;for(const h of q)t.add(new T.Color(h));t.multiplyScalar(1/q.length);return new T.Vector4(t.r,t.g,t.b,pied?0:1)})()}})
    const place=built?'rest':'position'
    // _deep: how little open air a point of the head sees, and whether it lies on an edge
@@ -132,7 +133,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     .replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=flexMove+objectNormal*(webbed(${place})+foldOut(${place},cloudOwn))+faced(${place},objectNormal,jawOf(jawBone));rainOn=smoothstep(.12,.55,soakNow.x);restAt=${place};restLay=tangent.xyz;deepAt=_deep;`)
    shader.fragmentShader=`
     varying vec3 restAt,restLay;varying vec2 deepAt;varying float rainOn,tense_;
-    uniform sampler2D pigmentMap,formMap,strands;uniform vec2 water,shadeOf;uniform vec3 hideMotion,coatTone,paleTone,darkTone,bed;uniform vec4 reachOf,socks,soil,blaze,mixOf,tailTone;uniform vec2 dapples,groomed;
+    uniform sampler2D pigmentMap,formMap,strands;uniform vec2 water,shadeOf;uniform vec3 hideMotion,coatTone,paleTone,darkTone,bed;uniform vec4 reachOf,socks,soil,blaze,mixOf,tailTone;uniform vec2 dapples,groomed;uniform vec4 careNow;
     float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO,hideShorn,hideBrush,hideForm,hideThin,hideVelvet,hidePatch,hideFoam,hideClump,hideTuft,hideInk,hideRing,hideDock;vec3 hideDye;vec2 hideRise;${patchwork}
     float h1(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
     float cloud3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -441,6 +442,15 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
      float root_=smoothstep(.026,.018,edge_)*smoothstep(1.545,1.525,R.y)*smoothstep(1.17,1.26,R.y+.05*lock_)*tailTone.w;
      dye=mix(dye,tailTone.rgb*(.45+1.0*lock_),root_);hideThin*=1.-root_;hideFine*=1.-.5*root_;hideDock=root_;
     }
+    // Nobody has brushed him: dust stands between the hairs of the back and the croup, thicker where
+    // he lay, and the bloom is gone. Straight from the brush the hair lies closer and is deeper.
+    float bloom_=careNow.x*(1.-hideHorn);
+    {
+     float up_=smoothstep(1.02,1.50,R.y+.10*cloudA)*(1.-smoothstep(.95,1.15,R.x)),lain_=smoothstep(.10,.42,cloud3(R*vec3(3.1,3.7,3.1)+careNow.w)-.42)*smoothstep(1.55,1.2,R.y)*smoothstep(.5,.8,R.y);
+     float grey_=careNow.y*(1.-hideHorn)*(1.-max(rainOn,.8*hideSweat))*clamp((.34*up_+.42*lain_+.10)*(1.+.9*tone+.8*hideFine+.5*cloudB),0.,.62);
+     dye=mix(dye,vec3(.245,.205,.155)*(1.+.3*cloudC),grey_*mix(.55,.95,smoothstep(.02,.2,dot(dye,vec3(.3,.6,.1)))));bloom_-=1.2*grey_;
+    }
+    dye*=1.-.07*bloom_;
     // What the ground has thrown up, as far as it lies on hair (horse/soil.ts).
     soiled(R,px,1.,clamp(.5-.7*hideForm+.6*(1.-hideAO),0.,1.),hideFine+.6*tone);
     {float hair_=soilCover*(1.-hideHorn);dye=mix(dye,soilDye*(1.+.10*hideFine),hair_);hideFine*=1.-.6*hair_;hideThin=max(hideThin,hair_);hideFoam*=1.-hair_;foldUp+=soilHigh*(1.-.5*hideHorn);}
@@ -454,6 +464,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
      vec3 horn=mix(vec3(.0215,.0170,.0145),vec3(.190,.140,.092),clamp(hideWhite*.95+.06+.30*max(0.,cloudA),0.,1.));
      horn*=1.+.50*tubule+.28*wide_+1.25*(ring_-.5)+.35*cloudA;
      horn=mix(horn,horn*1.7+.010,smoothstep(.012,.0,deep_)*.65);horn=mix(horn,horn*.8+vec3(.050,.042,.033),smoothstep(.022,.004,R.y)*.55);
+     // Oil fills the pores and makes it dark. Horn that nobody oils is grey, with cracks from below.
+     horn*=1.-.38*max(0.,careNow.z);{float dry_=max(0.,-careNow.z);horn=mix(horn,vec3(.150,.136,.118)*(1.+.7*tubule+.5*wide_),.62*dry_)*(1.-.55*dry_*smoothstep(.62,.80,cloud3(vec3(a*41.,R.y*5.,careNow.w)))*smoothstep(.055,.012,R.y));}
      dye=mix(dye,horn,hideHorn);
      float load=front>.5?(side<.5?soil.y:soil.w):(side<.5?soil.x:soil.z);
      float film=load*smoothstep(.075+.05*cloudA,.0,R.y)*clamp(.75+1.3*cloudB+.8*cloudC,0.,1.)+.42*hideHorn*(1.-rainOn)*smoothstep(-.010,.075,deep_)*clamp(.35+1.1*cloudB+.9*cloudC-1.6*(ring_-.5),0.,1.)+.10*smoothstep(.30,.02,R.y)*clamp(.5+cloudA+cloudB,0.,1.);
@@ -478,7 +490,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     roughnessFactor=mix(roughnessFactor,.60+.12*cloudB,hideBare*.8);roughnessFactor=mix(roughnessFactor,.34,throat_*.7);
     // The rims of the lids are damp rather than mirror-bright.
     float rim=(1.-smoothstep(.10,.42,hideAO))*step(1.2,R.x)*(1.-muzzle);roughnessFactor=mix(roughnessFactor,.62,rim);
-    roughnessFactor=mix(roughnessFactor,.52+.2*cloudC,hideHorn);
+    roughnessFactor=mix(roughnessFactor,.52+.2*cloudC-.24*max(0.,careNow.z)*(1.-soilCover)+.22*max(0.,-careNow.z),hideHorn);
+    roughnessFactor-=.055*bloom_*(1.-hideHorn);
     roughnessFactor*=mix(.86,.62,hideInk);
     roughnessFactor=mix(roughnessFactor,mix(.90,.40,soilWet),soilCover);
     roughnessFactor=clamp(roughnessFactor,.20,.9);
@@ -539,7 +552,8 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     // At a flat angle fur is no mirror either, and the down of the muzzle least of all: with
     // the sun from the side it wore a glaze like polished plastic.
     material.specularF90*=mix(1.,.45,furry)*(1.-.85*hideVelvet)*(1.-.8*throat_);
-    float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn)*mix(1.,.30,hideInk);
+    float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn)*mix(1.,.30,hideInk)*(1.+.50*bloom_);
+    material.specularColor*=1.+.42*bloom_*furry;
    `).replace('#include <lights_physical_pars_fragment>',`
     #include <lights_physical_pars_fragment>
     // Light that enters a strand, crosses it and returns. It takes the
