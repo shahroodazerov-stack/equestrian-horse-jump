@@ -48,12 +48,12 @@ const scores:Record<Look,Score>={
  hurt:{slump:.13,eyes:[[0,'down'],[4.6,'board'],[7.6,'down'],[9.6,'horse'],[13.2,'you'],[18.6,'down'],[21,'horse']],near:[[0,'neck'],[9.8,'stroke'],[13.6,'neck']],far:[[0,'hang']],weight:[[0,-1],[15,-.4],[20,-1]],breath:[2.2,17.6],shakes:[7.7]},
  joy:{slump:-.05,eyes:[[0,'you'],[4.4,'horse'],[8,'board'],[11.6,'you'],[17.4,'nose'],[21.6,'you']],near:[[0,'neck'],[4.5,'pat'],[7.6,'neck']],far:[[0,'hang'],[17.6,'nose'],[21.3,'hang']],weight:[[0,-1],[17.2,.6],[21.8,-1]],nods:[9.4,12.6],breath:[8.2]}
 }
-// Two entries of a list, how far the second has come, and for how long it is on. Before the first one
+// Two entries of a list, how far the second has come, for how long it is on, and when the first one began. Before the first one
 // the last one still holds.
-function on<K>(list:readonly (readonly [number,K])[],t:number,takes:number):readonly [K,K,number,number]{
+function on<K>(list:readonly (readonly [number,K])[],t:number,takes:number):readonly [K,K,number,number,number]{
  let i=list.length-1;while(i>0&&list[i][0]>t)i--
- const now=list[i],since=now[0]>t?t+LOOP-now[0]:t-now[0]
- return [list[(i+list.length-1)%list.length][1],now[1],list.length<2?1:smooth(since/takes),since]
+ const now=list[i],before=list[(i+list.length-1)%list.length],since=now[0]>t?t+LOOP-now[0]:t-now[0]
+ return [before[1],now[1],list.length<2?1:smooth(since/takes),since,since+(now[0]-before[0]+LOOP)%LOOP]
 }
 // How far one of them is on, 0 to 1.
 const share=<K>(list:readonly (readonly [number,K])[],t:number,takes:number,...of:K[])=>{const [a,b,w]=on(list,t,takes);return +of.includes(a)*(1-w)+ +of.includes(b)*w}
@@ -67,7 +67,7 @@ const round=(t:number,n:number,late=0)=>sin(tau*n*t/LOOP+late)
 export function mindOf({look,t}:Stands,clock:number,seed:number):Mood{
  const own=idle(clock,seed,.45),q=((t%LOOP)+LOOP)%LOOP,score=scores[look],m:Mood={...easy(),...own,ears:[...own.ears],curl:[...own.curl],rest:[...own.rest]}
  const nose=share(score.far,q,1.1,'nose'),nice=share(score.near,q,.9,'scratch','stroke'),pat=share(score.near,q,.5,'pat')
- m.neck+=-.10-.10*nose-.05*nice;m.head+=.05*nose;m.bend+=.10+.30*nose+.05*nice;m.face+=.05+.10*nose;m.lid+=.10+.25*nice+.12*nose
+ m.neck+=-.13-.30*nose-.05*nice;m.head+=.02+.10*nose;m.bend+=.10+.26*nose+.05*nice;m.face+=.05+.12*nose;m.lid+=.10+.25*nice+.12*nose
  m.ears[0]=mix(m.ears[0]*.4-.34+.16*round(q,3,seed),.25,.7*nose);m.ears[1]=mix(m.ears[1]*.7+.12,.35,.7*nose)
  // They have both worked. It blows, and slower towards the end of a sentence than at its start.
  m.heave=Math.max(m.heave,.55);m.nostril+=.28;m.twitch+=.25*pat*Math.abs(sin(tau*2.1*q))
@@ -88,6 +88,8 @@ export const SPOT={x:.86,z:-.62,turn:.62}
 // How high the ankle is above the sand.
 const SOLE=.082
 type Held={at:Vector3,q:Quaternion,flat:number,closed:number,pole:Vector3}
+// From one direction towards another, all the way at the same pace.
+const turned=(p:Vector3,q:Vector3,k:number)=>{const a=Math.acos(clip(p.dot(q),-1,1)),d=sin(a);return d<1e-4?p.clone():p.clone().multiplyScalar(sin((1-k)*a)/d).addScaledVector(q,sin(k*a)/d)}
 // Fingers along x, and the back of the right hand or the palm of the left one along z.
 const grip=(x:Vector3,z:Vector3)=>{const a=x.clone().normalize(),c=z.clone().addScaledVector(a,-a.dot(z)).normalize();return framed(a,V().crossVectors(c,a),c)}
 export type Beside={
@@ -112,7 +114,7 @@ export function standsAt(b:Frame,{look,t:at_,says}:Stands,h:Beside,who:number):S
  const out=(v:Vector3)=>v.applyQuaternion(me).add(V(SPOT.x,0,SPOT.z)),base=about(Y,SPOT.turn),planted=(x:number,z:number)=>V(x,SOLE,z).applyQuaternion(base).add(V(SPOT.x,0,SPOT.z))
  // The feet stay where they are for the whole time.
  const ankles=[planted(-.035,-b.hip-.004),planted(.045,b.hip+.050)],toes=[.16,.42]
- const tip=-.085*w,hip=out(V(.012+.010*round(t,3),0,.050*w+.004*round(t,5))),leg=b.thigh+b.shin
+ const tip=-.115*w,hip=out(V(.012+.010*round(t,3),0,.062*w+.004*round(t,5))),leg=b.thigh+b.shin
  const pelvis=me.clone().multiply(about(X,tip)).multiply(about(Z,.03-.25*mood))
  const joints=[-1,1].map(s=>V(0,0,b.hip*s).applyQuaternion(pelvis))
  // As high as the straighter of the two legs lets them be.
@@ -120,12 +122,12 @@ export function standsAt(b:Frame,{look,t:at_,says}:Stands,h:Beside,who:number):S
  hip.y=-soft*Math.log(exp(-high[0]/soft)+exp(-high[1]/soft))
  // ---- Trunk: it turns after the head, tips against the hips and breathes.
  const reach=share(score.far,t,.9,'nose'),busy=share(score.near,t,.8,'glove'),lean=mood+.16*reach+.10*busy+.05*sigh-.05*inhale-.012*breath
- const chest=about(Z,-lean).multiply(about(X,-1.35*tip+.035*share(score.near,t,.8,'neck','stroke','pat','scratch'))).multiply(about(Y,.36*open(slow[0],1.0)+.22*reach))
+ const chest=about(Z,-lean).multiply(about(X,-1.45*tip+.035*share(score.near,t,.8,'neck','stroke','pat','scratch'))).multiply(about(Y,.36*open(slow[0],1.0)+.22*reach))
  const ribs=pelvis.clone().multiply(chest),{thoracic}=spineOf(chest),place=(v:Vector3)=>v.clone().applyMatrix4(thoracic).applyQuaternion(pelvis).add(hip)
  // ---- Head. It is never held quite still.
  const nod=often(score.nods,t,a=>.13*sin(tau*a/.62)*bell(a,.10,1.05,.25)),no=often(score.shakes,t,a=>.17*sin(tau*a/.80)*bell(a,.2,1.3,.4))
  const talk=says?clip(Math.min((at_-says.from)/.15,(says.from+says.seconds-at_)/.2)):0,voice=at_*tau
- const own=Math.atan2(-V(1).applyQuaternion(ribs).z,V(1).applyQuaternion(ribs).x),yaw=own+1.12*Math.tanh((mix(head[0],own,.10)-own)/1.12)+no+.018*round(t,5,2)+talk*.030*sin(1.1*voice),pitch=.88*head[1]-.35*Math.max(0,mood)-.10*sigh+nod+.012*round(t,7,1)+talk*.028*sin(1.7*voice)
+ const own=Math.atan2(-V(1).applyQuaternion(ribs).z,V(1).applyQuaternion(ribs).x),yaw=own+1.12*Math.tanh((mix(head[0],own,.10)-own)/1.12)+no+.018*round(t,5,2)+talk*.030*sin(1.1*voice),pitch=.46*Math.tanh(.74*head[1]/.46)-.30*Math.max(0,mood)-.10*sigh+nod+.012*round(t,7,1)+talk*.028*sin(1.7*voice)
  const face=about(Y,yaw).multiply(about(Z,pitch)).multiply(about(X,.035*w+.05*(look==='warm'||look==='worry'?share(score.eyes,t,.7,'you'):0)+.012*round(t,3,2)))
  const nape=place(b.nape),neck=ribs.clone().slerp(face,.5),top=b.face.clone().sub(b.nape).applyQuaternion(neck).add(nape)
  const body:Body={hip,turn:pelvis,chest,face,head:top,shoulders:[],elbows:[],wrists:[],hands:[],hips:[],knees:[],ankles:[],feet:[]}
@@ -134,18 +136,18 @@ export function standsAt(b:Frame,{look,t:at_,says}:Stands,h:Beside,who:number):S
  // A flat hand on the neck: the fingers up along it and the palm on the hair.
  const onNeck=(x:number,y:number,up:number,off=0):Held=>{
   const n=V(0,.16,-1).transformDirection(h.neckM),q=grip(V(cos(up),sin(up),.10).transformDirection(h.neckM),n)
-  return {at:apply(V(x,y,-h.side(x,y)-.016-off),h.neckM),q,flat:1,closed:0,pole:dir(-.62,-.85,.30)}
+  return {at:apply(V(x,y,-h.side(x,y)-.016-off),h.neckM),q,flat:.86,closed:0,pole:dir(-.62,-.85,.30)}
  }
  const hangs=(j:number):Held=>{const s=j?1:-1,swing=.012*round(t,3,j*2)+.010*breath;return {at:place(V(b.shoulder.x,shoulderY,wide*s)).add(dir(.075+swing,-(b.upper+b.fore)*.965-.055,s*(.045+.004*breath))),q:grip(dir(.26,-1,.04*-s),dir(.30*s,-.02,1)),flat:.10,closed:.12,pole:dir(-1,.05,s*.38)}}
  const tug=often([(score.near.find(n=>n[1]==='glove')?.[0]??0)+1.0],t,a=>bell(a,.18,.05,.30)+bell(a-.7,.18,.05,.30)+.8*bell(a-1.45,.18,.12,.35))
- const gloved=():Held=>({at:local(.250,level+.175+.004*breath,.055),q:grip(dir(.52,.10,-.85),dir(.12,1,.05)),flat:.55,closed:.1,pole:dir(-.35,-.75,.60)})
+ const gloved=():Held=>({at:local(.250,level+.175+.004*breath,.055),q:grip(dir(.52,.10,-.85),dir(.12,1,.05)),flat:.55,closed:.1,pole:dir(-.62,-.85,.36)})
  const nearly=(k:Near,since:number):Held=>{
   if(k==='hang')return hangs(1)
   if(k==='glove')return gloved()
-  if(k==='stroke'){const p=.5-.5*cos(tau*since/2.4);return onNeck(mix(.78,.90,p),mix(1.50,1.62,p),mix(.95,1.12,p))}
-  if(k==='pat'){const beat=Math.abs(sin(PI*since*2.1));return onNeck(.84,1.55,1.05,.055*beat)}
-  if(k==='scratch'){const p=onNeck(.74+.014*sin(tau*2.6*since),1.60+.018*cos(tau*2.6*since),.9,.012);return {...p,flat:.45}}
-  return onNeck(.83,1.545,1.02)
+  if(k==='stroke'){const p=.5-.5*cos(tau*since/2.4);return onNeck(mix(.76,.86,p),mix(1.42,1.56,p),mix(1.40,1.20,p))}
+  if(k==='pat'){const beat=Math.abs(sin(PI*since*2.1));return onNeck(.80,1.49,1.25,.055*beat)}
+  if(k==='scratch'){const p=onNeck(.73+.014*sin(tau*2.6*since),1.55+.018*cos(tau*2.6*since),1.35,.012);return {...p,flat:.45}}
+  return onNeck(.80,1.47,1.32)
  }
  const farther=(k:Far):Held=>{
   if(k==='hip')return {at:local(.055,level+.085,-b.hip-.105),q:grip(dir(.80,-.52,.42),dir(-.25,.25,1)),flat:.35,closed:.25,pole:dir(-.60,.05,-1)}
@@ -156,11 +158,15 @@ export function standsAt(b:Frame,{look,t:at_,says}:Stands,h:Beside,who:number):S
   }
   return hangs(0)
  }
+ // A hand goes from one place to another in a bow in front of its shoulder, never through it.
+ const bow=(p:Vector3,q:Vector3,k:number)=>{
+  const l=mix(p.length(),q.length(),k);p.normalize();q.normalize();const far=.5-.5*p.dot(q),m=p.clone().add(q).addScaledVector(dir(1,-.10,0),2.2*far*far).normalize()
+  return turned(turned(p,m,k),turned(m,q,k),k).setLength(l)}
  const flat:number[]=[],closed:number[]=[]
  for(const j of [0,1]){
   const s=j?1:-1,shrug=.010*breath-.012*sigh+.014*inhale-.020*Math.max(0,mood)
-  const [a,c,k,since]=j?on<Near|Far>(score.near,t,.85):on<Near|Far>(score.far,t,.85),make=(n:Near|Far,q:number)=>j?nearly(n as Near,q):farther(n as Far),p=k<1?make(a,since+4.8):undefined,q=make(c,since),held=p?{at:p.at.lerp(q.at,k).add(dir(.05*sin(PI*k),0,s*.03*sin(PI*k))),q:p.q.slerp(q.q,k),flat:mix(p.flat,q.flat,k),closed:mix(p.closed,q.closed,k),pole:p.pole.lerp(q.pole,k)}:q
-  const shoulder=place(V(b.shoulder.x+.02*(j?0:reach),shoulderY+shrug,wide*s)),wrist=h.wrist(held.q,j).add(held.at)
+  const [a,c,k,since,longer]=j?on<Near|Far>(score.near,t,1.15):on<Near|Far>(score.far,t,1.15),make=(n:Near|Far,q:number)=>j?nearly(n as Near,q):farther(n as Far),p=k<1?make(a,longer):undefined,q=make(c,since),shoulder=place(V(b.shoulder.x+.02*(j?0:reach),shoulderY+shrug,wide*s)),held=p?{at:bow(p.at.sub(shoulder),q.at.sub(shoulder),k).add(shoulder),q:p.q.slerp(q.q,k),flat:mix(p.flat,q.flat,k),closed:mix(p.closed,q.closed,k),pole:p.pole.lerp(q.pole,k)}:q
+  const wrist=h.wrist(held.q,j).add(held.at)
   const elbow=bent(shoulder,wrist,b.upper,b.fore,held.pole,0)
   body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(held.q);flat.push(held.flat);closed.push(held.closed)
   // ---- Legs. The one that rests has a soft knee that falls a little inwards.
