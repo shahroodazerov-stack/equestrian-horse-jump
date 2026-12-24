@@ -15,7 +15,7 @@ import {classes,courseOf,days,how,kinds,phaseEnd,pointsOf,prizeOf,stageName,stan
 import {stamp} from './rivals'
 import {drawn} from './flags'
 import {money,thousands as metres} from './show'
-import {btn,ui} from './ui'
+import {announce,btn,ui} from './ui'
 import {blank} from './career/facts'
 import {desk,join} from './career/desk'
 import {add,crew,drop,pass,price,propose,renew,type Plan} from './career/plan'
@@ -152,7 +152,7 @@ export function careerPages(h:Host){
  function founding(from='home'){
   back=from;h.page('found',more?'c-less':from);redraw=()=>founding(from)
   if(!draft.seed){draft.seed=Math.floor(Math.random()*4e9)+1;draft.horse=horseNames[draft.seed%horseNames.length]}
-  const q=newcomer(),old=h.disk().career,earned=old?.state?0:K.carried(old?.cash),go_=primary('c-found',tr`To the first class`)
+  const q=newcomer(),old=h.disk().career,earned=old?.state?0:K.carried(old?.cash),go_=primary('c-found',tr`Start`)
   if(more){
    sheet({kind:'atdoor form',picture:'',door:doorOf(q),title:tr`Names and nation`,purse:earned?[[tr`Account`,money(earned+K.start)]]:[],back:tr`Back`,
     body:`<div class="names"><label><span>${tr`Horse`}</span><input id="horsename" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.horse}"></label><label><span>${tr`Rider`}</span><input id="ridername" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.name}"></label></div>
@@ -490,8 +490,10 @@ export function careerPages(h:Host){
   const voice=told.says.map(l=>typeof l==='string'?l:l.see).join(' ')
   sheet({kind:'sunday after rank podium_',picture:photo(s.place),title:tr`${at.city}, prize-giving`,purse:[],reach:.74,back:tr`Back`,
    body:`<div><div class="top"><p class="large">${big}<sup>${small}</sup></p>${ribbonOf(n)}<div class="sum"><strong>${say(k.name)}</strong><span>${[heightOf(s,k),mine.row.h].filter(Boolean).join(', ')}</span>${q.prize?`<p class="paid"><span><i>${tr`Won`}</i>${money(q.prize)}</span></p>`:''}</div></div></div>
-   <div><p class="tell">${told.call}</p>${voice?`<p class="tell">${told.who?`<b>${listed(people[told.who].name)}</b>`:''}${voice}</p>`:''}<div class="full"><table><tbody>${three.map(([p,who,horse,m_,you])=>`<tr class="${you?'me':''}"><td>${p}</td><td>${who}</td><td>${horse}</td><td>${m_}</td></tr>`).join('')}</tbody></table></div></div>`,
+   <div>${voice?`<p class="tell">${told.who?`<b>${listed(people[told.who].name)}</b>`:''}${voice}</p>`:''}<div class="full"><table><tbody>${three.map(([p,who,horse,m_,you])=>`<tr class="${you?'me':''}"><td>${p}</td><td>${who}</td><td>${horse}</td><td>${m_}</td></tr>`).join('')}</tbody></table></div></div>`,
    actions:primary('c-back',onto())+btn('c-sheet'+(y.visit!.next-1),tr`Full result`)})
+  // Everything the speaker reads off the sheet stands here already. Whoever hears the page hears it.
+  announce(told.call)
  }
  // What is read out and said there. Which page it is stays with the class.
  function podiumWords(q:K.Verdict,time?:number):{call:string,who?:Who,says:Line[]}{

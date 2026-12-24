@@ -48,14 +48,15 @@ function leads(c:Course):{name:string,time:number}|undefined{
  if(!c.circuit||app.rehearsal||twoRounds(c)&&!app.grandPrix)return
  const rows=rivals(),time=toBeat(rows),first=ranked(rows).find(q=>!q.you);return time===undefined||!first?undefined:{name:first.name,time}
 }
-// At most three, each a fact of this course and this day.
+// At most three, each a fact of this course and this day. The record of the arena stands
+// there as long as nobody has a time to beat today.
 function facts():[string,string][]{
  const c=app.course,out:[string,string][]=[]
  if(c.mode===1)out.push([tr`Movements`,String(test(c.id).length)]);else if(c.limit)out.push([tr`Time allowed`,allowed(c).replace(/ s$/,'')])
  const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(0,first.time,c.mode===2)])
  else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`Clear so far`,String(rivals().filter(q=>q.off).length)])
  const own=mine(c);if(own)out.push([tr`Your best`,own])
- else if(c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)out.push([tr`Record, ${rider(r.name)}`,line(0,r.time,false)])}
+ else if(!first&&c.circuit&&!twoRounds(c)&&!app.grandPrix&&!everWet(conditionsOf(c))){const r=recordOf(c);if(r)out.push([tr`Record, ${rider(r.name)}`,line(0,r.time,false)])}
  return out
 }
 function under(){

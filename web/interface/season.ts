@@ -47,8 +47,10 @@ export function turnTo(name:string,reach=0){
 // The days of a show in short, as they stand on a running order.
 export const short=[tr`Wed`,tr`Thu`,tr`Fri`,tr`Sat`,tr`Sun`]
 // A list shows whole lines: the one it is about in the middle, and none cut at an edge.
+// Long names are set narrower, in two steps, before a figure would be cut at the side.
 export function whole_(box:HTMLElement|null,me?:Element|null){
  if(!box)return
+ box.classList.remove('tight','tighter');for(const step of ['tight','tighter'])if(box.scrollWidth>box.clientWidth+1)box.classList.add(step)
  box.style.maxHeight='';const rows=[...box.querySelectorAll('tbody tr')],high=box.clientHeight;if(!rows.length||box.scrollHeight<=high+1)return
  const from=box.getBoundingClientRect().top-box.scrollTop,tops=rows.map(q=>q.getBoundingClientRect().top-from),end=box.scrollHeight,foot=(i:number)=>tops[i+1]??end
  let a=Math.max(0,me?rows.indexOf(me):0),b=a
