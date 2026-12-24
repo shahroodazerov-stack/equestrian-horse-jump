@@ -1,0 +1,70 @@
+// Half a ton. What it costs a horse to lift it over a fence, to catch it behind the fence and to
+// take it round a corner. The riding core moves the weight; that it is heavy one sees only in
+// the body that carries it, and nearly all of that happens before and after the jump.
+//
+//  the last two strides   he shortens himself like a spring: the croup goes down over hind legs
+//        that stay bent, withers and neck come up in front of the rider, and each hind foot that
+//        lands presses him a little deeper. Nobody can see a fence of 1.50 m as easily jumped as
+//        one of 90 cm: how deep he goes depends on its height, on what he has left in him and
+//        on how well he is put together.
+//  the landing  the first forefoot takes about twice his weight. Withers and fetlocks go down
+//        under it, the neck flies up against it and falls again as the shoulders catch him, the
+//        breath is knocked out through the nose. A moment later the hind feet get the same, and
+//        the croup goes down in its turn. A tired horse gives way farther and gets up later.
+//  a tight turn  the outside hind leg holds everything. That hip goes down over its foot, once in
+//        every stride, and the horse pushes himself round it.
+// Pure functions of the state and of the seconds since the landing. By eye, from slow films.
+import {clip} from '../mesh'
+import {St} from '../../content/ride-events'
+import type {Course} from '../../content/courses'
+import {approach} from '../stride'
+import {bell,type Mood} from './reactions'
+import {Aid,since} from './aids'
+import {study} from './pace-change'
+
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+const tau=2*Math.PI
+// How hard this fence is for this horse at this moment, 0 to about 1.2. h in metres.
+export function effort(s:Float32Array,h:number,version:number){
+ const empty=version<22?0:clip((.50-s[St.Tank])/.40),flat=version<since?.35:1-clip(s[Aid.Frame]*1.4)
+ return {need:(.40+.60*clip((h-.70)/.80))*(1+.18*empty),sits:(1-.40*flat)*(1-.45*empty)*(1-.35*clip((s[4]-6.6)/2)),empty}
+}
+export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left=0){
+ const g=c.g[s[24]]
+ if(study.off||version<22||c.mode===1||!g||free<=0)return
+ // left is how many strides there were still to go when he said no: from there it lets go.
+ const air=s[19]>=0,near=air?undefined:approach(c,s)
+ if(!air&&stopped>=1&&!near?.last)return
+ const u=air?0:stopped<1?left:near!.left/Math.max(2.4,.58*s[4]),w=free*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
+ const {need,sits}=effort(s,g.h,version),down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
+ if(!down)return
+ // Phase nought is the first hind foot, the other follows a quarter of a stride later.
+ const press=.5-.5*Math.cos(tau*clip((s[7]+.04)/.52)),bent=down*(.72+.45*press)
+ m.tuck+=.105*bent;m.sink+=.046*bent;m.pitch+=.030*down;m.chest+=.020*down;m.arch+=.006*bent;m.under+=.045*down;m.step+=.14*down
+ // The neck shows it best: a hand higher in front of the rider, the nose in, both ears on the rail.
+ m.neck+=.185*up;m.head-=.115*up;m.up+=.008*up;m.crest+=.012*up;m.ears[0]+=.6*up;m.ears[1]+=.6*up;m.nostril+=.25*down;m.flag+=.15*down;m.bounce-=.10*down
+}
+// t is counted from the first forefoot.
+export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number){
+ if(study.off||version<22||!(t>=0&&t<1.3))return
+ const {empty}=effort(s,h,version),big=(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3)),soft=1+.55*empty
+ const give=big*soft*bell(t,.085,.015,.20*soft),hind=big*soft*bell(t-.27,.10,.03,.24*soft),toss=big*bell(t-.01,.11,.02,.17),fall=big*soft*bell(t-.20,.15,.03,.30*soft)
+ m.up-=.032*give;m.pitch-=.018*give;m.chest-=.020*give
+ m.neck+=.125*toss-.205*fall;m.head+=-.030*toss+.110*fall
+ m.sink+=.048*hind;m.tuck+=.105*hind
+ // The blow goes through belly and lungs: a grunt.
+ const grunt=big*bell(t-.035,.045,.05,.24);m.puff+=.95*grunt;m.nostril+=.7*grunt;m.jaw+=.10*grunt;m.lid+=.35*big*bell(t,.05,.03,.12)
+ m.ears[0]-=.45*big*bell(t-.02,.08,.10,.30);m.ears[1]-=.45*big*bell(t-.04,.08,.10,.30)
+ m.fetlock=Math.max(m.fetlock,big*soft*(1-smooth((t-.18)/.2)))
+}
+// turn in radians a second, above nought to the right.
+export function digs(m:Mood,s:Float32Array,free:number,turn:number,version:number){
+ if(study.off||version<22)return
+ const pull=s[4]*turn/9.81,hard=free*smooth((Math.abs(pull)-.16)/.34);if(!hard)return
+ const right=pull>0,p=s[7],lead=s[8]||1
+ // When the outside hind foot is down: at the canter it is the first foot of the stride, if he
+ // goes on the inside lead; at walk and trot the left one is phase nought.
+ const from=s[6]>=3?(lead>0)===right?0:.235:right?0:.5,q=((p-from)%1+1)%1,load=q<.46?Math.sin(Math.PI*q/.46)**2:0,out=right?-1:1
+ m.roll+=out*.070*hard*load;m.sink+=.030*hard*(.35+load);m.tuck+=.055*hard*(.35+load);m.bank-=out*.028*hard*(.4+load);m.neck+=.035*hard*(1-load);m.under+=.035*hard
+ m.dig=hard*load*(right?-1:1)
+}

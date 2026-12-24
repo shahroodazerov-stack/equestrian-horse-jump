@@ -535,7 +535,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // The first forefoot leaves the ground early as the second takes
    // over. Move its peak loading forward during that short support.
    const first=fore&&!leading?ease(clip((incoming+.067)/.065))*(1-ease(clip((incoming-.063)/.07))):0
-   const impact=fore&&fall>0?receivingAngle(incoming,leading,fall,s[42]):undefined
+   const impact=fore&&fall>0?receivingAngle(incoming,leading,fall,s[42])*(1+.40*mood.fetlock):undefined
    yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
@@ -558,6 +558,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
   exert(work,{phase:s[7],rate:s[10],speed,lead:s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
    push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck})
+  // The leg that holds him in a tight turn.
+  if(mood.dig)for(const g of ['croup','thigh','ham'] as const){const k=at(g,mood.dig>0);work[k]=clip(work[k]+.4*Math.abs(mood.dig))}
   // Under the leg of the rider belly and thigh draw together, and the soft flesh jumps.
   if(mood.twitch)for(const right of [false,true]){work[at('thigh',right)]=clip(work[at('thigh',right)]+.35*mood.twitch);work[at('loin',right)]=clip(work[at('loin',right)]+.2*mood.twitch);if(right)work[shakeAt('bellyUp')]+=.006*mood.twitch}
   for(const e of sight)e.follow()

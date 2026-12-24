@@ -17,6 +17,7 @@ import {answer,kept,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
 import {asking,manage,wanted} from './pace-change'
+import {digs,gathers,lands} from './weight'
 import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -89,6 +90,8 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
 }
+// Height of the fence he has just jumped.
+function over(events:Rode['events'],tick:number,c:Rode['c']){for(let i=events.length-1;i>=0;i--)if(events[i].type===H.Landing&&events[i].tick<=tick)return c.g[events[i].index??0]?.h??1;return 1}
 // What the waves of the stride have to know of the rider's wishes (gaitsOf in gait-trunk.ts):
 // asked and stop say how far the last wish for another gait and a refusal have come, ran that
 // he cantered up to it, and left how many strides there were still to go.
@@ -116,6 +119,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood})
   country(m,s,free,{c,landed:ago(H.Landing)})
+  // What it weighs: before the fence, behind it and in the corners (weight.ts).
+  const land=ago(H.Landing);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,over(events,s[0],c),version);digs(m,s,free,s[32],version)
   const riderless=s[St.Down]>0
   if(!riderless){aided(m,s,version,free,clock);answer(m,s,version,steps,free,way.seed??0);kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
