@@ -27,6 +27,7 @@ import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
 import {ironsAt,joltAt} from './ride-jolt'
+import {flap} from './ride-tails'
 import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {terrain} from '../../content/courses'
 import {St} from '../../content/ride-events'
@@ -117,6 +118,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   return world(V(.8,1.7,0)).sub(b.head).applyQuaternion(b.face.clone().invert())
  }
  const irons:(Matrix4|undefined)[]=[undefined,undefined]
+ // How much higher than at the halt the horse stands behind the saddle, seen from the saddle.
+ const hind=horse.skeleton?.bones.findIndex(b=>b.name==='Pelvis')??-1
+ const croupOf=(inverse:Matrix4)=>hind<0?[0,0]:[-.48,-.72].map(x=>{const p=V(x,1.61,0).applyMatrix4(horse.skeleton.boneInverses[hind]).applyMatrix4(horse.skeleton.bones[hind].matrix).applyMatrix4(inverse),slope=V(1,0,0).transformDirection(horse.skeleton.bones[hind].matrix).transformDirection(inverse);return p.y-1.61+(x-p.x)*slope.y/slope.x})
  // How long the leather is, from the bar to the eye of the iron in the quiet seat.
  const calmEye=[0,1].map(j=>person.eyelet[j].clone().applyAxisAngle(V(0,0,1),STAND).add(V(iron[0],iron[1],sx[j]*iron[2])))
  const LEATHER=Math.hypot(calmEye[1].x-BAR[0],calmEye[1].y-BAR[1],calmEye[1].z-flank(BAR[0],BAR[1]))
@@ -409,7 +413,13 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   blink=clip(Math.max(blink,mien.close)+.8*Math.max(0,-up));person.feel(mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,
    swing:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
-   vents:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp),clip(behind.vents[1]+.5*wave_.hem+.85*openUp),clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter]},!!fall)
+   vents:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp),clip(behind.vents[1]+.5*wave_.hem+.85*openUp),clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
+   // Loose hair at the temples and the nape: the wind of the ride, and a hop late in every stride.
+   stir:fall?[-.4,.5,0,6*fall.t]:[-1.9*clip(speed/9),.55*clip(speed/9)+1.5*clip(.7*behind.hem+wave_.hem+openUp),-14*behind.roll,1.15*behind.flutter],
+   // The tails of the coat: up while he goes with the stride, down on the horse when it lands. In the trot
+   // twice and half as high. Over a fence they fly, and the landing throws them once more.
+   tails:dress?{saddle:fall?undefined:spine,croup:croupOf(inverse),lift:sx.map((_,i)=>clip(carriage*gait.canter*active*.62*flap(phase-.9-.22*i)+active*gait.trot*loadBlend*.24*flap(2*phase-.6-.4*i)+active*walk*.05*flap(phase+pi*i)+.80*openUp+2.2*wave_.hem)) as [number,number],
+    wind:clip(speed/11)*.55+.35*openUp,swing:clip(-2.6*behind.roll-.9*bend*clip(speed/6),-1,1),beat:behind.flutter}:undefined},!!fall)
  }
  return {person,rider,torso,back,face,limbs,spare,ride}
 }

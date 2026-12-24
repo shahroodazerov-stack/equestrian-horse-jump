@@ -7,7 +7,7 @@ import {frameOf} from '../cloth'
 import {handPars,type Hands} from './hands'
 
 // The order is the number in the buffer.
-export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin'] as const
+export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin','tails'] as const
 export type Piece=typeof pieces[number]
 // What a lens in front of the face must not see, see web/saddle-view.ts.
 const head:readonly Piece[]=['collar','linen','shell','hard','hair','badge','vest'],elbow=.17,round=.08 // metres down the sleeve: from the saddle it begins here, and closes over so many like the point of an elbow
@@ -88,7 +88,7 @@ export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,bare:{
   shader.fragmentShader=drapeOf+'uniform float bare_;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`// The jacket's trunk and the chin strap, which is sewn with the gloves, are left out, too.
     // The green of a corner counts the metres down the sleeve (web/rider.ts).
-    if(bare_>.5&&(kind_==${pieces.indexOf('wool')}&&(trim.g-.2)*.8<${elbow.toFixed(3)}||kind_==${pieces.indexOf('hide')}&&trim.a>.5))discard;
+    if(bare_>.5&&(kind_==${pieces.indexOf('tails')}||kind_==${pieces.indexOf('wool')}&&(trim.g-.2)*.8<${elbow.toFixed(3)}||kind_==${pieces.indexOf('hide')}&&trim.a>.5))discard;
     `+each(q=>q.colour))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=looks_[kind_].x;\n'+each(q=>q.bumpy))
    .replace('#include <normal_fragment_maps>',each(q=>q.normal))
