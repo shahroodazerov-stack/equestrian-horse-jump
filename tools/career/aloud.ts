@@ -11,7 +11,7 @@ import {courseOf} from '../../web/contest'
 import type {Fact,Memory} from '../../web/career/facts'
 import {classOf,resultOf,seasonOf,showOf,weekOf} from '../../web/career/memory'
 import {podium} from '../../web/career/podium'
-import {said,words,type Heard} from '../../web/career/rail'
+import {said,speaks,words,type Heard} from '../../web/career/rail'
 import type {Moment} from '../../web/career/story'
 import * as K from '../../web/career'
 import {read} from '../../web/career/story'
@@ -31,9 +31,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   if(f.k==='round'){
    const next=facts.slice(i+1,i+4).find(q=>q.k==='round'&&q.at===f.at&&q.h===f.h&&q.cls===f.cls&&q.tall===f.tall&&q.stage===f.stage+1),result=next?undefined:resultOf({...m,facts:facts.slice(0,i+4)},f),s=showOf(f),c=s&&classOf(s,f.cls,f.tall)
    const turn=next&&s&&c&&['grandprix','jumpoff'].includes(f.cls)?(()=>{const a=courseOf(s,seasonOf(f.at),c,f.stage),b=courseOf(s,seasonOf(f.at),c,f.stage+1),t=shortcut(a,b);return t&&{...t,nums:[...new Set(b.g.filter(g=>g.k).map(g=>g.num))]}})():undefined
-   const q:Heard={round:f,again:!!next,land:!!places[f.place].land,...(result?{result}:{}),...(turn?{off:turn}:{}),...(result?.with?{who:K.nameOf(y,result.with.id)}:{})},o={where:'after',at:f.at,day:f.day,seed:+seed,h:f.h,horses:[]} as unknown as Moment,t=said(m,q,o,heard)
+   const q:Heard={round:f,again:!!next,land:!!places[f.place].land,...(result?{result}:{}),...(turn?{off:turn}:{}),...(result?.with?{who:K.nameOf(y,result.with.id)}:{})},o={where:'after',at:f.at,day:f.day,seed:+seed,h:f.h,horses:[]} as unknown as Moment,t=speaks(m,q,o,heard)?said(m,q,o,heard):undefined
    head(factLine(f,m));if(t&&loud)words(m,q,o,t,lang).forEach(l=>say(names[t.who],l))
   }
-  if(f.k==='result'){const p=podium(m,f,{at:f.at,seed:+seed,names:id=>K.nameOf(y,id)},heard,lang);if(p&&loud){head(`THE FIRST THREE (${p.key})`);console.log('   “'+p.call+'”');say(undefined,{see:p.see});if(p.line&&p.who)say(names[p.who],p.line);if(p.late)say(undefined,{see:p.late})}}
+  if(f.k==='result'){const p=podium(m,f,{at:f.at,seed:+seed,names:id=>K.nameOf(y,id)},heard,lang);if(p&&loud){head(`THE FIRST THREE (${p.key})`);console.log('   “'+p.call+'”');if(p.line&&p.who)say(names[p.who],p.line)}}
  })
 }

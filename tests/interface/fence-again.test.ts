@@ -24,8 +24,8 @@ function ridden(c:Course,horse:number,skill:Skill,seed:number,early=0):Run{
  while(!run.finished&&run.s[0]<c.limit*300)run.step(r.ride(run.s))
  return run
 }
-type Inside={contacts:unknown[],rails:{drops:Map<number,unknown>}}
-const size=(run:Run)=>[run.snaps.length,run.rec.steps.length,run.rec.events.length,(run as unknown as Inside).contacts.length,(run as unknown as Inside).rails.drops.size].join(' ')
+type Inside={contacts:unknown[],rails:{kept:number}}
+const size=(run:Run)=>[run.snaps.length,run.rec.steps.length,run.rec.events.length,(run as unknown as Inside).contacts.length,(run as unknown as Inside).rails.kept].join(' ')
 const gp=(site:number,track:number)=>visit(coursesAt(site)[track],site,site%6,false)
 let tries=0,right=0,slowest=0,leads:number[]=[],alone=0,told=new Set<string>()
 for(const [c,horse,skill,seed] of [[gp(3,0),1,skills.good,3],[gp(9,2),2,skills.near,5],[gp(12,1),4,skills.keyboard,1],[trails[1],0,skills.good,2]] as [Course,number,Skill,number][]){

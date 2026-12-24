@@ -94,7 +94,29 @@ export function standard(p:T.Group,side:number,w:number,z:number,top:number,leve
  }
  const front=z===0
  timber(.153,.058,.08,.008,[0,.164,.255,top-.145,top],paint)
- if(front)timber(.184,.095,.55,.018,[0,.164],trim)
+ // The bearer across: sawn off at a slant at both ends, a rubber sole under each, two
+ // struts that hold the upright and the bolts that hold the struts.
+ const dark=new T.Color(0x1d1f20),bright=new T.Color(0xaeb8bd)
+ function slab(outline:number[][],x0:number,x1:number,c:T.Color,cut=.008){
+  // Drawn in depth and height, anticlockwise from outside, with its long edges eased.
+  const n=outline.length,mid=outline.reduce((a,[d,h])=>[a[0]+d/n,a[1]+h/n],[0,0]),shrink=outline.map(([d,h])=>[d-Math.sign(d-mid[0])*Math.min(cut,Math.abs(d-mid[0])*.4),h-Math.sign(h-mid[1])*Math.min(cut,Math.abs(h-mid[1])*.4)])
+  const loops=[[x0,shrink],[x0+cut,outline],[x1-cut,outline],[x1,shrink]] as [number,number[][]][]
+  for(let k=0;k<3;k++)for(let i=0;i<n;i++){
+   const j=(i+1)%n,[xa,A]=loops[k],[xb,B]=loops[k+1],g=k===1?1:1.05,a=vertex(xa,A[i][1],A[i][0],c,g),b=vertex(xa,A[j][1],A[j][0],c,g),e=vertex(xb,B[j][1],B[j][0],c,g),f=vertex(xb,B[i][1],B[i][0],c,g)
+   face(a,b,e);face(a,e,f)
+  }
+  for(const [k,flip] of [[0,true],[3,false]] as const){const [xx,A]=loops[k],ids=A.map(([d,h])=>vertex(xx,h,d,c,.96));if(flip)ids.reverse();for(let i=1;i<n-1;i++)face(ids[0],ids[i],ids[i+1])}
+ }
+ const r=front?.55:.40,board=new T.Color(trim),paint_=new T.Color(paint)
+ slab([[r,.020],[r,.062],[r-.13,.128],[.13-r,.128],[-r,.062],[-r,.020]],.112,.256,board)
+ for(const e of [-1,1]){
+  const at=e*(r-.075);slab([[at+.06,0],[at+.06,.024],[at-.06,.024],[at-.06,0]],.118,.250,dark,.002)
+  if(!low){
+   const foot=r-.20,top_=.47,q=[[foot+.045,.126],[.074,top_],[.074,top_-.075],[foot-.045,.126]],strut=e>0?q:q.map(([d,h])=>[-d,h]).reverse()
+   slab(strut,.128,.178,paint_,.005)
+   for(const [d,h] of [[foot*.94*e,.170],[.092*e,top_-.055]])slab([[d+.012,h-.012],[d+.012,h+.012],[d-.012,h+.012],[d-.012,h-.012]],.178,.186,bright,.002)
+  }
+ }
  if(cap)timber(.153,.064,.101,.011,front?[top-.08,top-.004]:[top-.027,top+.027],trim)
  function emit(slots:boolean){
   const geo=new T.BufferGeometry()

@@ -1,9 +1,5 @@
 import {St,type Jump} from '../../content/ride-events'
 import {smooth} from './place'
-// What revision 25 tells beside the rest, each from 0 to 1. Before it they are 0.
-// Flow grows with every fence that goes well. Leg jumps up with an aid and dies
-// away, and Beat is how well that aid met the stride.
-export const More={Flow:156,LeftRein:157,RightRein:158,Leg:159,Against:164,Beat:165} as const
 // The ride for somebody with closed eyes. A canter that is carried has a deep soft
 // first beat: the hind foot comes under and pushes. One that has fallen apart lands
 // on the third, on the leading foreleg, and the hind toes drag. One that runs away
@@ -24,7 +20,7 @@ export function going(s:Float32Array):Going{
 }
 // How strong he is against the hand, 0 to 1. Revision 25 says it, before that it is
 // what a hot horse and a full hand make together.
-export const against=(s:Float32Array)=>Math.max(s[More.Against]||0,smooth(.4,.85,s[St.Heat]||0)*smooth(.6,.9,s[St.Hand]||0))
+export const against=(s:Float32Array)=>Math.max(s[St.Against]||0,smooth(.4,.85,s[St.Heat]||0)*smooth(.6,.9,s[St.Hand]||0))
 // How good a take-off was, from the first half of its report: the spot, the push
 // and the balance. All three have to be there.
 export const leap=(j?:Partial<Jump>)=>j?.off===undefined?undefined:
@@ -32,6 +28,10 @@ export const leap=(j?:Partial<Jump>)=>j?.off===undefined?undefined:
 // The saddle comes up under the rider this long before the hind foot is down. That
 // is the moment for the leg, and one can ride by it.
 const early=.17
+// What went wrong between the two over a fence, from the full report a stride behind it:
+// how hard the hand caught him in the mouth, and how far the rider was away from the
+// middle. A small mistake is felt and not heard.
+export const between=(j?:Partial<Jump>)=>({mouth:smooth(.12,.8,j?.mouth??0),seat:smooth(.25,.9,Math.abs(j?.fold??0))})
 // What the rider and the horse say to each other, found in the numbers of one tick
 // after another. `at` is how strong, `side` −1 left and 1 right, `good` how well
 // it was timed.
@@ -56,11 +56,11 @@ export class Ear{
    this.up=true
   }else if(s[7]<.6)this.up=false
   // The leg jumps up with every aid and dies away.
-  const leg=s[More.Leg]||0
-  if(leg>this.leg+.08){const good=s[More.Beat]||0;list.push({kind:'leg',at:leg,good});this.asked=leg*good}
+  const leg=s[St.Leg]||0
+  if(leg>this.leg+.08){const good=s[St.Beat]||0;list.push({kind:'leg',at:leg,good});this.asked=leg*good}
   this.leg=leg
   // The reins: the hand closes. One rein each from revision 25, both together before.
-  const each=s[More.LeftRein]||s[More.RightRein]?[s[More.LeftRein],s[More.RightRein]]:[s[St.Hand]]
+  const each=s[St.ReinL]||s[St.ReinR]?[s[St.ReinL],s[St.ReinR]]:[s[St.Hand]]
   each.forEach((hand,i)=>{
    if(hand>this.low[i]+.13){list.push({kind:'rein',at:Math.min(1,.35+1.6*(hand-this.low[i])),...(each.length>1?{side:i?1:-1}:{})});this.low[i]=hand}
    else this.low[i]=hand<this.low[i]?hand:this.low[i]+(hand-this.low[i])*.01
@@ -68,7 +68,7 @@ export class Ear{
   // One fence after another goes well and he breathes out. When it breaks one hears
   // that too, on the ground again: in the air he holds his breath.
   if(s[19]>=0)return list
-  const flow=s[More.Flow]||0
+  const flow=s[St.Flow]||0
   if(flow<this.top-.25){list.push({kind:'lost',at:Math.min(1,2*(this.top-flow))});this.top=flow}
   else if(flow>.55&&this.flow<=.55)list.push({kind:'ease',at:flow})
   this.top=Math.max(this.top-.0004,flow);this.flow=flow

@@ -7,6 +7,7 @@ import {airlight,bridgeAir,floodAir} from '../airlight'
 import {glance,outside,strips} from '../arena/glance'
 import {mast,masts} from '../arena/masts'
 import {settings} from '../arena/places'
+import {stairRoom} from '../arena/palais-form'
 import {whole} from '../arena/whole'
 import {architecture} from '../architecture'
 import {arenaLight,seatLight,terraceLight} from '../arena-light'
@@ -85,6 +86,8 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
   for(let b=0;b<nBay;b++){
    let x=(b+.5-nBay/2)*10.5,roof=!c.circuit?.site&&side===1&&b>0&&b<nBay-1
    if(!long&&Math.abs(x)<11)continue
+   // In the palace the great stair needs the room of a block on either side.
+   if(stop.scene==='glass'&&side===0&&Math.abs(x)<stairRoom)continue
    const portal=b===1||b===nBay-2
    const booth=portal&&side===3&&!dress&&stop.scene==='athens'
    // Athens and dressage keep their original reservations.
@@ -294,6 +297,8 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  {
   const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,entryOf(c))]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
+  // The vault of Paris has thrown its shadow. Its iron is drawn by arena/paris.ts.
+  for(const r of roots)for(const o of [...r.children])if(o.userData.shadeOnly&&o instanceof T.Mesh){r.remove(o);o.geometry.dispose()}
   if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,crowns??(dress?orchard():garden(c.circuit?.site??0)),c.circuit?.hour==='evening')
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
   if(cinematic&&stop.scene==='hall')sc.userData.airlight=bridgeAir()

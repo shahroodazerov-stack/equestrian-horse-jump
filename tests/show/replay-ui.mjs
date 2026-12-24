@@ -15,6 +15,8 @@ async function open(size={width:1280,height:720},more={},cfg={}){
  p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
  for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
  await p.addInitScript(()=>{
+  // A new player begins with the lesson. This one has been here before.
+  localStorage.setItem('last-stride-first','1')
   window.warp=1;const now=performance.now.bind(performance),raf=requestAnimationFrame.bind(window);let last=now(),t=last
   const at=()=>{const n=now();t+=(n-last)*window.warp;last=n;return t}
   performance.now=at;window.requestAnimationFrame=f=>raf(()=>f(at()))
@@ -31,7 +33,9 @@ const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 const state=p=>p.evaluate(()=>({tick:app.run.s[0],speed:app.seekSpeed,play:app.play,cam:app.cam,hud:app.hud,list:app.directed?.length??0,why:document.querySelector('#why')?.innerText??'',on:document.querySelector('[data-act=decisive]')?.getAttribute('aria-pressed'),wipes:document.querySelectorAll('#wipe').length,ticks:app.run.rec.ticks}))
 const until=(p,f,arg)=>p.waitForFunction(f,arg,{polling:20})
 const shot=async(p,n)=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png'})}
-const watch=async(p,i)=>{await act(p,'archive');await act(p,'watch'+i);await p.waitForSelector('#seek')}
+// Straight to the list of rides: the way there through the menu is walked in tests/pages.mjs.
+const list=p=>p.evaluate(async()=>(await import('/web/app/pages/archive.ts')).archive())
+const watch=async(p,i)=>{await list(p);await act(p,'watch'+i);await p.waitForSelector('#seek')}
 try{
  {
   const p=await open();await watch(p,0)
@@ -82,9 +86,11 @@ try{
   // A fence on the result sheet is shown the same way.
   const p=await open()
   await p.evaluate(async()=>{const {results}=await import('/web/app/pages/results.ts');app.lastResult=app.disk.rides[0];app.course=app.lastResult.c;app.horse=app.lastResult.horse;app.outcome=undefined;results()})
-  await p.waitForSelector('.fences');const n=await p.locator('.fences button').count();assert.ok(n>10)
-  for(const i of [0,4]){await p.locator('.fences button').nth(i).click();await until(p,()=>!!document.querySelector('#why'));assert.match((await state(p)).why,/^FENCE/i);await p.keyboard.press('Escape');await p.waitForSelector('.fences')}
-  await p.locator('[data-act^=inspect]').click();await until(p,()=>!!document.querySelector('#why'));assert.match((await state(p)).why,/RAIL DOWN/i);await p.keyboard.press('Escape');await p.waitForSelector('.fences')
+  // The rows stand on the whole report (web/interface/report.ts), one for each fence.
+  const rows=async()=>{await p.waitForSelector('.report');if(!await p.locator('.fencerow').count())await act(p,'whole');await p.waitForSelector('.fencerow');return p.locator('.fencerow')}
+  assert.ok(await (await rows()).count()>10)
+  for(const i of [0,4]){await (await rows()).nth(i).click();await until(p,()=>!!document.querySelector('#why'));assert.match((await state(p)).why,/^FENCE/i);await p.keyboard.press('Escape')}
+  await rows();await p.locator('.fencerow.bad').first().click();await until(p,()=>!!document.querySelector('#why'));assert.match((await state(p)).why,/RAIL DOWN/i);await p.keyboard.press('Escape');await rows()
   await act(p,'last');await p.waitForSelector('#seek');assert.ok((await state(p)).list>10)
   console.log('Result sheet: every fence, Watch it and Replay')
   await p.context().close()
@@ -104,7 +110,7 @@ try{
   console.log('Little motion');await p.context().close()
  }
  for(const [w,h] of [[844,390],[390,844]]){
-  const p=await open({width:w,height:h},{hasTouch:true,isMobile:true});await p.locator('[data-act=archive]').first().tap();await p.locator('[data-act=watch0]').tap();await p.waitForSelector('#seek')
+  const p=await open({width:w,height:h},{hasTouch:true,isMobile:true});await list(p);await p.locator('[data-act=watch0]').tap();await p.waitForSelector('#seek')
   // However long the ring takes to load, the bar is there when the replay begins.
   await until(p,()=>app.screen==='replay'&&app.lastView>0);assert.equal(await p.locator('.ride-ui.asleep').count(),0)
   await p.evaluate(()=>window.dispatchEvent(new Event('pointermove')))

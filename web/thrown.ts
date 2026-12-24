@@ -145,6 +145,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    times((kick?26:14)*e*(1-.5*pool),()=>fly('clod',back*(.3+3.*r())*e+(kick?0:(r()-.5)*2.2*e),(r()-.5)*1.6*e,(.7+2.3*r())*e,.45,.005+.019*r()**2.4,.006,1.,lump,dark*(.8+.5*r()),1.,.05,.02))
    times((kick?16:12)*e*(1-.6*W),()=>fly('grains',back*(.35+1.9*r())*e+(kick?0:(r()-.5)*1.6*e),(r()-.5)*1.2*e,(.5+1.5*r())*e,2.,.025,.07+.06*r(),.5,crumb,dark*(.8+.4*r()),.95,.05,.01))
    times((14+70*pool)*W*e,a=>{const q=(.4+2.5*r()**1.3)*e;fly('drop',kick?-(.2+3.*r())*e:Math.cos(a)*q+.4*e,kick?(r()-.5)*2.2*e:Math.sin(a)*q,(.7+2.9*r()**1.4)*e,.7,.0022+.0048*r()**3,.002,1.1,foam,.85,.85,.06)})
+   // At speed the sole flings a little water up behind it. Some of it is as high as the lens when that comes by.
+   if(kick&&hind)times(7*W*clip((m.speed-4.5)/4),()=>fly('drop',-(.3+2.2*r()),(r()-.5)*2.,3.4+2.8*r()**1.4,.5,.0024+.0036*r()**2,.002,1.4,foam,.85,.85,.06))
    if(pool<=0)return
    const p=pool*e
    times((kick?7:15)*p,a=>{const q=(.9+1.3*r())*e;fly('sheet',kick?-(.7+1.5*r())*e:Math.cos(a)*q+.4*e,kick?(r()-.5)*1.3*e:Math.sin(a)*q,(.75+1.*r())*e,1.3,.05,.15+.07*r(),.30+.16*r(),murk,.8+.3*r(),.62,.07,0.)})
@@ -174,6 +176,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    if(e<.05)return
    if(wet>.12){mire(e,.62-.30*clip(wet*1.8),clump,grain);return}
    if(kick){
+    // A few crumbs that held together fly higher and farther than the grains, up to a man's hip. They fall like stones.
+    times((hind?3.2:.8)*e*clip((m.speed-4.2)/3),()=>fly('clod',-(.5+2.2*r()),(r()-.5)*1.7,2.7+2.1*r()**1.5,.2,.006+.010*r()**2,.005,1.2,clump,.8+.4*r(),1.,.05,.02))
     times(30*e,()=>fly('grains',-(.35+2.3*r())*e,(r()-.5)*1.1*e,(.6+2.1*r())*e,1.9,.03,.10+.10*r(),.62,grain,.62+.44*r(),.95,.05,.02))
     times(30*e,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.010*r()**2,.004,.9,clump,.8+.5*r(),1.,.05,.02))
     times(4*(1-damp)*e,()=>fly('mist',-(.3+.9*r())*e,(r()-.5)*.6*e,(.35+.5*r())*e,3.,.08,.30+.14*r(),.7,grain,1.04,.20,.05,.05))
@@ -187,7 +191,10 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    if(e<.05)return
    if(wet>.42)mire(e*.7,.5,loam,loam)
    // Studs lift crumbs of soil with the grass still on them.
-   const back=kick?-1:.25
+   const back=kick?-1:.25,fast=kick?clip((m.speed-8)/3.5)*(hind?1:.4):0
+   // At a gallop whole divots go up behind him, and one or the other comes as high as the
+   // lens that rides there. At a canter in the ring they stay below his hocks.
+   times(2.4*fast,()=>{const up=3.4+3.2*r()**1.6,ahead=-(.6+3.*r()),out=(r()-.5)*2.2,big=.020+.034*r()**1.5;fly('clod',ahead,out,up,.25,big,big,1.5,loam,.75+.4*r(),1.,.05,.02);fly('torn',ahead,out,up+.05,.25,big*1.5,big*1.4,1.5,leaf,.75+.4*r(),1.,.05,.02)})
    times((kick?15:7)*e,()=>fly('clod',back*(.5+3.1*r())*e+(kick?0:(r()-.5)*2*e),(r()-.5)*1.5*e,(.8+2.3*r())*e,.35,.004+.018*r()**2,.005,1.1,loam,.7+.6*r(),1.,.05,.02))
    times((kick?16:10)*e,()=>fly('torn',back*(.3+2.5*r())*e+(kick?0:(r()-.5)*2*e),(r()-.5)*1.5*e,(.7+1.9*r())*e,1.4,.010+.022*r(),.018,.9,leaf,.7+.6*r(),1.,.05,.02))
    times((kick?16:9)*e,()=>fly('grains',back*(.3+1.9*r())*e+(kick?0:(r()-.5)*1.4*e),(r()-.5)*1.2*e,(.5+1.7*r())*e,1.9,.02,.07+.07*r(),.5,loam,.8+.5*r(),.85,.05,.01))

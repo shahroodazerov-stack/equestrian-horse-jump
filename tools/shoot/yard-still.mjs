@@ -3,6 +3,7 @@
 // taken again whenever the box, the row across the way, the light of the hours
 // or `first` in web/yard/pages/play.ts has changed. Needs the server.
 //   flock /tmp/render.lock node tools/shoot/yard-still.mjs OUT-DIR [wide|tall]
+// The barn of the first page lies over the canvas and is taken away first.
 // Writes PNG. tools/assets/yard/stills.py turns them into public/stable/still-*.webp.
 import {chromium} from 'playwright'
 const [out,only]=process.argv.slice(2),base=process.env.BASE||'http://127.0.0.1:5183/',k=Number(process.env.K||1)
@@ -14,8 +15,9 @@ try{for(const [shape,[W,H]] of Object.entries(sizes)){
  await p.addInitScript(()=>{localStorage.setItem('athens-04',JSON.stringify({quality:3}));const real=requestAnimationFrame.bind(window);let held=false;window.requestAnimationFrame=f=>held?0:real(f);window.hold=()=>{held=true}})
  await p.goto(base);await p.waitForSelector('.home')
  for(const [name,[at,week]] of Object.entries(hours)){
+  // The first page lies over the canvas with a photograph of its own, so all but the canvas goes.
   await p.evaluate(async([at,week])=>{
-   hold();const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f,{app}=await import(own('/web/app/state.ts')),{yard}=await import(own('/web/yard/pages/play.ts'));document.getElementById('ui').style.display='none';document.getElementById('arena').style.transform='none'
+   hold();const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f,{app}=await import(own('/web/app/state.ts')),{yard}=await import(own('/web/yard/pages/play.ts'));if(!window.alone_){window.alone_=document.createElement('style');alone_.textContent='body>*:not(#arena){display:none!important}#arena{display:block!important;opacity:1!important;transform:none!important;visibility:visible!important;filter:none!important}';document.head.append(alone_)}
    const v=app.view;window.y??=await yard(v.r,v.models(),app.idle,{low:false,rich:true,software:v.software},()=>[innerWidth,innerHeight]);const y=window.y
    y.show({look:{leather:'oak'},mood:{manner:{},seed:1,lively:.5},slate:{name:'',about:'',blood:'',rows:[],found:[],standing:'',trust:''},away:true,dirt:0,shine:50,weight:50,beside:[],week,hour:{at,wet:0}},'in')
    await y.set.ready();y.empty();const {firstView}=await import(own('/web/present.ts'));for(let i=0;i<8;i++){y.draw();const w=firstView(v.r);while(w.poll()==='pending')await new Promise(r=>setTimeout(r,8));w.dispose()}

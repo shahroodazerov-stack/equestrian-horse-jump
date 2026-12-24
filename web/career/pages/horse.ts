@@ -24,5 +24,5 @@ export function book(m:Memory,h:number,seed:number,leaf?:number):string{
  const l=tongue(),all=pages(m,h,l),name=cover(m,h,seed,l),years=[...new Set(all.map(p=>seasonOf(p.at)))],now=years.includes(leaf!)?leaf!:years.at(-1)
  const list=all.filter(p=>seasonOf(p.at)===now)
  return `<section class="book"><header><h3>${clean(name.name)}</h3><p>${name.means?`${clean(name.means)} `:''}${tr`Tomek’s book`}</p>${years.length>1?`<nav aria-label="${tr`Years`}">${years.map(y=>`<button data-act="c-leaf${y}" aria-pressed="${y===now}">${tr`Season ${y}`}</button>`).join('')}</nav>`:''}</header>
- ${list.length?`<ol>${list.map(p=>{const d=dateOf(weekOf(p.at),6),x=p.line;return `<li${p.star?' class="again"':''}><span>${tr`${d.day} ${months[d.month]}`}</span>${typeof x==='string'?`<p>${clean(x)}</p>`:`<p class="drawn">${clean(x.see)}</p>`}</li>`}).join('')}</ol>`:`<p class="blank">${tr`Nothing yet. He writes when there is something to write.`}</p>`}</section>`
+ ${list.length?`<ol>${list.map(p=>{const d=dateOf(weekOf(p.at),6),x=p.line;return `<li${p.star?' class="again"':''}><span>${tr`${d.day} ${months[d.month]}`}</span>${typeof x==='string'?`<p>${clean(x)}</p>`:`<p class="drawn">${clean(x.see)}</p>`}</li>`}).join('')}</ol>`:`<p class="blank">${tr`No entries yet.`}</p>`}</section>`
 }

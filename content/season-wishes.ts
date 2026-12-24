@@ -24,12 +24,12 @@ const euros=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\
 export function askText(k:Ask,w:Words,l:Lang=tongue()):string{
  const de=l==='de',n=count(w.n??0,l)
  switch(k){
-  case 'clear':return de?`Eine fehlerfreie Runde in ${w.city}, Woche ${w.week}. Dort sitzen die Trainer vom Kader.`:`A clear round in ${w.city}, week ${w.week}. The selectors will be sitting there.`
+  case 'clear':return de?`Eine fehlerfreie Runde in ${w.city}, Woche ${w.week}. Die Trainer vom Kader sind da.`:`A clear round in ${w.city}, week ${w.week}. The selectors are there.`
   case 'team':return de?`Dich in der Mannschaft in ${w.city}, Woche ${w.week}.`:`You in the team in ${w.city}, week ${w.week}.`
-  case 'place':return de?`${w.horse} in ${w.city}, Woche ${w.week}. George war jedes Jahr dort und ist nie gestartet.`:`${w.horse} in ${w.city}, week ${w.week}. George went there every year and never started.`
-  case 'few':return de?`${w.horse} auf höchstens ${n} Turnieren in diesem Jahr. So steht es da, mit Georges Bleistift.`:`${w.horse} at ${n} shows this year at the most. It says so in George’s pencil.`
+  case 'place':return de?`${w.horse} in ${w.city}, Woche ${w.week}.`:`${w.horse} in ${w.city}, week ${w.week}.`
+  case 'few':return de?`${w.horse} auf höchstens ${n} Turnieren in diesem Jahr.`:`${w.horse} at ${n} shows this year at the most.`
   case 'top':return de?`Einen Platz unter den ersten fünf in ${w.city}, Woche ${w.week}. Da haben sie einen Stand.`:`A place in the first five in ${w.city}, week ${w.week}. They have a stand there.`
-  case 'many':return de?`${w.horse} auf ${n} Turnieren in diesem Jahr. Die Decken sind schon bestickt.`:`${w.horse} at ${n} shows this year. The rugs are embroidered already.`
+  case 'many':return de?`${w.horse} auf ${n} Turnieren in diesem Jahr.`:`${w.horse} at ${n} shows this year.`
  }
 }
 // Where it is. Short, because it stands in a column.
@@ -42,7 +42,7 @@ export const standText={
 export function rewardText(who:Asker,w:Words&{next?:boolean},l:Lang=tongue()):string{
  const de=l==='de',s=euros(w.sum??0,l)
  switch(who){
-  case 'federation':return de?`${s} und ein Platz im Kader: Bis Ende nächster Saison zahlt der Verband ein Viertel jeder Fahrt ins Ausland.`:`${s} and a place in the squad: until the end of next season the federation pays a quarter of every journey abroad.`
+  case 'federation':return de?`${s} und ein Platz im Kader: Bis Ende nächster Saison zahlt der Verband ein Viertel jeder Fahrt ins Ausland.`:`${s} and a place in the squad: until the end of next season the federation pays a quarter of what it costs to go abroad.`
   case 'sponsor':return de?`${s} auf einmal und ein Jahr länger.`:`${s} at once and another year.`
   case 'owner':return de?`Die Hälfte der Preisgelder von ${w.horse} statt einem Drittel${w.next?', und ein zweites Pferd aus Georges Stall':''}.`:`Half of what ${w.horse} wins instead of a third${w.next?', and a second horse out of George’s stable':''}.`
  }
@@ -58,11 +58,11 @@ export function riskText(who:Asker,w:Words&{alone?:boolean},l:Lang=tongue()):str
 // Said once, in the week after. Nobody here explains how you should feel.
 export function newsText(who:Asker,state:Exclude<State,'open'>,w:Words&{alone?:boolean,next?:string},l:Lang=tongue()):string{
  const de=l==='de',h=w.horse??'',firm=w.firm??''
- if(state==='void')return de?`${who==='federation'?'Der Verband':who==='owner'?'Philippa':firm} fragt in diesem Jahr nicht mehr. Dafür kann keiner etwas.`:`${who==='federation'?'The federation':who==='owner'?'Philippa':firm} will not ask again this year. It was nobody’s fault.`
+ if(state==='void')return de?`${who==='federation'?'Der Verband':who==='owner'?'Philippa':firm} fragt in diesem Jahr nicht mehr.`:`${who==='federation'?'The federation':who==='owner'?'Philippa':firm} will not ask again this year.`
  const ok=state==='done'
  switch(who){
-  case 'federation':return ok?de?'Der Verband hat angerufen. Du bist im Kader, und ab jetzt zahlen sie ins Ausland den Diesel mit.':'The federation has called. You are in the squad, and from now on they share the diesel abroad.':de?'Im Kader steht ein anderer Name. Der Verband wünscht eine gute Saison.':'There is another name in the squad. The federation wishes you a good season.'
-  case 'sponsor':return ok?de?`${firm} unterschreibt für ein weiteres Jahr und schickt einen Kuchen in den Stall.`:`${firm} have signed for another year and sent a cake to the yard.`:de?`${up(firm)} hat gekündigt. Der Brief war höflich, und die Decken hätten sie gern zurück.`:`${firm} have ended the contract. It was a polite letter, and they would like the rugs back.`
-  case 'owner':return ok?(de?`Philippa hat den Vertrag für ${h} neu geschrieben. Ab jetzt teilt ihr.`:`Philippa has written the contract for ${h} again. From now on you share.`)+(w.next?de?` Mit dem Brief kam ${w.next}.`:` ${w.next} came with the letter.`:''):w.alone?de?`Philippa lässt ${h} bei dir. Den Vertrag hat sie geändert: Von den Preisgeldern bleibt dir ein Viertel.`:`Philippa leaves ${h} with you. She has changed the contract: a quarter of the prizes is yours now.`:de?`Am Donnerstag kam der Lastwagen aus Suffolk. Die Box von ${h} ist leer.`:`On Thursday the lorry came from Suffolk. The box of ${h} is empty.`
+  case 'federation':return ok?de?'Du bist im Kader. Der Verband zahlt ein Viertel jeder Fahrt ins Ausland.':'You are in the squad. The federation pays a quarter of what it costs to go abroad.':de?'Den Platz im Kader hat jemand anders bekommen.':'Somebody else got the place in the squad.'
+  case 'sponsor':return ok?de?`${firm} hat für ein weiteres Jahr unterschrieben.`:`${firm} have signed for another year.`:de?`${up(firm)} hat gekündigt und will die Decken zurück.`:`${firm} have ended the contract and want the rugs back.`
+  case 'owner':return ok?(de?`Philippa hat den Vertrag für ${h} neu geschrieben. Ab jetzt teilt ihr.`:`Philippa has written the contract for ${h} again. From now on you share.`)+(w.next?de?` Mit dem Brief kam ${w.next}.`:` ${w.next} came with the letter.`:''):w.alone?de?`Philippa lässt ${h} bei dir. Den Vertrag hat sie geändert: Von den Preisgeldern bleibt dir ein Viertel.`:`Philippa leaves ${h} with you. She has changed the contract: a quarter of the prizes is yours now.`:de?`Philippa hat ${h} am Donnerstag nach Suffolk geholt.`:`Philippa took ${h} back to Suffolk on Thursday.`
  }
 }

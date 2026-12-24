@@ -6,6 +6,7 @@ import {Happens} from '../../content/ride-events'
 import {app} from '../app/state'
 import {rivals} from '../app/pages/results'
 import * as K from '../career'
+import {splits} from '../career/watch/watch'
 import {ranked} from '../show'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
@@ -32,7 +33,7 @@ export function openGap(run:Run){
  gap=undefined;taken=-1;chase=undefined
  if(run.replaying||run.judge||app.lessonAt>=0)return
  const leader=leaderNow()
- if(leader)chase={leader,posts:leader.own?splitsIn(app.ghost!.record):splitsOf(run.course,leader),at:points(run.course)}
+ if(leader)chase={leader,posts:leader.own?splitsIn(app.ghost!.record):splits(run.course,leader)??splitsOf(run.course,leader),at:points(run.course)}
 }
 export const leader=()=>chase?.leader
 // The clock is read when the horse leaves the ground, and shown when he is

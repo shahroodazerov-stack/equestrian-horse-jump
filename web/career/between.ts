@@ -4,7 +4,6 @@
 import {dice} from '../../content/people'
 import {Ends} from '../../content/ride-events'
 import {between as en} from '../../content/story/en/between'
-import {between as de} from '../../content/story/de/between'
 import {wordsOf} from '../../content/story/language'
 import type {Lang} from '../../content/story/text'
 import {all,closest,earnest,fears,latest,meetings,results,rounds,said,score,seasonOf,trades,type Meeting} from './memory'
@@ -22,11 +21,11 @@ export function between(m:Memory,who:Rider,lang:Lang='en'):Between{
  const of=(q:Meeting):Omit<Found,'facts'>=>({h:q.fact.h,then:{at:q.fact.at,place:q.fact.place},num:{pos:q.you,their:q.they},...(q.s!==undefined?{gap:{s:q.s}}:{})})
  const say=(f:Found,key:string,i=0)=>{
   const o={where:'winter' as const,at:now,seed:0,horses:[]},slots:Record<string,string>={...wordsOf(lang)(m,{...f,name},o),...more(f)}
-  return (lang==='de'?de:en)[key][i].replace(/\{(\w+)\}/g,(whole,k:string)=>{const small=k[0].toLowerCase()+k.slice(1),v=slots[k]??slots[small];return v===undefined?whole:slots[k]===undefined?v[0].toUpperCase()+v.slice(1):v})
+  return en[key][i].replace(/\{(\w+)\}/g,(whole,k:string)=>{const small=k[0].toLowerCase()+k.slice(1),v=slots[k]??slots[small];return v===undefined?whole:slots[k]===undefined?v[0].toUpperCase()+v.slice(1):v})
  }
  const more=(f:Found):Record<string,string>=>{
   const out:Record<string,string>={},n=f.num?.years,t=f.num?.their;if(n)Object.assign(out,wordsYears(n,lang))
-  if(t&&lang==='en')out.their=wordsOf('en')(m,{facts:[],num:{pos:t}},{where:'winter',at:now,seed:0,horses:[]}).pos
+  if(t)out.their=wordsOf(lang)(m,{facts:[],num:{pos:t}},{where:'winter',at:now,seed:0,horses:[]}).pos
   return out
  }
  const line=(q:Meeting|undefined,key:string):Line|undefined=>q&&{line:say({facts:[q.fact],...of(q)},key),at:q.fact.at,facts:[q.fact]}
@@ -65,6 +64,6 @@ export function between(m:Memory,who:Rider,lang:Lang='en'):Between{
   ...(z?{last:line(z,z.you&&z.they?'last.both':z.you?'last.you':'last.they')}:{}),...(near&&near!==z||near&&Math.abs(near.s!)<1?{closest:line(near,near!.ahead>0?'close.you':'close.they')}:{}),
   today:{key:pick.key,line:takes[0]?.line??say(pick.f,pick.key),facts:pick.f.facts}}
 }
-const wordsYears=(n:number,l:Lang):Record<string,string>=>{const w=wordsOf(l)(blankish,{facts:[],num:{years:n}},{where:'winter',at:52,seed:0,horses:[]}).years;return l==='de'?{years:n===1?'ein Jahr':w+' Jahre',years_:n===1?'einem Jahr':w+' Jahren'}:{years:n===1?'one year':w+' years'}}
+const wordsYears=(n:number,l:Lang):Record<string,string>=>({years:n===1?'one year':wordsOf(l)(blankish,{facts:[],num:{years:n}},{where:'winter',at:52,seed:0,horses:[]}).years+' years'})
 const blankish:Memory={v:1,ids:{},horses:{},facts:[],next:1}
 

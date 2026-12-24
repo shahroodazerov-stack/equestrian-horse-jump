@@ -141,10 +141,7 @@ export function entries(m:Memory,h:number):Entry[]{
  for(const s of said(m)){
   if(s.h!==h||!held(s.at))continue
   if(s.scene==='week'&&s.answer===0)add(s.at,'grass.word',86,[s])
-  // He tells you on Sunday, and writes it down when it has happened a second time.
-  if(s.scene==='puddle'||s.scene==='twodoors'){const k=s.scene==='puddle'?'water' as const:'combination' as const,quiet=quietWeek(s.at),over=rs.filter(r=>r.at>s.at&&passage(r,k)==='clean')[0],no=rs.find(r=>r.at>s.at&&stopsAt(r,k)&&(!over||r.at<over.at));if(quiet)add(quiet,s.scene,77,[s]);const after=over&&!no&&quietWeek(over.at);if(after&&after!==quiet)add(after,s.scene+'.2',87,[s,over])}
  }
- function quietWeek(at:number){const f=all(m,'home').find(f=>f.at>at&&f.at<at+7);return f&&f.at<until?f.at:0}
  for(const f of all(m,'raised'))if(f.h===h&&f.tall>=125&&held(f.at)&&!rs.some(r=>r.at===f.at))add(f.at,'raised',f.tall>=140?52:40,[f],{tall:f.tall})
  {const no=trades(m,h).filter(t=>t.what==='refused');no.forEach((t,i)=>add(t.at,i?'refused.2':'refused',i?70:82,[t],{money:t.price}))}
  for(const f of all(m,'body'))if(f.h===h&&f.what==='hurt'&&!f.weeks)add(f.at,'warm',91,[f])
@@ -164,10 +161,6 @@ export function entries(m:Memory,h:number):Entry[]{
  if(gone){
   const n=results(m,{h}).length,clean=rs.filter(r=>!r.stage&&clear(r)).length
   add(gone.at,gone.what==='retired'?'retired.home':me.owner?'left':'sold',100,[gone],{num:{starts:n,clear:clean}})
-  // A book that is shut is opened again for a letter.
-  for(const s of said(m))if(s.h===h&&s.at>gone.at){
-   if(s.scene==='sixoclock')add(s.at,s.take?'letter.eats':'letter.six',95,[s,gone]);if(s.scene==='ditch'&&(s.take??0)>1)add(s.at,'letter.ditch',95,[s,gone]);if(s.scene==='hishand'&&!s.take)add(s.at,'letter.pages',95,[s,gone]);if(s.scene==='inthepost'&&!s.take)add(s.at,'letter.barrow',95,[s,gone]);if(s.scene==='notforsale')add(s.at,'letter.box',95,[s,gone]);if(s.scene==='seen'){const p=all(m,'round').find(r=>r.at===s.at)?.place;if(p)add(s.at,'seen',95,[s,gone],{then:{at:s.at,place:p}})}
-  }
  }
  return out.sort((a,b)=>a.at-b.at||b.z-a.z)
 }
@@ -177,13 +170,11 @@ const books=new WeakMap<Fact[],{n:number,last?:Fact,by:Map<string,Page[]>}>()
 export function pages(m:Memory,h:number,lang:Lang='en'):Page[]{
  let b=books.get(m.facts);if(!b||b.n!==m.facts.length||b.last!==m.facts.at(-1))books.set(m.facts,b={n:m.facts.length,last:m.facts.at(-1),by:new Map()})
  const id=lang+h,known=b.by.get(id);if(known)return known
- // Which line it is does not depend on the language: he decides once.
- const out=lang==='en'?write(m,h):translated(m,h,lang);b.by.set(id,out);return out
+ const out=write(m,h,lang);b.by.set(id,out);return out
 }
 const bare=(l:Line)=>typeof l==='string'?l:l.see
-type Chosen=Page&{e:Entry,old?:Page,quote?:Page}
-function write(m:Memory,h:number):Chosen[]{
- const lang='en' as const,list=entries(m,h),out:Chosen[]=[],notes=notesOf(lang),me=horse(m,h);if(!me)return out
+function write(m:Memory,h:number,lang:Lang):Page[]{
+ const list=entries(m,h),out:Page[]=[],notes=notesOf(lang),me=horse(m,h);if(!me)return out
  // Two horses of one career take their words in another order.
  const turn=Object.keys(m.horses).map(Number).filter(k=>k>0&&k<h).length,who=Object.values(m.horses)[0]?.name??'',ids=Object.values(m.ids).join()
  const written=(key:string)=>out.find(p=>p.key+'#'+p.take===key),weeks=[...new Set(list.map(e=>e.at))]
@@ -192,37 +183,27 @@ function write(m:Memory,h:number):Chosen[]{
   const today=list.filter(e=>e.at===at).flatMap(e=>{
    const all_=notes[e.key];if(!all_||year.filter(p=>p.key===e.key).length>=(few[e.key]??3))return []
    const used=out.filter(p=>p.key===e.key),order=dice(who,ids,'note',e.key),z=all_.map((_,i)=>({i,z:order()})).sort((a,b)=>a.z-b.z).map(q=>q.i),rank=(i:number)=>(z.indexOf(i)-turn*2%z.length+z.length)%z.length
-   // An old line, word for word: the first one about this place, or the best of this year.
-   const page=e.key==='winter'?year.filter(p=>p.at<at-3&&(p.star||p.z>80)).sort((a,b)=>Number(b.star)-Number(a.star)||b.z-a.z)[0]:e.key==='place.years'&&e.was?out.find(p=>p.at===e.was!.at):undefined,quote=page&&typeof page.line==='string'&&page.line.length<74&&!page.line.includes('“')?page.line:undefined
    const can=all_.flatMap((n:Note,i)=>{
     const after=typeof n==='object'&&'after' in n?n.after:'';if(after&&(!written(after)||used.some(p=>p.take===i)))return []
-    const old=after?written(after)!:undefined,l=typeof n==='object'&&'after' in n?n.line:n,filled=fill(m,e,lang,l,old,quote);return whole(filled)?[{i,after,same:out.some(p=>bare(p.line)===bare(filled)),old,page,cites:/\{quote\}/.test(typeof l==='string'?l:l.see),line:filled,n:used.filter(p=>p.take===i).length,last:used.map(p=>p.take).lastIndexOf(i)}]:[]
-   }).sort((a,b)=>Number(a.same)-Number(b.same)||Number(!!b.after)-Number(!!a.after)||a.n-b.n||Number(!!b.cites)-Number(!!a.cites)||a.last-b.last||rank(a.i)-rank(b.i))
+    const old=after?written(after)!:undefined,l=typeof n==='object'&&'after' in n?n.line:n,filled=fill(m,e,lang,l,old);return whole(filled)?[{i,after,same:out.some(p=>bare(p.line)===bare(filled)),old,line:filled,n:used.filter(p=>p.take===i).length,last:used.map(p=>p.take).lastIndexOf(i)}]:[]
+   }).sort((a,b)=>Number(a.same)-Number(b.same)||Number(!!b.after)-Number(!!a.after)||a.n-b.n||a.last-b.last||rank(a.i)-rank(b.i))
    // Word for word the same as an old line: only for a day that has to stand there.
    const best=can[0];if(!best||best.same&&e.z<90)return []
-   const again=late?.key===e.key?14:year.slice(-3).some(p=>p.key===e.key)?7:0,stale=best.after?0:best.n*9,bonus=best.after?16:best.cites?10:0
+   const again=late?.key===e.key?14:year.slice(-3).some(p=>p.key===e.key)?7:0,stale=best.after?0:best.n*9,bonus=best.after?16:0
    return [{e,best,z:e.z-(e.z>=90?0:again+stale)+bonus}]
   }).sort((a,b)=>b.z-a.z)[0]
   if(!today)continue
   const ahead=year.length-pace,need=52+Math.max(-14,ahead*7)
   if(today.e.z<90&&(today.z<need||year.length>=most)||year.length>=most+4&&today.e.z<100)continue
-  out.push({at,key:today.e.key,take:today.best.i,line:today.best.line,facts:today.e.f.facts,z:today.e.z,star:!!today.best.after,e:today.e,old:today.best.old,...(today.best.cites?{quote:today.best.page}:{})})
- }
- return out
-}
-function translated(m:Memory,h:number,lang:Lang):Page[]{
- const list=pages(m,h,'en') as Chosen[],notes=notesOf(lang),out:Page[]=[]
- for(const p of list){
-  const n=notes[p.key][p.take],l=typeof n==='object'&&'after' in n?n.line:n,q=p.quote&&out[list.indexOf(p.quote as Chosen)]?.line
-  out.push({at:p.at,key:p.key,take:p.take,facts:p.facts,z:p.z,star:p.star,line:fill(m,p.e,lang,l,p.old,typeof q==='string'?q:undefined)})
+  out.push({at,key:today.e.key,take:today.best.i,line:today.best.line,facts:today.e.f.facts,z:today.e.z,star:!!today.best.after})
  }
  return out
 }
 const moment=(at:number):Moment=>({where:'evening',at,seed:0,horses:[]})
-function fill(m:Memory,e:Entry,lang:Lang,l:Line,old?:Page,quote?:string):Line{
+function fill(m:Memory,e:Entry,lang:Lang,l:Line,old?:Page):Line{
  // Two days at one place are not a comparison of two places.
  const from=old?{at:old.at,place:placeOf(old)}:e.was
- const slots:Record<string,string>={...(quote?{quote}:{}),...wordsOf(lang)(m,e.f,moment(e.at)),...noteSlots(lang)(m,e,from&&from.place===e.f.then?.place?{at:from.at}:from)}
+ const slots:Record<string,string>={...wordsOf(lang)(m,e.f,moment(e.at)),...noteSlots(lang)(m,e,from&&from.place===e.f.then?.place?{at:from.at}:from)}
  const f=(s:string)=>s.replace(/\{(\w+)\}/g,(whole,key:string)=>{const small=key[0].toLowerCase()+key.slice(1),v=slots[key]??slots[small];return v===undefined?whole:slots[key]===undefined?v[0].toUpperCase()+v.slice(1):v})
  return typeof l==='string'?f(l):{see:f(l.see)}
 }

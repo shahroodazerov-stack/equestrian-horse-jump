@@ -1,59 +1,117 @@
 import {clip} from './mesh'
+import {Spring} from './pursuit'
 
-// What the horse does to the lens that rides with him. It has some weight: it
-// opens and falls back when he lengthens, runs up when he collects, is pushed on
-// by the hind legs, dips with the forehand, drops on landing and shakes when a
-// rail goes. All of it follows from the state of the ride and none of it from
+// What the horse does to the lens that rides with him. The parts are here: the beats of a
+// stride, the landing, the knock of a rail, a spring that arrives late. The camera behind
+// him puts them together below, the one in the saddle in web/view/saddle.ts.
+// All of it follows from the state and the events of the ride and none of it from
 // chance, so a replay repeats it. The view alone moves; the ride never reads it.
 export type Lens={up:number,back:number,side:number,tilt:number,roll:number,wide:number}
 export const still:Lens={up:0,back:0,side:0,tilt:0,roll:0,wide:0}
-// Metres, radians and degrees at full strength. The setting stands at .6.
-export type Life={up:number,push:number,sway:number,dip:number,roll:number, // each stride at a canter
- land:number,nod:number,run:number,                                        // the landing: down, look down, run up on him
- rough:number,                                                             // the bumps of open country at a gallop
- wide:number,fall:number,sink:number,lag:number,gather:number,over:number}  // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air
-export const life:Record<'follow'|'saddle',Life>={
- follow:{up:.05,push:.075,sway:.022,dip:.0085,roll:.0045,land:.36,nod:.034,run:.16,rough:.05,wide:8,fall:.25,sink:.16,lag:.32,gather:.3,over:.16},
- saddle:{up:.02,push:.03,sway:.012,dip:.0045,roll:.005,land:.2,nod:.03,run:0,rough:.028,wide:6,fall:0,sink:0,lag:0,gather:0,over:0}
+// Riding from version 25 on tells more of the pair (content/ride-events.ts). Nought before.
+export const told={flow:156,weight:160,forehand:162,hang:163,against:164}
+const {sin,cos,exp,hypot,PI}=Math
+// The setting Camera movement goes from 0 to 1 and comes at .6, where everything is as
+// strong as it is written in the tables. At 0 nothing the horse does moves the picture.
+export const strength=(shake:number)=>shake/.6
+export const fast=(v:number)=>clip((v-5.4)/5.6)
+const ease=(v:number,to:number,rate:number,dt:number)=>v+(to-v)*(1-exp(-rate*dt))
+// Seconds since the last picture, or -1 where the lens has to be in its place at once.
+const clock=()=>{let last=-1;return (t:number,cut=false)=>{const d=t-last,snap=cut||last<0||d<0||d>.6;last=t;return snap?-1:d}}
+// Several numbers that go to their goals, each at its own rate.
+export function smoothly<K extends string>(keys:readonly K[]){
+ const now={} as Record<K,number>,step=clock()
+ return (t:number,cut:boolean,to:Record<K,readonly [number,number]>)=>{const dt=step(t,cut);for(const k of keys)now[k]=dt<0?to[k][0]:ease(now[k],to[k][0],to[k][1],dt);return now}
 }
-const {sin,cos,exp,PI}=Math
+// The horse goes up first and whoever sits on him a moment later. Metres that he is late,
+// for so many seconds of delay. On the way down he comes along.
+export function lateRise(){
+ const spring=new Spring(),step=clock()
+ return (t:number,h:number,late:number,cut:boolean)=>{const dt=step(t,cut),lag=h-spring.track(h,dt<0?0:dt,2/late);return .5*(lag+hypot(lag,.02))-.01}
+}
+// A canter has three beats and a moment in the air. One turn of the phase is a stride: the
+// outside hind foot comes down at 0, the diagonal pair at a quarter, the leading foreleg at
+// a half, and from three quarters on he is in the air.
+const near=(p:number,at:number,wide=.2)=>{const d=p-at,q=(d-Math.round(d))/wide;return q>-1&&q<1?cos(q*PI/2)**4:0}
+export type Stride={hang:number,sit:number,pair:number,fore:number,pull:number,sway:number}
+export function strides(){
+ const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5
+ return Object.assign((s:Float32Array,cut:boolean,flow=0,dull=0)=>{
+  const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?1:0,trot=gait===2?1:0,walk=gait===1?1:0
+  if(s[19]>=0)top=Math.max(s[19]<.1?0:top,s[17]);else if(dt<0)top=.5
+  // Bigger at a gallop, smaller when he is collected. With flow the beats melt together.
+  const k=clip(s[4]/6)*(1+.8*fast(s[4]))*(1-.35*clip(s[13]-.35)),hard=k*(1-.45*flow),on=1+dull
+  const to:Stride={
+   // On top of the body's own way up and down: longer above and shorter below.
+   hang:k*(run*-cos(4*PI*(p-.24))+trot*-.7*cos(2*a-1.8)+walk*.8*sin(2*a)),
+   sit:hard*(run*near(p,0)+trot*near(p,.02,.16)),pair:hard*(run*near(p,.25)*(1+.5*dull)+trot*near(p,.52,.16)),fore:hard*on*run*near(p,.5),
+   // The neck takes the rein down and forward with a jerk and gives it back slowly.
+   pull:k*run*(p>.26&&p<.98?p<.46?.5-.5*cos(PI*(p-.26)/.2):.5+.5*cos(PI*(p-.46)/.52):0),
+   sway:k*(run*sin(a-1.75)+trot*.3*sin(a)+walk*sin(a))
+  }
+  for(const q in to){const key=q as keyof Stride;now[key]=dt<0?to[key]:ease(now[key],to[key],30,dt)}
+  return now
+ },{top:()=>top})
+}
+// The landing goes through the knees: down, up a little too far, and away. 1 is the deepest.
+// It starts softly, or it would drop within one picture. Seconds since the first foot landed.
+export function landing(since:number,slow=1){
+ const t=since/slow
+ return t<1.6?2.25*exp(-t*4.2)*sin(t*7.4)*(1-exp(-t*t*110)):0
+}
+// A hoof on a rail goes through the horse in a tenth of a second and is over. Which hoof it
+// was says to which side.
+export type Blow={type:number,tick:number,value?:number,limb?:number}
+const spell=12 // ticks
+function blowAt(events:readonly Blow[]|undefined,tick:number){
+ if(events)for(let i=events.length-1;i>=0;i--){
+  const e=events[i],age=tick-e.tick
+  if(age>spell+60)return
+  if(age<0||age>=spell)continue
+  // The rail comes down a moment after the hoof has touched it. That is seen and heard, but not felt again.
+  if(e.type===5||e.type===14||e.type===6&&!events.some(q=>q.type===5&&e.tick-q.tick>=0&&e.tick-q.tick<120))return {e,age}
+ }
+}
+export const knock=Object.assign((events:readonly Blow[]|undefined,tick:number)=>{
+ const b=blowAt(events,tick)
+ return b?(b.e.type===5?clip(.35+(b.e.value??0)/.06):1)*sin(PI*b.age/spell)**2:0
+},{side:(events:readonly Blow[]|undefined,tick:number)=>{const l=blowAt(events,tick)?.e.limb??-1;return l<0?0:l<2?-1:1},
+ // 1 for a hind foot, -1 for a forefoot.
+ end:(events:readonly Blow[]|undefined,tick:number)=>{const l=blowAt(events,tick)?.e.limb??-1;return l<0?0:l%2?-1:1}})
+
+// ---- Behind the horse ---------------------------------------------------------------
+// Metres, radians and degrees at the setting as it comes.
+export type Life={up:number,push:number,sway:number,dip:number,roll:number, // each stride at a canter
+ land:number,nod:number,run:number,heavy:number,                           // the landing: down, look down, he runs on, and how much later than he does
+ hop:number,hang:number,                                                   // metres it stays below him as he goes up, and above him as he comes down; metres he slides out over his shoulder
+ rough:number,                                                             // the bumps of open country at a gallop
+ wide:number,fall:number,sink:number,lag:number,gather:number,over:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air
+ knock:number}
+export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,knock:.012}
 // The ground under a galloping horse is never flat. The bumps belong to the place.
 const bumps=(x:number,v:number)=>.5*sin(1.31*x+.62*v)+.36*sin(-.83*x+1.47*v+1.9)+.3*sin(2.1*x-1.63*v+4.1)
-export function ridingLens(){
- let last=-1,pace=0,height=0,force=0,since=9,seed=0,speed=0,top=.5,up=0,push=0,sway=0,dip=0
- const ease=(v:number,to:number,rate:number,dt:number)=>v+(to-v)*(1-exp(-rate*dt))
+export function ridingLens(of:Life=life){
+ const step=clock(),beat=strides(),soft=smoothly(['ground','pace','now','height','drift','hang'] as const);let speed=0
  return {
-  // A blow from outside, such as a hoof on a rail. 1 is as hard as it gets.
-  jolt(amount:number){force=Math.max(force*exp(-since*9),amount);since=0;seed=(seed+1)%7},
-  sample(s:Float32Array,touchdown:number,shake:number,of:Life=life.follow,open=false):Lens{
-   const t=s[0]/120,step=t-last,snap=last<0||step<0||step>.6,dt=snap?0:step,v=s[4]
-   last=t
-   const rate=(r:number)=>snap?1e9:r,far=dt||(snap?1:0)
-   pace=ease(pace,clip((v-5.4)/5.6),rate(2.6),far);height=ease(height,clip(s[17]/1.2),rate(9),far);speed=ease(speed,v,rate(1.7),far)
-   if(snap){since=9;top=.5}
-   since+=dt
-   if(s[19]>=0)top=Math.max(s[19]<.1?0:top,s[17])
-   // One turn of the phase is a stride. The hind feet push in its first half, the
-   // forehand carries in the second.
-   const ground=s[19]<0?1:0,a=2*PI*s[7],lead=s[8]<0?-1:1,gait=s[6]
-   const k=ground*clip(v/6)*(1+.8*pace)*(1-.35*clip(s[13]-.35))*(open?1.2:1)
-   const run=gait>=3?1:0,trot=gait===2?1:0,walk=gait===1?1:0
-   // A soft mounting: it follows the horse a little late.
-   const soft=rate(24)
-   up=ease(up,k*(run*-cos(a-1.85)+trot*-.55*cos(2*a-1.8)+walk*.6*sin(2*a)),soft,far)
-   push=ease(push,k*run*sin(a-1.3),soft,far)
-   sway=ease(sway,k*(run*lead*sin(a-.9)+trot*.3*sin(a)+walk*sin(a)),soft,far)
-   dip=ease(dip,k*(run*-cos(a-4.2)+trot*.2*cos(2*a)),soft,far)
-   const land=touchdown<1.1?exp(-touchdown*5.2)*sin(touchdown*8.6)*clip(v/5)*clip(.45+top):0
-   const rough=open?bumps(s[1],s[2])*clip((v-5)/5)*ground:0
-   const blow=force*exp(-since*9),shiver=(k:number)=>sin(since*(61+k*17)+seed*k)*blow
+  sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[]):Lens{
+   const t=s[0]/120,dt=step(t,cut),v=s[4],k=strength(shake),much=Math.min(1,k)
+   speed=dt<0?v:ease(speed,v,1.5,dt)
+   const b=beat(s,cut,s[told.flow]??0,s[told.forehand]??0),pace=fast(v)
+   // How far he runs ahead of it when he lengthens and comes back to it when he collects.
+   const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],now:[clip(s[17]/1.2),45],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
+    drift:[of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),5]})
+   // The country is rougher.
+   const hard=k*g.ground*(open?1.2:1),lead=s[8]<0?-1:1,rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
+   // It sinks into the landing with him, later than he does and for longer.
+   const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())
+   const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0])
    return {
-    up:shake*(of.up*up-of.land*land+of.rough*rough+.03*shiver(1))-of.sink*pace,
-    back:of.fall*pace+of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace)+shake*(of.push*push+of.over*height-of.run*land),
-    side:shake*of.sway*sway,
-    tilt:shake*(of.dip*dip-of.nod*land+.12*of.rough*rough+.006*shiver(2)),
-    roll:shake*(of.roll*sway+.005*shiver(3)),
-    wide:of.wide*pace+1.6*height
+    up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much,
+    back:much*(of.fall*g.pace+g.drift)+hard*of.push*(b.pull-.4)+k*of.over*g.height-of.run*land,
+    side:hard*lead*of.sway*b.sway-much*of.hang*g.hang,
+    tilt:hard*-of.dip*(b.fore-.5*b.sit)-of.nod*land+.12*of.rough*rough,
+    roll:hard*lead*of.roll*b.sway,
+    wide:much*(of.wide*g.pace+1.6*g.height)
    }
   }
  }

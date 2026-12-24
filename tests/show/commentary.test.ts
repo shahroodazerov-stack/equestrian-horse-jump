@@ -105,7 +105,7 @@ for(const p of process.env.FULL?plans:plans.slice(0,3)){
 // A class in which hardly anything stays up. The voices do not count every rail
 // to the bitter end: later ones fall without a word, and none sounds like the last.
 {
- const p={site:3,seed:5,count:12},u=upset(en,grandPrix(en,p),p.seed,1.8),{mean}=check(u);let later=0,called=0,worst=0
+ const p={site:3,seed:5,count:24},u=upset(en,grandPrix(en,p),p.seed,1.8),{mean}=check(u);let later=0,called=0,worst=0
  for(const r of u.rounds){
   const down=r.reader.jumps.filter(j=>j.down),from=down[3]?.land??Infinity,calls=r.talk.said.filter(s=>s.at>from&&(s.group==='rail'||s.group==='recap'))
   worst=Math.max(worst,down.length);later+=Math.max(0,down.length-4);called+=calls.length
