@@ -57,7 +57,8 @@ function replayed(r:Ride):readonly Said[]{
 onRide({
  begin(run,course){
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
-  if(!wanted())return
+  // Nobody announces a pair that is already on its way: that is practice.
+  if(!wanted()||run.s[0]>0)return
   const s=situation();if(!s)return
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
   booth=new Booth(course,s,run.rec.id);words=booth.said;start()
