@@ -16,7 +16,7 @@ import {planOf,type FencePlan} from './physics/plan'
 // and a still show the same pole at the same moment, in whatever order they ask.
 const {abs,hypot,max,min}=Math
 type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean}
-type Part={start:number,down:number,rail:number,frames:Float32Array[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
+type Part={start:number,down:number,rail:number,frames:Float32Array[],wings:(readonly number[])[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
 export class Rails{
@@ -49,7 +49,7 @@ export class Rails{
    if(!parts||was&&!sign){
     // New, or put up again for another try.
     this.build(world,i);this.called.set(i,0)
-    if(parts)parts.push({start:tick,down:0,rail:-1,frames:[],sounds:[],knocks:[],still:true});else this.told.set(i,[])
+    if(parts)parts.push({start:tick,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true});else this.told.set(i,[])
     this.busy.delete(i)
    }
    const all=this.told.get(i)!
@@ -59,7 +59,7 @@ export class Rails{
    }
    if(near&&free)world.feet(i)
    let part=all.at(-1)
-   const begin=()=>{if(!part||part.still||!part.frames.length)all.push(part={start:tick,down:0,rail:-1,frames:[],sounds:[],knocks:[],still:false});return part}
+   const begin=()=>{if(!part||part.still||!part.frames.length)all.push(part={start:tick,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:false});return part}
    if(sign&&sign!==this.called.get(i)){
     this.called.set(i,sign);world.hold(i,false)
     const p=begin();p.down=sign;p.rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0))
@@ -73,7 +73,7 @@ export class Rails{
    const awake=world.step(i)
    if(!awake){if(part)part.still=true;this.busy.delete(i);continue}
    part=begin()
-   this.busy.add(i);part.frames.push(world.pose(i,plan.rails.length))
+   this.busy.add(i);part.frames.push(world.pose(i,plan.rails.length));part.wings.push(world.wings(i))
    for(const k of world.knocks(i)){
     part.knocks.push({tick,k})
     const down=[...all].reverse().find(p=>p.down)
@@ -100,6 +100,14 @@ export class Rails{
   const q=[3,4,5,6].map(k=>a[o+k]+(near*b[o+k]-a[o+k])*w),l=hypot(...q)
   return {x:mix(0),y:mix(1),z:mix(2),q:q.map(v=>v/l) as Pose['q'],moving:t<part.frames.length-1}
  }
+ // How far a wing leans the way the horse goes, radians. 0 left and 1 right of the front,
+ // 2 and 3 of the back plane.
+ wing(i:number,which:number,tick:number){
+  const parts=this.told.get(i);if(!parts)return 0
+  let j=parts.length-1;while(j>=0&&parts[j].start>tick)j--
+  const w=parts[j]?.wings,t=tick-(parts[j]?.start??0),n=Math.floor(t);if(!w||n+1>=w.length)return 0
+  return w[n][which]+(w[n+1][which]-w[n][which])*(t-n)
+ }
  // The ride is taken up again at this tick and goes another way from here. What came
  // after it is forgotten. A pole that was in the air just then falls on from there.
  back(tick:number){
@@ -107,7 +115,7 @@ export class Rails{
   for(const [i,parts] of this.told){
    if(!parts.some(p=>p.start>tick||p.start+p.frames.length-1>tick))continue
    const kept=parts.filter(p=>p.start<=tick),p=kept.at(-1),world=this.world!
-   if(p&&p.start+p.frames.length-1>tick){p.frames.length=tick-p.start+1;p.still=true}
+   if(p&&p.start+p.frames.length-1>tick){p.frames.length=p.wings.length=tick-p.start+1;p.still=true}
    if(p&&abs(p.down)>tick){p.down=0;p.sounds=[]}
    for(const q of kept){q.knocks=q.knocks.filter(k=>k.tick<=tick);if(q.down)q.sounds=q.sounds.filter(h=>abs(q.down)+h.age<=tick)}
    this.build(world,i);this.busy.delete(i)

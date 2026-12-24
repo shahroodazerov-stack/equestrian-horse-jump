@@ -12,7 +12,9 @@ using namespace solid;
 // One fence of the course. Poles count from the top down, `room` is the height of
 // what stands under them. base: the ground of the place it stands on, where the
 // course has hills, and `hills` 0 where it has none.
-struct Gate{float x,v,dx,dv,width,spread,height;int front,back;float room;int sand;float base;int hills;};
+struct Gate{float x,v,dx,dv,width,spread,height;int front,back;float room;int sand;float base;int hills;
+ int hung;fence::Board board[3];};        // planks and gates in the front plane, under the poles or instead of them
+
 // What the ride keeps of its horse, by place: across and up the course, radians, the
 // ground under him, and from 48 on for each foot how far ahead of his middle it is,
 // how high, how far to his right, and how much the leg is folded.
@@ -32,6 +34,10 @@ inline fence::Plan plan(const Gate&g){
  for(int j=0;j<(g.spread>0?2:1);j++)for(int b=0;b<(j?g.back:g.front)&&p.rails<fence::most_rails;b++)
   // A pole of 3.6 m weighs 12 to 15 kg. The front one of a spread is lower.
   p.rail[p.rails++]={g.height-(g.spread>0&&!j?.11f:0)-(float)b*.305f,(float)j*g.spread-.045f*(float)b,half,2*half*3.85f,j?.018f:.020f,j,0,0,0};
+ // Boards hang in flat cups, and come after all poles.
+ for(int b=0;b<g.hung&&b<3&&p.rails<fence::most_rails;b++){
+  const fence::Board&d=g.board[b];p.rail[p.rails++]={d.y,-.045f*(float)(b+g.front),half,d.mass,.012f,0,1,d.tall,d.thick};
+ }
  p.width=g.width;p.top=most(1.55f,g.height+.44f);p.wall=g.room;p.wallZ=.02f;p.wallDeep=.17f;p.depth=g.spread;
  p.bounce=g.sand?.14f:.24f;p.rub=g.sand?.62f:.5f;p.roll=g.sand?.02f:.009f;
  return p;
@@ -82,7 +88,7 @@ inline void mend(Way&w,int i){w.fallen[i>>5]&=~(1<<(i&31));for(One&o:w.one)if(o.
 inline Told step(Way&w,const Gate*g,int n,const float*s){
  Told t{};t.gate=-1;
  for(int i=0;i<n&&i<96;i++){
-  if(g[i].front<1||!near(g[i],s))continue;
+  if(g[i].front+g[i].hung<1||!near(g[i],s))continue;
   bool had=false;for(const One&o:w.one)had|=o.gate==i+1;
   if(had||!whole(w,i))continue;
   // The one that has waited longest makes room.
