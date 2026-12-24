@@ -192,6 +192,8 @@ X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
 X(fieldEye,     .06f,  "share", "at a gallop the horse helps more with the distance by himself") \
 X(fieldThrust,  1.08f, "",      "horses jump higher across country than in the ring") \
+X(helpGallop,   11.0f, "m/s",   "who has the leg ridden for him gallops faster between the fences") \
+X(helpBend,     4.0f, "m/s2",  "the help rides him faster through a bend in the country") \
 X(tireGallop,   .37f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \

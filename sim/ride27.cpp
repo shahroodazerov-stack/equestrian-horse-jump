@@ -1480,6 +1480,22 @@ void pressing(horse::Aids&a){
  else if(w.given>0&&(on<=0||on>=.15f)){w.said=dt;s.leg=1;}
  if(w.said>.6f){w.met=w.given=s.beat=0;w.said=on>0?dt:0.f;if(on>0)s.leg=1;}
 }
+// How the help rides across the country: he runs where there is room, and comes back in time for
+// what lies in front of him, more for a narrow fence, a corner, a step or a drop. W and S say
+// how bold that is.
+struct Going{float speed,room;};
+Going across(){
+ const int i=int(s.next);const Gate&g=gates[i];const float pace=helps(0)?clamp(input.pace,-1,1):0;
+ const float u=g.u-s.u,v=g.v-s.v,far=max(0.f,sqrtf(u*u+v*v)-1);const bool home=i>=n-1;
+ const float hard=(g.width<2.4f?1.f:0.f)+(corners[i]?.8f:0.f)+(g.kind==Edge?1.3f:0.f)+(g.kind==Bank?.4f:0.f)+(g.part>0?.9f:0.f);
+ const float most=tune.helpGallop*(1+.06f*pace),comes=max(6.4f,8.9f-1.1f*hard)*(1+.08f*pace);
+ // The way to it is an arc: as fast as that lets him.
+ auto apart=[](float x){return cosf(x)<0?1.f:fabsf(sinf(x));};
+ const float way=atan2f(u,v),bent=max(.05f,max(apart(way-s.yaw),apart(atan2f(g.dx,g.dv)-way)));
+ const float bend=home?99.f:max(6.4f,sqrtf(tune.helpBend*max(14.f,far)/(2*bent)));
+ const float turn=clamp(fabsf(s.turn));
+ return {min(bend,min(most-3.6f*ease(.25f,.9f,turn),home?most:sqrtf(comes*comes+2*1.3f*max(0.f,far-32)))),home?99.f:far};
+}
 // A turn, half-halts and the leg as the help gives them.
 void helped(horse::Aids&a,float wanted){
  const horse::Horse&b=w.body;const float r=max(.6f,b.rate),turn=fabsf(wanted);const int in=wanted>0?1:0,out=1-in;
@@ -1487,14 +1503,14 @@ void helped(horse::Aids&a,float wanted){
   // Pace: W and S say how much.
   static const float usual[]={0,1.5f,3.4f,0,0};
   const float pace=clamp(input.pace,-1,1);
-  const float want=s.target>=4?tune.gallop*(1+.12f*pace):s.target>=3?tune.canter*(1.03f+.20f*pace):usual[int(s.target)];
+  const float want=s.target>=4?across().speed:s.target>=3?tune.canter*(1.03f+.20f*pace):usual[int(s.target)];
   const bool up=b.gait<min(3.f,s.target);
   const float need=up?.9f:costs(want)*(1+.25f*w.took)-b.work+.05f+.12f*(want-b.speed),x=clamp(need/.19f,0,1.15f),u=x/(1-.5f*x);
   for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f&&b.speed<want+.5f)a.leg[i]=max(a.leg[i],firm()*u*45*r/.13f);}
  }
  if(helps(1)){
   static const float usual[]={0,1.5f,3.4f,0,0};
-  const float pace=helps(0)?clamp(input.pace,-1,1):0,want=s.target>=4?tune.gallop:s.target>=3?tune.canter*(1.06f+.2f*pace):usual[int(s.target)];
+  const float pace=helps(0)?clamp(input.pace,-1,1):0,want=s.target>=4?across().speed+.1f:s.target>=3?tune.canter*(1.06f+.2f*pace):usual[int(s.target)];
   const float beat=b.phase>.08f&&b.phase<.55f?1.f:0.f;
   float hand=.10f+.62f*w.took;
   if(b.speed>want+.25f&&!(helps(0)&&b.gait<s.target))hand+=beat*clamp((b.speed-want)*.55f,.2f,.7f);
@@ -1541,7 +1557,7 @@ void minds(){
 float locks(){
  if(s.mode!=2||s.air>=0||s.focus<0||s.focus!=s.next||s.dist<1.2f||w.duck!=0)return 0;
  const Gate&g=gates[int(s.focus)];
- return -clamp(s.offset/(.4f*min(3.f,g.width)),-1,1)*ease(20.f,13.f,s.dist)*clamp(.15f+.85f*s.trust)*(1-clamp(2.5f*s.wavers))*(1-.7f*s.against);
+ return -clamp(s.offset/(.4f*min(3.f,g.width)),-1,1)*(helps(0)?ease(34.f,20.f,s.dist)*(1-.5f*clamp(2.5f*s.wavers)):ease(20.f,13.f,s.dist)*clamp(.15f+.85f*s.trust)*(1-clamp(2.5f*s.wavers)))*(1-.7f*s.against);
 }
 void carry(float wanted){
  horse::Horse&b=w.body;
@@ -1566,7 +1582,7 @@ void carry(float wanted){
  s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
  s.wavers=follow(s.wavers,w.unsure,2.5f);
  // The look and the seat tell him where to. Reins and legs are what turns him.
- const float line=tune.locks*locks();if(helps(1)||turns())s.steer=clamp(s.steer+dt*4*line,-1,1);
+ const float line=(s.mode==2&&helps(0)?1.7f:1.f)*tune.locks*locks();if(helps(1)||turns())s.steer=clamp(s.steer+dt*4*line,-1,1);
  a.look=tune.lookTurns*s.steer+line;a.side=tune.seatTurns*s.steer+.06f*line;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
  // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.
  if(fabsf(s.steer)>.35f&&(turns()||fabsf(input.leg[0]-input.leg[1])>.12f))a.behind[s.steer>0?0:1]=1;
@@ -1952,6 +1968,8 @@ ABI int sim_step(){
  // Reins and seat are set while riding, a notch at a time, and the hands take a moment for it.
  if(buttons&256)s.rein=min(2.f,s.rein+1);if(buttons&512)s.rein=max(-2.f,s.rein-1);
  if(buttons&1024)s.perch=min(3.f,s.perch+1);if(buttons&2048)s.perch=max(0.f,s.perch-1);
+ // Who has the leg ridden for him is taken up into the stirrups and down again as well.
+ if(s.mode==2&&helps(0)&&s.air<0){const bool runs=s.target>=4&&across().room>(s.perch>2?50:62);s.perch=runs?3:1;s.rein=runs?-1:0;}
  w.rein=follow(w.rein,reach[int(s.rein)+2],.07f);w.high=follow(w.high,perch[int(s.perch)],.30f);
  const bool pressed=(input.leg[0]>0&&w.press[0]<=0)||(input.leg[1]>0&&w.press[1]<=0);
  if(pressed&&!helps(0))w.asked=w.prompted=0;
@@ -2025,7 +2043,7 @@ ABI int sim_step(){
    if(fabsf(near)>best)continue;
    const float toward=dx*g.dx+dz*g.dv;
    if(toward<-.28f&&near>=g.depth&&near<g.depth+.3f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.28f&&s.speed>.7f){
-    emit(WrongFence,i);if(s.start>=0)end(3,s.tick);else refuse(i);break;
+    emit(WrongFence,i);if(s.start>=0&&!(xc&&helps(0)))end(3,s.tick);else refuse(i);break;
    }
    if(toward<.42f||near>.05f||(g.kind==Edge&&w.jumped&&w.signal&&i==w.active))continue; // with his forefeet up a step he has done it
    const float d=-near/toward,off=across(g,s.u+dx*d,s.v+dz*d);
@@ -2176,7 +2194,10 @@ s.reach=s.air<0?0:wave(s.air);
   const bool on=s.air>=1&&g.kind==Edge&&along(g,s.u+.62f*dx,s.v+.62f*dz)>0;
   if(!w.signal&&(on||cross(g,u,v,s.u,s.v)>=0)){
    w.signal=1;s.efforts++;s.effort=i;
-   if(g.number!=gates[int(s.next)].number||g.part!=gates[int(s.next)].part){emit(WrongFence,i);end(3,s.tick);}
+   if(g.number!=gates[int(s.next)].number||g.part!=gates[int(s.next)].part){
+    // Who still has the leg ridden for him pays for it across the country, and may go on.
+    if(s.mode==2&&helps(0))fault(i,WrongFence,20);else{emit(WrongFence,i);end(3,s.tick);}
+   }
    else{
     s.alt=g.alt;emit(Over,i,g.alt);s.next++;
     while(s.next<n-1&&gates[int(s.next)].alt)s.next++;

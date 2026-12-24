@@ -165,7 +165,7 @@ export class Rider{
    if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true),j:0}
    if(this.air||this.way.j>=this.way.path.length-3){this.way=undefined;this.j=nearest(w.path,s[1],s[2],q.j,60)}
   }
-  if((s[5]<3||c.mode===2&&skill.help.takeOff&&s[5]<4&&this.idea.speed>8.4)&&tick%8===0&&(this.stopped===0||s[4]<4))m[5]=1
+  if((s[5]<3||c.mode===2&&skill.help.takeOff&&s[5]<4)&&tick%8===0&&(this.stopped===0||s[4]<4))m[5]=1
   // The line. He leads the picture by his own delay, as anybody does on a horse.
   const wander=skill.wander
   this.drift+=-this.drift/180+wander*Math.sqrt(2/180)*bell(this.r)
