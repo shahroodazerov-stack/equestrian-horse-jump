@@ -116,7 +116,8 @@ export function turn(c:K.Career,o:Rules):void{
  const y=c.state!
  if(y.asks?.s!==c.season)y.asks={s:c.season,list:[],...(inSquad(y,c.season)?{squad:y.asks!.squad}:{}),...(y.asks?.list.some(q=>q.at===stamp(c.season-1,closing))?{old:y.asks.list.filter(q=>q.at===stamp(c.season-1,closing))}:{})}
  else if(y.week>3)delete y.asks.old
- if(y.week>closing-last)return
+ // Nobody asks anything of somebody who has not been seen riding yet.
+ if(y.week>closing-last||!y.log.length)return
  for(const who of askers)if(!y.asks.list.some(q=>q.who===who)){
   const q=ask(c,who,y.asks.list,o);if(!q)continue
   const against=y.asks.list.find(p=>p.id===q.x);if(against)against.x=q.id
