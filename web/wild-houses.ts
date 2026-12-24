@@ -338,4 +338,6 @@ export function raise(root:T.Object3D,village:string,list:readonly Stand[],warm:
   const k=new Kit();k.far=far;m.build(k);scatter(root,k.geometry(),mat,own.map(s=>new T.Matrix4().compose(new T.Vector3(s.x,s.y,s.z),turn.setFromAxisAngle(up,s.turn),new T.Vector3(s.size,s.size,s.size))),'Village · '+village+' '+i,90,Infinity,own.map(s=>new T.Color().setScalar(s.tone)))}
  })
 }
+// The places to ride towards are built with the same walls, windows and doors.
+export {walls,wall,pane,door,chimney,steps,type Pane}
 const means=[[.122,.113,.088],[.080,.057,.043],[.008,.008,.008],[.407,.366,.351],[.160,.135,.113],[.424,.418,.400],[.244,.174,.105],[.089,.080,.067],[.285,.080,.024],[.279,.238,.179],[.171,.066,.021],[.072,.046,.032]]

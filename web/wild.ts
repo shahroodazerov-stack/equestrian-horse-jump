@@ -31,6 +31,7 @@ import {stones} from './nature/stones'
 import {haze} from './nature/haze'
 import type {Impression} from './footing'
 import {settle,type Field} from './wild-homes'
+import {footpaths} from './nature/park'
 import {lavender,rowAt,tilled,widened} from './lavender'
 
 const deg=Math.PI/180
@@ -116,7 +117,7 @@ const across:Record<string,{name:string,h:number,side:number,at:readonly number[
 // One kind of tree for each stretch of an avenue.
 // The kinds that a row of trees is made of, and the one that has taken the place of a lost tree.
 const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]],lavender:[['cypress2',14,'cypress3',11.5]],jungle:[['palm3',14.5,'palm3',11]],blossom:[['cherry1',10.4,'cherry0',9.2],['cherry0',9.6,'cherry1',10],['cherry0',9.4,'cherry0',9.8],['cherry1',10,'cherry2',8.2]]}
-export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
+export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number,name?:string}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
  const firm=(x:number,v:number,w:number)=>keep.every(k=>k.field||Math.hypot(k.x-x,k.v-v)>k.r+w)
@@ -218,7 +219,7 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
   const t=(q()-.5)*215,e=Math.abs(t),top=q()<.66,[x,v]=wall.at(t,top?-8-62*q()*q():9+17*q());if(e<wall.W+(top?4:9)||wet(x,v,5)||r.near(x,v)<13||!free(x,v,4))continue
   {const [name,h]=c.land==='alps'?deal(q(),['spruce0',.7,17.5],['spruce1',.3,20]):c.land==='jungle'?deal(q(),['giant3',.24,30],['giant4',.42,17],['palm3',.34,20]):[undefined,b.dense.size];add(q()<b.dense.mix[0]?'olive':'pine',x,v,h*(c.land==='jungle'?.62:.72)*(.55+.75*q()),.12,name)}
  }
- for(const g of gardens)if(!wet(g.x,g.v,2))add(g.kind,g.x,g.v,g.h)
+ for(const g of gardens)if(!wet(g.x,g.v,2)){if(g.name)clear_(g.x,g.v,3.4);add(g.kind,g.x,g.v,g.h,.12,g.name)}
  return plan
 }
 
@@ -241,6 +242,14 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  // Ling lies over a moor in mats as wide as a room, with grass between them.
  heather:(x,v,wood,d,wet)=>1.7*smooth(.49,.57,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
  rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
+}
+// Where people walk to a door the turf is thin. The ground and the blades of grass read the way to the
+// track from the same map, so a path is drawn there as a narrower track of its own.
+function tread(r:Relief){
+ for(const line of footpaths.get(r)??[])for(let k=0;k+1<line.length;k++)for(let t=0;t<1;t+=.5){
+  const x=line[k].x+(line[k+1].x-line[k].x)*t,v=line[k].v+(line[k+1].v-line[k].v)*t,ci=Math.round((x-r.x0)/2),cj=Math.round((-v-r.z0)/2)
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=r.cx||b>=r.cz)continue;const d=Math.hypot(r.x0+2*a-x,r.z0+2*b+v),n=4*(b*r.cx+a);r.chart[n]=Math.min(r.chart[n],(.55+d*1.75)*255/16)}
+ }
 }
 // Plants around the rider in three levels of detail.
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
@@ -324,7 +333,7 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
 export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
- const homes=settle(root,r,sun,low),fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
+ const homes=settle(root,r,sun,low),fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,fields,low)
