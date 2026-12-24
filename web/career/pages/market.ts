@@ -36,7 +36,7 @@ export function lotPage(c:K.Career,i:number,q:Lot):string{
  ${step(tr`Ask`,tr`What is wrong with it? Asking is free.`,t.ask,btn('c-test-ask',tr`Ask`,'secondary'))}
  ${step(tr`Passport and results`,tr`Read what is written down.`,t.papers,btn('c-test-papers',tr`Read them`,'secondary'))}
  ${vet}
- ${step(tr`Three fences`,q.busy?tr`You have tried two horses this week. Next week you can try two more.`:tr`In the seller’s yard, low fences.`,t.ride?.join(' '),q.busy?'':btn('c-test-ride',tr`Ride it`,'secondary'))}
+ ${step(tr`Three fences`,q.busy?tr`Two horses tried this week, and two more next week.`:tr`In the seller’s yard, low fences.`,t.ride?.join(' '),q.busy?'':btn('c-test-ride',tr`Ride it`,'secondary'))}
  </ul>
 `}</section></div>`
 }

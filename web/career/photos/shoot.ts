@@ -10,7 +10,7 @@ import {Run} from '../../run'
 import type {Ride} from '../../vault'
 import type {At} from '../../show/replay/stock'
 import type {Shot} from './moments'
-import {frame,placeFor,rails,widened,type Horse,type Place} from './places'
+import {frame,placeFor,rails,widened,type Horse,type Place,type Style} from './places'
 type View=Awaited<ReturnType<typeof gameView>>
 export const size={w:960,h:640}
 // A print may weigh this much, in bytes.
@@ -29,8 +29,12 @@ export const horseOf=(s:Float32Array):Horse=>({x:s[1],y:s[33],z:-s[2],up:s[17],y
 // within a stride of the one that was asked for. Everywhere else the tick is the fact.
 const stride=34
 const forehand=(s:Float32Array)=>s[53]+s[61]
+// A rail that was called down still lies in its cups for a moment, and a print of it there
+// shows nothing. He waits until it hangs this far below them, and no longer than this.
+const sunk=.14,patience=46
+export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
 // One step is one `next()`. It returns early with nothing where no place has a free view.
-export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
+export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],not?:readonly Style[],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
  const now=o.now??(()=>performance.now()),make=()=>new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride)
  let run=make(),tick=shot.tick
  function* until(t:number){for(let from=now();run.s[0]<t&&!run.finished;)if(run.step(empty(),e=>{if(e.type===1&&e.tick>shot.tick-720)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)}),now()-from>(o.budget??6)){yield;from=now()}}
@@ -40,7 +44,8 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
   run=make();yield
  }
  yield* until(tick)
- const s=run.s,h=horseOf(s),place=placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun)
+ if(shot.kind==='rail'){for(let k=0;k<patience&&!run.finished&&dropped(run,shot.gate)<sunk;k++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
+ const s=run.s,h=horseOf(s),place=placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not)
  if(place.room<-.35)return
  // The pair stands as it will be drawn, so what has to be in the frame is measured on it.
  const a=view.actor,since=run.sinceTouchdown()

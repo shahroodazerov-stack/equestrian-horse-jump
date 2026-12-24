@@ -33,19 +33,25 @@ const wish:Record<Kind,Style[][]>={
 export const from=(h:Horse,ahead:number,side:number,up:number):At=>[h.x+ahead*sin(h.yaw)+side*cos(h.yaw),h.y+up,h.z-ahead*cos(h.yaw)+side*sin(h.yaw)]
 // Head, chest and rider. The quarters may be behind a wing, as they are in every paper.
 export const seen=(h:Horse):At[]=>[from(h,1.3,0,h.up+1.75),from(h,.8,0,h.up+1.2),from(h,.1,0,h.up+2.2)]
+// What he would rather have free as well, before he takes the first place that will do:
+// the boot of the rider, the girth and the loins, so that no post of the wing cuts the pair in two.
+export const whole=(h:Horse):At[]=>[from(h,0,0,h.up+.95),from(h,.35,0,h.up+.85),from(h,-.55,0,h.up+1.1)]
 // `sun` is the way the light falls, along the ground. He has it at his back if he can.
-export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[number,number]):Place{
- const list=wish[kind][turn%wish[kind].length],see=seen(h);let best:Place={at:from(h,14,9,1.3),room:-9,style:'quarter'}
+// `not` are the styles of the pictures he has already: three of the same would be one.
+export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[number,number],not:readonly Style[]=[]):Place{
+ const all=wish[kind][turn%wish[kind].length],list=[...all.filter(q=>!not.includes(q)),...all.filter(q=>not.includes(q))],see=seen(h),body=whole(h),mine=kind==='turn'?-1:own;let best:Place={at:from(h,14,9,1.3),room:-9,style:'quarter'},good:Place|undefined
  const lit=(p:At)=>sun?((h.x-p[0])*sun[0]+(h.z-p[2])*sun[1])/hypot(h.x-p[0],h.z-p[2]):0
  for(const style of list)for(const [a,s,up] of styles[style]){
   const both=[1,-1].map(k=>from(h,a,k*s*(turn&1?-1:1),up));if(lit(both[1])>lit(both[0])+.2)both.reverse()
   for(const at of both){
-   const room=stands(c,at)?min(free(c,at[0],-at[2])-.35,...see.map(q=>min(sight(c,at,q,kind==='turn'?-1:own),open(c,at,q)))):-3
+   const view=(q:At)=>min(sight(c,at,q,mine),open(c,at,q)),room=stands(c,at)?min(free(c,at[0],-at[2])-.35,...see.map(view)):-3
    if(room>best.room)best={at,room,style}
-   if(room>.12)return {at,room,style}
+   if(room<=.12)continue
+   if(body.every(q=>view(q)>.02))return {at,room,style}
+   good??={at,room,style}
   }
  }
- return best
+ return good??best
 }
 // What has to be in the frame beside horse and rider: the rail under him, and in a stop
 // the whole width that he did not jump.

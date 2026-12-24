@@ -40,21 +40,21 @@ export const podium:Stand={
   halvard:[
    ['halvard','I took one more to the last, that was the {gap}.'],
    ['halvard','Yes. Good.'],
-   ['halvard','I saw your round. I should have gone inside too.']],
+   ['halvard','I saw your round and I should have gone inside too.']],
   valentin:[
-   ['valentin','I asked the steward about your first oxer. He says it stayed in the cups.'],
+   ['valentin','I asked the steward about your first oxer and he says it stayed in the cups.'],
    ['valentin','Name me a price for {horse}. I mean today, before you call Philippa.'],
    ['valentin','{Gap}. My horse stumbled at three, you can see it on the video.']],
   there:[
    ['hanneke','That’s better than last year, it was {was} then.'],
-   ['tomek','Same show, same box as last time, the one with the bad door. Then it was {was}.']],
+   ['tomek','We had the same box as last time, the one with the bad door, and then it was {was}.']],
   third_:[['tomek','{Nth} time first {inhere}. The man at the gate still wants to see my pass.']],
   old:[
    ['tomek','{Years} years old and {he} wins. Mash tonight, no hay net, {his} teeth are due.'],
    ['hanneke','{He} is {years}. Two classes a show is enough, not three.']],
   close:[
    ['hanneke','{Gap}. You lost more than that when you looked round for the clock.'],
-   ['tomek','{Gap}, on the board. I had already started to pack.']],
+   ['tomek','It was {gap} on the board, and I had already started to pack.']],
   sunday:[
    ['hanneke','That was a good jump-off. The turns were still too wide, but okay.'],
    ['tomek','We are loaded in an hour. If you want to talk to people, do it now.'],
@@ -67,7 +67,7 @@ export const podium:Stand={
    ['hanneke','Ja, okay.'],
    ['tomek','You have to sign for the prize money in the office.'],
    ['hanneke','Fine. Leave the class tomorrow out, {he} has done enough.'],
-   ['tomek','{He} lost a stud in the ring, right hind. I have two left of that size.'],
+   ['tomek','{He} lost a stud in the ring, right hind, and I only have two left of that size.'],
    ['hanneke','You won, so I say it quietly. Your left leg was in Belgium again.']],
   firstplaced:[
    ['tomek','That’s a ribbon. They’ll want your number bib back, it’s a ten euro deposit.'],
@@ -79,10 +79,10 @@ export const podium:Stand={
    ['luana','{Gap}. Put that on the lorry.'],
    ['luana','I’m going out first in the lap, you eat my dust.']],
   behindhalvard:[
-   ['halvard','You were quicker at the start, I think. I had the last line.'],
+   ['halvard','You were quicker at the start, I think, and I had the last line.'],
    ['halvard','Are you driving tonight? The road over the pass is shut until six.']],
   behindvalentin:[
-   ['valentin','You left it open on the left, thank you. The table is on me, bring Tomek.'],
+   ['valentin','Thank you for leaving it open on the left. The table is on me, and bring Tomek too.'],
    ['valentin','Second is fine. That horse needs a stronger rider at the end, I say it as a friend.']],
   second:[
    ['hanneke','{Gap}. It was the turns, I showed you that on foot.'],

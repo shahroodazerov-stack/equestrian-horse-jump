@@ -16,6 +16,7 @@ import type {Ride} from '../../web/vault'
 import {Rider,skills} from '../riding/players'
 import {shots} from '../../web/career/photos/moments'
 import {caption} from '../../web/career/photos/words'
+import type {Style} from '../../web/career/photos/places'
 import {cutOut,develop,jpeg} from '../../web/career/photos/shoot'
 import {sunOf} from '../../web/career/photos/sun'
 import '../../web/horse/feature'
@@ -37,16 +38,16 @@ export async function open(canvas:HTMLCanvasElement){
    while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(man.ride(run.s))
    ride=structuredClone(run.finish(run.finished?0:6));ride.c=c;rides.set(id,ride)
   }
-  const list=shots(ride),out:unknown[]=[]
+  const list=shots(ride),out:unknown[]=[],not:Style[]=[]
   for(const [i,shot] of list.entries()){
    if(only!==undefined&&i!==only)continue
-   const make=(gather:number)=>develop(view,coreOf(ride!.version),ride!,shot,{turn:turn+i,sun:sunOf(view.scene),gather});let steps=make(1),n=steps.next()
+   const make=(gather:number)=>develop(view,coreOf(ride!.version),ride!,shot,{turn:turn+i,sun:sunOf(view.scene),not,gather});let steps=make(1),n=steps.next()
    // The first time through, the trees near the lens are asked for. Then once more with them.
    while(!n.done)n=steps.next()
    await nearSettled();await new Promise(requestAnimationFrame)
    steps=make(frames);n=steps.next();while(!n.done)n=steps.next()
    if(!n.value){out.push({i,shot,none:true});continue}
-   const print=cutOut(canvas,n.value.cut),b=(await jpeg(print))!,data=new Uint8Array(await b.arrayBuffer());let s='';for(const v of data)s+=String.fromCharCode(v)
+   not.push(n.value.place.style);const print=cutOut(canvas,n.value.cut),b=(await jpeg(print))!,data=new Uint8Array(await b.arrayBuffer());let s='';for(const v of data)s+=String.fromCharCode(v)
    out.push({i,text:caption(shot),kind:shot.kind,tick:shot.tick,style:n.value.place.style,room:+n.value.place.room.toFixed(2),fov:+n.value.fov.toFixed(1),bytes:b.size,data:btoa(s)})
   }
   view.lend();return {score:ride.result,list:out}
