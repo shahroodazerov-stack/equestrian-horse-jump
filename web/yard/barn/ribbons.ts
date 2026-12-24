@@ -16,7 +16,9 @@ const satin=(s:Satin):[P,P]=>s==='blue and yellow'?[dye.blue,dye.yellow]:[dye[s]
 // Where the pins go in, in the frame of the box: along the post, over and under
 // the iron hook, each a bit out of line.
 const nails:readonly {x:number,y:number,turn:number}[]=[{x:.676,y:2.005,turn:.05},{x:.684,y:1.815,turn:-.07},{x:.673,y:1.455,turn:.09},{x:.682,y:1.270,turn:-.04},{x:.677,y:1.085,turn:-.09},{x:.683,y:.905,turn:.06}]
-const post=.0585,ledge:P=[.395,1.2320,.012]
+// The tails of one hang over the head of the next, so each stands a little
+// farther off the post than the one above it. The hook lies between them.
+const post=(i:number)=>.0585+.0135*(i<2?i:i-2),ledge:P=[.395,1.2320,.012]
 export const spots=nails.length
 const cell=128,tall=620,size_=1.17                                        // of the sheet with the writing, for each rosette
 // Each has a strip of the sheet: the button above, below it the tail, and a
@@ -94,7 +96,7 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
   put('position',p,3);put('normal',n,3);put('pin',pin,3);put('color',parts.flatMap(q=>q.s.c),3);put('uv',parts.flatMap(q=>q.s.uv),2);put('hang',parts.flatMap(q=>q.s.hang),1);own.push(g)
   const m=new T.Mesh(g,cloth);m.castShadow=m.receiveShadow=true;m.customDepthMaterial=deeper;return m
  }
- const sewn=all.map((r,i)=>sew(r,i,all.length)),there=sewn.slice(fresh).map((s,j)=>{const q=nails[j+fresh];return {s,at:[q.x,q.y,post] as P,turn:q.turn,phase:1.7*(j+fresh)}})
+ const sewn=all.map((r,i)=>sew(r,i,all.length)),there=sewn.slice(fresh).map((s,j)=>{const q=nails[j+fresh];return {s,at:[q.x,q.y,post(j+fresh)] as P,turn:q.turn,phase:1.7*(j+fresh)}})
  if(there.length)root.add(shape(there))
  // Those on the ledge lean against the post with their tails over the edge.
  const lying=sewn.slice(0,fresh).map((s,i)=>{const g=new T.Group();g.add(shape([{s,at:[0,0,0],turn:0,phase:1.7*i}]));root.add(g);return {g,went:-1,i}})
@@ -106,7 +108,7 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
    const a=from(q.i),n=nails[q.i],s=began<0?0:clip((t-began-q.i*apart)/long),u=ease(s),lift=.030*up*(q.i===0?1:.4)
    // Off the ledge, towards you, and in to the post. The last centimetre is the pin.
    const near=Math.sin(Math.PI*Math.min(1,s*1.08))*.16,press=s>.86?(1-(s-.86)/.14)*.020:.020*clip(s*4)
-   q.g.position.set(mix(a.p[0],n.x,u),mix(a.p[1],n.y,u)+lift*(1-u),mix(a.p[2],post,u)+Math.max(0,near)+press+.012*lift/.03*(1-u))
+   q.g.position.set(mix(a.p[0],n.x,u),mix(a.p[1],n.y,u)+lift*(1-u),mix(a.p[2],post(q.i),u)+Math.max(0,near)+press+.012*lift/.03*(1-u))
    q0.setFromEuler(e.set(a.r[0]+.25*up*(1-u),a.r[1],a.r[2]));const swing=s>=1?.16*Math.exp(-2.6*(t-began-q.i*apart-long))*Math.sin(11*(t-began-q.i*apart-long)):-.20*Math.sin(Math.PI*u);q1.setFromEuler(e.set(0,0,n.turn+swing));q.g.quaternion.copy(q0).slerp(q1,u)
   }
  }

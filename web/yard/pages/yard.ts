@@ -81,7 +81,7 @@ async function build(mine:number){
 const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],...monday()}}
 // What a career horse has brought home, and what of it nobody has put away yet.
 const own=()=>all.saved?app.disk.career:undefined
-function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at),back:backFrom(c.state,s.horse,now,all.at),warm:warmLeg(now,all.at)}}
+function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at,c,s.horse),back:backFrom(c.state,s.horse,now,all.at),warm:warmLeg(now,all.at)}}
 // The same clothes stay the same object, so that nobody is built twice.
 const worn=new WeakMap<object,{key:string,look:ReturnType<typeof dressed>}>()
 function looks(s:Stall){const look=dressed(s.horse),key=JSON.stringify(look),had=worn.get(s.horse);if(had?.key===key)return had.look;worn.set(s.horse,{key,look});return look}

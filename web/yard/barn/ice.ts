@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {rand,clip,mix,V} from '../../mesh'
 import type {Loose} from '../loose'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {landmarks} from '../../anatomy'
 import type {Box} from './door'
 
@@ -25,17 +26,18 @@ export function ice(b:Box,narrow:boolean,seed:number){
  const round=(r:number,t:number,y:number):P=>{const x=r*Math.sin(t),z=r*Math.cos(t);return [x,y,z>-r*flat?z:-r*flat]}
  const grey=(k:number):P=>[.0125*k,.0125*k,.0135*k]
  const wall=(inner:boolean)=>sheet(10,48,(u,v)=>{const t=(u+.5)*2*Math.PI,r=mix(rim,foot,v)-(inner?.006:0)+(v<.09&&!inner?.0065:0)+(!inner&&Math.abs(v-.24)<.04?.004:0);return round(r,inner?-t:t,-v*deep)},(u,v)=>grey(inner?.35:(.62+.38*Math.sin(u*41+3*v))*(v<.09?1.9:1)*(.75+.5*Math.abs(Math.sin(u*13)))))
+ // All of one stuff is one piece, so that the tub costs four calls and not twelve.
+ const joined=(all:T.BufferGeometry[])=>{const g=mergeGeometries(all);for(const q of all)q.dispose();return g}
  const tub=new T.Group();root.add(tub)
- for(const inner of [false,true]){const m=put(wall(inner),rubber);tub.add(m)}
- tub.add(put(sheet(1,48,(u,v)=>round(foot*(1-v),u*2*Math.PI,-deep),()=>grey(.4)),rubber,false))
- tub.add(put(sheet(2,48,(u,v)=>round(mix(rim+.0065,rim-.006,v),u*2*Math.PI,.0015*Math.sin(v*Math.PI)),(u)=>grey(1.6+.5*Math.sin(u*37))),rubber,false))
+ const body=[wall(false),wall(true),sheet(1,48,(u,v)=>round(foot*(1-v),u*2*Math.PI,-deep),()=>grey(.4)),sheet(2,48,(u,v)=>round(mix(rim+.0065,rim-.006,v),u*2*Math.PI,.0015*Math.sin(v*Math.PI)),(u)=>grey(1.6+.5*Math.sin(u*37)))]
+ tub.add(put(joined(body),rubber))
  // Two flat hooks hold it on the edge of the door, and its handle has fallen forward.
- for(const x of [-.075,.075])put(new T.TubeGeometry(new T.CatmullRomCurve3([V(x,-.030,-rim*flat+.012),V(x,.030,-rim*flat-.004),V(x,.060,-rim*flat-.012),V(x,.064,-rim*flat-.055),V(x,.040,-rim*flat-.092)]),20,.0048,8),wire)
- put(new T.TubeGeometry(new T.CatmullRomCurve3([V(-rim-.004,-.030,0),V(-rim*.98,-.075,.085),V(-rim*.62,-.112,.158),V(0,-.126,.180),V(rim*.62,-.112,.158),V(rim*.98,-.075,.085),V(rim+.004,-.030,0)]),40,.0038,8),wire)
+ const wires=[-.075,.075].map(x=>new T.TubeGeometry(new T.CatmullRomCurve3([V(x,-.030,-rim*flat+.012),V(x,.030,-rim*flat-.004),V(x,.060,-rim*flat-.012),V(x,.064,-rim*flat-.055),V(x,.040,-rim*flat-.092)]),20,.0048,8))
+ wires.push(new T.TubeGeometry(new T.CatmullRomCurve3([V(-rim-.004,-.030,0),V(-rim*.98,-.075,.085),V(-rim*.62,-.112,.158),V(0,-.126,.180),V(rim*.62,-.112,.158),V(rim*.98,-.075,.085),V(rim+.004,-.030,0)]),40,.0038,8));tub.add(put(joined(wires),wire))
  // Cubes from the machine, heaped a little over the rim. They are clear at the
  // edge and white in the middle, and every one lies its own way.
  const cube=new T.BoxGeometry(.033,.033,.026,3,3,3),q=cube.getAttribute('position'),tint=new Float32Array(q.count*3)
- for(let i=0;i<q.count;i++){const p=V(q.getX(i),q.getY(i),q.getZ(i)),l=p.clone().normalize().multiplyScalar(.0215),k=clip((p.length()-.015)/.012);p.lerp(l,.30);q.setXYZ(i,p.x,p.y,p.z);const w=mix(.215,.060,k);tint.set([w*.90,w*.99,w*1.05],3*i)}
+ for(let i=0;i<q.count;i++){const p=V(q.getX(i),q.getY(i),q.getZ(i)),l=p.clone().normalize().multiplyScalar(.0215),k=clip((p.length()-.015)/.012);p.lerp(l,.30);q.setXYZ(i,p.x,p.y,p.z);const w=mix(.52,.17,k);tint.set([w*.90,w*.99,w*1.05],3*i)}
  cube.setAttribute('color',new T.BufferAttribute(tint,3));cube.computeVertexNormals();own.push(cube)
  const frozen=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.16,ior:1.31,clearcoat:.9,clearcoatRoughness:.05}),many=64,heap=new T.InstancedMesh(cube,frozen,many),m=new T.Matrix4(),e=new T.Euler(),r=new T.Quaternion(),s=V()
  for(let i=0;i<many;i++){
@@ -49,19 +51,20 @@ export function ice(b:Box,narrow:boolean,seed:number){
  // and cling to the boards. The lower end is darker, because the water runs there.
  const wool=new T.MeshPhysicalMaterial({vertexColors:true,side:T.DoubleSide,roughness:.58,sheen:.12,sheenRoughness:.6,sheenColor:new T.Color(.3,.32,.36)}),pale:P=[.335,.345,.345]
  const wraps=narrow?[]:[{x:.235,hang:.335,lean:.035},{x:.292,hang:.255,lean:-.05}]
- wraps.forEach(({x,hang,lean},i)=>{
+ const cloths=wraps.map(({x,hang,lean},i)=>{
   const long=hang+.13+.10,wide=.108,ripple=6*wild(),arc=.135
-  put(sheet(70,14,(u,v)=>{
+  return sheet(70,14,(u,v)=>{
    const d=v*long,w=(u-.5)*wide,lay=.0035+.010*i,fold=.0075*Math.sin(u*Math.PI*3+ripple)*clip((hang-d)/hang)+.0028*Math.sin(d*60+ripple)*(1-Math.abs(2*u-1))
    if(d<hang)return [x+w*(1-.24*clip((hang-d)/hang))+(hang-d)*lean,top-hang+d+(i?.010:-.012)*u*clip((hang-d)/hang),front+lay+Math.abs(fold)]
    if(d<hang+arc){const a=(d-hang)/arc*Math.PI,R=(front+.050)/2;return [x+w*(1+.05*Math.sin(a)),top+Math.sin(a)*(R*.36)+lay+.002*Math.sin(u*9+ripple),front-R+Math.cos(a)*(R+lay)]}
    return [x+w,top-(d-hang-arc),-.050-lay]
-  },(u,v)=>{const wet=clip(1-v*1.9),hem=Math.min(u,1-u)<.05?.80:1,weave=.94+.06*Math.sin(v*420)*Math.sin(u*70),k=hem*weave*mix(1,.52,wet);return [pale[0]*k,pale[1]*k,pale[2]*k]}),wool)
+  },(u,v)=>{const wet=clip(1-v*1.9),hem=Math.min(u,1-u)<.05?.80:1,weave=.94+.06*Math.sin(v*420)*Math.sin(u*70),k=hem*weave*mix(1,.52,wet);return [pale[0]*k,pale[1]*k,pale[2]*k]})
  })
- tub.position.set(0,0,0);root.traverse(o=>{if(o instanceof T.InstancedMesh)o.frustumCulled=false})
+ if(cloths.length)put(joined(cloths),wool)
+ heap.frustumCulled=false
  // On a tall screen all the rest hangs on the door, so the tub stands before it.
  const at=narrow?V(-.10,deep+.002,.42):V(.045,top-.066,front+rim*flat+.012)
- for(const o of [...root.children])if(!wraps.length||!(o instanceof T.Mesh&&o.material===wool))o.position.copy(at)
+ tub.position.copy(at)
  b.root.add(root)
  return {root,dispose(){root.removeFromParent();for(const o of [...own,rubber,wire,frozen,water,wool])o.dispose()}}
 }
@@ -70,7 +73,7 @@ export function ice(b:Box,narrow:boolean,seed:number){
 export function wrapped(l:Loose,leg:number){
  const h=l.horse,skin=h.geometry,p=skin.getAttribute('position'),n=skin.getAttribute('normal'),index=skin.getIndex(),k=h.scale,joints=landmarks(leg),knee=joints[2].y,ankle=joints[3].y,side=leg<2?-1:1,fore=leg%2===1
  if(!index)return()=>{}
- const low=ankle-.018,high=knee-.055,on=(v:number)=>{const x=p.getX(v)*k.x,y=p.getY(v)*k.y,z=p.getZ(v)*k.z;return y>low&&y<high&&z*side>0&&x>0===fore}
+ const low=ankle-.018,high=knee-.055,more=.03,on=(v:number)=>{const x=p.getX(v)*k.x,y=p.getY(v)*k.y,z=p.getZ(v)*k.z;return y>low-more&&y<high+more&&z*side>0&&x>0===fore}
  const kept=new Map<number,number>(),faces:number[]=[],take=(v:number)=>{let i=kept.get(v);if(i===undefined)kept.set(v,i=kept.size);return i}
  for(let i=0;i<index.count;i+=3){const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);if(on(a)&&on(b)&&on(c))faces.push(take(a),take(b),take(c))}
  if(!faces.length)return()=>{}
@@ -78,7 +81,7 @@ export function wrapped(l:Loose,leg:number){
  const middle=V();for(const v of list)middle.x+=p.getX(v)*k.x/list.length,middle.z+=p.getZ(v)*k.z/list.length
  list.forEach((v,i)=>{
   // Thicker in the middle of the leg, and closed at both ends.
-  const y=p.getY(v)*k.y,s=(y-low)/(high-low),thick=.0105*Math.min(1,s*9,(1-s)*9)+.0015,N=[n.getX(v),n.getY(v),n.getZ(v)];at.set([p.getX(v)+N[0]*thick/k.x,p.getY(v)+N[1]*thick/k.y,p.getZ(v)+N[2]*thick/k.z],3*i);up.set(N,3*i)
+  const y=p.getY(v)*k.y,s=(y-low)/(high-low),thick=.0105*clip(Math.min(s*9,(1-s)*9))+.0015,N=[n.getX(v),n.getY(v),n.getZ(v)];at.set([p.getX(v)+N[0]*thick/k.x,p.getY(v)+N[1]*thick/k.y,p.getZ(v)+N[2]*thick/k.z],3*i);up.set(N,3*i)
   turns.set([p.getX(v)*k.x-middle.x,y,p.getZ(v)*k.z-middle.z],3*i)
  })
  g.setAttribute('position',new T.BufferAttribute(at,3));g.setAttribute('normal',new T.BufferAttribute(up,3));g.setAttribute('turns',new T.BufferAttribute(turns,3))
@@ -90,6 +93,8 @@ export function wrapped(l:Loose,leg:number){
  wool.onBeforeCompile=s=>{
   s.vertexShader='attribute vec3 turns;varying vec3 turn_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n turn_=turns;')
   s.fragmentShader='varying vec3 turn_;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   // It ends in a straight edge, wherever the triangles of the skin end.
+   if(turn_.y<${low.toFixed(4)}||turn_.y>${high.toFixed(4)})discard;
    float round_=atan(turn_.z,turn_.x),wind_=turn_.y/.047${side>0?'+':'-'}round_/6.2831853,f_=fract(wind_),lap_=smoothstep(.0,.10,f_);float weave_=.95+.05*sin(turn_.y*2600.)*sin(round_*30.);
    diffuseColor.rgb*=mix(.42,1.,lap_)*(.86+.14*f_)*weave_*mix(.66,1.,smoothstep(${low.toFixed(3)},${((low+high)/2).toFixed(3)},turn_.y));`)
  }

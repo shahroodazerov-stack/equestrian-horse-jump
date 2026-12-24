@@ -45,10 +45,11 @@ export function rosettesOf(c:{state?:Pick<State,'log'>}|undefined,horse:{name:st
 type Pinned=Life&{pinned?:Moment}
 const pinnedOf=(l:Life):Moment|undefined=>{const n=(l as Pinned).pinned;return typeof n==='number'&&Number.isFinite(n)?n:undefined}
 // How many of them still lie on the ledge: those of the last show, as long as
-// nobody has hung them. Whoever has not been here for two shows finds those of
-// the first one on the post, because the groom needs the ledge.
-export function loose(list:readonly Rosette[],l:Life,at:Moment):number{
- const since=pinnedOf(l)??at-8;return list.filter(r=>r.at>since&&r.at<=at&&r.at===list[0].at).length
+// nobody has hung them. As soon as the horse has been away again those of the
+// show before hang, so an empty ledge says how the last one went.
+export function loose(list:readonly Rosette[],l:Life,at:Moment,c?:{state?:Pick<State,'log'>},horse?:{name:string}):number{
+ const since=pinnedOf(l)??at-8,last=(c?.state?.log??[]).reduce((n,r)=>r.o===horse?.name?Math.max(n,moment(r.s,r.w)):n,list[0]?.at??0)
+ return list.filter(r=>r.at>since&&r.at<=at&&r.at===last).length
 }
 export const pin=(l:Life,at:Moment):Life=>({...l,pinned:at}) as Life
 // What a horse brings home besides: whether it has just come off the lorry, and

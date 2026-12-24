@@ -43,6 +43,7 @@ export function metered(id:string){
  return {power:mix(1,.72,dark)*Math.max(.42,1-pale*1.15),lens:mix(1,1.46,dark)*Math.max(.80,1-pale*.38),air:mix(1,1.15,dark),side:1.75*dark,back:mix(1,.55,dark)}
 }
 const edge=.76                                                 // where the shade of it begins on the boards, metres right of the door
+const grazing=1.3                                               // nearer to the wall the sun would only touch the edge of a face
 const low=1.0                                                   // and how high the shade in the aisle reaches there
 export type FaceLight=ReturnType<typeof faceLight>
 export function faceLight(set:Stage){
@@ -59,7 +60,7 @@ export function faceLight(set:Stage){
  return {
   // After `shine` of the barn, which has set the sun for the walls.
   on(b:Box,h:Hour,week:number|undefined,coatId:string){
-   const k0=keyOf(h,week),m=metered(coatId),k={...k0,from:[k0.from[0]+.4*m.side,k0.from[1],k0.from[2]-m.side] as Three},aim=b.at(0,1.42,.55),sun=set.sun
+   const k0=keyOf(h,week),m=metered(coatId),k={...k0,from:[k0.from[0]+.4*m.side,k0.from[1],Math.max(grazing,k0.from[2]-m.side)] as Three},aim=b.at(0,1.42,.55),sun=set.sun
    sun.position.copy(b.at(...k.from)).sub(aim).setLength(9).add(aim);sun.target.position.copy(aim);sun.target.updateMatrixWorld()
    sun.color.setRGB(...k.sun);sun.intensity=k.power*m.power
    const d=b.at(...k.from).sub(aim).setY(0).normalize(),up=(k.from[1]-1.42)/Math.hypot(k.from[0],k.from[2]-.55)

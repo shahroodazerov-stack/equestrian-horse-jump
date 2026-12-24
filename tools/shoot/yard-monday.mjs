@@ -36,7 +36,7 @@ try{
    if(last&&how==='bad')h.fresh=Math.min(h.fresh,44)
    K.endWeek(c)
   }
-  const at=L.moment(c.season,c.state.week);window.l=R.lifeOf(c.state,h,at);if(set)(0,eval)(set);R.keep(c.state,h,l,at);K.wanted(c)
+  const at=window.at=L.moment(c.season,c.state.week);window.l=R.lifeOf(c.state,h,at);if(set)(0,eval)(set);R.keep(c.state,h,l,at);K.wanted(c)
   return {week:c.state.week,fresh:h.fresh,legs:l.body.legs,signs:l.signs,hurt:l.body.hurt,dirt:l.body.dirt,past,log:c.state.log.map(r=>[r.w,r.p,r.n,r.of,r.e,r.l].join(' ')),won:X.rosettesOf(c,h),fresh_:X.loose(X.rosettesOf(c,h),l,at),back:X.backFrom(c.state,h,l,at)}
  },[process.env.HOW||'won',Number(process.env.LEVEL||0),process.env.SET||'',Number(process.env.SHOWS??3)])))
  await act('career').catch(()=>{});await p.evaluate(()=>window.hold());await p.waitForTimeout(150)
