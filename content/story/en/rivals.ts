@@ -8,7 +8,7 @@ export const rivals:Texts={
   {lines:['{You} all, and I start after you.']}],
  inarow:[
   {lines:['You’ve beaten me at three shows in a row, so I’m changing the bit.']},
-  {lines:['Three shows in a row, all me. Do you want the videos?']}],
+  {lines:['That’s three shows in a row, all me, and I’ve got them on video.']}],
  yourname:[
   {lines:['You are on {horse}? I thought {he} was for sale.']},
   {lines:['Please keep left in the warm-up today, my horse kicks.']}]

@@ -42,7 +42,7 @@ export const standText={
 export function rewardText(who:Asker,w:Words&{next?:boolean},l:Lang=tongue()):string{
  const de=l==='de',s=euros(w.sum??0,l)
  switch(who){
-  case 'federation':return de?`${s} und ein Platz im Kader: Bis Ende nächster Saison zahlt der Verband ein Viertel jeder Fahrt ins Ausland.`:`${s} and a place in the squad: until the end of next season the federation pays a quarter of every journey abroad.`
+  case 'federation':return de?`${s} und ein Platz im Kader: Bis Ende nächster Saison zahlt der Verband ein Viertel jeder Fahrt ins Ausland.`:`${s} and a place in the squad: until the end of next season the federation pays a quarter of what it costs to go abroad.`
   case 'sponsor':return de?`${s} auf einmal und ein Jahr länger.`:`${s} at once and another year.`
   case 'owner':return de?`Die Hälfte der Preisgelder von ${w.horse} statt einem Drittel${w.next?', und ein zweites Pferd aus Georges Stall':''}.`:`Half of what ${w.horse} wins instead of a third${w.next?', and a second horse out of George’s stable':''}.`
  }
@@ -61,7 +61,7 @@ export function newsText(who:Asker,state:Exclude<State,'open'>,w:Words&{alone?:b
  if(state==='void')return de?`${who==='federation'?'Der Verband':who==='owner'?'Philippa':firm} fragt in diesem Jahr nicht mehr.`:`${who==='federation'?'The federation':who==='owner'?'Philippa':firm} will not ask again this year.`
  const ok=state==='done'
  switch(who){
-  case 'federation':return ok?de?'Du bist im Kader. Der Verband zahlt ein Viertel jeder Fahrt ins Ausland.':'You are in the squad. The federation pays a quarter of every journey abroad.':de?'Den Platz im Kader hat jemand anders bekommen.':'Somebody else got the place in the squad.'
+  case 'federation':return ok?de?'Du bist im Kader. Der Verband zahlt ein Viertel jeder Fahrt ins Ausland.':'You are in the squad. The federation pays a quarter of what it costs to go abroad.':de?'Den Platz im Kader hat jemand anders bekommen.':'Somebody else got the place in the squad.'
   case 'sponsor':return ok?de?`${firm} hat für ein weiteres Jahr unterschrieben.`:`${firm} have signed for another year.`:de?`${up(firm)} hat gekündigt und will die Decken zurück.`:`${firm} have ended the contract and want the rugs back.`
   case 'owner':return ok?(de?`Philippa hat den Vertrag für ${h} neu geschrieben. Ab jetzt teilt ihr.`:`Philippa has written the contract for ${h} again. From now on you share.`)+(w.next?de?` Mit dem Brief kam ${w.next}.`:` ${w.next} came with the letter.`:''):w.alone?de?`Philippa lässt ${h} bei dir. Den Vertrag hat sie geändert: Von den Preisgeldern bleibt dir ein Viertel.`:`Philippa leaves ${h} with you. She has changed the contract: a quarter of the prizes is yours now.`:de?`Philippa hat ${h} am Donnerstag nach Suffolk geholt.`:`Philippa took ${h} back to Suffolk on Thursday.`
  }

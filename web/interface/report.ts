@@ -86,7 +86,8 @@ function figures(q:Sheet,all:boolean,own?:ReturnType<typeof career.after>){
  if(r.time)list.push(figure(tr`Time`,time(r.time)))
  if(v.gap!==undefined)list.push(figure(v.then?tr`To beat`:tr`To the leader`,tr`${plus(v.gap)} s`))
  else if(v.faults)list.push(figure(tr`To the leader`,counted(v.faults,'fault')))
- else if(v.lead!==undefined)list.push(figure(tr`Ahead by`,tr`${v.lead.toFixed(2)} s`,'better'))
+ // The one who led before you says nothing any more once others have passed you both.
+ else if(v.lead!==undefined&&!((v.place??1)>1))list.push(figure(tr`Ahead by`,tr`${v.lead.toFixed(2)} s`,'better'))
  if(a.clear&&challenge(c)){const g=r.time-goldTime(c,app.horse);list.push(g>0?figure(tr`To gold`,tr`${plus(g)} s`):figure(tr`Gold`,tr`${(-g).toFixed(2)} s inside`,'better'))}
  if(a.better&&a.done&&(all||list.length<3)){
   const f=r.score-a.better.score,t=r.time-a.better.time

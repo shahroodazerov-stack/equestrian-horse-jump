@@ -3,11 +3,12 @@
 import * as T from 'three'
 import {pane} from './glazing'
 import {V,mesh,group,box,rand} from './mesh'
+import {cross,nave,skin} from './arena/palais-form'
 
-const {PI,cos,sin}=Math
-// The first colour of the ironwork, a pale mignonette, came back with the
-// restoration of 2024. Gilding is sparing.
-const green=0x8ea592,lead=0x6d8577,patina=0xa7bba6,bronze=0xb9a878,gold=0xd9c48c
+const {PI,cos,sin,abs}=Math
+// Mignonette green as the smiths mixed it, one tone with the ribs of
+// web/arena/palais-iron.ts. Gilding is sparing.
+const green=0x687e68,lead=0x4f6252,patina=0x7b8f78,bronze=0xa8956a,gold=0xcdb67c
 const porcelain=0xf0e8cf,mint=0x85b8aa,ocean=0x236c7b,amber=0xe8a753
 const divisions=96
 
@@ -38,8 +39,10 @@ function foundry(){
   plate(E,A,D,H,col,.69);plate(B,F,G,C,col,.69)
   plate(H,G,F,E,col,.7)
  }
- function geometry(){
+ // uv: metres on the pane, for glass that carries dirt and thin bars.
+ function geometry(uv=false){
   const geo=new T.BufferGeometry()
+  if(uv)geo.setAttribute('uv',new T.Float32BufferAttribute(points.flatMap((v,i)=>i%3===2?[]:[v]),2))
   geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   geo.setIndex(ix);geo.computeVertexNormals()
@@ -49,80 +52,50 @@ function foundry(){
  return {plate,bar,geometry}
 }
 
-// The last light meets the 24 straight roof chords exactly. At the crown
+// The end light meets the straight chords of the roof exactly. At the crown
 // even a small step in a rectangular infill exposes a sliver of clear sky.
 export function crown(i:number){
- const f=i*24/divisions,j=Math.floor(f),a=PI*j/24,b=PI*(j+1)/24
- const p=V(68*cos(a),18*sin(a))
- return p.lerp(V(68*cos(b),18*sin(b)),f-j)
+ const f=i*nave.chords/divisions,j=Math.min(nave.chords-1,Math.floor(f)),a=skin(j/nave.chords),b=skin((j+1)/nave.chords)
+ return V(a[0],a[1]-nave.eave).lerp(V(b[0],b[1]-nave.eave),f-j)
 }
 function endFrame(root:T.Group,side:number){
- const g=group(root,0,18,82.72*side)
+ const g=group(root,0,nave.eave,82.72*side)
  if(side>0)g.rotation.y=PI
  return g
 }
-
+// The great arch of the end wall, and the rings of glass inside it.
+const arch=22.4,rings=[0,3.09,3.8,8.2,9.4,14.6,15.5,20.9,arch]
 export function lunette(root:T.Group,panes:T.Group,side:number){
  const g=endFrame(root,side),glass=endFrame(panes,side)
  const metal=foundry(),tiles=foundry(),{bar}=metal
- const r=rand(360+side)
- // Brass and deep blue glass at the centre. A fan of small panes
- // transitions into the broad, nearly clear outer lights.
- const rows=[[0,0],[3.089,3.089],[3.803,3.803],[8.693,8.693],[10.18,10.18],
-  [12.24,12.24],[13.02,13.02],[24.4,13.94],[38.52,14.8],[51.83,15.42],[61.3,16.28],[68,18]]
- const point=(j:number,i:number)=>{
-  if(j===rows.length-1)return crown(i)
-  const a=PI*i/divisions
-  return V(rows[j][0]*cos(a),rows[j][1]*sin(a))
+ const r=rand(360+side),rows=rings.length+2
+ const point=(j:number,i:number):T.Vector3=>{
+  if(j<rings.length){const a=PI*i/divisions;return V(rings[j]*cos(a),rings[j]*sin(a))}
+  const q=point(rings.length-1,i),e=crown(i)
+  return j===rows-1?e:q.lerp(e,.5)
  }
- const ring=[green,bronze,patina,lead,green,bronze,patina,green,green,green,lead,patina]
- for(let j=1;j<rows.length;j++)for(let i=0;i<divisions;i++){
-  const a=point(j-1,i),b=point(j,i),c=point(j,i+1),d=point(j-1,i+1)
-  const even=Math.floor(i/6)%2===0
-  const col=j===1?amber:j===2||j===6?(i%3?ocean:amber):j===3?(even?porcelain:mint):
-   j===4?(even?amber:mint):j===5?(i%6===2||i%6===3?ocean:porcelain):
-   j===10?(even?mint:0xb9d9dc):j===11?0x608b94:[0xd7e4e3,0xc3dcdf,0xe2e7df,0xc8d8d7][Math.floor(4*r())]
-  tiles.plate(a,b,c,d,col,.851+.133*r())
-  const heavy=[1,2,5,6,10,11].includes(j)
-  bar(b,c,heavy?.212:.101,heavy?.214:.106,ring[j],heavy?.27:.136)
-  if(i%2===0){
-   const main=i%6===0
-   bar(a,b,main?.173:.058,main?.165:.073,main?green:lead,main?.225:.098)
-  }
+ // Old rose and sea green near the hub, nearly clear glass around it.
+ for(let j=1;j<rows;j++)for(let i=0;i<divisions;i++){
+  const even=Math.floor(i/8)%2===0
+  const col=j===1?amber:j===2?(i%4?ocean:porcelain):j===3?(even?porcelain:0xc9ded3):j===4?(i%4<2?mint:amber):j===6?(i%4?0xd9e6dc:mint):j===8?0xcfe0d6:
+   [0xe3ebe6,0xd4e2e0,0xe9ece2,0xdae4e0][Math.floor(4*r())]
+  tiles.plate(point(j-1,i),point(j,i),point(j,i+1),point(j-1,i+1),col,.87+.11*r())
+  if(j<rings.length){const heavy=j>=rings.length-2||j===3||j===4;bar(point(j,i),point(j,i+1),heavy?.26:.13,heavy?.42:.2,heavy?green:lead,heavy?.34:.2)}
+  if(j<rings.length&&i%4===0&&(j>2||i%8===0))bar(point(j-1,i),point(j,i),i%16===0?.30:.12,i%16===0?.40:.17,i%16===0?green:lead,i%16===0?.36:.2)
  }
- // Curved tracery folded between adjacent spokes. Bring each ogee
- // forward of the radial bars so its tip catches a line of daylight.
- for(let j=0;j<16;j++){
-  const spoke=(u:number,r:number)=>{
-   const a=PI*(j+u)/16
-   return V(r*cos(a),r*sin(a))
-  }
-  for(const s of [-1,1]){
-   let last=spoke(.5,3.62)
-   for(let k=1;k<=10;k++){
-    const v=k/10
-    const p=spoke(.5+s*.493*sin(PI*v)*(.55+.83*v),3.62+8.68*v)
-    bar(last,p,.104,.143,patina,.334)
-    last=p
-   }
-  }
-  for(const [j1,j2] of [[7,8],[8,9],[9,10]]){
-   const left=point(j1,6*j),right=point(j1,6*j+6)
-   const tip=point(j2,6*j+3)
-   bar(left,tip,.071,.072,green,.19);bar(right,tip,.071,.072,green,.19)
-  }
+ // Between the last two rings the arch is laced like a girder.
+ for(let i=0;i<divisions;i+=2){bar(point(rings.length-2,i),point(rings.length-1,i+2),.09,.12,patina,.40);bar(point(rings.length-1,i),point(rings.length-2,i+2),.09,.12,patina,.38)}
+ // Outside it stand tall mullions with a rail or two, up to the roof.
+ const top=(x:number)=>{for(let i=0;i<divisions/2;i++){const a=crown(i),b=crown(i+1);if(x<=a.x&&x>=b.x)return a.y+(b.y-a.y)*(a.x-x)/(a.x-b.x)}return crown(divisions/2).y}
+ for(const k of [-1,1])for(let j=0;j<13;j++){
+  const u=1.55+4.62*j,low=u<arch?Math.sqrt(arch*arch-u*u):0,h=top(u);if(h-low<.5)continue
+  bar(V(k*u,low),V(k*u,h),j%3===2?.36:.15,j%3===2?.5:.24,j%3===2?green:lead,.3)
  }
- for(const k of [-1,1]){
-  for(let j=0;j<7;j++){
-   const u=14+7.271*j,h=crown(Math.acos(u/68)*divisions/PI).y
-   box(g,green,k*u,h*.49,.374,.182,h*.98,.267)
-   box(g,bronze,k*u,1.141,.526,.268,.222,.267)
-  }
- }
- box(g,green,0,.011,.402,136,.449,.714)
- box(g,gold,0,.162,.812,136,.092,.137)
+ for(const y of [6.2,12.4,18.6,23]){let i=0;while(i<divisions/2&&crown(i).y<y)i++;const w=crown(i).x+.5,q=y<arch?Math.sqrt(arch*arch-y*y):0;for(const k of [-1,1])if(w-q>.6)bar(V(k*q,y),V(k*w,y),.14,.2,lead,.26)}
+ box(g,green,0,.05,.402,126,.62,.9)
+ box(g,gold,0,.42,.812,125,.09,.12)
  mesh(g,metal.geometry(),green).name='Radial tracery'
- mesh(glass,tiles.geometry(),porcelain).name='Fan glazing'
+ mesh(glass,tiles.geometry(true),porcelain).name='Fan glazing'
 }
 
 // A rolled section with two outer flanges. Follow the spring line
@@ -146,86 +119,83 @@ function section(trace:ReturnType<typeof foundry>,radius:number,height:number,y:
  }
 }
 
-const limestone=0xe4dbc0,shadow=0x4a5147,stone=0xb9ae90,sill=0xd1c7a9
+const cream=0xf4ecda,limestone=0xe6dabb,shade=0x39433d,stone=0xb9ae90,sill=0xcbbf9f
+// Pale plaster behind the iron: a round headed opening in every bay, its stone
+// arch and keystone, the reveal, and deep shade in front of the glass.
+function wallBay(w:ReturnType<typeof foundry>,u:number,pitch:number,y0:number,ys:number,top:number,r:number,z:number,deep:number,col:number){
+ const n=16,at=(i:number,q:number,e:number)=>V(u-q*cos(PI*i/n),ys+q*sin(PI*i/n),z+e),L=u-pitch/2,R=u+pitch/2
+ w.plate(V(L,y0,z),V(u-r,y0,z),V(u-r,ys,z),V(L,ys,z),col);w.plate(V(u+r,y0,z),V(R,y0,z),V(R,ys,z),V(u+r,ys,z),col)
+ // Out from the arch to the edge of the bay, then up to the frieze.
+ const rim=(i:number)=>{const a=PI*i/n,q=Math.min(pitch/2/Math.max(1e-3,abs(cos(a))),(top-ys)/Math.max(1e-3,sin(a)));return V(u-q*cos(a),ys+q*sin(a),z)}
+ for(let i=0;i<n;i++){const a=rim(i),b=rim(i+1);w.plate(at(i,r,0),at(i+1,r,0),b,a,col)
+  if(abs(a.x-b.x)>1e-6&&abs(a.y-b.y)>1e-6){const c=V(i<n/2?L:R,top,z);w.plate(...(i<n/2?[a,b,c,a]:[a,b,c,a]) as [T.Vector3,T.Vector3,T.Vector3,T.Vector3],col)}
+  // Archivolt in two steps, and the soffit.
+  for(const [q0,q1,e,k] of [[r-.02,r+.34,.16,1],[r+.34,r+.52,.07,.92]])w.plate(at(i,q0,e),at(i+1,q0,e),at(i+1,q1,e),at(i,q1,e),limestone,k*(i%2?.96:1.02))
+  w.plate(at(i,r+.52,.07),at(i+1,r+.52,.07),at(i+1,r+.52,0),at(i,r+.52,0),limestone,.9)
+  w.plate(at(i+1,r-.02,-deep),at(i+1,r-.02,.16),at(i,r-.02,.16),at(i,r-.02,-deep),limestone,.66)
+ }
+ for(const s of [-1,1]){const x=u+s*r,q=[V(x,y0,z-deep),V(x,y0,z+.1),V(x,ys,z+.1),V(x,ys,z-deep)];w.plate(...(s>0?[q[1],q[0],q[3],q[2]]:q) as [T.Vector3,T.Vector3,T.Vector3,T.Vector3],limestone,.66)
+  // Impost block the arch stands on, and the pilaster below it.
+  w.bar(V(x+s*.24-.33,ys-.02,0),V(x+s*.24+.33,ys-.02,0),.26,.5,limestone,z+.30);w.bar(V(x+s*.25,y0,0),V(x+s*.25,ys-.1,0),.42,.4,sill,z+.14)}
+ w.bar(V(u,ys+r-.12,0),V(u,ys+r+.74,0),.52,.5,limestone,z+.36)
+}
+export const upper={floor:10.42,spring:13.55,radius:2.86,wall:-3.02}
 export function palaisArcade(st:T.Group,long:boolean){
  // Meet the other arcade on the centre of the corner pier.
  const half=long?78:63,n=long?18:14,w=half*2,pitch=w/n
  const g=group(st,0,0,-18)
  g.name='Nave arcade'
- box(g,stone,0,8.875,-6.335,w+8,17.75,4.82)
- box(g,green,0,17.692,-1.872,w+.52,.699,5.22)
- box(g,patina,0,18.084,-1.937,w+.923,.206,5.667)
- box(g,bronze,0,17.541,.79,w+.66,.074,.223)
- box(g,lead,0,17.326,.444,w+.82,.16,1.057)
- // Recess the lower walk behind a stone string course.
- box(g,shadow,0,5.17,-3.81,w,10.34,.417)
- box(g,sill,0,10.114,-1.369,w,.561,5.016)
- box(g,limestone,0,10.425,-1.371,w,.127,5.248)
- box(g,green,0,9.784,-1.426,w,.217,4.892)
- box(g,bronze,0,9.937,1.165,w,.093,.114)
- for(const y of [10.695,11.25])box(g,green,0,y,1.04,w,.084,.112)
- box(g,gold,0,11.334,1.04,w,.066,.134)
-
- // Reuse the curved pieces across the nave. Piers are separate so
- // clipping out an entrance cannot change a neighbouring bay.
- const details=foundry()
- section(details,pitch/2,4.658,12.746,.537,1.062,18)
- const arch=details.geometry()
- const eye=foundry()
- section(eye,.68,.68,16.122,.171,.227,16,true)
- for(let i=0;i<4;i++){
-  const a=i*PI/4
-  eye.bar(V(.57*cos(a),16.122+.57*sin(a)),V(-.57*cos(a),16.122-.57*sin(a)),.055,.102,bronze,-.119)
+ // At the crossing the upper storey makes way for the great window.
+ const away=(j:number)=>long&&j>=cross.bays[0]&&j<=cross.bays[1],gone=(j:number)=>away(j)&&away(j-1)
+ const runs=long?[[-half,-cross.pier],[cross.pier,half]]:[[-half,half]]
+ box(g,stone,0,5.0,-6.335,w+8,10,4.82)
+ for(const [a,b] of runs){const m=(a+b)/2,l=b-a
+  box(g,stone,m,15,-6.335,l+(long?0:8),10.1,4.82)
+  // Frieze: dark slats between two iron rails, below the gutter.
+  box(g,shade,m,18.78,-.62,l,2.4,.5);box(g,green,m,17.692,-.62,l,.55,1.5);box(g,patina,m,17.99,-.3,l,.12,1.8);box(g,bronze,m,17.44,.16,l,.074,.1)
+  box(g,green,m,20.02,-.35,l,.34,2.3);box(g,lead,m,19.75,.5,l,.24,.42);box(g,cream,m,20.0,-2.9,l,.3,4.6)
  }
- const round=eye.geometry()
+ // The lower walk is recessed behind a stone string course.
+ box(g,shade,0,5.17,-3.81,w,10.34,.417)
+ box(g,sill,0,10.114,-1.369,w,.561,5.016)
+ box(g,limestone,0,10.36,-1.371,w,.12,5.248)
+ box(g,green,0,9.70,1.0,w,.52,.26);box(g,green,0,9.784,-1.426,w,.217,4.892)
+ box(g,bronze,0,9.985,1.165,w,.07,.12)
+ box(g,green,0,10.52,1.04,w,.07,.11);box(g,green,0,11.40,1.04,w,.085,.15)
+
+ const details=foundry()
+ section(details,pitch/2,4.658,12.746,.537,1.062,14)
+ const arch=details.geometry(),wall=foundry(),iron=foundry()
  for(let j=0;j<=n;j++){
   const x=-half+j*pitch
-  if(!long||j>0&&j<n){
-   box(g,green,x,6.506,0,.724,13.012,1.041).name='Nave pier'
-   box(g,patina,x,6.225,.572,.534,12.45,.132)
-   for(const sign of [-1,1]){
-    box(g,lead,x+.303*sign,6.196,.609,.078,12.392,.132)
-    box(g,bronze,x+.217*sign,11.671,.659,.056,1.724,.122)
-   }
-   box(g,patina,x,12.649,0,1.338,.266,1.465)
-   box(g,bronze,x,12.44,.101,1.126,.149,1.221)
-   box(g,green,x,12.274,.08,.953,.177,1.162)
-   if(j>0&&j<n){
-    mesh(g,round,green,x,0,.62).name='Spandrel eye'
-    box(g,green,x,14.021,0,.166,2.964,.172)
-    box(g,bronze,x,17.04,.37,.154,.613,.223)
-    for(const k of [-1,1]){
-     box(g,green,x+.546*k,16.878,.423,.105,1.181,.185).rotation.z=-k*.24
-     box(g,bronze,x+.286*k,15.194,.222,.095,.798,.125).rotation.z=-k*.521
-    }
-   }else{
-    box(g,green,x,15.071,0,.789,4.737,1.032)
-    box(g,patina,x,17.261,0,1.475,.479,1.571)
-   }
+  if((!long||j>0&&j<n)&&!gone(j)){
+   box(g,green,x,6.506,0,.62,13.012,.94).name='Nave pier'
+   for(const sign of [-1,1])iron.bar(V(x+.27*sign,.3,0),V(x+.27*sign,12.4,0),.12,.12,patina,.60)
+   iron.bar(V(x,10.6,0),V(x,12.4,0),.10,.1,bronze,.58)
+   // Three plates make the capital. The spandrel above it is drawn by web/arena/palais-wall.ts.
+   for(const [y,q,h,c] of [[12.649,1.30,.24,patina],[12.44,1.08,.15,bronze],[12.25,.92,.2,green]])box(g,c,x,y,0,q,h,q+.12)
+   box(g,green,x,15.2,-.1,.24,4.6,.5)
+   box(g,green,x,18.8,-.2,.5,2.5,.8)
   }
   if(j===n)break
   const u=x+pitch/2
-  mesh(g,arch,green,u,0,.531).name='Arcaded girder'
-  box(g,bronze,u,16.976,.607,.635,.637,.159)
-  box(g,gold,u,16.704,.711,.304,.34,.095).rotation.z=.785
-  // Set the tall casements behind the arcade. Reveals cast bands
-  // across the pane, with a separate sill over the lower service walk.
-  box(g,sill,x,13.78,-3.376,.935,6.842,1.293)
-  box(g,limestone,x,16.864,-3.305,1.46,.335,1.524)
-  for(const [y,h,z] of [[6.1,6.941,-3.78],[13.723,5.823,-3.72]]){
-   const open=pitch-1.631
-   box(g,lead,u,y,z,open+.34,h+.348,.397)
+  if(!away(j)){
+   mesh(g,arch,green,u,0,.531).name='Arcaded girder'
+   wallBay(wall,u,pitch,upper.floor,upper.spring,17.7,upper.radius,upper.wall,.55,(j*7)%5===1?0xebe0c8:cream)
+   for(let k=1;k<12;k++){const t=x+pitch*k/12;iron.plate(V(t-.05,17.95,-.33),V(t+.05,17.95,-.33),V(t+.05,19.7,-.33),V(t-.05,19.7,-.33),k%4?lead:green,.9)}
+  }
+  const open=pitch-1.631
+  for(const [y,h,z] of away(j)?[[6.1,6.941,-3.78]]:[[6.1,6.941,-3.78],[13.6,5.9,-3.72]]){
    pane(g,0x253b40,u,y,z+.223,open,h,.131)
-   box(g,limestone,u,y-h/2-.116,z+.142,open+.795,.225,.911)
-   for(const k of [-2,-1,0,1,2]){
-    box(g,k%2===0?green:limestone,u+open*k/4,y,z+.367,k%2===0?.151:.079,h,.097)
-   }
-   for(const h1 of [y+.17*h,y+.328*h])box(g,green,u,h1,z+.384,open,.084,.106)
+   for(const k of [-1,0,1])iron.bar(V(u+open*k/4,y-h/2,0),V(u+open*k/4,y+h/2,0),.12,.1,k?limestone:green,z+.40)
+   iron.bar(V(u-open/2,y+.22*h,0),V(u+open/2,y+.22*h,0),.09,.1,green,z+.42)
   }
-  for(let k=0;k<12;k++){
-   const t=x+pitch*k/12
-   box(g,k%3?green:patina,t,10.879,1.04,k%3?.056:.111,.797,.091)
-   if(!(k%3))box(g,bronze,t,11.411,1.04,.152,.129,.147)
-  }
+  // Brackets under the balcony, one on each pier and one between.
+  for(const q of [x+pitch/2])iron.bar(V(q,9.0,0),V(q,9.75,0),.16,1.3,green,.95)
+  for(let k=1;k<8;k++)iron.bar(V(x+pitch*k/8,10.55,0),V(x+pitch*k/8,11.38,0),k%4?.05:.10,.07,green,1.07)
  }
+ // The crossing is held between two piers of stone that go back to the window.
+ if(long)for(const s of [-1,1]){box(g,limestone,s*(cross.pier-.25),15.1,-3.4,1.5,9.9,5.6);box(g,cream,s*(cross.pier-1.3),20.0,-3.05,4.1,.4,6.5);box(g,sill,s*(cross.pier-.25),11.1,-3.3,1.8,1.4,6)}
+ if(long){box(g,limestone,0,10.75,-3.05,2*cross.pier,.7,.7);box(g,sill,0,11.12,-3.05,2*cross.pier-1.6,.14,1.0)}
+ mesh(g,wall.geometry(),cream).name='Plaster and stone';mesh(g,iron.geometry(),green).name='Small iron'
 }

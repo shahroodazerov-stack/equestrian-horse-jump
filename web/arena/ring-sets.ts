@@ -94,12 +94,12 @@ const make:(()=>Sets)[]=[
   // Paris: the orangery brought in for the winter, under the glass.
   const orange=standard('citrus',2.05,.48,'box',{fruit:0xe8791b}),lilac=bank('broad','lilacs',1.4,.75),low=hedge(3.2,.55),green=iron(0x5f8a7c),bed=planted('bed'),lamp=lampPost(3.5,iron(0x33564c),2)
   return {groups:[
-   [[basin(pale,1.3),0,0],[orange,-2.3,1.1],[orange,2.3,1.1],[orange,-2.3,-1.3],[orange,2.3,-1.3],[hedgeArc(3.6,1.2,.55),0,-2.6],[low,-3.4,0,Math.PI/2],[low,3.4,0,Math.PI/2]],
-   [[arbour(green,'rose','roses',0,2.7),0,0],[lilac,-2.4,.4,.2],[lilac,2.4,.4,-.2],[topiary('cone',1.7,'box'),-2.0,-.9],[topiary('cone',1.7,'box'),2.0,-.9]],
-   ...store(orange),
+   [[basin(pale,1.3),0,0],[orange,-2.3,1.1],[lilac,2.2,.7,-.3],[hedgeArc(3.6,1.2,.55),0,-2.6],[low,3.4,-.4,Math.PI/2]],
+   [[arbour(green,'rose','roses',0,2.7),0,0],[lilac,-2.4,.4,.2],[bed,2.6,.5,-.3]],
+   ...store(lilac),
    [[lamp,0,0],[hedgeCorner(2.6,.6),-1.7,-.2],[hedgeCorner(2.6,.6),1.7,-.2,-Math.PI/2],[lilac,0,1.5]],
    [[planted('corner'),0,.4],[gardenGate(pale,green,true,2.4),0,-1.6]]
-  ],fill:[[[orange,-1.6,0],[low,0,.0],[orange,1.6,0]],[[topiary('spiral',1.7,'box'),0,-.3],[lilac,-1.3,.4,.2],[lilac,1.3,.4,-.2]],[[lamp,0,-.2],[orange,-1.4,.3],[orange,1.4,.3]]],flank:[orange,topiary('cone',1.6,'box'),topiary('balls',1.6,'box')],edge:[low,orange,low,topiary('cone',1.4,'box')]}
+  ],fill:[[[orange,-1.6,0],[low,.4,.0]],[[planted('bed'),0,0],[lilac,1.7,.5,-.2]],[[lamp,0,-.2],[bed,-.2,.7,.1]]],flank:[orange,lilac,planted('bed')],edge:[low,lilac,low,bed]}
  },
  ()=>{
   // Monaco: varnish, white cubes, everything sharp-edged but the bougainvillea.
@@ -139,11 +139,11 @@ const make:(()=>Sets)[]=[
   const rose=standard('rose',1.75,.48,'ground',{flower:'roses'}),bush=bank('rose','roses',1.4,.85),lav=drift('lavender',3.0,.5,.5,15,'lavenders'),lamp=lampPost(3.4),bed=planted('bed'),H=hedge(3.6,.95,'balls')
   return {groups:[
    [[arbour(painted(0xf4f1e6),'rose','roses',0,2.6),0,0],[H,-3.2,-.1,.12],[H,3.2,-.1,-.12],[lav,-2.6,1.0],[lav,2.6,1.0],[bed,0,2.2]],
-   [[hut(0x1a2a4f,0xf4efe0,0x5b646a,{w:1.15,h:2.05}),0,0],[lamp,-1.9,.3],[lamp,1.9,.3],[topiary('spiral',1.7,'box'),-3.0,.1],[topiary('spiral',1.7,'box'),3.0,.1],[lav,0,1.7]],
+   [[hut(0x1a2a4f,0xf4efe0,0x5b646a,{w:1.15,h:2.05}),0,0],[lamp,-1.9,.3],[lamp,1.9,.3],[topiary('spiral',1.7,'box'),-3.0,.1],[bush,2.9,.3,-.2],[lav,0,1.7]],
    ...store(rose),
    [[basin(stone(0xd9d3c3),1.1),0,0],[planted('corner'),0,-1.9],[rose,-2.1,.6],[rose,2.1,.6],[lav,0,1.8]],
    [[parasol(0x1a2a4f,0xf4efe0),0,0],[hedgeCorner(3.0,1.1),-2.0,-1.5],[bush,2.3,.3,-.5]]
-  ],fill:[[[rose,-1.3,0],[rose,1.3,0],[rose,0,-.4],[lav,0,.8]],[[topiary('balls',1.8,'box'),0,-.3],[bush,-1.4,.3,.2],[bush,1.4,.3,-.2]],[[hedge(4.2,1.1,'steps'),0,-.2],[lav,.2,.7]],[[lamp,0,0],[bush,-.2,.9]]],flank:[rose,topiary('spiral',1.6,'box'),topiary('cone',1.6,'box')],edge:[H,lav,hedge(3.8,.7),bush]}
+  ],fill:[[[rose,-1.3,0],[rose,1.3,0],[rose,0,-.4],[lav,0,.8]],[[topiary('balls',1.8,'box'),0,-.3],[bush,-1.4,.3,.2],[bush,1.4,.3,-.2]],[[hedge(4.2,1.1,'steps'),0,-.2],[lav,.2,.7]],[[lamp,0,0],[bush,-.2,.9]]],flank:[rose,topiary('spiral',1.6,'box'),bush],edge:[H,lav,hedge(3.8,.7),bush]}
  },
  ()=>{
   // Hickstead: hedgerows in June. Nobody planted it, somebody cut it.
@@ -160,12 +160,12 @@ const make:(()=>Sets)[]=[
   // Versailles: everything twice, on one axis, and gold where the sun falls.
   const orange=standard('citrus',2.1,.52,'box',{fruit:0xe8791b}),yew=topiary('cone',2.0,'ground'),coil=topiary('spiral',1.9,'box'),lily=bank('broad','roses',1.3,.7),low=hedge(3.4,.55),bed=planted('bed')
   return {groups:[
-   [[gardenGate(pale,gilt(),false,2.6),0,0],[orange,-2.5,.5],[orange,2.5,.5],[yew,-3.5,-.3],[yew,3.5,-.3],[bed,0,2.2]],
+   [[gardenGate(pale,gilt(),false,2.6),0,0],[orange,-2.6,.6],[yew,-3.5,-.3],[yew,3.2,-.3],[bed,.6,2.2]],
    [[basin(pale,1.5),0,0],[yew,-2.5,-1.3],[yew,2.5,-1.3],[yew,-2.5,1.4],[yew,2.5,1.4],[hedgeArc(3.8,1.2,.55),0,-2.8]],
    ...store(yew),
-   [[obelisk(pale,3.0),0,0],[hedgeCorner(2.8,.6),-1.9,-.4],[hedgeCorner(2.8,.6),1.9,-.4,-Math.PI/2],[orange,-1.6,1.4],[orange,1.6,1.4]],
-   [[balustrade(pale,3.8),0,0],[orange,-2.8,.4],[orange,2.8,.4],[lily,-1.0,.8],[lily,1.0,.8],[coil,-1.4,-1.0],[coil,1.4,-1.0]]
-  ],fill:[[[yew,-1.4,0],[coil,0,-.1],[yew,1.4,0],[low,0,.9]],[[planted('corner'),0,0]],[[orange,-1.6,0],[low,0,0],[orange,1.6,0]]],flank:[topiary('cone',1.8,'box'),coil,orange],edge:[hedge(3.6,.55,'cones'),low,orange,low]}
+   [[obelisk(pale,3.0),0,0],[hedgeCorner(2.8,.6),-1.9,-.4],[hedgeCorner(2.8,.6),1.9,-.4,-Math.PI/2],[orange,-1.6,1.4],[lily,1.7,1.2,-.3]],
+   [[balustrade(pale,3.8),0,0],[orange,-2.8,.4],[lily,-1.0,.8],[lily,1.0,.8],[coil,1.4,-1.0]]
+  ],fill:[[[yew,-1.4,0],[coil,.4,-.1],[low,0,.9]],[[planted('corner'),0,0]],[[orange,-1.6,0],[low,.4,0]]],flank:[yew,coil,orange],edge:[hedge(3.6,.55,'cones'),low,orange,low]}
  },
  ()=>{
   // Chantilly: old roses on old stone, a prince's stable at its best.

@@ -71,6 +71,9 @@ export function receiveLight(root:T.Group,map:T.Data3DTexture){
   m.onBeforeCompile=(shader,renderer)=>{
    compile.call(m,shader,renderer)
    shader.uniforms.riding={value:map}
+   // The pairs at the prize-giving share the plain cloth and the tack with yours, which
+   // has the light already.
+   if(shader.fragmentShader.includes('sampler3D riding;'))return
    shader.fragmentShader='uniform highp sampler3D riding;\n'+shader.fragmentShader.replace('#include <lights_fragment_end>',`
     #include <lights_fragment_end>
     vec3 coatPoint=cameraPosition-vViewPosition*mat3(viewMatrix);

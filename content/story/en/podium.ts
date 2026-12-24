@@ -38,12 +38,12 @@ export const podium:Stand={
    ['luana','You turned inside there? I was going to do that and then I didn’t.'],
    ['luana','You pay for the drinks. Winner pays, that’s the rule since today.']],
   halvard:[
-   ['halvard','Well done. I took one more to the last, that was the {gap}.'],
+   ['halvard','I took one more to the last, that was the {gap}.'],
    ['halvard','Yes. Good.'],
    ['halvard','I saw your round. I should have gone inside too.']],
   valentin:[
    ['valentin','I asked the steward about your first oxer. He says it stayed in the cups.'],
-   ['valentin','What do you want for {horse}? I mean today, before you call Philippa.'],
+   ['valentin','Name me a price for {horse}. I mean today, before you call Philippa.'],
    ['valentin','{Gap}. My horse stumbled at three, you can see it on the video.']],
   there:[
    ['hanneke','That’s better than last year, it was {was} then.'],

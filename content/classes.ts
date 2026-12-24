@@ -5,7 +5,6 @@ import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 import {respaced} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
 import {hasSunday,sunday,sundayBefore} from './sunday'
-import {homeRideOf} from './home-rides'
 
 // Metres a minute that the time allowed is measured with, by the height of
 // the class in centimetres.
@@ -62,7 +61,6 @@ export function variant(id:string,tracks:readonly Course[],before=false):Course|
  const six=/^bars(\d{3})$/.exec(id)
  if(six){const h=+six[1];return h>=130&&h<=200&&h%5===0?sixbars(h):undefined}
  const three=/^trial(\d{3})$/.exec(id);if(three){const h=+three[1];return h>=90&&h<=150&&h%5===0?trial(h):undefined}
- const home=homeRideOf(id);if(home)return home
  // gp5mjh120x: the jump-off of gp5m, at 1.20 m, mirrored.
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)
  if(!m)return
