@@ -16,6 +16,8 @@ export function cloth(horse:T.SkinnedMesh,w:Words,turn=0){
   fit(w.name.toLocaleUpperCase(),560,290,1500,14,'600 #px "Besley",Georgia,serif')
   fit(w.place,770,92,1400,4,'500 #px "Archivo Variable",Arial,sans-serif');fit(w.years,868,66,1400,4,'500 #px "Archivo Variable",Arial,sans-serif')
  });if(!made)return
+ // The other side of it is plain wool, and that is what one sees where it lies folded.
+ const m=made.root.material as T.MeshPhysicalMaterial;m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.46,.42,.34);')};m.customProgramCacheKey=()=>'last-rug'
  const {root,columns,rows}=made,g=root.geometry,p=g.getAttribute('position') as T.BufferAttribute,full=(p.array as Float32Array).slice(),back=full.slice(),index=g.index!,half=index.count/2
  // Column by column on both sides at once, so that a part of the list is a part of the rug.
  const list=new (index.array.constructor as Uint32ArrayConstructor)(index.count),per=rows*6;for(let c=0;c<columns;c++)for(let k=0;k<per;k++){list[2*c*per+k]=index.getX(c*per+k);list[(2*c+1)*per+k]=index.getX(half+c*per+k)}
@@ -26,8 +28,8 @@ export function cloth(horse:T.SkinnedMesh,w:Words,turn=0){
   const edge=clip(k)*columns,left=columns-edge
   for(const side of [0,1])for(let c=0;c<=columns;c++)for(let r=0;r<=rows;r++){
    const o=at(side,c,r)*3;if(c<=edge){back.set(full.subarray(o,o+3),o);continue}
-   // Three folds of forty centimetres that lie on each other.
-   const over=c-edge,lay=Math.max(1,Math.min(7,edge*.6+2)),turn=over/lay,n=Math.floor(turn),f=turn-n,e=edge-(n%2?1-f:f)*lay,q=clip(e,0,columns),i=Math.floor(Math.min(columns-1,q)),u=q-i,a=at(side,i,r)*3,b=at(side,i+1,r)*3,up=.012*(n+1)*Math.min(1,left/3)+.010*Math.sin(Math.PI*f)
+   // Turned back over what lies there already, and over and over again as long as that is short.
+   const over=c-edge,lay=Math.max(1,Math.min(edge+.5,left)),turn=over/lay,n=Math.floor(turn),f=turn-n,e=edge-(n%2?1-f:f)*lay,q=clip(e,0,columns),i=Math.floor(Math.min(columns-1,q)),u=q-i,a=at(side,i,r)*3,b=at(side,i+1,r)*3,up=.013*(n+1)*Math.min(1,left/3)+.012*Math.sin(Math.PI*f)
    const y=full[a+1]+(full[b+1]-full[a+1])*u,z=full[a+2]+(full[b+2]-full[a+2])*u,v=r/rows
    back[o]=full[a]+(full[b]-full[a])*u;back[o+1]=y+up*(1-v);back[o+2]=z+Math.sign(z||(side?1:-1))*up*(.3+.9*v)
   }

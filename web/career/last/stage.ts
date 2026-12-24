@@ -55,6 +55,8 @@ function goes(l:Leg,t:number){
 }
 const stand=(at:[number,number],phi:number)=>({at,phi,gone:0,stride:1.36,going:0})
 const grip={front:V(.335,1.60,0),back:V(-.27,1.70,0)},heart=V(.03,1.40,0)
+// What goes up for a winner. Nobody has won anything here.
+const loud=new Set(['Paper','Fireworks','Show lights','Fountains'])
 export class Stage{
  at=0
  readonly seconds:number
@@ -90,7 +92,7 @@ export class Stage{
   this.seconds=from;this.still=standing(wasm,bare(course),horse,version,q.slot)
   const near=scene.getObjectByName('Near public'),stars=near?.userData.stars as {mesh:Object3D,live:Record<string,T.IUniform>}[]|undefined
   // The two who have come along stand at the gate for every ride. Now they are in here.
-  this.away=stars?.map(s=>s.mesh)??[];for(const o of this.away)o.layers.mask=0
+  this.away=[...stars?.map(s=>s.mesh)??[],...scene.children.filter(o=>loud.has(o.name))];for(const o of this.away)o.layers.mask=0
   const live=stars?.[0]?.live;if(live)for(const who of ['tomek','hanneke'] as const)if(packOf(who)){const h=helper(scene,who,live,false);if(h){this.helpers[who]=h;h.mesh.visible=false}}
   this.rug=cloth(actor.horse,words,colour);if(this.rug){this.rug.root.visible=false;actor.root.add(this.rug.root)}
   this.fold=parcel(colour);this.fold.root.visible=false;scene.add(this.fold.root)
@@ -167,14 +169,16 @@ export class Stage{
    if(hanneke){
     hanneke.mesh.visible=true;let l=stand([0,0],0),d:Partial<Doing>={look:spot(s,.6,0,1.5)},closed:[number,number]=[.4,.4]
     this.fold.root.visible=shot==='face'||shot==='saddle'
-    if(shot==='face')l=goes({from:[-8.6,1.5],to:[-1.5,1.75],t0:.4,t1:6.2,phi0:0,phi1:0},t)
-    else if(shot==='saddle')l=stand([-1.05,1.45],-.75)
+    if(shot==='face')l=goes({from:[-8.6,1.2],to:[-1.70,1.05],t0:.4,t1:6.2,phi0:0,phi1:0},t)
+    else if(shot==='saddle')l=stand([-1.70,1.05],-.45)
     else if(shot==='rug'){
      // On the far side, with the edge of the cloth in both hands.
-     const edge=mix(.40,-.80,k),was=mix(.40,-.80,.16),way=.95*(was+.80),free=smooth((t-3.9)/.7),pat=bell(t-4.4,.4,1.5,.5)
+     const edge=mix(.40,-.80,k),was=mix(.40,-.80,.16),way=.95*(was+.80),free=smooth((t-3.9)/.7)
      l={at:[edge-.16,.80],phi:PI-.55,gone:was-edge,stride:strideFor(way),going:bell(t-1.0,.35,1.9,.5)};closed=[.8,.8]
-     const near=spot(s,edge+.03,.30,1.40),far=spot(s,edge+.03,.05,1.60),flat=spot(s,-.52+.20*cos(clock*2.1),.12,1.63)
-     d={bow:.16*(1-free)+.10*pat,lean:.06,hands:[near.lerp(spot(s,-1.02,.55,1.0),free),far.lerp(flat,free)],look:spot(s,mix(edge,-.3,free),0,1.55),elbows:.1}
+     // Then she passes a hand over it once and lets it be.
+     const w0=world(l),hang=(z:number)=>V(.05,.83,z).applyQuaternion(upright(w0.turn)).add(w0.at),pat=bell(t-3.9,.4,1.3,.6)
+     const near=spot(s,edge+.03,.34,1.36),far=spot(s,edge+.03,.10,1.60),flat=spot(s,-.70+.09*cos((t-3.9)*2.6),.16,1.60)
+     d={bow:.12*(1-free)+.12*pat,lean:.05,hands:[near.lerp(hang(-.25),free),far.lerp(hang(.25),smooth((t-5.6)/.8)).lerp(flat,pat)],look:t<5.6?spot(s,edge,0,1.55):spot(s,1.3,0,1.6),elbows:.1}
     }else l={at:[-4.25,1.15],phi:0,gone:gone+1.1,stride:1.36,going:1}
     const w=world(l)
     if(this.fold.root.visible){
@@ -185,7 +189,7 @@ export class Stage{
    }
   }
   // The rider. On the way out there is somebody to look at.
-  const lead:[number,number]=moves?[1.22,-.60]:[1.98,-.10],look=moves?spot(s,mix(9,4,bell(t-1.5,.7,1.4,.8)),mix(-.6,-2.8,bell(t-1.5,.7,1.4,.8)),1.6):undefined
+  const lead:[number,number]=moves?[1.22,-.60]:[1.84,-.07],look=moves?spot(s,mix(9,4,bell(t-1.5,.7,1.4,.8)),mix(-.6,-2.8,bell(t-1.5,.7,1.4,.8)),1.6):undefined
   this.lead={how:moves?'leads':'head',at:spot(s,...lead),turn:turn(s,moves?0:PI),gone:moves?gone:0,stride:1.40,going:moves?1:0,t:shot==='face'?t:t+3,irons:tack.irons(),look}
   this.mind.afoot=this.walks??=rider(actor as unknown as Parameters<typeof rider>[0],()=>this.lead!)
  }

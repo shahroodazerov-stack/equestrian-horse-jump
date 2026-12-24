@@ -17,11 +17,20 @@ export const pace=1.42
 const sight=(c:Course,a:At,b:At)=>min(over(c,a,b),open(c,a,b)),room=(c:Course,p:P)=>free(c,p[0],p[1]),gap=(a:At,b:At)=>hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
 // The angle that shows so many metres above and below the middle, and to each side.
 export const angle=(tall:number,wide:number,away:number,aspect:number)=>2*atan(max(tall,wide/aspect)/away)*180/PI
+// The cells of the clock and the flags beside them stand on both sides of the start and the
+// finish. A white pole between the lens and them is the first thing one sees.
+const posts=(c:Course):P[]=>c.g.filter(g=>!g.k&&Math.abs(g.p[0])<50).flatMap(g=>[-1,1].flatMap(k=>[.14,1.75].map((o):P=>[g.p[0]+k*(g.w/2+o)*g.d[1],g.p[1]-k*(g.w/2+o)*g.d[0]])))
+const wide=.27
+function poles(list:P[],a:At,b:At){
+ const x=b[0]-a[0],z=b[2]-a[2],long=hypot(x,z);let n=0
+ for(const [u,v] of list){const dx=u-a[0],dz=-v-a[2],d=hypot(dx,dz);if(d>long+1)continue;const off=Math.abs(Math.atan2(dx*z-dz*x,dx*x+dz*z));if(off<wide+.15/max(.5,d))n+=min(3,8/max(1,d))}
+ return n
+}
 type Found={at:At,room:number}
 // `see` has to be free. What lies around it, `near`, only makes a place better or worse.
 function best(c:Course,list:[At,number][],see:At[],need=.35,near:At[]=[]):Found{
- let out:Found={at:list[0][0],room:-9},least=Infinity
- for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>sight(c,at,q))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around));if(cost<least){least=cost;out={at,room:r}}}
+ const thin=posts(c),to=see[see.length>>1];let out:Found={at:list[0][0],room:-9},least=Infinity
+ for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>sight(c,at,q))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around))+poles(thin,at,to);if(cost<least){least=cost;out={at,room:r}}}
  return out
 }
 const inside=(p:At)=>abs(p[0])<42&&abs(p[2])<57.5
@@ -56,7 +65,7 @@ export function setOf(c:Course,side:Side):Set{
   const f=best(c,list(mid,[1,3,-1,5,-3,7,-5,9,-8,11],[17,14.5,20,12,23,10,26,8],[1.5,2.0,2.8,3.8,5,7],(a,l,u)=>.12*abs(a-1.5)+.12*abs(l-17)+.7*(u-1.5)),seen),all=cost+30*max(0,.35-f.room)
   if(all<least){least=all;walk=way;tripod=f}if(all<1)break
  }
- const last=best(c,[0,1.2,-1.2,2.4,-2.4].flatMap(x=>[41,38.5,43.5,36].flatMap(z=>[1.55,2.1,2.8].map((u):[At,number]=>[[out.from[0]+x,u,z],.5*abs(x-1.2)+.3*abs(z-41)+(u-1.55)]))),[on(out,0),on(out,8),on(out,14)],.2)
+ const last=best(c,[1.2,0,-1.2,2.4,-2.4,3.8,-3.8].flatMap(x=>[42,39,45,36].flatMap(z=>[1.55,2.1,2.8].map((u):[At,number]=>[[out.from[0]+x,u,z],.4*abs(x-1.2)+.25*abs(z-42)+(u-1.55)]))),[on(out,0),on(out,8),on(out,14)],.2)
  return {side,slot,walk,out,eyes:{alone:alone.at,face:face.at,saddle:saddle.at,rug:rug.at,walk:tripod.at,beside:tripod.at,gate:last.at},rooms:{alone:alone.room,face:face.room,saddle:saddle.room,rug:rug.room,walk:tripod.room,beside:9,gate:last.room}}
 }
 // `horse` is where the middle of him is, `yaw` where he looks, `t` from 0 to 1 in the shot.
@@ -65,12 +74,12 @@ export function lens(q:Set,name:Name,t:number,horse:At,yaw:number,aspect:number)
  const view=(at:At,to:At,tall:number,wide:number,open:number):Eye=>({at,to,fov:angle(tall,wide,gap(at,to),aspect),open})
  // A slow step towards what one looks at, or away from it.
  const step=(at:At,to:At,k:number):At=>[mix(at[0],to[0],k),mix(at[1],to[1],k*.4),mix(at[2],to[2],k)]
- if(name==='alone'){const to=eyeAt(slot,.2,0,2.1);return view(step(at,to,.10*u),to,mix(3.1,2.7,u),slim?2.4:4.4,.008)}
+ if(name==='alone'){const to=eyeAt(slot,.2,0,1.95);return view(step(at,to,.10*u),to,mix(2.7,2.3,u),slim?2.2:4,.008)}
  if(name==='face'){const to=eyeAt(slot,1.52,.05,1.53);return view(step(at,to,.06*u),to,.52,slim?.55:.9,.030)}
  if(name==='saddle'){const to=eyeAt(slot,.35,.35,1.22);return view(step(at,to,.05*u),to,1.42,slim?1.7:2.5,.016)}
  if(name==='rug'){const to=eyeAt(slot,mix(-.05,-.30,u),.2,1.36);return view(step(at,to,.10*u),to,mix(1.22,1.05,u),slim?1.5:1.9,.018)}
  if(name==='walk'){const to=eyeAt(here,.0,.1,1.62);return view(at,to,2.05,slim?2.3:3.6,.014)}
  if(name==='beside'){const e=eyeAt(here,5.6-.5*u,1.5,1.52),to=eyeAt(here,.75,.42,1.50);return view(e,to,.98,slim?1.0:1.7,.024)}
  // They go away from the lens, and it stays where it is.
- const x=q.out.from[0],to:At=[mix(x,horse[0],.3),1.9,62];return view(at,to,3.3,slim?2.6:5.2,.008)
+ const x=q.out.from[0],to:At=[mix(x,horse[0],.3),1.7,60];return view(at,to,2.7,slim?2.4:4.6,.008)
 }
