@@ -109,7 +109,7 @@ X(foldFull,     .11f,  "m",     "full horses fold more over high fences, empty o
 X(foldTime,     .30f,  "s",     "he folds more slowly, so a deep spot is worse") \
 X(foldTimeHind, .30f,  "s",     "the hind legs fold more slowly") \
 X(cup,          .034f, "m",     "a pole stands a harder knock") \
-X(cupFlat,      1.0f,  "share", "at the highest fences the cups are flat and a touch is a rail") \
+X(cupFlat,      .5f,   "share", "at 1.60 m the cups are this much flatter: 17 mm, as deep as a real one") \
 /* Distance */ \
 X(eyeOff,       .012f, "share", "the horse helps more by himself") \
 X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \
