@@ -45,4 +45,11 @@ const known=(q:ReturnType<typeof found>,points:number)=>{for(let i=0;i<20;i++)q.
  }
  const grown=go(false),bad=go(true);ok.ok(grown.more&&grown.n>grown.was,'He pays more than somebody who sees it for the first time');ok.equal(bad.n,Math.round(bad.was*.6/100)*100)
 }
+// --- And somebody has heard of a young one in the field ----------------------------------------------
+{
+ const {hooks}=await import('../../web/yard/hooks'),{buyYoung,sellYoung,sought,shelfOf}=await import('../../web/yard/shelf');Object.assign(hooks,{sought:(c:unknown)=>sought(c as K.Career),sold:(c:unknown,id:number,n:number)=>!sellYoung(c as K.Career,id,n)})
+ const q=found(60000),{c,y,d}=q;for(let i=0;i<30;i++)K.endWeek(c);c.cash=60000;ok.equal(buyYoung(c,2),'');const young=shelfOf(y).young[0];while(y.again?.k!=='young'&&c.season<4){delete y.horses[0].hurt;K.endWeek(c)}
+ const a=y.again!;ok.deepEqual([a.h,a.name],[young.id,young.name]);for(const l of ['en','de'] as const)ok.ok(againText('young',a.name!,'','2',l).includes(young.name));ok.deepEqual(K.checkedState(JSON.parse(JSON.stringify(y))).again,a)
+ const cash=c.cash;ok.ok(d.giveBack().done);ok.equal(c.cash,cash+a.n);ok.equal(shelfOf(y).young.length,0);delete hooks.sought;delete hooks.sold
+}
 console.log('Worth: a groom, half a horse, one that is ready, and the dealer rings')

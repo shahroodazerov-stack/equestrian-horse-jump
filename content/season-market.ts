@@ -34,8 +34,9 @@ export const gap:Record<Quality|'none',Say>={
  none:{en:'Nothing is missing. That is what I would ask about.',de:'Es fehlt nichts. Genau danach würde ich fragen.'}}
 // The dealer rings about a horse that he sold you: it has learned something with you,
 // or what he did not mention has come out.
-export type Again='grown'|'flaw'
-export const againText=(k:Again,horse:string,was:string,now:string,l:Lang=tongue())=>l==='de'?k==='grown'?`Der Händler ruft an. Er hat dir ${horse} für ${was} verkauft und hätte es gern zurück, für ${now}.`:`Der Händler ruft an. Er hat gehört, was mit ${horse} ist, und sagt, er habe es nicht gewusst. Für ${now} nimmt er es zurück. Bezahlt hast du ${was}.`:k==='grown'?`The dealer rings. He sold you ${horse} for ${was} and would like it back, for ${now}.`:`The dealer rings. He has heard about ${horse} and says that he did not know. For ${now} he takes it back. You paid ${was}.`
+// Or a breeder has heard of a young horse in your field.
+export type Again='grown'|'flaw'|'young'
+export const againText=(k:Again,horse:string,was:string,now:string,l:Lang=tongue())=>k==='young'?l==='de'?`Ein Züchter ruft an. Er hat von ${horse} auf deiner Weide gehört und bietet ${now}. Ansehen will er vorher nichts.`:`A breeder rings. He has heard of ${horse} in your field and offers ${now}. He does not need to see anything first.`:l==='de'?k==='grown'?`Der Händler ruft an. Er hat dir ${horse} für ${was} verkauft und hätte es gern zurück, für ${now}.`:`Der Händler ruft an. Er hat gehört, was mit ${horse} ist, und sagt, er habe es nicht gewusst. Für ${now} nimmt er es zurück. Bezahlt hast du ${was}.`:k==='grown'?`The dealer rings. He sold you ${horse} for ${was} and would like it back, for ${now}.`:`The dealer rings. He has heard about ${horse} and says that he did not know. For ${now} he takes it back. You paid ${was}.`
 export const sellerName:Record<Seller,Say>={dealer:{en:'Dealer',de:'Händler'},rider:{en:'Rider',de:'Reiter'},breeder:{en:'Breeder',de:'Züchter'},family:{en:'Family',de:'Familie'}}
 // Why it is for sale. The second list is that of somebody who has no time.
 export const reasons:Record<Seller,{calm:Say[],hurry:Say[]}>={

@@ -77,8 +77,9 @@ export type State={v:1,seed:number,name:string,team:string,rider:number,
  talks?:Talks,
  // You are out yourself, and how many of your horses teach children now.
  hurt?:Off,school?:number,
- // The dealer wants a horse back that he sold you: which, for how much, and why.
- again?:{h:number,n:number,k:Again},
+ // The dealer wants a horse back that he sold you: which, for how much, and why. Or
+ // a breeder asks for a young one of the yard, which has a name and no box.
+ again?:{h:number,n:number,k:Again,name?:string},
  // What the owner, the federation and a firm want this season.
  asks?:Asks,
  memory?:Memory,plan?:Plan,looked?:number[],heard?:string[],deals?:{h:number,price:number,to:Who}[]}
@@ -285,17 +286,19 @@ export function sell(c:Career,id:number){
 }
 // Once for each horse that came from a dealer: when it has learned something with you, or
 // when it is out what he did not say. The offer stands until the market changes.
-function ring(y:State,at:number){
- delete y.again;if(y.horses.length<2)return
- for(const h of y.horses){
+function ring(c:Career){
+ const y=c.state!,at=now(c);delete y.again
+ if(y.horses.length>1)for(const h of y.horses){
   if(h.sold===undefined||h.rang||h.owner||h.hurt||y.half?.h===h.id)continue
   const bad=!!h.flaw?.out&&!h.flaw.known,grown=h.grade>=h.sold+M.again.step&&at-(h.got??0)>=M.again.weeks;if(!bad&&!grown)continue
   h.rang=1;y.again={h:h.id,k:bad?'flaw':'grown',n:whole((bad?h.paid*M.again.flaw:valueOf(h)*M.again.grown)/100)*100};return
  }
+ const q=yard.sought?.(c);if(q&&dice(y.seed,'breeder',c.season,y.week)()<.3)y.again={h:q.id,n:q.n,k:'young',name:q.name}
 }
 // Gives it back to him. false if it is not there any more, or if it is the only one.
 export function giveBack(c:Career){
- const y=c.state!,q=y.again,h=y.horses.find(h=>h.id===q?.h);if(!q||!h||y.horses.length<2||y.visit)return false
+ const y=c.state!,q=y.again;if(q?.k==='young'){if(y.visit)return false;delete y.again;return yard.sold?.(c,q.h,q.n)??false}
+ const h=y.horses.find(h=>h.id===q?.h);if(!q||!h||y.horses.length<2||y.visit)return false
  delete y.again;c.cash+=q.n;tally(y,'horses',q.n);part(y,h,'Sold');return true
 }
 // A horse that belongs to somebody else is not sold. It goes back, and no money moves.
@@ -599,7 +602,7 @@ export function endWeek(c:Career){
  y.invites=y.invites.filter(q=>showOf(c.season,q.show)!.week>y.week)
  if(v){y.past=v;y.visit=undefined;delete y.visit}
  if(y.week>=closing)winter(c)
- else{y.week++;if(y.week%4===0){y.market=market(y,c.season,rankOf(c));delete y.talks;ring(y,now(c))};if(!y.offer)y.offer=offerFor(c)}
+ else{y.week++;if(y.week%4===0){y.market=market(y,c.season,rankOf(c));delete y.talks;ring(c)};if(!y.offer)y.offer=offerFor(c)}
  mend(c);wanted(c)
 }
 // Asks for this season, where somebody has not asked yet. A save from before there
@@ -778,7 +781,7 @@ function must(ok:unknown,why:string):asserts ok{if(!ok)throw Error('Broken caree
 const cleanSheet=(r:Sheet)=>Array.isArray(r)&&r.length>2&&r.length<5&&r.every(n=>num(n,-1,1e5))
 const cleanRows=(rows:Row[])=>Array.isArray(rows)&&rows.length<80&&rows.every(q=>int(q.id)&&text(q.h)&&Array.isArray(q.r)&&q.r.length<5&&q.r.every(cleanSheet))
 export function checkedState(y:State):State{
- must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&(y.table===undefined||y.table===2)&&(y.floor===undefined||num(y.floor,-1e6,0))&&(!y.half||int(y.half.h)&&num(y.half.paid,0)&&(y.half.mine===undefined||y.half.mine===1))&&(y.again===undefined||int(y.again.h)&&num(y.again.n,0)&&(y.again.k==='grown'||y.again.k==='flaw'))&&(y.worn===undefined||Array.isArray(y.worn)&&y.worn.every(n=>int(n)))&&(y.dealer===undefined||y.dealer===1)&&(y.talks===undefined||checkedTalks(y.talks))&&(y.hurt===undefined||checkedOff(y.hurt))&&(y.school===undefined||int(y.school,0,M.school.most))&&(y.paid===undefined||Array.isArray(y.paid)&&y.paid.every(q=>lines.includes(q.what)&&num(q.sum)&&(q.h===undefined||int(q.h))))&&int(y.week,opening,closing),'rider')
+ must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&(y.table===undefined||y.table===2)&&(y.floor===undefined||num(y.floor,-1e6,0))&&(!y.half||int(y.half.h)&&num(y.half.paid,0)&&(y.half.mine===undefined||y.half.mine===1))&&(y.again===undefined||int(y.again.h)&&num(y.again.n,0)&&['grown','flaw','young'].includes(y.again.k)&&(y.again.name===undefined||text(y.again.name)))&&(y.worn===undefined||Array.isArray(y.worn)&&y.worn.every(n=>int(n)))&&(y.dealer===undefined||y.dealer===1)&&(y.talks===undefined||checkedTalks(y.talks))&&(y.hurt===undefined||checkedOff(y.hurt))&&(y.school===undefined||int(y.school,0,M.school.most))&&(y.paid===undefined||Array.isArray(y.paid)&&y.paid.every(q=>lines.includes(q.what)&&num(q.sum)&&(q.h===undefined||int(q.h))))&&int(y.week,opening,closing),'rider')
  const horse=(h:Horse)=>int(h.id,-9)&&text(h.name,40)&&int(h.look,0,5)&&int(h.sex,0,2)&&int(h.age,4,25)&&int(h.grade,100,165)&&int(h.scope,100,165)&&int(h.good,0,9)&&num(h.fresh,0,100)&&num(h.fit,0,100)&&int(h.plan,0,2)&&num(h.paid,0)&&text(h.form)&&int(h.rides)&&int(h.wins)&&int(h.clear)&&num(h.won)&&(h.owner===undefined||cast.includes(h.owner))&&(h.cut===undefined||num(h.cut,0,1))&&(h.by===undefined||checkedOffer(h.by))&&(h.flaw===undefined||checkedFlaw(h.flaw))&&(h.sold===undefined||int(h.sold,100,165))&&(h.got===undefined||int(h.got))&&(h.rang===undefined||h.rang===1)&&(h.hurt===undefined||checkedHurt(h.hurt))&&(h.shaken===undefined||h.shaken===1)&&(h.lent===undefined||h.lent===1)
  must(Array.isArray(y.horses)&&y.horses.length>0&&y.horses.length<=7&&y.horses.every(horse)&&Array.isArray(y.market)&&y.market.every(horse)&&int(y.nextHorse),'horses')
  must(y.world&&Array.isArray(y.world.riders)&&y.world.riders.length>100&&y.world.riders.length<600&&y.world.riders.every(q=>int(q.id,1)&&text(q.n)&&nations[q.t]&&num(q.s,0,100)&&Array.isArray(q.h)&&q.h.length&&q.h.every(h=>text(h[0])&&num(h[1])&&num(h[2]))&&Array.isArray(q.p)&&q.p.every(p=>int(p))),'world list')

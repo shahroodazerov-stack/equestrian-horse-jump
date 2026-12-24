@@ -39,6 +39,7 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 - **Half of a horse** (`K.halfOf`, `desk.share`): from €60,000 on and for a rider among the first 120. Half of the price, half of the prizes and of a sale, and the other half for the same money whenever you have it (`K.ways`, `rest`). Decided: no public price for such a share was found.
 - **A horse that is ready for 1.60 m today**, eleven or twelve years old, in three markets of five for the first seventy of the world. It costs what `valueOf` says, €350,000 to €700,000. Decided: a search for asking prices at that height found none that a seller had published.
 - **The dealer rings** (`y.again`, `desk.giveBack`) once about each horse that he sold you: when it jumps ten centimetres more than then and twenty weeks have gone by, for 95 % of what it is worth where others pay 82, or for 60 % of the price when something has come out that he had not said.
+- **A breeder asks for a young horse** in your field (`y.again` with `k:"young"`, the same button): a year old at least and with a name, for its full value, where the yard's own sale brings 85 %. It comes in about three markets of ten and changes whether you wait for it to be four.
 
 Three careers of a strong rider at 100, the account in thousands at the end of years one to five: before 22, 46, 123, 272, 286, now 23, 43, 96, 146, 179. The fair one ends its fifth year with 62. The strong rider still wins 18 to 22 classes a year. (`npx tsx tools/career/money.ts sum 5 4,7,9 100`)
 
