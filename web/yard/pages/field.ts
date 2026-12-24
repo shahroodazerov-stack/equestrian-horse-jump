@@ -4,7 +4,7 @@
 import './field.css'
 import {tr} from '../../../content/text'
 import {reason} from '../../../content/yard/breeding'
-import {calls,done,empty,groups,last,manners,move,offers,short,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
+import {calls,done,empty,groups,last,manners,move,offers,short,sorts,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
 import {answer,on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
 import {page} from '../../app/flow'
