@@ -29,7 +29,8 @@ const plans:Plan[]=[
  {of:4,counts:i=>i>1,check:j=>j.index>1&&(j.impulsion??1)<enough.power?{say:powerless(),why:'impulsion'}:undefined},
  {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.72?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
  {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
- {of:4,check:j=>{const why=j.fold===undefined?'none':j.fold<-enough.fold?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
+ // Over a small fence the horse carries along who does nothing. Here he is asked to go himself.
+ {of:4,check:(j,l)=>{const why=j.fold===undefined?'none':j.fold<-enough.fold||!l.went?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
  {of:2,counts:i=>i===3||i===5,first:i=>i===3||i===5?i-1:i,check:j=>empty(j,[2,4])},
  {of:7,check:j=>empty(j,[2,3,5,7])}
 ]
@@ -57,6 +58,7 @@ export class Lesson{
  private eye=new Eye()
  lean=0;leant=0                     // how much he leant on the hand since the last landing
  private beats=0;private last=9;private struck=0;private missed=0;private took=0;private gave=9;private tick=0
+ went=false                 // his weight went forward as the horse left the ground
  ridden=0                   // and between the last landing and the last take-off
  met=new Set<number>()      // what is done of the goal
  mistakes:{tick:number,why:Reason,said:string}[]=[]
@@ -96,7 +98,8 @@ export class Lesson{
   const leg=s[St.Leg];this.last+=dt;this.missed=Math.max(0,this.missed-dt);this.gave+=dt
   if(leg>.9&&this.struck<=.9){const met=s[St.Beat]>.5;this.last=0;if(met){this.beats++;this.missed=0}else this.missed=1.8;if(this.number===0&&this.beats>=enough.beats)this.met.add(-4)}
   this.struck=leg
-  const held=(this.run.rec.steps.at(-1)?.input[3]??0)>.3
+  const input=this.run.rec.steps.at(-1)?.input,held=(input?.[3]??0)>.3
+  if(s[19]>=0&&s[19]<.35&&(input?.[4]??0)>.3)this.went=true
   if(held){this.took+=dt;this.gave=9}else if(this.took){this.gave=this.took>.12?0:9;this.took=0}
   this.lean=Math.max(this.lean,s[St.Against])
  }
@@ -107,7 +110,7 @@ export class Lesson{
   // One stride after the landing the horse has told how it was.
   if(e.type===Happens.Landing){this.count=0;this.landing=this.t;this.due={at:s[0]+130,lift:liftOf(this.run.rec.events,e)}}
   if(e.type===Happens.Jumped&&this.due)this.due.at=s[0]+1
-  if(e.type===Happens.TakeOff){this.ridden=this.count;this.leant=this.lean;this.lean=0}
+  if(e.type===Happens.TakeOff){this.went=false;this.ridden=this.count;this.leant=this.lean;this.lean=0}
   if(e.type===Happens.Refusal)this.due={at:s[0]+4,stop:e}
  }
  // After every step or every picture, when the simulation stands still. True

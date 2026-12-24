@@ -76,7 +76,7 @@ export class Beginner{
   if(own&&s[5]<3){if(clock<=this.legging&&clock>this.knock){this.knock=clock+this.within(.38,.6);this.tap('jump',this.within(.1,.2))}return}
   if(clock>this.legging||s[19]>=0||s[5]<3)return
   const to=own?((1.5+.17*rate-s[7]%1)%1)/rate:(1-s[7]%1)/rate
-  if(to>.45)this.aimed=false
+  if(to>(own?.75/rate:.45))this.aimed=false
   if(this.aimed)return
   if(!this.plan)this.plan=.17+this.within(-1,1)*Math.max(.09,.24-.02*this.legs)*this.steady
   if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap('jump',own?/longer, in every/.test(h?.text??'')?this.within(.2,.32):this.within(.1,.2):.09);if(h&&clock>=h.at&&/\{collect\} and give, in every stride/.test(h.text))this.hold('collect',clock+this.within(.2,.3))}

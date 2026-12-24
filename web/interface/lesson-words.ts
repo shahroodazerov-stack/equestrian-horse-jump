@@ -63,7 +63,7 @@ export const lines:((v:View)=>Line)[]=[
   // A hand in every stride keeps him short, and the leg with it keeps him cantering. One that
   // stays closed he leans on.
   if(pair===2)return inside||v.strides<7?{stay:v.against>.3?tr`Let go, he leans. Then {collect} and give.`:tr`{collect} and give, in every stride. {jump} with it.`}:tr`The same distance again. Now seven short strides.`
-  return !inside&&v.landed<2.6?tr`And once more. Now five long ones.`:!inside&&v.landed<6?tr`Longer reins, {reinOut} twice.`:{stay:tr`{jump} longer, in every stride.`}
+  return !inside&&v.landed<2.6?tr`And once more. Now five long ones.`:!inside&&v.landed<6?tr`Longer reins, {reinOut} twice.`:v.missed&&!inside?between_():{stay:tr`{jump} longer, in every stride.`}
  },
  // Go with him
  v=>{
