@@ -19,6 +19,8 @@
   linear-gradient(0deg,rgb(var(--night)/.95) 0,rgb(var(--night)/.84) 14vh,rgb(var(--night)/.56) 28vh,rgb(var(--night)/0) 46vh)}
 /* Where numbers stand over the whole width the right half of the picture stays clear. */
 .campaign:is(.honours,.year).panel:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.56) 22vh,rgb(var(--night)/.2) 42vh,rgb(var(--night)/0) 50vh),linear-gradient(0deg,rgb(var(--night)/.96) 0,rgb(var(--night)/.84) 20vh,rgb(var(--night)/.5) 38vh,rgb(var(--night)/0) 56vh),linear-gradient(90deg,rgb(var(--night)/.6) 0,rgb(var(--night)/.4) 34vw,rgb(var(--night)/0) 66vw)}
+/* Under the plan of a course the shade is wide: the line lies on it, not on the horse. */
+.campaign.plotted.panel:before{background:linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.5) 12vh,rgb(var(--night)/0) 24vh),linear-gradient(90deg,rgb(var(--night)/.88) 0,rgb(var(--night)/.8) 50vw,rgb(var(--night)/.74))}
 /* A picture that has been moved on goes into black before its mirrored part shows. */
 .campaign .ground[aria-hidden]{-webkit-mask-image:linear-gradient(90deg,#000 0,#0009 calc(var(--by)*.4),#0000 calc(var(--by)*.9));mask-image:linear-gradient(90deg,#000 0,#0009 calc(var(--by)*.4),#0000 calc(var(--by)*.9))}
 /* The name of the page, and beneath it what it is about. */

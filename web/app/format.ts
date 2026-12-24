@@ -30,7 +30,6 @@ const flag=(on:boolean)=>on?'checked':''
 export const title=(c:Course)=>c.mode===2?tr`Cross-country`:c.mode===1?tr`Dressage`:tr`Show jumping`
 const counted=(c:Course)=>{const n=c.g.filter(g=>g.k&&!g.alt).length;return c.mode===2?tr`${n} fences`:c.id==='intro'?tr`${n} effort`:tr`${n} efforts`}
 export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' · 20 × 60 m':counted(c)+' · '+thousands(c.len)+' m · '+allowed(c)
-export const guideCanvas=`<canvas class="minimap" id="course" width="972" height="1140" aria-label="${tr`Plan of the course`}"></canvas>`
 const ruleset:Record<string,[string,string][]>={
  'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each 4 s over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
  'Dressage marks':[[tr`Line`,'30%'],[tr`Rhythm`,'25%'],[tr`Execution`,'20%'],[tr`Balance`,'15%'],[tr`Transitions`,'10%'],[tr`Missed movement`,'0']],

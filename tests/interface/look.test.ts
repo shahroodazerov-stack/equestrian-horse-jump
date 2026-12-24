@@ -43,7 +43,7 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/style.css','url(/film/','The first picture of the film: the game opens on it']
 ]
 // What a sheet still has wrong, while somebody is at work on it. It may only fall.
-const open:Record<string,number>={'web/career.css':1,'web/yard/pages/stud.css':4,'web/yard/pages/week.css':2,'web/yard/pages/wait.css':46,'web/yard/pages/hand.css':4,'web/yard/pages/lane.css':3,'web/yard/pages/letter.css':31}
+const open:Record<string,number>={'web/yard/pages/stud.css':4,'web/yard/pages/week.css':2,'web/yard/pages/wait.css':46,'web/yard/pages/hand.css':4,'web/yard/pages/lane.css':3,'web/yard/pages/letter.css':31}
 // Colours: black, white and grey, the red of the right flag, and what the sport
 // has: the line that was ridden, slow and fast, and green for a lead.
 const table=new Set(['111315','0b0c0d','ffffff','000000','b9bdc2','54595f','c8102e','1f7a45','2f7fb8','1f6396','d96a14','b04f05'])

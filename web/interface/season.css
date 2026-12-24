@@ -427,3 +427,6 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
  .campaign.podium_ .top .wonribbon{height:4.4rem}.campaign.podium_ .tell{margin-bottom:.4rem}
  .campaign.winter_ .tell.says{font-size:1.5rem}.campaign.winter_ .tell{margin-bottom:.2rem}
 }
+/* Five choices and the way back in one row: the small ones move closer. */
+.campaign .bar .actions:has(>:nth-child(5)){gap:0 .1rem}
+.campaign .bar .actions:has(>:nth-child(5)) .secondary{padding-inline:.62rem;font-size:.98rem}

@@ -35,10 +35,12 @@
 .five.placed .no u+u{visibility:visible}
 .five .flag{display:grid}
 .five img{width:1.62rem;height:1.08rem;object-fit:cover}
-/* A long name breaks at a word: what has no room falls into a second line, and only the
-   first is seen. The name of the rider is never cut. */
+/* The name of the rider is never cut. A long name of a horse is set narrower, and where
+   even that has no room it falls into a second line as a whole and is not seen. */
 .five b{font-weight:680;height:1.3em;line-height:1.3;overflow:hidden;white-space:normal}
 .five small{margin-left:.7em;font-size:.82em;font-weight:500;font-stretch:72%;color:var(--soft)}
+.five small.long{font-stretch:62%;font-size:.76em;margin-left:.6em}
+.five small{display:inline-block;white-space:nowrap}
 .five .mine small{color:#54595f}
 .five :is(.n,.t,.g){text-align:right;font-weight:700;white-space:nowrap}
 .five .g{font-weight:600}
