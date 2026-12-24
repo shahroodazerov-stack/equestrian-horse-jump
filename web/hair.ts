@@ -9,6 +9,7 @@ import type {Horse} from '../content/wardrobe'
 import {patchwork,patchesOf} from './hide'
 import {fur} from './horse/coat-fur'
 import {bodyOf} from './horse/build'
+import {marksFor} from './horse/marks'
 import {maneStrands} from './horse/mane-strands'
 
 type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'hogged'
@@ -212,7 +213,8 @@ export function strandDepth(strand:Strand){
 // Single hairs: feelers, and what escapes from a plait. From the rail each is
 // far finer than a pixel. It is drawn a pixel wide, covers only its true
 // share of it and goes before that share is too small to see.
-export function single(color:T.ColorRepresentation){
+// kept: how much of their length is left by the scissors.
+export function single(color:T.ColorRepresentation,kept=1){
  const m=new T.MeshStandardMaterial({color,roughness:.5});m.alphaToCoverage=true
  m.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec4 color;varying vec2 share;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -223,9 +225,9 @@ export function single(color:T.ColorRepresentation){
    }`).replace('#include <project_vertex>',`#include <project_vertex>
    if(share.x<.04)gl_Position=vec4(0.,0.,-2.,1.);`)
   // A hair is no mirror at a flat angle: with the sun beside it, it stood there as a white dot.
-  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularColor*=.5;material.specularF90*=.12;')
+  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>',(kept<1?`if(share.y>${kept.toFixed(3)})discard;`:'')+'diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularColor*=.5;material.specularF90*=.12;')
  }
- m.customProgramCacheKey=()=>'single-hair-2'
+ m.customProgramCacheKey=()=>'single-hair-2'+(kept<1?kept.toFixed(3):'')
  return m
 }
 export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean,low=true){
@@ -241,7 +243,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   m.castShadow=m.receiveShadow=true;mane.add(m)
   return m
  }
- const fine=add('whiskers',single(pale?0xa89f95:0x3d3029));if(fine)fine.castShadow=false
+ const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,own.feelers));if(fine)fine.castShadow=false
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet)
@@ -255,7 +257,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
    // The mane of a coloured horse is white where it grows from white skin.
    if(patches.length&&kind!==1&&!patches.some(q=>Math.hypot(x-q.x,y-q.y,z-q.z)<q.w)){const t=.75+.35*r();return [bare.clone().multiplyScalar(t*.8),bare.clone().multiplyScalar(t)]}
    const a=palette[i%palette.length].clone().lerp(dye,.35).lerp(streak,.22*r()**2).multiplyScalar((.62+.36*r())*(brush?1.7:1))
-   return [a,a.clone().lerp(new T.Color(tip),(pale?.35:.22)*(.5+r()))]
+   return [a,a.clone().lerp(new T.Color(tip),Math.min(1,(pale?.35:.22)*(.5+r())*(1+1.5*own.bleach)))]
   // Nobody pulls the mane of a heavy horse with hair on its heels as short.
   }},long||brush?1:1+1.1*bodyOf(horse.skeleton).feather)
   return {mane,plaited,set:(t:number,speed:number,sweep:number,_touch:number)=>hairy.set(t,speed,sweep)}

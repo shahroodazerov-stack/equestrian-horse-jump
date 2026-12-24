@@ -12,6 +12,7 @@ import {economy} from '../lite'
 import {clip,rand} from '../mesh'
 import {fit as standing} from '../fit'
 import {bodyOf,fitOf} from './build'
+import {marksFor,none,type Marks} from './marks'
 
 export type ManeStyle='pulled'|'long'|'hogged'
 const g0=9.81,STEP=1/120
@@ -35,8 +36,8 @@ type Rest={
  pace:number                                              // locks for each metre of the crest
 }
 const rests=new WeakMap<T.BufferGeometry,Map<string,Rest>>()
-function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Rest{
- const g=horse.geometry,key=style+front+grown.toFixed(2),known=rests.get(g)??new Map<string,Rest>();rests.set(g,known)
+function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number,{other,brow:lock}:Marks=none):Rest{
+ const g=horse.geometry,key=style+front+grown.toFixed(2)+other.join()+lock.join(),known=rests.get(g)??new Map<string,Rest>();rests.set(g,known)
  const found=known.get(key);if(found)return found
  const {n,crest,brow,stray,long,front:fringe,broad}=styles[style],own=bodyOf(horse.skeleton),fit=fitOf(own)
  const P=g.attributes.position,N=g.attributes.normal,J=g.attributes.skinIndex,W=g.attributes.skinWeight,first=g.attributes.rest??P
@@ -67,16 +68,19 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
  o.pace=crest/Math.hypot(a1-a0,top(a1)-top(a0))
  const p=new T.Vector3(),q=new T.Vector3(),d=new T.Vector3(),nor=new T.Vector3(),way=new T.Vector3(),down=new T.Vector3()
  for(let i=0;i<rows;i++){
-  const kind=i<crest?style==='hogged'?3:0:front&&i<crest+brow?1:2,at=kind===2?r():(i+.2+.6*r())/crest,layer=r(),x=a0+(a1-a0)*at
+  const stands=i<crest?style==='hogged'?3:0:front&&i<crest+brow?1:2,at=stands===2?r():(i+.2+.6*r())/crest,
+   // Combed to the right, but here and there a hand's breadth has always fallen to the left.
+   kind=stands===0&&other.some(([a,b])=>at>a&&at<b)?4:stands,left=kind===4?-1:1,layer=r(),x=a0+(a1-a0)*at
   let L:number
   if(kind===1){
    const z=(r()+r()-1)*.034;p.set(1.128+(line[14][0]-standing.crest[14][0])+(r()-.5)*.036,line[14][1]+.03,z)
-   d.set(1,.45,z*8+(r()-.5)*.25);way.set(0,0,1);down.set(.42,-1,z*4+.06+(r()-.5)*.30)
-   L=fringe[0]+(fringe[1]-fringe[0])*r()
+   d.set(1,.45,z*8+(r()-.5)*.25);way.set(0,0,1);down.set(.42,-1,z*4+.06+(r()-.5)*.30+.55*lock[0])
+   // Never cut level: long in the middle, and thin at the sides.
+   L=(fringe[0]+(fringe[1]-fringe[0])*r())*lock[1]*(1-.35*clip(Math.abs(z)/.034))
   }else{
    way.set(.02,top(x+.01)-top(x-.01),0).normalize()
-   p.set(x,top(x)+.012,(r()-.55)*(kind?.022:.018))
-   d.set(0,.55,1+.5*r()).addScaledVector(way,-.32*r());down.set(-.16+(r()-.5)*(style==='long'?.30:.22)+.05*Math.sin(x*37),-1,.05)
+   p.set(x,top(x)+.012,left*(r()-.55)*(kind===2||kind===3?.022:.018))
+   d.set(0,.55,left*(1+.5*r())).addScaledVector(way,-.32*r());down.set(-.16+(r()-.5)*(style==='long'?.30:.22)+.05*Math.sin(x*37),-1,.05)
    // Shorter towards both ends, and never cut level.
    const e=Math.sin(Math.PI*clip(.04+.92*at))**.45
    L=(long[0]+(long[1]-long[0])*r()**1.2)*(.66+.34*e)*(r()<.16?.72:1)*grown
@@ -99,7 +103,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
    const v=near(p.x,p.y,p.z);q.fromBufferAttribute(P,v);nor.fromBufferAttribute(N,v)
    // Over the brow band and the strap below it.
    const want=flat*clip(.25+f*3)+(kind===1&&f>.25?.006:0),over=nor.dot(p)-nor.dot(q)
-   if(j&&kind<2&&(over<want||f>.3&&over>want*1.6+.002)){p.addScaledVector(nor,(over<want?want-over:(want*1.6+.002-over)*.6));}
+   if(j&&(kind<2||kind===4)&&(over<want||f>.3&&over>want*1.6+.002)){p.addScaledVector(nor,(over<want?want-over:(want*1.6+.002-over)*.6));}
    const k=i*(n+1)+j
    p.toArray(o.at,3*k);q.toArray(o.skin,3*k);nor.toArray(o.out,3*k)
    for(let c=0;c<4;c++){o.bones[4*k+c]=J.getComponent(v,c);o.share[4*k+c]=W.getComponent(v,c)}
@@ -113,7 +117,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
  known.set(key,o);return o
 }
 export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyle,front:boolean,dyes:{at:(i:number,kind:number,x:number,y:number,z:number,r:()=>number)=>[T.Color,T.Color]},grown=1){
- const {most,scale,stiff,drag:blown,damp}=styles[style],o=lay(horse,style,front,grown),{rows,n,crest}=o,knots=rows*(n+1)
+ const {most,scale,stiff,drag:blown,damp}=styles[style],o=lay(horse,style,front,grown,marksFor(bodyOf(horse.skeleton))),{rows,n,crest}=o,knots=rows*(n+1)
  const wide=2*(n+1),data=new Float32Array(4*wide*rows),curves=new T.DataTexture(data,wide,rows,T.RGBAFormat,T.FloatType);curves.name='Mane curves'
  const eye={value:new T.Vector4()},r=rand(2203)
  // Colours by lock, the same for the ribbon and its strands.
@@ -204,7 +208,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    // The air breaks up behind the ears and the rider's hands: locks side by side lift
    // together, a little later towards the withers.
    const a=t*8.6-moment,flap=Math.sin(a)+.5*Math.sin(1.83*a+moment*3)
-   const ax=-speed*(1+.16*flap)-.5*calm,ay=speed*(.10+.17*Math.sin(.83*a+1))+.18*calm,az=.75*calm*Math.sin(t*1.3+moment*.4)+speed*(kind===1?0:.07)+speed*.10*Math.sin(1.21*a+2)+sweep*speed*.12
+   const ax=-speed*(1+.16*flap)-.5*calm,ay=speed*(.10+.17*Math.sin(.83*a+1))+.18*calm,az=.75*calm*Math.sin(t*1.3+moment*.4)+speed*(kind===1?0:kind===4?-.07:.07)+speed*.10*Math.sin(1.21*a+2)+sweep*speed*.12
    let k=3*row
    for(let c=0;c<3;c++){p[k+c]=was[k+c]+(aim[k+c]-was[k+c])*u;v[k+c]=0}
    for(let j=1;j<=n;j++){
@@ -232,14 +236,15 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
     // What is pushed out of it must also keep its length, so a few times in turn.
     let touch=false
     for(let c=0;c<4;c++){
-     let s=k,left=1
-     if(kind===0){
-      const to=Math.max(0,Math.min(crest-1,Math.round(i+(x-aim[k])*o.pace*.85)))*(n+1),top=3*to
+     let s=k,left=1,mid_=0
+     if(kind===0||kind===4){
+      const beside=Math.max(0,Math.min(crest-1,Math.round(i+(x-aim[k])*o.pace*.85))),to=beside*(n+1),top=skin[3*to+2]-S[3*to+2]  // the middle of the neck here
       let m=j;while(m>0&&skin[3*(to+m)+1]<y-.004)m--
       s=3*(to+m)
       // Thrown over the crest it lies on the other side, which is the same seen in a mirror.
-      if(m&&z<skin[top+2]-.004)left=-1
-      const over=(x-skin[s])*out[s]+(y-skin[s+1])*out[s+1]+(left>0?z-skin[s+2]:2*skin[top+2]-z-skin[s+2])*out[s+2]-o.room[row+j]
+      // The skin that is known there is the left one where the locks beside it fall to the left.
+      if(m)left=o.own[4*beside+3]===4?z>top+.004?-1:1:z<top-.004?-1:1;mid_=top
+      const over=(x-skin[s])*out[s]+(y-skin[s+1])*out[s+1]+(left>0?z-skin[s+2]:2*mid_-z-skin[s+2])*out[s+2]-o.room[row+j]
       if(over>-1e-4)break
       x-=over*out[s];y-=over*out[s+1];z-=over*out[s+2]*left
       const into=(vx-ox)*out[s]+(vy-oy)*out[s+1]+(vz-oz)*out[s+2]*left;if(into<0){vx-=into*out[s];vy-=into*out[s+1];vz-=into*out[s+2]*left}

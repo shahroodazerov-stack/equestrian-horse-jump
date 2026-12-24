@@ -10,7 +10,9 @@ import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
 import {swell} from './horse/flex'
-import {workOf} from './hide'
+import {filmOf,workOf} from './hide'
+import {dirty} from './horse/soil'
+import {askew,worked,wornPars} from './horse/worn'
 
 type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'|'braid'|'gem'|'wrap'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
@@ -20,7 +22,7 @@ export function loadTack(){
   scene.traverse(o=>{
    if(!(o instanceof T.Mesh))return
    const {part,base}=o.geometry.userData as {part:Part,base:number}
-   parts.set(part,{geometry:o.geometry,base})
+   parts.set(part,{geometry:part==='leather'?askew(o.geometry):o.geometry,base})
   })
  })
 }
@@ -54,6 +56,12 @@ function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean){
  const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-skin'+(built?'-built':''),place=built?'rest':'position'
  m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.uniforms.muscleWork={value:work};shader.vertexShader=(built?'attribute vec3 rest;':'')+swell+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n swell(${place},vec3(0.));transformed+=flexMove;`)}
  m.customProgramCacheKey=()=>key
+ return m
+}
+// On a bent body the place on the standing horse comes with the geometry.
+function withRest(m:T.Material){
+ const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-rest'
+ m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.vertexShader='attribute vec3 rest;\n'+shader.vertexShader};m.customProgramCacheKey=()=>key
  return m
 }
 // Sewn leather. The first colour channel is the distance to the cut edge.
@@ -209,11 +217,13 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
  const worn=['','halter',...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[o.boots],o.browband]
+ // How well powder clings to each.
+ const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
-  const stuff=make[part](),m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(horse.material as T.Material),!!horse.geometry.attributes.rest):stuff)
+  const skin=horse.material as T.Material,film=filmOf(skin),built=!!horse.geometry.attributes.rest,plain=make[part](),stuff=film&&clings[part]!==undefined?dirty(plain as T.MeshStandardMaterial,film.dirt,built?'rest':'position',clings[part]!,!k.low&&worked[part]?{pars:wornPars,body:worked[part]!,uniforms:{wornHair:{value:film.hair},wornWork:{value:film.motion}}}:undefined):plain,m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(skin),built):built?withRest(stuff):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true
   root.add(m)
