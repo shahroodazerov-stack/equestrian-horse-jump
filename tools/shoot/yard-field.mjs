@@ -20,7 +20,7 @@ try{
  const shots=[]
  for(const v of views){
   const f=Object.fromEntries(v.split(':').map(q=>q.split('=')))
-  const {shots:s,...info}=await p.evaluate(a=>window.shoot(...a),[f,Number(f.strip??1),Number(f.span??4),Number(process.env.FRAMES||3)]);shots.push(...s);console.log(v,JSON.stringify(info))
+  const {shots:s,...info}=await p.evaluate(a=>window.shoot(...a),[f,Number(f.strip??1),Number(f.span??4),Number(process.env.FRAMES||3)]);shots.push(...s);if(views.length>1)s.forEach((q,i)=>writeFileSync(out.replace(/\.png$/,`-${views.indexOf(v)+1}${s.length>1?'-'+(i+1):''}.png`),Buffer.from(q,'base64')));console.log(v,JSON.stringify(info))
  }
  const n=Number(cols),sheet=await browser.newPage({viewport:{width:W*Math.min(n,shots.length),height:H*Math.ceil(shots.length/n)}})
  await sheet.setContent('<body style="margin:0;display:flex;flex-wrap:wrap">'+shots.map(s=>`<img style="display:block;width:${W}px;height:${H}px" src="data:image/png;base64,${s}">`).join(''))

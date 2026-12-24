@@ -55,7 +55,8 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   const set=(m:readonly [number,number,number])=>{speed=m[0];turn=m[1];return m[2]},onto=(h:number,rate=1.6)=>{const e=wrap(h-r.heading);turn=e*rate;return abs(e)},on=s.doing
   if(on==='graze'){
    // Two or three mouthfuls in one place, a step, and on.
-   s.next-=dt;if(s.next<0){s.next=2.6+4.6*q();s.step=.42+.30*q();s.side=q()<.5?1:-1;s.hope=(q()-.5)*.5}
+   s.next-=dt;if(s.next<0&&w.others().some(o=>o.g.dam===g.id&&o.s.doing==='drink'))s.next=.8      // she stands still while the foal drinks
+   if(s.next<0){s.next=2.6+4.6*q();s.step=.42+.30*q();s.side=q()<.5?1:-1;s.hope=(q()-.5)*.5}
    if(s.step>0){speed=.42*k;turn=s.hope*.35;s.step-=r.speed*dt;if(s.step<=0)s.step=0}
    // A horse with the rain in its face turns round.
    if(w.wet>.3&&r.speed===0){const e=wrap(w.wind-r.heading);if(abs(e)>.5&&q()<dt*.5)s.step=.7;if(s.step>0)turn=clip(e,-.6,.6)}
@@ -90,7 +91,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
    up=.05+.10*sin(t);if(eye){look=eye;heed=.55}if(far<.12&&abs(turn)<.7){go('hand',7+5*trusts(g));tell('greets');w.hears('nicker',.35,nose)}
    if(s.t>40)go('graze',12)
   }else if(on==='hand'){if(hand){onto(atan2(-(hand.z-r.z),hand.x-r.x),1.1);reach=hand.clone().add(V(0,.018+.012*sin(t*3.1),0));near=.98*ease(s.t/1.4)*(1-ease((s.t-s.long+1.2)/1.2));lip=.75;chew=.25*ease((s.t-2)/2);if(eye){look=eye;heed=.5}up=-.05;flare=.4*(1-ease((s.t-1.5)/1.5))}if(s.t>s.long){hand=undefined;elsewhere(4,5);go('walk')}}
-  else if(on==='follow'){const m=dam();if(!m){go('graze',9)}else{const o=m.run.state;if(s.t<dt*1.5){const c=(b:number)=>V(o.x+b*sin(o.heading),0,o.z+b*cos(o.heading));s.hand=free(c(1.25),2,m)||!free(c(-1.25),2,m)?1.25:-1.25}const side=s.hand;s.goal.set(o.x-.55*cos(o.heading)+side*sin(o.heading),0,o.z+.55*sin(o.heading)+side*cos(o.heading));const far=hypot(s.goal.x-r.x,s.goal.z-r.z);set(towards(s.goal,far>5?4.4*Math.sqrt(k):far>2?2.6*Math.sqrt(k):max(o.speed*1.05,.9),.25));up=.35;flag=clip(far/6);if(far<.35&&o.speed<.05){onto(o.heading,1.2);if(s.t>1.5)decide()}}}
+  else if(on==='follow'){const m=dam();if(!m){go('graze',9)}else{const o=m.run.state;if(s.t<dt*1.5){const c=(b:number)=>V(o.x+b*sin(o.heading),0,o.z+b*cos(o.heading));s.hand=free(c(1.25),2,m)||!free(c(-1.25),2,m)?1.25:-1.25}const side=s.hand;s.goal.set(o.x-.55*cos(o.heading)+side*sin(o.heading),0,o.z+.55*sin(o.heading)+side*cos(o.heading));const far=hypot(s.goal.x-r.x,s.goal.z-r.z);set(towards(s.goal,w.still?1.5:far>5?4.4*Math.sqrt(k):far>2?2.6*Math.sqrt(k):max(o.speed*1.05,.9),.25));up=.35;flag=clip(far/6);if(far<.35&&o.speed<.05){onto(o.heading,1.2);if(s.t>1.5)decide()}}}
   else if(on==='drink'){
    // Under her flank, tail going, a push now and then so that more comes.
    const m=dam();if(!m||m.run.state.speed>.25)go('follow');else{
@@ -113,6 +114,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   // The rails: whoever comes near them turns back into the field, in good time.
   if(speed>0&&on!=='hand'){const p=ahead((1.5+.3*r.speed*r.speed)*k),b=w.box,m=on==='graze'?1.2:foal?1:1.7;if(p.x<b.x0+m||p.x>b.x1-m||p.z<b.z0+m||p.z>b.z1-m){if(on==='graze'){s.step=speed=0;elsewhere(6);go('walk')}const e=wrap(atan2(r.z+18,-r.x)-r.heading);turn=clip(e*2,-1.5,1.5);speed=min(speed,mix(3,.5,clip(abs(e)/1.6)))}}
   // A foal that has lost its mother from its side runs after her.
+  if(on==='orbit'){const m=dam();if(!m||hypot(m.run.state.x-r.x,m.run.state.z-r.z)>s.r+5)go('follow')}
   if(foal&&(on==='graze'||on==='stand')){const m=dam();if(m&&hypot(m.run.state.x-r.x,m.run.state.z-r.z)>6.5)go('follow')}
   // --- one kick for joy, in the middle of the canter
   if(s.buck>=0){s.buck+=dt;if(s.buck>.92)s.buck=-1;speed=min(speed,r.speed)*.985}
