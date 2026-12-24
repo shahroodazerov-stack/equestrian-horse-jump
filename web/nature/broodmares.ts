@@ -45,10 +45,10 @@ type Role='graze'|'watch'|'lie'|'trot'
 type One={x:number,z:number,turn:number,foal:boolean,role:Role,coat:number,seed:number,size:number,shy:number,lift:number,side:number,herd:number}
 // Who stands where: metres along the fence and away from it, and which way it faces.
 const cast:readonly (readonly [along:number,off:number,turn:number,role:Role,foal:0|1,coat:number])[][]=[
- [[0,0,.5,'watch',0,0],[-1.2,1.7,.9,'watch',1,0],[6.8,3.5,2.7,'graze',0,2]],
- [[0,0,.12,'trot',0,1],[-1.5,1.5,.12,'trot',1,1]],
+ [[0,0,.5,'watch',0,0],[1.5,-1.7,.9,'watch',1,0],[6.8,3.5,2.7,'graze',0,2]],
+ [[0,0,.12,'trot',0,1],[-1.3,-1.5,.12,'trot',1,1]],
  [[0,0,-2.5,'graze',0,4],[2.9,-1.2,-1.3,'lie',1,4],[-6.2,2.5,.4,'graze',0,3],[-1.8,6.8,2.2,'watch',0,1]],
- [[0,0,2.9,'graze',0,0],[-2.6,1.5,2.0,'lie',1,0],[5.2,4.2,-.4,'watch',0,2]]
+ [[0,0,2.9,'graze',0,0],[-2.6,-1.7,2.0,'lie',1,0],[5.2,4.2,-.4,'watch',0,2]]
 ]
 const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)},wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
 // The two trot for this long, at this speed, and take a moment to start and stop.
@@ -93,7 +93,7 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.8;')
    .replace('#include <aomap_fragment>','{float open_=.42+.58*smoothstep(-.75,.45,fell_.y);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=open_*.7;}')}
  mat.customProgramCacheKey=()=>'mares'
- const shade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});shade.onBeforeCompile=s=>{Object.assign(s.uniforms,uniforms);s.vertexShader=posing+s.vertexShader.replace('#include <begin_vertex>',`vec3 n__;vec3 transformed=posed(n__);${at}`)};shade.customProgramCacheKey=()=>'mares-shade'
+ const shade=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});shade.onBeforeCompile=s=>{Object.assign(s.uniforms,uniforms);s.vertexShader=posing+s.vertexShader.replace('#include <begin_vertex>',`vec3 lay_;vec3 transformed=posed(lay_);${at}`)};shade.customProgramCacheKey=()=>'mares-shade'
  const mesh=(low?[far]:[near,far]).map((from,k)=>{
   const g=new T.BufferGeometry();g.setAttribute('position',from.attributes.position);g.setAttribute('hair',from.attributes.hair);g.setIndex(from.index)
   for(const n of ['row_','part_','coat_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a)}
@@ -102,14 +102,15 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
  const parts=(list:[string,number][])=>{row4.set(0,0,0,0);part4.set(0,0,0,0);list.filter(l=>l[1]>.001).slice(0,4).forEach(([n,w],k)=>{row4.setComponent(k,row[n]);part4.setComponent(k,w)})}
  return {
   meet(s:Float32Array){
-   if(s[0]<tick){for(const o of all)o.lift=o.side=0;began.fill(Infinity)}
-   tick=s[0];rider.set(s[1],0,-s[2]);const dt=was<0||tick<was?0:Math.min(.1,(tick-was)/120);was=tick
-   places.forEach((p,i)=>{if(began[i]===Infinity&&all.some(o=>o.herd===i&&o.role==='trot')&&Math.hypot(p.x-s[1],p.v-s[2])<spree.near)began[i]=tick})
+   if(s[0]<tick){for(const o of all)o.lift=o.side=0;began.fill(Infinity);was=-1}
+   tick=s[0];rider.set(s[1],0,-s[2]);const gone=(tick-was)/120,cut=was<0||gone>1,dt=gone<0?0:Math.min(.1,gone);was=tick
+   places.forEach((p,i)=>{if(began[i]===Infinity&&all.some(o=>o.herd===i&&o.role==='trot')&&Math.hypot(p.x-s[1],p.v-s[2])<spree.near)began[i]=cut?tick-300:tick})
+   // Whoever joins in the middle of a ride finds them as they would be by now.
    for(const o of all){
     const dx=rider.x-o.x,dz=rider.z-o.z,d=Math.hypot(dx,dz),cs=Math.cos(o.turn),sn=Math.sin(o.turn),want=d<o.shy?1:0
     // The head comes up quickly and goes down again when nothing follows.
-    o.lift+=Math.max(-dt*.45,Math.min(dt*(1.1+.5*o.seed),want-o.lift))
-    if(want){const a=Math.atan2(dx*sn+dz*cs,dx*cs-dz*sn),to=Math.max(-1,Math.min(1,a/.97));o.side+=(to-o.side)*Math.min(1,dt*3.2)}
+    if(cut)o.lift=want;else o.lift+=Math.max(-dt*.45,Math.min(dt*(1.1+.5*o.seed),want-o.lift))
+    if(want){const a=Math.atan2(dx*sn+dz*cs,dx*cs-dz*sn),to=Math.max(-1,Math.min(1,a/.97));o.side+=(to-o.side)*(cut?1:Math.min(1,dt*3.2))}
    }
   },
   roam(eye:T.Vector3){
