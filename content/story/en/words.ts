@@ -86,11 +86,10 @@ export function noteEn(m:Memory,e:Noted,was?:{at:number,place?:string}):Record<s
  return out
 }
 // --- For the year -------------------------------------------------------------------------
-// Everything a sentence of the winter page can ask for beyond the usual words.
-// `prev` is the week of the sentence before it, `from` the first week of the year.
-export type Beaten={at:number,f:Found,round?:Round,show?:boolean,span?:{years?:number,weeks?:number,from?:number,to?:number}}
+export const classes:Record<string,string>={grandprix:'the Grand Prix',final:'the final',championship:'the championship',nations:'the Nations Trophy',derby:'the Derby',bars:'the six bars',speed:'the speed class',clock:'the class against the clock',phases:'the two phases',jumpoff:'the class with a jump-off',ride:'the cross-country',combined:'the combined class'}
 const where=(s:Spot)=>'at '+fence(s)
-export function wentEn(r:Round,_:string){
+// How a round was, as it stands in a list.
+export function went(r:Round):string{
  const n=r.stops?.length??0
  if(r.fell)return 'fell off '+where(r.fell)
  if(r.end===Ends.Retired)return n?'retired after a stop '+where(r.stops![0]):'retired'
@@ -99,16 +98,4 @@ export function wentEn(r:Round,_:string){
  if(r.end===Ends.TimeLimit)return 'eliminated, over the time limit'
  if(r.end!==Ends.Complete)return 'eliminated'
  return r.faults?r.faults+(r.faults===1?' fault':' faults'):'clear'
-}
-export function yearEn(m:Memory,b:Beaten,prev:number|undefined,from:number):Record<string,string>{
- const {f}=b,out:Record<string,string>={},h=f.h===undefined?undefined:m.horses[f.h],n=prev===undefined||prev<from?undefined:b.at-prev
- out.when=n===undefined||n>8||n<0?'in '+month(b.at):n===0?b.show?'the same weekend':'the same week':n===1?'a week later':number(n)+' weeks later'
- out.month=month(f.then?.at??b.at)
- if(b.round){const w=wentEn(b.round,h?(he[h.sex]??he[1])[0]:'the horse');out.went=w;out.went_=w;out.tall=(b.round.tall/100).toFixed(2)}
- if(b.span?.years)out.years=b.span.years===1?'one year':number(b.span.years)+' years'
- if(b.span?.weeks)out.weeks=weeks(b.span.weeks)
- if(b.span?.from!==undefined){out.from=month(b.span.from);out.to=month(b.span.to!)}
- if(f.name?.who)out.whose=f.name.who+'’s'
- if(f.num?.clear!==undefined)out.clear=times(f.num.clear)
- return out
 }
