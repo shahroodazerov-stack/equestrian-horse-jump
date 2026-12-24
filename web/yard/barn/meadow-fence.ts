@@ -2,7 +2,7 @@
 import * as T from 'three'
 import {V,rand} from '../../mesh'
 import type {Skins} from '../../country-fence'
-import {field} from './meadow-set'
+import {field} from './meadow-plan'
 
 // A beam of split wood between two points: a box with a grain along it, a
 // little thicker and thinner, and never quite straight.
