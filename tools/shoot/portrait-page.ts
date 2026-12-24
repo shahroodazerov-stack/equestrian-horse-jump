@@ -25,9 +25,14 @@ const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  other:{eye:[.86,.02,-.76],at:[-.03,-.035,.0],fov:16.5,open:.006},
  profile:{eye:[-.02,.0,1.15],at:[-.035,-.035,0],fov:16.5,open:.006},
  eye:{eye:[.225,.012,.105],at:[.0,-.002,.033],fov:15,open:.002},
+ near:{eye:[.47,-.015,.17],at:[-.01,-.036,.004],fov:25,open:.002},
+ nearother:{eye:[.47,-.015,-.17],at:[-.01,-.036,-.004],fov:25,open:.002},
  eyes:{eye:[.40,-.004,.02],at:[0,.0,.0],fov:16,open:.002},
  mouth:{eye:[.245,-.040,.075],at:[.012,-.068,.004],fov:16,open:.002},
  chest:{eye:[1.75,-.02,.0],at:[-.03,-.19,0],fov:17,open:.004},side:{eye:[1.25,.0,1.2],at:[-.05,-.19,0],fov:17,open:.004},
+ // Hands: counted from the right one. From outside, from above as the rider sees it, from inside, from in front.
+ hand:{eye:[.10,.10,.48],at:[.0,.0,0],fov:24,open:.002},handtop:{eye:[.13,.46,-.16],at:[.0,.0,0],fov:24,open:.002},handin:{eye:[.12,.08,-.48],at:[.0,.0,0],fov:24,open:.002},handfront:{eye:[.46,.08,.12],at:[.0,.0,0],fov:24,open:.002},
+ back:{eye:[-1.9,.05,.0],at:[-.10,-.30,0],fov:20,open:.004},backside:{eye:[-1.45,.05,1.3],at:[-.08,-.32,0],fov:21,open:.004},coat:{eye:[1.9,-.05,.9],at:[-.05,-.32,0],fov:23,open:.004},
  nape:{eye:[-.13,.0,.34],at:[-.095,-.03,.06],fov:26,open:.002}}
 export async function open(W:number,H:number,which:number[]){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
@@ -60,11 +65,12 @@ export async function open(W:number,H:number,which:number[]){
   }
   subject(person.root);world.add(person.root)
  }
- return async(who:number,light:string,view:string,o:{gaze:number,raise:number,close:number,frames:number,kit:Record<string,string>,feel?:Record<string,number>})=>{
+ return async(who:number,light:string,view:string,o:{gaze:number,raise:number,close:number,frames:number,grip?:number,flat?:number,kit:Record<string,string>,feel?:Record<string,number>})=>{
   const next=[who,light,JSON.stringify(o.kit)].join(),t0=performance.now()
   if(next!==key){await build(who,light,o.kit);key=next}
   person!.feel(o.feel??{});person!.look(new T.Matrix4(),o)
-  const face=world.userData.face as T.Vector3,v=views[view],to=new T.Vector3(...v.at).add(face)
+  for(const j of [0,1]){person!.grip(j,o.grip??.5);person!.spread(j,o.flat??0)}
+  const v=views[view],face=view.startsWith('hand')?new T.Vector3(...person!.fit.gripR).add(new T.Vector3(.01,.012,0)):world.userData.face as T.Vector3,to=new T.Vector3(...v.at).add(face)
   cam.fov=v.fov;cam.position.set(v.eye[0],v.eye[1],v.eye[2]).add(face);cam.lookAt(to);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   world.updateMatrixWorld()
   for(let f=0;f<o.frames;f++)picture(world,cam,{focus:cam.position.distanceTo(to)-.02,aperture:v.open,pair:person!.root,cut:f===0} as never)

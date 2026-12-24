@@ -2,7 +2,7 @@
 // aid a movement without a jump, hooves where the core has them, two or three of them together
 // with a neck that stays whole, and an answer within four ticks of the hand or the leg.
 import assert from 'node:assert/strict'
-import {Aid,answer,heard,ridden as aided,since} from '../../web/horse/aids'
+import {Aid,answer,heard,neckAfter,pulls,ridden as aided,since} from '../../web/horse/aids'
 import {blank,bounded,type Mood} from '../../web/horse/reactions'
 import {ridden} from '../../tools/shoot/scripted'
 import {tracer} from '../../tools/shoot/trace'
@@ -18,6 +18,26 @@ assert(size(of({}))<1e-6)
 for(const k of ['Forehand','Hang','Against','Flow'] as const){const [a,b]=[.3,.8].map(x=>size(bounded(of({[k]:x}))));assert(a>.01&&a<.42*b,`${k}: ${a} at .3, ${b} at .8`)}
 assert(of({Hang:-.8}).bank<0&&of({Hang:.8}).bank>0,'he leans on the side that hangs')
 assert(of({ReinL:1}).face>.1&&of({ReinR:1}).face<-.1,'the poll gives to the rein')
+// In a turn to the right the left rein is the outside one: it holds the shoulder and does not bend him.
+// The right one alone pulls the neck round.
+{const turning=(o:Parameters<typeof state>[0])=>{const m=blank(),s=state(o);s[32]=.6;aided(m,s,since,1,3.1);return m.bend};assert(Math.abs(turning({ReinL:.9}))<.12&&turning({ReinR:.9,ReinL:.45})<-.3,'the outside rein bends him')}
+// From behind (docs/gaits.md): what each of them does to croup and tail, and nobody else.
+{const at=(o:Parameters<typeof state>[0],phase:number)=>{const m=blank(),s=state(o);s[7]=phase;aided(m,s,since,1,3.1+phase*.6);return bounded(m)},round=(o:Parameters<typeof state>[0],k:'sink'|'swish'|'flag'|'pitch')=>{const v=Array.from({length:24},(_,i)=>at(o,i/24)[k]);return [Math.min(...v),Math.max(...v)]}
+ assert(round({Frame:.8},'sink')[0]>.06&&round({Frame:.8},'flag')[0]>.5&&round({Frame:.8},'swish')[1]===0,'collected: low behind, a quiet high tail')
+ assert(round({Forehand:.8},'sink')[1]<0&&round({Forehand:.8},'pitch')[1]-round({Forehand:.8},'pitch')[0]>.02,'heavy: the croup is high and rocks')
+ assert(round({Flow:.8},'swish')[1]>.5&&round({Flow:.8},'swish')[0]<-.5&&round({Flow:.8},'flag')[0]>.3,'flow: a tail that swings to both sides')
+ assert(at({Frame:.1},.3).clamp>.3&&at({Frame:.1},.3).step<-.15,'strung out: a dead tail and feet that are not picked up');assert(at({Against:.8},.3).neck>.3,'against: the head above the hand')}
+// The hand jumps, his neck follows: he pulls at 200 and lets go at 300. No more than a tenth of the way in one tick,
+// never past it, nearly all of it there after three eighths of a second, and backwards the same as forwards. Where the game
+// holds the reins, or nobody kept the controls, what stands in the state counts.
+{const play=[{tick:0,input:[0,0,0,0,0,0,0,0]},{tick:200,input:[0,0,-1,.4,0,0,0,0]},{tick:300,input:[0,0,0,0,0,0,0,0]}],at=(t:number)=>{const s=state();s[0]=t;return neckAfter(play,s,since,0).one}
+ let most=0;const line:number[]=[];for(let t=180;t<380;t++){line.push(at(t));if(t>180)most=Math.max(most,Math.abs(line.at(-1)!-line.at(-2)!))}
+ assert(line[20]===0&&most>.01&&most<.10,`${most} in a tick`);assert(at(246)>.95*at(299)&&at(299)>.75&&line.every(x=>x>=0&&x<=1),`${at(246)} and ${at(299)}`);assert(at(360)<.02&&at(210)<.35*at(299))
+ for(let t=379;t>=180;t-=7)assert.equal(at(t),line[t-180])
+ const s=state({ReinR:.95});s[0]=250;const game=play.map(q=>({...q,input:q.input.map((x,i)=>i===6?6:x)}));for(const p of [neckAfter(game,s,since),neckAfter(undefined,s,since),neckAfter(play,s,since-1)])assert.deepEqual(p,pulls(s))
+ assert(neckAfter(game,s,since).one<-.9)
+ // In a left turn from the outside rein over to the inside one: the neck swings round and does not snap round.
+ const over=[play[0],{tick:100,input:[-.5,0,1,.4,0,0,0,0]},{tick:200,input:[-.5,0,-1,.4,0,0,0,0]}],bent=(t:number)=>{const q=state();q[0]=t;return neckAfter(over,q,since,-.5).one};for(let t=190;t<260;t++)assert(Math.abs(bent(t+1)-bent(t))<.06);assert(Math.abs(bent(199))<.15&&bent(260)>.75)}
 // Over the fence only the mouth counts, and only if he is held.
 assert(size(of({Frame:1,Forehand:1,Flow:1,ReinL:.5,ReinR:.4},since,0))<1e-6);assert(of({ReinL:.9,ReinR:.9},since,0).tuck<-.05)
 
@@ -36,7 +56,9 @@ assert.equal(hears(taps(0),140,since,{Beat:.2}).leg[0].beat,Math.fround(.2));ass
 assert.equal(hears(taps(3),140,since).leg[0].beat,undefined);assert.deepEqual([hears(taps(0),303,since).left.length,hears(taps(0),303,since).right.length],[1,0])
 assert.deepEqual([hears(taps(6),303,since).left.length,hears(taps(6),303,since).right.length],[1,1])
 const beat=(b:number)=>{const m=blank(),s=state({Beat:b,Leg:.6});s[0]=124;answer(m,s,since,taps(0),1,4);return m}
-assert(beat(1).puff>.1&&beat(1).swish===0);assert(Math.abs(beat(0).swish)>.2&&beat(0).puff===0)
+assert(beat(1).puff>.1&&beat(1).swish===0);assert(Math.abs(beat(.06).swish)>.2&&beat(.06).puff===0)
+// The core gives .06 at the least on the ground and nought in the air: that leg is not a kick.
+assert(beat(0).swish===0&&beat(0).clamp===0)
 // A horse that fights the hand is what the core calls strung out. He is hollow with his head up.
 assert(of({Frame:0,Against:1}).neck>.15&&of({Frame:0,Against:1}).head>.15)
 

@@ -1,5 +1,5 @@
 // The ground of the prize-giving on every ninth course, and on the five with the least
-// room, with everything that is planted in them: three horses in line
+// room, with everything that is planted in them: three or four horses in line
 // stand free, the lane of the lap runs clear of every fence and every tree, and where it does
 // not there is no lap; nothing hides them from the tripod, or it stays at home. And the lap itself, in the simulation: all at the canter, one behind the
 // other, and nothing but hooves to be heard, one that slides a little in the corner among them.
@@ -31,8 +31,11 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   // No bend that a horse at the canter would not take.
   for(let d=6;d<l.way.length*.5-6;d+=2){const a=along(l.way,d).yaw,b=along(l.way,d+2).yaw,t=Math.abs(a-b-2*Math.PI*Math.round((a-b)/2/Math.PI));assert.ok(t<.52,`${where}: a corner of ${t.toFixed(2)} in two metres`)}
   const p=post(c,l,26,56);if(p.room>=-.15)posts++;else seen=Math.min(seen,p.room)
-  const q=parade(c,l.side);assert.ok(q.room>.75,`${where}: no room to stand in line`);line=Math.min(line,q.room)
-  for(const [i,a] of q.slots.entries())for(const b of q.slots.slice(i+1))assert.ok(Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])>2.6,`${where}: two horses stand too close`)
+  // Three in line, or four when you are placed behind them.
+  for(const n of [3,4]){
+   const q=parade(c,l.side,n);assert.equal(q.slots.length,n);assert.ok(q.room>.75,`${where}: no room for ${n} to stand in line`);line=Math.min(line,q.room)
+   for(const [i,a] of q.slots.entries())for(const b of q.slots.slice(i+1))assert.ok(Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])>2.6,`${where}: two horses stand too close`)
+  }
  }
 }
 assert.ok(courses>40&&laps>=.9*courses&&easy>=.75*courses,`${laps} laps on ${courses} courses, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)

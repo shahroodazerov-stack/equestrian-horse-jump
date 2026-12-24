@@ -7,6 +7,8 @@ import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
 import {gaits,type Gaits} from './horse/gait-trunk'
 import {strands} from './horse/tail-strands'
+import {builds,moved,plainBody,standard,type Build} from './horse/build'
+import {careOf,straws,type Care} from './horse/care'
 
 // The tail in three layers that share one set of curves: a dense heart of
 // broad locks, finer locks over it, and near the camera single strands that
@@ -26,13 +28,25 @@ const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 const quietly={clamp:0,flag:0,swish:0}
 // How far back the quarters reach at the height above the ground, every 5 cm.
 const seat=[-.42,-.70,-.862,-.928,-.950,-.960,-.971,-.981,-.987,-.985,-.976,-.957,-.927,-.890,-.834,-.72]
-const behind=(y:number)=>{const s=clip((y-.85)/.05,0,14.999),i=Math.floor(s);return seat[i]+(seat[i+1]-seat[i])*(s-i)}
-export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
+// On a horse with fuller quarters they reach farther, and the place where the tail is set
+// on has moved with them: seen from there, by the same bend as the skin (horse/build.ts).
+// Without this the tail of the two round ones ran through the flesh for a hand's breadth.
+const clear=.0045
+function rump(b:Readonly<Build>){
+ if(plainBody(b))return seat
+ const at=moved(b,fit.dock),dx=at[0]-fit.dock[0],dy=at[1]-fit.dock[1],line=seat.map((x,i)=>moved(b,[x,.85+.05*i,0]))
+ return seat.map((_,i)=>{
+  const y=.85+.05*i+dy;let k=1;while(k<line.length-1&&line[k][1]<y)k++
+  const [p,q]=[line[k-1],line[k]],f=clip((y-p[1])/Math.max(1e-4,q[1]-p[1]),-.5,1.5);return p[0]+(q[0]-p[0])*f-dx-clear
+ })
+}
+export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Readonly<Build>=builds[which]??standard,care:Readonly<Care>=careOf(build)){
+ const reachOf=rump(build),behind=(y:number)=>{const s=clip((y-.85)/.05,0,14.999),i=Math.floor(s);return reachOf[i]+(reachOf[i+1]-reachOf[i])*(s-i)}
  const random=rand(20542),count=low?60:264,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
  const {hair:{tail:palette,tip,silver=false},pied}=coat(look?.coat??'darkbay')
- const sun=new T.Color(tip),hair=new T.Color(),snow=new T.Color(0xb9b2a4)
+ const [er,eg,eb]=coat(look?.coat??'darkbay').coat,skin=new T.Color(1.1*er,1.1*eg,1.1*eb),sun=new T.Color(tip),hair=new T.Color(),snow=new T.Color(0xb9b2a4)
  // A tail cut level hangs in one straight line above the fetlocks.
  const level=look?.tail==='banged',full=look?.tail==='full'?1.2:1
  const fine=4*n,heart=Math.floor((low?.55:.34)*count)
@@ -66,7 +80,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
    const f=along(j),h=root+(reach-root)*f
    // The sun bleaches the ends, and most of all the hair that lies outside.
    const bleach=silver?(.10+.34*dist+.16*h+.29*h*dist+.08*Math.cos(3*phi+2*h)):.03*dist+.26*(.2+.8*dist)*clip((h-.25)/.75)**2
-   hair.copy(tint).lerp(sun,clip(bleach))
+   // The first hair on the dock is still that of the croup, and the long hair comes out from under it.
+   hair.copy(tint).lerp(sun,clip(bleach)).lerp(skin,h<.052?ease((.052-h)/.045)*(.35+.6*((i*.618)%1)):0)
    const tone=bright*(1+(clump.tone-1)*ease((h-.12)/.25))*(.80+.34*f)*(1+.07*Math.sin(8*h+phi))
    colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
    uv.push(.93*dist+.016*side,.98*f)
@@ -96,7 +111,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
  geo.setIndex(indices);geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,3))
- const tint=new T.Color(1,1,1),gloss=silver?.8:1
+ const tint=new T.Color(1,1,1),gloss=(silver?.8:1)*(1+.35*care.bloom)
  const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.33,gloss}));o.frustumCulled=false;o.name='Tail'
  o.customDepthMaterial=hairDepth(true)
  const nor=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
@@ -104,7 +119,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
  // Which way the hair runs, for the glint across it.
  const flow=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('flow',flow)
- const single=low?undefined:strands(o,{count,n,colors,gloss,level,heart})
+ const single=low?undefined:strands(o,{count,n,colors,gloss,level,heart,combed:care.bloom-.8*care.dust}),straw=single&&straws(o,care,single.data,2*(n+1),count,n)
  const ends=locks.map(()=>V())
  const {leg:limb,constrain}=hindClearance(),hocks=[V(9,.5,0),V(9,.5,0)]
  const leg=(i:number,points:T.Vector3[])=>{limb(i,points);hocks[i].copy(points[1])}
@@ -352,7 +367,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
    }
    ends[i].set(cx[n],cy[n],cz[n])
   }
-  pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single?.done()
+  pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single?.done();straw?.set()
  }
  return {set,ends,mesh:o,leg}
 }

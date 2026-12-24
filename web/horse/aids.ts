@@ -42,39 +42,80 @@ export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
  const kept=gap<0?.75:far>.9?.6:far>.55||landed<.42?.85:0,gain=.20+.16*smooth((.35-far)/.23)+(Math.abs(fold)<.15&&mouth<.15?.08:0)
  const before=clip(kept?now/kept:(now-gain)/(1-gain));return before+(now-before)*smooth(t/.7)
 }
+// The hand. .5 is a rein that is held and says nothing. A hard one bends him from the withers:
+// the head comes out beside the leg of the rider, low, and the body goes on straight.
+// In a turn the outside rein holds his shoulder and does not bend him: there it only lets the neck
+// stand straighter. The inside one alone pulls the neck round, and that is what one should see.
+export type Pull={one:number,both:number}
+export function pulls(s:Float32Array,turn=s[32],[left,right]:readonly number[]=[clip(s[Aid.ReinL]),clip(s[Aid.ReinR])]):Pull{
+ const hardL=smooth((left-.50)/.45),hardR=smooth((right-.50)/.45),apart=hardL-hardR,corner=s[4]*turn/9.81
+ return {one:apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1),both:Math.min(hardL,hardR)}
+}
+// A hand goes from nothing to all in a tenth of a second and back. Forty kilos of neck do not: they
+// start late, swing over and arrive. Without this the head jumped 6 degrees a tick at the moment the
+// rider let go. The jaw and the ears answer at once (answer), so nothing of it is lost for his hand.
+// The state has only the rein of this tick, so the controls of the last second say what it was: each
+// of them counts as much as two springs in a row have taken it in by now. That is the same picture
+// forwards and backwards. The numbers are those of reins() in the core. Where the game rides the
+// hands, or nobody kept the controls, the rein of the state has to do.
+export function neckAfter(steps:Steps|undefined,s:Float32Array,version:number,turn=s[32]):Pull{
+ let i=(steps?.length??0)-1;while(i>=0&&steps![i].tick>s[0])i--
+ if(version<since||i<0||Math.floor(steps![i].input[6]/6)%2)return pulls(s,turn)
+ const tau=9,taken=(age:number)=>1-(1+age/tau)*Math.exp(-age/tau),slack=.55*Math.max(0,s[Aid.Weight]);let one=0,both=0,had=0
+ for(;i>=0&&had<1;i--){
+  const age=s[0]-steps![i].tick,now=i&&age<150?taken(age):1,w=now-had,q=steps![i].input;had=now;if(!w)continue
+  const soft=.42*(1-.9*slack)+.5*clip(q[3])*(1-.8*slack),by=.22*clip(q[0],-1,1)+.4*clip(q[2],-1,1),p=pulls(s,turn,[clip(soft-by),clip(soft+by)]);one+=w*p.one;both+=w*p.both
+ }
+ return {one,both}
+}
 // free is nought over a fence, where the jump has the body, t the clock in seconds.
-export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[]){
+export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],pull:Pull=pulls(s)){
  if(version<since)return
  const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
- const f=s[Aid.Frame],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(s[Aid.Against]*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(s[Aid.Against]*1.05),flow=w*smooth(rhythm(s,events))
- add(m,round,{neck:.215,head:-.42,chest:.014,up:-.004,pitch:.009,tuck:.205,sink:.074,arch:.014,step:.42,under:.075,bounce:.05,crest:.034,flag:.40})
+ const f=s[Aid.Frame],against=s[Aid.Against],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(against*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(against*1.05),flow=w*smooth(rhythm(s,events))
+ // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
+// itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
+ const canter=s[6]>=3,high=clip((s[16]-s[17])/.075,-1,1)
+ // Collected. The croup is let down between two bent hocks and springs up out of them, the tail
+ // stands off it in one quiet arch.
+ add(m,round,{neck:.215,head:-.42,chest:.014,up:-.009,pitch:.009,tuck:.245,sink:.104-.034*high,arch:.014,step:.60,under:.085,bounce:.05,crest:.034,flag:.80})
  ears(m,-.18*round)
- add(m,long,{neck:-.235,head:.235,chest:-.026,up:-.012,pitch:-.014,tuck:-.100,sink:-.014,arch:-.006,step:-.24,under:-.075,bounce:-.34,crest:-.010,clamp:.45})
- // Every forefoot that comes down drives him a little farther into the ground.
- const thud=s[6]>=3?.5-.5*Math.cos(phase-.7):.5-.5*Math.cos(2*phase-.4)
- add(m,heavy,{neck:-.265-.035*thud,head:.115,chest:-.056-.014*thud,up:-.020,pitch:-.038-.030*thud,tuck:-.050,sink:-.022-.020*thud,step:-.30,under:-.030,bounce:-.24,crest:-.006,clamp:.30*(1-thud),flag:.42*thud})
+ // Strung out. No spring in him: he lies flat and low over the ground, hind feet trail and are
+ // hardly picked up, the tail hangs straight down and does nothing.
+ add(m,long,{neck:-.235,head:.235,chest:-.030,up:-.040,pitch:-.010,tuck:-.115,sink:-.004+.055*high,arch:-.006,step:-.30,under:-.12,bounce:-.28,crest:-.010,clamp:.58,lilt:-.45})
+ m.curl[0]-=.55*long;m.curl[2]-=.55*long
+ // On the forehand. Every forefoot that comes down drives him a little farther into the ground and
+ // the croup is thrown up over it: from behind a rump that knocks against the rider's back.
+ const thud=canter?.5-.5*Math.cos(phase-1.30):.5-.5*Math.cos(2*phase-.4)
+ add(m,heavy,{neck:-.265-.035*thud,head:.115,chest:-.050-.014*thud,up:-.066,pitch:-.050-.030*thud,tuck:-.050-.030*thud,sink:-.028-.040*thud,step:-.30,under:-.030,bounce:-.10,crest:-.006,clamp:.60*(1-thud),flag:.40*thud})
  // Above nought to the right. The neck bends the other way, the quarters swing out behind it.
  const g=Math.sign(hang)*Math.abs(hang)**1.15
- add(m,g,{bank:.125,bend:.31,face:.10,tilt:.13,swing:-.125,yaw:-.075,roll:.055})
+ add(m,g,{bank:.128,bend:.31,face:.10,tilt:.13,swing:-.140,yaw:-.085,roll:.060})
  add(m,Math.abs(g),{neck:-.035,head:.055,jaw:.14,step:-.08})
  m.ears[g>0?1:0]-=.35*Math.abs(g)
  if(cross){
   // The jaw is never still. Two slow beats that do not fit each other.
-  const work=.62+.38*Math.sin(5.1*t+1.3*Math.sin(1.9*t)),side=Math.tanh(1.8*Math.sin(2.3*t+.8*Math.sin(.71*t)))
-  add(m,cross,{neck:.285,head:.33+.05*work,chest:.022*(1-round),up:-.012,pitch:.012*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.12,under:-.060,bounce:-.10,clamp:.35,white:.45,nostril:.35,bend:.055*side,face:.12*side,tilt:-.12*side,swing:-.045*side,yaw:-.03*side})
+  const work=.62+.38*Math.sin(5.1*t+1.3*Math.sin(1.9*t)),side=Math.tanh(3.2*Math.sin(2.3*t+.8*Math.sin(.71*t)))
+  // He carries his head where the hand cannot reach it: poll and ears stand beside the head of
+  // his rider, first on one side and then on the other. Behind him the hind legs are short and quick.
+  add(m,cross,{neck:.420,head:.30+.05*work,chest:.022*(1-round),up:-.012,pitch:.012*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.30,under:-.075,bounce:-.10,white:.45,nostril:.35,bend:.42*side,face:.24*side,tilt:-.18*side,swing:-.045*side,yaw:-.03*side})
   // The tail goes round and round. It stops for a moment and begins again.
-  m.swish+=cross*(1.05*Math.sin(8.3*t+.9*Math.sin(2.1*t))*(.45+.55*smooth(.5+.9*Math.sin(1.3*t))));ears(m,-1.0*cross)
+  const wring=8.3*t+.9*Math.sin(2.1*t),hard=.62+.38*smooth(.5+.9*Math.sin(1.3*t))
+  m.swish+=cross*1.55*hard*Math.sin(wring);m.flag+=cross*hard*(.30+.38*Math.cos(wring));m.clamp+=cross*hard*Math.max(0,-.45*Math.cos(wring));ears(m,-1.0*cross)
  }
- // The hand. .5 is a rein that is held and says nothing.
- const hardL=smooth((held-.50)/.50),hardR=smooth((right-.50)/.50),one=hardL-hardR,both=Math.min(hardL,hardR),lost=w*smooth((.42-Math.max(held,right))/.42)
- add(m,free*one,{bend:.105,face:.205,tilt:-.055})
- add(m,free*Math.abs(one),{head:-.055,jaw:.20,neck:.012})
+ const {one,both}=pull,lost=w*smooth((.42-Math.max(held,right))/.42)
+ // The lens of the game stands half a metre to the right of him, so what he does to the left has the
+ // rider in front of it: there the neck goes farther round, and the quarters fall out more.
+ const left=smooth(one*3);add(m,free*one,{bend:.44+.12*left,face:.34+.06*left,tilt:-.10-.05*left,swing:.040+.065*left,yaw:.02*left})
+ add(m,free*Math.abs(one),{head:-.055,jaw:.20,neck:-.030})
  add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*Math.cos((s[6]>=3?1:2)*phase+.6)
- add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.21*(1-.95*round),flag:.48,nostril:.20,lid:-.12,tuck:.03,swish:.30*Math.sin(phase+.4)});ears(m,.85*flow)
+ // Back and quarters swing through, and the tail goes with them from one side to the other, once in
+ // every stride and as even as a bell.
+ add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.10*(1-.95*round),flag:.60*(1-.3*round),nostril:.20,lid:-.12,tuck:.03,swish:.74*Math.sin(phase+.4),roll:.040*Math.sin(phase-.6),yaw:-.030*Math.sin(phase-.2)});ears(m,.85*flow)
  // Over the fence: who does not let go of the reins catches him in the mouth. The neck cannot
  // go out, so the back goes down and the hind legs drop after it.
  // It ends at the landing: what he takes up there is a rein again.
@@ -98,27 +139,35 @@ type Steps=readonly {tick:number,input:readonly number[]}[]
 // How well a tap long ago met the stride, by the same rule as legs() in the core. The core
 // keeps it for the last one only, and a new tap must not change what the old one did.
 const met=(s:Float32Array,t:number,nags:boolean)=>{const half=s[6]===2?.5:1,rate=Math.max(.6,s[10]),p=((s[7]-t*s[10])%half+2*half)%half,to=(half-p)/rate,from=p/rate;return (1-.85*clip((Math.min(Math.abs(to-.17),from+.17)-.08)/.16))*(nags?.4:1)}
-// The aids of the last second.
+// What the core said of a tap while it was the last one. As soon as the next one comes, only the
+// guess of met() is left, and where the two do not agree his neck fell 6 degrees in one tick.
+// Nought it says only of a leg that it does not count, over a fence: that is no kick.
+const said=new WeakMap<object,Map<number,number>>()
+// The aids of the last second and a half: so long he is cross about a kick.
 export function heard(steps:Steps|undefined,s:Float32Array,version:number):Heard{
  const h:Heard={leg:[],left:[],right:[]},tick=s[0]
  if(steps?.length){
   let i=steps.length-1;while(i>=0&&steps[i].tick>tick)i--
   const help=version>=since?steps[Math.max(0,i)].input[6]:0,times=version>=since&&Math.floor(help/3)%2===0,hands=version>=since&&Math.floor(help/6)%2===0
   const left=(q:readonly number[])=>hands?q[3]-q[2]/2:q[3],right=(q:readonly number[])=>hands?q[3]+q[2]/2:q[3]
-  for(let k=i;k>0&&tick-steps[k].tick<110;k--){
+  for(let k=i;k>0&&tick-steps[k].tick<170;k--){
    const a=steps[k-1].input,b=steps[k].input,t=(tick-steps[k].tick)/120,rose=(f:(q:readonly number[])=>number,by:number)=>f(b)>=by&&f(a)<by,on=b[5]&~a[5]
    if(on&9||rose(q=>q[1],.30))h.leg.push({t,beat:times&&on&8?1:undefined})
    if(on&6||rose(left,.15)||rose(q=>-q[0],.16))h.left.push(t)
    if(on&6||rose(right,.15)||rose(q=>q[0],.16))h.right.push(t)
   }
-  if(times)h.leg.forEach((q,k)=>{if(q.beat!==undefined)q.beat=k?met(s,q.t,h.leg[k+1]!==undefined&&(h.leg[k+1].t-q.t)*s[10]<.6):s[Aid.Beat]})
+  if(times){
+   let known=said.get(steps);if(!known)said.set(steps,known=new Map())
+   h.leg.forEach((q,k)=>{if(q.beat!==undefined){const at=Math.round(tick-q.t*120);if(!k)known.set(at,s[Aid.Beat]);const b=k?known.get(at)??met(s,q.t,h.leg[k+1]!==undefined&&(h.leg[k+1].t-q.t)*s[10]<.6):s[Aid.Beat];q.beat=b>.01?b:undefined}})
+  }
  // A ride without its controls still shows the leg in the state. It fades within a stride,
  // so what is left of it tells how long ago it was.
  }else if(version>=since&&s[Aid.Leg]>.04)h.leg.push({t:.5*(1-clip(s[Aid.Leg])),beat:s[Aid.Beat]})
  return h
 }
-// seed is the number of the horse: every one has an ear of his own for the rider.
-export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefined,free:number,seed:number){
+// seed is the number of the horse: every one has an ear of his own for the rider. lashes is how
+// much of his answer to a kick is tail (temper.ts has the rest of it).
+export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefined,free:number,seed:number,lashes=1){
  if(version<22)return
  const h=heard(steps,s,version),far=1-.6*smooth(clip(s[36])/.6),own=seed%2?1:0,w=free
  // Of two aids in a row the stronger answer counts, so that a new one does not cut off the old one.
@@ -140,7 +189,7 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
   // leg and pushes, and the root of the tail that comes up with it.
   m.tuck+=.055*push;m.sink+=.012*push;m.up+=.010*push;m.flag+=.34*push;m.step+=.10*push;m.bounce+=.05*push
   m.puff+=.42*puff;m.nostril+=.45*open;m.neck-=.022*puff;m.ears[0]+=.55*ahead;m.ears[1]+=.55*ahead
-  m.swish+=(own?1:-1)*.85*clip(lash,-1,1);m.clamp+=.25*shut;m.ears[own]-=.35*flat;m.ears[1-own]-=.45*back
+  m.swish+=(own?1:-1)*(.30+.55*lashes)*clip(lash,-1,1);m.clamp+=.25*shut;m.ears[own]-=.35*flat;m.ears[1-own]-=.45*back
  }
  // The hand: the jaw lets go first and the poll a moment after it, to the side of that rein.
  for(const [list,side] of [[h.left,1],[h.right,-1]] as const)if(list.length){
@@ -151,4 +200,4 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
 }
 // A bent neck, a raised one and one with the throat out can come together. What no vertebra can
 // do is held off by bounded() in reactions.ts; here only what this file has added of its own.
-export function kept(m:Mood){m.crest=clip(m.crest,-.045,.045);m.under=clip(m.under,-.10,.11);m.bounce=clip(m.bounce,-.45,.26);return m}
+export function kept(m:Mood){m.crest=clip(m.crest,-.045,.045);m.under=clip(m.under,-.13,.11);m.bounce=clip(m.bounce,-.45,.26);return m}

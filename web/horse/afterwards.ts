@@ -20,7 +20,9 @@ export function joyOf(seed:number,finish:number,{trust,heat,tank,faults,jig}:{tr
  const kind=faults>0?spent>.3?'spent':'quiet':spent>.4?'spent':gay>.78?'buck':gay>.55?'toss':'proud'
  return {kind,size:kind==='spent'?.5+.5*spent:clip(.35+.55*gay+.2*b),at:.45+.9*b,side:a*13%1>.5?1:-1}
 }
-export function rejoice(m:Mood,t:number,joy:Joy,speed:number,w=1){
+// How he carries his tail then belongs to the horse: glad in style-table.ts. .3 is a cob who lets it
+// swing low behind him, 1.2 a hot mare who throws it over her back. beat is the phase of his stride.
+export function rejoice(m:Mood,t:number,joy:Joy,speed:number,w=1,carries=.6,beat=0){
  const {kind,size,at,side}=joy,slow=1-smooth((speed-1.7)/1.6),age=t-at
  if(kind==='spent'){
   // The reins go long, and he takes all of it as soon as he need not canter any more.
@@ -30,8 +32,8 @@ export function rejoice(m:Mood,t:number,joy:Joy,speed:number,w=1){
   return
  }
  if(kind==='quiet')return
- const glad=w*bell(t-.15,.5,3.2,2.4)
- m.neck+=.07*glad;m.flag+=(kind==='proud'?.25:.45)*glad;m.step+=.25*glad;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-glad)+.8*glad
+ const glad=w*bell(t-.15,.5,5.2,3.4)
+ m.neck+=.07*glad;m.flag+=(.12+.62*carries)*glad;m.swish+=glad*(.75-.30*carries)*Math.sin(beat+.4);m.step+=.25*glad;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-glad)+.8*glad
  if(kind==='buck'){
   // For a buck in the ride the core throws the body as well. Nobody does that here.
   const go=w*smooth((speed-3)/1.2),lift=go*size*bell(age-.08,.17,.05,.24)
@@ -58,10 +60,10 @@ export function alone(m:Mood,down:number,side:number,speed:number,seed:number){
  const snort=bell(t-3.4,.06,.22,.35)+stand*bell(t-5.4,.06,.3,.4);m.puff+=.9*snort;m.nostril+=.4*snort
 }
 // w is nought over a fence. Up to 21 the core told nobody of a fall.
-export function afterwards(m:Mood,events:readonly Told[],s:Float32Array,w:number,seed:number,jig:number){
+export function afterwards(m:Mood,events:readonly Told[],s:Float32Array,w:number,seed:number,jig:number,glad=.6){
  const down=s[St.Down]
  if(down>0){alone(m,down,s[St.DownSide],s[4],seed);return}
  let end=0;for(let i=events.length-1;i>=0&&!end;i--)if(events[i].type===H.Finish&&events[i].tick<s[0])end=events[i].tick
  if(!end)return
- rejoice(m,(s[0]-end)/120,joyOf(seed,end,{trust:s[St.Trust],heat:s[St.Heat],tank:s[St.Tank],faults:s[27],jig}),s[4],w)
+ rejoice(m,(s[0]-end)/120,joyOf(seed,end,{trust:s[St.Trust],heat:s[St.Heat],tank:s[St.Tank],faults:s[27],jig}),s[4],w,glad,2*Math.PI*s[7])
 }

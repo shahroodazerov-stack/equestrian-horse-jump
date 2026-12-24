@@ -8,7 +8,7 @@
 # Words of the sport and of the lines that the dictionary lacks or says wrongly.
 # Found by running words.py over six classes. An underscore stands for a space.
 Aachen ˈɑːkən
-Abendrot ˈɑːbənt.ɹQt
+Abendrot ˈɑːbəntɹˌQt
 Abrantes ɐbɹˈantɪʃ
 Adrien ˈAdɹiɒn
 Ahrensfeld ˈɑːɹənzfɛlt
@@ -292,6 +292,7 @@ Lorena lɔːɹˈAnə
 Lotte lˈɒtə
 Loughran lˈɒxɹən
 Louise luˈiːz
+Luana luːˈɑːnə
 Luc lˈuːk
 Lucas lˈuːkəs
 Lucía luːsˈiːə
@@ -396,6 +397,7 @@ Pilar pɪlˈɑː
 Pincio pˈɪnʧQ
 Plas plˈas
 Postelmans pˈɒstəlmans
+Prates pɹˈɑːtɪs
 Prescott pɹˈɛskət
 Prix pɹˈiː
 Pruitt pɹˈuːɪt
