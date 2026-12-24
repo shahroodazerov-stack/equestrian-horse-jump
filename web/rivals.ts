@@ -262,7 +262,9 @@ export const railOf=(a:number,tall:number,push:number,power=0,care=0)=>(rough.he
 // `out` is 1 for an elimination and 2 for a rider who retired.
 export type Sheet=[faults:number,time:number,out:number,part?:number]
 // `level` is the strength of the field from content/strength.ts, 0 to 110.
-export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,level?:number,split?:number}
+export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,level?:number,split?:number,
+ // Rounds that this pair has had in the same class.
+ wear?:number}
 // Metres a second of a quiet clear round on an even stride. A field is set to
 // most of the difference in stride of the horse it meets, so that no build of
 // horse is a handicap.
@@ -274,8 +276,10 @@ export const ability=(q:Rival,h:Mount,grass:boolean,big:boolean)=>clamp((.6*q.s+
 const reach=(a:number)=>1.164+.402*a
 // Rails of one fence at the strength of real fields. The first part grows with
 // the height above what a pair is at home at, the second is what happens to
-// everybody at every height: a bad distance, a horse that looks elsewhere.
-const rough={height:.0282,over:.126,always:.0285,haste:.65}
+// everybody at every height: a bad distance, a horse that looks elsewhere. `tired`
+// is what every round before it adds in a class where the faults of all of them
+// count. Your horse is tired in the second round, and so are theirs.
+const rough={height:.0282,over:.126,always:.0285,haste:.65,tired:.4}
 // Against the clock, as shares of a quiet pace, set against the scripted riders of
 // tools/career/balance.ts on the riding of today: where a class starts, what the
 // quickest have over the slowest, what the height takes (between 1.20 and 1.60 m a
@@ -284,7 +288,7 @@ const rough={height:.0282,over:.126,always:.0285,haste:.65}
 export const clock={speed:.016,off:.036,swift:.066,high:.105,day:.026,dares:.3}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
- const force=forceOf(t.level??real),z=natureOf(h),own=(k:keyof Nature)=>(z[k]-h[2])/100,rail=railOf(a,t.tall,push,own('power'),own('care'))*force.rails
+ const force=forceOf(t.level??real),z=natureOf(h),own=(k:keyof Nature)=>(z[k]-h[2])/100,rail=railOf(a,t.tall,push,own('power'),own('care'))*force.rails*(1+rough.tired*(t.wear??0))
  // A horse that looks stops more often, a rider who has seen much less often. One
  // without stamina has its rails down on the way home.
  const stop=.055*Math.max(.15,1-own('courage')*5)*(1.5-seenOf(q)/100),home=1-own('stamina')*2.5,late=c.g.length*.6
