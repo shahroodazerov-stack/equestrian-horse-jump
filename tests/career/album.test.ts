@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {comes,goes} from '../../content/story/en/guest'
 import * as K from '../../web/career'
 import {farewell,tally,yearLeaves,type Leaf} from '../../web/career/album/choose'
-import {aloud,wordsOf,type Book} from '../../web/career/album/words'
+import {aloud,dayOf,wordsOf,type Book} from '../../web/career/album/words'
 import {greeting,parting,voiceOf} from '../../web/career/home/voice'
 import {all as drawer,aside,goes as thrown,most,put,type Print} from '../../web/career/photos/store'
 import {offered,yearOver} from '../../web/career/photos/sale'
@@ -20,7 +20,7 @@ const pic=new Blob([new Uint8Array(1000)],{type:'image/jpeg'}),kinds=new Map<str
 const bookOf=(c:K.Career,m:Memory,season:number):Book=>{const y=c.state!,r=rival(c);return {memory:m,name:y.name,season,nameOf:id=>K.nameOf(y,id),book:s=>y.books.find(b=>b.s===s),...(r?{rival:r}:{})}}
 function read(l:Leaf,o:Book,of:string){
  const w=wordsOf(l,o),t=[w.when,w.where,w.big,w.unit,...w.lines,w.credit,...(w.rows??[]).flat()];kinds.set(l.key,(kinds.get(l.key)??0)+1)
- for(const s of t)assert.ok(!/undefined|NaN|null|[{}!]/.test(s),of+' '+l.key+': '+JSON.stringify(t))
+ for(const s of t)assert.ok(!/undefined|NaN|null|of Retired|behind Retired|[{}!]/.test(s),of+' '+l.key+': '+JSON.stringify(t))
  // One or two facts: a page is no list.
  assert.ok(w.lines.length<4&&w.lines.every(s=>s.length<64)&&w.big.length<27,of+': '+t.join(' | '));if(l.k==='day')assert.ok(w.big&&w.where&&w.when,of+' '+l.key+': '+t.join(' | '))
  assert.ok(aloud(w).length<420)
@@ -53,11 +53,14 @@ for(const [level,seed] of [['weak',5],['fair',7],['strong',3],['fair',4]] as [Le
   if(process.argv.includes('-v'))for(const d of leaves)console.log(of,d.key.padEnd(7),aloud(wordsOf(d,o)),d.print?'':'(place)')
   for(const t of trades(m).filter(t=>(t.what==='sold'||t.what==='retired')&&seasonOf(t.at)===s)){
    const f=farewell(m,t.h,mine);if(!f.length){assert.ok(rounds(m,{h:t.h}).length<6);continue}
-   parted++;assert.equal(f.length,4,of+': four pages');assert.ok(f.every(d=>d.h===t.h));f.forEach(d=>read(d,o,of));assert.equal(new Set(f.filter(d=>d.print).map(d=>d.print!.id)).size,f.filter(d=>d.print).length)
+   parted++;assert.equal(f.length,4,of+': four pages');assert.ok(f.every(d=>d.h===t.h));f.forEach(d=>read(d,{...o,horse:m.horses[t.h].name},of));assert.equal(new Set(f.filter(d=>d.print).map(d=>d.print!.id)).size,f.filter(d=>d.print).length)
    if(process.argv.includes('-v'))for(const d of f)console.log('  ',d.key.padEnd(7),aloud(wordsOf(d,o)))
   }
   yearOver(c,leaves.flatMap(d=>d.print?[d.print.id]:[]));for(const d of laid)assert.ok(drawer(c).some(p=>p.id===d.print!.id),'What lies in the book stays');assert.ok(drawer(c).length<=leaves.length+m.facts.length&&drawer(c).filter(p=>p.season===s).length<=leaves.length+Object.keys(m.horses).length)
  }}})
+// A class on the Wednesday and one on the Sunday of the same week, and a show without a day is
+// told by its Sunday. 7 January 2026 was a Wednesday.
+assert.deepEqual([dayOf(52+2,0),dayOf(52+2,4),dayOf(52+2)],['7 January','11 January','11 January'])
 assert.ok(parted>0,'No horse left');assert.ok(kinds.size>9,[...kinds.keys()].join())
 // The drawer: those for the album have a limit of their own and push out nothing that was bought.
 {

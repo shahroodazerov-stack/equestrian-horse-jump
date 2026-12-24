@@ -40,7 +40,7 @@ function days(m:Memory,from:number,to:number,h?:number):Day[]{
  // One rail in the deciding round, and the class was gone.
  for(const {round,result,spot} of railed(m,{from,to}))if(own(round)&&result.pos<9)out.push({k:'day',key:'cost',at:round.at,z:64+2*round.level+(spot.last?8:0)+(result.led?5:0)-Math.min(8,result.pos),h:round.h,place:round.place,round,result})
  const near=closest(meetings(m,undefined,from,to).filter(q=>own(q.fact)&&q.ahead&&q.s!==undefined&&Math.abs(q.s)<1))
- if(near){const r=roundFor(m,near.fact);out.push({k:'day',key:'close',at:near.fact.at,z:63+10*(1-Math.abs(near.s!)),h:near.fact.h,place:near.fact.place,result:near.fact,gap:{who:near.who,s:near.s!,you:near.you,they:near.they},...(r?{round:r}:{})})}
+ if(near){const r=roundFor(m,near.fact);out.push({k:'day',key:'close',at:near.fact.at,z:55+18*(1-Math.abs(near.s!)),h:near.fact.h,place:near.fact.place,result:near.fact,gap:{who:near.who,s:near.s!,you:near.you,they:near.they},...(r?{round:r}:{})})}
  // Whatever else was ridden, the higher and the better the sooner.
  for(const q of results(m,{from,to}))if(own(q)&&q.pos){const r=roundFor(m,q);out.push({k:'day',key:'ride',at:q.at,z:12+3*q.level+24*(1-q.pos/Math.max(2,q.of)),h:q.h,place:q.place,result:q,...(r?{round:r}:{})})}
  return out

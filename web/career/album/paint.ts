@@ -42,9 +42,10 @@ function lines(g:G,s:string,x:number,y:number,t:Type,room:number,step=1.32):numb
  if(line){set(g,t);g.fillText(line,x,y);y+=t.size*step}
  return y
 }
+// If a print has to be cut in height it loses more of the rails than of the sky over the helmet.
 function lay(g:G,p:Picture|undefined,[x,y,w,h]:Box){
  if(!p)return
- const k=Math.max(w/p.w,h/p.h),sw=w/k,sh=h/k,sx=Math.max(0,Math.min(p.w-sw,p.w*p.at-sw/2)),sy=(p.h-sh)*(p.print?.5:.62)
+ const k=Math.max(w/p.w,h/p.h),sw=w/k,sh=h/k,sx=Math.max(0,Math.min(p.w-sw,p.w*p.at-sw/2)),sy=(p.h-sh)*(p.print?.3:.62)
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(p.image,sx,sy,sw,sh,x,y,w,h)
 }
 const rule=(g:G,x:number,y:number,w:number)=>{g.fillStyle=hair;g.fillRect(x,Math.round(y),w,1)}
@@ -55,7 +56,7 @@ const picked=(l:readonly Picture[])=>{const own=l.filter(p=>p.print);return own.
 export function paint(g:G,w:number,h:number,q:Page,least=0){
  const tall=w<h,k=tall?w/780:Math.min(w/1920,h/1080),px=(n:number)=>Math.max(n*k,Math.min(least,n)),d=q.words
  g.fillStyle=paper;g.fillRect(0,0,w,h)
- const name:Type={size:px(44),weight:840,width:'expanded',close:-.02},date:Type={size:px(26)},small:Type={size:px(25),width:'semi-condensed'},unit:Type={size:px(31),weight:640,width:'semi-condensed'},note:Type={size:px(18),width:'semi-condensed',colour:soft}
+ const name:Type={size:px(44),weight:840,width:'expanded',close:-.02},date:Type={size:px(26)},small:Type={size:px(25),width:'semi-condensed'},unit:Type={size:px(31),weight:640,width:'semi-condensed'},note:Type={size:px(19),width:'semi-condensed',colour:soft}
  // The figure is red where something fell or somebody stopped.
  const figure:Type={size:px(tall?170:168),weight:800,close:-.035,colour:['cost','out','fell'].includes(q.key)?red:ink}
  const m=tall?w*.062:Math.max(56*k,18),bottom=h-Math.max(44*k,16)

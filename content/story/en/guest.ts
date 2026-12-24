@@ -38,7 +38,7 @@ export const comes:Record<Voice,Record<string,string[]>>={
   'lead.they':['{they} to {you} for me, I looked it up this morning.'],
   even:['{you} each at the shows, I would like to settle that.']},
  dry:{
-  first:['I’m from the farm with the green gate, this is {horse}.'],
+  first:['I’m from the farm with the green gate, this is {horse}.','{horse} needed an outing and yours is the nearest ring.'],
   poles:['Your poles are heavier than mine, I did notice.'],
   entry:['I left the wallet at home after last time.'],
   you:['You won last time, the same fences I hope.'],

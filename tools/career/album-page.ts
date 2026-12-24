@@ -1,6 +1,6 @@
 // Every page of the album as a player sees it, at two sizes, and the files it saves. The
 // career and the prints are those of album.ts, so nothing is drawn in the ring.
-//   BASE=http://127.0.0.1:5411/ npx tsx tools/career/album-page.ts IN OUT [bare=1] [save=1] [horse=ID]
+//   BASE=http://127.0.0.1:5411/ npx tsx tools/career/album-page.ts IN OUT [bare=1] [save=1] [horse=ID] [sizes=1280x720,390x844]
 // `bare` shows the book of a machine without a graphics card, which has no prints. `horse`
 // sells that horse and shows its pages.
 import {existsSync,mkdirSync,readFileSync,readdirSync,writeFileSync} from 'node:fs'
@@ -19,7 +19,7 @@ try{
  const press=(a:string)=>p.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;document.getElementById('ui')!.append(b);b.click();b.remove()},a),name=o.bare?'bare':o.horse?'horse':'year'
  const drawn=async()=>{await p.waitForFunction(()=>document.querySelector<HTMLElement>('.leaf canvas:not(.under)')?.dataset.drawn!==undefined);await p.waitForTimeout(60)}
  if(o.horse){await p.evaluate('delete app.disk.career.state.review');await press('career');await press('c-tab2');await press('c-sell'+o.horse);await press('c-sell'+o.horse)}else await press('career')
- for(const [w,h] of [[1280,720],[390,844]] as const){
+ for(const [w,h] of (o.sizes??'1280x720,390x844').split(',').map(s=>s.split('x').map(Number))){
   await p.setViewportSize({width:w,height:h})
   for(let i=0;i<12;i++){
    await drawn();await p.waitForTimeout(250);await p.screenshot({path:`${out}/${name}-${w}-${i+1}.png`})
@@ -28,7 +28,7 @@ try{
    await p.keyboard.press('ArrowRight')
   }
   if(w===1280&&o.save){const files:Download[]=[];p.on('download',f=>files.push(f));await press('c-leafsave');await p.waitForSelector('.toast,.notice').catch(()=>{});await p.waitForTimeout(1500);for(const f of files){await f.saveAs(out+'/saved/'+f.suggestedFilename());console.log('saved',f.suggestedFilename())}}
-  if(w===1280)for(let i=0;i<12;i++)await p.keyboard.press('ArrowLeft')
+  for(let i=0;i<12;i++)await p.keyboard.press('ArrowLeft')
  }
  await p.setViewportSize({width:1280,height:720});await p.keyboard.press('Escape');await p.waitForTimeout(400);console.log('after it',await p.evaluate(()=>document.querySelector('h2')?.textContent));await p.screenshot({path:`${out}/${name}-after.png`})
 }finally{await b.close()}

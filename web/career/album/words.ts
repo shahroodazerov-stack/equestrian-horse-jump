@@ -41,7 +41,8 @@ const age=(at:number,born:number)=>seasonOf(at)-born
 export function wordsOf(d:Leaf,o:Book):Words{
  const m=o.memory,horse=d.h===undefined?undefined:m.horses[d.h],name=horse?.name??'',c=d.result??d.round,q=d.result,r=d.round,place=d.place?places[d.place]:undefined
  const cls=c?say(kinds[c.cls])+(place?.land?'':' '+K.metres(c.tall)):'',ride=[name,cls].filter(Boolean).join(', '),of=q?.pos?tr`${nth(q.pos)} of ${q.of}`:r?went(r):''
- const by=q?.with?q.with.s!==undefined&&!q.with.f?q.with.s>0?tr`${sharp(q.with.s)} ahead of ${o.nameOf(q.with.id)}`:q.with.s<0?tr`${sharp(q.with.s)} behind ${o.nameOf(q.with.id)}`:'':'':''
+ // Whoever has left the sport since then has no name in the list any more, and the page goes without.
+ const them=q?.with?o.nameOf(q.with.id):'',by=q?.with&&them!==tr`Retired`?q.with.s!==undefined&&!q.with.f?q.with.s>0?tr`${sharp(q.with.s)} ahead of ${them}`:q.with.s<0?tr`${sharp(q.with.s)} behind ${them}`:'':'':''
  const w:Words={when:o.horse?tr`${dayOf(d.at,(r??q)?.day)}, season ${seasonOf(d.at)}`:dayOf(d.at,(r??q)?.day),where:place?.city??'',big:'',unit:'',lines:[],credit:d.print?.nr??(place&&d.k!=='sum'?place.land?tr`The country at ${place.city}`:tr`The ring in ${place.city}`:'')},is=(big:string,unit:string,...lines:string[])=>Object.assign(w,{big,unit,lines:lines.filter(Boolean)})
  // A print of another day tells its own place and date, or the caption would be wrong.
  if(d.print&&(d.trade||d.weeks||d.k==='cover'||d.k==='horse'))w.credit+=', '+places[d.print.place].city+(d.print.season===o.season?'':' '+tr`season ${d.print.season}`)
