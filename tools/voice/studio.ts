@@ -1,0 +1,55 @@
+// The name of a sentence on the way from a studio into the game:
+//   fergal_rail_c3.wav, isolde_pair_eb1_mare.wav, fergal_time_b2_41-7.wav
+// Who, on what occasion, which line, and what changes in it. A second take has
+// _take2 at the end. tools/voice/pack.py finds the words by this name.
+import type {Voice} from '../../web/show/commentary'
+export const people:Record<Voice,string>={caller:'fergal',expert:'isolde'}
+const plain=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+export function fileOf(voice:Voice,id:string,...change:string[]){
+ const [group,...rest]=id.split('.')
+ return [people[voice],group,plain(rest.join('.').replace('/2','b')),...change.map(plain).filter(Boolean)].join('_')
+}
+// What a line is for, as one tells it to somebody who stands at a microphone: when
+// it comes, how it is said, and how much voice it takes, from 1 (aside) to 5 (a
+// rail in the last line). The day is recorded from the quiet ones to the loud ones.
+export const moments:Record<string,[when:string,how:string,voice:number]>={
+ place:['Before the first rider. The camera shows the arena.','Unhurried. You like being here.',2],
+ course:['Before the first rider, walking through the course.','To somebody who knows the sport. Matter of fact.',2],
+ who:['A pair rides in.','A name is a name: clear, warm, no hurry.',2],
+ pair:['They canter to the start. About the horse or the rider.','Chatting. Said to the other one, not to the crowd.',2],
+ task:['Just before the start: what they need today.','Matter of fact.',2],
+ board:['The result is on the board.','For the record. The last word goes down.',2],
+ start:['Through the start, to the first fence.','Now it counts. Short.',3],
+ jump:['A fence has just gone well or not so well.','Straight after landing. You saw it, you say it.',3],
+ line:['In a line, on the way to a related fence.','Quick and low, before he takes off.',3],
+ turn:['In a turn, looking for the next fence.','Quiet, with the eyes on the line.',2],
+ next:['On the way to the next fence.','Low and short. Leave room for the jump.',3],
+ why:['After a mistake: the reason.','Explaining, not judging. You have done it yourself.',2],
+ later:['A few seconds after a mistake.','Thinking aloud.',2],
+ time:['The clock, somewhere in the round.','In passing.',2],
+ run:['Between two lines, with room to talk.','Chatting, half a voice.',1],
+ rail:['A rail falls. Now.','Out before you have thought about it. Up, and down with the pole. Never sad.',5],
+ recap:['Several rails are down.','Plain. No drama left.',2],
+ rub:['The rail moved and stayed up.','Breath held, then let go.',4],
+ neat:['Something was ridden really well.','Two or three words. You mean it.',3],
+ wet:['A foot in the water.','A fact, a bit of a pity.',3],
+ foot:['A foot slips or a rail is touched on the way.','Short, a little alarmed.',3],
+ stop:['He stops at a fence.','Surprised.',4],
+ back:['After the stop they come round again.','Calming down.',2],
+ deep:['He got too close to the fence.','Short. You felt it in your own back.',3],
+ long:['He took off from too far away.','Short, breath in.',4],
+ stumble:['He stumbles on landing.','Alarmed, then relieved.',4],
+ slip:['A leg slides away in the turn.','Alarmed.',4],
+ spook:['He jumps sideways from something.','Amused if nothing happens.',3],
+ look:['He looks at something and hesitates.','Low, watching.',3],
+ runout:['He runs past the fence.','Surprised.',4],
+ stirrup:['The foot is out of the stirrup.','You have seen it before the others.',3],
+ found:['The foot is back in the stirrup.','Relieved, small.',2],
+ unseated:['The rider is nearly off and stays on.','Loud, then relieved.',4],
+ fall:['The rider falls.','Quiet at once. Never excited. People are watching over them.',3],
+ buck:['He bucks.','Amused.',3],
+ empty:['The horse is getting tired.','Concerned, low.',2],
+ end:['Through the finish.','A clear round lifts. With faults it is level and kind.',4],
+ out:['The round is over early.','Nobody enjoys saying it.',2],
+ sum:['After the round, looking back on it.','Winding down. One thought.',2]
+}
