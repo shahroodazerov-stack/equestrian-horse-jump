@@ -8,7 +8,7 @@ type Shades=number[]
 // Three tiers. The shares say how many of a hundred wear each.
 export type Dress={most:Shades,some:Shades,rare:Shades,share:[number,number,number],white:number}
 const navy=0x202b41,ink=0x1b1c20,coal=0x32373f,grey=0x5e6773,ash=0x858d98,denim=0x3d5273,olive=0x474a37,bark=0x4f3e2e,sand=0x9f9480,stone=0x7f7c74,
- linen=0xc2b69e,white=0xcbced0,cream=0xc9bfa8,sky=0x8ba2ba,steel=0x4b6684,wine=0x532630,bottle=0x233d2f,moss=0x5a5c3e,rust=0x7d4129,red=0x94282a,mustard=0xa67c2e,teal=0x2b5f63,rose=0xa9797c,coral=0xb0604e,lilac=0x7f7690,mint=0x8aa596,royal=0x2c4d86
+ linen=0xb5aa95,white=0xbdbbb3,cream=0xb3a78f,sky=0x8ba2ba,steel=0x4b6684,wine=0x532630,bottle=0x233d2f,moss=0x5a5c3e,rust=0x7d4129,red=0x94282a,mustard=0xa67c2e,teal=0x2b5f63,rose=0xa9797c,coral=0xb0604e,lilac=0x7f7690,mint=0x8aa596,royal=0x2c4d86
 const dresses:Record<string,Dress>={
  north:{most:[navy,ink,coal,denim,navy,grey,olive],some:[white,sky,steel,sky,wine,bottle,stone,steel],rare:[red,mustard,teal,rose,rust],share:[.66,.29,.05],white:.10},
  isles:{most:[navy,olive,ink,bark,denim,moss,coal],some:[white,cream,sky,wine,bottle,stone,steel,sand],rare:[mustard,red,rust,rose,royal],share:[.64,.30,.06],white:.11},
@@ -56,14 +56,20 @@ const amount=(kit:string,t:number)=>{
  return Math.max(kit.includes('S')?s:0,kit.includes('M')?m:0,kit.includes('W')?w:0)
 }
 // How often each figure comes to this show. Sun hats stay at home at night.
-export function guestList(kits:string[],c?:Course){
- const p=placeOf(c),t=coolness(c),mix={g:0,a:.05,b:.06,...p.who},n={a:0,b:0,g:0,o:0}
- const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55:k.includes('h')?(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
+// Who dresses for it when the rain is on the radar: shirts and tweed stay in the wardrobe, jackets and scarves come out.
+export function guestList(kits:string[],c?:Course,chill=0){
+ const p=placeOf(c),t=Math.min(3,coolness(c)+chill),mix={g:0,a:.05,b:.06,...p.who},n={a:0,b:0,g:0,o:0}
+ const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55*(chill>.9?.6:1):chill>.9&&k.includes('S')?.34:k.includes('h')?(chill?.1:1)*(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
  raw.forEach((v,i)=>n[kind(kits[i])]+=v)
  const rest=1-mix.g-mix.a-mix.b,to={g:mix.g,a:mix.a,b:mix.b,o:Math.max(0,rest)}
  return raw.map((v,i)=>{const k=kind(kits[i]);return n[k]?v/n[k]*to[k]:0})
 }
-export const childrenOf=(kits:string[],c?:Course)=>{const t=coolness(c);return kits.map((k,i)=>k.includes('K')&&amount(k,t)>.15?i:-1).filter(i=>i>=0)}
+export const childrenOf=(kits:string[],c?:Course,chill=0)=>{const t=Math.min(3,coolness(c)+chill);return kits.map((k,i)=>k.includes('K')&&amount(k,t)>.15?i:-1).filter(i=>i>=0)}
+// Jackets, padded vests and jumpers in the order of the sheets. None of them is white:
+// a pale one is wool or canvas.
+export const warmth={seated:[10,12,13,16,17,18,19,20,21,23,25,26],standing:[4,6,8,9,11,13],rail:[0,1,2,3,8,11,12,14,15,16,17]}
+export const pale=(c:number)=>c===white||c===cream||c===linen
+export const wool=(q:number)=>[0x8d8474,0x74736e,ash,0x9a8c74,grey,olive][Math.floor(6*q)]
 // One colour for one person. r and q are two numbers from 0 to 1.
 export function colourFor(d:Dress,cool:number,r:number,q:number){
  const pick=(a:number[])=>a[Math.min(a.length-1,Math.floor(q*a.length))],pale=d.white*(cool<1?1.:cool>2?.45:.86-.2*(cool-1))

@@ -21,11 +21,15 @@ import {nearFigures} from '../../web/people/crowd-figures'
 import {told} from '../../web/people/crowd-mood'
 import {Happens,St,type Happening} from '../../content/ride-events'
 import type {RideEvent} from '../../web/sim'
+import type {Course} from '../../content/courses'
+import type {Conditions} from '../../web/light/conditions'
 import {V,bake,box,group,rand,rod} from '../../web/mesh'
 const seatShell=()=>{const g=new T.BoxGeometry(.44,.05,.42);g.translate(0,.42,0);const b=new T.BoxGeometry(.44,.42,.05);b.translate(0,.66,-.2);return [g,b]}
-export async function open(W:number,H:number,site:number,mode:string,low=false){
+export async function open(W:number,H:number,site:number,mode:string,low=false,sky?:number[]){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
  const night=mode==='night',evening=mode==='evening',c=visit(schooling,site,0,stops[site].sand,night&&site===0,evening)
+ // WEATHER=wet,rain,cloud,mist,wind,change: the last is the rain it changes to between second 60 and 72.
+ if(sky)(c as Course&{conditions?:Conditions}).conditions={seed:7,hour:14,wet:sky[0],rain:sky[1]??0,cloud:sky[2]??(sky[1]?1:.5),mist:sky[3]??0,wind:[sky[4]??4,.6],...(sky[5]===undefined?{}:{change:{from:60,to:72,rain:sky[5],cloud:1}})}
  await Promise.all([loadCrowd(),loadPlate(plateFor(c))])
  const sc=new T.Scene(),photo=photographed(c),stop=stops[site],sun=illumination(c)
  const t0=performance.now();roster.length=0
