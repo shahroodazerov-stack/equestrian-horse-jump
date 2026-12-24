@@ -1,28 +1,27 @@
 // The settings pages. Each line names one choice and says in a sentence what
 // it changes. The sentence for the line in focus stands beside the list.
 import {tr} from '../content/text'
-import {defaults,layouts,type Settings} from './controls'
+import {defaults,type Settings} from './controls'
 import {least,mapOf,partKeys} from './interface/shown'
 type Key=Exclude<keyof Settings,'bindings'>
 type Line={key:Key,name:string,note:string,items?:string[],range?:[number,number,number],show?:(v:number)=>string}
 const percent=(v:number)=>Math.round(v*100)+'%'
 // The names in English lead to the lines, so only the titles are translated.
-export const titles:Record<string,string>={Riding:tr`Riding`,Controls:tr`Controls`,Controller:tr`Controller`,Graphics:tr`Graphics`,Sound:tr`Sound`,Display:tr`Display`,'Save data':tr`Save data`,Credits:tr`Credits`}
+export const titles:Record<string,string>={Riding:tr`Riding`,Graphics:tr`Graphics`,Sound:tr`Sound`,Display:tr`Display`,'Save data':tr`Save data`,Credits:tr`Credits`}
 export const sections=Object.keys(titles)
 export const lines:Record<string,Line[]>={
  Riding:[
+  {key:'sensitivity',name:tr`Steering`,note:tr`How far the horse turns for the same key or stick.`,range:[.55,1.5,.05],show:percent},
+  {key:'hold',name:tr`Tap instead of hold`,note:tr`One press holds a rein or a leg, the next lets go.`},
   {key:'beeps',name:tr`Take-off tone`,note:''},
   {key:'dist',name:tr`Camera distance`,note:'',range:[4.8,8,.1],show:v=>v.toFixed(1)+' m'},
   {key:'fov',name:tr`Field of view`,note:'',range:[39,61,1],show:v=>v+'°'}],
+ // On the page of the controls, web/interface/controls-page.ts.
  Controls:[
-  {key:'sensitivity',name:tr`Steering`,note:'',range:[.55,1.5,.05],show:percent},
-  {key:'hold',name:tr`Tap instead of hold`,note:''}],
- Controller:[
-  {key:'layout',name:tr`Layout`,note:tr`Trigger: jump on the right trigger. Left-handed: sticks and triggers swapped.`,items:layouts.map(l=>l.name)},
-  {key:'curve',name:tr`Stick response`,note:tr`Higher gives finer turns near the centre.`,range:[0,1,.1],show:v=>v?percent(v):tr`Linear`},
-  {key:'deadzone',name:tr`Dead zone`,note:tr`Raise it if the horse drifts with the stick at rest.`,range:[.04,.4,.02],show:percent},
-  {key:'rumble',name:tr`Vibration`,note:tr`Hooves, take-off, landing, rails.`,range:[0,1,.1],show:v=>v?percent(v):tr`Off`},
-  {key:'invert',name:tr`Invert camera tilt`,note:tr`Stick up looks down.`}],
+  {key:'curve',name:tr`Stick response`,note:'',range:[0,1,.1],show:v=>v?percent(v):tr`Linear`},
+  {key:'deadzone',name:tr`Dead zone`,note:'',range:[.04,.4,.02],show:percent},
+  {key:'rumble',name:tr`Vibration`,note:'',range:[0,1,.1],show:v=>v?percent(v):tr`Off`},
+  {key:'invert',name:tr`Invert camera tilt`,note:''}],
  Graphics:[
   {key:'quality',name:tr`Preset`,note:tr`Auto lowers the resolution when the picture runs late.`,items:[tr`Auto`,tr`Performance`,tr`Balanced`,tr`Cinematic`]},
   {key:'render',name:tr`Resolution scale`,note:tr`70% halves the work of the graphics card.`,range:[.5,1.5,.05],show:percent},
@@ -80,9 +79,10 @@ export function row(cfg:Settings,l:Line,at:number){
  if(l.range)return `<label class="opt" data-line="${at}"><span>${l.name}</span>${bar}<output>${value}</output></label>`
  return `<button class="opt${part(l.key)?' part':''}" data-line="${at}" data-step="${l.key}" aria-label="${l.name}: ${value}"><span>${l.name}</span><i class="less"></i><output>${value}</output><i class="more"></i></button>`
 }
+export const find=(key:Key)=>Object.values(lines).flat().find(q=>q.key===key)!
 // The next value of a list or a switch.
 export function turn(cfg:Settings,key:Key,step:number){
- const l=Object.values(lines).flat().find(q=>q.key===key)!
+ const l=find(key)
  // Choosing one part under Minimal or Off starts from what that preset shows.
  if(part(key)&&cfg.hud){for(const k of partKeys)Object.assign(cfg,{[k]:now(cfg,k)});cfg.map=true;cfg.hud=0}
  const v=now(cfg,key)

@@ -26,9 +26,9 @@ The keys of show jumping and cross-country are the aids of a rider. No aid does 
 | R | View | Start the round again. A championship round asks first. |
 | Esc | Menu | Pause. |
 
-Every key can be changed in **Settings → Controls**. A key that is already taken swaps places. **Settings → Controller** has three layouts (reins on the triggers, legs on the triggers, left-handed), the response curve and the dead zone of the sticks, and the strength of the vibration.
+Every key and every button can be changed in **Settings → Riding → Controls**, on the page before a ride (More → Controls) and in the pause. The page has seven groups: reins, legs, seat, gaits, camera, game and sticks. Press a line, then the new key or the new button. One that was in use changes places with the old one, and the page shows both lines. The sticks have three layouts (reins on the triggers, legs on the triggers, left-handed); a layout puts all buttons where it has them. There, too: which stick steers, its response and dead zone, and the strength of the vibration. R, or X on a controller, pressed twice puts everything back. Esc always stops the clock, whatever Pause is set to. In a dressage test the buttons of the layout count, and of the player's own only camera, restart and pause.
 
-Menus work with the arrow keys and Enter, with a controller, by touch or with a mouse. Q and E, or the bumpers, change the page of the settings.
+Menus work with the arrow keys and Enter, with a controller, by touch or with a mouse. Q and E, or the bumpers, change the page of the settings and the group of the controls.
 
 After a pause at a canter the ride and its clock wait for a count of three.
 

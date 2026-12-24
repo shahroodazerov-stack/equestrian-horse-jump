@@ -176,7 +176,6 @@ details p{margin-bottom:.6em}
 .keycap kbd{margin:0}
 #about{align-self:start;position:sticky;top:0;padding-top:.3rem}
 #about h3{margin-bottom:.4em}
-.padmap{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 2rem;margin-top:1.1rem;color:var(--soft)}
 /* Grand Prix and cross-country: the season as a list, the chosen place beside it. */
 .arrive{--flap:min(55rem,65vw)}
 .arrive .sheet{gap:1.2rem;padding-right:1.6rem}

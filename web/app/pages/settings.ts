@@ -1,33 +1,30 @@
 import {aidsName} from '../../interface/aids-page'
+import {layoutName} from '../../interface/controls-page'
 import {creditsPage} from '../../interface/credits'
 import '../../interface/credits.css'
 import '../../interface/setup.css'
 import {game} from '../../interface/brand'
 import {tr} from '../../../content/text'
 import {version as buildVersion} from '../../../package.json'
-import {aidButtons,buttonFor,defaultKeys,defaults,keyname,keys,tested} from '../../controls'
-import {button} from '../../glyph'
-import {rumble} from '../../haptics'
+import {defaults} from '../../controls'
 import {lines,row as optionRow,sections,titles,turn as turnOption,valueOf} from '../../options'
 import {btn,el,filesLink,panel,tabs,ui} from '../../ui'
 import {on} from '../actions'
 import {persist,prepareRide,quality,settings} from '../apply'
 import {page,unlock} from '../flow'
 import {toast} from '../format'
-import {input} from '../input'
 import {onScreen} from '../screens'
 import {app} from '../state'
 export function preferences(){
  page('settings',app.settingFrom)
  const name=sections[app.settingTab],list=lines[name]
- // The assists have a page of their own, and this line leads to it.
- const rows=(name==='Riding'?`<button class="opt way" data-act="aids"><span>${tr`Assists`}</span><output>${aidsName()}</output></button>`:'')+(list?.map((l,i)=>optionRow(app.cfg,l,i)).join('')??'')
- const extra=name==='Controls'?Object.entries(keys).map(([id,k])=>`<div class="opt"><span>${k[1]}${tested[id]?`<small>${tr`In dressage: ${tested[id].toLowerCase()}`}</small>`:''}</span>${btn('bind-'+id,'<kbd>'+keyLabel(id)+'</kbd>','keycap')}</div>`).join(''):
- name==='Controller'?`<p id="pad" class="under">${padName()}</p><div class="padmap">${padTable()}</div>`:
- name==='Sound'?`<label class="opt" data-delay><span>${tr`Freestyle music advance`}</span><input type="range" data-pref="offsetMs" aria-label="${tr`Freestyle music advance`}" min="-100" max="100" step="5" value="${app.cfg.offsetMs}"><output>${tr`${app.cfg.offsetMs} ms`}</output></label><div class="opt"><span>${tr`Four beats to compare`}</span>${btn('calibrate',tr`Play`,'keycap')}<output id="pulse" role="status">${tr`Ready`}</output></div>`:
+ // The assists and the controls have pages of their own, and these lines lead to them.
+ const way=(act:string,what:string,is:string,about:string)=>`<button class="opt way" data-act="${act}" data-about="${about}"><span>${what}</span><output>${is}</output></button>`
+ const rows=(name==='Riding'?way('aids',tr`Assists`,aidsName(),tr`What the rider does alone and what you ride.`)+way('controls',tr`Controls`,layoutName(),tr`Keys, buttons and sticks.`):'')+(list?.map((l,i)=>optionRow(app.cfg,l,i)).join('')??'')
+ const extra=name==='Sound'?`<label class="opt" data-delay><span>${tr`Freestyle music advance`}</span><input type="range" data-pref="offsetMs" aria-label="${tr`Freestyle music advance`}" min="-100" max="100" step="5" value="${app.cfg.offsetMs}"><output>${tr`${app.cfg.offsetMs} ms`}</output></label><div class="opt"><span>${tr`Four beats to compare`}</span>${btn('calibrate',tr`Play`,'keycap')}<output id="pulse" role="status">${tr`Ready`}</output></div>`:
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
  panel(tr`Settings`,'',`<div class="setup">${tabs(sections.map(k=>titles[k]),app.settingTab,'tab',true)}<div class="rows">${rows}${extra}</div>${list?'<aside id="about"></aside>':''}</div>`,list?btn('reset',tr`Reset ${titles[name].toLowerCase()}`):'',true,tr`Back`,'','setuppage')
- if(list)explain(ui.querySelector<HTMLElement>('[data-line]')!)
+ if(list)explain(ui.querySelector<HTMLElement>('[data-about],[data-line]')!)
  if(name==='Save data'&&import.meta.env.PROD&&!window.desktop){
   const pack=el('pack')
   if(app.offlineText)pack.textContent=app.offlineText
@@ -36,18 +33,10 @@ export function preferences(){
   }).catch(()=>{if(!app.offlineText)pack.textContent=tr`Go online to install the game.`})
  }
 }
-const keyLabel=(id:string)=>keyname(app.cfg.bindings[id])
-export const padName=()=>input.pad?input.pad.replace(/\s*\(.*$/,''):tr`No controller connected`
-export function padTable(){
- const id=input.pad,{layout}=app.cfg,stick=`<kbd class="pad">${layout===2?'RS':'LS'}</kbd>`
- const list=(use:[string,string][],of:(k:string)=>number[])=>use.map(([k,name])=>`<span>${of(k).map(i=>button(id,i)).join('')}${name}</span>`).join('')
- const jumping=list([['jump',tr`Leg, canter`],['short',tr`Left rein`],['long',tr`Right rein`],['up',tr`Next gait`],['down',tr`Slower gait`],['lead',tr`Change lead`],['back',tr`Halt, step back`],['cam',tr`Camera`],['retry',tr`Restart`],['pause',tr`Pause`]],k=>k==='up'?[12]:aidButtons(layout,k))
- const dressage=list([['up',tr`More pace`],['jump',tr`Salute`],['collect',tr`Collect`],['short',tr`Shorten`],['long',tr`Lengthen`],['latL',tr`Leg-yield left`],['latR',tr`Leg-yield right`]],k=>[buttonFor(layout,k)])
- return `<h3>${tr`Jumping`}</h3><span>${stick}${tr`Turn, and your weight`}</span>${jumping}<h3>${tr`Dressage`}</h3>${dressage}`
-}
 export function explain(row:HTMLElement|null){
  const about=document.getElementById('about')
  if(!about||!row)return
+ if(row.dataset.about){about.innerHTML=`<h3>${row.querySelector('span')!.textContent}</h3><p>${row.dataset.about}</p>`;return}
  const l=lines[sections[app.settingTab]]?.[Number(row.dataset.line)]
  about.innerHTML=l?`<h3>${l.name}</h3>${l.note?`<p>${l.note}</p>`:''}`:row.dataset.delay!==undefined?`<h3>${tr`Freestyle music advance`}</h3><p>${tr`Raise it for wireless headphones that play late.`}</p>`:''
 }
@@ -58,8 +47,6 @@ export function applied(key:string){
   quality();app.menuDirty=true
   if(key==='quality'&&app.settingFrom==='pause'){prepareRide(app.course,app.horse);if(app.view.land.footing)app.run.restoreFooting(app.view.land.footing.stepAt)}
  }
- if(key==='layout'&&document.querySelector('.padmap'))document.querySelector('.padmap')!.innerHTML=padTable()
- if(key==='rumble')rumble(input.index,'land',app.cfg.rumble)
 }
 const savePage=()=>`<div class="grid"><section><h3>${app.storeOK?window.desktop?tr`Saved on this computer`:tr`Saved in this browser`:tr`Not saved`}</h3><p>${app.storeOK?tr`Settings, results, championship and the last eight rides.`:tr`This browser keeps nothing. Export the save before you close the page.`}</p><div class="pairrow">${btn('export',tr`Export save`)}${btn('import',tr`Import save`)}<input id="file" hidden type="file" accept=".json"></div></section><section>
  ${import.meta.env.PROD&&!window.desktop?`<h3>${tr`Play offline`}</h3>${btn('offline',tr`Install or check`,'secondary')}<p id="pack" role="status">${tr`Checking the size`}</p>`:''}${filesLink()}<p>${tr`Version ${buildVersion} · ${app.view.backend}`}</p></section></div>`
@@ -93,14 +80,12 @@ export function stepOption(line:HTMLElement,by:number){
  applied(key);explain(line)
 }
 // What the buttons do.
-on('settings controls',(_,a)=>{app.settingFrom=app.screen;app.settingTab=a==='controls'?input.pad?2:1:app.settingTab;preferences()})
+on('settings',()=>{app.settingFrom=app.screen;preferences()})
 on('tab*',id=>{app.settingTab=id;preferences()})
-on('bind-*',(_,a)=>{input.capture=a.slice(5);const target=ui.querySelector('[data-act="'+a+'"]')!;target.textContent=tr`Press a key`})
 on('reset',()=>{
  const name=sections[app.settingTab]
  for(const l of lines[name]??[])Object.assign(app.cfg,{[l.key]:defaults[l.key]})
  if(name==='Display')app.cfg.map=true
- if(name==='Controls')app.cfg.bindings=defaultKeys()
  if(name==='Sound')app.cfg.offsetMs=0
  settings();quality();preferences();toast(tr`${titles[name]} reset`)
 })

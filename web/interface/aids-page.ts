@@ -13,6 +13,7 @@ import {onScreen} from '../app/screens'
 import {app} from '../app/state'
 import {saddle} from '../coach'
 import {aid as cap,button} from '../glyph'
+import {take} from '../focus'
 import {aidsOf,change,easeOf,presetAids,presetOf,setAids,sets,working,type Aids,type Preset} from './aids'
 import {tr} from '../../content/text'
 import {closeup,ready,stage} from './closeups'
@@ -47,9 +48,10 @@ function yours(a:Aids){
  const works=working(version()) as readonly Name[],list=hold().filter(([k])=>works.includes(k)&&!a[k]).map(q=>q[1])
  return !list.length?tr`You set the pace.`:list.length===1?tr`You ride ${list[0]}.`:tr`You ride ${list.slice(0,-1).join(', ')} and ${list.at(-1)!}.`
 }
+const ownSet=()=>`<button data-act="preset-own" data-step="set" class="active" aria-pressed="true" data-first>${tr`Your own`}</button>`
 const row=(a:Aids)=>{
  const set=presetOf(a),name=names()
- return sets.map(p=>`<button data-act="preset-${p}" data-step="set" class="${set===p?'active':''}" aria-pressed="${set===p}"${set===p?' data-first':''}>${name[p]}</button>`).join('')+(set?'':`<button data-act="preset-own" data-step="set" class="active" aria-pressed="true" data-first>${tr`Your own`}</button>`)
+ return sets.map(p=>`<button data-act="preset-${p}" data-step="set" class="${set===p?'active':''}" aria-pressed="${set===p}"${set===p?' data-first':''}>${name[p]}</button>`).join('')+(set?'':ownSet())
 }
 // What stands beneath the switches: off, and what this value does.
 function told(a:Aids){
@@ -72,7 +74,7 @@ export function aidsPage(){
  // These lines are no settings of web/options.ts, so they answer for themselves.
  const line=(e:Event)=>(e.target as HTMLElement).closest<HTMLElement>('[data-step]')
  root.addEventListener('click',e=>{const l=line(e);if(l?.dataset.aid){e.stopPropagation();step(l,1)}})
- root.addEventListener('step',e=>{const l=line(e);if(!l)return;e.stopPropagation();const by=(e as CustomEvent).detail as number;if(l.dataset.aid)step(l,by);else another(by)})
+ root.addEventListener('step',e=>{const l=line(e);if(!l)return;e.stopPropagation();const by=(e as CustomEvent).detail as number;if(l.dataset.aid)step(l,by);else another(by,l.dataset.act!)})
  root.addEventListener('focusin',e=>{const l=line(e);if(l)stand(l.dataset.aid as Name??'set')})
 }
 function stand(to:Name|'set'){
@@ -90,9 +92,9 @@ function step(l:HTMLElement,by:number){
  keep(a,by);announce(about()[k].name+': '+valueOf(a,k))
 }
 // Left and right on the lower edge go from set to set. From one's own set they lead to its neighbours in the order.
-function another(by:number){
- const i=sets.indexOf(presetOf(mine())!),to=i<0?by>0?0:sets.length-1:Math.max(0,Math.min(sets.length-1,i+by))
- if(to!==i)choose(sets[to],by)
+function another(by:number,on:string){
+ const i=sets.indexOf(on.slice(7) as Preset),to=i<0?by>0?0:sets.length-1:Math.max(0,Math.min(sets.length-1,i+by))
+ if(to!==i)choose(sets[to],by);else if(by>0)take(ui.querySelector<HTMLElement>('.aidspage .crumb'))
 }
 function choose(p:Preset,by=sets.indexOf(p)-sets.indexOf(presetOf(mine())!)){
  at='set';keep({...presetAids[p]},by||1);announce(names()[p]+'. '+yours(mine()))
@@ -112,7 +114,10 @@ function keep(a:Aids,by=1){
  setAids(app.cfg,a);settings()
  if(from==='pause'){if(saddle.lesson?.run===app.run)saddle.lesson.help(easeOf(app.cfg));else if(app.lessonAt<0)change(app.run,app.cfg)}
  const top=document.getElementById('presets');if(!top)return
- const below=top.contains(document.activeElement);top.innerHTML=row(a)
+ // The sets stay the same buttons. Only one's own comes and goes.
+ const below=top.contains(document.activeElement),set=presetOf(a),mark=(b:HTMLElement,on:boolean)=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.toggleAttribute('data-first',on)}
+ for(const p of sets)mark(top.querySelector<HTMLElement>(`[data-act=preset-${p}]`)!,p===set)
+ const own=top.querySelector('[data-act=preset-own]');if(set)own?.remove();else if(!own)top.insertAdjacentHTML('beforeend',ownSet())
  if(below)top.querySelector<HTMLElement>('[data-first]')?.focus({preventScroll:true})
  document.getElementById('yours')!.textContent=yours(a)
  let nth=0

@@ -18,8 +18,11 @@ import {app} from '../state'
 import {pick} from './brief'
 // The horse behind the first page. He stays on the pages that lie over him and
 // is led away before anything else needs the canvas.
-const barn=barnFront(),over=['home','settings','aids','tack','level','comp','circuit','train','field','archive','career','found','today']
-new MutationObserver(()=>{if(!barn.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))barn.page();else barn.close()}).observe(ui,{childList:true})
+// It is led in with the first page. While the files of the game are still being read it
+// may not be there.
+let led:ReturnType<typeof barnFront>|undefined
+const barn=()=>led??=barnFront(),over=['home','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today']
+new MutationObserver(()=>{if(!led?.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))led.page();else led.close()}).observe(ui,{childList:true})
 let warm=false
 export function goHome(){
  if(firstTime()&&app.screen==='boot')return startFirst()
@@ -28,7 +31,7 @@ export function goHome(){
  // At the start one arena is built and drawn once, out of sight, so that the
  // first ride does not wait for it. After a ride its arena simply stays.
  if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}
- front();barn.open()
+ front();barn().open()
 }
 // The next step of the riding lesson, until all eight are ridden clear.
 export const passed=(c:Course)=>learned(app.disk.best,courses8.indexOf(c))
@@ -56,5 +59,5 @@ on('home',()=>goHome())
 onScreen('home',{open:goHome})
 // The other menus keep the music of the first page, and the horse goes on
 // looking while somebody chooses.
-onScreen('home settings comp train archive pair circuit field aids tack level',{frame(now,dt){menuMusic();barn.frame(now,dt)}})
+onScreen('home settings comp train archive pair circuit field aids controls tack level',{frame(now,dt){menuMusic();barn().frame(now,dt)}})
 function menuMusic(){if((app.screen==='home'||app.backPage!=='pause')&&!app.calibrating)app.audio.loop(true,undefined)}

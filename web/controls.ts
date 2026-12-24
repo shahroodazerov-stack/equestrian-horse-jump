@@ -13,8 +13,8 @@ export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])
 export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,commentary:true,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,voiceMix:.9,quiet:false,rumble:.7,layout:0,curve:.5,beeps:false,offsetMs:0,music:.32,mute:false,map:true,showStrap:true,showNext:true,showGap:true,showNumber:true,showMap:1,showWord:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:.12,invert:false}
 const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
 export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
-// The arrow keys always steer, whatever the letters are set to.
-const spare:Record<string,string>={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}
+// The arrow keys always steer and Esc always stops the clock, whatever the letters are set to.
+const spare:Record<string,string>={Escape:'pause',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}
 
 // Buttons by their number in the standard layout. "go" and "steady" are
 // read as triggers: a light squeeze gives a light aid.
@@ -89,6 +89,7 @@ export class Input{
  halted=()=>false
  reverses=()=>false // Holding the lower gait at a halt steps back, as after a refusal.
  changed=()=>{} // The player took up another device.
+ heard=(_button:number)=>{} // A button came while the page of the controls waits for one.
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
  use(d:Device){if(d!==this.device){this.device=d;this.changed()}}
@@ -155,6 +156,7 @@ export class Input{
   this.pad=pad.id;this.index=pad.index
   const v=pad.buttons.map(b=>b.pressed)
   if(v.some((on,i)=>on&&!this.prev[i])||Math.hypot(pad.axes[0]||0,pad.axes[1]||0)>.5)this.use('pad')
+  if(this.capture&&!ride){const i=v.findIndex((on,i)=>on&&!this.prev[i]&&i<16);this.prev=v;if(i>=0)this.heard(i);return}
   const old=layoutOf(this.cfg),at=ride&&this.saddle()
   if(at){
    // Turn and weight on one stick. The reins and the legs lie where the player has them,

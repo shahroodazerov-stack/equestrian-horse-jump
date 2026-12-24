@@ -1,0 +1,20 @@
+/* The controls: an aid, its key and its button. The frame of the page is that of the
+   assists, the groups lie along the lower edge. */
+.bindpage.panel{--flap:42vw}
+.bindpage .switches button{display:grid;grid-template-columns:minmax(0,1fr) 6.2rem 6rem;align-items:center;gap:0;width:33.4rem;min-height:min(2.9rem,6vh);padding-block:.2rem}
+.bindpage .switches .val{grid-template-columns:minmax(0,1fr) auto}
+.bindpage .switches output{display:flex;align-items:center;gap:.4rem;color:var(--white)}
+.bindpage .switches kbd{margin:0;font-size:1.14rem;font-weight:720;height:1.66em;min-width:1.86em}
+.bindpage .switches .val output{font-size:1.42rem;font-weight:700;gap:.9rem}
+.bindpage :is(.less,.more){width:.6rem;height:1rem;visibility:hidden}
+.bindpage .here :is(.less,.more){visibility:visible}
+.bindpage :is(.less,.more):before{content:'';display:block;border:solid transparent;border-width:.4rem .52rem .4rem 0;border-right-color:currentColor;margin-top:.1rem}
+.bindpage .more:before{border-width:.4rem 0 .4rem .52rem;border-left-color:currentColor}
+.bindpage .switches .ask{grid-column:2/4;font-weight:760;color:var(--red)}
+.bindpage .switches .waits .ask{color:var(--red)}
+.bindpage .cols{display:grid;grid-template-columns:minmax(0,1fr) 6.2rem 6rem;width:33.4rem;margin:0 0 .3rem;max-width:none;padding:0 calc(1rem + var(--redge)) 0 1rem;font-size:1.1rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--soft)}
+.bindpage .cols span{font:inherit;text-transform:none;letter-spacing:0}
+.bindpage #aid{height:min(5.2rem,11vh)}
+.bindpage #aid b{min-width:9.4rem}
+.bindpage .prompts button{font:inherit;color:var(--white);background:none;padding:0;display:flex;align-items:center}
+.bindpage #presets .active{font-size:min(3.1rem,3.8vw)}
