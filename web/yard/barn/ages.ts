@@ -32,7 +32,7 @@ export function aged(h:Loose,look:Horse,genes:string,all:number){
  wrap(h.material,'-years',shedding);const fur=furOf(h.material)?.material;if(fur)wrap(fur,'-years',shedding)
  // The mane is cut where it has not grown yet, hair by hair, and before it falls there
  // is the brush that stands up.
- const cut=(m:T.Material,to:{value:number},key:string)=>wrap(m,key,s=>{manes.push(s.uniforms);s.uniforms.grownTo=to;s.fragmentShader='uniform float grownTo;\n'+s.fragmentShader.replace('float along=lockOf.g;','float along=lockOf.g;if(lockOf.g>grownTo*(.72+.56*st.r)-.004)discard;along=clamp(along/max(grownTo,.05),0.,1.);')})
+ const cut=(m:T.Material,to:{value:number},key:string)=>wrap(m,key,s=>{manes.push(s.uniforms);s.uniforms.grownTo=to;s.fragmentShader='uniform float grownTo;\n'+s.fragmentShader.replace('float along=lockOf.g;','float along=lockOf.g;if(lockOf.g>grownTo*(.72+.56*st.r)-.004)discard;along=clamp(along/max(grownTo,.55),0.,1.);')})
  const done=new Set<T.Material>();h.mane.traverse(o=>{if(o instanceof T.SkinnedMesh&&['long','lock','mane','forelock'].includes(o.name)&&!done.has(o.material as T.Material)){done.add(o.material as T.Material);cut(o.material as T.Material,long,'-long')}})
  const other=new T.Group(),{mane:short}=crest(other,h.horse,{...look,mane:'hogged'},false,false),bristles:T.SkinnedMesh[]=[]
  short.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.name==='hogged')bristles.push(o)})
