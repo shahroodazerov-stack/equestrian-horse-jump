@@ -136,20 +136,27 @@ type Steps=readonly {tick:number,input:readonly number[]}[]
 // How well a tap long ago met the stride, by the same rule as legs() in the core. The core
 // keeps it for the last one only, and a new tap must not change what the old one did.
 const met=(s:Float32Array,t:number,nags:boolean)=>{const half=s[6]===2?.5:1,rate=Math.max(.6,s[10]),p=((s[7]-t*s[10])%half+2*half)%half,to=(half-p)/rate,from=p/rate;return (1-.85*clip((Math.min(Math.abs(to-.17),from+.17)-.08)/.16))*(nags?.4:1)}
-// The aids of the last second.
+// What the core said of a tap while it was the last one. As soon as the next one comes, only the
+// guess of met() is left, and where the two do not agree his neck fell 6 degrees in one tick.
+// Nought it says only of a leg that it does not count, over a fence: that is no kick.
+const said=new WeakMap<object,Map<number,number>>()
+// The aids of the last second and a half: so long he is cross about a kick.
 export function heard(steps:Steps|undefined,s:Float32Array,version:number):Heard{
  const h:Heard={leg:[],left:[],right:[]},tick=s[0]
  if(steps?.length){
   let i=steps.length-1;while(i>=0&&steps[i].tick>tick)i--
   const help=version>=since?steps[Math.max(0,i)].input[6]:0,times=version>=since&&Math.floor(help/3)%2===0,hands=version>=since&&Math.floor(help/6)%2===0
   const left=(q:readonly number[])=>hands?q[3]-q[2]/2:q[3],right=(q:readonly number[])=>hands?q[3]+q[2]/2:q[3]
-  for(let k=i;k>0&&tick-steps[k].tick<110;k--){
+  for(let k=i;k>0&&tick-steps[k].tick<170;k--){
    const a=steps[k-1].input,b=steps[k].input,t=(tick-steps[k].tick)/120,rose=(f:(q:readonly number[])=>number,by:number)=>f(b)>=by&&f(a)<by,on=b[5]&~a[5]
    if(on&9||rose(q=>q[1],.30))h.leg.push({t,beat:times&&on&8?1:undefined})
    if(on&6||rose(left,.15)||rose(q=>-q[0],.16))h.left.push(t)
    if(on&6||rose(right,.15)||rose(q=>q[0],.16))h.right.push(t)
   }
-  if(times)h.leg.forEach((q,k)=>{if(q.beat!==undefined)q.beat=k?met(s,q.t,h.leg[k+1]!==undefined&&(h.leg[k+1].t-q.t)*s[10]<.6):s[Aid.Beat]})
+  if(times){
+   let known=said.get(steps);if(!known)said.set(steps,known=new Map())
+   h.leg.forEach((q,k)=>{if(q.beat!==undefined){const at=Math.round(tick-q.t*120);if(!k)known.set(at,s[Aid.Beat]);const b=k?known.get(at)??met(s,q.t,h.leg[k+1]!==undefined&&(h.leg[k+1].t-q.t)*s[10]<.6):s[Aid.Beat];q.beat=b>.01?b:undefined}})
+  }
  // A ride without its controls still shows the leg in the state. It fades within a stride,
  // so what is left of it tells how long ago it was.
  }else if(version>=since&&s[Aid.Leg]>.04)h.leg.push({t:.5*(1-clip(s[Aid.Leg])),beat:s[Aid.Beat]})

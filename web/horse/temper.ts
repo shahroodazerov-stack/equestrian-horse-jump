@@ -36,8 +36,8 @@ export function wrongs(s:Float32Array,events:readonly Told[],steps:Parameters<ty
  return list
 }
 export function takes(m:Mood,{t,a,side,leg}:Wrong,of:Taken,free:number){
- // A leg is over sooner than a bad jump, and heard() forgets it after nine tenths of a second.
- const k=leg?.45:1,w=free*a*(1-.62*of.mild),at=(from:number,x:number,b:number,c:number)=>bell(t/k-from,x,b,c)
+ // A leg is over sooner than a bad jump, and heard() forgets it after a second and four tenths.
+ const k=leg?.62:1,w=free*a*(1-.62*of.mild),at=(from:number,x:number,b:number,c:number)=>bell(t/k-from,x,b,c)
  if(of.pins){const q=w*of.pins*at(0,.08,1.0,.8);add(m,{ears:[-1.25,-1.25],bend:-.20*side,face:-.26*side,head:-.05,neck:-.03,clamp:.30},q)}
  if(of.toss){const q=w*of.toss*(at(.02,.16,.04,.42)+.60*at(.66,.18,.03,.42));add(m,{neck:.40,head:.22,bend:.24*side,face:.10*side,tilt:-.10*side,chest:.012,jaw:.45,white:.5,ears:[-.5,-.5]},q)}
  if(of.rush){const q=w*of.rush*at(0,.16,1.2,.9);add(m,{neck:.13,head:-.08,tuck:.075,sink:.018,arch:.010,step:.40,lilt:-.55,clamp:.70,under:-.04,nostril:.3,white:.3,ears:[-.35,-.35]},q)}
@@ -50,8 +50,9 @@ export function takes(m:Mood,{t,a,side,leg}:Wrong,of:Taken,free:number){
 }
 export function offended(m:Mood,s:Float32Array,free:number,events:readonly Told[],steps:Parameters<typeof heard>[0],version:number,seed:number,of:Taken){
  const list=wrongs(s,events,steps,version,seed);if(!list.length)return
- // Two at once are not twice as bad: each counts for what the others have left over.
- let rest=1;for(const q of list.sort((x,y)=>y.a-x.a)){takes(m,q,of,free*rest);rest*=1-.75*q.a}
+ // Two at once are not twice as bad: each counts for what the others have left over, and a new one
+ // pushes the old one aside as fast as it comes itself.
+ let rest=1;for(const q of list.sort((x,y)=>y.a-x.a)){takes(m,q,of,free*rest);rest*=1-.75*q.a*smooth(q.t/.3)*(1-smooth((q.t-1.8)/1))}
 }
 // The hand that he has to fight. Every horse has his head up and wrings his tail then (aids.ts); to
 // that comes his own, for as long as it lasts.

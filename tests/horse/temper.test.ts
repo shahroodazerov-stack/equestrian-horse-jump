@@ -34,6 +34,12 @@ const both=()=>{const m=blank();offended(m,s,1,jumped,undefined,25,1,styles[5]);
 // Over a fence the jump has the body.
 {const m=blank();offended(m,s,0,jumped,undefined,25,1,styles[2]);assert(flat(m).every(x=>Math.abs(x)<1e-9))}
 {const m=blank();fights(m,s,1,styles[3]);assert(flat(m).every(x=>!x));s[Aid.Against]=.8;fights(m,s,1,styles[4]);assert(m.neck<-.05)}
+// Three wrongs one after the other, with the word of the core changing under them: every one grows and goes,
+// and none cuts another one off. A leg in the air, of which the core says nothing, is no wrong.
+{const none=[0,0,0,0,0,0,0,0],leg=[0,0,0,0,0,8,0,0],steps=[0,1040,1078].flatMap((t,i)=>i?[{tick:t,input:leg},{tick:t+4,input:none}]:[{tick:t,input:none}]),list=[{type:Happens.Jumped,tick:1055,jump:{off:.1,fold:-.9,mouth:.8}}],q=s.slice();q[8]=1
+ for(const who of [1,2,4,5]){let last:number[]|undefined,most=0;for(let t=1030;t<1420;t++){q[0]=t;q[7]=t*1.7/120%1;q[Aid.Beat]=t<1078?.10:.95;const m=blank();offended(m,q,1,list,steps,25,1,styles[who]);const now=[m.neck,m.head,m.tuck,m.sink,m.up,m.step*.3,m.bend,m.pitch];if(last)now.forEach((x,i)=>most=Math.max(most,Math.abs(x-last![i])));last=now}
+  assert(most>.002&&most<.045,`horse ${who} leaps by ${most} in one tick`)}
+ q[0]=1090;q[Aid.Beat]=0;assert.equal(wrongs(q,[],steps.slice(0,3),25,1).length,0,'a leg over the fence is no kick')}
 // On the way out after a clear round: a cob lets the tail swing low, a hot mare throws it up.
 s[St.Tank]=.8;s[St.Trust]=.9;const out=(who:number)=>{const m=blank();s[0]=1300;afterwards(m,[{type:Happens.Finish,tick:1000}],s,1,5,0,styles[who].glad);return m.flag}
 assert(out(5)>2*out(4)&&out(2)>out(0)&&out(0)>out(4),'they are all glad alike')

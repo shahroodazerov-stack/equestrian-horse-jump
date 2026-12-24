@@ -96,6 +96,7 @@ What the player looks at for most of a ride. "Before" is the build of 23 Decembe
 
 - **Where it bends.** The skin goes over from the ribs to the withers and to the loin along the whole saddle (`share` in `web/horse/rig-bend.ts`): only what lies under the rider's seat stays with one bone. Pommel and cantle give with it by a few millimetres. A real tree does not, but it slides on the skin, and that cannot be told from this at two metres.
 - **The place under the saddle** turns about the line of the vertebrae (`ribWave`): the belly swings below it, the withers do half of it. The numbers of this movement stand in `actor.way.back` after every pose, for the rider: rise, push and across in metres, roll, side, turn and tilt in radians.
+- **The canter from behind** (`web/horse/stride-behind.ts`, from version 22 on). Croup and withers of the wave of the back went up and down together by 20 cm, and from behind that is a horse on a lift. The croup now goes 23 cm, 16 to 24 are real, and the side of the leading hind leg is carried high while it swings through and drops when it takes the weight. The withers stay as they are: 2 cm more pull the foreleg out of the body.
 - **Which side sinks.** The hip of the leg in the air sinks at walk and trot. [P] says so in words and in a formula for the trot. [G] prints the curve of the roll the other way up, we took it for a matter of sign. The canter has no second source, so its roll follows the feet.
 - **In a turn** the back bends inwards from the poll to the dock. [G] measured 5 to 6° of bend and the tail end of the pelvis 3 to 5° to the inside on a 9 m circle. A horse that has lost its balance (`St.Balance` below .8) lets the quarters drift out.
 - **Muscle.** `pushing()` tightens the quarter whose foot is down and behind the hip and lets the other one hang. The size of it is by eye.
@@ -184,18 +185,27 @@ At the landing the dock is thrown up over the quarters between the first forefoo
 
 `web/horse/aids.ts`, from version 25 of the riding on, out of the places 156 to 165 of the state. By eye, from books on riding. It lies on top of the way of going and of what he feels. At .8 it reads from behind the rider at 640 x 360, at .3 it is a hint. A good rider on the core of 24 December keeps Frame between .4 and .75, one who does nothing lets it fall to .2, and Forehand hardly ever goes above .4, so it counts from there on almost in full.
 
-| | What the body does | What shows from behind |
+| | What the body does | The one sign from behind |
 | --- | --- | --- |
-| Frame to 1 | croup down, withers and neck up, neck arched, nose in, hind feet carried on farther, rounder steps | croup lower, tail carried, head higher |
-| Frame to 0 | long, flat and low, hind legs left behind | croup high, thin tail, the head gone behind the rider |
-| Forehand | withers and neck down, and farther down over each forefoot | the croup and the tail are thrown up once in every stride |
-| Hang | shoulder and ribs fall to that side, neck bent away from it, quarters out | the whole horse leans |
-| Against | head up, throat out, back hollow, jaw open and crossed | head above the rider, a tail that wrings |
-| Rein left or right above .5 | jaw, then poll, then neck give to it | the head comes out beside the rider |
+| Frame to 1 | croup down, withers and neck up, neck arched, nose in, hind feet carried on farther, rounder steps | low, sitting quarters and the tail carried in an arch, quiet |
+| Frame to 0 | long, flat and low, hind feet hardly picked up and left behind | a croup that hardly moves, high, and a tail that hangs straight down and does nothing |
+| Forehand | withers and neck down, and farther down over each forefoot | the rump knocks up against the back of the rider once in every stride, and the tail flies with it |
+| Hang | shoulder and ribs fall to that side, neck bent away from it, quarters out | the whole horse leans, on a straight line too |
+| Against | head up, throat out, back hollow, jaw open and crossed | his head stands beside the head of the rider, now left, now right, and the tail goes round in circles |
+| Rein left or right above .5 | jaw, then poll, then neck give to it | head and neck come out low beside the rider's leg, the body stays upright |
 | Rein above .5 in the air | caught in the mouth: head up, back down, loin open, until the first forefoot lands | tail and croup drop behind the fence |
-| Flow | more spring, higher knees, ears forward, tail up and swinging | tail and spring |
+| Flow | more spring, higher knees, ears forward | tail up, and it goes from side to side with the stride, even as a bell |
+
+- **One sign each.** Two states that both lifted the tail or both raised the croup could not be told apart at 640 x 360, however large each of them was. So each has one place of its own (height of the croup, time of the croup, lean, height of the head, side of the head, way of the tail) and stays out of the places of the others.
+- **The outside rein** stands between .8 and .98 in every good turn of a real ride. It holds the shoulder and does not bend him: in a turn only the inside rein pulls the neck round. On a straight line either does.
+- **The lens** of the game stands half a metre to the right of him. What he does to the left has the rider in front of it, so a hard left rein bends him more and lets the quarters fall out.
+- **Blind test.** Strips of one stride out of the follow camera of the game, the aids laid over a real ride, eight states under letters in random order, read before the key is opened. At .8 eight of eight on a black horse in Paris, and eight of eight on a buckskin at Athens, two of them guessed (rein left against nothing, which is why the left rein is stronger since). At .5 eight of eight on a grey, three guessed (nothing, strung out, heavy), and eight of eight on a bay, two not sure (flow, nothing). The one who read them is the one who made the signs, and every state comes once: a stranger will do worse.
 
 **At once.** `answer()` reads the controls that every ride keeps, on all ridings from 22 on. Two to four ticks after a leg the skin of the flank twitches, an ear goes back and the hind leg comes a little quicker; after a hand the jaw gives, then the poll, and that ear turns. With `St.Beat` from version 25 a leg on the beat gets a soft snort and ears forward, one off the beat a swish of the tail. From behind the rider hides ears and jaw. There a good leg shows after eight ticks as a croup that sits down and a tail that comes up, a bad one after twelve as a tail that lashes. Where the game rides the leg for him nobody has kicked the horse, and he only listens.
+
+**Half a ton.** The hand goes from nothing to all in a tenth of a second, and `ReinL`, `Frame` and the rate of turn change their slope from one tick to the next. `yields()` lets neck, carriage, lean and the push in a turn follow it like two springs in a row that never swing past: they start late, are half way after 0.08 s and there after 0.25 s. Jaw, ears and skin answer at once. The picture before is remembered for it (`Slow`), after a leap in the ride he simply stands as he is asked to. Before that the head jumped 6° a tick at the moment the rider let go.
+
+**The same mistake, six answers.** `web/horse/temper.ts`, from version 25 on. A leg off the beat, a jump with the rider behind, thrown forward or hanging in the mouth, a take-off from the wrong place and a hand that he has to fight are one wrong each, and `style-table.ts` says what each horse does with it for the next one to two and a half seconds. Thalia forgives: an ear goes back and is ahead again, and she blows. Orion rushes: short back, hurried hind legs, tail pressed on. Sienna lashes her tail. Selene pins her ears and looks round at the leg. Mistral sulks: neck and withers go down and nothing comes from behind. Vesper throws up her head, and once more. A horse of the career gets his from `taking()`: temper, courage, trust and rideability. Ears one does not see from behind the rider, so each of them also has something that happens to neck, quarters or tail. After a good round each carries his tail on the way out as much as he is glad (`glad`, in `afterwards.ts`): Vesper over her back, Mistral hardly.
 
 **Rhythm.** The core counts `Flow` at the end of the first stride after a fence and all at once. `rhythm()` gives it back over the next one.
 
