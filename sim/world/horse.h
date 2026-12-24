@@ -51,6 +51,7 @@ struct Horse{
  float lofty;                      // a trot that goes up more than ahead: passage, and on the spot piaffe, 0 to 1
  float leans;                      // the bend of his ribs over a whole stride: to which side a leg sends him
  float round;                      // a pirouette: how much of his canter turns about the inner hind foot, 0 to 1
+ float quiet;                      // how long no leg has asked anything, 0 to 1 within half a second
  float crossed;                    // 1 when he has changed in front and not behind, until he has sorted it out
  // How he goes.
  float work;                       // J for each kg and stride that the hind legs put in
@@ -254,6 +255,11 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // A hand that only holds takes the wish to go out of him.
  const float likes=ease_[h.gait]*(h.gait>2?.42f+.58f*h.wish:1.f)*(.62f+.38f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
  h.work=toward(h.work,likes,.58f+.5f*within(both/160,0,1)*(1-carried));
+ // A schooled horse stops out of any gait within a few steps, when hand and seat ask for it
+ // and the leg is quiet: he sets his hind feet under him and gives the pace up.
+ h.quiet=toward(h.quiet,a.leg[0]+a.leg[1]>0?0:1,a.leg[0]+a.leg[1]>0?12:4);
+ const float stops=t.school*ease((h.hold-60)/60)*ease((h.quiet-.70f)/.25f)*within(-a.ahead/.08f,0,1);
+ h.work=toward(h.work,0,4.f*stops);
  for(int i=0;i<2;i++)h.yield[i]=toward(h.yield[i],0,3.f);
  h.wide=toward(h.wide,0,1.9f);
 
@@ -282,7 +288,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // Water holds each leg back, more with its depth and with the square of the pace. Beyond the
  // belly it holds the trunk as well.
  ax-=(.36f*least(e.water,.8f)+1.1f*positive(e.water>.8f?e.water-.8f:0))*speed*speed;
- ax-=.55f*within(-a.ahead/.15f,0,1)*seat;ax+=.35f*within(a.ahead/.2f,0,1);
+ ax-=2.1f*stops;ax-=.55f*within(-a.ahead/.15f,0,1)*seat;ax+=.35f*within(a.ahead/.2f,0,1);
 
  // 6. To the side. Where the forehand steps: to where the rider's weight goes, for a horse
  // steps under it; after his nose; and out over the shoulder if the neck is bent more
@@ -300,10 +306,12 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // his quarters over, and with the weight on the other side the whole horse: travers and half-pass.
  h.leans=toward(h.leans,h.rib,2.2f);const float sends=h.leans-within(h.leans,-.02f,.02f);
  const float learnt=K*(.55f+.45f*carried)*ease((7-speed)/2.5f),into=within((a.side+.03f*a.look)*(h.rib<0?-1.f:1.f)/.035f,0,1);
- h.round=toward(h.round,h.gait==3?learnt*into*carried*ease((4.1f-speed)/1.3f)*within(positive(h.leans)*14,0,1):0,3);
+ h.round=toward(h.round,h.gait==3?learnt*into*carried*ease((h.hold-115)/50)*ease((4.1f-speed)/1.3f)*within(positive(h.leans)*14,0,1):0,3);
  const float across_=within(learnt*(-4.6f*sends*(1-into)+.95f*h.wide*(.35f+.65f*within(a.side*(h.wide<0?-1.f:1.f)/.04f,0,1)))*(1-h.round),-.52f,.52f);
+ // A small circle takes a light leg on him, where the common horse needs a strong rein.
+ const float volte=learnt*into*(1-h.round)*(1-within(positive(h.wide)*3,0,1))*(1.5f*h.leans+.5f*a.side);
  const float room=.42f+.40f*learnt*ease((3.6f-speed)/1.6f)+.35f*h.round;
- const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.70f*held*h.rib*(1-learnt*(1-into))+.10f*least(0,h.bend*s)*s+across_+h.round*(6.5f*h.leans+1.6f*a.side),-room,room)*(1+0.4f*h.run);
+ const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.70f*held*h.rib*(1-learnt*(1-into))+.10f*least(0,h.bend*s)*s+across_+h.round*(6.5f*h.leans+1.6f*a.side)+volte,-room,room)*(1+0.4f*h.run);
  // The hindquarters go out round the inner leg, until the outer rein or the outer leg
  // behind the girth keeps them on the line.
  const float guard=within(positive(h.wide)*2.2f+.85f*least(held,1),0,.9f);
@@ -373,7 +381,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   if(h.gait==1){if(h.work>.33f+.10f*K&&!(K>.5f&&h.hold>150))h.gait=2;else if(h.speed<.45f&&h.hold>12)h.gait=0;}
   else if(h.gait==2){
    if(K>.5f?positive(a.lift)>.3f&&h.work>.50f:h.work>.84f||(h.work>.62f&&positive(say)>.30f&&h.speed>2.4f)){h.gait=3;h.wish=1;h.lead=say<-.02f?-1:say>.02f?1:t.crooked<0?-1:1;if(K>.5f)h.lead=a.lift<0?-1:1;}
-   else if(h.speed<2.05f&&h.work<.42f)h.gait=K>.5f&&h.speed<1.3f&&h.hold>70?0:1;
+   else if(h.speed<2.05f&&h.work<.42f)h.gait=K>.5f&&h.speed<1.3f&&h.hold>70&&h.quiet>.7f?0:1;
   }
   // Work that a canter cannot use at this pace any more stretches him into a gallop.
   else if(h.gait==3&&h.speed>7.9f&&h.work>1.45f&&h.hold<120)h.gait=4;

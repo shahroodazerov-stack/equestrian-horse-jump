@@ -2,19 +2,26 @@ import {Mark,test,pct,stationary,scoreMark} from '../content/tests'
 import {len} from '../content/courses'
 import {angle,nearest} from './sim'
 import {clip} from './mesh'
+import {court} from './ride/court'
+import {figure} from './ride/figures'
 // The judging that new tests are ridden under. A saved test keeps its own: 2
-// brought the full circles, 3 a judge who goes on when a movement is missed.
+// brought the full circles, 3 a judge who goes on when a movement is missed, and 4 one
+// who sees a horse that does all of it with his own legs, from version 28 of the riding on.
 export const judging=3
+export const judgingOf=(version:number)=>version>=court?4:judging
 export class Judge{
  moves;marks:Mark[]=[];id:string;j=0;index=0;hold=0;start=0;errors=0;lastStep=0;beat=1;changes=0;progress=0;sum=[0,0,0,0];n=0;coverage=0;prev=0;total=0
  lastAngle=0;travel=0;samples=0;saluteTick=-1
  close=false;astray=0;last=0
+ round=0;turned=0;clean=1 // radians of a pirouette, and how clean the changes of lead were
  constructor(id:string,public revision=judging){this.moves=test(id,revision);this.id=id}
  get holdGoal(){return this.revision>=2&&this.m?.special===1?720:360}
  get m(){return this.moves[this.index]}
  get done(){return !this.m}
  get score(){return pct(this.marks)}
  get still(){return stationary(this.m)}
+ // A change of the canter lead. From 28 on `crossed` says that he changed in front and not behind.
+ onChange(crossed=0){this.changes++;if(this.revision>=4)this.clean=Math.min(this.clean,1-.6*crossed)}
  onStep(limb:number,tick:number,rate:number){
   if(limb!==0||!rate)return
   if(this.lastStep)this.beat=1-clip(Math.abs((tick-this.lastStep)*rate/120-1)*2)
@@ -33,22 +40,30 @@ export class Judge{
   }
   const right=s[6]===m.gait,spec=m.special,ending=j>=p.length-3
   let q=m.lead&&s[8]!==m.lead?.24:1
+  if(this.revision>=4)q=figure(s,m,j,p)
+  else{
   if(spec===6)q=j>p.length-10?1-Math.max(0,s[37]):clip(.19+s[37])
   if(spec===7)q*=.27+.73*s[13]
   if(Math.abs(spec)===5||spec===4)q=clip(s[39]*Math.sign(spec))
   if(spec>=1&&spec<=3)q*=s[45]===spec?1:.1
+  }
+  // A pirouette is over when he has gone round. It is judged by where it began, not along a line.
+  const round=this.revision>=4&&spec===3
+  if(round){if(this.total)this.round+=angle(yaw-this.turned)*m.lead;this.turned=yaw;dist=Math.max(0,len(p[0],[u,v])-1.9)}
   if(!this.start)this.start=tick
   this.j=j
   if(still){
-    let stable=(spec===1?s[45]===1:speed<.05)&&dist<1.8
+    let stable=(spec===1?s[45]===1:speed<.05)&&dist<(this.revision>=4?2.6:1.8)
     this.hold=stable?this.hold+1:0
     this.progress=clip(this.hold/this.holdGoal)
   }else{
     let goal=p[Math.min(j+1,p.length-1)]
     let target=Math.atan2(goal[0]-p[j][0],goal[1]-p[j][1])
     if(dist<1.72&&j>this.prev){this.coverage+=Math.min(1,j-this.prev);this.prev=j}
-    if(!ending)dist+=.51*Math.abs(angle(yaw-target))
-    this.progress=j/(p.length-1)
+    // Sideways he does not look where he goes. Then it is his way that has to be straight.
+    const heads=this.revision>=4?yaw+Math.atan2(s[39],Math.max(1.2,speed)):yaw
+    if(!ending&&!round)dist+=.51*Math.abs(angle(heads-target))
+    this.progress=round?clip(this.round/(2*Math.PI)):j/(p.length-1)
   }
   const transition=tick-this.start<160
   if(!transition&&!right)this.errors++
@@ -60,7 +75,7 @@ export class Judge{
    this.sum[2]+=q
    this.sum[3]+=s[11]
   }
-  const finished=still?this.hold>=this.holdGoal&&(press||spec===1):ending&&final<1.82&&(!circle||this.travel>1.9*Math.PI)
+  const finished=still?this.hold>=this.holdGoal&&(press||spec===1):round?this.round>=6.1:ending&&final<1.82&&(!circle||this.travel>1.9*Math.PI)
   // A movement that can't come any more scores nothing, and the test goes on:
   // past the place of a halt, half a minute without one, or far off the line.
   if(this.revision>=3&&!finished&&!omit){
@@ -72,12 +87,13 @@ export class Judge{
   if(!finished&&!omit)return
   if(finished&&!omit&&still&&spec!==1&&press)this.saluteTick=tick
   const metrics=this.sum.map(v=>v/Math.max(1,this.n))
-  if(!still)metrics[0]*=clip(this.coverage/Math.max(1,p.length-3))
-  if(spec===8)metrics[2]=clip(this.changes/4)
+  if(!still)metrics[0]*=round?1:clip(this.coverage/Math.max(1,p.length-3))
+  if(spec===8)metrics[2]=clip(this.changes/4)*this.clean
   const beat=s[26]/.625
   const musical=this.revision===1?1-2*Math.abs(tick%75/75-.5):1-2*Math.abs(beat-Math.round(beat))
   metrics.push(1-clip(this.errors/Math.max(1,this.total)*1.4),musical)
   this.marks.push(scoreMark(m,metrics,tick,omit,this.id==='music'))
+  this.round=this.turned=0;this.clean=1
   this.travel=this.samples=this.lastAngle=0
   this.index++;this.n=this.j=this.start=this.progress=this.errors=this.hold=this.changes=this.prev=this.coverage=this.total=0
   this.sum=[0,0,0,0];this.lastStep=0;this.beat=1;this.close=false;this.astray=this.last=0

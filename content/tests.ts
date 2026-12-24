@@ -85,8 +85,12 @@ export function test(id:string,revision=2){
    }
   }
  }
- go(10,55);mark(advanced?'M · Free walk':'B to M · Walk',1,'Walk, four clear beats')
- turn(5,55,5,0,.5);go(-5,60);turn(-5,55,5,.5,1);go(-10,34)
+ go(10,55);
+ // From 4 on the free walk of the long tests has a corner to be one in.
+ if(advanced&&revision>=4){turn(5,55,5,0,.5);go(0,60)}
+ mark(advanced?'M · Free walk':'B to M · Walk',1,'Walk, four clear beats')
+ if(!(advanced&&revision>=4))turn(5,55,5,0,.5);
+ go(-5,60);turn(-5,55,5,.5,1);go(-10,34)
  mark('C to E · Trot',2,'Trot on the short side')
  turn(-6,34,4,1,1.5);go(6,30);turn(6,26,4,.5,0);go(10,6)
  mark('E to B · Across X',2,'Turn left, then right towards F')
