@@ -24,6 +24,7 @@
 import {clip} from '../mesh'
 import {Happens} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
+import {steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 
 // Where the core keeps them. St in content/ride-events.ts gets the same names with version 25.
@@ -91,7 +92,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
- const f=s[Aid.Frame],against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth((.45-f)/.29)*(1-.85*smooth(against*1.3)),heavy=w*strong(s[Aid.Forehand]),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(s[Aid.Hang])*smooth(Math.abs(s[Aid.Hang])/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(rhythm(s,events))
+ const f=steady(s,Aid.Frame),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth((.45-f)/.29)*(1-.85*smooth(against*1.3)),heavy=w*strong(s[Aid.Forehand]),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(s[Aid.Hang])*smooth(Math.abs(s[Aid.Hang])/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(rhythm(s,events))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.
