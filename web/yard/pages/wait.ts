@@ -110,7 +110,7 @@ function there(){
 
 // --- Who sits up -------------------------------------------------------------------------------
 function render_watch(){
- picture=undefined;const n=name(),price=cameraCosts(c),l=at!.mare.life,row=(k:Watch,t:string,small:string,first=false)=>button('wait-by-'+k,t,small,first)
+ picture=undefined;const n=name(),price=cameraCosts(c),l=at!.mare.life,row=(k:Watch,t:string,small:string,first=false)=>`<button class="pick" data-act="wait-by-${k}"${first?' data-first':''}><b>${t}</b>${small?`<small>${small}</small>`:''}</button>`
  ui.innerHTML=`<div class="cover wait lamp"><article class="note paper"><h2>${nights.title(n)}</h2><p>${nights.signs()}${at!.due.lent?'':' '+(proud(l)?nights.proud():nights.dear())}</p><div class="picks">${row('you',nights.you(),nights.youSays(),true)}${row('camera',nights.camera(),nights.cameraSays(price?money(price):''))}${row('alone',nights.alone(),'')}</div></article><footer><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
  announce(nights.title(n)+'. '+nights.signs());if(app.byHand)land('yard-wait')
 }

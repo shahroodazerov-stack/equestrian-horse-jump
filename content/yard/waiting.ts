@@ -18,7 +18,7 @@ export const waits:Record<Hour,Line>={
  heart:n=>tr`${n}: heartbeat scan due.`,
  sex:n=>tr`${n}: the vet can see the sex now.`,
  hand:n=>tr`${n}: the foal can be felt.`,
- watch:n=>tr`${n}: udder full. Who watches at night?`
+ watch:n=>tr`${n}: udder full. Set a foaling watch.`
 }
 export const after=(w:number)=>counted(w,'week')+' '+tr`after covering`
 // --- The scan ------------------------------------------------------------------------
