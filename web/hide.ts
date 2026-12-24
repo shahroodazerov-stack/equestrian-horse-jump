@@ -444,10 +444,11 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // With the bit in his mouth he chews, and froth gathers along the lips and in their corner.
      float band_=abs(R.y-(1.505-.71*(R.x-.49))+.016*cloudB)+smoothstep(.52,.44,R.x)+smoothstep(.80,.86,R.x);
      // The thighs touch down to the gaskin, and the foam is carried a hand's breadth out to the back.
-     // It hangs there in strings with wet skin between them.
+     // It hangs there in strings with wet skin between them. From the side, with the near leg forward,
+     // the inside of the far thigh is in full view, so the foam must thin out before it ends.
      float string_=cloud3(vec3(R.x*46.+3.*cloudB,R.y*9.,across_*70.))-.5;
-     float thigh_=smoothstep(.085,.035,across_)*smoothstep(.78,.92,R.y)*smoothstep(1.16,1.04,R.y)*smoothstep(-.60,-.74,R.x)*clamp(.62+1.5*string_+.5*cloudB,0.,1.),hem_=smoothstep(.022,.004,pad_)*step(1.02,R.y)*step(R.y,1.42)*smoothstep(-.10,.34,cloudA+.6*cloudB);
-     float rub=max(max(.62*smoothstep(.075,.0,rein_),.85*smoothstep(.026,.0,band_)),max(max(.95*smoothstep(.050,.030,girth_)*smoothstep(.014,.030,girth_),.52*hem_),.80*thigh_))*sweatNow.y;
+     float thigh_=smoothstep(.095,.030,across_)*smoothstep(.74,.94,R.y)*smoothstep(1.26,.96,R.y)*smoothstep(-.58,-.80,R.x)*clamp(.50+2.1*string_+.7*cloudB,0.,1.),hem_=smoothstep(.022,.004,pad_)*step(1.02,R.y)*step(R.y,1.42)*smoothstep(-.10,.34,cloudA+.6*cloudB);
+     float rub=max(max(.62*smoothstep(.075,.0,rein_),.85*smoothstep(.026,.0,band_)),max(max(.95*smoothstep(.050,.030,girth_)*smoothstep(.014,.030,girth_),.52*hem_),.66*thigh_))*sweatNow.y;
      float lips_=step(1.262,R.x)*smoothstep(1.535,1.505,R.y)*max(smoothstep(.13,.34,deepAt.x)*(1.-throat_),1.05*smoothstep(.019,.004,length(vec3(R.x-1.306,(R.y-1.500)*.8,abs(R.z)-.048))));
      lips_*=smoothstep(.30,.72,cloud3(R*vec3(74.,40.,40.)+3.)+.22*smoothstep(1.33,1.30,R.x));
      rub=max(rub,lips_*smoothstep(.15,.62,heat))*(1.-soak);
@@ -671,7 +672,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-22'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-23'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);film.gape.value=gape(k);if(joint.value<0)joint.value=k.bones.findIndex(b=>b.name==='Jaw')}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
