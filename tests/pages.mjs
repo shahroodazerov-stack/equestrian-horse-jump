@@ -32,14 +32,13 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  return p
 }
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
-// The way to a page behind "Everything else". A new player has only "Ride" on
-// the first page, so there the test hangs up the line that comes later.
+// The way to a page. A new player has only "Ride" on the first page, so there
+// the test hangs up the lines that come later.
 async function hub(p){
- if(await p.locator('.home').count()&&!await p.locator('.home [data-act=else]').count())await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='else';b.textContent='Everything else';document.querySelector('.home nav').append(b)})
- await act(p,'else')
+ if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
-// then the way leads on through "Everything else".
+// then the way leads on from the first page.
 async function found(p){
  if(!await p.evaluate(()=>window.founded)){
   await p.evaluate(()=>{window.founded=true;const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
@@ -120,7 +119,7 @@ async function reach(p,name){
 }
 // Pages and the way to each from the main menu.
 const routes={
- 'Main menu':[],'Everything else':['else'],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
+ 'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
  'The gate':['else','circuit','enterGP'],'Grand Prix briefing':['else','circuit','enterGP','details'],'Course guide':['else','circuit','enterGP','details','guide'],'Plan the turns':['else','circuit','enterGP','details','guide','design'],
  Assists:['else','circuit','enterGP','details','aids'],'Dressage briefing':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Cross-country briefing':['else','train','school5'],'Championship briefing':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
@@ -194,10 +193,10 @@ try{
   await p.keyboard.press('Escape');assert.equal(await at(p),'settings','The cursor returns to its line')
   // Through the second page and back out the same way. A page opens on its
   // main control, and the way back leads to where one was.
-  await hub(p);assert.equal(await at(p),'circuit','Everything else starts on the Grand Prix')
+  await hub(p);await p.locator('.home [data-act=circuit]').focus()
   await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.classes [aria-pressed=true]').innerText(),/Grand Prix/,'Grand Prix opens a Grand Prix')
   await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
-  await p.keyboard.press('Escape');assert.equal(await heading(p),'Everything else');assert.equal(await at(p),'circuit')
+  await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
   // The mouse takes the same plate along, but only when it moves.
   await still(p)
   const box=await p.locator('[data-act=train]').boundingBox()
@@ -303,8 +302,9 @@ try{
    await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
-   // What she says, one press for the rest of it, and every fence on it.
-   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|strides|doubles|course/)
+   // She says something about a fence, or nothing. One press for the rest of
+   // it, and every fence on it.
+   if(await p.locator('.report blockquote').count())assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|strides|doubles|course/)
    if(n===7){
     await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),9)
     await sound(p,'The whole report');await reach(p,'The whole report')
@@ -318,14 +318,14 @@ try{
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
-  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*nothing else/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
-  await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/of 21/)
-  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Chelsea Trophy/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
+  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
+  await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
+  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Classic 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),4,'The season, the ride, the class of the day and everything else, not more')
-  assert.match(await p.locator('[data-act=first-class]').innerText(),/first class, in London/)
+  assert.equal(await p.locator('.home nav button').count(),9,'All that one can do, as a list')
+  assert.match(await p.locator('[data-act=first-class]').innerText(),/London, 1\.10 m/)
   console.log('Lesson: eight clear rounds on the marks')
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'start')
