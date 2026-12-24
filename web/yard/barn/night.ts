@@ -24,7 +24,7 @@ const {PI,sin,cos,exp,min,max,hypot,floor}=Math
 // The mare along the back wall, the foal in front of her with its face to the
 // door, and where it will stand when it drinks. Metres to the right of the door
 // and behind it, in the box.
-const mare={x:-.42,z:-2.44},bed={x:.34,z:-1.36,turn:PI+.34},milk={x:.40,z:.60,turn:PI-.44},udder=[-.40,.86,.17] as const
+const mare={x:-.42,z:-2.44},bed={x:.34,z:-1.36,turn:PI+.34},milk={x:.44,z:.70,turn:PI-.44},udder=[-.40,.84,.29] as const
 const feel={
  patience:[13,3.5],           // seconds of quiet until a mare that does not trust you and one that does lets you in
  lean:[.75,.55],              // seconds to lean in, and to stand back
@@ -108,7 +108,9 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
    bend:[whip*.55+.30*lift+.10*max(0,m.level-.5)+.05*wave(t*2.2,2)*(.4+m.wobble)+.02*sin(t*9)*m.wobble,.06*wave(t*1.4,6)*(1+m.wobble)+.20*shaken,.55*shaken,lift*(.34+.10*wave(t*.8,9))],
    ...(chin?{reach:m.limp>.01?chin:nose,near:max(.92*ease(m.limp),.98*max(seeks*.82,drinks))}:{}),
    wag:[pump*.75*sin(t*13.5)+.10*wave(t*2,1)*stood,.25*pump+.12*stood,.62],flare:.35*(1-lying)+.3*m.wobble+.5*exp(-s.thump),blow:.7*m.wobble+.4*lying*exp(-s.thump*.3),lip:.65*seeks+.35*drinks,chew:.75*drinks,
-   doze:.35*lying*(1-ease(s.t/3))+.30*drinks*ease((s.t-moments.drinks-3)/4),hark:t%7<3.4?[damNose.clone(),you.clone()]:[damNose.clone(),damNose.clone()]}
+   doze:.35*lying*(1-ease(s.t/3))+.30*drinks*ease((s.t-moments.drinks-3)/4),hark:t%7<3.4?[damNose.clone(),you.clone()]:[damNose.clone(),damNose.clone()],
+   // Under the flank there is no room for ears. They lie back while it drinks.
+   pin:.86*drinks}
  }
  // Everything that happens in a thirtieth of a second.
  function tick(dt:number,h:Hand,w:number,H:number,calm:boolean){
