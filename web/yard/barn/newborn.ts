@@ -8,6 +8,7 @@ import {landmarks} from '../../anatomy'
 import {bearingToe} from '../../hoof'
 import {V,clip,mix} from '../../mesh'
 import {ease,shaping,type Build,type Shape,type Pose} from '../loose'
+import {partOf} from '../growth'
 
 const {PI,sin,cos,acos,sqrt,abs,min,max,hypot,atan2,exp}=Math
 // A newborn beside its dam, as shares of a grown horse.
@@ -162,3 +163,10 @@ export function moment(t:number,goal:Goal={x:.4,z:.3,yaw:.4}):Moment_{
 // The next moment at which it may wait, after `t`.
 export const nextRest=(t:number)=>rests.find(r=>r>t-1e-6)
 export {hypot,sqrt,shaping}
+// The body of a youngster so many weeks old, from the curves of `growth.ts`. At
+// nought it is the newborn above, at four years it is grown.
+export function buildAt(w:number):Build{
+ const p=(k:'trunk'|'depth'|'neck'|'head'|'leg'|'joint')=>partOf(k,w),deep=p('depth')
+ // It grows wide last of all: a yearling is still narrow from the front.
+ return {trunk:[p('trunk')*mix(1.045,1,clip(w/52)),deep,deep*mix(.915,1,clip((w-40)/160))],neck:p('neck'),head:p('head'),ear:min(1,p('head')+.10*(1-clip(w/150))),leg:p('leg'),bone:p('joint')*mix(.972,1,clip(w/40))}
+}

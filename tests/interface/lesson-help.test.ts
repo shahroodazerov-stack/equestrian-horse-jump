@@ -15,7 +15,7 @@ import {wasm} from './school'
 for(const [name,ease] of [['guided','all'],['club','some'],['expert','none']] as const){const cfg={...defaults};setAids(cfg,presetAids[name]);assert.equal(easeOf(cfg),ease)}
 // A thumb that gives the gaits and nothing else. `then` changes the help at a tick.
 function go(n:number,ease:Ease,then?:{at:number,ease:Ease}){
- const run=new Run(wasm,lessons[n],0,helpAt(1,22),0,0,undefined,{version:23,mount:{...neutral,...schoolmaster}});let help=run.rec.help,asked=0
+ const run=new Run(wasm,lessons[n],0,helpAt(1,22),0,0,undefined,{version:24,mount:{...neutral,...schoolmaster}});let help=run.rec.help,asked=0
  const l=new Lesson(run,lessons[n],n,'Orion',()=>'',a=>{help=helpOf(run,a)},ease),listen=(e:RideEvent)=>l.event(e)
  while(!run.finished&&run.s[0]<9000&&l.back<6){
   const m=empty();m[6]=help

@@ -33,7 +33,7 @@ const seen:Record<string,Heard>={
  clearfirst:{round:round({tall:130}),result:result(7,-3)},clear:{round:round(),result:result(7,-3)},off:rail(spot('upright'),{stage:1}),last:rail(spot('oxer',{last:1})),first:rail(spot('upright',{n:1,first:1})),combination:rail(spot('combination',{part:2})),
  oxer:rail(spot('oxer')),upright:rail(spot('upright')),wet:rail(spot('water')),rails:{round:round({faults:8,rails:[spot('oxer'),spot('upright')]})},tired:{round:round({faults:8,fresh:50,rails:[spot('oxer'),spot('upright')]})},clock:{round:round({faults:2,late:2})},
  stop:{round:round({faults:4,stops:[spot('oxer')]})},stopwater:{round:round({faults:4,stops:[spot('water')]})},out:{round:round({end:Ends.Disobedience,faults:12,stops:[spot('upright')]})},fell:{round:round({end:Ends.Fell,fell:spot('oxer')})},retired:{round:round({end:Ends.Retired})},
- many:{round:round({faults:20,rails:[spot('oxer'),spot('upright'),spot('oxer'),spot('upright'),spot('oxer')]})},land:{round:round(),land:true},other:{round:round({end:Ends.WrongFence})}
+ many:{round:round({faults:20,rails:[spot('oxer'),spot('upright'),spot('oxer'),spot('upright'),spot('oxer')]})},land:{round:round(),land:true},landstop:{round:round({faults:20,stops:[spot('brush')]}),land:true},wrong:{round:round({end:Ends.WrongFence})},slow:{round:round({end:Ends.TimeLimit})},other:{round:round({end:Ends.Unsafe})}
 }
 for(const key of Object.keys(en).filter(k=>!/^(over|luana|halvard|valentin)/.test(k))){
  const q=seen[key];ok.ok(q,key+' has no round here')
@@ -61,8 +61,10 @@ for(const who of ['luana','halvard','valentin'] as const)for(const s of [.2,-.2]
  for(const t of all){ok.ok(t.key===key);for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take)}
  ok.equal(new Set(all.map(t=>t.take)).size,en[key].length)
 }
+for(const k of ['luanayou','luanathey','halvardyou','halvardthey','valentinyou','valentinthey'])ok.ok(en[k].length>6,'The three have more than one thing to say: '+k)
+for(const k of ['overwin','overgood','overbad'])ok.ok(en[k].length>5,'A show has more than two ends: '+k)
 for(const k of ['clear','upright','oxer','again','rails','last'])ok.ok(en[k].length>=({clear:20,again:20,upright:15,oxer:14,rails:15,last:9} as Record<string,number>)[k],'The common rounds need many words: '+k)
-for(const [won,clears] of [[true,2],[false,2],[false,0]] as const){const heard:string[]=[],o={where:'drive',at,seed:5,horses:[]} as unknown as Moment;for(let i=0;i<2;i++){const t=closing(memory(),o,1,{won,clears,rides:4},heard);ok.ok(t.said);for(const l of ['en','de'] as const)sound(l,t.words(l),t.said!.key,!!t.said!.met)}}
+for(const [won,clears] of [[true,2],[false,2],[false,0]] as const){const heard:string[]=[],o={where:'drive',at,seed:5,horses:[]} as unknown as Moment;for(let i=0;i<6;i++){const t=closing(memory(),o,1,{won,clears,rides:4},heard);ok.ok(t.said);for(const l of ['en','de'] as const)sound(l,t.words(l),t.said!.key,!!t.said!.met)}}
 
 for(const [l,all] of [['en',meetEn],['de',meetDe]] as const)for(const [who,spots] of Object.entries(all))for(const [at,list] of Object.entries(spots)){
  ok.equal(list.length,meetEn[who as 'tomek'][at as 'ring'].length);for(const x of list){ok.ok(x.includes(people[who as 'tomek'].name),x);sound(l,[{see:x.replace(/\{horses?\}/g,'Paperboat')}],who,true)}

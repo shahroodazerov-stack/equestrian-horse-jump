@@ -6,7 +6,7 @@ import {carried} from '../stride'
 import {nearest} from '../sim'
 import type {Run} from '../run'
 // The state in a checkpoint. It begins with the numbers that the page reads.
-const peek=(run:Run,k:number)=>{const b=run.snaps[k].state;return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+512))}
+export const peek=(run:Run,k:number)=>{const b=run.snaps[k].state;return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+512))}
 type Inside={collected:number,contacts:{tick:number}[],planted:unknown[],rails:{drops:Map<number,unknown>}}
 export function rideFrom(run:Run,k:number){
  const item=run.snaps[k],tick=k*240,r=run.rec,own=run as unknown as Inside

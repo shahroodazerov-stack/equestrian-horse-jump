@@ -59,11 +59,13 @@ export type Jump={
  aid:number|null   // seconds the rider asked early (above 0) or late. null: he went by himself
  strides:number    // since the last landing. 0 for the first fence
  saved:boolean     // the horse made up for a mistake of the rider
+ fold?:number      // from version 25 on: the rider left behind (-1) or ahead of the horse (1), 0 went with him
+ mouth?:number     // and how hard he caught him in the mouth, 0 to 1
 }
 // Carried by an event beside its numbers and saved with it. Rides before 22
 // have none of it. A take-off has only the first half of the report.
 export type Detail={cause?:number,side?:number,jump?:Partial<Jump>}
-const measures=['index','off','forward','up','takeOff','landing','peak','top','fore','hind','impulsion','balance','landed','strides'] as const
+const measures=['index','off','forward','up','takeOff','landing','peak','top','fore','hind','impulsion','balance','landed','strides','fold','mouth'] as const
 const within=(n:unknown,a:number,b:number)=>Number.isFinite(n)&&n as number>=a&&n as number<=b
 export function validDetail({cause,side,jump}:Detail){
  if(cause!==undefined&&!(Number.isInteger(cause)&&within(cause,0,255))||side!==undefined&&![-1,0,1].includes(side))return false
@@ -103,6 +105,18 @@ export const St={
  Tank:140,       // what is left of today's strength, 0 to 1
  Hand:141,       // weight in the rider's hand, 0 a loose rein to 1 pulling
  Down:142,       // seconds since the rider left the saddle, 0 while he sits in it
- DownSide:143    // to which side
+ DownSide:143,   // to which side
+ // From version 25 on. All smooth, and 0 in the versions before.
+ Flow:156,       // how well he has found his rhythm over the last fences, 0 to 1
+ ReinL:157,      // contact of the left rein: 0 lost, .5 soft and steady, 1 hard
+ ReinR:158,      // and of the right one
+ Leg:159,        // 1 at a leg aid, gone within a stride
+ Weight:160,     // the rider behind the movement (-1) or in front of it (1)
+ Frame:161,      // the horse strung out (0) or collected (1)
+ Forehand:162,   // how much of him lies on the forehand, 0 to 1
+ Hang:163,       // the side he hangs to, -1 left, 1 right
+ Against:164,    // how much he goes against the hand, 0 to 1
+ Beat:165,       // how well the last leg aid met the stride, 0 to 1
+ Aids:166        // 1: leg, reins and weight are the rider's own
 } as const
 export const stateSize=192

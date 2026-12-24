@@ -6,23 +6,45 @@
 // seconds, views side, other, quarter, behind, front, top or [x,y,z, x,y,z, fov], W, H,
 // cols, who 0 to 2, high for the full models, world to stand still while the horse goes on,
 // follow to stay with a rider who has come off.
-import {writeFileSync} from 'node:fs'
+// A film of a real ride through the camera that follows, cut to the rider: the first word is then
+// {"ride":"FILE","tick":1500} with a ride as it lies in a save, or {"ride":{"rider":"good"},"tick":900}
+// as in scripted.ts, and the view is "follow". zoom=1 is the size of a 1280 x 720 screen.
+import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import * as T from 'three'
 import {stage} from '../../tests/people/jolt-kit'
+import {pieces} from '../../web/people/suit'
+import {poseOf,savedRide} from '../../tests/people/behind-kit'
+import {mare} from '../../tests/rig-canvas'
+import {ridden} from './scripted'
+import {chaseFrame,pursuit} from '../../web/pursuit'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
-const {actor,show}=await stage(!o.high,o.who??0)
+async function film(){
+ const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,run.course.mode,!o.high,run.course)
+ const show=(_:unknown,t:number)=>{const s=poseOf(actor,run,scene.tick+Math.round(t*120));actor.root.updateMatrixWorld(true);return s}
+ // Where the lens is: it has to have followed for a while.
+ const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
+ return {actor,show,behind}
+}
+const {actor,show,behind}=scene.ride?await film():{...await stage(!o.high,o.who??0),behind:undefined}
 const times:number[]=o.times??[0,.08,.16,.24,.32,.42,.52,.64,.8,1,1.25,1.6],views:(string|number[])[]=o.views??['side','quarter']
 const W=o.W??300,H=o.H??300,cols=o.cols??6,deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3)
-const eyes:Record<string,number[]>={side:[0,1.6,7.5,0,1.45,0,24],other:[0,1.6,-7.5,0,1.45,0,24],quarter:[-4.2,2.5,4.2,.1,1.5,0,25],behind:[-6,2.3,.1,0,1.45,0,24],front:[6,2,.2,0,1.45,0,24],top:[0,9,.01,0,0,0,24]}
-const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],collar:[60,75,140],linen:[230,230,230],twill:[225,222,210],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
+const eyes:Record<string,number[]>={follow:[-6,2.7,.01,2.5,1.3,0,47],side:[0,1.6,7.5,0,1.45,0,24],other:[0,1.6,-7.5,0,1.45,0,24],quarter:[-4.2,2.5,4.2,.1,1.5,0,25],behind:[-6,2.3,.1,0,1.45,0,24],front:[6,2,.2,0,1.45,0,24],top:[0,9,.01,0,0,0,24]}
+const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],collar:[140,50,60],linen:[230,230,230],twill:[225,222,210],badge:[70,120,200],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
 const v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 views.forEach((view,row)=>times.forEach((t,k)=>{
  show(scene,t)
  const X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9),e=typeof view==='string'?eyes[view]:view
  const home=o.world?new T.Vector3(...o.world as [number,number,number]):actor.root.position.clone()
  if(o.follow&&actor.way.fallen)home.lerp(actor.way.fallen.at.clone().setY(actor.root.position.y),Math.min(1,actor.way.fallen.since/.6))
- const cam=new T.PerspectiveCamera(e[6],W/H,.1,100);cam.position.set(e[0],e[1],e[2]).add(home);if(view==='top')cam.up.set(1,0,0);cam.lookAt(e[3]+home.x,e[4]+home.y,e[5]+home.z);cam.updateMatrixWorld();cam.updateProjectionMatrix()
+ const cam=new T.PerspectiveCamera(e[6],W/H,.1,100);cam.position.set(e[0],e[1],e[2]).add(home);if(view==='top')cam.up.set(1,0,0);cam.lookAt(e[3]+home.x,e[4]+home.y,e[5]+home.z)
+ if(view==='follow'&&behind){
+  const l=behind(t),z=o.zoom??1,dx=Math.sin(l.yaw),dz=-Math.cos(l.yaw),full=[1280*z,720*z];cam.fov=47;cam.aspect=16/9
+  cam.position.set(home.x-dx*l.back,home.y+l.height,home.z-dz*l.back);cam.lookAt(home.x+dx*2.5-dz*l.turn,home.y+l.height-l.drop,home.z+dz*2.5+dx*l.turn);cam.updateMatrixWorld();cam.updateProjectionMatrix()
+  // He stays where he is on the screen, only the frame is cut round the middle of the horse.
+  v.set(-.05,o.high_??1.75,actor.torso.position.z).applyMatrix4(actor.root.matrixWorld).project(cam);cam.setViewOffset(full[0],full[1],Math.round((v.x+1)/2*full[0]-W/2),Math.round((1-v.y)/2*full[1]-H*.46),W,H)
+ }
+ cam.updateMatrixWorld();cam.updateProjectionMatrix()
  const sun=new T.Vector3(e[0]*.08+.35,.8,Math.sign(e[2]||1)*.5).normalize(),both=true
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((Y+y)*W*cols+X+x)*3;v.set(2*x/W-1,1-2*y/H,.5).unproject(cam).sub(cam.position).normalize();let l=175
   if(v.y<-.001){const d=-(cam.position.y-home.y)/v.y,px=cam.position.x+v.x*d,pz=cam.position.z+v.z*d,q=(Math.floor(px)+Math.floor(pz))&1;l=q?138:128;if(d<40)near[y*W+x]=1e8}
@@ -49,10 +71,17 @@ views.forEach((view,row)=>times.forEach((t,k)=>{
   if(!(m instanceof T.Mesh)||!m.visible)return
   const rides=m.name.startsWith('Rider '),part=m.name.slice(6),g=m.geometry as T.BufferGeometry,p=g.attributes.position
   const tack=/^Tack (leather|cloth)$/.test(m.name)
-  if(!(m===actor.horse||tack||rides&&tones[part]||/^Rein/.test(m.name)||m.name==='Leather'))return
+  if(!(m===actor.horse||tack||rides&&(tones[part]||part==='suit')||/^Rein/.test(m.name)||m.name==='Leather'))return
   if(o.alone&&!rides)return
   const at=new Float32Array(p.count*3),end=Math.min(g.index!.count,g.drawRange.count)
-  for(let i=0;i<p.count;i++){if(m instanceof T.SkinnedMesh)m.getVertexPosition(i,v);else v.fromBufferAttribute(p,i);v.applyMatrix4(m.matrixWorld).toArray(at,3*i)}
+  const suit=part==='suit',{open,palms}=m.userData,{color,_rest:rest}=g.attributes
+  for(let i=0;i<p.count;i++){
+   // As the shader of the suit does it: a glove opens to the flat hand.
+   const flat=suit&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5?open.value.getComponent(+(p.getZ(i)>0)):0
+   if(flat&&m instanceof T.SkinnedMesh){v.fromBufferAttribute(p,i).lerp(a.fromBufferAttribute(rest,i).multiplyScalar(2).applyMatrix4(palms.value[+(p.getZ(i)>0)]),flat);m.applyBoneTransform(i,v)}
+   else if(m instanceof T.SkinnedMesh)m.getVertexPosition(i,v);else v.fromBufferAttribute(p,i)
+   v.applyMatrix4(m.matrixWorld).toArray(at,3*i)}
+  if(suit){const by:number[][]=pieces.map(()=>[]),x=g.index!;for(let i=0;i<end;i+=3)by[Math.round(rest.getW(x.getX(i))*32.767)].push(x.getX(i),x.getX(i+1),x.getX(i+2));by.forEach((l,k)=>{if(l.length)list.push([at,l,l.length,tones[pieces[k]]??[190,190,190]])});return}
   list.push([at,g.index!.array,end,m===actor.horse?[190,140,100]:tack?[90,60,45]:rides?tones[part]:[70,45,30]])
  })
  for(const [at,index,end,tone] of list){const flat=at.slice();for(let i=0;i<flat.length;i+=3){const h=flat[i+1]-home.y;flat[i]-=h*.35;flat[i+2]-=h*.25;flat[i+1]=home.y+.001}draw(flat,index,end,tone,true)}

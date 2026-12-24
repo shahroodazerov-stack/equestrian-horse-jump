@@ -1,4 +1,4 @@
-// What can go wrong with a horse, and how it says so first. Every trouble has
+// What can go wrong with a horse, and how it shows first. Every trouble has
 // three parts: a sign that anybody can see or feel, a choice, and what comes of
 // it if nobody listens. Nothing here is final and nothing dies.
 //
@@ -38,39 +38,37 @@ export type Trouble={
  felt:Partial<Record<Felt,number>>      // what the ride feels of it meanwhile
  spares:'legs'|'saddle'|'wind'|'none'   // what the groom leaves out until it is better
 }
+// Going on has a price, and the price stands on the button: how likely it is to
+// get worse in one week, and for how long the horse is then out of work.
+const goOn=()=>tr`Go on as planned`
+export const riskOf=(t:Trouble)=>t.turns?tr`${Math.round(100*t.turns[3])}% a week: ${illName(t.turns[0])}, ${t.turns[1]} to ${t.turns[2]} weeks off`:''
 export const troubles:readonly Trouble[]=[
  {key:'heat',spares:'legs',turns:['strain',3,9,.5],felt:{strength:-2,technique:-1.5,care:1},
-  sign:(n,g)=>tr`${n}: warm in ${g}, and the hand can feel a line that was not there. It trots level.`,
-  ease:()=>tr`Hand walks and cold water until it is cold again.`,on:()=>tr`It trots level. Go on.`,
-  help:{who:'vet',price:160,says:()=>tr`Have it looked at. A picture of the tendon, and a week less.`}},
+  sign:(_,g)=>tr`Warm in ${g}. Trots level.`,ease:()=>tr`Cold hose, hand walks`,on:goOn,
+  help:{who:'vet',price:160,says:()=>tr`Vet: scan the tendon`}},
  {key:'short',spares:'legs',turns:['bruise',1,3,.35],felt:{supple:-3,courage:-2,technique:-1.5},
-  sign:n=>tr`${n} goes short on the gravel and is fine on grass.`,
-  ease:()=>tr`Soft ground and small steps for a week.`,on:()=>tr`The arena is soft. Go on.`,
-  help:{who:'farrier',price:120,says:()=>tr`Call the farrier today.`}},
+  sign:()=>tr`Short on gravel, level on grass.`,ease:()=>tr`Soft ground only`,on:goOn,
+  help:{who:'farrier',price:120,says:()=>tr`Farrier today`}},
  {key:'feed',spares:'wind',turns:['worn',2,3,.4],felt:{stamina:-3,strength:-1.5},
-  sign:n=>tr`${n} left a third of the oats again and stands with the tail to the door.`,
-  ease:()=>tr`Field and hedges for a week. Appetite comes back on its own.`,on:()=>tr`It will eat when it is hungry. Go on.`,
-  help:{who:'vet',price:90,says:()=>tr`Take blood, to be sure that it is only tiredness.`}},
+  sign:()=>tr`Left a third of the oats.`,ease:()=>tr`Field and hacks this week`,on:goOn,
+  help:{who:'vet',price:90,says:()=>tr`Vet: blood test`}},
  {key:'rub',spares:'saddle',turns:['gall',1,2,.45],felt:{rideable:-3,heat:3},
-  sign:n=>tr`A bald patch behind the elbow of ${n}, where the girth goes. Not open yet.`,
-  ease:()=>tr`No saddle for a few days.`,on:()=>tr`It is only hair. Go on.`,
-  help:{who:'groom',price:45,says:()=>tr`Buy a sheepskin for the girth and ride on.`}},
+  sign:()=>tr`Hair rubbed off under the girth. Skin closed.`,ease:()=>tr`No saddle this week`,on:goOn,
+  help:{who:'groom',price:45,says:()=>tr`Sheepskin for the girth`}},
  {key:'cough',spares:'wind',turns:['cold',2,3,.4],felt:{stamina:-6},
-  sign:n=>tr`${n} coughs twice at the first trot and then no more.`,
-  ease:()=>tr`Wet hay, open windows, and only walks.`,on:()=>tr`Twice is nothing. Go on.`,
-  help:{who:'vet',price:140,says:()=>tr`Let the vet listen to it.`}},
+  sign:()=>tr`Coughed twice at the first trot.`,ease:()=>tr`Soaked hay, walk only`,on:goOn,
+  help:{who:'vet',price:140,says:()=>tr`Vet: listen to the lungs`}},
  {key:'teeth',spares:'none',felt:{rideable:-3,supple:-1.5},
-  sign:n=>tr`${n} tilts the head on the left rein, and there are little balls of hay in the straw.`,
-  ease:()=>tr`Ride without contact for now.`,on:()=>tr`A stronger hand will do. Go on.`,
-  help:{who:'dentist',price:110,says:()=>tr`Have the teeth done.`}}
+  sign:()=>tr`Tilts the head on the left rein. Drops chewed hay.`,ease:()=>tr`Ride on a long rein`,on:goOn,
+  help:{who:'dentist',price:110,says:()=>tr`Dentist: rasp the teeth`}}
 ]
 export const troubleOf=(k:string)=>troubles.find(t=>t.key===k)
-// What it has turned into, in the words of the board on the box door.
+// What it has turned into: the finding, then what is allowed.
 export const ills:Record<string,Line>={
- strain:(n,g)=>tr`${n} has strained ${g}. Walks in hand, then a longer rope, then we see.`,
- bruise:(n,g)=>tr`${n} has a bruised sole. It heals from the inside, and nobody can hurry it.`,
- worn:n=>tr`${n} is worn out. Not ill, not well. Grass and nothing else.`,
- gall:n=>tr`The skin under the girth of ${n} is open. No saddle until there is hair again.`,
- cold:n=>tr`${n} has a cold. Wet hay, fresh air, and nobody canters.`
+ strain:(_,g)=>tr`Tendon strain, ${g}. Hand walks only.`,
+ bruise:()=>tr`Bruised sole. No work.`,
+ worn:()=>tr`Exhausted. Field only.`,
+ gall:()=>tr`Girth gall, open. No saddle.`,
+ cold:()=>tr`A cold. Soaked hay, walk only.`
 }
-export const illName=(k:string)=>say(({strain:'a strain',bruise:'a bruised sole',worn:'worn out',gall:'a girth gall',cold:'a cold'} as Record<string,string>)[k]??k)
+export const illName=(k:string)=>say(({strain:'tendon strain',bruise:'bruised sole',worn:'exhaustion',gall:'girth gall',cold:'cold'} as Record<string,string>)[k]??k)

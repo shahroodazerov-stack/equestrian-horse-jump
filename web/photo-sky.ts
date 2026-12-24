@@ -12,7 +12,7 @@ import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
 import {moodFor} from './light/moods'
 import {spotFor} from './light/places'
-import {skyKind,closed,weatherLight,weatherPlate} from './light/skies'
+import {skyKind,closed,weatherLight,weatherPlate,weatherTurn} from './light/skies'
 
 const {PI,sin,cos,atan2,sqrt,min,max}=Math
 export const plateWidth=4096,plateHeight=1024
@@ -104,7 +104,7 @@ export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)
  if(!image)return
  // A closed sky has no bright part to turn to the sun.
- return {id,image,azimuth:atan2(sun.z,sun.x)+(spotFor(c)?.turn??0)*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:elevationBias(id,sun)}
+ return {id,image,azimuth:atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:elevationBias(id,sun)}
 }
 
 let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined

@@ -84,7 +84,7 @@ export function plan(c:Course,line:readonly Point[],asked:number,fell:ReadonlyMa
   parts.push(`<g class="jump ${state}" data-at="${i}"><g transform="translate(${n(x)} ${n(y)}) rotate(${turn.toFixed(1)})">${body}${flags}</g><text class="${g.k?'':'gatename'}" x="${n(label.x)}" y="${n(label.y+4.7)}">${label.text}</text></g>`)
  })
  // A length to measure by, where nothing else stands.
- const metres=b.arena?20:Math.pow(10,Math.floor(Math.log10(b.w/b.scale/3))),long=metres*b.scale,busy=(x:number,y:number)=>line.some(p=>{const [u,v]=at(p);return u>x-6&&u<x+long+6&&v>y-14&&v<y+6})||spots.some(q=>q.x>x-14&&q.x<x+long+14&&Math.abs(q.y-y)<14)
+ const most=b.w/b.scale/3,ten=10**Math.floor(Math.log10(most)),metres=b.arena?20:ten*(most>=5*ten?5:most>=2*ten?2:1),long=metres*b.scale,busy=(x:number,y:number)=>line.some(p=>{const [u,v]=at(p);return u>x-6&&u<x+long+6&&v>y-14&&v<y+6})||spots.some(q=>q.x>x-14&&q.x<x+long+14&&Math.abs(q.y-y)<14)
  const free=[[8,b.h-8],[b.w-long-8,b.h-8],[8,20],[b.w-long-8,20]].find(([x,y])=>!busy(x,y))
  if(free)parts.push(`<g class="scale" transform="translate(${n(free[0])} ${n(free[1])})"><path d="M0-3V0H${n(long)}V-3"/><text x="${n(long/2)}" y="-4">${tr`${metres} m`}</text></g>`)
  return `<svg class="courseplan" style="--shape:${(b.w/b.h).toFixed(4)}" viewBox="0 0 ${n(b.w)} ${n(b.h)}" role="img" aria-label="${tr`Plan of the course with the line you rode`}">${parts.join('')}</svg>`

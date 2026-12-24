@@ -21,11 +21,15 @@ import {nearFigures} from '../../web/people/crowd-figures'
 import {told} from '../../web/people/crowd-mood'
 import {Happens,St,type Happening} from '../../content/ride-events'
 import type {RideEvent} from '../../web/sim'
+import type {Course} from '../../content/courses'
+import type {Conditions} from '../../web/light/conditions'
 import {V,bake,box,group,rand,rod} from '../../web/mesh'
 const seatShell=()=>{const g=new T.BoxGeometry(.44,.05,.42);g.translate(0,.42,0);const b=new T.BoxGeometry(.44,.42,.05);b.translate(0,.66,-.2);return [g,b]}
-export async function open(W:number,H:number,site:number,mode:string,low=false){
+export async function open(W:number,H:number,site:number,mode:string,low=false,sky?:number[]){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
  const night=mode==='night',evening=mode==='evening',c=visit(schooling,site,0,stops[site].sand,night&&site===0,evening)
+ // WEATHER=wet,rain,cloud,mist,wind,change: the last is the rain it changes to between second 60 and 72.
+ if(sky)(c as Course&{conditions?:Conditions}).conditions={seed:7,hour:14,wet:sky[0],rain:sky[1]??0,cloud:sky[2]??(sky[1]?1:.5),mist:sky[3]??0,wind:[sky[4]??4,.6],...(sky[5]===undefined?{}:{change:{from:60,to:72,rain:sky[5],cloud:1}})}
  await Promise.all([loadCrowd(),loadPlate(plateFor(c))])
  const sc=new T.Scene(),photo=photographed(c),stop=stops[site],sun=illumination(c)
  const t0=performance.now();roster.length=0
@@ -82,10 +86,12 @@ export async function open(W:number,H:number,site:number,mode:string,low=false){
   cam.position.set(eye[0],eye[1],eye[2]);cam.fov=eye[6];cam.updateProjectionMatrix();cam.lookAt(eye[3],eye[4],eye[5]);cam.updateMatrixWorld()
   const cut=last!==eye.join();last=eye.join()
   let calls=0,tris=0
-  for(let f=0;f<frames;f++){people(s,touchdown);flags?.(s);economy(low);picture(sc,cam,{focus:Math.hypot(eye[0]-eye[3],eye[1]-eye[4],eye[2]-eye[5]),aperture:.01,cut:cut&&!f});economy(false)}
+  const costs:number[]=[]
+  // play=2 lets the clock run on by so many ticks with each frame, to see what the figures cost.
+  for(let f=0;f<frames;f++){if(more.play&&f){s[0]+=more.play[0];const q=sc.getObjectByName('Near public')?.userData.cost;if(q)costs.push(q.ms)}people(s,touchdown);flags?.(s);economy(low);picture(sc,cam,{focus:Math.hypot(eye[0]-eye[3],eye[1]-eye[4],eye[2]-eye[5]),aperture:.01,cut:cut&&!f});economy(false)}
   r.info.autoReset=false;r.info.reset();r.info.autoReset=true
   const list=sc.children.filter(o=>o instanceof T.Mesh&&(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)) as T.Mesh[]
   for(const o of list){const g=o.geometry as T.InstancedBufferGeometry;calls++;tris+=g.instanceCount*(g.index?.count??0)/3}
-  return {png:canvas.toDataURL('image/png').split(',')[1],built,ms:Math.round(performance.now()-t1),crowd:{calls,tris},near:sc.getObjectByName('Near public')?.userData.cost,prams:Array.from((sc.getObjectByName('Prams') as T.InstancedMesh|undefined)?.instanceMatrix.array??[]).filter((_,i)=>i%16>11&&i%16<15).map(v=>+v.toFixed(1)),meshes:list.map(o=>o.name+' '+(o.geometry as T.InstancedBufferGeometry).instanceCount)}
+  return {png:canvas.toDataURL('image/png').split(',')[1],built,ms:Math.round(performance.now()-t1),crowd:{calls,tris},near:sc.getObjectByName('Near public')?.userData.cost,costs:costs.map(v=>+v.toFixed(1)),prams:Array.from((sc.getObjectByName('Prams') as T.InstancedMesh|undefined)?.instanceMatrix.array??[]).filter((_,i)=>i%16>11&&i%16<15).map(v=>+v.toFixed(1)),meshes:list.map(o=>o.name+' '+(o.geometry as T.InstancedBufferGeometry).instanceCount)}
  }
 }

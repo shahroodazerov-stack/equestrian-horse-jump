@@ -5,7 +5,7 @@
 // solid stands between the flags, in the run-up or where a horse lands.
 import * as T from 'three'
 import {rand} from '../mesh'
-import {inWater,waterAt} from '../../content/country'
+import {aside,inWater,waterAt} from '../../content/country'
 import type {Course,Gate} from '../../content/courses'
 import {sow,type Kind} from '../flora'
 import {cast,roster} from '../crowd'
@@ -41,16 +41,20 @@ const beds:Record<string,readonly Dye[]>={alps:[['yellow','white'],['violet','wh
 export function landmarks(root:T.Group,r:Relief,low:boolean){
  const {c}=r,colours=beds[c.land!]??beds.autumn,banners:Banner[]=[];let skin:T.Material|undefined
  for(const g of c.g){
-  const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1))continue
-  const [name,wing,over,size=over?1:grown,behind]=idea,S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num)
+  // One landmark for a question. Its other elements and the longer way get a frame each, in the same mesh.
+  const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1)||g.alt||g.part>1)continue
+  const [name,wing,over,size=over?1:grown,behind]=idea,S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4
+  // Beside a narrow fence the ground stays open, or it would look like a gap in a wall: the horse sees the way past, and so does the rider.
+  // Where the longer way runs beside it, the wing on that side stands beyond it and both ways lie between the wings.
+  const lane=slim&&rest.some(o=>o.alt),from=(side:number,screen=false)=>!slim?edge:side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   // Things in the water stand on the water, not on its bed.
   const floor=(X:number,Z:number)=>Math.max(r.height(X,-Z),(waterAt(c,X,-Z)??-99)-.05)
-  const add=(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,{up=0,tip=0,size=1}={})=>{
+  const add=(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,{up=0,tip=0,size=1}={},edge_=edge)=>{
    const o=new Kit();o.far=low;build(o);const a=Math.cos(spin),b=Math.sin(spin),e=Math.cos(tip),f=Math.sin(tip)
    // Whatever leans in over the flag is moved out until it stands clear. Only what spans the fence starts between the flags.
    if(x>0){let near=9;for(let i=0;i<o.p.length;i+=3)near=Math.min(near,(o.p[i]*a+(o.p[i+1]*f+o.p[i+2]*e)*b)*size);x+=Math.max(0,.05-near-x)}
-   const [X0,Z0]=world(side*(edge+x),z),y=floor(X0,Z0)+up
+   const [X0,Z0]=world(side*(edge_+x),z),y=floor(X0,Z0)+up
    for(let i=0;i<o.p.length;i+=3){
     const turned=(px:number,py:number,pz:number):[number,number,number]=>{const Y=py*e-pz*f,Z=py*f+pz*e;return [side*(px*a+Z*b),Y,-px*b+Z*a]}
     const [u,v,w]=turned(o.p[i]*size,o.p[i+1]*size,o.p[i+2]*size),[nu,nv,nw]=turned(o.n[i],o.n[i+1],o.n[i+2])
@@ -61,19 +65,34 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
   }
   for(const side of [-1,1] as const){
    const dye=colours[g.num%colours.length]
-   const site=(S:number):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S}),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(edge+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));
+   const site=(S:number,out=from(side)):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S},out),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(out+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));
    // What stands behind a fence in the water keeps to the bank.
-   if(behind){const o=site(1);if(k0)o.put=(x,z,spin,build,more)=>{const free=[[0,0],[1.3,0],[-1.3,0],[0,1],[0,-1]].every(([a,b])=>{const [X,Z]=world(side*(edge+x+a),z-g.l*.5+b);return !inWater(c,X,-Z)});if(free)add(side,x,z-g.l*.5,spin,build,more)};behind(o)}
+   if(behind){const far=from(side,true),o=site(1,far);if(k0)o.put=(x,z,spin,build,more)=>{const free=[[0,0],[1.3,0],[-1.3,0],[0,1],[0,-1]].every(([a,b])=>{const [X,Z]=world(side*(far+x+a),z-g.l*.5+b);return !inWater(c,X,-Z)});if(free)add(side,x,z-g.l*.5,spin,build,more,far)};behind(o)}
    // The mast: a peeled pole with a painted band, ten metres tall, and its long banner.
-   const mx=over?name==='Yew gate'?6.6:5.4:3.1+1.75*S,mz=over?2.4:3.1,tall=10.4,ink:C=side>0?[.27,.012,.016]:[.56,.55,.52],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
+   const mx=slim?over?4.6:2.3:over?name==='Yew gate'?6.6:5.4:3.1+1.75*S,mz=over?2.4:3.1,tall=10.4,ink:C=side>0?[.27,.012,.016]:[.56,.55,.52],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
    add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.93,tall-.10,0],.042,L.plain,[.40,.33,.22]);W.round_(k,1.95,tall-.10,0,.05,.05,.05,L.plain,[.55,.40,.12],6,4);if(!low)for(let i=0;i<5;i++)k.beam([.08+i*.44,tall-.07,0],[.08+i*.44,tall-.21,0],.030,L.plain,[.55,.40,.12])})
    // Rings between the yard and the cloth.
    banners.push({x:X+side*.05*cs,y:y+tall-.17,z:Z-side*.05*sn,turn:turn+(side<0?Math.PI:0),side,num:g.num,seed:q()})
   }
+  for(const o of rest)frame(all,r,o,low)
   people(r,g,low,q,world,add)
   const geo=all.geometry(),o=new T.Mesh(geo,skin??=houseMaterial(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
  }
  hang(root,c.land!,banners,low)
+}
+// Beside elements B and C and at the end of the longer way: low enough to look
+// over, and nothing at all but a kerb of sawn oak beside a narrow one.
+function frame(all:Kit,r:Relief,g:Gate,low:boolean){
+ const turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),pale:C=[.50,.48,.43],ink:C=[.030,.030,.032],oak:C=[.30,.20,.11]
+ for(const side of [-1,1]){
+  const k=new Kit();k.far=low
+  if(g.alt){for(const [x,h] of [[.10,1.28],[1.75,1.02]] as const){k.box(x,h/2-.15,0,.13,h+.3,.13,L.boards,pale);k.box(x,h+.03,0,.17,.07,.17,L.plain,ink)}for(const y of [.42,.80])k.box(.92,y,0,1.66,.13,.055,L.boards,pale,0,y<.5?.9:1)}
+  else if(g.w<4)k.box(.50,.05,.05,.80,.26,.22,L.boards,oak)
+  else{W.hedge(k,1.05,-.12,0,1.7,1.0,.62,[.042,.080,.022],low);for(const x of [.12,1.98]){k.box(x,.52,0,.19,1.34,.19,L.boards,oak);k.box(x,1.22,0,.25,.08,.25,L.boards,oak,0,1.15)}}
+  const x0=side*(g.w/2+gap),X=g.p[0]+x0*cs,Z=-g.p[1]-x0*sn,y=r.height(X,-Z)
+  for(let i=0;i<k.p.length;i+=3){const u=side*k.p[i],w=k.p[i+2]*side-g.l*.5,nu=side*k.n[i],nw=side*k.n[i+2];all.p.push(X+u*cs+w*sn,y+k.p[i+1],Z-u*sn+w*cs);all.n.push(nu*cs+nw*sn,k.n[i+1],-nu*sn+nw*cs)}
+  for(const v of k.m)all.m.push(v);for(const v of k.c)all.c.push(v)
+ }
 }
 // Who is there: a judge on a chair under an umbrella with a table for the
 // clipboard, a photographer beyond the landing, a couple with a rug on the grass.

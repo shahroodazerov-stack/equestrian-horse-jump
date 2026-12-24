@@ -1,5 +1,5 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
-// scripts. sim/ride23.cpp is the ride itself, sim/tuning.h its numbers.
+// scripts. sim/ride25.cpp is the ride itself, sim/tuning.h its numbers.
 // Version 22 is finished and lies in sim/old.
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
@@ -10,6 +10,7 @@ import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
 export const coreVersion=22
+export const realAids=25 // leg, two reins and weight are in the player's hands
 // 0 to 1: hold of the ground, and how deep it is, the same all the way round.
 // With `wet` (0 dry, 1 can take no more) or `passes` (horses that went round
 // before) every hoof meets the ground of its own place, see content/going.ts, and
@@ -19,7 +20,10 @@ export const surfaces=['turf','track','sand','fibre','strand','gravel','water','
 // What the simulation reads of a horse. A Mount fits, and a script may leave out
 // what work has taught him.
 export type Ridden=Traits&{trust:number}&Partial<Training>
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number}
+// What stands in the ring beside the fences, from version 24 on: across, up the
+// ring and the reach in metres. The horse goes round it.
+export type Things=[number,number,number][]
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -54,12 +58,13 @@ export function felt(h:Ridden){
  const over=(k:keyof Training)=>(h[k]??50)-50,strong=over('strength'),supple=over('suppleness'),kind=over('rideability'),taught=over('technique')
  return [h.power+.24*strong,h.scope+.12*taught+.12*supple,h.care+.16*taught,h.courage,h.temper-.2*kind,h.stamina+.24*strong,h.stride+.1*supple,h.trust+.12*kind].map(share)
 }
-const wordsPerEvent=12,wordsPerReport=18
+const wordsPerEvent=12
 const reader=new TextDecoder()
 export class Core{
  version:number
  state:Float32Array
  knobs:Knob[]
+ private words:number // of a report
  private a:any;private mem:ArrayBuffer
  private input:Float32Array;private buttons:Uint32Array;private events:Float32Array;private reports:Float32Array;private values:Float32Array
  constructor(wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
@@ -70,7 +75,8 @@ export class Core{
   this.input=new Float32Array(this.mem,a.sim_input(),9)
   this.buttons=new Uint32Array(this.mem,a.sim_input(),9)
   this.events=new Float32Array(this.mem,a.sim_read_events(),24*wordsPerEvent)
-  this.reports=new Float32Array(this.mem,a.sim_reports(),2*wordsPerReport)
+  this.words=this.version>=25?20:18
+  this.reports=new Float32Array(this.mem,a.sim_reports(),2*this.words)
   this.values=new Float32Array(this.mem,a.sim_knobs(),a.sim_knob_count())
   const bytes=new Uint8Array(this.mem),from=a.sim_knob_text()
   const text=reader.decode(bytes.slice(from,bytes.indexOf(0,from)))
@@ -91,7 +97,18 @@ export class Core{
    settings.set([g.wet??0,g.passes??0],27)
   }
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
+  const things=this.version>=24?o.things??[]:[]
+  if(things.length){
+   const room=this.a.sim_things_room();if(things.length>room)throw Error('Too much stands in the ring')
+   new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[...t,0]));settings[29]=things.length
+  }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
+  if(this.version>=24)new Float32Array(this.mem,this.a.sim_corners(),64).fill(0).set(c.g.map(g=>g.corner??0))
+  const steps=this.version>=25?c.steps??[]:[]
+  if(steps.length){
+   if(steps.length>this.a.sim_rises_room())throw Error('Too many steps in the ground')
+   new Float32Array(this.mem,this.a.sim_rises(),steps.length*9).set(steps.flatMap(q=>[...q.p,...q.d,q.w,q.h,q.l,q.flat,q.back]));settings[6]=steps.length
+  }
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
  step(c:Controls,cb:(e:RideEvent)=>void){
@@ -107,13 +124,18 @@ export class Core{
   }
  }
  private report(slot:number):Jump{
-  const r=this.reports.subarray(slot*wordsPerReport)
-  return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17]}
+  const r=this.reports.subarray(slot*this.words)
+  return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17],...(this.version>=25?{fold:r[18],mouth:r[19]}:{})}
  }
  // Surface, grip and depth at one place, for the test. Only after a load with wet or passes.
  groundAt(u:number,v:number,wet:number,passes:number){
   const f=new Float64Array(this.mem,this.a.sim_going(u,v,wet,passes),3)
   return {surface:surfaces[f[0]],grip:f[1],depth:f[2]}
+ }
+ // The things that he minded so far. With these alone the same ride comes out again.
+ get minded():Things{
+  const all=this.setup.things??[];if(this.version<24||!all.length)return []
+  const f=new Float32Array(this.mem,this.a.sim_things(),all.length*4);return all.filter((_,i)=>f[i*4+3])
  }
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
  restore(b:Uint8Array){

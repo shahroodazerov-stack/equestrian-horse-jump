@@ -1,0 +1,17 @@
+/* One fence again. Television: flat, chalk on near-black, red only for a fault. */
+.fencing :is(.strap,.nextup,.corner,#radar,#word,#card){display:none!important}
+.fencing.told :is(#prompt,#note,.condition){visibility:hidden!important}
+#threes{position:absolute;left:var(--pad);bottom:max(4vh,16px);display:flex;align-items:center;gap:1.1em;height:3.3em;padding:0 1.15em;background:var(--plate);font-size:1.08em;font-weight:600;line-height:1.1}
+#told{position:absolute;top:8vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(80vw,46em);padding:.75em 1.3em .7em 1.45em;background:var(--plate);border-left:.26em solid var(--white);animation:told .14s ease-out both}
+#told.fault{border-color:var(--flag,#d0312a)}
+#told b{display:block;font:560 1.78em/1.18 var(--serif);letter-spacing:-.01em}
+#told span{display:block;margin-top:.3em;font-size:1.2em;font-weight:560;color:#d9d2c3}
+#told p{display:flex;gap:1.9em;margin:.7em 0 0}
+#told button{display:flex;align-items:center;gap:.55em;padding:.2em 0;font-size:1.12em;font-weight:640;color:var(--white);pointer-events:auto}
+#told button:hover{text-decoration:underline;text-underline-offset:.25em}
+#told kbd{margin:0}
+@keyframes told{from{opacity:0}}
+body.hc :is(#told,#threes){background:#000}
+@media (max-width:760px){#told{width:92vw;max-width:none;top:6vh;font-size:.94em}#threes{font-size:.95em;bottom:calc(2.4vh + 68px)}}
+@media (pointer:coarse){#told button{min-height:48px;padding:0 .4em}#threes{bottom:auto;top:max(3vh,12px);left:max(3vw,12px)}#told{top:auto;top:15vh}}
+@media (prefers-reduced-motion:reduce){#told{animation:none}}

@@ -226,7 +226,7 @@ details p{margin-bottom:.6em}
 .career.full{--flap:min(78rem,88vw)}
 .career .sheet{font-size:.94rem;padding-right:2.7rem}
 .sheet select{width:8.8em}
-.career:has(.found){--flap:min(64rem,74vw)}
+.career:has(.founding){--flap:min(64rem,74vw)}
 /* Two columns need room for both. With large text there is none. */
 .wide:not(.arrive,:has(.minimap)) .sheet>.body{container-type:inline-size}
 @container (max-width:50rem){.duo.duo,.ranked.ranked{grid-template-columns:minmax(0,1fr)}}
@@ -424,9 +424,9 @@ canvas#arena.away{opacity:0}
 .hud-minimal :is(#card,#radar),.hud-off #radar{display:none}
 /* Replays, photographs and presentations. The picture is television, what the
    hand works with is a strap of leather along the lower edge. */
-.ride-ui,.photo,.ceremony,#lesson,.bow{background:linear-gradient(180deg,#ffe9c80d,#0000 40%,#0005),url(./interface/material/hide.webp) 0 0/28rem var(--havana);box-shadow:0 -.3rem 1.4rem #0008,0 -1px 2px #000b;pointer-events:auto}
-:is(.ride-ui,.photo,.ceremony):before{content:'';position:absolute;inset:0 0 auto;height:1.467rem;pointer-events:none;background:url(./interface/material/seam-top.webp) 0 0/auto 1.467rem repeat-x}
-.ride-ui,.photo,.ceremony{position:absolute;inset:auto 0 0;padding:1.9rem var(--edge) 1rem}
+.ride-ui,.ceremony,#lesson,.bow{background:linear-gradient(180deg,#ffe9c80d,#0000 40%,#0005),url(./interface/material/hide.webp) 0 0/28rem var(--havana);box-shadow:0 -.3rem 1.4rem #0008,0 -1px 2px #000b;pointer-events:auto}
+:is(.ride-ui,.ceremony):before{content:'';position:absolute;inset:0 0 auto;height:1.467rem;pointer-events:none;background:url(./interface/material/seam-top.webp) 0 0/auto 1.467rem repeat-x}
+.ride-ui,.ceremony{position:absolute;inset:auto 0 0;padding:1.9rem var(--edge) 1rem}
 .ride-ui input{width:100%;margin:.2em 0}
 .ride-ui .inline{gap:.35em .3em}
 .ride-ui .inline:first-child{gap:.9em;font-weight:560}
@@ -454,11 +454,6 @@ canvas#arena.away{opacity:0}
 #insight{display:block;margin:.5em .8em .3em}
 #insight:empty{display:none}
 .framing>:not(.photo){display:none!important}
-.photo{display:flex;align-items:center;justify-content:space-between;gap:1rem 2.4rem;flex-wrap:wrap}
-.photo .dials{flex:1 1 24rem;display:grid;grid-template-columns:repeat(4,minmax(0,10rem));gap:.4em 1.2em}
-.photo label{display:grid;grid-template-columns:1fr auto;gap:0 .6em;white-space:nowrap;padding:.25em .7em;margin-left:-.7em}
-.photo label input{grid-column:1/3;grid-row:2;width:100%}
-.photo label output{text-align:right;font-weight:600}
 /* Results */
 .leaders{margin-top:.4em}
 .leaders :is(td,th){padding:.42em .8em .42em 0}
@@ -493,8 +488,8 @@ canvas#arena.away{opacity:0}
 @media (pointer:coarse) and (min-aspect-ratio:11/10){.hud .strap{bottom:2.4vh;left:50%;transform:translateX(-50%)}.touch>div:nth-child(2){position:absolute;bottom:62px;left:0}.hud .strap .who img,.hud .strap .who small,.hud .strap .above:not(.warn,.ahead,.behind,.wide){display:none}#prompt{bottom:22vh}#rating{bottom:36vh}}
 /* High contrast: no texture, solid surfaces, one yellow plate. */
 body.hc{--soft:#fff;--dim:#fff;--gold:#ffd75e;--line:#ffffff80;--plate:#000;--field:#000;--rail:linear-gradient(#fff,#fff)}
-body.hc :is(.sheet,.ride-ui,.photo,.ceremony,#lesson,.bow){background:#000!important;box-shadow:0 0 0 .13rem #fff}
-body.hc :is(.sheet,.ride-ui,.photo,.ceremony):before{display:none}
+body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){background:#000!important;box-shadow:0 0 0 .13rem #fff}
+body.hc :is(.sheet,.ride-ui,.ceremony):before{display:none}
 body.hc :is(.card:has(.minimap),.plan,.atlas,.notice,#preparing){background:#fff!important;color:#000;--white:#000;--soft:#000;--gold:#000;--line:#0008;--field:#fff;--rail:linear-gradient(#000,#000)}
 body.hc :is(#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet){background:#fff!important;color:#000;--white:#000;--ink:#fff;--soft:#000;--dim:#000;--gold:#000;--line:#0008;--field:#fff;--rail:linear-gradient(#000,#000)}
 body.hc .here{color:#000;--white:#000;--soft:#000;--dim:#000;--gold:#000;--ink:#ffd75e;text-shadow:none}
@@ -552,7 +547,6 @@ body.hc .arrive h2{color:#fff;background:none;filter:none}
  .fitting #build{display:none}
 }
 @media (max-width:760px) and (max-aspect-ratio:10/11){
- .photo .dials{flex-basis:100%;grid-template-columns:1fr 1fr}
 }
 /* A phone on its side: a narrower flap, so that the face stays free. */
 @media (max-height:590px) and (min-aspect-ratio:11/10){

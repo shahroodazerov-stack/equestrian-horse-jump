@@ -54,7 +54,7 @@ const seatedOnly=(l:Look[])=>l.filter((_,i)=>all[i].seated)
  // Nobody jumps from one bearing to another: 25 ms move no weight by much.
  let worst=0;for(let t=.05,last=at(.05);t<fallLasts;t+=1/40){const now=at(t);now.forEach((q,i)=>{const p=last[i];worst=Math.max(worst,Math.abs(q.bounce-p.bounce)*10,Math.abs(q.lean-p.lean)*4);for(const n of ['stand','rise','smouth','mouth','bad','watch'])worst=Math.max(worst,Math.abs(of(q,n)-of(p,n)))});last=now};assert(worst<.55,'Somebody jumps: '+worst.toFixed(2))
  // At the edge towards the cards a figure does what a card can do.
- for(const t of [1.3,sitsUp+1.7])for(const q of seatedOnly(at(t,0)))assert(of(q,'watch','bad','clapA','clapB')>.999,'A card cannot show '+q.pose)
+ for(const t of [1.3,sitsUp+1.7])for(const q of seatedOnly(at(t,0)))assert(of(q,'watch','bad','clapA','clapB','rise','stand','up')>.999,'A card cannot show '+q.pose)
  // Everybody looks at the rider, not at the horse that goes on.
  const m=mood.read(state(1.5,true),Infinity,fell);assert(Math.hypot(m.eyes[0]-place[0],m.eyes[1]+place[1])<1e-3);assert(m.roar===0&&m.polite===0&&m.hush===1)
  const blind=mood.read(state(1.5,true));assert(blind.fall.age===1.5,'Without a record of the ride nobody notices the fall')
@@ -74,7 +74,7 @@ const seatedOnly=(l:Look[])=>l.filter((_,i)=>all[i].seated)
  // the stand feels the same at the same tick, and it knows where the rider lies.
  const wasm=await WebAssembly.compile(readFileSync('public/ride22.wasm')),mount={...neutral,power:75,scope:70,care:60,courage:60,temper:95,stamina:60,stride:55,trust:50};let seen=0
  for(let seed=1;seed<=12&&!seen;seed++){
-  const course=ring[0],ground={grip:1,deep:0,seed},run=new Run(wasm,course,0,0,0,3,undefined,{version:22,mount,ground}),h=rider(course,{pace:1,ask:null}),there:number[][]=[];while(!run.finished&&run.s[0]<120*200){run.step(h(run.s));there[run.s[0]]=[run.s[1],run.s[2]]}
+  const course=ring[0],ground={grip:1,deep:0,seed},run=new Run(wasm,course,0,0,0,3,undefined,{version:22,mount,ground}),h=rider(course,{pace:1,ask:null,assist:0}),there:number[][]=[];while(!run.finished&&run.s[0]<120*200){run.step(h(run.s));there[run.s[0]]=[run.s[1],run.s[2]]}
   const fall=run.rec.events.find(e=>e.type===H.RiderFall);if(!fall)continue
   seen++;run.rec.ticks=run.s[0];const soul=feel(course),live=soul.read(run.s,Infinity,tellOf(run));assert(live.fall.power===1&&live.fall.age>sitsUp)
   assert(Math.hypot(live.fall.x-there[fall.tick][0],live.fall.z+there[fall.tick][1])<2.5,'They look at the wrong place: '+[live.fall.x,live.fall.z,...there[fall.tick]])

@@ -2,6 +2,7 @@
 // the course designer under a parasol, photographers in the grass, a table with
 // the prizes on the day of the final, and at the far end the tractor with
 // its harrow and the water wagon that wait for the break.
+import {entryOf} from './entry'
 import * as T from 'three'
 import {coursesAt} from '../../content/circuit'
 import type {Course} from '../../content/courses'
@@ -46,7 +47,7 @@ export function machines(sc:T.Object3D,c:Course,low:boolean){
  const lot=ringLot(sc),site=c.circuit?.site;if(!lot||site===undefined)return
  const [a,b,p]=identity(site).paint,k=new Craft(low,site+77,low?.3:.55),coat=painted(new T.Color(a).getHSL({h:0,s:0,l:0}).l>.8?b:a,{rough:.3}),tyre=M('rust',0x1c1b1a,{rough:.95}),hub=painted(p)
  const wheel=(x:number,z:number,R:number,w:number)=>k.in(x,R,z,()=>{k.turn(tyre,[[R*.58,-w/2],[R*.94,-w/2],[R,-w*.3],[R,w*.3],[R*.94,w/2],[R*.58,w/2]],0,0,0,{n:22});for(const s of [-1,1])k.turn(hub,[[R*.6,s*w*.38],[R*.2,s*w*.30],[0,s*w*.36]],0,0,0,{n:14})},{rx:PI/2})
- const gate=c.g[0].p[0],dir=gate>0?1:-1
+ const gate=entryOf(c),dir=gate>0?1:-1
  k.in(dir*37.6,0,-61.6,()=>{
   // The tractor looks along the boards, the harrow hangs behind it.
   k.box(coat,1.05,1.05,0,1.75,.62,.74,{b:.05});k.box(black,1.94,1.02,0,.04,.50,.62);k.box(iron(0x2a2d31),.4,.68,0,3.0,.26,.52);for(const s of [-1,1]){k.box(coat,-.62,1.28,s*.78,1.35,.07,.46,{b:.02});wheel(-.62,s*.80,.78,.42);wheel(1.45,s*.70,.48,.28);k.ball(lamp(0xfff2d0,.4),1.95,1.20,s*.24,.055,8);for(const x of [-1.05,.12])k.rod(black,[x,1.30,s*.56],[x+(x<0?.06:-.06),2.42,s*.52],.032,.032,6)}

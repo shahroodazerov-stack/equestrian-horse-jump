@@ -13,7 +13,7 @@ const call=(l:string[],worst?:string)=>Object.fromEntries([...l.map((n,i)=>['abc
 const team=(o:Moment)=>o.side&&o.side.mates.length===3?o.side:undefined
 const teamDay=(o:Moment)=>o.cls?.cls==='nations'
 // The hard one: a treble, the water, or a combination late on.
-function hard(o:Moment){const c=ground(o);if(!c)return;const l=spots(c),q=l.find(s=>s.part===3)??l.find(s=>s.kind==='water')??l.filter(s=>s.part).at(-1);return q&&q.n>1?{n:q.n,count:Math.max(...l.map(s=>s.n))}:undefined}
+export function hard(o:Moment){const c=ground(o);if(!c)return;const l=spots(c),q=l.find(s=>s.part===3)??l.find(s=>s.kind==='water')??l.filter(s=>s.part).at(-1);return q&&q.n>1?{n:q.n,count:Math.max(...l.map(s=>s.n))}:undefined}
 export const bigday:Scene[]=[
  {id:'sevenoclock',who:'hanneke',where:['eve'],often:'once',weight:91,
   find:(m,o)=>{const a=firstStart(m),n=rounds(m,{to:o.at}).length;return a&&big(m,o)&&!bigs(m,o.at).length&&n>9?{facts:[a],h:o.h,then:a,tall:a.tall,num:{count:n-1}}:undefined}},

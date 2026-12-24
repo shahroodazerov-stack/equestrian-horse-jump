@@ -58,6 +58,7 @@
 .stud .folio{display:flex;align-items:baseline;gap:.6rem;margin-top:auto;padding-top:.6rem;color:var(--paper-soft)}
 .stud .folio b{font:640 1.6rem/1 var(--serif);color:var(--paper-ink);font-variant-numeric:lining-nums}
 .stud .folio i{margin-left:auto;font-style:normal;font-variant-numeric:lining-nums}
+.stud .slip .why{margin:0 0 .9rem;padding-bottom:.75rem;border-bottom:1px solid #2a211a33;font:italic 520 1.12rem/1.34 var(--serif);text-wrap:pretty}
 .stud .slip h4:first-child{margin-top:0;font-size:1.22rem}
 .stud .slip h4{font-size:1.1rem}
 .stud .gives{list-style:none;margin:.35rem 0 0;padding:0}

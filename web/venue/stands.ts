@@ -1,4 +1,5 @@
 // Seats, the people booked into them, roofs, floodlights and the score board.
+import {entryOf} from '../arena/entry'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
@@ -22,6 +23,7 @@ import {housing,results} from '../lamps'
 import {ledWall} from '../led-wall'
 import {hosts} from '../loges'
 import {marquee} from '../marquee'
+import {courted} from '../arena/forecourt'
 import {mediaBox} from '../media-box'
 import {bake,box,clip,group,rand,rod,V} from '../mesh'
 import {monitors} from '../notice-board'
@@ -56,8 +58,9 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
   // local Z points inwards
   let st=group(structure,-sin(ang)*d,0,z0-cos(ang)*d),signs=group(sc,st.position.x,0,st.position.z);st.rotation.y=signs.rotation.y=ang
   if(!dress&&side===2){
-   if(c.circuit?.site&&stop.scene!=='glass'&&stop.scene!=='hall'){
-    for(const {start,finish} of enclosure(side,c.g[0].p[0]))
+   // Where a forecourt stands (web/arena/forecourt.ts) there is no room for the tents of before.
+   if(c.circuit?.site&&stop.scene!=='glass'&&stop.scene!=='hall'&&!courted(c.circuit.site)){
+    for(const {start,finish} of enclosure(side,entryOf(c)))
      marquee(st,start,finish,c.circuit.site,performanceMode,guests)
    }
    continue
@@ -289,7 +292,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  let indirect:T.Data3DTexture|undefined
  structure.userData.gallerySeats=true
  {
-  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,c.g[0].p[0])]
+  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,entryOf(c))]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,crowns??(dress?orchard():garden(c.circuit?.site??0)),c.circuit?.hour==='evening')
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)

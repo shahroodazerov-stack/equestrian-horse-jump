@@ -3,7 +3,7 @@
 //   npx tsx tools/gaits.ts              every gait and one jump
 //   npx tsx tools/gaits.ts canter jump  only these
 //   JSON=out.json                       the numbers and the curves as well
-//   RIDE22=public/ride23.wasm           the ride from version 22 on, or a trial build of it
+//   RIDE22=public/ride25.wasm           the ride from version 22 on, or a trial build of it
 // docs/gaits.md explains each line and holds the sources of the published ranges.
 import {readFileSync,writeFileSync} from 'node:fs'
 import * as T from 'three'

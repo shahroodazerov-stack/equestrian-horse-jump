@@ -1,5 +1,6 @@
 // Where a ring has room between its lines, for any course. All in ring metres:
 // x across, z towards the gate. Nothing here knows what will stand there.
+import {entryOf} from './entry'
 import type {Course} from '../../content/courses'
 import {tracks} from '../show/plan'
 const {abs,min,max,atan2,round,sqrt,PI}=Math
@@ -15,7 +16,7 @@ const stations=[[-14,34],[6,-20],[24,6]]
 // Two maps of the ring: how far a thing may reach at a place, and the same for
 // a thing that is taller than a pole and could hide the next fence.
 export function room(c:Course){
- const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=c.route.filter((_,i)=>i%2===0||i===c.route.length-1).map(p=>[p[0],-p[1]]),gx=c.g[0].p[0]
+ const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=c.route.filter((_,i)=>i%2===0||i===c.route.length-1).map(p=>[p[0],-p[1]]),gx=entryOf(c)
  const boxes:{x:number,z:number,dx:number,dz:number,l:number,w:number}[]=[],lines:[number[],number[],number][]=[]
  for(const g of c.g){
   const [x,z]=[g.p[0],-g.p[1]],[dx,dz]=[g.d[0],-g.d[1]],mid=(s:number)=>({x:x+dx*s,z:z+dz*s,dx,dz})
@@ -32,16 +33,16 @@ export function room(c:Course){
   let j=0,best=1e9;c.route.forEach((p,k)=>{const d=hypot(p[0]-g.p[0],p[1]-g.p[1]);if(d<best-1e-6){best=d;j=k}})
   let run=0;for(let k=j,next=10;k>0&&next<=30;k--){run+=hypot(c.route[k][0]-c.route[k-1][0],c.route[k][1]-c.route[k-1][1]);if(run>=next){lines.push([[c.route[k-1][0],-c.route[k-1][1]],to,1.7]);next+=7}}
  })
- // The way in: the eye rests here, and nothing stands between the gate and the
- // first question of the course.
- const lead=jumps[0]?[jumps[0].p[0],-jumps[0].p[1]]:[gx,20]
+ // The way from the gate to the start line, and from there nothing stands before
+ // the first question of the course.
+ const from=[c.g[0].p[0],54],lead=jumps[0]?[jumps[0].p[0],-jumps[0].p[1]]:[gx,20]
  // Where he goes after the finish, and the lap of honour.
  // A little more than he needs, or what stands there pushes him against the boards.
  const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half+1.2])
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=i-45,z=j-60;let d=min(43.7-abs(x),58.6-abs(z))
   // The corners have their own gardens, the gate its swing and its way in.
-  d=min(d,hypot(42-abs(x),57-abs(z))-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,[gx,58],lead)-5.5)
+  d=min(d,hypot(42-abs(x),57-abs(z))-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
   for(const p of way){const q=hypot(x-p[0],z-p[1])-berth;if(q<d)d=q}
   for(const [a,b,w] of after){const q=hypot(x-a,z-b)-w;if(q<d)d=q}

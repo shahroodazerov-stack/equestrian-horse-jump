@@ -77,11 +77,11 @@ const vertexShader=`
    float wide=mix(1.,2.5,luck.z),high=mix(.35,.85,luck.w)*(1.+1.1*steam);
    q.x+=position.x*wide;q=vec4(q.xyz+mat3(viewMatrix)*vec3(0.,(position.y-.03)*high,0.),1.);
    gl_Position=projectionMatrix*q;gl_Position.z=0.;
-   on=vec3(position.xy,0.);tell=vec4(smoothstep(0.,3.,min(e.x,e.y))*smoothstep(1.5,4.,far)*(smoothstep(.25,1.,rain)*.19+.22*steam),position.x*wide*1.7+luck.x*50.-blow.z*.6,2.,luck.y*9.);
+   on=vec3(position.xy,0.);tell=vec4(smoothstep(0.,3.,min(e.x,e.y))*smoothstep(1.5,4.,far)*(smoothstep(.25,1.,rain)*.19+.10*steam),position.x*wide*1.7+luck.x*50.-blow.z*.6,2.,luck.y*9.);
   }
  }`
 const fragmentShader=`
- uniform sampler2D depthMap;uniform vec2 frame;uniform vec3 air,lamp;uniform vec4 clipZ;
+ uniform float steam;uniform sampler2D depthMap;uniform vec2 frame;uniform vec3 air,lamp;uniform vec4 clipZ;
  varying vec3 on;varying vec4 tell;varying float far;
  float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
@@ -102,7 +102,7 @@ const fragmentShader=`
    a=tell.x*mix(tick_,min(1.,thread+bead+foot),tell.y)*smoothstep(-.12,-.02,behind-far);
   }
   if(a<.004)discard;
-  gl_FragColor=vec4(air*(tell.z>1.5&&tell.z<2.5?.92:1.06)+lamp,a);
+  gl_FragColor=vec4(air*(tell.z>1.5&&tell.z<2.5?.92+.35*steam:1.06)+lamp,a);
  }`
 export function landing(seed:number,shared:Record<string,T.IUniform>,reach:[number,number],gates:Gate[]){
  const r=rand((seed^0x3c6f)>>>0||1),rails=gates.filter(g=>g.k===1&&g.h>.3).flatMap(g=>g.l>.3?[[g,.09],[g,g.l-.09]] as const:[[g,0]] as const),fixed=counts.ground+counts.pair+counts.mist,n=fixed+rails.length*hanging

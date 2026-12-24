@@ -8,9 +8,10 @@ const {floor,min,max,sin,cos,PI,ceil,sqrt}=Math
 const cell=1.6,wide=170,high=20
 // Count the sky above each person against roofs, decks and walls. Everything
 // solid is entered once in a coarse grid. Rays start well clear of the seats.
-export function openness(sc:T.Object3D,people:Guest[]){
+// In the rain the highest thing above every spot is kept too, cell by cell.
+export function openness(sc:T.Object3D,people:Guest[],rain=false){
  const grid=new Uint8Array(wide*wide*high),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),half=wide/2
- let solid=0
+ let solid=0;const top=rain?new Float32Array(wide*wide):undefined
  sc.updateMatrixWorld(true)
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||o instanceof T.SkinnedMesh||o.userData.horizon||o.userData.noShadow)return
@@ -23,6 +24,10 @@ export function openness(sc:T.Object3D,people:Guest[]){
    const at=(v:T.Vector3,k:number)=>v.fromBufferAttribute(p,idx?idx.getX(k):k).applyMatrix4(o.matrixWorld)
    at(a,i);at(b,i+1);at(c,i+2);if(max(a.y,b.y,c.y)<4)continue
    e.subVectors(b,a);f.subVectors(c,a);const area=e.clone().cross(f).length()/2;if(area<.35)continue
+   if(top){
+    const X0=max(0,floor(min(a.x,b.x,c.x)/cell+half)),X1=min(wide-1,floor(max(a.x,b.x,c.x)/cell+half)),Z0=max(0,floor(min(a.z,b.z,c.z)/cell+half)),Z1=min(wide-1,floor(max(a.z,b.z,c.z)/cell+half)),det=e.x*f.z-e.z*f.x
+    if(Math.abs(det)>.05*area)for(let i=X0;i<=X1;i++)for(let k=Z0;k<=Z1;k++){const x=(i+.5-half)*cell-a.x,z=(k+.5-half)*cell-a.z,s=(x*f.z-z*f.x)/det,t=(e.x*z-e.z*x)/det;if(s>-.02&&t>-.02&&s+t<1.02){const y=a.y+e.y*s+f.y*t,n=i+wide*k;if(y>top[n])top[n]=y}}
+   }
    const q=min(24,ceil(sqrt(max(e.lengthSq(),f.lengthSq()))/(cell*.8)))
    for(let u=0;u<=q;u++)for(let v=0;v<=q-u;v++){
     const s=(u+.33)/(q+1),t=(v+.33)/(q+1);if(s+t>1)continue
@@ -52,23 +57,41 @@ export function openness(sc:T.Object3D,people:Guest[]){
   }
   p.sky=open
  }
- return {solid,probes:known.size}
+ // Whether a roof or a deck keeps the rain off somebody.
+ const over=(p:{x:number,y:number,z:number})=>{const i=floor(p.x/cell+half),k=floor(p.z/cell+half);return !!top&&i>=0&&k>=0&&i<wide&&k<wide&&top[i+wide*k]>p.y+2.6}
+ return {solid,probes:known.size,over}
 }
 // What each fragment of a card receives. `at` is the height on the body, from
 // the tread to the crown, `room` how much sky is left and `crush` how many
 // people stand around. The colour of the seats comes back from below. All of
 // them face the ring: its lit sand or grass is the lamp under every hat, and
-// the only one there is on the top rows under a roof.
+// the only one there is on the top rows under a roof. The rest of the light has a
+// side too: that of the sun, or of the lamps that hang along one half of a hall.
+// Without it everybody is as flat as cut paper.
 export const crowdLight=`
- uniform vec3 seatGlow,ringGlow;uniform float beamed;
+ uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed;
  varying vec4 around; // sky above, neighbours, height on the body, distance
- void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope){
+ void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope,vec3 view_,vec3 sun_){
   float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_,up_=dot(slope,viewMatrix[1].xyz),roofed=1.-smoothstep(.08,.80,around.x);
+  vec3 up3=viewMatrix[1].xyz,ring_=(viewMatrix*vec4(0.,3.,0.,1.)).xyz+view_;ring_=normalize(ring_-up3*dot(ring_,up3));vec3 beside_=cross(up3,ring_),lamp_=(ring_*.55+beside_*.85)*mix(.5,1.,roofed)*ringed+up3*.42;
+  lamp_+=sun_*mix(1.15,.45,roofed*ringed);
+  float side_=.5+.5*dot(slope,normalize(lamp_));side_=side_*side_*(3.-2.*side_);
+  // Shoulder to shoulder there is no light between two people.
+  float gap_=around.y*abs(dot(slope,beside_))*(1.-smoothstep(.95,1.18,around.z))*ringed;
   float open_=mix(1.12,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=open_*1.24*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
+  ambient*=mix(.42,1.30,side_)*(1.-.42*gap_)*open_*1.24*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
   // Lamps and a sun without a shadow map still stand above the heads.
-  direct*=mix(1.,1.-.72*deep,beamed);shine*=open_*.7;
+  direct*=mix(1.,1.-.72*deep,beamed)*(1.-.30*gap_);shine*=open_*.7*side_;
  }`
+export const crowdLit=`{vec3 sun_=vec3(0.);
+ #if NUM_DIR_LIGHTS>0
+ sun_=directionalLights[0].direction;
+ #endif
+ crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_);}`
+// Nobody is as bright as their neighbour, and no two blues are the same.
+const part=(x:number)=>((x%1)+1)%1
+export const toneOf=(phase:number)=>{const v=.72+.28*part(phase*9.73),a=part(phase*4.19)-.5,b=part(phase*6.31)-.5;return [v*(1+.13*a),v*(1+.05*b),v*(1-.13*a+.04*b)]}
+export const shadeOf=(phase:number)=>.86+.17*part(phase*3.77)
 // How strongly the ring lights the people around it, as a share of the sky.
 export function ringLight(sand:boolean,sunny:boolean,night:boolean){
  const k=sunny?1:night?.55:.4

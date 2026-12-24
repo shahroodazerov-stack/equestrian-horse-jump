@@ -1,0 +1,91 @@
+// The part of strip.mjs that runs in the page. It rides on without a cut and
+// draws every few ticks as the game does, so that a sheet shows how the lens moves.
+import * as T from 'three'
+import {open as studio} from './page'
+import {Run} from '../../web/run'
+import {empty} from '../../web/sim'
+import {loadCore,newest} from '../../web/riding-core'
+import {travel} from '../../web/travel'
+import {nearSettled} from '../../web/near-trees'
+import {visit,tracks,stops} from '../../content/circuit'
+import {schooling as source,type Course} from '../../content/courses'
+import {trails} from '../../content/country'
+import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
+import {packAssists} from '../../content/ride-events'
+import {Rider,skills} from '../riding/players'
+import {presets} from '../../web/view/presets'
+// from: a tick, or near=[jump, metres]. every: ticks between two pictures of the
+// sheet, step: ticks between two drawn frames. lead: frames drawn before the first.
+export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string}
+export async function open(canvas:HTMLCanvasElement){
+ const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={}
+ const ride=async(c:Course,mount:number)=>{
+  const version=newest(c.mode),wasm=await loadCore(version),skill=skills.good,set={version,mount:{...neutral,...traitsOf(mount)}}
+  // The riding of open country is older and is guided along its line, at a gallop.
+  if(version<22){
+   const r=new Run(wasm,c,mount%3,0,0,0,undefined,{version});while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.6;r.step(m)}
+   const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,mount%3,0,0,0,d)
+  }
+  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,set),rider=new Rider(c,skill,1)
+  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
+  const d=structuredClone(r.finish(r.finished?0:6));d.c=c
+  return new Run(wasm,c,mount%3,d.help,0,3,d)
+ }
+ let key=''
+ const film=async(o:Reel)=>{
+  const {site,cam,mount=0,n=12,every=6,step=every,lead=6,cols=4,wide=480}=o,country=site>=200,course=country?trails[site-200]:schooling
+  const run=runs[site>=200?site+':'+mount:'arena:'+mount]??=await ride(course,mount),next=[site,mount,o.evening,o.night,o.weather,o.low].join()
+  if(next!==key){
+   let place:Course=country?course:visit(schooling,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
+   await travel(place)
+   const preset=o.low?presets.performance:presets.cinematic
+   view.prepare(place,mount%3,!!o.low,!o.low,false,preset);key=next
+   const own=(view.actor as any).way;if(own)own.ride=run.rec
+  }
+  view.resize(1);view.optics.still=false;view.optics.shake=o.shake??.6
+  let from=o.from??0
+  if(o.near){const g=run.course.g[o.near[0]];run.seek(0);while((g.p[0]-run.s[1])**2+(g.p[1]-run.s[2])**2>o.near[1]**2&&run.s[0]<run.rec.ticks-20)run.seek(run.s[0]+4);from=run.s[0]}
+  view.reset();view.land.clear();run.seek(Math.max(0,from-lead*step));run.restoreFooting(view.land.footing!.stepAt)
+  const s=run.s,h=Math.round(wide*innerHeight/innerWidth),sheet=document.createElement('canvas'),rows=Math.ceil(n/cols),ink=sheet.getContext('2d')!
+  sheet.width=cols*wide;sheet.height=rows*h
+  const gl=view.r.getContext() as WebGL2RenderingContext,dot=new Uint8Array(4)
+  const frame=()=>view.draw(s,step/120,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)
+  const track:{t:number,pos:number[],at:number[],fov:number,aspect:number,m:number[],s:number[],ground:number}[]=[]
+  const look=()=>{const c=view.camera;c.updateMatrixWorld();track.push({t:s[0],pos:c.position.toArray(),at:c.getWorldDirection(new T.Vector3()).toArray(),fov:c.fov,aspect:c.aspect,m:new T.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).toArray(),s:[...s.slice(0,48)],ground:s[33]})}
+  view.syncInstances(s[0]);frame();await nearSettled()
+  // Trees and turf arrive after the first look.
+  frame();await new Promise(requestAnimationFrame)
+  let last=0
+  for(let k=1-lead;k<=(n-1)*every/step;k++){
+   const to=from+k*step
+   while(s[0]<to&&!run.finished)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression);if(e.type===6||e.type===5)view.jolt(e.type===5?.35:.8)})
+   frame();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);look()
+   if(k>=0&&k*step%every===0){
+    ink.drawImage(canvas,last%cols*wide,Math.floor(last/cols)*h,wide,h)
+    if(o.note!==''){ink.font='12px sans-serif';ink.fillStyle='#fff';ink.strokeStyle='#000';ink.lineWidth=3;const text=(o.note??'')+' '+s[0]+'  '+s[4].toFixed(1)+' m/s';ink.strokeText(text,last%cols*wide+8,Math.floor(last/cols)*h+16);ink.fillText(text,last%cols*wide+8,Math.floor(last/cols)*h+16)}
+    last++
+   }
+   await new Promise(requestAnimationFrame)
+  }
+  return {jpg:sheet.toDataURL('image/jpeg',.9).split(',')[1],track}
+ }
+ Object.assign(window,{film,view,T,runs})
+}
+// Pixels a second that the ground moves in the middle of the picture, 720 lines high.
+// At the lower edge, beside the horse, and ten strides ahead.
+export function flow(track:any[],height=720){
+ const out={edge:0,horse:0,ahead:0,horizon:0,n:0},a=new T.Matrix4(),b=new T.Matrix4(),p=new T.Vector3(),q=new T.Vector3()
+ for(let i=1;i<track.length;i++){
+  const [u,v]=[track[i-1],track[i]],dt=(v.t-u.t)/120;if(dt<=0)continue
+  a.fromArray(u.m);b.fromArray(v.m);const back=b.clone().invert()
+  const ground=(x:number,y:number)=>{p.set(x,y,.5).applyMatrix4(back);const e=v.pos,d=[p.x-e[0],p.y-e[1],p.z-e[2]],k=(v.ground-e[1])/d[1];return [e[0]+d[0]*k,v.ground,e[2]+d[2]*k]}
+  const moved=(w:number[])=>{p.fromArray(w).applyMatrix4(b);q.fromArray(w).applyMatrix4(a);return Math.hypot((p.x-q.x)*v.aspect,p.y-q.y)*height/2/dt}
+  const s=v.s,f=[Math.sin(s[3]),-Math.cos(s[3])]
+  out.edge+=moved(ground(0,-1));out.horse+=moved([s[1]-f[1]*1.2,v.ground,-s[2]+f[0]*1.2]);out.ahead+=moved([s[1]+f[0]*35,v.ground,-s[2]+f[1]*35])
+  p.set(v.pos[0]+f[0]*1e5,v.pos[1],v.pos[2]+f[1]*1e5).applyMatrix4(b);out.horizon+=50-50*p.y;out.n++
+ }
+ for(const k of ['edge','horse','ahead','horizon'] as const)out[k]=Math.round(out[k]/out.n)
+ return out
+}

@@ -126,7 +126,7 @@ export function sheets(w:World,show:Show,season:number,c:Class,place:number,line
    const course=courseOf(show,season,c,stage),land=!!at.land,tall=c.kind==='bars'?Math.min(200,c.tall+stage*10)-6:c.kind==='championship'?[150,155,160][stage]:c.kind==='derby'?146:c.tall
    const way=land?'field':patient(q,show.level)?'allowed':c.kind==='speed'||c.kind==='clock'||c.kind==='derby'||c.kind==='phases'||c.kind==='championship'&&!stage?'clock':(c.kind==='grandprix'||c.kind==='jumpoff')&&stage?'jumpoff':c.kind==='final'&&stage?'clock':'allowed'
    const split=c.kind==='phases'?1-(course.g[phaseEnd(course)]?along(course,phaseEnd(course)):.5):undefined
-   const sheet=round(q,h,{course,tall,way,big,grass,build,level,split},r,falls[stage]??={})
+   const sheet=round(q,h,{course,tall,way,big,grass,build,level,split,wear:['championship','nations','final'].includes(c.kind)?stage:0},r,falls[stage]??={})
    out.push(sheet)
    if(sheet[2])break
    if((c.kind==='grandprix'||c.kind==='jumpoff'||c.kind==='bars')&&sheet[0])break

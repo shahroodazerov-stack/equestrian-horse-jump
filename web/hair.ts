@@ -189,6 +189,13 @@ export function hairMaterial(o:Options){
  m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
+// The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
+// and the same hairline, without the light inside each hair.
+export function hairFromAfar(root:T.Color,tip:T.Color){
+ return {rough:.62,sheen:.25,sheenRough:.45,sheenTone:tip.clone(),uniforms:{strandMap:{value:strandMap()},rootTone:{value:root},tipTone:{value:tip}},pars:'uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;vec3 st;',colour:`
+  st=texture2D(strandMap,at).rgb;float own_=texture2D(strandMap,vec2(at.x,.22)).r;if(trim.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),.5,.6))discard;
+  diffuseColor.rgb=mix(rootTone,tipTone,smoothstep(.25,1.05,trim.g))*(.55+.95*st.r)*(.8+.4*trim.r);`}
+}
 // The shadow pass needs the same gaps.
 export function hairDepth(own=false){
  const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})

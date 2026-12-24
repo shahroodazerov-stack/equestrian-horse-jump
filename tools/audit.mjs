@@ -5,7 +5,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {credit} from './credits.mjs'
 const load=name=>readFileSync('public/'+name)
-for(const name of ['ride23.wasm','ride22.wasm','ride.wasm','ride-v4.wasm']){
+for(const name of ['ride25.wasm','ride22.wasm','ride.wasm','ride-v4.wasm']){
  const wasm=new WebAssembly.Module(load(name))
  assert.deepEqual(WebAssembly.Module.imports(wasm),[])
  assert.ok(new WebAssembly.Instance(wasm).exports.memory.buffer.byteLength<=2097152)

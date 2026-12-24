@@ -8,11 +8,11 @@ import {neutral} from '../../content/horse'
 import {Run} from '../../web/run'
 import {empty,type RideEvent} from '../../web/sim'
 
-const wasm=new WebAssembly.Module(readFileSync('public/ride23.wasm')),c=coursesAt(0)[0],g=c.g[1]
+const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),c=coursesAt(0)[0],g=c.g[1]
 // A horse without courage, ridden at the first fence with the hand on. Then the
 // rider only presses on, twice in three seconds.
 function pressing(eye:0|1|2,seconds:number){
- const mount={...neutral,courage:5,trust:10},run=new Run(wasm,c,1,packAssists({eye,takeOff:false,balance:true,seat:true}),0,0,undefined,{version:23,mount}),s=run.s
+ const mount={...neutral,courage:5,trust:10},run=new Run(wasm,c,1,packAssists({eye,takeOff:false,balance:true,seat:true}),0,0,undefined,{version:25,mount}),s=run.s
  let stop:RideEvent|undefined,next:RideEvent|undefined,closest=99,farthest=0
  while(!run.finished&&(!stop||s[0]<stop.tick+seconds*120)&&!next){
   const m=empty();m[1]=stop?.5:-1;if(!stop&&s[0]<2||stop&&(s[0]-stop.tick)%180===40&&s[5]<3)m[5]=1
