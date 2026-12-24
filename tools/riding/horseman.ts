@@ -31,7 +31,7 @@ export class Horseman{
     const beside=t.beat*bell()
     for(const i of [0,1]){
      let ms=need
-     if(turn>.2&&gait>=3&&!help.turn)ms=i===inner?clip(need+95*turn,70,200):need*(1-.35*turn)
+     if(turn>.2&&gait>=3&&!help.turn){const bends=clip(need+95*turn,70,200);ms=i===inner?bends:Math.min(need*(1-.35*turn),bends-120*turn)} // what bends him is that the inner leg does more
      this.long[i]=q.still?0:ms<45?0:ms
      this.at[i]=this.long[i]?tick+Math.max(1,Math.round(120*(left-this.long[i]/2000+beside))):-1
     }
