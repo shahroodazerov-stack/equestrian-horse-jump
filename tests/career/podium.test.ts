@@ -2,7 +2,6 @@
 // and three careers are read for pages that come back too soon.
 import {strict as ok} from 'node:assert'
 import {podium as en} from '../../content/story/en/podium'
-import {podium as de} from '../../content/story/de/podium'
 import {blank,type Fact,type Memory,type Result,type Round,type Rider} from '../../web/career/facts'
 import {chosen,podium,placeOf,type Page} from '../../web/career/podium'
 import {play} from '../../tools/career/play'

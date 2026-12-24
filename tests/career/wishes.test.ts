@@ -67,7 +67,7 @@ const alone=(q:ReturnType<typeof found>,a:Partial<Asked>&Pick<Asked,'who'|'k'>)=
  const word=found(),v=hers(word);v.cut=1/4;word.y.memory=word.m;word.m.facts.push({k:'vow',at:K.now(word.c),id:7,to:'philippa',what:'clear',until:K.now(word.c)+20,h:v.id,place:'dublin'});alone(word,{who:'owner',k:'few',h:v.id,n:0});log(word.c,3,'paris','Waveney');word.d.endWeek();ok.equal(word.y.horses.length,2)
 }
 // --- The words and the save ------------------------------------------------------------------
-for(const l of ['en','de'] as const){
+for(const l of ['en'] as const){
  const w={horse:'Waveney',city:'Dublin',week:22,n:6,firm:'Old Ferry Bakery',sum:1200},lines=[...asks.map(k=>askText(k,w,l)),...askers.flatMap(who=>[rewardText(who,w,l),rewardText(who,{...w,next:true},l),riskText(who,w,l),riskText(who,{...w,alone:true},l),...(['done','missed','void'] as const).map(s=>newsText(who,s,w,l))])]
  for(const s of lines)ok.ok(s&&!/undefined|null|NaN|  /.test(s)&&s.length<150,s)
 }

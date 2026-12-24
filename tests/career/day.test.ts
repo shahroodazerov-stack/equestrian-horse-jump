@@ -7,12 +7,11 @@ import {classes} from '../../web/contest'
 import {blank,type Memory,type Result,type Round} from '../../web/career/facts'
 import {day,greatOf,greats,type Asked,type Block} from '../../web/career/day'
 import {day as en} from '../../content/story/en/day'
-import {day as de} from '../../content/story/de/day'
 import {nationCodes,nationOf} from '../../content/story/nations'
 import {telling} from '../../tools/career/tell'
 
 ok.deepEqual(Object.keys(de.see),Object.keys(en.see));for(const k of Object.keys(en.see)){ok.equal(de.see[k].length,en.see[k].length,k);ok.ok(en.see[k].length>1,k)}
-for(const c of nationCodes)for(const l of ['en','de'] as const)ok.ok(nationOf(c,l).nation&&nationOf(c,l).ofnation,c+' has no name in '+l)
+for(const c of nationCodes)for(const l of ['en'] as const)ok.ok(nationOf(c,l).nation&&nationOf(c,l).ofnation,c+' has no name in '+l)
 const sound=(x:string,l:string)=>ok.ok(!/[{}!'"]|undefined|NaN|  /.test(x)&&/^[A-ZÄÖÜ]/.test(x)&&/[.?”]$/.test(x)&&x.length<=150,`${l} (${x.length}): ${x}`)
 const order=['eve','walk','gate','after','drive'],heard=new Set<string>(),left=new Set<Block>()
 function read(m:Memory,o:Asked){

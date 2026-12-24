@@ -15,7 +15,7 @@ import {desk,join} from '../../web/career/desk'
 import {blank} from '../../web/career/facts'
 import {checked,fresh} from '../../web/vault'
 
-const langs=['en','de'] as const,clean=(t:string)=>{ok.ok(t.length>3&&!/undefined|NaN|!|\{|  /.test(t),t);return t}
+const langs=['en'] as const,clean=(t:string)=>{ok.ok(t.length>3&&!/undefined|NaN|!|\{|  /.test(t),t);return t}
 const shows=calendar(2).filter(s=>!places[s.place].land)
 // --- What a course asks ------------------------------------------------------------
 for(const s of shows)for(const k of classes(s)){

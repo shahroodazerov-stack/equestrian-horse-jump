@@ -11,7 +11,7 @@ import {natureOf,natures,people,round,type Mount,type Rival,type Sheet,type Task
 import * as R from '../../web/career/ratings'
 import type {Round} from '../../web/career/facts'
 
-const shows=calendar(2).filter(s=>!places[s.place].land),langs=['en','de'] as const
+const shows=calendar(2).filter(s=>!places[s.place].land),langs=['en'] as const
 const who=(more:Partial<Rival>={}):Rival=>({id:1,n:'A',t:'BEL',b:38,s:60,q:0,k:0,g:0,f:0,h:[],w:0,m:[0,0,0],p:[],...more}),beast=(z:number,i=0):Mount=>['Beast '+i,10,z]
 type Sum={rails:number,late:number,stops:number,out:number,time:number,clear:number,n:number}
 // The same classes for both sides, each round with the same dice.

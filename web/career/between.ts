@@ -4,7 +4,6 @@
 import {dice} from '../../content/people'
 import {Ends} from '../../content/ride-events'
 import {between as en} from '../../content/story/en/between'
-import {between as de} from '../../content/story/de/between'
 import {wordsOf} from '../../content/story/language'
 import type {Lang} from '../../content/story/text'
 import {all,closest,earnest,fears,latest,meetings,results,rounds,said,score,seasonOf,trades,type Meeting} from './memory'
@@ -22,7 +21,7 @@ export function between(m:Memory,who:Rider,lang:Lang='en'):Between{
  const of=(q:Meeting):Omit<Found,'facts'>=>({h:q.fact.h,then:{at:q.fact.at,place:q.fact.place},num:{pos:q.you,their:q.they},...(q.s!==undefined?{gap:{s:q.s}}:{})})
  const say=(f:Found,key:string,i=0)=>{
   const o={where:'winter' as const,at:now,seed:0,horses:[]},slots:Record<string,string>={...wordsOf(lang)(m,{...f,name},o),...more(f)}
-  return (lang==='de'?de:en)[key][i].replace(/\{(\w+)\}/g,(whole,k:string)=>{const small=k[0].toLowerCase()+k.slice(1),v=slots[k]??slots[small];return v===undefined?whole:slots[k]===undefined?v[0].toUpperCase()+v.slice(1):v})
+  return en[key][i].replace(/\{(\w+)\}/g,(whole,k:string)=>{const small=k[0].toLowerCase()+k.slice(1),v=slots[k]??slots[small];return v===undefined?whole:slots[k]===undefined?v[0].toUpperCase()+v.slice(1):v})
  }
  const more=(f:Found):Record<string,string>=>{
   const out:Record<string,string>={},n=f.num?.years,t=f.num?.their;if(n)Object.assign(out,wordsYears(n,lang))

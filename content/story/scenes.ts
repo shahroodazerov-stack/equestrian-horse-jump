@@ -1,4 +1,4 @@
-// When each scene is true. The words are in en and de. A scene that finds no
+// When each scene is true. The words are in en. A scene that finds no
 // fact returns nothing, and then nobody speaks. `weight` says how much it
 // matters: 90 has to be told, 60 is important, below 40 it is only a quiet day.
 import {dice} from '../people'

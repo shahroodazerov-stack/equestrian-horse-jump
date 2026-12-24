@@ -9,13 +9,12 @@ import {all,checkedMemory,has,seasonOf} from '../../web/career/memory'
 import {chain,runs,standing,thread,type SpineKind} from '../../web/career/spine'
 import {settle} from '../../web/career/story'
 import {spine as en} from '../../content/story/en/spine'
-import {spine as de} from '../../content/story/de/spine'
 import {threads} from '../../content/story/threads'
 import {telling} from '../../tools/career/tell'
 
 const langs={en,de}
 ok.deepEqual(Object.keys(de).sort(),Object.keys(en).sort(),'Both languages know the same turns')
-for(const l of ['en','de'] as const)for(const [k,list] of Object.entries(langs[l])){
+for(const l of ['en'] as const)for(const [k,list] of Object.entries(langs[l])){
  ok.equal(list.length,en[k].length,k+' has as many ways in both languages');ok.equal(new Set(list.map(t=>t.at(-1))).size,list.length,k+' repeats itself')
  for(const t of list)for(const s of t)ok.ok(!/[!'"]/.test(s)&&!/champion|journey|believe|\bReise\b/i.test(s),`${l} ${k}: ${s}`)
 }
@@ -71,7 +70,7 @@ const endings:Record<string,()=>Memory>={
  'natter.end.goes':()=>{const m=natter(0);put(m,{k:'theirs',at:at(2,40),who:'halvard',horse:'Nattergal',place:'rome',level:4,cls:'grandprix',tall:155,pos:9,of:40});home(m,2,47,49);return m}
 }
 function whole(m:Memory,season:number,of:string){
- for(const l of ['en','de'] as const){
+ for(const l of ['en'] as const){
   const t=thread(m,season,l)!;ok.ok(t,of+' is told');const words=t.title.split(' ').length
   ok.ok(words>1&&words<7,`${l} title: ${t.title}`);ok.ok(t.stands.length<43,`${l} ${of}: ${t.stands}`);ok.ok(t.line.length>20&&t.line.length<200,`${l} ${of} ${t.line.length}: ${t.line}`)
   for(const s of [t.title,t.stands,t.line])ok.ok(!/[{}]|undefined|NaN/.test(s)&&/^[\p{Lu}\d]/u.test(s),`${l} ${of}: ${s}`)

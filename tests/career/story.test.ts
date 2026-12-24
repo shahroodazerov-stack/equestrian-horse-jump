@@ -14,10 +14,8 @@ import {scenes} from '../../content/story/scenes'
 import {big,bigs} from '../../content/story/found'
 import {answers} from '../../content/story/answers'
 import {en} from '../../content/story/en'
-import {de} from '../../content/story/de'
 import type {Line} from '../../content/story/text'
 import {number as wordsEn,seconds} from '../../content/story/en/words'
-import {number as wordsDe} from '../../content/story/de/words'
 import {telling} from '../../tools/career/tell'
 import type {Level} from '../../tools/career/play'
 
@@ -28,7 +26,7 @@ ok.deepEqual(Object.keys(de).sort(),Object.keys(en).sort(),'German has the same 
 ok.ok(scenes.length>=20&&new Set(scenes.flatMap(s=>s.where)).size>=8&&new Set(scenes.map(s=>s.id)).size===scenes.length)
 for(const w of cast)ok.ok(scenes.filter(s=>s.who===w).length>1,w+' has more than one thing to say')
 const lines=(l:'en'|'de')=>Object.entries(langs[l]).flatMap(([id,takes])=>takes.flatMap((t,i)=>[...t.lines,...(t.answers??[]).flatMap(a=>[a.say,...a.reply??[]])].map(line=>({id:id+'/'+i,line:text(line)}))))
-for(const l of ['en','de'] as const){
+for(const l of ['en'] as const){
  for(const {id,line} of lines(l)){
   ok.ok(!line.includes('!'),`${l} ${id} shouts: ${line}`)
   ok.ok(line.length<=120,`${l} ${id} has ${line.length} characters: ${line}`)
@@ -55,7 +53,7 @@ let mostFacts=0,spokenAll=0
 function readable(m:Memory,t:Told){
  for(const take of t.found.only??en[t.scene].map((_,i)=>i)){
   heard.add(t.scene+'/'+take)
-  for(const l of ['en','de'] as const){
+  for(const l of ['en'] as const){
    const r=read(m,{...t,take},l);ok.ok(!hole(r),`${l} ${t.scene}/${take} has a hole: ${JSON.stringify(r)}`)
    for(const x of [...r.lines,...r.answers.flatMap(a=>[a.say,...a.reply])])if(text(x).length>120&&!long.has(l+' '+t.scene+'/'+take))long.set(l+' '+t.scene+'/'+take,text(x).length+': '+text(x))
   }
@@ -113,7 +111,7 @@ for(let seed=from;seed<=to;seed++){
  // Nobody notices that something was forgotten.
  for(const who of cast)ok.ok(Math.abs(warmth(kept,who,now).n-warmth(run.memory,who,now).n)<1.2,who+' feels much the same afterwards')
  const saved=JSON.parse(JSON.stringify(kept)) as Memory,back=checkedMemory(saved),order=(f:Fact[])=>f.map(q=>JSON.stringify(q)).sort();ok.deepEqual(order(back.facts),order(saved.facts),'A memory survives the save');ok.deepEqual({...back,facts:[]},{...saved,facts:[]})
- for(const lang of ['en','de'] as const){
+ for(const lang of ['en'] as const){
   const y=run.career.state!,a=aims(run.memory,{at:now,horses:y.horses.map(h=>({h:h.id,fresh:h.fresh,ready:h.grade})),soon:[{at:now+1,place:'rome',level:2}],licensed:true})
   for(const k of ['near','season','dream'] as const){const line=aimLine(run.memory,a[k],{at:now,horses:[]},lang);ok.ok(line.length>12&&line.length<=120&&!/undefined|NaN|[{}!]/.test(line)&&/Rom|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line)||Object.values(run.memory.horses).some(h=>line.includes(h.name)),`${lang} ${k}: ${line}`)}
  }
@@ -150,7 +148,7 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   ...[undefined,-.19,-1.4].flatMap(s=>(['halvard','luana','valentin'] as const).map(who=>({k:'ahead' as const,who,h:1,s,...at}))),{k:'height',h:1,tall:130,...at},...(['combination','oxer','upright'] as const).map(kind=>({k:'leave' as const,h:1,kind,...at})),{k:'new',h:2,...at},{k:'home',h:2},{k:'start',h:1,...at},{k:'start',h:2,...at,row:3},{k:'none',h:1},...([{n:7,kind:'oxer'},{n:2,kind:'combination',part:2},{n:5,kind:'water'},{n:9,kind:'upright',last:1}] as const).flatMap(spot=>['hickstead','rome'].map(place=>({k:'start' as const,h:1,...at,was:{spot,place,at:stamp(1,3)}}))),
   {k:'dublin',h:2,at:stamp(1,34)},{k:'dublin',h:2,at:stamp(1,34),tall:140},{k:'even',at:stamp(1,34)},{k:'licence',h:1},{k:'level',h:1,level:2,...at},{k:'summer',h:1,tall:145},...[[3,3],[2,4],[4,2]].flatMap(([you,they])=>(['luana','halvard'] as const).map(who=>({k:'duel' as const,who,you,they}))),
   ...[0,1,2,3].map(left=>({k:'aachen' as const,h:1,level:5,left})),{k:'aachendone',h:1},{k:'own',h:1,tall:150,years:9},{k:'own',h:2,tall:150,years:0},{k:'owndone',h:1},{k:'best',you:0,they:0},{k:'best',you:1,they:4},{k:'bestdone',you:3,they:1},{k:'bestdone',you:0,they:0},{k:'none'}]
- for(const a of all_)for(const l of ['en','de'] as const){const line=aimLine(m,a,{at:stamp(1,10),horses:[]},l);ok.ok(line.length>12&&line.length<=120&&/^[A-ZÄÖÜ]/.test(line)&&line.endsWith('.')&&!/undefined|NaN|[{}!]/.test(line)&&/Paperboat|Quiet Lantern|Hickstead|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line),`${l} ${a.k}: ${line}`)}
+ for(const a of all_)for(const l of ['en'] as const){const line=aimLine(m,a,{at:stamp(1,10),horses:[]},l);ok.ok(line.length>12&&line.length<=120&&/^[A-ZÄÖÜ]/.test(line)&&line.endsWith('.')&&!/undefined|NaN|[{}!]/.test(line)&&/Paperboat|Quiet Lantern|Hickstead|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line),`${l} ${a.k}: ${line}`)}
 }
 { // The horse that stops at water, and one day does not.
  const m=memory(),[a,b,c,d]=wet;ok.ok(a.week<b.week&&b.week<c.week&&c.week<d.week,'Four shows with water')

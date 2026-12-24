@@ -7,8 +7,7 @@
 import type {Who} from '../../web/career/facts'
 import type {Lang} from './text'
 import {podium as en} from './en/podium'
-import {podium as de} from './de/podium'
 
 export type Shown=[see:string,who:Who,line:string,late?:string]
 export type Stand={call:Record<string,string[]>,page:Record<string,Shown[]>,see:Record<string,string[]>,line:Record<string,[Who,string][]>}
-export const standOf=(l:Lang):Stand=>l==='de'?de:en
+export const standOf=(_:Lang):Stand=>en

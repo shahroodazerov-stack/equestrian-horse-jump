@@ -2,7 +2,6 @@
 // in three careers, in both languages.
 import {strict as ok} from 'node:assert'
 import {between as en} from '../../content/story/en/between'
-import {between as de} from '../../content/story/de/between'
 import {calendar} from '../../content/season-plan'
 import {classes} from '../../web/contest'
 import {blank,riders,type Fact,type Memory,type Rider,type Round} from '../../web/career/facts'
