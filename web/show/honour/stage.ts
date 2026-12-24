@@ -29,7 +29,7 @@ import type {At} from '../replay/stock'
 import {aloud,announcer,shelf} from '../voice/shared'
 import {calls,shots,type Spoken} from './calls'
 import {brief,full,lapping,lasts,still,type Cut} from './cuts'
-import {coatOf,friend,ready,type Friend} from './company'
+import {coatOf,fetching,friend,ready,type Friend} from './company'
 import {Marcher,bare,gap,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,lane,parade,post,wide,type Lane,type Parade,type Post} from './place'
 import {rosette} from './rosette'
@@ -72,7 +72,7 @@ export const ahead=()=>next?.honour.class??(waits(app.lastResult?.id)?due()?.cla
 // While the pair still canters away: the first of the others is made and stays unseen.
 export function prepare(){
  if(next||!able||!ahead())return
- next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0)join(next,k)
+ next=made(due()!);const k=next.ones.findIndex(o=>!o.who.you);if(k>=0&&!fetching(next.ones[k].who.name))join(next,k)
 }
 onRide({begin(){if(next)drop(next);next=undefined},leave(){queueMicrotask(()=>{if(next&&app.screen!=='honour'){drop(next);next=undefined}})}})
 const go=()=>{if(show&&show.at>.7)results()}
@@ -113,6 +113,7 @@ function drop(w:Show){for(const f of w.loose)f();for(const o of w.ones){o.ribbon
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
+ if(w.ones.some(q=>!q.who.you&&fetching(q.who.name)))return true
  const {ones,course:c}=w,k=w.built++,rec=app.lastResult
  if(ones[k]){if(!ones[k].s.length&&(w.cuts!==still||ones[k].who.you))join(w,k);return true}
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+(ones.length-1-i)*gap,i*23)

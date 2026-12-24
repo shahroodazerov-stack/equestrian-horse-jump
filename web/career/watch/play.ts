@@ -17,7 +17,7 @@ import {restart,strap,strapHtml} from '../../interface/strap'
 import {firstView} from '../../present'
 import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
-import {looksOf} from '../../show/honour/company'
+import {fetching,looksOf} from '../../show/honour/company'
 import {through} from '../../show/replay/film'
 import type {At} from '../../show/replay/stock'
 import {Stock} from '../../show/replay/stock'
@@ -54,6 +54,8 @@ function pairOf(r:Round):{course:Course,yard:unknown}{
 export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
  const {course,yard}=pairOf(r)
  if(!arrived(course)){arrive(course,()=>show(r,f,done,mine));return}
+ // A rival with a body of his own is fetched first. Whoever has gone on in that moment is left alone.
+ if(fetching(r.name)){const from=app.screen,wait=()=>{if(app.screen!==from)return;if(fetching(r.name))setTimeout(wait,50);else show(r,f,done,mine)};wait();return}
  // The wardrobe is lent for these seconds and never saved.
  const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard)
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)

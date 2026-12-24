@@ -269,6 +269,8 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p)||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
   jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
  }
+ // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
+ if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
  const tools=kit(jobs,course);if(tools)sc.add(tools)
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
  const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid)
