@@ -178,7 +178,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const n=memory();round(n,{week:12,place:'wellington',fresh:51});brings('polite',n,now({where:'evening',week:12}),[0,1])
 }
 { // Aachen, the first time at the big one and the first time at the small one.
- const m=memory(),t=scene(m,now({where:'morning',week:3}))!;ok.equal(t.scene,'dream')
+ // Hanneke asks what it is for once you have ridden, not before, and not after months.
+ const m=memory(),ask=(m:Memory,week:number)=>candidates(m,now({where:'morning',week})).some(t=>t.scene==='dream');ok.ok(!ask(m,1));round(m,{week:2,place:'cascais'})
+ {const late=structuredClone(m);for(let w=3;w<15;w++)round(late,{week:w,place:'cascais'});ok.ok(!ask(late,16))}
+ const t=scene(m,now({where:'morning',week:3}))!;ok.equal(t.scene,'dream')
  const r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;ok.equal(m.dream,'aachen');ok.equal(r.vows[0].until,stamp(3,27))
  round(m,{week:9,place:'london'})
  brings('aachen',m,now({season:2,where:'arrive',week:27,show:{place:'aachen',level:5}}),[0,1]);brings('aachen',m,now({season:2,where:'arrive',week:33,show:{place:'aachen',level:0}}),[2,3])
@@ -260,7 +263,7 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  result(m,round(m,{season:5,week:12,place:'rome',level:4}),{pos:3,cast:[{who:'halvard',pos:22,f:8}]});ok.ok(!candidates(m,o({where:'evening',week:12})).some(t=>t.scene==='askme'))
 }
 { // The place of the dream, and the horse that knows the loudspeaker now.
- const m=memory(),t=scene(m,now({where:'morning',week:3}))!,r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;for(const w of [8,12])round(m,{week:w,place:'london'})
+ const m=memory();round(m,{week:2,place:'cascais'});const t=scene(m,now({where:'morning',week:3}))!,r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;for(const w of [8,12])round(m,{week:w,place:'london'})
  const show={place:'aachen',level:5},gp={cls:'grandprix' as const,tall:160,stage:0},q=round(m,{season:2,week:27,...show,cls:'grandprix',tall:160});result(m,q,{pos:0});brings('theword',m,now({season:2,week:27,show,cls:gp}),[0,1])
  for(const [more,take] of [[{end:2,faults:8,stops:[water,water]},2],[{faults:4,rails:[{n:7,kind:'oxer' as const}]},0],[{},1]] as const){const n=structuredClone(m),s=calendar(2).find(s=>s.level===5&&classes(s).some(c=>c.kind==='grandprix'))!;const c=classes(s).find(c=>c.kind==='grandprix')!,f=round(n,{season:2,week:s.week,place:s.place,level:5,cls:'grandprix',tall:c.tall,...more} as Line_);result(n,f,{pos:9});brings('coldjacket',n,now({season:2,week:s.week,show:s,cls:{cls:'grandprix',tall:c.tall,stage:0}}),[take])}
  m.facts.push({k:'said',at:q.at,scene:'rug',who:'tomek',h:1,take:0});brings('loudspeaker',m,now({season:2,week:35,where:'gate',show:{place:'dublin',level:5},cls:gp}),[0,1])

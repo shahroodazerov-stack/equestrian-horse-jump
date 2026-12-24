@@ -300,7 +300,8 @@ export function careerPages(h:Host){
   const c=life(),y=state(),v=y.visit,l=v?.live,t=K.ticket(c)
   if(!v||!l||!t){show();return}
   const {show:s,cls:k,stage}=t,course=K.rideOf(c,t),flat=course.mode===1,at=places[s.place],n=course.g.filter(g=>g.k&&!g.alt)
-  back='career';h.prime(course,t.horse.look%3);h.page('brief','career');redraw=starting;memory()
+  // A class that is entered has no page in front of it: the way back is the main menu.
+  back=whole?'c-short':'home';h.prime(course,t.horse.look%3);h.page('brief',back);redraw=starting;memory()
   // Before the very first round there is the course, one line and the button.
   const green=!y.log.length&&!stage,quiet=greatDay(c,memory(),stage||onFoot===course.id?'gate':'walk',k,t.horse.id),voice=green?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}}),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
   const rank=new Map(K.ranks(c).filter(q=>q.points).map(q=>[q.id,q.place])),first=!stage,list=K.order(y,k,l,stage),mine=list.findIndex(q=>!q.id),lead=K.chase(y,k,l,stage)
@@ -583,15 +584,17 @@ export function careerPages(h:Host){
  // at, and at the start of each chapter the trainer draws up the plan again.
  function weekTurned(){
   const c=life(),y=state(),m=memory();talk.settleDeals();m.facts.push(...settle(m,K.now(c)))
-  if(!y.plan||y.plan.season!==c.season||chapterAt(y.week).from===y.week&&y.plan.made!==y.week-1)y.plan=propose(c,m,{keep:y.plan?.season===c.season?y.plan.stops:[]})
+  if(!y.plan||y.plan.season!==c.season||chapterAt(y.week).from===y.week&&y.plan.made!==y.week)y.plan=propose(c,m,{keep:y.plan?.season===c.season?y.plan.stops:[]})
   else y.plan=renew(c,m,y.plan)
  }
- // The evening after a show names the next one, so the plan has to hold by then: it is
- // drawn up here after the first show of a career and before a new chapter.
+ // The evening after a show names the next one, so the plan has to hold by then: after
+ // the first show of a career and before a new chapter it is drawn up here, for the week
+ // as it begins on Monday.
  function drawUp(){
-  const c=life(),y=state(),first=new Set(y.log.map(r=>r.s*100+r.w)).size===1,next=y.week+1
-  if(y.plan?.season===c.season&&y.plan.made===y.week||!first&&y.plan?.season===c.season&&chapterAt(next).from!==next)return
-  y.plan=propose(c,memory(),{keep:y.plan?.season===c.season&&!first?y.plan.stops:[]});h.store()
+  const c=life(),y=state(),next=y.week+1,early=new Set(y.log.map(r=>r.s*100+r.w)).size<2
+  if(next>closing||y.plan?.season===c.season&&(y.plan.made===next||!early&&chapterAt(next).from!==next))return
+  const on=structuredClone(c);K.endWeek(on)
+  y.plan=propose(on,memory(),{keep:y.plan?.season===c.season?y.plan.stops:[]});h.store()
  }
  function weekEnds(){
   const c=life(),y=state(),was=y.goals.filter(g=>g.done).length,season=c.season,held=y.horses.map(q=>[q.id,q.grade] as const)
@@ -628,7 +631,7 @@ export function careerPages(h:Host){
    else if(is('show')){if(x.length>4){picked=x.slice(4);taking=[]}show()}
    else if(is('say')){const html=talk.answer(n),box=ui.querySelector('.talk');if(html&&box)box.outerHTML=html;if(html)ui.querySelector('.body')!.scrollTop=0;ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})}
    else if(x==='all')everything()
-   else if(x==='list'){whole=true;again2(starting)}
+   else if(x==='list'||x==='short'){whole=x==='list';again2(starting)}
    else if(x==='go')onwards()
    else if(is('odd')){const q=slots.sudden(c,memory());if(q){const t=slots.decide(c,memory(),q,n);go(redraw);if(t)h.toast(t)}else go(redraw)}
    else if(x==='session'){const q=slots.session(c,memory()),o=q&&y.horses.find(p=>p.id===q.h);if(!q||!o){week();return true}warming=undefined;trying=undefined;session={q};h.store();h.prime(q.course,o.look%3);h.ride(q.course,0,0)}

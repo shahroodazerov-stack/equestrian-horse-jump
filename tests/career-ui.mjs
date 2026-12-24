@@ -50,6 +50,12 @@ try{
  await p.setViewportSize({width:1280,height:720})
  // Every class of the first show is left out. Then it is evening, and the next show has
  // a name and a date.
+ await act('c-list');const rowsOf=()=>p.locator('.order tbody tr').count();assert.ok(await rowsOf()>9)
+ // Escape closes the list, then leads out to the main menu, and "Career" comes back here.
+ await p.keyboard.press('Escape');await p.waitForFunction(()=>document.querySelectorAll('.order tbody tr').length===2)
+ await p.keyboard.press('Escape');await p.waitForSelector('.home')
+ await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b)})
+ await act('career');assert.equal(await p.locator('.primary').innerText(),'Ride')
  await act('c-list');await act('c-scratch');await act('c-scratch')
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
  assert.match(await p.locator('.kicker').innerText(),/day evening · week \d+/)
