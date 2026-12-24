@@ -21,7 +21,7 @@ LUMBAR, THORAX = .14, .31
 
 
 # Length of the lashes, drawing of the brow, number and length of its hairs.
-LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=570, browlen=.0074, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=760, browlen=.0078, thin=.0045), marta=dict(lash=.0076, brow=10, hairs=560, browlen=.0074, thin=.0031))
+LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=570, browlen=.0074, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=640, browlen=.0074, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=560, browlen=.0074, thin=.0031))
 
 
 def spline(p, n, closed=False):
@@ -145,8 +145,9 @@ class Outfit(Wardrobe):
         for i in range(500):
             v += (.62 if i % 2 == 0 else -.64) * back * (L @ v - v)
         v = self.loosen(v, R, z['jacket_arm'])
-        self.coat_rest, self.coat_now = Surface(R, f), Surface(v, f)
         arm = z['jacket_arm']; self.C = z['cut_C']; self.top, self.low, self.waist = (float(z['cut_' + k]) for k in ('top', 'low', 'waist'))
+        v, R = self.fasten(v, f, R, arm)
+        self.coat_rest, self.coat_now = Surface(R, f), Surface(v, f)
         W = self.rig(z['jacket_W'], v)
         # The skirts behind the leg swing from the waist.
         for S, k in (('L', -1), ('R', 1)):
@@ -192,6 +193,57 @@ class Outfit(Wardrobe):
         d *= much * (1 - .5 * np.sin(a) ** 2) * (1 - .25 * ramp(np.cos(a), -.2, .5)) * (1 - ramp(arm, .02, .10)) * ramp(h, low, low + .05) * (1 - ramp(h, high - .06, high))
         out = np.stack([(q[:, 0] - x0) / np.maximum(r, 1e-6), np.zeros(len(v)), q[:, 2] / np.maximum(r, 1e-6)], 1) * d[:, None]
         return v + out @ np.linalg.inv(self.trunk)[:3, :3].T
+
+    # The coat was cut with an opening down to the waist, and the ride pulled it wide. A show
+    # jacket is buttoned to the breastbone and its collar lies against that of the shirt.
+    CLOSED = .118                                          # from the pit of the neck down to the top button
+
+    def fasten(self, v, f, R, arm):
+        from scipy.sparse import coo_matrix, diags
+        from scipy.sparse.linalg import spsolve
+        C, old = self.C, self.top; top = self.top = float(C[1]) - self.CLOSED
+        e, n = edges(f); rim = np.unique(e[n == 1]); to = self.trunk; back = np.linalg.inv(to)
+        A = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(v), len(v))).tocsr(); L = diags(np.asarray(A.sum(1)).ravel()) - A
+        rim = rim[(arm[rim] < .08) & (R[rim, 1] > old - .004) & (np.hypot(R[rim, 0] - C[0], R[rim, 2]) < .17)]
+        body = Surface((np.c_[self.now.v, np.ones(len(self.now.v))] @ to.T)[:, :3], self.now.f)
+        def drawn(P, S, gap, wide):
+            q = P[rim].copy(); k = np.where(abs(q[:, 2]) < .0015, np.where(np.arange(len(q)) % 2, 1, -1), np.sign(q[:, 2])); y = q[:, 1]; front = q[:, 0] > C[0] + .045
+            # The upper part of the front spreads a little, the rest meets. Left lies over right.
+            y2 = y + .004 * ramp(y, old, old + .08); open_ = (y2 > top) * (.0025 + wide * np.clip((y2 - top) / (C[1] - .055 - top), 0, 1.25) ** .80)
+            meet = ramp(y, old, old + .03) * (y2 <= top); shut = np.where(k > 0, -.0145, -.0055) * meet; z = k * open_ + shut
+            x = q[:, 0] + .10 * np.clip(abs(q[:, 2]) - abs(z), 0, 1) - np.where(k < 0, .0026, 0) * meet
+            t = np.stack([x, y2, z], 1)
+            # Round the neck it lies a finger off the skin and climbs to where the neck begins.
+            r = q - C; r[:, 1] = 0; way = r / np.maximum(np.linalg.norm(r, axis=1, keepdims=True), 1e-9); far = np.linalg.norm(r, axis=1); near = np.minimum(far, .072 + .006 * np.clip(way[:, 0], 0, 1))
+            u = C + way * near[:, None]; u[:, 1] = q[:, 1] + .62 * (far - near); u[:, 1] = np.minimum(u[:, 1], C[1] + .012)
+            m = (1 - ramp(y, C[1] - .085, C[1] - .045))[:, None]; u = np.where(front[:, None], u * (1 - m) + t * m, u)
+            c, nn, d, *_ = S.near(u); u = np.where((d < gap)[:, None], c + nn * gap, u)
+            # Its neighbours along the edge agree.
+            D = A[rim][:, rim]; D = diags(1 / np.maximum(np.asarray(D.sum(1)).ravel(), 1)) @ D; move = u - q; free = ramp(y, top + .02, top + .06)[:, None] * .5
+            for _ in range(6):
+                move += free * (D @ move - move)
+            # The cloth between the edge and the seam of the sleeve gives way evenly.
+            hold = (arm > .035) | (P[:, 1] < old - .05) | (P[:, 0] < C[0] - .115) | (abs(P[:, 2]) > .150); hold[rim] = True; go = np.zeros((len(P), 3)); go[rim] = move
+            i, j = np.flatnonzero(~hold), np.flatnonzero(hold); LL = L.tocsc(); go[i] = np.stack([spsolve(LL[i][:, i], -(LL[i][:, j] @ go[j])[:, a]) for a in range(3)], 1)
+            out = P + go; moved = np.linalg.norm(go, axis=1) > 1e-4
+            for _ in range(3):
+                c, nn, d, *_ = S.near(out); low = np.maximum(gap - d, 0) * moved * (np.linalg.norm(out - c, axis=1) < .05); out = out + nn * low[:, None]
+            # A triangle that turned over at the edge would stand out like a thorn.
+            B = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+            for _ in range(24):
+                fn = unit(np.cross(out[f[:, 1]] - out[f[:, 0]], out[f[:, 2]] - out[f[:, 0]])); m = normals(out, f)
+                for i in range(5):
+                    m = .5 * m + .5 * (B @ m)
+                bad = np.unique(f[((fn * unit(m)[f].sum(1) / 3).sum(1) < .35) & (moved[f].any(1)) & (P[f][:, :, 1] > top + .02).all(1)])
+                if not len(bad):
+                    break
+                out[bad] += .6 * (B @ out - out)[bad]
+            print('thorns', len(bad), 'front drawn together by up to', np.linalg.norm(go, axis=1).max().round(3)); return out
+        q = drawn((np.c_[v, np.ones(len(v))] @ to.T)[:, :3], body, .0072, .040)
+        return (np.c_[q, np.ones(len(q))] @ back.T)[:, :3], drawn(R, self.body, .0062, .040)
+
+    def vee(self, y):
+        return .040 * np.clip((y - self.top) / (self.C[1] - .055 - self.top), 0, 1.25) ** .80
 
     def lining(self, v, f, W, R):
         """A turned edge gives the coat its thickness where it hangs open."""
@@ -258,15 +310,15 @@ class Outfit(Wardrobe):
 
     def tailoring(self):
         top, C = self.top, self.C
-        gorge = C[1] - .062
+        gorge = C[1] - .050
         for k in (-1, 1):
             # Lapel: rolls out of the opening, broadens to the notch.
             s = np.linspace(0, 1, 44)[:, None]; u = np.linspace(0, 1, 12)[None]
             y0 = top - .004 + (gorge - top) * s
-            width = .004 + .050 * np.sin(np.clip(s, 0, 1) * np.pi / 2) ** 1.15
+            width = .004 + .040 * np.sin(np.clip(s, 0, 1) * np.pi / 2) ** 1.15
             zin = self.vee(y0) - .0022 * np.clip(s * 6, 0, 1)
             z = k * (zin + width * u)
-            y = y0 + .012 * u * s ** 3 - .010 * u * (1 - s)
+            y = y0 - .004 * u * s ** 3 - .010 * u * (1 - s)
             lift = .0044 + .0050 * np.exp(-(u / .10) ** 2) * np.clip(s * 4, .3, 1) + .0012 * u
             self.patch('collar', self.on(y, z, lift), .0042)
             # Pocket flap, sloping back; welt breast pocket on the near side.
@@ -377,7 +429,7 @@ class Outfit(Wardrobe):
         """Seam where collar meets coat, t from -1 at the near gorge round the back to 1."""
         if not hasattr(self, 'seam'):
             v, f = self.coat_rest.v, self.coat_rest.f; e, n = edges(f); rim = np.unique(e[n == 1]); p = v[rim]
-            C = self.C; p = p[(p[:, 1] > C[1] - .075) & (abs(p[:, 2]) < .12) & (np.hypot(p[:, 0] - C[0], p[:, 2]) < .13)]
+            C = self.C; p = p[(p[:, 1] > C[1] - .062) & (abs(p[:, 2]) < .12) & (np.hypot(p[:, 0] - C[0], p[:, 2]) < .13)]
             a = np.arctan2(p[:, 2], -(p[:, 0] - C[0] - .012)); o = np.argsort(a); a, p = a[o], p[o]
             self.seam = (a, p)
         a, p = self.seam; q = np.asarray(t) * min(-a[0], a[-1]) * .985
@@ -390,7 +442,7 @@ class Outfit(Wardrobe):
         C = self.C; t = np.linspace(-1, 1, 72); b = self.neckline(t)
         A = unit(self.J('head') - self.J('neck')); tan = unit(np.gradient(b, axis=0))
         out = unit(b - (C + A * 0)[None] - ((b - C) @ A)[:, None] * A)
-        rise = .027 * (1 - .55 * abs(t) ** 3); fall = (.040 + .010 * abs(t) ** 2) * np.minimum(1, (1 - abs(t)) * 9 + .75)
+        rise = .027 * (1 - .62 * abs(t) ** 3); fall = (.040 - .006 * abs(t) ** 2) * np.minimum(1, (1 - abs(t)) * 9 + .82)
         rows = []
         for q, (h, o) in enumerate(((0, .001), (.35, .0004), (.7, .0004), (.93, .0012), (1.03, .0035), (1.0, .0062))):
             rows.append(b + A * (rise * h)[:, None] + out * o)
@@ -422,21 +474,32 @@ class Outfit(Wardrobe):
             p, g = trimesh.remesh.subdivide(p, g)
         p = shell(b, p, g, .0024, 12)
         import trimesh
-        # Stand collar, closed at the front with a stock pin. The shirt runs up
+        # Stand collar, closed at the front. The shirt runs up
         # inside it and is drawn in there, so the collar never opens onto skin.
         A = unit(self.J('head') - self.J('neck')); th = np.linspace(-np.pi, np.pi, 96, endpoint=False)
         X = unit(np.array([1, 0, 0]) - A * A[0]); Z = np.cross(X, A); o = C + A * -.004
-        fall = lambda t: -.030 * ramp(np.cos(t), -.6, 1.)
+        fall = lambda t: -(.015 if self.female else .021) * ramp(np.cos(t), -.6, 1.) - .006 * ramp(-np.cos(t), .2, 1.)
         def above(q):
             r = q - o; return r @ A - fall(np.arctan2(r @ Z, r @ X))
         line = lambda q: np.minimum((C[1] + .050 - .55 * np.clip(q[:, 0] - C[0] + .045, 0, 1) + .10 * abs(q[:, 2])) - q[:, 1], np.clip(.016 - above(q) + 3 * np.clip(np.linalg.norm(np.cross(q - o, A), axis=1) - .085, 0, 1), -1, 1))
         p, g = cut(p, g, line); p, g = largest(p, g)
+        # A fold smaller than a finger nail lets one look into the shirt: pull it flat.
+        L = laplacian(len(p), g)
+        for _ in range(30):
+            fn = np.cross(p[g[:, 1]] - p[g[:, 0]], p[g[:, 2]] - p[g[:, 0]]); m = normals(p, g)
+            for i in range(6):
+                m = .5 * m + .5 * (L @ m)
+            bad = np.unique(g[(unit(fn) * unit(m)[g].sum(1) / 3).sum(1) < .5])
+            if not len(bad):
+                break
+            p[bad] += .7 * (L @ p - p)[bad]
+        print('shirt folds left', len(bad))
         p = p - normals(p, g) * (.0013 * ramp(above(p), -.008, .002) * ramp(.12 - np.linalg.norm(np.cross(p - o, A), axis=1), 0, .03))[:, None]
         from scipy.ndimage import gaussian_filter1d
         cloth = Surface(p, g); rows = []; d = X * np.cos(th)[:, None] + Z * np.sin(th)[:, None]
         for h, off in ((-.012, .0004), (-.007, .0012), (.0, .0018), (.012, .0020), (.026, .0020), (.0370, .0022), (.0389, .0016), (.0389, .0002), (.0375, -.0010), (.030, -.0012)):
             c0 = o + A * h + A * fall(th)[:, None]; c, n, *_ = b.near(c0 + d * .062)
-            r = gaussian_filter1d(np.clip(((c - c0) * d).sum(1), .045, .09), 3.6, mode='wrap'); q = c0 + d * (r + off + .0014)[:, None]
+            r = gaussian_filter1d(np.clip(((c - c0) * d).sum(1), .037, .09), 3.6, mode='wrap'); q = c0 + d * (r + off + .0014 + (0 if self.female else .0038) * ramp(np.cos(th), .5, 1.))[:, None]
             if h < .02:
                 for _ in range(8):                                       # lie on the shirt, at least this far off it
                     c, n, l, *_ = cloth.near(q); q = np.where((l < off)[:, None], c + n * off, q)
@@ -463,43 +526,6 @@ class Outfit(Wardrobe):
             c, m_, l, *_ = cover.near(part['p']); reach, at = cKDTree(both).query(part['p'])
             under = (l > -.0030) & (reach < .014) & (at < len(sewn['p']) + 5 * n)
             part['p'] = np.where(under[:, None], c - m_ * .0030, part['p']); part['c'][:, 0] = above(part['r'] + (self.E[0] + self.E[1]) / 2) < .026
-        # The stock: two folded tails under a flat knot.
-        y1, y0 = C[1] - .052, self.top + .010
-        s = np.linspace(0, 1, 30)[:, None]; u = np.linspace(-1, 1, 15)[None]
-        yy = y1 + (y0 - y1) * s
-        wd = (.017 + .018 * ramp(s, 0, .55)) * (1 - .45 * ramp(s, .6, 1))
-        zz = u * wd
-        Q = np.stack([np.full_like(zz * s, .4), yy + 0 * u, zz + 0 * s], -1)
-        import trimesh
-        ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(p, shirt_f, process=False))
-        base = np.full(30, np.nan)
-        for zq in (-.012, 0, .012):
-            loc, i, _ = ray.intersects_location(np.stack([np.full(30, .5), yy[:, 0], np.full(30, zq)], 1), np.tile([-1., 0, 0], (30, 1)), multiple_hits=False)
-            base[i] = np.fmax(base[i], loc[:, 0])
-        base = np.interp(np.arange(30), np.nonzero(~np.isnan(base))[0], base[~np.isnan(base)]); base = gaussian_filter1d(base, 3) - .004
-        Q[..., 0] = base[:, None] + .012 + .010 * np.exp(-((s - .10) / .09) ** 2) - .020 * u ** 2 * .6 + .0016 * np.sin(u * 9 + 2.2 * s) * (1 - s * .3)
-        # Lie on the chest where it is fuller than the fold.
-        loc, i, _ = ray.intersects_location(np.stack([np.full(450, .5), Q[..., 1].ravel(), Q[..., 2].ravel()], 1), np.tile([-1., 0, 0], (450, 1)), multiple_hits=False)
-        chest = np.full(450, -9.); chest[i] = loc[:, 0]; Q[..., 0] = np.maximum(Q[..., 0], chest.reshape(30, 15) + .0016)
-        for _ in range(3):
-            Q[..., 0] = np.maximum(gaussian_filter1d(gaussian_filter1d(Q[..., 0], 1.6, axis=0), 1., axis=1), chest.reshape(30, 15) + .0010)
-        m = Q.reshape(-1, 3); g = grid(30, 15)
-        if np.cross(m[g[:, 1]] - m[g[:, 0]], m[g[:, 2]] - m[g[:, 0]])[:, 0].sum() < 0:
-            g = g[:, ::-1]
-        i, w, _ = b.at(m); W = b.mix(b.W, i, w); W = np.tile(W.mean(0), (len(W), 1)); q = self.posed(m, W)
-        front = Surface(sewn['p'], sewn['f'])                                # and clear of it in the saddle too
-        def even(v):
-            v = v.copy(); v[1:-1] = .5 * v[1:-1] + .25 * (v[2:] + v[:-2]); v[:, 1:-1] = .5 * v[:, 1:-1] + .25 * (v[:, 2:] + v[:, :-2]); return v
-        for k_ in range(10):
-            c, m_, l, *_ = front.near(q); gap = even(even(np.maximum(.0030 - l, 0).reshape(30, 15, 1))).ravel()
-            q = q + m_ * np.maximum(gap, np.maximum(.0024 - l, 0))[:, None]; q = q if k_ > 7 else even(q.reshape(30, 15, 3)).reshape(-1, 3)
-        i, w, _ = front.at(q); held = front.mix(sewn['w'], i, w).reshape(30, 15, -1)
-        for _ in range(4):
-            held = even(held)
-        self.add('linen', q, g, held.reshape(450, -1), np.stack([m[:, 2], m[:, 1]], 1), m, np.tile([1, 0, 1, 1], (len(m), 1)))
-        c = m.reshape(30, 15, 3)[4, 7] + [.004, 0, 0]
-        pin = np.stack([np.full(12, c[0]), np.full(12, c[1]), np.linspace(-.019, .019, 12)], 1)
-        self.tube('gilt', self.posed(pin, np.tile(W[:1], (12, 1))), .0011, self.rig(np.tile(W[:1], (12, 1)), pin))
 
     def tube(self, mat, P, r, w, closed=False, sides=10):
         P = np.asarray(P, float); n = len(P)
@@ -783,6 +809,26 @@ class Outfit(Wardrobe):
         self.F.fit['face'] = self.head(E).round(4).tolist()
         self.rims(); self.parts['skin'][0]['rim'] = np.vstack([np.vstack([q['top'], q['low']]) for q in self.rim.values()]) - E
 
+    def mouth(self):
+        """Teeth, gums and tongue. They wear the skin's material, in a shade of their own: alpha .3
+        says so, red how much of it is enamel, green how much light comes in between the lips."""
+        from PIL import Image
+        E = (self.E[0] + self.E[1]) / 2; h = self.F.h
+        for folder, back, tongue in (('/sys/teeth/teeth_base', -.032, False), ('/sys/tongue/tongue01', -.030, True)):
+            a = h.fit(self.data + folder); v, q = a['v'], a['f']; f = triangles(q); ft = triangles(a['ft'])
+            keep = (v[f, 0] - E[0] > back).all(1) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f, ft = f[keep], ft[keep]
+            white = np.zeros(len(v))
+            if not tongue:
+                img = np.asarray(Image.open(self.data + folder + '/teeth.png').convert('RGB')).astype(float); t = a['vt'][ft]; H, W_ = img.shape[:2]
+                c = img[np.clip(((1 - t[..., 1]) * H).astype(int), 0, H - 1), np.clip((t[..., 0] * W_).astype(int), 0, W_ - 1)]; white[f] = np.clip((c[..., 1] / np.maximum(c[..., 0], 1) - .62) / .2, 0, 1)
+            k, i = np.unique(f, return_inverse=True); p = v[k] - E; f = i.reshape(f.shape); n = normals(p, f); w = white[k]
+            # Dark towards the back and the sides. The arch of the teeth, seen from its middle.
+            open_ = (.10 + .90 * ramp(p[:, 0] - 9. * p[:, 2] ** 2, -.020, .017)) * (.55 + .45 * np.clip(n[:, 0], 0, 1)); open_ *= .55 if tongue else .55 + .45 * w
+            # A hair's breadth behind the lips, or they would come through a smile.
+            p = p * [1, 1, .92] - [.0030, 0, 0]; M = self.mats['head'][:3, :3]; R = np.zeros((len(p), len(BONES))); R[:, K['Head']] = 1
+            self.add('skin', self.head(p + E), f, R, np.full((len(p), 2), .002), p, np.stack([w, open_, open_, np.full(len(p), .3)], 1), n=n @ M.T); self.parts['skin'][-1]['bent'] = n @ M.T
+            print('mouth', folder.split('/')[-1], len(p), len(f), 'enamel', w.mean().round(2))
+
     def lips(self, k):
         """One on the red of the lips, a half along its edge, from the figure's own list of faces."""
         import gzip
@@ -904,7 +950,7 @@ class Outfit(Wardrobe):
             p, uv = (v[f[i]] * w[..., None]).sum(1), (vt[ft[i]] * w[..., None]).sum(1)
             a = A[np.clip(((1 - uv[:, 1]) * A.shape[0]).astype(int), 0, A.shape[0] - 1), np.clip((uv[:, 0] * A.shape[1]).astype(int), 0, A.shape[1] - 1)]
             p = p[rng.random(len(p)) < a ** 1.6]; z = abs(p[:, 2]); t = (z - np.quantile(z, .01)) / (np.quantile(z, .99) - np.quantile(z, .01)); line = np.polyval(np.polyfit(t, p[:, 1], 4), t)
-            p = p[abs(p[:, 1] - line) < look['thin'] * (1.15 - .55 * np.clip(t, 0, 1) ** 2)]; n = min(look['hairs'], len(p)); p = p[:n]
+            p = p[(abs(p[:, 1] - line) < look['thin'] * (1.12 - .68 * np.clip(t, 0, 1) ** 1.8)) & (rng.random(len(p)) < (.30 + .70 * ramp(t, -.02, .30)) * (1 - .45 * ramp(t, .7, 1.)))]; n = min(look['hairs'], len(p)); p = p[:n]
             z = abs(p[:, 2]); t = (z - np.quantile(z, .01)) / (np.quantile(z, .99) - np.quantile(z, .01)); o = np.argsort(t); mid = np.interp(t, np.linspace(0, 1, 12), [np.median(p[abs(t - q) < .09, 1]) if (abs(t - q) < .09).any() else np.median(p[:, 1]) for q in np.linspace(0, 1, 12)])
             over = np.clip((p[:, 1] - mid) / .003, -1, 1); ang = np.radians(78 - 95 * np.clip(t, 0, 1) ** .55 - 24 * over * ramp(t, .1, .4)) + rng.normal(0, .13, n); long = look['browlen'] * (.62 + .55 * np.sin(np.pi * np.clip(t, 0, 1) ** .8)) * rng.uniform(.75, 1.15, n)
             _, nn, *_ = self.head_rest.near(p); K = 4; x = self.head_rest.near(p)[0]; path = [x + nn * .0001]
@@ -1252,7 +1298,7 @@ class Outfit(Wardrobe):
 
 def finish(o, data, out):
     from skin import maps
-    maps(o.parts['skin'][0], o.parts, o.F.spec['name'], o.F.fit, data, out, np.vstack(o.browat)); o.write(out)
+    maps(o.parts['skin'][0], o.parts, o.F.spec['name'], o.F.fit, data, out, np.vstack(o.browat)); o.mouth(); o.write(out)
 
 
 def main():
@@ -1279,13 +1325,18 @@ def main():
 def frames(self):
     """Joint positions and axes of the pose, which the game matches bone for bone."""
     fit = self.F.fit; at = lambda n: (self.mats[n] @ np.append(self.F.rest[n], 1))[:3]
-    fit.update(fold=FOLD, nod=HEAD)
+    fit.update(fold=FOLD, nod=HEAD, front=[round(float(self.z['cut_low']), 4), round(float(self.z['cut_C'][1]) - self.CLOSED, 4)])
     for s, k in SIDES:
         d = at('hand_' + s) - at('lowerarm_' + s); fit['pitch'] = round(float(np.arctan2(d[1] * .8, d[0])), 4)
     for s, k in SIDES:
         S = s.upper()
         for a, b in (('shoulder', 'upperarm'), ('elbow', 'lowerarm'), ('wrist', 'hand'), ('hip_', 'thigh'), ('knee', 'calf'), ('ankle', 'foot')):
             fit[a + S] = at(f'{b}_{s}').round(4).tolist()
+    # Where the open hand of the figure lies: across, along and out of the palm, then the wrist.
+    # The gloves keep their shape with the fingers straight, so the game can open the fist.
+    for s, k in SIDES:
+        H = self.J(s + '-hand'); f = lambda i, j: self.J(f'{s}-finger-{i}-{j}'); y = unit(f(3, 1) - H); x = unit(np.cross(y, np.cross(f(2, 1) - f(5, 1), y))); M = self.mats['hand_' + s]
+        fit['palm' + s.upper()] = np.r_[M[:3, :3] @ x, M[:3, :3] @ y, M[:3, :3] @ np.cross(x, y), (M @ np.append(H, 1))[:3]].round(5).tolist()
     fit['neck'] = at('neck_01').round(4).tolist(); fit['skull'] = at('head').round(4).tolist()
     fit['upper'] = round(float(np.linalg.norm(at('lowerarm_r') - at('upperarm_r'))), 4); fit['fore'] = round(float(np.linalg.norm(at('hand_r') - at('lowerarm_r'))), 4)
 

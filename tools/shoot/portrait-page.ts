@@ -27,6 +27,7 @@ const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  eye:{eye:[.225,.012,.105],at:[.0,-.002,.033],fov:15,open:.002},
  eyes:{eye:[.40,-.004,.02],at:[0,.0,.0],fov:16,open:.002},
  mouth:{eye:[.245,-.040,.075],at:[.012,-.068,.004],fov:16,open:.002},
+ chest:{eye:[1.75,-.02,.0],at:[-.03,-.19,0],fov:17,open:.004},side:{eye:[1.25,.0,1.2],at:[-.05,-.19,0],fov:17,open:.004},
  nape:{eye:[-.13,.0,.34],at:[-.095,-.03,.06],fov:26,open:.002}}
 export async function open(W:number,H:number,which:number[]){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()

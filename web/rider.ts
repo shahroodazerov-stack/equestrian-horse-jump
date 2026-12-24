@@ -23,7 +23,7 @@ type P3=[number,number,number]
 const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
 
-export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
+export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3,front:[number,number],palmL:number[],palmR:number[]}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
 type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves}
 const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
@@ -127,8 +127,14 @@ function velvet(tone:T.Color){
   diffuseColor.rgb=tone0*(.72+.5*nap)*(1.-.25*hem);
  `.replace('texture2D(tile,at*24.).b','mix(.5,nn(vec3(at*700.,1.)),exp(-length(fwidth(at))*900.))'))
 }
-function linen(tone:T.Color){
- return stuff({rough:.78,sheen:.2,sheenRough:.6,sheenTone:new T.Color(.6,.6,.6)},{tile:{value:weave('linen')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;','tl=texture2D(tile,at*14.).rgb;diffuseColor.rgb=tone0*(1.+.12*(tl.b-.5));','','normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.22);')
+function linen(tone:T.Color,buttoned:boolean){
+ return stuff({rough:.78,sheen:.2,sheenRough:.6,sheenTone:new T.Color(.6,.6,.6),key:String(buttoned)},{tile:{value:weave('linen')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;','tl=texture2D(tile,at*14.).rgb;diffuseColor.rgb=tone0*(1.+.12*(tl.b-.5));'+(buttoned?`
+  // A band down the front with two rows of stitches and small buttons of shell. The collar
+  // closes over it, one end on the other.
+  if(body.x>.03){float az=abs(body.z),px=max(fwidth(body.z),1e-5),band=smoothstep(.0009+px,.0002,abs(az-.0125))*min(1.,.0011/px),stitch=smoothstep(.0006+px,.0001,abs(az-.0105))*min(1.,.0007/px)*step(.35,fract(body.y*420.));
+   diffuseColor.rgb*=1.-.30*band-.16*stitch;
+   vec2 b_=vec2(body.z,fract((body.y-.018)/.040)*.040-.020);float r_=length(b_),pr=max(fwidth(b_.x),1e-5),shell_=smoothstep(.0047+pr,.0047,r_);
+   diffuseColor.rgb*=1.-.45*smoothstep(.0062+pr,.0050,r_)*(1.-shell_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.73,.70)*(1.-.35*smoothstep(.0010+pr,.0006,abs(r_-.0034))-.5*smoothstep(.0007+pr,.0004,length(abs(b_)-.0009))),shell_);}`:''),'','normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.22);')
 }
 // Foam body protector for cross-country, with the race number front and back.
 function foam(tone:T.Color,second:T.Color,number:number){
@@ -242,7 +248,6 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const coat=ink(kit.jacket)
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar),fair=hairTone.r+hairTone.g>.12
- const front=(({elena:[.085,.285],marcus:[.07,.275],marta:[.085,.285]}) as Record<string,[number,number]>)[people[which]]
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState(),felt=still()
  // Skin, eyes and hair are living things with a light of their own.
@@ -254,12 +259,13 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>worsted(xc?silk:coat,fit,front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined)],['linen',()=>linen(shirt)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
+  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined)],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f))],
   ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>velvet(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk'):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet)],['hard',()=>hardware(xc,kit.buttons)]]
- const bare={value:0},jaw={value:new T.Vector4()},cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare,jaw),low)
+ const palm=(p:number[])=>new T.Matrix4().makeBasis(V(p.slice(0,3) as P3),V(p.slice(3,6) as P3),V(p.slice(6,9) as P3)).setPosition(...p.slice(9) as P3)
+ const bare={value:0},jaw={value:new T.Vector4()},open={value:new T.Vector2()},cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare,jaw,{value:[palm(fit.palmL),palm(fit.palmR)]},open),low)
  cut.name='Rider suit';cut.userData.bare=bare;cut.userData.jaw=jaw;jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
@@ -310,6 +316,8 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  // How much of each movement in web/people/face-shapes.ts the face shows.
  let wide=0
  function feel(f:Partial<Record<Shape,number>>){wide=f.wide??0;cut.userData.jaw.value.w=f.jaw??0;shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,f[n]??0))}
+ // The fist opens to a flat hand, 0 to 1.
+ const spread=(side:number,much:number)=>{open.value.setComponent(side,much)}
  // An iron without a boot in it: where its eye is and how it is turned. Undefined puts it
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
@@ -351,5 +359,5 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
   })
   look(crown,life)
  }
- return {root,fit,room,drive,iron,look,feel,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
+ return {root,fit,room,drive,iron,look,feel,spread,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
 }

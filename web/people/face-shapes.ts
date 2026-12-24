@@ -3,7 +3,7 @@
 // head goes and how it turns. The vertex shader adds up what is wanted.
 import * as T from 'three'
 
-export const shapes=['browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow'] as const
+export const shapes=['browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow','grin'] as const
 export type Shape=typeof shapes[number]
 export type Moves={map:T.DataTexture,rows:number}
 // The weights of one rider, four to a vector.

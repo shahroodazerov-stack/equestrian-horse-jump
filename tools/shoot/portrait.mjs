@@ -1,12 +1,12 @@
 // Photograph the riders' faces without the rest of the game.
 // node tools/shoot/portrait.mjs OUT.png COLS "who:light:view[:field=value]..." ...
 // who 0 to 2. light: low, high, cloud, night. view: front, quarter, other,
-// profile, eye, eyes, mouth, nape. Fields: gaze, raise, close and anything of
+// profile, eye, eyes, mouth, nape, chest, side (chest from the quarter). Fields: gaze, raise, close and anything of
 // the rider's kit, as in skin=5 or hair=blonde, and the movements of face-shapes.ts: jaw=.3.
 // browDown, cheek, smile and nose stand for both sides. EACH=dir keeps single pictures.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
-const shapes=['browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow']
+const shapes=['browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow','grin']
 const [out,cols,...shots]=process.argv.slice(2),W=Number(process.env.W||640),H=Number(process.env.H||640),frames=Number(process.env.FRAMES||8)
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{

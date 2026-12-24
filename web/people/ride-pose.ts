@@ -21,7 +21,8 @@ import {bendJoint,reach,turnAids} from './joints'
 import {flank,ironOf,kneeOf} from './ride-fit'
 import {seatOf} from './ride-seat'
 import {bell} from '../horse/reactions'
-import {blank as unmoved,faceAt} from './ride-face'
+import {blank as unmoved,endOf,faceAt} from './ride-face'
+import {patAt} from './ride-pat'
 import {ironsAt,joltAt} from './ride-jolt'
 import {fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {terrain} from '../../content/courses'
@@ -35,6 +36,9 @@ const BAR=[.105,1.598] as const
 // The reins, in metres: between fist and middle, how far they lie
 // round the neck, and how far the hands go along it over a fence.
 const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:.10}
+// Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
+// the horse at rest, and how a flat hand lies there.
+const NECK=[.58,1.725,.074],FLAT=[-.42,.0,.10]
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
 function ease(x:number){return x*x*(3-2*x)}
 function link(g:Object3D,a:Vector3,b:Vector3){
@@ -132,6 +136,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
   // What his face does: ride-face.ts.
   const mien=told?faceAt(told,s[0],s,who,t):unmoved()
+  // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left.
+  const end=told&&!dress&&!fall&&!salute?endOf(told,s[0],s):undefined,pat=end&&end.last<9?patAt(end.last,end.clean):undefined,patHand=who===1?0:1,by=sx[patHand]
   const sit=seatOf({mode,phase,gaits:gaits(speed),active,carriage,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long})
   // ---- Seat ---------------------------------------------------------------------
@@ -142,6 +148,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(j_){
    sit.pelvis+=j_.pelvis;sit.chest+=j_.chest;sit.ahead+=j_.ahead;sit.lift+=j_.rise;sit.head+=j_.nod;sit.slack=Math.max(sit.slack,j_.slack)
   }
+  if(pat){sit.pelvis+=.09*pat.lean;sit.chest+=.24*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
   const seat=apply(V(SEAT[0]+sit.ahead,SEAT[1]+sit.lift,j_?across+j_.across:across),spine)
   // The saddle begins lifting first. Hip and elbows take the rest as the ballistic part
   // of the flight starts.
@@ -199,6 +206,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   face.rotation.x=shoulderRoll*.24-.063*scan
   // The eyes stay level: of what the trunk hangs over, the head takes a fifth.
   if(j_){face.rotation.x+=j_.tilt+.20*(j_.tip+j_.bend);face.rotation.y+=j_.face+.25*j_.turn}
+  if(pat){face.rotation.z-=.17*pat.look;face.rotation.y-=by*.20*pat.look;torso.rotation.y-=by*.05*pat.lean}
   // ---- Legs ---------------------------------------------------------------------
   // They lie on the horse, so they are worked out in the frame of its ribs.
   const lateral=V(0,0,1).transformDirection(spine),inverse=spine.clone().invert()
@@ -299,6 +307,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
      grip.z+=.114*sin(pi*drop)
     }
    }
+   const patting=pat&&j===patHand?pat:undefined,freed=patting?grip.clone():undefined
+   if(patting)grip.lerp(apply(V(NECK[0]+patting.along,NECK[1]+patting.up,side*(NECK[2]+patting.out)),neckM),patting.there)
    // The elbow keeps a bend, so that it can give.
    reach(shoulder,grip,.560*armLength,.05)
    // Elbows close to the body and in front of the hip.
@@ -309,12 +319,17 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // Forearm, fist and rein are one line: most of it in the forearm, some in the wrist.
    const wristUp=.62*Math.atan2(forearm.y,flat)-.058-.05*sit.give,wristIn=.55*Math.atan2(-forearm.z,Math.max(.03,forearm.x))
    hand.rotation.set(roll*.4,j===1?mix(wristIn,-.073,drop):wristIn,j===1?mix(wristUp,-1.46,drop):wristUp)
+   person.spread(j,patting?.flat??0)
+   // Flat on the neck, the fingers forward along it.
+   if(patting)hand.quaternion.slerp(new Quaternion().setFromRotationMatrix(neckM).multiply(new Quaternion().setFromEuler(new Euler(side*FLAT[0],side*FLAT[1],FLAT[2],'YXZ'))),patting.there)
    person.wristOf(hand,j,joinHand)
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
    link(arm,shoulder,el);link(sleeve,el,joinHand)
    const holding=j===1&&salute?grip.clone().lerp(limbs[0].hand.position,handoff):grip
    // Without a hand the reins lie on the crest where they are buckled, and slide with it.
    if(letGo)holding.lerp(restOf(j,neckM,phase,fall!.t),letGo)
+   // The other hand takes this rein as well, a finger's breadth above its own.
+   if(patting){holding.copy(freed!).lerp(grip,1-patting.off).lerp(targets[1-j].clone().add(V(.004,.012,side*.012)),patting.off);idleHands[j].position.copy(hand.position).lerp(holding,patting.off);idleHands[j].quaternion.copy(hand.quaternion)}
    reins[j].forEach(({set},r)=>{
     const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
     // What hangs through is what the leather is longer than the way. The neck keeps the two apart.
@@ -325,12 +340,12 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    })
   })
   if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,fall!.t),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
-  const [holdL,holdR]=letGo?idleHands:limbs.map(l=>l.hand);spare?.pose(holdL,holdR,t,close,active)
+  const [holdL,holdR]=letGo?idleHands:limbs.map((l,j)=>pat&&j===patHand?idleHands[j]:l.hand);spare?.pose(holdL,holdR,t,close,active)
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
   let blink=k>.4||!mien.blinks?0:since_>0&&since_<.19?Math.sin(pi*since_/.19)**.7:0
   if(way)way.fallen=undefined
-  let gaze=.42*clip(bend+2.35*(look.eye-.68*scan),-1,1)+mien.gaze,up=.05+.10*k+mien.raise
+  let gaze=.42*clip(bend+2.35*(look.eye-.68*scan),-1,1)+mien.gaze+(pat?by*.18*pat.look:0),up=.05+.10*k+mien.raise-(pat?.16*pat.look:0)
   if(fall){
    // Once he sits, the eyes look for the horse.
    const to=comeOff(fall,way!),seek=ramp(fall.t,2.3,2.9)
