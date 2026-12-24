@@ -13,7 +13,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
-import {land} from '../../focus'
+import {land,take} from '../../focus'
 import {firstView} from '../../present'
 import {announce,legend,ui} from '../../ui'
 import type {Horse} from '../../../content/wardrobe'
@@ -101,7 +101,10 @@ function render(){
  shown='';fresh()
 }
 const put=(q:string,text:string)=>{const e=ui.querySelector(q);if(e&&e.textContent!==text)e.textContent=text}
-function fresh(){if(!set||mode!=='lane')return;for(const k of ['high','wide','far'] as const)put(`[data-set=${k}]`,m(set[k]));ui.querySelector('.lane')?.toggleAttribute('data-shut',!!play&&!play.open)}
+function fresh(){if(!set||mode!=='lane')return;for(const k of ['high','wide','far'] as const)put(`[data-set=${k}]`,m(set[k]));const shut=!!play&&!play.open;ui.querySelector('.lane')?.toggleAttribute('data-shut',shut)
+ // The board belongs on the one thing that can be done while it is in the lane.
+ if(shut){const b=ui.querySelector<HTMLElement>('[data-send]');if(b&&document.activeElement!==b)take(b,false)}
+}
 // What the hand did wrong, in three words at the most and a number. Whoever
 // sends too long also comes too close. Then the hand is named, not the metres,
 // or one would move the oxer for it.

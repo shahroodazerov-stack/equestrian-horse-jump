@@ -4,7 +4,7 @@
 import './field.css'
 import {tr} from '../../../content/text'
 import {reason} from '../../../content/yard/breeding'
-import {calls,done,empty,groups,last,manners,move,offers,short,sorts,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
+import {calls,done,empty,groups,last,manners,move,short,sorts,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
 import {answer,on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -31,11 +31,9 @@ import {nights,sex as sexSays,ways as hourWays} from '../../../content/yard/wait
 import {out,type Grazer,type Out} from '../barn/out'
 import {hourOf,outside} from '../barn/hour'
 import {ears,type Ears} from '../barn/sound'
-import {herdOf} from './grazing'
+import {forSale,herdOf} from './grazing'
 import {front,spent,stalls} from './stalls'
 import {way} from './ways'
-import {headOf} from '../../portraits'
-import {likeness} from './likeness'
 import './wait'
 import './letter'
 
@@ -54,7 +52,7 @@ async function build(){
  const models=app.view?.models(),mine=++turnNow;if(!models||!out||!all.length&&!herd.length)return
  try{
   const v=app.view,y=c.state!,rich=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,set=stalls(c),hour=outside(hourOf(y.week,spent(set),y.seed))
-  const made=await out(v.r,models,app.idle,{low:low(),rich,software:v.software},{herd,first:seen()??herd[0]?.id,hour,week:y.week,seed:y.seed,say:()=>{},hears:(k,loud,pan)=>{if(k==='hoof')hear?.thud(Math.min(.5,loud*.4),pan);else if(k!=='tear')hear?.play('blow',Math.min(.6,loud),pan,k==='nicker'?.8:1.05)}})
+  const made=await out(v.r,models,app.idle,{low:low(),rich,software:v.software},{herd,first:mode==='others'?-1-offer:seen()??herd[0]?.id,hour,week:y.week,seed:y.seed,say:()=>{},hears:(k,loud,pan)=>{if(k==='hoof')hear?.thud(Math.min(.5,loud*.4),pan);else if(k!=='tear')hear?.play('blow',Math.min(.6,loud),pan,k==='nicker'?.8:1.05)}})
   if(mine!==turnNow){made.dispose();return}
   play=made;await made.ready().catch(()=>{});if(mine===turnNow){running=true;app.lastView=0}
  }catch(error){console.error(error)}
@@ -68,13 +66,13 @@ function guard(){if(guarded)return;guarded=true;new MutationObserver(()=>{if(app
 // The herd has changed: somebody was sold, bought or taken in, or one is chosen
 // who was not among the eight.
 function gather(){
- herd=herdOf(c,seen());if(!herd.length)return
+ herd=mode==='others'?forSale(c,pasture(c)):herdOf(c,seen());if(!herd.length)return
  if(play||running){turnNow++;play?.dispose();play=undefined;running=showing=false;document.body.classList.remove('meadow-live');canvas.classList.add('away')}
  void build()
 }
 function frame(t:number,dt:number){
  if(input.action!==mine){pass=input.action;input.action=mine}
- if(!play||!running||mode!=='field')return
+ if(!play||!running)return
  const software=app.view.software;last_.w=innerWidth;last_.h=innerHeight
  if(showing){play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.75);hear?.bed('chew',.5*play.state.near*Number(play.state.phase==='graze'),.94)}
  else if(!app.pendingDraw){play.tick(1e-3,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight);app.pendingDraw=firstView(app.view.r);return}
@@ -98,52 +96,56 @@ function read(){const id=all[who]?.id,g=all[who]?.group;all=folk(c);const i=all.
 const hourFor=(f:Folk)=>f.due?hourOfDue(f.due,now(c)):undefined
 const lit=(f:Folk)=>f.group==='young'&&(!f.named||!mayMove(c,f.id))||!!hourFor(f),wants=(f:Folk)=>f.group==='young'&&!!lessonsFor(f.young!,now(c)).length
 
-// --- The post of the gate -------------------------------------------------------------
-// From 80 cm to 1.80 m, as it is. Marks that lie on each other move apart.
-function post(l:Folk['life']){
- const list=marks(l,now(c)),y=(cm:number)=>100*(180-cm)/100;let last=999
- return `<div class="post" aria-label="${list.map(k=>k.what+' '+m(k.cm)).join(', ')}">${list.map(k=>({...k,y:y(k.cm)})).reverse().reduce((out:string[],k)=>{const text=out.length?Math.max(k.y,last+5.4):k.y;last=text;out.push(`<i style="top:${k.y.toFixed(1)}%"></i><span style="top:${text.toFixed(1)}%"><b>${m(k.cm)}</b> ${k.what}</span>`);return out},[]).join('')}</div>`
-}
+// --- What stands on the picture -------------------------------------------------------------
+// The one you look at: its name, one line, and for a young one how tall it is.
+// Everything that can be done with it is one row along the lower edge.
 const knows=(l:Folk['life'])=>l.diary.filter(e=>e[1]==='learned').map(e=>lessons.find(k=>k.id===e[2])?.name.toLowerCase()??'').filter(Boolean)
-// A mare and an old horse have a photograph. One that was bought grown has its own.
-const photo=(l:Folk['life'])=>l.own?likeness(l,now(c)):`<figure class="print">${headOf(l.frame)}</figure>`
-// --- The paper in your hand --------------------------------------------------------------
-function card(f:Folk){
- const y=c.state!,at=now(c),l=f.life
- if(f.group==='due'){const d=f.due!;return `<article class="card paper known">${photo(l)}<div class="text"><h3>${f.name}</h3><p class="line">${tr`In foal by ${f.about}`}</p><p>${f.line} ${tr`Covered in ${month(d.c.at)}.`}</p>${d.lent?`<p>${tr`Carried by a recipient mare.`}</p>`:''}${d.sex?`<p>${sexSays.known(filly(d))}</p>`:''}${d.by?`<p>${nights.told[d.by]()}</p>`:''}${hourFor(f)?`<button class="primary" data-act="yard-wait${f.id}" data-first>${hourWays[hourFor(f)!](f.name)}</button>`:''}</div></article>`}
- if(f.group==='old')return `<article class="card paper known">${photo(l)}<div class="text"><h3>${f.name}</h3><p class="line">${f.about}</p>${f.line?`<p>${f.line}</p>`:''}${l.sex===0&&ageOf(l,at)<=22?`<button class="link" data-act="yard-stud${f.id}">${tr`Stud book`}</button>`:''}</div></article>`
- const y_=f.young!,open=lessonsFor(y_,at)[0],no=mayMove(c,f.id),four=ageOf(l,at)>=4,lines=story(y,y_,c.season,at),was=lastLesson(l),taught=l.diary.some(e=>e[0]===at&&['learned','balked','backed'].includes(e[1]))
- const lesson=open?`<section class="lesson"><h4>${open.name}</h4>${was?`<p class="was">${last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what)}</p>`:''}<div class="ways">${(Object.keys(manners) as Manner3[]).map((k,i)=>`<button data-act="field-teach${i}"${i?'':' data-first'}><b>${manners[k]()}</b></button>`).join('')}</div></section>`:taught&&!said?`<p class="soft">${done()}</p>`:''
- return `<article class="card paper"><div class="text"><h3>${f.name}</h3><p class="line">${f.about}, ${sayLine(l.sire,l.dam,papers(y,c.season))}</p>
- ${said||f.line?`<p>${said||f.line}</p>`:''}${!said&&lines[2]?`<p class="soft story">${open||ageOf(l,at)<1?lines[2]:lines.at(-1)}</p>`:''}
- ${!f.named&&y_.miss?`<button class="primary" data-act="yard-morning" data-first>${tr`To the foal`}</button>`:!f.named&&nightPage?`<button class="primary" data-act="yard-night" data-first>${tr`Birth night`}</button>`:!f.named?`<button class="link" data-act="field-name">${tr`Name`}</button>`:''}
- ${four&&!no?`<button class="primary" data-act="field-move" data-first>${move.door()}</button>`:lesson}
- <p class="small">${four&&no&&no!=='early'?`<span>${reason(no,f.name)}</span>`:''}${f.named&&nightPage&&l.dam.startsWith('own')&&!y_.paid&&!y_.miss?`<button class="link" data-act="yard-night${f.id}">${tr`Birth night`}</button>`:''}${selling?`<button class="link" data-act="field-sold">${tr`Sell ${f.name} for ${money(bids(c,y_))}`}</button><button class="link" data-act="field-keep">${tr`Keep`}</button>`:`<button class="link" data-act="field-sell">${tr`Sell, ${money(bids(c,y_))}`}</button>`}</p></div></article>`
+const main=(act:string,name:string,first=false)=>`<button class="primary" data-act="${act}"${first?' data-first':''}>${name}</button>`,less=(act:string,name:string)=>`<button class="secondary" data-act="${act}">${name}</button>`
+type Page={about:string,tall?:number,from?:number,line?:string,row:string}
+function pageOf(f:Folk):Page{
+ const at=now(c),l=f.life,call=herd.some(g=>g.id===f.id)?less('field-call',calls.hand()):''
+ if(f.group==='due'){
+  const d=f.due!,hour=hourFor(f),told=[d.lent?tr`Carried by a recipient mare.`:'',d.sex?sexSays.known(filly(d)):'',d.by?nights.told[d.by]():''].filter(Boolean)
+  return {about:tr`In foal by ${f.about}, covered in ${month(d.c.at)}`,line:[f.line,...told].filter(Boolean).join(' '),row:(hour?main('yard-wait'+f.id,hourWays[hour](f.name),true):'')+call}
+ }
+ if(f.group==='old')return {about:f.about,line:f.line,row:call+(l.sex===0&&ageOf(l,at)<=22?less('yard-stud'+f.id,tr`Stud book`):'')}
+ const y=f.young!,open=lessonsFor(y,at)[0],no=mayMove(c,f.id),four=ageOf(l,at)>=4,was=lastLesson(l),taught=l.diary.some(e=>e[0]===at&&['learned','balked','backed'].includes(e[1])),list=marks(l,at),sum=money(bids(c,y))
+ // First what cannot wait, then the lesson of the week.
+ const first=!f.named&&y.miss?main('yard-morning',tr`To the foal`,true):!f.named&&nightPage?main('yard-night',tr`Birth night`,true):four&&!no?main('field-move',move.door(),true):''
+ const teach=!first&&open?(Object.keys(manners) as Manner3[]).map((k,i)=>main('field-teach'+i,manners[k](),!i)).join(''):''
+ const line=said||(teach?[open.name,was?last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what):''].filter(Boolean).join('. '):four&&no&&no!=='early'?reason(no,f.name):taught?done():f.line)
+ const rest=selling?less('field-sold',tr`Sell ${f.name} for ${sum}`)+less('field-keep',tr`Keep`):(f.named?'':less('field-name',tr`Name`))+(teach?'':call)+(f.named&&nightPage&&l.dam.startsWith('own')&&!y.paid&&!y.miss?less('yard-night'+f.id,tr`Birth night`):'')+less('field-sell',tr`Sell, ${sum}`)
+ return {about:`${f.about}, ${sayLine(l.sire,l.dam,papers(c.state!,c.season))}`,tall:list.at(-1)?.cm,from:list[0]?.cm,line,row:first+teach+rest}
 }
-const sheet=(body:string,foot:string)=>{ui.innerHTML=`<div class="cover meadow${mode==='others'?' others':''}" style="--look:${all.length>1?who/(all.length-1):.4}"><header><h2>${mode==='others'?groups.others():tr`Field`}</h2></header>${body}<footer>${foot}<button class="crumb" data-act="${mode==='others'?'yard-field-page':'back'}"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`}
+const names=(list:string)=>`<nav class="names" aria-label="${tr`Field`}">${list}</nav>`
+function stand(name:string,p:Page,nav:string,back='back',kind=''){
+ ui.innerHTML=`<div class="meadow panel stage ${kind}"><header><h1>${name}</h1><p>${p.about}</p></header>${nav}<footer>${p.tall?`<p class="tall"><b>${m(p.tall)}</b> m${p.from&&p.from<p.tall?` <span>${born_(p.from)}</span>`:''}</p>`:''}${p.line?`<p class="line" role="status">${p.line}</p>`:''}<div class="bar"><div class="actions">${p.row}</div><div class="legend"><button class="crumb" data-act="${back}"><i>${legend.back}</i>${tr`Back`}</button></div></div></footer></div>`
+}
+const born_=(cm:number)=>tr`${m(cm)} at birth`
 function render(){
  if(mode==='move'||mode==='in'){renderMove();return}
  if(mode==='others'){renderOthers();return}
- const other=`<button class="plain" data-act="field-others">${groups.others()}</button>`
- if(!all.length){sheet(`<div class="pickets"><article class="card paper alone"><div class="text"><p>${empty()}</p></div></article></div>`,other.replace('<button','<button data-first'));return}
- let last=''
- const list=all.map((f,i)=>{const head=f.group===last?'':`<h4>${groups[f.group]()}</h4>`;last=f.group;return `${head}<button data-act="field-who${i}" aria-pressed="${i===who}"${i===who&&!lit(f)&&!wants(f)?' data-first':''}><b>${f.name}</b><small>${f.group==='due'?tr`by ${f.about}`:f.about}</small>${lit(f)||wants(f)?`<i class="pin${lit(f)?' lit':''}"></i>`:''}</button>`}).join('')
- sheet(`<div class="pickets">${all[who].young?post(all[who].life):'<i class="gap"></i>'}<div class="open_">${herd.some(g=>g.id===all[who].id)?`<button class="plain callme" data-act="field-call">${calls.hand()}</button>`:''}</div>${card(all[who])}</div><nav class="herd leather" aria-label="${tr`Field`}">${list}</nav>`,other)
- announce([all[who].name,said||all[who].line].filter(Boolean).join('. '))
+ const other=less('field-others',groups.others())
+ if(!all.length){stand(tr`Field`,{about:empty(),row:main('field-others',groups.others(),true)},'');return}
+ const f=all[who],p=pageOf(f)
+ stand(f.name,{...p,row:p.row+other},names(all.map((q,i)=>`<button data-act="field-who${i}" aria-pressed="${i===who}">${lit(q)||wants(q)?`<i class="${lit(q)?'lit':''}"></i>`:''}${q.name}</button>`).join('')))
+ announce([f.name,said||p.line||p.about].filter(Boolean).join('. '))
 }
-// --- On the back: what stands in the fields of other people ----------------------------------
+// --- What stands in the fields of other people. They are there to be looked at. ---------------
 function renderOthers(){
  const list=pasture(c),at=now(c);offer=Math.min(offer,Math.max(0,list.length-1));const o=list[offer]
- sheet(`<div class="pickets"><nav class="herd leather" aria-label="${groups.others()}">${list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}"><b>${o.name}</b><small>${about_(o.life)}</small><em>${money(o.price)}</em></button>`).join('')||`<p>${tr`None left.`}</p>`}</nav>
- ${o?`<article class="card paper"><div class="text"><h3>${o.name}</h3><p class="line">${about_(o.life)}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}</p><p>${coatOf_(o.life)}.</p><p>${story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1)}</p>${c.cash<o.price?`<p class="soft">${short(money(o.price-c.cash))}</p>`:`<button class="primary" data-act="field-buy" data-first>${tr`Buy`} <em>${money(o.price)}</em></button>`}<p class="soft">${offers()}</p></div>${post(o.life)}</article>`:''}</div>`,'')
+ if(!o){stand(groups.others(),{about:tr`None left.`,row:''},'','yard-field-page','others');return}
+ const tall=marks(o.life,at).at(-1)?.cm,dear=c.cash<o.price
+ stand(o.name,{about:`${about_(o.life)}, ${coatOf_(o.life).toLowerCase()}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}`,tall,line:dear?short(money(o.price-c.cash)):story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1),row:(dear?'':main('field-buy',`${tr`Buy`} ${money(o.price)}`,true))+less('yard-field-page',tr`Field`)},
+  names(list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}">${o.name} <b>${money(o.price)}</b></button>`).join('')),'yard-field-page','others')
+ announce([o.name,money(o.price)].join('. '))
 }
 const about_=(l:Folk['life'])=>{const n=ageOf(l,now(c)),her=l.sex===0;return n<1?her?tr`filly foal`:tr`colt foal`:n===1?her?tr`yearling filly`:tr`yearling colt`:her?tr`filly, ${n}`:tr`colt, ${n}`}
 const coatOf_=(l:Folk['life'])=>coatName(exactCoat(l.genes,(now(c)-l.born)/52))
 // --- One of them comes in ------------------------------------------------------------------------
 function renderMove(){
- const f=moved!,l=f.life,at=now(c),list=marks(l,at),lines=story(c.state!,f,c.season,at),name=f.name||callOf(c,f),been=mode==='in'
- ui.innerHTML=`<div class="cover meadow moving"><section class="sheet_ paper"><h2>${move.title(name)}</h2><div class="two"><div><h4>${move.then()}</h4><p>${lines[0]??''}</p><p>${lines[1]??''}</p></div>${post(l)}<div><div class="now"><div><h4>${move.today()}</h4><p class="big">${coatOf_(l)}. ${move.grew(m(list[0].cm),m(list.at(-1)!.cm))}</p>${knows(l).length?`<p>${move.knows(and(knows(l).slice(-5)))}</p>`:''}</div>${likeness(l,at)}</div><p>${lines.at(-1)??''}</p><p>${move.next()}</p>
- ${been?`<button class="primary" data-act="field-box" data-first>${move.to()}</button>`:`<button class="primary" data-act="field-door" data-first>${move.door()}</button>`}</div></div></section><footer><button class="crumb" data-act="yard-field-page"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
+ const f=moved!,l=f.life,list=marks(l,now(c)),name=f.name||callOf(c,f)
+ stand(name,{about:`${coatOf_(l)}, ${sayLine(l.sire,l.dam,papers(c.state!,c.season))}`,tall:list.at(-1)!.cm,from:list[0].cm,line:knows(l).length?move.knows(and(knows(l).slice(-5))):move.next(),row:mode==='in'?main('field-box',move.to(),true):main('field-door',move.door(),true)},'','yard-field-page')
  announce(move.title(name))
 }
 
@@ -157,8 +159,8 @@ on('field-call',()=>play?.call())
 way({act:'yard-field-page',name:()=>tr`Field`,order:2,lit:()=>{const y=app.disk.career?.state;return !!y&&shelfOf(y).young.some(f=>f.name&&!mayMove(app.disk.career!,f.id))}})
 on('yard-field-page',openField)
 on('field-who*',show)
-on('field-others',()=>{mode='others';app.backPage='yard-field-page';sound('paper');render();again('field-offer0')})
-on('field-offer*',i=>{offer=i;sound('press');render();again('field-offer'+i)})
+on('field-others',()=>{mode='others';offer=0;app.backPage='yard-field-page';sound('paper');render();gather();again('field-buy')})
+on('field-offer*',i=>{offer=i;sound('press');render();play?.look(-1-i);again('field-offer'+i)})
 on('field-buy',()=>{const no=buyYoung(c,offer);if(no){toast(reason(no));return}persist();const id=shelfOf(c.state!).young.at(-1)!.id;all=folk(c);who=Math.max(0,all.findIndex(f=>f.id===id&&f.group==='young'));mode='field';app.backPage='field-out';sound('paper');render();gather();again('field-who'+who)})
 on('field-teach*',i=>{
  const f=all[who];if(!f?.young)return
