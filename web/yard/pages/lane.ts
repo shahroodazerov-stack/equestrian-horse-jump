@@ -23,7 +23,7 @@ import {input as handOf,type Input} from '../barn/input'
 import {school,type School,type SchoolSay} from '../barn/school'
 import {ears,type Ears} from '../barn/sound'
 import {weekOf,type Life,type Moment} from '../life'
-import {begin,doneLane,enough,finish,first,fits,guess,jumperOf,laneOf,mayLane,spreadFor,steps,total,wants,type Kept4,type Session,type Set,type Try} from '../lane'
+import {begin,best,doneLane,enough,finish,first,fits,guess,jumperOf,laneOf,mayLane,spreadFor,steps,total,wants,type Kept4,type Session,type Set,type Try} from '../lane'
 import type {Build,Temper} from '../loose'
 import {now as today,shelfOf} from '../shelf'
 import {buildAt,herdOf} from './grazing'
@@ -75,23 +75,33 @@ let guarded=false
 function guard(){if(guarded)return;guarded=true;new MutationObserver(()=>{if(app.screen!=='lane'&&document.body.classList.contains('in-lane')){settle();leaveLane()}}).observe(ui,{childList:true})}
 
 // --- What stands over the picture ------------------------------------------------------------
-const signed=(n:number)=>(n>0?'+':n<0?'−':'')+Math.abs(n),cell=(n:number,t:Try)=>t.went==='stopped'?'<td></td>':`<td${n<0&&t.went!=='touched'?' class="bad"':''}>${signed(n)}</td>`
-const rows=()=>s!.tries.slice(-6).map(t=>`<tr><td><b>${m(t.high)}</b></td>${t.went==='stopped'?`<td colspan="2" class="bad">${words.went.stopped()}</td>`:cell(t.front,t)+cell(t.hind,t)}<td>${t.pace.toFixed(1)}</td><td>${m(t.far)}</td></tr>`).join('')
-const table=()=>s?.tries.length?`<table class="tries"><tr><th>${words.high()}</th><th>${words.front()}</th><th>${words.hind()}</th><th>${words.speed()}</th><th>${words.far()}</th></tr>${rows()}</table>`:''
-const line=(k:keyof Set,name:string)=>`<tr><th>${name}</th><td><button data-act="lane-${k}-0" aria-label="${words.less(name)}">−</button></td><td><b data-set="${k}">${m(set![k])}</b></td><td><button data-act="lane-${k}-1" aria-label="${words.more(name)}">+</button></td></tr>`
+const signed=(n:number)=>(n>0?'+':n<0?'−':'')+Math.abs(n)
+// The last jumps, small: the height, and red where it did not stay up.
+const failed=(t:Try)=>t.went==='rail'||t.went==='through'||t.went==='stopped'
+const jumps=()=>s!.tries.slice(-6).map(t=>`<b${failed(t)?' class="bad"':''}>${m(t.high)}</b>`).join('')
+// The best heights of the yard, and the next one above yours. Only what has been jumped.
+type Mark={o:One,best:number,at:Moment}
+const board=():Mark[]=>everyone().flatMap(o=>{const k=o.key===one?.key?kept?laneOf(kept.life):laneOf(one.life):laneOf(o.life);return k&&k.best>0?[{o,best:k.best,at:k.at}]:[]}).sort((a,b)=>b.best-a.best||b.o.life.born-a.o.life.born)
+let marks_:Mark[]=[]
+function above():string{
+ const old=laneOf(one!.life)?.best??0,mine=Math.max(old,s?best(s):0),next=marks_.filter(q=>q.o.key!==one!.key&&q.best>mine).at(-1)
+ if(next)return mine?words.above(m(next.best),next.o.name,next.best-mine):`${m(next.best)} ${next.o.name}`
+ return mine?words.free(m(mine),day(mine>old?one!.at:laneOf(one!.life)!.at)):`${words.inIt()} ${words.range(...guess(one!.life,one!.at).map(m) as [string,string])}`
+}
+const step=(k:keyof Set,name:string)=>`<span class="step"><button data-act="lane-${k}-0" aria-label="${words.less(name)}">−</button><span>${name} <b data-set="${k}">${m(set![k])}</b></span><button data-act="lane-${k}-1" aria-label="${words.more(name)}">+</button></span>`
 const kbd=()=>input.device==='touch'?'':input.device==='pad'?'<kbd class="pad">RT</kbd>':'<kbd>Space</kbd>'
 function render(){
- const old=laneOf(one!.life)
- ui.innerHTML=`<div class="lane"><section class="top"><h2>${one!.name}</h2><p>${old?words.free(m(old.best),day(old.at)):`${words.inIt()} ${words.range(...guess(one!.life,one!.at).map(m) as [string,string])}`}</p><div data-tries>${table()}</div></section><section class="over" role="status" hidden></section>
- <section class="set"><table>${line('high',words.high())}${line('wide',words.wide())}${line('far',words.far())}</table></section>
- <section class="ask"><p><b data-pace></b> ${words.speed()}</p><button data-send data-act="lane-send" data-first>${kbd()}${words.send()}</button><button data-act="lane-stop"><i>${legend.back}</i><span data-stop>${s!.tries.length?words.stop():words.back()}</span></button></section></div>`
+ marks_=board()
+ ui.innerHTML=`<div class="lane panel stage"><header><h1>${one!.name}</h1><p data-above>${above()}</p></header><section class="over" role="status" hidden></section>
+ <footer><p class="jumps" data-tries>${jumps()}</p><p class="high"><b data-set="high">${m(set!.high)}</b><span class="step"><button data-act="lane-high-0" aria-label="${words.less(words.high())}">−</button><button data-act="lane-high-1" aria-label="${words.more(words.high())}">+</button></span></p>
+ <div class="bar"><div class="actions"><button class="primary" data-send data-act="lane-send" data-first>${words.send()}</button>${step('wide',words.wide())}${step('far',words.far())}</div><p class="pace"><b data-pace></b> ${words.speed()}</p><div class="legend"><span>${kbd()&&`<span>${kbd()}${words.hold()}</span>`}</span><button class="crumb" data-act="lane-stop"><i>${legend.back}</i><span data-stop>${s!.tries.length?words.stop():words.back()}</span></button></div></div></footer></div>`
  // The button is held, not pressed. The rest of the picture does the same.
  const b=ui.querySelector<HTMLElement>('[data-send]')!,down=(on:boolean)=>()=>{if(hands)hands.hand.down=on}
  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);down(true)()});for(const k of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,down(false))
  shown='';fresh()
 }
 const put=(q:string,text:string)=>{const e=ui.querySelector(q);if(e&&e.textContent!==text)e.textContent=text}
-function fresh(){if(!set||mode!=='lane')return;for(const k of ['high','wide','far'] as const)put(`[data-set=${k}]`,m(set[k]));const e=ui.querySelector('.lane .set');if(e)e.toggleAttribute('data-shut',!!play&&!play.open)}
+function fresh(){if(!set||mode!=='lane')return;for(const k of ['high','wide','far'] as const)put(`[data-set=${k}]`,m(set[k]));ui.querySelector('.lane')?.toggleAttribute('data-shut',!!play&&!play.open)}
 // What the hand did wrong, in three words at the most and a number. Whoever
 // sends too long also comes too close. Then the hand is named, not the metres,
 // or one would move the oxer for it.
@@ -103,9 +113,9 @@ function why(t:Try):string{
 function said(k:SchoolSay,t?:Try){
  if(!t||mode!=='lane')return
  if(k==='landed'||k==='stop'){
-  last=t;const over=ui.querySelector<HTMLElement>('.lane .over')!,bad=t.went==='rail'||t.went==='through'||t.went==='stopped',reason=why(t);over.hidden=false
-  over.innerHTML=(t.went==='stopped'?`<p class="bad">${words.went.stopped()}</p>`:`${t.went==='clear'?'':`<p${bad?' class="bad"':''}>${words.went[t.went]()}</p>`}<table><tr><td>${words.front()}</td><td${t.front<0&&bad?' class="bad"':''}><b>${signed(t.front)}</b></td><td>${words.cm()}</td></tr><tr><td>${words.hind()}</td><td${t.hind<0&&bad?' class="bad"':''}><b>${signed(t.hind)}</b></td><td>${words.cm()}</td></tr></table>`)+(reason?`<small>${reason}</small>`:'')
-  ui.querySelector('[data-tries]')!.innerHTML=table();put('[data-stop]',words.stop());announce([words.went[t.went](),m(t.high),t.went==='stopped'?'':`${words.front()} ${t.front}, ${words.hind()} ${t.hind}`,reason].join('. '))
+  last=t;const over=ui.querySelector<HTMLElement>('.lane .over')!,bad=failed(t),reason=why(t);over.hidden=false
+  over.innerHTML=`<p class="went${bad?' bad':''}">${words.went[t.went]()}</p>${t.went==='stopped'?'':`<p>${words.front()} <b${t.front<0&&bad?' class="bad"':''}>${signed(t.front)}</b> ${words.hind()} <b${t.hind<0&&bad?' class="bad"':''}>${signed(t.hind)}</b> ${words.cm()}</p>`}${reason?`<p>${reason}</p>`:''}`
+  ui.querySelector('[data-tries]')!.innerHTML=jumps();put('[data-above]',above());put('[data-stop]',words.stop());announce([words.went[t.went](),m(t.high),t.went==='stopped'?'':`${words.front()} ${t.front}, ${words.hind()} ${t.hind}`,reason].join('. '))
   if(enough(s!))stop()
  }
 }
@@ -134,16 +144,16 @@ function stop(){
  if(!s!.tries.length){out();return}
  settle();mode='walk';play?.over();sheet()
 }
+// The height of today, very large, four marks in one line, and the yard's heights with your own on the board.
 function sheet(){
- const l=kept?.life??one!.life,q=laneOf(l)!,mine=kept?.marks??q.marks,saw=kept?.saw??q.saw,before=kept?.was,old=kept&&kept.record?laneOf(one!.life)?.best:undefined,all=everyone(),list=all.map(o=>({o,k:o.key===one!.key?q:laneOf(o.life)})).filter(r=>r.k&&r.k.best>0).sort((a,b)=>b.k!.best-a.k!.best||b.o.life.born-a.o.life.born).slice(0,8)
+ const l=kept?.life??one!.life,q=laneOf(l)!,mine=kept?.marks??q.marks,saw=kept?.saw??q.saw,old=kept&&kept.record?laneOf(one!.life)?.best:undefined,all=everyone();marks_=board()
  const next=all.filter(o=>o.key!==one!.key&&mayLane(o.life,o.at)&&!doneLane(o.life,o.at)),after=next[(all.findIndex(o=>o.key===one!.key)+next.length)%Math.max(1,next.length)];if(!kept)mode='sheet'
  if(acts){input.action=acts;acts=undefined}hands?.dispose();hands=undefined
- const today_=kept?.best??q.best
- ui.innerHTML=`<div class="lane"><section class="result"><h2>${one!.name}</h2><table><tr class="big"><td>${words.name()}</td><td>${today_?m(today_):''}</td></tr>${kept&&!kept.record?`<tr><td>${words.best()}</td><td>${words.free(m(q.best),day(q.at))}</td></tr>`:old?`<tr><td>${words.before()}</td><td>${m(old)}</td></tr>`:''}
- ${mine.map((v,i)=>`<tr><td>${words.marks[i]()}</td><td>${v.toFixed(1)}</td></tr>`).join('')}<tr><td><b>${words.total()}</b></td><td><b>${total(mine).toFixed(1)}</b></td></tr>
- <tr><td>${words.inIt()}</td><td>${before&&before.join()!==saw.join()?`<s>${words.range(m(before[0]),m(before[1]))}</s> `:''}<b>${saw[0]===saw[1]?m(saw[0]):words.range(m(saw[0]),m(saw[1]))}</b></td></tr></table>
- ${list.length?`<h3>${words.board()}</h3><table>${list.map(({o,k})=>`<tr${o.key===one!.key?' class="own"':''}><td>${o.name}</td><td>${day(k!.at)}</td><td><b>${m(k!.best)}</b></td></tr>`).join('')}</table>`:''}
- ${after?`<button data-act="lane-next" data-first>${words.next(after.name)}</button>`:''}<button data-act="lane-out"${after?'':' data-first'}><i>${legend.back}</i> ${words.back()}</button></section></div>`
+ const today_=kept?.best??q.best,at=marks_.findIndex(r=>r.o.key===one!.key),from_=Math.max(0,Math.min(at-2,marks_.length-5)),near=marks_.slice(from_,from_+5)
+ const line=kept&&!kept.record?words.free(m(q.best),day(q.at)):old?`${words.before()} ${m(old)}`:`${words.inIt()} ${saw[0]===saw[1]?m(saw[0]):words.range(m(saw[0]),m(saw[1]))}`
+ ui.innerHTML=`<div class="lane panel stage result"><header><h1>${one!.name}</h1><p>${line}</p></header><footer><p class="high"><b>${today_?m(today_):words.went.stopped()}</b></p><p class="marks">${mine.map((v,i)=>`<span>${words.marks[i]()} <b>${v.toFixed(1)}</b></span>`).join('')}</p>
+ ${near.length>1?`<ol class="heights">${near.map((r,i)=>`<li${r.o.key===one!.key?' class="own"':''}><span>${from_+i+1}</span><span>${r.o.name}</span><b>${m(r.best)}</b></li>`).join('')}</ol>`:''}
+ <div class="bar"><div class="actions">${after?`<button class="primary" data-act="lane-next" data-first>${words.next(after.name)}</button><button class="secondary" data-act="lane-out">${words.back()}</button>`:`<button class="primary" data-act="lane-out" data-first>${words.back()}</button>`}</div></div></footer></div>`
  app.backPage='lane-out';following=after;announce([one!.name,today_?m(today_):'',...mine.map((v,i)=>words.marks[i]()+' '+v),words.total()+' '+total(mine)].join('. '));if(app.byHand)land('lane')
 }
 let following:One|undefined

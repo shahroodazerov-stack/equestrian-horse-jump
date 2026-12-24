@@ -14,6 +14,7 @@ body.in-evening #behind{visibility:hidden}
 .evening.told .next{display:none}
 .evening .next b{margin-left:.5em;font-weight:720}
 .evening .felt b{position:absolute;left:0;top:0;padding:.16em .5em;margin:-.8em 0 0 1.1rem;font-size:1.02rem;font-weight:720;font-stretch:86%;line-height:1.2;background:#fff;color:#111315}
+.evening .felt :is([data-leg='0'],[data-leg='1']){margin-top:-2.6em}
 .evening .felt .warm{background:#c8102e;color:#fff}
 .evening footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
 .evening .found{font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:#fff;min-height:1.2em}
@@ -29,7 +30,9 @@ body.in-evening #behind{visibility:hidden}
 .evening .skip{position:absolute;inset:0;width:100%;height:100%;outline:0!important;pointer-events:auto;cursor:default}
 .evening .skip.here:after{content:none}
 @media(max-width:760px),(max-aspect-ratio:10/11){
- .evening.panel:before{background:none}
+ /* The shade of the stage reaches up to the choices, and to the last line once it is done. */
+ .evening.panel:before{inset:0 0 -34vh}
+ .evening.told.panel:before{inset:0 0 -58vh}
  .evening header{top:3.4vh;max-width:none;right:var(--edge)}
  .evening.stage h1{font-size:2.1rem}
  .evening .when{margin-top:.4rem;font-size:1.25rem}

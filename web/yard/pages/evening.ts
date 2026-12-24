@@ -99,7 +99,7 @@ function touched(k:number){
 // The word hangs on the leg, wherever the leg is in the picture.
 function follow(){
  if(!play||chosen)return
- for(let k=0;k<4;k++)if(felt[k]){const d=q(`[data-leg="${k}"]`),[x,y]=play.where(k);if(d)d.style.transform=`translate(${((x+1)/2*innerWidth).toFixed(1)}px,${((1-y)/2*innerHeight).toFixed(1)}px)`}
+ for(let k=0;k<4;k++)if(felt[k]){const d=q(`[data-leg="${k}"]`),[x,y]=play.where(k);if(d)d.style.transform=`translate(${Math.max(0,Math.min(innerWidth-d.offsetWidth*1.6,(x+1)/2*innerWidth)).toFixed(1)}px,${((1-y)/2*innerHeight).toFixed(1)}px)`}
 }
 function offer(){
  if(chosen||q('[data-act^="eve-do-"]'))return
