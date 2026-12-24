@@ -17,6 +17,8 @@ import {liveFlow,liveLevel,liveShader} from './nature/living-water'
 import {cell,cells} from './physics/water'
 import {livingBed,patch,spared,patchUniforms,patchVertex,ringShader} from './nature/living-shaders'
 
+// A crown is mostly its own shade. The colour of one leaf in the sun, mirrored as it is, turns a pond salmon pink.
+const crowns=(w:readonly [number,number,number])=>{const l=.3*w[0]+.59*w[1]+.11*w[2],k=l>.06?(.06+(l-.06)*.14)/l:1;return new T.Vector3(w[0]*k,w[1]*k,w[2]*k)}
 export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean,range?:Skyline){
  const {f,r:river,l}=riverOf(r.c)!,p:number[]=[],along:number[]=[],index:number[]=[],sea=!!l.strand
  if(sea){
@@ -42,7 +44,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  const mat=new T.ShaderMaterial({name:'Living water',side:T.DoubleSide,transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
   defines:{...(sky?.plate?{SKY:''}:{}),...(sea?{SEA:''}:{}),...(range?{PEAKS:''}:{}),...(hills?.map?{HILLS:''}:{}),...(low?{PLAIN:''}:{}),MARCH:low?12:26},
   uniforms:{hillMap:hills?.map??{value:null},hillForm:hills?.slope??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},murk:hills?.murk??{value:1},skyline:{value:range?.map??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief_:{value:r.ground},chart:{value:r.map!},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},
-   sun:{value:sun},key:{value:key},fill:{value:fill},clock,touch:wakeUniform,air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},wood:{value:V(...r.b.wood)},bank:{value:new T.Color(r.b.rich).multiplyScalar(.6)},rush:{value:w.rush},breath,waveMap:{value:sheets.waves},laceMap:{value:sheets.lace},...pairMirror,...patchUniforms()},
+   sun:{value:sun},key:{value:key},fill:{value:fill},clock,touch:wakeUniform,air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},wood:{value:crowns(r.b.wood)},bank:{value:new T.Color(r.b.rich).multiplyScalar(.6)},rush:{value:w.rush},breath,waveMap:{value:sheets.waves},laceMap:{value:sheets.lace},...pairMirror,...patchUniforms()},
   vertexShader:`attribute vec2 along;varying vec3 at3;varying vec2 flow_;uniform sampler2D relief_;uniform vec4 box;uniform vec2 cells;uniform float clock;
    ${windShader}${surfShader}${liveShader}${patchVertex}
    void main(){vec4 w=modelMatrix*vec4(position,1.);flow_=along;patchAt(w);
@@ -138,7 +140,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      // Bare rock where the ground at that place is steep.
      vec2 w=clamp((q+dir*(far+1.5)-box.xy)/box.zw,0.,1.),e_=1./cells;float gx=textureLod(relief_,w+vec2(e_.x,0.),0.).r-textureLod(relief_,w-vec2(e_.x,0.),0.).r,gz=textureLod(relief_,w+vec2(0.,e_.y),0.).r-textureLod(relief_,w-vec2(0.,e_.y),0.).r,steep=(1.-kind)*smoothstep(4.5,9.,length(vec2(gx,gz)))*hit;
      // Crowns differ, and each is dark below and bright where the sun strikes it.
-     float own_=noise(a*.11+3.),low_=smoothstep(.2,.9,noise(vec2(dot(a,vec2(.7,-.7)),up)*.42));vec3 crown_=wood*mix(vec3(.62,1.05,1.1),vec3(1.35,.88,.8),own_)*(.45+1.1*low_);
+     float own_=noise(a*.11+3.),low_=smoothstep(.2,.9,noise(vec2(dot(a,vec2(.7,-.7)),up)*.42));vec3 crown_=wood*mix(vec3(.62,1.05,1.1),vec3(1.35,.88,.8),own_)*(.45+1.1*low_);${r.c.land==='autumn'?'\n     // Every second oak is green still.\n     crown_=mix(crown_,vec3(.040,.050,.015)*(.45+1.1*low_),smoothstep(.40,.52,noise(a*.083+11.)));':''}
      vec3 tree=mix(mix(bank,crown_,kind),vec3(.25,.235,.21)*(.55+.9*noise(vec2(a.x+a.y,up*.5)*.6)),steep)*.3183*(key*(.10+.62*side)*(.55+.9*noise(a*.8))+fill*.6);sky_=mix(sky_,mix(tree,air,1.-exp(-far*haze)),hit*.94);}
     {vec4 own=pairAt(q,s);sky_=mix(sky_,own.rgb,own.a);}
     vec3 col=sky_*f;float cover=f;

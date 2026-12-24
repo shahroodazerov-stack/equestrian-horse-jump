@@ -42,7 +42,7 @@ export function crafted(warm:number){
      // Rain runs down in dark threads; the foot stays wet, and moss has come up from the ground and sits on every ledge.
      float run=smoothstep(.56,.84,grain3(vec3(p.x*6.,p.y*.35,p.z*6.)+21.));diffuseColor.rgb*=1.-.26*run*smoothstep(.75,-.2,N.y);
      diffuseColor.rgb*=mix(vec3(.42,.42,.36),vec3(1.),smoothstep(-.05,.85,p.y+.5*(grain3(p*2.1+2.)-.5)));
-     float moss=smoothstep(.70,.86,grain3(p*2.4+11.)*.52+grain3(p*8.3)*.26+.44*smoothstep(1.35,.0,p.y)+.10*N.y+.10*ridge);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.088,.020)*(.55+.9*grain3(p*31.)),moss*.88);crev_=mix(crev_,1.,moss);gloss_=mix(gloss_,.97,moss);
+     float moss=smoothstep(.70,.86,grain3(p*2.4+11.)*.52+grain3(p*8.3)*.26+(l==20?.44*smoothstep(1.35,.0,p.y):.30*smoothstep(.55,.0,p.y))+.10*N.y+.10*ridge);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.088,.020)*(.55+.9*grain3(p*31.)),moss*.88);crev_=mix(crev_,1.,moss);gloss_=mix(gloss_,.97,moss);
     }else if(l==22||l==23){
      // Paper that was folded once and opened again: worn pale along each edge, fibres in the sheet, wet at the foot.
      vec3 b=vec3(u,max(0.,1.-u.x-u.y));float e=min(min(b.x,b.y),b.z),w_=fwidth(e),edge=1.-smoothstep(.006,.020+w_,e),shy=1.-smoothstep(.0,.16,e),fib=grain3(p*vec3(90.,14.,38.));
