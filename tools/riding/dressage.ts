@@ -11,6 +11,7 @@ import {dressage} from '../../content/courses'
 import {packAssists,presets,St} from '../../content/ride-events'
 import type {Movement} from '../../content/tests'
 import {angle,empty,type Controls} from '../../web/sim'
+import {Body,noPad,squeezes} from '../../web/ride/body'
 import {court,followTest} from '../../web/ride/court'
 export type Hand=(s:Float32Array,j:Judge,m:Movement,x:Controls,core:Core)=>void
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
@@ -36,7 +37,8 @@ export function aids(error=0,seed=1):Hand{
  let last=0,r=seed,rein=0;const keep=empty();keep.push(0,0)
  const slip=()=>{r=r*16807%2147483647;return (r/2147483647-.5)*2*error}
  return (s,j,m,x)=>{
-  x.push(0,0);x[6]=packAssists(presets.expert,court)
+  while(x.length<10)x.push(0)
+  x[6]=packAssists(presets.expert,court)
   const kind=m.special,far=toHalt(s,j,m),gait=s[6],speed=s[4]
   if(m.gait===0){if(gait)x[5]|=4;if(j.hold>=j.holdGoal)x[5]|=8;return}
   if(far<2.2){x[5]|=4;return}
@@ -55,6 +57,7 @@ export function aids(error=0,seed=1):Hand{
     both=clip((high?.72:kind===7?.36:kind===8?.3:kind===4||Math.abs(kind)===5?.25:.06)-slow*(slow<0?.45:.25),0,.95)
     l=rr=slow>.25||high||kind===7||m.gait===3?clip((high?.8:kind===7?.3:m.gait===3?.2:0)+slow*.45):0
    }
+   if(gait===1&&m.gait===1)l=Math.min(l,.5),rr=Math.min(rr,.5)
    if(m.lead&&gait===3&&s[8]!==m.lead&&s[0]-last>240){keep[5]|=16;last=s[0]}
    if(kind===8&&gait===3&&j.changes<4&&j.j>4&&s[0]-last>240){keep[5]|=16;last=s[0]}
    // Round the inner leg, with as much of it as the bend asks for, and the outer rein holds him.
@@ -90,6 +93,23 @@ export function aids(error=0,seed=1):Hand{
   keep[5]=0
  }
 }
+// The same rider on a keyboard. A key knows only down and up, so he taps for a little and holds
+// for much, at most eight times a second, and web/ride/body.ts makes hands and legs of it.
+export function keyed(help=presets.club):Hand{
+ const own=aids(),body=new Body(),held=new Map<string,number>(),owed:Record<string,number>={},free:Record<string,number>={}
+ return (s,j,m,x)=>{
+  own(s,j,m,x,undefined as unknown as Core)
+  const ms=s[0]*1000/120,both=x[3]-Math.abs(x[2])/2,wants:Record<string,number>={left:-x[0],right:x[0],collect:both,short:-x[2]*(both>.4?.5:1),long:x[2]*(both>.4?.5:1),jump:Math.min(x[8],x[9]),latL:x[8]-x[9],latR:x[9]-x[8],down:-x[4],up:x[4]}
+  const since=(k:string)=>held.has(k)?ms-held.get(k)!:undefined,gives=(k:string)=>{const t=since(k);return t===undefined?0:k==='left'||k==='right'?.45+.55*Math.min(1,t/190):k==='jump'||k.startsWith('lat')?squeezes(t):.45+.5*Math.min(1,t/420)}
+  for(const [k,want] of Object.entries(wants)){
+   owed[k]=Math.min(.12,Math.max(-.12,(owed[k]??0)+(Math.max(0,want)-gives(k))/120))
+   if(ms<(free[k]??0))continue
+   if(held.has(k)?owed[k]<=0&&want<.9:owed[k]>.03||want>.9){if(held.has(k))held.delete(k);else held.set(k,ms);free[k]=ms+65}
+  }
+  const steer=gives('right')-gives('left'),c=body.read({help,target:s[5],air:false,country:false,own:true},since,Math.round(steer*64)/64,noPad())
+  c[5]=x[5];c[6]=packAssists(help,court);c.forEach((v,i)=>x[i]=v)
+ }
+}
 export type Line={name:string,kind:number,mark:number,metrics:number[],seconds:number,means:Record<string,number>}
 const seen:[string,(s:Float32Array)=>number][]=[['v',s=>s[4]],['side',s=>s[39]],['len',s=>s[St.Length]],['spring',s=>s[St.Spring]],['lofty',s=>s[St.Lofty]],['round',s=>s[St.Round]],['bal',s=>s[11]],['against',s=>s[St.Against]],['wild',s=>s[St.Wild]],['gait',s=>s[6]]]
 export function rideTest(wasm:WebAssembly.Module,id:string,hand:Hand,setup={}){
@@ -106,7 +126,7 @@ export const module28=(file='public/ride28.wasm')=>new WebAssembly.Module(readFi
 if(process.argv[1]?.endsWith('riding/dressage.ts')){
  const [,,who='asks',only]=process.argv,wasm=module28()
  for(const id of only?[only]:tests){
-  const r=rideTest(wasm,id,who==='aids'?aids():asks())
+  const r=rideTest(wasm,id,who==='aids'?aids():who==='keys'?keyed():who==='keys0'?keyed(presets.expert):asks())
   if(only)for(const l of r.lines)console.log(l.name.padEnd(35),String(l.kind).padStart(2),l.mark.toFixed(1),l.metrics.map(x=>x.toFixed(2)).join(' '),'|',l.seconds.toFixed(0)+'s',Object.entries(l.means).map(([k,v])=>k+' '+v.toFixed(2)).join(' '))
   console.log(id,who,r.done?r.score.toFixed(1)+' %':'NOT FINISHED at '+r.lines.length,r.seconds.toFixed(0)+' s')
  }

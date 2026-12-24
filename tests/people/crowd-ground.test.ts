@@ -28,4 +28,11 @@ for(const c of [xc,...trails]){
  assert(all.length>asked*.8,`${name}: only ${all.length} of ${asked} may stay`);saved+=wet
  console.log(name.padEnd(10),asked,'placed by others,',wet,'of them in the water,',asked-all.length,'sent away,',field.people.length,'came by themselves, solids in',ms.toFixed(0)+' ms')
 }
-assert(saved>0,'This test no longer finds the two in the lake that it was written for')
+// Since the shore was walked by the people who placed them, nobody is put into a lake any more.
+// So two are put there here, and neither of them may stay where the water is.
+{
+ const c=trails.find(t=>t.land==='autumn')!;roster.length=0;fieldAudience(audience(c));const wet=(x:number,z:number)=>heightOn(c,x,-z)<(waterAt(c,x,-z)??-99)-.08
+ const [x,v]=c.route.find(([x,v])=>wet(x,-v)&&wet(x+1.5,-v))!,two=[0,1.5].map(d=>({...roster[0],x:x+d,z:-v}));assert(two.every(p=>!firm(c,p.x,-p.z)))
+ const left=onTheirFeet(c,[...roster,...two]);assert(left.length>=roster.length*.8);for(const p of left)assert(!wet(p.x,p.z)&&firm(c,p.x,-p.z),`somebody still stands in the lake at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`)
+}
+if(saved)console.log(saved+' of those who were placed stood in the water')

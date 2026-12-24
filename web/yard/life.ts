@@ -61,7 +61,7 @@ export type Life={
  bonds:Record<number,number>      // other horses of the yard by number, -100 to 100
  memory:Memory[]
  diary:Entry[]
- did?:[at:Moment,deeds:number]    // what you have done with it this week: 1 groomed, 2 fed, 4 led out
+ did?:[at:Moment,deeds:number]    // what you have done with it this week: 1 groomed, 2 fed, 4 led out, 8 ridden at home
  fed?:string[]                    // treats it has been offered
  form?:[fit:number,tired:number,used:number,days:string]  // from web/yard/training: two curves, what the legs are used to, the last fourteen days
  deep?:number                     // from web/yard/training: what the hard weeks have left in it
@@ -153,7 +153,7 @@ export function sound(l:unknown):l is Life{
   &&!!q.bonds&&typeof q.bonds==='object'&&Object.values(q.bonds).every(n=>num(n,-100,100))
   &&Array.isArray(q.memory)&&q.memory.length<=16&&q.memory.every(m=>Array.isArray(m)&&word(m[0])&&num(m[1],-100,100)&&num(m[2],-52*40,52*400))
   &&Array.isArray(q.diary)&&q.diary.length<=200&&q.diary.every(e=>Array.isArray(e)&&num(e[0],-52*40,52*400)&&word(e[1])&&e.slice(2).every(a=>typeof a==='number'?Number.isFinite(a):word(a)))
-  &&(q.did===undefined||Array.isArray(q.did)&&q.did.length===2&&num(q.did[0],-52*40,52*400)&&num(q.did[1],0,7))&&(q.fed===undefined||Array.isArray(q.fed)&&q.fed.length<=12&&q.fed.every(k=>word(k)))
+  &&(q.did===undefined||Array.isArray(q.did)&&q.did.length===2&&num(q.did[0],-52*40,52*400)&&num(q.did[1],0,15))&&(q.fed===undefined||Array.isArray(q.fed)&&q.fed.length<=12&&q.fed.every(k=>word(k)))
   &&(q.form===undefined||Array.isArray(q.form)&&q.form.length===4&&q.form.slice(0,3).every(n=>num(n,0,400))&&word(q.form[3],14))&&(q.deep===undefined||num(q.deep,0,400))&&(q.own===undefined||num(q.own,0,2))&&(q.last===undefined||Array.isArray(q.last)&&q.last.length===5&&num(q.last[0],-52*40,52*400)&&word(q.last[1],7)&&num(q.last[2],0,1)&&row(q.last[3],10,-100,100)&&row(q.last[4],10,0,100))
   &&(q.eve===undefined||row(q.eve,6,-52*40,52*400)&&num(q.eve[2],0,3)&&num(q.eve[3],0,3)&&num(q.eve[4],0,2)&&num(q.eve[5],0,1))
   &&(q.signs===undefined||Array.isArray(q.signs)&&q.signs.length<=4&&q.signs.every(g=>Array.isArray(g)&&word(g[0])&&num(g[1],-52*40,52*400)&&num(g[2],-1,3)&&(g[3]===undefined||num(g[3],0,2))))

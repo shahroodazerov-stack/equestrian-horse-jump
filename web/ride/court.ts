@@ -5,6 +5,8 @@ import {ahead,angle} from '../sim'
 import type {Movement} from '../../content/tests'
 export const court=28 // the first version with a schooled horse, sim/ride28.cpp
 const clip=(x:number,a=-1,b=1)=>Math.min(b,Math.max(a,x))
+// Which side of him the middle of the court is on, 1 right.
+export const insideAt=(s:Float32Array,u=s[1],v=s[2])=>-u*Math.cos(s[3])-(30-v)*Math.sin(s[3])>0?1:-1
 // What the word for a turn is worth in the simulation, radians a second.
 const full=(speed:number)=>Math.min(1.21,5.95/Math.max(1,speed))
 export function followTest(s:Float32Array,m:Movement,j:number){

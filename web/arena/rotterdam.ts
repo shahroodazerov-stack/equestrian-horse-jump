@@ -51,7 +51,7 @@ const clear_=()=>paint('timber',0x4a3a2e)
 // ---------------------------------------------------------------- brick houses
 // Narrow, because the tax was on the width. Each closes its roof in its own way.
 function gevel(b:Body,x:number,z:number,yaw:number,w:number,floors:number,i:number,low:boolean){
- const f=new Face(b,x,.5,z,yaw),B=paint('brick',[0x8f4f3b,0x6f4336,0xa8644a,0x7d5a48,0x9b5a40][i%5]),S=stone(),W=white(),D=paint('timber',[0x24493c,0x7a2a26,0x23405e][i%3]),R=pan(),h=w/2,g=3.9,s=3.1,H=g+floors*s,A=5.8+.3*(i%3),L=12;f.box(B,-h,h,-1,H,-L,0,'b');f.box(stone(),-h-.05,h+.05,-1,.7,-L,.1,'b')
+ const f=new Face(b,x,.5,z,yaw),B=i===1?paint('render',0xe4ddcb):i===5?paint('render',0x4f4a44):paint('brick',[0x8f4f3b,0x6f4336,0xb5795a,0x7d5a48,0x9b5a40][i%5]),S=stone(),W=white(),D=paint('timber',[0x24493c,0x7a2a26,0x23405e][i%3]),R=pan(),h=w/2,g=3.9,s=3.1,H=g+floors*s,A=5.8+.3*(i%3),L=12;f.box(B,-h,h,-1,H,-L,0,'b');f.box(stone(),-h-.05,h+.05,-1,.7,-L,.1,'b')
  // The gable: steps, a neck between scrolls, a bell or a spout.
  const kind=i%4;if(kind===0||kind===2){const n=5;for(let e=0;e<n;e++){const q=h*(1-e/n)+.12;f.box(B,-q,q,H+e*A/n,H+(e+1)*A/n,-.5,.02,'b');for(const t of [-1,1])f.box(S,t*q-(t>0?h/n+.08:.08),t*q+(t>0?.08:h/n+.08),H+(e+1)*A/n,H+(e+1)*A/n+.17,-.6,.12)}f.box(B,-.55,.55,H+A,H+A+1.1,-.5,.02,'b');f.box(S,-.7,.7,H+A+1.1,H+A+1.3,-.6,.12)}
  else{const n=low?6:14,E=(t:number)=>kind===1?t<.12?h:h*(.46+.54*(1-min(1,(t-.12)/.42))**2.2):h*(1-.62*t**.8-.12*sin(PI*t));for(let e=0;e<n;e++){const t=e/n,q=(e+1)/n,a=E(t),c=E(q);b.quad(B,f.at(-a,H+t*A,.02),f.at(a,H+t*A,.02),f.at(c,H+q*A,.02),f.at(-c,H+q*A,.02),f.way(1,0));b.quad(B,f.at(a,H+t*A,-.5),f.at(-a,H+t*A,-.5),f.at(-c,H+q*A,-.5),f.at(c,H+q*A,-.5));for(const o of [-1,1])b.bar(S,f.at(o*a,H+t*A,-.2),f.at(o*c,H+q*A,-.2),.7,.22)}f.box(S,-E(1)-.2,E(1)+.2,H+A,H+A+.25,-.6,.2);b.tri(S,f.at(-E(1)-.1,H+A+.25,.1),f.at(E(1)+.1,H+A+.25,.1),f.at(0,H+A+1.3,.1));b.tri(S,f.at(E(1)+.1,H+A+.25,-.4),f.at(-E(1)-.1,H+A+.25,-.4),f.at(0,H+A+1.3,-.4))}
@@ -134,5 +134,5 @@ export const rotterdam:Setting={
  roofs:{1:{build:stand,way:'planks',open:shade,full:.86}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,640],halls:2,shops:2,lorries:4,cars:14,rows:[],cameras:[[51.8,68.5,0]]},
  land:{keep:(x,z,h)=>!(z<-60&&x>-220)&&!(x>46&&z<140)&&!(h&&z<60&&x>-160)&&!(z>90&&z<240&&abs(x-14)<100),mark:()=>undefined,
-  plants:[...Array.from({length:20},(_,i)=>beech(-79-10*(i%2)-4*spread(i+3),-62+i*6.6,22+6*spread(i),i)),...Array.from({length:8},(_,i)=>beech(-72-14*(i%2),-74-i*6,20+6*spread(i+40),i+20)),...[[6,-101,11],[52,-93,13],[60,-88,12]].map(([x,z,h],i)=>beech(x,z,h,i+40)),...[[70,40,12],[74,58,14]].map(([x,z,h],i)=>beech(x,z,h,i+50))]}
+  plants:[...Array.from({length:20},(_,i)=>beech(-79-10*(i%2)-4*spread(i+3),-62+i*6.6,22+6*spread(i),i)),...Array.from({length:8},(_,i)=>beech(-72-14*(i%2),-74-i*6,20+6*spread(i+40),i+20)),...[[6,-101,11],[52,-93,13],[60,-88,12]].map(([x,z,h],i)=>beech(x,z,h,i+40)),...[[-47.5,-89.6,10.5],[-26,-90,8.6],[-13.4,-89.4,11.4]].map(([x,z,h],i)=>beech(x,z,h,i+60,.62)),...[[70,40,12],[74,58,14]].map(([x,z,h],i)=>beech(x,z,h,i+50))]}
 }

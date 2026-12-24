@@ -15,6 +15,7 @@ Ahrensfeld ˈɑːɹənzfɛlt
 Aino ˈInQ
 Al al
 AlUla alˈuːlə
+Alban ˈalbən
 Alessia ɐlˈɛsiə
 Alix ˈalɪks
 Alpstein ˈalpʃtIn
@@ -39,6 +40,7 @@ Asakura ˌasəkˈʊəɹə
 Ashdown ˈaʃdWn
 Asteri astˈɛəɹi
 Astrid ˈastɹɪd
+Atholl ˈaθəl
 Aubrac Qbɹˈak
 Auinger ˈWɪŋə
 Avery ˈAvəɹi
@@ -68,6 +70,7 @@ Boisvert bwɑːvˈɛː
 Boonstra bˈQnstɹə
 Borghese bɔːɡˈAzA
 Borowiec bɔɹˈɒvjɛts
+Boxwood bˈɒkswʊd
 Bram bɹˈam
 Brandis bɹˈandɪs
 Brekke bɹˈɛkə
@@ -78,6 +81,8 @@ Brooke bɹˈʊk
 Brouwerse bɹˈWəsə
 Bruno bɹˈuːnQ
 Bruun bɹˈuːn
+Burghley bˈɜːli
+Burnham bˈɜːnəm
 Bustamante bˌʊstəmˈantA
 Bühlmann bˈuːlmən
 Caduff kədˈʊf
@@ -121,6 +126,7 @@ Decoster dəkˈɒstə
 Dehesa dAˈAsə
 Delcourt dɛlkˈɔː
 Delmasse dɛlmˈas
+Deodoro dˌAədˈɔːɹQ
 Dervaux dɛəvˈQ
 Devaney dɛvˈAni
 Dijkgraaf dˈIkɡɹɑːf
@@ -156,6 +162,7 @@ Figueira fɪɡˈAɹə
 Figueiredo fˌɪɡAɹˈAdu
 Fiona fiˈQnə
 Fiore fiˈɔːɹA
+Fjell fjˈɛl
 Florian flˈɔːɹiən
 Flottbek flˈɒtbɛk
 Flurina fluːɹˈiːnə
@@ -198,6 +205,7 @@ Haugland hˈWɡland
 Hauptstadion hˈWptʃtɑːdiən
 Haverill hˈAvəɹɪl
 Hayasaka hˌIəsˈɑːkə
+Hayate hˌajˈɑːtA
 Heath hˈiːθ
 Heikkala hˈAkələ
 Helena hˈɛlənə
@@ -244,8 +252,10 @@ Justine ʒʊstˈiːn
 Kaczmar kˈaʧmɑː
 Kaiserpark kˈIzəpˌɑːk
 Kaito kˈItQ
+Kalispell kˈalɪspˌɛl
 Kallergis kalˈɛəɡɪs
 Kara kˈɑːɹə
+Karuizawa kəɹˌuːɪzˈɑːwə
 Keaveney kˈiːvni
 Kessling kˈɛslɪŋ
 Keyaki kAjˈɑːki
@@ -319,6 +329,7 @@ Margaux mˈɑːɡQ
 Mariam mˈaɹiəm
 Marinha məɹˈiːnjə
 Markopoulo mɑːkˈɒpuːlQ
+Marram mˈaɹəm
 Marsden mˈɑːzdən
 Marta mˈɑːtə
 Marte mˈɑːtA
@@ -398,6 +409,7 @@ Pincio pˈɪnʧQ
 Plas plˈas
 Postelmans pˈɒstəlmans
 Prates pɹˈɑːtɪs
+Pratoni pɹətˈQni
 Prescott pɹˈɛskət
 Prix pɹˈiː
 Pruitt pɹˈuːɪt
@@ -476,6 +488,7 @@ Sora sˈɔːɹə
 St. sˈAnt
 Stade stˈɑːd
 Stadlbauer ʃtˈadᵊlbWə
+Stamford stˈamfəd
 Stathaki staθˈɑːki
 Stavros stˈavɹɒs
 Steinach ʃtˈInak
@@ -507,6 +520,8 @@ Tibidabo tˌɪbɪdˈɑːbQ
 Tiedtke tˈiːtkə
 Tiernan tˈɪənən
 Tijuca tɪʒˈuːkə
+Tomek tˈɒmɛk
+Tomek's tˈɒmɛks
 Tommaso tɒmˈɑːzQ
 Tomás tɒmˈas
 Tournesol tˈʊənəsɒl
@@ -540,6 +555,7 @@ Vilhena vɪljˈAnə
 Villaseñor vˌiːjəsənjˈɔː
 Vinterljus vˈɪntəjuːs
 Virolainen vˈɪɹəlInən
+Vivaro vˈiːvəɹQ
 Vos vˈɒs
 Vossberg fˈɒsbɛək
 Vretblad vɹˈeːtblɑːd

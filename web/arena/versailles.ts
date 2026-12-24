@@ -10,6 +10,7 @@ import {hedgerow} from '../village'
 import {ridge,stand as far} from './behind'
 import {Body} from './body'
 import {Face,courses} from './joinery'
+import {lot,scaffold,washed} from './lived'
 import {arches,ball,bell,column,covered,gold,kerb,mansard,parapet,pediment,pool,sash,shadeOf,statue,steed,swag,trellis,urn,type Shape} from './masonry'
 import {begin,type Work} from './parts'
 import type {Setting} from './places'
@@ -93,7 +94,9 @@ function wing(b:Body,f:Face,u0:number,u1:number,n:number,low:boolean,deepth=24,r
  // What the ledges and pilasters keep in the shade, which no shadow map reaches out here.
  for(const [v,h] of [[7.9,.9],[19.9,1],[26,1.1]])f.box(D,u0,u1,v,v+h,0,.16,'k');for(let i=0;i<=n;i++)f.box(D,u0+i*w+.5,u0+i*w+.95,10.5,20,0,.16,'k');f.sheet(S,u0,9,u1,10.6);f.sheet(S,u0,21,u1,H);f.box(W,u0,u1,-1,.8,-1,.4,'k')
  for(const [v,h,d] of [[8.8,.8,.9],[10.1,.35,.6],[20.9,1.1,1.1],[26.6,.5,.8],[27.1,.7,1.5]])f.box(W,u0-.2,u1+.2,v,v+h,-.5,d,'k');
- for(let i=0;i<=n;i++){const u=u0+i*w;f.box(W,u-.5,u+.5,10.4,20.9,0,.55,'kb');if(i<n)sash(f,u+w/2,22.6,w*.46,3,0,W,G,true)}
+ for(let i=0;i<=n;i++){const u=u0+i*w;f.box(W,u-.5,u+.5,10.4,20.9,0,.55,'kb');if(i<n){sash(f,u+w/2,22.6,w*.46,3,0,W,G,true);
+  // Behind the glass: white shutters closed on an empty room, half a curtain, a chandelier somebody forgot.
+  const q=lot(f.at(u,15,0)),e=lot(f.at(u,5,0),3),m=u+w/2,g=w*.28-.06,V=(c:number,t:number,a:number,d:number,v0:number,v1:number)=>washed(b,[t,t,t*.98],()=>f.box(paint('timber',c),a,d,v0,v1,-.92,-.86,'k'));if(!low){if(q<.27)V(0xe6dfcc,.62+.3*e,m-g,m+g,10.7,17);else if(q<.42)V(0xe6dfcc,.6+.3*e,m-g,m-.05,10.7,17);else if(q<.58){V(0xb08a5a,.55,m-g,m-g+.45,10.7,17);V(0xb08a5a,.5,m+g-.5,m+g,10.7,17)}else if(q>.94)washed(b,[1,1,1],()=>f.box(paint('glass',0xf2c987),m-.5,m+.5,14,16.2,-.9,-.86,'k'));if(e<.2)V(0xe6dfcc,.7,m-g,m+g,1,5.6);else if(e<.34)V(0x6b5236,.8,m-g,m+g,1,3.4);for(const s of [-1,1])b.drip(f.yaw,f.at(m+s*w*.3,20.8,0),.5+.5*q,2.5+3*e,.55);b.drip(f.yaw,f.at(m,10,0),.7,2.2*e+.6,.6)}}}
  const back=f.turned((u0+u1)/2,0,-deepth,PI),L=(u1-u0)/2;back.sheet(S,-L,0,L,H);for(const [u,t] of [[u0,-PI/2],[u1,PI/2]])f.turned(u,0,-deepth/2,t).sheet(S,-deepth/2,0,deepth/2,H)
  parapet(f,W,u0,u1,27.8,.6,1.9,true,w*2);for(let i=0;i<=n;i+=2){const p=f.at(u0+i*w,29.7,.6);if(i%4)urn(b,W,...p,1.9,true);else{b.turn(W,p[0],p[2],[[1,p[1]],[.5,p[1]+.8],[.95,p[1]+1.6],[.3,p[1]+2.7],[0,p[1]+3.6]],6);for(const s of [-1,1])b.bar(W,[p[0]-s,p[1]+.6,p[2]],[p[0]+s*1.2,p[1]+3.1,p[2]],.16,.16)}}
  // Slate with a gilded ridge, as around the court of marble.
@@ -104,7 +107,7 @@ function porch(b:Body,f:Face,u:number,w:number,low:boolean){
  for(let i=0;i<n;i++){const p=f.at(u-w/2+.9+i*(w-1.8)/(n-1),0,3.5);column(b,W,p[0],p[1]+9.6,p[2],11.3,.68,low);statue(b,marble(),p[0],p[1]+22.3,p[2],3.6,true,f.yaw+(i-2.5)*.2,i%2?1:-1)}
 }
 function palace(root:T.Object3D,low:boolean){
- const b=new Body(),S=lime(),W=pale(),f=new Face(b,0,Y,-176);wing(b,f,-52,52,25,low);for(const u of [-34,0,34])porch(b,f,u,17,low);for(const s of [-1,1]){const g=new Face(b,s*104,Y,-206);wing(b,g,-52,52,21,low);porch(b,g,0,17,low);const e=f.turned(s*52,0,-15,s*PI/2);wing(b,e,-15,15,6,low,20,false)}
+ const b=new Body(),S=lime(),W=pale(),f=new Face(b,0,Y,-176);wing(b,f,-52,52,25,low);scaffold(f,-51.4,-42.6,27,1.7,0xe4e0d2);for(const u of [-34,0,34])porch(b,f,u,17,low);for(const s of [-1,1]){const g=new Face(b,s*104,Y,-206);wing(b,g,-52,52,21,low);porch(b,g,0,17,low);const e=f.turned(s*52,0,-15,s*PI/2);wing(b,e,-15,15,6,low,20,false)}
  // The chapel rises over the north wing: a tall slate roof, flying figures, gilded lead.
  const c=new Face(b,86,Y,-232);c.box(S,-9,9,0,36,-34,0,'b');for(let i=0;i<4;i++)sash(c,-6.4+i*4.3,16,1.9,14,0,W,glass(),low,2,5);courses(b,slates(),c.at(-10,36,-35),c.at(-10,36,1),c.at(0,50,1),c.at(0,50,-35),1.5);courses(b,slates(),c.at(10,36,1),c.at(10,36,-35),c.at(0,50,-35),c.at(0,50,1),1.5);b.tri(S,c.at(-10,36,.6),c.at(10,36,.6),c.at(0,49.6,.6));b.bar(gold(),c.at(0,50.3,1),c.at(0,50.3,-35),.7,.6);statue(b,gold(),...c.at(0,50.4,0),5,true)
  // Terrace over the orangery, twin stairs, pots along the edge.

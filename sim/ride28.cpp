@@ -60,6 +60,8 @@ struct World{
  int early,wasGait,wasLead;float oldU,oldV,oldYaw;
  float hand[2],press[2],dull,met,given,said;            // the hands, how long each leg has pressed, how deaf that made him
  float rein,high,sat,heave,went,rose;                   // on their way: length of the reins, the seat; how the saddle moved
+ float sent;                                            // seconds for which a firm leg out of the walk still counts
+ float line;                                            // the way he looked when nobody asked for a turn any more
  float keeps;                                           // the work he goes on with by himself
  float hip,word;                                        // to which side the hip goes, and for how long the rider still asks
  float bent,firm,drive,side,offer;                      // the trained hands: turn, hand, leg, what they add for the way aside, and how much of a figure they ask
@@ -133,7 +135,11 @@ void carries(horse::Aids&a){
  const float both=.5f*(w.hand[0]+w.hand[1]),driven=w.press[0]>0&&w.press[1]>0?0.f:most(w.press[0],w.press[1])>0?.12f:1.f;
  // A hand that asks and a leg that does not: less. Nothing at all: back to his usual pace, slowly.
  w.keeps=clamp(w.keeps-dt*1.1f*driven*most(0,both-.14f)*(1+2.5f*most(0,-w.sat)),.05f,1.9f);
- w.keeps=mix(w.keeps,horse::ease_[b.gait]*1.02f,dt*.05f);
+ // A trot that has become longer than he likes he takes back by himself, unless the legs go on.
+ w.keeps=mix(w.keeps,horse::ease_[b.gait]*1.02f,dt*(.05f+(b.gait==2?.5f*most(0,b.speed-4.6f):0.f)));
+ // A light leg makes the walk longer, and only a firm one is the word to trot.
+ if(input.leg[0]>.6f&&input.leg[1]>.6f)w.sent=1.6f;else w.sent=most(0,w.sent-dt);
+ if(b.gait==1&&w.sent<=0)w.keeps=least(w.keeps,.36f);
  const float need=w.keeps-b.work+.04f,x=clamp(need/.19f,0,1.1f),u=x/(1-.5f*x);
  for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f)a.leg[i]=most(a.leg[i],u*45*b.rate/.13f);}
 }
@@ -203,23 +209,29 @@ void minds(){
 void weight(){
  const float to=helps(2)||helps(0)?0:clamp(input.lateral,-1,1);
  const float now=(s.height-w.rose)/dt,up=(now-w.heave)/dt,on=(s.speed-w.went)/dt;w.rose=s.height;w.heave=now;w.went=s.speed;
- rider::Move m{};m.pitch=clamp(s.pitch,-.5f,.6f);m.lean=clamp(w.body.lean,-.5f,.5f);
- m.az=clamp(up,-9.f,20.f);m.ax=clamp(on,-9.f,9.f);m.ay=clamp(s.turn*s.speed,-9.f,9.f);
+ // A deep saddle, long stirrups and a hip that swings along take half of it away.
+ rider::Move m{};m.pitch=.45f*clamp(s.pitch,-.5f,.6f);m.lean=clamp(w.body.lean,-.5f,.5f);
+ m.az=.5f*clamp(up,-9.f,20.f);m.ax=.6f*clamp(on,-9.f,9.f);m.ay=clamp(s.turn*s.speed,-9.f,9.f);
  rider::Want q{};q.ahead=to>0?.17f*to:.13f*to;q.side=.08f*s.steer;q.up=w.high;q.grip=1;
  if(!(w.man.mass>0))rider::set(w.man);
  rider::step(w.man,q,m);
+ // The knee rolls in front and the cantle behind bring him back to where he wants to sit.
+ const float out=w.man.ahead-q.ahead;if(size(out)>.10f){const float back=dt*9*(out-(out>0?.10f:-.10f));w.man.ahead-=back;w.man.vx-=w.man.vx*dt*6;}
  w.sat=w.man.ahead>0?w.man.ahead/.17f:w.man.ahead/.13f;s.weight=follow(s.weight,clamp(w.sat,-1,1),12);
 }
 void ride(){
  horse::Horse&b=w.body;const Nature n=nature();horse::Aids a{};
  s.steer=follow(s.steer,clamp(input.steer,-1,1),9);
- a.rein=w.rein;a.up=w.high;a.ahead=helps(2)||helps(0)?0:w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);
+ a.rein=w.rein;a.up=w.high;const float sits=clamp(input.lateral,-1,1);
+ // With help he never loses his seat, and what he asks with it is all that arrives.
+ a.ahead=helps(0)?0:helps(2)?(sits>0?.12f:.13f)*sits:w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);
  if(helps(0))trained(a);
  else{
   // The hands. Each rein is taken for itself, and a light contact is always there.
   const float sharp=1+.25f*settings[32],take[2]={clamp(input.collection-.5f*input.stride),clamp(input.collection+.5f*input.stride)};
-  for(int i=0;i<2;i++){w.hand[i]=follow(w.hand[i],take[i],take[i]>w.hand[i]?9.f:13.f);a.hand[i]=.010f+.054f*w.hand[i]*sharp;}
+  for(int i=0;i<2;i++){w.hand[i]=follow(w.hand[i],take[i],take[i]>w.hand[i]?9.f:13.f);a.hand[i]=(b.gait==1?.002f:.010f)+.054f*w.hand[i]*sharp;} // in the walk the hand goes along with his nod
   if(helps(1)){for(float&h:a.hand)h=most(h,.020f);if(b.speed>(b.gait>=3?5.6f:4.6f))for(float&h:a.hand)h=most(h,.040f);}
+  if(b.gait==1)a.rein-=.018f*(1-.7f*most(w.hand[0],w.hand[1]));
   pressing(a);carries(a);
   // Two legs that do the same drive. One that does more bends him or sends him aside, and it
   // lies behind the girth when he is asked to look the other way: that is travers and half-pass.
@@ -229,7 +241,11 @@ void ride(){
   s.spec=0;
  }
  // Turns that are ridden for the player: not while the legs send him to the side.
- if(turns()||helps(0))steers(a,s.steer,helps(0)?size(w.side)<.05f:size(input.leg[0]-input.leg[1])<.12f);
+ // Asked for nothing, they keep him on the line that he is on.
+ const bool on=turns()&&!helps(0)&&size(s.steer)<.012f&&size(input.leg[0]-input.leg[1])<.12f&&b.gait>0;
+ if(!on)w.line=s.yaw+.35f*s.turn;
+ const float straight=on?clamp(1.1f*(w.line-s.yaw),-.16f,.16f):0;
+ if(turns()||helps(0))steers(a,s.steer+straight,helps(0)?size(w.side)<.05f:size(input.leg[0]-input.leg[1])<.12f);
  hips(a);
  const bool halt=s.stands||(helps(0)&&s.target==0);
  if(halt){a.leg[0]=a.leg[1]=0;for(float&h:a.hand)h=most(h,b.gait>1?.060f:.045f);a.ahead=least(a.ahead,-.08f);w.keeps=.1f;}

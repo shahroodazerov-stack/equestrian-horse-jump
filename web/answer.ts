@@ -7,6 +7,7 @@ import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {gardens} from './corners'
 import {applaud,cast,standees,walkers} from './crowd'
+import {crewColour,crewPosts,starsAt} from './people/crowd-lane'
 import {stirred} from './flora'
 import {celebrate} from './celebrate'
 import {fountains} from './fountains'
@@ -119,13 +120,13 @@ function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number
 // in to the fences that are down, and stay with them.
 function ringCrew(sc:T.Scene,c:Course,low:boolean){
  if(!standees())return undefined
- const posts=[[-46.15,-22],[46.15,-20],[-46.15,22],[46.15,24]],n=posts.length*2,home=posts.flatMap(([x,z])=>[[x,z],[x,z+1.1]])
- const place=walkers(sc,home.map(([x,z],i)=>({x,y:0,z,yaw:x<0?PI/2:-PI/2,size:.98+.05*sin(i*3),phase:i*1.37,shade:1,stand:true,who:cast.crew[i%2],follow:1})),low);place.setUsage(T.DynamicDrawUsage)
+ const site=c.circuit?.site??0,pairs=crewPosts(site,starsAt(c,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things)),posts=pairs.map(p=>[p.x,p.z]),n=posts.length*2,home=pairs.flatMap(p=>[[p.x,p.z],[p.x,p.z+p.step]]),face=pairs.flatMap(p=>[-p.turn,p.turn].map(t=>p.x<0?PI/2+t:-PI/2-t))
+ const place=walkers(sc,home.map(([x,z],i)=>({x,y:0,z,yaw:face[i],size:.98+.05*sin(i*3+site),phase:i*1.37+site*.7,shade:1,stand:true,who:cast.crew[(i+site)%2],follow:1})),low,crewColour(site));place.setUsage(T.DynamicDrawUsage)
  let still=true
  return (s:Float32Array,after:number)=>{
   if(after<0&&still)return
   const down=after<0?[]:c.g.map((g,i)=>({g,i})).filter(({i})=>s[64+i]).slice(0,posts.length),used=new Set<number>()
-  for(let k=0;k<n;k++)place.setXYZW(k,home[k][0],0,home[k][1],home[k][0]<0?PI/2:-PI/2)
+  for(let k=0;k<n;k++)place.setXYZW(k,home[k][0],0,home[k][1],face[k])
   for(const {g} of down){
    let best=-1,near=1e9;posts.forEach(([x,z],i)=>{const d=hypot(x-g.p[0],z+g.p[1]);if(!used.has(i)&&d<near){near=d;best=i}});used.add(best)
    for(const e of [0,1]){

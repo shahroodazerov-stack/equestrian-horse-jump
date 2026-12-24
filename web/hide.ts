@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {slack} from './horse/muscles'
 import {swell} from './horse/flex'
+import {haunch,haunchPars,haunchShadow,hinds,sizes} from './horse/haunch'
 import {at as bendAt,creases,fold,foldsOut,smoothSkin,web} from './horse/creases'
 import {faceLines,facePars,feel,gape,slackFace} from './horse/face-skin'
 import {markPars,markUniforms,none,type Marks} from './horse/marks'
@@ -64,7 +65,7 @@ export const workOf=(coat:T.Material)=>works.get(coat)
 // What the ground has left on it, for whatever else gets dirty with it.
 const films=new WeakMap<T.Material,Film>()
 export const filmOf=(coat:T.Material)=>films.get(coat)
-export type Film={soil:T.Vector4,bed:T.Color,water:T.Vector2,dirt:Dirt,motion:T.Vector3,hair:T.Color,long:{value:number},face:T.Vector4,gape:{value:number},sweat:T.Vector3}
+export type Film={soil:T.Vector4,bed:T.Color,water:T.Vector2,dirt:Dirt,motion:T.Vector3,hair:T.Color,long:{value:number},face:T.Vector4,gape:{value:number},sweat:T.Vector3,hind:Float32Array,hindSize:T.Vector2}
 // Turns the shader of the coat into one for tufts. Every tuft has the colour of
 // the place where it grows. It leaves the skin at a flat angle, the way the coat
 // lies, and turns its flat side to the eye. Where the coat faces the eye the tuft
@@ -107,7 +108,7 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
 // own: what makes it this one horse (horse/marks.ts).
 export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Readonly<Care>=usual){
  const c=coatOf(look.coat),pied=c.pied??0
- const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0},sweat:new T.Vector3()}
+ const work=slack(),bend=smoothSkin(),state=new T.Vector3(),film:Film={soil:new T.Vector4(0,0,0,0),bed:new T.Color(0x694f32),water:new T.Vector2(),dirt:clean(),motion:state,hair:new T.Color().setRGB(...c.coat),long:{value:1},face:slackFace(),gape:{value:0},sweat:new T.Vector3(),hind:hinds(),hindSize:new T.Vector2()}
  const joint={value:-1}  // the lower jaw among the bones
  const material:T.MeshPhysicalMaterial&{defines?:Record<string,unknown>}=new T.MeshPhysicalMaterial({
   color:0xffffff,roughness:.44,ior:1.5,
@@ -118,7 +119,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
   material.defines={...material.defines,HIDE_RICH:low?0:1}
   material.onBeforeCompile=shader=>{
    const v=(a:number[])=>({value:new T.Vector3(...a as [number,number,number])})
-   Object.assign(shader.uniforms,{pigmentMap:{value:maps.pigment},formMap:{value:maps.form},water:{value:film.water},shadeOf:{value:new T.Vector2(c.top??1,c.sheen)},strands:{value:grain()},hideMotion:{value:state},sweatNow:{value:film.sweat},muscleWork:{value:work},bend_:{value:bend},
+   Object.assign(shader.uniforms,{pigmentMap:{value:maps.pigment},formMap:{value:maps.form},water:{value:film.water},shadeOf:{value:new T.Vector2(c.top??1,c.sheen)},strands:{value:grain()},hideMotion:{value:state},sweatNow:{value:film.sweat},muscleWork:{value:work},bend_:{value:bend},hindNow:{value:film.hind},hindSize:{value:film.hindSize},
     coatTone:v([...c.coat]),paleTone:v([...c.pale]),darkTone:v([...c.dark]),reachOf:{value:new T.Vector4(c.points,c.mealy,c.gloss,c.dapple?.[0]??0)},
     dapples:{value:new T.Vector2(c.dapple?.[1]??0,c.dapple?.[2]??0)},mixOf:{value:new T.Vector4(c.roan??0,c.fleck??0,c.line??0,pied)},
     groomed:{value:new T.Vector2(clips[look.clip]??0,brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
@@ -128,9 +129,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    const place=built?'rest':'position'
    // _deep: how little open air a point of the head sees, and whether it lies on an edge
    // (tools/assets/horse/deep.py). A body without it, the light one, reads nought.
-   shader.vertexShader=(built?'attribute vec3 rest;':'')+'attribute vec2 _deep;varying vec2 deepAt;varying vec3 restAt,restLay;varying float rainOn,tense_;uniform vec4 soakNow;uniform float jawBone;'+swell+web+foldsOut+'uniform vec3 cloudOwn;'+facePars+'\n'+shader.vertexShader
-    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n swell(${place},objectNormal);objectNormal=flexN;tense_=flexAt;`)
-    .replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=flexMove+objectNormal*(webbed(${place})+foldOut(${place},cloudOwn))+faced(${place},objectNormal,jawOf(jawBone));rainOn=smoothstep(.12,.55,soakNow.x);restAt=${place};restLay=tangent.xyz;deepAt=_deep;`)
+   shader.vertexShader=(built?'attribute vec3 rest;':'')+'attribute vec2 _deep;varying vec2 deepAt;varying vec3 restAt,restLay;varying float rainOn,tense_;uniform vec4 soakNow;uniform float jawBone;'+haunchPars+swell+web+foldsOut+'uniform vec3 cloudOwn;'+facePars+'\n'+shader.vertexShader
+    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n swell(${place},objectNormal);objectNormal=flexN;tense_=flexAt;vec3 hind_=hindShare(position.z);objectNormal=hindLean(hind_,objectNormal,tangent);`)
+    .replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=hindMove(hind_)+flexMove+objectNormal*(webbed(${place})+foldOut(${place},cloudOwn))+faced(${place},objectNormal,jawOf(jawBone));rainOn=smoothstep(.12,.55,soakNow.x);restAt=${place};restLay=tangent.xyz;deepAt=_deep;`)
    shader.fragmentShader=`
     varying vec3 restAt,restLay;varying vec2 deepAt;varying float rainOn,tense_;
     uniform sampler2D pigmentMap,formMap,strands;uniform vec2 water,shadeOf;uniform vec3 hideMotion,sweatNow,coatTone,paleTone,darkTone,bed;uniform vec4 reachOf,socks,soil,blaze,mixOf,tailTone;uniform vec2 dapples,groomed;uniform vec4 careNow;
@@ -438,7 +439,13 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      hideSweat=max(hideSweat,soak*clamp(.72+.8*runs+.5*cloudA+.4*sooty,0.,1.))*(1.-hideHorn);
      // Wet hairs stick together in tufts with skin between them.
      hideClump=(clamp(.5+2.0*tone+.7*cloudC,0.,1.)-.5)*smoothstep(.35,.9,hideSweat)*mix(1.,.16,smoothstep(.0010,.0036,px));
-     dye*=mix(vec3(1.),mix(vec3(.66,.60,.57),vec3(.36,.305,.28),hideSweat*hideSweat)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite));
+     // On dark hair water takes light away and no more. Pale hair turns clear in it like paper under
+     // oil: its colour doubles, the play of the single hairs goes, and the skin below shows through,
+     // dark on a buckskin, a dun or a grey, pink on a cremello and under white marks.
+     {float pale_=smoothstep(.09,.24,light_)*(1.-hideHorn),damp_=smoothstep(.02,.55,hideSweat),full_=hideSweat*hideSweat;
+      vec3 skin_=mix(mix(vec3(.070,.050,.041),vec3(.050,.046,.049),greyish),vec3(.300,.170,.140),max(pink_,hideWhite*(1.-greyish)));
+      vec3 clear_=mix(dye*mix(vec3(1.),sqrt(max(dye,vec3(0.))/max(.004,max(dye.r,max(dye.g,dye.b)))),.85)*mix(.68,.36,full_),skin_,(.12+.30*full_)*(1.-.5*hideClump))*(1.+.30*hideClump);
+      dye=mix(dye*mix(vec3(1.),mix(vec3(.66,.60,.57),vec3(.36,.305,.28),full_)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite)),mix(dye,clear_,damp_),pale_);}
      dye=mix(dye,vec3(.30,.27,.235),salt_*.07);
      // Where rein, breastplate and girth rub, and thigh rubs thigh, it is beaten to a lather.
      // With the bit in his mouth he chews, and froth gathers along the lips and in their corner.
@@ -604,6 +611,13 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     #include <lights_physical_pars_fragment>
     // Light that enters a strand, crosses it and returns. It takes the
     // colour of the pigment and lands lower than the surface glint.
+    // Where the sun only grazes him a coat has no hard edge between light and shade: the light
+    // goes on from hair to hair, and the small hills under the skin no longer count. Without this
+    // a dark field with a torn edge lay on the quarter that turns away from the sun.
+    float furLight(vec3 L,vec3 N,vec3 skin,float on){
+     float x=dot(normalize(mix(N,skin,.55)),L),s=x>.26?x:x<-.26?0.:(x+.26)*(x+.26)/1.04;
+     return (s-saturate(dot(N,L)))*on*(1.-smoothstep(.16,.48,x));
+    }
     vec3 strandReturn(vec3 L,vec3 V,vec3 N,vec3 S,vec3 dye,float weight){
      vec3 H=normalize(L+V);float along=dot(H,normalize(S-N*.16)),across=dot(H,cross(N,S));
      float lobe=exp2(-22.*along*along-5.5*across*across);
@@ -611,7 +625,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     }
    `).replace('#include <lights_fragment_begin>',`
     #undef RE_Direct
-    #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);R.directSpecular+=L.color*strandReturn(L.direction,V,N,strandT,hideDye,returnWeight)
+    #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);R.directSpecular+=L.color*strandReturn(L.direction,V,N,strandT,hideDye,returnWeight);R.directDiffuse+=L.color*RECIPROCAL_PI*M.diffuseColor*furLight(L.direction,N,normalize(vNormal),furry*(1.-.45*hideSweat))
     #include <lights_fragment_begin>
     #undef RE_Direct
    `).replace('#include <aomap_fragment>',`
@@ -672,9 +686,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-23'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-25'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
-  const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);film.gape.value=gape(k);if(joint.value<0)joint.value=k.bones.findIndex(b=>b.name==='Jaw')}feel(o as T.Object3D,film.face)}
+  const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);if(joint.value<0)joint.value=k.bones.findIndex(b=>b.name==='Jaw')}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
   if(!low){
    const hair=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,ior:1.5,anisotropy:.52,anisotropyRotation:Math.PI/2,side:T.DoubleSide,alphaToCoverage:true}),eye={value:new T.Vector4()}
@@ -683,7 +697,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-21-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-25-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

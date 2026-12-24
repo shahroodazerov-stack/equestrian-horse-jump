@@ -278,7 +278,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float slow=h.gait>2?1.f:h.gait>1?.80f:.55f; // the spring of a walk is another one
  // Beyond the longest step of a trot more leg only makes him tight.
  const float beyond=h.gait==2?t.school*most(0,speed-4.9f):0;
- const float used=costs(h,e,speed)*(1+.6f*within(e.slope,0,.4f))+.10f*beyond*beyond;
+ const float used=costs(h,e,speed)*(1+.6f*within(e.slope,0,.4f))+.30f*beyond*beyond;
  const float closed=ease((h.hold-36)/190);
  // A schooled horse keeps back more of it the more he is gathered. In a trot that ends in the
  // passage, and in the piaffe if the hand lets nothing out at all.
@@ -395,7 +395,9 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   // stands in the stirrups and leaves him his neck asks for it, and then he goes sooner.
   else if(h.gait==3&&h.speed>7.9f-free&&h.work>1.45f-.15f*free&&h.hold<120)h.gait=4;
   else if(h.gait==4){if(h.speed<7.3f-free||(h.speed<8.3f&&h.hold>95))h.gait=3;}
-  else if(h.speed<2.3f-1.4f*K*carried||(h.work<.74f&&h.speed<5.2f)||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;
+  // A schooled horse trots as soon as hand and seat hold him and no leg keeps the canter, with
+  // all the spring that he had: that way he goes from the pirouette into the passage.
+  else if(h.speed<2.3f-1.4f*K*carried||(stops>.45f&&h.speed<4.6f)||(h.work<.74f&&h.speed<5.2f)||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;
   // The change of lead happens in the moment when no foot is down. It takes a clear
   // word, and enough spring for both ends to change together.
   else if(K>.5f?a.lift*(float)h.lead<-.3f:say*(float)h.lead<-.40f){h.lead=-h.lead;if(h.spring<.40f||h.speed<3.4f)h.crossed=1;}

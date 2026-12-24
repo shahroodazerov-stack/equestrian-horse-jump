@@ -4,7 +4,7 @@
 // From version 26 on each leg is on its own, and as strong as its press is long.
 import type {Assists} from '../../content/ride-events'
 import {empty,type Controls} from '../sim'
-export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean}
+export type Saddle={help:Assists,target:number,air:boolean,country:boolean,own?:boolean,test?:boolean}
 // What a controller gives beside its buttons: the sticks from -1 to 1 and how far
 // both triggers are pulled.
 export type Pad={x:number,y:number,left:number,right:number,legs?:[number,number]}

@@ -19,7 +19,7 @@ from words import Words,plain
 # Seconds of quiet that a full stop and a comma are worth. The caller has the
 # next fence in his neck, she has ridden it already, and the man at the loudspeakers
 # waits for his own echo.
-STILL={'caller':(.36,.12),'expert':(.52,.2),'ring':(.6,.26)}
+STILL={'caller':(.36,.12),'expert':(.52,.2),'ring':(.6,.26),'trainer':(.42,.14)}
 def breathe(x,marks,still,gap):
     """Makes the pauses inside a line as long as they should be. The silence goes
     in where the pause is quietest, so nothing is stretched and nothing clicks."""
@@ -34,7 +34,7 @@ def breathe(x,marks,still,gap):
     return np.concatenate([*out,x[at:]])
 
 LOUD={'rail':1.5,'stop':1.2,'rub':.6,'end':.8,'board':-.5}
-SHORT,ROW,FAST=20,{'expert':35},{'caller':4.6,'expert':4.,'ring':3.4}
+SHORT,ROW,FAST=20,{'expert':35,'trainer':35},{'caller':4.6,'expert':4.,'ring':3.4,'trainer':4.4}
 class Booth:
     def __init__(self,model):
         import torch;torch.set_num_threads(2)
@@ -85,8 +85,12 @@ class Booth:
         return y,text
 # What sounds the same is the same, and the recogniser's spelling of a name that
 # stands in lexicon.txt says nothing about how it was spoken.
-ALIKE={'too':'two','to':'two','for':'four','fore':'four','st':'saint','ok':'okay','metre':'meter','metres':'meters','centre':'center','colour':'color','its':'it is','thats':'that is','im':'i am','id':'i would','hes':'he is','shes':'she is','uprights':'upright is','theyre':'they are','grey':'gray','their':'there','whos':'who is','whats':'what is','lets':'let us','weve':'we have','ive':'i have','youre':'you are','won':'one','cantor':'canter','ate':'eight','right':'right'}
+# One word or two is a matter of spelling, and he takes an English vowel for another word.
+APART={'hellowinds':'heller wins','astride':'a stride','halfway':'half way','downhill':'down hill','rollback':'roll back','shortline':'short line','hindfoot':'hind foot','everyone':'every one','offence':'a fence','onto':'on to','steer[ -]up':'stirrup','backups':'back up','rock is':'rockies','mezz?o jaya':'mesogeia','house is':'houses'}
+ALIKE={'pot':'part','clea':'clear','lost':'last','winds':'wins','around':'round','rain':'rein','were':'we are','whys':'why is','too':'two','to':'two','for':'four','fore':'four','st':'saint','ok':'okay','metre':'meter','metres':'meters','centre':'center','colour':'color','its':'it is','thats':'that is','im':'i am','id':'i would','hes':'he is','shes':'she is','uprights':'upright is','theyre':'they are','grey':'gray','their':'there','whos':'who is','whats':'what is','lets':'let us','weve':'we have','ive':'i have','youre':'you are','won':'one','cantor':'canter','ate':'eight','right':'right'}
 def norm(s):
+    s=re.sub(r'(?<=\d)([abc])\b',lambda m:m[1].upper(),re.sub(r'(?<=\d),(?=\d{3})','',s.replace('1212','1 2 1 2')))
+    for joined,apart in APART.items():s=re.sub(rf'\b{joined}\b',apart,s,flags=re.I)
     w=re.sub(r"[^a-z ]",'',re.sub(r'[éèê]','e',plain(s).lower()).replace('-',' ')).split();return ' '.join(ALIKE.get(q,q) for q in w).split()
 def wrong(text,heard,names=()):
     """Words put in, left out or changed, and the number of words without names."""

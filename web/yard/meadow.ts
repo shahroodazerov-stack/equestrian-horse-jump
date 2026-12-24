@@ -9,7 +9,7 @@ import {ageOf,clamp,temper,weekOf,type Life} from './life'
 import {nameOf} from './pedigree'
 import {find,lesson,now,papers,shelfOf,valueOf,type Due,type Young} from './shelf'
 
-export type Group='due'|'young'|'old'
+export type Group='due'|'young'|'own'|'old'
 export type Folk={id:number,group:Group,name:string,named:boolean,life:Life,about:string,line:string,young?:Young,due?:Due}
 export const callOf=(c:Career,q:Young)=>q.name||unnamed(q.life.sex===0,nameOf(q.life.dam,papers(c.state!,c.season)))
 // The last thing somebody saw, if it is not older than five weeks.

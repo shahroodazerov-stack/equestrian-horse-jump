@@ -55,6 +55,12 @@ for(const c of trails){
    // Beside a step the longer way stays on the meadow: a low, broad fence and no edge.
    if(edgeOf(c,d))ok(!edgeOf(c,g)&&g.h<=.85&&g.w>=4.4,`${land} ${n}: the longer way goes without the step`);else ok(g.h<=d.h&&g.w>=d.w+1.5,`${land} ${n}: the longer way is lower and wider`)})
  }
+ // Whoever takes the longer way everywhere pays for it. At one question of a course with steps it leaves the straight one
+ // for good: its fences face elsewhere, and the metres are worth about six seconds (measured with tools/riding/designs.ts).
+ if(c.steps||c.id.startsWith('cross-')){
+  const away=jumps.filter((g,i)=>g.alt&&g.d[0]*jumps[i-1].d[0]+g.d[1]*jumps[i-1].d[1]<.55),more=metres(suggested(c,true)).at(-1)!-metres(c.route).at(-1)!
+  ok(away.length>0&&new Set(away.map(g=>g.num)).size===1,`${land}: ${away.length} fences of the longer way face elsewhere`);ok(more>50&&more<85,`${land}: the longer way is ${more.toFixed(0)} m longer`)
+ }
  // Each question is followed by a fence that asks nothing.
  for(const [way,list,name] of [[c.route,direct(c),'straight'],[suggested(c,true),wide(c),'longer']] as const){
   const m=metres(way);let before:{g:Gate,at:number}|undefined
