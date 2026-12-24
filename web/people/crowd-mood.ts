@@ -11,6 +11,8 @@ export type Feeling='hush'|'breath'|'gasp'|'groan'|'relief'|'roar'|'polite'|'fal
 export type Moment={x:number,z:number,age:number,power:number}
 // Hush and breath are levels now.
 export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Moment&{reach:number},groan:Moment,relief:Moment,
+ clap:Moment,       // in the country: a fence is behind the horse, or the finish
+ early:number,      // seconds in the air over the last fence. Somebody always starts too soon
  fall:Moment,       // the rider lies on the ground, and `sitsUp` seconds later sits up
  irons:number,      // how much of a lost stirrup those have understood who ride themselves
  eyes:[number,number]}// where everybody looks: the horse, or the rider without one
@@ -36,13 +38,13 @@ export const reactions:Record<number,Reaction>={
  [H.Spook]:{feeling:'gasp',from:.25,to:.8,how:own,reach:.5},[H.Buck]:{feeling:'gasp',from:.25,to:.8,how:own,reach:.5},[H.Slip]:{feeling:'gasp',from:.1,to:.6,how:own,reach:.5},
  [H.Refusal]:{feeling:'groan',from:.9,to:.9,how:()=>1},[H.Water]:{feeling:'groan',from:.45,to:.45,how:()=>1}
 }
-export const lasting={gasp:2.2,groan:3.4,relief:2.4}
+export const lasting={gasp:2.2,groan:3.4,relief:2.4,clap:6}
 const none=():Moment=>({x:0,z:0,age:-1,power:0})
 export function feel(course:Course|undefined){
  const jumping=course&&(course.mode===0||course.mode===3),field=course?.mode===2,quiet=9
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),fall:none(),irons:0,eyes:[s[1],-s[2]]}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,eyes:[s[1],-s[2]]}
    if(!course||!(jumping||field))return m
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0
@@ -66,6 +68,8 @@ export function feel(course:Course|undefined){
     if(e.type===H.RiderFall)fell??=e
     else if(e.type===H.StirrupLost){if(lost<0)lost=age}
     else if(e.type===H.StirrupFound){if(found<0)found=age}
+    // No loudspeaker calls the score in a field. Those who saw it clap, and then look for the next.
+    if(field&&(e.type===H.Landing||e.type===H.Finish)&&m.clap.age<0&&age<lasting.clap){const [x,z]=place(e);m.clap={x,z,age,power:e.type===H.Finish?1.6:1}}
     const r=reactions[e.type];if(!r)continue
     const how=r.how(e,version),power=r.from+(r.to-r.from)*how
     if(age<lasting[r.feeling]&&(m[r.feeling].age<0||power>=m[r.feeling].power)){
@@ -87,6 +91,7 @@ export function feel(course:Course|undefined){
    if(over){if(clear)m.roar=touchdown;else m.polite=touchdown;return m}
    // Voices drop from forty metres out, and nobody moves over the fence.
    const d=hypot(next.p[0]-s[1],next.p[1]-s[2]),riding=ease(s[4]/3)
+   if(jumping&&air&&s[24]===last)m.early=s[19]
    m.hush=riding*(next.k===1?.30+.70*ease((46-d)/32):.45);m.breath=air?1:riding*.6*ease((9-d)/7);if(air)m.hush=1
    return m
   }

@@ -51,7 +51,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]
   // How far it has swung decides how hard it comes back.
   if(h.how==='swing')return [{group:'swing',take:takes.pick('swing',at,12),level:-4,rate:.9+.2*near(at+1),after:0}]
-  const under=h.how==='lift'?.25:h.how==='rein'?.5:.75,creak=(level:number,rate:number,cut:number,after=0):Layer=>({group:'creak',take:takes.pick('creak',at+under,14),level,rate:rate*(.94+.12*near(at+3)),after,cut})
+  const under=h.how==='lift'?.25:h.how==='rein'?(h.pan??0)<0?.5:.625:.75,creak=(level:number,rate:number,cut:number,after=0):Layer=>({group:'creak',take:takes.pick('creak',at+under,14),level,rate:rate*(.94+.12*near(at+3)),after,cut})
   // A soft seat, low and short. One feels it more than one hears it.
   if(h.how==='lift')return [creak(-4,.78,1500)]
   // A leg in time is a boot that closes round him, and all of him takes it up. One

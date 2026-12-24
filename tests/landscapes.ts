@@ -15,7 +15,7 @@ assert.equal(new Set(lands.map(l=>l.id)).size,lands.length)
 assert.equal(new Set(lands.map(l=>l.city)).size,lands.length)
 let fences=0,birds=0
 for(const c of trails){
- const l=lands.find(q=>q.id===c.land)!,jumps=c.g.filter(g=>g.num&&g!==c.g.at(-1)),names=jumps.map(g=>jumpName(c,g))
+ const l=lands.find(q=>q.id===c.land)!,jumps=c.g.filter(g=>g.num&&g!==c.g.at(-1)&&!g.alt&&g.part<2),names=jumps.map(g=>jumpName(c,g))
  assert.ok(biomes[l.id],l.id+' has a landscape')
  assert.ok(jumps.length>=14&&jumps.length<=30,l.id+': '+jumps.length+' fences')
  names.forEach((n,i)=>{assert.ok(n&&n.length<19,l.id+' names fence '+(i+1));if(i)assert.notEqual(n,names[i-1],l.id+': two in a row called '+n)})
@@ -29,7 +29,7 @@ for(const c of trails){
  // Every flock waits clear of the fences and leaves when the horse comes.
  const root=new T.Group(),step=resting(root,r,{value:0},false,[]),flocks=root.userData.flocks as {x:number,v:number,alarm:number,left:number,n:number}[]
  assert.ok(flocks.length>=5,l.id+' has '+flocks.length+' flocks')
- for(const o of flocks){birds+=o.n;for(const g of jumps)assert.ok(Math.hypot(g.p[0]-o.x,g.p[1]-o.v)>7,l.id+': birds in a fence')}
+ for(const o of flocks){birds+=o.n;for(const g of c.g)assert.ok(Math.hypot(g.p[0]-o.x,g.p[1]-o.v)>7,l.id+': birds in a fence')}
  const s=new Float32Array(200),o=flocks[0];s[4]=8;s[3]=0;s[0]=1000;s[1]=o.x;s[2]=o.v-90;step(s);assert.equal(o.left,Infinity)
  s[0]=1400;s[2]=o.v-10;step(s);assert.equal(o.left,1400);s[0]=1500;s[2]=o.v+40;step(s);assert.equal(o.left,1400,'one departure a visit')
  s[0]=1000;s[2]=o.v-90;step(s);assert.equal(o.left,Infinity,'back in time, back on the ground')

@@ -4,7 +4,7 @@
 import './../yard.css'
 import './night.css'
 import {tr} from '../../../content/text'
-import {nightly,nightHint,nightWords as words} from '../../../content/yard/night'
+import {nightHint,nightWords as words} from '../../../content/yard/night'
 import {six} from '../../../content/yard/stallions'
 import {on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
@@ -21,13 +21,14 @@ import {announce,legend,ui} from '../../ui'
 import {hourOf} from '../barn/hour'
 import {input as handOf,type Input} from '../barn/input'
 import {moments} from '../barn/newborn'
-import {night as scene,type Night,type NightSay,type Who} from '../barn/night'
+import {night as scene,type Night,type Who} from '../barn/night'
 import {ears,type Ears} from '../barn/sound'
 import {stage,type Stage} from '../barn/stage'
 import {loadThings,restThings} from '../barn/things'
+import {didOnce,isNew} from '../known'
 import {moment,seasonOf,weekOf} from '../life'
 import {keyOf} from '../pedigree'
-import {find,freeName,lesson,nameFoal,night,now,shelfOf,story,type Young} from '../shelf'
+import {find,freeName,lesson,nameFoal,night,now,shelfOf,type Young} from '../shelf'
 import {bodyIn,dressed,lifeIn,moodOf,stalls,type Stall} from './stalls'
 import {way} from './ways'
 
@@ -68,7 +69,7 @@ function open(id?:number){
  const m=mother(q);dam=m.name
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!!hands?.hand.down);steer??=input.steerCam;acts??=input.action;input.steerCam=()=>{}
  input.action=a=>{if(mode==='watch'&&a==='confirm'){return}acts!(a)}
- render();speak(words.first(),20000)
+ render()
  // The yard, if we come from there, is taken down before this is built.
  later(60,()=>void build(mine,m))
 }
@@ -78,7 +79,7 @@ async function build(mine:number,m:ReturnType<typeof mother>){
   const v=app.view,q=foal!,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
   set=s;const c=career()!,h=night(q).hour,wet=hourOf(weekOf(q.life.born),0,c.state!.seed).wet
-  play=scene(s,models.light??models.full,{mare:m.who,foal:child(q),trust:m.trust,wet,day:h>=7&&h<19?1:0,few:low(),say:said,hears:k=>{
+  play=scene(s,models.light??models.full,{mare:m.who,foal:child(q),trust:m.trust,wet,day:h>=7&&h<19?1:0,few:low(),say:()=>{},hears:k=>{
    if(k==='thump')hear?.thud(1,-.05);else if(k==='shake')hear?.play('blow',.45,-.1,1.35);else hear?.play('blow',.40,.25,.80)
   }})
   await s.ready().catch(()=>{});if(mine===turn)running=true;app.lastView=0
@@ -96,7 +97,6 @@ function guard(){if(guarded)return;guarded=true;new MutationObserver(()=>{if(app
 // --- What stands over the picture ----------------------------------------------------
 let quiet=0,line=''
 function speak(text:string,ms=6200){const p=ui.querySelector<HTMLElement>('.night .said');if(!p||!text)return;clearTimeout(quiet);line=text;p.textContent=text;p.classList.add('on');quiet=window.setTimeout(()=>p.classList.remove('on'),ms);announce(text)}
-const said=(k:NightSay)=>{const n=night(foal!);speak(nightly[k]({mare:dam,filly:foal!.life.sex===0,stood:n.stood,drank:n.drank}),k==='allows'||k==='stands'?9000:6200)}
 function render(){
  ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><p class="said" role="status"></p><footer><div class="ways"><button class="plain" data-act="night-on" data-first>${words.on()}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
 }
@@ -105,12 +105,12 @@ function ask(){
  if(mode!=='watch')return
  if(foal!.name){finish();return}
  mode='name';hands?.dispose();hands=undefined;if(acts)input.action=acts
- const c=career()!,y=c.state!,tells=story(y,foal!,c.season,now(c));given=freeName(y,foal!.id)
- ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><form><p>${tells[1]??''}</p><h2>${words.asks(foal!.life.sex===0)}</h2><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${words.name()}" value="${given}"><div><button type="button" class="primary" data-act="night-name" data-first><b>${words.yes()}</b></button><button type="button" class="plain" data-act="back">${words.later()}</button></div></form></div>`
+ const n=night(foal!),head=words.born(foal!.life.sex===0,`${String(n.hour).padStart(2,'0')}:${String(n.minute).padStart(2,'0')}`);given=freeName(career()!.state!,foal!.id)
+ ui.innerHTML=`<div class="yard night"><form><h2>${head}</h2><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${words.name()}" value="${given}"><div><button type="button" class="primary" data-act="night-name" data-first><b>${words.yes()}</b></button><button type="button" class="plain" data-act="back">${words.later()}</button></div></form></div>`
  ui.querySelector('form')!.addEventListener('submit',e=>{e.preventDefault();name()})
  // Up and down lead out of the field, left and right stay with the letters.
  ui.querySelector('#foalname')!.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes((e as KeyboardEvent).key)){e.preventDefault();e.stopPropagation();take(ui.querySelector<HTMLElement>('[data-act=night-name]'))}})
- announce(words.asks(foal!.life.sex===0)+' '+given);if(app.byHand)land('night')
+ announce(head);if(app.byHand)land('night')
 }
 // What the straw was good for goes with the foal, whether it has a name or not.
 // Only on the night itself: a memory teaches it nothing.
@@ -129,8 +129,8 @@ function name(){
 }
 function finish(){
  mode='after';hands?.dispose();hands=undefined;if(acts)input.action=acts
- const c=career()!,n=foal!.name,lines=[words.named(n),...(named>0?[words.trust(n,named)]:[]),story(c.state!,foal!,c.season,now(c))[0]].filter(Boolean);named=0
- ui.innerHTML=`<div class="yard night after"><p class="watch">${watch()}</p><div class="lines" role="status">${lines.map((l,i)=>`<p style="--n:${i}">${l}</p>`).join('')}</div><footer><div class="ways"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${words.done()}</button></div></footer></div>`
+ const lines=[foal!.name,...(named>0?[words.trust(named)]:[])];named=0
+ ui.innerHTML=`<div class="yard night after"><div class="lines" role="status">${lines.map((l,i)=>`<p style="--n:${i}">${l}</p>`).join('')}</div><footer><div class="ways"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${words.done()}</button></div></footer></div>`
  announce(lines.join(' '));if(app.byHand)land('night')
 }
 // On to the next thing worth seeing.
@@ -148,11 +148,12 @@ onScreen('night',{open:()=>open(foal?.id),frame(t,dt){
  const software=app.view.software,still={x:0,y:0,on:false,down:false};hands?.step(dt)
  if(showing){
   play.step(dt,mode==='watch'&&hands?hands.hand:still,innerWidth,innerHeight,app.cfg.reduced);clock+=dt
-  if(clock>5&&clock-dt<=5&&play.state.t<9&&mode==='watch'){const by=input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse';later(3400,()=>speak(nightHint[by](),7500))}
+  if(clock>1&&clock-dt<=1&&play.state.t<9&&mode==='watch'&&isNew('lean'))speak(nightHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6000)
+  if(mode==='watch'&&hands?.hand.down&&isNew('lean'))didOnce('lean')
   listen();if(play.over&&mode==='watch')ask()
   const w=watch();if(w!==shownAt){shownAt=w;const e=ui.querySelector('.watch');if(e)e.textContent=w}
  }else if(!app.pendingDraw){play.step(1e-3,still,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
- if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('night-dark');later(900,()=>speak('',0));app.lastView=0}
+ if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('night-dark');app.lastView=0}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();play.draw(innerWidth,innerHeight);app.lastView=t
  if(software)app.pendingDraw=firstView(app.view.r)

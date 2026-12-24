@@ -66,7 +66,8 @@ export class Ear{
    else this.low[i]=hand<this.low[i]?hand:this.low[i]+(hand-this.low[i])*.01
   })
   // One fence after another goes well and he breathes out. When it breaks one hears
-  // that too.
+  // that too, on the ground again: in the air he holds his breath.
+  if(s[19]>=0)return list
   const flow=s[More.Flow]||0
   if(flow<this.top-.25){list.push({kind:'lost',at:Math.min(1,2*(this.top-flow))});this.top=flow}
   else if(flow>.55&&this.flow<=.55)list.push({kind:'ease',at:flow})

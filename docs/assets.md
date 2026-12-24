@@ -68,7 +68,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
-| `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1`, `trees/pine2`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark |
+| `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1` to `trees/pine4`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark. `pine3` and `pine4` are Scots pines, `maple3-summer` is an American sycamore: `over` gives them a second bark, painted, above a ragged line on the stem |
 | `trees/cherry0` to `cherry2`, `trees/spruce0`, `trees/spruce1`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan |
 | `trees/olive2`, `trees/olive3`, `trees/cypress2`, `trees/cypress3`, `trees/stone2`, `trees/stone3`, `trees/giant2` to `giant4`, `trees/palm3`, also in `near/` | `tools/assets/plants/grow.py`: the Alban hills and the Atlantic forest. Leaves, needles, lianas, bromeliads and the barks of olive and palm are drawn there. The bark of the umbrella pine is the scan of `pine1` |
 | `flora/south.webp`, `flora/south.glb` | `tools/assets/plants/south.py`: lavender, poppies, cornflowers, Monstera, heliconia, taro and ferns, all drawn there |
