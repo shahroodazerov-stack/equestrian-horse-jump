@@ -51,7 +51,7 @@ export function brief(){
  const goal=(name:string,note:string,value:string,kind='')=>`<div class="${kind}"><b>${name}</b><small>${note}</small><strong>${value}</strong></div>`
  // No time leads the first round of a Grand Prix. Every clear round rides again.
  const openingRound=open&&twoRounds(app.course)&&!app.grandPrix
- const race=(open&&first&&lead&&!openingRound?goal(rider(first.name),first.horse,seconds(lead)):'')+(record?goal(tr`Record`,`${rider(record.name)}, ${record.year}`,seconds(record.time)):'')
+ const race=(open&&first&&lead&&!openingRound?goal(tr`To beat`,`${rider(first.name)}, ${first.horse}`,seconds(lead)):'')+(record?goal(tr`Record`,`${rider(record.name)}, ${record.year}`,seconds(record.time)):'')
  const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${tr`${leader!.filter(q=>q.off).length} clear so far. Clear goes to the jump-off.`}</p>`:'')
  const fresh=app.disk.rides.length<3,own=!d&&!presetOf(aidsOf(app.cfg))
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
@@ -81,14 +81,14 @@ export function guide(){
   const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&app.course.mode!==2
   const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
   return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?tr`Oxer`:tr`Vertical`,tr`Open water`,tr`Timber`,tr`Bank`,tr`Brush`,tr`Ditch`][g.k]:say(label(g))}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td>${app.course.mode===2?'':`<td>${count?count.toFixed(1):''}</td>`}</tr>`}),tr`Fences`)
- panel(tr`Course guide`,titleOf(app.course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?tr`Enter at A and ride towards C. X, in the middle, is marked on the plan only.`:app.course.mode===2?app.course.g.some(g=>g.alt)?tr`Where a fence has two pairs of flags, jump either one.`:'':tr`${entryName(app.course,app.horse)} covers ${stride.toFixed(2)} m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.`}</p></div><div>${entries}<details><summary>${tr`Rules`}</summary>${rules()}</details></div></div>`,(!d?btn('walk',tr`Walk the course`):'')+(!d&&app.course.mode!==2&&app.guideFrom==='brief'?btn('design',tr`Plan the turns`):'')+btn('controls','Controls'),true)
+ panel(tr`Course guide`,titleOf(app.course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?tr`Enter at A, ride towards C.`:app.course.mode===2?app.course.g.some(g=>g.alt)?tr`Two pairs of flags: jump either one.`:'':tr`${entryName(app.course,app.horse)}: canter stride ${stride.toFixed(2)} m. 1.80 m to land, 1.80 m to take off.`}</p></div><div>${entries}<details><summary>${tr`Rules`}</summary>${rules()}</details></div></div>`,(!d?btn('walk',tr`Walk the course`):'')+(!d&&app.course.mode!==2&&app.guideFrom==='brief'?btn('design',tr`Plan the turns`):'')+btn('controls','Controls'),true)
  ui.querySelector('details')!.ontoggle=reveal
  map(el('course') as HTMLCanvasElement,app.course,app.guideFrom==='pause'?app.run.s:undefined,d?moves.flatMap(m=>m.path):app.planned||suggested(app.course,app.wide),true,true)
 }
 export function design(){
  page('design','guide')
  const path=(app.planned||app.course.route).slice(),pace=canter(app.horse).toFixed(1)
- panel(tr`Plan the turns`,titleOf(app.course),`<div class="grid"><div class="card">${guideCanvas}</div><section><p>${tr`Drag the line sideways to widen or tighten a turn. The last metres in front of a fence stay straight. Guided aids and the marks follow your line.`}</p><label class="opt" for="designpace"><span>${tr`Speed`}</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"></label><p id="radius" class="coach"></p><p>${tr`The dashed circle is the tightest turn at this speed. Orange parts need more room or less pace.`}</p></section></div>`,primary('back',tr`Use this line`)+btn('redraw',tr`Reset`)+btn('walk',tr`Walk the course`),true,'')
+ panel(tr`Plan the turns`,titleOf(app.course),`<div class="grid"><div class="card">${guideCanvas}</div><section><p>${tr`Drag the line to widen or tighten a turn. The marks follow it.`}</p><label class="opt" for="designpace"><span>${tr`Speed`}</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"></label><p id="radius" class="coach"></p><p>${tr`The dashed circle is the tightest turn at this speed. Orange parts need more room or less pace.`}</p></section></div>`,primary('back',tr`Use this line`)+btn('redraw',tr`Reset`)+btn('walk',tr`Walk the course`),true,'')
  planner(app.course,path,app.horse,()=>app.planned=path)
 }
 let inspectionPose:Float32Array

@@ -38,7 +38,7 @@ const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt).length
 const listed=zones.map(([name,sites],z)=>({name,sites:sites.filter(i=>!zones.slice(0,z).some(q=>q[1].includes(i)))}))
 const press=(act:string,on:boolean,kind='')=>`<button${kind?` class="${kind}"`:''} data-act="${act}" aria-pressed="${on}">`
 function season(){
- if(app.wild>=0)return `<div class="cities">${trails.map((t,i)=>{const l=landOf(t)!,p=places[l.id];return `${press('land'+i,i===app.wild)}${teamFlag(p.flag)||'<span></span>'}<b>${l.name}</b><small>${l.city}</small><em>${thousands(t.len)} m</em></button>`}).join('')}</div>`
+ if(app.wild>=0)return `<div class="cities">${trails.map((t,i)=>{const l=landOf(t)!,p=places[l.id];return `${press('land'+i,i===app.wild)}${teamFlag(p.flag)||'<span></span>'}<b>${l.name}</b><em>${thousands(t.len)} m</em></button>`}).join('')}</div>`
  return `<div class="cities">${listed.map(z=>`<h4>${say(z.name)}</h4>${z.sites.map(i=>{const q=stops[i],p=placeAt(i);return `${press('city'+i,i===app.site)}${teamFlag(p.flag)||'<span></span>'}<b>${q.city}</b><small>${q.name}</small><em>${q.sand?tr`Sand`:tr`Grass`}</em></button>`}).join('')}`).join('')}</div>`
 }
 // The chosen place: its classes as rows, then horse, ground, hour and weather.
