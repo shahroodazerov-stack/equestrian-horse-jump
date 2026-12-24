@@ -30,7 +30,7 @@ export const ride={
  fold:.10,lean:.07,drop:.05, // his weight before the movement and behind it
  heavy:.017,dull:.9,   // on the forehand: a degree down, and how much harder the beats become
  pull:.05,arms:.4,     // he pulls: the arms draw the lens forward, so much of it all the time and the rest in the stride
- bank:.29,             // how much of the lean of the horse the horizon takes. A third is the most
+ bank:.27,             // how much of the lean of the horse the horizon takes. A third is the most
  heave:.016,           // seconds more that the eyes come up late at the take-off: together a hand's breadth
  spine:60,             // his spine gives: a third of a tenth of a second passes from the saddle to the eyes. Higher is stiffer
  knees:.105,bow:.012,  // the landing: down through the knees, and the head with it
