@@ -16,7 +16,7 @@ type Host={life():Career.Career,memory():Memory,page(name:string,back?:string):v
 const parted=(m:Memory)=>trades(m).filter(t=>t.what==='sold'||t.what==='retired'),key=(t:Trade)=>t.at+'/'+t.h
 export function albums(h:Host){
  const book=album(h),seen=new Set<string>();let year:Leaf[]=[],owed:Leaf[][]=[]
- const prints=()=>all(h.life()).filter(p=>urlOf(p))
+ const ofYear=(c:Career.Career)=>c.state!.seed+'/'+(c.season-1),prints=()=>all(h.life()).filter(p=>urlOf(p))
  const about=(season:number):Book=>{
   const c=h.life(),y=c.state!,q=rival(c)
   return {memory:h.memory(),name:y.name,season,nameOf:id=>K.nameOf(y,id),book:s=>y.books.find(b=>b.s===s),...(q?{rival:{name:q.name,you:q.you,they:q.they}}:{})}
@@ -30,19 +30,20 @@ export function albums(h:Host){
   // True where the book is shown now, and `then` comes when it is closed. It opens by
   // itself once, and again when somebody asks for it.
   year(then:()=>void,again=false):boolean{
-   const c=h.life(),season=c.season-1,id=c.state!.seed+'/'+season;if(seen.has(id)&&!again)return false
-   seen.add(id);year=yearLeaves(h.memory(),season,prints());if(!year.length)return false
+   const c=h.life(),season=c.season-1,id=ofYear(c);if(seen.has(id)&&!again)return false
+   seen.add(id);year=yearLeaves(h.memory(),season,prints())
+   if(!year.length){const l=owed;owed=[];if(l.length)part(l,season,then);return !!l.length}
    const o=about(season);book.open({leaves:year,book:o,file:tr`${o.name}, season ${season}`,then:()=>{const l=owed;owed=[];part(l,season,then)}});return true
   },
   // The new year begins: what lies on none of its pages leaves the drawer.
   over(){yearOver(h.life(),year.flatMap(d=>d.print?[d.print.id]:[]));year=[]},
   stock:()=>new Set(parted(h.memory()).map(key)),
   // The horses that left since then, one after the other, and then the page that was meant.
-  // Those that go in the winter wait until the book of the year is closed.
+  // One that has gone before the book of the year was opened waits until that is closed.
   left(before:Set<string>,then:()=>void){
    const c=h.life(),gone=parted(h.memory()).filter(t=>!before.has(key(t))).map(t=>farewell(h.memory(),t.h,prints())).filter(l=>l.length)
    if(!gone.length)return
-   if(c.state!.review)owed=gone;else if(!book.on)part(gone,c.season,then)
+   if(c.state!.review&&!seen.has(ofYear(c)))owed=gone;else if(!book.on)part(gone,c.season,then)
   }
  }
 }
