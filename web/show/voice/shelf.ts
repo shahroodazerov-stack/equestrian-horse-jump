@@ -1,8 +1,10 @@
 // The recorded sentences of the two at the microphone. tools/voice speaks them
 // before the game is built, one pack for each kind of line, and `index.json` says
 // where each one lies. What is not here stays a caption.
-import type {Voice} from '../commentary'
+import type {Voice as Commentator} from '../commentary'
 import {close,crumbs} from './pieces'
+// The two at the microphone, and the man who speaks over the loudspeakers.
+export type Voice=Commentator|'ring'
 export type Clip={pack:number,at:number,size:number,seconds:number}
 export type Placed={clip:Clip,at:number}
 // So much of the quiet between two clips goes, in seconds.
