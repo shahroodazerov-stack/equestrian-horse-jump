@@ -51,6 +51,9 @@ export function wordsOf(d:Leaf,o:Book):Words{
  if(d.print&&(d.trade||d.weeks||d.k==='cover'||d.k==='horse'))w.credit+=', '+places[d.print.place].city+(d.print.season===o.season?'':' '+tr`season ${d.print.season}`)
  // The rail that is told in large figures is not told twice.
  if(d.print&&d.k==='day'&&!(d.key==='cost'&&d.print.shot.kind==='rail'))w.fence=caption(d.print.shot)
+ // The drawer has one print of a horse and a show. If it is of another class than the page, it
+ // says so, or a clear jump would stand under a refusal without a word.
+ if(d.print&&w.fence&&c&&(d.print.cls!==c.cls||d.print.tall!==c.tall))w.credit+=', '+say(kinds[d.print.cls])+(place?.land?'':' '+K.metres(d.print.tall))
  switch(d.key){
   case 'cover':{
    const t=tally(m,{from:d.at,to:d.at+51}),names=t.horses.map(h=>m.horses[h].name)

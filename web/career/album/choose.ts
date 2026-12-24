@@ -67,10 +67,7 @@ function laid(leaves:Leaf[],prints:readonly Print[]):Leaf[]{
  // Two pages side by side are not taken from the same place, if there is another print.
  const beside=(d:Leaf,p:Print)=>{const i=leaves.indexOf(d);return p.shot.style&&[leaves[i-1],leaves[i+1]].some(q=>q?.print?.shot.style===p.shot.style)?-.9:0}
  const used=new Set<string>(),take=(d:Leaf,of:readonly Print[],n:(p:Print)=>number)=>{const p=best(of.filter(p=>!used.has(p.id)),p=>n(p)+beside(d,p));if(p){used.add(p.id);d.print=p}}
- // Where something went wrong only a print of that class will do: a clear jump over
- // another fence that weekend would show the opposite of what is written there.
- const there=(d:Leaf,p:Print)=>{const c=d.round??d.result;return !['cost','out','fell'].includes(d.key)||!c||p.cls===c.cls&&p.tall===c.tall}
- for(const d of leaves)if(d.place&&!d.trade)take(d,prints.filter(p=>p.at===d.at&&(d.h===undefined||p.h===d.h)&&there(d,p)),p=>fits(p,d))
+ for(const d of leaves)if(d.place&&!d.trade)take(d,prints.filter(p=>p.at===d.at&&(d.h===undefined||p.h===d.h)),p=>fits(p,d))
  // A horse that came or went is seen where it was at its best.
  for(const d of leaves)if((d.trade||d.key==='hurt')&&!d.print)take(d,prints.filter(p=>p.h===d.h),p=>(p.kept?3:0)+value(p.shot,p.pos)+(p.shot.kind==='rail'||p.shot.kind==='stop'?-4:0))
  return leaves
