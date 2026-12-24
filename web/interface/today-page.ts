@@ -34,7 +34,7 @@ export const todayField=()=>{const q=dayRidden();return q?{day:q.day,level:q.lev
 // The line for the first page and, in fewer words, for "Everything else".
 export function todayLine(brief=false):{act:string,name:string,fact:string}{
  const d=today(dayOf()),q=mine(d)
- return {act:'today',name:tr`Today`,fact:brief?q?.place?tr`${placeOf(d)}, ${ordinal(q.place)}`:tr`${placeOf(d)}, on ${name(d)}`:q?tr`${placeOf(d)}. ${q.place?ordinal(q.place):tr`Ridden`}`:lineOf(d,name(d))}
+ return {act:'today',name:tr`Class of the day`,fact:brief?q?.place?tr`${placeOf(d)}, ${ordinal(q.place)}`:tr`${placeOf(d)}, on ${name(d)}`:q?tr`${placeOf(d)}. ${q.place?ordinal(q.place):tr`Ridden`}`:lineOf(d,name(d))}
 }
 function enter(d:Day,c:Course){
  app.lessonAt=-1;app.round=undefined;app.course=c;app.horse=d.mount%3;app.briefFrom='today';app.rehearsal=false
@@ -85,7 +85,7 @@ export function showToday(){
  const facts=stat(tr`Efforts`,String(jumps.length))+stat(tr`Height`,tr`${Math.max(...jumps.map(g=>g.h)).toFixed(2)} m`)+(q?q.place?stat(tr`Your place`,tr`${ordinal(q.place)} of ${q.of}`):stat(tr`Today`,tr`Not finished`):stat(tr`Time allowed`,allowed(c)))
  const how=q?tr`Practice only.`:d.off?tr`One round and a jump-off.`:tr`One round.`
  // The month stands under the facts, on the same page.
- const narrow=matchMedia('(max-aspect-ratio:11/10)').matches,paper=sheet(d)
+ const narrow=matchMedia('(max-aspect-ratio:11/10),(max-height:560px)').matches,paper=sheet(d)
  panel(placeOf(d),titleOf(c),`<div class="stats">${facts}</div><p>${taskOf(d,name(d))} ${saidOf(d)}</p><p>${how}</p><p class="next">${tomorrow(then,name(then))}</p>${narrow?paper:''}`,
   btn('today-ride',q?tr`Practise`:tr`Ride`,'primary'),false,tr`Back`,String(d.site),'todaypage')
  if(!narrow)ui.querySelector('.todaypage')!.insertAdjacentHTML('beforeend',paper)

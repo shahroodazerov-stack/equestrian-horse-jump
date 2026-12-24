@@ -11,7 +11,7 @@ import {btn,panel,tabs,ui} from '../../ui'
 import {lookOf} from '../../wardrobe'
 import {on} from '../actions'
 import {page} from '../flow'
-import {ordinal,primary,stat,teamFlag,titleOf} from '../format'
+import {className,ordinal,primary,stat,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
 import {horseAt} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
@@ -33,13 +33,13 @@ function challengeBest(c:Course,mount:number,wet=''){
  const prefix=c.id+'m'+mount+wet+'-'
  return Math.min(...Object.entries(app.disk.best).filter(([k,v])=>k.startsWith(prefix)&&v>0&&v<10000).map(([,v])=>v))
 }
-const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt).length,tallest=(c:Course)=>Math.max(...c.g.filter(g=>g.k).map(g=>g.h)).toFixed(2)
+const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt).length
 // The season as a list, by parts of the world. A place that counts twice stands once.
 const listed=zones.map(([name,sites],z)=>({name,sites:sites.filter(i=>!zones.slice(0,z).some(q=>q[1].includes(i)))}))
 const press=(act:string,on:boolean,kind='')=>`<button${kind?` class="${kind}"`:''} data-act="${act}" aria-pressed="${on}">`
 function season(){
- if(app.wild>=0)return `<div class="cities">${trails.map((t,i)=>{const l=landOf(t)!,p=places[l.id];return `${press('land'+i,i===app.wild)}${teamFlag(p.flag)||'<span></span>'}<b>${l.name}</b><small>${l.city}</small><span>${fences(t)}</span><em>${thousands(t.len)} m</em></button>`}).join('')}</div>`
- return `<div class="cities">${listed.map(z=>`<h4>${say(z.name)}</h4>${z.sites.map(i=>{const q=stops[i],p=placeAt(i);return `${press('city'+i,i===app.site)}${teamFlag(p.flag)||'<span></span>'}<b>${q.city}</b><small>${q.name}</small><span>${q.sand?tr`Sand`:tr`Grass`}</span><em>${tallest(coursesAt(i)[0])}</em></button>`}).join('')}`).join('')}</div>`
+ if(app.wild>=0)return `<div class="cities">${trails.map((t,i)=>{const l=landOf(t)!,p=places[l.id];return `${press('land'+i,i===app.wild)}${teamFlag(p.flag)||'<span></span>'}<b>${l.name}</b><small>${l.city}</small><em>${thousands(t.len)} m</em></button>`}).join('')}</div>`
+ return `<div class="cities">${listed.map(z=>`<h4>${say(z.name)}</h4>${z.sites.map(i=>{const q=stops[i],p=placeAt(i);return `${press('city'+i,i===app.site)}${teamFlag(p.flag)||'<span></span>'}<b>${q.city}</b><small>${q.name}</small><em>${q.sand?tr`Sand`:tr`Grass`}</em></button>`}).join('')}`).join('')}</div>`
 }
 // The chosen place: its classes as rows, then horse, ground, hour and weather.
 function stop(){
@@ -53,7 +53,7 @@ function stop(){
  const q=stops[app.site],tracks=coursesAt(app.site),wet=wetKey(enter()),h=hours(app.site)
  const mark=(c:Course)=>{const t=challenge(c)?challengeBest(c,app.mount,wet):Infinity,place=app.disk.career?.places[c.id];return isFinite(t)?seconds(t):place?ordinal(place):''}
  return `<div><h3>${q.city}</h3><small>${q.name}</small></div>
- <div class="classes" role="group" aria-label="${tr`Class`}"><div class="head" aria-hidden="true"><span>${tr`Class`}</span><span>${tr`Efforts`}</span><span>${tr`Metres`}</span><span>${tr`Seconds`}</span><em>${tr`Best`}</em></div>${[0,2,1,3].map(i=>{const c=tracks[i];return `${press('class'+i,i===app.track)}<span><b>${titleOf(c)}</b></span><span>${fences(c)}</span><span>${Math.round(c.len)}</span><span>${Math.ceil(c.limit)}</span><em>${mark(c)}</em></button>`}).join('')}</div>
+ <div class="classes" role="group" aria-label="${tr`Class`}"><div class="head" aria-hidden="true"><span>${tr`Class`}</span><span>${tr`Efforts`}</span><span>${tr`Metres`}</span><span>${tr`Seconds`}</span><em>${tr`Best`}</em></div>${[0,2,1,3].map(i=>{const c=tracks[i];return `${press('class'+i,i===app.track)}<span><b>${className(i,c)}</b></span><span>${fences(c)}</span><span>${Math.round(c.len)}</span><span>${Math.ceil(c.limit)}</span><em>${mark(c)}</em></button>`}).join('')}</div>
  <div class="fit">${btn('stable',`${headOf(app.mount)}<b>${lookOf(app.mount).horse.name}</b>`,'mountchip')}${tabs([tr`Grass`,tr`Sand`],+app.sand,'footing')}${h.length>1?tabs(h.map(k=>({day:tr`Day`,evening:tr`Evening`,night:tr`Floodlights`})[k]),h.indexOf(light()),'lights'):''}${weather(fair())}</div>${primary('enterGP','Enter')}`
 }
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)

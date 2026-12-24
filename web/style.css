@@ -186,8 +186,8 @@ details p{margin-bottom:.6em}
 .cities{position:relative;flex:1;min-height:0;overflow:auto;margin-left:calc(-1*var(--in));padding-left:0;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;touch-action:pan-y}
 .cities h4{padding:.9rem var(--in) .2rem;color:var(--soft);font-weight:560;font-stretch:100%;font-size:.94rem}
 .cities h4:first-child{padding-top:0}
-.cities button{position:relative;display:grid;grid-template-columns:1.5rem minmax(0,1fr) minmax(0,1.35fr) 2.7rem 2.4rem;align-items:center;gap:0 .65rem;width:100%;height:1.72rem;padding:0 .9rem 0 var(--in);white-space:nowrap}
-.cities button[data-act^=land]{grid-template-columns:1.5rem minmax(0,1.3fr) minmax(0,1fr) 2rem 3.6rem}
+.cities button{position:relative;display:grid;grid-template-columns:1.5rem 6.2rem minmax(0,1fr) 2.7rem;align-items:center;gap:0 .65rem;width:100%;height:1.72rem;padding:0 .9rem 0 var(--in);white-space:nowrap}
+.cities button[data-act^=land]{grid-template-columns:1.5rem minmax(0,1.9fr) minmax(0,1fr) 3.4rem}
 .cities button:before{content:'';position:absolute;inset:auto var(--in) 0;border-bottom:1px solid var(--line)}
 .cities button[aria-pressed=true]:before{border-bottom:.14rem solid var(--white)}
 .cities img{width:1.5rem;height:1rem;object-fit:cover}
