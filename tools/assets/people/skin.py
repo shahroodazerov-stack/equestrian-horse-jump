@@ -244,9 +244,10 @@ def maps(part, parts, name, fit, data, out, brow=None):
     # hair is drawn into it once more as a soft stroke.
     if brow is not None:
         a_, b_ = brow[:, :3] * 1000, brow[:, 3:] * 1000; a_ = 1.5 * a_ - .5 * b_; t_ = np.linspace(0, 1, 40)[:, None, None]; dots = (a_ + (b_ - a_) * t_); w = (P[..., 1] > 0) & (P[..., 1] < 62) & (side < 78) & on
+        to = P[w]; dots = to[cKDTree(to).query(dots.reshape(-1, 3), workers=2)[1]].reshape(dots.shape)      # the hairs hover over the skin: down onto it
         few = dots[::6].reshape(-1, 3); t = cKDTree(few); dens = lambda q: np.exp(-(t.query(q, k=48, distance_upper_bound=4.)[0] / 1.25) ** 2).sum(1); ref = np.percentile(dens(few), 70); thick_ = np.zeros(on.shape); thick_[w] = np.clip(dens(P[w]) / ref, 0, 1.15)
         d = np.full(on.shape, 99.); d[w] = cKDTree(dots.reshape(-1, 3)).query(P[w])[0]; stroke = np.exp(-(d / .15) ** 2)
-        ground = blur(thick_, 1.5) ** 1.5; cover_ = life.get('brows', 1.8) * (.50 * ground + .42 * stroke * np.clip(1.6 * thick_, 0, 1)); zone = smooth(P[..., 1], 0, 5) * smooth(P[..., 1], 62, 55) * (side < 78)
+        ground = blur(thick_, 1.5) ** 1.5; cover_ = life.get('brows', 1.8) * (.36 * ground + .34 * stroke * np.clip(1.6 * thick_, 0, 1)); zone = smooth(P[..., 1], 0, 5) * smooth(P[..., 1], 62, 55) * (side < 78)
         # The shader takes brown beyond a half up here for hair. Whatever is none stays below.
         brown = np.where(zone > 0, np.minimum(brown, .46), brown) + cover_ * zone
     else: ground = np.zeros(on.shape)
@@ -287,6 +288,11 @@ def maps(part, parts, name, fit, data, out, brow=None):
     print('slope', np.percentile(abs(across[on]), [50, 90, 99]).round(3), 'height', np.percentile(h[on], [1, 50, 99]).round(3))
     hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12 * smooth(P[..., 1], low - 12, low + 6)
 
+    to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
+    scale = lambda a, k: fill(.5 + a * k); os.makedirs(out, exist_ok=True)
+    Image.fromarray(to8(scale(brown + np.minimum((hollow - .2) * .42 * (1 - red_lip), np.where((P[..., 1] > 0) & (P[..., 1] < 62), np.maximum(.48 - brown, 0), 9.)), .22), scale(blood + (hollow - .2) * .16, .22), fill(red_lip * .9))).save(f'{out}/{name}.webp', quality=92, method=6)
+    if os.environ.get('PIGMENT'): return                                 # a try of the colours alone takes a third of the time
+
     # Shade ----------------------------------------------------------------
     Q = Sheet(at, f, 4); p, nrm = Q.bake(part['p']), Q.bake(part['n']); nrm /= np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-9); import trimesh
     from trimesh.ray.ray_pyembree import RayMeshIntersector
@@ -311,10 +317,6 @@ def maps(part, parts, name, fit, data, out, brow=None):
     # The rims of the lids are always wet.
     oil = np.maximum(oil, np.exp(-(L / 1.0) ** 2))
 
-    to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
-    scale = lambda a, k: fill(.5 + a * k)
-    os.makedirs(out, exist_ok=True)
-    Image.fromarray(to8(scale(brown + np.minimum((hollow - .2) * .42 * (1 - red_lip), np.where((P[..., 1] > 0) & (P[..., 1] < 62), np.maximum(.48 - brown, 0), 9.)), .22), scale(blood + (hollow - .2) * .16, .22), fill(red_lip * .9))).save(f'{out}/{name}.webp', quality=92, method=6)
     Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=82, method=6)
     Image.fromarray(to8(grow(open_), grow(np.clip(thin * 1.25, 0, 1)), less(oil))).save(f'{out}/{name}-shade.webp', quality=88, method=6)
     Image.fromarray(to8(sun)[..., 0]).save(f'{out}/{name}-sun.webp', quality=86, method=6)

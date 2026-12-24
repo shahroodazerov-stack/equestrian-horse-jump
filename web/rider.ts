@@ -145,7 +145,7 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
   float hem=smoothstep(.0007+fwidth(edge),.0,abs(edge-.0060))*min(1.,.0010/max(fwidth(edge),1e-5))*step(.0001,trim.r);
   float broad=nn(q*vec3(26.,17.,26.))-.5;
   // Cloth sinks towards a seam on both sides. That is what one sees of it from ten metres.
-  vec2 fold=arm<.02?creased(q,1.):vec2(0.);float sunk=${plain?'0.':'(arm<.03?exp(-seam*seam/.000050):0.)'};
+  vec2 fold=arm<.02?creased(q,1.):vec2(0.);float sunk=${plain?'0.':'(exp(-seam*seam/.000050)*(1.-smoothstep(.006,.028,arm)))'};
   if(arm>.02){
    // Round the crook of the elbow the sleeve lies in rings: close and deep inside, wide and shallow
    // over the point. Longer pulls run from there to the armpit and down the forearm.
@@ -162,11 +162,13 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
    fold+=vec2(.0050*f*at_+.0014*g_*draw_,.62*(1.-f)*at_+.20*(1.-g_)*draw_);
    rub_=smoothstep(.095,.14,az)*smoothstep(.10,.18,q.y)*(1.-smoothstep(.30,.38,q.y));
   }
+  // Trunk and sleeve have folds of their own. Each runs out before the seam between them.
+  fold*=arm>.02?smoothstep(.02,.055,arm):1.-smoothstep(-.02,.019,arm);
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.50*line_)*(1.-.22*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);
-  relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*step(arm,.03);
+  relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*(1.-smoothstep(.0,.029,arm));
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
   if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
@@ -314,7 +316,7 @@ const studs:Record<string,[number,number,number,number,number]>={silver:[.56,.55
 function hardware(xc:boolean,buttons:string){
  const palette=pal.map((p,i)=>i===3&&studs[buttons]||p)
  return stuff({rough:.4,key:String(xc)},{pal:{value:palette.map(p=>new T.Vector4(p[0],p[1],p[2],p[3]))},metal:{value:palette.map(p=>p[4])}},'uniform vec4 pal[9];uniform float metal[9];int pick_;',
-  'pick_=int(trim.a*16.);'+(xc?'if(pick_==3||pick_==2)discard;':'')+`diffuseColor.rgb=pal[pick_].rgb;
+  'pick_=int(trim.a*16.);'+(xc?'if(pick_==3||pick_==2||pick_>6&&body.y>.045)discard;':'')+`diffuseColor.rgb=pal[pick_].rgb;
   // Buttons: four holes with thread in them, or a rim and a horseshoe struck in metal.
   // The intake in front: bars of a fine grille over a dark hollow.
   if(pick_==7){vec2 g_=vec2(at.x+at.y*.577,at.y*1.155)/.0021,f_=abs(fract(g_)-.5);float p_=fwidth(g_.y),bar=smoothstep(.30-p_*.5,.36+p_,max(f_.x,f_.y));diffuseColor.rgb=mix(vec3(.0016),vec3(.032,.032,.034),mix(bar,.40,smoothstep(.4,1.3,p_)));}
@@ -345,7 +347,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState(),felt=still()
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:which===1?1:0,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:which===1?1:0,drawn:low,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
   strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt),
   hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
   locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss})
@@ -381,8 +383,8 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
   const sh=g('shoulder'),el=g('elbow'),wr=g('wrist'),hp=g('hip_'),kn=g('knee'),an=g('ankle')
   const na=new T.Vector3().crossVectors(el.clone().sub(sh),wr.clone().sub(sh)),nl=new T.Vector3().crossVectors(kn.clone().sub(hp),an.clone().sub(hp))
   if(nl.z<0)nl.negate()
-  // The rein ends inside the fist, on its way in between ring and little finger.
-  const hand=placed(g('gap').add(V([-.012,.005,0])),0,-.073*k,fit.pitch).invert()
+  // The rein of the bridle ends between ring and little finger, where the piece begins that the glove holds.
+  const hand=placed(g('gap').add(V([.003,.0,0])),0,-.073*k,fit.pitch).invert()
   return {k,S,sh,el,wr,hp,kn,an,hand,wristAt:wr.clone().applyMatrix4(hand),turn:na.clone(),
    arm:basis(sh,el.clone().sub(sh),na).invert(),fore:basis(el,wr.clone().sub(el),na).invert(),
    thigh:basis(hp,kn.clone().sub(hp),nl).invert(),shin:basis(kn,an.clone().sub(kn),nl).invert(),
