@@ -15,7 +15,8 @@ import {forest,loadTrees} from '../forest'
 import {loadNear} from '../near-trees'
 import {loadWilds} from '../flora'
 import {loadPonies,ponies} from '../ponies'
-import {backdrop,field,type Outside} from '../yard/barn/meadow-set'
+import {backdrop,type Outside} from '../yard/barn/meadow-set'
+import {field} from '../yard/barn/meadow-plan'
 import {furniture} from '../yard/barn/meadow-fence'
 import {herbs} from '../yard/barn/meadow-herbs'
 import {mist} from '../yard/barn/meadow-mist'
@@ -23,11 +24,11 @@ import {loadWood,wood} from './wood'
 import {beyond,levelled,worn} from './plan'
 const {hypot,min,max,sin,cos,exp}=Math
 
-// Old trees that nobody planted in a row. Asked for late: the field and the ring at home
-// know each other, and whoever loads the field first has none of its trees yet.
+// Old trees that nobody planted in a row. Counted when somebody asks: this file and the
+// field of the yard need each other, and whichever is read first has nothing of the other yet.
 type Tree={name:string,x:number,z:number,h:number,w:number,yaw:number}
-let stood:readonly Tree[]|undefined
-const trees=()=>stood??=[
+let old:readonly Tree[]|undefined
+export const trees=():readonly Tree[]=>old??=[
  ...field.trees.map(t=>({...t,z:t.z+beyond})),
  {name:'oak1+',x:-74.5,z:12,h:16.5,w:8,yaw:2.2},{name:'oak0+',x:-71,z:-24,h:13.5,w:7,yaw:5.1},{name:'oak2+',x:-52.5,z:-41,h:11.6,w:5.8,yaw:.8},
  {name:'oak0+',x:62,z:-47,h:14,w:7.2,yaw:3.3},{name:'oak2+',x:71,z:22,h:12.8,w:6.6,yaw:4.6},{name:'oak1+',x:22,z:84,h:15.2,w:7.6,yaw:1.4},{name:'oak2+',x:-68,z:62,h:13,w:6.4,yaw:.3},{name:'oak0+',x:58,z:76,h:12.2,w:6,yaw:2.7}

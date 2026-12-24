@@ -27,11 +27,10 @@ import {coldOf,kindOf,type Kind} from './outdoors'
 import {herbs} from './meadow-herbs'
 import {mist} from './meadow-mist'
 import {furniture} from './meadow-fence'
+import {field} from './meadow-plan'
+export {field}
 
 const {PI,sin,cos,atan2,asin,hypot,abs,min,max,exp}=Math,rad=PI/180
-// Where the fence runs, in metres. The open side of the landscape lies towards
-// -z, the wood to the left and behind, the hill to the right in front.
-export const field={x0:-34,x1:34,z0:-60,z1:20,gate:9,trough:[-11.5,18.4],trees:[{name:'oak0+',x:-24,z:-25,h:14.5,w:7.6,yaw:.6},{name:'oak2+',x:31.5,z:-47,h:12.2,w:6.4,yaw:2.1},{name:'oak1+',x:-39,z:3,h:15.5,w:7,yaw:4.0},{name:'oak2+',x:-12,z:-72,h:12,w:6.5,yaw:1}]} as const
 const tall={blade:.225,far:700}
 
 // --- The light of an hour ------------------------------------------------------------

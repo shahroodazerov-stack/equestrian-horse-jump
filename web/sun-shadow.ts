@@ -12,7 +12,7 @@ export function shareSun(){
  const lights=T.ShaderChunk.lights_pars_begin,known='getDirectionalLightInfo(',begin=lights.indexOf(known),close=lights.indexOf('#endif',begin)
  if(begin<0||close<0)throw Error('Unexpected light declarations')
  T.ShaderChunk.lights_pars_begin=lights.slice(0,close)+cloudShader+lights.slice(close)
- T.ShaderChunk.shadowmap_pars_fragment+=highShader
+ T.ShaderChunk.shadowmap_pars_fragment=softly(T.ShaderChunk.shadowmap_pars_fragment)+highShader
  const chunk=T.ShaderChunk.lights_fragment_begin
  const at=chunk.lastIndexOf('RE_Direct( directLight'),end=chunk.indexOf(';',at)+1
  const loop=chunk.indexOf('directionalLight = directionalLights[ i ]')
@@ -48,6 +48,41 @@ const highShader=`
  }
  #endif
 `
+
+// three.js 180 does not read the radius of a shadow with its PCFSoft filter, so every
+// shadow had the same hard edge, that of a sun behind cloud and that of a row of lamps
+// too. A light with a radius from softFrom on has a real width: the edge is sharp at the
+// hoof and wide under the belly. `spread` is how many metres the edge grows for each
+// metre between the thing and the ground: .35 behind high cloud, .5 under a long truss.
+export const softFrom=32
+export const softRadius=(spread:number,c:{left:number,right:number,near:number,far:number})=>softFrom+Math.min(2.1,Math.max(.02,spread*(c.far-c.near)/(c.right-c.left)))
+const filterHead='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
+function softly(chunk:string){
+ const at=chunk.indexOf(filterHead);if(at<0)throw Error('Unexpected shadow filter')
+ return chunk.slice(0,at)+`
+ float softShade(sampler2D map,vec2 size,float lamp,vec3 at){
+  float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
+  // The ground itself rises towards the lamp by up to .45 of the way.
+  for(int i=0;i<16;i++){
+   float r=(float(i)+.5)/16.*lamp*.034,a=float(i)*2.39996+turn,z=unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a))));
+   if(z<at.z-r*.45){near_+=z;hits+=1.;}
+  }
+  if(hits<.5)return 1.;
+  float wide=clamp((at.z-near_/hits)*lamp,1.4/size.x,lamp*.034),lit=0.;
+  for(int i=0;i<28;i++){
+   float r=sqrt((float(i)+.5)/28.)*wide,a=float(i)*2.39996+turn;
+   lit+=step(at.z-r*.45,unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a)))));
+  }
+  return lit/28.;
+ }
+ `+filterHead+`
+  if(shadowRadius>=${softFrom}.&&shadowRadius<${softFrom+3}.){
+   vec3 in_=shadowCoord.xyz/shadowCoord.w;in_.z+=shadowBias;
+   if(any(lessThan(in_.xy,vec2(0.)))||any(greaterThan(in_,vec3(1.))))return 1.;
+   return mix(1.,softShade(shadowMap,shadowMapSize,shadowRadius-${softFrom}.,in_),shadowIntensity);
+  }
+ `+chunk.slice(at+filterHead.length)
+}
 
 // Where light only grazes a rounded body, texels of the map cut the edge of
 // the shade into teeth. Read the map from further off the skin there.
@@ -138,11 +173,10 @@ export const paneFrom=64
 export const openings={wide:1.7,gap:1.5,below:.30,above:.62,soft:.045}
 export const paneRadius=(lamp:number,share=0)=>paneFrom+Math.min(.95,lamp)+Math.round(32*share)
 export function windowShade(low:boolean,half:readonly [number,number]=[2.3,2.4]){
- // What the ride adds to the same chunk goes in first. Added while the pane is in,
- // it was taken out together with the pane, and no ride after the barn had a ground.
+ // First, or the way back would take the soft shadows of the rings away for good.
  shareSun()
  const search=low?8:16,taps=low?14:36
- const chunk=T.ShaderChunk.shadowmap_pars_fragment,head='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
+ const chunk=T.ShaderChunk.shadowmap_pars_fragment,head=filterHead
  const at=chunk.indexOf(head)
  if(at<0)throw Error('Unexpected shadow filter')
  T.ShaderChunk.shadowmap_pars_fragment=chunk.slice(0,at)+`

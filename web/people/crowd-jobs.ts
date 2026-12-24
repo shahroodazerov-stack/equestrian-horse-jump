@@ -100,7 +100,7 @@ export function trade(poses:string[]){
   // Between two jumps people shift their weight. In the approach nobody does.
   const u=now/(13+8*h[4])+h[5]*9,k=floor(u),turn=(q:number)=>{const x=sin(q*12.9898+g.phase*78.233)*43758.5453;return x-floor(x)},f=ease((u-k)*(13+8*h[4])/1.4),alt=job==='crew'?0:.0+(turn(k-1)<.42?1-f:0)+(turn(k)<.42?f:0)
   if(job==='groom')over(o,N.watched,min(1,alt+.9*ease((m.hush-.55)/.3)))
-  else if(job==='builder')over(o,N.watched,alt*.95);else if(job==='trainer'||job==='vet'&&g.has!=='case')over(o,N.sfold,alt);else if(job==='hand')over(o,N.sfold,alt)
+  else if(job==='builder')over(o,N.watched,alt*.95);else if(job==='vet'&&g.has!=='case'||job==='trainer')over(o,N.sfold,alt);else if(job==='hand')over(o,N.sfold,alt)
   if(job==='groom'){
    // Rides every stride along, and holds the breath with the horse in the air.
    o.lean=-.045*m.hush-.05*m.breath;o.lift=.7*m.breath
