@@ -1,5 +1,5 @@
 // Where each camera stands and what it looks at.
-import type * as T from 'three'
+import * as T from 'three'
 import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {crane} from '../crane'
@@ -8,7 +8,7 @@ import {stand,standLens} from '../grandstand'
 import {clip,V} from '../mesh'
 import type {pair} from '../pair'
 import {boom,lensHeight,portraitAngle,portraitFocus,waterLift} from '../portrait-lens'
-import {chaseFrame,pursuit} from '../pursuit'
+import {chaseFrame,pursuit,Spring} from '../pursuit'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
 import {afterFall,type Fallen} from './fallen'
@@ -25,6 +25,7 @@ export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolea
 const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
  const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage()
+ const poll=new T.Vector3(),clear=new Spring()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
@@ -64,6 +65,13 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // How near the next fence is: he looks up and the rail stands between the ears.
     // On the way down he lowers his eyes again, all of it before he lands.
     const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=sit(actor.face.position,{s,turn,gaze:look.head,near:s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q),down:touchdown,arc:s[19],shake:optics.shake,speed:optics.speed,comfort,cut,knocks})
+    // When he refuses the neck comes up into the face of the rider, who goes past it. A lens in
+    // his place would look through the horse from inside. So it stops an arm's length before the poll.
+    if(actor.head){
+     poll.set(1.08,1.969,0).applyMatrix4(actor.head.matrix)
+     const lack=clear.track(rises((comfort?seat.calm.neck:seat.neck)-Math.hypot(e.forward-poll.x,e.up-poll.y,e.side-poll.z),.12),cut||step<0||step>.55?0:step,comfort?10:36)
+     e.forward-=lack;e.side+=.35*lack*Math.tanh(actor.face.position.z/.1)
+    }
     pos=pt(e.forward,e.up,e.side)
     target=pt(e.forward+10*cos(e.look),e.up-10*Math.tan(e.down),e.side+10*sin(e.look))
     fov=comfort?68:seat.lens+e.wide;near=e.near;own={...steadyLens,roll:e.roll}

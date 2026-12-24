@@ -44,7 +44,8 @@ export async function open(canvas:HTMLCanvasElement){
   const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:schooling
   const run=played?.run??(runs[(country?site+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low].join()+run.rec.version
   if(next!==key){
-   let place:Course=country?course:visit(course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=country?course:visit(schooling,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)
    const preset=o.low?presets.performance:presets.cinematic

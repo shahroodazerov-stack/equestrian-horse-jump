@@ -20,8 +20,9 @@ export const seat={
  reach:.8,         // radians he looks further down for each metre that he is lifted over his hands, or they would leave the picture
  lids:12,          // how quickly his eyes go up to a fence and come back when there is none any more, as at a halt
  after:18,         // how quickly that follows, in parts of the rest a second
+ neck:.74,         // metres it keeps from the poll of the horse, whatever the horse does with his head
  steady:.12,       // how much of the nod of the horse the eyes let through
- calm:{forward:.26,up:2.29,near:.27} // with reduced motion, where the lens keeps its old place in front of the face
+ calm:{forward:.26,up:2.29,near:.27,neck:.62,soft:22} // with reduced motion, where the lens keeps its old place in front of the face
 }
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
@@ -48,15 +49,16 @@ export function saddle(){
  const high_=new Spring(),far_=new Spring(),near_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),gaze_=smoothly(['over'] as const),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o,h=s[17]
-  if(comfort)return {forward:seat.calm.forward,side:0,up:seat.calm.up+.85*h,down:Math.atan(1.02/11.74+.25*h/11.74),look:0,near:seat.calm.near,roll:0,wide:0}
-  const t=s[0]/120,k=strength(o.shake),much=Math.min(1,k)
+  const t=s[0]/120,step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
+  // Where he lands the height of the horse falls by six centimetres in one tick.
+  if(comfort){const body=high_.track(h,dt,seat.calm.soft);return {forward:seat.calm.forward,side:0,up:seat.calm.up+.85*body,down:Math.atan(1.02/11.74+.25*body/11.74),look:0,near:seat.calm.near,roll:0,wide:0}}
+  const k=strength(o.shake),much=Math.min(1,k)
   const g=soft(t,cut,{ground:[s[19]<0?1:0,11],pace:[fast(s[4]),2.6],lean:[balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll,6],
    weight:[s[told.weight]??0,9],heavy:[s[told.forehand]??0,3],pull:[s[told.against]??0,5],flow:[s[told.flow]??0,1]})
   const b=beat(s,cut,g.flow,g.heavy*ride.dull),hard=k*g.ground
   // The pose carries the face through every stride and every jump. The setting takes the stride
   // out of it. What keeps the lens out of the neck when he folds stays.
   const own=g.ground*(.25+.75*much)+(1-g.ground)*(.6+.4*much)
-  const step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
   // Going down he comes along, or his hands would drop out of the picture.
   const body=high_.track(.97*h+.16*Math.tanh(own*1.05*(eye.y-h-2.431)/.16),dt,ride.spine)+(.25+.5*(high_.v-Math.hypot(high_.v,.5)))*1.3/ride.spine
   const on=far_.track(own*seat.follow*(eye.x-.222),dt,ride.spine),far=on<0?seat.back:seat.ahead
