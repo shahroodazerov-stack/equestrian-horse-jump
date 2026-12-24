@@ -454,6 +454,7 @@ const shutterShader=`
  uniform sampler2D src;
  uniform vec2 pixel;
  uniform vec3 travel;
+ uniform float longest;
  ${unproject}
  vec2 sweep(vec2 uv){
   vec3 q=positionAt(uv)+travel;
@@ -461,7 +462,7 @@ const shutterShader=`
   if(clip.w<.05)return vec2(0.);
   vec2 d=(uv-(clip.xy/clip.w*.5+.5))/pixel;
   float l=length(d);
-  return d*min(1.,LONGEST/max(l,.001));
+  return d*min(1.,longest/max(l,.001));
  }
  // The share of a pixel that the pair covers.
  float cover(float a){return clamp(2.-2.*a,0.,1.);}
@@ -475,8 +476,8 @@ const shutterShader=`
   float phase=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
   vec3 sum=c.rgb*(1.05-keep);
   float total=1.05-keep;
-  for(int i=0;i<10;i++){
-   vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/10.-.5);
+  for(int i=0;i<14;i++){
+   vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/14.-.5);
    if(any(lessThan(to,vec2(0.)))||any(greaterThan(to,vec2(1.))))continue;
    vec4 s=texture2D(src,to);
    float w=1.-cover(s.a);w*=w;
@@ -698,11 +699,11 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value},rainbow:{value:0}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
- const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
+ const shutter=make(shutterShader,{travel:{value:travel},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
@@ -793,6 +794,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     }
     const mist=world.userData.lowMist as LowMist|undefined
     if(mist){u.lowMist.value.copy(mist.low);u.mistAir.value.copy(mist.air);u.mistKey.value.copy(mist.key);u.mistSun.value.copy(mist.sun)}else u.lowMist.value.setScalar(0)
+    u.rainbow.value=mist?.bow??0
     // Beams of sunlight, only while the lens looks towards the sun.
     const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
     u.beamKey.value.setScalar(0)
@@ -809,6 +811,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     const to=next();run(combine,to);image=to
    }
    lens.widest.value=height*.017
+   // The longest line a point draws, as a part of the picture and not in pixels.
+   shutter.uniforms.longest.value=height*.05
    lens.focus.value=Math.max(.3,shot.focus)
    lens.strength.value=.25*shot.aperture*height*projection.elements[5]
    if(halve&&bokeh&&refocus&&shot.aperture>0&&!shot.overlay&&lens.strength.value/lens.focus.value>.5){
