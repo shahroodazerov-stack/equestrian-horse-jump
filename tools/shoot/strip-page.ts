@@ -6,6 +6,7 @@ import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {loadCore,newest} from '../../web/riding-core'
 import {travel} from '../../web/travel'
+import {open as shutters} from '../../web/lens'
 import {nearSettled} from '../../web/near-trees'
 import {visit,tracks,stops} from '../../content/circuit'
 import {schooling as source,type Course} from '../../content/courses'
@@ -17,8 +18,9 @@ import {Rider,skills} from '../riding/players'
 import {presets} from '../../web/view/presets'
 // from: a tick, or near=[jump, metres]. every: ticks between two pictures of the
 // sheet, step: ticks between two drawn frames. lead: frames drawn before the first.
+// open: the shutter behind the horse and in the saddle, 200 for 1/200 s.
 // rider: who rides, a name from tools/riding/players.ts.
-export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,rider?:keyof typeof skills}
+export type Reel={site:number,cam:number,from?:number,near?:number[],n?:number,every?:number,step?:number,lead?:number,cols?:number,wide?:number,mount?:number,calm?:boolean,weather?:number[],evening?:boolean,night?:boolean,dist?:number,fov?:number,shake?:number,low?:boolean,note?:string,open?:number,rider?:keyof typeof skills}
 export async function open(canvas:HTMLCanvasElement){
  const {view}=await studio(canvas),schooling=tracks.find(t=>t.id===source.id)!,runs:Record<string,Run>={}
  const ride=async(c:Course,mount:number,who:keyof typeof skills)=>{
@@ -34,6 +36,7 @@ export async function open(canvas:HTMLCanvasElement){
   return new Run(wasm,c,mount%3,d.help,0,3,d)
  }
  let key=''
+ const usual=shutters.ride
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
   const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,course=country?trails[site-200]:schooling
@@ -46,7 +49,7 @@ export async function open(canvas:HTMLCanvasElement){
    view.prepare(place,mount%3,!!o.low,!o.low,false,preset);key=next
    const own=(view.actor as any).way;if(own)own.ride=run.rec
   }
-  view.resize(1);view.optics.still=false;view.optics.shake=o.shake??.6
+  view.resize(1);view.optics.still=false;shutters.ride=o.open?1/o.open:usual;view.optics.shake=o.shake??.6
   let from=o.from??0
   if(o.near){const g=run.course.g[o.near[0]];run.seek(0);while((g.p[0]-run.s[1])**2+(g.p[1]-run.s[2])**2>o.near[1]**2&&run.s[0]<run.rec.ticks-20)run.seek(run.s[0]+4);from=run.s[0]}
   view.reset();view.land.clear();run.seek(Math.max(0,from-before*step));run.restoreFooting(view.land.footing!.stepAt)

@@ -10,7 +10,8 @@ import {daylight} from './daylight'
 import {exposeUnlit} from './daylit'
 import {deposit} from './deposit'
 import {groundDetail} from './ground-scan'
-import {pupil,shutterOpen} from './lens'
+import {pupil} from './lens'
+import {shutter} from './view/shutter'
 import {onlySeen} from './in-sight'
 import {economy,thrifty} from './lite'
 import {soakPair} from './light/soak'
@@ -65,7 +66,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let mark:ReturnType<typeof spot>|undefined
  let sight:ReturnType<typeof onlySeen>|undefined
  let scale=1
- const crew=cameraman(camera,()=>optics)
+ const crew=cameraman(camera,()=>optics),sweep=shutter()
  const resize=(s=scale)=>{
   const w=Math.round(innerWidth*s),h=Math.round(innerHeight*s)
   scale=s
@@ -181,7 +182,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,...sweep(camera,home?-1:cam,s,!!course.night,cut,comfort?0:optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()

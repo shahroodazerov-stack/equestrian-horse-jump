@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {lands,trails,jumpName,riverOf} from '../content/country'
-import {terrain} from '../content/courses'
+import {groundAt} from '../content/courses'
 import {biomes} from '../web/wild-lands'
 import {relief} from '../web/wild-relief'
 import {resting} from '../web/flush'
@@ -22,10 +22,10 @@ for(const c of trails){
  fences+=jumps.length
  // The picture and the ride share one ground along the whole track.
  const r=relief(c)!,{f,r:river}=riverOf(c)!
- for(let i=0;i<c.route.length;i+=7){const [x,v]=c.route[i],gap=Math.abs(r.height(x,v)-terrain(x,v)),[s,t]=f.local(x,v);if(l.strand===undefined&&Math.abs(t-river.centre(s))<river.wide(s)+12)continue;assert.ok(gap<.09,`${l.id}: ground off by ${gap.toFixed(3)} m at ${i}`)}
+ for(let i=0;i<c.route.length;i+=7){const [x,v]=c.route[i],gap=Math.abs(r.height(x,v)-groundAt(c,x,v)),[s,t]=f.local(x,v);if(l.strand===undefined&&Math.abs(t-river.centre(s))<river.wide(s)+12)continue;assert.ok(gap<.09,`${l.id}: ground off by ${gap.toFixed(3)} m at ${i}`)}
  // So do the places where the pair waits before the start and pulls up after the finish.
- {const R=c.route,n=R.length-1;for(const [p,q] of [[R[0],R[8]],[R[n],R[n-8]]])for(let d=2;d<=28;d+=2){const k=d/Math.hypot(p[0]-q[0],p[1]-q[1]),x=p[0]+(p[0]-q[0])*k,v=p[1]+(p[1]-q[1])*k,gap=Math.abs(r.height(x,v)-terrain(x,v));assert.ok(gap<.09,`${l.id}: ground off by ${gap.toFixed(2)} m, ${d} m outside the track`)}
-  const gap=Math.abs(r.height(...c.spawn)-terrain(...c.spawn));assert.ok(gap<.09,`${l.id}: the pair waits ${gap.toFixed(2)} m in the ground`)}
+ {const R=c.route,n=R.length-1;for(const [p,q] of [[R[0],R[8]],[R[n],R[n-8]]])for(let d=2;d<=28;d+=2){const k=d/Math.hypot(p[0]-q[0],p[1]-q[1]),x=p[0]+(p[0]-q[0])*k,v=p[1]+(p[1]-q[1])*k,gap=Math.abs(r.height(x,v)-groundAt(c,x,v));assert.ok(gap<.09,`${l.id}: ground off by ${gap.toFixed(2)} m, ${d} m outside the track`)}
+  const gap=Math.abs(r.height(...c.spawn)-groundAt(c,...c.spawn));assert.ok(gap<.09,`${l.id}: the pair waits ${gap.toFixed(2)} m in the ground`)}
  // Every flock waits clear of the fences and leaves when the horse comes.
  const root=new T.Group(),step=resting(root,r,{value:0},false,[]),flocks=root.userData.flocks as {x:number,v:number,alarm:number,left:number,n:number}[]
  assert.ok(flocks.length>=5,l.id+' has '+flocks.length+' flocks')

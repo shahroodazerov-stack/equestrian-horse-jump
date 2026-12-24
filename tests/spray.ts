@@ -1,3 +1,4 @@
+import {harrow} from '../web/harrow'
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
 import {sandSpray} from '../web/spray'
@@ -70,7 +71,7 @@ for(const site of [5,7]){
  const sand=sandSpray(site,false)
  const mark=sample(true,8)
  sand.strike(mark)
- const damp=site===5?.62:.23,dry=1-damp
+ const damp=harrow(site).damp,dry=1-damp
  // Fixed random stream of this impact. Verify a particular particle,
  // including its release delay, instead of comparing different clumps.
  const vy=.22+(.16+.79*.9049083017744124**1.5)*(1.84+.51*dry)

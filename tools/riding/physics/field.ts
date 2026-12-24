@@ -28,8 +28,8 @@ export const skills:Record<string,Skill>={
  near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.03,forget:.005,sets:1,eye:true,asks:true,body:{beat:.012,fold:.015}}
 }
 // The pace at which a fence of this kind is jumped, metres a second. Brush is
-// galloped, timber wants a shorter stride, banks and ditches a canter with power.
-const pace=[8.6,8,6.8,8.1,7.6,8.7,8.1]
+// galloped, timber wants a shorter stride, banks, ditches and steps a canter with power.
+const pace=[8.6,8,6.8,8.1,7.6,8.7,8.1,7.2]
 export function handOf(c:Course,k:Skill,seed:number){
  const r=dice('country',k.name,c.id,seed),path=c.route
  let j=0,next=-1,eye=0,late=0,skip=false,asked=-1,askAt=0,drift=0,stops=0,back=0,trim=0,hands=[0,0,0],mean=[0,0,0]

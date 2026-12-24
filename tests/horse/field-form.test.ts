@@ -25,9 +25,9 @@ for(const [from,to] of [[10560,11300],[21100,21600],[23100,23700]]){
  for(let t=from;t<=to;t++){const m=feel(t);if(last)for(const [k,limit] of Object.entries(most) as [keyof typeof most,number][])assert(Math.abs(m[k]-last[k])<limit,`${k} jumps by ${(m[k]-last[k]).toFixed(3)} at tick ${t}`);last=m}
 }
 const gate=c.g[13],flat=c.g[10]
-assert(dropOf(gate)>.3&&Math.abs(dropOf(flat))<.05)
-run.seek(21360);assert(slope(s[1],s[2],s[3]).up>.9&&!slope(s[1],s[2],s[3]).down)
-run.seek(23560);assert(slope(s[1],s[2],s[3]).down>.8);run.seek(10960);assert(wade(c,s[1],s[2])>.03)
+assert(dropOf(c,gate)>.3&&Math.abs(dropOf(c,flat))<.05)
+run.seek(21360);assert(slope(c,s[1],s[2],s[3]).up>.9&&!slope(c,s[1],s[2],s[3]).down)
+run.seek(23560);assert(slope(c,s[1],s[2],s[3]).down>.8);run.seek(10960);assert(wade(c,s[1],s[2])>.03)
 
 const ways:Record<string,ReturnType<Awaited<ReturnType<typeof tracer>>>[]>[]=[],parts:[string,number,number][]=[['up',21320,21400],['down',23530,23580],['level',1900,1965],['water',10700,10990],['drop',23280,23500]]
 for(const off of [false,true]){study.off=off;const at=await tracer(run);ways.push(Object.fromEntries(parts.map(([n,from,to])=>{const r=[];for(let t=from;t<=to;t++)r.push(at(t));return [n,r]})))}

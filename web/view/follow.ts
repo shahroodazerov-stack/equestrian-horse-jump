@@ -3,13 +3,17 @@
 // places beside the ring rise above the horizon and the fence with its take-off
 // stands free beside the horse.
 import {clip} from '../mesh'
-import {pursuit} from '../pursuit'
+import {pursuit,Spring} from '../pursuit'
+import type {Course} from '../../content/courses'
 export type Stand={back:number,high:number,side:number,wide:number,sky:number}
 export const stands={
  // metres behind the middle of the horse, above his ground and to the right,
  // degrees more than the setting, and where the horizon lies, from the top.
- free:{back:4.9,high:2.04,side:.5,wide:7,sky:.34} as Stand,
- middle:{back:4.9,high:2.04,side:0,wide:7,sky:.34} as Stand,
+ // Before it stood 4.9 back, 2.04 high and .5 to the side. The pair took 60% of the height
+ // of the picture and now takes 70%. Further to the side, so that it still covers no more
+ // of the fence although it is larger.
+ free:{back:4.25,high:1.82,side:.76,wide:7,sky:.35} as Stand,
+ middle:{back:4.25,high:1.82,side:0,wide:7,sky:.35} as Stand,
  // The stand up to 0.12. The far end of the setting Camera distance leads to it.
  high:{back:5.75,high:2.68,side:0,wide:0,sky:.28} as Stand
 }
@@ -20,31 +24,58 @@ export const follow={
  most:.33,         // radians it ever looks into a turn
  lean:.052,        // radians it leans with the horse in a full turn, at full strength of the setting
  swing:.17,        // how far it swings out behind him in a turn
- heavy:10           // how fast it answers when he changes his turn. Lower is heavier. Above 14 each small correction of the rider shakes the stands
+ slow:[1.4,4.8],   // metres a second between which the lens of a walk becomes the one of a canter
+ long:6,away:.5,   // at a walk it is so many degrees longer and stands so many metres further back
+ heavy:10,          // how fast it answers when he changes his turn. Lower is heavier. Above 14 each small correction of the rider shakes the stands
+ zoom:2.5          // the same for the length of the lens, when he goes from a walk to a canter
 }
 // The lens has weight: it goes round with him a moment late, and a correction of the
 // rider that is over in a quarter of a second never reaches it.
 export function weight(){
- let last=-1,yaw=0,turn=0,look=0,change=0,gaze=0,shift=0
- return (f:ReturnType<ReturnType<typeof pursuit>>,head:number,time:number,cut:boolean)=>{
+ let last=-1,yaw=0,turn=0,look=0,change=0,gaze=0,shift=0,walk=0,rate=0
+ return (f:ReturnType<ReturnType<typeof pursuit>>,head:number,speed:number,time:number,cut:boolean)=>{
+  const [from,to]=follow.slow,slow=1-smooth((speed-from)/(to-from))
   const dt=time-last,w=follow.heavy;last=time
-  if(cut||dt<0||dt>.55){yaw=f.yaw;look=f.look;gaze=head;turn=change=shift=0}
+  if(cut||dt<0||dt>.55){yaw=f.yaw;look=f.look;gaze=head;walk=slow;turn=change=shift=rate=0}
   else{
-   const e=Math.exp(-w*dt),to=(x:number,v:number,goal:number)=>{const d=x-goal,m=(v+w*d)*dt;return [goal+(d+m)*e,(v-w*m)*e]}
-   ;[yaw,turn]=to(yaw,turn,f.yaw);[look,change]=to(look,change,f.look);[gaze,shift]=to(gaze,shift,head)
+   const go=(x:number,v:number,goal:number,w:number)=>{const e=Math.exp(-w*dt),d=x-goal,m=(v+w*d)*dt;return [goal+(d+m)*e,(v-w*m)*e]}
+   ;[yaw,turn]=go(yaw,turn,f.yaw,w);[look,change]=go(look,change,f.look,w);[gaze,shift]=go(gaze,shift,head,w);[walk,rate]=go(walk,rate,slow,follow.zoom)
   }
-  return {f:{...f,yaw,look},head:gaze}
+  return {f:{...f,yaw,look},head:gaze,walk}
  }
 }
+const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
-export function standing(f:ReturnType<ReturnType<typeof pursuit>>,dist:number,fov:number,speed:number,gaze:number){
+// On the way to a fence the pair must not cover its middle. Out of a turn the lens comes
+// round late and would hang straight behind him just when he looks for his distance.
+export const approach={
+ beside:.98,    // metres that the lens stands to the right of the line from the horse to the take-off
+ from:[4.6,3],  // seconds before the take-off between which it goes there
+ until:.7,      // and in which it lets go again, because over the fence it belongs in the middle
+ swift:3.4,     // how quickly it answers. Lower is heavier
+ turn:.4        // the less of it the point goes along that it looks at, the more it turns to the pair, which would come near the edge of the picture
+}
+export function aside(){
+ const way=new Spring();let last=-1
+ // over: how far the lens has gone to the middle of a fence it crosses. Answers in metres to the right of him.
+ return (course:Course,s:Float32Array,at:{x:number,z:number},over:number,cut:boolean)=>{
+  const g=s[24]<0?undefined:course.g[s[24]],time=s[0]/120,dt=time-last;last=time;let goal=0
+  if(g?.k&&s[19]<0){
+   const x=g.p[0]-1.9*g.d[0]-s[1],z=-g.p[1]+1.9*g.d[1]+s[2],far=Math.hypot(x,z)||1,on=(x*Math.sin(s[3])-z*Math.cos(s[3]))/far,left=on*far/Math.max(4.5,s[4]),[a,b]=approach.from
+   const lack=approach.beside-((at.x-s[1])*-z+(at.z+s[2])*x)/far
+   goal=smooth((a-left)/(a-b))*smooth(left/approach.until)*smooth((on-.95)/.04)*(1-over)*.5*(lack+Math.hypot(lack,.12))
+  }
+  return way.track(goal,cut||dt<0||dt>.55?0:dt,approach.swift)
+ }
+}
+export function standing(f:ReturnType<ReturnType<typeof pursuit>>,dist:number,fov:number,speed:number,gaze:number,walk=0){
  const own=stands[follow.stand],t=clip((dist-follow.near)/(follow.far-follow.near)),beyond=Math.max(0,dist-follow.far),pace=f.inset/.27
  const of=(k:keyof Stand)=>mix(own[k],stands.high[k],t)
- const back=of('back')+beyond+.75*Math.min(0,dist-follow.near)
+ const back=of('back')+follow.away*walk+beyond+.75*Math.min(0,dist-follow.near)
  // Actual steering and the way the rider looks to the next fence, never more than most.
  const look=Math.atan(f.look/8.3)*pace+follow.pan*gaze*pace,pan=follow.most*Math.tanh(look/follow.most)
  return {
-  back,high:of('high')+.22*beyond+.2*Math.min(0,dist-follow.near)*.5,side:of('side'),fov:fov+of('wide'),sky:of('sky'),
+  back,high:of('high')+.22*beyond+.2*Math.min(0,dist-follow.near)*.5,side:of('side'),fov:fov+of('wide')-follow.long*walk,sky:of('sky'),
   yaw:f.yaw-follow.swing*f.look*pace,pan,
   lean:-follow.lean*Math.tanh(f.look)*clip(speed/6.5)
  }
