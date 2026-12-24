@@ -72,6 +72,15 @@ export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean
  // --- sky and hills
  const sky=new T.Group(),dome=new T.Mesh(new T.SphereGeometry(1,64,32),plate.image?skyDome(plate,o.sun,rig):new T.MeshBasicMaterial({color:air,side:T.BackSide,depthWrite:false,fog:false}));dome.name='Sky of the yard';dome.scale.setScalar(420);dome.frustumCulled=false;dome.renderOrder=-30;dome.userData.horizon=true;sky.add(dome);sc.add(sky)
  const far=backdrop(wood(),o,air,low);sc.add(far)
+ // Between the trunks of the photographed wood the sky was cut out as well, and on a
+ // grey day that is a white spot. Where leaves stand all round, there are leaves.
+ const behind=far.material as T.ShaderMaterial
+ behind.fragmentShader=behind.fragmentShader.replace('if(uv.y>.998||s.a<.02)discard;',`
+    vec4 round_=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0022,0.),dy*22.+vec2(0.,.020));float shut=smoothstep(.70,.90,round_.a);
+    s=mix(s,vec4(mix(round_.rgb/max(.3,round_.a)*.86,s.rgb,s.a),max(s.a,shut)),shut);
+    // What is burnt white in the picture is sky too.
+    float burnt=smoothstep(.62,.86,min(s.r,min(s.g,s.b)))*shut;s.rgb=mix(s.rgb,round_.rgb/max(.3,round_.a)*.80,burnt);
+    if(uv.y>.998||s.a<.02)discard;`)
  // --- ground and grass
  // Without the photographs of the ground, as in a test, it is plain grass.
  wind();const turf=wildSheets()?groundMaterial(land,o.sun,focus,clock,low):new T.MeshStandardMaterial({color:b.rich,roughness:.95})
@@ -89,11 +98,13 @@ export function country(sc:T.Scene,o:Outside,plate:Plate,air:T.Color,low:boolean
  const there=(x:number,z:number)=>ground(x,z+beyond),skin=skins()
  furniture(pasture,there,skin,low)
  const plants=herbs(pasture,there,(x,z)=>land.near(x,-z-beyond),o,low,7),fogs=o.mist>.05?mist(pasture,there,air,o,clock,low):undefined
+ // A few single leaves far off are not worth two draws each.
+ pasture.traverse(m=>{if(/(dock|thistle)-thin/.test(m.name))m.layers.disableAll()})
  // The herd: most of them graze, one looks up, two of the young ones play.
  const q=rand(907),stood:[number,number,number,number][]=[[-23,3,2.3,.42],[-19.5,-.6,2.9,.12],[-13,5.5,1.1,.62],[1,-3,4.4,.30],[6.5,1.8,3.9,.84],[16,-6,5.6,.50],[20.5,-10,.7,.06],[-3,-24,2.0,.36]]
  const herd=ponies(pasture,[...stood.map(([x,z,yaw,coat])=>({x,y:there(x,z)-.03,z,yaw:yaw+(q()-.5)*.3,coat,gait:'stand' as const})),{x:12,y:there(12,-12),z:-12,yaw:0,coat:.24,gait:'walk',track:{x:4,z:-15,a:19,b:7,yaw:.25,speed:1.35,phase:2.1}}])
  return {
-  root,sky,ground,land,blades,relief:land,skin,
+  root,sky,ground,land,blades,relief:land,skin,wood:wood()?behind:undefined,
   near:(x:number,z:number)=>land.near(x,-z),
   step(s:Float32Array){clock.value=s[0]/120;focus.value.set(s[1],0,-s[2]);plants.step(s[0]/120);fogs?.step(s[0]/120);herd(s[0]/120)},
   wave,

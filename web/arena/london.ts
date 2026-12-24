@@ -10,6 +10,8 @@ import {hedgerow} from '../village'
 import {box,ridge,stand as far} from './behind'
 import {Body,type P3} from './body'
 import {Face,dial,hip} from './joinery'
+import {loft,tables} from './far-end'
+import {creeper,marquee} from './lived'
 import {arches,ball,column,covered,gold,parapet,pediment,sash,shadeOf,statue,urn,type Shape} from './masonry'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
@@ -85,6 +87,7 @@ function hospital(k:Work,low:boolean){
  for(const s of [-1,1]){const u0=s>0?11:-64,u1=u0+53;hip(f,{u0:u0-.8,u1:u1+.8,o0:-D-.8,o1:.8,v:H+.2,rise:6.6,tiles:slates(),trim:lead(),step:low?1.4:.7});cornice(f,W,s>0?11:-47,s>0?47:-11,H,low);for(let i=0;i<5;i++)dormer(b,f,s*(15.5+i*7),H+1.4,-1.1,low,1.5);for(const u of [13.8,33,49])stack(b,f,s*u,-D/2,H+2,H+11,low);const back=new Face(b,s*37.5,0,Z-D,PI);back.sheet(B,-26.5,0,26.5,H)
   // Between the hall and the wing: three floors of sashes.
   f.sheet(B,s>0?47:-64,0,s>0?64:-47,H);cornice(f,W,s>0?47:-64,s>0?64:-47,H,low);f.box(S,s>0?47:-64,s>0?64:-47,4.5,4.8,0,.12,'k');for(let i=0;i<4;i++)for(const [v,h] of [[1,2.6],[5.5,2.6],[9.3,2.3]])f.window(k,s*(49.4+i*4.1),v,1.4,h,{bars:[3,4],sill:false})
+  creeper(f,s>0?47.4:-63.6,s>0?63.4:-49,.1,s>0?11.6:7.6,s>0?4.1:9.7,(u,v)=>{const a=((abs(u)-49.4+2.05)%4.1+4.1)%4.1-2.05,open=[[1,2.6],[5.5,2.6],[9.3,2.3]].some(([q,h])=>v>q-.25&&v<q+h+.1);return !(abs(a)<.8&&open)})
   wing(k,s,low)}
  // The founder in gilded bronze in the middle of his court.
  b.slab(S,0,.9,-82,4,1.8,4,'b');b.slab(S,0,2.6,-82,2.4,1.8,2.4);b.slab(S,0,3.6,-82,3,.3,3);statue(b,gold(),0,3.75,-82,4.2,low,.2,1)
@@ -118,6 +121,8 @@ function build(m:Making){
  b.slab(paint('concrete',0xc9b48d),0,.03,-81,126,.06,33,'b');const hedges:number[][]=[];for(const s of [-1,1]){for(const x of [12,34]){hedges.push([s*x,-73,s*(x+17),-73,0,.8,.8],[s*x,-88,s*(x+17),-88,0,.8,.8],[s*x,-73,s*x,-88,0,.8,.8],[s*(x+17),-73,s*(x+17),-88,0,.8,.8])}}hedgerow(land,hedges,low)
  for(let i=0;i<8;i++){const x=-56+i*16,z=-69.5;b.turn(black(),x,z,[[.26,0],[.2,.4],[.1,.7],[.07,3.3],[.12,3.4],[.05,3.55]],low?6:10);b.turn(paint('glass',0xffe9b8),x,z,[[.1,3.5],[.3,3.7],[.34,3.95],[.22,4.2],[.08,4.3]],low?6:10);b.turn(black(),x,z,[[.25,4.2],[.05,4.5],[.02,4.7]],6);b.slab(paint('timber',0x5b6b52),x+7,.48,z-.6,2.2,.08,.55);b.slab(paint('timber',0x5b6b52),x+7,.85,z-.9,2.2,.45,.06);for(const s of [-.9,.9])b.slab(black(),x+7+s,.24,z-.6,.08,.48,.5,'b')}
  for(let i=0,n=low?24:96;i<n;i++){const s=r();if(i%2)k.person(-26+70*s,.02,-62.2-1.1*r(),false,(r()-.5)*.5);else k.person(-50+100*s,.06,-66-16*r(),false,(r()-.5)*5)}
+ // A tent of old canvas on one side of the court, a stand of the regiment's own on the other.
+ marquee(b,42.6,.06,-80.4,.03,15,7.5,2.7,2.5,0xefe9da,0x8d2430);loft(k,{x:-17.5,y:.06,z:-76.4,yaw:.04,w:11.5,d:5.4,h:3.2,floor:paint('timber',0x8a6d4c),post:P.white(),front:[0x23385a,0xe9e2cf],shade:{c1:0xe9e2cf,c2:0x23385a,rise:.8},seed:91,full:.75});tables(k,[[14.6,-79.4],[19.8,-82],[25.4,-78.2]],.06,[0xe9e2cf,0x23385a],92)
  b.pipe(P.white(),[[0,19,-94.6],[0,30,-94.6]],.09,6);const root=end();root.name='Court of the hospital';void cos;return root
 }
 const plane=(x:number,z:number,h:number)=>({kind:'olive' as const,x,z,h,w:h*.52,yaw:x+z,tint:.86+.2*sin(x*3+z)**2})
@@ -126,5 +131,5 @@ export const london:Setting={
  fair:{open:[false,false,true,false],clear:[140,26,30,50],rows:[]},
  land:{keep:(x,z,h)=>!(z<-60&&z>-175&&abs(x)<130)&&!(x<-60&&x>-215&&abs(z)<150)&&!(z>195&&z<268&&abs(x+14)<165&&h>0)&&!(z>100&&z<=195&&abs(x)<95&&h>0)&&!(x>44&&x<88&&abs(z)<66&&h>0),built:Array.from({length:13},(_,i)=>({...box(142+6*sin(i*2.1)+(i%2)*3,-150+i*15.4,17,15,[19,17.5,21,18,20][i%5],['#8a5a4a','#e9e2d2','#7d5044','#96604c','#efe9db'][i%5],0,2,'#565d65'),k:1})),
   mark:m=>m.k==='hospital'?undefined:{...m,x:206,z:-452,yaw:-.42},
-  plants:[plane(-88,-84,22),plane(-98,-104,25),plane(96,-66,25),plane(112,-52,23),plane(118,-86,26),plane(104,-34,22),plane(112,-10,24),plane(94,-82,23),plane(104,-100,26),plane(98,-122,24),plane(-60,-138,25),plane(-36,-136,23),plane(34,-138,24),plane(58,-140,26),plane(80,-142,23),plane(-82,-134,22),plane(-84,-40,22),plane(-86,-12,24),plane(-83,18,21),plane(-88,44,23)]}
+  plants:[plane(-27.5,-90.5,14),plane(20.5,-91,11.5),plane(31,-85.5,16.5),plane(55.5,-82,13),plane(-88,-84,22),plane(-98,-104,25),plane(96,-66,25),plane(112,-52,23),plane(118,-86,26),plane(104,-34,22),plane(112,-10,24),plane(94,-82,23),plane(104,-100,26),plane(98,-122,24),plane(-60,-138,25),plane(-36,-136,23),plane(34,-138,24),plane(58,-140,26),plane(80,-142,23),plane(-82,-134,22),plane(-84,-40,22),plane(-86,-12,24),plane(-83,18,21),plane(-88,44,23)]}
 }
