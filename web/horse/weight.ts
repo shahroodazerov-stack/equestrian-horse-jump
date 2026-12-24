@@ -29,13 +29,14 @@ export function effort(s:Float32Array,h:number,version:number){
  const empty=version<22?0:clip((.50-s[St.Tank])/.40),flat=version<since?.35:1-clip(s[Aid.Frame]*1.4)
  return {need:(.40+.60*clip((h-.70)/.80))*(1+.18*empty),sits:(1-.40*flat)*(1-.45*empty)*(1-.35*clip((s[4]-6.6)/2)),empty}
 }
-export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left=0){
+export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left?:number){
  const g=c.g[s[24]]
  if(study.off||version<22||c.mode===1||!g||free<=0)return
  // left is how many strides there were still to go when he said no: from there it lets go.
  const air=s[19]>=0,near=air?undefined:approach(c,s)
- if(!air&&stopped>=1&&!near?.last)return
- const u=air?0:stopped<1?left:near!.left/Math.max(2.4,.58*s[4]),w=free*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
+ const no=stopped<1&&left!==undefined
+ if(!air&&!no&&!near?.last)return
+ const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),w=free*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6))
  const {need,sits}=effort(s,g.h,version),down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
  if(!down)return
  // Phase nought is the first hind foot, the other follows a quarter of a stride later.

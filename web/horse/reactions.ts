@@ -57,10 +57,13 @@ export type Mood=Shape&{
  twitch:number   // the skin of the flank draws together under the leg, 1 is a good kick
  fetlock:number  // how much farther the fetlocks give under the weight, as a share
  dig:number      // the hind leg that carries him round a turn, left below 0, right above
+ nod:number      // how much farther the neck goes with the stride, as nod in style-table.ts
+ lilt:number     // how much more quarters and ribs swing, as a share
+ late:number     // the trunk is a little behind its feet or ahead of them, in radians of the stride
  bounce:number   // how much more the trunk goes up and down, as bounce in style-table.ts
 }
 export const blank=():Mood=>({pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0,lift:0,
- up:0,bank:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,rest:[0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0})
+ up:0,bank:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,rest:[0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
 export const calm:Readonly<Mood>=Object.freeze(blank())
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}

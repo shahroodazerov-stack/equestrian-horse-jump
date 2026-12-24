@@ -37,7 +37,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  const f=s[Aid.Frame],round=w*smooth((f-.48)/.40),long=w*smooth((.46-f)/.38),heavy=w*smooth(s[Aid.Forehand]*1.05),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(s[Aid.Against]*1.05),flow=w*smooth(s[Aid.Flow])
- add(m,round,{neck:.215,head:-.42,chest:.027,up:.003,pitch:.026,tuck:.205,sink:.074,arch:.014,step:.42,under:.075,bounce:.10,crest:.034,flag:.40})
+ add(m,round,{neck:.215,head:-.42,chest:.025,up:.001,pitch:.022,tuck:.205,sink:.074,arch:.014,step:.42,under:.075,bounce:.10,crest:.034,flag:.40})
  ears(m,-.18*round)
  add(m,long,{neck:-.235,head:.235,chest:-.026,up:-.012,pitch:-.014,tuck:-.100,sink:-.014,arch:-.006,step:-.24,under:-.075,bounce:-.34,crest:-.010,clamp:.45})
  // Every forefoot that comes down drives him a little farther into the ground.
@@ -62,7 +62,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*Math.cos((s[6]>=3?1:2)*phase+.6)
- add(m,flow,{neck:.050+.02*spring,head:.02,up:.002,pitch:.004,step:.34,bounce:.26,flag:.48,nostril:.20,lid:-.12,tuck:.03,swish:.30*Math.sin(phase+.4)});ears(m,.85*flow)
+ add(m,flow,{neck:.050+.02*spring,head:.02,up:0,pitch:0,step:.34,bounce:.21,flag:.48,nostril:.20,lid:-.12,tuck:.03,swish:.30*Math.sin(phase+.4)});ears(m,.85*flow)
  // Over the fence: who does not let go of the reins catches him in the mouth. The neck cannot
  // go out, so the back goes down and the hind legs drop after it.
  const caught=(1-free)*smooth((Math.max(held,right)-.58)/.36)
