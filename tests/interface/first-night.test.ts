@@ -1,0 +1,40 @@
+// The first night: from the first jump into the Grand Prix of Paris at 1.20 m. Beginners ride
+// it with what the first lesson gave them, the leg, and with every other help. Most of them
+// get round, some come back for the jump-off, and one rail still brings a rosette.
+import assert from 'node:assert/strict'
+import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
+import {packAssists} from '../../content/ride-events'
+import {coursesAt,visit} from '../../content/circuit'
+import {firstNight,isFirstNight,jumpOffOf,neverAtShow,nightAids,others} from '../../web/interface/first-class'
+import {placed} from '../../web/interface/rosette-won'
+import {newest} from '../../web/riding-core'
+import {Run} from '../../web/run'
+import {groundOf} from '../../web/ride/ground'
+import {approach} from '../../web/stride'
+import {checked,fresh} from '../../web/vault'
+import type {Course} from '../../content/courses'
+import {Beginner} from './beginner'
+import {wasm} from './school'
+const c=firstNight(),off=jumpOffOf(c)
+assert.ok(isFirstNight(c)&&isFirstNight(off)&&!isFirstNight(visit(coursesAt(5)[0],5,0,true)));assert.ok(c.g.every(g=>g.h<=1.2)&&off.g.every(g=>g.h<=1.2))
+assert.equal(jumpOffOf(visit(coursesAt(5)[0],5,0,true)).id,coursesAt(5)[1].id,'A full Grand Prix keeps its jump-off')
+assert.ok(neverAtShow({rides:[],best:{[c.id+'-0-0']:62}}),'London still waits after the lessons')
+const field=others(50);assert.equal(field.length,19);assert.equal(field.filter(q=>!q.out&&!q.faults).length,3)
+// Every second one leaves the steering to the horse, as he is told. The others steer after
+// the line, which lies on the sand as soon as somebody does.
+function ride(c:Course,k:number,idle=false){
+ const version=newest(c.mode),{line,marks,...aids}=nightAids,help=packAssists(aids,version),b=new Beginner(100+k,1,true)
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s;run.follow=run.rec.follow=line
+ b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:aids,target:s[5],air:s[19]>=0,country:false,own:true})
+ while(!run.finished&&s[0]<120*240){
+  b.look(s[0]/120,{line:'',near:approach(c,s),target:s[25]<0?0:s[24],...(k%2?{path:run.path,j:run.j}:{alone:true})},c,s)
+  const cmd=b.input.read(0);cmd[6]=help;if(idle)cmd.fill(0,8);if(s[0]%120===60&&s[5]<3)cmd[5]=1;run.step(cmd)
+ }
+ const rec=run.finished?run.finish():undefined;if(rec&&!k)assert.equal(checked({...fresh(),rides:[JSON.parse(JSON.stringify(rec))]}).rides[0].c.id,c.id,'The save takes the ride back')
+ const q=rec?.result,done=q?.status===1,better=!done?0:field.filter(o=>!o.out&&(o.faults<q!.score||o.faults===q!.score&&o.time<q!.time)).length
+ return {done,score:q?.score??run.s[27],time:q?.time??run.s[26],at:run.s[24],place:done?better+1:0}
+}
+const n=16,all=Array.from({length:n},(_,k)=>ride(c,k)),home=all.filter(q=>q.done).length,clear=all.filter(q=>q.done&&!q.score).length,rosette=all.filter(q=>placed(q.place,20)).length
+if(process.env.LIST)console.log(all.map(q=>`${q.done?q.score:'E'+q.score+'@'+q.at}/${q.time.toFixed(0)}/${q.place}`).join(' '),'nobody at the leg',Array.from({length:4},(_,k)=>ride(c,k,true)).map(q=>`${q.done?q.score:'E'}/${q.time.toFixed(0)}`).join(' '))
+console.log(`Paris, the first night: ${home} of ${n} get round, ${clear} clear, ${rosette} with a rosette`)

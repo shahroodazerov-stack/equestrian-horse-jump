@@ -1,7 +1,7 @@
 // The way from the helps to none, on the pages: the list in the training, one line before
 // the ride with what is the rider's now, and what comes after it. The switch is turned for
 // the ride at home and stays off when that went well. Otherwise it goes back.
-import {schooling} from '../../content/courses'
+import {schooling,type Course} from '../../content/courses'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {tr} from '../../content/text'
@@ -16,7 +16,7 @@ import {aidsOf,helpFor,setAids,type Aids} from './aids'
 import {helped,nextStep,passes,settled,way,without,type Step} from './ladder'
 import type {Line} from './leaf'
 import type {Offer} from './offer'
-let open:{q:Step,was:Aids,mine:Aids}|undefined,done:{ride:Ride,q:Step}|undefined
+let open:{q?:Step,was:Aids,mine:Aids,keep:(c:Course)=>boolean}|undefined,done:{ride:Ride,q:Step}|undefined
 const same=(a:Aids,b:Aids)=>(Object.keys(a) as (keyof Aids)[]).every(k=>a[k]===b[k])
 const nameOf=(q:Step)=>q.k==='eye'&&q.to?tr`Eye, half`:aidLine(q.k).name
 export const steps=():Line[]=>{const a=aidsOf(app.cfg),next=nextStep(a);return way.map((q,i)=>({act:'less'+i,name:nameOf(q),note:helped(a,q)?'':tr`Off`,first:q===next}))}
@@ -27,16 +27,20 @@ export function giveBack(){
  const {was,mine}=open;open=undefined
  if(same(aidsOf(app.cfg),mine)){setAids(app.cfg,was);settings()}
 }
+// Other helps for one ride and what belongs to it.
+export function lend(mine:Aids,keep:(c:Course)=>boolean,q?:Step){
+ giveBack();const was=aidsOf(app.cfg)
+ setAids(app.cfg,mine);open={q,was,mine:aidsOf(app.cfg),keep}
+}
 function ride(q:Step|undefined){
  if(!q)return
- giveBack();const was=aidsOf(app.cfg),mine=without(was,q)
- setAids(app.cfg,mine);open={q,was,mine};pick(schooling,'train',true)
+ giveBack();lend(without(aidsOf(app.cfg),q),c=>c===schooling,q);pick(schooling,'train',true)
 }
-const here=()=>open&&app.course===schooling?open:undefined
+const here=()=>open?.q&&open.keep(app.course)?{...open,q:open.q}:undefined
 // Before the ride: which help is off, and what the rider does in its place.
 export const task=()=>{const o=here();if(!o)return '';const {keys,yours}=aidLine(o.q.k);return `<h4>${tr`${nameOf(o.q)}: off`}</h4><p>${o.q.k==='eye'&&o.q.to?tr`The horse makes up half a metre before a fence, no more.`:keys+' '+yours}</p>`}
 onRide({
- begin(run,course){if(course!==schooling||run.from)giveBack()},
+ begin(run,course){if(open&&(!open.keep(course)||run.from))giveBack()},
  end(rec){
   const o=here();done=undefined
   if(!o||!passes(rec.result)||!same(aidsOf(app.cfg),o.mine)||rec.help!==helpFor(app.cfg,rec.version)||!o.mine.line&&rec.follow)return

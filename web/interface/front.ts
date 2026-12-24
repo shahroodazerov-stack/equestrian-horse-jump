@@ -15,7 +15,8 @@ import {announce,filesLink,legend,ui} from '../ui'
 import {counted,tr} from '../../content/text'
 import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
-import {firstOffer} from './first-class-page'
+import {isFirstNight} from './first-class'
+import {firstOffer,nightWaits} from './first-class-page'
 import {horseAt} from './pictures'
 import {game,mark} from './brand'
 import {film} from './film'
@@ -36,7 +37,9 @@ function season():Line{
 // What "Ride now" will be: the next lesson for somebody who is still learning,
 // otherwise the last course again.
 function now():Line{
- const n=nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id))
+ const n=nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c))
+ // After the first jump one night in Paris, and only then the second lesson.
+ if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}
  if(learning)return {act:'lesson',name:tr`Ride`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
  if(n<0&&firstOffer())return {act:'first-class',name:tr`Ride`,fact:tr`London, 1.10 m`}
  const c=quickCourse(),where=c.circuit?stops[c.circuit.site].city+', ':''
