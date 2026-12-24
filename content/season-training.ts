@@ -14,7 +14,7 @@ export function why(k:Drill,o:Why,l:Lang):string{
   case 'late':return de?`${rails(o.n,l)} auf dem Heimweg in ${o.city}`:`${rails(o.n,l)} on the way home in ${o.city}`
   case 'water':return de?`${o.n===1?'1 Verweigerung':o.n+' Verweigerungen'} am Wasser in ${o.city}`:`${o.n===1?'1 stop':o.n+' stops'} at the water in ${o.city}`
   case 'turn':return de?`${secs(o.time!,l)} s zu langsam in ${o.city}, ${nth(o.n,l)} Platz`:`${secs(o.time!,l)} s too slow in ${o.city}, ${nth(o.n,l)} place`
-  case 'calm':return de?`Nicht im Ziel in ${o.city}, Sprung ${o.n}`:`Not home in ${o.city}, fence ${o.n}`
+  case 'calm':return de?`Ausgeschieden in ${o.city}, Sprung ${o.n}`:`Out in ${o.city} at fence ${o.n}`
   case 'line':return de?`${rails(o.n,l)} an Steilsprüngen in ${o.city}`:`${rails(o.n,l)} at uprights in ${o.city}`
  }
 }

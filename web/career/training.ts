@@ -24,7 +24,7 @@ import type {Seen} from './weekend'
 // On the horse: what it was ridden for, in which week, and whether it was reached.
 export type Drilled={k:Drill,at:number,ok?:1}
 // What has to be reached. Seconds to the last fence of `turn` as metres a second.
-const need:Record<Drill,number>={oxer:3,double:2,late:3,water:4,turn:5,calm:5,line:5}
+const need:Record<Drill,number>={oxer:3,double:2,late:3,water:4,turn:5,calm:5,line:4}
 export const brisk=6.1
 // The riding has no trait that makes a horse quicker, so a ride against the clock gives
 // what lets you ride faster: rails that stay up. What it is good for, in points of the character, and only at the next show. Measured

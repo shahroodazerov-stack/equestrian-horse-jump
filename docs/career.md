@@ -92,7 +92,18 @@ Four things, each a file of rules with its words beside it. All of them are deci
 - **A week at home is one ride** (`web/career/training.ts`, `content/home-rides.ts`, `content/season-training.ts`): 250 metres and four to seven fences, made from the worst thing that happened to this horse at its last show. Seven kinds. Once a week, and only with a reason. Reached, the horse has a few points more of one trait at its next show.
 - **What nobody saw coming** (`web/career/sudden.ts`, `content/season-sudden.ts`): six things, never one of them twice in a season. A rider is hurt and the horse needs one, the ring is under water, a shoe is lost at the gate, a place is free one level up, the rival has no groom, somebody offers for a horse. Each answer has its price on it, and some come back: the horse is offered to you in spring, a journey is shared, a hoof hurts, the rival rides the horse you left.
 
-NUMBERS
+`npx tsx tools/career/pull.ts 3 2,5,8` counts it over nine careers of three seasons, about 400 shows (weak, fair, strong rider):
+
+| | weak | fair | strong |
+|---|---|---|---|
+| The rival is at the show | 94 % | 92 % | 89 % |
+| The rival is beaten | 38 % | 52 % | 81 % |
+| Out of the Grand Prix at the line | 41 % | 6 % | 3 % |
+| In by less than five places | 20 % | 5 % | 3 % |
+| Something nobody saw coming, of all shows | 27 % | 25 % | 22 % |
+| A ride at home, of all weeks | 26 % | 29 % | 19 % |
+
+The strong rider beats the rival too often because hardly anybody in the world is as good. What a ride at home is worth was ridden by the scripted beginner over 120 courses of 1.40 m: 1.67 rails become 1.30 after the oxers, 1.31 after the combinations, 1.42 after the way home, and 1.87 become 1.60 in a jump-off. The good rider has 0.33 rails to begin with and gains less than a tenth. `npx tsx tools/career/drills.ts reach` says how often a target is reached: by the beginner in 42 % (combinations, distances) to 92 % (water), by the good rider in 67 % (clock) to all of them.
 
 ## What a horse is in the game
 
