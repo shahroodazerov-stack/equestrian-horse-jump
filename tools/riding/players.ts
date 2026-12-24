@@ -114,7 +114,7 @@ export class Rider{
  ride(s:Float32Array):Controls{
   const {skill,walk:w,c}=this,m=empty(),tick=s[0]
   // From version 25 on leg, hand and seat are his own.
-  if(this.version>=26&&skill.body&&!this.man)this.man=new Horseman(skill.help,skill.body,()=>bell(this.own))
+  if(this.version>=26&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
   if(this.version<26&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
   m[6]=packAssists(skill.help,this.version)
   // Keep what he saw. He answers to the picture of a moment ago.
@@ -161,6 +161,7 @@ export class Rider{
    const path=this.way?.path??w.path
    this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift)
    this.man.ride(s,m,this.idea,this.soon)
+   this.fingers?.through(s,m,c.mode===2)
    return m
   }
   // He makes up his mind a few times a second, and hands and legs take a moment.

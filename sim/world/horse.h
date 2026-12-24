@@ -110,7 +110,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.hold=toward(h.hold,both,3);
  h.neck=toward(h.neck,within(both*.00026f*soft,0,.075f),4.5f);
  const float across=h.pull[1]-h.pull[0];
- h.bend=toward(h.bend,within(across*.0052f*(.6f+.4f*soft)+.05f*t.crooked,-.75f,.75f),9);
+ h.bend=toward(h.bend,within(across*.0052f*(.6f+.4f*soft)+.085f*t.crooked,-.75f,.75f),9);
 
  // 2. The legs of the rider. A hind foot can answer while it is about to leave the ground
  // or on its way. While it carries, the push only bothers him.
@@ -161,7 +161,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // that nobody asks for any more runs out, sooner in a lazy horse than in a keen one.
  h.wish=toward(h.wish,0,.36f*within(2.1f-1.1f*t.forward,.12f,2));
  // A hand that only holds takes the wish to go out of him.
- const float likes=ease_[h.gait]*(h.gait>2?.42f+.58f*h.wish:1.f)*(.76f+.24f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
+ const float likes=ease_[h.gait]*(h.gait>2?.42f+.58f*h.wish:1.f)*(.62f+.38f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
  h.work=toward(h.work,likes,.58f+.5f*within(both/160,0,1)*(1-carried));
  for(int i=0;i<2;i++)h.yield[i]=toward(h.yield[i],0,3.f);
  h.wide=toward(h.wide,0,1.9f);

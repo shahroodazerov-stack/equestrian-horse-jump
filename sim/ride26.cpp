@@ -70,8 +70,8 @@ struct State{
  // above it shorter, and how far out of the saddle he sits, 0 deep to 3. Then his two legs,
  // what the horse steps aside, and how far he bends round the inner leg, all to the right.
  float rein,perch; //167
- float legL,legR,bend,drift,length; //169
- float spare[18]; //174
+ float legL,legR,bend,drift,length,mood; //169
+ float spare[17]; //175
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -134,7 +134,7 @@ struct World{
  float hand[2],press[2],rein,high; // the hands, how long each leg has pressed, the length of the reins and the seat, on their way
  float met,given;              // how much of this press came at the right moment, and all of it
  float pace;                   // his speed over the last stride
- float mood,aside;             // what he has in mind in this stride: forwards or not, and to which side
+ float mood,aside,idea,ideaPace,ideaSide;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
  float word;                   // the rider asks for the other lead with everything he has, seconds left
  rider::Rider man;             // the body of the rider, see world/rider.h
@@ -1443,8 +1443,14 @@ void changing(horse::Aids&a){
 // side and then to the other, goes slower away from the gate and faster towards it.
 void minds(){
  const int k=w.strides+37*int(s.next);const float wild=(.45f+.75f*w.t.temper)*(1-.4f*s.flow);
- w.mood=mix(w.mood,wild*(2*chance(k,40)-1),.55f);
- w.aside=mix(w.aside,wild*(2*chance(k,41)-1),.45f);
+ // Now and then he has an idea of his own: he runs on, or he sucks back and falls to one side.
+ // Close to a fence he leaves that, for there he looks at the fence.
+ if(w.idea<=0&&!(s.left>=0&&s.left<2.5f)&&chance(k,42)<tune.ideas*(.5f+w.t.temper)*(1-.6f*s.flow)){
+  w.idea=2;w.ideaPace=chance(k,43)<.25f+.6f*w.t.temper?1.f:-1.f;w.ideaSide=2*chance(k,44)-1;
+ }
+ const bool own=w.idea>0;w.idea-=1;
+ w.mood=mix(w.mood,own?1.7f*w.ideaPace:wild*(2*chance(k,40)-1),own?.8f:.55f);
+ w.aside=mix(w.aside,own?1.6f*w.ideaSide:wild*(2*chance(k,41)-1),own?.7f:.45f);
 }
 void carry(float wanted){
  horse::Horse&b=w.body;
@@ -1478,7 +1484,7 @@ void carry(float wanted){
  const float to=(x*sinf(s.yaw)+z*cosf(s.yaw))/far,over=(x*cosf(s.yaw)-z*sinf(s.yaw))/far; // to the gate, and on which side it lies
  horse::Traits t;
  t.power=.90f+.20f*w.t.power;t.stride=.93f+.14f*w.t.stride;t.supple=(.75f+.5f*w.t.scope)*(1-.45f*s.against);
- t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.30f*w.mood+.25f*home*to*w.t.temper
+ t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.60f*w.mood+.25f*home*to*w.t.temper
   -1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
  t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+.5f*home*over*(1-.5f*s.trust));
  const horse::Ground e={s.grip,hill,min(1.f,w.deep+.8f*water)};
@@ -1507,7 +1513,7 @@ void carry(float wanted){
  s.pace=follow(s.pace,min(1.f,1.25f*w.drive),2.f);
  s.collect=follow(s.collect,clamp((b.hold-48)/150),3.f);w.holds=s.collect;
  w.took=helps(1)?follow(w.took,clamp(input.collection),2.f):.5f*(w.hand[0]+w.hand[1]);w.apart=w.hand[1]-w.hand[0];
- s.bend=b.bend;s.drift=b.drift;s.length=b.length;
+ s.bend=b.bend;s.drift=b.drift;s.length=b.length;s.mood=w.mood;
  w.dull=max(0.f,w.dull-.16f*dt);
  const bool held=w.both>.30f;
  w.both=clamp((b.hold-70)/170);w.holding=held?w.holding+dt:max(0.f,w.holding-2.6f*dt);
