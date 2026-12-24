@@ -26,7 +26,8 @@ export async function open(W:number,H:number,low:boolean){
   if(f.walk){run(()=>st.done);now.over();for(let t=0;t<Number(f.walk);t+=1/60)now.tick(1/60,W,H,false);await shoot()}
   else if(f.far_){run(()=>st.phase==='slow');now.skip();for(let t=0;t<Number(f.far_);t+=1/60)now.tick(1/60,W,H,false);await shoot()}
   else if(f.live||p<-4){run(()=>st.p>=p||st.phase!=='lane');for(let i=0;i<strip;i++){if(i){const q=p+span*i/(strip-1);run(()=>st.p>=q||st.phase!=='lane')}await shoot()}}
-  else{run(()=>st.phase==='slow'||st.phase==='far');for(let i=0;i<strip;i++){now.still(p+(strip>1?span*i/(strip-1):0),W,H,f.slow==='1');await shoot()}}
+  // Whoever stopped has no jump that could be looked at again.
+  else{run(()=>st.phase==='slow'||st.phase==='far');if(s.tries.at(-1)?.went==='stopped')throw Error('it stopped: take live=1');for(let i=0;i<strip;i++){now.still(p+(strip>1?span*i/(strip-1):0),W,H,f.slow==='1');await shoot()}}
   return {shots,built,said,p:st.p,phase:st.phase,try_:s.tries.at(-1),...info}
  }
 }

@@ -123,7 +123,7 @@ const grid=4
 export type Kept4={life:Life,marks:Marks,best:number,record:boolean,saw:[number,number],was:[number,number]}
 export function finish(raw:Life,at:Moment,s:Session,set:Set):Kept4{
  const l=structuredClone(raw) as Kept,old=laneOf(raw),was=guess(raw,at),high=best(s),m=marks(s),saw=seen(s,was),jumps=s.tries.length,count=(k:Went)=>s.tries.filter(t=>t.went===k).length,record=high>(old?.best??0)
- // It is a day with poles for the week, and beyond the tenth jump more than that.
+ // It is a day with poles for the week, and beyond the eighth jump more than that.
  day(l,grid,at,{});l.body.legs=tenth(clamp(l.body.legs-.35*max(0,jumps-8)-1.5*count('through')))
  l.drift[2]=tenth(clamp(l.drift[2]+count('rail')*(temper(raw,'careful')>50?.3:-.4),-20,20))
  if(count('through'))remember(l,'spread',-14*count('through'),at)
