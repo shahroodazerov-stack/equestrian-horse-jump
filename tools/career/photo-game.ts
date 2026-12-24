@@ -1,7 +1,9 @@
 // The whole way once in the running game: a career stands at the gate, a scripted rider rides
 // the round, the photographer works behind the page after it, and on Monday the prints lie
 // on the page of the week and one is kept. The processor draws, so he is told not to mind.
-//   npx tsx tools/career/photo-game.ts OUT [level=2] [place=paris] [nth=0] [stage=0]
+//   npx tsx tools/career/photo-game.ts OUT [level=2] [place=paris] [nth=0] [stage=0] [tall=130]
+// With blind=1 nothing is drawn: the ring is built, the ride is ridden and the prints are
+// empty paper. That tries the way and needs no turn at the render lock. list=1 names the gates.
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {play} from './play'
@@ -15,7 +17,7 @@ try{play({level:'strong',seed:+(o.seed??7),seasons:4,on:{gate(at,t){
 }}})}catch(e){if((e as Error).message!=='enough')throw e}
 if(!saved)throw Error('Nobody stands at that gate')
 if(o.list)process.exit()
-const free=heldByCaller()?()=>{}:await take(()=>console.log('waiting for the render lock'))
+const free=o.blind||heldByCaller()?()=>{}:await take(()=>console.log('waiting for the render lock'))
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{
  const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage();p.setDefaultTimeout(900000)
@@ -25,7 +27,7 @@ try{
  const t0=Date.now(),lap=(t:string)=>console.log(((Date.now()-t0)/1000).toFixed(1).padStart(6),t),text=()=>p.evaluate(()=>document.getElementById('ui')!.innerText.replace(/\s+/g,' ').slice(0,300))
  await p.goto((process.env.BASE||'http://127.0.0.1:5411/')+'?graphics=gl');await p.waitForSelector('.home',{state:'attached'});lap('the game is open')
  const press=(a:string)=>p.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;document.getElementById('ui')!.append(b);b.click();b.remove()},a),screen=()=>p.evaluate('app.screen') as Promise<string>
- await p.evaluate(`(async()=>{window.app=(await import('/web/app/state.ts')).app;window.D=await import('/web/career/photos/desk.ts');window.S=await import('/web/career/photos/store.ts');D.trial.always=true;app.disk.career=${saved}})()`)
+ await p.evaluate(`(async()=>{window.app=(await import('/web/app/state.ts')).app;window.D=await import('/web/career/photos/desk.ts');window.S=await import('/web/career/photos/store.ts');D.trial.always=true;${o.blind?'app.view.draw=()=>{const g=app.view.r.getContext();g.bindFramebuffer(g.FRAMEBUFFER,null);g.clearColor(.45,.5,.55,1);g.clear(g.COLOR_BUFFER_BIT);window.drawn=(window.drawn??0)+1};':''}app.disk.career=${saved}})()`)
  await press('career');await p.waitForSelector('[data-act=c-ride]');lap('the page before the start')
  await p.evaluate(()=>document.querySelector<HTMLElement>('[data-act=c-ride]')!.click());await p.waitForFunction(`app.screen==='riding'&&app.run?.rec.c===app.course`);lap('in the ring')
  // The scripted rider sits on the horse of the career and brings a round home.
