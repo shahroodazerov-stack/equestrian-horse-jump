@@ -148,7 +148,7 @@ const pergola:Build=({k,low,q,at})=>{
  turned(k,.3,0,[[.09,g+.81],[.12,g+.92],[.07,g+1.10],[.09,g+1.17]],low?6:12,L.plain,[.45,.22,.12],.3);turned(k,-.6,.1,[[.05,g+.81],[.05,g+1.0],[.02,g+1.07],[.02,g+1.16]],low?5:10,L.plain,[.03,.05,.02],.3);round_(k,.95,g+.88,-.05,.19,.08,.12,L.plain,[.46,.27,.12],low?6:10,5);cask(k,-w/2+.9,at(-w/2+.9,-1.2),-1.2,.40,.95,low?9:16);cask(k,-w/2+1.8,at(-w/2+1.8,-1.4),-1.4,.36,.85,low?9:16)
 }
 // The cart that brings the new wine down to Frascati, its shafts resting on a trestle.
-const wineCart:Build=({k,low,q,at})=>{
+export const wineCart:Build=({k,low,q,at})=>{
  const g=at(0,0),R=.82,y=g+R+.22,t:C=[.30,.21,.13],blue:C=[.055,.16,.26],red:C=[.45,.05,.03];for(const e of [-1,1]){wheel(k,-.2,at(-.2,e)+R,e*.96,R,red,{spokes:12,low});k.beam([-2.0,y,e*.62],[4.3,y-.18,e*.46],.12,L.boards,blue,.16);for(let i=0;i<7;i++)k.beam([-1.9+i*.6,y+.05,e*.68],[-1.95+i*.61,y+.52,e*.86],.06,L.boards,red);k.beam([-2.1,y+.52,e*.87],[1.95,y+.52,e*.87],.08,L.boards,blue);k.beam([-2.1,y+.30,e*.79],[1.85,y+.30,e*.79],.045,L.boards,[.60,.45,.12])}k.box(0-.05,y+.08,0,4.0,.07,1.3,L.boards,t);k.box(-.2,g+R,0,.13,.13,1.9,L.boards,iron)
  for(const [x,z] of [[-1.35,-.36],[-1.35,.36],[-.25,-.36],[-.25,.36],[.85,-.36],[.85,.36]] as const)put(k,x,y+.12,z,PI/2,1,o=>lying(o,0,0,0,.35,.95,low?9:16,[.33,.22,.12]));for(const x of [-.80,.30])put(k,x,y+.72,0,PI/2,1,o=>lying(o,0,0,0,.35,.95,low?9:16,[.30,.20,.11]));for(const x of [-1.5,-.4,.7])k.beam([x,y+.5,.88],[x+.3,y+1.20,.1],.03,L.thatch,fresh);
  k.beam([3.6,y-.14,-.5],[3.6,y-.14,.5],.09,L.boards,t);for(const e of [-1,1])k.beam([3.7,at(3.7,e*.6)-.05,e*.62],[3.55,y-.2,e*.2],.08,L.boards,t);

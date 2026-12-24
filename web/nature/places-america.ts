@@ -175,6 +175,7 @@ export const kentucky:readonly Place[]=[
  {name:'Gate with four boards',size:1.25,part:.375,gate:7,room:0,build:boardGate,tall:4},
  {name:'House with the columns',size:1.25,part:.52,great:true,off:[66,115],room:21,build:columnHouse,tall:15,far:1200,path:[0,15],trees:[-1,1].flatMap(e=>[-2,13,27,41].map((z,i)=>[i%2?'oak1+':'oak0+',e*(24+(i===0?1:0)-i*.8),z,16.5] as Own))},
  {name:'Wind pump',size:1.25,part:.66,off:[17,30],room:8,build:windPump,tall:12,far:700},
+ {name:'Lower barn',size:1.05,part:.78,off:[30,52],room:17,build:tobaccoBarn,tall:12,far:800,turn:-.35},
  {name:'Second gate',size:1.25,part:.885,gate:7,room:0,build:boardGate,tall:4}
 ]
 export const flathead:readonly Place[]=[
@@ -183,6 +184,7 @@ export const flathead:readonly Place[]=[
  {name:'Canoe and camp',size:1.4,part:0,ford:[0,34],bank:4,room:9,build:canoeCamp,tall:3},
  {name:'Hay derrick',size:1.2,part:.39,off:[17,32],room:11,build:hayDerrick,tall:11,far:700,turn:.25},
  {name:'Fire lookout',size:1.15,part:.545,great:true,off:[60,150],room:13,build:fireLookout,tall:19,far:1200},
+ {name:'Second derrick',size:1.2,part:.785,off:[19,36],room:11,build:hayDerrick,tall:11,far:700,turn:-.3},
  {name:'Cabin under turf',size:1.3,part:.68,off:[19,34],room:11,build:logCabin,tall:5.5,far:600,turn:.35,path:[0,7],smoke:[-4.5,5.3,-.2]},
  {name:'Wind pump',size:1.25,part:.90,off:[17,30],room:8,build:windPump,tall:12,far:700}
 ]

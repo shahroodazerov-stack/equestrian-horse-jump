@@ -1,6 +1,6 @@
 // The places to ride towards in the six wild landscapes: each land has five to eight and one great one, all of
-// them stand on dry ground, nothing solid is near either of the ways a horse can take, a new one comes in sight
-// every eight to ten seconds of the gallop, and together they keep inside their share of the picture.
+// them stand on dry ground, nothing solid is near either of the ways a horse can take, there is one at least
+// every seven hundred metres of the gallop, and together they keep inside their share of the picture.
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -46,6 +46,6 @@ for(const c of trails){
  }
 }
 for(const w of wrong)console.log('wrong:',w)
-assert.equal(wrong.size,0,'see above')
+assert.equal(wrong.size,0,'see above');assert.ok(apart<700,'the longest stretch without a place: '+apart.toFixed(0)+' m')
 assert.ok(most.seen<=60000,'triangles in view: '+most.seen);assert.ok(most.calls<=11,'draw calls: '+most.calls);assert.ok(most.low<=13000,'on Performance: '+most.low)
 console.log(`places: ${count} in six landscapes, at most ${apart.toFixed(0)} m of riding between two; at most in view ${most.seen} triangles in ${most.calls} calls, ${most.low} on Performance`)

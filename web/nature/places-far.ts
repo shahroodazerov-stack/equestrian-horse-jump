@@ -1,6 +1,7 @@
 // Places to ride towards in the cherry valley and in the forest at Deodoro.
 import {L,roof,walls,pane,door,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
+import {wineCart} from './places-europe'
 import {round_} from './wings'
 import {tau,lime,oak,fresh,grey,white,iron,dark,gold,ivy,moss,turned,tone,mix3,put,limb,log,fern,blades,panel,arched,stone,wheel,swept,type Build,type Place,type Lay} from './place-kit'
 import type {Kit} from '../wild-houses'
@@ -177,6 +178,7 @@ export const deodoro:readonly Place[]=[
  {name:'Parrot tree',size:1.2,part:.055,off:[13,22],room:6,build:parrotTree,tall:12,far:600},
  {name:'Coffee floor',size:1.1,part:.17,off:[23,42],room:13,build:coffeeFloor,tall:6,far:600,turn:.2,path:[0,7]},
  {name:'Rope bridge',part:0,ford:[0,-52],across:true,room:9,build:ropeBridge,tall:9,far:800,trees:wide=>[-1,1].map(e=>['giant2',e*(wide+5.5),0,e<0?33:30] as const)},
+ {name:'Cart by the cane',size:1.5,part:.405,off:[11,20],room:6,build:wineCart,tall:2.6,turn:.6},
  {name:'Chapel',size:1.2,part:.52,great:true,off:[58,135],room:15,build:chapel,tall:14,far:1200,turn:.25,path:[0,11]},
  {name:'Sugar mill',part:.665,off:[24,46],room:15,build:sugarMill,tall:18,far:1000,turn:.2},
  {name:'Lookout over the river',size:1.35,part:0,ford:[1,-42],bank:6.5,room:6,build:lookout,tall:6},
