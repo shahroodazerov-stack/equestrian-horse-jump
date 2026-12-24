@@ -137,7 +137,7 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
   shoulders:[-.030*sitC+.055*p+.024*work+.012*fC+.040*b,-.030*sitC+.012*a.loin+.030*p+.006*b+.022*n],
   foot:[-.066*calf+.022*sitH+.095*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.014*p+.008*e],into:.022*clip(calf),
   sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.15*calf-.06*b,
-  hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.055*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
+  hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.055*work+.036*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
   prop:n,hug:e,give:max(.42*fC,.95*e),stretch:clip(a.arms)

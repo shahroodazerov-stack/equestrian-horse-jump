@@ -15,7 +15,7 @@ type Actor=ReturnType<typeof pair>
 // Degrees in front of the upright, and millimetres in the frame of the saddle.
 function read(a:Actor){
  const m=new Matrix4().copy(a.bones[0].matrix).invert(),l=a.limbs,at=(v:Vector3)=>v.clone().applyMatrix4(m),mid=l[0].arm.position.clone().add(l[1].arm.position).multiplyScalar(.5),reach=a.person.fit.upper+a.person.fit.fore+.080
- return {trunk:Math.atan2(mid.x-a.torso.position.x,mid.y-a.torso.position.y)*deg,arm:l.map(q=>q.arm.position.distanceTo(q.wrist)/reach),hand:l.map(q=>at(q.wrist).x*1000),
+ return {trunk:Math.atan2(mid.x-a.torso.position.x,mid.y-a.torso.position.y)*deg,arm:l.map(q=>q.arm.position.distanceTo(q.wrist)/reach),hand:l.map(q=>at(q.wrist).x*1000),rein:at(l[0].hand.position).x*1000,
   boots:(l[1].shoe.position.z-l[0].shoe.position.z)*1000,foot:at(l[1].shoe.position).x*1000,lift:at(a.torso.position).y*1000,across:mid.z*1000}
 }
 const none=aided('nothing')
@@ -63,9 +63,10 @@ for(const who of [0,1,2]){
  for(let t=z-60;t<z+200;t++){poseOf(a,run,t);if(t%23===0)seen.set(t,read(a))}
  for(const t of [...seen.keys()].reverse()){poseOf(b,run,t);assert.deepEqual(read(b),seen.get(t),'A step back to '+t+' shows another rider')}}
 // ---- Rides from before the aids look as they did -----------------------------------------------
+// Where the rein lies in the fist, not the wrist: a new glove may hold it with other fingers.
 {const old=ridden({rider:'good',version:24}),a=pair(model,2,0,true,old.course)
  for(let t=0;t<old.rec.ticks;t+=61){old.seek(t);assert.equal(old.lookAt().rider.aids,undefined,'An old ride has aids at '+t)}
- const was:Record<number,[number,number,number]>={532:[19.87,301.96,47.31],577:[50.81,640.66,55.4],900:[18.26,320.72,53.82],1202:[30.47,318.44,151.55],1520:[21.16,327.04,48.38]}
- for(const [t,[trunk,hand,foot]] of Object.entries(was)){poseOf(a,old,+t);const r=read(a);hold('trunk of the old ride at '+t,r.trunk,trunk-.02,trunk+.02);hold('hand of the old ride at '+t,r.hand[0],hand-.2,hand+.2);hold('foot of the old ride at '+t,r.foot,foot-.2,foot+.2)}}
+ const was:Record<number,[number,number,number]>={532:[19.87,365.59,47.31],577:[50.81,701.08,55.4],900:[18.26,391.17,53.82],1202:[30.47,386.25,151.55],1520:[21.16,387.71,48.38]}
+ for(const [t,[trunk,hand,foot]] of Object.entries(was)){poseOf(a,old,+t);const r=read(a);hold('trunk of the old ride at '+t,r.trunk,trunk-.02,trunk+.02);hold('hand of the old ride at '+t,r.rein,hand-.2,hand+.2);hold('foot of the old ride at '+t,r.foot,foot-.2,foot+.2)}}
 assert(!wrong.length,'\n'+wrong.slice(0,40).join('\n')+(wrong.length>40?`\n... ${wrong.length} in all`:''))
 console.log('Seven aids and four fences of three riders are where they belong')
