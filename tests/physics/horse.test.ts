@@ -51,3 +51,18 @@ int main(){horse::Horse h;horse::set(h,6,1);auto go=[&](int n){for(int i=0;i<n;i
  }finally{rmSync(dir,{recursive:true})}
 }
 console.log({long:open.length,short:closed.length,wide:Object.values(T).map(r=>+r.wide.toFixed(1))})
+// From a halt to a canter and back, by nothing but more or less work: walk, trot, canter,
+// on the lead that leg and weight ask for, and the change of lead in the air.
+{
+ const said=(b:{gait:number,lead:number})=>['halt','walk','trot','canter'][b.gait]+(b.gait<3?'':b.lead>0?' right':' left')
+ for(const side of [1,-1]){
+  const h=new Ridden(0,1,undefined,module()),way:string[]=[said(h.body)],own=side>0?' right':' left',other=side>0?' left':' right'
+  const go=(s:number,w:Way,back:[number,number]=[0,0])=>{for(let i=0;i<s*120;i++){const a=aids(h,w);a.behind=back;if(h.body.gait===0&&w.leg&&i%90<20)a.leg=[w.leg,w.leg];h.step(a);const n=said(h.body);if(n!==way.at(-1))way.push(n)}return h.body}
+  const outer:[number,number]=side>0?[1,0]:[0,1],inner:[number,number]=side>0?[0,1]:[1,0]
+  go(3,{leg:80});const walk=go(6,{});assert.equal(way.join(', '),'halt, walk');assert.ok(walk.speed>1.3&&walk.speed<2.1)
+  go(3,{leg:130});const trot=go(6,{});assert.equal(way.join(', '),'halt, walk, trot');assert.ok(trot.speed>3&&trot.speed<4.3)
+  go(4,{leg:200,side:.05*side},outer);const canter=go(4,{});assert.equal(way.join(', '),'halt, walk, trot, canter'+own);assert.ok(canter.speed>5&&canter.speed<6.6)
+  go(3,{leg:150,hand:.03,side:-.08*side,look:-side},inner);assert.equal(way.at(-1),'canter'+other,way.join(', '));assert.equal(way.length,5)
+  go(3,{});go(14,{hand:.055,ahead:-.08,up:0});assert.equal(way.slice(5).join(', '),'trot, walk, halt');assert.equal(h.body.speed,0)
+ }
+}
