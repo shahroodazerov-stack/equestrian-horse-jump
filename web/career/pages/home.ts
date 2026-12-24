@@ -21,7 +21,7 @@ export type Strip={list:Entry[],next?:Entry,city:string,drill?:Session,k?:Skill,
 export function strip(q:Strip):string{
  const cell=(e:Entry):[string,string,string]=>{
   if(e.k==='drill'){const f=e.done as FactOf<'drill'>|undefined;return [on(e),names[(f?.what??q.k) as Skill],f?tr`${f.n} of ${tries}`:'']}
-  if(e.k==='guest'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.duel?clean(q.duel.who.n):tr`A guest`,f?gapOf(f):q.duel?tr`with ${clean(q.duel.horse)}`:'']}
+  if(e.k==='guest'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.duel?clean(q.duel.who.n):tr`A guest`,f?gapOf(f):q.duel&&e===q.next?tr`with ${clean(q.duel.horse)}`:'']}
   if(e.k==='line'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.line?tr`${q.city}, fences ${told(q.line.there,q.line.line).name}`:tr`The line for ${q.city}`,f?tr`${f.n} of ${f.of} clear`:'']}
   return [dates(e.week),q.city,'']
  }
