@@ -42,7 +42,7 @@ export const heightOf=(s:readonly number[])=>clamp(Math.round(cmOf(jumpOf(s))/5)
 
 // What age allows. From five to eleven these are the steps of `ripe` in the
 // career, and tests/yard-foals.ts holds the two together.
-export const ripeAt=(age:number)=>age<3?0:[60,90,110,115,125,135,140,150,165][clamp(age-3,0,8)]
+export const ripeAt=(age:number)=>age<3?0:[60,90,120,130,140,140,145,155,165][clamp(age-3,0,8)]
 // Best years are ten to thirteen. From fourteen on wind and back go first,
 // then strength. Technique and heart stay. Before five a youngster has a share
 // of what it will have then, so that no birthday takes anything away.

@@ -19,5 +19,13 @@ export const answers:Record<string,Weight[]>={
  favour:[{cost:'fresh',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],
  rein:[{cost:'money',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],
  price:[{cost:'horse',warm:{valentin:.4}},{cost:'money',warm:{valentin:1}},{cost:'warmth',warm:{valentin:-3}}],
+ lastone:[{cost:'fresh'},{cost:'chance',warm:{hanneke:.6}}],
+ herquestion:[{cost:'chance'},{cost:'chance'},{cost:'chance'}],
+ lasttime:[{cost:'chance'},{cost:'chance'}],
+ condition:[{cost:'promise',warm:{philippa:1}},{cost:'chance',warm:{philippa:.6}}],
+ legs:[{cost:'horse',warm:{tomek:-1,hanneke:-.8}},{cost:'chance',warm:{tomek:2,philippa:1.4,hanneke:1}},{cost:'warmth',warm:{tomek:-.6,philippa:-1.2}}],
+ thelorry:[{cost:'horse',warm:{philippa:1,tomek:.6}},{cost:'horse',warm:{philippa:.6}}],
+ sentback:[{cost:'money',warm:{philippa:3}},{cost:'chance',warm:{philippa:.4}}],
+ nodate:[{cost:'money',warm:{philippa:2}},{cost:'chance'}],
  question:[{cost:'money',warm:{valentin:2.5}},{cost:'horse'},{cost:'money',warm:{valentin:.4}}]
 }

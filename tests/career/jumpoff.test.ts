@@ -3,6 +3,9 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {courseAt,coursesAt,stops,visit} from '../../content/circuit'
+import {sundayOf} from '../../content/sunday'
+import {neutral} from '../../content/horse'
+import {ridden} from '../../tools/career/saddle'
 import {length,len} from '../../content/courses'
 import {raised} from '../../content/classes'
 import {cut,shortened} from '../../content/jumpoff'
@@ -28,6 +31,7 @@ for(const site of stops.keys())for(const c of [coursesAt(site)[0],coursesAt(site
  }
 }
 assert.ok(none.length<2,'Without one: '+none)
+const tried=new Set<string>(),day={version:22,mount:{...neutral,power:62,scope:66,care:58,courage:60},fatigue:0}
 // In every show with a jump-off it is another course than each first round of
 // that show, and it belongs to the round just ridden.
 for(const s of calendar(1).filter(s=>!places[s.place].land)){
@@ -36,7 +40,15 @@ for(const s of calendar(1).filter(s=>!places[s.place].land)){
   const a=courseOf(s,1,k,0),b=courseOf(s,1,k,1);if(!b.id.includes('j')){assert.ok(none.some(id=>a.id.startsWith(id)));continue}
   assert.ok(!first.includes(b.id.replace(/h\d+/,'')));for(const g of b.g.slice(1,-1))assert.ok(a.g.some(q=>q.num===g.num&&q.part===g.part&&len(q.p,g.p)<1e-9),s.id+': fence '+g.num+' has not moved')
  }
- // A new rider has something to ride on Sunday at every national show.
- if(!s.level){const sunday=list.filter(k=>k.day===4&&k.need<=120);assert.equal(sunday.length,1);assert.notEqual(courseOf(s,1,sunday[0]).id,courseOf(s,1,list[1]).id);assert.equal(turned(s,1)?courseOf(s,1,sunday[0]).id.endsWith('x'):courseOf(s,1,sunday[0]).id.endsWith('x'),!turned(s,1))}
+ // A new rider has something to ride on Sunday at every national show, and it is
+ // not the ground plan of any other class there: a part of the big course, without
+ // water and without a treble, with a jump-off of its own.
+ if(!s.level){
+  const small=list.filter(k=>k.day===4&&k.need<=120);assert.equal(small.length,1);const c=courseOf(s,1,small[0]),g=c.g.filter(g=>g.k)
+  assert.ok(sundayOf(coursesAt(places[s.place].site!)),stops[places[s.place].site!].city+' has a small course');assert.equal(first.filter(id=>id===c.id.replace(/h\d+/,'')).length,1,'Nobody else rides it');assert.equal(c.id.endsWith('x'),turned(s,1))
+  assert.ok(g.every(g=>g.k===1&&g.part<3&&g.h<=1.2)&&g.length>8&&g.length<13&&c.len>350&&c.len<545,c.id);assert.deepEqual([...new Set(g.map(q=>q.num))],Array.from({length:new Set(g.map(q=>q.num)).size},(_,i)=>i+1),'Numbered from one')
+  const off=courseOf(s,1,small[0],1);assert.ok(off.id.includes('sj')&&off.mode===3&&off.len<c.len*.85,off.id)
+  for(const q of [c,off]){assert.equal(courseAt(places[s.place].site!,q.id),q,'A stored ride finds it: '+q.id);if(!tried.has(q.id)){tried.add(q.id);const r=[1,2].map(seed=>ridden(q,day,'good',{seed}).result);assert.ok(r.every(r=>r.status===1&&r.score<=8),q.id+' is rideable: '+r.map(r=>r.status+'/'+r.score))}}
+ }
 }
 console.log(`${n} jump-offs, ${Math.round(share/n*100)}% of the first round on average, ${rode} rides clear`)
