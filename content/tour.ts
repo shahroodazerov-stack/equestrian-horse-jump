@@ -5,32 +5,32 @@ import {arc,gate,length,type Course,type Gate,type P} from './courses'
 // longitudinal lines at a vertical tangent. The middle of a line can
 // cross another line, so keep the crossings clear when placing fences.
 export type TourPlan=Plan
-type Plan=[name:string,advice:string,south:number[],north:number[],ends:number[],stations:number[][],water:number]
+type Plan=[name:string,south:number[],north:number[],ends:number[],stations:number[][],water:number]
 const plans:Plan[]=[
- ['Attica Cup','Straighten for the early double. Look across the centre before turning for home.',[-34,-11,12,34],[-34,12,-11,34],[30,-34,30],[[-30,-12,-1,18],[17,-18],[-15,16],[17,1,-15,-26]],8],
- ['Emperor’s Trophy','Keep the canter together through the treble. Open up on the final approach.',[34,11,-12,-34],[34,10,-14,-34],[36,-32,38],[[-30,-9,12,23],[21,3,-8,-19],[-19,1,20],[24,5,-11,-28]],10],
- ['Foothills Classic','Ride the outside sweep to the water and shorten before the return double.',[-33,12,-11,34],[-33,-11,12,34],[37,-32,37],[[-32,-14,5,23],[23,-18],[-19,20],[21,10,-9,-26]],3],
- ['Liffey Challenge','Prepare for the short turn by the iron stand. Save a stride for the last spread.',[32,9,-14,-36],[32,12,-8,-30],[31,-36,39],[[-27,-7,13],[17,-3,-14,-25],[-20,-9,9,24],[23,6,-11,-27]],2],
- ['Pine Terrace','Find the new line after the long bend. Stay centred through the last combination.',[-32,-10,13,35],[-32,13,-10,35],[28,-36,28],[[-31,-15,1,12],[15,-19,-30],[-16,15],[14,-2,-13,-24]],0],
- ['Grand Nave','Keep a compact canter in the double, then aim down the glass gallery.',[35,13,-9,-32],[35,6,-16,-37],[36,-39,35],[[-28,-7,4,21],[22,4,-14,-25],[-25,-4,15],[21,3,-8,-26]],0],
- ['Yacht Club Cup','Hold the harbour bend. Rebalance before the final combination.',[-31,-9,11,32],[-31,-11,10,35],[39,-37,33],[[-32,-11,10,21],[25,5,-14,-25],[-21,0,20],[18,-1,-18,-29]],0],
- ['Pearl Classic','Take the long diagonal under lights and collect before the home doubles.',[34,-12,11,-35],[34,11,-12,-35],[34,-33,34],[[-31,-15,-4,17],[19,-19],[-18,17],[19,8,-11,-22]],0],
- ['Palexpo Masters','Stay straight through the treble and set up the turn under the light bridges.',[-36,-16,6,31],[-36,-12,12,34],[37,-35,36],[[-29,-10,8,19],[22,5,-6,-17],[-22,-3,15],[23,4,-16,-27]],0],
- ['Chelsea Trophy','Ride forward through the central crossing. Take back before the last spread.',[33,11,-11,-33],[33,-11,11,-33],[29,-35,29],[[-31,-14,-3,14],[16,-18],[-15,15],[16,-1,-12,-28]],0]
+ ['Attica Cup',[-34,-11,12,34],[-34,12,-11,34],[30,-34,30],[[-30,-12,-1,18],[17,-18],[-15,16],[17,1,-15,-26]],8],
+ ['Emperor’s Trophy',[34,11,-12,-34],[34,10,-14,-34],[36,-32,38],[[-30,-9,12,23],[21,3,-8,-19],[-19,1,20],[24,5,-11,-28]],10],
+ ['Foothills Classic',[-33,12,-11,34],[-33,-11,12,34],[37,-32,37],[[-32,-14,5,23],[23,-18],[-19,20],[21,10,-9,-26]],3],
+ ['Liffey Challenge',[32,9,-14,-36],[32,12,-8,-30],[31,-36,39],[[-27,-7,13],[17,-3,-14,-25],[-20,-9,9,24],[23,6,-11,-27]],2],
+ ['Pine Terrace',[-32,-10,13,35],[-32,13,-10,35],[28,-36,28],[[-31,-15,1,12],[15,-19,-30],[-16,15],[14,-2,-13,-24]],0],
+ ['Grand Nave',[35,13,-9,-32],[35,6,-16,-37],[36,-39,35],[[-28,-7,4,21],[22,4,-14,-25],[-25,-4,15],[21,3,-8,-26]],0],
+ ['Yacht Club Cup',[-31,-9,11,32],[-31,-11,10,35],[39,-37,33],[[-32,-11,10,21],[25,5,-14,-25],[-21,0,20],[18,-1,-18,-29]],0],
+ ['Pearl Classic',[34,-12,11,-35],[34,11,-12,-35],[34,-33,34],[[-31,-15,-4,17],[19,-19],[-18,17],[19,8,-11,-22]],0],
+ ['Palexpo Masters',[-36,-16,6,31],[-36,-12,12,34],[37,-35,36],[[-29,-10,8,19],[22,5,-6,-17],[-22,-3,15],[23,4,-16,-27]],0],
+ ['Chelsea Trophy',[33,11,-11,-33],[33,-11,11,-33],[29,-35,29],[[-31,-14,-3,14],[16,-18],[-15,15],[16,-1,-12,-28]],0]
 ]
 const sprints:Plan[]=[
- ['Laurel sprint','Settle the double before the sweeping last turn.',[-31,-9,29],[-31,-9,29],[35,-29],[[-24,0,15],[17,6,-15],[-13,9,26]],0],
- ['Kaiser sprint','Hold the first turn tight. Let the stride open on the last line.',[30,6,-29],[30,5,-30],[24,-33],[[-29,-9,8],[9,-12],[-17,-6,17]],0],
- ['Spruce sprint','Lengthen up the first line and recover for the final pair.',[-34,1,23],[-34,2,30],[29,-37],[[-27,-5,12],[14,-6,-20],[-19,2,13]],0],
- ['Clover sprint','Balance the short bend after the double.',[-29,-8,20],[-29,-7,33],[37,-22],[[-24,-1,10],[21,-5],[-8,12,29]],0],
- ['Borghese sprint','Turn early onto the middle line, then push for home.',[31,-2,-28],[31,-4,-30],[26,-27],[[-25,-4,7],[10,-10],[-11,10,28]],0],
- ['Vault sprint','Meet the double straight after the first turn.',[-26,5,34],[-26,16,35],[27,-33],[[-24,3,14],[11,0,-16],[-18,4,24]],0],
- ['Marina sprint','Protect the outside shoulder through the tight harbour turn.',[27,6,-21],[27,4,-30],[40,-25],[[-29,-11,9,20],[25,-8],[-9,11,28]],0],
- ['Moonlit sprint','Look for the inside line after the third fence.',[-32,7,31],[-32,-5,27],[33,-34],[[-24,-4,16],[16,-3,-14],[-17,7,25]],0],
- ['Lac sprint','Collect through the double and accelerate past the suites.',[35,2,-21],[35,15,-33],[31,-34],[[-26,-3,8],[15,-10],[-18,0,17,28]],0],
- ['Thames sprint','Stay forward on the sweeping bend and shorten into the last double.',[-28,-4,34],[-28,2,26],[24,-30],[[-29,-9,8],[8,-14],[-15,7,18]],0]
+ ['Laurel sprint',[-31,-9,29],[-31,-9,29],[35,-29],[[-24,0,15],[17,6,-15],[-13,9,26]],0],
+ ['Kaiser sprint',[30,6,-29],[30,5,-30],[24,-33],[[-29,-9,8],[9,-12],[-17,-6,17]],0],
+ ['Spruce sprint',[-34,1,23],[-34,2,30],[29,-37],[[-27,-5,12],[14,-6,-20],[-19,2,13]],0],
+ ['Clover sprint',[-29,-8,20],[-29,-7,33],[37,-22],[[-24,-1,10],[21,-5],[-8,12,29]],0],
+ ['Borghese sprint',[31,-2,-28],[31,-4,-30],[26,-27],[[-25,-4,7],[10,-10],[-11,10,28]],0],
+ ['Vault sprint',[-26,5,34],[-26,16,35],[27,-33],[[-24,3,14],[11,0,-16],[-18,4,24]],0],
+ ['Marina sprint',[27,6,-21],[27,4,-30],[40,-25],[[-29,-11,9,20],[25,-8],[-9,11,28]],0],
+ ['Moonlit sprint',[-32,7,31],[-32,-5,27],[33,-34],[[-24,-4,16],[16,-3,-14],[-17,7,25]],0],
+ ['Lac sprint',[35,2,-21],[35,15,-33],[31,-34],[[-26,-3,8],[15,-10],[-18,0,17,28]],0],
+ ['Thames sprint',[-28,-4,34],[-28,2,26],[24,-30],[[-29,-9,8],[8,-14],[-15,7,18]],0]
 ]
-export function build([name,question,south,north,ends,stations,water]:Plan,site:number,off:boolean,asDrawn=false):Course{
+export function build([name,south,north,ends,stations,water]:Plan,site:number,off:boolean,asDrawn=false):Course{
  const heights=[1.25,1.34,1.29,1.39,1.31,1.37,1.27]
  const start:P=[south[0],-47],route:P[]=[start],g:Gate[]=[gate(start,[0,1])]
  let num=0
@@ -66,7 +66,7 @@ export function build([name,question,south,north,ends,stations,water]:Plan,site:
  }
  g.push(gate(route.at(-1)!,[0,off?1:-1],num+1))
  const len=length(route)
- return {id:'gp'+site+(off?'s':'m'),name,question,mode:off?3:0,night:false,route,g,spawn:[start[0],-54],yaw:0,len,limit:Math.ceil(len/(off?6.12:5.52))}
+ return {id:'gp'+site+(off?'s':'m'),name,question:'',mode:off?3:0,night:false,route,g,spawn:[start[0],-54],yaw:0,len,limit:Math.ceil(len/(off?6.12:5.52))}
 }
 export const rounds=(site:number,asDrawn=false)=>[build(plans[site],site,false,asDrawn),build(sprints[site],site,true,asDrawn)]
 export const tour=plans.map((_,i)=>rounds(i))

@@ -10,7 +10,7 @@ import {neutral} from '../../content/horse'
 import {Run} from '../../web/run'
 import {coreFile,newest} from '../../web/riding-core'
 import {cameraman,type Take} from '../../web/view/cameras'
-import {follow} from '../../web/view/follow'
+import {follow,standing,weight} from '../../web/view/follow'
 import {Rider,skills} from '../../tools/riding/players'
 const course=visit(tracks[3],1,0,false),version=newest(course.mode)
 const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skills.good.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(course,skills.good,1)
@@ -51,7 +51,7 @@ assert(a.sky>.3&&a.sky<.38,'the horizon lies a third from the top');assert(c.sky
 // Six, three and one stride before the take-off: how much of the ground in front of
 // the fence is free of the horse and his rider, and whether the whole fence is in the picture.
 function reading(shots:Shot[]){
- const none=()=>({free:0,whole:0,deep:0,n:0}),rows:Record<number,ReturnType<typeof none>>={6:none(),3:none(),1:none()},p=new T.Vector3()
+ const none=()=>({free:0,whole:0,deep:0,hid:0,n:0}),rows:Record<number,ReturnType<typeof none>>={6:none(),3:none(),1:none()},p=new T.Vector3()
  for(let i=1;i<shots.length;i++)for(const k of [6,3,1]){
   const {s,eye}=shots[i],before=shots[i-1].s,m=1.9+k*3.4
   if(s[20]<0||s[19]>=0||!(before[21]>m&&s[21]<=m)||before[20]!==s[20])continue
@@ -62,12 +62,25 @@ function reading(shots:Shot[]){
   let seen=0;for(let j=0;j<=20;j++){const x=at(-1.9,(j/20-.5)*g.w).x;if((x<left||x>right)&&Math.abs(x)<1)seen++}
   // The last stride before the take-off, in lines of 720: so finely can the distance be read.
   row.deep+=360*(at(-1.9,0).y-at(-5.3,0).y);row.free+=seen/21;row.whole+=Number(Math.abs(at(0,-g.w/2,g.h).x)<1&&Math.abs(at(0,g.w/2,g.h).x)<1&&at(0,0,g.h).y<1);row.n++
+  const mid=at(-1.9,0).x;row.hid+=Number(mid>left&&mid<right)
  }
  return rows
 }
 const read=reading(now),old=reading(then)
-for(const k of [6,3,1])console.log(k,'strides out: free',(100*read[k].free/read[k].n).toFixed(0)+'% of the take-off line, whole fence in',read[k].whole+'/'+read[k].n,'the last stride is',(read[k].deep/read[k].n).toFixed(0),'lines deep, high stand',(100*old[k].free/old[k].n).toFixed(0)+'%',old[k].whole+'/'+old[k].n,(old[k].deep/old[k].n).toFixed(0))
+for(const k of [6,3,1])console.log(k,'strides out: free',(100*read[k].free/read[k].n).toFixed(0)+'% of the take-off line, whole fence in',read[k].whole+'/'+read[k].n,'the last stride is',(read[k].deep/read[k].n).toFixed(0),'lines deep, its middle hidden before',read[k].hid,'fences. High stand',(100*old[k].free/old[k].n).toFixed(0)+'%',old[k].whole+'/'+old[k].n,(old[k].deep/old[k].n).toFixed(0))
 for(const k of [6,3,1]){assert(read[k].free/read[k].n>.5,'the take-off can be seen '+k+' strides out');assert.equal(read[k].whole,read[k].n,'the whole fence is in the picture '+k+' strides out')}
+// Three strides out the lens has gone to the side, and he sees the place where he wants to take off.
+assert(read[3].hid<=read[3].n/4,'the middle of the take-off is free three strides out')
+// Another lead, the next fence, a landing: nothing that changes in one tick may move the lens in one tick.
+for(const cam of [0,2]){
+ const all=film(cam),right=(f:Shot)=>new T.Vector3(1,0,0).applyQuaternion(f.eye.quaternion).setY(0).normalize();let side=0,roll=0
+ for(let i=62;i<all.length;i++){
+  const [a,b,c]=[all[i-2],all[i-1],all[i]],r=right(c)
+  side=Math.max(side,Math.abs(c.pos.clone().sub(b.pos).sub(b.pos.clone().sub(a.pos)).dot(r)));roll=Math.max(roll,Math.abs(c.roll-2*b.roll+a.roll))
+ }
+ console.log(cam?'Rider':'Follow','largest change of a step from one tick to the next:',(1000*side).toFixed(1),'mm sideways,',(1000*roll).toFixed(2),'mrad of roll')
+ assert(side<.004&&roll<.0012,'the lens has weight')
+}
 // A replay repeats every movement, at any rate of frames and from any moment.
 const again=film(0);now.forEach((f,i)=>assert(f.pos.equals(again[i].pos)&&f.roll===again[i].roll))
 for(const cam of [0,2]){
@@ -89,4 +102,13 @@ const steady=film(0,true),seat=film(2,true),saddle=film(2)
 console.log('up and down in half a second: Follow',(100*range(now)).toFixed(1),'cm, saddle',(100*range(saddle)).toFixed(1),'cm, reduced motion',(100*range(steady)).toFixed(1),(100*range(seat)).toFixed(1))
 assert(range(film(0,false,1,0,1))>range(film(0,false,1,0,.3)),'the setting Camera movement counts')
 assert(steady.every(f=>f.roll===0&&Math.abs(f.pos.y-steady[0].pos.y-.0)<.4)&&seat.every(f=>f.roll===0),'reduced motion neither leans nor shakes')
+// From a walk to a canter in a second and a half: the lens opens without a jump, and horse
+// and rider keep their size while the stands behind them move away.
+{
+ const carry=weight(),f={yaw:0,look:0,h:0,inset:.27},all:{fov:number,size:number}[]=[]
+ for(let i=0;i<480;i++){const v=1.3+4.7*Math.min(1,Math.max(0,(i-120)/180)),r=carry(f,0,v,i/120,!i),p=standing(r.f,6.1,47,v,0,r.walk);all.push({fov:p.fov,size:1/(p.back*Math.tan(p.fov*Math.PI/360))})}
+ const [slow,quick]=[all[100],all.at(-1)!],turn=Math.max(...all.slice(1).map((q,i)=>Math.abs(q.fov-all[i].fov)*120))
+ console.log('lens at a walk',slow.fov.toFixed(0),'degrees, at a canter',quick.fov.toFixed(0)+', at most',turn.toFixed(1),'degrees a second, the pair',(100*quick.size/slow.size-100).toFixed(0)+'% larger')
+ assert(quick.fov-slow.fov>4&&turn<7&&Math.abs(quick.size/slow.size-1)<.08)
+}
 console.log('pace: ok')

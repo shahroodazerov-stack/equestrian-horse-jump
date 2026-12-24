@@ -1,4 +1,4 @@
-// The nameplate is the cursor. One lies on every page, on the control that a
+// The number board is the cursor. One stands on every page, on the control that a
 // press would reach. Keys, controller and mouse all move the same one, so what
 // has the focus and what looks chosen can never be two different things.
 import {current,land,take,usable} from '../focus'
@@ -6,10 +6,10 @@ import {ui} from '../ui'
 import {app} from '../app/state'
 import {sound} from './sound'
 type Box={left:number,top:number,right:number,bottom:number}
-// In the ring and on a camera there is no brass, and before the start there is no
+// In the ring and on a camera there is no cursor, and before the start there is no
 // page.
 const bare=['boot','riding','salute','bow','away','photo']
-// These documents are paper. Everything else is a flap of leather.
+// These documents are white pages, the others are black.
 const papers=['guide','design','draw','standings']
 // A line of the settings is one control, whatever stands in it.
 const whole='.opt,.mix label'
@@ -32,8 +32,6 @@ function slide(e:HTMLElement,a:Box,b:Box){
  const from={top:px(n(at.top)+a.top-b.top),right:px(n(at.right)+b.right-a.right),bottom:px(n(at.bottom)+b.bottom-a.bottom),left:px(n(at.left)+a.left-b.left),height:'auto'}
  const to={top:at.top,right:at.right,bottom:at.bottom,left:at.left,height:'auto'}
  e.animate([from,to],{duration:140,easing:'cubic-bezier(.3,.1,.2,1)',pseudoElement:'::after'})
- // The rivets of a large plate travel with it.
- if(e.matches('.riveted,[data-page=pause] .primary'))e.animate([{transform:`translate(${px(a.left-b.left)},${px((a.top+a.bottom-b.top-b.bottom)/2)})`},{transform:'none'}],{duration:140,easing:'cubic-bezier(.3,.1,.2,1)',pseudoElement:'::before'})
 }
 export function lay(to:HTMLElement,move=true){
  const e=host(to)
@@ -58,7 +56,7 @@ export function settle(){
   if(trail.length>20)trail=trail.slice(-10)
   shown=page;last=undefined
   ui.dataset.page=page
-  // The leather of the first page hangs there since the game began to load.
+  // The first page stands there since the game began to load.
   if(first||app.cfg.reduced)delete ui.dataset.enter;else ui.dataset.enter=back&&!inside?'back':'in'
   if(!bare.includes(page))sound(back?'back':papers.includes(page)?'paper':'page')
  }else delete ui.dataset.enter

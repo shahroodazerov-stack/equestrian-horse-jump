@@ -16,16 +16,18 @@ for(const help of [0,1,2])for(const cues of [true,false]){
 }
 // Every combination survives saving and reading, and the old settings follow.
 let count=0
-for(const line of [true,false])for(const eye of [0,1,2] as const)for(const takeOff of [true,false])for(const balance of [true,false])for(const seat of [true,false])for(const marks of [0,1,2] as const){
- const a:Aids={line,eye,takeOff,balance,seat,marks},c=cfg();setAids(c,a);count++
+for(const line of [true,false])for(const eye of [0,1,2] as const)for(const takeOff of [true,false])for(const balance of [true,false])for(const seat of [true,false])for(const turn of [true,false])for(const marks of [0,1,2] as const){
+ const a:Aids={line,eye,takeOff,balance,seat,turn,marks},c=cfg();setAids(c,a);count++
  const back=JSON.parse(JSON.stringify(c)) as Settings
  assert.deepEqual(aidsOf(back),a)
  assert.equal(c.cues,marks>0)
  assert.equal(c.help,helpFor(c,21));assert.equal(c.help,takeOff?0:marks?1:2)
- assert.deepEqual(unpackAssists(helpFor(c,22)),{eye,takeOff,balance,seat})
+ assert.deepEqual(unpackAssists(helpFor(c,22)),{eye,takeOff,balance,seat});assert.deepEqual(unpackAssists(helpFor(c,26)),{eye,takeOff,balance,seat,...(turn?{turn}:{})})
  assert.equal(presetOf(a)!==undefined,Object.values(presetAids).some(p=>JSON.stringify(p)===JSON.stringify({...p,...a})))
 }
-assert.equal(count,144)
+assert.equal(count,288)
+// Settings from before the switch for the turns had none. The turn goes with the seat.
+for(const p of presetNames){const c=cfg(),{turn,...before}=presetAids[p];setAids(c,before as Aids);assert.equal(!!aidsOf(c).turn,before.seat)}
 // The three presets are the three old levels.
 presetNames.forEach((p,i)=>{const c=cfg();setAids(c,presetAids[p]);assert.equal(c.help,i);assert.equal(presetOf(aidsOf(c)),p)})
 // An older page turns help by itself: the last word counts.

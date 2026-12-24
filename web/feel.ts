@@ -35,19 +35,22 @@ export function lateRise(){
 const near=(p:number,at:number,wide=.2)=>{const d=p-at,q=(d-Math.round(d))/wide;return q>-1&&q<1?cos(q*PI/2)**4:0}
 export type Stride={hang:number,sit:number,pair:number,fore:number,pull:number,sway:number}
 export function strides(){
- const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5
+ const step=clock(),now:Stride={hang:0,sit:0,pair:0,fore:0,pull:0,sway:0};let top=.5,lead=1
  return Object.assign((s:Float32Array,cut:boolean,flow=0,dull=0)=>{
   const dt=step(s[0]/120,cut),p=s[7],a=2*PI*p,gait=s[6],run=gait>=3?1:0,trot=gait===2?1:0,walk=gait===1?1:0
   if(s[19]>=0)top=Math.max(s[19]<.1?0:top,s[17]);else if(dt<0)top=.5
   // Bigger at a gallop, smaller when he is collected. With flow the beats melt together.
   const k=clip(s[4]/6)*(1+.8*fast(s[4]))*(1-.35*clip(s[13]-.35)),hard=k*(1-.45*flow),on=1+dull
+  // When he changes his lead he throws his weight over within a stride. It once jumped by
+  // two centimetres in one tick, and the horizon with it.
+  const side=s[8]<0?-1:1;lead=dt<0?side:ease(lead,side,8,dt)
   const to:Stride={
    // On top of the body's own way up and down: longer above and shorter below.
    hang:k*(run*-cos(4*PI*(p-.24))+trot*-.7*cos(2*a-1.8)+walk*.8*sin(2*a)),
    sit:hard*(run*near(p,0)+trot*near(p,.02,.16)),pair:hard*(run*near(p,.25)*(1+.5*dull)+trot*near(p,.52,.16)),fore:hard*on*run*near(p,.5),
    // The neck takes the rein down and forward with a jerk and gives it back slowly.
    pull:k*run*(p>.26&&p<.98?p<.46?.5-.5*cos(PI*(p-.26)/.2):.5+.5*cos(PI*(p-.46)/.52):0),
-   sway:k*(run*sin(a-1.75)+trot*.3*sin(a)+walk*sin(a))
+   sway:k*lead*(run*sin(a-1.75)+trot*.3*sin(a)+walk*sin(a))
   }
   for(const q in to){const key=q as keyof Stride;now[key]=dt<0?to[key]:ease(now[key],to[key],30,dt)}
   return now
@@ -101,16 +104,16 @@ export function ridingLens(of:Life=life){
    const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],now:[clip(s[17]/1.2),45],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
     drift:[of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),5]})
    // The country is rougher.
-   const hard=k*g.ground*(open?1.2:1),lead=s[8]<0?-1:1,rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
+   const hard=k*g.ground*(open?1.2:1),rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
    // It sinks into the landing with him, later than he does and for longer.
    const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())
    const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0])
    return {
     up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much,
     back:much*(of.fall*g.pace+g.drift)+hard*of.push*(b.pull-.4)+k*of.over*g.height-of.run*land,
-    side:hard*lead*of.sway*b.sway-much*of.hang*g.hang,
+    side:hard*of.sway*b.sway-much*of.hang*g.hang,
     tilt:hard*-of.dip*(b.fore-.5*b.sit)-of.nod*land+.12*of.rough*rough,
-    roll:hard*lead*of.roll*b.sway,
+    roll:hard*of.roll*b.sway,
     wide:much*(of.wide*g.pace+1.6*g.height)
    }
   }

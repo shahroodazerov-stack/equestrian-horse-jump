@@ -92,7 +92,8 @@ export type Lesson={fence:number,part?:number,down:number,of:number,asks:Asks,st
  // The fence that asks the same in the big class, and its day.
  then?:{fence:number,part?:number,day:number,same?:1}}
 const letter=(p?:number)=>p?' ABC'[p]:''
-export function lessonText(q:Lesson,l:Lang):string{
+// `day` is the day on which it is read: on the day of the big class itself it is today.
+export function lessonText(q:Lesson,l:Lang,day?:number):string{
  const de=l==='de',N=q.fence+letter(q.part),out:string[]=[]
  out.push(de?`Sprung ${N} fiel in ${q.of} Runden ${q.down===1?'einmal':(num.de[q.down]??q.down)+'mal'}.`:`Fence ${N} came down ${q.down===1?'once':q.down===2?'twice':count(q.down,l)+' times'} in ${q.of} rounds.`)
  out.push(({
@@ -103,7 +104,8 @@ export function lessonText(q:Lesson,l:Lang):string{
   turn:de?'Er kommt gleich nach der Wendung.':'It comes straight out of the turn.',
   plain:de?'Es ist ein einfacher Steilsprung.':'It is a plain upright.'} as Record<Asks,string>)[q.asks])
  if(q.then){const d=dayName(q.then.day,l),M=q.then.fence+letter(q.then.part)
-  out.push(q.then.same?de?`Am ${d} steht er wieder da.`:`On ${d} it is there again.`:de?`Am ${d} fragt Sprung ${M} dasselbe.`:`On ${d} fence ${M} asks the same.`)}
+  const now=q.then.day===day,am=now?'Heute':'Am '+d,on=now?'Today':'On '+d
+  out.push(q.then.same?de?`${am} steht er wieder da.`:`${on} it is there again.`:de?`${am} fragt Sprung ${M} dasselbe.`:`${on} fence ${M} asks the same.`)}
  return out.join(' ')
 }
 // `q` is the place in the qualifier, 0 without one.

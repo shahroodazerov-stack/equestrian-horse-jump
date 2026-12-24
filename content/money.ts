@@ -165,6 +165,13 @@ export const hire=2300
 // other horse. Decided, all of it.
 export const asks={federation:(rep:number)=>200+Math.round(rep/10)*150,squad:3/4,firm:3,fair:1/2,poor:1/4} as const
 
+// An owner rings when this share of the last fourteen classes ended in the first quarter
+// of the field, and while no horse in the yard goes as high as `high`. What the breeder
+// asks from the rider who shows his horse, as a share of what it is worth on the first
+// day, and what is his if it is sold to somebody else. Decided. A tenth is what a sale
+// usually brings whoever arranged it.
+export const called={share:.5,high:160,price:.9,tenth:.1} as const
+
 // --- Wishes ---------------------------------------------------------------------------
 // What a rider who wins still wants, after everything in `works` of
 // web/career.ts. Decided. Each does one thing that can be felt in a round.

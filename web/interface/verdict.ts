@@ -9,40 +9,40 @@ import type {Ride} from '../vault'
 import {say} from '../../content/text'
 
 export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
-export const words:Record<Word,string>={deep:'Deep',right:'Right',long:'Long',rail:'Rail',stop:'Stop',out:'Run-out',water:'Water',hit:'Hit',lucky:'Lucky'}
+export const words:Record<Word,string>={deep:'Deep',right:'Right',long:'Long',rail:'Rail',stop:'Stop',out:'Run-out',water:'Water',hit:'Hit',lucky:'Rattled'}
 // Every cause of content/ride-events.ts, some of them split by how it came
 // about. First what it was, then what to do instead.
 export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'
 export const whys:Record<Why,[string,string]>={
  none:['',''],
- distance:['The distance was wrong','Shorten or lengthen earlier, six strides out.'],
- deep:['Too close','Shorten six strides out, so that the last one fits.'],
- long:['Too far away','Ride forward to it, or wait one more stride.'],
- impulsion:['No power in the canter','Leg and hand together before the turn.'],
- balance:['Balance lost','Sit up and hold before the fence.'],
- turn:['Balance lost in the turn','Sit up in the turn.'],
- landing:['Not back after the last fence','Sit up as soon as you land.'],
- line:['Off the middle','Look for the middle while you are still turning.'],
- angle:['At an angle','Ride deeper into the turn, then straight.'],
- fast:['Too much pace','Sit up and wait.'],
- slow:['Not enough pace','Ride forward out of the turn.'],
- spread:['Too slow for the spread','Ride forward to an oxer.'],
- tired:['No strength left','Ride the first half quieter.'],
- aid:['The aid came at the wrong moment','Ask on the last stride.'],
+ distance:['Wrong distance','Shorten or lengthen six strides out.'],
+ deep:['Too close','Shorten six strides out.'],
+ long:['Too far off','Lengthen six strides out, or add one.'],
+ impulsion:['No power','Leg and hand before the turn.'],
+ balance:['On the forehand','Half-halt three strides out.'],
+ turn:['Unbalanced in the turn','Sit up before you turn.'],
+ landing:['Flat after the last fence','Sit up in the first stride.'],
+ line:['Off the middle','Look at the fence while you turn.'],
+ angle:['At an angle','Go deeper into the turn.'],
+ fast:['Too fast','Sit up and wait.'],
+ slow:['Too slow','More leg out of the turn.'],
+ spread:['Too slow for the width','More leg to an oxer.'],
+ tired:['Tired','Ride the first half slower.'],
+ aid:['Asked at the wrong time','Ask on the last stride.'],
  early:['Asked too soon','Wait for the last stride.'],
  stride:['Asked a stride too soon','Wait for the last stride.'],
- late:['Asked too late','Ask as the front feet reach the spot.'],
- unasked:['Nobody asked','Ask on the last stride.'],
- ground:['The ground gave way','Hold the canter together on soft ground.'],
- height:['At the limit of the horse','Meet it exactly. There is nothing to spare.'],
- sight:['The horse was looking','Leg on the moment the ears go forward.'],
- trust:['The horse did not trust it','Give the horse one easy fence first.'],
- leg:['No leg in the last stride','Keep the leg on until he is up.'],
- behind:['Left behind in the air','Fold as his shoulders come up.'],
- ahead:['On his neck too soon','Wait until he leaves the ground.'],
- mouth:['Caught him in the mouth','Give both reins over the fence.'],
- rider:['You were not in the saddle','Sit still for three strides, then ride.'],
- heat:['Too hot to wait','Soften the hand before the turn, not in it.'],
+ late:['Asked too late','Ask one beat sooner.'],
+ unasked:['No leg','Ask on the last stride.'],
+ ground:['Soft ground','Shorten the canter there.'],
+ height:['High for this horse','Ride it the same again.'],
+ sight:['Looking at it','More leg when the ears go forward.'],
+ trust:['Did not trust it','Jump an easy one first.'],
+ leg:['No leg in the last stride','Leg until the front feet leave the ground.'],
+ behind:['Left behind in the air','Fold as the shoulders come up.'],
+ ahead:['On the neck too soon','Wait until the horse leaves the ground.'],
+ mouth:['Hand held in the air','Give both reins over the fence.'],
+ rider:['Out of the saddle','Sit for three strides, then ride.'],
+ heat:['Too hot','Soften the hand before the turn.'],
  touch:['Only a touch','Change nothing.']
 }
 export const phrase=(w:Why)=>say(whys[w][0])

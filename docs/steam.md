@@ -16,12 +16,12 @@ has done it there.
 | Window | `desktop/main.mjs`, `window.mjs` | Opens full screen the first time, then where it was left. F11 and Alt+Enter switch. Smallest size 960 × 540. One copy at a time. The screen stays awake while the window has focus, because a controller does not count as activity. |
 | Game files | `desktop/files.mjs` | Served as `stride://game/`. No port is opened. Paths outside the game are refused. A content policy allows only the game's own scripts. |
 | Saves | `desktop/saves.mjs`, `web/disk.ts` | `progress.json`, `settings.json` and `awards.json`, each written beside the old file and then moved into place. Three older copies are kept, at least ten minutes apart. A damaged file is set aside and the copy before it is used. |
-| Pictures and clips | `web/save-file.ts` | Photo mode writes to Pictures, clips to Videos, in a folder named The Last Stride. |
+| Pictures and clips | `web/save-file.ts` | Photo mode writes to Pictures, clips to Videos, in a folder named Showjumper. |
 | Achievements | `desktop/achievements.mjs`, `web/awards.ts` | The game names an achievement. A provider passes it on. Without Steam they are only kept on disk and are passed on at the next start with Steam. |
 | Trouble | `last-run.log` | Errors of the last run. The page is loaded again after a crash, twice at most. |
 
-Data folder: `%APPDATA%\The Last Stride` on Windows, `~/.config/The Last
-Stride` on Linux, `~/Library/Application Support/The Last Stride` on macOS.
+Data folder: `%APPDATA%\Showjumper` on Windows, `~/.config/Showjumper`
+on Linux, `~/Library/Application Support/Showjumper` on macOS.
 
 ## Build
 
@@ -52,7 +52,7 @@ covered by the Steamworks agreement of the publisher.
 3. **Sign** the Windows program (an EV or cloud certificate avoids the
    SmartScreen warning) and notarise the macOS one, or leave macOS out.
 4. **Steam pages**: app, depots for Windows and Linux, launch options
-   (`The Last Stride.exe`, `the-last-stride`), achievements, cloud, pictures.
+   (`Showjumper.exe`, `showjumper`), achievements, cloud, pictures.
 5. **Rights.** Close every line in "Licences and names" below.
 6. **Slow graphics cards.** Chromium restarts its graphics process when one step
    takes too long, and the game then shows "Display interrupted" with a button
@@ -89,7 +89,7 @@ appears.
 
 ### Cloud
 
-Auto-Cloud with the root `WinAppDataRoaming`, folder `The Last Stride/saves`,
+Auto-Cloud with the root `WinAppDataRoaming`, folder `Showjumper/saves`,
 pattern `*.json`, and an override of the root to `LinuxXdgConfigHome` for
 Linux. Exclude `*.damaged`. The numbered copies may be included. Quota: 64 MB
 and 32 files. When two computers disagree Steam asks the player. The file wins
@@ -220,7 +220,7 @@ Answers for the build as it stands. The person who signs has to confirm them.
 | **Real venue names**, such as Aachen, Hickstead, Spruce Meadows, Piazza di Siena, Royal Hospital Chelsea, RDS, and on the cross-country Burghley, Burnham Market and Pratoni del Vivaro | **Not cleared** | A lawyer decides: ask each venue, or use invented names. Some are registered marks, and a name in the title or on a capsule is a larger risk than one in a menu |
 | Recognisable buildings | **Not cleared** | Check panorama freedom in France, Italy and Greece, and for monuments the law on cultural property |
 | Olympic marks | The year was taken off the boards in Athens | Protected by their own laws in many countries. Keep the year, the rings and the word itself out of pictures and text. One venue is called Olympic Stadium (`content/grounds.ts`) |
-| The name The Last Stride | Not searched | Trade mark search in classes 9 and 41, and a search of the Steam store |
+| The name Showjumper | Not searched | Trade mark search in classes 9 and 41, and a search of the Steam store |
 
 ## Order of work
 

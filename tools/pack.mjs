@@ -33,9 +33,9 @@ let manifest=files.map(id=>{
  if(id.startsWith('sound/')){
   const duration=({'hillside.mp3':10.77})[id.slice(6)]
   if(!duration)throw Error('Missing credit '+id)
-  return {id,author:'The Last Stride with Suno',source:'audio-source/'+id.slice(6)+' via tools/sound.py',rights:'Suno generated output, see docs/sound.md',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Stereo edit, gain and encode at 32 kHz',clips:[{duration}],estimatedResident:Math.ceil(duration*32000)*8}
+  return {id,author:'Showjumper with Suno',source:'audio-source/'+id.slice(6)+' via tools/sound.py',rights:'Suno generated output, see docs/sound.md',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Stereo edit, gain and encode at 32 kHz',clips:[{duration}],estimatedResident:Math.ceil(duration*32000)*8}
  }
- const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('archivo')||id.includes('Archivo')?'Archivo Project Authors':id.includes('Three')?'Three.js authors':'The Last Stride'
+ const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('archivo')||id.includes('Archivo')?'Archivo Project Authors':id.includes('Three')?'Three.js authors':'Showjumper'
  const source=id==='extension.json'?'tests/studies/extension.ts':id==='thalia.json'?'tests/push-off.ts':id==='orion.json'?'tests/orion.ts':id.endsWith('wasm')?'sim/'+id.slice(0,-5)+'.cpp':id.includes('woff')?'npm / Fontsource':'Vite / web and content'
  const rights=author.includes('Project')?'OFL 1.1':author.includes('Three')?'MIT':'Original work with bundled dependencies credited in licenses'
  return {id,author,source,rights,status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'See build recipe',estimatedResident:buf.length}

@@ -208,6 +208,12 @@ export async function open(canvas:HTMLCanvasElement){
    view.lend(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02,...(e[8]?{travel:undefined}:{})})
   }
   Object.assign(window,{again:go,view})
+  // A film: ride so many ticks further and draw one picture from a place in the world. For tools/interface/film.mjs.
+  Object.assign(window,{roll(ticks:number,v:number[],from?:number){
+   if(from!==undefined)run.seek(from)
+   for(let i=0;i<ticks;i++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
+   s=over(run.s);eye={world:true,v};aim();go();return canvas.toDataURL('image/jpeg',.96).split(',')[1]
+  }})
   let part:ReturnType<typeof regionOf>|undefined
   const top=way.times===2?watch():undefined
   try{

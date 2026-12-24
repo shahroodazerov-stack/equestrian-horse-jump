@@ -18,7 +18,8 @@ export const tries=5
 // How many of the five are enough.
 export const needs:Record<Skill,number>={oxer:4,double:3,late:3,water:4,turn:4,calm:3,line:3,distance:3}
 export const ownAid:Record<Skill,'takeOff'|'balance'|'seat'>={oxer:'takeOff',double:'seat',late:'takeOff',water:'takeOff',turn:'balance',calm:'balance',line:'balance',distance:'balance'}
-export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[ownAid[skill]]:false})
+// Where the turn is an aid of its own he rides exactly that one himself, and keeps the help with the balance.
+export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[skill==='turn'&&a.turn?'turn':ownAid[skill]]:false})
 // The strides between two poles that lie 24 m apart. As the canter comes they are six.
 export const between=24
 const counts:Partial<Record<Skill,readonly number[]>>={late:[6,5,5,6,5],calm:[6,6,7,6,7],distance:[6,5,7,5,6]}
@@ -55,10 +56,10 @@ export function homeRide(skill:Skill,tall=110):Course{
  const l=length(route)
  const [name,question]={
   oxer:[tr`Oxers, going up`,tr`Five oxers. Each is higher and wider than the last, so bring more canter each time.`],
-  double:[tr`One stride between`,tr`Five doubles. Go with him over the first, sit up, and go with him again.`],
+  double:[tr`One stride between`,tr`Five doubles. Fold over the first, sit up, and fold again.`],
   late:[tr`Forward in five`,tr`24 metres between the poles. Six strides, five, five, six, five.`],
   water:[tr`Water, wider each time`,tr`From 2.40 to 4.20 metres. Bring pace and leave from close to the edge.`],
-  turn:[tr`Out of the turn`,tr`Five tight turns with a rail after each. Hold the outside rein, or he drifts past the middle.`],
+  turn:[tr`Out of the turn`,tr`Five tight turns with a rail after each. Hold the outside rein.`],
   calm:[tr`Seven short ones`,tr`24 metres between the poles. Six strides, six, seven, six, seven.`],
   line:[tr`Narrow fences`,tr`From 2.80 down to 1.80 metres. Straight, with both reins.`],
   distance:[tr`Six, five, seven`,tr`24 metres between the poles. Six strides, five, seven, five, six.`]}[skill]

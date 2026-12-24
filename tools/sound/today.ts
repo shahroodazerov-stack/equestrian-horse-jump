@@ -1,14 +1,14 @@
-// A ride in the riding of today, for the sound to be tried on. The hands are those
-// of tools/riding/physics.
+// A ride for the sound to be tried on. The hands are those of tools/riding/physics, and they
+// know the aids up to version 25. For the newest riding see tools/shoot/scripted.ts.
 import {readFileSync} from 'node:fs'
 import {Run} from '../../web/run'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile} from '../../web/riding-core'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {neutral} from '../../content/horse'
 import {rider,type Hand} from '../riding/physics/lib'
 import type {Ride} from '../../web/vault'
 export const hands={good:{fill:true,mend:true},idle:{ask:null},slack:{pace:-.6,ask:.2},rush:{pace:1,ask:.35}} satisfies Record<string,Hand>
-const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
+const version=25,wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 export function today(site:number,course:number,hand:keyof typeof hands,seed=1):Ride{
  const c=visit(coursesAt(site)[course],site,0,stops[site].sand),run=new Run(wasm,c,1,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed}}),h=rider(c,hands[hand])
  // The horse stands before the start until somebody asks him for a canter.
