@@ -18,7 +18,7 @@ export const chapterAt=(week:number)=>chapters.find(q=>week>=q.from&&week<=q.to)
 
 // Why a show stands in the plan. Every number in it was counted, not made up.
 export type Why=
- {k:'final'|'last'|'tour'|'hope',tour:Tour,have:number,need:number}|{k:'team',country:string}|{k:'vow',to:string}|{k:'dream'}
+ {k:'final'|'last'|'tour'|'hope',tour:Tour,have:number,need:number}|{k:'team',country:string}|{k:'vow',to:string}|{k:'wish',who:'federation'|'owner'|'sponsor',firm?:string,h?:number}|{k:'dream'}
  |{k:'again',h:number,tall:number,at:string}|{k:'water',tall:number,then:string,high:number}
  |{k:'raise',h:number,tall:number,left:number}|{k:'licence',left:number}|{k:'door',level:number}
  |{k:'surface',h:number,sand:boolean,clear:number,of:number,clear2:number,of2:number}
@@ -39,6 +39,7 @@ export function because(w:Why,q:Names,l:Lang):string{
    return de?`Zählt für die ${tours[w.tour]}. Bisher hast du ${some(w.have)} von ${count(w.need,l)} Ergebnissen.`:`Counts for the ${tours[w.tour]}. You have ${count(w.have,l)} of ${count(w.need,l)} results.`
   case 'team':return de?`Du reitest für die Mannschaft.`:`You ride for ${w.country}.`
   case 'vow':return de?`Versprochen ist versprochen: ${up(w.to)} rechnet damit.`:`${up(w.to)} counts on it. You gave your word.`
+  case 'wish':return w.who==='federation'?de?'Darum hat der Verband gebeten.':'The federation has asked for this one.':w.who==='owner'?de?'Darum hat Philippa gebeten.':'Philippa has asked for this one.':de?`${w.firm} hat Gäste eingeladen, und du bist das Programm.`:`${w.firm} has invited guests, and you are the entertainment.`
   case 'dream':return de?'Eine kleine Prüfung auf dem Platz, von dem du redest.':'A small class on the ground you talk about.'
   case 'again':return de?`Wassergraben in der Prüfung über ${high(w.tall,l)}. In ${q.place(w.at)} blieb ${q.horse(w.h)} davor stehen.`:`Open water in the ${high(w.tall,l)} class. ${q.horse(w.h)} stopped at it in ${q.place(w.at)}.`
   case 'water':return de?`Wassergraben bei ${high(w.tall,l)}. In ${q.place(w.then)} kommt er bei ${high(w.high,l)}.`:`Open water in a ${high(w.tall,l)} class. In ${q.place(w.then)} it comes at ${high(w.high,l)}.`
