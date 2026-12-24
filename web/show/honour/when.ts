@@ -74,3 +74,6 @@ export function fromCareer(c:Career|undefined):Honour|undefined{
 let fresh=''
 export const ended=(id:string)=>{fresh=id},waits=(id:string)=>!!id&&fresh===id
 export function takes(id:string){const yes=!!id&&fresh===id;fresh='';return yes}
+// Whose ceremony has been held, so that the career does not hold it a second time on a page.
+let last=''
+export const holds=(id:string)=>{last=id},held=(id:string)=>!!id&&last===id

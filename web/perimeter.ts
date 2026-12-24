@@ -622,6 +622,8 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
      mesh(root,post.cap,white,u,fitting.cap,-.173)
     }else{
      box(root,white,u,.59,-.173,.147,1.205,.131)
+     // Two coach bolts where a plank meets its neighbour, and what rust has run from them.
+     if(!low&&room!=='cable'&&!athens)for(const y of [.312,.696,1.08])for(const e of [-1,1])if(i+(e-1)/2>=0&&i+(e-1)/2<posts){box(root,odd(u*7.3+y*3+e)<.35+.4*age?0x7d6f60:0xa3a9a8,u+e*.043,y+e*.014,-.0535,.021,.021,.007)}
      if(!low&&(i===0||i===posts||odd(u*2.3+side)>.08*age))box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
     }
    }

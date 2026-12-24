@@ -1,5 +1,5 @@
 // The long thread of a season. Each ending is brought about once by hand, and
-// six careers are listened to: a thread begins only on something that happened,
+// eight careers are listened to: a thread begins only on something that happened,
 // ends in the same season or the next, and never says the same sentence twice.
 import {strict as ok} from 'node:assert'
 import {calendar} from '../../content/season-plan'
@@ -100,9 +100,9 @@ for(const k of Object.keys(en).filter(k=>k.includes('end.')&&!/^fear\.water/.tes
  const m=young();ride(m,1,0,{tall:110});const a=shows(1)[0].at;home(m,1,a%52+1,a%52+5);ok.equal(thread(m,1)!.key,'young.grass');const five=thread(m,1)!.line;home(m,1,a%52+6,a%52+8);ok.notEqual(thread(m,1)!.stands+thread(m,1)!.line,five);ride(m,1,shows(1).findIndex(q=>q.at>a+8),{tall:110});ok.notEqual(thread(m,1)!.key,'young.grass','It has been out again')
 }
 
-// --- Six careers ------------------------------------------------------------------------
+// --- Eight careers ------------------------------------------------------------------------
 const levels=['weak','fair','strong'] as const,heard=new Set<string>(),kinds=new Set<string>(),ids=new Set(threads.map(s=>s.id));let told=0,seasons=0,with_=0
-for(let seed=1;seed<=6;seed++){
+for(let seed=1;seed<=8;seed++){
  const {memory:m,said}=telling({seed,level:levels[seed%3],seasons:8,forget:seed%2===0});for(const s of said)if(ids.has(s.told.scene))heard.add(s.told.scene)
  for(const c of chain(m)){kinds.add(c.run.kind);if(c.run.end)ok.ok(seasonOf(c.run.end.at)-seasonOf(c.run.from)<2);ok.ok(c.run.steps[0].key.startsWith('begin'))}
  const lines=new Map<string,string>()
@@ -124,6 +124,6 @@ for(let seed=1;seed<=6;seed++){
  for(const c of chain(m))if(c.run.end&&c.run.end.at<8*52)ok.ok(ended_.has(c.run.kind+c.run.about+c.run.h+'@'+c.run.from),`Seed ${seed}: nobody hears how ${c.run.kind} ended, ${c.run.end.key}`)
  ok.ok(standing(m)===undefined||standing(m)!.key)
 }
-ok.ok(with_/seasons>.5,`Only ${with_} of ${seasons} seasons have a thread`);for(const k of ['fear','young','old'])ok.ok(kinds.has(k),'No '+k+' in six careers')
+ok.ok(with_/seasons>.5,`Only ${with_} of ${seasons} seasons have a thread`);for(const k of ['fear','young','old'])ok.ok(kinds.has(k),'No '+k+' in eight careers')
 ok.ok(heard.size>=3,'Of the scenes only these came: '+[...heard])
 console.log(`Spine: ${Object.keys(en).length} turns, ${ended.size+1} endings, ${told} weeks looked at, a thread in ${with_} of ${seasons} seasons, scenes heard: ${[...heard].join(' ')}`)

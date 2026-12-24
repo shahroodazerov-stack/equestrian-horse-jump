@@ -1,19 +1,27 @@
 // The yard says here what it adds to the game.
+import {Happens,St} from '../../content/ride-events'
 import {barredFor} from '../../content/yard/breeding'
+import {slate} from '../../content/yard/monday'
 import {app} from '../app/state'
 import {onRide} from '../app/ride/listen'
 import type {Career,State} from '../career'
-import {moment} from './life'
+import {coreVersion} from '../ride/core'
+import {explain,type Shown} from './effect'
+import {moment,type Life} from './life'
+import {firstThing,lineOf} from './monday'
 import {hooks} from './hooks'
 import {sellYoung,sought} from './shelf'
 import {keep,lifeOf} from './record'
-import {afterRide,afterWeek,kept,settleUp} from './calendar'
+import {afterRide,afterWeek,kept,nightFalls,settleUp} from './calendar'
 import './pages/yard'
 import './pages/week'
 import './pages/night'
 import './pages/stud'
 import './pages/field'
 import './pages/lane'
+import './pages/evening'
+import './pages/bucket'
+import './pages/monday'
 
 // The yard has no season of its own to ask for, so it counts the years behind it.
 const seasonOf=(y:{books?:unknown[]})=>Math.max(1,y.books?.length??1)
@@ -23,8 +31,23 @@ hooks.week=(y,season,away)=>{
  // Hay for those in the field. A career that is played by a script pays itself.
  const c=app.disk?.career;if(c?.state===y)settleUp(c)
 }
+hooks.night=y=>nightFalls(y as State)
 hooks.barred=(y,h,season)=>{const why=kept(y as State,h as State['horses'][number],season);return why?barredFor(why,h.name):''}
+hooks.show=(h,l)=>{const q=h.id?lineOf(app.disk?.career,{...h,id:h.id},l as Life):undefined;return q&&slate(q)}
+hooks.leg=h=>{const c=app.disk?.career,own=c?.state?.horses.find(q=>q.id===h.id),q=own&&firstThing(c,own);return q?.do==='leg'?q.leg:undefined}
 hooks.sought=c=>sought(c as Career)
 hooks.sold=(c,id,price)=>!sellYoung(c as Career,id,price)
 // The round is told before the career has booked it, while its ticket is open.
-onRide({end:ride=>{if(ride.c.entry)afterRide(app.disk?.career,ride)}})
+// At each take-off it is written down what the two signs of the ride show. Who
+// goes back a few seconds rides the fence again, and the last time counts.
+const shown=new Map<number,Shown>()
+onRide({
+ begin(){shown.clear()},
+ event(e,run,live){if(live&&e.type===Happens.TakeOff&&run.version>=coreVersion)shown.set(e.index,[e.index,run.s[St.Heat],run.s[St.Tank]])},
+ end(ride){
+  if(!ride.c.entry)return
+  const c=app.disk?.career,y=c?.state,h=y?.visit?.live?y.horses.find(q=>q.name===ride.c.entry!.horse):undefined
+  if(c&&y&&h){const at=moment(c.season,y.week);explain(ride,lifeOf(y,h,at),at,[...shown.values()].sort((a,b)=>a[0]-b[0]))}
+  afterRide(c,ride)
+ }
+})
