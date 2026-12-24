@@ -275,6 +275,8 @@ tr.me .move{color:inherit}
 .either>i:before{content:'';flex:1;border-top:1px solid var(--line)}
 @media (min-width:900px) and (min-aspect-ratio:7/5){
  .athome .nextshow{aspect-ratio:16/4.2;margin-bottom:.6rem}
+ .athome.full .nextshow{aspect-ratio:16/3.3}
+ .athome.full .stall{padding-block:.12rem .18rem}
  .athome .nextshow .name b{font-size:1.7em}
  .athome .talk{margin-bottom:.9rem}
  .athome :is(.says,.replies button){line-height:1.32}
