@@ -45,7 +45,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
   yield* until(tick-about);const way:[number,number,number][]=[]
   for(let t=tick-about;t<=shot.tick+about&&!run.finished;t++){run.step(empty());way.push([run.s[0],run.s[3],forehand(run.s)]);if(t%48===0)yield}
   const bends=way.map((_,i)=>{const a=way[i-arc]?.[1],b=way[i+arc]?.[1];return a===undefined||b===undefined?0:Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)))}),most=Math.max(...bends);let up=-9
-  for(const [i,[t,,n]] of way.entries())if(bends[i]>=.85*most&&n>up){up=n;tick=t}
+  for(const [i,[t,,n]] of way.entries())if(bends[i]>=.7*most&&n>up){up=n;tick=t}
   run=make();yield
  }
  yield* until(tick)
@@ -62,7 +62,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  const all=[...hooves,...muzzle,...face.map(([x,y,z]):At=>[x,y+.24,z]),out(-1.25,0,h.up+1.45),...rails(ride.c,shot.gate,shot.kind,place.style)]
  const c=view.r.domElement,aspect=c.width/c.height,ratio=size.w/size.h,wide=aspect>ratio,cw=wide?c.height*ratio:c.width,ch=wide?c.height:c.width/ratio
  // Nobody holds a long lens quite level while a horse comes at him.
- const {to,fov}=frame(place.at,all,ratio,[sin,-cos],shot.kind==='turn'?.72:.84),eye=new PerspectiveCamera(widened(fov,ch/c.height),aspect,.3,1800)
+ const {to,fov}=frame(place.at,all,ratio,[sin,-cos],shot.kind==='turn'?.79:.84),eye=new PerspectiveCamera(widened(fov,ch/c.height),aspect,.3,1800)
  eye.position.set(...place.at);eye.lookAt(...to);eye.rotateZ((((o.turn*7+shot.tick)%9)-4)*.0022);eye.updateMatrixWorld()
  const ahead=eye.getWorldDirection(new Vector3()),deep=(eyes.length?eyes:[new Vector3(...to)]).map(e=>e.clone().sub(eye.position).dot(ahead))
  view.lend(eye,{focus:Math.min(...deep),aperture:pupil,travel:undefined})

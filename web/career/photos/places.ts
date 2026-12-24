@@ -38,7 +38,9 @@ export const seen=(h:Horse):At[]=>[from(h,1.3,0,h.up+1.75),from(h,.8,0,h.up+1.2)
 // the boot of the rider, the girth, the loins and the hip, so that no post of the wing cuts the pair in two.
 export const whole=(h:Horse):At[]=>[from(h,0,0,h.up+.95),from(h,.35,0,h.up+.85),from(h,-.55,0,h.up+1.1),from(h,-.85,0,h.up+.95)]
 // `sun` is the way the light falls, along the ground. He has it at his back if he can.
-// `not` are the styles of the pictures he has already: three of the same would be one.
+// `not` are the styles of the pictures he has already: three of the same would be one. A
+// turn has no fence in it and looks like none of the others, and from straight in front it
+// is only a chest.
 export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[number,number],not:readonly Style[]=[]):Place{
  const list=wish[kind][turn%wish[kind].length],see=seen(h),body=whole(h),mine=kind==='turn'?-1:own;let best:Place={at:from(h,14,9,1.3),room:-9,style:'quarter'},least=9
  // 1 with the light at his back, -1 with it in the lens. What he gives up for a face with
@@ -47,7 +49,7 @@ export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[numb
  for(const [i,style] of list.entries())for(const [k,[a,s,up]] of styles[style].entries())for(const side of turn&1?[-1,1]:[1,-1]){
   const at=from(h,a,side*s,up),view=(q:At)=>min(sight(c,at,q,mine),open(c,at,q)),room=stands(c,at)?min(free(c,at[0],-at[2])-.35,...see.map(view)):-3
   if(room<=.12){if(least===9&&room>best.room)best={at,room,style};continue}
-  const cost=.3*i+.02*k+.9*max(0,.35-lit(at))+(not.includes(style)?.8:0)
+  const cost=.3*i+.02*k+.9*max(0,.35-lit(at))+(not.includes(style)?kind==='turn'?.35:.8:0)
   if(cost>=least)continue
   const cut=body.filter(q=>view(q)<=.02).length,all=cost+(cut&&1+.5*cut);if(all<least){least=all;best={at,room,style}}
  }
