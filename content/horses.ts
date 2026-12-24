@@ -41,7 +41,7 @@ export const horses:readonly HorseSheet[]=[
 // The horse under everybody's first lesson, whatever it looks like: he has done
 // this a thousand times and forgives a bad distance. He has a little fire, so
 // that he keeps some power of his own under a rider who does not ask for it.
-export const schoolmaster:Character=t(95,95,95,90,60,80,57,90)
+export const schoolmaster:Character=t(95,95,95,90,20,80,57,90)
 export const horseNamed=(name:string)=>horses.find(h=>h.name===name)
 // The first six stand in the order of `mounts`, so a stock pair finds its traits by number.
 export const traitsOf=(mount:number)=>horses[mount]?.traits

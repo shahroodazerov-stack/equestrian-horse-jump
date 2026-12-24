@@ -8,6 +8,8 @@ import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {approach} from '../stride'
 import {Eye} from '../ride/cue'
+import {ownBody} from '../ride/core'
+import {schoolVersion} from '../riding-core'
 import {placeBefore,rideFrom} from './lesson-again'
 import {afterStop,counted,eased,goals,heavy,lent,lines,offMiddle,powerless,wrong,type View} from './lesson-words'
 import {judge,liftOf,type Judged,type Why} from './verdict'
@@ -30,8 +32,9 @@ const plans:Plan[]=[
  {of:7,check:j=>empty(j,[2,3,5,7])}
 ]
 // What is in the rider's hands in each lesson. One thing is new, and what is not
-// about it yet the horse and the seat do by themselves.
-const taught:Assists[]=[
+// about it yet the horse and the seat do by themselves. The turns are helped in all of them:
+// they are an exercise of their own (content/exercises.ts).
+const taught:Assists[]=([
  {eye:2,takeOff:false,balance:true,seat:true},
  {eye:2,takeOff:true,balance:true,seat:true},
  {eye:2,takeOff:false,balance:true,seat:true},
@@ -39,9 +42,9 @@ const taught:Assists[]=[
  {eye:0,takeOff:false,balance:false,seat:true},
  {eye:2,takeOff:true,balance:true,seat:false},
  presets.club,presets.club
-]
+] as Assists[]).map(a=>({...a,turn:true}))
 // As one number for the ride. `ask` is the horse that does all of it by himself.
-export const helpOf=(number:number,ask:boolean)=>packAssists(ask?presets.guided:taught[number])
+export const helpOf=(number:number,ask:boolean)=>packAssists(ask?presets.guided:taught[number],schoolVersion)
 // How much the horse does in a lesson: everything but the pace, a hand after
 // the second mistake, or only what he is asked.
 export type Ease='all'|'some'|'none'
@@ -62,7 +65,7 @@ export class Lesson{
  private due?:{at:number,lift?:RideEvent,stop?:RideEvent}
  private away?:{at:number,tick:number,first:number,index:number,text:string,why:Reason}
  private tries=new Map<number,number>();private helped?:{index:number,line:boolean,ask:boolean}
- private gait=0;private from=0;private landing=-999;private progress=0;private moved=0;private own=false
+ private gait=0;private fell=false;private from=0;private landing=-999;private progress=0;private moved=0;private own=false
  private bends:{at:number,to:number,way:-1|1}[];private far:number[]
  constructor(public run:Run,public course:Course,public number:number,private horse='Orion',private look:()=>string=()=>'',private lend:(ask:boolean)=>void=()=>{},public ease:Ease='some'){
   this.plan=plans[number];run.follow=this.own=this.line
@@ -111,7 +114,7 @@ export class Lesson{
   const {run,course:c}=this,s=run.s,t=this.t
   if(run.finished)return false
   this.feel()
-  if(s[5]!==this.gait){this.gait=s[5];this.from=t}
+  if(s[5]!==this.gait){if(this.gait>=3)this.fell=true;this.gait=s[5];this.from=t}
   if(this.number===0){if(s[6]>0&&s[4]>.6)this.met.add(-1);if(s[6]===2)this.met.add(-2);if(s[6]>=3){this.met.add(-1);this.met.add(-2);this.met.add(-3)}}
   if(this.away){
    if(s[0]>=this.away.at)return this.again()
@@ -188,7 +191,7 @@ export class Lesson{
   const bend=this.bends.find(b=>b.to>at+2.5),far=bend?bend.at-at:999
   const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
   const held=this.run.rec.steps.at(-1)?.input??[]
-  return {horse:this.horse,look:this.look(),gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
+  return {horse:this.horse,look:this.look(),legs:run.version>=ownBody&&!unpackAssists(run.rec.help).takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
    strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
    fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<6?0:unpackAssists(run.rec.help).eye),
    beats:this.beats,idle:this.last,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}

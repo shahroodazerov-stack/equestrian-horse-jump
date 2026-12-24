@@ -7,6 +7,8 @@ import type {Judged,Why} from './verdict'
 // What she can see from the middle of the ring.
 export type View={
  horse:string,look:string    // the name, and how one looks around with this device
+ legs:boolean                // his legs alone bring the horse into a trot and a canter
+ fell:boolean                // he was in canter and is not any more
  gait:number,canter:boolean,in:number      // seconds in this gait
  started:boolean,next:number,last:number   // number of the next fence, and of the last one
  strides:number              // to the take-off, Infinity while the fence is not in line
@@ -24,36 +26,37 @@ export type View={
 export type Line=string|{now:string}|{stay:string}
 // How to make the strides fit, once both the leg and the hands have been taught.
 const fit=(v:View)=>!v.fit||v.turn?'':v.fit>0?tr`Too far away. {up} and {jump}.`:tr`Too close. {down} and {collect}.`
-const between_=()=>tr`Between two strides. Wait until he lifts.`
+const between_=()=>tr`Not there. Wait for the third beat.`
+const canter=(v:View)=>!v.legs?tr`{up} Canter.`:v.fell?tr`He waits for your leg. {jump} Canter.`:tr`{jump} Both legs, again and again. Canter.`
 // A half-halt: the hand closes, and what counts is that it opens again.
 const halt=(v:View,ask:boolean):Line|undefined=>v.against>.3?{now:tr`Let go. He leans on you.`}:v.took>.3?{now:tr`And let go.`}:v.took?{now:tr`Hold {collect}.`}:v.gave<1.8?{now:tr`Light. Leave him alone.`}:ask?tr`Hold {collect} for one stride.`:undefined
 export const lines:((v:View)=>Line)[]=[
  // Walk and canter
  v=>v.gait===0?tr`{up} Walk on.`:
-  v.gait===1?v.in<4.4?v.look:tr`{up} Trot.`:
-  v.gait===2?v.in<2.4?tr`Trot. Two beats.`:tr`{up} Canter.`:
-  !v.started?v.in<3.2?tr`Canter. Three beats.`:v.beats>=3?v.idle>2.4&&v.beats<9?tr`{jump} Again, once a stride.`:tr`That was his beat.`:v.missed?between_():tr`{jump} Leg, each time he lifts.`:
+  v.gait===1?v.in<4.4?v.look:tr`{jump} Both legs, again and again. Trot.`:
+  v.gait===2?v.fell?canter(v):v.in<2.4?tr`Trot. Two beats.`:canter(v):
+  !v.started?v.in<2&&!v.fell?tr`Canter. Three beats.`:v.beats>=3?v.idle>1.4?tr`{jump} Again, once a stride.`:tr`That was his beat.`:v.missed?between_():tr`{jump} Leg, on every third beat.`:
   v.next===1?v.strides<9?tr`A pole. Sit still.`:'':
-  v.next===2?v.landed<5?tr`${v.horse} jumps by himself.`:v.strides<9?tr`{jump} Leg, each time he lifts.`:'':
+  v.next===2?v.landed<5?tr`${v.horse} jumps by himself.`:v.strides<9?tr`{jump} Leg, on every third beat.`:'':
   tr`Through the flags.`,
  // Straight and turn
- v=>!v.canter?tr`{up} Canter.`:!v.started?tr`{left} {right} Now you steer.`:v.next>v.last?tr`Through the flags.`:
+ v=>!v.canter?canter(v):!v.started?tr`{left} {right} Now you steer.`:v.next>v.last?tr`Through the flags.`:
   v.turn?v.turn>0?tr`Turn {right}. Stay on the line.`:tr`Turn {left}. Stay on the line.`:v.strides<14?tr`Look at the middle of the fence.`:tr`Straight on. Look for number ${v.next}.`,
  // Leg in the beat
- v=>!v.canter?tr`{up} Canter.`:v.next>v.last?tr`Through the flags.`:v.missed?between_():
-  v.landed<1.2?tr`The turn took his power.`:v.power<.5||v.idle>2?tr`{jump} Leg, once a stride.`:tr`He pushes. Keep that.`,
+ v=>!v.canter?canter(v):v.next>v.last?tr`Through the flags.`:v.missed?between_():
+  v.landed<1.2?tr`The turn took his power.`:v.power<.5||v.idle>2?tr`{jump} Leg, on every third beat.`:tr`He pushes. Keep that.`,
  // Take and give
  v=>{
-  if(!v.canter)return tr`{up} Canter.`
+  if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
   if(v.strides<2.5)return v.took?{now:tr`Let go before the fence.`}:tr`Hands still.`
   if(v.missed)return between_()
   if(v.power<.45&&!v.took&&v.gave>.5)return tr`{jump} Leg first.`
-  return halt(v,v.balance<.78||v.turn!==0)??(v.idle>2.2?tr`{jump} Leg as he lifts.`:v.turn?'':tr`Look for number ${v.next}.`)
+  return halt(v,v.balance<.78||v.turn!==0)??(v.idle>2.2?tr`{jump} Leg, on the third beat.`:v.turn?'':tr`Look for number ${v.next}.`)
  },
  // Shorter and longer
  v=>{
-  if(!v.canter)return tr`{up} Canter.`
+  if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
   const pair=Math.ceil(v.next/2),inside=v.next%2===0
   if(pair===1)return inside?tr`Count. It should be six.`:tr`Two poles, ${between} metres. Count the strides.`
@@ -62,7 +65,7 @@ export const lines:((v:View)=>Line)[]=[
  },
  // Go with him
  v=>{
-  if(!v.canter)return tr`{up} Canter.`
+  if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
   if(v.strides<.9)return {stay:tr`Hold {up}. Go with him.`}
   if(v.landed<1.2)return tr`Sit up.`
@@ -70,7 +73,7 @@ export const lines:((v:View)=>Line)[]=[
  },
  // A combination
  v=>{
-  if(!v.canter)return tr`{up} Canter.`
+  if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
   if(v.landed<1.5&&(v.next===3||v.next===5))return tr`{jump} Leg, at once.`
   if(v.turn||v.took)return halt(v,true)??''
@@ -81,7 +84,7 @@ export const lines:((v:View)=>Line)[]=[
  },
  // A first course
  v=>{
-  if(!v.canter)return tr`{up} Canter.`
+  if(!v.canter)return canter(v)
   if(v.next>v.last)return tr`Through the flags.`
   if(!v.started)return tr`Seven jumps. Follow the numbers.`
   if(v.turn||v.took)return halt(v,true)??''
