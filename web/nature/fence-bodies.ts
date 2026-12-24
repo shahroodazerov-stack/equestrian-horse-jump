@@ -173,7 +173,7 @@ export const stones=(tint:C=[1,1,1],rail=true):Body=>b=>{
 export const tiled=(wash:C=[.56,.34,.19],tile:C=[.44,.19,.095]):Body=>b=>{
  const {w,l,r,low,top,low0}=b,h=.16,e=.09,H=top-h,z0=.0,z1=-l
  const nx=low?8:b.slim?16:46,ny=low?2:9,gone=(x:number,v:number)=>.62*bump(5.3,x*.55,v*.9+1.7)+.30*bump(2.2,x*2.3,v*4.1)-.52*(v-.30)*(v>.3?1.25:.5)
- b.patch(nx,ny,(u,v)=>{const x=(2*u-1)*w,off=gone(x,v)>.10;return [x,low0+(H-low0)*v,z0+.014*bump(2,x*1.3,v*3)-.02*v-(off?.030:0)]},L.stucco,(u,v)=>{const x=(2*u-1)*w,o=gone(x,v);return o>.02?dim([.30,.24,.17],.7):dim(wash,(.90+.14*bump(8,x*.8,v*2.2))*(v<.16?.72:v>.86?.84:1)*(o>-.05?.80:1))},2*w,H-low0);b.patch(4,1,(u,v)=>[(2*u-1)*w,low0+(H-low0)*v,z1],L.stucco,wash,2*w,H-low0,[0,0,-1])
+ b.patch(nx,ny,(u,v)=>{const x=(2*u-1)*w,off=gone(x,v)>.10;return [x,low0+(H-low0)*v,z0+.014*bump(2,x*1.3,v*3)-.02*v-(off?.030:0)]},L.stucco,(u,v)=>{const x=(2*u-1)*w,o=gone(x,v);return o>.02?dim([.40,.255,.155],.72+.12*bump(4,x*9,v*13)):dim(wash,(.90+.14*bump(8,x*.8,v*2.2))*(v<.16?.72:v>.86?.84:1)*(o>-.05?.80:1))},2*w,H-low0);b.patch(4,1,(u,v)=>[(2*u-1)*w,low0+(H-low0)*v,z1],L.stucco,wash,2*w,H-low0,[0,0,-1])
  for(const s of [-1,1])b.k.box(s*(w-.13),(low0+H)/2+.02,-l/2,.30,H-low0+.04,l+.07,L.rubble,[.44,.34,.23])
  // Where the plaster has come off, long flat bricks show in their courses, laid as the Romans did.
  const rows=low?4:11,q=(H-low0)/rows;for(let j=0;j<rows;j++){let x=-w+.28-.2*r();while(x<w-.28){const W=low?.5:.24+.10*r(),v=(j+.5)/rows,m=x+W/2;if(gone(m,v)>.05&&m<w-.3)b.k.box(m,low0+q*(j+.5),-.006+.006*r(),W-.018,q-.016,.035,L.stucco,([[.40,.17,.085],[.46,.22,.11],[.33,.14,.075],[.44,.33,.21]] as C[])[Math.floor(r()*4)],0,.75+.4*r());x+=W}}
@@ -301,7 +301,7 @@ export const hampers=():Body=>b=>{
  const {l,low0,top,r,k}=b,H=top-b.lid(),y0=.09,s=(H-y0)/2;b.sill(y0);b.inside(low0,H,-l+.05)
  // Big ones below, small ones above, one with the cloth hanging out, and here and there a jar in the gap.
  for(let j=0;j<2;j++)uneven(b,j?.70:1.02,(x,i,_,q)=>{const y=y0+(j?s*1.16:0),h=j?H-y:s*1.16,m=i%3===1&&j&&!b.slim,W=q-.075-(m?.20:0),X=m?x-.10:x,z=-Math.min(l/2,.25)+(i%2?-.055:.030)+.04*(r()-.5);hamper(b,X,y,z,W,(h-.012)*(j?.86+.13*r():1),Math.min(l-.04,.46),i);if(m)crock(b,x+q/2-.12,y,-.16,h*.82,[.34,.27,.17])
-  if(!b.low&&r()<.4){const e=X+(r()-.5)*W*.5,c:C=r()<.5?[.50,.045,.03]:[.05,.10,.24];b.patch(5,3,(u,v)=>[e+(u-.5)*.24*(1-.25*v)+.012*sin(v*5),y+h*.70-v*.17*(1-.6*abs(u-.5)),z+Math.min(l-.04,.46)/2+.030+.012*sin(u*11)+.01*v],H_cloth,(u,v)=>(Math.floor(u*5)+Math.floor(v*3))%2?c:[.62,.59,.52],.24,.17);b.carve(k.p.length-5*3*2*9)}},.62)
+  if(!b.low&&r()<.22){const e=X+(r()-.5)*W*.5,c:C=r()<.5?[.50,.045,.03]:[.05,.10,.24];b.patch(5,3,(u,v)=>[e+(u-.5)*.24*(1-.25*v)+.012*sin(v*5),y+h*.70-v*.17*(1-.6*abs(u-.5)),z+Math.min(l-.04,.46)/2+.030+.012*sin(u*11)+.01*v],H_cloth,(u,v)=>(Math.floor(u*5)+Math.floor(v*3))%2?c:[.62,.59,.52],.24,.17);b.carve(k.p.length-5*3*2*9)}},.62)
 }
 // A long box on crossed legs, hoops round its belly: oats for the horses of a whole yard.
 export const trough=(tint:C=[1,1,1]):Body=>b=>{
@@ -367,8 +367,8 @@ function hull(b:Bench,o:Hull){
  const {k,low}=b,n=low?8:20,m=low?3:6,X=o.x??0,s=o.up?1:-1
  const at=(u:number,v:number,side:number,lap=0):P=>{const U=2*u-1,fine=(1-abs(U)**3.4),stern=U<0?.32*(1-abs(U)**6):0,W=Math.max(.012,o.beam/2*(fine*(1-stern*.0)+(U<0?.34*abs(U)**3.4:0))),sheer=.13*o.deep*abs(U)**2.6,rock=.10*o.deep*abs(U)**4,t=v,z=W*sin(Math.min(1,t*1.12)*PI/2)**.80,y=rock+(o.deep+sheer-rock)*t**1.32;return [X+U*o.long/2*(1+.05*t*(U>0?1:.3)),o.up?o.y+y:o.y-y,o.z+side*(z+lap)]}
  for(const side of [1,-1])for(let j=0;j<m;j++){const c=j===m-1?o.rim:j<m*.42?o.lower:o.paint,from=k.p.length,shade=.90+.16*b.r()
-  b.patch(n,1,(u,v)=>at(u,(j+v)/m+(v?.012:0),side,v?.0:.014),H.paint,dim(c,shade),o.long,o.deep/m,[0,-.35*s,side]);b.carve(from,p=>[p[2]*.8,p[0]+7,p[1]*.8])
-  if(!low&&j)b.patch(n,1,(u,v)=>at(u,j/m,side,v?.014:0),L.plain,dim(c,.30),o.long,.02,[0,-s,side*.2])}
+  b.patch(n,1,(u,v)=>at(u,(j+v)/m+(v?.012:0),side,v?.0:.014),H.paint,dim(c,shade),o.long,o.deep/m,[0,-.35*s,side]);b.carve(from)
+  if(!low&&j)b.patch(n,1,(u,v)=>at(u,j/m,side,v?.014:0),L.plain,dim(c,.52),o.long,.02,[0,-s,side*.2])}
  // Transom, keel, stem and rubbing strake.
  for(let j=0;j<m;j++){const a=at(0,j/m,-1),c=at(0,j/m,1),d=at(0,(j+1)/m,1),e=at(0,(j+1)/m,-1);if(s>0)k.face(a,c,d,e,L.boards,o.paint,.9);else k.face(e,d,c,a,L.boards,o.paint,.9)}
  for(let i=0;i<n;i++){const a=at(i/n,0,1),c=at((i+1)/n,0,1),q=.030*s;k.beam([a[0],a[1]-q,o.z],[c[0],c[1]-q,o.z],.050,L.boards,o.rim,.06);for(const e of [1,-1]){const f=at(i/n,1,e),g=at((i+1)/n,1,e);k.beam([f[0],f[1],f[2]+.012*e],[g[0],g[1],g[2]+.012*e],.045,L.boards,o.rim,.055)}}

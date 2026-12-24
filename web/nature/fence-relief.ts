@@ -39,7 +39,7 @@ export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,
  // Posts behind, where they hide nothing; in front only a wedge under each end.
  for(const x of [-w+.34,w-.34]){b.log(parts.timber,V(x-.03,at(x,z0-R-.10)-.12,z0-R-.10),V(x+.02,y0+R*.2,z0-R*.96),.050,.05,1.05,1.02,.004);const y=at(x,z0+.40);b.log(parts.timber,V(x-.13,y+.02,z0+.43),V(x+.16,y+.07,z0+.36),.060,.3,1.05,1.05,.004)}
  // The whole front is peeled and hewn a little flatter than it grew, bark is left at both ends.
- const from=k.p.length,step=low?.11:.036,W=w-(b.slim?.02:.16),T_=1.02,nv=low?7:25
+ const from=k.p.length,step=low?.11:b.slim?.025:.036,W=w-(b.slim?.02:.16),T_=1.02,nv=low?7:25
  // The corners go where there is something to see: most to a head, some to a body, few to the plain wood between.
  const xs=[-W];{const fine=(X:number)=>{let q=.42;for(const {f,x:x0,flip=1,size=1} of figures){const x=flip*(X-x0)/size;if(abs(x)<f.wide*.54)q=max(q,x<f.keen?1.55*min(1.5,.85/size):1)}return q};while(xs[xs.length-1]<W-step*.4)xs.push(min(W,xs[xs.length-1]+step/(low?1:fine(xs[xs.length-1]))))}
  const nu=xs.length-1
@@ -60,7 +60,7 @@ export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,
    for(const t of a<=c?[[0,1,2],[0,2,3]]:[[0,1,3],[1,2,3]]){for(const e of t){const [m,s]=q[e],p=g[m][s];k.p.push(p.X,p.Y,p.Z);k.n.push(...n[m][s]);k.m.push(p.X,p.Y,H.wood);k.c.push(...C_[m][s])}}}
  }
  // The rings run along the trunk. No crack crosses the figure: a carver takes a sound piece.
- b.carve(from,p=>[3+p[2]*1.2,p[0]+7,.62+p[1]*.7]);return {R,y0,z0,k}
+ b.carve(from)
 }
 
 // —— Who sleeps, swims and lies in wait there. All of them look to the left; `flip` turns them round. ——
@@ -96,10 +96,11 @@ const koi=(red:C,white:C,edge:number):Figure=>{const coat=(t:number,q:number,x:n
   {p:[[-.46,-.095,.060],[-.30,-.200,.080],[-.16,-.265,.034]],c:fin,out:.05,on:.13},{p:[[.18,-.120,.045],[.32,-.205,.050],[.42,-.235,.020]],c:fin,out:.04,on:.05},
   {p:[[-.775,.060,.024]],c:ink,out:.03,on:.195},{p:[[-.52,.115,.016],[-.485,.0,.016],[-.54,-.105,.014]],c:dim(red,.45),out:.006,on:.165},{p:[[-.95,-.010,.020],[-.90,-.055,.012]],c:ink,out:.01,on:.17}]}}
 const salmon=(back:C,belly:C,spots:C,side:C):Figure=>{const coat=(t:number,q:number,x:number,y:number):C=>{const e=y+.055*(1-x*x)*1.2-.05;return e>.0&&bump(3.7,x*13.1,y*17)>.36?spots:mix(belly,mix(side,back,ease(-.01,.07,e)),ease(-.13,-.05,e))},fin=dim(back,.72)
- return {wide:1.72,keen:-.4,limbs:[
-  {p:[[.60,-.04,.045],[.72,.075,.055],[.80,.170,.026]],c:fin,out:.045},{p:[[.60,-.06,.045],[.74,-.115,.055],[.84,-.150,.026]],c:fin,out:.045,on:.01},{p:[[-.10,.175,.050],[.06,.215,.036],[.14,.225,.014]],c:fin,out:.03,on:.02},{p:[[.36,.085,.030],[.44,.105,.016]],c:fin,out:.02,on:.02},
-  {p:[[.62,-.045,.044],[.42,.0,.074],[.12,.045,.128],[-.18,.050,.150],[-.46,.010,.125],[-.66,-.045,.078],[-.78,-.080,.042]],c:coat,out:.17,join:'body'},
-  {p:[[-.34,-.075,.044],[-.24,-.155,.046],[-.17,-.190,.018]],c:fin,out:.035,on:.12},{p:[[.10,-.075,.040],[.18,-.145,.034],[.23,-.160,.014]],c:fin,out:.035,on:.06},
+ return {wide:1.80,keen:-.4,limbs:[
+  {p:[[.58,-.03,.048],[.74,.085,.070],[.85,.195,.030]],c:fin,out:.055},{p:[[.58,-.045,.048],[.76,-.115,.070],[.89,-.195,.030]],c:fin,out:.055,on:.01},{p:[[-.16,.170,.040],[.0,.215,.040],[.13,.215,.012]],c:fin,out:.035,on:.02},{p:[[.36,.075,.026],[.44,.095,.014]],c:fin,out:.02,on:.02},
+  {p:[[.06,-.080,.030],[.17,-.115,.022],[.24,-.118,.008]],c:fin,out:.03,on:.05},{p:[[.34,-.060,.028],[.44,-.092,.018],[.49,-.094,.008]],c:fin,out:.03,on:.04},
+  {p:[[.62,-.035,.046],[.42,.0,.080],[.12,.035,.138],[-.18,.035,.165],[-.46,.005,.140],[-.66,-.030,.092],[-.80,-.055,.050]],c:coat,out:.18,join:'body'},
+  {p:[[-.43,-.050,.030],[-.31,-.088,.036],[-.21,-.100,.012]],c:fin,out:.035,on:.15},
   {p:[[-.605,.008,.022]],c:ink,out:.02,on:.17},{p:[[-.475,.115,.014],[-.440,.020,.014],[-.485,-.085,.012]],c:dim(back,.6),out:.006,on:.15},{p:[[-.80,-.088,.012],[-.68,-.090,.012],[-.62,-.078,.010]],c:ink,out:.008,on:.155}]}}
 const caiman=(c:C,pale:C):Figure=>{const hide=(t:number,q:number,x:number,y:number):C=>y<-.12?mix(c,pale,.75):dim(sin(x*21)*sin(y*30+floor2(x*3.3))>.25?dim(c,.60):c,.9+.3*bump(1.3,x*5,y*7))
  return {wide:4.5,keen:-1.0,limbs:[
@@ -115,9 +116,9 @@ const floor2=(x:number)=>Math.floor(x)*1.7
 function big(k:number,[a,b]:readonly [number,number],l:readonly Limb[]):readonly Limb[]{return l.map(o=>({...o,p:o.p.map(([x,y,r])=>[a+(x-a)*k,b+(y-b)*k,r*k] as const)}))}
 // The bodies. A narrow fence carries one figure, a broad one a family.
 export type Kind='fox'|'hound'|'seal'
-export const beast=(kind:Kind,c:C,c2:C)=>(b:Bench)=>{
+export const beast=(kind:Kind,c:C,c2:C,ground?:C)=>(b:Bench)=>{
  const s=b.g.num%2?1:-1,one=kind==='fox'?fox(c,c2):kind==='hound'?hound(c,c2):seal(c,[.075,.070,.064]),two=kind==='seal'?seal(c2,[.13,.12,.10]):one
- carved(b,b.slim?[{f:one,x:0,flip:s,size:.68}]:kind==='seal'?[{f:one,x:-s*1.08,flip:s,size:.98},{f:two,x:s*1.52,flip:-s,size:.64,y:-.09}]:[{f:one,x:-s*1.02,flip:s,size:.98},{f:two,x:s*.90,flip:s,size:.48,y:-.12},{f:two,x:s*1.93,flip:-s,size:.42,y:-.13}])
+ carved(b,b.slim?[{f:one,x:0,flip:s,size:.68}]:kind==='seal'?[{f:one,x:-s*1.08,flip:s,size:.98},{f:two,x:s*1.52,flip:-s,size:.64,y:-.09}]:[{f:one,x:-s*1.02,flip:s,size:.98},{f:two,x:s*.90,flip:s,size:.48,y:-.12},{f:two,x:s*1.93,flip:-s,size:.42,y:-.13}],ground)
 }
 export const crocodile=(c:C,pale:C)=>(b:Bench)=>carved(b,[{f:caiman(c,pale),x:0,flip:b.g.num%2?1:-1,size:b.slim?.4:1}],[.36,.23,.12])
 export const kois=(red:C,white:C)=>(b:Bench)=>carved(b,b.slim?[{f:koi(red,white,3),x:0,size:.72}]:[{f:koi(red,white,3),x:-1.18},{f:koi(red,white,7),x:1.20,flip:-1}],[.055,.085,.105])

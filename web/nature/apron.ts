@@ -60,12 +60,12 @@ export function aprons(c:Course,box:T.Vector4){
    float half_=b.x*.5-.05,id=fract(sin(dot(a.xy,vec2(12.9898,78.233)))*4375.85),i2=fract(id*57.31),i3=fract(id*911.7),rim=.55*(n1-.5)+.46*(noise(q*2.1+3.)-.5)+.34*(noise(q*6.7)-.5)+.40*(noise(q*.8+id*9.)-.5);vec2 P=vec2(x,z),r0=vec2(max(1.05,half_*(.62+.34*i3)),1.45+1.0*i2);
    float d0=dot2_((P-vec2((id-.5)*half_*.55,1.5+.5*i2))/r0),d1=dot2_((P-vec2((i2-.5)*half_*.9,2.9+1.5*id))/vec2(.95+.8*i3,1.5+1.2*id)),d2=dot2_((P-vec2((i3-.5)*half_*.6,-b.z-2.0-.5*id))/vec2(max(1.05,half_*(.58+.36*i2)),1.5+1.0*i3)),d3=dot2_((P-vec2((id-.5)*half_*.8,-b.z-4.0-.8*i3))/vec2(1.0+.6*i2,1.6+1.1*i3)),near_=min(min(d0,d1),min(d2,d3));
    // Where one came too late to stop himself, or sat down before it: two grooves, side by side, down to the dark soil.
-   float x0=(i3-.5)*half_*.9+(z-2.)*.12*(i2-.5),skid=step(.58,fract(id*37.7))*smoothstep(.115,.045,abs(abs(x-x0)-.17)+.05*(noise(q*9.)-.5))*smoothstep(.75,1.05,z)*smoothstep(2.6+1.4*id,2.0+1.2*id,z+.6*(n1-.5))*(.55+.45*noise(q*5.));
+   float x0=(i3-.5)*half_*.9+(z-2.)*(.30*(i2-.5)+.05*(z-2.)*(id-.5)),gx=x-x0+.10*(noise(q*2.7+7.)-.5),left_=step(gx,0.),z1=mix(1.15,.80,left_),z2=mix(1.9+1.5*i2,2.3+1.3*id,left_),deep_=smoothstep(z1,z1+.45,z)*smoothstep(z2,z2-.9,z),skid=step(.62,fract(id*37.7))*smoothstep(.105*deep_+.01,.030*deep_,abs(abs(gx)-mix(.20,.15,left_))+.13*(noise(q*7.)-.5)+.06*(n1-.5))*deep_;
    float spot=smoothstep(1.25,.35,near_+rag*1.1+rim*.5);
    // Up a bank and off it every horse goes in one line. The turf is gone there, hoof by hoof, and holds on beside it.
    if(b.y>3.5){float g=s+.55*(noise(q*.9+3.)-.5)+.50*(n1-.5)+.45*(noise(q*3.7)-.5);spot=max(smoothstep(1.45,.55,g)*smoothstep(15.,3.,abs(z))*(.72+.5*mid),spot*.8);}
    float pad=smoothstep(1.05,.62,near_+rim)*(1.-.85*skid);
-   return vec4(in_,stripe,b.y>.5&&b.y<2.5?pad*(b.y>1.5?-1.:1.):0.,max(skid*.95,spot*(b.y<.5||b.y>3.5?.85:.0)));
+   return vec4(in_,stripe,b.y>.5&&b.y<2.5?pad*(b.y>1.5?-1.:1.):0.,max(skid*1.6,spot*(b.y<.5||b.y>3.5?.85:.0)));
   }
   vec4 apron(vec2 q,float n1,float mid){
    ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);
