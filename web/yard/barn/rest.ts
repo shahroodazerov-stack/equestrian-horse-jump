@@ -84,7 +84,7 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   b.open(-.9*ease(s.came*7))
   // --- what it thinks of it
   const seen=eye.clone().project(c),near=hypot((seen.x-now.x)*w/H,seen.y-now.y),dazzles=s.out*clip((feel.eyes*2-near)/(feel.eyes*1.4))*(o.finds==='watches'?.6:1);s.glare+=(dazzles-s.glare)*min(1,dt*4)
-  const trust=clip(o.trust/100),shy=mix(1.5,.32,trust),fast=clip((s.pace-.62)/.5);s.nerve=clip(s.nerve+dt*(shy*(.95*fast*(.35+.65*s.came)+.75*max(0,s.glare-.25))-(goes?.10:.26)),0,1.05)
+  const trust=clip(o.trust/100),shy=mix(1.5,.32,trust),fast=clip((s.pace-.62)/.5);s.nerve=clip(s.nerve+dt*(shy*(2.0*fast*(.35+.65*s.came)+1.5*max(0,s.glare-.25))-(goes?.10:.26)),0,1.05)
   if(s.glare>.5&&s.nerve>.3)tell('light');else if(fast>.4&&s.nerve>.3)tell('fast')
   if(lies&&s.nerve>=1&&s.woke>=1&&s.rise<0){s.rise=0;tell('up');o.hears?.('blow')}
   if(s.rise>=0){const was=s.rise;s.rise+=dt;if(was<1.62&&s.rise>=1.62)o.hears?.('thump');s.stood=ease((s.rise-1.0)/1.6);if(was<3.4&&s.rise>=3.4){s.shook=0;o.hears?.('shake')}}
