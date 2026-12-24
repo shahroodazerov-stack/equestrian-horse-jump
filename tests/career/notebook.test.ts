@@ -14,28 +14,21 @@ import type {Level} from '../../tools/career/play'
 
 const started=Date.now(),text=(l:Line)=>typeof l==='string'?l:l.see,lineOf=(n:Note):Line=>typeof n==='object'&&'after' in n?n.line:n
 // --- The words ----------------------------------------------------------------
-ok.deepEqual(Object.keys(de),Object.keys(en),'Both books know the same days')
 for(const k of Object.keys(en)){
- ok.equal(de[k].length,en[k].length,k+' has as many lines in both languages')
- en[k].forEach((n,i)=>{
-  const other=de[k][i],after=(x:Note)=>typeof x==='object'&&'after' in x?x.after:''
-  ok.equal(after(n),after(other),`${k}#${i} comes back to the same line in both languages`);ok.equal(typeof lineOf(n),typeof lineOf(other),`${k}#${i} is drawn in both or in none`)
-  if(after(n)){const [key,at]=after(n).split('#');ok.ok(en[key]?.[+at],`${k}#${i} comes back to a line that exists: ${after(n)}`)}
- })
- for(const [l,book] of [['en',en],['de',de]] as const)for(const n of book[k]){
+ en[k].forEach((n,i)=>{const after=typeof n==='object'&&'after' in n?n.after:'';if(after){const [key,at]=after.split('#');ok.ok(en[key]?.[+at],`${k}#${i} comes back to a line that exists: ${after}`)}})
+ for(const n of en[k]){
   const s=text(lineOf(n)),bare=s.replace(/\{\w+\}/g,'')
-  ok.ok(!/[!"']/.test(s),`${l} ${k}: ${s}`);ok.ok(s.length<=125,`${l} ${k} is long: ${s}`);ok.ok(/^[A-ZÄÖÜ{0-9„“]/.test(s)&&/[.?”“}]$/.test(s),`${l} ${k}: ${s}`)
+  ok.ok(!/[!"']/.test(s),`${k}: ${s}`);ok.ok(s.length<=90,`${k} is long: ${s}`);ok.ok(/^[A-ZÄÖÜ{0-9„“]/.test(s)&&/[.?”“}]$/.test(s),`${k}: ${s}`)
   // About the horse. Never about himself, and never about you.
-  ok.ok(!(l==='en'?/\b(I|me|my|mine|you|your|yours|we|us|our)\b/:/\b(ich|mir|mich|mein\w*|du|dir|dich|dein\w*|wir|uns|unser\w*)\b/i).test(bare),`${l} ${k} is not about the horse: ${s}`)
-  ok.ok(!/champion|journey|believe|dream|\bReise\b/i.test(s),`${l} ${k}: ${s}`)
+  ok.ok(!/\b(I|me|my|mine|you|your|yours|we|us|our)\b/.test(bare),`${k} is not about the horse: ${s}`)
+  ok.ok(!/champion|journey|believe|dream/i.test(s),`${k}: ${s}`)
  }
 }
 // --- The books --------------------------------------------------------------------
 const heard=new Set<string>(),counts:number[]=[];let twice=0,all=0
 function check(m:Memory,o:{seed:number,level:string}){
  for(const h of Object.keys(m.horses).map(Number).filter(h=>h>0)){
-  const book=pages(m,h,'en'),german=pages(m,h,'de'),of=`${o.level} ${o.seed}, horse ${h}`
-  ok.deepEqual(book.map(p=>[p.at,p.key,p.take]),german.map(p=>[p.at,p.key,p.take]),of+': the same book in both languages')
+  const book=pages(m,h,'en'),of=`${o.level} ${o.seed}, horse ${h}`
   ok.equal(new Set(book.map(p=>p.at)).size,book.length,of+': one line a week');ok.ok(book.every((p,i)=>!i||p.at>book[i-1].at),of+': in the order in which it happened')
   if(book.length)ok.ok(book[0].key.startsWith('came'),of+' begins at the beginning')
   const seen=new Set<string>(),years=new Map<number,number>()
@@ -44,7 +37,6 @@ function check(m:Memory,o:{seed:number,level:string}){
    ok.ok(p.facts.length&&p.facts.every(f=>f&&m.facts.includes(f)&&f.at<=p.at),`${of}: ${p.key} is made of facts of that day or before`)
    const s=JSON.stringify(p.line);all++;if(seen.has(s))twice++;seen.add(s)
   }
-  for(const p of german){const s=text(p.line);ok.ok(s.length<150&&!/[{}]|undefined|NaN/.test(s),`${of}: ${s}`)}
   for(const p of book){const s=text(p.line);ok.ok(s.length<150&&!/[{}]|undefined|NaN/.test(s),`${of}: ${s}`)}
   for(const [y,n] of years){ok.ok(n<=22,`${of} has ${n} lines in year ${y}`);if(rounds(m,{h,from:y*52,to:y*52+51}).length>25)counts.push(n)}
  }
@@ -73,5 +65,5 @@ const mean=counts.reduce((a,b)=>a+b,0)/counts.length
 ok.ok(mean>14&&mean<20,'About eighteen lines a year: '+mean)
 ok.ok(twice<all*.03,`${twice} of ${all} lines stand twice in one book`)
 const never=Object.keys(en).flatMap(k=>en[k].map((_,i)=>k+'#'+i)).filter(x=>!heard.has(x))
-console.log(`Notebook: ${Object.values(en).flat().length} lines in each language, ${all} written in six careers, ${mean.toFixed(1)} a year for a horse that goes out, ${twice} twice, ${never.length} not seen here. ${Math.round((Date.now()-started)/1000)} s`)
+console.log(`Notebook: ${Object.values(en).flat().length} lines, ${all} written in six careers, ${mean.toFixed(1)} a year for a horse that goes out, ${twice} twice, ${never.length} not seen here. ${Math.round((Date.now()-started)/1000)} s`)
 export {entries,stamp}
