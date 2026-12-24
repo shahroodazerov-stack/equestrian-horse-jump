@@ -1,6 +1,6 @@
 // The mark printed on the button the player is holding: a key cap for the
 // keyboard, the real symbols for a controller.
-import {aidButtons,buttonFor,legButtons,keyname,type Input} from './controls'
+import {aidButtons,buttonFor,legButtons,keyname,sticks,type Input} from './controls'
 const shapes:Record<string,string>={cross:'M7 7l10 10M17 7 7 17',circle:'M12 6.2a5.8 5.8 0 1 1-.01 0Z',square:'M7 7h10v10H7z',triangle:'M12 6l6 10.6H6z'}
 type Family='xbox'|'sony'|'nintendo'
 export function family(id:string):Family{
@@ -21,10 +21,10 @@ const touch:Record<string,string>={up:'+',down:'−',left:'◀',right:'▶'}
 // buttons for them (from version 25 on).
 export function aid(input:Input,k:string,rider=!!input.saddle(),own=!!input.saddle()?.own){
  if(input.device==='pad'){
-  if(k==='left'||k==='right')return `<kbd class="pad">${input.cfg.layout===2?'RS':'LS'} ${k==='left'?'←':'→'}</kbd>`
-  if(!rider)return button(input.pad,buttonFor(input.cfg.layout,k))
-  if(k==='up'||k==='down')return `<kbd class="pad">${input.cfg.layout===2?'RS':'LS'} ${k==='up'?'↑':'↓'}</kbd>`
-  return (own?legButtons:aidButtons)(input.cfg.layout,k).map(i=>button(input.pad,i)).join('')
+  if(k==='left'||k==='right')return `<kbd class="pad">${sticks(input.cfg).steer?'RS':'LS'} ${k==='left'?'←':'→'}</kbd>`
+  if(!rider)return button(input.pad,buttonFor(input.cfg,k))
+  if(k==='up'||k==='down')return `<kbd class="pad">${sticks(input.cfg).steer?'RS':'LS'} ${k==='up'?'↑':'↓'}</kbd>`
+  return (own?legButtons:aidButtons)(input.cfg,k).map(i=>button(input.pad,i)).join('')
  }
  if(input.device==='touch')return touch[k]?'<kbd>'+touch[k]+'</kbd>':''
  return '<kbd>'+keyname(input.cfg.bindings[k])+'</kbd>'
