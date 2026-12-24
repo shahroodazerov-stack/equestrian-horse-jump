@@ -431,7 +431,8 @@ float bestSpot(const Gate&g,float speed,float align){
   if(at<then){hi=d;d=c;then=at;c=lo+.381966f*(hi-lo);at=cost(c);}
   else{lo=c;c=d;at=then;d=hi-.381966f*(hi-lo);then=cost(d);}
  }
- return .5f*(lo+hi);
+ // Over a low fence there is room behind it: he likes to leave the ground a little sooner.
+ return .5f*(lo+hi)+tune.spotLow*clamp((1.42f-g.h)/.32f,0,1.2f);
 }
 
 // ---- The aid -------------------------------------------------------------
@@ -1420,10 +1421,10 @@ void helped(horse::Aids&a,float wanted){
  }
  if(turns()){a.look=wanted;a.side=.08f*wanted;}
  if(turns()&&turn>.03f){
-  a.hand[out]=max(a.hand[out],.034f*turn);a.hand[in]=max(a.hand[in],.018f*turn);
+  a.hand[out]=max(a.hand[out],.034f*turn);a.hand[in]=max(a.hand[in],.022f*turn);
   // The inner leg gives back what the turn takes, and no more: the pace stays with the rider.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,0,.6f)*(1-.8f*max(w.hand[0],w.hand[1]));
-  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
+  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*(.12f+lost)*turn*45*r/.13f);
  }
 }
 // The word for the other lead: weight, and the outer leg behind the girth.

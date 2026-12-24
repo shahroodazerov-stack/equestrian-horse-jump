@@ -147,7 +147,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
     // weight over his shoulders or a stiff hand in his back keep it out behind.
     const float want=.20f+.27f*h.spring+.13f*ask/(1+.45f*ask)-.34f*a.ahead-.10f*h.wild+.05f*seat*within(-a.ahead/.15f,0,1);
     h.under[i]+=(within(want,.06f,.62f)-h.under[i])*.62f;
-    const float more=.47f*ask/(1+.5f*ask)*(h.gait>2?1.f:h.gait>1?.48f:.31f);
+    const float more=.46f*ask/(1+.08f*ask)*(h.gait>2?1.f:h.gait>1?.48f:.31f);
     h.work=within(h.work+more,.05f,2.3f*t.power);
     h.ask[i]=0;
    }
