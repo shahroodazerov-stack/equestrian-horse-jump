@@ -3,7 +3,7 @@
 // large. When the horse walks on, or after five seconds, it draws together
 // into the strap. Every line is a fact out of the save, or it is not there.
 import './card.css'
-import {language,say,tr} from '../../content/text'
+import {counted,language,say,tr} from '../../content/text'
 import {coat} from '../../content/coats'
 import * as K from '../career'
 import {lookOf} from '../wardrobe'
@@ -35,8 +35,8 @@ function still():Moment|undefined{
  const rows=order(q).filter(r=>!r.out),me=rows.find(r=>r.player),lead=rows[0],next=rows[1];if(!me||!next)return
  const near=rows.filter(r=>r.total<=lead.total+4+1e-6).length,far=(a:number)=>+a.toFixed(2)
  const open=near>1?tr`${near} riders are within one rail of the lead.`:tr`Nobody else is within one rail.`
- if(me===lead)return next.total===me.total?{fact:tr`You lead, level with ${next.name}.`,also:tr`The last round decides.`}:{fact:tr`You lead by ${far(next.total-me.total)}.`,also:open}
- return {fact:tr`You are ${far(me.total-lead.total)} behind ${lead.name}.`,also:open}
+ if(me===lead)return next.total===me.total?{fact:tr`You lead, level with ${next.name}.`,also:tr`The last round decides.`}:{fact:tr`You lead by ${counted(far(next.total-me.total),'fault')}.`,also:open}
+ return {fact:tr`You are ${counted(far(me.total-lead.total),'fault')} behind ${lead.name}.`,also:open}
 }
 // A round that decides something has its fact in large letters: in the career by
 // its programme, in a single Grand Prix when the others have all been.

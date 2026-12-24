@@ -66,9 +66,11 @@ export function stand(dt:number){
  const talking=!!w&&left>0,asking=!!prompt&&!!text
  if(!talking&&!asking){if(!asking)cue.free();cueText='';return}
  const win={w:innerWidth,h:innerHeight},s=run.s,eye=app.view.camera
- const fresh=win.w+'x'+win.h+(document.getElementById('note')?.innerHTML?'n':'')
+ // The name card grows with its fact, and on its way out it is in nobody's way.
+ const card=document.getElementById('card'),stands=!!card&&!card.hidden&&!card.classList.contains('leave')
+ const fresh=win.w+'x'+win.h+(document.getElementById('note')?.innerHTML?'n':'')+(stands?'c'+card.textContent!.length:'')
  if(fresh!==measured||!corners.length){
-  measured=fresh;corners=['.strap','#goal','#radar','#note','#card','.touch'].flatMap(q=>{const r=ui.querySelector(q)?.getBoundingClientRect();return r?.width?[{l:r.left-8,t:r.top-8,r:r.right+8,b:r.bottom+8}]:[]})
+  measured=fresh;corners=['.strap','#goal','#radar','#note',...(stands?['#card']:[]),'.touch'].flatMap(q=>{const r=ui.querySelector(q)?.getBoundingClientRect();return r?.width?[{l:r.left-8,t:r.top-8,r:r.right+8,b:r.bottom+8}]:[]})
  }
  const horse=pairBox(s,eye,win),next=fenceBox(run.course,s[24],eye,win),passed=fenceBox(run.course,s[24]-1,eye,win)
  const taken=[next,numberBox(run.course,s[24],eye,win),...corners]
