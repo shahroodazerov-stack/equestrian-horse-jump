@@ -4,7 +4,7 @@
 // that do it. The page opens from the settings, the page before a ride and the pause.
 import {announce,legend,ui} from '../ui'
 import {ownBody,realAids} from '../ride/core'
-import {newest} from '../riding-core'
+import {newest,ratedVersion} from '../riding-core'
 import {on} from '../app/actions'
 import {settings} from '../app/apply'
 import {page} from '../app/flow'
@@ -41,7 +41,9 @@ const about=():Record<Name,Switch>=>({
 const hold=():[Name,string][]=>[['line',tr`line`],['eye',tr`distance`],['takeOff',old()?tr`take-off`:tr`legs`],['balance',old()?tr`balance`:tr`reins`],['turn',tr`turns`],['seat',tr`seat`]]
 const names=():Record<Preset,string>=>({guided:tr`Guided`,novice:tr`Novice`,club:tr`Club`,expert:tr`Expert`})
 let from='settings',at:Name|'set'='set'
-const version=()=>from==='pause'?app.run.version:newest(0)
+// The rounds of a career are still ridden on the riding of its rivals, so before one of
+// them the page shows the switches that this riding knows.
+const version=()=>from==='pause'?app.run.version:from==='brief'?app.course.entry?ratedVersion:newest(app.course.mode):newest(0)
 const own=()=>version()>=ownBody
 const valueOf=(a:Aids,k:Name)=>about()[k].values[Number(a[k])]
 const mine=()=>aidsOf(app.cfg)

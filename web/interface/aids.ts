@@ -34,9 +34,14 @@ export const presetOf=(a:Aids):Preset|undefined=>sets.find(p=>names.every(k=>(pr
 export function helpFor(cfg:Held,version:number,a=aidsOf(cfg)){
  return version>=22?packAssists(a,version):a.takeOff?0:a.marks?1:2
 }
+// With the leg and the reins kept for him, a rider who only steers wins every third
+// Grand Prix of the highest class. So the leg of a career is his own above 1.30 m, in
+// the stride, whatever else is helped, and the page before the ride says so.
+const carried=1.3
+export const ownLeg=(course:Course,version:number)=>version>=26&&!!course.entry&&!course.mode&&Math.max(...course.g.map(g=>g.k?g.h:0))>carried+.02
 // At home with the trainer he rides the aid himself that the exercise is about.
 export function helpOn(course:Course,cfg:Held,version:number){
- const skill=skillOf(course),help=helpFor(cfg,version)
+ const skill=skillOf(course),all=helpFor(cfg,version),help=ownLeg(course,version)?packAssists({...unpackAssists(all),takeOff:false},version):all
  return skill&&version>=22?packAssists(helpAtHome(skill,unpackAssists(help)),version):help
 }
 export function setAids(cfg:Held,a:Aids){
