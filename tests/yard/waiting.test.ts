@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import * as K from '../../web/career.ts'
 import {after,hand,heart,machine,morning,nights,scan,sex,waits,ways} from '../../content/yard/waiting'
 import {grown,people,sad,year} from '../../content/yard/letters'
-import {last,manners,sortSays,sorts,wrong,type Manner3} from '../../content/yard/meadow'
+import {last,manners,sorts,wrong,type Manner3} from '../../content/yard/meadow'
 import {lessons} from '../../content/yard/names'
 import {prices} from '../../content/yard/breeding'
 import {fresh} from '../../web/vault'
@@ -70,7 +70,7 @@ const end=(c:K.Career)=>{passShelf(c.state!,c.season);c.state!.week++}
  assert.ok(one_<.62&&same<.8&&share(kinds.map(k=>k>1))>.7)
  // A timid one goes into the lorry behind somebody and wants to look at the sheet alone.
  const timid=structuredClone(foals[0]);timid.nature=[50,15,50,50,50];timid.drift=[0,0,0,0,0];assert.equal(best(timid,'lorry'),'friend');assert.equal(best(timid,'hack'),'look')
- for(const m of ms)for(const k of ['thing','way','skin'] as const){assert.ok(wrong[m][k]('Thalia').length>8&&sortSays[k]());for(const g of ['well','so','badly'] as const)assert.ok(last[m][g]('First journey').includes('First journey'))}
+ for(const m of ms)for(const k of ['thing','way','skin'] as const){assert.ok(wrong[m][k]('Thalia').length>8);for(const g of ['well','so','badly'] as const)assert.ok(last[m][g]('First journey').includes('First journey'))}
  // The diary keeps which way it was.
  const {c,y,d}=carrying(48);d.end[1]=now(c);end(c);y.week+=2;const q=shelfOf(y).young[0],k=lessonsFor(q,now(c))[0],worst=[...ms].sort((a,b)=>suits(q.life,k.id)[a]-suits(q.life,k.id)[b])[0],trust=q.life.trust;const r=teachIt(c,q,k.id,worst);assert.ok('went' in r);assert.deepEqual(lastLesson(q.life),{what:k.id,way:worst,went:r.went});if(r.went==='badly')assert.ok(q.life.trust<trust);assert.deepEqual(checkedShelf(JSON.parse(JSON.stringify(shelfOf(y)))).young.length,1)}
 // --- Letters -----------------------------------------------------------------------------------------------------

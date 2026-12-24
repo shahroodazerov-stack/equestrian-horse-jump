@@ -4,7 +4,7 @@
 import './field.css'
 import {tr} from '../../../content/text'
 import {reason} from '../../../content/yard/breeding'
-import {calls,done,empty,groups,last,manners,move,offers,short,sortSays,sorts,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
+import {calls,done,empty,groups,last,manners,move,offers,short,sorts,went,wrong,wrongEnds,type Manner3} from '../../../content/yard/meadow'
 import {answer,on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -113,7 +113,7 @@ function card(f:Folk){
  if(f.group==='due'){const d=f.due!;return `<article class="card paper known">${photo(l)}<div class="text"><h3>${f.name}</h3><p class="line">${tr`In foal by ${f.about}`}</p><p>${f.line} ${tr`Covered in ${month(d.c.at)}.`}</p>${d.lent?`<p>${tr`Carried by a recipient mare.`}</p>`:''}${d.sex?`<p>${sexSays.known(filly(d))}</p>`:''}${d.by?`<p>${nights.told[d.by]()}</p>`:''}${hourFor(f)?`<button class="primary" data-act="yard-wait${f.id}" data-first>${hourWays[hourFor(f)!](f.name)}</button>`:''}</div></article>`}
  if(f.group==='old')return `<article class="card paper known">${photo(l)}<div class="text"><h3>${f.name}</h3><p class="line">${f.about}</p>${f.line?`<p>${f.line}</p>`:''}${l.sex===0&&ageOf(l,at)<=22?`<button class="link" data-act="yard-stud${f.id}">${tr`Stud book`}</button>`:''}</div></article>`
  const y_=f.young!,open=lessonsFor(y_,at)[0],no=mayMove(c,f.id),four=ageOf(l,at)>=4,lines=story(y,y_,c.season,at),was=lastLesson(l),taught=l.diary.some(e=>e[0]===at&&['learned','balked','backed'].includes(e[1]))
- const lesson=open?`<section class="lesson"><h4>${open.name}</h4><p>${sortSays[sorts[open.id]??'skin']()}</p>${was?`<p class="was">${last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what)}</p>`:''}<div class="ways">${(Object.keys(manners) as Manner3[]).map((k,i)=>`<button data-act="field-teach${i}"${i?'':' data-first'}><b>${manners[k]()}</b></button>`).join('')}</div></section>`:taught&&!said?`<p class="soft">${done()}</p>`:''
+ const lesson=open?`<section class="lesson"><h4>${open.name}</h4>${was?`<p class="was">${last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what)}</p>`:''}<div class="ways">${(Object.keys(manners) as Manner3[]).map((k,i)=>`<button data-act="field-teach${i}"${i?'':' data-first'}><b>${manners[k]()}</b></button>`).join('')}</div></section>`:taught&&!said?`<p class="soft">${done()}</p>`:''
  return `<article class="card paper"><div class="text"><h3>${f.name}</h3><p class="line">${f.about}, ${sayLine(l.sire,l.dam,papers(y,c.season))}</p>
  ${said||f.line?`<p>${said||f.line}</p>`:''}${!said&&lines[2]?`<p class="soft story">${open||ageOf(l,at)<1?lines[2]:lines.at(-1)}</p>`:''}
  ${!f.named&&y_.miss?`<button class="primary" data-act="yard-morning" data-first>${tr`To the foal`}</button>`:!f.named&&nightPage?`<button class="primary" data-act="yard-night" data-first>${tr`Birth night`}</button>`:!f.named?`<button class="link" data-act="field-name">${tr`Name`}</button>`:''}

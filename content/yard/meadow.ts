@@ -15,11 +15,6 @@ export type Manner3=keyof typeof manners
 // the three ways are good for, before one knows the foal.
 export type Sort='thing'|'way'|'skin'
 export const sorts:Record<string,Sort>={touch:'thing',halter:'skin',follow:'way',feet:'skin',wean:'way',show:'thing',lorry:'way',hack:'thing',loose:'thing',lunge:'skin',saddle:'skin',back:'skin',poles:'thing',field:'way',course:'way'}
-export const sortSays:Record<Sort,()=>string>={
- thing:()=>tr`Something to look at.`,
- way:()=>tr`Away from the others, narrow.`,
- skin:()=>tr`Something on the body.`
-}
 // What each way is worth for each sort, and how much of it is up to the foal:
 // [on its own, bold, quick, calm, friendly]. A bold one goes straight up to a
 // thing and through it, so it has to be told twice. A timid one wants to come by
