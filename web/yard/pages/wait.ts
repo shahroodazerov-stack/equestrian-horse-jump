@@ -4,6 +4,7 @@
 import './wait.css'
 import {tr} from '../../../content/text'
 import {reason} from '../../../content/yard/breeding'
+import {nightWords as form} from '../../../content/yard/night'
 import {after,heart,machine,morning,nights,scan,sex,ways} from '../../../content/yard/waiting'
 import {on} from '../../app/actions'
 import {persist} from '../../app/apply'
@@ -17,9 +18,12 @@ import {sound} from '../../interface/sound'
 import {money} from '../../show'
 import {announce,legend,ui} from '../../ui'
 import type {Career} from '../../career'
-import {find,freeName,nameFoal,now,shelfOf,story,type Watch,type Young} from '../shelf'
+import {find,freeName,nameFoal,night,now,shelfOf,type Watch,type Young} from '../shelf'
 import {keyOf,nameOf} from '../pedigree'
 import {papers} from '../shelf'
+import {twins} from '../foal'
+import {didOnce,isNew} from '../known'
+import {month} from '../meadow'
 import {ask,cameraCosts,filly,one,proud,rings,saw,wait,waiting,watch,type Waiting} from '../waiting'
 import {openHand} from './hand'
 import {sonogram,type Sonogram} from './sonogram'
@@ -42,11 +46,10 @@ export function openWait(id?:number){
  at=w;turn++;timers.splice(0).forEach(clearTimeout);page('yard-wait','wait-out')
  if(w.hour==='watch'){render_watch();return}
  const n=rings(w.due),h=w.hour;picture=undefined;Object.assign(s,{x:h==='sex'?0:.02,to:0,t:0,drawn:-1,dwell:0,found:0,far:[false,false],led:false,done:false,since:0})
- text=h==='scan'?scan.begins(name()):h==='heart'?heart.begins(name()):sex.begins();choices=h==='sex'?button('wait-know',sex.yes(),'',true)+button('wait-quiet',sex.no()):button('wait-seek',scan.seek(),'',true)
+ text=h==='sex'?sex.begins():!isNew('scan')?'':scan.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']();choices=h==='sex'?button('wait-know',sex.yes(),'',true)+button('wait-quiet',sex.no()):button('wait-seek',scan.seek(),'',true)
  ui.innerHTML=`<div class="cover wait"><section class="vet"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mark"></p><svg class="caliper" viewBox="0 0 62 70" aria-hidden="true"></svg></div><div class="aside_"><h2>${name()}</h2><p class="when">${after(now(c)-w.due.c.at)}</p><p class="line" role="status"></p><div class="picks"></div></div></section><footer><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
  picture=sonogram(q<HTMLCanvasElement>('canvas')!,h==='sex'?filly(w.due)?'filly':'colt':n===0?'empty':h==='scan'?n===2?'two':'one':n===2?'hearts':'heart',Math.abs(w.due.c.seed)+17)
  listen();say(text,choices);if(app.byHand)land('yard-wait')
- if(h!=='sex')later(4200,()=>{if(!s.found&&!s.led)say(scan.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),choices)})
 }
 const button=(act:string,t:string,small='',first=false)=>`<button class="${small?'pick':'primary'}" data-act="${act}"${first?' data-first':''}><b>${t}</b>${small?`<small>${small}</small>`:''}</button>`
 function say(t:string,b:string){
@@ -89,28 +92,28 @@ function kept(){
  const old=document.createElement('canvas');old.className='kept';old.width=now.width;old.height=now.height;old.getContext('2d')!.drawImage(now,0,0);old.setAttribute('aria-hidden','true');q('.caliper')!.after(old)
 }
 function there(){
- const {due,hour}=at!,spots=picture!.spots,n=name();s.dwell=s.since=0
- if(!spots.length){s.done=true;saw(c,due,'scan');persist();say(scan.none(n),button('wait-on',scan.shut(),'',true));return}
- measure();sound('press');s.found++
+ const {due,hour}=at!,spots=picture!.spots;s.dwell=s.since=0
+ if(!spots.length){s.done=true;saw(c,due,'scan');persist();say(scan.none(),button('wait-on',scan.on(),'',true));return}
+ measure();sound('press');s.found++;if(!s.led)didOnce('scan')
  const o=spots[s.found-1]
  if(s.found<spots.length)kept()
  if(hour==='scan'){
-  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.wait .caliper')!.innerHTML='';q('.mark')!.textContent='';if(!s.led)say(scan.other(spots[1].size),choices)});return}
+  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.wait .caliper')!.innerHTML='';q('.mark')!.textContent='';if(!s.led)say(scan.other(),choices)});return}
   s.done=true
-  if(spots.length===2){say(scan.two(n),button('wait-one',scan.pinch(),scan.pinches(),true)+button('wait-both',scan.leave(),scan.leaves()));return}
-  saw(c,due,'scan');persist();say(scan.there(o.size),'');later(2800,()=>say(scan.one(n),button('wait-on',scan.on(),'',true)));return
+  if(spots.length===2){say(scan.two(),button('wait-one',scan.pinch(),scan.odds(Math.round(twins.early*100)),true)+button('wait-both',scan.leave(),scan.leaves(Math.round(twins.alone*100))));return}
+  saw(c,due,'scan');persist();say(scan.one(o.size,month(due.c.at+48)),button('wait-on',scan.on(),'',true));return
  }
  if(s.found<spots.length){q('.caliper')!.innerHTML='';say(heart.there(),choices);return}
  s.done=true;q('.caliper')!.innerHTML='';q('.mark')!.textContent=machine.rate(150)
- if(spots.length===2){say(scan.late(),button('wait-one',scan.pinchLate(),scan.pinchesLate(),true));return}
+ if(spots.length===2){say(scan.late(),button('wait-one',scan.pinch(),scan.odds(Math.round(twins.late*100)),true));return}
  const gone=due.two;saw(c,due,'heart');persist();say(gone?heart.gone():heart.there(),button('wait-on',scan.on(),'',true))
 }
 
 // --- Who sits up -------------------------------------------------------------------------------
 function render_watch(){
- picture=undefined;const n=name(),price=cameraCosts(c),l=at!.mare.life,row=(k:Watch,t:string,small:string,first=false)=>button('wait-by-'+k,t,small,first)
- ui.innerHTML=`<div class="cover wait lamp"><article class="note paper"><h2>${nights.title(n)}</h2><p>${nights.signs(n)}</p>${at!.due.lent?'':`<p>${proud(l)?nights.proud(n):nights.dear(n)}</p>`}<div class="picks">${row('you',nights.you(),nights.youSays(),true)}${row('camera',nights.camera(),nights.cameraSays(price?money(price):''))}${row('alone',nights.alone(),nights.aloneSays())}</div></article><footer><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
- announce(nights.title(n)+' '+nights.signs(n));if(app.byHand)land('yard-wait')
+ picture=undefined;const n=name(),price=cameraCosts(c),l=at!.mare.life,row=(k:Watch,t:string,small:string,first=false)=>`<button class="pick" data-act="wait-by-${k}"${first?' data-first':''}><b>${t}</b>${small?`<small>${small}</small>`:''}</button>`
+ ui.innerHTML=`<div class="cover wait lamp"><article class="note paper"><h2>${nights.title(n)}</h2><p>${nights.signs()}${at!.due.lent?'':' '+(proud(l)?nights.proud():nights.dear())}</p><div class="picks">${row('you',nights.you(),nights.youSays(),true)}${row('camera',nights.camera(),nights.cameraSays(price?money(price):''))}${row('alone',nights.alone(),'')}</div></article><footer><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
+ announce(nights.title(n)+'. '+nights.signs());if(app.byHand)land('yard-wait')
 }
 
 // --- The morning -----------------------------------------------------------------------------------
@@ -120,16 +123,14 @@ function openMorning(){
  c=app.disk.career!;foal=orphaned();if(!foal)return
  if(app.screen!=='yard-morning')from=app.screen
  at=undefined;picture=undefined;turn++;page('yard-morning','wait-out')
- const f=foal,n=damOf(f),lines=story(c.state!,f,c.season,now(c)),given=freeName(c.state!,f.id)
- ui.innerHTML=`<div class="cover wait dawn"><article class="note paper"><p class="found">${morning.found[f.miss??1](n)}</p><p>${lines[1]??''}</p><h2>${morning.asks(f.life.sex===0)}</h2><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${morning.name()}" value="${given}"><div class="picks row"><button class="primary" data-act="wait-name" data-first><b>${morning.yes()}</b></button><button class="plain" data-act="back">${morning.later()}</button></div></article></div>`
+ const f=foal,found=morning.found[f.miss??1](damOf(f)),{hour,minute}=night(f),given=freeName(c.state!,f.id)
+ ui.innerHTML=`<div class="cover wait dawn"><article class="note paper"><h2>${form.born(f.life.sex===0,`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`)}</h2><p class="found">${found}</p><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${form.name()}" value="${given}"><div class="picks row"><button class="primary" data-act="wait-name" data-first><b>${form.yes()}</b></button><button class="plain" data-act="back">${form.later()}</button></div></article></div>`
  q('#foalname')!.addEventListener('keydown',e=>{const k=(e as KeyboardEvent).key;if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();e.stopPropagation();take(q<HTMLElement>('[data-act=wait-name]'))}else if(k==='Enter'){e.preventDefault();named()}})
- announce(morning.found[f.miss??1](n));if(app.byHand)land('yard-morning')
+ announce(found);if(app.byHand)land('yard-morning')
 }
 function named(){
  const typed=q<HTMLInputElement>('#foalname')?.value.trim();if(!foal||!nameFoal(c,foal.id,typed||freeName(c.state!,foal.id))){q('#foalname')?.focus();return}
- persist();sound('paper');const lines=story(c.state!,foal,c.season,now(c))
- ui.innerHTML=`<div class="cover wait dawn"><article class="note paper"><h2>${foal.name}</h2><p class="found">${morning.named(foal.name)}</p><p>${lines[2]??''}</p><div class="picks row"><button class="primary" data-act="back" data-first><b>${morning.done()}</b></button></div></article></div>`
- announce(morning.named(foal.name));land('yard-morning')
+ persist();sound('paper');close()
 }
 
 // --- What the presses do ------------------------------------------------------------------------------
@@ -144,11 +145,11 @@ on('yard-wait*',id=>openWait(id))
 on('yard-morning',openMorning)
 on('wait-seek',()=>{s.led=true;if(!s.found)say(text,choices)})
 on('wait-on',close)
-on('wait-one',()=>{q('.kept')?.remove();const late=!!at!.due.seen,left=one(c,at!.due);persist();const gone=q('.caliper');if(gone)gone.innerHTML='';q('.mark')!.textContent='';if(picture){const [a]=picture.spots;picture.spots.splice(0);if(left)picture.spots.push(a);s.to=a.at}say(left?scan.pinched(name()):scan.lost(name()),button('wait-on',left?late?scan.on():scan.on():scan.shut(),'',true))})
+on('wait-one',()=>{q('.kept')?.remove();const left=one(c,at!.due);persist();const gone=q('.caliper');if(gone)gone.innerHTML='';q('.mark')!.textContent='';if(picture){const [a]=picture.spots;picture.spots.splice(0);if(left)picture.spots.push(a);s.to=a.at}say(left?scan.pinched():scan.lost(),button('wait-on',scan.on(),'',true))})
 on('wait-both',()=>{q('.kept')?.remove();wait(c,at!.due);persist();say(scan.waited(),button('wait-on',scan.on(),'',true))})
 const told=(know:boolean)=>{ask(at!.due,know);persist();if(know){const [x,y]=picture!.sign;q<SVGElement>('.caliper')!.innerHTML=`<path class="pen" d="M${x-3.4} ${y+.6}c-.6-3.4 3.200-4.600 5-3.300 2.600 1.900 1.300 6.200-1.800 6.300-2.200.1-3.600-1.600-3-4.200"/>`}say(know?filly(at!.due)?sex.filly():sex.colt():sex.kept(),button('wait-on',scan.on(),'',true))}
 on('wait-know',()=>told(true));on('wait-quiet',()=>told(false))
-on('wait-by-*',(_,a)=>{const by=a.slice(8) as Watch,no=watch(c,at!.due,by);if(no){toast(reason(no));return}persist();sound('press');const p=q('.note')!,line=nights.chosen[by](name());p.innerHTML=`<p class="found">${line}</p><div class="picks row"><button class="primary" data-act="wait-on" data-first><b>${nights.good()}</b></button></div>`;announce(line);take(q<HTMLElement>('[data-first]'),false)})
+on('wait-by-*',(_,a)=>{const by=a.slice(8) as Watch,no=watch(c,at!.due,by);if(no){toast(reason(no));return}persist();sound('press');close()})
 on('wait-name',named)
 // For the pictures: what the probe sees.
 export const peekWait=()=>({s,at,picture,openWait})

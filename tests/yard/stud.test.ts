@@ -3,7 +3,7 @@
 // is paid, and none of the three ways to teach is right for all.
 import assert from 'node:assert/strict'
 import * as K from '../../web/career'
-import {asked,comes,does,qualities,rests,seen,share,steps,warns} from '../../content/yard/studbook'
+import {asked,comes,does,qualities,rests,share,steps,warns} from '../../content/yard/studbook'
 import {manners,went} from '../../content/yard/meadow'
 import {stallions} from '../../content/yard/stallions'
 import {existsSync} from 'node:fs'
@@ -20,8 +20,9 @@ import {expect,gives,kin,lacks,leaves,level,mares,proof} from '../../web/yard/st
 const print=process.argv.includes('--print'),mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length
 const found=(seed:number,look=seed%6)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look,horse:'Paperboat',hard:1,seed},90000);c.state!.week=14;c.state!.horses[0].sex=0;return c}
 // --- What is printed ----------------------------------------------------------------------------
-for(const k of asked){assert.ok(qualities[k]().length>2);for(const f of seen[k])assert.ok(f().length>8)}
-assert.ok(does.every(v=>v.length===5&&v.every(f=>f().length>8))&&rests.length===4&&share(.5)==='1 in 2'&&share(.99)==='always');for(const s of stallions)assert.ok(existsSync(`public/stable/stud-${s.key}.webp`),'No photograph of '+s.name)
+for(const k of asked){assert.ok(qualities[k]().length>2)}
+assert.equal(new Set(asked.map(k=>qualities[k]())).size,asked.length)
+assert.ok(does.length===5&&new Set(does.map(f=>f())).size===5&&rests.length===4&&share(.5)==='1 in 2'&&share(.99)==='always');for(const s of stallions)assert.ok(existsSync(`public/stable/stud-${s.key}.webp`),'No photograph of '+s.name)
 for(const f of [comes.range(120,140),comes.range(130,130),comes.high(1),comes.high(7),comes.none(),warns.untested('A'),steps.scan('May')])assert.ok(!/undefined|NaN/.test(f))
 // --- In which order they stand ----------------------------------------------------------------------
 for(const seed of [3,8,14,21]){
@@ -46,7 +47,7 @@ for(const seed of [3,8,14,21]){
  if(print)console.log('The right way, of 240:',count);assert.ok(Object.values(count).length===3&&Object.values(count).every(n=>n>25),JSON.stringify(count))
  const c=found(4);let n=0;while(pasture(c).length&&n++<6)assert.equal(buyYoung(c,0),'');const at=now(c),young=shelfOf(c.state!).young;assert.ok(young.length>=3)
  for(const q of young){const k=lessonsFor(q,at)[0];if(!k)continue;const s=suits(q.life),best=(Object.values(s).sort((a,b)=>b-a))[0],r=lesson(c,q.id,k.id,best);assert.ok('went' in r&&r.went==='well',JSON.stringify(r));assert.equal(lessonsFor(q,at).length,0,'One thing a week')}
- void results;for(const v of Object.values(went))for(const f of v)assert.ok(f('Thalia').includes('Thalia'))
+ void results;for(const v of Object.values(went))assert.ok(v('Thalia').includes('Thalia'))
  for(const q of young){const m=marks(q.life as Life,at);assert.ok(m.every((k,i)=>!i||k.cm>=m[i-1].cm)&&m[0].cm>70)}
 }
 console.log('The stud book promises what comes, names relatives first, and every foal learns in its own way')
