@@ -17,7 +17,7 @@ import {trunks} from './nature/trunks'
 import {deadwood,relicsOf,type Dead} from './nature/deadwood'
 import type {Plant,Species} from './groves'
 import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
-import {loadPeaks,peaks} from './wild-peaks'
+import {loadPeaks,peaks,ranged} from './wild-peaks'
 import {sight} from './cells'
 import {loadHorizon} from './land'
 import {loadWalls} from './estate'
@@ -46,7 +46,7 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadAnimals(),id==='bluegrass'?loadMares():undefined,b.falls?.peaks?loadPeaks():undefined]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadAnimals(),id==='bluegrass'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }
@@ -428,7 +428,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'?paddocks(r,homes.keep):[],plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);trunks(r,plan)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
  lavender(root,r,fields,clock,low)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map

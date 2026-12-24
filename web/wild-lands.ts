@@ -10,6 +10,7 @@ export const layer={turf:0,meadow:1,dry:2,leaves:3,litter:4,mossy:5,pebbles:6,sa
 export type Biome={
  plate:number,sun:readonly [number,number],rig:Partial<Rig>,haze:number,horizon?:string,swing?:number,murk?:number,dye?:readonly [number,number,number]
  view?:readonly [number,number,number] // compass of a great view, half its width, and what is left of the hills there
+ own?:readonly [number,number] // compass and half the width of the part of the circle where wild-peaks.ts builds the mountains: the painted ones end low there
  hills:{rise:number,near:number,far:number,knoll:number,crag:number}
  rich:number,pale:number,litter:number,rock:number,bank:number,trail:number,trailTint:readonly [number,number,number],bare:number
  water:{deep:number,shallow:number,clear:number,rush:number,surf?:number}
@@ -20,7 +21,7 @@ export type Biome={
  blade:{tall:number,cover:number,base:readonly [number,number,number],ripe:readonly [number,number,number],above?:number}
  canvas:number
  drift?:'leaves'|'petals'|'pollen'|'mist'|'spray'
- mist:number,village?:string,style?:string,falls?:{back:number,rise:number,tall:number,peaks?:boolean}
+ mist:number,village?:string,style?:string,falls?:{back:number,rise:number,tall:number}
  rows?:{kind:Species,gap:number,off:number,share:number,size:number},fence?:'board'|'wall'|'rail',stones:number,span?:'stone'|'red'|'timber'
 }
 const none={palm:[],cypress:[],pine:[],olive:[],scrub:[]} as Record<Species,string[]>
@@ -32,7 +33,7 @@ export const biomes:Record<string,Biome>={
   dense:{near:.10,inside:.10,hills:.72,clear:16,shrubs:.06,size:15,mix:[.86,.08,.06]},
   herbs:[['lupin',.46,1.20,0],['meadow',.42,1.05,0],['green',.30,.95,0],['fern',.26,.8,.8],['wild',.14,.9,.55]],
   canvas:0x7c2420,
-  blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80,peaks:true},fence:'rail',stones:1.3,span:'timber'},
+  blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80},fence:'rail',stones:1.3,span:'timber'},
  jungle:{...landLight('jungle'),horizon:'gericino',murk:5,
   hills:{rise:66,near:34,far:330,knoll:4.2,crag:.2},rich:0x4f7d24,pale:0x7d8f3a,litter:layer.litter,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:[1.22,.82,.58],bare:.7,
   water:{deep:0x17382a,shallow:0x5b7b4c,clear:.55,rush:.55},
@@ -57,7 +58,7 @@ export const biomes:Record<string,Biome>={
   herbs:[['bracken',.40,1,.5],['nettle',.16,1,.4],['dock',.07,.95,.1],['thistle',.045,.95,0],['rush',.14,1,0]],
   canvas:0x5d3a20,
   blade:{tall:1,cover:.9,base:[.110,.145,.036],ripe:[.24,.20,.08]},drift:'leaves',mist:1.25,village:'hamlet',style:'weald',stones:.35,fence:'wall',span:'stone',rows:{kind:'olive',gap:11.5,off:12.5,share:.42,size:17}},
- blossom:{...landLight('blossom'),horizon:'asama',murk:2.0,view:[340,40,.10],
+ blossom:{...landLight('blossom'),horizon:'asama',murk:2.0,view:[340,40,.10],own:[338,64],
   hills:{rise:58,near:52,far:400,knoll:3.2,crag:.1},rich:0x6c9238,pale:0x9aa655,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[1.0,.94,.86],bare:.45,
   water:{deep:0x1c4a48,shallow:0x679683,clear:.8,rush:.25},
   woods:{...none,olive:['cherry0','cherry1','cherry2'],pine:['pine2','spruce5'],cypress:['spruce6'],palm:['bamboo0','spruce4!'],scrub:['hazel1','flower1','hazel0']},wood:[.46,.36,.38],
@@ -73,7 +74,7 @@ export const biomes:Record<string,Biome>={
   herbs:[['campo',.62,1.05,0],['dry',.22,.95,0],['tall',.12,.95,0],['weeds',.05,.9,0]],
   canvas:0x5d4d88,
   blade:{tall:.95,cover:.8,base:[.235,.225,.082],ripe:[.47,.385,.195]},drift:'pollen',mist:.1,village:'mas',style:'maures',stones:.5,span:'stone',rows:{kind:'cypress',gap:6.2,off:13.3,share:.20,size:11}},
- heather:{...landLight('heather'),horizon:'atholl',murk:2.0,dye:[1.35,.92,1.02],view:[226,50,.22],
+ heather:{...landLight('heather'),horizon:'atholl',murk:2.0,dye:[1.35,.92,1.02],view:[226,50,.22],own:[226,68],
   hills:{rise:84,near:54,far:430,knoll:4.6,crag:.5},rich:0x6f7d38,pale:0x9c8d52,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[.72,.68,.64],bare:.45,
   water:{deep:0x14262c,shallow:0x4a5444,clear:.55,rush:.35},
   woods:{...none,olive:['pine3','birch1','pine4'],pine:['pine3','pine4'],cypress:['birch1'],palm:['birch2','birch1+','pine1'],scrub:['hazel1','briar0','bush1']},wood:[.030,.038,.018],

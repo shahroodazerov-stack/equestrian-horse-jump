@@ -12,6 +12,9 @@ export default id=>{
  if(/^land\/glacier/.test(id))return {author:'U.S. Geological Survey (elevation), U.S. Department of Agriculture, National Agriculture Imagery Program (aerial pictures), Mapzen/Tilezen (tiles), '+ours,
   source:'https://registry.opendata.aws/terrain-tiles https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer',rights:'Public domain; Terrain Tiles attribution',
   modification:'The head of Lake McDonald in Glacier National Park, laid out for the lens and dressed for June by tools/assets/terrain/glacier.py'}
+ if(/^land\/(asama|atholl)-near/.test(id))return {author:'EOX IT Services GmbH (pictures from orbit, contains modified Copernicus Sentinel data 2016), Mapzen/Tilezen and the public surveys listed there (elevation), '+ours,
+  source:'https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at',rights:'CC BY 4.0; Terrain Tiles attribution',
+  modification:(/asama/.test(id)?'Mount Asama with larch woods, ash and the last snow of April':"Beinn a' Ghlo with heather, burnt strips and scree")+', laid out for the lens and dressed by rule by tools/assets/terrain/cones.py'}
  if(/^flora\/park\./.test(id))return {author:`ambientCG (fallen leaves), Rob Tuytel and Rico Cilliers (dock), ${ours} (bracken, nettle, thistle, rush)`,source:acg('LeafSet011','LeafSet012','LeafSet015','LeafSet016','LeafSet028')+' '+haven('weed_plant_02'),rights:cc0,modification:'Drawn, coloured and packed by tools/assets/plants/park.py'}
  if(/^flora\/south\./.test(id))return {author:ours,source:'tools/assets/plants/south.py',rights:'Original work',modification:'Lavender, poppies, cornflowers and rainforest herbs drawn and built from random numbers'}
  const at=id.match(/^trees\/(near\/)?(.+)\.\w+$/);if(!at)return
