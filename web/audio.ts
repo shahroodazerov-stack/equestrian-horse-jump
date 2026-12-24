@@ -1,6 +1,7 @@
 import {reflections} from './reflections'
 import {competitionBell} from './bell'
 import {Recordings} from './recordings'
+import {Programme} from './music/programme'
 import {LandSound} from './wild-sound'
 import {Course} from '../content/courses'
 import {RideEvent} from './sim'
@@ -80,6 +81,8 @@ export class ArenaAudio{
  packs=new Packs()
  takes=new Takes()
  heard?:(h:Heard)=>void
+ // The game's own music, see web/music.
+ songs?:Programme
  private location?:Recordings
  private land?:LandSound
  private active?:Sounding
@@ -108,7 +111,7 @@ export class ArenaAudio{
  // The stand goes on: the applause plays to its end, and the room it rings in stays.
  endRide(){if(!this.applauding)this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
-  this.location?.clear();this.land?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
+  this.songs?.clear();this.location?.clear();this.land?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
   this.active?.end(0)
@@ -144,7 +147,8 @@ export class ArenaAudio{
   }
   // Keep procedural audio available offline.
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
-  this.location=new Recordings(a,this.music,this.channels.space)
+  this.songs=new Programme(a,this.music)
+  this.location=new Recordings(a,this.channels.space)
   this.land=new LandSound(a,this.channels.space)
   this.amb.connect(this.channels.space)
   const send=this.send=a.createGain();send.gain.value=0
@@ -375,6 +379,7 @@ export class ArenaAudio{
     this.note(1450+Math.random()*680,.029*proximity,.78,0,true,pan,false,'space')
    }
   }
+  if(home)this.location?.clear();else this.songs?.ride()
   if(!home&&course&&s){
    this.course=course
    this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1,crowd?.3:1)
@@ -395,7 +400,7 @@ export class ArenaAudio{
    return
   }
   this.barBeat=-1
-  if(!home||this.location?.menu())return
+  if(!home||this.songs?.menu())return
   const beat=Math.floor(now/.83333)
   if(beat===this.beat)return
   this.beat=beat

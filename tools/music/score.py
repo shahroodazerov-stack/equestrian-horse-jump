@@ -38,7 +38,7 @@ def harp(*bars):
 # Entry 4, theme for the clarinet 8, theme for the horn 8, second thought for the
 # cellos 8, theme for the violins 8 with new harmony, way back 4, and round again.
 walk = [feet(('B1', 'F#1'), ('F#3+A3', 'F#3+A3'), ('D4+F#4', 'D4+A4')), feet(('F#1', 'F#1'), ('A3+C#4', 'A3+D4'), ('E4+A4', 'F#4+A4')),
-        feet(('G1', 'D2'), ('B3+D4', 'B3+D4'), ('F#4+A4', 'D4+A4')), feet(('C2', 'G1'), ('G3+C4', 'G3+C4'), ('E4+B4', 'E4+G4')),
+        feet(('G1', 'D2'), ('B3+D4', 'B3+D4'), ('F#4+A4', 'D4+A4')), feet(('C2', 'G1'), ('G3+E4', 'G3+C4'), ('E4+B4', 'E4+G4')),
         feet(('A1', 'E2'), ('G3+C4', 'G3+C4'), ('E4+A4', 'C4+G4')), feet(('B1', 'F#1'), ('A3+E4', 'A3+D#4'), ('F#4+B4', 'F#4+B4')),
         feet(('E2', 'B1'), ('G3+D4', 'G3+D4'), ('F#4+B4', 'D4+B4')), feet(('A1', 'E2'), ('G3+D4', 'G3+C#4'), ('E4+A4', 'E4+B4'))]
 rest = lambda n: ['r:4'] * n
@@ -50,52 +50,52 @@ MENU = {
   'clarinet': join(rest(4), mark(THEME, 'mp', '', 'mp', '', 'mp', 'mf', 'mp', 'mf'), rest(8), rest(8), rest(8),
                    '@mp D4:1 E4:1 A4:1 r:1', rest(1), '@p D4:1 E4:1 D5:1.6 @pp r:.4', rest(1)),
   'horn': join(rest(12), mark(up(THEME, -1), 'mp', '', 'mp', '', 'mp', 'mf', 'mp', 'mf'),
-               ['@pp D3:4', 'C#3:2 D3:2', 'D3:4', '@p E3:4', 'E3:4', 'E3:2 D#3:2', '@pp D3:4', 'D3:2 C#3:2,'],
-               ['r:4', '@p D4:4,', 'r:3 B3:1', 'A3:2 G3:2,', '@mp D4:4', '@mf D4:2 A3:2', '@mp B3:4', 'C#4:2 @p D4:1 r:1'],
+               ['@pp D3:4', 'C#3:2 D3:2', 'D3:4', '@p G3:4', 'E3:4', 'E3:2 D#3:2', '@pp D3:4', 'D3:2 C#3:2,'],
+               ['r:4', '@p D4:4,', 'r:3 B3:1', 'A3:2 G3:2,', '@mp D4:4', '@mf D4:2 A3:2', '@mp B3:4', 'G3:2 @p F#3:1 r:1'],
                'r:4', '@p D3:1 E3:1 B3:1 r:1', rest(2)),
   'oboe': join(rest(20), rest(4), mark(up(SECOND[4:], 1), 'p', '', 'mp', 'p'), rest(12)),
   'violins': join(rest(12),
-                  ['@pp A4:4', '@p B4:2 D5:1 C#5:1', 'B4:4,', 'D5:2 C#5:1 B4:1', '@p A4:4,', '@mp A4:2 D5:2', 'D5:4', '@p C#5:2 D5:1.5 @pp r:.5'], rest(8),
+                  ['@pp A4:4', '@p B4:2 D5:1 C#5:1', 'B4:4,', 'D5:2 C#5:2,', '@p A4:4,', '@mp A4:2 D5:2', 'D5:4', '@p E5:2 D5:1.5 @pp r:.5'], rest(8),
                   mark(THEME[:4], 'mp', 'mp', 'mp', 'mp'), mark(up(THEME[4:], 1), 'mf', 'mf', 'mp', 'mf'),
                   ['@p B4:4', 'A4:4,', '@p B4:2 A#4:2', '@pp A4:3.5 r:.5']),
-  'violins2': join(['r:4', '@pp D4:4,', 'E4:4', 'D4:2 C#4:2,'], rest(4), ['@pp F#4:4', '@p E4:2 D4:2,', 'D4:4', 'C#4:2 @pp D4:1.5 r:.5'],
-                   ['@pp F#4:4', 'G4:2 F#4:2,', '@p G4:4', 'G4:4,', 'F#4:4', '@mp E4:2 F#4:2,', 'G4:2 G#4:2', '@p G4:2 F#4:1.5 @pp r:.5'], rest(8),
+  'violins2': join(['r:4', '@pp D4:4,', 'E4:4', 'D4:2 C#4:2,'], rest(4), ['@pp F#4:4', '@p E4:2 F#4:2,', 'D4:4', 'E4:2 @pp D4:1.5 r:.5'],
+                   ['@pp F#4:4', 'G4:2 F#4:2,', '@p G4:4', 'G4:4,', 'F#4:4', '@mp E4:2 D4:2,', 'D4:2 E4:2', '@p G4:2 F#4:1.5 @pp r:.5'], rest(8),
                    ['@p A3:4', 'B3:4,', 'B3:4', 'D4:2 C#4:2,'], mark(THEME[4:], 'mf', 'mf', 'mp', 'mf'),
                    ['@p F#4:4', 'E4:2 F#4:2,', 'G4:4', '@pp F#4:2 E4:1.5 r:.5']),
-  'violas': join(['@pp A3:4', 'B3:4,', 'A3:4', 'G3:4,'], ['@pp A3:4', 'B3:4,', 'B3:4', 'D4:2 C#4:2,', '@p D4:4', 'C#4:2 A3:2,', 'B3:4', 'G3:2 @pp F#3:1.5 r:.5'],
-                 ['@pp D4:4', 'D4:4,', '@p D4:4', 'E4:4,', 'D4:4', '@mp C#4:2 D4:2,', 'B3:4', '@p E4:2 D4:1.5 @pp r:.5'], rest(8),
-                 ['@p F#3:4', 'G3:2 F#3:2,', 'G3:4', 'G3:4,', '@mp A#3:1 D4:1 F4:2', '@mf F#4:2 D4:2,', '@mp D4:4', 'E4:2 @p F#4:1.5 r:.5'],
+  'violas': join(['@pp A3:4', 'B3:4,', 'A3:4', 'B3:2 G3:2,'], ['@pp A3:4', 'B3:4,', 'B3:4', 'D4:2 C#4:2,', '@p D4:4', 'A3:4,', 'B3:4', 'G3:2 @pp F#3:1.5 r:.5'],
+                 ['@pp D4:4', 'D4:4,', '@p D4:4', 'E4:2 G4:2,', 'D4:4', '@mp A3:2 D4:2,', 'B3:4', '@p E4:2 D4:1.5 @pp r:.5'], rest(8),
+                 ['@p F#3:4', 'G3:2 F#3:2,', 'G3:4', 'G3:4,', '@mp A#3:1 D4:1 F4:2', '@mf F#4:2 D4:2,', '@mp D4:4', 'E4:2 @p D4:1.5 r:.5'],
                  ['@p D4:4', 'A3:4,', 'E4:4', '@pp D4:3.5 r:.5']),
-  'cellos': join(['@pp D3:4', 'D3:4,', 'D3:4', 'A2:4,'], ['@pp D3:4', 'G2:2 B2:2,', 'E3:4', 'A2:4,', '@p B2:2 A2:2', 'F#2:4,', 'G2:2 G#2:2', 'A2:2 @pp D3:1.5 r:.5'],
-                 ['@pp A2:4', '@p G2:2 B2:2,', 'E2:4', 'A2:4,', 'B2:2 A2:2', '@mp F#2:4,', 'G2:2 G#2:2', '@p A2:2 D3:1.5 r:.5'],
+  'cellos': join(['@pp D3:4', 'D3:4,', 'D3:4', 'A2:4,'], ['@pp D3:4', 'G2:2 B2:2,', 'E3:4', 'A2:4,', '@p B2:2 A2:2', 'F#2:2 A2:2,', 'G2:2 G#2:2', 'A2:2 @pp D3:1.5 r:.5'],
+                 ['@pp D3:4', '@p G2:2 B2:2,', 'E2:4', 'A2:4,', 'B2:2 A2:2', '@mp F#2:2 A2:2,', 'G2:2 G#2:2', '@p A2:2 D3:1.5 r:.5'],
                  mark(SECOND, 'mp', '', 'mf', '', 'mp', 'mp', 'mf', 'mp'),
-                 ['@p D3:4', 'G2:2 B2:2,', 'E3:2 B2:2', 'A2:4,', '@mp A#2:4', '@mf A2:4,', '@mp G2:2 G#2:2', 'A2:2 @p D3:1.5 r:.5'],
+                 ['@p D3:4', 'G2:2 B2:2,', 'E3:2 G2:2', 'A2:4,', '@mp A#2:4', '@mf A2:4,', '@mp G2:2 G#2:2', 'A2:2 @p D3:1.5 r:.5'],
                  ['@p D3:4', 'D3:4,', 'D3:4', '@pp D3:3.5 r:.5']),
-  'bass': join(rest(12), ['@pp D2:4', '@p G1:2 B1:2,', 'E2:4', 'A1:4,', 'B1:2 A1:2', '@mp F#1:4,', 'G1:2 G#1:2', '@p A1:2 D2:1.5 r:.5'], rest(8),
+  'bass': join(rest(12), ['@pp D2:4', '@p G1:2 B1:2,', 'E2:4', 'A1:4,', 'B1:2 A1:2', '@mp F#1:2 A1:2,', 'G1:2 G#1:2', '@p A1:2 D2:1.5 r:.5'], rest(8),
                ['@p D2:4', 'G1:2 B1:2,', 'E2:4', 'A1:4,', '@mp A#1:4', '@mf A1:4,', '@mp G1:2 G#1:2', 'A1:2 @p D2:1.5 r:.5'], ['@pp D2:4', 'D2:4,', 'D2:4', 'D2:3.5 r:.5']),
   'pizz-bass': join(['@mp D2:1 r:3', 'r:4', 'D2:1 r:3', 'E2:1 r:1 A1:1 r:1'],
-                    ['@mp D2:1 r:3', 'G1:1 r:1 B1:1 r:1', 'E2:1 r:3', 'A1:1 r:3', '@mf B1:1 r:1 A1:1 r:1', 'F#1:1 r:3', 'G1:1 r:1 G#1:1 r:1', '@mp A1:1 r:1 D2:1 r:1'], rest(8),
+                    ['@mp D2:1 r:3', 'G1:1 r:1 B1:1 r:1', 'E2:1 r:3', 'A1:1 r:3', '@mf B1:1 r:1 A1:1 r:1', 'F#1:1 r:1 A1:1 r:1', 'G1:1 r:1 G#1:1 r:1', '@mp A1:1 r:1 D2:1 r:1'], rest(8),
                     mark([w[0] for w in walk], 'mf', '', '', '', '', '', '', 'mp'), rest(12)),
   'pizz-violas': join(rest(20), mark([w[1] for w in walk], 'mp', '', '', '', '', '', '', 'mp'), rest(12)),
   'pizz-violins': join(rest(20), mark([w[2] for w in walk], 'mp', '', '', '', '', '', '', 'mp'), rest(12)),
   'harp': join(mark(harp('D3 A3 E4 D3 A3 F#4', 'D3 B3 G4 D3 B3 F#4', 'D3 A3 E4 F#3 A3 D4', 'E3 B3 G4 A2 G3 C#4',
-                    'D3 A3 E4 D3 A3 F#4', 'G2 D3 B3 B2 F#3 D4', 'E3 B3 D4 E3 G3 B3', 'A2 G3 D4 A2 G3 C#4', 'B2 F#3 D4 A2 F#3 D4', 'F#2 C#3 A3 F#2 D3 A3', 'G2 D3 B3 G#2 D3 B3', 'A2 G3 C#4 D3 A3 F#4',
+                    'D3 A3 E4 D3 A3 F#4', 'G2 D3 B3 B2 F#3 D4', 'E3 B3 D4 E3 G3 B3', 'A2 G3 D4 A2 G3 C#4', 'B2 F#3 D4 A2 F#3 D4', 'F#2 C#3 A3 A2 D3 A3', 'G2 D3 B3 G#2 D3 B3', 'A2 G3 C#4 D3 A3 F#4',
                     'D3 A3 D4 F#4 A4 D5', 'G2 D3 B3 B3 D4 F#4', 'E3 B3 D4 G4 B4 D5', 'A2 E3 G3 C#4 E4 G4', 'B2 F#3 D4 F#4 A4 D5', 'F#2 C#3 A3 D4 F#4 A4', 'G2 D3 B3 G#3 B3 E4', 'A2 E3 C#4 D4 F#4 A4'),
                     *['p', '', '', '', 'p', '', '', '', 'mp', '', '', 'p', 'p', '', '', '', 'mp', '', '', 'p']), rest(8),
                mark(harp('D3 A3 F#4 A3 D4 A4', 'G2 D3 B3 B3 D4 F#4', 'E3 B3 D4 G4 B4 D5', 'A2 E3 G3 C#4 E4 G4', 'A#2 F3 D4 F4 A4 D5', 'A2 F#3 D4 F#4 A4 C#5', 'G2 D3 B3 G#3 B3 E4', 'A2 G3 C#4 D4 F#4 A4',
-                    'D3 B3 F#4 G4 B4 D5', 'D3 A3 E4 F#4 A4 E5', 'D3 B3 G4 D3 A#3 G4', 'D3 A3 F#4 E4 A3 D4'), 'p', '', '', '', 'mp', '', '', 'p', 'p', '', 'p', 'pp')),
+                    'D3 G3 D4 F#4 B4 D5', 'D3 A3 E4 F#4 A4 E5', 'D3 B3 G4 D3 A#3 G4', 'D3 A3 F#4 E4 A3 D4'), 'p', '', '', '', 'mp', '', '', 'p', 'p', '', 'p', 'pp')),
  }}
 
 # ------------------------------------------------------- the opening of a class, 7 s
 # Three leaps, each higher, and the last one hangs over a chord that wants to go on.
 # The hush before the bell is its answer.
-T3 = [THEME[0], THEME[2], 'D4:1 E4:1 D5:2.6 r:.4']
+T3 = [THEME[0], THEME[2], 'D4:1 E4:1 D5:1.7 @mp r:.3']
 beat3 = [(0, 116), (4, 117), (8, 112), (11, 104), (13, 96)]
 trot = lambda *chords: [' '.join(f'{c}:.5. {c}:.5. {c}:.5. r:.5' for c in q.split()) for q in chords]
 OPEN = {
- 'bars': 3.25, 'tempo': beat3, 'lead': .05,
+ 'bars': 3.25, 'tempo': beat3, 'lead': .05, 'ends': 7.6,
  'parts': {
-  'horn': join(mark(up(T3, -1), 'f', 'f', 'f'), 'r:1').replace('D4:2.6', 'D4:1.2 @mp D4:1.4'),
+  'horn': join(mark(up(T3, -1), 'f', 'f', 'f'), 'r:1'),
   'violins': join(mark(up(T3, 1), 'mf', 'mf', 'f'), 'r:1'),
   'violins2': join(mark(T3, 'mf', 'mf', 'f'), 'r:1'),
   'spic-violas': join(mark(trot('D4+F#4 D4+A4', 'D4+G4 D4+G4', 'D4+G4 D4+G4'), 'mf', '', 'f'), '@mp r:1'),
@@ -107,9 +107,9 @@ OPEN = {
  },
  'struck': [('timp-soft', 'D3', 0, 'mf'), ('timp-soft', 'G2', 4, 'mf'), ('timp-soft', 'A2', 8, 'f'), ('swell', None, 8, 'mp'), ('timp-roll', 'A2', 8, 'mp', 2.6)]}
 SMALL = {
- 'bars': 3.25, 'tempo': beat3, 'lead': .05,
+ 'bars': 3.25, 'tempo': beat3, 'lead': .05, 'ends': 7.6,
  'parts': {
-  'clarinet': join(mark(T3, 'mf', 'mf', 'f'), 'r:1').replace('D5:2.6', 'D5:1.2 @mp D5:1.4'),
+  'clarinet': join(mark(T3, 'mf', 'mf', 'f'), 'r:1'),
   'cellos': join('@mp D3:4', 'G2:4', '@mf A2:3.6 @p r:.4', 'r:1'),
   'violas': join('@p A3:4', 'B3:4', '@mp G3:3.6 @p r:.4', 'r:1'),
   'pizz-bass': join('@mf D2:.5. r:1.5 D2:.5. r:1.5', 'G1:.5. r:1.5 D2:.5. r:1.5', 'A1:.5. r:1.5 E2:.5. r:1.5', 'r:1'),
@@ -124,6 +124,8 @@ SMALL = {
 lap = 13.9 / 8
 PRIZE = {
  'bars': 15, 'lead': .0, 'ends': 29,
+ # The desk brings the quiet part nearer, by so many decibels. The stand is clapping.
+ 'ride': [(0, 3.5), (18, 3.5), (24, 0)],
  'at': [0, 2.15, 4.4, 6.35, 8.4, 10.6] + [13.0 + lap * k for k in range(8)] + [13.0 + lap * 8 + .12, 13.0 + lap * 9 + .4],
  'parts': {
   'horn': join(mark(up(THEME[:2], -1), 'mf', 'mf'), 'r:4', '@pp A3:4,', '@p D3:1 E3:1 D4:2', '@mp C#4:2 @f C#4:2,', mark(up(THEME, -1), 'f', 'f', 'f', 'f', 'f', 'ff', 'f', 'ff'), 'r:4'),
@@ -131,13 +133,13 @@ PRIZE = {
   'oboe': join(rest(6), rest(4), mark(THEME[4:], 'mf', 'mf', 'mf', 'f'), 'r:4'),
   'violins': join('@p A4:4', '@mp B4:2 A4:2,', rest(2), '@pp A4:4', '@p A4:2 @f G4:2,', mark(THEME[:4], 'f', 'f', 'f', 'f'), mark(up(THEME[4:], 1), 'f', 'ff', 'f', 'ff'), 'r:4'),
   'violins2': join('@p F#4:4', '@mp G4:2 F#4:2,', '@pp G4:4', '@p G4:4,', '@pp F#4:4', '@p E4:2 @f E4:2,', mark(THEME, 'mf', 'mf', 'mf', 'mf', 'f', 'f', 'f', 'f'), 'r:4'),
-  'violas': join('@mp D4:4', 'D4:4,', '@p D4:4', 'D4:2 C#4:2,', '@pp D4:4', '@p C#4:2 @f C#4:2,', '@mf F#4:4', 'G4:2 F#4:2,', 'G4:4', 'D4:2 C#4:2,', '@f A#3:1 D4:1 F4:2', 'F#4:2 D4:2,', 'D4:4', 'E4:2 F#4:1.4 @p r:.6', 'r:4'),
+  'violas': join('@mp D4:4', 'D4:4,', '@p D4:4', 'D4:2 C#4:2,', '@pp A3:4', '@p A3:2 @f A3:2,', '@mf F#4:4', 'G4:2 F#4:2,', 'G4:4', 'D4:2 C#4:2,', '@f A#3:1 D4:1 F4:2', 'F#4:2 D4:2,', 'D4:4', 'E4:2 F#4:1.4 @p r:.6', 'r:4'),
   'cellos': join('@mp D3:4', 'G2:2 B2:2,', '@p E3:4', 'A2:4,', '@pp A2:4', '@p A2:2 @f A2:2,', '@mf D3:4', 'G2:2 B2:2,', 'E3:4', 'A2:4,', '@f A#2:4', 'A2:4,', 'G2:2 G#2:2', 'A2:2 D3:1.4 @p r:.6', 'r:4'),
   'bass': join('@mp D2:4', 'G1:2 B1:2,', '@p E2:4', 'A1:4,', '@pp A1:4', '@p A1:2 @f A1:2,', '@mf D2:4', 'G1:2 B1:2,', 'E2:4', 'A1:4,', '@f A#1:4', 'A1:4,', 'G1:2 G#1:2', 'A1:2 D2:1.4 @p r:.6', 'r:4'),
-  'spic-violas': join(rest(6), mark(trot('A3+D4 A3+D4', 'B3+D4 B3+D4', 'B3+E4 B3+D4', 'G3+D4 G3+C#4', 'A#3+D4 A#3+F4', 'A3+D4 A3+D4', 'B3+D4 B3+E4'), 'mf', '', '', '', 'f', '', ''), 'G3+C#4:.5. G3+C#4:.5. G3+C#4:.5. r:.5 @f F#3+A3:.5. r:1.5', 'r:4'),
+  'spic-violas': join(rest(6), mark(trot('A3+D4 A3+D4', 'B3+D4 B3+D4', 'B3+E4 B3+D4', 'G3+D4 G3+C#4', 'A#3+D4 A#3+F4', 'A3+F#4 A3+D4', 'B3+D4 B3+E4'), 'mf', '', '', '', 'f', '', ''), 'G3+C#4:.5. G3+C#4:.5. G3+C#4:.5. r:.5 @f F#3+A3:.5. r:1.5', 'r:4'),
   'spic-cellos': join(rest(6), mark(trot('D3 D3', 'G2 B2', 'E3 B2', 'A2 A2', 'A#2 A#2', 'A2 A2', 'G2 G#2'), 'mf', '', '', '', 'f', '', ''), 'A2:.5. A2:.5. A2:.5. r:.5 @f D3:.5. r:1.5', 'r:4'),
   'harp': join(mark(harp('D3 A3 D4 F#4 A4 D5', 'G2 D3 B3 B3 D4 F#4', 'E3 B3 D4 G4 B4 D5', 'A2 E3 G3 C#4 E4 G4'), 'mp', '', 'mp', ''), 'r:4', '@p A3:.5 B3:.5 C#4:.5 E4:.5 @mf G4:.5 A4:.5 B4:.5 C#5:.5',
-               mark(harp('D3 A3 D4 F#4 A4 D5', 'G2 D3 B3 B3 D4 F#4', 'E3 B3 D4 G4 B4 D5', 'A2 E3 G3 C#4 E4 G4', 'A#2 F3 D4 F4 A4 D5', 'A2 F#3 D4 F#4 A4 C#5', 'G2 D3 B3 G#3 B3 E4'), 'mf', '', '', '', 'f', '', ''), 'A2:.5 G3:.5 C#4:.5 r:.5 D3+A3+D4+F#4+D5:2', 'r:4'),
+               mark(harp('D3 A3 D4 F#4 A4 D5', 'G2 D3 B3 B3 D4 F#4', 'E3 B3 D4 G4 B4 D5', 'A2 E3 G3 C#4 E4 G4', 'A#2 F3 D4 F4 A4 D5', 'A2 F#3 A3 F#4 A4 C#5', 'G2 D3 B3 G#3 B3 E4'), 'mf', '', '', '', 'f', '', ''), 'A2:.5 G3:.5 C#4:.5 r:.5 D3+A3+D4+F#4+D5:2', 'r:4'),
  },
  'struck': [('timp-soft', 'D3', 0, 'mp'), ('timp-roll', 'A2', 20, 'mp', 4), ('swell', None, 24, 'mf'), ('timp-soft', 'D3', 24, 'f'), ('timp-soft', 'G2', 28, 'mf'), ('timp-soft', 'E3', 32, 'mf'), ('timp-soft', 'A2', 36, 'mf'),
             ('swell', None, 40, 'mp'), ('timp-soft', 'A#2', 40, 'f'), ('timp-soft', 'A2', 44, 'mf'), ('timp-soft', 'G2', 48, 'mf'), ('timp-soft', 'A2', 52, 'f'), ('timp-soft', 'D3', 54, 'f'), ('brush', None, 54, 'mp')]}
@@ -145,7 +147,7 @@ PRIZE = {
 # --------------------------------------------------------------- the sting, 1.5 s
 # Three steps of a harp. The third falls where the two bars of the wipe meet, .39 s.
 STING = {
- 'bars': 1, 'lead': 0, 'ends': 1.5, 'at': [.12, .66], 'jitter': 0,
+ 'bars': 1, 'lead': 0, 'ends': 1.5, 'at': [.12, .66], 'jitter': 0, 'seats': {'harp': -.8, 'pizz-violins': 1.2},
  'parts': {
   'harp': '@mf D4:1 E4:1 A3+A4:2',
   'pizz-violins': '@p D4:1. E4:1. A4:2.',

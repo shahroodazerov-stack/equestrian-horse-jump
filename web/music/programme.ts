@@ -1,0 +1,86 @@
+// Plays the game's own music: one piece or none. A piece is loaded when it is wanted
+// and forgotten afterwards, for two minutes of music are 50 MB once they are decoded.
+// Whatever stops it, it fades, and the next one waits until it is gone.
+import {Sounding,awake} from '../sound/sounding'
+import {circle,level,type Name,type Part} from './pieces'
+// The strings begin before the beat. A cut therefore lies this much before it, and
+// what was and what comes overlap for `join`.
+const early=.1,join=.07
+type Playing={name:Name,nodes:Sounding,out:GainNode,at:number,from:number,ends:number,last:number}
+export class Programme{
+ private data=new Map<Name,AudioBuffer>()
+ private coming=new Map<Name,Promise<boolean>>()
+ private failed=new Set<Name>()
+ private gate:GainNode
+ private on?:Playing
+ // The piece that was asked for and is still on its way.
+ private wanted=0
+ private silent=0
+ private place=0
+ constructor(private a:AudioContext,bus:AudioNode,private base='./sound/music/'){this.gate=a.createGain();this.gate.connect(bus)}
+ get playing(){const p=this.on;return p&&this.a.currentTime<p.ends?p.name:undefined}
+ load(name:Name){
+  if(this.data.has(name))return Promise.resolve(true)
+  if(this.failed.has(name))return Promise.resolve(false)
+  let c=this.coming.get(name)
+  if(!c){
+   c=fetch(this.base+name+'.mp3').then(r=>{if(!r.ok)throw Error(name);return r.arrayBuffer()}).then(raw=>this.a.decodeAudioData(raw))
+    .then(b=>{this.data.set(name,b);return true},()=>{this.failed.add(name);return false}).finally(()=>this.coming.delete(name))
+   this.coming.set(name,c)
+  }
+  return c
+ }
+ // Asked at every picture of a menu. False when there is no such file, and then the
+ // desk plays its computed chords.
+ menu(){
+  if(this.failed.has('menu'))return false
+  if(this.playing==='menu'||!awake(this.a))return true
+  if(this.playing)this.end(1.2)
+  if(!this.data.has('menu')){void this.load('menu');return true}
+  const from=circle.starts.find(t=>t>this.place-.5)??0,again=this.place>0
+  // A little before the bar, for the bow is on the string before the note.
+  this.lay('menu',[{at:0,from:circle.margin+from-.15,long:Infinity}],Infinity,again?1.2:.05)
+  return true
+ }
+ // One piece from its beginning. `last` is the second from which it may ring on when
+ // somebody stops it. `valid` is asked when the recording has arrived.
+ async play(name:Name,parts:Part[],last=Infinity,valid=()=>true){
+  const id=++this.wanted
+  if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a))return
+  this.end(.3);this.lay(name,parts,last,0)
+ }
+ private lay(name:Name,parts:Part[],last:number,rise:number){
+  const a=this.a,buffer=this.data.get(name)!,out=a.createGain(),nodes=new Sounding(a),at=Math.max(a.currentTime+.03,this.silent),loop=name==='menu'
+  out.gain.value=rise?0:level[name];if(rise)out.gain.setTargetAtTime(level[name],at,rise/3)
+  out.connect(this.gate)
+  parts.forEach((p,i)=>{
+   const src=a.createBufferSource(),g=a.createGain(),final=i===parts.length-1,from=Math.max(0,p.from-(i?early:0)),t=at+Math.max(0,p.at-(i?early:0)),v=p.gain??1
+   src.buffer=buffer;src.connect(g).connect(out)
+   if(loop){src.loop=true;src.loopStart=circle.margin;src.loopEnd=circle.margin+circle.long}
+   if(i||p.from&&!loop){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+join)}else g.gain.value=v
+   if(!final){const end=at+p.at+p.long-early;g.gain.setValueAtTime(v,end);g.gain.linearRampToValueAtTime(0,end+join);src.start(t,from);src.stop(end+join)}
+   else src.start(t,from)
+   // The last one takes the way out with it.
+   nodes.keep(src,g,...(final?[out]:[]))
+  })
+  const z=parts[parts.length-1]
+  this.on={name,nodes,out,at,from:z.from,ends:loop?Infinity:at+z.at+z.long,last:at+last}
+ }
+ // Silent in so many seconds. After its last chord a piece is left to ring.
+ end(seconds=1.2,ring=false){
+  this.wanted++
+  const p=this.on,now=this.a.currentTime;if(!p||ring&&now>p.last-.35)return
+  this.on=undefined
+  if(p.name==='menu')this.place=Math.max(0,now-p.at+p.from-circle.margin)%circle.long
+  if(p.name!=='sting')this.data.delete(p.name)
+  if(now>=p.ends)return
+  p.out.gain.cancelScheduledValues(now);p.out.gain.setTargetAtTime(0,now,seconds/5);p.nodes.end(seconds);this.silent=now+seconds
+ }
+ // The desk is cleared: another page, a jump in a replay. The sting belongs to the
+ // change itself and is over in a moment.
+ clear(){if(this.on?.name!=='sting')this.end(this.on?.name==='menu'?1:.45)}
+ // Somebody rides. What belongs to the menu goes.
+ ride(){if(this.on?.name==='menu')this.end(1)}
+ // A voice speaks for so many seconds, and the music makes room for it.
+ under(seconds:number){const g=this.gate.gain,now=this.a.currentTime;g.cancelScheduledValues(now);g.setTargetAtTime(.4,now,.09);g.setTargetAtTime(1,now+seconds,.45)}
+}

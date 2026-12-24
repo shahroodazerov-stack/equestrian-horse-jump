@@ -12,12 +12,12 @@ R = bank.RATE; TAU = 2 * np.pi
 db = lambda x: 10 ** (np.asarray(x) / 20)
 # How loud a mark is, on the way from nothing to everything, and in decibels.
 MARK = {'pp': .16, 'p': .32, 'mp': .47, 'mf': .62, 'f': .8, 'ff': .94}
-level = lambda d: np.interp(d, [0, .16, .32, .47, .62, .8, .94, 1], [-24, -15.5, -11.5, -7.8, -4.2, 0, 2.6, 3.5])
+level = lambda d: np.interp(d, [0, .16, .32, .47, .62, .8, .94, 1], [-22, -14, -10.7, -7.4, -4.1, 0, 2.6, 3.5])
 # name: level in the mix, metres to the right, metres from the microphones, how much of
 # its own width stays. As one sees them from the hall.
 SEAT = {
  'violins': (0, -4.2, 5.2, .8), 'violins2': (-2.5, -2.0, 6.0, .7), 'violas': (-2.0, 2.0, 6.0, .7), 'cellos': (-.5, 4.0, 5.4, .7), 'bass': (-1.0, 5.2, 7.2, .4),
- 'clarinet': (.5, .8, 7.0, .35), 'oboe': (-1.5, -.8, 7.0, .35), 'horn': (.5, -2.6, 9.0, .4), 'harp': (1.0, -5.6, 7.0, .6),
+ 'clarinet': (.5, 1.2, 7.0, .35), 'oboe': (-1.5, -.8, 7.0, .35), 'horn': (.5, -1.4, 9.0, .4), 'harp': (-1.0, -5.2, 7.0, .6),
  'pizz-violins': (-2.0, -3.6, 5.4, .8), 'pizz-violas': (-1.5, 2.0, 6.0, .8), 'pizz-bass': (2.0, 4.8, 7.0, .4), 'spic-violins': (-3, -3.8, 5.4, .8), 'spic-violas': (-3.5, 2.0, 6.0, .8), 'spic-cellos': (-2.5, 4.0, 5.4, .7),
  'timp-soft': (1, 1.8, 11, .5), 'timp-roll': (-2, 1.8, 11, .5), 'swell': (-13, 3.0, 11, .8), 'brush': (-13, 3.0, 11, .8), 'triangle': (-14, 3.4, 11, .5)}
 STRINGS = {'violins', 'violins2', 'violas', 'cellos', 'bass'}
@@ -97,6 +97,8 @@ class Bank:
         if n is not None:
             f, _, z = stft(x.T, R, nperseg=2048, noverlap=1536); p = uniform_filter1d((np.abs(z) ** 2).mean(0), 5, axis=1)
             g = np.sqrt(np.clip(1 - 1.6 * n[:, None] / (p + 1e-20), .04, 1)); g = uniform_filter1d(g, 3, axis=0); x = istft(z * g, R, nperseg=2048, noverlap=1536)[1].T[:len(x)]
+        # Some recordings stop before the string does.
+        g = min(int(.12 * R), len(x)); x[-g:] *= (np.cos(np.linspace(0, np.pi / 2, g)) ** 2)[:, None]
         # The rumble under the lowest string belongs to the street.
         x = sosfilt(butter(2, max(24, .55 * r['hz'] if r['hz'] > 45 else 28), 'high', fs=R, output='sos'), x, axis=0)
         k = kweight(x).mean(1); e = moving(k ** 2, 882); on = r['on']
@@ -109,9 +111,11 @@ class Bank:
         return spline_filter1d(up, 3, axis=0).astype(np.float32), rise, float(hold), r
     def pick(self, name, key, layer, turn):
         # The nearest recorded note. A second one nearly as near takes turns with it.
-        q = [(abs(r['midi'] - key), i) for i, r in enumerate(self.rows(name)) if r['layer'] == layer and r['sure'] > .8]
+        q = [(abs(r['midi'] - key), i) for i, r in enumerate(self.rows(name)) if r['layer'] == layer and r['sure'] > .8 and os.path.basename(r['file']) not in FAULTY]
         q.sort(); near = [i for d, i in q if d < q[0][0] + 1.25 and d < 3.2] or [q[0][1]]
         return near[turn % len(near)]
+# A finger or a bow that clicks. The other takes of the note are clean.
+FAULTY = {'BKCtbss_Pizz_E1_v3_rr1.wav', 'ViolaEns_pizz_E2_v2_rr2.wav'}
 def play(up, start, ratio, n):
     p = start * 2 + np.arange(n) * ratio * 2
     keep = p < len(up) - 3; out = np.zeros((n, 2), np.float32); q = p[keep]
@@ -150,15 +154,17 @@ def perform(b, name, text, when, total, loop, rng, jitter):
                 L = layers[-1] if len(layers) == 1 or d > (.4 if name.startswith('pizz') else .55) else layers[-2]
                 if name == 'harp': L = min(layers, key=lambda l: min(abs(r['midi'] - key) for r in b.rows(name) if r['layer'] == l) + (3 if l == 2 and key < 95 else 0))
                 up, on, hold, r = b.note(name, b.pick(name, key, L, turn)); ratio = bank.hz(key) / r['hz']
+                # A harp does not grow with the orchestra.
+                if name == 'harp': gain -= max(0, d - .6) * 13
                 roll = j * (.021 if name == 'harp' else .004) - (len(n['keys']) - 1) * (.008 if name == 'harp' else .002); start = t0 + off + roll
                 pre = .012; ring = {'harp': 1.6, 'pizz-bass': .9}.get(name, .5) + (t1 - t0 if not n['short'] else 0); go = {'harp': .9, 'pizz-bass': .5}.get(name, .25)
                 m = int((pre + ring + go) * R); x = play(up, on - pre * R * ratio, ratio, m); env = np.ones(m, np.float32); f = int(.006 * R); env[:f] = raised(f) ** 2; g = int(go * R); env[-g:] = raised(g)[::-1] ** 1.5
                 x = tilt(x * env[:, None], max(0, (.7 - d) * 9)) * db(level(d) + gain) / hold * .1; first = start - pre
                 told.append((start, key, d, t1 - t0))
             else:
-                att, cross, rel = TOUCH[name]
+                att, cross, rel = TOUCH[name]; rel *= rng.uniform(.8, 1.35)
                 if n['tied']: att = cross / 2
-                start = t0 + off * (.6 if n['tied'] else 1); end = t1 + (cross / 2 if n['on'] else -(.05 if n['breath'] else 0) + rel * .55); fade = cross if n['on'] else rel
+                start = t0 + off * (.6 if n['tied'] else 1) + (.02 if name in STRINGS and not n['tied'] else 0); end = t1 + (cross / 2 if n['on'] else -(.05 if n['breath'] else 0) + rel * .55); fade = cross if n['on'] else rel
                 n_ = int((end - start + att) * R); s = start - att + np.arange(n_) / R; beat = np.interp(s, [t0, t1], [n['at'], n['at'] + n['long']])
                 a, z = n['arc']; u = np.clip((beat - a) / max(z - a, .5), 0, 1); dyn = loud(beat)
                 # A phrase opens and closes, a long note breathes, and higher is a little more.
@@ -240,8 +246,8 @@ def tail(seconds=(2.15, 1.95, 1.75, 1.35, .85, .5), edges=(250, 700, 2000, 4500,
         out += x * (10 ** (-3 * t / s))[:, None] * (1, .95, .9, .75, .5, .25)[i]
     out[:, 1] = .25 * out[:, 0] + .97 * out[:, 1]; g = np.clip(t / .035, 0, 1) ** 1.5; out *= g[:, None]; out = sosfilt(butter(2, 110, 'high', fs=R, output='sos'), out, axis=0)
     return out / np.sqrt((out ** 2).sum(0).mean())
-def place(x, name):
-    _, right, away, wide = SEAT[name]; first, rest, r = early(right, away); mid = x.mean(1, keepdims=True); own = mid + (x - mid) * wide; g = np.abs(first).max(0); g = g / np.sqrt((g ** 2).mean())
+def place(x, name, right=None):
+    _, seat, away, wide = SEAT[name]; right = seat if right is None else right; first, rest, r = early(right, away); mid = x.mean(1, keepdims=True); own = mid + (x - mid) * wide; g = np.abs(first).max(0); g = g / np.sqrt((g ** 2).mean())
     # The direct sound with the width of the desk, and what the walls make of its middle.
     near = own * g; m = mid[:, 0]; lag = int(np.argmax(np.abs(first[:, 1])) - np.argmax(np.abs(first[:, 0])))
     if lag > 0: near[lag:, 1] = near[:-lag, 1].copy()
@@ -262,7 +268,9 @@ def hold(x, top, loop):
     from scipy.ndimage import minimum_filter1d
     u = np.abs(resample_poly(x, 4, 1, axis=0)).max(1); u = u[:len(x) * 4].reshape(-1, 4).max(1); g = np.minimum(1, db(top) / (u + 1e-9)); w = int(.012 * R); mode = 'wrap' if loop else 'nearest'; g = uniform_filter1d(minimum_filter1d(g, w * 2 + 1, mode=mode), w, mode=mode); return x * g[:, None], 20 * np.log10(g.min())
 LOUD = {'menu': (-23, 2.0), 'opening': (-18, 2.0), 'opening-small': (-20, 2.0), 'prize': (-18, 2.0), 'sting': (-24, 1.5)}
-WET = {'menu': .55, 'opening': .5, 'opening-small': .5, 'prize': .5, 'sting': .5}
+WET = {'menu': .8, 'opening': .68, 'opening-small': .7, 'prize': .7, 'sting': .7}
+# The library was recorded warm. A little air, in decibels above 2 kHz.
+AIR = {'menu': 3.5, 'opening': 3, 'opening-small': 5, 'prize': 2.5, 'sting': 6}
 def render(b, name, out):
     piece = score.PIECES[name]; loop = piece.get('loop', False); when, long = clock(piece); total = long if loop else piece.get('ends', long + piece.get('lead', 0) + 2.6); rng = np.random.default_rng(sum(map(ord, name))); jitter = piece.get('jitter', 1)
     stems, told = {}, {}
@@ -270,7 +278,7 @@ def render(b, name, out):
         x, t = perform(b, part, text, when, total, loop, rng, jitter); stems[part] = x; told[part] = t
     for part, (x, t) in drums(b, piece.get('struck', []), when, total, rng).items(): stems[part] = x; told[part] = t
     n = max(map(len, stems.values())) + int(3.2 * R); dry = np.zeros((n, 2)); send = np.zeros(n)
-    for part, x in stems.items(): y, m = place(np.concatenate([x, np.zeros((n - len(x), 2), np.float32)]), part); dry += y; send += m
+    for part, x in stems.items(): y, m = place(np.concatenate([x, np.zeros((n - len(x), 2), np.float32)]), part, piece.get('seats', {}).get(part)); dry += y; send += m
     room = tail(); wet = np.stack([fftconvolve(send, room[:, c])[:n] for c in (0, 1)], 1); mix = dry + wet * WET[name]
     pad = int(1.5 * R); L = int(round(total * R))
     if loop:
@@ -281,6 +289,8 @@ def render(b, name, out):
         mix = ring
     else:
         mix = mix[pad:][:L]; mix[:200] *= np.linspace(0, 1, 200)[:, None]; g = int(min(1.1, total * .3) * R); mix[-g:] *= (raised(g)[::-1] ** 1.5)[:, None]
+    low = sosfilt(butter(1, 2000, fs=R, output='sos'), np.concatenate([mix[-R:], mix]) if loop else mix, axis=0)[-L:]; mix = mix + (mix - low) * (db(AIR[name]) - 1)
+    if 'ride' in piece: x, y = zip(*piece['ride']); mix *= db(np.interp(np.arange(L) / R, when(np.array(x, float)), y))[:, None]
     target, ratio = LOUD[name]; mix *= db(target - lufs(mix)); mix, red = squeeze(mix, target + 2, ratio, loop); mix *= db(target - lufs(mix)); mix, tip = hold(mix, -1.6, loop); mix *= db(target - lufs(mix))
     os.makedirs(out, exist_ok=True); sf.write(os.path.join(out, name + '.wav'), mix, R, 'PCM_24'); np.savez_compressed(os.path.join(out, name + '-parts.npz'), told=np.array([(p, t, str(k), d, l) for p, q in told.items() for t, k, d, l in q], dtype=object), **{p: x.mean(1).astype(np.float32)[pad:] for p, x in stems.items()})
     print(f'{name}: {len(mix) / R:.3f} s, {lufs(mix):.1f} LUFS, true peak {peak(mix):.1f} dB, compressor {red:.1f} dB, limiter {tip:.1f} dB, left minus right {10 * np.log10((mix[:, 0] ** 2).mean() / (mix[:, 1] ** 2).mean()):.1f} dB', flush=True)
