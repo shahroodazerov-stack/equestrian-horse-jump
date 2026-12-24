@@ -26,7 +26,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
  let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
  function frame(course:Course,actor:ReturnType<typeof pair>,take:Take){
   const {s,dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look}=take,optics=settings()
-  let fov=take.fov
+  let fov=take.fov,near=.27
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
   const follow=chase(s,reset,comfort,aspect),cut=reset
@@ -53,7 +53,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=fromSaddle(actor.face.position,s,turn,look.head,comfort,s[19]>=0?1:q*q*(3-2*q))
     pos=pt(e.forward,e.up,e.side)
     target=pt(e.forward+10*cos(e.look),e.up-10*Math.tan(e.down),e.side+10*sin(e.look))
-    fov=comfort?68:seat.lens
+    fov=comfort?68:seat.lens;near=e.near
    }
    if(cam===3){pos=pt(1,1.25+.41*h,6.4);target=pt(.19,1.26+.74*h);fov=narrow?61:33}
    if(cam===3&&bottomInset>0){
@@ -167,10 +167,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    }
   }
   // Looking on from far above, at a hoof or at a face is a choice of its own.
-  if(home||cam===4||cam===6||cam===8||cam===9)return {pos,target,fov,lens,home,narrow,cut,h,x,z,rest:0}
+  if(home||cam===4||cam===6||cam===8||cam===9)return {pos,target,fov,lens,home,narrow,cut,h,x,z,near,rest:0}
   const fallen=(actor?.way as {fallen?:Fallen}|undefined)?.fallen,end=leave(s,cam,cut,comfort,{pos,target,fov},fallen,course.mode===2?(x,v)=>heightOn(course,x,v):undefined)
   if(fallen&&end.rest)lens={...lens,roll:lens.roll*(1-end.rest)}
-  return {...end,lens,home,narrow,cut,h,x,z}
+  return {...end,lens,home,narrow,cut,h,x,z,near}
  }
  return {frame,jolt:feel.jolt,rotate(x:number,y:number){offset+=x;tilt=clip(tilt+y,-1.3,5)},reset(){reset=true;offset=tilt=0}}
 }

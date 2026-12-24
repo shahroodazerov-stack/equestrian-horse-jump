@@ -25,7 +25,6 @@ import {spot} from './spot'
 import {surfaceView} from './surface-view'
 import {venue} from './venue'
 import {cameraman,type Optics} from './view/cameras'
-import {seat} from './view/saddle'
 import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
@@ -154,7 +153,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
   syncInstances(s[0])
-  const {pos,target,home,narrow,cut,h,x,z,lens,rest,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
+  const {pos,target,home,narrow,cut,h,x,z,lens,rest,near:close,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
   fov=angle_
   const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
@@ -163,7 +162,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // Who has fallen off is seen from outside, with a head, once the lens is clear of it.
   const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
   if(masked!==saddle)headless(actor.rider,masked=saddle)
-  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?comfort?.27:seat.near:.04
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
