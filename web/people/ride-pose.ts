@@ -39,7 +39,7 @@ const {gripR:{at:GRIP},ironR:{at:IRON},seat:{at:SEAT}}=rigPoints()
 const BAR=[.105,1.598] as const
 // The reins, in metres: between fist and middle, how far they lie
 // round the neck, and how far the hands go along it over a fence.
-const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:.10}
+const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:.09}
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]

@@ -65,10 +65,11 @@ for(const who of [0,1,2]){
 // ---- Rides from before the aids look as they did -----------------------------------------------
 // Where the rein lies in the fist, not the wrist: a new glove may hold it with other fingers.
 // Trunk and feet are those of the rider without aids on the same horse. The hands lie 8 mm further
-// forward than his, because the upper arm hangs more openly for everybody since the back swings.
+// forward than his, because the upper arm hangs more openly for everybody since the back swings,
+// and over a fence a finger's breadth higher on the neck, so that one sees them from the saddle.
 {const old=ridden({rider:'good',version:24}),a=pair(model,2,0,true,old.course)
  for(let t=0;t<old.rec.ticks;t+=61){old.seek(t);assert.equal(old.lookAt().rider.aids,undefined,'An old ride has aids at '+t)}
- const was:Record<number,[number,number,number]>={532:[19.70,372.15,47.31],577:[50.81,701.08,55.4],900:[18.30,395.67,53.82],1202:[30.47,374.97,151.59],1520:[21.17,394.94,48.38]}
+ const was:Record<number,[number,number,number]>={532:[19.70,372.15,47.31],577:[50.81,707.46,55.4],900:[18.30,395.67,53.82],1202:[30.47,378.02,151.59],1520:[21.17,394.94,48.38]}
  for(const [t,[trunk,hand,foot]] of Object.entries(was)){poseOf(a,old,+t);const r=read(a);hold('trunk of the old ride at '+t,r.trunk,trunk-.02,trunk+.02);hold('hand of the old ride at '+t,r.rein,hand-.2,hand+.2);hold('foot of the old ride at '+t,r.foot,foot-.2,foot+.2)}}
 assert(!wrong.length,'\n'+wrong.slice(0,40).join('\n')+(wrong.length>40?`\n... ${wrong.length} in all`:''))
 console.log('Seven aids and four fences of three riders are where they belong')
