@@ -20,6 +20,7 @@ import {riverOf} from '../../content/country'
 import type {Impression} from '../footing'
 import {step,type Relief} from '../wild-relief'
 import {living,tussockShader} from './tussock'
+import {floorOf} from './trunks'
 import {builtMaps} from './built-map'
 import {finds,heap,thingPaint,thingVertex} from './small-things'
 import type {Lawn} from '../lawn'
@@ -115,7 +116,7 @@ export function shape(ring:Ring){
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(at,3));geo.setIndex(index);return geo
 }
 // Where grass grows and how tall. Used once per vertex.
-const place=(r:Relief,g:Growth,apron:string,tilled=false)=>{const {b}=r,above=b.blade.above;return `${apron}
+const place=(r:Relief,g:Growth,apron:string,tilled=false)=>{const {b}=r,above=b.blade.above;return `${apron}${floorOf(r).shader}
  vec4 four(vec2 p){return fract(sin(vec4(dot(p,vec2(12.9898,78.233)),dot(p,vec2(39.346,11.135)),dot(p,vec2(73.156,52.235)),dot(p,vec2(27.168,91.417))))*vec4(4375.85,2215.47,3571.13,5113.71));}
  // Banks and drops have a finer map of their own (built-map.ts). hand_ is 1 on it.
  float hand_=0.;vec2 land_(vec2 p){vec2 l=textureLod(relief_,((p-box_.xy)/box_.zw*(cells_-1.)+.5)/cells_,0.).rg,u=(p-builtBox.xy)*builtBox.zw;if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){l.r=textureLod(built_,u,0.).r;hand_=1.;}return l;}
@@ -144,7 +145,7 @@ ${tussockShader(r.c.land)}
   tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},smoothstep(1.0,4.4,over+1.8*(mid-.5)));tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.66+.68*mid)*mix(1.,.62,under);
   // Sappy and long where the ground is damp.
   float bank_=ground_-hl.g;tall_*=1.+.8*smoothstep(1.5,.35,bank_);
-  worn_=1.-smoothstep(-.35,1.5,over);there_=smoothstep(-.62,.50,over)*mix(1.,.34,under)*smoothstep(.0,${shoreline},bank_)*mix(smoothstep(.34,.24,tilt),1.-face_,hand_);tall_*=mix(1.,.58,worn_);
+  worn_=1.-smoothstep(-.35,1.5,over);there_=smoothstep(-.62,.50,over)*mix(1.,.34,under)*(wood>.03?(1.-.74*littered(q,wood,n1))*(1.-.95*smoothstep(.25,.8,rootAt(q).x)):1.)*smoothstep(.0,${shoreline},bank_)*mix(smoothstep(.34,.24,tilt),1.-face_,hand_);tall_*=mix(1.,.58,worn_);
   // Bunches of unequal height, and a few places where cattle, feet or drought have thinned them.
   float bare=smoothstep(.70,.84,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(.42,1.90,bunch.y*bunch.y)*(1.28-.85*smoothstep(.10,.62,bunch.w));
   tall_*=mix(tuft,1.,rough_)*mix(1.,1.30,smoothstep(1.1,.2,abs(over-.3))*step(.55,bunch.z));
@@ -256,7 +257,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
  const g=growths[r.c.land!]??autumn,{b}=r,steps=Array.from({length:prints},()=>new T.Vector4()),horse={value:new T.Vector4()},clock={value:0},meshes:T.Mesh[]=[]
  const flat=Math.max(.05,Math.hypot(sun.x,sun.z)),way=new T.Vector3(sun.x/flat,sun.z/flat,Math.max(.12,sun.y/flat))
  const built=builtMaps(r,low),shared={chart_:{value:r.map!},relief_:{value:r.ground},box_:{value:r.box},cells_:{value:new T.Vector2(r.nx,r.nz)},rich_:{value:living(b.rich,r.c.land)},pale_:{value:living(b.pale,r.c.land)},toSun:{value:way},breath,wake,horse,clock,...built.uniforms,steps:{value:steps},...(tilled?{tilled:{value:tilled}}:{})}
- const far=low?46:92,sheets=wildSheets(),lawn=aprons(r.c,r.box)
+ const far=low?46:92,sheets=wildSheets(),lawn=aprons(r.c,r.box),under=floorOf(r)
  rings(low,g).forEach((ring,k)=>{
   if(ring.kind==='leaf'&&!sheets)return
   const cells=pattern(ring,5101+k),most=room(ring),data=new Float32Array(4*most),roots=new T.DataTexture(data,wide_,most/wide_,T.RGBAFormat,T.FloatType)
@@ -264,7 +265,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
   const geo=shape(ring);geo.instanceCount=0
   const pix={value:.001},leaf=leaf_(ring),mat=new T.MeshLambertMaterial({side:T.DoubleSide})
   mat.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,shared,lawn.uniforms,{roots:{value:roots},pix},leaf?{clover:{value:sheets![0]},fallen:{value:sheets![1]}}:{})
+   Object.assign(s.uniforms,shared,lawn.uniforms,under.uniforms,{roots:{value:roots},pix},leaf?{clover:{value:sheets![0]},fallen:{value:sheets![1]}}:{})
    s.vertexShader=`uniform sampler2D chart_,relief_;uniform highp sampler2D built_;uniform vec4 box_,horse,builtBox;uniform vec2 cells_;uniform vec3 rich_,pale_;uniform vec3 toSun;uniform float pix,clock;${ring.kind==='thing'?'attribute float part;':''}uniform vec4 steps[${prints}];uniform highp sampler2D roots;
     varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;const vec2 SHADE=vec2(${(far*.72).toFixed(1)},${far.toFixed(1)});
     ${noiseShader}${heldShader}${windShader}${wakeShader}${tilled?'uniform sampler2D tilled;':''}${place(r,g,lawn.shader,!!tilled)}

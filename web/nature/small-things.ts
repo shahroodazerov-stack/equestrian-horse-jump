@@ -29,7 +29,7 @@ export function heap(){
 }
 // What lies at `at`. leaf_.y is what the fragment shader paints: 0 a solid thing, 1 daisy, 2 buttercup, 3 clover.
 export const thingVertex=(land:string)=>{const f=finds[land],n=(v:number)=>v.toFixed(3);return `
- float route_=chart4.r*16.,wood_=chart4.g,open_=there_*(1.-worn_)*(1.-smoothstep(.10,.35,wood_));vec4 e=four(vec2(seed*61.33,seed*23.91+3.)),h=four(vec2(part*3.171+seed*17.9,seed*51.7-part));
+ float route_=chart4.r*16.,wood_=chart4.g*(1.-mown_),open_=there_*(1.-worn_)*(1.-smoothstep(.10,.35,wood_));vec4 e=four(vec2(seed*61.33,seed*23.91+3.)),h=four(vec2(part*3.171+seed*17.9,seed*51.7-part));
  // Flowers keep together. Each kind has its own places, and most of the land has none.
  float m1=noise(at*.052+140.)*.62+noise(at*.29+8.)*.38,m2=noise(at*.043+210.)*.62+noise(at*.24+3.)*.38,m3=noise(at*.45+33.),low_=1.-rough_;
  float rim=smoothstep(3.2,1.6,route_)*(1.-smoothstep(.75,1.,worn_)*.4),kind=0.;
@@ -38,7 +38,7 @@ export const thingVertex=(land:string)=>{const f=finds[land],n=(v:number)=>v.toF
  else if(a.w<${n(1.5*f.butter)}*smoothstep(.565,.67,m2)*open_)kind=2.;
  else if(e.x<${n(1.1*f.clover)}*smoothstep(.55,.66,m3)*open_*low_)kind=3.;
  else if(e.y<${n(.55*f.dung)}*smoothstep(.55,.64,noise(at*.21+70.))*(1.-rim))kind=6.;
- else if(e.z<${n(.65*f.twig)}*smoothstep(.12,.45,wood_)+${n(.025*f.twig)})kind=7.;
+ else if(e.z<${n(.65*f.twig)}*1.25*smoothstep(.06,.30,wood_)+${n(.025*f.twig)})kind=7.;
  else if(e.w<${n(.06*f.stone)}+${n(.10*f.stone)}*smoothstep(.62,.72,noise(at*.13+50.)))kind=5.;
  vec3 v=position;float far_=distance(cameraPosition,vec3(at.x,g_,at.y)),one=pix*far_,c_=cos(e.w*40.),s_=sin(e.w*40.);
  leaf_=vec4(0.,0.,0.,1.);tone=vec3(.1);page_=v.xy;along=vec3(0.,1.,0.);
@@ -48,10 +48,11 @@ export const thingVertex=(land:string)=>{const f=finds[land],n=(v:number)=>v.toF
     float R=part<.5?mix(.018,.046,e.x*e.x):mix(.007,.021,h.x);size=vec3(R*1.25,R*.72,R);off=part<.5?vec2(0.):(h.yz-.5)*.30;sink=.15;tone=vec3(.105,.070,.043)*(.6+.7*h.w);
    }else if(kind==5.){float R=mix(.022,.085,e.x*e.x*e.x);size=vec3(R*1.3,R*.72,R);tone=mix(vec3(.13,.122,.108),vec3(.21,.192,.162),e.y)*(.7+.5*e.z);
    }else if(kind==6.){size=vec3(.0085,.0065,.0065)*(.8+.5*h.x);off=(h.yz-.5)*.16;sink=-.4;tone=vec3(.052,.040,.024);
-   }else{float L=mix(.05,.16,e.x*e.x);size=vec3(L,.0035+.02*L,.0035+.02*L);sink=-.5;tone=vec3(.150,.112,.074)*(.6+.7*e.y);}
+   }else{// Twigs, and now and then a bough that the wind has brought down.
+    float L=mix(.05,.16,e.x*e.x)+step(.80,e.y)*smoothstep(.15,.4,wood_)*mix(.20,.62,e.x);size=vec3(L,.0035+.02*L,.0035+.02*L);sink=-.5;tone=vec3(.150,.112,.074)*(.6+.7*e.y);}
    // No two alike: every corner is knocked in or out.
    vec4 k=four(v.xy*3.1+v.z*7.7+seed*13.);v*=kind==7.?1.+.5*(k.x-.5):.72+.50*k.x;size=max(size,vec3(.55*one));
-   vec3 w=v*size;w.xz=vec2(w.x*c_-w.z*s_,w.x*s_+w.z*c_);if(kind==7.)w.xz+=vec2(-s_,c_)*v.x*v.x*size.x*(e.z-.5)*.8;
+   vec3 w=v*size;w.xz=vec2(w.x*c_-w.z*s_,w.x*s_+w.z*c_);if(kind==7.)w.xz+=vec2(-s_,c_)*v.x*v.x*min(size.x,.11)*(e.z-.5)*.8;
    made=vec3(at.x+off.x,g_+dot(slope_,off)-size.y*sink+size.y*.5+(kind==7.?.35*min(tall_,.05):0.),at.y+off.y)+w*born;
    vec3 m=position/size;m.xz=vec2(m.x*c_-m.z*s_,m.x*s_+m.z*c_);objectNormal=normalize(m);leaf_.w=smoothstep(-.8,.5,position.y);along=objectNormal;
  }}else if(kind>.5&&kind<3.5){float i=part-5.;if(h.w<mix(1.,.62,step(.5,i))){
