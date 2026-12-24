@@ -1,7 +1,7 @@
 """python3 plaits.py WORK OUT
 Show plaits, their thread, the hairs that escape from them, and the feelers.
 
-The mane is parted into seventeen bunches. Each is drawn tight over the
+The mane is parted into nineteen bunches. Each is drawn tight over the
 crest to its right side, plaited flat for a finger's breadth, turned up on
 itself and sewn, so that a knot longer than it is wide lies against the edge
 of the neck and shows its weave. Rolled up like a snail and woven four times
@@ -54,7 +54,7 @@ class Down:
         s.P=gaussian_filter1d(np.array(P_),1.2,axis=0,mode='nearest');s.N=unit(gaussian_filter1d(np.array(N_),1.6,axis=0,mode='nearest'));s.D=np.arange(len(P_))*.004;s.lean=lean
     def at(s,d,h,side=0.):
         d=np.atleast_1d(d);k=lambda A:np.stack([np.interp(d,s.D,A[:,j]) for j in range(3)],1);return k(s.P)+unit(k(s.N))*np.atleast_1d(h)[:,None]+s.tan*(np.atleast_1d(side)+s.lean*d)[:,None]
-def button(way,line,size,w,tone,turns,ties,half=.0064):
+def button(way,line,size,w,tone,turns,ties,half=.0067):
     """The plait goes down flat, turns up on itself and is tucked in under its own root. line:
     where its middle runs, millimetres down and off the skin. ties: where thread holds it."""
     q=spline(np.c_[np.array(line,float)*.001*[1,size],np.zeros(len(line))],60);d,h=q[:,0],q[:,1];path=way.at(d,h);t=unit(np.gradient(path,axis=0));s=np.linspace(0,1,60)
@@ -81,7 +81,7 @@ def bunch(i,s,width,size):
         k=rng.uniform(b0,b1+1)*.001;x=rng.uniform(-1,1);v=way.at(k,top*(.72+.25*np.sqrt(1-x*x)),x*.0110*size)[0];n0=unit(way.at(k,.03)[0]-way.at(k,0.)[0]);hair(v,n0*.7+way.tan*(x*.9+rng.normal()*.5)+up*rng.normal(.15,.5),rng.uniform(.005,.017),.00012,'wisps',w,.12,rng.normal()*.35)
     for _ in range(int(rng.integers(12,20))):
         r_=near((c+tan*(np.sign(rng.normal())*width*.5+rng.normal()*.004)+up*.01+right*rng.uniform(-.014,.012))[None])[0][0];hair(r_,up+right*rng.normal(.25,.40)+tan*rng.normal()*.6,rng.uniform(.005,.019),.00012,'wisps',w,.15,rng.normal()*.30)
-def neck(n=17):
+def neck(n=19):
     a,b=along(.415),along(1.095);cut=np.linspace(0,1,n+1)**.97;cut[1:-1]+=rng.normal(size=n-1)*.0050;cut=a+(b-a)*cut
     for i in range(n):
         k=(i+.5)/n;bunch(i,(cut[i]+cut[i+1])/2,cut[i+1]-cut[i],(.92+.13*np.sin(np.pi*k**.8))*rng.uniform(.86,1.13))
