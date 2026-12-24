@@ -35,6 +35,8 @@ export function noted(c:Career,h:Horse):void{
  const at=now(c),l=lifeOf(c.state!,h,at),old=askedOf(l),n=(k:number)=>old?.[k]??-1;if(old?.[0]===at)return
  const next={...l,asked:[at,-1,n(1),n(2)]} as Asked;keep(c.state!,h,next,at);next.asked![1]=codeOf(firstThing(c,h));keep(c.state!,h,next,at)
 }
+// Whoever stays in the field until Wednesday, or is out, is not ridden.
+export const rests=(c:Career,h:Horse)=>!!h.hurt||planFor(lifeOf(c.state!,h,now(c)),h.plan).slice(0,restDays).every(k=>k===field)
 export function firstThing(c:Career|undefined,h:Horse):First|undefined{
  const y=c?.state;if(!c||!y)return
  const at=now(c),l=lifeOf(y,h,at),from=homeFrom(c,h,l);if(!from||ill(l,at))return

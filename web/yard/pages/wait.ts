@@ -27,6 +27,7 @@ import {month} from '../meadow'
 import {ask,cameraCosts,filly,one,proud,rings,saw,wait,waiting,watch,type Waiting} from '../waiting'
 import {openHand} from './hand'
 import {sonogram,type Sonogram} from './sonogram'
+import {passOn,takes} from './pass'
 import {way} from './ways'
 
 let c:Career,from='yard',at:Waiting|undefined,picture:Sonogram|undefined,foal:Young|undefined
@@ -69,10 +70,9 @@ const nudge=(by:number)=>{if(s.done||at?.hour==='sex'||at?.hour==='watch')return
 // While left and right belong to the probe, up and down go along the row.
 const along=(by:number)=>{if(s.done||!at||at.hour==='sex'||at.hour==='watch')return false;const list=[...ui.querySelectorAll<HTMLElement>('.wait footer button')],i=list.indexOf(document.activeElement as HTMLElement);take(list[(i+by+list.length)%list.length]);return true}
 ui.addEventListener('keydown',e=>{if(app.screen!=='yard-wait'||(e.target as HTMLElement).matches('input'))return;if((e.key==='ArrowUp'||e.key==='ArrowDown')&&along(e.key==='ArrowDown'?1:-1)){e.preventDefault();e.stopPropagation();app.byHand=true;return}if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&at&&nudge(e.key==='ArrowRight'?.09:-.09)){e.preventDefault();e.stopPropagation();app.byHand=true}})
-let pass:typeof input.action|undefined
-const mine:typeof input.action=a=>{if(app.screen==='yard-wait'&&at&&((a==='go-left'||a==='go-right')&&nudge(a==='go-right'?.09:-.09)||(a==='go-up'||a==='go-down')&&along(a==='go-down'?1:-1)))return;pass!(a)}
+const mine:typeof input.action=a=>{if(app.screen==='yard-wait'&&at&&((a==='go-left'||a==='go-right')&&nudge(a==='go-right'?.09:-.09)||(a==='go-up'||a==='go-down')&&along(a==='go-down'?1:-1)))return;passOn(a)}
 function frame(_t:number,dt:number){
- if(input.action!==mine){pass=input.action;input.action=mine}
+ takes(mine)
  if(!at||!picture)return
  s.t+=dt;s.since+=dt;const spots=picture.spots,goal=spots[s.found]
  // The hand of the vet is slow and sure. Yours may be quicker, the picture is not.

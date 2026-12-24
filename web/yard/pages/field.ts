@@ -33,6 +33,7 @@ import {hourOf,outside} from '../barn/hour'
 import {ears,type Ears} from '../barn/sound'
 import {forSale,herdOf} from './grazing'
 import {front,spent,stalls} from './stalls'
+import {passOn,takes} from './pass'
 import {way} from './ways'
 import './wait'
 import './letter'
@@ -71,7 +72,7 @@ function gather(){
  void build()
 }
 function frame(t:number,dt:number){
- if(input.action!==mine){pass=input.action;input.action=mine}
+ takes(mine)
  if(!play||!running)return
  const software=app.view.software;last_.w=innerWidth;last_.h=innerHeight
  if(showing){play.tick(dt,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.75);hear?.bed('chew',.5*play.state.near*Number(play.state.phase==='graze'),.94)}
@@ -151,8 +152,7 @@ function renderMove(){
 
 const again=(act:string)=>take(q<HTMLElement>(`[data-act="${act}"]`)??q<HTMLElement>('[data-first]'),false)
 const show=(i:number)=>{who=i;said='';selling=false;const id=all[i].id;if(herd.length&&!herd.some(g=>g.id===id))gather();else play?.look(id);render();again('field-who'+i)}
-let pass:typeof input.action|undefined
-const mine:typeof input.action=a=>{if(app.screen==='yard-field-page'&&mode==='field'&&all.length&&(a==='tab-next'||a==='tab-prev')){show((who+(a==='tab-next'?1:-1)+all.length)%all.length);return}pass!(a)}
+const mine:typeof input.action=a=>{if(app.screen==='yard-field-page'&&mode==='field'&&all.length&&(a==='tab-next'||a==='tab-prev')){show((who+(a==='tab-next'?1:-1)+all.length)%all.length);return}passOn(a)}
 onScreen('yard-field-page',{open:openField,frame})
 onScreen('field-out',{open(){const s=screenOf(from);leave();if(s?.open&&from!=='yard-field-page')s.open();else screenOf('yard')!.open!()}})
 on('field-call',()=>play?.call())
