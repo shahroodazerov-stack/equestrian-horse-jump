@@ -553,7 +553,7 @@ def build(who, shop, work):
     else: glasses(x, p, worn, hi, lower)
     n0, F2 = 0, []
     for v_, f_ in zip(A['P'], A['F']): F2.append(f_ + n0); n0 += len(v_)
-    P, Nn, W, uv, kind, M, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M', 'thing')); full = np.vstack(F2); nb, nv = len(idx), len(vm); fields = np.hstack([uv[:nv] / SIZE * .5, Nn[:nv] * .006]); lite = np.vstack([*N.shorten([(P[:nv], full[:nb][part == k], fields, [1.] * 5, max(24, int((part == k).sum() * (.165 if hi[k]['name'] == 'skin' else .118 if hi[k]['name'] == 'camel coat' else .078))), 0) for k in np.unique(part)]), full[nb:][np.isin(thing[full[nb:, 0]], (0, 8))]]); full = np.vstack([full[:nb], full[nb:][thing[full[nb:, 0]] != 8]])
+    P, Nn, W, uv, kind, M, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M', 'thing')); full = np.vstack(F2); nb, nv = len(idx), len(vm); fields = np.hstack([uv[:nv] / SIZE * .5, Nn[:nv] * .006]); lite = np.vstack([*N.shorten([(P[:nv], full[:nb][part == k], fields, [1.] * 5, max(24, int((part == k).sum() * (.155 if hi[k]['name'] == 'skin' else .118 if hi[k]['name'] == 'camel coat' else .078))), 0) for k in np.unique(part)]), full[nb:][np.isin(thing[full[nb:, 0]], (0, 8))]]); full = np.vstack([full[:nb], full[nb:][thing[full[nb:, 0]] != 8]])
     from scipy.spatial.transform import Rotation as Ro
     src = dict(N.SOURCE); 
     if who in COUNTS: src.update(fingers_r='index_01_r', tips_r='index_02_r')
