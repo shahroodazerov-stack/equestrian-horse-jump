@@ -14,6 +14,8 @@ import {hang,Iron,roofIron} from './palais-iron'
 import {grandStair} from './palais-stair'
 import {show} from './palais-show'
 import {piers,smithwork,spared} from './palais-wall'
+import {dressing,lamps as standLamps} from './palais-boxes'
+import {palaisStands} from './palais-stands'
 import {paint,settle} from './surfaces'
 
 const {sin,cos,PI,abs,round,max,floor}=Math
@@ -96,6 +98,8 @@ function build(m:Making){
  for(const p of places)k.person(p.x,p.y,p.z,false,p.turn)
  // The gallery is where Paris watches Paris: alone, in pairs, in knots of four, with long gaps between.
  for(let i=0,n=low?14:46;i<n;i++){const q=floor(4*r()),d=q%2?63:78,half=q%2?71:57,u=(r()-.5)*2*half;if(q===0&&abs(u)<9)continue;for(let j=0,c=1+floor(3.2*r()*r());j<c;j++){const v=u+j*(.62+.2*r()),o=d-.35-.5*r()*(j%2),a=q*PI/2,x=-o*sin(a)+v*cos(a),z=-o*cos(a)-v*sin(a);k.person(x,gallery+.05,z,false,-a*(q%2?-1:1)+(j%2?1.9:-.5)*(c>1?1:0)*r()+(r()-.5)*.6)}}
- const root=end();root.add(lit,lamps,face_(low),smithwork(low));root.name='Iron stair';return root
+ const root=end();root.add(lit,lamps,face_(low),smithwork(low));root.name='Iron stair'
+ palaisStands(m,dressing);const small=standLamps();if(small)m.sc.add(small)
+ return root
 }
 export const paris:Setting={build}

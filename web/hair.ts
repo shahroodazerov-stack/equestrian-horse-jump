@@ -83,8 +83,9 @@ export function hairMaterial(o:Options){
   if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}
   if(o.strand)Object.assign(shader.uniforms,{curves:o.strand.curves,eye:o.strand.eye})
   // How far the rain has got (web/light/soak.ts sets it, nought when it is dry).
-  shader.vertexShader=`uniform vec4 soakNow;varying float wet_;varying vec2 lockAt;varying vec4 lockOf;${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x);').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+  shader.vertexShader=`uniform vec4 soakNow;varying float wet_;varying vec2 lockAt;varying vec4 lockOf;${o.scalp?'varying vec3 netAt;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x);').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
    wet_=smoothstep(.12,.60,soakNow.x);
+   ${o.scalp?'netAt=position;':''}
    ${o.sway?'under_=position.x-.497+.2*max(0.,1.65-position.y);':''}
    ${o.pied?'bare_=dyed(position,.05*sin(position.x*31.+color.r*4.));':''}
    ${o.strand?'transformed=strandP;flowAt=normalMatrix*strandT;lockAt='+(o.strand.ribbon?'vec2(place.w*7.3+position.y*.13,position.x)':'vec2(place.w*7.3,.12+.5*position.x)')+';lockOf=vec4(fract(place.w*13.7),position.x,HAIRY<1.?clamp(.72+.34*place.z,.12,1.):1.,0.);':o.own?'flowAt=normalMatrix*flow;lockAt=uv1.xy;lockOf=vec4(.5,uv1.y,uv1.z,0.);':'lockAt=uv;lockOf=color;'}
@@ -94,7 +95,7 @@ export function hairMaterial(o:Options){
     float gust=.62+.38*sin(sway.w*7.3+ph)+.22*sin(sway.w*13.1-ph*1.7-2.*color.g);
     transformed+=w*(sway.xyz*gust+vec3(.0025*sin(sway.w*5.1+ph),.0015*sin(sway.w*6.7+ph*1.3),.003*sin(sway.w*4.3-ph)));
    }`:''}`)
-  shader.fragmentShader=`${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying float wet_;varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
+  shader.fragmentShader=`${o.scalp?'varying vec3 netAt;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying float wet_;varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
    vec3 hairDye;float hairSky;
    vec3 fibre(vec3 L,vec3 V,vec3 N,vec3 S,float shift,float tight,float wide){
     vec3 H=normalize(L+V);vec3 a=normalize(S+N*shift);float d=dot(a,H);float s=sqrt(max(0.,1.-d*d));
@@ -135,8 +136,9 @@ export function hairMaterial(o:Options){
    // A power of that is no number, and the picture had black squares there.
    ${o.own?'dye=max(vColor.rgb,vec3(0.));dye*=.34+1.3*dot(dye,vec3(.3,.6,.1));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
    ${o.scalp?`if(lockOf.a>.5){
-    vec2 k_=lockAt*vec2(.9,34.);k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=fwidth(k_);
-    float net=max(smoothstep(.5-.05-y_.x,.5,e_.x)*min(1.,.1/y_.x),smoothstep(.5-.05-y_.y,.5,e_.y)*min(1.,.1/y_.y));dye*=1.-.6*net;
+    // A net of fine thread, spread over the knot in lozenges.
+    vec2 k_=netAt.zy/.0062+vec2(.06*sin(netAt.y*900.),.06*sin(netAt.z*800.));k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=max(fwidth(k_),vec2(1e-4));
+    float net=max(smoothstep(.5-.035-y_.x,.5,e_.x)*min(1.,.07/y_.x),smoothstep(.5-.035-y_.y,.5,e_.y)*min(1.,.07/y_.y));dye=mix(dye,rootTone*.45,.75*net);
    }`:''}
    ${o.scalp||o.fine?'':`// Pale hair is full of small shadows. In the sun it is cream and silver, not paper.
    dye/=1.+1.9*max(0.,dot(dye,vec3(.3,.6,.1))-.05);`}
@@ -145,7 +147,7 @@ export function hairMaterial(o:Options){
    #if NUM_DIR_LIGHTS>0
    {vec3 l_=directionalLights[0].color;float v_=dot(dye,vec3(.3,.6,.1));dye=mix(dye,v_*vec3(1.30,.92,.52),.30*smoothstep(1.05,1.35,l_.b/max(.001,l_.r)));}
    #endif
-   hairDye=dye*mix(vec3(1.),vec3(.40,.37,.34),wet_);dye=mix(dye,hairDye,.62);
+   hairDye=dye*mix(vec3(1.),vec3(.40,.37,.34)*(1.-.30*smoothstep(.35,1.,along)),wet_);dye=mix(dye,hairDye,.62);
    // The bake took every lock for solid. Light finds its way through, and
    // pale hair hands it on from strand to strand.
    hairSky=pow(clamp(lockOf.b,.004,1.),mix(1.,.62,clamp(1.4*sqrt(dot(dye,vec3(.25,.65,.10))),0.,1.)));diffuseColor.rgb=dye;
@@ -188,14 +190,14 @@ export function hairMaterial(o:Options){
     // the light from all sides, brown and not blue, for that light has been through it.
     vec3 round_=getIBLRadiance(V,N,.42);round_=mix(round_,dot(round_,vec3(.3,.6,.1))*vec3(1.10,.98,.88),.72);
     // Wet hair is black: the drops stand in for the gloss, and nothing scatters between the strands.
-    reflectedLight.indirectSpecular+=round_*(1.-.64*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    reflectedLight.indirectSpecular+=round_*(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-2'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-3'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands

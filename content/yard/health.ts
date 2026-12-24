@@ -44,7 +44,7 @@ const goOn=()=>tr`Go on as planned`
 export const riskOf=(t:Trouble)=>t.turns?tr`${Math.round(100*t.turns[3])}% a week: ${illName(t.turns[0])}, ${t.turns[1]} to ${t.turns[2]} weeks off`:''
 export const troubles:readonly Trouble[]=[
  {key:'heat',spares:'legs',turns:['strain',3,9,.5],felt:{strength:-2,technique:-1.5,care:1},
-  sign:(_,g)=>tr`Warm in ${g}. Trots level.`,ease:()=>tr`Cold hose, hand walks`,on:goOn,
+  sign:(_,g)=>tr`Warm in ${g}, trots level.`,ease:()=>tr`Cold hose, hand walks`,on:goOn,
   help:{who:'vet',price:160,says:()=>tr`Vet: scan the tendon`}},
  {key:'short',spares:'legs',turns:['bruise',1,3,.35],felt:{supple:-3,courage:-2,technique:-1.5},
   sign:()=>tr`Short on gravel, level on grass.`,ease:()=>tr`Soft ground only`,on:goOn,
@@ -53,22 +53,22 @@ export const troubles:readonly Trouble[]=[
   sign:()=>tr`Left a third of the oats.`,ease:()=>tr`Field and hacks this week`,on:goOn,
   help:{who:'vet',price:90,says:()=>tr`Vet: blood test`}},
  {key:'rub',spares:'saddle',turns:['gall',1,2,.45],felt:{rideable:-3,heat:3},
-  sign:()=>tr`Hair rubbed off under the girth. Skin closed.`,ease:()=>tr`No saddle this week`,on:goOn,
+  sign:()=>tr`Hair rubbed off under the girth, skin closed.`,ease:()=>tr`No saddle this week`,on:goOn,
   help:{who:'groom',price:45,says:()=>tr`Sheepskin for the girth`}},
  {key:'cough',spares:'wind',turns:['cold',2,3,.4],felt:{stamina:-6},
   sign:()=>tr`Coughed twice at the first trot.`,ease:()=>tr`Soaked hay, walk only`,on:goOn,
   help:{who:'vet',price:140,says:()=>tr`Vet: listen to the lungs`}},
  {key:'teeth',spares:'none',felt:{rideable:-3,supple:-1.5},
-  sign:()=>tr`Tilts the head on the left rein. Drops chewed hay.`,ease:()=>tr`Ride on a long rein`,on:goOn,
+  sign:()=>tr`Tilts the head on the left rein and drops chewed hay.`,ease:()=>tr`Ride on a long rein`,on:goOn,
   help:{who:'dentist',price:110,says:()=>tr`Dentist: rasp the teeth`}}
 ]
 export const troubleOf=(k:string)=>troubles.find(t=>t.key===k)
 // What it has turned into: the finding, then what is allowed.
 export const ills:Record<string,Line>={
- strain:(_,g)=>tr`Tendon strain, ${g}. Hand walks only.`,
- bruise:()=>tr`Bruised sole. No work.`,
- worn:()=>tr`Exhausted. Field only.`,
- gall:()=>tr`Girth gall, open. No saddle.`,
+ strain:(_,g)=>tr`Hand walks only, tendon strain, ${g}.`,
+ bruise:()=>tr`No work, bruised sole.`,
+ worn:()=>tr`Field only, exhausted.`,
+ gall:()=>tr`No saddle, open girth gall.`,
  cold:()=>tr`A cold. Soaked hay, walk only.`
 }
 export const illName=(k:string)=>say(({strain:'tendon strain',bruise:'bruised sole',worn:'exhaustion',gall:'girth gall',cold:'cold'} as Record<string,string>)[k]??k)

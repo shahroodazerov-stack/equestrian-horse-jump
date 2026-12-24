@@ -1,65 +1,44 @@
-// The rail of the ring where it is not painted white. Local frame of a side: x along the rail, z away
-// from the ring is negative, the rail at z=-.1.
+// The rail round the ring. What it is made of says rail-table.ts, how it is joined
+// rail-kinds.ts; here it goes round the four sides and stops at the gate. One mesh, and the
+// clipped green goes to the hedges of the place. Athens keeps the tubes of perimeter.ts.
 import * as T from 'three'
-import {group} from '../mesh'
-import {Body,type P3} from './body'
-import {gateLeaf} from './gate-posts'
-import {P} from './parts'
-import {paint,settle,type Finish} from './surfaces'
-import {ageOf} from './wear'
+import {stops} from '../../content/circuit'
+import {rand} from '../mesh'
+import {Craft,craftMaterial} from './fences-craft'
+import {artwork,hasArt} from './fences-paint'
+import {gateLeaf,laneOn,postReach,slender} from './gate-posts'
+import {strips} from './glance'
+import {makeRail} from './rail-kinds'
+import {railOut} from './rail-lane'
+import type {Run} from './rail-parts'
+import {railOf,type Kind} from './rail-table'
+import {traces} from './rail-traces'
+import {ageOf,comeTo} from './wear'
 
-const {PI,ceil}=Math
-// What the rail is made of, by the row of the arena: finish, boards, posts.
-// Everywhere else it is white.
-const kinds:Record<number,[Finish,number,number]>={
- 1:['timber',0x5d4635,0x4a382b],   // dark stained oak
- 2:['timber',0xa9794a,0x8d6239],   // peeled pine
- 6:['timber',0x8c4a26,0x6f381d],   // varnished mahogany
- 14:['timber',0x7d6a52,0x66553f],  // old oak
- 16:['timber',0xb98c57,0x9b7040],  // larch
- 18:['timber',0xb7b1a4,0xa09a8c],  // driftwood
- 23:['timber',0x87532f,0x6c4126],  // ipe
- 25:['timber',0xc79a63,0xa87d4a],  // cedar
- 26:['zinc',0xaeb6b8,0x99a2a5],
- 27:['timber',0x74492e,0x5b3823],  // palm and acacia
- 28:['timber',0xc9b592,0xab9672]   // bleached chestnut
-}
-export const railed=(site:number)=>!!kinds[site]
-// Posts and three boards, pegged, with heavier posts at the ends.
-export const heights=[.312,.696,1.08]
-export function timberRail(sc:T.Object3D,runs:{side:number,start:number,finish:number}[],low:boolean,site=1){
- const [finish_,light,deep]=kinds[site],age=ageOf(site),q=(n:number)=>{const v=Math.sin(n*12.9898+site*4.1)*43758.5453;return v-Math.floor(v)}
- const all=group(sc);all.name='Ring rail'
- for(let side=0;side<4;side++){
-  const b=new Body(),shade=(k:number)=>new T.Color(light).multiplyScalar(k).getHex(),fresh=paint(finish_,shade(1.22)),tired=paint(finish_,shade(.80)),oak=paint(finish_,light),rust=paint('zinc',0x74462c),dark=paint(finish_,deep),d=side%2?45:60,root=group(all,-d*Math.sin(side*PI/2),0,-d*Math.cos(side*PI/2));root.rotation.y=side*PI/2
-  for(const {start,finish} of runs.filter(r=>r.side===side)){
-   const n=ceil((finish-start)/2.76),v=(finish-start)/n
-   for(let i=0;i<=n;i++){
-    const x=start+i*v,end=i===0||i===n,w=end?.24:.15,h=end?1.52:1.25,z=-.2
-    b.slab(dark,x,h/2,z,w,h,w,'bt',[0,1,0])
-    // In an old ground a cap is gone here and there, and the wood under it has turned grey.
-    if(end||q(x+side*9)>.09*age)cap(b,dark,x,h,z,w)
-    if(!low&&!end)for(const y of heights)b.slab(q(x*5.1+y*3+side)<.55*age?rust:P.zinc(),x,y,-.075,.03,.03,.012,'k')
-   }
-   for(let i=0;i<n;i++)for(const y of heights){const x=start+(i+.5)*v,u=q(x*3.7+y*11+side),s=.004*((i*7+y*30)%3-1)-(q(x*1.9+y*5)<.14*age?.011:0);b.slab(u<.10*age?fresh:u>1-.17*age?tired:oak,x,y+s,-.104,v-.006,.135,.046,'',[1,0,0])}
-  }
-  b.into(root)
+const {PI,sin,cos,hypot,min,max}=Math
+// How far from the gate every joint is worked out; less where there are very many of them.
+const reachOf:Partial<Record<Kind,number>>={hoops:4.4,baluster:6.5,fret:3.9,bamboo:5.4,lattice:7,troughs:9,pales:9,planks:9,quay:8,deck:8,cane:8,brick:8,blocks:8.5,roundpole:9,gates:10}
+export function ringRail(sc:T.Object3D,site:number,entry:number,runs:{side:number,start:number,finish:number}[],low:boolean,night=false){
+ comeTo(site)
+ const row=railOf(site),k=new Craft(low,site+907),r=rand(site*3571+97),green:number[][]=[],reach=postReach(site)-2.8,fine=reachOf[row.kind]??11.5,open=slender(site),plain=low?.3:.5
+ for(const {side,start,finish} of runs){
+  const turn=side*PI/2,c=cos(turn),s=sin(turn),d=side%2?45:60,end=side%2?60:45,world=(x:number,z:number)=>[c*x+s*z-d*s,-s*x+c*z-d*c]
+  // The two long sides end at the posts of the short ones, and all of them at the gate.
+  const cut=(x:number)=>Math.abs(x)>end-.01?side%2?0:.19:-reach
+  const run:Run={k,row,site,side,low,age:ageOf(site),r,a:start-cut(start),b:finish+cut(finish),shutA:!!(side%2)||Math.abs(start)<end-.01&&!open,shutB:!!(side%2)||Math.abs(finish)<end-.01&&!open,
+   at:x=>{const [u,v]=world(x,0),near=!low&&hypot(u-entry,v-60)<fine;k.fine=near?1:plain;return near},
+   green:(x0,x1,z,y,h,w)=>green.push([...world(x0,z),...world(x1,z),y,h,w])}
+  k.in(-d*s,0,-d*c,()=>{if(row.kind!=='tube')makeRail(row.kind,run);traces(run)},{ry:turn})
  }
- settle(all)
- return all
-}
-// Weathered top of a post: four slopes throw the rain off.
-function cap(b:Body,m:T.Material,x:number,y:number,z:number,w:number,rise=w*.34){
- const q=w/2+.012,A:P3[]=[[x-q,y,z+q],[x+q,y,z+q],[x+q,y,z-q],[x-q,y,z-q]],top:P3=[x,y+rise,z]
- for(let j=0;j<4;j++)b.tri(m,A[j],A[(j+1)%4],top)
-}
-// The far part of the railed lane, in the wood of the place. Its first six metres, the two
-// posts and the leaf are those of gate-posts.ts. `door` turns on the left post.
-export function gateLane(lane:T.Object3D,door:T.Object3D,site:number,low=false){
- const [finish,light,deep]=kinds[site]??['timber',0xf3f2ec,0xe9e8e1] as const,board=paint(finish,light),post=paint(finish,deep),b=new Body()
- for(const s of [-1,1]){
-  for(let j=3;j<=7;j++){b.slab(post,s*2.86,.64,3*j,.17,1.28,.17,'bt',[0,1,0]);cap(b,post,s*2.86,1.28,3*j,.17)}
-  for(let j=2;j<7;j++)for(const y of heights)b.slab(board,s*2.86,y,3*j+1.5,.05,.135,2.99,'',[0,0,1])
+ k.fine=low?.3:.55;k.in(entry,0,60,()=>{laneOn(k,site,low);railOut(k,site,low,(postReach(site)-2.72)/2-.02,open,r,(x0,z0,x1,z1,y,h,w)=>green.push([entry+x0,60+z0,entry+x1,60+z1,y,h,w]))})
+ // Whatever leans or sags, nothing of it hangs over the line of the ring.
+ for(let i=0;i<k.pos.length;i+=3){const u=k.pos[i],v=k.pos[i+2],x=Math.abs(u)-45,z=Math.abs(v)-60;if(max(x,z)<.056&&max(x,z)>-.2)if(x>z)k.pos[i]=Math.sign(u)*45.056;else k.pos[i+2]=Math.sign(v)*60.056}
+ // Little light comes down to the foot.
+ for(let i=0;i<k.pos.length;i+=3){const y=k.pos[i+1];if(y<.30){const f=.66+.34*min(1,max(0,y)/.30);k.col[i]*=f;k.col[i+1]*=f;k.col[i+2]*=f}}
+ if(k.idx.length){
+  const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined),false);m.name='Ring rail';if(low&&!night)m.castShadow=false;sc.add(strips(m))
  }
- b.into(lane);settle(lane);gateLeaf(door,site,low)
+ return green
 }
+// The leaf that opens turns on the left post.
+export const gateLane=(_lane:T.Object3D,door:T.Object3D,site:number,low=false)=>gateLeaf(door,site,low)

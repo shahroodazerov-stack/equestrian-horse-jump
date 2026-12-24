@@ -5,6 +5,7 @@ import * as T from 'three'
 import type {Course} from '../content/courses'
 import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
+import {treeLine} from './home/light'
 import {distantSun,highFrom,shareSun,shadeReach} from './sun-shadow'
 import {nearAir,veiled} from './light/air'
 import {stops} from '../content/circuit'
@@ -24,7 +25,7 @@ export function surroundOf(c:Course,{plate:p,rig}:Photo){
  const axis=illumination(c).sun.clone().normalize()
  const floor=c.land?new T.Color(biomes[c.land].rich).multiplyScalar(.62).toArray() as [number,number,number]:c.mode===2?dry:c.mode===1||c.circuit?.sand?sand:turf
  const total=rig.sun*axis.y+rig.sky
- const surround=skyProbe(p,rig,axis,{ground:floor,total,stands:standLine(c)})
+ const surround=skyProbe(p,rig,axis,{ground:floor,total,...(c.home?{stands:treeLine,crowd:[.045,.060,.030]}:{stands:standLine(c)})})
  return {axis,total,surround}
 }
 

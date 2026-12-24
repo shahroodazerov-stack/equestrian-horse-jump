@@ -51,7 +51,7 @@ assert(a.sky>.3&&a.sky<.38,'the horizon lies a third from the top');assert(c.sky
 // Six, three and one stride before the take-off: how much of the ground in front of
 // the fence is free of the horse and his rider, and whether the whole fence is in the picture.
 function reading(shots:Shot[]){
- const none=()=>({free:0,whole:0,deep:0,hid:0,n:0}),rows:Record<number,ReturnType<typeof none>>={6:none(),3:none(),1:none()},p=new T.Vector3()
+ const none=()=>({free:0,whole:0,deep:0,hid:0,rail:0,land:0,n:0}),rows:Record<number,ReturnType<typeof none>>={6:none(),3:none(),1:none()},p=new T.Vector3()
  for(let i=1;i<shots.length;i++)for(const k of [6,3,1]){
   const {s,eye}=shots[i],before=shots[i-1].s,m=1.9+k*3.4
   if(s[20]<0||s[19]>=0||!(before[21]>m&&s[21]<=m)||before[20]!==s[20])continue
@@ -59,9 +59,11 @@ function reading(shots:Shot[]){
   // The pair as a box, half a metre wide on each side at the hips and as tall as his helmet.
   let left=9,right=-9;const c=Math.cos(s[3]),d=Math.sin(s[3])
   for(const e of [-.33,.33])for(const f of [-1,.6]){const x=p.set(s[1]+d*f+c*e,1,-(s[2]+c*f-d*e)).project(eye).x;left=Math.min(left,x);right=Math.max(right,x)}
-  let seen=0;for(let j=0;j<=20;j++){const x=at(-1.9,(j/20-.5)*g.w).x;if((x<left||x>right)&&Math.abs(x)<1)seen++}
+  const part=(ahead:number,up=0)=>{let n=0;for(let j=0;j<=20;j++){const x=at(ahead,(j/20-.5)*g.w,up).x;if((x<left||x>right)&&Math.abs(x)<1)n++}return n/21}
+  // Beside him he also has to see the rail and the place where he will land.
+  row.rail+=part(0,g.h);row.land+=part(g.l+2.4)
   // The last stride before the take-off, in lines of 720: so finely can the distance be read.
-  row.deep+=360*(at(-1.9,0).y-at(-5.3,0).y);row.free+=seen/21;row.whole+=Number(Math.abs(at(0,-g.w/2,g.h).x)<1&&Math.abs(at(0,g.w/2,g.h).x)<1&&at(0,0,g.h).y<1);row.n++
+  row.deep+=360*(at(-1.9,0).y-at(-5.3,0).y);row.free+=part(-1.9);row.whole+=Number(Math.abs(at(0,-g.w/2,g.h).x)<1&&Math.abs(at(0,g.w/2,g.h).x)<1&&at(0,0,g.h).y<1);row.n++
   const mid=at(-1.9,0).x;row.hid+=Number(mid>left&&mid<right)
  }
  return rows
@@ -69,6 +71,11 @@ function reading(shots:Shot[]){
 const read=reading(now),old=reading(then)
 for(const k of [6,3,1])console.log(k,'strides out: free',(100*read[k].free/read[k].n).toFixed(0)+'% of the take-off line, whole fence in',read[k].whole+'/'+read[k].n,'the last stride is',(read[k].deep/read[k].n).toFixed(0),'lines deep, its middle hidden before',read[k].hid,'fences. High stand',(100*old[k].free/old[k].n).toFixed(0)+'%',old[k].whole+'/'+old[k].n,(old[k].deep/old[k].n).toFixed(0))
 for(const k of [6,3,1]){assert(read[k].free/read[k].n>.5,'the take-off can be seen '+k+' strides out');assert.equal(read[k].whole,read[k].n,'the whole fence is in the picture '+k+' strides out')}
+// One stride out his eyes are on the landing. The pair hides the middle of the take-off there, and
+// half a metre more height doesn't free it: it was hidden more often (71 in place of 43 of 100 in
+// Paris, with legs and belly measured one by one).
+console.log('one stride out: free',(100*read[1].rail/read[1].n).toFixed(0)+'% of the rail and',(100*read[1].land/read[1].n).toFixed(0)+'% of the landing')
+assert(read[1].rail/read[1].n>.55&&read[1].land/read[1].n>.55,'the rail and the landing can be seen beside him one stride out')
 // Three strides out the lens has gone to the side, and he sees the place where he wants to take off.
 assert(read[3].hid<=read[3].n/4,'the middle of the take-off is free three strides out')
 // Another lead, the next fence, a landing: nothing that changes in one tick may move the lens in one tick.

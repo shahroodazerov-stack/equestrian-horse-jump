@@ -17,6 +17,10 @@ export function parse(v){
   else if(q==='before')o.before=true
   else if(q.startsWith('feel='))o.feel=list(q).map(Number)
   else if(q==='round')o.round=true
+  // A course by its id, where the game itself puts it: a lesson, an exercise, the free ride.
+  else if(q.startsWith('course='))o.course=q.slice(7)
+  // The hour at home: time of the day, 0 dry to 1 wet, week of the year.
+  else if(q.startsWith('hour='))o.hour=list(q).map(Number)
   else if(q==='calm')o.calm=true
   else if(q.startsWith('weather='))o.weather=list(q).map(Number)
   else if(q.startsWith('turn='))o.turn=list(q).map(Number)

@@ -224,8 +224,8 @@ try{
   for(let i=0;i<3;i++)await p.keyboard.press('KeyE')
   assert.match(await p.locator('.tab.active').innerText(),/Graphics/i)
   await p.locator('[data-step=quality]').focus()
-  await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/)
-  assert.match(await p.locator('#about').innerText(),/Preset/)
+  await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/i)
+  assert.match(await p.locator('#about').innerText(),/Preset/i)
   await p.keyboard.press('ArrowDown');assert.equal(await at(p),'render')
   await p.keyboard.press('ArrowLeft');assert.notEqual(await p.locator('[data-pref=render]').inputValue(),'1')
   await act(p,'reset');assert.equal(await p.locator('[data-pref=render]').inputValue(),'1')
@@ -259,14 +259,16 @@ try{
   await p.keyboard.press('Enter');assert.match(await at(p),/^week-kind/,'Enter goes to what the day can be');await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter');assert.equal(await at(p),'week-day2','and a choice leads back to the day')
   const chosen=await day(2);await p.keyboard.press('Escape');await act(p,'yard-week');assert.equal(await day(2),chosen,'What was written still stands there')
   await act(p,'week-groom');assert.equal(await day(2),before[0],'The groom writes his own week again')
+  // Pressing goes on through the weeks he would write, and up leads back to the day.
+  await p.keyboard.press('Enter');assert.notEqual(await sunday(),before[1],'The next of his weeks');await act(p,'week-undo');await p.keyboard.press('ArrowUp')
   // The same with a controller.
-  await tap(p,15);assert.equal(await at(p),'week-day3','A pad goes through the days');await tap(p,13);assert.equal(await at(p),'week-day3');assert.notEqual(await day(3),'Field','and through what they can be')
+  await tap(p,15);assert.equal(await at(p),'week-day3','A pad goes through the days');await tap(p,13);assert.equal(await at(p),'week-day3');assert.notEqual((await day(3)).toLowerCase(),'field','and through what they can be')
   await p.evaluate(()=>{pad.connected=false})
   await act(p,'week-turn');assert.equal(await at(p),'week-turn');await p.keyboard.press('Escape');assert.equal(await p.locator('.week .chart').count(),1,'Back from the back of the sheet is its front')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // The first night: one press gives the name, and then the light is out.
   await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
-  await p.locator('#foalname').focus();await p.keyboard.press('Enter');assert.match(await p.locator('.night .lines').innerText(),new RegExp('^'+name),'Enter in the field is enough')
+  await p.locator('#foalname').focus();await p.keyboard.press('Enter');await p.waitForSelector('#foalname',{state:'detached'});assert.match(await p.locator('.night header').textContent(),new RegExp('^'+name),'Enter in the field is enough')
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
   await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}

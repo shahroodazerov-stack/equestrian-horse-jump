@@ -41,7 +41,7 @@ export const barredFor=(why:'infoal'|'foal'|'ill'|'young',n:string)=>why==='youn
 export type NewsLine=(name:string,...more:(string|number)[])=>string
 export const news:Record<string,NewsLine>={
  empty:n=>tr`${n}: not in foal. In season again in a week.`,
- infoal:n=>tr`${n}: in foal, heartbeat seen.`,
+ infoal:n=>tr`${n}: in foal, heart seen.`,
  lost:(n,why)=>why==='nature'?tr`${n} has lost the pregnancy.`:why==='frame'?tr`${n} has lost her foal. Both parents carry the frame gene.`:tr`${n} has lost her foal. Both parents carry WFFS.`,
  both:n=>tr`${n} has lost both twins. She can be covered again, fee paid.`,
  letter:n=>tr`New letter: ${n}.`,

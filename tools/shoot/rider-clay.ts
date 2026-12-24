@@ -29,11 +29,11 @@ async function film(){
  const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
  return {actor,show,behind}
 }
-const {actor,show,behind}=scene.ride?await film():{...await stage(!o.high,o.who??0),behind:undefined}
+const {actor,show,behind}=scene.ride?await film():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
 const times:number[]=o.times??[0,.08,.16,.24,.32,.42,.52,.64,.8,1,1.25,1.6],views:(string|number[])[]=o.views??['side','quarter']
 const W=o.W??300,H=o.H??300,cols=o.cols??6,deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3)
 const eyes:Record<string,number[]>={follow:[-6,2.7,.01,2.5,1.3,0,47],side:[0,1.6,7.5,0,1.45,0,24],other:[0,1.6,-7.5,0,1.45,0,24],quarter:[-4.2,2.5,4.2,.1,1.5,0,25],behind:[-6,2.3,.1,0,1.45,0,24],front:[6,2,.2,0,1.45,0,24],top:[0,9,.01,0,0,0,24]}
-const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],collar:[140,50,60],linen:[230,230,230],twill:[225,222,210],badge:[70,120,200],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
+const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],tails:[75,95,175],collar:[140,50,60],linen:[230,230,230],twill:[225,222,210],badge:[70,120,200],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
 const v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 views.forEach((view,row)=>times.forEach((t,k)=>{
  show(scene,t)

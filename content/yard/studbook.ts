@@ -31,7 +31,7 @@ export const colour=(c:string)=>say(c)
 export const warns={
  kin:(name:string,sire:string,dam:string)=>tr`${name} on both sides, ${sire} × ${dam}.`,
  untested:(who:string)=>tr`${who} is a carrier. Test the mare first: a foal with two copies dies.`,
- both:()=>tr`Both are carriers. One foal in four dies.`
+ both:()=>tr`Both are carriers, one foal in four dies.`
 }
 export const roads:Record<'natural'|'chilled'|'frozen',()=>string>={natural:()=>tr`Natural`,chilled:()=>tr`Chilled`,frozen:()=>tr`Frozen`}
 // From the second spring on: what stands in the field already.
