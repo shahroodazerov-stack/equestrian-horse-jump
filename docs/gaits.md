@@ -207,7 +207,7 @@ Slope, drop, water and ditch are read from the course and its terrain, so nothin
 
 1. Take-off. The quarters sit and the back rounds, but one hind foot leaves the ground a tenth of a second after the other began to push. A real horse has both down. The pose cannot repair it.
 2. The back under the saddle is stiff, see above. The coming weights of the body (a chest and a longer loin in the file) will let it bend over a longer way.
-3. The upper arm folds to about 30° at the elbow over the rail, where the core brings the forefeet closest to the chest. No real horse shuts it so far. The trunk would have to stay higher above the feet.
+3. Over the rail the elbow shuts to about 58°. It was 30° before the blade turned on the ribs and the trunk was carried 5 cm higher over the folded forelegs. Photographs show 60 to 80°, and the elbow lower on the chest.
 4. The trunk does not tilt at the trot.
 5. At a canter below 5 m/s and in the first 0.4 s after a landing the wave of the stride is still growing. On rides up to version 22 that hides a jump in the phase.
 

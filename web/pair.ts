@@ -198,6 +198,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163)):0
   pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
   let sink=(.077+.038*effort)*push+.084*brace-.067*opening-wave.height
+  // While both forelegs are folded over the rail and the hind legs have let go, the trunk is
+  // carried a hand higher over them, or no elbow could close that far.
+  if(air&&revision>=22&&!xc)sink-=.055*ease(clip((arc-.34)/.18))*(1-ease(clip((arc-.62)/.24)))
   // The first flight tick holds the last height and pitch. A small
   // rise as the hind pair load rounds that corner. Near commitment the
   // preparation ramp is 1 - .75 * distance² + .25 * distance³.
