@@ -128,11 +128,11 @@ export function rain(sc:T.Scene,list:Guest[],w:Shower,course:Course|undefined,lo
  for(let k=0;k<8;k++){
   const a=[k,-1,.52],b=[k,1,.52],A=[k,-1,1],B=[k,1,1],M=[k,0,1];if(low)tri([k,0,0],A,B);else tri([k,0,0],a,b,a,A,M,a,M,b,b,M,B)
  }
- if(!low)for(const [part_,n] of [[-1,3],[-2,4]])for(let i=0;i<n;i++){const p=(j:number,e:number)=>[part_,j%n/n*2*PI,e];tri(p(i,0),p(i+1,0),p(i+1,1),p(i,0),p(i+1,1),p(i,1))}
+ for(const [part_,n] of low?[[-1,2]]:[[-1,3],[-2,4]])for(let i=0;i<n;i++){const p=(j:number,e:number)=>[part_,j%n/n*2*PI,e];tri(p(i,0),p(i+1,0),p(i+1,1),p(i,0),p(i+1,1),p(i,1))}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3))
  const canopies=wear('Umbrellas',list.filter(p=>p.gear===Gear.umbrella),g,compile(material(.52),head('umbrella')+`
  uniform vec4 ride;varying vec3 slope_,silkA,silkB;varying vec4 at_;`,`
-  vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);float size=abs(trait.z),flip=sign(trait.z),o=opening(hold.x),rise=eased(o*2.4),spread=eased(o*1.5-.5);
+  vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);float size=abs(trait.z)*hold.w,flip=sign(trait.z),o=opening(hold.x),rise=eased(o*2.4),spread=eased(o*1.5-.5);
   vec3 grip=place.xyz+size*(facing*mix(.22,.27,cell.w)+right*flip*.13+vec3(0.,mix(1.30,.93,cell.w),0.));
   ${figure?`if(slot>-.5){vec4 w1=SLOT(61),pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),z=SLOT(53).w;grip=mix(grip,pl.xyz+abs(z)*(vec3(s,0.,c)*(w1.x+.055)+vec3(0.,w1.y+.03,0.))+z*vec3(-c,0.,s)*(w1.z-.02),SLOT(57).w);}`:''}
   // Over the head, over whoever shares it, and into the wind.
@@ -165,7 +165,7 @@ export function rain(sc:T.Scene,list:Guest[],w:Shower,course:Course|undefined,lo
   // What falls on top comes through as the colour of the cloth, and the ring lights it from below.
   if(below>.5){reflectedLight.directDiffuse*=.15;float l=dot(reflectedLight.indirectDiffuse,vec3(.3333))/max(.02,dot(diffuseColor.rgb,vec3(.3333)));reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.62*(vec3(1.)+bounce)+.55*l*diffuseColor.rgb*sqrt(diffuseColor.rgb);}`)),p=>{
   const s=silk(p,course,n=>own(p,n)),a=new T.Color(s.a),b=new T.Color(s.b),dull=.82+.3*own(p,14)
-  return [[a.r*dull,a.g*dull,a.b*dull,(s.wide+(p.shares||p.sheet==='rail'&&p.who!>=pairFrom?.05:0))*(p.size<.88?.9:1)],[b.r*dull,b.g*dull,b.b*dull,s.mode],[p.wait??0,p.shares??0,6.283*own(p,15),0]]
+  return [[a.r*dull,a.g*dull,a.b*dull,(s.wide+(p.shares||p.sheet==='rail'&&p.who!>=pairFrom?.05:0))*(p.size<.88?.9:1)],[b.r*dull,b.g*dull,b.b*dull,s.mode],[p.wait??0,p.shares??0,6.283*own(p,15),p.sheet==='rail'&&p.who!>=pairFrom?.80:1]]
  })
 
  // —— Capes and hoods ——
