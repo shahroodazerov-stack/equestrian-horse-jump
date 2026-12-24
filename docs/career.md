@@ -27,7 +27,8 @@ Six people have something to do with you: Hanneke the trainer, Tomek the groom, 
 
 - **Scenes** are rare and have a reason that goes back: a fence that a horse stopped at twice, a promise, a rival beaten by two tenths. `content/story/scenes.ts` says when one fits, `content/story/en` and `de` hold the words, `web/career/story.ts` chooses, `web/career/talk.ts` draws it, keeps it open until it is answered and carries out what was agreed.
 - **The rail** speaks after every round, in one breath and only about that round (`web/career/rail.ts`, `content/story/*/rail.ts`). A scene goes first where there is one. Of the sentences that fit, the one that was heard the longest time ago is said.
-- **What you ride for** stands on the page of the week: the next thing, this year, one day (`web/career/aims.ts`).
+- **What you ride for** stands on the page of the week: the next thing, this year, one day (`web/career/aims.ts`). Above it stands the thread of the season, beside it what those who pay want, and two wishes that exclude each other stand together (`web/career/pages/stake.ts`). Both show nothing when there is nothing.
+- **What decides is seen without scrolling** in every wide window, with up to five horses: the show and its reason, who is fresh, what you ride there, the journey. What is only good to know stands below.
 
 ## A show is a weekend
 
@@ -147,7 +148,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `content/money.ts`, `content/season-ledger.ts` | prices and prizes with sources, the lines of the account in words |
 | `web/career.ts` | horses, week, entry rules, money, goals, winter, checks of a save |
 | `web/career-pages.ts`, `web/career.css` | the pages and what every button does |
-| `web/career/pages/*` | one file for each page with a shape of its own: prize-giving, horse and notebook, year, strength, setback, market, plan |
+| `web/career/pages/*` | one file for each page with a shape of its own: prize-giving, horse and notebook, year, strength, setback, market, plan, and what is at stake this season |
 
 The pages change a career only through `web/career/desk.ts`, so everything that happens is remembered. A page that asks again before it does something keeps the button in `sure`. The warm-up and the three fences with a horse for sale are rides without a class: `warming` and `trying` hold them, and `after()` gives the report a title of its own.
 
