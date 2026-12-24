@@ -57,7 +57,8 @@ export function shots(r:Taken,most=3):Shot[]{
  // quarter in less time than any other of its kind.
  const turns=all.slice(1).map((e,k)=>({a:all[k],b:e,deg:bend(c,all[k].i,e.i),s:(e.lift-all[k].down)/120})).filter(t=>t.deg>115&&t.s>1.2&&t.s<6)
  const quick=turns.sort((a,b)=>a.s/a.deg-b.s/b.deg)[0]
- if(quick)add(clear?5.6:4.2,'turn',quick.a.down+.55*(quick.b.lift-quick.a.down),quick.b.i,{from:label(c.g[quick.a.i]).replace(' • wide',''),seconds:round(quick.s,1)})
+ // A jump-off is won there. In a first round it is one picture among others.
+ if(quick)add((clear?5.6:4.2)+(all.length<10?2:0),'turn',quick.a.down+.55*(quick.b.lift-quick.a.down),quick.b.i,{from:label(c.g[quick.a.i]).replace(' • wide',''),seconds:round(quick.s,1)})
  // One picture of a fence, one of a kind, and never two within a second and a half.
  const out:(Shot&{n:number})[]=[]
  for(const q of found.sort((a,b)=>b.n-a.n||a.tick-b.tick))if(out.length<most&&out.every(p=>p.gate!==q.gate&&p.kind!==q.kind&&abs(p.tick-q.tick)>180))out.push(q)

@@ -55,6 +55,8 @@ import * as W from './career/showday'
 import {type Much} from '../content/season-weekend'
 import {onRide} from './app/ride/listen'
 import {keep} from './career/memory'
+import * as P from './career/photos/page'
+import * as D from './career/photos/desk'
 import {ratingName,whyMoved} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
@@ -197,7 +199,7 @@ export function careerPages(h:Host){
   // Whoever wasn't at the show has read how it went. A win or a fall is worth a second voice.
   const word=talk.monday(),heard=word&&(!voice||word.must)?talk.one(word.who,word.text):''
   const page=weekPage(c,m2,p,{talk:heard+voice+wayOn(c,wrong(),sure),
-   session:q?sessionBox(q):session?.out?sessionEnd(session.out):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),letters,photo,flag:fl})
+   session:q?sessionBox(q):session?.out?sessionEnd(session.out):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),prints:P.monday(c,m2),letters,photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
  // Every show of the week, the next ones, last week's winners and the goals.
@@ -380,6 +382,7 @@ export function careerPages(h:Host){
   if(session&&!session.out){session.out=now().trained(session.h,session.q.id,r.events,r.result)??{n:0,need:session.q.need,done:false};return[]}
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
+  const seen=D.describe(life());if(seen)D.after(r,seen)
   let part:number|undefined
   if(t.cls.kind==='phases'){const i=phaseEnd(c),e=r.events.filter(q=>q.index===i&&[4,6].includes(q.type)).at(-1);part=e&&r.result.status===1?Math.max(1,Math.round((r.ticks-e.tick)/1.2)/100):r.result.time;if(r.result.status===1)part=Math.min(part,r.result.time)}
   verdict=now().ridden(c,r.events,r.result,{tired,...(part===undefined?{}:{part})},()=>memory().facts.push(...settle(memory(),K.now(life()))))?.verdict
@@ -493,7 +496,15 @@ export function careerPages(h:Host){
   const facts=[tr`${q.age} years, ${say(K.sexes[q.sex])}`,known?.owner?tr`Belongs to ${people[known.owner].name}`:'',q.rides?tr`${many(q.rides,'round')}, ${q.clear} clear, ${many(q.wins,'win')}`:tr`Not started yet`].filter(Boolean).join('. ')
   frame(q.name,facts,`<div class="duo ownhorse"><section><div class="stand">${head(q.look)}<div class="figs">${fig(tr`Ready for`,m(q.grade))}${fig(tr`Outlook`,K.outlook(q))}${q.won?fig(tr`Prize money`,money(q.won)):''}${wins?fig(tr`Grands Prix won`,String(wins)):''}<div class="fig"><span>${tr`Freshness`}</span><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</div><div class="fig"><span>${tr`Fitness`}</span><b>${pct(q.fit)}</b>${bar(q.fit)}</div></div></div>
   ${wrongHere?wayOn(life(),wrongHere,sure,false):''}${rated(horseOf(K.recordFor(y,q)),horseKeys)}
-  ${last.length?`<span class="tag">${tr`Last results`}</span><table class="ledger lasts">${last.map(r=>row([fl(flagOf(r.p))+places[r.p].city,kinds[r.k],m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`])).join('')}</table>`:''}</section>${book(m2,q.id,y.seed,leaf)}</div>`,btn('yard',tr`To the yard`,'primary'),'12','full')
+  ${last.length?`<span class="tag">${tr`Last results`}</span><table class="ledger lasts">${last.map(r=>row([fl(flagOf(r.p))+places[r.p].city,kinds[r.k],m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`])).join('')}</table>`:''}</section>${book(m2,q.id,y.seed,leaf)}</div>`,btn('yard',tr`To the yard`,'primary')+P.toPictures(life(),q.id),'12','full')
+ }
+
+ // The pictures of a horse, also of one that was sold.
+ let sitter=0,shown=''
+ function pictures(){
+  const c=life(),who=P.sitters(c),n=who.findIndex(([id])=>id===sitter);if(n<0){horses();return}
+  tab=2;back='career';h.page('career',state().horses.some(q=>q.id===sitter)?'c-horse'+sitter:'c-sub0');redraw=pictures
+  frame(tr`Pictures`,who[n][1],(who.length>1?tabs(who.map(([,name])=>name),n,'c-albumof'):'')+P.album(c,sitter,shown),'','12','full')
  }
 
  // --- Rankings -----------------------------------------------------------------------
@@ -668,7 +679,11 @@ export function careerPages(h:Host){
   }else if(!h.disk().career?.state)founding()
   else{
    const c=life(),y=state()
-   if(is('tab')){page=0;tab=n;if(!n&&y.visit)picked=y.visit.show;views[n]()}
+   if(is('albumat-')){shown=x.slice(8);again2(pictures)}
+   else if(is('albumof')){sitter=P.sitters(c)[n]?.[0]??sitter;shown='';pictures()}
+   else if(is('album')){sitter=n;shown='';pictures()}
+   else if(is('print')){const ok=P.buy(c,memory(),x.slice(5));go(week);if(!ok)h.toast(tr`There is not enough money for it.`)}
+   else if(is('tab')){page=0;tab=n;if(!n&&y.visit)picked=y.visit.show;views[n]()}
    else if(is('sub')){sub[tab]=n;page=0;rider=-1;views[tab]()}
    else if(is('filter')){filter=n;calendarPage()}
    else if(is('until')){let told='';while(state().week<n&&c.season===life().season&&!state().offer)told=weekEnds()||told;const s=showOf(c.season,picked);go(s&&s.week===state().week?show:week);if(told)h.toast(told)}
