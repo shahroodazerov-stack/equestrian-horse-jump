@@ -22,7 +22,7 @@ const city=(id:string,season:number)=>places[showOf(season,id)!.place].city
 // What a change costs, the most important first, two lines at most.
 export function costText(c:K.Career,q:Cost):string[]{
  const out:string[]=[],horse=(id:number)=>c.state!.horses.find(h=>h.id===id)?.name??''
- if(q.broke)out.push(tr`You gave your word for ${city(q.broke,c.season)}.`)
+ if(q.broke)out.push(tr`You promised ${city(q.broke,c.season)}.`)
  if(q.shut)out.push(tr`Closed today: ${q.shut.why}.`)
  if(q.tired)out.push(tr`${horse(q.tired.h)} would start at ${Math.round(q.tired.fresh)} per cent in ${city(q.tired.show,c.season)}.`)
  if(q.tour)out.push(tr`${counted(q.tour.have,'result')} for the ${series[q.tour.tour].name} instead of ${q.tour.had}.`)
@@ -57,6 +57,6 @@ export function planPage(c:K.Career,m:Memory,p:Plan,open:Open,d:Draw):string{
  }else if(open?.k==='gap'){
   const alt=free(c,p,open.from,open.to)
   side=`<h3>${tr`${counted(open.to-open.from+1,'week')} at home`}</h3><p>${tr`Weeks ${open.from} to ${open.to}. Horses get fresh again only here.`}</p>${alt.length?`<span class="tag">${tr`One more show`}</span><ul class="steps insteads">${alt.map(q=>option(c,q,costText(c,price(c,p,add(c,p,q.id))),'c-plan'+q.id,tr`Add`,d)).join('')}</ul>`:`<p>${tr`No show fits in here without taking the rest from another one.`}</p>`}`
- }else side=`<h3>${now.name[l]}</h3><p class="says">${now.about[l]}</p><p>${tr`Hanneke has drawn this up. Choose a show to see why it is there and what could stand there instead, or a rest to put one more show into it.`}</p>${d.more??''}`
+ }else side=`<h3>${now.name[l]}</h3><p class="says">${now.about[l]}</p><p>${tr`Hanneke’s plan. Choose a show to change it, or weeks at home to add one.`}</p>${d.more??''}`
  return `<div class="duo yearplan"><section><table class="stopsofyear">${list}</table></section><section>${side}</section></div>`
 }
