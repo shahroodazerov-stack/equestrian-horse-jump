@@ -39,7 +39,7 @@ try{
   const began=Date.now()
   try{
    const got=await alone(()=>p.evaluate(([r,n])=>window.take(r,n),[row,frames])),png=join(out,row.name+'.png')
-   writeFileSync(png,Buffer.from(got.png,'base64'));made.push(row.name)
+   writeFileSync(png,Buffer.from(got.png,'base64'));made.push(row.name+(row.kind?':'+row.kind:''))
    console.log(row.name,'fence',got.fence,'miss',got.miss,((Date.now()-began)/1000).toFixed(0)+' s')
   }catch(e){console.log(row.name,'failed:',String(e.message).split('\n')[0])}
  }
