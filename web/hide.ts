@@ -611,6 +611,13 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     #include <lights_physical_pars_fragment>
     // Light that enters a strand, crosses it and returns. It takes the
     // colour of the pigment and lands lower than the surface glint.
+    // Where the sun only grazes him a coat has no hard edge between light and shade: the light
+    // goes on from hair to hair, and the small hills under the skin no longer count. Without this
+    // a dark field with a torn edge lay on the quarter that turns away from the sun.
+    float furLight(vec3 L,vec3 N,vec3 skin,float on){
+     float x=dot(normalize(mix(N,skin,.55)),L),s=x>.26?x:x<-.26?0.:(x+.26)*(x+.26)/1.04;
+     return (s-saturate(dot(N,L)))*on*(1.-smoothstep(.16,.48,x));
+    }
     vec3 strandReturn(vec3 L,vec3 V,vec3 N,vec3 S,vec3 dye,float weight){
      vec3 H=normalize(L+V);float along=dot(H,normalize(S-N*.16)),across=dot(H,cross(N,S));
      float lobe=exp2(-22.*along*along-5.5*across*across);
@@ -618,7 +625,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     }
    `).replace('#include <lights_fragment_begin>',`
     #undef RE_Direct
-    #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);R.directSpecular+=L.color*strandReturn(L.direction,V,N,strandT,hideDye,returnWeight)
+    #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);R.directSpecular+=L.color*strandReturn(L.direction,V,N,strandT,hideDye,returnWeight);R.directDiffuse+=L.color*RECIPROCAL_PI*M.diffuseColor*furLight(L.direction,N,normalize(vNormal),furry*(1.-.45*hideSweat))
     #include <lights_fragment_begin>
     #undef RE_Direct
    `).replace('#include <aomap_fragment>',`
@@ -679,7 +686,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-24'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-25'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);if(joint.value<0)joint.value=k.bones.findIndex(b=>b.name==='Jaw')}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -690,7 +697,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-24-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-25-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
