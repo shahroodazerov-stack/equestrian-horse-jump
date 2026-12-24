@@ -9,6 +9,7 @@
 .lined .tabs .tab{padding:.5rem .9rem;font-size:1.15rem;font-weight:700;font-stretch:125%;line-height:1;border:0}
 .lined .tabs .active:not(.here):before{content:'';position:absolute;left:.9rem;right:.9rem;bottom:0;height:.2rem;background:var(--white)}
 .columns{flex:1;min-height:0;display:flex;gap:0 3.4rem;margin:4.4vh 0 2.4vh}
+.lined:has(.tabs) .columns{margin:2.4vh 0 2.8vh}
 .columns .lines{flex:none;justify-content:flex-start;margin-top:0;margin-bottom:0;padding-bottom:.4rem}
 .columns .lines button{font-size:1.42rem;padding-block:.46rem .48rem}
 .lined .told{display:block;margin:0 0 1.5rem;min-height:5.4rem}
