@@ -814,8 +814,8 @@ Beat footOf(int i,int gait,float phase,float rate,bool right){
  const float home=fore?foreHome:hindHome+tune.underReach*w.under;
  const float reach=w.backing?-.545f:clamp(s.speed/max(.3f,rate)*duty,0,sweep);
  if(q<duty)return {home+reach*(.5f-q/duty),0,0,from,q,duty,true};
- const float t=(q-duty)/(1-duty);
- return {home+reach*(-.5f+ease(.05,.85,t)-.12f*wave(2*t)),amp*wave(t)*(.95f+.15f*wave(2*t)),(fore?1.1f:.72f)*wave(t)*ease(.99,.35,t),from,q,duty,false};
+ const float t=(q-duty)/(1-duty); // a hind foot reaches out and comes back a little, a foreleg is not that long
+ return {home+reach*(-.5f+ease(.05,.85,t)-(fore&&t>.5f?.03f:.12f)*wave(2*t)),amp*wave(t)*(.95f+.15f*wave(2*t)),(fore?1.1f:.72f)*wave(t)*ease(.99,.35,t),from,q,duty,false};
 }
 bool rightFirst(int gait){return gait==1||s.lead>0;}
 // When the gait changes he goes on from the moment of the new stride that is
@@ -1376,7 +1376,7 @@ void ride(){
  // The inside rein bends his neck, the outside rein holds his shoulder and turns him.
  // Without it he looks where he is asked to go and goes on outwards.
  const float apart=hands&&!riderless?w.apart:0,outside=clamp(-sign(s.steer)*apart)*ease(.05f,.3f,fabsf(s.steer)),inside=clamp(sign(s.steer)*apart);
- const float shoulders=hands?clamp(.30f+1.1f*s.collect+.25f*deep+.75f*outside-.25f*inside):1,falls=(1-shoulders)*fabsf(s.steer);
+ const float shoulders=hands?clamp(.30f+1.1f*s.collect+.25f*deep+.75f*outside-.8f*inside):1,falls=(1-shoulders)*fabsf(s.steer);
  if(hands&&!riderless)wanted*=1-tune.shoulder*(1-shoulders);
  if(w.duck!=0){wanted=w.duck*1.5f;w.duckAt+=dt;}
  s.steer=follow(s.steer,wanted,(w.duck!=0?9:5.4f)*(1-.6f*w.recover)*(.5f+.5f*(w.duck!=0?1:hold+riderless)));
