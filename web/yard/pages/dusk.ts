@@ -17,13 +17,14 @@ import {settle} from '../barn/settle'
 import {doorway,indoors} from '../barn/things'
 import {touch,type Hit} from '../barn/touch'
 import type {Care,Find,Habit} from '../evening'
+import {deed,type Taking} from './deed'
 
 const {sin,max,min,PI,floor}=Math
 // Where it stands, in metres of the box: to the right of the door and behind it.
 const stand={x:-.58,z:-1.70,turn:.20},feel={hold:.60,arrive:3.6}
 const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.32,.32],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Dusk=ReturnType<typeof dusk>
-export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,few?:boolean,page?:()=>number,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
+export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
  const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world),calm=settle(4.2,10),ticks=ticking()
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
@@ -35,23 +36,24 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
  // The lamp of the aisle behind you, weak and wide, so that legs in the shade of the belly can be seen.
  const aisle=new T.PointLight(new T.Color(1,.88,.74),5.5*Math.sqrt(meter.power),7,1.6);aisle.position.copy(b.at(.55,1.75,.55));set.world.add(aisle)
  const heading=b.heading+PI/2-stand.turn,at=b.at(stand.x,0,stand.z),root=new T.Matrix4().makeRotationY(heading).setPosition(at)
- const s={t:0,phase:'comes' as 'comes'|'legs'|'after',since:0,bent:0,goal:0,held:[0,0,0,0],press:0,led:-1,ledFor:0,side:0,grab:-1,ran:0,was:false,care:'peace' as Care,good:true,beat:9,over:-1}
+ const s={t:0,phase:'comes' as 'comes'|'legs'|'film'|'after',since:0,bent:0,goal:0,held:[0,0,0,0],press:0,led:-1,ledFor:0,side:0,grab:-1,ran:0,was:false,care:'peace' as Care,good:true,beat:9,over:-1}
  const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.16*meter.lens},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),elbow=V(),shoulder=V(),spare=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
  hand.take('hand');b.open(1.25)
  // The middle of each cannon bone, on the side that faces the lamp.
+ const then=deed(set,b,l,{spot,aisle,lamp,night,meter,stand:{at,heading},few:o.few})
  const cannon=[0,1,2,3].map(k=>{const all=(body.samples.legs??[]).filter(p=>p.y>.24&&p.y<.44&&(p.x>0)===(k%2===1)&&(p.z>0)===(k>1)),m=V();for(const p of all)m.add(p);return m.multiplyScalar(1/max(1,all.length))})
  function view(w:number,h:number,still:boolean){
   const a=w/h,tall=clip((1.2-a)/.6),u=ease(s.bent),home=still?1:ease(s.t/2.6)
   // First you stand in the open door and have the whole head in front of you. Then
   // you kneel in the straw, and move over to the leg that the hand goes to.
   const x=s.side*mix(.46,.22,tall)
-  lens.from.copy(b.at(mix(-.30,.10,tall),1.48,mix(.55,.95,tall))).lerp(b.at(mix(-.02,.0,tall)+x,mix(.86,1.0,tall),mix(-.44,.35,tall)),u);lens.to.copy(b.at(mix(.30,.34,tall),mix(1.13,.62,tall),-1.60)).lerp(b.at(mix(-.44,-.30,tall)+.7*x,mix(.42,.02,tall),-1.66),u);lens.fov=mix(mix(50,62,tall),mix(60,64,tall),u)
+  lens.from.copy(b.at(mix(-.30,.10,tall),1.48,mix(.55,.95,tall))).lerp(b.at(mix(-.02,.0,tall)+x,mix(.86,1.0,tall),mix(-.44,.35,tall)),u);lens.to.copy(b.at(mix(.30,.34,tall),mix(1.13,.62,tall),-1.60)).lerp(b.at(mix(-.44,-.30,tall)+.7*x,mix(.42,.02,tall),-1.66),u);lens.fov=mix(mix(50,62,tall),mix(60,80,tall),u)
   if(home<1){lens.from.lerp(b.at(-.05,1.62,1.95),1-home);lens.to.lerp(b.at(.15,1.30,-1.4),1-home)}
   if(!still){lens.from.add(spare.set(.005*sin(s.t*.71),.005*sin(s.t*1.13+1)+.012*sin(s.t*6.4)*(1-home)*home*3,.005*sin(s.t*.57+2)))}
   lens.focus=u<.5&&pose?lens.from.distanceTo(nose())+.12:undefined
  }
- // On a wide screen the left third belongs to the page, so the picture has its middle right of it.
- const side=(w:number,h:number,fov:number)=>o.page&&w>h?-o.page()*Math.tan(fov*PI/360)*w/h*35:0
+ // The letters stand in the left third, so the middle of the picture lies a little right of the middle of the screen.
+ const side=(w:number,h:number,fov:number,share=.15)=>w>h?-share*Math.tan(fov*PI/360)*w/h*35:0
  const nose=()=>pose?V().copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root):b.at(.8,1.4,-1.5)
  const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(set.camera.quaternion).add(lens.from)
  // How much of its habit is on just now: when you come in, and when all is done.
@@ -100,10 +102,13 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   if(s.phase==='comes'&&s.t>feel.arrive+1.6)begin()
   s.goal=s.phase==='legs'?1:0;s.bent=still?s.goal:clip(s.bent+Math.sign(s.goal-s.bent)*min(Math.abs(s.goal-s.bent),dt*1.25))
   // You move over to the leg that you have taken, and stay there until the next.
+  if(s.phase==='film'&&then.over&&s.care==='walk')rests()
   const to_=s.phase!=='legs'?0:s.led>=0?side_[[3,2,1,0][s.led]]:s.grab>=0?side_[s.grab]:s.side;s.side=still?to_:s.side+(to_-s.side)*min(1,dt*2.6)
-  view(w,H,still);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov);c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens);else view(w,H,still)
+  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:s.care==='walk'?.34:.10:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   if(o.habit==='bang'&&s.t<1.9&&sin(s.t*7.4)<0&&sin((s.t-dt)*7.4)>=0)o.hears?.('thud')
   if(s.phase==='after'&&s.since>1.3&&s.since-dt<=1.3)o.hears?.(s.good?'blow':'thud')
+  if(seen_){hand.show(false);pose=l.pose(s.t,calm(dt,seen_));then.after(dt,pose);return}
   now=undefined;let down=h.down,on=h.on
   if(s.phase==='legs'&&s.bent>.55){
    const holds=s.led<0&&h.down
@@ -131,17 +136,23 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
  }
  const told=new Set<number>()
  function done(k:number){if(told.has(k))return;told.add(k);o.felt?.(k)}
+ // Back in its box after the walk, with the lamp on and everything done.
+ function rests(){s.phase='after';s.since=0;then.home()}
  function begin(){if(s.phase==='comes'){s.phase='legs';s.since=0}}
  return {
   horse:l,get state(){return s},get lens(){return lens},get last(){return now},begin,
   // The groom does it, for whoever would rather look on.
   all(){begin();if(s.led<0){s.led=0;s.ledFor=0}},
-  after(care:Care,good:boolean){s.phase='after';s.since=0;s.care=care;s.good=good;s.led=-1},
+  // What was chosen, seen. `how` is what this horse thinks of it.
+  after(care:Care,how:Taking){s.phase='film';s.since=0;s.care=care;s.good=how!=='minds';s.led=-1;then.begin(care,how)},
+  get gone(){return s.phase==='after'?1:then.gone},get over(){return s.phase==='after'||then.over},
+  // What one hears of it: at the hay before you come, and after you have gone.
+  get chews(){return s.phase==='film'?s.care==='peace'&&then.state.t>2&&then.state.how==='takes':o.find==='well'&&s.phase!=='after'},skip(){then.skip()},
   step(dt:number,h:Hand,w:number,H:number,still=false){ticks(dt,h,(d,q)=>tick(d,q,w,H,still));if(pose)set.ground(l,pose)},
   // Where the cannon bone of a leg is in the picture, for the tests.
   where(k:number){body.hit(ray.ray,stamp);const q=body.carried(cannon[k]).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
   draw(w:number,h:number,cut=false){set.draw(lens,w,h,cut)},
-  dispose(){set.camera.filmOffset=0;hand.dispose();set.world.remove(spot,spot.target,aisle);spot.dispose();aisle.dispose();lamp.dispose();set.sun.visible=true;set.remove(l);b.dispose()}
+  dispose(){set.camera.filmOffset=0;then.dispose();hand.dispose();set.world.remove(spot,spot.target,aisle);spot.dispose();aisle.dispose();lamp.dispose();set.sun.visible=true;set.remove(l);b.dispose()}
  }
 }
 

@@ -5,7 +5,7 @@
 // sensible thing, a little less exact.
 import {dice} from '../../content/people'
 import {showOf} from '../../content/season-plan'
-import {classes} from '../contest'
+import {classes,type Class} from '../contest'
 import type {Career,Horse,State} from '../career'
 import {clamp,drawn,moment,skill,temper,tenth,type Life,type Moment} from './life'
 
@@ -15,26 +15,32 @@ export const finds=['well','leg','stiff','hot'] as const
 export type Find=(typeof finds)[number]
 export const cares=['ice','walk','peace'] as const
 export type Care=(typeof cares)[number]
-export type Eve=[at:Moment,day:number,find:number,leg:number,care:number,you:0|1]
+// `you` is 2 only while a number is worked out, as it would be with any other horse.
+export type Eve=[at:Moment,day:number,find:number,leg:number,care:number,you:0|1|2]
 export const minutes:Record<Care,number>={ice:20,walk:40,peace:0}
 
 // Tomorrow against today, in points of energy and suppleness, and what the legs
 // and the trust get from it for good. Every line has its price: ice makes a back
-// cold, a walk takes strength, and whoever is left alone keeps what he has. A
-// hot horse walks its box if somebody is busy in it until ten, and has tight
-// muscles for it in the morning. tools/yard/felt.ts nights=1 rides all twelve.
+// cold, a walk takes strength, and whoever is left alone keeps his strength and
+// stands himself stiff. So no row is best in both figures: the most energy and the
+// loosest back never come from the same thing. tools/yard/felt.ts nights=1 rides
+// all twelve.
 type Worth=[energy:number,supple:number,legs:number,trust:number]
 const worth:Record<Find,Record<Care,Worth>>={
  well:{ice:[-3,-3,3,0],walk:[-6,5,0,.4],peace:[5,0,1,.4]},
  leg:{ice:[-3,-2,8,.4],walk:[-6,-9,-5,0],peace:[4,-14,-3,0]},
  stiff:{ice:[-3,-15,1,0],walk:[-6,3,0,.4],peace:[5,-12,0,0]},
- hot:{ice:[-13,-8,2,-.5],walk:[-12,-5,0,0],peace:[0,2,1,.6]}
+ hot:{ice:[-8,-9,2,-.5],walk:[-9,4,0,.4],peace:[2,-6,1,.2]}
 }
-const right:Record<Find,Care>={well:'peace',leg:'ice',stiff:'walk',hot:'peace'}
+const right:Record<Find,Care>={well:'peace',leg:'ice',stiff:'walk',hot:'walk'}
 // The groom does what is right, as well as somebody can who has six of them.
 const his=.7
-const worthOf=(q:Eve):Worth=>{const find=finds[q[2]]??'well',w=worth[find][cares[q[4]]??'peace'];return q[5]?w:w.map((n,i)=>i<2?n-(1-his)*(i?find==='leg'?6:find==='stiff'?6:1:find==='hot'?5:2):n*his) as Worth}
-export const nightOf=(l:Life,at:Moment)=>{const q=l.eve?.[0]===at?l.eve:undefined;if(!q)return {energy:0,supple:0};const [e,s]=worthOf(q);return {energy:Math.round(e),supple:Math.round(s)}}
+const worthOf=(q:Eve,l?:Life):Worth=>{
+ const find=finds[q[2]]??'well',care=cares[q[4]]??'peace',w=worth[find][care],by=l&&q[5]===1?takes(l,care):''
+ // What it likes lets its back go, and what it minds costs it strength.
+ return q[5]?by?[w[0]-(by==='minds'?taste:0),w[1]+(by==='likes'?taste:0),w[2],w[3]+(by==='likes'?.4:-.4)]:w:w.map((n,i)=>i<2?n-(1-his)*(i?find==='leg'?6:find==='stiff'?6:1:find==='hot'?5:2):n*his) as Worth
+}
+export const nightOf=(l:Life,at:Moment)=>{const q=l.eve?.[0]===at?l.eve:undefined;if(!q)return {energy:0,supple:0};const [e,s]=worthOf(q,l);return {energy:Math.round(e),supple:Math.round(s)}}
 
 // --- What the hand finds ----------------------------------------------------------
 // The day decides, and what the horse is like. A leg gets warm from rounds, rails
@@ -55,7 +61,7 @@ export function findOf(l:Life,at:Moment,day:number,d:Day):[find:Find,leg:number]
 }
 
 // --- When ---------------------------------------------------------------------------
-export type Evening={h:Horse,at:Moment,day:number,next:number,rounds:number,down:number,place:string}
+export type Evening={h:Horse,at:Moment,day:number,next:number,to:Class,rounds:number,down:number,place:string}
 // The evenings that lie before the next class: a day of the show is over, this
 // horse started on it, and there is another day. Nothing while a class is on.
 export function evenings(y?:State):Evening[]{
@@ -64,7 +70,7 @@ export function evenings(y?:State):Evening[]{
  const ran=list.map((k,i)=>({k,d:v.done[i]})).filter(q=>q.d&&q.k.day<next.day),day=Math.max(-1,...ran.map(q=>q.k.day));if(day<0)return []
  return y.horses.filter(h=>v.horses.includes(h.id)).flatMap(h=>{
   const mine=ran.filter(q=>q.k.day===day&&q.d!.horse===h.id),sheets=mine.map(q=>q.d!.rows.find(r=>!r.id)?.r??[]);if(!mine.length)return []
-  return [{h,at,day,next:next.day,rounds:sheets.reduce((n,r)=>n+Math.max(1,r.length),0),down:sheets.flat().reduce((n,f)=>n+Math.min(4,Math.round(f[0]/4)),0),place:s.place}]
+  return [{h,at,day,next:next.day,to:next,rounds:sheets.reduce((n,r)=>n+Math.max(1,r.length),0),down:sheets.flat().reduce((n,f)=>n+Math.min(4,Math.round(f[0]/4)),0),place:s.place}]
  })
 }
 export const eveOf=(l:Life,e:Evening)=>l.eve?.[0]===e.at&&l.eve[1]===e.day?l.eve:undefined
@@ -72,12 +78,25 @@ export const eveOf=(l:Life,e:Evening)=>l.eve?.[0]===e.at&&l.eve[1]===e.day?l.eve
 export const eveningDue=(c:Pick<Career,'state'>):Evening|undefined=>evenings(c.state).find(e=>{const l=e.h.record?.life as unknown as Life|undefined;return !(l&&eveOf(l,e)?.[5])})
 
 // --- What it does ----------------------------------------------------------------------
-export function cared(was:Life,at:Moment,day:number,find:Find,leg:number,care:Care,you:boolean):Life{
- const l=structuredClone(was);l.eve=[at,day,finds.indexOf(find),leg,cares.indexOf(care),you?1:0]
+export function cared(was:Life,at:Moment,day:number,find:Find,leg:number,care:Care,you:boolean,guess=false):Life{
+ const l=structuredClone(was);l.eve=[at,day,finds.indexOf(find),leg,cares.indexOf(care),guess?2:you?1:0]
  // What the groom does is his work of every evening. Only yours is something extra.
- const [,,legs,trust]=you?worthOf(l.eve):[0,0,0,0];l.body.legs=tenth(clamp(l.body.legs+legs));l.trust=tenth(clamp(l.trust+trust));return l
+ const [,,legs,trust]=you?worthOf(l.eve,l):[0,0,0,0];l.body.legs=tenth(clamp(l.body.legs+legs));l.trust=tenth(clamp(l.trust+trust));if(you&&!guess)(l as Tried).tried=triedBy(l)|1<<cares.indexOf(care);return l
 }
 export const sensible=(find:Find):Care=>right[find]
+
+// --- What this one thinks of it ---------------------------------------------------------------
+// Each horse likes one of the three and minds another, and what it does when
+// somebody comes in says which. The figures on the page are those of any horse
+// until you have done that thing with this one. From then on they are its own.
+const taste=4,tastes:Record<Habit,[likes:Care,minds:Care]>={chin:['ice','peace'],pocket:['walk','ice'],sleeve:['walk','ice'],lip:['ice','walk'],bang:['walk','peace'],far:['peace','ice']}
+export type Taking='likes'|'minds'|''
+export const takes=(l:Life,care:Care):Taking=>{const [likes,minds]=tastes[habitOf(l)];return care===likes?'likes':care===minds?'minds':''}
+// Which of them you have done with it before. It lies beside the rest of the
+// life, and a save from before has none.
+type Tried=Life&{tried?:number}
+const triedBy=(l:Life)=>{const n=(l as Tried).tried;return typeof n==='number'&&n>0&&n<8?Math.floor(n):0}
+export const met=(l:Life,care:Care)=>!!(triedBy(l)>>cares.indexOf(care)&1)
 
 // --- Whom you visit --------------------------------------------------------------------------
 // The small thing that only this one does, evening after evening. It is born with

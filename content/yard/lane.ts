@@ -2,7 +2,10 @@
 import {tr} from '../text'
 export const lane={
  name:()=>tr`Free jumping`,
- send:()=>tr`Send on`,stop:()=>tr`Stop there`,back:()=>tr`Back`,next:(n:string)=>tr`${n} next`,
+ send:()=>tr`Send on`,hold:()=>tr`Hold`,
+ // The next height on the board of the yard, whose it is and how far it is.
+ above:(m:string,name:string,cm:number)=>tr`${m} ${name}, ${cm} cm above you`,
+ stop:()=>tr`Stop there`,back:()=>tr`Back`,next:(n:string)=>tr`${n} next`,
  high:()=>tr`Height`,wide:()=>tr`Spread`,far:()=>tr`Distance`,
  less:(k:string)=>tr`${k} less`,more:(k:string)=>tr`${k} more`,
  front:()=>tr`Front`,hind:()=>tr`Hind`,cm:()=>tr`cm`,speed:()=>tr`m/s`,
