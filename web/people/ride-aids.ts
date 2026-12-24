@@ -23,12 +23,12 @@ const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((
 // ---- Springs ---------------------------------------------------------------------
 // How quick each part of him is (radians a second) and how well damped. Below 1 it swings on.
 const springs={
- calf:[48,.62],heel:[30,.9],loin:[30,.85],        // the leg aid
+ calf:[42,.62],heel:[30,.9],loin:[30,.85],        // the leg aid
  hips:[34,.95],chest:[25,.80],                  // where he sits, -1 to 1
  fold:[17,.90],                                 // the same over a fence, where the way is long
  left:[34,.95],right:[34,.95],                  // what each hand holds
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
- early:[15,.85],behind:[19,.62],prop:[21,.8]    // what goes wrong at a fence
+ early:[15,.85],behind:[19,.62],arms:[12,.9],prop:[21,.8] // what goes wrong at a fence
 } as const
 type Part=keyof typeof springs
 const parts=Object.keys(springs) as Part[]
@@ -61,7 +61,7 @@ export function trackAids(a:number[],s:Float32Array){
   pull:s[St.Against],loose:0,
   early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
   // The push goes through him at once, long before the riding has counted it as a mistake.
-  behind:air?clip(1.9*max(0,.8*ramp(x,.01,.22)-max(0,w)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],
+  behind:air?clip(1.9*max(0,.8*ramp(x,.01,.22)-max(0,w)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
   prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0)
  }
  parts.forEach((k,i)=>{
@@ -102,7 +102,7 @@ export type Answer={
  hand:[number,number][],turned:number[]     // each hand forward and up, and how far the fist turns in
  elbow:number[],back:number                 // out, and behind the ribs
  grip:[number,number],hangs:[number,number] // closed fist, and a rein that hangs
- prop:number,give:number,stretch:number
+ prop:number,hug:number,give:number,stretch:number // hands on the neck: at the withers, half way up
 }
 const EASY=.46
 export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number):Answer{
@@ -129,11 +129,11 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
   head:.05*sitC+.12*fC-.10*p-.10*b+.10*thrown-.10*e+.12*n,
   across:.030*e,tilt:.16*e,turn:.13*h.trunk*apart,
   shoulders:[-.030*sitC+.040*p+.016*work+.012*fC+.040*b,-.022*sitC+.012*a.loin+.006*b+.022*n],
-  foot:[-.050*calf+.022*sitH+.060*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.008*e],into:.022*clip(calf),
+  foot:[-.050*calf+.022*sitH+.060*p+.165*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.008*e],into:.022*clip(calf),
   sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.08*calf-.06*b,
   hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.030*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
-  prop:n,give:max(.42*fC,.95*e),stretch:b
+  prop:n,hug:e,give:max(.42*fC,.95*e),stretch:clip(a.arms)
  }
 }

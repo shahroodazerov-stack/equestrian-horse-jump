@@ -43,6 +43,8 @@ const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
+// Where both hands lie on the crest: of somebody who lies on the neck, and of one who props himself.
+const CREST={up:[.70,1.935],low:[.57,1.855],wide:.056}
 const apply=(p:Vector3,m:Matrix4)=>p.clone().applyMatrix4(m)
 function ease(x:number){return x*x*(3-2*x)}
 // A joint of the back so high above the hip.
@@ -172,12 +174,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const seat=apply(V(SEAT[0]+sit.ahead,SEAT[1]+sit.lift,across+(j_?.across??0)+(does?.across??0)),spine)
   // The saddle begins lifting first. Hip and elbows take the rest as the ballistic part
   // of the flight starts.
-  const riderPush=air?clip(interval)*clip(1-age/.044)**2:0
+  // The riding of today has no corner at push and landing. Rounding it off put one in: hands
+  // and seat twitched by two centimetres in the first tick of every flight and the last.
+  const corner=revision<25
+  const riderPush=air&&corner?clip(interval)*clip(1-age/.044)**2:0
   seat.y-=1.13*roundPush+(xc?0:.014*riderPush)
   // The withers stop falling faster than the rider. The knees take up the last few
   // centimetres. The corner is rounded about the landing, so a step back needs no memory.
-  const clearance=.024*clip(1-Math.abs(incoming)/.042)**2
-  const pad=landingPad(s[0],s[43],incoming)+landingFlex(s[0],s[43],incoming)
+  const clearance=corner?.024*clip(1-Math.abs(incoming)/.042)**2:0
+  const pad=corner?landingPad(s[0],s[43],incoming)+landingFlex(s[0],s[43],incoming):0
   if(soften||raise){
    const u=seat.x-drift,v=seat.y-1.22-s[16]+sink
    seat.x+=(cos(soften)-1)*u+sin(soften)*v-drift
@@ -192,9 +197,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   }
   seat.y+=clearance+pad+yieldSeat
   // The pitch of the flight stops at its end. The hip is half a metre above that pivot.
-  const round=.067,slide=.51*.296*2*pi/Math.max(.72,s[43])*clip(1-Math.abs(incoming)/round)**2*round*.25
-  seat.x+=slide-2.1*releaseSeat-slideBack
-  seat.y-=1.52*releaseSeat+.45*slideBack
+  const round=.067,slide=!corner?0:.51*.296*2*pi/Math.max(.72,s[43])*clip(1-Math.abs(incoming)/round)**2*round*.25
+  if(corner){seat.x+=slide-2.1*releaseSeat-slideBack;seat.y-=1.52*releaseSeat+.45*slideBack}
   // ---- Trunk --------------------------------------------------------------------
   // The pelvis goes with the saddle and a little further, the loin takes most of it, and the
   // shoulders answer the other way. In a turn the whole of him leans with the horse, on a slope
@@ -220,7 +224,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    torso.rotation.x+=j_.tip;torso.rotation.y+=j_.turn*.4
    const waist=new Matrix4().makeRotationFromEuler(new Euler(j_.bend,j_.turn*.6,0));back.thoracic.multiply(new Matrix4().makeTranslation(0,.20,0)).multiply(waist).multiply(new Matrix4().makeTranslation(0,-.20,0))
   }
-  const catchUp=catchStride(s[0],s[43],incoming)
+  const catchUp=corner?catchStride(s[0],s[43],incoming):0
   const [SX,SY,SZ]=person.shoulder.toArray(),[FX,FY]=person.face.toArray(),[NX,NY]=person.nape.toArray()
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
   // ---- Head ---------------------------------------------------------------------
@@ -259,7 +263,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     const seek=gone*ramp(free![j].since,.35,.9)
     foot.x+=gone*-.045+seek*(.050*sin(4.3*t+1.3)+.016*sin(phase));foot.y+=gone*-.105+seek*.018*sin(4.3*t+2.9);foot.z+=gone*-.022+seek*.022*sin(4.3*t+.2)
    }
-   reach(h,foot,(build.thigh+build.shin)*.992,.034)
+   reach(h,foot,(build.thigh+build.shin)*(press?.982:.992),.034+.03*(press?.stretch??0))
    // Knee on the flap, calf on the horse.
    // Where the calf would lift it off, the iron swings out a little.
    const near=iron[2]+(press?.foot[2]??0)
@@ -286,13 +290,13 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // ---- Hands --------------------------------------------------------------------
   const gatherHands=ramp(salute,0,.35),handoff=ramp(salute,.35,.49),drop=ramp(salute,.49,1)
   // The knuckles rise just before the withers do, less when the aid came at the last moment.
-  const passed=air?fly*s[43]:0,anticipate=committed*(1-ramp(before,0,.027))
+  const passed=air?fly*s[43]:0,anticipate=corner?committed*(1-ramp(before,0,.027)):0
   // Blend over the first interval. A whole flight tick can round down in a float32.
   const first=passed*120>=.999999?1:passed*120
-  const handUp=(air?mix(.024*anticipate,mix(.014*(1-ramp(passed,1/120,.026)),.034*clip(1-(passed-1/120)/.025)**2,committed),first):.024*anticipate)-3.94*roundPush
-  const handOn=air?mix(.0044*anticipate,-.0036*committed*clip(1-(passed-1/120)/.042)**2,first):.0044*anticipate
-  const shrug=air?mix(1.07*anticipate,committed*clip(1-(passed-1/120)/.032)**2,first):1.07*anticipate
-  const wrist=!xc&&kind===1&&revision>=8?wristTravel(s[0],s[43],incoming):undefined
+  const handUp=(!corner?0:air?mix(.024*anticipate,mix(.014*(1-ramp(passed,1/120,.026)),.034*clip(1-(passed-1/120)/.025)**2,committed),first):.024*anticipate)-3.94*roundPush
+  const handOn=!corner?0:air?mix(.0044*anticipate,-.0036*committed*clip(1-(passed-1/120)/.042)**2,first):.0044*anticipate
+  const shrug=!corner?0:air?mix(1.07*anticipate,committed*clip(1-(passed-1/120)/.032)**2,first):1.07*anticipate
+  const wrist=!xc&&kind===1&&revision>=8&&corner?wristTravel(s[0],s[43],incoming):undefined
   // On a long rein in the walk, on the bit in the other gaits. Over a fence the hands go
   // along the neck and take the rein back in the first stride.
   const loose=dress?0:walk*ramp(speed,.17,1.18)*(1-clip(k))
@@ -317,7 +321,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.
     grip.add(V(does.hand[i][0]*(1-.6*flying),does.hand[i][1],0));grip.z-=side*.010*does.turned[i]
-    if(does.prop)grip.lerp(apply(V(GRIP[0]+.10-.03*i,GRIP[1]-.030,.062*side),neckM),Math.min(1,does.prop))
+    if(does.hug)grip.lerp(apply(V(CREST.up[0]-.05*i,CREST.up[1]-.03*i,CREST.wide*side),neckM),does.hug)
+    if(does.prop)grip.lerp(apply(V(CREST.low[0]-.04*i,CREST.low[1]-.02*i,CREST.wide*side),neckM),Math.min(1,does.prop))
    }
    if(cushionXC){
     // The grip already expects the lift. Take out the extra motion of its anchor.
@@ -349,6 +354,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    }
    const patting=pat&&j===patHand?pat:undefined,freed=patting?grip.clone():undefined
    if(patting)grip.lerp(apply(V(NECK[0]+patting.along,NECK[1]+patting.up,side*(NECK[2]+patting.out)),neckM),patting.there)
+   // A fist never comes so close to its own shoulder that the elbow does not know where to go.
+   if(does){const from=grip.clone().sub(shoulder),short=.27-from.length();if(short>-.10)grip.addScaledVector(V(.86,-.50,0),.5*(short+Math.sqrt(short*short+.0016))*ramp(short,-.10,-.02))}
    // The elbow keeps a bend, so that it can give.
    reach(shoulder,grip,.560*armLength,.05)
    // Elbows close to the body and in front of the hip.
