@@ -129,22 +129,24 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     target=pt(2.5,low.high+follow.h-reach*Math.tan(downFor(low.sky,fov)),low.side+reach*Math.tan(low.pan))
    }
    if(cam===0&&!narrow&&course.mode!==1){
-    // Over a fence the lens rises and looks down on the pair. It hops with
-    // the horse only as far as it isn't on the way up already.
+    // Over a fence the lens rises and looks down on the pair. It begins at the
+    // take-off, so it leaves the hop of the horse out.
     if(known!==course){known=course;over=overFences(course,(x,v)=>course.mode===2?heightOn(course,x,v):0)}
-    const flight=over!(pos.x,-pos.z,a,y+(low?low.high:arena?2.74:2.86)),up=comfort?arc.still:flight.lift,hop=follow.h*(comfort?1:flight.share)
+    const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120),up=comfort?arc.still:flight.lift,hop=follow.h
     pos.y-=hop;target.y-=hop
     if(up>0){
      const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:arc.tilt)
      const nearer=back-to.back
      pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
      target.y=pos.y-(ahead-nearer)*Math.tan(to.pitch)
+     // It crosses the fence nearer to its middle, clear of the wing.
+     if(low&&!comfort){const over=low.side*arc.middle*flight.share;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over}
     }
    }
    if(cam!==2&&cam!==4&&cam!==8&&cam!==9&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
     // Behind the boards of the ring it has to look over them. The low lens rises on its way there.
-    if(low){const k=clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),up=Math.max(0,2.7-pos.y)*k*k*k*(k*(k*6-15)+10);pos.y+=up;target.y+=up*.6}
+    if(low){const k=clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),lack=2.7-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;target.y+=up*.6}
     else if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }
    if(cam===0||cam===2){
