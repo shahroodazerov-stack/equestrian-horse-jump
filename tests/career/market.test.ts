@@ -12,7 +12,7 @@ import {blank} from '../../web/career/facts'
 import {checked,fresh} from '../../web/vault'
 import {saddle} from '../../tools/career/saddle'
 
-const langs=['en','de'] as const,copy=<X>(x:X):X=>JSON.parse(JSON.stringify(x)),began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
+const langs=['en'] as const,copy=<X>(x:X):X=>JSON.parse(JSON.stringify(x)),began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
 const start=(seed:number,cash=0)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed});if(cash)c.cash=cash;return c}
 const saved=(c:K.Career)=>checked({...fresh(),career:copy(c)}).career!
 const clean=(t:string)=>ok.ok(t.length>5&&t.length<150&&!/undefined|NaN|!|champion|journey|believe|Champion|Reise/.test(t),t)

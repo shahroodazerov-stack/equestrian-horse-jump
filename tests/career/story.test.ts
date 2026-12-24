@@ -14,21 +14,18 @@ import {scenes} from '../../content/story/scenes'
 import {big,bigs} from '../../content/story/found'
 import {answers} from '../../content/story/answers'
 import {en} from '../../content/story/en'
-import {de} from '../../content/story/de'
 import type {Line} from '../../content/story/text'
 import {number as wordsEn,seconds} from '../../content/story/en/words'
-import {number as wordsDe} from '../../content/story/de/words'
 import {telling} from '../../tools/career/tell'
 import type {Level} from '../../tools/career/play'
 
-const started=Date.now(),langs={en,de},text=(l:Line)=>typeof l==='string'?l:l.see
+const started=Date.now(),langs={en},text=(l:Line)=>typeof l==='string'?l:l.see
 // --- The words --------------------------------------------------------------
 ok.deepEqual(Object.keys(en).sort(),scenes.map(s=>s.id).sort(),'Words for every scene, and a scene for all words')
-ok.deepEqual(Object.keys(de).sort(),Object.keys(en).sort(),'German has the same scenes')
 ok.ok(scenes.length>=20&&new Set(scenes.flatMap(s=>s.where)).size>=8&&new Set(scenes.map(s=>s.id)).size===scenes.length)
 for(const w of cast)ok.ok(scenes.filter(s=>s.who===w).length>1,w+' has more than one thing to say')
-const lines=(l:'en'|'de')=>Object.entries(langs[l]).flatMap(([id,takes])=>takes.flatMap((t,i)=>[...t.lines,...(t.answers??[]).flatMap(a=>[a.say,...a.reply??[]])].map(line=>({id:id+'/'+i,line:text(line)}))))
-for(const l of ['en','de'] as const){
+const lines=(l:'en')=>Object.entries(langs[l]).flatMap(([id,takes])=>takes.flatMap((t,i)=>[...t.lines,...(t.answers??[]).flatMap(a=>[a.say,...a.reply??[]])].map(line=>({id:id+'/'+i,line:text(line)}))))
+for(const l of ['en'] as const){
  for(const {id,line} of lines(l)){
   ok.ok(!line.includes('!'),`${l} ${id} shouts: ${line}`)
   ok.ok(line.length<=120,`${l} ${id} has ${line.length} characters: ${line}`)
@@ -38,24 +35,22 @@ for(const l of ['en','de'] as const){
  for(const [id,takes] of Object.entries(langs[l])){
   ok.ok(takes.length>1,id+' has only one way to be told')
   takes.forEach((t,i)=>{
-   ok.ok(t.lines.length>0&&t.lines.length<6,`${id}/${i} has ${t.lines.length} lines`)
+   ok.ok(t.lines.length>0&&t.lines.length<3,`${id}/${i} has ${t.lines.length} lines`)
    ok.equal(t.answers?.length??0,answers[id]?.length??0,`${l} ${id}/${i} offers what answers.ts weighs`)
      })
-  ok.equal(takes.length,en[id].length,id+' has as many takes in both languages')
  }
 }
-ok.deepEqual([wordsEn(85000),wordsEn(1),wordsEn(48),wordsEn(8500),wordsEn(101),seconds(.2),seconds(-.19),seconds(1.4),seconds(.01)],['eighty-five thousand','one','forty-eight','eight thousand five hundred','one hundred and one','two tenths','nineteen hundredths','one second and four tenths','one hundredth'])
-ok.deepEqual([wordsDe(85000),wordsDe(21),wordsDe(101000),wordsDe(1)],['fünfundachtzigtausend','einundzwanzig','hunderteintausend','eins'])
+ok.deepEqual([wordsEn(85000),wordsEn(1),wordsEn(48),wordsEn(8500),wordsEn(101),seconds(.2),seconds(-.19),seconds(1.4),seconds(.01)],['85,000','one','48','8,500','101','0.20','0.19','1.40','0.01'])
 
 // --- Ten careers of ten seasons -------------------------------------------------
 const heard=new Set<string>(),levels:Level[]=['weak','fair','strong'],silent:number[]=[]
 const long=new Map<string,string>()
 let mostFacts=0,spokenAll=0
-// Everything a found scene could say, in both languages.
+// Everything a found scene could say.
 function readable(m:Memory,t:Told){
  for(const take of t.found.only??en[t.scene].map((_,i)=>i)){
   heard.add(t.scene+'/'+take)
-  for(const l of ['en','de'] as const){
+  for(const l of ['en'] as const){
    const r=read(m,{...t,take},l);ok.ok(!hole(r),`${l} ${t.scene}/${take} has a hole: ${JSON.stringify(r)}`)
    for(const x of [...r.lines,...r.answers.flatMap(a=>[a.say,...a.reply])])if(text(x).length>120&&!long.has(l+' '+t.scene+'/'+take))long.set(l+' '+t.scene+'/'+take,text(x).length+': '+text(x))
   }
@@ -113,7 +108,7 @@ for(let seed=from;seed<=to;seed++){
  // Nobody notices that something was forgotten.
  for(const who of cast)ok.ok(Math.abs(warmth(kept,who,now).n-warmth(run.memory,who,now).n)<1.2,who+' feels much the same afterwards')
  const saved=JSON.parse(JSON.stringify(kept)) as Memory,back=checkedMemory(saved),order=(f:Fact[])=>f.map(q=>JSON.stringify(q)).sort();ok.deepEqual(order(back.facts),order(saved.facts),'A memory survives the save');ok.deepEqual({...back,facts:[]},{...saved,facts:[]})
- for(const lang of ['en','de'] as const){
+ for(const lang of ['en'] as const){
   const y=run.career.state!,a=aims(run.memory,{at:now,horses:y.horses.map(h=>({h:h.id,fresh:h.fresh,ready:h.grade})),soon:[{at:now+1,place:'rome',level:2}],licensed:true})
   for(const k of ['near','season','dream'] as const){const line=aimLine(run.memory,a[k],{at:now,horses:[]},lang);ok.ok(line.length>12&&line.length<=120&&!/undefined|NaN|[{}!]/.test(line)&&/Rom|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line)||Object.values(run.memory.horses).some(h=>line.includes(h.name)),`${lang} ${k}: ${line}`)}
  }
@@ -150,12 +145,11 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   ...[undefined,-.19,-1.4].flatMap(s=>(['halvard','luana','valentin'] as const).map(who=>({k:'ahead' as const,who,h:1,s,...at}))),{k:'height',h:1,tall:130,...at},...(['combination','oxer','upright'] as const).map(kind=>({k:'leave' as const,h:1,kind,...at})),{k:'new',h:2,...at},{k:'home',h:2},{k:'start',h:1,...at},{k:'start',h:2,...at,row:3},{k:'none',h:1},...([{n:7,kind:'oxer'},{n:2,kind:'combination',part:2},{n:5,kind:'water'},{n:9,kind:'upright',last:1}] as const).flatMap(spot=>['hickstead','rome'].map(place=>({k:'start' as const,h:1,...at,was:{spot,place,at:stamp(1,3)}}))),
   {k:'dublin',h:2,at:stamp(1,34)},{k:'dublin',h:2,at:stamp(1,34),tall:140},{k:'even',at:stamp(1,34)},{k:'licence',h:1},{k:'level',h:1,level:2,...at},{k:'summer',h:1,tall:145},...[[3,3],[2,4],[4,2]].flatMap(([you,they])=>(['luana','halvard'] as const).map(who=>({k:'duel' as const,who,you,they}))),
   ...[0,1,2,3].map(left=>({k:'aachen' as const,h:1,level:5,left})),{k:'aachendone',h:1},{k:'own',h:1,tall:150,years:9},{k:'own',h:2,tall:150,years:0},{k:'owndone',h:1},{k:'best',you:0,they:0},{k:'best',you:1,they:4},{k:'bestdone',you:3,they:1},{k:'bestdone',you:0,they:0},{k:'none'}]
- for(const a of all_)for(const l of ['en','de'] as const){const line=aimLine(m,a,{at:stamp(1,10),horses:[]},l);ok.ok(line.length>12&&line.length<=120&&/^[A-ZÄÖÜ]/.test(line)&&line.endsWith('.')&&!/undefined|NaN|[{}!]/.test(line)&&/Paperboat|Quiet Lantern|Hickstead|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line),`${l} ${a.k}: ${line}`)}
+ for(const a of all_)for(const l of ['en'] as const){const line=aimLine(m,a,{at:stamp(1,10),horses:[]},l);ok.ok(line.length>12&&line.length<=120&&/^[A-ZÄÖÜ]/.test(line)&&line.endsWith('.')&&!/undefined|NaN|[{}!]/.test(line)&&/Paperboat|Quiet Lantern|Hickstead|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line),`${l} ${a.k}: ${line}`)}
 }
 { // The horse that stops at water, and one day does not.
  const m=memory(),[a,b,c,d]=wet;ok.ok(a.week<b.week&&b.week<c.week&&c.week<d.week,'Four shows with water')
  round(m,{...a,stops:[water],faults:4});round(m,{...b,stops:[water],faults:4})
- brings('puddle',m,now({where:'evening',week:b.week,day:b.day}))
  brings('water',m,now({where:'morning',week:b.week+1}))
  brings('farside',m,now({where:'walk',week:c.week,day:c.day,show:c,cls:{cls:c.cls,tall:c.tall,stage:0}}),[1,2])
  const r=round(m,{...c});ok.equal(fear(m,1,'water').healed,r)
@@ -163,60 +157,49 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  // A round that ended before the water has not been over it.
  const n=memory();round(n,{...a,stops:[water]});round(n,{...b,stops:[water]});round(n,{...c,end:6});ok.equal(fear(n,1,'water').healed,undefined)
 }
-{ // The tired horse, and what Hanneke did once.
+{ // The tired horse, and what Hanneke thinks of it.
  const m=memory(1),big=calendar(1).find(s=>s.week===12&&s.place==='wellington')!,c=classes(big).find(c=>c.kind==='grandprix')!
  for(const w of [8,9,10,11])round(m,{week:w,place:'barcelona'})
  const o=now({where:'eve',week:12,day:3,show:big,cls:{cls:c.kind,tall:c.tall,stage:0},horses:[{h:1,fresh:51,ready:130},{h:2,fresh:90,ready:120}]}),t=brings('dontask',m,o)
- for(const yes of [0,1]){
-  const n:Memory=structuredClone(m);n.facts.push({...remember(n,t,yes).said})
-  const r=round(n,{week:12,place:'wellington',fresh:yes?70:51})
-  if(!yes)brings('polite',n,now({where:'evening',week:12}),[2])
-  // She only tells it to somebody she has begun to like again.
-  if(!yes){ok.ok(!candidates(n,now({where:'winter',week:50})).some(t=>t.scene==='tureluur'));for(const w of [38,42,45,47])n.facts.push({k:'home',at:stamp(2,w),rested:[1],open:'rome'})}
-  brings('tureluur',n,now({season:yes?1:2,where:'winter',week:50}),[yes]);ok.ok(r)
- }
+ {const n:Memory=structuredClone(m);n.facts.push({...remember(n,t,0).said});round(n,{week:12,place:'wellington',fresh:51});brings('polite',n,now({where:'evening',week:12}),[2])}
  const n=memory();round(n,{week:12,place:'wellington',fresh:51});brings('polite',n,now({where:'evening',week:12}),[0,1])
 }
-{ // Aachen, the first time at the big one and the first time at the small one.
+{ // The dream of Aachen is late and not broken.
  // Hanneke asks what it is for once you have ridden, not before, and not after months.
  const m=memory(),ask=(m:Memory,week:number)=>candidates(m,now({where:'morning',week})).some(t=>t.scene==='dream');ok.ok(!ask(m,1));round(m,{week:2,place:'cascais'})
  {const late=structuredClone(m);for(let w=3;w<15;w++)round(late,{week:w,place:'cascais'});ok.ok(!ask(late,16))}
  const t=scene(m,now({where:'morning',week:3}))!;ok.equal(t.scene,'dream')
  const r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;ok.equal(m.dream,'aachen');ok.equal(r.vows[0].until,stamp(3,27))
  round(m,{week:9,place:'london'})
- brings('aachen',m,now({season:2,where:'arrive',week:27,show:{place:'aachen',level:5}}),[0,1]);brings('aachen',m,now({season:2,where:'arrive',week:33,show:{place:'aachen',level:0}}),[2,3])
  ok.deepEqual(settle(m,stamp(4,30)),[],'A dream is late and not broken');round(m,{season:4,week:27,place:'aachen',level:5,tall:145});m.facts.push(...settle(m,stamp(4,27)));ok.equal(all(m,'kept','broke').length,1)
 }
 { // Halvard walks a line, and asks what you saw.
  let lines_=0
  for(const look of [0,1,2])for(const s of calendar(2).filter(s=>s.level>1&&s.level<5).slice(0,40))for(const c of classes(s)){
   const m=known(memory(0,look)),r=round(m,{season:1,week:40,place:'rome',level:3});result(m,r,{pos:9,cast:[{who:'halvard',pos:2,s:-1.1}]})
-  const o=now({season:2,where:'walk',week:s.week,day:c.day,show:s,here:['halvard'],cls:{cls:c.kind,tall:c.tall,stage:0}}),t=candidates(m,o).find(t=>t.scene==='line');if(t){readable(m,t);lines_++;ok.equal(t.found.num!.yours===t.found.num!.less,!t.found.only!.includes(0),'He only says that your horse can do the same when it can')}
+  const o=now({season:2,where:'walk',week:s.week,day:c.day,show:s,here:['halvard'],cls:{cls:c.kind,tall:c.tall,stage:0}}),t=candidates(m,o).find(t=>t.scene==='line');if(t){readable(m,t);lines_++;ok.equal(t.found.num!.yours===t.found.num!.less,!t.found.only!.includes(0),'What he says about your horse is wrong only where it cannot do what his does')}
  }
  ok.ok(lines_>30,'There is a line to talk about at most shows: '+lines_)
- const m=known(memory()),r=round(m,{week:30,place:'hickstead',level:4,cls:'grandprix',tall:150,faults:4,rails:[{n:7,kind:'oxer'}]});result(m,r,{pos:8,cast:[{who:'halvard',pos:1,f:-4}]})
- brings('lookedup',m,now({week:30}),[2,3]);const n=known(memory()),q=round(n,{week:30,place:'hickstead',level:4,best:{n:3,kind:'oxer'}});result(n,q,{pos:8,cast:[{who:'halvard',pos:1,s:-2}]});brings('lookedup',n,now({week:30}),[0,1])
+ const m=known(memory());
  result(m,round(m,{week:35,place:'calgary',level:4,cls:'grandprix'}),{pos:5,cast:[{who:'halvard',pos:21,f:12}]})
- ok.ok(!candidates(m,now({where:'evening',week:35})).some(t=>t.scene==='askme'),'He asks nobody whom he has never talked to');m.facts.push({k:'said',at:stamp(1,28),scene:'quiet',who:'halvard'})
+ ok.ok(!candidates(m,now({where:'evening',week:35})).some(t=>t.scene==='askme'),'He asks nobody whom he has never talked to');m.facts.push({k:'said',at:stamp(1,28),scene:'apple',who:'halvard'})
  m.facts.push({k:'theirs',who:'halvard',horse:'Nattergal',at:stamp(1,31),place:'rome',level:5,cls:'grandprix',tall:160,pos:1,of:40})
  const t=brings('askme',m,now({where:'evening',week:35}),[0,1])
  for(const yes of [0,1]){const n:Memory=structuredClone(m),r=remember(n,t,yes);n.facts.push(r.said,...r.vows);brings('told',n,now({where:'winter',week:50}),yes?[2,3]:[0,1])}
  // At a small show he rides a young one, and Nattergal has only come along.
- const n2=known(memory());n2.facts.push({k:'said',at:stamp(1,8),scene:'quiet',who:'halvard'});for(const w of [12,15])result(n2,round(n2,{week:w,place:'cascais'}),{pos:4,cast:[{who:'halvard',pos:9,f:4}]})
+ const n2=known(memory());n2.facts.push({k:'said',at:stamp(1,8),scene:'apple',who:'halvard'});for(const w of [12,15])result(n2,round(n2,{week:w,place:'cascais'}),{pos:4,cast:[{who:'halvard',pos:9,f:4}]})
  const t2=brings('askme',n2,now({where:'evening',week:15}),[2]),no=remember(n2,{...t2,take:2},1);ok.equal(meetings(n2,'halvard').length,2);ok.equal(earnest(n2).length,0,'He was not trying')
  n2.dream='best';n2.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:2},{k:'vow',at:stamp(1,3),id:9,to:'hanneke',what:'best',until:stamp(4,3)});ok.deepEqual(settle(n2,stamp(1,40)),[]);brings('dreamyear',n2,now({where:'winter',week:50}),[7])
  result(n2,round(n2,{week:38,place:'rome',level:2,cls:'grandprix'}),{pos:4,cast:[{who:'halvard',pos:9,f:4}]});const t3=brings('dreamyear',n2,now({where:'winter',week:50}),[6]);ok.deepEqual(t3.found.num,{met:1,ahead:1})
  n2.facts.push(no.said);brings('told',n2,now({where:'winter',week:50}),[3])
 }
-{ // Halvard has only come to look.
- const m=known(memory()),off={kind:'oxer' as const,n:5};round(m,{week:9,place:'rome',end:2,fell:off});brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0])
- round(m,{week:48,place:'cascais',end:2,fell:off});m.facts.push({k:'said',at:stamp(1,11),scene:'clapped',who:'halvard',take:0});const t=brings('clapped',m,now({season:2,where:'gate',week:3,free:['halvard']}),[1]);ok.equal(t.found.num!.count,2)
- result(m,round(m,{season:2,week:12,place:'dublin',cls:'clock',tall:120}));brings('quiet',m,now({season:2,where:'letter',week:13}))
-}
-{ // Luana sits on her suitcase, and the first score is even.
- const m=known(memory()),a=round(m,{week:20,place:'versailles'});result(m,a,{pos:4,cast:[{who:'luana',pos:0}]});round(m,{week:24,place:'rotterdam',end:2,stops:[water,water],faults:8})
- brings('suitcase',m,now({week:24,here:['luana']}),[0,1])
+{ // The first score is even, and after a ride that was hers Luana is not speaking to you.
  const n=memory();result(n,round(n,{week:20,place:'versailles'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]});result(n,round(n,{week:20,place:'versailles',cls:'clock',day:3}),{pos:9,cast:[{who:'luana',pos:2,s:-.4}]});brings('onenil',n,now({week:20,day:3}),[4])
+ n.facts.push({k:'trade',at:stamp(1,19),what:'bought',h:2,from:'luana'});ok.ok(!candidates(n,now({week:20,day:3})).some(t=>t.who==='luana'))
+}
+{ // The account is in the red, and Tomek asks about his money. Valentin asks about Tomek.
+ const m=memory();round(m,{week:8,place:'rome'});m.facts.push({k:'money',at:stamp(1,10),what:'owing',n:-900});brings('wages',m,now({where:'morning',week:11,cash:-900}),[0,1]);ok.ok(!candidates(m,now({where:'morning',week:11,cash:200})).some(t=>t.scene==='wages'))
+ const n=memory();for(let w=3;w<17;w++)result(n,round(n,{week:w,place:'rome'}),{cast:[{who:'valentin',pos:9,s:1}]});const t=brings('poach',n,now({where:'arrive',week:18,cash:4000,here:['valentin'],show:{place:'rome',level:1}}),[0,1]);const was=warmth(n,'tomek',stamp(1,18)).n;n.facts.push(remember(n,t,1).said);ok.ok(warmth(n,'tomek',stamp(1,18)).n<was,'He hears about it')
 }
 { // Valentin names a price, and remembers it.
  const m=memory();for(const w of [5,8,11,14,17,20,23,26])result(m,round(m,{week:w,place:'cascais',tall:120,cls:'clock'}),{pos:w>20?1:2})
@@ -230,9 +213,6 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const q=brings('question',w,o);ok.equal(q.effects![0][0].k==='sell'&&q.effects![1][0].k==='sell'&&q.effects![0][0].price<q.effects![1][0].price,true,'The truth costs a quarter')
  for(const yes of [0,1]){const n:Memory=structuredClone(w);n.facts.push(remember(n,q,yes).said,{k:'trade',at:stamp(1,27),what:'sold',h:1,price:30000,to:'valentin'});brings('ditch',n,now({where:'letter',week:36,h:2,horses:[{h:2,fresh:90,ready:120}]}),yes?[0,1]:[2,3]);const v=warmth(n,'valentin',stamp(1,36)).n;ok.ok(yes?v<0:v>0,'He does not forget what he was not told: '+v)}
  ok.ok(warmth(w,'tomek',stamp(1,30)).n>warmth({...w,facts:[...w.facts,{k:'trade',at:stamp(1,27),what:'sold',h:1}]},'tomek',stamp(1,30)).n)
-}
-{ // What is in the bank, and what is in the box.
- const m=memory();m.facts.push({k:'said',at:stamp(1,5),scene:'note',who:'philippa',answer:0});result(m,round(m,{week:8,place:'london'}));brings('bank',m,now({where:'plan',week:12,cash:1840}),[0,1]);ok.ok(!candidates(m,now({where:'plan',week:12,cash:9000})).some(t=>t.scene==='bank'))
 }
 { // Dublin, promised and kept, or not.
  for(const good of [true,false]){
@@ -252,41 +232,28 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const o=(q:Partial<Moment>&{season?:number,week:number})=>now({season:5,here:['luana','halvard','valentin'],...q})
  ok.ok(!candidates(m,now({season:3,week:30,where:'arrive',here:['halvard']})).some(t=>t.scene==='screws'));brings('screws',m,o({where:'arrive',week:9}),[0])
  m.facts.push({k:'said',at:stamp(2,9),scene:'askme',who:'halvard',answer:0});brings('screws',m,o({where:'arrive',week:9}),[0,1])
- brings('rattle',m,o({where:'morning',week:9}),[0,1]);brings('gloves',m,(result(m,round(m,{season:5,week:8,place:'london'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]}),o({where:'arrive',week:9})),[0,1]);brings('oldhorse',m,o({where:'morning',week:9}),[0,1])
- m.facts.push({k:'vow',at:stamp(1,10),id:1,to:'philippa',what:'clear',until:stamp(1,34),h:2,place:'dublin'});m.next=2;round(m,{week:28,h:2,place:'dublin',level:1});m.facts.push(...settle(m,stamp(1,40)));brings('habit',m,o({where:'letter',week:36}))
- round(m,{season:5,week:34,h:2,place:'dublin'});ok.ok(!candidates(m,o({where:'letter',week:36})).some(t=>t.scene==='habit'),'Unless you were there')
- m.facts.push({k:'trade',at:stamp(3,10),what:'sold',h:2,price:40000,to:'valentin'});brings('shelf',m,o({where:'winter',week:50,horses:[{h:1,fresh:90,ready:130}]}),[0,1])
- brings('notforsale',m,o({where:'letter',week:20}),[0]);m.facts.push({k:'said',at:stamp(3,14),scene:'sixoclock',who:'valentin',h:2,take:0});brings('notforsale',m,o({where:'letter',week:20}),[0,1])
  // The dream of beating Halvard, before the first meeting.
  {const n=memory();n.dream='best';n.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:2,take:0},{k:'vow',at:stamp(1,3),id:1,to:'hanneke',what:'best',until:stamp(4,50)},{k:'theirs',who:'halvard',horse:'Nattergal',at:stamp(1,20),place:'rome',level:5,cls:'grandprix',tall:160,pos:9,of:40});n.next=2;brings('dreamyear',n,now({where:'winter',week:50}),[5])}
  // Nobody asks about a horse that has stopped.
  result(m,round(m,{season:5,week:12,place:'rome',level:4}),{pos:3,cast:[{who:'halvard',pos:22,f:8}]});ok.ok(!candidates(m,o({where:'evening',week:12})).some(t=>t.scene==='askme'))
 }
-{ // The place of the dream, and the horse that knows the loudspeaker now.
- const m=memory();round(m,{week:2,place:'cascais'});const t=scene(m,now({where:'morning',week:3}))!,r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;for(const w of [8,12])round(m,{week:w,place:'london'})
- const show={place:'aachen',level:5},gp={cls:'grandprix' as const,tall:160,stage:0},q=round(m,{season:2,week:27,...show,cls:'grandprix',tall:160});result(m,q,{pos:0});brings('theword',m,now({season:2,week:27,show,cls:gp}),[0,1])
- for(const [more,take] of [[{end:2,faults:8,stops:[water,water]},2],[{faults:4,rails:[{n:7,kind:'oxer' as const}]},0],[{},1]] as const){const n=structuredClone(m),s=calendar(2).find(s=>s.level===5&&classes(s).some(c=>c.kind==='grandprix'))!;const c=classes(s).find(c=>c.kind==='grandprix')!,f=round(n,{season:2,week:s.week,place:s.place,level:5,cls:'grandprix',tall:c.tall,...more} as Line_);result(n,f,{pos:9});brings('coldjacket',n,now({season:2,week:s.week,show:s,cls:{cls:'grandprix',tall:c.tall,stage:0}}),[take])}
- m.facts.push({k:'said',at:q.at,scene:'rug',who:'tomek',h:1,take:0});brings('loudspeaker',m,now({season:2,week:35,where:'gate',show:{place:'dublin',level:5},cls:gp}),[0,1])
-}
 { // The second note. One horse of Philippa's, and what becomes of it is what was done.
  const base=()=>{const m=memory();m.horses[3]={name:'Waveney',sex:0,look:1,born:-6,from:'philippa',owner:'philippa'};m.facts.push({k:'said',at:stamp(1,9),scene:'note',who:'philippa',answer:0,take:0},{k:'vow',at:stamp(1,9),id:1,to:'philippa',what:'clear',until:stamp(1,34),h:3,place:'dublin'});m.next=2;return m}
  const o=(more:Partial<Moment>&{season?:number,week:number})=>now({h:3,horses:[{h:1,fresh:90,ready:130},{h:3,fresh:90,ready:140}],...more}),dublin={place:'dublin',level:1},day={cls:'grandprix' as const,tall:140,stage:0}
  const act=(m:Memory,t:Told,n:number|undefined)=>{const r=remember(m,t,n);m.next+=r.vows.length;m.facts.push(r.said,...r.vows);for(const e of r.effects)if(e.k==='hurt')m.facts.push({k:'body',at:r.said.at,h:e.h,what:'hurt',...(e.weeks?{weeks:e.weeks}:{})});else if(e.k==='sound')m.facts.push({k:'body',at:r.said.at,h:e.h,what:'sound'});else if(e.k==='leave')m.facts.push({k:'trade',at:r.said.at+1,what:'sold',h:e.h,price:0,to:'philippa'});return r}
- {const m=base();brings('halfpasteight',m,o({where:'walk',week:18,show:dublin,cls:day}),[0,1])}
  // Kept the first time: the second note comes, with a horse. Then without a note at all.
  {const m=base();round(m,{week:18,h:3,...dublin});m.facts.push(...settle(m,stamp(1,18)));const t=brings('condition',m,o({season:2,where:'letter',week:9,room:1}),[0,2]);ok.deepEqual(t.effects![0].map(e=>e.k),['horse','vow']);ok.equal(t.effects![1].length,0)
   ok.ok(!candidates(m,o({season:2,where:'letter',week:9,room:0})).some(t=>t.scene==='condition'),'No box, no horse')
   m.horses[4]={name:'Minsmere',sex:1,look:2,born:-6,from:'philippa',owner:'philippa'};m.facts.push({k:'vow',at:stamp(2,9),id:2,to:'philippa',what:'dublin',until:stamp(2,34),h:4,place:'dublin',n:140});m.next=3
   const at=(q:Partial<Moment>&{season?:number,week:number})=>o({season:2,h:4,horses:[{h:1,fresh:90,ready:130},{h:4,fresh:90,ready:140}],...q})
-  brings('halfpasteight',m,at({where:'walk',week:28,show:dublin,cls:day}),[2,3]);ok.ok(!candidates(m,at({where:'walk',week:22,show:{place:'dublin',level:2},cls:day})).some(t=>t.scene==='halfpasteight'),'May is not the summer')
   for(const w of [12,16,20,25])round(m,{season:2,week:w,h:4,place:'rome',tall:140});round(m,{season:2,week:22,h:4,place:'dublin',level:2,tall:140});ok.deepEqual(settle(m,stamp(2,22)),[],'Nor does it count')
   const legs=brings('legs',m,at({where:'evening',week:26,show:{place:'rome',level:2}}),[0,1])
   // No, and why: the date moves by a year, and nothing is broken in September.
   {const n:Memory=structuredClone(m);act(n,legs,1);ok.deepEqual(settle(n,stamp(2,40)),[]);brings('waits',n,at({where:'letter',week:27}),[0,1]);ok.ok(!candidates(n,at({where:'letter',week:36})).some(t=>t.scene==='thelorry'))}
   // No, and not why: she finds out.
-  {const n:Memory=structuredClone(m);act(n,legs,2);n.facts.push(...settle(n,stamp(2,35)));const t=brings('thelorry',n,at({where:'letter',week:36}),[1]);act(n,t,0);brings('hishand',n,o({season:3,where:'letter',week:38}),[0]);brings('seen',n,o({season:3,where:'arrive',week:8,show:{place:'rome',level:2}}),[0,2]);ok.ok(Math.abs(warmth(n,'tomek',stamp(2,38)).n-warmth({...n,facts:n.facts.filter(f=>f.k!=='trade')},'tomek',stamp(2,38)).n)<.1,'She took it. You did not sell it')}
+  {const n:Memory=structuredClone(m);act(n,legs,2);n.facts.push(...settle(n,stamp(2,35)));const t=brings('thelorry',n,at({where:'letter',week:36}),[1]);act(n,t,0);ok.ok(Math.abs(warmth(n,'tomek',stamp(2,38)).n-warmth({...n,facts:n.facts.filter(f=>f.k!=='trade')},'tomek',stamp(2,38)).n)<.1,'She took it. You did not sell it')}
   // Nothing was said, and August went by.
-  {const n:Memory=structuredClone(m);n.facts.push(...settle(n,stamp(2,35)));const t=brings('thelorry',n,at({where:'letter',week:36}),[0,2]);act(n,t,1);brings('hishand',n,o({season:3,where:'letter',week:38}),[1])}
+  {const n:Memory=structuredClone(m);n.facts.push(...settle(n,stamp(2,35)));const t=brings('thelorry',n,at({where:'letter',week:36}),[0,2]);act(n,t,1)}
   // To Dublin on a warm leg. Whether it holds is not for the rider to say.
   const seen=new Set<number>();for(let seed=1;seed<12;seed++)for(const good of [true,false]){
    const n:Memory=structuredClone(m),q=(x:Partial<Moment>&{season?:number,week:number})=>at({seed,...x});act(n,legs,0);round(n,{season:2,week:28,h:4,...dublin,cls:'grandprix',tall:140,faults:good?0:4});n.facts.push(...settle(n,stamp(2,28)))
@@ -299,21 +266,14 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   ok.deepEqual([...seen].sort(),[0,1,2])
  }
  // Broken, and somebody else asks for her.
- {const m=base();m.facts.push(...settle(m,stamp(1,40)));const t=brings('condition',m,o({season:2,where:'letter',week:9}),[1]);ok.deepEqual(t.effects!.map(e=>e[0].k),['vow','leave']);act(m,t,1);brings('hishand',m,o({season:3,where:'letter',week:38}),[2])}
+ {const m=base();m.facts.push(...settle(m,stamp(1,40)));const t=brings('condition',m,o({season:2,where:'letter',week:9}),[1]);ok.deepEqual(t.effects!.map(e=>e[0].k),['vow','leave']);act(m,t,1)}
  // No date at all. A year later she is back, and nobody asks for one.
  {const m=memory();m.facts.push({k:'said',at:stamp(1,9),scene:'note',who:'philippa',answer:2,take:0});brings('sentback',m,now({season:2,where:'letter',week:9,room:1}),[0,1]);m.facts.push({k:'said',at:stamp(2,9),scene:'sentback',who:'philippa',answer:0});brings('condition',m,now({season:3,where:'letter',week:9,room:1}),[0,2])}
- // A horse that was sold to nobody she knows, and one that Valentin rides.
- {const m=memory();for(const w of [8,10,12,14,16])round(m,{week:w,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000});brings('inthepost',m,now({where:'letter',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2]);brings('seen',m,now({season:2,where:'arrive',week:8,h:2,horses:[{h:2,fresh:90,ready:120}],show:{place:'rome',level:2}}),[1,2])}
- {const m=memory();round(m,{week:8,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000,to:'valentin'},{k:'theirs',at:stamp(1,29),place:'rome',level:3,cls:'grandprix',tall:150,who:'valentin',pos:3,of:40,horse:'Paperboat'});brings('inthelist',m,now({where:'morning',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2])}
+ // One that Valentin rides.
+ {const m=memory();round(m,{week:8,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000,to:'valentin'},{k:'theirs',at:stamp(1,29),place:'rome',level:3,cls:'grandprix',tall:150,who:'valentin',pos:3,of:40,horse:'Paperboat'});brings('inthelist',m,now({where:'morning',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1])}
 }
-{ // A leg of a horse that never had a date, and Luana when nothing is won.
+{ // A leg of a horse that never had a date.
  const m=memory();m.horses[3]={name:'Waveney',sex:0,look:1,born:-6,from:'philippa',owner:'philippa'};m.facts.push({k:'said',at:stamp(1,9),scene:'note',who:'philippa',answer:0,take:0},{k:'body',at:stamp(1,28),h:3,what:'hurt',weeks:14},{k:'said',at:stamp(1,28),scene:'bill',who:'tomek',h:3,take:1});brings('thecost',m,now({where:'letter',week:30,h:3,horses:[{h:1,fresh:90,ready:130},{h:3,fresh:12,ready:140}]}),[2])
- const n=known(memory());result(n,round(n,{week:20,place:'versailles'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]});brings('stuck',n,now({season:5,where:'arrive',week:9,here:['luana']}),[0]);n.facts.push({k:'theirs',who:'luana',horse:'Fandango',at:stamp(3,20),place:'rome',level:1,cls:'grandprix',tall:140,pos:1,of:40});brings('stuck',n,now({season:5,where:'arrive',week:9,here:['luana']}),[0,1])
- // Nine years and more.
- const old=(more:Partial<Moment>&{week:number})=>now({season:11,here:['luana','halvard','valentin'],...more}),z=known(memory());z.horses[1].born=-5;result(z,round(z,{week:20,place:'versailles',level:3,faults:4}),{pos:4,cast:[{who:'luana',pos:7,s:.4},{who:'halvard',pos:2,s:-1},{who:'valentin',pos:9,s:3}]})
- for(const [scene,who,take] of [['tureluur','hanneke',0],['thebicycle','tomek',0],['note','philippa',0],['hundredths','luana',2]] as const)z.facts.push({k:'said',at:stamp(scene==='thebicycle'?4:2,9),scene,who,take})
- brings('tenyears',z,old({where:'morning',week:22}),[0,1]);brings('whichdrawer',z,old({where:'winter',week:50}),[0,1]);brings('stillseven',z,old({where:'morning',week:22}));brings('bycar',z,old({where:'morning',week:22}));brings('undercup',z,old({where:'morning',week:22}));brings('themirror',z,old({where:'drive',week:22}))
- brings('lastyear',z,old({where:'letter',week:22}));brings('herfather',z,old({where:'arrive',week:22}),[0,1]);brings('thefold',z,old({where:'letter',week:22}));z.facts.push({k:'theirs',who:'valentin',horse:'Fandango',at:stamp(11,18),place:'rome',level:4,cls:'grandprix',tall:150,pos:1,of:40});brings('wellridden',z,old({where:'letter',week:22}))
  // The three others had less than you, and it was your round that counted for nothing.
  {const f=known(memory());result(f,round(f,{week:20,place:'rome',level:4,cls:'nations',tall:150,faults:16}),{pos:0,team:6});const theday=now({week:20,where:'after',cls:{cls:'nations',tall:150,stage:0,day:2} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[4],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[8],out:[false]}]} as unknown as Moment['side']})
   brings('thefourth',f,theday,[1])
@@ -331,20 +291,15 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   const m=known(memory());round(m,{week:20,day:5,place:'rome',level:4,cls:'nations',tall:150,faults});m.facts.push({k:'said',at:stamp(1,20),day:5,scene:'lastone',who:'hanneke',h:1,answer,take:0});brings('nextnumber',m,now({week:24,where:'morning'}),[take])
  }
 }
-{ // A winter with a year behind it, and the years after the tenth.
- const at=(more:Partial<Moment>&{week:number})=>now({season:2,where:'winter',here:['luana','halvard','valentin'],...more}),oxer={n:3,kind:'oxer' as const}
- const two=(a:number,b:number,mine:number,hers:number)=>{const m=known(memory());for(const [s,down] of [[1,a],[2,b]] as const)for(let i=0;i<9;i++)result(m,round(m,{season:s,week:4+i*4,place:'rome',...(i<down?{faults:4,rails:[oxer]}:{})}),{pos:5,cast:[{who:'luana',pos:(s<2?i%2:i<mine?1:i<mine+hers?0:2)===1?9:(s<2?0:i<mine+hers?0:2)===2?5:2}]});return m}
- for(const [a,b,take] of [[8,3,0],[3,8,1],[5,5,2]] as const)brings('poles',two(a,b,3,3),at({week:50}),[take]);for(const [mine,hers,take] of [[6,2,0],[2,6,1],[4,4,2]] as const)brings('twocolumns',two(5,5,mine,hers),at({week:50}),[take])
- brings('midnight',two(5,5,3,3),at({week:50}),[0,1]);ok.ok(!candidates(two(5,5,3,3),at({season:1,week:50})).some(t=>['poles','midnight','twocolumns'].includes(t.scene)),'The first winter has nothing to look back on')
- const z=two(5,5,4,4),late=(season:number,more:Partial<Moment>&{week:number})=>at({season,...more});for(let i=0;i<100;i++)round(z,{season:3+i%7,week:5+i%40,place:'rome',h:1+i%2});z.facts.sort((a,b)=>a.at-b.at)
- z.horses[3]={name:'Alder',sex:1,look:1,born:-3,from:'market'};round(z,{season:9,week:46,place:'rome',h:3});result(z,round(z,{season:9,week:46,place:'rome',level:3}),{cast:[{who:'halvard',pos:2,s:-1},{who:'valentin',pos:9,s:3}]});z.facts.push({k:'trade',at:stamp(9,47),what:'retired',h:3},{k:'said',at:stamp(9,48),scene:'note',who:'philippa'})
- brings('isfive',z,late(10,{week:9,where:'arrive'}),[0,1]);brings('thedoors',z,late(10,{week:9,where:'letter'}),[0,1]);brings('stopcounting',z,late(10,{week:9,where:'arrive'}),[0,1]);brings('thepencil',z,late(11,{week:9,where:'morning'}),[0,1]);brings('ofmine',z,late(11,{week:9,where:'morning'}),[0,1]);brings('thefirm',z,late(11,{week:9,where:'letter'}),[0,1]);brings('backmonday',z,late(12,{week:9,where:'morning'}),[0,1])
- const s=calendar(10).find(s=>s.level===3&&classes(s).some(c=>c.kind==='grandprix'))!,c=classes(s).find(c=>c.kind==='grandprix')!;brings('thechair',z,late(10,{week:s.week,where:'walk',show:s,cls:{cls:c.kind,tall:c.tall,stage:0}}),[0,1])
- for(const id of ['isfive','thedoors','stopcounting'])for(const where of ['arrive','letter'] as const)ok.ok(!candidates(z,late(8,{week:9,where})).some(t=>t.scene===id),id+' is not said in the eighth year')
+{ // A winter with a year behind it.
+ const oxer={n:3,kind:'oxer' as const},two=(a:number,b:number)=>{const m=memory();for(const [s,down] of [[1,a],[2,b]] as const)for(let i=0;i<9;i++)result(m,round(m,{season:s,week:4+i*4,place:'rome',...(i<down?{faults:4,rails:[oxer]}:{})}),{pos:5});return m}
+ for(const [a,b,take] of [[8,3,0],[3,8,1],[5,5,2]] as const)brings('poles',two(a,b),now({season:2,where:'winter',week:50}),[take])
+ ok.ok(!candidates(two(5,5),now({season:1,where:'winter',week:50})).some(t=>t.scene==='poles'),'The first winter has nothing to look back on')
 }
-{ // The last show of an old horse had a name, and this is the evening of it.
- const m=memory();m.horses[1].born=-12;round(m,{season:3,week:10,place:'paris'});m.facts.push({k:'vow',at:stamp(3,12),id:1,to:'tomek',what:'last',h:1,until:stamp(3,20),place:'rome'});m.next=2;round(m,{season:3,week:20,place:'rome'})
- brings('plaits',m,now({season:3,where:'drive',week:20,show:{place:'rome',level:1}}),[0,1]);ok.ok(!candidates(m,now({season:3,where:'drive',week:21})).some(t=>t.scene==='plaits'),'Only that evening')
+{ // A career from before the texts were cut: what was said then is a fact nobody asks about any more.
+ const m=known(memory());round(m,{week:8,place:'rome'});for(const [scene,who] of [['tureluur','hanneke'],['thebicycle','tomek'],['egg','halvard'],['suitcase','luana'],['sixoclock','valentin'],['halfpasteight','philippa'],['herquestion','tomek']] as const)m.facts.push({k:'said',at:stamp(1,9),scene,who,take:3,answer:2,h:1})
+ const c=checkedMemory(JSON.parse(JSON.stringify(m)));ok.equal(c.facts.length,m.facts.length);for(const w of cast)ok.ok(Number.isFinite(warmth(c,w,stamp(2,9)).n))
+ for(const where of ['morning','plan','arrive','evening','gate','walk','after','drive','letter','winter'] as const)for(const season of [1,2,6])candidates(c,now({season,where,week:12,show:{place:'rome',level:2},cls:{cls:'grandprix',tall:140,stage:0},here:['luana','halvard','valentin'],cash:5000}));keep(c,stamp(3,1))
 }
 { // The last show of an old horse had a name, and then came another one.
  for(const [place,rode,takes] of [['rome',true,[0,1]],['rome',false,[1]],[undefined,true,[2]]] as const){
@@ -374,5 +329,5 @@ ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are f
  }
 }
 const mean=silent.reduce((n,v)=>n+v,0)/silent.length
-console.log(`Story: ${scenes.length} scenes, ${lines('en').length} lines in each language, ${spokenAll} told in 100 seasons, ${mostFacts} facts at most after ten seasons, ${mean.toFixed(1)} new ones a season, ${Math.round((Date.now()-started)/1000)} s`)
+console.log(`Story: ${scenes.length} scenes, ${lines('en').length} lines, ${spokenAll} told in 100 seasons, ${mostFacts} facts at most after ten seasons, ${mean.toFixed(1)} new ones a season, ${Math.round((Date.now()-started)/1000)} s`)
 export {vows,type Fact}

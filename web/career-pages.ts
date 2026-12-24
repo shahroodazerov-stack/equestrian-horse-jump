@@ -394,10 +394,10 @@ export function careerPages(h:Host){
   panel(p.horse,`${p.cls} · ${at.city} · ${say(days[k.day])}`,prizePage(p),primary('c-back',onto())+btn('c-sheet'+(y.visit!.next-1),tr`Full result`,'secondary'),false,'',photo(s.place),'career giving')
   ui.querySelector('.cover')!.insertAdjacentHTML('beforeend',ribbon(p))
  }
- // What is read out, seen and said there. Which page it is stays with the class.
- function podiumWords(q:K.Verdict,time?:number):Pick<Prize,'call'|'seen'|'who'|'says'|'late'>{
+ // What is read out and said there. Which page it is stays with the class.
+ function podiumWords(q:K.Verdict,time?:number):Pick<Prize,'call'|'who'|'says'>{
   const y=state(),f=memory().facts.filter(f=>f.k==='result').at(-1),t=f&&podium(memory(),f,{at:f.at,seed:y.seed,names:id=>K.nameOf(y,id),nation:id=>id?K.teamOf(y,id):y.team,...(time?{time}:{})},y.heard??=[],language==='de'?'de':'en')
-  return t?{call:t.call,seen:t.see,...(t.who?{who:t.who}:{}),says:t.line?[t.line]:[],...(t.late?{late:t.late}:{})}:{call:q.place===1?tr`First: ${y.name}.`:tr`In ${ordinal(q.place)} place, ${y.name}.`,says:[]}
+  return t?{call:t.call,...(t.who?{who:t.who}:{}),says:t.line?[t.line]:[]}:{call:q.place===1?tr`First: ${y.name}.`:tr`In ${ordinal(q.place)} place, ${y.name}.`,says:[]}
  }
  // A Nations Cup is stood for by four, so there the place of the team counts.
  const stand=(q:K.Verdict)=>q.cls.kind==='nations'?q.team??0:q.place
