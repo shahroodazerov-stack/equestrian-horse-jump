@@ -4,7 +4,7 @@
 // near the picture stands whole while the built tree puts out its wood and then
 // one spray after the other, and only then dissolves leaf by leaf behind it.
 import * as T from 'three'
-import {breath,windShader} from './nature/wind'
+import {breath,grown,windShader} from './nature/wind'
 
 type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][],
  // Grown trees (tools/assets/plants/grow.py) know which way each spray grows. Their sheets serve a whole species.
@@ -48,6 +48,7 @@ const model=(name:string)=>{if(!models.has(name))models.set(name,read(name).catc
 export const rocked=windShader+`
  float rocking(float q,vec4 shape,float t,float gust){return q*q*(sin(t*(.9+.3*shape.z)+shape.z*9.)+.4*sin(t*2.3+shape.z*31.))*(.0030+.0072*gust)*shape.x;}
  vec3 leaning(float q,vec4 shape,float t,float gust){return vec3(breath.x,0.,breath.y)*q*q*shape.x*.017*gust*(1.+.22*sin(t*1.7+shape.z*17.));}
+ uniform vec4 grown;vec3 blown(float q,vec4 shape,vec2 at){return grown.x<.001?vec3(0.):vec3(breath.x,0.,breath.y)*pow(max(0.,q),1.5)*shape.x*grown.x*(.7+.6*shape.z)*smoothstep(grown.z,25.,at.y-grown.y);}
 `
 const stage=rocked+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
@@ -55,7 +56,7 @@ const stage=rocked+`
  float gust_=0.;
  vec3 turned(vec3 p){float c=cos(place.w),s=sin(place.w);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
  vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
-  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_);}
+  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_)+blown(q,shape,place.xz);}
  void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0;shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y;
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `
@@ -71,7 +72,11 @@ const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('ve
  #undef RE_Direct
  #define RE_Direct RE_Near
 `
-const shade='reflectedLight.indirectDiffuse*=min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_);'
+// The less of the sky a place sees, the more of its light has come through leaves or up from the ground. Without
+// this a stem in the shade takes the blue of the open sky and turns violet when the sun is low. A stem looks out
+// sideways into the wood and over the grass, so it counts a third of the sky that a leaf at its place would.
+export const filtered=(open:string)=>`mix(vec3(1.26,1.05,.60),vec3(1.),smoothstep(.10,.85,${open}))`
+const shade=`reflectedLight.indirectDiffuse*=min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_)*${filtered('g1.y')};`
 // White petals throw the light on, so that the inside of a cherry is never dark.
 const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 function timber(m:Model,u:Record<string,T.IUniform>){
@@ -89,7 +94,7 @@ function timber(m:Model,u:Record<string,T.IUniform>){
     vec2 e=vec2(max(1./512.,length(fwidth(bark_.xy))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);
     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);vec2 u1=dFdx(bark_.xy),u2=dFdy(bark_.xy);
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
-   .replace('#include <aomap_fragment>',shade)
+   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')))
  }
  mat.customProgramCacheKey=()=>'near wood '+m.tints.length;return mat
 }
@@ -126,7 +131,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
  type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>}
  const kinds:Kind[]=[];let asked=false,reach=0,room=0
  const build=(s:Near,m:Model)=>{
-  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
+  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
    const o=new T.Mesh(g,leafy?leaves(m,u,s.through,/^olive[23]/.test(s.name)):timber(m,u));o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)

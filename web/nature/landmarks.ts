@@ -5,15 +5,19 @@
 // solid stands between the flags, in the run-up or where a horse lands.
 import * as T from 'three'
 import {rand} from '../mesh'
-import {aside,inWater,waterAt} from '../../content/country'
+import {aside,waterAt} from '../../content/country'
 import type {Course,Gate} from '../../content/courses'
 import {sow,type Kind} from '../flora'
 import {cast,roster} from '../crowd'
-import {Kit,L,houseMaterial,type C} from '../wild-houses'
+import {Kit,L,type C} from '../wild-houses'
+import {crafted,solidOf,withSolid} from './crafted'
 import type {Relief} from '../wild-relief'
 import * as W from './wings'
 import {hang,type Banner} from './banners'
 import {breadth} from './ground-steps'
+import * as Q from './low-wings'
+import {greats} from './great-fences'
+import {ashore,bank,dry} from './ashore'
 
 // The flags stand .30 outside the judged width. Wings begin there.
 export const gap=.30
@@ -25,38 +29,84 @@ const grown=1.5
 const own:Record<string,readonly Idea[]>={
  // Burghley has 22 fences and as many ideas. They follow the names in content/country.ts.
  autumn:[['Cider press',W.vats([.40,.265,.135]),false,1.55,W.firScreen()],['Picnic',W.parasols(),false,1.5,W.yewScreen()],['Harvest wagons',W.haywagon(),false,1.45,W.firScreen()],['Apple store',W.barnOver(),true],['Apple baskets',W.baskets(),false,1.6,W.yewScreen(undefined,undefined,1.62)],['Yew gate',W.yewArch(),true],['Trout',W.trout([.085,.120,.075],[.80,.58,.34]),false,2.1,W.yewScreen(undefined,undefined,1.62)],['Woodshed',W.woodshed(),false,1.45,W.firScreen()],['Owls',W.owls(),false,1.6,W.firScreen()],['Lychgate',W.gableOver([.52,.44,.30],[.40,.27,.14]),true,1.18,W.yewScreen(undefined,undefined,1.45)],['Bee skeps',W.skeps(),false,1.7,W.yewScreen()],['Red squirrels',W.squirrels(),false,1.7,W.firScreen([.022,.042,.018],1.75)],['Stag gate',W.stagPiers(),false,1.85,W.yewScreen(undefined,undefined,.62)],['Battlements',W.turrets([.56,.46,.31]),false,1.7,W.yewScreen([.020,.044,.013],undefined,1.62)],['Urns',W.urns(),false,1.6,W.yewScreen()],['Wheelwright',W.wheels([.68,.60,.44],[.50,.045,.02]),false,1.95,W.yewScreen(undefined,undefined,1.62)],['Shepherd',W.hut([.50,.60,.52]),false,1.4,W.yewScreen()],['Swans',W.swans(),false,1.6],['Giant pumpkins',W.pumpkins(),false,1.5,W.paleScreen()],['Dovecotes',W.dovecotes(),false,1.6,W.yewScreen()],['Yew garden',W.topiary(),false,1.6,W.wallScreen()],['Garland arch',W.archOver(),true,1,W.yewScreen()]],
- alps:[['Ranch gate',W.ranchOver(),true],['Pine trunks',W.trunks([.19,.115,.070],[.70,.50,.29])],['Trout',W.trout([.16,.20,.17],[.66,.44,.33])],['Tipis',W.tipis()],['Hay wagon',W.haywagon([.36,.075,.035],[.62,.50,.16])],['Owls',W.owls([.45,.36,.25])],['Woodshed',W.woodshed([.16,.10,.065],[.66,.47,.27])],['Elk',W.stags([.50,.36,.20])],['Wagon wheels',W.wheels([.66,.46,.14],[.56,.12,.04])]],
+ alps:[['Ranch gate',W.ranchOver(),true],['Pine trunks',W.trunks([.19,.115,.070],[.70,.50,.29])],['Trout',W.trout([.16,.20,.17],[.66,.44,.33])],['Tipis',W.tipis()],['Hay wagon',W.haywagon([.36,.075,.035],[.62,.50,.16])],['Owls',W.owls(false,[.30,.20,.105],[.46,.37,.245])],['Woodshed',W.woodshed([.16,.10,.065],[.66,.47,.27])],['Elk',W.stags([.50,.36,.20])],['Wagon wheels',W.wheels([.66,.46,.14],[.56,.12,.04])]],
  jungle:[['Fruit boat',W.fruitBoat()],['Fruit baskets',W.baskets([[.72,.24,.02],[.74,.50,.04],[.30,.36,.05]])],['Thatched stall',W.huts()],['Great jars',W.jars([.56,.235,.105])],['Gate of palm thatch',W.gableOver([.42,.31,.15],[.40,.27,.14],L.thatch),true],['Parasols',W.parasols([.70,.50,.06],[.04,.22,.24])],['Pineapples',W.pineapples()],['White urns',W.urns([.68,.66,.60])],['Orchid trunks',W.orchids()],['Mango boat',W.fruitBoat([.46,.070,.025],[.68,.50,.10],[[[.62,.10,.02],[.70,.34,.03]],[[.20,.34,.03],[.52,.45,.05]],[[.72,.42,.03],[.66,.16,.02]]])]],
  // The bright things of the seaside twice over, each time in other paint, and never the same two in a row.
  shore:[['Lighthouse',W.lighthouse(),false,1.7],['Tan sails',W.sails(),false,1.6],['Beach huts',W.beachhuts(),false,1.6],['Net loft',W.barnOver([.36,.13,.06],[.06,.056,.052],[[.70,.20,.02],[.66,.64,.58]]),true],['Blue sails',W.sails([.06,.16,.30],[.50,.08,.03]),false,1.7],['Parasols',W.parasols([.68,.66,.60],[.05,.17,.33]),false,1.5],['Swans',W.swans(),false,1.7],['Brancaster casks',W.casks([.30,.25,.19]),false,1.6],['Striped tower',W.lighthouse(),false,1.8],['White sails',W.sails([.66,.64,.58],[.05,.14,.11]),false,1.7],['Blue huts',W.beachhuts([[.05,.19,.33],[.62,.12,.05],[.66,.42,.05],[.06,.24,.17]]),false,1.6],['Boathouse',W.gableOver([.26,.21,.13],[.30,.235,.165],L.thatch),true],['Tan luggers',W.sails([.46,.11,.035],[.028,.026,.025]),false,1.6],['Red parasols',W.parasols([.68,.66,.60],[.46,.035,.025]),false,1.5],['Anchors',W.anchors(),false,1.5],['Brick piers',W.piers([.43,.175,.095]),false,1.7]],
  blossom:[['Stone lanterns',W.lanterns()],['Sake barrels',W.casks([.60,.52,.38],[.64,.56,.42])],['Red parasols',W.parasols([.56,.05,.025],[.60,.075,.03])],['Farm gate',W.gableOver([.24,.20,.145],[.115,.080,.052],L.thatch),true],['Clipped pines',W.topiary([.045,.085,.028])],['Cranes',W.swans([.72,.71,.68])],['Blossom arch',W.archOver([.080,.130,.035],[[.72,.42,.50],[.74,.62,.64]],[.50,.045,.02]),true],['Tea jars',W.jars([.10,.17,.17])]],
  lavender:[['Aqueduct',W.archesOver([.50,.37,.235]),true],['Amphoras',W.jars()],['Wine vats',W.vats([.38,.21,.10],true)],['Cypress and stone',W.cones()],['Lemon baskets',W.baskets([[.74,.56,.05],[.72,.50,.03],[.40,.44,.06]])],['Garden urns',W.urns([.58,.45,.30])],['Wine cart',W.haywagon([.42,.10,.035],[.60,.42,.12],[.26,.20,.36])],['Gate piers',W.piers([.55,.42,.28],'urn')],['Parasols',W.parasols([.68,.62,.47],[.50,.30,.10])]],
- heather:[['Whisky casks',W.casks([.36,.205,.10])],['Castle gate',W.turrets([.34,.335,.32],[.05,.12,.34])],['Copper still',W.still()],['Stags',W.stags([.52,.40,.25])],['Lych roof',W.gableOver(slateC,[.38,.27,.16]),true],['Cairns',W.cairns()],['Salmon',W.trout([.12,.15,.17],[.60,.46,.40])],['Larch trunks',W.trunks([.20,.125,.080],[.68,.44,.25])],['Owls',W.owls()]],
+ heather:[['Whisky casks',W.casks([.36,.205,.10])],['Castle gate',W.turrets([.34,.335,.32],[.05,.12,.34])],['Copper still',W.still()],['Stags',W.stags([.52,.40,.25])],['Lych roof',W.gableOver(slateC,[.38,.27,.16]),true],['Cairns',W.cairns()],['Salmon',W.trout([.12,.15,.17],[.60,.46,.40])],['Larch trunks',W.trunks([.20,.125,.080],[.68,.44,.25])],['Owls',W.owls(false,[.255,.175,.105],[.42,.33,.215])]],
  bluegrass:[['Horseshoes',W.horseshoes()],['Bourbon barrels',W.casks([.42,.235,.11])],['White dovecotes',W.dovecotes()],['Hay wagon',W.haywagon([.42,.05,.03],[.68,.66,.60])],['Rose arch',W.archOver([.055,.115,.024],[[.56,.022,.03],[.60,.05,.07]]),true],['Horse barn',W.barnOver([.055,.085,.070],[.68,.66,.60],[[.50,.03,.02]],L.shingle),true],['Box garden',W.topiary([.040,.090,.024])],['Limestone piers',W.piers([.50,.46,.38])],['Wagon wheels',W.wheels([.68,.66,.60],[.05,.16,.10])]]
 }
-export const ideaOf=(c:Course,g:Gate):Idea|undefined=>{const l=own[c.land??''];return l&&g.k&&g.num>0?l[(g.num-1)%l.length]:undefined}
+// What stands left and right of each fence, as a course builder writes it on his list. One pair a fence.
+// I the idea in its full size, O the idea spans the fence, G the great one with its small answer g on the other side (where it can be seen past the rider), T a tree in the
+// place of a wing, R what runs away from the flag (a hedge, a wall, split rails), 1 to 4 something low, a point nothing.
+const list:Record<string,string>={
+ autumn:'I2 TI I. O. 3R O. Gg T. 4I R2 I. .I I3 RI 1. .I TI I. I. .R T. O.',
+ alps:'O. I1 T2 .I I. R3 T. Gg I. 1R I2 T. 3I I4 .T IR I. 4. T1 .I I. R2 3I I1',
+ jungle:'I1 .I R2 I3 O. TI gG T. I. 2I I. .R I1 3T R. I2 I. .3 I. TI I1 T. 1I R2 O.',
+ shore:'I1 .I R2 O. I. 3I Gg I. I1 I. R3 .R I2 .I I. I1',
+ blossom:'I1 .T I2 O. R. 3I gG I. TI I. R1 T. I2 .I 3R I. T1 I. 2I R. .I I3 O. T. I1',
+ lavender:'O. I1 TI .2 I. R3 Gg I. 1I T2 I. .I I. 3R I1 TI R. 2. .T I3 T. I. RI I2',
+ heather:'I1 .I T2 I3 O. I. Gg T. I2 R. I. 1I 3. TR .I I1 2I .T I3 R. I. TI O.',
+ bluegrass:'I1 .I T2 I. O. 3R Gg I. 1I T. I3 R. .I 2. O. I1 TI I. R2 3I .T I. O.'
+}
+export const pairOf=(c:Course,g:Gate)=>(list[c.land??'']??'').split(' ')[g.num-1]??'I.'
+const red_:C=[.50,.035,.02]
+// The low things of a land, 1 to 4, and what runs away from a fence there.
+const quiet:Record<string,{low:readonly W.Wing[],run:W.Wing,trees:readonly (readonly [string,number])[]}>={
+ autumn:{low:[Q.felled(),Q.barrow(),Q.trough(),Q.straws()],run:Q.hedgeRun([.40,.165,.045],{ball:[.030,.062,.018]}),trees:[['oak0',14.5],['maple1!',13],['beech0',15.5],['maple0',13.5]]},
+ alps:{low:[Q.cordwood(),Q.boulders(),Q.felled([.20,.17,.135]),Q.trough([.24,.16,.10],L.boards)],run:Q.snake(),trees:[['spruce0',15],['birch1+',11.5],['spruce3',12.5],['pine1',16]]},
+ jungle:{low:[Q.reeds([.075,.17,.035],[.52,.10,.05],[.045,.13,.028],2.0),Q.barrow([[.72,.30,.02],[.66,.20,.015],[.30,.36,.05]],[.50,.09,.03]),Q.upturned([.60,.34,.04])],run:Q.bamboo([.36,.27,.12],1.6),trees:[['palm3',12],['treefern0',5.5]]},
+ shore:{low:[Q.upturned(),Q.felled([.36,.335,.295],[.30,.28,.24],4.6),Q.reeds([.40,.36,.20],[.52,.46,.32],[.20,.25,.12],1.25)],run:Q.groyne(),trees:[['pine2',9.5]]},
+ blossom:{low:[Q.boulders([.24,.245,.23]),Q.clouds([.075,.11,.030]),Q.reeds([.10,.19,.06],[.20,.13,.42],[.075,.16,.045],1.1)],run:Q.bamboo(),trees:[['cherry0',9.2],['cherry1',9.6]]},
+ lavender:{low:[Q.furrows(),Q.barrow([[.74,.56,.05],[.72,.50,.03],[.40,.44,.06]],[.30,.20,.11]),Q.trough([.44,.36,.26])],run:Q.dyke([.40,.31,.21],L.rubble,7.6),trees:[['olive2',7.4],['cypress2',12.5],['stone2',13]]},
+ heather:{low:[Q.boulders([.25,.245,.235]),Q.cordwood([.18,.11,.07],[.58,.36,.20]),Q.reeds([.30,.24,.12],[.34,.24,.15],[.12,.14,.05],1.05)],run:Q.dyke(),trees:[['pine3',14],['pine4',12],['birch1',11]]},
+ bluegrass:{low:[Q.churns(),Q.straws(undefined,red_),Q.trough([.22,.15,.095],L.boards)],run:Q.paddock(),trees:[['oak0+',14.5],['maple1+',14],['maple3+',16]]}
+}
+export const greatOf=(c:Course,g:Gate)=>{const l=greats[c.land??''];return l&&l.num===g.num&&!g.alt&&g.part<2?l:undefined}
+export const ideaOf=(c:Course,g:Gate):Idea|undefined=>{const l=own[c.land??''],o=greats[c.land??''];return !(l&&g.k&&g.num>0)?undefined:o?.num===g.num?[o.name,()=>{}]:l[(g.num-1)%l.length]}
+// The four fences that fly banners: the first, the first water, the great one and the last. More would be a fairground.
+export const flies=(c:Course,g:Gate)=>g.num===1||g.num===c.fords?.[0]||g.num===greats[c.land??'']?.num||g.num===c.g.at(-1)!.num-1
+// The trees that stand where a wing would: as near to the ride as a crown may come. web/nature/park.ts plants them.
+export function wingTrees(r:Relief){
+ const {c}=r,out:{name:string,x:number,v:number,h:number}[]=[],kinds=quiet[c.land??'']?.trees;if(!kinds)return out
+ for(const g of c.g){
+  if(!g.k||g.num<1||g.alt||g.part>1||g===c.g.at(-1))continue
+  const pair=pairOf(c,g),q=rand(g.num*4127+9);for(const [k,side] of [[0,-1],[1,1]] as const){if(pair[k]!=='T')continue
+   const [name,h]=kinds[(g.num*3+Math.floor(q()*2))%kinds.length],z0=-1.5-2.6*q(),at=(x:number,z:number)=>[g.p[0]+side*x*g.d[1]-z*g.d[0],g.p[1]-side*x*g.d[0]-z*g.d[1]] as const
+   const spot=ashore(1,8.8+1.2*q(),z0,(x,z)=>{const [X,V]=at(x,z);return z<1.5&&r.near(X,V)>8.7&&dry(r,X,V,2)});if(!spot)continue
+   const [x,v]=at(...spot);out.push({name,x,v,h:h*(.92+.2*q())})}
+ }
+ return out
+}
 // Metres of flower colour that belong to each place: two for a fence, no more.
 type Dye=Parameters<typeof sow>[5]
 const beds:Record<string,readonly Dye[]>={alps:[['yellow','white'],['violet','white'],['white','yellow'],['violet','lilac']],jungle:[['orange','yellow'],['pink','white'],['rose','pink'],['red','yellow']],shore:[['white','white'],['pink','white'],['violet','white'],['white','yellow']],autumn:[['white','white'],['red','red'],['yellow','yellow'],['white','rose'],['orange','yellow']],blossom:[['pink','white'],['rose','pink'],['white','pink'],['pink','lilac']],lavender:[['violet','lilac'],['white','violet'],['violet','violet'],['red','pink']],heather:[['violet','lilac'],['white','lilac'],['violet','rose'],['yellow','white']],bluegrass:[['red','red'],['white','white'],['red','white'],['rose','red']]}
 
+// Where the judges sit, with chair, umbrella and table: read by tests/nature/dry.test.ts.
+export const desks:{x:number,v:number}[]=[]
 export function landmarks(root:T.Group,r:Relief,low:boolean){
+ desks.length=0
  const {c}=r,colours=beds[c.land!]??beds.autumn,banners:Banner[]=[];let skin:T.Material|undefined
  for(const g of c.g){
   // One landmark for a question. Its other elements and the longer way get a frame each, in the same mesh.
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1)||g.alt||g.part>1)continue
-  const [name,wing,over,size=over?1:grown,behind]=idea,S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,bank=breadth(c,g),beside=!slim&&rest.some(o=>o.alt&&o.part===g.part)
+  const [name,wing,over_,size=over_?1:grown,behind]=idea,pair=pairOf(c,g),great=greatOf(c,g),over=over_&&pair[0]==='O',S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,ledge=breadth(c,g),beside=!slim&&rest.some(o=>o.alt&&o.part===g.part)
   // Beside a narrow fence the ground stays open, or it would look like a gap in a wall: the horse sees the way past, and so does the rider.
   // Where the longer way runs beside it, the wing on that side stands beyond it and both ways lie between the wings.
-  const lane=slim&&rest.some(o=>o.alt),from=(side:number,screen=false)=>!slim?side>0&&beside?aside+4.1:Math.max(edge,bank&&bank+.5):side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
+  const lane=slim&&rest.some(o=>o.alt),from=(side:number,screen=false)=>!slim?side>0&&beside?aside+4.1:Math.max(edge,ledge&&ledge+.5):side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   // Things in the water stand on the water, not on its bed.
   const floor=(X:number,Z:number)=>Math.max(r.height(X,-Z),(waterAt(c,X,-Z)??-99)-.05)
+  let into=all
   const add=(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,{up=0,tip=0,size=1}={},edge_=edge)=>{
-   const o=new Kit();o.far=low;build(o);const a=Math.cos(spin),b=Math.sin(spin),e=Math.cos(tip),f=Math.sin(tip)
+   const o=new Kit(),all=into;o.far=low;build(o);const a=Math.cos(spin),b=Math.sin(spin),e=Math.cos(tip),f=Math.sin(tip)
    // Whatever leans in over the flag is moved out until it stands clear. Only what spans the fence starts between the flags.
    if(x>0){let near=9;for(let i=0;i<o.p.length;i+=3)near=Math.min(near,(o.p[i]*a+(o.p[i+1]*f+o.p[i+2]*e)*b)*size);x+=Math.max(0,.05-near-x)}
    const [X0,Z0]=world(side*(edge_+x),z),y=floor(X0,Z0)+up
-   for(let i=0;i<o.p.length;i+=3){
+   const own=solidOf(all)
+   for(let i=0;i<o.p.length;i+=3){own.push(o.p[i]*size,o.p[i+1]*size,o.p[i+2]*size)
     const turned=(px:number,py:number,pz:number):[number,number,number]=>{const Y=py*e-pz*f,Z=py*f+pz*e;return [side*(px*a+Z*b),Y,-px*b+Z*a]}
     const [u,v,w]=turned(o.p[i]*size,o.p[i+1]*size,o.p[i+2]*size),[nu,nv,nw]=turned(o.n[i],o.n[i+1],o.n[i+2])
     // A mirrored side turns its triangles round, so its normals point the other way as well.
@@ -64,11 +114,22 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    }
    for(const v of o.m)all.m.push(v);for(const v of o.c)all.c.push(v)
   }
+  const parts:T.Mesh[]=[]
   for(const side of [-1,1] as const){
-   const dye=colours[g.num%colours.length]
-   const site=(S:number,out=from(side)):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S},out),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(out+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));
-   // What stands behind a fence in the water keeps to the bank.
-   if(behind){const far=from(side,true),o=site(1,far);if(k0)o.put=(x,z,spin,build,more)=>{const free=[[0,0],[1.3,0],[-1.3,0],[0,1],[0,-1]].every(([a,b])=>{const [X,Z]=world(side*(far+x+a),z-g.l*.5+b);return !inWater(c,X,-Z)});if(free)add(side,x,z-g.l*.5,spin,build,more,far)};behind(o)}
+   const dye=colours[g.num%colours.length],what=over?'O':pair[side<0?0:1],set=quiet[c.land!],full=what==='I'||what==='O'
+   // A thing by itself is a little larger, stands a step before or behind the fence and has its own turn. What spans the fence stands square.
+   const lean=over||great?0:(q()-.35)*.34,shift=over||great?0:-1.1+1.9*q(),big=over||great?1:.98+.16*q()
+   // Flowers where somebody had time to plant them: none at one fence in three, a few clumps or a long run at the others.
+   let plants=over?3:great?0:full?[0,2,5][Math.floor(q()*3)]:0
+   const site=(S:number,out=from(side)):W.Site=>{const cl=Math.cos(lean),sl=Math.sin(lean),spot=(x:number,z:number)=>[x*cl+z*sl,z*cl-x*sl+shift] as const;return {side,low,q,put:(x,z,spin,build,more={})=>{const [a,b]=spot(x,z);add(side,a*S,b*S-g.l*.5,spin+lean,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S},out)},bed:(x,z,size,up=0,tall=1)=>{if(up<.1&&plants--<=0)return;const [a,b]=spot(x+(up<.1?.35*(q()-.5):0),z+(up<.1?.5*(q()-.5):0));x=a*S;z=b*S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(out+x),z-g.l*.5);if(up<.1&&!dry(r,X,-Z,.6))return;const e=size*(up<.1?.72+.5*q():.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}}}
+   if(great){const main=what==='G'
+    // Three sizes of detail. Farther than 150 metres only the outline is drawn, from 60 on the middle one.
+    for(const d of low?[0,1]:[0,1,2]){const k=new Kit();into=k;const own=rand(g.num*977+side),o={...site(1),q:own,low:d<1};(main?great.big:great.small)(o,d);const geo=withSolid(k),m=new T.Mesh(geo,skin??=crafted(.25));m.name=`Great ${g.num} · ${great.name}${main?'':', beside it'}${['',' · middle',' · near'][d]}`.replace(/^(Great [^·]*· [^·]*)$/,'$1 · afar');m.castShadow=m.receiveShadow=d>0;geo.computeBoundingSphere();m.userData.far=low?[260,70][d]:[main?430:220,main?150:90,main?58:36][d];parts.push(m);if(d)parts.at(-2)!.userData.instead=m}
+    into=all}
+   else if(full)wing(site(S*big));else if(what==='R')set.run(site(1.18));else if(what>='1'&&what<='4')set.low[(+what-1)%set.low.length](site(1.28))
+   // What stands behind an idea closes the picture on that side only, and only where the other side is open.
+   if(behind&&full&&!over&&'.1234'.includes(pair[side<0?1:0])&&g.num%2){const far=from(side,true),o=site(1,far);o.put=(x,z,spin,build,more)=>{const free=!k0||[[0,0],[1.3,0],[-1.3,0],[0,1],[0,-1]].every(([a,b])=>{const [X,Z]=world(side*(far+x+a),z-g.l*.5+b);return dry(r,X,-Z,.5)});if(free)add(side,x,z-g.l*.5,spin,build,more,far)};behind(o)}
+   if(!flies(c,g))continue
    // The mast: a peeled pole with a painted band, ten metres tall, and its long banner.
    const mx=slim?over?4.6:2.3:over?name==='Yew gate'?6.6:5.4:3.1+1.75*S,mz=over?2.4:3.1,tall=10.4,ink:C=side>0?[.27,.012,.016]:[.56,.55,.52],post=slim?edge:from(side),[X,Z]=world(side*(post+mx),mz),y=floor(X,Z)
    add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.93,tall-.10,0],.042,L.plain,[.40,.33,.22]);W.round_(k,1.95,tall-.10,0,.05,.05,.05,L.plain,[.55,.40,.12],6,4);if(!low)for(let i=0;i<5;i++)k.beam([.08+i*.44,tall-.07,0],[.08+i*.44,tall-.21,0],.030,L.plain,[.55,.40,.12])},{},post)
@@ -77,7 +138,7 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
   }
   for(const o of rest)frame(all,r,o,low)
   people(r,g,low,q,world,add)
-  const geo=all.geometry(),o=new T.Mesh(geo,skin??=houseMaterial(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
+  const geo=withSolid(all),o=new T.Mesh(geo,skin??=crafted(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o);for(const m of parts)root.add(m)
  }
  hang(root,c.land!,banners,low)
 }
@@ -100,11 +161,16 @@ function frame(all:Kit,r:Relief,g:Gate,low:boolean){
 // Who is there: a judge on a chair under an umbrella with a table for the
 // clipboard, a photographer beyond the landing, a couple with a rug on the grass.
 function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:number)=>readonly [number,number],add:(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,more?:{up?:number,tip?:number,size?:number})=>void){
- const {c}=r,side=g.num%2?1:-1,edge=g.w/2+gap,dry=(x:number,z:number)=>{const [X,Z]=world(x,z);return !inWater(c,X,-Z)&&r.near(X,-Z)>5.2}
+ const {c}=r,side=g.num%2?1:-1,edge=g.w/2+gap,from=roster.length,pair=pairOf(c,g)
+ // Room to stand: dry to the soles and a step and a half further, off the ride, and not among what has been built there.
+ const clear=(x:number,z:number,room=bank)=>{const [X,Z]=world(x,z);return r.near(X,-Z)>5.2&&(Math.abs(z)>4.4||Math.abs(x)>edge+(pair[x<0?0:1]==='G'?13:9))&&dry(r,X,-Z,room)}
+ const alone=(x:number,z:number,d:number)=>{const [X,Z]=world(x,z);return roster.slice(from).every(p=>Math.hypot(p.x-X,p.z-Z)>d)}
  const face=(X:number,Z:number)=>Math.atan2(g.p[0]-X,-g.p[1]-Z)
- const stand=(x:number,z:number,who:number,more={})=>{if(!dry(x,z))return;const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}
- for(const z of [6.6,9.5,-7.5]){
-  const out=9.6-edge;if(!dry(side*9.6,z)||!dry(side*11,z))continue
+ const stand=(x:number,z:number,who:number,more={})=>{const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}
+ // The judge looks for the driest place in reach. Umbrella, chair and table need three metres of it, and the steward stands beside.
+ const desk=ashore(side,9.6,g.num%3?6.6+3*q():-7.5,(x,z)=>clear(x,z)&&clear(x+side*1.4,z,1)&&clear(x+side*.9,z-.75));
+ if(desk){
+  const [px,z]=desk,out=px-edge
   const paint:readonly [C,C]=([[[.70,.68,.62],[.055,.20,.12]],[[.70,.68,.62],[.52,.045,.03]],[[.70,.68,.62],[.045,.11,.30]],[[.72,.52,.07],[.70,.68,.62]]] as const)[g.num%4]
   add(side,out,z,0,k=>{
    // The umbrella leans against the sun, its panels in two colours.
@@ -113,16 +179,17 @@ function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:numbe
    const dark:C=[.05,.075,.055];for(const a of [-1,1]){k.beam([a*.27,0,.24],[a*.27,.95,-.30],.035,L.plain,[.30,.30,.30]);k.beam([a*.27,0,-.28],[a*.27,.62,.22],.035,L.plain,[.30,.30,.30]);k.box(a*.30,.66,0,.05,.03,.46,L.boards,[.40,.28,.15])}k.box(0,.44,0,.52,.04,.46,L.plain,dark);k.face([-.26,.50,-.22],[.26,.50,-.22],[.26,.98,-.32],[-.26,.98,-.32],L.plain,dark)
    k.box(1.05,.68,.15,.75,.04,.5,L.boards,[.45,.32,.18]);for(const a of [-1,1])for(const b of [-1,1])k.box(1.05+a*.32,.34,.15+b*.2,.03,.68,.03,L.plain,[.3,.3,.3]);k.box(1.0,.71,.15,.23,.02,.32,L.plain,[.72,.71,.68]);W.round_(k,1.28,.78,.05,.05,.08,.05,L.plain,[.05,.14,.10],8,6)
   })
-  const [X,Z]=world(side*9.6,z);roster.push({x:X,y:r.height(X,-Z)+.02,z:Z,yaw:face(X,Z),size:1,phase:q()*6.28,shade:.92,stand:false,who:(g.num*7+3)%cast.seated,dyed:true});stand(side*10.5,z-.75,cast.steward[g.num%3]);break
+  const [X,Z]=world(side*px,z);for(const a of [0,.55,1.45]){const [x,w]=world(side*(px+a),z-.1);desks.push({x,v:-w})}roster.push({x:X,y:r.height(X,-Z)+.02,z:Z,yaw:face(X,Z),size:1,phase:q()*6.28,shade:.92,stand:false,who:(g.num*7+3)%cast.seated,dyed:true});stand(side*(px+.9),z-.75,cast.steward[g.num%3])
  }
- for(const z of [-9.5,-12,8.5])if(dry(-side*7.4,z)){stand(-side*7.4,z,cast.lens[g.num%3],{dyed:false,size:.96});break}
+ // The photographer wants the landing. Where that is water, he goes along the bank until he has it before his lens.
+ const lens=ashore(-side,7.4+1.5*q(),-9.5-2*q(),(x,z)=>clear(x,z)&&Math.abs(x)>7.3&&alone(x,z,2.4));if(lens)stand(-side*lens[0],lens[1],cast.lens[g.num%3],{dyed:false,size:.96})
  // People come in twos and threes, a family with a child, friends who talk to each other while they wait.
  // Each group has a place of its own, well apart from the next, and nobody lines up along the rope.
  const spots=[[-side,11.5,10.2],[side,14.6,9.4],[-side,6.4,8.8],[side,-9.6,10.4],[-side,-14.5,9.6]] as const
  for(let i=0,n=low?2:4,k=g.num%2;n>0&&i<spots.length;i++){
-  const [e,z0,x0]=spots[(i+k)%spots.length],x=e*(x0+1.4*q()),z=z0+1.8*(q()-.5);if(!dry(x,z)||!dry(x-e,z))continue;n--
+  const [e,z0,x0]=spots[(i+k)%spots.length],spot=ashore(e,x0+1.4*q(),z0+1.8*(q()-.5),(x,z)=>clear(x,z,2.4)&&Math.abs(x)>8&&alone(x,z,3.2));if(!spot)continue;const x=e*spot[0],z=spot[1];n--
   const m=2+Math.floor(q()*(low?2:3.4)),[CX,CZ]=world(x,z),turn=q()*6.28,kid=q()<.45?m-1:-1
-  for(let j=0;j<m;j++){const a=turn+j*2.399+.5*q(),d=m<3?.42:.36+.40*Math.sqrt(j+.3),u=x+d*Math.cos(a),w=z+d*Math.sin(a),[X,Z]=world(u,w),talk=q()<.34&&j!==kid;if(!dry(u,w))continue
+  for(let j=0;j<m;j++){const a=turn+j*2.399+.5*q(),d=m<3?.42:.36+.40*Math.sqrt(j+.3),u=x+d*Math.cos(a),w=z+d*Math.sin(a),[X,Z]=world(u,w),talk=q()<.34&&j!==kid;if(!clear(u,w))continue
    roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:talk?Math.atan2(CX-X,CZ-Z):face(X,Z)+(q()-.5)*.5,size:j===kid?.66+.12*q():.94+.10*q(),phase:q()*6.28,shade:1,stand:true,who:cast.country[(g.num*5+i*7+j*5)%12],dyed:true})}
  }
 }

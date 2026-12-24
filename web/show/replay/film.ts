@@ -21,9 +21,13 @@ import {pace,speedAt,type Mark} from './pace'
 import type {Eye} from './shots'
 import {Stock,type At} from './stock'
 import {wipe} from './wipe'
+import {carriage,tilting} from '../../view/tv'
 type Scene={d:Decisive,marks:Mark[],list:Cut[],after:'stop'|'round',auto:boolean,speed:number,hud:boolean,over:boolean}
 let ride:Ride|undefined,film:Stock|undefined,round:Cut[]|undefined,told:Decisive|undefined,scene:Scene|undefined,encore=false,cut:Cut|undefined,busy=false
 let orbit=0,tilt=0
+// The man behind the tripod goes up and down with the jump a moment later than the horse, and
+// his picture doesn't stop dead when it lands. `held` is the tick of his last picture.
+const operator=carriage();let held=-1e9
 const eye=new PerspectiveCamera(30,1,.04,1800),lines=new Lines()
 // The camera and the tick of the picture that is being drawn. The tick can lie
 // between two of the ride.
@@ -137,11 +141,12 @@ export function aim(pose:Float32Array){
  if(scene&&app.seekSpeed===0){scene.auto=true;scene.speed=app.seekSpeed=speedAt(scene.marks,app.run.s[0])}
  if(app.directed){
   const now=cutAt(app.directed,app.run.s[0])
-  if(now&&now!==cut){cut=now;app.cam=now.cam;orbit=tilt=0;app.view.reset()}
+  if(now&&now!==cut){cut=now;app.cam=now.cam;orbit=tilt=0;held=-1e9;app.view.reset()}
  }else cut=undefined
  taken=undefined
  if(!cut?.shot?.eye){app.view.lend();return}
- const horse:At=[pose[1],pose[33]+1.24+pose[17],-pose[2]],e=turned(cut.shot.eye(horse,innerWidth/innerHeight,app.bottomInset))
+ const dt=(moment-held)/120,up=operator.to(pose[17],dt,tilting,dt<0||dt>.55);held=moment
+ const horse:At=[pose[1],pose[33]+1.24+up,-pose[2]],e=turned(cut.shot.eye(horse,innerWidth/innerHeight,app.bottomInset))
  through(eye,e,app.bottomInset);taken=eye
  app.view.lend(eye,{focus:Math.hypot(...e.to.map((v,i)=>v-e.at[i])),aperture:app.cfg.reduced?0:e.open*Number(app.cfg.depth),travel:undefined})
 }

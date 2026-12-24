@@ -7,9 +7,10 @@
 // Beside OUT.mp3 it writes OUT.txt, one line per sound with time, take, level,
 // place and bus, between the moments of the ride, and OUT.wav with --wav.
 // More to set: "wetness" 0 to 1, "packs":false for the computed sounds alone,
-// "solo":"ground" for one bus, "bare":true without wind and hillside, "from" and "to" in seconds for a part of the ride,
+// "solo":"ground" for one bus, "bare":true without the open air, "rain" 0 to 1, "from" and "to" in seconds for a part of the ride,
 // "end":{"lead":true,"home":true} for what the game adds to the applause,
 // "voices":true lets the commentators speak, as far as public/sound/voice has them.
+// "home":7 for a lesson at home, the last one here.
 // "hand":"good", "idle" or "rush" for a ride of today's riding, "saddle":true for the
 // mix from the saddle, "behind" for the listener in metres, "round":8 for the ninth of the class
 // whatever happens in it, "trace":"xc" for a ride in tests/traces, "file":"a.json"
@@ -47,11 +48,12 @@ try{
 }
 
 async function render({ride,site,course,o}){
- const [{ArenaAudio},{Run},{Reader},{empty},{defaults},{coursesAt,visit,stops},{coreFile}]=await Promise.all(['web/audio','web/run','web/show/moments','web/sim','web/controls','content/circuit','web/riding-core'].map(f=>import(`/${f}.ts`)))
+ const [{ArenaAudio},{Run},{Reader},{empty},{defaults},{coursesAt,visit,stops},{coreFile},{dry},{placeOf}]=await Promise.all(['web/audio','web/run','web/show/moments','web/sim','web/controls','content/circuit','web/riding-core','web/light/conditions','web/sound/place'].map(f=>import(`/${f}.ts`)))
  const {intro,schooling,ring,xc}=await import('/content/courses.ts')
  const c=site<0?ride.c.g?ride.c:[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
  const wasm=new WebAssembly.Module(await (await fetch('/'+coreFile(ride.version))).arrayBuffer())
  ride.c=c
+ if(o.rain)c.conditions={...dry,rain:o.rain,cloud:1,wet:.5}
  const run=new Run(wasm,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,audio=new ArenaAudio(),reader=new Reader(c)
  audio.impacts.wetness=o.wetness
  // The follow camera: behind and above him, a little late in the turns.
@@ -71,8 +73,8 @@ async function render({ride,site,course,o}){
  const note=(at,...cells)=>lines.push([at,cells.join('  ')])
  audio.heard=h=>note(h.at,h.sound.padEnd(14),(h.db.toFixed(1)+' dB').padStart(9),('pan '+h.pan.toFixed(2)).padStart(10),h.bus.padEnd(7),'rate '+h.rate.toFixed(2))
  if(!o.packs)audio.packs.load=()=>Promise.resolve()
- await audio.build(a);await audio.location.preload()
- if(o.bare){audio.amb.disconnect();audio.location.sustain=()=>{}}
+ await audio.build(a)
+ if(o.bare){audio.amb.disconnect();audio.nature.ride=()=>{}}
  audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0]))}:defaults)
  audio.enter(c);if(o.saddle)audio.saddle(true)
  const hits=kept(audio.impacts.hits),answers=kept(audio.impacts.answers.list)
@@ -82,7 +84,7 @@ async function render({ride,site,course,o}){
  // What follows the clock instead of a tick: beds ten times a second, and the bell.
  const jobs=new Map(),at=(t,f)=>{const frame=Math.ceil(t*rate/128);if(!jobs.has(frame))jobs.set(frame,[]);jobs.get(frame).push(f)}
  for(const x of states)if(x[0]>=o.from*120)at(x[0]/120-o.from,()=>audio.loop(false,x,false,c))
- for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{if([2,9].includes(x.e.type))note(a.currentTime,'bell'.padEnd(14));audio.signal(x.e,c,x.s);if(o.end&&x.e.type!==2)audio.farewell({clean:x.e.type===9&&!x.s[27],faults:x.s[27],out:x.e.type!==9,...o.end})})
+ for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{if([2,9].includes(x.e.type)&&!placeOf(c).alone)note(a.currentTime,'bell'.padEnd(14));audio.signal(x.e,c,x.s);if(o.end&&x.e.type!==2)audio.farewell({clean:x.e.type===9&&!x.s[27],faults:x.s[27],out:x.e.type!==9,...o.end})})
  if(o.voices){
   const [{Shelf},{comment},{en},{fromSingle}]=await Promise.all(['web/show/voice/shelf','web/show/commentary','web/show/lines/en','web/show/from-single'].map(f=>import('/'+f+'.ts')))
   const shelf=new Shelf('/sound/voice/');await shelf.open()

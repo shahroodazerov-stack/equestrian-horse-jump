@@ -15,13 +15,13 @@ for(const [name,ease] of [['guided','all'],['club','some'],['expert','none']] as
 // A thumb that gives the gaits and nothing else. `then` changes the help at a tick.
 function go(n:number,ease:Ease,then?:{at:number,ease:Ease}){
  const run=new Run(wasm,lessons[n],0,helpOf(n,false),0,0,undefined,{version:schoolVersion,mount:{...neutral,...schoolmaster}});let help=run.rec.help,asked=0
- const l=new Lesson(run,lessons[n],n,'Orion',()=>'',a=>{help=helpOf(n,a)},ease),listen=(e:RideEvent)=>l.event(e)
+ const l=new Lesson(run,lessons[n],n,'Orion',()=>'',(a,b)=>{help=helpOf(n,a,b)},ease),listen=(e:RideEvent)=>l.event(e)
  while(!run.finished&&run.s[0]<9000&&l.back<6){
   const m=empty();m[6]=help
   if(then&&run.s[0]===then.at){assert.match(l.help(then.ease),/^(Orion|You)/);assert.ok(l.say().length>10,'She says what is different')}
   if([4,300,600,900].includes(run.s[0]))m[5]=1
   run.step(m,listen);l.frame()
-  if(help!==helpOf(n,false)||run.follow)asked++
+  if(![helpOf(n,false),helpOf(n,false,true)].includes(help)||run.follow)asked++
  }
  return {run,l,helped:asked}
 }

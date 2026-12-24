@@ -1,13 +1,23 @@
 // One row for each picture of the menus. The words are explained at Row in menu-page.ts.
 // Every arena has its landmark at the far end. The lens points a little to the right of
 // it, so that it stands left of horse and rider and clear of them.
-// On this course he comes towards such a lens at fences 4 and 5 only. The places take turns
-// with fence, moment and distance, or all pictures are one picture with another backdrop.
+// Thirty-two times the same jump is one picture with thirty-two backdrops. So there are five
+// kinds of pictures, as a photographer brings them home from a day at a show.
 const at=site=>site>9?site+90:site
-const turns=[{fence:4,off:-.08,back:6.4},{fence:5,off:.02,back:6.8},{fence:4,off:-.17,back:6},{fence:5,off:-.1,back:6.2}]
-// What a place needs of its own.
-const looks={
- 1:{evening:true},          // at noon the sky is white where the letters stand
- 4:turns[0],5:turns[0],25:turns[0]
-}
-export const rows=Array.from({length:32},(_,i)=>({name:String(i),site:at(i),mount:i%3,look:25,...turns[i%4],...looks[i]}))
+// Over the fence. On this course he comes towards such a lens at fences 4 and 5 only.
+const high={fence:4,off:-.08,back:6.4},higher={fence:5,off:.02,back:6.8},early={fence:4,off:-.17,back:6},later={fence:5,off:-.1,back:6.2}
+// Landed, the fence behind him.
+const landed={fence:4,off:.42,back:8}
+// In canter: into the picture, past the lens, and towards it from far away.
+const into={way:-60,back:14,fov:22,up:1.6,foot:.14,kind:'canter'},past={way:-90,back:11,fov:26,up:.6,foot:.12,kind:'canter'},towards={way:160,back:16,fov:17,up:1.4,foot:.12,kind:'canter'}
+// From a seat in the stand: the whole place, and the pair in it.
+const stand={way:-90,back:24,fov:30,up:4.6,foot:.2,kind:'wide'}
+const kinds=[
+ high,stand,later,landed,towards,stand,early,towards,   // Athens, Aachen, Calgary, Dublin, Rome, Paris, Monaco, Doha
+ later,into,landed,past,into,higher,stand,towards,      // Geneva, London, Hickstead, Versailles, Chantilly, La Baule, Hamburg, Stockholm
+ landed,past,towards,high,towards,past,early,stand,     // St. Gallen, Rotterdam, Falsterbo, Wellington, Miami Beach, New York, Mexico City, Rio
+ past,high,into,landed,later,stand,past,early           // Shanghai, AlUla, then as in content/circuit.ts
+]
+export const rows=kinds.map((kind,i)=>({name:String(i),site:at(i),mount:i%3,look:25,...kind}))
+// Tries: TRY='[{"site":5,"way":-90}]' SHEET=1 node tools/shoot/menu.mjs OUT t0
+if(process.env.TRY)for(const [i,t] of JSON.parse(process.env.TRY).entries())rows.push({look:25,mount:i%3,...t,name:'t'+i,site:at(t.site??0)})

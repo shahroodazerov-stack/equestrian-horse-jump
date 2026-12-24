@@ -44,16 +44,16 @@ export const owner:Texts={
   {lines:['Did you see {horse} {inplace}? Valentin was {pos} with {him}. {He} had the wrong boots on.']}],
  sentback:[
   {lines:['{Mare} is back. The other man couldn’t do anything with her.','I’d send her to you, and I won’t ask for a date.'],answers:[
-   {say:'Yes. We split the hay. (€2,400)',reply:['Good. She comes on Thursday.']},
+   {say:'Yes. We split the hay. (€2\u00a0400)',reply:['Good. She comes on Thursday.']},
    {say:'I haven’t got time for her.',reply:['Okay. I had to ask.']}]},
   {lines:['That mare of mine, {mare}. She’s been with somebody else since {month} and it’s no good.','Can she come to you?'],answers:[
-   {say:'Yes. We split the hay. (€2,400)',reply:['Thursday’s fine.']},
+   {say:'Yes. We split the hay. (€2\u00a0400)',reply:['Thursday’s fine.']},
    {say:'No.',reply:['You said that the first time as well.']}]}],
  nodate:[
   {lines:['I’ve got one more, {third}. He’s five and nobody has done anything with him.'],answers:[
-   {say:'Send him. We split the hay. (€2,400)',reply:['Good. No date this time.']},
+   {say:'Send him. We split the hay. (€2\u00a0400)',reply:['Good. No date this time.']},
    {say:'Not this year.',reply:['Fine. He can eat grass.']}]},
   {lines:['There’s still {third}. He’s five and the last one I’ve got.'],answers:[
-   {say:'Yes. We split the hay. (€2,400)',reply:['I’ll put him on the Thursday lorry.']},
+   {say:'Yes. We split the hay. (€2\u00a0400)',reply:['I’ll put him on the Thursday lorry.']},
    {say:'Not this year.',reply:['Okay.']}]}]
 }

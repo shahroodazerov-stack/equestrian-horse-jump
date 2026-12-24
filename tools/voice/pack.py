@@ -71,8 +71,8 @@ def main():
             if not o.mixed:books={k:q for k,q in books.items() if q['voice'] not in real}
             books.update(new)
         of={g:n for n,gs in PACKS.items() for g in gs};kinds={}
-        for k in sorted(books):kinds.setdefault('ring' if books[k]['voice']=='ring' else of.get(books[k]['group'],'talk'),[]).append(books[k])
-        names=[n for n in (*PACKS,'talk','ring') if n in kinds];out.mkdir(parents=True,exist_ok=True)
+        for k in sorted(books):kinds.setdefault(books[k]['voice'] if books[k]['voice'] in('ring','trainer') else of.get(books[k]['group'],'talk'),[]).append(books[k])
+        names=[n for n in (*PACKS,'talk','ring','trainer') if n in kinds];out.mkdir(parents=True,exist_ok=True)
         for f in out.glob('*.bin'):f.unlink()
         rows=[]
         with ThreadPoolExecutor(3) as many:

@@ -39,9 +39,9 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
    }
   }
  }
- // A shaded officials' station at the water and the route decisions.
- if(split||(c.land?[2,...fordsOf(c)]:[2,11,18,26,30,35]).includes(g.num)){
-  const x=split?-11.4:12.7,z=c.land?[17,24,-24,-30].find(q=>[-4,0,4].every(a=>dry(x+a,q+a)&&dry(x-a,q+a)))??17:-11,y=at(x,z)
+ // A shaded officials' station at the route decisions. In a landscape every course has a stall of its own instead (web/nature/stalls.ts).
+ if(!c.land&&(split||[2,11,18,26,30,35].includes(g.num))){
+  const x=split?-11.4:12.7,z=-11,y=at(x,z)
   for(let a of [-1,1])for(let b of [-1,1]){
    const u=x+a*2.33,v=z+b*2.33
    rod(furniture,linen,V(u,at(u,v)-.14,v),V(u,y+2.56,v),.064,.064,6)
@@ -50,7 +50,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
   roof.rotation.y=Math.PI/4
   box(furniture,ink,x,y+2.5,z,5.42,.26,5.42)
   box(furniture,linen,x,y+2.63,z,5.5,.072,5.5)
-  box(furniture,c.land?0x5b432e:0x133563,x,y+.407,z+.8,2.77,.81,.8)
+  box(furniture,0x133563,x,y+.407,z+.8,2.77,.81,.8)
   box(furniture,linen,x,y+.825,z+.8,2.86,.072,.85)
   box(furniture,ink,x,y+.95,z+.72,.56,.28,.15)
   for(const side of [-1,1]){

@@ -285,8 +285,8 @@ canvas#arena.away{opacity:0}
 #caption{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 9.8em);font-size:1.1em;background:var(--plate);padding:.3em .7em}
 #caption:empty{display:none}
 .no-strap .strap,.no-word #word{display:none}
-#count{position:absolute;top:32vh;left:50%;transform:translateX(-50%);font-size:5.4rem;font-weight:800;font-stretch:82%;line-height:1;background:var(--plate);padding:.06em .3em;pointer-events:none}
-#count:empty{display:none}
+#count,.box-count{position:absolute;top:32vh;left:50%;transform:translateX(-50%);font-size:5.4rem;font-weight:800;font-stretch:82%;line-height:1;background:var(--plate);padding:.06em .3em;pointer-events:none}
+#count:empty,.box-count:empty{display:none}
 #note{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(76vw,44em);font-size:1.15em;font-weight:560;font-stretch:96%;line-height:1.35;background:var(--plate);padding:.45em .8em}
 #note:empty{display:none}
 #note.call{font-size:1.32em;padding:.5em .85em}

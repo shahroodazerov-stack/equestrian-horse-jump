@@ -23,7 +23,6 @@ function watch(){
  requestAnimationFrame(watch)
 }
 onRide({
- // Whether there is an opening is decided right after this.
  begin(){if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}},
  // Somebody of this class may be called back in for the prizes in a moment.
  end(){void app.audio.songs?.load('sting');if(inClass())void app.audio.songs?.load('prize')}
