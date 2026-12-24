@@ -54,6 +54,7 @@ After a refusal wait for the halt, hold S to step back a few metres, and canter 
 ## Five tries with the trainer
 
 **Training** has eight exercises to ride: an oxer, a double, the time, water, the turn, a calm horse, the line and the distance. Each is ridden five times in a little over a minute, with only the one aid it is about in your own hands. The trainer says after every try what happened.
+
 ## The other disciplines
 
 **Dressage.** Enter at A in trot. The next movement stands at the foot of the picture and the letters are on the ground. Hold Space in passage, piaffe and pirouettes. Halt just before X, stand for three seconds, then salute with Space. Dressage training includes a 20 m circle. Freestyle adds music at 96 beats a minute, and movements that end near a beat earn better phrasing marks.
