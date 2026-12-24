@@ -1,5 +1,6 @@
-// One offer after a round: what fits what just happened, in one line, and one
-// press away from the start. Everything else stands small beside it.
+// The row along the lower edge after a round: what a press begins at once, and
+// the one ride that comes next, by its name. A class that is ridden once goes on
+// to its next step instead.
 import {coursesAt,hours,stops,visit} from '../../content/circuit'
 import {trails} from '../../content/country'
 import type {Course} from '../../content/courses'
@@ -7,7 +8,7 @@ import {lessons} from '../../content/lessons'
 import {challenge} from '../../content/pace'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
-import {titleOf} from '../app/format'
+import {tall,titleOf} from '../app/format'
 import {onRide} from '../app/ride/listen'
 import {begin} from '../app/ride/ride'
 import {app} from '../app/state'
@@ -17,7 +18,7 @@ import {todayJumpOff,todayWords} from './today-page'
 import {firstOffer} from './first-class-page'
 import {isFirstClass} from './first-class'
 import {placed} from './rosette-won'
-export type Offer={text:string,act:string,again?:boolean,go?:()=>void}
+export type Offer={text:string,act:string,go?:()=>void}
 let ready:Offer|undefined
 // One fence again, by the number of its jump in the round, see fence-again.ts.
 export const fenceAgain={ride:(n:number)=>mayFence(app.lastResult)?'fence'+n:''}
@@ -40,42 +41,40 @@ function travelOn(site:number,track:number,like:Course){
 }
 const further=(like:Course,track:number):Offer=>{
  const site=(like.circuit!.site+1)%stops.length
- return {act:'offer',text:tr`Next show: ${stops[site].city}`,go:()=>travelOn(site,track,like)}
+ return {act:'offer',text:tr`${stops[site].city}, ${tall(coursesAt(site)[track])} m`,go:()=>travelOn(site,track,like)}
 }
-export type State={clear:boolean,done:boolean,time:number,place:number,gap?:number,fence?:{name:string,n:number}}
-export function offer(s:State):Offer{
+export type State={clear:boolean,done:boolean,time:number,place:number,fence?:{name:string,n:number}}
+export type Row=[main:Offer,...next:Offer[]]
+export function offer(s:State):Row{
  const c=app.course,q=app.round,out=app.outcome
- const once=s.fence?fenceAgain.ride(s.fence.n):''
- const repeat=():Offer=>once?{act:once,text:tr`Ride fence ${s.fence!.name} again`}:{act:'start',text:tr`Again`,again:true}
- const pick=():Offer=>{
+ const once=s.fence?fenceAgain.ride(s.fence.n):'',fence:Offer|undefined=once?{act:once,text:tr`Fence ${s.fence!.name} again`}:undefined
+ // After a jump-off it is the class that is ridden again, from its first round.
+ const again:Offer={act:out&&out.class.id!==c.id?'again':'start',text:tr`Ride again`}
+ const pick=():Row=>{
   if(app.lessonAt>=0){
    const next=app.lessonAt+1
-   return !s.clear?repeat():next<lessons.length?{act:'lesson'+next,text:tr`Next: ${lessons[next].name}`}:firstOffer()?{act:'first-class',text:tr`First class: London, 1.10 m`}:{act:'circuit',text:tr`Enter a Grand Prix`}
+   return !s.clear?[again]:[next<lessons.length?{act:'lesson'+next,text:tr`Lesson ${next+1}`}:firstOffer()?{act:'first-class',text:tr`London, 1.10 m`}:{act:'circuit',text:tr`Grand Prix`},again]
   }
-  if(q?.reason==='Championship complete')return {act:'salute',text:tr`Closing salute`}
-  if(q&&!q.ended)return {act:'offer',text:tr`Next round`,go:()=>{action('resume');begin()}}
-  if(q)return {act:'comp',text:tr`Championships`}
-  if(out?.waiting)return {act:'offer',text:tr`Ride the jump-off`,go:()=>{if(!todayJumpOff())enter(twin(coursesAt(c.circuit!.site)[1],c.circuit!.site,c),app.grandPrix)}}
-  // The class of the day has been ridden: to the sheet of the month.
-  if(todayWords()?.counted)return {act:'today',text:tr`Results of the month`}
+  if(q?.reason==='Championship complete')return [{act:'salute',text:tr`Closing salute`}]
+  if(q&&!q.ended)return [{act:'offer',text:tr`Next round`,go:()=>{action('resume');begin()}}]
+  if(q)return [{act:'comp',text:tr`Championships`}]
+  if(out?.waiting)return [{act:'offer',text:tr`To the jump-off`,go:()=>{if(!todayJumpOff())enter(twin(coursesAt(c.circuit!.site)[1],c.circuit!.site,c),app.grandPrix)}}]
+  // The class of the day has been ridden: to its page.
+  if(todayWords()?.counted)return [again,{act:'today',text:tr`Class of the day`}]
   // The first class went well: a horse of his own is next.
-  if(out&&isFirstClass(c)&&!app.disk.career?.state&&(s.clear||placed(s.place,out.rows.length)))return {act:'career',text:tr`New career`}
+  if(out&&isFirstClass(c)&&!app.disk.career?.state&&(s.clear||placed(s.place,out.rows.length)))return [again,{act:'career',text:tr`New career`}]
+  // A fence that fell comes before any other place.
+  if(fence)return [again,fence]
   if(c.circuit&&out){
-   const track=Math.max(0,coursesAt(c.circuit.site).findIndex(k=>k.id===out.class.id)),timed=challenge(c)
-   if(timed)return !s.clear?repeat():s.place===1?further(c,track):{act:'start',text:s.gap?tr`Again, ${s.gap.toFixed(2)} s behind`:tr`Again`,again:true}
-   // After a jump-off it is the class that is ridden again, from its first round.
-   const whole=out.class.id===c.id?undefined:out.class
-   if(s.clear&&s.place===1)return track?{act:'offer',text:tr`Ride the Grand Prix`,go:()=>enter(twin(coursesAt(c.circuit!.site)[0],c.circuit!.site,c))}:further(c,0)
-   const text=s.clear&&s.gap?tr`Again, ${s.gap.toFixed(2)} s behind`:tr`Again`
-   return whole?{act:'offer',text,again:true,go:()=>enter(whole)}:s.clear?{act:'start',text,again:true}:repeat()
+   const track=Math.max(0,coursesAt(c.circuit.site).findIndex(k=>k.id===out.class.id))
+   if(track&&!challenge(c)&&s.clear&&s.place===1){const gp=coursesAt(c.circuit.site)[0];return [again,{act:'offer',text:tr`Grand Prix, ${tall(gp)} m`,go:()=>enter(twin(gp,c.circuit!.site,c))}]}
+   return [again,further(c,track)]
   }
   const trail=trails.findIndex(t=>t.id===c.id)
-  if(trail>=0&&s.clear&&s.time<=c.limit){const next=trails[(trail+1)%trails.length];return {act:'offer',text:tr`Next: ${titleOf(next)}`,go:()=>{app.wild=trails.indexOf(next);enter(next)}}}
-  return s.clear?{act:'start',text:tr`Again`,again:true}:repeat()
+  if(trail>=0){const next=trails[(trail+1)%trails.length];return [again,{act:'offer',text:titleOf(next),go:()=>{app.wild=trails.indexOf(next);enter(next)}}]}
+  return [again]
  }
- return ready=pick()
+ const row=pick();ready=row.find(o=>o.go);return row
 }
-// The whole round once more, for whoever does not take the offer.
-export const another=(o:Offer)=>o.again||app.round||app.outcome?.waiting?'':app.outcome&&app.outcome.class.id!==app.course.id?'again':'start'
 on('offer',()=>ready?.go?.())
 on('again',()=>enter(app.outcome!.class))

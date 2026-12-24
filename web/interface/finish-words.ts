@@ -1,12 +1,16 @@
 // What a round means, in one line, and which five lines of the standings are
 // shown. No page and no picture here, so the tests can read it.
 import {counted,language,tr} from '../../content/text'
+import {parts} from './names'
 export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
 // riders out, so nobody counts in it.
 export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,cut?:boolean}
-const ordinal=(n:number)=>language!=='en'?n+'.':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
+const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'
+const ordinal=(n:number)=>n+suffix(n)
+// 2 and ND: the page sets them in two sizes.
+export const rankOf=(n:number):[string,string]=>[String(n),suffix(n)]
 // Faults, time and place stand above it in large, so it only says what they do
 // not: the gap, and to whom. Nothing to add, no line.
 export function meaning(q:{score:number,time:number,limit:number,standing?:Standing}):string{
@@ -32,6 +36,23 @@ export function meaning(q:{score:number,time:number,limit:number,standing?:Stand
  if(less<me.place)return tr`With one rail less ${ordinal(less)}.`
  const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined),late=n&&next?.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
  return late>0?tr`${late.toFixed(2)} s behind ${next!.name}, same faults.`:''
+}
+// Where most of the time went against somebody who rode the same faults, and what
+// it was worth: the one in front within reach, or a better place. The number first.
+export type Lost={from:string,to:string,turn:boolean,seconds:number}
+export function lostWords(lost:Lost|undefined,gap:{seconds:number,name:string,first?:boolean}|undefined,place:number,without:number):string{
+ const behind=!gap?'':gap.first?tr`${parts(gap.name).family} led by ${gap.seconds.toFixed(2)}.`:tr`${parts(gap.name).family} was ${gap.seconds.toFixed(2)} ahead.`
+ if(!lost||lost.seconds<.12)return gap&&gap.seconds>0?tr`${gap.seconds.toFixed(2)} s behind ${gap.name}.`:''
+ const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from ${lost.from} to ${lost.to}.`:tr`${n} s lost from ${lost.from} to ${lost.to}.`
+ return [where,gap&&gap.seconds<lost.seconds?behind:without&&without<place?tr`Without it ${ordinal(without)}.`:''].filter(Boolean).join(' ')
+}
+// What this round gained on the best one before it, or what that one was.
+export function gained(now:{score:number,time:number},best:{score:number,time:number}|undefined,shown:string):string{
+ if(!best)return ''
+ const f=+(now.score-best.score).toFixed(2),t=now.time-best.time
+ if(f<0)return tr`${counted(-f,'fault')} fewer than your best`
+ if(!f&&t<-.004)return tr`${(-t).toFixed(2)} s faster than your best`
+ return tr`Your best ${shown}`
 }
 // Five around you, the leader's end first. At the ends of the list the window
 // stands still and you move in it.

@@ -1,0 +1,60 @@
+// What is known about a round that is over: its numbers, what the trainer says
+// about it, and where it stands in its class. The page after the ride and the
+// report behind it read the same sheet.
+import {entryName} from '../app/format'
+import {app} from '../app/state'
+import {Happens} from '../../content/ride-events'
+import type {Ride} from '../vault'
+import {account,type Account} from './account'
+import {lostWords,meaning,type Lost,type Row,type Standing} from './finish-words'
+import {practised} from './offer'
+import {splitsIn,splitsOf} from './splits'
+import {speak,type Said} from './trainer'
+export type Sheet={ride:Ride,account:Account,said?:Said,filed?:boolean}
+// Only the sheet on the table is kept.
+let shown:Sheet|undefined
+export const table=(q:Sheet)=>shown=q
+export const isNew=(ride:Ride)=>shown?.ride!==ride
+export function sheetOf(ride:Ride):Sheet{
+ return shown?.ride===ride?shown:{ride,account:account(ride,practised(ride)?[]:[...app.disk.rides,...app.disk.pacers??[]])}
+}
+// The one of the class to hold this round against: the leader if the faults are
+// the same, otherwise the one in front with the same faults.
+function rival(at:Standing|undefined):{me:Row,other:Row,first:boolean}|undefined{
+ const me=at?.rows.find(r=>r.you);if(!me||!me.place||at!.waiting||at!.points||me.time===undefined)return
+ const same=at!.rows.filter(r=>!r.you&&r.place&&r.faults===me.faults&&!!r.off===!!me.off&&r.time!==undefined&&r.time<me.time!).sort((a,b)=>b.time!-a.time!),lead=same.find(r=>r.place===1),other=lead??same[0]
+ return other&&{me,other,first:!!lead}
+}
+// From which fence to which one the most time went.
+function lost(q:Sheet,time:number,name:string):Lost|undefined{
+ const theirs=splitsOf(q.ride.c,{name,time}),mine=splitsIn(q.ride);let best:Lost|undefined
+ if(!mine.length||mine.length!==theirs.length)return
+ mine.forEach((p,i)=>{
+  const seconds=p.section-theirs[i].section,to=p.num===Infinity?'F':String(p.num)
+  if(!best||seconds>best.seconds)best={from:i?String(mine[i-1].num):'S',to,seconds,turn:!!q.account.jumps.find(j=>j.index===p.gate)?.turn}
+ })
+ return best
+}
+export function sentence(q:Sheet,at?:Standing):Said|undefined{
+ if(q.said)return q.said
+ const {ride,account:a}=q,r=ride.result,c=app.course,v=rival(at),place=at?.rows.find(r=>r.you)?.place
+ return q.said=speak(a,{course:c,horse:entryName(c,app.horse),status:r.status,time:r.time,limit:c.limit,lesson:app.lessonAt,place,...(v?{gap:v.me.time!-v.other.time!,...(v.me.faults?{}:{pace:c.len/v.other.time!})}:{}),waiting:at?.waiting,early:ride.events.some(e=>e.type===Happens.EarlyFinish)})
+}
+// One line why, with the one number that counts. After a fault it is the
+// trainer's, and what a rail less was worth. Clear, it is the clock.
+export function reason(q:Sheet,at?:Standing):string{
+ const {ride,account:a}=q,r=ride.result,said=sentence(q,at)?.text??''
+ if(!a.done||app.lessonAt>=0)return said
+ const more=at?meaning({score:r.score,time:r.time,limit:ride.c.limit,standing:at}):''
+ if(r.score)return [said,more].filter(Boolean).join(' ')
+ const v=rival(at),me=v?.me
+ if(v&&me){
+  const l=lost(q,v.other.time!,v.other.name),late=l?.seconds??0
+  const without=at!.cut?0:1+at!.rows.filter(r=>!r.you&&r.place&&!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<me.faults!||r.faults===me.faults&&r.time!<me.time!-late)).length
+  return lostWords(l,{seconds:me.time!-v.other.time!,name:v.other.name,first:v.first},me.place,without)
+ }
+ if(more)return more
+ const best=a.sections.filter(s=>s.best!==undefined).sort((x,y)=>(y.seconds-y.best!)-(x.seconds-x.best!))[0]
+ if(best&&best.seconds-best.best!>.15)return lostWords({from:best.from,to:best.to,seconds:best.seconds-best.best!,turn:!!a.jumps.find(j=>j.fence.replace(/\D/g,'')===best.to)?.turn},undefined,0,0)
+ return said
+}

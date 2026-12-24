@@ -81,7 +81,7 @@ async function sound(p,name){
   if(body&&body.scrollWidth>body.clientWidth+1)list.push('body scrolls sideways')
   for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
    const r=e.getBoundingClientRect()
-   if(!r.width||e.closest('.scroll,.cities,.zones,.boxes,.tabs[data-main],.sr'))continue
+   if(!r.width||e.closest('.scroll,.towns,.fencerow,.zones,.boxes,.tabs[data-main],.sr'))continue
    if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
    if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
   }
@@ -202,7 +202,7 @@ try{
   // Through the second page and back out the same way. A page opens on its
   // main control, and the way back leads to where one was.
   await hub(p);await p.locator('.home [data-act=circuit]').focus()
-  await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.classes [aria-pressed=true]').innerText(),/Grand Prix/,'Grand Prix opens a Grand Prix')
+  await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.events [aria-pressed=true]').innerText(),/Grand Prix/i,'Grand Prix opens a Grand Prix')
   await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
   await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
   // The mouse takes the same plate along, but only when it moves.
@@ -262,7 +262,7 @@ try{
   await p.evaluate(()=>{const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');pad.buttons[0]={pressed:on,value:+on};requestAnimationFrame(look)};look()})
   // The lesson lasts a minute. The clock may run faster from here.
   await p.evaluate(()=>{window.warp=4})
-  await p.locator('.stats .stat').first().waitFor();await p.evaluate(()=>{window.warp=1});assert.equal(await heading(p),'Clear')
+  await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^Clear$/i)
   assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
   await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
   console.log('Controller: menu, settings and a clear first round')
@@ -307,18 +307,19 @@ try{
    // It comes with the next picture, and a busy machine takes its time for one.
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
    await p.evaluate(()=>{window.warp=5})
-   await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
-   assert.equal(await heading(p),'Clear','Lesson '+(n+1))
+   await p.locator('.after').waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
+   assert.match(await heading(p),/^Clear$/i,'Lesson '+(n+1));assert.match(await p.locator('.five .mine').innerText(),new RegExp('^'+(n+1)+'\\b'),'Its line in the row of the lessons')
    await sound(p,'Lesson result '+(n+1))
    // She says something about a fence, or nothing. One press for the rest of
    // it, and every fence on it.
-   if(await p.locator('.report blockquote').count())assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|strides|doubles|course/)
+   if(await p.locator('.after .why').count())assert.match(await p.locator('.after .why').innerText(),/\d|jumps|fences|strides|doubles|course/)
    if(n===7){
-    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),9)
+    await act(p,'whole');assert.equal(await p.locator('.fencerow .fence').count(),7);assert.equal(await p.locator('.ridden .gate').count(),9)
     await sound(p,'The whole report');await reach(p,'The whole report')
-    await act(p,'part1');assert.ok(await p.locator('.timerow').count()>5);await sound(p,'Where the time went')
-    await act(p,'part0');await p.locator('.fencerow').first().click();await p.waitForSelector('#seek')
-    await p.keyboard.press('Escape');assert.equal(await p.locator('.report.whole .fencerow').count(),7,'Back from the replay the report lies open as before')
+    // The fence under the cursor is the one that is told about, with the time on the way there.
+    await p.locator('.fencerow .fence').nth(2).focus();assert.match(await p.locator('.report dl').innerText(),/From \S+\s+\d+\.\d\d s/)
+    await p.locator('.fencerow .fence').first().click();await p.waitForSelector('#seek')
+    await p.keyboard.press('Escape');assert.equal(await p.locator('.report .fencerow .fence').count(),7,'Back from the replay the report lies open as before')
     await act(p,'whole')
    }
    // The plate has the cursor: from the finish to the next start it is one key.
@@ -326,7 +327,7 @@ try{
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
-  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
+  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
   await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Classic 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
@@ -356,7 +357,7 @@ try{
   await p.keyboard.press('Escape');await p.waitForSelector('#hud')
   // Back at a canter, the ride and its clock wait for a count of three.
   await p.keyboard.press('KeyW');await p.waitForFunction(()=>parseFloat(document.getElementById('clock').textContent)>.4)
-  await p.keyboard.press('Escape');await p.waitForSelector('.stats .stat');await p.keyboard.press('Escape')
+  await p.keyboard.press('Escape');await p.waitForSelector('.after');await p.keyboard.press('Escape')
   await p.waitForSelector('#count');const held=await p.locator('#clock').innerText();await p.waitForTimeout(300)
   assert.equal(await p.locator('#count').count(),1);assert.equal(await p.locator('#clock').innerText(),held)
   await p.waitForFunction(t=>!document.getElementById('count')&&document.getElementById('clock').textContent>t,held)
@@ -376,9 +377,9 @@ try{
   // Guided, so that a slow machine cannot miss a jump.
   const round=async()=>{
    await act(p,'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
-   await p.keyboard.press('KeyW');await p.locator('.stats .stat').first().waitFor()
+   await p.keyboard.press('KeyW');await p.locator('.after').waitFor()
    // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
-   while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.stats .stat').first().waitFor()}
+   while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.after').waitFor()}
   }
   await visit(p,['else','comp','quick0','details']);await act(p,'help0')
   await p.evaluate(()=>{window.warp=6})

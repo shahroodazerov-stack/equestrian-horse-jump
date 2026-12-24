@@ -1,6 +1,6 @@
 // What a round means in one line, and which five lines stand on the board.
 import assert from 'node:assert/strict'
-import {boardOf,meaning,type Row} from '../../web/interface/finish-words'
+import {boardOf,gained,lostWords,meaning,rankOf,type Row} from '../../web/interface/finish-words'
 const row=(place:number,name:string,faults:number|undefined,time:number,you=false):Row=>({place,name,horse:'',...(faults===undefined?{}:{faults}),time,...(you?{you}:{})})
 const say=(rows:Row[],more={})=>{const me=rows.find(r=>r.you)!;return meaning({score:me.faults??0,time:me.time!,limit:70,standing:{rows,open:false,...more}})}
 // In front, and by how much.
@@ -30,4 +30,18 @@ assert.equal(meaning({score:5,time:71.5,limit:70}),'1.50 s over the time allowed
 const all=Array.from({length:24},(_,i)=>row(i+1,'R'+(i+1),0,60+i)),at=(n:number)=>{const rows=all.map(r=>({...r,you:r.place===n})),b=boardOf(rows);return [b.shown[0].place,b.shown.length,b.mine]}
 assert.deepEqual([at(1),at(2),at(12),at(24)],[[1,5,0],[1,5,1],[10,5,2],[20,5,4]])
 assert.equal(boardOf(all.slice(0,3).map((r,i)=>({...r,you:i===2}))).shown.length,3)
+// Why it was not more: the turn that cost most and who led by how much. Whoever
+// leads never hears of a leader, and less than the gap is not called the reason.
+const turn={seconds:.63,from:'4',to:'5',turn:true}
+assert.equal(lostWords(turn,{seconds:.41,name:'Marco Keller',first:true},2,1),'0.63 s lost in the turn from 4 to 5. Keller led by 0.41.')
+assert.equal(lostWords(turn,{seconds:.41,name:'Marco Keller'},7,6),'0.63 s lost in the turn from 4 to 5. Keller was 0.41 ahead.')
+assert.equal(lostWords(turn,undefined,1,1),'0.63 s lost in the turn from 4 to 5.')
+assert.equal(lostWords(undefined,{seconds:.41,name:'Marco Keller',first:true},2,1),'0.41 s behind Marco Keller.')
+assert.equal(lostWords(undefined,undefined,1,1),'')
+// What the ride gained on the best one, never on itself.
+assert.equal(gained({score:0,time:59.31},{score:0,time:60.43},'0 / 60.43'),'1.12 s faster than your best')
+assert.equal(gained({score:0,time:66},{score:4,time:60},'4 / 60.00'),'4 faults fewer than your best')
+assert.equal(gained({score:4,time:58},{score:0,time:60.43},'0 / 60.43'),'Your best 0 / 60.43')
+assert.equal(gained({score:0,time:58},undefined,''),'')
+assert.deepEqual([1,2,3,11,22].map(n=>rankOf(n).join('')),['1st','2nd','3rd','11th','22nd'])
 console.log('The line after a round and the five lines of the board')
