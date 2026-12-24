@@ -4,7 +4,8 @@
 import os, subprocess, sys
 import numpy as np, soundfile as sf
 MARGIN = .4; RATE = {'menu': 160, 'opening': 160, 'opening-small': 144, 'prize': 160, 'sting': 128}
-def code(src, dst, kb, *tags): subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', src, '-map_metadata', '-1', *tags, '-c:a', 'libmp3lame', '-b:a', f'{kb}k', '-compression_level', '0', dst], check=True)
+# LAME makes everything .45 dB softer.
+def code(src, dst, kb, *tags): subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', src, '-map_metadata', '-1', *tags, '-af', 'volume=0.45dB', '-c:a', 'libmp3lame', '-b:a', f'{kb}k', '-compression_level', '0', dst], check=True)
 if __name__ == '__main__':
     out, game, listen = sys.argv[1:]; os.makedirs(game, exist_ok=True); os.makedirs(listen, exist_ok=True); total = 0
     for name, kb in RATE.items():

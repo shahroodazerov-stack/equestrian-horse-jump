@@ -44,6 +44,8 @@ walk = [feet(('B1', 'F#1'), ('F#3+A3', 'F#3+A3'), ('D4+F#4', 'D4+A4')), feet(('F
 rest = lambda n: ['r:4'] * n
 MENU = {
  'bars': 40, 'loop': True,
+ # The desk goes along a little, for this is heard beside a page and not in a hall.
+ 'ride': [(0, 3), (14, 3), (20, 1), (48, .5), (78, 1.5), (110, 1.5), (114, -1), (140, -1), (148, 2.5), (160, 3)],
  # beats and speed. Between two the speed changes evenly.
  'tempo': [(0, 72), (14, 72), (16, 69), (18, 73), (44, 74), (47, 68), (50, 74), (76, 74), (79, 67), (82, 77), (108, 76), (111, 67), (114, 73), (136, 74), (139, 67), (143, 63), (147, 69), (156, 68), (160, 72)],
  'parts': {
@@ -56,7 +58,7 @@ MENU = {
   'oboe': join(rest(20), rest(4), mark(up(SECOND[4:], 1), 'p', '', 'mp', 'p'), rest(12)),
   'violins': join(rest(12),
                   ['@pp A4:4', '@p B4:2 D5:1 C#5:1', 'B4:4,', 'D5:2 C#5:2,', '@p A4:4,', '@mp A4:2 D5:2', 'D5:4', '@p E5:2 D5:1.5 @pp r:.5'], rest(8),
-                  mark(THEME[:4], 'mp', 'mp', 'mp', 'mp'), mark(up(THEME[4:], 1), 'mf', 'mf', 'mp', 'mf'),
+                  mark(THEME[:4], 'mf', 'mf', 'mf', 'mf'), mark(up(THEME[4:], 1), 'f', 'f', 'mf', 'f'),
                   ['@p B4:4', 'A4:4,', '@p B4:2 A#4:2', '@pp A4:3.5 r:.5']),
   'violins2': join(['r:4', '@pp D4:4,', 'E4:4', 'D4:2 C#4:2,'], rest(4), ['@pp F#4:4', '@p E4:2 F#4:2,', 'D4:4', 'E4:2 @pp D4:1.5 r:.5'],
                    ['@pp F#4:4', 'G4:2 F#4:2,', '@p G4:4', 'G4:4,', 'F#4:4', '@mp E4:2 D4:2,', 'D4:2 E4:2', '@p G4:2 F#4:1.5 @pp r:.5'], rest(8),

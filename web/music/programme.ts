@@ -73,10 +73,11 @@ export class Programme{
   const z=parts[parts.length-1]
   this.on={name,nodes,out,at,from:z.from,ends:loop?Infinity:at+z.at+z.long,last:at+last}
  }
- // Silent in so many seconds. After its last chord a piece is left to ring.
+ // Silent in so many seconds. With `ring` a piece that has all but reached its last
+ // chord plays it and rings.
  end(seconds=1.2,ring=false){
   this.wanted++;this.asked=undefined
-  const p=this.on,now=this.a.currentTime;if(!p||ring&&now>p.last-.35)return
+  const p=this.on,now=this.a.currentTime;if(!p||ring&&now>p.last-1.6)return
   this.on=undefined
   if(p.name==='menu')this.place=Math.max(0,now-p.at+p.from-circle.margin)%circle.long
   if(p.name!=='sting')this.data.delete(p.name)

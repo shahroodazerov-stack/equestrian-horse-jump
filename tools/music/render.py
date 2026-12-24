@@ -16,9 +16,9 @@ level = lambda d: np.interp(d, [0, .16, .32, .47, .62, .8, .94, 1], [-22, -14, -
 # name: level in the mix, metres to the right, metres from the microphones, how much of
 # its own width stays. As one sees them from the hall.
 SEAT = {
- 'violins': (0, -4.2, 5.2, .8), 'violins2': (-2.5, -2.0, 6.0, .7), 'violas': (-2.0, 2.0, 6.0, .7), 'cellos': (-.5, 4.0, 5.4, .7), 'bass': (-1.0, 5.2, 7.2, .4),
- 'clarinet': (.5, 1.2, 7.0, .35), 'oboe': (-1.5, -.8, 7.0, .35), 'horn': (.5, -1.4, 9.0, .4), 'harp': (-1.0, -5.2, 7.0, .6),
- 'pizz-violins': (-2.0, -3.6, 5.4, .8), 'pizz-violas': (-1.5, 2.0, 6.0, .8), 'pizz-bass': (2.0, 4.8, 7.0, .4), 'spic-violins': (-3, -3.8, 5.4, .8), 'spic-violas': (-3.5, 2.0, 6.0, .8), 'spic-cellos': (-2.5, 4.0, 5.4, .7),
+ 'violins': (1.8, -4.2, 5.2, .8), 'violins2': (-2.5, -2.0, 6.0, .7), 'violas': (-2.0, 2.0, 6.0, .7), 'cellos': (-.7, 4.0, 5.4, .7), 'bass': (-1.5, 5.2, 7.2, .4),
+ 'clarinet': (1.5, 1.2, 7.0, .35), 'oboe': (-1.5, -.8, 7.0, .35), 'horn': (1.8, -1.4, 9.0, .4), 'harp': (-1.6, -5.2, 7.0, .6),
+ 'pizz-violins': (-2.0, -3.6, 5.4, .8), 'pizz-violas': (-1.5, 2.0, 6.0, .8), 'pizz-bass': (2.0, 4.8, 7.0, .4), 'spic-violins': (-3, -3.8, 5.4, .8), 'spic-violas': (-4.5, 2.0, 6.0, .8), 'spic-cellos': (-3.5, 4.0, 5.4, .7),
  'timp-soft': (1, 1.8, 11, .5), 'timp-roll': (-2, 1.8, 11, .5), 'swell': (-13, 3.0, 11, .8), 'brush': (-13, 3.0, 11, .8), 'triangle': (-14, 3.4, 11, .5)}
 STRINGS = {'violins', 'violins2', 'violas', 'cellos', 'bass'}
 # How long before the note a bow or a breath is heard to begin, how long two slurred
