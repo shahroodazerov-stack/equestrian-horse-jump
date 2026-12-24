@@ -26,7 +26,7 @@ export const single=[
   on7:['No jump-off in this one.',o,'plan',.3]
  }),
  ...expert('task',{
-  on1:['{LeadT} is quick. You’ll have to turn short to beat that.',{...o,leadClear:true},'plan2'],
+  on1:['That’s a quick one to beat. You’ll have to turn short.',{...o,leadClear:true},'plan2'],
   on2:['{Clears} clear, so a steady one won’t do it.',{...o,clears:[6,30]},'plan2'],
   on3:['Get over the first two, then start turning.',o,'plan2'],
   on4:['I’d have a look where the leader turned, and go inside that.',{...o,leadClear:true},'plan2'],
@@ -59,7 +59,7 @@ export const single=[
   on1:['That was all in the turns. Never had to pull once.',{...o,leads:true,clean:true,closer:true,balanced:true},'sum'],
   on2:['Clear and quick. Really good, that.',{...o,leads:true,clean:true},'sum'],
   on3:['Good clear. Just needed to turn a bit shorter.',{...o,clean:true,place:[4,40]},'sum'],
-  on4:['{OffBy:gap} off it. One wide corner, probably.',{...o,clean:true,offBy:[.1,2.5],leadClear:true},'sum'],
+  on4:['Not far off it. One wide corner, probably.',{...o,clean:true,offBy:[.1,2.5],leadClear:true},'sum'],
   on5:['Bit too quick at that one, chasing the time.',{...o,rails:1,faults:4,tempo:'quick'},'sum'],
   on6:['Slow, and one down as well. Not ideal.',{...o,rails:1,faults:4,tempo:'slow'},'sum'],
   on7:['Too many down.',{...o,rails:[3,20]},'sum'],
@@ -75,7 +75,7 @@ export const single=[
  }),
  ...expert('board',{
   on1:['{Clears} clears, that’s about right.',{...o,gone:[10,60],is:f=>f.clears!/f.gone!>.2&&f.clears!/f.gone!<.4},'tally'],
-  on2:['{Last} just turned quicker than everybody.',{...o,closer:true,leads:true,clean:true},'top2'],
-  on3:['{Leader} has had to sit there and wait. Long afternoon.',{...o,closer:true,leads:false,leadClear:true,light:'day'},'top2']
+  on2:['Just turned quicker than everybody.',{...o,closer:true,leads:true,clean:true},'top2'],
+  on3:['The leader has had to sit there and wait. Long afternoon.',{...o,closer:true,leads:false,leadClear:true,light:'day'},'top2']
  })
 ]

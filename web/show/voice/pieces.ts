@@ -20,7 +20,8 @@ export function pieces(text:string,number?:(v:string)=>string|undefined):string[
  if(!text.includes(from))return [text]
  const out:string[]=[];let still=''
  const rest=()=>{if(still)out.push(still);still=''}
- for(const p of text.split(/(?<=[.,?;:]\u0002?)\s+/)){
+ // Not inside a name or a list: St. Gallen, and 3A, 3B and 5.
+ for(const p of text.split(/(?<=[.,?;:]\u0002?)\s+(?![^\u0001]*\u0002)/)){
   const m=marked.exec(p)
   // Phrases without a name stay together: one breath, one recording.
   if(!m){still+=(still?' ':'')+p;continue}
@@ -35,11 +36,19 @@ export function pieces(text:string,number?:(v:string)=>string|undefined):string[
 export const isValue=(p:string)=>!p.endsWith(waits)&&!p.startsWith(goes)
 // No breath between these two.
 export const close=(a:string,b:string)=>a.endsWith(waits)||b.startsWith(goes)
-// What a name or a number is made of, when nobody has recorded it in one: first
-// name and family name, or 68 and .42.
+// What a name or a number is made of, when nobody has recorded it in one. Only the
+// numbers to 99 are on the list, so 107.54 is "a hundred and", 7 and "point 54", and
+// 1.60 m is one sixty.
 export function crumbs(p:string):string[]|undefined{
- const end=p.at(-1)!,v=p.slice(0,-1),n=/^(\d+)(\.\d\d)$/.exec(v)
- if(!isValue(p)||end!=='.'&&end!==',')return
- if(n)return [n[1]+',',n[2]+end]
+ const end=p.at(-1)!,v=p.slice(0,-1);if(!isValue(p)||end!=='.'&&end!==',')return
+ const whole=(n:number,e:string)=>n>100&&n%100?[n-n%100+' and …',n%100+e]:[n+e],m=/^(\d+)(?:(\.\d\d?)( seconds| m)?)?$/.exec(v)
+ if(m){
+  const n=+m[1],rest=+(m[2]??'').slice(1)
+  if(m[3]===' m')return !n?[rest+',','… centimetres'+end]:!rest?[n+',','… metres'+end]:[n+',',...(rest<10?['0 …']:[]),rest+end]
+  if(m[2])return [...whole(n,','),m[2]+(m[3]??'')+end]
+  return n>100?whole(n,end):undefined
+ }
+ const row=/^(\d+[A-C]?(?:, \d+[A-C]?)*) and (\d+[A-C]?)$/.exec(v);if(row)return [...row[1].split(', ').map(x=>x+','),'And …',row[2]+end]
+ const small=/^(.+) of a second$/.exec(v);if(small)return [small[1]+',','… of a second'+end]
  const w=v.split(' ');return w.length>1&&w.length<5&&!/\d/.test(v)?w.map((x,i)=>capital(x)+(i<w.length-1?',':end)):undefined
 }

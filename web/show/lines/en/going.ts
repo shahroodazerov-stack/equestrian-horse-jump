@@ -10,13 +10,13 @@ export const going=[
   gi5:['This is {rider}, {horse}.',{done:[8,18]},'ident'],
   gi6:['In the ring, {rider}. Number {pos}.',{stage:'first',phase:'ride'},'ident'],
   gi8:['{Horse}, {hage} years old.',{phase:'ride'},'ident hage'],
-  gi9:['{Rider}, {rank:th} in the world.',{rank:[1,60]},'ident rank'],
+  gi9:['{Rider}, {rank:th} in the world.',{rank:[1,40]},'ident rank'],
   gi10:['That’s {horse}.',{clean:true},'ident'],
   gi11:['The horse, {horse}. {Hage} years old.',{phase:'ride'},'ident hage sex'],
   gi14:['{Rider}, {horse}. {Left} still to jump.',{left:[3,12]},'ident'],
   gr1:['{Last} is outside the top hundred, and doing very nicely here.',{rank:[101,310],clean:true,done:[6,18]},'rank'],
   gr2:['Top ten in the world, {last}, and it looks like it.',{rank:[2,10],clean:true,done:[5,18]},'rank'],
-  gr3:['{Rank:th} in the world, and going really well.',{rank:[25,200],clean:true,rubs:0,done:[8,18],balanced:true},'rank'],
+  gr3:['{Rank:th} in the world, and going really well.',{rank:[25,40],clean:true,rubs:0,done:[8,18],balanced:true},'rank'],
   gl1:['Clear last time out, in {lastCity}. Clear so far here.',{lastClear:true,clean:true,done:[4,18]},'last'],
   gl2:['{LastF} faults last time, in {lastCity}. Much better today.',{lastF:[8,30],clean:true,done:[7,18]},'last'],
   gl3:['Last time, in {lastCity}, {lastF}. And there’s a rail down here as well.',{lastF:[4,30],rails:[1,9]},'last'],
@@ -117,11 +117,11 @@ export const going=[
   gp5:['The last one before them had this down.',{nprev:true},'most'],
   gp6:['Now {nat}. {Prev} hit that.',{nprev:true},'most'],
   gu1:['{Nat}, {twalk} strides, {tnum}.',{twalk:[4,8],nturn:[60,300]},'line'],
-  gu3:['{Nat}, then {twalk} strides to the double.',{twalk:[3,8],tshape:'double',nturn:[60,300]},'line'],
+  gu3:['{Nat}, {twalk} strides to the double.',{twalk:[3,8],tshape:'double',nturn:[60,300]},'line'],
   gu4:['{Nat}, then the oxer, {twalk} strides.',{twalk:[3,8],tshape:'oxer',nturn:[60,300]},'line'],
   gu5:['Short line now, {nline} jumps.',{nline:[2,4],nturn:[60,300]},'line'],
-  gu6:['Line of {nline} coming.',{nline:[3,9],nturn:[60,300]},'line'],
-  gu7:['{Nat} first, then a vertical {twalk} strides later.',{twalk:[3,8],nshape:['oxer','vertical','water'],tshape:'vertical',nturn:[60,300]},'line']
+  gu6:['Line coming. {Nline} of them.',{nline:[3,9],nturn:[60,300]},'line'],
+  gu7:['{Nat} first, then a vertical, {twalk} strides later.',{twalk:[3,8],nshape:['oxer','vertical','water'],tshape:'vertical',nturn:[60,300]},'line']
  }),
  ...expert('next',{
   gw1:['{She} want{s} a bigger stride for the water, and {she\'has} got the turn to find it.',{nshape:'water',nturn:[60,300]},'water'],
@@ -142,13 +142,13 @@ export const going=[
   go1:['{He} need{s} a bit more canter for the oxer.',{nshape:'oxer',tempo:'slow'},'spread'],
   go2:['Oxer, and {he\'s} got plenty of canter for it.',{nshape:'oxer',tempo:['quick','even'],balanced:true},'spread'],
   go3:['Bit quick, bit flat, and it’s an oxer.',{nshape:'oxer',tempo:'quick',balanced:false},'spread'],
-  go4:['{Nwide} wide, this one, and straight out of a turn.',{nshape:'oxer',nturn:[100,300]},'spread'],
+  go4:['Wide, this one, and straight out of a turn.',{nshape:'oxer',nturn:[100,300]},'spread'],
   go5:['Just get there on a normal stride and it’s fine, this oxer.',{nshape:'oxer'},'spread'],
-  gp1:['{Prev} hit this one. {Last} will have seen that.',{nprev:true},'most'],
+  gp1:['The one before had this down. {She\'ll} have seen that.',{nprev:true},'most'],
   gp2:['{Nrow} in a row have had this one down. It’s catching all of them.',{nrow:[3,9]},'most bring!'],
-  gu1:['It’s a long {twalk} after {nat}, so land and keep riding.',{twalk:[4,8],tdist:'long',nturn:[60,300]},'line'],
-  gu2:['Short {twalk} after {nat}. Don’t want to jump in too big here.',{twalk:[3,8],tdist:'short',nturn:[60,300]},'line'],
-  gu3:['I walked {twalk} after this one. Just normal.',{twalk:[3,8],tdist:'fair',nturn:[60,300]},'line'],
+  gu1:['Long {twalk}, after {nat}. Land and keep riding.',{twalk:[4,8],tdist:'long',nturn:[60,300]},'line'],
+  gu2:['Short {twalk}, after {nat}. Don’t want to jump in too big here.',{twalk:[3,8],tdist:'short',nturn:[60,300]},'line'],
+  gu3:['I walked {twalk}, after this one. Just normal.',{twalk:[3,8],tdist:'fair',nturn:[60,300]},'line'],
   gu4:['{Nat}, and then get your eye on the next one.',{nline:[2,9],nturn:[60,300]},'line']
  }),
  ...caller('turn',{
@@ -220,8 +220,8 @@ export const going=[
   gg2:['{Hage} years old, and {he} looks great.',{hage:[12,18],balanced:true},'hage'],
   gg3:['Only {hage}, remember. It’s a lot for {him}.',{hage:[7,9]},'hage'],
   gg4:['{Age} now, and still riding like that.',{age:[45,65],balanced:true,clean:true},'age'],
-  gg6:['Last time out it was {lastF}. This looks like a different horse.',{lastF:[8,40],clean:true,balanced:true,done:[4,18]},'last'],
+  gg6:['Bad day last time out. This looks like a different horse.',{lastF:[8,40],clean:true,balanced:true,done:[4,18]},'last'],
   gg7:['{She} normally like{s} to go a lot quicker than this.',{quick:true,tempo:['even','slow'],stage:'first'},'quick'],
-  gg8:['Yeah, {last} always goes at this pace.',{quick:true,tempo:'quick'},'quick']
+  gg8:['Yeah, always this pace, this rider.',{quick:true,tempo:'quick'},'quick']
  })
 ]

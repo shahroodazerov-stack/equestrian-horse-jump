@@ -80,7 +80,7 @@ export function fill(text:string,f:Facts,extra:Words,tongue:Pick<Tongue,'say'|'a
  let ok=true
  const out=text.replace(/\{([^}:]+)(?::(\w+))?\}/g,(_,name:string,form?:string)=>{
   const low=name[0].toLowerCase()+name.slice(1),v=(extra[low]??f[low as Key]) as string|number|boolean|undefined
-  if(v===undefined||v===''||typeof v==='boolean'){ok=false;return ''}
+  if(v===undefined||v===''&&!(low in extra)||typeof v==='boolean'){ok=false;return ''}
   const cap=low!==name,s=extra[low]??tongue.say(low,v,form,cap,f)
   const w=cap?s[0].toUpperCase()+s.slice(1):s
   return mark&&!(low in extra)&&!tongue.inside?.has(low)?from+w+to:w

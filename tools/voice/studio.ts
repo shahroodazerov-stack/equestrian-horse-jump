@@ -4,7 +4,8 @@
 // _take2 at the end. tools/voice/pack.py finds the words by this name.
 import type {Voice} from '../../web/show/commentary'
 export const people:Record<Voice,string>={caller:'fergal',expert:'isolde'}
-const plain=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+const spelt:Record<string,string>={ß:'ss',ø:'o',æ:'ae',ł:'l',œ:'oe'}
+export const plain=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replace(/[ßøæłœ]/g,c=>spelt[c]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export function fileOf(voice:Voice,id:string,...change:string[]){
  const [group,...rest]=id.split('.')
  return [people[voice],group,plain(rest.join('.').replace('/2','b')),...change.map(plain).filter(Boolean)].join('_')

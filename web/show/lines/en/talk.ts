@@ -38,7 +38,7 @@ export const talk=[
  ...caller('line',{
   ta1:['Was that one out? | Yeah, {strides}. It’s a {walked}.',{...clean,out:1},'strides'],
   ta2:['{Strides} there. Would you have done that? | In a jump-off, maybe.',{fell:false,out:1,stage:'first'},'strides'],
-  ta3:['How many did you walk there? | {Walked}, same as {last}.',{fell:false,walked:[4,7],is:f=>f.strides===f.walked},'strides'],
+  ta3:['How many did you walk there? | {Walked}, same as they did.',{fell:false,walked:[4,7],is:f=>f.strides===f.walked},'strides'],
   ta4:['Extra stride there. | Yeah, that’s fine.',{...clean,added:1},'strides']
  }),
  ...caller('next',{
@@ -60,7 +60,7 @@ export const talk=[
   ta4:['And {he\'s} a stallion. | Yeah, well behaved though.',{sex:'stallion'},'sex stallion!'],
   ta5:['{Last} was clear last time out. {LastCity}.',{lastClear:true},'last'],
   ta7:['They were eliminated in {lastCity}. | Yeah, so just a nice start today.',{lastOut:true},'last'],
-  ta8:['{Rank:th} in the world. | Yeah, had a good season.',{rank:[8,60],form:'up'},'rank belong!'],
+  ta8:['{Rank:th} in the world. | Yeah, had a good season.',{rank:[8,40],form:'up'},'rank belong!'],
  }),
  ...caller('task',{
   ta1:['Is it hard, going first? | It is. You haven’t seen anybody else do it.',{opener:true,stage:'first'},'plan'],

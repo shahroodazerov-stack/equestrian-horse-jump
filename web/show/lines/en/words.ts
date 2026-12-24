@@ -17,7 +17,7 @@ const tenths=(v:number)=>{const n=Math.round(v*10);return n===5?'half a second':
 const figures=new Map<string,string>(Array.from({length:100},(_,n)=>[[word(n),String(n)],[nth(n),n<21?n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'):nth(n)]] as [string,string][]).flat().filter(([w])=>w&&!/^\d/.test(w)))
 export const number=(v:string)=>figures.get(v.toLowerCase())
 // These have only a few words each. A phrase with one of them is recorded whole.
-export const inside:ReadonlySet<string>=new Set(['strides','walked','usual','twalk','nwalk','hand','nhand','side','rein','sex','nline','nshape','tshape','shape','air','closeLabel'])
+export const inside:ReadonlySet<string>=new Set(['hand','nhand','side','rein','sex','shape'])
 export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?key==='cls'?title(v):v.split(' + ').join(', ').replace(/, ([^,]+)$/,v.includes(' + ')?' and $1':', $1'):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?(v<1?tenths(v)+(/tenth/.test(tenths(v))?' of a second':''):v.toFixed(1)+' seconds'):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
 
 // {she} {her} {hers} speak of the rider, {hers} stands before a noun, {s} and
