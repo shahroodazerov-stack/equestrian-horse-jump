@@ -734,10 +734,13 @@ function mend(c:Career){
  for(const h of y.horses)if(h.hurt&&h.hurt.until<=at)delete h.hurt
  if(y.horses.some(h=>!h.owner&&!h.hurt))for(const h of y.horses.filter(h=>h.lent))part(y,h,'Returned')
 }
-// Is there one of your own that can start within three weeks?
-const soon=(c:Career)=>c.state!.horses.some(h=>h.lent||!h.hurt||h.hurt.until-now(c)<=3)
+// Is there one that can start within three weeks?
+const soon=(c:Career)=>c.state!.horses.some(h=>!h.hurt||h.hurt.until-now(c)<=3)
 function borrow(c:Career,top=Math.max(120,...c.state!.horses.map(h=>h.grade))):Horse{
- const y=c.state!,h=newHorse(y.nextHorse++,0,c.season,{...lent(y,c.season,top),fit:70,fresh:95,owner:'valentin',lent:1});h.record=marked(recordFor(y,h));y.horses.push(h);return h
+ const y=c.state!
+ // One on loan that has gone lame goes home for the next one.
+ for(const h of y.horses.filter(h=>h.lent))part(y,h,'Returned')
+ const h=newHorse(y.nextHorse++,0,c.season,{...lent(y,c.season,top),fit:70,fresh:95,owner:'valentin',lent:1});h.record=marked(recordFor(y,h));y.horses.push(h);return h
 }
 // The boxes hold your own horses. One on loan stands at Valentin's.
 // Whoever sends you one pays for a box next door as well.
