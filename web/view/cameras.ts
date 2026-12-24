@@ -17,7 +17,7 @@ import {arc,crane as raise,overFences} from './over-fences'
 import {fromSaddle,seat} from './saddle'
 import {television} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
-const {sin,cos,PI}=Math
+const {sin,cos,PI}=Math,smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
 export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number}}
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
@@ -51,7 +51,8 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(cam===1){pos=pt(-9,7.2+.22*h);target=pt(2.7,.6);fov=51}
    if(cam===2){
     // How near the next fence is: he looks up and the rail stands between the ears.
-    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=fromSaddle(actor.face.position,s,turn,look.head,comfort,s[19]>=0?1:q*q*(3-2*q))
+    // On the way down he lowers his eyes again, all of it before he lands.
+    const q=s[20]>=0?clip((9.5-s[21])/6.5):0,e=fromSaddle(actor.face.position,s,turn,look.head,comfort,s[19]>=0?1-smooth((s[19]-.4)/.6):smooth(q))
     pos=pt(e.forward,e.up,e.side)
     target=pt(e.forward+10*cos(e.look),e.up-10*Math.tan(e.down),e.side+10*sin(e.look))
     fov=comfort?68:seat.lens;near=e.near

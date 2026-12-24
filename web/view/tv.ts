@@ -14,7 +14,7 @@ export const tv={fence:10,long:11,wire:12,rail:13}
 export const lens={
  // On the grass behind the wing: metres past the fence, metres beside the wing, height,
  // degrees, and where it looks: metres before the fence and height.
- fence:{past:2.6,beside:1.5,high:.3,wide:58,at:-.9,up:1.45},
+ fence:{past:2.6,beside:1.5,high:.3,wide:58,at:-.7,up:2.05},
  // 400 mm on a full frame. It opens only when he comes so near that he would not fit.
  long:{fov:3.44,high:[4.2,3.2,5.4],tall:3.7,least:46,most:125},
  // On the cable: metres up, behind and beside him, degrees. Before the last fence it swings

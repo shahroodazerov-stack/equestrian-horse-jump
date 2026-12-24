@@ -19,7 +19,7 @@ import {pair} from './pair'
 import type {Rails} from './rail-motion'
 import {renderer} from './render'
 import {receiveLight} from './riding-light'
-import {headless} from './saddle-view'
+import {headless,ownSleeves} from './saddle-view'
 import {currentRevision} from './sim'
 import {spot} from './spot'
 import {surfaceView} from './surface-view'
@@ -123,7 +123,7 @@ export async function gameView(canvas:HTMLCanvasElement){
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);thrifty(actor.root);soakPair(actor.root);sc.add(actor.root)
+   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);thrifty(actor.root);ownSleeves(actor.rider);soakPair(actor.root);sc.add(actor.root)
    // A buckle in the shade of the body needs no shadow of its own.
    if(tier.casters)actor.root.traverse(o=>{if(o instanceof T.Mesh&&o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.castShadow=o.geometry.boundingSphere!.radius>=tier.casters}})
    land.relay?.track(actor)
@@ -159,8 +159,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   fov=angle_
   const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
-  // From the saddle the near plane passes in front of the rider's own face,
-  // his chin strap and his jacket, so the hands, the reins and his shadow stay.
+  // From the saddle the rider's own head and trunk are left out (web/saddle-view.ts),
+  // so the hands, the reins and his shadow stay.
   // Who has fallen off is seen from outside, with a head, once the lens is clear of it.
   const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
   if(masked!==saddle)headless(actor.rider,masked=saddle)
