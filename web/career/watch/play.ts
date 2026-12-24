@@ -1,0 +1,151 @@
+// Shows the last fences of somebody else's round, with the cameras of the replay, the
+// clock running and the faults as they fall. The horse canters on behind the board with
+// the result. Any key, click or button of the pad ends it.
+import {PerspectiveCamera} from 'three'
+import {tr} from '../../../content/text'
+import {page} from '../../app/flow'
+import {quality,prepareRide} from '../../app/apply'
+import {on} from '../../app/actions'
+import {boardLine,colours,teamFlag,time as written} from '../../app/format'
+import {arrive} from '../../app/pages/brief'
+import {canDraw,discardDraw} from '../../app/preview'
+import {onScreen} from '../../app/screens'
+import {app,motion} from '../../app/state'
+import {cutAt,cuts,type Cut} from '../../director'
+import {restart,strap,strapHtml} from '../../interface/strap'
+import {firstView} from '../../present'
+import {coreOf} from '../../riding-core'
+import {Run} from '../../run'
+import {looksOf} from '../../show/honour/company'
+import {through} from '../../show/replay/film'
+import type {At} from '../../show/replay/stock'
+import {Stock} from '../../show/replay/stock'
+import {RideOut} from '../../show/way-out'
+import {empty,type RideEvent} from '../../sim'
+import {arrived} from '../../travel'
+import {announce,ui} from '../../ui'
+import {hang,wardrobe} from '../../wardrobe'
+import {label,type Course} from '../../../content/courses'
+import type {Found} from './find'
+import {clock,meant,opening} from './stretch'
+import type {Round} from './watch'
+import '../../interface/finish.css'
+
+export type Mine={faults:number,time:number}
+type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,yard:ReturnType<typeof wardrobe>,since:number,held:boolean,start:number}
+let film:Film|undefined
+const eye=new PerspectiveCamera(30,1,.04,1800)
+// How long the board stands when nobody presses anything, in seconds.
+const stands=4.2
+
+// The clothes are those of the prize-giving, so everybody is known again by them.
+function pairOf(r:Round):{course:Course,yard:unknown}{
+ const l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team}),horses:unknown[]=[],riders:unknown[]=[]
+ horses[l.mount]={...l.horse,rider:l.who};riders[l.who]=l.rider
+ for(const list of [horses,riders])for(let i=0;i<list.length;i++)list[i]??={}
+ return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders}}
+}
+export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
+ const {course,yard}=pairOf(r)
+ if(!arrived(course)){arrive(course,()=>show(r,f,done,mine));return}
+ // The wardrobe belongs to the player. It is lent for these seconds and never saved.
+ const own=wardrobe();page('watch','watched');hang(yard)
+ const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
+ app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
+ const reel=new Stock(make() as never),list=cuts(reel),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
+ quality();prepareRide(course,app.horse);app.view.reset();app.view.land.clear();motion.reset()
+ film={r,f,run:app.run,list,carry:0,done,yard:own,since:0,held:true,start,...(mine?{mine}:{})}
+ go(start);draw(r)
+ app.lastView=0;app.tickTime=performance.now()
+}
+// Hoof prints of the last seconds are there when the picture begins.
+function go(tick:number){
+ const {run}=film!;run.seek(Math.max(0,tick-360))
+ if(app.view.land.footing)run.restoreFooting(app.view.land.footing.stepAt)
+ while(run.s[0]<tick&&!run.finished)run.step(empty(),e=>heard(e,true))
+ motion.previous.set(run.s)
+}
+function heard(e:RideEvent,quiet=false){
+ const s=film!.run.s
+ if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
+ else if(e.type===8)app.view.land.crossed(s,e.index,e.limb,e.plane)
+ if(!quiet)app.audio.play(e,app.course,s,app.horse)
+}
+function draw(r:Round){
+ // The whole picture is the button, and it has no plate.
+ ui.innerHTML=`<div class="hud" id="hud">${strapHtml(colours(r.team),r.team,r.name,r.horse,false)}</div><div class="tele"><button class="tvnext" data-act="watched" data-first aria-label="${tr`Go on`}"></button></div>`
+ restart();read()
+}
+// Faults and time as they are at this tick.
+function read(){
+ const {r,f,run,mine}=film!,s=run.s,{faults,time,from}=r.job.want,seconds=film!.out?time:clock(f,time,s[0],from),got=film!.out?faults:s[27],limit=r.job.course.limit,g=app.course.g[s[24]]
+ strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:tr`Your time`,value:mine.time.toFixed(2)}}:{})})
+ app.view.land.board(written(seconds),String(+got.toFixed(1)),boardLine(),film!.out?tr`FINISH`:tr`NEXT   ${g?label(g):tr`FINISH`}`)
+}
+function board(){
+ const {r,mine}=film!,{faults,time}=r.job.want,say=meant({faults,time},mine),host=ui.querySelector('.tele')
+ ui.querySelector('#hud')?.remove()
+ host?.insertAdjacentHTML('beforeend',`<div class="tvresult"><div class="tvwho">${teamFlag(r.team)}<b>${r.name}</b><span>${r.horse}</span></div><div class="tvsum"><strong class="tvtime">${written(time)}</strong><span class="tvfaults${faults?' some':''}"><b>${faults}</b><small>${faults===1?tr`fault`:tr`faults`}</small></span></div><p>${say}</p></div>`)
+ announce(`${r.name}, ${written(time)}, ${say}`)
+}
+// A round that was not known yet goes on to its board first: the result is why one looks.
+function press(){if(!film)return;if(film.mine&&!film.out){finish();return}end()}
+function finish(){
+ const {run}=film!;if(film!.out)return
+ if(run.s[0]<run.rec.ticks)run.seek(run.rec.ticks)
+ film!.out=new RideOut(run,app.course);film!.since=0;film!.cut=undefined;board();app.view.reset()
+}
+export function end(){
+ const q=film;if(!q)return
+ film=undefined;app.view.lend();app.audio.clear();hang(q.yard);q.done()
+}
+function aim(pose:Float32Array){
+ const q=film!,s=q.run.s;let shot
+ if(!q.out){
+  const now=cutAt(q.list,s[0]);if(now!==q.cut){q.cut=now;app.cam=now.cam;app.view.reset()}
+  const horse:At=[pose[1],pose[33]+1.24+pose[17],-pose[2]];shot=now.shot?.eye?.(horse,innerWidth/innerHeight,0)
+ }else if(q.out.shot&&q.out.at>1.1){
+  // From the ground, as after every round of your own. The board stands on the left.
+  const {at}=q.out.shot,to:At=[pose[1]+.5*Math.sin(pose[3]),1.42+pose[33],-pose[2]-.5*Math.cos(pose[3])],away=Math.hypot(to[0]-at[0],to[2]-at[2]),k=innerWidth>innerHeight*1.25?.58*innerWidth/innerHeight/away:0
+  shot={at,to:[to[0]+k*(to[2]-at[2]),to[1],to[2]-k*(to[0]-at[0])] as At,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03}
+ }
+ if(!shot){app.view.lend();return}
+ through(eye,shot,0)
+ app.view.lend(eye,{focus:Math.hypot(...shot.to.map((v,i)=>v-shot.at[i])),aperture:app.cfg.reduced?0:shot.open*Number(app.cfg.depth),travel:undefined})
+}
+// Where the loop of the game has a pad, any button of it counts, but not one that is
+// still held from the press that brought us here.
+function pressed(){
+ const down=[...navigator.getGamepads?.()??[]].some(p=>p?.buttons.some(b=>b.pressed)),q=film!
+ if(!down)q.held=false;else if(!q.held){q.held=true;return true}
+ return false
+}
+addEventListener('keydown',e=>{
+ if(app.screen!=='watch'||!film||e.metaKey||e.ctrlKey||e.altKey)return
+ e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)press()
+},true)
+on('watched',press)
+onScreen('watched',{open:press})
+onScreen('watch',{open:press,frame(now,dt){
+ const q=film;if(!q||document.hidden)return
+ if(pressed()){press();return}
+ const {run}=q,s=run.s
+ // The first picture may take a second to be made. The ride waits for it.
+ q.carry+=app.lastView?Math.min(dt,.1)*120:0
+ app.audio.impacts.listen(app.view.listener())
+ for(;q.carry>=1&&film===q;q.carry--){
+  if(q.carry<2)motion.previous.set(s)
+  if(q.out)q.out.tick(e=>heard(e));else run.step(empty(),e=>heard(e))
+  app.audio.impacts.step(app.course,s,run.rails)
+  if(!q.out&&(run.finished||s[0]>=run.rec.ticks))finish()
+ }
+ app.audio.flush(s[0],app.course)
+ if(q.out&&q.out.at>=stands){end();return}
+ if(!canDraw())return
+ discardDraw();if(!q.out)read()
+ const at=motion.sample(s,q.carry%1);aim(at)
+ app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
+ app.lastView=now
+ if(app.view.software)app.pendingDraw=firstView(app.view.r)
+ app.audio.loop(false,s,false,app.course)
+}})

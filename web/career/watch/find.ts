@@ -6,15 +6,12 @@
 //
 //   find(…)     the whole search at once, for scripts and the worker
 //   search(…)   the same in small pieces, for a page that has other things to do
-//   mountOf(…)  the horse of a rider of the list as the simulation knows one
 import {dice} from '../../../content/people'
 import {packAssists} from '../../../content/ride-events'
 import type {Course} from '../../../content/courses'
 import type {Mount} from '../../../content/horse'
 import {Rider,skills} from '../../../tools/riding/players'
-import {along} from '../../contest'
-import {natureOf,type Mount as Listed} from '../../rivals'
-
+import {walk} from '../../../tools/riding/walk'
 import {Run} from '../../run'
 import type {Ground,Ride} from '../../vault'
 import {measured} from '../riding'
@@ -32,13 +29,6 @@ export const most=.015
 const enough=.0025
 export const budget=48
 
-// A horse of the list has one number and what it is good at. The list counts from the
-// beginner's horse to the Olympic one, the simulation from a decent national horse at 50,
-// and nobody is entered who can't jump the height. Whoever rides it knows it well.
-export function mountOf(h:Listed):Mount{
- const n=natureOf(h),q=h[2],r=dice('mount',h[0]),of=(x:number)=>Math.round(Math.min(98,42+.56*x))
- return {power:of(n.power),scope:of(q+4),care:of(n.care),courage:of(n.courage),temper:Math.round(38+24*r()),stamina:of(n.stamina),stride:Math.round(38+24*r()),strength:of(q),suppleness:of(q),rideability:of(n.rideability),technique:of(q),trust:of(q+4)}
-}
 // When the round began and ended that is on the sheet, in ticks.
 export function clockOf(ride:Pick<Ride,'events'|'ticks'|'result'>,from?:number){
  const e=from===undefined?undefined:ride.events.filter(q=>q.index===from&&(q.type===4||q.type===6)).at(-1),end=ride.ticks
@@ -50,7 +40,7 @@ export const timeOf=(ride:Ride,from?:number)=>{const c=clockOf(ride,from);return
 const answers=.95,quiet=5.78
 export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:number|string,tries:number,more:More):Generator<undefined,Found|undefined>{
  if(want.status||!(want.time>0))return
- const r=dice('watch',seed,course.id),version=more.version??measured,c:Course=look?{...course,entry:look}:course,len=want.from===undefined?course.len:course.len*(1-along(course,want.from))
+ const r=dice('watch',seed,course.id),version=more.version??measured,c:Course=look?{...course,entry:look}:course,way=walk(course),len=want.from===undefined?course.len:way.at[way.at.length-1]-way.stops[want.from].at
  const goal=len/want.time,gates=course.g.flatMap((g,i)=>g.k===1&&!g.alt?[i]:[]),rails=Math.floor(want.faults/4)
  let best:Found|undefined,off=0,n=0,sum=0
  for(let k=0;k<tries;k++){
