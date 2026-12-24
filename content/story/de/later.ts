@@ -526,5 +526,121 @@ export const later:Texts={
   {lines:[
    'Seit {years} Jahren steckt Georges Zettel in diesem Mantel. Am Freitag war der in der Reinigung.',
    see('Sie zeigt dir eine kleine weiße Kugel aus Papier.'),
-   'Ich habe gemerkt, dass ich nichts nachschlagen musste.']}]
+   'Ich habe gemerkt, dass ich nichts nachschlagen musste.']}],
+ // --- Winter, mit einem Jahr dahinter -----------------------------------------------------------
+ poles:[
+  {lines:[
+   see('Vor Hanneke liegen zwei Blätter, für jedes Jahr eins.'),
+   '{Starts} Runden, {down} Stangen. Letztes Jahr waren es {starts0} und {down0}.',
+   'Das ist weniger. Ich habe nach dem Rechenfehler gesucht, und es gibt keinen.']},
+  {lines:[
+   'Letztes Jahr {down0} Stangen in {starts0} Runden. Dieses Jahr {down} in {starts}.',
+   see('Sie schiebt das Blatt über den Tisch, bis es vor dir liegt.'),
+   'Ich sage nichts dazu. Ich möchte nur nicht allein damit sein.']},
+  {lines:[
+   'Dieses Jahr {down} Stangen in {starts} Runden, letztes Jahr {down0} in {starts0}.',
+   'Wir haben also ein Jahr gearbeitet und stehen, wo wir standen.',
+   'Die anderen haben auch gearbeitet. Stehen bleiben ist da nicht nichts.']}],
+ midnight:[
+  {lines:[
+   'Bei uns sagt man, an Heiligabend um Mitternacht können die Tiere reden.',
+   'Letztes Jahr bin ich schlafen gegangen. Diesmal bin ich geblieben. {Call} hat mich angeguckt, bis zehn nach.',
+   see('Er fegt die Stallgasse, und die ist sauber.'),
+   '{Er} will nur nicht anfangen.']},
+  {lines:[
+   'Heiligabend um Mitternacht reden die Tiere. Deshalb geht bei uns da keiner in den Stall.',
+   'Man könnte etwas über sich hören.',
+   see('{Horse} atmet ihm in den Kragen.'),
+   'Ich war drin. Es ging. Es ging meistens um Hafer.']}],
+ twocolumns:[
+  {lines:[
+   see('Eine Karte von Luana, mit einem Pferd in roter Mütze. Hinten stehen zwei Spalten.'),
+   'Du {you}, ich {they}. Letztes Jahr waren es {you0} und {they0}.',
+   'Ich habe eine Nachzählung beantragt. Frohe Weihnachten.']},
+  {lines:[
+   see('Eine Karte von Luana, mit einem Pferd in roter Mütze. Über eine Ecke hat sie einen Stern geklebt.'),
+   'Ich {they}, du {you}. Letztes Jahr {they0} und {you0}. Ich sag’s nur, weil Weihnachten ist.',
+   see('Unter dem Stern steht: „Hol’s dir wieder.“')]},
+  {lines:[
+   see('Eine Karte von Luana, mit einem Pferd in roter Mütze. Die Zahlen darauf sind zweimal durchgestrichen.'),
+   '{You} für jeden. Ich hab dreimal gezählt, und meine Mutter hat auch gezählt.',
+   'Sie sagt, wir sollen einfach die Pferde verheiraten.']}],
+ // --- Die Jahre neun bis zwölf -----------------------------------------------------------------------
+ isfive:[
+  {lines:[
+   see('Halvard führt ein braunes Pferd, das überall gleichzeitig hinwill.'),
+   'Er ist fünf. Wenn er so alt ist wie Nattergal, als du kamst, bin ich {sum}.',
+   'Ich habe das zweimal gerechnet. Dann habe ich ihn gekauft.']},
+  {lines:[
+   'Ich habe wieder einen Fünfjährigen. Gestern hatte er Angst vor einem Becher.',
+   'Ich bin {age}. Ich sollte es besser wissen.',
+   see('Er holt den Becher aus der Manteltasche. Er hat eine Delle.'),
+   'Wir üben abends.']}],
+ thedoors:[
+  {lines:[
+   'Ich habe zu Hause die Stalltüren streichen lassen. Grün. Es hat eine Woche gedauert.',
+   'Der Mann wollte wissen, was mit der Schrift passiert. Georges Schrift, an jeder Tür.',
+   'Ich habe gesagt, er soll drum herum streichen.']},
+  {lines:[
+   'Ein junger Mann möchte meine Boxen kaufen. Er meint das Gebäude.',
+   'Ich habe ihm die Türen gezeigt. Er sagte, die Schrift geht mit dem Schleifgerät weg.',
+   see('Philippa faltet die Startliste, einmal und genau.'),
+   'Nach vier Minuten war er wieder auf der Straße.']}],
+ thechair:[
+  {lines:[
+   see('An der {n_} setzt sich Hanneke hin. Sie hat einen Klappstuhl dabei, und keiner hat gesehen, wie sie ihn trug.'),
+   'Bis hierher gehe ich mit. Den Rest gehst du, und dann kommst du und erzählst.',
+   'Wenn es stimmt, nicke ich. Wenn nicht, stehe ich auf.']},
+  {lines:[
+   'Vom Stuhl aus sehe ich, was ich im Gehen nie gesehen habe. An der {n_} schauen alle nach unten.',
+   see('Sie sitzt sehr gerade, als würde der Stuhl fahren.'),
+   'Ich hätte mich vor zwanzig Jahren hinsetzen sollen.']}],
+ stopcounting:[
+  {lines:[
+   see('Luana zeigt dir ihren Unterarm. {You} zu {they}, mit Kugelschreiber, halb abgewaschen.'),
+   'Seit {place} zähl ich uns zwei. Jetzt hör ich auf.',
+   'Ich hab gemerkt, dass ich hoffe, du bleibst null. Das macht die ganze Rechnung kaputt.']},
+  {lines:[
+   'Es steht {you} zu {they}. Das kriegst jetzt du, im Lkw ist kein Platz mehr.',
+   see('Es ist ein Schulheft. Auf der ersten Seite steht {place}, in einer sehr jungen Schrift.'),
+   'Zeig’s keinem. Im ersten Jahr hab ich geschummelt.']}],
+ thepencil:[
+  {lines:[
+   see('Hanneke legt ein Heft auf den Tisch und ihren Bleistift obendrauf. Das Heft ist voll.'),
+   '{Count} Runden. Alle von dir.',
+   'Das nächste schreibst du selbst. Ich sehe es mir dienstags an.']},
+  {lines:[
+   'Ich habe {count} Runden von dir aufgeschrieben. Gestern wollte ich eine aufschreiben und schlief.',
+   'Ab jetzt machst du das. Das Datum, das Pferd, und was du anders machen würdest. Eine Zeile.',
+   see('Am Bleistift sind Zahnspuren. Du hattest immer gedacht, die wären von {horse}.')]}],
+ ofmine:[
+  {lines:[
+   'Vor dir hatte ich neun. Alle verkauft. Die Hefte hab ich noch.',
+   'Bei dir waren es {count}. {Old} davon kann ich besuchen, wann ich will.',
+   see('Er holt eine Möhre aus der Tasche und bricht sie in {old} Stücke.'),
+   'Also gehe ich hin.']},
+  {lines:[
+   'Meine Mutter fragt am Telefon, was ich denn nun davon habe.',
+   'Ich hab gesagt: {old}. Ich hab gesagt, die stehen am Zaun.',
+   see('Tomek zählt sie von da, wo er steht, noch einmal nach. Es stimmt immer noch.')]}],
+ thefirm:[
+  {lines:[
+   'Mein Vater möchte aufhören. Er hat gefragt, ob ich die Firma will.',
+   'Ich habe gesagt, dass ich um sechs Uhr reite. Er sagte: Ich weiß. Ich höre das Tor.',
+   see('Valentin sieht seine Handschuhe an.'),
+   'Er hört es seit fünfundzwanzig Jahren und hat es nie gesagt.']},
+  {lines:[
+   'Ich war bei den Ventilen. Ich bin jetzt Teilhaber, donnerstags.',
+   'Dort arbeitet ein Mann seit vierzig Jahren. Er wollte wissen, wie {horse} sich reitet. Er liest alle eure Listen.',
+   'In dem Gebäude hatte mich noch nie jemand nach einem Pferd gefragt.']}],
+ backmonday:[
+  {lines:[
+   see('An der Tür der Futterkammer hängt ein Zettel. „Bin Montag wieder da.“ Es ist Tomeks Schrift.'),
+   see('Darauf steht, wer was bekommt und wann und mit wem man reden muss. Der Zettel hat vier Seiten.'),
+   see('Ganz unten steht: „Sag {call}, wo ich bin. Warum, muss {er} nicht wissen.“')]},
+  {lines:[
+   'Ich war drei Tage weg. Das erste Mal, seit ich bei dir bin.',
+   'Da war ein Meer. Es ist groß. Keiner muss es ausmisten.',
+   see('{Horse} hat sich in der Box umgedreht und schaut die Wand an.'),
+   'Bis Mittwoch ist {er} beleidigt. Das mag ich.']}]
 }
