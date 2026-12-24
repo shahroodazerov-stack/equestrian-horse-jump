@@ -58,7 +58,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
   sc.environment=surround;sc.environmentIntensity=1
   sc.add(diffuseProbe(surround,1));sc.remove(sky)
   // Masts on both sides: two soft shadows. A single hard one was that of an afternoon sun.
-  lamp(key,[.97,1,1.04],2.7);lamp(rim,[.97,1,1.04],2.1);key.shadow.intensity=bankShade.takes
+  lamp(key,[.97,1,1.04],3.6);lamp(rim,[.97,1,1.04],2.7);key.shadow.intensity=bankShade.takes
   rim.position.copy(lampAxis(-1,1));sc.userData.twoMasts=rich?[bank(sc,rim,lampAxis(-1,1))]:[]
   sc.userData.exposure=1.55
   sc.userData.ambient=rig.sky/Math.PI
