@@ -1103,6 +1103,25 @@ void strikes(int i,float gap,int leg){
  w.thrown=max(w.thrown,o.throws);w.turns=max(w.turns,o.turns);
  if(o.how==horse::Over){emit(HorseFall,i);end(5,s.tick);}
 }
+// A table is solid all the way across. Who comes too short over its front edge does not fall into
+// it: he puts his feet down on the top and pushes himself off again. That costs pace, and a rider
+// who is not with him feels it.
+void banks(int i,float dx,float dz){
+ const Gate&g=gates[i];if(g.kind!=Bank||g.depth<.4f||w.time<w.a.push)return;
+ const float top=g.h+terrain(g.u,g.v)-s.ground;
+ for(int j=0;j<4;j++){
+  Foot&f=s.foot[j];const float u=s.u+f.x*dx+f.z*dz,v=s.v+f.x*dz-f.z*dx,a=along(g,u,v),low=top-f.y;
+  if(low<=0||a<.05f||a>g.depth||fabsf(across(g,u,v))>g.width*.5f)continue;
+  f.y=top;
+  const int bit=1<<(4+j);
+  if(w.planes&bit)continue;
+  w.planes|=bit;emit(Rub,i,low,j,1);
+  if(low<.06f)continue;
+  const float hard=ease(.05f,.45f,low)*(j%2?1.f:.6f),took=min(s.speed-2.5f,.9f*hard);
+  if(took>0){w.a.lost+=took*(w.time-w.a.push)+.5f*w.a.push*took;w.a.out-=took;}
+  w.thrown=max(w.thrown,.55f*hard);w.turns=max(w.turns,.30f*hard);w.hit=1;
+ }
+}
 // The hoof that the player sees, between the last tick and this one.
 void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,float below,float dx,float dz){
  const float u0=pu+old.x*dx+old.z*dz,v0=pv+old.x*dz-old.z*dx,u1=s.u+f.x*dx+f.z*dz,v1=s.v+f.x*dz-f.z*dx;
@@ -1810,7 +1829,8 @@ void canter(const Gate*g,float runway,float align){
   // Between two parts of one fence nobody has time to say much. There he looks for himself.
   const float within=g->part>=2&&w.jumped+w.strides<4?tune.eyeWithin*(.7f+.6f*w.t.scope):0;
   // A horse in balance, who is not held and trusts the hand, looks for his own stride. One who is run off his feet does not.
-  const float own=max(within,w.carried&&s.mode!=2?tune.eyeOwn*ease(.60f,.88f,s.balance)*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
+  // At a gallop he has longer strides to play with, and if his head is left alone he plays with them.
+  const float own=max(within,w.carried?(s.mode==2?tune.eyeGallop*ease(.38f,.68f,s.balance):tune.eyeOwn*ease(.60f,.88f,s.balance))*(1-min(1.f,s.against))*(.5f+.5f*s.trust)*(1-.6f*w.dull):0);
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-max(most,own),max(most,own));
@@ -2146,6 +2166,7 @@ s.reach=s.air<0?0:wave(s.air);
  // until the hind feet have passed it too.
  if((s.air>=0||w.jumped)&&!s.status){
   const int i=w.active;const Gate&g=gates[i];
+  if(s.air>=0&&s.mode==2)banks(i,dx,dz);
   for(int j=0;j<4;j++)judgeFoot(i,g,old[j],s.foot[j],j,u,v,below,dx,dz);
  }
  if(s.mode!=1)poles();
