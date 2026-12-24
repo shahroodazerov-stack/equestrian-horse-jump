@@ -1,11 +1,11 @@
-// The riding lesson: eight short rides, each with one idea. They stand in the
+// The riding lesson: nine short rides, each with one idea. They stand in the
 // arena that the game opens with. What Hanneke Boswinkel says in them is in
 // web/interface/lesson-words.ts, and when, in web/interface/lesson.ts.
 import {tr} from './text'
 import {arc,gate,intro,length,line,schooling,type Course,type Gate,type P} from './courses'
 const pi=Math.PI
 // The first four lessons of the game. Old rides on them still play, and
-// whoever finished them has finished these eight as well.
+// whoever finished them has finished these nine as well.
 function round(id:string,name:string,question:string,g:Gate[],route:P[],slack:number,limit=0):Course{
  const l=length(route),[x,y]=route[0]
  return {id,name,mode:0,night:false,question,g,route,spawn:[x,y-7],yaw:0,len:l,limit:limit||Math.ceil(l/slack)}
@@ -51,25 +51,30 @@ function rhythm(){
  return round('rhythm',tr`Leg in the beat`,tr`One leg, once a stride.`,[
   gate([26,-47],up),gate([26,-18],up,1,.5,0,5),gate([8,-9],down,2,.6,0,1),gate([-10,0],up,3,.65,0,4),gate([-28,-8],down,4,.7,0,6),gate([-28,-32],down,5)],route,0,120)
 }
-// 4. Long straight lines, so that there is time to take him together and to let go.
+// 4. Three turns, each tighter than the one before: 13 m, 9 m and 8 m from the middle. The fence
+// after each of them is low, and he comes to it as the turn left him.
+const bending=()=>round('bend',tr`Round the leg`,tr`Inside leg, outside rein.`,[
+ gate([30,-47],up),gate([30,-24],up,1,.4,0,3),gate([4,-11],down,2,.5,0,1),gate([-14,0],up,3,.55,0,4),gate([-30,-12],down,4,.6,0,2),gate([-30,-32],down,5)],
+ (()=>{const r:P[]=[[30,-47]];line(r,[30,14]);arc(r,17,14,13,0,pi);line(r,[4,-27]);arc(r,-5,-27,9,0,-pi);line(r,[-14,18]);arc(r,-22,18,8,0,pi);return line(r,[-30,-32])})(),0,120)
+// 5. Long straight lines, so that there is time to take him together and to let go.
 const distance=()=>round('spot',tr`Take and give`,tr`Both hands closed, then open.`,[
  gate([-30,-47],up),gate([-30,-10],up,1,.6,0,2),gate([-2,-4],down,2,.65,0,1),gate([26,-6],up,3,.7,0,3),gate([26,26],up,4,.75,0,5),gate([26,42],up,5)],sides([-30,-2,26],24,-24,42),0,120)
-// 5. The same 24 m three times. As it comes they are six strides.
+// 6. The same 24 m three times. As it comes they are six strides.
 export const between=24
 const strides=()=>round('strides',tr`Shorter and longer`,tr`24 m in six strides, in seven, in five.`,[
  gate([-30,-47],up),gate([-30,-20],up,1,.3,0,1),gate([-30,4],up,2,.3,0,1),gate([-2,14],down,3,.3,0,4),gate([-2,-10],down,4,.3,0,4),
  gate([26,-10],up,5,.3,0,3),gate([26,14],up,6,.3,0,3),gate([26,34],up,7)],sides([-30,-2,26],26,-26,34),0,120)
-// 6. Six fences to go with him, two and two: 21.8 m are five strides, 18.2 m are four.
+// 7. Six fences to go with him, two and two: 21.8 m are five strides, 18.2 m are four.
 const related=()=>round('related',tr`Go with the jump`,tr`Fold at the take-off, sit up after it.`,[
  gate([-28,-47],up),gate([-28,-18],up,1,.75,0,2),gate([-28,3.8],up,2,.8,0,3),gate([0,12],down,3,.8,0,4),gate([0,-6.2],down,4,.85,0,5),
  gate([28,2],up,5,.8,.6,3),gate([28,26],up,6)],sides([-28,0,28],24,-24,26),0,120)
-// 7. Two strides inside the first double, one inside the second. 11 m and 7.6 m,
+// 8. Two strides inside the first double, one inside the second. 11 m and 7.6 m,
 // placed so that a steady canter meets all of them.
 const doubles=()=>round('double',tr`A combination`,tr`Two strides, then one.`,[
  gate([-28,-47],up),gate([-28,-14],up,1,.85,0,6),gate([0,13],down,2,.85,0,4,1),gate([0,2],down,2,.85,0,4,2),
  gate([28,-8],up,3,.9,0,2,1),gate([28,-.4],up,3,.85,0,2,2),gate([28,22],up,4)],sides([-28,0,28],24,-24,22),0,120)
-// 8. All of it, and nobody takes you back. Seven jumps up to one metre.
+// 9. All of it, and nobody takes you back. Seven jumps up to one metre.
 const course=()=>round('course',tr`A first course`,tr`Seven jumps.`,[
  gate([-30,-47],up),gate([-30,-20],up,1,.8,0,2),gate([-30,12],up,2,.85,.6,3),gate([0,8],down,3,.9,0,1),gate([0,-13.8],down,4,.9,0,5),
  gate([30,-10],up,5,.9,0,4,1),gate([30,1],up,5,.9,0,4,2),gate([30,27],up,6,1,.7,0),gate([30,43],up,7)],sides([-30,0,30],26,-26,43),4.2)
-export const lessons=[walk(),steering(),rhythm(),distance(),strides(),related(),doubles(),course()]
+export const lessons=[walk(),steering(),rhythm(),bending(),distance(),strides(),related(),doubles(),course()]

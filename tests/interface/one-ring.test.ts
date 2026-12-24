@@ -1,4 +1,4 @@
-// The eight lessons stand in one ring. The next one is there at once, looks as
+// The nine lessons stand in one ring. The next one is there at once, looks as
 // if it had been built alone, leaves nothing behind, and is ridden exactly as
 // after a fresh start.
 import assert from 'node:assert/strict'
@@ -46,7 +46,7 @@ for(const [low,rich] of [[true,false],[false,true]] as const){
  const here=new Set<unknown>();sc.traverse(o=>{if(o instanceof T.Mesh)for(const q of [o.geometry,o.material].flat())here.add(q)})
  for(const q of seen)assert.equal(gone.has(q),!here.has(q),here.has(q)?'Thrown away and still in use':'Left behind')
  // The same fences as in a ring that was built for this lesson alone.
- for(const n of [0,5,7]){
+ for(const n of [0,6,8]){
   const alone=new T.Scene();venue(alone,lessons[n],low,rich);const a=look(alone)
   assert.deepEqual(first[n].fences,a.fences);assert.equal(first[n].triangles,a.triangles);assert.equal(first[n].materials,a.materials)
  }

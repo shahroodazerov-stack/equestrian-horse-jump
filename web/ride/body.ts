@@ -16,11 +16,19 @@ const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x)),fine=(x:number)=>Math.r
 export const squeezes=(ms:number)=>Math.ceil(8*(.35+.65*clip(ms/150)))/8
 const closes=(ms:number)=>.45+.5*clip(ms/420),leans=(ms:number)=>.5+.5*clip(ms/260)
 export class Body{
- private sits=0
+ private sits=0;private looks=0
  // `since` says how long an aid has been held, in milliseconds, or nothing.
  read(at:Saddle,since:(k:string)=>number|undefined,steer:number,pad:Pad,dt=1/120):Controls{
   const c=empty(),{help}=at,on=(k:string,f:(ms:number)=>number)=>{const t=since(k);return t===undefined?0:f(t)}
-  const both=on('collect',closes),left=Math.max(both,on('short',closes),pad.left),right=Math.max(both,on('long',closes),pad.right)
+  const both=on('collect',closes);let left=Math.max(both,on('short',closes),pad.left),right=Math.max(both,on('long',closes),pad.right)
+  if(at.own){
+   // In a turn the hands are a pair. The one on the outside holds against his shoulder and does
+   // not pull him out of the turn, and the inner one stays with it. Both together are still the
+   // whole hand, and the inner one alone still pulls. A touch on the look lasts for a while.
+   this.looks=Math.abs(steer)>=Math.abs(this.looks)?steer:this.looks-Math.sign(this.looks)*Math.min(Math.abs(this.looks),dt/.9)
+   const outside=(out:number,inn:number,look:number):[number,number]=>{const held=out-Math.max(0,out-inn)*.55*look;return [held,Math.max(inn,.7*look*Math.min(out,held))]}
+   if(this.looks>0&&left>right)[left,right]=outside(left,right,clip(this.looks));else if(this.looks<0&&right>left)[right,left]=outside(right,left,clip(-this.looks))
+  }
   const weight=clip(on('up',leans)-on('down',leans)+pad.y,-1,1)
   c[0]=steer
   if(help.takeOff)c[1]=fine(.75*weight)

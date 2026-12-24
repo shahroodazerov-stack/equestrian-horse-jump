@@ -80,7 +80,8 @@ function written(m:Memory,season:number,lang:Lang):YearPage|undefined{
   const slots:Record<string,string>={...wordsOf(lang)(m,d.f,moment(d.at)),...(d.round?{went:wentOf(lang)(d.round)}:{}),...(d.cls?{cls:classesOf(lang)[d.cls]??'a class'}:{}),starts:String(open.length),won:String(wins.length),clear:String(fine.length)}
   return text[key].replace(/\{(\w+)\}/g,(whole,k:string)=>{const small=k[0].toLowerCase()+k.slice(1),v=slots[k]??slots[small];return v===undefined?whole:slots[k]===undefined?v[0].toUpperCase()+v.slice(1):v})
  }
- const lines:YearLine[]=list.map(d=>({at:d.at,key:d.key,line:fill(d.key,d),facts:d.f.facts}))
+ // Two falls at the same fence of the same town in one month read alike. The first is enough.
+ const lines:YearLine[]=list.map(d=>({at:d.at,key:d.key,line:fill(d.key,d),facts:d.f.facts})).filter((l,i,all)=>all.findIndex(q=>q.line===l.line)===i)
  // The rival you met most, and then the sum.
  const rival=(['luana','valentin','halvard'] as const).map(who=>({who,l:meetings(m,who,from,to).filter(q=>q.ahead)})).sort((a,b)=>b.l.length-a.l.length)[0]
  if(rival.l.length>2){const s=score(rival.l),facts=rival.l.map(q=>q.fact);lines.push({at:to,key:'score',facts,line:fill('score',{at:to,f:{facts,score:[s.you,s.they],name:{who:names[rival.who]}}})})}

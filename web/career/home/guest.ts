@@ -23,7 +23,8 @@ export type Guest={course:Course,time:number,faults:number,
  // Missing where nobody could ride it that way. Then there is a time and no horse.
  ride?:Ride}
 type Work={key:string,guest:Guest,done:boolean,then?:(g:Guest)=>void,stop?:()=>void}
-// So many rides are tried. One takes about a fifteenth of a second.
+// So many rides are tried. One takes about a third of a second on the horse of 26, on another
+// thread. The first or the second is good enough here.
 const rides=16,near=.08
 let work:Work|undefined,riding:Guest|undefined
 const keyOf=(d:Duel)=>d.seed+'/'+d.want.faults+'/'+d.want.time+'/'+d.horse

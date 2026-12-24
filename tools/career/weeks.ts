@@ -2,7 +2,8 @@
 // a guest are, and how long each ride takes. The careers are those of play.ts. The guest
 // rides by the rules of the career and the player's side is ridden in the real simulation,
 // by the scripted rider of each level on the horse as it stands in the box.
-//   npx tsx tools/career/weeks.ts [careers=6] [seasons=2] [level]
+//   npx tsx tools/career/weeks.ts [careers=6] [seasons=2] [level] [strength of the others=50] [rider]
+// A new career begins at 50. The weak one of play.ts lies between `beginner` and `pace`.
 import * as K from '../../web/career'
 import {dueled,span,duelOf,lineOf,asked,weeksOf} from '../../web/career/home/weeks'
 import {propose} from '../../web/career/plan'
@@ -13,17 +14,17 @@ import {mountOf} from '../../web/career/watch/pair'
 import {stamp} from '../../web/rivals'
 import {remember} from '../../web/career/notice'
 import {coreAt,ridden} from './saddle'
-import {hurry} from './balance'
+import {hurry,type Who} from './balance'
 import {play,type Level} from './play'
 
-const [careers=6,seasons=2]=process.argv.slice(2,4).map(Number),only=process.argv[4] as Level|undefined
-const who={weak:'beginner',fair:'good',strong:'near'} as const,mean=(a:number[])=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length),pct=(n:number)=>Math.round(100*n)+' %'
+const [careers=6,seasons=2]=process.argv.slice(2,4).map(Number),only=process.argv[4] as Level|undefined,field=+(process.argv[5]??50),rides=process.argv[6] as Who|undefined
+const who:Record<Level,Who>={weak:rides??'beginner',fair:rides??'good',strong:rides??'near'},mean=(a:number[])=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length),pct=(n:number)=>Math.round(100*n)+' %'
 for(const level of (only?[only]:['weak','fair','strong'] as Level[])){
  const n={gaps:0,drill:0,guest:0,line:0,one:0,two:0,three:0},won:number[]=[],gaps:number[]=[],rails:[number,number]=[0,0],long:Record<string,number[]>={guest:[],line:[]},names=new Map<string,number>(),lines=new Set<string>(),found:number[]=[],speeds=hurry.map(()=>[0,0] as [number,number]);const shift:Record<string,[number[],number[]]>={};let same=0,lone=0
  for(let seed=1;seed<=careers;seed++){
   let last=-1,before=0
   // Each Monday after a show, before the week is ridden.
-  play({seed,level,seasons,on:{week(_f,at){
+  play({seed,level,seasons,field,on:{week(_f,at){
    const c=at.career,m=at.memory,y=c.state!;if(y.review||y.past?.season!==c.season)return
    const p=y.plan?.season===c.season?y.plan:y.plan=propose(c,m),s=span(c,p);if(!s||s.from===last||s.stop.week<=y.week)return
    last=s.from;n.gaps++
