@@ -43,8 +43,7 @@ export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard',Skill>={
 // Everything a rider reads from the state. The gauges of impulsion and heat,
 // the marks for strides and miss, and what the seat tells him.
 const seen=[1,2,3,4,5,6,7,8,9,10,11,14,19,20,21,22,24,25,26,29,32,31,St.Impulsion,St.Heat,St.Seat,St.LookAt,St.LookHow,St.Left,St.Miss,St.Tank,St.Hand]
-const K=(globalThis as any).process?.env??{},LOW=+(K.LOW??4.6),TOP=+(K.TOP??7.8)
-const gain=+(K.GAIN??1.2),quick=+(K.QUICK??.1),rate=+(K.RATE??1.85) // how fast he mends a miss, how he rides at a fence, his strides a second
+const slowest=4.6,quickest=7.8,gain=1.2,quick=.1,rate=1.85 // what he rides at the most to mend a miss, how much of it at once, how fast at a fence, his strides a second
 const HAND=180 // where he remembers his own hands
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const bell=(r:Dice)=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())
@@ -155,8 +154,8 @@ export class Rider{
   if(skill.keys)return this.keyboard(s,m)
   if(this.man){
    // Within a stride he pushes and holds: what counts is the canter over a whole one, and whether it grows.
-   const was=this.pace;this.pace+=(o[4]-was)*3.5/120;this.trend+=((this.pace-was)*120-this.trend)*(K.TS?+K.TS:4)/120
-   this.soon=this.pace+clip(this.trend*(K.TAU?+K.TAU:.6),-.8,.8)
+   const was=this.pace;this.pace+=(o[4]-was)*3.5/120;this.trend+=((this.pace-was)*120-this.trend)*4/120
+   this.soon=this.pace+clip(this.trend*.6,-.8,.8)
    if(tick-this.decided>=skill.think*60){this.decided=tick;this.think(s,o,q)}
    const path=this.way?.path??w.path
    this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift)
@@ -183,12 +182,12 @@ export class Rider{
   if(bend>.08)speed=Math.min(speed,6)
   if(near&&this.skip==='fill')gather=.2
   // What he saw is a moment old, and he knows it.
-  const strides=o[St.Left]<0?-1:Math.max(0,o[St.Left]-(+(K.AHEAD??1))*skill.react*o[10])
+  const strides=o[St.Left]<0?-1:Math.max(0,o[St.Left]-skill.react*o[10])
   let still=false
   if(!skill.dull&&strides>=0&&strides<=6.5&&s[19]<0&&o[20]===q.i&&o[0]>=this.landed){
    // If he is getting quicker already, the strides to come are longer than this one.
-   const n=Math.max(.9,strides-.3),miss=(this.sight(o)-(this.soon-this.pace)/Math.max(1,o[10])*n*(K.TR?+K.TR:.7))/stride
-   speed=clip(this.soon*(1+gain*miss/n),LOW,TOP)
+   const n=Math.max(.9,strides-.3),miss=(this.sight(o)-(this.soon-this.pace)/Math.max(1,o[10])*n*.7)/stride
+   speed=clip(this.soon*(1+gain*miss/n),slowest,quickest)
    // From too far off he sits still and waits for one more.
    if(strides<1.35)still=this.sight(o)>(q.g.k===2?.6:.9)
   }else if(q.bend<25&&q.gap<31&&s[19]<0&&!skill.dull){

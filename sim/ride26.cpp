@@ -1732,7 +1732,7 @@ void canter(const Gate*g,float runway,float align){
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-max(most,own),max(most,own));
  }
- w.tempo=follow(w.tempo,adjust,.5f);s.tempo=w.tempo;s.rate*=1+w.tempo;
+ w.tempo=follow(w.tempo,adjust,tune.eyeSoon);s.tempo=w.tempo;s.rate*=1+w.tempo;
  w.full=s.rate?(w.carried?w.pace:s.speed)/s.rate:0;
  // Quicker feet for a short stride and for finding them again after a fence.
  w.quick=follow(w.quick,s.gait<3?1:w.jumped&&w.strides==0?1.75f:1/w.size,11);
