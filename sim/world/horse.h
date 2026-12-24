@@ -192,7 +192,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // or leg have bent him that way, he takes them for the same question and answers fully.
  const float to=a.side+.05f*a.look,asked_=most(0,(to<0?-1.f:1.f)*(2.2f*h.bend+5.5f*h.rib)),joined=within(asked_/.45f,0,1);
  const float tip=(.27f+.30f*joined)*a.side*seat+(.018f+.016f*joined)*a.look*(.5f+.5f*seat)+.13f*h.rib;
- const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.80f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
+ const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.70f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
  // The hindquarters go out round the inner leg, until the outer rein or the outer leg
  // behind the girth keeps them on the line.
  const float guard=within(positive(h.wide)*2.2f+.85f*least(held,1),0,.9f);

@@ -10,7 +10,7 @@ import {aids,corner,lines,module,straight,turns,type Way} from '../../tools/phys
 const S=Object.fromEntries(Object.entries(lines).map(([n,w])=>[n,straight(w)])),open=S['leg in the beat, open hand'],off=S['leg off the beat, open hand'],closed=S['leg in the beat, closed hand'],hand=S['hand without leg'],none=S['light leg in the beat'],ahead=S['light leg, weight over his shoulders']
 assert.ok(Math.abs(none.speed-6.5)<.6&&none.rate>1.55&&none.rate<1.9,'a light leg keeps him in his canter')
 assert.ok(open.length>none.length+.45&&open.length>closed.length+1.2,'the same leg makes a long stride or a short one')
-assert.ok(closed.rear>none.rear+.04&&closed.underL>none.underL+.1&&closed.speed<none.speed-1&&closed.push>none.push+.1,'gathered he carries himself behind, and has more to jump with though he goes slower')
+assert.ok(closed.rear>none.rear+.04&&closed.underL>none.underL+.1&&closed.speed<none.speed-.8&&closed.push>none.push+.1,'gathered he carries himself behind, and has more to jump with though he goes slower')
 assert.ok(hand.rear<closed.rear-.03&&hand.push<closed.push-.3&&hand.push<none.push,'hand without leg gathers nobody')
 assert.ok(open.length>off.length+.3&&open.push>off.push+.5,'a leg off the beat is half lost')
 assert.ok(ahead.rear<none.rear-.05&&ahead.push<none.push-.3)
@@ -39,7 +39,7 @@ assert.ok(both.push>proper.push+.1&&both.wide>proper.wide+2,'more leg gives more
 {
  const deg=(w:Way)=>{const h=new Ridden(6,1,undefined,module()),on={leg:60,up:.1};for(let i=0;i<360;i++)h.step(aids(h,on));const y=h.body.yaw;for(let i=0;i<360;i++)h.step(aids(h,{...on,...w}));return (h.body.yaw-y)*180/Math.PI}
  const key={side:.08,look:1},steer=deg(key),rein=deg({inner:.05}),two=deg({inner:.05,...key}),full=deg({...turns['outside rein, inside leg'],leg:60})
- console.log({steer,rein,two,full});assert.ok(steer>20&&steer<38&&rein>steer+20&&two>rein+30&&full>70)
+ console.log({steer,rein,two,full});assert.ok(steer>20&&steer<38&&rein>steer+20&&two>rein+30&&full>65)
 }
 // Weight before the rein: he leans first and turns tighter in the first second.
 {

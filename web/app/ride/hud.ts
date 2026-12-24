@@ -22,7 +22,7 @@ import {letters} from '../../venue'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
-import {realAids} from '../../ride/core'
+import {ownBody,realAids} from '../../ride/core'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
@@ -157,23 +157,25 @@ function testCue():[string,string,boolean?]|undefined{
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.
-let quiet=new Quiet({leg:0,hand:0}),quietOf:unknown
+let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const run=app.run
  if(quietOf!==run){
   quietOf=run
-  const before=app.disk.rides.filter(r=>r.version>=realAids&&r.steps.length>200).length
-  quiet=new Quiet(before>2?{leg:3,hand:3}:quiet.known)
+  // A horse with a body of his own is answered in another way, so what was learned before him counts for less.
+  const mine=run.version>=ownBody,before=app.disk.rides.filter(r=>r.version>=(mine?ownBody:realAids)&&r.steps.length>200).length
+  quiet=new Quiet(before>2?{leg:3,hand:3,turn:3}:quiet.known)
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
- const ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),unpackAssists(helpNow(run)))
+ const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help)
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
-  case 'canter':return [input.device==='pad'?'jump':'up',tr`Canter`]
+  case 'canter':return [input.device==='pad'||own?'jump':'up',tr`Canter`]
   case 'gallop':return ['',hint('up')+hint('jump')+tr`Gallop`]
-  case 'leg':return ['jump',tr`Leg as the shoulders lift`]
+   case 'leg':return ['jump',own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
   case 'hands':return ['collect',tr`Take, and give`]
+  case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
  }
 }
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{

@@ -133,7 +133,7 @@ struct World{
  int carried,rounded;          // the body goes by itself now, and has begun a stride in this tick
  float pulse;                  // his short and his quick strides, as a share of those of the body
  float hand[2],press[2],rein,high; // the hands, how long each leg has pressed, the length of the reins and the seat, on their way
- float met,given;              // how much of this press came at the right moment, and all of it
+ float met,given,said;         // how much of this press came at the right moment, and all of it, and seconds since the page heard of it
  float pace;                   // his speed over the last stride
  float mood,aside,idea,ideaPace,ideaSide;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
@@ -1391,7 +1391,7 @@ void pressing(horse::Aids&a){
  const float strong=300*(1-.14f*settings[33])*(1+.16f*settings[34])*firm()*(1-.65f*w.dull);
  for(int i=0;i<2;i++){
   const float l=clamp(input.leg[i]);
-  if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=0;
+  if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=w.said=0;
   w.press[i]=l>0?w.press[i]+dt:0;
   const float n=l*strong*ease(.25f,.17f,w.press[i]),open=opens(i),one=n*dt/45;
   a.leg[i]=n;
@@ -1401,6 +1401,12 @@ void pressing(horse::Aids&a){
    s.heat=clamp(s.heat+one*tune.spurHeat*settings[34]*w.t.temper);
   }
  }
+ // The page hears of a leg when it has done its work or lets go, and `beat` says how good it
+ // was. One that stays on is heard again and again, and is worth nothing.
+ const float on=max(w.press[0],w.press[1]);
+ if(w.said>0)w.said=on>0?w.said+dt:w.said;
+ else if(w.given>0&&(on<=0||on>=.15f)){w.said=dt;s.leg=1;}
+ if(w.said>.6f){w.met=w.given=s.beat=0;w.said=on>0?dt:0.f;if(on>0)s.leg=1;}
 }
 // A turn, half-halts and the leg as the help gives them.
 void helped(horse::Aids&a,float wanted){
@@ -1492,10 +1498,12 @@ void carry(float wanted){
   -1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
  t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+.5f*home*over*(1-.5f*s.trust));
  const horse::Ground e={s.grip,hill,min(1.f,w.deep+.8f*water)};
- const int was=b.gait,lead=b.lead;const float phase=b.phase;
+ const int was=b.gait,lead=b.lead;const float phase=b.phase,work=b.work;
  // Short and quick strides, before a fence and after it, are strides of the same body.
  const float own=b.rate,now=own*w.pulse,part=2.5f*dt/(1+2.5f*dt);
  b.rate=now;horse::step(b,a,e,t);b.rate=own+(b.rate-now+part*(now-own)); // his own beat goes on underneath
+ // With the fence right in front of him he leaves the ground as he came to it, and changes nothing any more.
+ if(s.left>=0&&s.left<.5f&&was>=3&&(b.gait<was||b.lead!=lead)){b.gait=was;b.lead=lead;b.work=max(b.work,work);}
  w.pace=mix(w.pace,b.speed,3.5f*dt);
  w.rounded=b.phase<phase;
  // What throws him out of his stride: a stumble, a short one before the fence, a fright.
@@ -1512,7 +1520,7 @@ void carry(float wanted){
  s.speed=b.speed;s.turn=b.turn;s.lat=b.drift;
  // What the rest of the ride and the page read of him.
  const float leg=clamp(max(a.leg[0],a.leg[1])/220);
- s.leg=max(leg,follow(s.leg,0,2.2f));s.legL=follow(s.legL,clamp(a.leg[0]/260),14);s.legR=follow(s.legR,clamp(a.leg[1]/260),14);
+ s.leg=max(.85f*leg,follow(s.leg,0,2.2f));s.legL=follow(s.legL,clamp(a.leg[0]/260),14);s.legR=follow(s.legR,clamp(a.leg[1]/260),14);
  w.drive=max(0.f,w.drive*(1-dt*.55f));w.drive+=(1-w.drive)*clamp((a.leg[0]*opens(0)+a.leg[1]*opens(1))*dt/45*.55f);
  s.pace=follow(s.pace,min(1.f,1.25f*w.drive),2.f);
  s.collect=follow(s.collect,clamp((b.hold-48)/150),3.f);w.holds=s.collect;
