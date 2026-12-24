@@ -27,6 +27,7 @@ const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  eye:{eye:[.225,.012,.105],at:[.0,-.002,.033],fov:15,open:.002},
  eyes:{eye:[.40,-.004,.02],at:[0,.0,.0],fov:16,open:.002},
  mouth:{eye:[.245,-.040,.075],at:[.012,-.068,.004],fov:16,open:.002},
+ chest:{eye:[1.75,-.02,.0],at:[-.03,-.19,0],fov:17,open:.004},side:{eye:[1.25,.0,1.2],at:[-.05,-.19,0],fov:17,open:.004},
  nape:{eye:[-.13,.0,.34],at:[-.095,-.03,.06],fov:26,open:.002}}
 export async function open(W:number,H:number,which:number[]){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
@@ -44,7 +45,7 @@ export async function open(W:number,H:number,which:number[]){
     d.castShadow=true;d.shadow.mapSize.setScalar(256);Object.assign(d.shadow.camera,{left:-1.17,right:1.17,top:1.17,bottom:-1.17,near:.5,far:12});d.shadow.normalBias=.012;d.shadow.bias=-.00019
    }
   }
-  person=rider(who,0,false,{...riderOf(undefined,who),...kit} as never);const face=new T.Vector3(...person.fit.face)
+  person=rider(who,Number(kit.mode??0),kit.low==='1',{...riderOf(undefined,who),...kit} as never);const face=new T.Vector3(...person.fit.face)
   world.userData.face=face
   if(l.night){
    const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))
@@ -59,10 +60,10 @@ export async function open(W:number,H:number,which:number[]){
   }
   subject(person.root);world.add(person.root)
  }
- return async(who:number,light:string,view:string,o:{gaze:number,raise:number,close:number,frames:number,kit:Record<string,string>})=>{
+ return async(who:number,light:string,view:string,o:{gaze:number,raise:number,close:number,frames:number,kit:Record<string,string>,feel?:Record<string,number>})=>{
   const next=[who,light,JSON.stringify(o.kit)].join(),t0=performance.now()
   if(next!==key){await build(who,light,o.kit);key=next}
-  person!.look(new T.Matrix4(),o)
+  person!.feel(o.feel??{});person!.look(new T.Matrix4(),o)
   const face=world.userData.face as T.Vector3,v=views[view],to=new T.Vector3(...v.at).add(face)
   cam.fov=v.fov;cam.position.set(v.eye[0],v.eye[1],v.eye[2]).add(face);cam.lookAt(to);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   world.updateMatrixWorld()

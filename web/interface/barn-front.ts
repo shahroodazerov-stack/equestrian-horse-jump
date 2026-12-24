@@ -10,16 +10,21 @@ import {app,canvas} from '../app/state'
 import {intro} from '../../content/courses'
 import {firstView} from '../present'
 import {ui} from '../ui'
-import {dressed,lifeIn,moodOf,stalls} from '../yard/pages/stalls'
-import {barnScene,type BarnScene,type Guest} from './barn-front-scene'
+import {slateOf} from '../../content/yard/box'
+import {dressed,front,lifeIn,moodOf,papersIn,stalls} from '../yard/pages/stalls'
+import {frames,barnScene,type BarnScene,type Guest,type Spot} from './barn-front-scene'
+import {won} from './rosette-won'
 import './barn-front.css'
 import './loading'
+import './leaf'
 export type BarnFront={
  // Puts up the still picture and starts to build the living one behind it.
  // Safe to call again while it is open: it looks whether another horse came.
  open():void
  // One picture further. Call it from the frame of the page that is in front.
  frame(now:number,dt:number):void
+ // Another page has come to the front: the player walks to its place.
+ page():void
  // Everything goes, at once. Safe to call when nothing is open. Call it before
  // the arena draws its first picture: the barn bends light in shared shaders.
  close():void
@@ -31,8 +36,10 @@ export type BarnFront={
 // the horse of the last ride, else Thalia.
 export function guest():Guest&{key:string}{
  const all=stalls(app.disk.career),last=app.disk.rides.find(q=>q.c!==intro),s=all.saved?all.list.find(q=>!q.away)??all.list[0]:all.list[last?.c.circuit?.mount??last?.horse??0]??all.list[0]
- const look=dressed(s.horse),mood=moodOf(lifeIn(s,all.at),all.at)
- return {look,who:{seed:mood.seed,lively:mood.lively},key:JSON.stringify([look,mood.seed])}
+ const life=lifeIn(s,all.at),look=dressed(s.horse),mood=moodOf(life,all.at),ribbons=won(app.disk,s.horse)
+ // The papers remember before whose box one stands, and that is the yard's to say.
+ const before=front.horse,slate=slateOf(s.horse,life,all.at,papersIn(s,all.at));front.horse=before
+ return {look,who:{seed:mood.seed,lively:mood.lively},slate,won:ribbons,key:JSON.stringify([look,mood.seed,...(ribbons.length?[ribbons]:[])])}
 }
 // The still of the last horse is kept, so that the next start opens on him and
 // not on Thalia. Read at once: the sign of the load shows the same picture.
@@ -40,9 +47,37 @@ const shelf='last-stride-barn'
 let kept=''
 const hangUp=(key:string,picture:string)=>{kept=key;document.documentElement.style.setProperty('--barn',`url("${picture}")`)}
 try{const [key,picture]=JSON.parse(localStorage.getItem(shelf)??'[]');if(key&&/^data:image\/(webp|jpeg);base64,[\w+/=]+$/.test(picture))hangUp(key,picture)}catch{}
+// --- Where each page stands -----------------------------------------------------
+// The first page looks him in the face. One step back is everything else. Shows
+// and training are out through the barn door, and what one sets by hand is close
+// to the wall. A page that is not named here leaves the player where he is.
+const stands:Record<string,Spot>={home:'face',career:'face',found:'face',level:'face',else:'aisle',archive:'light',circuit:'light',comp:'light',train:'light',field:'light',settings:'wall',aids:'wall'}
+let spot:Spot='face'
+// How long one is on the way. Nobody runs through a barn, and nobody waits.
+const pace=(a:Spot,b:Spot)=>{const [p,q]=[frames[a].wide,frames[b].wide],way=Math.hypot(...p.from.map((v,i)=>v-q.from[i]));return Math.min(1,.7+.06*way)}
 // There is one barn, whoever opens it.
 let scene:BarnScene|undefined,turn=0,key='',open=false,alive=false,drawn=false,ready=false,last=0,since=0,plate:Element|undefined
-const layer=document.createElement('div');layer.id='barn';canvas.before(layer)
+const layer=document.createElement('div');layer.id='barn';layer.innerHTML='<i class="face"></i>';canvas.before(layer)
+// The photograph of a place, over the one before it, in a fifth of a second.
+let hangs:Spot='face'
+function hangStill(to:Spot,soft=!alive){
+ if(to===hangs)return
+ hangs=to;const i=document.createElement('i');i.className=to;layer.append(i)
+ const old=()=>{while(layer.firstChild!==i&&i.isConnected)layer.firstChild!.remove()}
+ if(soft)void i.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-in-out'}).finished.then(old,old);else old()
+}
+let asked=false
+// So that a photograph is there when somebody presses, and nobody waited for it.
+function fetchStills(){if(asked||innerWidth<innerHeight*1.1)return;asked=true;for(const s of ['aisle','light','wall'])new Image().src=`./barn-${s}.webp`}
+// The next room opens under the last picture of this one.
+function dissolve(){
+ let last:HTMLElement
+ if(alive&&scene){const c=last=document.createElement('canvas'),k=Math.min(1,1600/innerWidth);c.width=Math.round(innerWidth*k);c.height=Math.round(innerHeight*k);scene.draw(innerWidth,innerHeight);c.getContext('2d')!.drawImage(canvas,0,0,c.width,c.height)}
+ else last=layer.cloneNode(true) as HTMLElement
+ last.id='barn-leaves';last.setAttribute('aria-hidden','true');document.getElementById('barn-leaves')?.remove();canvas.after(last)
+ const off=()=>last.remove();void last.animate([{opacity:1},{opacity:1,offset:.12},{opacity:0}],{duration:620,easing:'ease-in-out'}).finished.then(off,off)
+}
+let walks=0
 const lives=()=>!app.cfg.reduced&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&app.cfg.quality!==1&&!low()&&!app.view.software&&!!app.view.models()
 const rich=()=>app.cfg.quality!==1
 function drop(){
@@ -54,7 +89,7 @@ async function build(who:ReturnType<typeof guest>){
  try{
   const made=await barnScene(v.r,v.models(),app.idle,{low:low(),rich:rich(),software:v.software},who)
   if(mine!==turn){made.dispose();return}
-  scene=made;made.step(0,innerWidth,innerHeight);await made.ready();if(mine===turn)ready=true
+  scene=made;made.step(0,innerWidth,innerHeight);made.go(spot);await made.ready();if(mine===turn)ready=true
  }catch(error){console.error(error);if(mine===turn)drop()}
 }
 // A picture of him for the next start, once per horse.
@@ -66,7 +101,7 @@ function remember(){
 }
 const barn:BarnFront={
  open(){
-  document.body.classList.add('barn');open=true
+  document.body.classList.add('barn');open=true;this.page();setTimeout(fetchStills,1500)
   if(!lives()){if(scene)drop();return}
   const who=guest(),k=who.key+low()
   if(scene&&k===key||!scene&&k===key&&turn&&since)return
@@ -74,6 +109,7 @@ const barn:BarnFront={
  },
  frame(now,dt){
   if(!open||!scene||!ready)return
+  this.page()
   if(!alive){
    // The first picture is drawn out of sight.
    if(!drawn){scene.draw(innerWidth,innerHeight);app.pendingDraw=firstView(app.view.r);drawn=true;return}
@@ -87,18 +123,25 @@ const barn:BarnFront={
   if(here&&here!==plate){if(plate){const b=here.getBoundingClientRect();scene.notice((b.left+b.right)/2/innerWidth,(b.top+b.bottom)/2/innerHeight)}plate=here}
   const took=Math.min(.1,(now-last)/1000);last=now;since+=took
   scene.step(took,innerWidth,innerHeight);scene.draw(innerWidth,innerHeight)
-  if(since>4&&kept!==key&&since<1e6){since=1e6;remember()}
+  if(since>4&&spot==='face'&&!scene.walking&&kept!==key&&since<1e6){since=1e6;remember()}
+ },
+ page(){
+  const to=stands[app.screen]??spot;if(!open||to===spot)return
+  const long=alive?pace(spot,to):0;spot=to;document.body.dataset.stand=to;scene?.go(to,long);hangStill(to)
+  // A page with a photograph of its own shows it when one has come to the door.
+  if(long){document.body.classList.add('barn-walk');clearTimeout(walks);walks=window.setTimeout(()=>document.body.classList.remove('barn-walk'),1000*long+250)}
  },
  close(){
   if(!open)return
-  open=false;drop();key='';plate=undefined;document.body.classList.remove('barn');app.menuDirty=true;app.lastView=0
+  if(app.screen==='yard'&&!app.cfg.reduced)try{dissolve()}catch(e){console.warn(e)}
+  open=false;drop();spot='face';hangStill('face',false);delete document.body.dataset.stand;clearTimeout(walks);document.body.classList.remove('barn-walk');key='';plate=undefined;document.body.classList.remove('barn');app.menuDirty=true;app.lastView=0
  },
  get alive(){return alive},get on(){return open}
 }
 // `still` keeps the photograph: nothing is built, nothing moves.
 export function barnFront(still=false):BarnFront{
  if(!still)return barn
- return {open(){document.body.classList.add('barn');open=true},frame(){},close:barn.close,alive:false,get on(){return open}}
+ return {open(){document.body.classList.add('barn');open=true},frame(){},page(){},close:barn.close,alive:false,get on(){return open}}
 }
 // For the tests and for whoever takes the still.
-export const peek=()=>({scene,open,alive,ready,key,kept})
+export const peek=()=>({scene,open,alive,ready,key,kept,spot})

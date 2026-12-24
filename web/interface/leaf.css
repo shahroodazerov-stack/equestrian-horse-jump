@@ -1,0 +1,44 @@
+/* The paper beside a long list: leaf.ts. */
+.looseleaf{display:none}
+@media (min-width:1000px) and (min-aspect-ratio:13/10){
+ #ui:is([data-page=comp],[data-page=train],[data-page=archive],[data-page=field]) .panel:has(.looseleaf){--flap:min(45rem,54vw)}
+ #ui:is([data-page=comp],[data-page=train],[data-page=archive]) .panel:has(.looseleaf) .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
+ .looseleaf{position:absolute;display:flex;flex-direction:column;left:calc(var(--flap) + 2.2rem);top:6vh;max-height:88vh;width:min(24.5rem,calc(100vw - var(--flap) - 4.4rem));padding:1.35rem 1.5rem 1.3rem;transform:rotate(.35deg);box-shadow:0 1px 3px #0009,0 1rem 2.4rem #0007}
+ .looseleaf h3{margin:0;font:600 1.6rem/1.14 var(--serif);letter-spacing:-.012em;color:var(--paper-ink);text-wrap:balance}
+ .looseleaf p{margin:.45rem 0 0;font-size:1.02rem;line-height:1.38;color:var(--paper-soft);max-width:none;text-wrap:pretty}
+ .looseleaf .drawn{display:flex;justify-content:center;min-height:0;margin-top:.95rem}
+ .looseleaf .courseplan{display:block;width:auto;max-width:100%;height:min(51vh,27rem);aspect-ratio:var(--shape,.75);border:1.5px solid var(--paper-ink);background:#fff3}
+ .looseleaf{--slower:#8d7a62;--steady:#8d7a62;--faster:#8d7a62}
+ .looseleaf .ridden{--slower:#2b6d9c;--steady:#2a211a;--faster:#c4601a}
+ .looseleaf[data-kind=land] .courseplan{height:auto;width:100%;max-height:50vh}
+ .looseleaf .manege{border:0;background:none;height:min(53vh,28rem)}
+ .looseleaf dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.1rem;margin:.95rem 0 0}
+ .looseleaf dl:not(:has(div:nth-child(3))){justify-content:flex-start;gap:.5rem 2.4rem}
+ .looseleaf dt{font-size:.88rem;line-height:1.2;color:var(--paper-soft)}
+ .looseleaf dd{margin:.12rem 0 0;font:600 1.24rem/1.1 'Archivo Variable',Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--paper-ink)}
+ /* The rounds of a championship, small, in their order. */
+ .looseleaf[data-kind^=rounds] .drawn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem .75rem}
+ .looseleaf figure{margin:0;grid-column:span 2;display:grid;align-content:start;gap:.4rem;min-width:0}
+ .looseleaf[data-kind$=r5] figure:nth-child(4){grid-column:2/span 2}
+ .looseleaf:is([data-kind$=r2],[data-kind$=r4]) figure{grid-column:span 3}
+ .looseleaf figure .courseplan,.looseleaf[data-kind^=rounds] .manege{width:100%;height:auto;max-height:none}
+ .looseleaf[data-kind$=r4] figure .courseplan{height:22vh;width:auto;max-width:100%;margin-inline:auto}
+ .looseleaf figure text{display:none}
+ .looseleaf figure .courseplan .way{stroke-width:2.4}
+ .looseleaf figure .courseplan .jump g path{stroke-width:4}
+ .looseleaf figcaption{font-size:.88rem;line-height:1.2;color:var(--paper-ink);text-align:center;text-wrap:balance}
+ .looseleaf figcaption b{font-weight:680}
+ .courseplan .soft{fill:var(--paper-soft);font-weight:480}
+ .looseleaf .manege rect{stroke-width:1.6}
+ .looseleaf .manege .gateway{stroke-width:.9;stroke-dasharray:4 3.4}
+
+ /* The horse of the photograph would stand under the paper, so here it is the open barn door too. */
+ body.barn #ui[data-page=field] .panel:has(.looseleaf) .ground{display:none}
+ body.barn #ui[data-page=field] .panel:has(.looseleaf){background:none}
+ .panel:has(.looseleaf) .fieldschool{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
+ .panel:has(.looseleaf) .fieldschool p{display:none}
+ /* What stands on the paper does not stand on the leather as well. */
+ .panel:has(.looseleaf) :is([data-act^=program],[data-act^=quick],[data-act^=lesson],[data-act^=school],[data-act=first],[data-act=field],[data-act=level],[data-act^=region],[data-act^=chain],[data-act^=single]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #ui[data-page=archive] .panel:has(.looseleaf) .choice:not([data-act^=watch]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+body.hc .looseleaf{--slower:#000;--steady:#000;--faster:#000}

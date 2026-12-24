@@ -4,6 +4,7 @@
 import {readFileSync} from 'node:fs'
 import {Matrix4,SkinnedMesh,Vector3} from 'three'
 import {mare} from '../rig-canvas'
+import {pieces} from '../../web/people/suit'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {schooling} from '../../content/courses'
@@ -56,9 +57,13 @@ function legs(actor:Actor){
  const names=actor.person.skeleton.bones.map(b=>b.name),{fit}=actor.person,out:[Leg,Leg]=[[],[]]
  const rest=new Vector3()
  actor.person.root.traverse(o=>{
-  if(!(o instanceof SkinnedMesh)||!/^Rider (twill|boot)$/.test(o.name))return
+  if(!(o instanceof SkinnedMesh)||o.name!=='Rider suit')return
   const {position:p,normal:n,skinIndex:j,skinWeight:w}=o.geometry.attributes,lists=[0,1].map(()=>({at:[] as number[],part:[] as number[]}))
-  for(let i=0;i<p.count;i+=3){
+  // Breeches and boots are two pieces of the suit: the same points as when each was a mesh.
+  const of=o.geometry.attributes._rest,piece=(i:number)=>pieces[Math.round(of.getW(i)*32.767)]
+  for(let i=0,start=0;i<p.count;i++){
+   if(!i||piece(i)!==piece(i-1))start=i
+   if(!/twill|boot/.test(piece(i))||(i-start)%3)continue
    rest.fromBufferAttribute(p,i)
    const side=rest.z>0?1:0,S=side?'R':'L'
    let best=0;for(let k=1;k<4;k++)if(w.getComponent(i,k)>w.getComponent(i,best))best=k

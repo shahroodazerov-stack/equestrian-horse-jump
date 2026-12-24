@@ -12,9 +12,10 @@
 // drawn at a fixed early moment stays as it is.
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
+import {afterwards} from './afterwards'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
-import {manage} from './pace-change'
+import {asking,manage,wanted} from './pace-change'
 import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -62,7 +63,7 @@ export function idle(t:number,seed:number,free=1):Readonly<Mood>{
 }
 // The same in a ride, laid over what he feels. w takes it off over a fence. s is the state
 // of the core: what has been spent so far (12) heaves in his flanks once he walks.
-export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
+export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look,jig}:{look:number,jig:number}={look:0,jig:0}){
  const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=clip(s[36])
  const blown=smooth((s[12]-.10)/.30)*slow
  m.heave=Math.max(m.heave,blown);m.nostril+=.55*blown;m.neck-=.10*blown*(1-.5*still)
@@ -77,10 +78,20 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
  // The leg closes for the take-off. Some horses at some fences answer with the tail.
  const cross=die(seed+.9,s[20]+.5);if(cross>.55)m.swish+=w*(cross>.78?1:-1)*.55*smooth(prep/.3)*smooth((1-prep)/.45)
  const fly=turnOf(t,9.1,1.5,seed,1);if(fly.a>.4)m.swish+=w*(1-prep)*(1-still)*(.55-.30*canter)*switched(fly.age,fly.b>.5?1:-1)
+ // One horse looks at everything there is on the way, another at nothing: the neck goes over to
+ // it and both ears with it, most of all at the walk and never on the way to a fence.
+ const calmly=w*(1-still)*(1-smooth(prep/.3)),seen=turnOf(t,7.7,3.3,seed,7),stare=seen.a<look?calmly*(1-.75*canter)*bell(seen.age,.38,.7+1.5*seen.b,.8):0
+ if(stare){const side=seen.b*7%1>.5?1:-1;m.bend+=side*.19*stare;m.face+=side*.15*stare;m.neck+=.075*stare;m.head+=.03*stare;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-stare)+.85*stare}
+ // A hot one that may not go throws its head up against the hand.
+ const toss=turnOf(t,8.9,1,seed,8);if(toss.a<.7*jig){const a=calmly*jig*(1-.6*canter)*bell(toss.age,.13,.03,.42);m.neck+=.11*a;m.head+=.14*a;m.jaw+=.3*a;m.ears[0]-=.4*a;m.ears[1]-=.4*a}
  // In the canter he blows the dust out with the beat.
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
 }
+// What the waves of the stride have to know of the rider's wishes (gaitsOf in gait-trunk.ts):
+// asked and stop say how far the last wish for another gait and a refusal have come, ran that
+// he cantered up to it, and left how many strides there were still to go.
+export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number}
 // All of it for one moment of a ride, from its events and the clock alone. Nothing but the
 // end of a halt (way.went) is remembered between two pictures, so forwards, backwards and slowly give the same horse.
 export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
@@ -92,9 +103,20 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
  // and one from another moment of the ride says nothing.
  if(s[4]>.05)way.went=s[0];else if(way.went!==undefined&&s[0]<way.went)way.went=undefined
  const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
+ // Up to 22 the speed alone says which gait it is.
+ const feet=way as Going
+ const refused=ago(H.Refusal)
+ feet.asked=version<23?0:asking(steps,s[0],refused);feet.stop=0
+ if(version>=23&&refused<1.1){
+  const e=events.filter(e=>e.type===H.Refusal&&e.tick<=s[0]).at(-1)!,[v=0,,far=9]=e.approach??[]
+  // Metres to the best spot over the length of a stride at a slow canter.
+  feet.stop=Math.max(1e-6,smooth(refused/.22));feet.ran=wanted(ride,e.tick)>=3;feet.left=Math.max(0,far-1.6)/Math.max(1.5,v/1.6)
+ }
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
-  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:ago(H.Refusal),stood})
+  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood})
   country(m,s,free,{c,landed:ago(H.Landing)})
-  ridden(m,clock,way.seed??0,s,free)
+  const riderless=s[St.Down]>0
+  ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
+  afterwards(m,events,s,free,way.seed??0,way.manner.jig)
  })
 }

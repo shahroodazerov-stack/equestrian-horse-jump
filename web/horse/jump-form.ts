@@ -15,13 +15,14 @@ const g=9.81
 
 // ---- Clock ---------------------------------------------------------------------
 const OLD=.145 // share of the old arc that had passed when the last hind foot left
-export const pushFor=(revision:number,duration:number)=>revision<22?OLD*duration:Math.min(.20,.36*duration)
+// From 23 on every push has a length of its own, and the state tells it (told, Dev.Push of the core).
+export const pushFor=(revision:number,duration:number,told=0)=>revision<22?OLD*duration:revision<23||!(told>.1)?Math.min(.20,.36*duration):Math.min(told,.42*duration)
 // The older poses count in shares of the arc. This gives them the share at which the
 // same thing happened in the old arc, so that take-off, crest and landing meet. It
 // is a smooth, rising curve through the last touch of the hind feet.
-export function jumpClock(arc:number,duration:number,revision:number){
+export function jumpClock(arc:number,duration:number,revision:number,told=0){
  if(revision<22||arc<=0||arc>=1||duration<=0)return arc
- const b=pushFor(revision,duration)/duration,a=OLD,s0=a/b,s1=(1-a)/(1-b),m=2*s0*s1/(s0+s1)
+ const b=pushFor(revision,duration,told)/duration,a=OLD,s0=a/b,s1=(1-a)/(1-b),m=2*s0*s1/(s0+s1)
  const cubic=(t:number,h:number,y0:number,y1:number,m0:number,m1:number)=>{const t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*y0+(t3-2*t2+t)*h*m0+(3*t2-2*t3)*y1+(t3-t2)*h*m1}
  return arc<b?cubic(arc/b,b,0,a,s0,m):cubic((arc-b)/(1-b),1-b,a,1,m,s1)
 }
@@ -95,8 +96,9 @@ const still:Shape={pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink
 
 // The last strides before the fence: strides to take-off, or Infinity. The neck goes
 // down and out in the stride before the last and comes up again with the forehand.
-export function approachShape(strides:number,ready:number):Shape{
- const low=ramp(strides,2.9,1.7)*ramp(strides,.10,.75),sit=ramp(ready,.70,1)
+// over is 0 at the landing before and 1 a quarter of a second after it.
+export function approachShape(strides:number,ready:number,over=1):Shape{
+ const low=over*ramp(strides,2.9,1.7)*ramp(strides,.10,.75),sit=ramp(ready,.70,1)
  if(!low&&!sit)return {...still}
  return {...still,pitch:-.014*low,neck:-.135*low,head:.066*low,tuck:.135*sit,sink:.022*sit,arch:.006*sit}
 }

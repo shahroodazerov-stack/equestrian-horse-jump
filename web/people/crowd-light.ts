@@ -8,9 +8,10 @@ const {floor,min,max,sin,cos,PI,ceil,sqrt}=Math
 const cell=1.6,wide=170,high=20
 // Count the sky above each person against roofs, decks and walls. Everything
 // solid is entered once in a coarse grid. Rays start well clear of the seats.
-export function openness(sc:T.Object3D,people:Guest[]){
+// In the rain the highest thing above every spot is kept too, cell by cell.
+export function openness(sc:T.Object3D,people:Guest[],rain=false){
  const grid=new Uint8Array(wide*wide*high),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),half=wide/2
- let solid=0
+ let solid=0;const top=rain?new Float32Array(wide*wide):undefined
  sc.updateMatrixWorld(true)
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||o instanceof T.SkinnedMesh||o.userData.horizon||o.userData.noShadow)return
@@ -23,6 +24,10 @@ export function openness(sc:T.Object3D,people:Guest[]){
    const at=(v:T.Vector3,k:number)=>v.fromBufferAttribute(p,idx?idx.getX(k):k).applyMatrix4(o.matrixWorld)
    at(a,i);at(b,i+1);at(c,i+2);if(max(a.y,b.y,c.y)<4)continue
    e.subVectors(b,a);f.subVectors(c,a);const area=e.clone().cross(f).length()/2;if(area<.35)continue
+   if(top){
+    const X0=max(0,floor(min(a.x,b.x,c.x)/cell+half)),X1=min(wide-1,floor(max(a.x,b.x,c.x)/cell+half)),Z0=max(0,floor(min(a.z,b.z,c.z)/cell+half)),Z1=min(wide-1,floor(max(a.z,b.z,c.z)/cell+half)),det=e.x*f.z-e.z*f.x
+    if(Math.abs(det)>.05*area)for(let i=X0;i<=X1;i++)for(let k=Z0;k<=Z1;k++){const x=(i+.5-half)*cell-a.x,z=(k+.5-half)*cell-a.z,s=(x*f.z-z*f.x)/det,t=(e.x*z-e.z*x)/det;if(s>-.02&&t>-.02&&s+t<1.02){const y=a.y+e.y*s+f.y*t,n=i+wide*k;if(y>top[n])top[n]=y}}
+   }
    const q=min(24,ceil(sqrt(max(e.lengthSq(),f.lengthSq()))/(cell*.8)))
    for(let u=0;u<=q;u++)for(let v=0;v<=q-u;v++){
     const s=(u+.33)/(q+1),t=(v+.33)/(q+1);if(s+t>1)continue
@@ -52,7 +57,9 @@ export function openness(sc:T.Object3D,people:Guest[]){
   }
   p.sky=open
  }
- return {solid,probes:known.size}
+ // Whether a roof or a deck keeps the rain off somebody.
+ const over=(p:{x:number,y:number,z:number})=>{const i=floor(p.x/cell+half),k=floor(p.z/cell+half);return !!top&&i>=0&&k>=0&&i<wide&&k<wide&&top[i+wide*k]>p.y+2.6}
+ return {solid,probes:known.size,over}
 }
 // What each fragment of a card receives. `at` is the height on the body, from
 // the tread to the crown, `room` how much sky is left and `crush` how many

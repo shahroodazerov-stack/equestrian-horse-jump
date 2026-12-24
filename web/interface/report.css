@@ -54,9 +54,14 @@
 .report tr.me td{background:#5a3c1417;border-color:#2a211a66}
 /* One line for each fence. A good one stays quiet. */
 .fencerow,.fencehead{display:grid;grid-template-columns:2.7rem 5.9rem 3.5rem 5rem minmax(0,1fr);align-items:center;width:100%;padding:0 .35rem;border-bottom:1px solid var(--line)}
-.both>*{grid-template-columns:2.7rem 5.9rem 3.3rem 4.4rem 4.4rem minmax(0,1fr)}
+.both :is(.fencerow,.fencehead){grid-template-columns:2.7rem 5.9rem 3.3rem 4.4rem 4.4rem minmax(0,1fr)}
 .fencehead{position:sticky;top:0;z-index:2;background:var(--field);min-height:1.75rem;font-size:.93rem;color:var(--paper-soft);border-color:var(--paper-ink);white-space:nowrap}
 .fencerow{min-height:1.55rem;color:var(--soft)}
+/* Every fence can be ridden again, from its own line. */
+.fenceline{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}
+.fenceline .fencerow{border:0}
+.fencemore{padding:0 .7rem;color:var(--paper-soft);font-size:.96rem;font-weight:560}
+.fencemore:is(:hover,:focus-visible){color:var(--paper-ink)}
 .fencerow b{font-weight:650;color:var(--white)}
 .fencerow span{white-space:nowrap}
 .fencerow em{color:var(--white);line-height:1.2}

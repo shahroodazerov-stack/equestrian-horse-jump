@@ -5,6 +5,7 @@ import {trails} from '../content/country'
 import {Course,intro} from '../content/courses'
 import {linked,singles} from '../content/field'
 import {checkedMount,type Mount} from '../content/horse'
+import {checkedDays,type Days} from '../content/today'
 import {formerly,lessons} from '../content/lessons'
 import {nations} from '../content/people'
 import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events'
@@ -18,14 +19,15 @@ import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground}
+import type {Things} from './ride/core'
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
-export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
+export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
-const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...trails]
+const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)
@@ -60,7 +62,7 @@ function sameGates(c:Course,saved:Course){
  return c.id===saved.id&&c.mode===saved.mode&&c.limit===saved.limit&&
   Array.isArray(saved.g)&&saved.g.length===c.g.length&&c.g.every((g,i)=>{
    const v=saved.g[i]
-   return v&&v.k===g.k&&v.style===g.style&&v.num===g.num&&v.part===g.part&&v.alt===g.alt&&
+   return v&&v.k===g.k&&v.style===g.style&&v.num===g.num&&v.part===g.part&&v.alt===g.alt&&(v.corner??0)===(g.corner??0)&&
     g.h===v.h&&g.w===v.w&&g.l===v.l&&
     [0,1].every(j=>number(g.p[j],v.p[j])&&number(g.d[j],v.d[j]))
   })
@@ -105,6 +107,7 @@ function validateRide(r:Ride){
  }
  assert(r.mount===undefined||checkedMount(r.mount),'Invalid horse')
  assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
+ assert(r.things===undefined||Array.isArray(r.things)&&r.things.length<=640&&r.things.every(t=>Array.isArray(t)&&t.length===3&&finite(t[0],-100,100)&&finite(t[1],-100,100)&&t[2]>0&&finite(t[2],0,8)),'Invalid ring')
  assert(r.choreography===undefined||int(r.choreography,1,judging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')
@@ -139,8 +142,8 @@ export function checked(x:Disk){
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- const yard=checkedYard(x.yard,flags)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ const yard=checkedYard(x.yard,flags),days=checkedDays(x.days)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 let db:IDBDatabase|undefined
 export async function openVault(){
