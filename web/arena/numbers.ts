@@ -74,6 +74,8 @@ const makes:Record<Marker,Make>={
   const q=(m:Mat,a:number,b:number,z:number)=>k.skin(m,10,8,(u,v)=>[(u-.5)*a,.585+(v-.5)*b,z+.022*(1-(2*u-1)**2)*(1-(2*v-1)**2)],{t:.002})
   q(painted(0x2b6b55,{rough:.12}),.50,.46,.045);q(painted(0xf4f2ea,{rough:.12}),.476,.436,.0495);q(painted(0x16337f,{rough:.10,wear:.3}),.446,.406,.054)
   figure(k,l,painted(0xffffff,{rough:.14,wear:.1}),0,.585,.0745,.35,.30,.004)
+  // Four brass screws through the corners, and the chip each of them has cost the enamel.
+  if(!k.low)for(const s of [-1,1])for(const t of [-1,1]){k.turn(iron(0x2a2320,{wear:.9}),[[.016,0],[.014,.002],[0,.0025]],s*.205,.585+t*.182,.0535,{n:9,rx:PI/2,s:[1,1,.8]});k.turn(M('brass',0xb98f47,{metal:.8,rough:.4}),[[.009,0],[.008,.003],[0,.0045]],s*.205,.585+t*.182,.0545,{n:9,rx:PI/2})}
   k.box(p,0,.585,.035,.44,.40,.008);k.in(0,0,0,()=>figure(k,l,painted(0xffffff),0,.585,-.03,.35,.30,.004),{ry:PI})
  },
  // A mast with a yard, stays and one signal flag, on a brass-bound foot.
