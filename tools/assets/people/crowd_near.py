@@ -64,7 +64,7 @@ def seated_poses(i, s):
         knees=dict(arms='knees', lean=-.46, nod=.24), clasp=dict(arms='clasp', lean=-.30, nod=.10), mouth=dict(arms=('lap', 'mouth') if i % 2 else ('mouth', 'lap'), lean=-.16, nod=-.02),
         head=dict(arms='head', lean=-.10, nod=-.14), nape=dict(arms='nape', lean=.08, nod=.06), talk=dict(arms=('thigh', 'talk') if i % 2 else ('talk', 'thigh'), lean=-.06), phone=dict(arms=films(s), lean=-.04, nod=-.02),
         point=dict(arms=('thigh', 'point'), lean=-.16), fist=dict(arms=('thigh', 'fist'), lean=-.10, nod=.04), read=dict(arms='read', lean=-.06, nod=-.38), drink=dict(arms=('lap', 'drink'), lean=.02, nod=.05), cup=dict(arms=('lap', 'cup'), lean=-.02),
-        rise=dict(arms='thigh', lean=-.52, nod=.34, seat=.63, feet=.24),
+        rise=dict(arms='thigh', lean=-.52, nod=.34, seat=.63, feet=.24), **C.sits(i, s), **(dict(watch=C.settled(i, s), other=C.settled(i, s, 1)) if 'sit' in s else {}),
         **standing_poses(i, s))
 
 
@@ -73,12 +73,13 @@ def standing_poses(i, s):
     return dict(
         stand=dict(arms='hang' if i % 2 else ('hang', 'pocket'), **up), sclapA=dict(arms='clapA', **up), sclapB=dict(arms='clapB', **up), raise_=dict(arms='raise', legs='stand', lean=.05, nod=.10),
         pump=dict(arms=('fist', 'pump') if i % 2 else ('pump', 'fist'), legs='stand', lean=.02, nod=.06), shead=dict(arms='head', legs='stand', lean=-.04, nod=-.12), smouth=dict(arms=('brace', 'mouth') if i % 2 else ('mouth', 'brace'), legs='stand', lean=-.04, nod=-.04),
-        sphone=dict(arms=films(s), **up), hug=dict(arms=('hang', 'over'), legs='stand', lean=-.02, nod=.02), wave=dict(arms=('hang', 'wave'), **up), sfold=dict(arms='fold', **up), stalk=dict(arms=('pocket', 'talk') if i % 2 else ('talk', 'pocket'), **up), spoint=dict(arms=('hang', 'point'), **up), sdrink=dict(arms=('pocket', 'drink'), **up))
+        sphone=dict(arms=films(s), **up), hug=dict(arms=('hang', 'over'), legs='stand', lean=-.02, nod=.02), wave=dict(arms=('hang', 'wave'), **up), sfold=dict(arms='fold', **up), stalk=dict(arms=('pocket', 'talk') if i % 2 else ('talk', 'pocket'), **up), spoint=dict(arms=('hang', 'point'), **up), sdrink=dict(arms=('pocket', 'drink'), **up),
+        lead=dict(arms=('hang', 'lead'), **up), led=dict(arms=('led', 'hang'), legs='stand', lean=.01, nod=.06))
 
 
 def poses_of(kind, i, s):
     """All poses of one person: [(name, keywords, seed)]. The seeds are those of the cards."""
-    if kind == 'seated' and i < len(SEATED): return [(n, k, i) for n, k in seated_poses(i, s).items()]
+    if kind == 'seated' and not len(SEATED) <= i < len(SEATED) + len(FANS): return [(n, k, i) for n, k in seated_poses(i, s).items()]
     if kind == 'seated': return [('watch', dict(arms=('lap', 'raise'), yaw=.1, lean=-.05, nod=.03), i)]
     act, yaw = s['act'], s['yaw']; reach = 'rail' in act
     watch = dict(arms=act, legs='stand', yaw=0 if act in ('tele', 'phone', 'read') else yaw, twist=0 if reach else yaw * .25, nod=-.38 if act == 'read' else -.05, lean=-.05 if act == 'tele' else -.34 if act == 'rail' else 0)
@@ -92,10 +93,16 @@ JOBS = [
     ('f', 25, 'c', .4, 'ponytail01/bun', C.MOUSE, ('polo', 0x2b3d5c, 0), 'dark', '', None, 'fold', 0, 'J'),          # the groom
     ('m', 58, 'c', .6, 'short04', SILVER, 'field', 'beige', 'capg', 'clear', 'fold', 0, 'J'),                 # the course builder
     ('f', 42, 'c', .4, 'ponytail01', BROWN, 'gilet', 'dark', '', None, 'behind', 0, 'J'),                          # the vet
+    ('m', 38, 'c', .5, 'short02/up', BROWN, 'shirt', 'beige', '', None, 'tray', 0, 'S'),                           # fetches the drinks
 ]
 
 
 def job_poses(kind, i):
+    if kind == 'job' and i == 3: return [('tray', dict(arms='tray', legs='stand', lean=-.02, nod=-.10), i)]
+    return works(kind, i)
+
+
+def works(kind, i):
     """What only those do who work: kneel behind a long lens, sit on a low stool, get ready to run."""
     if kind == 'standing' and i in (21, 22, 23): return [('kneel', dict(arms='tele', legs='kneel', lean=-.12, nod=-.03), i)]
     if kind == 'job' or kind == 'standing' and i in (27, 28):
@@ -110,8 +117,7 @@ def row_of(kind, i):
         if i == 0: s['wear'] = plainly(s['wear'], 'joepal_crude_t-shirt_female'); s['wear'] = [dict(name='shoes01', colour=0x4b3323) if isinstance(w, dict) and w['name'].startswith('shoes') else w for w in s['wear']]      # yard boots
         return s
     if kind == 'seated':
-        if i < len(SEATED): return dressed(i, SEATED[i])
-        who, head, up = FANS[i - len(SEATED)]; row = list(SEATED[who]); row[6], row[8] = up, head; return dressed(i, row)
+        return dressed(i, C.seat_row(i))
     s = dressed(i + (100 if kind == 'standing' else 200), (STANDING if kind == 'standing' else RAIL)[i])
     if kind == 'standing' and 21 <= i <= 28: s['wear'] = plainly(s['wear'])
     return s
@@ -191,9 +197,10 @@ def slighter(s):
     """The sliders give every man the shoulders of a swimmer. A crowd has few of those."""
     male = s['body']['gender'] > .5; s = dict(s); s['body'] = dict(s['body'])
     if s['body']['age'] < .3: return s
+    if 'sit' in s: s['body']['more'] = s['body'].get('more', []) + ([('arms/l-upperarm-muscle-decr', .3), ('arms/r-upperarm-muscle-decr', .3)] if s['body']['muscle'] < .9 else []); return s
     s['body']['more'] = [('torso/measure-shoulder-dist-decr', .75 if male else .45), ('torso/torso-muscle-dorsi-decr', .8 if male else .5), ('torso/torso-vshape-decr', .35 if male else .0), ('arms/' + 'l-upperarm-muscle-decr', .7), ('arms/' + 'r-upperarm-muscle-decr', .7)]
     s['wear'] = [dict(w, cut=.22, loose=.020, quilt=.009) if isinstance(w, dict) and w['name'] == 'vest' else w for w in s['wear']]; return s
-def everyone(): return [('seated', i) for i in range(len(SEATED) + len(FANS))] + [('standing', i) for i in range(len(STANDING))] + [('rail', i) for i in range(len(RAIL))] + [('pair', i) for i in range(len(C.PAIRS))] + [('job', i) for i in range(len(JOBS))]
+def everyone(): return [('seated', i) for i in range(C.people_in('seated'))] + [('standing', i) for i in range(len(STANDING))] + [('rail', i) for i in range(len(RAIL))] + [('pair', i) for i in range(len(C.PAIRS))] + [('job', i) for i in range(len(JOBS))]
 
 
 # Building --------------------------------------------------------------------
@@ -391,10 +398,7 @@ def build(data, kind, i, shop, work):
     # A shorter list over the same vertices for those further away. Things and glasses stay whole.
     base = len(Fl); body = full[:base]; fields = np.hstack([uv[:len(vm)] / SIZE * .35, N[:len(vm)] * .004]); cat = part; short = shorten([(P[:len(vm)], body[cat == k], fields, [1, 1, 1, 1, 1], max(24, int((cat == k).sum() * (.34 if hi[k]['name'] == 'skin' else .36))), 0) for k in np.unique(cat)]); lite = np.vstack(short + [full[base:]])
     # Poses, as turns of each bone against the one that carries it.
-    from scipy.spatial.transform import Rotation as Ro
-    poses, turns = [], []
-    for name, kw, seed in poses_of(kind, i, s):
-        p.pose(rng=np.random.default_rng(seed), **kw); R = {b: p.R[SOURCE[b]] for b in BONES}; q = np.stack([(R[b] if UP[b] is None else R[UP[b]].T @ R[b]) for b in BONES]); turns.append(Ro.from_matrix(q).as_quat()); poses.append(name)
+    poses, turns = turns_of(p, kind, i, s)
     joints = np.array([np.mean([rest[f'{f}_{"01" if b.startswith("fingers") else "02"}{b[-2:]}'] for f in ('index', 'middle', 'ring', 'pinky')], 0) if b.startswith(('fingers', 'tips')) else rest['thumb_01' + b[-2:]] if b.startswith('thumb') else rest[b] for b in BONES])
     top = np.sort(W, 1)[:, ::-1]
     np.savez_compressed(f'{work}/{kind}-{i:02d}.npz', P=P, N=N, W=W, uv=uv, kind=kindof, M0=M0, M1=M1, thing=thing, full=full, lite=lite, joints=joints, turns=np.array(turns), poses=np.array(poses), floor=p.floor, colour=(np.clip(colour, 0, 1) * 255 + .5).astype('u1'), slope=(np.clip(slope, 0, 1) * 255 + .5).astype('u1'), when=s['when'])
@@ -543,6 +547,16 @@ def extras(p, s, A, colour, slope, top, eye):
     for a in range(n): F += [[2 * a, 2 * a + 1, 2 * a + 3], [2 * a, 2 * a + 3, 2 * a + 2]]
     o = len(P); P.append(c + tilt @ np.array([0, .053, 0])); uv.append([190, y0 + 2]); F += [[2 * a + 1, o, 2 * a + 3] for a in range(n)]
     P = np.array(P); nn = normals(P, np.array(F)); add(back(P, 'hand_r', M), F, uv, 'hand_r', THING, 2, N=nn @ M[:3, :3])
+    if s['act'] == 'tray':
+        p.pose(arms='tray', legs='stand', **kw); M = p.M['hand_r']; mid = (p.hands['l'] + p.hands['r']) / 2 + [.135, .012, 0]; I = np.eye(3)
+        for x_, c_ in ((222, 0x6f4a2c), (242, 0xf1ede2), (262, 0xd9b45c), (282, 0xa8322a)): spot(x_, y0, 18, 38, hexa(c_))
+        q = [224, y0 + 4, 12, 28]; solidbox(mid, (.29, .014, .40), I, M, 'hand_r', 3, [q] * 6)
+        for d_ in ((-.13, 0), (.13, 0)): solidbox(mid + [d_[0], .012, 0], (.012, .030, .40), I, M, 'hand_r', 3, [q] * 6)
+        for x_, z_, r_ in ((-.05, -.12, .034), (.04, -.05, .034), (-.04, .05, .034)):
+            g = p.tube(mid + [x_, .008, z_], mid + [x_, .115, z_], .027, 0xffffff, 8, r2=r_); add(back(g['v'], 'hand_r', M), g['f'], np.where((g['v'][:, 1:2] > mid[1] + .06), [[250, y0 + 8]], [[250, y0 + 20]]), 'hand_r', THING, 3, N=g['n'] @ M[:3, :3])
+        for x_, z_ in ((.05, .13), (-.05, .14)):
+            q = [285, y0 + 4, 12, 28]; solidbox(mid + [x_, .035, z_], (.075, .055, .085), I, M, 'hand_r', 3, [q] * 6); q = [265, y0 + 4, 12, 28]; solidbox(mid + [x_, .072, z_], (.055, .035, .065), I, M, 'hand_r', 3, [q] * 6)
+        return
     p.pose(arms='read', nod=-.38, **kw); mid = (p.hands['l'] + p.hands['r']) / 2; q = axis([0, 0, 1], .75); paper = hexa(s.get('paper', 0xe9e6dc)); x0 = 222; spot(x0, y0, 60, 38, paper); spot(x0 + 62, y0, 60, 38, hexa(0xe6e2d6))
     for k in range(6): spot(x0 + 66, y0 + 5 + 5 * k, 24 - (k % 3) * 4, 2, hexa(0xa5a29a)); spot(x0 + 95, y0 + 20 + 3 * k, 22 - (k % 2) * 6, 1, hexa(0xa5a29a))
     spot(x0 + 95, y0 + 4, 23, 13, hexa(0x5d8052)); spot(x0 + 4, y0 + 4, 22, 24, hexa(0x31506b)); spot(x0 + 34, y0 + 6, 22, 5, hexa(0x8a2f2c)); spot(x0 + 34, y0 + 15, 16, 2, hexa(0x4a4a4a))
@@ -598,11 +612,11 @@ def proof(work, out, people, opts):
         for name in want:
             name, *mood = name.split('+')
             if name not in z['poses']: continue
-            v, M = skin_low(z, name, mood[0] if mood else None); thing = {'phone': 1, 'sphone': 1, 'drink': 2, 'sdrink': 2, 'cup': 2, 'read': 3}.get(name, 0); f = F[np.isin(z['thing'][F[:, 0]], [0, thing])]
+            v, M = skin_low(z, name, mood[0] if mood else None); thing = {'phone': 1, 'sphone': 1, 'drink': 2, 'sdrink': 2, 'cup': 2, 'read': 3, 'text': 1, 'tray': 3}.get(name, 0); f = F[np.isin(z['thing'][F[:, 0]], [0, thing])]
             for a in az:
                 D = np.array([np.cos(a), .10, np.sin(a)]); D = unit(D); X = unit(np.cross([0, 1., 0], D)); Y = np.cross(D, X); B = np.stack([X, Y, D], 1); q = v @ B; ss = 2
                 if face: head = M[BONES.index('head')]; c = (head @ np.append(z['joints'][5] + [.03, .075, 0], 1))[:3] @ B; w, h, sc = 300, 330, 1000.
-                else: stand = name in ('up', 'stand', 'sclapA', 'sclapB', 'raise_', 'pump', 'shead', 'smouth', 'sphone', 'hug', 'wave', 'sfold', 'stalk', 'spoint', 'sdrink') or kind != 'seated'; c = np.array([0, .02 if stand else .12, 0]); w, h, sc = 260, 420 if stand else 330, 210. if stand else 230.
+                else: stand = name in ('up', 'stand', 'sclapA', 'sclapB', 'raise_', 'pump', 'shead', 'smouth', 'sphone', 'hug', 'wave', 'sfold', 'stalk', 'spoint', 'sdrink', 'lead', 'led', 'tray') or kind != 'seated'; c = np.array([0, .02 if stand else .12, 0]); w, h, sc = 260, 420 if stand else 330, 210. if stand else 230.
                 Pp = np.stack([((q[:, 0] - c[0]) * sc + w / 2) * ss, (h / 2 - (q[:, 1] - c[1]) * sc) * ss, q[:, 2]], 1); zb = np.full((h * ss, w * ss), -1e9); g = np.zeros((h * ss, w * ss, 8), 'f4'); uvf = (z['uv'] / SIZE)[f]; uvf = np.dstack([uvf[..., 0], 1 - uvf[..., 1]])
                 # Colour in one go, slopes in a second with the turn of the main bone.
                 C.draw(Pp, np.tile([0, 0, 1.], (len(v), 1)), np.ones(len(v)), f.astype('i8'), uvf.astype('f8'), T, 0., False, False, zb, g); zb2 = np.full_like(zb, -1e9); g2 = np.zeros_like(g); lead = z['W'].argmax(1); C.draw(Pp, np.tile([0, 0, 1.], (len(v), 1)), np.ones(len(v)), f.astype('i8'), uvf.astype('f8'), np.dstack([S[..., :3], T[..., 3]]), 0., False, False, zb2, g2)
@@ -629,6 +643,28 @@ def couple(i, shop, work):
     np.savez_compressed(f'{work}/pair-{j:02d}.npz', who=[a_, b_], turns=np.array(out), quiet=quiet, acts=np.array([str(k[0][-1]) if isinstance(k[0], tuple) else k[0], str(k[1][-1]) if isinstance(k[1], tuple) else k[1]])); print('pair', j, flush=True)
 
 
+def turns_of(p, kind, i, s, but=()):
+    from scipy.spatial.transform import Rotation as Ro
+    poses, turns = [], []
+    for name, kw, seed in poses_of(kind, i, s):
+        if name in but: continue
+        p.pose(rng=np.random.default_rng(seed), **kw); R = {b: p.R[SOURCE[b]] for b in BONES}; q = np.stack([(R[b] if UP[b] is None else R[UP[b]].T @ R[b]) for b in BONES]); turns.append(Ro.from_matrix(q).as_quat()); poses.append(name)
+    return poses, turns
+
+
+def learn(a):
+    """New poses for somebody who is already built. The clothes stay as they are: two seconds a person."""
+    data, work, kind, i = a; global SHOP
+    try: SHOP
+    except NameError: SHOP = (Library(data + '/mpfb/data', data + '/sys'), Closet(data))
+    if len(SHOP[1].cache) > 24: SHOP[1].cache.clear()
+    f = f'{work}/{kind}-{i:02d}.npz'; z = dict(np.load(f)); s = slighter(row_of(kind, i)); p = Person(*SHOP, s); p.elbows = .27; p.parts = []; have = [str(n) for n in z['poses']]
+    poses, turns = turns_of(p, kind, i, s, () if os.environ.get('ANEW') else have)
+    if os.environ.get('ANEW'): z['poses'], z['turns'] = np.array(poses), np.array(turns)
+    elif poses: z['poses'], z['turns'] = np.array(have + poses), np.concatenate([z['turns'], turns])
+    np.savez_compressed(f, **z); print('learned', kind, i, len(z['poses']), flush=True)
+
+
 def one(a):
     data, work, kind, i = a; global SHOP
     try: SHOP
@@ -641,7 +677,11 @@ def one(a):
 
 def main():
     data, work, what, *rest = sys.argv[1:]; ask = [a for a in rest if ':' in a]; opts = dict((a.split('=') + [''])[:2] for a in rest if ':' not in a); people = [(a.split(':')[0], int(q)) for a in ask for q in a.split(':')[1].split(',')] or everyone()
-    if what == 'build':
+    if what == 'learn':
+        from multiprocessing import Pool
+        with Pool(int(os.environ.get('JOBS', 2)), maxtasksperchild=12) as pool:
+            for _ in pool.imap_unordered(learn, [(data, work, k, i) for k, i in people if k != 'pair']): pass
+    elif what == 'build':
         from multiprocessing import Pool
         os.makedirs(work, exist_ok=True)
         if len(people) == 1: return one((data, work, *people[0]))

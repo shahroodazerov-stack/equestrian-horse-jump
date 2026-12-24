@@ -114,6 +114,7 @@ class Person:
         self.lib, self.closet, self.spec = lib, closet, spec
         h = self.h = Human(lib, **spec['body'])
         J = self.J = lambda n: h.joint('joint-' + n)
+        self.stoop, self.belly = spec.get('stoop', 0.), spec.get('belly', 0.)
         self.root = (J('l-upper-leg') + J('r-upper-leg')) / 2; h.v -= self.root; h.root = self.root
         self.floor = -self.root[1]
         self.parent = {b: (lib.rig[b]['parent'] or None) for b in lib.bones}
@@ -250,7 +251,7 @@ class Person:
             out[b] = about(R[b], q, q if p in (None, 'Root') else (out[p] @ np.append(q, 1))[:3])
         return out
 
-    def pose(self, seat=.44, lean=0., twist=0., yaw=0., nod=0., arms='lap', legs='sit', rng=None, feet=.37, side=0., rise=0.):
+    def pose(self, seat=.44, lean=0., twist=0., yaw=0., nod=0., arms='lap', legs='sit', rng=None, feet=.37, side=0., rise=0., apart=1., cross=''):
         r = rng or np.random.default_rng(1); j = lambda s: (r.random() - .5) * 2 * s
         z, y = np.array([0, 0, 1.]), np.array([0, 1., 0]); rest = self.rest; R = {b: np.eye(3) for b in self.lib.bones}
         tilt = .10 if legs == 'sit' else 0
@@ -258,22 +259,30 @@ class Person:
             R[b] = axis(y, twist * u) @ axis(z, t)
         if side:                                              # the hip gives way to one side and the shoulders to the other
             for b, u in (('pelvis', 1.), ('spine_01', .45), ('spine_02', -.10), ('spine_03', -.45)): R[b] = axis(np.array([1., 0, 0]), side * u) @ R[b]
+        bent = getattr(self, 'stoop', 0.)                     # a back that no longer gets straight
+        if bent:
+            for b, u in (('spine_01', .25), ('spine_02', .7), ('spine_03', 1.15)): R[b] = R[b] @ axis(z, -bent * u)
         for s in 'lr':
             R['clavicle_' + s] = R['spine_03']
-        R['neck_01'] = axis(y, (twist + yaw) * .5) @ axis(z, lean * .55 + nod * .4); R['head'] = axis(y, twist + yaw) @ axis(z, nod)
+        R['neck_01'] = axis(y, (twist + yaw) * .5) @ axis(z, lean * .55 + nod * .4 - bent * .8); R['head'] = axis(y, twist + yaw) @ axis(z, nod)
         M = self.matrices(R); at = lambda b, p: (M[b] @ np.append(p, 1))[:3]
         eye = at('head', (self.J('l-eye') + self.J('r-eye')) / 2); T = R['spine_03']; self.eye = eye; self.gaze = R['head']
         # Where the head may be parted from the shoulders, unless a hand or a veil is in the way.
-        high = {'phone', 'glass', 'raise', 'tele', 'lens', 'head', 'mouth', 'clapup', 'shade', 'over'} & set((arms,) if isinstance(arms, str) else arms) or any(w['name'] == 'elvs_charity_veil1' for w in self.spec['wear'])
+        high = {'phone', 'glass', 'raise', 'tele', 'lens', 'head', 'mouth', 'clapup', 'shade', 'over', 'chin'} & set((arms,) if isinstance(arms, str) else arms) or any(w['name'] == 'elvs_charity_veil1' for w in self.spec['wear'])
         global NECK; NECK = None if high else (1.3 * at('neck_01', rest['neck_01']) - .3 * at('head', rest['head']), twist + yaw)
         for s, k in SIDES:
             a, b, c = (rest[n + '_' + s] for n in ('thigh', 'calf', 'foot'))
             if legs == 'sit':
-                ank = np.array([feet + j(.07), -seat - .09 + .095, k * (.13 + abs(j(.05)))]); la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b)
-                hip = a; knee = bend(hip, ank, la, lb, np.array([.75, .75, k * (.19 + j(.05))]))
+                ank = np.array([feet + j(.07), -seat - .09 + .095, k * (.13 + abs(j(.05))) * apart]); la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b)
+                pole = np.array([.75, .75, k * (.19 + j(.05)) * apart ** 1.3]); over_ = bool(cross) and (cross[-1] == 'l') == (k < 0); dip = 0.
+                # One leg over the other: at the knee (x), at the ankle (o), or the ankle on the knee (4).
+                if cross[:1] == 'x': ank, pole, dip = (np.array([feet + .16, -seat + .16, -k * .13]), np.array([.55, .95, k * .02]), -.45) if over_ else (np.array([feet - .03, -seat + .005, k * .03]), np.array([.75, .75, k * .05]), 0.)
+                elif cross[:1] == 'o': ank, pole, dip = (np.array([feet + .03, -seat + .075, -k * .05]), np.array([.75, .75, k * .16]), .35) if over_ else (np.array([feet, -seat + .015, k * .01]), np.array([.75, .75, k * .16]), .25)
+                elif cross[:1] == '4' and over_: ank, pole = np.array([.40, .105, -k * .12]), np.array([.34, .16, k * .95])
+                hip = a; knee = bend(hip, ank, la, lb, pole)
                 n = np.cross(knee - hip, ank - hip); n *= np.sign(n[2])
                 R['thigh_' + s] = frame(knee - hip, n) @ frame(b - a, z).T; R['calf_' + s] = frame(ank - knee, n) @ frame(c - b, z).T
-                toe = rest['ball_' + s] - c; F = axis(y, np.arctan2(toe[2], toe[0]) - k * .22); R['foot_' + s] = R['ball_' + s] = F
+                toe = rest['ball_' + s] - c; F = axis(y, np.arctan2(toe[2], toe[0]) - k * .22); F = axis(z, dip) @ F if dip else F; F = axis(np.array([1., 0, 0]), -k * 1.0) @ axis(y, k * .55) @ F if cross[:1] == '4' and over_ else F; R['foot_' + s] = R['ball_' + s] = F
             elif legs == 'kneel':                             # the right knee on the ground, toes tucked, the left foot ahead
                 la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); hip = a; low = hip[1] - la - .055
                 if k > 0: knee = hip + unit(np.array([-.03, -1, .05])) * la; ank = knee + unit(np.array([-1, .30, -.04])) * lb
@@ -326,6 +335,22 @@ class Person:
                 w = np.array([.30, S - .29, k * .10]); F, O = np.array([.75, .15, -k * .75]), np.array([-.1, 1, 0]); curl = 48
             elif kind == 'talk':
                 w = np.array([.30, S - .30, k * .27]); F, O = np.array([.7, .45, k * .25]), np.array([-.3, .6, k * .8]); curl = 16
+            elif kind == 'elbows':                            # forearms on the thighs, hands hanging between the knees
+                w = np.array([.49, .055, k * .035]); F, O = np.array([.72, -.62, -k * .30]), np.array([.2, .8, -k * .4]); pole = np.array([.22, -.05, k * .62]); curl = 42
+            elif kind == 'text':                              # the telephone low over the lap
+                w = np.array([.315, S - .335, k * .072]); F, O = np.array([.80, .62, -k * .15]), np.array([-.62, .80, 0]); curl = 40
+            elif kind == 'backrest':                          # over the back of the next seat
+                w = sh + np.array([-.20, -.13, k * .345]); F, O = np.array([.25, -.85, k * .20]), np.array([.9, .1, -k * .4]); pole = sh + np.array([-.35, .15, k * .25]); curl = 24
+            elif kind == 'belly':                             # folded over the belly
+                w = np.array([.265, .165, k * .062]); F, O = np.array([.15, -.05, -k]), np.array([.25, 1, 0]); pole = np.array([-.05, S - .5, k * .55]); curl = 30
+            elif kind == 'shin':                              # holds the ankle that lies on the knee
+                w = np.array([.33, .20, k * .12]); F, O = np.array([.65, -.45, -k * .5]), np.array([.1, 1, 0]); curl = 46
+            elif kind == 'tray':
+                w = np.array([.335, S - .335, k * .175]); F, O = np.array([1, .06, -k * .12]), np.array([.0, .75, k * .65]); pole = sh + np.array([-.25, -.5, k * .25]); curl = 38
+            elif kind == 'lead':                              # a small hand in the own
+                w = sh + np.array([.05, -.475, k * .17]); F, O = np.array([.05, -1, k * .20]), np.array([1, 0, 0]); pole = sh + np.array([-.3, -.3, k * .25]); curl = 46
+            elif kind == 'led':
+                w = sh + np.array([.06, -.22, k * .24]); F, O = np.array([.10, -.15, k]), np.array([.9, .2, 0]); pole = sh + np.array([-.2, -.4, k * .30]); curl = 44
             elif kind == 'rail':
                 w = np.array([.40, self.floor + 1.12 - rise, k * .10]); F, O = np.array([.55, -.12, -k * .8]), np.array([0, 1, 0]); pole = np.array([.10, S - .5, k * .55]); curl = 30
             elif kind == 'over':
@@ -358,6 +383,8 @@ class Person:
                 w = np.array([.26 + .05 * k, .10 + .20 * k, .10]); F, O = np.array([.4, -.2, -k]), np.array([.2, 1, 0]); curl = 70
             elif kind == 'board':
                 w = np.array([.27, S - .27, -.02]) if k < 0 else np.array([.25, S - .20, .10]); F, O = (np.array([.4, 0, 1.]), np.array([.4, .8, 0])) if k < 0 else (np.array([.7, -.1, -.7]), np.array([0, 1, 0])); curl = 45
+            elif kind == 'clasp_':                            # one hand on the other in the lap
+                w = np.array([.30, .135, k * .045]); F, O = np.array([.55, -.12, -k * .85]), np.array([.05, 1, 0]); curl = 30
             elif kind == 'thigh':
                 w = np.array([.31 + j(.04), .115, k * (.17 + j(.02))]); F, O = np.array([1, -.22, -k * .12]), np.array([0, .2, -k]); curl = 22
             elif kind == 'chin':
@@ -380,6 +407,7 @@ class Person:
                 w = eye + np.array([-.120, .030, k * .085]); F, O = np.array([-.35, .10, -k]), np.array([-.2, 1, 0]); pole = np.array([.05, S + .12, k * .85]); curl = 20
             elif kind == 'temple':                            # one hand to the side of the head
                 w = eye + np.array([.045, -.050, k * .110]); F, O = np.array([-.50, .85, -k * .10]), np.array([.7, .4, 0]); pole = np.array([.34, S - .50, k * .34]); curl = 24
+            if getattr(self, 'belly', 0) and kind in ('fold', 'brace', 'belly', 'cup', 'read', 'clapA', 'clapB', 'text', 'lap', 'shin'): w = w + [self.belly, 0, 0]      # hands go round what is in the way
             d = w - sh; L = np.linalg.norm(d); w = sh + d * min(1, .985 * (la + lb) / L); el = bend(sh, w, la, lb, pole)
             n = np.cross(el - sh, w - sh); n /= np.linalg.norm(n); m = np.cross(b - a, c - b); m /= np.linalg.norm(m)
             if n[2] * m[2] < 0 and abs(m[2]) > .2:
@@ -429,6 +457,7 @@ class Person:
         out = []; e = self.eye; G = self.gaze; L, Rr = self.hands['l'], self.hands['r']; mid = (L + Rr) / 2
         if arms == 'phone':
             out.append(self.box(mid + [.035, .10, 0], (.009, .074, .15), axis([0, 0, 1], .06), 0x101114))
+        if arms == 'text': out.append(self.box(mid + [.105, .030, 0], (.009, .074, .15), axis([0, 0, 1], -.72), 0x101114))
         for s, k in SIDES:
             if (arms[0 if k < 0 else 1] if isinstance(arms, (tuple, list)) else None) == 'cup':
                 c = self.hands[s] + [.075, .02, -k * .055]; out.append(self.tube(c - [0, .045, 0], c + [0, .055, 0], .029, self.spec.get('cup', 0xe9e4d8), 10, r2=.036))
@@ -625,6 +654,44 @@ SEATED = [
     ('f', 12, 'c', .4, 'long01', BROWN, 'parka', 'dark', 'knit', None, 'lap', .1, 'WK'),
     ('m', 39, 'a', .5, 'short01/up', DARK, 'shirt', 'black', '', 'clear', 'fold', -.4, 'SM'),
 ]
+# How people sit once they have settled. Three for each: forwards (1), back (2), and away from the ring (3).
+def sits(i, s):
+    left = 'l' if i % 2 else 'r'; pair = lambda a, b: (a, b) if i % 2 else (b, a)
+    return dict(
+        elbows=dict(arms='elbows', lean=-.62, nod=.36, apart=1.45), prop=dict(arms=pair('chin', 'thigh'), lean=-.46, nod=.20), wide=dict(arms='thigh', lean=-.20, nod=.08, apart=1.65),
+        slump=dict(arms='belly' if i % 3 == 0 else 'fold', lean=.25, nod=-.14, feet=.60, cross='o' + left), cross=dict(arms='lap', lean=.08, nod=.0, cross='x' + left), four=dict(arms=pair('shin', 'lap'), lean=.13, nod=-.03, cross='4' + left),
+        backrest=dict(arms=pair('backrest', 'lap'), lean=.13, twist=.10 if i % 2 else -.10, nod=-.02, cross='x' + left if s['body']['gender'] < .5 else '', apart=1.5), turn=dict(arms=pair('talk' if i % 4 < 2 else 'lap', 'thigh'), lean=-.06, twist=.44, yaw=.62, nod=.02), text=dict(arms='text', lean=-.12, nod=-.52))
+def rests(i):
+    """The three of somebody who sits in the stand."""
+    row = seat_row(i); male, robe, child = row[0] == 'm', row[6] in ('thobe', 'abaya'), row[1] < 13
+    if robe: return ['prop', 'slump', 'turn']
+    if child: return ['elbows', 'slump', 'turn']
+    return [(['elbows', 'wide', 'prop'] if male else ['prop', 'elbows', 'elbows'])[i % 3], (['slump', 'four', 'backrest', 'cross'] if male else ['cross', 'backrest', 'slump', 'cross'])[i // 2 % 4], 'text' if i % 3 == 1 else 'turn']
+# Bodies that the first lines do not have: a belly over the belt, a back that has bent, shoulders like a door, all legs.
+MORE = [
+    ('m', 54, 'c', .5, 'short04/thin', STEEL, 'shirt', 'khaki', '', 'sun', 'wide', .1, 'SM', dict(weight=1., muscle=.30, height=.46, belly=.095, more=[('stomach/stomach-pregnant-incr', .85), ('stomach/stomach-tone-decr', .9), ('neck/neck-double-incr', .6)], sit=['wide', 'slump'])),
+    ('f', 59, 'c', .5, 'elvs_short_daisy_hair', SAND, 'peasant', 'white', '', 'sun', 'belly', -.1, 'SM', dict(weight=1., muscle=.28, height=.40, belly=.07, more=[('stomach/stomach-pregnant-incr', .42), ('stomach/stomach-tone-decr', .7), ('hip/hip-scale-horiz-incr', .5)], sit=[dict(arms='belly', lean=.03, nod=-.02, apart=1.25), 'turn'])),
+    ('f', 82, 'c', .5, 'short03/up', SILVER, 'knit', 'beige', '', 'clear', 'lap', .0, 'SMW', dict(weight=.42, muscle=.2, height=.22, stoop=.34, sit=[dict(arms='clasp_', lean=-.10, nod=.14), 'turn'])),
+    ('m', 79, 'c', .5, 'short04/bald', SILVER, 'field', 'grey', 'panama', 'clear', 'knees', .0, 'SMW', dict(weight=.40, muscle=.2, height=.36, stoop=.27, sit=[dict(arms='elbows', lean=-.40, nod=.26, apart=1.2), 'cross'])),
+    ('m', 16, 'c', .5, 'culturalibre_hair_05', MOUSE, 'hoodie', 'dark', '', None, 'text', .0, 'SM', dict(weight=.22, muscle=.30, height=.74, proportions=.85, sit=[dict(arms='text', lean=.10, nod=-.62, feet=.56, apart=1.5), 'elbows'])),
+    ('f', 15, 'c', .5, 'long01', SAND, 'tee', 'blue', '', None, 'lap', .3, 'SM', dict(weight=.24, muscle=.32, height=.60, proportions=.85, sit=[dict(arms='elbows', lean=-.52, yaw=.55, twist=.18, nod=.24, cross='xl'), 'turn'])),
+    ('m', 33, 'b', .5, 'short01', DARK, 'tee', 'beige', '', None, 'elbows', .1, 'S', dict(weight=.66, muscle=1., height=.62, more=[('torso/measure-shoulder-dist-incr', .6)], sit=['elbows', 'backrest'])),
+    ('m', 47, 'c', .5, 'short01', BROWN, 'polo', 'navy', 'cap', 'sun', 'backrest', .1, 'S', dict(weight=.94, muscle=.42, height=.55, belly=.07, more=[('stomach/stomach-pregnant-incr', .62), ('stomach/stomach-tone-decr', .7)], sit=[dict(arms=('lap', 'backrest'), lean=.16, twist=-.10, nod=-.03, apart=1.6), dict(arms=('thigh', 'cup'), lean=-.05, apart=1.6)])),
+    ('f', 36, 'c', .5, 'bob02/up', CHESTNUT, 'shirt', 'black', '', 'clear', 'read', .0, 'SM', dict(weight=.92, muscle=.34, height=.48, belly=.045, more=[('stomach/stomach-tone-decr', .6), ('hip/hip-scale-horiz-incr', .5)], sit=[dict(arms='read', lean=-.08, nod=-.40, cross='xr'), 'backrest'])),
+    ('m', 6, 'c', .5, 'short02', FAIR, 'stripe', 'navy', '', None, 'lap', .2, 'SMK', dict(weight=.45, muscle=.4, height=.45, sit=[dict(arms='thigh', lean=-.24, nod=.16, feet=.36, seat=.36, apart=1.3), dict(arms=('lap', 'point'), lean=-.20, nod=.10, feet=.36, seat=.36)])),
+]
+def seat_row(i):
+    if i < len(SEATED): return SEATED[i]
+    if i >= len(SEATED) + len(FANS): return MORE[i - len(SEATED) - len(FANS)]
+    who, head, up = FANS[i - len(SEATED)]; row = list(SEATED[who]); row[6], row[8] = up, head; return tuple(row)
+def settled(i, s, k=0):
+    """The words for `pose`: the k-th way in which one of MORE sits."""
+    a = s['sit'][k]; return sits(i, s)[a] if isinstance(a, str) else a
+# Where each picture of somebody who sits lies on the sheet.
+def cells(i):
+    n = len(SEATED); m = n + len(FANS)
+    if i < n: return list(range(i * 25, i * 25 + 25)) + list(range(736 + i * 15, 751 + i * 15))
+    return list(range(n * 25 + (i - n) * 5, n * 25 + (i - n) * 5 + 5)) if i < m else list(range(736 + n * 15 + (i - m) * 30, 766 + n * 15 + (i - m) * 30))
 FANS = [(0, 'capw', 'polo'), (5, '', 'stripe'), (17, 'cap', 'hoodie')]
 YOUNG = dict(m=['young_caucasian_male', 'young_caucasian_male2', 'toigo_light_skin_male_bronze', 'toigo_light_skin_male_freckles'], f=['young_caucasian_female', 'young_caucasian_female2', 'toigo_light_skin_female_bronze', 'toigo_light_skin_female_freckles'])
 
@@ -697,7 +764,7 @@ PAIRS = [(1, 2, ('pocket', 'over'), ('hang', 'pocket'), .3, -.3, 'M'), (5, 18, (
          (0, 8, 'rail', 'rail', .7, -.6, 'M'), (12, 11, 'rail', ('talk', 'cup'), .2, -.8, 'MW'), (3, 14, 'behind', 'read', .3, .0, 'M'), (4, 6, 'rail', 'fold', .1, -.7, 'SM')]
 
 
-def people_in(kind): return {'seated': len(SEATED) + len(FANS), 'standing': len(STANDING), 'rail': len(RAIL) + len(PAIRS)}[kind]
+def people_in(kind): return {'seated': len(SEATED) + len(FANS) + len(MORE), 'standing': len(STANDING), 'rail': len(RAIL) + len(PAIRS)}[kind]
 
 
 SCARF = dict(grey=dict(colour=0x6b6f76), wine=dict(colour=0x5a2830), check=dict(colour=0x8a7a5e, art=0x2e3440), navy=dict(colour=0x26304a), oat=dict(colour=0x9a8f7c), moss=dict(colour=0x50563e, art=0x8f7f55))
@@ -705,7 +772,7 @@ SCARF = dict(grey=dict(colour=0x6b6f76), wine=dict(colour=0x5a2830), check=dict(
 
 def dressed(i, row, over=None):
     """A person from one line of the tables."""
-    rng = np.random.default_rng(7100 + i); sex, years, race, build, hair, tint, up, low, head, glass, act, yaw, when = row; male = sex == 'm'
+    rng = np.random.default_rng(7100 + i); sex, years, race, build, hair, tint, up, low, head, glass, act, yaw, when, *own = row; male = sex == 'm'; own = own[0] if own else {}
     # The slider runs from birth at 0 over ten or so at .19 and twenty-five at .5 to ninety at 1.
     age = float(np.interp(years, [0, 11, 25, 90], [0, .1875, .5, 1])); era = 'young' if years < 44 else 'middleage' if years < 60 else 'old'; long = {'c': 'caucasian', 'a': 'asian', 'b': 'african'}[race]
     s = dict(body=dict(gender=float(male), age=age, muscle=.42 + .16 * rng.random(), weight=.34 + .46 * build, height=.42 + .16 * rng.random(), proportions=.6 + .2 * rng.random(), race=tuple(float(k == race) for k in 'cba'), cup=.3 + .3 * rng.random()),
@@ -722,6 +789,10 @@ def dressed(i, row, over=None):
     if '+' in str(row[6]): w.append(dict(name='scarf', **SCARF[row[6].split('+')[1]]))
     hair, _, style = hair.partition('/'); h = hat(head); w.append(dict(name=hair, colour=tint, keep=0., **(dict(push=-.009) if h else {}), **(dict(style=style) if style else {}))); s['wear'] = w + h
     s['glasses'] = glass; s['paper'] = [0xe9e5da, 0x35557a, 0xe9e5da][i % 3]; s['act'] = act; s['yaw'] = yaw; s['when'] = when
+    for k_ in ('weight', 'muscle', 'height', 'proportions', 'more'):
+        if k_ in own: s['body'][k_] = own[k_]
+    for k_ in ('stoop', 'belly', 'sit'):
+        if k_ in own: s[k_] = own[k_]
     return s
 
 
@@ -745,16 +816,25 @@ def finish(sheet, out, name):
     print(name, [os.path.getsize(f'{out}/{name}{e}.webp') // 1024 for e in ('', '-relief')], 'KB')
 
 
+# RESTS=1 draws only what the first 28 do besides, for a sheet that has all the rest.
+RESTS = os.environ.get('RESTS') == '1'
+
+
 def seated(p, i, s, rays=40, az=AZ):
     """Five things a seated person does: watch, clap twice, take it badly, and get up."""
     rng = np.random.default_rng(300 + i); act = s['act']; yaw = s['yaw']; lap = act == 'knees'; out = []
     watch = dict(arms=act, lean=(-.42 - .12 * rng.random()) if lap else .10 * rng.random() - .10, twist=yaw * .3, yaw=yaw * (act not in ('phone', 'read')), nod=-.40 if act == 'read' else .22 if lap else -.04)
     clap = dict(lean=-.10, yaw=yaw * .3, nod=.02)
+    if 'sit' in s: watch = settled(i, s)
     bad = dict(arms='head' if i % 3 else 'mouth', lean=-.16 if i % 3 else -.26, yaw=0, nod=-.20 if i % 2 else -.05)
-    for k in (watch, dict(arms='clapA', **clap), dict(arms='clapB', **clap), bad):
+    for k in () if RESTS and 'sit' not in s else (watch, dict(arms='clapA', **clap), dict(arms='clapB', **clap), bad):
         q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]
-    q = p.pose(arms='clapup' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
-    return out + [picture(q, a, .06, UP['w'], UP['h'], UP['scale'], -p.floor + .02) for a in az]
+    if not RESTS or 'sit' in s:
+        q = p.pose(arms='clapup' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
+        out += [picture(q, a, .06, UP['w'], UP['h'], UP['scale'], -p.floor + .02) for a in az]
+    for k in [settled(i, s, 1)] if 'sit' in s else [sits(i, s)[n] for n in rests(i)]:
+        q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]
+    return out
 
 
 def job(a):
@@ -763,10 +843,10 @@ def job(a):
     try: SHOP
     except NameError: SHOP = (Library(data + '/mpfb/data', data + '/sys'), Closet(data))
     az = np.radians([25]) if proof else AZ; rays = 14 if proof else 40; hand = None
-    if kind == 'seated' and i < len(SEATED):
-        s = dressed(i, SEATED[i]); p = Person(*SHOP, s); out = seated(p, i, s, rays, az)
+    if kind == 'seated' and not len(SEATED) <= i < len(SEATED) + len(FANS):
+        s = dressed(i, seat_row(i)); p = Person(*SHOP, s); out = seated(p, i, s, rays, az)
     elif kind == 'seated':
-        who, head, up = FANS[i - len(SEATED)]; row = list(SEATED[who]); row[6], row[8] = up, head; s = dressed(i, row); p = Person(*SHOP, s)
+        s = dressed(i, seat_row(i)); p = Person(*SHOP, s)
         q = p.pose(arms=('lap', 'raise'), yaw=.1, lean=-.05, nod=.03, rng=np.random.default_rng(i)); shade(q, rays); out = [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]; hand = p.hands['r'] + [.01, .07, 0]
     else:
         az = np.radians([25]) if proof else np.arange(8) * np.pi / 4; table = STANDING if kind == 'standing' else RAIL
@@ -815,9 +895,16 @@ def necks(data, out):
         for i in range(people_in(kind)):
             o = job((data, kind, i))[1]
             if kind == 'rail' and i >= len(RAIL): o = [np.array([.5, 2, 0])] * 8
-            rows += o
+            if kind == 'seated':
+                rows += [np.zeros(3)] * (max(cells(i)) + 1 - len(rows))
+                for c, q in zip(cells(i), o): rows[c] = q
+            else: rows += o
     text = base64.b64encode((np.array(rows) * 8192).round().astype('<i2').tobytes()).decode()
     open(out, 'w').write(f'// The neck in every picture of the public: across, up, and the turn of the\n// face, in 1/8192. Written by tools/assets/people/crowd.py --necks.\nexport const neckAt={json.dumps(start).replace(chr(34), "").replace(" ", "")}\nexport const necks=\'{text}\'\n'); print(len(rows), start, len(text))
+
+
+def longer(a, size):
+    b = np.zeros((*size, a.shape[2]), a.dtype); b[:len(a)] = a; return b
 
 
 def main():
@@ -826,16 +913,16 @@ def main():
     if len(sys.argv) > 4 and sys.argv[3] == '--proof': return proof(data, out, sys.argv[4], people_in(sys.argv[4]))
     if '--necks' in sys.argv: return necks(data, out)
     os.makedirs(out, exist_ok=True)
-    for kind, n, cw, ch, cols, size in (('seated', people_in('seated'), 128, 176, 32, (4096, 4096)), ('standing', people_in('standing'), 128, 256, 16, (4096, 2048)), ('rail', people_in('rail'), 128, 256, 16, (4096, 2048))):
+    for kind, n, cw, ch, cols, size in (('seated', people_in('seated'), 128, 176, 32, (8192, 4096)), ('standing', people_in('standing'), 128, 256, 16, (4096, 2048)), ('rail', people_in('rail'), 128, 256, 16, (4096, 2048))):
         ask = {a.split(':')[0]: a.split(':')[1:] for a in sys.argv[3:]}
         if ask and kind not in ask: continue
         some = [int(q) for q in ask[kind][0].split(',')] if ask.get(kind) else None
-        sheet = np.load(f'{out}/{kind}.npy').astype('f4') if some else np.zeros((*size, 8), 'f4'); when, hands = [], []
+        sheet = longer(np.load(f'{out}/{kind}.npy').astype('f4'), size) if some else np.zeros((*size, 8), 'f4'); when, hands = [], []
         with Pool(int(os.environ.get('JOBS', 2))) as pool:
             for i, im, f, h in pool.imap(job, [(data, kind, i) for i in some or range(n)]):
-                first = i * 8 if kind != 'seated' else i * 25 if i < len(SEATED) else len(SEATED) * 25 + (i - len(SEATED)) * 5
+                at = cells(i) if kind == 'seated' else range(i * 8, i * 8 + 8); at = at[-len(im):]
                 for j, o in enumerate(im):
-                    k = first + j; y, x = k // cols * ch, k % cols * cw; sheet[y:y + ch, x:x + cw] = o
+                    k = at[j]; y, x = k // cols * ch, k % cols * cw; sheet[y:y + ch, x:x + cw] = o
                 when.append(f); hands.append(h); print(kind, i, flush=True)
         np.save(f'{out}/{kind}.npy', sheet.astype('f2')); finish(sheet, out, kind); print(kind, json.dumps(when), {i: h for i, h in enumerate(hands) if h})
 
