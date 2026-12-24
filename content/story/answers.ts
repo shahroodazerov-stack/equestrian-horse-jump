@@ -27,5 +27,8 @@ export const answers:Record<string,Weight[]>={
  thelorry:[{cost:'horse',warm:{philippa:1,tomek:.6}},{cost:'horse',warm:{philippa:.6}}],
  sentback:[{cost:'money',warm:{philippa:3}},{cost:'chance',warm:{philippa:.4}}],
  nodate:[{cost:'money',warm:{philippa:2}},{cost:'chance'}],
+ doweask:[{cost:'chance',warm:{hanneke:.8}},{cost:'chance',warm:{tomek:1}}],
+ howhigh:[{cost:'promise',warm:{hanneke:1.6,tomek:.6}},{cost:'promise',warm:{hanneke:1.4,tomek:1}},{cost:'warmth',warm:{hanneke:-1.4,tomek:-.6}}],
+ saywhich:[{cost:'promise',warm:{tomek:2.4,hanneke:.8}},{cost:'promise',warm:{tomek:1.8,hanneke:.6}},{cost:'warmth',warm:{tomek:-1}}],
  question:[{cost:'money',warm:{valentin:2.5}},{cost:'horse'},{cost:'money',warm:{valentin:.4}}]
 }
