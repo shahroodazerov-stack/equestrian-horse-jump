@@ -20,6 +20,9 @@ export const live:Record<'groom'|'feed'|'lead',Record<string,Line>>={
 // What came of it, as the rules in web/yard/care.ts name it. The page adds what
 // was found out for the first time, so a liking is not said twice.
 export const after:Record<string,Line>={
+ // The two numbers that the next ride reads. They hold until the end of the week.
+ energy:(_,n)=>tr`Energy ${n}.`,
+ supple:(_,n)=>tr`Supple +${n} this week.`,
  itch:(_,k)=>tr`Likes the brush at the ${part(k)}.`,
  against:()=>tr`Brushed against the hair.`,
  gently:(_,k)=>tr`Ticklish at the ${part(k)}. Stood for a light hand.`,
