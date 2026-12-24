@@ -1,4 +1,4 @@
-The Last Stride, speed test
+Showjumper, speed test
 
 1. Unpack the whole zip first. It does not work from inside the zip.
 2. Windows: double-click "Speed test (Windows)". If Windows says that it

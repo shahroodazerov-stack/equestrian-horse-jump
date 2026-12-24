@@ -1,4 +1,4 @@
-# The Last Stride · development handoff
+# Showjumper · development handoff
 
 Written on 23 December 2026 for version 0.12.0, when development was wound down. It is meant to be enough for somebody who has never seen the project.
 
@@ -70,7 +70,7 @@ The [goal](goal.md) is a game that passes for a television broadcast and can be 
 2. **Watch it move.** Look for trails behind legs, tail and reins, softness after a cut, and leaves that shimmer. `settle` in `web/broadcast.ts` gathers frames. On software renderers it is off, so its behaviour in motion was only seen in frame-by-frame tests.
 3. **Repeat the browser tests on that hardware**, `interruption` first ([list](#verification-at-0120)). Then `compatibility` in Firefox.
 4. **Let people play it.** Five riders and five players who have never sat on a horse. Watch the first lesson, the first Grand Prix and the first three weeks of a career without helping.
-5. **Clear the rights** or change the names. Real names of show grounds and recognisable buildings need a lawyer or invented names. They are in `content/circuit.ts`, `content/country.ts`, `content/season-plan.ts` and `content/grounds.ts`. Search the name The Last Stride as a trade mark.
+5. **Clear the rights** or change the names. Real names of show grounds and recognisable buildings need a lawyer or invented names. They are in `content/circuit.ts`, `content/country.ts`, `content/season-plan.ts` and `content/grounds.ts`. Search the name Showjumper as a trade mark.
 6. **Try the desktop program** on Windows 10 and 11 and on a Steam Deck, sign it, add the Steam library and go through [the list](steam.md#to-do-before-a-release).
 7. **Then the picture again**, in this order: close views of faces and hands, the crowd in the front rows, leaves at middle distance, the plain middle distance at Sydney, Falsterbo and Wellington, more than one horse body, and stands drawn by hand for the later venues.
 

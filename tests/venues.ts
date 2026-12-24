@@ -1,7 +1,7 @@
 // Build every place a player can ride, at each level of detail, from the
 // models that ship. Nothing may be missing, misplaced or not a number: one
 // bad vertex is enough to spread a black patch through the lens blur.
-// 1/4 to 4/4 build a quarter of the places each.
+// 1/8 to 8/8 build an eighth of the places each.
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {backlot} from './rig-canvas'

@@ -26,13 +26,15 @@ const soft=(v:number,most:number,by:number)=>{const x=v-most+by;return x<0?v:mos
 const basis=(d:T.Vector3,n:T.Vector3)=>new T.Matrix4().makeBasis(d,n.clone().cross(d),n)
 const limits=[{a:1.46,b:.33},{a:1.12,b:.20}]                    // how far stifle and elbow open, and how near fetlock and stifle or elbow come
 export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
- const high=(k:number)=>mix(lie,chest.y,k),yF=high(s.front),yR=high(s.rear),pitch=atan2(yF-yR,ahead-behind),q=new T.Quaternion().setFromEuler(new T.Euler(s.roll,s.yaw,pitch,'YZX'))
+ // What lies flat was measured on a foal. A grown horse has a longer and a deeper trunk over the same legs.
+ const more=shape.trunk.elements[5]/(newborn.trunk[1]/newborn.leg),far_=shape.trunk.elements[0]/(newborn.trunk[0]/newborn.leg)
+ const high=(k:number)=>mix(lie*more,chest.y,k),yF=high(s.front),yR=high(s.rear),pitch=atan2(yF-yR,ahead-behind),q=new T.Quaternion().setFromEuler(new T.Euler(s.roll,s.yaw,pitch,'YZX'))
  // On its side it lies a little flatter than on its chest.
  const y=mix(yR,yF,(chest.x-behind)/(ahead-behind))-.035*(1-ease(max(s.front,s.rear)*3))*ease(abs(s.roll)/.8)
  const trunk=at(V(chest.x+s.x,y,s.z),q,chest),side=clip(s.roll/.35,-1,1),low=1-ease(s.rear*1.6)
  const croup=V(-.495,1.387,0).applyMatrix4(shape.trunk),hips=trunk.clone().multiply(at(croup,new T.Quaternion().setFromEuler(new T.Euler(.30*side*low,0,.10*low)),croup))
  const limbs:T.Matrix4[][]=[],shoulders:T.Vector3[]=[],soles:T.Matrix4[]=[],points:T.Vector3[][]=[],turn=new T.Quaternion().setFromAxisAngle(V(0,1,0),s.yaw);let slip=0
- const [,deep]=[0,shape.trunk.elements[5]]
+ const deep=shape.trunk.elements[5]
  for(let i=0;i<4;i++){
   const fore=i%2===1,own=i<2?-1:1,[H,A,B,C,D]=landmarks(i),body=fore?trunk:hips,h=H.clone().applyMatrix4(shape.trunk),l=s.legs[i],on=ease(l.down),root=h.clone().add(V(0,0,own*(fore?.066:.022)*(1-on))).applyMatrix4(body)
   const a=H.distanceTo(A)*deep,b=A.distanceTo(B),c=B.distanceTo(C),lim=limits[+fore]
@@ -43,6 +45,7 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
   // Folded: the forefoot under the elbow, the hind foot forward beside the belly,
   // both hind legs on the side that the belly shows.
   const outer=own*-side,fold=fore?V(.30+.03*own,.085,own*.165-.05*side):V(-.29+.06*outer,.075+.045*max(0,-outer),own*.14-.19*side)
+  if(far_!==1||more!==1){fold.x*=far_;fold.z*=mix(1,more,.6)}
   fold.applyQuaternion(turn).add(V(s.x,0,s.z));if(fore)fold.y+=max(0,root.y-.42)*.9;else fold.y+=max(0,root.y-.46)*.8
   const end=fold.lerp(rest,on);end.y+=.05*sin(PI*on)
   const d=end.clone().sub(root);let far=d.length();const most=a+(b+c)*.992;d.divideScalar(far)
@@ -50,7 +53,7 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
   // The plane of the leg holds hip and foot and lies along the body.
   const n=V(0,0,1).transformDirection(body);n.addScaledVector(d,-n.dot(d)).normalize()
   // Folded, elbow and stifle lie beside the body and not in it.
-  const apart=(1-on)*(fore?.46:.56)*own*(fore?-1:1);n.multiplyScalar(cos(apart)).addScaledVector(n.clone().normalize().cross(d),-sin(apart)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
+  const apart=(1-on)*(fore?.46:.56+1.05*max(0,outer)*(far_!==1?1:0))*own*(fore?-1:1);n.multiplyScalar(cos(apart)).addScaledVector(n.clone().normalize().cross(d),-sin(apart)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
   const free=acos(clip((a*a+far*far-(fore?.783:.812)**2)/(2*a*far),-1,1)),need=(e:number)=>acos(clip((a*a+far*far-e*e)/(2*a*far),-1,1))
   const angle=clip(soft(free,mix(lim.a,fore?.95:1.30,on),.25),need(lim.b),need((b+c)*.996)),w=fore?-1:1
   const p1=put(a*cos(angle),w*a*sin(angle)),e=end.clone().sub(p1),g=min(e.length(),(b+c)*.9995);e.normalize();const k=acos(clip((b*b+g*g-c*c)/(2*b*g),-1,1)),v=n.clone().cross(e),p2=p1.clone().addScaledVector(e,b*cos(k)).addScaledVector(v,-w*b*sin(k))

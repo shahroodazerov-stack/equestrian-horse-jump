@@ -1,6 +1,6 @@
 // The first class of a show, straight from the last lesson: one page before it,
 // the line on the ground, and what comes after it.
-import {tr} from '../../content/text'
+import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {pick} from '../app/pages/brief'
 import {notify} from '../app/ride/hud'
@@ -18,11 +18,11 @@ export const lineInRing=()=>{if(app.run!==asked){asked=app.run;lies=lineLies(app
 let had=0
 onRide({begin(run){
  had=clears(app.disk)
- if(isFirstClass(run.course)&&!run.from&&neverAtShow(app.disk))notify(tr`The line lies in the ring until you have ridden three courses clear.`,4)
+ if(isFirstClass(run.course)&&!run.from&&neverAtShow(app.disk))notify(tr`The line on the ground stays until three clear courses.`,4)
 }})
 // For the report, once for each new course: how many are still missing.
 export function lineWords(clear:boolean):string{
  if(!clear||!atShow(app.course)||!app.cfg.cues||app.cfg.help>1)return ''
  const n=clears(app.disk)
- return n<=had||n>enough?'':n===1?tr`Your first clear course at a show. After two more the line leaves the ring.`:n===2?tr`Two courses clear. After one more the line leaves the ring.`:tr`Three courses clear. From now on you find the way yourself.`
+ return n<=had||n>enough?'':n<3?tr`${counted(3-n,'more clear course')}, then you ride without the line on the ground.`:tr`Three clear courses. From now on without the line on the ground.`
 }

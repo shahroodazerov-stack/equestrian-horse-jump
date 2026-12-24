@@ -2,8 +2,8 @@
 // would say about you if somebody asked them today, so "you" does not stand in it.
 export const between:Record<string,string[]>={
  'score.you':['{You}–{they} to you.'],'score.they':['{They}–{you} to {who}.'],'score.even':['{You} all.'],'score.small':['Only at small shows so far, and he doesn’t count those.'],'score.none':['Not in the same class yet.'],
- 'last.both':['Last time: {place}, {when}. You {pos}, {who} {their}.'],'last.you':['Last time: {place}, {when}. You {pos}, {who} not placed.'],'last.they':['Last time: {place}, {when}. {Who} {their}, you not placed.'],
- 'close.you':['Closest: {place}, {when}. {Gap} for you.'],'close.they':['Closest: {place}, {when}. {Gap} for {who}.'],
+ 'last.both':['Last time {inplace}, {when}: you {pos}, {who} {their}.'],'last.you':['Last time {inplace}, {when}: you {pos}, {who} not placed.'],'last.they':['Last time {inplace}, {when}: {who} {their}, you not placed.'],
+ 'close.you':['Closest {inplace}, {when}: {gap} for you.'],'close.they':['Closest {inplace}, {when}: {gap} for {who}.'],
  // --- Luana -----------------------------------------------------------------------
  'luana.none':['Never heard the name. Is that the one with the old lorry?'],
  'luana.you':['Okay, {you}–{they}. My horse was tired in half of those.','Takes an hour in the warm-up and then beats me.'],

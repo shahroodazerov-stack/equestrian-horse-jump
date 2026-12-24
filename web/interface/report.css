@@ -1,155 +1,111 @@
-/* The report: a sheet of paper on the living picture. Small at first, with the
-   result, one sentence and one offer. Opened, it is a broad table. */
-.report .sheet{--white:var(--paper-ink);--ink:#f6efdd;--soft:var(--paper-soft);--dim:#7d6b56;--gold:#8a5f10;--line:#2a211a2b;--field:#efe7d3;--rail:linear-gradient(#2a211a,#2a211a);--slower:#2b6d9c;--steady:#2a211a;--faster:#c4601a;--better:#1f6b3c;
- align-self:flex-end;width:34rem;max-width:calc(100vw - 2*var(--gap));height:auto;max-height:calc(100vh - 2*var(--gap));margin:var(--gap) 0 var(--gap) max(var(--gap),calc(var(--edge) - 2.2rem));padding:1.8rem 2.2rem 1.35rem;gap:1rem;transform:rotate(-.25deg);transform-origin:0 100%;color:var(--paper-ink);
- background:linear-gradient(115deg,#fff5 0,#fff0 30%,#0000 70%,#5a3c140f),url(./material/paper.webp) #f1ead8;
- /* Not one sheet but a few, on a dark table: over a full grandstand the paper
-    needs an edge of its own and a shade that keeps the crowd away from it. */
- box-shadow:0 0 0 1px #6b513033,.13rem .16rem 0 #d8ccb0,.16rem .2rem 0 1px #5a3c1455,.27rem .32rem 0 #cabd9e,.3rem .36rem .22rem #000b,0 1rem 2.6rem #000a,0 0 7rem 1rem #0007}
-.report{--gap:max(1.1rem,3.2vh);container:report/size}
-.report .sheet:before{content:none}
-#ui[data-enter=in] .report .sheet{animation:laid .22s cubic-bezier(.2,.7,.3,1) both}
-@keyframes laid{from{opacity:0;transform:translateY(-1.6rem) rotate(.5deg)}}
-.report header{display:grid;gap:.95rem}
-.report header .kicker{margin-top:.35rem}
-.report .stats{gap:.6rem 2.2rem;margin:0;padding:.75rem 0;border-block:1px solid var(--line)}
-.report .stat .tiny{color:var(--paper-soft);white-space:nowrap}
-.report .stat strong{font-size:1.72rem;white-space:nowrap}
-.report .stat.better strong{color:var(--better)}
-.report .sheet>.body{flex:0 1 auto;margin:0;padding:0;-webkit-mask-image:none;mask-image:none}
-.report blockquote{margin:0;font:500 1.5rem/1.32 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
-.report cite{display:block;margin-top:.55rem;font:450 .95rem/1.4 'Archivo Variable',Arial,sans-serif;letter-spacing:0;color:var(--paper-soft)}
-.report .earned,.report .noteline{margin:.9rem 0 0;color:var(--paper-ink);max-width:none}
-.report .earned b{margin-right:.5rem;font-family:var(--serif);font-weight:600}
-/* The offer on its plate, everything else small beside it. */
-.report .bar{display:grid;gap:.55rem;justify-content:stretch}
-.report .bar .actions{margin-left:0}
-.report .primary{font-size:1.42rem;padding-inline:1.5rem;background:#5a3c1414;box-shadow:inset 0 .06rem .2rem #5a3c1466,0 1px 0 #fff8}
-.report .also{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem 1.25rem}
-.report .also .link{padding:.35rem 0}
-.report .also .crumb{margin-left:auto;padding-inline:.5rem;margin-right:-.5rem;color:var(--paper-soft)}
-.report .crumb i{display:contents}
-/* Opened: her words beside the result, below them plan and table. */
-.report.whole .sheet{width:min(64rem,88vw);height:calc(100vh - 2*var(--gap))}
-.report.whole header{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:.55rem 2.4rem;align-items:start}
-.report.whole header>div:first-child{grid-column:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 1.1rem}
-.report.whole header .kicker{margin:0}
-.report.whole .stats{grid-column:1;border:0;padding:0;gap:.5rem 1.9rem}
-.report.whole .stat strong{font-size:1.5rem}
-.report.whole .spoken{grid-column:2;grid-row:1/3;align-self:center;padding-left:1.6rem;border-left:1px solid var(--line)}
-.report.whole blockquote{font-size:1.2rem;line-height:1.34}
-.report.whole .earned{margin-top:.5rem}
-.report.whole .sheet>.body{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:clamp(15rem,calc(.75*(100vh - 26rem)),25rem) minmax(0,1fr);gap:2rem;border-top:1px solid var(--paper-ink);padding-top:.9rem}
-.report.whole .sheet>.body:has(.wild){grid-template-columns:clamp(18rem,calc(100vh - 26rem),25rem) minmax(0,1fr)}
-.report.whole .sheet>.body:not(:has(.planned)){grid-template-columns:minmax(0,1fr)}
-.report.whole .bar{display:flex}
-.report.whole .also{flex:1;justify-content:flex-start;margin-left:.9rem}
-.report .columns{display:flex;flex-direction:column;min-height:0;min-width:0}
-.report .columns .tabs{margin:-.35rem 0 .15rem -.8rem;font-size:1rem}
-.report .column{flex:1;min-height:0;overflow:auto;padding:0 .3rem .4rem;margin:0 0 0 -.3rem;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent;overscroll-behavior:contain}
-.report .column{position:relative}
-.report .column.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 2.2rem),#0000);mask-image:linear-gradient(#000 calc(100% - 2.2rem),#0000)}
-.report .column .scroll{max-height:none;overflow:visible}
-.report .column .leaders{margin:0}
-.report tr.me td{background:#5a3c1417;border-color:#2a211a66}
-/* One line for each fence. A good one stays quiet. */
-.fencerow,.fencehead{display:grid;grid-template-columns:2.7rem 5.9rem 3.5rem 5rem minmax(0,1fr);align-items:center;width:100%;padding:0 .35rem;border-bottom:1px solid var(--line)}
-.both :is(.fencerow,.fencehead){grid-template-columns:2.7rem 5.9rem 3.3rem 4.4rem 4.4rem minmax(0,1fr)}
-.fencehead{position:sticky;top:0;z-index:2;background:var(--field);min-height:1.75rem;font-size:.93rem;color:var(--paper-soft);border-color:var(--paper-ink);white-space:nowrap}
-.fencerow{min-height:1.55rem;color:var(--soft)}
-/* Every fence can be ridden again, from its own line. */
-.fenceline{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}
-.fenceline .fencerow{border:0}
-.fencemore{padding:0 .7rem;color:var(--paper-soft);font-size:.96rem;font-weight:560}
-.fencemore:is(:hover,:focus-visible){color:var(--paper-ink)}
-.fencerow b{font-weight:650;color:var(--white)}
-.fencerow span{white-space:nowrap}
-.fencerow em{color:var(--white);line-height:1.2}
-.fencerow.odd{color:var(--white)}
-.fencerow.bad{background-color:#c0281e17}
-.fencerow.bad :is(b,em,.fell){color:var(--fault);font-weight:640}
-.fencerow.bad{color:var(--white)}
-.fencerow.bad.here :is(b,em,.fell){color:#8a130b}
-/* Where the time went. */
-.timerow,.timerows .fencehead{display:grid;grid-template-columns:6.4rem 4.2rem 3.9rem 3.9rem minmax(3rem,1fr) 3.6rem;align-items:center;padding:0 .35rem}
-.timerow{min-height:1.75rem;border-bottom:1px solid var(--line)}
-.timerow b{font-weight:560;white-space:nowrap}
-.timerow span{white-space:nowrap}
-.timerow>span:last-child{text-align:right}
-.timerows .against{grid-column:5/7;overflow:hidden;text-overflow:ellipsis;text-align:right}
-.timerow i{position:relative;height:.6rem;margin:0 .8rem 0 .2rem;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}
-.timerow i u{position:absolute;inset:0 auto 0 50%;width:calc(50%*var(--long));background:var(--faster)}
-.timerow i.won u{left:auto;right:50%;background:var(--better)}
-.timerow.dear :is(b,span){font-weight:660}
-.timerow.dear>span:last-child{color:var(--fault)}
-/* The plan, in ink. */
-.planned{display:flex;flex-direction:column;gap:.5rem;margin:0;min-height:0}
-.planned .courseplan{flex:1;align-self:flex-start;min-height:0;height:0;width:auto;max-width:100%;aspect-ratio:var(--shape,.75);border:1.5px solid var(--paper-ink);background:#fff3}
-.courseplan :is(path,rect,circle){fill:none;stroke:var(--paper-ink);stroke-width:1.1;vector-effect:none}
+/* The report: one step behind the page after a ride, on the same stage. The line
+   that was ridden lies large on the shade, and every fence stands in one row above
+   the lower edge. */
+.report{--flap:100vw}
+.report:after{content:'';position:absolute;inset:0;z-index:-1;background:rgb(var(--night)/.66);pointer-events:none}
+.report .large{font-size:4.6rem;letter-spacing:-.035em}
+.report .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,33rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.6rem 3rem}
+.report .where{grid-column:1}
+.report .one{grid-column:1;grid-row:2;min-width:0}
+.report dl{margin:1.8rem 0 0;font-stretch:78%;font-size:1.35rem;line-height:1}
+.report dl div{display:grid;grid-template-columns:7.4rem minmax(0,1fr);align-items:baseline;padding:.42rem 0;white-space:nowrap}
+.report dt{font-weight:500;color:var(--soft)}
+.report dd{margin:0;font-weight:690}
+.report dd em{margin-left:.9rem;font-style:normal;font-weight:690}
+.report .behind,.report .bad dd{color:#fff}
+.report dd .behind,.report .bad dd{padding:.06em .36em;background:var(--red);justify-self:start}
+.report dd .ahead{padding:.06em .36em;background:var(--lead)}
+.report .why{margin-top:1.7rem}
+.report .line{grid-column:2;grid-row:1/3;margin:0;min-height:0;display:flex;flex-direction:column;align-items:flex-end;gap:.7rem}
+.ridden{flex:1;min-height:0;width:100%;height:0}
+.report figcaption{display:flex;align-items:center;gap:1.6rem;font-size:.92rem;font-weight:560;font-stretch:88%;color:var(--soft)}
+.report figcaption i{font-style:normal;color:var(--white)}
+.report figcaption i:before{content:'';display:inline-block;width:2rem;height:.3rem;margin:0 .55rem .22rem 0;background:currentColor}
+.report figcaption .slower:before{background:var(--slow)}.report figcaption .faster:before{background:var(--fast)}
+.ridden path{fill:none;stroke:#fff;stroke-width:4.4}
+.ridden .ring{fill:none;stroke:#ffffff2e;stroke-width:1.6}
+.ridden .way{stroke-width:7;stroke-linejoin:round}
+.ridden .way.slower{stroke:var(--slow)}
+.ridden .way.steady{stroke:#fff}
+.ridden .way.faster{stroke:var(--fast)}
+.ridden .gate>path{stroke-width:7}
+.ridden .door>path{stroke-width:2;stroke-dasharray:9 7}
+.ridden .gate>.water{fill:var(--slow);stroke:none}
+.ridden .no rect{fill:none}
+.ridden .no .edge{display:none}
+.ridden .lead{stroke-width:1.6;stroke:#fff}
+.ridden text{fill:#fff;font-family:'Archivo Variable',Arial,sans-serif;font-weight:700;font-stretch:84%;text-anchor:middle}
+.ridden .bad>path{stroke:var(--red)}
+.ridden .bad .no rect{fill:var(--red)}
+.ridden .gate{cursor:pointer}
+.ridden .at .no rect{fill:#fff}
+.ridden .at .no text{fill:#0b0c0d}
+.ridden .at .no .edge{display:block;stroke:var(--red);stroke-width:7}
+/* All fences in one row, and what each cost. */
+.fencerow{position:relative;display:flex;flex:none;margin:0 -.75rem;padding:0;list-style:none;overflow:auto hidden;scrollbar-width:none;border-top:1px solid var(--line)}
+.fencerow li{flex:1 0 auto;min-width:3.4rem;max-width:9rem}
+.fencerow .fence{position:relative;display:grid;gap:.32rem;align-content:center;width:100%;min-height:3.5rem;padding:.4rem .75rem;text-align:left;white-space:nowrap}
+.fencerow.many li{min-width:0}
+.fencerow.many .fence{padding-inline:.52rem}
+.fencerow b{font-size:1.36rem;font-weight:780;font-stretch:112%;line-height:1}
+.fencerow span{min-height:1em;font-size:.95rem;font-weight:600;font-stretch:78%;line-height:1;color:var(--soft)}
+.fencerow .at:not(.here):before{content:'';position:absolute;inset:-1px .75rem auto;height:.2rem;background:var(--white)}
+.fencerow .cost{justify-self:start;margin-left:-.3em;padding:.12em .3em;background:var(--red);color:#fff}
+.fencerow .behind{color:var(--white)}
+.fencerow .here .behind{color:var(--red)}
+.report .active:not(.here){text-decoration:underline;text-decoration-thickness:.16rem;text-underline-offset:.5em}
+/* The standings, the sectors and the marks: a table on the shade. */
+.report .full{grid-column:1/3;grid-row:3;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-stretch:80%;font-size:1.2rem;font-weight:560}
+.report:not(.by-fences) .body{grid-template-rows:auto auto minmax(0,1fr);gap:.6rem 0;padding-bottom:1.6rem}
+.report:not(.by-fences) .large{grid-column:1/3;margin-bottom:1.4rem}
+.report .full table{width:auto;min-width:min(46rem,100%)}
+.report .full .scroll{max-height:none;overflow:visible}
+.report .full th{background:none}
+.report .full :is(td,th){border:0;padding:.36em 1.1em .36em 0}
+.report .full tr.me td{background:#fff;color:#0b0c0d}
+.report .full tr.me td:last-child{border-right:.42rem solid var(--red)}
+.report .full td:first-child{padding-left:.75rem}
+/* The small plan of a course, black on white, as other pages show it. */
+.courseplan :is(path,rect,circle){fill:none;stroke:var(--white);stroke-width:1.1;vector-effect:none}
 .courseplan .way{stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .courseplan .arrow{stroke-width:1.2;stroke-linejoin:round}
-.courseplan .slower{stroke:var(--slower)}
-.courseplan .steady{stroke:var(--steady)}
-.courseplan .faster{stroke:var(--faster)}
+.courseplan .slower{stroke:var(--slow)}
+.courseplan .steady{stroke:var(--white)}
+.courseplan .faster{stroke:var(--fast)}
 .courseplan .jump g path{stroke-width:2.6}
 .courseplan .jump g .gateway{stroke-width:1.2;stroke-dasharray:3 2.4}
 .courseplan .water{fill:#2b6d9c40}
 .courseplan .jump circle{stroke-width:.7}
 .courseplan .jump .white{fill:#fff}
-.courseplan .jump .red{fill:var(--fault);stroke:var(--fault)}
-.courseplan text{fill:var(--paper-ink);font:680 13.5px 'Archivo Variable',Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#f3ecdb;stroke-width:3px;stroke-linejoin:round}
+.courseplan .jump .red{fill:var(--red);stroke:var(--red)}
+.courseplan text{fill:var(--white);font:680 13.5px 'Archivo Variable',Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--page);stroke-width:3px;stroke-linejoin:round}
 .courseplan :is(.gatename,.scale text){font-weight:480;font-size:13px}
-.courseplan :is(.down,.stop) g path{stroke:var(--fault);stroke-width:4}
-.courseplan :is(.down,.stop) text{fill:var(--fault);font-size:16px;font-weight:760}
+.courseplan :is(.down,.stop) g path{stroke:var(--red);stroke-width:4}
+.courseplan :is(.down,.stop) text{fill:var(--red);font-size:16px;font-weight:760}
 .courseplan .on g path{stroke-width:5}
 .courseplan .on text{font-size:18px}
-.inks{display:flex;flex-wrap:wrap;gap:.1rem 1rem;max-width:21rem;font-size:.93rem;color:var(--paper-soft)}
-.inks span:before{content:'';display:inline-block;width:1.3rem;height:.16rem;margin:0 .4rem .24rem 0;background:currentColor}
-.inks .slower{color:var(--slower)}.inks .steady{color:var(--steady)}.inks .faster{color:var(--faster)}
-.inks small{flex-basis:100%;font-size:1em}
-body.hc #ui .report .sheet{background:#fff!important;--paper-ink:#000;--paper-soft:#000;--white:#000;--soft:#000;--line:#0007;--field:#fff;--fault:#a3140b;--slower:#0a4d80;--faster:#8f3d00}
 body.hc .courseplan text{stroke:#fff}
-/* With large text there is no room for a plan and a table under each other's
-   edges. Then both scroll together. */
-@container report (max-height:42rem){
- .report.whole .sheet>.body{overflow:auto;grid-template-columns:15rem minmax(0,1fr)!important;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
- .report.whole .planned .courseplan{flex:none;height:auto;width:100%}
- .report.whole .column{overflow:visible;-webkit-mask-image:none;mask-image:none}
- .report.whole blockquote{font-size:1.12rem}
+body.hc .report:after{background:#000}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .report .body{display:flex;flex-direction:column;align-self:stretch;align-items:stretch;width:auto;overflow:auto;gap:.6rem}
+ .report .large{font-size:2.6rem}
+ .report .line{order:3;flex:none;align-items:stretch}
+ .ridden{flex:none;height:auto}
+ .report dl{margin-top:.7rem;font-size:1.05rem}
+ .report dl div{padding:.2rem 0}
+ .report .why{margin-top:.6rem}
+ .fencerow .fence{min-height:2.9rem}
 }
-@media (max-width:850px),(max-aspect-ratio:11/10){
- .report .sheet,.report.whole .sheet{width:auto;flex:1;margin:var(--gap);padding:1.3rem 1.3rem 1rem;transform:none}
- .report.whole header{display:block}
- .report.whole .spoken{margin-top:.8rem;padding:0;border:0}
- .report.whole .sheet>.body{display:block;overflow:auto}
- .planned{margin-bottom:1rem}
- .planned .courseplan{flex:none;height:auto;width:100%;max-width:22rem}
- .report .column{overflow:visible}
- .report.whole .bar{display:grid}
- .report.whole .also{margin-left:0}
- .fencehead{position:static}
-}
-/* A low window has no room for a sentence under a result. They stand side by
-   side, and what is opened scrolls as one sheet, with the buttons in reach. */
-@media (max-height:560px){
- .report{--gap:.7rem}
- .report:not(.whole) .sheet{display:grid;grid-template:auto auto/minmax(0,1fr) minmax(0,1.12fr);align-content:end;gap:.7rem 1.6rem;width:min(48rem,100vw - 2*var(--gap));max-width:none;flex:none;margin:var(--gap);padding:1.1rem 1.4rem .8rem;transform:none}
- .report:not(.whole) header{gap:.6rem}
- .report:not(.whole) h2{font-size:2.3rem}
- .report:not(.whole) .stats{gap:.4rem 1.3rem;padding:.5rem 0 0;border-bottom:0}
- .report:not(.whole) .stat strong{font-size:1.35rem}
- .report:not(.whole) .sheet>.body{overflow:visible;align-self:center;padding-left:1.4rem;border-left:1px solid var(--line)}
- .report:not(.whole) blockquote{font-size:1.16rem;line-height:1.3}
- .report:not(.whole) :is(.earned,.noteline){margin-top:.45rem}
- .report:not(.whole) .bar{grid-column:1/3;display:flex;align-items:center;gap:.4rem 1.2rem;padding-top:.6rem;border-top:1px solid var(--line)}
- .report:not(.whole) .also{flex:1}
- .report .primary{min-height:2.6rem;font-size:1.25rem}
- .report.whole .sheet{overflow:auto;height:calc(100vh - 2*var(--gap));padding:.9rem 1.4rem 0;gap:.6rem;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
- .report.whole .sheet{scroll-padding:.6rem 0 4.4rem}
- .report.whole :is(header,.sheet>.body){flex:none;overflow:visible}
- .report.whole .sheet>.body{display:flex;flex-direction:column}
- .report.whole .columns{order:-1}
- .report.whole .column{overflow:visible;-webkit-mask-image:none;mask-image:none}
- .report.whole .bar{display:flex;align-items:center;gap:.4rem 1.2rem;position:sticky;bottom:0;z-index:3;margin:0 -1.4rem;padding:.4rem 1.4rem .5rem;background:url(./material/paper.webp) #f1ead8;border-top:1px solid var(--line)}
- .report.whole .fencehead{position:static}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .report .body{grid-template-columns:minmax(0,18rem) minmax(0,1fr);gap:.2rem 1.6rem}
+ .report .large{font-size:2.4rem}
+ .report .bar .actions{flex-wrap:nowrap;gap:0 .1rem}
+ .report .bar .primary{font-size:1.15rem;white-space:nowrap}
+ .report .bar .secondary{white-space:nowrap;padding-inline:.5rem}
+ .report dl{margin-top:.5rem;font-size:1.02rem}
+ .report dl div{padding:.16rem 0;grid-template-columns:5.4rem minmax(0,1fr)}
+ .report .why{margin-top:.4rem;font-size:1rem}
+ .fencerow .fence{min-height:2.5rem;padding-block:.2rem;gap:.15rem}
+ .fencerow b{font-size:1.1rem}
+ .report .note{display:none}
 }

@@ -18,6 +18,7 @@ import {aims,said as aimLine,type Aims,type Now} from '../../web/career/aims'
 import {keep,seasonOf,vows,warmth,weekOf} from '../../web/career/memory'
 import {read,remember,scene,settle,type Effect,type Moment,type Told,type Where} from '../../web/career/story'
 import {nearest} from '../../web/career/story'
+import {weekend} from '../../web/career/monday'
 import type {Lang} from '../../content/story/text'
 import {play,tell as factLine,type At,type Level} from './play'
 
@@ -83,7 +84,9 @@ export function telling(o:Telling){
   write(at.memory,...settle(at.memory,now))
   // What comes next is what stands in the plan.
   const stops=(plan?.season===c.season?plan.stops:[]).filter(q=>q.week>=y.week).flatMap(q=>{const s=showOf(c.season,q.show);return s?[{at:stamp(c.season,q.week),place:s.place,level:s.level,first:q.why.some(w=>w.k==='door')}]:[]})
-  ask(at,['morning','plan','letter','market'],stops.length?{soon:stops}:{})
+  // On the Monday after a show only what speaks of that show, as on the page of the week.
+  const about=weekend(c)
+  ask(at,['morning','plan','letter','market'],{...(stops.length?{soon:stops}:{}),...(about!==undefined?{about}:{})})
   const view:Now={at:now,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade})),soon:stops,doors:stops.filter(q=>q.first),licensed:K.licensed(y)}
   goals.push({at:now,aims:aims(at.memory,view),memory:{...at.memory,facts:[...at.memory.facts],horses:structuredClone(at.memory.horses)},now:view})
  }

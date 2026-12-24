@@ -19,7 +19,7 @@ export const lens={
  long:{fov:3.44,high:[4.2,3.2,5.4],tall:3.7,least:46,most:125},
  // On the cable: metres up, behind and beside him, degrees. Before the last fence it swings
  // round to so many degrees before him, from so many metres away.
- wire:{high:8,away:11,from:154,to:48,start:34,end:8,fov:33,heavy:1.8,round:1.1},
+ wire:{high:8,away:11,from:120,to:50,start:46,end:12,fov:33,heavy:1.5,round:1.1},
  // At the rail: metres outside the ring, height, how tall the picture is at the horse in metres.
  rail:{out:1.5,high:1.22,tall:4.6,heavy:3.2,least:7,most:34}
 }
@@ -43,8 +43,11 @@ function choose(c:Course,list:At[],i:number,see:At[],keep:boolean,cost:(p:At)=>n
  }
  return best
 }
+// How quickly the man behind a camera answers when the horse goes up and comes down.
+// In the moment of the landing he is still on his way down, by a hand's breadth.
+export const tilting=12
 // A place that follows another one like a carriage with some weight.
-function carriage(){
+export function carriage(){
  let x=0,v=0,was=0,fresh=true
  return {to(goal:number,dt:number,w:number,cut:boolean,led=true){
   if(cut||dt<=0){if(cut){x=goal;fresh=true}was=goal;return x}
@@ -57,12 +60,12 @@ function carriage(){
 }
 export function television(){
  let cam=-1,time=-1,place:At=[0,0,0],aim:At=[0,0,0],hand=1
- const a=carriage(),b=carriage(),c_=carriage(),turn=carriage()
+ const a=carriage(),b=carriage(),c_=carriage(),turn=carriage(),height=carriage()
  let heading=0
  const swing=carriage()
  return (which:number,c:Course,s:Float32Array,reset:boolean,aspect:number,inset:number):Seen=>{
   const t=s[0]/120,dt=t-time,cut=reset||which!==cam||dt<0||dt>.55;cam=which;time=t
-  const x=s[1],z=-s[2],y=s[33],h=s[17],f=gate(c,s),room=1-inset
+  const x=s[1],z=-s[2],y=s[33],h=height.to(s[17],dt,tilting,cut),f=gate(c,s),room=1-inset
   const fit=(tall:number,wide:number,away:number)=>2*Math.atan(Math.max(tall/2/room,wide/2/aspect)/away)*degrees
   if(which===tv.fence){
    const n=lens.fence

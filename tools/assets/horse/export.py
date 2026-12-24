@@ -78,7 +78,7 @@ def save(path,at,idx):
         acc.append(e);return len(acc)-1
     attrs={k:put(*v) for k,v in at.items()};i=put(idx,'SCALAR',False,34963)
     n=len(JOINTS)
-    g=dict(extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],asset=dict(version='2.0',generator='The Last Stride body fit'),scene=0,scenes=[dict(nodes=[0,1])],nodes=[dict(name='Thalia',mesh=0,skin=0),dict(name='Rig',children=list(range(2,n+2)))]+[dict(name=s) for s in JOINTS],
+    g=dict(extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],asset=dict(version='2.0',generator='Showjumper body fit'),scene=0,scenes=[dict(nodes=[0,1])],nodes=[dict(name='Thalia',mesh=0,skin=0),dict(name='Rig',children=list(range(2,n+2)))]+[dict(name=s) for s in JOINTS],
      skins=[dict(joints=list(range(2,n+2)),skeleton=1)],meshes=[dict(primitives=[dict(attributes=attrs,indices=i)])],buffers=[dict(byteLength=len(data))],bufferViews=views,accessors=acc)
     doc=json.dumps(g,separators=(',',':')).encode();doc+=b' '*(-len(doc)%4)
     open(path,'wb').write(struct.pack('<4s4I',b'glTF',2,len(doc)+len(data)+28,len(doc),0x4E4F534A)+doc+struct.pack('<II',len(data),0x004E4942)+bytes(data))
@@ -96,7 +96,7 @@ def pack(path,res):
         j=np.argsort(-d['w'],1)[:,:4];w=np.take_along_axis(d['w'],j,1);w/=w.sum(1,keepdims=True);w=np.round(w*255).astype(int);w[:,0]+=255-w.sum(1);j=np.where(w==0,0,j)
         at=dict(POSITION=put(d['p'].astype('f4'),'VEC3',span=True),NORMAL=put(np.c_[np.round(unit(d['n'])*127),np.zeros(len(d['n']))].astype('i1'),'VEC4',True),TEXCOORD_0=put(d['uv'].astype('f4'),'VEC2'),COLOR_0=put(np.round(np.clip(d['c'],0,1)*255).astype('u1'),'VEC4',True),JOINTS_0=put(j.astype('u1'),'VEC4'),WEIGHTS_0=put(w.astype('u1'),'VEC4',True))
         idx=d['f'].ravel();prims.append(dict(attributes=at,indices=put(idx.astype('u4' if len(d['p'])>65535 else 'u2'),'SCALAR',False,34963),material=i,extras=dict(part=k,base=int(d['base']),**({'pieces':d['pieces']} if any(r[0] for r in d.get('pieces',[])) else {}))))
-    n=len(JOINTS);g=dict(extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],asset=dict(version='2.0',generator='The Last Stride tack fit'),scene=0,scenes=[dict(nodes=[0,1])],nodes=[dict(name='Tack',mesh=0,skin=0),dict(name='TackRig',children=list(range(2,n+2)))]+[dict(name=s) for s in JOINTS],skins=[dict(joints=list(range(2,n+2)),skeleton=1)],materials=[dict(name=k) for k in res],meshes=[dict(primitives=prims)],buffers=[dict(byteLength=len(data))],bufferViews=views,accessors=acc)
+    n=len(JOINTS);g=dict(extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],asset=dict(version='2.0',generator='Showjumper tack fit'),scene=0,scenes=[dict(nodes=[0,1])],nodes=[dict(name='Tack',mesh=0,skin=0),dict(name='TackRig',children=list(range(2,n+2)))]+[dict(name=s) for s in JOINTS],skins=[dict(joints=list(range(2,n+2)),skeleton=1)],materials=[dict(name=k) for k in res],meshes=[dict(primitives=prims)],buffers=[dict(byteLength=len(data))],bufferViews=views,accessors=acc)
     # A four-wide normal is not a valid accessor. Store three bytes at a stride of four.
     for q in prims:
         a=acc[q['attributes']['NORMAL']];a['type']='VEC3';views[a['bufferView']]['byteStride']=4

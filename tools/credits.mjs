@@ -7,13 +7,13 @@ const extra=new URL('./credits/',import.meta.url)
 const more=await Promise.all((existsSync(extra)?readdirSync(extra):[]).filter(f=>f.endsWith('.mjs')).sort().map(async f=>(await import(new URL(f,extra))).default))
 const haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' ')
-const cc0='CC0 1.0',ours='The Last Stride'
-const horse={author:'artylobster (sculpture), The Last Stride (retopology, rig, hair, tack and maps)',
+const cc0='CC0 1.0',ours='Showjumper'
+const horse={author:'artylobster (sculpture), Showjumper (retopology, rig, hair, tack and maps)',
  source:'https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 via tools/assets/horse',rights:'CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified'}
-const human={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed, Mika Suominen; The Last Stride (tailoring, pose and rig)',
+const human={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed, Mika Suominen; Showjumper (tailoring, pose and rig)',
  source:'http://www.makehumancommunity.org via tools/assets/people',rights:cc0}
 // The public wears clothes from the CC BY packs as well.
-const dressed={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, Mindfront, punkduck, culturalibre; The Last Stride (tailoring, pose and pictures)',
+const dressed={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, Mindfront, punkduck, culturalibre; Showjumper (tailoring, pose and pictures)',
  source:'http://www.makehumancommunity.org via tools/assets/people/crowd.py',rights:'CC0 1.0 and CC BY 4.0: clothes by Elvaerwyn, Elvaerwyn and punkduck, Mindfront (Sweden), punkduck and culturalibre, modified. "Tightjeans" by punkduck CC BY 3.0, modified'}
 // Plate number in public/sky, Poly Haven name, photographers.
 const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofendal_48d_partly_cloudy','Greg Zaal and Jarod Guest'],
@@ -86,21 +86,21 @@ export function credit(id){
   const own=(id.split('/')[2]??'').replace(/\.\w+$/,'').replace(/-n$/,'')
   if(own==='near')return {author:ours,source:'tools/assets/plants/near.py',rights:'Original work',modification:'Index of the built trees'}
   if(barks[own.slice(5)])return {author:barks[own.slice(5)],source:haven(own.slice(5)),rights:cc0,modification:'Halved in size by tools/assets/plants/grow.py'}
-  if(leafsets[own.replace(/\d.*$|-.*$/,'')])return {author:'ambientCG (leaves), The Last Stride (trees)',source:acg(...leafsets[own.replace(/\d.*$|-.*$/,'')]),rights:cc0,modification:'Scanned leaves set on grown twigs and drawn as sprays by tools/assets/plants/grow.py'}
+  if(leafsets[own.replace(/\d.*$|-.*$/,'')])return {author:'ambientCG (leaves), Showjumper (trees)',source:acg(...leafsets[own.replace(/\d.*$|-.*$/,'')]),rights:cc0,modification:'Scanned leaves set on grown twigs and drawn as sprays by tools/assets/plants/grow.py'}
   const scans=own.startsWith('bark-')?['jacaranda_tree','island_tree_01','island_tree_02','fir_tree_01','pine_tree_01','pine_sapling_small','tree_small_02']:trees[own.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Wood reduced and leaves drawn as sprays by tools/assets/plants/near.py'}
  }
  if(folder==='trees'){
   if(name==='trees'||name==='wild')return {author:ours,source:'tools/assets/plants/trees.py',rights:'Original work',modification:'Index of the tree pictures'}
-  const leaves=leafsets[name.replace(/\d.*$/,'')];if(leaves)return {author:'ambientCG (leaves), Rob Tuytel and Charlotte Baglioni (bark), The Last Stride (trees)',source:acg(...leaves)+' '+haven(...Object.keys(barks)),rights:cc0,modification:'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
+  const leaves=leafsets[name.replace(/\d.*$/,'')];if(leaves)return {author:'ambientCG (leaves), Rob Tuytel and Charlotte Baglioni (bark), Showjumper (trees)',source:acg(...leaves)+' '+haven(...Object.keys(barks)),rights:cc0,modification:'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
   const scans=trees[name.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Assembled and drawn from seven sides with measured light by tools/assets/plants/trees.py'}
  }
  if(folder==='flora'&&name==='wilds')return {author:plants,source:haven('fern_02','anthurium_botany_01','nettle_plant','weed_plant_02','celandine_01','grass_medium_01'),rights:cc0,modification:'Scans cut and packed with painted flowers by tools/assets/plants/wilds.py'}
- if(folder==='flora')return name.startsWith('palm')?{author:'Charlotte Baglioni (bark), The Last Stride (fronds)',source:haven('palm_bark'),rights:cc0,modification:'Date palms built by tools/assets/plants/palm.py'}:
+ if(folder==='flora')return name.startsWith('palm')?{author:'Charlotte Baglioni (bark), Showjumper (fronds)',source:haven('palm_bark'),rights:cc0,modification:'Date palms built by tools/assets/plants/palm.py'}:
   {author:plants,source:haven('flower_gazania','fir_sapling','fern_02','potted_plant_01','potted_plant_02','calathea_orbifolia_01','dandelion_01','grass_medium_01','grass_medium_02','rock_moss_set_01'),rights:cc0,modification:'Cut, thinned and packed by tools/assets/plants/beds.py'}
- if(folder==='arena'&&name==='greens')return {author:'ambientCG, Rob Tuytel, Rico Cilliers and The Last Stride (petals, palm fronds, clipped box, fruit)',source:acg('LeafSet005','LeafSet009','LeafSet010','LeafSet023','LeafSet024','Foliage001','Foliage002','Foliage008')+' '+haven('fern_02'),rights:cc0,modification:'Leaves, clipped hedges and flowers of the planters on one sheet by tools/assets/greens.py'}
- if(folder==='arena'&&name.startsWith('craft'))return {author:'Rob Tuytel, Jenelle van Heerden, Dimitrios Savva, Amal Kumar, Rico Cilliers, colormass, Dario Barresi, Charlotte Baglioni, ambientCG and The Last Stride (paint, glaze, leaf patterns)',source:haven('rough_wood','red_brick','sandstone_cracks','coral_mud_01','white_plaster_02','blue_metal_plate','reed_roof_03','oak_veneer_01','pine_bark','clay_plaster','farm_soil','ganges_river_pebbles','rust_coarse_01','rough_linen','concrete_wall_008','plywood')+' '+acg('Travertine003','Marble012','Granite002B','Metal051A','Metal048C','Wicker008A','WoodSiding013','Moss002','LeafSet009','Scratches005','SurfaceImperfections008','SurfaceImperfections013'),rights:cc0,modification:'27 finishes of fences, planters and numbers in two sheets by tools/assets/craft.py'}
+ if(folder==='arena'&&name==='greens')return {author:'ambientCG, Rob Tuytel, Rico Cilliers and Showjumper (petals, palm fronds, clipped box, fruit)',source:acg('LeafSet005','LeafSet009','LeafSet010','LeafSet023','LeafSet024','Foliage001','Foliage002','Foliage008')+' '+haven('fern_02'),rights:cc0,modification:'Leaves, clipped hedges and flowers of the planters on one sheet by tools/assets/greens.py'}
+ if(folder==='arena'&&name.startsWith('craft'))return {author:'Rob Tuytel, Jenelle van Heerden, Dimitrios Savva, Amal Kumar, Rico Cilliers, colormass, Dario Barresi, Charlotte Baglioni, ambientCG and Showjumper (paint, glaze, leaf patterns)',source:haven('rough_wood','red_brick','sandstone_cracks','coral_mud_01','white_plaster_02','blue_metal_plate','reed_roof_03','oak_veneer_01','pine_bark','clay_plaster','farm_soil','ganges_river_pebbles','rust_coarse_01','rough_linen','concrete_wall_008','plywood')+' '+acg('Travertine003','Marble012','Granite002B','Metal051A','Metal048C','Wicker008A','WoodSiding013','Moss002','LeafSet009','Scratches005','SurfaceImperfections008','SurfaceImperfections013'),rights:cc0,modification:'27 finishes of fences, planters and numbers in two sheets by tools/assets/craft.py'}
  if(folder==='wear')return {author:'Rob Tuytel and ambientCG',source:haven('plywood')+' '+acg('SurfaceImperfections013','Scratches005','SurfaceImperfections008'),rights:cc0,modification:'Grain, chips and grime packed by tools/assets/wear.py'}
  if(folder==='cloth')return {author:'ambientCG',source:acg('Fabric019','Fabric036','Fabric061','Fabric062','Fabric063','Leather026','Leather030'),rights:cc0,modification:'Slope and height packed by tools/assets/detail.py'}
  if(folder==='land')return name==='land'?{author:ours,source:'tools/assets/terrain',rights:'Original work',modification:'Index of the horizons'}:

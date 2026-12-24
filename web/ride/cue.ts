@@ -60,20 +60,25 @@ export class Eye{
 // From version 25 on the page says next to nothing: where to begin, and an aid the
 // rider has not found yet. An aid that has worked three times is known, and the page is
 // silent about it from then on. Everything else the horse says.
-export type Known={leg:number,hand:number}
+export type Known={leg:number,hand:number,turn:number}
 export class Quiet{
- private was=0;private idle=0;private tick=0;private held=0
+ private was=0;private idle=0;private tick=0;private held=0;private wide=0;private round=0
  constructor(public known:Known){}
- ask(c:Course,s:Float32Array,next:number,help:Assists):Ask|'leg'|'hands'{
+ ask(c:Course,s:Float32Array,next:number,help:Assists):Ask|'leg'|'hands'|'turn'{
   const dt=Math.min(.2,Math.max(0,(s[0]-this.tick)/120));this.tick=s[0]
   const leg=s[St.Leg]
   if(leg>.95&&this.was<=.95){if(s[St.Beat]>.55)this.known.leg++;this.idle=0}else this.idle+=dt
   this.was=leg
   // A hand that took and was let go again before he leaned on it.
   if(s[St.Frame]>.5&&s[St.Against]<.15){this.held+=dt;if(this.held>1.2){this.known.hand++;this.held=-1.5}}
+  // Where he is a body that the aids push on, the look alone does not bring him round.
+  const looks=Math.abs(s[14])>.6&&s[6]>=3,comes=Math.abs(s[32])>.6&&s[32]*s[14]>0
+  this.wide=looks&&!comes?this.wide+dt:0
+  if(looks&&comes){this.round+=dt;if(this.round>.9){this.known.turn++;this.round=-1.5}}
   if(!c.g[next]||s[19]>=0||s[29])return ''
   if(s[28]&&s[5]===0&&s[21]<3.2)return 'back'
   if(s[5]<3)return 'canter'
+  if(s[St.Aids]>1&&!help.turn&&this.known.turn<3&&this.wide>.6)return 'turn'
   if(c.mode===2&&s[5]===3&&s[21]>18)return 'gallop'
   if(!help.takeOff&&this.known.leg<3&&this.idle>1.4)return 'leg'
   if(!help.balance&&this.known.leg>=3&&this.known.hand<3&&s[11]<.68)return 'hands'

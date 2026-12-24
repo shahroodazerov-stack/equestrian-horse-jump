@@ -2,7 +2,7 @@
 // ribs that were made to carry nothing but glass, and drew white cloth over the
 // panes that would have dazzled a horse.
 import * as T from 'three'
-import {bay,cross,height,outward,skin,stairRoom,type P3} from './palais-form'
+import {bay,cross,height,outward,skin,type P3} from './palais-form'
 import type {Iron} from './palais-iron'
 import type {Body} from './body'
 import type {Work} from './parts'
@@ -79,8 +79,6 @@ export function show(w:Work,k:Iron,globe:(x:number,y:number,z:number,r:number)=>
    if(!low){b.turn(paint('zinc',0xc9ced0),x+.2,z-.1,[[0,y+.76],[.10,y+.76],[.13,y+.98],[.11,y+.98]],10);b.turn(paint('glass',0x23402a),x+.22,z-.08,[[.04,y+.8],[.04,y+1.02],[.014,y+1.10],[.014,y+1.17]],7);for(let j=0;j<5;j++){const a=j*1.3+i,R=.5;b.turn(paint('glass',0xe8efec),x+R*sin(a),z+R*cos(a),[[.03,y+.76],[.006,y+.77],[.006,y+.86],[.036,y+.90],[.03,y+.99]],6)}b.turn(paint('stone',0xe9e4d6),x-.16,z+.12,[[.05,y+.76],[.08,y+.86],[.05,y+.93]],8);for(let j=0;j<9;j++){const a=j*2.4,R=.05+.02*j;b.turn(paint('fibre',[0xf0ece0,0xd98b94,0x5b7a45][(j+i)%3]),x-.16+R*sin(a)*.8,z+.12+R*cos(a)*.8,[[0,y+.94+.02*(j%3)],[.045,y+.99+.02*(j%3)],[0,y+1.04+.02*(j%3)]],5)}}
    for(let j=0;j<4;j++){const a=j*PI/2+.4+i*.7+.2*r(),cx=x+1.18*sin(a),cz=z+1.18*cos(a);if(abs(cx-X)>2.1||abs(cz-Z)>2.15)continue;const T0=(d:number,h:number,o:number):P3=>[cx+d*sin(a)+o*cos(a),y+h,cz+d*cos(a)-o*sin(a)];for(const o of [-.19,.19]){b.bar(chair,T0(.2,0,o),T0(.24,.92,o),.035,.035,false);b.bar(chair,T0(-.18,0,o),T0(-.18,.45,o),.035,.035,false)}b.bar(linen,T0(-.2,.46,0),T0(.22,.46,0),.42,.05);b.bar(chair,T0(.235,.88,-.2),T0(.235,.88,.2),.03,.1);if(r()<.74)w.person(cx,y+.02,cz,true,a+PI)}}
   for(let i=0;i<(low?1:3);i++)w.person(X+(r()-.5)*3.6,.82,Z-1.9+.5*r(),false,(r()-.5)*2)}
- // The cut ends of the stand beside the stair are closed with cloth on scaffold tube.
- for(const s of [-1,1]){const x=s*(stairRoom+.12),n=low?8:28,top=(z:number)=>1.75+.386*Math.max(0,(-z-63.6)/.84),D=paint('canvas',0x223a36);for(let i=0;i<n;i++){const z=(j:number)=>-63.35-10.3*j/n,p=(j:number,t:number):P3=>[x+s*-.06*(j%2?1:-.4)*(1-t*.5),t?top(z(j)):.04,z(j)],q:[P3,P3,P3,P3]=[p(i,0),p(i+1,0),p(i+1,1),p(i,1)];b.leaf(D,...q,[0,1,0])}k.own=alu;k.bar([x,top(-63.6)+.02,-63.35],[x,top(-73.65)+.02,-73.65],.06,.06);for(let i=0;i<5;i++){const z=-63.5-2.5*i;k.bar([x-s*.1,0,z],[x-s*.1,top(z)+.95,z],.055,.055)}k.bar([x-s*.1,top(-63.5)+.92,-63.5],[x-s*.1,top(-73.5)+.92,-73.5],.055,.055);k.own=undefined}
 
  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(g.p,3));q.setAttribute('color',new T.Float32BufferAttribute(g.c,3));const o=new T.Mesh(q,new T.MeshBasicMaterial({vertexColors:true}));o.name='Show lamps';o.userData.noShadow=true;const all=new T.Group();all.add(o,cloth);return all
 }

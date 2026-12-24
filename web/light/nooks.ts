@@ -1,0 +1,99 @@
+// It is dark under a roof, behind the boards and in every opening of a stand, on a
+// grey day too: light from all sides reaches a place only as far as it sees the
+// sky. The probe of the photographed sky knows nothing of roofs, so everything
+// got the light of an open field.
+//
+// Once for each place the sky over some fifty thousand points is counted, in the
+// same way as over the heads of the public (people/crowd-light.ts), and kept as a
+// small block of numbers. Whatever is lit there looks itself up in it. What stands
+// in the ring gets a dark foot from the picture from above in contact.ts.
+import * as T from 'three'
+import {stops} from '../../content/circuit'
+import {openness} from '../people/crowd-light'
+import type {Guest} from '../people/crowd-parties'
+import {onVenue} from '../venue/parts'
+import {lastLight,shade} from './contact'
+
+// The block: metres between two points, and how many of them each way.
+export const block={step:2.4,nx:72,ny:10,nz:88} as const
+const {step,nx,ny,nz}=block
+// What is left of the light from all sides where no sky is seen: on what looks up
+// or to the side, on the underside of a roof, which the ring lights from below, and
+// on people, whose own shader has already counted their neighbours.
+export const deepest={side:.16,under:.30,people:.30}
+// Share of that dark which a roof of white cloth takes away again. It lets an eighth of
+// the sun through, and under a high one that is nearly as much as the shade outside has.
+const cloth:Record<string,number>={mexico:.5,rio:.5}
+const open={
+ nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
+ nookSky:{value:null as T.Data3DTexture|null},
+ nookAt:{value:new T.Vector4(0,0,0,0)}
+}
+const at=(i:number,n:number)=>(i-(n-1)/2)*step
+export function countSky(sc:T.Object3D){
+ const points:Guest[]=[]
+ // openness() looks from 1.2 metres above the feet.
+ for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)points.push({x:at(i,nx),y:j*step-.8,z:at(k,nz),sky:1} as unknown as Guest)
+ openness(sc,points)
+ const data=new Uint8Array(nx*ny*nz);points.forEach((p,i)=>{data[i]=Math.round(255*((p as unknown as {sky:number}).sky??1))})
+ return data
+}
+export const nookShader=`
+ uniform highp sampler3D nookSky;uniform vec4 nookAt;uniform vec3 nookLeft;uniform sampler2D openSky;uniform vec4 openBox;
+ float nookOpen(vec3 p,vec3 n,float side_,float under_){
+  float k=1.;
+  if(nookAt.w>0.){
+   vec3 q=((p+n*1.1-nookAt.xyz)/nookAt.w+.5)/vec3(${nx}.,${ny}.,${nz}.);
+   if(all(greaterThan(q.xz,vec2(0.)))&&all(lessThan(q.xz,vec2(1.)))&&q.y<1.)
+    k=mix(mix(side_,under_,smoothstep(-.2,-.8,n.y)),1.,smoothstep(.03,.92,texture(nookSky,max(q,vec3(0.)).xzy).r));
+  }
+  // The foot of what stands in the ring.
+  if(openBox.z>0.&&p.y<.8&&n.y<.7){
+   vec2 a=(p.xz+n.xz*.10-openBox.xy)/openBox.zw;
+   if(all(greaterThan(a,vec2(0.)))&&all(lessThan(a,vec2(1.))))
+    k*=mix(texture2D(openSky,a).r,1.,smoothstep(0.,.75,p.y))*mix(.42,1.,smoothstep(-.02,.24,p.y));
+  }
+  return k;
+ }`
+const people=/public|Ring crew/i
+const never=/^(Competition surface|Pressed sand|Standing blades|Distant blades|Photographed sky)$/
+const done=new WeakSet<T.Material>()
+export function nooked(m:T.Material,person:boolean){
+ if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
+ done.add(m)
+ lastLight(m,person?'-nook-person':'-nook',nookShader,`{float o_=nookOpen(cameraPosition-vViewPosition*mat3(viewMatrix),${person?'vec3(0.,.5,0.),nookLeft.z,nookLeft.z':'inverseTransformDirection(normal,viewMatrix),nookLeft.x,nookLeft.y'});
+  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;}`,{...open,openSky:shade.openSky,openBox:shade.openBox})
+}
+onVenue('nooks',({scene,course,low})=>{
+ open.nookAt.value.w=0
+ if(low||course.mode===2)return
+ const thin=cloth[stops[course.circuit?.site??0].place??'']??0
+ open.nookLeft.value.set(deepest.side,deepest.under,deepest.people).multiplyScalar(1-thin).addScalar(thin)
+ const data=countSky(scene)
+ // The ring itself is the open field that the light was measured for. Under a closed
+ // roof there is no sky to count: a hall is lit by its lamps.
+ const ring:number[]=[];for(let k=0;k<nz;k++)for(let i=0;i<nx;i++)if(Math.abs(at(i,nx))<22&&Math.abs(at(k,nz))<30)ring.push(data[k*nx+i])
+ const full=ring.sort((a,b)=>a-b)[ring.length>>1]
+ if(full<90)return
+ for(let i=0;i<data.length;i++)data[i]=Math.min(255,Math.round(data[i]*255/full))
+ const map=new T.Data3DTexture(data,nx,nz,ny);map.format=T.RedFormat;map.minFilter=map.magFilter=T.LinearFilter;map.unpackAlignment=1;map.needsUpdate=true
+ open.nookSky.value=map;open.nookAt.value.set(at(0,nx),.4,at(0,nz),step)
+ scene.traverse(o=>{if(o instanceof T.Mesh&&!never.test(o.name))for(const m of [o.material].flat())nooked(m,people.test(o.name))})
+ return {dispose(){map.dispose();if(open.nookSky.value===map){open.nookSky.value=null;open.nookAt.value.w=0}}}
+})
+
+// A trunk stands under its own crown. What lights its shaded side has come off leaves
+// and grass or through them, and the blue sky reaches it hardly at all. The probe
+// knows only the open sky, and painted grey bark violet with it.
+const wood=new WeakSet<T.Material>(),underCrown=[1.10,1,.80],most=.85
+onVenue('wood',({scene,low})=>{
+ if(low)return
+ scene.traverse(o=>{
+  const m=o instanceof T.Mesh?o.material as T.Material:undefined
+  if(!m||m.name!=='Bark'||wood.has(m))return
+  wood.add(m)
+  lastLight(m,'-wood',`const vec3 underCrown=vec3(${underCrown.map(v=>v.toFixed(3))});`,`{const vec3 l_=vec3(.2126,.7152,.0722);vec3 own_t=diffuseColor.rgb*underCrown;
+   reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,own_t*dot(reflectedLight.indirectDiffuse,l_)/max(1e-4,dot(own_t,l_)),${most.toFixed(2)});}`,{})
+ })
+ return undefined
+})

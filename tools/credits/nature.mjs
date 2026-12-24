@@ -1,6 +1,6 @@
 // Trees and herbs of the landscapes grown or drawn by tools/assets/plants.
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' '),haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
-const cc0='CC0 1.0',ours='The Last Stride'
+const cc0='CC0 1.0',ours='Showjumper'
 // Leaf sets, bark: a scan and who made it, or none for a bark painted by grow.py.
 const grown={beech:{leaves:['LeafSet015','LeafSet011']},birch:{leaves:['LeafSet007'],only:/^birch([12]|-)/},pine:{bark:['pine_bark','Dimitrios Savva'],only:/^pine([12]|-)/},cherry:{},spruce:{},fir:{only:/^fir-/},larch:{only:/^larch-/},sugi:{only:/^sugi-/},olive:{only:/^olive([23]|-)/},cypress:{only:/^cypress([23]|-)/},stone:{bark:['pine_bark','Dimitrios Savva'],only:/^stone([23]|-)/},giant:{only:/^giant([23]|-)/},palm:{only:/^palm(3|-)/}}
 const tree=(kind,near)=>{

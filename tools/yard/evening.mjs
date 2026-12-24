@@ -25,7 +25,7 @@ try{
 await p.evaluate(([set,faults])=>{
   window.c=s.disk.career;window.h=c.state.horses[0];const show=P.calendar(1).find(q=>q.week>3&&!q.level&&!P.places[q.place].land);c.state.week=show.week;c.cash=9000;h.grade=130
   const at=L.moment(c.season,c.state.week);window.l=R.lifeOf(c.state,h,at);if(set)(0,eval)(set);R.keep(c.state,h,l,at)
-  const no=K.arrive(c,show.id,[h.id]);if(no)throw Error(no)
+  delete c.state.visit;const no=K.arrive(c,show.id,[h.id]);if(no)throw Error(no+' '+c.season+' '+c.state.week+' '+show.id)
   for(let n=0;n<9&&!V.evenings(c.state).length;n++){
    if(K.enter(c,h.id)){K.skip(c);continue}
    while(c.state.visit.live)K.ridden(c,{status:1,score:faults,time:64.2})

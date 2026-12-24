@@ -10,7 +10,7 @@ import {entries,figures,purses,special,starts} from '../content/money'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
 import {eventTest} from './competition'
-import {ability,flat,green,patient,pick,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
+import {ability,flat,green,keen,patient,pick,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
 
 export type Kind='speed'|'clock'|'phases'|'jumpoff'|'grandprix'|'derby'|'bars'|'nations'|'final'|'ride'|'combined'|'championship'
 // `need` is the height a horse has to be ready for, in centimetres.
@@ -127,14 +127,15 @@ export function sheets(w:World,show:Show,season:number,c:Class,place:number,line
  const r=dice(seed,'ride',season,show.id,index)
  const field=starters(w,line,c,seed,season,show,index,quota),own=(q:Rival,what:string)=>q.cast?dice(seed,what,season,show.id,index,q.cast):r,order=field.map(q=>({q,z:own(q,'draw')()})).sort((a,b)=>a.z-b.z).map(o=>({q:o.q,r:dice(seed,'ride',season,show.id,index,o.q.cast??o.q.id)}))
  const rows=order.map(({q,r}):Row=>{
-  // The best horse is saved for the big class, the others do the rest.
-  const h=q.cast&&q.cast!=='luana'&&show.level<2&&!at.land?green(q):grade&&q.cast?pick(q,show.place,own(q,'mount')):grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
+  // The best horse is saved for the big class, the others do the rest. Your rival has
+  // chosen one horse for the weekend and goes everything with it.
+  const h=q.id===line.foe&&!q.cast?q.h[0]:q.cast&&q.cast!=='luana'&&show.level<2&&!at.land?green(q):grade&&q.cast?pick(q,show.place,own(q,'mount')):grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
   for(let stage=0;stage<c.stages;stage++){
    if(c.kind==='combined'&&!stage){out.push(flat(q,h,r));continue}
    const course=courseOf(show,season,c,stage),land=!!at.land,tall=c.kind==='bars'?Math.min(200,c.tall+stage*10)-6:c.kind==='championship'?[150,155,160][stage]:c.kind==='derby'?146:c.tall
    const way=land?'field':patient(q,show.level)?'allowed':c.kind==='speed'||c.kind==='clock'||c.kind==='derby'||c.kind==='phases'||c.kind==='championship'&&!stage?'clock':(c.kind==='grandprix'||c.kind==='jumpoff')&&stage?'jumpoff':c.kind==='final'&&stage?'clock':'allowed'
    const split=c.kind==='phases'?1-(course.g[phaseEnd(course)]?along(course,phaseEnd(course)):.5):undefined
-   const sheet=round(q,h,{course,tall,way,big,grass,build,level,split,wear:['championship','nations','final'].includes(c.kind)?stage:0},r,falls[stage]??={})
+   const sheet=round(q,h,{course,tall,way,big,grass,build,level,split,wear:['championship','nations','final'].includes(c.kind)?stage:0,...(q.id===line.foe?{keen:keen(c.kind)}:{})},r,falls[stage]??={})
    out.push(sheet)
    if(sheet[2])break
    if((c.kind==='grandprix'||c.kind==='jumpoff'||c.kind==='bars')&&sheet[0])break

@@ -1,17 +1,15 @@
-// The lessons, the schooling round and the practice fences all stand in the
-// ring that the first page shows. So the ring stays, and only what belongs to
-// one course goes out and in: fences, flags, flowers and what lies at their feet.
+// The lessons, the exercises and the schooling round all stand in the ring at
+// home. So the ring stays, and only what belongs to one course goes out and in:
+// the fences and what lies at their feet.
 import * as T from 'three'
 import {schooling,type Course} from '../../content/courses'
-import {lessons} from '../../content/lessons'
-const taught=new Set(lessons.map(c=>c.id))
-// Water would need its reflections built again, a fair or a night another ring.
-export const staysHere=(c:Course)=>c.mode===0&&!c.circuit&&!c.land&&!c.night&&!c.entry&&!c.g.some(g=>g.k===2)
-// A lesson begins inside the ring. Its way in is where the schooling round has
-// it, and the grass is worn where that round is ridden every day.
-export const ringOf=(c:Course):Course=>taught.has(c.id)?schooling:c
-// Whoever rides in through the gate needs it in front of the start.
-export const fitsIn=(ring:Course,next:Course)=>staysHere(next)&&(taught.has(next.id)||next.g[0].p[0]===ring.g[0].p[0])
+import {asHome,atHome} from '../../content/home'
+// Water would need its reflections built again.
+export const staysHere=(c:Course)=>atHome(c)&&!c.g.some(g=>g.k===2)
+// The sand is worn where the schooling round is ridden every day.
+export const ringOf=(_:Course):Course=>asHome(schooling)
+// There is one gate, and every course at home leaves the way to it free.
+export const fitsIn=(_:Course,next:Course)=>staysHere(next)
 
 const all=(list:Iterable<T.Object3D>)=>{
  const mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()

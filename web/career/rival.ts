@@ -7,19 +7,21 @@
 // the others. What is different is where they are: at the shows you go to, as far as
 // their ranking lets them in, and in every class that you ride there. So the only
 // thing that is arranged is that you meet.
-import {dice,horseNames,nations,pickOf} from '../../content/people'
-import {places,type Show} from '../../content/season-plan'
-import {field,levelOf} from '../../content/strength'
+import {dice,horseNames,nations,pickOf,type Dice} from '../../content/people'
+import {places,showOf,type Show} from '../../content/season-plan'
+import {levelOf} from '../../content/strength'
 import {cityName} from '../../content/season-wishes'
 import {tongue,type Lang} from '../../content/season-weekend'
-import {ability,castOf,doors,green,injured,newcomer,railOf,ranking,stamp,travelled,type Lineup,type Mount,type Rival as Rider} from '../rivals'
-import type {Row,Standing} from '../contest'
+import {castOf,doors,green,injured,keen,newcomer,ranking,round,stamp,travelled,type Lineup,type Mount,type Rival as Rider,type Task} from '../rivals'
+import {along,classes,courseOf,phaseEnd,type Class,type Row,type Standing} from '../contest'
 import type * as K from '../career'
 
 // `lot` are the last meetings, 1 for each that you won. `form` are their places at
 // every show they rode, with you or without. `apart` counts your shows that they could
 // not enter.
-export type Foe={id:number,since:number,lot:number[],form:number[],apart?:number,last?:Met}
+export type Foe={id:number,since:number,lot:number[],form:number[],apart?:number,last?:Met,
+ // How often you were to be in front of them, as it was reckoned when they were chosen.
+ p?:number}
 type Met={p:string,w:number,s:number,won:boolean,gap?:number,faults?:[number,number]}
 export type Rival={id:number,name:string,team:string,horse:string,you:number,they:number,last?:{place:string,week:number,won:boolean,gap?:number,faults?:[number,number]},form:number[],
  // The week in which they are back, if they are hurt.
@@ -27,6 +29,14 @@ export type Rival={id:number,name:string,team:string,horse:string,you:number,the
 // Meetings that are looked at, and how many of them one has to win to have left the
 // other behind.
 const looks=8,far=7,least=6
+// How often you are to be in front of the next one, as far as anybody can know it.
+const even=.52
+// What was reckoned about the ones before and what came of it, the later ones more. A
+// rider who loses more often than the reckoning says is better met by somebody weaker the
+// next time, and the other way round. It changes who comes, never how they ride.
+export type Guess=[said:number,did:number,n:number]
+const odds=(p:number)=>{const q=Math.min(.97,Math.max(.03,p));return Math.log(q/(1-q))}
+const taught=(p:number,g?:Guess)=>g&&g[2]>6?1/(1+Math.exp(-odds(p)-Math.min(1,Math.max(-1,(odds(g[1]/g[2])-odds(g[0]/g[2]))*g[2]/(g[2]+10))))):p
 const riderOf=(y:K.State,id:number)=>y.world.riders.find(q=>q.id===id)
 // The three save their good horses for the big shows.
 const mountOf=(q:Rider,level:number):Mount=>q.cast&&q.cast!=='luana'&&level<2?green(q):q.h[0]
@@ -37,41 +47,54 @@ export function rival(c:K.Career,l:Lang=tongue()):Rival|undefined{
 }
 
 // --- Who it is ----------------------------------------------------------------------
-// How often you would be in front of a rider in the classes you have ridden lately,
-// from the rule that gives them their rails. Your round is what it was.
-const counts=['speed','clock','phases','jumpoff','grandprix','final','derby']
-function share(q:Rider,log:readonly K.Rec[],level:number):number{
- let sum=0
- for(const e of log){
-  if(!e.n)continue
-  const race=['speed','clock','phases','derby'].includes(e.k)?.7:0,at=places[e.p],a=ability(q,mountOf(q,e.l),!at.sand&&!at.indoor,e.k==='grandprix'&&e.l===5),rails=field(level).rails
-  const mean=12.5*railOf(a,e.h,race)*rails,less=(m:number,k:number)=>{let p=Math.exp(-m),n=0;for(let i=0;i<k;i++){n+=p;p*=m/(i+1)}return {below:n,same:p}},mine=Math.round(e.f/4)
-  if(e.j){const off=less(6.5*railOf(a,e.h,1)*rails,mine),clear=Math.exp(-mean);sum+=1-clear*(off.below+off.same/2)}
-  else{const o=less(mean,mine);sum+=1-o.below-o.same/2}
- }
- return sum/log.length
+// How often you would be in front of a rider, found out by letting that rider go the
+// courses of your last classes, a few times each, by the same rules as at a show and
+// with dice of its own. Your round is what it was. Form is left out: it is another one
+// next month. What comes out is only used to say who is about as good as you are. From
+// then on both of you ride, and nobody adds or takes anything.
+const counts=['speed','clock','phases','jumpoff','grandprix','final','derby'],back=26,times=5
+type Gone={k:Class,e:K.Rec,at:readonly Task[],z:number}
+function courses(y:K.State):Gone[]{
+ const level=levelOf(y)
+ return y.log.filter(e=>counts.includes(e.k)).slice(-back).reverse().flatMap((e,i)=>{
+  const s=showOf(e.s,e.w+e.p),k=s&&classes(s).find(k=>k.kind===e.k&&k.tall===e.h);if(!s||!k||places[s.place].land)return []
+  const at=places[s.place],grass=!at.sand&&!at.indoor,big=s.level===5&&k.kind==='grandprix'||k.kind==='final',race=['speed','clock','derby','phases'].includes(k.kind)
+  const task=(stage:number):Task=>{const course=courseOf(s,e.s,k,stage);return {course,tall:k.kind==='derby'?146:k.tall,way:race?'clock':stage?k.kind==='final'?'clock':'jumpoff':'allowed',big,grass,build:0,level,...(k.kind==='phases'?{split:1-(course.g[phaseEnd(course)]?along(course,phaseEnd(course)):.5)}:{}),wear:k.kind==='final'?stage:0,keen:keen(k.kind)}}
+  return [{k,e,at:[task(0),...(k.stages>1?[task(1)]:[])],z:.94**i}]
+ })
 }
-const odds=(p:number)=>{const q=Math.min(.98,Math.max(.02,p));return Math.log(q/(1-q))},back=(z:number)=>1/(1+Math.exp(-z))
-// The share for everybody who may come into question. What really happened between
-// you corrects it twice: once for all of them, because a slow rider loses more of the
-// even ones than the rule knows, and once for each of them.
-export function chances(y:K.State):Map<number,number>{
- const log=y.log.filter(e=>counts.includes(e.k)).slice(-14),out=new Map<number,number>();if(!log.length)return out
- const level=levelOf(y);let said=0,did=0,n=0
- for(const q of y.world.riders){const p=share(q,log,level),v=y.near?.[q.id];out.set(q.id,p);if(v&&v[0]+v[1]>1){const w=v[0]+v[1];said+=w*p;did+=v[0];n+=w}}
- const move=n>5?odds(did/n)-odds(said/n):0
- for(const [id,p] of out){const v=y.near?.[id]??[0,0],q=back(odds(p)+move);out.set(id,(6*q+v[0])/(6+v[0]+v[1]))}
+// 1 if you are in front, 0 if they are.
+function duel(q:Rider,h:Mount,{k,e,at}:Gone,r:Dice):number{
+ const a=round(q,h,at[0],r),better=(f:number,t:number)=>e.f<f||e.f===f&&e.t<t?1:e.f===f&&e.t===t?.5:0
+ if(!e.n)return a[2]?.5:0
+ if(a[2])return 1
+ if(at.length<2)return better(a[0],k.kind==='phases'?a[3]!:a[1])
+ if(k.kind==='final'){const b=round(q,h,at[1],r);return b[2]?1:better(a[0]+b[0],b[1])}
+ // In a jump-off or not: that comes before everything else.
+ if(!e.j)return a[0]?better(a[0],a[1]):0
+ if(a[0])return 1
+ const b=round(q,h,at[1],r);return b[2]?1:better(b[0],b[1])
+}
+// The share for everybody who may come into question, corrected by what really
+// happened between you.
+export function chances(y:K.State,who:(q:Rider)=>boolean=()=>true):Map<number,number>{
+ const list=courses(y),out=new Map<number,number>(),sum=list.reduce((n,g)=>n+g.z,0);if(!list.length)return out
+ for(const q of y.world.riders)if(who(q)){
+  const r=dice(y.seed,'even',q.id),v=y.near?.[q.id]??[0,0];let n=0
+  for(const g of list){const h=mountOf(q,g.e.l);for(let i=0;i<times;i++)n+=g.z*duel({...q,f:0},h,g,r)/times}
+  out.set(q.id,(12*n/sum+v[0])/(12+v[0]+v[1]))
+ }
  return out
 }
 const home=(t:string)=>nations[t].home,land=(t:string)=>home(t)[1]<-30?0:home(t)[1]>60?2:1
 export function choose(c:K.Career):Foe|undefined{
  const y=c.state!,now=stamp(c.season,y.week),had=y.foes??[],free=y.world.riders.filter(q=>!newcomer(q,now)&&!injured(q,now)&&!had.includes(q.id)&&q.n!==y.name)
- const make=(q:Rider):Foe=>({id:q.id,since:now,lot:[],form:[]}),known=chances(y)
+ const known=chances(y,q=>free.includes(q)),make=(q:Rider):Foe=>({id:q.id,since:now,lot:[],form:[],...(known.has(q.id)?{p:Math.round(known.get(q.id)!*100)/100}:{})})
  // Nobody has seen you ride yet. The one from the yard next door is on the same lists.
  if(!known.size){const lu=castOf(y.world,'luana');return lu&&free.includes(lu)?make(lu):undefined}
- const rank=new Map(ranking(y.world,now,y.p).map(q=>[q.id,q.place])),mine=rank.get(0)??300,level=Math.max(0,...y.log.slice(-6).map(e=>e.l)),off=(q:Rider)=>Math.abs(known.get(q.id)!-.5)
- const may=free.filter(q=>rank.get(q.id)!<=doors[level]),cast=may.filter(q=>q.cast&&off(q)<=.15).sort((a,b)=>off(a)-off(b))[0];if(cast)return make(cast)
- const z=(q:Rider)=>off(q)*7+Math.abs(rank.get(q.id)!-mine)/300+(land(q.t)===land(y.team)?0:.6)+travelled(home(q.t),y.log.at(-1)!.p)/9000
+ const rank=new Map(ranking(y.world,now,y.p).map(q=>[q.id,q.place])),mine=rank.get(0)??300,level=Math.max(0,...y.log.slice(-6).map(e=>e.l)),off=(q:Rider)=>Math.abs(taught(known.get(q.id)!,y.guess)-even)
+ const may=free.filter(q=>rank.get(q.id)!<=doors[level]),cast=may.filter(q=>q.cast&&off(q)<=.08).sort((a,b)=>off(a)-off(b))[0];if(cast)return make(cast)
+ const z=(q:Rider)=>off(q)*12+Math.abs(rank.get(q.id)!-mine)/300+(land(q.t)===land(y.team)?0:.6)+travelled(home(q.t),y.log.at(-1)!.p)/9000
  const best=may.sort((a,b)=>z(a)-z(b)||a.id-b.id)[0];return best&&make(best)
 }
 
@@ -105,6 +128,7 @@ export function met(y:K.State,board:readonly Standing[],w:{p:string,w:number,s:n
  for(const b of board)if(b.row.id){const v=near[b.row.id]??[0,0],x=front(b);near[b.row.id]=[v[0]*.85+x,v[1]*.85+1-x].map(n=>Math.round(n*100)/100) as [number,number]}
  const f=y.foe,b=f&&board.find(b=>b.row.id===f.id);if(!f||!b)return
  const x=front(b);if(x===.5)return
+ if(f.p!==undefined){const g=y.guess??[0,0,0];y.guess=[g[0]+f.p,g[1]+x,g[2]+1].map(n=>Math.round(n*970)/1000) as Guess}
  const a=mine.row.r,r=b.row.r,same=mine.place&&b.place&&a.length===r.length&&mine.total===b.total,s=(q:Row['r'])=>q.at(-1)![3]??q.at(-1)![1],gap=same?Math.round((s(r)-s(a))*100)/100:undefined
  f.lot=[...f.lot,x].slice(-looks);f.last={...w,won:x>0,...(gap?{gap}:!same&&mine.place&&b.place&&a.length===r.length?{faults:[mine.total,b.total] as [number,number]}:{})}
 }
@@ -122,7 +146,7 @@ export function week(c:K.Career,placed:readonly number[],there:boolean|undefined
   if(there===false&&!injured(q,now))f.apart=(f.apart??0)+1;else if(there)delete f.apart
   const won=f.lot.reduce((a,b)=>a+b,0),left=f.lot.length>=least&&(won>=Math.min(far,f.lot.length)||won<=Math.max(0,f.lot.length-far))
   if(!left&&(f.apart??0)<3)return
-  y.foes=[...y.foes??[],f.id].slice(-5)
+  y.foes=[...y.foes??[],f.id].slice(-2)
  }
  y.foe=choose(c);if(!y.foe)delete y.foe
 }
@@ -136,4 +160,4 @@ const pick=(r:()=>number,used:Set<string>)=>{let n=pickOf(r,horseNames);for(let 
 // --- The save ----------------------------------------------------------------------------
 const int=(n:unknown,a=0,b=1e6)=>Number.isInteger(n)&&(n as number)>=a&&(n as number)<=b
 // What can't be read is left out, and the next week finds somebody.
-export const checkedFoe=(f:unknown):Foe|undefined=>{const q=f as Foe|undefined;return q&&int(q.id,1)&&int(q.since)&&Array.isArray(q.lot)&&q.lot.every(n=>n===0||n===1)&&Array.isArray(q.form)&&q.form.every(n=>int(n,0,99))&&(q.apart===undefined||int(q.apart))&&(!q.last||!!places[q.last.p]&&int(q.last.w)&&int(q.last.s)&&typeof q.last.won==='boolean')?q:undefined}
+export const checkedFoe=(f:unknown):Foe|undefined=>{const q=f as Foe|undefined;return q&&int(q.id,1)&&int(q.since)&&Array.isArray(q.lot)&&q.lot.every(n=>n===0||n===1)&&Array.isArray(q.form)&&q.form.every(n=>int(n,0,99))&&(q.apart===undefined||int(q.apart))&&(q.p===undefined||q.p>=0&&q.p<=1)&&(!q.last||!!places[q.last.p]&&int(q.last.w)&&int(q.last.s)&&typeof q.last.won==='boolean')?q:undefined}

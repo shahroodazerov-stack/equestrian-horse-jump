@@ -145,6 +145,7 @@ const bad=(r:Round)=>!!r.stops?.length||r.faults>8
 const parted=(m:Memory,f:Trade)=>f.what==='sold'&&!m.horses[f.h]?.owner
 const liked=(m:Memory,f:Trade)=>parted(m,f)&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
 const words=(m:Memory,to:Who,how:'kept'|'broke')=>all(m,'kept','broke').filter(k=>k.k===how&&all(m,'vow').some(v=>v.id===k.vow&&v.to===to&&['under','few','last'].includes(v.what)))
+const athome=(m:Memory,who:Rider,won:0|1)=>all(m,'ring').filter(f=>f.what==='guest'&&f.won===won&&f.who===m.ids[who])
 const rules:Rule[]=[
  {who:'hanneke',why:'rested',n:1.4,find:m=>all(m,'home').filter(f=>f.rested?.length&&f.open)},
  {who:'hanneke',why:'retired',n:1.6,find:m=>rounds(m).filter(r=>r.end===Ends.Retired&&(bad(r)||r.faults>3))},
@@ -172,6 +173,10 @@ const rules:Rule[]=[
  {who:'luana',why:'ahead',n:.5,half:3,find:m=>meetings(m,'luana').filter(q=>q.ahead<0).map(q=>q.fact)},
  {who:'luana',why:'taken',n:-6,half:60,find:m=>trades(m).filter(f=>f.what==='bought'&&f.from==='luana')},
  {who:'valentin',why:'beaten',n:.8,find:m=>meetings(m,'valentin').filter(q=>q.ahead>0).map(q=>q.fact)},
+ // A jump-off in your own ring counts for a bit less than one at a show.
+ {who:'luana',why:'home',n:-.6,half:3,find:m=>athome(m,'luana',1)},
+ {who:'luana',why:'homewon',n:.8,half:3,find:m=>athome(m,'luana',0)},
+ {who:'valentin',why:'home',n:.6,find:m=>athome(m,'valentin',1)},
  {who:'valentin',why:'refused',n:1.6,find:m=>trades(m).filter(f=>f.what==='refused'&&f.to==='valentin')},
  {who:'valentin',why:'hidden',n:-4,find:m=>trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&fears(m,f.h).some(q=>q.stops.length>1&&!q.healed)&&!said(m,'question',0).some(q=>q.h===f.h))}
 ]
@@ -206,6 +211,8 @@ function lasting(m:Memory){
   case 'trade':mark(f,f.what==='offer'?0:8);break
   case 'body':mark(f,f.what==='hurt'?6:0);break
   case 'raised':mark(f,3);break
+  // Who won at home is counted as long as the two of you know each other.
+  case 'ring':mark(f,f.what==='guest'?3:0);break
   case 'wish':mark(f,f.who==='owner'?6:2);break
   case 'result':if(f.pos===1)mark(f,2+f.level);if(f.pos&&f.pos<4&&['championship','final','nations'].includes(f.cls))mark(f,9);if(f.led)mark(f,3);break
   case 'round':if(f.fell)mark(f,6);break
@@ -253,6 +260,7 @@ export function keep(m:Memory,now:number):Memory{
 const int=(n:unknown,a=0,b=1e9)=>Number.isInteger(n)&&(n as number)>=a&&(n as number)<=b,num=(n:unknown,a=-1e9,b=1e9)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b
 const text=(s:unknown,max=60)=>typeof s==='string'&&s.length<=max&&!/[<>&"\0]/.test(s),maybe=(v:unknown,ok:(v:unknown)=>boolean)=>v===undefined||ok(v)
 const person=(w:unknown)=>(cast as readonly unknown[]).includes(w),one=(...list:string[])=>(v:unknown)=>list.includes(v as string)
+const pairs=(v:unknown)=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,9999))
 const spot=(s:unknown)=>{const q=s as Spot;return !!q&&typeof q==='object'&&int(q.n,0,99)&&fenceKinds.includes(q.kind)&&maybe(q.part,v=>int(v,1,6))}
 const row=(v:unknown)=>Array.isArray(v)&&v.length<40&&v.every(spot)
 const inClass=(f:Round)=>text(f.place)&&!!places[f.place]&&int(f.level,0,5)&&f.cls in kinds&&num(f.tall,50,260)
@@ -270,7 +278,9 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0),
  warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what),off:f=>text(f.what)&&int(f.weeks,0,99),
  wish:f=>one('federation','owner','sponsor')(f.who)&&text(f.what)&&int(f.ok,0,1)&&maybe(f.h,v=>int(v)),
+ ring:f=>one('asked','guest','line')(f.what)&&maybe(f.h,h=>int(h))&&maybe(f.who,w=>int(w,1))&&maybe(f.horse,h=>text(h,40))&&maybe(f.plan,text)&&maybe(f.mine,pairs)&&maybe(f.theirs,pairs)&&maybe(f.won,w=>int(w,0,2))&&maybe(f.stake,text)&&maybe(f.sum,n=>num(n))&&maybe(f.tries,n=>int(n,1,9))&&maybe(f.place,p=>text(p)&&!!places[p as string])&&maybe(f.course,text)&&['from','to','n','of'].every(k=>maybe(f[k as 'n'],n=>int(n,0,99)))&&(f.what!=='guest'||!!f.mine&&!!f.theirs&&f.won!==undefined)&&(f.what!=='line'||!!f.course&&!!f.place&&f.from!==undefined&&f.to!==undefined&&f.n!==undefined&&!!f.of)&&(f.what==='line'||!!f.who),
  drill:f=>int(f.h)&&text(f.what)&&int(f.n,0,99)&&int(f.need,1,99)&&int(f.ok,0,1),
+ call:f=>text(f.who)&&one('took','let','kept','lost','sold','bought')(f.did)&&maybe(f.h,v=>int(v)),
  odd:f=>text(f.place)&&!!places[f.place]&&text(f.what)&&int(f.did,0,9)&&maybe(f.who,v=>int(v,1))&&maybe(f.h,v=>int(v))
 }
 // What is broken is left out. A bad line in a diary does not cost the diary.

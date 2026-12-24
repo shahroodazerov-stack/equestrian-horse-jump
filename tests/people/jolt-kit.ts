@@ -12,8 +12,8 @@ const {pair}=await import('../../web/pair')
 export type Scene={type:number,value?:number,side?:number,limb?:number,also?:Partial<Told>[],speed?:number,still?:boolean,seat?:number,lean?:number,irons?:number,turn?:number}
 export const zero=1200 // the tick of the event
 const dips:Record<number,(a:number)=>number[]>={[H.Stumble]:a=>[-.15*a,-.19*a,.34+.5*a],[H.Slip]:a=>[-.06*a,.05*a,.42],[H.Buck]:a=>[.07*a,-.20*a,.5]}
-export async function stage(low=true,who=0){
- const actor=pair(await mare(low),who,0,low,schooling)
+export async function stage(low=true,who=0,mode=0){
+ const actor=pair(await mare(low),who,mode,low,schooling)
  const ride=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');ride.c=schooling;ride.version=14
  const run=new Run(new WebAssembly.Module(readFileSync('public/ride.wasm')),schooling,0,ride.help,0,0,ride)
  const kept=new Map<number,{s:Float32Array,p:number,l:number,k:{head:number,eye:number},h:number[]}>()
