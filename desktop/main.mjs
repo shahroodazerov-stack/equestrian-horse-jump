@@ -1,7 +1,7 @@
-// The Last Stride on the desktop: one window, the packed game under its own
+// Showjumper on the desktop: one window, the packed game under its own
 // scheme, saves in the player's folder.
 import {app,BrowserWindow,dialog,ipcMain,Menu,powerSaveBlocker,protocol,screen,session,shell} from 'electron'
-import {appendFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {appendFileSync,existsSync,mkdirSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {dirname,extname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -14,9 +14,15 @@ const here=dirname(fileURLToPath(import.meta.url))
 // built game, or the folder named on the command line.
 const chosen=process.argv.find(a=>a.startsWith('--game='))?.slice(7)
 const root=chosen??join(here,app.isPackaged?'game':'../dist')
-app.setName('The Last Stride')
-// Tests may point the data folder somewhere else.
-app.setPath('userData',process.env.STRIDE_DATA??join(app.getPath('appData'),'The Last Stride'))
+app.setName('Showjumper')
+// Tests may point the data folder somewhere else. Saves from the time when the
+// game had another name move along with their folder, or are used where they lie.
+app.setPath('userData',process.env.STRIDE_DATA??own(app.getPath('appData')))
+function own(all){
+ const now=join(all,'Showjumper'),before=join(all,'The Last Stride')
+ if(existsSync(now)||!existsSync(before))return now
+ try{renameSync(before,now);return now}catch{return before}
+}
 const data=app.getPath('userData'),stateFile=join(data,'window.json'),logFile=join(data,'last-run.log')
 if(!app.requestSingleInstanceLock())app.quit()
 else await start()
@@ -37,7 +43,7 @@ async function start(){
   e.preventDefault();leaving=true
   Promise.race([store.settled(),new Promise(done=>setTimeout(done,3000))]).finally(()=>app.quit())
  })
- process.on('uncaughtException',error=>{log('main '+(error.stack??error));if(app.isReady())dialog.showErrorBox('The Last Stride','The game has to close. Details are in '+logFile);app.exit(1)})
+ process.on('uncaughtException',error=>{log('main '+(error.stack??error));if(app.isReady())dialog.showErrorBox('Showjumper','The game has to close. Details are in '+logFile);app.exit(1)})
  // Electron waits for this file to finish before it is ready, so the overlay
  // of Steam still gets its switches in time.
  const awards=await achievements(here,store)
@@ -53,7 +59,7 @@ async function start(){
   let state
   try{state=JSON.parse(readFileSync(stateFile,'utf8'))}catch{}
   const {maximised,...at}=place(state,[screen.getPrimaryDisplay(),...screen.getAllDisplays()])
-  window=new BrowserWindow({...at,minWidth:smallest[0],minHeight:smallest[1],title:'The Last Stride',icon:process.platform==='linux'?join(here,'icon.png'):undefined,backgroundColor:'#0b100d',show:false,autoHideMenuBar:true,
+  window=new BrowserWindow({...at,minWidth:smallest[0],minHeight:smallest[1],title:'Showjumper',icon:process.platform==='linux'?join(here,'icon.png'):undefined,backgroundColor:'#0b100d',show:false,autoHideMenuBar:true,
    webPreferences:{preload:join(here,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,backgroundThrottling:true,spellcheck:false,devTools:!app.isPackaged,additionalArguments:['--stride-version='+app.getVersion()]}})
   if(maximised&&!at.fullscreen)window.maximize()
   window.once('ready-to-show',()=>window.show())
@@ -80,7 +86,7 @@ async function start(){
    log('page stopped: '+why.reason+' '+why.exitCode)
    if(why.reason==='clean-exit')return
    if(++crashes<3)void page.loadURL(home)
-   else{dialog.showErrorBox('The Last Stride','The graphics driver keeps failing. Update it and start the game again. Details are in '+logFile);app.quit()}
+   else{dialog.showErrorBox('Showjumper','The graphics driver keeps failing. Update it and start the game again. Details are in '+logFile);app.quit()}
   })
   // Only the game's own page may speak to this side.
   const ours=e=>e.senderFrame?.url.startsWith(scheme+'://game/')
@@ -93,7 +99,7 @@ async function start(){
    if(!ours(e))throw Error('Not allowed')
    const clean=String(name).replace(/[^\w .-]/g,'').replace(/^\.+/,'').slice(0,90),kind=extname(clean)
    if(!['.png','.mp4','.webm'].includes(kind))throw Error('Not a picture')
-   const folder=join(app.getPath(kind==='.png'?'pictures':'videos'),'The Last Stride')
+   const folder=join(app.getPath(kind==='.png'?'pictures':'videos'),'Showjumper')
    await mkdir(folder,{recursive:true})
    await writeFile(join(folder,clean),Buffer.from(bytes))
    return join(folder,clean)

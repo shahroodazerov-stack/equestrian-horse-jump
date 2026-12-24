@@ -1,73 +1,74 @@
-// The first page and the one behind it. A new player sees the name of the game
-// and one plate. Everybody else sees at most three lines, and the first of them
-// goes on where they stopped. The rest of the game hangs on the wall of the
-// tack room: "Everything else".
+// The main menu. Four things to ride in large letters, the rest below them, all
+// of it straight on the picture: the film of a jump, the ground of the class,
+// or the living barn. The picture belongs to the line on which the board
+// stands. A new player sees the name of the game and one line.
 import {stops} from '../../content/circuit'
 import {landOf,trails} from '../../content/country'
-import {intro} from '../../content/courses'
+import {intro,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
-import {on} from '../app/actions'
-import {page} from '../app/flow'
-import {titleOf} from '../app/format'
+import {entrant,entryName,teamFlag,titleOf} from '../app/format'
 import {relabelPage} from '../app/input'
 import {career} from '../app/pages/career'
 import {nextLesson,quickCourse,resumable} from '../app/pages/home'
-import {onScreen,screenOf} from '../app/screens'
 import {app} from '../app/state'
-import {announce,btn,filesLink,panel,ui} from '../ui'
+import {announce,filesLink,legend,ui} from '../ui'
 import {counted,tr} from '../../content/text'
+import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
 import {firstOffer} from './first-class-page'
+import {horseAt} from './pictures'
+import {game,mark} from './brand'
+import {film} from './film'
+import {rider} from './names'
+import './stage.css'
 import './front.css'
 import './plate'
-type Line={act:string,name:string,fact?:string}
-const line=(l:Line)=>`<button class="navitem riveted" data-act="${l.act}">${l.name}${l.fact?`<small>${l.fact}</small>`:''}</button>`
+type Line={act:string,name:string,fact?:string,pic?:string,film?:string}
+const line=(l:Line)=>`<button data-act="${l.act}"${l.pic?` data-pic="${l.pic}"`:''}${l.film?` data-film="${l.film}"`:''}${l.fact?` data-fact="${l.fact.replaceAll('"','&quot;')}"`:''}>${l.name}</button>`
 const riding=()=>!!app.disk.career?.state
 // Nothing ridden and nothing begun.
 const fresh=()=>!app.disk.rides.length&&!riding()&&!resumable()
 function season():Line{
- if(riding())return {act:'career',name:tr`Continue the season`,fact:career.note()}
- if(resumable())return {act:'resume',name:tr`Continue`,fact:resumable()}
- return {act:'career',name:tr`Start a career`,fact:tr`Your own horse and your first season`}
+ if(riding())return {act:'career',name:tr`Career`,fact:career.note()}
+ if(resumable())return {act:'resume',name:tr`Championship`,fact:resumable()}
+ return {act:'career',name:tr`New career`,fact:''}
 }
 // What "Ride now" will be: the next lesson for somebody who is still learning,
 // otherwise the last course again.
 function now():Line{
  const n=nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id))
- if(learning)return {act:'lesson',name:tr`Ride now`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
- if(n<0&&firstOffer())return {act:'first-class',name:tr`Ride now`,fact:tr`Your first class, in London`}
+ if(learning)return {act:'lesson',name:tr`Ride`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
+ if(n<0&&firstOffer())return {act:'first-class',name:tr`Ride`,fact:tr`London, 1.10 m`}
  const c=quickCourse(),where=c.circuit?stops[c.circuit.site].city+', ':''
- const r=last?.result,how=!r||c===intro?'':r.status!==1?'':c.mode===1?tr`, last time ${r.score.toFixed(1)}%`:r.score?tr`, last time ${counted(+r.score.toFixed(1),'fault')}`:tr`, last time clear`
- return {act:'ride',name:tr`Ride now`,fact:where+titleOf(c)+how}
+ return {act:'ride',name:tr`Ride`,fact:where+titleOf(c)}
 }
-// With a season and a championship both begun, both are worth a line.
-const both=()=>riding()&&!!resumable()
+const at=(c?:Course)=>c?.land?'land-'+c.land:c?.circuit?String(c.circuit.site):c?.mode===1?'dressage':''
+// Large: what one rides. Small: everything else.
+function lines():[Line[],Line[]]{
+ const wild=landOf(trails[Math.max(0,app.wild)])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
+ const day=nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
+ return [[{...now(),film:'ring'},own.act==='career'?own:{act:'career',name:tr`New career`},...(day?[{...todayLine(true),pic:String(today(dayOf()).site)}]:[]),{act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),film:'ring'}],
+  [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
+}
 export function front(){
- const lines=fresh()?[{act:'lesson',name:tr`Ride`}]:[season(),both()?{act:'resume',name:tr`Continue the championship`,fact:resumable()}:now(),...(nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)?[todayLine()]:[]),{act:'else',name:tr`Everything else`,fact:tr`Shows, championships, training, stable`}]
- ui.innerHTML=`<div class="cover home${fresh()?' firsthour':''}"><section class="sheet"><h1 class="foil">The Last Stride</h1><nav class="mainnav" aria-label="${tr`Main menu`}">${lines.map(line).join('')}</nav><div class="foot">${small('settings',tr`Settings`)}${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></section></div>`
- announce(tr`The Last Stride. Main menu.`)
+ const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'ring'}],[{act:'settings',name:tr`Settings`}]]:lines(),p=entrant()
+ ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':`<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b><span>${entryName(quickCourse(),app.horse)}</span></p>`}</header><nav class="modes" aria-label="${tr`Main menu`}">${big.map(line).join('')}<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}</nav><footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span>${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
+ announce(tr`${game}. Main menu.`)
  relabelPage()
 }
 const small=(act:string,name:string)=>`<button data-act="${act}">${name}</button>`
-// Photographs on the wall for the shows, lines below them for home.
-function hub(){
- page('else')
- const wild=landOf(trails[Math.max(0,app.wild)])!
- const picture=(act:string,src:string,name:string,note:string)=>`<button class="framed" data-act="${act}"><img alt="" src="./venues/${src}.webp"><b>${name}</b><small>${note}</small></button>`
- const extra=both()?line(now()):riding()||!resumable()?'':line({act:'career',name:tr`Start a career`,fact:tr`Your own horse and your first season`})
- panel(tr`Everything else`,'',`<div class="wall">${picture('circuit',String(app.site),tr`Grand Prix`,tr`${counted(stops.length,'venue')}, four classes at each`)}${picture('comp','champions',tr`Championships`,tr`Jumping, dressage, eventing`)}${picture('trails','land-'+wild.id,tr`Cross-country`,tr`${counted(trails.length,'landscape')}, solid fences`)}</div>
- <div class="athome">${line(todayLine(true))}${line({act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`})}${line({act:'train',name:tr`Training`,fact:tr`Lessons, single fences`})}${line({act:'archive',name:tr`Replays`,fact:tr`Your last eight rounds`})}${extra}</div>`,
- btn('settings',tr`Settings`)+(window.desktop?btn('quit',tr`Quit`):''),false,tr`Back`,'','hub')
- ui.querySelector('[data-act=circuit]')!.setAttribute('data-first','')
- relabelPage()
-}
-// Whoever came through "Everything else" goes back there, until a ride or the
-// first page.
-let door='home'
-export function wayBack(name:string,back:string){
- if(app.screen==='else')door='else'
- if(['home','else','riding'].includes(name))door='home'
- return back==='home'?door:back
-}
-on('else',()=>hub())
-onScreen('else',{open:hub,frame:(t,dt)=>screenOf('home')?.frame?.(t,dt)})
+// The picture is cut, not faded, and only when it is there: until then the old
+// one stands. A line without one stands in the barn.
+const seen=new Map<string,HTMLImageElement>()
+ui.addEventListener('laid',e=>{
+ const on=(e as CustomEvent<HTMLElement>).detail
+ if(app.screen!=='home'||!on.closest('.modes'))return
+ const ground=ui.querySelector<HTMLImageElement>('.home>.ground'),{pic,film:reel,fact}=on.dataset
+ document.getElementById('fact')!.textContent=fact??''
+ if(!ground)return
+ ground.dataset.want=pic??''
+ if(!pic){ground.hidden=true;film(reel);return}
+ let i=seen.get(pic);if(!i){i=new Image();i.src=`./venues/${pic}.webp`;seen.set(pic,i)}
+ void i.decode().then(()=>{if(ground.isConnected&&ground.dataset.want===pic){ground.src=i!.src;ground.style.setProperty('--hx',String(horseAt(pic)));ground.hidden=false;film()}},()=>{ground.hidden=true;film()})
+})
+new MutationObserver(()=>{if(!ui.querySelector('.modes'))film()}).observe(ui,{childList:true})

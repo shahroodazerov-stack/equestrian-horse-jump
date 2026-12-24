@@ -58,7 +58,7 @@ for(const [label,url] of Object.entries({prior:process.env.BEFORE,now:process.en
    await p.waitForFunction(()=>document.querySelector('#clock')?.textContent.startsWith('0:01'))
    assert.deepEqual(errors,[])
    const m=await p.evaluate(()=>window.measure),start=m.counts.at(-1).at
-   assert.equal(clock,'0:00.00')
+   assert.equal(clock,'0.00')
    assert.ok(m.ready>=m.pending&&m.pending>=m.hud&&m.hud>=start)
    const result={label,wait,clock,late:Math.round(start-requested-wait),build:m.hud-start,submit:m.pending-m.hud,display:m.ready-m.pending,total:m.ready-start,...m}
    console.log(JSON.stringify(result));report.push(result)

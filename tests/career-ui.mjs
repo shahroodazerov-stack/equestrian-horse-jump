@@ -134,7 +134,7 @@ try{
  await act('retire');await act('retired')
  assert.match(await title(),/Retired/)
  assert.ok((await p.locator('.talk p').first().innerText()).length>5,'Somebody says something about the round')
- await act('whole');const parts=p.locator('.report [data-act^=part]');if(await parts.count())await parts.last().click()
+ await act('whole');const table=p.locator('.report [data-act=view1]');if(await table.count())await table.click()
  assert.match(await p.locator('.classend .me').innerText(),/Ret\./)
  assert.match(await p.locator('#ui .primary').innerText(),/^On to |evening$/)
  await act('c-here')

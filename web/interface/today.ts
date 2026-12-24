@@ -1,35 +1,31 @@
 // The class of the day in words: one fact for each day, and the month on a
 // sheet of paper. Nothing here knows the page.
 import {stops} from '../../content/circuit'
-import {horses} from '../../content/horses'
 import {keyOf,oxers,today,widestAt,type Day,type Days} from '../../content/today'
-import {counted,say,tr} from '../../content/text'
+import {counted,tr} from '../../content/text'
 const jumps=(d:Day)=>d.course.g.filter(g=>g.k&&!g.alt)
 // What each horse is known for, with the name the player has given.
 const known:((name:string)=>string)[]=[
- n=>tr`on ${n}, who forgives one mistake`,
- n=>tr`on ${n}, who does not mind a rail`,
- n=>tr`on ${n}, who is hot and already going`,
- n=>tr`on ${n}, who wants to be asked for every stride`,
- n=>tr`on ${n}, who makes five strides out of six`,
- n=>tr`on ${n}, who would rather not see the water`
+ n=>tr`on ${n}, forgives a mistake`,
+ n=>tr`on ${n}, careless with rails`,
+ n=>tr`on ${n}, hot`,
+ n=>tr`on ${n}, lazy`,
+ n=>tr`on ${n}, long stride`,
+ n=>tr`on ${n}, spooky at water`
 ]
-// Small numbers are words in a sentence.
-const digits=[tr`no`,tr`one`,tr`two`,tr`three`,tr`four`,tr`five`,tr`six`,tr`seven`,tr`eight`,tr`nine`,tr`ten`,tr`eleven`,tr`twelve`]
-const few=(n:number,one:string,more=one+'s')=>counted(n,one,more,digits[n]??n)
 function combined(d:Day){
  const all=jumps(d),of=(part:number)=>all.filter(g=>g.part===part).length,trebles=of(3),doubles=of(2)-trebles
- const t=trebles===1?tr`a treble`:few(trebles,'treble'),two=doubles===1?tr`a double`:few(doubles,'double')
+ const t=counted(trebles,'treble'),two=counted(doubles,'double')
  return trebles&&doubles?tr`${t} and ${two}`:trebles?t:two
 }
-const wide=(d:Day)=>tr`${few(oxers(d.course).length,'oxer')}, the widest at fence ${widestAt(d.course)}`
+const wide=(d:Day)=>tr`${counted(oxers(d.course).length,'oxer')}, widest at ${widestAt(d.course)}`
 const wet=(d:Day)=>stops[d.site].sand?tr`in the rain, on wet sand`:tr`in the rain, on wet grass`
-const late=(d:Day)=>d.course.circuit!.floodlights?tr`under floodlights`:tr`in the evening light`
+const late=(d:Day)=>d.course.circuit!.floodlights?tr`under floodlights`:tr`in the evening`
 // The one thing the day asks, as the end of a sentence. Every number is counted
 // on the course itself.
 export function factOf(d:Day,horse:string):string{
  switch(d.ask){
-  case 'clock':return tr`${few(jumps(d).filter(g=>g.part<2).length,'fence')} against the clock`
+  case 'clock':return tr`${counted(jumps(d).filter(g=>g.part<2).length,'fence')} against the clock`
   case 'rain':return wet(d)
   case 'light':return late(d)
   case 'horse':return known[d.mount](horse)
@@ -40,15 +36,13 @@ export function factOf(d:Day,horse:string):string{
 // The same as a whole sentence, for the page of the day.
 export function taskOf(d:Day,horse:string):string{
  switch(d.ask){
-  case 'clock':return tr`Everybody rides ${horse} today, over ${few(jumps(d).filter(g=>g.part<2).length,'fence')} against the clock.`
-  case 'rain':case 'light':return tr`Everybody rides ${horse} today, ${d.ask==='rain'?wet(d):late(d)}.`
-  case 'horse':return tr`Everybody rides ${horse} today.`
-  case 'oxers':return tr`Everybody rides ${horse} today. On the course are ${wide(d)}.`
-  case 'lines':return tr`Everybody rides ${horse} today. On the course: ${combined(d)}.`
+  case 'clock':return tr`Everybody rides ${horse}. ${counted(jumps(d).filter(g=>g.part<2).length,'fence')} against the clock.`
+  case 'rain':case 'light':return tr`Everybody rides ${horse}, ${d.ask==='rain'?wet(d):late(d)}.`
+  case 'horse':return tr`Everybody rides ${horse}.`
+  case 'oxers':return tr`Everybody rides ${horse}. ${wide(d)}.`
+  case 'lines':return tr`Everybody rides ${horse}. ${combined(d)}.`
  }
 }
-// What a rider says who knows the horse.
-export const saidOf=(d:Day)=>say(horses[d.mount].says)
 export const placeOf=(d:Day)=>stops[d.site].city
 export const lineOf=(d:Day,horse:string)=>tr`${placeOf(d)}, ${factOf(d,horse)}`
 export const tomorrow=(d:Day,horse:string)=>tr`Tomorrow: ${placeOf(d)}, ${factOf(d,horse)}.`

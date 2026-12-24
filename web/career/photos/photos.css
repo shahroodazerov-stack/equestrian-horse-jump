@@ -10,7 +10,7 @@
 .prints .lot button:is(:hover,.here,:focus-visible)>b{text-decoration:underline;text-decoration-thickness:.14em;text-underline-offset:.22em}
 .print{display:block;position:relative;background:#fff;padding:3.2% 3.2% 5.4%;box-sizing:border-box}
 .print img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-.print i{position:absolute;right:3.4%;bottom:0;height:5.4cqw;line-height:5.4cqw;font:500 clamp(8px,2.7cqw,15px)/5.2cqw 'Archivo Variable',Arial,sans-serif;letter-spacing:.02em;color:#3a3d40;font-variant-numeric:tabular-nums;white-space:nowrap}
+.print i{position:absolute;right:3.4%;bottom:0;height:5.4cqw;line-height:5.4cqw;font:500 clamp(8px,2.7cqw,15px)/5.2cqw 'Archivo Variable',Arial,sans-serif;color:#54595f;font-variant-numeric:tabular-nums;white-space:nowrap}
 .prints .lot>*,.album figure,.album .strip button{container-type:inline-size}
 /* The pictures of one horse. The one that is open is large, and beside it stands what it is
    and all the others in the order of time. */

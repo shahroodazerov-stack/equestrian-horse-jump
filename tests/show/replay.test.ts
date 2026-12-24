@@ -64,11 +64,11 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
  // --- The words. They name what happened and nothing else.
  const say=d.say.map(q=>q.text).join(' ');texts.add(d.study.why+' '+d.kind+': '+say)
  assert.ok(d.head.includes('Fence '+d.label)&&!/undefined|NaN|Infinity|\{|−-/.test(d.head+say),say)
- assert.equal(/took the/.test(say),d.kind==='rail'||d.kind==='out'&&!!hoof?.down);assert.equal(/stayed up/.test(say),!!hoof?.touched&&!hoof.down)
- if(/too close|too far/.test(say))assert.ok(Math.abs(take!.off)>.1);if(/distance was right/.test(say))assert.ok(Math.abs(take!.off)<=.1)
- if(/The turn of/.test(say))assert.ok(Math.abs(e.jump!.turn)>60&&e.jump!.radius<13)
- if(/hind/.test(say))assert.ok(hoof!.limb%2===0);if(/back rail/.test(say))assert.ok(hoof!.plane===1&&g.l>.01)
- if(d.kind==='rail'||d.kind==='touch')assert.ok(say.length>30,'A reason: '+say)
+ assert.equal(/fell\./.test(say),d.kind==='rail'||d.kind==='out'&&!!hoof?.down);assert.equal(/stayed up/.test(say),!!hoof?.touched&&!hoof.down)
+ assert.equal(/too close|too far off/.test(say),!!take&&d.study.take!.call!=='right',say)
+ if(/after a turn of/.test(say))assert.ok(Math.abs(e.jump!.turn)>60&&e.jump!.radius<13)
+ if(/\bhind\b/.test(say))assert.ok(hoof!.limb%2===0);if(/back rail/.test(say))assert.ok(hoof!.plane===1&&g.l>.01)
+ if(d.kind==='rail'||d.kind==='touch'){assert.ok(d.say.length>1,'A reason: '+say);if(/Distance right/.test(say))assert.ok(Math.abs(take!.off)<=.1)}
  // --- The pace: soft everywhere, slowest at the hoof, and not endless.
  const m=pace(d);let was=speedAt(m,d.from)
  assert.equal(was,1)

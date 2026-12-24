@@ -14,15 +14,15 @@ const look=(at:{career:K.Career})=>{
  if(!final&&!p.big){assert.ok(!m,'a round that decides nothing');return}
  if(final&&lead)assert.ok(m,'nothing said before the last round')
  if(!m)return
- said++;const all=m.fact+' '+m.also;seen.set(m.fact.replace(/[\d.:]+\d/g,'#').replace(/^\w+ (is|are)/,'N $1'),all)
+ said++;const all=m.fact+' '+m.also;seen.set(m.fact.replace(/[\d.:]*\d/g,'#').replace(/^\w+ (is|are)/,'N $1'),all)
  if(lead?.what==='lead'&&lead.time!==undefined)assert.ok(m.fact.includes(watch(lead.time)),all)
- assert.equal(/wins? it/.test(m.fact),!!lead&&last,all);assert.equal(/last to go/.test(all),last,all)
- if(/clear so far|^\w+ (is|are) clear\. You/.test(m.fact)){
+ assert.equal(/wins/.test(m.fact),!!lead&&last,all);assert.equal(/Last to go/.test(all),last,all)
+ if(/clear so far|^\d+ clear\./.test(m.fact)){
   const wait=new Set(w.order.slice(w.at).map(q=>q.id)),n=w.table!.rows.filter(q=>!wait.has(q.id)&&!q.rounds[p.stage].out&&!q.rounds[p.stage].faults).length
-  assert.ok(n>0);if(n<4)assert.ok(m.fact.startsWith(['','One','Two','Three'][n]),`${n}: ${all}`)
+  assert.ok(n>0);if(n<4)assert.ok(m.fact.startsWith(n+' clear'),`${n}: ${all}`)
  }
  for(const t of [m.fact,m.also])assert.ok(!t||/[.]$/.test(t)&&!/[—!]|undefined|NaN/.test(t),t)
 }
 for(const [level,seed,seasons] of [['weak',3,1],['fair',4,1],['strong',8,2]] as const)play({seed,level,seasons,on:{gate:look}} as Parameters<typeof play>[0])
-assert.ok(said>20,'hardly ever said');for(const t of ['Clear and under # wins it.','Clear and under # takes the lead.'])assert.ok(seen.has(t),'never said: '+t+' of '+[...seen.keys()].join(' | '))
+assert.ok(said>20,'hardly ever said');for(const t of ['Clear under # wins.','Clear under # leads.'])assert.ok(seen.has(t),'never said: '+t+' of '+[...seen.keys()].join(' | '))
 console.log(`${rounds} rounds, ${said} of them decide something:\n`+[...seen.values()].join('\n'))

@@ -3,7 +3,7 @@
 // three kinds have ridden every course, and content/splits.json knows how often
 // each fence fell. Why is read off the course: its heights, its turns and the
 // metres between two fences. A course nobody has ridden goes by that alone.
-import {tr} from '../../content/text'
+import {counted,tr} from '../../content/text'
 import type {Course} from '../../content/courses'
 import {nameOf} from './account'
 import {known} from './splits'
@@ -30,24 +30,24 @@ export function deciders(c:Course,stride:number,most=3,falls=known(c)?.[1]??''):
   if(g.part>1)continue
   const say=(reason:Reason,weight:number,why:string)=>all.push({index:i,name:g.part?String(g.num):nameOf(c,i),reason,why,weight})
   const prev=c.g[i-1],parts=c.g.filter(q=>q.num===g.num&&q.k&&!q.alt)
-  if(g.k===2)say('water',1.25,tr`Open water, ${g.l.toFixed(2)} metres wide.`)
+  if(g.k===2)say('water',1.25,tr`Open water, ${g.l.toFixed(2)} m.`)
   if(parts.length>1){
    const gap=(k:number)=>max(1,Math.round((hypot(parts[k+1].p[0]-parts[k].p[0],parts[k+1].p[1]-parts[k].p[1])-parts[k].l-3.6)/stride)),n=gap(0)
-   say('double',1.2+.25*(parts.length-2),parts.length>2?tr`Three jumps in a row.`:n===1?tr`Two jumps with one stride between them.`:tr`Two jumps with ${n} strides between them.`)
+   say('double',1.2+.25*(parts.length-2),parts.length>2?tr`Treble, ${n} and ${counted(gap(1),'stride')}.`:tr`Double, ${counted(n,'stride')}.`)
   }
   if(i&&prev){
    const {straight,round}=comingTo(c,i,i-1)
-   if(round>70&&straight<17)say('turn',.75+(17-straight)/17*.7,tr`Only ${Math.round(straight)} metres straight after the turn.`)
+   if(round>70&&straight<17)say('turn',.75+(17-straight)/17*.7,tr`${Math.round(straight)} m straight after the turn.`)
    const d=hypot(g.p[0]-prev.p[0],g.p[1]-prev.p[1]),count=(d-prev.l-3.6)/stride,off=.5-abs(count-Math.floor(count)-.5)
-   if(prev.k&&round<25&&count>2&&count<9)say('distance',.6+off*1.5,off>.22?tr`${Math.round(d)} metres after the last one. ${Math.floor(count)} strides are long, ${Math.floor(count)+1} are short.`:tr`${Math.round(d)} metres after the last one. ${Math.round(count)} strides fit.`)
+   if(prev.k&&round<25&&count>2&&count<9)say('distance',.6+off*1.5,off>.22?tr`${Math.round(d)} m from the last, ${Math.floor(count)} long strides or ${Math.floor(count)+1} short.`:tr`${Math.round(d)} m from the last, ${counted(Math.round(count),'stride')}.`)
   }
-  if(g.h>=high-.005&&g.k!==2)say('height',.8,tr`${g.h.toFixed(2)} metres, the highest here.`)
-  if(g.l>=wide-.005&&g.l>1&&g.k!==2)say('wide',.7,tr`${g.l.toFixed(2)} metres wide, the widest here.`)
+  if(g.h>=high-.005&&g.k!==2)say('height',.8,tr`${g.h.toFixed(2)} m, the highest.`)
+  if(g.l>=wide-.005&&g.l>1&&g.k!==2)say('wide',.7,tr`${g.l.toFixed(2)} m wide, the widest.`)
  }
- const places=c.g.map((g,i)=>g.k&&!g.alt?i:-1).filter(i=>i>=0),counted=falls.length===places.length
+ const places=c.g.map((g,i)=>g.k&&!g.alt?i:-1).filter(i=>i>=0),tallied=falls.length===places.length
  // The parts of a combination are one fence for whoever rides at it.
- const often=(i:number)=>counted?places.reduce((n,k,j)=>c.g[k].num===c.g[i].num?n+parseInt(falls[j],36)/35:n,0):0
- if(counted)for(const {g,i} of jumps)if(g.part<2)all.push({index:i,name:g.part?String(g.num):nameOf(c,i),reason:'often',why:tr`It falls more often than most of them.`,weight:.35})
+ const often=(i:number)=>tallied?places.reduce((n,k,j)=>c.g[k].num===c.g[i].num?n+parseInt(falls[j],36)/35:n,0):0
+ if(tallied)for(const {g,i} of jumps)if(g.part<2)all.push({index:i,name:g.part?String(g.num):nameOf(c,i),reason:'often',why:tr`Falls more often than most.`,weight:.35})
  // One reason for each fence, and rather three different ones than three turns.
  const taken:Decider[]=[]
  while(taken.length<most){

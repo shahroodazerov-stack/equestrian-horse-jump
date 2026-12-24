@@ -37,7 +37,7 @@ try{
  assert.equal(await lit(),'tab active')
  await act('footing0')
  await act('enterGP')
- assert.match(await p.locator('h2').innerText(),/Attica Marathon/i)
+ assert.match(await p.locator('h2').innerText(),/Speed Derby/i)
  const plans=new Set()
  for(let i=0;i<4;i++){
   const stage=p.locator('[data-stage="'+i+'"]')

@@ -13,35 +13,35 @@ import {aidsOf,change,easeOf,presetAids,presetNames,presetOf,setAids,working,typ
 import {tr} from '../../content/text'
 import './aids-page.css'
 type Name=keyof Aids
-// What a switch does, what its values are called, and what you learn without it.
-const about=():Record<Name,{name:string,does:string,learn:string,values:string[]}>=>({
- line:{name:tr`Line`,does:tr`The horse keeps to the planned line. The reins stay yours whenever you use them.`,learn:tr`Off, you learn to see the turn before the fence.`,values:[tr`Off`,tr`On`]},
- eye:{name:tr`Eye`,does:tr`The horse makes his strides fit, so that you arrive at the right distance.`,learn:tr`Off, you learn to see the distance yourself, and to wait for it or ride for it.`,values:[tr`Off`,tr`Half`,tr`Full`]},
- takeOff:version()<realAids?{name:tr`Take-off`,does:tr`The horse jumps by himself when the spot is right.`,learn:tr`Off, you learn when to ask for the jump.`,values:[tr`Off`,tr`On`]}:
-  {name:tr`Leg`,does:tr`Your rider keeps the leg on by himself, in the beat of the canter.`,learn:tr`Off, you learn to feel the beat. A leg between two strides only makes him dull.`,values:[tr`Off`,tr`On`]},
- balance:version()<realAids?{name:tr`Balance`,does:tr`Someone else keeps the canter together in front of each fence.`,learn:tr`Off, you learn how much canter a fence needs.`,values:[tr`Off`,tr`On`]}:
-  {name:tr`Hands`,does:tr`Your rider takes and gives with both reins by himself. You ask for longer or shorter strides.`,learn:tr`Off, you learn to take him together, and to let go before he leans on you.`,values:[tr`Off`,tr`On`]},
- seat:{name:tr`Seat`,does:tr`Your rider goes with every jump, whatever the horse does.`,learn:tr`Off, you learn to stay with him over the fence.`,values:[tr`Off`,tr`On`]},
- marks:{name:tr`Distance marks`,does:tr`The number over the next fence, and a mark for each stride that is left before it.`,learn:tr`Off, you learn to count for yourself.`,values:[tr`Off`,tr`On the approach`,tr`All the way`]}
+// What a switch does and what its values are called.
+const about=():Record<Name,{name:string,does:string,values:string[]}>=>({
+ line:{name:tr`Line`,does:tr`The horse keeps to the line. Your reins still count.`,values:[tr`Off`,tr`On`]},
+ eye:{name:tr`Eye`,does:tr`The horse makes the strides fit the distance.`,values:[tr`Off`,tr`Half`,tr`Full`]},
+ takeOff:version()<realAids?{name:tr`Take-off`,does:tr`The horse takes off alone.`,values:[tr`Off`,tr`On`]}:
+  {name:tr`Leg`,does:tr`The rider gives the leg in each stride. Off: you do, once a stride.`,values:[tr`Off`,tr`On`]},
+ balance:version()<realAids?{name:tr`Balance`,does:tr`Half-halts before a fence are given for you.`,values:[tr`Off`,tr`On`]}:
+  {name:tr`Hands`,does:tr`The rider takes and gives with both reins. Off: you do.`,values:[tr`Off`,tr`On`]},
+ seat:{name:tr`Seat`,does:tr`The rider stays with the horse in the air. Off: you fold and give the reins.`,values:[tr`Off`,tr`On`]},
+ marks:{name:tr`Distance marks`,does:tr`Number over the next fence, and a mark for each stride to it.`,values:[tr`Off`,tr`On the approach`,tr`All the way`]}
 })
 const presetName=():Record<Preset,string>=>({guided:tr`Guided`,club:tr`Club`,expert:tr`Expert`})
 const presetNote=():Record<Preset,string>=>({
- guided:tr`He follows the line and jumps by himself. You set the pace.`,
- club:version()<realAids?tr`You steer and ask for each jump. The marks show how far it is.`:tr`You steer, and leg and both reins are yours. The marks show how far it is.`,
- expert:tr`You see what a rider sees, and nothing else.`
+ guided:tr`The horse follows the line and jumps. You set the pace.`,
+ club:version()<realAids?tr`You steer and ask for the jump. Marks show the distance.`:tr`You steer, and leg and reins are yours. Marks show the distance.`,
+ expert:tr`No marks, no plan.`
 })
 let from='settings'
 const version=()=>from==='pause'?app.run.version:newest(0)
 const valueOf=(a:Aids,k:Name)=>about()[k].values[Number(a[k])]
 const head=(a:Aids)=>{
  const own=presetOf(a),names=presetName()
- return `<div class="tabs" role="group" aria-label="${tr`All at once`}">${presetNames.map(p=>`<button class="tab${own===p?' active':''}" data-act="preset-${p}" aria-pressed="${own===p}">${names[p]}</button>`).join('')}${own?'':`<span class="tab active">${tr`Your own`}</span>`}</div><p class="presetnote">${own?presetNote()[own]:tr`Set switch by switch.`}</p>`
+ return `<div class="tabs" role="group" aria-label="${tr`All at once`}">${presetNames.map(p=>`<button class="tab${own===p?' active':''}" data-act="preset-${p}" aria-pressed="${own===p}">${names[p]}</button>`).join('')}${own?'':`<span class="tab active">${tr`Your own`}</span>`}</div><p class="presetnote">${own?presetNote()[own]:''}</p>`
 }
 export function aidsPage(){
  page('aids',from)
  const a=aidsOf(app.cfg),names=about()
  const rows=working(version()).map(k=>`<button class="opt" data-step="aid-${k}" data-aid="${k}" aria-label="${names[k].name}: ${valueOf(a,k)}"><span>${names[k].name}</span><i class="less"></i><output>${valueOf(a,k)}</output><i class="more"></i></button>`).join('')
- panel(tr`Assists`,'',`<div class="options aids"><div><div id="presets">${head(a)}</div>${rows}<p class="tiny fair">${tr`Assists make a ride easier, and a little less good than a good rider makes it. They change nothing about the other riders: how strong those are is a setting of its own.`}</p></div><aside id="aid" aria-live="polite"></aside></div>`,'',true,tr`Back`,'','aidspage')
+ panel(tr`Assists`,'',`<div class="options aids"><div><div id="presets">${head(a)}</div>${rows}</div><aside id="aid" aria-live="polite"></aside></div>`,'',true,tr`Back`,'','aidspage')
  const root=ui.querySelector<HTMLElement>('.aidspage')!
  // These lines are no settings of web/options.ts, so they answer for themselves.
  const line=(e:Event)=>(e.target as HTMLElement).closest<HTMLElement>('[data-aid]')
@@ -52,7 +52,7 @@ export function aidsPage(){
 }
 function explain(k:Name){
  const box=document.getElementById('aid'),q=about()[k]
- if(box&&box.dataset.of!==k){box.dataset.of=k;box.innerHTML=`<h3>${q.name}</h3><p>${q.does}</p><p class="learn">${q.learn}</p>`}
+ if(box&&box.dataset.of!==k){box.dataset.of=k;box.innerHTML=`<h3>${q.name}</h3><p>${q.does}</p>`}
 }
 function step(l:HTMLElement,by:number){
  const k=l.dataset.aid as Name,a=aidsOf(app.cfg),n=about()[k].values.length,v=(Number(a[k])+by+n)%n

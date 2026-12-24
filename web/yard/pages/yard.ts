@@ -16,7 +16,7 @@ import {career} from '../../app/pages/career'
 import {goHome} from '../../app/pages/home'
 import {stable} from '../../app/pages/stable'
 import {canDraw,discardDraw} from '../../app/preview'
-import {onScreen,screenOf} from '../../app/screens'
+import {onScreen} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {land} from '../../focus'
 import {firstView} from '../../present'
@@ -232,10 +232,10 @@ onScreen('yard',{open:openYard,frame(t,dt){
  discardDraw();made.draw();app.lastView=t;place();document.body.classList.toggle('yard-far',mode==='box'&&!made.near)
  if(software)app.pendingDraw=firstView(app.view.r)
 }})
-onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else if(from==='else')screenOf('else')!.open!();else goHome()}})
+onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else goHome()}})
 onScreen('yard-box',{open:back_})
 onScreen('yard-done',{open:finish})
-on('yard',()=>{from=['career','else'].includes(app.screen)?app.screen:'home';openYard()})
+on('yard',()=>{from=app.screen==='career'?'career':'home';openYard()})
 on('yard-do-*',(_,a)=>start(a.slice(8) as Hung))
 on('yard-slate',readSlate)
 // One press and it hangs. The button has done its work, the picture does the rest.

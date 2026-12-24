@@ -6,6 +6,10 @@ import {arrived,travel} from '../travel'
 import {low,quality} from './apply'
 import {boardLine} from './format'
 import {app} from './state'
+import {before} from '../interface/before'
+import {frame,raiseCrane,strike} from '../interface/before-scene'
+import {onScreen} from './screens'
+import {ui} from '../ui'
 export function finishPresentation(){
  app.presentation?.dispose()
  app.presentation=undefined
@@ -18,13 +22,27 @@ export function finishPresentation(){
 let settleBrief=0
 let pendingMenu:ReturnType<typeof firstView>|undefined
 export function cancelPreview(){
- clearTimeout(settleBrief)
+ clearTimeout(settleBrief);strike()
  pendingMenu?.dispose()
  pendingMenu=undefined
 }
-export function previewArena(){
+export function previewArena(list=false){
+ // The career has made its own page with the start list. The arena comes before it,
+ // and that page is one press away.
+ if(app.course.entry&&!list&&!ui.querySelector('.before'))before()
+ raiseArena()
+}
+// Which page stands over it is settled by now: a journey that ends later must not
+// put the page before the ride over the start list.
+function raiseArena(){
  // Start the journey while the player reads the briefing.
- if(!arrived(app.course)){void travel(app.course).then(()=>{if(app.screen==='brief')previewArena()},()=>{});return}
+ if(!arrived(app.course)){void travel(app.course).then(()=>{if(app.screen==='brief')raiseArena()},()=>{});return}
+ // With a graphics card the page becomes the arena as soon as it is built. The
+ // page with its still is on the screen first.
+ if(!app.view.software){
+  settleBrief=window.setTimeout(()=>requestAnimationFrame(()=>{if(app.screen==='brief'&&ui.querySelector('.before')&&!document.hidden)raiseCrane()}),ui.querySelector('.before.alive')?0:90)
+  return
+ }
  if(!app.view.software||app.view.backend!=='WebGL 2'||!low()||app.course.mode!==0)return
  if(app.primed?.course===app.course&&app.primed.horse===app.horse)return
  const active=()=>!document.hidden&&app.screen==='brief'&&low()
@@ -47,7 +65,7 @@ export function previewArena(){
    const pose=new Run(liveCore(app.course.mode),app.course,app.horse,app.cfg.help,app.round?.fatigue||0)
    quality()
    app.view.reset()
-   app.view.land.board('0:00.00','0',boardLine(),tr`NEXT   1`)
+   app.view.land.board('0.00','0',boardLine(),tr`NEXT   1`)
    if(app.cfg.cues&&pose.follow)app.view.land.guide?.(app.planned||pose.path,0)
    app.view.draw(pose.s,1/120,0,0,app.cfg.reduced,app.cfg.dist,app.cfg.fov)
    app.primed={course:app.course,horse:app.horse}
@@ -59,6 +77,7 @@ export function previewArena(){
   prepare()
  },1050)
 }
+onScreen('brief',{frame:(now,dt)=>{if(!app.view.software)frame(now,dt)}})
 export function discardDraw(){
  app.pendingDraw?.dispose()
  app.pendingDraw=undefined
