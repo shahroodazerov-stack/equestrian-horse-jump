@@ -6,7 +6,8 @@ import {coreAt} from '../../tools/career/saddle'
 import {play,type Level,type On} from '../../tools/career/play'
 import {classes,standings} from '../../web/contest'
 import {against,lastOf,reach,type Last} from '../../web/career/watch/last'
-import {busy,drop,prepare,ready,rest,seen,waiting} from '../../web/career/watch/watch'
+import {busy,drop,prepare,ready,rest,seen,splits,waiting} from '../../web/career/watch/watch'
+import {gatesOf} from '../../web/interface/splits'
 import {Strides,meant} from '../../web/career/watch/stretch'
 
 const nothing=()=>{}
@@ -44,10 +45,17 @@ assert.ok(rounds>5&&led>3,`${led} of ${rounds}`);assert.ok(passed>0&&passed<led,
 // The whole way of one of them: looked for before the start, held back after the round,
 // and gone once he has been seen.
 {
- const {before,after,q}=found.find(f=>against(f.after,f.q))!,was=JSON.stringify([before,after])
+ // One in which somebody has set a time, too: his fences are the marks of your clock.
+ const lead=(c:K.Career)=>{const t=K.ticket(c)!,y=c.state!;return K.chase(y,t.cls,y.visit!.live!,t.stage)}
+ const {before,after,q}=found.find(f=>lead(f.before))!,was=JSON.stringify([before,after])
  prepare(before,nothing,coreAt);assert.ok(busy())
  for(const end=Date.now()+90000;busy()&&Date.now()<end;)await new Promise(go=>setTimeout(go,50))
  assert.ok(!busy());assert.equal(waiting(before),undefined,'Nobody is held against a round that has not been ridden')
+ const first=lead(before)!,course=K.rideOf(before,K.ticket(before)!),posts=splits(course,{name:K.nameOf(before.state!,first.id),time:first.time})!,gates=gatesOf(course)
+ assert.deepEqual(posts.map(p=>p.gate),gates.map(g=>g.gate));assert.equal(posts.at(-1)!.at,first.time,'His clock ends on the sheet')
+ assert.ok(posts.every((p,i)=>p.at>(posts[i-1]?.at??0)&&Math.abs(p.section-(p.at-(posts[i-1]?.at??0)))<1e-9))
+ assert.equal(splits(course,{name:K.nameOf(before.state!,first.id),time:first.time+.01}),undefined,'Only for the round that was asked for')
+ assert.equal(ready(before)!.time,first.time)
  const open=waiting(after);assert.ok(open,'He is held back');assert.equal(open.r.id,q.id)
  const row=before.state!.visit!.live!.rows.find(r=>r.id===q.id)!
  assert.equal(open.found.ride.result.score,row.r[q.stage][0]);assert.deepEqual(open.mine,against(after,q))
