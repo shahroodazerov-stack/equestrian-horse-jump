@@ -101,6 +101,14 @@ def plaid(tex, a, b, n):
     t[..., :3] = np.clip(k, 0, 1.5) * (a * s[..., None] + b * (1 - s[..., None])); return t.astype('f4')
 
 
+# How the feet stand. Left and right: forwards, above the ground, outwards, toes out, heel up, knee out.
+FEET = dict(
+    easeL=((-.015, 0., .050, .20, 0., .10), (.085, .012, .175, .52, .10, .34)), easeR=((.085, .012, .175, .52, .10, .34), (-.015, 0., .050, .20, 0., .10)),
+    firm=((.0, 0., .085, .22, 0., .08), (.02, 0., .090, .26, 0., .08)), bow=((.0, 0., .110, .30, 0., .40), (.03, 0., .115, .34, 0., .40)),
+    low=((.02, 0., .150, .32, .06, .42), (.05, 0., .155, .34, .06, .42)), toes=((.0, .050, .105, .26, .42, .30), (.02, .050, .110, .28, .42, .30)),
+    mount=((.27, .46, .130, .20, .05, .30), (.02, .30, .115, .25, .50, .15)), over=((.33, .98, .30, .55, .35, .70), (.02, .47, .100, .20, .55, .10)))
+
+
 class Person:
     def __init__(self, lib, closet, spec):
         self.lib, self.closet, self.spec = lib, closet, spec
@@ -242,12 +250,14 @@ class Person:
             out[b] = about(R[b], q, q if p in (None, 'Root') else (out[p] @ np.append(q, 1))[:3])
         return out
 
-    def pose(self, seat=.44, lean=0., twist=0., yaw=0., nod=0., arms='lap', legs='sit', rng=None, feet=.37):
+    def pose(self, seat=.44, lean=0., twist=0., yaw=0., nod=0., arms='lap', legs='sit', rng=None, feet=.37, side=0., rise=0.):
         r = rng or np.random.default_rng(1); j = lambda s: (r.random() - .5) * 2 * s
         z, y = np.array([0, 0, 1.]), np.array([0, 1., 0]); rest = self.rest; R = {b: np.eye(3) for b in self.lib.bones}
         tilt = .10 if legs == 'sit' else 0
         for b, t, u in (('pelvis', tilt + lean * .35, 0), ('spine_01', tilt * .6 + lean * .65, .3), ('spine_02', lean * .9, .65), ('spine_03', lean, 1)):
             R[b] = axis(y, twist * u) @ axis(z, t)
+        if side:                                              # the hip gives way to one side and the shoulders to the other
+            for b, u in (('pelvis', 1.), ('spine_01', .45), ('spine_02', -.10), ('spine_03', -.45)): R[b] = axis(np.array([1., 0, 0]), side * u) @ R[b]
         for s in 'lr':
             R['clavicle_' + s] = R['spine_03']
         R['neck_01'] = axis(y, (twist + yaw) * .5) @ axis(z, lean * .55 + nod * .4); R['head'] = axis(y, twist + yaw) @ axis(z, nod)
@@ -273,6 +283,11 @@ class Person:
                 toe = rest['ball_' + s] - c; F = axis(y, np.arctan2(toe[2], toe[0]) - k * .12); R['foot_' + s] = R['ball_' + s] = (axis(z, -1.12) if k > 0 else np.eye(3)) @ F
             elif legs == 'stand':
                 q = axis(np.array([1., 0, 0]), k * (.075 + j(.03))) @ axis(z, j(.05)); R['thigh_' + s] = q; R['calf_' + s] = axis(np.array([1., 0, 0]), k * .05); toe = rest['ball_' + s] - c; R['foot_' + s] = R['ball_' + s] = axis(y, np.arctan2(toe[2], toe[0]) - k * (.20 + j(.12)))
+            elif legs in FEET:                                # where each foot stands: forwards, above the ground, outwards; toes out, heel up, knee out
+                fx, fy, fz, out_, heel, knee_ = FEET[legs][0 if k < 0 else 1]; la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); hip = at('pelvis', a); ank = np.array([fx, c[1] + fy - rise, k * fz]); knee = bend(hip, ank, la, lb, (hip + ank) / 2 + np.array([.6, 0, k * knee_]))
+                n = np.cross(knee - hip, ank - hip); q_ = np.linalg.norm(n); n = n / q_ * np.sign(n[2]) if q_ > 1e-6 else z
+                R['thigh_' + s] = frame(knee - hip, n) @ frame(b - a, z).T; R['calf_' + s] = frame(ank - knee, n) @ frame(c - b, z).T
+                toe = rest['ball_' + s] - c; R['foot_' + s] = R['ball_' + s] = axis(y, -k * out_) @ axis(z, -heel) @ axis(y, np.arctan2(toe[2], toe[0]))
             sh = at('clavicle_' + s, rest['upperarm_' + s]); a, b, c = rest['upperarm_' + s], rest['lowerarm_' + s], rest['hand_' + s]
             la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); S = sh[1]; pole = np.array([-.25, S - .45, k * getattr(self, 'elbows', .42)]); curl = 25; K = k
             kind = arms[0 if k < 0 else 1] if isinstance(arms, (tuple, list)) else arms
@@ -310,7 +325,7 @@ class Person:
             elif kind == 'talk':
                 w = np.array([.30, S - .30, k * .27]); F, O = np.array([.7, .45, k * .25]), np.array([-.3, .6, k * .8]); curl = 16
             elif kind == 'rail':
-                w = np.array([.40, self.floor + 1.12, k * .10]); F, O = np.array([.55, -.12, -k * .8]), np.array([0, 1, 0]); pole = np.array([.10, S - .5, k * .55]); curl = 30
+                w = np.array([.40, self.floor + 1.12 - rise, k * .10]); F, O = np.array([.55, -.12, -k * .8]), np.array([0, 1, 0]); pole = np.array([.10, S - .5, k * .55]); curl = 30
             elif kind == 'over':
                 w = sh + np.array([-.02, -.03, k * .40]); F, O = np.array([.35, -.25, k]), np.array([.2, 1, 0]); pole = sh + np.array([-.35, -.2, k * .3]); curl = 26
             elif kind == 'child':
@@ -323,6 +338,16 @@ class Person:
                 w = np.array([-.17, .04, k * .02]); F, O = np.array([-.1, -.6, -k]), np.array([-.2, 1, 0]); pole = sh + np.array([-.35, -.3, k * .35])
             elif kind == 'hip':
                 w = np.array([.02, .12, k * .22]); F, O = np.array([.7, -.45, -k * .55]), np.array([.2, .8, 0]); pole = sh + np.array([-.25, -.25, k * .6]); curl = 30
+            elif kind == 'sheet':                             # a folded page held over the lap
+                w = np.array([.300, S - .335, k * .075]); F, O = np.array([.62, .45, -k * .45]), np.array([.55, -.85, 0]); pole = np.array([.02, S - .55, k * .50]); curl = 34
+            elif kind == 'grip':                              # holds the end of the towel before the breast
+                w = np.array([.158, S - .185, k * .150]); F, O = np.array([.06, .62, -k * .80]), np.array([1, .10, k * .20]); pole = np.array([.02, S - .6, k * .42]); curl = 62
+            elif kind == 'rub':                               # the other hand works at the same end
+                w = np.array([.200, S - .245, -k * .020]); F, O = np.array([-.05, .30, -k]), np.array([.75, .7, 0]); pole = np.array([.05, S - .6, k * .46]); curl = 50
+            elif kind == 'knee':                              # bent a little, hands on the thighs
+                w = np.array([.235, -.055, k * .185]); F, O = np.array([.80, -.62, -k * .22]), np.array([.35, .5, -k * .5]); pole = sh + np.array([-.25, -.35, k * .45]); curl = 24
+            elif kind == 'hold':                              # hands on a rail, wide apart, arms nearly straight
+                w = np.array([.37, self.floor + 1.16 - rise, k * .235]); F, O = np.array([.75, .10, -k * .25]), np.array([0, 1, 0]); pole = np.array([.0, S - .55, k * .60]); curl = 52
             elif kind == 'rake':
                 w = np.array([.26 + .05 * k, .10 + .20 * k, .10]); F, O = np.array([.4, -.2, -k]), np.array([.2, 1, 0]); curl = 70
             elif kind == 'board':

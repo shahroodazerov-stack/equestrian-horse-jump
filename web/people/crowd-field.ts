@@ -4,12 +4,12 @@
 // from the fences and the track alone, so every course has them.
 import type {Course,Gate} from '../../content/courses'
 import {fordsOf} from '../../content/courses'
-import {inWater,waterAt} from '../../content/country'
 import {ropeOffset} from '../banks'
 import {heightOn} from '../wild-relief'
 import {rand} from '../mesh'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
+import {firm,type Solid} from './crowd-ground'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
 
 const {sin,cos,atan2,hypot,floor,min,max,abs,PI,sqrt}=Math
@@ -37,7 +37,7 @@ export function track(c:Course){
 const strollers=new Set([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),kids={rail:[19],seated:[8,9,26]},couples=[24,25,26,27,30]
 type Spot={x:number,v:number,yaw:number}
 
-export function fieldPeople(c:Course,others:readonly Person[]=[],low=false):Field{
+export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid?:Solid):Field{
  const people:Guest[]=[],things:Thing[]=[],near=track(c),dress=dressOf(c),cool=coolness(c),cells=new Map<string,{x:number,z:number,r:number,who:number}[]>(),cell=(x:number,z:number)=>floor(x/2)+','+floor(z/2)
  const claim=(x:number,z:number,r:number,who=-1)=>{const k=cell(x,z),l=cells.get(k);if(l)l.push({x,z,r,who});else cells.set(k,[{x,z,r,who}])}
  const about=(x:number,z:number,reach:number)=>{const out:{x:number,z:number,r:number,who:number}[]=[],n=Math.ceil(reach/2);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++)out.push(...cells.get(cell(x+2*a,z+2*b))??[]);return out}
@@ -45,9 +45,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false):Fiel
  // Tents of the officials (dressing.ts) and the tops of the banks keep their room.
  const ground=(x:number,v:number)=>heightOn(c,x,v)
  const free=(x:number,v:number,r=.3)=>{
-  if(near(x,v)<6.2||onTheLine(c,x,v)||inWater(c,x,v))return false
-  const y=ground(x,v);if(y<(waterAt(c,x,v)??-99)+.12)return false
-  if(abs(ground(x+.7,v)-ground(x-.7,v))>.62||abs(ground(x,v+.7)-ground(x,v-.7))>.62)return false
+  if(near(x,v)<6.2||onTheLine(c,x,v)||!firm(c,x,v)||solid?.(x,-v,r))return false
   return about(x,-v,2).every(o=>hypot(o.x-x,o.z+v)>o.r+r-.12)
  }
  const weigh=(kit:string[],may:(i:number)=>boolean)=>guestList(kit,c).map((w,i)=>may(i)&&!kit[i].match(/[GK]/)?w*(kit[i].includes('F')?0:1):0)
