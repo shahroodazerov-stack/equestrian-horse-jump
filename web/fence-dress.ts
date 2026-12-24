@@ -93,7 +93,7 @@ export function dressFences(root:T.Group,r:Relief,low:boolean){
     const k=new Kit();k.far=low;put(k,0,0,0,turn+side*spin+spin_,q);const y=r.height(X,-Z)-.015+up;for(let i=0;i<k.p.length;i+=3){p.push(k.p[i]+X,k.p[i+1]+y,k.p[i+2]+Z)}n.push(...k.n);m.push(...k.m);c4.push(...k.c)
    }}
    // Flowers at the foot of one flag, seldom of both, and never two alike: a single clump, or a short run of them.
-   const mine=(g.num*7+(g.part||0)*3)%5,run:[number,number,number][]=greatOf(c,g)||mine===4?[]:side>0===(mine%2>0)?Array.from({length:mine===0?3:mine<3?2:1},(_,i)=>[.42+i*(.75+.3*q()),.62-.25*i+.3*(q()-.5),(.92-.16*i)*(.85+.3*q())]):mine===1?[[.50,.45,.62]]:[]
+   const mine=(g.num*7+(g.part||0)*3)%5,run:[number,number,number][]=greatOf(c,g)||mine===4?[]:side>0===(mine%2>0)?Array.from({length:mine===0?3:mine<3?2:1},(_,i)=>[.42+i*(.75+.3*q()),.62-.25*i+.3*(q()-.5),(.92-.16*i)*(.85+.3*q())]):[]
    run.forEach(([out,z,s],i)=>{const [X,Z]=world(side*(edge+out),z);if(r.near(X,-Z)<g.w/2+.2||!dry(r,X,-Z,.4))return;const y=r.height(X,-Z);sow(root,`bed${(g.num+i)%3}` as Kind,hold.set(X,y+.01,Z),q()*6.28,new T.Vector3(s*(.74+.12*q()),s*(1.02+.2*q()),s*(.74+.12*q())),colours[(g.num+i+(side>0?1:0))%colours.length])})
    if(land==='jungle'&&q()<.6)for(const [a,b] of [[2.7+q(),-.9-q()],[3.9+1.4*q(),.2]].slice(0,q()<.5?1:2)){const [X,Z]=world(side*(edge+a),b);if(r.near(X,-Z)>g.w/2+1.2&&dry(r,X,-Z,.4))sow(root,'cane',hold.set(X,r.height(X,-Z)-.05,Z),q()*6.28,.8+.3*q(),['white','white'])}
   }

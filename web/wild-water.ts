@@ -181,7 +181,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      vec2 z=q+live_.zw*.05;float net_=texture2D(laceMap,z*.93+clock*.006).r*.55+texture2D(laceMap,z*2.6-clock*.009).r*.45,fine_=texture2D(laceMap,z*7.3).r,f_=max(1.-exp(-2.6*live_.y),.80*mark_.a);
      float white_=smoothstep(.66-.52*f_,.98-.56*f_,net_*.9+.42*(fine_-.35)+.10*f_);foam=max(foam,.90*white_*smoothstep(.02,.14,f_));
      // Bubbles that went under show as a pale cloud below the surface.
-     float pale=.26*smoothstep(.04,.75,f_)*(1.-foam);col=mix(col,white*vec3(.40,.43,.42),pale);cover=mix(cover,1.,pale*.8);}
+     float pale=.11*smoothstep(.04,.75,f_)*(1.-foam);col=mix(col,white*vec3(.36,.34,.28),pale);cover=mix(cover,1.,pale*.8);}
     foam=clamp(foam,0.,1.);{float lit_=clamp(.72+.75*dot(normalize(vec3(-live_.z*1.6-wake.x*.5,1.,-live_.w*1.6-wake.y*.5)),sun)-.30*sun.y,.45,1.35)*(.62+.38*texture2D(laceMap,q*5.1).r);white*=mix(1.,lit_,liveIn(q));}
     col=mix(col,white,foam);cover=mix(cover,1.,foam*.94);
     float edge=smoothstep(-.004,.03,depth);col*=edge;cover*=edge;
