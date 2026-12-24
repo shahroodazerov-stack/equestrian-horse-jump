@@ -25,7 +25,7 @@ export type Fall={
 // How dense a streak is, how dense a sheet, and how long the shutter of a camera
 // in poor light stays open. At sixty pictures a second a streak then nearly
 // reaches the next one, and the rain flows without looking like scratches. A picture can try others: scene.userData.fall.taste.
-const taste=[.40,.24,1/54]
+const taste=[.25,.18,1/54]
 // Boxes of drops that go along with the lens. Metres across, drops, and drops on Performance.
 const boxes=[[5,2600,800],[13,8000,2400],[30,8000,1200]],sheets=52,sheetBox=120
 

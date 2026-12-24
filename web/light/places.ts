@@ -112,7 +112,7 @@ export function eveningSpot(site:number):Spot|undefined{
 const plain:Spot[]=[]
 // Three evenings go on until the sun is low, and these are the orange ones.
 export const evenings:Record<string,Spot>={
- rome:{plate:37,sun:[-12,16],rig:s(4.8,[1.28,.97,.64],.90,1.70,.0005),clouds:false,row:'late',lamps:true},
+ rome:{plate:37,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true}
 }
@@ -120,8 +120,8 @@ export const evenings:Record<string,Spot>={
 // quarter of the ring in the dark.
 export const lampAxis=(side:number,end:number)=>V(31*side,40,32*end)
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
-// shows white rails as white shows the sky black. Athens keeps the older light.
-export const nights:Record<string,Spot>=Object.fromEntries(['wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.012,haze:.0003,disc:false,polar:0},row:'lamps'} satisfies Spot]))
+// shows white rails as white shows the sky black.
+export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps'} satisfies Spot]))
 // The landscapes. Their sun is a point of the compass: 0 lies up the river map,
 // 90 to the right of it.
 type Land=Spot&{sun:[number,number],rig:Partial<Rig>&{haze:number}}

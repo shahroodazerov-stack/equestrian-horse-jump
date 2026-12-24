@@ -15,6 +15,9 @@ import {conditionsOf} from './conditions'
 import {lampAxis,spotFor} from './places'
 
 houseLights()
+// The shadow maps of the lamps begin below the roofs, or the stand would lay a dark
+// patch round the horse that ends where the map ends.
+export const lampNear=47
 const lamp=(l:T.DirectionalLight,colour:[number,number,number],strength:number)=>{l.color.setRGB(...colour);l.intensity=strength}
 const lights=(sc:T.Scene)=>sc.children.filter((o):o is T.DirectionalLight=>o instanceof T.DirectionalLight)
 // Called when the old lamps of a night are up. Returns the air of the place.
@@ -54,7 +57,7 @@ export function nightfall(sc:T.Scene,c:Course,key:T.DirectionalLight,rim:T.Direc
    if(!l.target.parent)sc.add(l.target)
    l.position.copy(lampAxis(side,end))
    if(!rich)continue
-   l.castShadow=true;l.shadow.mapSize.setScalar(1536);Object.assign(l.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:110});l.shadow.normalBias=.012;l.shadow.bias=-.00019;l.shadow.radius=2.4
+   l.castShadow=true;l.shadow.mapSize.setScalar(1536);Object.assign(l.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:lampNear,far:110});l.shadow.normalBias=.012;l.shadow.bias=-.00019;l.shadow.radius=2.4
    moving.push(followSun(l,31,lampAxis(side,end)))
   }
   sc.userData.lampShadows=moving

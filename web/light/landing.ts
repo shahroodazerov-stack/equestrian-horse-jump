@@ -69,7 +69,7 @@ const vertexShader=`
    float s=mix(.011,.040,size)*(.45+.75*sqrt(a))*(kind>.5?.62:1.),px=projectionMatrix[1][1]*.5*frame.y/far,soft=min(abs(lens.y*(1./lens.x-1./far)),lens.z)/px,w=sqrt(s*s+soft*soft+.5/(px*px));
    q.xy+=vec2(position.x*w+(position.y-.12)*w*(luck.y-.5)*1.3,(position.y-.12)*w*mix(1.5,2.5,luck.x));
    gl_Position=projectionMatrix*q;gl_Position.z=0.;
-   on=vec3(position.xy,a);tell=vec4(rim*(1.-a)*(1.-a)*min(1.,1.5*s*s/(w*w)+.16)*mix(.42,.85,fract(luck.w*57.)),smoothstep(2.5,7.,w*px),kind,luck.x+n*.13);
+   on=vec3(position.xy,a);tell=vec4(rim*(1.-a)*(1.-a)*min(1.,1.5*s*s/(w*w)+.16)*mix(.24,.52,fract(luck.w*57.)),smoothstep(2.5,7.,w*px),kind,luck.x+n*.13);
   }else{
    vec2 mid=cameraPosition.xz+ahead*${mistSpan}.*.46,inside=mod(luck.xy*${mistSpan}.+blow.xy*.8-mid+${mistSpan}.*.5,${mistSpan}.),p=mid-${mistSpan}.*.5+inside,e=min(inside,${mistSpan}.-inside);
    float y=land(p,base+.7,base+reach.y);if(y<-1e5)return;
@@ -77,7 +77,7 @@ const vertexShader=`
    float wide=mix(1.,2.5,luck.z),high=mix(.35,.85,luck.w)*(1.+1.1*steam);
    q.x+=position.x*wide;q=vec4(q.xyz+mat3(viewMatrix)*vec3(0.,(position.y-.03)*high,0.),1.);
    gl_Position=projectionMatrix*q;gl_Position.z=0.;
-   on=vec3(position.xy,0.);tell=vec4(smoothstep(0.,3.,min(e.x,e.y))*smoothstep(1.5,4.,far)*(smoothstep(.25,1.,rain)*.19+.045*steam),position.x*wide*1.7+luck.x*50.-blow.z*.6,2.,luck.y*9.);
+   on=vec3(position.xy,0.);tell=vec4(smoothstep(0.,3.,min(e.x,e.y))*smoothstep(1.5,4.,far)*(smoothstep(.25,1.,rain)*.12+.045*steam),position.x*wide*1.7+luck.x*50.-blow.z*.6,2.,luck.y*9.);
   }
  }`
 const fragmentShader=`
