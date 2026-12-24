@@ -53,7 +53,7 @@ export function planPage(c:K.Career,m:Memory,p:Plan,open:Open,d:Draw):string{
  if(at){
   const s=showOf(c.season,at.show)!,t=K.trip(c,s,Math.max(1,at.h.length)),less=costText(c,price(c,p,drop(p,at.show))).slice(0,2),alt=free(c,p,at.week-1,at.week+1,at.show)
   side=`<img class="venue" alt="" src="./venues/${d.photo(s.place)}.webp"><h3>${places[s.place].city}</h3><p>${tr`Week ${at.week}, ${dates(at.week)}. ${level(s)}. ${at.h.map(names.horse).filter(Boolean).join(', ')}.`}</p>
-  ${truly(c,p,at).map((w,i)=>`<p class="${i?'':'says'}">${because(w,names,l)}</p>`).join('')}<p class="muted">${t.km<30?tr`At home.`:t.cost?tr`The journey costs ${money(t.cost)}.`:tr`The journey is paid for.`}</p>
+  ${truly(c,p,at).map((w,i)=>`<p class="${i?'':'says'}">${because(w,names,l)}</p>`).join('')}<p class="muted">${t.km<30?tr`At home.`:t.cost?tr`Getting there costs ${money(t.cost)}.`:tr`The way there is paid.`}</p>
   <div class="inline">${btn('c-show'+s.id,tr`Look at the show`,'secondary')}${btn('c-unplan'+s.id,tr`Leave it out`,'link')}</div>${less.length?`<p class="muted">${tr`Without it: ${less.join(' ')}`}</p>`:''}
   ${alt.length?`<span class="tag">${tr`Instead`}</span><ul class="steps insteads">${alt.slice(0,5).map(q=>option(c,q,costText(c,price(c,p,swap(c,p,at.show,q.id))),'c-swap'+q.id,tr`Swap`,d)).join('')}</ul>`:''}`
  }else if(open?.k==='gap'){

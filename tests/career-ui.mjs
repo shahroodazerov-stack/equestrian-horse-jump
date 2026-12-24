@@ -107,7 +107,7 @@ try{
  assert.ok(price.startsWith('€'))
  await act('c-tab0')
  // The week names the next show with its reason and what the way costs, and one press leads there.
- assert.match(await p.locator('.athome').innerText(),/Journey €/);assert.match(await p.locator('.primary').innerText(),new RegExp('^To '+named))
+ assert.match(await p.locator('.athome').innerText(),/Getting there €/);assert.match(await p.locator('.primary').innerText(),new RegExp('^To '+named))
  assert.ok((await p.locator('.nextshow~p').first().innerText()).length>10,'The next show has a reason')
  // The first show of the week that a new rider may enter.
  await act('c-all')

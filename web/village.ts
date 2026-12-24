@@ -11,6 +11,7 @@ import {glance} from './arena/glance'
 import {courted,forecourt} from './arena/forecourt'
 import {greenery} from './arena/forecourt-green'
 import {identity} from './arena/identity'
+import {came,lorries,type Parked} from './arena/lorries'
 import {laneOf} from './passage'
 import type {Place} from './estate'
 
@@ -220,32 +221,6 @@ function car(b:Bench,g:T.Group,x:number,y:number,z:number,yaw:number,paint:numbe
  box(o,0xd9d9d4,l+.01,.45,0,.02,.11,.46);box(o,0xd9d9d4,-l-.01,.62,0,.02,.11,.46)
 }
 const coats=[0xd8dadb,0x1d2226,0x5b6168,0x20364f,0x8d2723,0xe9e7e0,0x2f4a3b,0x7f8a92,0x3b3f45,0xa9a08d]
-// A six-horse lorry with its ramp down, hay nets and buckets beside it.
-function lorry(b:Bench,g:T.Group,x:number,y:number,z:number,yaw:number,paint:number,band:number,ramp:boolean){
- const o=group(g,x,y,z);o.rotation.y=yaw;o.updateWorldMatrix(true,false);const n=b.light.low?8:16
- box(o,0x2a2d30,-.2,.78,0,10.4,.3,2.1)
- body(o,[[-5.5,.95],[-5.5,3.72],[-5.3,3.86],[2.75,3.86],[2.75,.95]],()=>1.265,paint);body(o,[[2.75,2.55],[2.75,3.86],[3.3,3.84],[4.5,3.3],[4.72,2.95],[4.4,2.62]],()=>1.2,paint)
- body(o,[[2.85,.62],[2.85,2.62],[4.55,2.62],[4.78,1.75],[4.95,1.55],[5,.5]],()=>1.22,paint)
- const glass=box(o,0x1a2328,4.69,2.14,0,.05,.98,2.1);glass.rotation.z=.245;for(const s of [-1,1]){box(o,0x1a2328,3.95,2.12,s*1.222,.95,.78,.03);box(o,0x23282b,4.65,2.05,s*1.5,.1,.62,.24);box(o,0xf4f0df,5.0,.92,s*.86,.06,.22,.42);box(o,0xd98a2b,5.0,.92,s*1.12,.06,.16,.1)}
- box(o,0x2b3033,5.0,1.2,0,.05,.42,1.5);box(o,0x3b4145,5.0,.55,0,.12,.3,2.4)
- for(const s of [-1,1]){
-  // Sweeping bands in the owner's colours along the coachwork.
-  const p=[[-5.5,1.2],[-5.5,1.75],[-1,1.55],[2.75,2.45],[2.75,2.0],[-.6,1.2]],q=[[-5.5,1.86],[-5.5,1.98],[-1,1.72],[2.75,2.72],[2.75,2.56],[-1,1.62]]
-  for(const [l,c] of [[p,band],[q,0xc7a45a]] as const){const e=new T.ShapeGeometry(new T.Shape(l.map(([u,v])=>new T.Vector2(u,v)))),m=mesh(o,e,c,0,0,s*1.268);if(s<0){m.rotation.y=PI;e.scale(-1,1,1);e.index!.array.reverse()}}
-  for(let i=0;i<4;i++){box(o,0x1f282d,-4.7+i*1.5,3.15,s*1.27,.72,.46,.03);box(o,0xbfc3c3,-4.7+i*1.5,3.15,s*1.263,.82,.56,.02)}
-  box(o,0x50565a,-.4,.62,s*1.2,4.4,.5,.08);wheel(o,3.75,s*1.03,.5,.3,n);for(const u of [-3.6,-2.45])wheel(o,u,s*.95,.5,.5,n)
-  for(let i=0;i<6;i++)box(o,0xd98a2b,-5.2+i*1.5,1.0,s*1.275,.1,.05,.02)
- }
- box(o,0xc9cccb,1.6,2.0,1.275,.85,1.9,.03);box(o,0x596063,1.6,.72,1.5,.9,.06,.5);box(o,0x596063,1.6,.42,1.72,.9,.06,.4);b.cloth.sheet([[V(-1.4,3.5,1.28),V(2.4,3.5,1.28)],[V(-1.4,3.02,3.7),V(2.4,3.02,3.7)],[V(-1.4,2.82,3.72),V(2.4,2.82,3.72)]].map(q=>q.map(v=>v.applyMatrix4(o.matrixWorld))),band,.35)
- for(const u of [-1.3,2.3])rod(o,0xc9cccb,V(u,0,3.62),V(u,3.02,3.62),.025,.025,5);lantern(b,o,.5,2.9,2.4,.06,3.6)
- if(ramp){
-  const r=box(o,0x5b5146,-6.9,.52,0,3.0,.09,2.2);r.rotation.z=.36;for(let i=0;i<8;i++){const k=box(o,0x83735c,-5.75-i*.36,.96-i*.135,0,.06,.06,2.1);k.rotation.z=.36}
-  for(const s of [-1,1]){const k=box(o,paint,-6.6,1.35,s*1.18,2.3,1.35,.05);k.rotation.z=.36}
-  box(o,0x120f0d,-5.52,2.3,0,.04,2.5,2.2)
- }
- for(const [u,v] of [[.6,3.1],[1.3,3.25],[-.6,3.0]]){rod(o,0x3d3a36,V(u,.45,v),V(u,.47,v),.27,.27,8);for(const s of [-1,1])rod(o,0x9ba0a1,V(u-.22*s,0,v),V(u+.22*s,.45,v),.015,.015,4)}
- rod(o,[0x2f6fa8,0xb93a35,0x3d8a55][floor(b.r()*3)],V(-.9,0,1.75),V(-.9,.34,1.75),.15,.18,9);mesh(o,new T.SphereGeometry(.34,8,7),0x9c8a4d,-2.6,1.7,1.42).scale.set(.8,1.25,.6)
-}
 // Rows of canvas stables with half doors, most with someone looking out.
 function stables(b:Bench,s:Spot,w:number,deep:number){
  const root=group(b.g,s.x,s.y,s.z);root.rotation.y=s.yaw;root.updateWorldMatrix(true,true);const M=root.matrixWorld,P=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(M),n=round(w/3.3),bay=w/n,h=2.6,top=h+deep*.2,{fair,r,light}=b,paint=new T.Color(fair.cloth??0xf4f1e8)
@@ -450,13 +425,13 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   for(const x of [-16.6,16.6])for(const z of [-2.6,2.6])sow(o,'urn',V(x,0,z),r()*6,1.25,potted[floor(r()*potted.length)])
  }
  for(let k=0,n=fair.boxes??2;k<n;k++){const s=map.find(33,12,[E+30,W-30][k%2],S+44,120,{slope:2,hard:-.3});if(s)stables(b,s,30,8)}
- for(let k=0,left=fair.lorries??10;left>0&&k<4;k++){const s=map.find(38,17,[W-30,E+30,0,W-60][k],S+30,130,{hard:.8,slope:2.2,wood:3});if(!s)continue;const o=put(s);for(let i=0;i<5&&left>0;i++,left--){lorry(b,o,-15.2+i*7.4,0,(r()-.5)*1.2,-PI/2,[0xe9e8e3,0x22384f,0xd9d7cf,0x2b2f33,0x6d1f22,0xe9e8e3,0x234233][floor(r()*7)],[fair.trim,0xb59a5b,0x2f5f8a,0x9b2f2d][floor(r()*4)],r()<.6);if(r()<.7){const p=world(o,-15.2+i*7.4+3.4,0,-3-3*r());b.horses.push({x:p.x,y:p.y,z:p.z,yaw:r()*6.28,coat:r(),gait:'stand'});crowdAt(b,o,-15.2+i*7.4+2.3,0,-3.4,r()*6,cast.crew[i%2])}}}
+ for(let k=0,left=fair.lorries??10;left>0&&k<4;k++){const s=map.find(38,17,[W-30,E+30,0,W-60][k],S+30,130,{hard:.8,slope:2.2,wood:3});if(!s)continue;const o=put(s),parked:Parked[]=[],here:number=sc.userData.gateSite??0,yard=[...came(here),['wooden',0x6d2a24,0xe5d6ae],['van',0xd8d6cd,0x34566a]] as const;for(let i=0;i<5&&left>0;i++,left--){const [make,paint,band]=yard[(i+k*2)%yard.length];parked.push({make,x:-15.2+i*7.4,z:(r()-.5)*1.6,yaw:-PI/2+(r()-.5)*.14,paint:i>=yard.length?[0xe4e2da,0x55636b,0xb9b3a2][(i+k)%3]:paint,band,open:r()<.6});if(r()<.7){const p=world(o,-15.2+i*7.4+3.4,0,-3-3*r());b.horses.push({x:p.x,y:p.y,z:p.z,yaw:r()*6.28,coat:r(),gait:'stand'});crowdAt(b,o,-15.2+i*7.4+2.3,0,-3.4,r()*6,cast.crew[i%2])}}const park=group(g);park.name='Forecourt';o.updateWorldMatrix(true,false);g.updateWorldMatrix(true,false);park.applyMatrix4(g.matrixWorld.clone().invert().multiply(o.matrixWorld));lorries(park,here,low,parked,false)}
  for(let k=0,left=fair.cars??60;left>0&&k<6;k++){const s=map.find(32,17,[W-50,E+50,E+50,W-50,0,0][k],[S+20,S+20,F-20,F-20,F-60,S+90][k],110,{hard:1,slope:2.4,wood:2,margin:1});if(!s)continue;const o=put(s);for(const z of [-5.6,5.6])for(let i=0;i<11&&left>0;i++,left--)if(r()<.88)car(b,o,-14.2+i*2.84+(r()-.5)*.2,0,z+(r()-.5)*.5,(z<0?PI/2:-PI/2)+(r()-.5)*.05,coats[floor(r()*coats.length)],r()<.45)}
  // The houses and tents behind the gate, with all this village can lend them.
  const site:number|undefined=sc.userData.gateSite,entry:number=sc.userData.gateAt??0,court=site===undefined?undefined:forecourt(g,site,entry,{r,low,
   person:(x,y,z,yaw,who)=>crowdAt(b,g,x,y,z,yaw,who),table:(x,z,y)=>table(b,g,x,z,y),parasol:(x,z,y,paint,R)=>parasol(b,g,x,z,y,paint,R),
   festoon:(a,c,sag,gap)=>festoon(b,g,a,c,sag,gap),lantern:(x,y,z,size,pool)=>lantern(b,g,x,y,z,size,pool),
-  lorry:(x,z,yaw,paint,band,ramp)=>lorry(b,g,x,0,z,yaw,paint,band,ramp),loose:(x,z,w,deep)=>stables(b,{x,y:0,z,yaw:0,drop:0,w,deep},w,deep),
+  horse:(x,y,z,yaw)=>{b.horses.push({x,y,z,yaw,coat:b.r(),gait:'stand'})},loose:(x,z,w,deep)=>stables(b,{x,y:0,z,yaw:0,drop:0,w,deep},w,deep),
   cloth:(rows,paint,lit)=>b.cloth.sheet(rows,paint,lit),flag:(x,y,z,w,h,paint)=>{b.flags.push([x,y,z,w,h,paint])}})
  const green=court&&greenery(g,site??0,entry,low,b.trees)
  for(const [i,o] of (fair.open??[]).entries())if(o)hedges.push(...ringside(b,ground,i,entry,i===2?court:undefined));else if(i!==2)kerb(b,i)

@@ -10,16 +10,16 @@ export const bigday:Texts={
   {lines:['They all talk about {n}. I think the rails will come at {prev}.']},
   {lines:['{Count} fences. {N} is hard, the rest you have jumped before.']}],
  lastone:[
-  {lines:['The other three have been in. Do you want the scores?'],answers:[
+  {lines:['The other three have been in. I’ve got the scores here if you want them.'],answers:[
    {say:'Yes.',reply:['{A} {fa}, {b} {fb}, {c} {fc}. Have less than {most} and {worst1} drops out.']},
    {say:'No, after the round.',reply:['Okay. Shorten your left rein.']}]},
-  {lines:['The other three are done. Do you want to know?'],answers:[
+  {lines:['The other three are done. I can tell you, or you ride first.'],answers:[
    {say:'Yes.',reply:['All three clear. If you have a rail it does not count.']},
    {say:'Tell me afterwards.',reply:['Okay. Go in.']}]},
-  {lines:['You are the last one for the team. Do you want the scores?'],answers:[
+  {lines:['You are the last one for the team. The scores are up on the board behind you.'],answers:[
    {say:'Yes.',reply:['{A} {fa}, {b} {fb}, {c} {fc}. The best three count.']},
    {say:'No.',reply:['Fine. Heels down.']}]},
-  {lines:['Something happened to the team. Do you want to know before you go in?'],answers:[
+  {lines:['Something happened to the team. I can tell you now or when you come out.'],answers:[
    {say:'Yes.',reply:['{Worst} is out, so your score counts whatever it is.']},
    {say:'No.',reply:['Then ride a normal round.']}]}],
  firstone:[

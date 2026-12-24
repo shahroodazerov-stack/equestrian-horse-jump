@@ -26,7 +26,8 @@ import {blank,type Fact,type FenceKind,type Memory,type Result,type Round} from 
 import * as N from '../../web/career/notice'
 import {desk,join} from '../../web/career/desk'
 import * as P from '../../web/career/plan'
-import {drilled,type Session,type Trained} from '../../web/career/training'
+import {drilled,type Drill,type Session,type Trained} from '../../web/career/training'
+import {askedOf,skillOf,tries} from '../../content/exercises'
 import type {Due,Plan} from '../../web/career/plan'
 import type {Sudden,When} from '../../web/career/sudden'
 import {chapterAt} from '../../content/season-shape'
@@ -134,6 +135,26 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,body:Body,habit:Habit,m
 }
 
 const cap=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n))
+// The exercises at home want the hand and the leg, which a round of dice has not got. So
+// each of the five tries is right as often as for the scripted riders of the simulation:
+// npx tsx tools/riding/exercises.ts n=10 who=beginner,good,near tall=130
+const nicely:Record<Level,Record<Drill,number>>={
+ weak:{oxer:.82,double:.8,late:.46,water:.78,turn:.95,calm:.9,line:.95,distance:.8},
+ fair:{oxer:.96,double:.56,late:.8,water:.72,turn:.86,calm:.64,line:.84,distance:.7},
+ strong:{oxer:1,double:.82,late:.92,water:.98,turn:1,calm:.72,line:1,distance:.92}}
+export function atHome(c:Course,right:(k:Drill)=>boolean):RideEvent[]{
+ const k=skillOf(c)!,out:RideEvent[]=[];let tick=120
+ for(let side=1;side<=tries;side++){
+  const good=right(k),want=askedOf(c,side)
+  for(const [index,g] of c.g.entries()){
+   if(!g.k||g.num!==side)continue
+   tick+=240;out.push({type:Happens.TakeOff,index,tick,approach:[8,1,1,good?0:.9,0,0]} as unknown as RideEvent)
+   if(!good&&(k==='oxer'||k==='water'))out.push({type:k==='water'?Happens.Water:Happens.Rail,index,tick:tick+40,value:4} as unknown as RideEvent)
+   out.push({type:Happens.Jumped,index,tick:tick+80,value:1,jump:{call:'right',saved:false,fold:good?0:.9,mouth:0,...(want?{strides:want+(good?1:2)}:{})}} as unknown as RideEvent)
+  }
+ }
+ return out
+}
 export function play(o:Options){
  const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,...(o.field===undefined?{}:{level:o.field}),seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
  const habit=(id:number)=>{let h=habits.get(id);if(!h)habits.set(id,h=habitOf(o.seed,id));return h}
@@ -158,7 +179,6 @@ export function play(o:Options){
  const own=dice('home',o.seed,o.level),yard={kind:'clock',tall:110} as Class
  // A rail that rattles and stays is not in rideOne, because no class counts it. About two
  // for one that falls, as with the riders of tools/career/drills.ts.
- const touched=(e:RideEvent[])=>[...e,...e.filter(q=>q.type===Happens.Cleared&&own()<skills[o.level].rail*2.4).map(q=>({...q,type:Happens.Rattle}))]
  // So have the answers to what nobody saw coming.
  const lot=dice('sudden',o.seed,o.level),say=(when:When,s:Show)=>{const q=d.sudden(when);if(!q)return;const i=Math.floor(lot()*q.choices.length),{text,facts}=d.decide(q.id,i);on.sudden?.(at(s),q,i,text,facts)}
  let last=-9
@@ -217,11 +237,10 @@ export function play(o:Options){
     say('after',open);on.leave?.(at(open),open)
    }
   }
-  // A week at home is one ride, for the first horse that has a reason for it. Reached or
-  // not is decided by the same rider who rides the shows.
+  // A week at home is one ride, for the first horse that has a reason for it.
   if(!y.visit&&o.trains!==false)for(const h of y.horses){
    const s=d.session(h.id);if(!s)continue
-   const out=d.trained(h.id,s.id,touched(rideOne(s.course,yard,0,h,K.bodyOf(y,h),habit(h.id),skills[o.level],s.fatigue,own).events))!;on.trained?.(at(),s,out);break
+   const out=d.trained(h.id,s.id,atHome(s.course,q=>own()<nicely[o.level][q]))!;on.trained?.(at(),s,out);break
   }
   for(const h of y.horses)h.plan=h.fresh<72?0:h.fit<80?1:2
   // --- The week ends ----------------------------------------------------------

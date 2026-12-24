@@ -59,6 +59,10 @@ function hold(wet:number,rain:number,seconds:number){
  const level=kept(rain)
  return wet<level?level+(wet-level)*fall(seconds*(rain/soaking+1/drying)):max(level,wet*fall(seconds/drying))
 }
+// The three days of a show under the glass roof of Paris: a grey Friday, Saturday
+// evening under the lamps, and a sunny Sunday, which needs no record. `day` counts
+// from Wednesday as in web/contest.ts.
+export const underGlass=(day:number):Conditions|undefined=>day===2?{...dry,hour:12,cloud:.85}:day===3?{...dry,hour:20}:undefined
 // How far a change of the weather has got, 0 to 1.
 export const turnedAt=(w:Conditions,seconds:number)=>{const k=w.change;return !k||seconds<=k.from?0:seconds>=k.to?1:ease((seconds-k.from)/(k.to-k.from))}
 // While the rain changes, the ground feels it in this many steps of steady rain.
