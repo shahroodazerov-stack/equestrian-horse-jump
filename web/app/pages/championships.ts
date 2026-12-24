@@ -25,7 +25,7 @@ export function selectProgram(){
 }
 export function standings(q:Session){
  const ranked=order(q),p=ranked.find(a=>a.player)!,place=placeOf(q,ranked,p)
- return `<div><span class="tag">${tr`Individual · ${p.out?tr`Not advancing`:tr`${place} of ${ranked.filter(a=>!a.out).length}`}`}</span><p>${say(q.reason)}</p>${p.results.length?'<div class="stages">'+p.results.map((value,i)=>'<div><span class="tiny">'+stagesOf(q)[i].name+'</span><strong>'+(value.status===1?value.score.toFixed(2)+(q.id==='dress'?'%':''):endings[value.status])+'</strong></div>').join('')+'</div>':''}${table([tr`Place`,tr`Rider`,tr`Team`,tr`Total`],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'':placeOf(q,ranked,a)}</td><td>${teamFlag(a.team)}${rider(a.name)}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),tr`Individual standings`)}${(q.teams.length?`<span class="tag">${tr`Teams · ${q.id==='event'&&q.stage>=3||q.ended?'Final':tr`Provisional`}`}</span><p>${tr`Three counting scores per nation. Your team’s omitted scores are from ${q.teams.find(t=>t.team===p.team)?.drop.join(', ')||tr`no riders`}.`}</p>${table([tr`Place`,tr`Team`,tr`Total`,tr`Counting riders`],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'—':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${teamFlag(t.team)}${t.team}</td><td>${t.total>=99999?tr`Incomplete`:t.total.toFixed(2)}</td><td>${t.names.join(' · ')}</td></tr>`),tr`Team standings`)}`:'')}</div>`
+ return `<div><p>${p.out?tr`Not advancing`:tr`${ordinal(place)} of ${ranked.filter(a=>!a.out).length}`}${q.reason&&q.reason!=='Championship complete'?`. ${say(q.reason)}.`:''}</p>${p.results.length?'<div class="stages">'+p.results.map((value,i)=>'<div><span class="tiny">'+stagesOf(q)[i].name+'</span><strong>'+(value.status===1?value.score.toFixed(2)+(q.id==='dress'?'%':''):endings[value.status])+'</strong></div>').join('')+'</div>':''}${table([tr`Place`,tr`Rider`,tr`Team`,tr`Total`],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'':placeOf(q,ranked,a)}</td><td>${teamFlag(a.team)}${rider(a.name)}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),tr`Individual standings`)}${(q.teams.length?`<p><b>${q.id==='event'&&q.stage>=3||q.ended?tr`Teams`:tr`Teams, provisional`}</b> ${tr`Three counting scores per nation. Your team’s omitted scores are from ${q.teams.find(t=>t.team===p.team)?.drop.join(', ')||tr`no riders`}.`}</p>${table([tr`Place`,tr`Team`,tr`Total`,tr`Counting riders`],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${teamFlag(t.team)}${t.team}</td><td>${t.total>=99999?tr`Incomplete`:t.total.toFixed(2)}</td><td>${t.names.join(', ')}</td></tr>`),tr`Team standings`)}`:'')}</div>`
 }
 const legendOf=(act:string,name:string)=>`<div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${act}"><i>${legend.back}</i>${name}</button></div>`
 export function drawList(){
@@ -36,7 +36,10 @@ export function drawList(){
  <div class="full">${table(['',tr`Rider`,tr`Team`,tr`No.`,...(scores?[tr`Total`]:[])],riders.map((r,i)=>`<tr class="${r.player?'me':''}"><td>${i+1}</td><td>${teamFlag(r.team)}${rider(r.name)}</td><td>${r.team}</td><td>${r.bib}</td>${scores?`<td>${r.total.toFixed(2)}</td>`:''}</tr>`),tr`Starting order`)}</div></div>
  <footer class="bar"><div class="actions">${btn('start',tr`Ride`,'primary')}${btn('withdraw',tr`Withdraw`)}</div>${legendOf('back',tr`Back`)}</footer></div>`
  announce(tr`Start list`)
- // Your own line in the middle of the list, not nine riders you don't look for.
+ toMine()
+}
+// Your own line in the middle of the list, not nine riders you don't look for.
+function toMine(){
  const list=ui.querySelector<HTMLElement>('.full'),me=list?.querySelector<HTMLElement>('.me')
  if(list&&me)list.scrollTop+=me.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight*.45
 }
@@ -52,6 +55,7 @@ export function classification(){
  ui.innerHTML=`<div class="cover stage panel after ${place&&place<Infinity?'rank':'word'} final arrive">${groundOf(stands[programs.indexOf(program)]??'0',.7)}<div class="body"><p class="where">${say(program.name)}</p>${whole?`<div class="top"><h1 class="large">${tr`Standings`}</h1></div><div class="full">${standings(q)}</div>`:`<div class="top"><h1 class="large">${big}${small?`<sup>${small}</sup>`:''}${place<4&&place>0?ribbon(place):''}</h1><div class="sum">${me.out?'':`<strong>${mark(me.total)}</strong>`}<span>${done?tr`After ${counted(me.results.length,'round')}`:say(q.reason)}</span></div></div>
  ${stages?`<dl class="numbers">${stages}</dl>`:''}${five(at).replace('class="five"','class="five sums placed"')}`}</div>
  <footer class="bar"><div class="actions">${done?btn('salute',tr`Closing salute`,'primary'):btn('comp',tr`Championships`,'primary')}${btn('all-lines',whole?tr`Result`:tr`All standings`)}${done?btn('comp',tr`Championships`):''}</div>${legendOf('home',tr`Main menu`)}</footer></div>`
+ if(whole)toMine()
  announce(say(program.name)+'. '+big+small)
 }
 // The final place: of the team in the team championship, else of the rider. An

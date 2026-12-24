@@ -34,6 +34,8 @@
 /* A choice of a few things: their names in one list at the left, in wide letters,
    and the picture goes with the line. */
 .lined.panel{--flap:42vw;flex-direction:column;justify-content:space-between;padding:4.6vh var(--edge) 4vh;overflow:hidden}
+/* The name of the page steps back where a chosen name stands in the list. */
+.lined.lined:has(>.lines) h1{font-size:2.6rem}
 .lines{flex:1;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.15rem;margin-left:-1rem;overflow:auto;scrollbar-width:none}
 .lines button{flex:none;display:flex;align-items:baseline;gap:1rem;padding:.5rem calc(1.1rem + var(--redge)) .52rem 1rem;font-size:1.6rem;font-weight:760;font-stretch:125%;letter-spacing:-.018em;line-height:1;text-align:left;text-transform:uppercase;white-space:nowrap;color:var(--white)}
 .lines button.here{color:var(--mark)}
@@ -46,6 +48,13 @@
 .told b{font-weight:680}
 .lined .bar{width:auto}
 @media (max-width:760px),(max-aspect-ratio:10/11){
+ .lined.panel,.tourpage.panel,.after.panel,.setup.panel{align-items:stretch}
+ /* The picture stands above, the choice below it. */
+ .lined.lined>header,.tourpage>header{flex:none;margin-top:30vh}
+ #ui[data-page] .lined.lined .ground{translate:none!important}
+ #ui[data-page] .lined.lined .ground[aria-hidden]{display:none}
+ .lined.lined:has(>.lines) h1{font-size:1.9rem;white-space:nowrap}
+ .lines{justify-content:flex-start}
  .tourpage:before{transform:none}
  .tourpage .towns button{font-size:1rem}
  .tourpage .towns [aria-pressed=true]{font-size:min(3.6rem,27rem/var(--len))}
@@ -54,7 +63,6 @@
  .events b{font-size:1rem}
  .at{font-size:1.1rem}
  .tourpage .bar .primary{min-width:0}
- .lines{justify-content:flex-end}
  .lines button{font-size:1.2rem}
  .lines [aria-pressed=true]{font-size:1.5rem}
  .told{flex-wrap:wrap;gap:.4rem 1.2rem;font-size:1.05rem;margin:.8rem 0}

@@ -36,7 +36,8 @@ export function classResult(r:{status:number,score:number,time:number}):Outcome{
  let me:Line={name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,you:true}
  if(!done)me.out=true
  const rows=rivals(),of=app.grandPrix&&!twoRounds(app.course)?app.grandPrix.course:app.course
- if(twoRounds(app.course)&&done&&!r.score){
+ // The only clear round has won the class, and there is no jump-off.
+ if(twoRounds(app.course)&&done&&!r.score&&rows.some(q=>!q.out&&!q.faults)){
   app.grandPrix={course:app.course,line:me}
   const first=rows.map(({off,...q})=>q)
   return {rows:[...first,me],place:0,waiting:true,class:app.course}

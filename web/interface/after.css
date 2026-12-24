@@ -1,6 +1,6 @@
 /* The page after a ride. No panel: the letters stand on the picture of the ring,
    left of the pair and along the lower edge. */
-.after{--flap:43vw;flex-direction:column;padding:5vh var(--edge) 4vh;pointer-events:none}
+.after{--flap:49vw;flex-direction:column;padding:5vh var(--edge) 4vh;pointer-events:none}
 .after>*{pointer-events:auto}
 .after>.body{flex:1;min-height:0;pointer-events:none}
 .after>.body>*{pointer-events:auto}
@@ -49,6 +49,7 @@
 .after .note{margin-top:.6rem;font-size:1.05rem;font-weight:520;font-stretch:86%;color:var(--soft);max-width:40rem}
 /* The whole table on the same stage, where somebody asks for it. */
 .listed>.body,.final:has(.full)>.body{display:flex;flex-direction:column}
+.after.final:has(.full) .large{font-size:4.6rem}
 .after .full{flex:1;min-height:0;margin:3vh 0 1.6rem -1.2rem;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-stretch:80%;font-size:1.2rem;font-weight:560;width:38.6rem;max-width:calc(100% + 1.2rem)}
 .after .full .scroll{max-height:none;overflow:visible;margin:0}
 .after .full table{width:100%}
@@ -88,11 +89,12 @@
 /* In the open the rank is smaller before the lines are. */
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .after{--flap:100vw;padding:3vh var(--edge) 2vh}
- .after>.body{display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden auto}
+ .after>.body{display:flex;flex-direction:column;align-self:stretch;align-items:stretch;justify-content:flex-end;overflow:hidden auto;width:auto}
  .after .top{gap:0 1.2rem;min-height:0}
  .after .large{font-size:2.6rem}
  .after.rank .large{font-size:6rem}
  .after.time .large{font-size:4rem}
+ .after.word .large{font-size:3.9rem}
  .after .sum strong{font-size:2rem}
  .after .sum>span,.after .paid{font-size:1.05rem}
  .after .paid{flex-wrap:wrap;gap:.4rem 1rem}
@@ -110,6 +112,10 @@
  .after .large{font-size:2.6rem}
  .after.rank .large{font-size:5.4rem}
  .after.time .large{font-size:4rem}
+ .after.word .large{font-size:4.6rem}
+ .after.word .sum{margin-top:.5rem;gap:0 1.2rem}
+ .after.word .sum strong{font-size:1.7rem}
+ .after.word .sum>span,.after.word .sum strong~span{font-size:1.15rem}
  .after .wonribbon{height:1.9rem}
  .after .sum{gap:.35rem}
  .after .sum strong{font-size:1.9rem}

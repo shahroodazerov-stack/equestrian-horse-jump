@@ -19,7 +19,9 @@
 .lined .was{margin-left:1rem;font-size:1.1rem;font-weight:600;font-stretch:80%;align-self:center}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .lined h1{font-size:2.3rem}
- .columns{flex-direction:column;overflow:auto;gap:.8rem;margin:1.4rem 0 .8rem}.columns .lines{overflow:visible}.columns .lines button{font-size:1.12rem;padding-block:.36rem}
+ .columns{flex-direction:column;overflow:auto;gap:.8rem;margin:.4rem 0 .8rem}.columns .lines{overflow:visible;margin-left:0}
+ .lined .columns .lines button{margin-left:-1rem}
+.columns .lines button{font-size:1.12rem;padding-block:.36rem}
  .told .numbers{gap:0 1.2rem}.told dd{font-size:1.3rem}.told p{font-size:1.05rem;margin-top:.5rem}
  .lined .told{margin-bottom:.6rem;min-height:0}
 }

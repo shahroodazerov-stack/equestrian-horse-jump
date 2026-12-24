@@ -7,7 +7,7 @@ import {coreOf,loadCore} from '../../riding-core'
 import {Run} from '../../run'
 import {cameras} from '../../scene'
 import {hash} from '../../sim'
-import {announce,btn,el,ui} from '../../ui'
+import {announce,btn,el,tabs,ui} from '../../ui'
 import {listPage} from '../../interface/leaf'
 import {Ride} from '../../vault'
 import {on} from '../actions'
@@ -19,10 +19,12 @@ import {onScreen} from '../screens'
 import {app,endings} from '../state'
 export function archive(){
  page('archive')
- const film:[string,string][]=[['demo0',tr`A clear round`],['demo1',tr`A rail down`],['compare',tr`Three approaches`],['recovery',tr`A refusal and a second try`],['riderclose',tr`The rider over a vertical`],['salutestudy',tr`Halt and salute`],['extension',tr`Into gallop`],['stance',tr`The last stride`],['push',tr`Pushing off`],['rise',tr`Fold and release`],['orion',tr`The wide line`]]
+ const film:[string,string][]=[['demo0',tr`A clear round`],['demo1',tr`A rail down`],['compare',tr`Three approaches`],['recovery',tr`A refusal and a second try`],['riderclose',tr`The rider over a vertical`],['salutestudy',tr`Halt and salute`],['extension',tr`Into gallop`],['stance',tr`Into the jump`],['push',tr`Pushing off`],['rise',tr`Fold and release`],['orion',tr`The wide line`]]
  const ride=(r:Ride,i:number)=>({act:'watch'+i,name:r.c.circuit?stops[r.c.circuit.site].city:titleOf(r.c),note:[r.c.circuit?titleOf(r.c):'',r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':`${+r.result.score.toFixed(2)} / ${timeOf(r.c,r.result.time)}`:say(endings[r.result.status])].filter(Boolean).join(', ')})
- listPage({title:tr`Replays`,groups:[['',app.disk.rides.map(ride)],[tr`Study`,film.map(([act,name])=>({act,name}))]]})
+ const mine=app.disk.rides.map(ride);if(!mine.length)part=1
+ listPage({title:tr`Replays`,tabs:mine.length?tabs([tr`Your rides`,tr`Studies`],part,'archived',true):'',groups:[['',part?film.map(([act,name])=>({act,name})):mine]]})
 }
+let part=0 // your own rides, or the studies
 export async function watchArchive(r:Ride){
  try{await loadCore(r.version)}catch{toast(tr`This old replay could not be loaded.`);return}
  if(app.screen==='archive')replay(r)
@@ -62,6 +64,7 @@ export function selectAttempt(i:number,tick:number){
 }
 // What the buttons do.
 on('archive',()=>archive())
+on('archived*',id=>{part=id;archive()})
 on('compare',()=>{
  fetch('./rounds.json').then(q=>q.json()).then(async(d:Ride[])=>{
   if(app.screen!=='archive')return

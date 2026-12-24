@@ -87,7 +87,7 @@
 body.hc .courseplan text{stroke:#fff}
 body.hc .report:after{background:#000}
 @media (max-width:760px),(max-aspect-ratio:10/11){
- .report .body{display:flex;flex-direction:column;overflow:auto;gap:.6rem}
+ .report .body{display:flex;flex-direction:column;align-self:stretch;align-items:stretch;width:auto;overflow:auto;gap:.6rem}
  .report .large{font-size:2.6rem}
  .report .line{order:3;flex:none;align-items:stretch}
  .ridden{flex:none;height:auto}
@@ -99,6 +99,9 @@ body.hc .report:after{background:#000}
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .report .body{grid-template-columns:minmax(0,18rem) minmax(0,1fr);gap:.2rem 1.6rem}
  .report .large{font-size:2.4rem}
+ .report .bar .actions{flex-wrap:nowrap;gap:0 .1rem}
+ .report .bar .primary{font-size:1.15rem;white-space:nowrap}
+ .report .bar .secondary{white-space:nowrap;padding-inline:.5rem}
  .report dl{margin-top:.5rem;font-size:1.02rem}
  .report dl div{padding:.16rem 0;grid-template-columns:5.4rem minmax(0,1fr)}
  .report .why{margin-top:.4rem;font-size:1rem}

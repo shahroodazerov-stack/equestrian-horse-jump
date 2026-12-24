@@ -20,7 +20,7 @@ export function meaning(q:{score:number,time:number,limit:number,standing?:Stand
   return !q.limit?'':d>0?tr`${d.toFixed(2)} s over the time allowed.`:tr`${(-d).toFixed(2)} s inside the time allowed.`
  }
  const cut=q.standing!.cut
- if(q.standing!.waiting){const others=rows.filter(r=>!r.you&&r.faults===0).length;if(n||cut&&others===rows.length-1)return tr`Into the jump-off.`;return others?tr`Into the jump-off with ${counted(others,'other')}.`:tr`Only clear round. Class won.`}
+ if(q.standing!.waiting){const others=rows.filter(r=>!r.you&&r.faults===0).length;if(n||cut&&others===rows.length-1)return tr`Into the jump-off.`;return others?tr`Into the jump-off with ${counted(others,'other')}.`:''}
  const lead=rows.find(r=>r.place===1&&!r.you)??rows.find(r=>!r.you&&r.place),total=me.faults??n
  if(q.standing!.points){
   const d=+(total-(lead?.faults??total)).toFixed(2)
