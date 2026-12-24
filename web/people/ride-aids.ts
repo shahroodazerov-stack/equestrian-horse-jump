@@ -28,7 +28,7 @@ const springs={
  fold:[17,.90],                                 // the same over a fence, where the way is long
  left:[34,.95],right:[34,.95],                  // what each hand holds
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
- early:[15,.85],behind:[19,.62],arms:[12,.9],prop:[21,.8] // what goes wrong at a fence
+ early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8] // what goes wrong at a fence
 } as const
 type Part=keyof typeof springs
 const parts=Object.keys(springs) as Part[]
@@ -60,8 +60,9 @@ export function trackAids(a:number[],s:Float32Array){
   calf:press,heel:press,loin:press,hips:weight,chest:weight,fold:air||a[SINCE]<.5?w:max(0,w),left:hand[0],right:hand[1],
   pull:s[St.Against],loose:0,
   early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
-  // The push goes through him at once, long before the riding has counted it as a mistake.
-  behind:air?clip(1.9*max(0,.8*ramp(x,.01,.22)-max(0,w)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
+  // The push goes through him before the riding has counted it as a mistake. But whoever answers it
+  // a sixth of a second later is right, and so he is let off as soon as his weight begins to go.
+  behind:air?clip(1.9*max(0,.8*ramp(x,.11,.32)-max(0,weight)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],arms:a[LATE],
   prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0)
  }
  parts.forEach((k,i)=>{

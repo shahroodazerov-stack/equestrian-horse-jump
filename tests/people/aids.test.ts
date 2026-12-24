@@ -42,12 +42,14 @@ for(const who of [0,1,2]){
  hold(of('trunk over the fence, ridden right'),good.trunk,42,66);hold(of('trunk over the fence, left behind'),behind.trunk,-25,8);hold(of('arms of one left behind'),behind.arm[0],.78,1);hold(of('his feet in front of those of a good one'),behind.foot-good.foot,110,300)
  hold(of('trunk at the push, too early, against right'),push.trunk-first.trunk,32,75);hold(of('the feet of one who goes too early'),push.foot-first.foot,-260,-90)
  hold(of('trunk at the landing, on the neck, against right'),down.trunk-well.trunk,22,65)
+ // Whoever answers the push a sixth of a second later rides well, and must not look left behind.
+ const answers=[0,8,16,24,32,40].map(t=>over_('answers',t).trunk);hold(of('trunk of one who answers the push'),Math.min(...answers),answers[0]-7,90);hold(of('trunk of one who answers the push, on the top'),over_('answers',50).trunk,38,68)
  // Two strides later all of them sit again.
- for(const aid of ['good','behind','early','neck'] as const)hold(of('trunk two strides after '+aid),over_(aid,235).trunk,2,38)
+ for(const aid of ['good','answers','behind','early','neck'] as const)hold(of('trunk two strides after '+aid),over_(aid,235).trunk,2,38)
  // ---- Nothing leaps -------------------------------------------------------------------------
  // No joint moves faster than a body does, and none gets there with a jerk that the saddle has not
  // made: a horse that falls out of a canter held too long still changes its waves in one tick.
- for(const aid of ['leg','halfhalt','forward','right','pull','good','behind','early','neck'] as const){
+ for(const aid of ['leg','halfhalt','forward','right','pull','good','answers','behind','early','neck'] as const){
   const run=aided(aid),z=begins(run,aid);let last:Vector3[]|undefined,step:Vector3[]|undefined
   for(let t=z-(isFence(aid)?140:10);t<Math.min(run.rec.ticks,z+(aid==='pull'?430:240));t++){
    poseOf(actor,run,t);const p=[new Vector3(-.034,1.733,0).applyMatrix4(actor.bones[0].matrix),actor.torso.position,actor.face.position,...actor.limbs.flatMap(l=>[l.arm.position,l.sleeve.position,l.wrist,l.shin.position,l.shoe.position])].map(v=>v.clone())

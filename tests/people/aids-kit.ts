@@ -12,7 +12,7 @@ import {neutral} from '../../content/horse'
 import {Run} from '../../web/run'
 import {empty,type Controls} from '../../web/sim'
 const own=packAssists({eye:0,takeOff:false,balance:false,seat:false}),led=packAssists({eye:2,takeOff:false,balance:false,seat:false})
-export const aids=['nothing','leg','halfhalt','sit','forward','left','right','pull','good','behind','early','neck','steer'] as const
+export const aids=['nothing','leg','halfhalt','sit','forward','left','right','pull','good','answers','behind','early','neck','steer'] as const
 export type Aid=typeof aids[number]
 export const zeroAt=600,ringAt=250 // the tick at which the aid begins on the flat, on the straight and in the ring
 const wasm=()=>new WebAssembly.Module(readFileSync('public/ride25.wasm'))
@@ -35,7 +35,9 @@ const flat:Record<string,Hold>={
 // The fold by the share of the arc. Before the take-off by the metres to the fence.
 type Fence={up:(air:number)=>number,before?:(metres:number)=>number,after?:(t:number)=>number}
 const fence:Record<string,Fence>={
- good:{up:a=>a<.03?0:a<.62?.85:-.25},behind:{up:()=>0},early:{up:a=>a<.62?1:-.25,before:d=>d<6?1:0},neck:{up:a=>a<.03?0:1,after:t=>t<.34?1:0}
+ good:{up:a=>a<.03?0:a<.62?.85:-.25},behind:{up:()=>0},
+ // With a finger on a key: he feels the push, and then he folds.
+ answers:{up:a=>a<.19?0:a<.62?Math.min(1,.5+(a-.19)*2):-.25},early:{up:a=>a<.62?1:-.25,before:d=>d<6?1:0},neck:{up:a=>a<.03?0:1,after:t=>t<.34?1:0}
 }
 const straight=(m:Controls,s:Float32Array)=>{m[0]=Math.max(-.1,Math.min(.1,-.2*s[1]-1.2*s[3]))}
 // Fences lie where he meets them well, so that only the rider differs.

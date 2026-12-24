@@ -360,7 +360,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // The bit pulls the arms of one who was left behind out until they are straight.
    if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch)
    // The elbow keeps a bend, so that it can give.
-   reach(shoulder,grip,.560*armLength,.05)
+   reach(shoulder,grip,.560*armLength,.05+.11*ramp(aid?.behind??0,0,.25))
    // Elbows close to the body and in front of the hip.
    const guide=seat.clone().addScaledVector(lateral,(SZ+.030+.020*sit.give+behind.elbow[j]+wave_.elbow+.08*side*sight.chest+(does?.elbow[j]??0))*side)
    // Since the hands are his own the elbow hangs from the shoulder and goes along with it, in a turn most of all.

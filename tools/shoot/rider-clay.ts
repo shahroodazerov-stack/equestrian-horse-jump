@@ -5,7 +5,7 @@
 // First the event at second nought (tests/people/jolt-kit.ts), then the sheet: times in
 // seconds, views side, other, quarter, behind, front, top or [x,y,z, x,y,z, fov], W, H,
 // cols, who 0 to 2, high for the full models, world to stand still while the horse goes on,
-// follow to stay with a rider who has come off.
+// follow to stay with a rider who has come off, mode 1 for the tailcoat and 2 for the country.
 // A film of a real ride through the camera that follows, cut to the rider: the first word is then
 // {"ride":"FILE","tick":1500} with a ride as it lies in a save, or {"ride":{"rider":"good"},"tick":900}
 // as in scripted.ts, and the view is "follow". zoom=1 is the size of a 1280 x 720 screen.
@@ -21,7 +21,7 @@ import {ridden} from './scripted'
 import {chaseFrame,pursuit} from '../../web/pursuit'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
 async function film(){
- const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,run.course.mode,!o.high,run.course)
+ const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,o.mode??run.course.mode,!o.high,run.course)
  // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
  if(scene.ride.aid)scene.tick??=begins(run,scene.ride.aid)
  const show=(_:unknown,t:number)=>{const s=poseOf(actor,run,scene.tick+Math.round(t*120));actor.root.updateMatrixWorld(true);return s}
