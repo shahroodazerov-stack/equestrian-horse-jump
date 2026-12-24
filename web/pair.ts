@@ -33,6 +33,7 @@ import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
+import type {Going} from './horse/life'
 import {Dev} from './ride/core'
 import {approach} from './stride'
 import {plume} from './tail'
@@ -171,7 +172,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The wave of the stride through trunk and neck. In the air the phase of the
   // stride is held, so the wave fades there and comes back over the landing.
   const stay=air?1-ease(clip(arc/.155)):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232)):ease(clip(resume/.42))
-  const stride=gaitsOf(s,revision,way.asked,way.stop,way.ran),wave=trunkWave(phase,stride,active*stay,astride)
+  const {asked,stop:refusing,ran,left}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),wave=trunkWave(phase,stride,active*stay,astride)
   // Its own way of going, as far as it has the freedom. In a dressage frame and over a
   // fence every trunk and every neck does the same.
   const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),manner=way.manner,going=ownWave(phase,stride,own,s[16]-s[17],manner)
@@ -345,7 +346,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner):
    approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(s[36],prepared),ease(clip(landing/.26)))
   // What he had begun for a fence that he then refuses lets go little by little.
-  if(way.stop&&way.stop<1){const had=approachShape(way.left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-way.stop)*had[k as keyof typeof form]}
+  if(refusing&&refusing<1){const had=approachShape(left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-refusing)*had[k as keyof typeof form]}
   if(!air&&landing<.36){const after=jumpShape(s[43]+landing,-landing,shove,prepared,way.form,way.manner);for(const k in form)form[k as keyof typeof form]+=after[k as keyof typeof form]}
   // What it feels goes on top of that, through the same joints (reactions.ts).
   for(const k in form)form[k as keyof typeof form]+=mood[k as keyof typeof form]

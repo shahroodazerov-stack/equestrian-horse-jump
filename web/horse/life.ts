@@ -88,9 +88,14 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number,{look
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
 }
+// What the waves of the stride have to know of the rider's wishes (gaitsOf in gait-trunk.ts):
+// asked and stop say how far the last wish for another gait and a refusal have come, ran that
+// he cantered up to it, and left how many strides there were still to go. start is the gait in
+// which the ride began.
+export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number}
 // All of it for one moment of a ride, from its events and the clock alone. Nothing but the
 // end of a halt (way.went) is remembered between two pictures, so forwards, backwards and slowly give the same horse.
-export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
+export function follow(way:Going,ride:Rode&{start?:number},s:Float32Array,clock=s[0]/120){
  const {events,c,version,steps}=ride;way.told=ride
  way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank])
  const ago=(type:number)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}

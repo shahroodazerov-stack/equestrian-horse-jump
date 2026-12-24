@@ -233,14 +233,12 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // asked before every pose, so that the first picture after a seek is right as well.
 // A tool or a study that has no game around it puts its own ride into `ride`. seed is a
 // number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
-// changed is the time since the canter last changed its lead, in seconds. went is the last
-// tick at which he was seen going (life.ts). asked and stop say how far the last wish of the rider
-// for another gait and a refusal have come, ran that he cantered up to it, and left how many
-// strides there were still to go,, for the waves of the stride (gaitsOf in gait-trunk.ts).
 // told is the ride on the picture, for the rider's side of its events. fallen says where in
 // the world a rider who has come off is, and for how many seconds: for cameras and light.
-export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[],start?:number}
-export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,asked?:number,stop?:number,ran?:boolean,left?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
+// changed is the time since the canter last changed its lead, in seconds. went is the last
+// tick at which he was seen going (life.ts).
+export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
+export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}
