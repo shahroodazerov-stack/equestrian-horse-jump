@@ -51,6 +51,8 @@ try{
   else if(k==='act'){await act(v);await p.waitForTimeout(200)}
   else if(k==='at'){const q=await spot(v);console.log(v,JSON.stringify(q));if(q)await p.mouse.move(q[0],q[1],{steps:3});await run(.1)}
   else if(k==='tap'){const q=await spot(v);console.log('tap',v,JSON.stringify(q));await p.touchscreen.tap(q[0],q[1]);await run(.05)}
+  // The way out of the barn: from the press to its first picture, however long that takes here.
+  else if(k==='film'){await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.O=await import(own('/web/yard/pages/riding-out.ts'));O.patience.ms=1e8});await act('monday-first');for(;;){const d=await p.evaluate(()=>{tick(1);const r=O.riding();return !r||r.shown});if(d)break;await p.waitForTimeout(40)}console.log('film after',Date.now()-t,await p.evaluate(()=>s.screen))}
   else if(k==='press'){await p.mouse.down();await run(.05);await p.mouse.up();await run(.05)}
   else if(k==='key'){await p.keyboard.press(v);await run(.05)}
   else if(k==='wait')await run(+v)
