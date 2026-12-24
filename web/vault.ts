@@ -2,6 +2,7 @@ import {challenge} from '../content/pace'
 import {courseAt,visit} from '../content/circuit'
 import {courseBefore} from '../content/before'
 import {trails} from '../content/country'
+import {trailsBefore} from '../content/country-before'
 import {Course,intro} from '../content/courses'
 import {linked,singles} from '../content/field'
 import {checkedMount,type Mount} from '../content/horse'
@@ -27,7 +28,7 @@ export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
 export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
-const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails]
+const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)
@@ -138,7 +139,7 @@ export function checked(x:Disk){
  assert(x&&[1,2].includes(x.version)&&Array.isArray(x.rides),'Unrecognized save')
  if(x.version===1)x={...fresh(),...x,version:2}
  assert(x.rides.length<=16&&x.best&&typeof x.best==='object'&&!Array.isArray(x.best)&&
-  Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
+  Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+(?:-[a-z0-9]+)*-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')

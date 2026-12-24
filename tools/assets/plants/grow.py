@@ -646,6 +646,11 @@ SPECIES = {
     'birch2': dict(birch, height=12.0, width=6.4, bole=1.9, low=1.6, lead=.94, trunk=.11, boughs=20, heart=2, lean=(-.4, .3), seed=101, turn=.44),
     'pine1': dict(pine, height=23.0, width=11.0, bole=9.4, low=8.4, lead=.93, trunk=.29, boughs=25, heart=3, lean=(.3, .1), seed=113),
     'pine2': dict(pine, height=18.0, width=8.4, bole=4.6, low=3.8, lead=.95, trunk=.22, boughs=30, heart=3, lean=(-.2, .2), seed=127, taper=.55, belly=.28),
+    # The Scots pine of the old Caledonian wood: a bare stem that turns fox red half way up, and a flat, broken crown.
+    'pine3': dict(pine, height=17.5, width=12.0, bole=8.6, low=8.8, lead=.80, trunk=.31, boughs=19, heart=3, lean=(.7, .3), seed=277, over=(5.4, 'beech', (.36, .150, .062)), rise=22, taper=.05, belly=.62, bough=1.55, clump=.66, ragged=.42, holes=.26, crook=.085, square=2.4, sprays=1350),
+    'pine4': dict(pine, height=13.5, width=10.5, bole=4.6, low=5.6, lead=.72, trunk=.29, boughs=17, heart=3, lean=(-1.1, .5), seed=283, over=(3.6, 'beech', (.36, .150, .062)), rise=26, taper=0, belly=.58, bough=1.6, clump=.68, ragged=.46, holes=.28, crook=.11, square=2.4, sprays=1200),
+    # The sycamore of the creeks: brown plates at the foot, and above them limbs as white as bone.
+    'maple3': dict(maple, height=22.0, width=19.0, bole=4.6, low=4.2, lead=.74, trunk=.56, boughs=30, heart=4, lean=(.8, -.4), seed=293, over=(4.6, 'beech', (.50, .475, .405)), rise=40, ragged=.30, holes=.24, bough=2.3, clump=.92, sprays=3400, turn=.55, size=.95),
     'oak3': dict(oak, height=15.0, width=16.5, bole=2.9, low=2.0, lead=.58, trunk=.50, boughs=27, heart=3, lean=(.2, .5), seed=131, turn=.80, ragged=.22, holes=.10, sprays=2100, bare=.50, limbs=11000, light=.52),
     'oak0': dict(oak, height=13.6, width=18.5, bole=2.6, low=1.5, lead=.50, trunk=.54, boughs=28, heart=3, lean=(.5, -.3), seed=11, turn=.50),
     'oak1': dict(oak, height=16.5, width=16.0, bole=3.5, low=2.3, lead=.62, trunk=.47, boughs=27, heart=3, lean=(-.4, .5), seed=23, turn=.72, ragged=.20, holes=.16),
@@ -659,13 +664,21 @@ VARIANTS = 6
 kind = lambda name: name.rstrip('0123456789')
 
 
+def upper(g, V):
+    """Which wood wears the bark of the upper stem: fox red on a Scots pine, white on a sycamore. The edge is ragged."""
+    if 'over' not in g: return np.zeros(len(V), bool)
+    a = np.arctan2(V[:, 2], V[:, 0]); return V[:, 1] + .9 * np.sin(a * 2 + 1) + .5 * np.sin(a * 5 + V[:, 1] * 2.1) > g['over'][0]
+
+
 class Art:
     """What all trees of a species share: their bark, and six shoots in four stages of colour."""
 
     def __init__(self, g, season):
         r = np.random.default_rng(5); painted = PAINTED.get(g['bark']); load = lambda k, m: np.asarray(Image.open(f"{BARK}/{g['bark']}_{k}.jpg").convert(m).resize((512, 512), Image.LANCZOS), 'f4'); b, h = painted() if painted else (lin(load('diff', 'RGB') / 255), load('disp', 'L')); lo, hi = (0, 1) if painted else np.percentile(h, [3, 90])
         # No light reaches the bottom of a crack. The game also reads the depth from this dark.
-        b = b * (.12 + .88 * np.clip((h - lo) / (hi - lo), 0, 1.15) ** 1.3)[..., None]; self.bark = np.dstack([b, np.ones(b.shape[:2])]).astype('f4'); self.tint = np.array(g['wood'], 'f4') / b.mean((0, 1)); self.cell = g.get('cell', CELL); twig = np.ones((8, 8, 4), 'f4'); twig[..., :3] = g['twig']
+        b = b * (.12 + .88 * np.clip((h - lo) / (hi - lo), 0, 1.15) ** 1.3)[..., None]; self.bark = np.dstack([b, np.ones(b.shape[:2])]).astype('f4'); self.tint = np.array(g['wood'], 'f4') / b.mean((0, 1)); self.high = None
+        if 'over' in g: u = PAINTED[g['over'][1]]()[0]; self.high = np.dstack([u, np.ones(u.shape[:2])]).astype('f4'), np.array(g['over'][2], 'f4') / u.mean((0, 1))
+        self.cell = g.get('cell', CELL); twig = np.ones((8, 8, 4), 'f4'); twig[..., :3] = g['twig']
         shoots = [g['shoot'](np.random.default_rng(100 + i)) for i in range(VARIANTS)]; self.fine, self.far, self.C, self.A = [], [], [], []
         for pool in g['leaves'](season):
             sheets, shapes = atlas(pool, r)
@@ -757,8 +770,10 @@ def feathers(g, tree, art):
 def build(name, season, SIDES=8, WIDE=512, TALL=512):
     g = SPECIES[name]; palm = g.get('form') == 'palm'; tree = (Palm if palm else Grown)(g, g['seed']); art = Art(g, season); at, axis, Z, R, size, tile, tone, out = (feathers if palm else dress)(g, tree, art); stems = timber(tree, g, 1e9, g['seed']); w = trees.Tree()
     thin = stems[4][stems[3]].all(1)                                              # young wood is darker than the white of an old birch
-    for part, tint in ((stems[3][~thin], art.tint), (stems[3][thin], art.tint * g.get('fine', (0, 1))[1])):
-        if len(part): w.items.append((dict(v=stems[0], n=stems[1], uv=stems[2], f=part, tex=art.bark, leaf=False), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), tint.astype('f4')))
+    parts = [(stems[3][~thin], art.bark, art.tint), (stems[3][thin], art.bark, art.tint * g.get('fine', (0, 1))[1])]
+    if 'over' in g: up = upper(g, stems[0])[stems[3]].sum(1) > 1; parts = [(stems[3][~up], art.bark, art.tint), (stems[3][up], *art.high)]
+    for part, tex, tint in parts:
+        if len(part): w.items.append((dict(v=stems[0], n=stems[1], uv=stems[2], f=part, tex=tex, leaf=False), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), tint.astype('f4')))
     C, A = [], []
     for i in range(len(at)):
         M = R[i].astype('f4')
@@ -776,11 +791,11 @@ def near(name, season, art, g, tree, cloud, light, s, file, sheet):
     """The built tree in the format of near.py, with the way each spray grows and the light at its foot and at its end."""
     at, axis, Z, R, size, tile, tone, out = s; V, W, U, F, K = timber(tree, g, g.get('limbs', WOOD), g['seed']); shine = through(cloud, light); q8 = lambda P: np.clip(np.round(np.sqrt(np.clip(shine(P), 0, 1)) * 255), 0, 255).astype('u1')
     lit = q8(at + axis * size[:, None] * .15 + out * .05); tip = q8(at + axis * size[:, None] * .80 + out * .15); shade = q8(V + W * .12); shade[K] = (shade[K] * np.sqrt(g.get('fine', (0, 1))[1])).astype('u1'); lo = min(V.min(), at.min()); span = max(V.max(), at.max()) - lo; q16 = lambda p: np.clip(np.round((p - lo) / span * 65535), 0, 65535).astype('<u2'); s8 = lambda x: np.clip(np.round(x * 127), -127, 127).astype('i1'); pad = lambda n, t='u1': np.zeros((n, 1), t); n, m = len(V), len(at)
-    blocks = [np.c_[q16(V), np.zeros(n, '<u2')], np.c_[s8(W), pad(n, 'i1')], shade[:, :4], np.c_[shade[:, 4:], pad(n), pad(n)], U.astype('<f4'), F.astype('<u2' if n < 65536 else '<u4'), np.c_[q16(at), tile.astype('<u2')], np.c_[s8(Z), pad(m, 'i1')], lit[:, :4], np.c_[lit[:, 4:], im8(size[:, None] / 1.5), pad(m)], np.c_[im8(tone / 1.5), pad(m)], np.c_[s8(axis), pad(m, 'i1')], tip[:, :4], np.c_[tip[:, 4:], pad(m), pad(m)]]
+    blocks = [np.c_[q16(V), upper(g, V).astype('<u2')], np.c_[s8(W), pad(n, 'i1')], shade[:, :4], np.c_[shade[:, 4:], pad(n), pad(n)], U.astype('<f4'), F.astype('<u2' if n < 65536 else '<u4'), np.c_[q16(at), tile.astype('<u2')], np.c_[s8(Z), pad(m, 'i1')], lit[:, :4], np.c_[lit[:, 4:], im8(size[:, None] / 1.5), pad(m)], np.c_[im8(tone / 1.5), pad(m)], np.c_[s8(axis), pad(m, 'i1')], tip[:, :4], np.c_[tip[:, 4:], pad(m), pad(m)]]
     raw = b''; where = []
     for b in blocks: raw += b'\0' * (-len(raw) % 4); where.append(len(raw)); raw += np.ascontiguousarray(b).tobytes()
     os.makedirs(OUT + '/near', exist_ok=True); open(f'{OUT}/near/{file}.bin', 'wb').write(raw)
-    return dict(wood=n, faces=len(F), wide=n >= 65536, sprays=m, at=where, low=round(float(lo), 4), span=round(float(span), 4), size=1, stem=STEM, rows=int(tile.max() // 4 + 1), file=file, sheet=sheet, barks=[['bark-' + g['bark'], *[round(float(x), 3) for x in art.tint]]]), len(raw)
+    return dict(wood=n, faces=len(F), wide=n >= 65536, sprays=m, at=where, low=round(float(lo), 4), span=round(float(span), 4), size=1, stem=STEM, rows=int(tile.max() // 4 + 1), file=file, sheet=sheet, barks=[['bark-' + b, *[round(float(x), 3) for x in t]] for b, t in [(g['bark'], art.tint)] + ([(g['over'][1], art.high[1])] if 'over' in g else [])]), len(raw)
 
 
 def pack(views, info, name, even, quality=80):

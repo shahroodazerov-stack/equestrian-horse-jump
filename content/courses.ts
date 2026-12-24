@@ -7,9 +7,32 @@ export type Gate={p:P,d:P,w:number,h:number,l:number,k:number,num:number,part:nu
 // Who rides, when that is not one of the three stock pairs: the look of the
 // horse, the figure in the saddle, and the names on the start list.
 export type Entry={mount:number,rider:number,name:string,team:string,horse:string}
-export type Course={conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
+// A step in the ground of the country, from version 25 of the riding on. `p` is the
+// middle of its edge and `d` the way he comes. The ground behind the edge lies `h`
+// metres higher, or lower where h is negative. `l` is the length of the face, `flat`
+// how far the new ground goes on level and `back` how far it takes to come back to
+// the old one. The sides fall off over one and a half times the height.
+// A step that is jumped as it is has a gate of the kind 7 at the same place, with
+// the height of the step up as its h, and 0 for a drop.
+export type Step={p:P,d:P,w:number,h:number,l:number,flat:number,back:number}
+export type Course={steps?:Step[],conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
 export const len=(a:P,b:P)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 export const terrain=(u:number,v:number)=>2.7*Math.sin(u*.016)*Math.cos(v*.011)+1.9*Math.sin(v*.022)+.43*Math.sin((u+v)*.045)
+// How much the steps of a course add to that at one place. With `lead` the edge is
+// drawn out by so many metres to both sides: that is how the body goes over it,
+// which stands on legs before and behind the edge.
+export function stepsAt(c:Course,u:number,v:number,lead=0){
+ let sum=0
+ for(const q of c.steps??[]){
+  const x=u-q.p[0],y=v-q.p[1],a=x*q.d[0]+y*q.d[1],b=Math.abs(x*q.d[1]-y*q.d[0]),fall=1.5*Math.abs(q.h)+.3
+  if(a<=-lead||a>=q.l+q.flat+q.back||b>=q.w/2+fall)continue
+  const up=Math.min(1,(a+lead)/(q.l+2*lead)),down=Math.min(1,(q.l+q.flat+q.back-a)/q.back),side=Math.min(1,(q.w/2+fall-b)/fall)
+  sum+=q.h*(lead?up*up*(3-2*up):up)*down*down*(3-2*down)*side*side*(3-2*side)
+ }
+ return sum
+}
+// The ground of a course in the country, with its steps.
+export const groundAt=(c:Course,u:number,v:number)=>terrain(u,v)+(c.steps?stepsAt(c,u,v):0)
 // Numbers of the jumps that lead into water on a cross-country track.
 export const fordsOf=(c:Course)=>c.fords??[11,26]
 export const label=(g:Gate)=>!g.k?g.num?'Finish':'Start':g.num+(['','A','B','C'][g.part]||'')+(g.alt?' • wide':'')
@@ -118,9 +141,11 @@ export function sector(a:number,b:number,name:string):Course{
 // Move the suggested line to the wider flags. Preserve station indices so a player
 // can take over the reins mid-sector without a discontinuity in course progress.
 const branches=new WeakMap<Course,P[]>()
+// A course whose designer has drawn the longer way himself keeps it here, by id.
+export const ways=new Map<string,P[]>()
 export function suggested(c:Course,wide=false):P[]{
  if(!wide||c.mode!==2)return c.route
- const cached=branches.get(c)
+ const drawn=ways.get(c.id),cached=drawn?.length===c.route.length?drawn:branches.get(c)
  if(cached)return cached
  const path=c.route.slice()
  for(let i=1;i<c.g.length;i++){

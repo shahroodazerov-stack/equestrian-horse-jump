@@ -17,42 +17,42 @@ export const barredFrom=17
 // Why not. The first that is true is said.
 export const reasons:Record<string,(name:string)=>string>={
  mare:n=>tr`${n} is not a mare.`,
- young:n=>tr`${n} is too young. At four, perhaps.`,
- old:n=>tr`${n} has earned her peace.`,
- full:n=>tr`${n} is in foal already.`,
- season:n=>tr`${n} is not in season. The mares wait for the longer days, from the middle of February to the end of July.`,
- soon:n=>tr`${n} had her foal the other day. Give her two weeks.`,
- ill:n=>tr`${n} has to be well first.`,
- money:()=>tr`The account does not cover it.`,
- room:()=>tr`There is no more room in the field.`,
- boxes:()=>tr`There is no box free.`,
- stud:()=>tr`This stallion is not in the book any more.`,
- way:()=>tr`He covers from the tank only.`,
- early:n=>tr`${n} is not four yet. Another winter in the field.`,
- raw:n=>tr`${n} has never carried a rider. That comes first.`,
- name:n=>tr`It needs a name before it goes to a show.`,
- away:()=>tr`Not while you are at a show.`,
- last:()=>tr`You would have nothing to ride.`,
- taught:n=>tr`One new thing a week is enough for ${n}.`
+ young:n=>tr`${n} is too young. From four on.`,
+ old:n=>tr`${n} is too old.`,
+ full:n=>tr`${n} is already in foal.`,
+ season:n=>tr`${n} is not in season. Mid-February to the end of July.`,
+ soon:n=>tr`${n} has just foaled. Wait two weeks.`,
+ ill:n=>tr`${n} is not healthy.`,
+ money:()=>tr`Not enough money.`,
+ room:()=>tr`The field is full.`,
+ boxes:()=>tr`No box free.`,
+ stud:()=>tr`This stallion is no longer available.`,
+ way:()=>tr`Frozen semen only.`,
+ early:n=>tr`${n} is not four yet.`,
+ raw:n=>tr`${n} has not been backed yet.`,
+ name:()=>tr`Needs a name first.`,
+ away:()=>tr`Not during a show.`,
+ last:()=>tr`Your last horse has to stay.`,
+ taught:n=>tr`${n} has had its lesson this week.`
 }
 // Why a horse has to stay at home this week, for the page of a show.
-export const barredFor=(why:'infoal'|'foal'|'ill'|'young',n:string)=>why==='young'?tr`${n} is four and learns the trade at home. The first show is next year.`:why==='ill'?tr`${n} is not well and stays at home.`:why==='infoal'?tr`${n} is in foal and has nothing to do at a show any more.`:tr`${n} has a foal at foot. One of them would have to stay behind, and neither will.`
+export const barredFor=(why:'infoal'|'foal'|'ill'|'young',n:string)=>why==='young'?tr`${n} is four. First show next year.`:why==='ill'?tr`${n} is not fit to compete.`:why==='infoal'?tr`${n} is in foal.`:tr`${n} has a foal at foot.`
 // What has happened, for the board in the tack room. One line each.
 export type NewsLine=(name:string,...more:(string|number)[])=>string
 export const news:Record<string,NewsLine>={
- empty:n=>tr`${n}: nothing on the screen. She comes into season again in a week.`,
- infoal:n=>tr`${n} is in foal. A grey bean on the screen, and it has a heartbeat.`,
- lost:(n,why)=>why==='nature'?tr`${n} is not in foal any more. It happens to one in five, and nobody has done anything wrong.`:why==='frame'?tr`${n} has lost her foal. Both parents carried the frame gene. A test before the next time would tell.`:tr`${n} has lost her foal. Both parents carried the gene for fragile foals. A test before the next time would tell.`,
- both:n=>tr`${n} is empty again. There were two of them, and it was too much for both. She may go once more, the fee is paid.`,
- letter:n=>tr`There is a letter in the tack room. It is about ${n}.`,
- soon:(n,w)=>tr`${n} stands with her hind feet apart and looks at her side. ${counted(Number(w),'week')} more, perhaps less.`,
- born:n=>tr`There are two of them in the box of ${n} this morning.`,
- weaned:n=>tr`${n} shares a box with a friend now and calls half as long.`,
- backed:n=>tr`Somebody sat on ${n} today, and ${n} turned an ear.`,
- four:n=>tr`${n} is four. There is a horse in the field that could stand in a box.`,
- field:n=>tr`${n} has gone to the field for good, shoes off.`,
- friend:n=>tr`${n} lives with a friend down the road now, who has a pony that needed company.`,
- sold:n=>tr`${n} has been sold, and the box looks larger than it is.`
+ empty:n=>tr`${n}: not in foal. In season again in a week.`,
+ infoal:n=>tr`${n}: in foal, heartbeat seen.`,
+ lost:(n,why)=>why==='nature'?tr`${n} has lost the pregnancy.`:why==='frame'?tr`${n} has lost her foal. Both parents carry the frame gene.`:tr`${n} has lost her foal. Both parents carry WFFS.`,
+ both:n=>tr`${n} has lost both twins. She can be covered again, fee paid.`,
+ letter:n=>tr`New letter: ${n}.`,
+ soon:(n,w)=>tr`${n}: udder filling. Due in ${counted(Number(w),'week')}.`,
+ born:n=>tr`${n} has foaled.`,
+ weaned:n=>tr`${n} is weaned.`,
+ backed:n=>tr`${n} is backed.`,
+ four:n=>tr`${n} is four and can move into a box.`,
+ field:n=>tr`${n} is retired.`,
+ friend:n=>tr`${n} has gone to a new home.`,
+ sold:n=>tr`${n} has been sold.`
 }
 export const says=(what:string,name:string,...more:(string|number)[])=>news[what]?.(name,...more)??''
 export const reason=(k:string,name='')=>k?reasons[k]?.(name)??say(k):''

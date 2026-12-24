@@ -84,8 +84,9 @@ export function dressFences(root:T.Group,r:Relief,low:boolean){
   for(const side of [-1,1]){
    const edge=g.w/2+.30
    // The wings stand beside the flags. What the place is known for lies in front of them.
-   if(!wet&&land!=='autumn'){for(const [put,out,back,spin,up=0] of items){
-    const x=side*(edge+.35+out*.8),z=back-g.l*.3+2.15,[X,Z]=world(x,z);if(c.g.some(o=>o!==g&&Math.hypot(o.p[0]-X,o.p[1]+Z)<o.w/2+2.4)||r.near(X,-Z)<g.w/2+.25||inWater(c,X,-Z))continue
+   // A narrow fence keeps the way past it open, and only the first of a combination is dressed.
+   const slim=g.w<4;if(!wet&&land!=='autumn'&&!g.alt&&g.part<2){for(const [put,out,back,spin,up=0] of items){
+    const x=side*((slim?3.4:edge)+.35+out*.8),z=back-g.l*.3+2.15,[X,Z]=world(x,z);if(c.g.some(o=>o!==g&&Math.hypot(o.p[0]-X,o.p[1]+Z)<o.w/2+2.4)||r.near(X,-Z)<Math.max(2.7,g.w/2+.25)||inWater(c,X,-Z))continue
     const k=new Kit();k.far=low;put(k,0,0,0,turn+side*spin,q);const y=r.height(X,-Z)-.015+up;for(let i=0;i<k.p.length;i+=3){p.push(k.p[i]+X,k.p[i+1]+y,k.p[i+2]+Z)}n.push(...k.n);m.push(...k.m);c4.push(...k.c)
    }}
    // A bed of flowers runs from the flag round the foot of it all.

@@ -9,11 +9,11 @@ import type {Jump,Moment,Reader} from '../../web/show/moments'
 import type {Went} from '../../web/show/situation'
 import {rest,type Class,type Round} from './gp'
 
-export function upset(tongue:Tongue,cls:Class,seed:number):Class{
+export function upset(tongue:Tongue,cls:Class,seed:number,wildest=.16):Class{
  const r=dice('upset',seed),memory=fresh(),boards={first:[] as Went[],second:[] as Went[],jumpoff:[] as Went[]},falls={first:{} as Record<number,number>,second:{} as Record<number,number>,jumpoff:{} as Record<number,number>}
  const rounds=cls.rounds.map((old):Round=>{
   // Copied in one go, so that the moments still point at the same jumps.
-  const {jumps,moments}=structuredClone({jumps:old.reader.jumps,moments:old.reader.moments}) as {jumps:Jump[],moments:Moment[]},stage=old.sit.class.stage,wild=r()*.16
+  const {jumps,moments}=structuredClone({jumps:old.reader.jumps,moments:old.reader.moments}) as {jumps:Jump[],moments:Moment[]},stage=old.sit.class.stage,wild=r()*wildest
   for(const j of jumps){
    if(!j.land)continue
    j.speed*=.84+.36*r();if(Math.abs(j.turn)>60)j.radius*=.6+r();if(r()<.4)j.balance=.3+.7*r();if(r()<.12)j.aid=.2;j.straight*=.5+1.5*r();if(r()<.2&&j.part!==2&&j.part!==3)j.strides=Math.max(1,j.strides+(r()<.5?-1:1))
