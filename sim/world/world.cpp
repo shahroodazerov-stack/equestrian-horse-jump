@@ -3,6 +3,7 @@
 #include "fence.h"
 #include "ground.h"
 #include "tail.h"
+#include "water.h"
 #define ABI extern "C" __attribute__((visibility("default")))
 extern "C" void*memset(void*d,int v,unsigned long n){char*p=(char*)d;while(n--)*p++=(char)v;return d;}
 extern "C" void*memcpy(void*d,const void*s,unsigned long n){char*p=(char*)d;const char*q=(const char*)s;while(n--)*p++=*q++;return d;}
@@ -58,3 +59,15 @@ ABI solid::V*tail_points(){return hair.p[0];}
 // All that has to be kept to go on from here: so many bytes.
 ABI tail::Tail*tail_state(){return &hair;}
 ABI int tail_size(){return sizeof(tail::Tail);}
+
+// The water around one horse, see water.h.
+static water::Water pool;
+ABI water::Water*water_at(){return &pool;}
+ABI void water_still(){water::still(pool);}
+ABI void water_step(){water::step(pool);}
+// Where a part of it begins, in bytes: rest, high, u, w, foam, thing, splash, and then
+// the numbers now, splashed, drag, x0, v0.
+ABI int water_part(int i){
+ const char*o=(const char*)&pool;const void*const p[]={pool.rest,pool.high,pool.u,pool.w,pool.foam,pool.thing,pool.splash,&pool.now,&pool.splashed,&pool.drag,&pool.x0,&pool.v0};
+ return (int)((const char*)p[i]-o);
+}
