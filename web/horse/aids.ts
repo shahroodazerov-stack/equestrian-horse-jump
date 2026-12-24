@@ -102,7 +102,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // the shoulder of the rider: that nobody else shows but the one who fights, and his head never stands still.
  // He is flexed a hand's breadth to the right, where the lens can see it, but never to the outside of a turn to the left.
  const flexed=(1-smooth((-s[4]*s[32]/9.81-.02)/.12))*(1-strong(against))
- add(m,round,{neck:.385-.15*strong(against),head:-.42,chest:.015,up:.014,pitch:.028-.019*strong(against),tuck:.165,sink:.092-.030*high,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.06,crest:.036,flag:.57,bend:-.215*flexed,face:.050*flexed})
+ add(m,round,{neck:.385-.15*strong(against),head:-.42,chest:.015,up:.014,pitch:.028-.019*strong(against),tuck:.105,sink:.084+.022*high,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.06,crest:.036,flag:.57,bend:-.215*flexed,face:.050*flexed})
  ears(m,-.18*round)
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, hind feet trail and are hardly picked up, the tail is a dead rope between the quarters.
