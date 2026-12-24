@@ -103,6 +103,7 @@ export const St={
  Tank:140,       // what is left of today's strength, 0 to 1
  Hand:141,       // weight in the rider's hand, 0 a loose rein to 1 pulling
  Down:142,       // seconds since the rider left the saddle, 0 while he sits in it
- DownSide:143    // to which side
+ DownSide:143,   // to which side
+ Flow:156        // from version 25 on: how well he has found his rhythm over the last fences, 0 to 1
 } as const
 export const stateSize=192
