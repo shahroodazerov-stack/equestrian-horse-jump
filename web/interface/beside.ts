@@ -63,9 +63,12 @@ export function choose(horse:Box|undefined,taken:(Box|undefined)[],size:Size,win
   if(was&&!was.fixed&&(was.side!==side||was.level!==level))cost+=14
   if(cost<least){least=cost;best=q}
  }
- // Nowhere free, or the lens is too close: a quiet place that never moves.
+ // Nowhere free, or the lens is too close: a quiet place that never moves. On the
+ // other side of the picture, if a card stands on this one.
  if(best&&least<60)return best
- return {side:want,level:0,fixed:true,x:want>0?Math.min(win.w*.63,win.w-edge-size.w):Math.max(edge,win.w*.37-size.w),y:Math.min(win.h*.58,win.h-edge-size.h)}
+ const quiet=(side:-1|1):Spot=>({side,level:0,fixed:true,x:side>0?Math.min(win.w*.63,win.w-edge-size.w):Math.max(edge,win.w*.37-size.w),y:Math.min(win.h*.58,win.h-edge-size.h)})
+ const here=quiet(want),there=quiet(want>0?-1:1),lies=(q:Spot)=>taken.some(t=>touches(place(q,size),t))
+ return lies(here)&&!lies(there)?there:here
 }
 // Follows the place with a soft hand. The canter moves the horse up and down,
 // but nobody can read a word that canters.

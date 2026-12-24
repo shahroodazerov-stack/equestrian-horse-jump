@@ -1,6 +1,7 @@
 // The surface of a cross-country landscape: twelve scans, chosen point by
 // point from slope, shade, water and the tread of the track.
 import * as T from 'three'
+import {picture} from './view/textures'
 import {step,type Relief} from './wild-relief'
 import {layer} from './wild-lands'
 import {breath,setWind,windShader} from './nature/wind'
@@ -12,15 +13,9 @@ import {aprons} from './nature/apron'
 import {heldShader,lieMap,trackShader,treads,weather} from './nature/track'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
-export function stack(img:HTMLImageElement,srgb:boolean){
- const n=img.naturalWidth/4,rows=Math.round(img.naturalHeight/n),c=document.createElement('canvas');c.width=n;c.height=n
- const x=c.getContext('2d',{willReadFrequently:true})!,data=new Uint8Array(n*n*4*4*rows)
- for(let i=0;i<4*rows;i++){x.clearRect(0,0,n,n);x.drawImage(img,i%4*n,(i>>2)*n,n,n,0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
- const t=new T.DataArrayTexture(data,n,n,4*rows);t.format=T.RGBAFormat;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping
- t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t
-}
-export const loadWildGround=()=>going??=(async()=>{const [a,b]=await Promise.all([picture('./wild/ground.webp'),picture('./wild/ground-n.webp')]);sheets=[stack(a,true),stack(b,false)]})().catch(e=>{going=undefined;throw e})
+// Colour and slopes of twelve scans.
+export const twelve=(name:string)=>Promise.all([picture(name,{srgb:true,layers:12,repeat:true}),picture(name+'-n',{layers:12,repeat:true})]) as Promise<[T.DataArrayTexture,T.DataArrayTexture]>
+export const loadWildGround=()=>going??=twelve('wild/ground').then(p=>{sheets=p}).catch(e=>{going=undefined;throw e})
 export const wildSheets=()=>sheets
 export const noiseShader=`
  float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*13.7);}

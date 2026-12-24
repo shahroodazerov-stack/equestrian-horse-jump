@@ -1,4 +1,4 @@
-"""Build public/sound/{rail,hooves,crowd}.flac and their .json from real recordings.
+"""Build the packs in public/sound and their .json from real recordings.
 
   python3 -I tools/sound/build.py            every pack
   python3 -I tools/sound/build.py rail       one pack
@@ -25,6 +25,8 @@ from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
+# Many threads on small arrays only wait for each other.
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 from scipy import signal
 
@@ -90,6 +92,11 @@ def weigh(x):
 
 def loud(x, ms=50):
     n = round(RATE * ms / 1000)
+    if ms > 400:
+        # A bed or an applause: its level over seconds. A running sum is quick.
+        s = np.cumsum(np.pad(weigh(x) ** 2, (1, 0)))
+        n = min(n, len(x))
+        return 10 * np.log10((s[n:] - s[:-n]).max() / n + 1e-12)
     y = np.pad(weigh(x) ** 2, (0, n))
     return 10 * np.log10(np.convolve(y, np.ones(n) / n, 'valid').max() + 1e-12)
 
@@ -177,11 +184,16 @@ def tidy(x, floor=-56):
     return fade(x[:min(len(x), last + round(.01 * RATE))], .0008, .012)
 
 
-def write(out, name, groups, rate=RATE):
-    """One mono FLAC and an index: where each take starts, how long it is, where it hits."""
+def write(out, name, groups, rate=RATE, long={}, form='flac'):
+    """One mono file and an index: where each take starts, how long it is, where it hits.
+
+    `long` names the groups that are judged over seconds instead of 50 ms. Those are
+    crowds, thirty at once and never bare: an MP3 will do for them.
+    """
     index, parts, at = {}, [np.zeros(rate // 100)], rate // 100
     for group, takes in groups.items():
-        takes = [level(tidy(x)) for x in takes]
+        ms = long.get(group, 50)
+        takes = [level(tidy(x), 0, ms) for x in takes]
         # One gain for the whole group: its takes stay equally loud.
         gain = .92 / max(abs(x).max() for x in takes)
         for i, x in enumerate(takes):
@@ -189,15 +201,18 @@ def write(out, name, groups, rate=RATE):
             if rate != RATE:
                 y = fade(signal.resample_poly(y, *Fraction(rate, RATE).as_integer_ratio()), .0008, .012)
             env = envelope(y) if rate == RATE else np.abs(y)
-            index[f'{group}-{i}'] = {'at': round(at / rate, 6), 'len': round(len(y) / rate, 6), 'hit': round(int(np.argmax(env)) / rate, 4), 'loud': round(loud(x * gain), 1)}
-            parts += [y, np.zeros(rate // 100)]
-            at += len(y) + rate // 100
+            index[f'{group}-{i}'] = {'at': round(at / rate, 6), 'len': round(len(y) / rate, 6), 'hit': round(int(np.argmax(env)) / rate, 4), 'loud': round(loud(x * gain, ms), 1)}
+            # The coder smears a little: more room between the takes.
+            gap = rate // (100 if form == 'flac' else 20)
+            parts += [y, np.zeros(gap)]
+            at += len(y) + gap
     pcm = np.rint(np.clip(np.concatenate(parts), -1, 1) * 32767).astype('<i2')
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(rate), '-ac', '1', '-i', '-', '-c:a', 'flac', '-compression_level', '12', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', str(out / f'{name}.flac')], input=pcm.tobytes(), check=True)
-    (out / f'{name}.json').write_text(json.dumps({'file': f'{name}.flac', 'rate': rate, 'from': sorted(USED), 'takes': index}, separators=(',', ':')).replace('},"', '},\n"') + '\n')
+    coder = ['-c:a', 'flac', '-compression_level', '12'] if form == 'flac' else ['-c:a', 'libmp3lame', '-b:a', '80k']
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(rate), '-ac', '1', '-i', '-', *coder, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', str(out / f'{name}.{form}')], input=pcm.tobytes(), check=True)
+    (out / f'{name}.json').write_text(json.dumps({'file': f'{name}.{form}', 'rate': rate, 'from': sorted(USED), 'takes': index}, separators=(',', ':')).replace('},"', '},\n"') + '\n')
     count = {g: sum(k.rsplit('-', 1)[0] == g for k in index) for g in groups}
-    print(f"{name}: {len(pcm) / rate:.1f} s, {(out / f'{name}.flac').stat().st_size / 1e6:.2f} MB, {count}")
+    print(f"{name}: {len(pcm) / rate:.1f} s, {(out / f'{name}.{form}').stat().st_size / 1e6:.2f} MB, {len(pcm) * 4 / 1e6:.1f} MB decoded, {count}")
 
 
 if __name__ == '__main__':
@@ -209,7 +224,7 @@ if __name__ == '__main__':
         out = Path(args[i + 1])
         del args[i:i + 2]
     tools = {k: v for k, v in globals().items() if not k.startswith('__')}
-    for name in args or ['rail', 'hooves', 'crowd']:
+    for name in args or ['rail', 'hooves', 'crowd', 'stand', 'horse', 'moments', 'menu']:
         USED.clear()
         recipe = runpy.run_path(str(HERE / f'{name}.py'), init_globals=tools)
-        write(out, name, recipe['groups'](), recipe.get('RATE_OUT', RATE))
+        write(out, name, recipe['groups'](), recipe.get('RATE_OUT', RATE), recipe.get('LONG', {}), recipe.get('FORM', 'flac'))

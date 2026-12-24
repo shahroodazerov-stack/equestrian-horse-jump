@@ -1,5 +1,6 @@
 import {wake,wakeShader} from './wake'
 import * as T from 'three'
+import {picture} from './view/textures'
 import {breath,windShader} from './nature/wind'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -15,11 +16,11 @@ let country:T.Texture|undefined,parkland:T.Texture|undefined,warm:T.Texture|unde
 let sheet:T.Texture|undefined,wild:T.Texture|undefined,exotic:T.Texture|undefined,waiting:Promise<void>|undefined
 export const loadFlora=()=>waiting??=Promise.all([
  ...['flora','palm'].map(name=>new GLTFLoader().loadAsync('./flora/'+name+'.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set(o.name,o.geometry)}))),
- ...['flora','meadow','palm'].map((name,i)=>new T.TextureLoader().loadAsync('./flora/'+name+'.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(!i)sheet=t;else if(i===1)wild=t;else exotic=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
+ ...['flora','meadow','palm'].map((name,i)=>picture('flora/'+name,{srgb:true,up:false}).then(t=>{if(!i)sheet=t;else if(i===1)wild=t;else exotic=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
 
 // Ferns, meadow flowers, lavender and fallen leaves for the countryside.
 export const loadWilds=()=>fetching??=Promise.all(['wilds','park','south'].flatMap((name,i)=>[new GLTFLoader().loadAsync('./flora/'+name+'.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set('wilds-'+o.name,o.geometry)})),
- new T.TextureLoader().loadAsync('./flora/'+name+'.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(i>1)warm=t;else if(i)parkland=t;else country=t})])).then(()=>{},e=>{fetching=undefined;throw e})
+ picture('flora/'+name,{srgb:true,up:false}).then(t=>{if(i>1)warm=t;else if(i)parkland=t;else country=t})])).then(()=>{},e=>{fetching=undefined;throw e})
 
 // The sheets with clover and with fallen leaves on them, for the grass.
 export const wildSheets=()=>country&&parkland&&[country,parkland] as const

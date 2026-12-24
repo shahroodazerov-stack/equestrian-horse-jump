@@ -1,0 +1,94 @@
+// Where the prize-giving takes place: the spot where three horses stand in line,
+// the lane beside the boards that the lap of honour takes, and the cameras. Pure
+// geometry, tried on every course. Points are (u, v) as in a course, the eyes are
+// in the world, where z is −v.
+import type {Course,P} from '../../../content/courses'
+import {free,open} from '../ground'
+import {lane as track,step,type Lane,type Side} from '../plan'
+import {sight as over} from '../replay/shots'
+import type {At} from '../replay/stock'
+const {sin,cos,hypot,min,max,abs,PI}=Math
+export type {Lane,Side}
+const sight=(c:Course,from:At,to:At)=>min(over(c,from,to),open(c,from,to))
+// The long side with the most people near it: 1 is where x is above zero. `places`
+// holds x, y, z and a direction for everyone.
+export function fullest(places:ArrayLike<number>):Side{
+ let right=0,left=0
+ for(let i=0;i<places.length;i+=4){
+  const x=places[i],z=places[i+2];if(abs(z)>56||abs(x)<43||abs(x)>85)continue
+  if(x>0)right+=1/(abs(x)-30);else left+=1/(abs(x)-30)
+ }
+ return left>right?-1:1
+}
+
+// --- The lane ----------------------------------------------------------------
+// It runs beside the boards, see web/show/plan.ts. With less free ground than this
+// nobody canters there: in a bend a horse swings out by half a metre, and the lap is left out.
+export const enough=1.3
+export const lane=(c:Course,side:Side):Lane=>track((x,y)=>free(c,x,y),side)
+export {step as stride}
+// The point after `d` metres, which way it goes there, and what lies on the left.
+export function along(way:readonly P[],d:number):{p:P,yaw:number}{
+ const f=min(way.length-1.001,max(0,d/step)),i=Math.floor(f),a=way[i],b=way[i+1],t=f-i
+ // The direction of a longer piece, so that a camera on it does not twitch.
+ const q=way[max(0,i-4)],r=way[min(way.length-1,i+5)]
+ return {p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],yaw:Math.atan2(r[0]-q[0],r[1]-q[1])}
+}
+// Metres along the lane of the place nearest to a horse, looking on from `near`.
+export function station(way:readonly P[],u:number,v:number,near=0){
+ let best=0,d=Infinity
+ for(let i=max(0,Math.floor(near/step)-6);i<min(way.length-1,near/step+60);i++){
+  const a=way[i],b=way[i+1],x=b[0]-a[0],y=b[1]-a[1],t=max(0,min(1,((u-a[0])*x+(v-a[1])*y)/(x*x+y*y))),e=hypot(a[0]+x*t-u,a[1]+y*t-v)
+  if(e<d){d=e;best=(i+t)*step}
+ }
+ return best
+}
+
+// --- The line ------------------------------------------------------------------
+// The winner a length in front, the others behind on both sides. They have the full
+// stand behind them. The lens looks at them and at it.
+export type Stand={at:P,yaw:number}
+export type Parade={slots:Stand[],side:Side,room:number}
+// Metres back and to the left of the winner.
+const slots=[[0,0],[2.5,2.9],[2.9,-2.9]]
+const by=(p:P,yaw:number,ahead:number,left:number):P=>[p[0]+sin(yaw)*ahead-cos(yaw)*left,p[1]+cos(yaw)*ahead+sin(yaw)*left]
+export const eyeAt=(q:Stand,ahead:number,left:number,up:number):At=>{const p=by(q.at,q.yaw,ahead,left);return [p[0],up,-p[1]]}
+export function parade(c:Course,side:Side):Parade{
+ const yaw=-side*PI/2,room=(p:P)=>free(c,p[0],p[1])
+ let best:Parade|undefined,price=Infinity
+ for(let x=-26;x<=34;x+=2)for(let v=-44;v<=44;v+=2){
+  const at:P=[side*x,v],all=slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
+  // Nose, middle and tail of each, and the ground before them up to the lens.
+  const space=min(...all.flatMap(q=>[1.4,0,-1.4].map(d=>room(by(q.at,q.yaw,d,0)))),...[3,5.5,8].map(d=>room(by(at,yaw,d,1.6))+.5))
+  if(space<=0)continue
+  const eye=eyeAt({at,yaw},...wide),clear=min(...all.map(q=>sight(c,eye,[q.at[0],1.3,-q.at[1]])))
+  const value=9*max(0,2-space)**2+30*max(0,.2-clear)+.012*(x-22)**2+.004*v*v
+  if(value<price){price=value;best={slots:all,side,room:min(space,clear+1)}}
+ }
+ return best??{slots:slots.map(([back,left])=>({at:by([side*20,0],yaw,-back,left),yaw})),side,room:0}
+}
+// Ahead, to the left and up, from the winner. All three fit into it.
+export const wide:[number,number,number]=[9.6,3.4,1.25]
+
+// --- The lap ----------------------------------------------------------------------
+// How many fences stand in the foreground of a picture that goes from one point to
+// another. They hide nobody, but they are what one looks at.
+function before(c:Course,p:P,a:P,b:P){
+ const yaw=(q:P)=>Math.atan2(q[0]-p[0],q[1]-p[1]),turn=(x:number)=>x-2*PI*Math.round(x/2/PI),mid=yaw([(a[0]+b[0])/2,(a[1]+b[1])/2]),half=max(abs(turn(yaw(a)-mid)),abs(turn(yaw(b)-mid)))+.12
+ return c.g.filter(g=>g.k&&[-1,0,1].some(k=>{const q:P=[g.p[0]+g.d[1]*k*(g.w/2+1),g.p[1]-g.d[0]*k*(g.w/2+1)];return hypot(q[0]-p[0],q[1]-p[1])<hypot(a[0]-p[0],a[1]-p[1])+3&&abs(turn(yaw(q)-mid))<half})).length
+}
+// One lens on a tripod inside the ring looks out at the stand while they go by.
+export type Post={at:At,room:number}
+export function post(c:Course,l:Lane,from:number,to:number):Post{
+ const seen=[0,.25,.5,.75,1].map(t=>along(l.way,from+(to-from)*t))
+ const room=(p:P)=>free(c,p[0],p[1])
+ let best:Post={at:[l.side*27,1.5,-seen[2].p[1]],room:-9},price=Infinity
+ for(const far of [12,13,14,11,10,16,18.5,21])for(let k=-6;k<=16;k+=1)for(const up of [1.45,2.1,3.2,4.6]){
+  const m=seen[3],p=by(m.p,m.yaw,k,far);if(abs(p[0])>38||abs(p[1])>54)continue
+  const at:At=[p[0],up,-p[1]],stands=room(p)-.9,clear=min(...seen.flatMap(q=>[1.6,0,-1.6].map(d=>{const h=by(q.p,q.yaw,d,0);return sight(c,at,[h[0],1.5,-h[1]])}))),space=min(stands,clear)
+  const value=30*max(0,.35-space)+1.6*before(c,p,seen[0].p,seen[4].p)+.1*abs(far-12.5)+.09*abs(k-6)+.5*(up-1.45)
+  if(value<price){price=value;best={at,room:space}}
+ }
+ return best
+}
+export {by as beside}

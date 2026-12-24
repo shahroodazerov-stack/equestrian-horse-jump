@@ -17,8 +17,8 @@ i,em{font-style:normal}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 button svg{width:1.3em;height:1.3em;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
 canvas#arena,#behind,#ui,.cover{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#behind,#load{background:var(--ink) url(/home-wide.webp) 100% 50%/cover}
-#behind.tall{background-image:url(/home-tall.webp);background-position:50% 100%}
+#behind,#load{background:var(--ink) var(--barn,url(/home-wide.webp)) 50% 50%/cover}
+#behind.tall{background-image:url(/home-tall.webp);background-position:50% 0}
 #ui{pointer-events:none;overflow:hidden}
 #ui :is(button,input,select,a,summary,.click),.cover{pointer-events:auto;touch-action:manipulation}
 #live,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -51,7 +51,7 @@ small{font-size:.92em}
 #load b{font:600 4.15rem/.95 var(--serif);letter-spacing:-.018em;margin-left:-.05em;padding-bottom:.08em;width:max-content;color:transparent;background:linear-gradient(168deg,#f3dfa9 0%,#cfa75a 38%,#f0d694 52%,#b88c43 78%,#e4c67f);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -1px 0 #0009) drop-shadow(0 1px 0 #ffe9b81f)}
 #load b span{display:block}
 #load small{color:var(--soft);max-width:20rem}
-@media (max-aspect-ratio:11/10){#load{background-image:url(/home-tall.webp);background-position:50% 100%}}
+@media (max-aspect-ratio:11/10){#load{background-image:url(/home-tall.webp);background-position:50% 0}}
 /* The nameplate. One lies on every page, on the control that a press would
    reach. web/interface/plate.ts moves it by giving that control the class. */
 .here{position:relative;z-index:1;isolation:isolate;outline:0!important;color:var(--engraved);text-shadow:0 1px 0 #ffeebc80;--white:var(--engraved);--soft:var(--engraved-soft);--dim:var(--engraved-soft);--gold:#5b3c07;--ink:#f6e7bd;--line:#0000}
@@ -188,11 +188,7 @@ details p{margin-bottom:.6em}
 .sheet>.body>div>div>.goldgoal{font-size:1.5em;margin-bottom:.5em}
 .stages{display:flex;flex-wrap:wrap;gap:.8em 2em;margin:0 0 1.2em}
 .stages strong{display:block}
-.credits{columns:2;column-gap:clamp(2rem,4.4vw,6rem)}
-.credits h4{margin:1.2em 0 .2em;break-after:avoid}
-.credits p{font-size:.95em}
 .credits a{color:var(--white);text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 45%,#0000)}
-.credits a.here:after{inset:-.15em -.45em}
 /* A slip of paper brings short news. */
 .notice,#preparing{position:fixed;right:var(--edge);max-width:36em;color:var(--paper-ink);background:url(./interface/material/paper.webp) #f1ead8;box-shadow:0 1px 2px #0009,0 .6rem 1.6rem #0007;padding:.75em 1.2em;z-index:90;font-weight:560;pointer-events:none}
 .notice{top:4vh;transform:rotate(.4deg);animation:slip .2s cubic-bezier(.2,.75,.3,1)}
@@ -326,10 +322,10 @@ canvas#arena.away{opacity:0}
 @media (min-width:761px) and (min-aspect-ratio:10/11){
  /* A sheet of paper covers less: the picture only grows, away from its left
     edge, until the horse stands beside the sheet. */
- body:has(#ui:is([data-page=guide],[data-page=design])>.over.wide) canvas#arena{transform:scale(1.3);transform-origin:0 58%}
- body:has(#ui:not([data-page=guide],[data-page=design])>.over.wide) canvas#arena{transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
- body:has(#ui>.hub) canvas#arena{transform:translateX(calc(.5*(min(44rem,50vw) - var(--flap))))}
- body:has(#ui[data-enter]) canvas#arena{transition:opacity .5s,transform .2s cubic-bezier(.2,.75,.3,1)}
+ body:has(#ui:is([data-page=guide],[data-page=design])>.over.wide) :is(canvas#arena,#barn){transform:scale(1.3);transform-origin:0 58%}
+ body:has(#ui:not([data-page=guide],[data-page=design])>.over.wide) :is(canvas#arena,#barn){transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
+ body:has(#ui>.hub) :is(canvas#arena,#barn){transform:translateX(calc(.5*(min(44rem,50vw) - var(--flap))))}
+ body:has(#ui[data-enter]) :is(canvas#arena,#barn){transition:opacity .5s,transform .2s cubic-bezier(.2,.75,.3,1)}
 }
 @media (prefers-reduced-motion:reduce){body:has(#ui[data-page]) canvas#arena{transition:opacity .5s}}
 .fitting.panel{pointer-events:none}
@@ -428,9 +424,9 @@ canvas#arena.away{opacity:0}
 .hud-minimal :is(#card,#radar),.hud-off #radar{display:none}
 /* Replays, photographs and presentations. The picture is television, what the
    hand works with is a strap of leather along the lower edge. */
-.ride-ui,.photo,.ceremony,#lesson,.bow{background:linear-gradient(180deg,#ffe9c80d,#0000 40%,#0005),url(./interface/material/hide.webp) 0 0/28rem var(--havana);box-shadow:0 -.3rem 1.4rem #0008,0 -1px 2px #000b;pointer-events:auto}
-:is(.ride-ui,.photo,.ceremony):before{content:'';position:absolute;inset:0 0 auto;height:1.467rem;pointer-events:none;background:url(./interface/material/seam-top.webp) 0 0/auto 1.467rem repeat-x}
-.ride-ui,.photo,.ceremony{position:absolute;inset:auto 0 0;padding:1.9rem var(--edge) 1rem}
+.ride-ui,.ceremony,#lesson,.bow{background:linear-gradient(180deg,#ffe9c80d,#0000 40%,#0005),url(./interface/material/hide.webp) 0 0/28rem var(--havana);box-shadow:0 -.3rem 1.4rem #0008,0 -1px 2px #000b;pointer-events:auto}
+:is(.ride-ui,.ceremony):before{content:'';position:absolute;inset:0 0 auto;height:1.467rem;pointer-events:none;background:url(./interface/material/seam-top.webp) 0 0/auto 1.467rem repeat-x}
+.ride-ui,.ceremony{position:absolute;inset:auto 0 0;padding:1.9rem var(--edge) 1rem}
 .ride-ui input{width:100%;margin:.2em 0}
 .ride-ui .inline{gap:.35em .3em}
 .ride-ui .inline:first-child{gap:.9em;font-weight:560}
@@ -458,11 +454,6 @@ canvas#arena.away{opacity:0}
 #insight{display:block;margin:.5em .8em .3em}
 #insight:empty{display:none}
 .framing>:not(.photo){display:none!important}
-.photo{display:flex;align-items:center;justify-content:space-between;gap:1rem 2.4rem;flex-wrap:wrap}
-.photo .dials{flex:1 1 24rem;display:grid;grid-template-columns:repeat(4,minmax(0,10rem));gap:.4em 1.2em}
-.photo label{display:grid;grid-template-columns:1fr auto;gap:0 .6em;white-space:nowrap;padding:.25em .7em;margin-left:-.7em}
-.photo label input{grid-column:1/3;grid-row:2;width:100%}
-.photo label output{text-align:right;font-weight:600}
 /* Results */
 .leaders{margin-top:.4em}
 .leaders :is(td,th){padding:.42em .8em .42em 0}
@@ -497,8 +488,8 @@ canvas#arena.away{opacity:0}
 @media (pointer:coarse) and (min-aspect-ratio:11/10){.hud .strap{bottom:2.4vh;left:50%;transform:translateX(-50%)}.touch>div:nth-child(2){position:absolute;bottom:62px;left:0}.hud .strap .who img,.hud .strap .who small,.hud .strap .above:not(.warn,.ahead,.behind,.wide){display:none}#prompt{bottom:22vh}#rating{bottom:36vh}}
 /* High contrast: no texture, solid surfaces, one yellow plate. */
 body.hc{--soft:#fff;--dim:#fff;--gold:#ffd75e;--line:#ffffff80;--plate:#000;--field:#000;--rail:linear-gradient(#fff,#fff)}
-body.hc :is(.sheet,.ride-ui,.photo,.ceremony,#lesson,.bow){background:#000!important;box-shadow:0 0 0 .13rem #fff}
-body.hc :is(.sheet,.ride-ui,.photo,.ceremony):before{display:none}
+body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){background:#000!important;box-shadow:0 0 0 .13rem #fff}
+body.hc :is(.sheet,.ride-ui,.ceremony):before{display:none}
 body.hc :is(.card:has(.minimap),.plan,.atlas,.notice,#preparing){background:#fff!important;color:#000;--white:#000;--soft:#000;--gold:#000;--line:#0008;--field:#fff;--rail:linear-gradient(#000,#000)}
 body.hc :is(#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet){background:#fff!important;color:#000;--white:#000;--ink:#fff;--soft:#000;--dim:#000;--gold:#000;--line:#0008;--field:#fff;--rail:linear-gradient(#000,#000)}
 body.hc .here{color:#000;--white:#000;--soft:#000;--dim:#000;--gold:#000;--ink:#ffd75e;text-shadow:none}
@@ -556,7 +547,6 @@ body.hc .arrive h2{color:#fff;background:none;filter:none}
  .fitting #build{display:none}
 }
 @media (max-width:760px) and (max-aspect-ratio:10/11){
- .photo .dials{flex-basis:100%;grid-template-columns:1fr 1fr}
 }
 /* A phone on its side: a narrower flap, so that the face stays free. */
 @media (max-height:590px) and (min-aspect-ratio:11/10){

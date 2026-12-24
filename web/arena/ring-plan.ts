@@ -1,6 +1,7 @@
 // Where a ring has room between its lines, for any course. All in ring metres:
 // x across, z towards the gate. Nothing here knows what will stand there.
 import type {Course} from '../../content/courses'
+import {tracks} from '../show/plan'
 const {abs,min,max,atan2,round,sqrt,PI}=Math
 // Math.hypot guards against overflow and takes ten times as long.
 const hypot=(a:number,b:number)=>sqrt(a*a+b*b)
@@ -31,12 +32,19 @@ export function room(c:Course){
   let j=0,best=1e9;c.route.forEach((p,k)=>{const d=hypot(p[0]-g.p[0],p[1]-g.p[1]);if(d<best-1e-6){best=d;j=k}})
   let run=0;for(let k=j,next=10;k>0&&next<=30;k--){run+=hypot(c.route[k][0]-c.route[k-1][0],c.route[k][1]-c.route[k-1][1]);if(run>=next){lines.push([[c.route[k-1][0],-c.route[k-1][1]],to,1.7]);next+=7}}
  })
+ // The way in: the eye rests here, and nothing stands between the gate and the
+ // first question of the course.
+ const lead=jumps[0]?[jumps[0].p[0],-jumps[0].p[1]]:[gx,20]
+ // Where he goes after the finish, and the lap of honour.
+ // A little more than he needs, or what stands there pushes him against the boards.
+ const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half+1.2])
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=i-45,z=j-60;let d=min(43.7-abs(x),58.6-abs(z))
   // The corners have their own gardens, the gate its swing and its way in.
-  d=min(d,hypot(42-abs(x),57-abs(z))-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5)
+  d=min(d,hypot(42-abs(x),57-abs(z))-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,[gx,58],lead)-5.5)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
   for(const p of way){const q=hypot(x-p[0],z-p[1])-berth;if(q<d)d=q}
+  for(const [a,b,w] of after){const q=hypot(x-a,z-b)-w;if(q<d)d=q}
   for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}
   low[j*W+i]=d;for(const [a,b,w] of lines)d=min(d,near(x,z,a,b)-w);tall[j*W+i]=d
  }
@@ -45,17 +53,23 @@ export function room(c:Course){
 }
 export type Room=ReturnType<typeof room>
 export const turned=(items:readonly Disc[],x:number,z:number,ry:number)=>{const c=Math.cos(ry),s=Math.sin(ry);return items.map(d=>({x:x+d.x*c+d.z*s,z:z-d.x*s+d.z*c,r:d.r,h:d.h}))}
+// How far a place lies beside the line from the gate to the landmark at the far
+// end, in radians: left is negative.
+export const beside=(at:Room,x:number,z:number)=>{const far=atan2(-at.gx,126);return atan2(x-at.gx,64-z)-far}
 // The best ground for a group of things. It turns to the gate, fills the view
-// from there first and keeps away from the groups that stand already.
-export function settle(at:Room,items:readonly Disc[],stood:readonly {x:number,z:number,R:number,kind?:number}[],bias=0,kind=-1){
+// from there first and keeps away from the groups that stand already. What is
+// tall frames the view: it goes to the sides and never before the landmark.
+// `hand` asks for one side, `air` is the empty ground round a group.
+export function settle(at:Room,items:readonly Disc[],stood:readonly {x:number,z:number,R:number,kind?:number}[],bias=0,kind=-1,hand=0,air=2.6){
  let best=-1e9,out:{x:number,z:number,ry:number}|undefined
  const R=max(...items.map(d=>hypot(d.x,d.z)+d.r)),tall=max(...items.map(d=>d.h))
  for(let z=-55;z<=55;z+=2)for(let x=-41;x<=41;x+=2){
   if(at.free({x,z,r:0,h:0})<.8)continue
-  let gap=1e3,twin=0;for(const o of stood){const d=hypot(o.x-x,o.z-z);gap=min(gap,d-o.R-R);if(o.kind===kind)twin=max(twin,Math.exp(-((d/34)**2)))};if(gap<.7)continue
-  const dx=at.gx-x,dz=64-z,far=hypot(dx,dz),side=abs(atan2(-dx,dz)-.25)
+  let gap=1e3,twin=0,same=1e3;for(const o of stood){const d=hypot(o.x-x,o.z-z);gap=min(gap,d-o.R-R);if(o.kind===kind){twin=max(twin,Math.exp(-((d/34)**2)));same=min(same,d)}};if(gap<air||air>1&&same<27)continue
+  const dx=at.gx-x,dz=64-z,far=hypot(dx,dz),off=beside(at,x,z),side=abs(off)
+  if(tall>1.5&&far<88&&side*far<3.5+R+far*.05)continue
   // Near the gate the low things, further off the tall ones.
-  const score=min(gap,11)*.55+7*Math.exp(-(((far-26-tall*2-bias)/22)**2))-6*max(0,side-.62)-.02*far-9*twin
+  const score=min(gap,11)*.55+7*Math.exp(-(((far-26-tall*2-bias)/22)**2))-6*max(0,side-.66)-.02*far-9*twin+(tall>1.5?5:2)*min(1,side/.34)+(hand&&off*hand>0?5:0)
   if(score<=best)continue
   const face=atan2(dx,dz)
   for(const turn of [0,.45,-.45,.9,-.9,PI/2]){const ry=round((face+turn)*100)/100;if(turned(items,x,z,ry).every(d=>at.free(d)>.1)){best=score;out={x,z,ry};break}}

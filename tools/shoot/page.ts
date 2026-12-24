@@ -18,9 +18,11 @@ import {packAssists,St,stateSize} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
 import {presets} from '../../web/view/presets'
 import {cropper,regionOf} from './crop'
+import * as school from './school'
+import {study} from '../../web/horse/pace-change'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={round?:boolean,calm?:boolean,weather?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -72,6 +74,10 @@ export async function open(canvas:HTMLCanvasElement){
  const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1',of]:string[])=>{
   const version=of?+of:typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[(who==='stop'?'near':who) as 'good'],wasm=await core(version)
   if(who==='old')return ridden(c,mount%3)
+  if(who==='paces'){
+   const c=school.place(),old=await core(22),d=school.teach(new Run(old,c,mount%3,school.help,0,0,undefined,{version:22,mount:{...neutral,...traitsOf(mount)}}))
+   d.c=c;return new Run(old,c,mount%3,d.help,0,0,d)
+  }
   const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...who==='stop'?{courage:5,trust:15}:traitsOf(mount)}}),rider=new Rider(c,skill,seed)
   // `stop` is a rider on a timid horse who takes all pace away before the third fence.
   const m=()=>{const k=rider.ride(r.s);if(who==='stop'&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){k[1]=-1;k[2]=0;k[3]=0;k[5]=r.s[21]<7&&r.s[5]>2?2:0}return k}
@@ -95,18 +101,18 @@ export async function open(canvas:HTMLCanvasElement){
   const clothes=JSON.stringify(way.yard)
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
-  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.rider,ask.saved?.id,round,way.preset].join()
+  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.turn,ask.rider,ask.saved?.id,round,way.preset].join()
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
-   if(ask.rider)run=played[[ring,mount,ask.rider].join()]??=await play(ring===undefined?schooling:tracks[ring],mount,ask.rider)
+   if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(site>=200?trails[site-200]:ring===undefined?schooling:tracks[ring],mount,ask.rider)
    if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.choreography,d)}
    // Bypass the software compaction so this matches a real GPU.
    let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
    // The weather hangs on the course. A ride without water is built as ever.
-   if(ask.weather){
-    const [wet,rain=0,cloud=rain?1:.5,mist=0,wind=4]=ask.weather
-    place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}
+   if(ask.weather||ask.turn){
+    const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=ask.weather??[],[from,to,then=0,clouds=then?1:.4]=ask.turn??[]
+    place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6],...(ask.turn?{change:{from,to,rain:then,cloud:clouds}}:{})}}
    }
    await travel(place)
    lap('load the venue')
@@ -124,9 +130,10 @@ export async function open(canvas:HTMLCanvasElement){
    view.scene.traverse((o:any)=>o.userData.close?.(view.camera,.5,1))
   }
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
-  view.actor.way.ride=run.version>=22?run.rec:undefined
+  view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined
   run.seek(tick)
   let s=run.s
+  study.off=!!ask.before
   // Ride on until this many metres are left to a numbered jump.
   if(near){
    const g=run.course.g[near[0]]
@@ -170,6 +177,8 @@ export async function open(canvas:HTMLCanvasElement){
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
   const own=(view.actor as any).way;if(own&&!ask.feel)own.ride=run.rec
+  // A still, however few frames it gathers.
+  view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
   const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())

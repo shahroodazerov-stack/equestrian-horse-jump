@@ -12,6 +12,7 @@ import type * as T from 'three'
 import type {Course} from '../../content/courses'
 import {plateFor} from '../photo-sky'
 import {conditionsOf} from './conditions'
+import {spotFor} from './places'
 import {closed,skyKind} from './skies'
 
 export type Clouds={
@@ -60,10 +61,11 @@ const fair:[number,number]=[.36,.70]
 export function cloudsOf(c:Course):Clouds|undefined{
  const kind=skyKind(c)
  if(c.night||c.circuit?.hour==='evening'||c.mode===1||closed(kind))return
- const w=conditionsOf(c),id=c.circuit?.site??0
- const [some,depth]=kind?torn:skies[plateFor(c)]??fair,cover=Math.max(some,.1+.7*w.cloud)
+ const w=conditionsOf(c),id=c.circuit?.site??0,spot=spotFor(c),own=spot?.clouds
+ if(own===false&&w.cloud<.25)return
+ const [some,depth]=kind?torn:own||(skies[plateFor(c)]??fair),cover=Math.max(some,.1+.7*w.cloud)
  const r=(k:number)=>{const v=sin((w.seed%9973+17*id+(c.land?.length??0)*3.7+1)*k)*4373.13;return v-floor(v)}
  // Up there it blows harder than in the ring, and never not at all.
- const speed=3.4+1.1*w.wind[0],heading=w.wind[0]?w.wind[1]:6.2832*r(12.98)
+ const speed=(spot?.blow??3.4)+1.1*w.wind[0],heading=w.wind[0]?w.wind[1]:6.2832*r(12.98)
  return {cover,depth,size:c.mode===2?62:34,drift:[speed*sin(heading),-speed*cos(heading)],from:[8192+700*r(78.23),8192+700*r(37.72)]}
 }

@@ -2,7 +2,10 @@
    result, one sentence and one offer. Opened, it is a broad table. */
 .report .sheet{--white:var(--paper-ink);--ink:#f6efdd;--soft:var(--paper-soft);--dim:#7d6b56;--gold:#8a5f10;--line:#2a211a2b;--field:#efe7d3;--rail:linear-gradient(#2a211a,#2a211a);--slower:#2b6d9c;--steady:#2a211a;--faster:#c4601a;--better:#1f6b3c;
  align-self:flex-end;width:34rem;max-width:calc(100vw - 2*var(--gap));height:auto;max-height:calc(100vh - 2*var(--gap));margin:var(--gap) 0 var(--gap) max(var(--gap),calc(var(--edge) - 2.2rem));padding:1.8rem 2.2rem 1.35rem;gap:1rem;transform:rotate(-.25deg);transform-origin:0 100%;color:var(--paper-ink);
- background:linear-gradient(115deg,#fff5 0,#fff0 30%,#0000 70%,#5a3c140f),url(./material/paper.webp) #f1ead8;box-shadow:0 1px 2px #0009,0 .9rem 2.3rem #0008}
+ background:linear-gradient(115deg,#fff5 0,#fff0 30%,#0000 70%,#5a3c140f),url(./material/paper.webp) #f1ead8;
+ /* Not one sheet but a few, on a dark table: over a full grandstand the paper
+    needs an edge of its own and a shade that keeps the crowd away from it. */
+ box-shadow:0 0 0 1px #6b513033,.13rem .16rem 0 #d8ccb0,.16rem .2rem 0 1px #5a3c1455,.27rem .32rem 0 #cabd9e,.3rem .36rem .22rem #000b,0 1rem 2.6rem #000a,0 0 7rem 1rem #0007}
 .report{--gap:max(1.1rem,3.2vh);container:report/size}
 .report .sheet:before{content:none}
 #ui[data-enter=in] .report .sheet{animation:laid .22s cubic-bezier(.2,.7,.3,1) both}
@@ -51,9 +54,14 @@
 .report tr.me td{background:#5a3c1417;border-color:#2a211a66}
 /* One line for each fence. A good one stays quiet. */
 .fencerow,.fencehead{display:grid;grid-template-columns:2.7rem 5.9rem 3.5rem 5rem minmax(0,1fr);align-items:center;width:100%;padding:0 .35rem;border-bottom:1px solid var(--line)}
-.both>*{grid-template-columns:2.7rem 5.9rem 3.3rem 4.4rem 4.4rem minmax(0,1fr)}
+.both :is(.fencerow,.fencehead){grid-template-columns:2.7rem 5.9rem 3.3rem 4.4rem 4.4rem minmax(0,1fr)}
 .fencehead{position:sticky;top:0;z-index:2;background:var(--field);min-height:1.75rem;font-size:.93rem;color:var(--paper-soft);border-color:var(--paper-ink);white-space:nowrap}
 .fencerow{min-height:1.55rem;color:var(--soft)}
+/* Every fence can be ridden again, from its own line. */
+.fenceline{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}
+.fenceline .fencerow{border:0}
+.fencemore{padding:0 .7rem;color:var(--paper-soft);font-size:.96rem;font-weight:560}
+.fencemore:is(:hover,:focus-visible){color:var(--paper-ink)}
 .fencerow b{font-weight:650;color:var(--white)}
 .fencerow span{white-space:nowrap}
 .fencerow em{color:var(--white);line-height:1.2}
@@ -120,4 +128,28 @@ body.hc .courseplan text{stroke:#fff}
  .report.whole .bar{display:grid}
  .report.whole .also{margin-left:0}
  .fencehead{position:static}
+}
+/* A low window has no room for a sentence under a result. They stand side by
+   side, and what is opened scrolls as one sheet, with the buttons in reach. */
+@media (max-height:560px){
+ .report{--gap:.7rem}
+ .report:not(.whole) .sheet{display:grid;grid-template:auto auto/minmax(0,1fr) minmax(0,1.12fr);align-content:end;gap:.7rem 1.6rem;width:min(48rem,100vw - 2*var(--gap));max-width:none;flex:none;margin:var(--gap);padding:1.1rem 1.4rem .8rem;transform:none}
+ .report:not(.whole) header{gap:.6rem}
+ .report:not(.whole) h2{font-size:2.3rem}
+ .report:not(.whole) .stats{gap:.4rem 1.3rem;padding:.5rem 0 0;border-bottom:0}
+ .report:not(.whole) .stat strong{font-size:1.35rem}
+ .report:not(.whole) .sheet>.body{overflow:visible;align-self:center;padding-left:1.4rem;border-left:1px solid var(--line)}
+ .report:not(.whole) blockquote{font-size:1.16rem;line-height:1.3}
+ .report:not(.whole) :is(.earned,.noteline){margin-top:.45rem}
+ .report:not(.whole) .bar{grid-column:1/3;display:flex;align-items:center;gap:.4rem 1.2rem;padding-top:.6rem;border-top:1px solid var(--line)}
+ .report:not(.whole) .also{flex:1}
+ .report .primary{min-height:2.6rem;font-size:1.25rem}
+ .report.whole .sheet{overflow:auto;height:calc(100vh - 2*var(--gap));padding:.9rem 1.4rem 0;gap:.6rem;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
+ .report.whole .sheet{scroll-padding:.6rem 0 4.4rem}
+ .report.whole :is(header,.sheet>.body){flex:none;overflow:visible}
+ .report.whole .sheet>.body{display:flex;flex-direction:column}
+ .report.whole .columns{order:-1}
+ .report.whole .column{overflow:visible;-webkit-mask-image:none;mask-image:none}
+ .report.whole .bar{display:flex;align-items:center;gap:.4rem 1.2rem;position:sticky;bottom:0;z-index:3;margin:0 -1.4rem;padding:.4rem 1.4rem .5rem;background:url(./material/paper.webp) #f1ead8;border-top:1px solid var(--line)}
+ .report.whole .fencehead{position:static}
 }

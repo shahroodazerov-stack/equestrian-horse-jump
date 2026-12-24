@@ -1,14 +1,24 @@
-import {readFileSync,writeFileSync,readdirSync,copyFileSync} from 'node:fs'
+import {readFileSync,writeFileSync,readdirSync,copyFileSync,rmSync,existsSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import {credit} from './credits.mjs'
+import {alsoWebp} from './assets/compress-sets.mjs'
 // GAME names another folder for a build that is not to be shipped.
 const dist=process.env.GAME||'dist'
 let hash=d=>createHash('sha256').update(d).digest('hex')
 for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@fontsource-variable/archivo/LICENSE','Archivo'],['three/LICENSE','Three']])copyFileSync('node_modules/'+source,dist+'/'+name+'-license.txt')
+copyFileSync('node_modules/typescript/LICENSE.txt',dist+'/Basis-license.txt') // Apache 2.0, the licence of the part that unpacks pictures
+// A picture that stays compressed on the card ships once. Its WebP is the master
+// and stays here, except where the game also paints with it.
+for(const f of readdirSync(dist,{recursive:true}).map(f=>String(f).replaceAll('\\','/')).filter(f=>f.endsWith('.ktx2'))){
+ const master=dist+'/'+f.slice(0,-5)+'.webp'
+ if(existsSync(master)&&!alsoWebp(f.slice(0,-5)))rmSync(master)
+}
 let files=readdirSync(dist,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(dist.length+1)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
 // A picture takes four bytes a pixel on the card, plus its smaller copies.
 function resident(id,b){
+ // Compressed pictures take one byte for each pixel.
+ if(id.endsWith('.ktx2'))return Math.ceil(b.readUInt32LE(20)*b.readUInt32LE(24)*Math.max(1,b.readUInt32LE(32))*4/3)
  if(!id.endsWith('.webp'))return b.length
  const kind=b.toString('latin1',12,16)
  const [w,h]=kind==='VP8X'?[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)]:kind==='VP8L'?[1+(b.readUInt32LE(21)&16383),1+(b.readUInt32LE(21)>>>14&16383)]:[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]

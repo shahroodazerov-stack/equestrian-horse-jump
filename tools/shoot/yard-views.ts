@@ -12,6 +12,8 @@ const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 import {gate,type Gate} from '../../web/yard/barn/gate'
 import {lead} from '../../web/yard/barn/lead'
 import {feed} from '../../web/yard/barn/feed'
+import {night} from '../../web/yard/barn/night'
+import {horseOf} from '../../content/wardrobe'
 type Fields=Record<string,string>
 type Show=(t:number,cut:boolean)=>Lens
 export async function fixed(set:Stage){
@@ -55,6 +57,18 @@ export async function fixed(set:Stage){
   async door(look:Horse,f:Fields):Promise<Show>{
    const l=bring(look,f),b=stall=box(set),m=manner(f),lens=doorLens(b);b.shade(l);b.open(Number(f.open??0))
    return t=>{set.ground(l,l.pose(t,greeting(b,m,lens.from,Number(f.since??t))));return {...lens,from:lens.from.clone(),to:lens.to.clone()}}
+  },
+  // The first night of a foal: t is the moment of the score in barn/newborn.ts.
+  async night(look:Horse,f:Fields):Promise<Show>{
+   for(const h of set.horses.splice(0))set.world.remove(h.root)
+   stall?.dispose();stall=undefined;work?.dispose()
+   const n=night(set,set.light!,{mare:{look:{...horseOf(undefined,Number(f.dam??0)),mane:'long',bonnet:'none'},who:{seed:3,lively:.4}},foal:{look:{...look,mane:'hogged',clip:'none',marks:'none',tail:'natural'},who:{seed:7,lively:.7}},trust:Number(f.trust??.6),still:true,few:f.few==='1'}),hand={x:0,y:0,down:false,on:true};work=n;let began=false;if(f.nofur)n.foal.root.traverse(q=>{if(q.name==='Short hair')q.visible=false});if(f.list)n.foal.root.traverse(q=>{if((q as {isMesh?:boolean}).isMesh)console.log(q.name,(q as never as {geometry:{userData:unknown}}).geometry.userData)});if(f.shade==='0')n.spot.castShadow=false;if(f.lamp==='0')n.spot.intensity=0;if(f.nomark==='1')set.shine({tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.07,.08,.118],sun:[0,0,0],from:[0,1],lamp:0})
+   return t=>{
+    const lead=Number(f.lead??1.6);if(!began||n.state.t>t){began=true;n.to(Math.max(0,t-lead));if(f.came)n.state.came=Number(f.came);if(f.dry)n.state.rubbed=9*Number(f.dry)}
+    hand.down=f.hold==='1';if(f.allowed==='1')n.state.allowed=true;if(f.at){const [x,y]=f.at.split(',').map(Number);hand.x=x+.05*Math.sin(n.state.clock*7);hand.y=y}
+    for(let i=0;n.state.t<t-1e-3&&i<(f.for?Number(f.for)*30:900);i++)n.step(1/30,hand,16,9)
+    if(f.log)console.log(JSON.stringify(n.state),JSON.stringify(n.foalPose?.bend),JSON.stringify(n.damPose?.bend),n.box.root.worldToLocal(n.dam.lips.clone().applyMatrix4(n.damPose!.face).applyMatrix4(n.damPose!.root)).toArray().map(v=>v.toFixed(2)).join(' '));if(f.aim){const q=f.aim.split(',').map(Number);const to=n.box.at(q[0],q[1],q[2]);return {...n.lens,from:f.eye?n.box.at(...f.eye.split(',').map(Number) as [number,number,number]):n.lens.from.clone(),to,focus:undefined}}return {...n.lens,from:n.lens.from.clone(),to:n.lens.to.clone()}
+   }
   },
   async feed(look:Horse,f:Fields):Promise<Show>{
    const l=bring(look,f),g=feed(set,l,manner(f),{...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;let clock=0

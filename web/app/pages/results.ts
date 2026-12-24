@@ -6,6 +6,9 @@ import {challenge,goldTime} from '../../../content/pace'
 import {awards} from '../../awards'
 import {lessonTitle} from '../../coach'
 import {strength} from '../../interface/level-page'
+import {todayField} from '../../interface/today-page'
+import {isFirstClass,starters} from '../../interface/first-class'
+import {conditionsOf,everWet} from '../../light/conditions'
 import {convert} from '../../competition'
 import {splitSheet} from '../../field'
 import {reduceSheet} from '../../judging'
@@ -17,6 +20,7 @@ import {empty} from '../../sim'
 import {cover,report} from '../../interface/report'
 import {btn,panel} from '../../ui'
 import {Ride} from '../../vault'
+import {ceremony} from '../../show/honour/stage'
 import {page} from '../flow'
 import {entrant,entryName,eventLabel,ordinal,primary,stat,table,teamFlag,time,titleOf} from '../format'
 import {drawn,dueFrame} from '../loop'
@@ -26,8 +30,13 @@ import {app,endings,type Outcome} from '../state'
 import {career} from './career'
 import {finalRank,standings} from './championships'
 const season=()=>app.disk.career?.season??1
-const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour)
-export const rivals=()=>app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined,strength())
+const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour,c.conditions)
+export const rivals=()=>{
+ // The class of the day has a field of its own, drawn from its date.
+ const day=todayField();if(day)return field(day.day.course,app.horse,day.day.n,day.day.off,day.level)
+ if(isFirstClass(app.course))return starters(strength())
+ return app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined,strength())
+}
 export function classResult(r:{status:number,score:number,time:number}):Outcome{
  const p=entrant(),done=r.status===1
  let me:Line={name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,you:true}
@@ -41,7 +50,7 @@ export function classResult(r:{status:number,score:number,time:number}):Outcome{
  if(of!==app.course){me={...app.grandPrix!.line,off:{faults:done?r.score:99,time:r.time}};app.grandPrix=undefined}
  rows.push(me)
  const place=me.out?0:placed(rows),career=app.disk.career??={season:1,cash:0,places:{}},old=career.places[of.id]
- if(place&&(!old||place<old))career.places[of.id]=place
+ if(place&&!todayField()&&(!old||place<old))career.places[of.id]=place
  return {rows,place,waiting:false,class:of}
 }
 export function fieldReport(ride:Ride){
@@ -57,6 +66,8 @@ export function fieldReport(ride:Ride){
 // Jumping and cross-country are written on the report of web/interface. The
 // sheet of marks below is for dressage.
 export function results(){
+ // First the horses come back in, if there is a prize to give. web/show/honour.
+ if(ceremony())return
  // After a career round Esc leads back to the show, not out of the career.
  page('results',app.course.entry?'career':'home')
  if(app.course.mode===1)marks();else report()
@@ -76,7 +87,7 @@ function marks(){
  miss.type===8?tr`Keep the canter forward to the far edge.`:tr`Jump the fences in order, with the red flag on your right.`
  const musical=d&&app.course.id==='music'&&r.marks.length?stat(tr`Timing`,(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'%'):''
  const coaching=miss?`<p class="why"><b>${eventLabel(miss)}</b>${reason} ${btn('inspect'+Math.max(0,(takeoff?.tick||miss.tick)-125),tr`Watch it`,'link')}</p>`:''
- const gold=challenge(app.course)&&res.status===1?goldTime(app.course,app.horse):0
+ const gold=challenge(app.course)&&res.status===1&&!everWet(conditionsOf(app.course))?goldTime(app.course,app.horse):0
  const reward=gold&&!res.score?res.time<=gold?tr`Gold`:tr`${(res.time-gold).toFixed(2)} s from gold`:''
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?res.score===1?tr`1 fault`:tr`${+res.score.toFixed(2)} faults`:tr`Clear`
  const final=q?.reason==='Championship complete'?finalRank(q):out?.place??0

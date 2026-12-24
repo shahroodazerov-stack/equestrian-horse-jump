@@ -3,7 +3,7 @@
 // so the sun of the day lights them and the air in between takes its share.
 import * as T from 'three'
 import type {Course} from '../content/courses'
-import type {Plate,Rig} from './photo-sky'
+import {plateMap,type Plate,type Rig} from './photo-sky'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 
@@ -47,8 +47,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
   if(shrink>1){const k=document.createElement('canvas');k.width=img.naturalWidth/shrink;k.height=img.naturalHeight/shrink;const x=k.getContext('2d')!;x.imageSmoothingQuality='high';x.drawImage(img,0,0,k.width,k.height);source=k}
   const t=new T.Texture(source);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return t
  }
- const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=new T.Texture(p.image)
- plate.colorSpace=T.NoColorSpace;plate.wrapS=T.RepeatWrapping;plate.minFilter=plate.magFilter=T.LinearFilter;plate.generateMipmaps=false;plate.needsUpdate=true
+ const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=plateMap(p)
  const g=new T.BufferGeometry(),at:number[]=[],index:number[]=[],n=128,r=690
  for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of [e0,e1])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)

@@ -10,6 +10,9 @@ import * as T from 'three'
 import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
 import type {Mood} from './light/moods'
+import {mistShader,type LowMist} from './light/low-mist'
+import type {Fall} from './light/rain'
+import {presets,type Passes} from './view/presets'
 
 export type Shot={
  focus:number          // distance to the subject in metres
@@ -17,10 +20,11 @@ export type Shot={
  travel?:T.Vector3     // movement of the camera while the shutter is open
  overlay?:boolean      // keep the background transparent
  exposure?:number
+ dt?:number             // seconds since the last picture. Without them the iris is right at once, as for a photograph
  pair?:T.Object3D      // horse and rider, to follow each limb between frames
  cut?:boolean          // forget the frames before
 }
-export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void}
+export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void,warm:()=>void,iris:()=>number[]}
 export const levels=6
 
 const unproject=`
@@ -181,6 +185,7 @@ const combineShader=`
  uniform float ambient;
  ${unproject}
  ${airShader}
+ ${mistShader}
  void main(){
   vec4 c=texture2D(src,at);
   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
@@ -204,6 +209,7 @@ const combineShader=`
    c.rgb*=mix(vec3(1.),light,.86);
    c.rgb=atmosphere(at,c.rgb);
   }
+  c.rgb=mistOver(at,c.rgb,raw);
   if(beamKey.r>0.)c.rgb+=beamKey*texture2D(beams,at).r*(raw<1.?1.-exp(-distanceAt(at)*.045):.55);
   gl_FragColor=c;
  }`
@@ -339,6 +345,7 @@ function motion(){
  }
  return {
   field,release,follow,
+  warm(r:T.WebGLRenderer){const eye=new T.PerspectiveCamera();r.setRenderTarget(field);r.compile(scene,eye)},
   // The pose as it was just drawn becomes the past of the next frame.
   remember(){
    for(const p of parts){
@@ -447,6 +454,7 @@ const shutterShader=`
  uniform sampler2D src;
  uniform vec2 pixel;
  uniform vec3 travel;
+ uniform float longest;
  ${unproject}
  vec2 sweep(vec2 uv){
   vec3 q=positionAt(uv)+travel;
@@ -454,7 +462,7 @@ const shutterShader=`
   if(clip.w<.05)return vec2(0.);
   vec2 d=(uv-(clip.xy/clip.w*.5+.5))/pixel;
   float l=length(d);
-  return d*min(1.,LONGEST/max(l,.001));
+  return d*min(1.,longest/max(l,.001));
  }
  // The share of a pixel that the pair covers.
  float cover(float a){return clamp(2.-2.*a,0.,1.);}
@@ -468,8 +476,8 @@ const shutterShader=`
   float phase=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
   vec3 sum=c.rgb*(1.05-keep);
   float total=1.05-keep;
-  for(int i=0;i<10;i++){
-   vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/10.-.5);
+  for(int i=0;i<14;i++){
+   vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/14.-.5);
    if(any(lessThan(to,vec2(0.)))||any(greaterThan(to,vec2(1.))))continue;
    vec4 s=texture2D(src,to);
    float w=1.-cover(s.a);w*=w;
@@ -524,30 +532,60 @@ export const look={contrast:1.31,colour:1.29}
 const warm=[1.045,1,.945]
 // The iris follows a meter weighted to the middle of the picture, where
 // the horse is. It gives way by part of what the meter asks, so shade still
-// looks like shade. Highlights count for little.
-const meterShader=`
- varying vec2 at;varying float iris;
- uniform sampler2D glow;uniform float exposure,overlay,fixed_;
+// looks like shade. Highlights count for little. A motor turns it: one pixel
+// keeps the opening, and it goes towards what the meter asks in its own time,
+// so a white fence that crosses the middle doesn't make the picture blink.
+export const irisTime={open:.5,close:.25} // seconds for two thirds of the way
+const irisShader=`
+ uniform sampler2D glow,past;uniform float exposure,fixed_;uniform vec2 pace;
  void main(){
-  at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=1.;
-  if(overlay<.5&&fixed_<.5){
+  float ask=1.;
+  if(fixed_<.5){
    float sum=0.,all=0.;
    for(int i=0;i<7;i++)for(int j=0;j<5;j++){
     vec2 q=vec2(.14+.12*float(i),.16+.15*float(j)),d=(q-vec2(.5,.42))*vec2(1.7,1.5);
     float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d));
     sum+=w*log(clamp(l,.004,.9));all+=w;
    }
-   float ask=KEY/exp(sum/all);iris=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
+   ask=KEY/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
   }
+  float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;
+  gl_FragColor=vec4((go<1.&&was>.1?was*pow(ask/was,go):ask)/WHOLE,ask/WHOLE,0.,1.);
  }`
+const openShader=`
+ varying vec2 at;varying float iris;
+ uniform sampler2D meter;uniform float overlay;
+ void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
 const gradeShader=`
  varying vec2 at;varying float iris;
  uniform float contrast,colour,fill,leaf;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
- uniform float exposure,aspect,overlay;
+ uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
+ float dice(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ // Drops on the front of the lens, small ones that sit and a few that slide. Each
+ // is a lens of its own that turns the picture over, far out of focus. Gives how
+ // far to look aside, and how much of the pixel lies under water.
+ vec3 beads(vec2 uv){
+  // They slide down and lean with the wind.
+  vec3 sum=vec3(0.);vec2 p=uv*vec2(aspect,1.);p.x-=p.y*glass.z*.03;
+  for(int k=0;k<2;k++){
+   float n=k==0?6.5:2.7,own=glass.w*7.+float(k)*31.;vec2 g=p*n+own;
+   if(k==1){float col=floor(g.x);g.y+=glass.y*(.05+.16*dice(vec2(col,own)))+.12*sin(glass.y*.9+col*2.);}
+   vec2 c=floor(g);float beat=glass.y*(k==0?.05:.03)+dice(c+3.1)*11.,age=fract(beat);c+=floor(beat)*vec2(17.,5.);
+   // Fewer towards the middle, where the horse is.
+   vec2 out_=uv-.5;if(dice(c)>glass.x*(k==0?.42:.34)*smoothstep(.05,.30,dot(out_,out_)))continue;
+   float r=mix(.07,.22,pow(dice(c+7.7),1.6))*smoothstep(0.,.03,age)*smoothstep(1.,.86,age);
+   vec2 o=fract(g)-.5-(vec2(dice(c+1.3),dice(c+5.9))-.5)*.36;o.x+=.06*r*sin(o.y*23.);o.y*=k==0?.92:.72;
+   float d=length(o)/max(r,1e-4);if(d>=1.)continue;
+   float m=smoothstep(1.,.45,d);
+   if(m>sum.z)sum=vec3(-o/n*vec2(1./aspect,1.)*(3.+2.*d*d),m);
+  }
+  return sum;
+ }
  void main(){
-  vec2 q=at-.5;
+  vec2 q=at-.5;vec3 wet=vec3(0.);
+  if(glass.x>0.&&overlay<.5)wet=beads(at);
   // Residual lateral colour of a long zoom, zero on the axis.
   float edge=dot(q,q);
   vec4 c=texture2D(src,at);
@@ -559,6 +597,7 @@ const gradeShader=`
   float alpha=1.;
   if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
   else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.055);
+  if(wet.z>0.)c.rgb=mix(c.rgb,textureLod(glow,clamp(at+wet.xy,.01,.99),0.).rgb*mix(.72,1.12,wet.z),wet.z*.86);
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
   float fall=1./(1.+.72*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
@@ -632,10 +671,10 @@ const finishShader=`
 // Halton points in bases two and three, centred on the pixel.
 const shakes=[[0,-1/6],[-1/4,1/6],[1/4,-7/18],[-3/8,-1/18],[1/8,5/18],[-1/8,-5/18],[3/8,1/18],[-7/16,7/18]]
 
-export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,steady=true):Pipeline{
+export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,steady=true,passes:Passes=presets.cinematic.passes):Pipeline{
  const gl=renderer.getContext() as WebGL2RenderingContext
  const float=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
- const wanted=light?0:4
+ const wanted=light?0:passes.samples||4
  const samples=wanted&&gl.getInternalformatParameter(gl.RENDERBUFFER,float?gl.RGBA16F:gl.RGBA8,gl.SAMPLES)?.includes(wanted)?wanted:0
  const type=float?T.HalfFloatType:T.UnsignedByteType
  const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
@@ -654,26 +693,30 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  }
  const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
- const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:3,STEPS:6}):undefined
+ const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
  const calm=rich?make(smoothShader,{}):undefined
- const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:26}):undefined,spread=rich?make(spreadShader,{}):undefined
+ const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value},rainbow:{value:0}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
- const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:44}):undefined
+ const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
- const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
+ const shutter=make(shutterShader,{travel:{value:travel},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},fixed_:{value:0},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)}},{RICH:Number(rich),KEY:'.43'})
- grade.vertexShader=meterShader
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
+ grade.vertexShader=openShader
+ // Bytes are too coarse to creep towards a goal. There the iris answers at once.
+ const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)}},{KEY:'.43',WHOLE:float?'1.':'2.55'})
+ const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
+ let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
  const full=[own(surface()),own(surface())]
  const gathered=settle?[own(surface()),own(surface())]:[]
- const last={frames:0,eye:new T.Matrix4(),clip:new T.Matrix4(),lens:undefined as T.Camera|undefined,fov:0},still=new T.Matrix4(),seen=new T.Matrix4()
+ const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
  const limbs=settle&&float?motion():undefined
  const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
  const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
@@ -700,11 +743,16 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
   const reset=renderer.info.autoReset
   try{
    const held=!!settle&&!shot.overlay
-   if(held){
+   let jumped=true
+   if(!shot.overlay){
     if(!eye.parent)eye.updateMatrixWorld()
-    const m=eye.matrixWorld.elements,o=last.eye.elements
+    const m=eye.matrixWorld.elements,o=cut.eye.elements
     // A new lens, a jump of the camera or a turn of more than ten degrees.
-    if(shot.cut||last.lens!==eye||Math.abs(last.fov-eye.fov)>4||(m[12]-o[12])**2+(m[13]-o[13])**2+(m[14]-o[14])**2>2.2||m[8]*o[8]+m[9]*o[9]+m[10]*o[10]<.985)last.frames=0
+    jumped=!!shot.cut||cut.lens!==eye||Math.abs(cut.fov-eye.fov)>4||(m[12]-o[12])**2+(m[13]-o[13])**2+(m[14]-o[14])**2>2.2||m[8]*o[8]+m[9]*o[9]+m[10]*o[10]<.985
+    cut.eye.copy(eye.matrixWorld);cut.lens=eye;cut.fov=eye.fov
+   }
+   if(held){
+    if(jumped)last.frames=0
     still.copy(eye.projectionMatrix)
     const n=last.frames%8,u=settle.uniforms
     u.shake.value.set(last.frames?shakes[n][0]/width:0,last.frames?shakes[n][1]/height:0)
@@ -744,6 +792,9 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
      u.airSource.value.copy(field.towers?field.origin:field.sun)
      u.airDirect.value.copy(field.direct);u.airDiffuse.value.copy(field.diffuse)
     }
+    const mist=world.userData.lowMist as LowMist|undefined
+    if(mist){u.lowMist.value.copy(mist.low);u.mistAir.value.copy(mist.air);u.mistKey.value.copy(mist.key);u.mistSun.value.copy(mist.sun)}else u.lowMist.value.setScalar(0)
+    u.rainbow.value=mist?.bow??0
     // Beams of sunlight, only while the lens looks towards the sun.
     const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
     u.beamKey.value.setScalar(0)
@@ -760,6 +811,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     const to=next();run(combine,to);image=to
    }
    lens.widest.value=height*.017
+   // The longest line a point draws, as a part of the picture and not in pixels.
+   shutter.uniforms.longest.value=height*.05
    lens.focus.value=Math.max(.3,shot.focus)
    lens.strength.value=.25*shot.aperture*height*projection.elements[5]
    if(halve&&bokeh&&refocus&&shot.aperture>0&&!shot.overlay&&lens.strength.value/lens.focus.value>.5){
@@ -777,14 +830,20 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     u.keep.value=Number(last.frames>0)
     u.src.value=image.texture;u.past.value=from.texture;texel(settle,image)
     run(settle,to);image=to
-    last.eye.copy(eye.matrixWorld);last.clip.copy(seen)
-    last.lens=eye;last.fov=eye.fov;last.frames++
+    last.clip.copy(seen);last.frames++
    }
    finish.uniforms.single.value=Number(!settle||!!shot.overlay||last.frames<3)
    if(shot.travel&&!shot.overlay&&shot.travel.lengthSq()>.000004){
     travel.copy(shot.travel).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
     shutter.uniforms.src.value=image.texture;texel(shutter,image)
     const to=next();run(shutter,to);image=to
+   }
+   // Rain falls into the finished picture, see web/light/rain.ts. Never into the
+   // one that the next frame looks back at.
+   const fall=shot.overlay?undefined:world.userData.fall as Fall|undefined
+   if(fall?.falling()){
+    if(!full.includes(image)){travel.setScalar(0);shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
+    fall.draw(renderer,eye,image,depth,{focus:lens.focus.value,strength:lens.strength.value,widest:lens.widest.value,calm:!shot.aperture})
    }
    if(!shot.overlay){
     let source=image
@@ -797,16 +856,23 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
      run(up,rise[i]);source=rise[i]
     }
     grade.uniforms.glow.value=source.texture
+    const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
+    u.glow.value=source.texture;u.past.value=from.texture
+    u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
+    // In a studio the lens stays put, so that a black coat stays black.
+    u.fixed_.value=Number(!!world.userData.studio)
+    if(jumped||!float||dt<=0)u.pace.value.set(1,1)
+    else u.pace.value.set(1-Math.exp(-dt/irisTime.open),1-Math.exp(-dt/irisTime.close))
+    run(iris,to);grade.uniforms.meter.value=to.texture
    }
    grade.uniforms.src.value=image.texture
    grade.uniforms.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-   // In a studio the lens stays put, so that a black coat stays black.
-   grade.uniforms.fixed_.value=Number(!!world.userData.studio)
    grade.uniforms.aspect.value=width/height
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.fromArray(mood?.punch??(world.userData.punch as number[]|undefined)??[0,0])
    g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    finish.uniforms.src.value=picture.texture;texel(finish,picture)
    run(finish,null)
@@ -815,6 +881,14 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    renderer.info.autoReset=reset
   }
  }
+ // Compile what the first picture did not need: the blur of a longer lens, the
+ // beams, the pass that follows the limbs. Otherwise they come during the ride.
+ render.warm=()=>{
+  for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade?picture:full[0]);renderer.compile(scene,cam)}
+  limbs?.warm(renderer);renderer.setRenderTarget(null)
+ }
+ // What the iris is open and what the meter asks for, for the tools.
+ render.iris=()=>{const p=new Float32Array(4);renderer.readRenderTargetPixels(opening[turned%2],0,0,1,1,p);return [p[0],p[1]]}
  render.dispose=()=>{limbs?.release();limbs?.field.dispose();for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
  return render
 }

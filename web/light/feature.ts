@@ -3,38 +3,50 @@
 import type * as T from 'three'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
-import {conditionsOf,weather,weatherAt} from './conditions'
-import {moodOf,moods} from './moods'
+import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
+import {lowMist} from './low-mist'
+import {moodFor} from './moods'
+import {show} from './nightfall'
+import {dampOf} from './places'
+import {puddles} from './puddles'
+import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
-import {soak,soakFor,soakWith,type Kind} from './soak'
+import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
 
 onVenue('mood',({scene,course})=>{
- const name=moodOf(course)
- scene.userData.mood=name&&moods[name]
+ scene.userData.mood=moodFor(course)
  return undefined
 })
+// The house lights go down in Geneva, and Doha switches its lamps on.
+onVenue('night',({scene,course,low})=>show(scene,course,low))
 // Shadows of clouds drift over the place, wherever a photographed sky lights it.
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)
  drift?.(0)
  return drift&&{update:s=>drift(s[0]/120)}
 })
+// Mist in the low ground.
+onVenue('mist',({scene,course})=>lowMist(scene,course))
 // A shower that comes or goes during the ride takes the light with it.
 onVenue('turn',({scene,course,sun})=>{
  const turn=turnLight(scene,course,sun)
  return turn&&{update:s=>turn.update(s[0]/120),dispose:turn.dispose}
 })
-onVenue('wet',({scene,course,low})=>{
- const wet=soakFor(course,low)
+onVenue('wet',({scene,course,low,sun})=>{
+ // Some places are still damp from the night. The horse feels nothing of it.
+ const damp=dampOf(course),own=conditionsOf(course),dew=damp>own.wet&&!own.wet&&!own.rain&&!own.change?.rain,wet=soakFor(damp>own.wet?{...course,conditions:{...(course.conditions??dry),wet:damp}}:course,low,undefined,dew)
  const skin=(name:string,kind:Kind)=>{const o=scene.getObjectByName(name) as T.Mesh|undefined;if(o)soak(o.material as T.Material,kind)}
  if(!course.land)skin('Competition surface',course.circuit?.sand||course.mode===1?'sand':'turf')
  skin('Standing blades','foliage');skin('Distant blades','foliage')
  // The track through a landscape draws its own mud and puddles.
  trodden.value.x=0
+ // Hooves throw up what the weather made of the ground. Dew is not enough for that.
+ wetBy(everWet(own)?tick=>wetAt(own,tick/120):undefined)
  if(!wet)return
- const w=conditionsOf(course),now=weather()
- return {update:s=>{
+ const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&puddles(scene,floor)
+ return {dispose:()=>mirror?.dispose(),update:s=>{
   const seconds=s[0]/120
-  weatherAt(w,seconds,now);soakWith(now,seconds);trodden.value.x=now.wet
+  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet((sun.intensity-1)/4);trodden.value.x=now.wet
  }}
 })
+onVenue('rain',({scene,course,low,sun})=>rainfall(scene,course,low,sun))

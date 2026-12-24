@@ -3,12 +3,11 @@
 // the sea. Scanned timber, stone, plaster, thatch and tiles cover them.
 import * as T from 'three'
 import {noise} from './wild-relief'
-import {stack,noiseShader} from './wild-ground'
+import {twelve,noiseShader} from './wild-ground'
 import {scatter} from './cells'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
-const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
-export const loadHouses=()=>going??=(async()=>{const [a,b]=await Promise.all([picture('./wild/homes.webp'),picture('./wild/homes-n.webp')]);sheets=[stack(a,true),stack(b,false)]})().catch(e=>{going=undefined;throw e})
+export const loadHouses=()=>going??=twelve('wild/homes').then(p=>{sheets=p}).catch(e=>{going=undefined;throw e})
 
 export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18}
 export type C=readonly [number,number,number]
