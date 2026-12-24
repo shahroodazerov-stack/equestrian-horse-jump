@@ -111,7 +111,7 @@ const slate=()=>{const s=stall(),h=s.horse;return now?slateOf(h,now,all.at,paper
 // Into the light once the first picture has really been drawn.
 function step_(way:Way){
  if(!made)return
- showing=running=false;canvas.classList.add('away');stood=under?.guest?undefined:stall().horse;made.frame(under?.frame??'',true);const other=under?.guest?.();made.show(other?{...other,beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}:guest(),way);const mine=turn
+ showing=running=false;letters();canvas.classList.add('away');stood=under?.guest?undefined:stall().horse;made.frame(under?.frame??'',true);const other=under?.guest?.();made.show(other?{...other,beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}:guest(),way);const mine=turn
  made.set.ready().catch(()=>{}).then(()=>{if(mine===turn)running=true});app.lastView=0
 }
 function leaveYard(){
@@ -151,7 +151,7 @@ function render(){
  const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at)||nextLine(own(),s.horse)||(all.saved?'':tr`No career: nothing here is saved.`):q.about
  ui.innerHTML=`<div class="cover stage panel yard box"><header><div><h1 style="--n:${n.length}">${n}</h1><p role="status">${line}</p></div>${all.list.length>1?`<nav class="names" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</nav>`:''}</header>
  <div class="things">${hung.map(place_).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><span><b>${tr`Slate`}</b></span></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won"><span><b>${tr`Hang up the rosette`}</b></span></button>`:''}</div>${row()}</div>`
- announce([n,line].filter(Boolean).join('. '));place()
+ announce([n,line].filter(Boolean).join('. '));letters();place()
 }
 function readSlate(){
  const q=slate();mode='slate';app.backPage='yard-box';made?.read(true)
@@ -236,6 +236,11 @@ function walkTo(i:number){
 }
 
 // --- One picture after another ------------------------------------------------
+// Where the letters over the horse end. Held upright the other names stand there too.
+function letters(){
+ const tall=innerWidth<innerHeight*.95,h=ui.querySelector<HTMLElement>(tall?'.box header':'.box h1');if(!h||!made)return
+ const r=h.getBoundingClientRect();made.below((r.bottom-(tall?0:.13*parseFloat(getComputedStyle(h).fontSize)))/innerHeight)
+}
 // The buttons lie on the things that they stand for.
 function place(){
  if(!made||mode!=='box')return
@@ -288,7 +293,7 @@ on('yard-treat*',offer)
 on('yard-field*',setField)
 on('yard-side',()=>scene()?.cross?.())
 on('yard-dress',()=>{const look=stall().horse.look;leaveYard();app.mount=look;app.stableFrom='yard';stable()})
-addEventListener('resize',()=>{if(inRoom()){made?.resized();app.lastView=0}})
+addEventListener('resize',()=>{if(inRoom()){letters();made?.resized();app.lastView=0}})
 
 // For the tests: what stands where at the moment.
 export const peek=()=>({made,hear,mode,life:now,hand:hands?.hand,showing,running,at,all})
