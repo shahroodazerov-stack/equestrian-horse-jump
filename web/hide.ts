@@ -412,7 +412,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
      hideSweat=max(hideSweat,soak*clamp(.72+.8*runs+.5*cloudA+.4*sooty,0.,1.))*(1.-hideHorn);
      // Wet hairs stick together in tufts with skin between them.
      hideClump=(clamp(.5+2.0*tone+.7*cloudC,0.,1.)-.5)*smoothstep(.35,.9,hideSweat)*mix(1.,.45,smoothstep(.0012,.0040,px));
-     dye*=mix(vec3(1.),vec3(.50,.45,.43)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite));
+     dye*=mix(vec3(1.),vec3(.57,.51,.48)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite));
      dye=mix(dye,vec3(.30,.27,.235),salt_*.10);
      // Where rein, breastplate and girth rub, and thigh rubs thigh, it is beaten to a lather.
      // With the bit in his mouth he chews, and froth gathers along the lips and in their corner.
@@ -462,11 +462,14 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     // Dark hair is smooth and thick and stands on dark skin. What it does not mirror it
     // swallows: its lights are small and clear, and right beside them it is black.
     hideInk=(1.-smoothstep(.014,.085,dot(dye,vec3(.3,.6,.1))))*(1.-hideVelvet)*(1.-hideHorn)*(1.-hideShorn)*(1.-hideFoam)*(1.-soilCover)*(1.-.55*smoothstep(1.08,1.20,R.x)*step(1.4,R.y));
+    // Red hair is brown hair with red in it: even the brightest chestnut gives back some blue. With
+    // less he was the orange of a toy wherever the picture deepens its colours, in the shade most.
+    {float red_=max(0.,dye.r-dye.b)*(1.-hideHorn);dye+=vec3(-.05,.046,.058)*red_;}
     // Floodlights are cold and stand all round. They shine into the hair from every side and
     // come out again from the first layers, so a chestnut is a brown horse there and not an
     // orange one: the depth of colour that the sun draws out of it needs one low, warm light.
     #if NUM_DIR_LIGHTS>0
-    {vec3 l_=directionalLights[0].color;float lamp_=smoothstep(1.05,1.35,l_.b/max(.001,l_.r))*(1.-hideHorn),v_=dot(dye,vec3(.3,.6,.1));dye=mix(dye,v_*vec3(1.30,.92,.52),.32*lamp_);}
+    {vec3 l_=directionalLights[0].color;float lamp_=smoothstep(1.05,1.35,l_.b/max(.001,l_.r))*(1.-hideHorn),v_=dot(dye,vec3(.3,.6,.1));dye=mix(dye,v_*vec3(1.30,.92,.52),.24*lamp_);}
     #endif
     hideDye=dye;diffuseColor.rgb=dye;
    `).replace('#include <roughnessmap_fragment>',`
@@ -599,7 +602,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-20'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-21'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);film.gape.value=gape(k);if(joint.value<0)joint.value=k.bones.findIndex(b=>b.name==='Jaw')}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -610,7 +613,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-20-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-21-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

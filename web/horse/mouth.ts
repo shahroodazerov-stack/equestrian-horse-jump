@@ -66,7 +66,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
  const put=(x:number,y:number,z:number,c:readonly number[],shade:number,jaw:number,hangs=0)=>{
   pos.push(x,y,z);slack.push(hangs);col.push(c[0]*shade,c[1]*shade,c[2]*shade);si.push(bones.jaw,bones.skull,0,0);sw.push(jaw,1-jaw,0,0);return pos.length/3-1
  }
- const gum=[.165,.066,.050],palate=[.190,.100,.080],tongue=[.225,.088,.072],lip=[.062,.034,.030]
+ const gum=[.165,.066,.050],palate=[.190,.100,.080],tongue=[.225,.088,.072],lip=[.064,.033,.027]
  const own=(x:number,low:boolean)=>{const h=.5+.5*Math.max(ramp(x,CORNER,FREE),ramp(x,1.302,1.275));return low?h:1-h}
  const back=1.225,front=end[0]-.0035
  // Palate and floor, a sheet each, from lip to lip and shut at the back.
@@ -97,17 +97,17 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   const along=new T.Vector3(t.x*Math.cos(a),t.y*Math.cos(a),Math.sin(a)),across=new T.Vector3(-t.x*Math.sin(a),-t.y*Math.sin(a),Math.cos(a)),at=pos.length/3,steps=[0,.20,.38,.68,1],rings=4,sides=12
   // Two rings more at the biting edge: they close the crown without rounding its rim.
   for(let r=0;r<=rings+2;r++){
-   const f=steps[Math.min(rings,r)],worn=r>rings,h=sign*(.0190*(1-f)+(worn&&r===rings+2?.0007:0))+(low?.0010:.0018)-sign*.0006*odd(5.7)*f
-   const half=wide_[i]*(.90+.10*ramp(f,.05,.60))*(r===rings+2?.42:1),deep=.0040*(1-.12*f)*(r===rings+2?.42:1),ahead=.0024*Math.sin(f*1.9)+.0003*odd(1.9)
+   const f=steps[Math.min(rings,r)],worn=r>rings,h=sign*(.0190*(1-f)+(worn&&r===rings+2?.0007:0))+(low?.0010:.0018)-sign*.0004*odd(5.7)*f
+   const half=wide_[i]*(.93+.09*ramp(f,.05,.60))*(r===rings+2?.30:1),deep=.0046*(1-.12*f)*(r===rings+2?.30:1),ahead=.0024*Math.sin(f*1.9)+.0003*odd(1.9)
    for(let k=0;k<sides;k++){
-    const q=k/sides*2*Math.PI,cu=Math.cos(q),su=Math.sin(q),pw=(v:number,e:number)=>Math.sign(v)*Math.abs(v)**e,u=pw(cu,.42)*half,face=su>0?1:0
+    const q=k/sides*2*Math.PI,cu=Math.cos(q),su=Math.sin(q),pw=(v:number,e:number)=>Math.sign(v)*Math.abs(v)**e,u=pw(cu,.30)*half,face=su>0?1:0
     const v=pw(su,.40)*deep*(face?1-.10*cu**2:1)-face*.00035*Math.exp(-((cu/.20)**2))*(1-.5*f)+ahead
     // Staves of a barrel: wider in front than behind, or the row has gaps where it is seen.
     const u_=u*(1+Math.max(-.12,v/R));
     // The gum comes down between two teeth in a point.
     const line_=.23+.13*cu*cu,root=1-ramp(f,line_-.07,line_+.02)
     const old=clip(.92*(1-ramp(f,line_,line_+.34))+.42*Math.exp(-((cu/.16)**2))*(1-f*.8)+.62*ramp(Math.abs(cu),.80,.99)+.10*odd(2.3)),tooth=ivory.map((e,c)=>e+(stain[c]-e)*old*.74)
-    const shade=(low?.86:.95)*(su<-.3?.72:1)*(1-.55*ramp(Math.abs(cu),.90,1.)*(1-root))*(.95+.05*odd(4.1)),c=worn?table.map(v=>v*(r===rings+2?.50:1)):tooth
+    const shade=(low?.86:.95)*(su<-.3?.72:1)*(1-(worn?.12:.42)*ramp(Math.abs(cu),.90,1.)*(1-root))*(.95+.05*odd(4.1)),c=worn?table.map(v=>v*(r===rings+2?.72:1.1)):tooth
     put(cx+across.x*u_+along.x*v+n.x*h,y+across.y*u_+along.y*v+n.y*h,cz+across.z*u_+along.z*v,c.map((e,q)=>e+(gum[q]-e)*(worn?0:root)),shade,low?1:0)
    }
   }
@@ -139,7 +139,7 @@ export function mouth(horse:T.SkinnedMesh,built=false){
  inside??=build(cut.line,{jaw,skull})
  const m=new T.SkinnedMesh(inside,new T.MeshStandardMaterial({vertexColors:true,roughness:.42,side:T.DoubleSide,envMapIntensity:.22}))
  // Wet, but between two lips there is no sky to be mirrored.
- ;(m.material as T.Material).onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=.03;material.specularColor*=.16;')};(m.material as T.Material).customProgramCacheKey=()=>'mouth-3'
+ ;(m.material as T.Material).onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=.03;material.specularColor*=.16;')};(m.material as T.Material).customProgramCacheKey=()=>'mouth-4'
  // The lower lip hangs in a horse that rests (face-skin.ts), and its inner side goes with it.
  const film=filmOf(horse.material as T.Material);if(film)withFace(m.material as T.Material,film,jaw,built,'hangs')
  m.name='Mouth';m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false;m.receiveShadow=true
