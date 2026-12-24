@@ -314,6 +314,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  // Two of the team are round and the third fell off. She is the last to go.
  const c=known(memory());round(c,{week:8,place:'london'});brings('lastone',c,now({week:20,where:'gate',cls:{cls:'nations',tall:150,stage:0,day:5} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[4],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[12],out:[true]}]} as unknown as Moment['side']}),[3])
 }
+{ // Three summers for Aachen, and Hanneke counts what is left of them.
+ const m=memory();m.dream='aachen';m.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:0,take:0},{k:'vow',at:stamp(1,3),id:1,to:'hanneke',what:'aachen',until:stamp(3,27)});m.next=2;for(const w of [8,12])round(m,{week:w,place:'rome'})
+ for(const season of [1,2])brings('dreamyear',m,now({season,where:'winter',week:50}),[season-1])
+}
 { // A winter with a year behind it, and the years after the tenth.
  const at=(more:Partial<Moment>&{week:number})=>now({season:2,where:'winter',here:['luana','halvard','valentin'],...more}),oxer={n:3,kind:'oxer' as const}
  const two=(a:number,b:number,mine:number,hers:number)=>{const m=known(memory());for(const [s,down] of [[1,a],[2,b]] as const)for(let i=0;i<9;i++)result(m,round(m,{season:s,week:4+i*4,place:'rome',...(i<down?{faults:4,rails:[oxer]}:{})}),{pos:5,cast:[{who:'luana',pos:(s<2?i%2:i<mine?1:i<mine+hers?0:2)===1?9:(s<2?0:i<mine+hers?0:2)===2?5:2}]});return m}
@@ -324,6 +328,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  brings('isfive',z,late(10,{week:9,where:'arrive'}),[0,1]);brings('thedoors',z,late(10,{week:9,where:'letter'}),[0,1]);brings('stopcounting',z,late(10,{week:9,where:'arrive'}),[0,1]);brings('thepencil',z,late(11,{week:9,where:'morning'}),[0,1]);brings('ofmine',z,late(11,{week:9,where:'morning'}),[0,1]);brings('thefirm',z,late(11,{week:9,where:'letter'}),[0,1]);brings('backmonday',z,late(12,{week:9,where:'morning'}),[0,1])
  const s=calendar(10).find(s=>s.level===3&&classes(s).some(c=>c.kind==='grandprix'))!,c=classes(s).find(c=>c.kind==='grandprix')!;brings('thechair',z,late(10,{week:s.week,where:'walk',show:s,cls:{cls:c.kind,tall:c.tall,stage:0}}),[0,1])
  for(const id of ['isfive','thedoors','stopcounting'])for(const where of ['arrive','letter'] as const)ok.ok(!candidates(z,late(8,{week:9,where})).some(t=>t.scene===id),id+' is not said in the eighth year')
+}
+{ // The last show of an old horse had a name, and this is the evening of it.
+ const m=memory();m.horses[1].born=-12;round(m,{season:3,week:10,place:'paris'});m.facts.push({k:'vow',at:stamp(3,12),id:1,to:'tomek',what:'last',h:1,until:stamp(3,20),place:'rome'});m.next=2;round(m,{season:3,week:20,place:'rome'})
+ brings('plaits',m,now({season:3,where:'drive',week:20,show:{place:'rome',level:1}}),[0,1]);ok.ok(!candidates(m,now({season:3,where:'drive',week:21})).some(t=>t.scene==='plaits'),'Only that evening')
 }
 { // The last show of an old horse had a name, and then came another one.
  for(const [place,rode,takes] of [['rome',true,[0,1]],['rome',false,[1]],[undefined,true,[2]]] as const){
