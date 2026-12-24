@@ -42,7 +42,7 @@ export const looser=(l:Life,at:Moment)=>(wentOut(l,at)?6:0)+(brushed(l,at)?3:0)-
 export function brought(r:HorseRecord,l:Life,at:Moment):HorseRecord{
  const e=energyOf(l,at)-50,s=looser(l,at),t=r.traits,g=r.training,loose=Math.max(0,s),stiff=Math.max(0,-s),strong=Math.max(0,e-8),flat=Math.max(0,-e),dear=clamp((l.trust-55)*.5,0,16)
  return {...r,
-  traits:{...t,stamina:whole(t.stamina+e*.5),temper:whole(t.temper+strong*.55-(wentOut(l,at)?6+Math.max(0,t.temper+strong*.55-45)*.22:0)),power:whole(t.power-flat*.05-stiff*.6),scope:whole(t.scope+loose*.35-stiff*.6),care:whole(t.care+dear+loose*.2-stiff*.5)},
+  traits:{...t,stamina:whole(t.stamina+e*.5),temper:whole(t.temper+strong*.55-(wentOut(l,at)?6+Math.max(0,t.temper+strong*.55-45)*.22:0)),power:whole(t.power-flat*.05-stiff*.45),scope:whole(t.scope+loose*.35-stiff*.45),care:whole(t.care+dear+loose*.2-stiff*.4)},
   training:{...g,suppleness:whole(g.suppleness+s)}}
 }
 

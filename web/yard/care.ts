@@ -5,6 +5,7 @@
 import {treats} from '../../content/yard/things'
 import {clamp,feeling,heat,remember,skill,temper,tenth,worked,write,type Life,type Moment} from './life'
 import type {Deed,Fed,Groomed,Led,Outcome} from './hands'
+import {energyOf,looser} from './effect'
 import {itchOf,tickleOf} from './manner'
 
 const bits={groom:1,feed:2,lead:4} as const
@@ -72,6 +73,8 @@ export function judge(was:Life,d:Deed,at:Moment):Outcome{
  const by=d.did==='groom'?groomed(l,d,at,said,found):d.did==='feed'?fed(l,d,at,said,found):led(l,d,at,said,found)
  trusted(l,(again?Math.min(0,by):by)*.55,88)
  l.did=[at,(l.did?.[0]===at?l.did[1]:0)|bits[d.did]]
+ // What the next ride reads of it comes first.
+ const loose=looser(l,at)-looser(was,at);if(d.did==='feed'&&d.ration.some(n=>n>0))said.unshift(['energy',energyOf(l,at)]);else if(loose>0)said.unshift(['supple',loose])
  // Its temper shows itself with time: kindness under the brush, nerve on the
  // way to the field, patience at the manger.
  const shows={groom:[3,'friendly',52],feed:[0,'calm',55],lead:[1,'bold',56]}[d.did] as [number,'friendly'|'calm'|'bold',number]

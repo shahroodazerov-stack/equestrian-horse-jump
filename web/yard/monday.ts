@@ -31,7 +31,11 @@ export function firstThing(c:Career|undefined,h:Horse):First|undefined{
  const days=planFor(l,h.plan),grooms=doneThis(l,at,'groom')
  // The leg comes before everything else, also after a win.
  if(!grooms&&(l.body.legs<60||signsOf(l).some(s=>s[0]==='heat'&&s[3]===undefined)||l.eve&&l.eve[0]>=from.at&&l.eve[2]===1))return {do:'leg',leg:warmLeg(l)}
+ // A horse that is out has its orders from the vet.
+ if(h.hurt)return
  if(from.tired>=.35&&days.slice(0,restDays).some(k=>k!==field))return {do:'field',days:restDays}
+ // Whoever rests until Wednesday does not jump this week.
+ if(days.slice(0,restDays).every(k=>k===field))return
  if(from.v.done.some(d=>d?.horse===h.id&&d.place===1))return
  const q=fallen(y.memory,h.id,from.at)[0]
  // A stop is about courage and gets a whole course, a rail is about the front legs and gets a grid.

@@ -3,6 +3,9 @@
 // done or left undone. There is no line for a round in which nothing showed.
 import {counted,tr} from '../text'
 
+// At the bucket, before the number.
+export const energyWord=()=>tr`Energy Friday`
+
 export type Why='oats'|'work'|'in'|'none'|'few'|'fat'|'thin'|'fuss'|'late'
 export const why:Record<Why,(n:number,work:number)=>string>={
  oats:(n,work)=>tr`${counted(n,'scoop')} of oats, ${counted(work,'day')} of work.`,
