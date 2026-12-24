@@ -9,6 +9,7 @@ import {schooling} from '../../content/courses'
 import {flank,knots} from '../../web/people/ride-fit'
 import {gaits,measure,outline,ride,type Gait,type Reading} from './seat-kit'
 const {pair}=await import('../../web/pair')
+const {cut}=await import('../../content/jumpoff'),{tour}=await import('../../content/tour')
 
 // ---- The horse's side ------------------------------------------------------------
 {
@@ -30,6 +31,21 @@ const {pair}=await import('../../web/pair')
  const off=seen.map(([x,y,z])=>flank(x,y)*1000-z),rms=Math.sqrt(off.reduce((a,b)=>a+b*b,0)/off.length),most=Math.max(...off.map(Math.abs))
  console.log(`The horse's side in ride-fit.ts is ${rms.toFixed(1)} mm off on the whole and ${most.toFixed(0)} mm at an edge`)
  assert(rms<4&&most<20,'Horse or saddle have changed. Run with TABLE=1 and copy the table into web/people/ride-fit.ts')
+}
+
+// ---- Every class can be ridden --------------------------------------------------
+// A speed class and a jump-off are a mode of their own. Whoever starts there sits as in
+// any other show jumping class, and no foot is lost on the way to it.
+{
+ const model=await mare(true),classes=[...tour.flat(),...tour.map(([round])=>cut(round)),schooling]
+ const modes=new Map(classes.map(c=>[c.mode,c]))
+ assert(modes.has(0)&&modes.has(3),'There is no speed class and no jump-off to try')
+ const placed=(who:number,mode:number,c=modes.get(mode))=>pair(model,who,mode,true,c).limbs.flatMap(l=>[l.thigh,l.shin,l.shoe,l.arm,l.sleeve,l.hand].flatMap(o=>[...o.position.toArray(),...o.quaternion.toArray()]))
+ for(const who of [0,1,2]){
+  const usual=placed(who,0,schooling)
+  for(const mode of [0,1,2,3])assert(placed(who,mode,modes.get(mode)??schooling).every(Number.isFinite),`Rider ${who} cannot be seated in mode ${mode}`)
+  assert.deepEqual(placed(who,3),usual,`Rider ${who} sits differently in a speed class`)
+ }
 }
 
 // ---- The seat --------------------------------------------------------------------

@@ -51,30 +51,28 @@ export const halvard:Texts={
    'Mir haben alle drei gefallen.']}],
  line:[
   {lines:[
-   'Was hast du von der {a} zur {b}?',
-   see('Du sagst es ihm. Er nickt und schaut die Distanz noch einmal entlang.'),
-   'Ich komme auf {metres} Meter. Ich reite {less}. Dein Pferd ist kürzer, nimm {yours}.',
-   'Langsam ist das nicht. Es fühlt sich nur so an.']},
+   see('Halvard hat seine Mütze an die {a} gelegt. Er geht zur {b} und zählt leise mit.'),
+   '{Metres} Meter. {Less} für meinen, {yours} für deinen.',
+   'Bring mir die Mütze mit, wenn du es abgehst, ja?']},
   {lines:[
-   see('Halvard ist die Distanz von der {a} zur {b} dreimal abgegangen. Er wartet, bis du sie einmal gegangen bist.'),
-   '{Metres} Meter. Das sind {less} und ein bisschen, und das Bisschen ist das Problem.',
-   'Meiner schluckt das Bisschen. Deins ist mit {yours} besser dran.']},
+   'Den beiden hinter uns habe ich gesagt, von der {a} zur {b} sind es {less}. Die haben lange Pferde.',
+   'Du nicht. Nimm {yours}, und schau nicht hin, was ich mache.']},
   {lines:[
-   'Von der {a} zur {b} reite ich {less}. Das sieht bis zum letzten Sprung falsch aus.',
-   'Dein Pferd kann das auch.',
-   'Du solltest es wissen, bevor ich es allen gezeigt habe.']},
+   'Beim Kaffee reden alle über die {a} und die {b}. {Metres} Meter.',
+   'Ich reite {less}. Dein Pferd hat auch die Beine dafür.',
+   'Du musst es ihnen nicht sagen. Sie haben gerade so viel Spaß.']},
   {lines:[
-   'Was willst du von der {a} zur {b} machen?',
-   see('Er wartet auf die Antwort. Er hat Zeit.'),
-   'Es sind {metres} Meter. Ich nehme {less}. Wenn das falsch war, komme ich und sage es dir.']},
+   see('Halvard steht an der {b} und schaut zurück zur {a}.'),
+   'Von hier sieht man es besser. {Less}, für uns beide.',
+   'Das ist das Erste, was wir zu Fuß gemeinsam haben.']},
   {lines:[
-   'Von der {a} zur {b} haben sie so gebaut, dass keiner zufrieden ist. {Metres} Meter.',
-   'Ich reite {less}, weil meiner noch nie auf jemanden gewartet hat.',
-   'Du kannst auf {yours} warten.']},
+   'Von der {a} zur {b}. Dein Kopf sagt {less}, und dein Pferd sagt {yours}. Was machst du?',
+   see('Du sagst: {yours}.'),
+   'Gut. Ich reite {less}. Meiner hat mich noch nie gefragt.']},
   {lines:[
-   see('Halvard steht auf halbem Weg zwischen der {a} und der {b} und betrachtet seine Stiefel.'),
-   '{Less}, wenn man galoppiert, und {yours}, wenn man nachdenkt.',
-   'Ich galoppiere. Mit dem Nachdenken fange ich nicht mehr an.']}],
+   'Ich habe große Füße, verlass dich nicht auf meine Schritte. Von der {a} zur {b} {metres} Meter.',
+   '{Less} für mich und {yours} für dich. Auf wie viele kommst du?',
+   see('Du sagst es ihm. Er sieht deine Stiefel an und dann seine.')]}],
  lookedup:[
   {lines:[
    'Ich habe Nattergal gerade Schritt geführt, da kamst du an {denfence}.',
