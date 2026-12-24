@@ -46,32 +46,33 @@ export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
 // the head comes out beside the leg of the rider, low, and the body goes on straight.
 // In a turn the outside rein holds his shoulder and does not bend him: there it only lets the neck
 // stand straighter. The inside one alone pulls the neck round, and that is what one should see.
-export function pulls(s:Float32Array){
- const hardL=smooth((clip(s[Aid.ReinL])-.50)/.45),hardR=smooth((clip(s[Aid.ReinR])-.50)/.45),apart=hardL-hardR,corner=s[4]*s[32]/9.81
+export type Pull={one:number,both:number}
+export function pulls(s:Float32Array,turn=s[32],[left,right]:readonly number[]=[clip(s[Aid.ReinL]),clip(s[Aid.ReinR])]):Pull{
+ const hardL=smooth((left-.50)/.45),hardR=smooth((right-.50)/.45),apart=hardL-hardR,corner=s[4]*turn/9.81
  return {one:apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1),both:Math.min(hardL,hardR)}
 }
-// A hand goes from nothing to all in a tenth of a second and back, and what the core works out from
-// it turns round from one tick to the next. Half a ton does not: it starts late, swings over and
-// arrives. Without this the head jumped 6 degrees a tick at the moment the rider let go. The
-// jaw and the ears answer at once (answer), so nothing of it is lost for his hand.
-// It needs the picture before. After a leap in the ride there is none, and then he simply is so.
-export type Slow={tick:number,one:number,both:number,frame:number,forehand:number,hang:number,against:number,turn:number,wish?:number[]}
-const slows=['one','both','frame','forehand','hang','against','turn'] as const
-const asked=(s:Float32Array):Slow=>({tick:s[0],...pulls(s),frame:s[Aid.Frame],forehand:s[Aid.Forehand],hang:s[Aid.Hang],against:s[Aid.Against],turn:s[32]})
-export function yields(h:Slow|undefined,s:Float32Array):Slow{
- const to=asked(s),dt=h?s[0]-h.tick:-1;if(!h?.wish||dt<0||dt>40)return {...to,wish:slows.map(k=>to[k])}
- // Two springs in a row that never swing past, exact for any number of ticks between two pictures.
- const x=dt/6,e=Math.exp(-x),wish=[...h.wish]
- slows.forEach((k,i)=>{const u=to[k],w=h.wish![i]-u;wish[i]=u+w*e;to[k]=u+((h[k]-u)+w*x)*e})
- return {...to,wish}
+// A hand goes from nothing to all in a tenth of a second and back. Forty kilos of neck do not: they
+// start late, swing over and arrive. Without this the head jumped 6 degrees a tick at the moment the
+// rider let go. The jaw and the ears answer at once (answer), so nothing of it is lost for his hand.
+// The state has only the rein of this tick, so the controls of the last second say what it was: each
+// of them counts as much as two springs in a row have taken it in by now. That is the same picture
+// forwards and backwards. The numbers are those of reins() in the core. Where the game rides the
+// hands, or nobody kept the controls, the rein of the state has to do.
+export function neckAfter(steps:Steps|undefined,s:Float32Array,version:number):readonly number[]|undefined{
+ let i=(steps?.length??0)-1;while(i>=0&&steps![i].tick>s[0])i--
+ if(version<since||i<0||Math.floor(steps![i].input[6]/6)%2)return
+ const tau=9,taken=(age:number)=>1-(1+age/tau)*Math.exp(-age/tau);let steer=0,apart=0,took=0,had=0
+ for(;i>=0&&had<1;i--){const age=s[0]-steps![i].tick,now=i&&age<150?taken(age):1,q=steps![i].input,w=now-had;steer+=w*clip(q[0],-1,1);apart+=w*clip(q[2],-1,1);took+=w*clip(q[3]);had=now}
+ const slack=.55*Math.max(0,s[Aid.Weight]),soft=.42*(1-.9*slack)+.5*took*(1-.8*slack),turn=.22*steer+.4*apart
+ return [clip(soft-turn),clip(soft+turn)]
 }
 // free is nought over a fence, where the jump has the body, t the clock in seconds.
-export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],slow:Slow=asked(s)){
+export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],pull:Pull=pulls(s)){
  if(version<since)return
  const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
- const {frame:f,against}=slow,round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(against*1.3)),heavy=w*smooth(slow.forehand*1.4),hang=w*clip(slow.hang,-1,1),cross=free*(.35+.65*go)*smooth(against*1.05),flow=w*smooth(rhythm(s,events))
+ const f=s[Aid.Frame],against=s[Aid.Against],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(against*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(against*1.05),flow=w*smooth(rhythm(s,events))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
 // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  const canter=s[6]>=3,high=clip((s[16]-s[17])/.075,-1,1)
@@ -102,7 +103,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
   const wring=8.3*t+.9*Math.sin(2.1*t),hard=.62+.38*smooth(.5+.9*Math.sin(1.3*t))
   m.swish+=cross*1.55*hard*Math.sin(wring);m.flag+=cross*hard*(.30+.38*Math.cos(wring));m.clamp+=cross*hard*Math.max(0,-.45*Math.cos(wring));ears(m,-1.0*cross)
  }
- const {one,both}=slow,lost=w*smooth((.42-Math.max(held,right))/.42)
+ const {one,both}=pull,lost=w*smooth((.42-Math.max(held,right))/.42)
  // The lens of the game stands half a metre to the right of him, so what he does to the left has the
  // rider in front of it: there the neck goes farther round, and the quarters fall out more.
  const left=smooth(one*3);add(m,free*one,{bend:.44+.12*left,face:.34+.06*left,tilt:-.10-.05*left,swing:.040+.065*left,yaw:.02*left})

@@ -2,7 +2,7 @@
 // aid a movement without a jump, hooves where the core has them, two or three of them together
 // with a neck that stays whole, and an answer within four ticks of the hand or the leg.
 import assert from 'node:assert/strict'
-import {Aid,answer,heard,ridden as aided,since,yields,type Slow} from '../../web/horse/aids'
+import {Aid,answer,heard,neckAfter,pulls,ridden as aided,since} from '../../web/horse/aids'
 import {blank,bounded,type Mood} from '../../web/horse/reactions'
 import {ridden} from '../../tools/shoot/scripted'
 import {tracer} from '../../tools/shoot/trace'
@@ -27,11 +27,15 @@ assert(of({ReinL:1}).face>.1&&of({ReinR:1}).face<-.1,'the poll gives to the rein
  assert(round({Forehand:.8},'sink')[1]<0&&round({Forehand:.8},'pitch')[1]-round({Forehand:.8},'pitch')[0]>.02,'heavy: the croup is high and rocks')
  assert(round({Flow:.8},'swish')[1]>.5&&round({Flow:.8},'swish')[0]<-.5&&round({Flow:.8},'flag')[0]>.3,'flow: a tail that swings to both sides')
  assert(at({Frame:.1},.3).clamp>.3&&at({Frame:.1},.3).step<-.15,'strung out: a dead tail and feet that are not picked up');assert(at({Against:.8},.3).neck>.3,'against: the head above the hand')}
-// The hand jumps, his weight follows: no more than an eighth of the way in one tick, never past it, the same for
-// one long picture and for ten short ones, and after a leap in the ride he is there at once.
-{const at=(t:number,l:number)=>{const s=state({ReinL:l});s[0]=t;return s};let h:Slow|undefined=yields(undefined,at(100,.5)),most=0,once=yields(h,at(110,1));assert.equal(h.one,0)
- for(let t=101;t<=160;t++){const n:Slow=yields(h,at(t,1));most=Math.max(most,n.one-h!.one);assert(n.one>=h!.one&&n.one<=1);h=n;if(t===110)assert(Math.abs(n.one-once.one)<1e-9)}
- assert(most<.125&&h.one>.98&&yields(h,at(160,1)).one===h.one,`${most} in a tick`);assert.equal(yields(h,at(40,.5)).one,0);assert.equal(yields(h,at(900,.5)).one,0)}
+// The hand jumps, his neck follows: he pulls at 200 and lets go at 300. No more than a tenth of the way in one tick,
+// never past it, all of it there after a third of a second, and backwards the same as forwards. Where the game
+// holds the reins, or nobody kept the controls, what stands in the state counts.
+{const play=[{tick:0,input:[0,0,0,0,0,0,0,0]},{tick:200,input:[0,0,-1,.4,0,0,0,0]},{tick:300,input:[0,0,0,0,0,0,0,0]}],at=(t:number)=>{const s=state();s[0]=t;return pulls(s,0,neckAfter(play,s,since)).one}
+ let most=0;const line:number[]=[];for(let t=180;t<380;t++){line.push(at(t));if(t>180)most=Math.max(most,Math.abs(line.at(-1)!-line.at(-2)!))}
+ assert(line[20]===0&&most>.01&&most<.10,`${most} in a tick`);assert(at(240)>.95*at(299)&&at(299)>.75&&line.every(x=>x>=0&&x<=at(299)+1e-9),`${at(240)} and ${at(299)}`);assert(at(345)<.02&&at(210)<.35*at(299))
+ for(let t=379;t>=180;t-=7)assert.equal(at(t),line[t-180])
+ const s=state({ReinR:.95});s[0]=250;const game=play.map(q=>({...q,input:q.input.map((x,i)=>i===6?6:x)}));assert.equal(neckAfter(game,s,since),undefined);assert.equal(neckAfter(undefined,s,since),undefined);assert.equal(neckAfter(play,s,since-1),undefined)
+ assert(pulls(s,0,neckAfter(game,s,since)).one<-.9)}
 // Over the fence only the mouth counts, and only if he is held.
 assert(size(of({Frame:1,Forehand:1,Flow:1,ReinL:.5,ReinR:.4},since,0))<1e-6);assert(of({ReinL:.9,ReinR:.9},since,0).tuck<-.05)
 
