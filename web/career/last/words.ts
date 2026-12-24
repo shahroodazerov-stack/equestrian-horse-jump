@@ -37,8 +37,11 @@ export const stageLine=(q:Stage,season:number)=>[q.season===season?tr`Week ${q.w
 export const setLine=(h:Sexed,place:string,week:number,later:boolean)=>later?tr`${places[place].city}, next season, week ${week}`:tr`${places[place].city}, week ${week}`
 export const planned=(h:Sexed)=>tr`The last show of ${h.name}.`
 // One line before the ride, on the page and from the announcer.
-export const before=(h:Sexed,d:Pick<Deeds,'shows'|'wins'>,final:boolean)=>(final?tr`The last ride of ${h.name}.`:tr`The last show of ${h.name}.`)+' '+(d.wins?tr`${d.shows} shows together, ${d.wins} ${times(d.wins,tr`win`,tr`wins`)}.`:tr`${d.shows} shows together.`)
+export const before=(h:Sexed,d:Pick<Deeds,'shows'|'wins'>,final:boolean)=>(final?tr`The last class of ${h.name}.`:tr`The last show of ${h.name}.`)+' '+(d.wins?tr`${d.shows} shows together, ${d.wins} ${times(d.wins,tr`win`,tr`wins`)}.`:tr`${d.shows} shows together.`)
 export const paid=(h:Sexed,sum:string)=>tr`The show paid ${sum} for the farewell of ${h.name}.`
+
+export const boardHead=()=>tr`On the stable board`
+export const boardLine=(rides:number,wins:number,place:string,s?:readonly [number,number])=>tr`${s?s[0]<s[1]?tr`Seasons ${s[0]} to ${s[1]}. `:tr`Season ${s[1]}. `:''}${rides} ${times(rides,tr`round`,tr`rounds`)}, ${wins} ${times(wins,tr`win`,tr`wins`)}. The last show was ${places[place].city}.`
 
 // --- In the ring ------------------------------------------------------------------------
 const classOf=(b:Best)=>b.kind==='grandprix'?tr`Grand Prix of ${places[b.place].city}`:`${say(kinds[b.kind])}, ${places[b.place].city}`

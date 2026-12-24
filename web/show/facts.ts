@@ -31,6 +31,8 @@ export type Facts={
  // The pair.
  rider?:string,last?:string,you?:boolean,nation?:string,country?:string,home?:boolean,rank?:number,age?:number,form?:'up'|'down',wins?:number,champion?:boolean,quick?:boolean,grass?:boolean
  horse?:string,sex?:'mare'|'gelding'|'stallion',hage?:number,colour?:string,lastCity?:string,lastF?:number,lastClear?:boolean,lastOut?:boolean,lastPlace?:number,firstT?:number,firstIn?:number
+ // Its last show, and how many shows the two have been to.
+ farewell?:boolean,together?:number
  // The round so far. `pace` is seconds behind an even pace, below zero ahead.
  faults?:number,clean?:boolean,rails?:number,rubs?:number,stops?:number,clock?:number,pace?:number,ahead?:number,behind?:number,done?:number,left?:number,part3?:number,railAt?:string,since?:number,timeOnly?:boolean
  // The smallest room over any fence of this round in centimetres, 0 with a touch,
@@ -163,6 +165,7 @@ export function pairFacts(s:Situation):Facts{
  if(rider.quick!==undefined)f.quick=rider.quick>=4
  if(rider.grass!==undefined)f.grass=rider.grass>=4
  const l=horse.last;if(l&&l.city!==show.city){f.lastCity=l.city;f.lastOut=!!l.out;if(!l.out){f.lastF=l.faults;f.lastClear=!l.faults;f.lastPlace=l.place}}
+ if(horse.farewell){f.farewell=true;f.together=horse.farewell}
  if(s.first){f.firstT=s.first.time;f.firstIn=Math.round((s.first.limit-s.first.time)*100)/100}
  return f
 }

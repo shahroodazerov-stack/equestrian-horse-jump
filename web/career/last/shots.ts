@@ -18,9 +18,10 @@ const sight=(c:Course,a:At,b:At)=>min(over(c,a,b),open(c,a,b)),room=(c:Course,p:
 // The angle that shows so many metres above and below the middle, and to each side.
 export const angle=(tall:number,wide:number,away:number,aspect:number)=>2*atan(max(tall,wide/aspect)/away)*180/PI
 type Found={at:At,room:number}
-function best(c:Course,list:[At,number][],see:At[],need=.35):Found{
+// `see` has to be free. What lies around it, `near`, only makes a place better or worse.
+function best(c:Course,list:[At,number][],see:At[],need=.35,near:At[]=[]):Found{
  let out:Found={at:list[0][0],room:-9},least=Infinity
- for(const [at,price] of list){const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>sight(c,at,q)));const cost=price+30*max(0,need-r);if(cost<least){least=cost;out={at,room:r}}}
+ for(const [at,price] of list){if(price>=least)continue;const r=min(room(c,[at[0],-at[2]])-.55,...see.map(q=>sight(c,at,q))),around=near.length?min(...near.map(q=>sight(c,at,q))):need;const cost=price+30*max(0,need-r)+3*max(0,min(1.5,need-around));if(cost<least){least=cost;out={at,room:r}}}
  return out
 }
 const inside=(p:At)=>abs(p[0])<42&&abs(p[2])<57.5
@@ -31,20 +32,30 @@ export type Way={from:P,yaw:number}
 export type Set={side:Side,slot:Stand,walk:Way,out:Way,eyes:Record<Name,At>,rooms:Record<Name,number>}
 export function setOf(c:Course,side:Side):Set{
  const slot=parade(c,side,1).slots[0],long=pace*12,dir=side===1?0:PI,s=side===1?1:-1
- // Eighteen metres beside the boards on that side.
- let walk:Way={from:[side*38,-s*long/2],yaw:dir},least=Infinity
- for(let x=33;x<=41;x+=.5)for(let mid=-30;mid<=30;mid+=2){
-  let r=9;for(let k=-3;k<=long+3;k+=1)r=min(r,room(c,[side*x,mid+s*(k-long/2)]))
-  const cost=30*max(0,1.5-r)+.10*abs(x-38.5)+.012*abs(mid);if(cost<least){least=cost;walk={from:[side*x,mid-s*long/2],yaw:dir}}
+ // Eighteen metres beside the boards on that side: every place with what is against it.
+ const ways:{way:Way,cost:number,mid:number}[]=[]
+ for(let mid=-30;mid<=30;mid+=2){
+  let least=Infinity,way:Way={from:[side*38,-s*long/2],yaw:dir}
+  for(let x=33;x<=41;x+=.5){
+   let r=9;for(let k=-3;k<=long+3;k+=1)r=min(r,room(c,[side*x,mid+s*(k-long/2)]))
+   const cost=30*max(0,1.5-r)+.10*abs(x-38.5)+.012*abs(mid);if(cost<least){least=cost;way={from:[side*x,mid-s*long/2],yaw:dir}}
+  }
+  ways.push({way,cost:least,mid})
  }
+ ways.sort((a,b)=>a.cost-b.cost)
  const on=(w:Way,d:number,up=1.5):At=>{const p=beside(w.from,w.yaw,d,0);return [p[0],up,-p[1]]}
  const out:Way={from:[entryOf(c),-52.5],yaw:PI},horse=[-1.2,.3,1.4].map(a=>eyeAt(slot,a,0,1.5))
- const alone=best(c,list(slot,[21,24,18,27,15],[-6,6,-9,9,-3,3,-13,13],[2.4,3.6,5.2,7.5],(a,l,u)=>.12*abs(a-22)+.05*abs(abs(l)-7)+.35*(u-2.4)),horse)
- const face=best(c,list(slot,[3.9,4.3,3.5],[3.0,2.4,3.6],[1.62],(a,l)=>abs(a-3.9)+abs(l-3)),[eyeAt(slot,1.5,.2,1.6)],.1)
- const saddle=best(c,list(slot,[3.6,4.6,2.6,5.6],[6.2,5.4,7,4.8],[1.6,1.95],(a,l,u)=>.3*abs(a-3.6)+.3*abs(l-6.2)+(u-1.6)),[...horse,eyeAt(slot,0,1,1.3)],.15)
- const rug=best(c,list(slot,[-1.9,-1.2,-2.7,-.4],[5.4,4.8,6.2],[1.6,1.9],(a,l,u)=>.4*abs(a+1.9)+.3*abs(l-5.4)+(u-1.6)),horse,.15)
- const mid:Stand={at:beside(walk.from,walk.yaw,pace*3.6,0),yaw:walk.yaw},seen=[0,.5,1].map(t=>on(walk,-3+t*(pace*6.5+4)))
- const tripod=best(c,list(mid,[1,3,-1,5,-3,7,-5],[17,14.5,20,12,23],[1.5,2.0,2.8,3.8],(a,l,u)=>.12*abs(a-1.5)+.12*abs(l-17)+.7*(u-1.5)),seen)
+ const alone=best(c,list(slot,[17,20,14,23,12,26],[-6,6,-9,9,-3,3,-12,12,-16,16],[1.8,2.4,3.2,4.4,6],(a,l,u)=>.10*abs(a-17)+.05*abs(abs(l)-6)+.35*(u-1.8)),horse,.6,[-3.2,-1.6,0,1.6,3.2].flatMap(k=>[eyeAt(slot,.2,k,.4),eyeAt(slot,.2,k,1.6)]))
+ const face=best(c,list(slot,[1.15,1.6,.8,2.1],[3.6,3.2,4.1,2.8,2.3],[1.58,1.8,2.05],(a,l)=>abs(a-1.15)+abs(l-3.6)),[eyeAt(slot,1.5,.3,1.6)],.05)
+ const saddle=best(c,list(slot,[3.6,4.6,2.6,5.6,1.6,6.6],[6.2,5.4,7,4.8,8,4.2],[1.6,1.95,2.5,3.2],(a,l,u)=>.3*abs(a-3.6)+.3*abs(l-6.2)+(u-1.6)),[...horse,eyeAt(slot,0,1,1.3)],.15)
+ const rug=best(c,list(slot,[-1.9,-1.2,-2.7,-.4,.5,1.4],[5.4,4.8,6.2,4.2,7.2],[1.6,1.9,2.4],(a,l,u)=>.4*abs(a+1.9)+.3*abs(l-5.4)+(u-1.6)),horse,.15)
+ // The lens there has to see all of it. If it cannot, they walk somewhere else.
+ let walk=ways[0].way,tripod:Found={at:[0,2,0],room:-9},least=Infinity
+ for(const {way,cost} of ways.filter((w,i)=>!ways.slice(0,i).some(o=>abs(o.mid-w.mid)<6)).slice(0,6)){
+  const mid:Stand={at:beside(way.from,way.yaw,pace*3.6,0),yaw:way.yaw},seen=[0,.5,1].map(t=>on(way,-3+t*(pace*6.5+4)))
+  const f=best(c,list(mid,[1,3,-1,5,-3,7,-5,9,-8,11],[17,14.5,20,12,23,10,26,8],[1.5,2.0,2.8,3.8,5,7],(a,l,u)=>.12*abs(a-1.5)+.12*abs(l-17)+.7*(u-1.5)),seen),all=cost+30*max(0,.35-f.room)
+  if(all<least){least=all;walk=way;tripod=f}if(all<1)break
+ }
  const last=best(c,[0,1.2,-1.2,2.4,-2.4].flatMap(x=>[41,38.5,43.5,36].flatMap(z=>[1.55,2.1,2.8].map((u):[At,number]=>[[out.from[0]+x,u,z],.5*abs(x-1.2)+.3*abs(z-41)+(u-1.55)]))),[on(out,0),on(out,8),on(out,14)],.2)
  return {side,slot,walk,out,eyes:{alone:alone.at,face:face.at,saddle:saddle.at,rug:rug.at,walk:tripod.at,beside:tripod.at,gate:last.at},rooms:{alone:alone.room,face:face.room,saddle:saddle.room,rug:rug.room,walk:tripod.room,beside:9,gate:last.room}}
 }
@@ -54,11 +65,11 @@ export function lens(q:Set,name:Name,t:number,horse:At,yaw:number,aspect:number)
  const view=(at:At,to:At,tall:number,wide:number,open:number):Eye=>({at,to,fov:angle(tall,wide,gap(at,to),aspect),open})
  // A slow step towards what one looks at, or away from it.
  const step=(at:At,to:At,k:number):At=>[mix(at[0],to[0],k),mix(at[1],to[1],k*.4),mix(at[2],to[2],k)]
- if(name==='alone'){const to=eyeAt(slot,.2,0,2.35);return view(step(at,to,.10*u),to,mix(4.4,3.9,u),slim?3:6,.006)}
- if(name==='face'){const to=eyeAt(slot,1.62,.10,1.66);return view(step(at,to,.06*u),to,.62,slim?.62:1.0,.030)}
+ if(name==='alone'){const to=eyeAt(slot,.2,0,2.1);return view(step(at,to,.10*u),to,mix(3.1,2.7,u),slim?2.4:4.4,.008)}
+ if(name==='face'){const to=eyeAt(slot,1.52,.05,1.53);return view(step(at,to,.06*u),to,.52,slim?.55:.9,.030)}
  if(name==='saddle'){const to=eyeAt(slot,.35,.35,1.22);return view(step(at,to,.05*u),to,1.42,slim?1.7:2.5,.016)}
  if(name==='rug'){const to=eyeAt(slot,mix(-.05,-.30,u),.2,1.36);return view(step(at,to,.10*u),to,mix(1.22,1.05,u),slim?1.5:1.9,.018)}
- if(name==='walk'){const to=eyeAt(here,.2,.1,1.95);return view(at,to,2.5,slim?2.6:4.2,.012)}
+ if(name==='walk'){const to=eyeAt(here,.0,.1,1.62);return view(at,to,2.05,slim?2.3:3.6,.014)}
  if(name==='beside'){const e=eyeAt(here,5.6-.5*u,1.5,1.52),to=eyeAt(here,.75,.42,1.50);return view(e,to,.98,slim?1.0:1.7,.024)}
  // They go away from the lens, and it stays where it is.
  const x=q.out.from[0],to:At=[mix(x,horse[0],.3),1.9,62];return view(at,to,3.3,slim?2.6:5.2,.008)

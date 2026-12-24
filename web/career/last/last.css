@@ -2,3 +2,8 @@
 .lastshow{margin:1.2em 0}
 .lastshow p{margin:.3em 0}
 .lastshow .scales{margin:.6em 0}
+/* The board of the stable. A painted plate for each name, as it hung over the box. */
+.stableboard{list-style:none;margin:.5em 0 1.6em;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr));gap:.6em}
+.stableboard li{background:#111315;color:#fff;padding:.7em 1em .75em}
+.stableboard b{display:block;font-size:1.7em;font-weight:750;font-stretch:80%;line-height:1.05}
+.stableboard small{display:block;margin-top:.35em;color:#c9ccd0;line-height:1.3}

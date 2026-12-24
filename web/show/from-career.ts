@@ -6,6 +6,7 @@ import {stops} from '../../content/circuit'
 import {places} from '../../content/season-plan'
 import {nameOf,order,rankOf,sexes,teamOf,ticket,type Career} from '../career'
 import {courseOf} from '../contest'
+import {ending,shows} from '../career/last/when'
 import type {Situation,Weather,Went} from './situation'
 
 export function fromCareer(c:Career,weather?:Weather):Situation|undefined{
@@ -23,7 +24,7 @@ export function fromCareer(c:Career,weather?:Weather):Situation|undefined{
   // The career counts the rails of the whole field at once and not in order, so
   // nobody knows yet what had fallen before you came in. Nobody says it either.
   rider:{name:y.name,nation:y.team,country:nations[y.team]?.country,...(rank?{rank}:{}),wins:wins.length,champion:wins.some(q=>q.s===season-1),you:true,pronoun:'they'},
-  horse:{name:horse.name,sex:sexes[horse.sex] as 'mare',age:horse.age,...(last&&places[last.p]?{last:{city:places[last.p].city,faults:last.c?0:last.f,...(last.n?{place:last.n}:{out:true})}}:{})},
+  horse:{name:horse.name,sex:sexes[horse.sex] as 'mare',age:horse.age,...(ending(c)?.id===horse.id?{farewell:shows(y,horse)+(y.log.some(q=>q.o===horse.name&&q.s===season&&q.w===y.week)?0:1)}:{}),...(last&&places[last.p]?{last:{city:places[last.p].city,faults:last.c?0:last.f,...(last.n?{place:last.n}:{out:true})}}:{})},
   ...(stage&&mine?{first:{time:mine[1],limit:courseOf(show,season,cls,0).limit}}:{})
  }
 }

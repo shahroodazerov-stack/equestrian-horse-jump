@@ -31,8 +31,8 @@ function through(c:T.PerspectiveCamera,e:Eye,aspect:number){
 }
 // The stand sits until the girth is undone. After that it is on its feet, and stays there.
 // The crowd counts the seconds since there was something to cheer about: in the first three
-// the arms are up, later they clap.
-const up=3.6,claps=5.2
+// the arms are up, later they clap. Nobody cheers here, so it begins with the later part.
+const claps=5.2
 // The gate is open while they are in it, and somebody shuts it behind the last of them.
 const shuts=9.1
 let on_:Stage|undefined
@@ -76,11 +76,14 @@ export class Stage{
  private on=-1
  private ticks=0
  private lifted?:T.Matrix4
+ private spread=-1
  constructor(private readonly view:View,private readonly course:Course,private readonly pair:Pair,words:Words,colour=0,cuts:readonly Cut[]=all){
   const {scene,actor}=view,seats=scene.getObjectByName('Seated public') as T.Mesh|undefined,{wasm,horse,version,mount}=pair
   const side=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array):1,q=this.set=setOf(course,side)
   const walk=()=>new Walk(wasm,course,horse,version,mount,q.walk),along=walk();let from=0
-  for(const {shot,long} of cuts){
+  // Two rings of a hundred have a fence in front of everything there. Then the lens goes with them.
+  const list=q.rooms.walk<0?cuts.map(c=>c.shot==='walk'?{...c,shot:'beside' as const}:c):cuts
+  for(const {shot,long} of list){
    const w=shot==='walk'||shot==='beside'?along:shot==='gate'?new Walk(wasm,course,horse,version,mount,q.out):undefined
    this.parts.push({shot,from,to:from+=long,walk:w})
   }
@@ -105,8 +108,8 @@ export class Stage{
   const p=this.part,t=this.at-p.from,m:Mood={...blank(),...now,ears:[...now.ears],curl:[...now.curl],rest:[...now.rest]},ears=(l:number,r:number)=>{m.ears=[l,r]}
   if(p.shot==='alone'){const seen=bell(t-1.4,.5,1.5,.9);m.neck+=.04+.05*seen;m.bend+=.13*seen;m.face+=.13*seen;ears(.55+.4*seen,.55+.4*seen)}
   else if(p.shot==='face'||p.shot==='saddle'||p.shot==='rug'){
-   const time=t+(p.shot==='face'?0:7),lifted=p.shot==='saddle'?bell(t-3.0,.4,.9,1.2):0,soft=smooth(time/2.5)
-   m.neck-=.10*soft-.05*lifted;m.head-=.05*soft;m.lid+=.30*soft*(1-lifted);m.nostril+=.15*lifted
+   const time=t+(p.shot==='face'?0:7),lifted=p.shot==='saddle'?bell(t-3.0,.4,.9,1.2):0,soft=.75+.25*smooth(time/2.5)
+   m.neck-=.32*soft-.06*lifted;m.head-=.04*soft;m.lid+=.30*soft*(1-lifted);m.nostril+=.15*lifted
    // One ear goes to whoever is behind him.
    ears(.25-.75*lifted,.2-.45*bell(time-4.2,.3,1.1,.4)-.75*lifted)
   }else{const heard=bell((t+1)%4.3-1.2,.25,1.0,.35);m.neck-=.10;m.head+=.02;ears(.35-.6*heard,.30)}
@@ -116,7 +119,7 @@ export class Stage{
   const was=this.part;this.at=min(this.seconds,this.at+dt);this.ticks+=dt*120;this.carry+=dt*120
   for(;this.carry>=1;this.carry--)was.walk?.tick(e=>heard(e,was.walk!.sample()))
  }
- private crowd(p:{shot:Name,from:number}){const t=this.at-p.from;return p.shot==='alone'||p.shot==='face'?Infinity:p.shot==='saddle'?min(claps,up+t):claps}
+ private crowd(p:{shot:Name}){return p.shot==='alone'||p.shot==='face'?Infinity:claps}
  // Everybody in the ring for this picture.
  private place(s:Float32Array,gone:number){
   const {shot,from}=this.part,t=this.at-from,{actor}=this.view,moves=shot==='walk'||shot==='beside'||shot==='gate',clock=this.ticks/120
@@ -143,7 +146,7 @@ export class Stage{
      d.hands=[a.applyMatrix4(tack.at),b.applyMatrix4(tack.at)];d.look=V(.08,mix(1.5,1.05,g),-.3).applyMatrix4(tack.at)
     }
    }else if(shot==='rug'){l=stand([2.55,-1.75],PI-.55);holds=1}
-   else{l={at:[-4.1,-.35],phi:0,gone:gone+.4,stride:1.42,going:1};holds=1}
+   else{l={at:[-3.9,-1.35],phi:0,gone:gone+.4,stride:1.42,going:1};holds=1}
    const w=world(l)
    if(holds){
     // From where it lay into his arms: up first, then towards him.
@@ -160,7 +163,7 @@ export class Stage{
   }
   if(this.rug){
    const drawn=smooth((t-1.0)/2.6),k=mix(.16,1,shot==='rug'?drawn:1);this.rug.root.visible=shot==='rug'||moves
-   if(shot==='rug'&&(t<4||this.on!==this.index))this.rug.spread(k)
+   if(k!==this.spread){this.spread=k;this.rug.spread(k)}
    if(hanneke){
     hanneke.mesh.visible=true;let l=stand([0,0],0),d:Partial<Doing>={look:spot(s,.6,0,1.5)},closed:[number,number]=[.4,.4]
     this.fold.root.visible=shot==='face'||shot==='saddle'
@@ -172,7 +175,7 @@ export class Stage{
      l={at:[edge-.16,.80],phi:PI-.55,gone:was-edge,stride:strideFor(way),going:bell(t-1.0,.35,1.9,.5)};closed=[.8,.8]
      const near=spot(s,edge+.03,.30,1.40),far=spot(s,edge+.03,.05,1.60),flat=spot(s,-.52+.20*cos(clock*2.1),.12,1.63)
      d={bow:.16*(1-free)+.10*pat,lean:.06,hands:[near.lerp(spot(s,-1.02,.55,1.0),free),far.lerp(flat,free)],look:spot(s,mix(edge,-.3,free),0,1.55),elbows:.1}
-    }else l={at:[-4.35,.75],phi:0,gone:gone+1.1,stride:1.36,going:1}
+    }else l={at:[-4.25,1.15],phi:0,gone:gone+1.1,stride:1.36,going:1}
     const w=world(l)
     if(this.fold.root.visible){
      const m=new T.Matrix4().compose(w.at,upright(w.turn),V(1,1,1)).multiply(new T.Matrix4().makeTranslation(.33,1.06,0));this.fold.root.matrix.copy(m);this.fold.root.matrixWorldNeedsUpdate=true

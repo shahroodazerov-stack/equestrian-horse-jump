@@ -1,4 +1,5 @@
 // The part of farewell.mjs that runs in the page: the farewell of the game, without its pages.
+import {Raycaster,Vector2,Vector3,type Object3D,type PerspectiveCamera} from 'three'
 import {gameView} from '../../web/scene'
 import {nearSettled} from '../../web/near-trees'
 import {travel} from '../../web/travel'
@@ -18,7 +19,7 @@ export async function open(canvas:HTMLCanvasElement){
  await openCores();await loadCast();present({tomek:'warm',hanneke:'warm'})
  const view=await gameView(canvas);let key='',stage:Stage|undefined
  const window_=window as unknown as Record<string,unknown>;window_.view=view
- window_.farewell=async({site,k=2,mount=0,version=21,seconds,low,evening=false,name='Paperboat',colour=0}:{site:number,k?:number,mount?:number,version?:number,seconds:number[],low?:boolean,evening?:boolean,name?:string,colour?:number})=>{
+ window_.farewell=async({site,k=2,mount=0,version=21,seconds,low,evening=false,name='Paperboat',colour=0,see}:{see?:[number,number][],site:number,k?:number,mount?:number,version?:number,seconds:number[],low?:boolean,evening?:boolean,name?:string,colour?:number})=>{
   const id=[site,k,mount,low,evening].join(),preset=presets[low?'performance':'cinematic']
   if(id!==key){
    const n=site>99?site-90:site,c:Course=visit(coursesAt(n)[k],n,mount,stops[n].sand,false,evening)
@@ -31,8 +32,9 @@ export async function open(canvas:HTMLCanvasElement){
   for(const t of seconds){
    // Each shot is drawn once at its beginning: what is made there rests on the one before.
    const go=()=>stage!.draw(1/60,{calm:false,depth:1,aspect:innerWidth/innerHeight})
-   while(stage.at<t-1e-6){const was=stage.index;stage.step(Math.min(1/60,t-stage.at),(e,s)=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)});if(stage.index!==was||t-stage.at<.05)go()}
-   go();await nearSettled();await new Promise(requestAnimationFrame);for(let i=0;i<(low?1:2);i++)go()
+   while(stage.at<t-1e-6){const was=stage.index;stage.step(Math.min(1/60,t-stage.at),(e,s)=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)});if(stage.index!==was&&stage.shot!=='walk'&&stage.shot!=='beside')go()}
+   go();await nearSettled();await new Promise(requestAnimationFrame);for(let i=0;i<(low?1:2);i++)go();const h=(view.actor as unknown as {head:Object3D}).head.matrix,at=(x:number,y:number,z:number)=>new Vector3(x,y,z).applyMatrix4(h).toArray().map(v=>v.toFixed(2)).join(' ');console.info('drawn '+t+' brow '+at(1.275,1.905,0)+' bridge '+at(1.405,1.70,0)+' chin '+at(1.315,1.47,-.1))
+   if(see){const eye=(stage as unknown as {eye:PerspectiveCamera}).eye,ray=new Raycaster();for(const [x,y] of see){ray.setFromCamera(new Vector2(x*2-1,1-2*y),eye);const hit=ray.intersectObjects(view.scene.children.filter(o=>o.visible&&!/public|people|crowd/i.test(o.name)),true)[0];console.info('drawn see '+x+' '+y+' '+(hit?[hit.object.name,hit.object.parent?.name,hit.distance.toFixed(1),hit.point.toArray().map(v=>v.toFixed(1)).join(' ')].join(' | '):'nothing'))}}
    out.push(canvas.toDataURL('image/jpeg',.92).split(',')[1])
   }
   return {out,rooms:stage.set.rooms,eyes:stage.set.eyes,side:stage.set.side,seconds:stage.seconds}
