@@ -7,6 +7,11 @@ import {classes} from '../../contest'
 import type {Kept} from '../record'
 import {now,shelfOf} from '../shelf'
 import {coming} from '../board'
+import {rode} from '../homeride'
+import {tallOf} from '../hole'
+import {moment} from '../life'
+import {lifeOf} from '../record'
+import {atHome} from '../../../content/yard/hole'
 
 type Next={days:number,text:string}
 // The first class of the next show it is planned for, and the highest that is
@@ -21,5 +26,7 @@ export function nextLine(c:Career|undefined,h:Kept):string{
  if(!c?.state)return ''
  const all=[showNext(c,h)],due=shelfOf(c.state).due.find(d=>d.mare===h.id)
  if(due){const left=48-(now(c)-due.c.at),scan=Math.max(1,3-(now(c)-due.c.at));all.push(due.seen?{days:left*7,text:foalIn(left)}:{days:scan*7,text:scanIn(scan)})}
- return all.filter(q=>!!q).sort((a,b)=>a.days-b.days)[0]?.text??''
+ const text=all.filter(q=>!!q).sort((a,b)=>a.days-b.days)[0]?.text??'',at=moment(c.season,c.state.week),l=lifeOf(c.state,h as never,at),tall=tallOf(l)
+ // How high it went at home stands there until it was ridden this week.
+ return tall&&!rode(l,at)?[text,atHome(tall[0])].filter(Boolean).join('. '):text
 }

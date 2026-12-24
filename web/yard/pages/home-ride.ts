@@ -111,7 +111,7 @@ function goHome(){
  const tall=now&&tallOf(now) as Tall|undefined,old=tallOf(was)
  if(tall&&tall[0]>(old?.[0]??0))said.push(newHeight(tall));else if(q_?.best)said.push(tr`${metres(q_.best)} today`)
  if(r.jumps)said.push([counted(r.jumps,'fence'),r.rails?counted(r.rails,'rail'):''].filter(Boolean).join(', '))
- if(now){const by=tenth(now.trust-was.trust);store(s,now,all.at);if(all.saved)persist();said.push(`${standingOf()} ${Math.round(now.trust)}, ${by<0?'−':'+'}${Math.abs(by)}`)}
+ if(now){const by=tenth(now.trust-was.trust);store(s,now,all.at);if(all.saved)persist();if(Math.abs(by)>=.3)said.push(`${standingOf()} ${Math.round(now.trust)}, ${by<0?'−':'+'}${Math.abs(by)}`)}
  Object.assign(back,{horse:s.horse,line:said.length?said.join('. ')+'.':'',warm:warmth(r.seconds,r.run.s[St.Tank]),since:Date.now()});front.horse=s.horse
  screenOf('yard')!.open!()
 }

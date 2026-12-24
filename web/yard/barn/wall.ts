@@ -68,7 +68,7 @@ function cloths(map:T.Texture,time:{value:number}){
    diffuseColor.rgb=dye_;float print_=0.;
    if(part_>1.5&&part_<3.5){vec4 w_=texture2D(sheet_,ink_);print_=w_.a;diffuseColor.rgb=mix(diffuseColor.rgb,pow(w_.rgb,vec3(2.2))*(part_<2.5?1.:.9),w_.a);}`)
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   if(part_>1.5)roughnessFactor=part_<2.5?.62:part_<3.5?mix(.33,.24,print_):.9;`)
+   if(part_>1.5)roughnessFactor=part_<2.5?.62:part_<3.5?mix(.33,diffuseColor.b>diffuseColor.r?.62:.24,print_):.9;`)
    // The tail with the writing lies flat to the light, and gold is read on a deep colour.
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(part_>2.5&&part_<3.5)material.specularColor*=.30;\n if(part_>3.5)material.specularColor=vec3(0.);')
  }
@@ -109,8 +109,8 @@ export function wall(b:Box,list:readonly Rosette[],at:number,low=false,narrow=fa
   x.save();x.beginPath();x.rect(l,t,cell[0],cell[1]);x.clip()
   x.strokeStyle='#a87a24';x.lineWidth=3;x.beginPath();x.arc(l+80,t+80,66,0,7);x.stroke();x.lineWidth=1.2;x.beginPath();x.arc(l+80,t+80,60,0,7);x.stroke()
   x.fillStyle='#7d5413';x.textAlign='center';x.textBaseline='alphabetic';x.font=`800 ${r.place>9?76:94}px ${face}`;x.fillText(String(r.place),l+80,t+80+(r.place>9?27:33))
-  // Along the tail, from under the rings to its end.
-  x.translate(l+80,t+cell[1]*.34+128);x.rotate(PI/2);x.textAlign='left';x.textBaseline='middle';x.fillStyle=pale?'#6f4d12':'#f0cc72'
+  // Along the tail, from under the rings to its end. Gold on a deep colour, dark blue on a pale one, as they are printed.
+  x.translate(l+80,t+cell[1]*.34+128);x.rotate(PI/2);x.textAlign='left';x.textBaseline='middle';x.fillStyle=pale?'#16264f':'#f0cc72'
   const line=r.town.toUpperCase()+'  '+r.year;let px=66;do{x.font=`700 ${px}px ${face}`;px-=2}while(x.measureText(line).width>186&&px>20)
   // A letter is as wide as the cloth makes it: the cell is not the shape of the tail.
   x.scale(1,1.9);x.fillText(line,0,1);x.restore()
