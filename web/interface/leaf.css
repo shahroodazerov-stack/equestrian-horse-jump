@@ -7,11 +7,11 @@
  .leaf h3{margin:0;font:600 1.6rem/1.14 var(--serif);letter-spacing:-.012em;color:var(--paper-ink);text-wrap:balance}
  .leaf p{margin:.45rem 0 0;font-size:1.02rem;line-height:1.38;color:var(--paper-soft);max-width:none;text-wrap:pretty}
  .leaf .drawn{display:flex;justify-content:center;min-height:0;margin-top:.95rem}
- .leaf .courseplan{display:block;width:auto;max-width:100%;height:min(55vh,29rem);aspect-ratio:var(--shape,.75);border:1.5px solid var(--paper-ink);background:#fff3}
+ .leaf .courseplan{display:block;width:auto;max-width:100%;height:min(51vh,27rem);aspect-ratio:var(--shape,.75);border:1.5px solid var(--paper-ink);background:#fff3}
  .leaf{--slower:#8d7a62;--steady:#8d7a62;--faster:#8d7a62}
  .leaf .ridden{--slower:#2b6d9c;--steady:#2a211a;--faster:#c4601a}
  .leaf[data-kind=land] .courseplan{height:auto;width:100%;max-height:50vh}
- .leaf .manege{border:0;background:none;height:min(58vh,31rem)}
+ .leaf .manege{border:0;background:none;height:min(53vh,28rem)}
  .leaf dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.1rem;margin:.95rem 0 0}
  .leaf dl:not(:has(div:nth-child(3))){justify-content:flex-start;gap:.5rem 2.4rem}
  .leaf dt{font-size:.88rem;line-height:1.2;color:var(--paper-soft)}
