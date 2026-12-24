@@ -3,7 +3,7 @@ import type {Texts,Answer} from '../text'
 // the words of the sport wrong. Loud when she wins, rude when nobody tells her.
 const when:Answer[]=[
  {say:'This August.',reply:['August. I’ll book the hotel.']},
- {say:'Next August. We split the hay. (€2,400)',reply:['Fine. Send the bill to the office, not to me.']},
+ {say:'Next August. We split the hay. (€2\u00a0400)',reply:['Fine. Send the bill to the office, not to me.']},
  {say:'I can’t promise a date.',reply:['Then I’ll ask somebody else, and thanks for telling me straight away.']}]
 export const philippa:Texts={
  note:[
@@ -22,10 +22,10 @@ export const philippa:Texts={
   {lines:['Was that clear? It was, wasn’t it? I want a photo with everybody. And with {horse}.']}],
  figure:[
   {lines:['You’re in the red, I hear. How much?'],answers:[
-   {say:'€{money}.',reply:['I’ll pay {horse}’s hay now, that’s €1,800, and by {until} you’re out of it.']},
+   {say:'€{money}.',reply:['I’ll pay {horse}’s hay now, that’s €1\u00a0800, and by {until} you’re out of it.']},
    {say:'It’s under control.',reply:['That’s what my drivers say.']}]},
   {lines:['Your feed merchant uses my lorries. He says you owe him. What’s the figure?'],answers:[
-   {say:'Minus €{money}.',reply:['Right. €1,800 today, for {horse}’s hay. The rest you sort out by {until}.']},
+   {say:'Minus €{money}.',reply:['Right. €1\u00a0800 today, for {horse}’s hay. The rest you sort out by {until}.']},
    {say:'I’d rather not say.',reply:['Then I know it’s bad.']}]}],
  september:[
   {lines:['August is over, there was no clear round and I had to look that up myself.']},
