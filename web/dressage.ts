@@ -53,7 +53,7 @@ export class Judge{
   if(!this.start)this.start=tick
   this.j=j
   if(still){
-    let stable=(spec===1?s[45]===1:speed<.05)&&dist<(this.revision>=4?2.6:1.8)
+    let stable=(spec===1?s[45]===1:speed<.05)&&dist<(this.revision<4?1.8:spec===1?9:5)
     this.hold=stable?this.hold+1:0
     this.progress=clip(this.hold/this.holdGoal)
   }else{

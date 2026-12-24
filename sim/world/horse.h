@@ -349,7 +349,9 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.speed=h.gait>0?most(0,h.speed+ax*dt):0;h.gone=toward(h.gone,within(-ax,-4,4),5);
  // He leans until the push of his feet and his weight are in one line. The rider's weight
  // tips him, and the inner hind foot under him holds him up.
- const float need=within((h.speed*h.turn+3.2f*(lead_-h.lean*.12f))/g,-.55f,.55f);
+ // And a schooled one catches himself where he slips on to a side that nobody sent him to.
+ const float strays=t.school*(h.drift-speed*.5f*(lead_+trail));
+ const float need=within((h.speed*h.turn+3.2f*(lead_-h.lean*.12f)-2.2f*strays)/g,-.55f,.55f);
  h.lean=toward(h.lean,within(need+man*a.side*2.6f/(whole*tall),-.6f,.6f),7.5f+3.f*carried);
  h.poise=toward(h.poise,1-within(positive(h.lean-h.speed*h.turn/g)*2.2f*(1-.65f*learnt)+.45f*wrong+.6f*h.crossed+.9f*2.2f*escape+.35f*(1-learnt)*most(0,-s*h.drift-.12f),0,1),3);
  h.crossed=toward(h.crossed,0,1.1f*(1+carried));

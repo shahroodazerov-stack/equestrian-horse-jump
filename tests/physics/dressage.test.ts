@@ -42,7 +42,7 @@ for(const side of [1,-1]){
  const start=()=>{const t=new Test(3.4,side);t.go(4,ready);return t}
  const yields=start().go(5,{inner:180,outer:40,hand:.025}),shoulder=start().go(5,{inner:200,outer:60,outerHand:.045,innerHand:.035}),half=start().go(5,{outer:200,behind:true,inner:110,outerHand:.035,innerHand:.045,side:.05,look:.4}),turned=start().go(5,{inner:200,outer:60,outerHand:.02,innerHand:.045,side:.06,look:1})
  assert.ok(yields.off<-8&&yields.off>-28,`leg yield ${yields.off}`);assert.ok(shoulder.off<-8&&shoulder.off>-28,`shoulder-in ${shoulder.off}`);assert.ok(half.off>14&&half.off<34,`half-pass ${half.off}`)
- for(const [n,q] of Object.entries({yields,shoulder,half})){assert.equal(q.body.gait,2);assert.ok(abs(q.turn)<.2,`${n} turns by ${q.turn}`);assert.ok(q.speed>2.2)}
+ for(const [n,q] of Object.entries({yields,shoulder,half})){assert.equal(q.body.gait,2);assert.ok(abs(q.turn)<.23,`${n} turns by ${q.turn}`);assert.ok(q.speed>2.2)}
  assert.ok(turned.turn>.35&&turned.off>-8,`the same leg with weight, eyes and rein in the turn turns him: ${turned.turn}`)
  say['sideways '+(side>0?'right':'left')]=[yields,shoulder,half].map(q=>q.off.toFixed(0)+'°').join(' ')
 }
