@@ -10,14 +10,14 @@ import {ageing,habit,paint,type Habit} from './surfaces'
 
 const {sin,cos,PI,abs,max,min,round,floor,hypot}=Math
 type M=T.Material
-const usual:Omit<Habit,'low'>={age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0}
+const usual:Omit<Habit,'low'>={age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,awn:0,cloth:[]}
 // The grand new ones stay clean: dust and rain only.
 const habits:Record<string,Partial<Habit>>={
  dublin:{age:.95,sag:.06,box:.07,dish:.03},vejer:{age:.8,sag:.09,box:.10,wash:.06,cool:.03,dish:.03},cascais:{age:.8,sag:.07,box:.08,wash:.04,cool:.04},ramatuelle:{age:.85,sag:.1,box:.10,wash:.07,dish:.02},
- monaco:{age:.5,sag:.03,box:.08,cool:.05},rome:{age:.85,sag:.08,box:.05,cool:.02},rio:{age:.9,wash:.07,cool:.12},mexico:{age:.8,wash:.04,cool:.03},newyork:{age:1,cool:.13},miami:{age:.6,cool:.10},stockholm:{age:.9,sag:.04},
- hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.85,sag:.07,box:.08},stgallen:{age:.75,sag:.07,box:.12},london:{age:.8,sag:.04,box:.05},versailles:{age:.6,sag:.02,box:0},chantilly:{age:.6,sag:.02,box:0},
+ monaco:{age:.6,sag:.03,box:.09,wash:.03,cool:.06,awn:.08,cloth:[0xc0202c,0xf1e6cf,0x3d6b74]},rome:{age:.85,sag:.08,box:.05,cool:.02},rio:{age:.9,wash:.07,cool:.12},mexico:{age:.8,wash:.04,cool:.03},newyork:{age:1,cool:.13},miami:{age:.6,cool:.10},stockholm:{age:.9,sag:.04},
+ hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.85,sag:.07,box:.15,wash:.035,dish:.02,awn:.07,cloth:[0xc9682f,0x2f5142,0xe6dcc4]},stgallen:{age:.75,sag:.07,box:.12},london:{age:.9,sag:.05,box:.09},versailles:{age:.6,sag:.02,box:0},chantilly:{age:.6,sag:.02,box:0},
  doha:{age:.25,sag:0,box:0},shanghai:{age:.35,sag:0,box:0},glass:{age:.35,sag:0,box:0},hall:{age:.15,sag:0,box:0},alula:{age:.6,sag:0,box:0},tokyo:{age:.6,sag:0,box:0},falsterbo:{age:.95,sag:.07,box:.06},sydney:{age:1,sag:.07},
- wellington:{age:.35,sag:.02},labaule:{age:.75,sag:.05,box:.09},barcelona:{age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
+ wellington:{age:.35,sag:.02},labaule:{age:.8,sag:.05,box:.10,wash:.03,awn:.24,cloth:[0x2f5f94,0x2f5f94,0xf0ebdd]},barcelona:{age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
 export function live(site:number,low:boolean){const s=stops[site];ageing({...usual,...habits[s?.place??s?.scene??'']??{},low})}
 
 // One lot out of [0,1) for a spot.
@@ -47,7 +47,18 @@ export function lived(f:Face,u:number,v:number,w:number,h:number,g:number,rooms=
  // A sash pushed up on a warm morning: a dark gap over the sill and a doubled rail.
  if(r(30)<.07&&w<1.7){const y=h*(.16+.22*r(31));f.box(paint('render',0x17181a),u-w/2+.02,u+w/2-.02,v+.02,v+y,g,g+.045,'klrtb');f.box(paint('timber',0xe4e0d4),u-w/2,u+w/2,v+y,v+y+.075,g,g+.06,'klr')}
  if(w>1.9||p[1]<2.2||p[1]>34)return
- const s=r(40);if(s<habit.box)flowers(f,u,v-.1,w*.94,g+.05,r(41));else if(s<habit.box+habit.wash)washing(f,u,v-.25,w+.9,.5,r(42));else if(s<habit.box+habit.wash+habit.cool)cooler(f,u+(r(43)-.5)*.3,v-.78,g);else if(s<habit.box+habit.wash+habit.cool+habit.dish)dish(f,u+w/2+.42,v+h*.7,0,r(44))
+ const s=r(40);if(s<habit.box)flowers(f,u,v-.1,w*.94,g+.05,r(41));else if(s<habit.box+habit.wash)washing(f,u,v-.25,w+.9,.5,r(42));else if(s<habit.box+habit.wash+habit.cool)cooler(f,u+(r(43)-.5)*.3,v-.78,g);else if(s<habit.box+habit.wash+habit.cool+habit.dish)dish(f,u+w/2+.42,v+h*.7,0,r(44));else if(habit.awn&&r(45)<habit.awn&&h<3)sunblind(f,u,v,w,h,g,pick(habit.cloth!,r(46)),r(47)**.7,r(48))
+}
+// A blind on two arms outside the window, let down as far as the sun asked for. Rain has run off its corners for years.
+function sunblind(f:Face,u:number,v:number,w:number,h:number,o:number,c:number,t:number,s:number){
+ const {b}=f,C=paint('canvas',c),q=w/2+.12,d=h*(.22+.62*t),out=.25+.75*t,top=v+h+.12,n=5,k=.9+.14*s;for(let i=0;i<n;i++){const a=u-q+2*q*i/n,e=u-q+2*q*(i+1)/n,g=k*(i%2?.97:1.03);washed(b,grey(g),()=>{b.leaf(C,f.at(a,top-d,o+out),f.at(e,top-d,o+out),f.at(e,top,o+.02),f.at(a,top,o+.02),f.way(0,1));b.leaf(C,f.at(a,top-d-.19,o+out+.01),f.at(e,top-d-.17-.03*(i%2),o+out+.01),f.at(e,top-d,o+out),f.at(a,top-d,o+out),f.way(0,1))})}
+ for(const e of [-q,q])b.bar(paint('steel',0x9ba1a2),f.at(u+e,top-d,o+out),f.at(u+e,top-d*1.02-.06,o),.025,.025,false);f.box(paint('sheet',0xd9d8d0),u-q,u+q,top-.02,top+.13,0,o+.12,'k')
+}
+// What climbs a brick wall when nobody cuts it for thirty years: thick at the foot, in fingers above, round every window.
+export function creeper(f:Face,u0:number,u1:number,v0:number,v1:number,seed:number,clear:(u:number,v:number)=>boolean=()=>true,hues=[0x4a7032,0x638644,0x7f9447,0x93512c]){
+ if(habit.low)return
+ const {b}=f,w=u1-u0,n=round(w*(v1-v0)*11);for(let i=0;i<n;i++){const r=(k:number)=>lot([seed,i,k]),u=u0+w*r(1),e=(u-u0)/w,edge=min(1,5*min(e,1-e)),hi=v0+(v1-v0)*edge*(.66+.26*sin(u*.6+seed)+.16*sin(u*2.3+seed*3)),v=v0+(v1-v0)*r(2)**1.25;if(v>hi*1||!clear(u,v))continue
+  const s=.24+.34*r(3),a=6.28*r(4),o=.05+.16*r(5)*(1-.5*(v-v0)/(v1-v0)),q=(k:number):P3=>f.at(u+s*cos(a+k*PI/2)*(k%2?.8:1),v+s*sin(a+k*PI/2),o+.05*(k%2?1:-.4)+.03*sin(a));const t=.8+.75*r(6);washed(b,grey(t),()=>b.quad(paint('canvas',pick(hues,r(7)**1.7)),q(0),q(1),q(2),q(3),f.way(0,1)))}
 }
 // Cloth in folds: strips in turn light and dark.
 function hang(f:Face,u0:number,u1:number,v0:number,v1:number,o:number,c:number,t:number,s:number){

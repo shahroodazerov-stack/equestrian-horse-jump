@@ -54,8 +54,3 @@ export function low(j:Job,fill:Fill){
  for(const x of [X0+.05,X1-.05]){post(k,m,x,h+.02,y-(x<CX?.34:0),s,-.15);k.in(0,0,-.15,()=>top[t](k,m,a,x,y-(x<CX?.34:0)))}k.beam(m,[X0+.09,y-.44],[X1-.09,y-.44],-.15,.05,.03)
  const own=new Leaves(l.low,site+9);k.in(CX,h+.028,0,()=>vessel(site,'wing',k,own),{s:.86});l.take(own,new T.Matrix4().makeScale(.86,.86,.86).setPosition(CX,h+.028,0))
 }
-// Under the poles of that fence: a trough of box with a painted front.
-export function sill({k,l,w,F,p:[b,c]}:Job){
- const h=F*.62;k.box(painted(b,{wear:.55}),0,h/2,-.02,2*w,h,.13,{b:.01});k.box(painted(c,{wear:.5}),0,h*.55,.047,2*w-.12,h*.30,.012);k.box(M('hedge',0x43602a,{rough:.9,wear:0}),0,h+(F-h)*.45,-.02,2*w-.05,(F-h)*.9,.10,{b:.015})
- const n=l.low?60:150;l.skin('box',Math.round(n*w),.075,(u,v)=>v<.55?{p:[(u-.5)*2*(w-.04),F-.02,-.07+.10*v/.55],n:[0,1,.2]}:{p:[(u-.5)*2*(w-.04),h+(F-h)*(v-.55)/.45,.035],n:[0,.3,1]})
-}

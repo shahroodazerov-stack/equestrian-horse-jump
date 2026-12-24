@@ -16,7 +16,8 @@ import {fieldPrints} from './field-print'
 import {flora,sown} from './flora'
 import {Impression} from './footing'
 import {closeTrees} from './forest'
-import {homeland} from './home'
+import {homeland,homeMaterial} from './home'
+import {homeWater} from './home/water'
 import {wet} from './impacts'
 import {jumpFlags} from './jump-flags'
 import {lane} from './lane'
@@ -68,7 +69,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
   const before=new Set(sc.children)
   border=!home&&(c.mode===0||c.mode===3)?borders(sc,c,performanceMode):undefined
   const skin=c.mode===2?skins():undefined
-  obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
+  obs=c.mode===1?[]:c.g.map((g,i)=>c.home&&g.k===2?homeWater(sc,c,g,i,performanceMode,homeMaterial(performanceMode)):obstacle(sc,c,g,i,performanceMode,skin,enamel))
   if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
   if(!home){
    if(!moves)corners(sc,c,performanceMode)

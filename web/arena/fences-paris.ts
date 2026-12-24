@@ -108,10 +108,7 @@ function bar({k,l,H}:Job,mir:boolean){
  // A jug with whatever the market had, two heads already hanging.
  k.turn(M('glaze',0xf1ede0,{rough:.15,wear:.2}),[[.04,0],[.058,.04],[.055,.09],[.038,.13],[.044,.15],[.040,.15]],CX-.10,h,-.06,{n:16});l.dome('broad',[CX-.10,h+.20,-.06],[.10,.08,.10],16,.11,{from:-.4});l.dome('roses',[CX-.10,h+.23,-.06],[.11,.10,.11],14,.10,{bloom:true,from:-.2});for(const [a,b] of [[.13,.10],[-.13,.13]])l.dome('roses',[CX-.10+a,h+b,-.03],[.02,.02,.02],1,.09,{bloom:true,shade:.4})
 }
-// Which fence of the course wears what. The ironwork keeps the first and every fifth.
-export type Paris=(j:Job,mir:boolean)=>void
-export function parisian(num:number,v:number):Paris|undefined{
- if(!v)return
- if(v===1)return num%12===4?j=>carousel(j,0xece2cd,0x7a2c2a):num%12===8?j=>carousel(j,0x2b211c,0x2a5a4e):num%4===2&&num%3===0?cafe:(j,mir)=>column(j,mir,num%4?.55:2.6)
- return num%4===3&&num!==7?books:num===13?books:bar
-}
+// In the order of the figures 1 to 5 in fence-style.ts. The two horses of the roundabout and
+// the two columns are not the same ones.
+export type Paris=(j:Job,mir:boolean,seed:number)=>void
+export const byNumber:readonly Paris[]=[bar,cafe,books,(j,_,seed)=>seed%2?carousel(j,0xece2cd,0x7a2c2a):carousel(j,0x2b211c,0x2a5a4e),(j,mir,seed)=>column(j,mir,seed%4<2?.55:2.6)]

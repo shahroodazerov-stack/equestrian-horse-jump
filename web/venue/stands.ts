@@ -22,6 +22,7 @@ import {type Plant} from '../groves'
 import {handFlags} from '../hand-flags'
 import {housing,results} from '../lamps'
 import {ledWall} from '../led-wall'
+import {boardHouse} from '../arena/board-house'
 import {hosts} from '../loges'
 import {marquee} from '../marquee'
 import {courted} from '../arena/forecourt'
@@ -363,10 +364,13 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  const score=group(sc,relay?scoreOffset:high?.x??(spot as number|undefined)??0,high?.y??0,high?.z??z0-L-4)
  score.userData.courtCaster=dress
  if(relay)housing(score)
- else cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
- if(!relay)box(score,navy,0,9,0,17,.28,1.78)
- if(!high)for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
- bake(score,!relay)
+ // Each place carries the screen in its own way, see web/arena/board-house.ts.
+ const housed=!relay&&!dress&&boardHouse(sc,score,c.circuit?.site??0,performanceMode)
+ if(!relay&&!housed){
+  cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257);box(score,navy,0,9,0,17,.28,1.78)
+  if(!high)for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
+ }
+ if(!housed)bake(score,!relay)
  // By day the stands throw their shade from the map of the whole arena alone.
  if(!dress&&!c.night&&photographed(c))outside(sc)
  else if(!dress&&!performanceMode)for(const o of sc.children)if(o===structure||o.name==='Grandstand frame')o.traverse(m=>{if(m instanceof T.Mesh&&m.castShadow&&!(m instanceof T.InstancedMesh))strips(m)})

@@ -3,6 +3,7 @@
 import * as T from 'three'
 import {Craft,M,iron,painted,type Mat,type P3} from '../arena/fences-craft'
 import {rand} from '../mesh'
+import {tractor} from '../arena/machines'
 import {heap,lorry,walker} from './plan'
 const {cos,sin,PI}=Math
 type Ground=(x:number,z:number)=>number
@@ -10,21 +11,48 @@ const oak=(c:number,wear=.7)=>M('oak',c,{wear}),wood=(c:number,wear=.7)=>M('wood
 // Paint that has been in the sun for some years, and no two tins the same.
 export const faded=[0x86443a,0x4e6680,0x5f7258,0xa58543,0x3d4046,0x77684f] as const
 // Corners of the ring that are taken: for whoever runs through it after a round.
-export const things=[{x:-42.6,z:56.6,r:1.5,h:.9},{x:42.4,z:57.2,r:2.1,h:.8},{x:42.8,z:-57.4,r:1.6,h:1.7},{x:-43,z:-57.8,r:1.3,h:.5}]
-export function gear(near:Craft,far:Craft,ground:Ground,low:boolean){
+export const things=[
+ // Along the left rail, where somebody has been at work this morning.
+ {x:-43.4,z:37.7,r:1.4,h:1.3},{x:-42.5,z:34.1,r:1.2,h:.9},{x:-43.6,z:29.6,r:2.0,h:.9},{x:-44.0,z:24.6,r:1.3,h:1.7},
+ // Jumps that nobody needs today, and the tractor at the end of its lanes.
+ {x:-8.6,z:34.6,r:2.0,h:1.5},{x:42.4,z:22.4,r:2.0,h:1.4},{x:42.7,z:15.8,r:2.0,h:1.5},{x:9.4,z:-56.6,r:2.1,h:1.4},{x:-10.2,z:-53.6,r:2.4,h:1.8},
+ {x:42.8,z:-57.4,r:1.6,h:1.7},{x:-43,z:-57.8,r:1.3,h:.5}]
+export function gear(near:Craft,far:Craft,ground:Ground,low:boolean,posts:readonly {x:number,z:number}[]=[]){
  const q=rand(9041),pole=(k:Craft,x:number,y:number,z:number,l:number,c:number,yaw:number)=>k.in(x,y,z,()=>{const n=5,p=l/n;for(let i=0;i<n;i++)k.rod(painted(i%2?c:0xc4bca8,{wear:.95,rough:.6}),[-l/2+p*i,0,0],[-l/2+p*(i+1),0,0],.0505,.0505,low?8:14)},{ry:yaw})
  // --- the mounting block: three steps of old boards, the top one renewed
- near.in(-42.7,0,56.7,()=>{const k=near
+ near.in(-43.25,0,38.25,()=>{const k=near
   for(let i=0;i<3;i++){const h=.22*(i+1),x=-.36*i;for(let j=0;j<2;j++)k.box(oak(i===2&&j?0xa08a68:[0x6d5c48,0x77664f,0x645443][(i+j)%3],.85),x+.09-.18*j,h-.018,0,.172,.036,.70);k.box(wood(0x5a4d3f,.8),x+.17,h-.13,0,.024,.19,.66)}
   for(const s of [-1,1]){k.box(wood(0x54483b,.8),-.36,.10,s*.32,1.06,.18,.03);k.box(wood(0x5e5143,.8),-.54,.32,s*.32,.70,.20,.03);k.box(wood(0x51453a,.8),-.72,.53,s*.32,.36,.18,.03)}
-  k.box(oak(0x6a5945),-.90,.80,.30,.06,.92,.06);k.box(oak(0x7b6950),-.72,1.24,.30,.46,.05,.06,{rz:-.04});k.box(M('canvas',0x4b5a49,{wear:.7}),-.30,.45,.02,.20,.012,.36,{ry:.3})
- },{ry:-.62})
+  k.box(oak(0x6a5945),-.90,.80,.30,.06,.92,.06);k.box(oak(0x7b6950),-.72,1.24,.30,.46,.05,.06,{rz:-.04});
+  // The rug that he had on, thrown over it. It hangs down on the side of the ring.
+  const rug=(c:number,x0:number,x1:number,z0:number,z1:number,up:number)=>k.skin(M('canvas',c,{wear:.55,rough:.95}),low?8:16,low?8:18,(u,v)=>{
+   const x=x0+(x1-x0)*u,s=z0+(z1-z0)*v,edge=-.355,out=Math.max(0,edge-s),step=1/(1+Math.exp((x+.53)*46)),top=.452+.222*step,wave=.030*sin(x*9+s*4)+.018*sin(x*23+2)
+   return out>0?[x+.035*sin(s*7+x*3),Math.max(.03,top-out*(1+.09*sin(x*5+1)))+up,edge-.020-.05*Math.min(1,out*3)*(1+wave*22)-up]:[x,top+up+.006*sin(x*17+s*11)+.012*Math.exp(-(((s-.05)*6)**2)),s]
+  },{t:.007,scale:[2,3]})
+  rug(0x54302c,-.98,-.16,.24,-.86,.006);for(const [a,b] of [[-.985,-.945],[-.195,-.155]])rug(0x7d6a48,a,b,.245,-.865,.010);rug(0x7d6a48,-.98,-.16,-.825,-.865,.011);rug(0x40332f,-.61,-.55,.24,-.86,.010)
+ },{ry:-1.46})
+ // --- a bucket beside it, half full, with the brush over the edge
+ near.in(-43.9,0,36.55,()=>{const k=near;k.turn(M('soil',0x20221f,{rough:.6}),[[0,.012],[.125,.012],[.165,.27],[.178,.275],[.178,.29],[.158,.285],[.118,.03]],0,0,0,{n:22});k.turn(M('glaze',0x2b332f,{rough:.05}),[[0,.19],[.146,.19]],0,0,0,{n:18});k.bar(dark,Array.from({length:9},(_,i)=>[.172*cos(PI*i/8),.02+.16*sin(PI*i/8)]) as [number,number][],0,.008,.008);k.in(.10,.29,.06,()=>{k.box(oak(0x9a7b52,.5),0,.012,0,.21,.026,.062,{b:.012});k.box(M('reed',0x4a3c28,{wear:.2}),0,-.014,0,.19,.030,.052)},{ry:.7,rz:.28})})
+ // --- somebody's coat on a post, and the cap on top of it
+ {const at=posts.filter(p=>p.x<-44.9).sort((a,b)=>Math.abs(a.z-36.2)-Math.abs(b.z-36.2))[0]??{x:-45,z:36.2};hangs(near,at.x,at.z,1.37)}
  // --- poles on two trestles, and one that was too short for them
- near.in(42.3,0,57.4,()=>{const k=near
+ near.in(-43.55,0,29.6,()=>{const k=near
   for(const x of [-1.15,1.10])k.in(x,0,0,()=>{for(const s of [-1,1])for(const e of [-1,1])k.rod(oak(0x6b5a47),[e*.10,0,s*.30],[e*.03,.50,s*.10],.026);k.box(oak(0x74634d),0,.52,0,.085,.075,.92)},{ry:(q()-.5)*.1})
   ;[[0,.61,-.30,0],[.05,.61,-.18,1],[-.12,.61,-.06,3],[.10,.61,.07,2],[-.02,.61,.20,4],[.03,.70,-.20,5],[.14,.70,-.02,0]].forEach(([x,y,z,c])=>pole(k,x,y,z,3.6-.3*Number(c===5),faded[c],(q()-.5)*.05))
   pole(k,.3,.052,.78,2.9,faded[3],.12)
- },{ry:.71})
+ },{ry:-1.52})
+ // --- three wings against the rail, one of them with its foot off
+ near.in(-44.05,0,24.6,()=>{const k=near;[[.02,.16,faded[1],0],[.17,.21,0xa39a86,1],[.33,.27,faded[0],0]].forEach(([z,lean,c,kind],i)=>k.in(.09*(i%2)-.35,0,z,()=>wing(k,kind,c,1.52+.06*i,i===2),{rx:-lean,ry:.05*(i-1)}))},{ry:PI/2-.08})
+ // --- jumps that nobody needs today: they stand where no line goes
+ const spare=(k:Craft,x:number,z:number,ry:number,a:number,b:number,white:number,down:number)=>k.in(x,0,z,()=>{
+  for(const s of [-1,1])k.in(s*1.72,0,0,()=>wing(k,a%3,faded[b],1.46+.05*s,s<0),{ry:.10*s,rz:.012*s})
+  pole(k,.02,.86,.03,3.5,faded[b],0);if(!down)pole(k,-.02,.52,.04,3.5,faded[(b+2)%6],0);else{pole(k,.25,.052,.55,3.5,faded[(b+2)%6],.16);pole(k,-.2,.052,.78,3.5,faded[(b+3)%6],-.05)}
+  // A second pair, one behind the other, waits for its poles.
+  for(let i=0;i<2;i++)k.in(-1.05+.10*i,0,-.62-.17*i,()=>wing(k,(a+2)%3,white,1.38+.08*i,false),{rx:-.05-.05*i,ry:.12+.06*i})
+ },{ry})
+ spare(near,-8.6,34.6,.42,0,1,0x9c9482,1);spare(far,42.4,22.4,PI/2+.07,1,0,0x8f8876,0);spare(far,42.7,15.8,PI/2-.05,0,2,0xa79f8c,1);spare(far,9.4,-56.6,.05,1,3,0xb5ad9a,0)
+ // --- the old tractor with its chain harrow, where the lanes end
+ far.in(-10.2,0,-53.4,()=>tractor(far,'grey',0x6f7f86,0x8a4334,'chain',1),{ry:-PI/2-.16})
  // --- wings that lean together, one with its foot off
  near.in(42.9,0,-57.6,()=>{const k=near;[[0,.20,0x8d877a],[.13,.24,faded[1]],[.29,.17,0x716049],[.42,.27,faded[2]]].forEach(([z,lean,c],i)=>k.in(.06*(i%2),0,z,()=>wing(k,i%3,c,1.55+.05*i,false),{rx:lean,ry:.05*(i-1)}))},{ry:-.78})
  // --- blocks of plastic and a stack of cones
@@ -33,7 +61,7 @@ export function gear(near:Craft,far:Craft,ground:Ground,low:boolean){
  near.in(46.2,ground(46.2,-9),-9,()=>{const k=near;for(const s of [-1,1]){k.rod(oak(0x7d6a50),[s*.24,0,.22],[s*.24,.62,-.22],.017);k.rod(oak(0x7d6a50),[s*.24,0,-.22],[s*.22,.95,.26],.017)}k.skin(M('canvas',0x596b52,{wear:.8}),4,5,(u,v)=>[(u-.5)*.46,.47-.05*sin(PI*v),(v-.5)*.42],{t:.006});k.skin(M('canvas',0x5e7056,{wear:.8}),4,4,(u,v)=>[(u-.5)*.44,.62+.30*v,.12+.11*v+.03*sin(PI*u)],{t:.006})},{ry:-1.35})
  coat(near,45.0,-6.35);near.in(45,1.31,-11.9,()=>{const k=near;k.turn(painted(0x4d6654,{wear:.6,rough:.4}),[[0,0],[.040,0],[.041,.20],[.030,.225],[.030,.235]],0,0,0,{n:16});k.turn(M('zinc',0xb3b6b4,{rough:.3,metal:.8}),[[.034,.235],[.036,.29],[.030,.30],[0,.30]],0,0,0,{n:16})})
  // --- rake, fork and barrow by the gate
- near.in(-34.6,ground(-34.6,61.5),61.4,()=>barrow(near,q),{ry:.5});near.in(-36.6,ground(-36.6,60.2),60.16,()=>{const k=near;k.rod(oak(0x927653),[0,.02,.34],[.10,1.62,.02],.015);for(let i=0;i<10;i++)k.rod(dark,[-.27+.06*i,.06,.38],[-.27+.06*i,.0,.41],.004,.003,5);k.box(oak(0x7d6547),0,.06,.37,.62,.04,.04)})
+ near.in(-42.55,0,34.25,()=>{barrow(near,q);near.rod(oak(0x94774f,.6),[-.30,.42,.10],[.86,1.05,-.16],.015);near.box(dark,.93,1.09,-.175,.05,.02,.24,{ry:.2});for(let i=0;i<4;i++)near.rod(dark,[.94,1.09,-.28+.07*i],[1.20,1.17,-.30+.07*i],.005,.003,5)},{ry:.95});near.in(-36.6,ground(-36.6,60.2),60.16,()=>{const k=near;k.rod(oak(0x927653),[0,.02,.34],[.10,1.62,.02],.015);for(let i=0;i<10;i++)k.rod(dark,[-.27+.06*i,.06,.38],[-.27+.06*i,.0,.41],.004,.003,5);k.box(oak(0x7d6547),0,.06,.37,.62,.04,.04)})
  // --- the hose, let fall where it was needed last
  hose(near,-46.4,51.5,ground)
  // --- two lamps for the winter evenings
@@ -57,11 +85,23 @@ export function wing(k:Craft,kind:number,c:number,h:number,flip:boolean){
  for(const x of kind===2?[.045]:[.045,.56])box(x,.040,0,.085,.075,.70);for(let i=0;i<5;i++)if(.44+.18*i<h-.06)k.ball(iron(0x1c1b19,{rough:.8}),s*.045,.44+.18*i,.043,[.008,.008,.004],6)
 }
 function coat(k:Craft,x:number,z:number){const m=M('canvas',0x3e4f43,{wear:.6});k.in(x+.09,1.30,z,()=>k.skin(m,9,9,(u,v)=>{const a=(u-.5),w=.17+.16*v+.02*sin(v*9);return [.03+.05*v*(1-v)+.035*cos(a*15+v*2)*v+.02,.02-.86*v-.03*cos(a*6),a*2*w]},{t:.02}));k.ball(m,x+.05,1.31,z,[.09,.05,.12],9)}
+// Hung over the post by its collar: two flaps, two sleeves, and a flat cap.
+function hangs(k:Craft,x:number,z:number,h:number){
+ const m=M('canvas',0x4a4a38,{wear:.7}),lining=M('canvas',0x7c4a36,{wear:.6})
+ k.in(x,h,z,()=>{
+  k.skin(m,14,12,(u,v)=>{const a=(u-.5)*2,w=.10+.15*Math.min(1,v*2.2)+.03*v,fold=.030*cos(a*9+1)*v+.018*cos(a*21)*v;return [.085+.035*sin(PI*Math.min(1,v*1.3))+fold+.03*(1-a*a),.02-.92*v+.035*a*a*(1-v)-.03*cos(a*4)*v,a*w]},{t:.016,back:lining})
+  for(const s of [-1,1])k.skin(m,6,9,(u,v)=>{const a=u*2*PI,r=.052-.012*v;return [.10+.02*sin(v*5+s)+r*cos(a)*.7,-.10-.58*v,s*(.17+.05*v)+r*sin(a)]},{t:.002})
+  k.ball(m,.02,.015,0,[.085,.035,.115],10)
+  k.ball(M('canvas',0x3a3a34,{wear:.6}),0,.062,0,[.125,.042,.115],14);k.ball(M('canvas',0x34342f,{wear:.6}),.115,.046,0,[.065,.010,.080],10)
+ })
+}
 function barrow(k:Craft,q:()=>number){
  const tub=M('zinc',0x6f7f78,{rough:.6,metal:.35,wear:.95});k.skin(tub,6,5,(u,v)=>{const x=(u-.5),z=(v-.5),e=Math.max(Math.abs(x),Math.abs(z))*2;return [x*(.56+.30*e),.36+.30*e**2.6,z*(.40+.30*e)]},{t:.008})
  for(const s of [-1,1]){k.rod(oak(0x8a7253),[.52,.30,s*.10],[-.86,.52,s*.29],.020);k.rod(dark,[-.24,.40,s*.20],[-.30,.02,s*.24],.012)}
  k.in(.62,.19,0,()=>{k.turn(M('soil',0x1d1c1a,{rough:.9}),[[.13,-.035],[.175,-.030],[.185,0],[.175,.030],[.13,.035]],0,0,0,{n:20,rx:PI/2});k.rod(dark,[0,0,-.10],[0,0,.10],.011)})
- for(let i=0;i<9;i++)k.ball(M('reed',0x7a6539,{wear:.2}),(q()-.5)*.44,.60+.10*q(),(q()-.5)*.34,[.12,.07,.11],7)
+ // Wet straw and what lay in it, heaped up by somebody who did not want to walk twice.
+ k.skin(M('soil',0x4a3c26,{wear:.1,rough:1}),18,9,(u,v)=>{const a=u*2*PI,r=.42*v,h=(1-v*v)*.24+.045*sin(a*3+v*7)*(1-v)*2+.030*sin(a*7-v*12)*(1-v*.6);return [r*cos(a)*(1.02+.10*sin(a*4)),.60+h,r*sin(a)*.80]},{t:.002,scale:[4,2]})
+ for(let i=0;i<46;i++){const a=q()*6.3,r=.38*Math.sqrt(q()),l=.07+.09*q(),t=q()*6.3,y=.62+.24*(1-(r/.42)**2);k.rod(M('reed',[0x9a8248,0x806a3a,0xa8925a][i%3],{wear:.1}),[r*cos(a),y,r*sin(a)*.8],[r*cos(a)+l*cos(t),y+.05*(q()-.35),r*sin(a)*.8+l*sin(t)],.0042,.003,4)}
 }
 function hose(k:Craft,x:number,z:number,ground:Ground){const p:P3[]=[];for(let i=0;i<96;i++){const t=i/95,a=t*17,r=.30+.10*sin(t*7)+.05*sin(a*.7);p.push(t<.8?[x+r*cos(a),ground(x,z)+.03+.022*Math.floor(a/6.28)%.09,z+r*sin(a)]:[x+.3+(t-.8)*9,ground(x,z)+.03,z+.3+(t-.8)*3.4+.3*sin((t-.8)*30)])}for(let i=1;i<p.length;i++)k.rod(M('canvas',0x5a7a4e,{rough:.55,wear:.4}),p[i-1],p[i],.0125,.0125,5)}
 // The right side: the heap between its boards, the walker, and the lorry of the yard.
