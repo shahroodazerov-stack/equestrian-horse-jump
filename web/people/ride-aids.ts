@@ -23,7 +23,7 @@ const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((
 // ---- Springs ---------------------------------------------------------------------
 // How quick each part of him is (radians a second) and how well damped. Below 1 it swings on.
 const springs={
- calf:[46,1],heel:[30,.9],loin:[30,.85],        // the leg aid
+ calf:[48,.62],heel:[30,.9],loin:[30,.85],        // the leg aid
  hips:[34,.95],chest:[25,.80],                  // where he sits, -1 to 1
  fold:[17,.90],                                 // the same over a fence, where the way is long
  left:[34,.95],right:[34,.95],                  // what each hand holds
@@ -94,8 +94,10 @@ const ways:readonly Way[]=[
 export type Answer={
  pelvis:number,chest:number,ahead:number,lift:number,head:number
  across:number,tilt:number                  // beside the neck instead of in it
+ turn:number                                // the shoulders open to the hand that takes, right above nought
  shoulders:[number,number]                  // forward, up
  foot:[number,number,number],sole:number,toe:number // forward, up, out; heel down; toe out
+ into:number                                // the calf in the horse's side
  hand:[number,number][],turned:number[]     // each hand forward and up, and how far the fist turns in
  elbow:number[],back:number                 // out, and behind the ribs
  grip:[number,number],hangs:[number,number] // closed fist, and a rein that hangs
@@ -114,18 +116,21 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
  // Whoever was left behind comes down behind the movement and is thrown after it.
  const thrown=ground*min(1,b*1.6)*bell(a.since-.13,.17,.34)
  const calf=h.calf*a.calf,heel=a.heel
- const elbow=takes.map((t,i)=>(h.wide-.012)*max(sitC,.8*t)+(who===1?.016*t:0)-.010*p+.030*b+.028*n+.012*gives[i])
+ // One hand alone comes back past the ribs with its elbow, and that shoulder with it: from behind
+ // nothing else of it can be seen. Both together stay close.
+ const alone=takes.map((t,i)=>clip(t-1.1*takes[1-i])),apart=alone[1]-alone[0]
+ const elbow=takes.map((_,i)=>(h.wide-.020)*max(sitC,both)+(who===1?.016*both:0)+.050*h.fist*alone[i]-.012*alone[1-i]-.014*p+.030*b+.028*n+.012*gives[i])
  return {
-  pelvis:-.24*h.seat*sitH+.26*fH-.065*h.seat*a.loin-.13*p-.07*q-.24*b+.10*thrown+.26*e+.18*n,
-  chest:-.40*h.trunk*sitC+.46*fC-.050*h.trunk*a.loin+.15*p+.06*work-.24*q-.44*b+.34*thrown+.46*e+.34*n,
-  ahead:.018*sitH-.030*fH+.008*a.loin-.02*p-.085*b+.075*e+.075*n,
+  pelvis:-.27*h.seat*sitH+.26*fH-.075*h.seat*a.loin-.13*p-.08*q-.40*b+.16*thrown+.26*e+.18*n,
+  chest:-.46*h.trunk*sitC+.48*fC-.065*h.trunk*a.loin+.21*p+.10*work-.30*q-.74*b+.52*thrown+.44*e+.30*n,
+  ahead:.018*sitH-.030*fH+.010*a.loin-.02*p-.095*b+.075*e+.075*n,
   lift:-.010*sitH+.046*fH-.004*a.loin+.040*e+.038*n-.012*thrown,
   head:.05*sitC+.12*fC-.10*p-.10*b+.10*thrown-.10*e+.12*n,
-  across:.030*e,tilt:.16*e,
-  shoulders:[-.030*sitC+.036*p+.008*work+.012*fC+.040*b,-.014*sitC+.010*a.loin+.006*b+.022*n],
-  foot:[-.050*calf+.022*sitH+.060*p+.150*b-.150*e-.085*n,-.004*calf+.030*b+.055*e+.030*n,-.026*calf+.018*b+.008*e],
-  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.20*calf-.06*b,
-  hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.018*sitC)+.105*p+.040*gives[i]+.012*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
+  across:.030*e,tilt:.16*e,turn:.13*h.trunk*apart,
+  shoulders:[-.030*sitC+.040*p+.016*work+.012*fC+.040*b,-.022*sitC+.012*a.loin+.006*b+.022*n],
+  foot:[-.050*calf+.022*sitH+.060*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.008*e],into:.022*clip(calf),
+  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.08*calf-.06*b,
+  hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.030*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
   prop:n,give:.42*fC,stretch:b

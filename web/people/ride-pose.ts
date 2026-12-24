@@ -208,7 +208,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(under){seat.x+=onBy;seat.y+=upBy;seat.z+=sideBy;torso.position.copy(seat)}
   const swayAtHip=shift+barrel*(seat.y-s[16]+sink-1.22),follows=told_?0:.118*bend
   const hipRoll=.92*saddleRoll-.5*slope+behind.roll+wave_.roll+rollBy,hipTurn=.6*saddleTurn+behind.turn+sight.hips+follows+turnBy
-  const chestRoll=.74*load+.2*slope+behind.chestRoll+wave_.chestRoll-1.15*(behind.across+swayAtHip+.5*behind.ribs)+.10*sight.chest,chestTurn=.25*saddleTurn+behind.chestTurn+sight.chest+.04*bend+follows
+  const chestRoll=.74*load+.2*slope+behind.chestRoll+wave_.chestRoll-1.15*(behind.across+swayAtHip+.5*behind.ribs)+.10*sight.chest,chestTurn=.25*saddleTurn+behind.chestTurn+sight.chest+.04*bend+follows+(does?.turn??0)
   // Flat over a fence, long in the loin on the flat. What the pelvis does more than the
   // chest is taken up below the ribs.
   const hips=new Quaternion().setFromEuler(new Euler(hipRoll,-hipTurn,-sit.pelvis-.19*salute)),ribs=hips.clone().invert().multiply(new Quaternion().setFromEuler(new Euler(chestRoll,-chestTurn,-sit.chest-.19*salute)))
@@ -236,7 +236,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   face.rotation.x=shoulderRoll*.24-.063*(told_?.7*sight.head:scan)+.12*(chestRoll-.74*load)
   // The eyes stay level: of what the trunk hangs over, the head takes a fifth.
   if(j_){face.rotation.x+=j_.tilt+.20*(j_.tip+j_.bend);face.rotation.y+=j_.face+.25*j_.turn}
-  if(does){torso.rotation.x+=does.tilt;face.rotation.x-=.4*does.tilt}
+  if(does){torso.rotation.x+=does.tilt;torso.rotation.y-=.35*does.turn;face.rotation.x-=.4*does.tilt}
   if(pat){face.rotation.z-=.17*pat.look;face.rotation.y-=by*.20*pat.look;torso.rotation.y-=by*.05*pat.lean}
   // ---- Legs ---------------------------------------------------------------------
   // They lie on the horse, so they are worked out in the frame of its ribs.
@@ -262,7 +262,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    reach(h,foot,(build.thigh+build.shin)*.992,.034)
    // Knee on the flap, calf on the horse.
    // Where the calf would lift it off, the iron swings out a little.
-   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=iron[2]+.024*Math.tanh((foot.z-iron[2]+1.2*lift)/.024)})
+   const near=iron[2]+(press?.foot[2]??0)
+   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=near+.024*Math.tanh((foot.z-near+1.2*lift)/.024)},press?.into)
    for(const p of [knee,foot])p.z*=side
    const heel=apply(foot,spine);knee.applyMatrix4(spine)
    // The toe looks out a little and the outer edge of the foot is up, as the leg slopes.
