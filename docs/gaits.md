@@ -53,7 +53,7 @@ Letters in brackets are the [sources](#sources). A real range is the mean minus 
 | Withers, croup up and down | 10.0 cm | 9.4, 10.8 cm | 8 to 10 cm [A C] | croup a little much |
 | Neck, head tilt | 5.6°, 7.4° | 4.0°, 4.5° | 2 to 6°, 3 to 7° [A] | right |
 | Trunk tilts | 0° | 1.7° | 1 to 3° [A] | right. It rises in front in the first half of each contact, as the saddle does [S] |
-| Fetlock moves, fore and hind | 79°, 77° | 84°, 85° | 76 to 89°, 84 to 94° [D] | right |
+| Fetlock moves, fore and hind | 79°, 77° | 79°, 86° | 76 to 89°, 84 to 94° [D] | right |
 | Forefoot stands, hind foot | 40 % | 49 %, 40 %, was 40 | 46 to 52 % [C], 37 to 43 % | right |
 
 ### Walk at 1.5 m/s
@@ -65,7 +65,7 @@ Letters in brackets are the [sources](#sources). A real range is the mean minus 
 | Poll up and down | 11.5 cm | 7.4 cm | 8 to 16 cm [A C] | a little low |
 | Withers, croup up and down | 4.8, 4.9 cm | 3.3, 7.7 cm | 3.3 and 7.9 cm [C], 7 and 10 cm [A] | right |
 | Neck, head tilt | 7.4°, 10.0° | 12.2°, 10.7° | 7 to 13°, 5 to 13° [A] | right |
-| Fetlock moves, fore and hind | 85°, 76° | 59°, 54° | 53 to 63°, 54 to 67° [D] | right |
+| Fetlock moves, fore and hind | 85°, 76° | 59°, 66° | 53 to 63°, 54 to 67° [D] | right |
 | Each forefoot stands | 63 % | 63 % | 65 % [C] | right |
 | Stride | 1.05 s, 1.58 m | 1.28 s, 1.93 m, was as before | 1.3 s [C] | right |
 
@@ -142,6 +142,31 @@ Before that the top of the leg was simply drawn towards the hoof. How far it is 
 | Three jumps of a round | 14.5 | 9.1 | 20.2 | 9.9 |
 
 What is left comes in the last hundredth of a second before a forefoot lands, and in the first stride of a canter.
+
+## The fetlocks
+
+In every stance the fetlock sinks: the pastern lies down over the coffin joint while the hoof stays flat, and comes up again as the weight goes. Before, pastern and hoof were one bone and the horse went on stilts: 1.1 cm in the canter, 1.2 to 1.8 cm at a landing. `web/horse/fetlock.ts` makes a damped spring of it (11 radians in a stance, damping .38 of critical) under what this foot carries: the weight, how short it stands, walk or canter, leading or trailing, the turn, and at a landing how fast he came down. It is a formula over the state and the share of the stance that has gone, so a replay, a seek and a step back show the same horse. `tests/horse/fetlock.test.ts` prints this table. A pastern stands at 62° in the halt.
+
+| | Fetlock sinks | Pastern to the ground | Angle at the back of the joint | Measured |
+| --- | --- | --- | --- | --- |
+| Walk, fore | 1.4 cm | 51° | 229 to 232° | 216° [V] |
+| Trot, fore | 3.1 cm | 40° | 238° | 232° [V] |
+| Canter, leading fore | 4.7 cm | 31° | 241 to 246° | 228° [V] |
+| Canter, trailing fore | 6.3 cm | 23° | 255 to 258° | 238° [V] |
+| Canter, hind | 4.9 cm | 30° | 235 to 242° | trailing one faster and farther [B K] |
+| Landing after 1.0 m: first fore, second fore, hind | 7.7, 6.4, 5.5 cm | 16, 22, 27° | – | – |
+| after 1.3 m | 8.3, 7.3, 5.9 cm | 13, 18, 25° | 281, 276, 241° | no number found. 250° at the gallop [V] |
+| after 1.5 m | 8.6, 7.9, 5.7 cm | 12, 15, 26° | – | – |
+
+- **Our zero lies 13 to 16° higher than that of [V]**, as the walk shows: we count between the centres of the joints, they between marks on the skin. Taken off, the trot is 6 to 9° short of theirs and the canter within 7°. **At a landing we are some 15° beyond their gallop.** That is on purpose, after photographs, in which the pastern of the first forefoot lies nearly level. Nobody measured it at a fence of this height in anything we could open.
+- Lowest at .40 to .55 of the stance. The angle goes with the force on the foot [W], and that is highest near the middle.
+- The walk has two tops, trot and canter have one [D].
+- At a landing the first, trailing forefoot gives most, then the leading one, then the hind feet. Trailing fetlocks open more, and more at the landing than at the take-off, in four horses over 1.1 m [X]. The trailing foreleg has the larger moments in its flexor tendons [Y]. One study gives the leading one the larger impulse [Z]: ours stands longer, too.
+- Fastest turn of a pastern on its hoof: 13 to 15° in 1/120 s, right after the touch of a landing. The hoof itself does not move for it: it slides as much as before.
+- When the leg gets too short for its place (`short()`), the heel comes up sooner and the pastern stays up. So nothing pulls at the shoulder.
+- Rides from before version 22 that go on rails keep the stiff fetlock.
+
+What is not right yet: a foot that comes down late in a change of lead starts to give some 30 ms before it touches, because its stance is read from its place and not from a touch. The core knows the touch and could say it. In the swing the hoof does not fold any farther than the pastern: a real coffin joint flexes there as well.
 
 ## Each horse its own way of going
 
@@ -280,7 +305,7 @@ If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swin
 
 - Angles come from the joint centres of the skeleton, hoof slip from the skinned vertices at the toe, the heel and both edges of the sole. Trunk, pelvis, neck and head tilt against the horizon.
 - A straight foreleg reads 162° at the knee in our skeleton and 180° in a laboratory. "Folds by" is counted from the straight leg on both sides, so that the two compare.
-- Fetlock ranges compare as ranges only. Zero lies somewhere else in every study.
+- Fetlock ranges compare as ranges only. Zero lies somewhere else in every study. Drops of the fetlock are counted from the standing horse, 17.8 cm from the ground to the middle of the joint.
 - Phase 0 is the left hind at walk and trot and the first hind foot at the canter. Numbers are for the right lead. The left mirrors them.
 - The gallop is measured on a level spot of the cross-country field, without a fence.
 - The real horses were not ours: [A] was slower at the walk (1.06 m/s) and the trot (2.32 m/s), [E] and [I] are Thoroughbreds, [G] trotted and cantered on a circle without a rider. Where two sources disagree we aim between them.
@@ -310,5 +335,10 @@ If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swin
 | P | Byström, Hardeman and others 2023, *Normal variation in pelvic roll motion pattern during straight-line trot in hand in warmblood horses*. *Sci Rep*. PMC10564842 | Full text. The formula of the roll, and which side sinks |
 | Q | Eadweard Muybridge, *Animal Locomotion*, 1887, plates 637 and 638, a horse with rider jumping a hurdle. Wellcome Collection, works nujj4n9j and qm3jakbg, Public Domain Mark | Twelve pictures from the side beside ours, by eye |
 | M | Eadweard Muybridge, *Animal Locomotion*, 1887, a clothed man riding a saddled horse. [Wellcome Collection b20110418](https://iiif.wellcomecollection.org/presentation/v2/b20110418), Public Domain Mark | Twelve pictures from the side, read by eye: tilt from croup and girth, height of the soles. One stride is about seven pictures, so a moment is known to a tenth of a stride |
+| V | McGuigan 2001, as quoted with its numbers in a critique on veterinaryevidence.org: angle of the forelimb fetlock at walk, trot, leading and trailing canter and gallop | **Second hand.** The study itself was not opened |
+| W | McGuigan and Wilson 2003, *The effect of gait and digital flexor muscle activation on limb compliance in the forelimb of the horse*. *J Exp Biol* 206, 1325 | **Abstract only.** The angle of the fetlock goes with the force on the foot |
+| X | A study of 2023 on four horses over an oxer of 1.1 m, doi 10.1055/s-0043-1775617 | **Abstract only.** Fetlock and coffin joint open more in the trailing limb, and more at the landing |
+| Y | Meershoek and others 2001, moments in the joints of the forelimbs at the landing. *Equine Vet J* | **Abstract only** |
+| Z | Crevier-Denoix and others 2013, forces under the forelimbs at the landing | **Abstract only.** The leading one has the larger impulse |
 
 Not used: the recordings of the PFERD project. Their terms could not be read.
