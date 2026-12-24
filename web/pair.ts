@@ -22,7 +22,7 @@ import {eyes} from './eyes'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
-import {contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
+import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
 import {pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
@@ -355,7 +355,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
   const shove=pushFor(revision,s[43],s[Dev.Push]),near=air||!field?undefined:approach(field,s)
   const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner):
-   approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(s[36],prepared),ease(clip(landing/.26)))
+   approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(s[36],prepared),ease(clip(landing/.26))*begun(s,revision))
   // What he had begun for a fence that he then refuses lets go little by little.
   if(refusing&&refusing<1){const had=approachShape(left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-refusing)*had[k as keyof typeof form]}
   if(!air&&landing<.36){const after=jumpShape(s[43]+landing,-landing,shove,prepared,way.form,way.manner);for(const k in form)form[k as keyof typeof form]+=after[k as keyof typeof form]}
@@ -498,7 +498,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.y+=more*high;flex*=1+.4*more;carry=clip(more/.6)*ease(clip(high/.2))
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
     if(!air&&hung)toe.x-=overshoot(toe.x,high)
-    if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x)
+    if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
    }else if(hocks||carriedOn||mood.curl[i]){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     toe.y+=(hocks+.7*Math.min(0,mood.curl[i]))*high;flex*=1+.4*hocks

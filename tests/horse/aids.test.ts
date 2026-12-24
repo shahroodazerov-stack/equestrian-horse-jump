@@ -9,7 +9,7 @@ import {tracer} from '../../tools/shoot/trace'
 
 const state=(o:Partial<Record<keyof typeof Aid,number>>={})=>{const s=new Float32Array(192);s[4]=5.8;s[6]=3;s[7]=.3;s[19]=-1;s[Aid.ReinL]=s[Aid.ReinR]=.5;s[Aid.Frame]=.47;for(const k in o)s[Aid[k as keyof typeof Aid]]=o[k as keyof typeof Aid]!;return s}
 const flat=(m:Mood)=>Object.values(m).flat() as number[],size=(m:Mood)=>Math.max(...flat(m).map(Math.abs))
-const of=(o:Parameters<typeof state>[0],version=since,free=1)=>{const m=blank();aided(m,state(o),version,free,3.1);return m}
+const of=(o:Parameters<typeof state>[0],version=since,free=1)=>{const m=blank(),s=state(o);if(!free)s[19]=.5;aided(m,s,version,free,3.1);return m}
 // An older ride has other things in these places, or nothing.
 assert.equal(size(of({Frame:1,Against:1,Hang:1,Flow:1},since-1)),0)
 // Nobody asks for anything: the horse as he is.
@@ -24,16 +24,25 @@ assert(size(of({Frame:1,Forehand:1,Flow:1,ReinL:.5,ReinR:.4},since,0))<1e-6);ass
 // At once: nothing before the aid, an ear and a jaw or a flank within four ticks, the same after a seek.
 const none=[0,0,0,0,0,0,0,0],steps=[{tick:0,input:none},{tick:100,input:[0,0,0,0,0,1,0,0]},{tick:101,input:none},{tick:400,input:[-.6,0,0,0,0,0,0,0]}]
 const shows=(tick:number)=>{const m=blank(),s=state();s[0]=tick;answer(m,s,23,steps,1,4);return m}
-assert.equal(size(shows(99)),0);assert.equal(heard(steps,99).leg.length,0);assert.deepEqual(heard(steps,103).leg,[3/120])
+assert.equal(size(shows(99)),0);const hears=(q:typeof steps,tick:number,version=23,o={})=>{const s=state(o);s[0]=tick;s[10]=1.7;return heard(q,s,version)}
+assert.equal(hears(steps,99).leg.length,0);assert.equal(hears(steps,103).leg[0].t,3/120)
 assert(shows(104).twitch>.5&&shows(105).ears[0]<-.35,'the leg is heard');assert.equal(size(shows(399)),0)
 assert(shows(404).jaw>.1&&shows(405).ears[0]<-.3,'the hand is heard')
 assert.deepEqual(shows(104),shows(104));assert(size(shows(260))===0,'and it is over again')
-const beat=(b:number)=>{const m=blank(),s=state({Beat:b,Leg:.6});s[0]=124;answer(m,s,since,steps,1,4);return m}
+// The controls of 25: a leg that is timed, two reins of his own in the third and fourth. Where the
+// game times the leg for him nobody kicked the horse, and no rein is held by a longer stride.
+const taps=(help:number)=>[0,100,130,300].map((tick,i)=>({tick,input:[0,0,i===3?-.8:0,i===3?.4:0,0,i%3?8:0,help,0]})).flatMap((q,i)=>i%3?[q,{tick:q.tick+1,input:[0,0,0,0,0,0,help,0]}]:[q])
+assert.equal(hears(taps(0),140,since,{Beat:.2}).leg[0].beat,Math.fround(.2));assert(hears(taps(0),140,since,{Beat:.2}).leg[1].beat!<=1)
+assert.equal(hears(taps(3),140,since).leg[0].beat,undefined);assert.deepEqual([hears(taps(0),303,since).left.length,hears(taps(0),303,since).right.length],[1,0])
+assert.deepEqual([hears(taps(6),303,since).left.length,hears(taps(6),303,since).right.length],[1,1])
+const beat=(b:number)=>{const m=blank(),s=state({Beat:b,Leg:.6});s[0]=124;answer(m,s,since,taps(0),1,4);return m}
 assert(beat(1).puff>.1&&beat(1).swish===0);assert(Math.abs(beat(0).swish)>.2&&beat(0).puff===0)
+// A horse that fights the hand is what the core calls strung out. He is hollow with his head up.
+assert(of({Frame:0,Against:1}).neck>.15&&of({Frame:0,Against:1}).head>.15)
 
 // In a real ride: walk, trot, canter, both hands.
 const run=ridden({rider:'paces'}),kinds:[string,Parameters<typeof state>[0]][]=[['nothing',{}],['frame',{Frame:1}],['strung out',{Frame:0,ReinL:0,ReinR:0}],['forehand',{Forehand:1}],['hang',{Hang:-1,Against:.4}],
- ['against',{Against:1,ReinL:1,ReinR:1}],['frame and against',{Frame:.95,Against:.8,Hang:.6}],['flow in a frame',{Flow:1,Frame:.9}],['everything',{Frame:1,Forehand:1,Hang:1,Against:1,Flow:1,ReinL:1}]]
+ ['against',{Against:1,ReinL:1,ReinR:1}],['as the core has it',{Against:1,Frame:0,ReinL:1,ReinR:1,Forehand:.45,Hang:-.4}],['frame and against',{Frame:.95,Against:.8,Hang:.6}],['flow in a frame',{Flow:1,Frame:.9}],['everything',{Frame:1,Forehand:1,Hang:1,Against:1,Flow:1,ReinL:1}]]
 for(const [name,o] of kinds){
  const f=await tracer(run,{version:since,lay:s=>{for(const [k,v] of Object.entries({ReinL:.5,ReinR:.5,Frame:.47,...o}))s[Aid[k as keyof typeof Aid]]=v}})
  let turn=0,slide=0,socket=0,where='',low=99,high=-99,open=-99

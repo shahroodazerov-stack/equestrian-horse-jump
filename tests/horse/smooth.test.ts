@@ -22,6 +22,8 @@ const rides=[22,23].filter(v=>existsSync(`public/ride${v}.wasm`)).flatMap(versio
 for(const [q,from,to] of rides as [Parameters<typeof ridden>[0],number,number][]){
  // The change from trot to canter and back of version 22 throws the phase about, and with it the weight.
  const run=ridden(q),at=await tracer(run),rows:ReturnType<typeof at>[]=[];for(let t=from;t<=to;t++)rows.push(at(t))
+ // A hoof that stands does not move, the second forefoot of a landing neither.
+ const slid=rows.reduce((m,r,i)=>r.slide>m[0]?[r.slide,from+i]:m,[0,0]);assert(slid[0]<.6,`${JSON.stringify(q)}: a hoof on the ground slides ${slid[0].toFixed(1)} cm at tick ${slid[1]}`)
  for(const k in limits){
   let most=0,when=0
   for(let i=2;i<rows.length;i++){const d=Math.abs(rows[i][k as 'neck']-2*rows[i-1][k as 'neck']+rows[i-2][k as 'neck']);if(d>most){most=d;when=from+i}}

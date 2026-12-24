@@ -11,6 +11,8 @@
 // reinL, reinR, leg, weight, frame, forehand, hang, against, beat. "aids":["","frame:.9"] makes a row for each.
 // "tap":{"tick":840,"kind":"leg","beat":.9} is one aid at that tick, leg, left or right, laid over the ride.
 // "eye":[ahead,up,side,ahead,up,side,opening] looks from one place to another, whatever `from` says.
+// "asks":[{"rider":"good"},{"rider":"near"}] is a row for each ride, with "ats" its moments. "play" is a
+// file with a `ridden` of its own, for a riding that this checkout does not have yet.
 // "same":.3 with "strides":8 is that one moment of eight strides in a row, to see if they are a loop.
 // feel is an event of the ride by its number in content/ride-events.ts, at second nought,
 // with the dip of the body that the core gives it from revision 22 on. look, tank, heat
@@ -47,7 +49,8 @@ type Frame={s:Float32Array,touch:number,prepared:number,turn:number,look:{head:n
 study.off=!!o.before
 // Another file with the reactions of an earlier day, for a picture of before.
 const earlier=o.reactions?await import(o.reactions):undefined
-const lives:ReturnType<typeof ridden>[]=o.rider?(o.versions??[o.version]).map((version:number,i:number)=>ridden({...o,version,seed:o.seeds?.[i]??o.seed})):[]
+const play:typeof ridden=o.play?(await import(o.play)).ridden:ridden
+const lives:ReturnType<typeof ridden>[]=o.asks?o.asks.map((q:object)=>play({...o,...q})):o.rider?(o.versions??[o.version]).map((version:number,i:number)=>play({...o,version,seed:o.seeds?.[i]??o.seed})):[]
 let live:typeof lives[0]|undefined=lives[0]
 if(live&&o.list){for(const e of live.rec.events)if(e.type!==1)console.log(e.tick,Object.entries(Happens).find(([,n])=>n===e.type)?.[0],e.index,(e.value??0).toFixed(2),e.side??'',e.limb??'');process.exit()}
 const told=o.ride?JSON.parse(readFileSync(o.ride,'utf8')):undefined,course=live?.course??told?.course??schooling
