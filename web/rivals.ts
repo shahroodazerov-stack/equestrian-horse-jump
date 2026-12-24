@@ -277,6 +277,9 @@ export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'fie
 // however it stands between you. In a class of two phases that would be stupid: a rail
 // in the first one and nobody asks for the time.
 export const keen=(kind:string)=>kind==='phases'?0:2
+// Half of that time is found on foot, in the turns, and costs no rail. The other half is
+// speed, and costs what it costs everybody.
+const planned=.5
 // Metres a second of a quiet clear round on an even stride. A field is set to
 // most of the difference in stride of the horse it meets, so that no build of
 // horse is a handicap.
@@ -305,7 +308,7 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  // without stamina has its rails down on the way home.
  const stop=.055*Math.max(.15,1-own('courage')*5)*(1.5-seenOf(q)/100),home=1-own('stamina')*2.5,late=c.g.length*.6
  const load=field?undefined:loads(c)
- const dare=push?bell(r)+(t.keen??0):0,risk=Math.exp(clock.dares*dare)
+ const luck=push?bell(r):0,dare=luck+(push?t.keen??0:0),risk=Math.exp(clock.dares*(luck+(push?t.keen??0:0)*planned))
  let faults=0,stops=0,out=0
  for(let i=1;i<c.g.length-1;i++){
   const g=c.g[i];if(g.alt||!g.k)continue

@@ -196,10 +196,10 @@ export function careerPages(h:Host){
   back='home';h.page('career','home')
   if(y.review){review();return}
   if(session?.out)session.seen=true
-  const m2=memory(),p=plan(),voice=once('week',()=>talk.at(['morning','plan','letter','market'])),q=drill()?.q
+  const m2=memory(),p=plan(),call=callBox(calling(c),c.cash,head),voice=call?'':once('week',()=>talk.at(['morning','plan','letter','market'])),q=call?undefined:drill()?.q
   // Whoever wasn't at the show has read how it went. A win or a fall is worth a second voice.
   const word=talk.monday(),heard=word&&(!voice||word.must)?talk.one(word.who,word.text):''
-  const page=weekPage(c,m2,p,{talk:callBox(calling(c),c.cash,head)+heard+voice+wayOn(c,wrong(),sure),
+  const page=weekPage(c,m2,p,{talk:call+heard+voice+wayOn(c,wrong(),sure),
    session:q?sessionBox(q):session?.out?sessionEnd(session.out):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),letters,photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
