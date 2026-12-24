@@ -31,7 +31,7 @@ export type Spot={
 type Three=[number,number,number]
 // The sand of a show is quartz with felt in it, grey-beige. The table in
 // web/harrow.ts paints it the colour of a beach at sunset, so it is cooled here.
-export const sandTone:Three=[.95,1.02,1.26]
+export const sandTone:Three=[.93,1.03,1.25]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 export const spots:Record<string,Spot>={
  // One in the afternoon in July. The sun is nearly overhead, the sky pale.
@@ -51,9 +51,9 @@ export const spots:Record<string,Spot>={
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
  doha:{plate:33,rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.90,contrast:1.12}},
  // web/light/nightfall.ts lights the hall.
- hall:{plate:5,row:'final',sand:[1.0,1.13,1.52]},
+ hall:{plate:5,row:'final',sand:[.96,1.13,1.46]},
  // Overcast. The sand is still damp.
- london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006),clouds:false,damp:.60,row:'flat'},
+ london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006),clouds:false,damp:.34,row:'flat'},
  // Big clouds, sun in between.
  hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken'},
  // Noon in May.
@@ -112,7 +112,7 @@ export function eveningSpot(site:number):Spot|undefined{
 const plain:Spot[]=[]
 // Three evenings go on until the sun is low, and these are the orange ones.
 export const evenings:Record<string,Spot>={
- rome:{plate:37,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
+ rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true}
 }

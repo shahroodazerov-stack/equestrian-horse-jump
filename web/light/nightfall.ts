@@ -87,6 +87,19 @@ export function show(sc:T.Scene,c:Course,low:boolean){
   // A lamp that looks into the lens burns out and has a small halo, no more.
   sc.traverse(o=>{if(o.name==='Bank glow'){o.scale.multiplyScalar(.30);(o as T.Sprite).material.opacity*=.8}})
   delete sc.userData.lampShadows
+  // Mountains and towers bring an air of their own and never ask the shared one
+  // for the dark. They get it here.
+  const seen=new Set<T.Material>()
+  sc.traverse(o=>{
+   if(!(o instanceof T.Mesh)||!(o.material instanceof T.MeshStandardMaterial)||seen.has(o.material)||!Object.hasOwn(o.material,'onBeforeCompile'))return
+   const m=o.material,first=m.onBeforeCompile,key=m.customProgramCacheKey();seen.add(m)
+   m.onBeforeCompile=(s,r)=>{
+    first.call(m,s,r)
+    if(m.fog&&s.fragmentShader.includes('#include <fog_fragment>'))return
+    s.fragmentShader=s.fragmentShader.replace(/\}\s*$/,' gl_FragColor.rgb*=mix(1.,.035,smoothstep(16.,120.,length(max(abs((cameraPosition-vViewPosition*mat3(viewMatrix)).xz)-vec2(43.5,58.5),0.))));\n}')
+   }
+   m.customProgramCacheKey=()=>key+'night'
+  })
   return {update:(s:Float32Array)=>{for(const f of follow)f(s[1],0,-s[2])},dispose:()=>{}}
  }
  if(spotFor(c)?.row!=='final')return
