@@ -105,7 +105,7 @@ export const goes:Record<Voice,Record<string,string[]>>={
   lost:['{gap}, so next time you come to us.'],
   'lost.faults':['That was bad luck, but I’ll take it.'],
   tie:['The same time, they’ll argue about that until Sunday.'],
-  back:['Again, they were still parking and missed it.'],
+  back:['They were still parking, so they’d like to see it again.'],
   out:['Leave the poles where they are, we’ll do it.']},
  young:{
   close:['{gap}, I know exactly where that was.'],
