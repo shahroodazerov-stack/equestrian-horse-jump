@@ -57,7 +57,7 @@ export function rainOn(list:Guest[],w:Shower,over:(p:Guest)=>boolean):Guest[]{
   const n=nature[i];g.wait=own(g,2)
   if(taking(g)){
    // The press, stewards and the crew have a job and a dark cape. Flags and wavers get wet.
-   g.gear=g.sheet==='standing'&&g.who!>=21?own(g,3)<.35+.6*k?Gear.cape:Gear.hood:Gear.none;g.dye=[0x1d222b,0x232a22,0x2a2c31][floor(3*own(g,4))];return
+   g.gear=g.sheet==='standing'&&g.who!>=24?own(g,3)<.35+.6*k?Gear.cape:Gear.hood:g.sheet==='standing'&&g.who!>=21?Gear.hood:Gear.none;g.dye=[0x1d222b,0x232a22,0x2a2c31][floor(3*own(g,4))];return
   }
   const two=g.sheet==='rail'&&g.who!>=pairFrom,mate=n.side&&n.first?partner.get(i):undefined,r=own(g,5)
   const covers=mate!==undefined||n.side===0?umbrella*.86:0

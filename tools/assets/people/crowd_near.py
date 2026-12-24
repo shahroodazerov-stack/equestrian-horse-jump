@@ -131,11 +131,12 @@ def tailor(p, names):
     for q, name in zip(p.parts, names):
         low = name in TROUSERS; L = STAND.get(name) or TROUSERS.get(name)
         if not L: continue
+        if 'toigo_keyhole_tank_top' in names: L = .021 if 'keyhole' in name else .006 if 'polo' in name else L      # the bib over the shirt
         v = q['v']; d, j = tree.query(v, k=4); w = 1 / (d + .002) ** 2; w /= w.sum(1, keepdims=True); nb = (N[j] * w[..., None]).sum(1); nb /= np.linalg.norm(nb, axis=1, keepdims=True) + 1e-9; gap = ((v[:, None] - B[j]) * N[j]).sum(2); gap = (gap * w).sum(1)
         y = v[:, 1]; sh = near(v, rest['upperarm_l'] + [0, .02, 0], .105) + near(v, rest['upperarm_r'] + [0, .02, 0], .105)
         if low: limit = L * (.42 + .58 * ramp(y, -.02, -.16)) * (1 + .55 * ramp(y, p.floor * .55, p.floor * .92))
         else:
-            tucked = 'tucked' in name; own = L * (.72 if double and name != 'vest' else 1); limit = own * (1 - .55 * np.clip(sh, 0, 1)) * (1 + .35 * np.exp(-((y - waist) / .07) ** 2)) + (0 if tucked else .016 * ramp(y, .10, -.06)) + (.006 * ramp(y, .0, -.12) if name in JACKETS else 0)
+            tucked = 'tucked' in name; own = L * (.72 if double and name != 'vest' else 1); limit = own * (1 - .55 * np.clip(sh, 0, 1)) * (1 + .35 * np.exp(-((y - waist) / .07) ** 2)) + (0 if tucked else (.034 if 'polo' in name and 'toigo_keyhole_tank_top' in names else .016) * ramp(y, .10, -.06)) + (.006 * ramp(y, .0, -.12) if name in JACKETS else 0)
             if name in JACKETS: limit = limit + .012 * near(v, rest['neck_01'] + [.03, .02, 0], .09)     # a collar stands
         # A fold is not made by one point. Neighbours move together, and all sheets by one share.
         _, k = cKDTree(v).query(v, k=min(36, len(v))); share_ = np.minimum(1, limit / np.maximum(gap[k].max(1), 1e-4))
@@ -264,6 +265,9 @@ def build(data, kind, i, shop, work):
         if name in HAIR:                                         # dyed fair, the shaded ends of a wig stay black
             y = tex[..., :3] @ [.2126, .7152, .0722]; m = np.percentile(y[tex[..., 3] > .5], 60); tex = tex.copy(); tex[..., :3] *= (np.clip(y / m, .02, 3) ** -.5)[..., None]
         hi.append(dict(name=name, v=v, n=n, f=f, uv=q['uv'], W=q['W'], tex=tex, mask=q['mask'], alpha=q['alpha']))
+    # Skin that lies close beneath a garment gives way, or it shows through where the cloth creases.
+    under_ = np.vstack([q['v'] for q in hi if q['name'] in STAND or q['name'] in TROUSERS] or [np.full((1, 3), 9.)]); bare = next(q for q in hi if q['name'] == 'skin'); trunk = np.isin(np.array(lib.bones)[bare['W'].argmax(1)], [b for b in lib.bones if b.startswith(('pelvis', 'spine', 'clavicle', 'upperarm', 'thigh'))]); near_ = cKDTree(under_).query(bare['v'])[0]
+    bare['v'] = bare['v'] - bare['n'] * (.008 * np.clip((.018 - near_) / .006, 0, 1) * trunk)[:, None]
     cover = next((q for q in hi if q['name'] in HATS and 'veil' not in q['name']), None); thatch = next((q for q in hi if q['name'] in HAIR), None)
     if cover and thatch: under(thatch, cover, (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2 + [-.085, .02, 0])
     # What blocks light and sight: everything but brows, lashes and thin hair.
