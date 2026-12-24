@@ -38,8 +38,8 @@ export const moods={
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
  lamps:  row(.10, .50, .020, .06, 0,   .15, 1.12,   1.0,   1.26, 1,   true_),
  final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_),
- // The barn at home by day. Old boards and lime wash are warm enough by themselves.
- barn:   row(.20, .30, .010, 0,   0,   0,   1.05,    .92,  1,    1,   [.97,1,1.05])
+ // The barn at home. Its light is in web/yard/barn/hour.ts.
+ barn:   row(.20, .30, .010, 0,   0,   0,   1.05,    .92,  1,    1,   true_)
 }
 export type MoodName=keyof typeof moods
 export function moodOf(c:Course):MoodName|undefined{
