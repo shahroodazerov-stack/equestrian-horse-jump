@@ -186,7 +186,7 @@ const combineShader=`
  uniform sampler2D src,contacts,beams;
  uniform vec3 beamKey;
  uniform vec2 pixel;
- uniform float ambient;
+ uniform float ambient,apart;
  ${unproject}
  ${airShader}
  ${mistShader}
@@ -210,7 +210,8 @@ const combineShader=`
    float open=near.a;
    vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
    vec3 light=open+(1.-open)*bounce*.62;
-   c.rgb*=mix(vec3(1.),light,.86);
+   // The skin of the pair already knows its own hollows. Counted twice he turns black.
+   c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.35:.86);
    c.rgb=atmosphere(at,c.rgb);
   }
   c.rgb=mistOver(at,c.rgb,raw);
@@ -562,7 +563,7 @@ const openShader=`
  void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour,fill,leaf;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
+ uniform float contrast,colour,fill,leaf,toe;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
@@ -635,6 +636,11 @@ const gradeShader=`
     o=mix(o,calm*(l>0.?dot(o,vec3(.2126,.7152,.0722))/max(dot(calm,vec3(.2126,.7152,.0722)),1e-4):1.),key);
     o=clamp(o,0.,1.);
    }
+   // The film alone is black two and a half stops under the middle. A camera still sees a
+   // brown flank there, and grass in the shadow of the horse. Under this line nothing
+   // falls: it is the plain picture, toe stops darker.
+   vec3 t=c.rgb*toe;t=clamp(mix(vec3(dot(t,vec3(.2126,.7152,.0722))),t,1.28),0.,1.);t=mix(t*12.92,1.055*pow(max(t,.0031308),vec3(1./2.4))-.055,step(.0031308,t));
+   vec3 o2=o*o,t2=t*t;o=pow(o2*o2*o+t2*t2*t,vec3(.2));
   }
   gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
  }`
@@ -705,14 +711,14 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},apart:{value:0},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
  const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)}},{KEY:'.43',WHOLE:float?'1.':'2.55'})
@@ -791,7 +797,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     run(calm,half[1]!)
     const field=world.userData.airlight as Airlight|undefined,u=combine.uniforms
     u.src.value=stage.texture;u.contacts.value=half[1]!.texture;texel(combine,stage)
-    u.ambient.value=world.userData.ambient??.35
+    u.ambient.value=world.userData.ambient??.35;u.apart.value=contact.uniforms.apart.value
     u.airWorld.value.copy(eye.matrixWorld);u.airField.value=field?.field??null;u.extinction.value=field?.extinction??0
     if(field){
      if(field.towers)u.towers.value.copy(field.towers)
@@ -877,7 +883,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.fromArray(mood?.punch??(world.userData.punch as number[]|undefined)??[0,0])
-   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    finish.uniforms.src.value=picture.texture;texel(finish,picture)

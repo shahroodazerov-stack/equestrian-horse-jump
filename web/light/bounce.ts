@@ -77,6 +77,8 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
      irradiance=max(vec3(0.),shGetIrradianceAt(n_,around))+PI*(.5-.5*n_.y)*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     // Light goes from hair to hair and from fold to fold before it is gone.
+     irradiance*=${/^hide-|^hair-/.test(id)?'1.5':'1.2'};
      #if defined( RE_IndirectSpecular )
       iblIrradiance=vec3(0.);
       // What a boot or a hoof mirrors from the ground lies partly in his shadow.
