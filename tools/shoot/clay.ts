@@ -11,6 +11,7 @@
 // reinL, reinR, leg, weight, frame, forehand, hang, against, beat. "aids":["","frame:.9"] makes a row for each.
 // "tap":{"tick":840,"kind":"leg","beat":.9} is one aid at that tick, leg, left or right, laid over the ride.
 // "eye":[ahead,up,side,ahead,up,side,opening] looks from one place to another, whatever `from` says.
+// "same":.3 with "strides":8 is that one moment of eight strides in a row, to see if they are a loop.
 // feel is an event of the ride by its number in content/ride-events.ts, at second nought,
 // with the dip of the body that the core gives it from revision 22 on. look, tank, heat
 // and hand are the state beside it. idle is the seed of a horse that stands in the yard.
@@ -94,7 +95,7 @@ function frame(t:number):Frame{
  }
  return {s,touch:run.landingAt(),prepared:run.prepared,turn:o.turn??run.leanAt(),look:run.lookAt(),shoes:run.shoesAt(),version:run.rec.version}
 }
-const shown=o.stride??(o.fps?Math.round(o.fps*(o.seconds??2)):times.length),list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.aids??[o.aid]) as (string|undefined)[]).flatMap(said=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i,said})))))
+const shown=o.stride??o.strides??(o.fps?Math.round(o.fps*(o.seconds??2)):times.length),list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.aids??[o.aid]) as (string|undefined)[]).flatMap(said=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i,said})))))
 const W=o.W??420,H=o.H??300,cols=o.cols??(list.length>1?shown:Math.min(shown,4)),deep=Math.ceil(shown/cols),rows=deep*list.length,img=new Uint8Array(W*cols*H*rows*3).fill(o.outline?205:120)
 list.forEach(({from,run:own,style,i:nth,said},row)=>{
 aid=said
@@ -102,6 +103,10 @@ live=own;if(style!==undefined)actor.way.manner=styles[style]
 // Each riding has its own moment for the same thing: "ats":[820,811].
 if(live)from_=moment(live,Array.isArray(o.ats)?o.ats[nth]:o.at)
 if(live&&o.fps){times.length=0;times.push(...Array.from({length:Math.round(o.fps*(o.seconds??2))},(_,i)=>i/o.fps))}
+if(live&&o.strides){
+ times.length=0;let was=9,best:number[]=[];const d=(x:number)=>Math.abs(x-o.same)
+ for(let t=from_;times.length<o.strides&&t<from_+2400;t++){live.seek(t);const p=live.s[7];if(p<was-.5&&best.length){times.push((best[1]-from_)/120);best=[]}if(t>from_+5&&(!best.length||d(p)<best[0]))best=[d(p),t];was=p}
+}
 if(live&&o.stride){times.length=0;times.push(...strideFrom(live,from_,o.stride))}
 const cam=new T.PerspectiveCamera(from==='side'?27:24,W/H,.1,100)
 if(from==='side'){cam.position.set(.12,o.zoom?1.22:1.35,9);cam.lookAt(.12,o.zoom?1.22:1.35,0)}
