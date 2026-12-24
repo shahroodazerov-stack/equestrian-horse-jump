@@ -9,6 +9,8 @@ import {fordLight} from '../ford'
 import {fieldTrees} from '../groves'
 import {fieldLight} from '../stadium-light'
 import {lampNear,nightfall} from '../light/nightfall'
+import {veilOf} from '../light/places'
+import {highFrom,softRadius} from '../sun-shadow'
 import {followSun} from '../sun'
 import {illumination} from './illumination'
 type Measured=ReturnType<typeof lightVenue>|undefined
@@ -46,5 +48,12 @@ export function venueLight(sc:T.Scene,c:Course,o:{measured:Measured,light:Return
  const sun=followSun(main,c.mode===1?21:31,light.sun)
  if(indoor)main.shadow.intensity=.71
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
+ // Behind cloud the shadow is soft, and that of a stand or a tree with it.
+ const veil=measured&&!o.low?veilOf(c):0
+ if(veil){
+  main.shadow.radius=softRadius(veil,main.shadow.camera)
+  const far=measured!.distant.light.shadow
+  if(far.radius<highFrom)far.radius=highFrom+Math.min(9,2.2*veil*far.mapSize.x/(far.camera.right-far.camera.left))
+ }
  return {main,sun}
 }

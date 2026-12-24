@@ -8,6 +8,7 @@
 // small block of numbers. Whatever is lit there looks itself up in it. What stands
 // in the ring gets a dark foot from the picture from above in contact.ts.
 import * as T from 'three'
+import {stops} from '../../content/circuit'
 import {openness} from '../people/crowd-light'
 import type {Guest} from '../people/crowd-parties'
 import {onVenue} from '../venue/parts'
@@ -20,7 +21,11 @@ const {step,nx,ny,nz}=block
 // or to the side, on the underside of a roof, which the ring lights from below, and
 // on people, whose own shader has already counted their neighbours.
 export const deepest={side:.16,under:.30,people:.30}
+// Share of that dark which a roof of white cloth takes away again. It lets an eighth of
+// the sun through, and under a high one that is nearly as much as the shade outside has.
+const cloth:Record<string,number>={mexico:.5,rio:.5}
 const open={
+ nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookSky:{value:null as T.Data3DTexture|null},
  nookAt:{value:new T.Vector4(0,0,0,0)}
 }
@@ -34,7 +39,7 @@ export function countSky(sc:T.Object3D){
  return data
 }
 export const nookShader=`
- uniform highp sampler3D nookSky;uniform vec4 nookAt;uniform sampler2D openSky;uniform vec4 openBox;
+ uniform highp sampler3D nookSky;uniform vec4 nookAt;uniform vec3 nookLeft;uniform sampler2D openSky;uniform vec4 openBox;
  float nookOpen(vec3 p,vec3 n,float side_,float under_){
   float k=1.;
   if(nookAt.w>0.){
@@ -55,13 +60,15 @@ const never=/^(Competition surface|Pressed sand|Standing blades|Distant blades|P
 const done=new WeakSet<T.Material>()
 export function nooked(m:T.Material,person:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
- done.add(m);const n=(v:number)=>v.toFixed(3)
- lastLight(m,person?'-nook-person':'-nook',nookShader,`{float o_=nookOpen(cameraPosition-vViewPosition*mat3(viewMatrix),${person?'vec3(0.,.5,0.)':'inverseTransformDirection(normal,viewMatrix)'},${person?n(deepest.people)+','+n(deepest.people):n(deepest.side)+','+n(deepest.under)});
+ done.add(m)
+ lastLight(m,person?'-nook-person':'-nook',nookShader,`{float o_=nookOpen(cameraPosition-vViewPosition*mat3(viewMatrix),${person?'vec3(0.,.5,0.),nookLeft.z,nookLeft.z':'inverseTransformDirection(normal,viewMatrix),nookLeft.x,nookLeft.y'});
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;}`,{...open,openSky:shade.openSky,openBox:shade.openBox})
 }
 onVenue('nooks',({scene,course,low})=>{
  open.nookAt.value.w=0
  if(low||course.mode===2)return
+ const thin=cloth[stops[course.circuit?.site??0].place??'']??0
+ open.nookLeft.value.set(deepest.side,deepest.under,deepest.people).multiplyScalar(1-thin).addScalar(thin)
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed
  // roof there is no sky to count: a hall is lit by its lamps.
