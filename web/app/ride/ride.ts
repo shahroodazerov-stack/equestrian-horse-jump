@@ -1,7 +1,7 @@
 import {say,tr} from '../../../content/text'
 import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
-import {Happens} from '../../../content/ride-events'
+import {Happens,St} from '../../../content/ride-events'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge,goldTime} from '../../../content/pace'
@@ -13,12 +13,12 @@ import {advance} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
-import {coreVersion} from '../../ride/core'
+import {coreVersion,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
 import {helpFor,helpNow,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
-import {coreOf,newest,ratedVersion} from '../../riding-core'
+import {coreOf,newest,ratedVersion,schoolVersion} from '../../riding-core'
 import {Run,again as takeUp} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
 import {RideEvent,empty} from '../../sim'
@@ -52,7 +52,7 @@ export function begin(again=false){
  const from=app.screen
  // The career says itself which riding its class is ridden on, and brings its own horse.
  const day=app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined;if(day)app.tiredFrom=day.fatigue
- const version=day?.version??(app.course.entry?ratedVersion:newest(app.course.mode))
+ const version=day?.version??(app.course.entry?ratedVersion:app.lessonAt>=0?schoolVersion:newest(app.course.mode))
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
  if(app.lessonAt<0)steer(app.run,app.cfg)
@@ -129,7 +129,8 @@ function record(e:RideEvent){
  tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
-  if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
+  if(e.type===1&&app.run.version>=realAids&&!app.run.judge)footfall(e)
+  else if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
   if(e.type===2||e.type===9){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
   if(e.type===3&&app.course.mode!==1){
    app.streak=wellMet(e)?app.streak+1:0
@@ -152,6 +153,25 @@ function record(e:RideEvent){
   if(jolts.includes(e.type)&&e.value>.25)rumble(input.index,'stop',app.cfg.rumble)
  }
  if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
+}
+// What the horse gives back to hands and seat, from version 25 on. In the canter the hind
+// foot that begins the stride is a thud in the seat, and his neck goes down into the reins
+// as the leading foreleg takes the weight. More of it when he leans or pulls.
+function footfall(e:RideEvent){
+ const s=app.run.s
+ if(s[6]<2)return
+ const leads=s[6]>=3&&(e.limb===3)===(s[8]>0),hind=e.limb%2===0
+ if(s[6]>=3&&hind&&(e.limb===0)!==(s[8]>0))return
+ const weigh=(at:number)=>Math.max(0,s[at]-.34)*1.3
+ rumble(input.index,hind?'hind':leads?'lead':'hoof',app.cfg.rumble,leads?[weigh(St.ReinL),weigh(St.ReinR)]:undefined)
+ if(leads)pulse()
+}
+// The leg that met the stride is felt as a crisp answer, and one that did not as none.
+let legWas=0
+function legFelt(){
+ const s=app.run.s,now=s[St.Leg]
+ if(now>.95&&legWas<=.95&&app.run.version>=realAids&&s[19]<0)rumble(input.index,s[St.Beat]>.55?'leg':'dull',app.cfg.rumble)
+ legWas=now
 }
 // A blink beside the strap for every stride, for riders who cannot hear them.
 function pulse(){
@@ -225,7 +245,7 @@ export function advanceRide(live:boolean){
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
-   app.run.step(rep?empty():aidsNow(),record)
+   app.run.step(rep?empty():aidsNow(),record);if(!rep)legFelt()
    tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}

@@ -115,7 +115,7 @@ struct World{
  float over[4];                // how much of the clearance over a step each foot on its way takes, see Swing
  float drive,dull,tapped,holds;       // what the leg aids have built up, how deaf they made him, seconds since the last,
                                // and the hand as his pace feels it, slower than his balance
- float took,holding,crooked;   // both reins together, how long they have been held, and the side he is born with
+ float took,holding,crooked,apart,both; // both reins together, how long they have been held, and the side he is born with
  float sat,sinceSeat,ahead,behind,heavyFore,heavyHind; // where the rider sits, how his fold failed, metres the legs hang for it
  float shun,slow;              // how he turns to get round a thing by himself, and the pace at which he still can
 };
@@ -1274,17 +1274,20 @@ void weight(){
 // The hand. It takes and gives. Held on, he leans against it, and in the end he pulls.
 void reins(){
  const bool own=!helps(1);
- const float take=own?clamp(input.collection):0,apart=own?clamp(input.stride,-1,1):0;
- const bool held=w.took>.35f;
+ const float take=own?clamp(input.collection):0;
+ w.apart=follow(w.apart,own?clamp(input.stride,-1,1):0,8);
+ const bool held=w.both>.30f;
  w.took=follow(w.took,take,take>w.took?7.f:9.f);
+ // One rein alone, and be it for a whole turn, is not what he leans against.
+ w.both=max(0.f,w.took-.5f*fabsf(w.apart));
  // A half-halt is worth something at the moment it is let go: he sits down behind.
- if(held&&w.took<=.35f&&w.holding>.12f&&s.air<0&&s.gait>=3)s.balance+=tune.gives*(1-s.balance)*ease(.12f,.3f,w.holding)*(1-ease(.15f,.6f,s.against));
- w.holding=w.took>.35f?w.holding+dt:max(0.f,w.holding-2.6f*dt);
- const float push=w.took>.35f?tune.against*(w.took-.15f)*ease(.40f,.95f,w.holding)*(1.35f-.7f*w.t.trust+.4f*s.heat*w.t.temper):-1.25f;
+ if(held&&w.both<=.30f&&w.holding>.12f&&s.air<0&&s.gait>=3)s.balance+=tune.gives*(1-s.balance)*ease(.12f,.3f,w.holding)*(1-ease(.15f,.6f,s.against));
+ w.holding=w.both>.30f?w.holding+dt:max(0.f,w.holding-2.6f*dt);
+ const float push=w.both>.30f?tune.against*(w.both-.12f)*ease(.40f,.95f,w.holding)*(1.35f-.7f*w.t.trust+.4f*s.heat*w.t.temper):-1.25f;
  s.against=clamp(s.against+dt*push);
  // What he feels in each hand: the soft weight of the bit, the squeeze, and his own neck.
  const float leans=.22f*ease(.8f,.4f,s.balance)+.30f*s.against+.25f*s.heat*w.t.temper,slack=clamp(max(0.f,w.sat)*(s.air>=0?1.f:.55f)),soft=.42f*(1-.9f*slack);
- const float turn=.22f*s.steer+.4f*apart,both=own?w.took:.8f*s.collect;
+ const float turn=.22f*s.steer+.4f*w.apart,both=own?w.took:.8f*s.collect;
  s.reinL=follow(s.reinL,clamp(soft+(leans+.5f*both)*(1-.8f*slack)-turn),6);
  s.reinR=follow(s.reinR,clamp(soft+(leans+.5f*both)*(1-.8f*slack)+turn),6);
 }
@@ -1368,9 +1371,11 @@ void ride(){
  }
  w.narrow=follow(w.narrow,s.gait>=2&&s.speed>2?1:0,1.4f);
 
- // Without the other rein to hold the shoulder he bends his neck and goes on outwards.
- const float held_=hands?clamp(.30f+1.1f*s.collect+.25f*deep):1,falls=(1-held_)*fabsf(s.steer);
- if(hands&&!riderless)wanted*=1-tune.shoulder*(1-held_);
+ // The inside rein bends his neck, the outside rein holds his shoulder and turns him.
+ // Without it he looks where he is asked to go and goes on outwards.
+ const float apart=hands&&!riderless?w.apart:0,outside=clamp(-sign(s.steer)*apart)*ease(.05f,.3f,fabsf(s.steer)),inside=clamp(sign(s.steer)*apart);
+ const float shoulders=hands?clamp(.30f+1.1f*s.collect+.25f*deep+.75f*outside-.25f*inside):1,falls=(1-shoulders)*fabsf(s.steer);
+ if(hands&&!riderless)wanted*=1-tune.shoulder*(1-shoulders);
  if(w.duck!=0){wanted=w.duck*1.5f;w.duckAt+=dt;}
  s.steer=follow(s.steer,wanted,(w.duck!=0?9:5.4f)*(1-.6f*w.recover)*(.5f+.5f*(w.duck!=0?1:hold+riderless)));
  s.turn=s.steer*min(1.21f,tune.turnGrip*(.55f+.45f*s.grip)/max(1.f,s.speed))*ease(.02,.72,s.speed);
@@ -1379,6 +1384,7 @@ void ride(){
  // No horse is straight. To one side he always goes a little, more when nobody holds him
  // and when he is tired.
  s.turn+=w.crooked*(hands?1-.65f*min(1.f,2.5f*w.took):.2f)*(1.6f-.6f*s.tank)*ease(2.f,5.f,s.speed)*(1-min(1.f,2*fabsf(s.steer)))*(riderless?0:1);
+ s.turn+=tune.oneRein*apart*ease(2.f,5.f,s.speed)*(1-min(1.f,2*fabsf(s.steer)));
  if(w.shyHow>0){
   w.shyAt+=dt;const float x=w.shyAt/.5f;
   if(x>=1)w.shyHow=0;

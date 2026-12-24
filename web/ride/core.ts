@@ -10,6 +10,7 @@ import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
 export const coreVersion=22
+export const realAids=25 // leg, two reins and weight are in the player's hands
 // 0 to 1: hold of the ground, and how deep it is, the same all the way round.
 // With `wet` (0 dry, 1 can take no more) or `passes` (horses that went round
 // before) every hoof meets the ground of its own place, see content/going.ts, and

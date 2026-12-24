@@ -32,6 +32,10 @@ export class Hands{
    if(this.on){this.squeeze+=dt;if(this.squeeze>.6||need<.08){this.on=false;this.let=0}}
    else{this.let+=dt;if(need>.12&&this.let>(need>.6?.32:.45)){this.on=true;this.squeeze=0}}
    m[3]=air?0:this.on?Math.round(clip(need*1.5,.4)*32)/32:0
+   // Through a turn the outside rein stays on, and holds his shoulder.
+   const bent=air?0:-Math.sign(m[0])*clip(2.2*(turn-.12),0,.8)
+   if(bent)m[3]=Math.max(m[3],Math.abs(bent)/2)
+   m[2]=Math.round(bent*32)/32
    m[4]=clip(open+(leg<0?leg:0),-1,1)
   }
   if(!help.seat){

@@ -15,6 +15,9 @@ export const newest=(mode:number)=>mode===1?21:25
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.
 export const ratedVersion=21
+// Hanneke's lessons speak of the keys as they were. They stay on this riding until they
+// teach the aids of the next one.
+export const schoolVersion=24
 // Versions from 5 on that a save may hold.
 export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1))
 export const coreFile=(version:number)=>{

@@ -60,6 +60,7 @@ X(takes,        1.55f, "",      "a squeeze of the hand does more") \
 X(against,      1.9f,  "1/s",   "he goes against a hand that holds sooner") \
 X(seatPace,     .075f, "share", "the rider's weight changes the pace more") \
 X(shoulder,     .46f,  "share", "without the outside rein his turns get wider") \
+X(oneRein,      .07f,  "rad/s", "one rein alone on a straight line turns him this much, against his own crookedness too") \
 X(crooked,      .050f, "1/s",   "horses hang more to one side") \
 X(foldEarly,    .09f,  "share", "folding before the take-off costs more height") \
 X(foldLate,     .14f,  "m",     "a rider who is left behind makes the hind legs hang lower") \
