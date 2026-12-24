@@ -12,7 +12,8 @@ import type {Rosette,Satin} from '../won'
 type P=[number,number,number]
 // Dyed satin as it is on a bolt, in linear light.
 const dye:Record<Exclude<Satin,'blue and yellow'>,P>={red:[.215,.0055,.0085],blue:[.0075,.024,.150],yellow:[.470,.225,.010],white:[.470,.455,.415],green:[.0065,.072,.021],pink:[.420,.095,.155],orange:[.430,.080,.006],gold:[.300,.155,.026],silver:[.215,.222,.235],brown:[.062,.024,.009]}
-const satin=(s:Satin):[P,P]=>s==='blue and yellow'?[dye.blue,dye.yellow]:[dye[s],s==='white'?dye.silver:dye.white]
+export type Pair=[P,P]
+export const satin=(s:Satin):Pair=>s==='blue and yellow'?[dye.blue,dye.yellow]:[dye[s],s==='white'?dye.silver:dye.white]
 // Where the pins go in, in the frame of the box: along the post, over and under
 // the iron hook, each a bit out of line.
 const nails:readonly {x:number,y:number,turn:number}[]=[{x:.676,y:2.005,turn:.05},{x:.684,y:1.815,turn:-.07},{x:.673,y:1.455,turn:.09},{x:.682,y:1.270,turn:-.04},{x:.677,y:1.085,turn:-.09},{x:.683,y:.905,turn:.06}]
@@ -117,6 +118,8 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
   root,get fresh(){return began<0?fresh:0},get hung(){return began>=0&&t-began>long+apart*(fresh-1)},
   // The place of the first one that is not up yet, for the button and for the horse.
   get middle(){const g=lying[0]?.g;return g?b.root.localToWorld(g.position.clone()):undefined},half:[.10,.11] as [number,number],
+  // Where the newest is: on its nail, or on the ledge if nothing hangs yet.
+  get newest(){const q=nails[fresh&&began<0&&fresh<all.length?fresh:0];return all.length?b.root.localToWorld(all.length===fresh&&began<0?new T.Vector3(ledge[0],ledge[1]+.05,ledge[2]):new T.Vector3(q.x,q.y,post(0)+.02)):undefined},
   // One presses, and it goes up. True for each pin that has just gone in.
   hang(){if(began<0&&fresh)began=t},want(on:boolean){asked=on},
   // A muzzle is at it, from 0 to 1.
