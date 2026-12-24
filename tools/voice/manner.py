@@ -12,7 +12,7 @@ CALLER={
  'next': (1.10, 0.4,0.95,1.00,0.8, -1.0),   # approach: short and tense, kept low
  'turn': (1.08, 0.2,1.00,1.00,0.8, -0.8),
  'line': (1.08, 0.5,1.10,1.02,0.8, -0.5),
- 'rail': (1.12, 2.0,1.30,1.10,0.7, -2.5),   # sharp in, and down with the pole
+ 'rail': (1.12, 3.3,1.30,1.10,0.7, -2.5),   # sharp in, and down with the pole
  'rub':  (1.12, 1.6,1.25,1.05,0.8, -1.0),
  'stop': (1.10, 1.6,1.25,1.08,0.8, -2.0),
  'out':  (0.96,-0.6,0.95,0.97,1.1, -2.0),   # nobody enjoys saying it
@@ -54,7 +54,7 @@ def _v(s):return {n:float(w or 1) for n,_,w in (q.partition(':') for q in s.spli
 # The British men alone say `lead` nearly like `laid`, measured in the formants.
 # A third of an American voice in the colour cures it.
 CASTS={
- '1':{'caller':(_v('bm_george:.4 bm_fable:.25 am_fenrir:.35'),_v('am_fenrir bm_george'),{'rate':1.0,'lift':-.6,'low':80.}),
+ '1':{'caller':(_v('bm_george:.4 bm_fable:.25 am_fenrir:.35'),_v('am_fenrir bm_george'),{'rate':1.0,'lift':-1.9,'low':80.}),
       'expert':(_v('bf_emma bf_isabella'),_v('af_heart:.4 bf_emma:.6'),{'rate':.86,'lift':-1.0,'span':1.12,'low':110.})},
  '2':{'caller':(_v('bm_fable:.5 am_fenrir:.5'),_v('am_fenrir bm_fable'),{'rate':.98,'low':80.}),
       'expert':(_v('bf_isabella'),_v('af_heart bf_isabella'),{'rate':.87,'lift':-.3,'span':1.08,'low':110.})},

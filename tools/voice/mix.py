@@ -4,7 +4,7 @@
 
 GAME.wav and SPACE.wav come from tools/sound/round.mjs (all buses, and "solo":"space"),
 SAID.json from round.ts, LINES_DIR from build.py. Words before the first tick get
-SPACE.wav as their ground. OUT-before.wav is the same without voices and without ducking.
+SPACE.wav as their ground. A file of -20 LUFS on one channel is -17 on two, hence --voice -3. OUT-before.wav is the same without voices and without ducking.
 """
 import argparse,json
 from pathlib import Path
@@ -26,17 +26,23 @@ def ceiling(x,db=-1.2):
     return x
 def loud(x):
     p=10**((box.loudness(x[:,0])+.691)/10)+10**((box.loudness(x[:,1])+.691)/10);return -.691+10*np.log10(p)
-a=argparse.ArgumentParser();[a.add_argument(n) for n in ('game','said','lines','out')];a.add_argument('--bed');a.add_argument('--duck',type=float,default=5.);a.add_argument('--voice',type=float,default=0.);o=a.parse_args()
+def level(x):
+    # The stand holds its breath before every fence. Between two rounds nobody jumps, so the dips are filled.
+    c=np.cumsum(np.pad((x**2).mean(1),(R//2+1,R//2),'edge'));e=np.sqrt(np.maximum((c[R:]-c[:-R])/R,1e-12))[:len(x)]
+    return x*np.clip(np.median(e)*1.2/e,.4,4)[:,None]
+a=argparse.ArgumentParser();[a.add_argument(n) for n in ('game','said','lines','out')];a.add_argument('--bed');a.add_argument('--duck',type=float,default=5.,help='dB, a fifth more under a rail and the result');a.add_argument('--voice',type=float,default=-3.);o=a.parse_args()
 game=stereo(o.game);d=json.loads(Path(o.said).read_text());files={q['id']+q['text']:q for q in json.loads((Path(o.lines)/'lines.json').read_text())}
 lead=max(0,-min(s['at'] for s in d['said'])+1.2);n=int(lead*R);bed=np.zeros((n+len(game),2));fade=int(1.5*R)
 if n and o.bed:
     # The murmur of the same stand from the middle of the round, faded into its beginning.
-    s=stereo(o.bed);s=s[int(38*R):int(38*R)+n+fade].copy();f=np.sin(np.linspace(0,np.pi/2,fade))[:,None];s[:fade]*=f;s[-fade:]*=f[::-1];bed[:n+fade]+=s
+    # Between two rounds the stand talks at about -33 LUFS (docs/sound-packs.md), in a round it is quieter.
+    s=stereo(o.bed);s=s[int(38*R):int(38*R)+n+fade].copy();s=level(s);s*=10**((-32.5-loud(s))/20);f=np.sin(np.linspace(0,np.pi/2,fade))[:,None];s[:fade]*=f;s[-fade:]*=f[::-1];bed[:n+fade]+=s
+    game[:R]*=np.sin(np.linspace(0,np.pi/2,R))[:,None]**2
 bed[n:]+=game
 voice=np.zeros(len(bed));on=np.zeros(len(bed));free=0;rows=[]
 for s in d['said']:
     q=files[s['id']+s['text']];x,_=sf.read(Path(o.lines)/(q['file']+'.wav'));i=int((s['at']+lead)*R);late=max(0,free-i);i+=late;m=min(len(x),len(voice)-i)
-    voice[i:i+m]+=x[:m]*10**(o.voice/20);on[max(0,i-int(.1*R)):i+m]=1;free=i+m+int(.12*R)
+    voice[i:i+m]+=x[:m]*10**(o.voice/20);on[max(0,i-int(.1*R)):i+m]=1.2 if s['group'] in('rail','stop','end') else 1;free=i+m+int(.12*R)
     rows.append((i/R,(i+m)/R,s,late/R,(i+m)/R-lead-s['until']))
 # Down in 90 ms, up again in half a second.
 g=np.empty(len(on)//48+1);v=0.
