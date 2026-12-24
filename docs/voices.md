@@ -46,7 +46,7 @@ Cast 1 is recommended because two thirds of Fergal are British voices, and the o
 
 - `manner.py` gives each kind of line a pace, a pitch, a width of melody, a force, the length of its pauses and a turn on the last word. The way to a fence is quick and low. A rail is three semitones up, wider and falls at the end. A clear round lifts. A statistic is slow and level. Small differences between two lines of a kind come from the line itself, so the same line always sounds the same.
 - `speak.py` holds the model by its inner steps and changes length, pitch and force between them. The sound of a voice and its temper come from different halves of the style and may be blended apart.
-- `words.py` turns numbers and names into sounds. `lexicon.txt` has 568 entries. A word that nobody knows stops the work, so that no name is mumbled. All 2534 sentences of six classes and all names went through.
+- `words.py` turns numbers and names into sounds. `lexicon.txt` has 569 entries. A word that nobody knows stops the work, so that no name is mumbled. All 2534 sentences of six classes and all names went through.
 - `build.py` sets the pauses, 0.36 s for a full stop of Fergal and 0.52 s for one of Isolde, times the manner. With `--check` a line in which a word was not understood is said again up to four times and the best one stays.
 - `box.py` is the commentary box: high pass, less at 280 Hz, more at 3.3 kHz, a guard on the s, three to one compression, a trace of a small room, loudness, a ceiling at −1.5 dB true peak. A line is at −20 LUFS, a rail at −18.5, a statistic at −20.5.
 
