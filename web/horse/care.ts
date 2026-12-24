@@ -16,7 +16,7 @@ const num=(x:unknown,or:number)=>typeof x==='number'&&Number.isFinite(x)?x:or
 // home from the field has dirt 30 and more, one that was brushed nearly none.
 export function careFrom(h:{id:number,life?:unknown}):Readonly<Care>{
  const body=(h.life as {body?:Body}|undefined)?.body;if(!body)return usual
- const shine=num(body.shine,54),dirt=num(body.dirt,14),bloom=clip((shine-54)/14,-1,1)*(1-.5*clip((dirt-20)/20)),dust=clip((dirt-13)/27)
+ const shine=num(body.shine,54),dirt=num(body.dirt,14),bloom=clip((shine-54)/14,-1,1)*(1-.5*clip((dirt-20)/20)),dust=clip((dirt-14)/27)
  return {bloom:bloom-.35*dust,dust,oil:clip(.65*bloom+.55-1.5*dust,-1,1),straws:dust>.42?1+Math.floor(4*(dust-.42)/.58):0,seed:h.id}
 }
 const whose=new WeakMap<object,Readonly<Care>>()
