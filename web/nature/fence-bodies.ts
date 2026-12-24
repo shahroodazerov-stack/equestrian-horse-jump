@@ -291,7 +291,7 @@ const loaf=(b:Bench,x:number,y:number,z:number)=>{for(const e of [-1,1])b.patch(
 const H_cloth=H.cloth
 // A lidded basket with straps of leather.
 function hamper(b:Bench,x:number,y:number,z:number,W:number,h:number,d:number,i:number){
- const {k,r}=b,c=dim([.46,.30,.145],.8+.35*r()),e=[.050,.026,.016] as C,box=(y0:number,y1:number,q:number,s:number)=>{const P_=(u:number,v:number,t:number):P=>[x+u*W/2*(t?1:.94)*q,t?y1:y0,z+v*d/2*(t?1:.94)*q];for(const [p,o] of [[[-1,1],[1,1]],[[1,1],[1,-1]],[[-1,-1],[-1,1]]] as const)k.face(P_(p[0],p[1],0),P_(o[0],o[1],0),P_(o[0],o[1],1),P_(p[0],p[1],1),L.wicker,c,s);k.face(P_(-1,1,1),P_(1,1,1),P_(1,-1,1),P_(-1,-1,1),L.wicker,c,s*1.1)}
+ const {k,r}=b,c=dim(([[.46,.30,.145],[.40,.225,.095],[.44,.36,.225],[.30,.165,.080]] as C[])[Math.floor(r()*r()*4)],.80+.40*r()),e=[.050,.026,.016] as C,box=(y0:number,y1:number,q:number,s:number)=>{const P_=(u:number,v:number,t:number):P=>[x+u*W/2*(t?1:.94)*q,t?y1:y0,z+v*d/2*(t?1:.94)*q];for(const [p,o] of [[[-1,1],[1,1]],[[1,1],[1,-1]],[[-1,-1],[-1,1]]] as const)k.face(P_(p[0],p[1],0),P_(o[0],o[1],0),P_(o[0],o[1],1),P_(p[0],p[1],1),L.wicker,c,s);k.face(P_(-1,1,1),P_(1,1,1),P_(1,-1,1),P_(-1,-1,1),L.wicker,c,s*1.1)}
  box(y,y+h*.72,1,.95);box(y+h*.735,y+h,1.035,1.1);if(b.low)return
  for(const u of [-.28,.28]){k.box(x+u*W,y+h*.62,z+d/2+.022,.035,h*.62,.012,L.plain,e);k.box(x+u*W,y+h*.70,z+d/2+.031,.050,.045,.010,L.plain,[.42,.31,.12])}
  for(const y1 of [y+h*.735,y+h*.99])k.beam([x-W*.53,y1,z+d*.52],[x+W*.53,y1,z+d*.52],.022,L.wicker,dim(c,1.2));rope(b,[[x-.08,y+h*.86,z+d*.55],[x-.06,y+h*.80,z+d*.62],[x+.06,y+h*.80,z+d*.62],[x+.08,y+h*.86,z+d*.55]],.018,e);void i
@@ -300,7 +300,7 @@ function hamper(b:Bench,x:number,y:number,z:number,W:number,h:number,d:number,i:
 export const hampers=():Body=>b=>{
  const {l,low0,top,r,k}=b,H=top-b.lid(),y0=.09,s=(H-y0)/2;b.sill(y0);b.inside(low0,H,-l+.05)
  // Big ones below, small ones above, one with the cloth hanging out, and here and there a jar in the gap.
- for(let j=0;j<2;j++)uneven(b,j?.70:1.02,(x,i,_,q)=>{const y=y0+(j?s*1.16:0),h=j?H-y:s*1.16,m=i%3===1&&j&&!b.slim,W=q-.05-(m?.20:0),X=m?x-.10:x,z=-Math.min(l/2,.25)+.05*(r()-.6);hamper(b,X,y,z,W,(h-.012)*(j?.86+.13*r():1),Math.min(l-.04,.46),i);if(m)crock(b,x+q/2-.12,y,-.16,h*.82,[.34,.27,.17])
+ for(let j=0;j<2;j++)uneven(b,j?.70:1.02,(x,i,_,q)=>{const y=y0+(j?s*1.16:0),h=j?H-y:s*1.16,m=i%3===1&&j&&!b.slim,W=q-.075-(m?.20:0),X=m?x-.10:x,z=-Math.min(l/2,.25)+(i%2?-.055:.030)+.04*(r()-.5);hamper(b,X,y,z,W,(h-.012)*(j?.86+.13*r():1),Math.min(l-.04,.46),i);if(m)crock(b,x+q/2-.12,y,-.16,h*.82,[.34,.27,.17])
   if(!b.low&&r()<.4){const e=X+(r()-.5)*W*.5,c:C=r()<.5?[.50,.045,.03]:[.05,.10,.24];b.patch(5,3,(u,v)=>[e+(u-.5)*.24*(1-.25*v)+.012*sin(v*5),y+h*.70-v*.17*(1-.6*abs(u-.5)),z+Math.min(l-.04,.46)/2+.030+.012*sin(u*11)+.01*v],H_cloth,(u,v)=>(Math.floor(u*5)+Math.floor(v*3))%2?c:[.62,.59,.52],.24,.17);b.carve(k.p.length-5*3*2*9)}},.62)
 }
 // A long box on crossed legs, hoops round its belly: oats for the horses of a whole yard.
