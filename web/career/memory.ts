@@ -144,12 +144,18 @@ const bad=(r:Round)=>!!r.stops?.length||r.faults>8
 // A horse that goes back to its owner was not sold by you.
 const parted=(m:Memory,f:Trade)=>f.what==='sold'&&!m.horses[f.h]?.owner
 const liked=(m:Memory,f:Trade)=>parted(m,f)&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
+const words=(m:Memory,to:Who,how:'kept'|'broke')=>all(m,'kept','broke').filter(k=>k.k===how&&all(m,'vow').some(v=>v.id===k.vow&&v.to===to&&['under','few','last'].includes(v.what)))
 const rules:Rule[]=[
  {who:'hanneke',why:'rested',n:1.4,find:m=>all(m,'home').filter(f=>f.rested?.length&&f.open)},
  {who:'hanneke',why:'retired',n:1.6,find:m=>rounds(m).filter(r=>r.end===Ends.Retired&&(bad(r)||r.faults>3))},
  {who:'hanneke',why:'healed',n:1.5,find:m=>Object.keys(m.horses).flatMap(h=>fears(m,+h).flatMap(f=>f.healed?[f.healed]:[]))},
  {who:'hanneke',why:'tired',n:-2,find:m=>rounds(m,{stage:0}).filter(r=>r.fresh<tired)},
  {who:'hanneke',why:'sold',n:-2.6,half:52,find:m=>trades(m).filter(f=>liked(m,f))},
+ // What you said about a horse of your own, and stood by. They hold it against you for less long than an owner.
+ {who:'hanneke',why:'kept',n:1.6,find:m=>words(m,'hanneke','kept')},
+ {who:'hanneke',why:'broke',n:-2,find:m=>words(m,'hanneke','broke')},
+ {who:'tomek',why:'kept',n:3,find:m=>words(m,'tomek','kept')},
+ {who:'tomek',why:'broke',n:-1.6,find:m=>words(m,'tomek','broke')},
  {who:'tomek',why:'rested',n:.8,find:m=>all(m,'home').filter(f=>f.rested?.length)},
  {who:'tomek',why:'sold',n:-3,half:78,find:m=>trades(m).filter(f=>parted(m,f))},
  {who:'tomek',why:'old',n:4,half:300,find:m=>trades(m).filter(f=>f.what==='retired')},
@@ -158,6 +164,8 @@ const rules:Rule[]=[
  {who:'philippa',why:'broke',n:-4,find:m=>all(m,'kept','broke').filter(k=>k.k==='broke'&&all(m,'vow').some(v=>v.id===k.vow&&v.to==='philippa'))},
  {who:'philippa',why:'late',n:-3,find:(m,now)=>overdue(m,now,'philippa')},
  {who:'philippa',why:'won',n:1,find:m=>results(m).filter(f=>f.pos===1&&m.horses[f.h]?.owner==='philippa')},
+ {who:'philippa',why:'got',n:3,find:m=>all(m,'wish').filter(f=>f.who==='owner'&&f.ok)},
+ {who:'philippa',why:'waited',n:-3,find:m=>all(m,'wish').filter(f=>f.who==='owner'&&!f.ok)},
  {who:'halvard',why:'healed',n:1.2,half:30,find:m=>Object.keys(m.horses).flatMap(h=>fears(m,+h).flatMap(f=>f.healed?[f.healed]:[]))},
  {who:'halvard',why:'hurt',n:-3,find:m=>all(m,'body').filter(b=>b.what==='hurt'&&rounds(m,{h:b.h,from:b.at-1,to:b.at}).some(r=>r.fresh<tired))},
  {who:'luana',why:'beaten',n:-.8,half:3,find:m=>meetings(m,'luana').filter(q=>q.ahead>0&&q.you===1).map(q=>q.fact)},
@@ -198,6 +206,7 @@ function lasting(m:Memory){
   case 'trade':mark(f,f.what==='offer'?0:8);break
   case 'body':mark(f,f.what==='hurt'?6:0);break
   case 'raised':mark(f,3);break
+  case 'wish':mark(f,f.who==='owner'?6:2);break
   case 'result':if(f.pos===1)mark(f,2+f.level);if(f.pos&&f.pos<4&&['championship','final','nations'].includes(f.cls))mark(f,9);if(f.led)mark(f,3);break
   case 'round':if(f.fell)mark(f,6);break
  }
@@ -259,7 +268,8 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  vow:f=>int(f.id)&&person(f.to)&&text(f.what)&&int(f.until)&&maybe(f.h,v=>int(v))&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.n,v=>num(v)),
  kept:f=>int(f.vow),broke:f=>int(f.vow),said:f=>text(f.scene)&&person(f.who)&&maybe(f.take,v=>int(v,0,99))&&maybe(f.answer,v=>int(v,0,9))&&maybe(f.h,v=>int(v,-1e9)),
  year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0),
- warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what),off:f=>text(f.what)&&int(f.weeks,0,99)
+ warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what),off:f=>text(f.what)&&int(f.weeks,0,99),
+ wish:f=>one('federation','owner','sponsor')(f.who)&&text(f.what)&&int(f.ok,0,1)&&maybe(f.h,v=>int(v))
 }
 // What is broken is left out. A bad line in a diary does not cost the diary.
 export function checkedMemory(x:unknown):Memory{

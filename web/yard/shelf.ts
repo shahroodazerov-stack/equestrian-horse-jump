@@ -180,10 +180,16 @@ export function valueOf(y:Y,l:Life,season:number,at:Moment):number{
  const sire=bookAt(y.seed,season).list.find(s=>s.key===l.sire),name=sire?clamp(.85+sire.fee/14000,.85,1.4):.85,years=w/52,grown=years<.5?.55:.6+.13*Math.min(4,years),kind=clamp(.8+l.trust/250,.8,1.2)*(l.diary.some(e=>e[1]==='backed')?1.3:1)
  return Math.round(base*name*grown*kind/100)*100
 }
-export function sellYoung(c:Career,id:number):string{
+// The one that somebody who has heard of your yard would ask for, at the full value:
+// a year old at least, with a name, and no longer beside its dam.
+export function sought(c:Career):{id:number,name:string,n:number}|undefined{
+ const y=c.state!,at=now(c);return shelfOf(y).young.filter(q=>q.name&&!q.lent&&ageOf(q.life,at)>=1&&footOf(y,Number(q.life.dam.slice(3)),at)!==q).map(q=>({id:q.id,name:q.name,n:valueOf(y,q.life,c.season,at)})).sort((a,b)=>b.n-a.n||a.id-b.id)[0]
+}
+// `asked` is what somebody has offered. Without it you look for a buyer yourself.
+export function sellYoung(c:Career,id:number,asked?:number):string{
  const y=c.state!,s=shelfOf(y),q=s.young.find(q=>q.id===id);if(!q)return 'mare'
  if(!q.lent&&footOf(y,Number(q.life.dam.slice(3)),now(c))===q)return 'early'
- const v=Math.round(valueOf(y,q.life,c.season,now(c))*.85/100)*100;c.cash+=v;tally(y,'horses',v);s.young=s.young.filter(o=>o!==q);tell(s,now(c),'sold',q.name||nameOf(q.life.dam,papers(y,c.season)))
+ const v=asked??Math.round(valueOf(y,q.life,c.season,now(c))*.85/100)*100;c.cash+=v;tally(y,'horses',v);s.young=s.young.filter(o=>o!==q);tell(s,now(c),'sold',q.name||nameOf(q.life.dam,papers(y,c.season)))
  const l=q.life;(s.sold??=[]).push({id:q.id,name:q.name||freeName(y,q.id),sex:l.sex,born:l.born,at:now(c),seed:l.seed,of:[heightOf(l.cap),...(['calm','bold','careful','friendly','quick'] as const).map(k=>Math.round(temper(l,k)))],sent:0});if(s.sold.length>24)s.sold.shift();return ''
 }
 // Four youngsters from other people's fields, new every quarter of a year.

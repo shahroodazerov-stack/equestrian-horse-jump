@@ -80,10 +80,11 @@ export const keep=.09
 // In the order in which they are paid. Wages first, whatever happens. `built` is
 // what the yard has cost so far, `own` is true once it has been bought. Of
 // `all` horses in the yard only `horses` are yours. The others give Tomek work,
-// but their owner pays for the rest.
-export function bills(week:number,horses:number,all=horses,built=0,own=false):Bill[]{
+// but their owner pays for the rest. `second` is the second groom, who is there anyway
+// from six horses on.
+export function bills(week:number,horses:number,all=horses,built=0,own=false,second=false):Bill[]{
  return [
-  {what:'wages',sum:wage(all)},{what:'feed',sum:v('feed')*horses},
+  {what:'wages',sum:wage(all)+(second&&all<6?v('second'):0)},{what:'feed',sum:v('feed')*horses},
   ...(week%quarter===3?[{what:'farrier' as const,sum:v('farrier')*horses}]:[]),
   {what:'vet',sum:v('routine')*horses},...(own?[]:[{what:'lease' as const,sum:v('lease')}]),{what:'cover',sum:v('cover')*horses},...(built?[{what:'upkeep' as const,sum:Math.round(built*keep/47)}]:[])]
 }
@@ -111,7 +112,9 @@ export const reward=(rep:number)=>500+Math.round(rep/10)*450
 // What the firms of offerFor in web/career.ts pay, by the week and for a place
 // among the first three: this share of today's sums. With the smaller prizes
 // they would otherwise bring more than the riding. Decided.
-export const firms=.5
+// Two firms that stay for years, because the plan knows what they ask for, must not
+// make a weak rider rich: at a half they did, in the fourth year.
+export const firms=.35
 
 // --- The way back from nothing ----------------------------------------------------------
 export const limit=-6000                  // where the bank stops. Decided.
@@ -141,6 +144,26 @@ export function journey(km:number,horses:number,air:boolean,own=0,share=1){
  const sum=air?700+horses*(2400+km*.24):v('van')+km*(v('road')+v('more')*(horses-1))
  return Math.round(sum*share*(air?1:[1,.67,.5][own])/10)*10
 }
+
+// Half of a horse from the market, for a rider whom people know: half of the price now,
+// half of what it wins, and the other half for the same money later. That is how riders
+// come to horses that nobody could pay for alone. Decided.
+export const partner={rank:120,from:60000} as const
+// What a dealer gives for a horse that he sold and that jumps higher today, as a share
+// of what it is worth: more than anybody who sees it for the first time. And for one
+// with something wrong that he kept to himself, as a share of what you paid. Decided.
+export const again={grown:.95,flaw:.6,weeks:20,step:10} as const
+// A second groom starts with a month's pay in advance. Read: gehalt.
+export const hire=2300
+
+// --- What others want of a season -------------------------------------------------------
+// The wishes of web/career/wishes.ts. The federation pays a rider of the squad a
+// quarter of the way to international shows. Half of it kept the weak rider of
+// tools/career/play.ts away from the dealer for good. A firm that got what it
+// asked for pays three weeks at once and signs for another year, and an owner
+// shares: half of the prizes, or a quarter for somebody who let her down and has no
+// other horse. Decided, all of it.
+export const asks={federation:(rep:number)=>200+Math.round(rep/10)*150,squad:3/4,firm:3,fair:1/2,poor:1/4} as const
 
 // --- Wishes ---------------------------------------------------------------------------
 // What a rider who wins still wants, after everything in `works` of

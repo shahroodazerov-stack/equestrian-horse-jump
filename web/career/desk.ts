@@ -39,7 +39,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
  const looked=o.looked??[]
  // Whose horse it is stands in the memory, because a person brought it.
  const whose=()=>{for(const h of c.state!.horses)if(!h.lent){const w=m.horses[h.id]?.owner;if(w)h.owner=w;else delete h.owner}}
- whose()
+ whose();K.wanted(c)
  const buys=o.buys??((h:K.Horse)=>dice(c.state!.seed,'valentin buys',c.season,c.state!.week,h.name)()<.6)
  const note=(more:readonly Fact[])=>N.remember(m,c,more)
  const act=<X>(does:()=>X,more:N.With={}):{x:X,facts:Fact[]}=>{const was=N.still(c),x=does();return {x,facts:note(N.changes(was,N.still(c),more))}}
@@ -96,6 +96,11 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // The page of a horse in the market was opened. `i` is its place in the list now.
   look(i:number){const h=c.state!.market[i];if(h&&!looked.includes(-1-h.id))looked.push(-1-h.id)},
   buy(i:number){const {x,facts}=act(()=>K.buy(c,i));return {done:x,facts}},
+  // Half of a horse, for half of its price. K.halfOf says what that is, 0 for no.
+  share(i:number){const {x,facts}=act(()=>K.share(c,i));return {done:x,facts}},
+  // The dealer takes back what he sold you. y.again holds the offer, againText of
+  // content/season-market.ts says it.
+  giveBack(){const {x,facts}=act(()=>K.giveBack(c));return {done:x,facts}},
   sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>K.sell(c,h),to?{to}:{});return {done:x,facts}},
   build(id:string){const {x,facts}=act(()=>K.build(c,id));return {done:x,facts}},
   answer(yes:boolean){K.answer(c,yes)}}

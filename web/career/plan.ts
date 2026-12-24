@@ -28,7 +28,7 @@ export type Plan={v:1,season:number,made:number,stops:Stop[],aims:Aim[]}
 const till={
  trip:(c:K.Career,s:Show,horses:number)=>K.trip(c,s,horses),limit:M.limit,
  fee:(s:Show,k:Class,cash:number)=>s.level?k.fee:Math.min(k.fee,Math.max(0,cash-M.limit)),
- week:(y:K.State,week:number,horses:number,away:boolean)=>K.lessons(y,away)-M.total(M.bills(week,horses,horses,K.built(y),K.step(y,'own')>0))}
+ week:(y:K.State,week:number,horses:number,away:boolean)=>K.lessons(y,away)-M.total(M.bills(week,horses,horses,K.built(y),K.step(y,'own')>0,K.step(y,'groom')>0))}
 
 // --- What is known about the pairs ------------------------------------------------
 const sandy=(s:Show)=>places[s.place].sand||places[s.place].indoor,wild=(s:Show)=>!!places[s.place].land
@@ -64,13 +64,22 @@ type Beast={id:number,fresh:number,fit:number,grade:number,good:number,cap:numbe
  back?:number}
 export type Leg={show:string,week:number,cash:number,cost:number,fresh:Record<number,number>,open:boolean,classes:number}
 export type Outlook={legs:Leg[],cash:number,least:number,low:{h:number,fresh:number,week:number}|undefined}
-type Now={week:number,cash:number,horses:Beast[],licence:number,rank:number,past?:Show,points:Partial<Record<Tour,number>>}
+type Now={week:number,cash:number,horses:Beast[],licence:number,rank:number,past?:Show,points:Partial<Record<Tour,number>>,
+ // The shows of this season that a horse has been to, by its number.
+ been:Record<number,number>}
 const start=(c:K.Career):Now=>{
  const y=c.state!,past=y.past&&y.past.season===c.season?showOf(c.season,y.past.show):undefined
- return {week:y.week,cash:c.cash,horses:y.horses.map(h=>({id:h.id,fresh:h.fresh,fit:h.fit,grade:h.grade,good:h.good,cap:Math.min(h.scope,K.ripe(h.age)),...(h.hurt?{back:h.hurt.until-c.season*52}:{})})),licence:y.licence,rank:K.rankOf(c),past,points:{}}
+ return {week:y.week,cash:c.cash,horses:y.horses.map(h=>({id:h.id,fresh:h.fresh,fit:h.fit,grade:h.grade,good:h.good,cap:Math.min(h.scope,K.ripe(h.age)),...(h.hurt?{back:h.hurt.until-c.season*52}:{})})),licence:y.licence,rank:K.rankOf(c),past,points:{},been:Object.fromEntries(y.horses.map(h=>[h.id,outings(c,h)]))}
 }
 const well=(q:Now)=>q.horses.filter(h=>!(h.back!>q.week))
 const best=(q:Now)=>[...well(q).length?well(q):q.horses].sort((a,b)=>b.grade-a.grade||b.fresh-a.fresh)
+// What the owner, the federation or a firm has asked for this season and still waits for.
+const asked=(c:K.Career)=>c.state!.asks?.s===c.season?c.state!.asks.list.filter(q=>!q.end):[]
+// A horse that its owner wants to see seldom has been out often enough.
+const spare=(c:K.Career,been:number,id:number)=>asked(c).some(w=>w.k==='few'&&w.h===id&&been>=w.n!)
+const outings=(c:K.Career,h:K.Horse)=>new Set(c.state!.log.filter(r=>r.s===c.season&&r.o===h.name).map(r=>r.w)).size
+// The same for today, for whoever decides on a Wednesday.
+export const spared=(c:K.Career,h:K.Horse)=>spare(c,outings(c,h),h.id)
 // The door of a show for the rider that this will be by then.
 export function doorOpen(c:K.Career,s:Show,q:{licence:number,rank:number,horses:{grade:number}[]}):boolean{
  const off=c.state!.hurt;if(off&&off.until>stamp(c.season,s.week))return false
@@ -106,6 +115,7 @@ function goHome(c:K.Career,q:Now,away:number[]){
 function visit(c:K.Career,q:Now,p:{show:string,h:number[]}):Leg{
  const s=showOf(c.season,p.show)!,y=c.state!,ids=p.h.filter(id=>q.horses.some(h=>h.id===id)),open=doorOpen(c,s,q),t=road(c,s,q,Math.max(1,ids.length)),g=steady(y)
  const fresh=Object.fromEntries(q.horses.filter(h=>ids.includes(h.id)).map(h=>[h.id,Math.round(h.fresh)]))
+ for(const id of ids)q.been[id]=(q.been[id]??0)+1
  q.cash-=t.cost;for(const h of q.horses)if(ids.includes(h.id))h.fresh=Math.max(0,h.fresh-t.tired)
  const list=entries(s,q,ids);let paid=t.cost
  for(const {k,h} of list){
@@ -152,6 +162,9 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
  // Promises and doors come first.
  const vow=m?.facts.filter(f=>f.k==='vow'&&f.place===s.place&&f.until>=stamp(c.season,s.week)&&!m.facts.some(p=>(p.k==='kept'||p.k==='broke')&&p.vow===f.id)).at(-1)
  if(vow?.k==='vow')say(9,{k:'vow',to:vow.to})
+ // Where two of them want the same week, the horse can be lost and the money can't.
+ const want=asked(c).find(q=>q.w===s.week&&q.p===s.place)
+ if(want)say(want.who==='owner'?14:7.4,{k:'wish',who:want.who,...(want.firm?{firm:want.firm}:{}),...(want.h?{h:want.h}:{})})
  for(const tour of ['bronze','silver','gold'] as const){
   if(cs.some(k=>k.final===tour)){const in_=K.qualified(y,tour);if(in_||(y.tours[tour][0]?.length??0)+(q.points[tour]??0)>2)say(in_?12:3,{k:in_?'final':'hope',tour,have:0,need:series[tour].places});continue}
   const k=cs.find(k=>k.tour===tour);if(!k||lead.grade<k.need||s.week>=series[tour].final)continue
@@ -243,9 +256,11 @@ function ahead(c:K.Career,q:Now,stops:Stop[],to:number,force=false):boolean{
  for(const by=new Map(stops.map(p=>[p.week,p]));q.week<=to;){
   const p=by.get(q.week)
   if(p){
-   const s=showOf(c.season,p.show)!,need=Math.min(...classes(s).map(k=>k.need)),fit=best(q).filter(h=>h.fresh>=rested&&h.grade>=need)
+   const s=showOf(c.season,p.show)!,need=Math.min(...classes(s).map(k=>k.need)),able=best(q).filter(h=>h.fresh>=rested&&h.grade>=need),free=able.filter(h=>!spare(c,q.been[h.id],h.id)),fit=free.length?free:able,own=p.why.find(w=>w.k==='wish'&&w.h)
    if(!fit.length&&!force)return false
    if(!p.h.length||!p.h.every(id=>q.horses.some(h=>h.id===id)))p.h=(fit.length?fit:best(q)).filter((h,i)=>!i||!(h.back!>q.week)).slice(0,road(c,s,q,1).air?1:2).map(h=>h.id)
+   // The one that was asked for comes along, whoever else does.
+   if(own?.k==='wish'&&!p.h.includes(own.h!)&&able.some(h=>h.id===own.h))p.h=[own.h!,...p.h].slice(0,2)
    const was=q.cash;visit(c,q,p);if(!force&&q.cash<floor(was)-1)return false
   }
   goHome(c,q,p?p.h:[])
@@ -264,7 +279,7 @@ function foresee(c:K.Career,stops:Stop[]){
 // a year while there is another true one. What was said twice is left out where
 // it would only be the second or third reason.
 function spread(stops:Stop[]){
- const used:Record<string,number>={},told:Record<string,number>={},heavy=['final','vow','team','door','dream','last','hope']
+ const used:Record<string,number>={},told:Record<string,number>={},heavy=['final','vow','wish','team','door','dream','last','hope']
  for(const p of stops){
   const at=p.why.findIndex(w=>heavy.includes(w.k)||(used[w.k]??0)<2),k=Math.max(0,at),[w]=p.why.splice(k,1);p.why=[w,...p.why.filter(q=>heavy.includes(q.k)||(told[q.k]??0)<2)].slice(0,3);used[w.k]=(used[w.k]??0)+1;for(const q of p.why)told[q.k]=(told[q.k]??0)+1
  }
@@ -338,7 +353,7 @@ export function due(c:K.Career,p:Plan):Due|undefined{
   if(!K.admission(c,s).open){why??='shut';continue}
   const need=Math.min(...classes(s).filter(k=>!K.classOpen(c,s,k)).map(k=>k.need)),able=y.horses.filter(h=>!h.hurt&&h.grade>=need)
   if(!able.length){why??='horse';continue}
-  const fit=able.filter(h=>h.fresh>=62);if(!fit.length){why??='tired';break}
+  const well=able.filter(h=>h.fresh>=62),free=well.filter(h=>!spared(c,h)),fit=free.length?free:well;if(!fit.length){why??='tired';break}
   const h=[...fit.filter(q=>stop.h.includes(q.id)),...fit.filter(q=>!stop.h.includes(q.id)).sort((a,b)=>b.grade-a.grade)].slice(0,Math.max(1,stop.h.length)),t=till.trip(c,s,h.length)
   if(t.cost&&c.cash-t.cost<till.limit||s.level>1&&c.cash-t.cost<Math.min(...classes(s).map(k=>till.fee(s,k,c.cash)))){why??='money';continue}
   return {show:s,h:h.map(q=>q.id),...(id===stop.show?{}:{why:why??'shut'})}
