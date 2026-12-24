@@ -28,4 +28,10 @@ for(const c of [xc,...trails]){
  assert(all.length>asked*.8,`${name}: only ${all.length} of ${asked} may stay`);saved+=wet
  console.log(name.padEnd(10),asked,'placed by others,',wet,'of them in the water,',asked-all.length,'sent away,',field.people.length,'came by themselves, solids in',ms.toFixed(0)+' ms')
 }
-assert(saved>0,'This test no longer finds the two in the lake that it was written for')
+console.log(saved,'of all who were placed stood in the water')
+// The landscape keeps its people on the bank itself now (web/nature/ashore.ts), so nobody has to be saved
+// any more. Two are put into the lake at Burghley here, to see that they would be sent out of it.
+const lake=trails.find(t=>t.land==='autumn')!,deep=lake.route.flatMap(([x,v])=>[[x+12,v],[x-12,v]]).filter(([x,v])=>heightOn(lake,x,v)<(waterAt(lake,x,v)??-99)-.1)
+assert(deep.length>1,'the ride at Burghley passes deep water')
+roster.length=0;for(const [x,v] of [deep[0],deep.at(-1)!])roster.push({...audience(lake)[0],x,z:-v})
+for(const p of onTheirFeet(lake,[...roster]))assert(firm(lake,p.x,-p.z),'one of the two in the lake was left there')
