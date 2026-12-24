@@ -54,6 +54,8 @@ try{
   await p.evaluate('free()');await press('sheet')
   for(let i=0;i<400;i++){
    const at=await screen()
+   // Nothing may lie over the round of the last one: the bars of the prize-giving once did.
+   if(at==='watch'&&await p.evaluate(`!!document.getElementById('wipe')`)){lap('PAGE the bars lie over the last one to go');process.exitCode=1}
    if(at==='watch'){await p.evaluate('hold()');for(let k=0;k<14&&await draw('watch');k++){await shot('last-to-go');await pass(3500)}for(let k=0;k<200&&await screen()==='watch';k++){await p.waitForTimeout(30);await pass(100)}await p.evaluate('free()');continue}
    // The ceremony runs on the clock of the wall, as it does on a slow machine.
    if(at==='honour'){await p.waitForFunction(`s.screen!=='honour'||document.querySelector('#plate')?.children.length`);for(let k=0;k<5&&await screen()==='honour';k++){await shot('honour');await p.waitForTimeout(1800)}while(await screen()==='honour'){await p.keyboard.press('Space');await p.waitForTimeout(400)}continue}

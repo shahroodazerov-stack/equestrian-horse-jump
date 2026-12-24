@@ -7,6 +7,7 @@ import {tr} from '../../content/text'
 import {btn,el,ui} from '../ui'
 import {page} from '../app/flow'
 import {results} from '../app/pages/results'
+import {held} from '../career/watch/page'
 import {hudView} from '../app/ride/hud'
 import {onScreen} from '../app/screens'
 import {app,canvas,motion} from '../app/state'
@@ -48,10 +49,13 @@ export function rideAway(){
 }
 // Seconds since the finish, for the board that comes over this picture.
 export const since=()=>out?.at??-1
+// Whoever is still to go comes first, and that round is seen in the open: the bars would lie
+// over it, and the name of the class on them would say that there is a prize.
+const prize=()=>held()?undefined:ahead()
 // If there is a prize to give, two bars close over the picture while they canter on, and
 // behind the bars the horses of the ceremony come in.
 const stop=()=>{
- if(ahead()&&!app.cfg.reduced&&!closed()){if(!closing())close(canvas,ahead()!);return}
+ if(prize()&&!app.cfg.reduced&&!closed()){if(!closing())close(canvas,prize()!);return}
  out=undefined;shot=undefined;app.view.lend();results()
 }
 // A press that was still meant for the ride does not take the moment away.
@@ -71,7 +75,7 @@ onScreen('away',{open:goOn,frame(now,dt){
   app.audio.impacts.step(app.course,s,run.rails)
  }
  app.audio.flush(s[0],app.course)
- if(out.at>=seconds-(ahead()?shuts/1000:0)||closing()){stop();if(!out)return}
+ if(out.at>=seconds-(prize()?shuts/1000:0)||closing()){stop();if(!out)return}
  if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,carry)
