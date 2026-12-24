@@ -1252,7 +1252,7 @@ void legs(bool tap){
  if(!tap||helps(0))return;
  const float half=s.gait==2?.5f:1,to=(half-fmodf(s.phase,half))/max(.6f,s.rate),from=fmodf(s.phase,half)/max(.6f,s.rate);
  const float miss=min(fabsf(to-legEarly),from+legEarly),nags=ease(.75f,.45f,w.tapped*max(1.f,s.rate)/half*1.f);
- s.beat=s.air>=0?0:(1-.85f*ease(.065f,.22f,miss))*(1-.6f*nags);
+ s.beat=s.air>=0?0:(1-.85f*ease(.08f,.24f,miss))*(1-.6f*nags);
  w.drive+=(1-w.drive)*tune.legTap*s.beat*(1-.7f*w.dull)*firm();
  w.dull=clamp(w.dull+.05f+.16f*(1-s.beat));
  // What the leg sends forward stays in him when a hand is there that catches it.
@@ -1393,7 +1393,7 @@ void ride(){
  s.turn=around(s.turn);
  s.yaw+=dt*s.turn;
 
- const float side=fabsf(s.turn*s.speed),both=min(1.f,leg*1.35f)*hand;
+ const float side=fabsf(s.turn*s.speed),both=min(1.f,leg*1.35f)*(hands?min(1.f,tune.handFills*hand):hand);
  const float wobble=fabsf(s.steer-w.steerWas)/dt;w.steerWas=s.steer;
  const float own=mix(tune.ownLow,tune.ownHigh,w.t.temper)+tune.heatOwn*pull+tune.ownGallop*ease(7.4f,9.2f,s.speed);
  const bool moving=s.gait>=3;
@@ -1414,7 +1414,7 @@ void ride(){
  // Strength goes with pace, with holding him together, uphill and in deep ground.
  const float lasts=1+tune.staminaTrait*(.5f-w.t.stamina)*2;
  const float work=xc?tune.tireGallop/max(60.f,s.limit)*sq(sq(s.speed/9.5f)):tune.tireCanter*sq(s.speed/6);
- s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*both*(xc?.1f:1):s.speed<3?-.004f:0));
+ s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*(hands?.8f*min(1.f,leg*1.35f)*hand:both)*(xc?.1f:1):s.speed<3?-.004f:0));
  s.fatigue=1-s.tank;
  if(s.tank<.22f&&!w.emptied){w.emptied=1;emit(Empty,-1,s.tank);}
 

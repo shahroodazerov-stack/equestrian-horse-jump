@@ -3,7 +3,7 @@
 // taps in the beat of the canter, squeezes that are let go again, weight before and
 // behind the horse, and the fold over the fence. Where the game rides an aid for
 // him he asks for it as before.
-import type {Assists} from '../../content/ride-events'
+import {St,type Assists} from '../../content/ride-events'
 import type {Controls} from '../../web/sim'
 export type Timing={beat:number,fold:number} // spread of a tap and of the fold, in seconds
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
@@ -14,6 +14,8 @@ export class Hands{
  // `want`: leg -1 to 1, stride -1 to 1, hand 0 to 1. `waits`: he keeps his leg still, because
  // the next tap would send the horse off the ground.
  ride(s:Float32Array,m:Controls,want:readonly [number,number,number],waits=false){
+  // In the last stride he gives, so that the horse has his neck for the jump.
+  const gives=s[St.Left]>=0&&s[St.Left]<.75
   const {help,t,bell}=this,[leg,open,hand]=want,dt=1/120,air=s[19]>=0
   m[1]=help.takeOff?leg:0;m[2]=help.balance?open:0;m[3]=help.balance?hand:0;m[4]=0
   if(!help.takeOff){
@@ -31,12 +33,12 @@ export class Hands{
    const turn=Math.abs(m[0]),need=Math.max(hand,leg<0?-.5*leg:0,turn>.45?.42*turn:0)
    if(this.on){this.squeeze+=dt;if(this.squeeze>.6||need<.08){this.on=false;this.let=0}}
    else{this.let+=dt;if(need>.12&&this.let>(need>.6?.32:.45)){this.on=true;this.squeeze=0}}
-   m[3]=air?0:this.on?Math.round(clip(need*1.5,.4)*32)/32:0
+   m[3]=air||gives?0:this.on?Math.round(clip(need*1.5,.4)*32)/32:0
    // Through a turn the outside rein stays on, and holds his shoulder.
-   const bent=air?0:-Math.sign(m[0])*clip(2.2*(turn-.12),0,.8)
+   const bent=air||gives?0:-Math.sign(m[0])*clip(2.2*(turn-.12),0,.8)
    if(bent)m[3]=Math.max(m[3],Math.abs(bent)/2)
    m[2]=Math.round(bent*32)/32
-   m[4]=clip(open+(leg<0?leg:0),-1,1)
+   m[4]=clip(gives?Math.min(0,open):open+(leg<0?leg:0),-1,1)
   }
   if(!help.seat){
    if(air){
