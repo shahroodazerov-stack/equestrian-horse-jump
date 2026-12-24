@@ -2,6 +2,7 @@
 // result beside it with what was gained, five lines of the standings, one line
 // why, and along the lower edge what a press begins. Every kind of ride has it:
 // without a rank the time is the large thing, after an early end the fence is.
+import {atHome as ownRing} from '../../content/home'
 import {Ends} from '../../content/ride-events'
 import {lessons} from '../../content/lessons'
 import {counted,tr} from '../../content/text'
@@ -117,7 +118,7 @@ export function after(){
  // Beside the large word: the result, and what it gained.
  const done=r.status===Ends.Complete,record=done&&a.clear&&c.circuit&&!c.entry&&!at?.waiting&&c.mode===0&&!everWet(conditionsOf(c))&&beats(c,r.time)?tr`Course record by ${(recordOf(c)!.time-r.time).toFixed(2)} s`:''
  const sum=!done||atHome||app.lessonAt>=0?'':head.kind==='time'?c.mode===1?timeOf(c,r.time):r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`:resultOf(r.score,r.time)
- const gain=atHome?'':!done?ended(r.status):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
+ const gain=atHome?'':!done?ended(r.status):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
  const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[again?.text,day?.next,own||q.filed?'':lineWords(a.clear),...notes].filter(Boolean)[0]??''

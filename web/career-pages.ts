@@ -54,7 +54,6 @@ import {wayOn,wentWrong} from './career/pages/setback'
 import {lineOf,lines} from '../content/season-ledger'
 import * as L from './career/level'
 import {advised,dial,turned as dialled} from './career/pages/strength'
-import {yearStory} from './career/pages/year'
 import {between} from './career/between'
 import {book,horseKeys,riderKeys} from './career/pages/horse'
 import {horseOf,rider as riderRated} from './career/ratings'
@@ -67,6 +66,7 @@ import {eveningDue} from './yard/evening'
 import {evening as evenings} from '../content/yard/evening'
 import {keep} from './career/memory'
 import * as P from './career/photos/page'
+import {albums} from './career/album/books'
 import * as D from './career/photos/desk'
 import {ratingName} from '../content/season-ratings'
 import {againText} from '../content/season-market'
@@ -126,6 +126,8 @@ export function careerPages(h:Host){
  // The ride of this week at home: on the horse that goes to the next show, or on
  // whichever has a reason. `only` is the horse in front of whose box somebody asks.
  const drill=(only=0)=>{const y=state(),h=only?[only]:plan().stops.find(q=>q.week>=y.week)?.h??[];for(const id of only?h:[...h,...y.horses.map(q=>q.id)]){const q=now().session(id);if(q)return {q,h:id}}}
+ // The year as a book before the winter, and four pages of a horse on the day it leaves.
+ const books=albums({life,memory,page:h.page,toast:h.toast})
  // The weeks at home: the trainer, a guest, the line of the next show. See career/home.
  const hosts=atHome({life,memory,plan,desk:now,drill:()=>drill(),flag:t=>fl(t),time:h.time,ride:(c,look,tired)=>{warming=session=trying=undefined;h.store();h.prime(c,look);h.ride(c,tired,0)}})
  // What is wrong and what can be done. An old flaw of a horse is not told every
@@ -444,7 +446,7 @@ export function careerPages(h:Host){
  function finished(r:Ride,c:Course){
   rideId=r.id
   if(trying&&!trying.out){trying.out=M.tried(life(),trying.i,r.events)??{say:[]};heard.ride=trying.out.say;return[]}
-  if(session&&!session.out){session.out=now().trained(session.h,session.q.id,r.events,r.result)??{n:0,need:session.q.need,done:false};return[]}
+  if(session&&!session.out){session.out=now().trained(session.h,session.q.id,r.events,r.result)??{n:0,need:session.q.need,done:false};if(session.out.done)session.out.gives=hosts.eases(session.q)??session.out.gives;return[]}
   if(hosts.finished(r))return[]
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
@@ -724,16 +726,21 @@ export function careerPages(h:Host){
  const later=(name:string)=>{clearTimeout(wait_);wait_=window.setTimeout(()=>turnTo(name,.76),260)}
 
  // --- The winter ----------------------------------------------------------------------
+ // The album has told the year and added it up. Here is what it leaves out: what the team
+ // says, who has won the others, what comes next and the account. `review` is 2 once the
+ // album was closed, so that it doesn't open again when the game is started in the winter.
  function review(){
   const c=life(),y=state(),b=y.books.at(-1)!,prev=y.books.at(-2)
+  if(y.review===1&&books.year(review))return
+  if(y.review===1){y.review=2;h.store()}
   back='home';h.page('career','home');tab=0;redraw=review;memory()
-  const winter={at:stamp(c.season-1,50)},voices=[talk.at('winter',winter,'1'),talk.at('winter',winter,'2')]
-  const change=b.rank&&prev?.rank?prev.rank-b.rank:0,story=yearStory(memory(),b.s),best=b.best,place=story?.place??best?.p
-  sheet({kind:'leaf honours winter_',picture:place?photo(place):'8',title:tr`Season ${b.s}`,purse:[account()],back:wayBack(),
-   body:`<div class="shown"><div>${story?.head?`<p class="tell says">${story.head}</p>`:''}${(story?.lines??[]).slice(0,3).map(line_).join('')}${quip(voices[0])||quip(voices[1])}</div>
-    <div>${numbers([[tr`World ranking`,(b.rank?ordinal(b.rank):tr`None yet`)+(change?`<small>${change>0?tr`${change} up`:tr`${-change} down`}</small>`:'')],[tr`Classes won`,String(b.wins)],[tr`Prize money`,money(b.prize)]]).replace('"numbers"','"numbers trio"')}
-    ${numbers([[tr`Classes`,String(b.starts)],[tr`First three`,String(b.top3)],[tr`Clear first rounds`,b.starts?pct(100*b.clear/b.starts):'0%'],[tr`Goals`,tr`${b.goals} of 4`],b.finals.gold?.[0]?[tr`World Final`,person(b.finals.gold[0][1],b.finals.gold[0][0]),'whom']:undefined])}</div></div>`,
-   actions:primary('c-year',tr`Start season ${c.season}`)})
+  const winter={at:stamp(c.season-1,50)},voices=[talk.at('winter',winter,'1'),talk.at('winter',winter,'2')].map(v=>quip(v)).filter(Boolean)
+  const change=b.rank&&prev?.rank?prev.rank-b.rank:0,won=(name:string,q?:[string,string,string]):Num|undefined=>q&&[name,person(q[1],q[0]),'whom']
+  sheet({kind:'leaf honours winter_',picture:b.best?photo(b.best.p):'8',title:tr`Season ${b.s}`,purse:[account()],back:wayBack(),
+   body:`<div class="shown"><div>${voices.join('')}<p class="tell says">${tr`Next season`}</p>${y.goals.map(g=>line_(K.progress(c,g).text.trim())).join('')}</div>
+    <div>${numbers([[tr`World ranking`,(b.rank?ordinal(b.rank):tr`None yet`)+(change?`<small>${change>0?tr`${change} up`:tr`${-change} down`}</small>`:'')],[tr`Clear first rounds`,b.starts?pct(100*b.clear/b.starts):'0%'],[tr`Goals`,tr`${b.goals} of 4`]]).replace('"numbers"','"numbers trio"')}
+    ${numbers([won(tr`World Final`,b.finals.gold?.[0]),won(tr`The Championship`,b.finals.championship?.[0]),b.finals.nations?.[0]?[tr`Nations Trophy`,fl(b.finals.nations[0][1])+b.finals.nations[0][0].replace(/^the /,''),'whom']:undefined])}</div></div>`,
+   actions:primary('c-year',tr`Start season ${c.season}`)+btn('c-book',tr`The year in pictures`)})
  }
 
  // --- Actions ---------------------------------------------------------------------------
@@ -814,7 +821,10 @@ export function careerPages(h:Host){
    const up=y.horses.find(q=>held.some(([id,g])=>id===q.id&&q.grade>g));if(up)return tr`${up.name} is ready for ${m(up.grade)} after the work at home.`}
   return ''
  }
- function act(a:string):boolean{
+ // A horse that has left with this press gets its pages first.
+ function act(a:string):boolean{const before=a.startsWith('c-')&&h.disk().career?.state?.memory?books.stock():undefined,ok=press(a);if(before&&h.disk().career?.state)books.left(before,()=>redraw());return ok}
+ function press(a:string):boolean{
+  if(books.act(a))return true
   if(a==='career'){back='home';open();return true}
   if(!a.startsWith('c-'))return false
   // A line that only shows something about itself.
@@ -860,7 +870,8 @@ export function careerPages(h:Host){
    else if(is('session')){const d=drill(n),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
    else if(x==='pass'){const [,t]=homeward();go(week);if(t)h.toast(t)}
    else if(x==='week'){const t=weekEnds();taking=[];go(week);if(t)h.toast(t)}
-   else if(x==='year'){y.review=undefined;delete y.review;y.memory=keep(memory(),K.now(c));go(week)}
+   else if(x==='book')books.year(review,true)
+   else if(x==='year'){books.over();y.review=undefined;delete y.review;y.memory=keep(memory(),K.now(c));go(week)}
    else if(is('take')){taking=taking.includes(n)?taking.filter(q=>q!==n):[...taking,n];again2(show)}
    else if(x==='travel'){const s=showOf(c.season,picked),t=s&&K.trip(c,s,taking.length),{why}=now().arrive(picked,taking,t?.lift?{km:t.km}:undefined,much);if(why){h.toast(why);go(show)}else{mount=0;tab=0;there(show)}}
    else if(is('much')){const s=showOf(c.season,picked),q=s&&W.scales(c,s,taking)[n];if(q)much=q.much;again2(show)}

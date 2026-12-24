@@ -7,7 +7,7 @@ import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
-import {unpackAssists} from '../content/ride-events'
+import {Happens,unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {builtOf} from './physics/over'
 import {Core,coreVersion,ownBody,plainTack,type Tack,type Things} from './ride/core'
@@ -50,6 +50,7 @@ function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
  run.rec.follow=run.follow=ride.follow;run.from=run.s[0]
  return run
 }
+const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(last.type===Happens.Finish||last.type===Happens.Eliminated)}
 export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;quiet=0 // how much less pace than the rider asks for
@@ -227,7 +228,9 @@ export class Run{
     if(e.type===4&&this.course.mode===2)e.workload=s[12]
     // Where the horse was when the rider left it: place, heading, speed, height, stride, lead.
     if(e.type===30)e.approach=[s[1],s[2],s[3],s[4],s[33],s[7],s[8]]
-    rec.events.push(e)
+    // He can slip or lose a stirrup in the very step in which the judge ends the round. That is
+    // seen and heard, but the sheet is closed by then.
+    if(!closed(rec.events))rec.events.push(e)
    }
    onEvent?.(e)
   })
