@@ -1,4 +1,4 @@
-/* At the gate: the plan on paper, and beside it only what decides. */
+/* At the gate: the plan, white as it hangs there, and beside it what decides. */
 .gate{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 2.6rem;height:100%;min-height:0;align-items:start}
 .gate .planned{padding:.7rem}
 .gate .planned .courseplan{flex:none;height:min(56vh,33rem);width:auto}
@@ -8,5 +8,5 @@
 .gate li b{font-size:min(2.1rem,4.7vh);font-weight:700;font-stretch:82%;line-height:1;font-variant-numeric:lining-nums}
 .gate blockquote{margin:0;font-size:min(1.45rem,3.3vh);font-weight:500;line-height:1.38}
 .gate .pairrow img{max-height:11vh;width:auto}
-.gate cite{display:block;margin-top:.5rem;font:450 .95rem/1.4 'Archivo Variable',Arial,sans-serif;color:var(--soft)}
+.gate cite{display:block;margin-top:.5rem;color:var(--soft)}
 @media (max-width:900px){.gate{grid-template-columns:minmax(0,1fr);gap:1.4rem;height:auto}.gate .planned{height:auto;max-width:20rem}.gate .planned .courseplan{flex:none;height:auto;width:100%}.gate section{order:-1}}

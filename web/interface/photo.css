@@ -11,7 +11,7 @@
 /* The scale. Marks are 11 pixels apart, every fifth is longer. */
 .photo .dial i{position:relative;display:block;width:100%;height:.72rem;overflow:hidden;opacity:.5}
 .photo .dial u{position:absolute;left:50%;top:0;height:100%;display:flex;transform:translateX(calc(-11px*var(--at,0)));transition:transform .13s cubic-bezier(.2,.75,.3,1);text-decoration:none}
-.photo .dial s{flex:none;width:11px;height:.36rem;margin-left:-.5px;margin-right:.5px;background:linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat}
+.photo .dial s{flex:none;width:11px;height:.36rem;border-left:1px solid var(--soft)}
 .photo .dial s:nth-child(5n+1){height:.56rem}
 .photo .dial i::after{content:'';position:absolute;left:calc(50% - 1px);top:0;width:2px;height:100%;background:#fff}
 /* The one that is being turned. It says so with light and with two arrows. */

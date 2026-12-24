@@ -57,7 +57,7 @@
 .stud .gives span{grid-column:2;font-size:.97rem;line-height:1.3}
 .stud .stroke{grid-row:1/3;align-self:center;width:1.9rem;height:1.9rem;fill:none;stroke:var(--white);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .stud .colours{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(4rem,1fr));gap:.4rem;margin:.55rem 0 0;padding:0}
-.stud .colours li{font-size:.93rem;line-height:1.2;text-transform:none}
+.stud .colours li{font-size:.93rem;line-height:1.2}
 .stud .colours i{display:block;height:1.7rem;margin-bottom:.22rem}
 .stud .colours small{display:block;font-size:.88rem}
 .stud .soft{color:var(--soft);font-size:.95rem;margin-top:.4rem}
@@ -72,6 +72,7 @@
 .stud .primary:disabled{opacity:.55}
 .stud footer .crumb{margin-left:.8rem;white-space:nowrap}
 .stud footer:not(:has(.primary)) .crumb{margin-left:auto}
+.stud:has(.none) footer{padding-right:var(--edge)}
 .stud .none{display:grid;grid-template-columns:min(34rem,100%);place-content:center}
 .stud .none .leaf{padding:2.4rem 2.6rem}
 .stud .none p{margin-top:.7rem;font-size:1.1rem}

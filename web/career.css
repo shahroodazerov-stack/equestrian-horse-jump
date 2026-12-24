@@ -39,11 +39,13 @@
 .hl>img,.hl>.pic{width:3.7em;height:2.65em;object-fit:cover;flex:none}
 .hl b{display:block;font-weight:620;white-space:nowrap}
 .hl small{color:var(--soft);white-space:nowrap}
-.stall{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.2rem;width:100%;padding:.32rem .7rem .42rem .3rem;border-bottom:1px solid var(--line)}
-.stall .hl{flex:1}
+.stall{display:flex;align-items:center;justify-content:space-between;gap:.3rem 1.2rem;width:100%;padding:.32rem 0 .42rem;border-bottom:1px solid var(--line)}
+.stall .hl{flex:1 0 11.5em;overflow:hidden}
+.stall .hl :is(b,small){overflow:hidden;text-overflow:ellipsis}
 .saved .hl small{white-space:normal}.stall.saved .hl{flex-basis:14em}
 /* Wide enough for "Flatwork and gallops". */
 .career.career :is(.stall,.deal) select{padding:.4em .5em;width:12.6em;flex:none}
+.career.career .stall select{flex:0 1 12.6em;min-width:8.4em}
 .career.career .deal select{width:11.4em}
 .pick:hover:not(:disabled){background:var(--tint)}
 .pick:disabled{opacity:.42;cursor:default}

@@ -69,9 +69,6 @@ export function todayWords():{kind:string,next:string,counted:boolean}|undefined
 }
 const days=[tr`Mon`,tr`Tue`,tr`Wed`,tr`Thu`,tr`Fri`,tr`Sat`,tr`Sun`]
 const months=[tr`January`,tr`February`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`August`,tr`September`,tr`October`,tr`November`,tr`December`]
-// The arenas in whose picture the horse jumps on the right. There the month
-// hangs on the left, so that nothing lies on the horse.
-const right=[0,9,13,17,18,19,20,21,22,23,25,26,28,29,30]
 function sheet(d:Day){
  const m=month(d.n,app.disk.days),[y,mm]=keyOf(d.n).split('-').map(Number),ridden=m.squares.filter(q=>q.ridden).length
  const box=(q:typeof m.squares[number])=>{
@@ -80,14 +77,14 @@ function sheet(d:Day){
   const text=!r?`${q.day}`:r.place?tr`${q.day}: ${ordinal(r.place)} of ${r.of}`:tr`${q.day}: ridden`
   return `<li class="${[q.today?'now':'',q.later?'later':'',r?'ridden':''].filter(Boolean).join(' ')}" aria-label="${text}"><i>${q.day}</i>${mark}</li>`
  }
- return `<section class="monthsheet paper${right.includes(d.site)?' aside':''}"><header><h3>${tr`${months[mm-1]} ${y}`}</h3>${ridden?`<p>${tr`${counted(ridden,'day')} ridden`}</p>`:''}</header><ol class="week" aria-hidden="true">${days.map(q=>`<li>${q}</li>`).join('')}</ol><ol class="days">${'<li class="none"></li>'.repeat(m.lead)}${m.squares.map(box).join('')}</ol></section>`
+ return `<section class="monthsheet"><header><h3>${tr`${months[mm-1]} ${y}`}</h3>${ridden?`<p>${tr`${counted(ridden,'day')} ridden`}</p>`:''}</header><ol class="week" aria-hidden="true">${days.map(q=>`<li>${q}</li>`).join('')}</ol><ol class="days">${'<li class="none"></li>'.repeat(m.lead)}${m.squares.map(box).join('')}</ol></section>`
 }
 export function showToday(){
  page('today')
  const d=today(dayOf()),c=d.course,q=mine(d),then=today(d.n+1),jumps=c.g.filter(g=>g.k&&!g.alt)
  const facts=stat(tr`Efforts`,String(jumps.length))+stat(tr`Height`,tr`${Math.max(...jumps.map(g=>g.h)).toFixed(2)} m`)+(q?q.place?stat(tr`Your place`,tr`${ordinal(q.place)} of ${q.of}`):stat(tr`Today`,tr`Not finished`):stat(tr`Time allowed`,allowed(c)))
  const how=q?tr`Practice only.`:d.off?tr`One round and a jump-off.`:tr`One round.`
- // The month hangs beside the leather, on a narrow screen it lies on it.
+ // The month stands under the facts, on the same page.
  const narrow=matchMedia('(max-aspect-ratio:11/10)').matches,paper=sheet(d)
  panel(placeOf(d),titleOf(c),`<div class="stats">${facts}</div><p>${taskOf(d,name(d))} ${saidOf(d)}</p><p>${how}</p><p class="next">${tomorrow(then,name(then))}</p>${narrow?paper:''}`,
   btn('today-ride',q?tr`Practise`:tr`Ride`,'primary'),false,tr`Back`,String(d.site),'todaypage')

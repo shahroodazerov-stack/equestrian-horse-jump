@@ -37,7 +37,7 @@ input.rim{outline:0}
 /* What is chosen while the board stands elsewhere: a rule under the word. */
 [aria-pressed=true],.selected,.tab.active{color:var(--white)}
 :is(.tab,.zones button,.mounts button,.maptabs button,.fences button,.pick,.teams button,.outfits button,.edit .list button,.edit.list button):is([aria-pressed=true],.active){position:relative}
-:is(.tab,.zones button,.mounts button,.maptabs button,.teams button,.outfits button,.edit .list button,.edit.list button):is([aria-pressed=true],.active):before{content:'';position:absolute;inset:auto var(--pad-x,0) 0;height:.14rem;background:currentColor}
+:is(.tab,.zones button,.mounts button,.maptabs button,.teams button,.outfits button,.edit .list button,.edit.list button):is([aria-pressed=true],.active):not(.here):before{content:'';position:absolute;inset:auto var(--pad-x,0) 0;height:.14rem;background:currentColor}
 /* Rows. A name on the left, what belongs to it in columns, a hairline below. */
 .choice,.selectrow,.opt,.classes button,.navitem{position:relative;width:calc(100% + 2*var(--in));margin-inline:calc(-1*var(--in));padding-inline:var(--in)}
 :is(.choice,.selectrow,.opt,.classes button):before{content:'';position:absolute;inset:auto var(--in) 0;border-bottom:1px solid var(--line)}
@@ -57,7 +57,6 @@ th{font-weight:470;color:var(--soft);font-size:.94em}
 td b,td strong{font-weight:680;font-stretch:88%}
 /* Your own line. */
 tr.me td{background:var(--tint);font-weight:700}
-tr.me td:first-child{padding-left:.5em}
 tr.here:after{inset:0 -.3rem}
 .scroll{overflow:auto;max-height:40vh;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--soft) transparent}
 .scroll th{position:sticky;top:0;background:var(--page);z-index:1}

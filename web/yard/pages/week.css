@@ -5,10 +5,9 @@
 .week .sheet{width:100%;height:100%;padding:4vh var(--edge) 2.4vh;gap:.7rem}
 .week .sheet:before{content:none}
 .week p{color:var(--white);line-height:1.4}
-.week header{display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem 2rem;padding:0 .4rem}
+.week header{display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem 1.4rem;padding:0}
 .week header>div:not(.tabs){flex:1 1 20rem;min-width:0}
-/* A print with a white edge, held by one pin. */
-.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem}
+.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem;margin:0}
 .week .likeness img{display:block;width:100%;height:auto}
 .week h2{font-size:2.15rem}
 .week .today{margin-top:.2rem;max-width:none;color:var(--soft);font-size:1.06rem}
@@ -140,7 +139,7 @@ body.hc .week .score strong{color:#000}
  .week header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 1rem}
  .week .tab{padding-block:.35rem}
  .week header>div:not(.tabs){display:contents}
-.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem}
+.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem;margin:0}
  .week h2{font-size:1.45rem}
  .week .today{font-size:.93rem;margin:0;grid-area:2/1/3/3}
  .week .tabs{font-size:.9rem;grid-area:1/2}
@@ -174,7 +173,7 @@ body.hc .week .score strong{color:#000}
 .week .sheet{width:100%;height:100%;padding:4vh var(--edge) 2.4vh;gap:.7rem}
  .week header{flex-wrap:wrap}
  .week header>div:not(.tabs){flex-basis:100%}
-.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem}
+.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem;margin:0}
  .week .likeness~div:not(.tabs){padding-right:6.6rem;min-height:4.4rem}
  .week header{gap:.2rem}
  .week h2{font-size:1.8rem}

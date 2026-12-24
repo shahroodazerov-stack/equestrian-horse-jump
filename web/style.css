@@ -411,3 +411,4 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  .stop{gap:.5rem}.stop h3{font-size:1.7rem}
  .classes button{min-height:2.1rem}
 }
+#about:not(:has(p)){display:none}
