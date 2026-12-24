@@ -507,6 +507,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const carryFore=foreCarry(s),knees=swingLift(stride,s[36],stay,air,clip(way.manner.knee+mood.step,-.35,.9),revision<23?.6:.72,revision<23?0:.30),hocks=swingLift(stride,s[36],stay,air,clip(way.manner.hock+.6*mood.step,-.25,.6),0)
   const thrown=air?0:way.manner.reach*stay*(stride.trot+stride.canter)*(1-ease(clip((s[36]-.5)/.4)))
   const carriedOn=air?0:(manner.step+mood.under)*stay*(.6*stride.walk+stride.trot+stride.canter)*(1-ease(clip((s[36]-.5)/.4)))
+  // Both hind feet push him up: from the last half metre before the fence until they let go.
+  const heave=air?1-ease(clip((fly*s[43]-.6*shove)/(.5*shove))):ease(clip((Math.min(s[36],prepared)-.3)/.65))
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore,revision>=23)),carry=0
@@ -566,7 +568,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // From 22 on the pastern lies down over a hoof that stays where it is (fetlock.ts).
    if(!hung)yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
    const down=fall*(1-shove/Math.max(.2,s[43])),lies=hung?lyingIn(shared,Math.min(3,g),duty,{fore,leading,x:toe.x,high:clearance,tip:flex+over,speed,stride:s[9],duty:duties[fore?0:1],walk:stride.walk,canter:Math.max(stride.canter,stride.gallop),turn,short:lacks,since:incoming,
-    fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision}):0
+    fall:down,after:!air&&landing<.6?4.905*Math.max(0,s[43]-shove):0,push:heave,soft:mood.fetlock,home:fore?.699:revision<22?-.71:-.805,core:revision}):0
    const ankle_=lies?pastern(foot,fore,lies,z):foot
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0

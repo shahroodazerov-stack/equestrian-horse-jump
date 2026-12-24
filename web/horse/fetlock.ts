@@ -41,7 +41,7 @@ export function short(i:number,trunk:Matrix4,toe:Vector3){
  return smooth((Math.hypot(toe.x+C.x-home-top.x,toe.y+C.y-top.y,toe.z-top.z)-far+.05)/.12)
 }
 export type Step={fore:boolean,leading:boolean,x:number,high:number,tip:number,speed:number,stride:number,duty:number,walk:number,canter:number,turn:number,
- short:number,since:number,fall:number,after:number,soft:number,home:number,core:number}
+ short:number,since:number,fall:number,after:number,push:number,soft:number,home:number,core:number}
 // Radians by which this pastern lies lower than in the standing horse. x is where the foot
 // is, since the time from the first touch of a landing, fall how fast he came down.
 export function lying(o:Step){
@@ -62,7 +62,8 @@ export function lying(o:Step){
   u=(o.home+.5*reach-o.x)/reach
   most=(carries(fore,o.duty,o.walk,o.canter,leading)*Math.hypot(1,speed*o.turn/9.81)-rest)*(fore?1:1.25)*smooth((Math.abs(speed)-.16)/1.22)*(1+.25*o.soft)
   // The hind feet come down after a fence last and least, with more in them than in a stride.
-  if(!fore)most+=.12*o.after*(1-smooth((o.since-.28)/.30))
+  // In front of one both of them throw him up.
+  if(!fore&&most>0)most+=.12*o.after*(1-smooth((o.since-.28)/.30))+.45*o.push
  }
  return bears*(1-.5*o.short)*givesBy(most)*sprung(u,o.walk,blow)
 }

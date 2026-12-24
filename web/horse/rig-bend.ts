@@ -61,11 +61,16 @@ export function supple(mesh:T.SkinnedMesh){
   const old=j.getComponent(i,slot)===two?w.getComponent(i,slot):0
   j.setComponent(i,slot,two);w.setComponent(i,slot,old+gives);w.setComponent(i,from,have-gives)
  }
- const hooves=legs.map(l=>[id(l+'Foot'),id(l+PASTERN)])
+ const hooves=legs.map(l=>['Foot',PASTERN,'Fetlock','Cannon'].map(j=>id(l+j)))
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),[front,rear]=share(x)
   give(i,spine,front?chest:loin,front||rear)
-  if(y<.26)for(const [hoof,pastern] of hooves)if(pastern>=0)give(i,hoof,pastern,abovehoof(x,y))
+  if(y<.26)for(const [hoof,pastern,fetlock,cannon] of hooves)if(pastern>=0){
+   give(i,hoof,pastern,abovehoof(x,y))
+   // The skin of the fetlock was made for a joint that hardly moved, and a hand's breadth folded into lumps in front.
+   // Now it gives from the middle of the pastern to the end of the cannon.
+   give(i,pastern,fetlock,.42*smooth((y-.098)/.055));give(i,cannon,fetlock,.40*smooth((.238-y)/.050))
+  }
  }
  j.needsUpdate=w.needsUpdate=true
 }
