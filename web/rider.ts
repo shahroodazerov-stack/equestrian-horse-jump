@@ -377,7 +377,7 @@ function crested(team:string){
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 // What belongs to a head and not to a wardrobe: 0 no beard, 1 shaved this morning; and the colour of a full one.
-const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.45}]
+const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.215,.180,.138]},{shaved:0},{shaved:.95}]
 export function rider(asked:number,mode:number,low:boolean,given:Rider){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
  const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
@@ -408,7 +408,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
   ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc,kit.buttons)]]
- const bare={value:0},sleeve={bare_:bare,arm_:{value:[fit.elbowL,fit.elbowR,fit.shoulderL,fit.shoulderR,fit.wristL,fit.wristR].map(V)},fore_:{value:new T.Vector2(names.indexOf('ForeL'),names.indexOf('ForeR'))}},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low)
+ const bare={value:0},sleeve={bare_:bare,arm_:{value:[fit.elbowL,fit.elbowR,fit.shoulderL,fit.shoulderR,fit.wristL,fit.wristR].map(V)},fore_:{value:new T.Vector2(names.indexOf('ForeL'),names.indexOf('ForeR'))}},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'

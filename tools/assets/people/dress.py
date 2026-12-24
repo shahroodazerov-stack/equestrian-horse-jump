@@ -1281,7 +1281,7 @@ class Outfit(Wardrobe):
         K = 4; x, nn, *_ = S.near(p); path = [x]; rise = rng.uniform(.26, .62, n)[:, None]
         for i in range(1, K):
             d = go - nn * (go * nn).sum(1, keepdims=True); d = unit(unit(d) + nn * rise * (1 - .45 * i / K)); x = path[-1] + d * (long / (K - 1))[:, None]; c_, nn, l, *_ = S.near(x); x = x + nn * np.clip(.0004 - l, 0, .003)[:, None]; path.append(x)
-        print('beard', n); self.hairs(np.stack(path, 1), np.full(n, .000052) * rng.uniform(.7, 1.35, n), .3, [('Head', n)], rng.random(n))
+        print('beard', n); self.hairs(np.stack(path, 1), np.full(n, .000062) * rng.uniform(.7, 1.4, n), .3, [('Head', n)], rng.random(n))
 
     def plait(self, E, tail):
         """One short plait of three strands, tied off with a yellow band. It hangs from the head and lies on the back."""

@@ -133,7 +133,7 @@ LIFE = dict(elena=dict(lines=.80, brows=1.5, pores=1.35, freckle=.42, blood=1.05
             # Freckles thick across the nose and thinner over the cheeks, on brown skin.
             luana=dict(lines=.25, brows=1.6, pores=1.15, freckle=2.1, spot=1.35, dark=1.75, blood=.95, moles=((15, -52, .85), (-37, -20, .6), (-12, -96, .6)), scars=((27, 44, 33, 40, .5),), patch=.75, beard=0., photo='young_african_female/young_darkskinned_female_diffuse', old='middleage_african_female/middleage_darkskinned_female_diffuse', seed=22),
             # Even, pale and well looked after, and he sleeps badly: tired, the shade under the eyes.
-            valentin=dict(lines=.45, brows=1.35, pores=.95, freckle=.06, blood=.72, moles=((31, -44, .7),), scars=(), patch=.45, beard=.42, tired=1.7, photo='young_caucasian_male/young_lightskinned_male_diffuse', old='middleage_caucasian_male/middleage_lightskinned_male_diffuse', seed=9))
+            valentin=dict(lines=.45, brows=1.35, pores=.95, freckle=.06, blood=.72, moles=((31, -44, .7),), scars=(), patch=.45, beard=.72, tired=2.1, photo='young_caucasian_male/young_lightskinned_male_diffuse', old='middleage_caucasian_male/middleage_lightskinned_male_diffuse', seed=9))
 RED = ['young_caucasian_female/young_lightskinned_female_diffuse', 'young_caucasian_female2/young_lightskinned_female_diffuse2', 'young_asian_female/young_lightskinned_female_diffuse3', 'young_caucasian_male2/young_lightskinned_male_diffuse2', 'middleage_caucasian_female/middleage_lightskinned_female_diffuse']
 
 
@@ -146,7 +146,7 @@ def whiskers(q, lips, low):
     m = lips.mean(0); half = np.ptp(lips[:, 2]) / 2; z = q[..., 2] - m[2] * np.clip(1 - abs(q[..., 2]) / 60, 0, 1); a, y = abs(z), q[..., 1]; top, base = lips[:, 1].max(), lips[:, 1].min()
     # The upper edge: under the nose, down round the corner of the mouth, along the cheek and up before the ear.
     edge = np.interp(a, [0, 5, half, half + 8, half + 18, 58, 66, 74], [top + 8.5, top + 12.5, top + 7, top + 2, m[1] - 2, m[1] + 9, m[1] + 30, m[1] + 48]) + 1.8 * np.sin(q[..., 0] * .31) * smooth(a, half, half + 12)
-    d = smooth(edge - y, -1.5, np.where(a < half + 4, 5., 16.)) * smooth(y, low - 24, low - 3) * smooth(q[..., 0], -92, -76)
+    d = smooth(edge - y, -1.5, np.where(a < half + 4, 5., 16.)) * smooth(y, low - 13, low + 3) * (1 - smooth(low + 11 - y, 0, 8) * smooth(-q[..., 0], 8, 26)) * smooth(q[..., 0], -92, -76)
     # Bare round the lips, and thin on both sides of the tuft below the lower one.
     from scipy.spatial import cKDTree
     d = d * smooth(cKDTree(lips).query(q.reshape(-1, 3), workers=2)[0].reshape(a.shape), -.6, 2.2)
@@ -261,7 +261,9 @@ def maps(part, parts, name, fit, data, out, brow=None):
     full = np.zeros(on.shape)
     if life.get('full'):
         # Between the hairs that stand (dress.py) the ground is drawn: short strokes of hair along their way.
-        full = whiskers(P, lips, low) * on; fall = value(np.stack([P[..., 2] * 2.6 + .8 * n1, P[..., 1] * .45, P[..., 0] * 1.4], -1), 21); full = np.clip(full ** 1.7 * (1.02 + .42 * fall), 0, 1); beard = np.maximum(beard, full)
+        full = whiskers(P, lips, low) * on; fall = value(np.stack([P[..., 2] * 2.6 + .8 * n1, P[..., 1] * .45, P[..., 0] * 1.4], -1), 21); line_ = lambda k, s: value(np.stack([P[..., 2] * k + 1.1 * n1 + .16 * P[..., 1], P[..., 1] * .34 + s, P[..., 0] * k * .6], -1), 21 + s); hair_ = np.clip(.5 + 1.1 * (.6 * line_(3.4, 1) + .4 * line_(6.1, 2)), 0, 1)
+        # Towards its edge the ground is made of single strokes, and nowhere is it one even tone.
+        full = np.clip(full ** 1.35 * (.42 + 1.05 * hair_) + .10 * fall * full, 0, 1); fall = fall + 1.5 * (hair_ - .5); beard = np.maximum(beard, full)
         brown = np.minimum(brown, .45) * (1 - full) + full * (1.62 + .34 * fall); blood = blood * (1 - .7 * full)
     if life.get('tired'):
         g = life['tired'] * blob(np.stack([side, P[..., 1]], -1), [25, -14], [12, 5.5]) + .45 * life['tired'] * blob(p2, [19, 4], [7, 7]); brown += .42 * g; blood += .34 * g

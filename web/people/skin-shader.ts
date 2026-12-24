@@ -116,6 +116,8 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt}
  slid_=smoothstep(.0006,.0026,length(faceWay))*smoothstep(-.030,-.045,body.y)*smoothstep(.034,.042,abs(body.z));
  // The inside of the cheeks keeps clear of the back teeth, but in a wide smile it must not come out through the cheek.
  if(color.a<.15&&body.y<-.040&&body.y>-.095)transformed.z+=sign(body.z)*.010*smoothstep(.016,.008,body.x)*smoothstep(.008,.016,abs(body.z))*(1.-clamp(.6*(faceNow[1].w+faceNow[2].x)+.6*faceNow[3].w,0.,1.)*smoothstep(.022,.034,abs(body.z)));
+ // A hollow cheek is thin: what lies inside goes further in as soon as the smile stretches it.
+ if(color.a<.15)transformed.z-=sign(body.z)*.0105*clamp(.8*(faceNow[1].w+faceNow[2].x)+faceNow[3].w,0.,1.)*smoothstep(.016,.028,abs(body.z));
  at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;
  // Teeth, gums and tongue: alpha .3, red the enamel, green how open the mouth lets them lie.
  if(color.a>.15&&color.a<.5){under_=-1.-color.r;round_=color.g*mix(.10,1.,clamp(3.*faceNow[2].y+1.6*faceNow[3].w+faceNow[3].z+.7*max(faceNow[1].w,faceNow[2].x),0.,1.));meat_=1.;
@@ -141,7 +143,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
     if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));}
     // A beard that stands: beyond a half it is hair, and what is drawn here is its ground, darker towards the skin.
-    if(grown.a>.5&&meat_<.5){float z_=smoothstep(-.026,-.036,body.y)*smoothstep(-.100,-.084,body.x),b_=smoothstep(.40,1.50,brown)*z_;albedo_=mix(mix(albedo_,tone_*exp(-brown_*.45-blood_*blood-.78*lips*red_),z_),grown.rgb*(.34+.46*smoothstep(.75,1.75,brown)),b_*.86);
+    if(grown.a>.5&&meat_<.5){float z_=smoothstep(-.026,-.036,body.y)*smoothstep(-.100,-.084,body.x),b_=smoothstep(.40,1.50,brown)*z_;albedo_=mix(mix(albedo_,tone_*exp(-brown_*.45-blood_*blood-.78*lips*red_),z_),grown.rgb*vec3(1.10,.96,.82)*(.20+.24*smoothstep(.75,1.75,brown)),b_*.74);
      // Fair hair shows what lies under it: no black hole there, but its own shade.
      float u_=smoothstep(-.012,-.028,body.x)*smoothstep(.040,.050,abs(body.z))*smoothstep(-.082,-.072,body.y);u_=max(u_,smoothstep(-.10,-.115,body.x)*smoothstep(-.082,-.072,body.y));open2_=max(open2_,.42*u_);}
     // Behind the lips and in the nose it is dark.

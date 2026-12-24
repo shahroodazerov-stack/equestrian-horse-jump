@@ -29,10 +29,10 @@ const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],nig
 export type Shot={who:number,look:Look,t:number,light?:string,mount?:number,coat?:string,
  eye?:number[],to?:number[],fov?:number, // in the frame of the horse; without it the good shot of the report
  head?:number[], // or a portrait: bearing from the way she is turned in degrees, height over the eyes, metres, field of view, and where the eyes are in the picture
- plate?:{file:string,x:number,y?:number,h?:number,power?:number},away?:boolean,// away: she does not look into the lens
+ pick?:[number,number],hide?:string,plate?:{file:string,x:number,y?:number,h?:number,power?:number},away?:boolean,// away: she does not look into the lens
  says?:number,open?:number,expose?:number,feel?:Record<string,number>,bare?:boolean,alone?:boolean}
 // Four metres from her, at the height of her eyes, a long lens: from her knees to the ears of the horse.
-export const good={eye:[4.05,1.52,-3.55],to:[.98,1.30,-.42],fov:27}
+export const good={eye:[4.05,1.55,-3.35],to:[1.02,1.42,-.36],fov:21}
 export async function open(W:number,H:number){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const [{scene:model}]=await Promise.all([new GLTFLoader().loadAsync('./horse/body.glb').then(withLite),loadHide(),loadTack(),loadHair(),loadCloth(),loadRiders()])
@@ -74,9 +74,15 @@ export async function open(W:number,H:number){
    set();eye.set(...actor.person.fit.face).applyMatrix4(bone.matrixWorld);const tall=2*far*Math.tan(fov/2*rad);cam.up.set(0,1,0);cam.lookAt(eye);const right=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);cam.lookAt(eye.x+right.x*ax*tall,eye.y+ay*tall,eye.z+right.z*ax*tall)
   }else{cam.position.set(v.eye[0],v.eye[1],v.eye[2]);cam.fov=v.fov;cam.up.set(0,1,0);cam.lookAt(v.to[0],v.to[1],v.to[2]);cam.updateMatrixWorld();set();eye.set(...actor.person.fit.face).applyMatrix4(actor.person.skeleton.bones[4].matrixWorld)}
   actor.root.traverse(o=>{if(q.alone&&o instanceof T.Mesh)o.visible=/^Rider/.test(o.name)})
+  if(q.hide)actor.root.traverse(o=>{if(o.name===q.hide)o.visible=false})
+  // Without the horse nothing holds the irons.
+  if(q.alone)actor.person.skeleton.bones.forEach((b:T.Bone)=>{if(/^Iron/.test(b.name)){b.matrixAutoUpdate=false;b.matrix.makeScale(0,0,0)}})
   cam.updateProjectionMatrix();cam.updateMatrixWorld()
   world.userData.lit??=world.userData.exposure;world.userData.exposure=world.userData.lit*(q.expose??1)
-  if(back&&q.plate){const far_=80,tall_=2*far_*Math.tan(cam.fov/2*rad)*1.04,h_=q.plate.h??.56,map=back.material.map!,im=map.image as {width:number,height:number},w_=h_*(W/H)/(im.width/im.height);back.position.copy(cam.position).add(new T.Vector3(0,0,-far_).applyQuaternion(cam.quaternion));back.quaternion.copy(cam.quaternion);back.scale.set(tall_*W/H,tall_,1);map.repeat.set(w_,h_);map.offset.set(q.plate.x-w_/2,1-(q.plate.y??.54)-h_/2);back.material.color.setScalar((q.plate.power??1)*.9/(world.userData.exposure as number))}
+  if(back&&q.plate){const far_=q.alone?6:80,tall_=2*far_*Math.tan(cam.fov/2*rad)*1.04,h_=q.plate.h??.56,map=back.material.map!,im=map.image as {width:number,height:number},w_=h_*(W/H)/(im.width/im.height);back.position.copy(cam.position).add(new T.Vector3(0,0,-far_).applyQuaternion(cam.quaternion));back.quaternion.copy(cam.quaternion);back.scale.set(tall_*W/H,tall_,1);map.repeat.set(w_,h_);map.offset.set(q.plate.x-w_/2,1-(q.plate.y??.54)-h_/2);back.material.color.setScalar((q.plate.power??1)*.9/(world.userData.exposure as number))}
+  // What lies under a point of the picture, x and y from 0 at the upper left: for finding out what shows through.
+  if(q.pick){const ray=new T.Raycaster();world.updateMatrixWorld();ray.setFromCamera(new T.Vector2(q.pick[0]*2-1,1-q.pick[1]*2),cam);const suit=actor.root.getObjectByName('Rider suit') as T.SkinnedMesh;suit.computeBoundingSphere()
+   for(const h of ray.intersectObjects((()=>{const l:T.Object3D[]=[];actor.root.traverse(o=>{if(/^Rider/.test(o.name)&&o instanceof T.Mesh)l.push(o)});return l})(),false).slice(0,6)){const m=h.object as T.Mesh,r=m.geometry.attributes._rest;console.log('pick',m.name,'piece',m===suit?Math.round(r.getW(h.face!.a)*32.767):'-',(h.distance*1000).toFixed(1),'mm')}}
   world.updateMatrixWorld();for(let i=0;i<frames;i++)picture(world,cam,{focus:cam.position.distanceTo(eye)-.03,aperture:q.open??.012,pair:actor.root,cut:i===0} as never)
   return {png:canvas.toDataURL('image/png').split(',')[1],eye:eye.toArray().map(v=>+v.toFixed(3))}
  }
