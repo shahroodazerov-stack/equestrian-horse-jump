@@ -54,6 +54,8 @@ try{
   await p.evaluate('free()');await press('sheet')
   for(let i=0;i<400;i++){
    const at=await screen()
+   // Nothing may lie over the round of the last one: the bars of the prize-giving once did.
+   if(at==='watch'&&await p.evaluate(`!!document.getElementById('wipe')`)){lap('PAGE the bars lie over the last one to go');process.exitCode=1}
    if(at==='watch'){await p.evaluate('hold()');for(let k=0;k<14&&await draw('watch');k++){await shot('last-to-go');await pass(3500)}for(let k=0;k<200&&await screen()==='watch';k++){await p.waitForTimeout(30);await pass(100)}await p.evaluate('free()');continue}
    // The ceremony runs on the clock of the wall, as it does on a slow machine.
    if(at==='honour'){await p.waitForFunction(`s.screen!=='honour'||document.querySelector('#plate')?.children.length`);for(let k=0;k<5&&await screen()==='honour';k++){await shot('honour');await p.waitForTimeout(1800)}while(await screen()==='honour'){await p.keyboard.press('Space');await p.waitForTimeout(400)}continue}
@@ -67,6 +69,8 @@ try{
   const at=await screen();if(at==='arrival'){await arrived();continue}
   const now_=at+(await text());if(now_===last){if(++same>2){lap('nothing moves on '+at);break}}else same=0
   last=now_;await shot(at)
+  // A frame that took too long holds the clock, and the ride ends on the next turn of this loop.
+  if(at==='away'){await over();continue}
   if(await has('c-ride')){
    for(let k=0;k<100&&await p.evaluate('w.busy()');k++)await p.waitForTimeout(100)
    if(await has('watch-lead')&&!still){await shot('watch-offered');await p.evaluate('hold()');await press('watch-lead');for(let k=0;k<600&&await screen()!=='watch';k++){await p.waitForTimeout(100);await p.evaluate('tick(1)')}for(let k=0;k<8&&await draw('watch');k++){await shot('leader');await pass(3000)}for(let k=0;k<600&&await screen()==='watch';k++){await p.waitForTimeout(30);await p.evaluate('tick(33)')}await p.evaluate('free()');await p.waitForTimeout(300);lap('back on '+await screen())}
