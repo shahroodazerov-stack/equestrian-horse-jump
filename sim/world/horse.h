@@ -187,9 +187,12 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // horse is bent the other way round the inner leg; else it only bends him outwards.
  const float s=h.bend+1.6f*h.rib<0?-1.f:1.f,outer=h.pull[s>0?0:1],held=within(outer/70,0,1.3f);
  const float bent=most(0,h.bend*s),escape=bent*(1-.85f*least(held,1))*(1.15f-.35f*carried);
- const float tip=(.75f*a.side*seat+.05f*a.look*(.5f+.5f*seat)+.13f*h.rib);
+ // Weight and eyes are a whisper to a horse whom nobody else asks for the turn. Once rein
+ // or leg have bent him that way, he takes them for the same question and answers fully.
+ const float to=a.side+.05f*a.look,asked_=most(0,(to<0?-1.f:1.f)*(2.2f*h.bend+5.5f*h.rib)),joined=within(asked_/.45f,0,1);
+ const float tip=(.36f+.60f*joined)*a.side*seat+(.024f+.034f*joined)*a.look*(.5f+.5f*seat)+.13f*h.rib;
  const float lead_=within(tip*1.15f+s*(.34f*bent-.30f*escape)+1.f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
- const float trail=within(-.30f*h.rib+.10f*h.wide-s*.10f*escape+.25f*a.side*seat,-.30f,.30f);
+ const float trail=within(-.30f*h.rib+.10f*h.wide-s*.10f*escape+(.08f+.17f*joined)*a.side*seat,-.30f,.30f);
  // How hard the feet stand together, so that the mean over a stride is his weight.
  const float mean=stand*4*(2.f/3),press=weight>0?whole*g/mean:0;
  const float nf=front*press*(1-h.rear)*2,nb=back*press*h.rear*2;

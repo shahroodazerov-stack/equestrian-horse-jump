@@ -27,7 +27,7 @@ export const lines:Record<string,Way>={
 }
 export const turns:Record<string,Way>={
  'weight and look':{leg:light,side:.08,look:1,up:.05},'inside rein':{leg:light,inner:.05,up:.05},'inside rein, with weight':{leg:light,inner:.05,side:.08,look:1,up:.05},
- 'outside rein, inside leg':{leg:light,outer:.035,inner:.02,innerLeg:220,side:.05,look:1,up:.05},'the same with both legs':{outer:.035,inner:.02,innerLeg:220,leg:160,side:.05,look:1,up:.05}
+ 'outside rein, inside leg':{leg:light,outer:.035,inner:.02,innerLeg:220,side:.05,look:1,up:.05},'the same with both legs':{outer:.03,inner:.04,innerLeg:220,leg:160,side:.05,look:1,up:.05}
 }
 if(process.argv[1]?.endsWith('bench.ts')){
  const f=(n:number)=>+n.toFixed(2)

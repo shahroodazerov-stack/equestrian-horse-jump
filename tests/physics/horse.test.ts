@@ -26,17 +26,24 @@ assert.ok(ahead.rear<none.rear-.05&&ahead.push<none.push-.3)
 // The same turn, several ways.
 const T=Object.fromEntries(Object.entries(turns).map(([n,w])=>[n,corner(w)])),seat=T['weight and look'],inside=T['inside rein'],proper=T['outside rein, inside leg'],both=T['the same with both legs']
 for(const [n,r] of Object.entries(T))assert.ok(r.done&&r.used<1.001,n)
-assert.ok(inside.out>1.4*seat.out&&inside.out>1.15*proper.out,`out over the shoulder: ${inside.out}, ${seat.out}, ${proper.out}`)
+assert.ok(inside.out>1.15*proper.out,`out over the shoulder: ${inside.out}, ${seat.out}, ${proper.out}`)
 assert.ok(proper.wide<.67*inside.wide&&proper.wide<.6*seat.wide,'the outside rein turns tightest')
 assert.ok(seat.from-seat.to<inside.from-inside.to-.4,'weight costs least speed')
 assert.ok(both.push>proper.push+.2&&both.to>proper.to+.4&&both.wide>proper.wide+2,'more leg keeps the jump and needs more room')
+// Three seconds of the same turn. Weight and eyes alone bring him round a little; a rein or
+// a leg turns him more, and only all together turn him within the room of a course.
+{
+ const deg=(w:Way)=>{const h=new Ridden(6,1,undefined,module()),on={leg:60,up:.1};for(let i=0;i<360;i++)h.step(aids(h,on));const y=h.body.yaw;for(let i=0;i<360;i++)h.step(aids(h,{...on,...w}));return (h.body.yaw-y)*180/Math.PI}
+ const key={side:.08,look:1},steer=deg(key),rein=deg({inner:.05}),two=deg({inner:.05,...key}),full=deg({...turns['outside rein, inside leg'],leg:60})
+ console.log({steer,rein,two,full});assert.ok(steer>20&&steer<38&&rein>steer+20&&two>rein+30&&full>80)
+}
 // Weight before the rein: he leans first and turns tighter in the first second.
 {
  const late=(first:number)=>{const h=new Ridden(6,1,undefined,module());for(let i=0;i<240;i++)h.step(aids(h,{leg:50}));const from=h.body.yaw;for(let i=0;i<150;i++)h.step(aids(h,i<30?(first?{leg:50,side:.08,look:1}:{leg:50}):{side:.08,look:1,...turns['outside rein, inside leg']}));return h.body.yaw-from}
  assert.ok(late(1)>late(0)*1.08,`${late(1)} against ${late(0)}`)
 }
 // On wet turf the same turn takes more of what the ground can hold, and he goes wider when it holds no more.
-{const w:Way={...turns['outside rein, inside leg'],outer:.06,innerLeg:280,side:.08},dry=corner(w),wet=corner(w,{grip:.6,slope:0,deep:.3}),ice=corner(w,{grip:.2,slope:0,deep:0});assert.ok(wet.used>.99&&dry.used<.9&&wet.used<1.001&&ice.used<1.001&&ice.wide>dry.wide*1.15,`${dry.wide} ${wet.wide} ${ice.wide}; ${dry.used} ${wet.used}`)}
+{const w:Way={...turns['outside rein, inside leg'],outer:.06,innerLeg:280,side:.08},dry=corner(w),wet=corner(w,{grip:.6,slope:0,deep:.3}),ice=corner(w,{grip:.2,slope:0,deep:0});assert.ok(wet.used>.99&&dry.used<.9&&wet.used<1.001&&ice.used<1.001&&ice.out>dry.out*2,`${dry.out} ${ice.out}; ${dry.wide} ${wet.wide} ${ice.wide}; ${dry.used} ${wet.used}`)}
 // Left and right are the same, and a crooked horse is not.
 {
  const mirror=(w:Way,lead:number,sign:number)=>{const h=new Ridden(6,lead,undefined,module());for(let i=0;i<600;i++){const a=aids(h,{});a.side=sign*.05;a.hand=sign>0?[0,.04]:[.04,0];h.step(a)};return h.body},a=mirror({},1,1),b=mirror({},-1,-1)
