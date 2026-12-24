@@ -13,6 +13,9 @@ export function on(names:string,run:Act){
   if(open){families.push([key,run]);families.sort((a,b)=>b[0].length-a[0].length)}else exact.set(key,run)
  }
 }
+// Whether anybody answers to it. A button for something that is not there yet
+// can offer something else.
+export const answers=(a:string)=>exact.has(a)||families.some(([key])=>a.startsWith(key))
 export function answer(a:string){
  const run=exact.get(a)??families.find(([key])=>a.startsWith(key))?.[1]
  run?.(parseInt(a.match(/\d+$/)?.[0]||'0'),a)

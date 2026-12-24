@@ -9,6 +9,7 @@ import type {Plant} from './groves'
 import {shadeReach} from './sun-shadow'
 import {village} from './village'
 import {theRock} from './rock'
+import {picture as layered} from './view/textures'
 import {landmarks,beachClub,type Mark} from './landmarks'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
@@ -17,23 +18,13 @@ type Loaded={data:Place,cover:HTMLImageElement,shade:HTMLImageElement}
 const places=new Map<string,Loaded>()
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined
 const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
-// Cut a sheet of sixteen squares into the layers of an array.
-function layers(img:HTMLImageElement){
- const n=img.naturalWidth/4,c=document.createElement('canvas');c.width=c.height=4*n
- const x=c.getContext('2d',{willReadFrequently:true})!,data=new Uint8Array(n*n*4*16);x.drawImage(img,0,0)
- for(let i=0;i<16;i++)data.set(x.getImageData(i%4*n,(i>>2)*n,n,n).data,i*n*n*4)
- const t=new T.DataArrayTexture(data,n,n,16);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping
- t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
- return t
-}
 // Walls and roofs, for the villages of the countryside.
-export async function loadWalls(){if(!sheets){const [a,b]=await Promise.all([picture('./places/walls.webp'),picture('./places/walls-n.webp')]);sheets??=[layers(a),layers(b)]}}
+let walling:Promise<void>|undefined
+export const loadWalls=()=>walling??=Promise.all(['places/walls','places/walls-n'].map(n=>layered(n,{layers:16,repeat:true}))).then(p=>{sheets=p as typeof sheets},e=>{walling=undefined;throw e})
 export async function loadPlace(name:string){
  if(places.has(name)||typeof Image==='undefined')return
  const base='./places/'+name
- const [data,cover,shade,walls]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),
-  sheets?undefined:Promise.all([picture('./places/walls.webp'),picture('./places/walls-n.webp')])])
- if(walls&&!sheets)sheets=[layers(walls[0]),layers(walls[1])]
+ const [data,cover,shade]=await Promise.all([fetch(base+'.json').then(r=>r.json() as Promise<Place>),picture(base+'.webp'),picture(base+'-shade.webp'),loadWalls()])
  // Two show grounds at a time are enough. The rest can be read again.
  while(places.size>1)places.delete(places.keys().next().value!)
  places.set(name,{data,cover,shade})

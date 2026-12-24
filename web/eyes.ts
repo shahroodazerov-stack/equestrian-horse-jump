@@ -18,20 +18,23 @@ function globe(fit:Eye){
  g.computeVertexNormals()
  return g
 }
-function wet(){
+function wet(fright:{value:number}){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.3,clearcoat:1,clearcoatRoughness:.025,ior:1.4,specularIntensity:.35})
  m.onBeforeCompile=shader=>{
+  shader.uniforms.fright=fright
   shader.vertexShader='varying vec3 eyeAt,eyeView;varying vec2 eyeUp;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    eyeAt=position;eyeView=transpose(mat3(modelMatrix))*(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);
    // A horse turns its eyes in their sockets as the head goes up and down, so
    // that the pupil stays level with the ground. Four fifths of the way here.
    eyeUp=(transpose(mat3(modelMatrix))*vec3(0.,1.,0.)).xy;eyeUp=normalize(mix(vec2(0.,1.),eyeUp/max(.2,length(eyeUp)),.8));`)
-  shader.fragmentShader=`varying vec3 eyeAt,eyeView;varying vec2 eyeUp;
+  shader.fragmentShader=`varying vec3 eyeAt,eyeView;varying vec2 eyeUp;uniform float fright;
    float eh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
    float en(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eh(i),eh(i+vec2(1,0)),f.x),mix(eh(i+vec2(0,1)),eh(i+vec2(1,1)),f.x),f.y);}
    `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec3 V0=normalize(eyeView);
    vec2 q=eyeAt.xy*1000.;                                  // millimetres on the front of the globe
+   // In fear the eye rolls ahead and down, and behind the iris a crescent of white comes up.
+   vec2 ball=q;q-=fright*vec2(5.2,-2.4);
    // Look through the cornea to the iris 3.4 mm behind it.
    vec3 bent=refract(-V0,normalize(eyeAt),1./1.34);
    vec2 iq=q+bent.xy/max(.25,-bent.z)*3.4*smoothstep(19.,10.,length(q));
@@ -40,6 +43,7 @@ function wet(){
    float fibre=en(vec2(ang*26.,iris*3.))*.5+en(vec2(ang*61.,iris*6.))*.3+en(vec2(ang*9.,iris*9.))*.35;
    // The white is brown near the iris. It shows, if at all, in the corners.
    vec3 sclera=mix(vec3(.020,.012,.009),mix(vec3(.030,.018,.013),vec3(.105,.070,.056),smoothstep(20.5,24.5,abs(q.x))),smoothstep(1.10,1.34,limb));
+   if(fright>.01){float vein=smoothstep(.60,.86,en(vec2(ang*13.+3.*en(q*.35),limb*2.6)))*.5;sclera=mix(sclera,mix(vec3(.47,.415,.375),vec3(.34,.115,.085),vein)*mix(.55,1.,smoothstep(1.12,1.45,limb)),smoothstep(1.03,1.16,limb)*smoothstep(0.,.35,fright)*.86);}
    vec3 tint=mix(vec3(.047,.0190,.0088),vec3(.024,.0100,.0056),smoothstep(.45,1.0,iris))*(.42+.95*fibre);
    // The cornea is a lens. It throws the light from above on the lower half of the iris.
    float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.46,1.42,well*smoothstep(1.02,.66,iris)+.20*well);
@@ -55,7 +59,7 @@ function wet(){
    vec3 tone=mix(sclera,tint,smoothstep(1.07,.96,limb));
    tone+=vec3(.0135,.0175,.0210)*exp(-pow((limb-.985)/.055,2.))*(.35+.65*smoothstep(-2.,10.,abs(q.y)));
    // Lids and lashes shade the top of the globe.
-   float lidShade=smoothstep(14.5,4.,q.y+.14*q.x)*smoothstep(-15.,-9.5,q.y);
+   q=ball;float lidShade=smoothstep(14.5,4.,q.y+.14*q.x)*smoothstep(-15.,-9.5,q.y);
    diffuseColor.rgb=tone*(.22+.78*lidShade);
   `).replace('#include <aomap_fragment>',`
    reflectedLight.indirectDiffuse*=.42+.78*lidShade;
@@ -69,7 +73,7 @@ function wet(){
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-4'
+ m.customProgramCacheKey=()=>'horse-eye-5'
  return m
 }
 // Where the edge of the upper lid runs, in millimetres from the middle of the globe:
@@ -111,7 +115,9 @@ function lashes(fit:Eye,side:number){
  return g
 }
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean){
- const glass=wet(),hair=single(0x3f322a),shape=globe(fit)
+ const fright={value:0},glass=wet(fright),hair=single(0x3f322a),shape=globe(fit)
+ // How much of the white shows comes from what the horse feels (reactions.ts).
+ const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
  return [-1,1].map(side=>{
   const ball=new T.Mesh(shape,glass),name=side<0?'LLid':'RLid'
   ball.position.set(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)
@@ -125,8 +131,8 @@ export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean){
    const lash=new T.Mesh(lashes(fit,side),hair);lash.matrixAutoUpdate=false;lash.castShadow=false
    const lid=skeleton.getBoneByName(name)!
    head.parent!.add(lash)
-   return {ball,rest,follow(){lash.matrix.copy(lid.matrix);lash.matrixWorldNeedsUpdate=true}}
+   return {ball,rest,follow(){feel();lash.matrix.copy(lid.matrix);lash.matrixWorldNeedsUpdate=true}}
   }
-  return {ball,rest,follow(){}}
+  return {ball,rest,follow:feel}
  })
 }

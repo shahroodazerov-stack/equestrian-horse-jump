@@ -1,0 +1,107 @@
+// What a horse does with its body when it turns, strikes off, comes back, stops and steps
+// backwards. The riding core moves the feet and the weight; a horse shows the change
+// before and after that, and without it the picture is a model that runs on a rail.
+//
+//  lean       weight that goes round a bend has to stand inside of its feet. The legs do
+//             most of it and the trunk less (balance() in equitation.ts has the trunk).
+//  glance     he looks into the bend before he turns, and at the next fence before the
+//             rider has him straight in front of it.
+//  strike-off the hind foot that begins the canter has to carry the whole horse for a
+//             moment: the croup goes down, withers and neck come up.
+//  coming back the hind legs come under, the back rounds, the neck comes up and shorter.
+//             A halt out of the canter sits deepest just before the last step.
+//  backwards  croup low, back round, nose in, one diagonal after the other.
+//  change     of lead: a higher moment in the air, the hips go over to the new side.
+//
+// Next to nothing is remembered. The canter begins at 4.32 m/s whenever it does, so the speed
+// says how long ago that was, and what the rider asked for in the last second stands in the
+// controls that every ride keeps. Only how long he has stood nobody tells: life.ts keeps the
+// last tick at which he still went, and after a jump in time he simply stands. By eye, from photographs. For the lean see docs/gaits.md.
+import {clip} from '../mesh'
+import type {Mood} from './reactions'
+
+// For pictures of before and after: true takes everything of this file away again.
+export const study={off:false}
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
+const bump=(t:number,a:number,b:number,c:number)=>t<=0?0:smooth(t/a)*(1-smooth((t-a-b)/c))
+
+// The line from the feet to the weight, in radians to the inside, by a formula of physics:
+// atan(v²/(g r)), of which horses have been seen to use about three quarters. half is what
+// the trunk does already by turning over; this is what the legs still owe.
+const HIP=1.24
+export function legLean(speed:number,turn:number,trunk:number,ground:number){
+ if(study.off)return {side:0,down:0}
+ const want=.74*Math.atan(speed*turn/9.81)*ground*ramp(speed,1.2,4.6),have=(HIP-.52)*Math.sin(trunk)
+ const side=HIP*Math.sin(want)-have,in_=Math.sign(side)===Math.sign(want)?Math.tanh(Math.abs(side)/.30)*.30*Math.sign(side):0
+ // The hip goes round the hoof, so the leg keeps its length.
+ return {side:in_,down:HIP-Math.sqrt(HIP*HIP-in_*in_)}
+}
+// The most that each gait does when it is asked for. Faster than this and he is being held back.
+const own=[0,1.58,3.48,7.4,9.9]
+// How hard he is being held back, 0 to 1. goal is the gait he has been asked for (s[5]).
+export const heldBack=(v:number,goal:number)=>smooth((v-own[Math.min(4,Math.max(0,Math.round(goal)))])/1.6)
+type Steps=readonly {tick:number,input:readonly number[]}[]
+// What the rider's hand asked for on the average of the last quarter of a second, how long
+// ago he asked for another gait, and for how much of the last half second he had him go
+// backwards (undefined where nobody kept the controls).
+export function askedFor(steps:Steps|undefined,tick:number,bend:number){
+ if(!steps?.length)return {steer:bend,since:9,back:undefined}
+ let i=steps.length-1;while(i>0&&steps[i].tick>tick)i--
+ let steer=0,since=9,back=0,end=tick
+ for(let k=i;k>=0;k--){
+  const {tick:from,input}=steps[k],a=clip((tick-end)/30),b=k?clip((tick-from)/30):1
+  // Newer counts more: a triangle that is nought a quarter of a second ago.
+  steer+=input[0]*((1-(1-b)**2)-(1-(1-a)**2))
+  if(input[5]&64)back+=clip((tick-from)/60)-clip((tick-end)/60)
+  end=from
+  if(since===9&&input[5]&7)since=Math.max(0,(tick-from)/120)
+  if(tick-from>300)break
+ }
+ return {steer,since,back}
+}
+export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number}
+// stood is how many seconds he has stood since he last went.
+export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9}:Seen={}){
+ if(study.off)return
+ const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=smooth(since/.32)*smooth((stopped-1)/.8)
+ // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
+ if(goal>=3&&v>2.6&&v<6){
+  const up=w*ramp(v,3.75,4.45)*(1-ramp(v,4.75,5.85))
+  m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
+ }
+ // And from a halt into the walk he leans into it.
+ if(goal>=1&&v<1.5&&gait<=1&&v>0){const off=w*bump(v,.5,.15,.8);m.neck-=.09*off;m.head+=.04*off;m.pitch-=.012*off}
+ // Down again. held is nought once he goes the pace that is asked for.
+ const above=v-own[goal]
+ if(goal===0||above>.05){
+  // He does not spring up again as the last hoof stops: he sits, and then he lets go.
+  const held=w*asked*heldBack(v,goal),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
+  m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
+  m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
+ }
+ // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup
+ // stays down for all of it and gives a little with every pair that comes off the ground.
+ if(gait===0){
+  let lift=0;for(let i=0;i<4;i++)lift=Math.max(lift,s[49+4*i])
+  const back=w*(hold===undefined?(s[10]>.5?smooth(lift/.012):0):smooth(hold)*(1-smooth(v/.4)))*(.8+.2*smooth(lift/.08))
+  if(back){m.tuck+=.19*back;m.sink+=.056*back;m.pitch+=.030*back;m.neck-=.05*back;m.head-=.19*back;m.arch+=.008*back;m.jaw+=.12*back;m.ears[0]-=.45*back;m.ears[1]-=.45*back}
+ }
+ // A change of lead happens in the air, so that is higher once, and the hips change sides.
+ if(changed<.6&&gait>=3){
+  const leap=w*bump(changed,.09,.03,.26),hips=w*(s[8]||1)*bump(changed,.12,.06,.36)
+  m.up+=.030*leap;m.neck+=.055*leap;m.tuck+=.06*leap;m.pitch+=.012*leap;m.step+=.35*leap
+  m.yaw+=.045*hips;m.roll+=.035*hips;m.swing-=.022*hips;m.swish-=.55*hips;m.flag+=.25*leap
+ }
+ // The head goes to the inside before the body does. s[14] is how far the turn has come.
+ // In the bend it stays there, so that from the saddle his inside eye can be seen.
+ let eye=(.17*Math.tanh(1.3*(steer-s[14]))+.14*Math.tanh(1.9*s[14]))*smooth(v/1.2)
+ // The next fence draws his eyes from 25 m on, once it is not behind him.
+ if(next&&gait>=3){
+  const x=next.p[0]-s[1],z=next.p[1]-s[2],far=Math.hypot(x,z);let to=Math.atan2(x,z)-s[3];to-=2*Math.PI*Math.round(to/(2*Math.PI))
+  // Nobody looks over his shoulder, and what is straight ahead needs no turn of the head.
+  eye+=.26*Math.tanh(1.1*to)*(1-ramp(Math.abs(to),1.15,1.9))*ramp(far,3,8)*(1-ramp(far,17,27))
+ }
+ // Turns of the neck count to the left.
+ m.bend-=w*.62*eye;m.face-=w*.75*eye;m.tilt+=w*.18*eye
+}

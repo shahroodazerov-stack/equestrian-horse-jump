@@ -1,16 +1,22 @@
 import type {Hit} from '../impacts'
 import {hoofTake} from '../impacts'
-import type {Takes} from './takes'
+import {mix,type Takes} from './takes'
 import type {Answer} from './answers'
 // What a hit sounds like in recorded takes. `level` is the loudness in dB that a
 // hit of level 1 has in the mix, whatever the take was recorded at. Hooves stay
 // where the computed ones were. The rail stands well above them: a knock is
 // 5 to 12 dB over a galloping hoof, a rub 3 to 6.
 export type Layer={group:string,take:number,level:number,rate:number,after:number,cut?:number,pan?:number}
+// A number from 0 to 1 that belongs to a moment, for what varies on its own.
+const near=(at:number)=>(mix(at*3+11)>>>8)%1024/1023
 const ratio=(v:number)=>20*Math.log10(Math.max(.001,v))
 export function layers(h:Hit,takes:Takes):Layer[]{
  const at=h.tick*8+(h.limb&3)+(h.back?4:0),{kind,rate}=h,f=h.force??.5
  if(kind==='wood'){
+  // A hoof that meets a rail on its way down, and one that hits hard and is lucky.
+  if(h.how==='tap')return [{group:'knock',take:takes.pick('knock',at,5),level:-15,rate,after:0,cut:1900}]
+  if(h.how==='rap')return [{group:'knock',take:takes.pick('knock',at,5,Math.round(8*f)),level:-9.5+2*f,rate:rate*1.04,after:0,cut:2600+5000*f},
+   {group:'rattle',take:takes.pick('rattle',at,12),level:-5.5,rate,after:.02}]
   // The heavier the blow, the deeper into the group and the more of its edge.
   if(h.down)return [{group:'knock',take:takes.pick('knock',at,5,Math.round(11*f)),level:-8+3.5*f,rate,after:0,cut:2600+9000*f}]
   // A rubbed pole stays in its cups and rocks there until it has settled.
@@ -29,6 +35,41 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   }
   if(h.last)list.push({group:soft?'rollsand':'rollgrass',take:takes.pick(soft?'rollsand':'rollgrass',at,6),level:n?-9:-20,rate,after:.07})
   return list
+ }
+ if(kind==='breath'){
+  if(h.how==='huff')return [{group:'huff',take:takes.pick('huff',at,8),level:-4,rate:.95+.12*near(at),after:0}]
+  if(h.how==='snort')return [{group:'snort',take:takes.pick('snort',at,6),level:-4,rate,after:0}]
+  if(h.how==='grunt')return [{group:'grunt',take:takes.pick('grunt',at,6),level:-4,rate:.94+.12*near(at),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9,after:.07,cut:3e3}]
+  // Hard work opens the nostrils: brighter and longer. An easy canter is a soft huff.
+  const work=h.work??.5
+  return [{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:1900+5200*work}]
+ }
+ if(kind==='leather'){
+  if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]
+  // How far it has swung decides how hard it comes back.
+  if(h.how==='swing')return [{group:'swing',take:takes.pick('swing',at,12),level:-4,rate:.9+.2*near(at+1),after:0}]
+  const list:Layer[]=[{group:'creak',take:takes.pick('creak',at,14),level:-3-7*near(at),rate:rate*(.92+.16*near(at+3)),after:.01,cut:h.landed?undefined:3600}]
+  if(h.landed)list.push({group:'iron',take:takes.pick('iron',at,6),level:-5-5*near(at+1),rate:.94+.12*near(at+2),after:.045})
+  return list
+ }
+ // Every ring lies differently each time, and on some strides hardly speaks.
+ if(kind==='buckle')return [{group:'ring',take:takes.pick('ring',at,14),level:10-12*near(at)**2,rate:.9+.2*near(at+4),after:.012}]
+ if(kind==='scuff'&&h.how){
+  const sand=h.on==='sand',thud=(level:number,rate:number,cut:number,after=0):Layer=>({group:'thud',take:takes.pick('thud',at,10),level,rate:rate*(.96+.08*near(at)),after,cut})
+  // The ground that goes with it.
+  const torn=(level:number,after:number):Layer=>({group:sand?'drag':'brush',take:takes.pick(sand?'drag':'brush',at^4,14),level,rate:.9+.1*near(at+2),after,cut:4200})
+  if(h.how==='scrape')return [{group:sand?'scrapesand':'scrape',take:takes.pick('scrape',at,8),level:-5,rate:.95+.1*near(at),after:0}]
+  if(h.how==='skid')return [{group:sand?'skidsand':'skid',take:takes.pick('skid',at,6),level:-5,rate:.95+.1*near(at),after:0}]
+  if(h.how==='body')return [{group:sand?'fallensand':'fallen',take:takes.pick('fallen',at,5),level:-4,rate:.96+.06*near(at),after:h.late??0}]
+  // The knee gives, and the ground takes what the leg did not.
+  if(h.how==='stagger')return [thud(-7,.96,2400),torn(-13,.03)]
+  // Both hind feet drive into the ground, or all of him comes down on it. Deep and
+  // without an edge.
+  return h.how==='push'?[thud(-8,1.04,1100),torn(-19,.05)]:[thud(-7,.9,800),torn(-20,.03)]
+ }
+ if(kind==='scuff'){
+  const turf=h.turf||(h.grassMix??0)>.5
+  return [{group:turf?'brush':'drag',take:takes.pick(turf?'brush':'drag',at,14),level:turf?-3:-5,rate:rate*(.95+.17*near(at)),after:0,cut:h.light?3400:5200}]
  }
  const foot=kind==='grass'||kind==='earth'||kind==='sand'||kind==='water'
  if(!foot)return []
@@ -53,8 +94,17 @@ export function layers(h:Hit,takes:Takes):Layer[]{
 // The stand answers from both sides, with different people on each. The bigger
 // it is the more takes, and behind a big one the mass of a stadium.
 export function chorus(x:Answer,takes:Takes):Layer[]{
+ // Hands and voices of their own length, see burst() in ovation.ts.
+ if(x.kind==='cheer')return []
  const at=x.tick*8,groan=x.kind==='groan',r=(k:number)=>(Math.imul(x.tick+k*37,2654435761)>>>0)%1000/1000
  const level=-22+18*Math.log10(x.size)+(groan?ratio(.4+.6*x.force):-3+ratio(.55+.45*x.force))-(x.again?7:0),cut=5400-1500*x.size
+ // An ooh comes from behind the whole ring at once, low, under everything else.
+ if(x.kind==='ooh'){
+  const o=takes.pick('ooh',at,8),soft=-33+16*Math.log10(x.size)+ratio(.5+.5*x.force)
+  return [{group:'ooh',take:o,level:soft,rate:.95+.1*r(1),after:0,cut,pan:-.45},{group:'ooh',take:(o+3)%8,level:soft-1.5,rate:.92+.1*r(2),after:.05+.09*r(3),cut,pan:.5}]
+ }
+ // Only those who sit nearest have seen it. They are near, however big the stand.
+ if(x.few)return [{group:'gasp',take:takes.pick('gasp',at,10),level:-29+6*x.force,rate:.98+.08*r(1),after:0,cut,pan:.4*x.few}]
  // Never the same people on two sides of the ring.
  const first=takes.pick(x.kind,at,10)
  const one=(k:number,pan:number,less:number,after:number):Layer=>({group:x.kind,take:(first+3*k)%10,level:level-less,rate:.96+.08*r(k),after,cut,pan})

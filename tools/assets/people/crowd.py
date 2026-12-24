@@ -157,7 +157,7 @@ class Person:
             y = v[np.unique(f), 1]; fold = 0. if alpha or y.max() - y.min() < .25 or 'shoes' in name or 'hair' in self.closet.folder(name) else .006
         self.piece(v, f, a['vt'], ft, a['W'], t, mask, alpha=alpha, fold=fold, quilt=quilt)
 
-    def sewn(self, shape, colour, mask=0., loose=.03, fold=.006, quilt=0.):
+    def sewn(self, shape, colour, mask=0., loose=.03, fold=.006, quilt=0., cut=.55):
         """A long robe with sleeves, or a padded vest, cut from the suit and skirt that come with the base figure."""
         lib = self.lib; W = lib.W; v = self.h.v.copy(); own = W.argmax(1); names = np.array(lib.bones); part = names[own]
         pick = lambda g: lib.faces[lib.group == g]
@@ -165,7 +165,7 @@ class Person:
         head = np.isin(part, ('neck_01', 'head')); suit = pick('helper-tights'); y = v[:, 1]
         suit = suit[(y[suit].min(1) > -.03) & ~hand[suit].all(1) & ~(head[suit].all(1) & (y[suit].min(1) > self.rest['neck_01'][1] + .045))]
         if shape == 'vest':                                # to the hip, off at the shoulder seam, with a collar
-            x = np.array([b.startswith(('upperarm', 'lowerarm')) for b in lib.bones]); sleeve = W[:, x].sum(1); suit = suit[(sleeve[suit].mean(1) < .55) & (y[suit].min(1) > -.045)]
+            x = np.array([b.startswith(('upperarm', 'lowerarm')) for b in lib.bones]); sleeve = W[:, x].sum(1); suit = suit[(sleeve[suit].mean(1) < cut) & (y[suit].min(1) > -.045)]
         f = suit if shape == 'vest' else np.concatenate([suit, pick('helper-skirt')]); tri = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); n = normals(v, tri)
         # Sleeves widen to the wrist. The cloth hangs over chest and back and does not follow them.
         out = np.full(len(v), loose); a = arm & (W.max(1) > .3)
@@ -208,7 +208,7 @@ class Person:
         M = self.matrices(R); at = lambda b, p: (M[b] @ np.append(p, 1))[:3]
         eye = at('head', (self.J('l-eye') + self.J('r-eye')) / 2); T = R['spine_03']; self.eye = eye; self.gaze = R['head']
         # Where the head may be parted from the shoulders, unless a hand or a veil is in the way.
-        high = {'phone', 'raise', 'tele', 'lens', 'head', 'mouth', 'clapup', 'shade', 'over'} & set((arms,) if isinstance(arms, str) else arms) or any(w['name'] == 'elvs_charity_veil1' for w in self.spec['wear'])
+        high = {'phone', 'glass', 'raise', 'tele', 'lens', 'head', 'mouth', 'clapup', 'shade', 'over'} & set((arms,) if isinstance(arms, str) else arms) or any(w['name'] == 'elvs_charity_veil1' for w in self.spec['wear'])
         global NECK; NECK = None if high else (1.3 * at('neck_01', rest['neck_01']) - .3 * at('head', rest['head']), twist + yaw)
         for s, k in SIDES:
             a, b, c = (rest[n + '_' + s] for n in ('thigh', 'calf', 'foot'))
@@ -221,7 +221,7 @@ class Person:
             elif legs == 'stand':
                 q = axis(np.array([1., 0, 0]), k * (.075 + j(.03))) @ axis(z, j(.05)); R['thigh_' + s] = q; R['calf_' + s] = axis(np.array([1., 0, 0]), k * .05); toe = rest['ball_' + s] - c; R['foot_' + s] = R['ball_' + s] = axis(y, np.arctan2(toe[2], toe[0]) - k * (.20 + j(.12)))
             sh = at('clavicle_' + s, rest['upperarm_' + s]); a, b, c = rest['upperarm_' + s], rest['lowerarm_' + s], rest['hand_' + s]
-            la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); S = sh[1]; pole = np.array([-.25, S - .45, k * .42]); curl = 25; K = k
+            la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); S = sh[1]; pole = np.array([-.25, S - .45, k * getattr(self, 'elbows', .42)]); curl = 25; K = k
             kind = arms[0 if k < 0 else 1] if isinstance(arms, (tuple, list)) else arms
             if kind == 'lap':
                 w = np.array([.29 + j(.05), .125, k * (.13 + j(.03))]); F, O = np.array([1, -.18, -k * .35]), np.array([0, .15, -k])
@@ -232,6 +232,8 @@ class Person:
                 w = np.array([.29, S - .20, k * g]); F, O = np.array([.75, .75, -k * .12 + k * (g - .03) * 3]), np.array([-.6, .7, 0]); curl = 10
             elif kind == 'phone':
                 w = np.array([eye[0] + .235, eye[1] - .075, k * .072]); F, O = np.array([.25, 1, -k * .15]), np.array([-1, .2, 0]); curl = 40
+            elif kind == 'glass':                             # field glasses, thumbs at the cheeks
+                w = eye + np.array([.105, -.075, k * .078]); F, O = np.array([.30, .85, -k * .42]), np.array([-.75, .45, k * .3]); pole = np.array([.30, S - .60, k * .40]); curl = 48
             elif kind == 'lens':
                 w = np.array([eye[0] + (.16 if k < 0 else .10), eye[1] - (.055 if k < 0 else .03), k * .055]); F, O = np.array([.7, .5, -k * .35]), np.array([-.4, 1, 0]); curl = 55
             elif kind == 'tele':

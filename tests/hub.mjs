@@ -169,7 +169,8 @@ try{
  await review.click({force:true})
  await page.waitForSelector('#seek')
  await page.keyboard.press('Space')
- assert.equal(await page.locator('#speedplay').inputValue(),'0.5')
+ // The fence is shown at a pace of its own, and the list calls it Slow motion.
+ assert.equal(await page.locator('#speedplay').inputValue(),'0')
  await click('hud');await capture('hud-on');await click('hud');await capture('hud-off')
  console.log('First refusal and slow-motion coaching verified')
  await click('back');await click('home')

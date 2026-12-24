@@ -108,3 +108,7 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 - New points may be added. None is renamed or removed.
 - Joint centres belong to the body. They will differ for the pony. Read them through `landmarks()` in `web/anatomy.ts`.
 - A change to the weights of the skin is announced in the horse department's thread before it is made.
+
+**The mouth opens.** `mouth()` in `web/horse/mouth.ts` changes the shared body once, when the first horse is made: ahead of the corner (x > 1.304) every point of the lips goes wholly with Poll or with Jaw, and the triangles between the two lips are left out. Behind them lie palate, gums, teeth and tongue, skinned to the same two joints, so `jaw` in `flesh()` may open as far as a yawn. The light body for Performance keeps closed lips.
+
+**Loose hair hangs from the skin.** `web/horse/mane-strands.ts` takes roots, rest shape and joints from the body of this horse and needs only `bone.matrix`, the clock and the speed. If a joint of the neck gets another name or a parent, nothing changes there. If joints stop resting at identity, it breaks together with `pointAt`.

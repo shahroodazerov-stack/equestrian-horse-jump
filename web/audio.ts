@@ -9,9 +9,16 @@ import {Impacts,RideClock,Hit} from './impacts'
 import {voice,rate} from './voices'
 import type {Settings} from './controls'
 import {Packs} from './sound/pack'
-import {Takes} from './sound/takes'
+import {Takes,mix} from './sound/takes'
 import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
+import {Bed} from './sound/bed'
+import {Sounding,awake} from './sound/sounding'
+import {ovation,burst,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {touches,rest,other,type Touch} from './sound/touch'
+import {placeOf,sitsUp} from './sound/place'
+import {St} from '../content/ride-events'
+export type {Farewell}
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
 import {measure} from './score'
 // While stride.wav is loading (or unavailable), match the level and
@@ -49,7 +56,10 @@ function fallback(h:Hit){
 }
 // How much the ring is raised before the compressor. The clicks of the menu and
 // the calls to the rider get half of it.
-const lifted=3
+const lifted=3.5
+// The last thing before the loudspeaker. Below .7 nothing changes. Above it the
+// tips of a falling pole are rounded, so that none ever reaches the edge.
+const rounding=Float32Array.from({length:4097},(_,i)=>{const x=i/2048-1,a=Math.abs(x);return a<.7?x:Math.sign(x)*(.7+.23*Math.tanh((a-.7)/.23))})
 // The rider's own sounds and those of the ground have a slider each. The stand
 // has its own bus and is not in `ground`, however loud the rail was.
 export const busOf=(kind:Hit['kind']):Bus=>kind==='breath'||kind==='leather'||kind==='buckle'?'horse':'ground'
@@ -72,37 +82,43 @@ export class ArenaAudio{
  heard?:(h:Heard)=>void
  private location?:Recordings
  private land?:LandSound
- private active=new Set<AudioScheduledSourceNode>()
+ private active?:Sounding
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
  private compressor?:DynamicsCompressorNode
+ private edge?:WaveShaperNode
  private send?:GainNode
  private stand?:GainNode
+ private bed?:Bed
+ private ovation?:Ovation
+ // What the stand clapped at in the middle of the round.
+ private cheers:Ovation[]=[]
+ // The rider fell. Nobody claps after that.
+ private fallen=false
+ // The course of the last ride, and what its end was given so far.
+ private course?:Course
+ private parting?:{at:number,seed:number,o:Farewell}
  private clock=new RideClock()
  private room?:Course
  private detach?:()=>void
  private closeRoom(){this.detach?.();this.detach=undefined;this.room=undefined}
  private correction=0
- private track(source:AudioScheduledSourceNode){
-  this.active.add(source)
-  source.onended=()=>{this.active.delete(source);source.disconnect()}
- }
  // Keep the wind bed alive. Stop scheduled one-shots, including notes that
  // have not yet started. Never re-use the audio epoch across a seek.
- endRide(){this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
+ // The stand goes on: the applause plays to its end, and the room it rings in stays.
+ endRide(){if(!this.applauding)this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
-  this.location?.clear();this.land?.clear()
+  this.location?.clear();this.land?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
-  for(const node of this.active)try{node.stop()}catch{}
-  this.active.clear()
+  this.active?.end(0)
   if(this.a){this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.017);this.send?.gain.setTargetAtTime(0,this.a.currentTime,.01)}
  }
  // The mix as it leaves the game, for a clip of a replay.
  private out?:MediaStreamAudioDestinationNode
  tap(){
-  if(!this.a||!this.compressor)return
-  if(!this.out){this.out=this.a.createMediaStreamDestination();this.compressor.connect(this.out)}
+  if(!this.a||!this.edge)return
+  if(!this.out){this.out=this.a.createMediaStreamDestination();this.edge.connect(this.out)}
   return this.out.stream
  }
  async unlock(){
@@ -115,7 +131,8 @@ export class ArenaAudio{
  // is for the second: it holds once every recording is there or has failed.
  build(a:AudioContext){
   this.a=a
-  const out=this.compressor=a.createDynamicsCompressor();out.connect(a.destination)
+  const out=this.compressor=a.createDynamicsCompressor(),edge=this.edge=a.createWaveShaper()
+  edge.curve=rounding;out.connect(edge).connect(a.destination)
   out.threshold.value=-8;out.knee.value=8;out.ratio.value=5;out.attack.value=.003;out.release.value=.22
   this.fx=a.createGain();this.music=a.createGain();this.amb=a.createGain()
   this.fx.gain.value=0;this.music.gain.value=0
@@ -135,6 +152,7 @@ export class ArenaAudio{
   // The stand is part of the room. A little of it comes back from the walls.
   this.stand=a.createGain();this.stand.connect(this.channels.space)
   const back=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(send)
+  this.active=new Sounding(a);this.bed=new Bed(a,this.stand,this.packs);this.ovation=new Ovation(a,this.stand,this.packs)
   let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
   let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
@@ -178,7 +196,7 @@ export class ArenaAudio{
   let out:AudioNode=src.connect(env)
   if(h.cut){const dull=a.createBiquadFilter();dull.type='lowpass';dull.frequency.value=h.cut;dull.Q.value=-3;out=out.connect(dull)}
   out.connect(pan).connect(dest)
-  this.track(src);src.start(at)
+  this.active?.keep(src,env,pan);src.start(at)
  }
  private part(h:Struck,l:Layer):Part[]{
   const take=this.packs.take(l.group,l.take)
@@ -207,9 +225,16 @@ export class ArenaAudio{
  respond(list:Answer[],when:()=>number[]){
   const all=list.map(x=>chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l))),times=when()
   all.forEach((parts,i)=>this.sound(this.a!,parts,times[i],this.stand!,'space'))
+  for(const [i,x] of list.entries())if(x.kind==='cheer'&&this.course){
+   const o=new Ovation(this.a!,this.stand!,this.packs)
+   o.play(x.force?burst(x.force===1,placeOf(this.course),mix(x.tick)):relief(placeOf(this.course),mix(x.tick)),times[i],(c,at)=>this.told(c,at))
+   this.cheers=[...this.cheers.slice(-3),o]
+  }
  }
+ private told(x:{group:string,take:number,db:number,pan:number,rate:number},at:number){this.heard?.({at,sound:x.group+' '+x.take,bus:'space',db:x.db,pan:x.pan,rate:x.rate})}
  // The echo of this place.
  enter(c:Course){
+  this.course=c
   if(this.room===c)return
   this.closeRoom()
   this.room=c
@@ -234,7 +259,21 @@ export class ArenaAudio{
   env.gain.exponentialRampToValueAtTime(.0001,t+dur)
   let stereo=a.createStereoPanner();stereo.pan.value=pan
   source.connect(filter).connect(env).connect(stereo).connect(music?this.music!:this.channels[bus])
-  this.track(source);source.start(t);source.stop(t+dur+.01)
+  this.active?.keep(source,filter,env,stereo);source.start(t);source.stop(t+dur+.01)
+ }
+ // One sound of the menus, now. It is not stopped by a change of the page: it is
+ // the sound of that change.
+ private touched=new Map<Touch,{take:number,at:number}>()
+ touch(kind:Touch){
+  const a=this.a,count=this.packs.count(kind),was=this.touched.get(kind)
+  if(!a||a.state!=='running'||!count||was&&a.currentTime-was.at<rest)return
+  const n=other(was?.take??-1,count,Math.random()),take=this.packs.take(kind,n)
+  if(!take)return
+  this.touched.set(kind,{take:n,at:a.currentTime})
+  const src=a.createBufferSource(),env=a.createGain()
+  src.buffer=take.buffer;env.gain.value=10**((touches[kind]-take.loud)/20)
+  src.connect(env).connect(this.channels.cue);src.onended=()=>{src.disconnect();env.disconnect()}
+  src.start();this.heard?.({at:a.currentTime,sound:kind+' '+n,bus:'cue',db:touches[kind],pan:0,rate:1})
  }
  play(e:RideEvent,c:Course,s:Float32Array,horse=0){
   if(!this.a||this.a.state!=='running')return
@@ -243,7 +282,7 @@ export class ArenaAudio{
  }
  // The bell and what follows it, at this moment.
  signal(e:RideEvent,c:Course,s:Float32Array){
-  if(e.type===2)this.takes.start(e.tick)
+  if(e.type===2){this.takes.start(e.tick);this.fallen=false}
   if(e.type===2||e.type===9){
    const a=this.a!,key='bell'+e.type
    let buffer=this.samples.get(key)
@@ -256,22 +295,54 @@ export class ArenaAudio{
    const source=a.createBufferSource()
    source.buffer=buffer
    source.connect(this.channels.bell)
-   this.track(source);source.start()
+   this.active?.keep(source);source.start()
   }
-  if(e.type===7)this.note(430,.165,.48,0,true,0,false,'horse')
-  // An arrival event is not an extra hoof. Only the actual feet sound.
-  if(e.type===9){
-   const clap=this.location?.finish(c.mode===2?.62:s[27]===0?1:.66)
-   if(clap){this.track(clap);return}
-  }
-  // Keep the continuous stand ambience through ordinary landings.
-  // Save the applause fallback for a finish with no recording.
-  if(e.type===9&&c.mode!==2){
-   for(let i=0;i<80;i++)this.note(1900+Math.random()*1600,.028,.118,.3+Math.random()*1.9,true,Math.random()*2-1,false,'space')
+  // The stand judges what it has seen. The game may know more and say it in farewell().
+  if(e.type===9||e.type===11||e.type===17){
+   this.course=c
+   // A rider or a horse on the ground: the hush stays, and they wait.
+   if(e.type!==9&&(s[29]===8||s[29]===5||s[St.Down]>0)){
+    // Unless he has sat up again, and they are clapping for that.
+    const up=s[St.Down]>=sitsUp;this.fallen=true;if(!up)for(const x of this.cheers.splice(0))x.stop(.4)
+    this.bed?.coast(14,up?.45:0);return
+   }
+   const o={clean:e.type===9&&!s[27],faults:s[27],out:e.type!==9}
+   if(this.packs.count('clap'))this.applaud(o,mix(e.tick))
+   // Without the recordings a finish still has its hands.
+   else if(e.type===9&&c.mode!==2)this.patter(80,1600)
   }
  }
+ private patter(count:number,wide:number){for(let i=0;i<count;i++)this.note(1900+Math.random()*wide,.03,.13,.3+Math.random()*1.9,true,Math.random()*2-1,false,'space')}
+ private get applauding(){return !!this.a&&!!this.ovation&&this.ovation.ends>this.a.currentTime}
+ // Applause for the end of a ride. It is put on the clock of the sound card at once
+ // and needs no simulation any more. `seed` belongs to the ride: the same finish
+ // gets the same applause.
+ private applaud(o:Farewell,seed:number){
+  const a=this.a,c=this.course
+  if(!a||!awake(a)||!this.ovation||!c||this.fallen||!this.packs.count('clap'))return
+  // Said a moment later with more in it: only what is new is added.
+  const p=this.parting,same=p&&this.applauding&&a.currentTime-p.at<4&&verdict(p.o)===verdict(o)
+  const now=same?p:this.parting={at:a.currentTime,seed,o}
+  now.o=o
+  this.ovation.play(ovation(o,placeOf(c),now.seed),now.at,(x,at)=>this.told(x,at))
+  if(same)return
+  this.bed?.coast(this.ovation.ends-a.currentTime+16)
+  // The horse stretches his neck and blows, twice or three times.
+  if(c.mode!==1)for(const [i,after] of [1.5,3.7,6.3].entries()){
+   const take=this.packs.take('blow',(seed+i*5)%6)
+   if(take)this.sound(a,[{h:{level:10**((-33-2.5*i-take.loud)/20),rate:.95+.1*((seed>>>i)%8)/8,pan:0},buffer:take.buffer,after:0,name:'blow '+(seed+i*5)%6,db:-33-2.5*i}],a.currentTime+after+.4*((seed>>>i+3)%8)/8,this.channels.horse,'horse')
+  }
+ }
+ // The end of a ride, for whoever shows it. Call it once when the result is known:
+ // it plays for 6 to 9 seconds with the simulation at rest, through any change of
+ // page that does not call clear(). The finish itself has already started what it
+ // can know, so a call within four seconds only adds the lead and the home rider.
+ farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
+ // And softly off again, in `seconds`.
+ dismiss(seconds=1.2){this.ovation?.stop(seconds);for(const o of this.cheers.splice(0))o.stop(seconds);this.parting=undefined}
  closing(place:number){
-  for(let i=0;i<64;i++)this.note(1900+Math.random()*1350,.035,.14,.2+Math.random()*2.1,true,Math.random()*2-1,false,'space')
+  if(this.packs.count('clap')&&this.course)this.farewell({clean:place<=3,faults:place<=3?0:4,lead:place===1})
+  else this.patter(64,1350)
   const theme=place<=3?[293.66,440,493.88,587.33]:[293.66,392,369.99,293.66]
   theme.forEach((note,i)=>this.note(note,.052,1.9,.18+i*.38,false,.13,true))
  }
@@ -282,7 +353,10 @@ export class ArenaAudio{
  loop(home:boolean,s:Float32Array|undefined,freestyle=false,course?:Course){
   let a=this.a;if(!a)return
   const now=a.currentTime
-  let background=home?.021:course?.mode===1?.016:course?.night?.052:.041
+  // Real people make a place. With them there the wind only fills the gaps, and a
+  // hush can be heard as one.
+  const crowd=this.packs.count('open')>0
+  let background=home?.021:course?.mode===1?.016:(course?.night?.052:.041)*(crowd?.2:1)
   let proximity=0
   if(s&&course?.mode===2){
    let pan=0
@@ -301,7 +375,13 @@ export class ArenaAudio{
     this.note(1450+Math.random()*680,.029*proximity,.78,0,true,pan,false,'space')
    }
   }
-  if(!home&&course&&s)this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1)
+  if(!home&&course&&s){
+   this.course=course
+   this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1,crowd?.3:1)
+   // Across country people stand at the fences. Between them there is nobody.
+   if(course.mode!==2||proximity>.02)this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
+   else this.bed?.clear(.3)
+  }
   if(!home&&course?.land&&s)this.land?.ride(s,course)
   this.amb!.gain.setTargetAtTime(background,now,.28)
   if(freestyle&&s){

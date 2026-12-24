@@ -3,6 +3,7 @@ import * as T from 'three'
 import {Course} from '../../content/courses'
 import {photographed} from '../daylit'
 import {horizon} from '../land'
+import {spotFor} from '../light/places'
 import {canvasTexture,group} from '../mesh'
 import {atmosphere} from '../weather'
 import {illumination} from './illumination'
@@ -12,7 +13,7 @@ export function heaven(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnT
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
  const surveyed=!!photo&&horizon(sky,c,photo.plate,photo.rig,light.sun,performanceMode)
- sc.userData.dusk=c.circuit?.hour==='evening'
+ sc.userData.dusk=c.circuit?.hour==='evening'||!!spotFor(c)?.lamps
  atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed&&!c.land)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.

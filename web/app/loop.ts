@@ -1,7 +1,8 @@
 import {tr} from '../../content/text'
-import {camAt} from '../director'
 import {saluteAt} from '../grip'
 import {firstView} from '../present'
+import {entered,entrance,welcome} from '../show/entrance'
+import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
 import {budget} from './apply'
 import {input} from './input'
@@ -42,7 +43,7 @@ export function loop(now:number){
    }
    // Preserve buffered aids, ignore all wall time spent preparing the view.
    app.lastDisplay=app.tickTime=performance.now();app.carry=0
-   if(app.opening&&live)app.openUntil=now+3600
+   if(app.opening&&live)app.openUntil=now+welcome()
    startPulse()
   }
   if(app.startWait){budget.skip();motion.reset();app.tickTime=performance.now();app.carry=0}
@@ -72,10 +73,12 @@ export function loop(now:number){
    const guide=live&&app.hud&&(app.lessonAt>=0&&app.cam!==5||app.cfg.cues&&app.cfg.help===0&&app.run.follow)&&(app.course.mode===0||app.course.mode===3)
    app.view.land.guide?.(guide?app.run.path:undefined,app.run.j)
    const wide=app.opening&&live&&s[5]===0&&s[25]<0&&now<app.openUntil
-   if(app.opening&&!wide&&app.openUntil){app.opening=false;app.view.reset()}
-   if(app.directed){const shot=camAt(app.directed,s[0]);if(shot!==app.cam){app.cam=shot;app.view.reset()}}
-   app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookAt(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesAt(pose),app.run.rails)
-   if(live)drawMarks(dt)
+   if(app.opening&&!wide&&app.openUntil){app.opening=false;entered();app.view.reset()}
+   if(rep)aim(pose)
+   const came=wide?entrance(dt):undefined
+   if(came)app.view.draw(came.s,dt,s[0]/120,0,false,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,1,came.run.leanAt(came.s),came.run.lookAt(came.s),app.run.rec.version,came.run.travelAt(came.s),came.run.shoesAt(came.s),app.run.rails)
+   else app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookAt(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesAt(pose),app.run.rails)
+   if(live)drawMarks(dt);else mark()
    if(rep&&(app.run.rec.id==='rise'||app.run.rec.id==='rise-old')){
     const t=s[0],step=t<721?tr`Canter`:t<781?tr`Approach`:t===781?tr`Takeoff`:t<800?tr`Fold`:t<828?tr`Rein release`:t<849?tr`Crest`:t<875?tr`Descent`:tr`Landing`
     el('moment').textContent=t+' · '+step

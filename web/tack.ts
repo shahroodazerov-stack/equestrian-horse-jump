@@ -9,6 +9,8 @@ import {weave,frameOf} from './cloth'
 import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
+import {swell} from './horse/flex'
+import {workOf} from './hide'
 
 type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'|'braid'|'gem'|'wrap'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
@@ -46,6 +48,14 @@ export function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string
  m.customProgramCacheKey=()=>'tack-'+key
  return m
 }
+// Breastplate, martingale and their buckles ride on the muscles of shoulder and breast.
+function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean){
+ if(!work)return m
+ const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-skin'+(built?'-built':''),place=built?'rest':'position'
+ m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.uniforms.muscleWork={value:work};shader.vertexShader=(built?'attribute vec3 rest;':'')+swell+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n swell(${place},vec3(0.));transformed+=flexMove;`)}
+ m.customProgramCacheKey=()=>key
+ return m
+}
 // Sewn leather. The first colour channel is the distance to the cut edge.
 export function sewn(tone:T.Color,thread:T.Color,rough=.42,grain=9){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:rough,specularIntensity:.62,clearcoat:.12,clearcoatRoughness:.34,side:T.DoubleSide})
@@ -74,7 +84,13 @@ export function sewn(tone:T.Color,thread:T.Color,rough=.42,grain=9){
 }
 function steel(brass:boolean){
  const m=new T.MeshStandardMaterial({color:brass?new T.Color().setRGB(.72,.50,.20):new T.Color().setRGB(.60,.59,.565),roughness:brass?.24:.2,metalness:1})
- return dress(m,'steel',{},'float wn(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}','','roughnessFactor+=.12*wn(floor(at*900.));','')
+ dress(m,'steel',{},'varying vec2 iron;float wn(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}','',`roughnessFactor+=.12*wn(floor(at*900.));
+  // The shoes are forged iron, scoured by sand and never polished. The ends of the nails
+  // are filed flat against the horn: a mirror there shows the dark ground and looks like a hole.
+  roughnessFactor=mix(roughnessFactor,.52,iron.x);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.25,.237,.223),vec3(.30,.285,.265),iron.y),iron.x);`,'metalnessFactor=mix(metalnessFactor,.42,iron.x);')
+ const old=m.onBeforeCompile.bind(m)
+ m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.vertexShader='varying vec2 iron;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n iron=vec2(smoothstep(.07,.05,position.y),smoothstep(.018,.024,position.y));')}
+ return m
 }
 const stitched:Record<string,number>={diamond:0,channel:1,plain:2}
 function quilt(map:T.Texture,trim:T.Color,pattern:string){
@@ -197,7 +213,7 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
-  const m=new T.SkinnedMesh(g,make[part]())
+  const stuff=make[part](),m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(horse.material as T.Material),!!horse.geometry.attributes.rest):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true
   root.add(m)

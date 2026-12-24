@@ -2,6 +2,7 @@ import * as T from 'three'
 import {clip,rand} from './mesh'
 import type {Impression} from './footing'
 import {harrow} from './harrow'
+import {wetness} from './light/soak'
 
 // One contact displaces sand outwards at the toe and quarters. A second
 // fan is carried back by the hoof on release. Read release from the
@@ -26,8 +27,10 @@ export function sandSpray(site:number,low:boolean){
    if(energy<.035)return
    const direction=kick?(m.releaseDir??m.dir):m.dir
    const a=Math.sin(direction),b=Math.cos(direction)
+   // Wet sand is darker, and most of it stays where it lies.
+   const wet=clip(wetness(m.tick)*1.8)
    const r=rand(748391+113*m.tick+237*m.limb+(kick?5903:0))
-   const count=Math.ceil((4+energy*(103+dry*41))*(low?.61:1))
+   const count=Math.ceil((4+energy*(103+dry*41))*(low?.61:1)*(1-.6*wet))
    for(let j=0;j<count&&n<mesh.instanceMatrix.count;j++){
     // Always advance a particle's random stream before checking its age.
     const angle=(r()-.5)*(kick?2.4:5.56)
@@ -38,7 +41,7 @@ export function sandSpray(site:number,low:boolean){
     // fine and close to the bed colour, including the darker underside.
     const t=age-r()*.028,size=r()
     const diameter=(.076+(.204+.109*damp)*size**2.27)*(.67+.54*energy)
-    const shade=.77+.72*r()-.13*size*damp,spin=(r()-.5)*22
+    const shade=(.77+.72*r()-.13*size*damp)*(1-.5*wet),spin=(r()-.5)*22
     if(t<0)continue
     // Exact flight under gravity and linear drag. Small dry grains
     // lose speed before the heavier damp clumps. Integrate from age
