@@ -36,10 +36,11 @@ function go(habit:Habit){
 const good=go('both aids')
 assert.deepEqual([good.s[29],good.s[27],good.l.back,good.l.goal().done],[1,0,0,3],'Inside leg and outside rein pass it: '+good.said)
 assert.ok(good.off<2,'And he stays on the line, '+good.off.toFixed(1)+' m off it')
-const say:Record<Exclude<Habit,'both aids'>,(way:number)=>string>={'leg alone':noRein,'both legs':straightOn,'inside rein':pulled,'looking':noLeg}
+// The first turn goes left and asks for the leg alone. The rein comes with the second, to the right.
+const say:Record<Exclude<Habit,'both aids'>,string>={'leg alone':noRein(1),'both legs':straightOn(-1),'inside rein':pulled(-1),'looking':noLeg(-1)}
 const told=[`both aids ${good.off.toFixed(1)} m off the line, balance ${good.balance.toFixed(2)}`]
 for(const [habit,text] of Object.entries(say)){
- const r=go(habit as Habit);assert.equal(r.l.back,2,habit+' is not enough');assert.equal(r.said[0],text(-1),habit)
+ const r=go(habit as Habit);assert.equal(r.l.back,2,habit+' is not enough');assert.equal(r.said[0],text,habit)
  told.push(`${habit} ${r.off.toFixed(1)} m, ${r.balance.toFixed(2)}`)
 }
 console.log(told.join('\n'))

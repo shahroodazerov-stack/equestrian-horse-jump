@@ -5,7 +5,7 @@
 import type {Course,P} from '../../content/courses'
 import {Happens,St,packAssists,presets,unpackAssists,type Assists} from '../../content/ride-events'
 import type {Run} from '../run'
-import type {RideEvent} from '../sim'
+import {angle,type RideEvent} from '../sim'
 import {approach} from '../stride'
 import {Eye} from '../ride/cue'
 import {ownBody} from '../ride/core'
@@ -27,7 +27,7 @@ const plans:Plan[]=[
  {of:6,line:true},
  {of:3,check:j=>Math.abs(j.side??0)>.8?{say:offMiddle(j),why:'line'}:undefined},
  {of:4,counts:i=>i>1,check:j=>j.index>1&&(j.impulsion??1)<enough.power?{say:powerless(),why:'impulsion'}:undefined},
- {of:3,counts:i=>i>1,check:(j,l)=>{const say=j.index>1?l.round.fault:'';return say?{say,why:'turn'}:Math.abs(j.side??0)>1.1?{say:offMiddle(j),why:'line'}:undefined}},
+ {of:3,counts:i=>i>1,check:(j,l)=>{const say=j.index>1?l.round.fault(j.index>2):'';return say?{say,why:'turn'}:Math.abs(j.side??0)>1.1?{say:offMiddle(j),why:'line'}:undefined}},
  {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.72?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
  {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
  // Over a small fence the horse carries along who does nothing. Here he is asked to go himself.
@@ -68,7 +68,10 @@ export class Round{
   this.on=on
   if(outer>.25&&more<0)this.rein+=dt;else if(more>.3)this.pull+=dt
  }
- get fault(){return this.pull>.7&&this.pull>this.rein?pulled(this.way):this.leg<2?this.both>1?straightOn(this.way):noLeg(this.way):this.rein<.7?noRein(this.way):''}
+ // In the first turn the leg is enough, from the second on the rein belongs to it.
+ fault(rein:boolean){return this.pull>.7&&this.pull>this.rein?pulled(this.way):this.leg<2?this.both>1?straightOn(this.way):noLeg(this.way):rein&&this.rein<.5?noRein(this.way):''}
+ // How much of the turn is ridden, 0 to 1.
+ done(rein:boolean){const leg=Math.min(1,this.leg/2),hand=Math.min(1,this.rein/.5);return this.pull>.7&&this.pull>this.rein?0:rein?.5*leg+.5*hand:leg}
 }
 export class Lesson{
  count=0                    // canter strides since the last landing
@@ -170,7 +173,7 @@ export class Lesson{
    return
   }
   // In the lesson about the turn nobody has taken and given yet: what helps there is the outer rein.
-  const round=this.number===3&&['turn','balance','landing'].includes(j.why)?this.round.fault||heavyRound(this.round.way,j.fence):''
+  const round=this.number===3&&['turn','balance','landing'].includes(j.why)?this.round.fault(j.index>2)||heavyRound(this.round.way,j.fence):''
   this.fail(j.index,j.fence,(lack?.why??j.why) as Reason,lack?.say??(round||wrong(j,j.why,j.fence,this.horse)),j.lift?.tick??j.tick,bad&&!j.lift?100:70)
  }
  private fail(index:number,fence:string,why:Reason,text:string,tick:number,wait:number){
@@ -195,6 +198,11 @@ export class Lesson{
   this.fail(i,name,why,wrong(undefined,why,name,this.horse,way),s[0],why==='order'?1:40)
  }
  private headed=(d:P)=>Math.sin(this.run.s[3])*d[0]+Math.cos(this.run.s[3])*d[1]>.3
+ // Radians that he looks away from the line a few metres on, above 0 to the right of it.
+ private off(at:number){
+  const p=this.course.route,j=this.run.j;let k=j+1;while(k<p.length-1&&this.far[k]<at+4)k++
+  return p[k]&&p[j]?angle(this.run.s[3]-Math.atan2(p[k][0]-p[j][0],p[k][1]-p[j][1])):0
+ }
  private again(){
   const {tick,first,index,text,why}=this.away!,{run}=this;this.away=this.due=undefined
   // Riding past costs a turn, so it comes again from before the turn.
@@ -229,7 +237,7 @@ export class Lesson{
   const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
   const held=this.run.rec.steps.at(-1)?.input??[],help=unpackAssists(held[6]??run.rec.help)
   return {horse:this.horse,look:this.look(),legs:run.version>=ownBody&&!help.takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
-   round:bend&&this.round.to===bend.to?this.round:undefined,ahead:bend?.way??0,strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
+   round:bend&&this.round.to===bend.to?this.round:undefined,rest:bend?bend.to-at:0,over:bend?bend.way*this.off(at):0,both:i>2,turned:this.round.to>0&&at>this.round.to-7&&at<this.round.to+14&&!this.round.fault(i>2),ahead:bend?.way??0,strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
    fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<7?0:help.eye),
    beats:this.beats,idle:this.last,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}
  }
@@ -253,6 +261,7 @@ export class Lesson{
   const s=this.run.s,base={text:goals[this.number],of:this.plan.of,done:Math.min(this.plan.of,this.met.size)}
   if(this.number===5&&s[24]%2===0&&s[25]>=0&&this.run.course.g[s[24]]?.k)return {...base,number:this.count?String(this.count):''}
   if(this.number===2)return {...base,level:Math.min(1,s[St.Impulsion]*1.35),enough:enough.power*1.35}
+  if(this.number===3&&this.round.to>0&&(this.far[this.run.j]??0)<this.round.to+14)return {...base,level:this.round.done(s[24]>2),enough:1}
   if(this.number===4)return {...base,level:Math.min(1,s[11]),enough:enough.balance}
   return base
  }
