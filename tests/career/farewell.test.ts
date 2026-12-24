@@ -8,7 +8,7 @@ import {classes} from '../../web/contest'
 import * as K from '../../web/career'
 import {hooks} from '../../web/yard/hooks'
 import {lifeOf} from '../../web/yard/record'
-import {shelfOf,toField} from '../../web/yard/shelf'
+import {mayCover,shelfOf,toField} from '../../web/yard/shelf'
 import {moment} from '../../web/yard/life'
 import {aged,checkedLast,lost} from '../../web/career/last/keep'
 import * as W from '../../web/career/last/when'
@@ -63,7 +63,7 @@ for(const [seed,stops] of [[3,17],[8,17],[5,0]]){
  const y=r.career.state!,gone=y.gone.filter(g=>g.p);ok.equal(gone.length>0,!!stops,'Whoever says nothing keeps it');ok.ok(y.horses.length>0,'Nobody stands there without a horse')
  for(const g of gone){
   const f=r.memory.facts.find(f=>f.k==='trade'&&f.what==='retired'&&r.memory.horses[f.h]?.name===g.name);ok.ok(f?.k==='trade'&&f.place===g.p,'The place is remembered');ok.ok(g.s![0]<=g.s![1])
-  if(f?.k==='trade'){ok.ok(shelfOf(y).old.some(o=>o.name===g.name),'It stands in the field');ok.equal(farewell(r.memory,f.h,[]).length,4,'Four pages')}
+  if(f?.k==='trade'){const o=shelfOf(y).old.find(o=>o.name===g.name)!;ok.ok(o,'It stands in the field');if(!o.life.sex)ok.ok(!['mare','old','young'].includes(mayCover(r.career,o.id)),'A mare can still have foals');ok.ok(/^Seasons? \d.*\. \d+ rounds?, \d+ wins?\. The last show was [^<>!–—…]+\.$/.test(T.boardLine(g.rides,g.wins,g.p!,g.s)),T.boardLine(g.rides,g.wins,g.p!,g.s));ok.equal(farewell(r.memory,f.h,[]).length,4,'Four pages')}
  }
  ok.equal(checkedMemory(JSON.parse(JSON.stringify(r.memory))).facts.filter(f=>f.k==='trade'&&f.place).length,gone.length)
  ok.ok(!y.last?.some(q=>q.done),'Nothing is left over in the save')
