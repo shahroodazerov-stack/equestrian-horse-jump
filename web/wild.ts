@@ -61,7 +61,7 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  // old oaks alone in the open, some of them still green, some already half bare.
  autumn:({x,v,edge,slope,crest,d,q})=>{
   const beech=noise(x*.0125+5,v*.0125+17)*.7+noise(x*.041+3,v*.041)*.3,pines=noise(x*.019+61,v*.019+9)*.65+noise(x*.06,v*.06+33)*.35+.05*clip(crest)+.03*smooth(60,170,d)
-  if(pines>.635)return deal(q(),['pine1',.62,22],['pine2',.38,17])
+  if(pines>.648)return deal(q(),['pine1',.62,22],['pine2',.38,17])
   if(edge<.42&&d>24)return deal(q(),['oak0',.34,16.5],['oak1',.20,17.5],['oak1+',.20,17],['oak3',.16,15.5],['beech0',.10,17])
   if(slope>.13&&q()<.55||edge<.62&&q()<.42)return deal(q(),['birch1',.6,14.5],['birch2',.4,11.5])
   // The front row is what a rider sees. There the kinds mix, so that gold stands before green and red before gold.
@@ -169,15 +169,16 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
   const k=q(),kind=(k<.46?0:k<.70?1:2) as 0|1|2,yaw=q()*6.283,s=kind===1?.7+.6*q():size*(.62+.55*q());if(runIn(x,v)||wet(x,v,2))return
   if(kind===2){const u=x+8.4*s*Math.cos(yaw),o=v+8.4*s*Math.sin(yaw);if(d<9||r.near(u,o)<9||wet(u,o,2)||!free(u,o,2))return
    // It lies along the ground, not through it.
-   const y=r.height(x,v),fall=Math.atan2(y-r.height(u,o),8.4*s);if(Math.abs(fall)>.45)return;dead.push({x,v,y:y-.05,yaw,size:s,kind,lean:fall});return}
+   const y=r.height(x,v),fall=Math.atan2(y-r.height(u,o),8.4*s);if(Math.abs(fall)>.45||[.3,.6].some(t=>Math.abs(y+(r.height(u,o)-y)*t-r.height(x+(u-x)*t,v+(o-v)*t))>.7))return;dead.push({x,v,y:y-.05,yaw,size:s,kind,lean:fall});return}
   dead.push({x,v,y:r.height(x,v)-.04,yaw,size:s,kind,lean:kind===0?(q()<.4?.16+.42*q():.10*q()):0})
  }
- for(const [gap,from,to] of [[d0.size>12?6.4:5.2,0,120],[10,120,270],[low?22:15,270,1e4]] as const){
+ // Many tries of which few take: a grid that is nearly full would show its rows on a far hill.
+ for(const [gap,from,to,take] of [[d0.size>12?6.4:5.2,0,120,.92],[7.4,120,270,.74],[low?18:11,270,1e4,low?.86:.72]] as const){
   for(let z=r.box.y+4;z<z1-4;z+=gap)for(let x=r.box.x+4;x<x1-4;x+=gap){
    const px=x+gap*q(),pv=-(z+gap*q()),pick=q(),d=r.near(px,pv);if(d<from||d>=to||d<d0.clear||wet(px,pv,4.5))continue
    const p=cover(px,pv,d);if(p<=0)continue
    const line=back(px,pv),behind=smooth(line-1.5,line+2.5,d),hole=opened(H,px,pv,seed)
-   if(pick>p*(d>270?1.05:.92)*company(H,px,pv,Math.min(gap,10),seed)*(1-.94*hole)*(.02+.98*behind)||!free(px,pv,4))continue
+   if(pick>p*(c.land==='jungle'&&d>120?.72:1)*take*company(H,px,pv,d>120?9:gap,seed)*(1-.94*hole)*(.02+.98*behind)||!free(px,pv,4))continue
    const deep=smooth(.2,.9,p)*smooth(line-2,line+24,d),a=aged(H,q,deep,hole,generation(px,pv,seed))
    if(d<150&&q()<H.dead*.01*(1+hole)){lost(px,pv,d,a.high);continue}
    if(!put(px,pv,p,d,a.high,a.wide,a.age==='old'?1.28:a.age==='young'?.62:1))continue

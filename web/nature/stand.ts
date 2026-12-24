@@ -24,7 +24,7 @@ export const habits:Record<string,Habit>={
  // Planted once, thinned since: the cherries keep their distance, cedars come up between them.
  blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['bush0','bush2','flower1','bush1'],spread:.20},
  // Fire and snow: spruces of three ages, many dead ones still standing.
- alps:     {old:.12,young:.36,gather:.86,gaps:.26,bay:18,hem:.34,dead:6.5,hedges:0,brush:['bush1','bush2','bush1'],spread:.24},
+ alps:     {old:.12,young:.34,gather:.74,gaps:.20,bay:18,hem:.34,dead:6.5,hedges:0,brush:['bush1','bush2','bush1'],spread:.24},
  // Salt wind shears the wood from the sea inwards.
  shore:    {old:.08,young:.30,gather:.88,gaps:.26,bay:16,hem:.70,dead:4,hedges:0,brush:['bush1','bush2'],spread:.22},
  lavender: {old:.08,young:.22,gather:.72,gaps:.18,bay:8,hem:.46,dead:1.4,hedges:3,brush:['bush1','bush2'],spread:.20},
@@ -53,7 +53,7 @@ export function aged(h:Habit,q:()=>number,edge:number,gap:number,stand:number):{
  if(k<h.old*(1.15-.35*gap))return {age:'old',high:1.02+.22*q(),wide:1.24+.22*q()}
  if(k>1-young)return {age:'young',high:.24+.42*q()**1.2,wide:.86+.30*q()}
  // Trees of one stand came up together. Crowded ones are tall and narrow, those at the edge low and wide.
- return {age:'grown',high:(.80+.26*stand+h.spread*(q()+q()-1))*(.84+.16*edge),wide:1.12-.26*edge+.20*(q()-.5)}
+ return {age:'grown',high:(.64+.48*stand+h.spread*(q()+q()-1))*(.84+.16*edge),wide:1.12-.26*edge+.20*(q()-.5)}
 }
 // How high the trees of a place are among all the places of the wood, 0 to 1.
 export const generation=(x:number,v:number,seed:number)=>smooth(.28,.72,noise(x*.014+seed*2.3,v*.014+77)*.75+noise(x*.05+5,v*.05+23)*.25)
@@ -71,7 +71,9 @@ const inks:Record<string,readonly [RegExp,readonly Ink[]][]>={
   [/^pine/,[[1,1,1],[1.12,1.02,.95],[.86,.92,1.0]]]],
  blossom:[
   [/^cherry/,[[1,1,1],[1.0,.95,.96],[.98,.90,.92],[.92,.90,.84],[1.0,.98,.95]]],
-  [/^spruce/,[[1,1,1],[.84,.92,1.0],[1.15,1.02,.9]]]],
+  // A cedar in April is not black: its needles are still rust-brown from the winter.
+  [/^spruce/,[[1,1,1],[1.35,1.22,1.05],[2.0,1.45,.95],[1.7,1.5,1.2],[1.2,1.15,1.1]]],
+  [/^pine/,[[1.1,1.05,1.1],[1.4,1.25,1.1]]]],
  alps:[
   [/^spruce[01]$/,[[1,1,1],[.86,.96,1.12],[1.18,1.06,.92],[.80,.88,.96],[1.30,1.06,.98]]],
   [/^birch/,[[1,1,1],[1.12,1.02,1.1],[.86,.94,1.05]]]],
