@@ -108,7 +108,7 @@ body.hc .week .trainer .nod{color:#000}
 /* The question of the groom, on a slip of its own. While it hangs there it is
    what matters, and the numbers make way. */
 .week .asked .sunday :is(dl,.groom,.does){display:none}
-.week .slip{position:relative;margin:auto -1.1rem .2rem -.9rem;padding:1.35rem 1rem .6rem;transform:rotate(.7deg);background:linear-gradient(100deg,#fff8,#fff0 60%),url(../../interface/material/paper.webp) #fbf6e6;box-shadow:0 1px 2px #0007,0 .5rem 1.2rem #0005}
+.week .slip{position:relative;margin:auto .15rem .2rem -.9rem;padding:1.35rem 1rem .6rem;transform:rotate(.7deg);background:linear-gradient(100deg,#fff8,#fff0 60%),url(../../interface/material/paper.webp) #fbf6e6;box-shadow:0 1px 2px #0007,0 .5rem 1.2rem #0005}
 .week .slip .pin{left:50%;top:-.3rem}
 .week .slip p{font:560 1.08rem/1.32 var(--serif);margin-bottom:.45rem}
 .week .slip button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.8rem;width:100%;padding:.42rem .6rem .5rem;border-top:1px solid var(--line);line-height:1.28}
