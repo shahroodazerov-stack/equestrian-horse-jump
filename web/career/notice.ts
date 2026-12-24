@@ -9,6 +9,7 @@ import {big} from '../../content/money'
 import {classes,settle,sheets,standings,through,type Class,type Row,type Standing} from '../contest'
 import {lineups,ranking,stamp} from '../rivals'
 import * as K from '../career'
+import {apart} from './rival'
 import type {Asked} from './wishes'
 import {riders,type Door,type Fact,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Spot,type Theirs,type Trade,type Who} from './facts'
 
@@ -131,7 +132,7 @@ export function resultFact(w:{at:number,place:string,level:number,cls:Class},v:C
 const heavy=(k:Class)=>['grandprix','final','championship','nations','derby'].includes(k.kind)
 export function elsewhere(c:K.Career,ids:Memory['ids']):Theirs[]{
  const y=c.state!,v=y.visit,at=stamp(c.season,y.week),who=riders.filter(r=>ids[r]);if(!who.length)return []
- const lines=lineups(y.world,y.seed,c.season,y.week,ranking(y.world,at,y.p),v?.called?y.team:undefined),best=new Map<Rider,{z:number,f:Theirs}>()
+ const lines=apart(lineups(y.world,y.seed,c.season,y.week,ranking(y.world,at,y.p),v?.called?y.team:undefined),v),best=new Map<Rider,{z:number,f:Theirs}>()
  for(const s of inWeek(c.season,y.week)){
   const here=v?.show===s.id,line=here?v!.line:lines[s.id]
   if(!who.some(r=>line.riders.includes(ids[r]!)))continue
