@@ -2,7 +2,7 @@
 //   npx tsx tools/riding/exercises.ts [n=12] [who=pace,beginner,good,near] [skill=turn,double] [tall=120]
 import {readFileSync} from 'node:fs'
 import {Run} from '../../web/run'
-import {packAssists} from '../../content/ride-events'
+import {packAssists,unpackAssists} from '../../content/ride-events'
 import {answers,askedOf,helpAtHome,homeRide,skills as all,tries,type Skill} from '../../content/exercises'
 import {coreFile,newest} from '../../web/riding-core'
 import {neutral} from '../../content/horse'
@@ -10,9 +10,9 @@ import {Rider,skills} from './players'
 const o=Object.fromEntries(process.argv.slice(2).map(a=>a.split('='))) as Record<string,string>
 const n=Number(o.n??12),tall=Number(o.tall??110),wasm=new WebAssembly.Module(readFileSync(o.ride??'public/'+coreFile(newest(0))))
 for(const what of (o.skill?.split(',')??all) as Skill[])for(const who of (o.who??'pace,beginner,good,near').split(',')){
- const c=homeRide(what,tall),as=skills[who as 'good'],skill={...as,help:helpAtHome(what,as.help),body:as.body??{beat:.05,fold:.1}},right=Array(tries).fill(0),miss:Record<string,number>={};let home=0,time=0,sum=0
+ const c=homeRide(what,tall),as=skills[who as 'good'],skill={...as,help:helpAtHome(what,unpackAssists(packAssists(as.help,newest(0)))),body:as.body??{beat:.05,fold:.1}},right=Array(tries).fill(0),miss:Record<string,number>={};let home=0,time=0,sum=0
  for(let seed=1;seed<=n;seed++){
-  const run=new Run(wasm,c,0,packAssists(skill.help),0,0,undefined,{version:newest(0),mount:neutral}),rider=new Rider(c,skill,seed)
+  const run=new Run(wasm,c,0,packAssists(skill.help,newest(0)),0,0,undefined,{version:newest(0),mount:neutral}),rider=new Rider(c,skill,seed)
   // He knows before the first pole what is asked, and comes in the canter for it.
   rider.told=i=>{const g=c.g[i];return g?.part===2?askedOf(c,g.num):undefined}
   while(!run.finished&&run.s[0]<120*c.limit*1.5){const ask=askedOf(c,c.g[run.s[24]]?.num??0);if(ask)rider.fast=(6-ask)*(ask>6?.9:.5);run.step(rider.ride(run.s))}

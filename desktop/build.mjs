@@ -35,14 +35,14 @@ const {flipFuses,FuseVersion,FuseV1Options}=await import('@electron/fuses')
 for(const platform of asked.length?asked:[process.platform]){
  const [folder]=await packager({
   dir:stage,out,overwrite:true,platform,arch:platform==='darwin'?'universal':'x64',
-  electronVersion:own.devDependencies.electron,name:own.productName,executableName:platform==='linux'?'the-last-stride':own.productName,
+  electronVersion:own.devDependencies.electron,name:own.productName,executableName:platform==='linux'?'showjumper':own.productName,
   // The library of Steam is native code and has to lie outside the archive.
   asar:steam?{unpack:'**/steamworks.js/dist/**'}:true,prune:false,
   icon:existsSync(join(here,'icon.'+({win32:'ico',darwin:'icns'}[platform]??'png')))?join(here,'icon'):undefined,
-  appBundleId:'game.thelaststride.app',appCategoryType:'public.app-category.sports-games',appCopyright:'The Last Stride'
+  appBundleId:'game.showjumper.app',appCategoryType:'public.app-category.sports-games',appCopyright:'Showjumper'
  })
  // Close the ways in that a game has no use for.
- const program=platform==='darwin'?join(folder,own.productName+'.app'):join(folder,platform==='win32'?own.productName+'.exe':'the-last-stride')
+ const program=platform==='darwin'?join(folder,own.productName+'.app'):join(folder,platform==='win32'?own.productName+'.exe':'showjumper')
  await flipFuses(program,{version:FuseVersion.V1,resetAdHocDarwinSignature:platform==='darwin',[FuseV1Options.RunAsNode]:false,[FuseV1Options.EnableNodeOptionsEnvironmentVariable]:false,[FuseV1Options.EnableNodeCliInspectArguments]:false,[FuseV1Options.OnlyLoadAppFromAsar]:true})
  console.log(folder)
 }

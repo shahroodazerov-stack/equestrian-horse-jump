@@ -61,8 +61,10 @@ export class Ear{
   this.leg=leg
   // The reins: the hand closes. One rein each from revision 25, both together before.
   const each=s[St.ReinL]||s[St.ReinR]?[s[St.ReinL],s[St.ReinR]]:[s[St.Hand]]
+  // On a horse with a body of his own they tighten and give within every stride, and that is no aid.
+  const more=s[St.Aids]>1?.24:.13
   each.forEach((hand,i)=>{
-   if(hand>this.low[i]+.13){list.push({kind:'rein',at:Math.min(1,.35+1.6*(hand-this.low[i])),...(each.length>1?{side:i?1:-1}:{})});this.low[i]=hand}
+   if(hand>this.low[i]+more){list.push({kind:'rein',at:Math.min(1,.35+1.6*(hand-this.low[i])),...(each.length>1?{side:i?1:-1}:{})});this.low[i]=hand}
    else this.low[i]=hand<this.low[i]?hand:this.low[i]+(hand-this.low[i])*.01
   })
   // One fence after another goes well and he breathes out. When it breaks one hears

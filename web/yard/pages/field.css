@@ -1,7 +1,8 @@
 /* The field from the gate. The picture is the real one that the horses are led
    out to. It moves a little to the side with whoever one looks at. */
-.meadow.cover{display:flex;flex-direction:column;padding:1.5rem 2.2rem 1rem;background:radial-gradient(70% 60% at 56% 8%,#ffe0a03d,#0000 70%),linear-gradient(180deg,#14100a5c 0,#14100a00 15%,#0000 55%,#0d0a064d 100%),url(/stable/field.webp) calc(18% + 52%*var(--look,.4)) 38%/auto 132% #57683c;transition:background-position .7s cubic-bezier(.2,.7,.2,1)}
-.meadow header h2{font:600 2.7rem/1 var(--serif);color:#fff8e6;text-shadow:0 1px 2px #0009,0 .3rem 1.6rem #000b;letter-spacing:-.02em}
+.meadow.cover{display:flex;flex-direction:column;padding:1.5rem 2.2rem 1rem;background:url(/stable/field.webp) calc(18% + 52%*var(--look,.4)) 38%/auto 132% #57683c;transition:background-position .7s cubic-bezier(.2,.7,.2,1)}
+.meadow header h2{font-size:2.7rem}
+.meadow header{width:max-content;max-width:100%;background:var(--plate);padding:.6rem 1rem}
 .meadow .pickets{flex:1;min-height:0;display:grid;grid-template-columns:20.5rem minmax(0,43rem);gap:1.6rem;align-items:end;justify-content:space-between;padding:1.1rem 0 .8rem}
 .meadow:not(.others) .pickets{grid-template-columns:9.3rem minmax(0,1fr) minmax(0,26.5rem);gap:1.3rem;padding:.6rem 0 .9rem}
 /* As soon as the real field is there the photograph goes, and what is left of
@@ -13,12 +14,10 @@ body.in-meadow canvas#arena{transition:opacity .7s}
 @media (min-aspect-ratio:11/10){body.in-meadow canvas#arena{transform:translateX(-6%) scale(1.12)}}
 /* Upright the paper lies over the lower half, and the horse would stand behind it. */
 @media (max-aspect-ratio:11/10){body.in-meadow canvas#arena{transform:translateY(-24%)}}
-body.meadow-live .meadow.cover:not(.others,.moving){background:linear-gradient(180deg,#14100a52 0,#14100a00 14%,#0000 72%,#0d0a0680 100%)}
 .meadow .open_{align-self:end;justify-self:center;display:grid;justify-items:center;gap:.5rem;padding-bottom:.2rem;pointer-events:none}
-.meadow .open_ .callme{pointer-events:auto;color:#fff3d8;text-shadow:0 1px 3px #000c;font-weight:560;visibility:hidden}
+.meadow .open_ .callme{pointer-events:auto;color:#fff;background:var(--plate);padding:.4em .8em;font-weight:560;visibility:hidden}
 body.meadow-live .meadow .open_ .callme{visibility:visible}
-.meadow .open_ .callme.here{text-shadow:none;color:var(--engraved)}
-.meadow .open_ .outsays{max-width:30rem;text-align:center;color:#fff8e6;font:500 1.2rem/1.36 var(--serif);text-shadow:0 1px 2px #000c,0 0 1.1em #000b;text-wrap:balance;opacity:0;transition:opacity .4s}
+.meadow .open_ .outsays{max-width:30rem;color:#fff;background:var(--plate);padding:.5em .9em;font-size:1.1rem;line-height:1.36;font-weight:500;opacity:0;transition:opacity .4s}
 .meadow .open_ .outsays.on{opacity:1}
 /* The names stand at the foot of the picture, and beside them the paper hangs
    down to the edge, so that nothing that can be pressed is folded away. */
@@ -26,74 +25,73 @@ body.meadow-live .meadow .open_ .callme{visibility:visible}
 .meadow.cover>.herd h4{align-self:center;padding:0 .5rem 0 .8rem;font-size:.95rem;white-space:nowrap}
 .meadow.cover>.herd h4:first-child{padding:0 .5rem 0 .5rem}
 .meadow.cover>.herd button{flex:none;width:auto;padding:.38rem 1.9rem .44rem .75rem}
-.meadow .pickets>.post{align-self:end;height:min(100%,27rem);border-radius:.2rem .2rem 0 0;box-shadow:inset 0 0 0 1px #0005,.4rem 0 1.4rem #0008}
+.meadow .pickets>.post{align-self:end;height:min(100%,27rem);}
 .meadow:not(.others) .card{grid-template-columns:minmax(0,1fr);min-height:0;align-self:end;max-height:calc(100% + 5.2rem);margin-bottom:-5.2rem}
 .meadow:not(.others) .card h3{font-size:2rem}
 .meadow:not(.others) .text{padding:1.3rem 1.5rem 1rem 1.6rem}
 .meadow:not(.others) .card.known{display:block;padding-right:0}
 .meadow:not(.others) .known .print{float:right;width:7.6rem;height:9.6rem;margin:1.2rem 1.3rem .4rem .8rem}
 .meadow:not(.others) .known .text{display:block}
-.meadow .was{font-style:italic}
-.meadow .herd{align-self:end;max-height:100%;overflow:auto;scrollbar-width:none;padding:.75rem .7rem .9rem;border-radius:.3rem;box-shadow:0 0 0 1px #0007,0 1.1rem 2.4rem #0009}
-.meadow .herd h4{padding:.7rem .7rem .25rem;font:560 .98rem/1.1 var(--serif);color:var(--brass)}
+.meadow .herd{align-self:end;max-height:100%;overflow:auto;scrollbar-width:none;padding:.75rem .7rem .9rem}
+.meadow .herd h4{padding:.7rem .7rem .25rem;font-size:.98rem;font-weight:700;font-stretch:82%;line-height:1.1;color:var(--white)}
 .meadow .herd h4:first-child{padding-top:.2rem}
-.meadow .herd button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:.5rem 1.9rem .56rem .75rem;text-align:left;color:#f2e6cc;line-height:1.2}
-.meadow .herd b{font:600 1.1rem/1.2 var(--serif)}
-.meadow .herd small{grid-column:1;color:#cdbd9c;font-size:.92rem}
-.meadow .herd em{grid-area:1/2/3/3;align-self:center;margin-right:-1.1rem;font:600 1.1rem var(--serif);font-variant-numeric:lining-nums}
-.meadow .herd [aria-pressed=true]:not(.here){background:#ffe9c814;box-shadow:inset .16rem 0 0 var(--brass)}
+.meadow .herd button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:.5rem 1.9rem .56rem .75rem;text-align:left;color:var(--white);line-height:1.2}
+.meadow .herd b{font-size:1.1rem;font-weight:700;font-stretch:82%;line-height:1.2}
+.meadow .herd small{grid-column:1;color:var(--soft);font-size:.92rem}
+.meadow .herd em{grid-area:1/2/3/3;align-self:center;margin-right:-1.1rem;font-size:1.1rem;font-weight:700;font-stretch:82%;font-variant-numeric:lining-nums}
+.meadow .herd [aria-pressed=true]:not(.here){background:var(--tint)}
 .meadow .herd .here{text-decoration:none}
-.meadow .herd .here,.meadow .herd .here :is(small,b,em){color:var(--engraved)}
-.meadow .pin{position:absolute;right:.75rem;top:50%;width:.72rem;height:.72rem;margin-top:-.36rem;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff3c8 0 9%,#e0bd6b 26%,#a97c33 62%,#6d4b1b);box-shadow:.08rem .16rem .2rem #0007}
-.meadow .pin.lit{width:.92rem;height:.92rem;margin-top:-.46rem;box-shadow:0 0 .7rem .1rem #ffc867a8}
-.meadow .card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 9.4rem;max-height:100%;min-height:26rem;overflow:hidden;border-radius:.15rem}
+.meadow .herd .here,.meadow .herd .here :is(small,b,em){color:var(--mark)}
+.meadow .pin{display:none}
+.meadow .pin.lit{width:.92rem;height:.92rem;margin-top:-.46rem}
+.meadow .card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 9.4rem;max-height:100%;min-height:26rem;overflow:hidden}
 .meadow .card:not(:has(.post)){grid-template-columns:minmax(0,1fr);min-height:0}
 .meadow .text{display:flex;flex-direction:column;align-items:flex-start;padding:1.6rem 1.7rem 1.1rem 1.9rem;overflow:auto;scrollbar-width:none}
-.meadow .card h3{font:640 2.3rem/1.02 var(--serif);letter-spacing:-.02em;text-wrap:balance}
-.meadow p{max-width:none;color:var(--paper-ink);line-height:1.4}
-.meadow .line,.meadow .paper .soft{color:var(--paper-soft);margin-top:.4rem}
-.meadow blockquote{margin:1rem 0 0;font:500 1.27rem/1.34 var(--serif);text-wrap:pretty}
+.meadow .card h3{font-size:2.3rem;font-weight:800;font-stretch:78%;line-height:1.02}
+.meadow p{max-width:none;color:var(--white);line-height:1.4}
+.meadow .line,.meadow .paper .soft{color:var(--soft);margin-top:.4rem}
+.meadow blockquote{margin:1rem 0 0;font-size:1.1rem;font-weight:500;line-height:1.38}
 .meadow .story{margin-top:.7rem}
 .meadow .text>p:not([class]){margin-top:.8rem}
 .meadow .card .primary{margin-top:1.1rem}
-.meadow .paper .primary:not(.here){background:#5a3c1414;box-shadow:inset 0 .06rem .2rem #5a3c1466,0 1px 0 #fff8}
+.meadow .paper .primary:not(.here){background:var(--tint)}
 .meadow .primary em{font-style:normal;margin-left:.6rem}
-.meadow .lesson{width:100%;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--paper-ink)}
-.meadow .lesson h4{font:600 1.25rem/1.15 var(--serif)}
-.meadow .lesson p{margin-top:.15rem;color:var(--paper-soft)}
+.meadow .lesson{width:100%;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--white)}
+.meadow .lesson h4{font-size:1.25rem;font-weight:700;font-stretch:82%;line-height:1.15}
+.meadow .lesson p{margin-top:.15rem;color:var(--soft)}
 .meadow .lesson .ways{display:grid;gap:0;margin:.5rem 0 0 -.7rem}
-.meadow .lesson button{display:block;width:100%;padding:.42rem .7rem .5rem;text-align:left;border-top:1px solid #2a211a24;line-height:1.22}
+.meadow .lesson button{display:block;width:100%;padding:.42rem .7rem .5rem;text-align:left;border-top:1px solid var(--line);line-height:1.22}
 .meadow .lesson button:first-child{border-top-color:#0000}
-.meadow .lesson button b{font:600 1.05rem/1.2 var(--serif)}
+.meadow .lesson button b{font-size:1.05rem;font-weight:700;font-stretch:82%;line-height:1.2}
 .meadow .lesson button small{display:block;font-size:.93rem}
-.meadow .lesson button.here small{color:var(--engraved-soft)}
+.meadow .lesson button.here small{color:var(--mark2)}
 .meadow .small{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem .9rem;margin-top:auto!important;padding-top:.7rem;font-size:.95rem}
 .meadow .small .link{margin-left:-.5rem;padding:.25rem .5rem .32rem}
 /* Whoever has a photograph: it lies at the end of the card, where the post is for the young ones. */
 .meadow .card.known{display:flex;flex-direction:row-reverse;gap:.4rem;padding-right:1.5rem}
 .meadow .known .text{flex:1;min-width:0;padding-bottom:1.6rem}
 .meadow .known .print{margin:1.4rem 0 1.5rem}
-.meadow .herd>p{padding:.3rem .75rem;color:#e6d6b4}
+.meadow .herd>p{padding:.3rem .75rem;color:var(--soft)}
 /* The post of the gate: oak, and pencil on it. */
-.meadow .post{position:relative;min-height:20rem;background:linear-gradient(90deg,#0006,#0000 12% 86%,#0005),linear-gradient(#f3dcb01f,#f3dcb01f),url(/stable/boards.webp) 24% 30%/62rem auto #4a3420;box-shadow:inset 0 0 0 1px #0005}
-.meadow .post i{position:absolute;left:.5rem;width:3.1rem;height:.13rem;background:#f6ecd2;opacity:.92;transform:rotate(-1.4deg);border-radius:1px}
-.meadow .post span{position:absolute;left:4.35rem;right:.3rem;margin-top:-.62rem;color:#f6ecd2;font:480 .9rem/1.2 var(--serif);white-space:nowrap;text-shadow:0 1px 2px #000a}
+.meadow .post{position:relative;min-height:20rem;background:var(--page);outline-offset:-1px;outline:1px solid #0005}
+.meadow .post i{position:absolute;left:.5rem;width:3.1rem;height:.13rem;background:var(--white);opacity:.92}
+.meadow .post span{position:absolute;left:4.35rem;right:.3rem;margin-top:-.62rem;color:var(--white);font-size:.9rem;font-weight:700;font-stretch:82%;line-height:1.2;white-space:nowrap}
 .meadow .post b{font-weight:640;font-variant-numeric:lining-nums}
 .meadow .post i:first-of-type{width:3.4rem;height:.2rem}
 .meadow footer{display:flex;align-items:center;gap:1rem;min-height:2.8rem}
-.meadow footer .plain{color:#fff3d8;text-shadow:0 1px 3px #000b;font-weight:560}
-.meadow footer .plain.here{text-shadow:none;color:var(--engraved)}
+.meadow footer :is(.plain,.crumb):not(.here){background:var(--plate);color:#fff;font-weight:600}
+.meadow footer .plain.here{color:var(--mark)}
 .meadow footer .crumb{margin-left:auto}
 .meadow .alone{grid-column:1/3;justify-self:center;max-width:34rem}
 .meadow .alone .text{padding:2rem 2.2rem 2.2rem}
 .meadow .alone blockquote{margin:0}
 .meadow .sheet_{flex:1;align-self:center;display:flex;flex-direction:column;width:min(74rem,100%);max-height:41rem;margin:auto;padding:2rem 2.4rem 1.6rem;overflow:auto;scrollbar-width:none}
-.meadow .sheet_ h2{font:640 3.3rem/1 var(--serif);letter-spacing:-.025em}
-.meadow .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 9.6rem minmax(0,1.25fr);gap:2.2rem;margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--paper-ink)}
-.meadow .two h4{font:600 1.35rem/1.1 var(--serif);margin-bottom:.5rem}
+.meadow .sheet_ h2{font-size:3.3rem;font-weight:800;font-stretch:78%;line-height:1}
+.meadow .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 9.6rem minmax(0,1.25fr);gap:2.2rem;margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--white)}
+.meadow .two h4{font-size:1.35rem;font-weight:700;font-stretch:82%;line-height:1.1;margin-bottom:.5rem}
 .meadow .two p{margin-top:.8rem;font-size:1.2rem;line-height:1.46}
 .meadow .two .now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1.3rem}
-.meadow .print{flex:none;margin:0;align-self:start;width:11.4rem;height:14.2rem;background:#fdfaf1;padding:.3rem;box-shadow:0 0 0 1px #2a211a1f,0 .12rem .3rem #0003;transform:rotate(1.1deg)}
+.meadow .print{flex:none;margin:0;align-self:start;width:11.4rem;height:14.2rem;background:var(--page);padding:.3rem}
 .meadow .print img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 .meadow .two .big{font-weight:600}
 .meadow .two .primary{margin-top:1.4rem}
@@ -112,7 +110,8 @@ body.hc .meadow .post{background:#000}
  .meadow:not(.others) .known .print{display:none}
  .meadow.cover{padding:.5rem .9rem .3rem}
  .meadow header{position:absolute}
- .meadow header h2{font-size:1.3rem}
+.meadow header h2{font-size:2.7rem}
+.meadow header{width:max-content;max-width:100%;background:var(--plate);padding:.6rem 1rem}
  .meadow .pickets{grid-template-columns:14.5rem minmax(0,1fr);gap:.8rem;padding:.1rem 0 .2rem}
  .meadow .herd{margin-top:1.9rem;max-height:calc(100% - 1.9rem)}
  .meadow .herd button{padding-block:.34rem .4rem}

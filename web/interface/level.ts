@@ -10,10 +10,10 @@ import type {Account} from './account'
 import type {Why} from './verdict'
 export const least=0,most=110,step=5,real=100
 export const marks=[20,50,80,100] as const
-const names=()=>[tr`First shows`,tr`National`,tr`International`,tr`Five stars, as in real life`]
+const names=()=>[tr`First shows`,tr`National`,tr`International`,tr`Five star`]
 export const whole=(n:number)=>Math.min(most,Math.max(least,Math.round(n/step)*step))
 // The word at this number, or the one below it.
-export const word=(n:number)=>n>real?tr`Harder than real life`:n<marks[0]?tr`Quieter than first shows`:names()[marks.filter(m=>m<=n).length-1]
+export const word=(n:number)=>n>real?tr`Above five star`:n<marks[0]?tr`Below first shows`:names()[marks.filter(m=>m<=n).length-1]
 // What the number does. `rail` is how many rails they have down and `pace` how
 // fast they ride, both against real life. 80, 100 and 110 are the three
 // settings that the career has had: Forgiving, True to life and Hard.
@@ -52,9 +52,9 @@ export function propose(q:Seen):Proposal{
 // the count is enough: she has said already why.
 export function because(q:Seen,why=true):string{
  const {fences,jumped,met,down,stops,cost}=q,first=cost[0]?.[0]
- const count=met===fences?tr`You met all ${fences} fences right.`:met<2?tr`You jumped ${jumped} of ${fences} fences.`:stops?tr`You met ${met} of ${fences} fences right, with ${counted(stops,'refusal')}.`:down?tr`You met ${met} of ${fences} fences right, with ${counted(down,'rail')} down.`:tr`You met ${met} of ${fences} fences right.`
- const more=!first?q.swift>=.95?tr`And that at ${Math.round(q.pace*60)} metres a minute.`:'':
-  ({turn:tr`The turns cost you balance.`,distance:tr`The last stride did not always fit.`,ask:tr`The moment to ask was the hard part.`,line:tr`You were not always in the middle.`,pace:tr`The canter was not always strong enough.`})[first]
+ const count=met<2?tr`${jumped} of ${fences} fences jumped.`:stops?tr`${met} of ${fences} fences right, ${counted(stops,'refusal')}.`:down?tr`${met} of ${fences} fences right, ${counted(down,'rail')} down.`:tr`${met} of ${fences} fences right.`
+ const more=!first?q.swift>=.95?tr`${Math.round(q.pace*60)} m/min.`:'':
+  ({turn:tr`Work on the turns.`,distance:tr`Work on the distances.`,ask:tr`Work on when to ask.`,line:tr`Work on the line.`,pace:tr`Work on the canter.`})[first]
  return why&&more?count+' '+more:count
 }
 // Where a round would end up in a Grand Prix: the average over some weeks.

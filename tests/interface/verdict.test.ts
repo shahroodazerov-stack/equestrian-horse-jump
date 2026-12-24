@@ -63,7 +63,7 @@ const report=(more:Partial<Jump>):Jump=>({index:2,call:'right',off:0,cause:'none
 const with22=(jump:Partial<Jump>,...more:Partial<RideEvent>[])=>judge({steps:[],fatigue:0,version:22,events:[lift,...more.map(q=>({tick:960,index:2,value:4,limb:2,plane:1,u:0,v:0,type:0,...q})),{tick:1040,type:Happens.Jumped,index:2,value:.8,limb:-1,plane:-1,u:0,v:0,jump:report(jump)}]},c,lift)
 assert.deepEqual((({word,why,good,fore,hind})=>({word,why,good,fore,hind}))(with22({})),{word:'right',why:'none',good:true,fore:.12,hind:.09})
 const deep=with22({call:'deep',off:-.48,cause:'fast',forward:6.6},{type:Happens.Rattle,value:.05},{type:Happens.Rail,tick:995})
-assert.equal(deep.word,'rail');assert.equal(phrase(deep.why),'Too much pace');assert.equal(deep.off,-.48);assert.equal(deep.pace,6.6);assert.equal(deep.faults,4);assert.equal(deep.call,'deep')
+assert.equal(deep.word,'rail');assert.equal(phrase(deep.why),'Too fast');assert.equal(deep.off,-.48);assert.equal(deep.pace,6.6);assert.equal(deep.faults,4);assert.equal(deep.call,'deep')
 assert.equal(with22({call:'long',off:.6,cause:'distance'}).word,'long');assert.equal(with22({call:'long',off:.6,cause:'distance'}).why,'long')
 assert.equal(with22({saved:true,call:'deep',off:-.3,cause:'aid',aid:.7}).word,'lucky');assert.equal(with22({cause:'aid',aid:.7}).why,'stride')
 assert.equal(with22({cause:'aid',aid:-.1}).why,'late');assert.equal(with22({cause:'aid',aid:null}).why,'unasked')

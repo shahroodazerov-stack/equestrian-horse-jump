@@ -1,4 +1,4 @@
-# The music of The Last Stride, note by note. Everything grows from one melody.
+# The music of Showjumper, note by note. Everything grows from one melody.
 #
 # A canter is three beats and a silence. So is the theme: three steps and a breath.
 # And each time the leap of the third step is higher, as fences are: a fourth, a

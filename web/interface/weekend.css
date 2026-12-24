@@ -1,32 +1,31 @@
 /* The show on one sheet of paper. Three columns that read from left to right:
    when, after whom, against what. Lines of ink, no boxes. */
-.weekend{--line:#2a211a2b;--red:#a8322a;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.13fr) minmax(0,1.13fr);gap:min(1rem,1.7vh) 2.6rem;align-content:start;padding:min(1.5rem,2.7vh) 2.2rem min(1.4rem,2.4vh);max-width:78rem;transform:rotate(-.2deg);font-variant-numeric:tabular-nums lining-nums}
-.weekend header{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,2.41fr);gap:.2rem 2.6rem;align-items:baseline;padding-bottom:min(1rem,1.8vh);border-bottom:1px solid var(--paper-ink)}
+.weekend{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.13fr) minmax(0,1.13fr);gap:min(1rem,1.7vh) 2.6rem;align-content:start;padding:min(1.5rem,2.7vh) 2.2rem min(1.4rem,2.4vh);max-width:78rem;font-variant-numeric:tabular-nums lining-nums}
+.weekend header{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,2.41fr);gap:.2rem 2.6rem;align-items:baseline;padding-bottom:min(1rem,1.8vh);border-bottom:1px solid var(--white)}
 .weekend h2{margin:0;font-size:min(1.7rem,3.9vh);line-height:1.15}
-.weekend blockquote{margin:0;font:500 min(1.55rem,3.6vh)/1.28 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
-.weekend header p{grid-column:2;margin:0;max-width:none;color:var(--paper-soft)}
+.weekend blockquote{margin:0;font-size:min(1.55rem,3.6vh);font-weight:500;line-height:1.38}
+.weekend header p{grid-column:2;margin:0;max-width:none;color:var(--soft)}
 .weekend h3{margin:0;font-size:min(1.22rem,2.9vh);line-height:1.2}
-.weekend section>p{margin:.15rem 0 .45rem;color:var(--paper-soft);max-width:none;min-height:1.4em}
+.weekend section>p{margin:.15rem 0 .45rem;color:var(--soft);max-width:none;min-height:1.4em}
 .weekend small{font-size:.95rem}
 .weekend .programme h3{margin-bottom:min(.4rem,.8vh)}
 .weekend .round{display:grid;grid-template-columns:2.7rem minmax(0,1fr) auto;gap:0 .3rem;align-items:baseline;width:100%;padding:min(.42rem,.72vh) 0;border-bottom:1px solid var(--line);text-align:left;color:inherit;background:none;font:inherit;line-height:1.25}
-.weekend .round i{font-style:normal;color:var(--paper-soft)}
+.weekend .round i{font-style:normal;color:var(--soft)}
 .weekend .round b{font-weight:600}
-.weekend .round small{display:block;color:var(--paper-soft)}
-.weekend .round.big>span:nth-of-type(1)>b{font:600 min(1.24rem,2.9vh)/1.15 var(--serif)}
+.weekend .round small{display:block;color:var(--soft)}
+.weekend .round.big>span:nth-of-type(1)>b{font-size:min(1.24rem,2.9vh);font-weight:700;font-stretch:82%;line-height:1.15}
 .weekend .round .end{text-align:right;max-width:8rem}
-.weekend .round:is(.shut,.left,.missed)>span:nth-of-type(1)>b{color:var(--paper-soft);font-weight:500}
+.weekend .round:is(.shut,.left,.missed)>span:nth-of-type(1)>b{color:var(--soft);font-weight:500}
 .weekend .round.now{border-bottom:2px solid var(--red)}
 .weekend .round.now .end b{color:var(--red)}
-.weekend button.round:is(:hover,:focus-visible){background:#5a3c1414}
+.weekend button.round:is(:hover,:focus-visible){background:var(--tint)}
 .weekend .turn{display:grid;grid-template-columns:1.8rem minmax(0,1fr) 1.5rem 4.1rem;gap:0 .4rem;align-items:baseline;padding:min(.24rem,.42vh) 0 min(.3rem,.52vh);border-bottom:1px solid var(--line);line-height:1.16}
 .weekend .turn>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .weekend .turn small{display:block;padding-left:2.3em;overflow:hidden;text-overflow:ellipsis}
 .weekend .turn>span:nth-of-type(n+2){text-align:right}
 .weekend .turn .wide{grid-column:3/5}
-.weekend .turn i{font-style:normal;color:var(--paper-soft)}
+.weekend .turn i{font-style:normal;color:var(--soft)}
 .weekend .turn.me{border-bottom:2px solid var(--red);font-weight:640}
 .weekend .turn.me i{color:var(--red)}
 .weekend .fl{outline-color:#0003;margin-right:.55em}
 @media (max-width:900px){.weekend,.weekend header{grid-template-columns:minmax(0,1fr)}.weekend header p{grid-column:1}}
-.body:has(.weekend){-webkit-mask-image:none;mask-image:none}

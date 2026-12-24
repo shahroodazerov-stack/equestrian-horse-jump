@@ -31,11 +31,11 @@ export const rules:Rule[]=[
  {kind:'turn',is:(e,r)=>!!e.jump&&e.jump.radius<16&&saved(r,e.jump)>.8,best:(e,r)=>saved(r,e.jump!)},
  {kind:'last',is:()=>true,best:(e,r)=>r.film.efforts.indexOf(e)}
 ]
-const names:Record<Kind,()=>string>={out:()=>tr`Eliminated`,rail:()=>tr`Rail down`,water:()=>tr`Foot in the water`,stop:()=>tr`Refusal`,touch:()=>tr`Touched, and it stayed up`,turn:()=>tr`The shortest turn`,bold:()=>tr`The bold distance`,last:()=>tr`The last fence`}
+const names:Record<Kind,()=>string>={out:()=>tr`Eliminated`,rail:()=>tr`Rail down`,water:()=>tr`Foot in the water`,stop:()=>tr`Refusal`,touch:()=>tr`Touched`,turn:()=>tr`Shortest turn`,bold:()=>tr`Stride left out`,last:()=>tr`Last fence`}
 // What a good fence gained, before the words about the jump itself.
 const gained:Partial<Record<Kind,(j:Jump,r:Round)=>string>>={
  turn:(j,r)=>tr`Turned on ${j.radius.toFixed(1)} m. The track gives ${r.way.get(j.gate)!.radius.toFixed(1)} m.`,
- bold:j=>omitted(j)>0?tr`${j.strides} strides where the course walks ${j.walked}.`:tr`Took off a long way out, and it held.`
+ bold:j=>omitted(j)>0?tr`${j.strides} strides where the course walks ${j.walked}.`:tr`Long take-off.`
 }
 export function decisive(film:Stock,done:boolean):Decisive|undefined{
  const course=film.course,r:Round={course,film,done,way:new Map(ways(course).map(w=>[w.i,w]))}

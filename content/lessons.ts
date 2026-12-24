@@ -42,34 +42,34 @@ function walk(){
   gate([0,12],down),gate([0,-9],down,1,.2,0,1),gate([30,6],up,2,.5,0,2),gate([30,30],up,3)],route,0,120),spawn:[-30,-54] as P,len:length(route.slice(from))}
 }
 // 2. Wide turns, and a fence at the end of each.
-const steering=()=>round('steer',tr`Straight and turn`,tr`Meet each fence in the middle.`,[
+const steering=()=>round('steer',tr`Straight and turn`,tr`Jump the middle of each fence.`,[
  gate([-30,-47],up),gate([-30,-16],up,1,.4,0,3),gate([-2,-4],down,2,.5,0,4),gate([28,8],up,3,.6,0,2),gate([28,32],up,4)],sides([-30,-2,28],14,-20,32),0,120)
 // 3. Turns that cost power: 9 m from the middle.
 function rhythm(){
  const route:P[]=[[26,-47]]
  line(route,[26,8]);arc(route,17,8,9,0,pi);line(route,[8,-20]);arc(route,-1,-20,9,0,-pi);line(route,[-10,14]);arc(route,-19,14,9,0,pi);line(route,[-28,-32])
- return round('rhythm',tr`Leg in the beat`,tr`One leg in every stride, and he comes out of the turn with power.`,[
+ return round('rhythm',tr`Leg in the beat`,tr`One leg, once a stride.`,[
   gate([26,-47],up),gate([26,-18],up,1,.5,0,5),gate([8,-9],down,2,.6,0,1),gate([-10,0],up,3,.65,0,4),gate([-28,-8],down,4,.7,0,6),gate([-28,-32],down,5)],route,0,120)
 }
 // 4. Long straight lines, so that there is time to take him together and to let go.
-const distance=()=>round('spot',tr`Take and give`,tr`Close both hands, and open them again.`,[
+const distance=()=>round('spot',tr`Take and give`,tr`Both hands closed, then open.`,[
  gate([-30,-47],up),gate([-30,-10],up,1,.6,0,2),gate([-2,-4],down,2,.65,0,1),gate([26,-6],up,3,.7,0,3),gate([26,26],up,4,.75,0,5),gate([26,42],up,5)],sides([-30,-2,26],24,-24,42),0,120)
 // 5. The same 24 m three times. As it comes they are six strides.
 export const between=24
-const strides=()=>round('strides',tr`Shorter and longer`,tr`The same 24 metres in six strides, in seven, and in five.`,[
+const strides=()=>round('strides',tr`Shorter and longer`,tr`24 m in six strides, in seven, in five.`,[
  gate([-30,-47],up),gate([-30,-20],up,1,.3,0,1),gate([-30,4],up,2,.3,0,1),gate([-2,14],down,3,.3,0,4),gate([-2,-10],down,4,.3,0,4),
  gate([26,-10],up,5,.3,0,3),gate([26,14],up,6,.3,0,3),gate([26,34],up,7)],sides([-30,-2,26],26,-26,34),0,120)
 // 6. Six fences to go with him, two and two: 21.8 m are five strides, 18.2 m are four.
-const related=()=>round('related',tr`Go with him`,tr`Up with the horse, down after him, six times.`,[
+const related=()=>round('related',tr`Go with the jump`,tr`Fold at the take-off, sit up after it.`,[
  gate([-28,-47],up),gate([-28,-18],up,1,.75,0,2),gate([-28,3.8],up,2,.8,0,3),gate([0,12],down,3,.8,0,4),gate([0,-6.2],down,4,.85,0,5),
  gate([28,2],up,5,.8,.6,3),gate([28,26],up,6)],sides([-28,0,28],24,-24,26),0,120)
 // 7. Two strides inside the first double, one inside the second. 11 m and 7.6 m,
 // placed so that a steady canter meets all of them.
-const doubles=()=>round('double',tr`A combination`,tr`In and out: two strides, then one.`,[
+const doubles=()=>round('double',tr`A combination`,tr`Two strides, then one.`,[
  gate([-28,-47],up),gate([-28,-14],up,1,.85,0,6),gate([0,13],down,2,.85,0,4,1),gate([0,2],down,2,.85,0,4,2),
  gate([28,-8],up,3,.9,0,2,1),gate([28,-.4],up,3,.85,0,2,2),gate([28,22],up,4)],sides([-28,0,28],24,-24,22),0,120)
 // 8. All of it, and nobody takes you back. Seven jumps up to one metre.
-const course=()=>round('course',tr`A first course`,tr`Seven jumps, one after the other. This one is all yours.`,[
+const course=()=>round('course',tr`A first course`,tr`Seven jumps.`,[
  gate([-30,-47],up),gate([-30,-20],up,1,.8,0,2),gate([-30,12],up,2,.85,.6,3),gate([0,8],down,3,.9,0,1),gate([0,-13.8],down,4,.9,0,5),
  gate([30,-10],up,5,.9,0,4,1),gate([30,1],up,5,.9,0,4,2),gate([30,27],up,6,1,.7,0),gate([30,43],up,7)],sides([-30,0,30],26,-26,43),4.2)
 export const lessons=[walk(),steering(),rhythm(),distance(),strides(),related(),doubles(),course()]

@@ -1,9 +1,9 @@
 {
- "name": "the-last-stride-desktop",
- "productName": "The Last Stride",
+ "name": "showjumper-desktop",
+ "productName": "Showjumper",
  "version": "0.12.0",
- "description": "The Last Stride for Windows, Linux and macOS",
- "author": "The Last Stride",
+ "description": "Showjumper for Windows, Linux and macOS",
+ "author": "Showjumper",
  "private": true,
  "license": "UNLICENSED",
  "type": "module",

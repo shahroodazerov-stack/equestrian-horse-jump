@@ -77,8 +77,11 @@ export class Keys{
   this.give('long','short',own?m[2]:0,grows,t,.03)
   this.give('up','down',own||s[19]>=0?m[4]:this.help.takeOff?m[1]:0,weigh,t,.02)
   const steer=Math.round((rein('right')-rein('left'))*64)/64
-  const c=this.body.read({help:this.help,target:s[5],air:s[19]>=0,country},ms,steer,noPad())
-  for(const k of [0,1,2,3,4])m[k]=c[k]
+  // From 26 on each leg has a key of its own, and he holds it as long as it shall press.
+  const legs=m.length>8
+  if(legs)for(const [k,i] of [['latL',8],['latR',9]] as const)if(m[i]!>0){if(!held.has(k))held.set(k,t)}else held.delete(k)
+  const c=this.body.read({help:this.help,target:s[5],air:s[19]>=0,country,own:legs},ms,steer,noPad())
+  for(const k of legs?[0,1,2,3,4,8,9]:[0,1,2,3,4])m[k]=c[k]!
   m[5]|=c[5]
  }
 }

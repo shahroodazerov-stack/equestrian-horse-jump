@@ -40,7 +40,7 @@ export type Ridden=Done&{verdict:K.Verdict,round:Round,result?:Result}
 export function desk(c:K.Career,m:Memory,o:Options={}){
  const looked=o.looked??[]
  // Whose horse it is stands in the memory, because a person brought it.
- const whose=()=>{for(const h of c.state!.horses)if(!h.lent){const w=m.horses[h.id]?.owner;if(w)h.owner=w;else delete h.owner}}
+ const whose=()=>{for(const h of c.state!.horses)if(!h.lent&&!h.call){const w=m.horses[h.id]?.owner;if(w)h.owner=w;else delete h.owner}}
  whose();K.wanted(c)
  const buys=o.buys??((h:K.Horse)=>dice(c.state!.seed,'valentin buys',c.season,c.state!.week,h.name)()<.6)
  const note=(more:readonly Fact[])=>N.remember(m,c,more)
@@ -116,6 +116,8 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   giveBack(){const {x,facts}=act(()=>K.giveBack(c));return {done:x,facts}},
   sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>K.sell(c,h),to?{to}:{});return {done:x,facts}},
   build(id:string){const {x,facts}=act(()=>K.build(c,id));return {done:x,facts}},
-  answer(yes:boolean){K.answer(c,yes)}}
+  answer(yes:boolean){K.answer(c,yes)},
+  // The owner on the telephone, see owners.ts.
+  call(yes:boolean){const {x,facts}=act(()=>K.reply(c,yes));return {done:x,facts}}}
 }
 export type Desk=ReturnType<typeof desk>

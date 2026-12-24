@@ -134,7 +134,7 @@ try{
  await act('retire');await act('retired')
  assert.match(await title(),/Retired/)
  assert.ok((await p.locator('.talk p').first().innerText()).length>5,'Somebody says something about the round')
- await act('whole');const parts=p.locator('.report [data-act^=part]');if(await parts.count())await parts.last().click()
+ await act('whole');const table=p.locator('.report [data-act=view1]');if(await table.count())await table.click()
  assert.match(await p.locator('.classend .me').innerText(),/Ret\./)
  assert.match(await p.locator('#ui .primary').innerText(),/^On to |evening$/)
  await act('c-here')
@@ -155,10 +155,11 @@ try{
  assert.ok(pages<=5,pages+' pages from one ring to the next');assert.ok(read<=330,read+' words from one ring to the next')
  await p.screenshot({path:out+'/next.jpg',quality:88})
  // One round of it, and then straight to the start list of the next class. The page of the
- // show comes between them only with somebody who has something to say.
+ // show comes between them only with somebody who has something to say, or with the evening
+ // in the stable before the next day.
  await act('c-ride');await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing'))
  await p.keyboard.press('Escape');await act('retire');await act('retired');await act('c-back')
- assert.ok(await p.locator('.order .me').count()||await p.locator('.show .talk').count(),'A page between two rounds without anybody on it: '+await title())
+ assert.ok(await p.locator('.order .me').count()||await p.locator('.show .talk,[data-act=yard-evening]').count(),'A page between two rounds without a reason: '+await title())
  assert.deepEqual(errors,[])
  console.log(`Career pages: three sizes, two classes, one reload. ${pages} pages and ${read} words from one show to the next`)
 }finally{await b.close()}
