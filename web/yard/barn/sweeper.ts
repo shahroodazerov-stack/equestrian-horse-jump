@@ -11,7 +11,7 @@ import type {Stage} from './stage'
 
 const {PI,sin,cos,atan2}=Math
 // Where he stands in the frame of the box, and where he faces: along the aisle and half to you.
-const place=[4.02,-1.12] as const,faces=-1.02
+const place=[4.24,-.98] as const,faces=-1.02
 export const pace=1.12                       // seconds for a stroke there and back again
 // Between six and ten in the morning, on about every other day that one comes in.
 export const sweeps=(at:number,week:number)=>at>=5.5&&at<10.2&&chance(week*3.7+1,41.3)<.6

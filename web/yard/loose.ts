@@ -20,6 +20,7 @@ import {V,clip,group,mix} from '../mesh'
 import {bearingToe} from '../hoof'
 import {rasped} from './hoofs'
 import {fitOf,moved,shaped,standard,wear,type Build as Frame} from '../horse/build'
+import {CHEST,limber as bendable} from '../horse/rig-bend'
 import type {Horse} from '../../content/wardrobe'
 
 const {PI:pi,sin,cos,floor,hypot,atan2,abs,max,min}=Math
@@ -360,6 +361,11 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  // and the shine lie on top here, where the brush can reach them (barn/coat.ts).
  const own=marksFor(frame),kept={...careOf(frame),bloom:0,dust:0}
  const {material,state,film}=hide(look,low,fit_!==fit,own,kept)
+ // The ride gives the skin in front of the saddle to a joint of its own (`horse/rig-bend.ts`)
+ // and writes that into the lists that all horses share. So the joint has to stand at the
+ // same place here, before those of the neck. Without it withers, breast and belly behind
+ // the elbow hung on the first link of the neck and went up as soon as the head went down.
+ bendable(horse.skeleton)
  // Seven more joints for the neck, on the same skeleton.
  const old=horse.skeleton,extra=names.map(name=>{const b=new T.Bone();b.name=name;b.matrixAutoUpdate=false;return b}),parent=old.bones[0].parent!
  for(const b of extra)parent.add(b)
@@ -383,7 +389,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  // The bones have been set for a grown horse. Now each is drawn in.
  function reshape(c:Carriage){
   const {legs,trunk}=shape_,r=c.reform!;if(!r)return
-  for(const n of ['Spine','Loin','Pelvis','LRibs','RRibs'])part.get(n)!.matrix.multiply(trunk)
+  for(const n of ['Spine',CHEST,'Loin','Pelvis','LRibs','RRibs'])part.get(n)!.matrix.multiply(trunk)
   legs.forEach((l,i)=>l.all.forEach((m,k)=>{
    const b=leg[i][k].matrix.multiply(m);if(!c.given){if(k){b.elements[12]+=l.move.x;b.elements[14]+=l.move.z}return}
    // Its joints are where they belong already. Hip and blade end in the joint too.
