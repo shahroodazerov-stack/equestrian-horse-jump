@@ -70,8 +70,8 @@ function draw(){
  const l=loop,hud=document.getElementById('hud');if(!l||!hud)return
  document.body.classList.add('fencing');document.body.classList.toggle('told',!!l.told)
  let tally=document.getElementById('threes')
- if(!tally){tally=document.createElement('div');tally.id='threes';hud.append(tally);goal=''}
- const n=Math.min(3,l.row),mine=`<span>${tr`Fence ${l.fence}, three right in a row`}</span><i class="tally${n>2?' done':''}" role="img" aria-label="${tr`${n} of ${3}`}">${[0,1,2].map(i=>`<u${i<n?' class="on"':''}></u>`).join('')}</i>`
+ if(!tally){tally=document.createElement('div');tally.id='threes';tally.className='task';hud.append(tally);goal=''}
+ const n=Math.min(3,l.row),mine=`<span>${tr`Fence ${l.fence}, three right in a row`}</span><b class="${n>2?'done':''}" role="img" aria-label="${tr`${n} of ${3}`}">${n}/3</b>`
  if(mine!==goal)tally.innerHTML=goal=mine
  let box=document.getElementById('told')
  if(!l.told){box?.remove();html='';return}

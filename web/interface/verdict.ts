@@ -21,7 +21,7 @@ export const whys:Record<Why,[string,string]>={
  impulsion:['No power','Leg and hand before the turn.'],
  balance:['On the forehand','Half-halt three strides out.'],
  turn:['Unbalanced in the turn','Sit up before you turn.'],
- landing:['Still flat from the last fence','Sit up in the first stride.'],
+ landing:['Flat after the last fence','Sit up in the first stride.'],
  line:['Off the middle','Look at the fence while you turn.'],
  angle:['At an angle','Go deeper into the turn.'],
  fast:['Too fast','Sit up and wait.'],
@@ -37,7 +37,7 @@ export const whys:Record<Why,[string,string]>={
  height:['High for this horse','Ride it the same again.'],
  sight:['Looking at it','More leg when the ears go forward.'],
  trust:['Did not trust it','Jump an easy one first.'],
- rider:['You were out of the saddle','Sit for three strides, then ride.'],
+ rider:['Out of the saddle','Sit for three strides, then ride.'],
  heat:['Too hot','Soften the hand before the turn.'],
  touch:['Only a touch','Change nothing.']
 }

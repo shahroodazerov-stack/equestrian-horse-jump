@@ -1,7 +1,7 @@
 /* The page before a ride: the arena from edge to edge, one shade above and one
    below, and the letters on them. */
 .before{display:flex;flex-direction:column;justify-content:space-between;padding:5.2vh var(--edge) 4vh}
-.before:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(var(--night)/.82) 0,rgb(var(--night)/.5) 13vh,rgb(var(--night)/0) 31vh),linear-gradient(0deg,rgb(var(--night)/.94) 0,rgb(var(--night)/.72) 10vh,rgb(var(--night)/0) 25vh)}
+.before:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.58) 15vh,rgb(var(--night)/0) 34vh),linear-gradient(0deg,rgb(var(--night)/.94) 0,rgb(var(--night)/.76) 11vh,rgb(var(--night)/0) 27vh)}
 .before .ground.ground{position:absolute;inset:0;object-fit:cover;z-index:-2;width:100%;height:100%;object-position:calc(100%*var(--hx,.5)) 50%}
 .before.alive .ground{display:none}
 .before>header{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem}

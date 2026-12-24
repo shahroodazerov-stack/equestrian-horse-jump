@@ -49,7 +49,7 @@
 /* Faults and time alone. */
 .hud-minimal .strap .who,.hud-minimal .strap .above:not(.ahead,.behind){display:none}
 /* In a lesson and at one fence again something else stands in the corner. */
-.lesson .lower,.fencing .lower{bottom:calc(max(4vh,16px) + 3.9em)}
+.lesson .lower,.fencing .lower{bottom:calc(var(--foot) + 3.7em)}
 /* A replay has its buttons along the lower edge. */
 .ride-ui~.hud .lower{bottom:auto;top:var(--foot)}
 .ride-ui~.hud .strap .above{order:2}
