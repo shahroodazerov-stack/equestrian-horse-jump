@@ -1,7 +1,7 @@
 // An arrival as a picture: which shot is on, where the horse is in it and what it shows.
 // It knows the view of the game and nothing of its pages, so the tool that takes the
 // pictures (tools/career/arrival-page.ts) plays the same one as the game.
-import {PerspectiveCamera} from 'three'
+import {PerspectiveCamera,type Mesh,type Object3D} from 'three'
 import type {Course} from '../../../content/courses'
 import type {Mood,Way as Mind} from '../../horse/reactions'
 import type {Run} from '../../run'
@@ -16,6 +16,8 @@ export type Cut={kind:Kind,seconds:number}
 export type Scene={does:Does,fence?:number,side:1|-1,turn:number,cuts:readonly Cut[]}
 type View=Awaited<ReturnType<typeof gameView>>
 export type Pair={wasm:WebAssembly.Module,horse:number,version:number,mount?:Run['rec']['mount']}
+// What belongs to a full house. Whoever sits there is a card, and these come with them.
+const public_=new Set(['Hand flags','Painted signs','Public shadows','Public footing','Prams'])
 // The camera of the replay does the same, see web/show/replay/film.ts. That file brings
 // the pages of the game with it, and here there are none.
 function through(c:PerspectiveCamera,e:Eye,aspect:number){
@@ -30,27 +32,38 @@ export class Stage{
  private carry=0
  private on=-1
  private readonly mind:Mind
+ private readonly does:Does
  private readonly before:Mind['follow']
+ private readonly away:Object3D[]
  constructor(private readonly view:View,course:Course,pair:Pair,readonly scene:Scene){
-  const {does,fence,side,turn,cuts}=scene,make=(way:ReturnType<typeof wayIn>)=>new Walk(pair.wasm,course,pair.horse,pair.version,pair.mount,way)
-  const ring=cuts.find(q=>q.kind==='ring')?.seconds??0,way=wayIn(course,does,ring),walk=make(way),up=fence===undefined?undefined:wayTo(course,fence);let from=0
+  const {fence,side,turn,cuts}=scene,up=fence===undefined?undefined:wayTo(course,fence)
+  // Hedges and tables are known only once the ring stands. If something is in the way to
+  // the fence, the horse stops at the gate.
+  const does=this.does=scene.does==='fence'&&!up?'blows':scene.does,make=(way:ReturnType<typeof wayIn>)=>new Walk(pair.wasm,course,pair.horse,pair.version,pair.mount,way)
+  const ring=cuts.find(q=>q.kind==='ring')?.seconds??0,way=wayIn(course,does,ring),walk=make(way);let from=0
   for(const {kind,seconds} of cuts){
    // A fence that it remembers has a walk of its own. The lens is square to that.
-   const own=kind==='head'&&does==='fence'&&up,end=way.halt??pace*(ring+seconds)
+   const own=kind==='head'&&does==='fence'?up:undefined,end=way.halt??pace*(ring+seconds)
    const lens=kind==='place'?placeLens(course,turn):kind==='ring'?ringLens(course,way,side,pace*ring):own?headLens(course,up,side,0,up.halt!,fence):headLens(course,way,side,pace*ring,end)
    this.parts.push({kind,from,to:from+=seconds,lens,walk:own?make(up):walk})
   }
   this.seconds=from
+  // On the first morning the seats are empty. Those who work at the gate are there.
+  this.away=view.scene.children.filter(o=>o.visible&&(public_.has(o.name)||(o as Mesh).geometry?.attributes?.cloth&&(o as Mesh).geometry.attributes.lit))
+  for(const o of this.away)o.visible=false
   // While he walks here his mind is ours. Afterwards the ride has it again.
   this.mind=view.actor.way as Mind;this.before=this.mind.follow
   this.mind.follow=(s,revision,clock)=>{
    this.before?.(s,revision,clock);const part=this.part;if(part)this.mind.mood=this.shows(part.walk,this.mind.mood)
   }
  }
+ // It looks to the side of the lens first: a lens on its right is right of nought there.
  private shows(w:Walk,on:Readonly<Mood>){
   // A walk that leads to a fence begins with the head on its way up.
-  const {does,side}=this.scene,late=does==='fence'&&!w.way.wait&&(w.way.halt??0)<3?1.2:does==='walks'?0:-Math.max(0,(w.way.halt??0)/pace-3)
-  return moodOf(does==='fence'&&!w.way.halt?'looks':does,w.ticks/120+late,w.still,side,on)
+  const {does}=this,{halt}=w.way
+  // The head comes up in the last seconds before he stands. On his way in, a horse that
+  // minds a fence goes like any other.
+  return moodOf(does==='fence'&&!halt?'walks':does,w.ticks/120-Math.max(-1.2,halt?halt/pace-2.6:0),w.still,-this.scene.side,on)
  }
  get part(){return this.parts.find(p=>this.at<p.to)??this.parts.at(-1)!}
  // Goes on by so many seconds. The horse walks only while a shot shows it.
@@ -67,5 +80,5 @@ export class Stage{
   view.lend(this.eye,{focus:p.kind==='head'?Math.hypot(horse[0]-e.at[0],horse[2]-e.at[2]):away,aperture:o.calm?0:e.open*o.depth,travel:undefined})
   view.draw(s,dt,s[0]/120,0,o.calm,6.1,47,0,0,Infinity,false,false,1,run.leanAt(s),{head:0,eye:0},run.rec.version,run.travelAt(s),run.shoesAt(s))
  }
- end(){this.mind.follow=this.before;this.view.lend();this.view.reset()}
+ end(){for(const o of this.away)o.visible=true;this.mind.follow=this.before;this.view.lend();this.view.reset()}
 }

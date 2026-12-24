@@ -48,7 +48,7 @@ const views:Record<string,View[]>={
  paris:[[[-36,15,54],[8,5,-24],56],[[0,13.5,57],[0,8,-40],56],[[37,12,46],[-12,7,-30],56]]
 }
 const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
-export function views_(c:Course):View[]{
+export function viewsOf(c:Course):View[]{
  if(wild(c)){
   const d:P=[sin(c.yaw),cos(c.yaw)],at=(ahead:number,side:number,up:number):At=>{const x=c.spawn[0]+ahead*d[0]+side*d[1],v=c.spawn[1]+ahead*d[1]-side*d[0];return [x,ground(c,x,-v)+up,-v]}
   return [1,-1].map((s):View=>[at(-13,6*s,6.5),at(34,-5*s,1.5),50])
@@ -58,7 +58,7 @@ export function views_(c:Course):View[]{
  return [1,-1].map((s):View=>[[s*x*1.08,11.5,z*1.14],[(s>0?to[0]:to[0]*.5)*.7,to[1]*.35+1,to[2]*.8],54])
 }
 export function placeLens(c:Course,turn:number):Lens{
- const list=views_(c),[at,to,fov]=list[turn%list.length],n=hypot(to[0]-at[0],to[2]-at[2]),d=[(to[0]-at[0])/n,(to[2]-at[2])/n]
+ const list=viewsOf(c),[at,to,fov]=list[turn%list.length],n=hypot(to[0]-at[0],to[2]-at[2]),d=[(to[0]-at[0])/n,(to[2]-at[2])/n]
  // It moves a metre and a half on its rail, along the ring and not into it.
  return (t,_,aspect)=>{const k=(t-.5)*1.5,p:At=[at[0]-d[1]*k,at[1],at[2]+d[0]*k];return {at:p,to:[to[0]-d[1]*k*.5,to[1],to[2]+d[0]*k*.5],fov:aspect<1.1?min(68,fov*1.25):fov,open:.004}}
 }
@@ -67,7 +67,19 @@ export function placeLens(c:Course,turn:number):Lens{
 // Somebody of normal height stands inside, a little beside the lane, and sees the gate
 // with the name of the town and the horse coming in under it.
 const spot=(c:Course,from:P,yaw:number,far:number,a:number,up:number):At=>{const b=yaw+a,x=from[0]+far*sin(b),v=from[1]+far*cos(b);return [x,ground(c,x,-v)+up,-v]}
-const clear=(c:Course,at:At,see:At[])=>wild(c)?1:min(free(c,at[0],-at[2])-.5,...see.map(q=>min(sight(c,at,q),open(c,at,q))))
+// The boards of start and finish are no fences, so `sight` knows nothing of them. Metres
+// by which a line of sight goes past the nearest one, below nought behind it.
+const board=1.2,tallest=2.8
+export function signs(c:Course,from:At,to:At){
+ let room=9
+ for(const g of c.g)if(!g.k)for(const s of [1,-1]){
+  const [x,,z]=on(g,0,s*(g.w/2+1.7),0),dx=to[0]-from[0],dz=to[2]-from[2],u=max(0,min(1,((x-from[0])*dx+(z-from[2])*dz)/(dx*dx+dz*dz||1)))
+  room=min(room,max(hypot(from[0]+dx*u-x,from[2]+dz*u-z)-board,from[1]+(to[1]-from[1])*u-tallest))
+ }
+ return room
+}
+// By how much the lens sees everything it has to see, and how free it stands itself.
+export const clear=(c:Course,at:At,see:readonly At[])=>wild(c)?1:min(free(c,at[0],-at[2])-.5,...see.map(q=>min(sight(c,at,q),open(c,at,q),signs(c,at,q))))
 const ahead=(way:Way,d:number,up:number,c:Course):At=>{const x=way.from[0]+d*sin(way.yaw),z=-(way.from[1]+d*cos(way.yaw));return [x,ground(c,x,z)+up,z]}
 type Found={at:At,room:number}
 function best(c:Course,list:[At,number][],see:At[]):Found{
@@ -81,9 +93,9 @@ export function ringEye(c:Course,way:Way,side:number,goes:number):Found{
  return best(c,list.filter(([p])=>wild(c)||abs(p[0])<42.5&&abs(p[2])<57),see)
 }
 export function ringLens(c:Course,way:Way,side:number,goes:number):Lens{
- const {at}=ringEye(c,way,side,goes),mid=ahead(way,.55*goes,1.9,c)
+ const {at}=ringEye(c,way,side,goes),mid=ahead(way,.55*goes,2.5,c)
  // The frame stands and gives way to the horse a little.
- return (_,horse,aspect)=>{const to:At=[mid[0]+.45*(horse[0]-mid[0]),mid[1],mid[2]+.45*(horse[2]-mid[2])];return {at,to,fov:min(44,angle(3.3,2.5,gap(at,mid),aspect)),open:.012}}
+ return (_,horse,aspect)=>{const to:At=[mid[0]+.45*(horse[0]-mid[0]),mid[1],mid[2]+.45*(horse[2]-mid[2])];return {at,to,fov:min(46,angle(3.9,2.6,gap(at,mid),aspect)),open:.012}}
 }
 
 // --- The head -------------------------------------------------------------------------
@@ -112,5 +124,5 @@ export function headLens(c:Course,way:Way,side:number,from:number,to:number,fenc
  }
  return (_,horse,aspect)=>{const q=headOf(horse,way.yaw),away=gap(at,q),n=[(q[2]-at[2])/away,-(q[0]-at[0])/away];
   // The words stand on the left, so the head is on the right.
-  const k=aspect>1.1?.34:0,aim:At=[q[0]+k*n[0],q[1]-.14,q[2]+k*n[1]];return {at,to:aim,fov:angle(.92,.8,away,aspect),open:.035}}
+  const k=aspect>1.1?.3:0,aim:At=[q[0]+k*n[0],q[1]-.1,q[2]+k*n[1]];return {at,to:aim,fov:angle(.74,.7,away,aspect),open:.035}}
 }
