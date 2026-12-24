@@ -11,6 +11,8 @@ body.in-meadow #behind{visibility:hidden}
 body.in-meadow canvas#arena{transition:opacity .7s}
 /* The paper covers the right side, so the middle of the picture moves over. */
 @media (min-aspect-ratio:11/10){body.in-meadow canvas#arena{transform:translateX(-6%) scale(1.12)}}
+/* Upright the paper lies over the lower half, and the horse would stand behind it. */
+@media (max-aspect-ratio:11/10){body.in-meadow canvas#arena{transform:translateY(-24%)}}
 body.meadow-live .meadow.cover:not(.others,.moving){background:linear-gradient(180deg,#14100a52 0,#14100a00 14%,#0000 72%,#0d0a0680 100%)}
 .meadow .open_{align-self:end;justify-self:center;display:grid;justify-items:center;gap:.5rem;padding-bottom:.2rem;pointer-events:none}
 .meadow .open_ .callme{pointer-events:auto;color:#fff3d8;text-shadow:0 1px 3px #000c;font-weight:560;visibility:hidden}
