@@ -17,6 +17,9 @@ export type Kind='speed'|'clock'|'phases'|'jumpoff'|'grandprix'|'derby'|'bars'|'
 export type Class={kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,need:number,stages:number,tour?:Tour,final?:Tour,
  // Horses that are ready for more than this stay out of it.
  upto?:number,
+ // The first so many of the days before start in it, and `back` is the class for
+ // the others. See web/career/cut.ts.
+ seats?:number,back?:1,
  // The number its dice are thrown with, where that is not its place in the list.
  draw?:number}
 export const kinds:Record<Kind,string>={speed:'Speed class',clock:'Against the clock',phases:'Two phases',jumpoff:'Jump-off class',grandprix:'Grand Prix',derby:'Derby',bars:'Six bars',nations:'Nations Trophy',final:'Final',ride:'Cross-country',combined:'Dressage and cross-country',championship:'Championship'}
@@ -38,6 +41,9 @@ export const how:Record<Kind,string>={
 const table=[{h:[110,120,130],pts:0},{h:[125,130,140],pts:20},{h:[135,140,145],pts:36},{h:[140,145,150],pts:58},{h:[145,150,155],pts:84},{h:[145,150,160],pts:115}]
 const middle:Kind[]=['clock','phases','jumpoff','phases','jumpoff','jumpoff']
 export const days=['Wednesday','Thursday','Friday','Saturday','Sunday']
+// Starters of a Grand Prix with one to five stars, about six of ten who came. Decided:
+// the sport takes more of them, out of longer lists. With 40 of 50 nobody would miss it.
+export const seats=[0,18,20,22,25,28]
 export const turned=(show:Show,season:number)=>(season+show.week)%2===1
 export function classes(show:Show):Class[]{
  const {level,legs}=show,t={...table[level],purse:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
@@ -63,8 +69,10 @@ export function classes(show:Show):Class[]{
  const final=has('bronzeFinal')?'bronze':has('silverFinal')?'silver':has('worldFinal')?'gold':undefined
  const tour:Tour|undefined=level<2?'bronze':level<4?'silver':has('gold')?'gold':undefined
  if(final)add('final',{bronze:'Bronze Tour Final',silver:'Silver Tour Final',gold:'World Final'}[final],4,{bronze:140,silver:150,gold:160}[final],{bronze:special.bronze,silver:special.silver,gold:special.world}[final],0,{bronze:45,silver:90,gold:200}[final],2,{final})
- else add('grandprix',level<2?names[2].name:names[0].name,has('derby')?3:4,t.h[2],has('gold')?special.gold:t.purse[2],t.fee[2],has('gold')?130:t.pts,2,{...(tour?{tour}:{}),...(level?{}:{draw:2})})
+ else add('grandprix',level<2?names[2].name:names[0].name,has('derby')?3:4,t.h[2],has('gold')?special.gold:t.purse[2],t.fee[2],has('gold')?130:t.pts,2,{...(tour?{tour}:{}),...(level?cup?{}:{seats:seats[level]}:{draw:2})})
  if(has('derby'))add('derby',names[3].name,4,145,Math.round(t.purse[2]*special.derby),0,Math.round(t.pts*.8))
+ // A way back into the weekend for those who are not in the Grand Prix.
+ if(list.some(k=>k.seats))add('jumpoff','Consolation class',4,t.h[0],t.purse[0],t.fee[0],0,2,{back:1,draw:8})
  return list.sort((a,b)=>a.day-b.day)
 }
 // The course of one stage. The jump-off keeps the height of the class and is cut
@@ -77,7 +85,7 @@ export function courseOf(show:Show,season:number,c:Class,stage=0):Course{
   case 'speed':return build(sprint)
   case 'clock':case 'phases':case 'nations':return build(classic)
   // Sunday's small class has a ground plan of its own, cut from the big one.
-  case 'jumpoff':{const own=c.upto?sundayOf(coursesAt(at.site!)):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,c.upto&&!own?!x:x)}
+  case 'jumpoff':{const small=c.upto||c.back,own=small?sundayOf(coursesAt(at.site!)):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,small&&!own?!x:x)}
   case 'grandprix':{const first=show.level<2?classic:grand;return build(stage?off(first):first)}
   case 'derby':return derby
   case 'bars':return sixbars(Math.min(200,c.tall+stage*10))

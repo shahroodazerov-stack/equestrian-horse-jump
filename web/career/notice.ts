@@ -10,6 +10,7 @@ import {classes,settle,sheets,standings,through,type Class,type Row,type Standin
 import {lineups,ranking,stamp} from '../rivals'
 import * as K from '../career'
 import {apart} from './rival'
+import {starts} from './cut'
 import type {Asked} from './wishes'
 import {riders,type Door,type Fact,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Spot,type Theirs,type Trade,type Who} from './facts'
 
@@ -136,12 +137,13 @@ export function elsewhere(c:K.Career,ids:Memory['ids']):Theirs[]{
  for(const s of inWeek(c.season,y.week)){
   const here=v?.show===s.id,line=here?v!.line:lines[s.id]
   if(!who.some(r=>line.riders.includes(ids[r]!)))continue
-  classes(s).forEach((k,i)=>{
-   const done=here?v!.done[i]:undefined
-   if(done?.rows.some(q=>!q.id))return
-   const quota=k.final?K.tourTable(y,k.final).slice(0,series[k.final].places).map(q=>q.id).filter(id=>id):undefined
+  const list=classes(s),boards:Row[][]=[]
+  list.forEach((k,i)=>{
+   const done=here?v!.done[i]:undefined;if(done)boards[i]=done.rows
+   if(done?.rows.some(q=>!q.id)||k.back)return
+   const quota=k.final?K.tourTable(y,k.final).slice(0,series[k.final].places).map(q=>q.id).filter(id=>id):starts(list,i,line.riders,j=>boards[j])
    if(quota&&!quota.length)return
-   const rows=done?.rows??settle(k,sheets(y.world,s,c.season,k,i,line,y.seed,0,real,quota).rows)
+   const rows=boards[i]=done?.rows??settle(k,sheets(y.world,s,c.season,k,i,line,y.seed,0,real,quota).rows)
    if(!who.some(r=>rows.some(q=>q.id===ids[r])))return
    const board=standings(k,rows)
    for(const r of who){

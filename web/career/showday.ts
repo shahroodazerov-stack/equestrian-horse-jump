@@ -33,7 +33,7 @@ export function scales(c:K.Career,s:Show,horses:number[],l:Lang=T.tongue()):Scal
  const y=c.state!,go=y.horses.filter(h=>horses.includes(h.id)),list=K.classes(s),can=list.map(k=>!K.classOpen(c,s,k)&&go.some(h=>K.fits(h,k))),out:Scale[]=[]
  for(const much of T.muches){
   const on=list.filter((_,i)=>can[i]&&W.chosen(list,i,much,q=>can[q]));if(!on.length||out.at(-1)?.classes===on.length)continue
-  out.push({much,name:T.muchName[much][l],about:T.muchAbout[much][l],classes:on.length,fees:on.reduce((n,k)=>n+K.feeOf(c,s,k),0),days:new Set(on.map(k=>k.day)).size})
+  out.push({much,name:T.muchName[much][l],about:much==='grand'&&on.some(k=>k.seats)?T.grandLine[l]:T.muchAbout[much][l],classes:on.length,fees:on.reduce((n,k)=>n+K.feeOf(c,s,k),0),days:new Set(on.map(k=>k.day)).size})
  }
  return out
 }
