@@ -43,6 +43,7 @@ import {counting,todayDone} from '../../interface/today-page'
 import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
 import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page'
+import {afterwards} from '../../career/watch/page'
 import {groundEvent} from './replay'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -199,7 +200,7 @@ export function endRide(retired=false){
  app.earned=[]
  honours(r)
  if(app.round){advance(app.round,r,app.run.s[12]);app.disk.session=app.round}
- if(app.course.entry)career.finished(app.lastResult,app.course,app.run.s[12]).forEach(earn)
+ if(app.course.entry)career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)))
  app.outcome=app.course.circuit&&!app.course.entry?classResult(r):undefined
  if(app.outcome)todayDone(app.outcome,r)
  if(app.outcome&&!app.outcome.waiting&&twoRounds(app.outcome.class)){

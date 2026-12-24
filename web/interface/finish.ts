@@ -15,6 +15,7 @@ import {career} from '../app/pages/career'
 import {onScreen} from '../app/screens'
 import {on} from '../app/actions'
 import {app} from '../app/state'
+import {held} from '../career/watch/page'
 import {report} from './report'
 import {tr} from '../../content/text'
 import {boardOf,meaning,type Row,type Standing} from './finish-words'
@@ -35,7 +36,7 @@ function standing():Standing|undefined{
   const all=order(q),name=entryName(app.course,app.horse)
   return {open:!q.ended,points:true,rows:all.map((r):Row=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?name:'',...(r.out?{}:{faults:+r.total.toFixed(2),time:r.results.at(-1)?.time}),you:r.player}))}
  }
- if(app.course.entry)return ownStanding(career.after())
+ if(app.course.entry)return held()?undefined:ownStanding(career.after())
 }
 // The table the career shows on its own page. Two columns count: the faults of
 // the last round somebody rode with the time beside them, or the total. The
