@@ -244,7 +244,9 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  const along_=l.strand?undefined:banks[c.land!];if(along_)for(let s=-430;s<430;s+=10.5)for(const side of [-1,1]){
   if(q()<(c.land==='alps'?.62:c.land==='heather'?.5:.3)||c.land==='heather'&&noise(s*.021+3,side*9+4)<.46)continue
   const [x,v]=f.at(s+3*q(),river.centre(s)+side*(river.wide(s)+6.5+2*q()));if(r.near(x,v)<14||!free(x,v,3))continue
-  const [name,h]=deal(q(),...along_);if(room[c.land!])clear_(x,v,4.6);add('olive',x,v,h*(.8+.3*q()),.12,name)
+  const [name,h]=deal(q(),...along_),a=aged(H,q,.35,0,generation(x,v,seed));if(room[c.land!])clear_(x,v,4.6);add('olive',x,v,h*a.high,.12,name,false,a.wide)
+  // Seed that the water has washed up comes in one place: two or three beside the first.
+  if(a.age!=='young'&&q()<.45)for(let k=1+Math.floor(2*q()),t=q()*6.283;k>0;k--){t+=1.4+q();const o=3+2.4*q(),u=x+o*Math.cos(t),w=v+o*Math.sin(t);if(r.near(u,w)>13&&!wet(u,w,3)&&free(u,w,3))add('olive',u,w,h*a.high*(.40+.45*q()),.12,name,false,.85+.3*q())}
  }
  // Olives were planted by hand, in lines seven metres apart. The lines lie across the slope.
  if(c.land==='lavender')for(let n=0,made=0;n<260&&made<(low?4:7);n++){
