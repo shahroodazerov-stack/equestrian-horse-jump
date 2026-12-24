@@ -6,7 +6,7 @@ import * as T from 'three'
 import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
 
 export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture,sun:T.Texture}
-export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,moves:Moves,felt:Felt}
+export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,beard:number,moves:Moves,felt:Felt}
 
 // The nine numbers of the light all round, read along any direction.
 export const around=`
@@ -35,7 +35,7 @@ export function lamps(call:string){
  return chunk
 }
 const pars=`
- uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform float deep,roots;
+ uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform float deep,roots,beard;
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_;
  float red_,open2_,thin_,oil_,curve_,shut_;vec3 Ng_,Nb_,albedo_;
  ${around}
@@ -78,11 +78,11 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
  }`
 
-export function skinMaterial({maps,tone,shirt,roots,moves,felt}:SkinLook){
+export function skinMaterial({maps,tone,shirt,roots,beard,moves,felt}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots}},uniformsOf(moves,felt))
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots},beard:{value:beard}},uniformsOf(moves,felt))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
@@ -105,7 +105,7 @@ export function skinMaterial({maps,tone,shirt,roots,moves,felt}:SkinLook){
     vec3 p_=texture2D(pigment,at_).rgb,s_=texture2D(shade,at_).rgb;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=p_.b/.9;
     open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;
-    if(meat_>.5){brown=.0;blood=1.6;red_=.55;open2_=.10;thin_=0.;oil_=.6;shut_=.8;}
+    if(meat_>.5){brown=.0;blood=1.6;red_=.55;open2_=.15;thin_=0.;oil_=.6;shut_=.8;}
     // Brown pigment takes blue first, blood takes green. Deep skin shows its
     // blood less and its lips keep more brown.
     vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
@@ -114,12 +114,14 @@ export function skinMaterial({maps,tone,shirt,roots,moves,felt}:SkinLook){
     albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
     // Under the hairs of a brow the ground is plain dark, not brown.
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-1.9*roots*b_));}
+    // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
+    if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));}
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     if(under_<-.5){open2_=clamp(round_,.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.36,.115,.10),vec3(.22,.075,.055),deep),vec3(.50,.435,.335),-1.-under_);}
     albedo_=clamp(albedo_,0.,.92);
     diffuseColor.rgb=albedo_;`)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.62,.40,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.70,.345,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;')
    .replace('#include <normal_fragment_maps>',`
     Ng_=normalize(vNormal)*(gl_FrontFacing?1.:-1.);Nb_=normalize(bent_);
     {
@@ -127,7 +129,7 @@ export function skinMaterial({maps,tone,shirt,roots,moves,felt}:SkinLook){
      vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 a0=dFdx(at_),a1=dFdy(at_);float det=a0.x*a1.y-a1.x*a0.y;
      vec3 t_=q0*a1.y-q1*a0.y,b_=q1*a0.x-q0*a1.x;float s=det<0.?-1.:1.;t_=normalize(t_*s+1e-12);b_=normalize(b_*s+1e-12);
      vec2 r_=vec2(texture2D(relief,vec2(at_.x*.5,at_.y)).r,texture2D(relief,vec2(at_.x*.5+.5,at_.y)).r);
-     r_=meat_>.5?vec2(0.):(r_-.50196)*1.6;
+     r_=meat_>.5?vec2(0.):(r_-.50196)*1.9;
      normal=normalize(Ng_-t_*r_.x-b_*r_.y);
      // What the lens can no longer separate makes the skin a little rougher.
      float px=length(fwidth(at_))*2048.;roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
@@ -136,7 +138,7 @@ export function skinMaterial({maps,tone,shirt,roots,moves,felt}:SkinLook){
     }`)
    .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.
-     'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));'))
+     'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));{vec3 g_=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);float l_=dot(irradiance,vec3(.30,.55,.15)),s_=dot(g_,vec3(.30,.55,.15));/* Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. */irradiance=mix(irradiance,l_*mix(vec3(1.11,.995,.80),g_/max(s_,1e-4),.30),mix(.72,.38,smoothstep(.45,1.,open2_)));}'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*.8,0.,1.);vec3 many=a/(1.-k*(1.-a)*.85);

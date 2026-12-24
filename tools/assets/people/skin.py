@@ -125,9 +125,9 @@ def pits(h, at, size, deep, mx, my):
 
 
 # How each skin has lived: lines, pores, freckles, blood near the surface, brown patches, beard, and the photographs it borrows from.
-LIFE = dict(elena=dict(lines=.50, brows=1.5, pores=.85, freckle=.35, blood=1.0, patch=.8, beard=0., photo='young_caucasian_female/young_lightskinned_female_diffuse', old='middleage_caucasian_female/middleage_lightskinned_female_diffuse', seed=3),
-            marcus=dict(lines=.55, pores=1.15, freckle=.12, blood=.75, patch=1.0, beard=1., photo='young_african_male/young_darkskinned_male_diffuse', old='middleage_african_male/middleage_darkskinned_male_diffuse', seed=8),
-            marta=dict(lines=1.0, brows=1.45, pores=.95, freckle=1.0, blood=1.25, patch=.9, beard=0., photo='../../skins/skins/toigo_light_skin_female_ginger/young_lightskinned_female_diffuse_ginger', old='old_caucasian_female/old_lightskinned_female_diffuse', seed=5))
+LIFE = dict(elena=dict(lines=.80, brows=1.5, pores=1.35, freckle=.42, blood=1.05, moles=((21, -69, .95), (-33, -38, .6), (-8, 47, .55)), scars=((-31, 31, -27, 20, .55),), patch=.8, beard=0., photo='young_caucasian_female/young_lightskinned_female_diffuse', old='middleage_caucasian_female/middleage_lightskinned_female_diffuse', seed=3),
+            marcus=dict(lines=1.0, pores=1.7, freckle=.12, blood=.85, moles=((-26, -58, .9), (39, -22, .6)), scars=((9, -91, 17, -96, .8), (36, 28, 40, 18, .6)), patch=1.0, beard=1., photo='young_african_male/young_darkskinned_male_diffuse', old='middleage_african_male/middleage_darkskinned_male_diffuse', seed=8),
+            marta=dict(lines=1.35, brows=1.45, pores=1.45, freckle=1.0, blood=1.45, moles=((-17, -80, .8), (44, -48, 1.0)), scars=((19, -47, 24, -56, .7),), patch=.9, beard=0., photo='../../skins/skins/toigo_light_skin_female_ginger/young_lightskinned_female_diffuse_ginger', old='old_caucasian_female/old_lightskinned_female_diffuse', seed=5))
 RED = ['young_caucasian_female/young_lightskinned_female_diffuse', 'young_caucasian_female2/young_lightskinned_female_diffuse2', 'young_asian_female/young_lightskinned_female_diffuse3', 'young_caucasian_male2/young_lightskinned_male_diffuse2', 'middleage_caucasian_female/middleage_lightskinned_female_diffuse']
 
 
@@ -213,7 +213,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
     n1, n2, n3 = value(P / 9., 1), value(P / 3.1, 2), value(P / 1.15, 3)
     nose = blob(p2, [0, tip[1] + 1], [13, 10]); wing = blob(p2, [16, tip[1] - 3], [6, 8]); cheek = blob(p2, [37, tip[1] + 2], [20, 17]); chin = blob(p2, [0, low + 12], [15, 10]); ears = smooth(side, ear[2] - 12, ear[2] - 4) * smooth(P[..., 1], -48, -40)
     under = blob(p2, [30, -15], [15, 6]); lidup = blob(p2, [31, 8], [17, 6]) ; brow_ = blob(p2, [0, 48], [60, 26]); jaw = smooth(P[..., 1], low + 26, low + 2) * front; around = np.clip(blob(p2, [0, mouth[1]], [32, 15]) - lip, 0, 1)
-    blood = .55 * red0 + .55 * veins + life['blood'] * (.55 * nose + .45 * wing + .42 * cheek * (1 + .35 * n1) + .22 * chin + .75 * ears + .12 * lidup + .20 * under) - .22 * brow_ - .16 * jaw - .10 * around + .10 * n1 + .13 * n2 + .11 * n3
+    blood = .42 * red0 + .34 * veins + life['blood'] * (.55 * nose + .45 * wing + .42 * cheek * (1 + .35 * n1) + .22 * chin + .75 * ears + .12 * lidup + .20 * under) - .22 * brow_ - .16 * jaw - .10 * around + .10 * n1 + .13 * n2 + .11 * n3
     edge = np.exp(-(L / 1.5) ** 2); blood += .15 * edge; upper = np.exp(-(L / .9) ** 2) * (P[..., 1] > 0)
     brown = .75 * fine * life['patch'] + .06 * n1 + .05 * n2 + .05 * n3 + .10 * under + .04 * lidup + .14 * around - .10 * cheek + .10 * brow_ * .5
     # Freckles: many small ones where the sun falls, a few moles.
@@ -225,10 +225,18 @@ def maps(part, parts, name, fit, data, out, brow=None):
     if n: pits(spots, a, np.clip(rng.lognormal(np.log(.62), .38, n), .3, 1.9), rng.uniform(.15, .8, n), mx, my)
     q, a = strew(150, lambda q: np.where(q[:, 1] < 40, .11, 0)); pits(spots, a, np.clip(rng.lognormal(np.log(.8), .3, len(q)), .5, 1.6), rng.uniform(.8, 1.9, len(q)), mx, my)
     brown += np.clip(-spots, 0, 2.2) * (1 - lip) * (.9 + .8 * (life['freckle'] > .9))
+    # What only this face has: a few moles in their places, and old scars, pale, smooth and a little drawn in.
+    for mz, my_, big in life['moles']:
+        g = np.exp(-(((P[..., 2] - mz) / big) ** 2 + ((P[..., 1] - my_) / (big * .9)) ** 2) ** 1.5) * (P[..., 0] > mouth[0] - 80); brown += 1.35 * g; blood += .25 * g
+    scar = np.zeros(on.shape)
+    for z0, y0, z1, y1, big in life['scars']:
+        a_ = np.array([z1 - z0, y1 - y0], float); t_ = np.clip(((P[..., 2] - z0) * a_[0] + (P[..., 1] - y0) * a_[1]) / (a_ @ a_), 0, 1); d_ = np.hypot(P[..., 2] - z0 - t_ * a_[0] - .5 * np.sin(t_ * 5), P[..., 1] - y0 - t_ * a_[1]) + .12 * n3
+        scar = np.maximum(scar, np.exp(-(d_ / big) ** 2) * (.55 + .45 * np.sin(np.pi * t_)) * (P[..., 0] > mouth[0] - 80))
+    brown = brown * (1 - .7 * scar) - .30 * scar; blood = blood * (1 - .5 * scar) + .10 * scar
     # The hairs of a shaved beard lie under the skin and darken it.
     beard = life['beard'] * np.clip(smooth(P[..., 1], mouth[1] + 16, mouth[1] - 4) * smooth(side, 78, 58) * front - .0 + blob(p2, [0, mouth[1] + 11], [24, 6]), 0, 1) * (1 - smooth(lip, .0, .3)) * smooth(P[..., 1], low - 34, low - 8)
     if life['beard']:
-        stub = np.zeros(on.shape); q, a = strew(60000, lambda q: (q[:, 1] < mouth[1] + 18) * 1.); pits(stub, a, rng.uniform(.13, .20, len(q)), rng.uniform(.5, 1.1, len(q)), mx, my); brown += beard * (.55 + 1.15 * np.clip(-stub, 0, 1.3))
+        stub = np.zeros(on.shape); q, a = strew(60000, lambda q: (q[:, 1] < mouth[1] + 18) * 1.); pits(stub, a, rng.uniform(.13, .20, len(q)), rng.uniform(.5, 1.1, len(q)), mx, my); brown += beard * (.34 + 1.35 * np.clip(-stub, 0, 1.3))
     # A darker ground under the hairs of the brow, and scalp under the hair.
     if brow is not None:
         t = cKDTree(np.vstack([brow[:, :3], brow[:, 3:]])); w = (P[..., 1] > 2) & (P[..., 1] < 60) & (side < 75) & on; d = np.full(on.shape, 99.); d[w] = t.query(P[w] / 1000)[0] * 1000; brown += life.get('brows', 1.8) * np.exp(-(d / 1.35) ** 2) * (.80 + .30 * n3)
@@ -264,7 +272,8 @@ def maps(part, parts, name, fit, data, out, brow=None):
     c1 = np.exp(-(one(s / 1.25, 3.) / .20) ** 2); c2 = np.exp(-(one(s / .62, 7.) / .24) ** 2); body = red_lip * smooth(abs(hz), half + 1, half - 7)
     h -= body * (.115 * c1 + .050 * c2) * (.75 + .4 * lower) * (.6 + .4 * value(P / 3.5, 13)); h += .10 * blur(np.exp(-((lip - .42) / .20) ** 2) * (lip > .02), 1.5) * smooth(abs(hz), half, half - 12)
     if life['beard']: h += beard * .05 * np.clip(-stub, 0, 1.2)
-    h *= 3.; h = h * on + blur(h, 3) * ~on; across = np.gradient(h, axis=1) / mx; up = -np.gradient(h, axis=0) / my; far = ~on & (blur(on * 1., 2) < .02); across[far] = up[far] = 0
+    h = h * (1 - .8 * scar) - .035 * scar
+    h *= 3.6; h = h * on + blur(h, 3) * ~on; across = np.gradient(h, axis=1) / mx; up = -np.gradient(h, axis=0) / my; far = ~on & (blur(on * 1., 2) < .02); across[far] = up[far] = 0
     print('slope', np.percentile(abs(across[on]), [50, 90, 99]).round(3), 'height', np.percentile(h[on], [1, 50, 99]).round(3))
     hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12 * smooth(P[..., 1], low - 12, low + 6)
 
@@ -288,12 +297,12 @@ def maps(part, parts, name, fit, data, out, brow=None):
     thin = np.zeros(w.shape); thin[w] = thick * (1 - np.exp(-(cKDTree(part['rim']).query(Q.bake(part['r'])[w])[0] / .015) ** 2)); near = Q.near; open_, thin = (blur(a[near[0], near[1]], s_) for a, s_ in ((open_, .9), (thin, 1.4)))
     sun = horizon(part, np.vstack(V), np.vstack(F), at, f)
     size = (WIDE // 2, HIGH // 2); grow = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BICUBIC)); less = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BOX))
-    oil = np.clip(.42 + .40 * oily + .22 * red_lip - .16 * cheek - .10 * beard + .07 * n1 + .10 * value(P / 24., 15), 0, 1)
+    oil = np.clip(.34 + .52 * oily + .24 * red_lip - .24 * cheek - .12 * beard + .10 * n1 + .10 * value(P / 24., 15), 0, 1)
 
     to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
     scale = lambda a, k: fill(.5 + a * k)
     os.makedirs(out, exist_ok=True)
-    Image.fromarray(to8(scale(brown + (hollow - .2) * .50 * (1 - red_lip), .22), scale(blood + (hollow - .2) * .12, .22), fill(red_lip * .9))).save(f'{out}/{name}.webp', quality=92, method=6)
+    Image.fromarray(to8(scale(brown + (hollow - .2) * .85 * (1 - red_lip), .22), scale(blood + (hollow - .2) * .30, .22), fill(red_lip * .9))).save(f'{out}/{name}.webp', quality=92, method=6)
     Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=82, method=6)
     Image.fromarray(to8(grow(open_), grow(np.clip(thin * 1.25, 0, 1)), less(oil))).save(f'{out}/{name}-shade.webp', quality=88, method=6)
     Image.fromarray(to8(sun)[..., 0]).save(f'{out}/{name}-sun.webp', quality=86, method=6)
