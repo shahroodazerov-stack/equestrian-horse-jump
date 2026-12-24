@@ -1,4 +1,4 @@
-/* The first page: the name in gold, at most three lines, and the horse. */
+/* The first page: the name in gold, at most four lines, and the horse. */
 .home .sheet{padding-top:8.4vh;padding-bottom:4.6vh;gap:0}
 .home h1{max-width:5.4em;margin-left:-.05em;padding-bottom:.08em}
 .mainnav{display:grid;gap:.5rem;margin:auto calc(.1rem - var(--in)) 0 calc(-1*var(--in) - .45rem)}
