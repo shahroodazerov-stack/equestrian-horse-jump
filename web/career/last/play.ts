@@ -89,6 +89,8 @@ function end(){
 function build(w:Play){
  const {course,horse:h,career}=w,day=today(career,h.name)!,d=deeds(career,h)!,s=K.visiting(career)!
  quality();prepareRide(course,h.look%3)
+ // The stand is silent after a fall. This is another hour, and they have come for him.
+ app.audio.clear();app.audio.enter(course)
  w.stage=new Stage(app.view,course,{wasm:coreOf(day.version),horse:h.look%3,version:day.version,mount:day.mount},
   {name:h.name,place:cityName(places[s.place].city,tongue()),years:d.wins?tr`${d.shows} shows, ${d.wins} wins`:tr`${d.shows} shows`},h.id)
 }
@@ -126,7 +128,7 @@ onScreen('farewell',{open:go,frame(_,dt){
  stage.step(step,heard(w));app.audio.flush(stage.clock,w.course)
  if(stage.at>=stage.seconds){end();return}
  follow(w);if(!canDraw())return
- discardDraw();draw(w,dt)
+ discardDraw();draw(w,dt);app.audio.loop(false,stage.horse,false,w.course)
  if(app.view.software)app.pendingDraw=firstView(app.view.r)
 }})
 // For the pictures of a test: hold the clock, and show one moment.

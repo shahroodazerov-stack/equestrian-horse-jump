@@ -104,6 +104,8 @@ export class Stage{
  get index(){return this.parts.indexOf(this.part)}
  get shot(){return this.part.shot}
  get clock(){return this.ticks}
+ // The horse as it stands or goes now, for the ear.
+ get horse(){const w=this.part.walk;return w?w.sample():this.still}
  // What he shows. In front of all of them he looks once around, then there is a hand on
  // his nose. On the way out he goes with a long neck like after work.
  private shows(now:Readonly<Mood>):Readonly<Mood>{
