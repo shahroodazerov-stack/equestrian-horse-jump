@@ -1,0 +1,51 @@
+// Where the pictures lie: beside the save and never in it, in a drawer of their own in the
+// store of the browser. A save without them opens like any other, and so does an old one.
+// What is in the drawer is known in memory, so a page can be built without waiting; only
+// the picture itself is fetched when it is shown.
+//
+//   prints(career,horse)   what the player has kept of a horse, the oldest first
+import type {Career} from '../../career'
+import type {Kind as Cls} from '../../contest'
+import type {Shot} from './moments'
+// `at` is stamp(season,week) of the show. `of` is the career: its seed, because three can
+// lie side by side. `kept` is what was paid for it, and the others
+// are gone after the Monday.
+export type Print={id:string,of:number,h:number,horse:string,at:number,season:number,week:number,place:string,level:number,cls:Cls,name:string,tall:number,day:number,stage:number,shot:Shot,nr:string,made:number,kept?:number,pos?:number,among?:number}
+export const most=40
+const drawer='last-stride-pictures',shelf='prints'
+type Kept={print:Print,blob:Blob}
+let list:Print[]=[],db:IDBDatabase|undefined
+const urls=new Map<string,string>()
+// Before the first page of a career somebody has looked into the drawer. Without a store
+// it stays empty, and nothing else changes.
+export const ready:Promise<void>=typeof indexedDB==='undefined'?Promise.resolve():new Promise<void>(done=>{
+ try{
+  const q=indexedDB.open(drawer,1);q.onerror=()=>done()
+  q.onupgradeneeded=()=>{q.result.createObjectStore(shelf)}
+  q.onsuccess=()=>{db=q.result;const all=db.transaction(shelf).objectStore(shelf).getAll();all.onsuccess=()=>{list=[...(all.result as Kept[]).filter(k=>k?.print?.id&&k.blob instanceof Blob).map(k=>{urls.set(k.print.id,URL.createObjectURL(k.blob));return k.print}),...list];done()};all.onerror=()=>done()}
+ }catch{done()}
+})
+const write=(f:(s:IDBObjectStore)=>void)=>{try{if(db)f(db.transaction(shelf,'readwrite').objectStore(shelf))}catch{}}
+// Forty that were bought, and beside them those of the weekend until Monday. When the
+// drawer is full the oldest goes, and one with a rosette goes last.
+const proofs=12
+export const goes=(all:readonly Print[]):Print[]=>{
+ const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),loose=all.filter(p=>!p.kept).sort(old)
+ return [...loose.slice(0,Math.max(0,loose.length-proofs)),...bought.slice(0,Math.max(0,bought.length-most))]
+}
+export function drop(ids:readonly string[]){
+ for(const id of ids){const u=urls.get(id);if(u)URL.revokeObjectURL(u);urls.delete(id);write(s=>s.delete(id))}
+ list=list.filter(p=>!ids.includes(p.id))
+}
+export function put(print:Print,blob:Blob){
+ drop([print.id]);list.push(print);urls.set(print.id,URL.createObjectURL(blob));write(s=>s.put({print,blob} satisfies Kept,print.id))
+ drop(goes(list).map(p=>p.id))
+}
+export function keep(id:string,more:Partial<Print>){
+ const p=list.find(p=>p.id===id);if(!p)return
+ Object.assign(p,more);write(s=>{const q=s.get(id);q.onsuccess=()=>{if(q.result)s.put({...q.result,print:{...p}},id)}})
+ drop(goes(list).map(p=>p.id))
+}
+export const urlOf=(p:Print)=>urls.get(p.id)??''
+export const all=(c:Career)=>list.filter(p=>p.of===c.state?.seed)
+export const prints=(c:Career,horse?:number):Print[]=>all(c).filter(p=>p.kept&&(horse===undefined||p.h===horse)).sort((a,b)=>a.at-b.at||a.day-b.day||a.stage-b.stage||a.shot.tick-b.shot.tick)

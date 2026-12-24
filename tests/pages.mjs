@@ -118,8 +118,9 @@ async function reach(p,name){
  // Follow every direction from every control that has been reached.
  await p.keyboard.press('ArrowDown')
  const queue=[await p.evaluate(()=>document.activeElement?.dataset.n)]
- for(;queue.length&&seen.size<all;){
-  const n=queue.shift()
+ // A line may write others anew. Those are walked through as well, but only what stood there first has to be reached.
+ for(;queue.length&&seen.size<all*4;){
+  const n=queue.pop() // The last one first: what a line has just written is walked before another line writes it again.
   if(n===undefined||seen.has(n))continue
   seen.add(n)
   for(const way of ['ArrowDown','ArrowUp','ArrowRight','ArrowLeft']){
@@ -131,12 +132,14 @@ async function reach(p,name){
     e.focus()
     // A list scrolls to its end first.
     for(let i=0;i<40&&document.activeElement===e;i++)e.dispatchEvent(new KeyboardEvent('keydown',{key:way,code:way,bubbles:true}))
-    return document.activeElement?.dataset.n
+    const to=document.activeElement
+    if(to&&to!==document.body&&!to.dataset.n)to.dataset.n='new'+(window.anew=(window.anew||0)+1)
+    return to?.dataset.n
    },{n,way})
    if(next!==undefined&&!seen.has(next))queue.push(next)
   }
  }
- const missed=await p.evaluate(seen=>[...document.querySelectorAll('#ui [data-n]')].filter(e=>!seen.includes(e.dataset.n)).map(e=>e.textContent.trim().slice(0,24)||e.outerHTML.slice(0,60)),[...seen])
+ const missed=await p.evaluate(seen=>[...document.querySelectorAll('#ui [data-n]')].filter(e=>!e.dataset.n.startsWith('new')&&!seen.includes(e.dataset.n)).map(e=>e.textContent.trim().slice(0,24)||e.outerHTML.slice(0,60)),[...seen])
  assert.deepEqual(missed,[],name+': out of reach of the arrows')
 }
 // Pages and the way to each from the main menu.

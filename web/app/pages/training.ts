@@ -35,7 +35,12 @@ export function fieldSchool(){
 }
 function choose(id:number){
  app.region=id;for(const b of ui.querySelectorAll('.lines [aria-pressed]'))b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.act==='region'+id))
- ui.querySelector('.bar .actions')!.innerHTML=stretch();tellLine('region'+id)
+ // The buttons stay where they are and take the names of the other stretch.
+ const row=ui.querySelector('.bar .actions')!,next=document.createElement('div');next.innerHTML=stretch()
+ const now=[...row.children] as HTMLElement[],then=[...next.children] as HTMLElement[]
+ then.forEach((e,i)=>{const old=now[i];if(!old){row.append(e);return}old.dataset.act=e.dataset.act;old.className=e.className;old.innerHTML=e.innerHTML})
+ now.slice(then.length).forEach(e=>e.remove())
+ tellLine('region'+id)
 }
 ui.addEventListener('laid',e=>{const m=/^region(\d+)$/.exec((e as CustomEvent<HTMLElement>).detail.dataset?.act??'');if(m&&app.byHand&&app.screen==='field'&&+m[1]!==app.region)choose(+m[1])})
 export function ghostControl(){

@@ -36,8 +36,10 @@ export function move(way:Way){
  if(adjust(from,way))return
  const a=box(from),flat=way==='left'||way==='right',sign=way==='right'||way==='down'?1:-1
  if(!flat&&from.matches('.scroll')&&scroll(from,sign))return
+ // The buttons along the lower edge are one row, the way back at its end belongs to it.
+ const foot=flat&&from.closest('.bar'),row=foot?list.filter(e=>foot.contains(e)):list
  let best:HTMLElement|undefined,cost=Infinity
- for(const e of list){
+ for(const e of row){
   if(e===from||from.contains(e)||e.contains(from))continue
   const b=box(e)
   const ahead=flat?sign>0?b.left-a.right:a.left-b.right:sign>0?b.top-a.bottom:a.top-b.bottom

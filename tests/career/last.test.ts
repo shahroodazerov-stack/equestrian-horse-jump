@@ -17,7 +17,7 @@ type Case={before:K.Career,after:K.Career,q:Last}
 const found:Case[]=[];let rounds=0,passed=0,led=0
 // A career in which everybody is asked at every gate and after every round ends as the
 // same career without a question.
-const nosy=whole('strong',7,2,(()=>{
+const nosy=whole('strong',7,3,(()=>{
  let q:Last|undefined,before='',ran=false
  return {
   gate(at,t){prepare(at.career,nothing,coreAt);ready(at.career);q=lastOf(at.career,t);ran=!!q;if(!q)return
@@ -39,7 +39,7 @@ const nosy=whole('strong',7,2,(()=>{
    q=undefined}
  }})())
 drop()
-assert.ok(nosy===whole('strong',7,2),'Nothing about the results changes by it')
+assert.ok(nosy===whole('strong',7,3),'Nothing about the results changes by it')
 assert.ok(rounds>5&&led>3,`${led} of ${rounds}`);assert.ok(passed>0&&passed<led,`${passed} of ${led} pass you`)
 
 // The whole way of one of them: looked for before the start, held back after the round,
