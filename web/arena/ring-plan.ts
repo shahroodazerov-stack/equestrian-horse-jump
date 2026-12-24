@@ -36,7 +36,8 @@ export function room(c:Course){
  // first question of the course.
  const lead=jumps[0]?[jumps[0].p[0],-jumps[0].p[1]]:[gx,20]
  // Where he goes after the finish, and the lap of honour.
- const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half])
+ // A little more than he needs, or what stands there pushes him against the boards.
+ const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half+1.2])
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=i-45,z=j-60;let d=min(43.7-abs(x),58.6-abs(z))
   // The corners have their own gardens, the gate its swing and its way in.
