@@ -143,6 +143,25 @@ def rolled(p, q):
     q.update(v=np.vstack(V), f=np.vstack(F), W=np.vstack(W_), uv=np.concatenate(uv)); q['out'] = normals(q['v'], q['f']) if not 'out' in q else np.where(np.linalg.norm(out_, axis=1, keepdims=True) > 0, out_, normals(q['v'], q['f']))
 
 
+def eased(p, q):
+    """Around the armholes the sweater was squeezed under the vest and its folds went through each
+    other. There it is ironed, and then lifted off the skin again."""
+    v, f = q['v'], q['f']; _, one, inv = np.unique(np.round(v, 5), axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); g = inv[f]; e = np.unique(np.sort(np.concatenate([g[:, [0, 1]], g[:, [1, 2]], g[:, [2, 0]]]), 1), axis=0); e = e[e[:, 0] != e[:, 1]]
+    from scipy.sparse import coo_matrix
+    n = len(one); A = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); deg = np.maximum(np.asarray(A.sum(1)).ravel(), 1); u = v[one].copy(); on = np.zeros(n)
+    for s in 'lr': j = p.rest['upperarm_' + s]; out = unit(p.rest['lowerarm_' + s] - j); on = np.maximum(on, ramp(np.linalg.norm(u - (j + out * .035 - [0, .015, 0]), axis=1), .135, .075))
+    for _ in range(30): u += (A @ u / deg[:, None] - u) * (.6 * on)[:, None]
+    body = p.h.v[np.unique(p.lib.faces[p.lib.group == 'body'])]; nb = normals(p.h.v, p.lib.faces[p.lib.group == 'body'])[np.unique(p.lib.faces[p.lib.group == 'body'])]; d, k = cKDTree(body).query(u); high = ((u - body[k]) * nb[k]).sum(1); u += nb[k] * (np.clip(.011 - high, 0, .03) * (on > .02))[:, None]; q['v'] = u[inv]
+    if 'out' in q: q['out'] = normals(u, g)[inv]
+
+
+def sleeveless(p, c):
+    """Skin that can show on Tomek: head, neck, the opening of the sweater, and from the rolled sleeves down."""
+    n1 = p.rest['neck_01']; keep = (c[:, 1] > n1[1] - .03) & (abs(c[:, 2]) < .085) | (c[:, 0] > n1[0]) & (c[:, 1] > n1[1] - .22) & (abs(c[:, 2]) < .075)
+    for s in 'lr': e, w = p.rest['lowerarm_' + s], p.rest['hand_' + s]; keep |= ((c - e) @ unit(w - e) > .02) & (np.linalg.norm(c - w, axis=1) < .30)
+    return keep
+
+
 def closed(p, hi):
     """Three fingers of the right hand close for good, so that the first can move by itself."""
     q = next(q for q in hi if q['name'] == 'skin'); p.pose(arms='behind', legs='firm', rng=np.random.default_rng(3)); bones = p.lib.bones; H = np.linalg.inv(p.M['hand_r']); own = [i for i, b in enumerate(bones) if b.endswith('_r') and b.startswith(('middle', 'ring', 'pinky'))]; w = q['W'][:, own]; on = w.sum(1) > .01
@@ -169,7 +188,7 @@ def shapes(p, names, who):
     else:                                                    # she cuts it herself: the fringe ends over the brow
         line = .036 + .016 * ramp(r[:, 2] * np.sign(r[r[:, 1] < .01][r[r[:, 1] < .01][:, 0] > 0, 2].mean() if ((r[:, 1] < .01) & (r[:, 0] > 0)).any() else 1), .04, -.05) + .010 * noise(v * [1, 0, 1] * 70, 7) + .006 * noise(v * [1, 0, 1] * 170, 8); on = ramp(r[:, 0], -.030, -.012) * (r[:, 1] < line); q['v'] = v + np.outer(on * (line - r[:, 1]) * .88, [0, 1, 0])
     if 'vest' in names:
-        vest = p.parts[names.index('vest')]; hood = p.parts[names.index('elvs_hooded_sweat_jacket1')]; vest['out'] = normals(vest['v'], vest['f']); y = p.rest['neck_01'][1] - .035; keep = hood['v'][:, 1] > y; was = hood['v'].copy(); N.beneath(hood, vest, .010, False); hood['v'][keep] = was[keep]
+        vest = p.parts[names.index('vest')]; hood = p.parts[names.index('elvs_hooded_sweat_jacket1')]; vest['out'] = normals(vest['v'], vest['f']); y = p.rest['neck_01'][1] - .035; keep = hood['v'][:, 1] > y; was = hood['v'].copy(); N.beneath(hood, vest, .010, False); hood['v'][keep] = was[keep]; eased(p, hood)
     hi = []
     for q, name in zip(p.parts, names):
         v, n = N.folded(q) if q['fold'] else (q['v'], normals(q['v'], q['f'])); hi.append(dict(name=name, v=v, n=n, f=q['f'], uv=q['uv'], W=q['W'], tex=q['tex'], alpha=q['alpha'], mask=0., src=q))
@@ -514,7 +533,7 @@ def build(who, shop, work):
         name = q['name']
         if q['alpha']: continue
         v, f = q['v'], q['f']; vis = N.seen(everything if name == 'eyes' else tracer(*join([o for o in solid if o is not q and o['name'] not in N.HAIR])), v, f, 48); keep = vis > (.0 if name in N.HAIR else .008)
-        if name == 'skin': hd = v[f, 1].min(1) > head_y; keep[hd] &= N.seen(everything, v, f[hd], 48) > .008; lips = np.abs(moves[0]).sum(1) > .001; nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= (lipd[f] < .0055).all(1) | (nr[f].any(1) & lips[f].all(1))
+        if name == 'skin': hd = v[f, 1].min(1) > head_y; keep[hd] &= N.seen(everything, v, f[hd], 48) > .008; lips = np.abs(moves[0]).sum(1) > .001; nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep &= sleeveless(p, v[f].mean(1)) if who == 'tomek' else True; keep |= (lipd[f] < .0055).all(1) | (nr[f].any(1) & lips[f].all(1))
         elif name in N.HAIR: keep[:] = True
         else:
             # Under a vest the sweater ends out of sight, also when an arm goes up.
