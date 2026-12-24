@@ -8,14 +8,14 @@ export type Land={id:string,city:string,region:string,flag:string,name:string,li
  a:P,b:P,strand?:number,flip?:1|-1,seed:number}
 export const lands:readonly Land[]=[
  // Each stands on the ground of a real cross-country venue.
- {id:'alps',city:'Kalispell',region:'Montana',flag:'us',name:'Flathead Valley',line:'Lupin meadows, a cold green river and the Rocky Mountains straight ahead.',length:'',a:[116,814],b:[290,516],seed:3},
- {id:'jungle',city:'Deodoro',region:'Rio de Janeiro',flag:'br',name:'Atlantic forest',line:'Red earth between palms and giant trees, with the falls in your ears.',length:'',a:[684,1658],b:[514,1388],flip:-1,seed:11},
- {id:'shore',city:'Burnham Market',region:'North Norfolk',flag:'gb',name:'Norfolk shore',line:'A gallop along the surf, then home through the dunes and pinewoods.',length:'',a:[1660,1942],b:[1900,1676],strand:1856.5,seed:5},
- {id:'autumn',city:'Stamford',region:'Lincolnshire',flag:'gb',name:'Burghley park',line:'Great trees in full colour, a stone bridge and the old house beyond the lake.',length:'',a:[278,1652],b:[110,1382],seed:21},
- {id:'blossom',city:'Karuizawa',region:'Nagano',flag:'jp',name:'Cherry valley',line:'Cherry avenues and thatched farms below the snows of Mount Asama.',length:'',a:[1094,1096],b:[1268,798],flip:-1,seed:8},
- {id:'lavender',city:'Pratoni del Vivaro',region:'Lazio',flag:'it',name:'Alban hills',line:'Umbrella pines, cypresses and lavender on the slopes of an old volcano.',length:'',a:[868,224],b:[694,522],seed:14},
- {id:'heather',city:'Blair Atholl',region:'Perthshire',flag:'gb',name:'Highland estate',line:'Purple hillsides, a still loch and a white castle among the pines.',length:'',a:[862,792],b:[690,1090],seed:17},
- {id:'bluegrass',city:'Lexington',region:'Kentucky',flag:'us',name:'Bluegrass park',line:'Board fences, great oaks and the greenest galloping turf there is.',length:'',a:[1260,1368],b:[1088,1664],seed:29}
+ {id:'alps',city:'Kalispell',region:'Montana',flag:'us',name:'Flathead Valley',line:'Big timber tables with something narrow behind them. Doubles at 4 and 18, a treble at 14.',length:'',a:[116,814],b:[290,516],seed:3},
+ {id:'jungle',city:'Deodoro',region:'Rio de Janeiro',flag:'br',name:'Atlantic forest',line:'Seven questions and little room between them. The hardest is 13: a hedge, then two arrowheads.',length:'',a:[684,1658],b:[514,1388],flip:-1,seed:11},
+ {id:'shore',city:'Burnham Market',region:'North Norfolk',flag:'gb',name:'Norfolk shore',line:'Short and fast. Hedges along the surf, a double on the sand at 8, two turns to a narrow brush in the dunes.',length:'',a:[1660,1942],b:[1900,1676],strand:1856.5,seed:5},
+ {id:'autumn',city:'Stamford',region:'Lincolnshire',flag:'gb',name:'Burghley park',line:'The hardest of the eight. Rail, ditch and narrow log at 13, a treble at 15, a narrow brush after both waters.',length:'',a:[278,1652],b:[110,1382],seed:21},
+ {id:'blossom',city:'Karuizawa',region:'Nagano',flag:'jp',name:'Cherry valley',line:'Four bending lines, each on seven strides, each to something narrow.',length:'',a:[1094,1096],b:[1268,798],flip:-1,seed:8},
+ {id:'lavender',city:'Pratoni del Vivaro',region:'Lazio',flag:'it',name:'Alban hills',line:'Ditches and walls, uphill and down. The hardest is 13: log, ditch, arrowhead.',length:'',a:[868,224],b:[694,522],seed:14},
+ {id:'heather',city:'Blair Atholl',region:'Perthshire',flag:'gb',name:'Highland estate',line:'Never level. Rail, ditch and narrow log at 13, and the sharpest turn of the eight courses from 10 to 11.',length:'',a:[862,792],b:[690,1090],seed:17},
+ {id:'bluegrass',city:'Lexington',region:'Kentucky',flag:'us',name:'Bluegrass park',line:'The friendliest of the eight. Broad fences with room between them, the hardest at 14.',length:'',a:[1260,1368],b:[1088,1664],seed:29}
 ]
 export const landOf=(c:Course)=>c.land?lands.find(l=>l.id===c.land):undefined
 
@@ -111,6 +111,9 @@ export const reach=(strides:number)=>[0,7.6,10.95,14.55,17.95,21.5,25.1,28.6,32.
 export const aside=9
 const swing=27,run=18 // and how far it runs straight before its fence
 const gates:Record<string,readonly number[]>={autumn:[272,1165,1668],shore:[148,522,1228]}
+// The pace the time allows, in metres a second. Nine is what a plain gallop
+// has left over; on the harder ones a check or a longer way has to be earned back.
+const tempo:Record<string,number>={lavender:9.15,shore:9.3,heather:9.3,jungle:9.4,alps:9.4,autumn:9.4}
 function track(l:Land):Course{
  const pts=l.strand?coast(l):loop(l),n=pts.length
  // Close the loop but leave a gap between the finish and the start.
@@ -203,7 +206,7 @@ function track(l:Land):Course{
   const [a,b]=shift[k],[c,e]=shift[k+1]??[total,0],t=Math.max(0,Math.min(1,(metres[i]-a)/Math.max(1e-6,c-a))),x=b+(e-b)*t*t*(3-2*t),f=station(metres[i]).f
   return x?[p[0]+x*f[1],p[1]-x*f[0]]:p
  }))
- return {id,name:l.name,mode:2,night:false,land:l.id,fords,question:l.line,g,route,spawn:[route[0][0]-14*g[0].d[0],route[0][1]-14*g[0].d[1]],yaw:Math.atan2(...g[0].d),len:hill,limit:Math.ceil(hill/9)}
+ return {id,name:l.name,mode:2,night:false,land:l.id,fords,question:l.line,g,route,spawn:[route[0][0]-14*g[0].d[0],route[0][1]-14*g[0].d[1]],yaw:Math.atan2(...g[0].d),len:hill,limit:Math.ceil(hill/(tempo[l.id]??9))}
 }
 export const trails:readonly Course[]=lands.map(track)
 export const trailOf=(id:string)=>trails.find(c=>c.land===id)
