@@ -18,6 +18,9 @@ X(strideLong,   .14f,  "share", "and take longer, slower strides at the same pac
 X(lengthen,     .12f,  "share", "Q and E change the stride more, so a distance is easier to mend") \
 X(turnGrip,     5.95f, "m/s2",  "tighter turns at speed") \
 X(wade,         .26f,  "share", "water slows him down more") \
+X(turnsOver,    .42f,  "m",     "a foreleg has to hang deeper on a solid fence before he goes down over it") \
+X(dropTip,      .10f,  "1/m",   "a drop throws him more onto his forehand") \
+X(seatDrop,     .16f,  "1/m",   "a drop throws a rider who sits forward more out of the saddle") \
 X(knock,        .08f,  "m",     "a leg has to hang deeper on a solid fence in the country before he stumbles over it") \
 X(pullUp,       7.f,   "m/s2",  "he pulls up harder before a fence that he has stopped at") \
 X(ownCheck,     .10f,  "share", "he steadies himself more before a fence in the country") \
@@ -44,6 +47,27 @@ X(landTip,      .13f,  "share", "every landing costs more balance") \
 X(landTipDrop,  .10f,  "share", "high and wide fences are harder to land from") \
 X(landFast,     .07f,  "share", "out of balance he runs on after a fence") \
 X(wobble,       .012f, "",      "a restless hand on the reins costs more balance") \
+X(flowPoise,    .45f,  "share", "a horse in rhythm balances himself sooner") \
+X(flowPower,    .02f,  "share", "and jumps with more power") \
+X(flowPace,     .035f, "share", "and has another gear when the leg asks for it") \
+X(flowAir,      .012f, "m",     "and leaves more air over the rail") \
+X(flowSpring,   .30f,  "share", "and his canter shows it") \
+X(legTap,       .62f,  "share", "each leg aid in the beat gives more") \
+X(legFades,     .35f,  "1/s",   "he forgets the leg sooner, so it takes more of them") \
+X(legFills,     .20f,  "share", "a leg aid in the beat, caught by the hand, fills him more") \
+X(handFills,    1.70f, "",      "his own hand, taking and giving, keeps the push in") \
+X(gives,        .30f,  "share", "a half-halt that is let go in time gives him more balance") \
+X(takes,        1.55f, "",      "a squeeze of the hand does more") \
+X(against,      1.6f,  "1/s",   "he goes against a hand that holds sooner") \
+X(seatPace,     .075f, "share", "the rider's weight changes the pace more") \
+X(shoulder,     .40f,  "share", "without the outside rein his turns get wider") \
+X(oneRein,      .07f,  "rad/s", "one rein alone on a straight line turns him this much, against his own crookedness too") \
+X(crooked,      .050f, "1/s",   "horses hang more to one side") \
+X(foldEarly,    .09f,  "share", "folding before the take-off costs more height") \
+X(foldLate,     .11f,  "m",     "a rider who is left behind makes the hind legs hang lower") \
+X(foldRight,    .030f, "m",     "a rider who goes with him gives more room over the rail") \
+X(seatFold,     .35f,  "share", "still folded at the landing he comes off more easily") \
+X(poiseField,   .11f,  "s/m",   "a gallop in the country strings him out more") \
 X(poiseHill,    1.1f,  "",      "going downhill tips him on his forehand more") \
 X(trip,         1.0f,  "",      "he stumbles more often and worse") \
 X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
@@ -118,6 +142,7 @@ X(doubtHigh,    .55f,  "",      "a fence near his limit worries him more") \
 X(doubtSpot,    .45f,  "",      "a bad distance worries him more") \
 X(doubtLine,    1.10f,  "",      "a slanted line worries him more") \
 X(doubtSlow,    .55f,  "",      "he stops sooner when he is slow") \
+X(doubtFast,    .75f,  "",      "a difficult fence in the country worries him more when he comes at a gallop") \
 X(doubtLook,    .65f,  "",      "what he looks at worries him more") \
 X(look,         1.25f,  "",      "horses look at more things") \
 X(lookBack,     .14f,  "share", "he slows down more when he looks") \
