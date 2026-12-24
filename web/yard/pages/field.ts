@@ -88,7 +88,8 @@ function frame(t:number,dt:number){
 
 export function openField(){
  c=app.disk.career!;if(!c?.state)return
- if(!app.screen.startsWith('yard-field')&&app.screen!=='field-out')from=app.screen
+ // From the years and from a ride one only comes back here. The way out is where it was.
+ if(!/^(yard-field|field-out|yard-years|years-out|riding|pause)/.test(app.screen))from=app.screen
  guard();const again=document.body.classList.contains('in-meadow')&&(play||turnNow);page('yard-field-page','field-out');quality(true);mode='field';said='';selling=false;read()
  // Who is out has to be known before the page is written: only they can be called.
  const next=herdOf(c,seen()),same=again&&next.length===herd.length&&next.every((g,i)=>g.id===herd[i].id);herd=next;render()
