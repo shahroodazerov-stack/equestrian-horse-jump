@@ -6,12 +6,15 @@ import {ui} from '../ui'
 import {app} from '../app/state'
 import {sound} from './sound'
 type Box={left:number,top:number,right:number,bottom:number}
-// In the ring there is no brass, and before the start there is no page.
-const bare=['boot','riding','salute','bow','away']
+// In the ring and on a camera there is no brass, and before the start there is no
+// page.
+const bare=['boot','riding','salute','bow','away','photo']
 // These documents are paper. Everything else is a flap of leather.
 const papers=['guide','design','draw','standings']
 // A line of the settings is one control, whatever stands in it.
-const whole='.opt,.photo label,.mix label'
+const whole='.opt,.mix label'
+// Photo mode lies over another page and has no screen of its own.
+const page_=()=>app.photo?'photo':app.screen
 let here:HTMLElement|undefined,last:Box|undefined,shown='',trail:string[]=[]
 const typing=(e:Element|null)=>!!e?.matches('input:not([type=range],[type=checkbox]),textarea')
 const rimmed=(e:HTMLElement)=>e.matches('.scroll,section,input[type=range],input[type=checkbox]')
@@ -46,7 +49,7 @@ export function lay(to:HTMLElement,move=true){
 // After every change of the page: tell the style sheet where we are, and see
 // that the plate lies somewhere.
 export function settle(){
- const page=app.photo?'photo':app.screen,back=trail.at(-2)===page
+ const page=page_(),back=trail.at(-2)===page
  if(page!==shown){
   const first=!shown,inside=first||bare.includes(shown)
   if(back)trail.pop();else trail.push(page)
@@ -58,18 +61,18 @@ export function settle(){
   if(!bare.includes(page))sound(back?'back':papers.includes(page)?'paper':'page')
  }else delete ui.dataset.enter
  if(bare.includes(page)){here?.classList.remove('here','rim');here=undefined;return}
- if(!current())land(app.photo?'photo':app.screen)
+ if(!current())land(app.screen)
  const e=current()
  if(e)lay(e,ui.dataset.enter===undefined)
 }
 new MutationObserver(settle).observe(ui,{childList:true})
-ui.addEventListener('focusin',e=>{if(!bare.includes(app.screen)||app.photo)lay(e.target as HTMLElement,shown===(app.photo?'photo':app.screen))})
+ui.addEventListener('focusin',e=>{if(!bare.includes(page_()))lay(e.target as HTMLElement,shown===app.screen)})
 // A press beside a control must not leave the page without a cursor.
 ui.addEventListener('focusout',e=>{
  const from=e.target as HTMLElement
  if(e.relatedTarget||typing(from))return
  setTimeout(()=>{
-  if(!document.hasFocus()||current()||bare.includes(app.screen))return
+  if(!document.hasFocus()||current()||bare.includes(page_()))return
   if(from.isConnected&&from.offsetWidth)from.focus({preventScroll:true});else settle()
  })
 })
@@ -79,7 +82,7 @@ let mx=-1,my=-1
 window.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'||e.buttons||e.screenX===mx&&e.screenY===my)return
  const first=mx<0;mx=e.screenX;my=e.screenY
- if(first||bare.includes(app.screen)&&!app.photo)return
+ if(first||bare.includes(page_()))return
  const to=(e.target as HTMLElement).closest?.<HTMLElement>(usable),on=current()
  if(!to||!ui.contains(to)||to===on||typing(to)||typing(on??null)||to.matches('.scroll,section'))return
  // Over the words of a line with a slider the line itself is meant.
