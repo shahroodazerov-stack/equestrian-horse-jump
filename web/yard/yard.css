@@ -10,7 +10,7 @@ body.yard-dark .yard :is(header,.things){opacity:0;transition:none}
 .yard.yard{--flap:-20vw;pointer-events:none;color:var(--white)}
 .yard h1{white-space:nowrap}
 /* A name is as large as its length allows. */
-.yard h1[style]{font-size:min(4.4rem,calc(48rem/var(--n)))}
+.yard h1[style]{font-size:min(4.4rem,calc(45rem/var(--n)))}
 .yard header{position:absolute;left:var(--edge);right:var(--edge);top:6.2vh;display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem 3rem}
 .yard header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;color:var(--white);line-height:1.15;max-width:none}
 /* The other horses, in one line. The one you see is white. */
@@ -39,6 +39,7 @@ body.yard-dark .yard :is(header,.things){opacity:0;transition:none}
 .yard .floor{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
 .yard .floor .bar{position:relative;inset:auto}
 .yard .crumb{min-height:2.6em}
+.yard .crumb:not(.here){color:var(--white)}
 /* A thing in the picture. Its word stands there while somebody points at it. */
 .yard .hung{position:absolute;display:block;min-width:2.8rem;min-height:2.8rem;pointer-events:auto;cursor:pointer}
 .yard .hung.here{isolation:auto}

@@ -39,7 +39,7 @@ export function openStud(id?:number){
  c=app.disk.career!;if(!c?.state)return
  if(app.screen!=='yard-stud')from=app.screen
  all=mares(c);const i=all.findIndex(m=>m.id===id);who=i>=0?i:Math.min(who,Math.max(0,all.length-1));how=blood=false
- page('yard-stud',from);read();render();if(mare)step('right')
+ page('yard-stud',from);read();render();if(mare)step('right');else stand({frame:'stud'},front.horse)
 }
 function read(){mare=all[who];if(!mare)return;list=leaves(c,mare.id,by);const i=list.findIndex(l=>l.s.key===key);at=Math.max(0,i);settle()}
 function settle(){const l=list[at];key=l.s.key;if(!l.s.ways.includes(road))road=l.s.ways[0]}
