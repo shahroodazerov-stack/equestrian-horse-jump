@@ -179,7 +179,7 @@ export function play(o:Options){
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.
   if(!o.busy&&(!plan||plan.season!==season||chapterAt(y.week).from===y.week)){plan=P.propose(c,m,{keep:plan?.season===season?plan.stops:[]});on.plan?.(plan,at())}
-  const set=plan&&P.due(c,plan),rash=r()<(o.rash??(o.busy?.12:.06)),ready=y.horses.filter(h=>!h.hurt&&h.fresh>(rash?45:74)&&!on.home?.(h)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
+  const set=plan&&P.due(c,plan),rash=r()<(o.rash??(o.busy?.12:.06)),ready=y.horses.filter(h=>!h.hurt&&h.fresh>(rash?45:74)&&!on.home?.(h)&&!P.spared(c,h)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
   if(set?.why)on.missed?.(at(),set)
   const open=set?.show??(ready.length&&due&&!set?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
    .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
