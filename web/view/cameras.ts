@@ -12,15 +12,16 @@ import {chaseFrame,pursuit} from '../pursuit'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
 import {afterFall,type Fallen} from './fallen'
-import {downFor,standing} from './follow'
+import {downFor,standing,weight} from './follow'
 import {arc,crane as raise,overFences} from './over-fences'
 import {fromSaddle,seat} from './saddle'
+import {television} from './tv'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math
 export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
 export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number}}
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),feel=ridingLens(),leave=afterFall()
+ const chase=pursuit(),carry=weight(),feel=ridingLens(),leave=afterFall(),live=television()
  let lens:Lens=steadyLens
  let yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
@@ -33,7 +34,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const shot=chaseFrame(follow,dist,fov,aspect)
   // The low stand behind the horse. A tall screen, the dressage court and reduced
   // motion keep the high one.
-  const low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(follow,dist,fov,s[4],look.head):undefined
+  const ride=carry(follow,look.head,s[0]/120,cut),low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(ride.f,dist,fov,s[4],ride.head):undefined
   yaw=low?low.yaw:cam===0&&arena?shot.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
   reset=false
   let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx
@@ -69,6 +70,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
    }
    if(cam===9){lift=cut?0:lift+dt;const c=crane(course.circuit?.site??0,lift,aspect);pos=V(c.at[0],c.at[1],c.at[2]);target=V(c.to[0],c.to[1],c.to[2]);fov=c.fov}else lift=0
+   if(cam>9){
+    ({pos,target,fov}=live(cam,course,s,cut,aspect,bottomInset))
+    if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
+   }
    if(cam===6){
     // Look from the side of the supporting foot. Keep the hoof and point
     // of the shoulder above the transport on both screen orientations.
@@ -143,7 +148,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      if(low&&!comfort){const over=low.side*arc.middle*flight.share;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over}
     }
    }
-   if(cam!==2&&cam!==4&&cam!==8&&cam!==9&&course.mode!==2){
+   if(cam!==2&&cam!==4&&cam!==8&&cam<9&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
     // Behind the boards of the ring it has to look over them. The low lens rises on its way there.
     if(low){const k=clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),lack=2.7-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;target.y+=up*.6}
@@ -160,7 +165,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     pos.y+=lens.up;target.y+=lens.up*(low?1:.4)+lens.tilt*long
     if(low)lens={...lens,roll:lens.roll+low.lean*optics.shake/.6}
    }else lens=steadyLens
-   pos.y=Math.max(.4+y,pos.y+tilt)
+   pos.y=cam>9?pos.y:Math.max(.4+y,pos.y+tilt)
    // Open country can rise beside the horse. Lift the lens until it clears
    // the ground under it and on the way to the pair.
    if(course.mode===2&&cam!==2&&cam!==8)for(const part of [1,.75,.5,.25]){
@@ -169,7 +174,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    }
   }
   // Looking on from far above, at a hoof or at a face is a choice of its own.
-  if(home||cam===4||cam===6||cam===8||cam===9)return {pos,target,fov,lens,home,narrow,cut,h,x,z,near,rest:0}
+  if(home||cam===4||cam===6||cam>7)return {pos,target,fov,lens,home,narrow,cut,h,x,z,near,rest:0}
   const fallen=(actor?.way as {fallen?:Fallen}|undefined)?.fallen,end=leave(s,cam,cut,comfort,{pos,target,fov},fallen,course.mode===2?(x,v)=>heightOn(course,x,v):undefined)
   if(fallen&&end.rest)lens={...lens,roll:lens.roll*(1-end.rest)}
   return {...end,lens,home,narrow,cut,h,x,z,near}

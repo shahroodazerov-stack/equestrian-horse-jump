@@ -9,7 +9,8 @@ export function pupil(cam:number){return cam<0?.03:pupils[cam]??.006}
 // Movement of the camera during the exposure. It travels with the
 // horse, so the ground sweeps by while the pair stays sharp.
 export function shutterOpen(cam:number,s:Float32Array,night=false){
- if(s[4]<.35||cam===4)return
+ // What stands on a tripod does not travel.
+ if(s[4]<.35||cam===4||cam===10||cam===11)return
  // Behind the horse and in the saddle half a frame of television, so that the
  // ground near the lens is drawn into lines. The long lenses freeze the jump.
  const open=(cam===0||cam===2?1/90:night?1/120:1/190)*Math.min(12,s[4])
