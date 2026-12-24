@@ -15,6 +15,8 @@ import type {Approach} from '../../web/stride'
 export type Seen={eased?:boolean,line:string,cue?:string,near?:Approach,target:number,alone?:boolean,path?:readonly (readonly [number,number])[],j?:number}
 let clock=0
 performance.now=()=>clock*1000
+// The line that asks for a hand in the air. It is not meant for the moment it is read.
+const inTheAir=/Hold \{up\} (?:in the air|as \S+ takes off)/
 const aidsIn=(t:string)=>[...t.matchAll(/\{(\w+)\}/g)].map(m=>m[1])
 const wordsIn=(t:string)=>t.replace(/\{\w+\}/g,'x').split(/\s+/).filter(Boolean).length
 type Heard={text:string,from:number,at:number,skipped:boolean,done:boolean}
@@ -41,7 +43,7 @@ export class Beginner{
  // An instruction in words becomes a finger on a key.
  private obey(h:Heard|undefined){
   if(!h||clock<h.at)return
-  const t=h.text,keys=aidsIn(t).filter(k=>!['left','right','jump'].includes(k)&&!/while he is in the air|Go with him/.test(t))
+  const t=h.text,keys=aidsIn(t).filter(k=>!['left','right','jump'].includes(k)&&!inTheAir.test(t))
   for(const k of keys){
    const before=t.slice(0,t.indexOf('{'+k+'}'))
    if(/\b(let go|release)\b[^.]*$/i.test(before)){if(!h.done){this.holding.delete(k);this.input.press(k,false)}}
@@ -69,9 +71,9 @@ export class Beginner{
  private leg(q:Seen,s:Float32Array){
   const h=this.line,own=s[St.Aids]>1&&!q.eased,rate=Math.max(.6,s[10])
   if(this.schooled&&q.near&&q.near.strides<8)this.legging=clock+.1
-  if(h&&clock>=h.at&&/\{jump\}|Keep that/.test(h.text))this.legging=clock+2.5
+  if(h&&clock>=h.at&&/\{jump\}|Keep it/.test(h.text))this.legging=clock+2.5
   // A horse that has stopped under him twice for want of a leg gets one in every stride from then on.
-  if(own&&h!==this.waited&&h&&clock>=h.at&&/waits for your leg/.test(h.text)){this.waited=h;this.stopped++}
+  if(own&&h!==this.waited&&h&&clock>=h.at&&/waits for your legs/.test(h.text)){this.waited=h;this.stopped++}
   if(own&&(this.schooled||this.stopped>1))this.legging=clock+.1
   if(own&&s[5]<3){if(clock<=this.legging&&clock>this.knock){this.knock=clock+this.within(.38,.6);this.tap('jump',this.within(.1,.2))}return}
   if(clock>this.legging||s[19]>=0||s[5]<3)return
@@ -85,7 +87,7 @@ export class Beginner{
  // then he sees it coming.
  private fold(q:Seen,s:Float32Array){
   const a=q.near
-  if(!/while he is in the air|Go with him/.test(q.line)||!a?.last){if(s[19]<0)this.planned=-1;return}
+  if(!inTheAir.test(q.line)||!a?.last){if(s[19]<0)this.planned=-1;return}
   if(this.planned===a.index||s[19]>=0)return
   const left=a.left/Math.max(1,s[4]);if(left>.55)return
   this.planned=a.index;this.folds++

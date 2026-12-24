@@ -1,48 +1,60 @@
 // What a round means, in one line, and which five lines of the standings are
 // shown. No page and no picture here, so the tests can read it.
 import {counted,language,tr} from '../../content/text'
-export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean}
+import {parts} from './names'
+export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
 // riders out, so nobody counts in it.
 export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,cut?:boolean}
-const ordinal=(n:number)=>language!=='en'?n+'.':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
+const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'
+const ordinal=(n:number)=>n+suffix(n)
+// 2 and ND: the page sets them in two sizes.
+export const rankOf=(n:number):[string,string]=>[String(n),suffix(n)]
+// Faults, time and place stand above it in large, so it only says what they do
+// not: the gap, and to whom. Nothing to add, no line.
 export function meaning(q:{score:number,time:number,limit:number,standing?:Standing}):string{
- const n=+q.score.toFixed(2),rows=q.standing?.rows,me=rows?.find(r=>r.you),faults=counted(n,'fault')
+ const n=+q.score.toFixed(2),rows=q.standing?.rows,me=rows?.find(r=>r.you)
  if(!rows||!me||!me.place&&!q.standing!.waiting){
   const d=q.time-q.limit
-  if(!q.limit)return n?tr`${faults}.`:tr`Clear.`
-  return d>0?tr`${faults}, and ${d.toFixed(2)} s over the time allowed.`:n?tr`${faults}. ${(-d).toFixed(2)} s inside the time allowed.`:tr`Clear, ${(-d).toFixed(2)} s inside the time allowed.`
+  return !q.limit?'':d>0?tr`${d.toFixed(2)} s over the time allowed.`:tr`${(-d).toFixed(2)} s inside the time allowed.`
  }
  const cut=q.standing!.cut
- if(q.standing!.waiting){const others=rows.filter(r=>!r.you&&r.faults===0).length;if(n)return tr`${faults}, and in the jump-off.`;if(cut&&others===rows.length-1)return tr`Clear, and in the jump-off.`;return others?tr`Clear, and in the jump-off with ${counted(others,'other')}.`:tr`The only clear round. The class is won.`}
- const riders=rows.filter(r=>r.place).length,lead=rows.find(r=>r.place===1&&!r.you)??rows.find(r=>!r.you&&r.place),total=me.faults??n
+ if(q.standing!.waiting){const others=rows.filter(r=>!r.you&&r.faults===0).length;if(n||cut&&others===rows.length-1)return tr`Into the jump-off.`;return others?tr`Into the jump-off with ${counted(others,'other')}.`:''}
+ const lead=rows.find(r=>r.place===1&&!r.you)??rows.find(r=>!r.you&&r.place),total=me.faults??n
  if(q.standing!.points){
   const d=+(total-(lead?.faults??total)).toFixed(2)
-  if(me.place===1)return lead&&d<0?tr`In front, ${-d} ahead of ${lead.name}.`:tr`In front.`
+  if(me.place===1)return lead&&d<0?tr`${-d} ahead of ${lead.name}.`:''
   const late=!d&&lead?.time!==undefined&&me.time!==undefined?me.time-lead.time:0
-  if(late>0)return tr`${ordinal(me.place)}, level with ${lead!.name} and ${late.toFixed(2)} s slower.`
-  if(cut)return d>0?tr`${ordinal(me.place)}, ${d} behind ${lead!.name}.`:tr`${ordinal(me.place)}, level with ${lead!.name} and slower.`
-  return d>0?tr`${ordinal(me.place)} of ${riders}, ${d} behind ${lead!.name}.`:tr`${ordinal(me.place)} of ${riders}, level with ${lead!.name} and slower.`
+  return late>0?tr`Level with ${lead!.name}, ${late.toFixed(2)} s slower.`:d>0?tr`${d} behind ${lead!.name}.`:tr`Level with ${lead!.name}.`
  }
  const level=lead&&lead.faults===me.faults&&lead.time!==undefined&&me.time!==undefined&&!!lead.off===!!me.off,gap=level?me.time!-lead.time!:0
- if(me.place===1){
-  if(level)return n?tr`${faults}, and still in front by ${(-gap).toFixed(2)} s from ${lead!.name}.`:tr`Clear and in front, ${(-gap).toFixed(2)} s ahead of ${lead!.name}.`
-  return n?tr`${faults}, and still in front.`:lead?.faults?tr`Clear and in front. Nobody else is clear.`:tr`Clear and in front.`
- }
- if(level)return n?tr`${faults}. ${ordinal(me.place)}, ${gap.toFixed(2)} s behind ${lead!.name}.`:tr`Clear. ${ordinal(me.place)}, ${gap.toFixed(2)} s behind ${lead!.name}.`
- // What one rail was worth, for whoever had one.
- const less=(!cut||me.place<8)&&n>=4&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-4||r.faults===total-4&&(r.time??0)<me.time!)).length:me.place
- if(less<me.place)return tr`${faults}. With one rail less it would have been ${ordinal(less)}.`
- // Faults and place stand above the line in large, so it says who was next.
- const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined)
- if(n&&next){
-  const late=next.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
-  if(late>0)return tr`${late.toFixed(2)} s behind ${next.name}, on the same faults.`
-  if(next.faults!<total)return next.faults?tr`Behind ${next.name}, who had ${counted(next.faults!,'fault')}.`:tr`Behind ${next.name}, who was clear.`
- }
- if(cut)return n?tr`${faults}. ${ordinal(me.place)}.`:tr`Clear. ${ordinal(me.place)}.`
- return n?tr`${faults}. ${ordinal(me.place)} of ${riders}.`:tr`Clear. ${ordinal(me.place)} of ${riders}.`
+ if(me.place===1)return level?tr`${(-gap).toFixed(2)} s ahead of ${lead!.name}.`:!n&&lead?.faults?tr`Nobody else clear.`:''
+ if(level)return tr`${gap.toFixed(2)} s behind ${lead!.name}.`
+ // What one rail was worth, for whoever had one. The clock alone can cost as much, a fault
+ // for every second begun, and then it is the time that was worth it.
+ const over=q.limit&&q.time>q.limit?Math.ceil(q.time-q.limit):0,rail=n-over>=4,fewer=rail?4:Math.min(n,over)
+ const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit))).length:me.place
+ if(less<me.place)return rail?tr`With one rail less ${ordinal(less)}.`:tr`Inside the time ${ordinal(less)}.`
+ const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined),late=n&&next?.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
+ return late>0?tr`${late.toFixed(2)} s behind ${next!.name}, same faults.`:''
+}
+// Where most of the time went against somebody who rode the same faults, and what
+// it was worth: the one in front within reach, or a better place. The number first.
+export type Lost={from:string,to:string,turn:boolean,seconds:number}
+export function lostWords(lost:Lost|undefined,gap:{seconds:number,name:string,first?:boolean}|undefined,place:number,without:number):string{
+ const behind=!gap?'':gap.first?tr`${parts(gap.name).family} led by ${gap.seconds.toFixed(2)}.`:tr`${parts(gap.name).family} was ${gap.seconds.toFixed(2)} ahead.`
+ if(!lost||lost.seconds<.12)return gap&&gap.seconds>0?tr`${gap.seconds.toFixed(2)} s behind ${gap.name}.`:''
+ const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from ${lost.from} to ${lost.to}.`:tr`${n} s lost from ${lost.from} to ${lost.to}.`
+ return [where,gap&&gap.seconds<lost.seconds?behind:without&&without<place?tr`Without it ${ordinal(without)}.`:''].filter(Boolean).join(' ')
+}
+// What this round gained on the best one before it, or what that one was.
+export function gained(now:{score:number,time:number},best:{score:number,time:number}|undefined,shown:string):string{
+ if(!best)return ''
+ const f=+(now.score-best.score).toFixed(2),t=now.time-best.time
+ if(f<0)return tr`${counted(-f,'fault')} fewer than your best`
+ if(!f&&t<-.004)return tr`${(-t).toFixed(2)} s faster than your best`
+ return tr`Your best ${shown}`
 }
 // Five around you, the leader's end first. At the ends of the list the window
 // stands still and you move in it.

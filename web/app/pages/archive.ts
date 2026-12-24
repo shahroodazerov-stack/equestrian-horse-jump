@@ -1,4 +1,4 @@
-import {tr} from '../../../content/text'
+import {say,tr} from '../../../content/text'
 import {stops} from '../../../content/circuit'
 import {dressage,ring,schooling} from '../../../content/courses'
 import {linked} from '../../../content/field'
@@ -7,26 +7,26 @@ import {coreOf,loadCore} from '../../riding-core'
 import {Run} from '../../run'
 import {cameras} from '../../scene'
 import {hash} from '../../sim'
-import {announce,btn,choice,el,panel,ui} from '../../ui'
+import {announce,btn,el,tabs,ui} from '../../ui'
+import {listPage} from '../../interface/leaf'
 import {Ride} from '../../vault'
 import {on} from '../actions'
 import {page} from '../flow'
-import {entryName,reveal,time,titleOf,toast} from '../format'
+import {timeOf} from '../../interface/names'
+import {titleOf,toast} from '../format'
 import {actionStop,replay,seek} from '../ride/replay'
 import {onScreen} from '../screens'
 import {app,endings} from '../state'
-// The fold is still open after one of its clips.
-let slowed=false
 export function archive(){
  page('archive')
- const film:[string,string,string][]=[['demo0',tr`A clear round`,tr`Eight fences`],['demo1',tr`A rail down`,tr`Quarter speed`],['compare',tr`Three approaches`,tr`Balanced, deep and late`],['recovery',tr`A refusal and a second try`,tr`Cross-country`],['riderclose',tr`The rider over a vertical`,tr`Close-up`],['salutestudy',tr`Halt and salute`,tr`Dressage`]]
- const slow:[string,string,string][]=[['extension',tr`Into gallop`,tr`Cross-country`],['stance',tr`The last stride`,tr`To the takeoff`],['push',tr`Pushing off`,tr`Oxer`],['rise',tr`Fold and release`,tr`First vertical`],['orion',tr`The wide line`,tr`Cross-country`]]
- const ride=(r:Ride,i:number)=>choice('watch'+i,(r.c.circuit?stops[r.c.circuit.site].city+' · ':'')+titleOf(r.c),entryName(r.c,r.horse)+' · '+time(r.result.time),false,r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':r.result.score?tr`${+r.result.score.toFixed(1)} faults`:tr`Clear`:endings[r.result.status])
- panel(tr`Replays`,'',`<div class="grid"><div><span class="tag">${tr`Your rides`}</span>${app.disk.rides.length?app.disk.rides.map(ride).join(''):`<p>${tr`Your last eight rounds appear here.`}</p>`}</div><div><span class="tag">${tr`Study`}</span>${film.map(([id,name,note])=>choice(id,name,note)).join('')}<details${slowed?' open':''}><summary>${tr`Slow motion`}</summary>${slow.map(([id,name,note])=>choice(id,name,note)).join('')}</details></div></div>`,'',true)
- ui.querySelector('details')!.ontoggle=e=>{if(slowed!==(slowed=(e.target as HTMLDetailsElement).open))reveal(e)}
+ const film:[string,string][]=[['demo0',tr`A clear round`],['demo1',tr`A rail down`],['compare',tr`Three approaches`],['recovery',tr`A refusal and a second try`],['riderclose',tr`The rider over a vertical`],['salutestudy',tr`Halt and salute`],['extension',tr`Into gallop`],['stance',tr`Into the jump`],['push',tr`Pushing off`],['rise',tr`Fold and release`],['orion',tr`The wide line`]]
+ const ride=(r:Ride,i:number)=>({act:'watch'+i,name:r.c.circuit?stops[r.c.circuit.site].city:titleOf(r.c),note:[r.c.circuit?titleOf(r.c):'',r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':`${+r.result.score.toFixed(2)} / ${timeOf(r.c,r.result.time)}`:say(endings[r.result.status])].filter(Boolean).join(', ')})
+ const mine=app.disk.rides.map(ride);if(!mine.length)part=1
+ listPage({title:tr`Replays`,tabs:mine.length?tabs([tr`Your rides`,tr`Studies`],part,'archived',true):'',groups:[['',part?film.map(([act,name])=>({act,name})):mine]]})
 }
+let part=0 // your own rides, or the studies
 export async function watchArchive(r:Ride){
- try{await loadCore(r.version)}catch{toast(tr`The earlier replay module could not be loaded.`);return}
+ try{await loadCore(r.version)}catch{toast(tr`This old replay could not be loaded.`);return}
  if(app.screen==='archive')replay(r)
 }
 const lessons=[tr`Balanced`,tr`Deep`,tr`Late`]
@@ -64,6 +64,7 @@ export function selectAttempt(i:number,tick:number){
 }
 // What the buttons do.
 on('archive',()=>archive())
+on('archived*',id=>{part=id;archive()})
 on('compare',()=>{
  fetch('./rounds.json').then(q=>q.json()).then(async(d:Ride[])=>{
   if(app.screen!=='archive')return
@@ -73,7 +74,7 @@ on('compare',()=>{
   await replay(clips[0],0,clips)
   lessonToolbar();selectAttempt(0,698)
   app.seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
-  announce(tr`The last stride. Select an approach or play from the final strides.`)
+  announce(tr`Three approaches, last stride.`)
  }).catch(()=>toast(tr`Comparison unavailable. Check the offline copy in Settings.`))
 })
 on('attempt*',id=>selectAttempt(id,app.run.s[0]))
@@ -103,7 +104,7 @@ on('extension',()=>{
   const moments:[number,string][]=[[355,tr`Extend`],[368,tr`Gallop`],[399,tr`Left fore`],[420,tr`Final hind contact`],[425,tr`Takeoff`],[429,tr`Release`],[476,tr`Fence 1`],[527,tr`Landing`]]
   marks.options[0].after(...moments.map(([tick,name])=>new Option(name,String(tick))))
   selectAttempt(0,425)
-  announce(tr`Orion at Olive grove. Compare the last hind contact as the stride opens.`)
+  announce(tr`Into gallop. Last hind foot.`)
  }).catch(()=>toast(tr`The gallop replay could not be loaded.`))
 })
 on('rise stance',(id,a)=>{
@@ -122,7 +123,7 @@ on('rise stance',(id,a)=>{
   const marks=el('bookmark') as HTMLSelectElement
   marks.options[0].after(...[[721,tr`Jump aid`],[747,tr`Approach`],[781,tr`Takeoff`],[796,tr`Fold`],[800,tr`Rein release`],[828,tr`Crest`],[875,tr`Landing`]].map(([tick,name])=>new Option(String(name),String(tick))))
   selectAttempt(0,stance?781:796)
-  announce(stance?tr`First vertical. Watch the hind foot support the last stride.`:tr`First vertical. Watch the shoulders and hands. Switch rider timing at the same moment.`)
+  announce(stance?tr`First vertical. Hind feet.`:tr`First vertical. Shoulders and hands.`)
  }).catch(()=>toast(tr`The first vertical could not be loaded.`))
 })
 on('push',()=>{
@@ -138,7 +139,7 @@ on('push',()=>{
   const marks=el('bookmark') as HTMLSelectElement
   marks.options[0].after(...[[990,tr`Approach`],[1018,tr`Jump aid`],[1049,tr`Hind contact`],[1050,tr`Takeoff`],[1056,tr`Release`],[1096,tr`Fence 5`],[1138,tr`Landing`]].map(([tick,name])=>new Option(String(name),String(tick))))
   selectAttempt(0,1050)
-  announce(tr`Thalia. Compare hind support at takeoff with the earlier ride. Use Moments to step through the jump.`)
+  announce(tr`Hind feet at take-off, now and earlier.`)
  }).catch(()=>toast(tr`The practice line could not be loaded.`))
 })
 on('orion',()=>{
@@ -152,7 +153,7 @@ on('orion',()=>{
   app.seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
   const marks=el('bookmark') as HTMLSelectElement
   marks.options[0].after(...[[985,tr`Approach`],[1014,tr`Right fore down`],[1024,tr`Heel rising`],[1029,tr`Last toe support`],[1030,tr`Release`],[1073,tr`Jump at 5`]].map(([tick,name])=>new Option(String(name),String(tick))))
-  announce(tr`Orion. Last toe support. Use Previous and Next to step or choose Moments.`)
+  announce(tr`Orion. Last hind toe.`)
  }).catch(()=>toast(tr`The field recording could not be loaded.`))
 })
 on('recovery',()=>{
@@ -174,7 +175,7 @@ on('riderclose',()=>{
   marks.innerHTML=`<option value="-1">${tr`Moments`}</option>`
   for(const [tick,name] of [[0,tr`Halt`],[441,tr`Blink`],[746,tr`Canter`],[803,tr`Lift`],[833,tr`Fold`],[875,tr`Contact`],[910,tr`Recovery`]] as const)marks.add(new Option(name,String(tick)))
   actionStop()
-  announce(tr`Elena. Under the visor. Paused at the first vertical.`)
+  announce(tr`Elena, first vertical.`)
  }).catch(()=>toast(tr`The rider close-up is unavailable. Check your offline copy.`))
 })
 on('demo*',id=>{

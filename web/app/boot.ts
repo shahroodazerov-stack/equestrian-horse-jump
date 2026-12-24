@@ -25,17 +25,17 @@ async function init(){
   }catch{app.storeOK=false}
   hang(app.disk.yard)
   settings()
-  el('stage').textContent=tr`Bringing the horses in…`
+  el('stage').textContent=tr`Loading horses`
   await openCores()
   app.view=await gameView(canvas)
-  settings();quality();el('stage').textContent=tr`Opening the arena…`
+  settings();quality();el('stage').textContent=tr`Loading arena`
   app.idle=new Run(liveCore(schooling.mode),schooling,0,1).s.slice()
   app.idle[1]=-12;app.idle[2]=-7;app.idle[3]=1.9
   // The first minute draws its own first picture and then takes the sign away.
   goHome();if(!first.on){drawIdle(1);el('load').remove()}
   requestAnimationFrame(loop)
  }catch(error){
-  el('stage').textContent=tr`Unable to load the arena. Use a browser with WebGL 2 on a static HTTP host. ${(error as Error).message}`
+  el('stage').textContent=tr`The game could not start. It needs a browser with WebGL 2. ${(error as Error).message}`
   el('load').insertAdjacentHTML('beforeend',btn('reload',tr`Retry`)+filesLink());console.error(error)
  }
 }

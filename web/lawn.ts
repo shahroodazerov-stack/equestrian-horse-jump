@@ -18,7 +18,7 @@ export async function loadBlades(){
 }
 // Where the blades stand: a flat ring with its own map, or rolling
 // country with a mask of the trail. The snippets run once per blade.
-type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number}[],dispose:T.Texture[],short?:boolean,wild?:readonly string[]}
+type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number,solid?:number}[],dispose:T.Texture[],short?:boolean,wild?:readonly string[]}
 export type Lawn={update:(s:Float32Array,camera:T.Vector3)=>void,clear:()=>void,meshes:T.Mesh[]}
 export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'colour'|'base'|'sward'|'mower'>,
  grows:(x:number,z:number)=>number,records:Impression[],low:boolean,sun:T.Vector3){
@@ -28,9 +28,10 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
  const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
  return blades(sc,{height:.042,key:'ring',dispose:[map],short:true,
-  layers:low?[{span:9,density:46,wide:.17}]:[{span:9.5,density:150,wide:.112},{span:21,density:62,wide:.125}],
+  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:9.6,density:128,wide:.112,solid:14},{span:21,density:26,wide:.125}],
   uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
-  declare:`uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;
+  declare:`#define STANDS_
+   uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;
    float groundNoise(vec2 p){
     vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
@@ -84,6 +85,52 @@ export function meadow(sc:T.Scene,c:Course,room:(x:number,v:number)=>number,reco
    lawnBase=mix(vec3(.105,.140,.040),vec3(.290,.240,.140),ripe*.8);
   `},records,low,sun)
 }
+// Short grass near the lens, blade by blade. Each root carries a bunch of
+// leaves, each leaf one long triangle with a lean, an age and a green of its own.
+function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,density:number,blades:number},meshes:T.Mesh[],centres:T.Vector2[],steps:T.Vector4[],low:boolean,sun:T.Vector3){
+ const n=Math.round(span*span*density),r=rand(5101),geo=new T.InstancedBufferGeometry(),at:number[]=[],index:number[]=[],root=new Float32Array(n*4)
+ for(let b=0;b<blades;b++){const k=at.length/3;at.push(-1,0,b,1,0,b,0,1,b);index.push(k,k+1,k+2)}
+ for(let i=0;i<n;i++)root.set([((i*.7548776662+r()*.004)%1)*span,((i*.5698402910+r()*.004)%1)*span,r()*Math.PI*2,r()],4*i)
+ geo.setAttribute('position',new T.Float32BufferAttribute(at,3));geo.setIndex(index);geo.setAttribute('root',new T.InstancedBufferAttribute(root,4));geo.instanceCount=n
+ const centre=new T.Vector2(),pix={value:.001},mat=new T.MeshLambertMaterial({side:T.DoubleSide});centres.push(centre)
+ mat.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,site.uniforms,{centre:{value:centre},steps:{value:steps},toSun:{value:sun.clone().normalize()},pix})
+  shader.vertexShader=`attribute vec4 root;uniform vec2 centre;uniform float pix;uniform vec4 steps[${prints}];varying vec3 lawnBase;varying float bladeUp,bladeSide;
+   ${site.declare}
+  `+shader.vertexShader.replace('#include <beginnormal_vertex>',`
+   float span=${span.toFixed(1)};vec2 at=root.xy+span*floor((centre-root.xy)/span+.5);vec2 away=at-centre;
+   float tall=1.,ground=0.,combed=0.,b_=position.z,t_=position.y;bladeUp=t_;bladeSide=position.x;
+   float phi=2.399963*b_+root.z;vec2 o_=vec2(cos(phi),sin(phi)),off_=o_*sqrt((b_+.5)/${blades.toFixed(1)})*${(.60/Math.sqrt(density)).toFixed(4)};
+   vec4 h_=fract(sin(vec4(b_*3.17+root.w*61.3,b_*1.73-root.w*17.9+2.,b_*2.9+root.z*7.,b_*.71+root.z*23.))*vec4(4375.85,2215.47,3571.13,5113.71));
+   ${site.place}
+   float edge=1.-smoothstep(span*.30,span*.495,length(away));tall*=step(root.w*.92+.04*h_.x,edge)*smoothstep(0.,.25,edge);
+   float load=0.;vec2 push=vec2(0.);at+=off_;
+   for(int i=0;i<${prints};i++){vec2 d=at-steps[i].xy;float w=(1.-smoothstep(.045,.115,length(d)))*steps[i].z;if(w>load){load=w;push=d;}}
+   // Now and then a leaf that the mower missed. Some lie flat.
+   float len=${site.height.toFixed(4)}*tall*(.62+.62*h_.x+.55*step(.965,h_.w))*(1.-.80*load),dead=step(h_.y*.9+.1*h_.x,.075),flat_=step(.88,h_.z);
+   vec2 B_=layDir*combed*.95+(h_.yz-.5)*1.15+o_*.30;B_*=1.+1.4*flat_;B_+=push*load*9.;float A_=min(length(B_),1.36);B_/=max(length(B_),.001);
+   float an=A_*(.45+.55*t_);vec3 T_=vec3(B_.x*sin(an),cos(an),B_.y*sin(an)),stem=vec3(at.x,ground-.003,at.y)+T_*len*t_;
+   vec3 look_e=cameraPosition-stem;float far_=length(look_e);look_e/=far_;vec3 W_=normalize(cross(look_e,T_)+vec3(1e-4,0.,0.));
+   float w_=max(.0021*(.75+.6*h_.w),.5*pix*far_*${low?'1.25':'.92'});
+   vec3 made=stem+W_*position.x*w_;if(tall<.06)made=vec3(0.,-50.,0.);
+   lawnBase*=mix(vec3(.72,.88,.86),vec3(1.30,1.10,.82),h_.y)*(.62+.72*h_.z);
+   lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(2.05,1.62,.78),dead);lawnBase*=1.-.35*load;
+   vec3 N_=normalize(cross(T_,W_));N_*=N_.y<0.?-1.:1.;vec3 objectNormal=normalize(N_*.55+vec3(0.,.75,0.)+W_*position.x*.30);
+  `).replace('#include <begin_vertex>','vec3 transformed=made;')
+  shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   // The feet stand in the shade of the others, the tips in the sun.
+   diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':'mix(.30,1.16,smoothstep(0.,.75,bladeUp))'},1.);
+  `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
+  .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+   float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
+   reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=.45+.6*bladeUp;
+  `)
+ }
+ mat.customProgramCacheKey=()=>'show-blades-'+site.key+blades+low
+ const m=new T.Mesh(geo,mat);m.name='Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
+ m.onBeforeRender=(gl,_,lens)=>{const c=lens as T.PerspectiveCamera;if(!c.isPerspectiveCamera)return;const target=gl.getRenderTarget();pix.value=2/(c.projectionMatrix.elements[5]*Math.max(1,target?target.height:gl.domElement.height))}
+ sc.add(m);meshes.push(m)
+}
 function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vector3):Lawn|undefined{
  if(!image||typeof document==='undefined')return
  if(!cards){
@@ -93,7 +140,8 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
  const {layers,height}=site
  const steps=Array.from({length:prints},()=>new T.Vector4(0,0,0,0))
  const meshes:T.Mesh[]=[],centres:T.Vector2[]=[]
- layers.forEach(({span,density,wide},layer)=>{
+ layers.forEach(({span,density,wide,solid},layer)=>{
+  if(solid){standBlades(sc,site,{span,density,blades:solid},meshes,centres,steps,low,sun);return}
   const n=Math.round(span*span*density),r=rand(5101+layer)
   const geo=new T.InstancedBufferGeometry()
   // One leaning quad with a hinge halfway up.
@@ -142,7 +190,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     float c=cos(root.z),s=sin(root.z);
     float lean=(look.z*.55+.22*sin(at.x*3.1+at.y*1.7))*position.y*h+load*.05*position.y;
     vec3 transformed=vec3(at.x+c*position.x*${wide.toFixed(3)}-s*lean+push.x*load*.5*position.y,ground+h*position.y-.004,at.y+s*position.x*${wide.toFixed(3)}+c*lean+push.y*load*.5*position.y);
-    ${site.short?'transformed.xz+=mower.xy*combed*.55*position.y*h;transformed.y-=.14*abs(combed)*position.y*h;':''}
+    ${site.short?'transformed.xz+=layDir*combed*.55*position.y*h;transformed.y-=.14*abs(combed)*position.y*h;':''}
     ${site.uniforms.wake?'{vec2 b_=bow(at)*position.y*h*1.5;transformed.xz+=b_;transformed.y-=dot(b_,b_)/max(h,.05)*.45;}':''}
     if(tall<.06)transformed=vec3(0.,-50.,0.);
     lawnBase*=look.w*(1.-.35*load);

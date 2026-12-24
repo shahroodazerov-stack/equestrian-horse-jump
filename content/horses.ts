@@ -17,26 +17,26 @@ export type HorseSheet={
 const t=(power:number,scope:number,care:number,courage:number,temper:number,stamina:number,stride:number,trust:number):Character=>({power,scope,care,courage,temper,stamina,stride,trust})
 export const horses:readonly HorseSheet[]=[
  {name:'Thalia',look:0,coat:'darkbay',traits:t(64,72,68,66,46,58,50,74),
-  says:'She will carry you out of a mistake. One. Then it is your turn.'},
+  says:'Easy to ride. Forgives a mistake.'},
  {name:'Orion',look:1,coat:'black',traits:t(84,86,34,82,36,52,72,58),
-  says:'He jumps from anywhere and lands in one piece. The poles are your problem.'},
+  says:'Big jump, careless with rails.'},
  {name:'Sienna',look:2,coat:'chestnut',traits:t(72,44,80,54,88,66,26,56),
-  says:'Sit still. She has already seen it and she is already going.'},
+  says:'Hot and quick in the turns. Sit still.'},
  {name:'Selene',look:3,coat:'dapple',traits:t(90,42,56,60,8,86,32,62),
-  says:'You ride every single stride. Then she jumps the stand.'},
+  says:'Lazy and very strong. Needs leg all the way round.'},
  {name:'Mistral',look:4,coat:'buckskin',traits:t(62,88,46,76,74,82,86,54),
-  says:'He eats the ground. Six strides are five, and nobody told your hands.'},
+  says:'Long stride. Six strides ride as five.'},
  {name:'Vesper',look:5,coat:'seal',traits:t(70,50,92,26,54,56,48,42),
-  says:'He would rather die than touch a pole. He would also rather not see the water.'},
+  says:'Very careful. Spooky at water.'},
  // To buy later.
  {name:'Bellwether',look:3,coat:'fleabitten',price:18000,traits:t(50,92,82,94,20,40,46,92),
-  says:'He was doing this before you could ride. Hold the mane and learn something.'},
+  says:'Old, brave and safe. Does the job alone.'},
  {name:'Juniper',look:4,coat:'painted',price:42000,traits:t(80,78,68,42,64,46,64,26),
-  says:'All the jump in the world, and no idea yet what it is for.'},
+  says:'Green. Big jump, stops easily.'},
  {name:'Kestrel',look:1,coat:'steel',price:260000,traits:t(90,90,42,92,66,60,78,50),
-  says:'Point him at it and he goes. Point him well, because he goes anyway.'},
+  says:'Brave and strong to hold. Jumps whatever you point him at.'},
  {name:'Tinderbox',look:2,coat:'liver',price:340000,traits:t(92,78,88,56,92,60,38,44),
-  says:'On her day nobody beats her. You find out in the warm-up whether it is her day.'}
+  says:'Fast and careful. Too hot on some days.'}
 ]
 // The horse under everybody's first lesson, whatever it looks like: he has done
 // this a thousand times and forgives a bad distance. He has a little fire, so

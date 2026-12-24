@@ -22,7 +22,7 @@ const faulty=():Style=>{const at=new Map<number,number>();return {early:f=>{if(!
 const styles:Style[]=[{},faulty(),faulty(),{fatigue:.85},{aids:c=>{c[2]=1}},{steer:(v,s)=>s[21]>7&&s[21]<16&&s[20]%2?v+.55:v}]
 const rides:Ride[]=courses.flatMap(c=>styles.map(q=>ride(c,(c.circuit?.mount??1)%3,q)))
 const scene=(q:Ride,more:Partial<Scene>={}):Scene=>({course:q.c,horse:'Orion',status:q.result.status,time:q.result.time,limit:q.c.limit,lesson:-1,...more})
-let jumps=0,numbers=0,again=0
+let jumps=0,numbers=0,again=0,silent=0
 for(const q of rides){
  const a=account(q,[],wasm),c=q.c,name=c.id
  // The same ride once more, step by step, as the only witness.
@@ -74,15 +74,14 @@ for(const q of rides){
  const pace=c.len/(q.result.time-1.31),half=a.jumps.slice(0,Math.ceil(a.jumps.length/2));put(60*half.reduce((n,j)=>n+j.pace!,0)/half.length,0)
  for(const s of a.sections){put(s.seconds,1);put(s.ridden,0);for(const v of [pace,a.asked])put(s.planned/v,1);for(const n of [s.from,s.to])facts.add(n)}
  for(let more=0;more<a.jumps.length;more++)put(more,0)
- for(const s of [scene(q),scene(q,{place:3,gap:1.31,pace}),scene(q,{place:1,lead:.42}),scene(q,{waiting:true})]){
-  let last=''
-  for(let turn=0,used:string[]=[];turn<5;turn++){
-   const said=speak(a,s,used);assert.ok(said,name+': nothing to say about '+q.result.status+' '+a.jumps.map(j=>j.fence+' '+j.word+' '+j.why+' '+j.faults).join(', '))
-   assert.notEqual(said.id,last,'The same sentence twice in a row: '+said.text);used.push(last=said.id)
-   assert.ok(!/undefined|NaN|!|\s{2}|\.\./.test(said.text),said.text)
-   for(const n of said.text.replace(/(\d+)[ABC]\b/g,'$1').match(/\d+(\.\d+)?/g)??[]){numbers++;assert.ok(facts.has(n),`${name}: where does ${n} come from? ${said.text}`)}
-   assert.ok(/\d/.test(said.text)||said.text.includes('Orion'),'No fact: '+said.text)
-  }
+ for(const s of [scene(q),scene(q,{place:3,gap:1.31,pace}),scene(q,{place:1}),scene(q,{waiting:true})]){
+  // A round with a mistake in it gets a sentence, one without may pass in silence.
+  const said=speak(a,s);assert.ok(said||!a.jumps.some(j=>j.faults)&&!a.timeFaults,name+': nothing to say about '+q.result.status+' '+a.jumps.map(j=>j.fence+' '+j.word+' '+j.why+' '+j.faults).join(', '))
+  if(!said){silent++;continue}
+  if(process.env.READ)console.log('  '+said.text)
+  assert.ok(!/undefined|NaN|!|\s{2}|\.\./.test(said.text),said.text)
+  for(const n of said.text.replace(/(\d+)[ABC]\b/g,'$1').match(/\d+(\.\d+)?/g)??[]){numbers++;assert.ok(facts.has(n),`${name}: where does ${n} come from? ${said.text}`)}
+  assert.ok(/\d/.test(said.text),'No fact: '+said.text);assert.ok(said.text.split(/\s+/).length<=26,'Too long: '+said.text)
  }
  // The drawing has every fence and the whole line.
  const line=a.line.filter(p=>p.tick>=start.tick),svg=plan(c,line,a.asked,new Map(a.jumps.filter(j=>j.faults).map(j=>[j.index,'down' as const])))
@@ -90,7 +89,7 @@ for(const q of rides){
  assert.equal((svg.match(/class="jump down"/g)??[]).length,new Set(a.jumps.filter(j=>j.faults&&!c.g[j.index].alt).map(j=>j.index)).size,'Every fence that fell is red')
  const ink=runs(line,a.asked);assert.equal(ink[0].from,0);assert.equal(ink.at(-1)!.to,line.length-1);ink.slice(1).forEach((k,i)=>assert.equal(k.from,ink[i].to))
 }
-console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the trainer lead back to their events, ${again} fences ridden again from a quiet moment`)
+console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the trainer lead back to their events, ${silent} times she says nothing, ${again} fences ridden again from a quiet moment`)
 
 // One mistake at every other fence is one matter, and she names it as a pattern.
 {
@@ -124,8 +123,8 @@ for(const f of readdirSync('tests/traces')){
  }
 }
 assert.ok(old>2)
-// Sentences: enough of them, no two alike.
-assert.ok(sentences.length>=40);assert.equal(new Set(sentences.map(q=>q.id)).size,sentences.length);assert.equal(new Set(sentences.map(q=>q.text.toString())).size,sentences.length)
+// Sentences: one for each matter, no two alike.
+assert.ok(sentences.length>=40&&sentences.length<=92,sentences.length+' sentences');assert.equal(new Set(sentences.map(q=>q.id)).size,sentences.length);assert.equal(new Set(sentences.map(q=>q.text.toString())).size,sentences.length)
 // Numbers on the plan of every course: inside the frame, clear of each other.
 let plans=0
 for(const c of [...stops.flatMap((_,i)=>coursesAt(i)),...lessons,...trails,xc] as Course[]){

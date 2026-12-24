@@ -1,4 +1,4 @@
-// A fresh local browser profile with best times on both sides of gold.
+// A fresh local browser profile with best times: each stands beside its class.
 // Verify that switching aid, mount or venue picks the right record.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
@@ -27,16 +27,16 @@ try{
  await p.reload()
  await act('circuit')
  const info=()=>p.locator('[data-act=class3] em').innerText()
- const badges=()=>p.locator('.cities em').allTextContents()
- assert.equal(await info(),'Gold')
- assert.equal((await badges())[0],'Gold')
+ assert.equal(await info(),'152.41')
  await act('city1')
- assert.equal(await info(),'2:35.01')
- assert.equal((await badges())[1],'')
+ assert.equal(await info(),'155.01')
  await act('stable');await act('mount3');await act('back')
- assert.deepEqual((await badges()).slice(0,4),['','','Gold','Gold'])
- assert.equal((await badges()).filter(Boolean).length,2)
+ assert.equal(await info(),'','A time of another horse')
+ await act('city2')
+ assert.equal(await info(),'141.00')
+ await act('city3')
+ assert.equal(await info(),'154.00')
  assert.match(await p.locator('[data-act=class0] em').innerText(),/^€/)
  assert.deepEqual(errors,[])
- console.log('Challenge gold persisted across reload and stayed local to each horse and course')
+ console.log('Best times persisted across reload and stayed local to each horse and course')
 }finally{await browser.close()}

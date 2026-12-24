@@ -56,10 +56,10 @@ export function homeRide(skill:Skill,tall=110):Course{
  const l=length(route)
  const [name,question]={
   oxer:[tr`Oxers, going up`,tr`Five oxers. Each is higher and wider than the last, so bring more canter each time.`],
-  double:[tr`One stride between`,tr`Five doubles. Go with him over the first, sit up, and go with him again.`],
+  double:[tr`One stride between`,tr`Five doubles. Fold over the first, sit up, and fold again.`],
   late:[tr`Forward in five`,tr`24 metres between the poles. Six strides, five, five, six, five.`],
   water:[tr`Water, wider each time`,tr`From 2.40 to 4.20 metres. Bring pace and leave from close to the edge.`],
-  turn:[tr`Out of the turn`,tr`Five tight turns with a rail after each. Hold the outside rein, or he drifts past the middle.`],
+  turn:[tr`Out of the turn`,tr`Five tight turns with a rail after each. Hold the outside rein.`],
   calm:[tr`Seven short ones`,tr`24 metres between the poles. Six strides, six, seven, six, seven.`],
   line:[tr`Narrow fences`,tr`From 2.80 down to 1.80 metres. Straight, with both reins.`],
   distance:[tr`Six, five, seven`,tr`24 metres between the poles. Six strides, five, seven, five, six.`]}[skill]

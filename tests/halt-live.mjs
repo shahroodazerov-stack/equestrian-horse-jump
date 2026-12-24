@@ -22,7 +22,7 @@ try {
  assert.equal(await page.locator('#hud').getAttribute('data-pace'),'0.0')
  await page.screenshot({path:'../review/hold-at-x.jpg',quality:94})
  await page.keyboard.press('Space')
- await page.waitForFunction(()=>document.querySelector('#clocktag')?.textContent.startsWith('Movement 3 /'))
+ await page.waitForFunction(()=>document.querySelector('#clocktag')?.textContent.includes('3/'))
  await status()
  await page.keyboard.press('Escape')
  await page.waitForSelector('[data-act="continue"]')

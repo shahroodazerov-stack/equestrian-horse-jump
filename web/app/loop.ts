@@ -3,6 +3,7 @@ import {saluteAt} from '../grip'
 import {lineInRing} from '../interface/first-class-page'
 import {firstView} from '../present'
 import {entered,entrance,welcome} from '../show/entrance'
+import {flying} from '../interface/before-scene'
 import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
 import {budget} from './apply'
@@ -39,7 +40,7 @@ export function loop(now:number){
    if(status==='pending'){requestAnimationFrame(loop);return}
    finishPresentation()
    if(status==='failed'){
-    pause(tr`The renderer could not finish the first frame. Check your display or lower the graphics preset and choose Continue.`)
+    pause(tr`The picture could not be drawn. Lower the graphics in Settings, then continue.`)
     requestAnimationFrame(loop);return
    }
    // Preserve buffered aids, ignore all wall time spent preparing the view.
@@ -74,7 +75,7 @@ export function loop(now:number){
    // courses are clear, see interface/first-class.ts.
    const guide=live&&app.hud&&(app.lessonAt>=0&&app.cam!==5||lineInRing()||app.cfg.cues&&app.cfg.help===0&&app.run.follow)&&(app.course.mode===0||app.course.mode===3)
    app.view.land.guide?.(guide?app.run.path:undefined,app.run.j)
-   const wide=app.opening&&live&&s[5]===0&&s[25]<0&&now<app.openUntil
+   const wide=app.opening&&live&&(flying()||s[5]===0&&s[25]<0)&&now<app.openUntil
    if(app.opening&&!wide&&app.openUntil){app.opening=false;entered();app.view.reset()}
    if(rep)aim(pose)
    const came=wide?entrance(dt):undefined
@@ -101,7 +102,7 @@ export function loop(now:number){
      const pending=document.createElement('div')
      pending.setAttribute('role','status')
      pending.id='preparing'
-     pending.textContent=tr`Preparing the first view…`
+     pending.textContent=tr`Loading`
      el('hud').setAttribute('aria-busy','true')
      ui.appendChild(pending)
     }

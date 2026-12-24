@@ -4,6 +4,6 @@
 .aids .fair{margin-top:1.3rem;max-width:46ch}
 .aids #aid{align-self:start;position:sticky;top:0;padding-top:3.1rem}
 .aids #aid h3{margin-bottom:.45rem}
-.aids #aid .learn{margin-top:.8rem;color:var(--white);font:480 1.14rem/1.4 var(--serif)}
+.aids #aid .learn{margin-top:.8rem;color:var(--white);font-size:1.14rem;font-weight:700;font-stretch:82%;line-height:1.4}
 .aids .opt:is(button) output{min-width:9.4rem}
 @media (max-aspect-ratio:11/10),(max-width:850px){.aids #aid{position:static;padding-top:0}}

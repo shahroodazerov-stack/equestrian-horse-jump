@@ -7,7 +7,7 @@ import {toast} from './format'
 import {input} from './input'
 import {app} from './state'
 import {presetOf,sharpness} from '../view/presets'
-export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast(tr`Storage unavailable. This ride remains in this tab. Export it from Settings.`)})}
+export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast(tr`Not saved. Export the save in Settings before you close the page.`)})}
 export function settings(){
  input.cfg=app.cfg;app.audio.set(app.cfg)
  if(app.view)Object.assign(app.view.optics,{blur:app.cfg.blur,shake:app.cfg.shake,depth:Number(app.cfg.depth)})

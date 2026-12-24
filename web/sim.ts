@@ -17,7 +17,8 @@ export class Sim{
   if(a.sim_create()!=4)throw Error('Incompatible riding module')
   this.source=c
   new Float32Array(this.mem,a.sim_config(),16).set([...c.spawn,c.yaw,start,c.mode,c.limit,horse,fatigue,hash(c),revision])
-  new Float32Array(this.mem,a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
+  // This version knows no steps, so an edge is a small log to it.
+  new Float32Array(this.mem,a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.k===7?.3:g.h,g.l,g.k===7?3:g.k,g.num,g.part,g.alt,g.style]))
   if(!a.sim_load_course(c.g.length,4))throw Error('Invalid course data')
   this.state=new Float32Array(this.mem,a.sim_get_state(),128)
   this.input=new Float32Array(this.mem,a.sim_input(),9)
