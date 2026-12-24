@@ -86,8 +86,9 @@ function before(y:State,show:Show,s:number,small=false):Won{
 }
 
 // --- The board ---------------------------------------------------------------------------
-// The Small Grand Prix in the log of a career, which has no name for it.
-const small=(q:Rec)=>q.k==='jumpoff'&&!q.l&&q.h===120
+// The Small Grand Prix in the log of a career. In an older one it has no mark, and in weeks
+// with an odd number another class of the same kind and height was ridden.
+const small=(q:Rec)=>!!q.small||q.k==='jumpoff'&&!q.l&&q.h===120&&q.w%2===0
 const counts=(q:Rec)=>q.n===1&&(small(q)||onBoard({kind:q.k}))
 // Your own wins, out of the log: a class of the board has one winner a year.
 const own=(y:State,show:Show):Won[]=>y.log.flatMap(q=>counts(q)&&q.w===show.week&&q.p===show.place?[{s:q.s,n:y.name,t:y.team,h:q.o,you:1 as const,...(small(q)?{small:1 as const}:{})}]:[])

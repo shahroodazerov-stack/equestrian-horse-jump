@@ -55,7 +55,8 @@ export type Horse={id:number,name:string,look:number,sex:number,age:number,grade
  drill?:Drilled,
  // Ridden for somebody of the world list who is hurt, until the show is over.
  guest?:number}
-export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1,
+// `small` is the Small Grand Prix, which shares its kind and height with another class.
+export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1,small?:1,
  // Strength of the others in this class. Not there in older saves.
  d?:number}
 export type Live={i:number,horse:number,at:number,rows:Row[],me:Sheet[],carry:number,falls:Record<number,number>[],fee:number,
@@ -562,7 +563,7 @@ function close(c:Career,notes:string[]):Verdict{
  tally(y,'starts',1);if(place&&place<4)tally(y,'top3',1);if(!start[2]&&!start[0])tally(y,'clear',1)
  y.rep=clamp(tenth(y.rep+(place?[2,3,4.5,6,8,11][show.level]*([1,.6,.45,.3,.24,.2,.16,.13,.1,.08][place-1]??.03):-.2)*(cls.kind==='grandprix'||cls.stages>1?1:.45)*(1-y.rep/125)*.62),0,100)
  const last=l.me.at(-1)!
- y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:last[3]??last[1],e:prize,q:points,d:levelOf(y),...(cls.stages>1&&l.me.length>1?{j:1 as const}:{}),...(!start[2]&&!start[0]?{c:1 as const}:{})})
+ y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:last[3]??last[1],e:prize,q:points,d:levelOf(y),...(cls.stages>1&&l.me.length>1?{j:1 as const}:{}),...(!start[2]&&!start[0]?{c:1 as const}:{}),...(cls.upto?{small:1 as const}:{})})
  if(y.log.length>2500)y.log.splice(0,y.log.length-2500)
  for(const b of board){
   if(!b.row.id)continue
