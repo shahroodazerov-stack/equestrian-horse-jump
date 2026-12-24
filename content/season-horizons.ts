@@ -51,7 +51,7 @@ export const words:T={
  clears:(o,l)=>l==='de'?`${o.have} von ${o.need} Nullrunden in diesem Jahr`:`${o.have} of ${o.need} clear first rounds this year`,
  top:(o,l)=>l==='de'?`${o.have} von ${o.need} Plätzen unter den ersten fünf, Großer Preis ${star(o.level,l)}`:`${o.have} of ${o.need} top fives in a ${star(o.level,l)} Grand Prix`}
 // What one result would bring, said beforehand on the plan and before the start.
-export type Gain={k:'rank',from:number,to:number,stars?:number}|{k:'invited',place:string,stars:number,week:number}|{k:'final',tour:Tour,week:number}|{k:'licence',have:number}|{k:'height',horse:string,tall:number,left:number}
+export type Gain={k:'rank',from:number,to:number,stars?:number}|{k:'invited',place:string,stars:number,week:number}|{k:'final',tour:Tour,week:number}|{k:'licence',have:number}|{k:'height',horse:string,tall:number,left:number}|{k:'owner',name:string,have:number,of:number}|{k:'goal',sum:number,have:number,of:number}
 export function brings(g:Gain,l:Lang):string{
  const de=l==='de'
  switch(g.k){
@@ -59,6 +59,8 @@ export function brings(g:Gain,l:Lang):string{
   case 'invited':{const city=cityName(places[g.place].city,l);return de?`Einladung ${city}, ${star(g.stars,l)}, Woche ${g.week}`:`Invited to ${city}, ${star(g.stars,l)}, week ${g.week}`}
   case 'final':{const name=series[g.tour].name;return de?`Startplatz im Finale ${name}, Woche ${g.week}`:`A place in the ${name} Final, week ${g.week}`}
   case 'licence':return g.have>2?de?'Internationale Lizenz':'International licence':de?`Lizenz ${g.have} von 3`:`Licence ${g.have} of 3`
+  case 'owner':return de?`${g.name}: ${g.have} von ${g.of}`:`${g.name}: ${g.have} of ${g.of}`
+  case 'goal':return g.have<g.of?de?`Ziel der Saison: ${g.have} von ${g.of}`:`Goal of the season: ${g.have} of ${g.of}`:de?`Ziel der Saison erreicht, ${euros(g.sum,l)}`:`Goal of the season reached, ${euros(g.sum,l)}`
   case 'height':return g.left>0?de?`${g.horse}: noch ${g.left} bis ${high(g.tall,l)}`:`${g.horse}: ${g.left} more to ${high(g.tall,l)}`:de?`${g.horse} bereit für ${high(g.tall,l)}`:`${g.horse} ready for ${high(g.tall,l)}`
  }
 }

@@ -28,7 +28,7 @@ export type Rival={id:number,name:string,team:string,horse:string,you:number,the
 // other behind.
 const looks=8,far=7,least=6
 // How often you are to be in front of the next one, as far as anybody can know it.
-const even=.47
+const even=.49
 const riderOf=(y:K.State,id:number)=>y.world.riders.find(q=>q.id===id)
 // The three save their good horses for the big shows.
 const mountOf=(q:Rider,level:number):Mount=>q.cast&&q.cast!=='luana'&&level<2?green(q):q.h[0]

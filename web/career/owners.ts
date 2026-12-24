@@ -39,7 +39,7 @@ export function merit(y:K.State):{n:number,of:number,share:number,horse?:K.Horse
  const list=y.log.filter(q=>!['ride','combined'].includes(q.k)).slice(-looks),n=list.filter(q=>q.n&&q.n<=Math.max(1,Math.ceil(q.of/4))).length
  return {n,of:list.length,share:list.length?n/list.length:0,horse:[...y.horses].filter(h=>!h.lent&&!h.guest).sort((a,b)=>b.scope-a.scope||b.grade-a.grade)[0]}
 }
-// Better than the horse: nearly half of the results count, and no horse in the yard goes
+// Better than the horse: half of the results count, and no horse in the yard goes
 // where the first of the world ride. A year in which they come to nothing, and the
 // telephone is quiet.
 export const wanted=(y:K.State)=>{const q=merit(y);return y.log.length>=least&&y.licence>2&&q.share>=sums.share&&!!q.horse&&q.horse.scope<sums.high}
@@ -109,12 +109,12 @@ export function answer(c:K.Career,yes:boolean,o:Pick<Rules,'part'>):Answered{
 
 // --- What a page shows ------------------------------------------------------------------------
 const words=(h:{name:string,sex:number},b:Bond):Words=>({horse:h.name,mare:!h.sex,n:b.n,week:b.by%52,season:Math.floor(b.by/52),...(b.tall?{tall:b.tall}:{}),...(b.l!==undefined?{level:b.l}:{}),...(b.price?{sum:b.price}:{})})
-export type Shown={who:string,from:string,horse:K.Horse,seen:string,good:string[],bad:string,wants:string,brings:string,loses:string,pays:string,weeks:number}|{who:string,horse:K.Horse,sale:string,sum:number}
+export type Shown={who:string,from:string,horse:K.Horse,seen:string,good:string[],bad:string,wants:string,brings:string,loses:string,pays:string,until:number}|{who:string,horse:K.Horse,sale:string,sum:number}
 export function calling(c:K.Career,l:Lang=tongue()):Shown|undefined{
  const y=c.state!,q=y.call;if(!q)return
  if('sale' in q){const h=y.horses.find(h=>h.id===q.sale);return h?.call?{who:houses[h.call.who].name,horse:h,sale:saleText(words(h,h.call),l),sum:h.call.price!}:undefined}
  const {h}=q,b=h.call!,p=houses[b.who],w=words(h,b),mare=!h.sex
- return {who:p.name,from:p.is[l],horse:h,seen:seenText(q.seen,l),good:p.good.map(k=>goodText(k,mare,l)),bad:badText(p.bad[0],mare,l),wants:wantText(b.k,w,l),brings:getText(b.k,w,l),loses:loseText(b.who,w,l),pays:paysText(l),weeks:q.until-stamp(c.season,y.week)}
+ return {who:p.name,from:p.is[l],horse:h,seen:seenText(q.seen,l),good:p.good.map(k=>goodText(k,mare,l)),bad:badText(p.bad[0],mare,l),wants:wantText(b.k,w,l),brings:getText(b.k,w,l),loses:loseText(b.who,w,l),pays:paysText(l),until:q.until%52}
 }
 // In the same form as the other wishes of the season, for the list of them.
 export type Owed={id:string,who:string,wants:string,stands:string,reward:string,clash:null}

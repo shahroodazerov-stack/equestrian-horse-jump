@@ -276,7 +276,7 @@ export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'fie
 // Your rival rides for the win and not for a place, at every show, whoever you are and
 // however it stands between you. In a class of two phases that would be stupid: a rail
 // in the first one and nobody asks for the time.
-export const keen=(kind:string)=>kind==='phases'?0:2
+export const keen=(kind:string)=>kind==='phases'?0:2.6
 // Half of that time is found on foot, in the turns, and costs no rail. The other half is
 // speed, and costs what it costs everybody.
 const planned=.5

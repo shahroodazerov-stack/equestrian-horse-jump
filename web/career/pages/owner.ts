@@ -19,5 +19,5 @@ export function callBox(q:Shown|undefined,cash:number,head:(look:number)=>string
  return `<div class="session owner"><h3>${tr`${clean(q.who)} has a horse for you`}</h3><p class="muted">${clean(q.seen)}</p>
  <div class="horse">${head(h.look)}<div class="who"><h3>${name}</h3><small>${tr`${h.age} years, ${say(K.sexes[h.sex])}`}</small></div><div class="figs">${fig(tr`Ready for`,K.metres(h.grade))}${fig(tr`Outlook`,K.outlook(h))}</div></div>
  <dl class="ridefor wishes">${row(tr`Good`,q.good.join('. '))}${row(tr`Not good`,q.bad)}${row(tr`Wanted`,q.wants,q.brings+'. '+q.loses+'.')}${row(tr`Money`,q.pays)}</dl>
- <div class="inline">${btn('c-call1',tr`Take ${name}`,'secondary')}${btn('c-call0',tr`No`,'link')}</div></div>`
+ <div class="inline">${btn('c-call1',tr`Take ${name}`,'secondary')}${btn('c-call0',tr`No`,'link')}<small class="muted">${tr`Answer by week ${q.until}`}</small></div></div>`
 }
