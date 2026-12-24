@@ -34,7 +34,7 @@ export const warmth=(seconds:number,tank:number)=>seconds<20?0:min(.62,.10+secon
 const {abs,cos,hypot,min,max,PI,sin}=Math
 // --- The ride -----------------------------------------------------------------------------
 // He stands inside the gate and looks into the ring.
-export const mounted=(entry?:Entry):Course=>({...freeRide(),spawn:[-30,-51.5],...(entry?{entry}:{})})
+export const mounted=(entry?:Entry,spawn:P=[-30,-51.5]):Course=>({...freeRide(),spawn,...(entry?{entry}:{})})
 // Where he goes when nobody steers and the help holds the line: over everything that
 // stands there, and round again. It ends where it begins.
 export function round():P[]{

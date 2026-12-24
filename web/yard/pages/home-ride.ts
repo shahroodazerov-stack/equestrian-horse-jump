@@ -48,7 +48,7 @@ export function rideHome(){
 let green:Young|undefined
 export function rideFirst(q:Young){
  const y=app.disk.career?.state;if(!y||y.visit||!q.name||learned(q.life,'back'))return
- const at=moment(app.disk.career!.season,y.week),h=asHorse(y,q,at),course=mounted({mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name})
+ const at=moment(app.disk.career!.season,y.week),h=asHorse(y,q,at),course=mounted({mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name},[-37,-45])
  void travel(course).catch(()=>{})
  ours=course;who=undefined;green=q;free.lent={version:versionFor(0),mount:bodyOf(y,h),fatigue:0,horse:h}
  app.lessonAt=-1;app.round=app.grandPrix=undefined;app.rehearsal=true;app.wide=app.withGhost=false;app.planned=outside();app.course=course;app.horse=h.look;app.briefFrom='yard';app.rideStart=0

@@ -117,7 +117,7 @@ function pageOf(f:Folk):Page{
  // First what cannot wait, then the lesson of the week.
  const first=!f.named&&y.miss?main('yard-morning',tr`To the foal`,true):!f.named&&nightPage?main('yard-night',tr`Birth night`,true):four&&!no?main('field-move',move.door(),true):''
  const up=!first&&open?.id==='back'&&!!f.named,teach=up?main('field-ride',tr`First ride`,true):!first&&open?(Object.keys(manners) as Manner3[]).map((k,i)=>main('field-teach'+i,manners[k](),!i)).join(''):''
- const line=said||(up?f.line:teach?[open.name,was?last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what):''].filter(Boolean).join('. '):four&&no&&no!=='early'?reason(no,f.name):taught?done():f.line)
+ const line=said||(up?f.line:teach?[open.name,was?last[was.way][was.went](lessons.find(k=>k.id===was.what)?.name??was.what):''].filter(Boolean).join('. '):four&&no&&no!=='early'?reason(no,f.name):taught?l.diary.some(e=>e[0]===at&&e[1]==='backed')?tr`First rider up.`:done():f.line)
  const rest=selling?less('field-sold',tr`Sell ${f.name} for ${sum}`)+less('field-keep',tr`Keep`):(f.named?'':less('field-name',tr`Name`))+(teach?'':call)+(f.named&&nightPage&&l.dam.startsWith('own')&&!y.paid&&!y.miss?less('yard-night'+f.id,tr`Birth night`):'')+(yearsOf(f.id)?less('yard-years'+f.id,yearsName()):'')+less('field-sell',tr`Sell, ${sum}`)
  return {about:`${f.about}, ${sayLine(l.sire,l.dam,papers(c.state!,c.season))}`,tall:list.at(-1)?.cm,from:list[0]?.cm,line,row:first+teach+rest}
 }

@@ -1,10 +1,11 @@
 // RIDE at the box in the real game, with the three-dimensional picture and keys. The
 // clock stands still between two steps, so a slow machine rides the same ride.
-//   flock /tmp/render.lock node tools/yard/homeride.mjs OUT-PREFIX step step ...   (BASE, W, H, Q, TOUCH, LOOK; PLAIN=1 without a career, HELP=0 guided, 1 club, 2 expert; SET is run with c, h, l before the box opens)
+//   flock /tmp/render.lock node tools/yard/homeride.mjs OUT-PREFIX step step ...   (BASE, W, H, Q, TOUCH, LOOK; PLAIN=1 without a career, HELP=0 guided, 1 club, 2 expert; SET is run with c, h, l before the box opens, SAVE=file takes a save as tools/yard/raised.ts prints it)
 // Steps: box (opens it and waits for light), press (RIDE), ring (waits until the ride stands there), down=KeyW, up=KeyW, tap=Space, key=Escape,
 //   ride=60 (a hand with keys: it looks for the next fence ahead, comes to it straight, and presses the legs when the pace falls)
 //   go=2.5 (seconds of the ride), pic=name (one picture now), shot=name (after four), act=, until=, eval=, real=300, box2 (light after the ride)
 import {chromium} from 'playwright'
+import {readFileSync} from 'node:fs'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{
@@ -19,9 +20,10 @@ try{
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },[Number(process.env.Q||3),Number(process.env.HELP??-1)])
  await p.goto(base);await p.waitForSelector('.home')
+ if(process.env.SAVE){await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),JSON.parse(readFileSync(process.env.SAVE,'utf8')));await p.reload();await p.waitForSelector('.home')}
  await p.evaluate(async()=>{performance.setResourceTimingBufferSize?.(6000);const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.Y=await import(own('/web/yard/pages/yard.ts'));window.F=await import(own('/web/yard/pages/home-ride.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
- if(!process.env.PLAIN){
+ if(!process.env.PLAIN&&!process.env.SAVE){
   await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look'+(process.env.LOOK||3));await act('c-found')
   await p.evaluate(set=>{window.c=s.disk.career;window.h=c.state.horses[0];delete c.state.visit;c.state.week=Number(20);const at=L.moment(c.season,c.state.week);window.l=R.lifeOf(c.state,h,at);if(set)(0,eval)(set);R.keep(c.state,h,l,L.moment(c.season,c.state.week))},process.env.SET||'')
  }
@@ -33,6 +35,7 @@ try{
   const [k,...rest]=step.split('='),v=rest.join('='),t=Date.now()
   if(k==='act'){await act(v);await p.waitForTimeout(300)}
   else if(k==='box'||k==='box2'){if(k==='box')await act('yard');await lit(()=>{tick(1);return Y.peek().showing},'the box');await run(4)}
+  else if(k==='field'){await act('yard-field-page');await lit(()=>{tick(1);return document.body.classList.contains('meadow-live')},'the field');await run(2)}
   else if(k==='press')await act('yard-ride')
   else if(k==='ring')await lit(()=>{tick(1);return s.screen==='riding'&&!!s.run&&!s.startWait&&!s.presentation&&!document.querySelector('#preparing')},'the ring')
   else if(k==='down')await p.keyboard.down(v)
