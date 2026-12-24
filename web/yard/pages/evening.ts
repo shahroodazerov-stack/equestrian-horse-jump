@@ -55,7 +55,7 @@ async function build(mine:number){
   const v=app.view,rich=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
   const mood=moodOf(l,e!.at),stall={seed:app.disk.career!.state!.seed,horse:e!.h} as Stall
-  set=s;play=dusk(s,models.light??models.full,{horse:{look:dressed(e!.h,e!.at),who:{seed:mood.seed,lively:mood.lively*(find==='hot'?1:.6)},body:bodyIn(stall,true)},find,leg,habit:habitOf(l),near:nearness(l),few:low(),felt:touched,
+  set=s;play=dusk(s,models.light??models.full,{horse:{look:dressed(e!.h,e!.at),who:{seed:mood.seed,lively:mood.lively*(find==='hot'?1:.6)},body:bodyIn(stall,true)},find,leg,habit:habitOf(l),near:nearness(l),few:low(),page:()=>(q('section')?.offsetWidth??0)/innerWidth,felt:touched,
    hears:k=>{if(k==='thud')hear?.thud(.8,0);else hear?.play('blow',.5,.1,.9)}})
   await s.ready().catch(()=>{});if(mine===turn)running=true;app.lastView=0
  }catch(error){console.error(error);if(mine===turn)note(words.failed())}

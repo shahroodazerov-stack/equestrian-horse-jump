@@ -22,7 +22,7 @@ const {sin,max,min,PI,floor}=Math
 const stand={x:-.42,z:-1.62},feel={hold:.55,knee:.80,arrive:3.6}
 const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.32,.32],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Dusk=ReturnType<typeof dusk>
-export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
+export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,few?:boolean,page?:()=>number,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
  const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world),calm=settle(4.2,10),ticks=ticking()
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
@@ -45,6 +45,8 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   if(!still){lens.from.add(spare.set(.005*sin(s.t*.71),.005*sin(s.t*1.13+1)+.012*sin(s.t*6.4)*(1-home)*home*3,.005*sin(s.t*.57+2)))}
   lens.focus=u<.5&&pose?lens.from.distanceTo(nose())+.12:undefined
  }
+ // On a wide screen the left third belongs to the page, so the picture has its middle right of it.
+ const side=(w:number,h:number,fov:number)=>o.page&&w>h?-o.page()*Math.tan(fov*PI/360)*w/h*35:0
  const nose=()=>pose?V().copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root):b.at(.8,1.4,-1.5)
  const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(set.camera.quaternion).add(lens.from)
  // How much of its habit is on just now: when you come in, and when all is done.
@@ -89,7 +91,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   s.t+=dt;s.since+=dt;stamp++;s.beat+=dt
   if(s.phase==='comes'&&s.t>feel.arrive+1.6)begin()
   s.goal=s.phase==='legs'?1:0;s.bent=still?s.goal:clip(s.bent+Math.sign(s.goal-s.bent)*min(Math.abs(s.goal-s.bent),dt*1.25))
-  view(w,H,still);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  view(w,H,still);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov);c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   if(o.habit==='bang'&&s.t<1.9&&sin(s.t*7.4)<0&&sin((s.t-dt)*7.4)>=0)o.hears?.('thud')
   if(s.phase==='after'&&s.since>1.3&&s.since-dt<=1.3)o.hears?.(s.good?'blow':'thud')
   now=undefined;let down=h.down,on=h.on
@@ -122,7 +124,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   // Where the cannon bone of a leg is in the picture, for the tests.
   where(k:number){body.hit(ray.ray,stamp);const q=body.carried(cannon[k]).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
   draw(w:number,h:number,cut=false){set.draw(lens,w,h,cut)},
-  dispose(){hand.dispose();set.world.remove(spot,spot.target,aisle);spot.dispose();aisle.dispose();lamp.dispose();set.sun.visible=true;set.remove(l);b.dispose()}
+  dispose(){set.camera.filmOffset=0;hand.dispose();set.world.remove(spot,spot.target,aisle);spot.dispose();aisle.dispose();lamp.dispose();set.sun.visible=true;set.remove(l);b.dispose()}
  }
 }
 
