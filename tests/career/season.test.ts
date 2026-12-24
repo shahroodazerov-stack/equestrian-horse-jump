@@ -53,7 +53,7 @@ const where={at:60,place:'rome',level:2,cls:cls('grandprix',2),stage:0,h:3,fresh
   for(const q of [...f.rails??[],...f.stops??[]]){const g=c.g.filter(g=>g.k&&g.num===q.n&&(g.part||undefined)===q.part);ok.equal(g.length,1);ok.equal(N.kindOf(c,g[0]),q.kind);ok.equal(!!q.last,q.n===c.g.filter(g=>g.k).at(-1)!.num);ok.equal(!!q.first,q.n===1)}
  }
  const land=trails[0],ride=saddle(land,{aids:true,until:90}),half=N.roundFact({...where,cls:cls('ride')},land,ride.events,ride.result);ok.equal(half.end,6,'Pulled up halfway')
- ok.equal(N.kindOf(land,land.g.find(g=>land.fords!.includes(g.num))!),'ford');ok.deepEqual([...new Set(land.g.filter(g=>g.k).map(g=>N.kindOf(land,g)))].sort(),['brush','ford','timber'])
+ ok.equal(N.kindOf(land,land.g.find(g=>land.fords!.includes(g.num))!),'ford');ok.deepEqual([...new Set(land.g.filter(g=>g.k).map(g=>N.kindOf(land,g)))].sort(),['brush','combination','ford','timber'])
  said(rides+felled+4+' real rides tell the truth')
 }
 // The new riding reports more. Written by hand until it is there.

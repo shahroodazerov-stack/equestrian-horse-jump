@@ -28,6 +28,19 @@ A refusal, a fall and the finish interrupt. A rail does not: it is said in the f
 
 A replay says the same words only when it gets the memory as it was before that round. Keep a `structuredClone` of it, or keep `talk.said`.
 
+## How they talk
+
+Two people who call live sport. They did not write it down first, so a line must not sound as if somebody had.
+
+- What happened, with a number or a name: "Four faults, 3." "Down at 11, so no jump-off for Lane." "Six up on the time."
+- Half sentences, and lengths that differ. One word is a line. So is a longer one that starts over: "Nice horse, this. Really nice."
+- Contractions, always: it’s, he’s, that’s, didn’t.
+- The expert says what she saw and one plain detail. "Bit too quick round the corner." She does not explain the sport.
+- They leave gaps. In a round somebody speaks for a little over a third of the time.
+- Nothing polished: no comparison with something outside the ring, no saying, no moral, no "not this but that", no two halves that answer each other, no fence, clock or rail that wants something, no three things in a row for the sound of it.
+- No exclamation mark, dash or ellipsis. The voice does that.
+- Read it aloud. If you would be proud of it, cut it.
+
 ## How to add a line
 
 Lines live in `web/show/lines/en/`. Find the group and add a row:

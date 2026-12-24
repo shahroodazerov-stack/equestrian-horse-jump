@@ -1,4 +1,4 @@
-// What a week is worth, said in the language of the ring. Only two things are
+// What a week is worth in the ring. Only two things are
 // true enough to be said with a number: how high a horse is ready to go, which
 // the career reads from the same scale, and what tiredness costs in rails.
 import {counted,tr} from '../text'
@@ -10,15 +10,15 @@ export const rails:readonly (readonly [tired:number,down:number])[]=[[0,0],[.05,
 
 const m=(cm:number)=>(cm/100).toFixed(2)
 export const worth={
- up:(n:string,cm:number)=>tr`Four weeks like this one are worth ${cm} cm to ${n}.`,
- soon:(tall:number,weeks:number)=>tr`Ready for ${m(tall)} m in about ${counted(weeks,'week')}.`,
- down:(n:string,cm:number)=>tr`Four weeks like this one cost ${n} ${cm} cm.`,
- even:(n:string)=>tr`Four weeks like this one, and ${n} jumps as high as today.`,
- age:(n:string,tall:number)=>tr`More than ${m(tall)} m is not for this age. ${n} has time.`,
- born:(n:string,tall:number)=>tr`${n} jumps what it was born to jump, ${m(tall)} m. From here on it is about being right on the day.`,
- home:(tall:number)=>tr`Beyond ${m(tall)} m the arena at home is too small. That is learned at shows.`,
+ up:(_:string,cm:number)=>tr`Four weeks like this: +${cm} cm.`,
+ soon:(tall:number,weeks:number)=>tr`${m(tall)} m in ${counted(weeks,'week')}.`,
+ down:(_:string,cm:number)=>tr`Four weeks like this: −${cm} cm.`,
+ even:(_:string)=>tr`Four weeks like this: no change in height.`,
+ age:(_:string,tall:number)=>tr`${m(tall)} m is the limit at this age.`,
+ born:(_:string,tall:number)=>tr`${m(tall)} m is its limit.`,
+ home:(tall:number)=>tr`Above ${m(tall)} m only at shows: the arena is too small.`,
  // What is still in the legs on Sunday.
- rested:()=>tr`Starts rested: no rail will be down because of tired legs.`,
- every:()=>tr`Starts so tired that it costs a rail in every round.`,
+ rested:()=>tr`Starts rested.`,
+ every:()=>tr`Starts tired: one more rail a round.`,
  some:(rounds:number)=>tr`Starts tired: one more rail down in ${counted(rounds,'round')}.`
 }
