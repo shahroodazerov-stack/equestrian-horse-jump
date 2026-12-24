@@ -11,7 +11,7 @@ import {pointAt} from '../../web/horse/rig-points'
 import {ridden} from '../../tools/shoot/scripted'
 import {setWorld} from '../../web/physics/module'
 const {pair}=await import('../../web/pair')
-const run=ridden({rider:'paces'}),model=await mare(false),make=()=>pair(model,0,run.course.mode,false,run.course)
+const run=ridden({rider:'paces',version:25}),model=await mare(false),make=()=>pair(model,0,run.course.mode,false,run.course)
 const plain=make(),p=new Vector3(),q=new Vector3()
 type Actor=typeof plain
 const at=(a:Actor,t:number)=>{

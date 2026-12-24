@@ -7,7 +7,7 @@ import {follow} from '../../web/horse/life'
 import {Aid} from '../../web/horse/aids'
 import {ridden} from '../../tools/shoot/scripted'
 const {pair}=await import('../../web/pair')
-const run=ridden({rider:'paces'}),actor=pair(await mare(true),0,run.course.mode,true,run.course),pelvis=actor.horse.skeleton.bones.find(b=>b.name==='Pelvis')!
+const run=ridden({rider:'paces',version:25}),actor=pair(await mare(true),0,run.course.mode,true,run.course),pelvis=actor.horse.skeleton.bones.find(b=>b.name==='Pelvis')!
 const dock=new Vector3(),end=new Vector3(),p=new Vector3(),m=new Matrix4(),e=actor.root.matrixWorld.elements
 // How far out the ends hang, in degrees, and how far below the dock, in centimetres: the middle of a second and a half.
 const hangs=(from:number,round:number)=>{
