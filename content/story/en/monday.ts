@@ -10,7 +10,8 @@ export type Sunday='win'|'fell'|'out'|'placed'|'rails'|'clear'
 export type Seen=Sunday|'stop'|'first'|'late'|'off'|'near'
 export const there:Record<'hanneke'|'tomek',Record<Seen,string[]>>={
  hanneke:{
-  win:['You won in {city}, and this afternoon we look at the video, because I saw a few things.','{Horse} won in {city}, so today {he} walks on the long rein and that is all.','I have the course plan from {city} here, and I marked where you won it.'],
+  win:['You won in {city}, and this afternoon we look at the video, because I saw a few things.','{Horse} won in {city}, so today {he} walks on the long rein and that is all.','I have the course plan from {city} here, and I marked where you won it.',
+   'My phone was full on Sunday because of {city}, and half of them want lessons now.','I watched {city} on the video twice, and the second time I only looked at your hands.','You won in {city}, so this week you may choose what we practise.'],
   fell:['After {city} you don’t ride today, and tomorrow we start with a small cross.','Come to the ring at ten and we jump {fence} from {city} again, very low.'],
   out:['In {city} it ended at {fence}, so that is the one we build this week.','I wrote down what happened before {fence} in {city}, and we go through it on foot.'],
   stop:['{He} stopped at {fence} in {city}, and I want to see that one again at home, small.','Think about {city} for me, was your leg on when {he} stopped at {fence}?'],
@@ -22,7 +23,8 @@ export const there:Record<'hanneke'|'tomek',Record<Seen,string[]>>={
   late:['Every rail stayed up in {city} and you got {late} for time, so this week you ride faster.','You were too slow in {city}, so this week we ride the corners with a watch.'],
   clear:['Clear in {city} and {gap} behind {who}, so the jumping is okay and the turns are not.','You rode clear in {city}, now I want to see it with one stride less in the turns.']},
  tomek:{
-  win:['The ribbon from {city} is on {horse}’s door, and I hung it high because {he} eats them.','A man at the diesel pump had seen {horse} win in {city} and wanted a photo with {him}.','They still have our bandages in {city}, I packed too fast after the prize-giving.'],
+  win:['The ribbon from {city} is on {horse}’s door, and I hung it high because {he} eats them.','A man at the diesel pump had seen {horse} win in {city} and wanted a photo with {him}.','They still have our bandages in {city}, I packed too fast after the prize-giving.',
+   'The list from {city} is on my fridge now, with {horse} at the top.','The neighbour brought a bucket of carrots for {horse} because of {city}.','We were home from {city} at three, and {horse} called for food before the door was open.'],
   fell:['I trotted {horse} up this morning and {he}’s sound. How do you feel after {city}?','Your jacket from {city} is in the wash and the zip is broken, I’ll bring it to my sister.'],
   out:['{Horse} ate everything after {city}, so {he} is not worried about it.','I checked {horse}’s back this morning because of {city}, and there’s nothing there.'],
   stop:['{Horse} stopped in {city}, so I had a look in {his} mouth this morning and it’s fine.','I took all four shoes in my hand because of that stop in {city}, they’re tight.'],
