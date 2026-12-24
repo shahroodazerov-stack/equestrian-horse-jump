@@ -26,7 +26,7 @@ export function fieldSchool(){
  const card=singleCard(part,'chain'+app.region,tr`Fences ${section.a}–${section.b}`)
  const all=sectors.map((d,i)=>choice('region'+i,d.name,tr`Fences ${d.a}–${d.b} · ${Math.round(linked[i].len)} m`,app.region===i)).join('')
  const list=singles.slice(section.a-1,section.b).map((c,k)=>singleCard(c,'single'+(section.a-1+k))).join('')
- panel('Cross-country school','',`<div class="fieldschool"><div><select id="regionpick" aria-label="${tr`Practice sector`}">${sectors.map((q,i)=>'<option value="'+i+'" '+(i===app.region?'selected':'')+'>'+q.a+'–'+q.b+' · '+say(q.name)+'</option>').join('')}</select><div class="sectorlist">${all}</div></div><div>${card}<p>${say(section.cue)}</p><span class="tag">${tr`One fence at a time`}</span>${list}</div></div>`,btn('school5',tr`Ride all 35`),true)
+ panel('Cross-country school','',`<div class="fieldschool"><div><select id="regionpick" aria-label="${tr`Practice sector`}">${sectors.map((q,i)=>'<option value="'+i+'" '+(i===app.region?'selected':'')+'>'+q.a+'–'+q.b+' · '+say(q.name)+'</option>').join('')}</select><div class="sectorlist">${all}</div></div><div>${card}<span class="tag">${tr`One fence at a time`}</span>${list}</div></div>`,btn('school5',tr`Ride all 35`),true)
  const b=ui.querySelector<HTMLElement>('[data-act="region'+app.region+'"]')!
  if(b.offsetHeight){b.scrollIntoView({block:'nearest',inline:'center'});b.focus({preventScroll:true})}
  else el('regionpick').focus({preventScroll:true})

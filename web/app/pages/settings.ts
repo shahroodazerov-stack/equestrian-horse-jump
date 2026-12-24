@@ -42,7 +42,7 @@ export function explain(row:HTMLElement|null){
  const about=document.getElementById('about')
  if(!about||!row)return
  const l=lines[sections[app.settingTab]]?.[Number(row.dataset.line)]
- about.innerHTML=l?`<h3>${l.name}</h3><p>${l.note}</p>`:row.dataset.delay!==undefined?`<h3>${tr`Freestyle music advance`}</h3><p>${tr`Raise it if the beat reaches you late, as it does with wireless headphones. Judging and the clock stay as they are.`}</p>`:''
+ about.innerHTML=l?`<h3>${l.name}</h3>${l.note?`<p>${l.note}</p>`:''}`:row.dataset.delay!==undefined?`<h3>${tr`Freestyle music advance`}</h3><p>${tr`Raise it for wireless headphones that play late.`}</p>`:''
 }
 // A choice takes effect at once, also behind the pause menu.
 export function applied(key:string){
@@ -54,8 +54,8 @@ export function applied(key:string){
  if(key==='layout'&&document.querySelector('.padmap'))document.querySelector('.padmap')!.innerHTML=padTable()
  if(key==='rumble')rumble(input.index,'land',app.cfg.rumble)
 }
-const savePage=()=>`<div class="grid"><section><h3>${app.storeOK?window.desktop?tr`Saved on this computer`:tr`Saved in this browser`:tr`Not saved`}</h3><p>${app.storeOK?tr`Settings, results, the current championship and your last eight rides.`:tr`This browser does not allow storage. Export the save before you close the page.`}</p><div class="pairrow">${btn('export',tr`Export save`)}${btn('import',tr`Import save`)}<input id="file" hidden type="file" accept=".json"></div></section><section>
- ${import.meta.env.PROD&&!window.desktop?`<h3>${tr`Play offline`}</h3>${btn('offline',tr`Install or check`,'secondary')}<p id="pack" role="status">${tr`Checking the size of the game…`}</p>`:''}${filesLink()}<p>${tr`Version ${buildVersion} · ${app.view.backend}`}</p></section></div>`
+const savePage=()=>`<div class="grid"><section><h3>${app.storeOK?window.desktop?tr`Saved on this computer`:tr`Saved in this browser`:tr`Not saved`}</h3><p>${app.storeOK?tr`Settings, results, championship and the last eight rides.`:tr`This browser allows no storage. Export the save before you close the page.`}</p><div class="pairrow">${btn('export',tr`Export save`)}${btn('import',tr`Import save`)}<input id="file" hidden type="file" accept=".json"></div></section><section>
+ ${import.meta.env.PROD&&!window.desktop?`<h3>${tr`Play offline`}</h3>${btn('offline',tr`Install or check`,'secondary')}<p id="pack" role="status">${tr`Checking the size`}</p>`:''}${filesLink()}<p>${tr`Version ${buildVersion} · ${app.view.backend}`}</p></section></div>`
 export async function calibrate(){
  await unlock()
  if(app.screen!=='settings'||!el('pulse'))return
@@ -88,7 +88,7 @@ export function stepOption(line:HTMLElement,by:number){
 // What the buttons do.
 on('settings controls',(_,a)=>{app.settingFrom=app.screen;app.settingTab=a==='controls'?input.pad?2:1:app.settingTab;preferences()})
 on('tab*',id=>{app.settingTab=id;preferences()})
-on('bind-*',(_,a)=>{input.capture=a.slice(5);const target=ui.querySelector('[data-act="'+a+'"]')!;target.textContent=tr`Press a key…`})
+on('bind-*',(_,a)=>{input.capture=a.slice(5);const target=ui.querySelector('[data-act="'+a+'"]')!;target.textContent=tr`Press a key`})
 on('reset',()=>{
  const name=sections[app.settingTab]
  for(const l of lines[name]??[])Object.assign(app.cfg,{[l.key]:defaults[l.key]})

@@ -7,7 +7,7 @@ import {counted,language,say,tr} from '../../content/text'
 import {coat} from '../../content/coats'
 import * as K from '../career'
 import {lookOf} from '../wardrobe'
-import {colours,entrant,entryName,mountOf,ordinal,time,titleOf,townOf} from '../app/format'
+import {colours,entrant,entryName,mountOf,ordinal,titleOf,townOf} from '../app/format'
 import {app} from '../app/state'
 import {lessonTitle} from '../coach'
 import {order,programs} from '../competition'
@@ -23,10 +23,10 @@ function pair(){
  const c=app.course,name=entryName(c,app.horse),life=app.disk.career
  if(c.entry&&life?.state){
   const h=K.ticket(life)?.horse
-  if(h&&h.name===name)return {horse:tr`${name}, ${say(K.sexes[h.sex])}, ${h.age} years`,done:!h.rides?tr`Their first start.`:h.wins?h.wins===1?tr`One win in ${h.rides} starts.`:tr`${h.wins} wins in ${h.rides} starts.`:h.clear?tr`${h.clear} clear in ${h.rides} starts.`:''}
+  if(h&&h.name===name)return {horse:tr`${name}, ${say(K.sexes[h.sex])}, ${h.age}`,done:!h.rides?tr`First start.`:h.wins?tr`${counted(h.wins,'win')} in ${counted(h.rides,'start')}.`:h.clear?tr`${h.clear} clear in ${counted(h.rides,'start')}.`:''}
  }
  const best=c.entry?0:life?.places[c.id]??0
- return {horse:tr`${name}, ${small(say(coat(lookOf(mountOf(c,app.horse)).horse.coat).label))}`,done:best===1?tr`They have won here.`:best?tr`Best so far here: ${ordinal(best)}.`:''}
+ return {horse:tr`${name}, ${small(say(coat(lookOf(mountOf(c,app.horse)).horse.coat).label))}`,done:best===1?tr`Won here.`:best?tr`Best here: ${ordinal(best)}.`:''}
 }
 // Before the last round of a championship: who can still win it. A rail is what
 // a round can turn, so everybody within one of the lead still can.
@@ -35,9 +35,9 @@ function still():Moment|undefined{
  if(!q||!stages||!q.stage||q.stage<stages.length-1||app.course.mode===1)return
  const rows=order(q).filter(r=>!r.out),me=rows.find(r=>r.player),lead=rows[0],next=rows[1];if(!me||!next)return
  const near=rows.filter(r=>r.total<=lead.total+4+1e-6).length,far=(a:number)=>+a.toFixed(2)
- const open=near>1?tr`${near} riders are within one rail of the lead.`:tr`Nobody else is within one rail.`
- if(me===lead)return next.total===me.total?{fact:tr`You lead, level with ${next.name}.`,also:tr`The last round decides.`}:{fact:tr`You lead by ${counted(far(next.total-me.total),'fault')}.`,also:open}
- return {fact:tr`You are ${counted(far(me.total-lead.total),'fault')} behind ${lead.name}.`,also:open}
+ const open=near>1?tr`${near} riders within one rail.`:tr`Nobody else within one rail.`
+ if(me===lead)return next.total===me.total?{fact:tr`Level with ${next.name} in the lead.`,also:''}:{fact:tr`You lead by ${counted(far(next.total-me.total),'fault')}.`,also:open}
+ return {fact:tr`${counted(far(me.total-lead.total),'fault')} behind ${lead.name}.`,also:open}
 }
 // A round that decides something has its fact in large letters: in the career by
 // its programme, in a single Grand Prix when the others have all been.
@@ -45,15 +45,15 @@ export function decisive():Moment|undefined{
  const c=app.course,life=app.disk.career
  if(c.entry){const w=life?.state&&weekend(life);return w?moment(w):undefined}
  const last=still(),first=leader();if(last)return last
- if(app.grandPrix&&first&&!first.own)return {fact:tr`Clear and under ${watch(first.time)} wins it.`,also:tr`${first.name} leads. You are the last to go.`}
+ if(app.grandPrix&&first&&!first.own)return {fact:tr`Clear under ${watch(first.time)} wins.`,also:tr`${first.name} leads. Last to go.`}
 }
 export function needs(){
  const c=app.course,first=leader()
- if(first)return first.own?tr`To beat: your best round, ${watch(first.time)}.`:tr`${first.name} leads. To win, stay clear and under ${watch(first.time)}.`
+ if(first)return first.own?tr`Your best: ${watch(first.time,c.mode===2)}.`:tr`To beat: ${first.name}, ${watch(first.time,c.mode===2)}.`
  if(c.mode===1)return ''
  const life=app.disk.career,t=c.entry&&life?.state?K.ticket(life):undefined
- if(t?(t.cls.kind==='grandprix'||t.cls.kind==='jumpoff')&&!t.stage:twoRounds(c)&&!app.grandPrix)return tr`A clear round goes to the jump-off.`
- return c.limit?tr`The time allowed is ${time(c.limit).slice(0,-3)}.`:''
+ if(t?(t.cls.kind==='grandprix'||t.cls.kind==='jumpoff')&&!t.stage:twoRounds(c)&&!app.grandPrix)return tr`Clear goes to the jump-off.`
+ return c.limit?tr`Time allowed ${allowed(c)}.`:''
 }
 export function cardHtml(){
  const c=app.course,p=entrant()

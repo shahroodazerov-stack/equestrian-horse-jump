@@ -6,7 +6,7 @@ import {dayOf,keyOf,today,type Day} from '../../content/today'
 import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {page} from '../app/flow'
-import {ordinal,stat,time,titleOf} from '../app/format'
+import {ordinal,stat,titleOf} from '../app/format'
 import {notify} from '../app/ride/hud'
 import {onRide} from '../app/ride/listen'
 import {begin} from '../app/ride/ride'
@@ -16,6 +16,7 @@ import type {Course} from '../../content/courses'
 import {btn,panel,ui} from '../ui'
 import {lookOf} from '../wardrobe'
 import {chosen,strength} from './level-page'
+import {allowed} from './names'
 import {placed,ribbons} from './rosette-won'
 import {lineOf,month,placeOf,saidOf,taskOf,tomorrow} from './today'
 import './today.css'
@@ -33,7 +34,7 @@ export const todayField=()=>{const q=dayRidden();return q?{day:q.day,level:q.lev
 // The line for the first page and, in fewer words, for "Everything else".
 export function todayLine(brief=false):{act:string,name:string,fact:string}{
  const d=today(dayOf()),q=mine(d)
- return {act:'today',name:tr`Today`,fact:brief?q?.place?tr`${placeOf(d)}, ${ordinal(q.place)}`:tr`${placeOf(d)}, on ${name(d)}`:q?tr`${placeOf(d)}. ${q.place?tr`You were ${ordinal(q.place)}.`:tr`You have ridden.`}`:lineOf(d,name(d))}
+ return {act:'today',name:tr`Today`,fact:brief?q?.place?tr`${placeOf(d)}, ${ordinal(q.place)}`:tr`${placeOf(d)}, on ${name(d)}`:q?tr`${placeOf(d)}. ${q.place?ordinal(q.place):tr`Ridden`}`:lineOf(d,name(d))}
 }
 function enter(d:Day,c:Course){
  app.lessonAt=-1;app.round=undefined;app.course=c;app.horse=d.mount%3;app.briefFrom='today';app.rehearsal=false
@@ -47,7 +48,7 @@ export const todayJumpOff=()=>{const q=dayRidden();if(!q?.day.off)return false;e
 onRide({begin(run){
  const q=dayRidden(run.course);if(!q||run.from)return
  if(!q.open)q.counts=!mine(q.day)
- if(!q.counts)notify(tr`Practice. What you did today stays as it is.`,3)
+ if(!q.counts)notify(tr`Practice. The first round stands.`,3)
 }})
 // After the result of a round is known: written down once. A clear first round
 // is written down too, as the last of those who come to the jump-off, for
@@ -64,7 +65,7 @@ let last:object|undefined // the round that has just counted
 export function todayWords():{kind:string,next:string,counted:boolean}|undefined{
  const q=dayRidden();if(!q)return
  const d=mine(q.day),now=q.open||last===app.lastResult,then=today(q.day.n+1)
- return {counted:now,kind:now?tr`The class of the day.`:d?.place?tr`Practice. Today you were ${ordinal(d.place)}.`:tr`Practice.`,next:q.open?'':tomorrow(then,name(then))}
+ return {counted:now,kind:now?tr`Class of the day.`:tr`Practice.`,next:q.open?'':tomorrow(then,name(then))}
 }
 const days=[tr`Mon`,tr`Tue`,tr`Wed`,tr`Thu`,tr`Fri`,tr`Sat`,tr`Sun`]
 const months=[tr`January`,tr`February`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`August`,tr`September`,tr`October`,tr`November`,tr`December`]
@@ -84,11 +85,11 @@ function sheet(d:Day){
 export function showToday(){
  page('today')
  const d=today(dayOf()),c=d.course,q=mine(d),then=today(d.n+1),jumps=c.g.filter(g=>g.k&&!g.alt)
- const facts=stat(tr`Efforts`,String(jumps.length))+stat(tr`Height`,tr`${Math.max(...jumps.map(g=>g.h)).toFixed(2)} m`)+(q?q.place?stat(tr`Your place`,tr`${ordinal(q.place)} of ${q.of}`):stat(tr`Today`,tr`Not finished`):stat(tr`Time allowed`,time(c.limit).slice(0,-3)))
- const how=q?tr`You have ridden today. You can ride it again for practice.`:d.off?tr`One round counts. If it is clear, the jump-off too.`:tr`One round counts.`
+ const facts=stat(tr`Efforts`,String(jumps.length))+stat(tr`Height`,tr`${Math.max(...jumps.map(g=>g.h)).toFixed(2)} m`)+(q?q.place?stat(tr`Your place`,tr`${ordinal(q.place)} of ${q.of}`):stat(tr`Today`,tr`Not finished`):stat(tr`Time allowed`,allowed(c)))
+ const how=q?tr`Practice only.`:d.off?tr`One round and a jump-off.`:tr`One round.`
  // The month hangs beside the leather, on a narrow screen it lies on it.
  const narrow=matchMedia('(max-aspect-ratio:11/10)').matches,paper=sheet(d)
- panel(placeOf(d),titleOf(c),`<div class="stats">${facts}</div><blockquote class="asks">${saidOf(d)}<cite>${tr`A rider who knows ${name(d)}`}</cite></blockquote><p>${taskOf(d,name(d))}</p><p>${how}</p><p class="next">${tomorrow(then,name(then))}</p>${narrow?paper:''}`,
+ panel(placeOf(d),titleOf(c),`<div class="stats">${facts}</div><p>${taskOf(d,name(d))} ${saidOf(d)}</p><p>${how}</p><p class="next">${tomorrow(then,name(then))}</p>${narrow?paper:''}`,
   btn('today-ride',q?tr`Practise`:tr`Ride`,'primary'),false,tr`Back`,String(d.site),'todaypage')
  if(!narrow)ui.querySelector('.todaypage')!.insertAdjacentHTML('beforeend',paper)
 }

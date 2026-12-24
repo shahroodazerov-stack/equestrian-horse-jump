@@ -10,7 +10,7 @@ import {coreOf} from '../riding-core'
 import {Run} from '../run'
 import {announce,ui} from '../ui'
 import {page} from '../app/flow'
-import {entrant,entryName,ordinal,teamFlag,time} from '../app/format'
+import {entrant,entryName,ordinal,teamFlag} from '../app/format'
 import {career} from '../app/pages/career'
 import {onScreen} from '../app/screens'
 import {on} from '../app/actions'
@@ -55,7 +55,7 @@ export function ownStanding(q:{body:string,actions:string}):Standing|undefined{
  })
  return {open:!!next,waiting:next?.textContent===tr`To the jump-off`,points:sum>=0,cut:rows.length>6,rows}
 }
-const clock=(r:Row)=>r.clock??(r.time===undefined?'':time(r.time))
+const clock=(r:Row)=>r.clock??(r.time===undefined?'':seconds(r.time))
 function line(r:Row,slot:number){
  return `<div class="tvrow${r.you?' me':''}" style="--slot:${slot}"><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}</b><span class="tvhorse">${r.horse}</span><span class="n">${r.faults??tr`EL`}</span><span class="t">${clock(r)}</span></div>`
 }
@@ -71,7 +71,7 @@ export function finish(){
  page('results','verdict');began=performance.now();part='result';board=standing()
  const {said,html}=result()
  ui.innerHTML=`<div class="tele"><button class="tvnext" data-act="verdict" data-first aria-label="${tr`To the report`}"></button>${html}</div>`
- announce(tr`${time(app.lastResult.result.time)}. ${said}`)
+ announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${said}`)
  roll();requestAnimationFrame(turn)
 }
 // In a ring the horse canters on after the line, the stand claps and the voices
@@ -81,7 +81,7 @@ export function verdict(){
  began=performance.now();part='result';board=standing()
  const {said,html}=result()
  host.className='tele';host.innerHTML=html
- announce(tr`${time(app.lastResult.result.time)}. ${said}`)
+ announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${said}`)
  requestAnimationFrame(turn)
 }
 // The part of the picture that the plates leave free. Measured once for each
@@ -119,7 +119,7 @@ function turn(){
 function list(){
  const {shown,mine}=boardOf(board!.rows),me=shown[mine],rest=shown.filter(r=>!r.you)
  const box=document.createElement('div');box.className='tvboard';box.style.setProperty('--rows',String(shown.length))
- const title=board!.waiting?tr`Through to the jump-off`:board!.open?tr`After this round`:tr`Standings`
+ const title=board!.waiting?tr`Jump-off`:board!.open?tr`Standings`:tr`Result`
  box.innerHTML=`<div class="tvhead"><span>${title}</span><span>${board!.points?tr`Total`:tr`Faults`}</span><span>${tr`Time`}</span></div><div class="tvrows">${shown.map((r,i)=>`<i class="tvno" style="--slot:${i}">${board!.waiting?'':r.place||''}</i>`).join('')}${rest.map((r,i)=>line(r,i).replace('style="',`data-to="${i<mine?i:i+1}" style="`)).join('')}${line(me,shown.length-1).replace('style="',`data-to="${mine}" style="`)}</div>`
  for(const e of box.querySelectorAll<HTMLElement>('[data-to]'))e.style.setProperty('--to',e.dataset.to!)
  // The line of the pair says what the large plate said, so that one goes.

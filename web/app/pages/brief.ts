@@ -51,7 +51,7 @@ export function brief(){
  const fresh=app.disk.rides.length<3,own=!d&&!presetOf(aidsOf(app.cfg))
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up',tr`Trot`)+pressed('halt',tr`Halt`)+pressed('jump',tr`Salute`)+pressed('line',tr`Line help`):`${pressed('up',xc?tr`Canter, gallop`:tr`Canter`)}<span>${tr`${hint('left')}${hint('right')}Turn`}</span>${(app.cfg.help?pressed('jump',tr`Jump`):'')}${pressed('long',tr`Lengthen`)}${pressed('collect',tr`Collect`)}`
- panel(titleOf(app.course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${say(app.course.question)}</p>${target}
+ panel(titleOf(app.course),stage,`<div class="grid event"><section><div class="stats">${facts}</div>${app.course.question?`<p>${say(app.course.question)}</p>`:''}${target}
  <div class="pairrow">${headOf(mountOf(app.course,app.horse))}<div><h3>${p.name} &amp; ${entryName(app.course,app.horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit',tr`Change`,'link push'):app.round&&app.round.stage?'':btn('pair',tr`Change`,'link push')}</div>
  <span class="tag">${tr`Riding aids`}</span>${tabs(assists,own?-1:app.cfg.help,'help')}<p>${own?tr`Your own choice of assists.`:d?[tr`The horse follows the pattern. You ask for the gaits and movements.`,tr`You ride the pattern. Prompts name each aid.`,tr`No prompts.`][app.cfg.help]:[tr`The horse follows the line and jumps. You set the pace.`,tr`You steer and ask for each jump. A white mark shows the spot.`,tr`No marks, no plan.`][app.cfg.help]}${d?'':' '+btn('aids',tr`Each assist`,'link')}</p>
  ${xc&&app.course.g.some(g=>g.alt)?`<span class="tag">${tr`At split fences`}</span>${tabs([tr`Direct`,tr`Wide`],Number(app.wide),'route')}`:''}

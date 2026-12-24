@@ -27,7 +27,7 @@ for(let i=0;i<400;i++){
  if(d.ask==='rain')assert.ok(c.conditions!.rain>0,'It has to rain');else assert.ok(!c.conditions?.rain&&!c.conditions?.wet)
  if(d.ask==='light')assert.ok(c.circuit!.hour==='evening'||c.circuit!.floodlights||c.night)
  const rows=field(c,d.mount%3,d.n,d.off,50);assert.equal(rows.length,ranked(rows).length);assert.ok(rows.filter(q=>!q.out).length>9);if(!rows.some(q=>!q.out&&!q.faults))none++
- const fact=factOf(d,names[d.mount]);facts.add(d.ask+fact);for(const text of [fact,taskOf(d,names[d.mount])])assert.ok(text&&!/undefined|NaN|\bno (treble|double|oxer|fence)|\d (treble|double|oxer|m\b)/.test(text),text)
+ const fact=factOf(d,names[d.mount]);facts.add(d.ask+fact);for(const text of [fact,taskOf(d,names[d.mount])])assert.ok(text&&!/undefined|NaN|\bno (treble|double|oxer|fence)|\d (treble|double|oxer)\b(?<!\b1 \w+)|\d m\b/.test(text),text)
  if(d.ask==='oxers')assert.ok(oxers(c).length>=3,'A day of oxers has some')
  asks[d.ask]=(asks[d.ask]??0)+1
 }

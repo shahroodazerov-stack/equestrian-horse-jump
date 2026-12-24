@@ -40,7 +40,7 @@ export function rideFence(ride:Ride,n:number,live=false){
  breath=0;practise(loop.run,ride.c,ride.horse)
  html=goal=''
  // It counts for nothing, and that is said once.
- if(!said){said=true;notify(tr`Fence ${loop.fence} again, as often as you like. It counts for nothing.`,3.2)}
+ if(!said){said=true;notify(tr`Fence ${loop.fence} again. Practice.`,3.2)}
 }
 function back(alone=false){
  if(!loop)return
@@ -56,7 +56,7 @@ function out(){
  // The round was only held. He takes it up where he stopped.
  app.run=h.run;app.pausedSteps=h.steps;app.target=h.target;app.ghost=h.ghost;app.cam=h.cam
  practise(h.run,h.run.course,h.run.rec.horse);app.streak=h.streak;app.target=h.target;app.ghost=h.ghost
- app.pausedSteps=h.steps;resume();notify(tr`Your round goes on.`,2)
+ app.pausedSteps=h.steps;resume();notify(tr`Back in your round.`,2)
 }
 function whole(){loop=held=undefined;clear();action(app.outcome&&app.outcome.class.id!==app.course.id?'again':'start')}
 // Whether the whole round can be ridden again from here.

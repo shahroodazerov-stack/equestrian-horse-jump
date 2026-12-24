@@ -33,12 +33,11 @@ import {cm,perMinute,speak,trainer,type Said} from './trainer'
 import {near,phrase,words as called} from './verdict'
 import {counted,say,tr} from '../../content/text'
 import './report.css'
-// What the player opened last time, and what was said last. Kept apart from the
-// save: it is about this screen and not about the career.
+// What the player opened last time. Kept apart from the save: it is about this
+// screen and not about the career.
 const place='last-stride-report'
-type Kept={open:boolean,said:string[]}
-let kept:Kept={open:false,said:[]}
-try{const q=JSON.parse(localStorage.getItem(place)??'{}');kept={open:q.open===true,said:Array.isArray(q.said)?q.said.filter((s:unknown)=>typeof s==='string').slice(-24):[]}}catch{}
+const kept={open:false}
+try{kept.open=JSON.parse(localStorage.getItem(place)??'{}').open===true}catch{}
 const keep=()=>{try{localStorage.setItem(place,JSON.stringify(kept))}catch{}}
 type Sheet={ride:Ride,account:Account,said?:Said,filed?:boolean}
 // Only the sheet on the table is kept.
@@ -68,8 +67,7 @@ function sheetOf(ride:Ride):Sheet{
 function sentence(q:Sheet){
  if(q.said)return q.said
  const {ride,account:a}=q,r=ride.result,v=rivalry(),c=app.course
- q.said=speak(a,{course:c,horse:entryName(c,app.horse),status:r.status,time:r.time,limit:c.limit,lesson:app.lessonAt,place:v.place,gap:v.gap,lead:v.lead,pace:v.pace,waiting:app.outcome?.waiting,early:ride.events.some(e=>e.type===Happens.EarlyFinish),...(challenge(c)?{gold:goldTime(c,app.horse),pace:c.len/goldTime(c,app.horse)}:{})},kept.said)
- if(q.said){kept.said=[...kept.said,q.said.id].slice(-24);keep()}
+ q.said=speak(a,{course:c,horse:entryName(c,app.horse),status:r.status,time:r.time,limit:c.limit,lesson:app.lessonAt,place:v.place,gap:v.gap,pace:v.pace,waiting:app.outcome?.waiting,early:ride.events.some(e=>e.type===Happens.EarlyFinish),...(challenge(c)?{gold:goldTime(c,app.horse),pace:c.len/goldTime(c,app.horse)}:{})})
  return q.said
 }
 const figure=(name:string,value:string,kind='')=>stat(name,value).replace('"stat"',`"stat ${kind}"`)
@@ -108,7 +106,7 @@ function rows(a:Account,ride:Ride){
   const bad=wrong(j),call=j.word==='right'||j.word==='deep'||j.word==='long'?'':say(called[j.word]),why=phrase(j.why)
   // The fall itself stands where the room would be.
   const fell=j.word==='rail',room=(v:number|undefined)=>fell&&v!==undefined&&v<0?`<strong class="fell">${say(called.rail).toLowerCase()}</strong>`:spare(v)
-  const text=[distance(j),j.pace===undefined?'':tr`${perMinute(j.pace)} metres a minute`,call,why].filter(Boolean).join(', '),note=[fell&&(both?Math.min(j.fore??9,j.hind??9):least(j)??9)<0&&why?'':call,why].filter(Boolean).join('. ')
+  const text=[distance(j),j.pace===undefined?'':tr`${perMinute(j.pace)} m/min`,call,why].filter(Boolean).join(', '),note=[fell&&(both?Math.min(j.fore??9,j.hind??9):least(j)??9)<0&&why?'':call,why].filter(Boolean).join('. ')
   return `<div class="fenceline"><button class="fencerow${bad?' bad':j.good?'':' odd'}" data-act="${bad?'inspect':'moment'}${Math.max(0,(j.lift?.tick??j.tick)-(bad?125:160))}" data-index="${j.index}" aria-label="${tr`Fence ${j.fence}`}: ${text}"><b>${j.fence}</b><span>${distance(j)}</span><span>${j.pace===undefined?'':perMinute(j.pace)}</span>${both?`<span>${room(j.fore)}</span><span>${room(j.hind)}</span>`:`<span>${room(least(j))}</span>`}<em>${note}</em></button>${more?`<button class="fencemore" data-act="fence${n}" aria-label="${tr`Ride fence ${j.fence} again`}">${tr`Ride`}</button>`:''}</div>`
  }
  return `<div class="fencerows${both?' both':''}"><div class="fencehead" aria-hidden="true"><span></span><span>${tr`Distance`}</span><span>${tr`Pace`}</span>${both?`<span>${tr`In front`}</span><span>${tr`Behind`}</span>`:`<span>${tr`To spare`}</span>`}<span></span></div>${a.jumps.map(one).join('')}</div>`
@@ -137,7 +135,7 @@ export function report(){
  const own=c.entry?career.after():undefined,rounds=app.disk.rides.length
  if(fresh){whole=kept.open&&rounds>=3;part=0}
  // A warm-up and a horse on trial are no class: the page is called what it was.
- const headline=own?.title?own.title:r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
+ const headline=own?.title?own.title:r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Not finished`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
  const day=todayWords(),ring=own||q.filed?'':lineWords(a.clear),said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{name:fault.fence,n:a.jumps.indexOf(fault)}}:{})})

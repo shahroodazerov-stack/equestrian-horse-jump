@@ -13,7 +13,8 @@ import {personal} from '../field'
 import {coreOf,loadCore} from '../riding-core'
 import type {Ride} from '../vault'
 import {app,endings} from '../app/state'
-import {entryName,time,titleOf} from '../app/format'
+import {entryName,titleOf} from '../app/format'
+import {allowed,timeOf} from './names'
 import {thousands} from '../show'
 import {ui} from '../ui'
 import {strength} from './level-page'
@@ -42,8 +43,8 @@ function facts(c:Course):[string,string][]{
  if(c.mode===1)return [[tr`Movements`,String(test(c.id).length)],[tr`Arena`,'20 × 60 m']]
  const best=personal(app.disk,c),list:[string,string][]=[[tr`Fences`,String(c.g.filter(g=>g.k&&!g.alt).length)],[tr`Length`,thousands(c.len)+' m']]
  if(c.g.some(g=>g.k))list.push([tr`Highest`,tall(c).toFixed(2)+' m'])
- if(c.limit)list.push([tr`Time allowed`,time(c.limit).slice(0,-3)])
- if(best)list.push([tr`Your best`,time(best.result.time)])
+ if(c.limit)list.push([tr`Time allowed`,allowed(c)])
+ if(best)list.push([tr`Your best`,timeOf(c,best.result.time)])
  return list.slice(0,4)
 }
 const course=(c:Course):Leaf=>({title:titleOf(c).replace(' · ',', '),says:say(c.question),figure:figure(c),facts:facts(c),kind:c.mode===2?'land':''})
@@ -57,7 +58,7 @@ function programme(i:number):Leaf{
 }
 function ridden(r:Ride):Leaf{
  const clear=r.result.status===1
- return {...course(r.c),says:r.c.mode===1?'':clear?r.result.score?tr`${counted(+r.result.score.toFixed(1),'fault')} in ${time(r.result.time)}.`:tr`Clear in ${time(r.result.time)}.`:say(endings[r.result.status])+'.',
+ return {...course(r.c),says:r.c.mode===1?'':clear?r.result.score?tr`${counted(+r.result.score.toFixed(1),'fault')} in ${timeOf(r.c,r.result.time)}.`:tr`Clear in ${timeOf(r.c,r.result.time)}.`:say(endings[r.result.status])+'.',
   facts:[[tr`Horse`,entryName(r.c,r.horse)],...facts(r.c).slice(0,2)],
   later:r.c.mode===1?undefined:async()=>{await loadCore(r.version);return plan(r.c,trace(r,r.c,coreOf(r.version)).line,asked,new Map())}}
 }
@@ -75,10 +76,10 @@ function leafOf(page:string,act:string,e:HTMLElement):Leaf|undefined{
   if(name==='school')return course([intro,...practice][n])
   if(act==='field')return plain(own,said,xc)
   if(act==='first')return plain(own,said)
-  if(act==='level')return {title:own,says:tr`How well the others ride. Your horse and the fences stay as they are.`,facts:[[tr`Strength`,String(strength())],[tr`Level`,word(strength())]]}
+  if(act==='level')return {title:own,says:'',facts:[[tr`Strength`,String(strength())],[tr`Level`,word(strength())]]}
  }
  if(page==='field'){
-  if(name==='region'||name==='chain')return {...course(linked[n]),title:say(sectors[n].name),says:say(sectors[n].cue)}
+  if(name==='region'||name==='chain')return {...course(linked[n]),title:say(sectors[n].name)}
   if(name==='single')return course(singles[n])
  }
  if(page==='archive'){

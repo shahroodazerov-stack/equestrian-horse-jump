@@ -3,7 +3,7 @@
 // three kinds have ridden every course, and content/splits.json knows how often
 // each fence fell. Why is read off the course: its heights, its turns and the
 // metres between two fences. A course nobody has ridden goes by that alone.
-import {tr} from '../../content/text'
+import {counted,tr} from '../../content/text'
 import type {Course} from '../../content/courses'
 import {nameOf} from './account'
 import {known} from './splits'
@@ -30,24 +30,24 @@ export function deciders(c:Course,stride:number,most=3,falls=known(c)?.[1]??''):
   if(g.part>1)continue
   const say=(reason:Reason,weight:number,why:string)=>all.push({index:i,name:g.part?String(g.num):nameOf(c,i),reason,why,weight})
   const prev=c.g[i-1],parts=c.g.filter(q=>q.num===g.num&&q.k&&!q.alt)
-  if(g.k===2)say('water',1.25,tr`Open water, ${g.l.toFixed(2)} metres wide.`)
+  if(g.k===2)say('water',1.25,tr`Open water, ${g.l.toFixed(2)} m.`)
   if(parts.length>1){
    const gap=(k:number)=>max(1,Math.round((hypot(parts[k+1].p[0]-parts[k].p[0],parts[k+1].p[1]-parts[k].p[1])-parts[k].l-3.6)/stride)),n=gap(0)
-   say('double',1.2+.25*(parts.length-2),parts.length>2?tr`Three jumps in a row. No time to repair anything.`:n===1?tr`Two jumps with one stride between them.`:tr`Two jumps with ${n} strides between them.`)
+   say('double',1.2+.25*(parts.length-2),parts.length>2?tr`Treble, ${n} and ${counted(gap(1),'stride')}.`:tr`Double, ${counted(n,'stride')}.`)
   }
   if(i&&prev){
    const {straight,round}=comingTo(c,i,i-1)
-   if(round>70&&straight<17)say('turn',.75+(17-straight)/17*.7,tr`Only ${Math.round(straight)} metres straight after the turn.`)
+   if(round>70&&straight<17)say('turn',.75+(17-straight)/17*.7,tr`${Math.round(straight)} m straight after the turn.`)
    const d=hypot(g.p[0]-prev.p[0],g.p[1]-prev.p[1]),count=(d-prev.l-3.6)/stride,off=.5-abs(count-Math.floor(count)-.5)
-   if(prev.k&&round<25&&count>2&&count<9)say('distance',.6+off*1.5,off>.22?tr`${Math.round(d)} metres after the last one. ${Math.floor(count)} strides are long, ${Math.floor(count)+1} are short.`:tr`${Math.round(d)} metres after the last one. ${Math.round(count)} strides fit.`)
+   if(prev.k&&round<25&&count>2&&count<9)say('distance',.6+off*1.5,off>.22?tr`${Math.round(d)} m from the last, ${Math.floor(count)} long strides or ${Math.floor(count)+1} short.`:tr`${Math.round(d)} m from the last, ${counted(Math.round(count),'stride')}.`)
   }
-  if(g.h>=high-.005&&g.k!==2)say('height',.8,tr`${g.h.toFixed(2)} metres. Nothing is higher here.`)
-  if(g.l>=wide-.005&&g.l>1&&g.k!==2)say('wide',.7,tr`${g.l.toFixed(2)} metres wide. It asks for canter.`)
+  if(g.h>=high-.005&&g.k!==2)say('height',.8,tr`${g.h.toFixed(2)} m, the highest.`)
+  if(g.l>=wide-.005&&g.l>1&&g.k!==2)say('wide',.7,tr`${g.l.toFixed(2)} m wide, the widest.`)
  }
- const places=c.g.map((g,i)=>g.k&&!g.alt?i:-1).filter(i=>i>=0),counted=falls.length===places.length
+ const places=c.g.map((g,i)=>g.k&&!g.alt?i:-1).filter(i=>i>=0),tallied=falls.length===places.length
  // The parts of a combination are one fence for whoever rides at it.
- const often=(i:number)=>counted?places.reduce((n,k,j)=>c.g[k].num===c.g[i].num?n+parseInt(falls[j],36)/35:n,0):0
- if(counted)for(const {g,i} of jumps)if(g.part<2)all.push({index:i,name:g.part?String(g.num):nameOf(c,i),reason:'often',why:tr`It looks like nothing. It falls more often than most.`,weight:.35})
+ const often=(i:number)=>tallied?places.reduce((n,k,j)=>c.g[k].num===c.g[i].num?n+parseInt(falls[j],36)/35:n,0):0
+ if(tallied)for(const {g,i} of jumps)if(g.part<2)all.push({index:i,name:g.part?String(g.num):nameOf(c,i),reason:'often',why:tr`Falls more often than most.`,weight:.35})
  // One reason for each fence, and rather three different ones than three turns.
  const taken:Decider[]=[]
  while(taken.length<most){
@@ -57,23 +57,14 @@ export function deciders(c:Course,stride:number,most=3,falls=known(c)?.[1]??''):
  }
  return taken.sort((a,b)=>a.index-b.index)
 }
-// What she says at the gate: about the one that decides most. `heard` are the
-// sentences of the last gates, newest last. She has several for each reason,
-// so that two gates in a row never sound alike.
-const words:Record<Reason,((n:string,horse:string)=>string)[]>={
- double:[n=>tr`Come to number ${n} in balance, and the rest jumps itself.`,n=>tr`Sit up the moment you land inside number ${n}.`,n=>tr`Jump into number ${n} quietly, because the way out is what falls.`],
- water:[()=>tr`At the water look at the far edge, and keep riding.`,()=>tr`Six strides before the water I want to see you go forward.`,()=>tr`Ride at the water as if it were half a metre wider.`],
- turn:[n=>tr`Look for number ${n} while you are still in the air before it.`,n=>tr`Stay out in the turn to number ${n}, those two metres come back to you.`,n=>tr`Leg and hand all through the turn to number ${n}, then let go.`],
- distance:[n=>tr`Decide in front of number ${n} when you land, not in the middle.`,n=>tr`Count to number ${n} out loud, it helps.`,n=>tr`Land, look, choose your strides to number ${n}, and stay with them.`],
- height:[(n,horse)=>tr`Bring ${horse} to number ${n} on the last good stride and sit still.`,n=>tr`A short canter with a lot of power is what number ${n} wants.`,(n,horse)=>tr`Wait with your shoulders at number ${n}, ${horse} does the jumping.`],
- wide:[n=>tr`Ride to number ${n} as if you were late for it.`,n=>tr`Keep the leg on over number ${n}, it is the back rail that falls.`,n=>tr`Open the canter six strides before number ${n}.`],
- often:[n=>tr`Nobody talks about number ${n}, and it keeps falling.`,n=>tr`Ride number ${n} as carefully as the big ones.`,n=>tr`Do not rest at number ${n}.`]
+// What she says at the gate, about the one that decides most.
+const words:Record<Reason,(n:string,horse:string)=>string>={
+ double:n=>tr`Sit up as you land in ${n}.`,
+ water:()=>tr`Go forward six strides before the water.`,
+ turn:n=>tr`Leg and hand through the turn to ${n}.`,
+ distance:n=>tr`Choose your strides to ${n} as you land.`,
+ height:n=>tr`Short canter with power to ${n}.`,
+ wide:n=>tr`Keep the leg on over ${n}.`,
+ often:n=>tr`Ride ${n} like the big ones.`
 }
-export type Spoken={id:string,text:string}
-export function advice(list:readonly Decider[],horse:string,heard:readonly string[]=[]):Spoken{
- const q=[...list].sort((a,b)=>b.weight-a.weight)[0];if(!q)return {id:'none',text:tr`Ride ${horse} forward and stay in the middle.`}
- // The one that was said longest ago, or never.
- const all=words[q.reason].map((say,k)=>({id:q.reason+k,say})),old=(id:string)=>heard.lastIndexOf(id)
- const best=all.reduce((a,b)=>old(b.id)<old(a.id)?b:a)
- return {id:best.id,text:best.say(q.name,horse)}
-}
+export const advice=(list:readonly Decider[],horse:string)=>{const q=[...list].sort((a,b)=>b.weight-a.weight)[0];return q?words[q.reason](q.name,horse):''}

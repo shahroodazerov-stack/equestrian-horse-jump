@@ -10,26 +10,18 @@ import type {Conditions} from '../web/light/conditions'
 // Where the first ten really stand. Two of them are halls. See docs/arenas.md.
 const open={open:true},terrace={open:true,stand:'terrace'}
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
-type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,description:string}&Partial<Ground>
+type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean}&Partial<Ground>
 export const stops:Stop[]=[
- {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}],
-  description:'Blue terraces and a long flag line among olives and dry grass, under the hills of the Mesogeia.'},
- {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}],
-  description:'Long white roofs on either side, a horseshoe of open terraces and the judges’ tower in the Soers.'},
- {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[open,{stand:'spruce'},{},{stand:'spruce'}],
-  description:'The clock tower above the International Ring, skyboxes to the west and the Rockies behind them.'},
- {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:{x:-39,y:.2,z:-69},sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}],
-  description:'The new Anglesea Stand across from the old green Grandstand, among the brick streets of Ballsbridge.'},
- {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,screen:{x:-37,y:2.2,z:-69.6},sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}],
-  description:'Low steps of old stone around the oval, and the tall umbrella pines of the Villa Borghese.'},
- {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-76.2},description:'The great nave under its glass vault and dome, all pale green steel and stone.'},
- {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}],
-  description:'A small ring on the quay, yachts at the rail, the Rock ahead and La Condamine rising behind the stand.'},
- {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',sides:[{stand:'shaqab'},{stand:'shaqab'},{},{stand:'shaqab'}],
-  description:'Two great shells of steel, drawn like a desert tent over the stands of Al Shaqab, under lights.'},
- {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true,description:'An enclosed exhibition hall with overhead light bridges, red banners and stacked suites.'},
- {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace],
-  description:'On the South Grounds, before the brick wings and lantern of the Royal Hospital, with the Thames behind.'},
+ {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}]},
+ {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}]},
+ {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[open,{stand:'spruce'},{},{stand:'spruce'}]},
+ {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:{x:-39,y:.2,z:-69},sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}]},
+ {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,screen:{x:-37,y:2.2,z:-69.6},sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}]},
+ {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-76.2}},
+ {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
+ {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',sides:[{stand:'shaqab'},{stand:'shaqab'},{},{stand:'shaqab'}]},
+ {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true},
+ {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace]},
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds
 ]
@@ -72,5 +64,5 @@ export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights
  if(typeof evening!=='boolean'||evening&&(floodlights||!hours(site).includes('evening')))throw Error('No evening class here')
  const place=stops[site]
  const circuit={site,mount,sand,...(floodlights?{floodlights:true as const}:{}),...(evening?{hour:'evening' as const}:{})}
- return {...c,question:floodlights?c.question:c.question.replace(" under floodlights",""),circuit,night:floodlights||['hall','crescent'].includes(place.scene),name:place.city+' · '+c.name,...(conditions?{conditions}:{})}
+ return {...c,circuit,night:floodlights||['hall','crescent'].includes(place.scene),name:place.city+' · '+c.name,...(conditions?{conditions}:{})}
 }

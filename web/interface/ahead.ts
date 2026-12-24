@@ -3,6 +3,7 @@
 import {tr} from '../../content/text'
 import {label,len,type Course,type Gate} from '../../content/courses'
 import {canter} from '../stride'
+import {minutes,seconds} from './names'
 
 export const kinds=()=>['',tr`Vertical`,tr`Water`,tr`Timber`,tr`Bank`,tr`Brush`,tr`Ditch`]
 export const kindOf=(g:Gate)=>g.k===1&&g.l?tr`Oxer`:kinds()[g.k]??''
@@ -26,6 +27,5 @@ export function following(c:Course,i:number,wide=false){
  while(c.g[j]&&(c.g[j].alt&&!wide||!c.g[j].alt&&wide&&c.g[j+1]?.alt||c.g[j].alt&&c.g[i].num===c.g[j].num))j++
  return c.g[j]?j:-1
 }
-// Seconds in a ring, as riders say them. From a minute on and across country
-// minutes and seconds.
-export const watch=(t:number,minutes=false)=>{const n=Math.round(t*100),m=Math.floor(n/6000),rest=(n%6000/100).toFixed(2);return m||minutes?m+':'+rest.padStart(5,'0'):rest}
+// Seconds in a ring, minutes and seconds across country.
+export const watch=(t:number,country=false)=>country?minutes(t):seconds(t)
