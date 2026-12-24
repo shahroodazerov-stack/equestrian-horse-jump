@@ -70,7 +70,7 @@ function cloths(map:T.Texture,time:{value:number}){
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    if(part_>1.5)roughnessFactor=part_<2.5?.62:part_<3.5?mix(.33,.24,print_):.9;`)
    // The tail with the writing lies flat to the light, and gold is read on a deep colour.
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(part_>2.5&&part_<3.5)material.specularColor*=.30;')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(part_>2.5&&part_<3.5)material.specularColor*=.30;\n if(part_>3.5)material.specularColor=vec3(0.);')
  }
  m.customProgramCacheKey=()=>'yard-wall-satin'
  const deep=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
