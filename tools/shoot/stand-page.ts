@@ -16,6 +16,7 @@ import {reservation} from '../../web/seating'
 import {terraces,type Bay,type Patron} from '../../web/terrace'
 import {attend,crowd,loadCrowd,roster} from '../../web/crowd'
 import {photographers} from '../../web/press'
+import {nearFigures} from '../../web/people/crowd-figures'
 import {V,bake,box,group,rand,rod} from '../../web/mesh'
 const seatShell=()=>{const g=new T.BoxGeometry(.44,.05,.42);g.translate(0,.42,0);const b=new T.BoxGeometry(.44,.42,.05);b.translate(0,.66,-.2);return [g,b]}
 export async function open(W:number,H:number,site:number,mode:string,low=false){
@@ -59,8 +60,13 @@ export async function open(W:number,H:number,site:number,mode:string,low=false){
  const cam=new T.PerspectiveCamera(42,W/H,.05,900),built=Math.round(performance.now()-t0)
  distant?.render(r,[])
  let last='',s=new Float32Array(200)
- return (eye:number[],state:Record<number,number>={},frames=3,touchdown=Infinity)=>{
+ return (eye:number[],state:Record<number,number>={},frames=3,touchdown=Infinity,more:Record<string,number[]>={})=>{
   const t1=performance.now();s=new Float32Array(200);s[1]=20;s[2]=0;s[19]=-1;for(const [k,v] of Object.entries(state))s[+k]=v
+  const fence=more.to??more.rail;if(more.t)s[0]=more.t[0]*120;else if(!s[0])s[0]=6000
+  if(fence){const q=schooling.g[fence[0]],b=more.to?fence[1]:-3-6*fence[1];s[24]=fence[0]+(more.to?0:1);s[4]=6;s[1]=q.p[0]-q.d[0]*b;s[2]=q.p[1]-q.d[1]*b;s[3]=Math.atan2(q.d[0],q.d[1])}
+  if(Number.isFinite(touchdown)){s[24]=schooling.g.length-1;s[19]=-1}
+  if(more.rail)s[64+more.rail[0]]=s[0]-120*more.rail[1]
+  nearFigures.on=!more.cards
   cam.position.set(eye[0],eye[1],eye[2]);cam.fov=eye[6];cam.updateProjectionMatrix();cam.lookAt(eye[3],eye[4],eye[5]);cam.updateMatrixWorld()
   const cut=last!==eye.join();last=eye.join()
   let calls=0,tris=0
@@ -68,6 +74,6 @@ export async function open(W:number,H:number,site:number,mode:string,low=false){
   r.info.autoReset=false;r.info.reset();r.info.autoReset=true
   const list=sc.children.filter(o=>o instanceof T.Mesh&&(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)) as T.Mesh[]
   for(const o of list){const g=o.geometry as T.InstancedBufferGeometry;calls++;tris+=g.instanceCount*(g.index?.count??0)/3}
-  return {png:canvas.toDataURL('image/png').split(',')[1],built,ms:Math.round(performance.now()-t1),crowd:{calls,tris},meshes:list.map(o=>o.name+' '+(o.geometry as T.InstancedBufferGeometry).instanceCount)}
+  return {png:canvas.toDataURL('image/png').split(',')[1],built,ms:Math.round(performance.now()-t1),crowd:{calls,tris},near:sc.getObjectByName('Near public')?.userData.cost,prams:Array.from((sc.getObjectByName('Prams') as T.InstancedMesh|undefined)?.instanceMatrix.array??[]).filter((_,i)=>i%16>11&&i%16<15).map(v=>+v.toFixed(1)),meshes:list.map(o=>o.name+' '+(o.geometry as T.InstancedBufferGeometry).instanceCount)}
  }
 }

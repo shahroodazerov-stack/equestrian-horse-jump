@@ -47,13 +47,19 @@ export type Result=When&Class&{
  cast?:{who:Rider,pos:number,s?:number,f?:number}[] // the three, where they rode the same class
  led?:1                       // had the lead and lost it to a later starter
  team?:number
+ // The big class of a show: when you started, and your place in the qualifier
+ // that decided it, 0 if you had not ridden it.
+ start?:number,q?:number
+ // The first class of a show: the fence that most had down, and the fence of the
+ // big class that asks the same.
+ seen?:{spot:Spot,down:number,of:number,then?:number}
 }
 // What the three did where you were not, or were not in the class.
 export type Theirs=When&Class&{k:'theirs',who:Rider,pos:number,of:number,horse:string,fell?:1}
 // A week without a show. `rested` were tired and got their rest, `open` is a
 // show that would have taken you and that you let go for it.
 export type Home=When&{k:'home',rested?:number[],open?:string}
-export type Trade=When&{k:'trade',what:'bought'|'sold'|'gone'|'offer'|'refused'|'retired',h:number,price?:number,to?:Who,from?:Who
+export type Trade=When&{k:'trade',what:'bought'|'sold'|'gone'|'offer'|'refused'|'retired'|'returned',h:number,price?:number,to?:Who,from?:Who
  first?:1}                    // gone: a horse you had looked at and could not or would not pay for
 export type Raised=When&{k:'raised',h:number,tall:number}
 // Doors: licence, 1 to 5 the first show of that many stars, a final, the team.
@@ -67,7 +73,15 @@ export type Kept=When&{k:'kept'|'broke',vow:number}
 // What was said, and what you answered. `n` counts from 0.
 export type Said=When&{k:'said',scene:string,take?:number,who:Who,answer?:number,h?:number}
 export type Year=When&{k:'year',season:number,rank:number,starts:number,wins:number}
-export type Fact=Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year
+// The warm-up before the first class of a day: goals met, and how many there were.
+export type Warmed=When&{k:'warm',place:string,level:number,h:number,n:number,of:number}
+// What a horse had hidden when you bought it, in the week in which it came out.
+// `what` is a Flaw of content/season-market.ts, `knew` if you had found it before.
+export type Found=When&{k:'found',h:number,what:string,knew?:1}
+// You are out yourself. `what` is a Bone of content/season-setback.ts. It is over
+// after `weeks`, and nobody writes that down.
+export type Off=When&{k:'off',what:string,weeks:number}
+export type Fact=Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.

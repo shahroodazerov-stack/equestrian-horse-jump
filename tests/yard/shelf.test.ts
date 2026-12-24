@@ -11,6 +11,8 @@ import {ageOf,moment,sound,weekOf} from '../../web/yard/life'
 import {heightOf} from '../../web/yard/growth'
 import {keyOf} from '../../web/yard/pedigree'
 import {lifeOf} from '../../web/yard/record'
+import {slateOf} from '../../content/yard/box'
+import {bornWith,dressed,lifeIn,papersIn,stalls} from '../../web/yard/pages/stalls'
 import {barred,buyYoung,checkedShelf,costOf,coverMare,dueOf,empty,everybody,find,lesson,lessonsFor,mayCover,mayMove,moveIn,nameFoal,night,outlook,papers,pasture,retire,sellYoung,settleUp,sheet,shelfOf,story,suitors,test,valueOf} from '../../web/yard/shelf'
 
 const print=process.argv.includes('--print'),say=(...t:unknown[])=>{if(print)console.log(...t)}
@@ -48,7 +50,9 @@ function inSeasonNow(){return ['','soon','full'].includes(mayCover(c,mare))}
 assert.ok(lessonsFor(f(),now()).length>0);const first=lessonsFor(f(),now())[0].id;assert.deepEqual(lesson(c,f().id,first,1),{went:'well'});assert.deepEqual(lesson(c,f().id,first,1),{no:'taught'},'One new thing a week');round()
 
 // --- Years pass, and the field costs hay ---------------------------------------------------------
-const keepBefore=c.state!.sums.keep??0,wk=c.state!.week;K.endWeek(c);const alone=-(c.state!.sums.keep??0)+(c.state!.week>wk?keepBefore:0);assert.ok(alone>=K.upkeep(y)+prices.young-1||c.state!.week<wk,'A youngster in the field costs hay '+alone)
+const keepBefore=c.state!.sums.keep??0,wk=c.state!.week;K.endWeek(c);const alone=-(c.state!.sums.keep??0)+(c.state!.week>wk?keepBefore:0);assert.ok(alone>=prices.young-1||c.state!.week<wk,'A youngster in the field costs hay '+alone)
+// Hay for the field is a line of its own. The bills for the horses in the barn stand beside it, each under its name.
+const bills=K.billsOf(y,wk).reduce((n,b)=>n+b.sum,0),named=new Set(K.billsOf(y,wk).map(b=>b.what)),paidFor=-(y.paid??[]).filter(p=>named.has(p.what)).reduce((n,p)=>n+p.sum,0);assert.ok(bills>0&&paidFor>=bills-1,`The barn is paid as well: ${paidFor} of ${bills}`)
 const offers=pasture(c);assert.ok(offers.length>=2&&offers.every(o=>sound(o.life)&&o.price>0&&o.price<60000));assert.deepEqual(pasture(c).map(o=>o.price),offers.map(o=>o.price))
 c.cash=60000;const id0=y.nextHorse;assert.equal(spent(()=>assert.equal(buyYoung(c,offers.length-1),'')),offers.at(-1)!.price);assert.equal(s().young.at(-1)!.id,id0);assert.ok(s().young.at(-1)!.life.diary.some(e=>e[1]==='bought'))
 assert.equal(pasture(c).length,offers.length-1);assert.equal(mayMove(c,f().id),'early')
@@ -58,6 +62,10 @@ assert.ok(sound(l4)&&l4.trust>30&&l4.sour<15)
 
 // --- Into a box ---------------------------------------------------------------------------------------
 y.works.boxes=0;assert.equal(moveIn(c,f().id),'boxes');y.works.boxes=4;const was=structuredClone(f().life),id=f().id;assert.equal(moveIn(c,id),'')
+// In its box it has the coat it was born with and parents with names. The wardrobe does not offer to paint it.
+{const all=stalls(c),mine=all.list.find(q=>q.horse.id===id)!,others=all.list.filter(q=>q.horse.id===mare),own=bornWith(mine.horse,all.at)!,line=slateOf(mine.horse,lifeIn(mine,all.at),all.at,papersIn(mine,all.at)).blood
+ assert.ok(own&&own.name===mine.horse.name);assert.deepEqual([dressed(mine.horse).coat,dressed(mine.horse).face],[own.coat,own.face]);assert.equal(bornWith(others[0].horse,all.at),undefined,'A horse that was bought grown up is dressed as before')
+ assert.ok(line.includes('Paperboat')||line.includes('Harbour Bell'),'The dam stood here and has a name: '+line)}
 const h=c.state!.horses.find(q=>q.id===id)!;assert.equal(kept(c.state!,h,c.season),'young');assert.ok(h.name==='Small Hours'&&h.age===4&&h.grade>=100&&h.grade<=h.scope&&h.scope===heightOf(was.cap)&&!s().young.length)
 const lived=lifeOf(y,h,now());assert.deepEqual([lived.genes,lived.cap,lived.nature,lived.sire,lived.dam],[was.genes,was.cap,was.nature,was.sire,was.dam]);assert.ok(lived.diary.length>=was.diary.length&&h.record!.looks!.coat);const back=round();assert.ok(sound(back.state!.horses.find(q=>q.id===id)!.record!.life));say('Moved in:',h.name,h.record!.looks!.coat,'grade',h.grade,'scope',h.scope)
 

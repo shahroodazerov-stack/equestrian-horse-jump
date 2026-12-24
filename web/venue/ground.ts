@@ -37,7 +37,7 @@ export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number)
  let p=geo.getAttribute('position'),colors=[]
  for(let i=0;i<p.count;i++){
   let x=p.getX(i),z=p.getZ(i);p.setY(i,field(c,x,z))
-  let brightness=.896+.034*sin(x*.43)*cos(z*.37)+r()*.082
+  let brightness=.925+.012*sin(x*.43)*cos(z*.37)+r()*.020
   brightness*=1-.08*clip((Math.max(Math.abs(z)-59,Math.abs(x)-44)+1.6)/2.6)
   const [red,green,blue]=grassLight(projected?1:irradiance(x,z),response)
   colors.push(brightness*red,brightness*green,brightness*blue)

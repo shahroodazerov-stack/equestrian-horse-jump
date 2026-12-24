@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {Group,Mesh,MeshBasicMaterial,PlaneGeometry,Vector3} from 'three'
-import {backAngles,landingPad,riderBack} from '../web/back'
+import {landingPad,riderBack} from '../web/back'
 
 const jacket=new Group(),g=new PlaneGeometry(.2,.5,4,50)
 g.translate(0,.25,0)
@@ -8,7 +8,7 @@ const mesh=new Mesh(g,new MeshBasicMaterial())
 jacket.add(mesh)
 const p=g.attributes.position,bind=p.array.slice(),norm=g.attributes.normal.array.slice()
 const rig=riderBack(jacket)
-const pose=backAngles(.2,-.08,false,.55,0,0,0)
+const pose={lumbar:.138,thoracic:-.052}
 rig.pose(pose.lumbar,pose.thoracic)
 const first=p.array.slice()
 assert.notDeepEqual(first,bind)
