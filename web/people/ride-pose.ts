@@ -175,7 +175,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    sit.slack*=1-does.stretch
   }
   // How the horse goes, in his back and his arms: ride-state.ts.
-  const bears=revision<25||dress||fall||salute?undefined:bearingOf(bearsOf(s,1-flying),phase,gait.canter,s[0]/120,who)
+  const bears=revision<25||dress||fall||salute?undefined:bearingOf(bearsOf(s,1-flying,told?.events),phase,gait.canter,s[0]/120,who)
   if(bears){
    sit.pelvis+=bears.pelvis;sit.chest+=bears.chest;sit.ahead+=bears.ahead;sit.lift+=bears.lift;sit.head+=bears.head;sit.heel+=bears.sole
    behind.roll*=bears.swing;behind.turn*=bears.swing;for(const i of [0,1]){behind.elbow[i]*=bears.quiet;behind.calf[i]*=bears.quiet}
@@ -339,7 +339,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     if(does.hug)grip.lerp(apply(V(CREST.up[0]-.05*i,CREST.up[1]-.03*i,CREST.round*side),neckM),does.hug)
     if(does.prop)grip.lerp(apply(V(CREST.low[0]-.04*i,CREST.low[1]-.02*i,CREST.wide*side),neckM),Math.min(1,does.prop))
    }
-   if(bears&&!pat){const [x,y,z]=bears.hand[i];grip.add(V(x,y,z*side))}
+   if(bears){const [x,y,z]=bears.hand[i];grip.add(V(x,y,z*side))}
    if(cushionXC){
     // The grip already expects the lift. Take out the extra motion of its anchor.
     grip.x+=cushionXC.angle*.59
