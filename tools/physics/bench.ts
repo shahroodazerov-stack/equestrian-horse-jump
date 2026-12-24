@@ -20,7 +20,7 @@ export function corner(w:Way,soil?:Soil,kind?:Partial<Kind>){
 }
 // A light leg on every stride keeps a common horse in his canter. Without it he falls into a
 // trot after about eight strides.
-const light=70
+const light=50
 export const lines:Record<string,Way>={
  'nothing':{},'light leg in the beat':{leg:light},'leg in the beat, open hand':{leg:150,rein:-.03},'leg off the beat, open hand':{leg:150,rein:-.03,off:.45},'leg in the beat, closed hand':{leg:150,hand:.045,rein:.01},
  'hand without leg':{hand:.045,rein:.01},'light leg, weight over his shoulders':{leg:light,ahead:.2,up:.2},'light leg, sits behind':{leg:light,ahead:-.12,up:0}

@@ -8,7 +8,7 @@ import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
 import {unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
-import {Core,coreVersion,type Things} from './ride/core'
+import {Core,coreVersion,ownBody,type Things} from './ride/core'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
@@ -51,8 +51,8 @@ export class Run{
  from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
-  this.rails=new Rails(course)
   this.version=ride?.version??day.version??ratedVersion
+  this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1)
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
   this.ground=new Footing(course,ground);this.water=new Water(course)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things})

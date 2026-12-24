@@ -42,7 +42,7 @@ export const clear=(r:Round)=>r.status===1&&!r.faults
 export function round(c:Course,skill:Skill,a:Ask={}):Round{
  const sim=new Core(wasm(),c,{traits:{...neutral,...a.traits},fatigue:a.fatigue??0,start:a.start??3,ground:a.ground??{grip:1,deep:0},seed:a.seed??1})
  if(trial||a.tune)sim.tune({...trial,...a.tune})
- const s=sim.state,who=new Rider(c,a.help?{...skill,help:a.help}:skill,a.seed??1,a.fast);who.slip=a.slip
+ const s=sim.state,who=new Rider(c,a.help?{...skill,help:a.help}:skill,a.seed??1,a.fast);who.slip=a.slip;who.version=sim.version;(globalThis as any).WHO=who
  const fences:Fence[]=c.g.map((g,i)=>({i,g,tries:0,aim:0,look:0,heat:0,tank:1,trust:0,seat:1,can:0,need:0,speed:0,rail:false,rub:false,wet:false,stop:'',more:''}))
  const out:Round={course:c,faults:0,time:0,limit:c.limit,status:0,rails:0,stops:0,runouts:0,falls:0,clock:0,efforts:0,fences:[]}
  const note=(i:number,t:string)=>{const f=fences[i>=0?i:Math.max(0,s[24]-1)];if(f&&!f.more.includes(t))f.more+=(f.more?', ':'')+t}

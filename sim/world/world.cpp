@@ -6,6 +6,7 @@
 #include "water.h"
 #include "horse.h"
 #include "over.h"
+#include "rider.h"
 #define ABI extern "C" __attribute__((visibility("default")))
 extern "C" void*memset(void*d,int v,unsigned long n){char*p=(char*)d;while(n--)*p++=(char)v;return d;}
 extern "C" void*memcpy(void*d,const void*s,unsigned long n){char*p=(char*)d;const char*q=(const char*)s;while(n--)*p++=*q++;return d;}
@@ -96,3 +97,11 @@ ABI int over_gone(int i,int plane){return over::gone(all[i],plane);}
 // For the bench: what the ride does with it.
 ABI void over_clear(){way={};}
 ABI over::Told*over_step(int n){static over::Told t;t=over::step(way,gates,n,at);return &t;}
+
+// The rider on their own, see rider.h.
+static rider::Rider sits;static rider::Want wants;static rider::Move moves;
+ABI rider::Rider*rider_at(){return &sits;}
+ABI rider::Want*rider_want(){return &wants;}
+ABI rider::Move*rider_move(){return &moves;}
+ABI void rider_set(float mass){rider::set(sits,mass);}
+ABI void rider_step(){rider::step(sits,wants,moves);}
