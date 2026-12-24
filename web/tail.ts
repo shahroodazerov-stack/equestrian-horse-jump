@@ -173,8 +173,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  }
  // Puts the ropes to the end of the dock, which the lines of the waves have found, and lays the
  // middle of the tail and every bundle along them.
- type Moving={t:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number}
- function onRopes(ropes_:Hanging,{t,speed,phase,touch,flight,gait,swish,wet,turn}:Moving,x:number,y:number,z:number){
+ type Moving={t:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number,still:number}
+ function onRopes(ropes_:Hanging,{t,speed,phase,touch,flight,gait,swish,wet,turn,still}:Moving,x:number,y:number,z:number){
   const s=DOCK*fine,first=Math.floor(s),long=lowest-DOCK
   asked.at.lerpVectors(guide[first],guide[first+1],s-first);asked.along.subVectors(guide[first+1],guide[first-1]).normalize()
   asked.up.set(asked.along.y,-asked.along.x,0).normalize();x+=DX;y+=DY;asked.at.x+=x;asked.at.y+=y;asked.at.z+=z
@@ -183,13 +183,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const bob=(p:number)=>.033*gait.walk*Math.cos(2*p-WALKS)+.022*gait.trot*Math.cos(2*p-TROTS)+.07*gait.canter*Math.cos(p-CANTERS)
   const arc=(at:number)=>{const u=(at+flight)/Math.max(.1,flight);return u<=0||u>=1?0:1.22*flight*flight*4*u*(1-u)}
   const before=(ago:number)=>arc(touch-ago)-arc(touch)+(touch>0?bob(phase-2*Math.PI*rate*ago)-bob(phase):0)
-  const p=ropes_.to(t,{at:asked.at,along:asked.along,up:asked.up,speed,turn,long:long*LONG,swing:-.34*swish,wet,before})
+  const p=ropes_.to(t,{at:asked.at,along:asked.along,up:asked.up,speed,turn,long:long*LONG,swing:-.60*swish*Math.abs(swish)**.6,wet,before})
   const from=Math.ceil(s),last=points-1
   for(let r=0;r<ropes;r++)for(let j=from;j<=fine;j++){
    const u=(j-s)/(fine*long)*last,i=Math.min(last-1,Math.floor(u)),f=u-i,g=f*f,h=g*f,a=3*(points*r+Math.max(0,i-1)),b=3*(points*r+i),c=b+3,d=3*(points*r+Math.min(last,i+2)),to=3*(r*(fine+1)+j)
    for(let k=0;k<3;k++)laid[to+k]=.5*(2*p[b+k]+(p[c+k]-p[a+k])*f+(2*p[a+k]-5*p[b+k]+4*p[c+k]-p[d+k])*g+(3*p[b+k]-p[a+k]-3*p[c+k]+p[d+k])*h)
   }
-  for(let j=from;j<=fine;j++)guide[j].set(laid[3*j]-x,laid[3*j+1]-y,laid[3*j+2]-z)
+  // A tail that he presses on is held by its muscles and lies between his thighs: there it goes by the
+  // line that was worked out, or his hocks kick it about like a rag. The ropes go on all the same.
+  for(let j=from;j<=fine;j++){
+   const m=3*j,dx=still*(guide[j].x+x-laid[m]),dy=still*(guide[j].y+y-laid[m+1]),dz=still*(guide[j].z+z-laid[m+2])
+   for(let r=0;r<ropes;r++){const o=3*(r*(fine+1)+j);laid[o]+=dx;laid[o+1]+=dy;laid[o+2]+=dz}
+   guide[j].set(laid[m]-x,laid[m+1]-y,laid[m+2]-z)
+  }
   strung.forEach(({one,two,f,out},c)=>{
    const line=tufts[c]
    for(let j=0;j<=fine;j++){
@@ -349,7 +355,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    smooth(path,line)
   }
   const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
-  if(strings)onRopes(strings,{t,speed,phase,touch,flight,gait,swish:mood.swish,wet,turn:turning},back,rise,dock.z)
+  // One that is pressed on hangs there like a wet one, thin and dead.
+  if(strings)onRopes(strings,{t,speed,phase,touch,flight,gait,swish:mood.swish,wet:Math.max(wet,.85*mood.clamp),turn:turning,still:.88*ease((mood.clamp-.15)/.7)},back,rise,dock.z)
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
   // The lateral axis stays well defined even when the hair hangs vertically.
@@ -387,7 +394,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     axis.lerp(edge,S.fall)
     // The bundles open in the wind and when the tail slaps down, each at its own
     // moment. Single locks at the edge flutter by themselves.
-    const sway=S.sway,apart=1+sway*(.30*drive*drive+(low?5.2:2.6)*fan+(low?2.2:1.5)*burst),stir=sway*drive*S.outer*(strings?.5:1),hold=strings?(1-HELD*S.roped)*(1-.45*wet*S.open):1
+    const sway=S.sway,apart=1+sway*(.30*drive*drive+(low?5.2:2.6)*fan+(low?2.2:1.5)*burst),stir=sway*drive*S.outer*(strings?.5:1),hold=strings?(1-HELD*S.roped)*(1-.45*wet*S.open)*(1-.50*mood.clamp*S.open):1
     const q=S.q*apart*hold+stir*(.034*Math.sin(clump-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))+.004*sway*wind*Math.sin(1.7*t+clump)-1.75*burst*sway*S.outer*(.55+Math.sin(wave*6.4))
     const w=S.w*apart*hold+stir*(.026*Math.sin(clump*1.7-3.1*h+3.7*t)+.010*Math.sin(9*t-12*h+wave*2))+drift*dist+.006*sway*wind*Math.sin(1.3*t+2.1*clump)
     const x=back+DX+S.under+axis.x+q*u.x+w*b.x,y=rise+DY+axis.y+q*u.y+w*b.y,r=S.r

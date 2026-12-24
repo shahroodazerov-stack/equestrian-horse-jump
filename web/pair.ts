@@ -397,7 +397,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   matrix.multiply(swing)
   // The legs stand outside of the weight in a turn: pace-change.ts.
   const {side:lean,down:lower}=legLean(speed,turn,incline,1-k)
-  matrix.elements[14]+=lean;matrix.elements[13]-=lower
+  matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
   const loosely=(1-k)*ease(clip((.80-s[11])/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing

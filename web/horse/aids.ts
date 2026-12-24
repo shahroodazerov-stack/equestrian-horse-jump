@@ -23,12 +23,16 @@
 // the croup is, on which side the neck comes out beside him, what the tail does.
 import {clip} from '../mesh'
 import {Happens} from '../../content/ride-events'
+import {gaitsOf} from './gait-trunk'
 import {bell,type Mood} from './reactions'
 
 // Where the core keeps them. St in content/ride-events.ts gets the same names with version 25.
 export const Aid={Flow:156,ReinL:157,ReinR:158,Leg:159,Weight:160,Frame:161,Forehand:162,Hang:163,Against:164,Beat:165} as const
 export const since=25
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// A player glances for a third of a second at a horse as high as his thumb while he looks at the next
+// fence. So half an aid shows three quarters of its sign already, and what is left is for the extreme.
+const strong=(x:number)=>.92*smooth(x/.72)+.08*clip(x)
 const add=(m:Mood,w:number,p:Partial<Record<keyof Mood,number>>)=>{if(w)for(const k in p)(m as unknown as Record<string,number>)[k]+=w*p[k as keyof Mood]!}
 const ears=(m:Mood,x:number)=>{m.ears[0]+=x;m.ears[1]+=x}
 
@@ -48,7 +52,7 @@ export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
 // stand straighter. The inside one alone pulls the neck round, and that is what one should see.
 export type Pull={one:number,both:number}
 export function pulls(s:Float32Array,turn=s[32],[left,right]:readonly number[]=[clip(s[Aid.ReinL]),clip(s[Aid.ReinR])]):Pull{
- const hardL=smooth((left-.50)/.45),hardR=smooth((right-.50)/.45),apart=hardL-hardR,corner=s[4]*turn/9.81
+ const hardL=smooth((left-.50)/.36),hardR=smooth((right-.50)/.36),apart=hardL-hardR,corner=s[4]*turn/9.81
  return {one:apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1),both:Math.min(hardL,hardR)}
 }
 // A hand goes from nothing to all in a tenth of a second and back. Forty kilos of neck do not: they
@@ -74,48 +78,55 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
- const f=s[Aid.Frame],against=s[Aid.Against],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(against*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(against*1.05),flow=w*smooth(rhythm(s,events))
+ const f=s[Aid.Frame],against=s[Aid.Against],round=w*smooth((f-.50)/.28),long=w*smooth((.45-f)/.29)*(1-.85*smooth(against*1.3)),heavy=w*strong(s[Aid.Forehand]),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(s[Aid.Hang])*smooth(Math.abs(s[Aid.Hang])/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(rhythm(s,events))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
-// itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
- const canter=s[6]>=3,high=clip((s[16]-s[17])/.075,-1,1)
+ // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
+ // Whatever beats with the stride goes out before the gait changes and comes in after it.
+ const canter=s[6]>=3,runs=gaitsOf(s,version),going=canter?runs.canter:runs.trot+runs.walk,high=clip((s[16]-s[17])/.075,-1,1)
  // Collected. The croup is let down between two bent hocks and springs up out of them, the tail
  // stands off it in one quiet arch.
- add(m,round,{neck:.215,head:-.42,chest:.014,up:-.009,pitch:.009,tuck:.245,sink:.104-.034*high,arch:.014,step:.60,under:.085,bounce:.05,crest:.034,flag:.80})
+ add(m,round,{neck:.235,head:-.42,chest:.011,up:-.012,pitch:.009,tuck:.260,sink:.150-.030*high,arch:.014,step:.60,under:.085,bounce:.05,crest:.034,flag:.74})
  ears(m,-.18*round)
- // Strung out. No spring in him: he lies flat and low over the ground, hind feet trail and are
- // hardly picked up, the tail hangs straight down and does nothing.
- add(m,long,{neck:-.235,head:.235,chest:-.030,up:-.040,pitch:-.010,tuck:-.115,sink:-.004+.055*high,arch:-.006,step:-.30,under:-.12,bounce:-.28,crest:-.010,clamp:.58,lilt:-.45})
+ // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
+ // sight before the rider, hind feet trail and are hardly picked up, the tail is a dead rope between the quarters.
+ add(m,long,{neck:-.330,head:.270,chest:-.040,up:-.095,pitch:-.006,tuck:-.150,sink:-.004+.085*high,arch:-.006,step:-.30,under:-.12,bounce:-.20,crest:-.010,clamp:.50,lilt:-.60})
  m.curl[0]-=.55*long;m.curl[2]-=.55*long
- // On the forehand. Every forefoot that comes down drives him a little farther into the ground and
- // the croup is thrown up over it: from behind a rump that knocks against the rider's back.
- const thud=canter?.5-.5*Math.cos(phase-1.30):.5-.5*Math.cos(2*phase-.4)
- add(m,heavy,{neck:-.265-.035*thud,head:.115,chest:-.050-.014*thud,up:-.066,pitch:-.050-.030*thud,tuck:-.050-.030*thud,sink:-.028-.040*thud,step:-.30,under:-.030,bounce:-.10,crest:-.006,clamp:.60*(1-thud),flag:.40*thud})
- // Above nought to the right. The neck bends the other way, the quarters swing out behind it.
- const g=Math.sign(hang)*Math.abs(hang)**1.15
- add(m,g,{bank:.128,bend:.31,face:.10,tilt:.13,swing:-.140,yaw:-.085,roll:.060})
- add(m,Math.abs(g),{neck:-.035,head:.055,jaw:.14,step:-.08})
+ // On the forehand. Withers and rider sink down in front, and every forefoot that comes down drives
+ // him a little farther into the ground and throws the croup up over it: from behind a rump that is the
+ // highest thing of the horse and knocks against the rider's back, tail and all. It comes when the hind
+ // feet have left the ground, or it would pull the legs out of him.
+ const thud=going*(canter?(.5-.5*Math.cos(phase-2.2))**1.8:.5-.5*Math.cos(2*phase-.4))
+ add(m,heavy,{neck:-.330-.050*thud,head:.130,chest:-.050-.020*thud,up:-.125,pitch:-.125-.055*thud,tuck:-.050-.060*thud,sink:-.036-.075*thud,step:-.30,under:-.030,bounce:-.10,crest:-.006,clamp:.45*(1-thud),flag:thud})
+ // Above nought to the right. The whole horse hangs over to that side like a motorcycle and his feet
+ // stay behind on the other. Every horse of the core hangs by up to .55 when nobody takes the reins up,
+ // and lets go of it within a stride when somebody does: so this one alone comes in later than the others. The neck is held straight in front of him, or it would be the sign of a rein.
+ const g=hang
+ add(m,g,{bank:.100,aside:.27,bend:.15,face:.05,tilt:.12,swing:-.150,yaw:-.085,roll:.035})
+ add(m,Math.abs(g),{neck:-.035,head:.055,up:-.034,jaw:.14,step:-.08})
  m.ears[g>0?1:0]-=.35*Math.abs(g)
  if(cross){
   // The jaw is never still. Two slow beats that do not fit each other.
   const work=.62+.38*Math.sin(5.1*t+1.3*Math.sin(1.9*t)),side=Math.tanh(3.2*Math.sin(2.3*t+.8*Math.sin(.71*t)))
   // He carries his head where the hand cannot reach it: poll and ears stand beside the head of
   // his rider, first on one side and then on the other. Behind him the hind legs are short and quick.
-  add(m,cross,{neck:.420,head:.30+.05*work,chest:.022*(1-round),up:-.012,pitch:.012*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.30,under:-.075,bounce:-.10,white:.45,nostril:.35,bend:.42*side,face:.24*side,tilt:-.18*side,swing:-.045*side,yaw:-.03*side})
+  add(m,cross,{neck:.420,head:.30+.05*work,chest:.016*(1-round),up:-.022,pitch:.008*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.30,under:-.075,bounce:-.10,white:.45,nostril:.35,bend:.52*side,face:.29*side,tilt:-.22*side,swing:-.045*side,yaw:-.03*side})
   // The tail goes round and round. It stops for a moment and begins again.
   const wring=8.3*t+.9*Math.sin(2.1*t),hard=.62+.38*smooth(.5+.9*Math.sin(1.3*t))
-  m.swish+=cross*1.55*hard*Math.sin(wring);m.flag+=cross*hard*(.30+.38*Math.cos(wring));m.clamp+=cross*hard*Math.max(0,-.45*Math.cos(wring));ears(m,-1.0*cross)
+  m.swish+=cross*1.60*hard*Math.sin(wring);m.flag+=cross*hard*(.12+.22*Math.cos(wring));m.clamp+=cross*hard*Math.max(0,-.45*Math.cos(wring));ears(m,-1.0*cross)
  }
  const {one,both}=pull,lost=w*smooth((.42-Math.max(held,right))/.42)
+ // One hard rein. Head and neck come round to it until eye, cheek and rein stand beside the rider, the
+ // quarters step out to the other side and the tail goes with them. He stays upright: that tells it from one who hangs.
  // The lens of the game stands half a metre to the right of him, so what he does to the left has the
  // rider in front of it: there the neck goes farther round, and the quarters fall out more.
- const left=smooth(one*3);add(m,free*one,{bend:.44+.12*left,face:.34+.06*left,tilt:-.10-.05*left,swing:.040+.065*left,yaw:.02*left})
- add(m,free*Math.abs(one),{head:-.055,jaw:.20,neck:-.030})
+ const left=smooth(one*3);add(m,free*one,{bend:.62+.14*left,face:.42+.08*left,tilt:-.14-.05*left,swing:.105+.050*left,yaw:.050+.015*left,roll:-.030})
+ add(m,free*Math.abs(one),{head:-.020,jaw:.30,neck:-.115,up:-.036})
  add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
- const spring=.5+.5*Math.cos((s[6]>=3?1:2)*phase+.6)
+ const spring=.5+.5*going*Math.cos((canter?1:2)*phase+.6)
  // Back and quarters swing through, and the tail goes with them from one side to the other, once in
  // every stride and as even as a bell.
- add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.10*(1-.95*round),flag:.60*(1-.3*round),nostril:.20,lid:-.12,tuck:.03,swish:.74*Math.sin(phase+.4),roll:.040*Math.sin(phase-.6),yaw:-.030*Math.sin(phase-.2)});ears(m,.85*flow)
+ add(m,flow,{neck:.060+.03*spring,head:.02,up:-.004*round-.022*(1-round),pitch:0,step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.045*high*(1-round),flag:.90*(1-.3*round),nostril:.20,lid:-.12,tuck:.03,swish:1.10*Math.sin(phase+.4),roll:.055*Math.sin(phase-.6),yaw:-.045*Math.sin(phase-.2)});ears(m,.85*flow)
  // Over the fence: who does not let go of the reins catches him in the mouth. The neck cannot
  // go out, so the back goes down and the hind legs drop after it.
  // It ends at the landing: what he takes up there is a rein again.
