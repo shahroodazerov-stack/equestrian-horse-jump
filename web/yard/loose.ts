@@ -111,7 +111,7 @@ export type Wish={
  hark?:[T.Vector3|undefined,T.Vector3|undefined]  // a sound for the left and the right ear
  harken?:[number,number]              // and how much each ear minds it, 1 if nothing is said
  lip?:number,chew?:number,open?:number            // long upper lip, chewing 0 to 1, mouth open
- doze?:number,flare?:number,blow?:number          // lids half shut, nostrils wide, breath faster
+ shut?:number,doze?:number,flare?:number,blow?:number          // lids half shut, nostrils wide, breath faster
  held?:[leg:number,amount:number]                 // a foot in the hand
  stamp?:[leg:number,amount:number]
  lean?:number                         // towards the hand on its side, -1 left to 1 right
@@ -336,7 +336,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
   const o=mix(wide,.10,pin),v=mix(1.18*open,1.55,pin),p=mix(back,1.12,pin)
   return new T.Euler(o*s,-s*clip(v,0,limits.ear),p)
  })
- const life={breath:clip(i.breath*(1+.4*(w.blow??0))+1.5*i.sigh,-1.4,2.4),jaw,flare:clip(.14+.12*i.breath+.55*i.let+(w.flare??0)*.9+.18*heed,0,1.3),blink:clip(max(i.blink*(1-.7*heed),.62*doze+.22*stretch),0,1),ears:heads}
+ const life={breath:clip(i.breath*(1+.4*(w.blow??0))+1.5*i.sigh,-1.4,2.4),jaw,flare:clip(.14+.12*i.breath+.55*i.let+(w.flare??0)*.9+.18*heed,0,1.3),blink:clip(max(i.blink*(1-.7*heed),.62*doze+.22*stretch,w.shut??0),0,1),ears:heads}
  return {root,trunk,hips,neck,face,limbs,shoulders,soles,points,life,bend,given:!!given,idle:i,chew:chew*grind,lip,...hung(trunk,neck[links],face,shape)}
 }
 // Where neck and head of a build have gone, for everything that hangs on them.

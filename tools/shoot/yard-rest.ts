@@ -16,7 +16,7 @@ import {stage,type Stage} from '../../web/yard/barn/stage'
 import {loadThings} from '../../web/yard/barn/things'
 import {daylight} from '../../web/yard/barn/hour'
 import {rest,type Rest} from '../../web/yard/barn/rest'
-import {lay} from '../../web/yard/barn/lying'
+import {flat,lay} from '../../web/yard/barn/lying'
 export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
@@ -27,6 +27,7 @@ export async function open(W:number,H:number,low:boolean){
  return async(f:Record<string,string>,strip:number,span:number,frames:number)=>{
   const n=(k:string,d:number)=>Number(f[k]??d),t0=performance.now(),k=[f.coat,f.m,f.find,f.trust,f.mane,f.seed].join()
   if(f.lay)Object.assign(lay,JSON.parse(f.lay.replace(/;/g,',').replace(/~/g,':')))
+  if(f.neck)flat.neck=f.neck.split(',').map(Number)
   if(k!==key){
    key=k;scene?.dispose();const m=n('m',1),look=lookOf(m)
    scene=rest(set,light.scene,{look:{...look.horse,mane:'long',bonnet:'none',marks:'none',...(f.coat?{coat:f.coat}:{})} as never,who:{seed:n('seed',3),lively:n('lively',.4)},body:builds[m],trust:n('trust',90),finds:(f.find??'lies') as never,few:low});await set.ready().catch(()=>{})

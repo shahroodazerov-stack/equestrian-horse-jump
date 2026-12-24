@@ -46,10 +46,10 @@ export function lie(s:Rise=down):Pose{
   const fore=i%2===1,own=i<2?-1:1,bind=landmarks(i),[H,A,B,C,D]=bind,body=fore?trunk:hips,f=lay.fold[i],k=i>>1,on=ease(fore?s.fore[k]:s.hind[k]),up=fore?s.front:s.rear
   const side=V(0,0,own)
   const root=H.clone().applyMatrix4(body),line=[root],long=[H.distanceTo(A),A.distanceTo(B),B.distanceTo(C),C.distanceTo(D)]
-  // Where the foot stands once it carries: ahead of the shoulder while the horse sits.
   // Folded, one bone after the other towards its place in the photograph.
   for(let j=0;j<4;j++){const d=V(...f.at[j]).sub(line[j]);line.push(line[j].clone().addScaledVector(d.normalize(),long[j]))}
   let planted:T.Matrix4|undefined
+  // Where the foot stands once it carries: ahead of the shoulder while the horse sits.
   if(on>0){
    const x=fore?mix(.52,.02,ease(s.front)):mix(.30,0,ease(s.rear)),flex=(1-on)*.9,lift=sin(PI*on)
    planted=new T.Matrix4().makeTranslation(D.x+bearingToe+x+s.ahead,.045*(1-up)+.09*lift*(1-up),own*mix(.175,fore?.158:.150,up)).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
@@ -78,4 +78,34 @@ export function lie(s:Rise=down):Pose{
 export function square(place:T.Vector3,heading:number):Pick<Wish,'feet'|'sway'>{
  const c=Math.cos(heading),q=sin(heading)
  return {sway:[0,0,0,0,0,0],feet:[0,1,2,3].map(i=>{const x=(i%2?.699:-.710)+bearingToe,z=(i<2?-1:1)*(i%2?.158:.150);return {at:V(place.x+x*c+z*q,0,place.z-x*q+z*c),flex:0,yaw:heading}}) as [Foot,Foot,Foot,Foot]}
+}
+// Flat on its side, fast asleep, the back to the wall. No horse does that where it
+// does not feel at home. The whole horse lies on its near side, the legs are let
+// go, and the head is on the straw. `dream` lets the feet gallop a little.
+// `neck` is what the neck adds: down to the straw, turned on it, stretched, and the poll open.
+export const flat={roll:-1.43,high:.30,behind:-.12,feet:[[-.50,.28,-.11],[.98,.30,-.11],[-.90,.14,-.02],[.74,.12,-.02]],loose:[.70,.80,.50,.55],neck:[-.10,.50,0,.30]}
+export function asleep(t=0,dream=0):Pose{
+ const r=turned(V(middle.x,flat.high,flat.behind),new T.Quaternion().setFromAxisAngle(V(1,0,0),flat.roll),V(middle.x,middle.y,0)),limbs:T.Matrix4[][]=[],points:T.Vector3[][]=[],soles:T.Matrix4[]=[]
+ for(let i=0;i<4;i++){
+  const [H,A,B,C,D]=landmarks(i),beat=sin(t*7.4+[0,2.1,3.4,5.2][i])*dream,[x,y,q]=flat.feet[i],flex=flat.loose[i]+.35*beat
+  const foot=new T.Matrix4().makeTranslation(x+.075*beat,y+.03*max(0,beat),q).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
+  const {points:p}=placeLeg(i,new T.Matrix4(),foot,flex*.55),line=[p[0],p[1],p[2],p[3],D.clone().applyMatrix4(foot)],bind=[H,A,B,C,D],all:T.Matrix4[]=[]
+  for(let j=0;j<4;j++){const d=line[j+1].clone().sub(line[j]).normalize(),n=z.clone().addScaledVector(d,-d.z).normalize(),rest=bind[j+1].clone().sub(bind[j]).normalize(),zz=z.clone().addScaledVector(rest,-rest.z).normalize(),m=basis(d,n).multiply(basis(rest,zz).transpose());m.setPosition(line[j].clone().sub(bind[j].clone().applyMatrix4(m)));all.push(j===3?foot:m)}
+  limbs.push(all.map(m=>m.premultiply(r)));points.push(line.map(v=>v.applyMatrix4(r)));soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))
+ }
+ return {trunk:r.clone(),hips:r.clone(),limbs,points,shoulders:points.map(p=>p[0].clone()),soles,pitch:0,roll:0,yaw:0}
+}
+// From one to the other: every bone turns, and each hangs on the one before.
+export function wakes(a:Pose,b:Pose,u:number):Pose{
+ if(u<=0)return a;if(u>=1)return b
+ const qa=new T.Quaternion(),qb=new T.Quaternion(),one=V(1,1,1),turn=(p:T.Matrix4,q:T.Matrix4,k:number)=>new T.Matrix4().compose(V(),qa.setFromRotationMatrix(p).slerp(qb.setFromRotationMatrix(q),k),one)
+ const about=(p:T.Matrix4,q:T.Matrix4,at:T.Vector3)=>{const m=turn(p,q,u),to=at.clone().applyMatrix4(p).lerp(at.clone().applyMatrix4(q),u);to.y+=.10*sin(PI*u);return m.setPosition(to.sub(at.clone().applyMatrix4(m)))}
+ const trunk=about(a.trunk,b.trunk,middle),hips=trunk.clone().multiply(turn(a.trunk.clone().invert().multiply(a.hips),b.trunk.clone().invert().multiply(b.hips),u)),c=croup.clone();hips.setPosition(c.clone().applyMatrix4(trunk).sub(c.applyMatrix4(new T.Matrix4().extractRotation(hips))))
+ const limbs:T.Matrix4[][]=[],points:T.Vector3[][]=[],soles:T.Matrix4[]=[]
+ for(let i=0;i<4;i++){
+  const bind=landmarks(i),line=[a.points[i][0].clone().lerp(b.points[i][0],u)],all:T.Matrix4[]=[];line[0].y+=.10*sin(PI*u)
+  for(let j=0;j<4;j++){const m=turn(a.limbs[i][j],b.limbs[i][j],u);m.setPosition(line[j].clone().sub(bind[j].clone().applyMatrix4(m)));all.push(m);line.push(bind[j+1].clone().applyMatrix4(m))}
+  limbs.push(all);points.push(line);soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(bind[4].x,0,bind[4].z)))
+ }
+ const m=(p:'pitch'|'roll'|'yaw')=>mix(a[p],b[p],u);return {trunk,hips,limbs,points,shoulders:points.map(p=>p[0].clone()),soles,pitch:m('pitch'),roll:m('roll'),yaw:m('yaw')}
 }
