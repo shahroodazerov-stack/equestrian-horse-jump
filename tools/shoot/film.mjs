@@ -6,8 +6,7 @@
 // every = ticks between two pictures, 4 unless it is said, and size = [1280,720] for one film.
 // The pictures lie in a folder of their own, whose name is printed, until the film is made.
 // Beside the film stands OUT.json with the place of the lens and the state in each picture.
-// The render lock is taken for thirty pictures at a time. A picture takes one to two
-// seconds here. W and H are the size, 854 x 480 without them, FFMPEG is the program.
+// The render lock is held for a minute at a time. A picture takes one to two seconds here. W and H are the size, 854 x 480 without them, FFMPEG is the program.
 // film-look.mjs reads the film again and says where neighbours differ too much.
 import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
@@ -16,7 +15,14 @@ import {dirname,join} from 'node:path'
 import {listen,page,serve,start} from './host.mjs'
 import {heldByCaller,take} from './lock.mjs'
 const args=process.argv.slice(2),mine=heldByCaller()
-const alone=async act=>{const free=mine?()=>{}:await take(()=>console.log('waiting for the render lock'));try{return await act()}finally{await free()}}
+// The lock is held for a minute at most, then somebody else gets a turn.
+let free,since=0
+const rest=async()=>{await free?.();free=undefined}
+const alone=async act=>{
+ if(free&&Date.now()-since>55000)await rest()
+ if(!free){free=mine?()=>{}:await take(()=>console.log('waiting for the render lock'));since=Date.now()}
+ return act()
+}
 const {vite,base}=await serve(text=>console.log(text),5291),browser=await start()
 try{
  const p=await browser.newPage({viewport:{width:Number(process.env.W||854),height:Number(process.env.H||480)}})
@@ -31,7 +37,7 @@ try{
   await alone(()=>p.evaluate(o=>window.reel(o),o))
   let drawing=0
   for(let k=0;k<n;){
-   const got=await alone(async()=>{const t=Date.now(),r=await p.evaluate(m=>window.more(m),Math.min(30,n-k));drawing+=Date.now()-t;return r})
+   const got=await alone(async()=>{const t=Date.now(),r=await p.evaluate(m=>window.more(m),Math.min(10,n-k));drawing+=Date.now()-t;return r})
    for(const jpg of got.out)writeFileSync(join(box,String(k++).padStart(5,'0')+'.jpg'),Buffer.from(jpg,'base64'))
    track.push(...got.track);console.log(out,k+'/'+n,((Date.now()-began)/1000).toFixed(0)+' s, of them',(drawing/1000).toFixed(0),'drawing')
   }
@@ -40,4 +46,4 @@ try{
   writeFileSync(out.replace(/\.\w+$/,'')+'.json',JSON.stringify(track))
   if(made.status)console.log('no film, the pictures are in',box);else rmSync(box,{recursive:true})
  }
-}finally{await browser.close();await vite.close()}
+}finally{await rest();await browser.close();await vite.close()}
