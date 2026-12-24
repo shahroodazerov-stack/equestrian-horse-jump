@@ -19,6 +19,7 @@ import {strap,measured,type Grip} from './horse/rein-strap'
 import {hide} from './hide'
 import {breathing} from './coat'
 import {eyes} from './eyes'
+import {gazing} from './horse/gaze'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
@@ -30,6 +31,7 @@ import {supple} from './horse/rig-bend'
 import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
 import {marksFor} from './horse/marks'
+import {careOf} from './horse/care'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
@@ -121,8 +123,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),turnout=(look?undefined:coatFor(field))??own.horse
  const kit=entry?{...own.rider,team:entry.team}:own.rider,who=entry?.rider??own.who
  // Its own body. Everything that lies on it goes through the same bend.
- const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=fit_.bit,marks=marksFor(build_,mount)
- const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks)
+ const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=fit_.bit,marks=marksFor(build_,mount),care=careOf(build_)
+ const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit,marks,care)
  // The coat grows from October on: winter 1 is as long as it gets on a horse that lives in.
  film.long.value=1+.9*(look?.winter??0)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
@@ -135,7 +137,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const tack=saddlery(horse,{turnout,leather,team:kit.team,number:kit.number,mode,low})
  root.add(tack)
  const ears=[new T.Euler(),new T.Euler()]
- const sight=eyes(head,horse.skeleton,fit_,low)
+ const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)
  const feet=[0,1,2,3].map(()=>group(root))
  // Nobody plaits for the cross-country. A hogged mane has nothing to plait.
  const plaited=turnout.mane!=='hogged'&&(dress||mode!==2&&turnout.mane==='plaited')
@@ -145,7 +147,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  // The short hair was made from the skin as it is now.
  for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o.geometry,build_,true)}})
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
- const tail=plume(dock,low,mount,turnout);ownTail(dock,marks,turnout.coat)
+ const tail=plume(dock,low,mount,turnout,build_,care);ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
  const neck_=besideNeck(horse.geometry)
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber',neck_)))
@@ -164,7 +166,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   way.follow?.(s,revision,clock)
   const t=clock,phase=s[7]*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
-  coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way)
+  coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   const kind=field?.g[s[46]]?.k
   // In a fast combination the next launch can arrive before the
@@ -580,7 +582,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway,touch)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail),stride)
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81),stride)
   sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
@@ -588,7 +590,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
 }
 function ease(x:number){return x*x*(3-2*x)}
 // How he carries his tail by habit, under what he feels.
-function carriedTail(mood:Readonly<Mood>,own:number){return own?{swish:mood.swish,flag:Math.max(mood.flag,own*(1-mood.clamp)),clamp:Math.max(mood.clamp,-own*(1-mood.flag))}:mood}
+// In a turn it weighs a third more and hangs outwards by as much as he leans in, 19 degrees at a
+// tight one. A tail that is carried high all the same stood out sideways like a flag in the wind, with its
+// ends above the dock (99 degrees out, 23 now): there the weight takes it down, and the bend of the back does not throw it.
+function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number){
+ const heavy=bend?ease(clip(Math.abs(pull)/.28)):0;if(!own&&!heavy)return mood
+ return {swish:mood.swish+.55*heavy*bend,flag:(1-.75*heavy)*(own?Math.max(mood.flag,own*(1-mood.clamp)):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
+}
 // The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
 function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){
  const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(share*roll,share*yaw,share*tilt)),o=V(-.02,1.46,0)

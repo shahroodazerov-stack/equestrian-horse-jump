@@ -24,9 +24,11 @@ export async function tracer(run:Run,{lay,version=run.rec.version}:{lay?:(s:Floa
  const pitch=(a:Matrix4)=>Math.atan2(a.elements[1],a.elements[0])*deg
  let last:Quaternion[]|undefined,at=-9
  const foot=joints.map(b=>b.name.endsWith('Foot'))
+ // The neck goes by the hands of the rider (neckAfter in aids.ts). Reins that somebody has written into the state count only where the game holds them.
+ const steps=lay?run.rec.steps.map(q=>({...q,input:q.input.map((x,i)=>i===6&&Math.floor(x/6)%2===0?x+6:x)})):run.rec.steps
  return (tick:number)=>{
   run.seek(tick);const s=lay?new Float32Array(192):run.s,shoes=run.shoesAt();if(lay){s.set(run.s);lay(s)}
-  follow(actor.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps,start:run.rec.start},s)
+  follow(actor.way,{events:run.rec.events,c:run.course,version,steps,start:run.rec.start},s,s[0]/120,run.leanAt())
   actor.pose(s,tick/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,shoes)
   actor.root.updateMatrixWorld(true)
   const high=(n:'withers'|'croup'|'poll')=>pointAt(actor.horse.skeleton,n,v).y*100-s[33]*100,spine=bone('Spine').matrix
