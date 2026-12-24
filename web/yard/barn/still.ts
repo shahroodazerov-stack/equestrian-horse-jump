@@ -12,7 +12,8 @@ const ready=new Map<string,HTMLImageElement>()
 const tall=()=>innerWidth<innerHeight*.95
 const light=(h:Hour,week:number)=>{const left=sets(((week%52)+52)%52)-h.at;return left<.25?'lamp':left<2.6?'evening':'day'}
 export const stillOf=(h:Hour,week:number)=>`./stable/still-${light(h,week)}${tall()?'-tall':''}.webp`
-// The field has one for each light. High noon in fair weather borrows that of the day.
+// The field has one for each light. They have still to be taken, see
+// tools/assets/yard/field-stills.py: until then nobody may ask for them. High noon in fair weather borrows that of the day.
 export const fieldStillOf=(h:Hour,week:number,seed=0)=>`./stable/field-${kindOf(h,week,seed).replace('fair','day').replace('dusk','evening')}${tall()?'-tall':''}.webp`
 function picture(src:string){
  let i=ready.get(src);if(!i){i=new Image();i.decoding='sync';i.alt='';i.src=src;ready.set(src,i)}
