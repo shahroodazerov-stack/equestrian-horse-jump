@@ -143,6 +143,10 @@ A horse has a height it is ready for, a height it can reach, freshness and fitne
 
 `setback(career,plan)` gives what happened and the ways on from there, each with its week, its show or its price. The test plays 470 weeks of reckless riders and finds one in every week in which something is wrong.
 
+## The last show of a horse
+
+From seventeen on, after a bad injury, or once a horse has been to twenty shows with you, it may have a last show. Tomek or Hanneke bring it up once, with something that stands in the memory. You pick the show, or the horse goes on. `web/career/last/when.ts` holds the rules, `words.ts` every sentence. After the last class of that show the ring belongs to the two of them for 54 seconds: `shots.ts` finds the places in any ring, `stage.ts` says who does what and when, `play.ts` runs it in the game. Then it stands in the field at home and its name on the stable board. `node tools/career/farewell.mjs` photographs any second in any ring, `tools/career/farewell-game.mjs` does it in the running game, and `tools/career/farewells.ts` measures what it costs.
+
 ## The other riders
 
 `web/rivals.ts` keeps about 310 fictional riders with strength, form, a liking for grass or sand, nerves, speed in the jump-off, age and up to three horses. Every winter some retire and young ones arrive. `round()` rides one of them over the real course of the class, each with dice of their own. Rails fall more often above the height at which a pair is at home, and a few fall at every height. The field is measured against the stride of the horse it meets, so no build is a handicap.
@@ -227,6 +231,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `content/classes.ts` | heights and variants of the real courses, six bars |
 | `web/contest.ts` | classes of a show, fields, standings, prizes, points |
 | `web/rivals.ts` | the world list and the rounds of its riders |
+| `web/career/last/*` | the last show of a horse: when, the words, the farewell in the ring, the stable board |
 | `web/career/riding.ts` | which riding a class is ridden on, and how tired a horse starts |
 | `content/sunday.ts`, `content/sundays.json` | the course of the Small Grand Prix |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |

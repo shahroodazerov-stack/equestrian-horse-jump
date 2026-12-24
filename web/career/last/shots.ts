@@ -55,7 +55,7 @@ export function setOf(c:Course,side:Side):Set{
  const on=(w:Way,d:number,up=1.5):At=>{const p=beside(w.from,w.yaw,d,0);return [p[0],up,-p[1]]}
  const out:Way={from:[entryOf(c),-52.5],yaw:PI},horse=[-1.2,.3,1.4].map(a=>eyeAt(slot,a,0,1.5))
  const alone=best(c,list(slot,[17,20,14,23,12,26],[-6,6,-9,9,-3,3,-12,12,-16,16],[1.8,2.4,3.2,4.4,6],(a,l,u)=>.10*abs(a-17)+.05*abs(abs(l)-6)+.35*(u-1.8)),horse,.6,[-3.2,-1.6,0,1.6,3.2].flatMap(k=>[eyeAt(slot,.2,k,.4),eyeAt(slot,.2,k,1.6)]))
- const face=best(c,list(slot,[1.15,1.6,.8,2.1],[3.6,3.2,4.1,2.8,2.3],[1.58,1.8,2.05],(a,l)=>abs(a-1.15)+abs(l-3.6)),[eyeAt(slot,1.5,.3,1.6)],.05)
+ const face=best(c,list(slot,[3.7,3.3,4.1,2.9],[-1.9,-1.5,-2.3,-2.7,-1.1],[1.55,1.75,2.05],(a,l)=>abs(a-3.7)+abs(l+1.9)),[eyeAt(slot,1.5,.2,1.6)],.05)
  const saddle=best(c,list(slot,[3.6,4.6,2.6,5.6,1.6,6.6],[6.2,5.4,7,4.8,8,4.2],[1.6,1.95,2.5,3.2],(a,l,u)=>.3*abs(a-3.6)+.3*abs(l-6.2)+(u-1.6)),[...horse,eyeAt(slot,0,1,1.3)],.15)
  const rug=best(c,list(slot,[-1.9,-1.2,-2.7,-.4,.5,1.4],[5.4,4.8,6.2,4.2,7.2],[1.6,1.9,2.4],(a,l,u)=>.4*abs(a+1.9)+.3*abs(l-5.4)+(u-1.6)),horse,.15)
  // The lens there has to see all of it. If it cannot, they walk somewhere else.
@@ -75,7 +75,7 @@ export function lens(q:Set,name:Name,t:number,horse:At,yaw:number,aspect:number)
  // A slow step towards what one looks at, or away from it.
  const step=(at:At,to:At,k:number):At=>[mix(at[0],to[0],k),mix(at[1],to[1],k*.4),mix(at[2],to[2],k)]
  if(name==='alone'){const to=eyeAt(slot,.2,0,1.95);return view(step(at,to,.10*u),to,mix(2.7,2.3,u),slim?2.2:4,.008)}
- if(name==='face'){const to=eyeAt(slot,1.52,.05,1.53);return view(step(at,to,.06*u),to,.52,slim?.55:.9,.030)}
+ if(name==='face'){const to=eyeAt(slot,1.42,.16,1.50);return view(step(at,to,.06*u),to,.50,slim?.55:.88,.030)}
  if(name==='saddle'){const to=eyeAt(slot,.35,.35,1.22);return view(step(at,to,.05*u),to,1.42,slim?1.7:2.5,.016)}
  if(name==='rug'){const to=eyeAt(slot,mix(-.05,-.30,u),.2,1.36);return view(step(at,to,.10*u),to,mix(1.22,1.05,u),slim?1.5:1.9,.018)}
  if(name==='walk'){const to=eyeAt(here,.0,.1,1.62);return view(at,to,2.05,slim?2.3:3.6,.014)}

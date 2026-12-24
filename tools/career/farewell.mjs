@@ -1,5 +1,5 @@
 // Pictures of the farewell of a horse, as the game plays it, without a career behind it.
-//   node tools/career/farewell.mjs OUT "SITE:SECOND,SECOND…[:m=N][:k=N][:low][:evening][:name=X][:colour=N][:see=X+Y/X+Y, what is there in the picture]" …
+//   node tools/career/farewell.mjs OUT "SITE:SECOND,SECOND…[:m=N][:k=N][:low][:q=balanced][:evening][:name=X][:colour=N][:see=X+Y/X+Y, what is there in the picture]" …
 // SITE as in tools/shoot/shoot.mjs. W and H set the size, and SHEET=n puts the pictures of
 // all views on one sheet with n in a row.
 import {mkdirSync,realpathSync,writeFileSync} from 'node:fs'
@@ -23,7 +23,7 @@ try{
  const shots=[]
  for(const v of views){
   const [site,when,...more]=v.split(':'),o=Object.fromEntries(more.map(q=>q.split('='))),t0=Date.now()
-  const ask={site:+site,seconds:when.split(',').map(Number),mount:+(o.m??0),k:+(o.k??2),low:'low' in o,evening:'evening' in o,name:o.name,colour:+(o.colour??0),see:o.see&&o.see.split('/').map(q=>q.split('+').map(Number))}
+  const ask={site:+site,seconds:when.split(',').map(Number),mount:+(o.m??0),k:+(o.k??2),low:'low' in o,...(o.q?{how:o.q}:{}),evening:'evening' in o,name:o.name,colour:+(o.colour??0),see:o.see&&o.see.split('/').map(q=>q.split('+').map(Number))}
   try{const got=await p.evaluate(a=>window.farewell(a),ask);console.log(JSON.stringify({side:got.side,rooms:got.rooms,seconds:got.seconds}));for(const [i,d] of got.out.entries()){const name=`${site}-${String(ask.seconds[i]).padStart(4,'0')}`;shots.push(d);writeFileSync(`${out}/${name}.jpg`,Buffer.from(d,'base64'));console.log(name,((Date.now()-t0)/1000).toFixed(1)+' s')}}
   catch(e){console.log('FAILED',v,String(e).slice(0,600))}
  }

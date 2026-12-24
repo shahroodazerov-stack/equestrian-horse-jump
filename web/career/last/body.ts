@@ -75,7 +75,9 @@ export function afoot(b:Frame,d:Doing):Body{
   const o=out[j],shoulder=on(V(b.shoulder.x,b.shoulder.y+.004*breath,b.shoulder.z*o)),goal=d.hands?.[j]
   // Without anything to do an arm swings against the leg on its side.
   const a=-.34*going*cos(wave+(j?PI:0))+.05,free=V(arm*.955*sin(a)+.05,-arm*.955*cos(a),o*(.055+elbows*.3)).applyQuaternion(world).add(shoulder)
-  const wrist=goal?goal.clone():free,pole=V(-1,-.35,o*(.30+elbows)).applyQuaternion(ribs)
+  const wrist=goal?goal.clone():free,
+   // The elbow hangs. Only a hand that is low sends it behind the back.
+   high=clip((wrist.y-shoulder.y+.45)/.35),pole=V(mix(-1,-.20,high),mix(-.35,-1,high),o*(.30+elbows)).applyQuaternion(ribs)
   const elbow=joint(shoulder,wrist,b.upper,b.fore,pole),fore=V().subVectors(wrist,elbow).normalize(),z=V().crossVectors(V().subVectors(elbow,shoulder),fore)
   if(z.lengthSq()<1e-6)z.copy(Z).applyQuaternion(ribs)
   z.addScaledVector(fore,-z.dot(fore)).normalize()

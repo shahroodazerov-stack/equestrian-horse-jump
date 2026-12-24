@@ -17,7 +17,8 @@ export function cloth(horse:T.SkinnedMesh,w:Words,turn=0){
   fit(w.place,770,92,1400,4,'500 #px "Archivo Variable",Arial,sans-serif');fit(w.years,868,66,1400,4,'500 #px "Archivo Variable",Arial,sans-serif')
  });if(!made)return
  // The other side of it is plain wool, and that is what one sees where it lies folded.
- const m=made.root.material as T.MeshPhysicalMaterial;m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.46,.42,.34);')};m.customProgramCacheKey=()=>'last-rug'
+ // The triangles look inwards, see rug.ts.
+ const m=made.root.material as T.MeshPhysicalMaterial;m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(gl_FrontFacing)diffuseColor.rgb=vec3(.30,.27,.21);')};m.customProgramCacheKey=()=>'last-rug'
  const {root,columns,rows}=made,g=root.geometry,p=g.getAttribute('position') as T.BufferAttribute,full=(p.array as Float32Array).slice(),back=full.slice(),index=g.index!,half=index.count/2
  // Column by column on both sides at once, so that a part of the list is a part of the rug.
  const list=new (index.array.constructor as Uint32ArrayConstructor)(index.count),per=rows*6;for(let c=0;c<columns;c++)for(let k=0;k<per;k++){list[2*c*per+k]=index.getX(c*per+k);list[(2*c+1)*per+k]=index.getX(half+c*per+k)}
