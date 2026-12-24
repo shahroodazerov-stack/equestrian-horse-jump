@@ -108,13 +108,19 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
  const stained=(s:Sheet,t:C,f:()=>void)=>{const o=s.tint;s.tint=t;f();s.tint=o}
  // A smooth corner each. The material shows both sides, so a triangle has to run the way its light does.
  function tri(p:readonly P[],n:readonly P[],m:readonly (readonly [number,number])[],l_:number,c:readonly C[]){
-  const [a,b,d]=p,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],f=(u[1]*v[2]-u[2]*v[1])*n[0][0]+(u[2]*v[0]-u[0]*v[2])*n[0][1]+(u[0]*v[1]-u[1]*v[0])*n[0][2]
-  for(const i of f<0?[0,2,1]:[0,1,2]){k.p.push(...p[i]);k.n.push(...n[i]);k.m.push(m[i][0],m[i][1],l_);k.c.push(...c[i])}
+  const [a,b,d]=p,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],w=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],q=hypot(...w)
+  if(q<1e-9)return // a corner of the patch where three points are two
+  // A corner that found no direction among its neighbours takes that of one that did, or of the triangle.
+  const known=n.find(o=>hypot(...o)>.5)??w.map(o=>o/q),N=n.map(o=>hypot(...o)>.5?o:known),f=w[0]*N[0][0]+w[1]*N[0][1]+w[2]*N[0][2]
+  for(const i of f<0?[0,2,1]:[0,1,2]){k.p.push(...p[i]);k.n.push(...N[i]);k.m.push(m[i][0],m[i][1],l_);k.c.push(...c[i])}
  }
  // A patch of a surface with its own light: at(i,j) gives the place, light comes from its neighbours.
  function patch(nu:number,nv:number,where:(u:number,v:number)=>P,l_:number,t:C|((u:number,v:number)=>C),su:number,sv:number,out:P=[0,0,1]){
   const p:P[][]=[],n:P[][]=[];for(let j=0;j<=nv;j++)p.push(Array.from({length:nu+1},(_,i)=>where(i/nu,j/nv)))
   for(let j=0;j<=nv;j++){n.push([]);for(let i=0;i<=nu;i++){const a=p[j][Math.min(nu,i+1)],b=p[j][Math.max(0,i-1)],c=p[Math.min(nv,j+1)][i],d=p[Math.max(0,j-1)][i],x=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],y=[c[0]-d[0],c[1]-d[1],c[2]-d[2]],m=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],s=(hypot(...m)||1)*(m[0]*out[0]+m[1]*out[1]+m[2]*out[2]<0?-1:1);n[j].push([m[0]/s,m[1]/s,m[2]/s])}}
+  // Where all points of a row are one, as on the top of an apple, the light is the mean of the row beside it. Without a
+  // direction the card divides by nothing, and the black spreads over the whole fence.
+  for(const j of [0,nv]){const o=n[j===0?1:nv-1],m=[0,1,2].map(a=>o.reduce((q,b)=>q+b[a],0)),s=hypot(...m)||1;n[j].forEach((q,i)=>{if(hypot(...q)<.5)n[j][i]=[m[0]/s,m[1]/s,m[2]/s]})}
   const f=typeof t==='function'?t:undefined
   for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const c=f?f((i+.5)/nu,(j+.5)/nv):t as C;for(const q of [[[j,i],[j,i+1],[j+1,i+1]],[[j,i],[j+1,i+1],[j+1,i]]])tri(q.map(([a,b])=>p[a][b]),q.map(([a,b])=>n[a][b]),q.map(([a,b])=>[b/nu*su,a/nv*sv] as const),l_,[c,c,c])}
  }
