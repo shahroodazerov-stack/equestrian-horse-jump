@@ -13,7 +13,7 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  rough:number,                                                             // the bumps of open country at a gallop
  wide:number,fall:number,sink:number,lag:number,gather:number,over:number}  // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air
 export const life:Record<'follow'|'saddle',Life>={
- follow:{up:.05,push:.075,sway:.022,dip:.0085,roll:.0045,land:.36,nod:.034,run:.16,rough:.05,wide:8,fall:.25,sink:.16,lag:.32,gather:.3,over:.16},
+ follow:{up:.05,push:.075,sway:.022,dip:.0085,roll:.0045,land:.36,nod:.026,run:.16,rough:.05,wide:8,fall:.25,sink:.16,lag:.32,gather:.3,over:.16},
  saddle:{up:.02,push:.03,sway:.012,dip:.0045,roll:.005,land:.2,nod:.03,run:0,rough:.028,wide:6,fall:0,sink:0,lag:0,gather:0,over:0}
 }
 const {sin,cos,exp,PI}=Math
@@ -47,7 +47,7 @@ export function ridingLens(){
    sway=ease(sway,k*(run*lead*sin(a-.9)+trot*.3*sin(a)+walk*sin(a)),soft,far)
    dip=ease(dip,k*(run*-cos(a-4.2)+trot*.2*cos(2*a)),soft,far)
    // It sinks into the landing. Without the last factor it would drop within one picture.
-   const land=touchdown<1.1?1.12*exp(-touchdown*5.2)*sin(touchdown*8.6)*(1-exp(-touchdown*touchdown*180))*clip(v/5)*clip(.45+top):0
+   const land=touchdown<1.1?1.3*exp(-touchdown*5.2)*sin(touchdown*8.6)*(1-exp(-touchdown*touchdown*70))*clip(v/5)*clip(.45+top):0
    const rough=open?bumps(s[1],s[2])*clip((v-5)/5)*ground:0
    // How far he runs ahead of it when he lengthens and comes back to it when he collects.
    drift=ease(drift,of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),rate(5),far)
