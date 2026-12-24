@@ -90,7 +90,7 @@ export async function open(canvas:HTMLCanvasElement){
  }
  // The moment that the film stands at, drawn once more. For edges.mjs.
  const same=(dt:number)=>going!.frame(dt)
- Object.assign(window,{film,reel,more,same,view,T,runs})
+ Object.assign(window,{film,reel,more,same,going:()=>going,view,T,runs})
 }
 // Pixels a second that the ground moves in the middle of the picture, 720 lines high.
 // At the lower edge, beside the horse, and ten strides ahead.
