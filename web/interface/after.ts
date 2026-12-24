@@ -55,12 +55,12 @@ export function five(at:Standing){
  const out=!me.place&&!at.waiting,{shown,mine}=out?{shown:[...all.filter(r=>!r.you).slice(0,4),me],mine:Math.min(4,all.length-1)}:boardOf(all),lead=all.find(r=>r.place===1)
  const mark=(r:Row)=>r.clock||(r.time===undefined?'':app.course.mode===2?timeOf(app.course,r.time):seconds(r.time))
  const gap=(r:Row)=>!lead||r===lead||at.points||at.waiting||r.faults!==lead.faults||!!r.off!==!!lead.off||r.time===undefined||lead.time===undefined?'':'+'+(r.time-lead.time).toFixed(2)
- const n=shown.length,last=shown.at(-1)!.place,no=(k:number)=>at.waiting||!k?'':String(k)
+ const n=shown.length,last=shown.at(-1)!.place,left=shown.map((r,i)=>i&&r.place&&shown[i-1].place&&r.place>shown[i-1].place+1?1:0).map((_,i,all)=>all.slice(0,i+1).reduce<number>((a,b)=>a+b,0)),no=(k:number)=>at.waiting||!k?'':String(k)
  const line=(r:Row,i:number)=>{
   const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
-  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}<small>${r.horse}</small></b><span class="n">${r.faults??(r.toGo?'':tr`EL`)}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
+  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you?`<small>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo?'':tr`EL`)}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
  }
- return `<ol class="five" style="--n:${n}">${shown.map(line).join('')}</ol>`
+ return `<ol class="five" style="--n:${n};--left:${left.at(-1)}">${shown.map(line).join('')}</ol>`
 }
 // A lesson stands in the row of the lessons: what is done, and what comes next.
 function ladder(n:number,clear:boolean){
