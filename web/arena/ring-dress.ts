@@ -4,6 +4,7 @@
 import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {dyes} from '../flora'
+import {frameGate} from './gate-frame'
 import {Craft} from './fences-craft'
 import {identity} from './identity'
 import {call,crewOf,finalDay,lenses,prizes} from './ring-life'
@@ -74,4 +75,5 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  }}
  // For Riding, for the tests and for whoever wants to know what stands where.
  sc.userData.ringThings={things:out,groups:stood.filter(o=>o.kind!==undefined).length,tris:used()}
+ frameGate(sc,c,low)
 }

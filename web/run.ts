@@ -5,7 +5,7 @@ import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
 import {unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
-import {Core,coreVersion} from './ride/core'
+import {Core,coreVersion,type Things} from './ride/core'
 import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
@@ -17,13 +17,23 @@ import {eventKey,reduceSheet} from './judging'
 // Without a version it is the rated riding, which stills and studies use.
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
-export type Day={version?:number,mount?:Mount,ground?:Ground}
+export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things}
 export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
 // practice: `from` says so, and it counts for no record.
-export function again(wasm:WebAssembly.Module,ride:Ride,tick:number){
- const {c,horse,help,version,mount,ground}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground})
+export function again(wasm:WebAssembly.Module,ride:Ride,tick:number,ring?:Things){
+ // The ride kept only the things that he minded. All the others are put back,
+ // unless the ring is dressed in another way now and it would have gone otherwise.
+ if(ring?.length){
+  const own=ride.things??[],all=[...own,...ring.filter(t=>!own.some(o=>o.every((n,i)=>n===t[i])))]
+  const full=upTo(wasm,ride,tick,all),plain=upTo(wasm,ride,tick,own)
+  return full.s.every((n,i)=>Object.is(n,plain.s[i]))?full:plain
+ }
+ return upTo(wasm,ride,tick,ride.things)
+}
+function upTo(wasm:WebAssembly.Module,ride:Ride,tick:number,things?:Things){
+ const {c,horse,help,version,mount,ground}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground,things})
  let k=0,input=empty()
  run.follow=false
  if(ride.wide)run.rec.wide=true
@@ -39,8 +49,8 @@ export class Run{
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
-  const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff}
-  this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start})
+  const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
+  this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judging)
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
   this.follow=(this.version<22?help===0:unpackAssists(help).eye===2)&&!this.judge
@@ -230,6 +240,7 @@ export class Run{
  finish(status=0){
   const r=this.rec
   if(this.replaying||r.result.status)return r
+  const minded=this.sim instanceof Core?this.sim.minded:[];if(minded.length)r.things=minded
   r.ticks=this.s[0];r.marks=this.judge?.marks||[]
   if(status||this.judge?.done){
    const end:RideEvent={type:status===6?17:status===7?18:19,index:-1,limb:-1,plane:-1,u:this.s[1],v:this.s[2],tick:r.ticks,value:this.score,elapsed:this.s[26],status:status||1}

@@ -322,15 +322,15 @@ try{
    if(n<7){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   // After the first course the strength of the others is offered, once, with
-  // what was seen, and one press takes it to the shows.
+  // what was seen, and one press takes it to the first class.
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*nothing else/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/of 21/)
-  await p.keyboard.press('Escape');await act(p,'level-take');assert.ok(await p.locator('[data-act=enterGP]').count(),'The lessons end at the shows')
+  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Chelsea Trophy/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),3,'Three lines, not more')
-  assert.match(await p.locator('[data-act=ride]').innerText(),/A first course/)
+  assert.equal(await p.locator('.home nav button').count(),4,'The season, the ride, the class of the day and everything else, not more')
+  assert.match(await p.locator('[data-act=first-class]').innerText(),/first class, in London/)
   console.log('Lesson: eight clear rounds on the marks')
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'start')

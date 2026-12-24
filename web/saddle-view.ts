@@ -18,7 +18,9 @@ export function saddleView(eye:Vector3,h:number,turn:number,gaze:number,comfort:
 export function headless(rider:Object3D,on:boolean){
  rider.userData.headless=on
  rider.traverse(o=>{
+  // The clothes are one mesh and know which of them are worn on the head.
+  if(o.userData.bare)o.userData.bare.value=on?1:0
   const m=(o as Mesh).material as Material|undefined
-  if(m&&/^Rider (skin|eye|strand|locks|hair|shell|hard|linen|collar)$/.test(o.name))m.colorWrite=m.depthWrite=!on
+  if(m&&/^Rider (skin|eye|strand|locks|hair)$/.test(o.name))m.colorWrite=m.depthWrite=!on
  })
 }

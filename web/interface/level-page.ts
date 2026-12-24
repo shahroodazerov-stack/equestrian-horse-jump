@@ -14,6 +14,7 @@ import {par} from '../show'
 import {btn,panel,ui} from '../ui'
 import type {Ride} from '../vault'
 import type {Account} from './account'
+import {firstOffer} from './first-class-page'
 import {aidsOf,presetAids,presetNames,presetOf,setAids} from './aids'
 import {because,least,marks,most,placeAt,propose,real,seen,step,whole,word,type Proposal} from './level'
 import './level.css'
@@ -33,12 +34,12 @@ export function levelOffer(a:Account,ride:Ride,lesson:number):{said?:string,text
  const q=seen(a,ride,c.g.filter(g=>g.k).length,c.len,par(c,app.horse)),on=lesson>=0&&a.clear;ready=propose(q)
  const help=presetOf(aidsOf(app.cfg))===ready.aids?'':tr`Help: ${helps()[presetNames.indexOf(ready.aids)]}.`+' '
  const text=`<div class="levelled"><strong>${ready.level}</strong><div>${tr`Other riders: ${word(ready.level)}`}${scale(ready.level)}<small>${on?'':because(q,false)+' '}${help}${tr`The number changes the other riders and nothing else.`}</small><p>${on?'':btn('level-take',tr`Take it`,'link')}${btn('level',tr`Choose another`,'link')}</p></div></div>`
- return on?{said:because(q),text,act:'level-take',button:tr`Ride against them`}:{text}
+ return on?{said:because(q),text,act:'level-take',button:firstOffer()?tr`Ride your first class`:tr`Ride against them`}:{text}
 }
 on('level-take',()=>{
  if(ready){kept().level=ready.level;setAids(app.cfg,presetAids[ready.aids]);settings()}
- // From a clear course on to the shows, from any other one back to its sheet.
- if(document.querySelector('.primary[data-act=level-take]'))action('circuit');else results()
+ // From a clear course on to the first class, from any other one back to its sheet.
+ if(document.querySelector('.primary[data-act=level-take]'))action(firstOffer()?'first-class':'circuit');else results()
 })
 let from='train'
 const effect=(n:number)=>{

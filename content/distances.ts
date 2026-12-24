@@ -7,6 +7,7 @@
 // the distance can be ridden. What is left over is the question, and it is the
 // smaller the shorter the line is, because there are fewer strides to change.
 // Measured with tools/riding/unfair.ts on version 23.
+import type {Course,Gate} from './courses'
 const whole=[7.6,10.95,14.55,17.95,21.5,25.1,28.6]
 const give=[.2,.3,.45,.7,.9,1.2,1.5]
 const step=.1,most=22 // tenths of a metre that one fence may move
@@ -52,4 +53,26 @@ export function rideable(row:readonly number[],deep:readonly number[],inside:rea
  let i=cost.indexOf(Math.min(...cost));if(cost[i]===Infinity)return [...row]
  const out=[i];for(const back of from.reverse())out.unshift(i=back[i])
  return out.map((i,k)=>Math.round(at(k,i)*100)/100)
+}
+
+// The same for a course that is there already: its fences in rows, each row on one
+// straight piece of the way.
+export function respaced<C extends Course>(c:C):C{
+ const g=[...c.g],way=c.route
+ const on=(q:Gate,[x,y]:readonly [number,number])=>{const a=x-q.p[0],b=y-q.p[1];return {along:a*q.d[0]+b*q.d[1],beside:Math.abs(a*q.d[1]-b*q.d[0])}}
+ for(let i=1;i<g.length-1;){
+  const first=g[i];let end=i+1
+  while(end<g.length-1&&g[end].d[0]*first.d[0]+g[end].d[1]*first.d[1]>.9995&&on(first,g[end].p).beside<.12&&on(first,g[end].p).along>0&&!g[end].alt)end++
+  if(first.alt){i=end;continue}
+  // Where the straight piece begins and ends, as metres from its first fence.
+  let j=0,best=Infinity;way.forEach((p,k)=>{const d=Math.hypot(p[0]-first.p[0],p[1]-first.p[1]);if(d<best){best=d;j=k}})
+  let a=j,b=j;while(a>0&&on(first,way[a-1]).beside<.12)a--
+  while(b<way.length-1&&on(first,way[b+1]).beside<.12)b++
+  const from=on(first,way[a]).along,to=on(first,way[b]).along,row=g.slice(i,end).map(q=>on(first,q.p).along-from)
+  const at=(x:number):[number,number]=>[first.p[0]+(x+from)*first.d[0],first.p[1]+(x+from)*first.d[1]]
+  const placed=rideable(row,g.slice(i,end).map(q=>q.l),g.slice(i,end).map(q=>q.part>1),x=>x+from<to-5&&once(way,at(x)))
+  placed.forEach((x,k)=>{if(Math.abs(x-row[k])>1e-9)g[i+k]={...g[i+k],p:at(x)}})
+  i=end
+ }
+ return {...c,g}
 }

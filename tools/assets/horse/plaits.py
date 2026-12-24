@@ -1,11 +1,13 @@
 """python3 plaits.py WORK OUT
 Show plaits, their thread, the hairs that escape from them, and the feelers.
 
-The mane is parted into seventeen bunches. Each is drawn tight over the
-crest to its right side, plaited, folded under itself and sewn, so that a
-knot no wider than three fingers sits on the edge of the neck. Between two
-knots lies a taut fan of hair, not a stalk. No two are alike. WORK may be
-empty: the body is read from public/horse/body.glb."""
+The mane is parted into nineteen bunches. Each is drawn tight over the
+crest to its right side, plaited flat for a finger's breadth, turned up on
+itself and sewn, so that a knot longer than it is wide lies against the edge
+of the neck and shows its weave. Rolled up like a snail and woven four times
+as fine it looked like a string of beads. Between two knots lies a taut fan
+of hair, not a stalk. No two are alike. WORK may be empty: the body is read
+from public/horse/body.glb."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fitting import *
@@ -28,56 +30,71 @@ def fan(loop,out,top,ring_,bulge,w,mat='plaits',nv=9):
         pos[i]+=out[i]*(.00055*lump[i]*np.sin(np.pi*k)**.6)[:,None]
     q=pos.reshape(-1,3);g=grid(nu,nv);c=q.mean(0)
     f=np.cross(q[g[:,1]]-q[g[:,0]],q[g[:,2]]-q[g[:,0]]);g=g if ((f*(q[g[:,0]]-c)).sum(1)).sum()>0 else g[:,::-1]
-    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(loop,axis=0),axis=1))];uv=np.stack([np.repeat(s/.070,nv),np.tile(.10+.30*k,nu)],1);surface(mat,q,g,uv,np.repeat(.45+.13*lump,nv).clip(.1,.9),w,np.tile(np.interp(k,[0,.25,1],[.55,1,.85]),nu),np.tile(.12+.25*k,nu))
-def braid(path,nrm,r,mat,w,tone,turns,sides=8):
-    """Three strands woven along the path, each flattened where it dives under."""
-    path=np.asarray(path);n=len(path);t=unit(np.gradient(path,axis=0));nn=unit(nrm-t*(nrm*t).sum(1)[:,None]);b=np.cross(t,nn);s=np.linspace(0,1,n);r=np.broadcast_to(r,(n,))
+    s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(loop,axis=0),axis=1))];uv=np.stack([np.repeat(s/.032,nv),np.tile(.10+.30*k,nu)],1);surface(mat,q,g,uv,np.repeat(.45+.13*lump,nv).clip(.1,.9),w,np.tile(np.interp(k,[0,.25,1],[.55,1,.85]),nu),np.tile(.12+.25*k,nu))
+def braid(path,nrm,r,mat,w,tone,turns,sides=12):
+    """Three strands woven flat along the path, each flattened where it dives under."""
+    path=np.asarray(path);n=len(path);t=unit(np.gradient(path,axis=0));nn=unit(nrm-t*(nrm*t).sum(1)[:,None]);b=np.cross(t,nn);s=np.linspace(0,1,n);r=np.broadcast_to(r,(n,));th=np.linspace(0,2*np.pi,sides+1);first=2*np.pi*rng.random()
     for k in range(3):
-        a=2*np.pi*(turns*s+k/3);x=path+b*(np.sin(a)*r*.96)[:,None]+nn*(np.sin(2*a)*r*.55)[:,None];tube(x,r*.80,mat,False,sides,w,smooth_=False,shade=1.)
-        q=parts[mat][-1];q['c'][:,0]=tone+.11*(k-1)+.05*rng.normal();q['c'][:,1]=.35;q['c'][:,3]=0;q['uv']=np.stack([np.tile(np.linspace(0,1,sides+1)*.42+.3*k,n),np.repeat(s*1.6,sides+1)],1)
+        a=first+2*np.pi*(turns*s+k/3);x=path+b*(np.sin(a)*r*1.02)[:,None]+nn*(np.sin(2*a)*r*.46)[:,None];v=unit(np.gradient(x,axis=0));o=unit(nn-v*(nn*v).sum(1)[:,None]);q=np.cross(v,o)
+        # A strand is a flat bundle, fullest where it lies on top.
+        wide=r*.86*(1+.07*np.cos(2*a)+.05*rng.normal());high=r*(.66+.08*np.sin(2*a));pos=x[:,None]+q[:,None]*(wide[:,None]*np.cos(th))[...,None]+o[:,None]*(high[:,None]*np.sin(th))[...,None]
+        m=unit(q[:,None]*(np.cos(th)/wide[:,None])[...,None]+o[:,None]*(np.sin(th)/high[:,None])[...,None]);f=grid(n,sides+1);p=pos.reshape(-1,3);fn=np.cross(p[f[:,1]]-p[f[:,0]],p[f[:,2]]-p[f[:,0]]);f=f if (fn*m.reshape(-1,3)[f[:,0]]).sum()>0 else f[:,::-1]
+        L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(x,axis=0),axis=1))];uv=np.stack([np.tile(th/(2*np.pi)*.60+.31*k+rng.random(),n),np.repeat(.15+L*4.5,sides+1)],1);N_=len(p)
+        add(mat,p,f,uv,np.stack([np.full(N_,np.clip(tone+.10*(k-1)+.05*rng.normal(),.05,.95)),np.full(N_,.35),np.ones(N_),np.zeros(N_)],1),np.repeat(w[None],N_,0),n=m.reshape(-1,3))
 def hair(root,d,L,r0,mat,w,droop=.25,bend=0.,rings=6):
     """One hair that tapers to nothing. Its last channel holds the true width in units of 0.6 mm."""
     d=unit(np.asarray(d,float));side=unit(np.cross(d,[.3,1.,.2]));k=np.linspace(0,1,rings);ln=root+d*(k*L)[:,None]+np.array([0,-1,0])*(k**2*L*droop)[:,None]+side*(np.sin(k*2.4)*bend*L)[:,None];rr=r0*np.interp(k,[0,.15,1],[.9,1,.10]);tube(ln,rr,mat,False,3,w,smooth_=False,shade=1.);q=parts[mat][-1];q['c'][:,0]=rng.random();q['c'][:,1]=np.repeat(k,4);q['c'][:,3]=np.repeat(rr/.0006,4)
-def knot(neck,c,axis,down,right,size,w,mat='plaits',turns=1.45):
-    """The plait folded under itself: a tight, slightly crooked coil round axis, sewn through the middle."""
-    n=44;a=np.linspace(0,2*np.pi*turns,n);R0=np.interp(a,[0,1.6,a[-1]],[.0100,.0094,.0036])*size;e1=unit(right-axis*(right@axis));e2=np.cross(axis,e1);e2=e2*np.sign(e2@-down);ph=1.9-a
-    wob=1+.10*np.sin(2*a+rng.random()*6.3);path=c+e1*(np.cos(ph)*R0*wob)[:,None]+e2*(np.sin(ph)*R0*1.12*wob)[:,None]+axis*(np.linspace(-.0042,.0042,n)*size*rng.choice([-1,1]))[:,None]
-    k=np.linspace(0,1,7)[:,None];path=np.vstack([neck*(1-k[:-1])+path[0]*k[:-1],path]);nr=unit(path-c);m=len(path);r=np.interp(np.linspace(0,1,m),[0,.12,.5,.93,1],[.0050,.0058,.0060,.0046,.0008])*size;braid(path,nr,r,mat,w,.42+.25*rng.random(),3.6*turns*rng.uniform(.92,1.08))
-    return e1,e2
-def wrap(c,axis,r,w,t=.0006,flat=1.):
-    """One turn of the thread. Four sides are enough for what is thinner than a match."""
-    axis=unit(np.asarray(axis,float));a=unit(np.cross([0,1.,0],axis));b=np.cross(axis,a);th=np.linspace(0,2*np.pi,15,endpoint=False)[:,None];tube(np.asarray(c)+r*(a*np.cos(th)*flat+b*np.sin(th)),t,'thread',True,4,w,smooth_=False)
+class Down:
+    """The way down the right side of the neck from one point of the crest: at(d,h,side) is a
+    point d below the edge, h above the skin and side along the crest."""
+    def __init__(s,c,tan,right,up,lean=0.,far=.06):
+        s.tan=unit(tan);p=c.copy();way=unit(right*.8+up*.1);P_,N_=[],[]
+        for _ in range(int(far/.004)+1):
+            q,n_,_=near(p[None]);P_.append(q[0]);N_.append(n_[0]);m=unit(n_[0]-s.tan*(n_[0]@s.tan));way=unit(np.cross(s.tan,m)*np.sign(np.cross(s.tan,m)@way));p=q[0]+way*.004
+        s.P=gaussian_filter1d(np.array(P_),1.2,axis=0,mode='nearest');s.N=unit(gaussian_filter1d(np.array(N_),1.6,axis=0,mode='nearest'));s.D=np.arange(len(P_))*.004;s.lean=lean
+    def at(s,d,h,side=0.):
+        d=np.atleast_1d(d);k=lambda A:np.stack([np.interp(d,s.D,A[:,j]) for j in range(3)],1);return k(s.P)+unit(k(s.N))*np.atleast_1d(h)[:,None]+s.tan*(np.atleast_1d(side)+s.lean*d)[:,None]
+def button(way,line,size,w,tone,turns,ties,half=.0067):
+    """The plait goes down flat, turns up on itself and is tucked in under its own root. line:
+    where its middle runs, millimetres down and off the skin. ties: where thread holds it."""
+    q=spline(np.c_[np.array(line,float)*.001*[1,size],np.zeros(len(line))],60);d,h=q[:,0],q[:,1];path=way.at(d,h);t=unit(np.gradient(path,axis=0));s=np.linspace(0,1,60)
+    out=unit(np.cross(way.tan,t));out*=np.sign((out[0]@(way.at(d[:1],h[:1]+.01)-path[:1])[0]))
+    r=half*size*np.interp(s,[0,.12,.42,.55,.80,.94,1],[.86,.93,.90,1.0,1.10,.86,.5])*(1+.05*np.sin(7*s+rng.random()*6))
+    for x,_ in ties:r=r*(1-.17*np.exp(-((d-x*.001)/.0028)**2)*(h>.6*h.max()))
+    braid(path,out,r,'plaits',w,tone,turns)
+    top=h.max()+half*size*1.02
+    for x,tilt in ties:
+        th=np.linspace(0,2*np.pi,24,endpoint=False);hh=top*.50+top*.455*np.sin(th);x_=x*.001+tilt*np.cos(th)*.006;tube(way.at(x_,hh,np.cos(th)*np.abs(np.cos(th))**-.25*half*size*1.50),.00045,'thread',True,4,w,smooth_=False)
+    return path,out,top
 def bunch(i,s,width,size):
     c=crest(s);tan=unit(crest(s+.008)-crest(s-.008));right=np.array([0,0,1.]);up=unit(np.cross(right,tan));up*=np.sign(up[1]);w=weights(c[None],NECK)[0]
-    lean=rng.normal()*.19;a=np.linspace(0,2*np.pi,33);sq=lambda v:np.sign(v)*np.abs(v)**.55
-    root=c+tan*(sq(np.cos(a))*width*.50)[:,None]+right*(-.0015+.0125*sq(np.sin(a)))[:,None];q,n_,_=near(root+up*.012);root=q-n_*.0012;root[-1]=root[0]
-    top=c+up*.0125*size+right*(.0125+.0015*rng.normal())+tan*rng.normal()*.0022;nk=top[None]+tan*(np.cos(a)*.0062*size)[:,None]+up*(np.sin(a)*-.0052*size)[:,None]+right*(.0012*np.sin(a))[:,None]
-    out=unit(tan*np.cos(a)[:,None]*.9+right*np.sin(a)[:,None]+up*.35);fan(root,out,up,nk,.0098*size*rng.uniform(.90,1.12),w)
-    wrap(top,unit(right*.75-up*.35+tan*lean),.0066*size,w)
-    axis=unit(turn(tan,right,lean)+up*rng.normal()*.10+right*rng.normal()*.16);
-    # Over the edge of the crest, resting on the neck.
-    q_,n_,_=near((c+right*(.0265+.0015*rng.normal())*size**.5-up*.004)[None]);cc=q_[0]+n_[0]*(.0118+.0008*rng.normal())*size
-    knot(top,cc,axis,-up,right,size,w)
-    wrap(cc,axis,.0150*size,w,.0005,.97);wrap(cc+axis*.0012,unit(axis+right*.5),.0148*size,w,.0005,.97)
+    # Every hand sews a little differently: some lean, some sit higher, one or two hang.
+    way=Down(c,tan,right,up,rng.normal()*.16);low=rng.normal()*1.6+(3.5 if rng.random()<.14 else 0);a=np.linspace(0,2*np.pi,41);sq=lambda v:np.sign(v)*np.abs(v)**.55
+    root=c+tan*(sq(np.cos(a))*(width*.5-.0011))[:,None]+right*(-.0060+.0150*sq(np.sin(a)))[:,None];q,n_,_=near(root+up*.012);root=q-n_*.0012;root[-1]=root[0]
+    # The hair is drawn from its square of skin to the flat neck of the plait.
+    mid=way.at(.0035,.0060*size)[0];side_=unit(way.at(.0035,.02)[0]-way.at(.0035,0.)[0]);nk=mid[None]+way.tan*(np.cos(a)*.0092*size)[:,None]+up*(np.sin(a)*-.0040*size)[:,None]+side_*(np.sin(a)*.0014)[:,None]
+    out=unit(tan*np.cos(a)[:,None]*.9+right*np.sin(a)[:,None]+up*.45);fan(root,out,up,nk,.0034*size*rng.uniform(.85,1.18),w)
+    b0,b1=10.5+low,34.5+low+rng.normal()*1.6
+    path,o,top=button(way,[(2,6.2),(9,6.6),(b0+9,6.4),(b1-5,6.6),(b1+.5,8.4),(b1+1.6,11.5),(b1-1.5,14.6),((b0+b1)/2,16.2),(b0+3,15.2),(b0-.8,12.6),(b0+1.5,9.6)],size,w,.40+.22*rng.random(),2.35*rng.uniform(.93,1.08),[(b0+3.4,rng.normal()*.25),(b0+5.0,rng.normal()*.35),((b0+b1)/2+3.0,rng.normal()*.45)])
     # What will not stay in: hairs out of the knot and short new ones along the parting.
-    for _ in range(int(rng.integers(5,10))):
-        d=unit(rng.normal(size=3)*[1,.7,.7]+up*.55+right*.55);hair(cc+d*.0150*size,d+tan*rng.normal()*.5,rng.uniform(.007,.022),.00013,'wisps',w,.1,rng.normal()*.30)
-    for _ in range(int(rng.integers(8,14))):
-        r_=near((c+tan*(np.sign(rng.normal())*width*.5+rng.normal()*.004)+up*.01+right*rng.uniform(-.012,.010))[None])[0][0];hair(r_,up+right*rng.normal(.35,.35)+tan*rng.normal()*.5,rng.uniform(.006,.017),.00013,'wisps',w,.15,rng.normal()*.25)
-def neck(n=17):
-    a,b=along(.415),along(1.095);cut=np.linspace(0,1,n+1)**.97;cut[1:-1]+=rng.normal(size=n-1)*.0038;cut=a+(b-a)*cut
+    for _ in range(int(rng.integers(9,17))):
+        k=rng.uniform(b0,b1+1)*.001;x=rng.uniform(-1,1);v=way.at(k,top*(.72+.25*np.sqrt(1-x*x)),x*.0110*size)[0];n0=unit(way.at(k,.03)[0]-way.at(k,0.)[0]);hair(v,n0*.7+way.tan*(x*.9+rng.normal()*.5)+up*rng.normal(.15,.5),rng.uniform(.005,.017),.00012,'wisps',w,.12,rng.normal()*.35)
+    for _ in range(int(rng.integers(12,20))):
+        r_=near((c+tan*(np.sign(rng.normal())*width*.5+rng.normal()*.004)+up*.01+right*rng.uniform(-.014,.012))[None])[0][0];hair(r_,up+right*rng.normal(.25,.40)+tan*rng.normal()*.6,rng.uniform(.005,.019),.00012,'wisps',w,.15,rng.normal()*.30)
+def neck(n=19):
+    a,b=along(.415),along(1.095);cut=np.linspace(0,1,n+1)**.97;cut[1:-1]+=rng.normal(size=n-1)*.0050;cut=a+(b-a)*cut
     for i in range(n):
-        k=(i+.5)/n;bunch(i,(cut[i]+cut[i+1])/2,cut[i+1]-cut[i],(.94+.16*np.sin(np.pi*k**.8))*rng.uniform(.87,1.12))
+        k=(i+.5)/n;bunch(i,(cut[i]+cut[i+1])/2,cut[i+1]-cut[i],(.92+.13*np.sin(np.pi*k**.8))*rng.uniform(.86,1.13))
 def forelock():
-    """Drawn back from between the ears, plaited over the forehead and folded under above the browband."""
-    w=weights(near(np.array([[1.17,2.09,0]]))[0],HEAD)[0];a=np.linspace(0,2*np.pi,37);sq=lambda v:np.sign(v)*np.abs(v)**.7;x0=1.137+.026*sq(np.cos(a));z0=.031*sq(np.sin(a))*np.interp(np.cos(a),[-1,1],[1.,.72]);root=near(np.c_[x0,np.interp(x0,[1.10,1.15,1.20],[2.10,2.095,2.08])+.01,z0]);loop=root[0]-root[1]*.0012;loop[-1]=loop[0]
-    xs_=np.linspace(1.168,1.214,34);mid=near(np.c_[xs_,np.interp(xs_,[1.10,1.15,1.20,1.25],[2.084,2.078,2.06,2.02])+.006,0*xs_]);nr=unit(mid[1]*[1,1,0]);path=mid[0]*[1,1,0]+nr*np.interp(np.linspace(0,1,34),[0,.2,1],[.0115,.0095,.0085])[:,None];t=unit(path[1]-path[0]);side=np.array([0,0,1.])
-    nk=path[0]+side*(np.sin(a)*.0092)[:,None]+nr[0]*(np.cos(a)*-.0062)[:,None];out=unit(loop-loop.mean(0)+nr[0]*.02);fan(loop,out,nr[0],nk,.0070,w);braid(path,nr,np.linspace(.0068,.0056,34),'plaits',w,.5,1.9)
-    c=path[-1]+t*.0105+nr[-1]*.0035;e=unit(path[-1]-path[-4]);p_,n_,d=near(c[None]);c=c+n_[0]*max(0,.0150-d[0]);knot(path[-1],c,unit(side+.10*t),e,nr[-1],1.0,w);wrap(c,side,.0150,w,.0005,.97);wrap(path[-2],e,.0098,w)
-    for _ in range(14):
-        d=unit(rng.normal(size=3)*[.6,.6,1]+nr[-1]*.7);hair(c+d*.0145,d,rng.uniform(.008,.026),.00013,'wisps',w,.35,rng.normal()*.3)
-    for _ in range(26):
-        j=int(rng.integers(0,36));hair(loop[j],out[j]*.6+nr[0]*.8+rng.normal(size=3)*.35,rng.uniform(.010,.030),.00013,'wisps',w,.35,rng.normal()*.3)
+    """Drawn back from between the ears, plaited flat over the forehead and folded under above the browband."""
+    w=weights(near(np.array([[1.17,2.09,0]]))[0],HEAD)[0];a=np.linspace(0,2*np.pi,41);sq=lambda v:np.sign(v)*np.abs(v)**.7;x0=1.137+.026*sq(np.cos(a));z0=.031*sq(np.sin(a))*np.interp(np.cos(a),[-1,1],[1.,.72]);root=near(np.c_[x0,np.interp(x0,[1.10,1.15,1.20],[2.10,2.095,2.08])+.01,z0]);loop=root[0]-root[1]*.0012;loop[-1]=loop[0]
+    c=near(np.array([[1.166,2.10,0.]]))[0][0];side=np.array([0,0,1.]);way=Down(c,side,np.array([.75,-.65,0]),np.array([.65,.75,0]),.05,.09);nr=unit(way.N[0]*[1,1,0])
+    mid=way.at(.002,.0085)[0];nk=mid+side*(np.sin(a)*.0098)[:,None]+nr*(np.cos(a)*-.0048)[:,None];out=unit(loop-loop.mean(0)+nr*.02);fan(loop,out,nr,nk,.0062,w)
+    path,o,top=button(way,[(1,8.5),(12,8.2),(24,7.6),(40,7.0),(46,7.4),(49.5,9.6),(49,13.6),(44,16.0),(35,16.8),(27,15.4),(23.5,12.0),(27,9.6)],1.0,w,.5,2.6,[(27.5,.2),(29.5,-.3),(40,.3)],.0068)
+    for _ in range(22):
+        k=rng.uniform(.004,.050);x=rng.uniform(-1,1);v=way.at(k,(top if k>.026 else .0135)*(.72+.22*np.sqrt(1-x*x)),x*.0100)[0];hair(v,way.N[4]*.7+side*(x*.9+rng.normal()*.4)+np.array([.3,-.5,0])*rng.random(),rng.uniform(.006,.022),.00012,'wisps',w,.35,rng.normal()*.3)
+    for _ in range(30):
+        j=int(rng.integers(0,40));hair(loop[j],out[j]*.6+nr*.8+rng.normal(size=3)*.35,rng.uniform(.008,.028),.00012,'wisps',w,.35,rng.normal()*.3)
 def feelers():
     """Long single hairs on the upper lip, under the chin and by the eye. Fine, few, and each its own length."""
     def sow(n,centre,spread,L,r0,lean,sd):
