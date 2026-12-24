@@ -110,8 +110,10 @@ export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)
  if(!image)return
- // A closed sky has no bright part to turn to the sun.
- return {id,image,azimuth:atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:elevationBias(id,sun)}
+ // A closed sky has no bright part to turn to the sun. The one of a grey day is lighter on
+ // one side all the same, and there it was white paper: that side lies behind the start.
+ const ahead=skyKind(c)==='grey'&&stops[c.circuit?.site??0].scene!=='glass'?-PI/2-2*PI*(.50+.035*((c.circuit?.site??0)%5)):undefined
+ return {id,image,azimuth:ahead??atan2(sun.z,sun.x)+(spotFor(c)?.turn??weatherTurn(c))*PI/180,bias:closed(skyKind(c))||flat.has(id)?0:elevationBias(id,sun)}
 }
 
 let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined

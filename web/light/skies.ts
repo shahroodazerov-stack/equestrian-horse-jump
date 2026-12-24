@@ -11,7 +11,7 @@ export type SkyKind='rain'|'grey'|'sunbreak'|'clearing'
 // the rain, and the front of the place names it.
 const kinds:Record<SkyKind,{plate:number,light?:Partial<Light>}>={
  rain:    {plate:30},
- grey:    {plate:31,light:{relief:1.7}},
+ grey:    {plate:31,light:{relief:1.5}},
  sunbreak:{plate:30},
  clearing:{plate:21,light:{sun:3.2,tint:[1.10,1,.84],sky:1.5,exposure:1.50}}
 }
