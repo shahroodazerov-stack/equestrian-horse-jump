@@ -43,7 +43,18 @@ async function hub(p){
 async function found(p){
  if(!await p.evaluate(()=>window.founded)){
   await p.evaluate(()=>{window.founded=true;const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
-  if(await p.locator('[data-act=c-found]').count())await act(p,'c-found')
+  // A new career stands at the start of its first class. The horse is away until the show
+  // is over: its sheet in the yard can only be read then, and the plate is on "Last week".
+  if(await p.locator('[data-act=c-found]').count()){
+   await act(p,'c-found')
+   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+   await hub(p);await act(p,'stable');await act(p,'yard-week');assert.equal(await at(p),'week-turn','The sheet of a horse that is away');await plate(p,'The week of a horse that is away')
+   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+   await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
+   await act(p,'c-list');await act(p,'c-scratch');await act(p,'c-scratch')
+   for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act(p,'c-skip')
+   await act(p,'c-leave')
+  }
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
  }
  await hub(p)

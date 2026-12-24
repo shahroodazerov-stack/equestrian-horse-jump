@@ -2,14 +2,13 @@
 // from facts, each with a horse, a place or a person in it. The first that is
 // true counts. A number to reach is never one of them.
 import {Ends} from '../../content/ride-events'
-import {aimsDe} from '../../content/story/de/aims'
 import {aimsEn} from '../../content/story/en/aims'
 import type {Lang} from '../../content/story/text'
 import {clears,done,earnest,has,closest,fears,firstClear,firstHere,horse,meetings,open,railed,results,rounds,score,seasonOf,settled,vows,weekOf} from './memory'
 import type {Fact,FenceKind,Memory,Rider,Spot} from './facts'
 import type {Coming,InClass,Moment,Stabled} from './story'
 
-// One aim as data. The words are in content/story/en and de.
+// One aim as data. The words are in content/story/en.
 export type Aim=
  |{k:'over',h:number,kind:FenceKind,place:string,at:number}        // clear over what it stopped at
  |{k:'finish',h:number,place:string,at:number}                     // the last fence, which has cost you a jump-off
@@ -79,6 +78,6 @@ export function aims(m:Memory,o:Now):Aims{
   }
  }
 }
-export const said=(m:Memory,a:Aim,o:Now,lang:Lang='en'):string=>(lang==='de'?aimsDe:aimsEn)(m,a,o.at)
+export const said=(m:Memory,a:Aim,o:Now,_:Lang='en'):string=>aimsEn(m,a,o.at)
 export type {Moment}
 export {results}

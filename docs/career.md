@@ -82,6 +82,29 @@ A jump-off is the course that was just ridden with fences taken out. `content/ju
 
 Its course is one of its own. `content/sunday.ts` takes the big course of the venue and leaves nine to twelve efforts of it standing, without water and without a treble, lowers the cups and numbers them again. Where the big course leaves no good way round it takes the derby. Nobody else rides that ground plan at the show, and it has its own jump-off. `content/sundays.json` holds which fences stay, and `npx tsx tools/courses/sundays.ts [picture.svg]` looks for them again. A course is only kept if the good rider of `tools/riding` finishes it three times on the riding of today with two rails at most, and clear at least twice.
 
+## What makes the next weekend
+
+Four things, each a file of rules with its words beside it. All of them are decided by the seed, nothing in them asks for the clock of the real world, and nothing is lost by leaving one out.
+
+- **The rival** (`web/career/rival.ts`): one rider at a time whose results are closest to yours. Before anybody has seen you ride it is Luana, from the yard next door. After that `chances()` works out for every rider how often you would have been in front of them in your last fourteen classes, with the rule that gives them their rails, and corrects it by what really happened between you. Halvard, Luana and Valentin go first when they are within 15 points of one in two. The rival goes to your show unless the ranking, a team or an injury keeps them away, starts in each class that you ride, and before you where only the lot decides. Their rounds are drawn with the dice they always had, and nobody else's change (`tests/career/rival.test.ts`). They are replaced when one of you has won seven of the last eight meetings.
+- **Three horizons** (`web/career/horizons.ts`, `content/season-horizons.ts`): this round, this weekend, this season. Nothing is stored. The one that is nearest to being reached is shown, and what was ridden before counts for the next.
+- **The line before Sunday** (`web/career/cut.ts`, `seats` in `web/contest.ts`): at a star show without a team class 18 to 27 riders start in the Grand Prix, by the better of their two places on the days before. The others ride the consolation class on Sunday, over the small course of the venue. How many is decided: the sport takes more of them out of longer lists. `K.sunday(career)` says how it stands. A visit from before there was a line ends as it began.
+- **A week at home is one ride** (`web/career/training.ts`, `content/home-rides.ts`, `content/season-training.ts`): 250 metres and four to seven fences, made from the worst thing that happened to this horse at its last show. Seven kinds. Once a week, and only with a reason. Reached, the horse has a few points more of one trait at its next show.
+- **What nobody saw coming** (`web/career/sudden.ts`, `content/season-sudden.ts`): six things, never one of them twice in a season. A rider is hurt and the horse needs one, the ring is under water, a shoe is lost at the gate, a place is free one level up, the rival has no groom, somebody offers for a horse. Each answer has its price on it, and some come back: the horse is offered to you in spring, a journey is shared, a hoof hurts, the rival rides the horse you left.
+
+`npx tsx tools/career/pull.ts 3 2,5,8` counts it over nine careers of three seasons, about 400 shows (weak, fair, strong rider):
+
+| | weak | fair | strong |
+|---|---|---|---|
+| The rival is at the show | 94 % | 92 % | 89 % |
+| The rival is beaten | 38 % | 52 % | 81 % |
+| Out of the Grand Prix at the line | 41 % | 6 % | 3 % |
+| In by less than five places | 20 % | 5 % | 3 % |
+| Something nobody saw coming, of all shows | 27 % | 25 % | 22 % |
+| A ride at home, of all weeks | 26 % | 29 % | 19 % |
+
+The strong rider beats the rival too often because hardly anybody in the world is as good. What a ride at home is worth was ridden by the scripted beginner over 120 courses of 1.40 m: 1.67 rails become 1.30 after the oxers, 1.31 after the combinations, 1.42 after the way home, and 1.87 become 1.60 in a jump-off. The good rider has 0.33 rails to begin with and gains less than a tenth. `npx tsx tools/career/drills.ts reach` says how often a target is reached: by the beginner in 42 % (combinations, distances) to 92 % (water), by the good rider in 67 % (clock) to all of them.
+
 ## What a horse is in the game
 
 A horse has a height it is ready for, a height it can reach, freshness and fitness, and a character: the record of `content/horse.ts` with power, care, courage, temper, stamina and stride. The height is an entry rule. The character is what a ride feels: `K.bodyOf(state,horse)` is the `Mount` that goes into it, with whatever has come to light about that horse. Up to revision 21 the simulation reads only the build and the fatigue at the start; from revision 22 it reads all of it. Each point of freshness that is missing puts 0.8 points of fatigue on the start. Fitness decides how much a round costs and how fast a horse recovers.
@@ -192,6 +215,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `content/sunday.ts`, `content/sundays.json` | the course of the Small Grand Prix |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
+| `web/career/rival.ts`, `horizons.ts`, `cut.ts`, `training.ts`, `sudden.ts` | the rival, the goals in sight, the line before Sunday, the ride at home, what nobody saw coming |
 | `web/career/wishes.ts`, `content/season-wishes.ts` | what the owner, the federation and a firm want this season |
 | `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
 | `web/career/market.ts`, `content/season-market.ts` | adverts, questions, the vet, the trial, bargaining, what comes out in May |
