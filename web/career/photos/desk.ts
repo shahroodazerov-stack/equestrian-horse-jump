@@ -22,7 +22,7 @@ import {cutOut,develop,jpeg} from './shoot'
 import {put,type Print} from './store'
 
 export type Of=Omit<Print,'id'|'shot'|'nr'|'made'>
-type Job={ride:Ride,shot:Shot,print:Print,scene:unknown}
+type Job={ride:Ride,shot:Shot,turn:number,print:Print,scene:unknown}
 let queue:Job[]=[],now_:{job:Job,steps:ReturnType<typeof develop>,scale:number}|undefined,timer=0,made=0
 // For the pictures of a test, where nobody waits and the processor draws.
 export const trial={always:false,get left(){return queue.length+(now_?1:0)}}
@@ -41,7 +41,9 @@ export function after(ride:Ride,of:Of){
  const id=[of.of,of.at,of.day,of.stage,ride.id].join('.')
  // Of the round before only what is still to be taken in the same ring would be left, and
  // the fences are others now.
- queue=shots(ride).map((shot,i)=>({ride,shot,scene:app.view.scene,print:{...of,id:id+'.'+i,shot,nr:number(of,ride,i),made:++made}}))
+ // Each of a round from another place.
+ const from=Math.floor(dice(id)()*6)
+ queue=shots(ride).map((shot,i)=>({ride,shot,turn:from+i,scene:app.view.scene,print:{...of,id:id+'.'+i,shot,nr:number(of,ride,i),made:++made}}))
  wake()
 }
 export function stop(){
@@ -53,7 +55,8 @@ onRide({begin:stop})
 function end(){
  const w=now_;now_=undefined;if(!w)return
  app.view.lend();app.view.reset();app.view.land.clear();app.view.optics.still=false
- if(app.view.scale!==w.scale)app.view.resize(w.scale)
+ // A ride that begins has set the size of its picture already.
+ if(app.screen==='career'&&app.view.scale!==w.scale)app.view.resize(w.scale)
 }
 // Only behind a page of the career that hides the canvas from edge to edge.
 const hidden=()=>app.screen==='career'&&!!ui.querySelector('.cover.panel')&&!ui.querySelector('.cover.over')
@@ -67,7 +70,7 @@ function work(){
   prepareRide(job.ride.c,job.ride.horse);if(app.view.scene!==job.scene){queue=[];return}
   const scale=app.view.scale,least=960/Math.min(innerWidth,innerHeight*1.5)
   app.view.optics.still=true;app.view.land.clear();if(scale<least)app.view.resize(Math.min(3,least))
-  now_={job,scale,steps:develop(app.view,coreOf(job.ride.version),job.ride,job.shot,{turn:Math.floor(dice(job.print.id)()*4),sun:sunOf(app.view.scene)})}
+  now_={job,scale,steps:develop(app.view,coreOf(job.ride.version),job.ride,job.shot,{turn:job.turn,sun:sunOf(app.view.scene)})}
  }
  const {job,steps}=now_
  try{

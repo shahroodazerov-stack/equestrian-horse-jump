@@ -19,7 +19,7 @@ export type Taken={shot:Shot,place:Place,blob:Blob,fov:number}
 // The opening of a long lens for sport, 85 millimetres across: what is behind him goes soft.
 const pupil=.085
 // Pictures that are gathered into one, each a part of a pixel beside the last.
-const gather=9
+export const gather=9
 const eyesOf=(view:View)=>{
  const all=((view.actor?.head as Object3D|undefined)?.children??[]).filter((o):o is Mesh=>o instanceof Mesh)
  return all.filter(a=>all.some(b=>b!==a&&b.geometry===a.geometry&&Math.abs(a.position.z+b.position.z)<1e-6&&Math.abs(a.position.x-b.position.x)<1e-6)).slice(0,2).map(o=>o.getWorldPosition(new Vector3()))
@@ -30,7 +30,7 @@ export const horseOf=(s:Float32Array):Horse=>({x:s[1],y:s[33],z:-s[2],up:s[17],y
 const stride=34
 const forehand=(s:Float32Array)=>s[53]+s[61]
 // One step is one `next()`. It returns early with nothing where no place has a free view.
-export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],budget?:number,now?:()=>number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
+export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
  const now=o.now??(()=>performance.now()),make=()=>new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride)
  let run=make(),tick=shot.tick
  function* until(t:number){for(let from=now();run.s[0]<t&&!run.finished;)if(run.step(empty(),e=>{if(e.type===1&&e.tick>shot.tick-720)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)}),now()-from>(o.budget??6)){yield;from=now()}}
@@ -56,9 +56,10 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  eye.position.set(...place.at);eye.lookAt(...to);eye.rotateZ((((o.turn*7+shot.tick)%9)-4)*.0022);eye.updateMatrixWorld()
  const ahead=eye.getWorldDirection(new Vector3()),deep=(eyes.length?eyes:[new Vector3(...to)]).map(e=>e.clone().sub(eye.position).dot(ahead))
  view.lend(eye,{focus:Math.min(...deep),aperture:pupil,travel:undefined})
- for(let i=0;i<gather;i++){
+ const many=o.gather??gather
+ for(let i=0;i<many;i++){
   view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
-  if(i<gather-1)yield
+  if(i<many-1)yield
  }
  // Now it is on the canvas, and only until this task ends: whoever drives this cuts it out.
  return {place,fov,cut:[(c.width-cw)/2,(c.height-ch)/2,cw,ch]}

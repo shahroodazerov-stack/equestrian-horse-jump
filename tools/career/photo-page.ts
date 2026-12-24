@@ -27,7 +27,7 @@ export async function open(canvas:HTMLCanvasElement){
  await openCores()
  const view=await gameView(canvas),rides=new Map<string,Ride>();let key='';const w=window as unknown as Record<string,unknown>;w.view=view
  // `only` picks one of the pictures, `turn` where the list of places begins.
- w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,low,evening=false,only,turn=0,fast=0}:{site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
+ w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,low,evening=false,only,turn=0,fast=0,frames=5}:{frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
   const name=[site,k,mount,low,evening].join(),preset=presets[low?'performance':'cinematic'],c:Course=visit(coursesAt(site)[k],site,mount,stops[site].sand,false,evening)
   if(name!==key){await travel(c);view.prepare(c,mount%3,preset.low,preset.rich,false,preset);key=name}
   view.resize(1);view.optics.still=true
@@ -40,11 +40,11 @@ export async function open(canvas:HTMLCanvasElement){
   const list=shots(ride),out:unknown[]=[]
   for(const [i,shot] of list.entries()){
    if(only!==undefined&&i!==only)continue
-   const make=()=>develop(view,coreOf(ride!.version),ride!,shot,{turn:turn+i,sun:sunOf(view.scene)});let steps=make(),n=steps.next()
+   const make=(gather:number)=>develop(view,coreOf(ride!.version),ride!,shot,{turn:turn+i,sun:sunOf(view.scene),gather});let steps=make(1),n=steps.next()
    // The first time through, the trees near the lens are asked for. Then once more with them.
    while(!n.done)n=steps.next()
    await nearSettled();await new Promise(requestAnimationFrame)
-   steps=make();n=steps.next();while(!n.done)n=steps.next()
+   steps=make(frames);n=steps.next();while(!n.done)n=steps.next()
    if(!n.value){out.push({i,shot,none:true});continue}
    const print=cutOut(canvas,n.value.cut),b=(await jpeg(print))!,data=new Uint8Array(await b.arrayBuffer());let s='';for(const v of data)s+=String.fromCharCode(v)
    out.push({i,text:caption(shot),kind:shot.kind,tick:shot.tick,style:n.value.place.style,room:+n.value.place.room.toFixed(2),fov:+n.value.fov.toFixed(1),bytes:b.size,data:btoa(s)})
