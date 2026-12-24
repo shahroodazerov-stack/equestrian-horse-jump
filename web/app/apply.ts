@@ -3,6 +3,7 @@ import {Course} from '../../content/courses'
 import {FrameBudget} from '../budget'
 import {mirror} from '../disk'
 import {save} from '../vault'
+import {company} from './company'
 import {toast} from './format'
 import {input} from './input'
 import {app} from './state'
@@ -23,7 +24,7 @@ export function prepareRide(c:Course,h:number){
  // What a preset is made of stands in web/view/presets.ts. The frame budget
  // of Auto lowers the resolution if a machine cannot hold the full picture.
  const preset=presetOf(app.cfg.quality,app.view.software)
- app.view.prepare(c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
+ company();app.view.prepare(c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
 }
 export function low(){return presetOf(app.cfg.quality,app.view.software).low}
 export function quality(menu=false){
