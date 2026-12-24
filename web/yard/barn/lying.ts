@@ -8,7 +8,7 @@ import * as T from 'three'
 import {landmarks} from '../../anatomy'
 import {placeLeg} from '../../limb'
 import {bearingToe} from '../../hoof'
-import {V,mix} from '../../mesh'
+import {V,clip,mix} from '../../mesh'
 import {ease,type Foot,type Pose,type Wish} from '../loose'
 
 const {PI,sin,max,min,abs,sqrt,atan2}=Math
@@ -58,6 +58,13 @@ export function lie(s:Rise=down):Pose{
    a.sub(r).normalize().multiplyScalar(long[0]).add(r)
    const to=c.clone().sub(a),[u,v]=[long[1],long[2]],far=min(max(to.length(),abs(u-v)+.004),u+v-.002);to.normalize();c.copy(a).addScaledVector(to,far)
    const out=n.addScaledVector(to,-n.dot(to)).normalize().cross(to),w=(u*u+far*far-v*v)/(2*far);k_.copy(a).addScaledVector(to,w).addScaledVector(out,sqrt(max(0,u*u-w*w)))
+   // A foreleg opens like a pocket knife. The forearm stays ahead of the chest and lifts as far
+   // as the cannon needs, and the foot swings through under the knee and out to the front.
+   if(fore&&on<1){
+    const way=(from:T.Vector3,to_:T.Vector3,under=false)=>{const q=to_.clone().sub(from),l=q.length();let turn=atan2(q.y,q.x);if(under&&turn>0)turn-=2*PI;return [turn,q.z/l] as const},e=V(...f.at[0]),kn=V(...f.at[1]),ft=V(...f.at[2])
+    const [a0,a1]=way(e,kn),[b0,b1]=way(kn,ft,true),[c0,c1]=way(p[1],p[2]),[d0,d1]=way(p[2],p[3],true),swing=mix(b0,d0,on),zf=mix(b1,d1,on),zk=mix(a1,c1,on),free=max(0,(on-.86)/.14),flat_=sqrt(1-zf*zf),need=(.066+.135*sin(PI*on)-v*flat_*sin(swing)-a.y)/u
+    const plain=mix(a0,c0,on),arm=mix(max(plain,need>-1?Math.asin(clip(need,-1,.90)):-9),plain,ease(free)),r1=sqrt(1-zk*zk);k_.set(a.x+u*r1*Math.cos(arm),a.y+u*r1*sin(arm),a.z+u*zk);c.set(k_.x+v*flat_*Math.cos(swing),k_.y+v*flat_*sin(swing),k_.z+v*zf)
+   }
   }
   const all:T.Matrix4[]=[]
   for(let j=0;j<4;j++){
@@ -68,7 +75,7 @@ export function lie(s:Rise=down):Pose{
   if(planted){
    // The hoof goes round from the one to the other: from under the elbow, toe down, to the front.
    const d=V(...f.at[3]).sub(V(...f.at[2])).normalize(),n=V(...f.out[3]);n.addScaledVector(d,-n.dot(d)).normalize().multiplyScalar(own);const rest=D.clone().sub(C).normalize(),zz=z.clone().addScaledVector(rest,-rest.dot(z)).normalize()
-   const a=new T.Quaternion().setFromRotationMatrix(basis(d,n).multiply(basis(rest,zz).transpose())).slerp(new T.Quaternion().setFromRotationMatrix(planted),on);all[3]=new T.Matrix4().compose(V(),a,V(1,1,1));all[3].setPosition(line[3].clone().sub(C.clone().applyMatrix4(all[3])));line[4].copy(D).applyMatrix4(all[3])
+   const a=new T.Quaternion().setFromRotationMatrix(basis(d,n).multiply(basis(rest,zz).transpose())).slerp(new T.Quaternion().setFromRotationMatrix(planted),fore?ease((on-.58)/.42):on);all[3]=new T.Matrix4().compose(V(),a,V(1,1,1));all[3].setPosition(line[3].clone().sub(C.clone().applyMatrix4(all[3])));line[4].copy(D).applyMatrix4(all[3])
   }
   limbs.push(all);points.push(line);shoulders.push(line[0].clone());soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))
  }
