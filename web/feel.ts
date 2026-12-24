@@ -13,7 +13,7 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  rough:number,                                                             // the bumps of open country at a gallop
  wide:number,fall:number,sink:number,lag:number,gather:number,over:number}  // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air
 export const life:Record<'follow'|'saddle',Life>={
- follow:{up:.05,push:.075,sway:.022,dip:.0085,roll:.0045,land:.36,nod:.034,run:.16,rough:.05,wide:9,fall:.45,sink:.16,lag:.32,gather:.3,over:.16},
+ follow:{up:.05,push:.075,sway:.022,dip:.0085,roll:.0045,land:.36,nod:.034,run:.16,rough:.05,wide:8,fall:.25,sink:.16,lag:.32,gather:.3,over:.16},
  saddle:{up:.02,push:.03,sway:.012,dip:.0045,roll:.005,land:.2,nod:.03,run:0,rough:.028,wide:6,fall:0,sink:0,lag:0,gather:0,over:0}
 }
 const {sin,cos,exp,PI}=Math

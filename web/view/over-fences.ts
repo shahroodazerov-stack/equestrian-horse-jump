@@ -8,12 +8,14 @@ import {clip} from '../mesh'
 export const arc={
  clear:2.75,     // metres of air between the lens and the top rail
  most:2.5,       // it never rises more than this, and comes near it slowly
- from:-21,to:-3, // metres before the front rail where the rise begins and ends
- stay:.5,down:18,  // metres behind the back rail where it begins to sink, and how long that takes
+ from:-17.5,to:-3, // metres before the front rail where the rise begins and ends
+ stay:1,down:14.5,// metres behind the back rail where it begins to sink, and how long that takes
  country:1.65,    // in open country the horse is faster, so the arc is longer by this
  beside:1.7,     // room for the wings on both sides
- out:11,         // metres beside that where the arc fades
- tilt:.62,       // how much of the rise the lens looks down again. At 1 the pair keeps its exact place and the sky leaves the picture
+ out:10,         // metres beside that where the arc fades
+ grow:1.3,       // metres it falls back as well while it is up. Without them it has to look down so far that the sky leaves the picture
+ tilt:.45,       // how much of the rise it looks down again. At 1 the pair keeps its exact place
+ calm:.7,        // the same with reduced motion, where it neither rises nor falls back
  still:.62       // the constant height in place of the arc with reduced motion
 }
 // Neither speed nor force jumps at the ends of this step.
@@ -24,7 +26,7 @@ type Fence={x:number,v:number,dx:number,dv:number,half:number,deep:number,top:nu
 export function overFences(course:Course,ground:(x:number,v:number)=>number){
  const fences:Fence[]=course.mode===1?[]:course.g.filter(g=>g.k).map(g=>({x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,
   // An open water has only its flags, so a little is enough.
-  top:ground(g.p[0],g.p[1])+(g.k===2?.55:g.h)}))
+  top:ground(g.p[0],g.p[1])+(g.k===2?.85:g.h)}))
  const far=course.mode===2?arc.country:1,from=arc.from*far,down=arc.down*far
  // How high it is by the metres past the front rail in the direction of travel.
  const way=(at:number,deep:number)=>step((at-from)/(arc.to-from))*(1-step((at-deep-arc.stay)/down))
@@ -52,9 +54,9 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  }
 }
 // Lift the lens by so much and keep the pair as large, and nearly where it was in the frame.
-export function crane(back:number,height:number,drop:number,reach:number,lift:number,middle=1.35){
+export function crane(back:number,height:number,drop:number,reach:number,lift:number,grow=0,tilt=arc.calm,middle=1.35){
  // reach is how far ahead of the lens the target lies, drop how far below it.
- const up=height-middle,far=Math.hypot(back,up),now=Math.min(up+lift,far*.8),near=Math.sqrt(far*far-now*now)
- const pitch=Math.atan2(drop,reach)+arc.tilt*(Math.atan2(now,near)-Math.atan2(up,back))
+ const up=height-middle,far=Math.hypot(back,up)+grow,now=Math.min(up+lift,far*.8),near=Math.sqrt(far*far-now*now)
+ const pitch=Math.atan2(drop,reach)+tilt*(Math.atan2(now,near)-Math.atan2(up,back))
  return {back:near,height:middle+now,pitch}
 }

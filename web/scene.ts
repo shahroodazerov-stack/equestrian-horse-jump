@@ -25,6 +25,7 @@ import {spot} from './spot'
 import {surfaceView} from './surface-view'
 import {venue} from './venue'
 import {cameraman,type Optics} from './view/cameras'
+import {seat} from './view/saddle'
 import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
@@ -158,11 +159,11 @@ export async function gameView(canvas:HTMLCanvasElement){
   const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
   // From the saddle the near plane passes in front of the rider's own face,
-  // so the hands, the reins and the rider's shadow all stay in the picture.
+  // his chin strap and his jacket, so the hands, the reins and his shadow stay.
   // Who has fallen off is seen from outside, with a head, once the lens is clear of it.
   const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
   if(masked!==saddle)headless(actor.rider,masked=saddle)
-  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?.27:.04
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?comfort?.27:seat.near:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()

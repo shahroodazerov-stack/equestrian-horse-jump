@@ -135,7 +135,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     const flight=over!(pos.x,-pos.z,a,y+(low?low.high:arena?2.74:2.86)),up=comfort?arc.still:flight.lift,hop=follow.h*(comfort?1:flight.share)
     pos.y-=hop;target.y-=hop
     if(up>0){
-     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up)
+     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:arc.tilt)
      const nearer=back-to.back
      pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
      target.y=pos.y-(ahead-nearer)*Math.tan(to.pitch)

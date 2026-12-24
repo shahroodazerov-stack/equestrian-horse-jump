@@ -4,11 +4,13 @@
 import type {Vector3} from 'three'
 import {clip} from '../mesh'
 export const seat={
- lens:72,          // degrees
- forward:.2,up:2.41, // metres from the middle of the horse, where the face is at rest
+ lens:76,          // degrees
+ // Metres from the middle of the horse with the face at rest. It sits behind the
+ // face, or the hands would be below the picture, and cuts off what is nearer.
+ forward:-.07,up:2.5,near:.52,
  ride:1.15,        // how much of the way of his face the lens makes
- down:.2,          // radians it looks down, so that the hands are in the picture
- lift:.075,        // and so much less over a fence, where he looks up and on
+ down:.29,         // radians it looks down, so that the hands are in the picture
+ lift:.085,        // and so much less over a fence, where he looks up and on
  steady:.12,       // how much of the nod of the horse the eyes let through
  calm:{forward:.26,up:2.29,down:.087} // with reduced motion
 }
