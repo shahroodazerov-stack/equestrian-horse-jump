@@ -73,7 +73,7 @@ const pars=`
   float f=.028+.972*pow(1.-lh,5.),a=rough*rough;
   // A film of oil over a rougher skin.
   float wet=max(red_*.55,shut_);
-  float s=mix(lobe(clamp(a*1.4,.05,1.),nh,nv,nl),lobe(clamp(a*.50,.012,1.),nh,nv,nl),.14+.20*oil_+.34*wet);
+  float s=mix(lobe(clamp(a*1.4,.05,1.),nh,nv,nl),lobe(clamp(a*.62,.020,1.),nh,nv,nl),.12+.14*oil_+.34*wet);
   sum.directSpecular+=lit*nl*f*s*dull_*(1.-.55*under_);
   // Down on the cheek catches light along the outline.
   float rim=pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L));
