@@ -1516,6 +1516,13 @@ void minds(){
  w.mood=mix(w.mood,own?1.7f*w.ideaPace:wild*(2*chance(k,40)-1),own?.8f:.55f);
  w.aside=mix(w.aside,own?1.6f*w.ideaSide:wild*(2*chance(k,41)-1),own?.7f:.45f);
 }
+// An honest horse locks on to the fence that he is shown, and holds the line by himself for the
+// last strides: the more, the more he trusts this rider, and not while he doubts it.
+float locks(){
+ if(s.mode!=2||s.air>=0||s.focus<0||s.focus!=s.next||s.dist<1.2f||w.duck!=0)return 0;
+ const Gate&g=gates[int(s.focus)];
+ return -clamp(s.offset/(.4f*min(3.f,g.width)),-1,1)*ease(20.f,13.f,s.dist)*clamp(.15f+.85f*s.trust)*(1-clamp(2.5f*s.wavers))*(1-.7f*s.against);
+}
 void carry(float wanted){
  horse::Horse&b=w.body;
  if(!w.carried){
@@ -1539,7 +1546,8 @@ void carry(float wanted){
  s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
  s.wavers=follow(s.wavers,w.unsure,2.5f);
  // The look and the seat tell him where to. Reins and legs are what turns him.
- a.look=tune.lookTurns*s.steer;a.side=tune.seatTurns*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
+ const float line=tune.locks*locks();if(helps(1)||turns())s.steer=clamp(s.steer+dt*4*line,-1,1);
+ a.look=tune.lookTurns*s.steer+line;a.side=tune.seatTurns*s.steer+.06f*line;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
  // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.
  if(fabsf(s.steer)>.35f&&(turns()||fabsf(input.leg[0]-input.leg[1])>.12f))a.behind[s.steer>0?0:1]=1;
  pressing(a);helped(a,s.steer);changing(a);

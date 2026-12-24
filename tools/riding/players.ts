@@ -155,7 +155,7 @@ export class Rider{
    this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5),j:0}
   }
   // Across the country nobody rings a bell: who sees that he went past it turns round by himself.
-  if(!this.way&&c.mode===2&&!this.air&&!skill.dull&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5),j:0}
+  if(!this.way&&c.mode===2&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5),j:0}
   const free=!this.way
   this.j=nearest(w.path,s[1],s[2],this.j,free?54:0)
   if(this.way){
