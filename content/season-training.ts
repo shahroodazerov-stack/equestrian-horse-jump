@@ -25,7 +25,7 @@ export const goal=(name:string,n:number,of:number,l:Lang)=>l==='de'?`${name}. ${
 export function gives(k:Drill,horse:string,l:Lang):string{
  const de=l==='de',next=de?'beim nächsten Turnier':'at the next show'
  switch(k){
-  case 'oxer':case 'double':case 'line':case 'turn':case 'distance':return de?`${horse}: 1 Abwurf weniger in 5 Runden, ${next}`:`${horse}: 1 rail less in 5 rounds, ${next}`
+  case 'oxer':case 'double':case 'line':case 'turn':case 'distance':return de?`${horse}: 1 Abwurf weniger in 3 Runden, ${next}`:`${horse}: 1 rail less in 3 rounds, ${next}`
   case 'late':return de?`${horse}: mehr Kraft auf dem Heimweg, ${next}`:`${horse}: more left for the way home, ${next}`
   case 'water':return de?`${horse}: guckt weniger, ${next}`:`${horse}: looks less, ${next}`
   case 'calm':return de?`${horse}: traut dir mehr, ${next}`:`${horse}: trusts you more, ${next}`

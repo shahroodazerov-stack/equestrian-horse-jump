@@ -19,7 +19,7 @@ import {ridden} from './saddle'
 const beast=(seed:number,tall:number)=>{const at=moment(1,10),h=K.newHorse(seed*13+5,seed%6,1,{grade:tall,scope:Math.min(165,tall+15),age:10}),from={seed:seed*31,week:10,horses:[]};return mountOf(keep(from,h,lifeOf(from,h,at),at).record!)}
 // A kind of ride, or points of the character written out.
 const given=(m:Mount,k:string):Mount=>{if(!k.includes(':'))return drilled(m,{k:k as Drill,at:0,ok:1});const out={...m} as Record<string,number>;for(const q of k.split('+')){const [t,n]=q.split(':');out[t]=Math.min(100,out[t]+ +n)}return out as unknown as Mount}
-export function worth(k:string,rides:number,who:'beginner'|'good'='beginner',tall=140,tired=.12){
+export function worth(k:string,rides:number,who:'beginner'|'good'='beginner',tall=140,tired=.07){
  // Courses with everything on them, and a jump-off for the one that is about time.
  const shows=calendar(1).filter(s=>!places[s.place].land&&classes(s).some(q=>q.kind==='grandprix')),out=[{rails:0,stops:0,looks:0,time:0,late:0},{rails:0,stops:0,looks:0,time:0,late:0}]
  for(let i=0;i<rides;i++){const s=shows[i*7%shows.length],q=classes(s).find(q=>q.kind==='grandprix')!,c=courseOf(s,1,{...q,tall},k==='turn'?1:0),mount=beast(i,tall),half=c.g.length*.6
