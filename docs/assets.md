@@ -79,7 +79,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `places/finishes*.webp` | `tools/assets/places/finishes.py` packs the twelve finishes of `web/arena/surfaces.ts`. Steel, sheet, canvas, stone joints, glass-fibre and glass are drawn by it |
 | `arena/` | `tools/assets/craft.py`, `tools/assets/greens.py` |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
-| `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py` |
+| `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py`, `tools/assets/herd.ts` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |
