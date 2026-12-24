@@ -1,0 +1,95 @@
+/* The look of the game: a black page, a white page and the number board that
+   stands at every fence, white with a red edge on the right. Rows, columns and
+   hairlines as on a start list. Nothing else. The rules stand in
+   interface/look.md, and tests/interface/look.test.ts holds every sheet to them.
+
+   --white is the text of the page it stands on, --ink the ground under it. Black
+   and white pages set both, so every part of a page fits on either. */
+:root{color-scheme:dark;
+ --page:#111315;--plate:#0b0c0de6;--white:#fff;--ink:#0b0c0d;--soft:#b9bdc2;--dim:#b9bdc2;--line:#ffffff2e;--tint:#ffffff14;
+ --red:#c8102e;--lead:#1f7a45;--slow:#2f7fb8;--fast:#d96a14;
+ /* The board: its face, what is written on it, and its second text. */
+ --face:#fff;--mark:#0b0c0d;--mark2:#54595f;--redge:.42rem;
+ --edge:clamp(20px,4.6vw,15rem);--in:.8rem;--flap:29rem;
+ font:470 calc(clamp(14px,min(1.172vw,2.084vh),44px)*var(--text,1))/1.4 'Archivo Variable',Arial,sans-serif;color:var(--white);font-variant-numeric:tabular-nums}
+.paper,#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet,.card:has(.minimap),.plan{
+ --page:#fff;--white:#0b0c0d;--ink:#fff;--soft:#54595f;--dim:#54595f;--line:#0b0c0d2e;--tint:#0b0c0d0f;--slow:#1f6396;--fast:#b04f05;
+ --face:#0b0c0d;--mark:#fff;--mark2:#b9bdc2;color:var(--white);background:var(--page)}
+/* A black page inside another place, as in the yard. */
+.leather{background:var(--page)}
+/* Letters. Titles are narrow and heavy as on a board, names a little wider. */
+h1,h2,h3,h4,p{margin:0}
+h1,h2{font-size:2.7rem;font-weight:800;font-stretch:78%;line-height:1}
+h3{font-size:1.25rem;font-weight:700;font-stretch:82%;line-height:1.2}
+h4{font-size:1.05rem;font-weight:700;font-stretch:82%}
+p{line-height:1.42;color:var(--soft);max-width:60ch}
+small{font-size:.94em}
+/* The board is the cursor. One stands on every page, on the control that a press
+   would reach. plate.ts moves it by giving that control the class. */
+.here{position:relative;z-index:1;isolation:isolate;outline:0!important;color:var(--mark);--white:var(--mark);--soft:var(--mark2);--dim:var(--mark2);--ink:var(--face);--line:#0000;--tint:#0000}
+.here:after{content:'';position:absolute;z-index:-1;inset:0;background:var(--face);border-right:var(--redge) solid var(--red);pointer-events:none}
+.here.here.here:is(select,input){background:var(--face);border-color:var(--face);border-right:var(--redge) solid var(--red)}
+.here :focus,.here:focus{outline:0}
+.here.here:is(tr) td{background:none}
+/* What scrolls and what slides gets a frame instead. */
+.rim:not(input){outline:.14rem solid var(--white)!important;outline-offset:.2rem}
+input.rim{outline:0}
+/* What is chosen while the board stands elsewhere: a rule under the word. */
+[aria-pressed=true],.selected,.tab.active{color:var(--white)}
+:is(.tab,.zones button,.mounts button,.maptabs button,.fences button,.pick,.teams button,.outfits button,.edit .list button,.edit.list button):is([aria-pressed=true],.active){position:relative}
+:is(.tab,.zones button,.mounts button,.maptabs button,.teams button,.outfits button,.edit .list button,.edit.list button):is([aria-pressed=true],.active):before{content:'';position:absolute;inset:auto var(--pad-x,0) 0;height:.14rem;background:currentColor}
+/* Rows. A name on the left, what belongs to it in columns, a hairline below. */
+.choice,.selectrow,.opt,.classes button,.navitem{position:relative;width:calc(100% + 2*var(--in));margin-inline:calc(-1*var(--in));padding-inline:var(--in)}
+:is(.choice,.selectrow,.opt,.classes button):before{content:'';position:absolute;inset:auto var(--in) 0;border-bottom:1px solid var(--line)}
+:is(.choice.selected,.classes button[aria-pressed=true]):before{border-bottom:.14rem solid var(--white)}
+.choice,.selectrow{display:flex;align-items:center;gap:.8em;padding-block:.5rem}
+.choice>div,.selectrow>div{display:grid;min-width:0}
+:is(.choice,.selectrow) small{color:var(--soft);line-height:1.3}
+.selectrow strong{font-size:1.2rem;font-weight:700;font-stretch:82%;line-height:1.25}
+.list .selectrow{padding-block:.36rem}
+.list .selectrow:before{content:none}
+.list .selectrow strong{font-size:1.35rem}
+:is(.choice,.selectrow) em{margin-left:auto;white-space:nowrap;color:var(--soft);font-weight:600}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:.96em;text-align:left}
+td,th{padding:.42em .8em;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{padding-left:0}
+th{font-weight:470;color:var(--soft);font-size:.94em}
+td b,td strong{font-weight:680;font-stretch:88%}
+/* Your own line. */
+tr.me td{background:var(--tint);font-weight:700}
+tr.me td:first-child{padding-left:.5em}
+tr.here:after{inset:0 -.3rem}
+.scroll{overflow:auto;max-height:40vh;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:var(--soft) transparent}
+.scroll th{position:sticky;top:0;background:var(--page);z-index:1}
+/* Keys are square caps. */
+kbd{display:inline-flex;min-width:1.7em;height:1.6em;justify-content:center;align-items:center;padding:0 .4em;font:680 .84em/1 'Archivo Variable',Arial,sans-serif;font-stretch:86%;border:.09em solid currentColor;margin:0 .45em 0 0;vertical-align:.04em;white-space:nowrap}
+:is(p,td) kbd{margin:0 .1em}
+kbd.face{padding:0;width:1.7em}
+kbd svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2.6}
+/* Buttons are words. The one that leads on is large, and the board begins on it. */
+.primary,.secondary,.iconbtn,.link,.crumb,.plain{display:flex;align-items:center;gap:.7em}
+.primary,.secondary{min-height:2.7rem;padding:.3em calc(var(--in) + .2rem) .3em var(--in);white-space:nowrap}
+.primary{font-size:1.36rem;font-weight:800;font-stretch:80%;line-height:1.1}
+.primary svg{display:none}
+.secondary{font-weight:620;font-stretch:92%}
+.iconbtn{justify-content:center;width:2.7em;height:2.7em}
+.link{text-decoration:underline;text-underline-offset:.24em;text-decoration-color:var(--line);text-decoration-thickness:1px}
+.link.here{text-decoration:none}
+.link.here:after{inset:-.28em -.7em}
+.plain{padding:.4em .7em}
+/* Fields and scales. The number beside a scale says how far it is. */
+select{padding:.36em .6em;border:1px solid var(--line);background:none;color:var(--white)}
+select option{background:#fff;color:#0b0c0d}
+input[type=range]{appearance:none;width:clamp(6rem,15vw,14rem);height:1.5rem;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:.12rem;background:var(--soft)}
+input[type=range]::-moz-range-track{height:.12rem;background:var(--soft)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:.5rem;height:1.2rem;margin-top:-.54rem;background:var(--white);border:0;border-right:.16rem solid var(--red)}
+input[type=range]::-moz-range-thumb{width:.5rem;height:1.2rem;background:var(--white);border:0;border-right:.16rem solid var(--red);border-radius:0}
+input[type=range].rim::-webkit-slider-thumb{width:.8rem;height:1.6rem;margin-top:-.74rem;border-right-width:.26rem}
+input[type=range].rim::-moz-range-thumb{width:.8rem;height:1.6rem;border-right-width:.26rem}
+input[type=checkbox]{width:1.24rem;height:1.24rem}
+::selection{background:var(--face);color:var(--mark)}
+/* High contrast: no plate lets the picture through, and no grey. */
+body.hc{--soft:#fff;--dim:#fff;--line:#ffffff99;--plate:#000;--page:#000;--mark2:#000}
+body.hc :is(.paper,#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet,.card:has(.minimap),.plan){--page:#fff;--white:#000;--soft:#000;--dim:#000;--line:#000a;--mark2:#fff;--mark:#fff;--face:#000}
+body.hc .rim{outline:.2rem solid var(--white)!important}

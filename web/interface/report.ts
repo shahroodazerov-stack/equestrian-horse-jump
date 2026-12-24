@@ -44,7 +44,9 @@ type Sheet={ride:Ride,account:Account,said?:Said,filed?:boolean}
 // Only the sheet on the table is kept.
 let shown:Sheet|undefined,whole=false,part=0
 // How much of the picture the paper covers. The reel keeps the pair beside it.
-export let cover=0
+export let cover=0,below=0
+// The television after the round lies on the same picture: finish.ts.
+export const covers=(side:number,low:number)=>{cover=side;below=low}
 const plus=(n:number,d=2)=>(n<0?'−':'+')+Math.abs(n).toFixed(d)
 // The leader and the next one behind, as far as faults and times compare.
 // In the career only the time to beat is known, that of the best before you.
@@ -162,7 +164,7 @@ export function report(){
  const top=`<header><div><h2>${headline}</h2><p class="kicker">${practised(ride)?tr`Practice.`+' ':day?day.kind+' ':''}${where}. ${who}.</p></div>`
  ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:own?.voice?`${top}</header><div class="body">${words}${figures(q,false,own)}</div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
  announce([headline,where,said?.text].filter(Boolean).join('. '))
- point();unroll();cover=(ui.querySelector('.report .sheet')?.getBoundingClientRect().right??0)/innerWidth
+ point();unroll();below=0;cover=(ui.querySelector('.report .sheet')?.getBoundingClientRect().right??0)/innerWidth
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,c.g[j.index].w).grade||1,tick:j.tick,height:c.g[j.index].h})))
 }
 // The fence of the row in focus is marked on the plan.

@@ -1,38 +1,30 @@
-/* The strap in large, in the same corner. */
-#card{position:absolute;left:var(--pad);bottom:max(4vh,16px);min-width:25em;color:#fbf6ea;line-height:1;white-space:nowrap;transform-origin:0 0;animation:card-enter .3s cubic-bezier(.2,.8,.3,1) backwards;transition:transform .3s cubic-bezier(.5,0,.15,1),opacity .3s}
-/* It draws together until the name lies on the name in the strap. The lines
-   above and below go first, the ground under the name last. */
-#card :is(.top,.facts,.main span){transition:opacity .1s}
-#card .main{transition:opacity .1s .26s}
-#card.leave :is(.top,.facts,.main,.main span){opacity:0}
-#card.leave.gone{opacity:0}
-@keyframes card-enter{from{opacity:0;transform:translateX(-1.4rem)}}
-#card .top{display:flex;gap:1.1em;padding:.5em 1.3em .46em;background:#0b0d0cb8;font-size:1.06em;color:#e6dfd0;box-shadow:inset 0 -1px #fbf6ea1f}
-#card .top span:first-child{font-weight:640;color:#fbf6ea}
-#card .main{display:grid;grid-template:auto auto/auto 1fr;grid-template-areas:"flag name" ". horse";gap:.5em 1.05em;align-items:center;padding:1.15em 1.9em 1.05em 1.3em;background:#0b0d0cd9}
-#card .main img{grid-area:flag;width:3em;height:2em;object-fit:cover}
-#card .main b{grid-area:name;font:560 2.9em/1.05 var(--serif);letter-spacing:-.016em}
-#card .main span{grid-area:horse;font-size:1.36em;font-weight:480;color:#e6dfd0}
-#card .facts{display:grid;gap:.42em;padding:.85em 1.7em .95em 4.78em;background:#0b0d0cd9;font-size:1.12em;font-weight:520;box-shadow:inset 0 1px #fbf6ea1f}
+/* The name card before the round: the strap in large, in the same corner, with
+   the same columns. Then it is cut to the strap. */
+#card{position:absolute;left:var(--pad);bottom:var(--foot);min-width:25em;line-height:1;white-space:nowrap;background:var(--plate)}
+#card.leave{display:none}
+#card .top{display:flex;gap:1.1em;height:2em;align-items:center;padding:0 1.1em;font-size:1.06em;font-weight:560;color:var(--soft);border-bottom:1px solid var(--line)}
+#card .top span:first-child{font-weight:680;color:#fff}
+#card .main{display:grid;grid-template-columns:auto auto 1fr;gap:.45em .75em;align-items:center;padding:.85em 1.5em .8em 1.15em}
+#card .main img{width:2.4em;height:1.6em;object-fit:cover}
+#card .main i{font-size:1.3em;font-weight:560;color:var(--soft)}
+#card .main b{font-size:2.7em;font-weight:780;font-stretch:78%}
+#card .main span{grid-column:3;font-size:1.26em;font-weight:500;color:var(--soft)}
+#card .facts{display:grid;gap:.4em;padding:.65em 1.1em .75em;font-size:1.14em;font-weight:600;border-top:1px solid var(--line)}
 #card .facts[hidden]{display:none}
-/* Before a round that decides something the fact is what one reads first: two
-   short lines in large letters over the name, and what is behind it under them. */
+/* Before a round that decides something the fact stands on top, in the size of a
+   name, and the pair below it. */
 #card.decides{display:grid;min-width:0;width:max-content;max-width:33em}
-#card.decides .top{order:0}
-#card.decides .facts{order:1;gap:.62em;padding:1.35em 2.2em 1.3em 1.3em;background:#0b0d0cf2;box-shadow:none}
-#card.decides .facts span:first-child{font:560 2.62em/1.06 var(--serif);letter-spacing:-.02em;color:#fffaf0;white-space:normal;text-wrap:balance}
-#card.decides .facts span+span{font-size:1.16em;line-height:1.3;color:#d9d1c1;white-space:normal}
-#card.decides .main{order:2;padding-block:.95em .9em;background:#0b0d0cd0}
-#card.decides .main b{font-size:1.9em}
-#card.decides .main span{font-size:1.2em}
-#card.lesson .main{grid-template-areas:"name name" "horse horse"}
-.strap{transition:opacity .1s .22s}
-.nextup{transition:opacity .25s .12s}
-.carded :is(.strap,.nextup,.condition){opacity:0;transition:none}
+#card.decides .facts{order:1;gap:.5em;padding:.95em 1.1em 1em;border:0}
+#card.decides .facts span:first-child{font-size:2.3em;font-weight:780;font-stretch:78%;line-height:1.05;white-space:normal}
+#card.decides .facts span+span{font-size:1.1em;line-height:1.3;color:var(--soft);white-space:normal}
+#card.decides .main{order:2;border-top:1px solid var(--line);padding-block:.7em}
+#card.decides .main b{font-size:1.7em}
+#card.decides .main span{font-size:1.1em}
+#card.lesson .main{grid-template-columns:1fr}
+#card.lesson .main span{grid-column:1}
+.carded :is(.strap,.nextup,.condition){visibility:hidden}
 /* The voices often begin while it stands. Then they have the other corner. */
-.carded #spoken{left:auto;right:var(--pad);top:auto;bottom:max(4vh,16px)}
+.carded #spoken{left:auto;right:var(--pad);top:auto;bottom:var(--foot)}
 @media (max-width:900px),(pointer:coarse){.carded #spoken{right:auto;left:var(--pad);max-width:calc(100vw - 2*var(--pad))}}
-body.hc #card>*{background:#000}
 body.hc #card{outline:.13rem solid #fff}
-@media (max-width:760px),(pointer:coarse){#card{bottom:auto;top:calc(max(4vh,16px) + 3em);min-width:0;max-width:calc(100vw - 2*var(--pad))}#card .main b{font-size:2em}#card .facts{padding-left:1.4em;white-space:normal}#card.decides .facts span:first-child{font-size:1.9em}#card.decides .main b{font-size:1.6em}}
-@media (prefers-reduced-motion:reduce){#card{animation:none;transition:none}}
+@media (max-width:760px),(pointer:coarse){#card{bottom:auto;top:calc(max(4vh,16px) + 3em);min-width:0;max-width:calc(100vw - 2*var(--pad))}#card .main b{font-size:1.9em}#card .facts{white-space:normal}#card.decides .facts span:first-child{font-size:1.8em}#card.decides .main b{font-size:1.5em}}

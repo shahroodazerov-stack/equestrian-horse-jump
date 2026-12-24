@@ -1,7 +1,7 @@
 // The name card at the entrance, before the round: who comes in, on which
 // horse, what the two have done, and what they need now. It is the strap in
-// large. When the horse walks on, or after five seconds, it draws together
-// into the strap. Every line is a fact out of the save, or it is not there.
+// large. When the horse walks on, or after five seconds, the picture cuts to the
+// strap. Every line is a fact out of the save, or it is not there.
 import './card.css'
 import {counted,language,say,tr} from '../../content/text'
 import {coat} from '../../content/coats'
@@ -15,6 +15,7 @@ import {twoRounds} from '../show'
 import {watch} from './ahead'
 import {moment,type Moment} from './decides'
 import {leader} from './gap'
+import {allowed,rider} from './names'
 import {weekend} from './weekend'
 const small=(t:string)=>language!=='en'?t:t.replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase())
 // The pair, in one line under the name.
@@ -58,14 +59,7 @@ export function cardHtml(){
  const c=app.course,p=entrant()
  if(app.lessonAt>=0)return `<div id="card" class="lesson"><div class="main"><b>${lessonTitle(app.lessonAt)}</b><span>${titleOf(c)}</span></div></div>`
  const town=c.mode===2&&!c.land?tr`Attica`:townOf(c),{horse,done}=pair()
- return `<div id="card"><div class="top"><span>${town}</span><span>${titleOf(c)}</span></div><div class="main"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><b>${p.name}</b><span>${horse}</span></div><div class="facts" data-done="${done.replace(/"/g,'')}"></div></div>`
-}
-// The large name moves onto the small one. Without a strap the card just goes.
-function settle(e:HTMLElement){
- const from=e.querySelector<HTMLElement>('.main b'),to=document.querySelector<HTMLElement>('.strap .who b')
- if(!from||!to?.offsetWidth||app.lessonAt>=0){e.classList.add('gone');return}
- const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),o=e.getBoundingClientRect(),k=parseFloat(getComputedStyle(to).fontSize)/parseFloat(getComputedStyle(from).fontSize)
- e.style.transform=`translate(${(b.left-o.left-(a.left-o.left)*k).toFixed(1)}px,${(b.top+b.height/2-o.top-(a.top+a.height/2-o.top)*k).toFixed(1)}px) scale(${k.toFixed(4)})`
+ return `<div id="card"><div class="top"><span>${town}</span><span>${titleOf(c)}</span></div><div class="main"><img src="${colours(p.team)}" alt="" width="60" height="40"><i>${p.team}</i><b>${rider(p.name)}</b><span>${horse}</span></div><div class="facts" data-done="${done.replace(/"/g,'')}"></div></div>`
 }
 let since=0
 export function freshCard(){since=0}
@@ -83,5 +77,5 @@ export function card(){
   since=performance.now()
  }
  const age=performance.now()-since,s=app.run.s
- if(!e.classList.contains('leave')&&(age>5200||age>700&&s[4]>1.1)){settle(e);e.classList.add('leave');hud.classList.remove('carded');setTimeout(()=>{e.hidden=true},app.cfg.reduced?0:380)}
+ if(!e.classList.contains('leave')&&(age>5200||age>700&&s[4]>1.1)){e.classList.add('leave');hud.classList.remove('carded');setTimeout(()=>{e.hidden=true})}
 }

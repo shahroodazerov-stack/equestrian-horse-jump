@@ -29,7 +29,7 @@ export function sheet(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,full=fal
 // to the left is a line to the left. North does not help anybody at a gallop.
 const track=new WeakMap<P[],{at:number,index:number}>()
 let facing=0,drawnAt=0
-const chalk='#fbf6ea',night='#0b0d0c'
+const chalk='#ffffff',night='#0b0c0d'
 export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[],ghost?:Float32Array,wide=false){
  const ctx=canvas.getContext('2d')!,w=canvas.width,h=canvas.height,k=w/300,cx=w*.5,cy=h*.74
  const small=c.len<700,scale=(small?2.4:1.8)*k
@@ -43,7 +43,7 @@ export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[
  const nearest=(p:readonly number[],a=0,b=route.length)=>{let best=Infinity,index=a;for(let i=Math.max(0,a);i<Math.min(route.length,b);i++){const d=len(route[i],p as P);if(d<best){best=d;index=i}}return index}
  const old=track.get(route),from=old?.index===next?old.at:Math.max(0,nearest(c.g[Math.max(0,next-1)].p)-60),here=nearest([s[1],s[2]],from,from+900)
  track.set(route,{at:Math.max(0,here-40),index:next})
- ctx.save();ctx.clearRect(0,0,w,h);ctx.fillStyle=night+'b8';ctx.fillRect(0,0,w,h)
+ ctx.save();ctx.clearRect(0,0,w,h);ctx.fillStyle=night+'e6';ctx.fillRect(0,0,w,h)
  ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.lineJoin='round';ctx.lineCap='round'
  const line=(a:number,b:number)=>{ctx.beginPath();for(let i=Math.max(0,a);i<Math.min(route.length,b);i+=3){const q=to(route[i]);ctx.lineTo(q[0],q[1])}}
  const reach=540
@@ -73,8 +73,8 @@ export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[
   if(Math.hypot(x-cx,y-cy)<34*k){x=cx+(x<cx?-1:1)*(wide*.5+22*k)}
   ctx.fillStyle=first?chalk:night;ctx.fillRect(x-wide*.5,y-high*.5,wide,high)
   if(!first){ctx.strokeStyle=chalk;ctx.lineWidth=2.4*k;ctx.strokeRect(x-wide*.5,y-high*.5,wide,high)}
-  ctx.fillStyle='#d0312a';ctx.fillRect(x+wide*.5-(first?6:4)*k,y-high*.5,(first?6:4)*k,high)
-  ctx.fillStyle=first?'#14110d':chalk;ctx.fillText(name,x-2*k,y+2*k)
+  ctx.fillStyle='#c8102e';ctx.fillRect(x+wide*.5-(first?6:4)*k,y-high*.5,(first?6:4)*k,high)
+  ctx.fillStyle=first?night:chalk;ctx.fillText(name,x-2*k,y+2*k)
  }
  ctx.translate(cx,cy);ctx.rotate(Math.atan2(Math.sin(s[3]-facing),Math.cos(s[3]-facing)))
  ctx.beginPath();ctx.moveTo(0,-25*k);ctx.lineTo(17*k,17*k);ctx.lineTo(0,8*k);ctx.lineTo(-17*k,17*k);ctx.closePath()

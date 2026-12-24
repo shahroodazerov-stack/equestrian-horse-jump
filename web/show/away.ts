@@ -11,7 +11,7 @@ import {onScreen} from '../app/screens'
 import {app,motion} from '../app/state'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
-import {aside} from '../interface/finish'
+import {beside} from '../interface/finish'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
 import {RideOut,seconds,type Tripod} from './way-out'
@@ -21,7 +21,7 @@ import './away.css'
 export const stand={home:false}
 // The camera of the ride goes along through the bend, then one on a tripod takes over.
 const cutAt=2.3
-let out:RideOut|undefined,carry=0,shot:Tripod|undefined
+let out:RideOut|undefined,carry=0,shot:Tripod|undefined,moved=0
 const eye=new PerspectiveCamera(30,1,.04,1800)
 
 const leads=(faults:number,time:number)=>{
@@ -34,7 +34,7 @@ export function rideAway(){
  const run=app.run,r=app.lastResult.result
  if(r.status!==1||app.lessonAt>=0||app.rehearsal||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
  page('away','results')
- out=new RideOut(run,app.course);carry=0;app.hud=true
+ out=new RideOut(run,app.course);carry=0;moved=0;app.hud=true
  hudView();el('hud').classList.add('away')
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
@@ -44,7 +44,7 @@ export function rideAway(){
 }
 // Seconds since the finish, for the board that comes over this picture.
 export const since=()=>out?.at??-1
-const stop=()=>{out=undefined;shot=undefined;app.view.lend();results()}
+const stop=()=>{out=undefined;shot=undefined;app.view.lend();app.view.optics.side=0;results()}
 // A press that was still meant for the ride does not take the moment away.
 export const goOn=()=>{if(out&&out.at>.7)stop()}
 
@@ -65,17 +65,18 @@ onScreen('away',{open:goOn,frame(now,dt){
  if(out.at>=seconds){stop();return}
  if(!canDraw())return
  discardDraw()
- const at=motion.sample(s,carry)
+ const at=motion.sample(s,carry),room=beside()
+ // Behind the horse the picture moves over before the plate is read.
+ moved=app.cfg.reduced?1:Math.min(1,moved+dt*3.5);app.view.optics.side=moved*(room.x-.5)
  if(shot&&out.at>=cutAt){
   // The lens keeps the pair at the same size and looks a little ahead of them.
   const to:At=[at[1]+.5*Math.sin(at[3]),1.42+at[33],-at[2]-.5*Math.cos(at[3])],away=Math.hypot(to[0]-shot.at[0],to[2]-shot.at[2])
-  const e={at:shot.at,to,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03},k=aside()*1.95*innerWidth/innerHeight/away
-  // The board stands on the left, so the pair walks on the right.
-  e.to=[to[0]+k*(to[2]-shot.at[2]),to[1],to[2]-k*(to[0]-shot.at[0])]
+  const e={at:shot.at,to,fov:Math.min(62,2*Math.atan(room.span/2/away)*180/Math.PI),open:.03}
   through(eye,e,0)
+  eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
   app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),travel:undefined})
  }
- app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
+ app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,moved*(1-2*room.y),run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)
  app.audio.loop(false,s,false,app.course)

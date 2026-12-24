@@ -1,33 +1,32 @@
 /* Photo mode: the picture, and on its lower edge the dials of a camera. The dark
    of the television, small, flat. Every dial is a window on its scale: the needle
    stands still and the marks go past it. */
-.photo{position:absolute;inset:0;pointer-events:none;color:#fbf6ea}
-.photo .strip{position:absolute;left:50%;bottom:max(3vh,14px);transform:translateX(-50%);max-width:calc(100vw - 2*max(2vw,12px));pointer-events:auto;display:grid;gap:0;background:#0b0d0cdb;transition:opacity .14s,transform .14s}
+.photo{position:absolute;inset:0;pointer-events:none;color:#fff}
+.photo .strip{position:absolute;left:50%;bottom:max(3vh,14px);transform:translateX(-50%);max-width:calc(100vw - 2*max(2vw,12px));pointer-events:auto;display:grid;gap:0;background:var(--plate);transition:opacity .14s,transform .14s}
 .photo.bare .strip{opacity:0;pointer-events:none;transform:translate(-50%,.6rem)}
 .photo .dials{display:flex}
-.photo .dial{position:relative;display:grid;gap:.3em;justify-items:center;width:6.7rem;min-width:0;padding:.58em .2em .5em;background:none;border-radius:0;box-shadow:none;color:#c9c2b4;line-height:1;touch-action:pan-y;cursor:ew-resize}
-.photo .dial+.dial{box-shadow:inset 1px 0 #fbf6ea17}
-.photo .dial span{font-size:.88rem;font-weight:460;letter-spacing:.002em}
-.photo .dial b{font-size:1.26rem;font-weight:620;font-stretch:92%;font-variant-numeric:tabular-nums;color:#efe9dc;white-space:nowrap}
+.photo .dial{position:relative;display:grid;gap:.3em;justify-items:center;width:6.7rem;min-width:0;padding:.58em .2em .5em;background:none;color:var(--soft);line-height:1;touch-action:pan-y;cursor:ew-resize}
+.photo .dial span{font-size:.88rem;font-weight:460}
+.photo .dial b{font-size:1.26rem;font-weight:620;font-stretch:92%;font-variant-numeric:tabular-nums;color:var(--white);white-space:nowrap}
 /* The scale. Marks are 11 pixels apart, every fifth is longer. */
-.photo .dial i{position:relative;display:block;width:100%;height:.72rem;overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000 6%,#000 38% 62%,#0000 94%);mask:linear-gradient(90deg,#0000 6%,#000 38% 62%,#0000 94%);opacity:.5}
+.photo .dial i{position:relative;display:block;width:100%;height:.72rem;overflow:hidden;opacity:.5}
 .photo .dial u{position:absolute;left:50%;top:0;height:100%;display:flex;transform:translateX(calc(-11px*var(--at,0)));transition:transform .13s cubic-bezier(.2,.75,.3,1);text-decoration:none}
-.photo .dial s{flex:none;width:11px;height:.36rem;margin-left:-.5px;margin-right:.5px;background:linear-gradient(#fbf6eab0,#fbf6eab0) 0 0/1px 100% no-repeat}
+.photo .dial s{flex:none;width:11px;height:.36rem;margin-left:-.5px;margin-right:.5px;background:linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat}
 .photo .dial s:nth-child(5n+1){height:.56rem}
-.photo .dial i::after{content:'';position:absolute;left:calc(50% - 1px);top:0;width:2px;height:100%;background:#fffaf0}
+.photo .dial i::after{content:'';position:absolute;left:calc(50% - 1px);top:0;width:2px;height:100%;background:#fff}
 /* The one that is being turned. It says so with light and with two arrows. */
-.photo .dial.on{background:#fbf6ea14;color:#fbf6ea;outline:0;box-shadow:inset 0 2px #fffaf0}
-.photo .dial.on b{color:#fffdf6}
+.photo .dial.on{background:var(--tint);color:#fff;outline:0}
+.photo .dial.on b{color:var(--white)}
 .photo .dial.on i{opacity:1}
 .photo .dial.on::before,.photo .dial.on::after{content:'';position:absolute;top:1.78rem;border:.28rem solid #0000;width:0;height:0}
-.photo .dial.on::before{left:.35rem;border-right-color:#fbf6ea;border-left-width:0}
-.photo .dial.on::after{right:.35rem;border-left-color:#fbf6ea;border-right-width:0}
+.photo .dial.on::before{left:.35rem;border-right-color:#fff;border-left-width:0}
+.photo .dial.on::after{right:.35rem;border-left-color:#fff;border-right-width:0}
 .photo .dial.low::before,.photo .dial.high::after{opacity:.22}
-.photo .dial:hover:not(.on){background:#fbf6ea0a}
-.photo .does{display:flex;justify-content:flex-end;gap:.2rem 1.5rem;padding:.42rem .9rem .46rem;box-shadow:inset 0 1px #fbf6ea1f}
-.photo .does button{display:flex;align-items:center;gap:.5em;padding:.25em 0;background:none;border-radius:0;box-shadow:none;font-size:.94rem;font-weight:480;line-height:1.1;color:#d9d1c1}
-.photo .does .take{margin-right:auto;font-weight:640;color:#fffaf0}
-.photo .told{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;font-size:.94rem;color:#d9d1c1}
+.photo .dial:hover:not(.on){background:var(--tint)}
+.photo .does{display:flex;justify-content:flex-end;gap:.2rem 1.5rem;padding:.42rem .9rem .46rem}
+.photo .does button{display:flex;align-items:center;gap:.5em;padding:.25em 0;background:none;font-size:.94rem;font-weight:480;line-height:1.1;color:var(--soft)}
+.photo .does .take{margin-right:auto;font-weight:640;color:#fff}
+.photo .told{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;font-size:.94rem;color:var(--soft)}
 .photo.saved .told{display:block}
 .photo.saved .does [data-press]{display:none}
 .photo.saved .does .take{margin-right:0}
@@ -36,7 +35,7 @@
 .photo .does kbd{margin:0;font-size:.8rem;padding:.12em .42em}
 /* Lines to compose by. They are never in the picture. */
 .photo .thirds{position:absolute;inset:0;opacity:0;transition:opacity .14s}
-.photo .thirds i{position:absolute;background:#fffaf066;box-shadow:0 0 0 .5px #0003}
+.photo .thirds i{position:absolute;background:#ffffff80;outline:.5px solid #0003}
 .photo .thirds i:nth-child(-n+2){top:0;bottom:0;width:1px;left:33.333%}
 .photo .thirds i:nth-child(2){left:66.667%}
 .photo .thirds i:nth-child(n+3){left:0;right:0;height:1px;top:33.333%}
@@ -51,7 +50,7 @@
 body.hc .photo .strip{background:#000;outline:.13rem solid #fff}
 body.hc .photo .dial.on{background:#fff;color:#000}
 body.hc .photo .dial.on b{color:#000}
-body.hc .photo .dial.on s{background-image:linear-gradient(#000,#000)}
+body.hc .photo .dial.on s{border-color:#000}
 body.hc .photo .dial.on i{opacity:1}
 body.hc .photo .dial.on i::after{background:#000}
 body.hc .photo .dial.on::before{border-right-color:#000}

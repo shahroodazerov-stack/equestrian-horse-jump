@@ -1,19 +1,21 @@
-/* The number over the next fence: a plate on a stick. x and y are the top of
-   the stick. The red edge is the side of the red flag. */
-#mark{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;transition:opacity .15s;color:#fbf6ea}
-#mark .stem{position:absolute;left:-1px;top:0;width:2px;height:var(--stem,0);background:#fbf6ea;box-shadow:0 0 0 1px #0b0d0c66}
-#mark>div{position:absolute;left:-1px;top:0;display:flex;align-items:center;white-space:nowrap}
+/* The board at the next fence, on its stick. x and y are the top of the stick.
+   The red edge is on the side of the red flag. */
+#mark{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+#mark .stem{position:absolute;left:-1px;top:0;width:2px;height:var(--stem,0);background:#fff}
+#mark>div{position:absolute;left:-1px;top:0;display:flex;align-items:stretch;white-space:nowrap;line-height:1}
 #mark.left>div{left:auto;right:-1px;flex-direction:row-reverse}
-#mark b{background:#fbf6ea;color:#14110d;font-size:1.5em;font-weight:680;line-height:1;padding:.2em .46em .18em .42em;min-width:1.5em;text-align:center;box-shadow:inset -.16em 0 var(--red),0 0 0 1px #0b0d0c40}
-#mark span{margin:0 .5em;font-size:1.08em;font-weight:620;text-shadow:0 1px 5px #000c,0 0 2px #000a}
-#mark .pips{display:flex;gap:.3em;margin:0 .6em}
-#mark .pips i{width:.52em;height:.52em;background:#fbf6ea;box-shadow:0 0 0 1px #0b100d80,0 1px 4px #0008}
-#mark.ready b{background:#14110d;color:#fbf6ea;box-shadow:inset -.16em 0 var(--red),0 0 0 .12em #fbf6ea}
-#mark.tight :is(.pips,span){position:absolute;bottom:100%;left:0;margin:0 0 .45em}
+#mark b{background:#fff;color:#0b0c0d;font-size:1.5em;font-weight:760;font-stretch:80%;padding:.18em .4em .17em;min-width:1.55em;text-align:center;border-right:.2em solid var(--red)}
+#mark span{display:grid;align-items:center;font-size:1.04em;font-weight:660;background:var(--plate);padding:0 .5em}
+/* One square for every stride that is left. */
+#mark .pips{display:flex;align-items:center;gap:.24em;background:var(--plate);padding:0 .5em}
+#mark .pips i{width:.5em;height:.8em;background:#fff}
+#mark.ready b{background:#0b0c0d;color:#fff;outline:.12em solid #fff}
+#mark.tight :is(.pips,span){position:absolute;bottom:100%;left:0;height:1.6em}
 #mark.tight.left :is(.pips,span){left:auto;right:0}
-/* Out of sight: an arrow points the way. */
+/* Out of sight: which way. */
 #mark[data-edge] .stem{display:none}
-#mark[data-edge]>div{transform:translate(-50%,0);left:0;right:auto;flex-direction:column;gap:.3em}
-#mark[data-edge]:after{content:'';position:absolute;top:.56em;width:.8em;height:.8em;border:solid #fbf6ea;border-width:0 0 .24em .24em;filter:drop-shadow(0 1px 3px #000b)}
-#mark[data-edge=left]:after{left:-2.5em;transform:rotate(45deg)}
-#mark[data-edge=right]:after{left:1.7em;transform:rotate(225deg)}
+#mark[data-edge]>div{transform:translate(-50%,0);left:0;right:auto;flex-direction:column}
+#mark[data-edge] span{height:1.6em;justify-content:center}
+#mark[data-edge]:after{content:'';position:absolute;top:.62em;border:solid transparent;border-width:.55em .7em}
+#mark[data-edge=left]:after{left:-2.9em;border-right-color:#fff}
+#mark[data-edge=right]:after{left:1.5em;border-left-color:#fff}
