@@ -15,6 +15,7 @@
 #include "going.h"
 #include "world/horse.h"
 #include "world/over.h"
+#include "world/rider.h"
 #ifdef __EMSCRIPTEN__
 #define ABI extern "C" __attribute__((used,visibility("default")))
 #else
@@ -136,13 +137,15 @@ struct World{
  float mood,aside;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
  float word;                   // the rider asks for the other lead with everything he has, seconds left
+ rider::Rider man;             // the body of the rider, see world/rider.h
+ float heave,went,drops;       // how the saddle moved in the last tick, up and ahead, and how hard he fell into it over this fence
  over::Way way;                // the poles that he has touched and those that lie on the ground
  uint64_t strewn;              // a bit for each fence that has cost its four faults
  float knock,taken;            // the hardest blow of a leg over this fence, m/s, and the speed that went into the poles
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==44&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==80);
 static World world,copybuf;static World& w=world;static State& s=world.s;
-static Gate gates[64],loadbuf[64];static int n;static over::Gate posts[64];
+static Gate gates[64],loadbuf[64];static int n;static over::Gate posts[64];static rider::Move felt; // what the saddle did in the last tick, for the bench
 // A corner in the country: a point on one flag, -1 on the right one and 1 on the left one, and
 // the full depth on the other. `spreads` is that depth. gates[i].depth is what he has to jump
 // where he comes to it.
@@ -661,7 +664,7 @@ void launch(int i,float off,float align,float will,int why){
  w.time=0;w.travelled=0;w.landLead=s.lead;
  for(int k=0;k<2;k++){w.bobVel[k]=w.moving[k]-(k?rearing:0);w.bobFrom[k]=w.plain[k]-(k?rear:0)+w.moving[k]*dt;}
  w.bobAt=-dt;w.bobSpan=.17f;
- w.active=i;w.hit=w.planes=w.signal=0;w.knock=w.taken=0;w.cut=gates[i].depth;
+ w.active=i;w.hit=w.planes=w.signal=0;w.knock=w.taken=w.drops=0;w.cut=gates[i].depth;
  r.takeOff=along(g,s.u,s.v)*-1-align*(right?s.foot[0].x:s.foot[2].x);
  s.request=0;w.asked=-1;w.size=1;
  emit(TakeOff,i,s.dist,-1,-1,0,0,0,0,w.slot);
@@ -1115,9 +1118,10 @@ void poles(){
 // up again as it goes down. Who is left behind hangs on the mouth and the hind legs drop.
 void fold(){
  const bool own=!helps(2),rein=!helps(1);const float x=s.air;Report&r=w.report[w.slot];
- const float right=.8f*ease(.02f,.34f,x)*(1-ease(.66f,.98f,x)),took=rein?w.took:0;
- if(x<.72f)w.behind=min(1.f,w.behind+dt*max(0.f,right-w.sat-.20f)/(.27f*w.a.total));
- const float mouth=clamp(max(took*ease(0,.15f,x),.55f*w.behind-.08f)),soon=x>.35f&&x<.9f?max(0.f,-w.sat-.1f):0;
+ const float took=rein?w.took:0;
+ if(own&&x<.8f)w.behind=max(w.behind,clamp((-w.man.ahead-tune.leftFree)/tune.leftFar));
+ w.drops=max(w.drops,w.man.thump);
+ const float mouth=clamp(max(took*ease(0,.15f,x),own?(w.man.hang-15)/170:0)),soon=own&&x>.3f?clamp(w.drops/1.8f):0;
  const bool with=own&&w.behind<.12f&&w.ahead<.12f&&took<.12f;
  w.heavyHind=follow(w.heavyHind,with?-tune.foldRight:tune.foldLate*w.behind+.13f*soon,1.1f);
  w.heavyFore=follow(w.heavyFore,with?-tune.foldRight:.12f*took+.05f*w.behind+.05f*w.ahead,1.1f);
@@ -1143,6 +1147,8 @@ ABI Input* sim_input(){return &input;}
 ABI State* sim_get_state(){return &s;}
 ABI Event* sim_read_events(){return events;}
 ABI horse::Horse* sim_body(){return &w.body;}
+ABI rider::Rider* sim_rider(){return &w.man;}
+ABI rider::Move* sim_felt(){return &felt;}
 ABI Report* sim_reports(){return w.report;}
 ABI Tuning* sim_knobs(){return &tune;}
 ABI int sim_knob_count(){return sizeof(Tuning)/4;}
@@ -1316,8 +1322,8 @@ void legs(bool tap){
  if(s.gait>=3)s.imp+=(1-s.imp)*tune.legFills*s.beat*(1-.7f*w.dull)*(.45f+.9f*min(.6f,s.collect))*(1-.6f*s.against)*firm()*(1-.5f*sq(1-s.tank));
  s.leg=1;w.tapped=0;
 }
-// Where he sits. His body is behind the horse's: it goes up without him and comes down
-// before him.
+// Where he sits. The hands and knees of the player say where he wants to be. Where he is,
+// his own weight decides: the horse goes up without him and comes down before him.
 void weight(){
  float to=clamp(input.lateral,-1,1);
  if(helps(2)){
@@ -1325,7 +1331,22 @@ void weight(){
   else if(w.sinceSeat<.5f)to=min(to,-.35f);
  }
  if(s.down>0)to=0;
- w.sat=follow(w.sat,to,6.5f);s.weight=follow(s.weight,w.sat,9);
+ const float up=(w.moving[0]-w.heave)/dt,on=(s.speed-w.went)/dt;w.heave=w.moving[0];w.went=s.speed;
+ rider::Move m{};
+ m.pitch=clamp(s.pitch,-.5f,.6f);m.lean=clamp(w.body.lean,-.5f,.5f);
+ if(s.air>=0){
+  // The hind feet push him forward and up, and then he falls like a stone, nose up or down.
+  const float a=clamp(up,-14.f,24.f);
+  if(a>0){m.az=a;m.ax=.24f*a;}else{m.az=a*rider::cosine(m.pitch);m.ax=a*rider::sine(m.pitch);}
+  m.lean=0;
+ }else{m.az=clamp(up,-9.f,20.f);m.ax=clamp(on,-9.f,9.f);m.ay=clamp(s.turn*s.speed,-9.f,9.f);}
+ felt=m;rider::Want q{};
+ q.ahead=to>0?.17f*to:.13f*to;q.side=.08f*s.steer;q.up=w.high+.11f*max(0.f,to);
+ q.grip=helps(2)?1:(s.irons==3?.1f:s.irons>0?.55f:1)*ease(.05f,.4f,s.seat);
+ if(!(w.man.mass>0))rider::set(w.man);
+ if(s.down>0)rider::set(w.man);else rider::step(w.man,q,m);
+ w.sat=w.man.ahead>0?w.man.ahead/.17f:w.man.ahead/.13f;
+ s.weight=follow(s.weight,clamp(w.sat,-1,1),12);
  w.sinceSeat=s.air>=0?0:w.sinceSeat+dt;
 }
 // The hand. It takes and gives. Held on, he leans against it, and in the end he pulls.

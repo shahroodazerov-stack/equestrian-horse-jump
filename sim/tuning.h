@@ -119,6 +119,8 @@ X(eyeFull,      .09f,  "share", "the full help with the distance does more") \
 X(eyeHigh,      .50f,  "share", "the help with the distance does less at high fences") \
 X(eyeWithin,    .05f,  "share", "the horse finds the second part of a double by himself") \
 X(poiseCarried, .24f,  "share", "he carries himself on a hind leg that steps under") \
+X(leftFree,     .035f, "m",     "a rider a little behind costs nothing") \
+X(leftFar,      .22f,  "m",     "being left behind counts later") \
 X(landKeeps,    .80f,  "share", "who goes with him lands on a canter that goes on as it was") \
 X(eyeError,     .33f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \

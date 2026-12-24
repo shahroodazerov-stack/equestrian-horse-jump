@@ -43,7 +43,7 @@ export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard',Skill>={
 // Everything a rider reads from the state. The gauges of impulsion and heat,
 // the marks for strides and miss, and what the seat tells him.
 const seen=[1,2,3,4,5,6,7,8,9,10,11,14,19,20,21,22,24,25,26,29,32,31,St.Impulsion,St.Heat,St.Seat,St.LookAt,St.LookHow,St.Left,St.Miss,St.Tank,St.Hand]
-const gain=+(process.env.GAIN??1.7),quick=+(process.env.QUICK??.4),rate=+(process.env.RATE??1.85)
+const gain=1.7,quick=.4,rate=1.85 // how fast he mends a miss, how he rides at a fence, his strides a second
 const HAND=180 // where he remembers his own hands
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const bell=(r:Dice)=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())
