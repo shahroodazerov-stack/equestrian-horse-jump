@@ -43,3 +43,10 @@ export function buy(c:K.Career,m:Memory,id:string):boolean{
  const r=placed(m,p);c.cash-=n
  keep(p.id,{kept:n,...(r?.pos?{pos:r.pos,among:r.of}:{}),...(p.first?{first:p.first}:{})});drop(all(c).filter(q=>!q.kept&&!q.held).map(q=>q.id));return true
 }
+// The winter is over. What was laid aside for the album goes, but for the prints that lie in
+// it and the best one of each horse: that is for its own pages on the day it leaves.
+export function yearOver(c:K.Career,used:readonly string[]){
+ const old=all(c).filter(p=>p.held&&!p.kept&&p.season<c.season),best=new Map<string,Print>(),worth=(p:Print)=>value(p.shot,p.pos)
+ for(const p of old){const k=p.h+'/'+p.season,b=best.get(k);if(!b||worth(p)>worth(b))best.set(k,p)}
+ const stays=new Set([...used,...[...best.values()].map(p=>p.id)]);drop(old.filter(p=>!stays.has(p.id)).map(p=>p.id))
+}

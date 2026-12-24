@@ -11,7 +11,7 @@ import {packAssists} from '../../content/ride-events'
 import {traitsOf} from '../../content/horses'
 import {neutral} from '../../content/horse'
 import {coursesAt,stops,visit} from '../../content/circuit'
-import type {Course} from '../../content/courses'
+import {label,type Course} from '../../content/courses'
 import type {Ride} from '../../web/vault'
 import {Rider,skills} from '../riding/players'
 import {shots} from '../../web/career/photos/moments'
@@ -29,17 +29,22 @@ export async function open(canvas:HTMLCanvasElement){
  const view=await gameView(canvas),rides=new Map<string,Ride>();let key='';const w=window as unknown as Record<string,unknown>;w.view=view
  // rider=stop takes all pace away from a timid horse before the third fence, as in
  // tools/shoot/scripted.ts. `only` picks one of the pictures, `turn` where the list of places begins.
- w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,low,evening=false,only,turn=0,fast=0,frames=5}:{frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
-  const name=[site,k,mount,low,evening].join(),preset=presets[low?'performance':'cinematic'],c:Course=visit(coursesAt(site)[k],site,mount,stops[site].sand,false,evening)
+ w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,low,evening=false,only,turn=0,fast=0,frames=5,course,want}:{course?:Course,want?:{kind?:string,num?:string,clear?:boolean},frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
+  const name=[course?course.id+course.name:site,k,mount,low,evening].join(),preset=presets[low?'performance':'cinematic'],c:Course=course??visit(coursesAt(site)[k],site,mount,stops[site].sand,false,evening)
   if(name!==key){await travel(c);view.prepare(c,mount%3,preset.low,preset.rich,false,preset);key=name}
   view.resize(1);view.optics.still=true
   const id=name+rider+seed+fast;let ride=rides.get(id)
   if(!ride){
-   const stop=rider==='stop',skill=skills[(stop?'near':rider) as 'near'],mountOf={...neutral,...traitsOf(mount),...stop?{courage:5,trust:15}:{}},run=new Run(coreOf(version),c,mount%3,packAssists(skill.help),0,0,undefined,{version,mount:mountOf}),man=new Rider(c,skill,seed,fast)
+   // With a course of the career (album.ts) the rider goes again until the round has what
+   // the career says: clear, or the rail at that fence.
+   const suits=(r:Ride)=>!want||(!want.clear||r.result.status===1&&!r.result.score)&&(!want.num||r.events.filter(e=>e.type===6).length===1&&r.events.some(e=>e.type===6&&label(c.g[e.index])===want.num))
+   for(let n=0;n<(want?48:1)&&!(ride&&suits(ride));n++){
+   const stop=rider==='stop',skill=skills[(stop?'near':want?.num&&n%3?'good':rider) as 'near'],mountOf={...neutral,...traitsOf(mount),...stop?{courage:5,trust:15}:{}},run=new Run(coreOf(version),c,mount%3,packAssists(skill.help),0,0,undefined,{version,mount:mountOf}),man=new Rider(c,skill,seed+(n?'/'+n:''),fast)
    while(!run.finished&&run.s[0]<120*c.limit*1.8){const k=man.ride(run.s);if(stop&&run.s[24]===3&&run.s[21]<13&&run.s[19]<0){k[1]=-1;k[2]=0;k[3]=0;k[5]=run.s[21]<7&&run.s[5]>2?2:0}run.step(k)}
    ride=structuredClone(run.finish(run.finished?0:6));ride.c=c;rides.set(id,ride)
+   }
   }
-  const list=shots(ride,3,sunOf(view.scene)),out:unknown[]=[],not:Style[]=[]
+  const all=shots(ride!,want?8:3,sunOf(view.scene)),hit=want?.kind?all.filter(q=>q.kind===want.kind&&(!want.num||q.num===want.num)):[],list=hit.length?hit.slice(0,1):want?all.filter(q=>q.kind==='effort'||q.kind==='last').slice(0,1):all,out:unknown[]=[],not:Style[]=[]
   for(const [i,shot] of list.entries()){
    if(only!==undefined&&i!==only)continue
    const make=(gather:number)=>develop(view,coreOf(ride!.version),ride!,shot,{turn:turn+i,sun:sunOf(view.scene),not,gather});let steps=make(1),n=steps.next()
@@ -49,7 +54,7 @@ export async function open(canvas:HTMLCanvasElement){
    steps=make(frames);n=steps.next();while(!n.done)n=steps.next()
    if(!n.value){out.push({i,shot,none:true});continue}
    not.push(n.value.place.style);const print=cutOut(canvas,n.value.cut),b=(await jpeg(print))!,data=new Uint8Array(await b.arrayBuffer());let s='';for(const v of data)s+=String.fromCharCode(v)
-   out.push({i,text:caption(shot),kind:shot.kind,tick:shot.tick,style:n.value.place.style,room:+n.value.place.room.toFixed(2),fov:+n.value.fov.toFixed(1),bytes:b.size,data:btoa(s)})
+   out.push({i,shot,text:caption(shot),kind:shot.kind,tick:shot.tick,style:n.value.place.style,room:+n.value.place.room.toFixed(2),fov:+n.value.fov.toFixed(1),bytes:b.size,data:btoa(s)})
   }
   view.lend();return {score:ride.result,list:out}
  }
