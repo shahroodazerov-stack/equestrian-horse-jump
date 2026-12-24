@@ -153,9 +153,12 @@ export const lands:Record<string,Land>={
 // What web/wild-lands.ts puts into the row of a landscape.
 export const landLight=(id:string)=>{const {plate,sun,rig}=lands[id];return {plate,sun:[sun[1],sun[0]] as const,rig,haze:rig.haze}}
 export const spotOf=(site:number):Spot|undefined=>spots[stops[site]?.place??stops[site]?.scene]
+// The ring at home has the hour and the season of the yard, see web/home/light.ts.
+export const home:{spot?:(c:Course)=>Spot}={}
 // The row that lights this ride, if one does.
 export function spotFor(c:Course):Spot|undefined{
  if(c.mode===1)return
+ if(c.home)return skyKind(c)?undefined:home.spot?.(c)
  if(c.circuit?.floodlights)return nights[stops[c.circuit.site].place??'']
  const spot=c.land?lands[c.land]:c.mode===2?undefined:lateUnderGlass(c)?palace:c.circuit?.hour==='evening'?eveningSpot(c.circuit.site):spotOf(c.circuit?.site??0)
  return spot&&(c.night||!skyKind(c))?spot:undefined

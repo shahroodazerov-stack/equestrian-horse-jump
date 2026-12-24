@@ -7,7 +7,7 @@ import {airlight,bridgeAir,floodAir} from '../airlight'
 import {glance,outside,strips} from '../arena/glance'
 import {mast,masts} from '../arena/masts'
 import {settings} from '../arena/places'
-import {stairRoom} from '../arena/palais-form'
+import {cabins} from '../arena/palais-stands'
 import {whole} from '../arena/whole'
 import {architecture} from '../architecture'
 import {arenaLight,seatLight,terraceLight} from '../arena-light'
@@ -82,12 +82,13 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
    }
   }
   if(!long&&side===2)continue
+  // Paris hires its stands for the week: web/arena/palais-stands.ts builds them and
+  // books their seats. Only the cabins of the broadcasters come from here.
+  if(!dress&&stop.scene==='glass'){for(const x of cabins[side]??[])broadcasts.push(mediaBox(sc,st,x,side,c.circuit!.site,dress,performanceMode));continue}
   const rows=long?dress?8:14:dress?6:12,nBay=Math.floor(w/5.25)
   for(let b=0;b<nBay;b++){
    let x=(b+.5-nBay/2)*10.5,roof=!c.circuit?.site&&side===1&&b>0&&b<nBay-1
    if(!long&&Math.abs(x)<11)continue
-   // In the palace the great stair needs the room of a block on either side.
-   if(stop.scene==='glass'&&side===0&&Math.abs(x)<stairRoom)continue
    const portal=b===1||b===nBay-2
    const booth=portal&&side===3&&!dress&&stop.scene==='athens'
    // Athens and dressage keep their original reservations.

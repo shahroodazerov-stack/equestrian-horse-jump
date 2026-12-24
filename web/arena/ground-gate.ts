@@ -21,6 +21,8 @@ const rows:Row[]=[
  {worn:.25},{worn:.8,wheels:1,straw:.4,fall:'#a08a5e',left:[[2.2,-1.9]]},{worn:.45,wheels:-1},{worn:.5,fall:'#d14a86',left:[[-2.3,-1.4]]},{worn:.45,wheels:2,straw:.2},{worn:.9,straw:.6,left:[[2.3,-1.1],[-2.1,1.6]]},{worn:.55,wheels:-1,fall:'#e2a53c'}
 ]
 const W=14,Z0=-13,Z1=6,D=Z1-Z0
+// The ground of the lane as it dries, where no stone parts it from the ring (web/venue/ring.ts).
+const lanes:Record<number,number>={2:0xb08e6a,4:0xe6cca2,10:0xcfc0a4,12:0xe2cfa6,14:0xa58c6c,15:0xb7ab98,16:0xa99476,21:0xaeaaa0,22:0xd9a97a,23:0xd9c3a2,25:0xd2cdc0,26:0xc2915f,27:0xdb9c68,30:0xd6a272,31:0xd9bd94}
 // The way he takes: straight in, then to the start.
 const track=(tx:number,tz:number,z:number)=>{const t=max(0,min(1,-z/max(8,-tz)));return tx*t*t*(1.6-.6*t)}
 export function gateGround(sc:T.Object3D,c:Course,entry:number,k:Craft,low:boolean,stone:boolean){
@@ -30,13 +32,17 @@ export function gateGround(sc:T.Object3D,c:Course,entry:number,k:Craft,low:boole
  const art=canvasTexture(W*px,D*px,x=>{
   x.scale(px,px);x.translate(W/2,-Z0)
   // Outside the way the public walks on stone.
-  x.beginPath();x.rect(-W/2,Z0,W,-Z0-.02);x.rect(-2.72,-.03,5.44,stone?.21:Z1+.03);if(stone)x.rect(-2.72,1.24,5.44,Z1);x.clip()
+  x.beginPath();x.rect(-W/2,Z0,W,-Z0-.02);x.rect(-2.72,-.03,5.44,stone?.05:Z1+.03);if(stone)x.rect(-2.72,1.06,5.44,Z1);x.clip()
   const soft=(u:number,v:number,a:number,b:number,turn:number,col:string,alpha:number)=>{x.save();x.translate(u,v);x.rotate(turn);x.scale(a,b);const g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${col},${alpha.toFixed(3)})`);g.addColorStop(.55,`rgba(${col},${(alpha*.62).toFixed(3)})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()}
   // Bare earth in patches that run into each other, widest between the posts.
   const dry=sand?'74,54,34':q.wet?'70,54,36':'118,92,60',n=sand?120:230
   for(let i=0;i<n;i++){const v=1.5-(-Z0+.2)*(((i+.5)/n)**1.25),w=v>-1?2.5:max(.55,2.6+v*.17),u=track(tx,tz,v)+gauss()*w,fade=max(0,1+(v+2)/12)*(1-(u/6.2)**2);if(fade<=0)continue;soft(u,v,.30+.62*r(),.35+1.0*r(),.4*gauss(),r()<.25?(sand?'214,186,140':'150,122,84'):dry,(sand?.085:.20)*q.worn*fade)}
   // Crumbs of turf and clods, light and dark.
   for(let i=0;i<(low?500:1500);i++){const v=2.5+(Z0-1)*r()**1.4,u=track(tx,tz,v)+gauss()*(2.5+v*.10),s=.006+.026*r()*r();x.fillStyle=r()<.5?`rgba(${sand?'46,32,20':'62,46,28'},${.30*q.worn+.1*r()})`:sand?`rgba(232,208,166,${.30*q.worn})`:r()<.4?`rgba(86,104,44,${.5*q.worn})`:`rgba(168,140,100,${.34*q.worn})`;x.beginPath();x.ellipse(u,v,s,s*(.5+.5*r()),r()*3,0,7);x.fill()}
+  // Nobody has ever kept the sand of a lane behind a line: hooves carry it in, turf comes out.
+  if(!stone){const p=lanes[site]??0xe8e0d0,L=[(p>>16)*.86,(p>>8&255)*.74,(p&255)*.57].map(round).join(),R=sand?'132,122,104':'74,96,44'
+   for(let i=0;i<34;i++){const u=-2.6+5.2*(i+r())/34,v=-.03-.34*r()*r();soft(u,v,.16+.34*r(),.09+.24*r(),gauss()*.5,L,.30+.42*r());if(i%3===0)soft(u+.3*gauss(),.06+.12*r(),.14+.22*r(),.05+.12*r(),gauss()*.5,R,sand?.5:.72)}
+   for(let i=0;i<(low?260:900);i++){const e=r()<.72,u=5.36*r()-2.68,v=e?-.02-.95*r()**2.4:.02+.42*r()**2,s=.006+.022*r()*r();x.fillStyle=`rgba(${e?L:R},${.45+.4*r()})`;x.beginPath();x.ellipse(u,v,s*(e?1:.55),s*(e?.6:1.7),gauss()*.6,0,7);x.fill()}}
   // Two wheels, one like the other, with the bars of a tractor tyre, over what was there.
   const wheels=q.wheels??0;for(let t=0;t<Math.abs(wheels);t++){
    const side=wheels===2?(t?-1:1):wheels,off=.35*side+.5*t,R=17+4*t,at=(s:number)=>{const a=max(0,s-3)/R;return s<3?[off,5.5-s,0]:[off+side*R*(1-cos(a)),2.5-R*sin(a),side*a]}

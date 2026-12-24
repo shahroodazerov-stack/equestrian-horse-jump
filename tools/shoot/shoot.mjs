@@ -35,6 +35,9 @@
 //   turn=from,to,rain,cloud   what the weather turns to between two seconds of the ride. weather=0,0,.6:turn=2,10,.9 brings a shower
 //   crop=x,y,w,h      fractions of the frame, from the top left
 //   crop=NAME         head neck shoulder quarters front hind hoofs horse rider face fence, or a joint like LFFoot
+//   course=ID     a course where the game itself puts it, ridden on the newest riding: a lesson
+//                  (walk, steer, course), an exercise (home-double-110) or the free ride (yard-free)
+//   hour=at,wet,week   the time at home for those: hour of the day, 0 dry to 1 wet, week of the year
 //   eye=ahead,up,side,ahead,up,side,fov   free camera around the horse, from and to
 //   world=x,y,z,x,y,z,fov                 fixed camera, from and to
 //   gate=n,ahead,up,side,fov              look at jump n
