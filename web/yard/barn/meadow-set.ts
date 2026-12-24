@@ -99,8 +99,13 @@ function backdrop(img:HTMLImageElement,o:Outside,air:T.Color,low:boolean){
 // The lie of the ground on the grid that the Countryside shaders read: height,
 // and how far it is to where hooves have worn the grass away.
 const N=129
+// A school that somebody has levelled out of it: no hills in there, no grass,
+// and a bank of a few metres round it.
+export type Plot={x0:number,x1:number,z0:number,z1:number,y:number}
+const outOf=(q:Plot,x:number,z:number)=>hypot(max(q.x0-x,0,x-q.x1),max(q.z0-z,0,z-q.z1))
 export const rise=(x:number,z:number)=>.42*(noise(x*.045+9,z*.045)-.5)+.12*(noise(x*.21+3,z*.21+8)-.5)-.35*exp(-((x+3)**2+(z+34)**2)/700)
-function worn(x:number,z:number){
+const open_=rise
+function way_(x:number,z:number){
  const inX=min(x-field.x0,field.x1-x),inZ=min(z-field.z0,field.z1-z),edge=min(inX,inZ)
  // They walk along the fence, a step inside it. Outside the fence nobody does.
  const path=edge>0?abs(edge-1.5-.5*sin(x*.11+z*.13))*.95+.75:30
@@ -110,7 +115,8 @@ function worn(x:number,z:number){
  const shade=hypot(x-field.trees[0].x,z-field.trees[0].z)*.42-.6
  return max(0,min(path,gate,trough,line,shade))
 }
-function lie(b:Biome,trees:readonly {x:number,z:number,w:number,h:number}[],sun:T.Vector3):Relief{
+function lie(b:Biome,trees:readonly {x:number,z:number,w:number,h:number}[],sun:T.Vector3,plot?:Plot):Relief{
+ const rise=(x:number,z:number)=>plot?mix(plot.y-.10,open_(x,z),smooth(2.6,8,outOf(plot,x,z))):open_(x,z),worn=(x:number,z:number)=>plot?min(way_(x,z),max(0,outOf(plot,x,z)*.8)):way_(x,z)
  const nx=N,nz=N,x0=-(N-1)/2*step,z0=x0,n=nx*nz,h=new Float32Array(n),level=new Float32Array(n).fill(-60),route=new Float32Array(n),half=new Uint16Array(2*n)
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=x0+i*step,z=z0+j*step;h[k]=rise(x,z);route[k]=worn(x,z);half[2*k]=T.DataUtils.toHalfFloat(h[k]);half[2*k+1]=T.DataUtils.toHalfFloat(-60)}
  const sample=(a:Float32Array,x:number,v:number)=>{const u=clip((x-x0)/step,0,nx-1.001),w=clip((-v-z0)/step,0,nz-1.001),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,k=j*nx+i;return (a[k]*(1-p)+a[k+1]*p)*(1-q)+(a[k+nx]*(1-p)+a[k+nx+1]*p)*q}
@@ -130,7 +136,7 @@ const blend=(a:number,b:number,k:number)=>new T.Color(a).lerp(new T.Color(b),k).
 
 export type Quality={low:boolean,rich:boolean,software:boolean}
 export type Meadow=Awaited<ReturnType<typeof meadow>>
-export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:number,seed:number){
+export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:number,seed:number,plot?:Plot){
  const {low,rich,software}=quality,o=outside(hour,week,seed),{rig}=o.sky,[wood,sky]=await loadMeadow(o.sky.plate)
  shareDiffuse();shareSun()
  const world=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.08,tall.far),view=broadcast(r,rich,low,!(software&&low)),clock={value:0},focus={value:V()}
@@ -143,7 +149,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  // Leaves and the wet: in June it is green to the ground, in January it is short and pale.
  const pale=o.cold,b={rich:blend(0x5f8733,0x7d7b45,pale*.85),pale:blend(0x96a04e,0xa39562,pale*.9),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[.088,.146,.038],ripe:[.15,.17,.062]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
- const relief=lie(b,field.trees,o.sun),ground=(x:number,z:number)=>relief.height(x,-z)
+ const relief=lie(b,field.trees,o.sun,plot),ground=(x:number,z:number)=>relief.height(x,-z)
  const root=new T.Group();root.name='Field';world.add(root)
  breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
  const turf=groundMaterial(relief,o.sun,focus,clock,low);turf.customProgramCacheKey=()=>'yard-field-'+low+(pale>.6)+(o.wet>.3);breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
@@ -154,7 +160,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'yard-'+key+(pale>.6)+pale.toFixed(2)}
  const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})      // oaks keep their brown leaves until spring
 
- const built=furniture(root,ground,skins(),low),plants=herbs(root,ground,(x,z)=>relief.near(x,-z),o,low,seed),fogs=o.mist>.05?mist(root,ground,air,o,clock,low):undefined
+ const built=furniture(root,ground,skins(),low),plants=herbs(root,ground,(x,z)=>plot&&outOf(plot,x,z)<1?0:relief.near(x,-z),o,low,seed),fogs=o.mist>.05?mist(root,ground,air,o,clock,low):undefined
  // --- light
  const surround=skyProbe(plate,rig,o.sun,{ground:[.085,.105,.045],total:rig.sun*o.sun.y+rig.sky,stands:(x,z)=>{const u=(atan2(z,x)/(2*PI)+1)%1;return (u<.5?20:u<.62?20-(u-.5)*125:u>.96?12:4)*rad},crowd:[.045,.060,.030]})
  world.environment=surround;world.environmentIntensity=1;const probe=diffuseProbe(surround,1);world.add(probe)
