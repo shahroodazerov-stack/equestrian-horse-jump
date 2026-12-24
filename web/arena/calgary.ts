@@ -10,10 +10,10 @@ import {Body,type P3} from './body'
 import {Face,gable} from './joinery'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
-import {distant,ease,mound,range,turfed} from './sward'
+import {ease,mound,range,ripple,summit,turfed} from './sward'
 import {paint,shelter} from './surfaces'
 
-const {sin,cos,PI,abs,round,min,max,hypot,floor}=Math
+const {sin,cos,PI,abs,round,min,max,hypot,floor,atan2}=Math
 const log=()=>paint('timber',0x7a5234),oak=()=>paint('timber',0x4f3524),cream=()=>paint('render',0xece2ca),frame=()=>paint('timber',0xf1ead8),red=()=>[0x96382c,0x9f3f31,0x8c3328].map(c=>paint('sheet',c)),field=()=>paint('stone',0x958b7c)
 const crest=6.96
 
@@ -111,16 +111,20 @@ function build(m:Making){
 }
 
 // ---------------------------------------------------------------- Rockies
-const tent=(x:number)=>abs(x-floor(x)-.5)*2,wave=(u:number)=>{const q=.46*tent(u*3.1+.18)**1.25+.27*tent(u*7.3+.61)+.15*tent(u*16.7+.2)+.08*tent(u*37+.4)+.04*tent(u*83);return q}
-const tops=(u:number)=>(26+232*wave(u)*(.36+.64*ease(.12,.36,u)*ease(.8,.56,u)))*ease(0,.04,u)*ease(1,.88,u)
+// Horns of limestone, each with its own arêtes, and between them the gullies in
+// two sizes: the large ones hold the snow, the small ones break the light.
+const horns=([[-172,-866,238,3,.6],[-330,-822,196,4,1.9],[-14,-890,186,3,2.6],[128,-846,158,4,.2],[-486,-868,150,3,1.1],[292,-884,172,4,2.2],[462,-858,128,3,.9],[-664,-850,122,4,.4],[640,-872,112,3,1.7],[-846,-860,84,3,.3],[826,-880,78,4,2.4],
+ [-252,-752,104,3,2.0],[-92,-764,122,4,.8],[62,-752,92,3,1.4],[-412,-756,84,4,2.8],[372,-770,88,3,.1],[206,-742,66,4,1.2],[-566,-748,62,3,2.3],[540,-756,58,4,.7]] as const)
+const crease=(x:number,z:number)=>1-abs(2*ripple(x,z)-1)
+const rock=(x:number,z:number)=>{
+ // The lines are bent before they are drawn: nothing up there is straight.
+ const bx=x+30*(ripple(x/90+3,z/90)-.5),bz=z+30*(ripple(x/90,z/90+7)-.5);let h=-30
+ for(const [X,Z,H,n,q] of horns){const dx=bx-X,dz=bz-Z,d=hypot(dx,dz),R=H*1.62;if(d>R*1.3)continue;const a=atan2(dz,dx)+.5*d/R,arete=.5+.5*cos(a*n+q);h=max(h,H*(1-(d/R)**.86*(1.22-.40*arete**2)))}
+ // Towards the hills in front everything runs out into the plain.
+ const e=ease(-20,70,h),out=ease(-505,-640,z);return -8*(1-out)+out*(h+e*(34*(crease(bx/74,bz/92)-.62)+13*(crease(bx/27+5,bz/33)-.6)+4*(ripple(x/9,z/9)-.5)))
+}
 function rockies(root:T.Group,low:boolean){
- const [ax,az]=[-1000,-690],[bx,bz]=[1000,-800],L=hypot(bx-ax,bz-az),dx=(bx-ax)/L,dz=(bz-az)/L,nx=low?120:420,nz=low?10:24,p:number[]=[],uv:number[]=[],ix:number[]=[],deep=230
- for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const u=i/nx,v=j/nz,R=tops(u),spur=tent(u*41+.8*v)*.6+tent(u*23-v*1.3+.3)*.7;p.push(ax+dx*L*u+dz*deep*v,-8+R*v**1.12+R*.34*(spur-.62)*v*(1-v)*2.1,az+dz*L*u-dx*deep*v+18*spur*(1-v));uv.push(u,v);if(i&&j){const a=j*(nx+1)+i;ix.push(a-nx-2,a-nx-1,a-1,a-nx-1,a,a-1)}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals()
- // Snow above, bare rock in bands that dip to one side, spruce up to the tree line.
- const c=document.createElement('canvas'),w=low?1024:2048,H=low?128:256,x=(c.width=w,c.height=H,c.getContext('2d')!),q=(n=>()=>(n=n*16807%2147483647)/2147483647)(71);x.fillStyle='#76777a';x.fillRect(0,0,w,H)
- for(let i=0;i<w;i+=2){const u=i/w,R=tops(u);for(let y=0;y<H;y+=3){const alt=(1-y/H)*R,n=tent(u*41+.8*(1-y/H)),band=sin(alt*.55+u*95)+.6*sin(alt*1.3-u*160),snow=alt-104+22*(n-.5)+14*(q()-.5)-9*band,tree=50+18*sin(u*60)+10*q()-alt;x.fillStyle=snow>0?(q()<.8?'#eef1f5':'#cfd8e2'):tree>0?(q()<.7?'#2f4336':'#3a5040'):band>.5?'#8d8a86':band<-.6?'#5c5f66':'#74757a';x.fillRect(i,y,2,3)}}
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;const e=new T.Mesh(g,distant(new T.MeshStandardMaterial({map,roughness:1}),1.5,6));e.name='Rockies';e.frustumCulled=false;e.userData.noShadow=true;root.add(e)
+ summit(root,{x0:-1000,x1:1000,z0:-1010,z1:-505,nx:low?120:300,nz:low?26:66,h:rock,name:'Rockies',murk:1.5,k:9.5,mist:2.2,damp:58,rock:0x8f8d8b,rock2:0x4f535a,white:0xe6ebf2,line:124,soft:44,gully:.85,steep:.67,tree:58,wood:0x2c4034,wood2:0x4a5c48,grain:1.5})
  // Foothills in between: spruce, gold aspen, hay.
  range(root,{from:[-900,-400],to:[900,-440],deep:170,h:(u,v)=>(15+15*(.5+.3*sin(u*9+2)+.2*sin(u*23)))*ease(0,.08,u)*ease(1,.92,u)*(1-(1-v)**1.7),foot:-6,murk:1.4,k:3,low,name:'Foothills',size:low?[1024,128]:[2048,256],paint(c,w,H){
   const r=(n=>()=>(n=n*16807%2147483647)/2147483647)(29);c.fillStyle='#8d8a4e';c.fillRect(0,0,w,H);for(let i=0;i<70;i++){c.fillStyle=['#a89a5a','#7f8a48','#b5a566','#6f7f42'][floor(4*r())];c.beginPath();c.ellipse(r()*w,H*r(),w*(.01+.03*r()),H*(.04+.08*r()),0,0,7);c.fill()}for(let i=0;i<3000;i++){const x=r()*w,k=sin(x*.013)+sin(x*.031+2)+r()*1.6;if(k<.2)continue;const y=H*r();c.fillStyle=r()<.16?['#c79a35','#b98f3a'][floor(2*r())]:['#2c4230','#36503a','#263a2b'][floor(3*r())];c.beginPath();c.moveTo(x-3,y+7);c.lineTo(x,y-7*r()-4);c.lineTo(x+3,y+7);c.fill()}}})

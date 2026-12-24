@@ -110,7 +110,7 @@ const make:(()=>Sets)[]=[
   // Geneva: a Christmas market in Bern. Red boxes, firs, and what time it is.
   const fir=spruces([0,0,2.6]),two=spruces([-.4,0,2.1],[.45,-.2,1.5]),red=bank('geranium','geraniums',1.4,.7),bed=planted('bed'),pine=oak(0xd9b884)
   // The hall itself is the dearest building of the tour, so its ring takes less.
-  return {part:.56,groups:[
+  return {part:.74,groups:[
    [[P.clock(3.1),0,.2],[stage(pine,3,2.4),-2.4,-.1,.25],[stage(pine,3,2.4),2.4,-.1,-.25],[spruces([-1.0,0,2.8],[.2,-.5,3.5],[1.1,0,2.5]),0,-1.7]],
    [[hut(0xd9b884,0xfbfaf6,0x6a5a4a,{m:pine,door:0xd5232b,shingle:true,w:1.8,h:1.8}),0,0],[fir,-2.0,-.3],[fir,2.0,-.3],[bed,-1.9,1.3,.3],[logs(),2.8,1.1,-.3]],
    ...store(fir),
@@ -185,14 +185,14 @@ const make:(()=>Sets)[]=[
  },
  ()=>{
   // Stockholm: midsummer. Birches, red cottages, daisies with cornflowers.
-  const birch=crown('vine',2.7,.95,{stems:3,flat:1.7,size:.26,tint:0xd8f0a8,m:M('plaster',0xd8d2c6,{wear:.9})}),slim=crown('vine',2.3,.7,{stems:1,flat:1.8,size:.24,tint:0xd8f0a8,m:M('plaster',0xd8d2c6,{wear:.9})}),day=drift('feather',2.6,.7,.55,13,'daisies'),corn=drift('grass',2.4,.6,.6,12,'cornflowers',0x4b62d8),bed=planted('bed'),rk=rocks(0x8a8782,[-.6,0,.75,.6,.6],[.5,.2,.55,.38,.45],[.1,-.5,.5,.8,.4])
+  const birch=crown('vine',2.7,.95,{stems:3,flat:1.7,size:.26,tint:0xd8f0a8,m:M('plaster',0xbdb8ac,{wear:.95,rough:.9})}),slim=crown('vine',2.3,.7,{stems:1,flat:1.8,size:.24,tint:0xd8f0a8,m:M('plaster',0xbdb8ac,{wear:.95,rough:.9})}),day=drift('feather',2.6,.7,.55,13,'daisies'),corn=drift('grass',2.4,.6,.6,12,'cornflowers',0x4b62d8),bed=planted('bed'),rk=rocks(0x8a8782,[-.6,0,.75,.6,.6],[.5,.2,.55,.38,.45],[.1,-.5,.5,.8,.4])
   return {groups:[
    [[hut(0x8a2f22,0xf6f2e6,0x3a3a3c,{w:1.8,h:1.75}),0,0],[birch,-2.4,-.8],[slim,2.4,-1.0],[day,-1.9,1.5,.2],[corn,1.9,1.4,-.2]],
    [[rk,0,0],[birch,-1.5,-1.4],[slim,1.6,-1.2],[day,0,1.3],[corn,-2.2,.7,.4]],
    ...store(slim),
    [[banner(3.5),-1.5,0],[banner(3.5),0,-.3],[banner(3.5),1.5,0],[planted('corner'),0,-1.6],[day,0,1.2]],
    [[stage(painted(0x1f4f91),3,2.6),0,0],[lampPost(3.2),-2.2,.1],[lampPost(3.2),2.2,.1],[bed,0,1.9]]
-  ],fill:[[[birch,0,0],[day,.4,1.2],[corn,-1.4,.8,.3]],[[slim,-1.2,0],[birch,.8,-.4],[day,-.2,1.1]],[[bed,0,.4],[hedge(3.8,1.0),0,-.6]]],flank:[slim,crown('vine',2.0,.6,{stems:1,flat:1.8,size:.22,tint:0xd8f0a8,m:M('plaster',0xd8d2c6,{wear:.9})})],edge:[bed,hedge(3.8,.7),day,corn]}
+  ],fill:[[[birch,0,0],[day,.4,1.2],[corn,-1.4,.8,.3]],[[slim,-1.2,0],[birch,.8,-.4],[day,-.2,1.1]],[[bed,0,.4],[hedge(3.8,1.0),0,-.6]]],flank:[slim,crown('vine',2.0,.6,{stems:1,flat:1.8,size:.22,tint:0xd8f0a8,m:M('plaster',0xbdb8ac,{wear:.95,rough:.9})})],edge:[bed,hedge(3.8,.7),day,corn]}
  },
  ()=>{
   // St. Gallen: an alp in July, moved down to the town with its bell.

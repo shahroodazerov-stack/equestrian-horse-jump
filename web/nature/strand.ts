@@ -61,7 +61,8 @@ export const surfShader=`
   for(int i=0;i<2;i++){
    float n=floor(ph)-float(i),s=(ph-n)*${every.toFixed(1)}/${lies.toFixed(1)},L=3.2+8.6*windPatch(vec2(q.x*.027+n*5.3,n*3.7))+1.6*windPatch(vec2(q.x*.31,n));
    if(s<1.)edge=max(edge,L*4.*s*(1.-s)-r);
-   if(r<L){float gone=.5+.5*sqrt(max(0.,1.-r/L));film=max(film,s<gone?step(.5-.5*sqrt(max(0.,1.-r/L)),s):exp(-(s-gone)*2.4));}
+   // The rim of the last sheet was a hair thin. It sinks in first, so the wet has no edge there.
+   if(r<L){float gone=.5+.5*sqrt(max(0.,1.-r/L)),rim=smoothstep(0.,1.7,L-r);film=max(film,s<gone?step(.5-.5*sqrt(max(0.,1.-r/L)),s):rim*exp(-(s-gone)*(4.6-2.2*rim)));}
   }
   return vec2(edge,film);
  }
