@@ -18,6 +18,7 @@ import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
 import {helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
+import {layoutName} from '../../interface/controls-page'
 import {forRide} from '../../interface/tack'
 import {coreOf,newest,ratedVersion,schoolVersion} from '../../riding-core'
 import {Run,again as takeUp} from '../../run'
@@ -110,7 +111,7 @@ export function pause(reason=''){
  const d=app.run.judge,fence=fenceRow()
  panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${fence?row(fence.act,fence.name,''):''}${app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()?row('retire',tr`Retire`,''):''}${app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
+ <div class="list">${fence?row(fence.act,fence.name,''):''}${app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('controls',tr`Controls`,'',layoutName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()?row('retire',tr`Retire`,''):''}${app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0

@@ -17,6 +17,7 @@ import {take} from '../focus'
 import {valueOf as optionValue,find} from '../options'
 import {tr} from '../../content/text'
 import {closeup,ready,stage} from './closeups'
+import {tryPrompt} from './try-it'
 import './stage.css'
 import './aids-page.css'
 import './controls-page.css'
@@ -25,15 +26,15 @@ import './controls-page.css'
 type Line={k:string,name:string,says:string,pic?:string}
 type Group={id:string,name:string,pic:string,lines:Line[]}
 const groups=():Group[]=>[
- {id:'reins',name:tr`Reins`,pic:'hands',lines:[
+ {id:'reins',name:tr`Reins`,pic:'reins',lines:[
   {k:'short',name:tr`Left rein`,says:tr`The longer the press, the firmer the hand.`},
   {k:'long',name:tr`Right rein`,says:tr`The longer the press, the firmer the hand.`},
   {k:'collect',name:tr`Both reins`,says:tr`Take, and let go before the horse leans on the hand.`},
-  {k:'reinIn',name:tr`Shorter reins`,says:tr`Five notches. The mouse wheel does it too.`,pic:'bit'},
-  {k:'reinOut',name:tr`Longer reins`,says:tr`Five notches. The mouse wheel does it too.`,pic:'bit'}]},
+  {k:'reinIn',name:tr`Shorter reins`,says:tr`Five notches. The mouse wheel does it too.`,pic:'hands'},
+  {k:'reinOut',name:tr`Longer reins`,says:tr`Five notches. The mouse wheel does it too.`,pic:'hands'}]},
  {id:'legs',name:tr`Legs`,pic:'leg',lines:[
   {k:'jump',name:tr`Both legs`,says:tr`Full strength after 0.15 s. Press on the third beat.`},
-  {k:'latL',name:tr`Left leg`,says:tr`Turns left with the right rein. Also the left mouse button.`},
+  {k:'latL',name:tr`Left leg`,says:tr`Turns left with the right rein. Also the left mouse button.`,pic:'legleft'},
   {k:'latR',name:tr`Right leg`,says:tr`Turns right with the left rein. Also the right mouse button.`,pic:'leathers'}]},
  {id:'seat',name:tr`Seat`,pic:'seat1',lines:[
   {k:'left',name:tr`Look left`,says:tr`Alone 29° in 3 s. With left leg and right rein 120°.`,pic:'turn'},
@@ -42,19 +43,19 @@ const groups=():Group[]=>[
   {k:'down',name:tr`Weight back`,says:tr`Sit deep before the fence.`,pic:'leathers'},
   {k:'seatUp',name:tr`Lighter seat`,says:tr`Four notches, up to 22 cm out of the saddle.`},
   {k:'seatIn',name:tr`Deeper seat`,says:tr`Four notches, the last one in the saddle.`,pic:'leathers'}]},
- {id:'gaits',name:tr`Gaits`,pic:'set',lines:[
+ {id:'gaits',name:tr`Gaits`,pic:'gaits',lines:[
   {k:'up',name:tr`Walk on`,says:tr`The same key as weight forward. Canter comes from both legs.`},
   {k:'down',name:tr`Slower gait`,says:tr`Canter, trot, walk. The same key as weight back.`},
-  {k:'lead',name:tr`Change lead`,says:tr`Changes the leading foreleg in the canter.`},
+  {k:'lead',name:tr`Change lead`,says:tr`Changes the leading foreleg in the canter.`,pic:'lead'},
   {k:'halt',name:tr`Halt`,says:tr`From any gait.`},
   {k:'back',name:tr`Step back`,says:tr`Hold it at the halt.`}]},
- {id:'camera',name:tr`Camera`,pic:'marks0',lines:[
-  {k:'cam',name:tr`Next camera`,says:tr`Follow, tactical, rider and six more.`,pic:'eye'},
+ {id:'camera',name:tr`Camera`,pic:'camera',lines:[
+  {k:'cam',name:tr`Next camera`,says:tr`Follow, tactical, rider and six more.`,pic:'above'},
   {k:'centre',name:tr`Camera ahead`,says:tr`Also a double click on the picture.`},
   {k:'hud',name:tr`Graphics`,says:tr`Name, time and course line, on or off.`}]},
- {id:'game',name:tr`Game`,pic:'line0',lines:[
+ {id:'game',name:tr`Game`,pic:'gate',lines:[
   {k:'line',name:tr`Follow the line`,says:tr`The horse is steered along the planned line.`,pic:'line1'},
-  {k:'map',name:tr`Course guide`,says:tr`The clock stops.`},
+  {k:'map',name:tr`Course guide`,says:tr`The clock stops.`,pic:'above'},
   {k:'retry',name:tr`Restart`,says:tr`From the start line. A championship round asks first.`},
   {k:'pause',name:tr`Pause`,says:tr`The clock stops. A count of three before it goes on.`}]},
  {id:'sticks',name:tr`Sticks`,pic:'turn',lines:[
@@ -95,7 +96,9 @@ function value(k:string){
 const label=(l:Line)=>`${l.name}: `+(values.has(l.k)?value(l.k):hasKey(l.k)?keyname(cfg().bindings[l.k]):tr`Controller`)
 const cells=(l:Line)=>values.has(l.k)?`<output><i class="less"></i>${value(l.k)}<i class="more"></i></output>`:`<output class="key">${keyCap(l.k)}</output><output class="but">${padCap(l.k)}</output>`
 const rows=()=>`${all()[at].id==='sticks'?'':`<p class="cols" aria-hidden="true"><span></span><span>${tr`Key`}</span><span>${tr`Button`}</span></p>`}`+all()[at].lines.map((l,i)=>`<button data-act="${values.has(l.k)?'stick-':'bind-'}${l.k}" data-step="${l.k}" data-bind="${l.k}" aria-label="${label(l)}"${i?'':' data-first'}${values.has(l.k)?' class="val"':''}><span>${l.name}</span>${cells(l)}</button>`).join('')
-const tabsRow=()=>all().map((g,i)=>`<button data-act="group-${g.id}" data-step="group" class="${i===at?'active':''}" aria-pressed="${i===at}">${g.name}</button>`).join('')
+const tabsRow=()=>all().map((g,i)=>`<button data-act="group-${g.id}" data-step="group" class="${i===at?'active':''}" aria-pressed="${i===at}">${g.name}</button>`).join('')+`<span class="flip">${flip()}</span>`
+// The two keys that turn the groups stand at the end of their row.
+const flip=()=>input.device==='pad'?button(input.pad,4)+button(input.pad,5):'<kbd>Q</kbd><kbd>E</kbd>'
 // Under the lines: what the aid does. While a line waits, how to leave it, and after a
 // change both lines that changed.
 function told(){
@@ -115,7 +118,7 @@ function stick(){
 const shot=()=>lineOf()?.pic??all()[at].pic
 const device=()=>input.pad?input.pad.replace(/\s*\(.*$/,''):''
 const under=()=>test()?tr`In a dressage test`:layoutName()+(device()?', '+device():'')
-const legendOf=()=>{const pad=input.device==='pad',b=(i:number)=>button(input.pad,i);return `${touched()?`<button class="again" data-act="controls-reset" tabindex="-1"><i>${pad?b(2):'<kbd>R</kbd>'}</i>${performance.now()<sure?tr`Again to reset all`:tr`Reset`}</button>`:''}<div class="how">${pad?b(4)+b(5):'<kbd>Q</kbd><kbd>E</kbd>'}${tr`Group`}</div><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button>`}
+const legendOf=()=>{const pad=input.device==='pad',b=(i:number)=>button(input.pad,i);return `<button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button>${tryPrompt(from)}${touched()?`<button class="again" data-act="controls-reset" tabindex="-1"><i>${pad?b(2):'<kbd>R</kbd>'}</i>${performance.now()<sure?tr`Again to reset all`:tr`Reset`}</button>`:''}`}
 export function controlsPage(){
  const again=app.screen==='controls';page('controls',from);if(!again)requestAnimationFrame(live);said='';sure=0;input.heard=heardButton
  if(at>=all().length)at=0
@@ -142,7 +145,7 @@ function go(to:number,by=Math.sign(to-at)){
  if(to===at)return
  const list=document.getElementById('binds')!,row=document.getElementById('presets')!,inRow=row.contains(document.activeElement),nth=[...list.querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement)
  at=to;said='';line=all()[at].lines[Math.min(all()[at].lines.length-1,Math.max(0,nth))].k
- list.innerHTML=rows();list.scrollTop=0;[...row.children].forEach((b,i)=>{b.classList.toggle('active',i===at);b.setAttribute('aria-pressed',String(i===at))})
+ list.innerHTML=rows();list.scrollTop=0;row.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===at);b.setAttribute('aria-pressed',String(i===at))})
  if(inRow)take(row.querySelector<HTMLElement>('.active'));else take(list.querySelector<HTMLElement>(`[data-bind="${line}"]`))
  if(!calm())[...list.querySelectorAll('button')].forEach((b,i)=>b.animate([{transform:`translateX(${by<0?-2.2:2.2}rem)`,opacity:0},{transform:'none',opacity:1}],{duration:150,delay:i*14,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))
  show();announce(all()[at].name)
@@ -158,6 +161,7 @@ function redo(){
  }
  const p=document.getElementById('under');if(p)p.textContent=under()
  const f=ui.querySelector('.bindpage .prompts');if(f)f.innerHTML=legendOf()
+ const q=ui.querySelector('.bindpage .flip');if(q)q.innerHTML=flip()
  show()
 }
 // A line waits for a key or a button. After six seconds it stays as it was, for whoever

@@ -244,7 +244,10 @@ try{
   await p.keyboard.press('Escape');assert.equal(await at(p),'settings','The cursor returns to its line')
   // The assists page names the key of the player.
   await act(p,'settings');await act(p,'aids');await act(p,'preset-expert');assert.match(await p.locator('#yours').innerText(),/distance, legs, reins, turns and seat/,'The mouse chooses a set as well');await p.locator('[data-aid=balance]').focus();assert.match(await told(),/Off\s+Z\s+E/,'The rein has the key of the player')
-  await act(p,'preset-club');for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+  // One key from there to the training ring, and in its pause both pages again.
+  await act(p,'preset-club');await p.keyboard.press('KeyT');await p.waitForSelector('#hud');await p.waitForFunction(()=>window.still.draws>5);await p.keyboard.press('Escape');await p.waitForSelector('[data-act=continue]')
+  await act(p,'aids');assert.equal(await p.locator('[data-act=try-it]').count(),0,'The ride is one press away');await p.keyboard.press('Escape');await act(p,'controls');assert.equal(await heading(p),'Controls');await p.keyboard.press('Escape');assert.equal(await at(p),'controls')
+  await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // Through the second page and back out the same way. A page opens on its
   // main control, and the way back leads to where one was.
   await hub(p);await p.locator('.home [data-act=circuit]').focus()

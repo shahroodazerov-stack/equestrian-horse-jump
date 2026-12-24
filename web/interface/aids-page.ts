@@ -17,6 +17,7 @@ import {take} from '../focus'
 import {aidsOf,change,easeOf,presetAids,presetOf,setAids,sets,working,type Aids,type Preset} from './aids'
 import {tr} from '../../content/text'
 import {closeup,ready,stage} from './closeups'
+import {tryPrompt} from './try-it'
 import './stage.css'
 import './aids-page.css'
 type Name=keyof Aids
@@ -62,13 +63,13 @@ function told(a:Aids){
 // The picture of a switch. Where one can see whether it is on there are two.
 const shot=(a:Aids)=>at==='set'?'set':at==='line'?'line'+Number(a.line):at==='seat'?'seat'+Number(a.seat):at==='marks'?'marks'+Math.min(1,a.marks):({eye:'eye',takeOff:'leg',balance:'hands',turn:'turn'} as Record<string,string>)[at]
 export const arrows=()=>input.device==='pad'?button(input.pad,14)+button(input.pad,15):'<kbd>←</kbd><kbd>→</kbd>'
-ui.addEventListener('device',()=>{const how=ui.querySelector('.aidspage .how');if(how)how.innerHTML=arrows()+tr`Change`;if(app.screen==='aids')show()})
+ui.addEventListener('device',()=>{const how=ui.querySelector('.aidspage .how');if(how)how.innerHTML=arrows()+tr`Change`;const go=ui.querySelector('.aidspage .try i');if(go)go.innerHTML=input.device==='pad'?button(input.pad,3):'<kbd>T</kbd>';if(app.screen==='aids')show()})
 export function aidsPage(){
  page('aids',from);at='set'
  const a=mine(),all=about()
  const lines=(working(version()) as readonly Name[]).map(k=>`<button data-act="aid-${k}" data-step="aid-${k}" data-aid="${k}" class="${a[k]?'on':''}" aria-label="${all[k].name}: ${valueOf(a,k)}"><span>${all[k].name}</span><output>${valueOf(a,k)}</output></button>`).join('')
  ui.innerHTML=`<div class="cover stage panel aidspage">${stage(shot(a))}<header><h1>${tr`Assists`}</h1><p id="yours">${yours(a)}</p></header><div class="switches">${lines}</div><aside id="aid" aria-live="polite"></aside>
- <footer class="bar"><div class="actions tabs" id="presets" data-main role="group" aria-label="${tr`All at once`}">${row(a)}</div><div class="legend prompts"><div class="how">${arrows()}${tr`Change`}</div><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ <footer class="bar"><div class="actions tabs" id="presets" data-main role="group" aria-label="${tr`All at once`}">${row(a)}</div><div class="legend prompts"><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button>${tryPrompt(from)}<div class="how">${arrows()}${tr`Change`}</div></div></footer></div>`
  announce(tr`Assists`+'. '+yours(a));closeup(shot(a));ready(['set','line0','line1','eye','leg','hands','turn','seat0','seat1','marks0','marks1'])
  const root=ui.querySelector<HTMLElement>('.aidspage')!
  // These lines are no settings of web/options.ts, so they answer for themselves.

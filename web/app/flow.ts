@@ -83,7 +83,7 @@ on('enter',()=>{
 })
 on('go-*',(_,a)=>{app.byHand=true;move(a.slice(3) as 'up')})
 on('tab-prev tab-next',(_,a)=>{if(app.screen==='replay'&&!app.lesson){if(a==='tab-next')action('decisive');return}app.byHand=true;turnTab(a==='tab-prev'?-1:1)})
-on('pad-x pad-y',(_,a)=>{if(app.screen==='replay')action(a==='pad-x'?'play':'cam');else if(app.screen==='controls'&&a==='pad-x')action('controls-reset')})
+on('pad-x pad-y',(_,a)=>{if(app.screen==='replay')action(a==='pad-x'?'play':'cam');else if(a==='pad-y')action('try-it');else if(app.screen==='controls')action('controls-reset')})
 on('centre',()=>app.view.reset())
 on('padstart',()=>action(app.screen==='pause'?'continue':'enter'))
 on('back',()=>{

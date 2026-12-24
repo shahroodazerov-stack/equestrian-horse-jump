@@ -1,7 +1,7 @@
 /* The controls: an aid, its key and its button. The frame of the page is that of the
    assists, the groups lie along the lower edge. */
 .bindpage.panel{--flap:42vw}
-.bindpage .switches button{display:grid;grid-template-columns:minmax(0,1fr) 6.2rem 6rem;align-items:center;gap:0;width:33.4rem;min-height:min(2.9rem,6vh);padding-block:.2rem}
+.bindpage .switches button{display:grid;grid-template-columns:minmax(0,1fr) var(--keys,6.2rem 6rem);align-items:center;gap:0;width:var(--row,33.4rem);min-height:min(2.9rem,6vh);padding-block:.2rem}
 .bindpage .switches .val{grid-template-columns:minmax(0,1fr) auto}
 .bindpage .switches output{display:flex;align-items:center;gap:.4rem;color:var(--white)}
 .bindpage .switches kbd{margin:0;font-size:1.14rem;font-weight:720;height:1.66em;min-width:1.86em}
@@ -12,9 +12,42 @@
 .bindpage .more:before{border-width:.4rem 0 .4rem .52rem;border-left-color:currentColor}
 .bindpage .switches .ask{grid-column:2/4;font-weight:760;color:var(--red)}
 .bindpage .switches .waits .ask{color:var(--red)}
-.bindpage .cols{display:grid;grid-template-columns:minmax(0,1fr) 6.2rem 6rem;width:33.4rem;margin:0 0 .3rem;max-width:none;padding:0 calc(1rem + var(--redge)) 0 1rem;font-size:1.1rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--soft)}
+.bindpage .cols{display:grid;grid-template-columns:minmax(0,1fr) var(--keys,6.2rem 6rem);width:var(--row,33.4rem);margin:0 0 .3rem;max-width:none;padding:0 calc(1rem + var(--redge)) 0 1rem;font-size:1.1rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--soft)}
 .bindpage .cols span{font:inherit;text-transform:none;letter-spacing:0}
 .bindpage #aid{height:min(5.2rem,11vh)}
 .bindpage #aid b{min-width:9.4rem}
-.bindpage .prompts button{font:inherit;color:var(--white);background:none;padding:0;display:flex;align-items:center}
-.bindpage #presets .active{font-size:min(3.1rem,3.8vw)}
+.bindpage #presets button{font-size:min(1.2rem,1.4vw);padding-inline:min(.85rem,1vw) calc(min(.85rem,1vw) + var(--redge))}
+.bindpage #presets .active{font-size:min(3.1rem,3.64vw)}
+.bindpage #presets{margin-left:calc(-1*min(.85rem,1vw))}
+.bindpage .flip{display:flex;gap:.22em;margin-left:calc(-1*min(.4rem,.5vw));font-size:min(1rem,1.2vw);color:var(--white)}
+.bindpage .flip kbd{margin:0}
+/* The title is long: the shade reaches as far as its last letter. */
+.bindpage.panel{--flap:45vw}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .bindpage.panel{--row:calc(100vw - 2*var(--edge) + 1.4rem);--keys:min(4.6rem,16.6vw) min(5.4rem,19.5vw)}
+ .bindpage .switches span{font-size:min(1.1rem,4vw)}
+ .bindpage .switches button{min-height:min(2.3rem,4.1vh)}
+ .bindpage .switches kbd{font-size:min(.94rem,3.7vw)}
+ .bindpage .switches .val output{font-size:min(1.1rem,4.4vw);gap:.5rem}
+ .bindpage .cols{font-size:.96rem;margin:0 0 .1rem}
+ .bindpage #presets{margin-left:-.56rem}
+ .bindpage #presets button{font-size:1rem;padding-inline:.56rem}
+ .bindpage #presets .active{font-size:1.5rem}
+ .bindpage .flip{margin-left:.2rem;font-size:.86rem}
+ .bindpage #aid b{min-width:7.4rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .bindpage.panel{--row:24.6rem;--keys:4rem 4.9rem}
+ .bindpage .switches button{min-height:min(1.78rem,6.9vh);padding-block:.06rem}
+ .bindpage .switches kbd{font-size:min(.9rem,3.9vh);height:1.5em}
+ .bindpage .switches .val output{font-size:1.05rem;gap:.5rem}
+ .bindpage .cols{font-size:.92rem;margin:0 0 .1rem}
+ .bindpage #aid{height:2.7rem}
+ .bindpage #aid b{min-width:7rem}
+ .bindpage .bar{gap:.8rem}
+ .bindpage #presets{gap:0;margin-left:-.8vw}
+ .bindpage .flip{margin-left:.2rem;font-size:.8rem}
+ .bindpage #presets button{font-size:min(.84rem,1.4vw);padding-inline:.8vw}
+ .bindpage #presets .active{font-size:min(1.5rem,2.5vw)}
+ .bindpage .prompts{gap:0 .9rem}
+}

@@ -71,6 +71,7 @@ function keyDown(e:KeyboardEvent){
  if(!e.repeat&&e.code==='KeyR'&&app.screen==='results'){action('retry');return}
  if(!e.repeat&&e.code==='KeyP'&&app.screen==='pause'){action('photo');return}
  if(!e.repeat&&e.code==='KeyR'&&app.screen==='controls'){action('controls-reset');return}
+ if(!e.repeat&&e.code==='KeyT'&&['aids','controls'].includes(app.screen)){action('try-it');return}
  if(!e.repeat&&(e.code==='KeyQ'||e.code==='KeyE')){action(e.code==='KeyQ'?'tab-prev':'tab-next');return}
  if(e.key.startsWith('Arrow')){e.preventDefault();action('go-'+e.key.slice(5).toLowerCase());return}
  if(e.code==='Enter'&&!on?.matches('button,a,summary')){e.preventDefault();action('enter')}
