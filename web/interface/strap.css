@@ -25,14 +25,11 @@
 .strap .above:is(.ahead,.behind) b{padding:0 .72em}
 .strap .ahead b{background:var(--lead)}
 .strap .behind b{background:var(--red)}
-#cue{align-items:center;padding:0 1.1em 0 .8em}
+#cue{align-items:center;height:2.07em;font-size:1.16em;padding:0 .95em 0 .7em}
 #cue>*{flex:none}
-#cue:not(:has(kbd)){padding-inline:1.1em}
+#cue:not(:has(kbd)){padding-inline:.95em}
 #cue.ready{background:#fff;color:#0b0c0d}
-#prompt{font-size:1em}
-#cue{font-size:1em}
-#cue kbd{font-size:1.02em;margin:0 .6em 0 0}
-#cue{line-height:1}
+#cue kbd{font-size:.9em;margin:0 .6em 0 0}
 /* A word after a fence, on the same line. A fault stands on red. */
 #word{visibility:hidden;order:-1}
 #word.show{visibility:visible}

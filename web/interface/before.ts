@@ -12,6 +12,7 @@ import {ranked,toBeat,twoRounds} from '../show'
 import {everWet,conditionsOf} from '../light/conditions'
 import {announce,btn,legend,ui} from '../ui'
 import {on} from '../app/actions'
+import {onScreen} from '../app/screens'
 import {scenery,tall,titleOf,townOf} from '../app/format'
 import {input} from '../app/input'
 import {arrive} from '../app/pages/brief'
@@ -108,6 +109,8 @@ on('before-ride',()=>ride(0))
 on('before-walkin',()=>ride(1))
 on('before-more',()=>{more=true;redo()})
 on('before-less',()=>{more=false;redo()})
+// The way back leads from the second row to the first before it leaves the page.
+onScreen('brief',{back:()=>{if(!more||!ui.querySelector('.before'))return false;more=false;redo();return true}})
 on('before-way',()=>{app.wide=!app.wide;relay();redo('before-way')})
 on('before-ghost',()=>{app.withGhost=!app.withGhost;redo('before-ghost')})
 on('before-list',()=>{asked.list=true;career.starting();app.backPage='brief'})

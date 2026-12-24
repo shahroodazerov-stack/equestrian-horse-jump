@@ -87,7 +87,7 @@ on('pad-x pad-y',(_,a)=>{if(app.screen==='replay')action(a==='pad-x'?'play':'cam
 on('centre',()=>app.view.reset())
 on('padstart',()=>action(app.screen==='pause'?'continue':'enter'))
 on('back',()=>{
- if(app.screen==='home')return
+ if(app.screen==='home'||screenOf(app.screen)?.back?.())return
  if(app.screen==='walk'&&app.guideFrom==='pause'){app.view.draw(app.run.s,0,app.run.s[0]/120,app.cam,true,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)}
  if(app.screen==='replay'&&app.backPage==='results'){seek(app.run.rec.ticks);app.view.draw(app.run.s,0,app.run.s[0]/120,3,true,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)}
  go(app.backPage)

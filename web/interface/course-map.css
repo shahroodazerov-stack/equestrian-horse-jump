@@ -16,5 +16,6 @@
 #radar .dot circle:first-child{fill:#0b0c0d}
 #radar .ghost circle{fill:var(--soft);stroke:#0b0c0d;stroke-width:2}
 .hud-minimal #radar,.hud-off #radar{display:none}
-@media (pointer:coarse){#radar{bottom:auto;top:calc(var(--foot) + 5.6em);font-size:.8em}}
-@media (max-width:760px),(max-aspect-ratio:10/11){#radar{bottom:auto;top:calc(var(--foot) + 5.6em);font-size:.7em}}
+/* Where the thumbs need the lower corner it hangs under the next fences. */
+@media (pointer:coarse){#radar{bottom:auto;top:calc(var(--foot) + 8em);font-size:.8em}}
+@media (max-width:760px),(max-aspect-ratio:10/11){#radar{bottom:auto;top:calc(var(--foot) + 9em);font-size:.7em}}

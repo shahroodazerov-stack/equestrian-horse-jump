@@ -16,9 +16,10 @@ function rises(c:Course,way:P[],along:number[],wideWay:boolean){
   if(!g.k||!ridden(c,i,wideWay)||g.k===4||g.k===7)return
   const x=g.p[0]+g.d[0]*g.l/2,y=g.p[1]+g.d[1]*g.l/2;let best=Infinity,k=from
   for(let j=from;j<way.length;j++){const d=hypot(way[j][0]-x,way[j][1]-y);if(d<best-1e-6){best=d;k=j}else if(best<2&&d>best+12)break}
-  if(best<4){from=k;list.push({at:along[k],half:3.6+g.h*1.5+g.l/2,up:(g.k===2||g.k===6?.4:g.h)+.38})}
+  if(best<4){from=k;list.push({at:along[k],half:4.3+g.h*1.6+g.l/2,up:(g.k===2||g.k===6?.4:g.h)+.38})}
  })
- return (d:number)=>{let y=0;for(const q of list){const t=(d-q.at)/q.half;if(abs(t)<1)y=max(y,q.up*(1-t*t)**2)}return y}
+ // Between the parts of a combination it does not come down to a point.
+ return (d:number)=>{let y=0;for(const q of list){const t=(d-q.at)/q.half;if(abs(t)<1)y+=(q.up*(1-t*t)**2)**3}return Math.cbrt(y)}
 }
 export function courseLine(c:Course,way:P[],e:Stand,win:{w:number,h:number},white:number,wideWay=false,floor:Floor=()=>0,most=Infinity){
  const along=[0];for(let i=1;i<way.length;i++)along.push(along[i-1]+hypot(way[i][0]-way[i-1][0],way[i][1]-way[i-1][1]))
@@ -74,10 +75,10 @@ export type Lying={x:number,y:number,stem:number,size:number,away:number,lift:nu
 // so that none hides another one. They are found once for a stand, or the boards
 // would jump while the crane moves.
 export function place(list:Board[],e:Stand,win:{w:number,h:number},lifts?:number[]):(Lying|undefined)[]{
- const see=lens(e,win.w/win.h),unit=win.h/1080*Math.sqrt(max(1,1.35*win.h/win.w))
+ const see=lens(e,win.w/win.h),unit=win.h/1080*min(1,.55+.3*win.w/win.h)
  return list.map((b,i)=>{
   const f=see(b.foot),t=see(b.top);if(f.away<4)return
-  const size=unit*max(25,min(43,7+2050/f.away)),x=t.x*win.w,foot=f.y*win.h,lift=lifts?.[i]??0,y=min(t.y*win.h,foot-size*.55)-lift
+  const size=max(14,unit*max(25,min(43,7+2050/f.away))),x=t.x*win.w,foot=f.y*win.h,lift=lifts?.[i]??0,y=min(t.y*win.h,foot-size*.55)-lift
   if(x<-60||x>win.w+60||foot<0||y>win.h)return
   return {x,y,stem:foot-y,size,away:f.away,lift}
  })
