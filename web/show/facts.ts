@@ -72,6 +72,10 @@ export type Facts={
  fordA?:number,fordB?:number,lmin?:number,lsec?:number,tmin?:number,tsec?:number
  // Later kinds: how strong, which side, and the cause.
  force?:number,side?:'left'|'right',cause?:string,stopWhy?:string
+ // How often he has fallen out of canter, and that he jumped this one from a trot.
+ trots?:number,trot?:boolean
+ // Seconds between the landing and the pole on the ground, when it rolled off that late.
+ after?:number
  // The end of the round. `downAt` names every fence that fell, `root` is the
  // reason when all of them fell for the same one, `roots` how many reasons.
  downAt?:string,root?:Why,roots?:number,hinds?:boolean
@@ -202,6 +206,8 @@ export function jumpFacts(j:Jump,before:number|undefined,judged:boolean,evenly:n
  f.tempo=j.speed>evenly*1.14?'quick':j.speed<evenly*.97?'slow':'even'
  const why=j.touched||j.wet||judged?reason(j,judged):undefined;if(why)f.why=why
  if(j.report?.call)f.call=j.report.call
+ if(j.trot)f.trot=true
+ if(j.fell&&j.land&&j.fell-j.land>12)f.after=(j.fell-j.land)/120
  if(judged&&j.report?.saved!==undefined)f.saved=j.report.saved
  return f
 }

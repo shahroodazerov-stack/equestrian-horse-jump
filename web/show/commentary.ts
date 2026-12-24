@@ -17,7 +17,7 @@ export type Voice='caller'|'expert'
 // ride, the third is a reaction, the last closes a round.
 export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  |'start'|'jump'|'line'|'turn'|'next'|'why'|'later'|'time'|'run'
- |'rail'|'recap'|'rub'|'neat'|'wet'|'foot'|'stop'|'back'|'deep'|'long'|'stumble'|'slip'|'spook'|'look'|'runout'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'empty'
+ |'rail'|'recap'|'rub'|'neat'|'wet'|'foot'|'stop'|'back'|'deep'|'long'|'stumble'|'slip'|'spook'|'look'|'runout'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'empty'|'broke'
  |'end'|'out'|'sum'
 type Range=readonly [number,number]
 type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:readonly NonNullable<Facts[K]>[])
@@ -98,7 +98,7 @@ export const seconds=(s:string,pace=2.6)=>spoken(s)/pace+.2+.12*(s.match(/[.?,](
 const opening=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu,'').split(' ').slice(0,2).join(' ')
 
 // Facts of one jump that must not leak into the story of another.
-const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow','pstrides'] as Key[]).map(k=>[k,undefined]))
+const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','trot','after','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow','pstrides'] as Key[]).map(k=>[k,undefined]))
 // The two take turns inside a line.
 const voiceOf=(l:Line,part:number):Voice=>part%2?l.voice==='caller'?'expert':'caller':l.voice
 // Who rides and how it ended is told even if nobody has recorded it.
@@ -111,7 +111,8 @@ const back=380
 // These cut a sentence short. The others wait for its end, and if that takes too
 // long nobody mentions them.
 const big=new Set<Kind>(['stop','fall','runout','unseated','stumble','slip','spook','stirrup','finish','out'])
-const later=new Set<Kind>(['stumble','slip','spook','look','runout','stirrup','found','unseated','fall','buck','empty'])
+const grave=new Set<Kind>(['stop','fall','runout','finish','out']),fallen=new Set<Group>(['rail','recap','wet'])
+const later=new Set<Kind>(['stumble','slip','spook','look','runout','stirrup','found','unseated','fall','buck','empty','broke'])
 
 export class Commentary{
  readonly said:Said[]=[]
@@ -144,6 +145,8 @@ export class Commentary{
  private wets:number[]=[]
  private airs:number[]=[]
  private rubs=0
+ private trots=0
+ private behind=new Set<Jump>() // he has landed after these
  private owed:Jump[]=[]
  private owe=0
  private told=new Set<Jump>()
@@ -227,18 +230,23 @@ export class Commentary{
    case 'takeoff':this.hush(t);this.halted=0;this.quiet=true;this.think=Infinity;this.cue=undefined;this.gate=m.gate;if(m.jump)this.jump=m.jump;break
    case 'knock':this.owe=m.jump?.down?4:0;break
    case 'rub':break
-   case 'rail':this.owe=0;break
+   case 'rail':this.owe=0;if(m.jump&&this.behind.has(m.jump))this.rolled(m,m.jump);break
    case 'clear':case 'land':if(m.jump)this.landing(m,m.jump);break
    case 'judged':if(m.jump)this.judged.add(m.gate);break
    case 'clock':this.late=true;break
    case 'home':break
    case 'stop':this.halted=t;this.jump=this.done_=undefined;this.open_=undefined;this.line=[];this.react('stop',m,30);break
    case 'finish':case 'out':this.over=true;this.f=this.facts();this.react(m.kind==='finish'?'end':'out',m,m.kind==='finish'?6:34);break
+   case 'broke':this.trots++;this.react('broke',m,14);break
    default:if(later.has(m.kind))this.react(m.kind as Group,m,14)
   }
  }
  private react(cue:Group,m:Moment,wait:number){
-  if(big.has(m.kind))this.hush(m.tick)
+  // A pole on the ground is said first and to its end, unless the round stops there.
+  if(!grave.has(m.kind)){
+   if(fallen.has(this.cue!))return
+   const s=this.said.at(-1);if(big.has(m.kind)&&!(s&&s.until>m.tick&&fallen.has(s.group)))this.hush(m.tick)
+  }else this.hush(m.tick)
   this.on=m.kind;this.gate=m.gate;this.cue=cue;this.cued=m.tick;this.quiet=false;this.think=m.tick+wait
   if(m.kind==='stop'||m.kind==='runout')this.lift=m.tick+9*rate
  }
@@ -262,19 +270,22 @@ export class Commentary{
   return Math.max(0,next.along-from-takeOff(g,v))/v
  }
  private landing(m:Moment,j:Jump){
-  const t=m.tick;this.prior=this.done_;this.done_=j;this.jump=j;this.landed=t;this.quiet=false;this.on=m.kind;this.gate=j.gate
+  const t=m.tick;this.behind.add(j);this.prior=this.done_;this.done_=j;this.jump=j;this.landed=t;this.quiet=false;this.on=m.kind;this.gate=j.gate
   if(!j.related){this.line=[];this.owed=[]}this.line.push(j)
-  if(j.down)this.rails.push(j);if(j.wet)this.wets.push(j.gate);if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!j.down)this.rubs++
+  const down=j.down&&(j.fell??0)<=t
+  if(down)this.rails.push(j);if(j.wet)this.wets.push(j.gate);if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!down)this.rubs++
   this.streak=j.touched||j.wet?0:this.streak+1
   this.lift=t+Math.round(this.ahead(j.gate,m.speed??j.speed)*rate)
-  const room=(this.lift-t)/rate-.65,fell=j.down||j.wet
-  if(j.down)this.owed.push(j)
-  if(j.down){this.now=t;this.open_={jump:j,own:this.jumped(j)}}
+  const room=(this.lift-t)/rate-.65,fell=down||j.wet
+  if(down)this.owed.push(j)
+  if(down){this.now=t;this.open_={jump:j,own:this.jumped(j)}}
   this.owed=this.owed.filter(q=>t-q.land<7*rate)
-  this.think=t+8+(fell||j.touched?0:Math.round(66*this.roll('wait',t)))
+  // While the pole still rocks nobody says that it stays.
+  this.think=t+(j.rocks&&!fell?58:8)+(fell||j.touched?0:Math.round(66*this.roll('wait',t)))
   if(fell)this.cue=j.wet?'wet':this.owed.length>1?'recap':'rail'
   else if(this.owed.length)this.cue='recap'
   else if(j.touched)this.cue='rub'
+  else if(j.trot)this.cue='neat'
   else if(j.report?.call==='deep'&&(j.report.off??0)<-.3)this.cue='deep'
   else if(j.report?.call==='long'&&(j.report.off??0)>.3)this.cue='long'
   // Out in the country a fence is worth two words, and then there is the gallop.
@@ -282,6 +293,15 @@ export class Commentary{
   // Nobody calls the fifth rail like the first. From the fourth on every other
   // one falls without a word, and nobody finds a landing neat.
   if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.56)){this.cue=undefined;this.owed=[]}
+ }
+ // The pole has rolled off after all, when he had landed already. Whoever was just saying that
+ // it stays up stops there.
+ private rolled(m:Moment,j:Jump){
+  if(this.rails.includes(j))return
+  this.rails.push(j);this.rubs--;this.streak=0
+  if(this.done_!==j||this.over)return
+  this.hush(m.tick);this.owed.push(j);this.open_={jump:j,own:this.jumped(j)}
+  this.cue=this.owed.length>1?'recap':'rail';this.think=m.tick+10
  }
  private sore(){return this.rails.length>3}
  // Somebody could speak now. Is there time, is there something to say, and has
@@ -298,7 +318,7 @@ export class Commentary{
    // A horse that looks at a fence comes to it at his own speed.
    const room=left-(cue==='look'?1.1:.65)
    if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
-   if(cue==='neat'&&!this.wild&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
+   if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
    let done=this.pick({[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
    if(done&&cue==='rail'&&this.said.at(-1)!.voice==='expert')this.open_=undefined
@@ -350,7 +370,7 @@ export class Commentary{
   // The leader at the same fence, while both are clear.
   const lead=this.sit.went.length&&this.sit.class.placed!==false?ranking(this.sit.went)[0]:undefined,then=j&&lead?.at?.[j.gate]
   if(then!==undefined&&f.clean&&lead&&!lead.faults&&!lead.out&&j){const d=Math.round((j.land-this.began)/rate*10-then*10)/10;if(d>0)f.down=d;else if(d<0)f.up=-d}
-  if(m.why)f.stopWhy=m.why;if(m.cause)f.cause=m.cause;if(m.side)f.side=m.side<0?'left':'right';if(later.has(m.kind))f.force=m.value
+  const why=m.why??(m.kind==='stop'?m.cause:undefined);if(why)f.stopWhy=why;if(this.trots)f.trots=this.trots;if(m.cause)f.cause=m.cause;if(m.side)f.side=m.side<0?'left':'right';if(later.has(m.kind))f.force=m.value
   if(this.over)Object.assign(f,this.result(m))
   return f
  }
