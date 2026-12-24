@@ -6,7 +6,7 @@ import * as T from 'three'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 import {prams} from './people/crowd-pram'
-import {crowdLight,openness,shadowOf,ringLight} from './people/crowd-light'
+import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
 import {feel,sitsUp} from './people/crowd-mood'
 import {cardRise,frontRow,standsUp} from './people/crowd-acting'
@@ -60,7 +60,7 @@ const shapes={
 }
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
+const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},fall:{value:new T.Vector4(0,0,-1,0)},wide:{value:1},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},ringed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -103,9 +103,9 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:
  g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));g.setIndex([0,1,2,1,3,2])
  const place=new Float32Array(n*4),trait=new Float32Array(n*4),cloth=new Float32Array(n*4),lit=new Float32Array(n*4),tone=new T.Color(),box=new T.Box3(),at=new T.Vector3()
  list.forEach((p,i)=>{
-  const who=p.who??0,v=.76+.24*((p.phase*9.73%1+1)%1)
+  const who=p.who??0,v=toneOf(p.phase)
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([who,p.phase,(p.mirror?-1:1)*scaleOf(p),p.follow??1],i*4)
-  tone.setHex(p.cloth);cloth.set([tone.r*v,tone.g*v,tone.b*v,(p.near?1:0)+(p.behind?2:0)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
+  tone.setHex(p.cloth);cloth.set([tone.r*v[0],tone.g*v[1],tone.b*v[2],(p.near?1:0)+(p.behind?2:0)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
  })
  for(const [name,data,size] of [['place',place,4],['trait',trait,4],['cloth',cloth,4],['lit',lit,4]] as const)g.setAttribute(name,new T.InstancedBufferAttribute(data,size))
  if(shower)g.setAttribute('gear',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(p=>[p.gear||(p.under?.6:0),p.wait??0,p.dry?1:0,p.under?p.under.wait!:-1])),4))
@@ -167,12 +167,12 @@ ${crowdLight}
     float t0=(1.-w_)*(c0.a+1e-3),t1=w_*(c1.a+1e-3);float share=t1/(t0+t1);
     vec3 r_=mix(textureGrad(relief_,u0,dx,dy).rga,textureGrad(relief_,u1,dx,dy).rga,share);r_.z=smoothstep(.54,.80,r_.z);
     form=vec3(r_.xy*2.-1.,0.);form.z=sqrt(max(.05,1.-dot(form.xy,form.xy)));form.x*=swap.y;
-    vec3 body=mix(c0.rgb,c1.rgb,share)*mix(vec3(.88),wash,r_.z)*swap.z;
+    vec3 body=mix(c0.rgb,c1.rgb,share)*mix(vec3(.88),wash,r_.z)*swap.z*mix(.66,1.,smoothstep(.5,.97,solid));
     // Air and distance take the colour out before they take the light.
     diffuseColor.rgb=mix(body,vec3(dot(body,vec3(.2126,.7152,.0722))),.26*smoothstep(18.,75.,around.w));`)
    .replace('#include <normal_fragment_maps>',`
     normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
-   .replace('#include <aomap_fragment>','#include <aomap_fragment>\ncrowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal);')
+   .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit)
   if(!shower)return
   // Hair and shoulders are dark with water and shine a little. Under an umbrella there is less sky.
   shader.uniforms.shower=shower
@@ -266,9 +266,9 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   for(const p of jobs){p.dry=above.over(p);p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
- for(const p of list)p.near=!low&&hasFigure(p)
+ for(const p of [...list,...jobs]){p.shade*=shadeOf(p.phase);p.near=!low&&hasFigure(p)}
  const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
- live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1
+ live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1;live.ringed.value=course?.mode===2?0:1
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
   const mesh=cards(kind,some,live,low,true,wet?.shower);mesh.userData.above=above;sc.add(mesh)

@@ -81,13 +81,15 @@ export function actor(poses:string[]){
  const idle:Record<string,string[]>={
   lap:['lap','thighs','fold','chin','watch','thighs','lap'],fold:['fold','lap','chin','thighs','watch'],read:['read','lap','thighs'],knees:['knees','thighs','chin','watch','knees'],cup:['cup','drink','lap','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
+ // On their feet people know other poses. One that a figure has not learned would leave nothing of it.
+ const upright:Record<string,string[]>={fold:['watch','stand','watch'],read:['watch','sfold','watch'],cup:['sdrink','watch','stand'],phone:['watch','sphone','stand']}
  return (n:Nature,now:number,m:Mood,free:number,o:Bearing)=>{
   const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
   o.sway=.012*sin(now*(.31+.2*h[0])+g.phase*5)*free
   if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);const t=since(m.fall,.22,n);if(t>0){o.dismay=.8*ease(t/.2)*(1-ease((m.fall.age-sitsUp-.3)/.6));o.cheer=.45*swell(m.fall.age-sitsUp-.3,6,.7,1.5)}return o}
   const calm_=1-m.hush
   // Left alone, people settle anew every ten or twenty seconds, and talk.
-  const span=9+13*h[1],u=now/span+h[2]*7,k=floor(u),f=(u-k)*span,choice=n.glass&&seated&&h[3]<.6?studies:idle[n.act]??idle.hang
+  const span=9+13*h[1],u=now/span+h[2]*7,k=floor(u),f=(u-k)*span,choice=n.glass&&seated&&h[3]<.6?studies:!seated&&upright[n.act]||idle[n.act]||idle.hang
   const which=(q:number)=>{const r=loop(g.phase+q*.731,3);return r<.38?'watch':choice[floor(loop(g.phase-q*.417,5)*choice.length)]}
   const settle=ease(f/1.15),was=which(k-1),is=which(k)
   over(o,N[was],free*(was==='watch'?0:1));over(o,N[is],free*settle)
