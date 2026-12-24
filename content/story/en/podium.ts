@@ -80,7 +80,7 @@ export const podium:Stand={
    ['luana','{Gap}. Put that on the lorry.'],
    ['luana','I’m going out first in the lap, you eat my dust.']],
   behindhalvard:[
-   ['halvard','I think we had the same plan. I walked it twice.'],
+   ['halvard','I think we had the same plan, but I’d walked it twice.'],
    ['halvard','Are you driving tonight? The road over the pass is shut until six.']],
   behindvalentin:[
    ['valentin','Thank you for leaving it open on the left. The table is on me, and bring Tomek too.'],

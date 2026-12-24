@@ -228,6 +228,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `web/contest.ts` | classes of a show, fields, standings, prizes, points |
 | `web/rivals.ts` | the world list and the rounds of its riders |
 | `web/career/riding.ts` | which riding a class is ridden on, and how tired a horse starts |
+| `web/career/leg.ts` | what the leg help costs the horse over 1.30 m |
 | `content/sunday.ts`, `content/sundays.json` | the course of the Small Grand Prix |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
