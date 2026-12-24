@@ -70,7 +70,9 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
   if(d.big){const size=fitFigure(g,d.big,figure,room);figured(g,d.big,x-size*.035,at,figure,size);at+=unit.size*1.5}
   if(d.unit)at=lines(g,d.unit,x,at,unit,room,1.16)+small.size*.42
   for(const l of d.lines)at=lines(g,l,x,at,small,room)+small.size*.3
-  if(d.credit&&at+note.size<to){put(g,d.credit,x,at+=note.size*1.2,note,room);if(d.fence&&(at+=note.size*1.4)<to)lines(g,d.fence,x,at,note,room)}
+  if(d.credit&&at+note.size<to){put(g,d.credit,x,at+=note.size*1.2,note,room);if(d.fence&&(at+=note.size*1.4)<to){
+   // One word on a line of its own looks like a mistake, so a little too long is set smaller.
+   if(fit(g,d.fence,note,room)>note.size*.85)put(g,d.fence,x,at,note,room);else lines(g,d.fence,x,at,note,room)}}
  }
  if(q.key==='sum'||q.key==='count'){numbers();return}
  if(q.key==='cover'||q.key==='horse'){front();return}
