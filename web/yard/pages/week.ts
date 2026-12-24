@@ -20,6 +20,7 @@ import {announce,legend,ui} from '../../ui'
 import type {Career,Horse} from '../../career'
 import {ahead,behind,choices,coming,leaveIt,news,nothingYet,remember,reply,setDay,setWeek,weeksFor,type Ahead,type Change,type News} from '../board'
 import {front} from './stalls'
+import {passOn,takes} from './pass'
 import {way} from './ways'
 import {soft,type Dot} from './marks'
 import {showNext} from './next'
@@ -157,8 +158,7 @@ function steer(way:string):boolean{
  take(to,false);look(n);return true
 }
 ui.addEventListener('keydown',e=>{if(app.screen==='yard-week'&&!app.photo&&e.key.startsWith('Arrow')&&steer(e.key.slice(5).toLowerCase())){e.preventDefault();e.stopPropagation()}})
-let pass:typeof input.action|undefined
-const mine:typeof input.action=a=>{if(app.screen==='yard-week'&&(a.startsWith('go-')&&steer(a.slice(3))))return;if(app.screen==='yard-week'&&a==='pad-y'){pass!('week-turn');return}pass!(a)}
+const mine:typeof input.action=a=>{if(app.screen==='yard-week'&&(a.startsWith('go-')&&steer(a.slice(3))))return;if(app.screen==='yard-week'&&a==='pad-y'){passOn('week-turn');return}passOn(a)}
 // What lies under the mouse or the cursor is tried in pencil, and stands there
 // in ink once it is pressed.
 let tried='',rolled=0
@@ -190,7 +190,7 @@ function renderBack(){
 const again=(act:string)=>take(q<HTMLElement>(`[data-act="${act}"]`)??q<HTMLElement>('[data-first]'),false)
 onScreen('yard-week',{open:()=>openWeek(horse?.id),frame(clock,dt){
  barn(clock,dt)
- if(input.action!==mine){pass=input.action;input.action=mine}
+ takes(mine)
  if(!start||!goal)return
  moved=Math.min(1,moved+dt/.26);const t=1-(1-moved)**3;cur=mix(start,goal,t);if(moved===1){cur=goal;start=undefined}chart()
 }})

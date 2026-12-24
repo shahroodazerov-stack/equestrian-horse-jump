@@ -27,6 +27,7 @@ import {costOf,coverMare,dueOf,find,now,papers,sheet,test,type Anyone} from '../
 import {carrierOf,dates,expect,kin,lacks,leaves,level,mares,mayCover,month,type Leaf,type Sorted} from '../studbook'
 import {dressed,front} from './stalls'
 import {guestOf} from './stallion'
+import {passOn,takes} from './pass'
 import {way} from './ways'
 import {frame as barn,stand} from './yard'
 
@@ -123,12 +124,11 @@ ui.addEventListener('keydown',e=>{if(app.screen==='yard-stud'&&!app.photo&&e.key
 let held:{x:number,y:number}|undefined
 addEventListener('pointerdown',e=>{held=app.screen==='yard-stud'&&!(e.target as HTMLElement).closest?.('button')?{x:e.clientX,y:e.clientY}:undefined})
 addEventListener('pointerup',e=>{if(!held||app.screen!=='yard-stud')return;const x=e.clientX-held.x,y=e.clientY-held.y;held=undefined;if(Math.abs(x)>44&&Math.abs(x)>1.6*Math.abs(y))turn(x<0?1:-1)})
-let pass:typeof input.action|undefined
 const mine:typeof input.action=a=>{
  if(app.screen==='yard-stud'&&mare){if(a==='tab-prev'||a==='tab-next'){turn(a==='tab-next'?1:-1);return}if(a.startsWith('go-')&&steer(a.slice(3)))return}
- pass!(a)
+ passOn(a)
 }
-onScreen('yard-stud',{open:()=>openStud(mare?.id),frame(t,dt){barn(t,dt);if(input.action!==mine){pass=input.action;input.action=mine}}})
+onScreen('yard-stud',{open:()=>openStud(mare?.id),frame(t,dt){barn(t,dt);takes(mine)}})
 onScreen('stud-front',{open(){how=lent=false;render();again('stud-use')}})
 way({act:'yard-stud',name:()=>tr`Stud book`,order:3})
 on('yard-stud',()=>openStud(app.screen==='yard'?front.horse?.id:undefined))

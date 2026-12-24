@@ -14,6 +14,7 @@ import {sound} from '../../interface/sound'
 import {announce,legend,ui} from '../../ui'
 import {collection,honoured,type Kept} from '../won'
 import {front} from './stalls'
+import {passOn,takes} from './pass'
 import {way} from './ways'
 import {frame as barn,peek,stand} from './yard'
 
@@ -71,14 +72,13 @@ const let_=(e:PointerEvent)=>{
 addEventListener('pointerup',let_);addEventListener('pointercancel',let_)
 let turned=0
 addEventListener('wheel',e=>{if(!mine())return;const now=performance.now(),d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(now-turned<70||Math.abs(d)<4)return;turned=now;go(at+(d>0?1:-1))},{passive:true})
-let pass:typeof input.action|undefined
 const act:typeof input.action=a=>{
  if(mine()){if(a==='tab-prev'||a==='tab-next'){leap(a==='tab-next'?1:-1);return}if(a.startsWith('go-')&&steer(a.slice(3)))return}
- pass!(a)
+ passOn(a)
 }
 onScreen('yard-won',{open:openRosettes,frame(t,dt){
  const {made,showing}=peek();if(!went&&made&&showing){went=true;made.rank(all,at)}
- barn(t,dt);if(input.action!==act){pass=input.action;input.action=act}
+ barn(t,dt);takes(act)
  // Drawn along by a finger, the letters follow the wall.
  const w=rack();if(w&&w.at!==at)show(w.at)
 }})
