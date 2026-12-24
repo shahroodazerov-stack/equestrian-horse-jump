@@ -16,7 +16,7 @@ export type Manner3=keyof typeof manners
 export type Sort='thing'|'way'|'skin'
 export const sorts:Record<string,Sort>={touch:'thing',halter:'skin',follow:'way',feet:'skin',wean:'way',show:'thing',lorry:'way',hack:'thing',loose:'thing',lunge:'skin',saddle:'skin',back:'skin',poles:'thing',field:'way',course:'way'}
 export const sortSays:Record<Sort,()=>string>={
- thing:()=>tr`Something to look at.`,
+ thing:()=>'',
  way:()=>tr`Away from the others, narrow.`,
  skin:()=>tr`Something on the body.`
 }
