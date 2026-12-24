@@ -32,6 +32,13 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  await p.goto(base);await p.waitForSelector(fresh?'#first':'.home')
  return p
 }
+// W makes him walk on, and into the canter he goes from both legs, for as long as somebody
+// rides him there.
+async function canter(p){
+ await p.keyboard.press('KeyW')
+ await p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{code:'Space',key:' ',bubbles:true})),pace=()=>Number(document.querySelector('#hud')?.dataset.pace)
+  const legs=setInterval(()=>{if(!(pace()<5.5))return clearInterval(legs);key('keydown');setTimeout(()=>key('keyup'),160)},480)})
+}
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
 // the test hangs up the lines that come later.
@@ -367,7 +374,8 @@ try{
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'before-ride')
   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
-  await p.keyboard.press('KeyW');await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
+  await canter(p)
+  await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
   const took=await p.evaluate(()=>new Promise(done=>{const t=performance.now();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));const look=()=>Number(document.querySelector('#hud')?.dataset.pace)===0?done(performance.now()-t):requestAnimationFrame(look);look()}))
   assert.ok(took<400,'Restart took '+Math.round(took)+' ms')
   console.log('Restart in '+Math.round(took)+' ms')
@@ -384,7 +392,7 @@ try{
   await p.keyboard.press('Escape');assert.equal(await heading(p),'Paused')
   await p.keyboard.press('Escape');await p.waitForSelector('#hud')
   // Back at a canter, the ride and its clock wait for a count of three.
-  await p.keyboard.press('KeyW');await p.waitForFunction(()=>parseFloat(document.getElementById('clock').textContent)>.4)
+  await canter(p);await p.waitForFunction(()=>parseFloat(document.getElementById('clock').textContent)>.4)
   await p.keyboard.press('Escape');await p.waitForSelector('.stats .stat');await p.keyboard.press('Escape')
   await p.waitForSelector('#count');const held=await p.locator('#clock').innerText();await p.waitForTimeout(300)
   assert.equal(await p.locator('#count').count(),1);assert.equal(await p.locator('#clock').innerText(),held)
@@ -396,10 +404,16 @@ try{
   // Many rounds in one sitting leave nothing behind.
   const p=await open(),cdp=await p.context().newCDPSession(p)
   await cdp.send('Performance.enable')
+  // Every sound that still plays holds the handler for its end, and faster than life the
+  // sounds of a whole round lie on each other. The page after a ride also reads and writes
+  // rides. So it looks until no more handlers go away, and what stays is the least it saw.
   const measure=async()=>{
-   await cdp.send('HeapProfiler.collectGarbage');await p.waitForTimeout(120);await cdp.send('HeapProfiler.collectGarbage')
-   const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q=>[q.name,q.value]))
-   return {heap:m.JSHeapUsedSize/1e6,nodes:m.Nodes,listeners:m.JSEventListeners}
+   for(let heap=Infinity,least=Infinity,same=0;;){
+    await cdp.send('HeapProfiler.collectGarbage');await p.waitForTimeout(700);await cdp.send('HeapProfiler.collectGarbage')
+    const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q=>[q.name,q.value])),listeners=m.JSEventListeners
+    heap=Math.min(heap,m.JSHeapUsedSize/1e6)
+    if(listeners<least){least=listeners;same=0}else if(++same===4)return {heap,nodes:m.Nodes,listeners}
+   }
   }
   const rounds=Number(process.env.ROUNDS||40)
   // Guided, so that a slow machine cannot miss a jump.

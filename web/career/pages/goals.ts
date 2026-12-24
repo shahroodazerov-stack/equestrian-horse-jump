@@ -5,6 +5,7 @@ import {tr} from '../../../content/text'
 import {tries} from '../../../content/exercises'
 import type {Horizons} from '../horizons'
 import type {Rival} from '../rival'
+import type {Prospect} from '../prospect'
 import type {Sudden} from '../sudden'
 import type {Session,Trained} from '../training'
 import {btn} from '../../ui'
@@ -17,6 +18,8 @@ export function goalLines(q:Horizons,only:readonly K[]=['round','weekend','seaso
  const list=only.flatMap(k=>q[k]?[`<div><dt>${names[k]}</dt><dd>${clean(q[k]!.text)}</dd></div>`]:[])
  return list.length?`<dl class="ridefor">${list.join('')}</dl>`:''
 }
+// What a win and what a clear round would bring today, before anybody has ridden.
+export const prospectLines=(q:Prospect,of='')=>q.win.length+q.clear.length?`${of?`<p class="muted">${clean(of)}</p>`:''}<dl class="ridefor prospect">${([[tr`Win`,q.win],[tr`Clear round`,q.clear]] as const).map(([k,l])=>l.length?`<div><dt>${k}</dt><dd>${l.map(clean).join('<br>')}</dd></div>`:'').join('')}</dl>`:''
 // Under the word about a round: what was missing to the next place, and where that puts
 // you for the weekend.
 export const goalNotes=(q:Horizons)=>[q.round,q.weekend].flatMap(g=>g?[`<p class="noteline">${clean(g.text)}</p>`]:[]).join('')

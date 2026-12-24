@@ -56,14 +56,14 @@ const firmOf=(y:K.State,q:Asked)=>y.sponsors.find(s=>s.name===q.firm)
 const sumOf=(c:K.Career,q:Asked)=>q.sum??(q.who==='federation'?M.asks.federation(c.state!.rep):q.who==='sponsor'?Math.round((firmOf(c.state!,q)?.week??0)*M.asks.firm/50)*50:0)
 const stays=(y:K.State,h?:K.Horse)=>y.horses.length<2||!!h&&(h.cut!==M.asks.poor||bound(y,h.id))
 // A second horse comes if there is a box for it and she has only one with you.
-const more=(y:K.State,room:boolean)=>room&&y.horses.filter(h=>h.owner==='philippa').length<2
+const more=(y:K.State,room:boolean)=>room&&y.horses.filter(h=>h.owner==='philippa'&&!h.call).length<2
 export function wishes(c:K.Career,l:Lang=tongue()):Wish[]{
  const y=c.state!,room=roomIn(y),list=y.asks?.s===c.season?y.asks.list:[]
  return list.map(q=>{const w=wordsOf(c,q,l),state=q.end??'open';return {id:q.id,who:q.who,name:q.who==='sponsor'?q.firm!:askerName[q.who][l],wants:askText(q.k,w,l),state,
   stands:state!=='open'?standText[state][l]:q.k==='few'||q.k==='many'?standText.of(shows(y,c.season,w.horse!),q.n!,l):standText.in(q.w!-y.week,l),
   reward:rewardText(q.who,{...w,next:more(y,room)},l),risk:riskText(q.who,{...w,alone:stays(y,horseOf(y,q))},l),clash:list.some(p=>p.id===q.x)?q.x!:null}})
 }
-const roomIn=(y:K.State)=>y.horses.filter(h=>!h.lent).length<2+(y.works.boxes??0)
+const roomIn=(y:K.State)=>y.horses.filter(h=>!h.lent&&!h.call).length<2+(y.works.boxes??0)
 export function told(c:K.Career,l:Lang=tongue()):string[]{
  const y=c.state!,was=stamp(c.season,y.week)-1,a=y.asks;if(!a)return []
  return [...a.old??[],...a.list].filter(q=>q.end&&(q.at===was||y.week<=3&&a.old?.includes(q))).map(q=>newsText(q.who,q.end!,{...wordsOf(c,q,l),alone:!!q.alone,next:q.next},l))
@@ -134,7 +134,7 @@ function ask(c:K.Career,who:Asker,list:Asked[],o:Rules):Asked|undefined{
   const all=list.filter(s=>s.week<y.week+22).flatMap(s=>show(s.week).filter(q=>q.id===s.id)),top=Math.max(...all.map(s=>s.level)),most=all.filter(s=>s.level===top);if(!most.length)return
   const s=pickOf(r,near(y,most).slice(0,5));return {...base,k:'clear',w:s.week,p:s.place}
  }
- const firm=who==='sponsor'?y.sponsors[0]:undefined,h=who==='owner'?y.horses.find(h=>h.owner==='philippa'&&h.since<c.season):best(y);if(!h||who==='sponsor'&&!firm)return
+ const firm=who==='sponsor'?y.sponsors[0]:undefined,h=who==='owner'?y.horses.find(h=>h.owner==='philippa'&&!h.call&&h.since<c.season):best(y);if(!h||who==='sponsor'&&!firm)return
  const to={...base,...(firm?{firm:firm.name}:{})},dated=free.find(q=>q.w!==undefined&&q.w>y.week+2),few=free.find(q=>q.k==='few')
  // The same week somewhere else.
  const other=dated&&near(y,show(dated.w!,dated.p,who==='owner'?h:undefined))[0]

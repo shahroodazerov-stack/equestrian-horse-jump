@@ -43,7 +43,7 @@ X(poiseFast,    .055f, "s/m",   "speed above a canter costs more balance") \
 X(regain,       .55f,  "1/s",   "he finds his balance again sooner") \
 X(regainHand,   .70f,  "1/s",   "and sooner still with the hand") \
 X(turnTip,      .030f, "s/m",   "turns cost more balance") \
-X(landTip,      .13f,  "share", "every landing costs more balance") \
+X(landTip,      .11f,  "share", "every landing costs more balance") \
 X(landTipDrop,  .10f,  "share", "high and wide fences are harder to land from") \
 X(landFast,     .07f,  "share", "out of balance he runs on after a fence") \
 X(wobble,       .012f, "",      "a restless hand on the reins costs more balance") \
@@ -57,6 +57,8 @@ X(legFades,     .35f,  "1/s",   "he forgets the leg sooner, so it takes more of 
 X(legFills,     .20f,  "share", "a leg aid in the beat, caught by the hand, fills him more") \
 X(handFills,    1.70f, "",      "his own hand, taking and giving, keeps the push in") \
 X(gives,        .30f,  "share", "a half-halt that is let go in time gives him more balance") \
+X(quartersLow,  .12f,  "",      "it takes less to fill him: what the hind legs can give at nothing") \
+X(quartersHigh, .28f,  "",      "it takes more to fill him to the top") \
 X(takes,        1.55f, "",      "a squeeze of the hand does more") \
 X(against,      1.6f,  "1/s",   "he goes against a hand that holds sooner") \
 X(seatPace,     .075f, "share", "the rider's weight changes the pace more") \
@@ -74,8 +76,8 @@ X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
 X(studs,        .70f,  "share", "studs give back more of the hold that wet ground takes") \
 X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
-X(thrustLow,    15.6f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   19.2f, "m/s2",  "horses full of power jump higher") \
+X(thrustLow,    16.0f, "m/s2",  "horses without power jump higher") \
+X(thrustHigh,   19.6f, "m/s2",  "horses full of power jump higher") \
 X(thrustEmpty,  .76f,  "share", "less depends on impulsion") \
 X(thrustTipped, .72f,  "share", "less depends on balance") \
 X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
@@ -112,9 +114,21 @@ X(cup,          .034f, "m",     "a pole stands a harder knock") \
 X(cupFlat,      .5f,   "share", "at 1.60 m the cups are this much flatter: 17 mm, as deep as a real one") \
 /* Distance */ \
 X(eyeOff,       .012f, "share", "the horse helps more by himself") \
-X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \
-X(eyeFull,      .09f,  "share", "the full help with the distance does more") \
+X(eyeLittle,    .13f,  "share", "the small help with the distance does more") \
+X(eyeFull,      .15f,  "share", "the full help with the distance does more") \
 X(eyeHigh,      .50f,  "share", "the help with the distance does less at high fences") \
+X(eyeOwn,       .03f,  "share", "a horse in balance finds more of the distance by himself") \
+X(lookTurns,    .70f,  "share", "he follows the look of the rider more by himself") \
+X(seatTurns,    .055f, "m",     "and the weight in the saddle") \
+X(spotLow,      .18f,  "m",     "the best spot for a low fence is farther away from it") \
+X(ideas,        .11f,  "share", "he has ideas of his own more often: he runs on or sucks back for two strides") \
+X(eyeSoon,      2.5f,   "1/s",   "he changes his stride for the distance sooner") \
+X(legKeeps,     .10f,  "share", "with the help for turns the horse goes through them with more pace") \
+X(eyeWithin,    .05f,  "share", "the horse finds the second part of a double by himself") \
+X(poiseCarried, .24f,  "share", "he carries himself on a hind leg that steps under") \
+X(leftFree,     .035f, "m",     "a rider a little behind costs nothing") \
+X(leftFar,      .22f,  "m",     "being left behind counts later") \
+X(landKeeps,    .80f,  "share", "who goes with him lands on a canter that goes on as it was") \
 X(eyeError,     .33f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .70f,  "m",     "he goes from farther off before he adds a stride") \
@@ -163,6 +177,12 @@ X(seatSpot,     .30f,  "share", "a bad distance throws him about more") \
 X(seatTrip,     .44f,  "share", "stumbles, slips, spooks and bucks unseat him more") \
 X(seatStop,     .55f,  "share", "a stop unseats him more") \
 X(seatLand,     .16f,  "share", "hard landings unseat him more") \
+X(leatherOver,  .22f,  "share", "short leathers hold him better over a fence, long ones worse") \
+X(leatherFlat,  .28f,  "share", "short leathers let him be thrown more by a shy or a slip, long ones less") \
+X(leatherLight, .06f,  "share", "short leathers keep more of his weight off a tired back") \
+X(spurHeat,     .006f,  "share", "spurs heat a hot horse more with each leg aid") \
+X(studTires,    .30f,  "share", "long studs in firm ground tire him more") \
+X(studJars,     .05f,  "share", "long studs in firm ground jar him more as he lands") \
 X(ironSeat,     .40f,  "share", "a stirrup goes sooner") \
 X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 /* Strength, 1 is a full tank */ \

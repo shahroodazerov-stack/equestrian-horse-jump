@@ -91,7 +91,10 @@ export type Drilled=When&{k:'drill',h:number,what:string,n:number,need:number,ok
 // `did` the answer counted from 0, `who` a rider of the world list by number, `h` a horse:
 // the one that was ridden for somebody, or yours.
 export type Sudden=When&{k:'odd',place:string,what:string,did:number,who?:number,h?:number}
-export type Fact=Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
+// An owner rang about a horse: taken or let go, and what became of it. `who` is a Patron
+// of content/season-owners.ts.
+export type Rang=When&{k:'call',who:string,did:'took'|'let'|'kept'|'lost'|'sold'|'bought',h?:number}
+export type Fact=Rang|Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.

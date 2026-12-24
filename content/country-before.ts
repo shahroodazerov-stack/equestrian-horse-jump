@@ -2,7 +2,7 @@
 // fences of five metres on straight lines. Nobody rides them any more, but a
 // ride that was saved then carries their fences, and the vault has to know them.
 import {gate,len,length,type Course,type Gate,type P} from './courses'
-import {coast,lands,loop,type Land} from './country'
+import {coast,flat,lands,loop,trailOf,type Land} from './country'
 
 const rand=(seed:number)=>()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
 function track(l:Land):Course{
@@ -39,4 +39,5 @@ function track(l:Land):Course{
  const hill=length(route,true)
  return {id:'xc-'+l.id,name:l.name,mode:2,night:false,land:l.id,fords,question:l.line,g,route,spawn:[route[0][0]-14*g[0].d[0],route[0][1]-14*g[0].d[1]],yaw:Math.atan2(...g[0].d),len:hill,limit:Math.ceil(hill/9)}
 }
-export const trailsBefore:readonly Course[]=lands.map(track)
+// Six of the eight had their ground flat and no corners until 24 December (`flat` in country.ts).
+export const trailsBefore:readonly Course[]=[...lands.map(track),...lands.filter(l=>flat[l.id]).map(l=>trailOf(l.id)!)]

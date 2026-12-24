@@ -26,7 +26,7 @@ const width=(z:number)=>6.3-2.4*smooth(9,ahead,z)-1.8*smooth(-7,-behind,z)
 export function aprons(c:Course,box:T.Vector4){
  const list=jumps(c),nx=Math.ceil(box.z/cell),nz=Math.ceil(box.w/cell),near=new Uint8Array(2*nx*nz),fits=new Float32Array(2*nx*nz).fill(9),at=new Float32Array(4*2*Math.max(1,list.length+1))
  list.forEach((g,k)=>{
-  at.set([g.p[0],-g.p[1],g.d[0],-g.d[1],g.w,c.fords?.includes(g.num)||inWater(c,g.p[0]+3*g.d[0],g.p[1]+3*g.d[1])?3:spread(g),g.l,g.num],8*(k+1))
+  at.set([g.p[0],-g.p[1],g.d[0],-g.d[1],g.w,c.steps?.some(q=>Math.hypot(q.p[0]-g.p[0],q.p[1]-g.p[1])<g.l+3)?4:c.fords?.includes(g.num)||inWater(c,g.p[0]+3*g.d[0],g.p[1]+3*g.d[1])?3:spread(g),g.l,g.num],8*(k+1))
   const R=Math.ceil((ahead+cell)/cell),ci=Math.floor((g.p[0]-box.x)/cell),cj=Math.floor((-g.p[1]-box.y)/cell)
   for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=nx||b>=nz)continue;const X=box.x+(a+.5)*cell-g.p[0],Z=box.y+(b+.5)*cell+g.p[1],z=-(X*g.d[0]-Z*g.d[1]),s=Math.abs(X*g.d[1]+Z*g.d[0]);// Where fences of one question lie close together, a square remembers the two that it lies best in front of.
    const n=2*(b*nx+a),far=Math.max(s/6.3,z>0?z/ahead:-z/behind*1.6);if(z<ahead+cell&&z>-behind-cell&&s<6.3+cell+1&&far<fits[n+1]){const o=far<fits[n]?0:1;if(!o){near[n+1]=near[n];fits[n+1]=fits[n]}near[n+o]=k+1;fits[n+o]=far}}
@@ -43,9 +43,11 @@ export function aprons(c:Course,box:T.Vector4){
    // Seven lanes of a mower, up and down. The last lane at each side is the edge the strimmer left.
    float lane=x/1.42+.5+.05*sin(z*.7),stripe=smoothstep(.02,.10,abs(fract(lane*.5)-.5))*sign(fract(lane*.5)-.5);
    float front=z-1.7,back=z+b.z+2.1,half_=b.x*.5-.05,spot=max(smoothstep(1.,.45,length(vec2(s/half_*.93,front/2.0))+rag*.9),smoothstep(1.,.4,length(vec2(s/half_,back/2.3))+rag*.9));
+   // Up a bank and off it every horse goes in one line. The turf is gone there, hoof by hoof, and holds on beside it.
+   if(b.y>3.5){float g=s+.55*(noise(q*.9+3.)-.5)+.50*(n1-.5)+.45*(noise(q*3.7)-.5);spot=max(smoothstep(1.45,.55,g)*smoothstep(15.,3.,abs(z))*(.72+.5*mid),spot*.8);}
    // The heap was round when it came off the barrow. Hooves have carried it out and grass grows back through its rim.
    vec2 f=vec2(s/(half_+.35),(z-2.1)/2.9),h=vec2(s/(half_+.25),(z+b.z+2.7)/3.3);f*=f;h*=h;float ruff=.55*(n1-.5)+.42*(noise(q*2.1+3.)-.5)+.30*(noise(q*6.7)-.5),pad=max(smoothstep(1.02,.62,dot(f*f,vec2(1.))+ruff),smoothstep(1.02,.58,dot(h*h,vec2(1.))+ruff));
-   return vec4(in_,stripe,b.y>.5&&b.y<2.5?pad*(b.y>1.5?-1.:1.):0.,spot*(b.y<.5?.85:.0));
+   return vec4(in_,stripe,b.y>.5&&b.y<2.5?pad*(b.y>1.5?-1.:1.):0.,spot*(b.y<.5||b.y>3.5?.85:.0));
   }
   vec4 apron(vec2 q,float n1,float mid){
    ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);

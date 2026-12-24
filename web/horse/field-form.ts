@@ -16,7 +16,7 @@
 //            down steeply on straight forelegs, and only then he folds.
 // By eye, from photographs of eventing and racing. For the pump of the neck see docs/gaits.md.
 import {clip} from '../mesh'
-import {fordsOf,terrain,type Course,type Gate} from '../../content/courses'
+import {fordsOf,groundAt,type Course,type Gate} from '../../content/courses'
 import {waterAt} from '../../content/country'
 import {St} from '../../content/ride-events'
 import {study} from './pace-change'
@@ -29,16 +29,16 @@ const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 export const galloping=(speed:number)=>ramp(speed,7.0,9.4)
 // The ground ahead, as a share of the steepest that the tracks have. He looks at what is
 // coming and still carries what was: from a stride behind to a stride ahead.
-export function slope(x:number,v:number,heading:number){
- const u=Math.sin(heading),w=Math.cos(heading),at=(d:number)=>terrain(x+u*d,v+w*d),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
+export function slope(c:Course,x:number,v:number,heading:number){
+ const u=Math.sin(heading),w=Math.cos(heading),at=(d:number)=>groundAt(c,x+u*d,v+w*d),grade=.6*(at(2.6)-at(-.6))/3.2+.4*(at(.7)-at(-2.1))/2.8
  return {up:ramp(grade,.012,.072),down:ramp(-grade,.012,.072)}
 }
 // How far the ground lies lower where he lands than where he takes off, in metres.
-export function dropOf(g:Gate,reach=2.9){return terrain(g.p[0]-g.d[0]*reach*.8,g.p[1]-g.d[1]*reach*.8)-terrain(g.p[0]+g.d[0]*(g.l+reach),g.p[1]+g.d[1]*(g.l+reach))}
+export function dropOf(c:Course,g:Gate,reach=2.9){return groundAt(c,g.p[0]-g.d[0]*reach*.8,g.p[1]-g.d[1]*reach*.8)-groundAt(c,g.p[0]+g.d[0]*(g.l+reach),g.p[1]+g.d[1]*(g.l+reach))}
 // Depth of the water under him, and nought on dry ground. In Attica it is a pool of fourteen
 // metres behind the fence.
 export function wade(c:Course,x:number,v:number){
- if(c.land)return Math.max(0,(waterAt(c,x,v)??-1e3)-terrain(x,v))
+ if(c.land)return Math.max(0,(waterAt(c,x,v)??-1e3)-groundAt(c,x,v))
  let deep=0
  for(const num of fordsOf(c)){
   const g=c.g.find(g=>g.num===num&&!g.alt);if(!g)continue
@@ -63,7 +63,7 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
  // the stretch out of the gallop.
  const come=ahead&&wetBehind(c,goal!)?ramp(-far,-24,-11)*(1-.55*ramp(-far,-7,-2.4))*ahead:0,deep=smooth(wade(c,s[1],s[2])/.10)*free*ramp(v,.4,2)
  const run=galloping(v)*free*(1-.75*Math.max(come,deep))
- const {up,down}=slope(s[1],s[2],s[3]),going=free*ramp(v,.8,3),strong=ramp(v,3.5,8)
+ const {up,down}=slope(c,s[1],s[2],s[3]),going=free*ramp(v,.8,3),strong=ramp(v,3.5,8)
  if(run){
   // The phase counts from the first hind foot. That is when the neck is highest and the
   // loin most folded; both are longest as the forelegs take over.
@@ -82,7 +82,7 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
  }
  // ---- Something in front of him ----
  if(ahead){
-  const shy=s[St.Grip]>0?1.25-.75*clip(s[St.Trust]):.7,fall=ramp(dropOf(goal!),.10,.42),close=ramp(-far,-15,-6.5)*ahead
+  const shy=s[St.Grip]>0?1.25-.75*clip(s[St.Trust]):.7,fall=ramp(dropOf(c,goal!),.10,.42),close=ramp(-far,-15,-6.5)*ahead
   if(come){
    // A check: he comes up in front and back on his hocks, both ears on it.
    m.neck+=.37*come;m.head-=.15*come;m.tuck+=.20*come;m.sink+=.060*come;m.pitch+=.060*come;m.step+=.22*come
@@ -97,7 +97,7 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
  // ---- In the air and after it ----
  const g=air?over:landed<1?last:undefined
  if(!g?.k)return
- const edge=ramp(dropOf(g),.06,.42),fall=Math.max(edge,wetBehind(c,g)?.55:0)
+ const edge=ramp(dropOf(c,g),.06,.42),fall=Math.max(edge,wetBehind(c,g)?.55:0)
  if(air){
   const t=s[19],down=ramp(t,.42,.86)
   if(fall){m.neck+=.38*fall*down-.10*edge*smooth(t/.22)*(1-ramp(t,.3,.55));m.head+=.10*fall*down-.08*edge*smooth(t/.25)*(1-ramp(t,.3,.6));m.pitch-=.035*fall*down;m.chest+=.020*fall*down;m.tuck+=.05*fall*down}
