@@ -60,6 +60,6 @@ onHorse((way,course)=>{
   // does what horses do when they stand.
   if(!run){way.told=undefined;way.form=good;way.mood=s[4]<.05?idle(clock,way.seed??0,way.ease??0):calm;return}
   if(known!==run.rec)mannerOf(way,(known=run.rec).c,run.rec.mount,run.rec.horse)
-  follow(way,run.rec,s,clock)
+  follow(way,run.rec,s,clock,run.leanAt(s))
  }
 })

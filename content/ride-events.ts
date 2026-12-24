@@ -126,6 +126,7 @@ export const St={
  LegR:170,       // and his right one
  Bend:171,       // the neck of the horse, below 0 to the left
  Drift:172,      // metres a second that he goes sideways, below 0 to the left
- Length:173      // metres of a stride
+ Length:173,     // metres of a stride
+ Mood:174        // what he has in mind himself: above 0 he runs on, below 0 he sucks back
 } as const
 export const stateSize=192

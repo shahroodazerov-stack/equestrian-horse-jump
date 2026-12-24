@@ -110,7 +110,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.hold=toward(h.hold,both,3);
  h.neck=toward(h.neck,within(both*.00026f*soft,0,.075f),4.5f);
  const float across=h.pull[1]-h.pull[0];
- h.bend=toward(h.bend,within(across*.0052f*(.6f+.4f*soft)+.05f*t.crooked,-.75f,.75f),5);
+ h.bend=toward(h.bend,within(across*.0052f*(.6f+.4f*soft)+.085f*t.crooked,-.75f,.75f),9);
 
  // 2. The legs of the rider. A hind foot can answer while it is about to leave the ground
  // or on its way. While it carries, the push only bothers him.
@@ -131,7 +131,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.wild=toward(h.wild,0,.8f);
  // The ribs give way to a leg: he bends round it, if the outer rein lets him no farther.
  const float girth=(h.yield[0]-h.yield[1]);
- h.rib=toward(h.rib,within(.30f*h.bend-1.05f*girth,-.34f,.34f)*(.6f+.4f*t.supple),6.f);
+ h.rib=toward(h.rib,within(.30f*h.bend-1.05f*girth,-.34f,.34f)*(.6f+.4f*t.supple),10.f);
 
  // 3. The feet. A foot that lands takes with it all that was asked of it in the air.
  const float before=h.phase;if(h.gait>0)h.phase+=h.rate*dt;bool round=h.phase>=1;if(round)h.phase-=1;
@@ -148,7 +148,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
     // weight over his shoulders or a stiff hand in his back keep it out behind.
     const float want=.20f+.27f*h.spring+.13f*ask/(1+.45f*ask)-.34f*a.ahead-.10f*h.wild+.05f*seat*within(-a.ahead/.15f,0,1);
     h.under[i]+=(within(want,.06f,.62f)-h.under[i])*.62f;
-    const float more=.47f*ask/(1+.5f*ask)*(h.gait>2?1.f:h.gait>1?.48f:.31f);
+    const float more=.46f*ask/(1+.08f*ask)*(h.gait>2?1.f:h.gait>1?.48f:.31f);
     h.work=within(h.work+more,.05f,2.3f*t.power);
     h.ask[i]=0;
    }
@@ -161,7 +161,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // that nobody asks for any more runs out, sooner in a lazy horse than in a keen one.
  h.wish=toward(h.wish,0,.36f*within(2.1f-1.1f*t.forward,.12f,2));
  // A hand that only holds takes the wish to go out of him.
- const float likes=ease_[h.gait]*(h.gait>2?.42f+.58f*h.wish:1.f)*(.76f+.24f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
+ const float likes=ease_[h.gait]*(h.gait>2?.42f+.58f*h.wish:1.f)*(.62f+.38f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
  h.work=toward(h.work,likes,.58f+.5f*within(both/160,0,1)*(1-carried));
  for(int i=0;i<2;i++)h.yield[i]=toward(h.yield[i],0,3.f);
  h.wide=toward(h.wide,0,1.9f);
@@ -192,7 +192,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // or leg have bent him that way, he takes them for the same question and answers fully.
  const float to=a.side+.05f*a.look,asked_=most(0,(to<0?-1.f:1.f)*(2.2f*h.bend+5.5f*h.rib)),joined=within(asked_/.45f,0,1);
  const float tip=(.27f+.30f*joined)*a.side*seat+(.018f+.016f*joined)*a.look*(.5f+.5f*seat)+.13f*h.rib;
- const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.80f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
+ const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.70f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
  // The hindquarters go out round the inner leg, until the outer rein or the outer leg
  // behind the girth keeps them on the line.
  const float guard=within(positive(h.wide)*2.2f+.85f*least(held,1),0,.9f);

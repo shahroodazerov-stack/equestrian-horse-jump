@@ -10,9 +10,9 @@ import {clip,rand} from '../mesh'
 import {coat} from '../../content/coats'
 import type {Marks} from './marks'
 
-type Locks={count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number}
+type Locks={count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
 const steps=[0,1,2,3,4,5,7,9,11,13,15,17,19,21],most=2600
-export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart}:Locks){
+export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0}:Locks){
  const wide=2*(n+1),data=new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
  curves.name='Tail curves'
  const g=new T.InstancedBufferGeometry(),strip:number[]=[],faces:number[]=[],r=rand(9117)
@@ -24,7 +24,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart}:Loc
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  for(let i=0;i<most;i++){
   // Most lie on the outer locks, where they are seen.
-  const lock=Math.floor(r()<.22?heart*r():heart+(count-heart)*r()),wild=r()<.13?1:0,first=9*(n+1)*lock,last=first+9*n
+  const lock=Math.floor(r()<.22?heart*r():heart+(count-heart)*r()),wild=r()<.13-.09*combed?1:0,first=9*(n+1)*lock,last=first+9*n
   place.set([lock,2*r()-1,2*r()-1,r()],4*i)
   shape.set([level?.93+.07*r():wild?.72+.4*r():.80+.24*r()**.6,wild*(.5+r()),.65+.75*r()**2,r()],4*i)
   const light=.72+.75*r()**1.6

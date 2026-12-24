@@ -44,6 +44,6 @@ export function seat(tack:Partial<Tack>,n=12){
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const show=(o:object)=>Object.entries(o).map(([k,v])=>k+' '+(v as number).toFixed(2)).join('  ')
- for(const [name,o] of Object.entries({'firm turf':{},'wet turf, tight':{ground:wet,turn:1,own:true},'a hand that never gives':{hand:.6,held:true}}))for(const [k,t] of Object.entries(choices))console.log(name.padEnd(24),k.padEnd(15),show(flat(t,o)))
+ for(const [name,o] of Object.entries({'firm turf':{},'wet turf, tight':{ground:wet,turn:1,own:true},'a hand that never gives':{hand:.5,held:true}}))for(const [k,t] of Object.entries(choices))console.log(name.padEnd(24),k.padEnd(15),show(flat(t,o)))
  for(const k of ['plain','leathers long','leathers short'])console.log('seat lost in a round'.padEnd(24),k.padEnd(15),show(seat(choices[k])))
 }

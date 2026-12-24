@@ -7,7 +7,7 @@ export const hanneke:Texts={
    {say:'Ride the big ring at Aachen.',reply:['July. You have three summers.']},
    {say:'Take {him} from 1.10 to 1.50.',reply:['That is five years. Okay.']},
    {say:'Beat Halvard Nesset.',reply:['He is good. Three years.']}]},
-  {lines:['Morning. Before we start: what is this for?'],answers:[
+  {lines:['Morning. Tell me one thing first, what is this for?'],answers:[
    {say:'Aachen, the big ring.',reply:['In July. That is three summers.']},
    {say:'Make {horse} myself, up to 1.50.',reply:['Five years, then. Okay.']},
    {say:'Halvard Nesset. I want to beat him.',reply:['Then we work.']}]}],

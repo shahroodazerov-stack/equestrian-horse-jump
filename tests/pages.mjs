@@ -13,14 +13,15 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  p.setDefaultTimeout(30000)
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
  for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
- // The clock can run faster than life, for long rounds. A pad and its motors
- // are stood in for as well.
+ // The clock can run faster than life, for long rounds. Then every picture is a sixtieth
+ // of a second of it, however long the machine needs for one: a busy machine rides slower,
+ // but it rides the same round. A pad and its motors are stood in for as well.
  await p.addInitScript(()=>{
   window.warp=1
   const now=performance.now.bind(performance),raf=requestAnimationFrame.bind(window)
-  let last=now(),t=last
-  const at=()=>{const n=now();t+=(n-last)*window.warp;last=n;return t}
-  performance.now=at;window.requestAnimationFrame=f=>raf(()=>f(at()))
+  let last=now(),t=last,picture=0
+  const at=()=>{const n=now();if(window.warp===1)t+=n-last;last=n;return t}
+  performance.now=at;window.requestAnimationFrame=f=>raf(q=>{if(q!==picture){picture=q;if(window.warp>1)t+=window.warp*1000/60}f(at())})
   window.buzz=[]
   window.pad={id:'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e)',index:0,connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),vibrationActuator:{playEffect:async(_,o)=>{window.buzz.push(o)}}}
   navigator.getGamepads=()=>window.pad.connected?[window.pad]:[]
@@ -324,7 +325,7 @@ try{
    // It comes with the next picture, and a busy machine takes its time for one.
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
    await p.evaluate(()=>{window.warp=5})
-   await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
+   await p.locator('.stats .stat').first().waitFor({timeout:240000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
    // What she says, one press for the rest of it, and every fence on it.
@@ -342,10 +343,11 @@ try{
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
-  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*nothing else/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
+  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*nothing else/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/of 21/)
   await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Chelsea Trophy/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
-  assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
+  // What was offered is what is kept.
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
   assert.equal(await p.locator('.home nav button').count(),4,'The season, the ride, the class of the day and everything else, not more')

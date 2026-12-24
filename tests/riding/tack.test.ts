@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 process.env.RIDE22??='public/ride26.wasm'
 const {choices,firm,flat,seat,wet}=await import('../../tools/riding/tack')
-const tight={turn:1,own:true},still={hand:.6,held:true}
+const tight={turn:1,own:true},still={hand:.5,held:true}
 const plain=flat({}),mild=flat(choices['bit mild'],still),sharp=flat(choices['bit sharp'],still),even=flat({},still)
 assert.ok(sharp.pace<even.pace-.3&&even.pace<mild.pace-.3,'the same hand holds more with a sharp bit')
 assert.ok(sharp.against>even.against+.3&&sharp.tank<mild.tank,'and a sharp bit that never gives makes him pull')

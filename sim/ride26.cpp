@@ -70,8 +70,8 @@ struct State{
  // above it shorter, and how far out of the saddle he sits, 0 deep to 3. Then his two legs,
  // what the horse steps aside, and how far he bends round the inner leg, all to the right.
  float rein,perch; //167
- float legL,legR,bend,drift,length; //169
- float spare[18]; //174
+ float legL,legR,bend,drift,length,mood; //169
+ float spare[17]; //175
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -135,7 +135,7 @@ struct World{
  float hand[2],press[2],rein,high; // the hands, how long each leg has pressed, the length of the reins and the seat, on their way
  float met,given;              // how much of this press came at the right moment, and all of it
  float pace;                   // his speed over the last stride
- float mood,aside;             // what he has in mind in this stride: forwards or not, and to which side
+ float mood,aside,idea,ideaPace,ideaSide;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
  float word;                   // the rider asks for the other lead with everything he has, seconds left
  rider::Rider man;             // the body of the rider, see world/rider.h
@@ -432,7 +432,8 @@ float bestSpot(const Gate&g,float speed,float align){
   if(at<then){hi=d;d=c;then=at;c=lo+.381966f*(hi-lo);at=cost(c);}
   else{lo=c;c=d;at=then;d=hi-.381966f*(hi-lo);then=cost(d);}
  }
- return .5f*(lo+hi);
+ // Over a low fence there is room behind it: he likes to leave the ground a little sooner.
+ return .5f*(lo+hi)+tune.spotLow*clamp((1.42f-g.h)/.32f,0,1.2f)*clamp(1-1.4f*g.depth);
 }
 
 // ---- The aid -------------------------------------------------------------
@@ -1424,7 +1425,9 @@ void helped(horse::Aids&a,float wanted){
  }
  if(turns()){a.look=wanted;a.side=.08f*wanted;}
  if(turns()&&turn>.03f){
-  a.hand[out]=max(a.hand[out],.036f*turn);a.hand[in]=max(a.hand[in],.036f*turn);
+  // The inner rein opens the turn, and the outer one takes over as he comes round.
+  const float still=clamp(1.2f*turn-(wanted>0?b.turn:-b.turn)/.65f,0,1);
+  a.hand[out]=max(a.hand[out],.036f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],.036f*turn+.045f*still);
   // The inner leg bends him and gives back what the turn takes, and little more: the pace stays with the rider.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
   if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
@@ -1444,8 +1447,14 @@ void changing(horse::Aids&a){
 // side and then to the other, goes slower away from the gate and faster towards it.
 void minds(){
  const int k=w.strides+37*int(s.next);const float wild=(.45f+.75f*w.t.temper)*(1-.4f*s.flow);
- w.mood=mix(w.mood,wild*(2*chance(k,40)-1),.55f);
- w.aside=mix(w.aside,wild*(2*chance(k,41)-1),.45f);
+ // Now and then he has an idea of his own: he runs on, or he sucks back and falls to one side.
+ // Close to a fence he leaves that, for there he looks at the fence.
+ if(w.idea<=0&&!(s.left>=0&&s.left<2.5f)&&chance(k,42)<tune.ideas*(.5f+w.t.temper)*(1-.6f*s.flow)){
+  w.idea=2;w.ideaPace=chance(k,43)<.25f+.6f*w.t.temper?1.f:-1.f;w.ideaSide=2*chance(k,44)-1;
+ }
+ const bool own=w.idea>0;w.idea-=1;
+ w.mood=mix(w.mood,own?1.7f*w.ideaPace:wild*(2*chance(k,40)-1),own?.8f:.55f);
+ w.aside=mix(w.aside,own?1.6f*w.ideaSide:wild*(2*chance(k,41)-1),own?.7f:.45f);
 }
 void carry(float wanted){
  horse::Horse&b=w.body;
@@ -1462,12 +1471,12 @@ void carry(float wanted){
  const float left=clamp(input.collection-.5f*input.stride),right=clamp(input.collection+.5f*input.stride);
  const float sharp=1+.25f*settings[32],hold=firm();
  for(int i=0;i<2;i++){
-  const float to=helps(1)?0:i?right:left;w.hand[i]=follow(w.hand[i],to,to>w.hand[i]?7.f:11.f);
+  const float to=helps(1)?0:i?right:left;w.hand[i]=follow(w.hand[i],to,to>w.hand[i]?12.f:15.f);
   a.hand[i]=.075f*w.hand[i]*sharp*hold;
  }
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
- s.steer=follow(s.steer,wanted,5.4f*(1-.5f*w.recover)*(.5f+.5f*hold));
+ s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
  // The look and the seat tell him where to. Reins and legs are what turns him.
  a.look=tune.lookTurns*s.steer;a.side=tune.seatTurns*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
  // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.
@@ -1479,7 +1488,7 @@ void carry(float wanted){
  const float to=(x*sinf(s.yaw)+z*cosf(s.yaw))/far,over=(x*cosf(s.yaw)-z*sinf(s.yaw))/far; // to the gate, and on which side it lies
  horse::Traits t;
  t.power=.90f+.20f*w.t.power;t.stride=.93f+.14f*w.t.stride;t.supple=(.75f+.5f*w.t.scope)*(1-.45f*s.against);
- t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.30f*w.mood+.25f*home*to*w.t.temper
+ t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.60f*w.mood+.25f*home*to*w.t.temper
   -1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
  t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+.5f*home*over*(1-.5f*s.trust));
  const horse::Ground e={s.grip,hill,min(1.f,w.deep+.8f*water)};
@@ -1508,7 +1517,7 @@ void carry(float wanted){
  s.pace=follow(s.pace,min(1.f,1.25f*w.drive),2.f);
  s.collect=follow(s.collect,clamp((b.hold-48)/150),3.f);w.holds=s.collect;
  w.took=helps(1)?follow(w.took,clamp(input.collection),2.f):.5f*(w.hand[0]+w.hand[1]);w.apart=w.hand[1]-w.hand[0];
- s.bend=b.bend;s.drift=b.drift;s.length=b.length;
+ s.bend=b.bend;s.drift=b.drift;s.length=b.length;s.mood=w.mood;
  w.dull=max(0.f,w.dull-.16f*dt);
  const bool held=w.both>.30f;
  w.both=clamp((b.hold-70)/170);w.holding=held?w.holding+dt:max(0.f,w.holding-2.6f*dt);
@@ -1727,7 +1736,7 @@ void canter(const Gate*g,float runway,float align){
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-max(most,own),max(most,own));
  }
- w.tempo=follow(w.tempo,adjust,.5f);s.tempo=w.tempo;s.rate*=1+w.tempo;
+ w.tempo=follow(w.tempo,adjust,tune.eyeSoon);s.tempo=w.tempo;s.rate*=1+w.tempo;
  w.full=s.rate?(w.carried?w.pace:s.speed)/s.rate:0;
  // Quicker feet for a short stride and for finding them again after a fence.
  w.quick=follow(w.quick,s.gait<3?1:w.jumped&&w.strides==0?1.75f:1/w.size,11);
