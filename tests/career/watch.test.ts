@@ -7,6 +7,7 @@ import {measured,versionFor} from '../../web/career/riding'
 import {newest} from '../../web/riding-core'
 import {mountOf} from '../../web/career/watch/pair'
 import {budget,clockOf,find,most,search,timeOf,type Want} from '../../web/career/watch/find'
+import {clock,longest,opening,shortest,shown} from '../../web/career/watch/stretch'
 import {groundOf} from '../../web/ride/ground'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -24,6 +25,10 @@ for(const c of leads.slice(0,12)){
  assert.equal(f.ride.result.status,1);assert.equal(f.ride.result.score,w.faults,'The faults of the sheet')
  const t=timeOf(f.ride,w.from);assert.ok(Math.abs(t*f.stretch-w.time)<1e-6,'The clock ends on the time of the sheet');assert.ok(Math.abs(f.stretch-1)<=most)
  const k=clockOf(f.ride,w.from);assert.ok(k.from>=0&&k.end>k.from&&k.end===f.ride.ticks)
+ // What is shown of it: ten to fifteen seconds, and never a horse that is in the air already.
+ const lifts=f.ride.events.filter(e=>e.type===3).map(e=>e.tick),from=opening(lifts,[],k.end),long=(k.end-from)/120
+ assert.ok(long>=shortest&&long<=longest&&!lifts.some(t=>from>t-60&&from<t+90),`${long}`);assert.ok(lifts.some(t=>t>from))
+ assert.equal(clock(f,w.time,k.end,w.from),w.time);assert.ok(Math.abs(clock(f,w.time,k.end-1,w.from)-w.time)<.02)
  // It is a ride like any other: what is kept of it rides the same round again.
  const again=new Run(core,f.ride.c,f.ride.horse,f.ride.help,f.ride.fatigue,f.ride.start,structuredClone(f.ride));while(!again.finished&&again.s[0]<f.ride.ticks)again.step(empty())
  assert.equal(again.s[29],1);assert.equal(again.s[27],w.faults);assert.ok(Math.abs(again.s[26]-f.ride.result.time)<1e-3)
@@ -49,4 +54,5 @@ said.push(`${found} of 12 on riding ${version}`)
  const four=all.filter(c=>c.who==='rival'&&c.r[0]===4&&!c.r[2]&&c.kind!=='bars').slice(0,3),got=four.map(c=>find(c.course,wanted(c),mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)})).filter(f=>f)
  for(const f of got)assert.equal(f!.ride.events.filter(e=>e.type===6).length,1)
 }
+assert.deepEqual([shown(48.74),shown(67.05),shown(60),shown(119.996)],['48.74','1:07.05','1:00.00','2:00.00'])
 console.log(`Watch: rounds that led and are ridden again: ${said.join(', ')}.`)

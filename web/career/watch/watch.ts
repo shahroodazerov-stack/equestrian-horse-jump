@@ -23,6 +23,7 @@ import {budget,type Found} from './find'
 import {hunt,type Job} from './hunt'
 import {against,lastOf,type Last,type Mine} from './last'
 import {mountOf} from './pair'
+import {shown} from './stretch'
 
 export type Round={id:number,name:string,team:string,horse:string,job:Job,found?:Found,tried?:boolean}
 export type Open={r:Round,found:Found,mine:Mine}
@@ -67,7 +68,7 @@ export const short=(name:string)=>name.split(' ').slice(1).join(' ').toUpperCase
 const current=(c:K.Career)=>{const t=K.ticket(c);return t&&work?.key===keyOf(c,t)?work:undefined}
 export function ready(c:K.Career):{name:string,time:number,text:string}|undefined{
  const r=current(c)?.lead;if(!r?.found)return
- const name=short(r.name),time=r.job.want.time;return {name,time,text:tr`Watch ${name}, ${time.toFixed(2)}`}
+ const name=short(r.name),time=r.job.want.time;return {name,time,text:tr`Watch ${name}, ${shown(time)}`}
 }
 // The picture needs the whole game, and the rules above have to run without one.
 export async function play(c:K.Career,done:()=>void){

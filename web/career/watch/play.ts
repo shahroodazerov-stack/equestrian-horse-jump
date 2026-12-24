@@ -28,7 +28,7 @@ import {hang,lookOf,wardrobe} from '../../wardrobe'
 import {label,type Course} from '../../../content/courses'
 import type {Found} from './find'
 import type {Mine} from './last'
-import {Strides,clock,meant,opening} from './stretch'
+import {Strides,clock,meant,opening,shown} from './stretch'
 import type {Round} from './watch'
 import '../../interface/finish.css'
 
@@ -84,7 +84,7 @@ function draw(r:Round){
 // Faults and time as they are at this tick.
 function read(){
  const {r,f,run,mine}=film!,s=run.s,{faults,time,from}=r.job.want,seconds=film!.out?time:clock(f,time,s[0],from),got=(mine?.his??0)+(film!.out?faults:s[27]),limit=r.job.course.limit,g=app.course.g[s[24]]
- strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:mine.faults||mine.his?tr`Your round`:tr`Your time`,value:(mine.faults||mine.his?mine.faults+' / ':'')+mine.time.toFixed(2)}}:{})})
+ strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:mine.faults||mine.his?tr`Your round`:tr`Your time`,value:(mine.faults||mine.his?mine.faults+' / ':'')+shown(mine.time)}}:{})})
  app.view.land.board(written(seconds),String(+got.toFixed(1)),boardLine(),film!.out?tr`FINISH`:tr`NEXT   ${g?label(g):tr`FINISH`}`)
 }
 function board(){
@@ -103,7 +103,7 @@ function press(){
 function finish(){
  const {run}=film!;if(film!.out)return
  if(run.s[0]<run.rec.ticks)run.seek(run.rec.ticks)
- film!.out=new RideOut(run,app.course);film!.cut=undefined;film!.age=0;board();app.view.reset()
+ film!.out=new RideOut(run,app.course);film!.cut=undefined;film!.age=0;board();read();app.view.reset()
 }
 export function end(){
  const q=film;if(!q)return
