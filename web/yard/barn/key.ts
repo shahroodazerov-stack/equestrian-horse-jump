@@ -35,10 +35,14 @@ export function keyOf({at,wet}:Hour,week=12):Key{
  // and the lens is opened for it.
  return blend(d,{from:[2.9,3.4,3.4],sun:[.95,1.0,1.06],power:.56*d.power,fill:[.84,.92,1.0],catch_:1.8,air:1.25*d.air,lens:1.16*d.lens},wet)
 }
-// A meter that knows the coat, as every photographer of horses does: black needs
-// more light and a wider lens, a grey burns out in the light of a bay.
-export function metered(id:string){const [r,g,b]=coat(id).coat,y=.2126*r+.7152*g+.0722*b;return {power:y<.05?mix(1.75,1,clip((y-.008)/.042)):Math.max(.42,1-Math.max(0,y-.09)*1.15),lens:y<.05?mix(1.22,1,clip((y-.008)/.042)):Math.max(.80,1-Math.max(0,y-.09)*.38)}}
-const edge=.50                                                 // where the shade of it begins on the boards, metres right of the door
+// A meter that knows the coat, as every photographer of horses does. On black a
+// sun from in front lies as grey dust. So it comes from the side there, runs along
+// the bones and leaves the rest black. A grey burns out in the light of a bay.
+export function metered(id:string){
+ const [r,g,b]=coat(id).coat,y=.2126*r+.7152*g+.0722*b,dark=clip((.05-y)/.041),pale=Math.max(0,y-.09)
+ return {power:mix(1,.92,dark)*Math.max(.42,1-pale*1.15),lens:mix(1,1.28,dark)*Math.max(.80,1-pale*.38),air:mix(1,1.15,dark),side:1.75*dark,back:mix(1,.55,dark)}
+}
+const edge=.76                                                 // where the shade of it begins on the boards, metres right of the door
 const low=1.0                                                   // and how high the shade in the aisle reaches there
 export type FaceLight=ReturnType<typeof faceLight>
 export function faceLight(set:Stage){
@@ -55,13 +59,13 @@ export function faceLight(set:Stage){
  return {
   // After `shine` of the barn, which has set the sun for the walls.
   on(b:Box,h:Hour,week:number|undefined,coatId:string){
-   const k=keyOf(h,week),m=metered(coatId),aim=b.at(0,1.42,.55),sun=set.sun
+   const k0=keyOf(h,week),m=metered(coatId),k={...k0,from:[k0.from[0]+.4*m.side,k0.from[1],k0.from[2]-m.side] as Three},aim=b.at(0,1.42,.55),sun=set.sun
    sun.position.copy(b.at(...k.from)).sub(aim).setLength(9).add(aim);sun.target.position.copy(aim);sun.target.updateMatrixWorld()
    sun.color.setRGB(...k.sun);sun.intensity=k.power*m.power
    const d=b.at(...k.from).sub(aim).setY(0).normalize(),up=(k.from[1]-1.42)/Math.hypot(k.from[0],k.from[2]-.55)
    leaf.position.copy(b.at(edge,1.42+4.6*up,0)).addScaledVector(d,4.6);leaf.rotation.y=Math.atan2(d.x,d.z);leaf.visible=true
-   back.position.copy(b.at(-1.5,2.05,3.6));back.color.setRGB(...k.fill);back.intensity=k.catch_*Math.sqrt(m.power)
-   set.world.environmentIntensity=air()*k.air;lens=k.lens*m.lens
+   back.position.copy(b.at(-1.5,2.05,3.6));back.color.setRGB(...k.fill);back.intensity=k.catch_*Math.sqrt(m.power)*m.back
+   set.world.environmentIntensity=air()*k.air*m.air;lens=k.lens*m.lens
   },
   // The hands have work, and the scene of the work has its own light.
   off(){back.intensity=0;leaf.visible=false;set.sun.target.position.set(0,1,0);set.sun.target.updateMatrixWorld();set.sun.intensity=3.5;lens=1.42},
