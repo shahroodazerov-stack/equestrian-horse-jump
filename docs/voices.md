@@ -18,7 +18,7 @@ Take cast 1. Record the 1457 lines that need no name, about five hours of speech
 
 Two things to know. The card names two CC BY sources in the training data, Koniwa and SIWIS. A line in the credits costs nothing and is polite. And part of the training data is speech from other companies' programs. The card says so openly, the licence covers what we do with the model, and nobody can promise how that question is seen in some years.
 
-Only built-in voices and blends of them are used. No real person was copied and no real commentator was imitated. Chatterbox (MIT) was on the list and was not tried: it brings one voice of its own, and more voices need a recording of somebody.
+Only built-in voices and blends of them are used. No real person was copied and no real commentator was imitated. Chatterbox (said to be MIT) was on the list and was not tried, and its card was not checked. As far as we know it brings one voice of its own, and more voices need a recording of somebody.
 
 ## The casts
 
@@ -38,7 +38,7 @@ The same six lines, measured after the commentary box:
 
 Loudness −20 LUFS for a line, −19.2 for the finish and −18.5 for the rail. The highest true peak is −1.5 dB. Every line has 50 to 100 ms of quiet before it and 130 to 220 ms after it. The whole round with cast 1: 157 of 157 words in the dry lines, 154 of 157 with the ring under them. The one line lost there is "Off the cups." at the last fence.
 
-The predicted opinion is UTMOS, a program that guesses how natural listeners would find a voice, from 1 to 5. Differences below 0.1 mean nothing, and it says nothing about charm. The words are what a recogniser (Whisper small.en) wrote down.
+The predicted opinion is UTMOS, a program that guesses how natural listeners would find a voice, from 1 to 5. Differences below 0.1 mean nothing, and it says nothing about charm. The words are what a recogniser (Whisper small.en) wrote down. Read these counts kindly: a line it missed was said again and the best take kept, a name counts as understood when it is spelled roughly right, and 64 random sentences gave 551 of 557.
 
 Cast 1 is recommended because two thirds of Fergal are British voices, and the opinion is within a tenth of cast 2, where half of him is American. Cast 3 has the lowest opinion for Fergal. All of this gives way to one person with ears.
 
