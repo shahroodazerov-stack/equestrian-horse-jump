@@ -174,7 +174,9 @@ export class Lesson{
   // Riding past costs a turn, so it comes again from before the turn.
   const turned=['past','lost','line','angle','turn','order'].includes(why)
   // Every further try begins earlier: the last place may have been where it was already lost.
-  const n=this.tries.get(index)??1
+  // Whoever has been taken back five times in one lesson has worked enough: from there on the
+  // horse helps at once.
+  const n=(this.tries.get(index)??1)+(this.back>4?2:0)
   rideFrom(run,placeBefore(run,tick,first,(turned?8:5)+3*Math.max(0,n-2)))
   this.back++;this.count=0;this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
   // Whatever went wrong while the horse did it, he does it quieter this time, and not the same again.
