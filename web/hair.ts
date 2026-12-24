@@ -241,7 +241,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
  }
  const fine=add('whiskers',single(pale?0xa89f95:0x3d3029));if(fine)fine.castShadow=false
  if(plaited){
-  add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,pied}),!bonnet)
+  add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet)
   const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray)stray.castShadow=false
   return {mane,plaited,set:()=>{}}
