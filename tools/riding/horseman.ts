@@ -8,6 +8,7 @@ import type {Timing} from './hands'
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x)),fine=(x:number)=>Math.round(x*32)/32
 // The leg belongs where the leading foreleg lands: a little past half of the stride.
 export const moment=.55
+const LEGS=+(process.env.LEGS??220),HAND=+(process.env.HANDS??.75)
 const presses=(ms:number)=>.35+.65*clip(ms/150)
 export type Wish={turn:number,speed:number,gather:number,still:boolean} // radians a second, metres a second, 0 to 1, and no leg now
 export class Horseman{
@@ -26,7 +27,7 @@ export class Horseman{
    if(this.stride<0){
     // Never a hand without a leg: the slower and the rounder, the more of both.
     const lack=q.speed-feel[4];this.more=clip(this.more+16*lack,-25,60)
-    const need=gait<3?150:this.landed<.3?0:clip(84+this.more+220*lack+75*(q.gather-.35)+30*turn,feel[4]>q.speed+.7?0:62,200)
+    const need=gait<3?150:this.landed<.12?0:clip(84+this.more+LEGS*lack+75*(q.gather-.35)+30*turn,feel[4]>q.speed+.7?0:62,200)
     const beside=t.beat*bell()
     for(const i of [0,1]){
      let ms=need
@@ -40,7 +41,7 @@ export class Horseman{
   }
   if(!help.balance){
    // Take and give: closed while the hind feet come under and carry, open before they leave.
-   const over=feel[4]-q.speed,want=air||gives?0:clip(.10+.50*q.gather+.75*over,0,.95)
+   const over=feel[4]-q.speed,want=air||gives?0:clip(.10+.50*q.gather+HAND*over,0,.95)
    const take=phase>.02&&phase<.5&&gait>=3
    this.grip+=clip((take?want:want*.35)-this.grip,-10/120,7/120)
    let l=this.grip,r=this.grip

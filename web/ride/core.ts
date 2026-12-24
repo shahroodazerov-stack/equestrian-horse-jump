@@ -6,6 +6,7 @@ import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
 import {bed} from '../../content/going'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
+import {gatesOf} from '../physics/over'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 // The first version that this wrapper rides. The module says itself which one it is.
@@ -115,6 +116,7 @@ export class Core{
    if(steps.length>this.a.sim_rises_room())throw Error('Too many steps in the ground')
    new Float32Array(this.mem,this.a.sim_rises(),steps.length*9).set(steps.flatMap(q=>[...q.p,...q.d,q.w,q.h,q.l,q.flat,q.back]));settings[6]=steps.length
   }
+  if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(gatesOf(c)),this.a.sim_posts())
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
  step(c:Controls,cb:(e:RideEvent)=>void){

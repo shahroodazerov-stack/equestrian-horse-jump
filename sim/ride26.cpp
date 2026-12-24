@@ -14,6 +14,7 @@
 #include "tuning.h"
 #include "going.h"
 #include "world/horse.h"
+#include "world/over.h"
 #ifdef __EMSCRIPTEN__
 #define ABI extern "C" __attribute__((used,visibility("default")))
 #else
@@ -99,12 +100,12 @@ struct World{
  float base,slope;             // height of the ground where he left it, and how steep it was
  float asked,lengthen,under,tempo,backed,rear;
  float full,size,quick;              // length of a whole stride at this canter, and what part of it this one is
- float endTick,release,wait,stopRate;
+ float endTick,wait,stopRate;
  float calm,fright,spareCare,search,slide,rush,steerWas,turned; // see where they are used
  Bump bumps[3];                // dips of the body that are under way
  float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow,slipDue,slipAt,slipFar;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
- int refTarget,chosen,waiting,looked,ducked,duckWhy,landLead,slipFoot,emptied,prompted;
+ int chosen,rubbed,looked,ducked,duckWhy,landLead,slipFoot,emptied,prompted;
  float first;                  // the first stride after the last fence, as a share of a whole one
  float wet,passes,toGrip,toDeep;
  int placed;                   // the ground differs from place to place
@@ -135,10 +136,13 @@ struct World{
  float mood,aside;             // what he has in mind in this stride: forwards or not, and to which side
  int stands;                    // he is asked to halt
  float word;                   // the rider asks for the other lead with everything he has, seconds left
+ over::Way way;                // the poles that he has touched and those that lie on the ground
+ uint64_t strewn;              // a bit for each fence that has cost its four faults
+ float knock,taken;            // the hardest blow of a leg over this fence, m/s, and the speed that went into the poles
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==44&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==80);
 static World world,copybuf;static World& w=world;static State& s=world.s;
-static Gate gates[64],loadbuf[64];static int n;
+static Gate gates[64],loadbuf[64];static int n;static over::Gate posts[64];
 // A corner in the country: a point on one flag, -1 on the right one and 1 on the left one, and
 // the full depth on the other. `spreads` is that depth. gates[i].depth is what he has to jump
 // where he comes to it.
@@ -225,10 +229,12 @@ void fault(int i,int kind,float amount,int foot=-1,int plane=-1,int cause=0,floa
  upset(kind==Refusal?0:.4f);
  s.penalty+=amount;emit(kind,i,amount,foot,plane,0,0,cause,side);
 }
+// The fence stands again.
+void builds(int i){s.rails[i]=0;w.strewn&=~(1ull<<i);over::mend(w.way,i);}
 void lead(int i){ // back to the first part of a combination
  if(gates[i].part>=2){
   while(s.next>1&&gates[int(s.next)].part>=2)s.next--;
-  for(int j=s.next;j<=i;j++)s.rails[j]=0;
+  for(int j=s.next;j<=i;j++)builds(j);
  }
 }
 constexpr float restAt=1.30f; // metres from his middle to the rail when he stands before it
@@ -655,7 +661,7 @@ void launch(int i,float off,float align,float will,int why){
  w.time=0;w.travelled=0;w.landLead=s.lead;
  for(int k=0;k<2;k++){w.bobVel[k]=w.moving[k]-(k?rearing:0);w.bobFrom[k]=w.plain[k]-(k?rear:0)+w.moving[k]*dt;}
  w.bobAt=-dt;w.bobSpan=.17f;
- w.active=i;w.hit=w.planes=w.signal=0;w.cut=gates[i].depth;
+ w.active=i;w.hit=w.planes=w.signal=0;w.knock=w.taken=0;w.cut=gates[i].depth;
  r.takeOff=along(g,s.u,s.v)*-1-align*(right?s.foot[0].x:s.foot[2].x);
  s.request=0;w.asked=-1;w.size=1;
  emit(TakeOff,i,s.dist,-1,-1,0,0,0,0,w.slot);
@@ -1065,20 +1071,44 @@ void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,floa
   if(a>=plane||b<plane)continue;
   const float t=(plane-a)/(b-a),toe=g.kind==Edge?max(old.y,min(f.y,g.h)-.05f*(old.y<g.h)):old.y+t*(f.y-old.y),gap=toe-railOf(g,j)-sole;
   float&least=leg%2?r.fore:r.hind;least=min(least,gap);
-  if(gap>=0)continue;
-  // Each of the four can touch each rail once, and each can throw it.
+  // What a leg does to a pole is worked out in poles().
+  if(gap>=0||g.kind==Pole)continue;
+  // Each of the four can touch each rail once.
   const int bit=1<<(4*j+leg);
   if(w.planes&bit)continue;
   w.planes|=bit;emit(Rub,i,-gap,leg,j);
   if(gap>-tune.cup*(1-tune.cupFlat*ease(1.35f,1.60f,g.h)))continue;
-  if(g.kind==Pole){
-   if(!w.hit){s.rails[i]=s.tick*(j?1:-1);w.release=s.tick+35;w.refTarget=i;w.chosen=leg;w.waiting=j;}
-  }
   // A solid fence does not give way. The hind legs only drag over it, but a
   // forearm against it turns him over.
-  else if(leg%2&&gap<(g.kind==Brush?-.60f:-tune.turnsOver)&&!s.status){emit(HorseFall,i);end(5,s.tick);}
+  if(leg%2&&gap<(g.kind==Brush?-.60f:-tune.turnsOver)&&!s.status){emit(HorseFall,i);end(5,s.tick);}
   w.hit=1;
  }
+}
+
+// The poles lie in their cups by their own weight. The legs of this tick meet them, and what
+// falls is a fault of the fence he jumps. One that he kicks down as he stops costs nothing
+// more, and the builders put it up again behind him.
+void poles(){
+ const over::Told t=over::step(w.way,posts,n,(const float*)&s);
+ if(t.gate>=0){
+  const int i=t.gate;const bool his=(s.air>=0||w.jumped)&&i==w.active;
+  if(t.touched&&his){
+   const Report&r=w.report[w.slot];
+   for(int k=0;k<4;k++)if(t.touched>>k&1){
+    if(!(w.planes>>k&1)){w.planes|=1<<k;emit(Rub,i,max(.002f,-(k%2?r.fore:r.hind)),k,w.rubbed=along(gates[i],s.u,s.v)>gates[i].depth*.5f);}
+    w.chosen=k;
+   }
+   w.knock=max(w.knock,t.hard);
+   // A pole takes a little of his way, and he feels it in the leg.
+   const float a=t.blow.z/590;if(s.air>=0)w.taken+=min(0.f,a);
+  }
+  if(t.down){
+   const int back=t.down>>1&1;if(!s.rails[i])s.rails[i]=s.tick*(back?1:-1);
+   if(his)w.hit=1;
+   if((his||i<s.next)&&!(w.strewn>>i&1)&&!s.status){w.strewn|=1ull<<i;fault(i,Rail,4,his?w.chosen:-1,back);}
+  }
+ }
+ for(int i=s.next;i<n;i++)if(s.rails[i]&&!(w.active==i&&(s.air>=0||w.jumped))&&sq(s.u-gates[i].u)+sq(s.v-gates[i].v)>14*14)builds(i);
 }
 
 // The rider over the fence. He folds as the forehand comes up, gives both reins, and sits
@@ -1130,6 +1160,8 @@ ABI int sim_bed_room(){return going::room;}
 ABI double* sim_going(double u,double v,double wet,double passes){static going::Feel f;f=going::at(u,v,wet,passes);return &f.surface;}
 ABI float* sim_corners(){return corners;}
 ABI Rise* sim_rises(){return rises;}
+// The poles of the course, as web/physics/over.ts writes them: filled before the course is loaded.
+ABI over::Gate* sim_posts(){return posts;}
 ABI int sim_rises_room(){return sizeof rises/sizeof*rises;}
 ABI Thing* sim_things(){return things;}
 ABI int sim_things_room(){return sizeof things/sizeof*things;}
@@ -1458,7 +1490,7 @@ void carry(float wanted){
  const float under=.5f*(b.under[0]+b.under[1]),quarters=(1.6f*b.rear+1.05f*b.spring-.02f)*(.17f+.30f*under)*(1-.35f*b.wild)*(b.gait<3?.6f:1);
  s.imp=follow(s.imp,clamp((quarters-tune.quartersLow)/(tune.quartersHigh-tune.quartersLow)),1.6f);
  // Going downhill the weight falls forward.
- const float poise=clamp(tune.poise+.04f+3.2f*(b.rear-.40f)-.55f*(1-b.poise)-.30f*b.wild-tune.poiseFast*max(0.f,s.speed-6.6f)*(s.mode==2?.4f:1.f)-.12f*(1-s.tank)-tune.poiseHill*max(0.f,-hill)-.14f*water-.12f*pull-.12f*before-.20f*s.against);
+ const float poise=clamp(tune.poise+tune.poiseCarried+3.2f*(b.rear-.40f)-.50f*(1-b.poise)-.45f*b.wild-tune.poiseFast*max(0.f,s.speed-6.6f)*(s.mode==2?.4f:1.f)-.12f*(1-s.tank)-tune.poiseHill*max(0.f,-hill)-.14f*water-.12f*pull-.12f*before-.20f*s.against);
  s.balance=clamp(s.balance+dt*(tune.regain+tune.regainHand*s.collect)*(1-.35f*pull)*(1+tune.flowPoise*s.flow)*(poise-s.balance),.12f,1);
  s.hand=follow(s.hand,clamp(b.hold/190),2.5f);
 }
@@ -1653,13 +1685,15 @@ void canter(const Gate*g,float runway,float align){
  if(g&&s.gait>=3){
   w.full=(w.carried?w.pace:s.speed)/s.rate; // over a whole stride: within it he pushes and holds
   const Ahead a=ahead(runway-s.spot,*g);
-  s.miss=a.miss;s.left=a.k+a.now/w.full;
+  s.miss=a.miss-.10f;s.left=a.k+a.now/w.full;
   // At a gallop between trees a horse sees his own stride. He has to.
   // Up there no help replaces the eye of a rider: at 1.55 m less than half of it is left.
   const float up=1-tune.eyeHigh*ease(1.15f,1.55f,g->h),most=max(s.mode==2&&s.down<=0?tune.fieldEye:tune.eyeOff,std::array<float,3>{0,tune.eyeLittle,tune.eyeFull}[s.down>0?0:eyeLevel()]*up);
+  // Between two parts of one fence nobody has time to say much. There he looks for himself.
+  const float own=g->part>=2&&w.jumped+w.strides<4?tune.eyeWithin*(.7f+.6f*w.t.scope):0;
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
-  if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-most,most);
+  if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-max(most,own),max(most,own));
  }
  w.tempo=follow(w.tempo,adjust,.5f);s.tempo=w.tempo;s.rate*=1+w.tempo;
  w.full=s.rate?(w.carried?w.pace:s.speed)/s.rate:0;
@@ -1690,7 +1724,7 @@ void land(){
  if(w.landLead!=s.lead){s.lead=w.landLead;w.wasLead=s.lead;emit(LeadChange);}
  // What the fence took.
  // Who went with him over the fence lands on a horse that goes on as before.
- const float with=helps(2)?.45f:1-ease(.08f,.5f,max(fabsf(r.fold),r.mouth));
+ const float with=helps(2)?.6f:1-ease(.08f,.5f,max(fabsf(r.fold),r.mouth));
  s.imp=clamp(s.imp*(1-tune.spend*(1.25f-.6f*with)*effort*effort));s.balance+=.10f*with*(1-s.balance);
  const float fell=max(0.f,fallAt[at]),hard=clamp((fell>0?sqrtf(a.up*a.up+2*g0*fell):a.up)/3.4f),touched=clamp(-min(0.f,min(r.fore,r.hind))*5);
  s.balance=clamp(s.balance-(tune.landTip+tune.landTipDrop*(hard+clamp(g.depth/1.6f))+.15f*touched)*(1.4f-s.balance)-.5f*max(0.f,downhill[at])-tune.dropTip*fell,.12f,1);
@@ -1702,7 +1736,8 @@ void land(){
  s.will=1; // he has not thought about the next one yet
  w.jumped=1;w.sinceLanding=0;w.strides=0;w.first=firstPart(g);
  if(w.body.rate>0){
-  const horse::Horse was=w.body;const float keeps=.55f*with*(1-.6f*touched);
+  const horse::Horse was=w.body;const float keeps=tune.landKeeps*with*(1-.6f*touched);
+  s.speed=max(1.5f,s.speed+w.taken);
   horse::landed(w.body,s.speed,s.lead,fell>0?sqrtf(a.up*a.up+2*g0*fell):a.up,helps(2)?0:w.sat);
   w.body.spring=mix(w.body.spring,was.spring,keeps);w.body.work=mix(w.body.work,was.work,keeps);w.body.wild=0;w.body.ask[0]=w.body.ask[1]=0;
   w.body.phase=s.phase;w.body.rate=max(1.2f,w.body.rate);w.body.x=w.body.v=0;w.carried=1;w.pulse=1.75f;w.pace=s.speed;
@@ -1832,7 +1867,6 @@ ABI int sim_step(){
   if(t>=0){s.start=s.tick-1+t;emit(Start,0,s.start);}
  }
  if(s.start>=0)s.elapsed=(s.tick-s.start)*dt;
- if(w.release&&s.tick>=w.release){fault(w.refTarget,Rail,4,w.chosen,w.waiting);w.release=0;}
  // The fence he is running to.
  s.focus=-1;s.dist=999;s.offset=0;s.spot=0;
  float align=1,runway=999;
@@ -1985,6 +2019,7 @@ s.reach=s.air<0?0:wave(s.air);
   const int i=w.active;const Gate&g=gates[i];
   for(int j=0;j<4;j++)judgeFoot(i,g,old[j],s.foot[j],j,u,v,below,dx,dz);
  }
+ if(s.mode!=1)poles();
  if(s.air>=0&&!s.status){
   const int i=w.active;const Gate&g=gates[i];
   // He is up a step as soon as his forefeet are.

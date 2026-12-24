@@ -147,7 +147,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
     // weight over his shoulders or a stiff hand in his back keep it out behind.
     const float want=.20f+.27f*h.spring+.13f*ask/(1+.45f*ask)-.34f*a.ahead-.10f*h.wild+.05f*seat*within(-a.ahead/.15f,0,1);
     h.under[i]+=(within(want,.06f,.62f)-h.under[i])*.62f;
-    const float more=.28f*ask/(1+.5f*ask)*(h.gait>2?1.f:h.gait>1?.80f:.62f);
+    const float more=.47f*ask/(1+.5f*ask)*(h.gait>2?1.f:h.gait>1?.80f:.62f);
     h.work=within(h.work+more,.05f,2.3f*t.power);
     h.ask[i]=0;
    }
@@ -161,7 +161,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.wish=toward(h.wish,0,.36f*within(2.1f-1.1f*t.forward,.12f,2));
  // A hand that only holds takes the wish to go out of him.
  const float likes=ease_[h.gait]*(h.gait>2?.42f+.58f*h.wish:1.f)*(.76f+.24f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
- h.work=toward(h.work,likes,.34f+.5f*within(both/160,0,1)*(1-carried));
+ h.work=toward(h.work,likes,.58f+.5f*within(both/160,0,1)*(1-carried));
  for(int i=0;i<2;i++)h.yield[i]=toward(h.yield[i],0,3.f);
  h.wide=toward(h.wide,0,1.9f);
 
@@ -178,7 +178,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float used=(.0166f+.010f*e.deep)*speed*speed+.075f*speed;
  const float closed=ease((h.hold-36)/190),out=h.work*(1-.52f*closed);
  h.spring=toward(h.spring,within(.24f+.62f*(h.work-used*.86f)*within((h.work/most(ease_[h.gait],.1f))*1.65f-.62f,.2f,1.1f)*(2-slow)-.30f*h.wild-.35f*within(a.ahead/.2f,0,1),.08f,1.1f),2.6f);
- float ax=(out-used)*(h.gait>2?2.5f:h.gait>1?2.3f:3.8f)*h.rate-.0046f*both*(.55f+.45f*closed)*within(speed/5,0,1)-g*e.slope*.55f;
+ float ax=(out-used)*(h.gait>2?3.2f:h.gait>1?2.6f:3.8f)*h.rate-.0046f*both*(.55f+.45f*closed)*within(speed/5,0,1)-g*e.slope*.55f;
  ax-=.55f*within(-a.ahead/.15f,0,1)*seat;ax+=.35f*within(a.ahead/.2f,0,1);
 
  // 6. To the side. Where the forehand steps: to where the rider's weight goes, for a horse

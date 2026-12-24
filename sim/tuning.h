@@ -57,8 +57,8 @@ X(legFades,     .35f,  "1/s",   "he forgets the leg sooner, so it takes more of 
 X(legFills,     .20f,  "share", "a leg aid in the beat, caught by the hand, fills him more") \
 X(handFills,    1.70f, "",      "his own hand, taking and giving, keeps the push in") \
 X(gives,        .30f,  "share", "a half-halt that is let go in time gives him more balance") \
-X(quartersLow,  .14f,  "",      "it takes less to fill him: what the hind legs can give at nothing") \
-X(quartersHigh, .31f,  "",      "it takes more to fill him to the top") \
+X(quartersLow,  .12f,  "",      "it takes less to fill him: what the hind legs can give at nothing") \
+X(quartersHigh, .28f,  "",      "it takes more to fill him to the top") \
 X(takes,        1.55f, "",      "a squeeze of the hand does more") \
 X(against,      1.6f,  "1/s",   "he goes against a hand that holds sooner") \
 X(seatPace,     .075f, "share", "the rider's weight changes the pace more") \
@@ -117,6 +117,9 @@ X(eyeOff,       .012f, "share", "the horse helps more by himself") \
 X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \
 X(eyeFull,      .09f,  "share", "the full help with the distance does more") \
 X(eyeHigh,      .50f,  "share", "the help with the distance does less at high fences") \
+X(eyeWithin,    .05f,  "share", "the horse finds the second part of a double by himself") \
+X(poiseCarried, .24f,  "share", "he carries himself on a hind leg that steps under") \
+X(landKeeps,    .80f,  "share", "who goes with him lands on a canter that goes on as it was") \
 X(eyeError,     .33f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .70f,  "m",     "he goes from farther off before he adds a stride") \
