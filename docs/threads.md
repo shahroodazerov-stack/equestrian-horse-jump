@@ -45,6 +45,24 @@ Two slots in the save belong to the yard: `life` in each horse record and `yard`
 6. **Every word a player reads goes through `tr`, `counted` or `say`.** See [text.md](text.md).
 7. **No packed game, pictures of a comparison or films in the repository.** `dist/` and `evidence/` are ignored. Pictures for a review go to the pull request.
 
+## Pictures from files
+
+A WebP is small on the disk and takes four bytes a pixel on the graphics card. A compressed file (KTX2) takes one, and the card reads it as it is. So every picture that goes onto something in the world is loaded with one function:
+
+```ts
+import {picture} from '../view/textures'
+const t = await picture('yard/boards', {srgb: true, repeat: true})   // public/yard/boards.ktx2, or .webp if there is none
+```
+
+1. `srgb` for colour, left out for normals, masks and slopes. `repeat` for a tile. `layers: 12` for a sheet of squares, four in a row, that becomes a texture array. `up: false` where you would set `flipY=false`. `near: true` if no preset may halve it.
+2. Paint and save the WebP as before. It stays the master in `public/` and in Git. Both sides of it must be multiples of four.
+3. Add one line to `tools/assets/compress-sets.mjs`, then run `node tools/assets/compress.mjs yard/`. Commit the `.ktx2` and `web/view/packed.ts` with it. Do it once, when the picture is finished: each version stays in Git for good.
+4. `how: 'small'` (as small as the WebP, 33 to 36 dB) for tiles and for all that is seen from afar. Without it (48 dB, three times the size) for skin, hair, faces and smooth relief. `--check` prints the loss.
+5. Change the WebP and `tests/light/pictures.test.ts` fails until the command has run again. The packed game ships only the KTX2, so a picture that you also read with a canvas needs `also: 1`.
+6. A picture painted in a canvas can't be compressed. Keep it at 1024, and at 512 if nobody comes near. Eight bits, no half floats.
+7. `node tools/cost.mjs Rome --textures` lists the largest on the card and who made them. `node tools/cost-hitches.mjs Rome` lists what still comes after the loading screen.
+8. A material or a mesh that is made during a ride compiles its shader in the ride. Make it with the venue and leave it at `count=0` or `visible=false`: then it is ready (`web/view/warm.ts`).
+
 ## New files that ship
 
 A model or picture in `public/` needs its author and licence. Write `tools/credits/<department>.mjs`:

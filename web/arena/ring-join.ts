@@ -6,6 +6,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {onVenue} from '../venue/parts'
+import {strips} from './glance'
 type Solid=T.Mesh<T.BufferGeometry,T.Material>
 const v=new T.Vector3()
 // The parts stay where they are for whoever asks what a fence is made of: the
@@ -22,20 +23,40 @@ function gather(list:Solid[],place:(g:T.BufferGeometry,o:Solid,i:number)=>void){
  all.forEach(g=>g.dispose());return out
 }
 const stand=(sc:T.Object3D,o:T.Mesh,parts:Solid[],name:string)=>{follow(o,parts[0]);o.name=name;o.castShadow=parts[0].castShadow;o.receiveShadow=parts[0].receiveShadow;o.matrixAutoUpdate=false;sc.add(o);parts.forEach(retire)}
+const settled=(turn:T.Matrix3)=>(g:T.BufferGeometry,o:Solid)=>{
+ g.applyMatrix4(o.matrixWorld);turn.setFromMatrix4(o.matrixWorld)
+ // The way of the grain is a direction too.
+ for(const name of ['along','lay']){
+  const a=g.getAttribute(name) as T.BufferAttribute|undefined;if(!a)continue
+  for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix3(turn);if(name==='lay')v.normalize();a.setXYZ(i,v.x,v.y,v.z)}
+ }
+}
+// On Performance all that is built of the stands and of the show village is one
+// mesh for each paint. Cells of one building share their corners: they are put
+// together again first, so that no corner is stored twice.
+export function joinStands(sc:T.Object3D){
+ sc.updateMatrixWorld(true)
+ const list:Solid[]=[],turn=new T.Matrix3()
+ sc.traverse(root=>{if(root.name==='Grandstand frame'||root.name==='Show village'||root.userData.gallerySeats)root.traverse(o=>{
+  if(steady(o)&&!(o instanceof T.SkinnedMesh)&&!o.name&&o.layers.mask&&(o.geometry.attributes.lay||o.geometry.attributes.along)&&!list.includes(o))list.push(o)})})
+ for(const set of sorted(list))if(set.length>1){
+  const homes=new Map<unknown,Solid[]>();for(const o of set){const k=o.geometry.attributes.position;homes.get(k)?.push(o)??homes.set(k,[o])}
+  const whole=[...homes.values()].map(q=>{if(q.length<2)return q[0]
+   const g=new T.BufferGeometry();for(const [n,a] of Object.entries(q[0].geometry.attributes))g.setAttribute(n,a)
+   g.setIndex(q.flatMap(o=>Array.from(o.geometry.index!.array)));const o=new T.Mesh(g,q[0].material) as Solid;o.matrixWorld.copy(q[0].matrixWorld);return o})
+  const g=gather(whole,settled(turn));if(!g)continue
+  stand(sc,strips(new T.Mesh(g,set[0].material)),set,'Stands in one')
+ }
+}
 export function joinFences(sc:T.Object3D,all=true){
  const bones:T.Skeleton[]=[],made:T.Mesh[]=[]
  sc.updateMatrixWorld(true)
  const fixed:Solid[]=[],loose:Solid[]=[],turn=new T.Matrix3()
  for(const fence of sc.children)if(fence.userData.fence)for(const part of fence.children)part.traverse(o=>{if(steady(o))if(part.userData.jumpingPole)loose.push(o);else if(all)fixed.push(o)})
  for(const set of sorted(fixed))if(set.length>1){
-  const g=gather(set,(g,o)=>{
-   g.applyMatrix4(o.matrixWorld)
-   // The way of the grain is a direction too.
-   const a=g.getAttribute('along') as T.BufferAttribute|undefined;if(!a)return
-   turn.setFromMatrix4(o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix3(turn);a.setXYZ(i,v.x,v.y,v.z)}
-  })
+  const g=gather(set,settled(turn))
   if(!g)continue
-  const o=new T.Mesh(g,set[0].material);stand(sc,o,set,'Fences');made.push(o)
+  const o=strips(new T.Mesh(g,set[0].material));stand(sc,o,set,'Fences');made.push(o)
  }
  for(const set of sorted(loose))if(set.length>1){
   const g=gather(set,(g,_,i)=>{const n=g.attributes.position.count,which=new Uint16Array(4*n),weight=new Float32Array(4*n);for(let k=0;k<n;k++){which[4*k]=i;weight[4*k]=1}g.setAttribute('skinIndex',new T.BufferAttribute(which,4));g.setAttribute('skinWeight',new T.BufferAttribute(weight,4))})
@@ -49,6 +70,7 @@ export function joinFences(sc:T.Object3D,all=true){
 }
 onVenue('fences in one',({scene,course,low})=>{
  if(course.mode!==0&&course.mode!==3)return
+ if(low)joinStands(scene)
  let one=joinFences(scene,low)
  // The next course in the same ring brings its own fences.
  return {change(){one.take();one=joinFences(scene,low)},dispose:()=>one.dispose()}

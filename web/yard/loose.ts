@@ -114,8 +114,14 @@ export type Wish={
  lean?:number                         // towards the hand on its side, -1 left to 1 right
  stretch?:number                      // the neck goes long and low and tips over: scratched where it itches
  still?:number                        // 1 keeps the feet where they are
+ body?:Pose                           // somebody else has worked out where trunk and legs are: lying down, getting up
+ bend?:[pitch:number,yaw:number,tilt:number,nod?:number]      // on top of whatever the neck does
+ wag?:[side:number,up:number,long?:number]  // the tail, in radians, and how long it is, 1 for a grown horse
  feet?:[Foot,Foot,Foot,Foot],sway?:[x:number,y:number,z:number,roll:number,pitch:number,yaw:number]  // from a walk
 }
+// Trunk, hips and legs in the frame of the horse, before a foal is drawn in.
+// The points are where its joints really are (`barn/newborn.ts`).
+export type Pose={trunk:T.Matrix4,hips:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],soles:T.Matrix4[],points:T.Vector3[][],pitch:number,roll:number,yaw:number}
 export type Temper={seed:number,lively:number}
 // Scale of each part, for foals and youngsters. 1 everywhere is a grown horse.
 // `leg` counts from the elbow and the stifle to the ground, `bone` is how
@@ -266,11 +272,11 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  const pitch=-.048*dip+.0016*i.breath+walk[4]-(hind?0:.012)*lift
  const y=-.066*dip+swell*.5-.004*lift+walk[1]-.004*abs(i.side)*(1-go)
  const turn=walk[5]
- q0.setFromEuler(euler.set(roll,turn,pitch,'YZX'));const middle=V(0,1.22,0)
- const trunk=rigid(middle.clone().add(V(ahead+walk[0],y,shift*.62+.020*heldSide*lift+walk[2])),q0,middle)
+ q0.setFromEuler(euler.set(roll,turn,pitch,'YZX'));const middle=V(0,1.22,0),given=w.body
+ const trunk=given?given.trunk.clone():rigid(middle.clone().add(V(ahead+walk[0],y,shift*.62+.020*heldSide*lift+walk[2])),q0,middle)
  // The croup sinks on the side that rests and slides over the leg that carries.
  const drop=i.side*habit.hipDrop*(1-go),pelvisAt=V(-.495,1.387,0)
- const hips=trunk.clone().multiply(rigid(pelvisAt.clone().add(V(0,-.008*abs(drop)/.085,shift*.55)),q0.setFromEuler(euler.set(-drop-(hind?.05*heldSide*lift:0)+(go?walk[3]*1.6:0),.35*drop,-.014*dip,'YZX')),pelvisAt))
+ const hips=given?given.hips.clone():trunk.clone().multiply(rigid(pelvisAt.clone().add(V(0,-.008*abs(drop)/.085,shift*.55)),q0.setFromEuler(euler.set(-drop-(hind?.05*heldSide*lift:0)+(go?walk[3]*1.6:0),.35*drop,-.014*dip,'YZX')),pelvisAt))
  // --- the neck: what it would do, what it looks at, what it reaches for
  const calm=w.level??0,doze=w.doze??0
  let bend:Bend={pitch:mix(i.level,calm>0?.10:-.80,abs(calm))-.10*doze+.006*i.breath+.05*i.sigh-.16*i.let,yaw:i.glance*.62*(1-doze),roll:0,nod:0,twist:i.glance*.38*(1-doze),tilt:.05*drift(t*.7,who.seed+8),long:.01}
@@ -290,12 +296,16 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  }
  if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target,shape),near)
  bend.pitch+=go*walk[4]*-2.2
+ // Whoever lies or gets up holds the head level all the same.
+ if(given){const free=1-near;bend.pitch-=.80*given.pitch*free;bend.yaw-=.55*given.yaw*free*heed;bend.roll-=.35*given.roll*free;bend.tilt-=.45*given.roll*free}
+ if(w.bend){bend.pitch+=w.bend[0];bend.yaw+=w.bend[1]*.6;bend.twist+=w.bend[1]*.4;bend.tilt+=w.bend[2];bend.nod+=w.bend[3]??0;bend.roll+=.5*w.bend[2]}
  bend=keep(bend)
  const {links:neck,face}=neckline(trunk,bend)
  // --- the legs
  const limbs:T.Matrix4[][]=[],shoulders:T.Vector3[]=[],soles:T.Matrix4[]=[],points:T.Vector3[][]=[]
  const apart=w.feet?inverse:undefined
- for(let k=0;k<4;k++){
+ if(given){limbs.push(...given.limbs);shoulders.push(...given.shoulders);soles.push(...given.soles);points.push(...given.points)}
+ else for(let k=0;k<4;k++){
   const fore=k%2===1,f=feet[k],at=apart?f.at.clone().applyMatrix4(apart):f.at.clone();let {flex}=f;const yaw=apart?f.yaw-heading:f.yaw
   // Grazing, one forefoot goes ahead.
   if(held[0]===k&&held[1]>0){const u=held[1];at.lerp(fore?V(.36,.46,at.z*.80):V(-.90,.44,at.z*.92),u);flex=mix(flex,fore?1.72:1.35,u)}
@@ -322,7 +332,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
   return new T.Euler(o*s,-s*clip(v,0,limits.ear),p)
  })
  const life={breath:clip(i.breath*(1+.4*(w.blow??0))+1.5*i.sigh,-1.4,2.4),jaw,flare:clip(.14+.12*i.breath+.55*i.let+(w.flare??0)*.9+.18*heed,0,1.3),blink:clip(max(i.blink*(1-.7*heed),.62*doze+.22*stretch),0,1),ears:heads}
- return {root,trunk,hips,neck,face,limbs,shoulders,soles,points,life,bend,idle:i,chew:chew*grind,lip,...hung(trunk,neck[links],face,shape)}
+ return {root,trunk,hips,neck,face,limbs,shoulders,soles,points,life,bend,given:!!given,idle:i,chew:chew*grind,lip,...hung(trunk,neck[links],face,shape)}
 }
 // Where neck and head of a build have gone, for everything that hangs on them.
 function hung(trunk:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,s:Shape){
@@ -356,7 +366,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})
- const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
+ const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0);const seat=rump.position.clone()
  const tail=plume(rump,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
  const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
  const shape_=shaping(build),mouth=V(...moved(frame,[lips.x,lips.y,lips.z]));shape_.lips=mouth;const part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])*(k?1:-1))}))
@@ -365,7 +375,12 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  function reshape(c:Carriage){
   const {legs,trunk}=shape_,r=c.reform!;if(!r)return
   for(const n of ['Spine','Loin','Pelvis','LRibs','RRibs'])part.get(n)!.matrix.multiply(trunk)
-  legs.forEach((l,i)=>l.all.forEach((m,k)=>{const b=leg[i][k].matrix.multiply(m);if(k){b.elements[12]+=l.move.x;b.elements[14]+=l.move.z}}))
+  legs.forEach((l,i)=>l.all.forEach((m,k)=>{
+   const b=leg[i][k].matrix.multiply(m);if(!c.given){if(k){b.elements[12]+=l.move.x;b.elements[14]+=l.move.z}return}
+   // Its joints are where they belong already. Hip and blade end in the joint too.
+   if(k)return
+   const H=landmarks(i)[0],p=H.clone().applyMatrix4(b),to=c.points[i][0];b.elements[12]+=to.x-p.x;b.elements[13]+=to.y-p.y;b.elements[14]+=to.z-p.z
+  }))
   for(const b of [...extra,part.get('Neck')!,part.get('NeckRoot')!])b.matrix.premultiply(r.neck)
   part.get('Nape')!.matrix.premultiply(r.nape)
   for(const n of ['Poll','Jaw','LNostril','RNostril','LLid','RLid'])part.get(n)!.matrix.premultiply(r.head)
@@ -374,7 +389,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   // The tail hangs on the smaller rump and is as long as the trunk is deep.
   const d=V(-.917,1.506,0),to=d.clone().applyMatrix4(trunk),k=trunk.elements[5]
   body.matrix.multiply(m0.makeTranslation(to.x,to.y,to.z).scale(V(k,k,k)).multiply(new T.Matrix4().makeTranslation(-d.x,-d.y,-d.z)))
-  feet.forEach((g,i)=>{g.matrix.elements[12]+=legs[i].move.x;g.matrix.elements[14]+=legs[i].move.z})
+  if(!c.given)feet.forEach((g,i)=>{g.matrix.elements[12]+=legs[i].move.x;g.matrix.elements[14]+=legs[i].move.z})
  }
  function pose(t:number,w:Wish={}){
   const c=carriage(t,who,w,shape_)
@@ -399,6 +414,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   })
   setMane(t,0,0,9)
   const d=V(-.917,1.506,0),moved=d.clone().applyMatrix4(c.hips).applyMatrix4(inverse).sub(d);dock.copy(moved)
+  // The tail turns about its root, and that of a foal is a brush.
+  if(w.wag){const long=w.wag[2]??1;rump.rotation.set(0,w.wag[0],-w.wag[1]);rump.scale.setScalar(long);rump.position.copy(d).add(seat).sub(d.clone().multiplyScalar(long).applyEuler(rump.rotation))}
   tail.set(t,0,0,0,0,0,0,Infinity,1,0,dock)
   // Whoever asks for the face wants it where it is.
   c.face=c.head;return c

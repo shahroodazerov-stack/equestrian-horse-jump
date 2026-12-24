@@ -1,6 +1,7 @@
 import {mix} from './takes'
 import type {Packs} from './pack'
 import type {Place} from './place'
+import {Sounding} from './sounding'
 // The applause at the end of a ride, as a list of sounds with their times. A clear
 // round in a full arena begins in one corner, runs round, swells to a roar and
 // falls apart into single people. The more faults, the shorter and the kinder.
@@ -66,15 +67,42 @@ export function ovation(o:Farewell,p:Place,seed:number):Clap[]{
  }
  return out
 }
+// An answer in the middle of a round. After the first combination that stays up it
+// is a few hands and gone before the next line. After the last fence of a clear
+// round it is everybody, and it runs into the finish.
+export function burst(last:boolean,p:Place,seed:number):Clap[]{
+ const out:Clap[]=[],loud=(last?-29.5:-34)+15*Math.log10(p.size),until=last?4.2:2.7
+ let n=0,was=-1
+ const r=()=>mix(seed*197+n++*6151)/4294967296
+ const add=(group:Clap['group'],at:number,long:number,rise:number,fall:number,db:number,pan:number)=>{
+  let take=Math.floor(r()*takes[group])
+  if(take===was)take=(take+1)%takes[group]
+  was=take;out.push({group,take,at,from:.15*r(),long,rise,fall,db,rate:.95+.1*r(),pan})
+ }
+ const sides=p.size>.6?4:3,hands=p.mass>.3?'clap' as const:'some' as const,most=hands==='clap'?4.3:2.7
+ for(let k=0;k<sides;k++){
+  const at=.05+.4*r(),long=Math.min(most,until-at-.5*r())
+  add(hands,at,long,last?.25:.4,last?1.6:1.1,loud-10*Math.log10(sides),-.8+1.6*k/(sides-1))
+ }
+ if(p.size>.2)for(let k=0;k<(last?3:1);k++)add('roar',.02+.12*k,last?3.6:1.9,.14,last?2.2:1.2,loud-(last?2.5:6)-(p.near>.5?4:0),last?-.5+.5*k:.2)
+ // The last hands are single ones.
+ for(let k=0;k<4+3*p.near;k++)add('one',until-1.9+.6*r(),1.3+.5*r(),.05,.3,loud-10-5*r(),1.6*r()-.8)
+ return out
+}
+// The rider who fell sits up. Warm and even, from all sides at once, and nobody shouts.
+export function relief(p:Place,seed:number):Clap[]{
+ const all=ovation({clean:false,faults:8},p,seed)
+ return all.map(c=>({...c,at:c.at*.62+.1,long:c.long*(c.group==='one'?1:.72),fall:c.fall*.8,db:c.db-1.5}))
+}
 const amp=(v:number)=>10**(v/20)
 // Plays what has not been played yet of a farewell that began at `start`.
 export class Ovation{
  private given=new Set<string>()
- private nodes=new Set<AudioBufferSourceNode>()
+ private nodes:Sounding
  private bus?:GainNode
  start=-Infinity
  ends=-Infinity
- constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){}
+ constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){this.nodes=new Sounding(a)}
  play(list:Clap[],start:number,heard?:(c:Clap,at:number)=>void){
   const {a}=this,now=a.currentTime
   if(this.start!==start){this.stop(.3);this.start=start;this.given.clear();this.bus=undefined}
@@ -91,16 +119,16 @@ export class Ovation{
    const curve=(down:boolean)=>Float32Array.from({length:24},(_,i)=>top*Math.sin(Math.PI/2*(down?23-i:i)/23))
    env.gain.setValueAtTime(0,now);env.gain.setValueCurveAtTime(curve(false),from,rise);env.gain.setValueCurveAtTime(curve(true),from+long-fall+.001,fall)
    src.connect(env).connect(pan).connect(this.bus)
-   this.nodes.add(src);src.onended=()=>{this.nodes.delete(src);src.disconnect();env.disconnect();pan.disconnect()}
+   this.nodes.keep(src,env,pan)
    src.start(from,c.from+late*c.rate);src.stop(from+long+.02)
    this.ends=Math.max(this.ends,from+long);heard?.(c,from)
   }
  }
  // Softly: the stand sits down again.
  stop(seconds:number){
-  const now=this.a.currentTime
-  if(this.bus){this.bus.gain.setValueAtTime(this.bus.gain.value,now);this.bus.gain.setTargetAtTime(0,now,Math.max(.005,seconds/4))}
-  for(const n of this.nodes)try{n.stop(now+seconds*1.5+.02)}catch{}
-  this.nodes.clear();this.bus=undefined;this.start=this.ends=-Infinity;this.given.clear()
+  const now=this.a.currentTime,{bus}=this
+  if(bus){bus.gain.setValueAtTime(bus.gain.value,now);bus.gain.setTargetAtTime(0,now,Math.max(.005,seconds/4))}
+  if(bus||this.nodes.size)this.nodes.end(seconds*1.5+.02,()=>bus?.disconnect())
+  this.bus=undefined;this.start=this.ends=-Infinity;this.given.clear()
  }
 }

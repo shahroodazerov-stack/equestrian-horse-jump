@@ -34,6 +34,8 @@ export const dry:Conditions=Object.freeze({seed:0,hour:12,cloud:0,rain:0,wet:0,m
 export const conditionsOf=(c:Ride):Conditions=>c.conditions??dry
 // Whether water ever falls or lies during this ride. If not, nothing has to be made wet.
 export const everWet=(w:Conditions)=>w.rain>0||w.wet>0||(w.change?.rain??0)>0
+// Whether any drop falls during this ride.
+export const everFalls=(w:Conditions)=>w.rain>0||(w.change?.rain??0)>0
 export const weather=():Weather=>({rain:0,wet:0,cloud:0,mist:0,wind:0,heading:0,gust:0})
 
 const {min,max,round,sin}=Math
@@ -87,6 +89,11 @@ export function weatherAt(w:Conditions,seconds:number,out:Weather=weather()):Wea
  // Gusts come and go within a few seconds, the largest at about half as much again.
  out.gust=w.wind[0]*(1+.28*sin(t*.43+p)+.17*sin(t*1.13+1.7*p)+.10*sin(t*2.9+2.3*p))
  return out
+}
+// How many metres the wind has carried the air since the start: the sum of all gusts so far.
+export function blown(w:Conditions,seconds:number){
+ const p=w.seed%6283*.001,t=max(0,seconds),{cos}=Math
+ return w.wind[0]*(t-.28/.43*cos(t*.43+p)-.17/1.13*cos(t*1.13+1.7*p)-.10/2.9*cos(t*2.9+2.3*p))
 }
 
 // For Riding: what the water has done to the ground, 0 as when dry to 1. It is a

@@ -10,7 +10,8 @@
 // "solo":"ground" for one bus, "bare":true without wind and hillside, "from" and "to" in seconds for a part of the ride,
 // "end":{"lead":true,"home":true} for what the game adds to the applause,
 // "behind" for the listener in metres, "round":8 for the ninth of the class
-// whatever happens in it, "trace":"xc" for a ride in tests/traces.
+// whatever happens in it, "trace":"xc" for a ride in tests/traces, "file":"a.json"
+// for any stored ride.
 // A server on port 5181 is used if one runs. To render several at once, start it
 // first: npx vite --port 5181
 import {execFileSync,spawn} from 'node:child_process'
@@ -44,10 +45,10 @@ try{
 }
 
 async function render({ride,site,course,o}){
- const [{ArenaAudio},{Run},{Reader},{empty},{defaults},{coursesAt,visit,stops}]=await Promise.all(['web/audio','web/run','web/show/moments','web/sim','web/controls','content/circuit'].map(f=>import(`/${f}.ts`)))
+ const [{ArenaAudio},{Run},{Reader},{empty},{defaults},{coursesAt,visit,stops},{coreFile}]=await Promise.all(['web/audio','web/run','web/show/moments','web/sim','web/controls','content/circuit','web/riding-core'].map(f=>import(`/${f}.ts`)))
  const {intro,schooling,ring,xc}=await import('/content/courses.ts')
- const c=site<0?[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
- const wasm=new WebAssembly.Module(await (await fetch('/ride.wasm')).arrayBuffer())
+ const c=site<0?ride.c.g?ride.c:[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
+ const wasm=new WebAssembly.Module(await (await fetch('/'+coreFile(ride.version))).arrayBuffer())
  ride.c=c
  const run=new Run(wasm,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,audio=new ArenaAudio(),reader=new Reader(c)
  audio.impacts.wetness=o.wetness
@@ -83,7 +84,8 @@ async function render({ride,site,course,o}){
  for(const [frame,list] of jobs)a.suspend(frame*128/rate).then(()=>{for(const f of list)f();a.resume()})
  const sound=await a.startRendering()
  // Everything that was counted, and what the ride says happened.
- for(const m of kept(reader.moments))if(['start','takeoff','rub','knock','rail','clear','land','stop','finish','out'].includes(m.kind))note(time(m)-1e-6,`-- ${m.kind}${m.gate?' '+m.gate:''}${m.kind==='rub'||m.kind==='knock'?' '+(m.value*100).toFixed(1)+' cm deep, '+(c.g[m.gate].l>.01?'oxer':'vertical'):''}`)
+ const later=['look','spook','chip','long','runout','stumble','slip','stirrup','found','unseated','fall','buck']
+ for(const m of kept(reader.moments))if(!['approach','clock','home','judged'].includes(m.kind))note(time(m)-1e-6,`-- ${m.kind}${m.gate?' '+m.gate:''}${m.kind==='rub'||m.kind==='knock'?' '+(m.value*100).toFixed(1)+' cm deep, '+(c.g[m.gate].l>.01?'oxer':'vertical'):later.includes(m.kind)?' '+m.value.toFixed(2)+(m.side?m.side<0?' left':' right':''):''}`)
  lines.sort((x,y)=>x[0]-y[0])
  const n=sound.length,l=sound.getChannelData(0),r=sound.getChannelData(1),pcm=new DataView(new ArrayBuffer(44+n*4))
  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]))

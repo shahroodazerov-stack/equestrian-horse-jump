@@ -1,0 +1,21 @@
+/* A light in one box. The words stand low and small, the picture has the page. */
+body.in-night{background:#060403}
+body.in-night #behind{visibility:hidden}
+body.in-night canvas#arena{transition:opacity .9s}
+.yard.night:before{height:34vh;background:linear-gradient(0deg,#050302d9,#05030280 45%,transparent)}
+.night .watch{position:absolute;left:var(--edge);top:5.4vh;font-size:clamp(1.3rem,2vw,2.3rem);font-variant-numeric:tabular-nums;color:#f3dcb4;text-shadow:0 0 1em #000,0 1px 2px #000}
+.night .watch small{display:block;margin-top:.25em;font-size:.95rem;color:var(--soft)}
+.yard.night .said{bottom:calc(3.6vh + 4.2rem);max-width:44rem;margin-inline:auto;text-wrap:balance;font-size:1.2rem;line-height:1.45}
+.yard.night footer{justify-content:flex-end}
+.night form{position:absolute;left:var(--edge);bottom:calc(3.6vh + .2rem);width:min(27rem,calc(100vw - 2*var(--edge)));pointer-events:auto;display:grid;gap:.7rem}
+.night form p{margin:0;color:var(--white);line-height:1.45}
+.night form h2{font-size:clamp(1.5rem,2.3vw,2.7rem)}
+.night form input{width:100%;min-height:3rem;padding:.35em .1em;font:inherit;font-size:1.55rem;color:var(--white);background:none;border:0;border-bottom:2px solid #d9b46a;border-radius:0;text-shadow:inherit}
+.night form input:focus-visible{outline:none;border-bottom-color:#ffe2a4;box-shadow:0 .5rem .8rem -.7rem #ffcf77}
+.night form div{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;align-items:center}
+body.hc .night :is(.said,.watch,form){background:#000}
+@media(max-width:700px) and (max-aspect-ratio:5/4),(max-aspect-ratio:19/20){
+ .night .watch{top:3.4vh}
+ .yard.night .said{bottom:calc(3.6vh + 4.4rem);font-size:1.08rem}
+}
+@media(max-height:480px) and (min-aspect-ratio:19/20){.yard.night .said{bottom:calc(3.6vh + 3rem);font-size:1rem}.night form{gap:.3rem}.night form p{font-size:.92rem}}

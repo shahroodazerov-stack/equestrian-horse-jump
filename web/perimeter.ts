@@ -721,7 +721,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // Only the original arena casts detailed shadows. This assembly sits
  // behind the playable rail and uses baked contact strips for the posts.
  // On Performance one mesh is cheaper than the triangles behind the camera.
- bake(solid,true,low?0:39)
+ bake(solid,true,low?0:80)
  if(hedges.length)hedgerow(land,hedges,low)
  // The spatial batches share one set of vertex attributes.
  if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
