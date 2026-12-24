@@ -24,7 +24,7 @@ const {sin,max,min,PI,floor}=Math
 const stand={x:-.58,z:-1.70,turn:.20},feel={hold:.60,arrive:3.6}
 const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.32,.32],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Dusk=ReturnType<typeof dusk>
-export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
+export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,other?:Horse,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
  const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world),calm=settle(4.2,10),ticks=ticking()
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
@@ -40,7 +40,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
  const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.16*meter.lens},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),elbow=V(),shoulder=V(),spare=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
  hand.take('hand');b.open(1.25)
  // The middle of each cannon bone, on the side that faces the lamp.
- const then=deed(set,b,l,{spot,aisle,lamp,night,meter,stand:{at,heading},few:o.few})
+ const then=deed(set,b,l,{spot,aisle,lamp,night,meter,stand:{at,heading},other:o.other,few:o.few})
  const cannon=[0,1,2,3].map(k=>{const all=(body.samples.legs??[]).filter(p=>p.y>.24&&p.y<.44&&(p.x>0)===(k%2===1)&&(p.z>0)===(k>1)),m=V();for(const p of all)m.add(p);return m.multiplyScalar(1/max(1,all.length))})
  function view(w:number,h:number,still:boolean){
   const a=w/h,tall=clip((1.2-a)/.6),u=ease(s.bent),home=still?1:ease(s.t/2.6)

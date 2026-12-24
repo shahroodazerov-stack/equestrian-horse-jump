@@ -18,22 +18,22 @@ type Line=(name:string,...more:(string|number)[])=>string
 const work=(k:string|number)=>nameOfWork(Number(k)),on=(d:string|number)=>weekdays()[Number(d)]
 export const remarks:Record<string,Line>={
  away:()=>tr`At the show.`,
- infoal:()=>tr`In foal. Field and hacks only.`,
- foal:()=>tr`Foal at foot. Stays in the field.`,
+ infoal:()=>tr`Field and hacks only, in foal.`,
+ foal:()=>tr`In the field with the foal.`,
  ill:(_,w)=>tr`Off work for ${counted(Number(w),'week')}.`,
  spared:(_,d,k,to)=>tr`${on(d)}: ${work(to)} instead of ${work(k)}, see the note of the groom.`,
  back:()=>tr`Back from a long rest. The groom starts with an easier week.`,
  close:(_,a,b)=>tr`${on(a)} and ${on(b)} are both hard. Leave two easy days between them.`,
- weeks:()=>tr`Too many hard weeks in a row. Plan an easy one.`,
- hot:()=>tr`Gets hot in the arena. Hack once.`,
- shut:(_,d)=>tr`Arena on ${on(d)} and ${on(Number(d)+1)}. Hack in between.`,
- heavy:()=>tr`Heavy horse. Hill or gallop once a week.`,
- timid:(_,d)=>tr`Course on ${on(d)}. Do poles one or two days before.`,
+ weeks:()=>tr`Too many hard weeks in a row.`,
+ hot:()=>tr`Hack once, gets hot in the arena.`,
+ shut:(_,d)=>tr`Hack between the arena on ${on(d)} and ${on(Number(d)+1)}.`,
+ heavy:()=>tr`Hill or gallop once a week for a heavy horse.`,
+ timid:(_,d)=>tr`Poles one or two days before the course on ${on(d)}.`,
  quick:(_,k)=>tr`${work(k)} three times. Take one out.`,
- same:()=>tr`Two kinds of work all week. Change one day.`,
- much:()=>tr`Too much work. Take one hard day out.`,
- little:()=>tr`Light week. Nothing gained.`,
- walls:()=>tr`No day outside. Field or hack once.`,
+ same:()=>tr`Only two kinds of work all week.`,
+ much:()=>tr`One hard day too many.`,
+ little:()=>tr`Too light to gain anything.`,
+ walls:()=>tr`No day in the field or out hacking.`,
  late:(_,d,k)=>tr`${work(k)} on ${on(d)}: too late with a show next week.`
 }
 

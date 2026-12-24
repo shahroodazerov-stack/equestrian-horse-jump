@@ -7,7 +7,7 @@ type Line=(n:string)=>string
 // The way in, as it hangs in the yard.
 export const ways:Record<Hour,Line>={
  scan:n=>tr`Scan: ${n}`,
- heart:n=>tr`Heartbeat scan: ${n}`,
+ heart:n=>tr`Heart scan: ${n}`,
  sex:n=>tr`Sexing scan: ${n}`,
  hand:n=>tr`Feel the foal: ${n}`,
  watch:n=>tr`Foaling watch: ${n}`
@@ -15,7 +15,7 @@ export const ways:Record<Hour,Line>={
 // On the board and in the list of what waits.
 export const waits:Record<Hour,Line>={
  scan:n=>tr`${n}: pregnancy scan due.`,
- heart:n=>tr`${n}: heartbeat scan due.`,
+ heart:n=>tr`${n}: heart scan due.`,
  sex:n=>tr`${n}: the vet can see the sex now.`,
  hand:n=>tr`${n}: the foal can be felt.`,
  watch:n=>tr`${n}: udder full. Set a foaling watch.`
@@ -25,14 +25,14 @@ export const after=(w:number)=>counted(w,'week')+' '+tr`after covering`
 export const day={now:(n:number)=>tr`Day ${n}`,of:()=>tr`of 340`}
 // --- The scan ------------------------------------------------------------------------
 export const scan={
- hint:{mouse:()=>tr`Move left and right. Stop on a dark spot.`,touch:()=>tr`Drag left and right. Stop on a dark spot.`,keys:()=>tr`Arrows left and right. Stop on a dark spot.`,pad:()=>tr`Stick left and right. Stop on a dark spot.`},
+ hint:{mouse:()=>tr`Move left and right and stop on a dark spot.`,touch:()=>tr`Drag left and right and stop on a dark spot.`,keys:()=>tr`Arrows left and right, stop on a dark spot.`,pad:()=>tr`Stick left and right, stop on a dark spot.`},
  seek:()=>tr`Let the vet do it`,
  there:(mm:number)=>tr`One, ${mm} mm.`,
  other:()=>tr`A second one on the other side.`,
- none:()=>tr`Not in foal. In season again in a week.`,
+ none:()=>tr`Not in foal, in season again in a week.`,
  one:(mm:number,month:string)=>tr`In foal. One, ${mm} mm. Due in ${month}.`,
  two:()=>tr`Twins. If both stay she will probably lose both.`,
- late:()=>tr`Still twins, both with a heartbeat.`,
+ late:()=>tr`Still twins, both hearts seen.`,
  pinch:()=>tr`Remove one today`,odds:(n:number)=>tr`${n} of 100 go well`,
  leave:()=>tr`Wait two weeks`,leaves:(n:number)=>tr`${n} of 100 lose one on their own`,
  pinched:()=>tr`One left.`,
@@ -41,8 +41,8 @@ export const scan={
  on:()=>tr`OK`
 }
 export const heart={
- there:()=>tr`Heartbeat, 150 a minute.`,
- gone:()=>tr`One left. Heartbeat, 150 a minute.`
+ there:()=>tr`Heart 150 a minute.`,
+ gone:()=>tr`One left, heart 150 a minute.`
 }
 export const sex={
  begins:()=>tr`The sex can be seen today.`,
@@ -54,16 +54,16 @@ export const sex={
 }
 // --- The hand ------------------------------------------------------------------------
 export const hand={
- hint:{mouse:()=>tr`Hold the button low on the flank.`,touch:()=>tr`Hold low on the flank.`,keys:()=>tr`Arrows to the lower flank. Hold Space.`,pad:()=>tr`Stick to the lower flank. Hold the trigger.`},
+ hint:{mouse:()=>tr`Hold the button low on the flank.`,touch:()=>tr`Hold low on the flank.`,keys:()=>tr`Arrows to the lower flank, then hold Space.`,pad:()=>tr`Stick to the lower flank, then hold the trigger.`},
  moved:()=>tr`Keep still.`,
  end:()=>tr`The foal kicked.`
 }
 // --- The nights ----------------------------------------------------------------------
 export const nights={
  title:(n:string)=>tr`Foaling watch: ${n}`,
- signs:()=>tr`Udder full, wax on the teats. Foals within days.`,
+ signs:()=>tr`Foals within days, udder full and wax on the teats.`,
  // What she thinks of company at night decides whether she waits until you are out.
- proud:()=>tr`Prefers to be alone. May wait until you are out.`,
+ proud:()=>tr`May wait until you are out.`,
  dear:()=>tr`Calmer with you there.`,
  you:()=>tr`You`,youSays:()=>tr`not if you are at a show`,
  camera:()=>tr`Camera`,cameraSays:(price:string)=>price||tr`installed`,

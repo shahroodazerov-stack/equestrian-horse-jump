@@ -7,6 +7,7 @@
 import './evening.css'
 import {tr} from '../../../content/text'
 import {evening as words,legName} from '../../../content/yard/evening'
+import {stock,type Horse} from '../../../content/wardrobe'
 import {on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -52,13 +53,15 @@ function open(){
  input.steerCam=(x,y)=>{if(!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.5));h.y=Math.max(-1,Math.min(1,h.y-y*.5))}
  render();later(60,()=>void build(mine))
 }
+// Whoever looks over a door on the way of the evening walk. One sees a grey best at night.
+const across=(own:Horse):Horse=>({...stock.horses[/dapple|steel|white|flea|cremello/.test(own.coat)?2:3],mane:'long',bonnet:'none'})
 async function build(mine:number){
  const models=app.view?.models();if(!models)return
  try{
   const v=app.view,rich=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
   const mood=moodOf(l,e!.at),stall={seed:app.disk.career!.state!.seed,horse:e!.h} as Stall
-  set=s;play=dusk(s,models.light??models.full,{horse:{look:dressed(e!.h,e!.at),who:{seed:mood.seed,lively:mood.lively*(find==='hot'?1:.6)},body:bodyIn(stall,true)},find,leg,habit:habitOf(l),near:nearness(l),few:low(),felt:touched,
+  set=s;play=dusk(s,models.light??models.full,{horse:{look:dressed(e!.h,e!.at),who:{seed:mood.seed,lively:mood.lively*(find==='hot'?1:.6)},body:bodyIn(stall,true)},find,leg,habit:habitOf(l),near:nearness(l),other:across(dressed(e!.h,e!.at)),few:low(),felt:touched,
    hears:k=>{if(k==='thud')hear?.thud(.8,0);else hear?.play('blow',.5,.1,.9)}})
   await s.ready().catch(()=>{});if(mine===turn)running=true;app.lastView=0
  }catch(error){console.error(error);if(mine===turn)note(words.failed())}

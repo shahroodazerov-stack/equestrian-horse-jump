@@ -27,7 +27,7 @@ export const minutes:Record<Care,number>={ice:20,walk:40,peace:0}
 // all twelve.
 type Worth=[energy:number,supple:number,legs:number,trust:number]
 const worth:Record<Find,Record<Care,Worth>>={
- well:{ice:[-3,-3,3,0],walk:[-6,5,0,.4],peace:[5,0,1,.4]},
+ well:{ice:[-3,-3,3,0],walk:[-6,5,0,.4],peace:[5,0,2,.4]},
  leg:{ice:[-3,-2,8,.4],walk:[-6,-9,-5,0],peace:[4,-14,-3,0]},
  stiff:{ice:[-3,-15,1,0],walk:[-6,3,0,.4],peace:[5,-12,0,0]},
  hot:{ice:[-8,-9,2,-.5],walk:[-9,4,0,.4],peace:[2,-6,1,.2]}
@@ -47,15 +47,18 @@ export const nightOf=(l:Life,at:Moment)=>{const q=l.eve?.[0]===at?l.eve:undefine
 // and old wear, a back gets stiff in the lorry and in a small box, and a hot horse
 // does not come down after a class.
 export type Day={rounds:number,down:number,energy:number}
+// Two evenings of the same kind are a horse, three are a machine. So nothing is
+// found three times running, and the same answer is never right three times.
 export function findOf(l:Life,at:Moment,day:number,d:Day):[find:Find,leg:number]{
- const r=dice(l.seed,'evening',at,day),was=l.eve?.[0]===at?l.eve:undefined
+ const r=dice(l.seed,'evening',at,day),was=l.eve?.[0]===at?l.eve:undefined,last=l.eve?finds[l.eve[2]]:undefined,past=finds[(l as Tried).past??-1],twice=last&&past&&bestFor(l,last)===bestFor(l,past)?bestFor(l,last):undefined
  const odds:[Find,number][]=[
   ['leg',.10+.06*d.rounds+.05*d.down+clamp(84-l.body.legs,0,40)*.016+(was?.[2]===1&&was[4]!==0?.5:0)],
   ['stiff',.16+clamp(62-skill(l,'supple'),0,30)*.010+(l.frame>2?.08:0)+(l.field===0?.10:0)+(was?.[2]===2&&was[4]!==1?.3:0)],
   ['hot',.08+clamp(52-temper(l,'calm'),0,40)*.012+clamp(d.energy-56,0,40)*.012],
   ['well',.24+(l.body.legs>94?.08:0)]
  ]
- let n=r()*odds.reduce((q,[,v])=>q+v,0);const find=(odds.find(([,v])=>(n-=v)<0)??odds[3])[0]
+ for(const q of odds)q[1]*=bestFor(l,q[0])===twice?0:q[0]===last&&q[0]!=='leg'?.45:1
+ let n=r()*odds.reduce((q,[,v])=>q+v,0);const find=(odds.find(([,v])=>v>0&&(n-=v)<0)??odds.find(([,v])=>v>0)??odds[3])[0]
  // A front leg lands, a hind leg pushes. The front ones pay more often.
  const hurt=l.body.hurt?.[2];return [find,hurt!==undefined&&hurt>=0?hurt:[1,3,1,3,0,2][Math.floor(r()*6)]]
 }
@@ -79,11 +82,18 @@ export const eveningDue=(c:Pick<Career,'state'>):Evening|undefined=>evenings(c.s
 
 // --- What it does ----------------------------------------------------------------------
 export function cared(was:Life,at:Moment,day:number,find:Find,leg:number,care:Care,you:boolean,guess=false):Life{
- const l=structuredClone(was);l.eve=[at,day,finds.indexOf(find),leg,cares.indexOf(care),guess?2:you?1:0]
+ const l=structuredClone(was);if(was.eve&&(was.eve[0]!==at||was.eve[1]!==day))(l as Tried).past=was.eve[2]
+ l.eve=[at,day,finds.indexOf(find),leg,cares.indexOf(care),guess?2:you?1:0]
  // What the groom does is his work of every evening. Only yours is something extra.
  const [,,legs,trust]=you?worthOf(l.eve,l):[0,0,0,0];l.body.legs=tenth(clamp(l.body.legs+legs));l.trust=tenth(clamp(l.trust+trust));if(you&&!guess)(l as Tried).tried=triedBy(l)|1<<cares.indexOf(care);return l
 }
 export const sensible=(find:Find):Care=>right[find]
+// What is worth the most tomorrow with this one, as tools/yard/felt.ts has ridden
+// it: a loose back counts three times as much as energy, and a cold leg in between.
+export const bestFor=(l:Life,find:Find):Care=>{
+ const value=(care:Care)=>{const [e,s,legs]=worthOf([0,0,finds.indexOf(find),0,cares.indexOf(care),1],l);return e*.35+s+.6*legs}
+ return cares.reduce((a,b)=>value(b)>value(a)?b:a,right[find])
+}
 
 // --- What this one thinks of it ---------------------------------------------------------------
 // Each horse likes one of the three and minds another, and what it does when
@@ -93,8 +103,9 @@ const taste=4,tastes:Record<Habit,[likes:Care,minds:Care]>={chin:['ice','peace']
 export type Taking='likes'|'minds'|''
 export const takes=(l:Life,care:Care):Taking=>{const [likes,minds]=tastes[habitOf(l)];return care===likes?'likes':care===minds?'minds':''}
 // Which of them you have done with it before. It lies beside the rest of the
-// life, and a save from before has none.
-type Tried=Life&{tried?:number}
+// life, and a save from before has none. `past` is what the evening before the
+// last one found.
+type Tried=Life&{tried?:number,past?:number}
 const triedBy=(l:Life)=>{const n=(l as Tried).tried;return typeof n==='number'&&n>0&&n<8?Math.floor(n):0}
 export const met=(l:Life,care:Care)=>!!(triedBy(l)>>cares.indexOf(care)&1)
 

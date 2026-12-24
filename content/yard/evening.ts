@@ -18,7 +18,7 @@ export const evening={
  cold:()=>tr`cold`,
  warm:()=>tr`warm`,
  // One finding, as it would stand on the board of the vet.
- found:{well:()=>tr`Eats and drinks.`,leg:()=>tr`Sound at the trot.`,stiff:()=>tr`Stiff behind. Short first steps.`,hot:()=>tr`Walks the box. Hay not touched.`} as Record<Find,()=>string>,
+ found:{well:()=>tr`Eats and drinks.`,leg:()=>tr`Sound at the trot.`,stiff:()=>tr`Stiff behind, short first steps.`,hot:()=>tr`Walks the box, hay not touched.`} as Record<Find,()=>string>,
  care:{ice:()=>tr`Ice`,walk:()=>tr`Walk out`,peace:()=>tr`Leave in peace`} as Record<Care,()=>string>,
  // How this one took it, as the groom would tell it in the morning.
  took:{

@@ -36,7 +36,7 @@ export const loci:readonly Locus[]=[
  // A keeps black to the points, which makes a bay. Two a leave the horse black.
  {id:'A',name:'Agouti',gene:'ASIP',chromosome:22,alleles:'Aa',rule:'dominant',paper:['breeds']},
  // One copy turns chestnut to palomino and bay to buckskin, and hides in a black. Two copies give cream with blue eyes.
- {id:'C',name:'Cream',gene:'SLC45A2',chromosome:21,alleles:'Cn',rule:'incomplete',paper:['cream','breeds'],ours:'Pearl, on the same gene, is not in the game. It is a colour of Iberian horses.'},
+ {id:'C',name:'Cream',gene:'SLC45A2',chromosome:21,alleles:'Cn',rule:'incomplete',paper:['cream','breeds'],ours:'Pearl, a colour of Iberian horses on the same gene, is left out.'},
  // D dilutes the body and leaves the eel stripe. u keeps a faint stripe without dilution, d neither.
  {id:'D',name:'Dun',gene:'TBX3',chromosome:8,alleles:'Dud',rule:'dominant',paper:['dun','breeds']},
  // Every grey has a grey parent. G is born dark and white at about ten. S, the slow form, first shows at five to seven and never turns white.
@@ -48,7 +48,7 @@ export const loci:readonly Locus[]=[
  // Two f give a chestnut a pale mane.
  {id:'F',name:'Flaxen',gene:'not known',chromosome:0,alleles:'nf',rule:'recessive',paper:[],ours:'No gene has been found. Treated here as one recessive gene, which is how it looks in families.'},
  // One copy adds white to the face. Two copies are lethal white. Test before covering.
- {id:'O',name:'Frame',gene:'EDNRB',chromosome:17,alleles:'On',rule:'dominant',paper:['frame','breeds'],ours:'The frame pattern itself cannot be drawn yet. A carrier shows a white face.'},
+ {id:'O',name:'Frame',gene:'EDNRB',chromosome:17,alleles:'On',rule:'dominant',paper:['frame','breeds'],ours:'A carrier shows a white face here, without the frame pattern on the body.'},
  // One copy means nothing for the horse. Two copies end the pregnancy or the foal cannot live. Test before covering.
  {id:'P',name:'WFFS',gene:'PLOD1',chromosome:2,alleles:'nP',rule:'recessive',paper:['wffs','lost']}
 ]
@@ -63,7 +63,7 @@ export const apart=.2
 export type Shade={id:string,name:string,herits:number,spread:number,paper:Paper[],ours:string}
 export const shades:readonly Shade[]=[
  // Bright or dark within the same colour: seal brown and liver chestnut are at the top of it.
- {id:'dark',name:'Shade',herits:.7,spread:16,paper:['shade'],ours:'A region beside Agouti is known to darken bays. Nobody knows how much, and the shade of chestnuts is open.'},
+ {id:'dark',name:'Shade',herits:.7,spread:16,paper:['shade'],ours:'A region beside Agouti darkens bays, how much is unknown, as are the genes behind the shade of a chestnut.'},
  // Dapples in a dark coat.
  {id:'dapples',name:'Dapples',herits:.5,spread:16,paper:[],ours:'No gene known. Feed and season do as much.'},
  // How early a grey turns white.

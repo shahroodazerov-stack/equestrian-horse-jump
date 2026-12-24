@@ -11,4 +11,4 @@ export const first=(q:First)=>q.do==='leg'?tr`Check ${leg(q.leg)}`:q.do==='field
 export const train=(what:string,seconds:number)=>tr`Train: ${what}, ${seconds} s`
 export const nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 // The town stands in front of it, like the other words of the slate.
-export const slate=(q:Line):[label:string,text:string]=>[q.town,upper([[q.place?nth(q.place):q.out>1?tr`retired`:q.out?tr`eliminated`:'',q.rounds.join('/')].filter(Boolean).join(', '),q.ate?tr`ate up`:tr`left oats`].filter(Boolean).map(upper).join('. ')+'.')]
+export const slate=(q:Line):[label:string,text:string]=>[q.town,upper([[q.place?nth(q.place):q.out>1?tr`retired`:q.out?tr`eliminated`:'',q.rounds.join('/')].filter(Boolean).join(', '),q.ate?'':tr`left oats`].filter(Boolean).map(upper).join('. ')+'.')]
