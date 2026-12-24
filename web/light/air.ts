@@ -35,7 +35,7 @@ export function houseLights(){
    float out_=length(max(abs(at.xz)-vec2(43.5,58.5),0.)),up=smoothstep(5.,12.,at.y);
    // Geneva: half of the light over the seats. Doha: a warm edge from the shells.
    // The three bridges leave slightly darker sand between them.
-   if(fogDensity<1.5){float to=(abs(mod(at.z+60.,40.)-20.))/10.;gl_FragColor.rgb*=mix(vec3(.82+.20*exp(-to*to)),vec3(.44,.45,.47),max(smoothstep(0.,5.,out_),up*.8));}
+   if(fogDensity<1.5){float to=(abs(mod(at.z+60.,40.)-20.))/10.;gl_FragColor.rgb*=mix(vec3(.82+.20*exp(-to*to)),vec3(.56,.57,.59),max(smoothstep(0.,5.,out_),up*.8));}
    // Four banks aimed at a quarter of the ring each: brightest there, a little less in
    // the middle and at the rail. The first rows still catch some of it, the roofs nothing.
    else if(fogDensity>2.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb*=mix(vec3(.70+.38*exp(-dot(q,q))),vec3(.30,.31,.33)*(1.-.82*smoothstep(3.,15.,at.y)),smoothstep(-.5,7.,out_));}
