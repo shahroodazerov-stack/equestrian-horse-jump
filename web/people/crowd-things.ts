@@ -79,10 +79,10 @@ export function fieldThings(list:readonly Thing[],ground:(x:number,z:number)=>nu
    part(g,(x,y,z)=>shade(t.colour,.78+.30*Math.abs(sin(x*83+y*41+z*67))*Math.abs(sin(y*97+z*29))+(y>.40?.10:0)));for(const x of [-.26,.26])part(box(x,.21,0,.010,.442,.474),0x7a5a30)
   }else if(t.kind==='rug'){
    // Wool in checks, and it lies as the ground lies.
-   const g=new T.PlaneGeometry(1.75,1.35,28,22);g.rotateX(-PI/2);const line=(u:number)=>{const q=((u*3.2)%1+1)%1;return q<.12?1.75:q>.44&&q<.56?.45:1};g.translate(0,0,0)
+   const g=new T.PlaneGeometry(1.75,1.35,28,22);g.rotateX(-PI/2);const line=(u:number)=>{const q=((u*3.2)%1+1)%1;return q<.10?1.45:q>.42&&q<.58?.55:1};g.translate(0,0,0)
    const h=dye(g,(x,_,z)=>shade(t.colour,.62*line(x)*line(z)+.30*(line(x)+line(z))/2)),p=h.attributes.position,s=sin(t.yaw),c=cos(t.yaw)
    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,ground(t.x+x*c+z*s,t.z-x*s+z*c)-t.y+.055+.012*sin(x*7+t.x)*sin(z*9))}h.computeVertexNormals();put(h)
-   part(box(.38,.20,-.22,.42,.24,.28),(x,y,z)=>shade(0x7a5228,.72+.34*Math.abs(sin(y*110)*sin((x+z)*46))));part(box(.38,.335,-.22,.44,.030,.30),0x6b4522);part(rod([.20,.35,-.22],[.56,.35,-.22],.010),0x54351a)
+   part(box(.38,.20,-.22,.42,.24,.28),(x,y,z)=>shade(0x4e3820,.70+.40*Math.abs(sin(y*110)*sin((x+z)*46))));part(box(.38,.335,-.22,.44,.030,.30),0x45301b);part(rod([.20,.35,-.22],[.56,.35,-.22],.010),0x54351a)
    part(new T.CylinderGeometry(.036,.036,.25,9).translate(-.30,.18,.12),0x1f3d33);part(new T.CylinderGeometry(.05,.045,.09,10).translate(-.08,.10,.24),0xb9b2a2)
   }else{
    // They watch the horse as their people do.

@@ -262,7 +262,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const jobs:Guest[]=[]
  if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
  const tools=kit(jobs,course);if(tools)sc.add(tools)
- const shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const field=course?.mode===2?fieldPeople(course,list,low):undefined;if(field){list.push(...field.people);if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
+ const shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const field=course?.mode===2?fieldPeople(course,list,low):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // Nobody stands about in front of those who have to see the ring.
  for(const j of jobs)if(j.job==='groom'||j.job==='vet'){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}

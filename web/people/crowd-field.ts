@@ -16,7 +16,7 @@ const {sin,cos,atan2,hypot,floor,min,max,abs,PI,sqrt}=Math
 export type Thing={kind:'chair'|'stick'|'bale'|'rug'|'dog'|'sits'|'terrier'|'pram'|'board',x:number,y:number,z:number,yaw:number,colour:number,size:number,
  // Where the hand is that holds the lead.
  hand?:[number,number,number]}
-export type Field={people:Guest[],things:Thing[]}
+export type Field={people:Guest[],things:Thing[],walkers:Guest[]}
 
 // The fences everybody wants to have seen: the water, the last one, and what the course is known for.
 const known:Record<string,number[]>={autumn:[2,9],alps:[4],jungle:[5],shore:[1],blossom:[4],lavender:[1],heather:[4],bluegrass:[5]}
@@ -49,7 +49,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false):Fiel
   if(abs(ground(x+.7,v)-ground(x-.7,v))>.62||abs(ground(x,v+.7)-ground(x,v-.7))>.62)return false
   return about(x,-v,2).every(o=>hypot(o.x-x,o.z+v)>o.r+r-.12)
  }
- const weigh=(kit:string[],may:(i:number)=>boolean)=>guestList(kit,c).map((w,i)=>may(i)&&!kit[i].match(/[GK]/)?w*(kit[i].includes('F')?.12:1):0)
+ const weigh=(kit:string[],may:(i:number)=>boolean)=>guestList(kit,c).map((w,i)=>may(i)&&!kit[i].match(/[GK]/)?w*(kit[i].includes('F')?0:1):0)
  const lists={rail:weigh(railKit,i=>strollers.has(i)),standing:weigh(standingKit,i=>i<14),seated:weigh(seatedKit,i=>i<28)},kitOf={rail:railKit,standing:standingKit,seated:seatedKit}
  const draw=(w:number[],r:number)=>{let s=0;for(const v of w)s+=v;r*=s;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
  const add=(at:Spot,sheet:'rail'|'standing'|'seated',r:()=>number,more:Partial<Guest>={}):Guest=>{
@@ -122,16 +122,45 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false):Fiel
    add({x,v,yaw},'seated',r,{who:[10,14,18,19][g.num%4]});put('chair',x,v,yaw,0x26324a);put('board',x,v,yaw,0);const a=yaw+1.5;if(free(x+sin(a)*.95,v-cos(a)*.95))add({x:x+sin(a)*.95,v:v-cos(a)*.95,yaw},'standing',r,{who:24+g.num%3,cloth:0xcfccc3});break
   }
  }
+ // Some walk on to the next fence, along the rope or against the stream. They set out so that
+ // the horse overtakes them on their way: place and step follow from the time alone.
+ const r=rand(90001),R=c.route,walkers:Guest[]=[];let gone=0,next=14
+ if(!low){
+  const far=new Float64Array(R.length);for(let i=1;i<R.length;i++)far[i]=far[i-1]+hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1])
+  const pace=far[R.length-1]/c.limit,list=fences(c),idx=(g:Gate)=>{let b=0,d=1e9;for(let i=0;i<R.length;i++){const q=hypot(R[i][0]-g.p[0],R[i][1]-g.p[1]);if(q<d){d=q;b=i}}return b}
+  for(let k=0;k+1<list.length;k++)for(let party=0;party<2;party++){
+   const i0=idx(list[k]),i1=idx(list[k+1]);if(far[i1]-far[i0]<75||r()<.12)continue
+   const side=party?-1:1,out=7.5+1.1*r();let run:number[][]=[],best:number[][]=[]
+   for(let i=i0+3,last=-9;i<i1-3;i++){
+    if(far[i]-last<.9)continue;last=far[i];const dx=R[i+3][0]-R[i-3][0],dv=R[i+3][1]-R[i-3][1],l=hypot(dx,dv)||1,x=R[i][0]+side*out*dv/l,v=R[i][1]-side*out*dx/l
+    const ox=.45*dv/l,ov=-.45*dx/l;if(free(x,v,.75)&&free(x+ox,v+ov)&&free(x-ox,v-ov)){run.push([x,v,far[i]]);if(run.length>best.length){best=run}}else run=[]
+   }
+   if(best.length<34)continue
+   // As far as they get in a minute and a half.
+   const most=Math.min(best.length,95),from=floor((best.length-most)*r()),line=best.slice(from,from+most);if(r()<.28)line.reverse()
+   const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
+   for(const [x,v] of line)claim(x,-v,.62)
+   const L=S.at(-1)!,speed=1.05+.28*r(),meets=(line[0][2]+line.at(-1)![2])/2/pace+4*(r()-.5),n=r()<.2?1:r()<.72?2:3,soft=.8
+   for(let j=0;j<n;j++){
+    const lag=j===2?.95:.12*j,off=n===1?0:j===2?.1:j?.36:-.36,who=draw(lists.rail,r()),g:Guest={x:line[0][0],y:0,z:-line[0][1],yaw:0,phase:r()*6.283,shade:1,stand:true,who,sheet:'rail',cloth:colourFor(dress,cool,.2+.8*r(),r()),mirror:r()<.5,tilt:0,size:.93+.13*r(),packed:0,sky:1,job:'walks',step:0,going:0}
+    g.walk=now=>{
+     const q=(now-meets)*speed+L/2-lag,u=q<-soft?0:q<soft?(q+soft)**2/(4*soft):q>L+soft?L:q>L-soft?L-(L+soft-q)**2/(4*soft):q,w=max(0,min(1,q<L/2?(q+soft)/(2*soft):(L+soft-q)/(2*soft)))
+     let i=Math.min(line.length-2,max(0,floor(u/L*(line.length-1))));while(i>0&&S[i]>u)i--;while(i<line.length-2&&S[i+1]<u)i++
+     const f=(u-S[i])/(S[i+1]-S[i]||1),a=line[max(0,i-2)],b=line[Math.min(line.length-1,i+3)],dx=b[0]-a[0],dv=b[1]-a[1],l=hypot(dx,dv)||1,x=line[i][0]+(line[i+1][0]-line[i][0])*f+off*dv/l,v=line[i][1]+(line[i+1][1]-line[i][1])*f-off*dx/l
+     g.x=x;g.z=-v;g.y=ground(x,v);const on=atan2(dx,-dv),way=line[0][2]<line.at(-1)![2]?-1:1,look=way*side*1.35*(1-w)*(1-w);g.yaw=on-look;g.going=w;g.step=u/(1.40*g.size)*2*PI+g.phase
+    };g.walk(0);walkers.push(g)
+   }
+  }
+ }
  // On the way from one to the next: thin, on either side, and with more dogs.
- const r=rand(90001),R=c.route;let gone=0,next=14
  for(let i=6;i<R.length-6;i++){
   gone+=hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);if(gone<next)continue
   gone=0;next=(low?26:9)+17*r()
   const dx=R[i+5][0]-R[i-5][0],dv=R[i+5][1]-R[i-5][1],l=hypot(dx,dv)||1,side=r()<.5?-1:1,back:[number,number]=[side*dv/l,-side*dx/l],out=7.1+2.6*r()*r(),x=R[i][0]+back[0]*out,v=R[i][1]+back[1]*out
   if(c.g.some(g=>hypot(g.p[0]-x,g.p[1]-v)<27))continue
-  const strolls=r()<.5,on=atan2(dx,-dv)+(r()<.7?0:PI)
+  const strolls=r()<.2,on=atan2(dx,-dv)+(r()<.7?0:PI)
   // Half of them are on their way, the others have stopped because he comes.
   company(x,v,(px,pv)=>strolls?on:atan2(-back[0],back[1])-side*.45*(r()<.5?1:.4),back,r,{strolls:true})
  }
- return {people,things}
+ return {people,things,walkers}
 }
