@@ -11,14 +11,12 @@ import {settle} from './settle'
 import type {Grazer,OutSay} from './out'
 
 const {PI,sin,cos,atan2,min,max,abs,hypot,exp,floor}=Math
-type Doing='graze'|'stand'|'walk'|'free'|'trot'|'circle'|'buck'|'calm'|'come'|'hand'|'stare'|'follow'|'drink'|'orbit'|'pair'|'thirst'|'roll'|'lie'
+type Doing='graze'|'stand'|'walk'|'free'|'trot'|'circle'|'buck'|'calm'|'come'|'hand'|'stare'|'follow'|'drink'|'orbit'|'pair'
 export type Sheep=ReturnType<typeof animal>
 type Around={ground:(x:number,z:number)=>number,near:(x:number,z:number)=>number,box:{x0:number,x1:number,z0:number,z1:number},trough:T.Vector3,wind:number,gate:number,still:boolean,wet:number,cold:number,others:()=>readonly Sheep[],
  say:(k:OutSay,id:number)=>void,hears:(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>void,print:(at:T.Vector3,yaw:number,speed:number,foot:number)=>void}
 export const trusts=(g:Grazer)=>clip(g.trust>1.5?g.trust/100:g.trust)
 const wrap=(a:number)=>atan2(sin(a),cos(a)),drift=(t:number,s:number)=>.5*sin(t*.61+s*5.1)+.31*sin(t*1.07+s*9.7)+.19*sin(t*1.93+s*2.3)
-const noon:Record<string,number>={}
-void noon
 export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:number,doing:Doing},w:Around){
  const build=g.build??grown,shape=shaping(build),k=shape.k,q=rand(977+g.id*131+g.who.seed*17),lively=g.who.lively,young=k<.955,foal=g.dam!==undefined
  const run:Runner=runner({x:start.x,z:start.z,heading:start.heading,k,ground:w.ground,landed(i,at,speed,yaw){w.print(at,yaw,speed,i);w.hears('hoof',clip(.10+speed*.11)*k,at)}})
@@ -85,7 +83,9 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   }else if(on==='calm'){const far=set(towards(s.goal,1.35));up=mix(.3,-.5,ease(s.t/4));flag=.4*(1-ease(s.t/3));flare=.4*(1-ease(s.t/6));if(far<.4){if(s.blow>3){s.blow=0;w.hears('blow',.6,nose)}go('graze',26);s.next=5;tell('grazes')}}
   else if(on==='come'){
    // Not in a straight line and not in a hurry. It walks up as if by chance.
-   const p=s.goal,far=set(towards(p,1.32+.2*lively,.12));up=.05+.10*sin(t);if(eye){look=eye;heed=.55}if(far<.22){go('hand',7+5*trusts(g));tell('greets');w.hears('nicker',.35,nose)}
+   // It stops where its lips just reach the hand, wherever it comes from.
+   const h=hand??s.goal,d=hypot(h.x-r.x,h.z-r.z),far=max(0,d-1.78*k);set(towards(h,min(1.32+.2*lively,.10+.95*far)));if(far<.10)speed=0
+   up=.05+.10*sin(t);if(eye){look=eye;heed=.55}if(far<.12&&abs(turn)<.7){go('hand',7+5*trusts(g));tell('greets');w.hears('nicker',.35,nose)}
    if(s.t>40)go('graze',12)
   }else if(on==='hand'){if(hand){onto(atan2(-(hand.z-r.z),hand.x-r.x),1.1);reach=hand.clone().add(V(0,.018+.012*sin(t*3.1),0));near=.98*ease(s.t/1.4)*(1-ease((s.t-s.long+1.2)/1.2));lip=.75;chew=.25*ease((s.t-2)/2);if(eye){look=eye;heed=.5}up=-.05;flare=.4*(1-ease((s.t-1.5)/1.5))}if(s.t>s.long){hand=undefined;elsewhere(4,5);go('walk')}}
   else if(on==='follow'){const m=dam();if(!m){go('graze',9)}else{const o=m.run.state,side=1.25;s.goal.set(o.x-.55*cos(o.heading)+side*sin(o.heading),0,o.z+.55*sin(o.heading)+side*cos(o.heading));const far=hypot(s.goal.x-r.x,s.goal.z-r.z);set(towards(s.goal,far>5?4.4*Math.sqrt(k):far>2?2.6*Math.sqrt(k):max(o.speed*1.05,.9),.25));up=.35;flag=clip(far/6);if(far<.35&&o.speed<.05){onto(o.heading,1.2);if(s.t>1.5)decide()}}}

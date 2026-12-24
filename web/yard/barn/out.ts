@@ -12,6 +12,8 @@ import {animal,type Sheep} from './herd'
 import type {Hour} from './hour'
 import {field,meadow} from './meadow-set'
 import type {Models} from './stage'
+import {openHand} from './palm'
+import {loadThings} from './things'
 
 // `build` is the shape of its age, `body` the shape it was born to have. A foal
 // under seven months stays with its mother, `dam` is her id.
@@ -29,16 +31,16 @@ export type Out={
 export type OutWish={herd:Grazer[],first?:number,free?:number,hour:Hour,week:number,seed:number,still?:boolean,say?:(k:OutSay,id:number)=>void,hears?:(k:'hoof'|'blow'|'tear'|'nicker',loud:number,pan:number)=>void}
 export type OutOf=(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{low:boolean,rich:boolean,software:boolean},wish:OutWish)=>Promise<Out>
 
-const {PI,sin,cos,atan2,min,max,abs,hypot,exp}=Math
+const {PI,sin,cos,atan2,min,abs,exp}=Math
 const wrap=(a:number)=>atan2(sin(a),cos(a))
-const eyes={high:1.58,near:4.9,far:9.5,hand:1.28,fov:[33,46]}     // where you look from, in metres, and through what, wide and upright
+const eyes={high:1.58,near:4.9,far:9.5,hand:1.12,fov:[33,46]}     // where you look from, in metres, and through what, wide and upright
 export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  const {low}=quality,place=await meadow(r,quality,wish.hour,wish.week,wish.seed),{world,camera,outside:o}=place,q=rand(311+wish.seed%977),still=!!wish.still
  const sunAt=atan2(o.sun.z,o.sun.x),open=4.98
  // One looks across the light and a little into it: that is where the manes
  // glow. Of the two ways to do that, take the one with the open land in it.
  const away=.72,view=abs(wrap(sunAt+away-open))<abs(wrap(sunAt-away-open))?sunAt+away:sunAt-away,ahead=V(cos(view),0,sin(view)),across=V(-ahead.z,0,ahead.x)
- const herd:Sheep[]=[],gone:Loose[]=[],camAt=V(0,1.6,0),box={x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1}
+ const herd:Sheep[]=[],palm=still?undefined:await loadThings().then(()=>openHand(world)),box={x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1}
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position);return {far:d.length(),side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hears=(k:'hoof'|'blow'|'tear'|'nicker',loud:number,at:T.Vector3)=>{if(!wish.hears)return;const {far,side}=pan(at),l=loud/(1+(far/(k==='tear'?2.6:7))**2);if(l>.012)wish.hears(k,l,side)}
  const around={ground:place.ground,near:place.near,box,trough:place.trough,wind:PI-1.35+PI,gate:field.gate,still,wet:o.wet,cold:o.cold,others:()=>herd,say:(k:OutSay,id:number)=>wish.say?.(k,id),hears,
@@ -55,18 +57,17 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   spots.set(g.id,{x:p.x,z:p.z,heading:atan2(-across.z,across.x)+(i%2?PI:0)+(q()-.5)*.7+(i%2?.34:-.34)})
  })
  for(const g of foals){const m=spots.get(g.dam!)!,h=m.heading;spots.set(g.id,{x:m.x-.5*cos(h)+1.4*sin(h),z:m.z+.5*sin(h)+1.4*cos(h),heading:h+.2})}
- const own=new WeakMap<Loose,Grazer>()
  for(const g of [...grownUps,...foals]){
   const free=g.id===wish.free&&!still,foal=foals.includes(g),young=foal||!!g.build&&g.build.leg<.95
   // Out here nobody is plaited, and nobody wears anything.
   const look={...g.look,mane:foal?'pulled':'long',bonnet:'none',marks:'none',...(young?{tail:'natural',clip:'none'}:{})} as Horse,light=low||herd.length>3
-  const h=withDetail(light,()=>loose(light&&models.light?models.light:models.full,{look,who:g.who,low:light,build:g.build,body:g.body}));own.set(h,g)
+  const h=withDetail(light,()=>loose(light&&models.light?models.light:models.full,{look,who:g.who,low:light,build:g.build,body:g.body}));
   if(foal){Object.assign(h.material,{specularIntensity:.28,anisotropy:.12,roughness:.60})}
   if(o.wet>.3)h.film.water.set(.55*o.wet,0)
   thrifty(h.root);subject(h.root);world.add(h.root)
   const at=free?{x:field.gate-.6,z:field.z1-3.4,heading:PI/2+.12}:spots.get(g.id)!;herd.push(animal(g,h,{...at,doing:free?'free':foal?'graze':'graze'},around))
  }
- let at=herd.find(a=>a.g.id===(wish.free??first))??herd[0],cut=true,came=9,asked=-1,answer=false
+ let at=herd.find(a=>a.g.id===(wish.free??first))??herd[0],cut=true,came=9,asked=-1,answer=false,shine=1      // a face against the light is dark until the eye is used to it
  const lens={from:V(),to:V(),fov:eyes.fov[0],focus:5},goal={from:V(),to:V()},hold=V(),stand=V()
  // Where you stand to look at one of them.
  function aim(w:number,h:number){
@@ -83,13 +84,14 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   aim(w,h);const reach=asked>=0&&answer&&at?ease((asked-.2)/1.2):0
   if(reach>0&&at){
    // It is you it comes to. You stand still and only turn your head.
-   goal.from.copy(stand);goal.to.copy(at.face).lerp(at.here.add(V(0,1.15,0)),clip((at.face.distanceTo(stand)-1.8)/3))
+   goal.from.copy(stand);goal.to.copy(at.face).lerp(hold,.42).lerp(at.here.add(V(0,1.15,0)),clip((at.face.distanceTo(stand)-1.8)/3))
   }
   if(cut||calm&&came<.05){lens.from.copy(goal.from);lens.to.copy(goal.to)}
   else{const k=1-exp(-dt*(came<3?1.7:2.2)),e=1-exp(-dt*(came<3?2.3:4.2));lens.from.lerp(goal.from,k);lens.to.lerp(goal.to,e)}
   const c=camera;c.position.copy(lens.from);const moving=goal.from.distanceTo(lens.from)
   if(!calm){c.position.add(V(.007*sin(clock*.71),.006*sin(clock*1.13+1)+.020*sin(clock*7.2)*clip(moving/2),.007*sin(clock*.57+2)))}
-  c.fov=lens.fov-(at&&asked>=0&&answer?3*reach:0);c.aspect=w/h;c.lookAt(lens.to);lens.focus=at?mix(camera.position.distanceTo(at.face),camera.position.distanceTo(at.here.setY(1.2)),.35):8
+  shine=1+.65*reach*clip((3.2-(at?.face.distanceTo(stand)??9))/1.8);c.fov=lens.fov+9*reach;c.aspect=w/h;c.lookAt(lens.to);c.updateMatrixWorld();palm?.hold(hold,asked<0?0:clip((asked-.1)/.7)*(answer&&at?1-ease((at.s.doing==='hand'?at.s.t-at.s.long+.8:0)/.8):1-ease((asked-2.6)/.7)),c)
+  lens.focus=at?mix(camera.position.distanceTo(at.face),camera.position.distanceTo(at.here.setY(1.2)),.35):8
  }
  const step=(dt:number)=>{clock+=dt;for(const a of herd){a.watch(camera.position);a.tick(dt)}}
  // Nobody begins with the first bite. A few seconds have passed already.
@@ -97,21 +99,21 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  return {
   look(id){const next=herd.find(a=>a.g.id===id);if(next&&next!==at){at=next;came=0;asked=-1;answer=false}},
   call(){
-   if(!at||still)return;asked=0;stand.copy(lens.from);const p=at.here,d=V(p.x-stand.x,0,p.z-stand.z).normalize();hold.copy(stand).addScaledVector(d,.72).setY(place.ground(stand.x,stand.z)+eyes.hand)
+   if(!at||still)return;asked=0;stand.copy(lens.from);const p=at.here,d=V(p.x-stand.x,0,p.z-stand.z).normalize();hold.copy(stand).addScaledVector(d,.88).setY(place.ground(stand.x,stand.z)+eyes.hand)
    // It stops where its lips just reach the hand.
-   answer=at.call(stand,hold,V(stand.x,0,stand.z).addScaledVector(d,.72+1.30*at.k))
+   answer=at.call(stand,hold,V(stand.x,0,stand.z).addScaledVector(d,.88+1.78*at.k))
   },
   get state(){const far=at?at.face.distanceTo(camera.position):99;return {at:at?.g.id,near:clip(1-(far-1.3)/8.7),phase:at?.s.doing??''}},
   tick(dt,w,h,calm){
-   const d=min(dt,.25);came+=d;if(asked>=0){asked+=d;if(at&&!['come','hand'].includes(at.s.doing)&&asked>1)asked=-1}
+   const d=min(dt,.25);came+=d;if(asked>=0){asked+=d;if(at&&!['come','hand'].includes(at.s.doing)&&asked>(answer?1:3.4)){asked=-1;answer=false}}
    for(let left=d;left>1e-5;left-=1/60)step(min(left,1/60))
    follow(d,w,h,calm||still);place.step(clock,at?.here??V(),at?.run.state.speed??0)
   },
   draw(w,h){
-   void w;void h;place.draw({focus:lens.focus,aperture:low?0:.012+.010*clip((8-lens.focus)/4),...(at?{pair:at.horse.root}:{}),...(cut?{cut:true}:{})});cut=false;for(const g of gone.splice(0))g.dispose()
+   void w;void h;place.draw({focus:lens.focus,exposure:shine,aperture:low?0:.012+.010*clip((8-lens.focus)/4),...(at?{pair:at.horse.root}:{}),...(cut?{cut:true}:{})});cut=false
   },
   ready:()=>place.ready(),
-  dispose(){for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose();void max;void hypot;void camAt},
+  dispose(){palm?.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()},
   // For the camera of the picture tool.
   ...({probe:{herd,place,lens,camera,get clock(){return clock}}} as object)
  }
