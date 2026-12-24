@@ -78,7 +78,7 @@ export function salute(){
  quality();prepareRide(venue,q.horse);app.view.reset()
  app.view.land.board('FINAL',rank===Infinity?'–':String(rank),p.team+'   '+p.name,tr`CHAMPIONSHIP`)
  const [big,small]=rank===Infinity?[name,'']:rankOf(rank)
- ui.innerHTML=`<div class="cover stage panel over after ${rank===Infinity?'word':'rank'} arrive"><div class="body"><p class="where">${say(program.name)}</p><div class="top"><h1 class="large">${big}${small?`<sup>${small}</sup>`:''}${rank<=3?ribbon(rank,p.team):''}</h1><div class="sum"><strong>${rider(p.name)}</strong><span>${entryName(app.course,q.horse)}</span></div></div></div><footer class="bar"><div class="actions">${btn('back',tr`Standings`,'primary')}</div>${legendOf('home',tr`Main menu`)}</footer></div>`
+ ui.innerHTML=`<div class="cover stage panel over after ${rank===Infinity?'word':'rank'} arrive"><div class="body"><p class="where">${say(program.name)}</p><div class="top"><h1 class="large">${big}${small?`<sup>${small}</sup>`:''}${rank<=3?ribbon(rank,p.team):''}</h1><div class="sum"><strong>${rider(p.name)}</strong><span>${entryName(app.course,q.horse)}</span></div></div></div><footer class="bar"><div class="actions">${btn('comp',tr`Championships`,'primary')}</div>${legendOf('back',tr`Standings`)}</footer></div>`
  announce(tr`${name}. ${p.name}, ${entryName(app.course,app.horse)}`)
  app.ceremonyStart=performance.now();app.lastView=0
  app.audio.closing(rank)
