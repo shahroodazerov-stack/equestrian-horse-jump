@@ -112,3 +112,9 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 **The mouth opens.** `mouth()` in `web/horse/mouth.ts` changes the shared body once, when the first horse is made: ahead of the corner (x > 1.304) every point of the lips goes wholly with Poll or with Jaw, and the triangles between the two lips are left out. Behind them lie palate, gums, teeth and tongue, skinned to the same two joints, so `jaw` in `flesh()` may open as far as a yawn. The light body for Performance keeps closed lips.
 
 **Loose hair hangs from the skin.** `web/horse/mane-strands.ts` takes roots, rest shape and joints from the body of this horse and needs only `bone.matrix`, the clock and the speed. If a joint of the neck gets another name or a parent, nothing changes there. If joints stop resting at identity, it breaks together with `pointAt`.
+
+**The skin folds where a joint closes.** `web/horse/creases.ts` reads seven places (throat, side of the neck, elbow, flank, chest, hocks, knees) from `bone.matrixWorld` in `onBeforeRender` and hands the coat how far each is closed. The standing horse gives exactly zero, because all joints rest at identity. A new rest pose would leave him wrinkled where he stands. `tests/horse/creases.test.ts` holds that.
+
+**`_DEEP` in `body.glb`.** Two numbers for each point of the skin: how shut-in it is (nostril, ear, mouth) and whether it lies on an edge. `tools/assets/horse/deep.py [BODY] [OUT]` casts them, then `node tools/assets/lite.mjs OUT`. Run it again whenever the points of the body change, after `face.py`.
+
+**The mane feels reins and fists.** `web/horse/mane-strands.ts` looks for the meshes called `Rein` beside the mane and reads their `core` attribute, 21 rings from the bit to the hand. Without them the hair simply falls. So `setMane` must come after the reins in `pose`, as it does.

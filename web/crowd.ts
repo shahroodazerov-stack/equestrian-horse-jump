@@ -13,6 +13,8 @@ import {cardRise,frontRow,standsUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
 import {picture} from './view/textures'
+import {atWork,kit,promoted} from './people/crowd-jobs'
+import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
 
 export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:number,shade:number,
@@ -82,10 +84,18 @@ const acting=`
   // The rider has fallen: hands to the head, then applause when they sit up. See crowd-acting.ts.
   t=since(fall,.22);if(fall.w>0.&&t>0.){
    float after=fall.z-${sitsUp.toFixed(2)}-.12-.45*fract(trait.y*3.3),on=after-.12-.55*c;pose=after<.28&&c<.30+.38*close_(fall,60.)?3.:0.;if(a<.92&&on>.08&&on<4.4+2.*b)pose=beat;
-   rise=step(b,${standsUp.toFixed(2)})*smoothstep(.45,1.3,t)*(1.-smoothstep(2.4+1.7*c,3.6+1.7*c,after));}
+   rise=step(b,${standsUp.toFixed(2)})*smoothstep(.45,1.3,t)*(1.-smoothstep(2.4+1.7*c,3.6+1.7*c,after));
+   // Every other one of them has a picture on their feet with the hands together: far up in the stand that is what one sees.
+   if(front<.01&&mod(trait.x,2.)>.5&&rise>.01){pose=4.;up=rise*(1.+.04*abs(sin(t*(5.+2.*a)))*step(.1,on));rise=0.;}}
   return pose;
  }`
-function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
+// In the rain. Those under a cape or an umbrella keep their seats, and one hand is not enough to clap.
+const actsWet=(what:string)=>acting.replace('c=fract(trait.y*2.93),',`c=fract(trait.y*2.93),dull_=0.,`).replace('pose=0.;up=rise=0.;',`pose=0.;up=rise=0.;if(${what}>.5){b=.9;if(${what}<1.5&&${what}>.9)a=c=.99;}`)
+const wetHead=`attribute vec4 gear;varying vec2 wet_;\n${rainGL}\n`
+const wetVertex=`
+    float worn=gear.x<.9?0.:gear.x<1.5?opening(gear.y):gear.x<3.5?.8*donned(gear.y):gear.x<4.5?.45*donned(gear.y):0.,held=gear.w<0.?0.:opening(gear.w);
+    wet_=vec2(shower.w*(gear.w<0.?1.-gear.z:1.)*(1.-max(worn,held)),max(held,gear.x>.9&&gear.x<1.5?worn:0.));if(gear.x>4.5&&opening(gear.y)>.5)pose_=3.;`
+function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true,shower?:{value:T.Vector4}){
  const sheet=sheets.get(kind)!,shape=shapes[kind],seated=kind==='seated',n=list.length
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3))
@@ -98,6 +108,7 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
   tone.setHex(p.cloth);cloth.set([tone.r*v,tone.g*v,tone.b*v,(p.near?1:0)+(p.behind?2:0)],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
  })
  for(const [name,data,size] of [['place',place,4],['trait',trait,4],['cloth',cloth,4],['lit',lit,4]] as const)g.setAttribute(name,new T.InstancedBufferAttribute(data,size))
+ if(shower)g.setAttribute('gear',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(p=>[p.gear||(p.under?.6:0),p.wait??0,p.dry?1:0,p.under?p.under.wait!:-1])),4))
  g.instanceCount=n
  box.expandByScalar(2.2);g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(new T.Sphere())
  const m=low?new T.MeshLambertMaterial({color:0xffffff}):new T.MeshStandardMaterial({color:0xffffff,roughness:.86})
@@ -162,8 +173,14 @@ ${crowdLight}
    .replace('#include <normal_fragment_maps>',`
     normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\ncrowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal);')
+  if(!shower)return
+  // Hair and shoulders are dark with water and shine a little. Under an umbrella there is less sky.
+  shader.uniforms.shower=shower
+  shader.vertexShader=wetHead+shader.vertexShader.replace(acting,()=>actsWet('gear.x')).replace('float back_=step(1.5,cloth.w);pose_=act(',()=>'float back_=step(1.5,cloth.w);pose_=act(').replace('rise_*=back_;',()=>'rise_*=back_;'+wetVertex)
+  shader.fragmentShader='varying vec2 wet_;\n'+shader.fragmentShader
+   .replace('#include <normal_fragment_maps>',`{float w_=wet_.x*(.38+.62*clamp(form.y*1.5+.25,0.,1.))*smoothstep(.10,.95,around.z);diffuseColor.rgb*=1.-.50*w_;diffuseColor.rgb*=1.-.34*wet_.y;${low?'':'roughnessFactor=mix(roughnessFactor,.46,.75*w_);'}}\n#include <normal_fragment_maps>`)
  }
- m.customProgramCacheKey=()=>'crowd-'+kind+low
+ m.customProgramCacheKey=()=>'crowd-'+kind+low+(shower?'-rain':'')
  const mesh=new T.Mesh(g,m);mesh.name=seated?'Seated public':kind==='rail'?'Public at the rail':'Standing public';mesh.userData.patrons=n;mesh.frustumCulled=true
  // The arena's fixed shadow falls on them, and theirs on whoever is behind.
  mesh.receiveShadow=true
@@ -236,24 +253,35 @@ export function applaud(course:Course){
  }
 }
 export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boolean,sun?:T.Vector3,strength=.62){
- const list=invite(people,course),live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
- crush(list);const above=openness(sc,list)
+ // Whoever works on the grass is a figure at any distance and has no card.
+ const jobs:Guest[]=[]
+ if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
+ const tools=kit(jobs,course);if(tools)sc.add(tools)
+ const shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
+ // Nobody stands about in front of those who have to see the ring.
+ for(const j of jobs)if(j.job==='groom'||j.job==='vet'){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}
+ if(low)list.push(...jobs.splice(0));const bare=jobs.length>0&&!hasFigure(jobs[0]);if(bare)list.push(...jobs.splice(0))
+ crush(list);const above=openness(sc,list,!!shower)
+ if(shower){list=rainOn(list,shower,above.over);crush(list)
+  for(const p of jobs){p.dry=above.over(p);p.wait=p.phase*.13%1;if(!p.dry){p.gear=4;p.cloth=p.figure==='job0'?0x2b3d5c:p.figure==='job2'?p.cloth:0x23282f;p.dye=p.cloth}}}
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  for(const p of list)p.near=!low&&hasFigure(p)
+ const seen:{stage?:{value:T.DataTexture}}={},wet=shower&&rain(sc,[...list,...jobs],shower,course,low,live,actsWet('hold.w'),neckTable,seen)
  live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
-  const mesh=cards(kind,some,live,low);mesh.userData.above=above;sc.add(mesh)
+  const mesh=cards(kind,some,live,low,true,wet?.shower);mesh.userData.above=above;sc.add(mesh)
   // Where no fixed shadow map covers the ground, lay the picture there.
   if(kind!=='seated'&&!fixed&&sun&&sun.y>.04&&strength>0)sc.add(shadows(some.filter(p=>p.shade>.7),sun,strength,kind))
  }
  const upright=list.filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
- const soul=feel(course),close=figures(sc,list,live,low?0:near.most)
+ const soul=feel(course),close=figures(sc,list,live,low?0:near.most,wet,jobs)
+ if(close)seen.stage=close.stage
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
-  const m=soul.read(s,touchdown);close?.feel(s,m)
+  const m=soul.read(s,touchdown);close?.feel(s,m);wet?.read(s)
   live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],0);live.wide.value=m.gasp.reach
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite)
   for(const k of ['gasp','groan','relief','fall'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)

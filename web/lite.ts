@@ -23,7 +23,8 @@ export async function withLite(gltf:GLTF){
 // material stay the same. In between, the mesh keeps its full list.
 export function thrifty(root:T.Object3D){
  root.traverse(o=>{
-  if(!(o instanceof T.Mesh))return
+  // Whoever has more lists than two chooses among them itself.
+  if(!(o instanceof T.Mesh)||o.userData.ownLists)return
   const g=o.geometry as T.BufferGeometry,{lite,liteBase=0,base=0}=g.userData as {lite?:T.BufferAttribute,liteBase?:number,base?:number},full=g.index
   if(!lite?.isBufferAttribute||!full||lite===full)return
   const count=g.drawRange.count,short=count===base&&base<full.count?liteBase:count

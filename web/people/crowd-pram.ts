@@ -1,7 +1,7 @@
 // A pram beside a couple at the rail. Carrycot, folding hood, chassis and
 // spoked wheels in one draw for all of them.
 import * as T from 'three'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {Guest} from './crowd-parties'
 import {pairFrom} from './crowd-parties'
 

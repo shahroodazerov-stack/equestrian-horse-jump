@@ -90,6 +90,11 @@ export function weatherAt(w:Conditions,seconds:number,out:Weather=weather()):Wea
  out.gust=w.wind[0]*(1+.28*sin(t*.43+p)+.17*sin(t*1.13+1.7*p)+.10*sin(t*2.9+2.3*p))
  return out
 }
+// How much the ground steams: the sun comes back on it after rain.
+export function steamAt(w:Conditions,seconds:number,now:Weather){
+ const k=w.change
+ return k&&k.rain<w.rain&&k.cloud<.75?turnedAt(w,seconds)*max(0,1-now.rain*3)*min(1,now.wet*1.4)*Math.exp(-max(0,seconds-k.to)/90):0
+}
 // How many metres the wind has carried the air since the start: the sum of all gusts so far.
 export function blown(w:Conditions,seconds:number){
  const p=w.seed%6283*.001,t=max(0,seconds),{cos}=Math
