@@ -11,7 +11,7 @@ import {arrive} from '../../app/pages/brief'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
 import {app,motion} from '../../app/state'
-import {cutAt,cuts,type Cut} from '../../director'
+import {cutAt,cuts,plain,type Cut} from '../../director'
 import {restart,strap,strapHtml} from '../../interface/strap'
 import {firstView} from '../../present'
 import {coreOf} from '../../riding-core'
@@ -27,12 +27,14 @@ import {announce,ui} from '../../ui'
 import {hang,wardrobe} from '../../wardrobe'
 import {label,type Course} from '../../../content/courses'
 import type {Found} from './find'
-import {clock,meant,opening} from './stretch'
+import type {Mine} from './last'
+import {Strides,clock,meant,opening} from './stretch'
 import type {Round} from './watch'
 import '../../interface/finish.css'
 
-export type Mine={faults:number,time:number}
-type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,yard:ReturnType<typeof wardrobe>,since:number,held:boolean,start:number}
+// What belongs to the player and is put back at the end.
+type Own={yard:ReturnType<typeof wardrobe>,course:Course,horse:number,run:Run,cam:number}
+type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,strides:Strides}
 let film:Film|undefined
 const eye=new PerspectiveCamera(30,1,.04,1800)
 // How long the board stands when nobody presses anything, in seconds.
@@ -45,16 +47,18 @@ function pairOf(r:Round):{course:Course,yard:unknown}{
  for(const list of [horses,riders])for(let i=0;i<list.length;i++)list[i]??={}
  return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders}}
 }
+// Without `mine` it is the round that you have to beat. With it, yours stands in the book
+// and this one is still to go.
 export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
  const {course,yard}=pairOf(r)
  if(!arrived(course)){arrive(course,()=>show(r,f,done,mine));return}
- // The wardrobe belongs to the player. It is lent for these seconds and never saved.
- const own=wardrobe();page('watch','watched');hang(yard)
+ // The wardrobe is lent for these seconds and never saved.
+ const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard)
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
- const reel=new Stock(make() as never),list=cuts(reel),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
+ const reel=new Stock(make() as never),list=app.cfg.reduced?plain({...rec}):cuts(reel),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
  quality();prepareRide(course,app.horse);app.view.reset();app.view.land.clear();motion.reset()
- film={r,f,run:app.run,list,carry:0,done,yard:own,since:0,held:true,start,...(mine?{mine}:{})}
+ film={r,f,run:app.run,list,carry:0,done,own,held:true,strides:new Strides(course),...(mine?{mine}:{})}
  go(start);draw(r)
  app.lastView=0;app.tickTime=performance.now()
 }
@@ -66,7 +70,7 @@ function go(tick:number){
  motion.previous.set(run.s)
 }
 function heard(e:RideEvent,quiet=false){
- const s=film!.run.s
+ const s=film!.run.s;film!.strides.hear(e)
  if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
  else if(e.type===8)app.view.land.crossed(s,e.index,e.limb,e.plane)
  if(!quiet)app.audio.play(e,app.course,s,app.horse)
@@ -78,12 +82,12 @@ function draw(r:Round){
 }
 // Faults and time as they are at this tick.
 function read(){
- const {r,f,run,mine}=film!,s=run.s,{faults,time,from}=r.job.want,seconds=film!.out?time:clock(f,time,s[0],from),got=film!.out?faults:s[27],limit=r.job.course.limit,g=app.course.g[s[24]]
- strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:tr`Your time`,value:mine.time.toFixed(2)}}:{})})
+ const {r,f,run,mine}=film!,s=run.s,{faults,time,from}=r.job.want,seconds=film!.out?time:clock(f,time,s[0],from),got=(mine?.his??0)+(film!.out?faults:s[27]),limit=r.job.course.limit,g=app.course.g[s[24]]
+ strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:tr`You`,value:(mine.faults||mine.his?mine.faults+' / ':'')+mine.time.toFixed(2)}}:{})})
  app.view.land.board(written(seconds),String(+got.toFixed(1)),boardLine(),film!.out?tr`FINISH`:tr`NEXT   ${g?label(g):tr`FINISH`}`)
 }
 function board(){
- const {r,mine}=film!,{faults,time}=r.job.want,say=meant({faults,time},mine),host=ui.querySelector('.tele')
+ const {r,mine,strides}=film!,{faults,time}=r.job.want,say=!mine&&strides.text||meant({faults:faults+(mine?.his??0),time},mine),host=ui.querySelector('.tele')
  ui.querySelector('#hud')?.remove()
  host?.insertAdjacentHTML('beforeend',`<div class="tvresult"><div class="tvwho">${teamFlag(r.team)}<b>${r.name}</b><span>${r.horse}</span></div><div class="tvsum"><strong class="tvtime">${written(time)}</strong><span class="tvfaults${faults?' some':''}"><b>${faults}</b><small>${faults===1?tr`fault`:tr`faults`}</small></span></div><p>${say}</p></div>`)
  announce(`${r.name}, ${written(time)}, ${say}`)
@@ -93,11 +97,16 @@ function press(){if(!film)return;if(film.mine&&!film.out){finish();return}end()}
 function finish(){
  const {run}=film!;if(film!.out)return
  if(run.s[0]<run.rec.ticks)run.seek(run.rec.ticks)
- film!.out=new RideOut(run,app.course);film!.since=0;film!.cut=undefined;board();app.view.reset()
+ film!.out=new RideOut(run,app.course);film!.cut=undefined;board();app.view.reset()
 }
 export function end(){
  const q=film;if(!q)return
- film=undefined;app.view.lend();app.audio.clear();hang(q.yard);q.done()
+ const {yard,course,horse,run,cam}=q.own
+ film=undefined;app.view.lend();app.audio.clear();hang(yard);Object.assign(app,{course,horse,run,cam})
+ // The page of the result shows your round and the prize-giving your horse. The page
+ // before the start builds what it needs itself.
+ if(q.mine){prepareRide(course,horse);app.view.reset();app.view.land.clear()}
+ q.done()
 }
 function aim(pose:Float32Array){
  const q=film!,s=q.run.s;let shot

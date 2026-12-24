@@ -1,7 +1,7 @@
 // Looks for the rounds that can be watched on a thread of its own, one after the other,
 // while the page before the start is open.
 import {find,type Found} from './find'
-import type {Job} from './watch'
+import type {Job} from './hunt'
 export type Answer={i:number,found?:Found}
 const out=self as unknown as {postMessage:(a:Answer)=>void}
 self.addEventListener('message',(e:MessageEvent<{core:WebAssembly.Module,jobs:Job[]}>)=>{

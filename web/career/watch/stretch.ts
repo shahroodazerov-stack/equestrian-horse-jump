@@ -1,6 +1,8 @@
 // What is shown of a round that is watched: where in the ride the picture begins, what
 // the clock says at a tick, and the line on the board. No page here, the tests read it.
-import {tr} from '../../../content/text'
+import {counted,tr} from '../../../content/text'
+import {label,type Course} from '../../../content/courses'
+import type {RideEvent} from '../../sim'
 import type {Cut} from '../../director'
 import {clockOf,type Found} from './find'
 
@@ -21,8 +23,23 @@ export function clock({ride,stretch}:Found,time:number,tick:number,phase?:number
 // What the round means for you, in numbers. Before your own round it is the time to beat,
 // after it what lies between you.
 export function meant(q:{faults:number,time:number},mine?:{faults:number,time:number}):string{
- const s=q.time.toFixed(2);if(!mine)return q.faults?tr`${q.faults} faults, ${s} to beat`:tr`${s} to beat`
+ const s=q.time.toFixed(2),by=(n:number)=>counted(+Math.abs(n).toFixed(2),'fault');if(!mine)return q.faults?tr`${q.faults} faults, ${s} to beat`:tr`${s} to beat`
  const gap=Math.abs(q.time-mine.time).toFixed(2)
- if(q.faults!==mine.faults)return q.faults>mine.faults?tr`You lead by ${q.faults-mine.faults} faults`:tr`${mine.faults-q.faults} faults ahead of you`
+ if(q.faults!==mine.faults)return q.faults>mine.faults?tr`You lead by ${by(q.faults-mine.faults)}`:tr`${by(q.faults-mine.faults)} ahead of you`
  return q.time===mine.time?tr`The same time as you`:q.time>mine.time?tr`You lead by ${gap} s`:tr`${gap} s ahead of you`
+}
+// The canter strides between two fences, counted as at the gate: from the landing to the
+// next take-off, by the hind foot that begins each stride. What is kept is the last line
+// that somebody could ride again: not inside a combination and no longer than eight.
+export class Strides{
+ private n=0;private from=-1;text=''
+ constructor(private c:Course){}
+ hear(e:Pick<RideEvent,'type'|'index'|'limb'>){
+  if(e.type===1&&!e.limb)this.n++
+  else if(e.type===12){this.n=0;this.from=e.index}
+  else if(e.type===3){
+   const a=this.c.g[this.from],b=this.c.g[e.index]
+   if(a&&b&&a.num!==b.num&&this.n>2&&this.n<9)this.text=tr`${this.n} strides from ${label(a)} to ${label(b)}`
+  }
+ }
 }

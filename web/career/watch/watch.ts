@@ -1,34 +1,35 @@
-// The round of whoever is to be beaten, to be watched before your own. The sheet has its
-// faults and its time, and a ride of the simulation is looked for that has the same (see
-// find.ts), on another thread or in slices of a few milliseconds while the page before
-// the start is open. Nothing here changes the career or is kept in it.
+// The rounds of the others that can be watched. The sheet has the faults and the time of
+// a round, and a ride of the simulation is looked for that has the same (see find.ts),
+// while the page before the start is open. Nothing here changes the career or is kept in it.
 //
 //   prepare(c,there)   on the page before the start. Asked again it goes on where it was,
 //                      in another class or round it begins anew. `there` is called when
-//                      there is something to see
-//   ready(c)           who can be watched and their time, or nothing yet
-//   play(done)         shows it, and then the page may go on
+//                      the round of the leader can be seen
+//   ready(c)           whose round that is and the time, or nothing yet
+//   play(c,done)       shows it, and then the page may go on
 //   splits(…)          their time at each fence, for the gap during your round
+//   rest()             ends the search where it would cost the ride its thread
+//   waiting(c)         after your round: the one still to go who can pass you
+//   seen()             and now that one has been seen, or passed over
 import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
-import type {Mount} from '../../../content/horse'
 import * as K from '../../career'
 import {phaseEnd} from '../../contest'
 import {splitsIn,type Post} from '../../interface/splits'
 import {coreOf} from '../../riding-core'
 import {groundOf} from '../../ride/ground'
-import type {Ground} from '../../vault'
 import {versionFor} from '../riding'
-import {budget,search,type Found,type Look,type Want} from './find'
+import {budget,type Found} from './find'
+import {hunt,type Job} from './hunt'
+import {against,lastOf,type Last,type Mine} from './last'
 import {mountOf} from './pair'
-import type {Answer} from './worker'
 
-export type Job={course:Course,want:Want,mount:Mount,look:Look,seed:string,tries:number,version:number,ground:Ground}
-export type Round={id:number,name:string,team:string,horse:string,job:Job,found?:Found}
-type Work={key:string,rounds:Round[],there:()=>void,stop:()=>void}
+export type Round={id:number,name:string,team:string,horse:string,job:Job,found?:Found,tried?:boolean}
+export type Open={r:Round,found:Found,mine:Mine}
+// `lead` has set the time before you, `last` is still to go after you. `open` is answered
+// once, at the first question after your round, and holds until that one has been seen.
+type Work={key:string,lead?:Round,last?:Round,who?:Last,there:()=>void,stop?:()=>void,open?:Open|false}
 let work:Work|undefined
-// A slice of the page's own thread, in milliseconds.
-const slice=5
 
 // The round of one rider of the class that you are about to ride in.
 export function roundOf(c:K.Career,t:K.Ticket,id:number):Round|undefined{
@@ -37,63 +38,55 @@ export function roundOf(c:K.Career,t:K.Ticket,id:number):Round|undefined{
  const phases=t.cls.kind==='phases',version=versionFor(course.mode)
  return {id,name:q.n,team:q.t,horse:row.h,job:{course,want:{faults:r[0],time:phases?r[3]??r[1]:r[1],status:r[2],...(phases?{from:phaseEnd(t.course)}:{})},mount:mountOf(q.h.find(h=>h[0]===row.h)??q.h[0]),look:undefined,seed:[y.seed,c.season,y.week,t.show.id,l.i,t.stage,id].join('/'),tries:budget,version,ground:groundOf(course)}}
 }
-const leaderOf=(c:K.Career,t:K.Ticket)=>{const y=c.state!,lead=K.chase(y,t.cls,y.visit!.live!,t.stage);return lead&&roundOf(c,t,lead.id)}
 const keyOf=(c:K.Career,t:K.Ticket)=>{const y=c.state!,l=y.visit!.live!;return [y.seed,c.season,y.week,t.show.id,l.i,t.stage,l.horse].join('/')}
 
 // `core` is asked only when somebody has to be looked for.
 export function prepare(c:K.Career,there:()=>void=()=>{},core:(version:number)=>WebAssembly.Module=coreOf):void{
  const t=K.ticket(c);if(!t){drop();return}
- const key=keyOf(c,t);if(work?.key===key){work.there=there;return}
+ const key=keyOf(c,t);if(work?.key===key){work.there=there;look(work,core);return}
  drop()
- const lead=leaderOf(c,t),rounds=lead?[lead]:[];work={key,rounds,there,stop:()=>{}}
- if(rounds.length)work.stop=begin(work,core(versionFor(0)))
+ const y=c.state!,lead=K.chase(y,t.cls,y.visit!.live!,t.stage),who=lastOf(c,t)
+ work={key,there,lead:lead&&roundOf(c,t,lead.id),who,last:who&&roundOf(c,t,who.id)};look(work,core)
 }
-export function drop(){work?.stop();work=undefined}
-const told=(w:Work,i:number,found?:Found)=>{if(work!==w||!found)return;w.rounds[i].found=found;if(!i)w.there()}
-function begin(w:Work,core:WebAssembly.Module):()=>void{
- const jobs=w.rounds.map(r=>r.job);let slow:(()=>void)|undefined
- // Without a second thread the page looks itself, a little at a time.
- const here=()=>{slow??=sliced(w,core)}
- if(typeof Worker==='undefined'){here();return ()=>slow?.()}
- try{
-  const other=new Worker(new URL('./worker.ts',import.meta.url),{type:'module'});let left=jobs.length
-  other.onmessage=(e:MessageEvent<Answer>)=>{told(w,e.data.i,e.data.found);if(!--left)other.terminate()}
-  other.onerror=other.onmessageerror=()=>{other.terminate();here()}
-  other.postMessage({core,jobs});return ()=>{other.terminate();slow?.()}
- }catch{here();return ()=>slow?.()}
+// The leader first: that button is wanted now, the other one only after your round.
+function look(w:Work,core:(version:number)=>WebAssembly.Module){
+ const open=[w.lead,w.last].filter(r=>r&&!r.tried) as Round[];if(w.stop||!open.length)return
+ let left=open.length
+ w.stop=hunt(open.map(r=>r.job),(i,found)=>{
+  const r=open[i];r.tried=true;if(found)r.found=found;if(!--left)w.stop=undefined
+  if(work===w&&found&&r===w.lead)w.there()
+ },core)
 }
-function sliced(w:Work,core:WebAssembly.Module):()=>void{
- let i=0,on=true,s:ReturnType<typeof search>|undefined
- const go=()=>{
-  if(!on)return
-  const end=performance.now()+slice
-  while(performance.now()<end){
-   const j=w.rounds[i]?.job;if(!j)return
-   s??=search(j.course,j.want,j.mount,j.look,j.seed,j.tries,{core,version:j.version,ground:j.ground})
-   const n=s.next();if(n.done){told(w,i++,n.value);s=undefined}
-  }
-  setTimeout(go,12)
- }
- setTimeout(go,0);return ()=>{on=false}
-}
+// Without a second thread, or with few of them, the search would be felt in the ride.
+export function rest(threads=typeof Worker==='undefined'?1:navigator.hardwareConcurrency||2){if(threads<4&&work?.stop){work.stop();work.stop=undefined}}
+export const busy=()=>!!work?.stop
+export function drop(){work?.stop?.();work=undefined}
 
 // Family name in capitals and time, as a scoreboard has them.
 export const short=(name:string)=>name.split(' ').slice(1).join(' ').toUpperCase()||name.toUpperCase()
 const current=(c:K.Career)=>{const t=K.ticket(c);return t&&work?.key===keyOf(c,t)?work:undefined}
 export function ready(c:K.Career):{name:string,time:number,text:string}|undefined{
- const r=current(c)?.rounds[0];if(!r?.found)return
+ const r=current(c)?.lead;if(!r?.found)return
  const name=short(r.name),time=r.job.want.time;return {name,time,text:tr`Watch ${name}, ${time.toFixed(2)}`}
 }
 // The picture needs the whole game, and the rules above have to run without one.
 export async function play(c:K.Career,done:()=>void){
- const r=current(c)?.rounds[0];if(!r?.found){done();return}
+ const r=current(c)?.lead;if(!r?.found){done();return}
  const {show}=await import('./play');show(r,r.found,done)
 }
+export function waiting(c:K.Career):Open|undefined{
+ const w=work,r=w?.last;if(!w?.who||!r)return
+ if(w.open===undefined){
+  const mine=against(c,w.who);if(mine===undefined)return
+  w.open=!!mine&&!!r.found&&{r,found:r.found,mine}
+ }
+ return w.open||undefined
+}
+export function seen(){if(work)work.open=false}
 // The seconds at every fence of the ride that was found, so that they end on the time of
 // the sheet. Only for the round that was asked for: the same course and the same time.
 export function splits(course:Course,leader:{name:string,time:number}):Post[]|undefined{
- const r=work?.rounds.find(r=>r.found&&r.name===leader.name&&r.job.want.time===leader.time&&r.job.course.id===course.id)
- if(!r||r.job.want.from!==undefined)return
- const {ride,stretch}=r.found!,all=splitsIn(ride),cents=(t:number)=>Math.round(t*100)/100;let before=0
+ const r=work?.lead;if(!r?.found||r.name!==leader.name||r.job.want.time!==leader.time||r.job.course.id!==course.id||r.job.want.from!==undefined)return
+ const {ride,stretch}=r.found,all=splitsIn(ride),cents=(t:number)=>Math.round(t*100)/100;let before=0
  return all.map((p,i)=>{const at=i===all.length-1?leader.time:cents(p.at*stretch),section=at-before;before=at;return {...p,at,section}})
 }

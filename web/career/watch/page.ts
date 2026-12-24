@@ -5,7 +5,8 @@ import {on} from '../../app/actions'
 import {screenOf} from '../../app/screens'
 import {app} from '../../app/state'
 import type {Career} from '../../career'
-import {play,prepare,ready} from './watch'
+import {onRide} from '../../app/ride/listen'
+import {play,prepare,ready,rest,seen,waiting} from './watch'
 
 function button(){
  const q=app.screen==='brief'&&ready(app.disk.career!),bar=ui.querySelector('[data-act=c-ride]')?.parentElement
@@ -16,3 +17,12 @@ function button(){
 // Called when that page has been drawn, each time.
 export function offer(c:Career){prepare(c,button);button()}
 on('watch-lead',()=>void play(app.disk.career!,()=>screenOf('brief')!.open!()))
+onRide({begin:()=>rest()})
+// Whoever is still to go and can pass you. As long as that is so nobody names a place.
+export const held=()=>!!app.disk.career&&!!waiting(app.disk.career)
+// Called before the page of the result opens. True while the last fences are shown, and
+// `done` opens the page after them. Once for each round.
+export function lastToGo(done:()=>void):boolean{
+ const q=app.disk.career&&waiting(app.disk.career);if(!q)return false
+ seen();void import('./play').then(({show})=>show(q.r,q.found,done,q.mine),done);return true
+}
