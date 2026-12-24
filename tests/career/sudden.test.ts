@@ -4,40 +4,39 @@
 import {strict as ok} from 'node:assert'
 import {places,calendar} from '../../content/season-plan'
 import {odds,words,type Odd} from '../../content/season-sudden'
-import {drills,homeRide,homeRideOf} from '../../content/home-rides'
-import {goal,gives,why} from '../../content/season-training'
-import {variant} from '../../content/classes'
-import {once} from '../../content/jumpoff'
+import {counted,homeCourse,homeRide,needs,tries} from '../../content/exercises'
+import {goal,gives,why,type Cause} from '../../content/season-training'
 import {Happens as H} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 import {classes} from '../../web/contest'
 import * as K from '../../web/career'
 import * as U from '../../web/career/sudden'
-import {counted,drilled,gift,needs,session,trained} from '../../web/career/training'
+import {drilled,drills,gift,session,trained} from '../../web/career/training'
 import {today} from '../../web/career/showday'
 import {desk,join} from '../../web/career/desk'
 import {blank,type Fact,type Round} from '../../web/career/facts'
 import {pull} from '../../tools/career/pull'
+import {atHome} from '../../tools/career/play'
 import {checked,fresh} from '../../web/vault'
 
 const langs=['en','de'] as const,plain=(t:string,most=14)=>{ok.ok(t.length>2&&!/undefined|NaN|!|\?|—|–|…|\{/.test(t),t);ok.ok(t.split(/\s+/).length<=most,t)}
 // --- Words --------------------------------------------------------------------------------
 const bits={name:'PRATES',horse:'Rowan Ledger',own:'Paperboat',sum:500,city:'Basel',stars:3,weeks:1,of:22,day:'Saturday',extra:90,foe:'LIND'}
 for(const l of langs)for(const k of odds){const w=words(k,bits,l);plain(w.text,12);ok.ok(w.choices.length>1&&w.choices.length===w.after.length);for(const q of w.choices){plain(q.say,6);if(q.note)plain(q.note,7)}for(const t of w.after)plain(t,12)}
-// --- The ring at home -----------------------------------------------------------------------
-for(const k of drills)for(const tall of [100,130,150]){
- const c=homeRide(k,tall);ok.equal(homeRideOf(c.id),c);ok.equal(variant(c.id,[]),c,'A stored ride finds its ring again');ok.ok(c.len>200&&c.len<280);ok.ok(c.route.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<56));ok.ok(once(c.route,c.g),k+' passes each fence once');ok.ok(c.g.filter(g=>g.k).every(g=>g.k===2||g.h*100<=tall&&g.h*100>=tall-6))
- // A ride in which everything goes well reaches it, one in which nothing does not.
- const fences=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k),good=[{type:H.Start,index:0,tick:100},...fences.flatMap(({i},n)=>[{type:H.TakeOff,index:i,tick:300+n*400},{type:H.Cleared,index:i,tick:340+n*400},{type:H.Jumped,index:i,tick:400+n*400,jump:{call:'right' as const,off:.1}}])]
- ok.ok(counted(k,c,good)>=needs[k],k);ok.ok(counted(k,c,good.flatMap(e=>e.type===H.Cleared?[{type:H.Refusal,index:e.index,tick:e.tick-9},e,{type:H.Rail,index:e.index,tick:e.tick+1}]:e.type===H.Jumped?[]:[{...e,tick:e.tick*3}]))<needs[k],k+' is not a present')
- for(const l of langs){plain(why(k,{n:2,city:'Rome',time:.42},l),12);plain(goal(k,needs[k],34.5,l),12);plain(gives(k,'Paperboat',l),13)}
+// --- The ride at home ----------------------------------------------------------------------
+// What counts as right is Riding's and is tried in tests/training/exercises.test.ts.
+for(const k of drills){
+ const c=homeRide(k,130);ok.equal(homeCourse(c.id)?.g.length,c.g.length,'A stored ride finds its ring again');ok.ok(k in gift&&needs[k]>2&&needs[k]<=tries)
+ ok.equal(counted(k,c,atHome(c,()=>true) as never),tries,k);ok.equal(counted(k,c,atHome(c,()=>false) as never),0,k+' is not a present')
+ for(const l of langs){plain(goal(c.name,needs[k],tries,l),12);plain(gives(k,'Paperboat',l),13)}
  ok.deepEqual(drilled(neutral,{k,at:5}),neutral,'Not reached is a ride and nothing else');ok.ok(Object.values(gift[k]).every(n=>n!>0))
 }
+for(const l of langs)for(const k of ['oxer','double','upright','home','water','stop','out','slow'] as Cause[])plain(why(k,{n:2,city:'Rome',time:.42},l),12)
 const found=(seed=5)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed}),m=blank();join(c,m);return {c,m,y:c.state!,d:desk(c,m)}}
 {const {c,m,y,d}=found(),h=y.horses[0],now=K.now(c);ok.equal(session(c,m,1),undefined,'No show, no reason')
  const f:Round={k:'round',at:now-1,place:'rome',level:0,cls:'clock',tall:120,stage:0,h:1,fresh:90,end:1,faults:8,time:60,limit:70,rails:[{n:3,kind:'oxer'},{n:7,kind:'oxer'}]};m.facts.push({...f,rails:undefined});ok.equal(session(c,m,1),undefined,'A clear round is no reason either');m.facts.push(f)
- const s=d.session(1)!;ok.equal(s.why,'2 rails at oxers in Rome');ok.ok(s.id.startsWith('oxer'));ok.equal(s.need,3);ok.equal(d.session(9),undefined)
- const was=h.fresh=80,events=s.course.g.flatMap((g,index)=>g.k?[{type:H.Cleared,index,tick:index*300}]:[]) as never[],out=d.trained(1,s.id,events)!;ok.ok(out.done&&out.gives);ok.ok(h.fresh<was&&h.fresh>was-7);ok.deepEqual(out.facts.map(f=>f.k),['drill']);ok.equal(d.session(1),undefined,'Once');ok.equal(trained(c,m,1,s.id,events),undefined)
+ const s=d.session(1)!;ok.equal(s.why,'2 rails at oxers in Rome');ok.ok(s.id.startsWith('oxer'));ok.equal(s.need,4);ok.equal(d.session(9),undefined)
+ const was=h.fresh=80,events=atHome(s.course,()=>true),out=d.trained(1,s.id,events)!;ok.ok(out.done&&out.gives);ok.ok(h.fresh<was&&h.fresh>was-7);ok.deepEqual(out.facts.map(f=>f.k),['drill']);ok.equal(d.session(1),undefined,'Once');ok.equal(trained(c,m,1,s.id,events),undefined)
  // It goes into the next show and is gone after it.
  const at=calendar(1).find(s=>s.week===y.week+1&&!s.level&&!places[s.place].land);K.endWeek(c);if(at&&at.week===y.week){const before=K.bodyOf(y,h).power;ok.equal(K.arrive(c,at.id,[1]),'');while(!K.eligible(y,classes(at)[y.visit!.next]).length)K.skip(c);ok.equal(K.enter(c,1),'');ok.equal(today(c)!.mount.power,Math.min(100,before+gift.oxer.power!));ok.deepEqual(checked(JSON.parse(JSON.stringify({...fresh(),career:c}))).career.state!.horses[0].drill,h.drill);delete y.visit!.live;K.endWeek(c);ok.equal(h.drill?.ok,undefined);ok.ok(h.drill)}else ok.fail('a show for it')}
 // --- Every one of them, and what it does ---------------------------------------------------------

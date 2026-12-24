@@ -1,0 +1,46 @@
+// The part of menu.mjs that runs in the page. It looks for the fence that a row
+// can be photographed at and takes the picture of horse and rider over it.
+import * as T from 'three'
+import {open as reels} from './strip-page'
+// One picture. site: number of the arena, later ones plus 90, landscapes from 200.
+// look: where the lens points, degrees from the top of the plan to the right, so 0 is
+// the far side. The fence is the one that he jumps towards the lens at a quarter turn,
+// unless fence says which. off: seconds before (-) or after the middle of the jump.
+// at: where he stands, a share of the width. back, up: the lens in metres from him.
+// fov: height of the picture in degrees. foot: share of the picture under the ground at the fence.
+export type Row={name:string,site:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number}
+export async function open(canvas:HTMLCanvasElement){
+ await reels(canvas)
+ const w=window as any,deg=Math.PI/180
+ const turn=(a:number)=>Math.abs(((a%360)+540)%360-180)
+ const take=async(row:Row,frames:number)=>{
+  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012}=row
+  // Begin anywhere to have the place and the ride.
+  const o={site,cam:0,from:240,every:2,lead:1,mount,evening,night,rider,weather}
+  await w.reel(o)
+  const run=w.going().run,s=run.s as Float32Array,gates=run.course.g as {k:number,p:number[],d:number[],alt?:number}[]
+  const to=[Math.sin(look*deg),-Math.cos(look*deg)]
+  let best=row.fence??-1,near=1e9
+  // He comes towards the lens, 35 degrees from straight on.
+  if(best<0)gates.forEach((g,i)=>{if(!g.k||g.alt||i<1)return;const way=Math.atan2(g.d[0],g.d[1])/deg,miss=Math.abs(turn(way+180-look)-35)+(g.k===3?25:0);if(miss<near){near=miss;best=i}})
+  const g=gates[best]
+  // The tick at which he is nearest to the middle of the fence.
+  let tick=0,close=1e9
+  for(run.seek(0);s[0]<run.rec.ticks-20;run.seek(s[0]+4)){const d=(g.p[0]-s[1])**2+(g.p[1]-s[2])**2;if(d<close){close=d;tick=s[0]}else if(close<9&&d>close+60)break}
+  const from=Math.max(40,Math.round(tick+off*120)-2*(frames-1))
+  await w.reel({...o,from,lead:3})
+  const lens=new T.PerspectiveCamera(fov,innerWidth/innerHeight,.05,1800),view=w.view
+  run.seek(Math.round(tick+off*120));const x=s[1],z=-s[2],floor=s[33];await w.reel({...o,from,lead:3})
+  lens.position.set(x-to[0]*back,floor+up,z-to[1]*back)
+  // The lens stays level and is shifted, so that posts and towers stand upright.
+  lens.lookAt(lens.position.x+to[0],lens.position.y,lens.position.z+to[1])
+  const high=2*Math.tan(fov/2*deg),base=.5+up/back/high   // where the ground at the fence lies, from the top
+  lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(at-.5),-innerHeight*((1-foot)-base),innerWidth,innerHeight)
+  lens.updateProjectionMatrix()
+  view.lend(lens,{focus:back,aperture:pupil,travel:undefined})
+  const {out}=await w.more(frames,'image/png');view.lend()
+  return {png:out.at(-1),fence:best,miss:Math.round(near),tick}
+ }
+ // The rows are asked for from outside. The film page knows the ride.
+ Object.assign(w,{take})
+}

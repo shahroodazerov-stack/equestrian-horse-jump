@@ -14,7 +14,7 @@ import {lines,turnover,type Line,type WayKind} from '../content/season-ledger'
 import {checkedRecord,checkedSlot,mountOf,recordOf,type HorseRecord,type Mount,type Slot} from '../content/horse'
 import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,stableOf,type Class,type Row,type Standing,type Team} from './contest'
 import {checkedMemory,checkedPlan} from './career/saved'
-import {forecast} from './light/conditions'
+import {forecast,underGlass} from './light/conditions'
 import {cast,type Memory,type Who} from './career/facts'
 import type {Plan} from './career/plan'
 import {checkedFlaw,checkedOffer,checkedTalks,dealt,flawed,mask,offers,shown,type Flawed,type Offered,type Talks} from './career/market'
@@ -398,7 +398,7 @@ export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
  const gate=admission(c,s);if(!gate.open)return gate.why
  const own=y.horses.filter(h=>horses.includes(h.id)),go=own.filter(h=>!absent(y,h,now(c)));if(!go.length)return own.length?closed.horse(own[0].name,back(own[0].hurt?.until??now(c)+1)):tr`Choose at least one horse.`
  for(const h of go){const no=yard.barred?.(y,h,c.season);if(no)return no}
- const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<limitOf(c))return tr`Your account cannot cover the journey.`
+ const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<limitOf(c))return tr`There is not enough money to get there.`
  c.cash-=t.cost;tally(y,'travel',-t.road);tally(y,'stable',-t.stable)
  for(const h of go)h.fresh=clamp(h.fresh-t.tired,0,100)
  const team=called(c,s),line=lineOf(c,s)
@@ -465,7 +465,7 @@ export function rideOf(c:Career,t:Ticket):Course{
  const y=c.state!,at=places[t.show.place],entry={mount:t.horse.look,rider:y.rider,name:y.name,team:y.team,horse:t.horse.name}
  // The strap and the results page name the class, not the track.
  const round=stageName(t.cls,t.stage),name=[at.city,t.cls.name+(round?', '+round.toLowerCase():'')].join(' · ')
- const course=at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix'),conditions=skyOf(c,t.show,course)
+ const course=at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix'),conditions=skyOf(c,t.show,course)??(at.site===5?underGlass(t.cls.day):undefined)
  return {...course,...(conditions?{conditions}:{}),entry,name}
 }
 // The weather of a show: one draw for all its classes, from the climate of the

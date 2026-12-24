@@ -3,7 +3,8 @@
 import type {Course,Gate} from '../../content/courses'
 import {identities,identity} from './identity'
 
-export type Design={site:number,v:number,name:string,rails:number,room:number}
+// `num` tells a place that has more than three wings which one this fence wears.
+export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number}
 // Every ring has three designs of one family: the signature for the first
 // fence, a framed panel, and a low wall that carries the flowers of the place.
 // All parts of a combination wear the same one, so that it reads as one question.
@@ -14,7 +15,7 @@ export function design(c:Course,g:Gate):Design|undefined{
  const site=c.circuit?.site??0
  if(!site&&g!==c.g.find(a=>a.k===1))return
  const v=!site||g.num===1||g.num%5===0?0:1+g.num%2,room=space(g.h,g.l,v)
- return {site,v,name:identity(site).fence+(v?'-'+v:''),...room}
+ return {site,v,name:identity(site).fence+(v?'-'+v:''),...room,num:g.num}
 }
 // The same from its name, for callers that only know the style of a wing.
 const named=new Map(identities.map((d,i)=>[d.fence,i]))

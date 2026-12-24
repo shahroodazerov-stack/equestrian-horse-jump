@@ -3,6 +3,7 @@
 // taken again whenever the box, the row across the way, the light of the hours
 // or `first` in web/yard/pages/play.ts has changed. Needs the server.
 //   flock /tmp/render.lock node tools/shoot/yard-still.mjs OUT-DIR [wide|tall]
+// The barn of the first page lies over the canvas and is taken away first.
 // Writes PNG. tools/assets/yard/stills.py turns them into public/stable/still-*.webp.
 import {chromium} from 'playwright'
 const [out,only]=process.argv.slice(2),base=process.env.BASE||'http://127.0.0.1:5183/',k=Number(process.env.K||1)

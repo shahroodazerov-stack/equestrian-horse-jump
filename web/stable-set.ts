@@ -7,7 +7,8 @@ import {broadcast,subject,type Shot} from './broadcast'
 import {pair} from './pair'
 import {thrifty,economy} from './lite'
 import {clip,separate,withDetail} from './mesh'
-import {windowShade,shareSun,paneFrom} from './sun-shadow'
+import {windowShade,shareSun,paneRadius} from './sun-shadow'
+import {moods} from './light/moods'
 import {shareDiffuse,diffuseProbe} from './photo-sky'
 import type {Look} from './wardrobe'
 import {buildOf} from './horse/build'
@@ -99,7 +100,14 @@ function shell(material:T.Material,floor:T.Material){
 // all sides, the sun, then how far the sun has gone round in degrees and how high
 // it stands, and how bright the lamp is.
 type Three=[number,number,number]
-export type Daylight={tone:Three,pane:Three,around:Three,sun:Three,from:[turned:number,high:number],lamp:number}
+// `aisle` is the same light at the door of a box: it comes down the aisle and is
+// aimed at the head over the door. Its bearing and height in degrees, and how much
+// of it is sun that falls in patches (web/sun-shadow.ts). `film` puts a camera there
+// that opens the shade, as at a show, and makes the sun two and a half times as
+// strong beside what comes from all sides.
+export type Daylight={tone:Three,pane:Three,around:Three,sun:Three,from:[turned:number,high:number],lamp:number,aisle?:Three,film?:boolean}
+// Where a head over the door is, in the world.
+const overDoor=[-.28,1.45,-1.25] as const
 export type Set=Awaited<ReturnType<typeof stableSet>>
 export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?:T.Object3D},still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
  const {low,rich,software}=quality
@@ -129,7 +137,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  const toWindow=212*rad;sun.position.set(cos(toWindow)*9,5.6,sin(toWindow)*9);sun.target.position.set(0,1,0)
  sun.castShadow=true;sun.shadow.mapSize.setScalar(low?1024:2048);Object.assign(sun.shadow.camera,{left:-2.3,right:2.3,top:2.4,bottom:-2.4,near:3,far:18})
  // The window is about two metres wide and nine away.
- sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;sun.shadow.radius=paneFrom+15*.24/4.6
+ sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;const lamp_=15*.24/4.6;sun.shadow.radius=paneRadius(lamp_)
  // The barn steps back a little so that the horse stands out.
  const dim='.60'
  // The way out of the barn, off until the yard opens it: how far its wall is,
@@ -190,13 +198,22 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  const barn=shell(walls,floor),mark=new T.PointLight(0,0);world.add(barn,sun,sun.target,mark)
  // The light of another hour. Nothing is built again and no shader changes.
  const noon={sh:probe.sh.coefficients.map(c=>c.clone()),sun:sun.color.clone(),at:sun.position.clone(),env:world.environmentIntensity,ambient:world.userData.ambient as number}
- function shine(k?:Daylight){
-  const {tone,pane,around,sun:beam,from,lamp}=k??{tone:[1,1,1],pane:[1,1,1],around:[1,1,1],sun:[1,1,1],from:[0,1],lamp:0} as Daylight,grey=.2126*around[0]+.7152*around[1]+.0722*around[2]
+ function shine(k?:Daylight,door=false){
+  const {from,lamp,...of}=k??{tone:[1,1,1],pane:[1,1,1],around:[1,1,1],sun:[1,1,1],from:[0,1],lamp:0} as Daylight
+  // Lime wash, old boards and the photograph are warm by themselves, and the sky
+  // that comes in is not. The camera stays neutral.
+  const cool=(v:Three):Three=>k?.film?[v[0]*.97,v[1],v[2]*1.05]:v,tone=cool(of.tone),pane=cool(of.pane),around=cool(of.around),beam=cool(of.sun),grey=.2126*around[0]+.7152*around[1]+.0722*around[2]
   hour.toneAt.value.set(...tone);hour.paneAt.value.set(...pane)
   probe.sh.coefficients.forEach((c,i)=>c.set(noon.sh[i].x*around[0],noon.sh[i].y*around[1],noon.sh[i].z*around[2]))
   world.environmentIntensity=noon.env*grey;world.userData.ambient=noon.ambient*grey
-  sun.color.setRGB(noon.sun.r*beam[0],noon.sun.g*beam[1],noon.sun.b*beam[2]);sun.position.copy(noon.at).applyAxisAngle(new T.Vector3(0,1,0),-from[0]*rad);sun.position.y=noon.at.y*from[1]
-  hour.lampAt.value.w=1.7*lamp;mark.color.setRGB(1,.62,.30);mark.intensity=lamp*13
+  const strong=k?.film?2.5:1;sun.color.setRGB(noon.sun.r*beam[0],noon.sun.g*beam[1],noon.sun.b*beam[2]).multiplyScalar(strong);sun.position.copy(noon.at).applyAxisAngle(new T.Vector3(0,1,0),-from[0]*rad);sun.position.y=noon.at.y*from[1]
+  sun.target.position.set(0,1,0);sun.shadow.radius=paneRadius(lamp_)
+  if(door&&k?.aisle){
+   const [bearing,high,share]=k.aisle;sun.target.position.set(...overDoor);sun.shadow.radius=paneRadius(lamp_,share)
+   sun.position.setFromSphericalCoords(10.6,(90-high)*rad,(90-bearing)*rad).add(sun.target.position)
+  }
+  world.userData.mood=k?.film?moods.barn:undefined
+  hour.lampAt.value.w=1.7*lamp;mark.color.fromArray(k?.film?[.97,.74,.49]:[1,.62,.30]);mark.intensity=lamp*(k?.film?19:13)
  }
  // Where the lamp hangs, in the world.
  const hangLamp=(at:T.Vector3)=>{mark.position.copy(at);hour.lampAt.value.set(at.x,at.y,at.z,hour.lampAt.value.w)}

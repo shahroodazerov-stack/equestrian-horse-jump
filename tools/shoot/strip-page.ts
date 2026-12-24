@@ -52,7 +52,7 @@ export async function open(canvas:HTMLCanvasElement){
   view.reset();view.land.clear();run.seek(Math.max(0,from-before*step));run.restoreFooting(view.land.footing!.stepAt)
   const s=run.s
   const gl=view.r.getContext() as WebGL2RenderingContext,dot=new Uint8Array(4)
-  const frame=()=>view.draw(s,step/120,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)
+  const frame=(dt=step/120)=>view.draw(s,dt,s[0]/120,cam,!!o.calm,o.dist??6.1,o.fov??47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s),run.shoesAt(s),run.rails)
   const track:{t:number,pos:number[],at:number[],fov:number,aspect:number,m:number[],s:number[],ground:number,roll:number}[]=[]
   const look=()=>{const c=view.camera;c.updateMatrixWorld();track.push({t:s[0],pos:c.position.toArray(),at:c.getWorldDirection(new T.Vector3()).toArray(),fov:c.fov,aspect:c.aspect,m:new T.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).toArray(),s:[...s.slice(0,48)],ground:s[33],roll:Math.asin(c.matrixWorld.elements[1])})}
   view.syncInstances(s[0]);frame();await nearSettled()
@@ -62,7 +62,7 @@ export async function open(canvas:HTMLCanvasElement){
    while(s[0]<to&&!run.finished)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression);if(e.type===6||e.type===5)view.jolt(e.type===5?.35:.8)})
    frame();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);look()
   }
-  return {run,s,from,step,every,track,ride:ride_}
+  return {run,s,from,step,every,track,frame,ride:ride_}
  }
  const film=async(o:Reel)=>{
   const {n=12,lead=6,cols=4,wide=480}=o,{s,from,step,every,track,ride}=await begin(o,lead)
@@ -83,12 +83,14 @@ export async function open(canvas:HTMLCanvasElement){
  // A film: begin once, then so many pictures at a time, each as a JPEG.
  let going:Awaited<ReturnType<typeof begin>>|undefined,at=0
  const reel=async(o:Reel)=>{const lead=o.lead??4;going=await begin({...o,every:o.every??4,step:o.every??4},lead);for(at=1-lead;at<0;at++)going.ride(going.from+at*going.step);going.track.length=0;return going.from}
- const more=async(n:number)=>{
+ const more=async(n:number,type='image/jpeg')=>{
   const out:string[]=[],g=going!
-  for(let i=0;i<n;i++,at++){g.ride(g.from+at*g.step);out.push(canvas.toDataURL('image/jpeg',.93).split(',')[1]);await new Promise(requestAnimationFrame)}
+  for(let i=0;i<n;i++,at++){g.ride(g.from+at*g.step);out.push(canvas.toDataURL(type,.93).split(',')[1]);await new Promise(requestAnimationFrame)}
   return {out,track:g.track.splice(0).map(({t,pos,at,fov,roll,s})=>({t,pos,at,fov,roll,s}))}
  }
- Object.assign(window,{film,reel,more,view,T,runs})
+ // The moment that the film stands at, drawn once more. For edges.mjs.
+ const same=(dt:number)=>going!.frame(dt)
+ Object.assign(window,{film,reel,more,same,going:()=>going,view,T,runs})
 }
 // Pixels a second that the ground moves in the middle of the picture, 720 lines high.
 // At the lower edge, beside the horse, and ten strides ahead.

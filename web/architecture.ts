@@ -2,7 +2,9 @@ import {sow} from './flora'
 import {loges,logeLights} from './loges'
 import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
-import {barrelFrame,cupola} from './glass-roof'
+import {palaisGlass,vaultGlass} from './glass-roof'
+import {cross,nave} from './arena/palais-form'
+import {forge,roofIron} from './arena/palais-iron'
 import {lunette,palaisArcade} from './grand-palais'
 import {passage,wayIn} from './passage'
 import {glazing,pane} from './glazing'
@@ -156,11 +158,14 @@ function pavilion(st:T.Group){
 
 function winterGarden(root:T.Group,glass:boolean){
  const panes=group(root)
- if(glass){barrelFrame(root,panes);cupola(root,panes)}
+ if(glass)vaultGlass(panes)
  else hallRoof(root)
+ const high=glass?nave.eave:26
  for(const j of [-1,1]){
-  box(root,glass?stone:ink,j*68,glass?9:13,0,1,glass?18:26,166)
-  box(root,glass?stone:ink,0,glass?9:13,j*83,136,glass?18:26,1)
+  // Beside the great window of the crossing the outer wall stops at the gallery.
+  if(glass){box(root,stone,j*68,5.1,0,1,10.2,2*cross.pier);for(const s of [-1,1]){const l=83-cross.pier;box(root,stone,j*68,high/2,s*(cross.pier+l/2),1,high,l)}}
+  else box(root,ink,j*68,high/2,0,1,high,166)
+  box(root,glass?stone:ink,0,high/2,j*83,136,high,1)
   if(glass)lunette(root,panes,j)
  }
  if(glass){
@@ -169,9 +174,8 @@ function winterGarden(root:T.Group,glass:boolean){
   root.parent!.add(panes)
   panes.name='Vault glazing'
   bake(panes,true)
-  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.37,depthWrite:false})
   for(const child of panes.children)if(child instanceof T.Mesh){
-   child.material=mat;child.castShadow=child.receiveShadow=false
+   child.material=palaisGlass();child.castShadow=child.receiveShadow=false
   }
 
  }
@@ -206,5 +210,8 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  bake(root,true,44)
  root.userData.galleryShell=true
  for(const o of root.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=false
+ // The ribs are drawn elsewhere (web/arena/paris.ts). Here they only throw their
+ // shadow on walls and stands, and stands.ts takes them out once that is done.
+ if(glass){const iron=mesh(root,forge(roofIron(true)),0xffffff);iron.geometry.setAttribute('color',new T.BufferAttribute(new Float32Array(3*iron.geometry.attributes.position.count),3));iron.castShadow=iron.receiveShadow=false;iron.userData.shadeOnly=true}
  return root
 }
