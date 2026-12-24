@@ -20,7 +20,7 @@ const {PI,cos,sin,abs,round}=Math
 export const lane={gap:4.6,first:.35,high:3.05,side:2.45,door:4.14,cone:.94,power:1.9}
 const count=9,from=-6                                             // lamps, and the number of the first of them
 export const lampAt=(k:number)=>V(lane.first+k*lane.gap,lane.high,(((k%2)+2)%2?-.16:.14))
-const tint=[1,.80,.56]
+const tint=[1,.84,.64]
 
 const vertex=`
  varying vec3 at_,n_;varying vec2 uv_;varying vec4 trim_;
@@ -64,7 +64,7 @@ const fragment=`
   #endif
   #ifdef PAINT
    // Lacquer with a lid, scratched where it is put down and loaded.
-   float w=v2_(uv_*vec2(90.,60.)),line=smoothstep(.006,.002,abs(uv_.y-.80));dye=dye_*(.8+.4*w)*(1.-.8*line);rough=.32+.25*w;gloss=.045;
+   float w=f2_(uv_*vec2(13.,7.)),line=smoothstep(.006,.002,abs(uv_.y-.80));dye=dye_*(.8+.4*w)*(1.-.8*line);rough=.32+.25*w;gloss=.045;
   #endif
   #ifdef ROAD
    // Asphalt: grain, repairs in another black, and water that has stayed in the low places.
@@ -73,22 +73,22 @@ const fragment=`
    dye=mix(dye,vec3(.13,.105,.075)*(.6+.8*g3),edge*.55);
    // Straw that somebody carried out.
    float a=floor(v2_(q*2.3)*6.)*.9;vec2 r=mat2(cos(a),sin(a),-sin(a),cos(a))*q;float st=step(.955,h2_(floor(r*vec2(9.,130.))))*smoothstep(.30,.75,f2_(q*1.1+4.)*.75+edge*.5)*(1.-.5*far);dye=mix(dye,vec3(.34,.25,.115),st*.75);
-   dye*=mix(1.,.42,wet);rough=mix(mix(.46,.34,smoothstep(.36,.56,low)),.085,wet*wet*(1.-.6*st));gloss=mix(.035,.028,wet);
+   dye*=mix(1.,.42,wet);rough=mix(mix(.46,.34,smoothstep(.36,.56,low)),.13,wet*wet*(1.-.6*st));gloss=mix(.035,.028,wet);
    vec2 e=vec2(.010,0.);vec2 bump=vec2(v2_((q+e)*96.+7.)-g2,v2_((q+e.yx)*96.+7.)-g2)*(1.-far);n=normalize(vec3(-bump.x*.55*(1.-wet)-.010*sin(q.x*31.+g3*9.)*wet,1.,-bump.y*.55*(1.-wet)-.008*sin(q.y*27.+g3*7.)*wet));
   #endif
   float mask=getShadowMask();vec3 sum=vec3(0.),spec=vec3(0.);
   for(int i=0;i<LAMPS;i++){
    vec3 d=lamps[i]-at_;float r2=dot(d,d);vec3 l=d/sqrt(r2);float e=power_*smoothstep(cone_,1.,l.y)/r2;
    // What the shade lets out to the side is the light that hits the eaves and the wire.
-   e+=power_*.012*smoothstep(-.10,.25,l.y)/r2;float nl=dot(n,l);
+   e+=power_*.034*smoothstep(-.10,.30,l.y)/r2;float nl=dot(n,l);
    if(own_==float(i))e*=mask;
    if(nl>0.){
     sum+=e*nl;vec3 h=normalize(l+v);float nh=dot(n,h),a2=pow(rough,4.),k=nh*nh*(a2-1.)+1.,D=a2/(PI*k*k),F=gloss+(1.-gloss)*pow(1.-max(dot(v,h),0.),5.),nv=max(dot(n,v),.02),kk=rough*rough*.5,G=1./((nl*(1.-kk)+kk)*(nv*(1.-kk)+kk)*4.);
-    spec+=vec3(min(e*nl*D*F*G,60.));
+    float g_=e*nl*D*F*G;spec+=vec3(g_/(1.+g_*6.5));
    }
    #ifdef ROAD
     // The lamp itself stands in the water, drawn out towards you.
-    vec3 r=reflect(-v,n);float hit=dot(r,l);spec+=vec3(power_*.030*wet*(gloss+(1.-gloss)*pow(1.-max(dot(n,v),0.),5.))*smoothstep(.9962,.9999,hit));
+    vec3 r=reflect(-v,n);float hit=dot(normalize(r*vec3(1.,.45,1.)),normalize(l*vec3(1.,.45,1.)));spec+=vec3(power_*.030*wet*(gloss+(1.-gloss)*pow(1.-max(dot(n,v),0.),5.))*smoothstep(.9975,.99995,hit));
    #endif
   }
   #ifdef ROAD
@@ -109,7 +109,7 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
   const m=new T.ShaderMaterial({lights:true,uniforms:{...T.UniformsUtils.merge([T.UniformsLib.lights]),...shared,dye_:{value:V(...dye)},scan_:{value:scanned('boards')},scanN_:{value:scanned('boards-n')}},vertexShader:vertex,fragmentShader:fragment,defines:{LAMPS:count,[kind]:'',...(trim?{TRIM:''}:{})}})
   m.name='lane-'+kind;made.push(m);return m
  }
- const wood=stuff('WOOD',[.92,.86,.80],true),iron=stuff('PAINT',[.020,.020,.021]),plank=stuff('WOOD',[.70,.64,.58]),road=stuff('ROAD',[1,1,1]),navy=stuff('PAINT',[.010,.020,.050]),green=stuff('PAINT',[.008,.034,.022]),pale=stuff('PAINT',[.30,.29,.27])
+ const wood=stuff('WOOD',[.92,.86,.80],true),iron=stuff('PAINT',[.020,.020,.021]),plank=stuff('WOOD',[.70,.64,.58]),road=stuff('ROAD',[1,1,1]),navy=stuff('PAINT',[.011,.017,.032]),green=stuff('PAINT',[.008,.034,.022]),pale=stuff('PAINT',[.17,.165,.155])
  const put=(g:T.BufferGeometry,m:T.Material,x:number,y:number,z:number,turn=0,to:T.Object3D=root)=>{const q=new T.Mesh(g,m);q.position.set(x,y,z);q.rotation.y=turn;q.receiveShadow=true;to.add(q);return q},own=<G extends T.BufferGeometry>(g:G)=>{made.push(g);return g}
  // --- The ground ---
  put(own(new T.PlaneGeometry(46,9,1,1).rotateX(-PI/2)),road,-6,0,0)
@@ -130,6 +130,8 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
   const roof=put(own(boarded(lane.door*13,1.42)),plank,-6,2.66,z-side*.44);roof.rotation.x=side*.20
   put(own(new T.BoxGeometry(lane.door*13,.13,.03)),pale,-6,2.50,z-side*1.13)
  }
+ // At the end of the way stands the next row, across it.
+ put(own(new T.BoxGeometry(.05,1.25,10)),plank,-30,.62,0);put(own(new T.BoxGeometry(.05,.3,10)),plank,-30,2.4,0);for(let z=-4;z<=4;z+=1.33)put(post,plank,-29.95,1.25,z,PI/2)
  // --- What stands in front of the doors at a show ---
  const trunk=own(new T.BoxGeometry(1.02,.60,.54)),rim=own(new T.BoxGeometry(1.05,.035,.57)),bench=thing('bench'),bucket=thing('bucket')
  for(const [x,side,m] of [[-5.6,-1,navy],[-1.55,1,green],[2.55,-1,navy],[-10,1,navy],[6.7,1,green]] as const){put(trunk,m,x,.31,side*(lane.side-.36));put(rim,m,x,.625,side*(lane.side-.36))}
@@ -141,10 +143,10 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
   return q})
  const haze=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint_:shared.tint_},
   vertexShader:'varying vec3 n_,v_;varying float h_;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n_=normalize(normalMatrix*normal);v_=-p.xyz;h_=uv.y;gl_Position=projectionMatrix*p;}',
-  fragmentShader:'varying vec3 n_,v_;varying float h_;uniform vec3 tint_;void main(){float f=abs(dot(normalize(n_),normalize(v_)));gl_FragColor=vec4(tint_*.055*pow(f,2.2)*pow(h_,2.4)*smoothstep(.3,1.6,length(v_)),1.);}'});made.push(haze)
+  fragmentShader:'varying vec3 n_,v_;varying float h_;uniform vec3 tint_;void main(){float f=abs(dot(normalize(n_),normalize(v_)));gl_FragColor=vec4(tint_*.050*pow(f,3.6)*pow(h_,2.8)*smoothstep(.3,1.6,length(v_)),1.);}'});made.push(haze)
  const cone=own(new T.ConeGeometry(2.35,2.6,40,12,true).translate(0,-1.3,0)),veils=lamps.map(p=>{const m=new T.Mesh(cone,haze);m.position.copy(p).setY(p.y+.02);m.renderOrder=4;root.add(m);return m})
  // --- Somebody is awake ---
- const seat={x:(-1+.62)*lane.door,z:lane.side},plane={value:new T.Vector4(0,0,1,seat.z)},beside={value:new T.Vector4(1,0,0,seat.x)};let other:Loose|undefined
+ const seat={x:(-2+.62)*lane.door,z:lane.side},plane={value:new T.Vector4(0,0,1,seat.z)},beside={value:new T.Vector4(1,0,0,seat.x)};let other:Loose|undefined
  const calm=settle(6,9)
  if(o.other&&!o.few){other=set.beside(o.other,{seed:41,lively:.4});indoors(other.root,plane,beside)}
  return {
