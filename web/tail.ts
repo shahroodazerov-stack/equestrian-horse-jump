@@ -5,7 +5,7 @@ import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
-import {gaits} from './horse/gait-trunk'
+import {gaits,type Gaits} from './horse/gait-trunk'
 import {strands} from './horse/tail-strands'
 
 // The tail in three layers that share one set of curves: a dense heart of
@@ -129,11 +129,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
   }
   line[fine].copy(g[n])
  }
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number}=quietly){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number}=quietly,gait:Gaits=gaits(speed)){
   const drive=clip(speed/8),push=.53*drive+.41*k,beat=drive*(1-k)
   // What each gait asks of the tail. All of it has faded where the core jumps
   // from the phase of the trot to that of the canter, and over a fence.
-  const gait=gaits(speed),grounded=1-ease(1.7*k),bound=gait.canter*grounded,moving=clip(speed/1.1)
+  const grounded=1-ease(1.7*k),bound=gait.canter*grounded,moving=clip(speed/1.1)
   const waveAt=(delay:number)=>Math.sin(phase-delay)*(1-seek)+Math.sin(receive-delay)*seek
   const swish=Math.pow(Math.max(0,Math.cos(t*1.26+.43*Math.sin(.91*t))),12)*Math.cos(2.02*t)
   const energy=.72+.23*drive+.08*Math.sin(1.7*t+which)

@@ -15,6 +15,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numba as nb
 from PIL import Image
+from scipy.spatial import cKDTree
 from human import Human, Library, about, axis, normals, skin
 from figure import SIDES, bend, frame
 
@@ -112,7 +113,8 @@ class Person:
         self.parts, self.hide = [], set()
         for w in spec['wear']:
             w = w if isinstance(w, dict) else dict(name=w)
-            if w['name'] in ('robe', 'vest'): self.sewn(shape=w['name'], **{k: q for k, q in w.items() if k != 'name'})
+            if w['name'] == 'scarf': self.scarf(**{k: q for k, q in w.items() if k != 'name'})
+            elif w['name'] in ('robe', 'vest'): self.sewn(shape=w['name'], **{k: q for k, q in w.items() if k != 'name'})
             else: self.wear(**w)
         q = lib.group == 'body'; f, ft = lib.faces[q], lib.ft[q]
         gone = np.zeros(len(h.v), bool); gone[list(self.hide)] = True
@@ -133,8 +135,9 @@ class Person:
             f, uv, v, W = split(f, uv, v, W)
         self.parts.append(dict(v=v, f=f, uv=uv, W=W, tex=tex, mask=mask, solid=solid, alpha=alpha, fold=fold, quilt=quilt))
 
-    def wear(self, name, colour=None, keep=0., region=None, push=0., mask=0., alpha=False, art=None, tex=None, fold=None, quilt=0.):
+    def wear(self, name, colour=None, keep=0., region=None, push=0., mask=0., alpha=False, art=None, tex=None, fold=None, quilt=0., style=None):
         a = self.h.fit(self.closet.folder(name)); f, ft, v = a['f'], a['ft'], a['v']; hidden = a['hidden']
+        if style: a['v'], f, ft = self.barber(style, a, f, ft); v = a['v']
         if region:
             from scipy.sparse import coo_matrix
             from scipy.sparse.csgraph import connected_components
@@ -157,7 +160,50 @@ class Person:
             y = v[np.unique(f), 1]; fold = 0. if alpha or y.max() - y.min() < .25 or 'shoes' in name or 'hair' in self.closet.folder(name) else .006
         self.piece(v, f, a['vt'], ft, a['W'], t, mask, alpha=alpha, fold=fold, quilt=quilt)
 
-    def sewn(self, shape, colour, mask=0., loose=.03, fold=.006, quilt=0., cut=.55):
+    def barber(self, style, wig, f, ft):
+        """Another cut from the same wig: `up` takes the fringe off the forehead, `thin` moves the
+        hairline back at the temples, `bald` leaves a wreath, `bun` winds up a pony tail."""
+        eye = (self.J('l-eye') + self.J('r-eye')) / 2; c = eye + [-.085, .02, 0]; ramp = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1)); v = wig['v'].copy()
+        body = self.h.v[np.unique(self.lib.faces[self.lib.group == 'body'])]; head = body[(body[:, 1] > eye[1] - .10) & (np.linalg.norm(body - c, axis=1) < .17)]
+        if style == 'bun':
+            d = cKDTree(head).query(v)[0]; tail = (d > .026) & (v[:, 0] < c[0] - .05); e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 3]]]); 
+            y = v[tail, 1]; top, low = y.max(), y.min(); t = np.clip((top - v[:, 1]) / (top - low), 0, 1); tie = v[tail & (t < .12)].mean(0); bins = np.linspace(0, 1, 13); mid = np.array([v[tail & (abs(t - b) < .07)].mean(0) if (tail & (abs(t - b) < .07)).any() else tie for b in bins])
+            m = np.stack([np.interp(t, bins, mid[:, k]) for k in range(3)], 1); q = v - m; phi = np.arctan2(q[:, 2], q[:, 0]); th = .35 + (np.pi - .5) * t ** .8; out = unit(tie - c) * [1, .35, 1]; out = unit(out); side = np.array([0, 0, 1.]); up = np.cross(side, out); B = tie * [1, 1, 0] + [0, 0, c[2]] + out * -.012 - [0, .010, 0]
+            R = .030 + .0035 * np.sin(phi * 3 + t * 9); ball = B + (R * np.cos(th))[:, None] * out * -.75 + (R * np.sin(th) * np.cos(phi))[:, None] * up * 1.12 + (R * np.sin(th) * np.sin(phi))[:, None] * side * 1.22; v[tail] = ball[tail]; return v, f, ft
+        tree = cKDTree(head); near = lambda p: head[tree.query(p, k=3)[1]].mean(1); rough = .006 * noise(v * 55, 11) + .004 * noise(v * 160, 12)
+        if style == 'up':
+            face = head[head[:, 0] > c[0]]; ft_ = cKDTree(face[:, 1:]); skin_x = lambda y, z: face[ft_.query(np.stack([y, z], 1), k=5)[1], 0].max(1)
+            line = eye[1] + .066 - .16 * np.maximum(0, abs(v[:, 2] - c[2]) - .030) ** 1.0 + rough; y = v[:, 1]; w = ramp((.070 - abs(v[:, 2] - c[2])) / .018) * ramp((v[:, 0] - c[0] - .040) / .025); low = np.maximum(0, line - y); y2 = y + w * low * .90
+            off = np.clip(v[:, 0] - skin_x(y, v[:, 2]), .003, .022); k = w * ramp(low / .012); v[:, 0] = v[:, 0] * (1 - k) + (skin_x(y2, v[:, 2]) + off * .55) * k; v[:, 1] = y2; return v, f, ft
+        for _ in range(2):                                       # finer, or the edge is a row of shingles
+            def halve(g, *of):
+                e = np.sort(np.concatenate([g[:, [k, (k + 1) % 4]] for k in range(4)]), 1); u, i = np.unique(e, axis=0, return_inverse=True); i = i.reshape(4, -1).T; n_, m_ = len(of[0]), len(of[0]) + len(u); mid = np.arange(len(g)) + m_
+                q = np.concatenate([np.stack([g[:, k], i[:, k] + n_, mid, i[:, k - 1] + n_], 1) for k in range(4)]); return (q, *[np.vstack([x, x[u].mean(1), x[g].mean(1)]) for x in of])
+            f, v, wig['W'] = halve(f, v, wig['W']); ft, wig['vt'] = halve(ft, wig['vt'])
+        rough = .006 * noise(v * 55, 11) + .005 * noise(v * 190, 12); a = np.arctan2(abs(v[:, 2] - c[2]), v[:, 0] - c[0])     # 0 at the nose, pi at the nape
+        if style == 'bald': edge = eye[1] + .034 + .022 * ramp((a - 1.2) / 1.2) + rough - v[:, 1]
+        else:                                                    # the peak stays, the corners go
+            back = .004 + .029 * np.exp(-((abs(v[:, 2] - c[2]) - .046) / .017) ** 2); edge = np.where((v[:, 0] > c[0] + .01) & (v[:, 1] > eye[1] + .035), (c[0] + .094 - back + rough - .55 * np.maximum(0, v[:, 1] - eye[1] - .062)) - v[:, 0], .05)
+        keep = (edge[f] > 0).any(1); p = near(v); flat = .22 + .78 * ramp(edge / (.040 if style == 'bald' else .022)); v = p + (v - p) * (flat if style == 'bald' else np.where(edge < .05, flat, 1.) * .82)[:, None]; return v, f[keep], ft[keep]
+
+    def scarf(self, colour, art=None):
+        """Wound twice round the neck, the upper turn tighter than the lower."""
+        n = self.rest['neck_01']; hd = self.rest['head']; body = self.h.v[np.unique(self.lib.faces[self.lib.group == 'body'])]; ring = body[(body[:, 1] > n[1] - .01) & (body[:, 1] < n[1] + .06) & (np.linalg.norm((body - n)[:, [0, 2]], axis=1) < .12)]; o = np.array([ring[:, 0].mean(), 0, 0]); an = np.arctan2(ring[:, 2] - o[2], ring[:, 0] - o[0]); rd = np.hypot(ring[:, 2] - o[2], ring[:, 0] - o[0])
+        A, T = 28, 9; V, F, uv, FT = [], [], [], []; bones = {b: i for i, b in enumerate(self.lib.bones)}
+        for turn, (lift, wide, fat) in enumerate(((.012, .026, .024), (.044, .013, .020))):
+            o0 = len(V)
+            for i in range(A):
+                p = i / A * 2 * np.pi; d = abs((an - p + np.pi) % (2 * np.pi) - np.pi) < .30; r = np.percentile(rd[d], 70) if d.any() else .06; r = np.clip(r, .045, .085) + wide; slope = -.026 * np.cos(p) * (1.2 if turn == 0 else .8) + .006 * np.sin(p * 2 + turn * 2)
+                for j in range(T):
+                    q = j / T * 2 * np.pi; f_ = fat * (1 + .16 * np.sin(3 * p + 2 * q + turn) + .10 * np.sin(7 * p - q)); R = r + f_ * .82 * np.cos(q); V.append([o[0] + R * np.cos(p), n[1] + lift + slope + f_ * 1.12 * np.sin(q), o[2] + R * np.sin(p)]); uv.append([i / A * 6, j / T])
+            for i in range(A):
+                for j in range(T): a, b, c, d = i * T + j, (i + 1) % A * T + j, (i + 1) % A * T + (j + 1) % T, i * T + (j + 1) % T; F.append([o0 + a, o0 + d, o0 + c, o0 + b])
+        V = np.array(V); W = np.zeros((len(V), len(self.lib.bones))); k = np.clip((V[:, 1] - n[1]) / .09, .1, .8); W[:, bones['neck_01']] = k; W[:, bones['spine_03']] = 1 - k
+        t = np.ones((64, 64, 4), 'f4'); g = np.arange(64); t[..., :3] = hexa(colour) * (.86 + .14 * np.sin(g / 64 * 2 * np.pi * 8))[:, None, None]
+        if art: t[:, (g % 32) < 7, :3] = hexa(art); t[(g % 32) < 9, :, :3] = .5 * t[(g % 32) < 9, :, :3] + .5 * hexa(art)
+        self.piece(V, np.array(F), np.array(uv), np.array(F), W, t.astype('f4'), fold=.0)
+
+    def sewn(self, shape, colour, mask=0., loose=.03, fold=.006, quilt=0., cut=.30):
         """A long robe with sleeves, or a padded vest, cut from the suit and skirt that come with the base figure."""
         lib = self.lib; W = lib.W; v = self.h.v.copy(); own = W.argmax(1); names = np.array(lib.bones); part = names[own]
         pick = lambda g: lib.faces[lib.group == g]
@@ -218,6 +264,13 @@ class Person:
                 n = np.cross(knee - hip, ank - hip); n *= np.sign(n[2])
                 R['thigh_' + s] = frame(knee - hip, n) @ frame(b - a, z).T; R['calf_' + s] = frame(ank - knee, n) @ frame(c - b, z).T
                 toe = rest['ball_' + s] - c; F = axis(y, np.arctan2(toe[2], toe[0]) - k * .22); R['foot_' + s] = R['ball_' + s] = F
+            elif legs == 'kneel':                             # the right knee on the ground, toes tucked, the left foot ahead
+                la, lb = np.linalg.norm(b - a), np.linalg.norm(c - b); hip = a; low = hip[1] - la - .055
+                if k > 0: knee = hip + unit(np.array([-.03, -1, .05])) * la; ank = knee + unit(np.array([-1, .30, -.04])) * lb
+                else: ank = np.array([.40, low + .095, -.15]); knee = bend(hip, ank, la, lb, np.array([.75, .75, -.24]))
+                n = np.cross(knee - hip, ank - hip); n *= np.sign(n[2])
+                R['thigh_' + s] = frame(knee - hip, n) @ frame(b - a, z).T; R['calf_' + s] = frame(ank - knee, n) @ frame(c - b, z).T
+                toe = rest['ball_' + s] - c; F = axis(y, np.arctan2(toe[2], toe[0]) - k * .12); R['foot_' + s] = R['ball_' + s] = (axis(z, -1.12) if k > 0 else np.eye(3)) @ F
             elif legs == 'stand':
                 q = axis(np.array([1., 0, 0]), k * (.075 + j(.03))) @ axis(z, j(.05)); R['thigh_' + s] = q; R['calf_' + s] = axis(np.array([1., 0, 0]), k * .05); toe = rest['ball_' + s] - c; R['foot_' + s] = R['ball_' + s] = axis(y, np.arctan2(toe[2], toe[0]) - k * (.20 + j(.12)))
             sh = at('clavicle_' + s, rest['upperarm_' + s]); a, b, c = rest['upperarm_' + s], rest['lowerarm_' + s], rest['hand_' + s]
@@ -508,102 +561,103 @@ def hat(kind):
     return []
 
 
-DARK, BROWN, FAIR, SAND, GINGER, SILVER, STEEL = 0x17110d, 0x35231a, 0x7a5c3a, 0xa08560, 0x5c3320, 0x9a968f, 0x5e5a56
+DARK, BROWN, FAIR, SAND, GINGER, SILVER, STEEL = 0x17120f, 0x33241c, 0x5c4c3e, 0x82756a, 0x4c3026, 0x96928b, 0x5a5753
+CHESTNUT, MOUSE = 0x3f2a20, 0x4b4038
 # sex, years, descent, build, hair, its colour, top, legs, hat, glasses, at rest, turn of the head, and in what weather
 SEATED = [
-    ('m', 45, 'c', .5, 'short02', BROWN, 'polo', 'beige', 'cap', 'sun', 'lap', .1, 'S'),
+    ('m', 45, 'c', .5, 'short01', BROWN, 'polo', 'beige', 'cap', 'sun', 'lap', .1, 'S'),
     ('f', 38, 'c', .4, 'long01', FAIR, 'tuck', 'blue', '', 'sun', 'lap', -.5, 'S'),
     ('m', 64, 'c', .7, 'short04', SILVER, 'shirt', 'khaki', 'panama', 'sun', 'fold', .1, 'S'),
-    ('f', 57, 'c', .5, 'bob01', SAND, 'peasant', 'white', 'wide', 'sun', 'read', .0, 'S'),
-    ('m', 28, 'a', .4, 'short01', DARK, 'tee', 'dark', '', None, 'knees', .2, 'S'),
-    ('f', 24, 'c', .3, 'long01', BROWN, 'tee', 'dark', '', None, 'knees', .35, 'S'),
+    ('f', 57, 'c', .5, 'toigo_curled_under_bob', SAND, 'peasant', 'white', 'wide', 'sun', 'read', .0, 'S'),
+    ('m', 28, 'a', .4, 'short02/up', DARK, 'tee', 'dark', '', None, 'knees', .2, 'S'),
+    ('f', 24, 'c', .3, 'ponytail01', CHESTNUT, 'tee', 'dark', '', None, 'knees', .35, 'S'),
     ('m', 36, 'b', .5, 'short01', DARK, 'polo', 'navy', '', 'sun', 'lap', -.1, 'S'),
-    ('f', 47, 'a', .4, 'bob01', DARK, 'shirt', 'black', '', 'sun', 'lap', .1, 'SM'),
-    ('f', 11, 'c', .4, 'bob01', BROWN, 'tee', 'blue', '', None, 'knees', .0, 'SK'),
-    ('m', 9, 'c', .4, 'short02', SAND, 'stripe', 'navy', 'cap', None, 'lap', .2, 'SK'),
-    ('f', 68, 'c', .6, 'short03', SILVER, 'knit', 'beige', '', 'clear', 'lap', .0, 'SM'),
-    ('m', 52, 'c', .6, 'short03', STEEL, 'check', 'beige', '', None, ('lap', 'cup'), .15, 'SM'),
-    ('f', 34, 'c', .4, 'ponytail01', BROWN, 'gilet', 'dark', '', None, 'fold', .1, 'M'),
-    ('m', 41, 'c', .5, 'short02', FAIR, 'gilet', 'khaki', '', None, 'lap', -.15, 'M'),
-    ('m', 58, 'c', .6, 'short04', STEEL, 'suit', 'none', '', 'clear', 'lap', .1, 'SMF'),
-    ('f', 43, 'c', .4, 'bob01', BROWN, 'suit', 'none', '', None, 'read', .0, 'SMF'),
-    ('f', 29, 'b', .4, 'braid01', DARK, 'hoodie', 'black', '', None, ('cup', 'lap'), .45, 'M'),
-    ('m', 23, 'c', .4, 'short02', BROWN, 'jumper', 'dark', '', None, 'knees', .0, 'M'),
+    ('f', 47, 'a', .4, 'toigo_curled_under_bob', DARK, 'shirt', 'black', '', 'sun', 'lap', .1, 'SM'),
+    ('f', 11, 'c', .4, 'braid01/up', BROWN, 'tee', 'blue', '', None, 'knees', .0, 'SK'),
+    ('m', 9, 'c', .4, 'short01', SAND, 'stripe', 'navy', 'cap', None, 'lap', .2, 'SK'),
+    ('f', 68, 'c', .6, 'short03/up', SILVER, 'knit', 'beige', '', 'clear', 'lap', .0, 'SM'),
+    ('m', 52, 'c', .6, 'short04/thin', STEEL, 'check', 'beige', '', None, ('lap', 'cup'), .15, 'SM'),
+    ('f', 34, 'c', .4, 'ponytail01/bun', BROWN, 'gilet', 'dark', '', None, 'fold', .1, 'M'),
+    ('m', 41, 'c', .5, 'culturalibre_hair_05', MOUSE, 'gilet', 'khaki', '', None, 'lap', -.15, 'M'),
+    ('m', 58, 'c', .6, 'short04/bald', STEEL, 'suit', 'none', '', 'clear', 'lap', .1, 'SMF'),
+    ('f', 43, 'c', .4, 'bob02/up', CHESTNUT, 'suit', 'none', '', None, 'read', .0, 'SMF'),
+    ('f', 29, 'b', .4, 'ponytail01/bun', DARK, 'hoodie', 'black', '', None, ('cup', 'lap'), .45, 'M'),
+    ('m', 23, 'c', .4, 'short02/up', BROWN, 'jumper', 'dark', '', None, 'knees', .0, 'M'),
     ('m', 67, 'c', .6, 'short04', SILVER, 'field', 'grey', 'flat', None, 'fold', .1, 'M'),
-    ('f', 61, 'c', .6, 'bob01', SILVER, 'jumper', 'navy', '', 'clear', 'lap', -.45, 'M'),
-    ('m', 46, 'c', .5, 'short03', BROWN, 'field', 'dark', '', None, 'lap', .1, 'MW'),
+    ('f', 61, 'c', .6, 'bob02/up', SILVER, 'field+wine', 'navy', '', 'clear', 'lap', -.45, 'M'),
+    ('m', 46, 'c', .5, 'short01/thin', BROWN, 'field+grey', 'dark', '', None, 'lap', .1, 'MW'),
     ('f', 33, 'a', .4, 'long01', DARK, 'parka', 'black', 'knitw', None, 'fold', .2, 'W'),
     ('m', 42, 'c', .6, 'short01', DARK, 'thobe', 'none', 'ghutra', 'sun', 'lap', .1, 'G'),
-    ('f', 51, 'c', .5, 'bob01', FAIR, 'coat', 'black', '', None, 'lap', .3, 'W'),
+    ('f', 51, 'c', .5, 'elvs_short_daisy_hair', FAIR, 'coat+oat', 'black', '', None, 'lap', .3, 'W'),
     ('f', 34, 'c', .5, 'short01', DARK, 'abaya', 'none', 'shayla', None, 'fold', -.2, 'G'),
-    ('f', 27, 'c', .4, 'ponytail01', BROWN, 'parka', 'dark', '', None, 'phone', .0, 'MW'),
+    ('f', 27, 'c', .4, 'ponytail01', MOUSE, 'parka+check', 'dark', '', None, 'phone', .0, 'MW'),
     ('f', 12, 'c', .4, 'long01', BROWN, 'parka', 'dark', 'knit', None, 'lap', .1, 'WK'),
-    ('m', 39, 'a', .5, 'short02', DARK, 'shirt', 'black', '', 'clear', 'fold', -.4, 'SM'),
+    ('m', 39, 'a', .5, 'short01/up', DARK, 'shirt', 'black', '', 'clear', 'fold', -.4, 'SM'),
 ]
 FANS = [(0, 'capw', 'polo'), (5, '', 'stripe'), (17, 'cap', 'hoodie')]
 YOUNG = dict(m=['young_caucasian_male', 'young_caucasian_male2', 'toigo_light_skin_male_bronze', 'toigo_light_skin_male_freckles'], f=['young_caucasian_female', 'young_caucasian_female2', 'toigo_light_skin_female_bronze', 'toigo_light_skin_female_freckles'])
 
 
 STANDING = [
-    ('m', 47, 'c', .5, 'short03', BROWN, 'polo', 'beige', 'cap', 'sun', 'fold', .1, 'S'),
-    ('f', 35, 'c', .4, 'long01', FAIR, 'tee', 'blue', '', 'sun', ('hip', 'hang'), -.3, 'S'),
-    ('m', 56, 'c', .6, 'short04', STEEL, 'suit', 'none', '', 'clear', 'behind', .1, 'SMF'),
-    ('f', 44, 'c', .4, 'bob01', BROWN, 'shirt', 'white', '', 'sun', ('hang', 'cup'), .4, 'SM'),
-    ('m', 38, 'c', .5, 'short02', DARK, 'gilet', 'khaki', 'capg', None, 'pocket', -.1, 'M'),
-    ('m', 26, 'c', .4, 'short02', SAND, 'tee', 'dark', '', None, 'phone', .0, 'S'),
-    ('f', 52, 'c', .5, 'bob01', FAIR, 'gilet', 'dark', '', None, 'fold', .2, 'M'),
-    ('f', 22, 'c', .3, 'ponytail01', BROWN, 'tuck', 'breeches', '', None, ('hang', 'hip'), .1, 'S'),
+    ('m', 47, 'c', .5, 'short01', BROWN, 'polo', 'beige', 'cap', 'sun', 'fold', .1, 'S'),
+    ('f', 35, 'c', .4, 'ponytail01', FAIR, 'tee', 'blue', '', 'sun', ('hip', 'hang'), -.3, 'S'),
+    ('m', 56, 'c', .6, 'short04/thin', STEEL, 'suit', 'none', '', 'clear', 'behind', .1, 'SMF'),
+    ('f', 44, 'c', .4, 'toigo_curled_under_bob', BROWN, 'shirt', 'white', '', 'sun', ('hang', 'cup'), .4, 'SM'),
+    ('m', 38, 'c', .5, 'short01', DARK, 'gilet', 'khaki', 'capg', None, 'pocket', -.1, 'M'),
+    ('m', 26, 'c', .4, 'culturalibre_hair_05', MOUSE, 'tee', 'dark', '', None, 'phone', .0, 'S'),
+    ('f', 52, 'c', .5, 'short03/up', FAIR, 'gilet+navy', 'dark', '', None, 'fold', .2, 'M'),
+    ('f', 22, 'c', .3, 'ponytail01/bun', CHESTNUT, 'tuck', 'breeches', '', None, ('hang', 'hip'), .1, 'S'),
     ('m', 63, 'c', .6, 'short04', SILVER, 'field', 'grey', 'flat', None, 'behind', .0, 'M'),
-    ('f', 30, 'b', .4, 'braid01', DARK, 'hoodie', 'black', '', None, ('pocket', 'hang'), -.2, 'SM'),
-    ('f', 58, 'c', .5, 'bob01', SAND, 'peasant', 'white', 'wide', 'sun', 'read', .0, 'S'),
-    ('f', 32, 'a', .4, 'long01', DARK, 'parka', 'black', '', None, ('pocket', 'cup'), .3, 'MW'),
-    ('m', 44, 'c', .6, 'short03', BROWN, 'check', 'beige', '', None, ('pocket', 'talk'), .7, 'SM'),
+    ('f', 30, 'b', .4, 'braid01/up', DARK, 'hoodie', 'black', '', None, ('pocket', 'hang'), -.2, 'SM'),
+    ('f', 58, 'c', .5, 'bob02/up', SAND, 'peasant', 'white', 'wide', 'sun', 'read', .0, 'S'),
+    ('f', 32, 'a', .4, 'long01', DARK, 'parka+grey', 'black', '', None, ('pocket', 'cup'), .3, 'MW'),
+    ('m', 44, 'c', .6, 'short02/up', BROWN, 'check', 'beige', '', None, ('pocket', 'talk'), .7, 'SM'),
     ('f', 26, 'c', .4, 'ponytail01', SAND, 'jumper', 'navybreeches', '', None, 'fold', .0, 'M'),
     ('m', 40, 'c', .6, 'short01', DARK, 'thobe', 'none', 'ghutra', None, 'behind', .1, 'G'),
     ('f', 36, 'c', .5, 'short01', DARK, 'abaya', 'none', 'shayla', None, 'fold', -.1, 'G'),
     # People who take part: two who wave, three who cheer, the press, stewards, the ring crew, officials.
-    ('m', 29, 'c', .4, 'short02', BROWN, 'polo', 'dark', '', None, ('hang', 'raise'), .1, 'M'),
-    ('f', 27, 'c', .4, 'long01', BROWN, 'tee', 'blue', '', None, ('hang', 'raise'), .0, 'M'),
-    ('m', 33, 'c', .5, 'short02', DARK, 'tee', 'beige', 'cap', None, 'raise', .0, 'M'),
+    ('m', 29, 'c', .4, 'short01/up', BROWN, 'polo', 'dark', '', None, ('hang', 'raise'), .1, 'M'),
+    ('f', 27, 'c', .4, 'elvs_short_daisy_hair', CHESTNUT, 'tee', 'blue', '', None, ('hang', 'raise'), .0, 'M'),
+    ('m', 33, 'c', .5, 'short01', DARK, 'tee', 'beige', 'cap', None, 'raise', .0, 'M'),
     ('f', 25, 'c', .4, 'ponytail01', FAIR, 'tuck', 'dark', '', None, 'raise', .1, 'M'),
-    ('m', 41, 'b', .5, 'short01', DARK, 'shirt', 'black', '', None, 'raise', .0, 'M'),
+    ('m', 41, 'b', .5, 'short04/bald', DARK, 'shirt', 'black', '', None, 'raise', .0, 'M'),
     ('f', 37, 'c', .4, 'ponytail01', DARK, ('polo', 0x2a2d33, 0x33475c), 'black', 'cap', None, 'tele', 0, 'J'),
-    ('m', 45, 'c', .6, 'short03', STEEL, ('polo', 0xbdb7a9, 0x33475c), 'khaki', 'capw', None, 'tele', 0, 'J'),
+    ('m', 45, 'c', .6, 'short04', STEEL, ('polo', 0xbdb7a9, 0x33475c), 'khaki', 'capw', None, 'tele', 0, 'J'),
     ('m', 34, 'b', .5, 'short01', DARK, ('polo', 0x34383f, 0x6f6a5c), 'black', 'cap', None, 'tele', 0, 'J'),
     ('m', 50, 'c', .5, 'short04', STEEL, ('polo', 0x22304a, 0), 'beige', 'cap', None, 'behind', 0, 'J'),
     ('f', 31, 'c', .4, 'ponytail01', BROWN, ('polo', 0x22304a, 0), 'beige', 'cap', 'sun', ('hang', 'hip'), 0, 'J'),
-    ('m', 24, 'c', .4, 'short02', SAND, ('polo', 0x22304a, 0), 'beige', 'cap', None, 'fold', 0, 'J'),
+    ('m', 24, 'c', .4, 'short01', SAND, ('polo', 0x22304a, 0), 'beige', 'cap', None, 'fold', 0, 'J'),
     ('f', 20, 'c', .4, 'ponytail01', FAIR, ('polo', 0x7e332a, 0), 'navy', '', None, 'hang', 0, 'J'),
-    ('m', 22, 'c', .5, 'short02', BROWN, ('polo', 0x7e332a, 0), 'navy', '', None, ('pocket', 'hang'), 0, 'J'),
-    ('f', 54, 'c', .5, 'bob01', SAND, 'suit', 'none', 'panama', None, 'read', 0, 'J'),
+    ('m', 22, 'c', .5, 'short01', BROWN, ('polo', 0x7e332a, 0), 'navy', '', None, ('pocket', 'hang'), 0, 'J'),
+    ('f', 54, 'c', .5, 'bob02/up', SAND, 'suit', 'none', 'panama', None, 'read', 0, 'J'),
     ('m', 61, 'c', .6, 'short04', SILVER, 'suit', 'none', 'panama', None, 'behind', 0, 'J'),
     ('m', 57, 'c', .5, 'short04', STEEL, 'suit', 'none', 'bowler', None, 'fold', 0, 'J'),
 ]
 # People of the sport at the rail: boots, breeches, padded vests, a coffee. The
 # last eight pictures show two people each, for the price of one.
 RAIL = [
-    ('f', 24, 'c', .4, 'ponytail01', BROWN, 'gilet', 'breeches', '', None, 'rail', .1, 'M'),
-    ('m', 48, 'c', .5, 'short03', BROWN, 'field', 'dark', 'cap', None, 'rail', -.2, 'M'),
-    ('f', 45, 'c', .5, 'bob01', FAIR, 'gilet', 'dark', '', 'sun', 'rail', .5, 'M'),
+    ('f', 24, 'c', .4, 'ponytail01/bun', BROWN, 'gilet', 'breeches', '', None, 'rail', .1, 'M'),
+    ('m', 48, 'c', .5, 'short01', BROWN, 'field', 'dark', 'cap', None, 'rail', -.2, 'M'),
+    ('f', 45, 'c', .5, 'toigo_curled_under_bob', FAIR, 'gilet', 'dark', '', 'sun', 'rail', .5, 'M'),
     ('m', 60, 'c', .6, 'short04', SILVER, 'jumper', 'khaki', 'flat', None, 'rail', .1, 'M'),
     ('f', 28, 'c', .4, 'ponytail01', SAND, 'tuck', 'breeches', 'cap', None, 'rail', -.3, 'SM'),
-    ('m', 33, 'c', .5, 'short02', BROWN, 'polo', 'beige', '', 'sun', 'rail', .2, 'S'),
-    ('f', 39, 'c', .4, 'long01', BROWN, 'shirt', 'blue', '', 'sun', ('hang', 'talk'), .9, 'SM'),
-    ('m', 52, 'c', .6, 'short04', STEEL, 'check', 'khaki', '', None, ('pocket', 'cup'), -.8, 'M'),
-    ('f', 19, 'c', .3, 'ponytail01', FAIR, 'hoodie', 'breeches', '', None, 'pocket', .2, 'MW'),
+    ('m', 33, 'c', .5, 'culturalibre_hair_05', BROWN, 'polo', 'beige', '', 'sun', 'rail', .2, 'S'),
+    ('f', 39, 'c', .4, 'elvs_short_daisy_hair', CHESTNUT, 'shirt', 'blue', '', 'sun', ('hang', 'talk'), .9, 'SM'),
+    ('m', 52, 'c', .6, 'short04/bald', STEEL, 'check', 'khaki', '', None, ('pocket', 'cup'), -.8, 'M'),
+    ('f', 19, 'c', .3, 'braid01/up', MOUSE, 'hoodie', 'breeches', '', None, 'pocket', .2, 'MW'),
     ('f', 31, 'c', .4, 'long01', DARK, 'tee', 'navybreeches', '', 'sun', ('hip', 'cup'), -.2, 'S'),
-    ('m', 43, 'c', .5, 'short02', DARK, 'shirt', 'dark', '', 'sun', 'fold', .1, 'SM'),
+    ('m', 43, 'c', .5, 'short03/up', DARK, 'shirt', 'dark', '', 'sun', 'fold', .1, 'SM'),
     ('f', 29, 'a', .4, 'long01', DARK, 'parka', 'black', 'knitw', None, 'pocket', .1, 'MW'),
-    ('m', 35, 'c', .5, 'short02', FAIR, 'gilet', 'dark', 'cap', None, ('pocket', 'talk'), .7, 'M'),
+    ('m', 35, 'c', .5, 'short01', FAIR, 'gilet', 'dark', 'cap', None, ('pocket', 'talk'), .7, 'M'),
     ('m', 27, 'b', .5, 'short01', DARK, 'polo', 'navy', '', None, 'phone', 0, 'SM'),
-    ('f', 62, 'c', .6, 'bob01', SILVER, 'knit', 'beige', '', 'clear', 'read', 0, 'SM'),
-    ('f', 50, 'c', .5, 'short03', SAND, 'field', 'beige', '', None, 'behind', .1, 'M'),
-    ('f', 47, 'c', .5, 'bob01', BROWN, 'coat', 'black', '', None, 'fold', -.1, 'W'),
-    ('m', 22, 'c', .4, 'short02', BROWN, 'hoodie', 'grey', 'cap', None, 'pocket', 0, 'M'),
+    ('f', 62, 'c', .6, 'short03/up', SILVER, 'knit', 'beige', '', 'clear', 'read', 0, 'SM'),
+    ('f', 50, 'c', .5, 'culturalibre_hair_05', SAND, 'field+check', 'beige', '', None, 'behind', .1, 'M'),
+    ('f', 47, 'c', .5, 'bob02/up', BROWN, 'coat+wine', 'black', '', None, 'fold', -.1, 'W'),
+    ('m', 22, 'c', .4, 'short01', BROWN, 'hoodie', 'grey', 'cap', None, 'pocket', 0, 'M'),
     ('f', 21, 'c', .3, 'long01', SAND, 'stripe', 'blue', '', None, ('hang', 'pocket'), .4, 'S'),
-    ('f', 10, 'c', .4, 'long01', BROWN, 'tee', 'navybreeches', '', None, 'behind', .1, 'SK'),
+    ('f', 10, 'c', .4, 'braid01/up', BROWN, 'tee', 'navybreeches', '', None, 'behind', .1, 'SK'),
     ('m', 66, 'c', .6, 'short04', SILVER, 'tweed', 'none', 'flat', None, 'behind', 0, 'M'),
-    ('f', 41, 'c', .4, 'bob01', BROWN, 'suit', 'none', '', 'sun', ('hang', 'cup'), .3, 'SMF'),
+    ('f', 41, 'c', .4, 'ponytail01/bun', BROWN, 'suit', 'none', '', 'sun', ('hang', 'cup'), .3, 'SMF'),
     ('m', 37, 'c', .5, 'short01', DARK, 'thobe', 'none', 'ghutra', 'sun', 'fold', .2, 'G'),
     ('m', 55, 'c', .6, 'short01', STEEL, 'thobe', 'none', 'ghutra', None, 'behind', 0, 'G'),
 ]
@@ -615,6 +669,9 @@ PAIRS = [(1, 2, ('pocket', 'over'), ('hang', 'pocket'), .3, -.3, 'M'), (5, 18, (
 def people_in(kind): return {'seated': len(SEATED) + len(FANS), 'standing': len(STANDING), 'rail': len(RAIL) + len(PAIRS)}[kind]
 
 
+SCARF = dict(grey=dict(colour=0x6b6f76), wine=dict(colour=0x5a2830), check=dict(colour=0x8a7a5e, art=0x2e3440), navy=dict(colour=0x26304a), oat=dict(colour=0x9a8f7c), moss=dict(colour=0x50563e, art=0x8f7f55))
+
+
 def dressed(i, row, over=None):
     """A person from one line of the tables."""
     rng = np.random.default_rng(7100 + i); sex, years, race, build, hair, tint, up, low, head, glass, act, yaw, when = row; male = sex == 'm'
@@ -624,13 +681,15 @@ def dressed(i, row, over=None):
              skin=f'{era}_{long}_' + ('male' if male else 'female'), eyes=['brown', 'blue', 'green', 'brownlight'][i % 4] if race == 'c' else 'brown', hair=tint, brow=['eyebrow001', 'eyebrow002', 'eyebrow006', 'eyebrow009'][i % 4])
     if era == 'young' and race == 'c': s['skin'] = YOUNG[sex][2 if when == 'G' else i % 4]
     k = .10 * rng.random(); s['tan'] = (.95 - .4 * k, .96 - .8 * k, 1 - k)
-    under = [0xe4e2da, 0x9fb1c4, 0x2b3344, 0xd5cdbb][i % 4] if up in ('gilet', 'coat') else [0x3d3a3a, 0x5a5f68, 0x232c40, 0x2a3f46][i % 4]
+    if isinstance(up, str): up = up.split('+')[0]
+    under = [0xb8b0a0, 0x7f91a4, 0x2b3344, 0x8f8878][i % 4] if up in ('gilet', 'coat') else [0x3d3a3a, 0x5a5f68, 0x232c40, 0x2a3f46][i % 4]
     if isinstance(up, tuple):                              # a shirt for the job, and a bib over it for the press
         w = [dict(name='namuhekam_male_polo_shirt', colour=up[1], push=.010, fold=.004)] + ([dict(name='toigo_keyhole_tank_top', tex=PLAIN, colour=up[2], push=.026, fold=.007)] if up[2] else [])
     else: w = top(up, male, under)
     w += legs(low, male); boots = 'breeches' in low
     if not boots: w.append(dict(name='shoes04', colour=INK) if up == 'suit' else dict(name=['shoes05', 'shoes06', 'shoes01'][i % 3], colour=[0xc9c4ba, 0x2a2724, 0x4a3526, 0x2c3240][i % 4]))
-    h = hat(head); w.append(dict(name=hair, colour=tint, keep=0., **(dict(push=-.009) if h else {}))); s['wear'] = w + h
+    if '+' in str(row[6]): w.append(dict(name='scarf', **SCARF[row[6].split('+')[1]]))
+    hair, _, style = hair.partition('/'); h = hat(head); w.append(dict(name=hair, colour=tint, keep=0., **(dict(push=-.009) if h else {}), **(dict(style=style) if style else {}))); s['wear'] = w + h
     s['glasses'] = glass; s['paper'] = [0xe9e5da, 0x35557a, 0xe9e5da][i % 3]; s['act'] = act; s['yaw'] = yaw; s['when'] = when
     return s
 

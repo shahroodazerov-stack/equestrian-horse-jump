@@ -62,6 +62,7 @@ const lines:Record<string,Told[]>={
  bought:one((n,k)=>tr`${n} came out of the lorry and called. Nobody answered yet.`),
  moved:one(n=>tr`${n} has a box in the aisle now, with a name plate and a view.`),
  first:one((n,k,cm)=>Number(cm)?tr`${n} in a ring for the first time: ${k}, ${m(cm)}. Looked at everything, jumped nearly all of it.`:tr`${n} in a ring for the first time: ${k}. Looked at everything.`),
+ kick:one(n=>tr`A flat hand on the flank of ${n}, and something in there kicked against it.`),
  // --- Work and shows
  grew:one((n,cm)=>tr`${n} is ready for ${m(cm)}. It came between two ordinary weeks.`,(n,cm)=>tr`${m(cm)} looks small to ${n} since this week.`),
  clear:one((n,k,cm)=>k?tr`Clear in ${k}, ${m(cm)}. ${n} pulled all the way back to the lorry.`:tr`A clear round. ${n} knew before the bell.`,(n,k,cm)=>k?tr`${n} left them all up in ${k}. ${m(cm)}.`:tr`${n} left them all up.`,(n,k,cm)=>k?tr`${k}, ${m(cm)}: nothing fell, and ${n} was offended when it was over.`:tr`Nothing fell. ${n} would have gone round again.`),

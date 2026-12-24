@@ -35,11 +35,11 @@ export const fairs:Record<string,Partial<Fair>>={
  mexico:{second:0xf3efe4,halls:4,shops:2,lorries:5,cars:30,cameras:front,rows:[{kind:'olive',h:17,gap:13,off:20,sides:[0]},{kind:'olive',h:19,gap:13,off:30,sides:[1,3]}]},
  rio:{second:0xf2c94b,halls:4,shops:2,lorries:5,cars:30,palms:true,cameras:front,rows:[{kind:'palm',h:16,gap:10,off:27,sides:[1]},{kind:'palm',h:14,gap:10,off:15,sides:[0,3]}]},
  shanghai:{second:0xe2b65a,halls:4,shops:2,lorries:3,boxes:1,cars:12,cameras:front,rows:[{kind:'olive',h:10,gap:9,off:18,sides:[0]},{kind:'olive',h:14,gap:12,off:29,sides:[1,3]}]},
- tokyo:{second:0xf3efe4,halls:2,shops:2,lorries:5,cars:16,cameras:front,rows:[{kind:'olive',h:16,gap:12,off:26,sides:[0,1,2,3]}]},
+ tokyo:{field:true,second:0xf3efe4,halls:2,shops:2,lorries:5,cars:16,cameras:front,rows:[{kind:'olive',h:16,gap:12,off:26,sides:[0,1,2,3]}]},
  sydney:{second:0xe8b653,halls:4,shops:3,lorries:10,cars:60,cameras:front,rows:[{kind:'olive',h:19,gap:14,off:30,sides:[1]},{kind:'olive',h:17,gap:15,off:19,sides:[0,3]}]},
  alula:{cloth:0xecd9b4,second:0xb9643c,timber:0x8f5f3c,sand:0xcf9f6f,halls:4,shops:2,lorries:3,boxes:1,cars:10,hedges:false,palms:true,cameras:front,rows:[{kind:'palm',h:10,gap:8,off:27,sides:[1]},{kind:'palm',h:8,gap:7,off:15,sides:[0,3]}]},
  ramatuelle:{cloth:0xfaf6ec,second:0x9fc3d2,timber:0xbf9d74,sand:0xe0cfa9,halls:4,shops:2,lorries:0,boxes:1,cars:0,hedges:false,cameras:front,rows:[{kind:'pine',h:11,gap:13,off:17,sides:[3]}]},
- cascais:{second:0xefb84f,halls:4,shops:2,lorries:5,cars:30,cameras:front,rows:[{kind:'pine',h:12,gap:11,off:16,sides:[0]},{kind:'pine',h:14,gap:13,off:27,sides:[1,3]}]},
+ cascais:{field:true,second:0xefb84f,halls:4,shops:2,lorries:5,cars:30,cameras:front,rows:[{kind:'pine',h:12,gap:11,off:16,sides:[0]},{kind:'pine',h:14,gap:13,off:27,sides:[1,3]}]},
  vejer:{cloth:0xf8f4e8,second:0xe7b04e,halls:4,shops:3,lorries:12,cars:50,cameras:front,rows:[{kind:'olive',h:8,gap:11,off:16,sides:[0,3]}]},
  barcelona:{second:0xecc15c,halls:5,shops:3,lorries:8,cars:40,cameras:front,rows:[{kind:'pine',h:14,gap:12,off:29,sides:[0,2,3]}]}
 }

@@ -64,7 +64,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
  const put=(x:number,y:number,z:number,c:readonly number[],shade:number,jaw:number)=>{
   pos.push(x,y,z);col.push(c[0]*shade,c[1]*shade,c[2]*shade);si.push(bones.jaw,bones.skull,0,0);sw.push(jaw,1-jaw,0,0);return pos.length/3-1
  }
- const gum=[.165,.066,.050],palate=[.190,.100,.080],enamel=[.37,.30,.185],tongue=[.225,.088,.072],lip=[.030,.022,.021]
+ const gum=[.165,.066,.050],palate=[.190,.100,.080],tongue=[.225,.088,.072],lip=[.030,.022,.021]
  const own=(x:number,low:boolean)=>{const h=.5+.5*Math.max(ramp(x,CORNER,FREE),ramp(x,1.302,1.275));return low?h:1-h}
  const back=1.225,front=end[0]-.0035
  // Palate and floor, a sheet each, from lip to lip and shut at the back.
@@ -79,21 +79,34 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   }
   for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const a=at+i*(nz+1)+k,b=a+nz+1;if(low)idx.push(a,b,a+1,b,b+1,a+1);else idx.push(a,a+1,b,b,a+1,b+1)}
  }
- // Six front teeth above and six below, in a bow, each a rounded block that leans ahead.
+ // Six front teeth above and six below, in a bow, side by side like the staves of a barrel:
+ // flat in front with a shallow furrow down the face, narrower and stained at the gum, worn
+ // straight across where the rows meet, no two of one length. The outer ones are the smaller.
+ const wide_=[.0040,.0047,.0051,.0051,.0047,.0040],stain=[.150,.082,.036],table=[.215,.150,.080],ivory=[.50,.425,.300]
  for(const low of [false,true])for(let i=0;i<6;i++){
-  const a=(i-2.5)*.34,cx=front-.037+.0258*Math.cos(a),cz=.0258*Math.sin(a)*1.05,[y]=on(cx),sign=low?-1:1
-  const along=new T.Vector3(t.x*Math.cos(a),t.y*Math.cos(a),Math.sin(a)),across=new T.Vector3(-t.x*Math.sin(a),-t.y*Math.sin(a),Math.cos(a)),at=pos.length/3,rings=5,sides=8
-  for(let r=0;r<=rings;r++){
-   // From below the gum to the biting edge, where the rows meet.
-   const f=r/rings,h=sign*(.0180-.0180*f)+(low?.0010:.0018),ahead=.0018*f,wide=(.0043+.0005*f)*(r===rings?.80:1),deep=(.0040-.0008*f)*(r===rings?.7:1)
+  const R=.0258,odd=(k:number)=>Math.sin(i*k*7.3+(low?2.6:.4))
+  let run=-wide_.reduce((s,v)=>s+v,0);for(let k=0;k<i;k++)run+=2*wide_[k];run+=wide_[i]
+  const a=run/R*.96+.012*odd(3.1),cx=front-.037+R*Math.cos(a),cz=R*Math.sin(a)*1.05,[y]=on(cx),sign=low?-1:1
+  const along=new T.Vector3(t.x*Math.cos(a),t.y*Math.cos(a),Math.sin(a)),across=new T.Vector3(-t.x*Math.sin(a),-t.y*Math.sin(a),Math.cos(a)),at=pos.length/3,steps=[0,.20,.38,.68,1],rings=4,sides=12
+  // Two rings more at the biting edge: they close the crown without rounding its rim.
+  for(let r=0;r<=rings+2;r++){
+   const f=steps[Math.min(rings,r)],worn=r>rings,h=sign*(.0190*(1-f)+(worn&&r===rings+2?.0007:0))+(low?.0010:.0018)-sign*.0006*odd(5.7)*f
+   const half=wide_[i]*(.90+.10*ramp(f,.05,.60))*(r===rings+2?.42:1),deep=.0040*(1-.12*f)*(r===rings+2?.42:1),ahead=.0024*Math.sin(f*1.9)+.0003*odd(1.9)
    for(let k=0;k<sides;k++){
-    const q=k/sides*2*Math.PI,cu=Math.cos(q),su=Math.sin(q),pw=(v:number)=>Math.sign(v)*Math.abs(v)**.62,u=pw(cu)*wide,v=pw(su)*deep+ahead
-    const root=1-ramp(f,.12,.30),shade=(low?.80:.92)*(su<-.3?.45:1)*(.82+.18*Math.sin(i*2.3+q*2))
-    put(cx+across.x*u+along.x*v+n.x*h,y+across.y*u+along.y*v+n.y*h,cz+across.z*u+along.z*v,enamel.map((e,c)=>e+(gum[c]-e)*root),shade,low?1:0)
+    const q=k/sides*2*Math.PI,cu=Math.cos(q),su=Math.sin(q),pw=(v:number,e:number)=>Math.sign(v)*Math.abs(v)**e,u=pw(cu,.42)*half,face=su>0?1:0
+    const v=pw(su,.40)*deep*(face?1-.10*cu**2:1)-face*.00035*Math.exp(-((cu/.20)**2))*(1-.5*f)+ahead
+    // Staves of a barrel: wider in front than behind, or the row has gaps where it is seen.
+    const u_=u*(1+Math.max(-.12,v/R));
+    // The gum comes down between two teeth in a point.
+    const line_=.23+.13*cu*cu,root=1-ramp(f,line_-.07,line_+.02)
+    const old=clip(.92*(1-ramp(f,line_,line_+.34))+.42*Math.exp(-((cu/.16)**2))*(1-f*.8)+.62*ramp(Math.abs(cu),.80,.99)+.10*odd(2.3)),tooth=ivory.map((e,c)=>e+(stain[c]-e)*old*.74)
+    const shade=(low?.86:.95)*(su<-.3?.42:1)*(1-.55*ramp(Math.abs(cu),.90,1.)*(1-root))*(.95+.05*odd(4.1)),c=worn?table.map(v=>v*(r===rings+2?.34:1)):tooth
+    put(cx+across.x*u_+along.x*v+n.x*h,y+across.y*u_+along.y*v+n.y*h,cz+across.z*u_+along.z*v,c.map((e,q)=>e+(gum[q]-e)*(worn?0:root)),shade,low?1:0)
    }
   }
-  for(let r=0;r<rings;r++)for(let k=0;k<sides;k++){const a_=at+r*sides+k,b=at+r*sides+(k+1)%sides;if(low)idx.push(a_,b,a_+sides,b,b+sides,a_+sides);else idx.push(a_,a_+sides,b,b,a_+sides,b+sides)}
-  for(let k=1;k<sides-1;k++){const a_=at+rings*sides;if(low)idx.push(a_,a_+k,a_+k+1);else idx.push(a_,a_+k+1,a_+k)}
+  const last=rings+2
+  for(let r=0;r<last;r++)if(r!==rings)for(let k=0;k<sides;k++){const a_=at+r*sides+k,b=at+r*sides+(k+1)%sides;if(low)idx.push(a_,b,a_+sides,b,b+sides,a_+sides);else idx.push(a_,a_+sides,b,b,a_+sides,b+sides)}
+  for(let k=1;k<sides-1;k++){const a_=at+last*sides;if(low)idx.push(a_,a_+k,a_+k+1);else idx.push(a_,a_+k+1,a_+k)}
  }
  // The tongue, broad and flat, a groove along its middle, thick under the bit.
  {

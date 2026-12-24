@@ -1,3 +1,4 @@
+import {entryOf} from './arena/entry'
 import {mastShade} from './mast'
 import * as T from 'three'
 import {canvasTexture,rand} from './mesh'
@@ -31,7 +32,7 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
    }
    ctx.save()
    ctx.scale(step,step);ctx.translate(61,offset)
-   for(const {start,finish,posts,pitch,count} of layout(i,c.g[0].p[0])){
+   for(const {start,finish,posts,pitch,count} of layout(i,entryOf(c))){
     const span=finish-start,idx=positions.length/3
     point(start,0);point(finish,0);point(start,3.74);point(finish,3.74)
     indices.push(idx,idx+1,idx+2,idx+2,idx+1,idx+3)

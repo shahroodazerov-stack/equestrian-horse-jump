@@ -90,7 +90,7 @@ function leafOf(page:string,act:string,e:HTMLElement):Leaf|undefined{
 let paper:HTMLElement|undefined,shown='',turn=0
 function put(leaf:Leaf,act:string){
  const fresh=!paper?.isConnected,mine=++turn
- if(fresh){paper=document.createElement('aside');paper.className='courseleaf paper';paper.setAttribute('aria-hidden','true');ui.querySelector('.panel')!.append(paper)}
+ if(fresh){paper=document.createElement('aside');paper.className='looseleaf paper';paper.setAttribute('aria-hidden','true');ui.querySelector('.panel')!.append(paper)}
  else if(shown===act)return
  shown=act;paper!.dataset.kind=leaf.kind??'';paper!.classList.toggle('bareleaf',!leaf.figure)
  paper!.innerHTML=`<h3>${leaf.title}</h3>${leaf.says?`<p>${leaf.says}</p>`:''}${leaf.figure?`<div class="drawn">${leaf.figure}</div>`:''}${leaf.facts?`<dl>${leaf.facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`:''}`

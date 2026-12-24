@@ -7,6 +7,7 @@
 // fall=SECONDS the rider fell so long ago where to= put the pair,
 // event=TYPE,SECONDS,VALUE,FENCE one event of content/ride-events.ts,
 // and cards=1 leaves everybody on their cards. LOW=1 for Performance.
+// WEATHER=wet,rain,cloud,mist,wind,change sets the sky, see stand-page.ts.
 // It serves its own files and takes the render lock, like quick.mjs.
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {serve,start} from './host.mjs'
@@ -22,7 +23,7 @@ try{
  await p.route('**/stand.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><canvas></canvas>'}))
  await p.routeWebSocket(/./,()=>{})
  await p.goto(base+'stand.html')
- await p.evaluate(async a=>{const {open}=await import('/tools/shoot/stand-page.ts');window.shoot=await open(...a)},[W,H,+site,mode,process.env.LOW==='1'])
+ await p.evaluate(async a=>{const {open}=await import('/tools/shoot/stand-page.ts');window.shoot=await open(...a)},[W,H,+site,mode,process.env.LOW==='1',process.env.WEATHER?.split(',').map(Number)])
  const shots=[]
  for(const v of views){
   const [name,...rest]=v.split(':'),state={};let end,more={};for(const q of rest){const [k,x]=q.split('=');if(k==='end')end=+x;else if(/^\d+$/.test(k))state[k]=+x;else more[k]=x.split(',').map(Number)}
