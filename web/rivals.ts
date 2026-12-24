@@ -279,7 +279,7 @@ const reach=(a:number)=>1.164+.402*a
 // everybody at every height: a bad distance, a horse that looks elsewhere. `tired`
 // is what every round before it adds in a class where the faults of all of them
 // count. Your horse is tired in the second round, and so are theirs.
-const rough={height:.0282,over:.126,always:.0285,haste:.65,tired:.4}
+const rough={height:.0282,over:.126,always:.0285,haste:.65,tired:.6}
 // Against the clock, as shares of a quiet pace, set against the scripted riders of
 // tools/career/balance.ts on the riding of today: where a class starts, what the
 // quickest have over the slowest, what the height takes (between 1.20 and 1.60 m a

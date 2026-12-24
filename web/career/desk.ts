@@ -39,7 +39,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
  const looked=o.looked??[]
  // Whose horse it is stands in the memory, because a person brought it.
  const whose=()=>{for(const h of c.state!.horses)if(!h.lent){const w=m.horses[h.id]?.owner;if(w)h.owner=w;else delete h.owner}}
- whose()
+ whose();K.wanted(c)
  const buys=o.buys??((h:K.Horse)=>dice(c.state!.seed,'valentin buys',c.season,c.state!.week,h.name)()<.6)
  const note=(more:readonly Fact[])=>N.remember(m,c,more)
  const act=<X>(does:()=>X,more:N.With={}):{x:X,facts:Fact[]}=>{const was=N.still(c),x=does();return {x,facts:note(N.changes(was,N.still(c),more))}}

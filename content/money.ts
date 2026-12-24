@@ -142,6 +142,15 @@ export function journey(km:number,horses:number,air:boolean,own=0,share=1){
  return Math.round(sum*share*(air?1:[1,.67,.5][own])/10)*10
 }
 
+// --- What others want of a season -------------------------------------------------------
+// The wishes of web/career/wishes.ts. The federation pays a rider of the squad a
+// quarter of the way to international shows. Half of it kept the weak rider of
+// tools/career/play.ts away from the dealer for good. A firm that got what it
+// asked for pays four weeks at once and signs for another year, and an owner
+// shares: half of the prizes, or a quarter for somebody who let her down and has no
+// other horse. Decided, all of it.
+export const asks={federation:(rep:number)=>300+Math.round(rep/10)*300,squad:3/4,firm:4,fair:1/2,poor:1/4} as const
+
 // --- Wishes ---------------------------------------------------------------------------
 // What a rider who wins still wants, after everything in `works` of
 // web/career.ts. Decided. Each does one thing that can be felt in a round.
