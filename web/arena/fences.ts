@@ -14,6 +14,7 @@ import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
 import {fills} from './fences-fill'
 import type {Job} from './fences-parts'
+import {parisian} from './fences-paris'
 import {plain,low as lowWall,sill} from './fences-plain'
 import {artwork,hasArt} from './fences-paint'
 import {identities,identity} from './identity'
@@ -31,7 +32,8 @@ const poles:number[][]=[
  [0xf8cb5c,0xc81e24],[0xfaf4e6,0xd43f2b],[0xf6cd36,0x24485c,0xf6f1e2],[0xfcf0d2,0xa63a1c],[0xfdf9f0,0x1388c8,0xf58a34],[0xfdfbf4,0x1c57c2,0xeeba3a],[0xfdfaf2,0x2070cc,0xcc5028],[0xf9f1e0,0x1896b4,0xe6432a]
 ]
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
-export type Design={site:number,v:number,name:string,rails:number,room:number}
+// `num` tells a place that has more than three wings which one this fence wears.
+export type Design={site:number,v:number,name:string,rails:number,room:number,num?:number}
 // Every ring has three designs of one family: the signature for the first
 // fence, a framed panel, and a low wall that carries the flowers of the place.
 // All parts of a combination wear the same one, so that it reads as one question.
@@ -42,7 +44,7 @@ export function design(c:Course,g:Gate):Design|undefined{
  const site=c.circuit?.site??0
  if(!site&&g!==c.g.find(a=>a.k===1))return
  const v=!site||g.num===1||g.num%5===0?0:1+g.num%2,room=space(g.h,g.l,v)
- return {site,v,name:identity(site).fence+(v?'-'+v:''),...room}
+ return {site,v,name:identity(site).fence+(v?'-'+v:''),...room,num:g.num}
 }
 // The same from its name, for callers that only know the style of a wing.
 const named=new Map(identities.map((d,i)=>[d.fence,i]))
@@ -73,8 +75,8 @@ const stoop:Record<number,number>={1:.21,4:.09,8:.05,12:.13,14:.19,15:.02,16:.05
 // What is set into the turf ends at the turf.
 const footed=(p:number[])=>{for(let i=1;i<p.length;i+=3)if(p[i]<.001)p[i]=.001}
 export function placeWing(to:T.Group,d:Design,side:number,w:number,height:number,low:boolean){
- const j=job(d.site,low,d.site*3+side+2,w,height-(d.v?0:stoop[d.site]??0),0)
- j.k.in(w*side,0,0,()=>d.v?d.v===1?plain(j,fills[d.site]):lowWall(j,fills[d.site]):wings[d.site](j),{flip:side<0});if(j.l.idx.length){const l=new Leaves(low,1);l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0));j.l=l}
+ const j=job(d.site,low,d.site*3+side+2,w,height-(d.v?0:stoop[d.site]??0),0),own=d.site===5?parisian(d.num??1,d.v):undefined
+ j.k.in(w*side,0,0,()=>own?own(j,side<0):d.v?d.v===1?plain(j,fills[d.site]):lowWall(j,fills[d.site]):wings[d.site](j),{flip:side<0});if(j.l.idx.length){const l=new Leaves(low,1);l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0));j.l=l}
  footed(j.k.pos);footed(j.l.pos)
  return lay(to,d.site,j.k,j.l,low,{x:w*side,side})
 }

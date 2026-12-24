@@ -2,8 +2,9 @@ import * as T from 'three'
 import assert from 'node:assert/strict'
 import {V,bake} from '../web/mesh'
 import {lunette,crown,palaisArcade} from '../web/grand-palais'
+import {cross,nave} from '../web/arena/palais-form'
 
-// Prove that the two transparent fans meet the barrel at all 24
+// Prove that the two transparent fans meet the barrel at all of its
 // chords. A reversal or self-crossing would darken an overlapping pane.
 const glass=new T.Group(),structure=new T.Group()
 const ray=new T.Raycaster(),tri=new T.Triangle()
@@ -29,15 +30,19 @@ for(const side of [-1,1]){
   }
   assert(smallest>.00001)
   if(piece===fan){
-   const expected=12*68*18*Math.sin(Math.PI/24)
-   assert(Math.abs(area-expected)<.001)
-   for(let i=0;i<24;i++){
-    const a=crown(4*i),b=crown(4*i+4)
+   const per=96/nave.chords
+   assert.equal(per%1,0)
+   // The area below the roof line, from its corners. Folds or gaps would change the sum.
+   let expected=0
+   for(let i=0;i<nave.chords;i++){const a=crown(per*i),b=crown(per*i+per);expected+=(a.x*b.y-b.x*a.y)/2}
+   assert(Math.abs(area-expected)<.001*expected/100)
+   for(let i=0;i<nave.chords;i++){
+    const a=crown(per*i),b=crown(per*i+per)
     for(const v of [.071,.312,.634,.824,.935]){
      const p=a.clone().lerp(b,v)
      const x=-side*p.x
      for(const h of [-.023,.023]){
-      ray.set(V(x,18+p.y+h,side*81),V(0,0,side))
+      ray.set(V(x,nave.eave+p.y+h,side*81),V(0,0,side))
       assert.equal(ray.intersectObject(piece).length,h<0?1:0)
       checked++
      }
@@ -69,8 +74,12 @@ shell.traverse(o=>{
  if(o.name==='Nave pier')piers.push(o)
  if(o.name==='Arcaded girder')girders.push(o)
 })
-assert.equal(piers.length,64)
-assert.equal(girders.length,64)
+// Six bays on either long side make way for the great window of the
+// crossing. Beside it the last arch rests on the stone pier.
+const away=2*(cross.bays[1]-cross.bays[0]+1)
+assert.equal(away,12)
+assert.equal(piers.length,64-2*(away/2-1))
+assert.equal(girders.length,64-away)
 const supports=new Map<T.Mesh,number>()
 for(const span of girders){
  const g=span.geometry as T.BufferGeometry
@@ -86,6 +95,13 @@ for(const span of girders){
   supports.set(support,(supports.get(support)??0)+1)
  }
 }
-assert.equal(supports.size,64)
-for(const n of supports.values())assert.equal(n,2)
-console.log(supports.size,'paired supports across all four corners')
+assert.equal(supports.size,piers.length)
+let single=0
+for(const [pier,n] of supports){
+ const p=pier.getWorldPosition(V())
+ const beside=Math.abs(Math.abs(p.z)-cross.pier)<.01&&Math.abs(p.x)>60
+ assert.equal(n,beside?1:2)
+ if(beside)single++
+}
+assert.equal(single,4)
+console.log(supports.size,'supports, paired across all four corners')

@@ -4,7 +4,9 @@ import * as T from 'three'
 import type {Course} from '../content/courses'
 import {closeRing,planter} from './arena/planters'
 import {dressRing} from './arena/ring-dress'
-import {machines} from './arena/ring-life'
+import {pierce} from './arena/backstage'
+import {entryOf} from './arena/entry'
+import {machines} from './arena/machines'
 const {min,max,hypot,atan2}=Math
 // Room for a garden inside the ring: well off every line and every turn.
 export function gardens(c:Course){
@@ -33,5 +35,6 @@ export function islands(sc:T.Scene,c:Course,low:boolean){
 export function corners(sc:T.Scene,c:Course,low:boolean){
  if(c.mode!==0&&c.mode!==3)return
  const site=c.circuit?.site??0
+ if(site===5)pierce(sc,entryOf(c))
  for(const sx of [-1,1])for(const sz of [-1,1])planter(sc,site,{x:sx*42.0,z:sz*57.0,yaw:atan2(-sx,-sz),size:'corner',seed:60+sx+2*sz,low,fine:.4})
 }
