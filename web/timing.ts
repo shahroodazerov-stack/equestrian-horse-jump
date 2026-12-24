@@ -8,6 +8,7 @@ import {fascia} from './fascia'
 import {planting,stairways} from './bank'
 import * as T from 'three'
 import {economy} from './lite'
+import {glance} from './arena/glance'
 import {bake,box,canvasTexture,group,mesh,rand,rod,V} from './mesh'
 import type {Renderer} from './render'
 import type {Course} from '../content/courses'
@@ -222,6 +223,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
  }
  planting(g,low)
  jury(g)
+ glance(g,low)
  bake(g,true,28)
  fascia(sc,low)
  for(const m of g.children)if(m instanceof T.Mesh)m.castShadow=m.receiveShadow=false

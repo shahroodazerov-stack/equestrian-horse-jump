@@ -137,7 +137,7 @@ function ringCrew(sc:T.Scene,c:Course,low:boolean){
  }
 }
 export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:boolean,low:boolean,open:boolean,light:number,late:boolean}){
- const jumping=c.mode===0||c.mode===3,worth=prized(c),watch=applaud(c)
+ const jumping=c.mode===0||c.mode===3,watch=applaud(c)
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
  const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
  const birds=at.open?circling(sc,c,at.low,at.light):undefined
@@ -152,7 +152,7 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
   air=flying
   const done=jumping&&s[19]<0&&s[24]===c.g.length-1&&Number.isFinite(touchdown),{clear,fence,age}=watch(s)
   stirred.landed.value.set(x,z,now-landed<3?now-landed:-1,1);stirred.passing.value.set(s[1],-s[2],sin(s[3])*s[4],-cos(s[3])*s[4])
-  if(flash){const t=now-up,busy=t<1.6||done&&clear;flash.show(busy);if(busy){flash.live.press.value.set(t,which<0?0:worth[which]);flash.live.phones.value=done&&clear?touchdown:-1}}
+  if(flash){const t=now-up,busy=t<1.6||done&&clear;flash.show(busy);if(busy){flash.live.press.value.set(t,which<0?0:prized(c)[which]);flash.live.phones.value=done&&clear?touchdown:-1}}
   birds?.(s[0])
   party?.(done&&clear?touchdown-.8:-1,s)
   jets?.(s,fence<0?-1:age,done&&clear?touchdown:-1)

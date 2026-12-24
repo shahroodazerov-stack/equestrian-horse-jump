@@ -3,7 +3,7 @@
 // so the career names that version itself and does not follow the newest one.
 // When Riding brings out the next: ride the balance again, set content/strength.ts
 // and `rough` in web/rivals.ts, then raise `measured`.
-export const measured=22
+export const measured=23
 // Dressage and the country, and every class that was started before.
 export const older=21
 export const versionFor=(mode:number)=>mode===1||mode===2?older:measured

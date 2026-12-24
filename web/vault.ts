@@ -1,5 +1,6 @@
 import {challenge} from '../content/pace'
 import {courseAt,visit} from '../content/circuit'
+import {courseBefore} from '../content/before'
 import {trails} from '../content/country'
 import {Course,intro} from '../content/courses'
 import {linked,singles} from '../content/field'
@@ -66,12 +67,15 @@ function sameGates(c:Course,saved:Course){
 }
 function validateRide(r:Ride){
  const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)
- assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(found,r.c),'Ride version or course mismatch')
+ // A ride from before the fences stood to the stride has them where they were.
+ const old=found&&r.c.circuit&&!sameGates(found,r.c)?courseBefore(r.c.circuit.site,r.c.id):undefined
+ assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(old??found,r.c),'Ride version or course mismatch')
  let c:Course=found
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")
   c=visit(c,site,mount,sand,r.c.circuit.floodlights,r.c.circuit.hour==='evening')
+  if(old)c={...c,g:old.g,route:old.route,len:old.len,limit:old.limit,question:r.c.circuit.floodlights?c.question:old.question.replace(' under floodlights','')}
  }
  if(r.c.entry){
   const {mount,rider,name,team,horse}=r.c.entry

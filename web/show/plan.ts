@@ -1,0 +1,126 @@
+// Ways through a ring, as a rider would look for them: gentle bends first, room on
+// both sides, and no bend that a horse at his pace could not take. Pure geometry,
+// without a picture: the planting asks here too what it has to leave free.
+import type {Course,P} from '../../content/courses'
+import {borderSpots} from '../arena/border-spots'
+const {sin,cos,min,max,abs,hypot,round,floor,ceil,PI}=Math
+
+// --- How much room there is ----------------------------------------------------
+// A map of the free metres round every point, up to four of them: the fences with
+// their wings, the boards, and whatever else stands there.
+export type Free=(x:number,y:number)=>number
+const W=179,H=239,most=4
+export function chart(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Free{
+ const m=new Float32Array(W*H)
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++)m[j*W+i]=min(most,43.7-abs(i/2-44.5),58.6-abs(j/2-59.5))
+ const put=(x:number,y:number,reach:number,from:(x:number,y:number)=>number)=>{
+  for(let j=max(0,ceil((y-reach+59.5)*2));j<H&&j/2-59.5<=y+reach;j++)for(let i=max(0,ceil((x-reach+44.5)*2));i<W&&i/2-44.5<=x+reach;i++){const d=from(i/2-44.5,j/2-59.5);if(d<m[j*W+i])m[j*W+i]=d}
+ }
+ for(const t of things)put(t.x,-t.z,t.r+most,(x,y)=>hypot(x-t.x,y+t.z)-t.r)
+ for(const g of c.g)if(g.k){
+  const half=g.w/2+1.05,x0=g.p[0]+g.d[0]*g.l/2,y0=g.p[1]+g.d[1]*g.l/2
+  put(x0,y0,hypot(g.l/2,half)+most,(x,y)=>{const a=abs((x-x0)*g.d[0]+(y-y0)*g.d[1])-g.l/2,s=abs((x-x0)*g.d[1]-(y-y0)*g.d[0])-half;return a>0&&s>0?hypot(a,s):max(a,s)})
+ }
+ return (x,y)=>{
+  const u=(x+44.5)*2,v=(y+59.5)*2;if(!(u>=0&&v>=0&&u<W-1&&v<H-1))return -1
+  const i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i
+  return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b
+ }
+}
+
+// --- The way --------------------------------------------------------------------
+// It grows from where he is, a few feet at a time, and of all ways that come to the
+// same place in the same bend only the best one goes on.
+export const step=.5
+// Bends as one over their radius in metres, from the left to the right.
+const bends=[-1/7.4,-1/10,-1/15,-1/28,0,1/28,1/15,1/10,1/7.4],piece=3
+type State={x:number,y:number,a:number,k:number,cost:number,from?:State}
+export type Way={path:P[],room:number,cost:number}
+export type Wish={
+ // How far, and how tight he can turn after so many metres.
+ long:number,tight:(d:number)=>number,
+ // Metres to each side that he would like to have, and those below which nobody rides.
+ like:number,least:number}
+// The best ways, of which no two end near each other.
+export function ways(free:Free,x:number,y:number,a:number,w:Wish,many=1):Way[]{
+ let list:State[]=[{x,y,a,k:4,cost:0}]
+ const layers=round(w.long/step/piece)
+ for(let n=0;n<layers;n++){
+  const next=new Map<number,State>(),sharp=w.tight(n*piece*step)*1.001
+  for(const s of list)for(let k=max(0,s.k-2);k<=min(8,s.k+2);k++){
+   const bend=bends[k];if(abs(bend)>sharp&&abs(k-4)>=abs(s.k-4))continue
+   let {x,y,a,cost}=s
+   cost+=.05*abs(k-s.k)+26*bend*bend
+   for(let i=0;i<piece;i++){
+    a+=bend*step;x+=sin(a)*step;y+=cos(a)*step
+    const space=free(x,y)
+    cost+=space<w.least?40*(w.least-space)+4:space<w.like?2*(w.like-space)**2:0
+   }
+   const turn=((round(a*8/PI)%16)+16)%16,key=(((floor(x)+64)*128+floor(y)+64)*16+turn)*9+k,was=next.get(key)
+   if(!was||was.cost>cost)next.set(key,{x,y,a,k,cost,from:s})
+  }
+  list=[...next.values()]
+  // Whoever has run into something is not followed any further, as long as others go on.
+  const best=list.reduce((m,s)=>min(m,s.cost),Infinity);list=list.filter(s=>s.cost<best+60)
+ }
+ list.sort((p,q)=>p.cost-q.cost)
+ const out:Way[]=[],ends:State[]=[]
+ for(const s of list){
+  if(out.length>=many)break
+  if(ends.some(e=>(e.x-s.x)**2+(e.y-s.y)**2<36))continue
+  ends.push(s)
+  const chain:State[]=[];for(let q:State|undefined=s;q;q=q.from)chain.unshift(q)
+  const path:P[]=[[x,y]];let room=99
+  for(let i=1;i<chain.length;i++){let {x,y,a}=chain[i-1];for(let j=0;j<piece;j++){a+=bends[chain[i].k]*step;x+=sin(a)*step;y+=cos(a)*step;path.push([x,y]);room=min(room,free(x,y))}}
+  out.push({path,room,cost:s.cost})
+ }
+ return out
+}
+// After the finish. The boards are fourteen metres behind it, so he turns at once.
+export const home:Wish={long:42,tight:d=>d<1?1/15:d<2.5?1/10:1/7.4,like:2.4,least:.9}
+
+// --- The lane --------------------------------------------------------------------
+// Along a long side with the middle of the ring on the left hand, for the lap of
+// honour. Of all ways through the strip beside the boards it is the one with the most
+// room that hardly swings. 1 is the side where x is above zero.
+export type Side=1|-1
+export type Lane={way:P[],room:number,side:Side}
+const inner=8,outer=41.4,fine=.2,ends=46,turn=9
+export function lane(free:Free,side:Side):Lane{
+ const n=round((outer-inner)/fine)+1,m=2*ends+1,cost=new Float64Array(n*m),from=new Int8Array(n*m)
+ const x=(i:number)=>side*(inner+i*fine),v=(j:number)=>side*(j-ends)
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+  const space=min(3,free(x(i),v(j))),own=5*max(0,2.6-space)**2+60*max(0,1.7-space)**2+.006*(inner+i*fine-39)**2
+  let best=j?Infinity:0
+  if(j)for(let k=-3;k<=3;k++){const q=i+k;if(q<0||q>=n)continue;const w=cost[(j-1)*n+q]+.5*k*k;if(w<best){best=w;from[j*n+i]=k}}
+  cost[j*n+i]=best+own
+ }
+ let i=0;for(let q=1;q<n;q++)if(cost[(m-1)*n+q]<cost[(m-1)*n+i])i=q
+ const raw:number[]=[];for(let j=m-1;j>=0;j--){raw[j]=inner+i*fine;i+=from[j*n+i]}
+ // Steps of twenty centimetres become a curve.
+ const soft=(list:number[],r:number)=>list.map((_,j)=>{let s=0,w=0;for(let k=-r;k<=r;k++){const q=list[min(m-1,max(0,j+k))],f=r+1-abs(k);s+=q*f;w+=f}return s/w})
+ let line=soft(soft(raw,3),3)
+ // What the smoothing took from the room is given back, a hand's breadth at a time.
+ for(let k=0;k<40;k++){
+  let near=false
+  const moved=line.map((q,j)=>{const at=(w:number)=>free(side*w,v(j)),here=at(q);if(here>=1.7)return q;near=true;const o=at(min(outer,q+.3)),i=at(q-.3);return min(outer,max(inner,q+(o===i?0:o>i?.12:-.12)))})
+  if(!near)break
+  line=soft(moved,1)
+ }
+ const mid:P[]=[]
+ for(let j=0;j<m-1;j++)for(const f of [0,step])mid.push([side*(line[j]+(line[j+1]-line[j])*f),side*(j+f-ends)])
+ mid.push([side*line[m-1],side*ends])
+ // In and out through a wide corner at each end.
+ const bend=(end:number,at:number):P[]=>Array.from({length:floor(turn*PI/2/step)},(_,k)=>{const a=(k+1)*step/turn;return [side*(at-turn+turn*cos(a)),side*end*(ends+turn*sin(a))]})
+ const way=[...bend(-1,line[0]).reverse(),...mid,...bend(1,line[m-1])]
+ return {way,side,room:min(...way.map(p=>free(p[0],p[1])))}
+}
+
+// --- What the planting leaves free ------------------------------------------------
+// Two metres on each side of the way out of the finish and of the lap of honour.
+export function tracks(c:Course):{at:P,half:number}[]{
+ const f=c.g.at(-1);if(!f||f.k)return []
+ const boxes=borderSpots(c).flatMap(({g,x,v})=>[-.65,0,.65].map(d=>({x:x+d*g.d[1],z:-v+d*g.d[0],r:.7}))),plain=chart(c,boxes),[out]=ways(plain,f.p[0],f.p[1],Math.atan2(f.d[0],f.d[1]),home)
+ const every=(way:readonly P[],half:number)=>way.filter((_,i)=>i%2===0).map(at=>({at,half}))
+ return [...every(out.path,2.3),...([1,-1] as const).flatMap(s=>every(lane(plain,s).way,1.9))]
+}

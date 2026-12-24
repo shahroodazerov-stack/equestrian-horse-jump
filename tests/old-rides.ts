@@ -7,12 +7,14 @@ import {coreFile,newest} from '../web/riding-core'
 import {Run} from '../web/run'
 import {empty,currentRevision} from '../web/sim'
 import {schooling} from '../content/courses'
+import {neutral} from '../content/horse'
 import type {Ride} from '../web/vault'
 const sha=(f:string)=>createHash('sha256').update(readFileSync(f)).digest('hex').slice(0,16)
-for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e','public/ride.wasm':'50fa503c504ecbb0','sim/ride-v4.cpp':'b97038c2bdffe3ad','sim/ride.cpp':'8187326edc857ab9'}))assert.equal(sha(file),hash,file+' is finished and must not change')
+for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e','public/ride.wasm':'50fa503c504ecbb0','sim/ride-v4.cpp':'b97038c2bdffe3ad','sim/ride.cpp':'8187326edc857ab9',
+ 'public/ride22.wasm':'e7cc7f07cf94e390','sim/old/ride22.cpp':'401a2996a5c7786a','sim/old/tuning.h':'d68cb727894b0508'}))assert.equal(sha(file),hash,file+' is finished and must not change')
 assert.equal(currentRevision,21)
 assert.equal(newest(1),21)
-assert.deepEqual([4,5,21].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm'])
+assert.deepEqual([4,5,21,22].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm','ride22.wasm'])
 assert.throws(()=>coreFile(99))
 const core=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const all:Ride[]=JSON.parse(readFileSync('public/rounds.json','utf8')).slice(0,5)
@@ -44,6 +46,25 @@ for(const [i,old] of all.entries())for(const version of [8,14,21]){
  const key=i+' '+old.id+' '+version
  if(process.argv[2]==='--print')console.log(` '${key}':${sum},`)
  else assert.equal(sum,(known as Record<string,number>)[key],key+' plays differently')
+ checked++
+}
+// From 22 on the horse and the ground belong to the ride. The hands here are a
+// formula, good enough to reach stumbles, rails and lost stirrups.
+const later:Record<number,{file:string,sums:Record<string,number>}>={22:{file:'public/ride22.wasm',sums:{Thalia:-783026597,Sienna:1013577090,Mistral:1137511860}}}
+for(const [version,{file,sums}] of Object.entries(later))for(const [i,name] of ['Thalia','Sienna','Mistral'].entries()){
+ const t=[50,20,80][i],mount={...neutral,temper:t,power:90-t/2,stride:t,care:100-t},run=new Run(new WebAssembly.Module(readFileSync(file)),schooling,0,[22,13,0][i],.1*i,3,undefined,{version:+version,mount,ground:{grip:1-.1*i,deep:.1*i,seed:77+i}})
+ let sum=7
+ const note=(n:number)=>{sum=Math.imul(sum,31)+Math.round(n*1000)|0}
+ run.follow=true
+ while(!run.finished&&run.s[0]<9000){
+  const m=empty(),k=run.s[0];m[6]=run.rec.help;m[1]=Math.round(8*(.3+.5*Math.abs(k%700/350-1)))/8;m[3]=k%900<300?1:0
+  if(k===4)m[5]=1
+  if(k%97===0)m[5]|=8
+  run.step(m,e=>[e.tick,e.type,e.index,e.value,e.cause??0,e.side??0,e.jump?.off??0].forEach(note))
+ }
+ run.s.slice(0,144).forEach(note)
+ if(process.argv[2]==='--print')console.log(` ${version} '${name}':${sum},`,run.rec.events.map(e=>e.type).join(' '))
+ else assert.equal(sum,sums[name],version+' '+name+' plays differently')
  checked++
 }
 console.log(checked,'old rides play as they did')

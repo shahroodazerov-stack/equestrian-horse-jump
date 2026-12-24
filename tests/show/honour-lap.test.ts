@@ -1,0 +1,66 @@
+// The ground of the prize-giving on every ninth course, and on the five with the least
+// room, with everything that is planted in them: three horses in line
+// stand free, the lane of the lap runs clear of every fence and every tree, and where it does
+// not there is no lap; nothing hides them from the tripod, or it stays at home. And the lap itself, in the simulation: all at the canter, one behind the
+// other, and nothing but hooves to be heard, one that slides a little in the corner among them.
+import {strict as assert} from 'node:assert'
+import {readFileSync} from 'node:fs'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {Run} from '../../web/run'
+import {empty} from '../../web/sim'
+import {free as ground} from '../../web/show/ground'
+import {plant} from './planted'
+import {brief,full,lapping,lasts,still} from '../../web/show/honour/cuts'
+import {Marcher,bare,gap,standing} from '../../web/show/honour/march'
+import {along,lane,parade,enough,post,station} from '../../web/show/honour/place'
+
+assert.ok(lasts(full)>=20&&lasts(full)<=30);assert.ok(!brief.some(c=>lapping(c.shot))&&!still.some(c=>lapping(c.shot)),'no lap where nothing should move');assert.ok(still.length===1&&lasts(brief)<12)
+const lap=lasts(full.filter(c=>lapping(c.shot)))
+
+// Site and course where the lane has less than 1.4 m.
+const narrow=new Set(['2/3','10/3','6/3','13/3','11/3'])
+let all=0,courses=0,easy=0,laps=0,posts=0,tight=99,line=99,seen=99
+for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
+ if(all++%9&&!narrow.has(site+'/'+k))continue
+ const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
+ plant(c)
+ const where=`${stops[site].name} ${k}`,ways=([1,-1] as const).map(s=>lane(c,s)),best=ways[0].room>ways[1].room?ways[0]:ways[1];courses++
+ // A horse with a rider's knees is about .9 m wide.
+ if(best.room>=enough){laps++;tight=Math.min(tight,best.room)}if(best.room>=1.4)easy++
+ for(const l of [best]){
+  // No bend that a horse at the canter would not take.
+  for(let d=6;d<l.way.length*.5-6;d+=2){const a=along(l.way,d).yaw,b=along(l.way,d+2).yaw,t=Math.abs(a-b-2*Math.PI*Math.round((a-b)/2/Math.PI));assert.ok(t<.52,`${where}: a corner of ${t.toFixed(2)} in two metres`)}
+  const p=post(c,l,26,56);if(p.room>=-.15)posts++;else seen=Math.min(seen,p.room)
+  const q=parade(c,l.side);assert.ok(q.room>.75,`${where}: no room to stand in line`);line=Math.min(line,q.room)
+  for(const [i,a] of q.slots.entries())for(const b of q.slots.slice(i+1))assert.ok(Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])>2.6,`${where}: two horses stand too close`)
+ }
+}
+assert.ok(courses>40&&laps>=.9*courses&&easy>=.75*courses,`${laps} laps on ${courses} courses, ${easy} of them easy`);assert.ok(posts>=.6*courses,`only ${posts} tripods see the lap`)
+
+let rode=0
+const core=(file:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+file,import.meta.url)))
+for(const [site,k,version,file] of [[1,0,21,'ride.wasm'],[26,0,23,'ride23.wasm'],[10,3,23,'ride23.wasm'],[13,3,23,'ride23.wasm']] as const){
+ const c=visit(coursesAt(site)[k],site,0,stops[site].sand),wasm=core(file);plant(c);const where=`${stops[site].name}, version ${version}`
+ // The ride that was scored: the lap leaves it as it is.
+ const scored=new Run(wasm,c,0,1,0,0,undefined,{version});for(let i=0;i<240;i++)scored.step(empty())
+ const kept=Float32Array.from(scored.s),fences=JSON.stringify(c.g)
+ const l=[lane(c,1),lane(c,-1)].sort((a,b)=>b.room-a.room)[0],three=[0,1,2].map(i=>new Marcher(wasm,bare(c),i,version,1,l,16+(2-i)*gap,i*23))
+ for(const m of three)assert.ok(m.run.s[6]>=3&&m.run.s[4]>4.5,`${where}: does not begin at the canter`)
+ const phases=new Set(three.map(m=>m.run.s[7].toFixed(1)));assert.ok(phases.size>1,`${where}: all three in step`)
+ let near=99,far=0,free=99
+ // As long as the three shots of the lap.
+ for(let i=0;i<lap*120;i++){
+  for(const [j,m] of three.entries())m.tick(j?three[j-1].at:undefined,e=>assert.ok([1,13,26].includes(e.type),`${where}: ${e.type} is no footfall and no change of leg`))
+  for(const [j,m] of three.entries()){
+   const s=m.run.s;assert.ok(s[4]>4.4&&s[4]<7.5,`${where}: ${s[4].toFixed(1)} m/s`);assert.ok(!(s[19]>=0),`${where}: a jump`);assert.equal(s[29],0)
+   free=Math.min(free,ground(c,s[1],s[2]));if(j){const d=three[j-1].at-m.at;near=Math.min(near,d);far=Math.max(far,d)}
+  }
+ }
+ assert.ok(near>4.6&&far<9,`${where}: between ${near.toFixed(1)} and ${far.toFixed(1)} m apart`);if(l.room>=enough){assert.ok(free>.7,`${where}: ${free.toFixed(2)} m from a fence`);rode++}
+ // It does not run out of lane before the last picture.
+ assert.ok(three[0].at<l.way.length*.5-4,`${where}: the lane is too short`);assert.ok(Math.abs(station(l.way,three[0].run.s[1],three[0].run.s[2],three[0].at)-three[0].at)<.5)
+ assert.deepEqual(scored.s,kept,`${where}: the scored ride was touched`);assert.equal(JSON.stringify(c.g),fences)
+ const q=parade(c,l.side).slots[0],s=standing(wasm,bare(c),0,version,q);assert.deepEqual([s[1],s[2]].map(Math.fround),[...q.at].map(Math.fround));assert.ok(s[4]<.1)
+}
+assert.ok(rode>=3)
+console.log(`prize-giving: ${courses} courses, ${laps} with a lap, lane at least ${tight.toFixed(2)} m free, line ${line.toFixed(2)} m, ${posts} with a tripod`)

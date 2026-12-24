@@ -32,12 +32,12 @@ import {schooling,xc} from '../../content/courses'
  console.log('Takes without a repeat',n)
 }
 
-const files=Object.assign({},...['rail','hooves','crowd'].map(k=>JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8')).takes)) as Record<string,{loud:number}>
+const files=Object.assign({},...['rail','hooves','crowd','stand','horse','moments'].map(k=>JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8')).takes)) as Record<string,{loud:number}>
 const has=(g:string,k:number)=>assert.ok(files[g+'-'+k],`No take ${g} ${k}`)
 const feet=['grass','sand','earth','water']
 let rounds=0,refusals=0,rubs=0,knocks=0,falls=0,answers=0,contacts=0
 const heavy:number[]=[],light:number[]=[]
-for(const [site,seed] of [[1,1],[8,2],[6,5]] as const)for(const ride of klass(site,0,10,seed)){
+for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(site,0,10,seed)){
  const run=again(ride),c=ride.c,s=run.s,fx=new Impacts(),reader=new Reader(c),takes=new Takes()
  const events:{type:number,tick:number,index:number,plane:number,limb:number,down:boolean}[]=[],due:typeof fx.answers.list=[]
  while(!run.finished&&s[0]<ride.ticks){
@@ -73,13 +73,15 @@ for(const [site,seed] of [[1,1],[8,2],[6,5]] as const)for(const ride of klass(si
  const last=new Map<string,number>()
  for(const {l} of list)for(const p of l){assert.notEqual(last.get(p.group),p.take,p.group);last.set(p.group,p.take)}
  // The stand: a quarter to six tenths of a second later, one voice at a time.
- const told=reader.moments.filter(m=>['rub','knock','clear','stop'].includes(m.kind)),bad=(k:string)=>k==='knock'||k==='stop'
+ const told=reader.moments.filter(m=>['rub','knock','clear','stop'].includes(m.kind)),oohs=due.filter(x=>x.kind==='ooh'),bad=(k:string)=>k==='knock'||k==='stop'
  due.forEach((x,i)=>{
-  assert.ok(told.some(m=>(x.kind==='groan')===bad(m.kind)&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
+  assert.ok(told.some(m=>(x.kind==='groan')===bad(m.kind)&&(x.kind!=='ooh'||m.kind==='clear')&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
   assert.ok(!i||x.tick-due[i-1].tick>=20)
   if(i&&x.kind===due[i-1].kind)assert.ok(x.tick-due[i-1].tick>=80)
   for(const v of chorus(x,takes))has(v.group,v.take)
  })
+ // For what was brave and went well, and never at one fence after another.
+ assert.ok(oohs.length<=4);oohs.forEach((x,i)=>assert.ok(!i||x.tick-oohs[i-1].tick>420))
  for(const m of told.filter(m=>bad(m.kind)&&(m.kind==='stop'||m.tick+66<ride.ticks)))assert.ok(due.some(x=>x.kind==='groan'&&Math.abs(x.tick-m.tick)<180),'A rail or a refusal without an answer')
  // Back to the middle and on again: the same sounds, the same takes.
  const blow=touch.at(-1)
@@ -148,7 +150,7 @@ console.log({rounds,contacts,rubs,knocks,falls,refusals,answers})
    audio.schedule([{kind,tick:700,level:.2,sample:1,pan:.1,limb:1,rate:1,nth:0,on:'grass',last:true}],()=>[2])
    assert.ok(heard.length)
    for(let i=0;i<heard.length;i++){assert.equal(heard[i].bus,busOf(kind));assert.equal(reached[i],own[busOf(kind)]);assert.ok(heard[i].at>=2)}
-   const recorded=packs&&!['scuff','leather','buckle','breath'].includes(kind)
+   const recorded=packs
    assert.equal(heard.some(h=>h.sound.startsWith(kind+' 1')),!recorded,kind)
   }
   for(const kind of ['breath','leather','buckle'] as const)assert.equal(busOf(kind),'horse')

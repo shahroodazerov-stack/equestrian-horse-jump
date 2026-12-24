@@ -127,3 +127,54 @@ export function skins(root:T.Object3D,m:T.Material,list:{P:(u:number,v:number)=>
   if(loop){const n=g.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,v=new T.Vector3(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}}return g})
  const e=new T.Mesh(all.length>1?mergeGeometries(all):all[0],m);e.name=name;e.castShadow=e.receiveShadow=true;root.add(e);return e
 }
+// A high mountain far away: rock in beds, snow that lies where it is not too
+// steep and fills the gullies, woods at the foot. The air grows thicker towards
+// the foot (mist), so the outline never stands on the horizon like a card.
+export type Summit={x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name:string,murk:number,k:number,mist?:number,damp?:number,rock:number,rock2:number,white?:number,line:number,soft:number,gully?:number,steep?:number,tree?:number,wood?:number,wood2?:number,grain?:number}
+export function summit(root:T.Object3D,o:Summit){
+ const p:number[]=[],i:number[]=[],dip:number[]=[],{nx,nz}=o,H:number[]=[],W=nx+1,at=(j:number,a:number)=>H[Math.max(0,Math.min(nz,j))*W+Math.max(0,Math.min(nx,a))],cell=((o.x1-o.x0)/nx+(o.z1-o.z0)/nz)/2
+ for(let j=0;j<=nz;j++)for(let a=0;a<=nx;a++)H.push(max(-6,o.h(o.x0+(o.x1-o.x0)*a/nx,o.z0+(o.z1-o.z0)*j/nz)))
+ for(let j=0;j<=nz;j++)for(let a=0;a<=nx;a++){const y=at(j,a);p.push(o.x0+(o.x1-o.x0)*a/nx,y,o.z0+(o.z1-o.z0)*j/nz);dip.push(((at(j-1,a)+at(j+1,a)+at(j,a-1)+at(j,a+1))/4-y)/cell);if(j&&a){const q=j*W+a;if(max(H[q],H[q-1],H[q-W],H[q-W-1])>-5)i.push(q-W-1,q-1,q-W,q-W,q-1,q)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('dip',new T.Float32BufferAttribute(dip,1));g.setIndex(i);g.computeVertexNormals()
+ const c=(v:number)=>'vec3('+new T.Color(v).toArray().map(x=>x.toFixed(4)).join(',')+')',n=(v:number)=>v.toFixed(4),s0=o.grain??1,m=new T.MeshStandardMaterial({roughness:.95})
+ m.onBeforeCompile=s=>{
+  s.vertexShader='attribute float dip;varying vec3 at3,n3;varying float dip_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);dip_=dip;')
+  s.fragmentShader=`varying vec3 at3,n3;varying float dip_;${noise}
+   float beds(vec2 v){return gn(vec2(v.x*.006,v.y*.11+4.*gn(v*.012)))*.55+gn(vec2(v.x*.021+7.,v.y*.29+2.*gn(v*.03)))*.45;}
+   float runs(vec2 v){float w=v.x+7.*gn(v*vec2(.03,.05));return gn(vec2(w*.09,v.y*.016))*.5+gn(vec2(w*.24,v.y*.045))*.3+gn(vec2(w*.55,v.y*.12))*.2;}
+   float crag(vec2 v){return beds(v)*.45+runs(v)*.55;}
+   vec3 lean_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+    vec3 n=normalize(n3);vec2 v=vec2(at3.x+at3.z*.37,at3.y)/${n(s0)};float y=at3.y,big=gn(v*vec2(.013,.02)),mid=gn(v*vec2(.05,.075)),fine=gn(v*vec2(.17,.25)),h0=crag(v);
+    vec3 rock=mix(${c(o.rock2)},${c(o.rock)},smoothstep(.34,.66,h0+.2*(mid-.5)))*(.74+.5*fine);
+    float lie=n.y+dip_*${n(o.gully??.5)}+.22*(mid-.5)+.16*(runs(v)-.5),deepness=dip_*${n((o.gully??.5)*o.soft)};
+    float snow=smoothstep(${n((o.steep??.62)-.09)},${n((o.steep??.62)+.09)},lie)*smoothstep(${n(o.line-o.soft)},${n(o.line+o.soft)},y+${n(o.soft*1.5)}*(big-.5)+${n(o.soft*.9)}*(runs(v)-.5)+deepness);
+    float green=smoothstep(${n((o.tree??-99)+24)},${n((o.tree??-99)-24)},y+34.*(big-.5)+20.*(mid-.5))*smoothstep(.40,.62,n.y+.2*(fine-.5));
+    vec3 col=mix(rock,mix(${c(o.wood??0x2d4427)},${c(o.wood2??0x66793f)},clamp(big*.8+mid*.5-.1,0.,1.))*(.7+.55*fine),green);
+    col=mix(col,${c(o.white??0xeef2f7)}*(.88+.16*runs(v)),snow);diffuseColor.rgb=col;deep_=mix(.62+.55*h0,1.,snow*.8);
+    vec2 g=vec2(crag(v+vec2(${n(2.2)},0.))-h0,crag(v+vec2(0.,${n(2.2)}))-h0);lean_=-vec3(g.x,g.y,0.)*mix(3.4,1.1,max(snow,green));}`)
+   .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.35;material.specularF90=.1;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;')
+   .replace('#include <fog_fragment>',`float far_=vFogDepth*${n(o.k)}*(1.+${n(o.mist??1.5)}*exp(-max(at3.y,0.)/${n(o.damp??60)}));vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*${n(o.murk)});gl_FragColor.rgb=gl_FragColor.rgb*through+fogColor*.92*(1.-through);`)
+ }
+ m.customProgramCacheKey=()=>'summit'+JSON.stringify({...o,h:0});const e=new T.Mesh(g,m);e.name=o.name;e.frustumCulled=false;e.userData.noShadow=true;root.add(e);return e
+}
+// Dunes, a beach, dry pasture: sand in ripples with grass that holds it where
+// it can. cover is the share of grass, high adds more of it with the height.
+export function strand(o:{sand:number,sand2?:number,grass:number,grass2:number,cover:number,high?:number,rib?:number,wet?:number}){
+ const c=(v:number)=>'vec3('+new T.Color(v).toArray().map(x=>x.toFixed(4)).join(',')+')',n=(v:number)=>v.toFixed(3),m=new T.MeshStandardMaterial({roughness:.96})
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
+  s.fragmentShader=`varying vec3 at3,n3;${noise}\nvec2 tilt_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+   vec2 q=vec2(at3.x+at3.z*.23,at3.z-at3.y*1.2-at3.x*.2);float px=max(length(dFdx(at3)),length(dFdy(at3))),near=1.-smoothstep(.03,.22,px),mid_=1.-smoothstep(.3,1.6,px),big=gn(q*.045)*.55+gn(q*.13)*.3+gn(q*.41)*.15,fine=gn(q*2.3)*.5+gn(q*6.1)*.5,blade=gn(vec2(q.x*9.,q.y*2.6))*.6+gn(vec2(q.x*21.,q.y*5.))*.4;
+   float g=smoothstep(.52,.64,big+.26*(gn(q*.83)-.5)+${n(o.cover-.5)}+${n(o.high??0)}*at3.y+.22*(fine-.5)*mid_);
+   float rib=sin(q.y*${n(o.rib??14)}+3.*gn(q*.5)+1.4*gn(q*1.7));
+   vec3 sand=mix(${c(o.sand)},${c(o.sand2??o.sand)},gn(q*.21+5.))*(.86+.22*fine)*(1.+.07*rib*near);
+   vec3 grass=mix(${c(o.grass)},${c(o.grass2)},clamp(gn(q*.17+9.)*.7+blade*.6*mid_-.1,0.,1.))*(.66+.62*mix(.5,blade,mid_));
+   diffuseColor.rgb=mix(sand,grass,g);deep_=mix(1.,.62+.5*blade,g*mid_);tilt_=mix(vec2(.03,.16*cos(q.y*${n(o.rib??14)}+3.*gn(q*.5)))*near,vec2(gn(q*3.1)-.5,gn(q*3.7+4.)-.5)*.9*mid_,g);}`)
+   .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(tilt_.x,0.,tilt_.y));')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.4;material.specularF90=.12;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;')
+ }
+ m.customProgramCacheKey=()=>'strand'+JSON.stringify(o);return m
+}

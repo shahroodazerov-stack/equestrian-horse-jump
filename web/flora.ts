@@ -12,15 +12,15 @@ const palms=(k:Kind)=>k==='date'||k==='cane'
 const seasonal=(k:Kind)=>k==='brush'||k==='tall'||k==='green'
 type Sown={kind:Kind,at:T.Matrix4,x:number,z:number,main:T.Color,other:T.Color}
 const shapes=new Map<string,T.BufferGeometry>()
-let country:T.Texture|undefined,parkland:T.Texture|undefined,fetching:Promise<void>|undefined
+let country:T.Texture|undefined,parkland:T.Texture|undefined,warm:T.Texture|undefined,fetching:Promise<void>|undefined
 let sheet:T.Texture|undefined,wild:T.Texture|undefined,exotic:T.Texture|undefined,waiting:Promise<void>|undefined
 export const loadFlora=()=>waiting??=Promise.all([
  ...['flora','palm'].map(name=>new GLTFLoader().loadAsync('./flora/'+name+'.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set(o.name,o.geometry)}))),
  ...['flora','meadow','palm'].map((name,i)=>picture('flora/'+name,{srgb:true,up:false}).then(t=>{if(!i)sheet=t;else if(i===1)wild=t;else exotic=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
 
 // Ferns, meadow flowers, lavender and fallen leaves for the countryside.
-export const loadWilds=()=>fetching??=Promise.all(['wilds','park'].flatMap((name,i)=>[new GLTFLoader().loadAsync('./flora/'+name+'.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set('wilds-'+o.name,o.geometry)})),
- picture('flora/'+name,{srgb:true,up:false}).then(t=>{if(i)parkland=t;else country=t})])).then(()=>{},e=>{fetching=undefined;throw e})
+export const loadWilds=()=>fetching??=Promise.all(['wilds','park','south'].flatMap((name,i)=>[new GLTFLoader().loadAsync('./flora/'+name+'.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set('wilds-'+o.name,o.geometry)})),
+ picture('flora/'+name,{srgb:true,up:false}).then(t=>{if(i>1)warm=t;else if(i)parkland=t;else country=t})])).then(()=>{},e=>{fetching=undefined;throw e})
 
 // The sheets with clover and with fallen leaves on them, for the grass.
 export const wildSheets=()=>country&&parkland&&[country,parkland] as const
@@ -200,14 +200,14 @@ export function herbage(sc:T.Scene,capacity:number){
  return {levels,step:(tick:number)=>{breeze(air,tick/120)}}
 }
 
-// The same three levels for a list of kinds from any of the three sheets.
-const october=new Set(['bracken','dock','thistle','rush','nettle'])
+// The same three levels for a list of kinds from any of the four sheets.
+const october=new Set(['bracken','dock','thistle','rush','nettle']),southern=new Set(['lavandin','campo','window','heliconia','taro','fronds'])
 export function undergrowth(sc:T.Scene,kinds_:readonly string[],capacity:number){
- if(!wild||!country||!parkland)return undefined
- const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland],mats=sheets.map(map=>leafage(map,air,true))
+ if(!wild||!country||!parkland||!warm)return undefined
+ const air={value:new T.Vector3()},own=new Set<string>(herbs),sheets=[wild,country,parkland,warm],mats=sheets.map(map=>leafage(map,air,true))
  const cast=sheets.map(map=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide}))
  const levels=kinds_.map(kind=>['','-far','-thin'].map((end,k)=>{
-  const old=own.has(kind),page=old?0:october.has(kind)?2:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
+  const old=own.has(kind),page=old?0:october.has(kind)?2:southern.has(kind)?3:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
   g.setAttribute('season',season)
   const m=new T.InstancedMesh(g,mats[page],capacity);m.count=0;m.name='Undergrowth · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=k<2&&kind!=='leaves'&&kind!=='petals';m.customDepthMaterial=cast[page]
   if(m.castShadow)thinShadow(m,k?.42:.34)

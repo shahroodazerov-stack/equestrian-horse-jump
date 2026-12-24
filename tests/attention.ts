@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {attention,pinna} from '../web/attention'
 import {readFileSync} from 'node:fs'
 import {Run} from '../web/run'
-import {coursesAt,visit} from '../content/circuit'
+import {challengeBefore} from './fixtures/earlier/challenge'
 import {paceSections,Pace} from '../content/pace'
 import {empty} from '../web/sim'
 import {balance} from '../web/equitation'
@@ -11,7 +11,7 @@ let tipStep=0,forward=0,rebound=0,split=0
 let maxAngle=0,maxBlink=0,checked=0,focusTicks=0,quiet=0
 const sequences=new Set<string>()
 for(let mount=0;mount<6;mount++){
- const c=visit(coursesAt(0)[3],0,mount,false),zones=paceSections(c)
+ const c=challengeBefore(0,mount,false),zones=paceSections(c)
  const run=new Run(wasm,c,mount%3,0)
  const sample=(ride:Run)=>{
   const s=ride.s,bend=balance(s[4],ride.leanAt(),0,s[35],s[13]).bend

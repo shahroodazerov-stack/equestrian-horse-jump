@@ -4,11 +4,12 @@
 const cores:{last:number,file:string}[]=[
  {last:4,file:'ride-v4.wasm'},
  {last:21,file:'ride.wasm'},
- {last:22,file:'ride22.wasm'}
+ {last:22,file:'ride22.wasm'},
+ {last:23,file:'ride23.wasm'}
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own
-// line. The country (mode 2) follows as soon as the new riding is balanced there.
-export const newest=(mode:number)=>mode===1||mode===2?21:22
+// line.
+export const newest=(mode:number)=>mode===1?21:23
 // Championships and the career keep the riding that their rivals were measured
 // against until those are set against the new one.
 export const ratedVersion=21

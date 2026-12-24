@@ -7,8 +7,9 @@
 #spoken[data-voice=expert] b{color:var(--gold)}
 #spoken p{max-width:none;font-size:max(1.22em,15px);font-weight:520;font-stretch:92%;line-height:1.28;margin-top:.1em;text-wrap:balance}
 body.hc #spoken{background:#000}
-#spoken.in b{animation:spoken .26s both cubic-bezier(.2,.7,.2,1)}
-#spoken.in p{animation:spoken .34s both cubic-bezier(.2,.7,.2,1)}
+/* The plate comes with its words. Without them it would stand there black and empty
+   for as long as a slow machine takes for one picture. */
+#spoken.in{animation:spoken .3s both cubic-bezier(.2,.7,.2,1)}
 @keyframes spoken{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 /* The caption for sounds has this place. It moves above the voices. */
 .hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 6.3em + var(--spoken,0px))}
@@ -30,4 +31,4 @@ body.hc #spoken{background:#000}
    fill the window the screen reader still gets the words. */
 .beside #spoken{left:auto;right:var(--pad);bottom:max(5vh,20px);max-width:min(26em,38vw);justify-items:end}
 @media (max-width:1000px),(max-aspect-ratio:13/10){.beside #spoken{display:none}}
-@media (prefers-reduced-motion:reduce){#spoken.in b,#spoken.in p{animation:none}}
+@media (prefers-reduced-motion:reduce){#spoken.in{animation:none}}

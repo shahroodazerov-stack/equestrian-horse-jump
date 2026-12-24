@@ -19,6 +19,9 @@
 .strap{transition:opacity .1s .22s}
 .nextup{transition:opacity .25s .12s}
 .carded :is(.strap,.nextup,.condition){opacity:0;transition:none}
+/* The voices often begin while it stands. Then they have the other corner. */
+.carded #spoken{left:auto;right:var(--pad);top:auto;bottom:max(4vh,16px)}
+@media (max-width:900px),(pointer:coarse){.carded #spoken{right:auto;left:var(--pad);max-width:calc(100vw - 2*var(--pad))}}
 body.hc #card>*{background:#000}
 body.hc #card{outline:.13rem solid #fff}
 @media (max-width:760px),(pointer:coarse){#card{bottom:auto;top:calc(max(4vh,16px) + 3em);min-width:0;max-width:calc(100vw - 2*var(--pad))}#card .main b{font-size:2em}#card .facts{padding-left:1.4em;white-space:normal}}
