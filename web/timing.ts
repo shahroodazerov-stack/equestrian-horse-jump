@@ -1,3 +1,4 @@
+import {entryOf} from './arena/entry'
 import {headless} from './saddle-view'
 import {relayFloor,relayShade} from './relay-floor'
 import {relayStand} from './relay-stand'
@@ -187,7 +188,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
  g.name='Markopoulo timing end'
  gallery(sc,g,lit,c.night)
  for(const x of stairways)stair(g,x)
- const gate=group(g,c.g[0].p[0],0,60)
+ const gate=group(g,entryOf(c),0,60)
  gate.rotation.y=Math.PI
  if(!courted(c.circuit?.site??0))collectingLane(gate,low)
  for(const j of [-1,1]){

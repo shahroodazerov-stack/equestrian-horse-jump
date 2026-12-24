@@ -4,6 +4,7 @@
 // the left stands one mast. All of it goes into the lot of the ring: no draw call
 // but the printed boards. Metres from the middle of the gate, x to the right as one
 // rides in, z away from the ring. Nothing stands within 2.9 m of the middle.
+import {entryOf} from './entry'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
@@ -246,7 +247,7 @@ function sill(k:Craft,site:number){
 let site_=0
 export function frameGate(sc:T.Scene,c:Course,low:boolean){
  const lot=ringLot(sc);if(!lot)return
- const site=c.circuit?.site??0,q=rows[site]??rows[0],entry=c.g[0].p[0],id=identity(site),k=new Craft(low,site+501,low?.35:.8),l=new Leaves(low,site+503,low?.4:.8),print=new Print(768,512),at=new T.Matrix4().makeTranslation(entry,0,60)
+ const site=c.circuit?.site??0,q=rows[site]??rows[0],entry=entryOf(c),id=identity(site),k=new Craft(low,site+501,low?.35:.8),l=new Leaves(low,site+503,low?.4:.8),print=new Print(768,512),at=new T.Matrix4().makeTranslation(entry,0,60)
  site_=site
  const indoor=stops[site].scene==='hall'||stops[site].scene==='glass'
  // Whatever is made about its own middle is set down with its leaves.

@@ -1,3 +1,4 @@
+import {entryOf} from './arena/entry'
 import {dates} from './dates'
 import {salons} from './salon'
 import {standards} from './standards'
@@ -564,7 +565,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
- const entry=course.g[0].p[0],athens=!course.circuit?.site,made=stock(course.circuit?.site??0),hedges:number[][]=[]
+ const entry=entryOf(course),athens=!course.circuit?.site,made=stock(course.circuit?.site??0),hedges:number[][]=[]
  if(indoor)salons(sc,enclosure(2,entry),room==='glass',low,guests)
  const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
