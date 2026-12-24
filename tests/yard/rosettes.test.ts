@@ -1,6 +1,7 @@
 // The rosettes of a career: all of them, in the order they were won, with the
 // numbers of the list of results.
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {collection} from '../../web/yard/won'
 import {classed,inWeek,placed,ridden} from '../../content/yard/rosettes'
 import {moment} from '../../web/yard/life'
@@ -23,3 +24,9 @@ assert.deepEqual(collection(undefined),[]);assert.deepEqual(collection({}),[])
 assert.equal(collection({state:{log:Array.from({length:400},(_,i)=>rec(1+Math.floor(i/50),1+i%50,1+i%3))}} as never).length,400)
 assert.deepEqual([1,2,3,4,11,12,21].map(placed),['1st','2nd','3rd','4th','11th','12th','21st'])
 assert.equal(classed('Paris','grandprix',145),'Paris, Grand Prix 1.45 m');assert.equal(inWeek(2,14),'Season 2, week 14')
+// Week, stud book and rosettes all take commands for themselves. Whoever goes from
+// one to the next and back again still ends at the game.
+{
+ const code=['week','stud','rosettes'].map(f=>readFileSync(new URL(`../../web/yard/pages/${f}.ts`,import.meta.url),'utf8'))
+ for(const s of code){assert.match(s,/takes\(/);assert.doesNotMatch(s,/pass=input\.action/)}
+}

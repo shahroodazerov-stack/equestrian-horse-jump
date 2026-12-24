@@ -243,7 +243,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   // For the still pictures: nobody at home, and the door shut.
   empty(){stall?.open(0)},
   noon:shine,get others(){return others},get hour(){return sky},get cat(){return puss},get reading(){return reads},read(on:boolean){reading=on},
-  resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
+  resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;if(rack){first_=rack.at;rack.dispose();rack=undefined}things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
   write(s:Slate){if(guest)guest.slate=s;things?.write(s)},
   spot(k:Hung){return things&&!work?box_(things.middle(k),things.half[k]):undefined},
   // The rosettes on the post, and all of them from close by.
