@@ -255,6 +255,41 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  clock:'That took far too long. If one goes wrong, leave it and ride the next.',
  finish:'There were still fences to jump. Count them before you ride.'
 }
+// When somebody has come to ride against you at home (web/show/duel). She stands in the
+// ring, sees both of you, and has a word for it when there is something to say.
+export const duel={
+ start:['When you’re ready, both of you.','Off you go then, both of you.'],
+ ahead:['You’re in front.','You’re ahead, but not by much.'],
+ clear:['You’re well in front. No need to rush it.'],
+ behind:['You’re a bit behind. Make it up in the turn.','You’re behind. Turn sooner.'],
+ adrift:['You’re a long way behind. Ride on.'],
+ level:['Nothing in it.','You’re level.'],
+ took:['Now you’re in front.'],
+ gave:['You’ve let that go. You’re behind now.'],
+ theirs:['That was a rail, and it isn’t yours. Just stay clear.','Not your pole. Leave yours up and that’s enough.'],
+ mine:['That one’s down. Keep going, it’s not over.','One down. Don’t stop riding.'],
+ each:['That’s one each now.','Now you’ve both had one.'],
+ calm:['You’ve got time. Leave this one up.'],
+ last:['Last one, and it’s close.','One more. It’s close.'],
+ // Both are home.
+ wonNose:['That was close, and it’s yours.','You had that by a nose.'],
+ wonTime:['You won that on the clock.','That’s yours. You were quicker.'],
+ wonFar:['That’s more than a second. You won that easily.'],
+ wonClear:['You left them all up, so it’s yours.'],
+ wonFewer:['You had fewer down, so it’s yours.'],
+ lostNose:['So close. You lost that by a nose.'],
+ lostTime:['You were a bit slow today. That one’s gone.','Beaten on the clock. Have a look where you lost it.'],
+ lostFar:['That’s more than a second. You can ride that a lot tighter.'],
+ lostQuick:['You were quicker, but the rail decides it.'],
+ lostRail:['The rail costs you that one.'],
+ even:['The same time. I don’t think I’ve seen that before.'],
+ // What it was about: the entry of the next show, or who carries the poles.
+ entryWon:['And your entry’s paid.','So that’s your entry paid.'],
+ entryLost:['And you’re paying the entry.','That’ll be the entry, then.'],
+ polesWon:['And you don’t have to carry a single pole.','You can leave the poles where they are.'],
+ polesLost:['So you’re putting the poles away.','And the poles are yours to carry.']
+} as const
+export type DuelWord=keyof typeof duel
 const small=['','one','two','three','four','five','six','seven','eight','nine','ten']
 // The page may call a mare he or she.
 const either:Record<string,string>={he:'s?he',him:'(?:him|her)',his:'(?:his|her)',himself:'(?:him|her)self'}
@@ -281,5 +316,6 @@ export function script():{text:string,on:string,now:boolean}[]{
  // A number is a fence or a count of strides, so it stays small.
  for(const r of words)for(const s of r.say)if(s.includes('#'))for(let n=/number/.test(s)?2:3;n<(/number/.test(s)?8:10);n++)add(put(s,n),r.on,!!r.now);else add(s,r.on,!!r.now)
  for(const [k,say] of Object.entries(after))for(const s of [say].flat())add(s,k,false)
+ for(const [k,say] of Object.entries(duel))for(const s of say)add(s,'duel '+k,k!=='start')
  return [...out.values()]
 }

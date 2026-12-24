@@ -14,6 +14,7 @@ import {app,motion} from '../app/state'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
 import {beside} from '../interface/finish'
+import {besides,shownBeside} from './duel/play'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
 import {RideOut,seconds,type Tripod} from './way-out'
@@ -62,9 +63,9 @@ onScreen('away',{open:goOn,frame(now,dt){
    if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
    app.audio.play(e,app.course,s,app.horse)
   })
-  app.audio.impacts.step(app.course,s,run.rails)
+  app.audio.impacts.step(app.course,s,run.rails);besides(run)
  }
- app.audio.flush(s[0],app.course)
+ app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
  if(out.at>=seconds){stop();return}
  if(!canDraw())return
  discardDraw()
@@ -79,6 +80,7 @@ onScreen('away',{open:goOn,frame(now,dt){
   eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
   app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),travel:undefined})
  }
+ shownBeside(at)
  app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,moved*(1-2*room.y),run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  app.lastView=now
  if(app.view.software)app.pendingDraw=firstView(app.view.r)

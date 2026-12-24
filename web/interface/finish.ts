@@ -7,6 +7,7 @@ import {since,goOn} from '../show/away'
 import {skillOf} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import type {Course} from '../../content/courses'
+import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
 import {order,placeOf} from '../competition'
 import {ranked} from '../show'
@@ -20,8 +21,9 @@ import {type Row,type Standing} from './finish-words'
 import {timeOf} from './names'
 import {free} from './lens'
 
-// Seconds between the finish line and the page.
-export const comes=(c:Course)=>atHome(c)?2.5:5.2
+// Seconds between the finish line and the page. Whoever has ridden against you at home comes
+// back to you first, and the trainer says who has won.
+export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:5.2
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{

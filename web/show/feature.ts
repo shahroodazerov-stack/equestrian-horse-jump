@@ -2,12 +2,14 @@
 // Rides in class get them, lessons and practice do not.
 import {mounts} from '../../content/circuit'
 import {atHome} from '../../content/home'
+import {isLine} from '../../content/home-line'
 import {skillOf} from '../../content/exercises'
 import {empty} from '../sim'
 import {coreOf} from '../riding-core'
 import {onLoad} from '../view/load'
 import {Run} from '../run'
 import {ticket} from '../career'
+import {guestIn} from '../career/home/guest'
 import {twoRounds} from '../show'
 import {el} from '../ui'
 import {onRide} from '../app/ride/listen'
@@ -18,6 +20,7 @@ import type {Ride} from '../vault'
 import {leads,stand} from './away'
 import {Booth,speak,wordsTo} from './booth'
 import {Captions} from './captions'
+import './duel/play'
 import type {Said} from './commentary'
 import {fromCareer} from './from-career'
 import {fromSingle,mares} from './from-single'
@@ -30,6 +33,7 @@ import {Starter} from './ring/box'
 import {Welcome,welcome} from './ring/welcome'
 import type {Situation} from './situation'
 import {aloud,announcer,others,shelf,spotIn,trainer} from './voice/shared'
+import {lookAhead} from './way-out'
 import {Speaker} from './voice/speaker'
 
 let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,page='',stage='',turning=false
@@ -84,8 +88,9 @@ welcome.step=at=>{if(inClass())greeting.step(at,app.course,()=>{const s=situatio
 onRide({
  begin(run,course){
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
+  if((course.mode===0||course.mode===3)&&!course.land&&!skillOf(course)&&!isLine(course))lookAhead(course)
   // Nobody announces a pair that is already on its way: that is practice.
-  announcer.stop();starter.stop();trainer.clear();gate.call=undefined;if(aloud()&&(app.lessonAt>=0||skillOf(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
+  announcer.stop();starter.stop();trainer.clear();gate.call=undefined;if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
   if(!inClass()||run.s[0]>0)return
   const s=situation();if(!s)return
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage

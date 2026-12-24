@@ -58,7 +58,7 @@ export function loop(now:number){
    discardDraw()
    if(live&&app.ghost){
     app.ghostPose=app.ghost.at(s[25]<0?-1:s[26])
-    app.view.showGhost(app.ghostPose,s,app.ghost.run.leanAt())
+    app.view.showGhost(app.ghostPose,s,app.ghost.leanAt())
    }
    if(live&&!app.startWait&&app.cfg.quality===0){
     const next=budget.frame(now,app.cfg.fps>1,s[19]>=0||app.run.landingAt()<.38)
