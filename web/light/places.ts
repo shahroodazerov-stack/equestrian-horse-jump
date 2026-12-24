@@ -35,7 +35,7 @@ export const sandTone:Three=[.95,1.02,1.26]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 export const spots:Record<string,Spot>={
  // One in the afternoon in July. The sun is nearly overhead, the sky pale.
- athens:{plate:0,sun:[118,64],rig:s(6.0,[1.05,1,.93],1.0,1.34,.0003),clouds:false,mood:{fill:.22,contrast:1.20,sky:.95}},
+ athens:{plate:0,sun:[118,64],rig:s(6.0,[1.05,1,.93],1.0,1.34,.0003),clouds:false,mood:{fill:.22,contrast:1.20}},
  // High grey cloud, a weak sun behind it.
  aachen:{plate:10,sun:[-37,50],rig:s(1.7,[1.03,1,.96],2.6,1.36,.0004,{disc:false}),clouds:false,row:'flat'},
  // Clear, early afternoon.
@@ -57,29 +57,29 @@ export const spots:Record<string,Spot>={
  // Big clouds, sun in between.
  hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken'},
  // Noon in May.
- versailles:{plate:1,sun:[72,56],rig:s(5.3,[1.05,1,.92],1.25,1.32,.0004),clouds:[.18,.60]},
+ versailles:{plate:20,sun:[72,56],rig:s(5.3,[1.05,1,.92],1.25,1.32,.0004),clouds:[.18,.60]},
  // Three in the afternoon in July.
- chantilly:{plate:19,sun:[-128,48],rig:s(5.4,[1.06,1,.91],1.15,1.34,.0003),clouds:[.28,.66]},
+ chantilly:{plate:1,sun:[-128,48],rig:s(5.4,[1.06,1,.91],1.15,1.34,.0003),clouds:[.28,.66]},
  // Thin cloud high up, a soft edge on every shadow.
- labaule:{plate:35,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
+ labaule:{plate:6,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
  // White cloud, the sun behind its edge. Dry.
  hamburg:{plate:22,turn:120,sun:[-60,54],rig:s(2.7,[1.03,1,.95],2.3,1.36,.0004,{disc:false}),clouds:[.44,.50],row:'broken'},
  // One in the afternoon in June.
- stockholm:{plate:14,sun:[-98,50],rig:s(5.4,[1.05,1,.92],1.15,1.34,.0003),clouds:[.22,.62]},
+ stockholm:{plate:16,sun:[-98,50],rig:s(5.4,[1.05,1,.92],1.15,1.34,.0003),clouds:[.22,.62]},
  // Clear, and cloud over the hills.
- stgallen:{plate:20,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66]},
+ stgallen:{plate:14,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66]},
  // Overcast, the ground damp.
- rotterdam:{plate:36,turn:-62,rig:s(.7,[1.02,1,.98],2.7,1.46,.0006),clouds:false,damp:.22,row:'flat'},
+ rotterdam:{plate:36,turn:-62,rig:s(.7,[1.02,1,.98],2.7,1.46,.0006),clouds:false,damp:.10,row:'flat'},
  // Cloud off the sea. No shadows to speak of.
  falsterbo:{plate:21,sun:[84,46],rig:s(2.3,[1.03,1,.96],2.5,1.40,.0004,{disc:false}),clouds:false,row:'flat',mood:{contrast:1.18}},
  // February, noon, without a cloud.
  wellington:{plate:16,sun:[128,46],rig:s(5.7,[1.05,1,.93],1.05,1.32,.0003),clouds:false},
  // Two in the afternoon on white sand.
- miami:{plate:13,sun:[-82,62],rig:s(5.8,[1.05,1,.93],1.2,1.34,.0003),clouds:[.20,.60]},
+ miami:{plate:26,sun:[-82,62],rig:s(5.8,[1.05,1,.93],1.2,1.34,.0003),clouds:[.20,.60]},
  // September, early afternoon.
  newyork:{plate:26,sun:[105,42],rig:s(5.5,[1.06,1,.91],1.05,1.36,.0003),clouds:false},
  // The sun stands overhead. Helmets put the faces in the dark.
- mexico:{plate:39,sun:[64,74],rig:s(6.3,[1.04,1,.95],1.0,1.26,.0004),clouds:[.22,.70],mood:{fill:.12,contrast:1.20}},
+ mexico:{plate:1,sun:[64,74],rig:s(6.3,[1.04,1,.95],1.0,1.26,.0004),clouds:[.22,.70],mood:{fill:.12,contrast:1.20}},
  // Humid. The sky is white and the sun comes through it.
  rio:{plate:40,sun:[-112,58],rig:s(3.9,[1.05,1,.93],2.1,1.30,.0011,{disc:false}),clouds:false,row:'broken'},
  // White haze. No shadow, no blue.
@@ -89,15 +89,15 @@ export const spots:Record<string,Spot>={
  // Dry and clear, two in the afternoon.
  sydney:{plate:0,sun:[-116,48],rig:s(5.7,[1.06,1,.92],1.0,1.32,.0004),clouds:false,mood:{balance:[1.01,1,.99]}},
  // The last hour of sun on the rock. It is known for that.
- alula:{plate:24,sun:[104,16],rig:s(5.0,[1.26,.98,.62],.90,1.62,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
+ alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.90,1.05,1.40],mood:{balance:[1.015,1,.98]}},
  // Clear after the wind.
  ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
  // Cloud from the sea, the sun behind it now and then.
  cascais:{plate:21,sun:[52,50],rig:s(3.0,[1.03,1,.95],2.2,1.34,.0006,{disc:false}),clouds:[.46,.55],row:'broken'},
  // March, noon.
- vejer:{plate:13,sun:[84,44],rig:s(5.4,[1.06,1,.91],1.2,1.32,.0004),clouds:[.18,.55]},
+ vejer:{plate:2,sun:[84,44],rig:s(5.4,[1.06,1,.91],1.2,1.32,.0004),clouds:[.18,.55]},
  // Four in the afternoon in September.
- barcelona:{plate:18,sun:[128,36],rig:s(5.3,[1.07,1,.89],1.15,1.36,.0004),clouds:false}
+ barcelona:{plate:0,sun:[128,36],rig:s(5.3,[1.07,1,.89],1.15,1.36,.0004),clouds:false}
 }
 // An evening class starts at five or six. In summer the sun is then still thirty
 // degrees high, and only the shadows are longer. That is the row for everybody
@@ -135,7 +135,7 @@ export const lands:Record<string,Land>={
  // Ten in the morning in October. A little mist is left in the hollows by the river.
  autumn:{low:[.0030,1.3,.2],plate:2,sun:[226,26],rig:s(4.9,[1.14,1,.80],1.15,1.44,.0010) as Land['rig'],clouds:false,damp:.36,row:'late'},
  // High thin cloud in April.
- blossom:{plate:35,sun:[140,46],rig:s(3.6,[1.04,1,.94],1.9,1.32,.0008,{disc:false}) as Land['rig'],clouds:false,mood:{leaf:.40}},
+ blossom:{plate:10,sun:[140,46],rig:s(3.6,[1.04,1,.94],1.9,1.32,.0008,{disc:false}) as Land['rig'],clouds:false,mood:{leaf:.40}},
  // Four in the afternoon in July. Dry.
  lavender:{plate:25,sun:[252,42],rig:s(5.5,[1.06,1,.91],1.05,1.36,.0007) as Land['rig'],clouds:false},
  // Grey, as on most days there.

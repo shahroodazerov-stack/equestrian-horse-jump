@@ -15,7 +15,7 @@ export type Mood={
  contrast:number                   // times the film
  colour:number                     // times the film
  open:number                       // how far the lens is open beside what the meter says
- sky:number                        // how much of the sky a graduated filter lets through, so that it stays blue
+ sky:number                        // times the brightness of the sky in the picture. A grey one runs into white behind a ring that is exposed well
  balance:[number,number,number]    // what the camera calls white
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
@@ -25,13 +25,13 @@ const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:nu
 const true_:Mood['balance']=[1,1,1]
 export const moods={
  //          fill curve black calm cool leaf contrast colour open  sky  white
- midday: row(.36, .66, .048, .20, .02, .22, 1.18,   1.0,   1.22, .86, true_),
+ midday: row(.36, .66, .048, .20, .02, .22, 1.18,   1.0,   1.22, 1.12,true_),
  // Cloud with holes in it, and a closed sky without rain.
- broken: row(.30, .64, .046, .14, .01, .20, 1.18,   1.0,   1.24, 1,   true_),
- flat:   row(.18, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1,   true_),
+ broken: row(.30, .64, .046, .14, .01, .20, 1.18,   1.0,   1.24, 1.35,true_),
+ flat:   row(.18, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1.5, true_),
  late:   row(.18, .62, .042, .10, .02, .12, 1.12,   1.0,   1.14, 1,   [1.01,1,.985]),
- country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, .92, true_),
- grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.12, 1,   true_),
+ country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, 1.1, true_),
+ grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.12, 1.25,true_),
  // The sun is back on wet ground.
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
