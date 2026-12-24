@@ -112,7 +112,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  // The lens stands at x, v and would hang at this height, the horse is at hx, hv, and next
  // is the fence he jumps next, time in seconds. Answers with the metres to rise, the share of the way up and that of the way to the middle, from 0 to 1.
  let last=-1,share=0,speed=0,top=0,asked=-9,taken=-1,since=-99,lift=0,climb=0,goalWas=0,slopeWas=0,fresh=true
- const inside=new Spring(),coming=new Spring()
+ const inside=new Spring(),coming=new Spring(),apart=new Spring()
  return (x:number,v:number,hx:number,hv:number,height:number,next:number,time:number,pace=9)=>{
   let open=1,sum=0,high=0,beside=1,weight=0,tall=0,outside=1
   const add=(share:number,lift:number)=>{open*=1-share;sum+=share;high+=share*lift},rise=(top:number,drop=0)=>soft(Math.max(0,top+arc.clear-height),arc.most+drop)
@@ -174,7 +174,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
    slopeWas=slope
   }
   goalWas=want
-  return {lift:Math.max(0,lift),share:1-open,middle}
+  return {lift:Math.max(0,lift),share:apart.track(1-open,dt<0||dt>.55?0:dt,24),middle}
  }
 }
 // Lift the lens by so much and keep the pair as large, and nearly where it was in the frame.

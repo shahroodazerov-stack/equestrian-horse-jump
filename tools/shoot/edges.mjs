@@ -22,6 +22,9 @@ try{
  await p.goto(base+'ride.html?graphics=gl')
  await alone(()=>p.evaluate(async()=>{await (await import('/tools/shoot/edges-page.ts')).open(document.querySelector('canvas'))}))
  for(const [i,view] of views.entries())for(let k=0;k<frames;k++)await alone(async()=>{
+  // {"sheet":"halt.jpg",...} is a sheet as strip.mjs draws it, in the same browser.
+  const sheet=JSON.parse(view).sheet
+  if(sheet){if(!k){writeFileSync(join(out,sheet),Buffer.from(await p.evaluate(async o=>(await window.film(o)).jpg,JSON.parse(view)),'base64'));console.log(sheet)}return}
   const o={lead:9,every:4,...JSON.parse(view)},name=[o.site,o.cam,i,k].join('-')
   const m=await p.evaluate(async([o,k,passes])=>{const a=k?await window.next(passes):await window.moment(o,passes);a.truth=window.truth(4);return a},[o,k,passes])
   const save=(what,png)=>writeFileSync(join(out,name+'-'+what+'.png'),Buffer.from(png,'base64'))
