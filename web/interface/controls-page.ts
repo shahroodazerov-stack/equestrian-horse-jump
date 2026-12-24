@@ -16,6 +16,9 @@ import {rumble} from '../haptics'
 import {take} from '../focus'
 import {valueOf as optionValue,find} from '../options'
 import {tr} from '../../content/text'
+import {unpackAssists} from '../../content/ride-events'
+import {court} from '../ride/court'
+import {aidsOf,helpNow} from './aids'
 import {closeup,ready,stage} from './closeups'
 import {tryPrompt} from './try-it'
 import './stage.css'
@@ -66,11 +69,16 @@ const groups=():Group[]=>[
   {k:'rumble',name:tr`Vibration`,says:tr`Hooves, take-off, landing, rails.`},
   {k:'invert',name:tr`Invert camera tilt`,says:tr`Stick up looks down.`}]}
 ]
-// What the same keys do in a dressage test. Reins and seat have no notches there.
+// What the same keys do in a guided dressage test. Reins and seat have no notches there.
 const inTest=():Group[]=>groups().map(g=>({...g,lines:g.lines.filter(l=>!['reinIn','reinOut','seatUp','seatIn','map','line'].includes(l.k)&&!(g.id==='seat'&&['up','down'].includes(l.k))).map(l=>({...l,name:({short:tr`Shorten`,long:tr`Lengthen`,left:tr`Turn left`,right:tr`Turn right`} as Record<string,string>)[l.k]??tested[l.k]??l.name,says:['sticks','game','camera'].includes(g.id)?l.says:''}))}))
 let from='settings',at=0,line='',said='',until=0,sure=0
 const values=new Set(['layout','swap','curve','deadzone','rumble','invert'])
-const test=()=>{const f=from==='settings'?app.settingFrom:from;return f==='pause'?!!app.run?.judge:f==='brief'||f==='guide'?app.course.mode===1:false}
+// Whoever keeps his own legs rides a test with the keys of the jumping saddle, see web/app/input.ts.
+const test=()=>{
+ const f=from==='settings'?app.settingFrom:from
+ if(f==='pause')return !!app.run?.judge&&(app.run.version<court||unpackAssists(helpNow(app.run)).takeOff)
+ return (f==='brief'||f==='guide')&&app.course.mode===1&&aidsOf(app.cfg).takeOff
+}
 const all=()=>test()?inTest():groups()
 const lineOf=(k=line)=>all()[at].lines.find(l=>l.k===k)
 const nameOf=(k:string)=>(all()[at].lines.find(l=>l.k===k)??all().flatMap(g=>g.lines).find(l=>l.k===k))?.name??''
