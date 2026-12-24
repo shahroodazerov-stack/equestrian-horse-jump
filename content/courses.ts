@@ -141,9 +141,11 @@ export function sector(a:number,b:number,name:string):Course{
 // Move the suggested line to the wider flags. Preserve station indices so a player
 // can take over the reins mid-sector without a discontinuity in course progress.
 const branches=new WeakMap<Course,P[]>()
+// A course whose designer has drawn the longer way himself keeps it here, by id.
+export const ways=new Map<string,P[]>()
 export function suggested(c:Course,wide=false):P[]{
  if(!wide||c.mode!==2)return c.route
- const cached=branches.get(c)
+ const drawn=ways.get(c.id),cached=drawn?.length===c.route.length?drawn:branches.get(c)
  if(cached)return cached
  const path=c.route.slice()
  for(let i=1;i<c.g.length;i++){

@@ -38,6 +38,7 @@ export const lines:Record<string,Line[]>={
   {key:'groundMix',name:tr`Hooves and fences`,note:tr`Footfalls, rails and water.`,range:[0,1,.05],show:percent},
   {key:'horseMix',name:tr`Horse and tack`,note:tr`Breathing, leather and buckles.`,range:[0,1,.05],show:percent},
   {key:'spaceMix',name:tr`Crowd and surroundings`,note:tr`The stands, wind and birds.`,range:[0,1,.05],show:percent},
+  {key:'voiceMix',name:tr`Commentators`,note:tr`The two at the microphone. At nothing they are captions only.`,range:[0,1,.05],show:percent},
   {key:'bellMix',name:tr`Bell`,note:tr`The bell at the start and the finish.`,range:[0,1,.05],show:percent},
   {key:'cueMix',name:tr`Take-off tone`,note:tr`The note that says it is time to ask.`,range:[0,1,.05],show:percent},
   {key:'quiet',name:tr`Reduce loud sounds`,note:tr`Brings loud and soft closer together, for late hours and small speakers.`},
@@ -54,7 +55,7 @@ export const lines:Record<string,Line[]>={
   {key:'hudSize',name:tr`Size while riding`,note:tr`Scales everything that stands in the picture while you ride.`,range:[.8,1.5,.05],show:percent},
   {key:'text',name:tr`Text size in menus`,note:tr`Scales every page.`,range:[.95,1.35,.05],show:percent},
   {key:'contrast',name:tr`High contrast`,note:tr`Solid plates and white text throughout.`},
-  {key:'commentary',name:tr`Commentary`,note:tr`Two voices call your round, as captions beside the ring.`},
+  {key:'commentary',name:tr`Commentary`,note:tr`Two people call your round. You hear them, and their words stand beside the ring.`},
   {key:'captions',name:tr`Captions for sounds`,note:tr`Names the bell, a rail, a refusal and the applause as they are heard, and marks each stride of the canter.`},
   {key:'reduced',name:tr`Reduced motion`,note:tr`A steady camera, sharp background and no opening shots.`}]
 }

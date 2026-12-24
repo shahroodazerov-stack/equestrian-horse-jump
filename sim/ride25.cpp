@@ -98,7 +98,7 @@ struct World{
  Bump bumps[3];                // dips of the body that are under way
  float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow,slipDue,slipAt,slipFar;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
- int refTarget,chosen,waiting,looked,ducked,landLead,slipFoot,emptied,prompted;
+ int refTarget,chosen,waiting,looked,ducked,duckWhy,landLead,slipFoot,emptied,prompted;
  float first;                  // the first stride after the last fence, as a share of a whole one
  float wet,passes,toGrip,toDeep;
  int placed;                   // the ground differs from place to place
@@ -245,7 +245,7 @@ void balk(int i,float align,int cause){
  const float drift=sinf(s.yaw)*g.dv-cosf(s.yaw)*g.dx; // to which side he already goes
  if(room(g,align)){
   w.duck=fabsf(s.offset)>.12f*g.width?sign(s.offset):sign(drift);
-  w.duckAt=0;w.ducked=i;w.asked=-1;
+  w.duckAt=0;w.ducked=i;w.duckWhy=cause?cause:int(Line);w.asked=-1;
   emit(RunOut,i,0,-1,-1,0,0,cause,w.duck);
   shake(tune.seatStop*.4f,cause,-w.duck);
   return;
@@ -1713,7 +1713,7 @@ ABI int sim_step(){
  }
  if(w.duck!=0&&s.air<0&&!s.status){
   const Gate&g=gates[w.ducked];const float near=along(g,s.u,s.v),toward=dx*g.dx+dz*g.dv;
-  if(near>-.4f||toward<.35f||w.duckAt>1.2f)refuse(w.ducked,Line,w.duck);
+  if(near>-.4f||toward<.35f||w.duckAt>1.2f)refuse(w.ducked,w.duckWhy,w.duck);
  }
  if(w.shyHow<0&&s.air<0){
   // It begins with a look at something beside the track.
