@@ -406,7 +406,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // and runs down.
     hideSweat=0.;hideFoam=0.;hideClump=0.;
     // A round in the ring spends a quarter of him, and he comes out of it wet at the neck and girth.
-    float heat=(1.-pow(1.-clamp(hideMotion.y,0.,1.),1.6))*(1.-.75*rainOn),soak=max(water.x,smoothstep(.04,-.04,R.y-water.y+.05*cloudA)*step(.01,water.y))*(1.-rainOn);
+    float heat=(1.-pow(1.-clamp(hideMotion.y,0.,1.),2.))*(1.-.75*rainOn),soak=max(water.x,smoothstep(.04,-.04,R.y-water.y+.05*cloudA)*step(.01,water.y))*(1.-rainOn);
     #define SPOT(x,y,a,b) exp(-dot((R.xy-vec2(x,y))*vec2(a,b),(R.xy-vec2(x,y))*vec2(a,b)))
     if(max(heat,soak)>.02){
      float inner_=smoothstep(.150,.055,abs(R.z)),at_=max(max(SPOT(.80,1.58,3.0,3.4),.96*SPOT(.70,1.16,4.2,3.8)),max(.92*SPOT(.27,1.16,5.6,2.6),.90*SPOT(-.47,1.10,5.0,3.4)));
@@ -426,7 +426,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      hideSweat=max(hideSweat,soak*clamp(.72+.8*runs+.5*cloudA+.4*sooty,0.,1.))*(1.-hideHorn);
      // Wet hairs stick together in tufts with skin between them.
      hideClump=(clamp(.5+2.0*tone+.7*cloudC,0.,1.)-.5)*smoothstep(.35,.9,hideSweat)*mix(1.,.45,smoothstep(.0012,.0040,px));
-     dye*=mix(vec3(1.),vec3(.57,.51,.48)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite));
+     dye*=mix(vec3(1.),mix(vec3(.62,.56,.53),vec3(.40,.345,.32),hideSweat*hideSweat)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite));
      dye=mix(dye,vec3(.30,.27,.235),salt_*.10);
      // Where rein, breastplate and girth rub, and thigh rubs thigh, it is beaten to a lather.
      // With the bit in his mouth he chews, and froth gathers along the lips and in their corner.
