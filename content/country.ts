@@ -83,8 +83,8 @@ export const plans:Record<string,readonly Site[]>={
   one(pond(),on(7,either(log(.98,2.)))),one(brush(1.05)),bent(table(1.04),on(7,either(brush(1.02,2.)))),one(log(1.0)),one(log(1.0),then(2,ditch(1.6)),then(3,either(brush(1.0,1.9)))),one(brush(1.04)),one(table(1.06,1.2)),bent(brush(1.04),on(6,either(log(1.0,2.)))),one(table(1.04)),
   one(log(.98),on(6,pond()),on(8,either(brush(1.0,1.9)))),one(brush(1.04)),one(log(1.0)),one(brush(1.0))],
  // Norfolk: big hedges at a gallop along the surf, then the twisting dunes.
- shore:[one(log(.94)),one(brush(1.04)),one(table(1.04,1.0)),bent(brush(1.04),on(7,either(brush(1.02,1.8)))),one(brush(1.08)),one(table(1.06,1.2)),one(brush(1.04),then(3,either(brush(1.02,1.7)))),bent(log(1.02),on(6,either(brush(1.04,1.7)))),
-  one(table(1.08,1.3)),one(log(1.0),then(2,either(brush(1.02,1.7)))),one(brush(1.06)),bent(table(1.04),on(6,either(log(1.0,1.8)))),one(brush(1.02))],
+ shore:[one(log(.94)),one(brush(1.04)),one(table(1.04,1.0)),bent(brush(1.04),on(7,either(brush(1.02,1.8)))),one(brush(1.08)),one(table(1.06,1.2)),one(brush(1.04),then(3,either(brush(1.02,1.7)))),bent(log(1.02),on(7,either(brush(1.04,1.85)))),
+  one(table(1.08,1.3)),one(log(1.0),then(2,either(brush(1.02,1.7)))),one(brush(1.06)),bent(table(1.04),on(7,either(log(1.0,1.9)))),one(brush(1.02))],
  // Blair: walls, burns and heather on ground that never lies still.
  heather:[one(log(.95)),one(brush(1.05)),one(table(1.04,1.0)),one(log(1.0),then(3,either(log(1.0,1.8)))),one(brush(1.06)),one(ditch(1.8)),
   one(pond(),on(7,either(brush(1.02,1.8)))),one(table(1.06,1.2)),bent(log(1.02),on(7,either(brush(1.04,1.7)))),one(log(1.02)),one(log(1.0),then(2,ditch(1.7)),then(2,either(log(1.0,1.7)))),one(brush(1.08)),one(table(1.08,1.2)),one(brush(1.05),then(3,either(brush(1.02,1.7)))),one(brush(1.06)),
