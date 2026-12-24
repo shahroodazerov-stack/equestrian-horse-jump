@@ -18,15 +18,17 @@ type Reason=Why|'past'|'order'|'lost'
 // from which it comes again. Nothing said means the goal is met there.
 type Plan={of:number,counts?:(i:number)=>boolean,first?:(i:number)=>number,check?:(j:Judged,l:Lesson)=>{say:string,why:Reason}|undefined,line?:boolean}
 const asked:Record<number,number>={2:6,4:7,6:5}
-export const enough={power:.5,balance:.72,fold:.42,mouth:.45,beats:3}
+// As he comes they are six, or five for who comes on. Shorter is seven or more, longer is five or four.
+const off=(n:number,i:number)=>i===2?n<5||n>7:i===4?n<7:n>5
+export const enough={power:.5,balance:.66,fold:.42,mouth:.45,beats:3}
 // Without a leg he still jumps what a beginner jumps, but he brings nothing with him.
 const empty=(j:Judged,at:number[])=>at.includes(j.index)&&(j.impulsion??1)<enough.power*.92?{say:powerless(),why:'impulsion' as const}:undefined
 const plans:Plan[]=[
  {of:6,line:true},
  {of:3,check:j=>Math.abs(j.side??0)>.8?{say:offMiddle(j),why:'line'}:undefined},
  {of:4,counts:i=>i>1,check:j=>j.index>1&&(j.impulsion??1)<enough.power?{say:powerless(),why:'impulsion'}:undefined},
- {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.88?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
- {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden!==asked[j.index]?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
+ {of:4,check:(j,l)=>(j.impulsion??1)<enough.power*.72?{say:powerless(),why:'impulsion'}:(j.balance??1)<enough.balance||l.leant>.5?{say:heavy(l.leant>.5),why:'balance'}:undefined},
+ {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&off(l.ridden,j.index)?{say:counted(l.ridden,asked[j.index]),why:l.ridden>asked[j.index]?'deep':'long'}:undefined},
  {of:4,check:j=>{const why=j.fold===undefined?'none':j.fold<-enough.fold?'behind':j.fold>enough.fold?'ahead':(j.mouth??0)>enough.mouth?'mouth':'none';return why==='none'?undefined:{say:wrong(j,why,j.fence,''),why}}},
  {of:2,counts:i=>i===3||i===5,first:i=>i===3||i===5?i-1:i,check:j=>empty(j,[2,4])},
  {of:7,check:j=>empty(j,[2,3,5,7])}

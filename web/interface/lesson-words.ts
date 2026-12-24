@@ -60,8 +60,10 @@ export const lines:((v:View)=>Line)[]=[
   if(v.next>v.last)return tr`Through the flags.`
   const pair=Math.ceil(v.next/2),inside=v.next%2===0
   if(pair===1)return inside?tr`Count. It should be six.`:tr`Two poles, ${between} metres. Count the strides.`
-  if(pair===2)return inside||v.strides<7?{stay:v.took>.3?tr`Let {collect} go. Stay back with {down}.`:tr`Sit back, hold {down}. {collect}, and give.`}:tr`The same distance again. Now seven short strides.`
-  return inside||v.strides<7?{stay:tr`Forward, hold {up}. {jump} in every stride.`}:tr`And once more. Now five long ones.`
+  // A hand in every stride keeps him short, and the leg with it keeps him cantering. One that
+  // stays closed he leans on.
+  if(pair===2)return inside||v.strides<7?{stay:v.against>.3?tr`Let go, he leans. Then {collect} and give.`:tr`{collect} and give, in every stride. {jump} with it.`}:tr`The same distance again. Now seven short strides.`
+  return !inside&&v.landed<2.6?tr`And once more. Now five long ones.`:!inside&&v.landed<6?tr`Longer reins, {reinOut} twice.`:{stay:tr`{jump} longer, in every stride.`}
  },
  // Go with him
  v=>{

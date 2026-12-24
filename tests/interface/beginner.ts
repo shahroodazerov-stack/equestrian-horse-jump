@@ -50,7 +50,7 @@ export class Beginner{
     if(!h.done){this.hold('down',clock+3.2);this.later.push([clock+3.6,()=>this.tap('up')])}
    }
    else if(/\bhold\b[^.]*$/i.test(before)||h===this.cue&&k!=='up')this.hold(k,clock+this.within(.25,.45))
-   else if(!h.done)this.tap(k)
+   else if(!h.done){this.tap(k);if(/twice/.test(t))this.later.push([clock+.4,()=>this.tap(k)])}
   }
   h.done=true
  }
@@ -59,7 +59,7 @@ export class Beginner{
   clock=t
   this.line=this.hear(q.line,this.line,false);this.cue=this.hear(q.cue??'',this.cue,true)
   this.obey(this.line);this.obey(this.cue)
-  this.later=this.later.filter(([at,go])=>at>clock||(go(),false))
+  const due=this.later.filter(([at])=>at<=clock);this.later=this.later.filter(([at])=>at>clock);for(const [,go] of due)go()
   for(const [k,until] of this.holding)if(clock>until){this.holding.delete(k);this.input.press(k,false)}
   this.leg(q,s);this.fold(q,s);this.steer(q,c,s)
  }
@@ -79,7 +79,7 @@ export class Beginner{
   if(to>.45)this.aimed=false
   if(this.aimed)return
   if(!this.plan)this.plan=.17+this.within(-1,1)*Math.max(.09,.24-.02*this.legs)*this.steady
-  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap('jump',own?this.within(.1,.2):.09)}
+  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap('jump',own?/longer, in every/.test(h?.text??'')?this.within(.2,.32):this.within(.1,.2):.09);if(h&&clock>=h.at&&/\{collect\} and give, in every stride/.test(h.text))this.hold('collect',clock+this.within(.2,.3))}
  }
  // Told to go with him, he waits for the horse to leave the ground: twice too late, and
  // then he sees it coming.
