@@ -79,7 +79,7 @@ ABI int water_part(int i){
 }
 
 // The ridden horse on its own, for the bench and the tests. The ride carries it inside.
-static horse::Horse ridden;static horse::Aids aids;static horse::Ground under{1,0,0};static horse::Traits traits{1,1,1,1,0};
+static horse::Horse ridden;static horse::Aids aids;static horse::Ground under{1,0,0,0};static horse::Traits traits{1,1,1,1,0};
 ABI horse::Horse*horse_at(){return &ridden;}
 ABI horse::Aids*horse_aids(){return &aids;}
 ABI horse::Ground*horse_ground(){return &under;}
