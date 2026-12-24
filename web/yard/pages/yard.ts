@@ -33,7 +33,7 @@ import {yard,type Aim,type Way,type Yard} from './play'
 import {waysOn} from './ways'
 import {besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
 import {hourOf} from '../barn/hour'
-import {backFrom,loose,pin,rosettesOf} from '../won'
+import {backFrom,loose,pin,rosettesOf,warmLeg} from '../won'
 import {hideStill,showStill,whileNobodyWaits} from '../barn/still'
 
 type Mode='box'|'slate'|'work'|'after'
@@ -81,7 +81,7 @@ async function build(mine:number){
 const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],...monday()}}
 // What a career horse has brought home, and what of it nobody has put away yet.
 const own=()=>all.saved?app.disk.career:undefined
-function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at),back:backFrom(c.state,s.horse,now,all.at)}}
+function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at),back:backFrom(c.state,s.horse,now,all.at),warm:warmLeg(now,all.at)}}
 // The same clothes stay the same object, so that nobody is built twice.
 const worn=new WeakMap<object,{key:string,look:ReturnType<typeof dressed>}>()
 function looks(s:Stall){const look=dressed(s.horse),key=JSON.stringify(look),had=worn.get(s.horse);if(had?.key===key)return had.look;worn.set(s.horse,{key,look});return look}
@@ -204,11 +204,13 @@ function walkTo(i:number){
 // The buttons lie on the things that they stand for.
 function place(){
  if(!made||mode!=='box')return
+ // Where the row at the foot begins, less the height of a label of two lines.
+ const row=ui.querySelector('footer')?.getBoundingClientRect(),foot=row&&row.height?(row.top-52)/innerHeight:.9
  for(const k of [...hung,'slate','won'] as const){
   const e=ui.querySelector<HTMLElement>(`[data-hung=${k}]`),p=k==='slate'?made.slate():k==='won'?made.loose():made.spot(k);if(!e||!p)continue
-  const w=Math.max(p.w,.03),h=Math.max(p.h,.05),out=p.x-w/2>.97||p.y-h/2>.95||p.x+w/2<.02
+  const w=Math.max(p.w,.03),top=p.y-Math.max(p.h,.05)/2,h=Math.max(.05,Math.min(Math.max(p.h,.05),foot-top)),out=p.x-w/2>.97||top>.95||p.x+w/2<.02
   e.classList.toggle('off',out);if(out)continue
-  e.style.cssText=`left:${(100*(p.x-w/2)).toFixed(2)}%;top:${(100*(p.y-h/2)).toFixed(2)}%;width:${(100*w).toFixed(2)}%;height:${(100*h).toFixed(2)}%`
+  e.style.cssText=`left:${(100*(p.x-w/2)).toFixed(2)}%;top:${(100*top).toFixed(2)}%;width:${(100*w).toFixed(2)}%;height:${(100*h).toFixed(2)}%`
   e.classList.toggle('flip',p.x>.80);e.classList.toggle('flop',p.x<.22)
  }
 }
