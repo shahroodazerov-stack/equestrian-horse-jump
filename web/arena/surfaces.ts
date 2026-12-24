@@ -12,6 +12,7 @@
 // and of the lit ground a point can see, from 0 to 1.
 import * as T from 'three'
 import {bake,finishing} from '../mesh'
+import {picture} from '../view/textures'
 
 const {max,min,hypot,atan2,sin,cos,round,abs,sqrt}=Math
 type Look={
@@ -40,23 +41,16 @@ export type Finish=keyof typeof looks
 const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look)
 
 // ---------------------------------------------------------------- the array
-const size=512
 // Until the pictures are here every layer is flat, as bright as the mean of the pictures.
-function layers(img?:HTMLImageElement,flat=128){
- const n=img?size:1,count=names.length,data=new Uint8Array(n*n*4*count).fill(flat)
- if(img){
-  const c=document.createElement('canvas');c.width=4*n;c.height=3*n
-  const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(img,0,0)
-  for(let i=0;i<count;i++)data.set(x.getImageData(i%4*n,(i>>2)*n,n,n).data,i*n*n*4)
- }
- const t=new T.DataArrayTexture(data,n,n,count);t.format=T.RGBAFormat;t.wrapS=t.wrapT=T.RepeatWrapping
- t.minFilter=img?T.LinearMipmapLinearFilter:T.LinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=!!img;t.anisotropy=8;t.needsUpdate=true
+function layers(flat=128){
+ const t=new T.DataArrayTexture(new Uint8Array(4*names.length).fill(flat),1,1,names.length)
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true
  return t
 }
 const tone={value:null as T.DataArrayTexture|null},relief={value:null as T.DataArrayTexture|null}
 let waiting:Promise<void>|undefined
 export function loadSurfaces(){
- return waiting??=typeof Image==='undefined'?Promise.resolve():Promise.all(['finishes','finishes-n'].map(async n=>{const i=new Image();i.src='./places/'+n+'.webp';await i.decode();return layers(i)}))
+ return waiting??=typeof Image==='undefined'?Promise.resolve():Promise.all(['places/finishes','places/finishes-n'].map(n=>picture(n,{layers:names.length,repeat:true}) as Promise<T.DataArrayTexture>))
   .then(([a,b])=>{tone.value=a;relief.value=b},e=>{waiting=undefined;throw e})
 }
 
@@ -66,7 +60,7 @@ function made(low:boolean){
  const m=new T.MeshStandardMaterial({roughness:.6,side:T.FrontSide})
  m.name=low?'Structure, plain':'Structure'
  m.onBeforeCompile=s=>{
-  if(!low){s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(undefined,180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
+  if(!low){s.uniforms.finishA=tone;s.uniforms.finishN=relief;tone.value??=layers(180);relief.value??=layers();void loadSurfaces().catch(()=>{})}
   // Only seats carry dim. Read without a buffer it would hold whatever another program left there.
   s.vertexShader=`attribute vec4 ink,lay;
    #ifdef USE_INSTANCING_COLOR

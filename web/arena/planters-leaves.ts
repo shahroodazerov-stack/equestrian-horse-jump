@@ -1,6 +1,7 @@
 // The gardener's half: sprigs and flowers of one sheet, set on balls, cones,
 // tufts and long trails. All plants of a ring end in one mesh.
 import * as T from 'three'
+import {picture} from '../view/textures'
 import {stirred} from '../flora'
 import {rand} from '../mesh'
 import type {P3} from './fences-craft'
@@ -10,11 +11,10 @@ const cells=['box','olive','geranium','rose','trail','lavender','fir','pine','fe
  'geraniums','hydrangeas','roses','daisies','cornflowers','bracts','oleanders','lavenders','foxgloves','agapanthus','marigolds','dahlias','hibiscus','paws','heliconia','lotus','thrift','edelweiss','gentians','lantana','rhodos','parsley','lilacs','poppies'] as const
 export type Sprig=typeof cells[number]
 const at=new Map<Sprig,number>(cells.map((n,i)=>[n,i])),upright=new Set<Sprig>(['olive','lavender','fir','fern','bamboo','strap','grass','dune','reed','croton','jungle','oleander','holly','grape','feather','plume','frond','daisies','cornflowers','lavenders','foxgloves','agapanthus','paws','heliconia','lotus','thrift','parsley','lilacs'])
-// The sheet is one texture from the start, so that every copy of the material
-// shows the leaves when they arrive. Until then there are none.
-const sheet=new T.Texture();sheet.image=typeof ImageData==='undefined'?undefined:new ImageData(1,1);sheet.colorSpace=T.SRGBColorSpace;sheet.anisotropy=8;if(sheet.image)sheet.needsUpdate=true
+// A material made before the leaves arrive has none and takes them over then.
+let sheet=new T.Texture();const early=new Set<T.MeshStandardMaterial|T.MeshDepthMaterial>();sheet.image=typeof ImageData==='undefined'?undefined:new ImageData(1,1);sheet.colorSpace=T.SRGBColorSpace;sheet.anisotropy=8;if(sheet.image)sheet.needsUpdate=true
 let waiting:Promise<void>|undefined
-export const loadGreens=()=>waiting??=new T.ImageLoader().loadAsync('./arena/greens.webp').then(im=>{sheet.dispose();sheet.image=im;sheet.needsUpdate=true},e=>{waiting=undefined;throw e})
+export const loadGreens=()=>waiting??=picture('arena/greens',{srgb:true}).then(t=>{sheet.dispose();sheet=t;for(const m of early)m.map=t;early.clear()},e=>{waiting=undefined;throw e})
 
 // Heads that are balls, not discs: where they lie in their cell, and how large.
 const heads:Partial<Record<Sprig,[number,number,number][]>>={hydrangeas:[[.31,.34,.27],[.72,.38,.26],[.43,.77,.24]],marigolds:[[.5,.52,.19],[.23,.23,.18],[.64,.19,.18]],rhodos:[[.26,.29,.24],[.72,.36,.23],[.45,.74,.21]],geraniums:[[.27,.32,.18],[.71,.28,.19],[.48,.65,.19]]}
@@ -23,7 +23,7 @@ const domed=new Set<Sprig>(['hydrangeas','marigolds','rhodos'])
 const air={value:new T.Vector4(0,.5,1,0)}
 const {sin,cos,PI,sqrt,max,min,round,atan2}=Math
 function leafage(){
- const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,vertexColors:true,map:sheet})
+ const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.7,vertexColors:true,map:sheet});if(!sheet.name)early.add(m)
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{air,...stirred})
   s.vertexShader='attribute vec4 leaf;uniform vec4 air,landed,passing;varying vec4 vLeaf;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -65,7 +65,7 @@ function leafage(){
 let cloth:{lit:T.MeshStandardMaterial,cast:T.MeshDepthMaterial}|undefined
 const material=()=>{
  if(!cloth){
-  cloth={lit:leafage(),cast:new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,alphaTest:.4,side:T.DoubleSide,map:sheet})}
+  cloth={lit:leafage(),cast:new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,alphaTest:.4,side:T.DoubleSide,map:sheet})};if(!sheet.name)early.add(cloth.cast)
  }
  if(typeof fetch!=='undefined')loadGreens().catch(()=>{})
  return cloth

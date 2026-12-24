@@ -19,6 +19,7 @@ export function parse(v){
   else if(q==='round')o.round=true
   else if(q==='calm')o.calm=true
   else if(q.startsWith('weather='))o.weather=list(q).map(Number)
+  else if(q.startsWith('turn='))o.turn=list(q).map(Number)
   else if(q.startsWith('rider='))o.rider=list(q)
   else if(q.startsWith('ride='))o.saved=JSON.parse(readFileSync(q.slice(5),'utf8'))
   else if(q.startsWith('feel='))o.feel=list(q).map(Number)

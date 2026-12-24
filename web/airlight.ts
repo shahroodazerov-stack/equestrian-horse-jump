@@ -18,7 +18,7 @@ export type Airlight={
  extinction:number
 }&({sun:T.Vector3,towers?:never}|{origin:T.Vector3,towers:T.Vector3})
 type Cover=(x:number,y:number,z:number)=>number
-type Sky={sun:T.Vector3,soft:boolean,late:boolean,key:number,sky:number}
+type Sky={sun:T.Vector3,soft:boolean,late:boolean,key:number,sky:number,dust?:number}
 
 export function airlight(light:Sky,cover:Cover,trees:Plant[]=[],evening=false):Airlight{
  const data=new Uint8Array(width*height*depth*2)
@@ -75,7 +75,7 @@ export function airlight(light:Sky,cover:Cover,trees:Plant[]=[],evening=false):A
  diffuse.multiplyScalar(light.soft?.28:.21)
  // Low sun picks out the dust that a day of riding leaves in the air.
  if(evening)return {field,sun,direct:direct.set(1.,.60,.27).multiplyScalar(.50),diffuse:diffuse.set(.17,.15,.17),extinction:.0021}
- return {field,sun,direct,diffuse,extinction:light.late?.00098:light.soft?.0009:.00056}
+ return {field,sun,direct,diffuse,extinction:(light.late?.00098:light.soft?.0009:.00056)*(light.dust??1)}
 }
 // One channel per outdoor bank. Preserve the direction and colour of
 // each source even where all four overlap above the centre line.

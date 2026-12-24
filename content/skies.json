@@ -318,5 +318,133 @@
    "haze": 0.002,
    "disc": true
   }
+ },
+ "33": {
+  "name": "syferfontein_0d_clear",
+  "elevation": 3.5,
+  "rig": {
+   "sun": 0,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 0.2,
+   "exposure": 1.41,
+   "haze": 0.002,
+   "disc": false
+  }
+ },
+ "34": {
+  "name": "kloofendal_28d_misty",
+  "elevation": 28.5,
+  "rig": {
+   "sun": 3.4,
+   "tint": [
+    1.1,
+    1,
+    0.8
+   ],
+   "sky": 1.7,
+   "exposure": 1.45,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "35": {
+  "name": "rocky_ridge",
+  "elevation": 5.8,
+  "rig": {
+   "sun": 5.0,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 1.2,
+   "exposure": 1.45,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "36": {
+  "name": "snow_field_2",
+  "elevation": 7.0,
+  "rig": {
+   "sun": 0.9,
+   "tint": [
+    1.03,
+    1,
+    0.96
+   ],
+   "sky": 2.6,
+   "exposure": 1.55,
+   "haze": 0.002,
+   "disc": false
+  }
+ },
+ "37": {
+  "name": "qwantani_dawn",
+  "elevation": 8.4,
+  "rig": {
+   "sun": 4.2,
+   "tint": [
+    1.2,
+    1,
+    0.66
+   ],
+   "sky": 0.95,
+   "exposure": 1.7,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "38": {
+  "name": "industrial_sunset_02",
+  "elevation": 2.2,
+  "rig": {
+   "sun": 4.4,
+   "tint": [
+    1.2,
+    1,
+    0.66
+   ],
+   "sky": 0.95,
+   "exposure": 1.7,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "39": {
+  "name": "table_mountain_2",
+  "elevation": 7.3,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.06,
+    1,
+    0.89
+   ],
+   "sky": 1.1,
+   "exposure": 1.4,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "40": {
+  "name": "kloofendal_misty_morning",
+  "elevation": 44.3,
+  "rig": {
+   "sun": 1.5,
+   "tint": [
+    1.03,
+    1,
+    0.96
+   ],
+   "sky": 2.5,
+   "exposure": 1.45,
+   "haze": 0.002,
+   "disc": false
+  }
  }
 }

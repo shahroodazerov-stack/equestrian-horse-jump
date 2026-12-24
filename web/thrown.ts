@@ -2,6 +2,7 @@ import * as T from 'three'
 import {clip,rand} from './mesh'
 import {harrow} from './harrow'
 import type {Impression} from './footing'
+import {puddleAt,wetness} from './light/soak'
 
 // What the feet throw up. Each hoof strike and each push-off sends out a few
 // dozen small pictures that fly on their own arcs: sheets that tear into
@@ -120,7 +121,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   tone.setXYZW(i,col.r*shade,col.g*shade,col.b*shade,alpha)
   since=Math.min(since,tick);until=Math.max(until,tick+life*120)
  }
- const foam=linear(206,212,208),pond=linear(158,160,146),loam=linear(74,61,49),leaf=linear(92,116,48)
+ const foam=linear(206,212,208),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(74,61,49),leaf=linear(92,116,48)
  const {red,green,blue,damp}=harrow(site),grain=linear(red,green,blue),clump=grain.clone().multiplyScalar(.62-.12*damp)
  const share=low?.45:1
  type Contact={m:Impression,struck?:boolean,left?:boolean}
@@ -136,6 +137,19 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    put(kind,r,X+f*a0+b*o0,y+lift,Z-b*a0+f*o0,tick+1.6*r(),f*ahead+b*out,up,-b*ahead+f*out,drag,s0,s1,life,col,shade,alpha)
   }
   const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
+  const wet=ground==='water'?0:wetness(tick)
+  // Wet ground gives off no dust. It comes away in dark clods that hold together,
+  // and out of a puddle the foot drives a flat fan of dirty water.
+  const mire=(e:number,dark:number,lump:T.Color,crumb:T.Color)=>{
+   const pool=puddleAt(X,Z,wet,ground==='sand'?'sand':'turf'),back=kick?-1:.35,W=clip(wet*1.6)
+   times((kick?26:14)*e*(1-.5*pool),()=>fly('clod',back*(.3+3.*r())*e+(kick?0:(r()-.5)*2.2*e),(r()-.5)*1.6*e,(.7+2.3*r())*e,.45,.005+.019*r()**2.4,.006,1.,lump,dark*(.8+.5*r()),1.,.05,.02))
+   times((kick?16:12)*e*(1-.6*W),()=>fly('grains',back*(.35+1.9*r())*e+(kick?0:(r()-.5)*1.6*e),(r()-.5)*1.2*e,(.5+1.5*r())*e,2.,.025,.07+.06*r(),.5,crumb,dark*(.8+.4*r()),.95,.05,.01))
+   times((14+70*pool)*W*e,a=>{const q=(.4+2.5*r()**1.3)*e;fly('drop',kick?-(.2+3.*r())*e:Math.cos(a)*q+.4*e,kick?(r()-.5)*2.2*e:Math.sin(a)*q,(.7+2.9*r()**1.4)*e,.7,.0022+.0048*r()**3,.002,1.1,foam,.85,.85,.06)})
+   if(pool<=0)return
+   const p=pool*e
+   times((kick?7:15)*p,a=>{const q=(.9+1.3*r())*e;fly('sheet',kick?-(.7+1.5*r())*e:Math.cos(a)*q+.4*e,kick?(r()-.5)*1.3*e:Math.sin(a)*q,(.75+1.*r())*e,1.3,.05,.15+.07*r(),.30+.16*r(),murk,.8+.3*r(),.62,.07,0.)})
+   times((kick?34:62)*p,a=>{const q=(.5+2.5*r())*e;fly('drops',kick?-(.4+2.7*r())*e:Math.cos(a)*q+.5*e,kick?(r()-.5)*2.*e:Math.sin(a)*q,(.6+2.2*r()**1.4)*e,1.6,.03,.08+.11*r()**2,.7,murk,.6+.5*r(),.5+.3*r(),.07)})
+  }
   if(ground==='water'){
    const e=(kick?.62*pace*(hind?1:.7):.30+.80*pace)*(m.landing&&!kick?1.55:1)
    if(kick){
@@ -158,6 +172,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   }else if(ground==='sand'){
    const e=kick?1.32*pace*(hind?1:.55):m.landing?1.42:.12+.66*pace
    if(e<.05)return
+   if(wet>.12){mire(e,.62-.30*clip(wet*1.8),clump,grain);return}
    if(kick){
     times(30*e,()=>fly('grains',-(.35+2.3*r())*e,(r()-.5)*1.1*e,(.6+2.1*r())*e,1.9,.03,.10+.10*r(),.62,grain,.62+.44*r(),.95,.05,.02))
     times(30*e,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.010*r()**2,.004,.9,clump,.8+.5*r(),1.,.05,.02))
@@ -170,6 +185,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   }else{
    const e=kick?1.25*clip((m.speed-2.8)/4.2)*(hind?1:.42):(m.landing?1.15:.06+.36*pace)
    if(e<.05)return
+   if(wet>.42)mire(e*.7,.5,loam,loam)
    // Studs lift crumbs of soil with the grass still on them.
    const back=kick?-1:.25
    times((kick?15:7)*e,()=>fly('clod',back*(.5+3.1*r())*e+(kick?0:(r()-.5)*2*e),(r()-.5)*1.5*e,(.8+2.3*r())*e,.35,.004+.018*r()**2,.005,1.1,loam,.7+.6*r(),1.,.05,.02))

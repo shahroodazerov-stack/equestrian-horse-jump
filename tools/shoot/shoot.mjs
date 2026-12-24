@@ -32,6 +32,7 @@
 //                  rider=paces the riding school of school.ts: every change of pace, both hands, no fence
 //   before            the horse without what web/horse/pace-change.ts does
 //   weather=wet,rain,cloud,mist,wind   each from 0 to 1, the wind in metres a second. weather=.9,.5 is steady rain
+//   turn=from,to,rain,cloud   what the weather turns to between two seconds of the ride. weather=0,0,.6:turn=2,10,.9 brings a shower
 //   crop=x,y,w,h      fractions of the frame, from the top left
 //   crop=NAME         head neck shoulder quarters front hind hoofs horse rider face fence, or a joint like LFFoot
 //   eye=ahead,up,side,ahead,up,side,fov   free camera around the horse, from and to

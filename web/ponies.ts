@@ -2,12 +2,12 @@
 // horse from twelve sides in every beat of its stride. They are made in
 // tools/assets/horse/cards.mjs and lit like everything else in the scene.
 import * as T from 'three'
+import {picture} from './view/textures'
 import type {Pony} from './village'
 
 const cols=30,rows=20,sides=12,beats=25,wide=3.4,high=2.8,low_=-.06
 let sheets:[T.Texture,T.Texture]|undefined,waiting:Promise<void>|undefined
-const picture=async(url:string,srgb:boolean)=>{const i=new Image();i.src=url;await i.decode();const t=new T.Texture(i);t.anisotropy=4;t.needsUpdate=true;if(srgb)t.colorSpace=T.SRGBColorSpace;return t}
-export const loadPonies=()=>waiting??=Promise.all([picture('./crowd/horses.webp',true),picture('./crowd/horses-n.webp',false)]).then(p=>{sheets=p},()=>{waiting=undefined})
+export const loadPonies=()=>waiting??=Promise.all([picture('crowd/horses',{srgb:true,anisotropy:4}),picture('crowd/horses-n',{anisotropy:4})]).then(p=>{sheets=p},()=>{waiting=undefined})
 // First picture, count and strides a second for each gait.
 const gaits={stand:[0,1,0],walk:[1,8,.944],trot:[9,8,1.38],canter:[17,8,1.6]} as const
 export function ponies(root:T.Object3D,list:Pony[]){
