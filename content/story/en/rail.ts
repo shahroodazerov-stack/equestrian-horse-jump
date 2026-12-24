@@ -63,7 +63,7 @@ export const rail:Rail={
   ['hanneke','That is the {row} clear in a row.'],
   ['hanneke','Clear. Last year {inhere} it was {lastyear}.'],
   ['hanneke','Clear. This coffee is terrible. Walk {him}.'],
-  ['hanneke','Clear. {Best} was very nice.'],
+  ['hanneke','Clear. {Best}, that’s how I want it.'],
   ['tomek','Clear, good. I’ll take {him} to the wash bay before there’s a queue.'],
   ['tomek','Good. Walk {him} ten minutes, I still have to muck out.'],
   ['tomek','Clear. They’ve blocked the lorry in again, two trailers right behind us.'],
@@ -106,7 +106,7 @@ export const rail:Rail={
   ['hanneke','{Fence}. After {prev} you have to shorten straight away.'],
   ['hanneke','{Fence}. Last year {inhere} it was {lastyear}.'],
   ['hanneke','One down, {fence}. {Best} was good.'],
-  ['tomek','Just the one. Do you want {him} in the ice boots?'],
+  ['tomek','Just the one. I’ll put {him} in the ice boots.'],
   ['tomek','{Fence}, four faults. I’ll hose the front legs.'],
   ['tomek','One pole. Did you eat today? There’s soup at the lorry.']],
  wet:[
@@ -215,11 +215,11 @@ export const rail:Rail={
   ['halvard','{Gap}. Take a pull before the last one next time, you have the time.'],
   ['halvard','{Gap}. {He} looked a bit stiff on the left rein. Is {he}?']],
  valentinyou:[
-  ['valentin','{Gap}. Congratulations. What would you want for {horse}?'],
+  ['valentin','{Gap}. What would you want for {horse}?'],
   ['valentin','{Gap}. I will ask them to check the time.'],
-  ['valentin','Congratulations. You were in my way in the warm-up, by the way.'],
-  ['valentin','{Gap}. Your groom is good. What do you pay him?'],
-  ['valentin','Well done. Somebody has parked behind my lorry. Is that you?']],
+  ['valentin','You were in my way in the warm-up, by the way.'],
+  ['valentin','{Gap}. Your groom is good. I’d like to know what he gets.'],
+  ['valentin','Somebody has parked behind my lorry. Is that you?']],
  valentinthey:[
   ['valentin','{Gap}. It was a good class.'],
   ['valentin','{Gap}. We have a table tonight. It is paid for, so come if you like.'],
