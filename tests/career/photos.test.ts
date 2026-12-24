@@ -85,3 +85,32 @@ console.log([...texts].slice(0,12).join('\n'))
  assert.deepEqual(goes(Array.from({length:14},(_,i)=>p(i+1))).map(q=>q.id),['1','2']);assert.deepEqual([0,3,5].map(price),[25,40,60])
  console.log(`Mondays: ${mondays}, kept ${wait.length}.`)
 }
+// What had never been before. One fact on the page at most, always true, and it lies first.
+{
+ const {first,firstText,firsts}=await import('../../web/career/photos/firsts'),{blank}=await import('../../web/career/facts'),{clear,rounds}=await import('../../web/career/memory'),{weekend}=await import('../../web/career/monday'),{play}=await import('../../tools/career/play')
+ type P=Parameters<typeof first>[1];type R=ReturnType<typeof rounds>[number]
+ const m=blank();m.horses[1]={name:'Paperboat',sex:0,look:0,born:0}
+ const ride=(at:number,tall:number,more:Partial<R>={})=>{const f={k:'round',at,day:3,place:'paris',level:2,cls:'grandprix',tall,stage:0,h:1,fresh:90,end:1,faults:0,time:70,limit:75,...more} as R;m.facts.push(f);return f}
+ const pic=(r:R,s:Partial<Shot>):P=>({id:'a',of:1,h:r.h,horse:'Paperboat',at:r.at,season:1,week:r.at%52,place:r.place,level:r.level,cls:r.cls,name:'Class',tall:r.tall,day:3,stage:r.stage,nr:'',made:1,shot:{tick:1,kind:'effort',gate:3,num:'3',fence:'oxer',tall:1.3,wide:1,...s}}) as P
+ const says=(r:R,s:Partial<Shot>={})=>{const f=first(m,pic(r,s));return f&&firstText(f)}
+ assert.equal(says(ride(60,120)),undefined,'Nobody counts first times on the first day');ride(62,120);ride(64,125)
+ assert.equal(says(ride(66,140)),'First clear round at 1.40\u00a0m');assert.equal(says(ride(67,140)),undefined);assert.equal(says(ride(68,145,{faults:4,rails:[{n:3,kind:'oxer'}]})),undefined)
+ ride(69,130);assert.equal(says(ride(70,130,{end:3,stops:[{n:5,kind:'water'}],faults:8}),{kind:'stop',num:'5',fence:'water'}),'First refusal')
+ assert.equal(says(ride(71,130,{faults:4,rails:[{n:3,kind:'oxer'}]}),{kind:'rail'}),undefined);for(let i=0;i<6;i++)ride(72+i,130)
+ assert.equal(says(ride(80,130,{faults:4,rails:[{n:3,kind:'oxer'}]}),{kind:'rail'}),'First rail in 7 rounds')
+ // In careers that were ridden.
+ const heard=new Map<string,number>();let weeks=0
+ for(const [seed,level] of [[4,'fair'],[7,'strong']] as const)play({seed,level,seasons:2,on:{week(_,at){
+  const w=weekend(at.career),m=at.memory;if(w===undefined)return
+  const mine=rounds(m,{from:w,to:w});if(!mine.length)return;weeks++
+  const list=mine.flatMap(r=>{const at=(kind:Kind,s?:{n:number,part?:number,kind:string}):P=>({...pic(r,{kind,num:s?s.n+(s.part?' ABC'[s.part]:''):'2',fence:s?.kind==='water'?'water':'oxer'}),day:r.day??3})
+   return [at('effort'),...(r.rails?.length?[at('rail',r.rails[0])]:[]),...(r.stops?.length?[at('stop',r.stops[0])]:[]),...(clear(r)?[at('last')]:[]),at('effort',{n:5,kind:'water'}),at('close',{n:7,part:2,kind:'combination'})]}).map(p=>({p,n:1}))
+  const f=firsts(m,list);if(!f)return
+  const t=firstText(f.first),old=rounds(m,{h:f.p.h}).filter(r=>r.at<w);heard.set(f.first.k,(heard.get(f.first.k)??0)+1);assert.ok(t.length<60&&!/undefined|NaN/.test(t),t)
+  if(f.first.k==='height')assert.ok(!old.some(r=>clear(r)&&!r.stage&&r.tall>=f.p.tall),t)
+  if(f.first.k==='over'&&f.first.place)assert.ok(old.some(r=>r.place===(f.first as {place?:string}).place&&r.stops?.length),t)
+  if(process.argv.includes('-v'))console.log(t)
+ }}})
+ assert.ok(heard.size>3&&[...heard.values()].reduce((a,b)=>a+b,0)<weeks*.6,'Not on all Mondays: '+JSON.stringify([...heard]))
+ console.log(`Firsts: ${JSON.stringify([...heard])} on ${weeks} Mondays.`)
+}

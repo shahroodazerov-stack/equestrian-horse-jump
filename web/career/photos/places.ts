@@ -34,8 +34,8 @@ export const from=(h:Horse,ahead:number,side:number,up:number):At=>[h.x+ahead*si
 // Head, chest and rider. The quarters may be behind a wing, as they are in every paper.
 export const seen=(h:Horse):At[]=>[from(h,1.3,0,h.up+1.75),from(h,.8,0,h.up+1.2),from(h,.1,0,h.up+2.2)]
 // What he would rather have free as well, before he takes the first place that will do:
-// the boot of the rider, the girth and the loins, so that no post of the wing cuts the pair in two.
-export const whole=(h:Horse):At[]=>[from(h,0,0,h.up+.95),from(h,.35,0,h.up+.85),from(h,-.55,0,h.up+1.1)]
+// the boot of the rider, the girth, the loins and the hip, so that no post of the wing cuts the pair in two.
+export const whole=(h:Horse):At[]=>[from(h,0,0,h.up+.95),from(h,.35,0,h.up+.85),from(h,-.55,0,h.up+1.1),from(h,-.85,0,h.up+.95)]
 // `sun` is the way the light falls, along the ground. He has it at his back if he can.
 // `not` are the styles of the pictures he has already: three of the same would be one.
 export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[number,number],not:readonly Style[]=[]):Place{
@@ -53,10 +53,11 @@ export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[numb
  return best
 }
 // What has to be in the frame beside horse and rider: the rail under him, and in a stop
-// the whole width that he did not jump.
-export function rails(c:Course,i:number,kind:Kind):At[]{
+// the whole width that he did not jump. From straight in front the top rail is enough, or
+// the horse is a small thing over a lot of wood.
+export function rails(c:Course,i:number,kind:Kind,style?:Style):At[]{
  const g=c.g[i];if(!g?.k||kind==='turn')return []
- const wide=min(g.w/2,kind==='stop'?1.9:1.45),low=max(0,g.h-(kind==='stop'?1.1:.62))
+ const near=style==='front'&&kind!=='stop'&&kind!=='rail',wide=min(g.w/2,kind==='stop'?1.9:near?1.1:1.45),low=max(0,g.h-(kind==='stop'?1.1:near?.24:.62))
  return [0,g.l].flatMap(a=>[wide,-wide].flatMap(s=>[on(g,a,s,g.h),on(g,a,s,low)]))
 }
 export type Frame={to:At,fov:number}

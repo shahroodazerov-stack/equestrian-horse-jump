@@ -54,7 +54,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  const sin=Math.sin(s[3]),cos=Math.cos(s[3]),out=(k:number,side:number,up:number):At=>[h.x+k*sin+side*cos,h.y+up,h.z-k*cos+side*sin]
  const hooves=[0,1,2,3].map(j=>{const f=48+j*4;return [s[1]+s[f]*sin+s[f+2]*cos,s[33]+s[f+1],-(s[2]+s[f]*cos-s[f+2]*sin)] as At})
  const muzzle=eyes.map((e):At=>[e.x+.42*sin,e.y-.34,e.z-.42*cos])
- const all=[...hooves,...muzzle,...face.map(([x,y,z]):At=>[x,y+.24,z]),out(-1.25,0,h.up+1.45),...rails(ride.c,shot.gate,shot.kind)]
+ const all=[...hooves,...muzzle,...face.map(([x,y,z]):At=>[x,y+.24,z]),out(-1.25,0,h.up+1.45),...rails(ride.c,shot.gate,shot.kind,place.style)]
  const c=view.r.domElement,aspect=c.width/c.height,ratio=size.w/size.h,wide=aspect>ratio,cw=wide?c.height*ratio:c.width,ch=wide?c.height:c.width/ratio
  // Nobody holds a long lens quite level while a horse comes at him.
  const {to,fov}=frame(place.at,all,ratio,[sin,-cos],shot.kind==='turn'?.72:.84),eye=new PerspectiveCamera(widened(fov,ch/c.height),aspect,.3,1800)
@@ -72,7 +72,18 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
 // The print out of the canvas. Called in the same task as the last picture.
 export function cutOut(from:HTMLCanvasElement,[x,y,w,h]:[number,number,number,number]):HTMLCanvasElement{
  const c=document.createElement('canvas');c.width=size.w;c.height=size.h
- const g=c.getContext('2d')!;g.imageSmoothingQuality='high';g.drawImage(from,x,y,w,h,0,0,size.w,size.h);return c
+ const g=c.getContext('2d')!;g.imageSmoothingQuality='high';g.drawImage(from,x,y,w,h,0,0,size.w,size.h);lift(g);return c
+}
+// A dark horse against the light is brought up before the print is made, as every one of
+// them does it at the desk. What is black stays black, and a picture with light on the
+// pair is left alone. Measured on the darker half of the middle, where the two of them are.
+export const lifted=(dark:number)=>dark>=.12?1:Math.max(.74,Math.log(.12)/Math.log(Math.max(.02,dark)))
+function lift(g:CanvasRenderingContext2D){
+ const all=g.getImageData(0,0,size.w,size.h),d=all.data,v:number[]=[]
+ for(let y=Math.round(size.h*.2);y<size.h*.68;y+=4)for(let x=Math.round(size.w*.36);x<size.w*.64;x+=4){const i=4*(y*size.w+x);v.push(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])}
+ const half=v.sort((a,b)=>a-b).slice(0,v.length>>1),k=lifted(half.reduce((n,q)=>n+q,0)/half.length/255);if(k===1)return
+ const to=Uint8ClampedArray.from({length:256},(_,v)=>255*(v/255)**k);for(let i=0;i<d.length;i+=4){d[i]=to[d[i]];d[i+1]=to[d[i+1]];d[i+2]=to[d[i+2]]}
+ g.putImageData(all,0,0)
 }
 export async function jpeg(c:HTMLCanvasElement):Promise<Blob|undefined>{
  for(const q of [.88,.82,.76,.7,.62,.54]){
