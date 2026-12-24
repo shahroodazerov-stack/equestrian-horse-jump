@@ -25,7 +25,7 @@ import {app} from '../../app/state'
 import {today} from '../showday'
 import type {Career} from '../../career'
 import type {Memory} from '../facts'
-import {freeze,photograph} from './still'
+import {freeze,looked,photograph} from './still'
 import {Stage} from './stage'
 import {plates} from './plates'
 import {arrivalOf,type Arrival} from './what'
@@ -106,7 +106,7 @@ onScreen('arrival',{open:go,frame(_,dt){
  }
  if(held)return
  const step=Math.min(dt,.1)
- if(w.still){w.clock+=step;if(w.clock>=w.a.seconds*.5)end();return}
+ if(w.still){w.clock+=step;if(w.clock>=looked)end();return}
  const {stage}=w
  app.audio.impacts.listen(app.view.listener())
  stage.step(step,heard(w));app.audio.flush(stage.ticks,w.a.course)
