@@ -4,12 +4,13 @@
 // mills in their row on the dyke, and in the pearl-grey haze the bridge with
 // its one bent mast and the towers of the city.
 import * as T from 'three'
+import {lived,shutters as leaves,stack,downpipe,scaffold} from './lived'
 import {group} from '../mesh'
 import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
 import {Body,along,type P3} from './body'
 import {Face,courses,limb,membrane,plan,towers,turning,type Tier} from './joinery'
-import {arches,ball,dice,pool,sash} from './masonry'
+import {arches,ball,dice,pool,sash,swell,type Lift} from './masonry'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
 import {aired,mound,turfed} from './sward'
@@ -55,8 +56,8 @@ function gevel(b:Body,x:number,z:number,yaw:number,w:number,floors:number,i:numb
  const kind=i%4;if(kind===0||kind===2){const n=5;for(let e=0;e<n;e++){const q=h*(1-e/n)+.12;f.box(B,-q,q,H+e*A/n,H+(e+1)*A/n,-.5,.02,'b');for(const t of [-1,1])f.box(S,t*q-(t>0?h/n+.08:.08),t*q+(t>0?.08:h/n+.08),H+(e+1)*A/n,H+(e+1)*A/n+.17,-.6,.12)}f.box(B,-.55,.55,H+A,H+A+1.1,-.5,.02,'b');f.box(S,-.7,.7,H+A+1.1,H+A+1.3,-.6,.12)}
  else{const n=low?6:14,E=(t:number)=>kind===1?t<.12?h:h*(.46+.54*(1-min(1,(t-.12)/.42))**2.2):h*(1-.62*t**.8-.12*sin(PI*t));for(let e=0;e<n;e++){const t=e/n,q=(e+1)/n,a=E(t),c=E(q);b.quad(B,f.at(-a,H+t*A,.02),f.at(a,H+t*A,.02),f.at(c,H+q*A,.02),f.at(-c,H+q*A,.02),f.way(1,0));b.quad(B,f.at(a,H+t*A,-.5),f.at(-a,H+t*A,-.5),f.at(-c,H+q*A,-.5),f.at(c,H+q*A,-.5));for(const o of [-1,1])b.bar(S,f.at(o*a,H+t*A,-.2),f.at(o*c,H+q*A,-.2),.7,.22)}f.box(S,-E(1)-.2,E(1)+.2,H+A,H+A+.25,-.6,.2);b.tri(S,f.at(-E(1)-.1,H+A+.25,.1),f.at(E(1)+.1,H+A+.25,.1),f.at(0,H+A+1.3,.1));b.tri(S,f.at(E(1)+.1,H+A+.25,-.4),f.at(-E(1)-.1,H+A+.25,-.4),f.at(0,H+A+1.3,-.4))}
  const T0=H+A-.5;courses(b,R,f.at(-h-.1,H-.05,-L),f.at(-h-.1,H-.05,-.4),f.at(0,T0,-.4),f.at(0,T0,-L),low?1.6:.6);courses(b,R,f.at(h+.1,H-.05,-.4),f.at(h+.1,H-.05,-L),f.at(0,T0,-L),f.at(0,T0,-.4),low?1.6:.6)
- const n=w>7.4?3:2,win=(u:number,v:number,q:number,t:number,sh:boolean)=>{f.box(W,u-q/2-.12,u+q/2+.12,v-.12,v+t+.12,0,.06,'k');f.box(glass(),u-q/2,u+q/2,v,v+t,.06,.08,'k');if(!low){f.box(W,u-.035,u+.035,v,v+t,.08,.12,'ktb');for(let e=1;e<4;e++)f.box(W,u-q/2,u+q/2,v+e*t/4-.025,v+e*t/4+.025,.08,.12,'klr')}f.box(S,u-q/2-.2,u+q/2+.2,v+t+.12,v+t+.42,0,.08,'k');if(sh)for(const e of [-1,1]){f.box(D,u+e*(q/2+.42)-.3,u+e*(q/2+.42)+.3,v,v+t,.02,.1,'k');b.tri(W,f.at(u+e*(q/2+.42)-.26,v+.1,.11),f.at(u+e*(q/2+.42)+.26,v+.1,.11),f.at(u+e*(q/2+.42),v+t*.5,.11))}}
- for(let e=0;e<floors;e++){for(let a=0;a<n;a++)win(-h+(a+.5)*w/n,g+e*s+.45,1.15,2.1,(i+e)%2===0&&n<3);if(e)f.box(S,-h,h,g+e*s-.15,g+e*s+.02,0,.06,'k')}f.box(S,-h,h,g-.2,g+.1,0,.14,'k');win(0,H+.8,1.2,1.9,true);for(let a=1;a<n;a++)win(-h+(a+.5)*w/n,.9,1.3,2.6,false);const u=-h+w/n/2;f.box(S,u-.85,u+.85,0,3.5,0,.14,'k');f.box(D,u-.58,u+.58,.2,2.6,.14,.2,'k');f.box(glass(),u-.58,u+.58,2.7,3.3,.14,.17,'k');for(let e=0;e<3;e++)f.box(S,u-1,u+1,-.5,.2-.2*e,.1,.6+.35*e,'k');b.bar(tar(),f.at(0,H+A*.66,0),f.at(0,H+A*.66,1.3),.22,.26);const c=f.at(h*.5,0,-L*.5);b.slab(B,c[0],T0+.2,c[2],1.1,3.4,.8,'b');for(const q of [-.25,.25])b.turn(R[0],c[0]+q,c[2],[[.16,T0+1.9],[.13,T0+2.6]],5)
+ const n=w>7.4?3:2,win=(u:number,v:number,q:number,t:number,sh:boolean)=>{f.box(W,u-q/2-.12,u+q/2+.12,v-.12,v+t+.12,0,.06,'k');{const c=.55+1.1*spread(i*17+u*3.1+v);b.hue=[c,c,c*1.05]}f.box(glass(),u-q/2,u+q/2,v,v+t,.06,.08,'k');b.hue=undefined;lived(f,u,v,q,t,.08);if(!low){f.box(W,u-.035,u+.035,v,v+t,.08,.12,'ktb');for(let e=1;e<4;e++)f.box(W,u-q/2,u+q/2,v+e*t/4-.025,v+e*t/4+.025,.08,.12,'klr')}f.box(S,u-q/2-.2,u+q/2+.2,v+t+.12,v+t+.42,0,.08,'k');if(sh)leaves(f,u,v,q+.24,t,D,.06,!low)}
+ for(let e=0;e<floors;e++){for(let a=0;a<n;a++)win(-h+(a+.5)*w/n,g+e*s+.45,1.15,2.1,(i+e)%2===0&&n<3);if(e)f.box(S,-h,h,g+e*s-.15,g+e*s+.02,0,.06,'k')}f.box(S,-h,h,g-.2,g+.1,0,.14,'k');win(0,H+.8,1.2,1.9,true);for(let a=1;a<n;a++)win(-h+(a+.5)*w/n,.9,1.3,2.6,false);const u=-h+w/n/2;f.box(S,u-.85,u+.85,0,3.5,0,.14,'k');f.box(D,u-.58,u+.58,.2,2.6,.14,.2,'k');f.box(glass(),u-.58,u+.58,2.7,3.3,.14,.17,'k');for(let e=0;e<3;e++)f.box(S,u-1,u+1,-.5,.2-.2*e,.1,.6+.35*e,'k');b.bar(tar(),f.at(0,H+A*.66,0),f.at(0,H+A*.66,1.3),.22,.26);stack(f,(i%2?1:-1)*h*.45,T0-2.4,-L*(.35+.3*spread(i)),1.1,3.6+spread(i+4),.8,B,1+i%3);if(!low)downpipe(f,(i%2?1:-1)*(h-.16),-.4,H-.2,.02)
 }
 // ---------------------------------------------------------------- mills
 // Eight sides of thatch over a brick foot, a stage to reach the sails from, a cap that follows the wind.
@@ -76,8 +77,8 @@ function rushes(b:Body,n:number,at:(r:()=>number)=>[number,number],y:number,seed
  const r=dice(seed),G=[0x6f8a45,0x86995a,0x5d7a3c,0xa8a468].map(c=>paint('canvas',c)),B=paint('canvas',0x8a6448);for(let i=0;i<n;i++){const [x,z]=at(r),a=6.28*r(),h=1.5+1.1*r(),l=.25+.35*r(),w=.035+.02*r(),c=cos(a),s=sin(a),m=G[floor(r()*4)],p:P3=[x,y,z],q:P3=[x+c*l*.35,y+h*.62,z+s*l*.35],e:P3=[x+c*l,y+h,z+s*l],o=(v:P3,k:number):P3=>[v[0]-s*w*k,v[1],v[2]+c*w*k];b.leaf(m,o(p,-1),o(p,1),o(q,.8),o(q,-.8),[0,1,0]);b.tri(m,o(q,-.8),o(q,.8),e,[0,1,0]);b.tri(m,o(q,.8),o(q,-.8),e,[0,1,0]);if(i%6===0){const t:P3=[x+c*.1,y+h+.35,z+s*.1];b.pipe(B,[[x,y+h*.5,z],t],.02,3);b.pipe(B,[[t[0],t[1]-.1,t[2]],[t[0]+.06*c,t[1]+.3,t[2]+.06*s]],.07,4,.02)}}
 }
 // A flat-bottomed barge: round bows, a leeboard on each side, one tall brown sail.
-function barge(b:Body,x:number,z:number,yaw:number,s:number,i:number,low:boolean){
- const f=new Face(b,x,-.2,z,yaw),n=low?6:12,H=paint('steel',[0x2b3a35,0x23303c,0x3a2c26][i%3]),Y=paint('timber',0xc99b4f),C=[[0x9a4f33,0x8c452c],[0xb0683e,0xa45e37],[0xe7dcc0,0xdccfae]][i%3].map(c=>paint('canvas',c)),W=(t:number)=>2.3*(1-abs(2*t-1)**4)**.7+.05,U=(t:number)=>-9.5+19*t,h=(t:number)=>1.5+1.1*abs(2*t-1)**2.4;for(let e=0;e<n;e++){const t=e/n,q=(e+1)/n;for(const o of [-1,1])for(const [a,c,m] of [[0,.82,H],[.82,1,Y]] as [number,number,M][]){const p=(k:number,v:number)=>f.at(U(k)*s,v*h(k)*s,o*W(k)*s);o>0?b.quad(m,p(t,a),p(q,a),p(q,c),p(t,c)):b.quad(m,p(q,a),p(t,a),p(t,c),p(q,c))}b.quad(oak(),f.at(U(t)*s,h(t)*.85*s,W(t)*s),f.at(U(q)*s,h(q)*.85*s,W(q)*s),f.at(U(q)*s,h(q)*.85*s,-W(q)*s),f.at(U(t)*s,h(t)*.85*s,-W(t)*s))}
+function barge(b:Body,x:number,z:number,yaw:number,s:number,i:number,low:boolean,y=0){
+ const f=new Face(b,x,y-.2,z,yaw),n=low?6:12,H=paint('steel',[0x2b3a35,0x23303c,0x3a2c26][i%3]),Y=paint('timber',0xc99b4f),C=[[0x9a4f33,0x8c452c],[0xb0683e,0xa45e37],[0xe7dcc0,0xdccfae]][i%3].map(c=>paint('canvas',c)),W=(t:number)=>2.3*(1-abs(2*t-1)**4)**.7+.05,U=(t:number)=>-9.5+19*t,h=(t:number)=>1.5+1.1*abs(2*t-1)**2.4;for(let e=0;e<n;e++){const t=e/n,q=(e+1)/n;for(const o of [-1,1])for(const [a,c,m] of [[0,.82,H],[.82,1,Y]] as [number,number,M][]){const p=(k:number,v:number)=>f.at(U(k)*s,v*h(k)*s,o*W(k)*s);o>0?b.quad(m,p(t,a),p(q,a),p(q,c),p(t,c)):b.quad(m,p(q,a),p(t,a),p(t,c),p(q,c))}b.quad(oak(),f.at(U(t)*s,h(t)*.85*s,W(t)*s),f.at(U(q)*s,h(q)*.85*s,W(q)*s),f.at(U(q)*s,h(q)*.85*s,-W(q)*s),f.at(U(t)*s,h(t)*.85*s,-W(t)*s))}
  f.box(oak(),-7*s,-2*s,1.3*s,2.4*s,-1.3*s,1.3*s,'b');for(const o of [-1,1])b.leaf(Y,f.at(-1.4*s,.2*s,o*2.45*s),f.at(.8*s,.1*s,o*2.45*s),f.at(.2*s,2*s,o*2.4*s),f.at(-.8*s,2*s,o*2.4*s));b.pipe(Y,[f.at(2*s,1,0),f.at(1.8*s,18*s,0)],.2*s,6,.1*s);const N=low?3:7,A=[[-8,3,1],[1.7,2.8,.1],[1.7,15.6,.1],[-4.4,18.6,.7]],at=(u:number,v:number)=>{const q=(k:number)=>(A[0][k]*(1-u)+A[1][k]*u)*(1-v)+(A[3][k]*(1-u)+A[2][k]*u)*v;return f.at(q(0)*s,q(1)*s,(q(2)+1.2*sin(PI*u)*sin(PI*(.2+.7*v)))*s)};for(let u=0;u<N;u++)for(let v=0;v<N;v++)b.leaf(C[u%2],at(u/N,v/N),at((u+1)/N,v/N),at((u+1)/N,(v+1)/N),at(u/N,(v+1)/N),[0,1,0]);b.leaf(C[0],f.at(9.6*s,2.8*s,0),f.at(2.4*s,2.9*s,.7*s),f.at(2*s,15*s,.05),f.at(1.96*s,15.2*s,0));b.leaf(orange(),f.at(1.8*s,17.6*s,0),f.at(-.9*s,17.5*s,.3*s),f.at(-.9*s,18.1*s,.3*s),f.at(1.8*s,18.2*s,0))
 }
 // The drawbridge: white balance beams that a child can move with a chain.
@@ -88,7 +89,8 @@ function bridge(b:Body,x:number,z:number,low:boolean){
  void low
 }
 const dykeA=cam(8,235),dykeB=cam(25,600)
-const dyke=(x:number,z:number)=>{const dx=dykeB[0]-dykeA[0],dz=dykeB[1]-dykeA[1],l=hypot(dx,dz),t=((x-dykeA[0])*dx+(z-dykeA[1])*dz)/l,o=abs((x-dykeA[0])*dz-(z-dykeA[1])*dx)/l,e=max(0,-60-t,t-l-60);return 5.2*max(0,1-max(0,o-5)/13)*exp(-((e/24)**2))-.6}
+const reach:Lift=[165,820,27],tide=swell(reach)
+const dyke=(x:number,z:number)=>{const dx=dykeB[0]-dykeA[0],dz=dykeB[1]-dykeA[1],l=hypot(dx,dz),t=((x-dykeA[0])*dx+(z-dykeA[1])*dz)/l,o=abs((x-dykeA[0])*dz-(z-dykeA[1])*dx)/l,e=max(0,-60-t,t-l-60);return 5.2*max(0,1-max(0,o-5)/13)*exp(-((e/24)**2))-.6+tide(x,z)}
 // The bridge over the river: one mast of white steel that leans back and is bent at the waist, a fan of cables.
 function crossing(root:T.Object3D){
  const b=new Body(),W=paint('steel',0xf3f5f5),C=paint('steel',0xdde2e4),A=cam(23,790),B=cam(47,700),L=hypot(B[0]-A[0],B[1]-A[1]),at=(t:number,y:number,o=0):P3=>[A[0]+(B[0]-A[0])*t-(B[1]-A[1])/L*o,y,A[1]+(B[1]-A[1])*t+(B[0]-A[0])/L*o],deck=(t:number)=>14+7*sin(PI*min(1,max(0,t)))
@@ -109,7 +111,8 @@ function laurens(root:T.Object3D,low:boolean){
 function shore(k:Work,low:boolean){
  const {b,r}=k,K=klinker(),S=stone();// Quays of brick with a cap of stone, iron rings, steps down to the water.
  for(const z of [-71,-87.4]){b.slab(K,-4,.0,z,124,1.5,.7,'b',[1,0,0]);b.slab(S,-4,.82,z,124,.2,.95,'',[1,0,0])}b.slab(paint('brick',0x9c7260),-18,.45,-90.6,96,.5,5.8,'b',[1,0,0]);for(let i=0;i<14;i++){const x=-62+i*8;b.turn(dark(),x,-88.4,[[.16,.7],[.12,1.4],[.06,1.6],[.05,4.6]],low?5:8);b.turn(paint('glass',0xf4e8c8),x,-88.4,[[.14,4.6],[.28,5.1],[.22,5.4]],6);b.turn(dark(),x,-88.4,[[.32,5.35],[.1,5.7],[0,5.9]],6)}
- rushes(b,low?260:1500,q=>[-56+104*q()**.9,-72.2-1.5*q()],.1,31);rushes(b,low?300:2000,q=>{const z=-66+130*q();return [62.5+2.2*sin(z*.09)+3*q(),z]},.05,47)
+ rushes(b,low?260:1500,q=>[-56+104*q()**.9,-72.2-1.5*q()],.1,31);// Reeds in three clumps only: between them the lake comes to the foot of the bank.
+ rushes(b,low?220:1300,q=>{const t=q(),c=[[-63,7],[-17,4],[41,20]][t<.3?0:t<.42?1:2];return [62.7+1.4*q()+1.2*sin(t*40),c[0]+c[1]*(q()+q()-1)]},-.35,47)
  // Skiffs in the canal, bicycles on the bridge side, a long jetty in the lake.
  for(const [x,c] of [[-44,0x24493c],[-27,0xf3f0e4],[-9,0xc8562c],[33,0x23405e]] as [number,number][]){const f=new Face(b,x,.1,-80+2*sin(x),.12*sin(x)),m=paint('timber',c);b.quad(m,f.at(-3,0,.7),f.at(3,0,.7),f.at(3.2,.8,1),f.at(-3.2,.8,1));b.quad(m,f.at(3,0,-.7),f.at(-3,0,-.7),f.at(-3.2,.8,-1),f.at(3.2,.8,-1));b.tri(m,f.at(3,0,.7),f.at(4.4,.9,0),f.at(3.2,.8,1));b.tri(m,f.at(3,0,-.7),f.at(3.2,.8,-1),f.at(4.4,.9,0));b.quad(oak(),f.at(-3.2,.5,.9),f.at(3.6,.5,.7),f.at(3.6,.5,-.7),f.at(-3.2,.5,-.9));b.leaf(m,f.at(-3.2,.8,1),f.at(-3.2,.8,-1),f.at(-3,0,-.7),f.at(-3,0,.7));for(const u of [-1.4,.8])f.box(oak(),u-.15,u+.15,.62,.7,-.9,.9)}
  for(let i=0,n=low?14:52;i<n;i++)b.slab(oak(),64+i*42/n,.75,6,42/n-.06,.09,2.6,'b',[0,0,1]);for(let i=0;i<8;i++)for(const s of [-1,1])b.turn(tar(),65+i*5.6,6+s*1.35,[[.15,-1],[.15,1.9],[.03,2.05]],low?5:8)
@@ -117,18 +120,19 @@ function shore(k:Work,low:boolean){
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1711),low=m.low,land=group(m.sc);land.name='Kralingen';shore(k,low)
- pool(land,{x0:-62,x1:58,z0:-87.1,z1:-71.3,y:.08,colour:0x2c3f3a,name:'Canal'});pool(land,{x0:63,x1:620,z0:-700,z1:140,y:.02,colour:0x3f5560,name:'The lake'});pool(land,{x0:-200,x1:63,z0:-700,z1:-118,y:.02,colour:0x3f5560,name:'The lake behind the houses'})
- const h=new Body();let x=-64;[7.2,6.6,8.0,6.8,7.6,6.4,8.2,7,7.4].forEach((w,i)=>{gevel(h,x+w/2,-94-.6*(i%2),0,w,[3,4,3,4,3,3,4,3,4][i],i,low);x+=w+.03});bridge(h,14,-79,low);const e=group(land);h.into(e);settle(e);e.name='Canal houses and drawbridge'
- const q=new Body();for(let i=0;i<6;i++){const t=(i+.2)/5.6,X=dykeA[0]+(dykeB[0]-dykeA[0])*t,Z=dykeA[1]+(dykeB[1]-dykeA[1])*t;mill(land,q,X,4.2,Z,-.35+.05*i,1.5,i,low,1.0)}far(land,q,'Mills on the dyke',1.0,1);const g=new Body();mill(land,g,92,.4,-62,-.72,1.12,7,low,0);const o=group(land);g.into(o);settle(o);o.name='Mill by the lake';mound(land,turfed('maas',{wild:.6,mown:0}),{x0:-40,x1:300,z0:-560,z1:-120,nx:low?50:110,nz:low?60:140,h:dyke,name:'Dyke'})
- mound(land,turfed('maas',{wild:.5}),{x0:76,x1:108,z0:-78,z1:-46,nx:20,nz:20,h:(x,z)=>1.0*max(0,1-(hypot(x-92,z+62)/15)**3)-.35,name:'Mill island'})
- const s=new Body();([[40,190,-.55,1.25,0],[47.5,150,-.6,1.1,1],[33,250,-.9,1.25,2],[55,185,-1.2,1.2,0],[29,330,-.2,1.2,1],[51,290,-.9,1.2,2]] as number[][]).forEach(([a,d,y,z,i])=>barge(s,...cam(a,d),y,z,i,low));for(let i=0;i<20;i++){const [X,Z]=cam(9+i*2.3,340+200*abs(sin(i*2.7))),v=8+3*sin(i);s.bar(P.white(),[X-2.2,.2,Z],[X+2.4,.2,Z],1.3,.8);s.leaf(paint('canvas',i%6===2?0xec7a24:0xf8f6ee),[X+.3,.9,Z],[X-2.4,1,Z+.6],[X-1.2,v*.62,Z+.4],[X+.5,v,Z]);s.leaf(paint('canvas',0xf8f6ee),[X+2.4,.6,Z],[X+.5,1,Z+.4],[X+.6,v*.7,Z+.1],[X+.55,v*.76,Z])}far(land,s,'Sails on the lake',.8,1)
- crossing(land);towers(land,city(),{murk:2.6,k:1.6,name:'City in the haze'});laurens(land,low);const root=end();root.name='Canal';return root
+ pool(land,{x0:-62,x1:58,z0:-87.1,z1:-71.3,y:.08,colour:0x2c3f3a,name:'Canal'});const lake=group(land);pool(lake,{x0:63,x1:760,z0:-760,z1:140,y:.02,colour:0x34586a,name:'The lake',lift:reach,gleam:[48.5,4.6,1.25]});pool(lake,{x0:-200,x1:63,z0:-760,z1:-118,y:.02,colour:0x34586a,name:'The lake behind the houses',lift:reach});aired(lake,5,1)
+ const h=new Body();let x=-64;[7.2,6.6,8.0,6.8,7.6,6.4,8.2,7,7.4].forEach((w,i)=>{gevel(h,x+w/2,-94-.6*(i%2),0,w,[3,4,3,4,2,3,4,3,4][i],i,low);if(i===6)scaffold(new Face(h,x+w/2,.5,-94,0),-w/2+.2,w/2-.2,15.2,.75,0xb9cbb4);x+=w+.03});bridge(h,14,-79,low);const e=group(land);h.into(e);settle(e);e.name='Canal houses and drawbridge'
+ const q=new Body();for(let i=0;i<6;i++){const t=(i+.2)/5.6,X=dykeA[0]+(dykeB[0]-dykeA[0])*t,Z=dykeA[1]+(dykeB[1]-dykeA[1])*t;mill(land,q,X,4.2+tide(X,Z),Z,-.35+.05*i-.09*sin(i*2.6),1.5-.16*(i%3===1?1:0),i,low,1.0)}far(land,q,'Mills on the dyke',1.0,1);const g=new Body();mill(land,g,82,.4,-84,-.6,1.12,7,low,0);const o=group(land);g.into(o);settle(o);o.name='Mill by the lake';mound(land,turfed('maas',{wild:.6,mown:0}),{x0:-40,x1:300,z0:-560,z1:-120,nx:low?50:110,nz:low?60:140,h:dyke,name:'Dyke'})
+ mound(land,turfed('maas',{wild:.5}),{x0:66,x1:98,z0:-100,z1:-68,nx:20,nz:20,h:(x,z)=>1.0*max(0,1-(hypot(x-82,z+84)/15)**3)-.35,name:'Mill island'})
+ const s=new Body();// One close by, one far out, the rest on their way home. Open water between them.
+ ([[45.2,262,-.3,1.2,0],[55.8,470,-1.25,1.1,2],[32.6,430,-.8,1.2,1],[41.2,600,-.15,1.15,1]] as number[][]).forEach(([a,d,y,z,i])=>{const [X,Z]=cam(a,d);barge(s,X,Z,y,z,i,low,tide(X,Z))});for(let i=0;i<20;i++){const [X,Z]=cam(9+i*2.35+1.6*sin(i*4.1),330+330*abs(sin(i*2.7))),v=8+3*sin(i),y0=tide(X,Z);s.bar(P.white(),[X-2.2,y0+.2,Z],[X+2.4,y0+.2,Z],1.3,.8);s.leaf(paint('canvas',i%6===2?0xec7a24:0xf8f6ee),[X+.3,y0+.9,Z],[X-2.4,y0+1,Z+.6],[X-1.2,y0+v*.62,Z+.4],[X+.5,y0+v,Z]);s.leaf(paint('canvas',0xf8f6ee),[X+2.4,y0+.6,Z],[X+.5,y0+1,Z+.4],[X+.6,y0+v*.7,Z+.1],[X+.55,y0+v*.76,Z])}far(land,s,'Sails on the lake',.8,1)
+ {const g=group(land);g.position.y=tide(...cam(36,740));crossing(g)}towers(land,city(),{murk:2.6,k:1.6,name:'City in the haze'});laurens(land,low);const root=end();root.name='Canal';return root
 }
 const spread=(i:number)=>{const s=sin(i*127.1+21)*43758.5453;return s-floor(s)}
 const beech=(x:number,z:number,h:number,i:number,w=.86)=>({kind:'olive' as const,x,z,h,w:h*w,yaw:i*2.3,tint:.86+.26*spread(i)})
 export const rotterdam:Setting={
  roofs:{1:{build:stand,way:'planks',open:shade,full:.86}},build,
- fair:{open:[false,false,true,false],clear:[70,34,30,60],halls:2,shops:2,lorries:4,cars:14,rows:[],cameras:[[51.8,68.5,0]]},
+ fair:{open:[false,false,true,false],clear:[70,34,30,640],halls:2,shops:2,lorries:4,cars:14,rows:[],cameras:[[51.8,68.5,0]]},
  land:{keep:(x,z,h)=>!(z<-60&&x>-220)&&!(x>46&&z<140)&&!(h&&z<60&&x>-160)&&!(z>90&&z<240&&abs(x-14)<100),mark:()=>undefined,
   plants:[...Array.from({length:20},(_,i)=>beech(-79-10*(i%2)-4*spread(i+3),-62+i*6.6,22+6*spread(i),i)),...Array.from({length:8},(_,i)=>beech(-72-14*(i%2),-74-i*6,20+6*spread(i+40),i+20)),...[[6,-101,11],[52,-93,13],[60,-88,12]].map(([x,z,h],i)=>beech(x,z,h,i+40)),...[[70,40,12],[74,58,14]].map(([x,z,h],i)=>beech(x,z,h,i+50))]}
 }

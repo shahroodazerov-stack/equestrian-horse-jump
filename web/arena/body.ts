@@ -2,6 +2,7 @@
 // Everything is given in metres in the frame of the stand, so a truss of a
 // hundred bars costs no objects and no matrices.
 import * as T from 'three'
+import {finishOf,habit} from './surfaces'
 
 const {sin,cos,PI,hypot,max}=Math
 export type P3=readonly [number,number,number]
@@ -9,13 +10,28 @@ const sub=(a:P3,b:P3):P3=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a:P3,b:P3):P3=>
 const unit=(a:P3):P3=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]},add=(a:P3,b:P3,k=1):P3=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
 export const along=(a:P3,b:P3,t:number):P3=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
 type Pile={p:number[],n:number[],l:number[],c?:number[]}
+// A wall that rain can run down: its paint, the way it looks, and the part of that plane it covers.
+type Wall={m:T.Material,hue?:P3,yaw:number,d:number,a0:number,a1:number,y0:number,y1:number,lay:P3}
+type Drip={yaw:number,p:P3,w:number,l:number,k:number}
+const sown=(a:number,b:number,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)}
 export class Body{
  private piles=new Map<T.Material,Pile>()
+ // Multiplies the paint of whatever is drawn while it is set: no two boards, tiles or panes are quite one colour.
+ hue?:P3
+ // Under a roof the rain never reaches the wall that looks at the ring.
+ dry=false
+ private walls:Wall[]=[];private drips:Drip[]=[]
+ // The colours of the last n corners. The first one that differs gives all before it the plain paint.
+ private dye(q:Pile,m:T.Material,n:number,own?:(P3|undefined)[]){
+  if(!q.c&&!this.hue&&!own)return
+  const {r,g,b}=(m as T.MeshStandardMaterial).color,c=q.c??=[];for(let i=c.length;i<q.p.length-3*n;i+=3)c.push(r,g,b)
+  for(let i=0;i<n;i++){const h=own?.[i]??this.hue;h?c.push(r*h[0],g*h[1],b*h[2]):c.push(r,g,b)}
+ }
  private pile(m:T.Material){let q=this.piles.get(m);if(!q)this.piles.set(m,q={p:[],n:[],l:[]});return q}
  // Corners run anticlockwise as seen from outside. lay is the way of the grain.
- tri(m:T.Material,a:P3,b:P3,c:P3,lay?:P3,na?:P3,nb?:P3,nc?:P3){
+ tri(m:T.Material,a:P3,b:P3,c:P3,lay?:P3,na?:P3,nb?:P3,nc?:P3,own?:(P3|undefined)[]){
   const q=this.pile(m),n=na??unit(cross(sub(b,a),sub(c,a))),l=lay??unit(sub(b,a))
-  q.p.push(...a,...b,...c);q.n.push(...n,...(nb??n),...(nc??n));q.l.push(...l,...l,...l)
+  q.p.push(...a,...b,...c);q.n.push(...n,...(nb??n),...(nc??n));q.l.push(...l,...l,...l);this.dye(q,m,3,own)
  }
  quad(m:T.Material,a:P3,b:P3,c:P3,d:P3,lay?:P3){const n=unit(cross(sub(c,a),sub(d,b))),l=lay??(hypot(...sub(b,a))>hypot(...sub(d,a))?unit(sub(b,a)):unit(sub(d,a)));this.tri(m,a,b,c,l,n,n,n);this.tri(m,a,c,d,l,n,n,n)}
  // Two faces, for anything seen from both sides.
@@ -39,7 +55,7 @@ export class Body{
  }
  // A round tube that follows the points. n sides, smooth.
  pipe(m:T.Material,pts:P3[],r:number,n=6,r2=r,caps=false){
-  const q=this.pile(m);let u:P3|undefined
+  const q=this.pile(m),was=q.p.length;let u:P3|undefined
   const rings=pts.map((o,i)=>{
    const d=unit(sub(pts[Math.min(pts.length-1,i+1)],pts[max(0,i-1)]))
    u=unit(u?sub(u,[0,1,2].map(k=>d[k]*(u![0]*d[0]+u![1]*d[1]+u![2]*d[2])) as unknown as P3):cross(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0]))
@@ -50,18 +66,43 @@ export class Body{
    const {d,ring:A}=rings[i-1],B=rings[i].ring,a=A[j],b=A[(j+1)%n],c=B[(j+1)%n],e=B[j]
    for(const w of [a,b,c,a,c,e]){q.p.push(...w.p);q.n.push(...w.n);q.l.push(...d)}
   }
+  this.dye(q,m,(q.p.length-was)/3)
   if(caps)for(const [i,s] of [[0,-1],[rings.length-1,1]] as const){const {ring,d}=rings[i];for(let j=1;j<n-1;j++)s>0?this.tri(m,ring[0].p,ring[j].p,ring[j+1].p,d):this.tri(m,ring[0].p,ring[j+1].p,ring[j].p,d)}
  }
  // Rings around an upright axis: [radius, height] from the foot to the top.
  turn(m:T.Material,x:number,z:number,rows:number[][],n:number,lay:P3=[0,1,0],tint?:(a:number,y:number)=>number[],from=0,to=2*PI){
-  const q=this.pile(m);if(tint)q.c??=[]
+  const q=this.pile(m),was=q.p.length,own:number[]=[]
   for(let i=1;i<rows.length;i++){const [r0,y0]=rows[i-1],[r1,y1]=rows[i];if(r0===r1&&y0===y1)continue
    const l=hypot(r1-r0,y1-y0),nr=(y1-y0)/l,ny=-(r1-r0)/l
    for(let j=0;j<n;j++){const A=from+(to-from)*j/n,B=from+(to-from)*(j+1)/n,v=(r:number,y:number,a:number):P3=>[x+r*sin(a),y,z+r*cos(a)],N=(a:number):P3=>[nr*sin(a),ny,nr*cos(a)]
-    for(const [r,y,a] of [[r0,y0,A],[r0,y0,B],[r1,y1,B],[r0,y0,A],[r1,y1,B],[r1,y1,A]]){q.p.push(...v(r,y,a));q.n.push(...N(a));q.l.push(...lay);if(tint)q.c!.push(...tint(a,y))}}}
+    for(const [r,y,a] of [[r0,y0,A],[r0,y0,B],[r1,y1,B],[r0,y0,A],[r1,y1,B],[r1,y1,A]]){q.p.push(...v(r,y,a));q.n.push(...N(a));q.l.push(...lay);if(tint)own.push(...tint(a,y))}}}
+  this.dye(q,m,(q.p.length-was)/3,tint?[]:undefined);if(tint)q.c!.splice(was,own.length,...own)
+ }
+ // A wall between two points of its foot, and water that leaves an edge above it: a sill, a gutter, a ledge.
+ wall(m:T.Material,yaw:number,p:P3,q:P3,y0:number,y1:number,lay:P3){
+  if(habit.low||y1-y0<1.6||hypot(p[0],p[2])>190||!['render','brick','stone','concrete','timber'].includes(finishOf(m)??''))return
+  const c=cos(yaw),s=sin(yaw),a=c*p[0]-s*p[2],b=c*q[0]-s*q[2];if((Math.abs(b-a))*(y1-y0)<5)return
+  this.walls.push({m,hue:this.hue,yaw,d:s*p[0]+c*p[2],a0:Math.min(a,b),a1:max(a,b),y0,y1,lay})
+ }
+ drip(yaw:number,p:P3,w:number,l:number,k:number){if(!habit.low)this.drips.push({yaw,p,w,l,k})}
+ // A streak is two slim triangles in the paint of the wall: dark where the water leaves the edge, gone at its point.
+ private streak(q:Wall,a:number,y:number,w:number,l:number,k:number){
+  const c=cos(q.yaw),s=sin(q.yaw),at=(u:number,v:number):P3=>{const x=s*q.d+c*u,z=c*q.d-s*u,e=.006+(x*x+z*z)*1.6e-6;return [x+s*e,v,z+c*e]},n:P3=[s,0,c],h=q.hue??[1,1,1] as P3,e:P3=[h[0]*k,h[1]*k*.99,h[2]*k*.96]
+  a=Math.min(q.a1-w*.6,max(q.a0+w*.6,a));y=Math.min(y,q.y1-.01);l=Math.min(l,y-q.y0-.02);if(l<.15||q.a1-q.a0<w*1.3)return
+  const L=at(a-w/2,y),C=at(a+w*.08,y),R=at(a+w/2,y),B=at(a+w*.16*sin(a*9),y-l);this.tri(q.m,B,C,L,q.lay,n,n,n,[h,e,h]);this.tri(q.m,B,R,C,q.lay,n,n,n,[h,h,e])
+ }
+ private weather(){
+  const {walls,drips}=this;this.walls=[];this.drips=[];if(habit.low||habit.age<=0)return
+  const old=habit.age
+  for(const d of drips){const c=cos(d.yaw),s=sin(d.yaw),a=c*d.p[0]-s*d.p[2],o=s*d.p[0]+c*d.p[2];let best:Wall|undefined
+   for(const q of walls)if(cos(q.yaw-d.yaw)>.9995&&a>q.a0&&a<q.a1&&d.p[1]>q.y0+.2&&d.p[1]<q.y1+.1&&o-q.d>-.05&&o-q.d<.6&&(!best||q.d>best.d))best=q
+   if(best)this.streak(best,a,d.p[1],d.w,d.l,1-(1-d.k)*old)}
+  // Under every gutter it overflows somewhere, seldom at the same distance.
+  for(const q of walls){if(q.y1-q.y0<2.8||this.dry&&cos(q.yaw)>.5)continue;const n=Math.round((q.a1-q.a0)*(.2+.28*old));for(let i=0;i<n;i++){const r=sown(q.d,q.a0+i,q.y1),e=sown(i,q.d+q.y1,q.a1);this.streak(q,q.a0+(i+r)*(q.a1-q.a0)/n,q.y1-.02,.16+.5*e*e,(.35+1.9*r*e)*(q.y1-q.y0>6?1.3:1),1-(.22+.42*sown(r,e))*old)}}
  }
  // Everything as one mesh for each paint, ready for settle().
  into(g:T.Object3D){
+  this.weather()
   for(const [m,q] of this.piles){
    const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(q.p,3));o.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));o.setAttribute('lay',new T.Float32BufferAttribute(q.l,3))
    if(q.c&&q.c.length===q.p.length){o.setAttribute('color',new T.Float32BufferAttribute(q.c,3));o.userData.preserveTint=true}
