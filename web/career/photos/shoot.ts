@@ -50,7 +50,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
  }
  yield* until(tick)
  if(shot.kind==='rail'){for(let k=0;k<patience&&!run.finished&&run.s[17]>landing&&dropped(run,shot.gate)<sunk;k++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
- const s=run.s,h=horseOf(s),place=placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not)
+ const s=run.s,h=horseOf(s),place=placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not,view.scene?.userData.onGrass)
  if(place.room<-.35)return
  // The pair stands as it will be drawn, so what has to be in the frame is measured on it.
  const a=view.actor,since=run.sinceTouchdown()

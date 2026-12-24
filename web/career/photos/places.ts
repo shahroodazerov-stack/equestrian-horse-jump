@@ -3,7 +3,8 @@
 // test can judge it for every arena. The lens is long, the camera is low, and he stands
 // before the horse and to one side, inside the boards and off the track.
 import type {Course} from '../../../content/courses'
-import {free,open} from '../../show/ground'
+import {free,open,things} from '../../show/ground'
+import {atWork} from '../../people/crowd-jobs'
 import {on,sight,stands} from '../../show/replay/shots'
 import type {At} from '../../show/replay/stock'
 import type {Kind} from './moments'
@@ -37,11 +38,20 @@ export const seen=(h:Horse):At[]=>[from(h,1.3,0,h.up+1.75),from(h,.8,0,h.up+1.2)
 // What he would rather have free as well, before he takes the first place that will do:
 // the boot of the rider, the girth, the loins and the hip, so that no post of the wing cuts the pair in two.
 export const whole=(h:Horse):At[]=>[from(h,0,0,h.up+.95),from(h,.35,0,h.up+.85),from(h,-.55,0,h.up+1.1),from(h,-.85,0,h.up+.95)]
+// Whoever works in the grass, two other photographers among them, and where: somebody
+// between the lens and the pair is a grey blot in the corner of the print.
+let work:{c:Course,n:number,at:Folk}|undefined
+export type Folk=readonly {x:number,z:number}[]
+const workers=(c:Course):Folk=>{const t=things(c);return (work?.c===c&&work.n===t.length?work:work={c,n:t.length,at:atWork(c,t)}).at}
+export function before(c:Course,at:At,h:Horse,folk:Folk=workers(c)):boolean{
+ const dx=h.x-at[0],dz=h.z-at[2],far=hypot(dx,dz)
+ return folk.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>-.3&&u<far-1&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<2.6*u/far+.45})
+}
 // `sun` is the way the light falls, along the ground. He has it at his back if he can.
 // `not` are the styles of the pictures he has already: three of the same would be one. A
 // turn has no fence in it and looks like none of the others, and from straight in front it
 // is only a chest.
-export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[number,number],not:readonly Style[]=[]):Place{
+export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[number,number],not:readonly Style[]=[],folk?:Folk):Place{
  const list=wish[kind][turn%wish[kind].length],see=seen(h),body=whole(h),mine=kind==='turn'?-1:own;let best:Place={at:from(h,14,9,1.3),room:-9,style:'quarter'},least=9
  // 1 with the light at his back, -1 with it in the lens. What he gives up for a face with
  // light on it is the angle he would have liked best, and never a free view.
@@ -49,7 +59,7 @@ export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[numb
  for(const [i,style] of list.entries())for(const [k,[a,s,up]] of styles[style].entries())for(const side of turn&1?[-1,1]:[1,-1]){
   const at=from(h,a,side*s,up),view=(q:At)=>min(sight(c,at,q,mine),open(c,at,q)),room=stands(c,at)?min(free(c,at[0],-at[2])-.35,...see.map(view)):-3
   if(room<=.12){if(least===9&&room>best.room)best={at,room,style};continue}
-  const cost=.3*i+.02*k+.9*max(0,.35-lit(at))+(not.includes(style)?kind==='turn'?.35:.8:0)
+  const cost=.3*i+.02*k+(before(c,at,h,folk)?1.4:0)+.9*max(0,.35-lit(at))+(not.includes(style)?kind==='turn'?.35:.8:0)
   if(cost>=least)continue
   const cut=body.filter(q=>view(q)<=.02).length,all=cost+(cut&&1+.5*cut);if(all<least){least=all;best={at,room,style}}
  }
