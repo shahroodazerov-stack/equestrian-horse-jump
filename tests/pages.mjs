@@ -91,7 +91,10 @@ async function sound(p,name){
  const bad=await p.evaluate(()=>{
   const list=[],body=document.querySelector('.body')
   if(document.documentElement.scrollWidth>innerWidth+1)list.push('page wider than the window')
-  if(body&&body.scrollWidth>body.clientWidth+1)list.push('body scrolls sideways')
+  if(body&&body.scrollWidth>body.clientWidth+1){
+   const edge=body.getBoundingClientRect().right+1,over=[...body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>edge).slice(0,3)
+   list.push('body scrolls sideways: '+(over.map(e=>e.tagName.toLowerCase()+'.'+(e.getAttribute('class')||'')+' '+e.textContent.trim().slice(0,40)).join(', ')||body.scrollWidth-body.clientWidth))
+  }
   for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
    const r=e.getBoundingClientRect()
    if(!r.width||e.closest('.scroll,.cities,.zones,.boxes,.tabs[data-main],.sr'))continue
