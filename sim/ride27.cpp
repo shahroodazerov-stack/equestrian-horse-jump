@@ -528,8 +528,9 @@ float fright(int i){
 struct Doubt{float sum;int cause;};
 // Over a pole on the ground he goes at any pace and from any distance.
 Doubt doubts(const Gate&g,float high,float off,float align){
- // Far away the rider still has time to bring him to the middle.
- const float beside=fabsf(s.offset)*(w.carried?1-.75f*ease(5.f,17.f,s.dist):1);
+ // Far away the rider still has time to bring him to the middle. What counts is where he goes, and
+ // where he is: a nose that points past the flag for a moment is no way past it yet.
+ const float beside=w.carried?fabsf(.55f*s.offset+.45f*across(g,s.u,s.v))*(1-.75f*ease(5.f,17.f,s.dist)):fabsf(s.offset);
  const float skinny=ease(4.2f,2.4f,g.width);
  const float part[]={tune.doubtHigh*ease(.86f,1.35f,high),tune.doubtSpot*ease(.55f,1.8f,fabsf(off)),
   tune.doubtLine*(ease(.96f,.62f,align)+(.6f+.5f*skinny+.4f*ease(2.4f,1.6f,g.width))*ease(g.width*.24f,g.width*.5f,beside)),
