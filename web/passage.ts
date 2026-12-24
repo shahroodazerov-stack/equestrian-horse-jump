@@ -55,8 +55,9 @@ function opening(g:T.BufferGeometry,matrix:T.Matrix4,planes:T.Plane[]){
  return patch
 }
 
-export function cutPassage(south:T.Group,entry:number){
- const cavity=new T.Box3(V(-3.512,-.365,-21.356),V(3.512,5.116,-14.045))
+// `through` goes on through the wall behind the aisle, where there is a room to look into.
+export function cutPassage(south:T.Group,entry:number,through=false){
+ const cavity=new T.Box3(V(-3.512,-.365,through?-29:-21.356),V(3.512,5.116,-14.045))
  const planes=[
   new T.Plane(V(1,0,0),-cavity.min.x),new T.Plane(V(-1,0,0),cavity.max.x),
   new T.Plane(V(0,1,0),-cavity.min.y),new T.Plane(V(0,-1,0),cavity.max.y),
@@ -64,7 +65,7 @@ export function cutPassage(south:T.Group,entry:number){
  ]
  south.updateWorldMatrix(true,true)
  const local=new T.Matrix4().makeTranslation(entry,0,0).multiply(south.matrixWorld.clone().invert())
- const bounds=new T.Box3(),map=new T.Matrix4(),hidden:T.Mesh[]=[]
+ const bounds=new T.Box3(),map=new T.Matrix4(),hidden:T.Mesh[]=[],glass:[T.Mesh,T.Box3][]=[]
  south.traverse(o=>{
   if(!(o instanceof T.Mesh))return
   const g=o.geometry as T.BufferGeometry
@@ -72,24 +73,38 @@ export function cutPassage(south:T.Group,entry:number){
   map.multiplyMatrices(local,o.matrixWorld)
   bounds.copy(g.boundingBox!).applyMatrix4(map)
   if(!cavity.intersectsBox(bounds))return
+  if(through&&o.userData.glazed){glass.push([o,bounds.clone()]);return}
   const patch=cavity.containsBox(bounds)?undefined:opening(g,map,planes)
   if(patch)o.geometry=patch
   else hidden.push(o)
  })
  for(const m of hidden)m.removeFromParent()
+ // A pane is drawn from its size, not from its triangles (web/glazing.ts), so what is left
+ // of it beside and above the way through is put in as smaller panes.
+ for(const [m,b] of glass){
+  const {min:a,max:c}=b,l=cavity.min.x,r=cavity.max.x,top=cavity.max.y
+  for(const [x0,x1,y0,y1] of [[a.x,l,a.y,c.y],[r,c.x,a.y,c.y],[Math.max(a.x,l),Math.min(c.x,r),top,c.y]]){
+   if(x1-x0<.3||y1-y0<.3)continue
+   const o=m.clone();o.scale.x*=(x1-x0)/(c.x-a.x);o.scale.y*=(y1-y0)/(c.y-a.y);o.position.x+=(x0+x1-a.x-c.x)/2;o.position.y+=(y0+y1-a.y-c.y)/2;m.parent!.add(o)
+  }
+  m.removeFromParent()
+ }
 }
 
 const slate=0x2d3542,cream=0xece5d6,shadow=0x161f28,steel=0x89959e
 // The lintel picks up the cut ends of the structure. The pair of
 // service doors stands just beyond the last rail post at 21 metres.
+// Paris looks into the backstage (web/arena/backstage.ts); the others end at a pair of doors.
+let deep=false
+export const looksThrough=(yes:boolean)=>{deep=yes}
 export function passage(south:T.Group,entry:number,trim:number,gold:number,classic:boolean){
- cutPassage(south,entry)
+ cutPassage(south,entry,deep)
  const g=group(south,-entry,0,0)
  g.name='South approach'
  const face=classic?0xd9c5a4:trim,wood=classic?0x76523b:0x374650
  const width=7.752
  box(g,slate,0,5.236,-17.865,width,.526,7.936)
- box(g,shadow,0,2.551,-21.513,6.895,5.102,.422)
+ if(!deep)box(g,shadow,0,2.551,-21.513,6.895,5.102,.422)
  for(const k of [-1,1]){
   // Deep reveals, timber kickboards and splayed sill plates.
   box(g,0x46505a,k*3.53,2.514,-17.72,.651,5.028,7.355)
@@ -106,6 +121,7 @@ export function passage(south:T.Group,entry:number,trim:number,gold:number,class
   }
   box(g,gold,k*3.142,1.738,-17.677,.108,.142,7.223)
   // Recessed double gate with its own high glazing bars and pull.
+  if(!deep){
   box(g,wood,k*1.535,1.789,-21.281,3.035,3.569,.125)
   for(let j=0;j<8;j++){
    const x=k*(.225+j*.381)
@@ -115,6 +131,7 @@ export function passage(south:T.Group,entry:number,trim:number,gold:number,class
   for(const y of [.252,1.687,3.45,4.684])box(g,shadow,k*1.54,y,-21.175,3.082,.113,.064)
   for(const y of [.713,2.737])box(g,0x171e22,k*2.652,y,-21.175,.924,.124,.071)
   rod(g,steel,V(k*.188,1.012,-21.183),V(k*.188,1.476,-21.183),.039,.039,8)
+  }
   const jamb=group(g,k*3.508,0,-14.073)
   box(jamb,face,0,2.587,0,.822,5.174,.987)
   box(jamb,slate,0,.474,.014,.932,.943,1.083)

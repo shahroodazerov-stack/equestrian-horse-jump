@@ -89,21 +89,22 @@ Four things, each a file of rules with its words beside it. All of them are deci
 - **The rival** (`web/career/rival.ts`): one rider at a time whose results are closest to yours. Before anybody has seen you ride it is Luana, from the yard next door. After that `chances()` works out for every rider how often you would have been in front of them in your last fourteen classes, with the rule that gives them their rails, and corrects it by what really happened between you. Halvard, Luana and Valentin go first when they are within 15 points of one in two. The rival goes to your show unless the ranking, a team or an injury keeps them away, starts in each class that you ride, and before you where only the lot decides. Their rounds are drawn with the dice they always had, and nobody else's change (`tests/career/rival.test.ts`). They are replaced when one of you has won seven of the last eight meetings.
 - **Three horizons** (`web/career/horizons.ts`, `content/season-horizons.ts`): this round, this weekend, this season. Nothing is stored. The one that is nearest to being reached is shown, and what was ridden before counts for the next.
 - **The line before Sunday** (`web/career/cut.ts`, `seats` in `web/contest.ts`): at a star show without a team class 18 to 27 riders start in the Grand Prix, by the better of their two places on the days before. The others ride the consolation class on Sunday, over the small course of the venue. How many is decided: the sport takes more of them out of longer lists. `K.sunday(career)` says how it stands. A visit from before there was a line ends as it began.
-- **A week at home is one ride** (`web/career/training.ts`, `content/home-rides.ts`, `content/season-training.ts`): 250 metres and four to seven fences, made from the worst thing that happened to this horse at its last show. Seven kinds. Once a week, and only with a reason. Reached, the horse has a few points more of one trait at its next show.
+- **A week at home is one ride** (`web/career/training.ts`, `content/season-training.ts`): one of the trainer's eight exercises in `content/exercises.ts`, one skill and five tries in a minute and a quarter, chosen by the worst thing that happened to this horse at its last show. Rails at oxers bring the oxers, rails in a combination the doubles, rails at uprights the counted strides, rails on the way home the short ones, a stop the narrow fences or the water, lost time the forward strides or the tight turns. The player rides the aid himself that the exercise is about. Once a week, and only with a reason. Reached, the horse has some points more of one trait at its next show. Not reached, one sentence says what went wrong most.
 - **What nobody saw coming** (`web/career/sudden.ts`, `content/season-sudden.ts`): six things, never one of them twice in a season. A rider is hurt and the horse needs one, the ring is under water, a shoe is lost at the gate, a place is free one level up, the rival has no groom, somebody offers for a horse. Each answer has its price on it, and some come back: the horse is offered to you in spring, a journey is shared, a hoof hurts, the rival rides the horse you left.
 
 `npx tsx tools/career/pull.ts 3 2,5,8` counts it over nine careers of three seasons, about 400 shows (weak, fair, strong rider):
 
 | | weak | fair | strong |
 |---|---|---|---|
-| The rival is at the show | 94 % | 92 % | 89 % |
-| The rival is beaten | 38 % | 52 % | 81 % |
-| Out of the Grand Prix at the line | 41 % | 6 % | 3 % |
-| In by less than five places | 20 % | 5 % | 3 % |
-| Something nobody saw coming, of all shows | 27 % | 25 % | 22 % |
-| A ride at home, of all weeks | 26 % | 29 % | 19 % |
+| The rival is at the show | 92 % | 91 % | 85 % |
+| The rival is beaten | 40 % | 54 % | 77 % |
+| Out of the Grand Prix at the line | 46 % | 6 % | 1 % |
+| In by less than five places | 13 % | 7 % | 1 % |
+| Something nobody saw coming, of all shows | 27 % | 27 % | 20 % |
+| A ride at home, of all weeks | 26 % | 29 % | 20 % |
+| The ride at home is reached | 93 % | 84 % | 96 % |
 
-The strong rider beats the rival too often because hardly anybody in the world is as good. What a ride at home is worth was ridden by the scripted beginner over 120 courses of 1.40 m: 1.67 rails become 1.30 after the oxers, 1.31 after the combinations, 1.42 after the way home, and 1.87 become 1.60 in a jump-off. The good rider has 0.33 rails to begin with and gains less than a tenth. `npx tsx tools/career/drills.ts reach` says how often a target is reached: by the beginner in 42 % (combinations, distances) to 92 % (water), by the good rider in 67 % (clock) to all of them.
+The strong rider beats the rival too often because hardly anybody in the world is as good. What a ride at home is worth was ridden on version 25 by the scripted beginner over 120 courses of 1.40 m: 1.11 rails a round become 0.80 after the oxers, the doubles, turns, narrow fences and counted strides, and 0.78 after the forward ones, where the rails of the last third fall from 0.61 to 0.33. After the water and the short strides the horse looks at 0.3 and 0.8 fences a round and no longer at 2.3. With half as much again a weak rider gets rich in the first years. `npx tsx tools/career/drills.ts 120` says it again, `npx tsx tools/riding/exercises.ts n=10 tall=130` how many of the five tries each scripted rider gets right: the beginner between 2.3 (forward in five) and 5 (turns), the good one between 2.8 (doubles) and 4.8 (oxers).
 
 ## What a horse is in the game
 

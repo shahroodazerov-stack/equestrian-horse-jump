@@ -1,5 +1,5 @@
 // The great day: its pages in the order of the day, and what each leaves out.
-// Three careers are ridden for it, and every kind of day is brought about by hand.
+// Four careers are ridden for it, and every kind of day is brought about by hand.
 import {strict as ok} from 'node:assert'
 import {calendar} from '../../content/season-plan'
 import {classes} from '../../web/contest'
@@ -16,7 +16,7 @@ function read(m:Memory,o:Asked){
  return a
 }
 let days=0
-for(const [seed,level] of [[2,'strong'],[5,'strong'],[7,'fair']] as const){
+for(const [seed,level] of [[2,'strong'],[3,'strong'],[5,'strong'],[7,'fair']] as const){
  const {memory:m}=play({seed,level,seasons:6})
  greats(m).forEach((q,i)=>{
   const o:Asked={at:q.at,h:q.h,day:q.day,show:{place:q.place,level:q.level},cls:{cls:q.cls,tall:q.tall,stage:0}},before=read({...m,facts:m.facts.filter(f=>f.at<q.at)},o),all=read({...m,facts:m.facts.filter(f=>f.at<=q.at)},o)
@@ -33,4 +33,4 @@ for(const kind of ['final','championship','nations','aachen'] as const){
  const d=read(m,{at:q.at,h:1,day:q.day,show:q,cls:{cls:q.cls,tall:q.tall,stage:0}});ok.equal(d.kind,kind);ok.equal(d.pages.length,5);ok.ok(d.name)
 }
 ok.deepEqual([...left].sort(),['closing','fee','gives','points','prize','question','race','rail','rank','sums'])
-console.log(`Day: ${days} great days in three careers, and what each page leaves out`)
+console.log(`Day: ${days} great days in four careers, and what each page leaves out`)

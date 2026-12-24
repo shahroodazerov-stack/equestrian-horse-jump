@@ -5,7 +5,7 @@ import {lifeFor} from '../../web/yard/origin'
 import {horseOf} from '../../content/wardrobe'
 import {sound,moment,type Life} from '../../web/yard/life'
 import {runway,takeOff} from '../../web/yard/barn/leap'
-import {begin,best,canter,cleared,cross,doneLane,enough,finish,first,fits,guess,jump,jumperOf,laneOf,marks,mayLane,pole,spreadFor,total,turnIn,wants,type Session,type Set} from '../../web/yard/lane'
+import {alone,begin,best,canter,cleared,cross,doneLane,enough,finish,first,fits,guess,jump,jumperOf,laneOf,marks,mayLane,pole,spreadFor,total,turnIn,wants,type Session,type Set} from '../../web/yard/lane'
 
 const at=moment(6,20),print=process.env.PRINT==='1'
 const life=(nature:number[],more:Partial<Life>={}):Life=>{const w=horseOf(undefined,1),l=lifeFor({id:7,name:'Test',look:1,sex:0,age:7,grade:130,scope:145,coat:w.coat,face:w.face,legs:w.legs} as never,4242,at);return {...l,nature:nature as Life['nature'],drift:[0,0,0,0,0],...more}}
@@ -14,7 +14,7 @@ type Player=(s:Session,set:Set,left:number)=>number
 const players:Record<string,Player>={
  holds:()=>1,never:()=>0,
  // Knows what the horse does when it is let go, and lets it go in time.
- reads:(s,set,left)=>{const {h,going:g}=s;return h.own+(g.v-h.own)*Math.exp(-left/g.v/(h.answer*1.55))<wants(h,set)-.02&&g.v<wants(h,set)+.5&&left>5*h.frets?1:0}
+ reads:(s,set,left)=>{const {h,going:g}=s;return alone(h,set)+(g.v-alone(h,set))*Math.exp(-left/g.v/(h.answer*1.55))<wants(h,set)-.02&&g.v<wants(h,set)+.5&&left>5*h.frets?1:0}
 }
 export function evening(l:Life,play:Player,reads:boolean){
  const h=jumperOf(l,at),s=begin(h);let set=first(h),fails=0

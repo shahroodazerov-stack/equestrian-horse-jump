@@ -34,7 +34,7 @@ import {Marcher,bare,gap,standing} from './march'
 import {along,beside,enough,eyeAt,fullest,lane,parade,post,wide,type Lane,type Parade,type Post} from './place'
 import {rosette} from './rosette'
 import {rug} from './rug'
-import {ended,fromCareer,fromOutcome,takes,waits,type Honour} from './when'
+import {ended,fromCareer,fromOutcome,holds,takes,waits,type Honour} from './when'
 import './honour.css'
 
 // The music of the prize-giving goes here. It gets the seconds that it has, and gives
@@ -65,7 +65,7 @@ function due():Honour|undefined{
 export function ceremony():boolean{
  if(show){close();return false}
  const w=next,h=takes(app.lastResult?.id)?w?.honour??due():undefined;next=undefined;if(!h){if(w)drop(w);return false}
- open(w??made(h));return true
+ open(w??made(h));holds(app.lastResult!.id);return true
 }
 // The class, if there is a prize to give after this ride.
 export const ahead=()=>next?.honour.class??(waits(app.lastResult?.id)?due()?.class:undefined)

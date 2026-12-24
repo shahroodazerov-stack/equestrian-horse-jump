@@ -69,7 +69,8 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
   compile.call(m,shader,r);Object.assign(shader.uniforms,uniforms)
   const f=shader.fragmentShader,end=f.includes('vec3 totalDiffuse =')?'vec3 totalDiffuse =':'vec3 outgoingLight ='
   if(!f.includes(end))return
-  shader.fragmentShader=declare+f.replace(end,line+'\n'+end)
+  // Some materials begin with a #define, which has to stand on a line of its own.
+  shader.fragmentShader=declare+'\n'+f.replace(end,line+'\n'+end)
  }
  m.needsUpdate=true
 }
