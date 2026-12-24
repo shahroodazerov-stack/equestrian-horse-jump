@@ -3,6 +3,7 @@ import {unpackAssists} from '../../content/ride-events'
 import {Input} from '../controls'
 import {button} from '../glyph'
 import {helpNow} from '../interface/aids'
+import {court} from '../ride/court'
 import {ownBody,realAids} from '../ride/core'
 import {relabel,ui} from '../ui'
 import {action} from './flow'
@@ -12,11 +13,14 @@ export const input=new Input(app.cfg,action,(x,y)=>{if(!x&&!y)return;if(app.scre
 input.ups=()=>app.screen!=='riding'||app.course.mode===1?1:Math.max(1,3-app.run.s[5])
 input.halted=()=>app.screen==='riding'&&app.run.s[4]<.3
 input.reverses=()=>app.course.mode!==1
-// From version 25 on the keys are the aids of a rider, except in a dressage test.
+// From version 25 on the keys are the aids of a rider. In a dressage test that begins with 28,
+// and whoever rides guided asks for the figures there with the keys of the older tests.
 input.saddle=()=>{
  const run=app.run
- if(app.screen!=='riding'||!run||run.version<realAids||run.judge)return
- return {help:unpackAssists(helpNow(run)),target:run.s[5],air:run.s[19]>=0,country:app.course.mode===2,own:run.version>=ownBody}
+ if(app.screen!=='riding'||!run||run.version<(run.judge?court:realAids))return
+ const help=unpackAssists(helpNow(run))
+ if(run.judge&&help.takeOff)return
+ return {help,test:!!run.judge,target:run.s[5],air:run.s[19]>=0,country:app.course.mode===2,own:run.version>=ownBody}
 }
 input.changed=()=>relabelPage()
 export function relabelPage(){

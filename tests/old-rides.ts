@@ -16,8 +16,9 @@ for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e
  'public/ride24.wasm':'71bb2340664f9c5f','sim/old/24/ride24.cpp':'fcd5bd5c71b610e6','sim/old/24/tuning.h':'c0db54f4575d1daf','sim/old/24/going.h':'bd2ffbb11a653715',
  'public/ride25.wasm':'a7355fd36a9375be','sim/old/25/going.h':'bd2ffbb11a653715','sim/old/25/ride25.cpp':'ef45c3442207b7d3','sim/old/25/tuning.h':'efab4f04ed1203a7'}))assert.equal(sha(file),hash,file+' is finished and must not change')
 assert.equal(currentRevision,21)
-assert.equal(newest(1),21)
+assert.equal(newest(1),28)
 assert.deepEqual([4,5,21,22,23,24,25].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm','ride22.wasm','ride23.wasm','ride24.wasm','ride25.wasm'])
+assert.deepEqual([26,28].map(coreFile),['ride26.wasm','ride28.wasm'])
 assert.throws(()=>coreFile(99))
 const core=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const all:Ride[]=JSON.parse(readFileSync('public/rounds.json','utf8')).slice(0,5)

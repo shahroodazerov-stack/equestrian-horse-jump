@@ -13,7 +13,7 @@ import {advance,ridingOf,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
-import {coreVersion,realAids} from '../../ride/core'
+import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
 import {helpNow,helpOn,steer} from '../../interface/aids'
@@ -86,6 +86,7 @@ export function begin(again=false){
 function aidsNow(){
  const c=input.read(app.run.judge?.m?.special||0)
  c[6]=helpNow(app.run)
+ if(app.run.version>=ownBody)while(c.length<10)c.push(0)
  if(c[5]&8){app.asked=app.run.s[0]}
  if(app.run.version<coreVersion&&c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
  return c

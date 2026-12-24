@@ -1,4 +1,4 @@
-import {Mark,test,pct,stationary,scoreMark} from '../content/tests'
+import {Mark,test,track,pct,stationary,scoreMark} from '../content/tests'
 import {len} from '../content/courses'
 import {angle,nearest} from './sim'
 import {clip} from './mesh'
@@ -8,7 +8,8 @@ import {figure} from './ride/figures'
 // brought the full circles, 3 a judge who goes on when a movement is missed, and 4 one
 // who sees a horse that does all of it with his own legs, from version 28 of the riding on.
 export const judging=3
-export const judgingOf=(version:number)=>version>=court?4:judging
+export const newestJudging=4
+export const judgingOf=(version:number)=>version>=court?newestJudging:judging
 export class Judge{
  moves;marks:Mark[]=[];id:string;j=0;index=0;hold=0;start=0;errors=0;lastStep=0;beat=1;changes=0;progress=0;sum=[0,0,0,0];n=0;coverage=0;prev=0;total=0
  lastAngle=0;travel=0;samples=0;saluteTick=-1
@@ -33,7 +34,7 @@ export class Judge{
   let j=nearest(p,u,v,this.j,8),dist=len(p[j],[u,v]),final=len(p.at(-1)!,[u,v])
   const circle=this.revision>=2&&m.name.includes('20 m circle')
   if(circle){
-   const theta=Math.atan2(v-30,u),r=Math.hypot(u,v-30)
+   const theta=Math.atan2(v-30,u),r=Math.hypot(u,v-30)+(this.revision<4?0:10-track)
    if(this.samples&&r>6.6&&r<13.4)this.travel+=angle(theta-this.lastAngle)
    this.lastAngle=theta;this.samples++
    dist=Math.max(dist,Math.abs(r-10))
