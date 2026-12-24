@@ -1,0 +1,116 @@
+// Where the lenses of an arrival stand: one high over the ring, one at eye height inside
+// the gate, one long one on the head. Each is a pure function of the course and of where
+// the horse is, so tests/career/arrival.test.ts can judge all places without a picture.
+import {stops} from '../../../content/circuit'
+import type {Course,P} from '../../../content/courses'
+import {entryOf} from '../../arena/entry'
+import {crane} from '../../crane'
+import {heightOn} from '../../wild-relief'
+import {free,open} from '../../show/ground'
+import {on,sight,type Eye} from '../../show/replay/shots'
+import type {At} from '../../show/replay/stock'
+import type {Does} from './look'
+import type {Way} from './walk'
+const {abs,atan,hypot,max,min,sin,cos,PI}=Math
+export type Kind='place'|'ring'|'head'
+// `t` goes from 0 to 1 while the shot is on.
+export type Lens=(t:number,horse:At,aspect:number)=>Eye
+export const gap=(a:At,b:At)=>hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
+const wild=(c:Course)=>c.mode===2,ground=(c:Course,x:number,z:number)=>wild(c)?heightOn(c,x,-z):0
+const degrees=(half:number,away:number)=>2*atan(half/away)*180/PI
+// The angle that shows `tall` metres above and below the middle, and on an upright screen
+// at least `wide` metres to each side.
+const angle=(tall:number,wide:number,away:number,aspect:number)=>degrees(max(tall,wide/aspect),away)
+
+// --- The way of the horse ----------------------------------------------------------
+// Down the lane from behind the gate, or in open country from where the ride begins.
+export const pace=1.5
+const door=-64.5
+export function wayIn(c:Course,does:Does,lasts:number):Way{
+ const from:P=wild(c)?[c.spawn[0]-3*sin(c.yaw),c.spawn[1]-3*cos(c.yaw)]:[entryOf(c),door],yaw=wild(c)?c.yaw:0
+ // He stands a second and a half after the picture has gone to his head.
+ return {from,yaw,...(does==='walks'||does==='fence'?{}:{halt:pace*(lasts+1.15),...(does==='looks'?{wait:1.3}:{})})}
+}
+// Up to a fence and no nearer than `off` metres. Nothing where something stands on the way.
+const off=4.6
+export function wayTo(c:Course,i:number):Way|undefined{
+ const g=c.g[i],yaw=Math.atan2(...g.d),[x,,z]=on(g,-off-1.9,0,0)
+ for(let d=off;d<off+4;d+=.5){const [a,,b]=on(g,-d,0,0);if(!wild(c)&&free(c,a,-b)<.9)return}
+ return {from:[x,-z],yaw,halt:1.9}
+}
+
+// --- The place ------------------------------------------------------------------------
+// Metres to the right, up and towards the gate, and what the lens looks at. A place
+// without a line of its own is seen from where its crane stands, but from higher.
+type View=[at:At,to:At,fov:number]
+const views:Record<string,View[]>={
+ // The dome throws its ribs on the sand, and from here one sees both.
+ paris:[[[-36,15,54],[8,5,-24],56],[[0,13.5,57],[0,8,-40],56],[[37,12,46],[-12,7,-30],56]]
+}
+const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
+export function views_(c:Course):View[]{
+ if(wild(c)){
+  const d:P=[sin(c.yaw),cos(c.yaw)],at=(ahead:number,side:number,up:number):At=>{const x=c.spawn[0]+ahead*d[0]+side*d[1],v=c.spawn[1]+ahead*d[1]-side*d[0];return [x,ground(c,x,-v)+up,-v]}
+  return [1,-1].map((s):View=>[at(-13,6*s,6.5),at(34,-5*s,1.5),50])
+ }
+ const own=views[nameOf(c)];if(own)return own
+ const q=crane(c.circuit?.site??0,9,1.78),[x,,z]=q.at,to=q.to
+ return [1,-1].map((s):View=>[[s*x*1.08,11.5,z*1.14],[(s>0?to[0]:to[0]*.5)*.7,to[1]*.35+1,to[2]*.8],54])
+}
+export function placeLens(c:Course,turn:number):Lens{
+ const list=views_(c),[at,to,fov]=list[turn%list.length],n=hypot(to[0]-at[0],to[2]-at[2]),d=[(to[0]-at[0])/n,(to[2]-at[2])/n]
+ // It moves a metre and a half on its rail, along the ring and not into it.
+ return (t,_,aspect)=>{const k=(t-.5)*1.5,p:At=[at[0]-d[1]*k,at[1],at[2]+d[0]*k];return {at:p,to:[to[0]-d[1]*k*.5,to[1],to[2]+d[0]*k*.5],fov:aspect<1.1?min(68,fov*1.25):fov,open:.004}}
+}
+
+// --- The ring -------------------------------------------------------------------------
+// Somebody of normal height stands inside, a little beside the lane, and sees the gate
+// with the name of the town and the horse coming in under it.
+const spot=(c:Course,from:P,yaw:number,far:number,a:number,up:number):At=>{const b=yaw+a,x=from[0]+far*sin(b),v=from[1]+far*cos(b);return [x,ground(c,x,-v)+up,-v]}
+const clear=(c:Course,at:At,see:At[])=>wild(c)?1:min(free(c,at[0],-at[2])-.5,...see.map(q=>min(sight(c,at,q),open(c,at,q))))
+const ahead=(way:Way,d:number,up:number,c:Course):At=>{const x=way.from[0]+d*sin(way.yaw),z=-(way.from[1]+d*cos(way.yaw));return [x,ground(c,x,z)+up,z]}
+type Found={at:At,room:number}
+function best(c:Course,list:[At,number][],see:At[]):Found{
+ let found:Found={at:list[0][0],room:-9},least=1e9
+ for(const [at,price] of list){const room=clear(c,at,see),cost=price+30*max(0,.25-room);if(cost<least){least=cost;found={at,room}}}
+ return found
+}
+export function ringEye(c:Course,way:Way,side:number,goes:number):Found{
+ const see=[0,.35,.7,1].map(k=>ahead(way,k*goes,1.5,c)),list:[At,number][]=[],turn:P=[way.from[0]+3.5*sin(way.yaw),way.from[1]+3.5*cos(way.yaw)]
+ for(const s of [side,-side])for(const up of [1.65,2.1,2.9])for(const far of [16,18,14,20.5])for(const a of [.3,.4,.22,.5,.6])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.4)+abs(far-16)*.15+abs(a-.3)*2+(up-1.65)*1.5])
+ return best(c,list.filter(([p])=>wild(c)||abs(p[0])<42.5&&abs(p[2])<57),see)
+}
+export function ringLens(c:Course,way:Way,side:number,goes:number):Lens{
+ const {at}=ringEye(c,way,side,goes),mid=ahead(way,.55*goes,1.9,c)
+ // The frame stands and gives way to the horse a little.
+ return (_,horse,aspect)=>{const to:At=[mid[0]+.45*(horse[0]-mid[0]),mid[1],mid[2]+.45*(horse[2]-mid[2])];return {at,to,fov:min(44,angle(3.3,2.5,gap(at,mid),aspect)),open:.012}}
+}
+
+// --- The head -------------------------------------------------------------------------
+// A long lens from before the horse, on the side it looks to. At a fence it stands
+// square to the horse, so that the fence is in the picture as well.
+const nose=1.15,poll=1.98
+export function headEye(c:Course,way:Way,side:number,from:number,to:number,fence=-1):Found{
+ const a0=ahead(way,from+nose,poll,c),a1=ahead(way,to+nose,poll,c),list:[At,number][]=[]
+ if(fence>=0){
+  const see=[a1,on(c.g[fence],c.g[fence].l/2,0,1)]
+  for(const s of [side,-side])for(const far of [13,11,15,9,17])for(const back of [-1.6,-.4,-2.8,.8])for(const up of [1.7,2.3])list.push([on(c.g[fence],back,s*far,up),(s===side?0:1)+abs(far-13)*.1+abs(back+1.6)*.2+(up-1.7)])
+  // The fence itself is meant to be seen, so only what stands before the horse counts.
+  return best(c,list.map(([p,n]):[At,number]=>[[p[0],p[1]+ground(c,p[0],p[2]),p[2]],n]),see.slice(0,1))
+ }
+ const turn:P=[a1[0],-a1[2]]
+ for(const s of [side,-side])for(const far of [13,15,11,17,9])for(const a of [.5,.62,.4,.75,.3])for(const up of [1.75,2.2])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.6)+abs(far-13)*.1+abs(a-.5)*2+(up-1.75)*1.2])
+ return best(c,list.filter(([p])=>wild(c)||abs(p[0])<42.5&&abs(p[2])<57),[a0,a1])
+}
+// `head` is where the lens has the head, and the horse is where its body is.
+export const headOf=(horse:At,yaw:number):At=>[horse[0]+nose*sin(yaw),horse[1]+poll,horse[2]-nose*cos(yaw)]
+export function headLens(c:Course,way:Way,side:number,from:number,to:number,fence=-1):Lens{
+ const {at}=headEye(c,way,side,from,to,fence)
+ if(fence>=0){
+  const g=c.g[fence],rail=on(g,0,0,0),end=ahead(way,way.halt??0,0,c),mid:At=[(rail[0]+end[0])/2,(rail[1]+end[1])/2+1.3+ground(c,rail[0],rail[2])*(wild(c)?.5:0),(rail[2]+end[2])/2]
+  return (_,__,aspect)=>({at,to:mid,fov:angle(1.75,2.6,gap(at,mid),aspect),open:.03})
+ }
+ return (_,horse,aspect)=>{const q=headOf(horse,way.yaw),away=gap(at,q),n=[(q[2]-at[2])/away,-(q[0]-at[0])/away];
+  // The words stand on the left, so the head is on the right.
+  const k=aspect>1.1?.34:0,aim:At=[q[0]+k*n[0],q[1]-.14,q[2]+k*n[1]];return {at,to:aim,fov:angle(.92,.8,away,aspect),open:.035}}
+}

@@ -1,0 +1,71 @@
+// An arrival as a picture: which shot is on, where the horse is in it and what it shows.
+// It knows the view of the game and nothing of its pages, so the tool that takes the
+// pictures (tools/career/arrival-page.ts) plays the same one as the game.
+import {PerspectiveCamera} from 'three'
+import type {Course} from '../../../content/courses'
+import type {Mood,Way as Mind} from '../../horse/reactions'
+import type {Run} from '../../run'
+import type {gameView} from '../../scene'
+import type {RideEvent} from '../../sim'
+import type {Eye} from '../../show/replay/shots'
+import type {At} from '../../show/replay/stock'
+import {moodOf,type Does} from './look'
+import {headLens,placeLens,ringLens,wayIn,wayTo,pace,type Kind,type Lens} from './shots'
+import {Walk} from './walk'
+export type Cut={kind:Kind,seconds:number}
+export type Scene={does:Does,fence?:number,side:1|-1,turn:number,cuts:readonly Cut[]}
+type View=Awaited<ReturnType<typeof gameView>>
+export type Pair={wasm:WebAssembly.Module,horse:number,version:number,mount?:Run['rec']['mount']}
+// The camera of the replay does the same, see web/show/replay/film.ts. That file brings
+// the pages of the game with it, and here there are none.
+function through(c:PerspectiveCamera,e:Eye,aspect:number){
+ c.aspect=aspect;c.fov=e.fov;c.position.set(...e.at);c.up.set(0,1,0);c.lookAt(...e.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+}
+export class Stage{
+ // Seconds since the first picture.
+ at=0
+ readonly seconds:number
+ private readonly eye=new PerspectiveCamera(40,1,.04,1800)
+ private readonly parts:{kind:Kind,from:number,to:number,lens:Lens,walk:Walk}[]=[]
+ private carry=0
+ private on=-1
+ private readonly mind:Mind
+ private readonly before:Mind['follow']
+ constructor(private readonly view:View,course:Course,pair:Pair,readonly scene:Scene){
+  const {does,fence,side,turn,cuts}=scene,make=(way:ReturnType<typeof wayIn>)=>new Walk(pair.wasm,course,pair.horse,pair.version,pair.mount,way)
+  const ring=cuts.find(q=>q.kind==='ring')?.seconds??0,way=wayIn(course,does,ring),walk=make(way),up=fence===undefined?undefined:wayTo(course,fence);let from=0
+  for(const {kind,seconds} of cuts){
+   // A fence that it remembers has a walk of its own. The lens is square to that.
+   const own=kind==='head'&&does==='fence'&&up,end=way.halt??pace*(ring+seconds)
+   const lens=kind==='place'?placeLens(course,turn):kind==='ring'?ringLens(course,way,side,pace*ring):own?headLens(course,up,side,0,up.halt!,fence):headLens(course,way,side,pace*ring,end)
+   this.parts.push({kind,from,to:from+=seconds,lens,walk:own?make(up):walk})
+  }
+  this.seconds=from
+  // While he walks here his mind is ours. Afterwards the ride has it again.
+  this.mind=view.actor.way as Mind;this.before=this.mind.follow
+  this.mind.follow=(s,revision,clock)=>{
+   this.before?.(s,revision,clock);const part=this.part;if(part)this.mind.mood=this.shows(part.walk,this.mind.mood)
+  }
+ }
+ private shows(w:Walk,on:Readonly<Mood>){
+  // A walk that leads to a fence begins with the head on its way up.
+  const {does,side}=this.scene,late=does==='fence'&&!w.way.wait&&(w.way.halt??0)<3?1.2:does==='walks'?0:-Math.max(0,(w.way.halt??0)/pace-3)
+  return moodOf(does==='fence'&&!w.way.halt?'looks':does,w.ticks/120+late,w.still,side,on)
+ }
+ get part(){return this.parts.find(p=>this.at<p.to)??this.parts.at(-1)!}
+ // Goes on by so many seconds. The horse walks only while a shot shows it.
+ step(dt:number,heard:(e:RideEvent,s:Float32Array)=>void=()=>{}){
+  const was=this.part;this.at=Math.min(this.seconds,this.at+dt);if(was.kind==='place')return
+  this.carry+=dt*120
+  for(;this.carry>=1;this.carry--)was.walk.tick(e=>heard(e,was.walk.sample()))
+ }
+ draw(dt:number,o:{calm:boolean,depth:number,aspect:number}){
+  const {view}=this,p=this.part,i=this.parts.indexOf(p),s=p.walk.sample(Math.min(1,this.carry)),{run}=p.walk
+  if(i!==this.on){this.on=i;view.reset()}
+  const horse:At=[s[1],s[33],-s[2]],e=p.lens(o.calm?.5:Math.min(1,(this.at-p.from)/(p.to-p.from)),horse,o.aspect),away=Math.hypot(e.to[0]-e.at[0],e.to[1]-e.at[1],e.to[2]-e.at[2])
+  through(this.eye,e,o.aspect)
+  view.lend(this.eye,{focus:p.kind==='head'?Math.hypot(horse[0]-e.at[0],horse[2]-e.at[2]):away,aperture:o.calm?0:e.open*o.depth,travel:undefined})
+  view.draw(s,dt,s[0]/120,0,o.calm,6.1,47,0,0,Infinity,false,false,1,run.leanAt(s),{head:0,eye:0},run.rec.version,run.travelAt(s),run.shoesAt(s))
+ }
+ end(){this.mind.follow=this.before;this.view.lend();this.view.reset()}
+}
