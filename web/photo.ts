@@ -49,6 +49,9 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
  function click(k:Dial,n:number){
   const was=v[k];v[k]=k==='focus'&&(v.focus||n>0)?(v.focus&&nearest('focus',v.focus)+n<1?0:byHand(v.focus||sharp,v.focus?n:0)):turned(k,v[k],n)
   if(v[k]===was)return
+  // Another lens takes the photographer along: the subject stays as large, and what is
+  // behind it comes closer or falls back.
+  if(k==='lens')away=clip(away*v.lens/was,1.1,60)
   if(k==='on')away=clip(away*room[v.on]/room[was],1.1,60)
   show(k);dirty=9;sound('slide')
  }
