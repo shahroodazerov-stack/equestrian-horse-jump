@@ -12,14 +12,14 @@ import {noiseShader,wildSheets} from './wild-ground'
 
 // span: half the view in radians, near and far: the first ring and the last in metres, all three as in the tools.
 // from: the middle of the rings and a point in the direction of the mountain. haze: how thick the air is there.
-// stone: how rough bare ground looks. breath: steam that leaves the summit, or a cloud that sits on it, in metres.
-type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,breath?:{kind:'steam'|'cap',wide:number,high:number},from:(r:Relief)=>[[number,number],[number,number]]|undefined}
+// stone: how rough bare ground looks. breath: steam that leaves the summit, in metres.
+type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,breath?:{wide:number,high:number},from:(r:Relief)=>[[number,number],[number,number]]|undefined}
 const middle=(r:Relief):[number,number]=>[r.box.x+r.box.z/2,-(r.box.y+r.box.w/2)],towards=(p:readonly number[],deg:number,far:number):[number,number]=>[p[0]+far*Math.sin(deg*Math.PI/180),p[1]+far*Math.cos(deg*Math.PI/180)]
 const lands:Record<string,Range>={
  alps:{file:'glacier',span:1.42,near:560,far:3500,haze:6.2,stone:.8,from:r=>{const w=wallOf(r);return w&&[w.at(0,0) as [number,number],w.at(0,-10) as [number,number]]}},
  // Asama stands at the end of the first avenue, a hand's breadth to the right of the rider.
- blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,breath:{kind:'steam',wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
- heather:{file:'atholl-near',span:1.15,near:940,far:4200,haze:3.0,stone:.30,breath:{kind:'cap',wide:1500,high:330},from:r=>[middle(r),towards(middle(r),226,2700)]}
+ blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,breath:{wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
+ heather:{file:'atholl-near',span:1.15,near:940,far:4200,haze:3.0,stone:.30,from:r=>[middle(r),towards(middle(r),226,2700)]}
 }
 export const ranged=(id?:string)=>!!id&&id in lands
 type Survey={cols:number,rows:number,h:Float32Array,seen:Uint8Array,look:T.Texture,form:T.Texture}
@@ -91,22 +91,21 @@ export function peaks(root:T.Object3D,r:Relief,p:Plate,rig:Rig,sun:T.Vector3,clo
    }`})
  m.userData.emitter=true;m.addEventListener('dispose',()=>{plate.dispose();shade.dispose()})
  const mesh=new T.Mesh(g,m);mesh.name='Far mountains';mesh.frustumCulled=false;mesh.renderOrder=-19;mesh.castShadow=mesh.receiveShadow=false;mesh.userData.noShadow=true;root.add(mesh)
- if(own.breath)root.add(breath(own.breath,summit(at,seen,cols,leap,nx,ny),m,ux,uv,sun,clock,low))
+ if(own.breath)root.add(breath(own.breath,summit(at,seen,cols,leap,nx,ny,cx,cv),m,ux,uv,sun,clock,low))
  // Seen from the middle of the course, one value to each part of the circle.
  const n1=512,sky=new Uint8Array(n1),[ox,oz]=[r.box.x+r.box.z/2,r.box.y+r.box.w/2],wide=low?4:2
  for(let k=0;k<nx*ny;k++){const x=at[3*k]-ox,z=at[3*k+2]-oz,i=Math.floor((Math.atan2(z,x)/6.2831853+1)%1*n1),e=Math.round(Math.max(0,at[3*k+1])/Math.hypot(x,z)*510);for(let o=-wide;o<=wide;o++){const m=(i+o+n1)%n1;if(e>sky[m])sky[m]=Math.min(255,e)}}
  const line=new T.DataTexture(sky,n1,1,T.RedFormat);line.unpackAlignment=1;line.wrapS=T.RepeatWrapping;line.minFilter=line.magFilter=T.LinearFilter;line.needsUpdate=true;m.addEventListener('dispose',()=>line.dispose())
  return {map:line}
 }
-// The highest point of what is built.
-function summit(at:Float32Array,seen:Uint8Array,cols:number,leap:number,nx:number,ny:number){
- let k=0,y=-1e9;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const n=j*nx+i;if(seen[j*leap*cols+i*leap]&&at[3*n+1]>y){y=at[3*n+1];k=n}}
- return new T.Vector3(at[3*k],y,at[3*k+2])
+// The top that stands highest in the eye, seen from the middle of the course.
+function summit(at:Float32Array,seen:Uint8Array,cols:number,leap:number,nx:number,ny:number,cx:number,cv:number){
+ let k=0,most=-1e9;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const n=j*nx+i,e=at[3*n+1]/Math.hypot(at[3*n]-cx,at[3*n+2]+cv);if(seen[j*leap*cols+i*leap]&&e>most){most=e;k=n}}
+ return new T.Vector3(at[3*k],at[3*k+1],at[3*k+2])
 }
-// One sheet that faces the course. Steam leaves the crater, leans with the wind and thins out. A cloud sits on the
-// top, streams over it and is made anew on the windward side, so that it moves and stays.
+// One sheet that faces the course. Steam leaves the crater, leans with the wind and thins out.
 function breath(b:NonNullable<Range['breath']>,top:T.Vector3,land:T.ShaderMaterial,ux:number,uv:number,sun:T.Vector3,clock:T.IUniform,low:boolean){
- const steam=b.kind==='steam',g=new T.PlaneGeometry(b.wide,b.high);if(steam)g.translate(b.wide*.40,b.high*.40,0);else g.translate(0,b.high*.06,0)
+ const g=new T.PlaneGeometry(b.wide,b.high);g.translate(b.wide*.42,b.high*.41,0)
  const u=land.uniforms,m=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,side:T.DoubleSide,uniforms:{clock,plate:u.plate,azimuth:u.azimuth,bias:u.bias,gain:u.gain,key:u.key,fill:u.fill,murk:u.murk,sun:u.sun},
   vertexShader:'varying vec3 spot;varying vec2 at_;void main(){spot=(modelMatrix*vec4(position,1.)).xyz;at_=uv;gl_Position=projectionMatrix*viewMatrix*vec4(spot,1.);if(gl_Position.w>1.)gl_Position.z=gl_Position.w*(1.-.036/gl_Position.w);}',
   fragmentShader:`varying vec3 spot;varying vec2 at_;uniform sampler2D plate;uniform float azimuth,bias,gain,fill,murk,clock;uniform vec3 sun,key;
@@ -115,10 +114,8 @@ function breath(b:NonNullable<Range['breath']>,top:T.Vector3,land:T.ShaderMateri
    float puff(vec2 q){return noise(q)*.50+noise(q*2.1+vec2(3.,clock*.05))*.27+noise(q*4.3+7.)*.15${low?'+.04':'+noise(q*8.7+2.)*.08'};}
    void main(){
     vec2 p=at_;float d=length(spot-cameraPosition),a,shade;
-    ${steam?`float x=max(0.,p.x-.10),line=.10+.40*(1.-exp(-x*2.4)),w=.045+.30*pow(x,.75);vec2 q=vec2(p.x*6.-clock*.085,p.y*4.6-clock*.030);float n=puff(q),e=(p.y-line+(n-.5)*(.05+.36*x))/w;
-     a=exp(-e*e*1.6)*smoothstep(.02,.09,p.x)*smoothstep(1.,.35,p.x)*smoothstep(.30,.66,n+.40*(1.-x*1.35));a*=.86;shade=.55+.45*clamp(.5+e*.5+(n-.5)*1.2,0.,1.);`
-     :`vec2 c=(p-vec2(.5,.42))*vec2(2.,2.2);vec2 q=vec2(p.x*7.-clock*.045,p.y*3.1+.9*noise(vec2(p.x*3.-clock*.02,1.)));float n=puff(q),r=length(c*vec2(1.,c.y>0.?1.25:.95));
-     a=smoothstep(.98,.42,r+(n-.5)*.95)*smoothstep(.0,.12,p.x)*smoothstep(1.,.88,p.x)*smoothstep(0.,.10,p.y)*smoothstep(1.,.86,p.y);a*=.94;shade=.42+.58*smoothstep(-.5,.7,c.y+(n-.5)*1.1);`}
+    float x=max(0.,p.x-.09),large=noise(vec2(p.x*3.1-clock*.045+5.,p.y*2.+3.)),line=.09+.36*(1.-exp(-x*3.4))+.05*sin(x*7.-clock*.21)*smoothstep(.1,.6,x),w=.055+.24*pow(x,.8);float n=puff(vec2(p.x*7.5-clock*.10,p.y*6.5-clock*.045+.8*x)),e=(p.y-line+(n-.5)*(.10+.30*x)+(large-.5)*.22*x)/w;
+    a=exp(-pow(abs(e),2.4)*1.1)*smoothstep(.03,.075,p.x)*smoothstep(1.,.30,p.x+.25*(large-.5))*smoothstep(.18,.60,n*1.05+.42*(1.-x*1.5)-.10*abs(e));a=min(.93,a*1.05);shade=.60+.40*clamp(.5+e*.42+(n-.5)*1.9,0.,1.);
     if(a<.004)discard;
     vec3 body=.3183*.86*(key*shade*(.42+.58*max(0.,sun.y))+fill*vec3(.90,1.,1.14)*(.62+.38*shade)*2.1);
     vec3 through=exp(-d*vec3(1.55,2.15,3.6)*1e-5*murk*.8);vec2 h=normalize(spot.xz-cameraPosition.xz),s_=vec2(-h.y,h.x);vec3 veil=(air(normalize(h+.2*s_),.10)+air(normalize(h-.2*s_),.10))*.45;
@@ -126,7 +123,7 @@ function breath(b:NonNullable<Range['breath']>,top:T.Vector3,land:T.ShaderMateri
     #include <colorspace_fragment>
    }`})
  m.userData.emitter=true
- const o=new T.Mesh(g,m);o.name=steam?'Steam of the crater':'Cloud on the summit';o.position.copy(top);o.position.y-=steam?6:b.high*.16;o.rotation.y=Math.atan2(-ux,uv);o.frustumCulled=false;o.renderOrder=-18;o.castShadow=o.receiveShadow=false;o.userData.noShadow=true
+ const o=new T.Mesh(g,m);o.name='Steam of the crater';o.position.copy(top);o.position.y-=6;o.rotation.y=Math.atan2(-ux,uv);o.frustumCulled=false;o.renderOrder=-18;o.castShadow=o.receiveShadow=false;o.userData.noShadow=true
  // A little before the top, so that the crater does not cut it.
- o.position.x-=ux*(steam?10:90);o.position.z+=uv*(steam?10:90);return o
+ o.position.x-=ux*10;o.position.z+=uv*10;return o
 }
