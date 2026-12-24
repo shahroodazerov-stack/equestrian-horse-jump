@@ -3,6 +3,7 @@ import {stops} from '../../content/circuit'
 import type {RideEvent} from '../sim'
 import {Reader} from '../show/moments'
 import {mix} from './takes'
+import {sitsUp} from './place'
 import {St} from '../../content/ride-events'
 // The stand answers a rail: a breath in when it only moved, a groan when it
 // falls, and a softer one for a refusal. It takes people a quarter to half a
@@ -12,7 +13,8 @@ import {St} from '../../content/ride-events'
 // many or too few. Two or three in a round, or nobody would notice them.
 // They clap twice before the finish: when the first combination of a round stays
 // up, and after the last fence of a clear one, where the hush before it breaks.
-// `force` of a cheer is .5 for the first and 1 for the second. `few` are the
+// And once more when a rider who fell sits up again: that is relief, and no cheering.
+// `force` of a cheer is .5 for the first, 1 for the second and 0 for the last. `few` are the
 // people nearest to him, on his left (-1) or right (1).
 export type Answer={tick:number,kind:'gasp'|'groan'|'ooh'|'cheer',size:number,force:number,again:boolean,few?:number}
 // How full a place sounds, 1 for a stadium or a hall and near 0 for a field.
@@ -47,7 +49,8 @@ export class Answers{
  private reader?:Reader
  private last=-Infinity
  private groan=-Infinity
- clear(){this.list.length=0;this.wait=this.reader=undefined;this.last=this.groan=-Infinity}
+ private down=0
+ clear(){this.list.length=this.down=0;this.wait=this.reader=undefined;this.last=this.groan=-Infinity}
  event(e:RideEvent,c:Course,s:Float32Array){
   // No line and no fence, no ride: a sound on its own, as in the tests of the bell.
   if(!c.g.length)return
@@ -56,6 +59,8 @@ export class Answers{
  step(c:Course,s:Float32Array){
   if(!c.g.length)return
   this.read(c).step(s);this.hear(c,s)
+  const down=s[St.Down];if(down>=sitsUp&&this.down<sitsUp&&this.down>0)this.list.push({tick:s[0],kind:'cheer',size:people(c),force:0,again:false})
+  this.down=down
   if(this.wait&&s[0]>=this.wait.tick){this.list.push(this.wait);this.wait=undefined}
  }
  private read(c:Course){return this.reader?.c===c?this.reader:this.reader=new Reader(c)}

@@ -29,6 +29,8 @@
 //   evening  night    the hour (night only in Athens)           m0 to m5      another horse
 //   rider=good,1,22   the round of a scripted rider on the newest riding (pace, beginner, good or near,
 //                  a seed and a version). rider=stop is one who stops at the third fence, rider=old is the guided round of the riding before it, for comparison
+//                  rider=paces the riding school of school.ts: every change of pace, both hands, no fence
+//   before            the horse without what web/horse/pace-change.ts does
 //   weather=wet,rain,cloud,mist,wind   each from 0 to 1, the wind in metres a second. weather=.9,.5 is steady rain
 //   turn=from,to,rain,cloud   what the weather turns to between two seconds of the ride. weather=0,0,.6:turn=2,10,.9 brings a shower
 //   crop=x,y,w,h      fractions of the frame, from the top left

@@ -9,7 +9,7 @@ import {Impacts,type Hit,type How} from '../../web/impacts'
 import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
 import {burst,ovation} from '../../web/sound/ovation'
-import {placeOf,talk} from '../../web/sound/place'
+import {placeOf,sitsUp,talk} from '../../web/sound/place'
 import {level} from '../../web/sound/bed'
 import {touches,other,type Touch} from '../../web/sound/touch'
 import {Run} from '../../web/run'
@@ -69,11 +69,12 @@ for(const c of [turf,sand])for(const [type,hows,groups] of wanted){
  assert.ok(f(.034)<.1&&f(.06)>.2&&f(.06)<.4&&f(.13)>.6&&f(.13)<.8&&f(.3)>.9&&f(1.2)<=1)
 }
 
-// A rider with an unsteady hand, on the riding of today.
-const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride22.wasm',import.meta.url)))
-function rough(i:number){
+// A rider with an unsteady hand, on the riding of today and on the one before it, on
+// which he fell off far more often.
+const cores=[22,23].map(v=>new WebAssembly.Module(readFileSync(new URL(`../../public/ride${v}.wasm`,import.meta.url))))
+function rough(i:number,version:number){
  const site=[1,8,10,5][i%4],c=at(site,i%3),r=dice(i*77+3),bell=()=>(r()+r()+r()+r()-2)*1.2,wild=.1+.25*(i%5)/4,weak=Object.fromEntries(Object.keys(neutral).map(k=>[k,22])) as unknown as typeof neutral
- const run=new Run(wasm,c,i%3,0,0,0,undefined,{version:22,mount:i>>1&1?weak:neutral})
+ const run=new Run(cores[version-22],c,i%3,0,0,0,undefined,{version,mount:i>>1&1?weak:neutral})
  let w=0,aimed=-1,early=0,rush=0
  while(!run.finished&&run.s[0]<20000){
   const m=empty(),s=run.s;if(s[5]<3&&s[0]%8===0)m[5]=1
@@ -85,8 +86,8 @@ function rough(i:number){
 }
 const count:Record<string,number>={}
 let swings=0,strides=0,falls=0
-for(const i of [1,2,8,13,17]){
- const ride=rough(i),run=new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,c=ride.c,fx=new Impacts(),takes=new Takes(),said:typeof fx.answers.list=[]
+for(const [i,version] of [[1,22],[8,22],[13,22],[17,22],[33,22],[26,23],[41,23],[56,23]]){
+ const ride=rough(i,version),run=new Run(cores[version-22],ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,c=ride.c,fx=new Impacts(),takes=new Takes(),said:typeof fx.answers.list=[]
  const events:{tick:number,type:number,value:number}[]=[],lost=new Set<number>(),mood:number[]=[];let down=0
  const step=(to:number,sink:typeof said)=>{while(!run.finished&&s[0]<to){run.step(empty(),e=>{fx.event(e,c,s);if(sink===said)events.push({tick:e.tick,type:e.type,value:e.value});if(sink===said&&e.type===H.RiderFall)down=e.tick;if(e.type===1&&e.limb===3&&(s[St.Irons]||s[St.Down]))lost.add(e.tick)});fx.step(c,s,run.rails);sink.push(...fx.answers.list.splice(0));mood[s[0]]=talk(s,c)}}
  step(ride.ticks,said)
@@ -106,8 +107,8 @@ for(const i of [1,2,8,13,17]){
  if(down){
   falls++
   const body=hits.filter(h=>h.how==='body');assert.equal(body.length,1);const after=body[0].tick-down+120*(body[0].late??0);assert.ok(after>=55&&after<=66,`He is on the ground after ${after} ticks`)
-  // One breath, and then nothing at all.
-  const words=said.filter(x=>x.tick>=down);assert.deepEqual(words.map(x=>x.kind+x.force),['gasp1']);for(let t=down+1;t<ride.ticks;t++)assert.equal(mood[t],0)
+  // One breath, and then nothing at all, until he sits up: then warm hands, and low voices.
+  const words=said.filter(x=>x.tick>=down);assert.deepEqual(words.map(x=>x.kind+x.force),['gasp1','cheer0']);assert.ok(Math.abs(words[1].tick-down-120*sitsUp)<3);for(let t=down+1;t<down+300;t++)assert.equal(mood[t],0);assert.ok(mood[ride.ticks-1]<.5)
  }
  // Back by six seconds and on again: the same sounds with the same takes. What a
  // stride before the jump in time began is the one thing that is missing.

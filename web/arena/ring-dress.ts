@@ -51,7 +51,7 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  }}
  // Performance leaves out what is dear, so that the ring is full there too.
  const rich=low?[...sets.groups].sort((a,b)=>price(a)-price(b)).slice(0,ceil(sets.groups.length*.7)):sets.groups
- const day:Item[][]=[...finalDay(c)?[[[table,0,0]]] as Item[][]:[],[[press,0,0]]]
+ const day:Item[][]=[...finalDay(c)?[[[table,0,0]]] as Item[][]:[],...c.circuit?[[[press,0,0]]] as Item[][]:[]]
  groups([...rich.slice(0,2),...day,...rich.slice(2)],rich.length+day.length,.70)
  // A tall one outside the bed of every other fence, now left, now right, and not
  // where it would stand before the landmark.

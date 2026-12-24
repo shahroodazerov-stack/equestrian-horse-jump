@@ -19,14 +19,17 @@ export function placeOf(c:Course):Place{
  }
  return p
 }
+// Seconds from a fall until the rider sits up, the same as in web/people/crowd-mood.ts.
+export const sitsUp=2.6
 // How much the stand talks at this tick, 0 for a hush to 1 for a break between two
 // rounds. Only the state of the ride decides, so a seek finds the same mood.
 export function talk(s:Float32Array,c:Course){
  if(c.mode===1)return .3
  const jumps=c.g.length>1,next=s[24]
  if(!jumps||c.mode===2)return .6
- // The rider lies on the ground, or the horse did: not a sound, until the end.
- if(s[St.Down]>0||s[29]===8||s[29]===5)return 0
+ // The rider lies on the ground: not a sound until he sits up, and low voices then.
+ if(s[St.Down]>0)return .45*smooth(sitsUp+.8,sitsUp+3.4,s[St.Down])
+ if(s[29]===8||s[29]===5)return 0
  // The last seconds before the first fence, wherever the start line is.
  if(!s[30]&&s[28]<1){
   const a=c.g[0].p,b=c.g[1].p,line=s[25]<0?Math.hypot(a[0]-s[1],a[1]-s[2])+Math.hypot(b[0]-a[0],b[1]-a[1]):Math.hypot(b[0]-s[1],b[1]-s[2])

@@ -14,9 +14,9 @@ import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {touches,rest,other,type Touch} from './sound/touch'
-import {placeOf} from './sound/place'
+import {placeOf,sitsUp} from './sound/place'
 import {St} from '../content/ride-events'
 export type {Farewell}
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
@@ -227,7 +227,7 @@ export class ArenaAudio{
   all.forEach((parts,i)=>this.sound(this.a!,parts,times[i],this.stand!,'space'))
   for(const [i,x] of list.entries())if(x.kind==='cheer'&&this.course){
    const o=new Ovation(this.a!,this.stand!,this.packs)
-   o.play(burst(x.force===1,placeOf(this.course),mix(x.tick)),times[i],(c,at)=>this.told(c,at))
+   o.play(x.force?burst(x.force===1,placeOf(this.course),mix(x.tick)):relief(placeOf(this.course),mix(x.tick)),times[i],(c,at)=>this.told(c,at))
    this.cheers=[...this.cheers.slice(-3),o]
   }
  }
@@ -301,7 +301,11 @@ export class ArenaAudio{
   if(e.type===9||e.type===11||e.type===17){
    this.course=c
    // A rider or a horse on the ground: the hush stays, and they wait.
-   if(e.type!==9&&(s[29]===8||s[29]===5||s[St.Down]>0)){this.fallen=true;for(const x of this.cheers.splice(0))x.stop(.4);this.bed?.coast(14,0);return}
+   if(e.type!==9&&(s[29]===8||s[29]===5||s[St.Down]>0)){
+    // Unless he has sat up again, and they are clapping for that.
+    const up=s[St.Down]>=sitsUp;this.fallen=true;if(!up)for(const x of this.cheers.splice(0))x.stop(.4)
+    this.bed?.coast(14,up?.45:0);return
+   }
    const o={clean:e.type===9&&!s[27],faults:s[27],out:e.type!==9}
    if(this.packs.count('clap'))this.applaud(o,mix(e.tick))
    // Without the recordings a finish still has its hands.

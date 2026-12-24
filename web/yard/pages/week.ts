@@ -22,6 +22,7 @@ import type {Career,Horse} from '../../career'
 import {now} from '../shelf'
 import {ahead,behind,choices,coming,leaveIt,news,nothingNew,nothingYet,pages,ready,remember,reply,setDay,setWeek,weeksFor,type Ahead,type Change,type News} from '../board'
 import {bornWith,front} from './stalls'
+import {way} from './ways'
 import {mark,pen,ring,soft,strokes,type Dot} from './marks'
 
 type Aim='build'|'show'|'rest'
@@ -116,7 +117,7 @@ function sunday(a:Ahead,than:Ahead){
  const stat=(name:string,now:number,by:number)=>`<div><dt>${name}</dt><dd>${String(now).replace('-','−')}${plus(by)?` <small>${plus(by)}</small>`:''}</dd></div>`
  box.innerHTML=stands.locked?`<h3>${tr`Sunday evening`}</h3><blockquote>${a.notes[0]}</blockquote>`
   :`<h3>${tr`Sunday evening`}</h3><div class="score"><strong>${a.then.score}</strong><span>${against(by)}</span></div><blockquote>${a.then.says}</blockquote>
-  <ul class="why">${a.then.why.slice(0,ask||a.notes.length>1?0:a.then.score<66?1:2).map(t=>`<li>${t}</li>`).join('')}</ul>${a.sums.builds.length?`<p class="does">${a.sums.builds.slice(0,2).map(([n,by])=>`<span>${n} <b>${plus(by,2)}</b></span>`).join(' ')}</p>`:''}<dl>${stat(tr`Legs`,a.has.legs,a.sums.legs)}${stat(tr`Mood`,a.has.mood,a.sums.mood)}${stat(tr`Reserve`,a.has.spring,a.sums.spring)}</dl>
+  <ul class="why">${a.then.why.slice(0,ask||a.notes.length>1?0:a.then.score<66?1:2).map(t=>`<li>${t}</li>`).join('')}</ul>${a.means.length?`<p class="means">${a.means.slice(0,ask?1:2).join(' ')}</p>`:''}<dl>${stat(tr`Legs`,a.has.legs,a.sums.legs)}${stat(tr`Mood`,a.has.mood,a.sums.mood)}${stat(tr`Reserve`,a.has.spring,a.sums.spring)}</dl>
   <p class="groom">${a.notes.slice(0,ask?1:2).join(' ')}</p>`
  const end=q('.end')!;end.classList.remove('tight');if(end.scrollHeight>end.clientHeight+1)end.classList.add('tight')
 }
@@ -223,6 +224,7 @@ onScreen('yard-week',{open:()=>openWeek(horse?.id),frame(_,dt){
 }})
 onScreen('week-front',{open(){turned=false;app.backPage=from;render();again('week-turn')}})
 // From the yard it is the sheet of the horse one stands before.
+way({act:'yard-week',name:()=>tr`The week`,order:1})
 on('yard-week',()=>openWeek(app.screen==='yard'?front.horse?.id:undefined))
 // With the number of a horse behind it, for pages that show several: yard-week3.
 on('yard-week*',id=>openWeek(id))

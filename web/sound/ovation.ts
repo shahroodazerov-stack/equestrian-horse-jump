@@ -89,6 +89,11 @@ export function burst(last:boolean,p:Place,seed:number):Clap[]{
  for(let k=0;k<4+3*p.near;k++)add('one',until-1.9+.6*r(),1.3+.5*r(),.05,.3,loud-10-5*r(),1.6*r()-.8)
  return out
 }
+// The rider who fell sits up. Warm and even, from all sides at once, and nobody shouts.
+export function relief(p:Place,seed:number):Clap[]{
+ const all=ovation({clean:false,faults:8},p,seed)
+ return all.map(c=>({...c,at:c.at*.62+.1,long:c.long*(c.group==='one'?1:.72),fall:c.fall*.8,db:c.db-1.5}))
+}
 const amp=(v:number)=>10**(v/20)
 // Plays what has not been played yet of a farewell that began at `start`.
 export class Ovation{

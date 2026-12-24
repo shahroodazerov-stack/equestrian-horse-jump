@@ -3,6 +3,7 @@
 import {packAssists,presets,unpackAssists} from '../../content/ride-events'
 import type {Settings} from '../controls'
 import type {Run} from '../run'
+import type {Ease} from './lesson'
 // marks: 0 off, 1 on the approach, 2 from the last fence on
 export type Aids={line:boolean,eye:0|1|2,takeOff:boolean,balance:boolean,seat:boolean,marks:0|1|2}
 export type Preset='guided'|'club'|'expert'
@@ -30,6 +31,8 @@ export function helpFor(cfg:Held,version:number,a=aidsOf(cfg)){
 export function setAids(cfg:Held,a:Aids){
  cfg.aids={...a};cfg.help=helpFor(cfg,21,a);cfg.cues=cued(a)
 }
+// The same choice for a lesson, which has its own help and always its marks.
+export const easeOf=(cfg:Held):Ease=>{const a=aidsOf(cfg);return a.line&&a.takeOff?'all':a.eye||a.takeOff||a.line?'some':'none'}
 // The switches this riding answers to. A switch that does nothing teaches that
 // switches do nothing, so the page leaves the others out until they work.
 export const working=(version:number)=>version>=22?names:(['line','takeOff','marks'] as const)

@@ -49,21 +49,29 @@ export function joinStands(sc:T.Object3D){
  }
 }
 export function joinFences(sc:T.Object3D,all=true){
- const bones:T.Skeleton[]=[]
+ const bones:T.Skeleton[]=[],made:T.Mesh[]=[]
  sc.updateMatrixWorld(true)
  const fixed:Solid[]=[],loose:Solid[]=[],turn=new T.Matrix3()
  for(const fence of sc.children)if(fence.userData.fence)for(const part of fence.children)part.traverse(o=>{if(steady(o))if(part.userData.jumpingPole)loose.push(o);else if(all)fixed.push(o)})
  for(const set of sorted(fixed))if(set.length>1){
   const g=gather(set,settled(turn))
-  if(g)stand(sc,strips(new T.Mesh(g,set[0].material)),set,'Fences')
+  if(!g)continue
+  const o=strips(new T.Mesh(g,set[0].material));stand(sc,o,set,'Fences');made.push(o)
  }
  for(const set of sorted(loose))if(set.length>1){
   const g=gather(set,(g,_,i)=>{const n=g.attributes.position.count,which=new Uint16Array(4*n),weight=new Float32Array(4*n);for(let k=0;k<n;k++){which[4*k]=i;weight[4*k]=1}g.setAttribute('skinIndex',new T.BufferAttribute(which,4));g.setAttribute('skinWeight',new T.BufferAttribute(weight,4))})
   if(!g)continue
   // A pole is the only bone of its own wood.
   const o=new T.SkinnedMesh(g,set[0].material);stand(sc,o,set,'Loose poles');o.frustumCulled=false
-  const s=new T.Skeleton(set as unknown as T.Bone[],set.map(()=>new T.Matrix4()));o.bind(s,new T.Matrix4());bones.push(s)
+  const s=new T.Skeleton(set as unknown as T.Bone[],set.map(()=>new T.Matrix4()));o.bind(s,new T.Matrix4());bones.push(s);made.push(o)
  }
- return {dispose(){for(const s of bones)s.dispose()}}
+ const dispose=()=>{for(const s of bones)s.dispose()}
+ return {dispose,take(){dispose();for(const o of made){sc.remove(o);o.geometry.dispose()}}}
 }
-onVenue('fences in one',({scene,course,low})=>{if(course.mode!==0&&course.mode!==3)return;if(low)joinStands(scene);return joinFences(scene,low)})
+onVenue('fences in one',({scene,course,low})=>{
+ if(course.mode!==0&&course.mode!==3)return
+ if(low)joinStands(scene)
+ let one=joinFences(scene,low)
+ // The next course in the same ring brings its own fences.
+ return {change(){one.take();one=joinFences(scene,low)},dispose:()=>one.dispose()}
+})

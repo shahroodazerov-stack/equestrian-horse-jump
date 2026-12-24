@@ -32,7 +32,7 @@ try{
  const t0=Date.now();await p.goto(base);await p.waitForSelector('.home');console.log('game open',Date.now()-t0)
  await p.evaluate(()=>window.hold());await p.waitForTimeout(150)
  // After a change vite gives a file a new address, and the page has to be the same one.
- await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.s=(await import(own('/web/app/state.ts'))).app;window.keepIt=(await import(own('/web/yard/pages/stalls.ts'))).store})
+ await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.s=(await import(own('/web/app/state.ts'))).app;window.keepIt=(await import(own('/web/yard/pages/stalls.ts'))).store;window.n=await import(own('/web/yard/pages/night.ts'));window.shelf=await import(own('/web/yard/shelf.ts'))})
  // The rest of the world goes on in real time: files, shaders, short waits.
  // Nobody looks while time passes, so nothing is drawn until a picture is asked for.
  const run=async sec=>{const n=Math.max(1,Math.round(sec*30));for(let i=0;i<n;i+=6)await p.evaluate(k=>{for(let i=0;i<k;i++){s.lastView=1e15;tick(1000/30)}s.lastView=0},Math.min(6,n-i))}
@@ -54,6 +54,15 @@ try{
   }
   // A career with horses of its own, so that something is saved.
   else if(k==='career'){await act('career');if(await p.locator('[data-act=c-found]').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3');await act('c-found')}await act('back');await p.waitForSelector('.home')}
+  // A mare of the career foals this week: covered eleven months ago by the rules of the stud. foal=SEED for another one.
+  else if(k==='foal')console.log('foal',JSON.stringify(await p.evaluate(v=>{
+   const c=s.disk.career,y=c.state,m=y.horses[0];m.sex=0;if(m.record?.life)m.record.life.sex=0;y.week=12;c.cash=60000;const why=shelf.coverMare(c,m.id,shelf.suitors(c)[+(v||0)%5].key);if(why)throw Error('She is not covered: '+why)
+   const d=shelf.shelfOf(y).due[0];if(v)d.c.seed=+v;d.end=['foal',shelf.now(c),''];d.seen=1;d.c.at-=48;shelf.passShelf(y,c.season);y.week++;const q=shelf.shelfOf(y).young[0];return {id:q.id,sex:q.life.sex,...shelf.night(q),trust:q.life.trust,mare:m.name}
+  },v)))
+  // Into the night and until it can be seen. nto=58 goes to a moment of it.
+  else if(k==='night'){await act('yard-night');const t=Date.now();for(;;){if(await p.evaluate(()=>{tick(1);return n.peekNight().showing}))break;await p.waitForTimeout(60);if(Date.now()-t>200000)throw Error('the night stays dark')}console.log('night after',Date.now()-t)}
+  else if(k==='nto'){await p.evaluate(t=>n.peekNight().play.to(t),+v);await run(.1)}
+  else if(k==='nstate')console.log(JSON.stringify(await p.evaluate(()=>{const q=n.peekNight();return {mode:q.mode,line:q.line,name:q.foal?.name,trust:q.foal?.life.trust,...q.play?.state}})))
   else if(k==='wait')await run(+v)
   else if(k==='real')await p.waitForTimeout(+v)
   else if(k==='point'){const [x,y]=v.split('/').map(Number);await p.mouse.move(x*W,y*H,{steps:4});await run(.1)}
