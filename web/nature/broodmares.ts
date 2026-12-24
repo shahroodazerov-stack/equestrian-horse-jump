@@ -7,8 +7,9 @@ import {rand} from '../mesh'
 import {noise,type Relief} from '../wild-relief'
 import {noiseShader} from '../wild-ground'
 import {riverOf} from '../../content/country'
+import {wayOf} from './progress'
 
-type Told={points:number,near:number,far:number,at:number,poses:Record<string,number>,foal:number,stride:number,steps:number}
+type Told={points:number,near:number,far:number,at:number,poses:Record<string,number>,foal:number,stride:number,steps:number,bound:number,leap:number,leapFoal:number}
 let told:Told|undefined,near:T.BufferGeometry,far:T.BufferGeometry,table:T.DataTexture,going:Promise<void>|undefined
 export const loadMares=()=>going??=(async()=>{
  const [m,blob]=await Promise.all([fetch('./wild/horses.json').then(r=>r.json() as Promise<Told>),fetch('./wild/horses.bin').then(r=>r.arrayBuffer())]),n=m.points,rest=new Int16Array(blob,0,4*n),p=new Float32Array(3*n),hair=new Float32Array(2*n),rows=Object.keys(m.poses).length
@@ -19,58 +20,108 @@ export const loadMares=()=>going??=(async()=>{
  near=make(0,m.near);far=make(m.near,m.far);told=m
 })().catch(e=>{going=undefined;throw e})
 
-export type Paddock={x:number,v:number,along:number}
+export type Paddock={x:number,v:number,along:number,lane?:Lane}
 const fence=17.5
-// Four places in sight of the track where a fence runs between it and them.
+// The band that gallops beside the rider: metres along the course where it grazes, on which side, how far
+// from the ride, and how long it runs. One for each course.
+export type Lane={from:number,side:number,off:number,long:number}
+const lanes=new WeakMap<Relief,Lane|null>()
+export function laneOf(r:Relief,keep:readonly {x:number,v:number,r:number}[]):Lane|undefined{
+ const known=lanes.get(r);if(known!==undefined)return known??undefined
+ const way=wayOf(r),{f,r:river}=riverOf(r.c)!,whole=way.metres[way.metres.length-1],p:[number,number,number]=[0,0,0],jumps=r.c.g.filter(g=>g.k).map(g=>{let k=0,b=1e9;r.c.route.forEach((o,i)=>{const e=(o[0]-g.p[0])**2+(o[1]-g.p[1])**2;if(e<b){b=e;k=i}});return way.metres[k]})
+ let best:Lane|undefined,score=1e9
+ for(const long of [92,74,60]){for(const off of [18.8])for(const side of [-1,1])for(let from=90;from<whole-long-60;from+=4){
+  let w=long===92?0:1.2,ok=true
+  for(let m=-14;ok&&m<=long+16;m+=3){
+   way.point(from+m,off*side,p);const [x,v]=p
+   if(r.near(x,v)<off-1.6||keep.some(o=>Math.hypot(o.x-x,o.v-v)<o.r+2.5)){ok=false;break}
+   const [s,t]=f.local(x,v);if(Math.abs(t-river.centre(s))<river.wide(s)+11){ok=false;break}
+   // Best on a bank that rises from the ride: over the boards he sees them from the ears to the hooves.
+   way.point(from+m,0,p);const up=r.height(x,v)-r.height(p[0],p[1])
+   // And ahead of him, not at the edge of what he sees: where the ride bends away from them they come before his eyes.
+   way.point(from+m-32,0,p);const a=Math.atan2(v-p[1],x-p[0])-p[2],aside=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));w+=.35*Math.max(0,aside-.30)+.2*Math.max(0,.14-aside)
+   w+=.10*Math.hypot(r.height(x+3,v)-r.height(x-3,v),r.height(x,v+3)-r.height(x,v-3))/6+.09*Math.max(0,1.1-up)+.03*Math.max(0,up-3.4)
+  }
+  if(!ok)continue
+  // Not where he has to look at a fence, and neither at once nor at the very end.
+  w+=jumps.reduce((n,j)=>n+(j>from-46&&j<from+long*.55?.55:0),0)+1.5*Math.max(0,.10-from/whole)+.8*Math.max(0,from/whole-.62)
+  if(w<score){score=w;best={from,side,off,long}}
+ }if(best)break}
+ lanes.set(r,best??null);return best
+}
+// What has to stay open for them: the lane itself, and the view from the ride. The boards run between.
+export function laneKeep(r:Relief,lane:Lane){const way=wayOf(r),p:[number,number,number]=[0,0,0],out:{x:number,v:number,r:number}[]=[];for(let m=-18;m<=lane.long+22;m+=5){way.point(lane.from+m,(lane.off+1.5)*lane.side,p);out.push({x:p[0],v:p[1],r:5.5})}for(let m=-34;m<=lane.long;m+=5){way.point(lane.from+m,10.5*lane.side,p);out.push({x:p[0],v:p[1],r:3})}return out}
+export const inLane=(lane:Lane|undefined,side:number,m:number)=>!!lane&&side===lane.side&&m>lane.from-34&&m<lane.from+lane.long+30
+// Along the run the fence swings in towards the ride, and out again behind it. Metres from the middle of the ride.
+export const boards=(lane:Lane|undefined,side:number,m:number)=>lane&&side===lane.side?fence-3.7*ease((m-lane.from+62)/36)*ease((lane.from+lane.long+58-m)/36):fence
+// Where they stand: the band that will run first, then three quiet groups where a fence runs between them and the ride.
 export function paddocks(r:Relief,keep:{x:number,v:number,r:number}[]):Paddock[]{
- const {c}=r,{f,r:river,l}=riverOf(c)!,R=c.route,q=rand(51377),out:Paddock[]=[]
- for(let h=0;h<4;h++){
+ const {c}=r,{f,r:river,l}=riverOf(c)!,R=c.route,q=rand(51377),out:Paddock[]=[],lane=laneOf(r,keep),way=wayOf(r),p:[number,number,number]=[0,0,0]
+ if(lane){way.point(lane.from,lane.off*lane.side,p);out.push({x:p[0],v:p[1],along:p[2],lane});if(!keep.some(o=>o.r===5.5))keep.push(...laneKeep(r,lane))}
+ for(let h=0;h<(lane?3:4);h++){
   let best:Paddock|undefined,score=1e9
   for(let i=0;i<220;i++){
-   const k=4+Math.floor((R.length-9)*(h+.08+.84*q())/4),side=q()<.5?-1:1,dx=R[k+2][0]-R[k-2][0],dv=R[k+2][1]-R[k-2][1],n=Math.hypot(dx,dv),d=fence+7+9*q(),x=R[k][0]+dv/n*d*side,v=R[k][1]-dx/n*d*side
-   if(r.near(x,v)<fence+6.5||keep.some(o=>Math.hypot(o.x-x,o.v-v)<o.r+9))continue
+   const k=4+Math.floor((R.length-9)*(h+.08+.84*q())/(lane?3:4)),side=q()<.5?-1:1,dx=R[k+2][0]-R[k-2][0],dv=R[k+2][1]-R[k-2][1],n=Math.hypot(dx,dv),d=fence+7+9*q(),x=R[k][0]+dv/n*d*side,v=R[k][1]-dx/n*d*side
+   if(r.near(x,v)<fence+6.5||keep.some(o=>Math.hypot(o.x-x,o.v-v)<o.r+9)||lane&&Math.abs(way.metres[k]-lane.from-40)<170)continue
    const [s,t]=f.local(x,v);if(Math.abs(t-river.centre(s))<river.wide(s)+15)continue
    let boards=0;for(let j=-9;j<=9;j+=3)boards+=Number(noise((k+j)*.0042+side*9+l.seed,1.7)>.5)
-   // One way along the fence stays clear of the track for a trot.
-   const a=Math.atan2(dv,dx),free=(b:number)=>{let m=99;for(const u of [8,16,24])m=Math.min(m,r.near(x+u*Math.cos(b),v+u*Math.sin(b)));return m},on=free(a),back=free(a+Math.PI),slope=Math.hypot(r.height(x+7,v)-r.height(x-7,v),r.height(x,v+7)-r.height(x,v-7))/14
-   const w=slope*6+(7-boards)*.12+Math.max(0,fence+4-Math.max(on,back))*.15+.3*q();if(w<score){score=w;best={x,v,along:on>=back?a:a+Math.PI}}
+   const a=Math.atan2(dv,dx),slope=Math.hypot(r.height(x+7,v)-r.height(x-7,v),r.height(x,v+7)-r.height(x,v-7))/14
+   const w=slope*6+(7-boards)*.12+.3*q();if(w<score){score=w;best={x,v,along:a}}
   }
-  if(best){out.push(best);keep.push({x:best.x,v:best.v,r:11});if(h===1)for(const u of [9,18])keep.push({x:best.x+u*Math.cos(best.along),v:best.v+u*Math.sin(best.along),r:5})}
+  if(best){out.push(best);keep.push({x:best.x,v:best.v,r:11})}
  }
  return out
 }
 // Bay, chestnut, grey and dark brown: coat, then mane and tail, then the legs.
 const coats=[[[.150,.056,.022],[.010,.008,.007],[.012,.010,.009]],[[.215,.078,.028],[.225,.092,.036],[.175,.062,.024]],[[.40,.39,.37],[.33,.32,.31],[.15,.147,.145]],[[.040,.022,.014],[.010,.008,.007],[.014,.010,.009]],[[.118,.040,.018],[.011,.009,.008],[.011,.009,.008]]] as const
-type Role='graze'|'watch'|'lie'|'trot'
-type One={x:number,z:number,turn:number,foal:boolean,role:Role,coat:number,seed:number,size:number,shy:number,lift:number,side:number,herd:number}
+type Role='graze'|'watch'|'lie'
+type One={x:number,z:number,turn:number,foal:boolean,role:Role,coat:number,seed:number,size:number,shy:number,herd:number,go?:{m:number,off:number,from:number,away:number,late:number,last:number}}
 // Who stands where: metres along the fence and away from it, and which way it faces.
-const cast:readonly (readonly [along:number,off:number,turn:number,role:Role,foal:0|1,coat:number])[][]=[
- [[0,0,.5,'watch',0,0],[1.5,-1.7,.9,'watch',1,0],[6.8,3.5,2.7,'graze',0,2]],
- [[0,0,.12,'trot',0,1],[-1.3,-1.5,.12,'trot',1,1]],
- [[0,0,-2.5,'graze',0,4],[2.9,-1.2,-1.3,'lie',1,4],[-6.2,2.5,.4,'graze',0,3],[-1.8,6.8,2.2,'watch',0,1]],
- [[0,0,2.9,'graze',0,0],[-2.6,-1.7,2.0,'lie',1,0],[5.2,4.2,-.4,'watch',0,2]]
+type Stand=readonly [along:number,off:number,turn:number,role:Role,foal:0|1,coat:number]
+const cast:readonly (readonly Stand[])[]=[
+ [[0,0,.5,'watch',0,0],[1.5,-1.7,.9,'watch',1,0]],
+ [[0,0,-2.5,'graze',0,4],[2.9,-1.2,-1.3,'lie',1,4]],
+ [[0,0,2.9,'graze',0,0],[5.2,4.2,-.4,'watch',0,2]]
 ]
-const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)},wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a))
-// The two trot for this long, at this speed, and take a moment to start and stop.
-const spree={near:38,time:6.2,pace:3.5,start:.9,stop:1.5}
-const way=(t:number)=>{const {start:a,stop:b,time,pace}=spree;if(t<=0)return 0;const u=Math.min(t,time);let s=u<a?u*u/(2*a):u-a/2;if(u>time-b)s-=(u-time+b)**2/(2*b);return s*pace}
+// The band: how it grazes, and then its place in the gallop. A foal runs at the flank of its dam, on the side
+// of the fence, its nose at her stifle. A chestnut leads, the grey without a foal comes last and wide.
+const band:readonly (readonly [...Stand,m:number,off:number,late:number,last:number])[]=[
+ [3.5,1.2,2.6,'graze',0,1,7.2,1.3,0,1.35],[5.2,-.9,.7,'watch',1,1,6.5,-.15,1.1,1.9],
+ [-1.5,3.4,-.7,'graze',0,0,1.2,3.1,2.6,.75],[-3.1,1.9,-2.3,'graze',1,0,.4,1.75,3.0,1.2],
+ [-7.4,.4,1.2,'watch',0,3,-4.6,.6,3.6,1.6],[-6.0,-1.5,2.2,'graze',1,4,-5.5,-.85,4.4,2.2],
+ [-11.5,3.0,-1.9,'graze',0,2,-9.8,2.7,6.2,1.0]
+]
+const ease=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)}
+// He is this many metres before them when they go. They need this much of his way to come to his pace and this
+// much to pull up. In between they run as fast as he rides, and that is what makes it a race.
+const race={lead:37,start:17,stop:27}
+// How far one has run when he has come u metres since the start, and what share of his pace that is.
+const ran=(u:number,long:number):[number,number]=>{
+ const {start:a,stop:b}=race,hold=long-(a+b)/2;if(u<=0)return [0,0];if(u<a)return [u*u/(2*a),u/a];if(u<a+hold)return [a/2+u-a,1]
+ const w=u-a-hold;return w<b?[a/2+hold+w-w*w/(2*b),1-w/b]:[long,0]
+}
 export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T.IUniform,low:boolean){
  if(!told||!places.length)return
- const m=told,row=m.poses,q=rand(61),all:One[]=[],Y=new T.Vector3(0,1,0),n_=new T.Vector3(),P=new T.Vector3(),S=new T.Vector3(),Q=new T.Quaternion(),Q2=new T.Quaternion(),M=new T.Matrix4()
- places.forEach((p,herd)=>{for(const [i,[a,o,turn,role,foal,coat]] of cast[herd%cast.length].entries()){
-  if(low&&(i>1||herd>2))continue
+ const m=told,row=m.poses,q=rand(61),all:One[]=[],Y=new T.Vector3(0,1,0),n_=new T.Vector3(),P=new T.Vector3(),S=new T.Vector3(),Q=new T.Quaternion(),Q2=new T.Quaternion(),M=new T.Matrix4(),way=wayOf(r),spot:[number,number,number]=[0,0,0]
+ places.forEach((p,herd)=>{for(const [i,[a,o,turn,role,foal,coat]] of (p.lane?[]:cast[(herd-Number(!!places[0].lane))%cast.length]).entries()){
+  if(low&&herd>2)continue
   // Away from the track, whichever side of the way that is.
   const cs=Math.cos(p.along),sn=Math.sin(p.along),out=r.near(p.x-sn*4,p.v+cs*4)>r.near(p.x+sn*4,p.v-cs*4)?1:-1,x=p.x+a*cs-out*o*sn,v=p.v+a*sn+out*o*cs
   if(r.near(x,v)<fence+2.2)continue
-  all.push({x,z:-v,turn:p.along+turn*out,foal:!!foal,role,coat,seed:q(),size:foal?.96+.08*q():.95+.07*q(),shy:role==='watch'?46+8*q():role==='lie'?24:role==='graze'?13:60,lift:0,side:0,herd})
+  all.push({x,z:-v,turn:p.along+turn*out,foal:!!foal,role,coat,seed:q(),size:foal?.96+.08*q():.95+.07*q(),shy:role==='watch'?46+8*q():role==='lie'?24:15,herd})
+ }
+ // On Performance the first two mares and their foals run.
+ const {lane}=p;if(lane)for(const [a,o,turn,role,foal,coat,m,off,late,last] of band.slice(0,low?4:7)){
+  way.point(lane.from+a,(lane.off+o)*lane.side,spot)
+  all.push({x:spot[0],z:-spot[1],turn:spot[2]+turn,foal:!!foal,role,coat,seed:q(),size:foal?.96+.08*q():.95+.07*q(),shy:62+12*q(),herd,go:{m,off,from:a,away:o,late,last}})
  }})
  if(!all.length)return
- const uniforms={clock,rows:{value:table}},posing=`attribute vec2 hair;attribute vec4 row_,part_;uniform highp sampler2D rows;uniform float clock;
+ const uniforms={clock,rows:{value:table}},posing=`attribute vec2 hair;attribute vec4 row_,part_,coat_;uniform highp sampler2D rows;uniform float clock;
   vec3 facing(float w){vec2 e=vec2(floor(w/256.),mod(w,256.))/254.*2.-1.;vec3 n=vec3(e.x,1.-abs(e.x)-abs(e.y),e.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.);return n;}
   vec3 posed(out vec3 n){vec3 p=vec3(0.);n=vec3(0.);for(int k=0;k<4;k++){float w=part_[k];if(w<.001)continue;vec4 t=texelFetch(rows,ivec2(gl_VertexID,int(row_[k]+.5)),0);p+=w*t.xyz;n+=w*facing(t.w);}n=normalize(n);return p;}\n`
- const at=`{float s_=fract(instanceMatrix[3].x*.731+instanceMatrix[3].z*.413)*40.;if(hair.x>6.5)transformed.z+=hair.y*hair.y*.19*sin(clock*3.4+s_)*smoothstep(-.1,.6,sin(clock*.55+s_));}`
+ const at=`{float s_=coat_.y*40.;if(hair.x>6.5)transformed.z+=(1.-coat_.w)*hair.y*hair.y*.19*sin(clock*3.4+s_)*smoothstep(-.1,.6,sin(clock*.55+s_));}`
  const mat=new T.MeshStandardMaterial({roughness:.58});mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,uniforms);s.vertexShader=posing+'attribute vec4 coat_;varying vec3 body_,fell_;varying vec4 kind_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal;vec3 posed_=posed(objectNormal);').replace('#include <begin_vertex>',`vec3 transformed=posed_;body_=position;fell_=objectNormal;kind_=vec4(coat_.xyz,hair.x);${at}`)
+  Object.assign(s.uniforms,uniforms);s.vertexShader=posing+'varying vec3 body_,fell_;varying vec4 kind_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal;vec3 posed_=posed(objectNormal);').replace('#include <begin_vertex>',`vec3 transformed=posed_;body_=position;fell_=objectNormal;kind_=vec4(coat_.xyz,hair.x);${at}`)
   s.fragmentShader=`varying vec3 body_,fell_;varying vec4 kind_;${noiseShader}
    const vec3 coats[15]=vec3[15](${coats.flat().map(c=>`vec3(${c.map(v=>v.toFixed(3)).join()})`).join()});\n`+s.fragmentShader.replace('#include <map_fragment>',`{vec3 at=body_;int k=int(kind_.x+.5)*3;float seed=kind_.y,young=kind_.z;vec3 fur=coats[k],mane=coats[k+1],legs=coats[k+2];
     // A foal is born in a paler coat, with light legs and a soft brush of a mane.
@@ -98,40 +149,48 @@ export function mares(root:T.Object3D,r:Relief,places:readonly Paddock[],clock:T
   const g=new T.BufferGeometry();g.setAttribute('position',from.attributes.position);g.setAttribute('hair',from.attributes.hair);g.setIndex(from.index)
   for(const n of ['row_','part_','coat_']){const a=new T.InstancedBufferAttribute(new Float32Array(4*all.length),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(n,a)}
   const o=new T.InstancedMesh(g,mat,all.length);o.name='Mares and foals';o.castShadow=!low;o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=shade;o.count=0;o.visible=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);root.add(o);void k;return o})
- const rider=new T.Vector3(1e9,0,0),began=places.map(()=>Infinity),row4=new T.Vector4(),part4=new T.Vector4();let tick=0,was=-1
- const parts=(list:[string,number][])=>{row4.set(0,0,0,0);part4.set(0,0,0,0);list.filter(l=>l[1]>.001).slice(0,4).forEach(([n,w],k)=>{row4.setComponent(k,row[n]);part4.setComponent(k,w)})}
+ const rider=new T.Vector3(1e9,0,0),row4=new T.Vector4(),part4=new T.Vector4()
+ // Where along the course he passes each of them.
+ const abreast=places.map(p=>p.lane?p.lane.from:way.nearest(p.x,p.v))
+ const parts=(list:[string,number][])=>{row4.set(0,0,0,0);part4.set(0,0,0,0);let sum=0;const some=list.filter(l=>l[1]>.001).sort((a,b)=>b[1]-a[1]).slice(0,4);for(const l of some)sum+=l[1];some.forEach(([n,w],k)=>{row4.setComponent(k,row[n]);part4.setComponent(k,w/sum)})}
+ const stride=(kin:string,name:string,steps:number,f:number,w:number):[string,number][]=>{const g=((f%1)+1)%1*steps,i=Math.floor(g),u=g-i;return [[kin+name+i%steps,w*(1-u)],[kin+name+(i+1)%steps,w*u]]}
  return {
-  meet(s:Float32Array){
-   if(s[0]<tick){for(const o of all)o.lift=o.side=0;began.fill(Infinity);was=-1}
-   tick=s[0];rider.set(s[1],0,-s[2]);const gone=(tick-was)/120,cut=was<0||gone>1,dt=gone<0?0:Math.min(.1,gone);was=tick
-   places.forEach((p,i)=>{if(began[i]===Infinity&&all.some(o=>o.herd===i&&o.role==='trot')&&Math.hypot(p.x-s[1],p.v-s[2])<spree.near)began[i]=cut?tick-300:tick})
-   // Whoever joins in the middle of a ride finds them as they would be by now.
-   for(const o of all){
-    const dx=rider.x-o.x,dz=rider.z-o.z,d=Math.hypot(dx,dz),cs=Math.cos(o.turn),sn=Math.sin(o.turn),want=d<o.shy?1:0
-    // The head comes up quickly and goes down again when nothing follows.
-    if(cut)o.lift=want;else o.lift+=Math.max(-dt*.45,Math.min(dt*(1.1+.5*o.seed),want-o.lift))
-    if(want){const a=Math.atan2(dx*sn+dz*cs,dx*cs-dz*sn),to=Math.max(-1,Math.min(1,a/.97));o.side+=(to-o.side)*(cut?1:Math.min(1,dt*3.2))}
-   }
-  },
+  // Everything below follows from where he is and how fast he goes. Nothing is remembered but how far he has come.
+  meet(s:Float32Array){way.follow(s);rider.set(s[1],0,-s[2])},
   roam(eye:T.Vector3){
    const count=mesh.map(()=>0),t=clock.value as number
    for(const o of all){
-    if(Math.hypot(o.x-eye.x,o.z-eye.z)>(low?170:520))continue
-    const kin=o.foal?'foal-':'mare-',up=ease(o.lift),sway=ease(.5+1.1*Math.sin(t*(.10+.06*o.seed)+o.seed*40));let {x,z,turn}=o
+    let {x,z,turn}=o,lift=0,pace=0,gone=0
+    const kin=o.foal?'foal-':'mare-',sway=ease(.5+1.1*Math.sin(t*(.10+.06*o.seed)+o.seed*40)),past=way.at-abreast[o.herd]
+    if(o.go&&places[o.herd].lane){
+     const lane=places[o.herd].lane!,g=o.go,u=way.at-(lane.from-race.lead)-g.late,[run,share]=ran(u,lane.long+g.last*2-2),w=ease(u/34)
+     gone=run;pace=share*way.speed
+     // One gains a metre, another loses one. No two keep the same distance all the way.
+     way.point(lane.from+g.from+(g.m-g.from)*w+run+1.1*w*Math.sin(run*.043+o.seed*40),(lane.off+g.away+(g.off-g.away)*w+.35*w*Math.sin(run*.031+o.seed*17))*lane.side,spot)
+     x=spot[0];z=-spot[1]
+     const ahead=Math.atan2(Math.sin(spot[2]-o.turn),Math.cos(spot[2]-o.turn));turn=o.turn+ahead*ease(run/4.5+u*.03)
+     // They pull up, swing round to the fence and look after him.
+     const end=u-lane.long-(race.start+race.stop)/2-g.last*2+2,back=ease((end+3)/15);if(back>0)turn+=back*lane.side*(1.15+.9*o.seed)
+    }
+    if(Math.hypot(x-eye.x,z-eye.z)>(low?170:520))continue
+    const rx=rider.x-x,rz=rider.z-z,d=Math.hypot(rx,rz),cs=Math.cos(turn),sn=Math.sin(turn)
+    // The head comes up as he comes near, and stays up for longer when he has gone by.
+    lift=past>0?ease((o.shy*(o.go?2.3:1.35)-d)/(o.go?26:12)):ease((o.shy-d)/9)
+    const a=Math.atan2(rx*sn+rz*cs,rx*cs-rz*sn),side=Math.max(-1,Math.min(1,a/.97))*ease((Math.PI-Math.abs(a))/.7)*lift,up=lift
     if(o.role==='lie')parts([['foal-lying',1-up],['foal-lying-up',up]])
     else{
-     const since=o.role==='trot'&&began[o.herd]<Infinity?(tick-began[o.herd])/120-(o.foal?.18:0):-1,s=way(since)*(o.foal?1.04:1),going=since>0&&since<spree.time?ease(since/spree.start)*ease((spree.time-since)/spree.stop):0
-     if(since>0){const a=places[o.herd].along;turn=o.turn+wrap(a-o.turn)*ease(since/.8);x+=s*Math.cos(a);z-=s*Math.sin(a)}
-     const west=Math.max(0,-o.side),east=Math.max(0,o.side)
-     if(going>0){const f=s/(m.stride*(o.foal?m.foal:1))*m.steps,i=Math.floor(f)%m.steps,u=f-Math.floor(f);parts([[kin+'trot'+i,going*(1-u)],[kin+'trot'+(i+1)%m.steps,going*u],[kin+'up',1-going]])}
-     else if(o.foal&&o.role==='watch'||o.role==='trot'){const l=o.role==='trot'?1:.72+.28*up;parts([[kin+'half',1-l],[kin+'up',l*(1-west-east)],[kin+'west',l*west],[kin+'east',l*east]])}
-     else if(up<.5)parts([[kin+'left',(1-2*up)*(1-sway)],[kin+'right',(1-2*up)*sway],[kin+'half',2*up]])
-     else{const l=2*up-1;parts([[kin+'half',1-l],[kin+'up',l*(1-west-east)],[kin+'west',l*west],[kin+'east',l*east]])}
+     const west=Math.max(0,-side),east=Math.max(0,side),head=(w:number):[string,number][]=>[[kin+'up',w*(1-west-east)],[kin+'west',w*west],[kin+'east',w*east]]
+     if(pace>.25){
+      // From a trot into a gallop at five to seven metres a second, and back again before they stand.
+      const k=o.size*(o.foal?m.foal:1),fast=ease((pace-4.2)/2.2),trot=ease((pace-.25)/1.3)*(1-fast)
+      parts([...stride(kin,'run',m.bound,gone/((o.foal?m.leapFoal:m.leap)*k)+o.seed,fast),...stride(kin,'trot',m.steps,gone/(m.stride*k)+o.seed,trot),...(fast+trot<.999?head(1-fast-trot):[])])
+     }else if(up<.5)parts([[kin+'left',(1-2*up)*(1-sway)],[kin+'right',(1-2*up)*sway],[kin+'half',2*up]])
+     else parts([[kin+'half',2-2*up],...head(2*up-1)])
     }
     const v=-z,y=r.height(x,v),k=o.size,dx=(r.height(x+.9,v)-r.height(x-.9,v))/1.8,dz=(r.height(x,v-.9)-r.height(x,v+.9))/1.8
     Q.setFromAxisAngle(Y,turn).premultiply(Q2.setFromUnitVectors(Y,n_.set(-dx*.85,1,-dz*.85).normalize()));M.compose(P.set(x,y-.015,z),Q,S.set(k,k,k))
     const j=!low&&Math.hypot(x-eye.x,z-eye.z)>42?1:0,g=mesh[j].geometry,i=count[j]++;mesh[j].setMatrixAt(i,M)
-    ;(g.attributes.row_ as T.InstancedBufferAttribute).setXYZW(i,row4.x,row4.y,row4.z,row4.w);(g.attributes.part_ as T.InstancedBufferAttribute).setXYZW(i,part4.x,part4.y,part4.z,part4.w);(g.attributes.coat_ as T.InstancedBufferAttribute).setXYZW(i,o.coat,o.seed,Number(o.foal),0)
+    ;(g.attributes.row_ as T.InstancedBufferAttribute).setXYZW(i,row4.x,row4.y,row4.z,row4.w);(g.attributes.part_ as T.InstancedBufferAttribute).setXYZW(i,part4.x,part4.y,part4.z,part4.w);(g.attributes.coat_ as T.InstancedBufferAttribute).setXYZW(i,o.coat,o.seed,Number(o.foal),Math.min(1,pace/4))
    }
    mesh.forEach((o,j)=>{o.count=count[j];o.visible=count[j]>0;o.instanceMatrix.needsUpdate=true;for(const n of ['row_','part_','coat_'])o.geometry.attributes[n].needsUpdate=true})
   }}

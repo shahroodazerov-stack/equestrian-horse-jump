@@ -14,6 +14,8 @@ import {walk} from './nature/stones'
 import {Kit,L,housesOf,houseMaterial,raise,sails,type C,type Stand} from './wild-houses'
 import type {Species} from './groves'
 import {park,clearings,parish} from './nature/park'
+import {boards,inLane,laneKeep,laneOf} from './nature/broodmares'
+import {wayOf} from './nature/progress'
 
 type Spot={x:number,v:number,r:number}
 export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
@@ -110,11 +112,13 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  const between=(a:T.Vector3,e:T.Vector3,y=1,z=1)=>{const d=e.clone().sub(a),m=new T.Matrix4().makeBasis(d.clone().normalize(),V(0,1,0).cross(d.clone().normalize()).normalize().cross(d.clone().normalize()).negate(),V());const x=d.clone().normalize(),w=x.clone().cross(V(0,1,0)).normalize(),u=w.clone().cross(x);return m.makeBasis(x.multiplyScalar(d.length()),u.multiplyScalar(y),w.multiplyScalar(z)).setPosition(a.clone().add(e).multiplyScalar(.5))}
  // Fences and walls keep an even distance from the track for long stretches.
  if(b.fence){
-  const posts:T.Matrix4[]=[],bars:T.Matrix4[]=[],R=c.route,off=b.fence==='board'?17.5:b.fence==='wall'?21:15.5,gap=b.fence==='board'?2.5:b.fence==='wall'?1.15:2.9
+  const posts:T.Matrix4[]=[],bars:T.Matrix4[]=[],R=c.route,away=b.fence==='board'?17.5:b.fence==='wall'?21:15.5,gap=b.fence==='board'?2.5:b.fence==='wall'?1.15:2.9,
+   // Where the mares run beside the rider the boards have no gap.
+   lane=c.land==='bluegrass'?laneOf(r,keep):undefined,way=lane&&wayOf(r)
   for(const side of [-1,1]){
    let run=0,last:T.Vector3|undefined
    for(let i=2;i<R.length-3;i++){
-    const dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv),x=R[i][0]+dv/n*off*side,v=R[i][1]-dx/n*off*side,lay=noise(i*.0042+side*9+l.seed,1.7)>.50
+    const off=way?boards(lane,side,way.metres[i]):away,dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv),x=R[i][0]+dv/n*off*side,v=R[i][1]-dx/n*off*side,lay=noise(i*.0042+side*9+l.seed,1.7)>.50||!!way&&inLane(lane,side,way.metres[i])
     if(!lay||r.near(x,v)<off-.7||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r)||r.height(x,v)<r.level[Math.round((-v-r.z0)/2.5)*r.nx+Math.round((x-r.x0)/2.5)]+.5){last=undefined;continue}
     const p=V(x,r.height(x,v),-v);if(last&&p.distanceTo(last)<gap)continue
     if(last&&p.distanceTo(last)<gap*1.6){
@@ -136,6 +140,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
    for(let i=0;i<7;i++){const w=noise(i*3.7,2.2),h=.17+.13*w,v=.72+.62*noise(i*5.1,7.3);k.box(-.5+(i+.5)/7,top+h/2-.02,.02*(w-.5),.128+.02*w,h,.36+.10*w,L.stucco,[t[0]*v,t[1]*v,t[2]*v*(.92+.12*w)],.10*(w-.5))}set(k.geometry(),houseMaterial(0),bars,'Dry stone wall')
   }else{set(tinted(new T.BoxGeometry(1,1,1),.9),wood,bars,'Rails');set(tinted(new T.BoxGeometry(.13,b.fence==='board'?1.7:1.35,.13),.85),wood,posts,'Posts')}
  }
+ if(c.land==='bluegrass'){const lane=laneOf(r,keep);if(lane)keep.push(...laneKeep(r,lane))}
  // One bridge upstream or downstream of a crossing, in sight of it.
  if(b.span){
   const s0=h+(b.falls?64:74),c0=river.centre(s0),w=river.wide(s0)+4.5,y=river.level(s0),n=28,deck=b.span==='red'?2.3:b.span==='stone'?4.4:3,rise=b.span==='red'?2.6:b.span==='stone'?2.0:.5,foot=1.15

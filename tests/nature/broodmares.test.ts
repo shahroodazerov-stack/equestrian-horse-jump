@@ -1,5 +1,6 @@
-// Mares and foals in Kentucky: behind the fence, clear of the track, no more
-// than twelve of them, and within the triangles that were set aside for them.
+// Mares and foals in Kentucky: behind the fence, clear of the track, and within
+// the triangles that were set aside for them. One band gallops beside the rider,
+// and a jump into the middle of the ride finds it where the ride itself has it.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -7,25 +8,40 @@ import {trails} from '../../content/country'
 import {relief} from '../../web/wild-relief'
 import {clearings} from '../../web/nature/park'
 globalThis.fetch=(async(f:string)=>{const b=readFileSync('public/'+f);return {json:async()=>JSON.parse(b.toString()),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}}) as never
-const {loadMares,mares,paddocks}=await import('../../web/nature/broodmares')
+const {boards,loadMares,mares,paddocks}=await import('../../web/nature/broodmares')
+const {wayOf}=await import('../../web/nature/progress')
 await loadMares()
-let seen=0,trotted=0
+const rows=JSON.parse(readFileSync('public/wild/horses.json','utf8')).poses as Record<string,number>,runs=[rows['mare-run0'],rows['mare-run9']+1],trots=[rows['mare-trot0'],rows['mare-trot7']+1]
+let seen=0
 for(const c of trails.filter(c=>c.land==='bluegrass'))for(const low of [false,true]){
- const r=relief(c)!,keep=clearings(r),places=paddocks(r,keep),root=new T.Group(),clock={value:0},herd=mares(root,r,places,clock,low)!
- assert.ok(places.length>=3,'there is room for them: '+places.length)
+ const r=relief(c)!,keep=clearings(r),places=paddocks(r,keep),root=new T.Group(),clock={value:0},herd=mares(root,r,places,clock,low)!,lane=places[0].lane!
+ assert.ok(places.length>=3,'there is room for them: '+places.length);assert.ok(lane.long>=60,'a stretch long enough to run: '+lane.long)
  const meshes=root.children as T.InstancedMesh[],at=(m:T.InstancedMesh,i:number)=>{const M=new T.Matrix4();m.getMatrixAt(i,M);return new T.Vector3().setFromMatrixPosition(M)}
- const eye=new T.Vector3(),s=new Float32Array(64);let most=0,calls=0
- // A rider goes by, a step every tenth of a second at a canter.
- for(let k=0,t=0;k<c.route.length;k+=1){
-  const [x,v]=c.route[k];t+=k?Math.hypot(x-c.route[k-1][0],v-c.route[k-1][1])/7:0;s[0]=t*120;s[1]=x;s[2]=v;s[4]=7;clock.value=t;herd.meet(s);herd.roam(eye.set(x,2,-v))
-  let sum=0,on=0;for(const m of meshes){if(!m.visible)continue;on++;sum+=m.count*m.geometry.index!.count/3
-   for(let i=0;i<m.count;i++){const p=at(m,i);assert.ok(r.near(p.x,-p.z)>17.5+1,`${low?'low ':''}a horse stands ${r.near(p.x,-p.z).toFixed(1)} m from the track`);assert.ok(Math.abs(p.y-r.height(p.x,-p.z))<.3,'on the ground')
-    const w=m.geometry.attributes.part_,sumw=w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i);assert.ok(Math.abs(sumw-1)<.02,'its poses add up to one: '+sumw)
-    const rows=m.geometry.attributes.row_;if(w.getY(i)>.3&&rows.getX(i)>=6&&rows.getX(i)<14)trotted++}}
+ const eye=new T.Vector3(),s=new Float32Array(64),R=c.route,way=wayOf(r);let most=0,calls=0,galloped=0,trotted=0,beside=0,first:T.Vector3[]|undefined,end:T.Vector3[]=[],was:T.Vector3[]=[],fastest=0
+ // All seven of the band, in the same order whichever mesh draws them: by their seed.
+ const all=()=>{const out:[number,T.Vector3,number[],number[]][]=[];for(const m of meshes){if(!m.visible)continue;const g=m.geometry.attributes;for(let i=0;i<m.count;i++)out.push([g.coat_.getY(i),at(m,i),[0,1,2,3].map(k=>g.row_.getComponent(i,k)),[0,1,2,3].map(k=>g.part_.getComponent(i,k))])}return out.sort((a,b)=>a[0]-b[0])}
+ const k0=(m:number)=>{let i=way.metres.findIndex(q=>q>=m);if(i<0)i=R.length-4;return Math.min(R.length-4,Math.max(3,i))}
+ const ride=(k:number,t:number)=>{const [x,v]=R[k],o=R[Math.min(R.length-1,k+3)],p=R[Math.max(0,k-3)];s[0]=t*120;s[1]=x;s[2]=v;s[3]=Math.atan2(o[0]-p[0],o[1]-p[1]);s[4]=9.5;clock.value=t;herd.meet(s);herd.roam(eye.set(x,2,-v))}
+ const near=new Map<number,ReturnType<typeof all>>()
+ for(let k=0,t=0;k<R.length;k++){
+  t+=k?Math.hypot(R[k][0]-R[k-1][0],R[k][1]-R[k-1][1])/9.5:0;ride(k,t)
+  let sum=0,on=0;for(const m of meshes){if(!m.visible)continue;on++;sum+=m.count*m.geometry.index!.count/3}
+  const now=all(),u=way.metres[k]-lane.from
+  for(const [,p,rows,w] of now){// The boards stand at 17.5 m, along the run at 13.8 m.
+   const away=r.near(p.x,-p.z),m=way.nearest(p.x,-p.z),side=Math.sign((p.x-R[k0(m)][0])*(R[k0(m)+3][1]-R[k0(m)-3][1])-(-p.z-R[k0(m)][1])*(R[k0(m)+3][0]-R[k0(m)-3][0]));assert.ok(away>boards(lane,side,m)+1,`${low?'low ':''}a horse stands ${away.toFixed(1)} m from the track`);assert.ok(Math.abs(p.y-r.height(p.x,-p.z))<.3,'on the ground')
+   const full=w.reduce((a,b)=>a+b,0);assert.ok(Math.abs(full-1)<.02,'its poses add up to one: '+full)
+   for(const [j,row] of rows.entries())if(w[j]>.3){if(row>=runs[0]&&row<runs[1])galloped++;if(row>=trots[0]&&row<trots[1])trotted++}}
+  if(u>-46&&u<lane.long){const band=now.filter(o=>Math.hypot(o[1].x-R[k][0],-o[1].z-R[k][1])<75).map(o=>o[1])
+   if(band.length>=(low?4:7)){first??=band;end=band;if(was.length===band.length){const step=way.metres[k]-way.metres[k-1],go=Math.max(...band.map((p,i)=>p.distanceTo(was[i])));fastest=Math.max(fastest,go/step);if(go/step>.8)beside+=step}was=band}}
+  if(k%60===7&&u>-60&&u<lane.long+60)near.set(k,now)
   most=Math.max(most,sum);calls=Math.max(calls,on)
  }
- const n=Math.max(...meshes.map(m=>m.instanceMatrix.count));seen=Math.max(seen,n)
- assert.ok(n<=12,'twelve at most');assert.ok(most<=(low?7000:60000),'triangles '+most);assert.ok(calls<=3,'calls '+calls)
- console.log(low?'low':'high',n,'horses at',places.map(p=>r.near(p.x,p.v).toFixed(0)+' m').join(', '),'most triangles',most,'calls',calls)
+ // Into the middle of the ride, backwards and forwards in any order.
+ for(const k of [...near.keys()].reverse()){s[0]=0;ride(R.length-1,1000);ride(k,1);const now=all(),then=near.get(k)!;assert.equal(now.length,then.length);now.forEach((o,i)=>assert.ok(o[1].distanceTo(then[i][1])<.05,`a jump to ${k} shows a horse ${o[1].distanceTo(then[i][1]).toFixed(2)} m away`))}
+ const n=Math.max(...meshes.map(m=>m.instanceMatrix.count)),far=first!.reduce((m,p,i)=>Math.max(m,p.distanceTo(end[i])),0);seen=Math.max(seen,n)
+ assert.ok(galloped>0&&trotted>0,'they gallop and come back to a trot');assert.ok(beside>=50&&far>=60&&far<=115,`they run beside him for ${beside.toFixed(0)} m and end ${far.toFixed(0)} m away`);assert.ok(fastest<1.35,'nobody flies: '+fastest)
+ // Seven run and six graze. It was twelve while only two of them trotted.
+ assert.ok(n<=14,'fourteen at most');assert.ok(most<=(low?9000:60000),'triangles '+most);assert.ok(calls<=3,'calls '+calls)
+ console.log(low?'low':'high',n,'horses at',places.map(p=>r.near(p.x,p.v).toFixed(0)+' m').join(', '),'most triangles',most,'calls',calls,'beside him',beside.toFixed(0),'m, moved',far.toFixed(0),'m, fastest',fastest.toFixed(2))
 }
-assert.ok(seen>=9,'a herd and not a few: '+seen);assert.ok(trotted>0,'two of them trot along')
+assert.ok(seen>=9,'a herd and not a few: '+seen)
