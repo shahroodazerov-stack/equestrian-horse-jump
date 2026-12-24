@@ -43,7 +43,7 @@ export const spots:Record<string,Spot>={
  // Clear, early afternoon.
  calgary:{plate:2,sun:[-118,48],rig:s(5.5,[1.05,1,.92],1.05,1.36,.0002)},
  // Broken cloud after a wet morning.
- dublin:{plate:17,turn:-182,sun:[52,46],rig:s(3.4,[1.04,1,.94],2.0,1.36,.0004,{disc:false,relief:.8}),clouds:[.46,.55],damp:.12,row:'broken'},
+ dublin:{plate:17,turn:-162,sun:[52,46],rig:s(3.4,[1.04,1,.94],2.0,1.36,.0004,{disc:false,relief:.8}),clouds:[.46,.55],damp:.12,row:'broken'},
  // Six in the evening in May. One of the few with a warm low sun.
  rome:{plate:25,sun:[146,24],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
@@ -75,7 +75,7 @@ export const spots:Record<string,Spot>={
  // Overcast, the ground damp.
  rotterdam:{plate:30,turn:170,rig:s(.7,[1.02,1,.98],2.7,1.46,.0006),clouds:false,damp:.10,row:'flat'},
  // Cloud off the sea. No shadows to speak of.
- falsterbo:{plate:21,turn:-228,sun:[84,46],rig:s(2.3,[1.03,1,.96],2.5,1.40,.0004,{disc:false}),clouds:false,row:'flat',mood:{contrast:1.18}},
+ falsterbo:{plate:31,turn:60,sun:[84,46],rig:s(2.3,[1.03,1,.96],2.5,1.40,.0004,{disc:false,relief:1.6}),clouds:false,row:'flat',mood:{contrast:1.18}},
  // February, noon, without a cloud.
  wellington:{plate:16,sun:[128,46],rig:s(5.7,[1.05,1,.93],1.05,1.32,.0003),clouds:false},
  // Two in the afternoon on white sand.
