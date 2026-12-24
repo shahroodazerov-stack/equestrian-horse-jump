@@ -48,7 +48,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign .replies{display:flex;flex-wrap:wrap;gap:calc(.2*var(--big)) calc(.5*var(--big));margin:calc(1*var(--big)) 0 0 calc(-1*var(--big))}
 .campaign .replies button{padding:calc(.6*var(--big)) calc(1*var(--big) + var(--redge)) calc(.62*var(--big)) calc(1*var(--big));font-size:1.3rem;font-weight:640;font-stretch:84%;line-height:1.05;color:var(--white);background:none}
 .campaign .replies button.here{color:var(--mark)}
-.campaign .replies button small{color:inherit;font-size:.88em}
+.campaign .replies button small{color:inherit;margin-left:.7em;font-size:.88em;font-weight:500}
 /* --- A show and its classes --- */
 .campaign.classlist.panel,.campaign.leaf.panel{--flap:46vw}
 .campaign:is(.classlist,.leaf)>.body{justify-content:flex-end}
