@@ -5,7 +5,7 @@
 // edge of the picture on the side where the fence is.
 import {Vector3,type PerspectiveCamera} from 'three'
 import {tr} from '../content/text'
-import {label,terrain,type Course} from '../content/courses'
+import {label,groundAt,type Course} from '../content/courses'
 import './interface/marker.css'
 import {el} from './ui'
 import {clip} from './mesh'
@@ -19,7 +19,7 @@ export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:A
  const box=el('mark'),g=c.g[i]
  if(!box||!g)return hideMark()
  // Wings stand 28 cm outside the rails and are as high as a man's chest.
- const [du,dv]=g.d,side=g.w/2+(g.k?c.mode===2?.12:.62:0),u=g.p[0]+dv*side,v=g.p[1]-du*side,ground=c.mode===2?terrain(u,v):0
+ const [du,dv]=g.d,side=g.w/2+(g.k?c.mode===2?.12:.62:0),u=g.p[0]+dv*side,v=g.p[1]-du*side,ground=c.mode===2?groundAt(c,u,v):0
  const wing=g.k?c.mode===2?Math.max(.9,g.h+.1):Math.max(1.32,g.h+.06):2.3
  foot.set(u,ground+wing,-v);top.set(u,ground+wing+(g.k?.62:.3),-v)
  const away=Math.hypot(g.p[0]-s[1],g.p[1]-s[2])

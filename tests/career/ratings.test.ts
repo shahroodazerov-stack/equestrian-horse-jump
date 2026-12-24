@@ -10,6 +10,7 @@ import {classes,courseOf} from '../../web/contest'
 import {natureOf,natures,people,round,type Mount,type Rival,type Sheet,type Task} from '../../web/rivals'
 import * as R from '../../web/career/ratings'
 import type {Round} from '../../web/career/facts'
+import {measured} from '../../web/career/riding'
 
 const shows=calendar(2).filter(s=>!places[s.place].land),langs=['en'] as const
 const who=(more:Partial<Rival>={}):Rival=>({id:1,n:'A',t:'BEL',b:38,s:60,q:0,k:0,g:0,f:0,h:[],w:0,m:[0,0,0],p:[],...more}),beast=(z:number,i=0):Mount=>['Beast '+i,10,z]
@@ -46,7 +47,9 @@ const even=(z:number)=>{for(let i=0;;i++){const m=beast(z,i),d=natureOf(m);if(na
 }
 // --- Yours and those of the market, in the riding they are made for -------------------------
 // The riding of revision 22 comes in another merge. From then on this part runs.
-if(existsSync('public/ride22.wasm')&&existsSync('tools/riding/round.ts')){
+// On the riding of the career.
+if(existsSync('tools/riding/round.ts')){
+ process.env.RIDE22=`public/ride${measured}.wasm`
  const {round:real,rounds,entitled}=await import('../../tools/riding/round' as string),{skills}=await import('../../tools/riding/players' as string),tall=140,n=+(process.env.ROUNDS??66)
  const go=(t:Partial<Body>)=>{const s={rails:0,late:0,looks:0};for(const q of rounds(tall,n)){const r=real(q.course,skills.good,{seed:q.seed,traits:{...neutral,...entitled(tall),...t}}),f=r.fences as {rail:boolean,look:number}[];s.rails+=r.rails;s.late+=f.filter((x,i)=>i>f.length*.6&&x.rail).length;s.looks+=f.filter(x=>x.look>.1).length}return s}
  const rate=(t:Partial<Body>)=>{const m={...neutral,...entitled(tall),...t},r=recordOf({id:1,name:'A',look:0,sex:0,age:9});for(const k of ['power','scope','care','courage','temper','stamina','stride'] as const)r.traits[k]=m[k];return R.horseOf(r)}

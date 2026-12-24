@@ -63,6 +63,6 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
  // A drift of flowers held by field stones at the foot of either flag.
  for(const side of [-1,1]){
   const x=side*(g.w/2+.72),z=-g.l*.51
-  sow(local,'patch',V(x,at(x,z),z),1.7*g.num+side,.86+.1*Math.sin(g.num*3+side),drifts[(g.num+(side>0?2:0))%drifts.length])
+  if(g.k!==7)sow(local,'patch',V(x,at(x,z),z),1.7*g.num+side,.86+.1*Math.sin(g.num*3+side),drifts[(g.num+(side>0?2:0))%drifts.length])
  }
 }

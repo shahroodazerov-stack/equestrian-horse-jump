@@ -23,8 +23,9 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
-// Clear skies keep the measured ratio of about five to one.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number}
+// Clear skies keep the measured ratio of about five to one. pale: share of its
+// colour that the light of the sky loses on the way to the ground.
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -74,9 +75,12 @@ function clearRig(c:Course):Rig{
 
 const plates=new Map<number,HTMLImageElement>()
 let pending:Promise<void>|undefined
+// A hall travels nowhere (web/travel.ts), so nobody fetches the grey skies for it later.
+const grey=[30,31]
+export const atStart=(id:number)=>id<13||grey.includes(id)
 export function loadPlates(){
  if(typeof Image==='undefined')return Promise.resolve()
- return pending??=Promise.all(Object.keys(photographed).filter(id=>+id<13).map(id=>loadPlate(+id))).then(()=>{})
+ return pending??=Promise.all(Object.keys(photographed).filter(id=>atStart(+id)).map(id=>loadPlate(+id))).then(()=>{})
 }
 export const plateReady=(id:number)=>plates.has(id)||typeof Image==='undefined'
 export function loadPlate(id:number){
@@ -229,7 +233,9 @@ export function skyProbe(p:Plate,rig:Rig,sun:T.Vector3,s:Surround){
     for(let q=0;q<3;q++)c[q]=(s.crowd??[.17,.15,.14])[q]*lit*face*rows
    }else{
     radiance(p,x,y,z,c)
-    for(let q=0;q<3;q++)c[q]*=rig.sky
+    // Air that is not quite clear hands on a whiter light than the photographed sky.
+    const grey=rig.pale?rig.pale*(.2126*c[0]+.7152*c[1]+.0722*c[2]):0
+    for(let q=0;q<3;q++)c[q]=(c[q]*(1-(rig.pale??0))+grey)*rig.sky
    }
    out[k]=c[0];out[k+1]=c[1];out[k+2]=c[2];out[k+3]=1
   }

@@ -169,7 +169,7 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
     // A plant a few pixels wide, or well behind the lens, is not drawn at all.
     const sight=Math.max(low?70:110,focal*reach*(low?.15:.27))
     all.forEach((p,i)=>{
-     const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y)-reach,limit=focal*reach*(low?.012:.026)*(near[i]?1.06:1)
+     const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y)-reach,limit=focal*reach*(low?.012:reach===1.2?.0185:.026)*(near[i]?1.06:1)
      const gone=d>sight*(near[i]===2?.95:1)||d>34&&-(p.x-camera.position.x)*m[8]-(p.z-camera.position.z)*m[10]<-(near[i]===2?.12:.25)*d
      const v=gone?2:Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
     })

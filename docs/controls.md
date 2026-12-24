@@ -4,20 +4,22 @@
 
 ## Aids
 
-From version 25 on the keys of show jumping and cross-country are the aids of a rider: a leg, two reins and the weight.
+The keys of show jumping and cross-country are the aids of a rider. No aid does its work alone. A single round is ridden on a horse with a body of 590 kg that the aids push on (version 26), and there each leg and each rein counts for itself, and the reins and the seat can be set while riding. Lessons, championships, the career and cross-country are still ridden on version 25. What only the newer one knows is marked with a star.
 
-| Keyboard | Controller, Standard layout | Aid |
+| Keyboard and mouse | Controller, Standard layout | Aid |
 | --- | --- | --- |
 | W | Left stick up | Canter. From a halt one press goes straight to canter. In the saddle: weight forward, the light seat. Over a fence it goes with him. |
 | S | Left stick down | Weight back, deep in the saddle. Hold at a halt, after a refusal, to step back. |
-| A D, arrow keys | Left stick | Turn. A tap is a touch on the rein and the turn grows while the key is held. |
-| Space | A, LB or RB | Leg. It drives when it comes in the beat, as the hind feet leave the ground. Between two strides it only makes him dull. |
+| A D, arrow keys | Left stick | Look into the turn, with a little weight to that side. *It turns him only a little: reins and legs do the rest. |
+| Space | A | Both legs. *The longer the press the stronger the leg, up to a sixth of a second. It drives when it comes in the beat, as the leading foreleg lands. |
+| Z / V, *left / right mouse button | *LB / RB | Left leg, right leg. *The inner leg into the outer rein turns him. |
 | Q / E | Left trigger / right trigger | Left rein, right rein. |
 | Shift | Both triggers | Both reins. Take him together, and let go before he leans on the hand: the balance comes when it is given back. |
+| *1 / 2, mouse wheel | *Cross up / down | Reins a notch shorter, a notch longer. |
+| *3 / 4 | *Cross right / left | Seat a notch lighter, a notch deeper. |
 | X | X | Change lead. |
 | H / B | B | Halt. Step back from a halt. |
-| Z / V | D-pad left, right | Leg-yield. |
-| C | Y | Next camera. Drag or right stick looks around, double-click or right stick press centres. |
+| C | Y | Next camera. Drag, with the middle button where the other two are your legs, or right stick looks around, double-click or right stick press centres. |
 | U | | Graphics while riding: full, minimal, off. |
 | L | | Follow the line for me, on or off. |
 | M | | Course guide. |
@@ -40,8 +42,35 @@ In a dressage test the keys keep their other meaning: W and S for the pace, Spac
 | Leg | By itself | Yours | Yours |
 | Reins | By themselves. One rein asks for a longer or a shorter stride. | Yours | Yours |
 | Distance | He makes the strides fit | He helps a little | Yours |
+| *Turns | Outer rein and inner leg by themselves | The same | Yours |
 | Weight over the fence | Your rider goes with him | Your rider goes with him | Yours |
 | White mark on the ground and prompts | Yes | Yes | No |
+
+## One turn, several ways
+
+On version 26 the same turn can be ridden in several ways. Three seconds at six metres a second:
+
+| Aids | Turns | Price |
+| --- | --- | --- |
+| Look alone | 29° | none |
+| Inner rein alone | 42° | he falls out over the shoulder |
+| Look and inner rein | 64° | wide, a little balance |
+| Look, inner leg, outer rein | 120° | a little drift out, and he gets quicker |
+| Look and a hard inner rein | 98° | 1.5 m/s and nearly half of his balance |
+| Look, with the help for turns | 105° | none |
+
+`npx tsx tools/riding/turns.ts` measures them again.
+
+## Before the ride
+
+On version 26 the rider can choose what he rides with. Nothing here is only better.
+
+| | Gives | Costs |
+| --- | --- | --- |
+| Sharp bit | More hold from the same hand | A horse against the hand when it never gives |
+| Short stirrups | A safer seat over the fence | Less seat between the fences, a weaker leg |
+| Spurs | More canter from the same leg | He gets hot |
+| Long studs | Hold on wet turf in a tight turn | On firm ground they tire him and jar him |
 
 ## The jump
 
