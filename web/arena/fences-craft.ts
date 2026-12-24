@@ -3,6 +3,7 @@
 // with one material, so that timber, brick, brass and canvas cost one draw.
 import * as T from 'three'
 import {eased} from '../wear'
+import {lived} from './wear'
 import {fenceDepth,fenceFeet} from '../fence-depth'
 import {rand} from '../mesh'
 import {picture} from '../view/textures'
@@ -75,7 +76,7 @@ const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:b
     float run=texture(craftB,vec3(wuv*vec2(1.7,.11)+.6,${WEAR}.)).b,dust=smoothstep(.40,.80,wide.b*.6+w.b*.4)*(.25+.75*used);
     diffuseColor.rgb*=1.-.17*used*smoothstep(.45,.9,run)*(1.-up);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.68,.63,.56)+soil*.06,dust*.5);
-    float mud=smoothstep(.50,.88,w.b*.45+w.g*.35+exp(-max(vAt.y,0.)*7.)*.74);
+    float mud=smoothstep(.50,.88,w.b*.45+w.g*.35+exp(-max(vAt.y,0.)*mix(7.6,3.9,used))*.74);
     diffuseColor.rgb=mix(diffuseColor.rgb,soil,mud*.66);
     craftRough=clamp(craftRough+.28*max(dust,mud)*step(vSurf.z,.5)+.2*chip,.04,1.);
    }`}`)
@@ -122,9 +123,10 @@ export class Craft{
  bend?:(x:number,y:number)=>number
  // The loose grain and the small differences between boards.
  r:()=>number
+ private q:()=>number
  // `fine` is the share of its facets a piece keeps: 1 for what a rider passes at
  // arm's length, .5 for the far corner of a ring.
- constructor(public low=false,seed=7,public fine=low?.5:1){this.r=rand(seed*7919+13)}
+ constructor(public low=false,seed=7,public fine=low?.5:1){this.r=rand(seed*7919+13);this.q=rand(seed*4099+71)}
  get tris(){return this.idx.length/3}
  // Work in a frame of its own. `flip` turns left into right.
  in(x:number,y:number,z:number,fn:()=>void,{rx=0,ry=0,rz=0,s=1,flip=false}:Turn&{s?:number|P3,flip?:boolean}={}){
@@ -135,8 +137,10 @@ export class Craft{
  private paint(mat:Mat){
   const [,,r,g,b]=surfaces[mat.s]
   if(mat.c===undefined)tint.setRGB(1,1,1);else{tint.setHex(mat.c);if(!mat.art)tint.setRGB(tint.r/r,tint.g/g,tint.b/b)}
-  const layer=(mat.art?ART:names.indexOf(mat.s))+min(.97,mat.wear??.25),shift=.96+.08*this.r()
-  return {c:[tint.r*shift,tint.g*shift,tint.b*shift],s:[layer,mat.rough??-1,mat.metal??0,mat.glow??0]}
+  // `r` keeps its beat, so that no piece changes its shape with the age of the place.
+  const shift=.96+.08*this.r(),coat=mat.s==='paint'||mat.s==='plaster',{used,tone}=lived(mat.wear??.25,coat&&!!mat.c&&(mat.c>>16&255)>200&&(mat.c>>8&255)>190&&(mat.c&255)>170,coat&&!mat.art&&!mat.glow,this.q)
+  const layer=(mat.art?ART:names.indexOf(mat.s))+used,k=coat?1:shift
+  return {c:[tint.r*k*tone[0],tint.g*k*tone[1],tint.b*k*tone[2]],s:[layer,mat.rough??-1,mat.metal??0,mat.glow??0]}
  }
  // Vertices with their normals; uv in tiles already when given.
  raw(mat:Mat,pos:ArrayLike<number>,nor:ArrayLike<number>,idx:ArrayLike<number>,uv?:ArrayLike<number>,shade?:ArrayLike<number>){

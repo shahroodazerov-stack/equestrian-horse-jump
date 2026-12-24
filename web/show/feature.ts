@@ -21,16 +21,13 @@ import {fromSingle} from './from-single'
 import {en} from './lines/en'
 import {read} from './moments'
 import type {Situation} from './situation'
-import {Shelf} from './voice/shelf'
+import {aloud,shelf} from './voice/shared'
 import {Speaker} from './voice/speaker'
 
 let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,page='',turning=false
-const shelf=new Shelf(),speaker=new Speaker(shelf,app.audio)
+const speaker=new Speaker(shelf,app.audio)
 // The list of what has been recorded comes with the first picture.
 onLoad(()=>shelf.open())
-// Whether they are heard. Without a recording, or with the slider at nothing, all of
-// it is read.
-const aloud=()=>app.cfg.voiceMix>0&&!app.cfg.mute&&shelf.size>0
 // The results have no HUD. The last words stand beside them, on the side of the picture.
 const aside=document.createElement('div');aside.className='hud beside'
 

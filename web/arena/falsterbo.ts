@@ -46,7 +46,7 @@ function tufts(b:Body,n:number,at:(r:()=>number)=>P3|undefined,h:number,seed:num
 
 // ---------------------------------------------------------------- dunes
 const dune=(x:number,z:number)=>{const w=ripple(x*.09+3,z*.09)-.5,v=ripple(x*.31,z*.31+7)-.5,a=4.4*ease(-65,-77,z)*ease(-110,-95,z)*ease(-66,-50,x)*ease(104,86,x),b=3.1*ease(52,62,x)*ease(88,76,x)*ease(70,52,z)*ease(-92,-72,z),c=3.6*ease(26,10,hypot(x+17,(z+96)*1.1)),y=max(a,b)+c;return y<.02?-.4:y*(1+.5*w+.22*v)-.05}
-const hues=[0xd8453a,0xf3c84b,0x3f8fc4,0xf4f1e6,0x5fae8b,0xef8f6b,0x2f5f96,0xf6b7bd,0x7fc6d6,0xc9433f,0xf0e2b4,0x6f8fc9,0xe9a23b,0x3f9a78,0xb86aa0,0xf4f1e6]
+const hues=[0xd8453a,0xf3c84b,0x3f8fc4,0xf4f1e6,0x5fae8b,0xef8f6b,0x2f5f96,0xf6b7bd,0x7fc6d6,0xc9433f,0xf0e2b4,0x6f8fc9,0xe9a23b,0x3f9a78,0xb86aa0,0xf4f1e6,0xd2ad76]
 // A hut no wider than its two doors, its gable to the ring, a step of sleepers before it.
 function hut(b:Body,x:number,z:number,yaw:number,i:number,low:boolean,s=1){
  const y=dune(x,z),f=new Face(b,x,y,z,yaw),m=paint('timber',hues[i%hues.length]),W=white(),w=1.75*s,h=(3.0+.35*sin(i*2.3))*s,d=3.6*s,r=(1.35+.2*sin(i*1.7))*s,V=hues[i%hues.length]===0xf4f1e6?paint('timber',0x3f8fc4):W
@@ -106,7 +106,8 @@ function lifeboat(b:Body,x:number,z:number,yaw:number,low:boolean){
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1811),{b,r}=k,low=m.low,land=group(m.sc);land.name='The dune';light(land,low);strait(land,low);heath(land,low)
  mound(land,strand({sand:0xe9d9b4,sand2:0xdcc79a,grass:0x8b9558,grass2:0xb7ab6c,cover:.40,high:.022}),{x0:-68,x1:106,z0:-112,z1:72,nx:low?58:116,nz:low?62:124,h:dune,name:'Dunes'})
- for(let i=0;i<12;i++)hut(b,12+i*7.1,-78.6-.9*sin(i*1.3),.06*sin(i*2.1)-.12,i,low,1.8);for(let i=0;i<11;i++)hut(b,66.5+.7*sin(i*2),-50+i*8.8,-PI/2+.06*sin(i*1.7),i+5,low,1.65);for(const [i,x] of [-58,-52.6,-47.4].entries())hut(b,x,-79.5,.1,i+9,low,1.3);lifeboat(b,-34,-79,.25,low)
+ // Every family built its own. The sea took two of them; one stands in new wood and waits for its paint.
+ for(let i=0;i<12;i++)if(i!==7)hut(b,12+i*7.1+1.1*sin(i*3.7),-78.6-1.5*sin(i*1.3),.11*sin(i*2.1)-.12,i===4?16:i,low,1.62+.32*sin(i*2.9+1));for(let i=0;i<11;i++)if(i!==3)hut(b,66.5+1.1*sin(i*2),-50+i*8.8+1.3*sin(i*4.3),-PI/2+.1*sin(i*1.7),i===8?16:i+5,low,1.5+.27*sin(i*3.3));for(const [i,x] of [-58,-52.6,-47.4].entries())hut(b,x,-79.5,.1,i+9,low,1.3);lifeboat(b,-34,-79,.25,low)
  const g=new Body();tufts(g,low?260:1500,q=>{const side=q()<.62,x=side?-60+158*q():55+30*q(),z=side?-67-34*q():-64+120*q(),y=dune(x,z);return y<.5?undefined:[x,y,z]},1.15,11);const h=group(land);g.into(h);settle(h,{cast:false});h.name='Lyme grass'
  // A path of planks between ropes, up to the light. Those who came early sit on the sand.
  for(let i=0;i<12;i++){const z=-66-i*1.9;b.slab(paint('timber',0xb7a27e),-13.5-i*.18,dune(-13.5,z)+.1,z,2.6,.1,1.7,'b')}for(const s of [-1.7,1.7])for(let i=0;i<7;i++){const z=-66-i*3.4,x=-13.5-i*.3+s;b.pipe(paint('timber',0x8d7a5e),[[x,dune(x,z)-.4,z],[x,dune(x,z)+1.1,z]],.07,5);if(i)b.pipe(paint('fibre',0xe9e2cd),[[x+.3,dune(x,z+3.4)+1,z+3.4],[x+.15,dune(x,z+1.7)+.7,z+1.7],[x,dune(x,z)+1,z]],.03,4)}

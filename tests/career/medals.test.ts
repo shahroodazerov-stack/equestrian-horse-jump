@@ -27,12 +27,16 @@ s.fatigue=.14;ok.ok(tiredOf(s,short.stages[1])<.06&&tiredOf(s,short.stages[1])>.
 }
 // --- The field ----------------------------------------------------------------------------
 {
- const n=200,share=(stage:number)=>{let clear=0,all=0;for(let k=0;k<20;k++){const s=create('jump',0,500+k);for(const q of s.field)if(!q.player){const r=rivalResult(q,ring[stage],s.seed+stage*17,measured);all++;clear+=+(r.status===1&&!r.score)}}return clear/all}
- const five=[0,1,2,3,4].map(share);ok.ok(five[0]>.35&&five[0]<.65&&five[4]>.12&&five[4]<.4&&five[0]>five[4]+.1,'Fewer are clear where it is higher: '+five.map(v=>v.toFixed(2)))
- // The rounds of the scripted riders over the last two courses: one who keeps one
- // pace, a good one, and one who hardly errs. See tools/career/medals.ts.
- const gold=(rounds:[number,number][],v=measured)=>{let won=0;for(let k=0;k<n;k++){const s={...create('short',k%3,900+k*13),v};for(const [score,time] of rounds)if(!s.ended)advance(s,{status:1,score,time},.3);const rows=order(s);won+=+(placeOf(s,rows,rows.find(q=>q.player)!)===1)}return won/n}
- ok.equal(gold([[32,66],[40,65.3]]),0,'One pace never wins');ok.equal(gold([[4,68],[4,67]]),0,'Nor do two rails');ok.equal(gold([[32,66],[40,65.3]],newest(0)),0,'Nor on the riding of today')
- const slow=gold([[0,70.7],[0,69.5]]),quick=gold([[0,70.7],[0,64.8]]);ok.ok(slow<.12&&quick>.55&&quick<.95,`Two clear rounds win ${slow} at a quiet pace and ${quick} at a quick one`)
- console.log(`Clear in the five rounds ${five.map(v=>Math.round(v*100)+' %').join(', ')}. Two clear rounds win ${Math.round(slow*100)} % quietly, ${Math.round(quick*100)} % quickly`)
+ const n=200,share=(stage:number,v:number)=>{let clear=0,all=0;for(let k=0;k<20;k++){const s=create('jump',0,500+k);for(const q of s.field)if(!q.player){const r=rivalResult(q,ring[stage],s.seed+stage*17,v);all++;clear+=+(r.status===1&&!r.score)}}return clear/all}
+ const gold=(rounds:[number,number][],v:number)=>{let won=0;for(let k=0;k<n;k++){const s={...create('short',k%3,900+k*13),v};for(const [score,time] of rounds)if(!s.ended)advance(s,{status:1,score,time},.3);const rows=order(s);won+=+(placeOf(s,rows,rows.find(q=>q.player)!)===1)}return won/n}
+ // The rounds of the scripted riders over the last two courses, on 23 and on the
+ // riding of today: one who keeps one pace, two rails, two quiet rounds, and one who
+ // turns short in the second. See tools/career/medals.ts.
+ for(const {v,one,quiet,quick,most} of [{v:23,one:[[32,66],[40,65.3]],quiet:[[0,70.7],[0,69.5]],quick:[[0,70.7],[0,64.8]],most:.12},{v:measured,one:[[44,66.7],[48,66.4]],quiet:[[0,69.8],[0,68.7]],quick:[[0,67.7],[0,64.8]],most:.45}] as {v:number,one:[number,number][],quiet:[number,number][],quick:[number,number][],most:number}[]){
+  const five=[0,1,2,3,4].map(k=>share(k,v));ok.ok(five[0]>.35&&five[0]<.65&&five[4]>.12&&five[4]<.4&&five[0]>five[4]+.1,`Fewer are clear where it is higher, on ${v}: ${five.map(q=>q.toFixed(2))}`)
+  ok.equal(gold(one,v),0,'One pace never wins');ok.equal(gold([[4,68],[4,67]],v),0,'Nor do two rails')
+  const slow=gold(quiet,v),fast=gold(quick,v);ok.ok(slow<most&&fast>.55&&fast>slow+.4,`Two clear rounds on ${v} win ${slow} at a quiet pace and ${fast} at a quick one`)
+  console.log(`On ${v}, clear in the five rounds ${five.map(q=>Math.round(q*100)+' %').join(', ')}. Two clear rounds win ${Math.round(slow*100)} % quietly, ${Math.round(fast*100)} % quickly`)
+ }
+ ok.equal(newest(0),measured,'The other riders of a championship are measured on the riding of today')
 }

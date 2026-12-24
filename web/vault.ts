@@ -1,3 +1,4 @@
+import {homeCourse} from '../content/exercises'
 import {challenge} from '../content/pace'
 import {courseAt,visit} from '../content/circuit'
 import {courseBefore} from '../content/before'
@@ -69,7 +70,7 @@ function sameGates(c:Course,saved:Course){
   })
 }
 function validateRide(r:Ride){
- const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)
+ const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)??homeCourse(r.c.id)
  // A ride from before the fences stood to the stride has them where they were.
  const old=found&&r.c.circuit&&!sameGates(found,r.c)?courseBefore(r.c.circuit.site,r.c.id):undefined
  assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(old??found,r.c),'Ride version or course mismatch')

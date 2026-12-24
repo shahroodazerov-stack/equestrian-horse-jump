@@ -118,3 +118,9 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 **`_DEEP` in `body.glb`.** Two numbers for each point of the skin: how shut-in it is (nostril, ear, mouth) and whether it lies on an edge. `tools/assets/horse/deep.py [BODY] [OUT]` casts them, then `node tools/assets/lite.mjs OUT`. Run it again whenever the points of the body change, after `face.py`.
 
 **The mane feels reins and fists.** `web/horse/mane-strands.ts` looks for the meshes called `Rein` beside the mane and reads their `core` attribute, 21 rings from the bit to the hand. Without them the hair simply falls. So `setMane` must come after the reins in `pose`, as it does.
+
+**The face follows the mood.** `web/horse/face-skin.ts` climbs from the drawn body to the first parent with `userData.way`, reads `way.mood` and gives the coat four numbers: worry, fight against the hand, loose lower lip, rest. How far the jaw is open comes from the joints Poll and Jaw. Up to a finger's breadth the lower lip reaches up and the mouth stays shut. A horse without `way` (the loose one in the yard) has the face it was built with. Whoever wants a mood there sets `userData.way={mood}` on any parent.
+
+**Dirt grows with the ride.** `soiling()` in `web/horse/soil.ts` is called once in `pose` and works from the ground, the tick, the effort in `s[12]` and the events of `way.ride`. It keeps nothing from the last picture. Leather and boots ask the same numbers through `dirty()`.
+
+**A horse has its own marks.** `web/horse/marks.ts` ties them to the body: `buildOf(record)` in `web/horse/build.ts` gives them by the number of the horse, `marksFor(build,mount)` finds them again. A body that is copied loses them.

@@ -5,8 +5,9 @@ import * as T from 'three'
 import type {Making} from '../tribunes'
 import {Body,type P3} from './body'
 import {Face,courses,hip} from './joinery'
+import {downpipe,extinguisher,ladder,lived,lot} from './lived'
 import {P,begin,flank,type Work} from './parts'
-import {paint,shelter} from './surfaces'
+import {habit,paint,shelter} from './surfaces'
 
 const {sin,cos,PI,min,max,round,hypot}=Math
 type M=T.Material
@@ -33,7 +34,9 @@ export function arches(f:Face,m:M,o:{u0:number,u1:number,n:number,v0:number,v1:n
 }
 // A window in a stone surround, for walls that are never touched.
 export function sash(f:Face,u:number,v:number,w:number,h:number,o:number,trim:M,glass:M,low:boolean,nx=2,ny=3,edge=.2){
- f.box(trim,u-w/2-edge,u+w/2+edge,v-edge,v+h+edge*1.3,o,o+.1,'k');f.box(glass,u-w/2,u+w/2,v,v+h,o+.1,o+(low?.42:.12),'k');if(low)return
+ f.box(trim,u-w/2-edge,u+w/2+edge,v-edge,v+h+edge*1.3,o,o+.1,'k');// No two panes show the same room or the same piece of sky.
+ if(!low){const t=.55+1.15*lot(f.at(u,v,o),2)**1.5;f.b.hue=[t,t*1.02,t*1.05]}f.box(glass,u-w/2,u+w/2,v,v+h,o+.1,o+(low?.42:.12),'k');f.b.hue=undefined;if(low)return
+ lived(f,u,v,w,h,o+.12)
  for(let i=1;i<nx;i++)f.box(trim,u-w/2+i*w/nx-.04,u-w/2+i*w/nx+.04,v,v+h,o+.12,o+.16,'ktb');for(let i=1;i<ny;i++)f.box(trim,u-w/2,u+w/2,v+i*h/ny-.04,v+i*h/ny+.04,o+.12,o+.16,'klr')
 }
 export function pediment(f:Face,m:M,u0:number,u1:number,v:number,rise:number,o:number,deep:number,roof?:M){
@@ -93,11 +96,20 @@ export function swag(b:Body,m:M,fringe:M,a:P3,c:P3,drop:number,h:number,low:bool
 
 // ---------------------------------------------------------------- water
 // A basin that lies still. Waves come from noise, the sky from the surroundings.
-export function pool(root:T.Object3D,o:{x0:number,x1:number,z0:number,z1:number,y:number,colour?:number,name?:string}){
- const m=new T.MeshStandardMaterial({color:o.colour??0x20332f,roughness:.07,metalness:.0});m.onBeforeCompile=s=>{
+// From the saddle a flat lake is a thread of light. `lift` [from,to,height] raises the far
+// water a little with the distance from the gate, so that it is seen as water; whatever
+// floats on it stands on `swell(lift)`. `gleam` [bearing,width,strength] is where the sun gets through.
+export type Lift=[number,number,number]
+export const swell=(l:Lift)=>(x:number,z:number)=>l[2]*max(0,(hypot(x+30,z-66)-l[0])/(l[1]-l[0]))**1.15
+export function pool(root:T.Object3D,o:{x0:number,x1:number,z0:number,z1:number,y:number,colour?:number,name?:string,lift?:Lift,gleam?:[number,number,number]}){
+ const m=new T.MeshStandardMaterial({color:o.colour??0x20332f,roughness:.07,metalness:.0});if(o.lift)m.envMapIntensity=.62;m.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
   s.fragmentShader=`varying vec3 at3;float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1.,0.)),f.x),mix(wh(i+vec2(0.,1.)),wh(i+1.),f.x),f.y);}\n`+s.fragmentShader.replace('#include <normal_fragment_maps>',`{float k=1.-smoothstep(30.,160.,length(vViewPosition));vec2 q=at3.xz;vec2 e=vec2(wn(q*1.3)-.5+.5*(wn(q*3.7+9.)-.5),wn(q*1.3+31.)-.5+.5*(wn(q*3.7+57.)-.5));normal=normalize(normal+mat3(viewMatrix)*vec3(e.x,0.,e.y)*mix(.02,.09,k));}`)}
- m.customProgramCacheKey=()=>'pool';const g=new T.PlaneGeometry(o.x1-o.x0,o.z1-o.z0);g.rotateX(-PI/2);g.translate((o.x0+o.x1)/2,o.y,(o.z0+o.z1)/2);const e=new T.Mesh(g,m);e.name=o.name??'Basin';e.receiveShadow=true;e.userData.noShadow=true;root.add(e);return e
+ const sun=o.gleam,near=m.onBeforeCompile;if(sun)m.onBeforeCompile=(s,r)=>{near.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`{vec2 q=at3.xz-vec2(-30.,66.);float d=length(q),a=degrees(atan(q.x,-q.y)),px=fwidth(log(d)*22.),e=(a-${sun[0].toFixed(1)})/${sun[1].toFixed(1)},w=exp(-e*e);
+   float wave=wn(vec2(a*1.7+3.*wn(vec2(a*.4,log(d)*9.)),log(d)*46.))*.6+wn(vec2(a*5.3,log(d)*120.))*.4;wave=mix(smoothstep(.62-.34*w,.74-.2*w,wave),.26*w,smoothstep(.5,1.6,px));
+   totalEmissiveRadiance+=vec3(1.,.955,.86)*w*wave*${sun[2].toFixed(2)};}`)}
+ m.customProgramCacheKey=()=>'pool'+(sun??'');const many=o.lift?40:1,g=new T.PlaneGeometry(o.x1-o.x0,o.z1-o.z0,many,many);g.rotateX(-PI/2);g.translate((o.x0+o.x1)/2,o.y,(o.z0+o.z1)/2);if(o.lift){const p=g.getAttribute('position') as T.BufferAttribute,h=swell(o.lift);for(let i=0;i<p.count;i++)p.setY(i,o.y+h(p.getX(i),p.getZ(i)))}
+ const e=new T.Mesh(g,m);e.name=o.name??'Basin';e.receiveShadow=true;e.userData.noShadow=true;root.add(e);return e
 }
 export function kerb(b:Body,m:M,x0:number,x1:number,z0:number,z1:number,y:number,w=.7){for(const s of [z0,z1])b.slab(m,(x0+x1)/2,y/2,s,x1-x0+w,y,w,'b');for(const s of [x0,x1])b.slab(m,s,y/2,(z0+z1)/2,w,y,z1-z0-w,'b')}
 
@@ -117,10 +129,13 @@ export function covered(m:Making,o:Hall){
  // Rafters, a beam over the posts, a truss in every bay, a second post in the aisle.
  for(let i=0,n=low?22:46;i<=n;i++){const x=-half+i*2*half/n;b.bar(o.beam,[x,eave[0]-.12,eave[1]-.15],[x,ridge[0]-.16,ridge[1]],.08,.16,false);if(!low)b.bar(o.beam,[x,ridge[0]-.16,ridge[1]],[x,tail[0]-.12,tail[1]+.2],.08,.16,false)}
  const top=u(front)-.42;b.slab(o.beam,0,top+.17,front,2*half+.3,.34,.3,'',[1,0,0]);const mz=-11.45,my=1.59+9*.386
- for(let i=0;i<=o.bays;i++){const x=-half+i*w;o.post(k,x,top,front,i);b.bar(o.beam,[x,top+.18,front],[x,top+.18,rear],.16,.3);b.bar(o.beam,[x,top+.3,ridge[1]],[x,ridge[0]-.25,ridge[1]],.16,.18);for(const s of [.45,-.45]){const z=ridge[1]+s*(s>0?eave[1]-ridge[1]:ridge[1]-tail[1]);b.bar(o.beam,[x,top+.25,ridge[1]],[x,u(z)-.2,z],.12,.15)}b.slab(o.beam,x,(my+top)/2,mz,.22,top-my,.22,'tb')}
+ for(let i=0;i<=o.bays;i++){const x=-half+i*w;o.post(k,x,top,front,i);b.bar(o.beam,[x,top+.18,front],[x,top+.18,rear],.16,.3);b.bar(o.beam,[x,top+.3,ridge[1]],[x,ridge[0]-.25,ridge[1]],.16,.18);for(const s of [.45,-.45]){const z=ridge[1]+s*(s>0?eave[1]-ridge[1]:ridge[1]-tail[1]);b.bar(o.beam,[x,top+.25,ridge[1]],[x,u(z)-.2,z],.12,.15)}b.slab(o.beam,x,(my+top)/2,mz,.22,top-my,.22,'tb')
+  // The electrician came later than the carpenter: a cable down a post, a grey box, now and then an extinguisher.
+  if(!low&&i&&i<o.bays){const t=lot([x,o.seed,mz]);if(t<.5){const X=x+.125,y=my+1.5+.5*t;b.pipe(paint('fibre',0x202325),[[X,top+.2,mz],[X+.01,(top+y)/2+.5,mz+.02],[X,y,mz-.01]],.013,4);b.slab(paint('steel',0xa9adab),X+.03,y-.13,mz,.07,.28,.2,'l')}if(t>.62)extinguisher(b,x+.2,my+.55,mz+.02)}}
  // Gutter, downpipes, the walk behind the last row and the wall that closes it.
  b.pipe(P.zinc(),[[-L,eave[0]-.04,eave[1]+.12],[L,eave[0]-.04,eave[1]+.12]],.085,low?4:6)
  b.slab(o.stone,0,crest-.12,(rear-15.2)/2,2*half,.24,-rear-15.2,'',[1,0,0]);const inner=new Face(b,0,0,rear+.02),outer=new Face(b,0,0,rear-.5,PI);if(o.back)o.back(k,inner,outer,half,tail[0]-.1);else{inner.sheet(o.wall,-half,crest,half,tail[0]+.2);outer.sheet(o.wall,-half,0,half,tail[0]+.2)}
+ if(!low){for(let i=1;i<o.bays;i+=2+(i+o.seed)%2)downpipe(outer,-half+i*w+.7,0,tail[0]-.12,.52);const u=half*(1.5*lot([o.seed,m.side,2])-.75);ladder(b,outer.at(u,.05,1.6),outer.at(u+.1,tail[0]-1.1,.62),outer.way(1,0))}
  for(let i=0,n=o.crowd??(low?14:50);i<n;i++)k.person((k.r()-.5)*2*(half-1),crest,-15.9-(-rear-16.4)*k.r(),false)
  for(const s of [-1,1]){flank(b,s*half,s,[[-3.25,2],[-3.7,2],[-15.4,crest+.6],[-15.41,crest]],rear-.4,o.wall);for(const [p,q] of [[eave,ridge],[tail,ridge]] as [number,number][][])b.bar(o.trim,[s*(L+.03),p[0]-.02,p[1]],[s*(L+.03),q[0]+.02,q[1]],.09,.42)
   // The gable over the end truss.

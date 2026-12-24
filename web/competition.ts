@@ -4,7 +4,10 @@ import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
 import {railAt} from './show'
 import {newest} from './riding-core'
-import {measured,older,strain} from './career/riding'
+import {older,strain} from './career/riding'
+// The first riding that had rivals of its own in a championship. Those of 24 and later
+// ride like the best of a show.
+const begun=23
 export const pairs=[
  {horse:'Thalia',name:'Elena Vardis',team:'GRE',bib:124,desc:'Dark bay warmblood · Balanced canter, responsive to a half-halt.'},
  {horse:'Orion',name:'Marcus Bell',team:'GBR',bib:209,desc:'Black warmblood · A long stride with more time needed to rebalance.'},
@@ -23,7 +26,7 @@ export const programs=[
 // The rounds as they were when all of them stood at one height. A championship that was
 // begun then is ridden to its end over the same fences.
 const level:Record<string,Course[]>={jump:ring.slice(0,5),short:ring.slice(3,5),team:[ring[0],ring[1]],event:[eventTest,xc,ring[0],ring[3]]}
-export const stagesOf=(s:Pick<Session,'id'|'v'>):Course[]=>(s.v??older)<measured&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
+export const stagesOf=(s:Pick<Session,'id'|'v'>):Course[]=>(s.v??older)<begun&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
 export const disciplines=[
  {title:'Jumping',courses:[schooling,...ring],programs:[0,1,2]},
  {title:'Dressage',courses:[practice[1],gp,special,music],programs:[3]},
@@ -63,26 +66,31 @@ export const mean=(r:Result[])=>r.reduce((s,v)=>s+v.score,0)/r.length
 // How the others jump on the riding of version 23, set beside the scripted riders by
 // tools/career/medals.ts: rails of one fence of 1.28 m for the weakest of them, how
 // much less the best has, how fast it grows with the height, stops, and metres a
-// second of the slowest, for the better one and for the day. From 24 on they ride like
-// the best of a show, see railAt.
-const field={rail:.12,better:.07,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.35,day:.5}
+// second of the slowest, for the better one and for the day. On 25 the player has the
+// aids in his own hands and is clear less often, so the others were measured again. On
+// 24, which only schools, they ride like the best of a show, see railAt.
+type Others={rail:number,better:number,steep:number,stop:number,shy:number,pace:number,swift:number,day:number}
+const others:Record<number,Others>={
+ 23:{rail:.12,better:.07,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.35,day:.5},
+ 25:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4}
+}
 export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  let r=rand(seed+q.bib*1234567),h=q.risk
  if(c.mode===1){
   const duration=c.id==='gp'?340:c.id==='special'?420:c.id==='music'?342:c.id==='event'?106:135
   return {status:1,score:52+h*21+r()*10,time:duration*(.94+r()*.14)}
  }
- const then=!c.mode&&riding===measured
- let time=Math.round(100*c.len/(then?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
+ const field=c.mode?undefined:others[riding]
+ let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
-  if(then){
+  if(field){
    if(r()<field.stop+field.shy*(1-h))stops++
    else if(r()<(field.rail-field.better*h)*Math.exp(field.steep*((g.k===2?1.28:g.h)-1.28)))score+=4
    continue
   }
   if(r()<.008+.013*(1-h))stops++
-  else if(c.mode!==2&&r()<(riding>measured?g.k===2?.08:railAt(g.h,.3+.6*h):(.11-.07*h)*g.h+(g.k===2?.08:0)))score+=4
+  else if(c.mode!==2&&r()<(riding>begun?g.k===2?.08:railAt(g.h,.3+.6*h):(.11-.07*h)*g.h+(g.k===2?.08:0)))score+=4
  }
  time+=stops*9
  score+=c.mode===2?20*stops+(stops>1?20:0):4*stops

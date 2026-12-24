@@ -171,6 +171,6 @@ export const asks={federation:(rep:number)=>200+Math.round(rep/10)*150,squad:3/4
 export const wishes:{id:string,name:string,cost:number,week?:number,does:string}[]=[
  {id:'pupil',name:'A pupil who rides',cost:0,week:Math.round(2299*12/52),does:'Works the horses that stay at home while you are away'},
  {id:'indoor',name:'Indoor school',cost:260000,does:'Work goes on from November to March. Fitness no longer falls in winter'},
- {id:'foal',name:'A foal from your own mare',cost:9000,week:32,does:'Three years in the field, then a horse that nobody has ridden before you'},
- {id:'his',name:'A horse that Valentin rides',cost:1400000,does:'The best horse he has. He sells, if you ask him yourself'},
- {id:'own',name:'The yard, bought',cost:480000,does:'No lease, a field for the old ones, and nobody can give you notice'}]
+ {id:'foal',name:'A foal from your own mare',cost:9000,week:32,does:'Ready to ride after three years in the field'},
+ {id:'his',name:'A horse that Valentin rides',cost:1400000,does:'The best horse he has'},
+ {id:'own',name:'The yard, bought',cost:480000,does:'No more lease, and a field for retired horses'}]

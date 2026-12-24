@@ -1,129 +1,126 @@
-import type {Gate,Course} from '../content/courses'
-import type {RideEvent} from './sim'
+import type {Course} from '../content/courses'
+import {Feet} from './physics/feet'
+import {Met,World,type Knock} from './physics/world'
+import {worldModule} from './physics/module'
+import {planOf,type FencePlan} from './physics/plan'
 
-const {sin,cos,abs,min,max}=Math
-const rate=480,dt=1/rate,radius=.055
-const bound=(x:number,range:number)=>max(-range,min(range,x))
-
-type Pose={y:number,tilt:number,slide:number,yaw:number,spin:number}
-type Sound={age:number,across:number,advance:number,speed:number}
-export type Blow={offset:number,forward:number,down:number,depth:number}
-export type Motion=ReturnType<typeof dislodge>
-
-// Treat the released pole as a cylinder. Work in its vertical plane and
-// use the axial inertia for rolling. Distances in metres and mass factored
-// out of all momenta. Positive advance carries the pole away from the cups.
-export function dislodge(g:Gate,plane:number,hit:Blow,sand:boolean){
- const half=g.w*.5+.081
- const inertia=half*half/3+radius*radius*.25
- const axial=radius*radius*.5
- const arm=bound(hit.offset,half)
- const severity=min(1,max(0,hit.depth-.03)/.16)
- // The rim reacts against the first downward motion. Only a fraction
- // of the descending shoe velocity transfers to the loose top rail.
- const impulse=(.072+.027*min(6,max(0,hit.down))+.123*severity)/(1+arm*arm/inertia)
- let y=g.h-(plane===0&&g.l?.11:0),dy=-impulse
- let tilt=0,turn=-impulse*arm/inertia
- let slide=0,speed=.94+.048*min(10,max(0,hit.forward))+.16*severity
- let yaw=0,skew=bound(.185*speed*arm/inertia,.24/half)
- let spin=0,roll=bound(-1.1*max(0,hit.forward),9)
- const samples:Pose[]=[{y,tilt,slide,yaw,spin}]
- const sounds:Sound[]=[]
- const bounce=sand?.139:.228
- for(let k=1;k<=rate*2;k++){
-  // Integrate the centre of mass and the three angles at four
-  // substeps per riding tick. Resolve the floor against both tips.
-  y+=dy*dt-4.905*dt*dt;dy-=9.81*dt
-  tilt+=turn*dt;yaw+=skew*dt;slide+=speed*dt;spin+=roll*dt
-  const span=half*sin(tilt),lever=half*cos(tilt)
-  const first=span>0?-1:1
-  let loud=0,where=0,load=0
-  // Resolve a simultaneous flat impact as a pair of impulses. A
-  // sequential solve would favour whichever end was visited first.
-  if(y+abs(span)<=radius+1e-6){
-   const closing=-dy+abs(lever*turn)
-   const restitution=closing>.37?bounce:0
-   const total=-dy*(1+restitution)
-   const difference=-turn*(1+restitution)*inertia/lever
-   if(total>=abs(difference)){
-    loud=closing;load=total
-    where=total>0?lever*difference/total:0
-    dy*=-restitution;turn*=-restitution
-   }
-  }
-  if(!load)for(const side of [first,-first]){
-   if(y+side*span>radius+1e-6)continue
-   const x=side*lever
-   const approach=-(dy+x*turn)
-   if(approach<=0)continue
-   const j=approach*(1+(approach>.37?bounce:0))/(1+x*x/inertia)
-   dy+=j;turn+=x*j/inertia
-   load+=j
-   if(approach>loud){loud=approach;where=x}
-  }
-  if(load){
-   // Limit tangential impulse by friction and dissipate rolling energy
-   // only while loaded. Loose sand resists rotation more than turf.
-   const slip=speed+roll*radius
-   const friction=bound(-slip/(1+radius*radius/axial),load*(sand?.54:.39))
-   speed+=friction;roll+=friction*radius/axial
-   const slow=max(0,1-load*(sand?.163:.103)/max(.001,abs(speed)))
-   speed*=slow;roll*=slow
-   skew*=max(0,1-load*.29)
-   if(loud>.65){
-    const age=Math.ceil(k*120/rate)
-    const last=sounds.at(-1)
-    if(!last||age-last.age>3){
-     sounds.push({age,across:where*cos(yaw),advance:slide+where*sin(yaw),speed:loud})
-    }
-   }
-  }
-  y=max(y,radius+abs(span))
-  if(load&&abs(span)<.00055&&abs(dy)+half*abs(turn)<.12){
-   tilt=0;turn=0;y=radius;dy=0
-   if(speed===0&&abs(skew)<.001)skew=0
-  }
-  samples.push({y,tilt,slide,yaw,spin})
-  if(y===radius&&dy===0&&speed===0&&skew===0)break
- }
- function at(seconds:number):Pose{
-  const frame=max(0,seconds*rate),i=Math.floor(frame)
-  if(i>=samples.length-1)return samples[samples.length-1]
-  const a=samples[i],b=samples[i+1],u=frame-i
-  const tilt=a.tilt+(b.tilt-a.tilt)*u
-  return {tilt,y:max(radius+half*abs(sin(tilt)),a.y+(b.y-a.y)*u),slide:a.slide+(b.slide-a.slide)*u,
-   yaw:a.yaw+(b.yaw-a.yaw)*u,spin:a.spin+(b.spin-a.spin)*u}
- }
- return {at,sounds,hit,duration:(samples.length-1)/rate}
-}
-
-// Motion is a consequence of an adjudicated strike. Rebuild on replay
-// from the same consecutive sole positions. A signed dislodging tick
-// identifies both the effort and the plane, even after a combination reset.
+// What the poles of a course do while a ride goes on. The feet of the horse are the
+// input, sim/world works out the rest. The ride itself has said whether a rail counts
+// as down (state 64 and up). Until it does, no pole can leave its cups, only rock in
+// them. From then on nothing holds them but their weight.
+//
+// Every tick is worked out once and kept. So a replay that jumps back, a slow motion
+// and a still show the same pole at the same moment, in whatever order they ask.
+const {abs,hypot,max,min}=Math
+type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean}
+type Part={start:number,down:number,rail:number,frames:Float32Array[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
+export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
+export type Motion={sounds:Sound[],duration:number}
 export class Rails{
- private old=new Float32Array(16)
- private x=0
- private z=0
- private yaw=0
- private drops=new Map<number,Motion>()
- before(s:Float32Array){
-  this.x=s[1];this.z=s[2];this.yaw=s[3]
-  for(let i=0;i<16;i++)this.old[i]=s[48+i]
- }
- strike(s:Float32Array,c:Course,e:RideEvent){
-  const g=c.g[e.index],tick=s[64+e.index]
-  if(!g||g.k!==1||tick!==(e.plane?e.tick:-e.tick)||this.drops.has(tick))return
-  const leg=e.limb*4
-  const foot=(u:number,v:number,a:number,f:Float32Array,j:number)=>{
-   const x=u+f[j]*sin(a)+f[j+2]*cos(a)-g.p[0]
-   const z=v+f[j]*cos(a)-f[j+2]*sin(a)-g.p[1]
-   return {offset:x*g.d[1]-z*g.d[0],along:x*g.d[0]+z*g.d[1],height:f[j+1]}
+ private world?:World
+ private plans=new Map<number,FencePlan>()
+ // For each fence the pieces of its story. A piece without frames: built up again.
+ private told=new Map<number,Part[]>()
+ private last=0
+ private busy=new Set<number>()
+ private called=new Map<number,number>()
+ private feet:Feet
+ constructor(private c:Course){this.feet=new Feet(c)}
+ private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i]);this.plans.set(i,p)}return p}
+ step(s:Float32Array){
+  const module=worldModule(),tick=s[0]
+  if(!module||tick<=this.last||this.c.mode===1)return
+  // A gap means that somebody has put the ride at another moment. Feet do not jump.
+  const joined=tick===this.last+1;this.last=tick
+  const {c}=this
+  for(let i=0;i<c.g.length;i++){
+   const g=c.g[i];if(g.k!==1)continue
+   const near=this.feet.near(i,s)
+   const sign=s[64+i],was=this.called.get(i)??0,parts=this.told.get(i)
+   if(!near&&!this.busy.has(i)&&sign===was)continue
+   const world=this.world??=new World(module),plan=this.plan(i)
+   if(!parts||was&&!sign){
+    // New, or put up again for another try.
+    world.set(i,plan);this.called.set(i,0)
+    if(parts)parts.push({start:tick,down:0,rail:-1,frames:[],sounds:[],knocks:[],still:true});else this.told.set(i,[])
+    this.busy.delete(i)
+   }
+   const all=this.told.get(i)!
+   for(let k=0;k<4;k++){
+    if(!near||!joined)world.noLeg(i,k)
+    if(near)this.feet.put(world,i,k,s)
+   }
+   let part=all.at(-1)
+   const begin=()=>{if(!part||part.still||!part.frames.length)all.push(part={start:tick,down:0,rail:-1,frames:[],sounds:[],knocks:[],still:false});return part}
+   if(sign&&sign!==this.called.get(i)){
+    this.called.set(i,sign);world.hold(i,false)
+    const p=begin();p.down=sign;p.rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0))
+   }
+   // The ride's word holds for rides whose own rule decided: a rail that was called
+   // down and still sits in its cups after a quarter of a second loses them, and so does one that is caught on the rim.
+   if(sign){
+    const rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0)),age=tick-abs(sign)
+    if(age===30&&world.resting(i,rail)===2||age===110&&world.pose(i,rail+1)[7*rail+1]>plan.rails[rail].y-.06)world.open(i,rail)
+   }
+   const awake=world.step(i)
+   if(!awake){if(part)part.still=true;this.busy.delete(i);continue}
+   part=begin()
+   this.busy.add(i);part.frames.push(world.pose(i,plan.rails.length))
+   for(const k of world.knocks(i)){
+    part.knocks.push({tick,k})
+    const down=[...all].reverse().find(p=>p.down)
+    if(k.with!==Met.ground||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
+    const age=tick-abs(down.down),had=down.sounds.at(-1)
+    if(had&&age-had.age<=3){if(k.speed>had.speed)had.speed=k.speed;continue}
+    down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed})
+   }
+   // Nothing hits the ground any more: from here it rolls out. The ear hears that once.
+   const down=[...all].reverse().find(p=>p.down),had=down?.sounds.at(-1)
+   if(down&&had&&!had.rolls){const age=tick-abs(down.down);if(age-had.age===12||age===238)down.sounds.push({...had,age,speed:.65,rolls:true})}
   }
-  const a=foot(this.x,this.z,this.yaw,this.old,leg),b=foot(s[1],s[2],s[3],s,48+leg)
-  const travel=b.along-a.along
-  const t=travel>0?max(0,min(1,((e.plane?g.l:0)-a.along)/travel)):1
-  const hit={offset:a.offset+(b.offset-a.offset)*t,forward:120*travel,down:120*(a.height-b.height),depth:e.value}
-  this.drops.set(tick,dislodge(g,e.plane,hit,!!c.circuit?.sand))
  }
- get(tick:number){return this.drops.get(tick)}
+ // Where a pole of fence i is at a tick, also between two of them. Undefined: where it
+ // was built. The poles count from the top down, first the front plane, then the back.
+ at(i:number,rail:number,tick:number):Pose|undefined{
+  const parts=this.told.get(i);if(!parts)return
+  let j=parts.length-1;while(j>=0&&parts[j].start>tick+1e-6)j--
+  const part=parts[j];if(!part)return
+  if(!part.frames.length)return
+  const t=max(0,tick-part.start),n=min(Math.floor(t),part.frames.length-1),w=min(1,t-n),a=part.frames[n],b=part.frames[min(n+1,part.frames.length-1)],o=7*rail
+  if(o>=a.length)return
+  const mix=(k:number)=>a[o+k]+(b[o+k]-a[o+k])*w,near=a[o+3]*b[o+3]+a[o+4]*b[o+4]+a[o+5]*b[o+5]+a[o+6]*b[o+6]<0?-1:1
+  const q=[3,4,5,6].map(k=>a[o+k]+(near*b[o+k]-a[o+k])*w),l=hypot(...q)
+  return {x:mix(0),y:mix(1),z:mix(2),q:q.map(v=>v/l) as Pose['q'],moving:t<part.frames.length-1}
+ }
+ // The ride is taken up again at this tick and goes another way from here. What came
+ // after it is forgotten. A pole that was in the air just then falls on from there.
+ back(tick:number){
+  this.last=min(this.last,tick)
+  for(const [i,parts] of this.told){
+   if(!parts.some(p=>p.start>tick||p.start+p.frames.length-1>tick))continue
+   const kept=parts.filter(p=>p.start<=tick),p=kept.at(-1),world=this.world!
+   if(p&&p.start+p.frames.length-1>tick){p.frames.length=tick-p.start+1;p.still=true}
+   if(p&&abs(p.down)>tick){p.down=0;p.sounds=[]}
+   for(const q of kept){q.knocks=q.knocks.filter(k=>k.tick<=tick);if(q.down)q.sounds=q.sounds.filter(h=>abs(q.down)+h.age<=tick)}
+   world.set(i,this.plan(i));this.busy.delete(i)
+   let called=0;for(const q of kept)called=q.frames.length||q.down?q.down||called:0
+   this.called.set(i,called);world.hold(i,!called)
+   if(p?.frames.length){world.put(i,p.frames[p.frames.length-1]);this.busy.add(i)}
+   if(kept.length)this.told.set(i,kept);else this.told.delete(i)
+  }
+ }
+ // Everything that met something at this fence in one tick, for the ear and for the
+ // riders of a class who find the ground as it is.
+ knocks(i:number,tick:number){return (this.told.get(i)??[]).flatMap(p=>p.knocks.filter(k=>k.tick===tick).map(k=>k.k))}
+ // Whether this pole lies on the ground or on another one.
+ fallen(i:number,rail:number,tick:number){const p=this.at(i,rail,tick);return !!p&&p.y<this.plan(i).rails[rail].y-.06}
+ // Whether this ride has been worked out at all, or the plain fall has to do.
+ get history(){return !!this.world}
+ poles(i:number){return this.plan(i).rails}
+ // How many ticks and knocks are kept in all.
+ get kept(){let n=0;for(const parts of this.told.values())for(const p of parts)n+=1+p.frames.length+p.knocks.length+p.sounds.length;return n}
+ // By the tick at which the ride called it down.
+ get(tick:number):Motion|undefined{
+  if(tick)for(const parts of this.told.values())for(const p of parts)if(p.down===tick)return {sounds:p.sounds,duration:p.frames.length/120}
+ }
 }

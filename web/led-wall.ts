@@ -1,5 +1,6 @@
 // The big screen beside the ring: a wall of full-colour LED cabinets fed
 // by the same graphics desk as the television picture.
+import {showName} from './arena/show-name'
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
@@ -8,7 +9,7 @@ import {flag} from './flags'
 
 export const face="'Barlow Condensed','Arial Narrow',Arial,sans-serif"
 // Canvas text falls back in silence, so ask for the type before drawing.
-export const loadType=()=>typeof document==='undefined'||!document.fonts?Promise.resolve():Promise.all(['600','700'].map(w=>document.fonts.load(w+" 40px 'Barlow Condensed'",'Aa0'))).then(()=>{},()=>{})
+export const loadType=()=>typeof document==='undefined'||!document.fonts?Promise.resolve():Promise.all(["600 40px 'Barlow Condensed'","700 40px 'Barlow Condensed'",'600 40px Besley',"800 40px 'Archivo Variable'"].map(f=>document.fonts.load(f,'Aa0').catch(()=>[]))).then(()=>{},()=>{})
 const hex=(n:number,k=1)=>'#'+new T.Color(n).multiplyScalar(k).getHexString()
 export function ledWall(c:Course){
  const w=1280,h=436,stop=stops[c.circuit?.site??0]
@@ -48,7 +49,7 @@ export function ledWall(c:Course){
    ctx.font=weight+' '+size+'px '+face;ctx.textAlign=align;ctx.fillStyle=colour;ctx.fillText(s,x,y,max)
    return Math.min(max,ctx.measureText(s).width)
   }
-  text((c.circuit?stop.city:'Athens').toUpperCase()+'  GRAND PRIX',44,412,48,'#ffffff','left',760)
+  const show=showName(c.circuit?.site??0);text([show.place,show.show].filter(Boolean).join('   '),44,412,48,'#ffffff','left',760)
   text(number.replace(/\s+/g,' ').toUpperCase(),w-44,412,48,'#ffffff','right',420)
   if(!entry){text(name.replace(/\s+/g,' ').toUpperCase(),w/2,220,150,'#ffffff','center',1180);map.needsUpdate=true;return}
   if(live.on.value){

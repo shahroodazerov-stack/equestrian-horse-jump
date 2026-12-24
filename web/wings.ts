@@ -13,41 +13,15 @@ import * as T from 'three'
 import type {Course,Gate} from '../content/courses'
 import {bake,box,group,mesh,rod,V} from './mesh'
 import {relief} from './floodlights'
-import {design,designOf,placeFiller,placeWing} from './arena/fences'
+import {placeFiller,placeWing} from './arena/fences'
+import {design,designOf,wingStyle} from './arena/fence-style'
 
 const ivory=0xfff8df,stone=0xe5d7b7,slate=0x253848,blue=0x106cc3,sea=0x54cafe
 const {cos,sin,PI}=Math
 // Coordinates on a wing run outwards from the inside edge of the jump.
 // A half turn preserves triangle winding when baking the opposite wing.
-// Only Athens wears these: it was built first and has a design for almost every
-// fence. The other rings have three of their own each, see arena/fences.ts.
-function standard(c:Course,g:Gate){
- if(g.k!==1||c.mode===2||c.circuit?.site)return ''
- if(c.id==='school'&&g.num===2&&g.l)return 'anthemion'
- if(g.part&&g.num!==1&&c.id!=='school'&&g.num===c.g.find(a=>a.part===1&&a.num!==1&&a.k===1)?.num)return 'ionic'
- if(g.num===11&&!g.part&&!g.l&&g.h>=1.15)return 'courtyard'
- if(g.num===8&&!g.part&&!g.l&&g.h>=1.29&&g.style===3)return 'aqueduct'
- if(g.num===9&&!g.part&&g.h>=1.12)return 'meander'
- if(g.style===6&&!g.part&&g.num===c.g.find(a=>a.k===1&&a.style===6&&!a.part&&a.h>=1.1&&a.num>2&&a.num!==9)?.num)return 'pegasus'
- if(g.style===4&&g.l>=1&&!g.part&&g.num>=6&&
-    !c.g.some(a=>a.k===1&&a.style===4&&a.l>=1&&!a.part&&a.num>g.num))return 'span'
- if(g.style===5&&!g.part&&!g.l&&g.h>=1.1&&g.num>1&&
-    g.num===c.g.find(a=>a.k===1&&a.style===5&&!a.part&&!a.l&&a.h>=1.1&&a.num>1&&a.num!==9&&a.num!==11)?.num)return 'caique'
- if(g.style===0)return 'drachma'
- if(g.style===2)return 'lattice'
- return g.style===1?'athens':''
-}
-
-// Use the last undecorated tall vertical in these two colour families.
-// Keep original combination wings and the earlier named designs.
-export function wingStyle(c:Course,g:Gate){
- const own=design(c,g);if(own)return own.name
- const style=standard(c,g)
- if(style||c.mode===2||c.circuit?.site)return style
- if(g.k===1&&g.num>1&&!g.part&&g.l>=1&&g.h>=1.05)return 'pergola'
- const single=(a:Gate)=>a.k===1&&a.num>1&&!a.l&&!a.part&&a.h>=1.1&&(a.style===3||a.style===6)
- return single(g)&&!c.g.some(a=>a.num>g.num&&single(a)&&!standard(c,a))?'island':''
-}
+// See arena/fence-style.ts for who wears which.
+export {wingStyle} from './arena/fence-style'
 
 function beam(p:T.Group,col:number,x:number,y:number,u:number,v:number,z:number,t:number,d:number){
  const b=box(p,col,(x+u)*.5,(y+v)*.5,z,Math.hypot(x-u,y-v)+.002,t,d)

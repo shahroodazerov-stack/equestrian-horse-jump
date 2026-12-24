@@ -5,8 +5,9 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {pane} from '../glazing'
 import {Body,along,type P3} from './body'
+import {crest,lived,lot,settled} from './lived'
 import type {Work} from './parts'
-import {paint} from './surfaces'
+import {habit,paint} from './surfaces'
 import {distant} from './sward'
 
 const {sin,cos,PI,hypot,max,min,round,atan2}=Math
@@ -17,10 +18,11 @@ export class Face{
  way(u:number,v:number,o=0):P3{return [this.c*u+this.s*o,v,-this.s*u+this.c*o]}
  // The next wall of the same house, seen from a point on this one.
  turned(u:number,v:number,o:number,by:number){return new Face(this.b,...this.at(u,v,o),this.yaw+by)}
- sheet(m:T.Material,u0:number,v0:number,u1:number,v1:number,o=0,lay:'u'|'v'='u'){this.b.quad(m,this.at(u0,v0,o),this.at(u1,v0,o),this.at(u1,v1,o),this.at(u0,v1,o),lay==='u'?this.way(1,0):this.way(0,1))}
+ sheet(m:T.Material,u0:number,v0:number,u1:number,v1:number,o=0,lay:'u'|'v'='u'){if(v1-v0>1.6)this.b.wall(m,this.yaw,this.at(u0,v0,o),this.at(u1,v0,o),this.y+v0,this.y+v1,lay==='u'?this.way(1,0):this.way(0,1));this.b.quad(m,this.at(u0,v0,o),this.at(u1,v0,o),this.at(u1,v1,o),this.at(u0,v1,o),lay==='u'?this.way(1,0):this.way(0,1))}
  // skip: l r, b t, k f as in Body.slab.
  box(m:T.Material,u0:number,u1:number,v0:number,v1:number,o0:number,o1:number,skip=''){
   const b=this.b,p=(i:number,j:number,k:number)=>this.at(i?u1:u0,j?v1:v0,k?o1:o0),w=u1-u0,h=v1-v0,d=o1-o0,l=w>=h&&w>=d?this.way(1,0):h>=d?this.way(0,1):this.way(0,0,1)
+  if(h>1.6){if(!skip.includes('f'))b.wall(m,this.yaw,p(0,0,1),p(1,0,1),this.y+v0,this.y+v1,l);if(d>3){if(!skip.includes('r'))b.wall(m,this.yaw+PI/2,p(1,0,1),p(1,0,0),this.y+v0,this.y+v1,l);if(!skip.includes('l'))b.wall(m,this.yaw-PI/2,p(0,0,0),p(0,0,1),this.y+v0,this.y+v1,l)}}
   if(!skip.includes('f'))b.quad(m,p(0,0,1),p(1,0,1),p(1,1,1),p(0,1,1),l)
   if(!skip.includes('k'))b.quad(m,p(1,0,0),p(0,0,0),p(0,1,0),p(1,1,0),l)
   if(!skip.includes('t'))b.quad(m,p(0,1,1),p(1,1,1),p(1,1,0),p(0,1,0),l)
@@ -34,7 +36,9 @@ export class Face{
   for(let i=0;i<n;i++){
    const a=v0+i*h,c=a+h;let p=u0,q=u1
    if(top){const mid=(u0+u1)/2,room=(u:number)=>top(u)>=c-.001;if(!room(mid))break;if(!room(p)){let g=mid;for(let k=0;k<14;k++){const f=(p+g)/2;if(room(f))g=f;else p=f}p=g}q=u1-(p-u0)}
-   this.b.quad(m,this.at(p,a,o+.028),this.at(q,a,o+.028),this.at(q,c,o+.006),this.at(p,c,o+.006),l);this.b.quad(m,this.at(p,a,o),this.at(q,a,o),this.at(q,a,o+.028),this.at(p,a,o+.028),l)
+   // Each board has weathered by itself, and here and there one is new.
+   const t=habit.low?1:1-habit.age*(.09*lot([u0+this.x,i,v0+this.z])+(lot([i,u0+this.z,o])<.04?.13:0));if(!habit.low)this.b.hue=[t,t*.998,t*.99]
+   this.b.quad(m,this.at(p,a,o+.028),this.at(q,a,o+.028),this.at(q,c,o+.006),this.at(p,c,o+.006),l);this.b.quad(m,this.at(p,a,o),this.at(q,a,o),this.at(q,a,o+.028),this.at(p,a,o+.028),l);if(!habit.low)this.b.hue=undefined
   }
  }
  // A window with its frame, glazing bars and sill. rooms: a room behind the glass.
@@ -44,6 +48,7 @@ export class Face{
   this.box(m,u-w/2-t,u-w/2,v-t,v+h+t,0,z+.05,'k');this.box(m,u+w/2,u+w/2+t,v-t,v+h+t,0,z+.05,'k');this.box(m,u-w/2,u+w/2,v+h,v+h+t+(o.head??0),0,z+.05,'klr');this.box(m,u-w/2,u+w/2,v-t,v,0,z+.05,'klr')
   for(let i=1;i<nx;i++)this.box(m,u-w/2+i*w/nx-.018,u-w/2+i*w/nx+.018,v,v+h,z,z+.035,'ktb');for(let i=1;i<ny;i++)this.box(m,u-w/2,u+w/2,v+i*h/ny-.018,v+i*h/ny+.018,z,z+.035,'klr')
   if(o.sill!==false)this.box(m,u-w/2-t-.06,u+w/2+t+.06,v-t-.07,v-t,0,z+.14,'k')
+  if(!o.clear)lived(this,u,v,w,h,z,true)
  }
  // A round head over a window: a fan of bars in dark glass, and the stones around it.
  fan(u:number,v:number,r:number,o:{frame:T.Material,stone?:T.Material,out?:number,wide?:number,rise?:number,n?:number,bars?:number}){
@@ -72,9 +77,14 @@ export function courses(b:Body,paints:T.Material|readonly T.Material[],a:P3,c:P3
  let N:P3=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const q=hypot(...N)||1;N=[N[0]/q,N[1]/q,N[2]/q]
  const up=(p:P3,k:number):P3=>[p[0]+N[0]*k,p[1]+N[1]*k,p[2]+N[2]*k],w=hypot(...u)||1,lay:P3=[u[0]/w,u[1]/w,u[2]/w]
  // Fired by hand, no two baths of tiles came out alike: a course changes colour as it runs.
- const all=Array.isArray(paints)?paints as readonly T.Material[]:[paints as T.Material]
- for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n,l=along(a,e,s),r=along(c,d,s),R=along(c,d,t),L=along(a,e,t),k=all.length>1?max(1,round(w/3.2)):1
-  for(let j=0;j<k;j++){const m=all[Math.floor(Math.abs(sin(i*12.9+j*78.2+w)*437.5)%1*all.length)],A=along(l,r,j/k),B=along(l,r,(j+1)/k),C=along(L,R,(j+1)/k),D=along(L,R,j/k);b.quad(m,up(A,.01),up(B,.01),up(B,thick+.01),up(A,thick+.01),lay);b.quad(m,up(A,thick+.01),up(B,thick+.01),up(C,.012),up(D,.012),lay)}}
+ const all=Array.isArray(paints)?paints as readonly T.Material[]:[paints as T.Material],old=habit.low?0:habit.age
+ for(let i=0;i<n;i++){const s=i/n,t=(i+1)/n,l=along(a,e,s),r=along(c,d,s),R=along(c,d,t),L=along(a,e,t),k=all.length>1?max(1,round(w/3.2)):habit.sag&&w>9?round(w/6):1
+  for(let j=0;j<k;j++){const m=all[Math.floor(Math.abs(sin(i*12.9+j*78.2+w)*437.5)%1*all.length)],A=settled(along(l,r,j/k)),B=settled(along(l,r,(j+1)/k)),C=settled(along(L,R,(j+1)/k)),D=settled(along(L,R,j/k));
+   if(old){const t=1+old*(.24*lot(A,1)-.14);b.hue=[t,t,t]}
+   b.quad(m,up(A,.01),up(B,.01),up(B,thick+.01),up(A,thick+.01),lay);b.quad(m,up(A,thick+.01),up(B,thick+.01),up(C,.012),up(D,.012),lay)
+   // A few tiles that slipped in some storm and were replaced from another bath.
+   if(old&&w>2.5&&lot(A,2)<.17*old){const e=lot(A,3),x=.06+.6*e,y=min(.97,x+(.4+1.1*lot(A,5))*k/w);b.hue=e<.55?[1.22,1.12,1.03]:[.68,.69,.72];b.quad(m,up(along(A,B,x),thick+.017),up(along(A,B,y),thick+.017),up(along(D,C,y),.02),up(along(D,C,x),.02),lay)}}}
+ b.hue=undefined
  if(under)b.quad(under,up(e,-.03),up(d,-.03),up(c,-.03),up(a,-.03),lay)
 }
 const one=(m:T.Material|readonly T.Material[])=>Array.isArray(m)?m[0] as T.Material:m as T.Material
@@ -86,7 +96,7 @@ export function gable(f:Face,g:Gable){
  courses(b,g.tiles,f.at(g.u0-o,e,B),f.at(g.u0-o,e,F),f.at(mid,top,F),f.at(mid,top,B),g.step,g.under);courses(b,g.tiles,f.at(g.u1+o,e,F),f.at(g.u1+o,e,B),f.at(mid,top,B),f.at(mid,top,F),g.step,g.under)
  if(g.wall)f.boards(g.wall,g.u0,g.u1,g.v,top,0,.19,u=>g.v+g.rise-Math.abs(u-mid)*k)
  for(const s of [-1,1]){b.bar(g.trim,f.at(mid+s*(half+o),e-.1,F+.02),f.at(mid,top-.1,F+.02),.07,.34);b.bar(g.trim,f.at(mid+s*(half+o),e-.05,F),f.at(mid+s*(half+o),e-.05,B),.09,.16)}
- b.bar(g.ridge??one(g.tiles),f.at(mid,top+.06,F+.04),f.at(mid,top+.06,B),.24,.12)
+ crest(b,g.ridge??one(g.tiles),f.at(mid,top+.06,F+.04),f.at(mid,top+.06,B),.24,.12)
 }
 // Four slopes over a rectangle, the ridge along its longer side.
 export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,rise:number,tiles:T.Material|readonly T.Material[],trim:T.Material,under?:T.Material,step?:number,flat?:number}){
@@ -95,8 +105,8 @@ export function hip(f:Face,o:{u0:number,u1:number,o0:number,o1:number,v:number,r
  courses(b,o.tiles,A(u0,o1,v),A(u1,o1,v),A(i1,j1,t),A(i0,j1,t),o.step,o.under);courses(b,o.tiles,A(u1,o0,v),A(u0,o0,v),A(i0,j0,t),A(i1,j0,t),o.step,o.under)
  courses(b,o.tiles,A(u1,o1,v),A(u1,o0,v),A(i1,j0,t),A(i1,j1,t),o.step,o.under);courses(b,o.tiles,A(u0,o0,v),A(u0,o1,v),A(i0,j1,t),A(i0,j0,t),o.step,o.under)
  if(j1-j0>.05&&i1-i0>.05)b.quad(one(o.tiles),A(i0,j1,t),A(i1,j1,t),A(i1,j0,t),A(i0,j0,t))
- else b.bar(one(o.tiles),A(i0,(j0+j1)/2,t+.05),A(max(i1,i0+.3),(j0+j1)/2,t+.05),.24,.12)
- for(const [p,r] of [[[u0,o1],[i0,j1]],[[u1,o1],[i1,j1]],[[u0,o0],[i0,j0]],[[u1,o0],[i1,j0]]])b.bar(one(o.tiles),A(p[0],p[1],v+.05),A(r[0],r[1],t+.05),.2,.09)
+ else crest(b,one(o.tiles),A(i0,(j0+j1)/2,t+.05),A(max(i1,i0+.3),(j0+j1)/2,t+.05),.24,.12)
+ for(const [p,r] of [[[u0,o1],[i0,j1]],[[u1,o1],[i1,j1]],[[u0,o0],[i0,j0]],[[u1,o0],[i1,j0]]])crest(b,one(o.tiles),A(p[0],p[1],v+.05),A(r[0],r[1],t+.05),.2,.09)
  for(const [p,r] of [[[u0,o1],[u1,o1]],[[u1,o1],[u1,o0]],[[u1,o0],[u0,o0]],[[u0,o0],[u0,o1]]])b.bar(o.trim,A(p[0],p[1],v-.09),A(r[0],r[1],v-.09),.1,.2)
 }
 // An iron or timber bracket that fills the corner between a post and a beam.
@@ -185,3 +195,5 @@ export function turning(root:T.Object3D,b:Body,at:P3,yaw:number,s:number,name:st
  for(const o of g.children){o.matrixAutoUpdate=false;o.onBeforeRender=()=>{own.makeRotationZ(performance.now()/1000*s%(2*PI));spin.multiplyMatrices(g.matrixWorld,own);o.matrixWorld.copy(spin)}}
  return g
 }
+
+
