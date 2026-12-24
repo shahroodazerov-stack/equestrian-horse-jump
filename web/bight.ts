@@ -87,10 +87,10 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   const anchor=(q:T.Vector3,hand:T.Group,side:number,x:number,y:number,z:number)=>
    q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
   // The thumb presses it on the index finger, over which it falls to the front.
-  anchor(points[0],left,-1,.002,.045,-.012)
-  anchor(points[n],right,1,.002,.045,-.012)
-  anchor(a,left,-1,.043,.037,-.025)
-  anchor(b,right,1,.043,.037,-.025)
+  anchor(points[0],left,-1,.024,.050,-.031)
+  anchor(points[n],right,1,.024,.050,-.031)
+  anchor(a,left,-1,.050,.043,-.038)
+  anchor(b,right,1,.050,.043,-.038)
   // Swing the hanging span back as the rider closes the hip angle.
   // At the canter the horse can also raise its crest between the
   // hands. Trade vertical drop for rearward swing at nearly fixed radius.
