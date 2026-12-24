@@ -29,7 +29,7 @@ export const drills=skills
 // has no trait that makes a horse quicker, so a ride against the clock gives what lets
 // you ride faster: rails that stay up. Measured by tools/career/drills.ts, see
 // docs/career.md.
-export const gift:Record<Drill,Partial<Record<keyof Mount,number>>>={oxer:{power:12},double:{care:12},late:{stamina:20},water:{courage:14,trust:6},turn:{care:12},calm:{trust:14,courage:6},line:{care:12},distance:{care:12}}
+export const gift:Record<Drill,Partial<Record<keyof Mount,number>>>={oxer:{power:8},double:{care:8},late:{stamina:16},water:{courage:14,trust:6},turn:{care:8},calm:{trust:14,courage:6},line:{care:8},distance:{care:8}}
 export const drilled=(m:Mount,d?:Drilled):Mount=>{if(!d?.ok)return m;const out={...m};for(const [k,n] of Object.entries(gift[d.k]))out[k as keyof Mount]=Math.min(100,out[k as keyof Mount]+n!);return out}
 // Weeks after which nobody speaks of that show any more.
 const fades=5
@@ -75,8 +75,8 @@ export function trained(c:K.Career,m:Memory,h:number,id:string,events:readonly T
  horse.drill={k,at:now,...(done?{ok:1 as const}:{})};horse.fresh=Math.max(0,Math.round((horse.fresh-cost(course,horse))*10)/10)
  return {n,need:needs[k],done,...(done?{gives:T.gives(k,horse.name,l)}:{}),...(text&&list.some(a=>!a.right)?{say:text}:{})}
 }
-// About as much as half a round at a show.
-const cost=(c:Course,h:K.Horse)=>(c.len/90+c.g.filter(g=>g.k).length*.42)*.7*(1.32-.5*h.fit/100)
+// Five sides at an easy canter: about a third of a round at a show.
+const cost=(c:Course,h:K.Horse)=>c.len/130*(1.32-.5*h.fit/100)
 // The show is over, and so is what it was good for.
 export const spent=(h:K.Horse)=>{if(h.drill?.ok)h.drill={k:h.drill.k,at:h.drill.at}}
 export const checkedDrill=(d:unknown):boolean=>{const q=d as Drilled|undefined;return !!q&&drills.includes(q.k)&&Number.isInteger(q.at)&&(q.ok===undefined||q.ok===1)}
