@@ -1,5 +1,7 @@
 import {creditsPage} from '../../interface/credits'
 import '../../interface/credits.css'
+import '../../interface/setup.css'
+import {game} from '../../interface/brand'
 import {tr} from '../../../content/text'
 import {version as buildVersion} from '../../../package.json'
 import {buttonFor,defaultKeys,defaults,keyname,keys} from '../../controls'
@@ -22,7 +24,7 @@ export function preferences(){
  name==='Controller'?`<p id="pad" class="under">${padName()}</p><div class="padmap">${padTable()}</div>`:
  name==='Sound'?`<label class="opt" data-delay><span>${tr`Freestyle music advance`}</span><input type="range" data-pref="offsetMs" aria-label="${tr`Freestyle music advance`}" min="-100" max="100" step="5" value="${app.cfg.offsetMs}"><output>${tr`${app.cfg.offsetMs} ms`}</output></label><div class="opt"><span>${tr`Four beats to compare`}</span>${btn('calibrate',tr`Play`,'keycap')}<output id="pulse" role="status">${tr`Ready`}</output></div>`:
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
- panel(tr`Settings`,'',tabs(sections.map(k=>titles[k]),app.settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),list?btn('reset',tr`Reset ${titles[name].toLowerCase()}`):'',true)
+ panel(tr`Settings`,'',`<div class="setup">${tabs(sections.map(k=>titles[k]),app.settingTab,'tab',true)}<div class="rows">${rows}${extra}</div>${list?'<aside id="about"></aside>':''}</div>`,list?btn('reset',tr`Reset ${titles[name].toLowerCase()}`):'',true,tr`Back`,'','setuppage')
  if(list)explain(ui.querySelector<HTMLElement>('[data-line]')!)
  if(name==='Save data'&&import.meta.env.PROD&&!window.desktop){
   const pack=el('pack')
@@ -70,7 +72,7 @@ export async function calibrate(){
   const phase=(a.currentTime-base)/.625
   if(phase>=4){app.calibrating=0;pulse.textContent=tr`Done`;pulse.style.color='';return}
   pulse.textContent=phase<0?tr`Ready`:(tr`Beat ${(1+Math.floor(phase))}`)
-  pulse.style.color=phase>=0&&phase%1<.33?'#ffcf70':''
+  pulse.style.color=phase>=0&&phase%1<.33?'var(--fast)':''
   requestAnimationFrame(meter)
  }
  meter()
@@ -98,7 +100,7 @@ on('reset',()=>{
  settings();quality();preferences();toast(tr`${titles[name]} reset`)
 })
 on('export',()=>{
- let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(app.disk)],{type:'application/json'}));link.download='Last-Stride-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(app.disk)],{type:'application/json'}));link.download=game+'-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)
 })
 on('import',()=>el('file').click())
 on('commit',()=>{
