@@ -35,14 +35,14 @@ const dressed=(s:T.WebGLProgramParametersWithUniforms,uniforms:Record<string,T.I
  Object.assign(s.uniforms,uniforms)
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+vertex('stage',faces)).replace('#include <begin_vertex>','vec3 transformed=posed();').replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
 }
-export function body(who:Star,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean){
+export function body(who:Star,stage:T.IUniform<T.DataTexture>,live:Record<string,T.IUniform>,low:boolean,place:{x:number,y:number,z:number}){
  const {pack,colour,slope}=ready.get(who)!,g=new T.BufferGeometry()
  const s=new T.InterleavedBuffer(pack.skin,8),f=new T.InterleavedBuffer(pack.face,18)
  g.setAttribute('position',new T.BufferAttribute(pack.position,4));g.setAttribute('bend',new T.BufferAttribute(pack.normal,4,true));g.setAttribute('uv',new T.BufferAttribute(pack.uv,2,true))
  g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true))
  for(let i=0;i<6;i++)g.setAttribute('face'+i,new T.InterleavedBufferAttribute(f,3,i*3))
  const index=new Uint16Array(pack.full.length+pack.lite.length);index.set(pack.full);index.set(pack.lite,pack.full.length);g.setIndex(new T.BufferAttribute(index,1))
- const reach=new T.Sphere(new T.Vector3(),1.9);g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
+ const reach=new T.Sphere(new T.Vector3(place.x,place.y+.9,place.z),1.9);g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
  const texture=(i:HTMLImageElement,srgb:boolean)=>{
   let from:TexImageSource=i;if(low){const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d')!;x.drawImage(i,0,0,1024,1024);from=c}
   const t=new T.Texture(from as HTMLImageElement);t.flipY=false;t.premultiplyAlpha=false;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=low?2:8;t.needsUpdate=true;return t}
@@ -64,6 +64,8 @@ ${crowdLight}
   vec4 s_=texture2D(slope_,on_),q_=normalize(turn_);gloss_=s_.a;
   // Locks, lashes, the towel and other small things have no slope in the picture.
   vec3 n_=s_.xyz*2.-1.;if(dot(n_,n_)<.2)lean_=normalize(slant_);else{lean_=normalize(n_);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);}diffuseColor.rgb=c_.rgb;
+  // The lower edge of a head of hair is no ledge.
+  if(kind_>1.5&&kind_<2.5)lean_=normalize(vec3(lean_.x,max(lean_.y,-.12),lean_.z));
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
   shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));
   // Rain lies on hair and shoulders.
@@ -87,7 +89,7 @@ ${crowdLight}
  }
  m.customProgramCacheKey=()=>'cast-body'
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=q=>dressed(q,uniforms,false);depth.customProgramCacheKey=()=>'cast-shadow'
- const mesh=new T.Mesh(g,m);mesh.name=who==='tomek'?'Tomek':'Hanneke';mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
+ const mesh=new T.Mesh(g,m);mesh.name=who[0].toUpperCase()+who.slice(1);mesh.customDepthMaterial=depth;mesh.castShadow=mesh.receiveShadow=true;mesh.matrixAutoUpdate=false;mesh.visible=false
  // The points come from the stage, so the frustum is asked about the place.
  ;(mesh as unknown as {boundingSphere:T.Sphere}).boundingSphere=reach
  let near=false;const cost={triangles:0}

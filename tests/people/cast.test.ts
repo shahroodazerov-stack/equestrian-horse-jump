@@ -6,8 +6,9 @@ import {schooling} from '../../content/courses'
 import {stops,visit} from '../../content/circuit'
 import {calendar} from '../../content/season-plan'
 import {Happens,St,stateSize} from '../../content/ride-events'
-import {atWork} from '../../web/people/crowd-jobs'
+import {atWork,inTheFirstRow} from '../../web/people/crowd-jobs'
 import {bearing,natures} from '../../web/people/crowd-acting'
+import type {Guest} from '../../web/people/crowd-parties'
 import {feel,sitsUp,type Told} from '../../web/people/crowd-mood'
 import {climb,isStar,play,present} from '../../web/people/cast'
 import {ways,wayOf} from '../../web/people/cast-gate'
@@ -15,12 +16,12 @@ import {moodsOfFace,unpackCast} from '../../web/people/cast-pack'
 import {entryOf} from '../../web/arena/entry'
 
 const file='public/crowd/cast.bin',raw=readFileSync(file);assert(statSync(file).size<6*1024*1024,'cast.bin is heavier than six megabytes')
-const packs=await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer);assert.deepEqual(packs.map(p=>p.who),['tomek','hanneke'])
+const packs=await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer);assert.deepEqual(packs.map(p=>p.who),['tomek','hanneke','philippa'])
 for(const p of packs){
  assert(p.full.length/3>=6000&&p.full.length/3<=15000,`${p.who}: ${p.full.length/3} triangles`);assert(p.lite.length/3<3000,`${p.who}: the light level has ${p.lite.length/3}`)
  let low=1e9,high=-1e9;for(let i=0;i<p.points;i++){const y=p.position[i*4+1]/12000;low=Math.min(low,y);high=Math.max(high,y);let sum=0;for(let k=4;k<7;k++)sum+=p.skin[i*8+k];assert.equal(sum,255)}
  for(const l of [p.full,p.lite])for(const i of l)assert(i<p.points)
- console.log(p.who,'is',(high-low).toFixed(2),'m,',p.full.length/3,'and',p.lite.length/3,'triangles');assert(Math.abs(high-low-(p.who==='tomek'?1.70:1.62))<.05)
+ console.log(p.who,'is',(high-low).toFixed(2),'m,',p.full.length/3,'and',p.lite.length/3,'triangles');assert(Math.abs(high-low-({tomek:1.70,hanneke:1.62,philippa:1.76}[p.who]!))<.05)
 }
 // At the gate: off the way of the horse, nobody inside another, and not the same as last week.
 assert.equal(wayOf.length,stops.length)
@@ -53,6 +54,10 @@ assert(at({24:c.g.length-1},.9).tomek.w.raise_>.8&&at({24:c.g.length-1},2).tomek
 // A fall: over the rail long before the rider sits up, and nobody claps.
 const fall=(t:number)=>at({[St.Down]:t,[St.DownSide]:1},Infinity,[{type:Happens.RiderFall,tick:6000-t*120,index:-1,value:1,limb:-1,plane:-1,u:0,v:0}])
 assert(fall(.8).tomek.w.mount>.5&&fall(1.4).tomek.w.over>.6);assert(climb.there<sitsUp&&fall(2.2).tomek.forth>.9);for(const t of [.5,1.2,2,3,5,8]){const q=fall(t);assert(!q.tomek.w.clapA&&!q.hanneke.w.clapA)}assert(fall(1.4).hanneke.w.ready>.7&&fall(1.4).hanneke.face.hurt>.5)
+// Philippa comes only when she is named. Then she sits in the first row, and the seat beside her is empty.
+const row=(z:number,k:number):Guest=>({x:-34+k*.6,y:z===66?1.6:2,z,yaw:Math.PI,size:1,phase:k,shade:1,sheet:'seated',cloth:0,mirror:false,tilt:0,packed:.8,sky:1}),stand=[66,66.9].flatMap(z=>Array.from({length:14},(_,k)=>row(z,k)))
+assert.equal(inTheFirstRow(c,stand),undefined);present({philippa:'rest'});const seat=inTheFirstRow(c,stand)!;assert(seat.her.z===66&&seat.list.length===stand.length-2,'She has no empty seat beside her')
+const sits=natures([seat.her],[],0)[0];for(const down of [0,1,4]){const s=new Float32Array(stateSize);s[0]=6000;s[4]=6;s[19]=-1;s[24]=3;if(down)s[64+2]=s[0]-120*down;part(sits,50,soul.read(s,Infinity,tell),o);let read=0;for(let i=0;i<o.count;i++)if(list[o.pose[i]]==='philippa list')read+=o.weight[i];if(down===1)assert(read>.4&&o.pitch<-.1,'She does not look down at the list')}
 // The day shows in the face.
 present({tomek:'worry',hanneke:'warm'});const day=at({});assert(day.tomek.face.worry>.5&&day.hanneke.face.warm>.5);present()
 // Two shows in a row: how many look the same at the gate.

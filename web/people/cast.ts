@@ -1,4 +1,4 @@
-// The people of the story, in person. Tomek and Hanneke have a body, a face and
+// The people of the story, in person. Tomek, Hanneke and Philippa have a body, a face and
 // clothes of their own (public/crowd/cast.bin) and come along to every show. The
 // skeleton of the near figures moves them, and all they do follows from the ride at
 // one tick, like the trades in crowd-jobs.ts. Tomek rides every fence along. Hanneke
@@ -7,13 +7,13 @@ import type {Bearing,Nature} from './crowd-acting'
 import {sitsUp,type Mood} from './crowd-mood'
 import {moodsOfFace} from './cast-pack'
 
-export type Star='tomek'|'hanneke'
+export type Star='tomek'|'hanneke'|'philippa'
 export type Feel='rest'|'warm'|'cold'|'worry'|'hurt'|'joy'
-export const stars:Star[]=['tomek','hanneke']
-export const isStar=(who?:string):who is Star=>who==='tomek'||who==='hanneke'
+export const isStar=(who?:string):who is Star=>who==='tomek'||who==='hanneke'||who==='philippa'
 // Who has come today, and how they feel about the rider. The career says it before the
 // ring is built: present({tomek:'worry',hanneke:'rest'}). Whoever is not named has stayed
-// at home. How somebody feels may change during the ride. Without a career: both, at rest.
+// at home. How somebody feels may change during the ride. Without a career Tomek and Hanneke
+// are there, at rest. Philippa sits in the first row and comes only when she is named.
 let today:Partial<Record<Star,Feel>>={tomek:'rest',hanneke:'rest'}
 export function present(ids?:Partial<Record<Star,Feel>>){today=ids??{tomek:'rest',hanneke:'rest'}}
 export const feels=(who:Star):Feel|undefined=>today[who]
@@ -26,7 +26,9 @@ export const climb={hands:.12,foot:.42,over:.86,down:1.42,there:1.85,far:.98}
 export function play(names:string[]){
  const N:Record<string,number>={};names.forEach((p,i)=>N[p]=i)
  const over=(o:Bearing,pose:string,w:number)=>{const id=N[pose];if(w<=.001||id===undefined||o.count>=10)return;for(let i=0;i<o.count;i++)o.weight[i]*=1-w;o.pose[o.count]=id;o.weight[o.count++]=min(1,w)}
+ const claps=(o:Bearing,p:string,now:number,rate:number,w:number)=>{const b=part(now*rate);over(o,p+'clapA',w);over(o,p+'clapB',w*(b<.32?1-ease((b+.32)/.42):ease((b-.32)/.22)*(1-ease((b-.68)/.40))))}
  return (n:Nature,now:number,m:Mood,o:Bearing)=>{
+  if(n.guest.job==='philippa')return sits(n,now,m,o)
   const who=n.guest.job as Star,his=who==='tomek',p=who+' ',f=o.face,mood=feels(who)??'rest',ph=n.guest.phase
   o.count=1;o.pose[0]=N[p+'watch']??0;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0;f.fill(0)
   const still=ease((m.hush-.5)/.32),fell=m.fall.power>0?m.fall.age-(his?.10:.16):-1,rail=m.groan.power>0?m.groan.age-.22:-1,start=m.gasp.age<0?-1:m.gasp.age-(his?.10:.16)
@@ -48,9 +50,9 @@ export function play(names:string[]){
    if(rail>0){const w=swell(rail,1.9,.20,.7);over(o,p+'head',w);f[Hurt]=max(f[Hurt],.85*swell(rail,2.8,.12,1.4));f[Worry]*=1-w}
    if(m.roar>0){
     const t=m.roar-.05,joy=swell(t,14,.14,3);f[Joy]=max(f[Joy],joy);f[Worry]*=1-joy;f[Hurt]*=1-joy;over(o,p+'raise_',swell(t,1.9,.20,.5));over(o,p+'pump',swell(t-1.6,1.7,.3,.4)*(.55+.45*sin(t*9)))
-    const c=swell(t-3.2,6.5,.35,.9),b=part(now*3.1);over(o,p+'clapA',c);over(o,p+'clapB',c*(b<.32?1-ease((b+.32)/.42):ease((b-.32)/.22)*(1-ease((b-.68)/.40))));o.bounce=.085*abs(sin(t*6.3))*swell(t,2.4,.15,.8)
+    claps(o,p,now,3.1,swell(t-3.2,6.5,.35,.9));o.bounce=.085*abs(sin(t*6.3))*swell(t,2.4,.15,.8)
    }
-   if(m.polite>0){const t=m.polite-.4,c=swell(t,4,.4,.8),b=part(now*2.7);f[Warm]=max(f[Warm],.8*swell(t,7,.6,2));over(o,p+'clapA',c);over(o,p+'clapB',c*(b<.32?1-ease((b+.32)/.42):ease((b-.32)/.22)*(1-ease((b-.68)/.40))))}
+   if(m.polite>0){const t=m.polite-.4;f[Warm]=max(f[Warm],.8*swell(t,7,.6,2));claps(o,p,now,2.7,swell(t,4,.4,.8))}
    if(fell>0){
     // Nobody has told him to. He is over before the rest have got up.
     const c=climb,on=fell>c.foot?1:0;f.fill(0);f[Hurt]=ease(fell/.15)*(1-.7*ease((fell-sitsUp)/1.5));f[Worry]=.8*ease((fell-sitsUp)/1.2)
@@ -74,6 +76,21 @@ export function play(names:string[]){
   const beat=now/(his?3.3:4.4)+ph*1.7,b=floor(beat),at=(beat-b)*(his?3.3:4.4)-1.6*chance(b*1.31+ph)
   f[Blink]=max(f[Blink],(1-.8*still*(m.air>=0||m.breath>.3?1:0))*swell(at-.3,.19,.07,.10))
   return o
+ }
+
+ // Philippa sits apart. When something moves her she looks down at the list, so that nobody sees it.
+ function sits(n:Nature,now:number,m:Mood,o:Bearing){
+  const p='philippa ',f=o.face,mood=feels('philippa')??'rest',ph=n.guest.phase,still=ease((m.hush-.5)/.32),span=15,u=now/span+ph,k=floor(u),t=(u-k)*span
+  const what=(q:number)=>{const r=chance(q+ph*3.7);return r<.34?'list':r<.58?'other':r<.68?'scarf':'watch'},read=(w:number)=>{over(o,p+'list',w);o.look=max(o.look,.92*w);o.pitch-=.42*w}
+  o.count=1;o.pose[0]=N[p+'watch']??0;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.forth=0;f.fill(0);o.sway=.003*sin(now*.29+ph*5)
+  if(mood==='warm')f[Warm]=.7;else if(mood==='cold')f[Cold]=.8;else if(mood==='worry')f[Worry]=.65;else if(mood==='hurt')f[Hurt]=.6;else if(mood==='joy')f[Joy]=.6
+  for(const [w,q] of [[what(k-1),1-ease(t/1.3)],[what(k),ease(t/1.3)]] as [string,number][]){const v=q*(1-still);if(w==='list')read(v);else if(w!=='watch')over(o,p+w,v)}
+  const moved=max(swell(m.groan.power>0?m.groan.age-.5:-1,3,.5,1.2),swell(m.roar>0?m.roar-3.4:-1,4.5,.7,1.5));f[Hurt]=max(f[Hurt],.6*swell(m.groan.power>0?m.groan.age-.2:-1,3,.2,1.2))
+  if(m.roar>0){f[Worry]=0;f[Joy]=max(f[Joy],.8*swell(m.roar-.5,9,.6,2));claps(o,p,now,2.3,swell(m.roar-.9,2.6,.4,.6))}
+  if(m.polite>0){f[Warm]=max(f[Warm],.6*swell(m.polite-.6,6,.8,2));claps(o,p,now,2.1,swell(m.polite-.8,2.8,.4,.7))}
+  read(moved)
+  if(m.fall.power>0){const e=m.fall.age-.25,up=ease((e-sitsUp-.4)/1.8);f.fill(0);f[Hurt]=.9*ease(e/.25)*(1-.7*up);f[Worry]=.5*ease(e/.4);over(o,p+'scarf',ease((e-.15)/.5)*(1-up));o.look=o.pitch=0;o.lean-=.05*ease(e/.4)*(1-up)}
+  const beat=now/4.1+ph*1.7,b=floor(beat);f[Blink]=max(f[Blink],(1-.7*still)*swell((beat-b)*4.1-1.6*chance(b*1.31+ph)-.3,.19,.07,.10));return o
  }
 }
 const jolt=(t:number,end:number)=>swell(t,end,.12,.7)

@@ -17,7 +17,7 @@ import {cardRise,frontRow,standsUp} from './people/crowd-acting'
 import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
 import {picture} from './view/textures'
-import {atWork,kit,promoted} from './people/crowd-jobs'
+import {atWork,inTheFirstRow,kit,promoted} from './people/crowd-jobs'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
@@ -271,6 +271,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Nobody stands about in front of those who have to see the ring. Whoever an arena has put
  // there by name belongs to its picture and stays.
  for(const j of jobs)if(j.job==='groom'||j.job==='vet'||isStar(j.job)){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||placed.has(p.x+','+p.z)||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}
+ const seated=hasFigure({job:'philippa'} as Guest)?inTheFirstRow(course,list):undefined;if(seated){jobs.push(seated.her);list=seated.list}
  // The people of the story have no card: they come as themselves or not at all.
  const stars=jobs.filter(j=>isStar(j.job)&&hasFigure(j)),others=jobs.splice(0).filter(j=>!isStar(j.job));if(low||others.length&&!hasFigure(others[0]))list.push(...others);else jobs.push(...others)
  jobs.push(...stars)
@@ -288,7 +289,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   // Where no fixed shadow map covers the ground, lay the picture there.
   if(kind!=='seated'&&!fixed&&sun&&sun.y>.04&&strength>0)sc.add(shadows(some.filter(p=>p.shade>.7),sun,strength,kind))
  }
- const upright=[...list.filter(p=>p.sheet!=='seated'),...stars];if(upright.length&&!low)sc.add(footing(upright))
+ const upright=[...list,...stars].filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
  const soul=feel(course),close=figures(sc,list,live,low?0:near.most,wet,jobs)
  if(close)seen.stage=close.stage

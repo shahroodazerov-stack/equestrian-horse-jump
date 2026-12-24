@@ -71,6 +71,7 @@ export async function open(W:number,H:number,site:number,mode:string,low=false,s
  let distant:ReturnType<typeof lightVenue>['distant']|undefined
  if(photo){const lit=lightVenue(sc,c,photo,low,true);lit.sun.position.copy(sun.sun.clone().normalize().multiplyScalar(50));sc.fog=lit.fog;distant=lit.distant;lit.sun.castShadow=true;Object.assign(lit.sun.shadow.camera,{left:-1,right:1,top:1,bottom:-1,near:.5,far:98});lit.sun.target.position.set(0,0,0);sc.add(new T.Mesh(new T.SphereGeometry(800,48,24),skyDome(photo.plate,sun.sun,photo.rig)))}
  else{const key=new T.DirectionalLight(0xf5f6ff,1.1);key.position.copy(sun.sun);sc.add(key,new T.HemisphereLight(sun.fill,0xd4c7a6,1.3))}
+ present({tomek:'rest',hanneke:'rest',philippa:'rest'})
  const people=crowd(sc,roster.splice(0),c,low,night||sun.soft?undefined:sun.sun),picture=broadcast(r,!low,low,true)
  const cam=new T.PerspectiveCamera(42,W/H,.05,900),built=Math.round(performance.now()-t0)
  distant?.render(r,[])
@@ -89,7 +90,7 @@ export async function open(W:number,H:number,site:number,mode:string,low=false,s
   told.of=()=>({events,version:22,at:()=>from})
   nearFigures.on=!more.cards
   // How Tomek and Hanneke feel today, by number.
-  present(more.mood?{tomek:feels[more.mood[0]],hanneke:feels[more.mood[1]??more.mood[0]]}:undefined)
+  present(more.mood?{tomek:feels[more.mood[0]],hanneke:feels[more.mood[1]??more.mood[0]],philippa:feels[more.mood[2]??0]}:{tomek:'rest',hanneke:'rest',philippa:'rest'})
   if(more.landed)happened(Happens.Landing,more.landed[0])
   cam.position.set(eye[0],eye[1],eye[2]);cam.fov=eye[6];cam.updateProjectionMatrix();cam.lookAt(eye[3],eye[4],eye[5]);cam.updateMatrixWorld()
   const cut=last!==eye.join();last=eye.join()
@@ -100,6 +101,6 @@ export async function open(W:number,H:number,site:number,mode:string,low=false,s
   r.info.autoReset=false;r.info.reset();r.info.autoReset=true
   const list=sc.children.filter(o=>o instanceof T.Mesh&&(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)) as T.Mesh[]
   for(const o of list){const g=o.geometry as T.InstancedBufferGeometry;calls++;tris+=g.instanceCount*(g.index?.count??0)/3}
-  return {png:canvas.toDataURL('image/png').split(',')[1],built,ms:Math.round(performance.now()-t1),crowd:{calls,tris},near:sc.getObjectByName('Near public')?.userData.cost,costs:costs.map(v=>+v.toFixed(1)),prams:Array.from((sc.getObjectByName('Prams') as T.InstancedMesh|undefined)?.instanceMatrix.array??[]).filter((_,i)=>i%16>11&&i%16<15).map(v=>+v.toFixed(1)),meshes:list.map(o=>o.name+' '+(o.geometry as T.InstancedBufferGeometry).instanceCount)}
+  return {png:canvas.toDataURL('image/png').split(',')[1],built,ms:Math.round(performance.now()-t1),crowd:{calls,tris},near:sc.getObjectByName('Near public')?.userData.cost,costs:costs.map(v=>+v.toFixed(1)),stars:(sc.getObjectByName('Near public')?.userData.stars as {mesh:{boundingSphere:T.Sphere}}[]|undefined)?.map(b=>b.mesh.boundingSphere.center.toArray().map(v=>+v.toFixed(2))),prams:Array.from((sc.getObjectByName('Prams') as T.InstancedMesh|undefined)?.instanceMatrix.array??[]).filter((_,i)=>i%16>11&&i%16<15).map(v=>+v.toFixed(1)),meshes:list.map(o=>o.name+' '+(o.geometry as T.InstancedBufferGeometry).instanceCount)}
  }
 }

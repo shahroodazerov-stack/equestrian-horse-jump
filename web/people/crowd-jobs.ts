@@ -13,12 +13,12 @@ import {entryOf} from '../arena/entry'
 import type {Bearing,Nature} from './crowd-acting'
 import {sitsUp,type Mood} from './crowd-mood'
 import type {Guest} from './crowd-parties'
-import {stars} from './cast'
+import {feels,type Star} from './cast'
 import {atGate} from './cast-gate'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
-export type Job='groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|'tomek'|'hanneke'
+export type Job='groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|Star
 type Disc={x:number,z:number,r:number}
 // Ground where somebody may stay during a ride: off the way of the horses, off the
 // take-off and the landing of every fence, clear of what stands in the ring.
@@ -68,6 +68,16 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  for(let x=-36;x<=36;x+=3)for(let z=-46;z<=46;z+=3){const room=free(x,z,.9);if(room<4.6||taken(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
  if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  return out
+}
+// Philippa has a seat in the first row, as near to the gate as one can sit, and the seat
+// beside her stays empty. She takes the place of a guest; whoever sat next to them has not come.
+export function inTheFirstRow(c:Course|undefined,list:Guest[]):{her:Guest,list:Guest[]}|undefined{
+ if(!c||!feels('philippa')||c.mode!==0&&c.mode!==3)return
+ const x=entryOf(c),seats=list.filter(p=>p.sheet==='seated'&&!p.job&&p.y<3.4),away=(p:Guest)=>hypot(p.x-x,p.z-60),front=(p:Guest)=>!seats.some(q=>q!==p&&hypot(q.x-p.x,q.z-p.z)<2.2&&(q.x-p.x)*sin(p.yaw)+(q.z-p.z)*cos(p.yaw)>.45)
+ const own=seats.sort((a,b)=>away(a)-away(b)).slice(0,160).find(front);if(!own)return
+ const her:Guest={...own,job:'philippa',figure:'philippa',who:0,size:1,mirror:false,tilt:0,phase:.83,cloth:0xcfccc3,follow:1.1,near:undefined,behind:false,packed:own.packed*.6}
+ const beside=list.filter(q=>q!==own&&q.sheet==='seated'&&abs(q.y-own.y)<.2&&hypot(q.x-own.x,q.z-own.z)<.85).slice(0,1)
+ return {her,list:list.filter(q=>q!==own&&!beside.includes(q))}
 }
 // Whoever already works on the grass, set there by the venue: they get bones too.
 export function promoted(p:Person):Partial<Guest>|undefined{
