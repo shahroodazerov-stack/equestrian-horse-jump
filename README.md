@@ -40,11 +40,12 @@ Open http://localhost:3000. **Learn to ride** on the first page takes a few minu
 
 | Key | Controller | |
 | --- | --- | --- |
-| W | Right trigger | Canter, hold for more pace |
-| S | D-pad down | Slow down |
+| W | Left stick up | Canter, then weight forward |
+| S | Left stick down | Sit back |
 | A D | Left stick | Turn |
-| Space | A | Jump at the white mark |
-| Shift | Left trigger | Collect, to get balance back |
+| Space | A | Leg, in the beat of the canter |
+| Q E | Left trigger, right trigger | Left rein, right rein |
+| Shift | Both triggers | Both reins: take, and let go |
 | C | Y | Next camera |
 | Esc | Menu | Pause |
 

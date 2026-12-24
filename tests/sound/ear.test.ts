@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import {Impacts,type Hit} from '../../web/impacts'
 import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
-import {More,going,leap} from '../../web/sound/ear'
+import {between,going,leap} from '../../web/sound/ear'
 import {talk} from '../../web/sound/place'
 import {Happens as H,St,stateSize} from '../../content/ride-events'
 import {coursesAt,stops,visit} from '../../content/circuit'
@@ -36,7 +36,7 @@ assert.ok(groups(first(wild)).includes('brush')&&!groups(first(carried)).include
 // Leg, hand and flow of revision 25, given to the ear as numbers.
 const said=(before:Record<number,number>,after:Record<number,number>)=>{const fx=new Impacts(),s=state(before);fx.step(c,s);fx.hits.length=0;Object.assign(s,after);s[0]++;for(const [k,v] of Object.entries(after))s[+k]=v;fx.step(c,s);return {fx,s,hits:fx.hits.slice()}}
 {
- const good=said({7:.3},{[More.Leg]:.8,[More.Beat]:1}),bad=said({7:.3},{[More.Leg]:.8,[More.Beat]:.1}),leg=(x:typeof good)=>x.hits.filter(h=>h.how==='leg')
+ const good=said({7:.3},{[St.Leg]:.8,[St.Beat]:1}),bad=said({7:.3},{[St.Leg]:.8,[St.Beat]:.1}),leg=(x:typeof good)=>x.hits.filter(h=>h.how==='leg')
  assert.equal(leg(good).length,1);assert.equal(leg(bad).length,1)
  const [a,b]=[leg(good)[0],leg(bad)[0]].map(h=>layers(h,new Takes()))
  assert.ok(a[0].cut!<b[0].cut!&&a[0].rate<b[0].rate&&a.some(l=>l.group==='heave')&&b.some(l=>l.group==='creak'))
@@ -45,11 +45,11 @@ const said=(before:Record<number,number>,after:Record<number,number>)=>{const fx
  const with_=push(good.fx),after=push(good.fx),without=push(bad.fx);assert.ok(with_>after+.2&&without<after+.05)
 }
 {
- const left=said({[More.LeftRein]:.3,[More.RightRein]:.3},{[More.LeftRein]:.7}),both=said({},{[St.Hand]:.75}),none=said({},{[St.Hand]:.45}),rein=(x:typeof left)=>x.hits.filter(h=>h.how==='rein')
+ const left=said({[St.ReinL]:.3,[St.ReinR]:.3},{[St.ReinL]:.7}),both=said({},{[St.Hand]:.75}),none=said({},{[St.Hand]:.45}),rein=(x:typeof left)=>x.hits.filter(h=>h.how==='rein')
  assert.ok(rein(left).length===1&&rein(left)[0].pan<-.2);assert.ok(rein(both).length===1&&!rein(both)[0].pan);assert.equal(rein(none).length,0)
 }
-assert.deepEqual(said({[More.Flow]:.5},{[More.Flow]:.6}).hits.map(h=>h.how),['blow'])
-assert.deepEqual(said({[More.Flow]:.8},{[More.Flow]:.4}).hits.map(h=>h.how),['huff'])
+assert.deepEqual(said({[St.Flow]:.5},{[St.Flow]:.6}).hits.map(h=>h.how),['blow'])
+assert.deepEqual(said({[St.Flow]:.8},{[St.Flow]:.4}).hits.map(h=>h.how),['huff'])
 // A very good jump is the quiet one: one deep push and a soft landing.
 {
  const jump=(off:number,impulsion:number,balance:number)=>{
@@ -61,6 +61,16 @@ assert.deepEqual(said({[More.Flow]:.8},{[More.Flow]:.4}).hits.map(h=>h.how),['hu
  assert.ok(thuds(good.push).length===1&&thuds(bad.push).length===2&&good.push[0].cut!<bad.push[0].cut!)
  assert.ok(good.land[0].level<bad.land[0].level&&good.land[0].cut!<bad.land[0].cut!)
  assert.ok(leap({off:.03,impulsion:.9,balance:.85})!>.9&&leap({off:.6,impulsion:.9,balance:.85})!<.01&&leap()===undefined)
+}
+// Caught in the mouth he shakes his head at the next stride, and the bit rings. A rider
+// who was left behind comes down in the saddle. Whoever goes with him hears neither.
+{
+ const after=(fold:number,mouth:number)=>{const fx=new Impacts();fx.event({tick:900,type:H.Jumped,index:3,value:.5,limb:-1,plane:-1,u:0,v:0,jump:{fold,mouth}} as never,c,state());return fx.hits}
+ assert.deepEqual(after(.06,0),[]);assert.deepEqual(after(-.1,.1),[])
+ assert.deepEqual(after(-.9,.8).map(h=>h.how).sort(),['caught','huff','sit']);assert.deepEqual(after(.7,0).map(h=>h.how),['sit'])
+ const bad=after(-.9,.8),mild=after(-.5,.4),of=(l:Hit[],how:string)=>l.find(h=>h.how===how)!.level
+ assert.ok(of(bad,'caught')>of(mild,'caught')&&of(bad,'sit')>of(mild,'sit'));for(const h of bad)assert.ok(layers(h,new Takes()).length>0)
+ assert.deepEqual(between(),{mouth:0,seat:0})
 }
 // Whole rounds of today's riding. The saddle comes up once in every stride, a sixth
 // of a second before the hind foot, and grows towards the fence.

@@ -7,6 +7,8 @@ import * as T from 'three'
 import {hairMaterial} from '../hair'
 import {economy} from '../lite'
 import {clip,rand} from '../mesh'
+import {coat} from '../../content/coats'
+import type {Marks} from './marks'
 
 type Locks={count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number}
 const steps=[0,1,2,3,4,5,7,9,11,13,15,17,19,21],most=2600
@@ -45,4 +47,20 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart}:Loc
   eye.value.set(at.x,at.y,at.z,(1/camera.projectionMatrix.elements[5]/900)*(share>0?1/Math.sqrt(Math.max(.25,share)):1))
  }
  return {data,done(){curves.needsUpdate=true}}
+}
+// The tail of this one horse. On top of the dock, where he has rubbed himself on wood, broken
+// hairs stand off a finger long, and the sun has made the ends as pale as it does with him.
+export function ownTail(parent:T.Object3D,{rubbed,bleach}:Marks,look:string){
+ const o=parent.getObjectByName('Tail') as T.Mesh|undefined,fine=parent.getObjectByName('Tail strands') as T.Mesh|undefined,r=rand(3301),sun=new T.Color(coat(look).hair.tip),c=new T.Color()
+ const fade=(a:T.BufferAttribute,i:number,by:number)=>{const l=(a.getX(i)*.3+a.getY(i)*.6+a.getZ(i)*.1)/Math.max(.004,sun.r*.3+sun.g*.6+sun.b*.1);c.setRGB(a.getX(i),a.getY(i),a.getZ(i)).lerp(sun.clone().multiplyScalar(clip(.35+l,.35,1.1)),by);a.setXYZ(i,c.r,c.g,c.b)}
+ if(o&&bleach){
+  const a=o.geometry.attributes.color as T.BufferAttribute,u=o.geometry.attributes.uv1 as T.BufferAttribute
+  for(let i=0;i<a.count;i++){const f=clip((u.getY(i)-.45)/.5);if(f)fade(a,i,.42*bleach*f*f*(.4+.6*((i*.618)%1)))}
+ }
+ if(!fine)return
+ const shape=fine.geometry.attributes.shape as T.BufferAttribute,tip=fine.geometry.attributes.tipDye as T.BufferAttribute
+ for(let i=0;i<shape.count;i++){
+  if(bleach)fade(tip,i,.55*bleach*r()**1.5)
+  if(r()<.30*rubbed)shape.setXYZW(i,.035+.075*r()*r(),1.2+2.2*r(),shape.getZ(i),shape.getW(i))
+ }
 }

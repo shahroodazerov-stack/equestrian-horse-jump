@@ -2,6 +2,7 @@ import {say,tr} from '../../../content/text'
 import {Course,intro} from '../../../content/courses'
 import {linked,sectors,singles} from '../../../content/field'
 import {lessons} from '../../../content/lessons'
+import {homeRide,skills} from '../../../content/exercises'
 import {practice} from '../../competition'
 import {personal} from '../../field'
 import {btn,choice,el,panel,row,tabs,ui} from '../../ui'
@@ -18,7 +19,7 @@ export function training(){
  page('train')
  const n=nextLesson()
  panel(tr`Training`,'',`<div class="grid"><div><span class="tag">${tr`Riding lessons`}</span>${choice('first',tr`The first minute`,tr`Take up the reins, walk on, look around`)}${lessons.map((c,i)=>choice('lesson'+i,c.name,c.question,false,passed(c)?tr`Clear`:i===n?tr`Next`:'')).join('')}</div>
- <div><span class="tag">${tr`Practice`}</span>${choice('level',tr`Other riders`,tr`${strength()}, ${word(strength())}`)}${choice('field','Cross-country school',tr`35 fences in ten sectors`)}${[intro,...practice].map((c,i)=>i<2?'':choice('school'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
+ <div><span class="tag">${tr`Five tries with the trainer`}</span>${skills.map((k,i)=>{const c=homeRide(k,110);return choice('exercise'+i,c.name,c.question)}).join('')}</div><div><span class="tag">${tr`Practice`}</span>${choice('level',tr`Other riders`,tr`${strength()}, ${word(strength())}`)}${choice('field','Cross-country school',tr`35 fences in ten sectors`)}${[intro,...practice].map((c,i)=>i<2?'':choice('school'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
 }
 export function fieldSchool(){
  page('field','train')
@@ -48,6 +49,7 @@ on('region*',id=>{app.region=id;fieldSchool()})
 on('chain*',id=>pick(linked[id],'field',true))
 on('single*',id=>pick(singles[id],'field',true))
 on('ghost*',id=>{app.withGhost=!!id;brief()})
+on('exercise*',i=>pick(homeRide(skills[i],110),'train',true))
 on('school*',id=>pick([intro,...practice][id],'train',true))
 onScreen('train',{open:training})
 onScreen('field',{open:fieldSchool})

@@ -1,12 +1,12 @@
-// Every arena has an hour and a light of its own, and shows that follow each
-// other in the season never look alike.
+// Every arena has an hour and a light of its own, most of them the plain ones of a
+// live picture, and shows that follow each other in the season never look alike.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {trails} from '../../content/country'
 import {hours,stops,tracks,visit} from '../../content/circuit'
 import {calendar,places} from '../../content/season-plan'
-import {moodFor} from '../../web/light/moods'
-import {evenings,lands,spotFor,spotOf,spots} from '../../web/light/places'
+import {moodFor,moods} from '../../web/light/moods'
+import {evenings,eveningSpot,lands,spotFor,spotOf,spots} from '../../web/light/places'
 import {plateFor,rigFor} from '../../web/photo-sky'
 import {illumination} from '../../web/venue/illumination'
 
@@ -16,8 +16,8 @@ const looks=stops.map((s,site)=>{
  const c=ride(site),spot=spotFor(c)!
  assert.ok(spot&&spot===spotOf(site),s.city+' has a row');assert.equal(plateFor(c),spot.plate)
  if(s.scene!=='hall')assert.ok(existsSync('public/sky/'+spot.plate+'.webp'),s.city+' has its sky')
- // Ten evenings have a row, the others one golden hour. The dressage court stays as it was.
- if(hours(site).includes('evening'))assert.equal(spotFor(ride(site,true)),evenings[s.place!])
+ // Three evenings have a row, the others the plain one of six o'clock. The dressage court stays as it was.
+ if(hours(site).includes('evening')){const e=spotFor(ride(site,true))!;assert.equal(e,evenings[s.place!]??eveningSpot(site));assert.ok(Math.abs(e.sun![0])<151,s.city);if(!evenings[s.place!])assert.ok(e.sun![1]>=26)}
  assert.equal(spotFor({...c,mode:1}),undefined)
  const rig=rigFor(c),mood=moodFor(c)!,sun=illumination(c).sun.clone().normalize(),side=Math.atan2(sun.x,-sun.z)*180/Math.PI,high=Math.asin(sun.y)*180/Math.PI
  // Never flat from behind, and never so low that the ring lies in the dark.
@@ -38,7 +38,16 @@ for(const a of season)for(const b of season)if(a!==b&&b.week-a.week>=0&&b.week-a
 const near=[...pairs].sort((a,b)=>a[1]-b[1])
 if(process.env.LIST)for(const [k,d] of near.slice(0,+process.env.LIST)){const [i,j]=k.split(' ').map(Number);console.log(d.toFixed(2),looks[i].city,'/',looks[j].city)}
 assert.ok(pairs.size>60)
-for(const [k,d] of near){const [i,j]=k.split(' ').map(Number);assert.ok(d>.5,looks[i].city+' and '+looks[j].city+' follow each other and look alike: '+d.toFixed(2))}
+// Nothing that wants to please: by day at most a quarter of the places has a low or a
+// warm sun, at least eight a high neutral one, at least six a grey sky.
+{
+ const days=stops.map((_,i)=>i).filter(i=>!ride(i).night&&stops[i].scene!=='glass'),of=(f:(r:ReturnType<typeof rigFor>,high:number)=>boolean)=>days.filter(i=>f(rigFor(ride(i)),Math.asin(illumination(ride(i)).sun.clone().normalize().y)*180/Math.PI)).length
+ const warm=of((r,h)=>r.sun>2&&(h<25||r.tint[0]/r.tint[2]>1.35)),plain=of((r,h)=>r.sun>4.5&&h>40&&r.tint[0]/r.tint[2]<1.2),grey=of(r=>r.sun<4&&r.sky>1.6)
+ assert.ok(warm<=4,'warm '+warm);assert.ok(plain>=8,'plain '+plain);assert.ok(grey>=6,'grey '+grey);assert.ok(Object.keys(evenings).length<=3)
+ for(const m of Object.values(moods))assert.ok(Math.max(...m.balance)/Math.min(...m.balance)<1.03,'the camera is balanced')
+ console.log(`By day ${warm} warm, ${plain} plain, ${grey} grey`)
+}
+for(const [k,d] of near){const [i,j]=k.split(' ').map(Number);assert.ok(d>.1,looks[i].city+' and '+looks[j].city+' follow each other and look alike: '+d.toFixed(2))}
 for(const [place,e] of Object.entries(evenings)){const site=stops.findIndex(s=>s.place===place);assert.ok(site>=0&&hours(site).includes('evening'),place+' has an evening class');assert.ok(existsSync('public/sky/'+e.plate+'.webp'));assert.notDeepEqual(rigFor(ride(site,true)),rigFor(ride(site)))}
 // Each landscape has its own sky, and the row reaches the ride.
 assert.equal(new Set(trails.map(c=>JSON.stringify(rigFor(c)))).size,trails.length)

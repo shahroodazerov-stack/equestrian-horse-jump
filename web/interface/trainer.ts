@@ -9,8 +9,8 @@ import {counted,tr} from '../../content/text'
 import {instead,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
 // Causes that ask for the same thing next time.
-export type Matter='early'|'late'|'unasked'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'angle'|'deep'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
-const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',angle:'angle',deep:'deep',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
+export type Matter='early'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'angle'|'deep'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
+const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',angle:'angle',deep:'deep',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
 export type Facts={
  fence:string,fences:string,count:string,Count:string,Times:string,horse:string,why:string
  before?:string,after?:string,pace?:string,asked?:string,balance?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,strides?:string,spare?:string,touched?:string,height?:string,spread?:string,oxer?:string,far?:string,half?:string
@@ -35,6 +35,20 @@ add('stop','late','',f=>tr`At ${f.fence} the question came after the answer. ${f
 add('stop','unasked','',f=>tr`Nobody asked at ${f.fence}, so ${f.horse} stopped. Say it on the last stride, and mean it.`)
 add('stop','unasked','pace',f=>tr`You brought ${f.horse} to ${f.fence} at ${f.pace} metres a minute and then said nothing. Leg on, last stride. Again.`)
 add('many','unasked','',f=>tr`No leg at ${f.fences}. A horse does not read minds. Ask on the last stride, every time.`)
+// From version 25 on: the leg to the end, and the body over the fence.
+add('one','leg','',f=>tr`No leg in the last stride to ${f.fence}. Keep it on until he is up.`)
+add('near','leg','',f=>tr`${f.horse} did ${f.fence} without your leg. Keep it on in the last stride.`)
+add('many','leg','',f=>tr`Leg off one stride too soon at ${f.fences}. Keep it on until he is up.`)
+add('stop','leg','',f=>tr`You stopped riding in front of ${f.fence}, so ${f.horse} stopped too. Leg on to the end.`)
+add('one','behind','',f=>tr`${f.horse} left you behind at ${f.fence}. Fold as his shoulders come up.`)
+add('near','behind','',f=>tr`Left behind at ${f.fence}, and ${f.horse} carried it. Fold as he goes up.`)
+add('many','behind','',f=>tr`Left behind at ${f.fences}. Eyes on the next fence, and fold as he goes up.`)
+add('one','ahead','',f=>tr`On his neck before he left the ground at ${f.fence}. He could not lift his shoulders. Wait for him.`)
+add('near','ahead','',f=>tr`You went before ${f.horse} did at ${f.fence}. Wait for his shoulders.`)
+add('many','ahead','',f=>tr`Too soon on his neck at ${f.fences}. Sit one beat longer.`)
+add('one','mouth','',f=>tr`Your hand caught him in the mouth over ${f.fence}. Give both reins in the air.`)
+add('near','mouth','',f=>tr`He felt your hand over ${f.fence}. Give both reins in the air.`)
+add('many','mouth','',f=>tr`Hands closed in the air at ${f.fences}. Give both reins as he goes up.`)
 // The turn.
 add('one','turn','balance',f=>tr`${f.fence} was lost in the turn. ${f.balance} percent of the balance was left at the take-off. Sit up before you turn, not in it.`)
 add('one','turn','straight balance',f=>tr`You had ${f.straight} metres straight before ${f.fence}. That is too little for a canter at ${f.balance} percent. Ride deeper into the corner.`)
@@ -118,14 +132,14 @@ add('clear','','spare',f=>tr`Clear. The closest was ${f.fence}, with ${f.spare} 
 add('clear','','inside',f=>tr`Clear, and ${f.inside} seconds inside the time. You can wait at ${f.fence} and still be inside.`)
 add('clear','','pace asked',f=>tr`Nothing fell and nothing shook. ${f.pace} metres a minute where the course asks ${f.asked}. The same again, please.`)
 // The lessons, in their order. What it was, and what comes next.
-add('lesson','','pace',f=>tr`Walk, trot, canter and two jumps, at ${f.pace} metres a minute. More there is not. The rest is when. Next you steer.`)
-add('lesson','','count',f=>tr`${f.Count} fences, all in the middle. You looked before you turned. Now we watch the canter.`)
-add('lesson','','balance fence',f=>tr`${f.balance} percent balance at ${f.fence}, straight out of a turn. Remember how that feels. Now we count.`)
-add('lesson','','count',f=>tr`${f.Count} fences, each asked on the last stride. Now you make the stride longer and shorter.`)
-add('lesson','','',()=>tr`Six, seven, five. 24 metres stayed 24 metres. It was you who changed. Now with real fences.`)
-add('lesson','','',()=>tr`Five strides and four. You make them in the first stride after the landing, not in the last.`)
-add('lesson','','',()=>tr`Two doubles, in and out. The second fence is ridden in front of the first. Now a whole course.`)
-add('lesson','','count',f=>tr`${f.Count} jumps and nothing fell. You can go to a show. It will feel quicker there. It is not.`)
+add('lesson','','',()=>tr`Walk, trot, canter, leg and two jumps. Next you steer.`)
+add('lesson','','count',f=>tr`${f.Count} fences, all in the middle. Next the leg.`)
+add('lesson','','count',f=>tr`${f.Count} fences, with power out of every turn. Next your hands.`)
+add('lesson','','balance fence',f=>tr`${f.balance} percent balance at ${f.fence}. Next long and short strides.`)
+add('lesson','','',()=>tr`24 metres in six, seven and five strides. Next your weight over a fence.`)
+add('lesson','','',()=>tr`Six fences, and you went with him. Next two fences in a row.`)
+add('lesson','','',()=>tr`Two doubles, in and out. Next a whole course.`)
+add('lesson','','count',f=>tr`${f.Count} jumps and nothing fell. You can go to a show.`)
 // An early end.
 add('retired','','',f=>tr`You took ${f.horse} out after ${f.fence}. That is allowed. Walk, then come back to that one.`)
 // A lesson that did not get to its end. Nobody is eliminated in a lesson.

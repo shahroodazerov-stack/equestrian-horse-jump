@@ -1,6 +1,7 @@
 // The assists. Three ways to set them all, and each switch by itself. The page
 // opens from the settings, the briefing and the pause, and goes back there.
 import {announce,panel,ui} from '../ui'
+import {realAids} from '../ride/core'
 import {newest} from '../riding-core'
 import {on} from '../app/actions'
 import {settings} from '../app/apply'
@@ -16,15 +17,17 @@ type Name=keyof Aids
 const about=():Record<Name,{name:string,does:string,learn:string,values:string[]}>=>({
  line:{name:tr`Line`,does:tr`The horse keeps to the planned line. The reins stay yours whenever you use them.`,learn:tr`Off, you learn to see the turn before the fence.`,values:[tr`Off`,tr`On`]},
  eye:{name:tr`Eye`,does:tr`The horse makes his strides fit, so that you arrive at the right distance.`,learn:tr`Off, you learn to see the distance yourself, and to wait for it or ride for it.`,values:[tr`Off`,tr`Half`,tr`Full`]},
- takeOff:{name:tr`Take-off`,does:tr`The horse jumps by himself when the spot is right.`,learn:tr`Off, you learn when to ask for the jump.`,values:[tr`Off`,tr`On`]},
- balance:{name:tr`Balance`,does:tr`Someone else keeps the canter together in front of each fence.`,learn:tr`Off, you learn how much canter a fence needs.`,values:[tr`Off`,tr`On`]},
+ takeOff:version()<realAids?{name:tr`Take-off`,does:tr`The horse jumps by himself when the spot is right.`,learn:tr`Off, you learn when to ask for the jump.`,values:[tr`Off`,tr`On`]}:
+  {name:tr`Leg`,does:tr`Your rider keeps the leg on by himself, in the beat of the canter.`,learn:tr`Off, you learn to feel the beat. A leg between two strides only makes him dull.`,values:[tr`Off`,tr`On`]},
+ balance:version()<realAids?{name:tr`Balance`,does:tr`Someone else keeps the canter together in front of each fence.`,learn:tr`Off, you learn how much canter a fence needs.`,values:[tr`Off`,tr`On`]}:
+  {name:tr`Hands`,does:tr`Your rider takes and gives with both reins by himself. You ask for longer or shorter strides.`,learn:tr`Off, you learn to take him together, and to let go before he leans on you.`,values:[tr`Off`,tr`On`]},
  seat:{name:tr`Seat`,does:tr`Your rider goes with every jump, whatever the horse does.`,learn:tr`Off, you learn to stay with him over the fence.`,values:[tr`Off`,tr`On`]},
  marks:{name:tr`Distance marks`,does:tr`The number over the next fence, and a mark for each stride that is left before it.`,learn:tr`Off, you learn to count for yourself.`,values:[tr`Off`,tr`On the approach`,tr`All the way`]}
 })
 const presetName=():Record<Preset,string>=>({guided:tr`Guided`,club:tr`Club`,expert:tr`Expert`})
 const presetNote=():Record<Preset,string>=>({
  guided:tr`He follows the line and jumps by himself. You set the pace.`,
- club:tr`You steer and ask for each jump. The marks show how far it is.`,
+ club:version()<realAids?tr`You steer and ask for each jump. The marks show how far it is.`:tr`You steer, and leg and both reins are yours. The marks show how far it is.`,
  expert:tr`You see what a rider sees, and nothing else.`
 })
 let from='settings'

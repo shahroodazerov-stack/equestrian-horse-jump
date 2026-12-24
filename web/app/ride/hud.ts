@@ -37,10 +37,10 @@ const replaySize=new ResizeObserver(([entry])=>{
   app.lastView=0
  }
 })
-const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect',tr`Collect`],['jump',tr`Jump`]]
+const touch=()=>app.run.version<realAids||app.run.judge?[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect',tr`Collect`],['jump',app.run.judge?tr`Prepare`:tr`Jump`]]:[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect',tr`Reins`],['jump',tr`Leg`]]
 export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
- const buttons=challenge(app.course)?[...touch.slice(0,4),['long',tr`Lengthen`],...touch.slice(4)]:touch,button=([id,name]:string[])=>`<button data-held="${id}">${(id==='jump'&&app.run.judge?tr`Prepare`:name)}</button>`
+ const buttons=app.run.version<realAids&&challenge(app.course)?[...touch().slice(0,4),['long',tr`Lengthen`],...touch().slice(4)]:touch(),button=([id,name]:string[])=>`<button data-held="${id}">${name}</button>`
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
  <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
  <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
@@ -92,7 +92,8 @@ export function updateHud(){
   ...(limit?{left:clip(1-courseTime/limit)}:{}),hurry:!!limit&&limit-courseTime<10,late:late>0,line:above(limit,late)})
  nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()
- condition(live&&shows('horse',app.cfg))
+ // From 25 on a rider without help has only the horse to go by.
+ condition(live&&shows('horse',app.cfg)&&(app.run.version<realAids||marks))
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
  filling=1
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
@@ -175,10 +176,12 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   const before=app.disk.rides.filter(r=>r.version>=realAids&&r.steps.length>200).length
   quiet=new Quiet(before>2?{leg:3,hand:3}:quiet.known)
  }
+ // In a lesson that is hers to say.
+ if(app.lessonAt>=0)return
  const ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),unpackAssists(helpNow(run)))
  switch(ask){
-  case 'back':return ['down',tr`Hold to step back`]
-  case 'canter':return ['up',tr`Canter`]
+  case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
+  case 'canter':return [input.device==='pad'?'jump':'up',tr`Canter`]
   case 'gallop':return ['',hint('up')+hint('jump')+tr`Gallop`]
   case 'leg':return ['jump',tr`Leg, as he comes off the ground`]
   case 'hands':return ['collect',tr`Take, and give`]

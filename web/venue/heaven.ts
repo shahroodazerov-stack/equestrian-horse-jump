@@ -13,7 +13,8 @@ export function heaven(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnT
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
  const surveyed=!!photo&&horizon(sky,c,photo.plate,photo.rig,light.sun,performanceMode)
- sc.userData.dusk=c.circuit?.hour==='evening'||!!spotFor(c)?.lamps
+ // At six in summer nobody has switched the lamps on yet.
+ sc.userData.dusk=!!spotFor(c)?.lamps
  atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed&&!c.land)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.

@@ -266,6 +266,8 @@ details p{margin-bottom:.6em}
 #about{align-self:start;position:sticky;top:0;padding-top:.4rem}
 #about h3{margin-bottom:.4em}
 .padmap{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 2rem;margin-top:1.1rem;color:var(--soft)}
+.padmap h3{grid-column:1/-1;margin:.5rem 0 0}
+.opt>span>small{display:block;color:var(--soft);line-height:1.2}
 /* Grand Prix and cross-country: the place fills the picture, the season's
    programme lies under it. */
 .arrive{--flap:min(33rem,52vw)}

@@ -55,7 +55,9 @@ export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,change
  const side=(p:number,l:number)=>l*.011*cos(p-WIDE*.72)+.0045*sin(2*p-1.1)
  // Walk: each hip in turn as the horse's own drops. Trot: hardly.
  const stepping=active*walk*loaded,posting=active*trot*loaded
- const own=h.hips*(1-light),roll=own*a*hop*hip(phase,L)+h.hips*b*(stepping*.047*sin(phase-.35)+posting*.012*sin(phase-.2)),turn=-(own*b*hop*swing(phase,L)+h.hips*a*(stepping*.050*cos(phase+.45)+posting*.014*cos(phase+.3)))
+ // The horse's back swings under the saddle and rolls the pelvis already (web/pair.ts, way.back),
+ // so in the canter two fifths of what he did on a stiff back are left for him.
+ const own=h.hips*(1-light),roll=.4*own*a*hop*hip(phase,L)+h.hips*b*(stepping*.047*sin(phase-.35)+posting*.012*sin(phase-.2)),turn=-(own*b*hop*swing(phase,L)+h.hips*a*(stepping*.050*cos(phase+.45)+posting*.014*cos(phase+.3)))
  // The shoulders answer later and the other way. What the loin doesn't take arrives there.
  const after=phase-.95,stiff=1-h.loin
  const chestRoll=hop*(1-.75*light)*a*(-.60*h.loin*hip(after,late)+.75*stiff*hip(phase-.3,L))-.018*h.loin*stepping*sin(phase-1.0)

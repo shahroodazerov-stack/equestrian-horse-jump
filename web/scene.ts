@@ -160,8 +160,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   fov=angle_
   const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
-  // From the saddle the near plane passes in front of the rider's own face,
-  // his chin strap and his jacket, so the hands, the reins and his shadow stay.
+  // From the saddle the rider's own head and trunk are left out (web/saddle-view.ts),
+  // so the hands, the reins and his shadow stay.
   // Who has fallen off is seen from outside, with a head, once the lens is clear of it.
   const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
   if(masked!==saddle)headless(actor.rider,masked=saddle)

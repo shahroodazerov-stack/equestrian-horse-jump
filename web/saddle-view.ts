@@ -13,8 +13,10 @@ export function saddleView(eye:Vector3,h:number,turn:number,gaze:number,comfort:
  const look=1.08*Math.tanh(.65*turn+1.09*gaze)
  return {forward,side,up:2.29+.85*h+rise,look}
 }
-// The lens sits where the face is. Leave the head out of that one picture;
-// its shadow comes from a material of its own and stays.
+// The lens sits where the face is, so the head and the trunk are left out of that one
+// picture: helmet, chin strap, collar and the jacket down to the elbows (web/people/suit.ts).
+// The sleeves, the hands and the reins stay. Shadows and reflections come from other
+// materials and stay too.
 export function headless(rider:Object3D,on:boolean){
  rider.userData.headless=on
  rider.traverse(o=>{

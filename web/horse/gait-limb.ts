@@ -24,7 +24,11 @@ export const rollOver=(fore:boolean,x:number,high:number,flex:number)=>
 // The second forefoot of a landing comes down 25 cm farther on than the first, and from version
 // 23 on the core brings it there within two ticks of the touch. In the picture it has set out for
 // that place in the last tenth of a second of the flight. time is nought at the touch.
-export const receiving=(time:number,x:number)=>time<-.11||time>.05?0:.11*smooth((time+.11)/.11)*(1-smooth((x-.85)/.21))
+// Once it stands it stays: what is left of the reach would push it over the ground. The core
+// of version 25 puts the foot down without that reach, so there he draws it back again before
+// it lands, as a horse does.
+export const receiving=(time:number,x:number,stands:boolean,revision:number)=>stands||time<-.17||time>.05?0:
+ revision<25?.11*smooth((time+.11)/.11)*(1-smooth((x-.85)/.21)):.08*smooth((time+.17)/.09)*(1-smooth((time+.075)/.08))
 // The core swings a forefoot up to 15 cm farther than where it will stand and draws it back. No
 // leg is that long. This is what the picture takes off again while the foot is clear of the ground.
 export const overshoot=(x:number,high:number)=>x<=1.31?0:.88*(x-1.31)*smooth((x-1.31)/.05)*smooth(high/.035)
