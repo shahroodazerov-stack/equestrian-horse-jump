@@ -32,7 +32,7 @@ import {rival} from './career/rival'
 import {news,type When} from './career/sudden'
 import type {Drill} from '../content/home-rides'
 import {counted as reached,type Session,type Trained} from './career/training'
-import {goalLines,oddBox,rivalLine,sessionBox,sessionEnd} from './career/pages/goals'
+import {goalLines,goalNotes,oddBox,rivalLine,sessionBox,sessionEnd} from './career/pages/goals'
 import {greatDay} from './career/pages/greatday'
 import {greatOf} from './career/day'
 import {told as wished} from './career/wishes'
@@ -315,7 +315,7 @@ export function careerPages(h:Host){
   // A class that is entered has no page in front of it: the way back is the main menu.
   back=whole?'c-short':'home';h.prime(course,t.horse.look%3);h.page('brief',back);redraw=starting;memory()
   // Before the very first round there is the course, one line and the button.
-  const green=!y.log.length&&!stage,quiet=greatDay(c,memory(),stage||onFoot===course.id?'gate':'walk',k,t.horse.id),voice=green?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}}),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
+  const green=!y.log.length&&!stage,quiet=greatDay(c,memory(),stage||onFoot===course.id?'gate':'walk',k,t.horse.id),voice=green?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
   const rank=new Map(K.ranks(c).filter(q=>q.points).map(q=>[q.id,q.place])),first=!stage,list=K.order(y,k,l,stage),mine=list.findIndex(q=>!q.id),lead=K.chase(y,k,l,stage)
   const ranked=!quiet.less('rank')
   // What each rider brings into a later round, and the place in the class of those who have gone.
@@ -414,7 +414,7 @@ export function careerPages(h:Host){
   // Riders and teams beside each other need the whole width.
   return {wide:!!side,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize&&!quiet.less('prize')?stat(tr`Prize money`,money(q.prize)):'')+(q.points&&!quiet.less('points')?stat(tr`Ranking points`,String(q.points)):''),
    voice,
-   body:`<div class="classend">${q.again?'':aims('after',['round','weekend'])}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${sheet(q.cls,q.rows,q.stage,q.again,false)}</section><section>${side}</section></div>`:sheet(q.cls,q.rows,q.stage,q.again,false)}</div>`,
+   body:`<div class="classend">${q.again?'':goalNotes(horizons(life(),memory(),'after'))}${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${sheet(q.cls,q.rows,q.stage,q.again,false)}</section><section>${side}</section></div>`:sheet(q.cls,q.rows,q.stage,q.again,false)}</div>`,
    actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4?primary('c-prize',tr`To the prize-giving`)+btn('c-back',onto(),'secondary'):primary('c-back',onto())+(last?btn('c-sheet'+(v.next-1),tr`Full result`,'secondary')+btn('c-here',tr`The show`,'link'):'')}
  }
  // The first three of a class stand in the ring once more.
