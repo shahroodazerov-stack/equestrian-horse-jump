@@ -53,7 +53,7 @@ function hub(){
  const wild=landOf(trails[Math.max(0,app.wild)])!
  const picture=(act:string,src:string,name:string,note:string)=>`<button class="framed" data-act="${act}"><img alt="" src="./venues/${src}.webp"><b>${name}</b><small>${note}</small></button>`
  const extra=both()?line(now()):riding()||!resumable()?'':line({act:'career',name:tr`Start a career`,fact:tr`Your own horse and your first season`})
- panel(tr`Everything else`,'',`<div class="wall">${picture('circuit',String(app.site),tr`Grand Prix`,tr`${counted(stops.length,'venue')}, four classes at each`)}${picture('comp','night',tr`Championships`,tr`Jumping, dressage, eventing`)}${picture('trails','land-'+wild.id,tr`Cross-country`,tr`${counted(trails.length,'landscape')}, solid fences`)}</div>
+ panel(tr`Everything else`,'',`<div class="wall">${picture('circuit',String(app.site),tr`Grand Prix`,tr`${counted(stops.length,'venue')}, four classes at each`)}${picture('comp','champions',tr`Championships`,tr`Jumping, dressage, eventing`)}${picture('trails','land-'+wild.id,tr`Cross-country`,tr`${counted(trails.length,'landscape')}, solid fences`)}</div>
  <div class="athome">${line(todayLine(true))}${line({act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`})}${line({act:'train',name:tr`Training`,fact:tr`Lessons, single fences`})}${line({act:'archive',name:tr`Replays`,fact:tr`Your last eight rounds`})}${extra}</div>`,
  btn('settings',tr`Settings`)+(window.desktop?btn('quit',tr`Quit`):''),false,tr`Back`,'','hub')
  ui.querySelector('[data-act=circuit]')!.setAttribute('data-first','')
