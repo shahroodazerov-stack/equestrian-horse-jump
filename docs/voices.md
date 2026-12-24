@@ -36,7 +36,7 @@ The same six lines, measured after the commentary box:
 | Cast 2 | 60 of 60 | 153 and 195 Hz | 20 and 10 semitones | 3.7 and 3.5 | 4.43 and 4.38 |
 | Cast 3 | 60 of 60 | 126 and 170 Hz | 19 and 9 semitones | 3.4 and 3.4 | 4.24 and 4.43 |
 
-Loudness −20 LUFS for a line, −19.2 for the finish and −18.5 for the rail. The highest true peak is −1.5 dB. Every line has 50 to 100 ms of quiet before it and 130 to 220 ms after it. The whole round with cast 1: 157 of 157 words in the dry lines, 154 of 157 with the ring under them.
+Loudness −20 LUFS for a line, −19.2 for the finish and −18.5 for the rail. The highest true peak is −1.5 dB. Every line has 50 to 100 ms of quiet before it and 130 to 220 ms after it. The whole round with cast 1: 157 of 157 words in the dry lines, 154 of 157 with the ring under them. The one line lost there is "Off the cups." at the last fence.
 
 The predicted opinion is UTMOS, a program that guesses how natural listeners would find a voice, from 1 to 5. Differences below 0.1 mean nothing, and it says nothing about charm. The words are what a recogniser (Whisper small.en) wrote down.
 
@@ -71,7 +71,7 @@ npx --no-install tsx tools/voice/corpus.ts /tmp/voice-out/corpus.jsonl 0,1 1,2,3
 /tmp/voice-venv/bin/python tools/voice/build.py /tmp/voice-out/corpus.jsonl /tmp/voice-out/lines --cast 1 --opus 40 --check
 ```
 
-It can be stopped and started again: what is spoken stays. A line takes about 4 to 5 seconds on two busy cores with the check, so the 2534 sentences of six classes need about three hours. **What is missing for the whole set** is a list that fills every number and pronoun by the rules of the lines. `corpus.ts` only collects what is said in some whole classes, 1232 of the 1893 lines.
+It can be stopped and started again: what is spoken stays. A line took 3 to 7 seconds on two busy cores with the check, so the 2534 sentences of six classes need two to five hours. **What is missing for the whole set** is a list that fills every number and pronoun by the rules of the lines. `corpus.ts` only collects what is said in some whole classes, 1232 of the 1893 lines.
 
 `round.ts` picks a round and writes its ride and its words, `tools/sound/round.mjs` makes its sound, `mix.py` lays the voices over it, `sheet.py` puts casts one after the other, `count.ts` counts the lines.
 
