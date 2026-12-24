@@ -19,7 +19,8 @@ export type Pair={wasm:WebAssembly.Module,horse:number,version:number,mount?:Run
 // What belongs to a full house. Whoever sits there is a card, and these come with them.
 const public_=new Set(['Hand flags','Painted signs','Public shadows','Public footing','Prams','Small lights'])
 // Close to the lens the cards become figures, those in the seats and those with a job in
-// one mesh. Before the gate they are wanted, before a stand they are not.
+// one mesh. The builders in the ring and those at the gate are wanted, a stand close behind
+// the fence is not.
 const near_=new Set(['Near public','Near public in motion'])
 // The camera of the replay does the same, see web/show/replay/film.ts. That file brings
 // the pages of the game with it, and here there are none.
@@ -90,7 +91,7 @@ export class Stage{
  draw(dt:number,o:{calm:boolean,depth:number,aspect:number}){
   const {view}=this,p=this.part,i=this.parts.indexOf(p),s=p.walk.sample(Math.min(1,this.carry)),{run}=p.walk
   if(i!==this.on){
-   this.on=i;view.reset();const gate=p.kind==='ring'||p.kind==='head'&&p.walk===this.parts.find(q=>q.kind==='ring')?.walk
+   this.on=i;view.reset();const gate=p.kind!=='head'||p.walk===this.parts.find(q=>q.kind==='ring')?.walk
    for(const o of this.close)o.layers.mask=gate?1:0
   }
   const horse:At=[s[1],s[33],-s[2]],e=p.lens(o.calm?.5:Math.min(1,(this.at-p.from)/(p.to-p.from)),horse,o.aspect),away=Math.hypot(e.to[0]-e.at[0],e.to[1]-e.at[1],e.to[2]-e.at[2])
