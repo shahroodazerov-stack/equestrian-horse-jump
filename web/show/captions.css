@@ -2,17 +2,17 @@
    name in the letter of all names, the words in the letter of all sentences. The
    expert's name is in gold. It stands clear of the line above the strap, and ends
    well before the middle, where the fence and the calls to the rider stand. */
-#spoken{position:absolute;left:var(--pad);bottom:calc(max(4vh,16px) + 6em);width:max-content;max-width:min(29em,50vw - var(--pad) - 8.5em);display:grid;justify-items:start;color:#fbf6ea;background:#0b0d0cb8;padding:.62em .95em .68em}
-#spoken b{font:540 1.02em/1.2 var(--serif);letter-spacing:-.005em;color:#d9d1c1}
-#spoken[data-voice=expert] b{color:var(--gold)}
-#spoken p{max-width:none;font-size:max(1.22em,15px);font-weight:520;font-stretch:92%;line-height:1.28;margin-top:.1em;text-wrap:balance}
+#spoken{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 9.8em);width:max-content;max-width:min(29em,50vw - var(--pad) - 8.5em);display:grid;justify-items:start;color:#fff;background:var(--plate);padding:.62em .95em .68em}
+#spoken b{font-size:1.05em;font-weight:700;font-stretch:82%;line-height:1.2;color:var(--soft)}
+#spoken[data-voice=expert] b{color:var(--white)}
+#spoken p{max-width:none;font-size:max(1.22em,15px);font-weight:520;font-stretch:92%;line-height:1.28;margin-top:.1em}
 body.hc #spoken{background:#000}
 /* The plate comes with its words. Without them it would stand there black and empty
    for as long as a slow machine takes for one picture. */
 #spoken.in{animation:spoken .3s both cubic-bezier(.2,.7,.2,1)}
 @keyframes spoken{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 /* The caption for sounds has this place. It moves above the voices. */
-.hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 6.3em + var(--spoken,0px))}
+.hud:has(>#spoken:not([hidden])) #caption{bottom:calc(var(--foot) + 10.1em + var(--spoken,0px))}
 .hud-off #spoken{display:none}
 /* In a replay the strap is at the top and the bar for the time at the bottom. */
 .ride-ui~.hud #spoken{left:var(--edge);bottom:calc(var(--bar,30vh) + .6em)}

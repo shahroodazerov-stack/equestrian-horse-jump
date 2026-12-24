@@ -4,10 +4,10 @@
 #tries i{display:flex;gap:.42em}
 #tries u{width:.55em;height:1.35em;background:#ffffff2e}
 #tries u.on{background:var(--white)}
-#tries u.off{background:none;box-shadow:inset 0 0 0 .13em #ffffff70}
+#tries u.off{background:none;border:.13em solid #ffffff70}
 #tries u.now{background:#ffffff70}
 #try{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(80vw,40em);padding:.6em 1.2em;background:var(--plate);border-left:.26em solid var(--white);font-size:1.3em;text-align:center}
-#try.wrong{border-color:var(--flag,#d0312a)}
+#try.wrong{border-color:var(--red)}
 #try b{font-weight:600}
 @media (max-width:760px){#try{width:92vw;max-width:none;top:6vh;font-size:1.05em}#tries{font-size:.95em;bottom:calc(2.4vh + 68px)}}
 @media (pointer:coarse){#tries{bottom:auto;top:max(3vh,12px);left:max(3vw,12px)}#try{top:15vh}}

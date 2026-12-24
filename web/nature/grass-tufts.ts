@@ -19,6 +19,10 @@ import {wildSheets} from '../flora'
 import {riverOf} from '../../content/country'
 import type {Impression} from '../footing'
 import {step,type Relief} from '../wild-relief'
+import {living,tussockShader} from './tussock'
+import {floorOf} from './trunks'
+import {builtMaps} from './built-map'
+import {finds,heap,thingPaint,thingVertex} from './small-things'
 import type {Lawn} from '../lawn'
 
 // What grows in a landscape, in metres. `line` is the bitten turf of the rides,
@@ -26,13 +30,13 @@ import type {Lawn} from '../lawn'
 // `share` how much of the open ground they take. `stalks` with seed heads,
 // `dead` blades, `herbs` low in the grass and `fall`, the leaves of the trees,
 // run from 0 to 1. With `petals` the fall is blossom, a handful on each place instead of one leaf. `clump` is how far the tufts draw together, `wide` a blade.
-type Growth={line:number,side:number,rough:number,share:number,clump:number,wide:number,stalks:number,dead:number,herbs:number,fall:number,straw:readonly[number,number,number],head:readonly[number,number,number],hue:readonly[number,number,number],own?:boolean,petals?:boolean}
+type Growth={line:number,side:number,rough:number,share:number,clump:number,wide:number,stalks:number,dead:number,herbs:number,fall:number,straw:readonly[number,number,number],head:readonly[number,number,number],hue:readonly[number,number,number],own?:boolean,petals?:boolean,finds?:string}
 const autumn:Growth={line:.074,side:.155,rough:.34,share:.60,clump:.62,wide:.0062,stalks:.85,dead:.24,herbs:.55,fall:1,straw:[.40,.29,.135],head:[.36,.26,.14],hue:[1,1,1]}
 export const growths:Record<string,Growth>={
  autumn,
  bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.09,stalks:.55,herbs:.9,fall:0,wide:.0066,head:[.33,.27,.17]},
  lavender:{...autumn,line:.066,side:.18,rough:.42,share:.72,clump:.45,dead:.62,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.50,.37,.17],head:[.50,.38,.19]},
- heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.46,stalks:.95,herbs:.2,fall:0,wide:.0044,straw:[.37,.27,.13],head:[.31,.20,.13]},
+ heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.40,stalks:.95,herbs:.2,fall:0,wide:.0054,straw:[.37,.27,.13],head:[.31,.20,.13]},
  alps:{...autumn,line:.078,side:.21,rough:.40,share:.62,clump:.35,dead:.08,stalks:.6,herbs:.8,fall:0,wide:.0062,head:[.33,.27,.18]},
  blossom:{...autumn,line:.070,side:.14,rough:.26,share:.45,clump:.40,dead:.10,stalks:.45,herbs:.8,fall:1,petals:true},
  jungle:{...autumn,line:.070,side:.16,rough:.40,share:.42,clump:.62,dead:.12,stalks:.20,herbs:.8,fall:0,wide:.0095,head:[.26,.22,.12]},
@@ -47,19 +51,21 @@ export const mown={low:.068,more:.024,bunch:[.62,1.18] as const,long:1.30},shore
 export const drifts=[[0,1],[7,.70],[15,.38]] as const,litter=[.06,.62] as const
 // One ring. `reach` is where the last tuft has gone, `full` how far it is
 // complete, `tufts` on a square metre, `rows` the cuts across each blade.
-export type Ring={name:string,kind:'blade'|'stalk'|'leaf',reach:number,full:number,cell:number,tufts:number,blades:number,rows:readonly (readonly number[])[],least:number,wide:number}
+for(const land in growths)if(land in finds)growths[land]={...growths[land],finds:land}
+export type Ring={name:string,kind:'blade'|'stalk'|'leaf'|'thing',reach:number,full:number,cell:number,tufts:number,blades:number,rows:readonly (readonly number[])[],least:number,wide:number}
 export const rings=(low:boolean,g:Growth):Ring[]=>{
- const three=[0,.38,.74,1],two=[0,.52,1],one=[0,1],l:Ring[]=low?[
+ const two=[0,.52,1],one=[0,1],l:Ring[]=low?[
   {name:'Standing blades',kind:'blade',reach:8,full:4.2,cell:1.6,tufts:62,blades:7,rows:[two,two,one],least:1.15,wide:1.6},
   {name:'Distant blades',kind:'blade',reach:30,full:7,cell:5,tufts:8.5,blades:6,rows:[two,one],least:1.2,wide:1.8},
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:1,blades:4,rows:[one],least:1.3,wide:2.4}]:[
-  {name:'Standing blades',kind:'blade',reach:7.8,full:3.6,cell:1.3,tufts:138,blades:12,rows:[two,three,one,two],least:.84,wide:1.26},
-  {name:'Distant blades',kind:'blade',reach:40,full:9,cell:3.5,tufts:22,blades:7,rows:[two,one,one,one],least:1.0,wide:1.6},
-  {name:'Far tufts',kind:'blade',reach:180,full:36,cell:12,tufts:2.0,blades:5,rows:[one],least:1.1,wide:2.35}]
+  {name:'Standing blades',kind:'blade',reach:11.5,full:5.2,cell:1.3,tufts:159,blades:12,rows:[two,one,one,one],least:.84,wide:1.52},
+  {name:'Distant blades',kind:'blade',reach:40,full:10,cell:3.5,tufts:16,blades:7,rows:[two,one,one,one],least:1.0,wide:1.7},
+  {name:'Far tufts',kind:'blade',reach:170,full:36,cell:12,tufts:1.2,blades:5,rows:[one],least:1.1,wide:2.5}]
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [[1,1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
- if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:40,full:low?5:9.5,cell:4,tufts:low?1.4:3.5,blades:low?3:5,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
- if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:11.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:22,blades:4,rows:[],least:0,wide:1})
+ if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:34,full:low?5:9.5,cell:4,tufts:low?1.4:2.2,blades:low?3:4,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
+ if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:11.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:g.petals?20:11.5,blades:4,rows:[],least:0,wide:1})
+ if(g.finds)l.push({name:'Small things',kind:'thing',reach:low?9:15,full:low?4:7,cell:2,tufts:low?1.5:3.2,blades:1,rows:[],least:0,wide:1})
  return l
 }
 // The roots of one ring: a pattern of eight by eight cells that repeats over the
@@ -73,7 +79,7 @@ export function pattern(ring:Ring,seed:number){
  return cells.map(c=>Float32Array.from(c))
 }
 // Lists the roots of one ring that this lens sees. Returns their number.
-const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'?6:ring.full>20?40:18)
+const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>150?26:18)
 export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array){
  const size=ring.cell,R=ring.reach,most=data.length/4;frustum.setFromProjectionMatrix(lens);list.length=0
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
@@ -99,6 +105,7 @@ export function sunk(r:Relief,X:number,Z:number,size:number,y=r.height(X,-Z)){
 const leaf_=(ring:Ring)=>ring.kind==='leaf',see=new T.Matrix4(),smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 const v3=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(4)).join(',')})`
 export function shape(ring:Ring){
+ if(ring.kind==='thing')return heap()
  const at:number[]=[],index:number[]=[]
  for(let b=0;b<ring.blades;b++){
   let n=at.length/3
@@ -109,32 +116,45 @@ export function shape(ring:Ring){
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(at,3));geo.setIndex(index);return geo
 }
 // Where grass grows and how tall. Used once per vertex.
-const place=(r:Relief,g:Growth,apron:string,tilled=false)=>{const {b}=r,above=b.blade.above;return `${apron}
+const place=(r:Relief,g:Growth,apron:string,tilled=false)=>{const {b}=r,above=b.blade.above;return `${apron}${floorOf(r).shader}
  vec4 four(vec2 p){return fract(sin(vec4(dot(p,vec2(12.9898,78.233)),dot(p,vec2(39.346,11.135)),dot(p,vec2(73.156,52.235)),dot(p,vec2(27.168,91.417))))*vec4(4375.85,2215.47,3571.13,5113.71));}
- vec2 land_(vec2 p){return textureLod(relief_,((p-box_.xy)/box_.zw*(cells_-1.)+.5)/cells_,0.).rg;}
- float tall_,rough_,there_,worn_,ground_,mown_;vec4 bunch;vec2 slope_,nap_;vec3 tone_;vec4 chart4;
+ // Banks and drops have a finer map of their own (built-map.ts). hand_ is 1 on it.
+ float hand_=0.;vec2 land_(vec2 p){vec2 l=textureLod(relief_,((p-box_.xy)/box_.zw*(cells_-1.)+.5)/cells_,0.).rg,u=(p-builtBox.xy)*builtBox.zw;if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){l.r=textureLod(built_,u,0.).r;hand_=1.;}return l;}
+ float tall_,rough_,there_,worn_,ground_,mown_;vec4 bunch;vec2 slope_,nap_,warp_,line_;float share_,coarse_,trod_;vec3 tone_;vec4 chart4;
+${tussockShader(r.c.land)}
  void grow(vec2 q){
-  chart4=textureLod(chart_,(q-box_.xy)/box_.zw,0.);vec2 hl=land_(q);ground_=hl.r;slope_=(vec2(land_(q+vec2(1.3,0.)).r,land_(q+vec2(0.,1.3)).r)-ground_)/1.3;
+  chart4=textureLod(chart_,(q-box_.xy)/box_.zw,0.);vec2 hl=land_(q);ground_=hl.r;float face_=0.,steep_=0.;
+  if(hand_>.5){vec2 a=vec2(land_(q+vec2(.30,0.)).r,land_(q+vec2(0.,.30)).r),e=vec2(land_(q-vec2(.30,0.)).r,land_(q-vec2(0.,.30)).r);slope_=(a-e)/.60;face_=smoothstep(1.15,1.45,length(slope_));}
+  else slope_=(vec2(land_(q+vec2(1.3,0.)).r,land_(q+vec2(0.,1.3)).r)-ground_)/1.3;
   float route=chart4.r*16.,wood=chart4.g,tilt=1.-inversesqrt(1.+dot(slope_,slope_));
   float n1=noise(q*.93)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2,big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mid=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45,slow=noise(q*.036+61.)*.6+noise(q*.13+17.)*.4;
   // Around a fence it is mown short, in lanes that lean to and fro.
-  vec4 kept=apron(q,n1,mid);float mown=kept.x;mown_=mown;wood*=1.-mown;nap_=vec2(0.);
+  vec4 kept=apron(q,n1,mid);float mown=kept.x;wood*=1.-mown;
+  // No mower drives along the side of a bank: long grass hangs there, and none grows on a wall of logs.
+  steep_=hand_*smoothstep(.06,.19,tilt+.13*(noise(q*.83+3.)-.5)+.07*(n1-.5));mown*=1.-steep_;kept.w*=1.-steep_;mown_=mown;nap_=vec2(0.);
   if(mown>.01){int k=int(texelFetch(apronMap,ivec2(floor((q-box_.xy)/4.)),0).r*255.+.5);nap_=texelFetch(apronList,ivec2(2*k,0),0).zw*kept.y*mown;}
   // Everywhere the plants draw together in small bunches. Each bunch has its own height and
   // its own right to stand: some hold out in the track, elsewhere the wear bites into the turf.
-  {vec2 z=q/.29+vec2(.35*n1,.35*mid);ivec2 c=ivec2(floor(z));bunch=vec4(windHash(c+ivec2(17,401)),windHash(c+ivec2(733,91)),windHash(c+ivec2(211,877)),0.);bunch.w=length((fract(z)-.5-.5*(bunch.xy-.5))*vec2(1.,1.15));}
+  warp_=bent(q);bunch=bunchIn(q/.29+warp_,0);share_=coarseShare(slow,mown);vec2 crown=crownAt(q,warp_,share_);coarse_=crown.y;
   float over=route-(1.35+.55*noise(q*.21)+.5*(n1-.5))-.08;over+=(bunch.z*bunch.z-.36)*1.9*smoothstep(1.9,.2,abs(over))*smoothstep(-1.15,-.45,over);over+=1.7*heldAt(q);
   // Nobody mows away from the rides. Under a crown the grass is thin and low.
   float under=smoothstep(.22,.70,wood);
   rough_=smoothstep(5.4,9.5,route+4.*(slow-.5)+1.4*(n1-.5))*smoothstep(${(.80-.62*g.share).toFixed(3)},${(.94-.62*g.share).toFixed(3)},slow+.22*(mid-.5))*(1.-.9*under);
+  // At the edge of a wood nobody mows and nothing grazes: long grass runs out of it in tongues.
+  rough_=max(rough_,steep_*smoothstep(.22,.66,noise(q*.71+37.)*.6+noise(q*2.3)*.4)*(.55+.55*mid));rough_=max(rough_,(1.-mown)*smoothstep(.05,.20,wood)*smoothstep(.74,.42,wood)*smoothstep(4.4,8.,route+3.*(mid-.5))*smoothstep(.40,.58,mid+.6*(slow-.5)));
   tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},smoothstep(1.0,4.4,over+1.8*(mid-.5)));tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.66+.68*mid)*mix(1.,.62,under);
   // Sappy and long where the ground is damp.
   float bank_=ground_-hl.g;tall_*=1.+.8*smoothstep(1.5,.35,bank_);
-  worn_=1.-smoothstep(-.35,1.5,over);there_=smoothstep(-.62,.50,over)*mix(1.,.34,under)*smoothstep(.0,${shoreline},bank_)*smoothstep(.34,.24,tilt);tall_*=mix(1.,.58,worn_);
+  worn_=1.-smoothstep(-.35,1.5,over);there_=smoothstep(-.62,.50,over)*mix(1.,.34,under)*(wood>.03?(1.-.74*littered(q,wood,n1))*(1.-.95*smoothstep(.25,.8,rootAt(q).x)):1.)*smoothstep(.0,${shoreline},bank_)*mix(smoothstep(.34,.24,tilt),1.-face_,hand_);tall_*=mix(1.,.58,worn_);
   // Bunches of unequal height, and a few places where cattle, feet or drought have thinned them.
   float bare=smoothstep(.70,.84,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(.42,1.90,bunch.y*bunch.y)*(1.28-.85*smoothstep(.10,.62,bunch.w));
   tall_*=mix(tuft,1.,rough_)*mix(1.,1.30,smoothstep(1.1,.2,abs(over-.3))*step(.55,bunch.z));
   tall_=mix(tall_,(${mown.low}+${mown.more}*mid)*clamp(tuft,${mown.bunch[0]},${mown.bunch[1]}),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
+  // A tussock of coarse grass stands out of the rest, on the mown ground only just.
+  coarse_*=(1.-rough_)*there_;tall_=mix(tall_,max(tall_*1.5,mix(.135,min(tall_*1.1,.10),mown)),coarse_);
+  // Where they ride, the grass lies flat in the way they went.
+  trod_=smoothstep(2.3,.5,route+.9*(mid-.5))*(1.-.45*mown);tall_*=1.-.16*trod_;
+  {vec2 e=vec2(textureLod(chart_,(q+vec2(1.5,0.)-box_.xy)/box_.zw,0.).r,textureLod(chart_,(q+vec2(0.,1.5)-box_.xy)/box_.zw,0.).r)-chart4.r;line_=vec2(-e.y,e.x)/max(length(e),.004);line_*=dot(line_,vec2(sin(horse.w),-cos(horse.w)))<0.?-1.:1.;}
   ${tilled?'// The hoe keeps a field of lavender clean.\n  there_*=1.-smoothstep(.40,.60,textureLod(tilled,(q-box_.xy)/box_.zw,0.).r);':''}
   ${above===undefined?'':`// Marram holds the crests and the lee of the dunes, from where the highest tide has never been. Bare sand lies between.
   float dry_=max(smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_),smoothstep(15.,38.,${(riverOf(r.c)!.l.strand??1e4).toFixed(1)}+q.y+9.*(big-.5)));
@@ -144,23 +164,23 @@ const place=(r:Relief,g:Growth,apron:string,tilled=false)=>{const {b}=r,above=b.
   float dry=clamp(.5+1.5*(big-.5)+.5*(mid-.5)+tilt*.8,0.,1.),t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4,verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));
   tone_=mix(rich_,pale_,dry);tone_=mix(vec3(dot(tone_,vec3(.3,.6,.1))),tone_,.92)*(.72+.5*mid)*vec3(.62,.63,.66)*mix(vec3(1.),mix(vec3(.74,.96,.70),vec3(1.34,1.10,.86),smoothstep(.36,.64,t2)),.8*(1.-verge));
   vec3 cut=mix(rich_,pale_,.42)*vec3(1.02,1.06,.94)*(1.+.17*kept.y)*(.86+.28*mid)*(.80+.40*n1);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
-  tone_*=mix(vec3(1.),mix(vec3(1.26,1.12,.90),mix(vec3(.70,.86,.76),vec3(.86,.96,.86),mown),smoothstep(.25,.95,bunch.y)),.62*(1.-rough_))*(1.+.22*mown);tone_=mix(tone_,vec3(dot(tone_,vec3(.3,.6,.1)))*vec3(1.42,1.02,.52),.60*bare);`}
+  tone_*=mix(vec3(1.),mix(vec3(1.26,1.12,.90),mix(vec3(.70,.86,.76),vec3(.86,.96,.86),mown),smoothstep(.25,.95,bunch.y)),.62*(1.-rough_))*(1.+.22*mown);tone_=mix(tone_,vec3(dot(tone_,vec3(.3,.6,.1)))*vec3(1.42,1.02,.52),.60*bare);tone_=turfTone(q,tone_,coarse_);`}
  }`}
 const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
  vec4 root=texelFetch(roots,ivec2(gl_InstanceID%${wide_},gl_InstanceID/${wide_}),0);vec2 at=root.xy;float seed=root.w;
  float away=distance(cameraPosition.xz,at);
  // The fixed order of the tufts decides which one goes first. The rest stay evenly spread.
  float keep=min(1.,pow(${ring.full.toFixed(2)}/max(away,.1),1.35))*(1.-smoothstep(${(ring.reach*.70).toFixed(2)},${ring.reach.toFixed(2)},away)),born=smoothstep(0.,.18,keep*1.18-root.z);
- vec3 objectNormal=vec3(0.,1.,0.),made=vec3(at.x,-90.,at.y);
+ vec3 objectNormal=vec3(0.,1.,0.),made=vec3(at.x,-90.,at.y);float lit_=1.;
  if(born>.02){
   vec4 a=four(vec2(seed*97.31,seed*41.77));grow(at);float g_=ground_;
-  if(a.y<there_){
+  if(${ring.kind==='thing'?'true':'a.y<there_'}){
    // In the rough the tufts draw together into tussocks, with dark lanes between them.
    float tuss=0.;vec2 from=vec2(0.);
    {vec2 z=at/.62;ivec2 c=ivec2(floor(z));vec4 h=vec4(windHash(c),windHash(c+ivec2(911,37)),windHash(c+ivec2(71,503)),windHash(c+ivec2(337,1201)));vec2 mid_=(vec2(c)+.5+.6*(h.xy-.5))*.62;
     tuss=rough_*step(h.z,${g.clump.toFixed(2)})*step(a.z,.84);from=at-mid_;float l=length(from);g_+=dot(slope_,(mid_-at)*.62*tuss);at=mix(at,mid_+from*.38,tuss);
         tall_*=mix(mix(1.,.58,rough_*${g.clump.toFixed(2)}),mix(.62,1.32,h.w)*(1.-.30*smoothstep(.08,.40,l)),tuss);from/=.34;}
-   float b=position.z,t=position.y,side=position.x;vec4 h=four(vec2(b*3.171+seed*61.33,seed*23.91-b*1.37)),e=four(vec2(b*1.73-seed*17.9,seed*51.7+b*.71));
+   ${ring.kind==='thing'?thingVertex(g.finds!):`float b=position.z,t=position.y,side=position.x;vec4 h=four(vec2(b*3.171+seed*61.33,seed*23.91-b*1.37)),e=four(vec2(b*1.73-seed*17.9,seed*51.7+b*.71));
    float phi=2.399963*b+a.w*6.2832,ringed=sqrt((b+.5)/${ring.blades.toFixed(1)});vec2 o=vec2(cos(phi),sin(phi));
    ${ring.kind==='leaf'?`
    // A leaf lies where the blades have caught it, tilted and curled. Clover stands level below the tips.
@@ -178,15 +198,15 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    // Oak lies under oak, beech under beech, maple under maple, and always a few guests among them.
    float grove=noise(at*.045+90.)*.8+.2*noise(at*.6)+.34*(e.w-.5),leaf=grove<.44?floor(e.z*6.):grove<.60?6.+floor(e.z*4.):10.+floor(e.z*5.9);if(leaf>14.5)leaf=mix(leaf,11.,step(.35,h.y));
    page_=green>.5?vec2(.875,.875)+(vec2(side,-t)*.5+.5)*.125:vec2(.5)+(vec2(mod(leaf,4.),floor(leaf*.25))+(vec2(side*(h.y>.5?1.:-1.),-t)*.47+.5))*.125;
-   leaf_=vec4(side,.75,green,mix(.45,1.,lift/max(tall_,.02)));tone=green>.5?vec3(.80,1.05,.70)*(.75+.5*h.y):vec3(.80,.91,1.06)*mix(.42,1.08,fract(h.y*7.3));along=y_;${g.petals?`
+   leaf_=vec4(side,.75,green,mix(.45,1.,lift/max(tall_,.02)));tone=green>.5?mix(vec3(.92,.98,.52),tone_*vec3(5.5,5.,5.),.35)*(.70+.5*h.y):vec3(.80,.91,1.06)*mix(.42,1.08,fract(h.y*7.3));along=y_;${g.petals?`
    if(green<.5){page_=vec2(side,t);leaf_.y=h.y;tone=mix(vec3(.80,.60,.66),vec3(.90,.80,.82),fract(h.y*5.1))*(.82+.22*fract(h.y*17.7));}`:''}`:`
-   vec2 off=o*ringed*mix(${(.62/Math.sqrt(ring.tufts)).toFixed(4)},.05,tuss);${ring.kind==='stalk'?`born*=step(a.x,(rough_*1.15+.10*smoothstep(.09,.15,tall_))*${g.stalks.toFixed(2)})*step(h.w,.85);`:''}
+   vec2 from_=(at/.86+warp_*.5);from_=fract(from_)-.5;vec2 off=o*ringed*mix(${(.62/Math.sqrt(ring.tufts)).toFixed(4)},.05,tuss);${ring.kind==='stalk'?`born*=step(a.x,(rough_*1.15+.10*smoothstep(.09,.15,tall_))*${g.stalks.toFixed(2)})*step(h.w,.85);`:''}
    float dead=${ring.kind==='stalk'?'1.':`step(h.w,${g.dead.toFixed(3)}*(.55+.9*a.w)*(1.+.5*tuss)+.30*worn_)`},rosette=${ring.kind==='stalk'?'0.':`(1.-rough_)*step(a.x,${(g.herbs*.085).toFixed(3)})`};
-   float len=tall_*born*${ring.kind==='stalk'?'mix(1.35,2.05,h.x)':`mix(.34,${mown.long.toFixed(2)},h.x*h.x*.7+h.x*.3)*mix(1.,.86,dead)`};len=mix(len,mix(.05,.10,h.x)*born,rosette);
+   float len=tall_*born*${ring.kind==='stalk'?'mix(1.35,2.05,h.x)':`mix(.50,${mown.long.toFixed(2)},h.x*h.x*.4+h.x*.6)*mix(1.,.86,dead)`};len=mix(len,mix(.05,.10,h.x)*born,rosette);
    ${low?`// Without smoothed edges a blade of two or three pixels is only a speck. The painted turf does better there.
    len*=smoothstep(3.,8.,len/max(pix*away,1e-4));`:''}
    // How far the blade leans, as an angle to each side.
-   vec2 B=o*mix(.16,.22+.40*ringed,tuss)+from*tuss*${ring.kind==='stalk'?'.30':'.85'}+(h.yz-.5)*${ring.kind==='stalk'?'.34':'mix(1.05,.42,tuss)'};B*=(.72+1.2*min(len,.5))*(1.+.45*dead*${ring.kind==='stalk'?'0.':'1.'});B=mix(B+nap_*.62,o*1.12,rosette);
+   vec2 B=o*mix(.16,.22+.40*ringed,tuss)+from*tuss*${ring.kind==='stalk'?'.30':'.85'}+(h.yz-.5)*${ring.kind==='stalk'?'.34':'mix(1.05,.42,tuss)'};B*=(.72+1.2*min(len,.5))*(1.+.45*dead*${ring.kind==='stalk'?'0.':'1.'});B=mix(B+nap_*.62,o*1.12,rosette);${ring.kind==='stalk'?'':'B=mix(B,line_*(1.25+.5*(h.w-.5))+(h.yz-.5)*.7,.72*trod_*(1.-rosette))+normalize(from_+1e-4)*coarse_*.55;'}
    vec2 at_=at+off;float g2=gustAt(at_,clock),beat=clock*(2.5+1.9*h.x)+h.y*6.283-dot(at_,breath.xy)*1.25;
    B+=(breath.xy*g2*(1.+.34*sin(beat))+vec2(-breath.y,breath.x)*g2*.20*sin(beat*1.31+1.))*(.10+1.9*min(len,.55));
    // A gust shows its way over the land: bowed blades turn their bright side up.
@@ -208,8 +228,10 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    // Fresh blades differ in green. Old ones bleach from the tip down.
    vec3 leafy=tone_*${v3(g.hue)}*mix(vec3(.80,.94,.82),vec3(1.24,1.08,.92),e.y)*(.80+.42*e.w)*mix(vec3(1.),vec3(.66,.92,.80),rosette);float bleach=max(dead,smoothstep(.62,1.,t)*step(e.w,.30+.8*${g.dead.toFixed(2)}));
    tone=mix(leafy,${ring.kind==='stalk'?`mix(${v3(g.straw)},${v3(g.head)},head)`:v3(g.straw)}*(.62+.62*e.y),bleach*${ring.kind==='stalk'?'1.':'.82'})*mix(1.,gleam,smoothstep(.05,.20,tall_));
-   leaf_=vec4(side,t,1.-.7*dead,mix(1.,clamp(up_,0.,1.),smoothstep(.02,.06,tall_)*.85+.15));`}
-   lean_=slope_;air_=vec3(mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.46,chart4.g),smoothstep(5.,42.,away));
+   leaf_=vec4(side,t,1.-.7*dead,mix(1.,clamp(up_,0.,1.),smoothstep(.02,.06,tall_)*.85+.15));${first&&!low?`
+   // Its neighbours stand in its light.
+   lit_=sunOn(at_,warp_,share_,max(0.,made.y-g_),vec2(tall_*.92+.012,tall_*1.25),toSun.xy,toSun.z);`:''}`}`}
+   lean_=slope_;air_=vec3(mix(.16,1.,lit_)*mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.46,chart4.g),smoothstep(5.,42.,away));
   }
  }
 `
@@ -219,7 +241,7 @@ const light=`
   vec3 L=directLight.direction,key=directLight.color*air_.x;vec3 ink=BRDF_Lambert(material.diffuseColor);
   // A low sun reaches the tips and leaves the feet in each other's shade.
   float reach=mix(smoothstep(-.05,.72,leaf_.w),1.,air_.z*.55),front=max(0.,dot(geometryNormal,L));
-  reflectedLight.directDiffuse+=key*ink*front*mix(.30,1.16,reach);
+  reflectedLight.directDiffuse+=key*ink*front*mix(.20,1.24,reach);
   // Seen against the sun a blade is a small green window, a dead one only a rim.
   float against=max(0.,-dot(geometryViewDir,L));
   reflectedLight.directDiffuse+=key*ink*vec3(1.42,1.36,.50)*reach*leaf_.z*(.42*max(0.,-dot(own_,L))+1.25*pow(against,5.));
@@ -233,8 +255,9 @@ const light=`
 export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean,sun:T.Vector3,tilled?:T.Texture):Lawn|undefined{
  if(typeof document==='undefined')return
  const g=growths[r.c.land!]??autumn,{b}=r,steps=Array.from({length:prints},()=>new T.Vector4()),horse={value:new T.Vector4()},clock={value:0},meshes:T.Mesh[]=[]
- const shared={chart_:{value:r.map!},relief_:{value:r.ground},box_:{value:r.box},cells_:{value:new T.Vector2(r.nx,r.nz)},rich_:{value:new T.Color(b.rich)},pale_:{value:new T.Color(b.pale)},breath,wake,horse,clock,steps:{value:steps},...(tilled?{tilled:{value:tilled}}:{})}
- const far=low?46:92,sheets=wildSheets(),lawn=aprons(r.c,r.box)
+ const flat=Math.max(.05,Math.hypot(sun.x,sun.z)),way=new T.Vector3(sun.x/flat,sun.z/flat,Math.max(.12,sun.y/flat))
+ const built=builtMaps(r,low),shared={chart_:{value:r.map!},relief_:{value:r.ground},box_:{value:r.box},cells_:{value:new T.Vector2(r.nx,r.nz)},rich_:{value:living(b.rich,r.c.land)},pale_:{value:living(b.pale,r.c.land)},toSun:{value:way},breath,wake,horse,clock,...built.uniforms,steps:{value:steps},...(tilled?{tilled:{value:tilled}}:{})}
+ const far=low?46:92,sheets=wildSheets(),lawn=aprons(r.c,r.box),under=floorOf(r)
  rings(low,g).forEach((ring,k)=>{
   if(ring.kind==='leaf'&&!sheets)return
   const cells=pattern(ring,5101+k),most=room(ring),data=new Float32Array(4*most),roots=new T.DataTexture(data,wide_,most/wide_,T.RGBAFormat,T.FloatType)
@@ -242,8 +265,8 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
   const geo=shape(ring);geo.instanceCount=0
   const pix={value:.001},leaf=leaf_(ring),mat=new T.MeshLambertMaterial({side:T.DoubleSide})
   mat.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,shared,lawn.uniforms,{roots:{value:roots},pix},leaf?{clover:{value:sheets![0]},fallen:{value:sheets![1]}}:{})
-   s.vertexShader=`uniform sampler2D chart_,relief_;uniform vec4 box_,horse;uniform vec2 cells_;uniform vec3 rich_,pale_;uniform float pix,clock;uniform vec4 steps[${prints}];uniform highp sampler2D roots;
+   Object.assign(s.uniforms,shared,lawn.uniforms,under.uniforms,{roots:{value:roots},pix},leaf?{clover:{value:sheets![0]},fallen:{value:sheets![1]}}:{})
+   s.vertexShader=`uniform sampler2D chart_,relief_;uniform highp sampler2D built_;uniform vec4 box_,horse,builtBox;uniform vec2 cells_;uniform vec3 rich_,pale_;uniform vec3 toSun;uniform float pix,clock;${ring.kind==='thing'?'attribute float part;':''}uniform vec4 steps[${prints}];uniform highp sampler2D roots;
     varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;const vec2 SHADE=vec2(${(far*.72).toFixed(1)},${far.toFixed(1)});
     ${noiseShader}${heldShader}${windShader}${wakeShader}${tilled?'uniform sampler2D tilled;':''}${place(r,g,lawn.shader,!!tilled)}
    `+s.vertexShader.replace('#include <beginnormal_vertex>',vertex(ring,g,k===0,low)).replace('#include <begin_vertex>','vec3 transformed=made;along=(viewMatrix*vec4(along,0.)).xyz;')
@@ -254,16 +277,16 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
       float hit=0.;for(int i=0;i<6;i++){vec4 r=fract(sin(vec4(1.,2.,3.,4.)*(leaf_.y*91.7+float(i)*7.31))*43758.5453);if(i>3&&r.w>.5)continue;vec2 d=page_-(r.xy*1.44-.72);float a=r.z*6.2832;d=vec2(d.x*cos(a)+d.y*sin(a),d.y*cos(a)-d.x*sin(a))/.25;
        float e=length(d*vec2(1.,1.35+.35*d.x))+.55*max(0.,d.x-.70)*(1.-smoothstep(.0,.22,abs(d.y)));if(e<1.){hit=1.;diffuseColor.rgb=tone*mix(vec3(1.02,.80,.86),vec3(1.),smoothstep(-.9,.1,d.x))*(.80+.28*r.w)*(1.-.18*smoothstep(.7,1.,e));}}
       if(hit<.5)discard;}`:leaf?`
-     vec2 px_=dFdx(page_),py_=dFdy(page_);vec4 c=leaf_.z>.5?textureGrad(clover,page_,px_,py_):textureGrad(fallen,page_,px_,py_);if(c.a<.45)discard;diffuseColor.rgb=c.rgb*tone;`:ring.kind==='stalk'?`
+     vec2 px_=dFdx(page_),py_=dFdy(page_);vec4 c=leaf_.z>.5?textureGrad(clover,page_,px_,py_):textureGrad(fallen,page_,px_,py_);if(c.a<.45)discard;if(leaf_.z>.5)c.rgb=mix(dot(c.rgb,vec3(.3,.6,.1))*vec3(.98,1.10,.46),c.rgb,.25);diffuseColor.rgb=c.rgb*tone;`:ring.kind==='thing'?thingPaint:ring.kind==='stalk'?`
      // Spikelets along the head: the outline is combed, never smooth.
      if(leaf_.y>.77){float k=fract(leaf_.y*46.+abs(leaf_.x)*.9);if(abs(leaf_.x)>.38+.62*k)discard;}
      diffuseColor.rgb=tone*(leaf_.y>.77?.72+.5*fract(leaf_.y*46.+abs(leaf_.x)*.9):1.);`:`
-     diffuseColor.rgb=tone*mix(.62,1.22,smoothstep(0.,.9,leaf_.y))*(1.-.20*smoothstep(.34,.0,abs(leaf_.x))*(1.-air_.z));`)
+     diffuseColor.rgb=tone*mix(.40,1.30,smoothstep(0.,.85,leaf_.y))*(1.-.20*smoothstep(.34,.0,abs(leaf_.x))*(1.-air_.z));`)
     .replace('#include <normal_fragment_begin>',`
      own_=normalize(vNormal);vec3 up_=normalize((viewMatrix*vec4(-lean_.x,1.,-lean_.y,0.)).xyz);
      // From afar the light falls on the field as a whole.
-     vec3 normal=normalize(mix(own_,up_,mix(${leaf?'.25,.5':'.42,.86'},air_.z))),nonPerturbedNormal=normal;`)
-    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=air_.y*mix(.34,1.08,mix(leaf_.w,1.,air_.z*.6));')
+     vec3 normal=normalize(mix(own_,up_,mix(${leaf?'.25,.5':ring.kind==='thing'?'.06,.3':'.26,.80'},air_.z))),nonPerturbedNormal=normal;`)
+    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=air_.y*${ring.kind==='thing'?'mix(.40,.95,leaf_.w)':'mix(.52,1.72,mix(leaf_.w,1.,air_.z*.6))*mix(1.,.78,air_.z)'};`)
   }
   mat.customProgramCacheKey=()=>'standing-'+r.c.land+k+ring.kind+low
   const m=new T.Mesh(geo,mat);m.name=ring.name;m.frustumCulled=false;m.renderOrder=-4+k;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true
@@ -278,9 +301,8 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
   mat.addEventListener('dispose',()=>roots.dispose())
   sc.add(m);meshes.push(m)
  })
- void sun
  return {meshes,clear(){for(const s of steps)s.set(0,0,0,0)},update(s){
-  horse.value.set(s[1],-s[2],s[33],s[3]);clock.value=s[0]/120
+  built.at(s[1],-s[2]);horse.value.set(s[1],-s[2],s[33],s[3]);clock.value=s[0]/120
   let n=0
   for(let i=records.length-1;i>=0&&n<prints;i--){
    const m=records[i]

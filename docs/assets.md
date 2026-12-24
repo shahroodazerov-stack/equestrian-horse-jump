@@ -53,7 +53,7 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | Music: `sound/music/*.mp3` | Written for the game and played by `tools/music` from recorded notes of [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios: Sam Gossner, Simon Dalzell, Elan Hickler (commit 4403009, CC0). The composition is our own. See [music.md](music.md) |
 | Breath, tack, scuffs, and hooves until the packs have loaded | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
 
-The hillside was made with Suno. See [sound.md](sound.md). Barlow Condensed, Archivo and Besley use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js and meshoptimizer use the MIT licence.
+The hillside was made with Suno. See [sound.md](sound.md). Barlow Condensed and Archivo use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js and meshoptimizer use the MIT licence.
 
 ## How they were made
 
@@ -69,7 +69,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
 | `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1` to `trees/pine4`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark. `pine3` and `pine4` are Scots pines, `maple3-summer` is an American sycamore: `over` gives them a second bark, painted, above a ragged line on the stem |
-| `trees/cherry0` to `cherry2`, `trees/spruce0`, `trees/spruce1`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan |
+| `trees/cherry0` to `cherry2`, `trees/spruce0` to `spruce6`, also in `near/` (with the sheets `fir`, `larch`, `sugi`) | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan. `spruce3` is a subalpine fir, `spruce4` a larch, `spruce5` and `spruce6` are sugi |
 | `trees/olive2`, `trees/olive3`, `trees/cypress2`, `trees/cypress3`, `trees/stone2`, `trees/stone3`, `trees/giant2` to `giant4`, `trees/palm3`, also in `near/` | `tools/assets/plants/grow.py`: the Alban hills and the Atlantic forest. Leaves, needles, lianas, bromeliads and the barks of olive and palm are drawn there. The bark of the umbrella pine is the scan of `pine1` |
 | `flora/south.webp`, `flora/south.glb` | `tools/assets/plants/south.py`: lavender, poppies, cornflowers, Monstera, heliconia, taro and ferns, all drawn there |
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
@@ -79,7 +79,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `places/finishes*.webp` | `tools/assets/places/finishes.py` packs the twelve finishes of `web/arena/surfaces.ts`. Steel, sheet, canvas, stone joints, glass-fibre and glass are drawn by it |
 | `arena/` | `tools/assets/craft.py`, `tools/assets/greens.py` |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
-| `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py` |
+| `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py`, `tools/assets/herd.ts` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |

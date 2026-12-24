@@ -25,7 +25,7 @@ export const luana:Texts={
    {say:'Take it.',reply:['I owe you one.']},
    {say:'Wait like everybody else.',reply:['Fine. I’ll remember that.']}]}],
  rein:[
-  {lines:['Can you lend me your spare spurs until Sunday? Mine are at home.'],answers:[
+  {lines:['My spurs are at home. Can I have your spare pair until Sunday?'],answers:[
    {say:'Take mine. (€140)',reply:['You’re the best, I’ll bring them back after the class.']},
    {say:'I need them.',reply:['Both pairs? Sure.']}]},
   {lines:['Can I borrow your spurs? The steward has just taken mine, they’re too long.'],answers:[

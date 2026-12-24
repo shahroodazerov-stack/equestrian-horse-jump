@@ -2,7 +2,7 @@
 // cells of 10 cm. It steps with the ride, so it is the same water in a replay. After a
 // jump in time it starts from still water and the ride's own run-up, up to two seconds,
 // stirs it again.
-import {fordsOf,terrain,type Course} from '../../content/courses'
+import {fordsOf,groundAt,type Course} from '../../content/courses'
 import {landOf,waterAt} from '../../content/country'
 import {worldModule} from './module'
 const {abs,cos,floor,max,min,sin}=Math
@@ -12,9 +12,10 @@ type Out={memory:WebAssembly.Memory,water_at():number,water_still():void,water_s
 // Water that a leg threw up at a tick: litres, where, and how fast along x and v and up.
 export type Splash={tick:number,x:number,v:number,litres:number,vx:number,vv:number,up:number,limb:number}
 const ease=(x:number,a:number,b:number)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
-// How deep the still water is at a place on the course, 0 on land, and how high it stands.
+// How deep the still water is at a place on the course, 0 on land. Its bed has the banks and
+// steps that the horse jumps into it from.
 export function depthOf(c:Course){
- if(landOf(c))return (x:number,v:number)=>max(0,(waterAt(c,x,v)??-1e3)-terrain(x,v))
+ if(landOf(c))return (x:number,v:number)=>max(0,(waterAt(c,x,v)??-1e3)-groundAt(c,x,v))
  const pools=c.g.filter(g=>g.k===2||c.mode===2&&fordsOf(c).includes(g.num)&&!g.alt)
  if(!pools.length)return
  return (x:number,v:number)=>{
@@ -47,7 +48,7 @@ export class Water{
   if(!this.any){n[part[7]]=0;f[part[9]]=0;return}
   const dx=sin(s[3]),dz=cos(s[3]),land=landOf(this.c);let k=part[5]
   const thing=(ahead:number,right:number,y:number,half:number)=>{
-   const x=s[1]+ahead*dx+right*dz,v=s[2]+ahead*dz-right*dx,level=(land?waterAt(this.c,x,v):terrain(x,v)+this.depth!(x,v))??-99
+   const x=s[1]+ahead*dx+right*dz,v=s[2]+ahead*dz-right*dx,level=(land?waterAt(this.c,x,v):groundAt(this.c,x,v)+this.depth!(x,v))??-99
    const low=s[33]+y-level;f[k++]=x;f[k++]=v;f[k++]=low;f[k++]=half;if(low<.06)this.stirred=tick
   }
   for(let i=0;i<4;i++)thing(s[48+4*i],s[50+4*i],s[49+4*i],i%2?.050:.046)

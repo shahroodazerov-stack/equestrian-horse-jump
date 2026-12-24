@@ -18,6 +18,7 @@ import {entryName,spoken} from '../app/format'
 import {updateHud} from '../app/ride/hud'
 import {aidsOf,easeOf,presetAids,presetNames,presetOf,setAids} from './aids'
 import {barnFront} from './barn-front'
+import {mark as nameplate} from './brand'
 import {eased} from './lesson-words'
 import './first.css'
 const place='last-stride-first'
@@ -89,7 +90,7 @@ export function leaveFirst(){
 }
 // Her line while nobody has the reins yet.
 let told={text:'',until:0}
-export const beckon=()=>!first.waiting?'':ask==='take'?tr`Tomek leads him out.`:performance.now()<told.until?told.text:tr`{up} Take up the reins.`
+export const beckon=()=>!first.waiting?'':ask==='take'?'':performance.now()<told.until?told.text:tr`{up} Take up the reins.`
 const sizes=[1,1.15,1.35]
 const size=()=>sizes.reduce((a,b,i)=>Math.abs(b-app.cfg.text)<Math.abs(sizes[a]-app.cfg.text)?i:a,0)
 const helps=()=>[tr`Guided`,tr`Club`,tr`Expert`]
@@ -120,7 +121,7 @@ export function firstFrame(){
  let bar=document.getElementById('first')
  if(!bar){
   bar=document.createElement('nav');bar.id='first';bar.setAttribute('aria-label',tr`Before you ride`);hud.append(bar);html=''
-  const name=document.createElement('div');name.id='masthead';name.innerHTML='<h1>The Last Stride</h1>';hud.append(name)
+  const name=document.createElement('div');name.id='masthead';name.innerHTML=nameplate();hud.append(name)
  }
  if(row!==html)bar.innerHTML=html=row
 }

@@ -146,7 +146,7 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
    // A still gathers over a few pictures.
    for(let i=big>was?9:1;i>0;i--){aim();draw();if(i>1)await next()}
    const blob=await new Promise<Blob|null>(r=>canvas.toBlob(r,'image/png')),size=canvas.width+' × '+canvas.height
-   if(blob){const to=await saveFile('The Last Stride '+stamp()+'.png',blob);tell(tr`Saved ${to}, ${size}.`)}
+   if(blob){const to=await saveFile('Showjumper '+stamp()+'.png',blob);tell(tr`Saved ${to}, ${size}.`)}
   }finally{if(big>was)view.resize!(was);panel.classList.remove('open');dirty=9;busy=false}
  }
  return {

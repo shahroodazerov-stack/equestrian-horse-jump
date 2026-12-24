@@ -11,7 +11,7 @@ import {again as takeUp,type Run} from '../run'
 import {runUp} from './account'
 import {peek,rideFrom} from './lesson-again'
 import {judge,liftOf,near,phrase,round,instead,type Judged} from './verdict'
-import {cm,trainer} from './trainer'
+import {cm} from './trainer'
 import {counted,tr} from '../../content/text'
 const second=120,step=240 // the run keeps its state every two seconds
 // How much of a stride he gives, longer or shorter, in one stride: `lengthen`
@@ -85,14 +85,14 @@ export class FenceLoop{
  }
  private miss(){
   this.row=0;this.since=this.run.s[0];this.run.follow=true
-  this.told={good:false,fault:true,row:0,lines:[tr`Past fence ${this.fence}. Look for the middle while you are still turning.`,this.before()]}
+  this.told={good:false,fault:true,row:0,lines:[tr`Past ${this.fence}. Look at the fence while you turn.`,this.before()]}
  }
  private weigh(j:Judged){
   const good=well(j),lines:[string,string]=[now(j,this.run,this.horse),this.before()]
   this.last=j;this.count++;if(good)this.right++;this.row=good?this.row+1:0;this.since=this.run.s[0]
   // He canters on by himself while somebody reads.
   this.run.follow=true
-  if(this.row===3)lines[1]=this.live?tr`${trainer}: Three in a row. Back to your round.`:tr`${trainer}: Three in a row. Now ride the whole round.`
+  if(this.row===3)lines[1]=this.live?tr`Three in a row. Back to your round.`:tr`Three in a row. Ride the whole round.`
   this.told={lines,good,fault:!!j.fault,row:this.row}
  }
  // What it was the time before. The first time that is the round itself.
@@ -101,7 +101,7 @@ export class FenceLoop{
  get sum(){
   const {count:n,right}=this
   if(!n)return ''
-  return right?tr`Fence ${this.fence} again, ${counted(n,'time')}. Right: ${right}.`:tr`Fence ${this.fence} again, ${counted(n,'time')}. Not right yet.`
+  return tr`Fence ${this.fence} again: ${right} of ${n} right.`
  }
 }
 // Right means: it stayed up, nothing touched, and he left the ground within a
@@ -144,23 +144,23 @@ function mend(j:Judged,run:Run){
  return by<0?did>.3?tr`Lengthen less.`:tr`Shorten for ${counted(n,'stride')}.`:did<-.3?tr`Shorten less.`:tr`Lengthen for ${counted(n,'stride')}.`
 }
 function now(j:Judged,run:Run,horse:string){
- const by=off(j),room=spare(j),much=by<0?tr`${cm(by)} too close.`:by>0?tr`${cm(by)} too far away.`:''
+ const by=off(j),room=spare(j),much=by<0?tr`${cm(by)} too close.`:by>0?tr`${cm(by)} too far off.`:''
  if(j.word==='stop')return join(tr`${horse} stopped.`,j.why==='none'?'':phrase(j.why)+'.',instead(j.why))
- if(j.word==='out')return join(tr`${horse} ran past it.`,instead(j.why))
- if(j.word==='rail')return join(tr`The rail fell.`,much||j.why==='none'?much:phrase(j.why)+'.',much?mend(j,run):instead(j.why))
+ if(j.word==='out')return join(tr`${horse} ran out.`,instead(j.why))
+ if(j.word==='rail')return join(tr`Rail.`,much||j.why==='none'?much:phrase(j.why)+'.',much?mend(j,run):instead(j.why))
  if(j.word==='water'||j.word==='hit')return join(j.word==='water'?tr`In the water.`:tr`${horse} hit it.`,instead(j.why))
  if(by)return join(much,mend(j,run))
- if(j.word==='lucky')return join(tr`It shook and stayed.`,j.why==='none'?'':phrase(j.why)+'.',instead(j.why))
+ if(j.word==='lucky')return join(tr`Rattled.`,j.why==='none'?'':phrase(j.why)+'.',instead(j.why))
  return room===undefined||room<0?tr`Right.`:tr`Right. ${cm(room)} to spare.`
 }
 const join=(...parts:string[])=>parts.filter(Boolean).join(' ')
 function lastTime(j:Judged,horse:string){
  const by=off(j),room=spare(j)
- return j.word==='stop'||j.word==='out'?tr`Last time ${horse} did not go.`:j.word==='rail'?by?by<0?tr`Last time the rail fell, ${cm(by)} too close.`:tr`Last time the rail fell, ${cm(by)} too far away.`:tr`Last time the rail fell.`
-  :by?by<0?tr`Last time ${cm(by)} too close.`:tr`Last time ${cm(by)} too far away.`:room===undefined||room<0?tr`Last time it only just stayed up.`:tr`Last time ${cm(room)} to spare.`
+ return j.word==='stop'||j.word==='out'?tr`Last time: ${horse} stopped.`:j.word==='rail'?by?by<0?tr`Last time: rail, ${cm(by)} too close.`:tr`Last time: rail, ${cm(by)} too far off.`:tr`Last time: rail.`
+  :by?by<0?tr`Last time: ${cm(by)} too close.`:tr`Last time: ${cm(by)} too far off.`:room===undefined||room<0?tr`Last time: rattled.`:tr`Last time: ${cm(room)} to spare.`
 }
 function inRound(j:Judged,horse:string){
  const by=off(j),room=spare(j)
- return j.word==='stop'||j.word==='out'?tr`In the round ${horse} did not go.`:j.word==='rail'?by?by<0?tr`In the round the rail fell, ${cm(by)} too close.`:tr`In the round the rail fell, ${cm(by)} too far away.`:tr`In the round the rail fell.`
-  :by?by<0?tr`In the round ${cm(by)} too close.`:tr`In the round ${cm(by)} too far away.`:room===undefined||room<0?tr`In the round it stayed up.`:tr`In the round ${cm(room)} to spare.`
+ return j.word==='stop'||j.word==='out'?tr`In the round: ${horse} stopped.`:j.word==='rail'?by?by<0?tr`In the round: rail, ${cm(by)} too close.`:tr`In the round: rail, ${cm(by)} too far off.`:tr`In the round: rail.`
+  :by?by<0?tr`In the round: ${cm(by)} too close.`:tr`In the round: ${cm(by)} too far off.`:room===undefined||room<0?tr`In the round: rattled.`:tr`In the round: ${cm(room)} to spare.`
 }

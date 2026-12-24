@@ -2,7 +2,7 @@ import type {Texts} from '../text'
 // Legs, feed, the lorry, his money. Quick, and he says it to your face.
 export const tomek:Texts={
  notebook:[
-  {lines:['I call {him} {nick}, that’s Polish for {meaning}.']},
+  {lines:['I call {horse} {nick}, that’s Polish for {meaning}.']},
   {lines:['{Horse} is {nick} in my stable. It means {meaning}. Look at {him}, you’ll see it.']}],
  monday:[
   {lines:['{Horse}’s box is empty and {othercall} hasn’t touched {ohis} hay this morning.']},

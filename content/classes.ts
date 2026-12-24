@@ -42,7 +42,7 @@ export function sixbars(tall:number):Course{
  bars(tall).forEach((h,i)=>g.push(gate([0,-22+i*11],[0,1],i+1,h,0,i,0)))
  line(route,[0,50]);g.push(gate(route.at(-1)!,[0,1],7))
  const len=length(route)
- const made:Course={id,name:'Six bars',mode:0,night:false,question:'Six uprights in a straight line, two strides apart. Stay centred and keep the canter exactly as it is.',g,route,spawn:[0,-54],yaw:0,len,limit:Math.ceil(len/4.4)}
+ const made:Course={id,name:'Six bars',mode:0,night:false,question:'',g,route,spawn:[0,-54],yaw:0,len,limit:Math.ceil(len/4.4)}
  built.set(id,made)
  return made
 }
@@ -52,7 +52,7 @@ export function trial(tall:number):Course{
  const id='trial'+tall,found=built.get(id);if(found)return found
  const h=tall/100,route:P[]=[[24,-47]],g=[gate([24,-47],[0,1]),gate([24,-16],[0,1],1,h-.05,0,2),gate([-2,10],[0,-1],2,h,Math.min(1.45,.7+(h-1)*.9),3),gate([-2,-12],[0,-1],3,h,0,5),gate([-2,-42],[0,-1],4)]
  line(route,[24,22]);arc(route,11,22,13,0,Math.PI);line(route,[-2,-42])
- const len=length(route),made:Course={id,name:'Three fences',mode:0,night:false,question:'An upright, a turn to an oxer, and five strides to the last. Find out what kind of horse it is.',g,route,spawn:[24,-54],yaw:0,len,limit:Math.ceil(len/4.4)}
+ const len=length(route),made:Course={id,name:'Three fences',mode:0,night:false,question:'',g,route,spawn:[24,-54],yaw:0,len,limit:Math.ceil(len/4.4)}
  built.set(id,made);return made
 }
 // Find the course of a stored ride again from its name.
