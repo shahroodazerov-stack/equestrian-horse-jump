@@ -60,8 +60,8 @@ export function boardLens(s:Stand,yours=false):Lens{
  return (t,_,aspect)=>{
   const k=t*t*(3-2*t),near=(yours?.9:.5)*k,d=[(s.x-s.eye[0])/away,(s.z-s.eye[2])/away],at:At=[s.eye[0]+near*d[0],s.eye[1],s.eye[2]+near*d[1]],far=away-near
   // To the right of the board is the ring for a board on the right of the gate.
-  const slim=aspect<1.1,off=slim?0:(yours?1.02:1.16)*s.side*-1,to:At=[s.x+off*-d[1],s.to[1]+(yours?.1:0),s.z+off*d[0]]
-  return {at,to,fov:degrees(max(yours?1.32:1.4,(slim?1.34:2.35)/aspect),far),open:.010}
+  const slim=aspect<1.1,off=slim?0:(yours?.98:1.03)*s.side*-1,to:At=[s.x+off*-d[1],s.to[1]+(yours?.1:0),s.z+off*d[0]]
+  return {at,to,fov:degrees(max(yours?1.36:1.49,(slim?1.34:2.35)/aspect),far),open:.010}
  }
 }
 

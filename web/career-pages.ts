@@ -81,6 +81,8 @@ export type Host={
  ride(c:Course,fatigue:number,from:number):void,tell(text:string,seconds:number):void,prime(c:Course,horse:number):void,preview(list:boolean):void
  // The first look at a show. False where there is none, otherwise `then` comes after it.
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
+ // The board of winners with the new name on it, on the evening of a win. As above.
+ board?(then:()=>void):boolean
 }
 const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
@@ -306,7 +308,7 @@ export function careerPages(h:Host){
    <span class="tag">${tr`The way there`}</span><p>${tr`${metres(t.km)} km ${t.air?tr`by air`:tr`by road`} from ${t.from}. ${t.lift?tr`You cannot pay for it, so a neighbour takes you along.`:t.free?s.level===5?tr`The show pays for the horses.`:tr`The federation pays.`:money(t.cost)+(s.level===4?tr`, half of it paid by the show.`:!K.licensed(y)?tr`, half of it paid by your federation.`:'.')} Each horse arrives ${many(t.tired,'point')} less fresh.`}</p>${able?'':`<p>${tr`None of your horses is ready for the classes here.`}</p>`}`:''}`
    act=s.week===y.week?gate.open?primary('c-travel',t.cost?tr`Travel for ${money(t.cost)}`:tr`Travel`):'':btn('c-until'+s.week,tr`Move on to week ${s.week}`,gate.open?'primary':'secondary')+(planned?btn('c-unplan'+s.id,tr`Take it out of the plan`,'secondary'):gate.open?btn('c-plan'+s.id,tr`Put it in the plan`,'secondary'):'')
   }
-  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?tr`National show`:tr`${lv(s)} show`,dates(s.week,Math.min(...cs.map(k=>k.day))+2,Math.max(...cs.map(k=>k.day))+2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table([tr`Day`,tr`Class`,at.land?'>'+tr`Length`:'>'+tr`Height`,'>'+tr`Prizes`,'>'+tr`Fee`,'>'+tr`Points`,''],rows,tr`Classes`,'classes2'+(cs.some(k=>k.points)?'':' plainly'))}${goals}${entries}${goals||entries||here?'':facts}</section><section>${voice}${side}${goals||entries?here?'':facts:''}</section></div>`,act,photo(s.place),'show')
+  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?tr`National show`:tr`${lv(s)} show`,dates(s.week,Math.min(...cs.map(k=>k.day))+2,Math.max(...cs.map(k=>k.day))+2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table([tr`Day`,tr`Class`,at.land?'>'+tr`Length`:'>'+tr`Height`,'>'+tr`Prizes`,'>'+tr`Fee`,'>'+tr`Points`,''],rows,tr`Classes`,'classes2'+(cs.some(k=>k.points)?'':' plainly'))}${goals}${entries}${here&&!goals?wall(c,s,fl,4):''}${goals||entries||here?'':facts}</section><section>${voice}${side}${goals||entries?here?'':facts:''}</section></div>`,act,photo(s.place),'show')
  }
  // Between two rounds one of them speaks, on one page. Whoever comes later has said it
  // the next time. A great day is the exception.
@@ -316,8 +318,11 @@ export function careerPages(h:Host){
  const rode=(k:Class['kind'])=>state().log.some(q=>q.k===k)
  // The evening after the last class: what came of it, one line by somebody who was
  // there, and what is next. The page is a plain one until web/interface draws it.
+ let signed=''
  function evening(){
   const c=life(),y=state(),v=y.visit,s=K.visiting(c);if(!v||!s){week();return}
+  // The new name on the board is seen once, before anything is said about the weekend.
+  const key=y.seed+s.id+c.season;if(signed!==key){signed=key;if(named(c,s,fl)&&h.board?.(evening))return}
   back='home';h.page('career','home');tab=0;redraw=evening
   const m2=memory(),cs=classes(s),big=cs.filter((_,i)=>v.done[i]).reverse().find(k=>greatOf({cls:k.kind,place:s.place,level:s.level})),quiet=greatDay(c,m2,'drive',big,big?v.done[cs.indexOf(big)]!.horse:0)
   drawUp();const e=homecoming(c,m2),q=happens('after'),scene=q?oddBox(q):K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')),voice=scene||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),sums=!quiet.less('sums')
@@ -368,7 +373,7 @@ export function careerPages(h:Host){
   centre(ui.querySelector('.order .me'),'.scroll')
   // On the page before the ride there is room for one thing: something to decide, somebody
   // who speaks, or the line of this course that you know from home.
-  word=oddBox(happens('before'))||voice||(stage?'':hosts.known(t.course));h.preview(whole)
+  word=oddBox(happens('before'))||voice||(stage?'':hosts.known(t.course)||lastHere(c,s,k,fl));h.preview(whole)
  }
  let word=''
  const courseMoves=(c:Course)=>test(c.id).length

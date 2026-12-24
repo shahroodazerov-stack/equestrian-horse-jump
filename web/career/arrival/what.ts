@@ -103,6 +103,16 @@ function lastOf(c:K.Career,show:Show){
  const here=v?.line.riders.some(id=>K.nameOf(y,id)===w.n)
  return {name:w.n,says:line.won({year:yearOf(w.s),small:!!w.small,here:!!here,you:!!w.you})}
 }
+// The evening after the last class of a show whose board has your name on it since today.
+// `ring` is the course that stands: at the same place nothing is built again.
+export function namedOf(c:K.Career,ring:Course|undefined,l:Lang=tongue()):Arrival|undefined{
+ const y=c.state,v=y?.visit,show=K.visiting(c);if(!y||!v||!show||v.live||!hasBoard(show)||places[show.place].land)return
+ const list=classes(show),i=list.reduce((n,k,j)=>onBoard(k)&&v.done[j]?.place===1?j:n,-1),d=v.done[i],h=d&&y.horses.find(q=>q.id===d.horse);if(!d||!h)return
+ const at=places[show.place],cls=list[i],course=ring&&ring.mode===0&&ring.circuit?.site===at.site?ring:K.rideOf(c,{show,cls,stage:0,course:courseOf(show,v.season,cls,0),horse:h,fatigue:0}),days_=list.map(k=>k.day+2)
+ return {key:show.id+' '+c.season+' won',show,horse:h.id,course,name:at.name,city:cityName(at.city,l),days:dates(show.week,Math.min(...days_),Math.max(...days_)),says:h.name+': '+line.signed({city:cityName(at.city,l),year:yearOf(c.season),small:!!cls.upto}),
+  had:{name:y.name,says:line.signed({city:cityName(at.city,l),year:yearOf(c.season),small:!!cls.upto})},
+  scene:{does:'looks',side:1,turn:0,cuts:[{kind:'wall',seconds:6.5}],board:{rows:slats(c,show),yours:true}},seconds:6.5}
+}
 export function arrivalOf(c:K.Career,m:Memory,show=K.visiting(c),horse?:number,l:Lang=tongue()):Arrival|undefined{
  const y=c.state,first=y&&show&&firstOf(c,show,horse);if(!y||!first)return
  const {cls,h}=first,at=places[show.place],now=stamp(c.season,show.week),base=courseOf(show,y.visit!.season,cls,0)

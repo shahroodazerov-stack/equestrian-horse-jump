@@ -6,6 +6,9 @@
 //                                 is called once, when it is over or somebody goes on
 //   known(course)                 the ring that already stands, for the ride after it
 //
+//   signed(career,done)           the evening of a win: the board has the new name, and the pair
+//                                 stands beside it. Works like arrival()
+//
 // The venue is built once. The course of the first class is the one that the ride will
 // ask for, so that begin() finds its ring standing.
 import type {Course} from '../../../content/courses'
@@ -28,11 +31,13 @@ import type {Memory} from '../facts'
 import {freeze,looked,photograph} from './still'
 import {Stage} from './stage'
 import {plates} from './plates'
-import {arrivalOf,type Arrival} from './what'
+import {arrivalOf,namedOf,type Arrival} from './what'
 import './arrival.css'
 
 type Play={
  a:Arrival,career:Career,done:()=>void
+ // The board with your own name: one shot, and nothing else to say.
+ own:boolean
  // One picture instead of three shots: with reduced motion, and on machines that need
  // all their time for the ride.
  still:boolean
@@ -42,21 +47,25 @@ let now_:Play|undefined,stands:Course|undefined,held=false
 export function known(c:Course):Course{return stands&&(stands===c||JSON.stringify(stands)===JSON.stringify(c))?stands:c}
 
 const padDown=()=>!!(input.index>=0&&navigator.getGamepads()[input.index]?.buttons.some(b=>b.pressed))
-export function arrival(career:Career|undefined,memory:Memory,done:()=>void):boolean{
+export const arrival=(career:Career|undefined,memory:Memory,done:()=>void)=>play(career,c=>arrivalOf(c,memory),done)
+export const signed=(career:Career|undefined,done:()=>void)=>play(career,c=>namedOf(c,app.course),done)
+function play(career:Career|undefined,ask:(c:Career)=>Arrival|undefined,done:()=>void):boolean{
  // Without a graphics card the ring takes longer to build than anybody would wait here.
  // The page tests have a view with nothing in it.
  if(app.view.software&&!held||!app.view.scene.children)return false
- const a=career&&!now_&&arrivalOf(career,memory);if(!career||!a)return false
+ const a=career&&!now_&&ask(career);if(!career||!a)return false
  page('arrival','arrival')
- now_={a,career,done,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,puff:0,pad:padDown(),cut:-1}
+ now_={a,career,done,own:!!a.scene.board?.yours,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,puff:0,pad:padDown(),cut:-1}
  // The photograph of the place stays until the ring has been drawn behind it.
- ui.innerHTML=`<div class="arrival"><img class="ground" alt="" src="./venues/${scenery(a.course)}.webp">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
+ ui.innerHTML=`<div class="arrival"${w_own(a)}><img class="ground" alt="" src="./venues/${scenery(a.course)}.webp">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce([a.city,a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
  const w=now_
  travel(a.course).then(()=>{w.there=true},()=>{if(now_===w)end()})
  return true
 }
+// Before the first picture the plate of that shot stands on the photograph.
+const w_own=(a:Arrival)=>a.scene.board?.yours?' data-cut="wall"':''
 // The press that booked the journey is not a wish to go on.
 const go=()=>{if(now_&&performance.now()-now_.since>500)end()}
 const press=(e:Event)=>{
@@ -86,7 +95,7 @@ const draw=(w:Play,dt:number)=>{w.stage!.draw(dt,{calm:w.still,depth:Number(app.
 function plate(w:Play){
  const i=w.stage!.index;if(i===w.cut)return
  w.cut=i;const box=ui.querySelector<HTMLElement>('.arrival');if(!box)return
- box.dataset.cut=w.still?'still':w.stage!.part.kind==='wall'?'wall':i===w.stage!.last?'last':i?'':'first'
+ box.dataset.cut=w.own?'wall':w.still?'still':w.stage!.part.kind==='wall'?'wall':i===w.stage!.last?'last':i?'':'first'
 }
 function heard(w:Play){
  return (e:Parameters<typeof app.audio.play>[0],s:Float32Array)=>{
