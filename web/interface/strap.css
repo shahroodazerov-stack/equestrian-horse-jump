@@ -26,14 +26,15 @@
 .strap .ahead b{background:var(--lead)}
 .strap .behind b{background:var(--red)}
 /* Reins and seat, a notch at a time, in the place of the name for a second and a half. */
+/* The strap keeps its width when the sign comes and goes, so that the clock stands still. */
 .strap .who{position:relative}
-.strap.signed .who{min-width:17.9em}
+.strap:not(.test) .who{min-width:18.8em}
 .strap.signed .who>:not(.sign){visibility:hidden}
 .strap .sign{position:absolute;inset:0;display:flex;align-items:center;padding:0 1.1em}
 .strap .sign[hidden]{display:none}
 .strap .sign em{flex:1;font-style:normal;font-size:1.34em;font-weight:800;font-stretch:125%;letter-spacing:-.012em;text-transform:uppercase}
-.strap .sign kbd{margin:0 .7em 0 0}
-.strap .sign i+kbd{margin:0 0 0 .7em}
+.strap .sign kbd{margin:0 .6em 0 0;font-size:1.04em}
+.strap .sign i+kbd{margin:0 0 0 .6em}
 .strap .sign i{display:flex;gap:.5em;height:2.5em}
 .strap .sign i b{font-size:1em;width:.34em;background:var(--soft)}
 .strap .sign i .now{width:1.8em;background:#fff}
