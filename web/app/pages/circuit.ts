@@ -11,7 +11,7 @@ import {btn,panel,tabs,ui} from '../../ui'
 import {lookOf} from '../../wardrobe'
 import {on} from '../actions'
 import {page} from '../flow'
-import {className,ordinal,primary,stat,teamFlag} from '../format'
+import {classes,ordinal,primary,stat,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
 import {horseAt} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
@@ -53,7 +53,7 @@ function stop(){
  const q=stops[app.site],tracks=coursesAt(app.site),wet=wetKey(enter()),h=hours(app.site)
  const mark=(c:Course)=>{const t=challenge(c)?challengeBest(c,app.mount,wet):Infinity,place=app.disk.career?.places[c.id];return isFinite(t)?seconds(t):place?ordinal(place):''}
  return `<div><h3>${q.city}</h3><small>${q.name}</small></div>
- <div class="classes" role="group" aria-label="${tr`Class`}"><div class="head" aria-hidden="true"><span>${tr`Class`}</span><span>${tr`Efforts`}</span><span>${tr`Metres`}</span><span>${tr`Seconds`}</span><em>${tr`Best`}</em></div>${[0,2,1,3].map(i=>{const c=tracks[i];return `${press('class'+i,i===app.track)}<span><b>${className(i,c)}</b></span><span>${fences(c)}</span><span>${Math.round(c.len)}</span><span>${Math.ceil(c.limit)}</span><em>${mark(c)}</em></button>`}).join('')}</div>
+ <div class="classes" role="group" aria-label="${tr`Class`}"><div class="head" aria-hidden="true"><span>${tr`Class`}</span><span>${tr`Height`}</span><span>${tr`Efforts`}</span><em>${tr`Best`}</em></div>${[0,2,1,3].map(i=>{const c=tracks[i];return `${press('class'+i,i===app.track)}<span><b>${classes[i]}</b></span><span>${tall(c)}</span><span>${fences(c)}</span><em>${mark(c)}</em></button>`}).join('')}</div>
  <div class="fit">${btn('stable',`${headOf(app.mount)}<b>${lookOf(app.mount).horse.name}</b>`,'mountchip')}${tabs([tr`Grass`,tr`Sand`],+app.sand,'footing')}${h.length>1?tabs(h.map(k=>({day:tr`Day`,evening:tr`Evening`,night:tr`Floodlights`})[k]),h.indexOf(light()),'lights'):''}${weather(fair())}</div>${primary('enterGP','Enter')}`
 }
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)
