@@ -60,7 +60,7 @@ const living=`
  vec3 edge_(vec3 c,vec3 w){vec3 x=c/w;return c/(1.+exp(-1.6*x-.07*x*x*x))+w*.3989*exp(-.5*x*x);}
  float lobe_(float a,float nh,float nv,float nl){float a2=a*a,d=nh*nh*(a2-1.)+1.;return .31831*a2/(d*d)*.5/max(mix(2.*nl*nv,nl+nv,a),1e-4);}
  void lamp_(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,vec3 tone,inout ReflectedLight sum){
-  vec3 H=normalize(L+V);float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3),nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f=.028+.972*pow(1.-lh,5.);
+  vec3 H=normalize(L+V);float nl=max(dot(N,L),0.),nv=clamp(dot(N,V),1e-3,1.),nh=max(dot(N,H),0.),lh=clamp(dot(L,H),0.,1.),f=.028+.972*pow(1.-lh,5.);
   if(kind_>.5&&kind_<1.5){
    // The edge of the light is as wide as light travels under the skin, and red travels farthest.
    N=normalize(mix(calm_,N,mix(.35,1.,smoothstep(.05,.50,dot(calm_,L)))));nl=max(dot(N,L),0.);nh=max(dot(N,H),0.);

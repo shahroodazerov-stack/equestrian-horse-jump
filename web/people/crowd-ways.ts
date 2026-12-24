@@ -72,8 +72,8 @@ export function comers(seated:Person[],list:Guest[],c:Course|undefined):{list:Gu
  sides.forEach((l,k)=>{
   // The tray. He stops two rows too low, looks along them, and goes on.
   const a=take(l,k?-9:6);if(a){const n=a.steps.length,j=min(n-1,5+floor(4*r())),out=away(a);set(person({figure:'job3',who:0,cloth:pale(dress.some[0])?0xd2cfc6:colour()}),plan([{at:a.steps[1],wait:4+5*r(),yaw:out},{at:a.steps[j-2],wait:3.2,yaw:out+1.1},{at:a.steps[j],wait:6+3*r(),yaw:out-1.35},{at:a.steps[1],wait:.1}],.60),40*r())}
-  // A child by the hand.
-  const b=take(l,k?12:-7);if(b){const n=b.steps.length,j=min(n-1,4+floor(5*r())),off=50*r(),p=plan([{at:b.steps[0],wait:5+6*r(),yaw:away(b)+PI},{at:b.steps[j],wait:4+3*r(),yaw:away(b)+1.3},{at:b.steps[0],wait:.1}],.46),warm=cool<2;set(person({sheet:'rail',who:r()<.5?6:10,figure:undefined,size:1}),p,off,.26);if(warm)set(person({sheet:'rail',who:19,size:.86}),p,off,-.27)}
+  // A child by the hand: his left in the right one of the grown-up.
+  const b=take(l,k?12:-7);if(b){const n=b.steps.length,j=min(n-1,4+floor(5*r())),off=50*r(),p=plan([{at:b.steps[0],wait:5+6*r(),yaw:away(b)+PI},{at:b.steps[j],wait:4+3*r(),yaw:away(b)+1.3},{at:b.steps[0],wait:.1}],.46),warm=cool<2;set(person({sheet:'rail',who:r()<.5?6:10,figure:undefined,size:1}),p,off,-.26);if(warm)set(person({sheet:'rail',who:19,size:.86}),p,off,.27)}
   // The late guest: up the stairs, past the knees of four or five, and down on the seat that was kept.
   const d=take(l,k?2:-1);if(d){
    const n=d.steps.length;let j=min(n-2,3+floor(3*r()));const run=d.runs[j],e=min(run.length-1,3+floor(3*r())),seat=run[e]

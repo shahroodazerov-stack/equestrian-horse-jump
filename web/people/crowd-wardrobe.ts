@@ -16,9 +16,9 @@ const dresses:Record<string,Dress>={
  isles:{most:[navy,olive,bark,denim,moss,steel,stone,ink],some:[chalk,cream,sky,powder,wine,bottle,sand,blush],rare:[mustard,red,rust,fuchsia,royal,pistachio],share:[.55,.365,.085],white:.16},
  france:{most:[navy,denim,ink,sky,stone,chalk,grey,navy],some:[chalk,linen,powder,sand,blush,steel,lavender,straw],rare:[red,coral,bottle,lemon,aqua],share:[.48,.435,.085],white:.25},
  south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.45,.455,.095],white:.32},
- riviera:{most:[chalk,navy,powder,denim,linen,ink,sky,navy],some:[chalk,blush,straw,aqua,sky,steel,peach,lavender],rare:[tomato,lemon,coral,royal,pistachio],share:[.42,.48,.10],white:.36},
+ riviera:{most:[chalk,navy,powder,chalk,linen,ink,denim,navy],some:[chalk,blush,straw,aqua,chalk,sky,peach,lavender],rare:[tomato,lemon,coral,royal,pistachio],share:[.42,.48,.10],white:.36},
  alps:{most:[navy,ink,coal,olive,denim,bark,grey],some:[chalk,wine,bottle,sand,steel,stone,cream],rare:[red,mustard,sun,teal,fuchsia],share:[.60,.315,.085],white:.10},
- gulf:{most:[ink,stone,navy,sand,ink],some:[chalk,linen,white,sand,steel,cream],rare:[teal,rust,mustard],share:[.52,.44,.04],white:.26},
+ gulf:{most:[ink,stone,navy,sand,linen],some:[chalk,linen,chalk,sand,steel,cream],rare:[teal,rust,mustard],share:[.52,.44,.04],white:.26},
  prairie:{most:[denim,steel,navy,stone,grey,denim,bark],some:[chalk,sand,sky,red,straw,powder,olive],rare:[red,rust,sun,royal,aqua],share:[.50,.40,.10],white:.22},
  florida:{most:[sky,navy,chalk,denim,powder,ink,navy,linen],some:[chalk,powder,linen,pistachio,blush,straw,aqua],rare:[coral,teal,royal,lemon,fuchsia],share:[.42,.48,.10],white:.34},
  city:{most:[ink,navy,coal,denim,grey,stone,olive],some:[chalk,stone,powder,wine,sand,steel,blush],rare:[red,sun,royal,rust,fuchsia],share:[.57,.345,.085],white:.17},
@@ -54,12 +54,12 @@ export const coolness=(c?:Course)=>{const p=placeOf(c),hall=stops[c?.circuit?.si
 export const dressOf=(c?:Course)=>dresses[placeOf(c).dress]
 
 // The figures of the two sheets, in the order of tools/assets/people/crowd.py.
-// S for summer, M for a day that may turn, W for winter, F formal, G the Gulf,
+// S for summer, M for a day that may turn, W for winter, F formal, G the Gulf, w the white robe of it,
 // K a child; then skin: a Asian, b dark; h a hat with a wide brim.
-export const seatedKit=['S','S','S','Sh','Sa','S','Sb','SMa','SK','SK','SM','SM','M','M','SMF','SMF','Mb','M','M','M','MW','Wa','G','W','G','MW','WK','SMa',
+export const seatedKit=['S','S','S','Sh','Sa','S','Sb','SMa','SK','SK','SM','SM','M','M','SMF','SMF','Mb','M','M','M','MW','Wa','Gw','W','G','MW','WK','SMa',
  // Three with a flag, whom nobody invites, and then the bodies that the others do not have.
  '','','','SM','SM','SMW','SM','SM','SM','Sb','S','SM','SMK']
-export const standingKit=['S','S','SMF','SM','M','S','M','S','M','SMb','Sh','MWa','SM','M','G','G']
+export const standingKit=['S','S','SMF','SM','M','S','M','S','M','SMb','Sh','MWa','SM','M','Gw','G']
 export const railKit=['M','M','M','M','SM','S','SM','M','MW','S','SM','MWa','M','SMb','SM','M','W','M','S','SK','M','SMF','G','G','M','S','S','SM','M','MW','M','SM']
 const amount=(kit:string,t:number)=>{
  const s=Math.max(0,Math.min(1,1.62-.72*t)),w=Math.max(0,Math.min(1,(t-1.55)/1.1)),m=Math.max(0,Math.min(1,t*.62))*(1-.45*w)
@@ -69,7 +69,7 @@ const amount=(kit:string,t:number)=>{
 // Who dresses for it when the rain is on the radar: shirts and tweed stay in the wardrobe, jackets and scarves come out.
 export function guestList(kits:string[],c?:Course,chill=0){
  const p=placeOf(c),t=Math.min(3,coolness(c)+chill),mix={g:0,a:.05,b:.06,...p.who},n={a:0,b:0,g:0,o:0}
- const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55*(chill>.9?.6:1):chill>.9&&k.includes('S')?.34:k.includes('h')?(chill?.1:1)*(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
+ const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?k.includes('w')?2.2:1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55*(chill>.9?.6:1):chill>.9&&k.includes('S')?.34:k.includes('h')?(chill?.1:1)*(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
  raw.forEach((v,i)=>n[kind(kits[i])]+=v)
  const rest=1-mix.g-mix.a-mix.b,to={g:mix.g,a:mix.a,b:mix.b,o:Math.max(0,rest)}
  return raw.map((v,i)=>{const k=kind(kits[i]);return n[k]?v/n[k]*to[k]:0})
