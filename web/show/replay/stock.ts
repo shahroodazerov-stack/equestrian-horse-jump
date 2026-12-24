@@ -40,6 +40,11 @@ export class Stock{
      if(feet.length)now.print=[0,1,2].map(i=>feet.reduce((q,f)=>q+f[i],0)/feet.length) as At
     }
     else if(e.type===H.Rattle&&now)now.touches.push({tick:s[0],limb:e.limb,plane:e.plane,depth:e.value,down:s[64+e.index]===(e.plane?e.tick:-e.tick)})
+    else if(e.type===H.Rail){
+     // From version 26 on a touch does not know yet what becomes of the pole.
+     const hit=this.efforts.filter(q=>q.gate===e.index&&!q.stop).at(-1)?.touches??[]
+     if(!hit.some(t=>t.down)){const t=hit.filter(t=>t.limb===e.limb).at(-1)??hit.at(-1);if(t)t.down=true}
+    }
     else if(e.type===H.Landing&&now)now.down=s[0]
     else if(e.type===H.Refusal){
      // Why it stopped was noted in the live ride and is kept with it.
