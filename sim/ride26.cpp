@@ -109,6 +109,7 @@ struct World{
  int chosen,rubbed,looked,ducked,duckWhy,landLead,slipFoot,emptied,prompted;
  float first;                  // the first stride after the last fence, as a share of a whole one
  float wet,passes,toGrip,toDeep;
+ float bites;                  // long studs in firm ground: the foot stops dead, 0 to 1
  int placed;                   // the ground differs from place to place
  float late;                   // share of a stride by which the forefeet come later after a landing
  float loose,wary;             // seconds that he has been hanging on, and how carefully the horse lands
@@ -462,6 +463,8 @@ void fall(int cause,float side){
 void shake(float amount,int cause,float side,bool holds){
  if(s.down>0||amount<=0)return;
  amount*=(1+.3f*(s.irons>0))*(1+.6f*(1-s.seat)); // who sits loosely is thrown more
+ // Short leathers carry him over a fence. On the flat a long leg lies round the horse and holds.
+ amount*=1+settings[33]*(s.air>=0||holds||w.sinceSeat<.5f?-tune.leatherOver:tune.leatherFlat);
  if(side==0)side=chance(int(s.tick),7)<.5f?-1:1;
  // Nobody falls out of a clear sky. Until he has hung on with a stirrup gone for
  // a while, he gets hold of the mane. After that the next one can throw him.
@@ -749,7 +752,7 @@ float beat(int gait,int leg,bool right){
 void tread(float u,float v,float share){
  if(!w.placed)return;
  const going::Feel f=going::at(u,v,w.wet,w.passes);
- w.toGrip=mix(w.toGrip,1-(1-(float)f.grip)*(1-min(.95f,tune.studs*(.4f+.6f*settings[35]))),share);w.toDeep=mix(w.toDeep,(float)f.depth*tune.sink,share);
+ w.toGrip=mix(w.toGrip,1-(1-(float)f.grip)*(1-min(.95f,tune.studs*(.4f+.6f*settings[35]))),share);w.bites=max(0.f,settings[35]-1)*ease(.80f,.97f,(float)f.grip);w.toDeep=mix(w.toDeep,(float)f.depth*tune.sink,share);
  s.surface=f.surface;s.depth=f.depth;
 }
 void emitStep(int i,float x,float z,float dx,float dz){
@@ -1394,6 +1397,7 @@ void pressing(horse::Aids&a){
   if(l>0){
    w.given+=one;w.met+=one*open;s.beat=w.met/max(.001f,w.given);
    w.dull=clamp(w.dull+one*(.03f+.34f*(1-open))*(1+.5f*settings[34]));
+   s.heat=clamp(s.heat+one*tune.spurHeat*settings[34]*w.t.temper);
   }
  }
 }
@@ -1465,7 +1469,7 @@ void carry(float wanted){
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
  s.steer=follow(s.steer,wanted,5.4f*(1-.5f*w.recover)*(.5f+.5f*hold));
  // The look and the seat tell him where to. Reins and legs are what turns him.
- a.look=tune.lookTurns*s.steer;a.side=tune.seatTurns*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat;a.up=w.high;
+ a.look=tune.lookTurns*s.steer;a.side=tune.seatTurns*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
  // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.
  if(fabsf(s.steer)>.35f&&(turns()||fabsf(input.leg[0]-input.leg[1])>.12f))a.behind[s.steer>0?0:1]=1;
  pressing(a);helped(a,s.steer);changing(a);
@@ -1657,7 +1661,7 @@ void ride(){
  // Strength goes with pace, with holding him together, uphill and in deep ground.
  const float lasts=1+tune.staminaTrait*(.5f-w.t.stamina)*2;
  const float work=xc?tune.tireGallop/max(60.f,s.limit)*sq(sq(s.speed/9.5f)):tune.tireCanter*sq(s.speed/6);
- s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*(hands?.8f*min(1.f,leg*1.35f)*hand:both)*(xc?.1f:1):s.speed<3?-.004f:0));
+ s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+tune.studTires*w.bites-tune.leatherLight*settings[33]+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*(hands?.8f*min(1.f,leg*1.35f)*hand:both)*(xc?.1f:1):s.speed<3?-.004f:0));
  s.fatigue=1-s.tank;
  if(s.tank<.22f&&!w.emptied){w.emptied=1;emit(Empty,-1,s.tank);}
 
@@ -1784,6 +1788,8 @@ void land(){
   w.wary=1;s.tank=clamp(s.tank-.04f*how);stumble(how,first,Touch);
  }else if(trip>.1f&&s.down<=0)w.wary=1,stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
  else shake(tune.seatLand*(1.1f-s.balance)*(.4f+.6f*hard)*(1.3f-s.seat),Balance,0);
+ // Long studs in firm ground: the foot cannot give, and the leg takes the whole blow.
+ if(w.bites>0){s.balance=max(.12f,s.balance-tune.studJars*w.bites*(.5f+.5f*hard));s.tank=clamp(s.tank-.004f*w.bites);}
  // Still folded as the forefeet land, he falls onto the neck. And the horse remembers a hand
  // that caught him in the mouth.
  const float over=helps(2)?0:max(0.f,w.sat-.32f);

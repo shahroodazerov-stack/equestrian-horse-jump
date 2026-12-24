@@ -174,6 +174,12 @@ X(seatSpot,     .30f,  "share", "a bad distance throws him about more") \
 X(seatTrip,     .44f,  "share", "stumbles, slips, spooks and bucks unseat him more") \
 X(seatStop,     .55f,  "share", "a stop unseats him more") \
 X(seatLand,     .16f,  "share", "hard landings unseat him more") \
+X(leatherOver,  .22f,  "share", "short leathers hold him better over a fence, long ones worse") \
+X(leatherFlat,  .28f,  "share", "short leathers let him be thrown more by a shy or a slip, long ones less") \
+X(leatherLight, .06f,  "share", "short leathers keep more of his weight off a tired back") \
+X(spurHeat,     .006f,  "share", "spurs heat a hot horse more with each leg aid") \
+X(studTires,    .30f,  "share", "long studs in firm ground tire him more") \
+X(studJars,     .05f,  "share", "long studs in firm ground jar him more as he lands") \
 X(ironSeat,     .40f,  "share", "a stirrup goes sooner") \
 X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 /* Strength, 1 is a full tank */ \
