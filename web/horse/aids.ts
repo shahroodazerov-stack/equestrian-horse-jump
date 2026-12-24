@@ -50,10 +50,21 @@ export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
 // the head comes out beside the leg of the rider, low, and the body goes on straight.
 // In a turn the outside rein holds his shoulder and does not bend him: there it only lets the neck
 // stand straighter. The inside one alone pulls the neck round, and that is what one should see.
-export type Pull={one:number,both:number}
+// Without the outside rein he looks into the turn and goes on outwards: the neck is bent far too much
+// to the inside, the shoulder falls out of the turn over the outside foreleg and the quarters come in.
+// loose says how much of that there is, above nought in a turn to the right, by the same sum as the core
+// (shoulders in step()). Where the game holds the hands he always has the rein.
+export type Pull={one:number,both:number,loose:number}
 export function pulls(s:Float32Array,turn=s[32],[left,right]:readonly number[]=[clip(s[Aid.ReinL]),clip(s[Aid.ReinR])]):Pull{
  const hardL=smooth((left-.50)/.36),hardR=smooth((right-.50)/.36),apart=hardL-hardR,corner=s[4]*turn/9.81
- return {one:apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1),both:Math.min(hardL,hardR)}
+ const inside=(right-left)*Math.sign(corner),held=clip(.30+1.1*s[13]-(inside>0?.80:.75)*inside)
+ return {one:apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1),both:Math.min(hardL,hardR),loose:Math.sign(corner)*smooth((Math.abs(corner)-.07)/.24)*smooth((.62-held)/.52)}
+}
+// From 26 on the neck is a part of the body that the core itself bends, below nought to the left (St.Bend, 171),
+// and the controls are other ones. Then it is that bend that is shown, with nothing worked out again.
+const bentBy=(s:Float32Array,turn:number):Pull=>{
+ const bend=s[171]||0,corner=s[4]*turn/9.81,in_=bend*Math.sign(corner),loose=smooth((Math.abs(corner)-.07)/.24)*smooth((in_-.22)/.30)
+ return {one:clip(-bend/.55,-1,1)*(1-loose),both:pulls(s,turn).both,loose:Math.sign(corner)*loose}
 }
 // A hand goes from nothing to all in a tenth of a second and back. Forty kilos of neck do not: they
 // start late, swing over and arrive. Without this the head jumped 6 degrees a tick at the moment the
@@ -63,14 +74,16 @@ export function pulls(s:Float32Array,turn=s[32],[left,right]:readonly number[]=[
 // forwards and backwards. The numbers are those of reins() in the core. Where the game rides the
 // hands, or nobody kept the controls, the rein of the state has to do.
 export function neckAfter(steps:Steps|undefined,s:Float32Array,version:number,turn=s[32]):Pull{
+ if(version>=26)return bentBy(s,turn)
  let i=(steps?.length??0)-1;while(i>=0&&steps![i].tick>s[0])i--
- if(version<since||i<0||Math.floor(steps![i].input[6]/6)%2)return pulls(s,turn)
- const tau=9,taken=(age:number)=>1-(1+age/tau)*Math.exp(-age/tau),slack=.55*Math.max(0,s[Aid.Weight]);let one=0,both=0,had=0
+ if(version<since||i<0)return pulls(s,turn)
+ if(Math.floor(steps![i].input[6]/6)%2)return {...pulls(s,turn),loose:0}
+ const tau=9,taken=(age:number)=>1-(1+age/tau)*Math.exp(-age/tau),slack=.55*Math.max(0,s[Aid.Weight]);let one=0,both=0,loose=0,had=0
  for(;i>=0&&had<1;i--){
   const age=s[0]-steps![i].tick,now=i&&age<150?taken(age):1,w=now-had,q=steps![i].input;had=now;if(!w)continue
-  const soft=.42*(1-.9*slack)+.5*clip(q[3])*(1-.8*slack),by=.22*clip(q[0],-1,1)+.4*clip(q[2],-1,1),p=pulls(s,turn,[clip(soft-by),clip(soft+by)]);one+=w*p.one;both+=w*p.both
+  const soft=.42*(1-.9*slack)+.5*clip(q[3])*(1-.8*slack),by=.22*clip(q[0],-1,1)+.4*clip(q[2],-1,1),p=pulls(s,turn,[clip(soft-by),clip(soft+by)]);one+=w*p.one;both+=w*p.both;loose+=w*p.loose
  }
- return {one,both}
+ return {one,both,loose}
 }
 // free is nought over a fence, where the jump has the body, t the clock in seconds.
 export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],pull:Pull=pulls(s)){
@@ -114,13 +127,15 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
   const wring=8.3*t+.9*Math.sin(2.1*t),hard=.62+.38*smooth(.5+.9*Math.sin(1.3*t))
   m.swish+=cross*1.60*hard*Math.sin(wring);m.flag+=cross*hard*(.12+.22*Math.cos(wring));m.clamp+=cross*hard*Math.max(0,-.45*Math.cos(wring));ears(m,-1.0*cross)
  }
- const {one,both}=pull,lost=w*smooth((.42-Math.max(held,right))/.42)
+ const {one,both,loose}=pull,lost=w*smooth((.42-Math.max(held,right))/.42)
  // One hard rein. Head and neck come round to it until eye, cheek and rein stand beside the rider, the
  // quarters step out to the other side and the tail goes with them. He stays upright: that tells it from one who hangs.
  // The lens of the game stands half a metre to the right of him, so what he does to the left has the
  // rider in front of it: there the neck goes farther round, and the quarters fall out more.
  const left=smooth(one*3);add(m,free*one,{bend:.62+.14*left,face:.42+.08*left,tilt:-.14-.05*left,swing:.105+.050*left,yaw:.050+.015*left,roll:-.030})
  add(m,free*Math.abs(one),{head:-.020,jaw:.30,neck:-.115,up:-.036})
+ // The other fault of the hand: see Pull. The quarters go the other way than under one hard rein.
+ const fell=w*loose,near=smooth(-loose*3);add(m,fell,{bend:-.50-.10*near,face:-.30-.06*near,tilt:.10,swing:.135,yaw:.060,aside:-.13,roll:.02});add(m,Math.abs(fell),{neck:-.050,jaw:.14,up:-.012})
  add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*going*Math.cos((canter?1:2)*phase+.6)

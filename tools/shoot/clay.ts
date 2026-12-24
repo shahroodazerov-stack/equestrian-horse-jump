@@ -73,7 +73,8 @@ const placeOf=Object.fromEntries(Object.entries(Aid).map(([k,i])=>[k.toLowerCase
 let aid:string|undefined=o.aid
 function ride25(s:Float32Array){if(aid===undefined)return;const said={...quiet,...Object.fromEntries(aid.split(',').filter(Boolean).map(q=>{const [k,v]=q.split(':');return [k.toLowerCase(),+v]}))};for(const k in said)s[placeOf[k]]=said[k]}
 // Reins that are laid over a ride count only where the game holds them: input 6 says so, plus 6.
-const held=(steps:any)=>aid===undefined?steps:steps?.map((q:any)=>({...q,input:q.input.map((x:number,i:number)=>i===6&&Math.floor(x/6)%2===0?x+6:x)}))
+// "col":.1 is how far he is held together. With it nobody holds the hands for him, and without an outside rein he falls out.
+const held=(steps:any)=>aid===undefined?steps:o.col!==undefined?undefined:steps?.map((q:any)=>({...q,input:q.input.map((x:number,i:number)=>i===6&&Math.floor(x/6)%2===0?x+6:x)}))
 // The controls of the ride with one more aid in them, and what the core would make of it.
 function tapped(steps:typeof lives[0]['rec']['steps'],s:Float32Array){
  const q=o.tap as {tick:number,kind?:string,beat?:number}|undefined;if(!q)return steps
@@ -130,7 +131,7 @@ const at=new Float32Array(n*3),seen=new Float32Array(n*3),up=new Float32Array(n*
 const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='behind'||from==='quarter'?.35:.6).normalize()
 const poseAt=(t:number)=>{
  const {s,touch,prepared,turn,look,shoes,version}=frame(t)
- ride25(s);const at25=(v:number)=>aid===undefined?v:Math.max(v,since)
+ if(o.turn!==undefined)s[32]=o.turn;if(o.col!==undefined)s[13]=o.col;ride25(s);const at25=(v:number)=>aid===undefined?v:Math.max(v,since)
  if(live||told||feel||aid!==undefined||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:at25(live.rec.version),steps:held(tapped(live.rec.steps,s)),start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:at25(22)},s)
  if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))

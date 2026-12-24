@@ -32,23 +32,25 @@ export const gaits=(speed:number):Gaits=>({
 // halt has no swing left. stop is how far a refusal has come, where no stride is finished,
 // and ran says that he came to it in the canter: the core calls the rest of that a trot.
 // A canter comes over a third of its first stride, and all that belongs to it comes with it.
-// At 5.6 m/s and faster nobody strikes off: there one slow tick at the end of a stride is the core counting
-// his strides anew, and it threw the neck 7 degrees out and back within two ticks.
+// At 5.6 m/s and faster nobody strikes off: there a slow tick at the end of a stride is only the core counting
+// his strides anew.
 const striking=(s:Float32Array)=>s[5]>=3&&s[19]<0?smooth((1.39-s[10])/.14)*(1-smooth((s[4]-5.1)/.5)):0
 export const begun=(s:Float32Array,revision:number)=>revision<23||s[6]<3?1:1-striking(s)*(1-smooth(s[7]/.36))
+// Too slow for a canter he falls into a trot at the end of the stride, asked or not. Where the leg is the
+// rider's own, from 25 on, that happens to everybody. Whatever he has only at the canter has to be gone by
+// then: what he gets ready for a fence went in one tick, and the neck jumped up by 7 degrees.
+// A slow beat is not only the first stride of a canter: held back by three long half-halts he has it too.
+// Only a wish of the last two seconds (fresh) tells the two apart.
+const side=(turn:number)=>1-smooth(Math.min(turn,1-turn)/.3)
+export const falling=(s:Float32Array,revision:number,fresh=0)=>revision<25||s[6]<3||s[5]<3?0:smooth((4.36-s[4])/.19)*(1-striking(s)*fresh)*side(s[7])
 export function gaitsOf(s:Float32Array,revision:number,asked=0,stop=0,ran=false,fresh=0):Gaits{
  const v=s[4],by=gaits(v),turn=s[7]
  if(revision<23)return by
- // Too slow for a canter he falls into a trot at the end of the stride, asked or not. Where the
- // leg is the rider's own, from 25 on, that happens to everybody.
- const near=1-smooth(Math.min(turn,1-turn)/.3),slow=revision<25?0:smooth((4.36-v)/.19)
- // A slow beat is not only the first stride of a canter: held back by three long half-halts he has
- // it too, and falls out of it while his rider still asks for it. Only a wish of the last two seconds
- // tells the two apart. Without that the whole wave went in one tick and the back jumped 4.5 cm.
+ const near=side(turn),slow=revision<25?0:smooth((4.36-v)/.19)
  if(stop&&ran)return {walk:0,trot:0,canter:(1-stop)*(1-slow*near),gallop:0}
  if(s[6]<3){const loose=(1-asked*heldBack(v,s[5]))*(1-stop);return {walk:by.walk*loose,trot:by.trot*loose*(1-(revision>=25&&s[5]>=3?1:fresh)*smooth((v-3.35)/.45)),canter:0,gallop:0}}
- const up=s[5]>=3,first=striking(s),last=up?slow*(1-first*(revision<25?1:fresh)):asked*smooth((4.6-v)/.43)
- return {walk:0,trot:0,canter:(1-stop)*begun(s,revision)*(1-last*near),gallop:by.gallop}
+ const last=s[5]>=3?falling(s,revision,fresh):asked*smooth((4.6-v)/.43)*near
+ return {walk:0,trot:0,canter:(1-stop)*begun(s,revision)*(1-last),gallop:by.gallop}
 }
 // Share of the stride for which a foot stands at the canter, as the core has it.
 export function contactOf(speed:number,revision:number){
