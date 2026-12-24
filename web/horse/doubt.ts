@@ -21,7 +21,7 @@ export function wavering(s:Float32Array,version:number){
  // Whoever has just struck off is slow and not dying. begun lets it run out into the trot.
  // 25 lets go of the canter at 4.17 m/s, 26 below 5.2 when nobody carries him.
  const [from,over]=version<26?[4.65,.40]:[4.80,.40]
- return .55*smooth((from-s[4])/over)*(1-smooth(s[St.Leg]/.30))*(1-smooth(clip(s[36])/.25))*smooth(steady(s,5)-2)*smooth((changeOf(s,version).struck-.8)/.7)*begun(s,version)
+ return .55*smooth((from-s[4])/over)*(1-smooth(steady(s,St.Leg)/.30))*(1-smooth(clip(s[36])/.25))*smooth(steady(s,5)-2)*smooth((changeOf(s,version).struck-.8)/.7)*begun(s,version)
 }
 export const doubting=(s:Float32Array,version:number)=>version>=told?clip(s[Place.Doubts]):0
 // t the clock in seconds, seed the number of the horse: each has an ear of his own for the rider.

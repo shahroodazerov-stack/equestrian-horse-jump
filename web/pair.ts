@@ -23,7 +23,7 @@ import {gazing} from './horse/gaze'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
-import {notTooDeep} from './horse/stride-behind'
+import {levelled} from './horse/stride-behind'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {parts,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
@@ -483,7 +483,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   form.sink-=aft.lift
   const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter,aft,form)
   // However much comes together, a canter is no levade (stride-behind.ts).
-  if(!xc&&!air){const up=notTooDeep(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y-s[17],s,landing,revision);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
+  if(!xc&&!air){const up=levelled(V(-.540,1.621,0).applyMatrix4(pelvis.local).applyMatrix4(base).y-s[17],s,landing,revision);pelvis.local.elements[13]+=up;pelvis.dock.y+=up}
   const hind=base.clone().multiply(pelvis.local)
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)

@@ -102,7 +102,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // the shoulder of the rider: that nobody else shows but the one who fights, and his head never stands still.
  // He is flexed a hand's breadth to the right, where the lens can see it, but never to the outside of a turn to the left.
  const flexed=(1-smooth((-s[4]*s[32]/9.81-.02)/.12))*(1-strong(against))
- add(m,round,{neck:.385-.15*strong(against),head:-.42,chest:.015,up:.014,pitch:.028-.019*strong(against),tuck:.105,sink:.084+.022*high,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.06,crest:.036,flag:.57,bend:-.215*flexed,face:.050*flexed})
+ add(m,round,{neck:.315-.11*strong(against),head:-.42,chest:.015,up:.014,pitch:.028-.019*strong(against),tuck:.105,sink:.084+.022*high,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.06,crest:.036,flag:.52,bend:-.215*flexed,face:.050*flexed})
  ears(m,-.18*round)
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, hind feet trail and are hardly picked up, the tail is a dead rope between the quarters.
@@ -148,7 +148,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // every stride and as even as a bell, and the hind feet step on into the prints of the forefeet. The tail is
  // carried and no more: it falls from the dock in an arch, open, and hangs into the swing of the back.
  const bell_=Math.sin(phase-.6),free_=1-.6*round
- add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.42*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03,under:.05*(1-round),
+ add(m,flow,{neck:.045+.03*spring,head:.02,up:-.004*round-.022*(1-round),step:.40*(1-.4*round),bounce:.08*(1-.95*round),sink:-.055*high*(1-round),flag:.36*free_,open:.9,mane:1.1,nostril:.20,lid:-.12,tuck:.03,under:.05*(1-round),
   swish:.56*Math.sin(phase+.4),roll:.085*bell_,yaw:-.060*Math.sin(phase-.2),aside:.028*bell_,swing:-.020*Math.sin(phase-.2),lilt:.14*free_})
  // First one ear goes back to the rider and forward again, a moment later the other, over and over. And now and
  // then, as he lands on the forefeet, he blows softly through the nose.

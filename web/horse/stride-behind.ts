@@ -24,10 +24,10 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number){
 // Half a dozen things let the croup down at the canter, each of them right by itself: the wave of the
 // stride, the trunk that tips up, hips that close, a collected horse, a half-halt. Together it was 40 cm
 // at the moment when both hind feet are under him, and then thigh and stifle vanish in the flank and a ball
-// stands on two thin legs. A real croup goes down 10 to 15 cm from where it stands. Here are the metres that
-// it has to come up again. Before the push and after a landing he may go as deep as the jump wants.
-const stands=1.621,free_=.055,most=.105
-export function notTooDeep(croup:number,s:Float32Array,landing:number,version:number){
- const on=version<22?0:begun(s,version)*(1-smooth(clip(s[36]-.35)/.5))*smooth(landing/.36),drop=stands-croup
- return on&&drop>free_?on*(drop-free_-most*Math.tanh((drop-free_)/most)):0
+// stands on two thin legs. A real croup goes down 10 to 15 cm from where it stands, and up by less than ten.
+// Here are the metres that it has to come up or down again. Before the push and after a landing he may go as deep as the jump wants.
+const stands=1.621,bent=(x:number,free:number,most:number)=>x>free?x-free-most*Math.tanh((x-free)/most):0
+export function levelled(croup:number,s:Float32Array,landing:number,version:number){
+ const on=version<22?0:begun(s,version)*(1-smooth(clip(s[36]-.35)/.5))*smooth(landing/.36);if(!on)return 0
+ return on*(bent(stands-croup,.055,.105)-bent(croup-stands,.045,.070))
 }

@@ -31,10 +31,12 @@ const kind=(gait:number)=>Math.min(3,Math.max(0,Math.round(gait)))
 const only=(gait:number)=>[0,1,2,3].map(g=>Number(g===gait))
 const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:s[St.Left],ready:s[36],spot:s[Dev.Spot]})
 // The core's frame and collection run up and down in straight lines and turn round from one tick to the next, and the
-// wish for a gait jumps. A neck of eighty kilos does not: it takes the mean of the last sixth of a second, and so comes
-// round the corner in a bow. What has been drawn stays, so that a step back reads the same, and the ticks between two
+// wish for a gait jumps. A neck of eighty kilos does not: it takes the mean of the last sixth of a second and more, and so comes
+// round the corner in a bow. A leg that closes is there in one tick too. What has been drawn stays, so that a step back reads the same, and the ticks between two
 // pictures are filled in. A tool that lays another number over the same ride begins afresh.
-const slow=[5,13,161],bow=20
+// The hands close and open in every stride, from 26 on with every beat, and the core's frame goes up and down with them.
+// The neck stands where the hands are over a whole stride, or it would pump.
+const slow=[5,13,St.Leg,161],bows=[20,20,20,60]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
@@ -44,11 +46,11 @@ function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
   const {seen,sure}=known[i];if(sure[tick]&&Math.abs(seen[tick]-s[place])>1e-5){seen.fill(NaN);sure.fill(0)}
   seen[tick]=s[place];sure[tick]=1
   if(goes&&!Number.isNaN(seen[before]))for(let k=before+1;k<tick;k++)if(!sure[k])seen[k]=seen[before]+(seen[tick]-seen[before])*(k-before)/(tick-before)
-  let sum=0,n=0;for(let k=tick;k>Math.max(-1,tick-bow)&&!Number.isNaN(seen[k]);k--){sum+=seen[k];n++}
+  let sum=0,n=0;for(let k=tick;k>Math.max(-1,tick-bows[i])&&!Number.isNaN(seen[k]);k--){sum+=seen[k];n++}
   return sum/n
  })
 }
-// The same number of the state as his body takes it: place is 5, 13 or 161, any other comes back as it is.
+// The same number of the state as his body takes it: place is one of slow, any other comes back as it is.
 export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:s[place]}
 // Called for every picture before the pose. eye is the horse that is drawn, ride anything that stays the same for one ride.
 export function watch(eye:object,ride:object,s:Float32Array,version:number):Change|undefined{

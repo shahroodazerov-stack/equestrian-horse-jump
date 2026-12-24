@@ -53,4 +53,4 @@ let start=performance.now();for(let t=900;t<1020;t++)at(horse,t);const each=(per
 console.log('ms for a pose',+each.toFixed(2),'with a leap',+leapt.toFixed(1))
 // Carried high, with the rider in rhythm and the horse in a frame, the hair still falls from the dock and does not fly level.
 {let back=0,down=0;const lofty=make();for(let t=1820;t<2030;t+=3){at(lofty,t,{161:.8,156:1});if(t>1900){const e=ends(lofty);back+=e.back;down+=e.down}}
- const below=Math.atan2(down,back)*180/Math.PI;console.log('carried high it hangs',+below.toFixed(0),'degrees below level');assert(below>38,'a carried tail flies level')}
+ const below=Math.atan2(down,back)*180/Math.PI;console.log('carried high it hangs',+below.toFixed(1),'degrees below level');assert(below>38,'a carried tail flies level')}
