@@ -15,12 +15,15 @@ import * as T from 'three'
 import {stage} from '../../tests/people/jolt-kit'
 import {pieces} from '../../web/people/suit'
 import {poseOf,savedRide} from '../../tests/people/behind-kit'
+import {aided,begins} from '../../tests/people/aids-kit'
 import {mare} from '../../tests/rig-canvas'
 import {ridden} from './scripted'
 import {chaseFrame,pursuit} from '../../web/pursuit'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
 async function film(){
- const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,run.course.mode,!o.high,run.course)
+ const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,run.course.mode,!o.high,run.course)
+ // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
+ if(scene.ride.aid)scene.tick??=begins(run,scene.ride.aid)
  const show=(_:unknown,t:number)=>{const s=poseOf(actor,run,scene.tick+Math.round(t*120));actor.root.updateMatrixWorld(true);return s}
  // Where the lens is: it has to have followed for a while.
  const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
@@ -34,7 +37,9 @@ const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],collar:
 const v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 views.forEach((view,row)=>times.forEach((t,k)=>{
  show(scene,t)
- const X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9),e=typeof view==='string'?eyes[view]:view
+ const X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9),e=(typeof view==='string'?eyes[view]:view).slice()
+ // In a real ride the horse goes anywhere: the lens stays at his side.
+ if(scene.ride&&view!=='follow')for(const i of [0,3]){const y=actor.root.rotation.y,x=e[i],z=e[i+2];e[i]=x*Math.cos(y)+z*Math.sin(y);e[i+2]=z*Math.cos(y)-x*Math.sin(y)}
  const home=o.world?new T.Vector3(...o.world as [number,number,number]):actor.root.position.clone()
  if(o.follow&&actor.way.fallen)home.lerp(actor.way.fallen.at.clone().setY(actor.root.position.y),Math.min(1,actor.way.fallen.since/.6))
  const cam=new T.PerspectiveCamera(e[6],W/H,.1,100);cam.position.set(e[0],e[1],e[2]).add(home);if(view==='top')cam.up.set(1,0,0);cam.lookAt(e[3]+home.x,e[4]+home.y,e[5]+home.z)

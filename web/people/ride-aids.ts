@@ -1,0 +1,133 @@
+// The rider does what the player does. From version 25 of the riding on, the state says where he
+// sits (Weight), when he uses the leg (Leg), what each hand feels (ReinL, ReinR) and whether the
+// horse pulls (Against). Here those numbers move a body that has mass: every aid is a spring
+// with its own speed, seat first, then shoulders, then the hand. ride-look.ts keeps the
+// springs for every tick with the ride, so that a replay and a step back show the same.
+//
+// What the eye of a trainer looks for, and what is made of it:
+//  leg         both calves close, the heel goes down and back, the loin braces for a moment
+//  sitting up  hips under, loin tall, shoulders back and down, elbows to the ribs, fists shut
+//  forward     the hip closes, the seat leaves the leather, the hands go up along the neck
+//  one rein    that fist turns in and comes back to the hip, the other one gives
+//  he pulls    arms drawn straight, shoulders forward, feet braced. Let go, he falls back
+//  left behind the horse goes and he does not: shoulders back, arms stretched to the bit, feet
+//              in front, down on the cantle, and two strides until he has found his seat
+//  too early   on the neck before the horse has left the ground, lower leg behind him
+//  on the neck still folded when the forefeet land: he props himself on both hands
+import {clip} from '../mesh'
+import {St} from '../../content/ride-events'
+const {sin,cos,max,min,PI}=Math,dt=1/120
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
+const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((t-up)/down)
+
+// ---- Springs ---------------------------------------------------------------------
+// How quick each part of him is (radians a second) and how well damped. Below 1 it swings on.
+const springs={
+ calf:[46,1],heel:[30,.9],loin:[30,.85],        // the leg aid
+ hips:[34,.95],chest:[25,.80],                  // where he sits, -1 to 1
+ fold:[17,.90],                                 // the same over a fence, where the way is long
+ left:[34,.95],right:[34,.95],                  // what each hand holds
+ pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
+ early:[15,.85],behind:[19,.62],prop:[21,.8]    // what goes wrong at a fence
+} as const
+type Part=keyof typeof springs
+const parts=Object.keys(springs) as Part[]
+// Where they lie in the list of ride-look.ts: first what the last tick was, then place and speed of each.
+const FROM=10,OLD=9,SPRINGS=FROM+OLD
+const [ON,WAS_W,WAS_L,WAS_R,WAS_LEG,TAP,LATE,SOON,SINCE]=Array.from({length:OLD},(_,i)=>FROM+i)
+export const aidsLength=SPRINGS+2*parts.length
+// The fold that goes with the horse, as the riding counts it (fold() in sim/ride25.cpp).
+const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
+export function trackAids(a:number[],s:Float32Array){
+ if(!s[St.Aids])return
+ const w=s[St.Weight],l=s[St.ReinL],r=s[St.ReinR],leg=s[St.Leg],x=s[19],air=x>=0,before=!a[ON]
+ if(before){a[ON]=1;a[WAS_W]=w;a[WAS_L]=l;a[WAS_R]=r;a[WAS_LEG]=leg;a[TAP]=a[SINCE]=9;for(const k of parts)a[SPRINGS+2*parts.indexOf(k)]=k==='left'?l:k==='right'?r:0}
+ // A muscle knows where it is going before the weight has got there: that is why one sees the
+ // key in the same picture.
+ const lead=(i:number,now:number,much:number,lo:number)=>{const v=(now-a[i])/dt;a[i]=now;return min(1,max(lo,now+much*v))}
+ const weight=lead(WAS_W,w,.085,-1),hand=[lead(WAS_L,l,.05,0),lead(WAS_R,r,.05,0)]
+ // A tap closes the calf for a tenth and a half of a second. Where the leg is ridden for him it
+ // only breathes with the stride.
+ a[TAP]=leg>a[WAS_LEG]+.05&&leg>.9?0:min(9,a[TAP]+dt);a[WAS_LEG]=leg
+ const helped=a[TAP]>1&&leg>0?leg*(.22+.30*(.5+.5*cos(2*PI*(s[7]-.95)))):0,press=a[TAP]<.15?1:helped
+ // Over a fence. The riding tells how the fold was when it is over, the body has to know now.
+ if(air&&a[SINCE]>0){a[SINCE]=0;a[LATE]=0;a[SOON]=clip((w-.30)/.6)}
+ if(!air)a[SINCE]=min(9,a[SINCE]+dt)
+ const total=max(.4,s[43]),gap=air?max(0,right(x)-max(0,w)-.20):0
+ if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
+ const near=!air&&s[6]>=3&&s[21]>0&&a[SINCE]>.5?1-ramp(s[21],4.5,8.5):0
+ const to:Record<Part,number>={
+  calf:press,heel:press,loin:press,hips:weight,chest:weight,fold:air||a[SINCE]<.5?w:max(0,w),left:hand[0],right:hand[1],
+  pull:s[St.Against],loose:0,
+  early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
+  behind:air?clip(1.7*gap*(1-ramp(x,.45,.62))+a[LATE]):a[LATE],
+  prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0)
+ }
+ parts.forEach((k,i)=>{
+  const [quick,damped]=springs[k],p=SPRINGS+2*i
+  // Whoever has leaned against it falls back when it is gone.
+  const aim=k==='loose'?clip(-a[SPRINGS+2*parts.indexOf('pull')+1]*.75-.12):to[k]
+  a[p+1]+=(quick*quick*(aim-a[p])-2*damped*quick*a[p+1])*dt;a[p]+=a[p+1]*dt
+ })
+}
+export type Aids=Record<Part,number>&{since:number}
+// Undefined for a ride without real aids. lag: how far the picture lies before the last tick.
+export function aidsOf(a:readonly number[],lag=0):Aids|undefined{
+ if(!a[ON])return undefined
+ const out={since:a[SINCE]-lag*dt} as Aids;parts.forEach((k,i)=>{out[k]=a[SPRINGS+2*i]-lag*dt*a[SPRINGS+2*i+1]})
+ return out
+}
+
+// ---- Three people do the same -------------------------------------------------------
+// How much of each he shows. seat: hips. trunk: shoulders. fist: hands. calf. wide: elbows go out
+// with it instead of in. Elena does it with the seat and one hardly sees the hand. Marcus uses
+// everything, elbows too. Marta is stiff in the loin: hers comes from the shoulders and the
+// heel comes up.
+type Way={seat:number,trunk:number,fist:number,calf:number,heel:number,wide:number}
+const ways:readonly Way[]=[
+ {seat:1.12,trunk:.92,fist:.80,calf:.92,heel:1.1,wide:-.020},
+ {seat:.95,trunk:1.10,fist:1.22,calf:1.18,heel:.9,wide:.004},
+ {seat:.68,trunk:1.06,fist:1.02,calf:1.05,heel:.35,wide:-.012}
+]
+// ---- What the body makes of it -------------------------------------------------------
+// Metres and radians on top of the seat of the gait. Forward and up are above nought.
+export type Answer={
+ pelvis:number,chest:number,ahead:number,lift:number,head:number
+ across:number,tilt:number                  // beside the neck instead of in it
+ shoulders:[number,number]                  // forward, up
+ foot:[number,number,number],sole:number,toe:number // forward, up, out; heel down; toe out
+ hand:[number,number][],turned:number[]     // each hand forward and up, and how far the fist turns in
+ elbow:number[],back:number                 // out, and behind the ribs
+ grip:[number,number],hangs:[number,number] // closed fist, and a rein that hangs
+ prop:number,give:number,stretch:number
+}
+const EASY=.46
+export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number):Answer{
+ const h=ways[who]??ways[0],ground=1-air
+ const hold=[a.left,a.right],takes=hold.map(x=>clip((x-EASY-.04)/.46)),gives=hold.map(x=>clip((.36-x)/.36)),both=min(takes[0],takes[1])
+ const e=clip(a.early),b=clip(a.behind,0,1.15),n=clip(a.prop,0,1.1),p=clip(a.pull,0,1.1),q=max(0,a.loose)
+ // Two hands that take ask for the seat as well: a half-halt without it is only pulling.
+ const up=(x:number)=>ground*(max(0,-x)+.45*both*(1-.7*p)*(1-max(0,x))),sitH=min(1.15,up(a.hips)),sitC=min(1.2,up(a.chest))
+ const fH=ground*max(0,a.hips)*(1-n),fC=ground*max(0,a.chest)*(1-n)
+ // The back works against a horse that pulls, once a stride.
+ const work=p*sin(phase-.6)*(.4+.6*canter)
+ // Whoever was left behind comes down behind the movement and is thrown after it.
+ const thrown=ground*min(1,b*1.6)*bell(a.since-.13,.17,.34)
+ const calf=h.calf*a.calf,heel=a.heel
+ const elbow=takes.map((t,i)=>(h.wide-.012)*max(sitC,.8*t)+(who===1?.016*t:0)-.010*p+.030*b+.028*n+.012*gives[i])
+ return {
+  pelvis:-.24*h.seat*sitH+.26*fH-.065*h.seat*a.loin-.13*p-.07*q-.24*b+.10*thrown+.26*e+.18*n,
+  chest:-.40*h.trunk*sitC+.46*fC-.050*h.trunk*a.loin+.15*p+.06*work-.24*q-.44*b+.34*thrown+.46*e+.34*n,
+  ahead:.018*sitH-.030*fH+.008*a.loin-.02*p-.085*b+.075*e+.075*n,
+  lift:-.010*sitH+.046*fH-.004*a.loin+.040*e+.038*n-.012*thrown,
+  head:.05*sitC+.12*fC-.10*p-.10*b+.10*thrown-.10*e+.12*n,
+  across:.030*e,tilt:.16*e,
+  shoulders:[-.030*sitC+.036*p+.008*work+.012*fC+.040*b,-.014*sitC+.010*a.loin+.006*b+.022*n],
+  foot:[-.050*calf+.022*sitH+.060*p+.150*b-.150*e-.085*n,-.004*calf+.030*b+.055*e+.030*n,-.026*calf+.018*b+.008*e],
+  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.20*calf-.06*b,
+  hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.018*sitC)+.105*p+.040*gives[i]+.012*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
+  turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
+  grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
+  prop:n,give:.42*fC,stretch:b
+ }
+}

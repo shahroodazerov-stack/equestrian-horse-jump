@@ -58,6 +58,7 @@ export type Riding={
  air:boolean,arc:number,since:number           // since the last landing, in seconds
  ready:number,size:number                      // prepared for the take-off, and how big the jump is, 0 to 1
  deep:number,long:number                       // how it went, see jump-form.ts
+ fold?:number                                  // from version 25 on: how far the rider himself folds, 1 is all the way
 }
 export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,catch:number,low:number,slack:number,heel:number,base:number,above:number,shin:number}
 export function seatOf(r:Riding):Seat{
@@ -86,11 +87,14 @@ export function seatOf(r:Riding):Seat{
  let ahead=.030*(post+trot*loaded)-.030*carriage*(1+.6*gallop)*cos(phase-3.6)-.012*gallop-.004*level,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
  const go=(q:number,w:number)=>{
   if(w<=0)return
-  const much=mix(.74,1,size),leanAt=(t:number)=>rad*(15+(lean(t)-15)*(lean(t)>15?much:1))
+  // The curve knows how a good rider folds. From version 25 on this one does it himself: without
+  // his weight nothing is left of the curve but what the horse does to a body that sits.
+  const much=mix(.74,1,size),own=r.fold===undefined?1:mix(.72,1,clip(r.fold))
+  const leanAt=(t:number)=>r.fold===undefined?rad*(15+(lean(t)-15)*(lean(t)>15?much:1)):rad*(15+(Math.min(lean(t),23)-15+33*Math.max(-.2,r.fold))*much)
   // Too close: thrown forward. Too far: the body stays behind and the hands slip on.
   const early=ramp(q,.02,.22)*(1-ramp(q,.45,.80)),form=early*(.13*r.deep-.22*r.long)
   pelvis=mix(pelvis,leanAt(q)-ROUND+.7*form,w);chest=mix(chest,leanAt(q-.035)+ROUND+form,w)
-  head*=1-w;high=mix(high,.001*lift(q)*mix(.8,1,size)-.02*early*r.long,w)
+  head*=1-w;high=mix(high,.001*lift(q)*mix(.8,1,size)*own-.02*early*r.long,w)
   ahead=mix(ahead,.001*back(q)+.03*early*(r.deep-r.long),w)
   hand=mix(hand,give(q)*mix(.8,1,size),w);prop+=w*early*r.deep;down=mix(down,low(q),w);loose=mix(loose,slack(q),w);shin=mix(shin,swing(q)*Math.tanh(Math.max(0,-pitch)*3),w);sole=mix(sole,heel(q)*rad,w)
  }
