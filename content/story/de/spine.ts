@@ -93,14 +93,18 @@ export const spine:Spine={
  'fear.broke':[
   ['Versprochen bis {until}','In {place} bist du mit {horse} auf Wasser über 1,20 zugeritten. Das Versprechen ging bis {until}.']],
  'fear.water.end.over':[
-  ['Vorbei','{First}, {second}, {place}. In {place} war das Wasser die {n}, und danach kam die nächste Nummer.'],
-  ['Das dritte Mal','In {place} ist {horse} übers Wasser gegangen, zum dritten Mal hintereinander. Das letzte Nein war im {since}.']],
+  ['Vorbei','{Clean}, {second}, {place}. In {place} war das Wasser die {n}, und danach kam die nächste Nummer.'],
+  ['Und noch einmal','In {place} ist {horse} übers Wasser gegangen, zum {nth}n Mal hintereinander. Das letzte Nein war im {since}.']],
  'fear.end.over':[
-  ['Vorbei','In {place} ging {horse} {over}, zum dritten Mal hintereinander. Es ist wieder ein Sprung mit einer Nummer.'],
-  ['Das dritte Mal','{Clean}, {second}, {place}. Dreimal ging {horse} {over}, und das letzte Nein war im {since}.']],
+  ['Vorbei','In {place} ging {horse} {over}, zum {nth}n Mal hintereinander. Es ist wieder ein Sprung mit einer Nummer.'],
+  ['Und noch einmal','{Clean}, {second}, {place}. Jedes Mal ging {horse} {over}, und das letzte Nein war im {since}.'],
+  ['Keine Frage mehr','In {place} ging {horse} {over}. Keiner hat die Luft angehalten, und daran hat man es gemerkt.'],
+  ['{Gap} Wochen später','{Gap} Wochen nach dem letzten Nein ging {horse} in {place} {over}, als wäre es nie anders gewesen.']],
  'fear.end.won':[
-  ['Vorbei, und gewonnen','{Stopped} wollte {horse} nicht. Dann kamen {clean}, {second} und {place}, und eins davon hast du gewonnen.'],
-  ['Dreimal ja, einmal Erster Platz','Das letzte Nein war im {since}. In {place} war es vorbei, und unter den dreien war ein Sieg.']],
+  ['Vorbei, und gewonnen','{Stopped} wollte {horse} nicht. Dann kamen {clean}, {second} und {place}, und irgendwo dazwischen hast du eine Prüfung gewonnen, in der es stand.'],
+  ['Ja, und gewonnen','Das letzte Nein war im {since}. In {place} war es vorbei, und eine Prüfung mit so einem Sprung hast du unterwegs gewonnen.'],
+  ['Derselbe Sprung, und gewonnen','Im {since} wollte {horse} nicht. Jetzt geht {er} {over}, und du hast eine Schleife aus einem Parcours, in dem genau das stand.'],
+  ['{Gap} Wochen, und ein Sieg','Vom letzten Nein bis {place} waren es {gap} Wochen. Unterwegs kam ein Sieg, und auch da stand es im Parcours.']],
  'fear.end.sold':[
   ['Jetzt fragt jemand anders','{Horse} ist verkauft, mit {stops} Verweigerungen in Tomeks Heft. Wer {ihn} jetzt hat, kommt irgendwann an denselben Sprung.'],
   ['Verkauft, ohne Antwort','Das Letzte zwischen dir und {horse} war ein Sprung in {place}. Bevor du es wusstest, war {er} weg.']],

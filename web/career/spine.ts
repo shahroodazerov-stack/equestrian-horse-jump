@@ -75,7 +75,8 @@ function fearful(m:Memory,h:number,kind:FenceKind):Run|undefined{
   }else if(touched){without=0;put(at,'touched',5,[last,touched],{then,num:num()},touched)}
   else if(over){
    without=0;clean.push(over);ever++;won||=results(m,{h,from:at,to:at}).some(q=>q.pos===1&&has(q,kind).length>0)
-   const f={then,spot:has(over,kind)[0],since:last.at,places:{clean:clean[0].place,second:clean.at(-2)?.place??over.place},num:{...num(),n:has(over,kind)[0]?.n??0,gap:at-last.at}}
+   const prior=clean.at(-2),names=new Set(clean.slice(-3).map(r=>r.place)).size===Math.min(3,clean.length)
+   const f={then,spot:has(over,kind)[0],since:last.at,places:{...(names?{clean:clean[0].place,second:prior?.place??over.place}:{})},num:{...num(),nth:clean.length,n:has(over,kind)[0]?.n??0,gap:at-last.at}}
    if(clean.length>=enough&&at-last.at>5)put(at,won?'end.won':'end.over',9,[last,...clean.slice(-3)],f,over)
    else if(clean.length===1)put(at,ever>1?'onceagain':'once',6,[last,over],f,over)
    else if(clean.length===2)put(at,'twice',6,clean,f,over)
@@ -188,10 +189,12 @@ export function runs(m:Memory):Run[]{
 // One after the other. When there is a choice, another kind of story than the last
 // one, and of those the one that began last. It is told from where it stands.
 export function chain(m:Memory):{run:Run,from:number}[]{
- const out:{run:Run,from:number}[]=[],list=runs(m);let free=0,kind:SpineKind|undefined
+ const out:{run:Run,from:number}[]=[],list=runs(m),now=nowOf(m);let free=0,kind:SpineKind|undefined
  for(;;){
+  // The end of the last one is still being told. What comes after it is chosen when it is over.
+  if(free>now)return out
   const left=list.filter(r=>!out.some(q=>q.run===r)&&(!r.end||r.end.at>free));if(!left.length)return out
-  const open=left.filter(r=>r.from<=free),other=open.filter(r=>r.kind!==kind)
+  const open=left.filter(r=>r.from<free),other=open.filter(r=>r.kind!==kind)
   const at=open.length?free:left[0].from,here=open.length?other.length?other:open:left.filter(r=>r.from===at),run=here.reduce((a,b)=>b.from>a.from?b:a)
   out.push({run,from:at});if(!run.end)return out
   free=run.end.at+linger+1;kind=run.kind

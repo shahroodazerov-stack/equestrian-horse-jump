@@ -90,14 +90,18 @@ export const spine:Spine={
  'fear.broke':[
   ['A promise, until {until}','{Inplace} you rode {horse} to water above 1.20 m. The promise would have lasted until {until}.']],
  'fear.water.end.over':[
-  ['Over','{First}, {second}, {place}. {Inplace} the water was number {n}, and after it came the next number.'],
-  ['The third one','{Horse} jumped the water {inplace}, the third in a row. The last no was in {since}.']],
+  ['Over','{Clean}, {second}, {place}. {Inplace} the water was number {n}, and after it came the next number.'],
+  ['And once more','{Horse} jumped the water {inplace}, the {nth} in a row. The last no was in {since}.']],
  'fear.end.over':[
-  ['Over','{Inplace} {horse} went {over} for the third time running. It is a fence with a number again.'],
-  ['The third one','{Clean}, {second}, {place}. {Horse} went {over} three times, and the last no was in {since}.']],
+  ['Over','{Inplace} {horse} went {over} for the {nth} time running. It is a fence with a number again.'],
+  ['And once more','{Clean}, {second}, {place}. {Horse} went {over} every time, and the last no was in {since}.'],
+  ['No longer a question','{Inplace} {horse} went {over}. Nobody held their breath, and that is how one could tell.'],
+  ['{Gap} weeks later','{Gap} weeks after the last no {horse} went {over} {inplace}, as if it had never been any different.']],
  'fear.end.won':[
   ['Over, and won','{Stopped} {horse} would not. Then {clean}, {second}, {place}, and somewhere in between you won a class with it on the course.'],
-  ['Three times yes, and first','The last no was in {since}. {Inplace} it was over, and one of the three was a win.']],
+  ['Yes, and first','The last no was in {since}. {Inplace} it was over, and on the way there you had won a class with it on the course.'],
+  ['The same fence, and first','In {since} {horse} would not. Now {he} goes {over}, and you have a ribbon from a course that had exactly that on it.'],
+  ['{Gap} weeks, and a win','From the last no to {place} it took {gap} weeks. On the way there was a win, and it was on the course that day as well.']],
  'fear.end.sold':[
   ['Somebody else’s question','{Horse} was sold with {stops} stops in Tomek’s notebook. Whoever has {him} now comes to the same fence one day.'],
   ['Sold, unanswered','The last thing between you and {horse} was a fence {inplace}. {He} went before you knew.']],

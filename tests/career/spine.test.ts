@@ -123,6 +123,11 @@ for(let seed=1;seed<=6;seed++){
   }
   if(any)with_++
  }
+ // One after the other: a thread that has begun is told to its end, and the end is told for some weeks.
+ const order:string[]=[],ended_=new Set<string>();let was=''
+ for(let t=54;t<9*52;t+=2){const then={...m,facts:m.facts.filter(f=>f.at<=t)},c=chain(then).map(c=>c.run.kind+c.run.about+c.run.h+'@'+c.run.from);ok.deepEqual(c.slice(0,order.length),order.slice(0,c.length),`Seed ${seed}, ${t}: another story in the middle of one`);if(c.length>order.length)order.splice(0,99,...c)
+  const q=standing(then);if(q?.run.end===q?.step&&q)ended_.add(q.run.kind+q.run.about+q.run.h+'@'+q.run.from);was=q?.key??was}
+ for(const c of chain(m))if(c.run.end&&c.run.end.at<8*52)ok.ok(ended_.has(c.run.kind+c.run.about+c.run.h+'@'+c.run.from),`Seed ${seed}: nobody hears how ${c.run.kind} ended, ${c.run.end.key}`)
  ok.ok(standing(m)===undefined||standing(m)!.key)
 }
 ok.ok(with_/seasons>.5,`Only ${with_} of ${seasons} seasons have a thread`);for(const k of ['fear','young','old'])ok.ok(kinds.has(k),'No '+k+' in six careers')
