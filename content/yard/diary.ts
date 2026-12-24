@@ -62,6 +62,8 @@ const lines:Record<string,Told>={
  easy:(_,k)=>tr`${upper(thing(String(k)))}: no more stops.`,
  fell:()=>tr`Rider fell, horse caught and sound.`,
  // --- How it is
+ lay:()=>tr`Lay down and stayed.`,
+ lain:()=>tr`Lay down and stayed.`,
  empty:()=>tr`Lies down by day, worked too hard.`,
  spent:()=>tr`Tired before the last fences.`,
  sour:()=>tr`Ears back at the saddle, needs a week off.`,

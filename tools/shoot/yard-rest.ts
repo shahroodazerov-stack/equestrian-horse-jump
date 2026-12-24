@@ -33,8 +33,9 @@ export async function open(W:number,H:number,low:boolean){
   }
   // bare=1: by day and without the box, to look at the body from everywhere.
   if(f.bare){set.shine(daylight({at:13,wet:.6},20));scene!.torch.intensity=0;for(const q of scene!.box.root.children)q.visible=q===scene!.bed.root}
-  const shots:string[]=[],hand={x:n('x',.1),y:n('y',-.55),on:true,down:f.hold==='1'}
+  const shots:string[]=[],hand={x:n('x',.1),y:n('y',-.55),on:!!(f.x||f.y),down:f.hold==='1'}
   if(f.t0)scene!.to(n('t0',0))
+  if(f.rise)scene!.state.rise=n('rise',0);if(f.out)scene!.state.t=0
   for(let i=0;i<strip;i++){
    const until=n('t',5)+(strip>1?span*i/(strip-1):0);while(scene!.state.t<until-1e-3)scene!.step(1/30,hand,W,H,false)
    const l=scene!.lens;if(f.eval)console.log(String((0,eval)('(s,set,T)=>{'+f.eval.replace(/~/g,'=').replace(/;;/g,':')+'}')(scene,set,T)))

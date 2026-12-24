@@ -8,10 +8,10 @@ import * as T from 'three'
 import {landmarks} from '../../anatomy'
 import {placeLeg} from '../../limb'
 import {bearingToe} from '../../hoof'
-import {V,clip,mix} from '../../mesh'
+import {V,mix} from '../../mesh'
 import {ease,type Pose} from '../loose'
 
-const {PI,sin,max,atan2}=Math
+const {PI,sin,max,min,abs,sqrt,atan2}=Math
 // `up`: 0 lies, 1 stands. `reach`: a foreleg is out in front with the foot down.
 // `hind`: a hind foot is on the ground and pushes.
 export type Rise={fore:[number,number],hind:[number,number],front:number,rear:number,roll:number,ahead:number}
@@ -47,23 +47,30 @@ export function lie(s:Rise=down):Pose{
   const side=V(0,0,own)
   const root=H.clone().applyMatrix4(body),line=[root],long=[H.distanceTo(A),A.distanceTo(B),B.distanceTo(C),C.distanceTo(D)]
   // Where the foot stands once it carries: ahead of the shoulder while the horse sits.
-  let want=f.at.map(p=>V(...p)),foot:T.Matrix4|undefined,planted:T.Matrix4|undefined
+  // Folded, one bone after the other towards its place in the photograph.
+  for(let j=0;j<4;j++){const d=V(...f.at[j]).sub(line[j]);line.push(line[j].clone().addScaledVector(d.normalize(),long[j]))}
+  let planted:T.Matrix4|undefined
   if(on>0){
-   const x=fore?mix(.36,.02,ease(s.front)):mix(.30,0,ease(s.rear)),flex=(1-on)*.9
-   planted=new T.Matrix4().makeTranslation(D.x+bearingToe+x+s.ahead,.02+.09*sin(PI*on)*(1-up),D.z*(fore?1.05:1)).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
-   const {points:p}=placeLeg(i,body,planted,flex*.55),stands=[p[1],p[2],p[3],D.clone().applyMatrix4(planted)]
-   want=want.map((v,j)=>v.lerp(stands[j],on));root.lerp(p[0],on);foot=planted
+   const x=fore?mix(.52,.02,ease(s.front)):mix(.30,0,ease(s.rear)),flex=(1-on)*.9,lift=sin(PI*on)
+   planted=new T.Matrix4().makeTranslation(D.x+bearingToe+x+s.ahead,.045*(1-up)+.09*lift*(1-up),D.z*(fore?1.05:1)).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
+   // On the way out the fetlock leads, and the knee stays where the two bones meet.
+   const {points:p}=placeLeg(i,body,planted,flex*.55),[r,a,k_,c]=line,n=c.clone().sub(a).cross(k_.clone().sub(a)).normalize().lerp(V(0,0,fore?1:-1),on);r.lerp(p[0],on);a.lerp(p[1],on);c.lerp(p[3],on);c.y+=.12*lift
+   a.sub(r).normalize().multiplyScalar(long[0]).add(r)
+   const to=c.clone().sub(a),[u,v]=[long[1],long[2]],far=min(max(to.length(),abs(u-v)+.004),u+v-.002);to.normalize();c.copy(a).addScaledVector(to,far)
+   const out=n.addScaledVector(to,-n.dot(to)).normalize().cross(to),w=(u*u+far*far-v*v)/(2*far);k_.copy(a).addScaledVector(to,w).addScaledVector(out,sqrt(max(0,u*u-w*w)))
   }
-  for(let j=0;j<4;j++){const last=line[j],d=want[j].clone().sub(last);if(d.lengthSq()<1e-8)d.set(0,-1,0);line.push(last.clone().addScaledVector(d.normalize(),long[j]))}
   const all:T.Matrix4[]=[]
   for(let j=0;j<4;j++){
    const d=line[j+1].clone().sub(line[j]).normalize(),n=V(...f.out[j]).normalize().lerp(side,on);n.addScaledVector(d,-n.dot(d)).normalize().multiplyScalar(own)
    const rest=bind[j+1].clone().sub(bind[j]);rest.normalize();const zz=z.clone().addScaledVector(rest,-rest.dot(z)).normalize()
    const m=basis(d,n).multiply(basis(rest,zz).transpose());m.setPosition(line[j+1].clone().sub(bind[j+1].clone().applyMatrix4(m)));all.push(m)
   }
-  if(foot&&on>.5){const a=new T.Quaternion().setFromRotationMatrix(all[3]).slerp(new T.Quaternion().setFromRotationMatrix(planted!),ease((on-.5)*2));all[3]=new T.Matrix4().compose(V(),a,V(1,1,1));all[3].setPosition(line[3].clone().sub(C.clone().applyMatrix4(all[3])));line[4].copy(D).applyMatrix4(all[3])}
+  if(planted){
+   // The hoof goes round from the one to the other: from under the elbow, toe down, to the front.
+   const d=V(...f.at[3]).sub(V(...f.at[2])).normalize(),n=V(...f.out[3]);n.addScaledVector(d,-n.dot(d)).normalize().multiplyScalar(own);const rest=D.clone().sub(C).normalize(),zz=z.clone().addScaledVector(rest,-rest.dot(z)).normalize()
+   const a=new T.Quaternion().setFromRotationMatrix(basis(d,n).multiply(basis(rest,zz).transpose())).slerp(new T.Quaternion().setFromRotationMatrix(planted),on);all[3]=new T.Matrix4().compose(V(),a,V(1,1,1));all[3].setPosition(line[3].clone().sub(C.clone().applyMatrix4(all[3])));line[4].copy(D).applyMatrix4(all[3])
+  }
   limbs.push(all);points.push(line);shoulders.push(line[0].clone());soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))
  }
- void clip
  return {trunk,hips,limbs,shoulders,soles,points,pitch,roll,yaw:0}
 }
