@@ -1,4 +1,5 @@
 import {Rails} from './rail-motion'
+import {Ground as Footing} from './physics/ground'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
@@ -52,6 +53,7 @@ export class Run{
   this.rails=new Rails(course)
   this.version=ride?.version??day.version??ratedVersion
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
+  this.ground=new Footing(course,ground)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judging)
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
@@ -69,6 +71,8 @@ export class Run{
  // lean follows the turn without changing the actual path or foot anchors.
  // Save both stages and the prior output so seeking can also interpolate.
  readonly rails:Rails
+ // What the hoofs have done to the ground so far, see physics/ground.ts.
+ readonly ground:Footing
  private plant=newPlant()
  shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
  private demand=0
@@ -218,8 +222,8 @@ export class Run{
    }
    onEvent?.(e)
   })
-  // The poles answer to where the feet are now.
-  this.rails.step(s)
+  // The poles and the ground answer to where the feet are now.
+  this.rails.step(s);this.ground.step(s)
   plantStep(this.plant,mask,s[15],s[3]-heading)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance

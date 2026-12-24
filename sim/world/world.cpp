@@ -1,6 +1,8 @@
 // All fences of a course as one module for the page: public/world.wasm. The fence
 // itself is in fence.h, so that a ride can carry the same thing inside.
 #include "fence.h"
+#include "ground.h"
+#include "tail.h"
 #define ABI extern "C" __attribute__((visibility("default")))
 extern "C" void*memset(void*d,int v,unsigned long n){char*p=(char*)d;while(n--)*p++=(char)v;return d;}
 extern "C" void*memcpy(void*d,const void*s,unsigned long n){char*p=(char*)d;const char*q=(const char*)s;while(n--)*p++=*q++;return d;}
@@ -26,3 +28,33 @@ ABI float*world_pose(int i){
 }
 // Lays a rail down somewhere, at rest. in: place and turn.
 ABI void world_put(int i,int e){solid::Body&b=all[i].rail[e];b.p={in[0],in[1],in[2]};b.q={in[3],in[4],in[5],in[6]};b.v=b.w={0,0,0};all[i].awake=1;all[i].calm=0;}
+
+// The ground of the place, see ground.h.
+static ground::Field field;static float land[18],patch[129*129];
+ABI void ground_clear(){ground::clear(field);}
+ABI void ground_back(int tick){ground::back(field,tick);}
+ABI float*ground_in(){return land;}
+// in: foot x v, ahead x v, soil soft rub shear steep loose, speed, turn, gain, rise
+ABI int ground_press(int limb,int on,int tick){
+ const float*i=land;return ground::press(field,limb,{{i[0],i[1]},{i[2],i[3]},{i[4],i[5],i[6],i[7],i[8]},i[9],i[10],i[11],i[12],on!=0},tick);
+}
+ABI int ground_count(){return field.count;}
+ABI ground::Print*ground_prints(){return field.print;}
+ABI float ground_height(float x,float v,float now){return ground::height(field,x,v,now);}
+// A patch of n by m heights, first along x, at most 129 each way.
+ABI float*ground_patch(float x,float v,float step,int n,int m,float now){
+ float*p=patch;for(int j=0;j<m;j++)for(int i=0;i<n;i++)*p++=ground::height(field,x+step*(float)i,v+step*(float)j,now);
+ return patch;
+}
+
+// The tail of one horse, see tail.h. A second horse takes a second module.
+static tail::Tail hair;static tail::In worn;
+ABI tail::In*tail_in(){return &worn;}
+ABI void tail_step(int ticks){tail::step(hair,worn,ticks);}
+ABI void tail_hang(){tail::hang(hair,worn);}
+// The hair takes on the speed of a horse that is already on his way.
+ABI void tail_carry(float ahead){for(auto&r:hair.v)for(auto&v:r)v.x+=ahead;}
+ABI solid::V*tail_points(){return hair.p[0];}
+// All that has to be kept to go on from here: so many bytes.
+ABI tail::Tail*tail_state(){return &hair;}
+ABI int tail_size(){return sizeof(tail::Tail);}
