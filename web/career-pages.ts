@@ -169,7 +169,7 @@ export function careerPages(h:Host){
  const letters=()=>{const c=life(),y=state();return [advised(L.advice(c)),...wished(c).map(t=>`<div class="letter"><p>${t}</p></div>`),...rings(),...y.offer?[`<div class="letter"><p><b>${y.offer.name}</b>${tr`, ${y.offer.trade}, would like to support you: ${money(y.offer.week)} a week and ${money(y.offer.podium)} for each place in the first three, until the end of season ${y.offer.until}. They ask for ${y.offer.starts} classes a season.`}</p><div class="inline">${btn('c-yes',tr`Accept`,'secondary')}${btn('c-no',tr`Decline`,'link')}</div></div>`]:[],
    ...y.invites.map(q=>{const s=showOf(c.season,q.show)!;return `<div class="letter"><p>${tr`Invited: ${btn('c-show'+s.id,places[s.place].city,'link')}, ${lv(s)}, week ${s.week}`}</p></div>`})].join('')}
  // One line for each horse. What it does in the week stands with the horses.
- const stable=()=>`<div class="atthe" role="group" aria-label="${tr`Horses`}">${state().horses.map(q=>`<div class="stall">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></div>`).join('')}</div>`
+ const stable=()=>`<div role="group" aria-label="${tr`Horses`}">${state().horses.map(q=>`<div class="stall">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></div>`).join('')}</div>`
  // The page of the week: a person, a horse, one decision.
  function week(){
   const c=life(),y=state();tab=0;all=false;redraw=week
@@ -289,7 +289,7 @@ export function careerPages(h:Host){
   drawUp();const e=homecoming(c,m2),scene=K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')),voice=scene||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),sums=!quiet.less('sums')
   const rows=cs.flatMap((k,i)=>{const d=v.done[i];return d?[row([say(days[k.day]),`${say(k.name)}, ${m(k.tall)}`,`<b>${d.place?ordinal(d.place):tr`Out`}</b> ${tr`of ${d.rows.length}`}`,sums&&d.prize?money(d.prize):''],false,'c-sheet'+i)]:[]})
   const n=e.next,at=n&&places[n.place],next=n&&at?`<div class="nextshow"><img alt="" src="./venues/${photo(n.place)}.webp"><span class="name"><b>${at.city}</b><small>${fl(at.flag)}${n.cls?`${kinds[n.cls]}${n.tall?' '+m(n.tall):''}`:lv(showOf(c.season,n.show)!)}</small></span><span class="when"><b>${tr`Week ${n.week}`}</b><small>${n.dates}</small></span></div>${n.rival?`<p>${fl(n.rival.team)}<b>${n.rival.name}</b> ${n.rival.horse}${n.rival.gap===undefined?'':` ${n.rival.gap>0?'+':'−'}${Math.abs(n.rival.gap).toFixed(2)}`}</p>`:''}`:''
-  frame(places[s.place].city,tr`${say(days[cs.at(-1)!.day])} evening · week ${s.week}`,`<div class="duo"><section>${rows.length?`<table class="ledger lasts">${rows.join('')}</table>`:`<p>${tr`No class ridden.`}</p>`}${sums?shift(false):''}${voice}</section><section>${next}${stand_('evening')}</section></div>`,
+  frame(places[s.place].city,tr`${say(days[cs.at(-1)!.day])} evening · week ${s.week}`,`<div class="duo"><section>${voice}${rows.length?`<table class="ledger lasts">${rows.join('')}</table>`:`<p>${tr`No class ridden.`}</p>`}${sums?shift(false):''}</section><section>${next}${stand_('evening')}</section></div>`,
    primary('c-leave',y.week>=closing?tr`Finish the season`:tr`Home`),photo(s.place),'show',false)
  }
  // Nobody has to be told what cannot be felt.
