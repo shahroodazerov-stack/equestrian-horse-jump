@@ -13,7 +13,7 @@ import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
 import {trade} from './crowd-jobs'
 import {Gear,type Rain} from './crowd-rain'
-import {isStar,play,type Star} from './cast'
+import {arrive,isStar,moodIn,play,type Star} from './cast'
 import {body,loadCast,packOf,packs,type Body} from './cast-body'
 import type {Frame} from './cast-pack'
 
@@ -330,6 +330,16 @@ ${crowdLight}
   for(let j=0;j<many;j++){if(who[j]>=storied)continue;const p=crew[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]],w=lineOf[who[j]],l=data[w*wide*4+63*4+3]>.5?4:2;ids[n]=w;starts[1][n]=run[l]*4;counts[1][n]=run[l+1];tri+=run[l+1]/3;n++}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
+ // Where the people of the story are, for a camera that wants to cut to them.
+ const q_=bearing(),gone=stars.map((g,k)=>{
+  const i=storied+k,f=frames[own[i]] as Frame,J=f.joints
+  return arrive(g.job as Star,()=>{
+   if(!state.mood)return
+   part(nature[i],state.now,state.mood,q_);let rise=0,sum=0;for(let j=0;j<q_.count;j++){const a=f.poses[q_.pose[j]];if(a>=0){rise+=q_.weight[j]*(nature[i].seated?.53:f.rises[a]-f.floor);sum+=q_.weight[j]}}
+   const p=crew[i],s=sin(p.yaw),c=cos(p.yaw),ahead=J[15]+.075+q_.forth+(nature[i].seated?.10:0),to=atan2(state.x-p.x,state.z-p.z),off=atan2(sin(to-p.yaw),cos(to-p.yaw)),[mood,strong]=moodIn(q_.face)
+   return {x:p.x+p.size*s*ahead,y:p.y+p.size*(J[16]+.04+rise/(sum||1)+q_.bounce),z:p.z+p.size*c*ahead,yaw:p.yaw+min(1.2,max(-1.2,off))*(1-q_.look),mood,strong,seated:nature[i].seated}
+  })
+ });g.addEventListener('dispose',()=>{for(const f of gone)f()})
  sc.add(mesh);mesh.userData.cost=cost;mesh.userData.stars=bodies;mesh.visible=false
  return {mesh,cost,own,stage,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=m.eyes[0];state.z=m.eyes[1];state.mood=m}}
 }

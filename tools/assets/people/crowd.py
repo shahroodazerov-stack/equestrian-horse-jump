@@ -338,6 +338,8 @@ class Person:
                 w = np.array([.055, .045, k * .205]); F, O = np.array([.25, -1, -k * .2]), np.array([1, .1, 0]); pole = sh + np.array([-.4, -.25, k * .3])
             elif kind == 'behind':
                 w = np.array([-.17, .04, k * .02]); F, O = np.array([-.1, -.6, -k]), np.array([-.2, 1, 0]); pole = sh + np.array([-.35, -.3, k * .35])
+            elif kind == 'back':                              # behind the back, one hand in the other
+                w = np.array([-.158 - .012 * k, .052 - .020 * k, k * .040]); F, O = np.array([-.10, -.42, -k]), np.array([-.35, .9, 0]); pole = sh + np.array([-.35, -.3, k * .30]); curl = 46
             elif kind == 'hip':
                 w = np.array([.02, .12, k * .22]); F, O = np.array([.7, -.45, -k * .55]), np.array([.2, .8, 0]); pole = sh + np.array([-.25, -.25, k * .6]); curl = 30
             elif kind == 'sheet':                             # a folded page held over the lap

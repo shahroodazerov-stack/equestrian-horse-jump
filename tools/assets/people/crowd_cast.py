@@ -36,13 +36,13 @@ WHO = dict(
         ('torso/measure-shoulder-dist-incr', .55), ('torso/torso-vshape-incr', .35), *both('legs/L-leg-valgus-decr', .9), ('head/head-round', .75), ('head/head-scale-horiz-incr', .25), *both('cheek/L-cheek-volume-incr', .45), *both('cheek/L-cheek-bones-incr', .25),
         ('nose/nose-point-width-incr', .45), ('nose/nose-scale-vert-decr', .30), ('nose/nose-volume-incr', .25), ('nose/nose-point-up', .25), ('mouth/mouth-scale-horiz-incr', .30), ('mouth/mouth-upperlip-volume-decr', .25), ('chin/chin-width-incr', .25), ('chin/chin-prominent-decr', .10),
         *both('ears/L-ear-wing-incr', .55), *both('ears/L-ear-scale-incr', .25), ('forehead/forehead-scale-vert-incr', .20), ('asym/asym-brown-1-l', .35), ('asym/asym-mouth-1-r', .30), ('asym/asym-jaw-1-l', .25), ('asym/asym-eye-3-l', .25), ('eyebrows/eyebrows-trans-up', .45), *both('eyes/L-eye-height2-incr', .35), ('faceunits/browInnerUp', .28), ('faceunits/mouthSmileLeft', .16), ('faceunits/mouthSmileRight', .10), ('faceunits/eyeSquintLeft', .12), ('faceunits/eyeSquintRight', .12)]),
-        skin='middleage_caucasian_male', tan=(.80, .70, .635), eyes='brownlight', hair=0x7d6a50, brow='eyebrow006',
+        skin='middleage_caucasian_male', tan=(.76, .690, .640), eyes='brownlight', hair=0x7d6a50, brow='eyebrow006',
         wear=[dict(name='mindfront_male_trousers_1', push=.002, fold=.002), dict(name='toigo_ankle_boots_male', push=.004, fold=0.)]),
     hanneke=dict(tall=1.60, body=dict(gender=0., age=.845, muscle=.52, weight=.27, height=.4, proportions=.62, race=(1., 0., 0.), cup=.25, firmness=.3, more=[
         ('head/head-scale-horiz-decr', .30), ('head/head-oval', .35), *both('cheek/L-cheek-bones-incr', .60), *both('cheek/L-cheek-volume-decr', .65), *both('cheek/L-cheek-inner-decr', .35), ('nose/nose-hump-incr', .65), ('nose/nose-scale-vert-incr', .30), ('nose/nose-width2-incr', .25), ('nose/nose-point-down', .20),
         ('asym/asym-nose-1-l', .95), ('asym/asym-nose-2-l', .60), ('chin/chin-prominent-incr', .20), ('chin/chin-width-decr', .25), ('eyebrows/eyebrows-trans-up', .30), ('faceunits/mouthSmileLeft', .06), ('faceunits/eyeSquintLeft', .22), ('faceunits/eyeSquintRight', .18), ('mouth/mouth-upperlip-volume-decr', .45), ('mouth/mouth-lowerlip-volume-decr', .40), ('mouth/mouth-angles-down', .20), *both('eyes/L-eye-eyefold-down', .45), *both('eyes/L-eye-bag-incr', .35),
         ('neck/measure-neck-circ-decr', .35), *both('ears/L-ear-lobe-incr', .4), ('asym/asym-brown-2-r', .35), ('asym/asym-eye-5-r', .3), ('torso/measure-bust-circ-decr', .3)]),
-        skin='old_caucasian_female', tan=(.82, .735, .67), eyes='grey', hair=0xdedad0, brow='eyebrow002',
+        skin='old_caucasian_female', tan=(.77, .715, .670), eyes='grey', hair=0xdedad0, brow='eyebrow002',
         wear=[dict(name='punkduck_female_tight_jeans', colour=0x6f6350, keep=0., push=.004, fold=.0025), dict(name='punkduck_riding_boots', colour=0x51301c, keep=0., push=.012, fold=0.)]),
     philippa=dict(tall=1.74, body=dict(gender=0., age=.80, muscle=.50, weight=.66, height=.4, proportions=.60, race=(0., 1., 0.), cup=.60, firmness=.45, more=[
         ('head/head-oval', .60), *both('cheek/L-cheek-bones-incr', .45), *both('cheek/L-cheek-volume-incr', .50), ('nose/nose-width2-decr', .25), ('nose/nose-point-width-decr', .20), ('nose/nose-scale-vert-incr', .15), ('chin/chin-width-decr', .45), ('chin/chin-height-decr', .20), ('chin/chin-prominent-incr', .10),
@@ -70,7 +70,7 @@ POSES = dict(
         mount=dict(arms='hold', legs='mount', lean=-.42, nod=.30, rise=.30), over=dict(arms='hold', legs='over', lean=-.50, nod=.34, rise=.52), head=dict(arms='head', legs='bow', lean=-.04, nod=-.12), raise_=dict(arms=('cheer', 'cheer'), legs='bow', lean=.05, nod=.10), pump=dict(arms=('hang', 'pump'), legs='bow', lean=.0, nod=.06),
         clapA=dict(arms='clapA', legs='bow', lean=-.02), clapB=dict(arms='clapB', legs='bow', lean=-.02)),
     hanneke=dict(
-        watch=dict(arms='behind', legs='firm', lean=.015, nod=-.01), other=dict(arms='behind', legs='easeR', side=-.030, lean=.010, nod=-.01), beat=dict(arms='behind', legs='firm', lean=.015, nod=-.01), side=dict(arms=('pocket', 'hang'), legs='easeL', side=.030, lean=.01), forward=dict(arms='behind', legs='firm', lean=-.09, nod=.05),
+        watch=dict(arms='back', legs='firm', lean=.015, nod=-.01), other=dict(arms='back', legs='easeR', side=-.030, lean=.010, nod=-.01), beat=dict(arms='back', legs='firm', lean=.015, nod=-.01), side=dict(arms=('pocket', 'hang'), legs='easeL', side=.030, lean=.01), forward=dict(arms='back', legs='firm', lean=-.09, nod=.05),
         ready=dict(arms='hang', legs='low', lean=-.20, nod=.16, rise=-.045), rail=dict(arms='hold', legs='firm', lean=-.10, nod=.05), clapA=dict(arms='clapA', legs='firm'), clapB=dict(arms='clapB', legs='firm')),
     philippa=dict(watch=dict(arms=('lap', 'thigh'), legs='sit', lean=.02, nod=.0), list=dict(arms=('lap', 'sheet'), legs='sit', lean=-.04, nod=-.30), other=dict(arms=('thigh', 'lap'), legs='sit', lean=-.05, nod=.02), scarf=dict(arms=('lap', 'chin'), legs='sit', lean=-.06, nod=.02),
                   up=dict(arms='hang', legs='firm', lean=.01, nod=.0), clapA=dict(arms='clapA', legs='sit', lean=-.03), clapB=dict(arms='clapB', legs='sit', lean=-.03)))
@@ -109,7 +109,7 @@ def sleeveless(p, c):
 
 def closed(p, hi):
     """Three fingers of the right hand close for good, so that the first can move by itself."""
-    q = next(q for q in hi if q['name'] == 'skin'); p.pose(arms='behind', legs='firm', rng=np.random.default_rng(3)); bones = p.lib.bones; H = np.linalg.inv(p.M['hand_r']); own = [i for i, b in enumerate(bones) if b.endswith('_r') and b.startswith(('middle', 'ring', 'pinky'))]; w = q['W'][:, own]; on = w.sum(1) > .01
+    q = next(q for q in hi if q['name'] == 'skin'); p.pose(arms='back', legs='firm', rng=np.random.default_rng(3)); bones = p.lib.bones; H = np.linalg.inv(p.M['hand_r']); own = [i for i, b in enumerate(bones) if b.endswith('_r') and b.startswith(('middle', 'ring', 'pinky'))]; w = q['W'][:, own]; on = w.sum(1) > .01
     v = np.c_[q['v'], np.ones(len(q['v']))]; to = np.zeros((len(v), 3)); turn = np.zeros((len(v), 3))
     for j, i in enumerate(own): M = H @ p.M[bones[i]]; to += w[:, j:j + 1] * (v @ M.T)[:, :3]; turn += w[:, j:j + 1] * (q['n'] @ M[:3, :3].T)
     rest_ = 1 - w.sum(1, keepdims=True); q['v'] = np.where(on[:, None], to + rest_ * q['v'], q['v']); q['n'] = np.where(on[:, None], unit_(turn + rest_ * q['n']), q['n'])
@@ -237,6 +237,7 @@ def flesh(z, p, hi, who, eye):
     hand = z.at[m][:, 1] < p.rest['lowerarm_l'][1]; knuckle = sum(near(at, p.J(f'{s}-finger-{i}-{j}'), .010) for s in 'lr' for i in range(1, 6) for j in (1, 2, 3)); blood(np.clip(knuckle * .55, 0, .8) * (~head), (1.02, .78, .72)); z.h[m] += (~head) * .00012 * np.maximum(0, knuckle) * noise(at * [500, 900, 500], 46)
     # Under a brow and between lids: a shade warmer and darker, or the eyes float.
     lid = sum(near(q * [1, 1.6, 1], (p.J(f'{s}-eye') - eye) + [.012, 0, 0], .016) for s in 'lr'); z.rgb[m] *= (1 - np.clip(lid, 0, 1)[:, None] * [.10, .20, .20])
+    near_ = np.clip(sum(near(q * [1, 1, 1], (p.J(f'{s}-eye') - eye) + [.012, .006, 0], .026) for s in 'lr') * 1.5, 0, 1)[:, None] * (.62 if old else .45); z.rgb[m] = z.rgb[m] * (1 - near_) + lum(z.rgb[m])[:, None] * np.array([1.16, .97, .84]) * near_
     # Hands that are out in every weather, with the yard in every line of them.
     z.rgb[m] *= np.where(head[:, None], 1, [.80, .66, .55] if who == 'tomek' else [.90, .79, .70] if old else [.97, .95, .93]); dirt(z, m, (~head) * (.30 if who == 'tomek' else .16 if old else 0.) * (.35 + knuckle), 0x4d3a2a, 62)
     if who == 'tomek':
@@ -257,7 +258,7 @@ def flesh(z, p, hi, who, eye):
     # Brows and lashes, drawn on the skin beneath them with their own hairs.
     up = head
     for brow in (b for b in hi if b['alpha']):
-        nr = m[(np.linalg.norm(q, axis=1) < .11) & up]; rb = tracer(brow['v'], brow['f']); o = z.at[nr] + z.nor[nr] * .012; L_, r, j = rb.intersects_location(o, -z.nor[nr], multiple_hits=False); ok = np.linalg.norm(L_ - o[r], axis=1) < .017; r, j, L_ = r[ok], j[ok], L_[ok]; g_ = brow['f'][j]; w = bary(*(brow['v'][g_[:, i]] for i in range(3)), L_); tuv = brow['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); e = sample(brow['tex'], u[:, 0], u[:, 1]); a = np.clip(e[:, 3] * (1.15 if brow['name'] != 'brow' or not old else .62), 0, .92)[:, None]; tint = e[:, :3] * (.40 if who == 'tomek' else .42 if old else .20); z.rgb[nr[r]] = z.rgb[nr[r]] * (1 - a) + (tint + z.rgb[nr[r]] * .10) * a; z.h[nr[r]] += .00035 * a[:, 0]; z.rough[nr[r]] = .62
+        nr = m[(np.linalg.norm(q, axis=1) < .11) & up]; rb = tracer(brow['v'], brow['f']); o = z.at[nr] + z.nor[nr] * .012; L_, r, j = rb.intersects_location(o, -z.nor[nr], multiple_hits=False); ok = np.linalg.norm(L_ - o[r], axis=1) < .017; r, j, L_ = r[ok], j[ok], L_[ok]; g_ = brow['f'][j]; w = bary(*(brow['v'][g_[:, i]] for i in range(3)), L_); tuv = brow['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); e = sample(brow['tex'], u[:, 0], u[:, 1]); a = np.clip(e[:, 3] * (1.15 if brow['name'] != 'brow' or not old else .62), 0, .92)[:, None]; tint = (np.outer(lum(e[:, :3]), [.95, .93, .88]) * .9 if old else e[:, :3] * (.40 if who == 'tomek' else .20)); z.rgb[nr[r]] = z.rgb[nr[r]] * (1 - a) + (tint + z.rgb[nr[r]] * .10) * a; z.h[nr[r]] += .00035 * a[:, 0]; z.rough[nr[r]] = .62
 
 
 def scalp(z, p, hi, who, eye, hue):
@@ -344,8 +345,8 @@ def worn_hanneke(z, p, hi, names):
     fl = p.floor; at_ = z.at; n1 = p.rest['neck_01']
     # Waxed cotton: dark where the wax still is, dry and pale where thirty years have rubbed it off.
     k = names.index('wax jacket'); q = hi[k]['src']; m = np.nonzero(z.part == k)[0]; at = at_[m]; t1, t2, r, an = p.room.along(at); arm = (r < .11) & (t1 > .5); big, mid_ = noise(at * 13, 101), noise(at * 48, 102); z.rgb[m] = hexa(0x2b3220) * (1 + .14 * big + .08 * mid_ + .05 * noise(at * [1200, 900, 1200], 103))[:, None]
-    elbow = sum(near(at * [1, .75, 1], p.rest['lowerarm_' + s] * [1, .75, 1] + [-.045, -.005, 0], .055) for s in 'lr'); hem = ramp(at[:, 1], q['hem'] + .035, q['hem']); cuff = arm * ramp(t2, .86, .95); edge = np.where(at[:, 0] > .02, abs(at[:, 2]) - q['gap'](at[:, 1]), 1.); crack = ridge(noise(np.stack([at[:, 0] * 60, at[:, 1] * 85, at[:, 2] * 60], 1) + noise(at * 22, 106)[:, None] * 1.6, 107)); rub = np.clip(.80 * elbow * (.7 + .5 * noise(at * 45, 104)) + .35 * cuff + .30 * hem + .28 * ramp(edge, .010, .0) + .22 * ramp(crack, .55, 1.) * ramp(big, -.3, .5), 0, .85) * (.7 + .4 * noise(at * 120, 105)); toward(z, m, hexa(0x6f6d50), np.clip(rub, 0, 1) * .75)
-    z.h[m] += .0006 * crack + .00003 * noise(at * [1200, 900, 1200], 108); st = ramp(abs(edge - .008), .0012, .0003); z.h[m] -= .0006 * st; z.rough[m] = np.clip(.46 + .34 * rub + .08 * big, .3, .95)
+    elbow = sum(near(at * [1, .75, 1], p.rest['lowerarm_' + s] * [1, .75, 1] + [-.045, -.005, 0], .055) for s in 'lr'); hem = ramp(at[:, 1], q['hem'] + .035, q['hem']); cuff = arm * ramp(t2, .86, .95); edge = np.where(at[:, 0] > .02, abs(at[:, 2]) - q['gap'](at[:, 1]), 1.); crack = ridge(noise(np.stack([at[:, 0] * 60, at[:, 1] * 85, at[:, 2] * 60], 1) + noise(at * 22, 106)[:, None] * 1.6, 107)); rub = np.clip(.80 * elbow * (.7 + .5 * noise(at * 45, 104)) + .35 * cuff + .30 * hem + .28 * ramp(edge, .010, .0) + .16 * ramp(big + .6 * mid_, .3, 1.1), 0, .85) * (.7 + .4 * noise(at * 120, 105)); toward(z, m, hexa(0x6f6d50), np.clip(rub, 0, 1) * .75)
+    z.h[m] += .00022 * crack + .00018 * noise(at * [150, 110, 150], 109) + .00003 * noise(at * [1200, 900, 1200], 108); st = ramp(abs(edge - .008), .0012, .0003); z.h[m] -= .0006 * st; z.rough[m] = np.clip(.46 + .34 * rub + .08 * big, .3, .95)
     # The collar: corduroy, gone bald at the fold.
     c = q['collar'](at); away = np.hypot(at[:, 0] - n1[0], at[:, 2]); c_ = (c > -.075 - .05 * ramp(at[:, 0], .02, .10)) & (away < .112 + .030 * ramp(at[:, 0], .03, .10)) & (lies(p, at) > .0268 + .30 * np.maximum(0, -c) * ramp(-c, 0., .05)); rib = np.sin(np.arctan2(at[:, 2], at[:, 0] - n1[0] + .02) * 120); cc = c_ * 1.; toward(z, m, hexa(0x3f2b1b), cc); z.rgb[m] *= (1 + .20 * rib * cc)[:, None]; z.h[m] += .00055 * rib * cc; toward(z, m, hexa(0x6a5238), cc * .45 * ramp(c, -.012, -.001)); z.rough[m] = np.where(c_, .95, z.rough[m]); dirt(z, m, .22 * ramp(noise(at * 9, 110), .2, .8), 0x3a3327, 111)
     # A shirt with a thin check, the collar gone soft.
@@ -443,7 +444,7 @@ def glasses(z, p, everything, hi, lower):
         V, F = pipe(put([[-.002, .007, s * .053], [-.010, .006, s * .055], [-.013, .003, s * .03], [-.014, .000, -s * .035]]), .0015, 4); z.add(V, F, horn, wt(V), THING, thing=9)
         # The cord: up over the breast, over the collar and round behind the neck.
         path = [put([-.010, .006, s * .056])]; y1 = n1[1] + .010
-        for t in np.linspace(.10, 1, 11): y = yg + (y1 - yg) * t; zz = s * (.056 + .016 * np.sin(t * np.pi / 2)); path.append([front(y, zz) + .0035, y, zz])
+        for t in np.linspace(.10, 1, 11): y = yg + (y1 - yg) * t; zz = s * (.056 + .016 * np.sin(t * np.pi / 2)); path.append([front(y, zz) + .0050, y, zz])
         for ph in np.linspace(1.35, np.pi, 8): d = np.array([np.cos(ph), 0, s * np.sin(ph)]); o = np.array([n1[0] - .005, y1 + .018 * np.sin((ph - 1.35) / 1.8 * np.pi / 2), 0]); q = everything.intersects_location(np.array([o + d * .4]), np.array([-d]), multiple_hits=False)[0]; path.append((q[0] if len(q) else o + d * .07) + d * .0035)
         path = np.array(path); k = path.copy(); k[1:-1] = .25 * path[:-2] + .5 * path[1:-1] + .25 * path[2:]; V, F = pipe(k, .0014, 4); z.add(V, F, cord, wt(V), THING, thing=9)
     V, F = pipe(put([[0, .005, -.0095], [.001, .008, 0], [0, .005, .0095]]), .0016, 4); z.add(V, F, horn, wt(V), THING, thing=9)
@@ -464,7 +465,7 @@ def hannekes(x, p, eye, hue, lower):
     z = p.scalp; cast_hair.bundles(x, 1130, 8, np.array([.60, .585, .55]), 12, strands=16, thin=1.25, tip=1.35)
     def look(q, n, r):
         d = q - z.eye; top = ramp(d[:, 1], .050, .090); part_ = d[:, 2] + .026; over = np.where(part_ > 0, 1., -1.); front = ramp(d[:, 0], -.055, .0) * ramp(d[:, 1], .03, .06); back = ramp(d[:, 0], -.09, -.13); way = np.stack([.10 * front - .30 * (1 - top) + .55 * front * (part_ > 0) - .5 * back * top, -1.10 * (1 - .55 * top), over * (.9 * top + .15)], 1) + r.normal(0, .10, q.shape); low = ramp(d[:, 1], .0, -.04); long = (.046 + .016 * top + .010 * front - .022 * low) * (.75 + .45 * r.random(len(q))); layer = r.random(len(q)); lift = np.exp(-(part_ / .012) ** 2) * top; high = (.0040 + .0090 * top - .0020 * low) * (.35 + .75 * layer) * (1 - .55 * lift); return way, long, .0075, high, high * (.45 + .35 * layer) + .0016
-    cast_hair.comb(x, z, 1900, look, lower, HAIRY, 1130, 8, 22, steps=4)
+    cast_hair.comb(x, z, 1800, look, lower, HAIRY, 1130, 8, 22, steps=3)
 
 
 def philippas(x, p, eye, hue, lower):
@@ -501,7 +502,7 @@ def build(who, shop, work):
         f = f[keep]; bone = np.array(lib.bones)[q['W'].argmax(1)]; fields = [q['n']]; weights = [.012 if name == 'skin' else .010] * 3
         if name == 'skin':
             d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 4400
-        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3400, 'tshirt': 520, 'wax jacket': 5600, 'shirt': 700, 'camel coat': 6200, 'jumper': 400, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
+        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3400, 'tshirt': 520, 'wax jacket': 6400, 'shirt': 1100, 'camel coat': 6200, 'jumper': 400, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
         jobs.append((v, f, np.hstack(fields), weights, want, 0)); which.append(k)
     short = N.shorten(jobs); print('  ', {hi[k]['name']: (len(j[1]), len(f)) for k, j, f in zip(which, jobs, short)}); P, Nn, W, Fl, part, kind, M = [], [], [], [], [], [], []; o = 0
     for k, f in zip(which, short):

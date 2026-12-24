@@ -52,7 +52,7 @@ const vertex=(stage:string,faces:boolean)=>`
   if(kind_>3.5&&kind_<4.5&&rest_.y>eyes_[0].y-ball_*1.5){
    vec3 c0=eyes_[rest_.z>0.?1:0],e_=c0+2.*cross(q.xyz,cross(q.xyz,c0)+q.w*c0)+2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz)),g_=(watch_.xyz-place.xyz)/size;
    g_=vec3(g_.x*s+g_.z*c,g_.y,-g_.x*c+g_.z*s)-e_;g_+=2.*cross(-q.xyz,cross(-q.xyz,g_)+q.w*g_);
-   float az=clamp(atan(g_.z,g_.x),-.62,.62)*watch_.w,el=clamp(atan(g_.y,length(g_.xz)),-.42,.30)*watch_.w-.03;look_=vec3(cos(el)*cos(az),sin(el),cos(el)*sin(az));hole_=c0;
+   float az=clamp(atan(g_.z,g_.x),-.52,.52)*watch_.w,el=clamp(atan(g_.y,length(g_.xz)),-.42,.30)*watch_.w-.03;look_=vec3(cos(el)*cos(az),sin(el),cos(el)*sin(az));hole_=c0;
   }`:''}
   return place.xyz+size*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.)+vec3(-c,0.,s)*p.z);
  }`
@@ -65,7 +65,7 @@ const living=`
    // The edge of the light is as wide as light travels under the skin, and red travels farthest.
    N=normalize(mix(calm_,N,mix(.35,1.,smoothstep(.05,.50,dot(calm_,L)))));nl=max(dot(N,L),0.);nh=max(dot(N,H),0.);
    vec3 c=vec3(dot(normalize(mix(N,calm_,.85)),L),dot(normalize(mix(N,calm_,.5)),L),dot(normalize(mix(N,calm_,.3)),L)),w=vec3(.34,.15,.09)*(1.-.5*deep);
-   sum.directDiffuse+=lit*edge_(c,w)*tone*.31831;float a=rough*rough;
+   sum.directDiffuse+=lit*edge_(c,w*(1.-.5*HALL_))*tone*.31831*(1.-.14*HALL_);float a=rough*rough;
    sum.directSpecular+=lit*nl*f*mix(lobe_(clamp(a*1.4,.05,1.),nh,nv,nl),lobe_(clamp(a*.60,.02,1.),nh,nv,nl),.20)*(.90-.30*deep);
    float rim=pow(1.-nv,3.5)*(.35+.65*nl)*smoothstep(-.35,.35,dot(N,L));sum.directDiffuse+=lit*rim*vec3(.042,.035,.030);
   }else if(kind_>1.5&&kind_<2.5){

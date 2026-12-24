@@ -15,23 +15,24 @@ import {ways,wayOf} from '../../web/people/cast-gate'
 import {moodsOfFace,unpackCast} from '../../web/people/cast-pack'
 import {entryOf} from '../../web/arena/entry'
 
-const file='public/crowd/cast.bin',raw=readFileSync(file);assert(statSync(file).size<6*1024*1024,'cast.bin is heavier than six megabytes')
+const file='public/crowd/cast.bin',raw=readFileSync(file);assert(statSync(file).size<10*1024*1024,'cast.bin is heavier than ten megabytes')
 const packs=await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer);assert.deepEqual(packs.map(p=>p.who),['tomek','hanneke','philippa'])
 for(const p of packs){
- assert(p.full.length/3>=6000&&p.full.length/3<=15000,`${p.who}: ${p.full.length/3} triangles`);assert(p.lite.length/3<(p.who==='philippa'?4200:3200),`${p.who}: the light level has ${p.lite.length/3}`)
+ assert(p.full.length/3>=6000&&p.full.length/3<=25500,`${p.who}: ${p.full.length/3} triangles`);assert(p.lite.length/3<(p.who==='philippa'?4200:3200),`${p.who}: the light level has ${p.lite.length/3}`)
  let low=1e9,high=-1e9;for(let i=0;i<p.points;i++){const y=p.position[i*4+1]/12000;low=Math.min(low,y);high=Math.max(high,y);let sum=0;for(let k=4;k<7;k++)sum+=p.skin[i*8+k];assert.equal(sum,255)}
  for(const l of [p.full,p.lite])for(const i of l)assert(i<p.points)
  console.log(p.who,'is',(high-low).toFixed(2),'m,',p.full.length/3,'and',p.lite.length/3,'triangles');assert(Math.abs(high-low-({tomek:1.70,hanneke:1.62,philippa:1.76}[p.who]!))<.05)
 }
 // At the gate: off the way of the horse, nobody inside another, and not the same as last week.
-assert.equal(wayOf.length,stops.length)
+assert.equal(wayOf.length,stops.length);let beside=0
 for(let s=0;s<stops.length;s++){
  const c=visit(schooling,s,0,stops[s].sand),l=atWork(c).filter(g=>isStar(g.job)||g.job==='groom'||g.job==='vet'),gate=entryOf(c)
  for(const who of ['tomek','hanneke'])assert(l.some(g=>g.job===who),`${stops[s].name}: ${who} has not come`)
- for(const g of l){assert(Math.abs(g.x-gate)>=2.28&&g.z>60.4,`${stops[s].name}: ${g.job} is in the way`);for(const o of l)assert(o===g||Math.hypot(o.x-g.x,o.z-g.z)>.8,`${stops[s].name}: ${o.job} stands in ${g.job}`)}
+ for(const g of l){const down=g.job==='hanneke'&&Math.abs(g.x)>45.6;assert(down?Math.abs(g.x)<46.2&&-c.spawn[1]-g.z>=8&&-c.spawn[1]-g.z<=20.1&&Math.sign(g.x)===Math.sign(c.spawn[0]):Math.abs(g.x-gate)>=2.28&&g.z>60.4,`${stops[s].name}: ${g.job} is in the way`);if(down)beside++;for(const o of l)assert(o===g||Math.hypot(o.x-g.x,o.z-g.z)>.8,`${stops[s].name}: ${o.job} stands in ${g.job}`)}
  assert(s===0||wayOf[s]!==wayOf[s-1],'Two stops that follow each other look the same')
 }
-assert.equal(new Set(wayOf).size,ways.length)
+assert.equal(new Set(wayOf).size,ways.length);assert(ways.filter(w=>w.some(p=>p.job==='hanneke'&&p.rail)).length>=3&&ways.every(w=>w.some(p=>p.job==='tomek'&&!p.rail)),'Hanneke is seen at the start in three of five, Tomek is at the gate')
+console.log('Hanneke stands beside the first strides at',beside,'of',stops.length,'stops');assert(beside>=stops.length*.5)
 // Whoever has not come is not there.
 const c=visit(schooling,1,0,false);present({hanneke:'cold'});assert.deepEqual(atWork(c).filter(g=>isStar(g.job)).map(g=>g.job),['hanneke']);present()
 

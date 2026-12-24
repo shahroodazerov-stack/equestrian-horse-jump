@@ -22,6 +22,15 @@ export function present(ids?:Readonly<Record<string,Feel|{look:string}>>){
  today={};for(const [who,how] of Object.entries(ids))if(isStar(who))today[who]=(typeof how==='string'?how:how.look) as Feel
 }
 export const feels=(who:Star):Feel|undefined=>today[who]
+// For whoever has a camera: where somebody is at this moment of the ride. `x y z` lies between the
+// eyes, `yaw` is where the face points (sin along x, cos along z), `mood` what is in it, and `strong`
+// how much. Undefined when they have not come. The place holds before the first picture of them.
+export type Seen={x:number,y:number,z:number,yaw:number,mood:Feel,strong:number,seated:boolean}
+const here=new Map<Star,()=>Seen|undefined>()
+export const castAt=(who:Star)=>here.get(who)?.()
+export function arrive(who:Star,where:()=>Seen|undefined){here.set(who,where);return ()=>{if(here.get(who)===where)here.delete(who)}}
+// What a face says most.
+export function moodIn(face:ArrayLike<number>):[Feel,number]{let best:Feel='rest',most=.22;moodsOfFace.forEach((k,i)=>{if(k!=='blink'&&face[i]>most){most=face[i];best=k}});return [best,best==='rest'?0:Math.min(1,most)]}
 
 const {abs,floor,max,min,sin}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall),part=(x:number)=>x-floor(x),chance=(x:number)=>part(sin(x*12.9898)*43758.5453)
