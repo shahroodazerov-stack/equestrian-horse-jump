@@ -16,6 +16,7 @@ import {frames,barnScene,type BarnScene,type Guest,type Spot} from './barn-front
 import {won} from './rosette-won'
 import './barn-front.css'
 import './loading'
+import './leaf'
 export type BarnFront={
  // Puts up the still picture and starts to build the living one behind it.
  // Safe to call again while it is open: it looks whether another horse came.
@@ -50,7 +51,7 @@ try{const [key,picture]=JSON.parse(localStorage.getItem(shelf)??'[]');if(key&&/^
 // The first page looks him in the face. One step back is everything else. Shows
 // and training are out through the barn door, and what one sets by hand is close
 // to the wall. A page that is not named here leaves the player where he is.
-const stands:Record<string,Spot>={home:'face',career:'face',found:'face',level:'face',else:'aisle',archive:'aisle',circuit:'light',comp:'light',train:'light',field:'light',settings:'wall',aids:'wall'}
+const stands:Record<string,Spot>={home:'face',career:'face',found:'face',level:'face',else:'aisle',archive:'light',circuit:'light',comp:'light',train:'light',field:'light',settings:'wall',aids:'wall'}
 let spot:Spot='face'
 // How long one is on the way. Nobody runs through a barn, and nobody waits.
 const pace=(a:Spot,b:Spot)=>{const [p,q]=[frames[a].wide,frames[b].wide],way=Math.hypot(...p.from.map((v,i)=>v-q.from[i]));return Math.min(1,.7+.06*way)}

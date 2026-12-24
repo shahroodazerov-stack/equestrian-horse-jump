@@ -45,6 +45,8 @@ export function lay(to:HTMLElement,move=true){
  const at=lies(e)
  if(move&&from){slide(e,from,at);sound('slide')}
  last=at
+ // Whoever shows more about the line that has it: leaf.ts.
+ ui.dispatchEvent(new CustomEvent('laid',{detail:e}))
 }
 // After every change of the page: tell the style sheet where we are, and see
 // that the plate lies somewhere.
