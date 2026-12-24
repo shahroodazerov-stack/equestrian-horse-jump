@@ -1,14 +1,20 @@
-# The rail, the hooves and the stand
+# The rail, the hooves, the horse and the stand
 
-Three packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, and the breath or groan of the stand. All of it comes from real recordings by people on Freesound, 46 under CC0 and one under CC BY. Nothing in these packs was generated. The makers and links are in [assets.md](assets.md) and in `tools/sound/sources.json`. The one under CC BY is the galloping horse by dobroide, and the credits page of the game has to name it.
+Seven packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, the breath and the tack of the horse, what goes wrong in a ride, everything the stand does, and the menus. All of it comes from real recordings by people on Freesound, 87 under CC0 and six under CC BY. Nothing in these packs was generated. The makers and links are in `tools/sound/sources.json`. Those under CC BY have to be named on the credits page of the game: dobroide (41180), imagefilm.berlin (746444), GoodListener (322449 and 322454), ERH (32043) and Thimblerig (642555).
 
 | Pack | Groups and takes | Size |
 | --- | --- | ---: |
 | `sound/rail.flac` | rub 12, knock 16, rattle 12, loose 10, fallgrass 12, fallsand 10, clash 10, hopgrass 8, hopsand 8, rollgrass 6, rollsand 6 | 0.9 MB |
 | `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 1.0 MB |
 | `sound/crowd.flac` | gasp 10, groan 10, mass 5 | 1.2 MB |
+| `sound/horse.flac` | puff 28, blow 6, snort 6, grunt 6, creak 14, ring 14, iron 6, brush 14, drag 14 | 1.4 MB |
+| `sound/moments.flac` | huff 8, scrape and scrapesand 8 each, skid and skidsand 6 each, fallen and fallensand 5 each, swing 12, heave 8, thud 10 | 0.9 MB |
+| `sound/menu.flac` | slide 6, press 6, page 5, paper 6, back 5 | 0.2 MB |
+| `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 
-Until a pack has loaded, or if it never does, the older sounds in `web/impacts.ts` and `sound/stride.wav` play at the same moments. Breath, tack and the scuff of a leaving foot still come from [stride.wav](field-audio.md).
+Decoded they take 59 MB, of which the stand has 33. They are decoded once, when the sound starts, and never in a ride.
+
+Until a pack has loaded, or if it never does, the older sounds in `web/impacts.ts` and `sound/stride.wav` play at the same moments. Without `stand.mp3` there is no murmur, and the applause is a short patter of noise.
 
 ## From the blow to the ear
 
@@ -16,8 +22,101 @@ Until a pack has loaded, or if it never does, the older sounds in `web/impacts.t
 2. `web/sound/layers.ts` says which takes a hit is made of, how loud and how bright. This is the file for the balance.
 3. `web/sound/takes.ts` picks the take. The choice hangs on the tick, so a replay and a seek repeat it exactly, and no take follows itself.
 4. `web/sound/answers.ts` listens to the moments of the ride and lets the stand answer a rub, a very close jump, a rail, a refusal or a fall. It speaks once for two rails in a double.
-5. `web/sound/surface.ts` says where a track is a bridge or a road. Nowhere yet: both functions return false until a course has one. The takes are ready.
-6. `web/audio.ts` puts them on their buses with distance, direction and echo.
+5. `web/sound/place.ts` says how big a place is and how much its people talk at this tick. `web/sound/bed.ts` plays the murmur, `web/sound/ovation.ts` the applause.
+6. `web/sound/surface.ts` says where a track is a bridge or a road. Nowhere yet: both functions return false until a course has one. The takes are ready.
+7. `web/audio.ts` puts them on their buses with distance, direction and echo.
+
+## What goes wrong in a ride
+
+From revision 22 on a ride tells of a look, a jump aside, a stumble, a lost iron and the rest (`content/ride-events.ts`). `web/impacts.ts` gives each its sounds on its tick, and the table `strength` there says how loud each is at a value of 0 and what a value of 1 adds. A hit says in `how` what it is, and `layers.ts` which takes that means.
+
+| Event | What one hears | The stand |
+| --- | --- | --- |
+| Look | A short blow through the nose | |
+| Spook | A snort, two hooves that scrape to that side, the saddle on the other | A breath from the nearest people, on that side |
+| Chip | A grunt. The extra step is there anyway | |
+| LongSpot | | Holds its breath 0.15 to 0.35 s after the take-off, long before the landing |
+| RunOut | Scrape to that side, saddle | A breath. The refusal has its groan |
+| Stumble | A deep wrong step instead of the landing, a scrape, a grunt, an iron | A breath from 0.45 on |
+| Slip | One hoof slides, on grass or on sand | |
+| StirrupLost | The iron rings against the girth buckle, and then once or twice in every stride, never on the beat | |
+| StirrupFound | Leather, and the ringing stops | |
+| Unseated | Saddle and iron on that side | A breath from 0.3 on, by value |
+| RiderFall | Saddle and both irons. Half a second later a body on the ground, one dull blow and a softer one. Both irons swing while the horse canters on | One breath as one, and then nothing: no word, no murmur, no hands, also when the ride has ended |
+| Buck | Grunt, saddle, rings | |
+
+A stumble, a lost iron and a rider thrown about often share a tick. Each `how` sounds once in a tick, for the hardest of them.
+
+**The rail from 22 on.** All four feet tell of every rail they are too low for, up to a metre below, and most come after the rail has gone. So two feet within three ticks are one blow. A foot that comes within 14 ticks of the fall taps the pole on its way down (`tap`), a later one meets nothing. More than 4 cm that leave the rail in its cups are a hard blow and the rattle (`rap`). `force` of a knock is 1 − e^(−(depth − 3 cm) / 9 cm): 0.3 at 6 cm, where most lie, 0.7 at 13, 0.95 at 30. Rides before 22 keep the straight line from 3 to 15 cm.
+
+## How a round breathes
+
+- **Hooves.** On the flat, when he canters easily, they lose 2.6 dB. From 2.8 s before a take-off they come back, and in the last second they have 2 dB more than they used to (`gather` in `impacts.ts`).
+- **Take-off and landing** have a thud below 160 Hz, by the height and width of the fence (`push`, `land`). Over a course of national size the take-off has 5 dB more than before and the landing 2.5.
+- **The murmur** is 7 to 8 dB under the hooves between two lines, and 20 under them from 1.2 s before every fence until the landing.
+- **Groans** lose 2.4 dB from the fourth rail of a round on and 4.7 from the sixth.
+- **Two answers with hands** (`burst()` in `ovation.ts`): at the first combination that stays up, and after the last fence of a clear round. The second breaks the longest hush and runs into the bell.
+
+Five seconds at a time, in LUFS. `|` is the finish.
+
+| Round | Before | After |
+| --- | --- | --- |
+| Athens, revision 22, clear | −24.1 −22.8 −24.1 −24.6 −24.6 −24.5 −23.5 −24.1 −23.7 −23.3 −24.2 −24.2 −23.3 −23.2 −17.6 \| | −23.4 −22.5 −22.9 −24.9 −26.0 −23.2 −22.4 −25.6 −23.4 −21.9 −25.7 −24.3 −21.8 −20.9 −16.7 \| |
+| Difference before the finish, whole round | 1.8 dB, −23.0 LUFS | 5.1 dB, −22.3 LUFS |
+
+## The menus
+
+`sound('slide'|'press'|'page'|'paper'|'back')` in `web/interface/sound.ts` goes through `audio.touch()` on the bus of the menu clicks. A take never follows itself. `web/sound/touch.ts` has the levels: −35 to −37.5 LUFS over 400 ms at the loudspeaker. Every take can be heard 7 to 19 ms after the call, with the compressor in it. A slide lasts 140 ms on leather and settles with a small knock, a press is the latch of a briefcase, a page of leather is done in 180 ms, paper in 215. Two slides closer than 70 ms are one. `node tools/sound/touches.mjs OUT.wav` plays them all.
+
+## The murmur
+
+Four to six layers, each on its own side of the ring with its own kind of people: `open` and `far` for thousands outdoors, `hall` under a roof, `few` and `kids` for a small show, where a dog barks as well. A layer plays pieces of 5 to 9 s out of longer recordings. A new piece begins every 3.7 to 7.9 s, a different time for every layer, somewhere else in another recording, and overlaps the last one for 1.5 s. Which piece plays depends on the tick of the ride alone, so after a seek the same people say the same thing.
+
+Ten minutes of it, compared with themselves at every distance from 2 to 300 s: the wave never agrees by more than 0.01 and the loudness of six bands by no more than 0.07. The loop of 6.15 s that played here before has 1.0.
+
+Beside the people, and not hushed with them: flags over an open stand, slow round a stadium and quick on a field, near −53 dB, and a horse that calls outside the ring, about every one to two minutes. A small show hears it nearer, a hall through its doors.
+
+`talk()` gives the mood from 0 to 1, from the state of the ride only.
+
+| Moment | Mood | Murmur against a break |
+| --- | ---: | ---: |
+| Before the start, more than four seconds from the first fence | 1 | 0 dB |
+| Falls over about two seconds to the last 1.7 s before the first fence | 0.1 | −19 dB |
+| On course, more than 2.8 s from the next fence | 0.88, a little less the longer a round stays clear | −1 to −3 dB |
+| From 1.2 s before a fence until he has landed | 0.16 | −17 dB |
+| The same at a combination and at the biggest oxer | 0.02 | −21 dB |
+| After a rail | not under 0.67, back in half a minute | −5 dB |
+| Last line of a clear round | 0 | −22 dB |
+| Last line with one mistake | 0.3 | −14 dB |
+| Behind the last fence | 0.95 | −1 dB |
+| A rider or a horse on the ground | 0, until the end | −22 dB |
+
+Each side of the ring follows with its own delay, 0.4 to 1 s, so a hush runs through the stand.
+
+## The applause
+
+`ovation()` turns a result into a list of sounds with their times. Blocks of seats start one after the other from a corner chosen by the tick, and stop at different times. Single hands go on after the last block, and the last of them ends the applause.
+
+| Result | Loudness against a clear round | Ends after |
+| --- | ---: | ---: |
+| Clear, with a roar | 0 dB | 8.4 s |
+| Up to 4 faults | −8 dB | 7.4 s |
+| Up to 8 | −12 dB | 6.8 s |
+| More | −16 dB | 6.2 s |
+| Eliminated or retired | four people, −23 dB | 4.2 s |
+| Takes the lead | +3 dB, more roars | 9 s |
+| Rides at home | +2 dB | 8.8 s |
+
+It starts by itself on the finish. Two calls belong to the pages around the ride and work after the simulation has stopped:
+
+    audio.farewell({clean, faults, lead, home, out})   what the game knows and the stand cannot. Within four seconds of the finish it only adds
+    audio.dismiss(1.2)                                 stops it softly, in seconds
+
+An ooh follows the biggest fence of a course when it was clear, a treble without a touch, and a take-off that was far off its place. At least 3.5 s lie between two answers. Thirty rounds had none to two each.
+
+## The horse
+
+At a canter he breathes out when the leading foreleg takes the weight, once in every stride. Speed, the landing and the length of the course make it louder and brighter. Standing, at a walk and at a trot he breathes with the rib cage that one can see. He grunts over some wide oxers, snorts at a refusal or when something frightens him, and blows three times after the finish. Leather speaks on one foreleg of each stride and, with the stirrup irons, once at a landing.
 
 `impacts.wetness`, 0 to 1, lays a wet step over the dry one and takes weight off the dry one. It is 0 until the weather sets it.
 
@@ -36,6 +135,15 @@ In dB at a hit of level 1, for the loudest 50 ms of a take. Change them in `laye
 | Bounce, roll | −6 or −8, −9 or −20 | −31 to −34 |
 | Groan of a full stand, less for a refusal | −22, and the mass of a stadium at −23 | −24 to −28 a take, near −19 together |
 | Breath in | 3 less than a groan, and less for a light rub | −27 to −33 a take |
+| Ooh | −33 for a full stand | |
+| Breath of the horse, snort and grunt | −7 to −4.5, −4 | −33 to −43 |
+| Leather, stirrup iron, ring | −3 to −10, −5 to −10, 10 to −2 | |
+| Scuff through grass, sand | −3, −5 | |
+| Short blow, scrape, slide | −4, −5, −5 | −31 to −21 |
+| Empty iron, saddle under a thrown rider | −4 | −36 to −30, −32 to −23 |
+| Body on the ground | −4 | −17 |
+| Push, landing, stumble, below 160 Hz | −8, −7, −7 | −24 to −17 |
+| Murmur of a full stand, long loudness | −41 before the bus | −33 LUFS at a break, −38 on course, −42 in a hush |
 
 A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force` runs from 0 to 1 over 3 cm for a rub and from 3 to 15 cm for a knock.
 
@@ -61,19 +169,48 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 | 331167 Adielees9 | Named grass footsteps, is a jute bag. A little brush under a fall |
 | 480774 craigsmith, 870627 and 870634 CHallSmith, 488472 IENBA, 106237 CaptainVideo890 | People drawing breath |
 | 619007 mrrap4food, 870630 CHallSmith, 763880 and 763884 ShangusBurger, 324897 | People groaning |
-| 829456 itmightgetloud | A full football stadium, for the mass behind a big stand. Five waves without whistle, song or words |
+| 829456 itmightgetloud | A full football stadium, for the mass behind a big stand. Five waves without whistle, song or words. Its quiet parts are the far side of the murmur |
+| 129344 Awesoman, 746444 imagefilm.berlin (CC BY 4.0) | Dense crowds outdoors with nobody in front: the murmur of a stadium |
+| 546676 trezz77 | The foyer of a theatre: the murmur of a hall |
+| 160494 Bansemer, 417554 Wakerone, 462362 Breviceps | Forty people, a few, thirty. Cut into pieces of half a second and shuffled, so that nobody can be understood |
+| 868247 mihnelis | Children in a park |
+| 611604 JORDI77RS | A concert hall that applauds and stops person by person. The model for every ending |
+| 735565 pluralz | 500 to 1000 people clapping, dense and even |
+| 675056 craigsmith, 486219 craigsmith | A small stand outdoors, and polite people round a green |
+| 130568 benfree | The roar of an open-air concert |
+| 267930 anagar, 154399 semccab | One pair of hands at a time |
+| 870651 CHallSmith | A group says ooh |
+| 464400 michael_grinnell, 705299 felix.blume | A bark, and dogs far away with their echo |
+| 347036 Kubuzz | A horse calls at a local show. Darker and with a late echo it stands outside the ring |
+| 451958 kyles | Flags in a high wind |
+| 479792, 675425 craigsmith | A horse breathing close by, and one that has just galloped in: puffs and blows |
+| 531429 Garuda1982, 32043 ERH and 322454 GoodListener (CC BY 4.0) | Snorts |
+| 322449 GoodListener (CC BY 4.0) | A nicker. Lower and shorter it is the voice in a grunt |
+| 642555 Thimblerig (CC BY 4.0), 675421 craigsmith | Rings, buckles and a bridle |
+| 536187 IENBA, 481925 craigsmith | A leather belt and a saddle: creaks and stirrup irons |
+| 854489 serøutōnin--deprivəd, 231317 jonccox | Feet dragged through long grass |
+| 851733 IENBA | A hand through thick sand |
+| 862876 nicoproson | Judo: bodies on a mat, the first blow of a fall |
+| 637241 kyles, 504626 leonelmail | A body on a gym mat, and one on earth in two blows |
+| 395567 SoundsForHim | Somebody drops into long grass |
+| 481831 craigsmith | A rider sits down in a saddle. Birds at 5 kHz, so only below 3.3 |
+| 504383 Joao_Janz | A boot slides on gravel: the grit in a slide |
+| 786672 fthrll | A razor on a leather strop: metal on leather, the plate of the menus |
+| 545521 rsellick, 397595 Nightflame | The brass latches of a briefcase, a small latch |
+| 770050 Vrymaa, 767085 YourDarlingFluff | A leather jacket, papers in a leather book: the pages of leather |
+| 484920 SpaceJoe, 511402 KikeVilaplana, 235970 fabiopx, 398026 swordofkings128 | Paper |
 
 ## Measuring and rebuilding
 
-    python3 -I tools/sound/build.py                          all three packs, about 20 s
+    python3 -I tools/sound/build.py                          all seven packs, about a minute
     python3 -I tools/sound/build.py --out /tmp/try rail      one pack, for a trial
     python3 tools/sound/measure.py out.png --ref a.mp3@1.2-1.5 -- public/sound/rail.json#knock
     node tools/sound/round.mjs out.mp3 '{"site":1,"course":0,"seed":1}'
 
-The first run fetches the 47 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
+The first run fetches the 93 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
 
-`tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
+`tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/stand.test.ts` checks the murmur after a seek, the hush, the applause of every result and one breath in a stride. `tests/sound/mishaps.test.ts` rides badly on revision 22 and checks that every event has its sounds on its tick, once, louder with its value, the same after a seek, and that nobody makes a sound after a fall. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
 
 ## How loud a round is
 
-The ring is mixed with room for the loudest fall of a pole and raised by a factor of three before the compressor. A round at Aachen comes out at about −23 LUFS with its highest peak just under 0 dBFS, which is the level of a television broadcast. The clicks of the menu and the calls to the rider get about half of the lift. Measure a change with `tools/sound/round.mjs OUT.mp3 '{…}' --wav` and `ffmpeg -i OUT.wav -af ebur128=peak=true -f null -`.
+The ring is mixed with room for the loudest fall of a pole and raised by a factor of 3.5 before the compressor. After it the tips above 0.7 are rounded and never pass 0.93. A round at Aachen comes out at about −23 LUFS with its highest peak at −1 dBFS, which is the level of a television broadcast. The clicks of the menu and the calls to the rider get about half of the lift. Measure a change with `tools/sound/round.mjs OUT.mp3 '{…}' --wav` and `ffmpeg -i OUT.wav -af ebur128=peak=true -f null -`.
