@@ -11,7 +11,7 @@ export const awards={
  jumpoff:[tr`Double clear`,tr`Clear both rounds of a Grand Prix`],
  tour10:[tr`On the road`,tr`Finish a class at ten venues`],
  perfect:[tr`Every distance`,tr`Clear a round of ten jumps or more with no early aid`],
- expert:[tr`No marks`,tr`Clear a Grand Prix with Expert aids`],
+ expert:[tr`No marks`,tr`Ride a clear round with Expert aids`],
  night:[tr`Under lights`,tr`Clear a round at night`],
  field:[tr`Inside the time`,tr`Finish a cross-country course clear and inside the time`],
  dressage:[tr`Seventy`,tr`Score 70% in a dressage test`],

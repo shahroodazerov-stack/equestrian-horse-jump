@@ -48,6 +48,9 @@ async function found(p){
  }
  await hub(p)
 }
+// A reload throws away what the browser is still writing. A question to the same store
+// is only answered once everything before it is on the disk.
+const stored=p=>p.evaluate(()=>new Promise((done,failed)=>{const q=indexedDB.open('stride_athens');q.onerror=failed;q.onsuccess=()=>{const t=q.result.transaction('progress').objectStore('progress').get('now');t.onsuccess=()=>{q.result.close();done()};t.onerror=failed}}))
 // The brass plate is the cursor: one on every page, never two, never none, on
 // the control that has the focus and inside the window.
 async function plate(p,name){
@@ -232,7 +235,7 @@ try{
   await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
   await p.locator('#foalname').focus();await p.keyboard.press('Enter');assert.match(await p.locator('.night .lines').innerText(),new RegExp('^'+name),'Enter in the field is enough')
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
-  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
+  await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, and a foal with a name')
   await p.context().close()
