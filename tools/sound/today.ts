@@ -4,13 +4,17 @@ import {readFileSync} from 'node:fs'
 import {Run} from '../../web/run'
 import {coreFile} from '../../web/riding-core'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import type {Course} from '../../content/courses'
 import {neutral} from '../../content/horse'
 import {rider,type Hand} from '../riding/physics/lib'
 import type {Ride} from '../../web/vault'
 export const hands={good:{fill:true,mend:true},idle:{ask:null},slack:{pace:-.6,ask:.2},rush:{pace:1,ask:.35}} satisfies Record<string,Hand>
 const version=25,wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 export function today(site:number,course:number,hand:keyof typeof hands,seed=1):Ride{
- const c=visit(coursesAt(site)[course],site,0,stops[site].sand),run=new Run(wasm,c,1,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed}}),h=rider(c,hands[hand])
+ return ridden(visit(coursesAt(site)[course],site,0,stops[site].sand),hand,seed)
+}
+export function ridden(c:Course,hand:keyof typeof hands,seed=1):Ride{
+ const run=new Run(wasm,c,1,0,0,0,undefined,{version,mount:neutral,ground:{grip:1,deep:0,seed}}),h=rider(c,hands[hand])
  // The horse stands before the start until somebody asks him for a canter.
  while(!run.finished&&run.s[0]<120*400){const m=h(run.s);if(run.s[5]<3&&run.s[0]%8===0)m[5]|=1;run.step(m)}
  run.finish(run.finished?0:6)
