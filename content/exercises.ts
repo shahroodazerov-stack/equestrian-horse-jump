@@ -18,7 +18,8 @@ export const tries=5
 // How many of the five are enough.
 export const needs:Record<Skill,number>={oxer:4,double:3,late:3,water:4,turn:4,calm:3,line:3,distance:3}
 export const ownAid:Record<Skill,'takeOff'|'balance'|'seat'>={oxer:'takeOff',double:'seat',late:'takeOff',water:'takeOff',turn:'balance',calm:'balance',line:'balance',distance:'balance'}
-export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[ownAid[skill]]:false})
+// Where the turn is an aid of its own he rides exactly that one himself, and keeps the help with the balance.
+export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[skill==='turn'&&a.turn?'turn':ownAid[skill]]:false})
 // The strides between two poles that lie 24 m apart. As the canter comes they are six.
 export const between=24
 const counts:Partial<Record<Skill,readonly number[]>>={late:[6,5,5,6,5],calm:[6,6,7,6,7],distance:[6,5,7,5,6]}

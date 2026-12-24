@@ -13,7 +13,7 @@ export const presetNames:Preset[]=['guided','club','expert']
 export const presetAids:Record<Preset,Aids>={
  guided:{...presets.guided,line:true,marks:2},
  club:{...presets.club,line:false,marks:1},
- expert:{...presets.expert,line:false,marks:0}
+ expert:{...presets.expert,turn:false,line:false,marks:0}
 }
 const names=['line','eye','takeOff','balance','seat','turn','marks'] as const
 type Held=Pick<Settings,'help'|'cues'|'aids'>
