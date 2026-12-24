@@ -47,6 +47,7 @@ struct Horse{
  float crossed;                    // 1 when he has changed in front and not behind, until he has sorted it out
  // How he goes.
  float work;                       // J for each kg and stride that the hind legs put in
+ float wish;                       // how much he still wants to canter on, 1 after a leg that he understood
  float spring;                     // what of it goes upwards
  float under[2];                   // how far each hind foot comes under him, metres ahead of the hip
  float rear;                       // share of the weight on the hindquarters
@@ -80,14 +81,14 @@ constexpr float ease_[4]={0,.19f,.53f,1.10f};
 inline float points(const Horse&h,const Aids&a){return h.bend+4.5f*a.side+1.2f*h.rib+.75f*h.wide;}
 
 inline void set(Horse&h,float speed,int lead){
- h=Horse{};h.gait=speed>4.2f?3:speed>2.3f?2:speed>.3f?1:0;h.speed=speed;h.lead=lead<0?-1:1;h.rate=h.gait>2?1.7f:h.gait>1?1.38f:.9f;h.length=speed/h.rate;h.work=ease_[h.gait];h.spring=.40f;h.under[0]=h.under[1]=.32f;h.rear=.45f;h.poise=1;h.beat=.5f;h.push=3.4f;
+ h=Horse{};h.gait=speed>4.2f?3:speed>2.3f?2:speed>.3f?1:0;h.speed=speed;h.lead=lead<0?-1:1;h.rate=h.gait>2?1.7f:h.gait>1?1.38f:.9f;h.length=speed/h.rate;h.work=ease_[h.gait];h.wish=1;h.spring=.40f;h.under[0]=h.under[1]=.32f;h.rear=.45f;h.poise=1;h.beat=.5f;h.push=3.4f;
 }
 
 // He comes down from a jump: as fast as he now goes, on this lead, and `hard` metres a
 // second downwards. The forehand takes it, and a rider who sits down too early or hangs
 // before the horse makes it heavier.
 inline void landed(Horse&h,float speed,int lead,float hard,float ahead){
- h.gait=3;h.lead=lead<0?-1:1;h.phase=0;h.speed=speed;h.drift*=.3f;h.turn*=.3f;
+ h.gait=3;h.wish=most(h.wish,.8f);h.lead=lead<0?-1:1;h.phase=0;h.speed=speed;h.drift*=.3f;h.turn*=.3f;
  const float jolt=within((hard-2.6f)/3,0,1)+most(0,ahead)*1.5f;
  h.rear=.36f-.03f*jolt;h.spring=within(h.spring-.18f-.20f*jolt,.08f,1);h.under[0]=h.under[1]=.24f;h.poise=within(1-.5f*jolt,0,1);h.work=most(.7f,h.work-.12f-.2f*jolt);
 }
@@ -115,13 +116,15 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float stand=stays(h);
  for(int i=0;i<2;i++){
   const int k=i*2;float since=h.phase-lands(h,k)-stand;since-=(float)(since<-.5f?-1:since>.5f?1:0);
-  const float open=1-ease((positive(since-.03f)-.07f)/.15f),n=a.leg[i],one=n*dt/45; // 45 Ns is a firm short aid
+  const float open=1-ease((positive(since-.03f)-.085f)/.15f),n=a.leg[i],one=n*dt/45; // 45 Ns is a firm short aid
   if(n>0&&h.before[i]<=0)h.beat=open;
   h.before[i]=n;
-  h.ask[i]+=one*(.18f+.82f*open)*(a.behind[i]>.5f?.6f:1);
+  h.ask[i]+=one*(.08f+.92f*open)*(a.behind[i]>.5f?.6f:1);
   // At the girth he gives way with his ribs, behind it with the hindquarters.
   if(a.behind[i]>.5f)h.wide+=i?-one:one;else h.yield[i]+=one*.35f;
-  h.wild=least(1,h.wild+one*(1-open)*.30f);
+  // Off the beat it takes more out of him than it gives: he tightens against it.
+  h.wild=least(1,h.wild+one*(1-open)*.36f);h.work=most(.05f,h.work-one*(1-open)*.22f*ease_[h.gait]);
+  h.wish=least(1,h.wish+one*open*open*.9f);
  }
  h.wild=toward(h.wild,0,.8f);
  // The ribs give way to a leg: he bends round it, if the outer rein lets him no farther.
@@ -152,9 +155,11 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   f.down=since<stand;f.load=0;
   if(f.down){span=bell(since/stand)*(rear?.95f:1.05f);f.load=span;(rear?back:front)+=span;weight+=span;}
  }
- // What he does by himself lasts a few strides and falls back to what he likes.
+ // What he does by himself lasts a few strides and falls back to what he likes. A canter
+ // that nobody asks for any more runs out, sooner in a lazy horse than in a keen one.
+ h.wish=toward(h.wish,0,.36f*within(2.1f-1.1f*t.forward,.12f,2));
  // A hand that only holds takes the wish to go out of him.
- const float likes=ease_[h.gait]*(.76f+.24f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
+ const float likes=ease_[h.gait]*(h.gait>2?.42f+.58f*h.wish:1.f)*(.76f+.24f*t.forward)*(1-.25f*within(e.deep,0,1))*(1-.34f*ease((h.hold-40)/130));
  h.work=toward(h.work,likes,.34f+.5f*within(both/160,0,1)*(1-carried));
  for(int i=0;i<2;i++)h.yield[i]=toward(h.yield[i],0,1.9f);
  h.wide=toward(h.wide,0,1.9f);
@@ -194,9 +199,10 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float reach=(.085f+.05f*carried)*(1-.35f*wrong-.3f*h.crossed);
  const auto grip=[&](float dir,float go,float n,float along){
   float q=7.5f*(dir-go/speed);q=within(q,h.lean-reach,h.lean+reach);
-  const float most_=root(most(hold*hold-along*along,.01f));return within(q,-most_,most_)*n;
+  const float most_=root(most(hold*hold-along*along,1e-6f));return within(q,-most_,most_)*n;
  };
- const float along=within(ax/g,-hold,hold);
+ ax=within(ax,-hold*g,hold*g);
+ const float along=ax/g;
  const float yf=grip(lead_,h.drift+h.turn*fore,nf,along),yb=grip(trail,h.drift-h.turn*hind,nb,along);
  for(int k=0;k<4;k++){Foot&f=h.foot[k];const bool rear=k%2==0;const float n=rear?nb:nf,y=rear?yb:yf,c=rear?back:front;f.load*=press*2*(rear?h.rear:1-h.rear);f.used=c>0&&n>0?root(y*y/(n*n)+along*along)/hold:0;}
  // Turning him round costs the more the longer he is.
@@ -237,10 +243,10 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   const int was=h.gait;
   if(h.gait==1){if(h.work>.33f)h.gait=2;else if(h.speed<.45f&&h.hold>12)h.gait=0;}
   else if(h.gait==2){
-   if(h.work>.84f||(h.work>.62f&&positive(say)>.30f&&h.speed>2.4f)){h.gait=3;h.lead=say<-.02f?-1:say>.02f?1:t.crooked<0?-1:1;}
+   if(h.work>.84f||(h.work>.62f&&positive(say)>.30f&&h.speed>2.4f)){h.gait=3;h.wish=1;h.lead=say<-.02f?-1:say>.02f?1:t.crooked<0?-1:1;}
    else if(h.speed<2.05f&&h.work<.42f)h.gait=1;
   }
-  else if(h.speed<2.3f||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;
+  else if(h.speed<2.3f||(h.work<.80f&&h.speed<5.2f)||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;
   // The change of lead happens in the moment when no foot is down. It takes a clear
   // word, and enough spring for both ends to change together.
   else if(say*(float)h.lead<-.40f){h.lead=-h.lead;if(h.spring<.40f||h.speed<3.4f)h.crossed=1;}
