@@ -14,9 +14,10 @@ import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
 import {fills} from './fences-fill'
 import type {Job} from './fences-parts'
+import {parisian} from './fences-paris'
 import {plain,low as lowWall,sill} from './fences-plain'
 import {artwork,hasArt} from './fences-paint'
-import {identities,identity} from './identity'
+import {identity} from './identity'
 import {numberMarker} from './numbers'
 import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
@@ -58,8 +59,8 @@ const stoop:Record<number,number>={1:.21,4:.09,8:.05,12:.13,14:.19,15:.02,16:.05
 // What is set into the turf ends at the turf.
 const footed=(p:number[])=>{for(let i=1;i<p.length;i+=3)if(p[i]<.001)p[i]=.001}
 export function placeWing(to:T.Group,d:Design,side:number,w:number,height:number,low:boolean){
- const j=job(d.site,low,d.site*3+side+2,w,height-(d.v?0:stoop[d.site]??0),0)
- j.k.in(w*side,0,0,()=>d.v?d.v===1?plain(j,fills[d.site]):lowWall(j,fills[d.site]):wings[d.site](j),{flip:side<0});if(j.l.idx.length){const l=new Leaves(low,1);l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0));j.l=l}
+ const j=job(d.site,low,d.site*3+side+2,w,height-(d.v?0:stoop[d.site]??0),0),own=d.site===5?parisian(d.num??1,d.v):undefined
+ j.k.in(w*side,0,0,()=>own?own(j,side<0):d.v?d.v===1?plain(j,fills[d.site]):lowWall(j,fills[d.site]):wings[d.site](j),{flip:side<0});if(j.l.idx.length){const l=new Leaves(low,1);l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0));j.l=l}
  footed(j.k.pos);footed(j.l.pos)
  return lay(to,d.site,j.k,j.l,low,{x:w*side,side})
 }

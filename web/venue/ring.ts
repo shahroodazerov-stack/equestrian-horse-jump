@@ -3,11 +3,12 @@ import {entryOf} from '../arena/entry'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
+import {backstage} from '../arena/backstage'
 import {gateLane} from '../arena/ringside'
 import {attend,cast} from '../crowd'
 import {pot} from '../flora'
 import {bake,box,clip,group,mesh,rod,V} from '../mesh'
-import {approachSoil} from '../passage'
+import {approachSoil,looksThrough} from '../passage'
 import {illumination} from './illumination'
 import {gold,letters,metal,navy,pi,plaque,white} from './kit'
 import {soil} from './soil'
@@ -37,6 +38,7 @@ export function inGate(sc:T.Scene,c:Course,low:boolean){
  const x=entryOf(c),p=group(sc,x,0,60),building=group(p)
  // Whoever furnishes the side of the gate has to know where it is.
  sc.userData.gateAt=x;sc.userData.gateSite=c.circuit?.site
+ looksThrough(c.circuit?.site===5)
  const soilMat=soil(true,false);soilMat.repeat.set(1.4,4)
  const {sun,soft}=illumination(c)
  const floor=c.circuit?.site?approachSoil(sun,c.night,soft,low,!['glass','hall'].includes(stops[c.circuit.site].scene)):new T.PlaneGeometry(6,26)
@@ -47,6 +49,7 @@ export function inGate(sc:T.Scene,c:Course,low:boolean){
  const site=c.circuit?.site
  if(site!==undefined){
   gateLane(building,gate,site,low)
+  if(site===5)backstage(p,low)
  }else{
   for(const sign of [-1,1]){
    for(let j=0;j<=7;j++){

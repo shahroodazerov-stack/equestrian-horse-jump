@@ -1,0 +1,43 @@
+/* The evening in the show stable: the picture, and one black page beside it with
+   rows on it. Layout only, black and white. */
+body.in-evening{background:#0b0c0d}
+body.in-evening #behind{visibility:hidden}
+body.in-evening canvas#arena{transition:opacity .18s}
+.evening{position:absolute;inset:0;pointer-events:none;color:#fff}
+.evening section{position:absolute;left:0;top:0;bottom:0;width:min(23rem,34vw);padding:5.4vh 1.6rem 3.6vh var(--edge);display:flex;flex-direction:column;background:#111315;pointer-events:auto}
+.evening :is(h2,p,dl,dd){margin:0}
+.evening h2{margin:0;font-family:inherit;font-size:2.1rem;font-weight:800;font-stretch:78%;letter-spacing:0;line-height:1.02}
+.evening .when{margin-top:.4rem;color:#b9bdc2;font-variant-numeric:tabular-nums}
+.evening .legs{margin-top:2rem}
+.evening .legs div{display:flex;justify-content:space-between;padding:.42rem 0;border-top:1px solid #ffffff2e}
+.evening .legs dt{color:#b9bdc2}
+.evening .legs .warm :is(dt,dd){color:#fff;font-weight:700}
+.evening .legs dd{min-height:1.3em}
+.evening .found{color:#fff;margin-top:.9rem;min-height:2.8em;line-height:1.4}
+.evening .picks{margin-top:auto}
+.evening .row,.evening .cols{display:grid;grid-template-columns:1fr 4rem 4rem;align-items:baseline;width:calc(100% + 1rem);margin-inline:-.5rem;padding:.62rem .5rem;border-top:1px solid #ffffff2e;text-align:left;font-variant-numeric:tabular-nums}
+.evening div.row,.evening button.row b{white-space:nowrap}
+.evening .row{min-height:2.9rem;color:#fff;border-radius:0;background:none;box-shadow:none}
+.evening .cols{padding-block:.3rem;color:#b9bdc2;font-size:.9rem;border-top:0}
+.evening :is(.row,.cols) span{text-align:right}
+.evening .row small{margin-left:.35em;color:#b9bdc2;font-weight:450}
+.evening button.row:is(.here,:hover,:focus-visible){background:#fff;color:#111315}
+.evening button.row:is(.here,:hover,:focus-visible) :is(b,span,small){color:#111315}
+.evening button.row.here:after{content:none}
+.evening footer{position:absolute;right:var(--edge);bottom:3.6vh;pointer-events:auto}
+.evening .crumb{color:#fff}
+@media(max-aspect-ratio:19/20){
+ .evening section{top:auto;width:100%;max-height:62vh;padding:1.1rem var(--edge) 4.2rem}
+ .evening h2{font-size:1.6rem}
+ .evening .legs{margin-top:.7rem;display:grid;grid-template-columns:1fr 1fr;column-gap:1.4rem}
+ .evening .found{margin-top:.5rem;min-height:1.4em}
+ .evening .picks{margin-top:.6rem}
+}
+@media(max-height:480px) and (min-aspect-ratio:19/20){
+ .evening section{width:min(20rem,46vw);padding-block:.7rem .5rem}
+ .evening h2{font-size:1.3rem}
+ .evening .legs{margin-top:.4rem;display:grid;grid-template-columns:1fr 1fr;column-gap:1rem}
+ .evening .found{margin-top:.3rem;min-height:1.3em}
+ .evening div.row,.evening button.row b{white-space:nowrap}
+.evening .row{min-height:2.75rem;padding-block:.35rem}
+}

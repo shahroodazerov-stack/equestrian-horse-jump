@@ -3,7 +3,7 @@ import type {Texts} from '../text'
 // lot, and "ja, okay" is praise. Cold, she says less and is polite about it.
 export const hanneke:Texts={
  dream:[
-  {lines:['So. What do you want to do with {horse}?'],answers:[
+  {lines:['So. {Horse}. What’s the plan?'],answers:[
    {say:'Ride the big ring at Aachen.',reply:['July. You have three summers.']},
    {say:'Take {him} from 1.10 to 1.50.',reply:['That is five years. Okay.']},
    {say:'Beat Halvard Nesset.',reply:['He is good. Three years.']}]},
@@ -41,7 +41,7 @@ export const hanneke:Texts={
    {say:'{He} starts. One more.',reply:['It is your horse.']},
    {say:'Okay, scratch {him}. The fee is gone.',reply:['Good. I tell the office.']},
    {say:'I’ll decide in the morning.',reply:['The start list closes at eight.']}]},
-  {lines:['I walked {him} tonight. {He} is flat. {Count} rounds in {span} weeks.','What do you want to do tomorrow?'],answers:[
+  {lines:['I walked {him} tonight. {He} is flat. {Count} rounds in {span} weeks.','So what do we do tomorrow?'],answers:[
    {say:'Ride.',reply:['Okay. I have told you.']},
    {say:'{He} has the day off. The fee is gone.',reply:['Good. Then Tomek can take {him} out on the grass.']},
    {say:'Ask me tomorrow.',reply:['I am in the stable at six.']}]}],
@@ -54,7 +54,7 @@ export const hanneke:Texts={
   {lines:['At the last one you wait. After it you have {metres} metres to be quick.']}],
  lastfence:[
   {lines:['{Count} of your last {rails} rails were at the last fence.','This week every line ends with a fence and then you halt.']},
-  {lines:['The last fence, {count} times since {month}. Tuesday we do nothing else.']}],
+  {lines:['The last fence, {count} times since {month}. Tuesday we do that, for an hour.']}],
  card:[
   {lines:['Your licence is here. You can enter the international shows now.']},
   {lines:['The licence came with the post. From now on you need the passport for {horse} as well.']}],
