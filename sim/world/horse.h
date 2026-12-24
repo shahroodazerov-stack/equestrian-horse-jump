@@ -278,7 +278,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float slow=h.gait>2?1.f:h.gait>1?.80f:.55f; // the spring of a walk is another one
  // Beyond the longest step of a trot more leg only makes him tight.
  const float beyond=h.gait==2?t.school*most(0,speed-4.9f):0;
- const float used=costs(h,e,speed)*(1+.6f*within(e.slope,0,.4f))+.10f*beyond*beyond;
+ const float used=costs(h,e,speed)*(1+.6f*within(e.slope,0,.4f))+.30f*beyond*beyond;
  const float closed=ease((h.hold-36)/190);
  // A schooled horse keeps back more of it the more he is gathered. In a trot that ends in the
  // passage, and in the piaffe if the hand lets nothing out at all.

@@ -38,7 +38,7 @@ Guided, the player steers nothing and asks for the figures with the keys of the 
 | Test | asks | aids | keys |
 | --- | --- | --- | --- |
 | Halt at X | 91 % | 89 % | 85 % |
-| Eventing | 86 % | 86 % | 83 % |
-| Grand Prix | 87 % | 83 % | 78 % |
-| Special | 85 % | 83 % | 79 % |
-| Freestyle | 80 % | 78 % | 75 % |
+| Eventing | 88 % | 89 % | 83 % |
+| Grand Prix | 86 % | 86 % | 78 % |
+| Special | 86 % | 84 % | 79 % |
+| Freestyle | 80 % | 80 % | 74 % |
