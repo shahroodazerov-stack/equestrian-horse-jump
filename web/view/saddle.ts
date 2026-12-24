@@ -4,7 +4,7 @@
 // beat. All of it follows from the state of the ride, so a replay repeats it.
 import type {Vector3} from 'three'
 import {balance} from '../equitation'
-import {type Blow,fast,knock,landing,lateRise,smoothly,strength,strides,told} from '../feel'
+import {type Blow,fast,knock,landing,lateRise,runsOn,smoothly,strength,strides,told} from '../feel'
 import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 export const seat={
@@ -36,6 +36,7 @@ export const ride={
  heave:.016,           // seconds more that the eyes come up late at the take-off: together a hand's breadth
  spine:60,             // his spine gives: a third of a tenth of a second passes from the saddle to the eyes. Higher is stiffer
  knees:.105,bow:.012,  // the landing: down through the knees, and the head with it
+ stop:.17,dive:.10,    // the horse brakes and his rider doesn't: forward over the neck, and the eyes go down with it, then he sits back
  knock:.011,jar:.010,  // a rail: metres and radians
  wide:6                // degrees the lens opens at a gallop
 }
@@ -44,7 +45,7 @@ export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
  let last=-1
- const high_=new Spring(),far_=new Spring(),near_=new Spring(),beat=strides(),rise=lateRise(),gaze_=smoothly(['over'] as const),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
+ const high_=new Spring(),far_=new Spring(),near_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),gaze_=smoothly(['over'] as const),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o,h=s[17]
   if(comfort)return {forward:seat.calm.forward,side:0,up:seat.calm.up+.85*h,down:Math.atan(1.02/11.74+.25*h/11.74),look:0,near:seat.calm.near,roll:0,wide:0}
@@ -60,15 +61,16 @@ export function saddle(){
   const body=high_.track(.97*h+.16*Math.tanh(own*1.05*(eye.y-h-2.431)/.16),dt,ride.spine)+(.25+.5*(high_.v-Math.hypot(high_.v,.5)))*1.3/ride.spine
   const on=far_.track(own*seat.follow*(eye.x-.222),dt,ride.spine),far=on<0?seat.back:seat.ahead
   const land=k*landing(o.down)*clip(s[4]/5)*clip(.45+beat.top()),hit=k*knock(o.knocks,s[0])
+  const thrown=much*g.ground*brakes(t,s[4],cut)
   const tug=g.pull*(ride.arms+(1-ride.arms)*b.pull),before=Math.max(0,g.weight),behind=Math.max(0,-g.weight),flat=.5+.5*g.ground
-  const forward=seat.forward+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug)
+  const forward=seat.forward+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug)+ride.stop*thrown
   const up=seat.up+body-much*rise(t,body,ride.heave,cut)+much*flat*(-ride.drop*before+.3*ride.drop*behind)-ride.knees*land+hard*(ride.hang*b.hang-ride.seat*b.sit-ride.back*b.pair-ride.fore*b.fore)-ride.knock*hit
   // Lifted over his hands he looks a little further down, or they would leave the picture.
   // Not at once: on the way down his face stays up while the horse sinks away, and the
   // horizon fell by three quarters of a percent of the picture in a hundredth of a second.
   const high=gaze_(t,cut,{over:[body-.97*h-.05,seat.after]}).over,meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.4)
   const down=seat.down+seat.reach*.5*(high+Math.hypot(high,.02))-seat.lift*near_.track(o.near,dt,seat.lids)+seat.land*(.4+.6*much)*meet-seat.steady*much*s[18]*(.35+.65*g.ground)
-   +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.jar*hit
+   +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.dive*thrown+ride.jar*hit
   return {forward,up,down,near:seat.near,
    side:.05*Math.tanh(eye.z/.2)*own+hard*ride.sway*b.sway,
    // Look a few degrees into the curve, not all the way to a fence behind the horse on a rollback.

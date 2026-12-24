@@ -41,7 +41,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const shot=chaseFrame(follow,dist,fov,aspect)
   // The low stand behind the horse. A tall screen, the dressage court and reduced
   // motion keep the high one.
-  const ride=carry(follow,look.head,s[4],s[0]/120,cut),low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(ride.f,dist,fov,s[4],ride.head,ride.walk,ride.inner):undefined
+  const ride=carry(follow,look.head,s[4],s[0]/120,cut,s[32]),low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(ride.f,dist,fov,s[4],ride.head,ride.walk,ride.inner,ride.lead):undefined
   yaw=low?low.yaw:cam===0&&arena?shot.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
   reset=false
   let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx
@@ -149,9 +149,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // Over a fence the lens rises and looks down on the pair. It begins at the
     // take-off, so it leaves the hop of the horse out.
     if(known!==course){known=course;over=overFences(course,(x,v)=>course.mode===2?heightOn(course,x,v):0)}
-    const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120),up=comfort?arc.still:flight.lift,hop=follow.h
+    const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120,s[4]),up=comfort?arc.still:flight.lift,hop=follow.h
     pos.y-=hop;target.y-=hop
-    if(up>0){
+    // Also when it is already down but not yet back at its place beside him.
+    if(up>0||!comfort&&(flight.share>1e-5||flight.middle>1e-5)){
      const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:course.mode===2?arc.steep:arc.tilt)
      const nearer=back-to.back
      pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
