@@ -99,6 +99,44 @@ inline void landed(Horse&h,float speed,int lead,float hard,float ahead){
  h.rear=.36f-.03f*jolt;h.spring=within(h.spring-.18f-.20f*jolt,.08f,1);h.under[0]=h.under[1]=.24f;h.poise=within(1-.5f*jolt,0,1);h.work=most(.7f,h.work-.12f-.2f*jolt);
 }
 
+// How a jump ends where the ground is not where it began. `up` is his speed upwards at the
+// take-off, `fall` how many metres lower than there he lands: above 0 for a drop, below 0 on
+// a bank. `water` is how deep it is, `slope` how the ground goes on.
+struct Landing{float speed,up,fall,water,slope,ahead,touched;int lead;};
+struct Landed{
+ float hard;                       // m/s with which the forelegs take him
+ float speed;                      // ahead, once the first stride has begun
+ float dive;                       // 0 to 1: how much of him goes over his forelegs, of which a stumble is made
+ float throws;                     // 0 to 1: how much it throws a rider who sits as he sits now
+};
+inline Landed comes(Horse&h,const Landing&l){
+ Landed o{};
+ const float down=root(most(.04f,l.up*l.up+2*g*l.fall)),deep=within(l.water,0,1.2f);
+ // Going down with the slope the ground gives way under him, up against it it comes to meet him.
+ o.hard=within(down+l.slope*l.speed,.3f,12);
+ const float steep=o.hard/most(2,l.speed);
+ // Through water the legs are slowed before they find the ground.
+ o.hard*=1-.32f*least(1,deep/.8f);
+ // The steeper he comes down, the more the forelegs prop: what they take of the pace grows
+ // with it. Up on a bank he has paid with pace for the height already, and must catch himself.
+ const float prop=.05f*positive(steep)+.10f*most(0,steep-.8f)+.10f*within(-l.fall,0,1.5f);
+ float v=l.speed*(1-within(prop,0,.45f));
+ v/=1+.42f*deep*(1+.10f*v);        // and the water stops the legs
+ o.speed=v*(1-.35f*within(l.touched,0,1));
+ // Too steep, too deep, too much weight before him, not gathered: he pitches forward.
+ const float carried=within((h.spring-.25f)/.45f,0,1);
+ o.dive=within(.60f*most(0,steep-.58f)+.42f*deep*within(l.speed/8,0,1.3f)+(l.ahead>0?1.9f:.5f)*l.ahead+.55f*l.touched-.30f*carried-.18f*within(-l.slope,0,.4f)*2.5f,0,1);
+ // Whoever leans back in time goes with him. Whoever does not is thrown forward, or left behind on a bank.
+ const float lean=l.fall>0?within((o.hard-3)/4,0,1)*.11f:l.fall<0?-.10f*within(-l.fall,0,1):0,off=l.ahead+lean;
+ o.throws=within(.10f*most(0,o.hard-3)+.5f*o.dive+3.4f*most(0,positive(off)-.03f),0,1);
+ landed(h,o.speed,l.lead,o.hard,l.ahead);
+ // What he has over for the next effort. On top of a bank his hind legs have just worked and
+ // stand under him: a bounce goes well if he was gathered, and hardly at all if he was flat.
+ if(l.fall<0){const float high=within(-l.fall,0,1.5f);h.rear=within(.40f+.05f*carried,.33f,.64f);h.under[0]=h.under[1]=.30f+.10f*carried;h.spring=within(h.spring+.10f*carried*high+.10f*high,.08f,1);h.work=within(h.work-.22f*high*(1-.6f*carried),.4f,2.3f);}
+ h.poise=within(h.poise-.45f*o.dive,0,1);
+ return o;
+}
+
 inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float speed=most(h.speed,.5f);
  // 1. The reins. The mouth goes forward and back once in a stride. A hand that stays
