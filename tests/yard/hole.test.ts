@@ -8,7 +8,7 @@ import {Happens,St,packAssists,presets,type Jump} from '../../content/ride-event
 import {setWorld} from '../../web/physics/module'
 import {Run} from '../../web/run'
 import {empty,type Controls} from '../../web/sim'
-import {HomeRide,mounted,round} from '../../web/yard/homeride'
+import {HomeRide,lap,mounted,round} from '../../web/yard/homeride'
 
 const print=process.env.PRINT==='1',V=26,h=packAssists(presets.guided,V)
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
@@ -34,13 +34,12 @@ const over=(cm:number,mount=strong)=>{const q=out(mount);for(let t=0;t<120*3;t++
  assert.ok(high.first!.j.peak!>low.first!.j.peak!+.15,`He goes up ${low.first!.j.peak!.toFixed(2)} m and ${high.first!.j.peak!.toFixed(2)} m`)
  console.log('Body over 1.10 up by',low.first!.j.peak!.toFixed(2),'m, over 1.40 by',high.first!.j.peak!.toFixed(2),'m, upwards',low.first!.j.up!.toFixed(2),'and',high.first!.j.up!.toFixed(2),'m/s')
 }
-// --- A pole at 1.40 falls from 1.40. Horses that care little for poles come to it until one goes.
+// --- A pole at 1.40 falls from 1.40. A horse at its limit goes round and round until one goes.
 {
- let seen=0;for(const cm of [110,140])for(const care of [0,10,20,30]){const q=over(cm,{...neutral,power:cm===110?22:52,scope:cm===110?22:52,care,courage:99,trust:99}),f=q.falls.find(f=>f.i===rising),{rails}=q.run
-  if(print)console.log(cm,care,q.first?.j.fore,q.first?.j.hind);if(!f)continue
-  seen|=cm===110?1:2;for(let t=0;t<240;t++)q.tick()
+ for(const [cm,power] of [[110,24],[140,50]]){const q=out({...neutral,power,scope:power,care:10,courage:99,trust:99});for(let t=0;t<120*3;t++)q.tick()
+  q.run.setFence(rising,cm/100);q.run.line=lap();q.run.j=0;for(let t=0;t<120*300&&!q.falls.some(f=>f.i===rising);t++)q.tick()
+  const f=q.falls.find(f=>f.i===rising),{rails}=q.run,n=q.jumps.filter(j=>j.i===rising).length;assert.ok(f,`${cm} never falls in ${n} jumps`);for(let t=0;t<240;t++)q.tick()
   const ys=[-30,0,20,40,80,200].map(d=>rails.at(rising,0,f.tick+d)?.y??cm/100)
-  assert.ok(Math.abs(ys[0]-cm/100)<.03&&ys.at(-1)!<.6,`${cm}: ${ys.map(y=>y.toFixed(2))}`);console.log('A pole at',(cm/100).toFixed(2),'m falls:',ys.map(y=>y.toFixed(2)).join(' '));break
+  assert.ok(Math.abs(ys[0]-cm/100)<.03&&ys.at(-1)!<.6,`${cm}: ${ys.map(y=>y.toFixed(2))}`);console.log('A pole at',(cm/100).toFixed(2),'m falls at jump',n+1,ys.map(y=>y.toFixed(2)).join(' '))
  }
- assert.equal(seen,3)
 }

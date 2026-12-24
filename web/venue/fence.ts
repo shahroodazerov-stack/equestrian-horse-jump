@@ -205,12 +205,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   if(sockets)range=socketRange(o.geometry,sockets)
  }
  for(const {rail,level} of order){rail.userData.jumpingPole=true;rail.userData.level=level;rail.rotation.order='YZX'}
- const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(1.55,g.h+.44)):undefined
+ const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(home?.update?2:1.55,g.h+.44)):undefined
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0])
   rock?.(rails,s[0])
+  home?.update?.()
   const tick=s[64+i]
   order.forEach(({rail,j,b,level},k)=>{
    // How it lies follows from its weight and from what hit it. The page draws z the other way round.

@@ -3,11 +3,13 @@
 // says on the way. All of it is a plain function of the age in weeks, so that the
 // picture can follow a finger in both directions.
 import {sentence} from '../../content/yard/diary'
+import {atHome} from '../../content/yard/hole'
 import {classed,placed} from '../../content/yard/rosettes'
 import type {Coat} from '../../content/coats'
 import {clamp,weekOf,type Entry,type Life,type Moment} from './life'
 import {paintOf} from './genes'
 import {bodyAt,homebred,partOf,through} from './growth'
+import {tallOf} from './hole'
 import type {Build} from './loose'
 import type {Kept} from './won'
 
@@ -37,6 +39,8 @@ const days:((e:Entry)=>string)[]=[
 export function marksOf(l:Life,at:Moment,name:string,rosettes:readonly Kept[]=[]):Mark[]{
  const all=max(1e-6,at-l.born),seen=new Set<string>(),out:Mark[]=[],add=(w:number,line:string)=>{if(line&&w>=0&&w<=all+1e-6)out.push({w,u:spotOf(w,all),line})}
  for(const e of l.diary){const key=days.map(f=>f(e)).find(Boolean);if(!key||seen.has(key))continue;seen.add(key);add(e[0]-l.born,sentence(e,name))}
+ // The highest one at home has one place, and it moves on when it goes up.
+ const tall=tallOf(l);if(tall)add(tall[1]-l.born,atHome(tall[0])+'.')
  const r=rosettes.find(r=>r.horse===name);if(r)add(r.season*52+r.week-l.born,`${classed(r.town,r.kind,r.tall)}: ${placed(r.place)}.`)
  out.sort((a,b)=>a.w-b.w)
  // Two in one week stand side by side and not on top of each other.

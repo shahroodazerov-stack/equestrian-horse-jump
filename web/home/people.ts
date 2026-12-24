@@ -1,6 +1,7 @@
 // Who is there: Hanneke Boswinkel on the sand beside the line, turning with the
 // horse, and far off by the barn somebody with a broom. Nobody else.
 import type {Course} from '../../content/courses'
+import {freeId,rising} from '../../content/home'
 import type {Guest} from '../people/crowd-parties'
 import {barn} from './plan'
 const {atan2,abs,cos,hypot,min,sin}=Math
@@ -9,6 +10,8 @@ const cut=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx
 // Where a trainer stands: near enough to be heard, never in the way, and where he
 // who has just ridden in can see her.
 export function standsAt(c:Course):Spot{
+ // In the free ride she stands at the wing of the fence that goes up: somebody has to do it.
+ if(c.id===freeId){const g=c.g[rising];return {x:g.p[0]+g.d[1]*(g.w/2+1.95),z:-(g.p[1]-g.d[1]*.35)}}
  const at=c.spawn,r=c.route,way=r.filter(p=>abs(p[0])<44&&abs(p[1])<59),mid=way.reduce((s,p)=>[s[0]+p[0]/way.length,s[1]+p[1]/way.length],[0,0])
  const from=[Math.max(-44,min(44,at[0])),Math.max(-57,at[1])],turn=c.yaw,want=[from[0]+sin(turn)*19+cos(turn)*7.5,from[1]+cos(turn)*19-sin(turn)*7.5]
  let best=-1e9,out:Spot={x:0,z:0}

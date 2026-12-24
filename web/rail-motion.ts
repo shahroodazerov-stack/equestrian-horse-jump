@@ -26,6 +26,7 @@ export class Rails{
  private told=new Map<number,Part[]>()
  private last=0
  private busy=new Set<number>()
+ private by=new Set<number>() // the fences he is close to
  private called=new Map<number,number>()
  private feet:Feet
  constructor(private c:Course,private free=false){this.feet=new Feet(c)}
@@ -44,8 +45,12 @@ export class Rails{
    const g=c.g[i];if(g.k!==1)continue
    const near=own?own.near(i):this.feet.near(i,s)
    const sign=s[64+i],was=this.called.get(i)??0,parts=this.told.get(i)
+   const comes=near&&!this.by.has(i);if(near)this.by.add(i);else this.by.delete(i)
    if(!near&&!this.busy.has(i)&&sign===was)continue
    const world=this.world??=this.begin(),plan=this.plan(i)
+   // He comes to it a second time. The ride has it built anew by then, so a pole that lay a
+   // millimetre beside its place after the first time lies in it again, there and here.
+   if(free&&comes&&parts?.length&&!sign&&!was&&!this.busy.has(i)){this.build(world,i);if(parts.at(-1)!.frames.length)parts.push({start:tick,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})}
    if(!parts||was&&!sign){
     // New, or put up again for another try.
     this.build(world,i);this.called.set(i,0)

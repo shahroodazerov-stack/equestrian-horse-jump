@@ -2,7 +2,7 @@
 // How high it stands is counted here in centimetres. When it was jumped well enough and
 // when nobody sees the pole go up is said in homeride.ts, what the horse can do is said
 // by the riding simulation alone.
-import {clamp,remember,tenth,type Life,type Moment} from './life'
+import {clamp,remember,tenth,write,type Life,type Moment} from './life'
 import {heightOf} from './growth'
 
 const {max,min,round}=Math
@@ -17,13 +17,13 @@ export const startAt=(grade:number,done=0)=>clamp(five(max(grade,done))-5*hole,l
 export const beginAt=(grade:number,done=0):Hole=>({cm:startAt(grade,done),best:0,last:'',rails:0,shut:false,tries:0,asked:0,grade})
 // How near a height is to its limits: 0 for an easy one, 1 one hole above the grade.
 export const near=(q:Hole)=>clamp((q.cm-q.grade+15)/20,0,1.75)
-// One jump at it. Clear: one hole up. A rail: once more. Two rails at one height or a
-// horse that stops: it stays where it is, and can be jumped as often as one likes.
+// One jump at it. Clear: one hole up. A rail: once more. Two rails at one height or a horse
+// that stops near its limit: it stays where it is, and can be jumped as often as one likes.
+// A stop at an easy one is mostly the rider's, and counts as a rail.
 export function met(was:Hole,went:Went):Hole{
  const q={...was,last:went,tries:was.tries+1,asked:tenth(was.asked+near(was))}
  if(went==='clear'){q.best=max(q.best,q.cm);if(!q.shut&&q.cm<highest){q.cm+=hole;q.rails=0}else if(q.cm>=highest)q.shut=true}
- else if(went==='rail'){if(++q.rails>1)q.shut=true}
- else q.shut=true
+ else if(++q.rails>1||went==='stop'&&near(was)>0)q.shut=true
  return q
 }
 
@@ -39,9 +39,9 @@ export const readyFor=(l:Life)=>heightOf(l.skill)
 export function took(was:Life,at:Moment,q:Hole,first:boolean):Life{
  if(!q.tries)return was
  const l=structuredClone(was) as Kept,old=tallOf(was),many=max(0,q.tries-10)
- l.body.legs=tenth(clamp(l.body.legs-.45*q.asked-.35*many))
+ l.body.legs=tenth(clamp(l.body.legs-.35*q.asked-.35*many))
  if(q.last==='clear'){if(first){l.trust=tenth(max(l.trust,min(92,l.trust+.6+.25*min(4,q.asked))));remember(l,'upright',q.asked>1?8:4,at)}}
  else{l.trust=tenth(clamp(l.trust-(q.last==='stop'?1.2:.6)));remember(l,'upright',q.last==='stop'?-14:-7,at)}
- if(q.best>(old?.[0]??0))l.tall=[q.best,at,...(old&&old[1]!==at?[old[0],old[1]]:old?[old[2],old[3]]:[0,at]) as [number,Moment]]
+ if(q.best>(old?.[0]??0)){l.tall=[q.best,at,...(old&&old[1]!==at?[old[0],old[1]]:old?[old[2],old[3]]:[0,at]) as [number,Moment]];write(l,at,'hole',q.best)}
  return l
 }

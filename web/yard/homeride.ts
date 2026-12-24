@@ -52,12 +52,15 @@ export function lap():P[]{
 export function outside():P[]{
  const w:P[]=[[-37,-40]];line(w,[-37,38]);arc(w,-23,38,14,PI,PI/2);line(w,[23,52]);arc(w,23,38,14,PI/2,0);line(w,[37,-38]);arc(w,23,-38,14,0,-PI/2);line(w,[-23,-52]);arc(w,-23,-38,14,-PI/2,-PI);return w
 }
+// What one jump two holes above what he is ready for costs: strength at once, breath that no
+// walk gives back today, and how far down he may go.
+export const worth={jump:.055,breath:.035,keeps:.035}
 const St_={next:24,start:25,faults:27,refused:28,status:29,rails:64} as const
 export class HomeRide{
  ticks=0;jumps=0;rails=0;stops=0;falls=0
  private readonly all:ReturnType<typeof standing>
  private trust:number
- private readonly tank:number
+ private tank:number
  private look=0
  // The fence that goes up, and how far the last jump at it has been judged.
  hole?:Hole
@@ -86,13 +89,13 @@ export class HomeRide{
   const {run}=this,s=run.s;if(s[St_.status])return
   if(s[4]>.2)this.ticks++
   // He may have a breather at the walk, and nobody rides him here until he has nothing left.
-  if(s[6]<3&&s[19]<0)this.spare(min(this.tank,s[St.Tank]+(s[6]<2?.012:.005)/120));else if(s[St.Tank]<.4)this.spare(min(this.tank,.4))
+  if(s[6]<3&&s[19]<0)this.spare(min(this.tank,s[St.Tank]+(s[6]<2?.012:.005)/120));else if(s[St.Tank]<this.least)this.spare(min(this.tank,this.least))
   this.settle();this.rise();this.way()
  }
  private judge(went:Went){
   const q=this.hole!;this.over=this.fell=false;this.hole=met(q,went)
   // Near the end of what he can he has to give more, and what went wrong stays with him.
-  this.spare(max(.4,this.run.s[St.Tank]-.030*near(q)));if(went!=='clear'){this.run.s[St.Trust]=max(.05,this.run.s[St.Trust]-.03);this.trust=min(this.trust,this.run.s[St.Trust]+.02)}
+  const n=near(q);this.tank-=worth.breath*n;this.spare(max(this.least,this.run.s[St.Tank]-worth.jump*n));if(went!=='clear'){this.run.s[St.Trust]=max(.05,this.run.s[St.Trust]-.03);this.trust=min(this.trust,this.run.s[St.Trust]+.02)}
  }
  // He has gone by, the poles lie still and the fence is behind him: now it is known how it
  // went, and somebody puts the pole where it belongs. Nobody sees it move.
@@ -102,6 +105,8 @@ export class HomeRide{
   this.judge(this.fell||s[St_.rails+rising]?'rail':'clear')
   if(this.hole!.cm!==hole.cm){run.setFence(rising,this.hole!.cm/100);this.raised?.(this.hole!.cm)}
  }
+ // What he has left at the least. High fences near his limit take from that too.
+ private get least(){return max(.23,.4-worth.keeps*(this.hole?.asked??0))}
  private spare(n:number){const s=this.run.s;s[St.Tank]=n;s[12]=1-n}
  private settle(){
   const s=this.run.s,fx=sin(s[3]),fy=cos(s[3])
