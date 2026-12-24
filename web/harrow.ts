@@ -2,6 +2,7 @@ import {like,stops} from '../content/circuit'
 import {groundTraffic} from './sward'
 import type {Course} from '../content/courses'
 import {clip} from './mesh'
+import {used} from './home/sand'
 
 // Keep the raked surface intact until tracks overlap. Quantise the
 // history once so baking and shading read exactly the same pressure.
@@ -9,8 +10,8 @@ export function sandTraffic(c:Course){
  const {wear,traffic,w,h}=groundTraffic(c)
  const pixels=new Uint8Array(w*h)
  for(let i=0;i<traffic.length;i++){
-  const t=clip((traffic[i]-.055)*1.24)
-  pixels[i]=Math.round(255*t*(2-t))
+  const t=clip((traffic[i]-.055)*1.24),old=c.home?used(i%w/4-45,Math.floor(i/w)/4-60):0
+  pixels[i]=Math.round(255*Math.max(t*(2-t),old))
   traffic[i]=pixels[i]/255
  }
  return {wear,pixels,w,h}
@@ -25,8 +26,10 @@ const rings=[
  [75,2.5,.107,.37,214,196,164],[-6,3.12,.121,.23,227,199,153],
  [89,2.28,.087,.55,197,169,134],[32,2.83,.116,.47,213,198,171]
 ]
-export function harrow(site:number){
- const [degrees,width,spacing,damp,...own]=rings[like(site)],[red,green,blue]=stops[site].footing??own
+export function harrow(site:number,loose=false){
+ const [degrees,width,spacing,damp,...own]=rings[like(site)],bed=stops[site].footing??own
+ // What flies up in the ring at home is as dark and damp as what lies there.
+ const [red,green,blue]=loose?bed.map((v,i)=>v*[.60,.645,.70][i]):bed
  const theta=degrees*Math.PI/180,x=Math.cos(theta),z=Math.sin(theta)
  const frequency=2*Math.PI/spacing,phase=site*1.931
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number){

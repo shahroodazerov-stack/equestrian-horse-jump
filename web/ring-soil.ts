@@ -9,6 +9,7 @@ import {railShade} from './rail-shadow'
 import {arenaLight,projectedRoof} from './arena-light'
 import {sward} from './sward'
 import {harrow,sandTraffic} from './harrow'
+import {shade as atHome} from './home/sand'
 import {photographGround} from './ground-scan'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
@@ -82,8 +83,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
      const pressure=prior!.wear(x,z)
      const churn=clip(pressure*(1+.67*clump+.82*grain))
      const ridges=rake.tracks(x,z,patch,clump,grain,rail)*(1-.92*churn)
-     const d=1.027+.72*(l-1)+ridges+(.103+.16*churn)*(r()-.5)-.062*boundary
-       -.097*moisture+rail*(.054*rut-.091)-churn*(.094+.082*moisture)
+     const d=(c.home?atHome(x,z):1)*(1.027+.72*(l-1)+ridges+(.103+.16*churn)*(r()-.5)-.062*boundary
+       -.097*moisture+rail*(.054*rut-.091)-churn*(.094+.082*moisture))
      data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14-9*churn)
     }else{
      const {wear,red,green,blue}=grass!
@@ -176,5 +177,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
   lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
- return grass&&{...grass,torn:roots?.at,map,ground,plot,...(repaint?{renew(){repaint!();map.needsUpdate=true}}:{})}
+ const renew=repaint&&(()=>{repaint!();map.needsUpdate=true})
+ // Sand has no sods and nothing to mow, but its shade at the fences moves with them too.
+ return {renew,turf:grass&&{...grass,torn:roots?.at,map,ground,plot}}
 }

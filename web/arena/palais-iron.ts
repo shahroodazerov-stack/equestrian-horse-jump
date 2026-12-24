@@ -68,7 +68,7 @@ export function ironwork(){
   s.fragmentShader=`varying vec4 vAt,vInk;varying vec3 vIn,vUp;
    float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+1.),f.x),f.y);}
-   vec2 bump_;float dust_,bare_,air_;\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   vec2 bump_;float dust_,bare_,air_,stage_;\n`+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {
     vec2 p=vec2(vAt.x+vInk.a*37.,vAt.y);float edge=vAt.z-abs(vAt.y),px=max(fwidth(vAt.x)+fwidth(vAt.y),1e-4),near=1.-smoothstep(.010,.034,px);
     diffuseColor.rgb*=vInk.rgb;
@@ -93,13 +93,23 @@ export function ironwork(){
     dust_=smoothstep(.35,.95,normalize(vUp).y)*(.55+.45*ns(vIn.xz*2.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.345,.30),dust_*.72);
     // Low between wall and stand little of the sky is seen.
     air_=mix(.42,1.,smoothstep(3.,25.,vIn.y));
-    // The great stair stands free before the end light.
-    air_=max(air_,.82*smoothstep(-58.,-64.,vIn.z)*smoothstep(24.,20.,abs(vIn.x)));
+    // The great stair stands free before the end light. What leans forward gets most of
+    // it, the undersides and the ribs behind the first row of columns little.
+    stage_=smoothstep(-58.,-62.,vIn.z)*smoothstep(24.,20.5,abs(vIn.x))*smoothstep(12.6,11.6,vIn.y);
+    vec3 n_=normalize(vUp);float fore=smoothstep(-74.5,-67.5,vIn.z);
+    air_=mix(air_,(.20+.62*fore)*(.62+.38*n_.y)*(.72+.28*smoothstep(0.,7.,vIn.y)),stage_);
    }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.46,.60,vInk.a),.94,max(dust_,bare_));')
    .replace('#include <normal_fragment_maps>',`if(dot(bump_,bump_)>0.){vec3 a=normalize(dFdx(vViewPosition)*dFdy(vAt.y)-dFdy(vViewPosition)*dFdx(vAt.y)),b=normalize(cross(normal,a));float g=sign(dFdx(vAt.x)*dFdy(vAt.y)-dFdy(vAt.x)*dFdx(vAt.y));vec3 tx=-a*g;vec3 ty=cross(normal,tx);if(dot(-dFdx(vViewPosition),ty)*dFdx(vAt.y)+dot(-dFdy(vViewPosition),ty)*dFdy(vAt.y)<0.)ty=-ty;normal=normalize(normal+tx*bump_.x+ty*bump_.y);}`)
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=air_;reflectedLight.indirectSpecular*=air_;')
+   .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=air_;reflectedLight.indirectSpecular*=air_;
+   // Two floods on the rig are turned to it all week, warm, from the left of the ring.
+   {vec3 n_=normalize(vUp);float key_=max(0.,dot(n_,normalize(vec3(-.42,.38,.82)))),fill_=max(0.,dot(n_,normalize(vec3(.75,.1,.5))));
+    reflectedLight.directDiffuse+=stage_*diffuseColor.rgb*(vec3(1.02,.80,.50)*key_*key_*1.05+vec3(.20,.25,.32)*fill_*.55)*(.35+.65*smoothstep(-74.,-68.,vIn.z));}`)
+   // Its gold is not given to the hundred metres of dust before it.
+   .replace('#include <fog_fragment>',`vec3 near_=gl_FragColor.rgb;
+   #include <fog_fragment>
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,near_,.75*stage_);`)
  }
- m.customProgramCacheKey=()=>'palais-iron-3'
+ m.customProgramCacheKey=()=>'palais-iron-4'
  return m
 }
 

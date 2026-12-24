@@ -91,6 +91,7 @@ export function cutPassage(south:T.Group,entry:number,through=false){
  }
 }
 
+const {PI}=Math
 const slate=0x2d3542,cream=0xece5d6,shadow=0x161f28,steel=0x89959e
 // The lintel picks up the cut ends of the structure. The pair of
 // service doors stands just beyond the last rail post at 21 metres.
@@ -165,24 +166,49 @@ export function passage(south:T.Group,entry:number,trim:number,gold:number,class
 // of the forecourt (web/arena/forecourt.ts) to the warm-up ring. Each place has its
 // own edge along it, lights, and a field gate at the end that stands open.
 // Edge: rails, boards, wall, rope, cane (woven), pales. One row per arena.
-type Lane=[edge:'rails'|'boards'|'wall'|'rope'|'cane'|'pales',paint:number,cap:number,light:'lantern'|'bowl'|'globe'|'none',post:number]
-const lanes:Record<number,Lane>={0:['wall',0xf1ede2,0x1a5fa0,'bowl',0xf1ede2],1:['boards',0xf4f1e4,0x17503f,'lantern',0x17503f],2:['rails',0x8b5d38,0x6d4427,'lantern',0x7a4d2c],3:['pales',0x1b5a3f,0xd9b35a,'globe',0x15402e],4:['wall',0xc9b184,0xe2d3ae,'lantern',0xcdbb97],
- 6:['rope',0xf5f3ee,0x8c4a26,'globe',0x8c4a26],7:['wall',0xe0cda6,0xb98a45,'lantern',0xe6d6b6],9:['pales',0x1a2430,0xc9a24a,'lantern',0x1a2430],10:['rails',0xf6f4ec,0xf6f4ec,'none',0xf6f4ec],11:['pales',0x1c2f52,0xc9a24a,'lantern',0xe6dabf],12:['wall',0xdccba8,0xe9dcbf,'lantern',0xdccba8],
- 13:['cane',0xe6dcc0,0x1f5fa8,'lantern',0xfaf7ee],14:['wall',0x8a4432,0xc9bda2,'lantern',0x8a4432],15:['boards',0xf1ead8,0xb03a2c,'lantern',0x8a3a2c],16:['rails',0xa9764a,0x8a5f3a,'lantern',0x8a5f3a],17:['boards',0xfbfaf4,0xef7d22,'globe',0x1f4e9c],18:['pales',0xfaf8f0,0xa4382c,'none',0xa4382c],
- 19:['boards',0xfaf8f1,0x1f6b45,'lantern',0xfaf8f1],20:['wall',0xf7ead9,0xf2a7a0,'globe',0x7fd0cb],21:['pales',0x2f353b,0x55626d,'lantern',0x3b4650],22:['wall',0xe0873a,0xf7efdc,'lantern',0xd9487a],23:['rope',0xb0814e,0x1b7a50,'globe',0x9d7449],24:['boards',0xa42828,0xc79a4a,'lantern',0xa42828],
- 25:['cane',0xb59a5c,0x5a4030,'lantern',0x8a6240],26:['rails',0xb0a89a,0x2f5a46,'none',0x2f5a46],27:['wall',0xc98a58,0xb87a4a,'bowl',0xc98a58],28:['cane',0xc9b283,0xfaf6ec,'lantern',0xfaf6ec],29:['wall',0xf7f3e8,0x2456a4,'lantern',0xf7f3e8],30:['wall',0xfcfaf3,0xb5653c,'lantern',0xfcfaf3],31:['wall',0xa8603e,0x1f7f95,'globe',0xe2cfa6]}
+type Light='lantern'|'bowl'|'globe'|'none'|'gas'|'coach'|'storm'|'ship'|'shade'|'slot'|'tin'|'red'|'paper'|'farol'
+type Lane=[edge:'rails'|'boards'|'wall'|'rope'|'cane'|'pales',paint:number,cap:number,light:Light,post:number]
+const lanes:Record<number,Lane>={0:['wall',0xf1ede2,0x1a5fa0,'bowl',0xf1ede2],1:['boards',0xf4f1e4,0x17503f,'none',0x17503f],2:['rails',0x8b5d38,0x6d4427,'storm',0x7a4d2c],3:['pales',0x1b5a3f,0xd9b35a,'globe',0x15402e],4:['wall',0xc9b184,0xe2d3ae,'none',0xcdbb97],
+ 6:['rope',0xf5f3ee,0x8c4a26,'ship',0x8c4a26],7:['wall',0xe0cda6,0xb98a45,'slot',0xe6d6b6],9:['pales',0x1a2430,0xc9a24a,'gas',0x1a2430],10:['rails',0xf6f4ec,0xf6f4ec,'none',0xf6f4ec],11:['pales',0x1c2f52,0xc9a24a,'lantern',0xe6dabf],12:['wall',0xdccba8,0xe9dcbf,'coach',0xdccba8],
+ 13:['cane',0xe6dcc0,0x1f5fa8,'ship',0xfaf7ee],14:['wall',0x8a4432,0xc9bda2,'shade',0x8a4432],15:['boards',0xf1ead8,0xb03a2c,'lantern',0x8a3a2c],16:['rails',0xa9764a,0x8a5f3a,'none',0x8a5f3a],17:['boards',0xfbfaf4,0xef7d22,'slot',0x1f4e9c],18:['pales',0xfaf8f0,0xa4382c,'none',0xa4382c],
+ 19:['boards',0xfaf8f1,0x1f6b45,'none',0xfaf8f1],20:['wall',0xf7ead9,0xf2a7a0,'globe',0x7fd0cb],21:['pales',0x2f353b,0x55626d,'shade',0x3b4650],22:['wall',0xe0873a,0xf7efdc,'tin',0xd9487a],23:['rope',0xb0814e,0x1b7a50,'globe',0x9d7449],24:['boards',0xa42828,0xc79a4a,'red',0xa42828],
+ 25:['cane',0xb59a5c,0x5a4030,'paper',0x8a6240],26:['rails',0xb0a89a,0x2f5a46,'none',0x2f5a46],27:['wall',0xc98a58,0xb87a4a,'bowl',0xc98a58],28:['cane',0xc9b283,0xfaf6ec,'storm',0xfaf6ec],29:['wall',0xf7f3e8,0x2456a4,'farol',0xf7f3e8],30:['wall',0xfcfaf3,0xb5653c,'farol',0xfcfaf3],31:['wall',0xa8603e,0x1f7f95,'coach',0xe2cfa6]}
+// The light of the place on its post, h metres up. `s` is the side of the lane, `q` tells
+// one lamp from the next: they hang at their own angle, and one of them is out.
+function lamp(g:T.Group,kind:Light,cap:number,x:number,h:number,z:number,s:number,q:number){
+ const glow=q%7===3?0xb9b09a:0xffe2a6,dark=0x23282a,ball=(r:number,c:number,y:number,dx=0,dz=0)=>mesh(g,new T.SphereGeometry(r,10,7),c,x+dx,y,z+dz),in_=-s*.24
+ if(kind==='lantern'){box(g,dark,x,h+.10,z,.24,.06,.24);box(g,glow,x,h+.29,z,.17,.32,.17);for(const a of [-1,1])for(const b of [-1,1])box(g,dark,x+a*.095,h+.29,z+b*.095,.025,.34,.025);rod(g,dark,V(x,h+.46,z),V(x,h+.62,z),.18,.02,4)}
+ else if(kind==='globe'){rod(g,cap,V(x,h+.06,z),V(x,h+.16,z),.07,.05,8);mesh(g,new T.SphereGeometry(.17,12,8),glow,x,h+.30,z)}
+ else if(kind==='bowl'){rod(g,cap,V(x,h+.06,z),V(x,h+.30,z),.09,.27,12);rod(g,0xf0a845,V(x,h+.29,z),V(x,h+.32,z),.23,.22,12)}
+ else if(kind==='gas'){// Four panes that widen upwards, a crown and the bar for the ladder.
+  rod(g,dark,V(x,h+.04,z),V(x,h+.42,z),.045,.032,8);rod(g,dark,V(x-.26,h+.30,z),V(x+.26,h+.30,z),.014,.014,6);rod(g,glow,V(x,h+.46,z),V(x,h+.80,z),.09,.15,4);for(const a of [0,1,2,3]){const t=a*PI/2;rod(g,dark,V(x+.10*Math.sin(t),h+.44,z+.10*Math.cos(t)),V(x+.165*Math.sin(t),h+.82,z+.165*Math.cos(t)),.012,.012,4)}rod(g,dark,V(x,h+.42,z),V(x,h+.46,z),.10,.11,8);rod(g,dark,V(x,h+.81,z),V(x,h+.97,z),.19,.06,4);rod(g,dark,V(x,h+.97,z),V(x,h+1.05,z),.03,.008,6)}
+ else if(kind==='coach'){// A carriage lamp on an arm, brass inside, its chimney black.
+  rod(g,dark,V(x,h-.12,z),V(x+in_,h-.04,z),.018,.016,6);rod(g,0xb98d3e,V(x+in_,h-.22,z),V(x+in_,h-.06,z),.030,.045,8);rod(g,glow,V(x+in_,h-.05,z),V(x+in_,h+.17,z),.085,.085,8);for(const y of [-.05,.17])rod(g,dark,V(x+in_,h+y-.012,z),V(x+in_,h+y+.012,z),.10,.10,10);rod(g,dark,V(x+in_,h+.18,z),V(x+in_,h+.30,z),.085,.035,8)}
+ else if(kind==='storm'){// A stable lantern on a nail.
+  const Y=h-.44-.03*(q%3);rod(g,dark,V(x,h-.06,z),V(x+in_,h-.02,z),.012,.010,5);for(const e of [-1,1])rod(g,0x6d7274,V(x+in_,h-.03,z),V(x+in_+e*.085,Y+.20,z),.004,.004,4);rod(g,0x7d3b2c,V(x+in_,Y-.10,z),V(x+in_,Y-.03,z),.095,.085,10);rod(g,glow,V(x+in_,Y-.03,z),V(x+in_,Y+.15,z),.060,.052,10);rod(g,0x7d3b2c,V(x+in_,Y+.15,z),V(x+in_,Y+.24,z),.075,.030,10);for(const e of [-1,1])rod(g,0x6d7274,V(x+in_+e*.085,Y-.06,z),V(x+in_+e*.085,Y+.20,z),.007,.007,4)}
+ else if(kind==='ship'){// A bulkhead lamp in its cage, on the side of the post.
+  const X=x-s*.17;rod(g,0xb98d4a,V(x-s*.12,h-.26,z),V(X,h-.26,z),.12,.12,12);mesh(g,new T.SphereGeometry(.085,10,7),glow,X-s*.03,h-.26,z);for(let a=0;a<3;a++){const t=a*PI/3;rod(g,0xb98d4a,V(X-s*.01,h-.26+.11*Math.cos(t),z+.11*Math.sin(t)),V(X-s*.13,h-.26,z),.007,.007,4);rod(g,0xb98d4a,V(X-s*.01,h-.26-.11*Math.cos(t),z-.11*Math.sin(t)),V(X-s*.13,h-.26,z),.007,.007,4)}}
+ else if(kind==='shade'){// Enamel shade on a bent pipe, green outside and white within.
+  rod(g,dark,V(x,h,z),V(x,h+.46,z),.020,.020,8);rod(g,dark,V(x,h+.46,z),V(x+in_*.8,h+.56,z),.018,.018,6);rod(g,dark,V(x+in_*.8,h+.56,z),V(x+in_*1.4,h+.44,z),.018,.018,6);rod(g,0x2f4a3c,V(x+in_*1.4,h+.31,z),V(x+in_*1.4,h+.44,z),.20,.045,14);rod(g,0xf0eee2,V(x+in_*1.4,h+.305,z),V(x+in_*1.4,h+.312,z),.185,.185,14);mesh(g,new T.SphereGeometry(.05,8,6),glow,x+in_*1.4,h+.29,z)}
+ else if(kind==='slot'){box(g,glow,x-s*.153,h-.30,z,.012,.62,.045);box(g,dark,x-s*.150,h-.30,z,.010,.70,.10)}
+ else if(kind==='tin'){// Pierced tin, a point of light in every hole.
+  rod(g,dark,V(x,h+.06,z),V(x,h+.14,z),.05,.05,6);rod(g,0x9d978a,V(x,h+.14,z),V(x,h+.44,z),.12,.12,8);rod(g,0x9d978a,V(x,h+.44,z),V(x,h+.62,z),.14,.015,8);for(let i=0;i<24;i++){const a=(i%8)*PI/4+.39,r=.119;box(g,glow,x+r*Math.sin(a),h+.20+.09*Math.floor(i/8),z+r*Math.cos(a),.026,.026,.026).rotation.y=a}}
+ else if(kind==='red'){rod(g,dark,V(x,h-.02,z),V(x+in_*1.4,h+.10,z),.014,.012,5);const X=in_*1.4,o=ball(.17,0xc8301f,h-.13,X);o.scale.set(1,.82,1);for(const y of [-.275,.015])rod(g,0xc79a4a,V(x+X,h-.13+y+.13-.012,z),V(x+X,h-.13+y+.13+.012,z),.062,.062,8);rod(g,0xc79a4a,V(x+X,h-.29,z),V(x+X,h-.46,z),.016,.024,6)}
+ else if(kind==='paper'){// Paper in a frame of cedar, a small roof over it.
+  box(g,0xfff0cc,x,h+.24,z,.20,.34,.20);for(const a of [-1,1])for(const b of [-1,1])box(g,dark,x+a*.105,h+.24,z+b*.105,.022,.40,.022);for(const y of [.10,.24,.38])for(const e of [-1,1]){box(g,dark,x,h+y,z+e*.104,.21,.012,.010);box(g,dark,x+e*.104,h+y,z,.010,.012,.21)}box(g,0x4a3a2e,x,h+.455,z,.34,.030,.34);box(g,0x4a3a2e,x,h+.485,z,.22,.030,.22)}
+ else if(kind==='farol'){// Of Andalusia: wide above, narrow below, on a scroll from the wall.
+  const X=x+in_*1.2;rod(g,dark,V(x,h-.02,z),V(X,h+.10,z),.013,.013,5);rod(g,dark,V(x,h-.22,z),V(X*.4+x*.6,h+.02,z),.010,.010,5);rod(g,dark,V(X,h+.10,z),V(X,h+.04,z),.008,.008,4);rod(g,dark,V(X,h-.04,z),V(X,h+.05,z),.15,.04,6);rod(g,glow,V(X,h-.34,z),V(X,h-.05,z),.060,.125,6);for(let i=0;i<6;i++){const a=(i+.5)*PI/3;rod(g,dark,V(X+.063*Math.sin(a),h-.35,z+.063*Math.cos(a)),V(X+.132*Math.sin(a),h-.04,z+.132*Math.cos(a)),.007,.007,4)}rod(g,dark,V(X,h-.42,z),V(X,h-.34,z),.015,.07,6)}
+}
 export const laneOf=(site:number)=>lanes[site]??lanes[1]
 export function wayIn(south:T.Group,entry:number,site:number){
  const [edge,paint,cap,light,post]=laneOf(site),g=group(south,-entry,0,0),x=3.28,z0=-4.4,z1=-24.6,step=2.02;g.name='South approach'
  const wall=edge==='wall'||edge==='boards',tone=(k:number)=>new T.Color(paint).multiplyScalar(k).getHex()
  for(const s of [-1,1]){
   if(edge==='wall'){box(g,paint,s*x,.46,(z0+z1)/2,.36,.92,z0-z1);box(g,tone(.86),s*x,.09,(z0+z1)/2,.44,.18,z0-z1);box(g,cap,s*x,.965,(z0+z1)/2,.50,.09,z0-z1)}
-  for(let i=0;i<=10;i++){const z=z0-i*step,tall=i%5===0
+  for(let i=0;i<=10;i++){const z=z0-i*step,tall=light!=='none'&&(i%10===0||i===5&&site%2===1)
    // A taller post carries the light.
    if(!wall||tall){const h=tall?1.62:edge==='rope'?1.02:1.24,w=tall?.30:edge==='rope'?.10:.13;box(g,tall?post:edge==='cane'||edge==='rope'?cap:paint,s*x,h/2,z,w,h,w);if(tall){box(g,cap,s*x,h+.03,z,w+.14,.07,w+.14);box(g,post,s*x,.12,z,w+.12,.24,w+.12)
-     if(light==='lantern'){box(g,0x23282a,s*x,h+.10,z,.24,.06,.24);box(g,0xffe2a6,s*x,h+.29,z,.17,.32,.17);for(const a of [-1,1])for(const b of [-1,1])box(g,0x23282a,s*x+a*.095,h+.29,z+b*.095,.025,.34,.025);rod(g,0x23282a,V(s*x,h+.46,z),V(s*x,h+.62,z),.18,.02,4)}
-     else if(light==='globe'){rod(g,cap,V(s*x,h+.06,z),V(s*x,h+.16,z),.07,.05,8);mesh(g,new T.SphereGeometry(.17,12,8),0xfff1cf,s*x,h+.30,z)}
-     else if(light==='bowl'){rod(g,cap,V(s*x,h+.06,z),V(s*x,h+.30,z),.09,.27,12);rod(g,0xf0a845,V(s*x,h+.29,z),V(s*x,h+.32,z),.23,.22,12)}}}
+     lamp(g,light,cap,s*x,h,z,s,i*3+(s>0?1:0)+site)}}
    if(i===10)break
    const m=z-step/2
    if(edge==='rails')for(const [y,k] of [[.40,.94],[.78,1],[1.14,1.04]])box(g,tone(k),s*x,y,m,.06,.14,step)

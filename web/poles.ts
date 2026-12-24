@@ -82,7 +82,8 @@ export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:
   }
  }
  for(const sign of [-1,1]){
-  const base=ring(h*sign,0x8d765e,.6,sign)
+  // The finish draws the sawn wood; what is left at the rim is the paint of the last field.
+  const base=ring(h*sign,paint(sign<0?5-breaks.length:4+edges.length-1-breaks.length),.94,sign)
   for(let i=1;i<count-1;i++){
    if(sign>0)idx.push(base,base+i,base+i+1)
    else idx.push(base,base+i+1,base+i)
