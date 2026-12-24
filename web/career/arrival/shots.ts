@@ -34,9 +34,9 @@ export function wayIn(c:Course,does:Does,lasts:number):Way{
 // Up to a fence and no nearer than `off` metres. Nothing where something stands on the way.
 const off=4.6
 export function wayTo(c:Course,i:number):Way|undefined{
- const g=c.g[i],yaw=Math.atan2(...g.d),[x,,z]=on(g,-off-1.9,0,0)
+ const g=c.g[i],yaw=Math.atan2(...g.d),[x,,z]=on(g,-off-1.3,0,0)
  for(let d=off;d<off+4;d+=.5){const [a,,b]=on(g,-d,0,0);if(!wild(c)&&free(c,a,-b)<.9)return}
- return {from:[x,-z],yaw,halt:1.9}
+ return {from:[x,-z],yaw,halt:1.3}
 }
 
 // --- The place ------------------------------------------------------------------------
@@ -44,8 +44,9 @@ export function wayTo(c:Course,i:number):Way|undefined{
 // without a line of its own is seen from where its crane stands, but from higher.
 type View=[at:At,to:At,fov:number]
 const views:Record<string,View[]>={
- // The dome throws its ribs on the sand, and from here one sees both.
- paris:[[[-36,15,54],[8,5,-24],56],[[0,13.5,57],[0,8,-40],56],[[37,12,46],[-12,7,-30],56]]
+ // The roof is the place. From low down it fills the picture as it does for whoever
+ // stands there, and once from the gallery one sees the shadow of its ribs on the sand.
+ paris:[[[-24,5.6,55],[5,13.5,-30],62],[[-36,15,54],[8,5,-24],56],[[27,4.4,54],[-8,14,-34],62]]
 }
 const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
 export function viewsOf(c:Course):View[]{
@@ -120,7 +121,7 @@ export function headLens(c:Course,way:Way,side:number,from:number,to:number,fenc
  const {at}=headEye(c,way,side,from,to,fence)
  if(fence>=0){
   const g=c.g[fence],rail=on(g,0,0,0),end=ahead(way,way.halt??0,0,c),mid:At=[(rail[0]+end[0])/2,(rail[1]+end[1])/2+1.3+ground(c,rail[0],rail[2])*(wild(c)?.5:0),(rail[2]+end[2])/2]
-  return (_,__,aspect)=>({at,to:mid,fov:angle(1.75,2.6,gap(at,mid),aspect),open:.03})
+  return (_,__,aspect)=>({at,to:mid,fov:angle(1.75,2.85,gap(at,mid),aspect),open:.03})
  }
  return (_,horse,aspect)=>{const q=headOf(horse,way.yaw),away=gap(at,q),n=[(q[2]-at[2])/away,-(q[0]-at[0])/away];
   // The words stand on the left, so the head is on the right.
