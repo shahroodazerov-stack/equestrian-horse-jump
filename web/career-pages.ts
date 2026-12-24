@@ -117,8 +117,8 @@ export function careerPages(h:Host){
  let odd:When|undefined
  const happens=(when:When)=>{const q=now().sudden(when);odd=q?when:undefined;return q}
  // The ride of this week at home: on the horse that goes to the next show, or on
- // whichever has a reason.
- const drill=()=>{const c=life(),y=state(),h=plan().stops.find(q=>q.week>=y.week)?.h??[];for(const id of [...h,...y.horses.map(q=>q.id)]){const q=now().session(id);if(q)return {q,h:id}}}
+ // whichever has a reason. `only` is the horse in front of whose box somebody asks.
+ const drill=(only=0)=>{const c=life(),y=state(),h=only?[only]:plan().stops.find(q=>q.week>=y.week)?.h??[];for(const id of only?h:[...h,...y.horses.map(q=>q.id)]){const q=now().session(id);if(q)return {q,h:id}}}
  // What is wrong and what can be done. An old flaw of a horse is not told every
  // week: it stands on the page of that horse, where `asked` looks at it alone.
  let asked=0
@@ -679,7 +679,7 @@ export function careerPages(h:Host){
    else if(x==='list'||x==='short'){whole=x==='list';again2(starting)}
    else if(x==='go')onwards()
    else if(is('odd')){const q=odd&&now().sudden(odd),t=q&&now().decide(q.id,n).text;odd=undefined;go(redraw);if(t)h.toast(t)}
-   else if(x==='session'){const d=drill(),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
+   else if(is('session')){const d=drill(n),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
    else if(x==='pass'){const [,t]=homeward();go(week);if(t)h.toast(t)}
    else if(x==='week'){const t=weekEnds();taking=[];go(week);if(t)h.toast(t)}
    else if(x==='year'){y.review=undefined;delete y.review;y.memory=keep(memory(),K.now(c));go(week)}

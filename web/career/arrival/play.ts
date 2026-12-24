@@ -44,7 +44,8 @@ export function known(c:Course):Course{return stands&&(stands===c||JSON.stringif
 const padDown=()=>!!(input.index>=0&&navigator.getGamepads()[input.index]?.buttons.some(b=>b.pressed))
 export function arrival(career:Career|undefined,memory:Memory,done:()=>void):boolean{
  // Without a graphics card the ring takes longer to build than anybody would wait here.
- if(app.view.software&&!held)return false
+ // The page tests have a view with nothing in it.
+ if(app.view.software&&!held||!app.view.scene.children)return false
  const a=career&&!now_&&arrivalOf(career,memory);if(!career||!a)return false
  page('arrival','arrival')
  now_={a,career,done,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,puff:0,pad:padDown(),cut:-1}
