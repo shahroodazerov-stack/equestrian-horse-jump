@@ -1,5 +1,5 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
-// scripts. sim/ride24.cpp is the ride itself, sim/tuning.h its numbers.
+// scripts. sim/ride25.cpp is the ride itself, sim/tuning.h its numbers.
 // Version 22 is finished and lies in sim/old.
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
@@ -101,6 +101,11 @@ export class Core{
   }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(this.version>=24)new Float32Array(this.mem,this.a.sim_corners(),64).fill(0).set(c.g.map(g=>g.corner??0))
+  const steps=this.version>=25?c.steps??[]:[]
+  if(steps.length){
+   if(steps.length>this.a.sim_rises_room())throw Error('Too many steps in the ground')
+   new Float32Array(this.mem,this.a.sim_rises(),steps.length*9).set(steps.flatMap(q=>[...q.p,...q.d,q.w,q.h,q.l,q.flat,q.back]));settings[6]=steps.length
+  }
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
  step(c:Controls,cb:(e:RideEvent)=>void){

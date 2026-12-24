@@ -7,7 +7,7 @@ import {Core,Happens,St,neutral,row,head,type Traits} from './lib'
 import {rounds} from '../round'
 import {skills,Rider} from '../players'
 import type {Controls} from '../../../web/sim'
-const wasm=new WebAssembly.Module(readFileSync(process.env.RIDE??'public/ride24.wasm')),n=+(process.argv[2]??60),tall=+(process.argv[3]??110)
+const wasm=new WebAssembly.Module(readFileSync(process.env.RIDE??'public/ride25.wasm')),n=+(process.argv[2]??60),tall=+(process.argv[3]??110)
 const hot:Traits={...neutral,power:75,scope:70,care:60,courage:60,temper:95,stamina:60,stride:55,trust:50}
 const chase=(k:Controls)=>{k[1]=1;k[3]=0;return k}
 const hands:[string,keyof typeof skills,(k:Controls)=>Controls,boolean][]=[['beginner','beginner',k=>k,true],['beginner, no help','beginner',k=>{k[6]=0;return k},true],['good','good',k=>k,true],['beginner, chases','beginner',chase,true],['no help, chases','beginner',k=>{k[6]=0;return chase(k)},true],['good, chases','good',chase,true],['no help, chases, plain horse','beginner',k=>{k[6]=0;return chase(k)},false]]

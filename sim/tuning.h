@@ -18,6 +18,8 @@ X(strideLong,   .14f,  "share", "and take longer, slower strides at the same pac
 X(lengthen,     .12f,  "share", "Q and E change the stride more, so a distance is easier to mend") \
 X(turnGrip,     5.95f, "m/s2",  "tighter turns at speed") \
 X(wade,         .26f,  "share", "water slows him down more") \
+X(dropTip,      .10f,  "1/m",   "a drop throws him more onto his forehand") \
+X(seatDrop,     .16f,  "1/m",   "a drop throws a rider who sits forward more out of the saddle") \
 X(knock,        .08f,  "m",     "a leg has to hang deeper on a solid fence in the country before he stumbles over it") \
 X(pullUp,       7.f,   "m/s2",  "he pulls up harder before a fence that he has stopped at") \
 X(ownCheck,     .10f,  "share", "he steadies himself more before a fence in the country") \

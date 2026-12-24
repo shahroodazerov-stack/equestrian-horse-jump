@@ -10,9 +10,9 @@ import {empty,type Controls} from '../../web/sim'
 import type {Things} from '../../web/ride/core'
 import {neutral} from '../../content/horse'
 
-const wasm=new WebAssembly.Module(readFileSync('public/ride24.wasm')),c=coursesAt(1)[0],[u,v]=c.spawn
+const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),c=coursesAt(1)[0],[u,v]=c.spawn
 const far=(s:Float32Array,t:readonly number[])=>Math.hypot(s[1]-t[0],s[2]-t[1])-t[2]
-const start=(things?:Things)=>new Run(wasm,c,1,0,0,3,undefined,{version:24,mount:neutral,things})
+const start=(things?:Things)=>new Run(wasm,c,1,0,0,3,undefined,{version:25,mount:neutral,things})
 // Straight ahead from where he comes in, whatever is there.
 const dash=(run:Run,ticks:number,steer=0,each?:(s:Float32Array)=>void)=>{for(let i=0;i<ticks&&!run.finished;i++){const m=empty() as Controls;m[0]=steer;run.step(m);each?.(run.s)}return run}
 

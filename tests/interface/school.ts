@@ -14,8 +14,8 @@ import {approach} from '../../web/stride'
 import type {Ride} from '../../web/vault'
 import {Beginner} from './beginner'
 // The lessons as the game starts them: the newest riding, on the schoolmaster.
-export const wasm=new WebAssembly.Module(readFileSync('public/ride24.wasm'))
-const riding={version:24,mount:{...neutral,...schoolmaster}}
+export const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm'))
+const riding={version:25,mount:{...neutral,...schoolmaster}}
 export type Told={t:number,text:string}
 export type Diary={first:Record<string,number>,done:number[],rides:number[],back:number[],told:Told[],mistakes:Record<string,number>,end:number,kept:Ride[]}
 export const page=6      // seconds somebody spends on the page after a ride
