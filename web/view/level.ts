@@ -12,10 +12,11 @@ export const slope={
  behind:4,   // metres that the middle of them lies behind the horse, on the way to the lens
  still:0,    // the same with reduced motion, where the lens doesn't look down after him
  eye:14,     // metres that its look takes for the edge, around the horse himself
- look:.6     // how much of the way it looks after him while he is lower or higher than it is
+ look:[.8,.2] // how much of the way it looks after him while he is lower than it thinks, and higher. High up he is in the picture anyway
 }
 // So many places are asked, and each one takes in the ground up to the next, or the lens would climb a stair.
 const parts=16,share=Array.from({length:parts},(_,i)=>(1-Math.cos(2*Math.PI*(i+.5)/parts))/parts)
+const after=(d:number)=>d*slope.look[d<0?0:1]
 // Only riding since version 25 knows steps, and only its courses have any.
 export function level(c:Course,s:Float32Array,calm=false):{s:Float32Array,look:number}{
  const long=calm?slope.calm:slope.long,behind=calm?slope.still:slope.behind
@@ -26,7 +27,7 @@ export function level(c:Course,s:Float32Array,calm=false):{s:Float32Array,look:n
  const wide=(long:number,behind:number)=>{let sum=0;for(let i=0;i<parts;i++){const m=((i+.5)/parts-.5)*long-behind;sum+=share[i]*stepsAt(c,x+dx*m,v+dv*m,1.6*long/parts)}return sum}
  const ground=wide(long,behind),off=terrain(x,v)+ground-s[33],out=s.slice()
  out[33]+=off;out[17]-=off
- return {s:out,look:calm?0:slope.look*(wide(slope.eye,0)-ground)}
+ return {s:out,look:calm?0:after(wide(slope.eye,0)-ground)}
 }
 // The ground under the lens and on the way to him, with every edge drawn out by three
 // metres to both sides, or the lens would hop as the edge passes below it.

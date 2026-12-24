@@ -20,7 +20,7 @@ export const arc={
  country:3.05,   // in open country the horse is faster, so the arc is longer by this
  beside:1.7,     // room for the wings on both sides
  out:10,         // metres beside that where the arc fades
- force:4.5,      // metres per second squared, the most that the lens is pushed up or down
+ force:2.9,      // metres per second squared, the most that the lens is pushed up or down
  leave:1.9,      // seconds in which it forgets the fence that he has left beside him
  pass:8,         // the same around the wings of any fence that the lens swings past,
  edge:4,         // which count from the middle of the lane outwards within so many metres,
