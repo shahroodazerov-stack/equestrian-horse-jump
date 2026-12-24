@@ -6,7 +6,7 @@ import {canter} from '../stride'
 import {minutes,seconds} from './names'
 
 export const kinds=()=>['',tr`Vertical`,tr`Water`,tr`Timber`,tr`Bank`,tr`Brush`,tr`Ditch`]
-export const kindOf=(g:Gate)=>g.k===1&&g.l?tr`Oxer`:kinds()[g.k]??''
+export const kindOf=(g:Gate)=>g.k===1&&g.l?tr`Oxer`:g.k===7?g.h>0?tr`Step up`:tr`Drop`:kinds()[g.k]??''
 export const nameOf=(g:Gate)=>g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`
 // 1.45 for a vertical, 1.45 × 1.50 for an oxer, 3.20 m of water.
 export const sizeOf=(g:Gate)=>g.k===2||g.k===6?g.l.toFixed(2)+' m':g.h?g.h.toFixed(2)+(g.l&&g.k===1?' × '+g.l.toFixed(2):''):''
@@ -29,3 +29,9 @@ export function following(c:Course,i:number,wide=false){
 }
 // Seconds in a ring, minutes and seconds across country.
 export const watch=(t:number,country=false)=>country?minutes(t):seconds(t)
+// Whether a gate is ridden on the chosen way at a fence with two of them.
+export const ridden=(c:Course,i:number,wide:boolean)=>!!c.g[i].alt===(wide&&(!!c.g[i].alt||!!c.g[i+1]?.alt))
+// The gates of the fence that gate i belongs to: one, or 6A 6B 6C.
+export const partsOf=(c:Course,i:number,wide=false)=>c.g.map((_,k)=>k).filter(k=>c.g[k].k&&c.g[k].num===c.g[i].num&&ridden(c,k,wide))
+// The one figure of a fence that is read at a canter: how high, or how wide the water.
+export const tallOf=(g:Gate)=>g.k===2||g.k===6?g.l.toFixed(2)+' m':g.h?g.h.toFixed(2):''

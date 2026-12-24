@@ -1,8 +1,10 @@
 import {creditsPage} from '../../interface/credits'
 import '../../interface/credits.css'
+import '../../interface/setup.css'
+import {game} from '../../interface/brand'
 import {tr} from '../../../content/text'
 import {version as buildVersion} from '../../../package.json'
-import {buttonFor,defaultKeys,defaults,keyname,keys} from '../../controls'
+import {aidButtons,buttonFor,defaultKeys,defaults,keyname,keys,tested} from '../../controls'
 import {button} from '../../glyph'
 import {rumble} from '../../haptics'
 import {lines,row as optionRow,sections,titles,turn as turnOption,valueOf} from '../../options'
@@ -18,11 +20,11 @@ export function preferences(){
  page('settings',app.settingFrom)
  const name=sections[app.settingTab],list=lines[name]
  const rows=list?.map((l,i)=>optionRow(app.cfg,l,i)).join('')??''
- const extra=name==='Controls'?Object.entries(keys).map(([id,k])=>`<div class="opt"><span>${k[1]}</span>${btn('bind-'+id,'<kbd>'+keyLabel(id)+'</kbd>','keycap')}</div>`).join(''):
+ const extra=name==='Controls'?Object.entries(keys).map(([id,k])=>`<div class="opt"><span>${k[1]}${tested[id]?`<small>${tr`In dressage: ${tested[id].toLowerCase()}`}</small>`:''}</span>${btn('bind-'+id,'<kbd>'+keyLabel(id)+'</kbd>','keycap')}</div>`).join(''):
  name==='Controller'?`<p id="pad" class="under">${padName()}</p><div class="padmap">${padTable()}</div>`:
  name==='Sound'?`<label class="opt" data-delay><span>${tr`Freestyle music advance`}</span><input type="range" data-pref="offsetMs" aria-label="${tr`Freestyle music advance`}" min="-100" max="100" step="5" value="${app.cfg.offsetMs}"><output>${tr`${app.cfg.offsetMs} ms`}</output></label><div class="opt"><span>${tr`Four beats to compare`}</span>${btn('calibrate',tr`Play`,'keycap')}<output id="pulse" role="status">${tr`Ready`}</output></div>`:
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
- panel(tr`Settings`,'',tabs(sections.map(k=>titles[k]),app.settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),list?btn('reset',tr`Reset ${titles[name].toLowerCase()}`):'',true)
+ panel(tr`Settings`,'',`<div class="setup">${tabs(sections.map(k=>titles[k]),app.settingTab,'tab',true)}<div class="rows">${rows}${extra}</div>${list?'<aside id="about"></aside>':''}</div>`,list?btn('reset',tr`Reset ${titles[name].toLowerCase()}`):'',true,tr`Back`,'','setuppage')
  if(list)explain(ui.querySelector<HTMLElement>('[data-line]')!)
  if(name==='Save data'&&import.meta.env.PROD&&!window.desktop){
   const pack=el('pack')
@@ -35,8 +37,11 @@ export function preferences(){
 const keyLabel=(id:string)=>keyname(app.cfg.bindings[id])
 export const padName=()=>input.pad?input.pad.replace(/\s*\(.*$/,''):tr`No controller connected`
 export function padTable(){
- const id=input.pad,use:[string,string][]=[['up',tr`Canter, more pace`],['down',tr`Slower gait`],['jump',tr`Jump, salute`],['collect',tr`Collect`],['short',tr`Shorten`],['long',tr`Lengthen`],['lead',tr`Change lead`],['stop',tr`Halt, step back`],['cam',tr`Camera`],['retry',tr`Restart`],['pause',tr`Pause`],['latL',tr`Leg-yield left`],['latR',tr`Leg-yield right`]]
- return use.map(([k,name])=>`<span>${button(id,buttonFor(app.cfg.layout,k))}${name}</span>`).join('')
+ const id=input.pad,{layout}=app.cfg,stick=`<kbd class="pad">${layout===2?'RS':'LS'}</kbd>`
+ const list=(use:[string,string][],of:(k:string)=>number[])=>use.map(([k,name])=>`<span>${of(k).map(i=>button(id,i)).join('')}${name}</span>`).join('')
+ const jumping=list([['jump',tr`Leg, canter`],['short',tr`Left rein`],['long',tr`Right rein`],['up',tr`Next gait`],['down',tr`Slower gait`],['lead',tr`Change lead`],['back',tr`Halt, step back`],['cam',tr`Camera`],['retry',tr`Restart`],['pause',tr`Pause`]],k=>k==='up'?[12]:aidButtons(layout,k))
+ const dressage=list([['up',tr`More pace`],['jump',tr`Salute`],['collect',tr`Collect`],['short',tr`Shorten`],['long',tr`Lengthen`],['latL',tr`Leg-yield left`],['latR',tr`Leg-yield right`]],k=>[buttonFor(layout,k)])
+ return `<h3>${tr`Jumping`}</h3><span>${stick}${tr`Turn, and your weight`}</span>${jumping}<h3>${tr`Dressage`}</h3>${dressage}`
 }
 export function explain(row:HTMLElement|null){
  const about=document.getElementById('about')
@@ -70,7 +75,7 @@ export async function calibrate(){
   const phase=(a.currentTime-base)/.625
   if(phase>=4){app.calibrating=0;pulse.textContent=tr`Done`;pulse.style.color='';return}
   pulse.textContent=phase<0?tr`Ready`:(tr`Beat ${(1+Math.floor(phase))}`)
-  pulse.style.color=phase>=0&&phase%1<.33?'#ffcf70':''
+  pulse.style.color=phase>=0&&phase%1<.33?'var(--fast)':''
   requestAnimationFrame(meter)
  }
  meter()
@@ -98,7 +103,7 @@ on('reset',()=>{
  settings();quality();preferences();toast(tr`${titles[name]} reset`)
 })
 on('export',()=>{
- let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(app.disk)],{type:'application/json'}));link.download='Last-Stride-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(app.disk)],{type:'application/json'}));link.download=game+'-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)
 })
 on('import',()=>el('file').click())
 on('commit',()=>{

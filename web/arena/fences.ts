@@ -14,9 +14,10 @@ import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
 import {fills} from './fences-fill'
 import type {Job} from './fences-parts'
+import {parisian} from './fences-paris'
 import {plain,low as lowWall,sill} from './fences-plain'
 import {artwork,hasArt} from './fences-paint'
-import {identities,identity} from './identity'
+import {identity} from './identity'
 import {numberMarker} from './numbers'
 import {planter} from './planters'
 import {Leaves,loadGreens} from './planters-leaves'
@@ -31,32 +32,20 @@ const poles:number[][]=[
  [0xf8cb5c,0xc81e24],[0xfaf4e6,0xd43f2b],[0xf6cd36,0x24485c,0xf6f1e2],[0xfcf0d2,0xa63a1c],[0xfdf9f0,0x1388c8,0xf58a34],[0xfdfbf4,0x1c57c2,0xeeba3a],[0xfdfaf2,0x2070cc,0xcc5028],[0xf9f1e0,0x1896b4,0xe6432a]
 ]
 export const poleColour=(site:number,a:number)=>{const [m,b,e]=poles[site]??poles[0],d=Math.abs(a-4);return d%2?b:d>=4&&e!==undefined?e:m}
-export type Design={site:number,v:number,name:string,rails:number,room:number}
-// Every ring has three designs of one family: the signature for the first
-// fence, a framed panel, and a low wall that carries the flowers of the place.
-// All parts of a combination wear the same one, so that it reads as one question.
-// `room` is the height of what stands under the poles, `rails` how many poles
-// hang over it.
-export function design(c:Course,g:Gate):Design|undefined{
- if(g.k!==1||c.mode===2)return
- const site=c.circuit?.site??0
- if(!site&&g!==c.g.find(a=>a.k===1))return
- const v=!site||g.num===1||g.num%5===0?0:1+g.num%2,room=space(g.h,g.l,v)
- return {site,v,name:identity(site).fence+(v?'-'+v:''),...room}
-}
-// The same from its name, for callers that only know the style of a wing.
-const named=new Map(identities.map((d,i)=>[d.fence,i]))
-export function designOf(style:string,g:Gate):Design|undefined{const [fence,v]=style.split(/-(?=\d$)/),site=named.get(fence);return site===undefined?undefined:{site,v:Number(v??0),name:style,...space(g.h,g.l,Number(v??0))}}
-const space=(h:number,l:number,v:number)=>{const level=h-(l?.11:0),rails=level>=1.24||v===1?3:2;return {rails,room:v===1?0:v===2?Math.min(.34,Math.max(.14,level-(rails===3?.685:.415))):Math.max(.14,Math.min(.62,level-(rails===3?.685:.415)))}}
+export {design,designOf,space,type Design} from './fence-style'
+import {space,type Design} from './fence-style'
 export const apart=['hall','athens']
-const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean)=>{
+const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,wing?:{x:number,side:number})=>{
  const out:T.Mesh[]=[]
  // By daylight all wings and fillers of a ring go into one mesh with its vessels
  // and markers. Geneva and Athens under floodlight work out the shade of each
  // fence for every lamp, and need them apart.
  const lot=apart.includes(stops[site]?.scene)?undefined:ringLot(to)
  if(lot)to.updateWorldMatrix(true,false)
- if(k.idx.length&&lot)lot.craft.take(k,to.matrixWorld)
+ if(k.idx.length&&lot){
+  if(wing){const at=new T.Vector3(wing.x,0,0).applyMatrix4(to.matrixWorld);lot.wings.push({x:at.x,z:at.z,side:wing.side,from:lot.craft.pos.length/3,count:k.pos.length/3})}
+  lot.craft.take(k,to.matrixWorld)
+ }
  else if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Fence of the place';to.add(m);out.push(m)}
  // Its leaves go with the plants of the ring if those are not finished yet.
  if(l.idx.length){to.updateWorldMatrix(true,false);const lot=ringLot(to);if(lot)lot.leaves.take(l,to.matrixWorld);else{const m=l.build();to.add(m);out.push(m)}}
@@ -70,10 +59,10 @@ const stoop:Record<number,number>={1:.21,4:.09,8:.05,12:.13,14:.19,15:.02,16:.05
 // What is set into the turf ends at the turf.
 const footed=(p:number[])=>{for(let i=1;i<p.length;i+=3)if(p[i]<.001)p[i]=.001}
 export function placeWing(to:T.Group,d:Design,side:number,w:number,height:number,low:boolean){
- const j=job(d.site,low,d.site*3+side+2,w,height-(d.v?0:stoop[d.site]??0),0)
- j.k.in(w*side,0,0,()=>d.v?d.v===1?plain(j,fills[d.site]):lowWall(j,fills[d.site]):wings[d.site](j),{flip:side<0});if(j.l.idx.length){const l=new Leaves(low,1);l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0));j.l=l}
+ const j=job(d.site,low,d.site*3+side+2,w,height-(d.v?0:stoop[d.site]??0),0),own=d.site===5?parisian(d.num??1,d.v):undefined
+ j.k.in(w*side,0,0,()=>own?own(j,side<0):d.v?d.v===1?plain(j,fills[d.site]):lowWall(j,fills[d.site]):wings[d.site](j),{flip:side<0});if(j.l.idx.length){const l=new Leaves(low,1);l.take(j.l,new T.Matrix4().makeScale(side,1,1).setPosition(w*side,0,0));j.l=l}
  footed(j.k.pos);footed(j.l.pos)
- return lay(to,d.site,j.k,j.l,low)
+ return lay(to,d.site,j.k,j.l,low,{x:w*side,side})
 }
 export function placeFiller(to:T.Group,d:Design,width:number,low:boolean){
  if(!d.room)return []
@@ -115,7 +104,7 @@ export function wholeFence(root:T.Group,site:number,g:{w:number,h:number,l:numbe
   for(let j=0;j<(g.l?2:1);j++){const z=-j*g.l,level=g.h-(g.l&&!j?.11:0);standard(p,side,w,z,y,level,0xf6f3ea,id.paint[0],!j,true,low);for(let b=0;b<(j?1:rails);b++)cup(p,side,w,level-b*.305,z+.045*b,low,b)}
  }
  placeFiller(root,d,g.w,low)
- for(let j=0;j<(g.l?2:1);j++)for(let b=0;b<(j?1:rails);b++){const level=g.h-(g.l&&!j?.11:0),r=group(root);pole(r,g.w+.162,level-b*.305,-j*g.l+.045*b,site%6,low,a=>poleColour(site,a),railFinish(),(.38*j+.27*b)%1);r.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true})}
+ for(let j=0;j<(g.l?2:1);j++)for(let b=0;b<(j?1:rails);b++){const level=g.h-(g.l&&!j?.11:0),r=group(root);pole(r,g.w+.162,level-b*.305,-j*g.l+.045*b,site%6,low,a=>poleColour(site,a),railFinish(site),(.38*j+.27*b)%1);r.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true})}
  bake(p,true);for(const o of p.children)if(o instanceof T.Mesh)fenceDepth(o.geometry)
  numberMarker(root,site,String(g.num),w+1.50,.42,low)
 }

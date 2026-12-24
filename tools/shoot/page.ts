@@ -111,8 +111,8 @@ export async function open(canvas:HTMLCanvasElement){
    let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
    // The weather hangs on the course. A ride without water is built as ever.
    if(ask.weather||ask.turn){
-    const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=ask.weather??[],[from,to,then=0,clouds=then?1:.4]=ask.turn??[]
-    place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6],...(ask.turn?{change:{from,to,rain:then,cloud:clouds}}:{})}}
+    const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4,hour=14]=ask.weather??[],[from,to,then=0,clouds=then?1:.4]=ask.turn??[]
+    place={...place,conditions:{seed:7,hour,cloud,rain,wet,mist,wind:[wind,.6],...(ask.turn?{change:{from,to,rain:then,cloud:clouds}}:{})}}
    }
    await travel(place)
    lap('load the venue')
@@ -181,7 +181,7 @@ export async function open(canvas:HTMLCanvasElement){
   view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
-  const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
+  const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails)
   if(eye?.gate){
    const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
    const y=run===field?terrain(g.p[0],g.p[1]):0

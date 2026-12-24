@@ -4,6 +4,7 @@
 import * as T from 'three'
 import type {Building} from '../estate'
 import type {Making} from '../tribunes'
+import {shutters as leaves} from './lived'
 import {group} from '../mesh'
 import {Body,type P3} from './body'
 import {Face,dial,hip} from './joinery'
@@ -19,8 +20,8 @@ const level=4.72
 
 // ---------------------------------------------------------------- clock house
 function shutters(f:Face,u:number,v:number,w:number,h:number,low:boolean){
- // Folded back against the wall, slats and all.
- for(const s of [-1,1]){const a=u+s*(w/2+.14),c=a+s*w*.52,[p,q]=s>0?[a,c]:[c,a];f.box(green(),p,q,v-.05,v+h+.05,.02,.07,'k');for(let i=0,n=low?4:round(h/.13);i<n;i++)f.box(green(),p+.06,q-.06,v+.06+i*(h-.1)/n,v+.06+(i+.55)*(h-.1)/n,.07,.095,'k')}
+ // Slats and all, some folded back, some drawn against the noon.
+ leaves(f,u,v,w+.18,h,green(),.05,!low)
 }
 function house(k:Work,low:boolean){
  const {b}=k,x=casina,z=-75.4,h=9.4,D=10.4,O=ochre(),S=stone(),f=new Face(b,x,level-.1,z),H=9.2,walls:[Face,number][]=[[f,h],[f.turned(h,0,-D/2,PI/2),D/2],[f.turned(0,0,-D,PI),h],[f.turned(-h,0,-D/2,-PI/2),D/2]]

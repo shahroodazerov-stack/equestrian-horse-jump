@@ -149,11 +149,11 @@ said('The three ride in the world, once, and nobody else rides otherwise')
       if(w.k==='again')ok.ok(m.facts.some(f=>f.k==='round'&&f.h===w.h&&f.place===w.at&&f.stops?.some(r=>r.kind==='water')))
       if(w.k==='back')ok.ok(c.state!.log.some(r=>r.p===s.place&&r.n===w.pos));if(w.k==='door')ok.ok(!c.state!.log.some(r=>r.l>=w.level))
       if(w.k==='surface')ok.equal(c.state!.log.filter(r=>r.o===c.state!.horses.find(h=>h.id===w.h)!.name&&!places[r.p].land&&(places[r.p].sand||places[r.p].indoor)===w.sand&&r.c).length,w.clear)
-      for(const l of ['en','de'] as const){const t=because(w,{horse:()=>'Paperboat',place:id=>places[id].city},l);ok.ok(t.length>8&&t.length<150&&!/undefined|NaN|!|\bno of|kein von/.test(t),t)}
+      for(const l of ['en'] as const){const t=because(w,{horse:()=>'Paperboat',place:id=>places[id].city},l);ok.ok(t.length>8&&t.length<150&&!/undefined|NaN|!|\bno of|kein von/.test(t),t)}
      }
      if(q.or)ok.equal(K.admission(c,showOf(c.season,q.or)!).open,true)
     }
-    for(const a of p.aims)for(const l of ['en','de'] as const){const t=aimText(a,{horse:()=>'Paperboat',place:id=>places[id]?.city??'?'},l);ok.ok(!/undefined|\?/.test(t),t)}
+    for(const a of p.aims)for(const l of ['en'] as const){const t=aimText(a,{horse:()=>'Paperboat',place:id=>places[id]?.city??'?'},l);ok.ok(!/undefined|\?/.test(t),t)}
    },
    arrive({career:c}){shows++;rode++;ok.ok(c.cash>=M.limit);at=c.state!.week},
    missed(_,d){if(!d.show)off++}}})

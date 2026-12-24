@@ -21,11 +21,12 @@ const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((
 // crooked: everybody sits a little to one side and knows it. left: the left hip is not the right.
 // elbow: how far off the body, and how busy. tips: how much he folds before a fence.
 // boot: nearer to the horse by this at the gallop, where long legs press harder.
-export type Habit={hips:number,loin:number,crooked:number,left:number,elbow:number,busy:number,tips:number,deep:number,calf:number,boot:number}
+// still: what is left of width and life of the elbow since the player carries the hands himself.
+export type Habit={hips:number,loin:number,crooked:number,left:number,elbow:number,busy:number,tips:number,deep:number,calf:number,boot:number,still:number}
 export const habits:readonly Habit[]=[
- {hips:.94,loin:1.06,crooked:.010,left:1.10,elbow:.018,busy:.8,tips:0,deep:0,calf:.8,boot:0},   // Elena sits deep and is quiet
- {hips:.90,loin:1.14,crooked:-.014,left:.96,elbow:.040,busy:1.6,tips:.01,deep:.0003,calf:1.05,boot:-.015}, // Marcus is lively, his elbows most of all
- {hips:.90,loin:.66,crooked:.016,left:1.14,elbow:.028,busy:1,tips:.065,deep:0,calf:1,boot:0}      // Marta is stiff in the loin and goes too early
+ {hips:.94,loin:1.06,crooked:.010,left:1.10,elbow:.018,busy:.8,tips:0,deep:0,calf:.8,boot:0,still:.55},   // Elena sits deep and is quiet
+ {hips:.90,loin:1.14,crooked:-.014,left:.96,elbow:.040,busy:1.6,tips:.01,deep:.0003,calf:1.05,boot:-.015,still:.66}, // Marcus is lively, his elbows most of all
+ {hips:.90,loin:.66,crooked:.016,left:1.14,elbow:.028,busy:1,tips:.065,deep:0,calf:1,boot:0,still:.8}      // Marta is stiff in the loin and goes too early
 ]
 // No two strides are alike. From the clock of the ride, so a replay has the same ones.
 export const alive=(t:number,who:number,k=0)=>1+.10*sin(5.93*t+1.9*who+2.1*k)+.07*sin(3.41*t+.7+who-1.3*k)
@@ -33,7 +34,7 @@ export const alive=(t:number,who:number,k=0)=>1+.10*sin(5.93*t+1.9*who+2.1*k)+.0
 // change over first, and nothing leaps when the number does.
 export const leadOf=(lead:number,changed:number|undefined,late=0)=>{const l=lead<0?-1:1,t=(changed??9)-late;return t>=.46?l:l*(2*smooth(t/.46)-1)}
 
-export type Riding={t:number,who:number,phase:number,gaits:Gaits,active:number,loaded:number,carriage:number,lead:number,changed?:number,field:boolean}
+export type Riding={t:number,who:number,phase:number,gaits:Gaits,active:number,loaded:number,carriage:number,lead:number,changed?:number,field:boolean,own?:boolean}
 export type Behind={
  roll:number,turn:number,across:number           // the pelvis on top of what the saddle does
  chestRoll:number,chestTurn:number               // against the way
@@ -44,7 +45,7 @@ export type Behind={
  flutter:number                                  // where the skirts are in their own beat
 }
 const WIDE=2*PI
-export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,changed,field}:Riding):Behind{
+export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,changed,field,own:his}:Riding):Behind{
  const h=habits[who]??habits[0],{walk,trot,canter,gallop}=gaits,a=alive(t,who),b=alive(t,who,1)
  const hop=carriage*canter,light=gallop*(field?.72:.42),L=leadOf(lead,changed),late=leadOf(lead,changed,.12)
  const uneven=(l:number)=>l<0?h.left:1
@@ -55,17 +56,19 @@ export function fromBehind({t,who,phase,gaits,active,loaded,carriage,lead,change
  const side=(p:number,l:number)=>l*.011*cos(p-WIDE*.72)+.0045*sin(2*p-1.1)
  // Walk: each hip in turn as the horse's own drops. Trot: hardly.
  const stepping=active*walk*loaded,posting=active*trot*loaded
- const own=h.hips*(1-light),roll=own*a*hop*hip(phase,L)+h.hips*b*(stepping*.047*sin(phase-.35)+posting*.012*sin(phase-.2)),turn=-(own*b*hop*swing(phase,L)+h.hips*a*(stepping*.050*cos(phase+.45)+posting*.014*cos(phase+.3)))
+ // The horse's back swings under the saddle and rolls and carries the pelvis already (web/pair.ts,
+ // way.back), so in the canter two fifths of what he did on a stiff back are left for him.
+ const own=h.hips*(1-light),roll=.42*own*a*hop*hip(phase,L)+h.hips*b*(stepping*.047*sin(phase-.35)+posting*.012*sin(phase-.2)),turn=-(own*b*hop*swing(phase,L)+h.hips*a*(stepping*.050*cos(phase+.45)+posting*.014*cos(phase+.3)))
  // The shoulders answer later and the other way. What the loin doesn't take arrives there.
  const after=phase-.95,stiff=1-h.loin
  const chestRoll=hop*(1-.75*light)*a*(-.60*h.loin*hip(after,late)+.75*stiff*hip(phase-.3,L))-.018*h.loin*stepping*sin(phase-1.0)
  const chestTurn=hop*(1-.6*light)*b*(.50*h.loin*swing(after,late)-.7*stiff*swing(phase-.3,L))+.028*h.loin*stepping*cos(phase-.35)
  // The elbows breathe with the neck, the inner one more. Calves swing a finger's width, the
  // outer one lies further back.
- const neck=(p:number)=>hop*cos(p+.75)+.7*stepping*cos(2*p-.8)+.35*posting*cos(2*p)
- const elbow=[-1,1].map((k,i)=>h.elbow+.012*(k*L>0?1:0)*hop+.013*h.busy*alive(t,who,2+i)*neck(phase-.35-.30*i-.12*k*L)+.006*h.busy*hop*sin(2*phase+1.7*i+who)) as [number,number]
+ const calm=his?h.still:1,neck=(p:number)=>hop*cos(p+.75)+.7*stepping*cos(2*p-.8)+.35*posting*cos(2*p)
+ const elbow=[-1,1].map((k,i)=>calm*(h.elbow+.012*(k*L>0?1:0)*hop)+.013*calm*h.busy*alive(t,who,2+i)*neck(phase-.35-.30*i-.12*k*L)+.006*calm*h.busy*hop*sin(2*phase+1.7*i+who)) as [number,number]
  const calf=[-1,1].map((k,i)=>h.calf*(1-.4*light)*(alive(t,who,4+i)*(hop*.0085*cos(phase-3.5-.38*i)+.007*stepping*sin(phase+PI*i)+.004*posting*sin(phase+PI*i))-(k*L<0?.013*hop:0)-.003*i)) as [number,number]
- return {roll:roll+h.crooked*active,turn,across:hop*own*side(phase,L)-.035*h.crooked,chestRoll:chestRoll-.5*h.crooked*active,chestTurn,elbow,calf,ribs:-h.loin*a*hop*(1-.6*light)*.013*late*cos(phase-WIDE*.72-.5)-.010*h.loin*stepping*sin(phase-.6),
+ return {roll:roll+h.crooked*active,turn,across:hop*own*.3*side(phase,L)-.035*h.crooked,chestRoll:chestRoll-.5*h.crooked*active,chestTurn,elbow,calf,ribs:-h.loin*a*hop*(1-.6*light)*.013*late*cos(phase-WIDE*.72-.5)-.010*h.loin*stepping*sin(phase-.6),
   // Over the hip that is up the vent opens, over the other one it shuts.
   vents:[-1,1].map((k,i)=>clip(.13+hop*(.28+.30*cos(phase-.55-.4*i)*alive(t,who,6+i))-k*4.2*roll+.10*posting)) as [number,number],flutter:9.7*t+1.2*sin(phase),
   hem:hop*(.36*(.5+.5*cos(phase-.55))*a+.14*light)+.10*posting*(.5+.5*sin(2*phase))}

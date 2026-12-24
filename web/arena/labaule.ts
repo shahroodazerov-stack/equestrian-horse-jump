@@ -4,6 +4,7 @@
 // the rail a street of striped bathing tents. Beyond the last tent the bay
 // swings away in one long curve, white houses all along the sand.
 import * as T from 'three'
+import {shutters as leaves} from './lived'
 import {group} from '../mesh'
 import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
@@ -65,7 +66,7 @@ const balcony=(f:Face,m:M,u0:number,u1:number,v:number,o:number,low:boolean)=>{f
 // A villa by the sea. No two alike: side, colour of the timber, tiles or slates, with a turret or without.
 export function villa(b:Body,x:number,y:number,z:number,yaw:number,s:number,i:number,low:boolean){
  const e=i%2?1:-1,f=new Face(b,x,y,z,yaw),m=paint('timber',[0x8c4632,0x3b6d95,0x4a6b52,0x9a5a34,0x5a5f78][i%5]),R=i%3?slate():clay(),w=7.2*s,d=10*s,h1=3.9*s,h2=7.4*s,st=low?1.4:.5,o=.8*s;f.box(stone(),-w-.3,w+.3,-3,.9,-d-.3,.3,'b');f.box(wall(),-w,w,.9,h1,-d,0,'bt')
- for(let q=0;q<4;q++){const W=q%2?d/2:w,D=q%2?w:q?d:0,g=q%2?f.turned(q===1?w:-w,0,-d/2,q*PI/2):q?f.turned(0,0,-d,PI):f;void D;framed(g,-W,W,h1,h2,m,low||q===2);for(let j=-1;j<2;j++){if(q===0&&j===e)continue;sash(g,j*W*.6,1.6*s,1.3*s,1.9*s,0,white(),glass(),low,2,3,.14);sash(g,j*W*.6,h1+.9*s,1.2*s,1.7*s,.08,white(),glass(),low,2,3,.12);for(const c of [-1,1])g.box(m,j*W*.6+c*1.05*s-.3*s,j*W*.6+c*1.05*s+.3*s,1.5*s,3.55*s,.02,.1,'k')}}
+ for(let q=0;q<4;q++){const W=q%2?d/2:w,D=q%2?w:q?d:0,g=q%2?f.turned(q===1?w:-w,0,-d/2,q*PI/2):q?f.turned(0,0,-d,PI):f;void D;framed(g,-W,W,h1,h2,m,low||q===2);for(let j=-1;j<2;j++){if(q===0&&j===e)continue;sash(g,j*W*.6,1.6*s,1.3*s,1.9*s,0,white(),glass(),low,2,3,.14);sash(g,j*W*.6,h1+.9*s,1.2*s,1.7*s,.08,white(),glass(),low,2,3,.12);leaves(g,j*W*.6,1.6*s,1.5*s,1.9*s,m,.08,!low)}}
  // The long roof, and the gable that comes forward on one side.
  const T1=h2+6.2*s,E=h2-.6*s;courses(b,R,f.at(-w-o,E,o),f.at(w+o,E,o),f.at(w+o,T1,-d/2),f.at(-w-o,T1,-d/2),st,white());courses(b,R,f.at(w+o,E,-d-o),f.at(-w-o,E,-d-o),f.at(-w-o,T1,-d/2),f.at(w+o,T1,-d/2),st,white());b.bar(paint('zinc',0x8d979c),f.at(-w-o,T1+.05,-d/2),f.at(w+o,T1+.05,-d/2),.22,.14)
  for(const q of [-1,1]){const g=f.turned(q*w,0,-d/2,q*PI/2);framed(g,-d/2,d/2,h2,T1,m,low,u=>T1-abs(u)*(T1-h2)/(d/2)-.1);b.bar(white(),g.at(-d/2-o,E-.1,o),g.at(0,T1,o),.09,.4);b.bar(white(),g.at(d/2+o,E-.1,o),g.at(0,T1,o),.09,.4)}
@@ -77,7 +78,7 @@ export function villa(b:Body,x:number,y:number,z:number,yaw:number,s:number,i:nu
 // ---------------------------------------------------------------- the grand hotel
 function hotel(k:Work,x:number,z:number,yaw:number,low:boolean){
  const {b}=k,f=new Face(b,x,.4,z,yaw),W=wall(),S=stone(),m=paint('timber',0x4c6d88),R=slate(),L=38,D=17,fl=3.7,b0=4.8,H=b0+4*fl,st=low?1.6:.6;f.box(S,-L-2,L+2,-2,.6,-D-1,6.4,'b');f.box(S,-L,L,.6,b0,-D,0,'bt');f.box(W,-L,L,b0,H,-D,0,'bt');for(const v of [b0,b0+3*fl,H-.2])f.box(S,-L-.25,L+.25,v-.2,v+.25,-D-.25,.3)
- const bays=[-28,0,28],near=(u:number)=>bays.some(c=>abs(u-c)<6.6);for(let i=0;i<21;i++){const u=-L+(i+.5)*2*L/21;if(near(u))continue;for(let j=0;j<4;j++){sash(f,u,b0+j*fl+.75,1.5,2.35,0,S,glass(),low,2,3,.16);if(!low)for(const s of [-1,1])f.box(m,u+s*1.12-.27,u+s*1.12+.27,b0+j*fl+.7,b0+j*fl+3.15,.02,.1,'k')}f.box(glass(),u-1.3,u+1.3,1.2,3.9,.02,.08,'k')}
+ const bays=[-28,0,28],near=(u:number)=>bays.some(c=>abs(u-c)<6.6);for(let i=0;i<21;i++){const u=-L+(i+.5)*2*L/21;if(near(u))continue;for(let j=0;j<4;j++){sash(f,u,b0+j*fl+.75,1.5,2.35,0,S,glass(),low,2,3,.16);if(!low)leaves(f,u,b0+j*fl+.75,1.74,2.35,m,.08)}f.box(glass(),u-1.3,u+1.3,1.2,3.9,.02,.08,'k')}
  mansard(f,{u0:-L-.6,u1:L+.6,o0:-D-.6,o1:.6,v:H,up:5.4,set:2.6,rise:4.4,tiles:R,trim:paint('zinc',0x8d979c),step:st});for(let i=0;i<13;i++){const u=-L+3+i*(2*L-6)/12;if(near(u))continue;const g=new Face(b,...f.at(u,H+.7,-.7),yaw);g.box(W,-1.1,1.1,0,2.8,-2.2,.1,'b');sash(g,0,.5,1.1,1.8,.1,white(),glass(),low,2,2,.12);courses(b,R,g.at(-1.5,2.6,-2.6),g.at(-1.5,2.6,.5),g.at(0,4.3,.5),g.at(0,4.3,-2.6),.6);courses(b,R,g.at(1.5,2.6,.5),g.at(1.5,2.6,-2.6),g.at(0,4.3,-2.6),g.at(0,4.3,.5),.6);b.tri(W,g.at(-1.2,2.8,.12),g.at(1.2,2.8,.12),g.at(0,4.1,.12))}
  // Three fronts come forward: stone below, white balconies, timber and a steep gable on top.
  for(const c of bays){const w=c?5.8:7.4,o=c?2.2:3,g=new Face(b,...f.at(c,0,o),yaw),t=c?H+.6:H+3.4;g.box(S,-w,w,-1,b0,-o,0,'b');g.box(W,-w,w,b0,b0+3*fl,-o-1,0,'b');for(const q of [-1,1])framed(g.turned(q*w,0,-1.4,q*PI/2),-1.4,1.4,b0+3*fl,t,m,true);g.box(W,-w,w,b0+3*fl,t,-o-2,-.02,'b');framed(g,-w,w,b0+3*fl,t,m,low);const N=c?3:4;for(let j=0;j<(c?4:5);j++){const v=b0+j*fl+.7;if(v+2.3>t)continue;for(let i=0;i<N;i++){const u=(i-(N-1)/2)*(2*w/N);sash(g,u,v,1.7,2.45,j>2?.1:0,S,glass(),low,2,3,.16)}if(j<4)balcony(g,j>2?m:white(),-w+.4,w-.4,v-.55,1.35,low)}
@@ -100,7 +101,8 @@ function tent(b:Body,x:number,z:number,yaw:number,i:number,low:boolean,s:number)
 function chair(b:Body,x:number,z:number,yaw:number,i:number){const f=new Face(b,x,.1,z,yaw),W=paint('timber',0xc9a26c);for(const s of [-.32,.32]){b.bar(W,f.at(s,0,.5),f.at(s,1.05,-.45),.05,.05);b.bar(W,f.at(s,0,-.4),f.at(s,.62,.35),.05,.05)}const c=paint('canvas',tints[i%8]),q=(t:number)=>f.at(0,.35+.65*(1-t)-.18*sin(PI*t),-.42+.85*t);for(let j=0;j<4;j++){const a=q(j/4),e=q((j+1)/4),d=f.way(.3,0);b.leaf(j%2?c:sail(),[e[0]-d[0],e[1],e[2]-d[2]],[e[0]+d[0],e[1],e[2]+d[2]],[a[0]+d[0],a[1],a[2]+d[2]],[a[0]-d[0],a[1],a[2]-d[2]])}}
 const sands=(x:number,z:number)=>{const a=ease(48.6,53,x)*ease(74,60,z),c=ease(-62.5,-66,z)*ease(-74,-66,x),e=max(a,c)*ease(168,140,x)*ease(-123,-114,z);return e<.03?-.4:(.12+.5*ease(62,100,x)+.35*(ripple(x*.13,z*.13)-.3))*e-.02}
 function beach(k:Work,low:boolean){
- const {b,r}=k,D=paint('timber',0xc0a680);for(let i=0;i<19;i++)tent(b,56.6+.25*sin(i*3),-56+i*5.7,-PI/2+.05*sin(i*2),i,low,1.5);for(let i=0;i<9;i++)tent(b,27+i*4.9,-68.4,.05*sin(i*2),i+3,low,1.45)
+ const {b,r}=k,D=paint('timber',0xc0a680);// Two pitches are not let this week, some families took the large one.
+ for(let i=0;i<19;i++)if(i!==5&&i!==13)tent(b,56.6+.5*sin(i*3),-56+i*5.7+.6*sin(i*4.7),-PI/2+.1*sin(i*2),(i*5+(i>>2))%8,low,1.44+.2*sin(i*2.7));for(let i=0;i<9;i++)if(i!==6)tent(b,27+i*4.9+.5*sin(i*5),-68.4,.09*sin(i*2),(i*3+2)%8,low,1.38+.17*sin(i*3.1))
  // The walk of planks between rail and tents, sand in its joints.
  for(let i=0,n=low?40:120;i<n;i++)b.slab(D,51.4,.07,-59+i*118/n,2.6,.1,118/n-.09,'b',[1,0,0]);for(let i=0;i<(low?8:26);i++)chair(b,61.5+5*r(),-54+100*r(),-PI/2+(r()-.5)*2,i)
  // Wind breaks and kites, a guard's chair, the green flag.

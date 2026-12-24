@@ -95,7 +95,11 @@ export class ArenaAudio{
  private inSaddle=false
  // The commentators. They are mixed already and pass the ring by.
  voice?:GainNode
+ // The loudspeakers of the ground (web/show/ring): four horns around the ring, each
+ // further away, later and duller than the one before.
+ horns?:GainNode
  private aside?:GainNode
+ private loud:GainNode[]=[]
  // Somebody speaks for so many seconds, and everything behind it steps back.
  under(seconds:number,db:number){
   const g=this.aside?.gain,now=this.a?.currentTime??0;if(!g)return
@@ -166,6 +170,11 @@ export class ArenaAudio{
   // rides by what he says.
   this.aside=a.createGain();this.channels.space=a.createGain();this.channels.space.connect(this.aside).connect(this.fx)
   this.voice=a.createGain();this.voice.gain.value=0;this.voice.connect(out)
+  this.horns=a.createGain();this.horns.gain.value=0
+  const thin=a.createBiquadFilter();thin.type='highpass';thin.frequency.value=230;this.horns.connect(thin)
+  this.loud=[[0,.6,5200],[.058,.34,3900],[.124,.22,3000],[.207,.13,2300]].map(([late,gain,top])=>{
+   const d=a.createDelay(.3),f=a.createBiquadFilter(),g=a.createGain();d.delayTime.value=late;f.type='lowpass';f.frequency.value=top;g.gain.value=gain;thin.connect(d).connect(f).connect(g).connect(out);return g
+  })
   // Keep procedural audio available offline.
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
   this.songs=new Programme(a,this.music)
@@ -174,6 +183,7 @@ export class ArenaAudio{
   this.amb.connect(this.channels.space)
   const send=this.send=a.createGain();send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
+  for(const g of this.loud)g.connect(send)
   // The stand is part of the room. A little of it comes back from the walls.
   this.stand=a.createGain();this.stand.connect(this.channels.space)
   const back=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(send)
@@ -200,6 +210,7 @@ export class ArenaAudio{
   for(const key of Object.keys(this.channels) as Bus[])
    this.channels[key].gain.setTargetAtTime(c[`${key}Mix`]*(key==='cue'?.58:1)*(this.inSaddle?seated[key]:1),this.a.currentTime,slow)
   this.voice?.gain.setTargetAtTime(c.mute?0:c.master*c.voiceMix*(this.inSaddle?.72:1),this.a.currentTime,slow)
+  this.horns?.gain.setTargetAtTime(c.mute?0:c.master*c.voiceMix*1.2,this.a.currentTime,slow)
  }
  buffer(a:BaseAudioContext,h:Hit){
   const step=h.kind==='grass'||h.kind==='sand'||h.kind==='earth'

@@ -7,40 +7,41 @@ import {conditionsOf,type Conditions} from './conditions'
 type Light={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number}
 export type SkyKind='rain'|'grey'|'sunbreak'|'clearing'
 // The plates are in content/skies.json with the light of each as it was
-// photographed. A sunbreak is the rain sky with a hole in it where the sun
-// stands: dark cloud, bright grass. No panorama has that by day. The front of the
-// place says how strong it is.
+// photographed. A sunbreak is the sky that comes behind
+// the rain, and the front of the place names it.
 const kinds:Record<SkyKind,{plate:number,light?:Partial<Light>}>={
  rain:    {plate:30},
  grey:    {plate:31},
  sunbreak:{plate:30},
- clearing:{plate:32}
+ clearing:{plate:21,light:{sun:3.2,tint:[1.10,1,.84],sky:1.5,exposure:1.50}}
 }
-// It doesn't rain the same everywhere. Each front changes the rain sky of the
-// table above, and says what comes when it has passed.
+// It doesn't rain the same everywhere, but it is grey nearly everywhere. Each
+// front changes the rain sky of the table above, and says what comes behind it.
 type Front={
  turn:number                       // degrees that the clouds of the rain are turned
  dim:number                        // times the light of the rain sky
  wash:[number,number,number]       // what the camera calls white in it
- plate:number,after:Partial<Light> // the sky behind it, and the light of the low sun
+ plate:number,after:Partial<Light> // the sky behind it, and the light under it
+ low?:boolean                      // the sun comes back from the side where the evening sun stands
 }
 const fronts={
- // Steady rain from the west, and a pale sun after it.
- grey:   {turn:0,  dim:1,   wash:[.985,1,1.02],plate:30,after:{sun:5.0,tint:[1.20,1,.66],sky:1.0,exposure:1.50}},
- // Warm rain off a warm sea. Everything steams, and the sun comes back orange.
- squall: {turn:140,dim:1.10,wash:[1.05,1.005,.92],plate:39,after:{sun:5.4,tint:[1.36,.96,.48],sky:.96,exposure:1.52}},
- // A cold front: blue rain, then air like glass.
- cold:   {turn:70, dim:.94, wash:[.92,1,1.14],plate:32,after:{sun:5.4,tint:[1.16,1,.72],sky:.88,exposure:1.50}},
- // The sky goes black and leaves one bright band. Behind it the sun runs in under the cloud.
- storm:  {turn:200,dim:.80, wash:[.97,1.01,1.03],plate:30,after:{sun:6.2,tint:[1.38,.96,.46],sky:.84,exposure:1.66}},
- // Thunderheads: dark at noon, and violet.
- thunder:{turn:-90,dim:.70, wash:[.99,.965,1.09],plate:39,after:{sun:6.0,tint:[1.26,.98,.58],sky:.80,exposure:1.54}}
+ // Steady rain, and pale broken cloud after it.
+ grey:   {turn:0,  dim:1,   wash:[1,1,1],       plate:17,after:{sun:3.8,tint:[1.05,1,.92],sky:1.7,exposure:1.38,disc:false}},
+ // Warm rain off the sea. Dark, short, and then white cloud.
+ squall: {turn:140,dim:.92, wash:[1.01,1,.99],  plate:13,after:{sun:4.6,tint:[1.05,1,.93],sky:1.5,exposure:1.36}},
+ // A cold front. Clear air behind it.
+ cold:   {turn:70, dim:.96, wash:[.99,1,1.01],  plate:14,after:{sun:4.8,tint:[1.05,1,.93],sky:1.35,exposure:1.38}},
+ // Thunderheads. It gets dark at noon.
+ thunder:{turn:-90,dim:.74, wash:[1,1,1],       plate:22,after:{sun:4.4,tint:[1.05,1,.93],sky:1.5,exposure:1.40}},
+ // The one that looks like a painting: a black sky, and a low sun in under it.
+ storm:  {turn:200,dim:.78, wash:[1,1,1],       plate:30,after:{sun:5.6,tint:[1.22,1,.70],sky:.95,exposure:1.56},low:true}
 } satisfies Record<string,Front>
+// One place in five gets the storm.
 const strikes:Record<string,keyof typeof fronts>={
- miami:'squall',rio:'squall',wellington:'squall',shanghai:'squall',jungle:'squall',
- dublin:'cold',calgary:'cold',stockholm:'cold',falsterbo:'cold',labaule:'cold',shore:'cold',heather:'cold',alps:'cold',stgallen:'cold',
- aachen:'storm',hickstead:'storm',rotterdam:'storm',versailles:'storm',sydney:'storm',ramatuelle:'storm',autumn:'storm',
- mexico:'thunder',rome:'thunder',monaco:'thunder',barcelona:'thunder',newyork:'thunder',tokyo:'thunder',bluegrass:'thunder',lavender:'thunder'
+ miami:'squall',rio:'squall',wellington:'squall',shanghai:'squall',jungle:'squall',tokyo:'squall',
+ calgary:'cold',stockholm:'cold',labaule:'cold',shore:'cold',alps:'cold',stgallen:'cold',falsterbo:'cold',ramatuelle:'cold',cascais:'cold',
+ mexico:'thunder',rome:'thunder',monaco:'thunder',barcelona:'thunder',newyork:'thunder',bluegrass:'thunder',lavender:'thunder',athens:'thunder',
+ hickstead:'storm',sydney:'storm',aachen:'storm',vejer:'storm',versailles:'storm',autumn:'storm'
 }
 export const frontOf=(c:Course):Front=>fronts[strikes[c.land??stops[c.circuit?.site??0].place??'']??'grey']
 export const closed=(kind:SkyKind|undefined)=>kind==='rain'||kind==='grey'

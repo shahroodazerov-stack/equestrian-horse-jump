@@ -17,6 +17,8 @@ import type {Fact,Memory,Result,Round} from './facts'
 import * as N from './notice'
 import * as S from './showday'
 import {courseOf} from '../contest'
+import * as T from './training'
+import * as U from './sudden'
 import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
 import {treat} from './setback'
@@ -49,13 +51,22 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
  return {act,note,looked,
   // '' or the reason why not, as in web/career.ts.
   // `much` is how much of the show is ridden, see scales() in showday.ts.
-  arrive(id:string,horses:number[],lift?:{km:number},much?:Much){const {x,facts}=act(()=>K.arrive(c,id,horses,much),lift?{lift}:{});return {why:x,facts}},
+  arrive(id:string,horses:number[],lift?:{km:number},much?:Much){const {x,facts}=act(()=>{const why=K.arrive(c,id,horses,much);if(!why)U.roll(c);return why},lift?{lift}:{});return {why:x,facts}},
   // The warm-up before the first class of a day, and the end of it.
   warmUp(h:number){return S.warmUp(c,h,m)},
   warmed(h:number,w:S.Warm,events:readonly RideEvent[]){
    const s=K.visiting(c),out=S.warmed(c,h,w,events);if(!s||!out)return
    return {...out,facts:note([{k:'warm',at:stamp(c.season,s.week),day:w.day,place:s.place,level:s.level,h,n:out.n,of:out.of}])}
   },
+  // A ride at home for what went wrong at the last show, and what came of it.
+  session(h:number){return T.session(c,m,h)},
+  trained(h:number,id:string,events:readonly RideEvent[],result?:unknown){
+   const out=T.trained(c,m,h,id,events,result);if(!out)return
+   return {...out,facts:note([{k:'drill',at:stamp(c.season,c.state!.week),h,what:id.split('-')[0],n:out.n,need:out.need,ok:out.done?1:0}])}
+  },
+  // What nobody saw coming: on arrival, before a round, when the show is over.
+  sudden(when:U.When){return U.sudden(c,m,when)},
+  decide(id:string,i:number){const out=U.decide(c,m,id,i);return {...(out.text?{text:out.text}:{}),facts:note(out.facts)}},
   enter(h:number){return K.enter(c,h)},
   // What somebody without money can do. The list is K.ways, the words are in
   // content/season-ledger.ts.
@@ -81,6 +92,8 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // Your ratings, and what the last `n` rounds changed about them.
   rating(n=0){const rounds=m.facts.filter((f):f is Round=>f.k==='round'),y=c.state!,o={total:[...y.horses,...y.gone].reduce((n,h)=>n+h.rides,0)};return {...yours(rounds,o),moved:moved(rounds,n,o)}},
   endWeek():Done{
+   // A horse that was sold at the show goes before the bills of the week are paid.
+   const deal=c.state!.visit?.sale,went=deal?act(()=>U.sold(c)).facts:[]
    whose();const eve=N.eve(c,m.ids),y=c.state!,market=y.market,since=came(),season=c.season;K.endWeek(c)
    const facts=N.weekFacts(eve,N.still(c))
    if(y.market!==market){
@@ -91,7 +104,7 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
      facts.push({...N.goneFact(since,i,h.paid,his?'valentin':undefined),at:eve.still.at});m.horses[N.stallOf(since,i)]=N.knownOf(h,season)}
     looked.length=0
    }
-   return {facts:note(facts)}
+   return {facts:[...went,...note(facts)]}
   },
   // The page of a horse in the market was opened. `i` is its place in the list now.
   look(i:number){const h=c.state!.market[i];if(h&&!looked.includes(-1-h.id))looked.push(-1-h.id)},

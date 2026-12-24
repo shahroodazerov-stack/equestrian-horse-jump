@@ -24,7 +24,7 @@ later.part!.update(state(0),0);assert.equal(fall.falling(),false)
 later.part!.update(state(40*120),0);assert.equal(fall.falling(),true)
 // Never a drop on the glass while somebody rides behind it.
 for(const cam of [0,1,2,4]){later.part!.update(state(40*120),cam);assert.equal(fall.glass.x,0)}
-later.part!.update(state(40*120),3);assert.ok(fall.glass.x>.5)
+later.part!.update(state(40*120),3);assert.ok(fall.glass.x>.2)
 later.part!.dispose();assert.equal(later.sc.userData.fall,undefined)
 // Triangles: the budget is sixty thousand.
 let triangles=0

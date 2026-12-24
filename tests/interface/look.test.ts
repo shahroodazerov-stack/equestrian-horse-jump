@@ -31,8 +31,12 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/style.css','url(/home-','The same still on the first page'],
  ['web/interface/stage.css','linear-gradient(','The one shade between picture and letters. It is made here for all pages and nowhere else'],
  ['web/interface/stage.css','text-transform:uppercase','The name of a page and what one can choose stand in wide capitals'],
+ ['web/interface/before.css','linear-gradient(','Before a ride the letters stand on the living arena, on its upper and lower edge: the shade of the stage comes from the side'],
  ['web/interface/front.css','text-transform:uppercase','The choices of the main menu'],
+ ['web/interface/place.css','text-transform:uppercase','The names of the places and the classes are what one chooses here'],
+ ['web/interface/setup.css','text-transform:uppercase','The groups of the settings are chosen like the lines of a menu'],
  ['web/interface/look.css','text-transform:uppercase','The mark, which the loading page and the main menu share'],
+ ['web/show/replay/replay.css','skewX(','The two bars that close over the picture before a replay and a prize-giving'],
  ['web/style.css','url(/film/','The first picture of the film: the game opens on it']
 ]
 // What a sheet still has wrong, while somebody is at work on it. It may only fall.
@@ -102,7 +106,7 @@ const spoken:[file:RegExp,text:string,why:string][]=[
 // of theirs still have one of these habits. A number may fall, never rise: who
 // repairs some writes the smaller number.
 const waiting:Record<string,number>={
- 'content/story':63,'web/career':6,'content/yard':0,'web/yard':0,'web/show':36,'content/show':0,'web/sound':0,'content':0,'web':0
+ 'content/story':1,'web/career':0,'content/yard':0,'web/yard':0,'web/show':35,'content/show':0,'web/sound':0,'content':0,'web':0
 }
 const ours=(f:string)=>/^web\/(?:interface|app|light|ride)\//.test(f)||/^web\/show\/replay\//.test(f)||/^web\/(?:options|score|awards|tackroom|controls|coach|ui|photo|planner|glyph)\.ts$/.test(f)||/^content\/(?:lessons|circuit|cross\w*|horses|field|courses|country|grounds|masters|challenge|tour|world|classes|today)\.ts$/.test(f)
 const placeOf=(f:string)=>/^web\/career/.test(f)?'web/career':/^content\/(?:season|people|strength)/.test(f)?'content/story':Object.keys(waiting).find(k=>k.includes('/')&&f.startsWith(k+'/'))??f.split('/')[0]

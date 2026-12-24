@@ -277,23 +277,14 @@ canvas#arena.away{opacity:0}
 /* In the ring. The strap is web/interface/strap.css, the next fences are
    nextup.css, the number at the fence is marker.css. One short call at a time
    stands beside the horse. */
-.hud{position:absolute;inset:0;pointer-events:none;font-size:calc(.9rem*var(--hud,1));font-weight:600;font-stretch:84%;--pad:clamp(14px,2.4vw,60px);--foot:max(3.4vh,14px);--white:#fff;--soft:#b9bdc2;--line:#ffffff2e;color:#fff}
+.hud{position:absolute;inset:0;pointer-events:none;font-size:calc(.9rem*var(--hud,1));font-weight:600;font-stretch:84%;--pad:clamp(14px,3.75vw,96px);--foot:max(5vh,14px);--white:#fff;--soft:#b9bdc2;--line:#ffffff2e;color:#fff}
 /* On a very wide screen the corners lie outside of what one glance takes in. */
 @media (min-aspect-ratio:21/10){.hud{--pad:calc((100vw - 200vh)/2 + 2vh)}}
 .hud .corner{position:absolute;top:max(3vh,14px);left:var(--pad);background:var(--plate);opacity:0;transition:opacity .15s}
 .awake .hud .corner,.hud .corner:focus-visible{opacity:1}
-#caption{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 5.2em);font-size:1.1em;background:var(--plate);padding:.3em .7em}
+#caption{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 9.8em);font-size:1.1em;background:var(--plate);padding:.3em .7em}
 #caption:empty{display:none}
-#radar{position:absolute;right:var(--pad);bottom:var(--foot);width:8em;height:auto}
 .no-strap .strap,.no-word #word{display:none}
-#prompt{position:absolute;left:50%;bottom:max(13vh,max(4vh,16px) + 4.3em);transform:translateX(-50%);width:max-content}
-#cue{font-size:1.3em;font-weight:680;line-height:1;white-space:nowrap;background:var(--plate);padding:.42em .7em .42em .5em;display:flex;align-items:center}
-#cue:not(:has(kbd)){padding-inline:.7em}
-#cue:empty{display:none}
-#cue.ready{background:#fff;color:#0b0c0d}
-#bar{position:relative;height:.4em;background:#0b0c0d;border-top:1px solid #ffffff2e}
-#bar i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);background:#fff}
-#bar:after{content:'';position:absolute;left:80%;top:-.2em;bottom:-.2em;width:.2em;background:var(--red)}
 #count{position:absolute;top:32vh;left:50%;transform:translateX(-50%);font-size:5.4rem;font-weight:800;font-stretch:82%;line-height:1;background:var(--plate);padding:.06em .3em;pointer-events:none}
 #count:empty{display:none}
 #note{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(76vw,44em);font-size:1.15em;font-weight:560;font-stretch:96%;line-height:1.35;background:var(--plate);padding:.45em .8em}
@@ -303,7 +294,6 @@ canvas#arena.away{opacity:0}
 #note kbd{margin:0 .3em 0 .1em}
 /* On a narrow screen the hint stands below the name of the course. */
 @media (max-width:1100px){#note{top:17vh}}
-.hud-minimal #radar,.hud-off #radar{display:none}
 /* Replays, photographs and presentations: the picture, and the buttons on a
    black band along the lower edge. */
 .ride-ui,.ceremony,#lesson,.bow{background:var(--page);pointer-events:auto}
@@ -321,9 +311,7 @@ canvas#arena.away{opacity:0}
 .track i{position:absolute;top:0;transform:translateX(-50%);font-size:.88em;font-weight:660;line-height:1.3;color:var(--soft);height:2.1em}
 .track i:after{content:'';position:absolute;left:50%;bottom:0;height:.7em;border-left:1px solid var(--soft)}
 .track i.bad{color:#fff;background:var(--red);height:auto;padding:0 .3em}
-.ride-ui~.hud .corner,.ride-ui~.hud :is(#radar,#prompt,#card,#mark,#note,.nextup,.condition){display:none}
-.ride-ui~.hud .strap{bottom:auto;top:max(3.4vh,14px)}
-.ride-ui~.hud .above{order:2}
+.ride-ui~.hud .corner,.ride-ui~.hud :is(#radar,#prompt,#card,#mark,#note,.nextup){display:none}
 #moment{font-weight:700}
 .ceremony{display:flex;gap:1.2em;align-items:center;justify-content:space-between;padding-block:1.2rem}
 .ceremony h3{font-size:clamp(1.3em,2vw,2em)}
@@ -357,11 +345,8 @@ canvas#arena.away{opacity:0}
  .touch button:active{background:#fff;color:#0b0c0d}
  .touch [data-held=jump]{border-right:.3rem solid var(--red)}
  .touch [data-held=long]{grid-column:1/3}
- .hud .strap{bottom:calc(2.4vh + 68px)}
- #radar{bottom:auto;top:calc(max(4vh,16px) + 4.6em);width:7em}
- #prompt{bottom:calc(4vh + 134px)}
 }
-@media (pointer:coarse) and (min-aspect-ratio:11/10){.hud .strap{bottom:2.4vh;left:50%;transform:translateX(-50%)}.touch>div:nth-child(2){position:absolute;bottom:62px;left:0}.hud .strap .who :is(img,i,small),.hud .strap .above:not(.warn,.ahead,.behind,.wide){display:none}#prompt{bottom:22vh}}
+@media (pointer:coarse) and (min-aspect-ratio:11/10){.touch>div:nth-child(2){position:absolute;bottom:62px;left:0}}
 body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
 @media (prefers-reduced-motion:reduce){#ui[data-enter] .sheet,.notice,#preparing{animation:none!important}}
 /* On a tall window the page is a band along the lower edge, and the picture stands above it. */
@@ -393,7 +378,6 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  #regionpick#regionpick{display:block;width:100%}
  .fieldschool .sectorlist{display:none}
  .hud{font-size:calc(.84rem*var(--hud,1))}
- .hud .strap .who :is(small){display:none}
  #note{top:25vh;max-width:88vw}
  #note.call{font-size:1.2em}
  .ride-ui .inline:first-child>.tiny{display:none}

@@ -33,7 +33,7 @@ assert.equal(moodOf(day(4,true)),'late')
 assert.ok(moods[moodOf(day(1))!])
 // What travels in the colour of the light comes out again as it went in, in 32 bits.
 {
- const k=cloudsOf(day(1))!,light=new T.DirectionalLight()
+ const k=cloudsOf(day(3))!,light=new T.DirectionalLight()
  for(const t of [0,17.3,600]){
   placeClouds(light,k,t)
   const [r,g,b]=[light.color.r,light.color.g,light.color.b].map(Math.fround),part=(v:number)=>v-Math.floor(v)

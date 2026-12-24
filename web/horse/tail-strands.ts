@@ -7,10 +7,12 @@ import * as T from 'three'
 import {hairMaterial} from '../hair'
 import {economy} from '../lite'
 import {clip,rand} from '../mesh'
+import {coat} from '../../content/coats'
+import type {Marks} from './marks'
 
-type Locks={count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number}
+type Locks={count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
 const steps=[0,1,2,3,4,5,7,9,11,13,15,17,19,21],most=2600
-export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart}:Locks){
+export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0}:Locks){
  const wide=2*(n+1),data=new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
  curves.name='Tail curves'
  const g=new T.InstancedBufferGeometry(),strip:number[]=[],faces:number[]=[],r=rand(9117)
@@ -22,7 +24,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart}:Loc
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  for(let i=0;i<most;i++){
   // Most lie on the outer locks, where they are seen.
-  const lock=Math.floor(r()<.22?heart*r():heart+(count-heart)*r()),wild=r()<.13?1:0,first=9*(n+1)*lock,last=first+9*n
+  const lock=Math.floor(r()<.22?heart*r():heart+(count-heart)*r()),wild=r()<.13-.09*combed?1:0,first=9*(n+1)*lock,last=first+9*n
   place.set([lock,2*r()-1,2*r()-1,r()],4*i)
   shape.set([level?.93+.07*r():wild?.72+.4*r():.80+.24*r()**.6,wild*(.5+r()),.65+.75*r()**2,r()],4*i)
   const light=.72+.75*r()**1.6
@@ -45,4 +47,20 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart}:Loc
   eye.value.set(at.x,at.y,at.z,(1/camera.projectionMatrix.elements[5]/900)*(share>0?1/Math.sqrt(Math.max(.25,share)):1))
  }
  return {data,done(){curves.needsUpdate=true}}
+}
+// The tail of this one horse. On top of the dock, where he has rubbed himself on wood, broken
+// hairs stand off a finger long, and the sun has made the ends as pale as it does with him.
+export function ownTail(parent:T.Object3D,{rubbed,bleach}:Marks,look:string){
+ const o=parent.getObjectByName('Tail') as T.Mesh|undefined,fine=parent.getObjectByName('Tail strands') as T.Mesh|undefined,r=rand(3301),sun=new T.Color(coat(look).hair.tip),c=new T.Color()
+ const fade=(a:T.BufferAttribute,i:number,by:number)=>{const l=(a.getX(i)*.3+a.getY(i)*.6+a.getZ(i)*.1)/Math.max(.004,sun.r*.3+sun.g*.6+sun.b*.1);c.setRGB(a.getX(i),a.getY(i),a.getZ(i)).lerp(sun.clone().multiplyScalar(clip(.35+l,.35,1.1)),by);a.setXYZ(i,c.r,c.g,c.b)}
+ if(o&&bleach){
+  const a=o.geometry.attributes.color as T.BufferAttribute,u=o.geometry.attributes.uv1 as T.BufferAttribute
+  for(let i=0;i<a.count;i++){const f=clip((u.getY(i)-.45)/.5);if(f)fade(a,i,.42*bleach*f*f*(.4+.6*((i*.618)%1)))}
+ }
+ if(!fine)return
+ const shape=fine.geometry.attributes.shape as T.BufferAttribute,tip=fine.geometry.attributes.tipDye as T.BufferAttribute
+ for(let i=0;i<shape.count;i++){
+  if(bleach)fade(tip,i,.55*bleach*r()**1.5)
+  if(r()<.30*rubbed)shape.setXYZW(i,.035+.075*r()*r(),1.2+2.2*r(),shape.getZ(i),shape.getW(i))
+ }
 }

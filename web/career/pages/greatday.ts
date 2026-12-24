@@ -12,6 +12,6 @@ export type Quiet={less(b:Block):boolean}
 const usual:Quiet={less:()=>false}
 export function greatDay(c:K.Career,m:Memory,page:DayPage,k:Class|undefined,h:number):Quiet{
  const y=c.state!,s=K.visiting(c);if(!s||!k||!h)return usual
- const p=day(m,{at:stamp(c.season,y.week),seed:y.seed,h,day:k.day,show:{place:s.place,level:s.level},cls:{cls:k.kind,tall:k.tall,stage:0},nation:y.team},tongue())?.pages.find(q=>q.page===page)
+ const p=day(m,{at:stamp(c.season,y.week),h,day:k.day,show:{place:s.place,level:s.level},cls:{cls:k.kind,tall:k.tall,stage:0}},tongue())?.pages.find(q=>q.page===page)
  return p?{less:b=>p.without.includes(b)}:usual
 }

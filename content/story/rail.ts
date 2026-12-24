@@ -3,7 +3,6 @@
 import type {Who} from '../../web/career/facts'
 import type {Lang,Line} from './text'
 import {rail as en} from './en/rail'
-import {rail as de} from './de/rail'
 
 export type Rail=Record<string,[Who,...Line[]][]>
-export const railOf=(l:Lang):Rail=>l==='de'?de:en
+export const railOf=(_:Lang):Rail=>en

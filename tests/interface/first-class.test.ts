@@ -16,7 +16,7 @@ import {approach} from '../../web/stride'
 import {checked,fresh} from '../../web/vault'
 import type {Course} from '../../content/courses'
 import {Beginner} from './beginner'
-import {prompt,wasm} from './school'
+import {wasm} from './school'
 const c=firstClass(),jumps=c.g.filter(g=>g.k)
 assert.ok(jumps.length===12&&jumps.every(g=>g.k===1&&g.h<=1.1),'Twelve efforts, no water, nothing over 1.10 m');assert.ok(isFirstClass(c)&&!isFirstClass(visit(coursesAt(9)[2],9,0,true)))
 // Which rounds take the line out of the ring.
@@ -29,11 +29,11 @@ assert.equal(starters(50).length,11)
 function rides(c:Course,line:boolean,n:number){
  const help=packAssists(presets.club),out:{done:boolean,score:number,time:number,place:number}[]=[]
  for(let k=0;k<n;k++){
-  const b=new Beginner(100+k),run=new Run(wasm,c,0,help,0,0,undefined,{version:24,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s
-  b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true
+  const b=new Beginner(100+k,1,true),run=new Run(wasm,c,0,help,0,0,undefined,{version:25,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s
+  b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:presets.club,target:s[5],air:s[19]>=0,country:false})
   while(!run.finished&&s[0]<120*240){
    const near=approach(c,s)
-   b.look(s[0]/120,{line:'',cue:prompt(c,s,near,''),ready:!!near?.ready&&near.last,near,target:s[25]<0?0:s[24],...(line?{path:run.path,j:run.j}:{})},c,s)
+   b.look(s[0]/120,{line:'',near,target:s[25]<0?0:s[24],...(line?{path:run.path,j:run.j}:{})},c,s)
    const cmd=b.input.read(0);cmd[6]=help;if(s[0]%120===60&&s[5]<3)cmd[5]=1;run.step(cmd)
   }
   const ride=run.finished?run.finish():undefined,q=ride?.result

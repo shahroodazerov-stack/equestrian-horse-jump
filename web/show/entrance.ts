@@ -5,6 +5,7 @@
 import {PerspectiveCamera} from 'three'
 import {app} from '../app/state'
 import {coreOf} from '../riding-core'
+import {depart,flightFrame,flying,landed} from '../interface/before-scene'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
 import {RideIn,lasts,porch} from './ride-in'
@@ -13,6 +14,8 @@ let way:RideIn|undefined,lens:At,carry=0
 // How long the opening of this ride lasts, in milliseconds. A slow machine keeps the
 // still picture that it had: a trot at one picture a second is none.
 export function welcome(){
+ // From the page before the ride the crane comes down behind him instead.
+ if(flying())return depart()
  const c=app.course,r=app.run.rec
  way=undefined;carry=0
  if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit)return 3600
@@ -21,6 +24,7 @@ export function welcome(){
 }
 // One picture of it. Nothing for a course on which nobody rides in.
 export function entrance(dt:number){
+ if(flying())return flightFrame(dt)
  if(!way)return
  const w=way;carry+=Math.min(dt,.1)*120+trial.skip
  for(;carry>=1;carry--)w.tick(e=>{
@@ -36,7 +40,7 @@ export function entrance(dt:number){
  app.view.lend(eye,{focus:away,aperture:.02*Number(app.cfg.depth),travel:undefined})
  return {s,run:w.run}
 }
-export function entered(){if(way){way=undefined;app.view.lend()}}
+export function entered(){if(landed())return;if(way){way=undefined;app.view.lend()}}
 // For the pictures of a test, on a machine without a graphics card.
 // `skip` ticks more go by from one picture to the next.
 export const trial={always:false,skip:0}

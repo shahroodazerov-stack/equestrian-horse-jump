@@ -8,6 +8,5 @@ import {valentin} from './valentin'
 import {bigday} from './bigday'
 import {rivals} from './rivals'
 import {owner} from './owner'
-import {later} from './later'
 import {threads} from './threads'
-export const en:Texts={...hanneke,...tomek,...philippa,...halvard,...luana,...valentin,...bigday,...rivals,...owner,...later,...threads}
+export const en:Texts={...hanneke,...tomek,...philippa,...halvard,...luana,...valentin,...bigday,...rivals,...owner,...threads}

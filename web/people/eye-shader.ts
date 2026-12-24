@@ -55,6 +55,8 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      float w=max(0.,dot(normalize(vNormal),L)*.80+.20),b=max(0.,dot(bowl_,L));
      sum.directDiffuse+=lit*tone_*.31831*mix(w*vec3(1.,.94,.90),vec3(b*1.5),iris_)*lid_;
      vec3 H=normalize(L+V);float nh=max(dot(clear_,H),0.),lh=max(dot(L,H),0.),a2=.0009,d=nh*nh*(a2-1.)+1.;
+     // The line of tears stands up from the lid and has a light of its own.
+     vec3 t2=normalize(clear_+.80*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));float th_=max(dot(t2,H),0.),e_=th_*th_*(.012-1.)+1.;sum.directSpecular+=min(lit*.31831*.012/(e_*e_)*.25*.05*tear_,vec3(5.));
      sum.directSpecular+=min(lit*.31831*a2/(d*d)*.25*(.024+.976*pow(1.-lh,5.))*step(0.,dot(clear_,L)),vec3(14.))*smoothstep(.0,.05,lid_-.3);
     }
     // What the mirror shows: the surroundings below the peak, the dark inside
@@ -98,17 +100,19 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     float pupil=.285+.012*(nn(vec3(dir_*4.,9.))-.5);iris=mix(vec3(.0025),iris,smoothstep(pupil-.02-px,pupil+.03+px,rho));
     // The white is warm, bluish where it is thin beside the iris, pink towards the corners.
     float out_=smoothstep(.50,1.05,abs(t_)),thin=exp(-pow((th-LIM-.03)/.10,2.));
-    vec3 white=mix(vec3(.50,.45,.40),vec3(.37,.375,.385),.6*thin);white=mix(white,vec3(.56,.36,.30),.62*out_);
+    vec3 white=mix(vec3(.415,.365,.315),vec3(.30,.305,.310),.6*thin);white=mix(white,vec3(.47,.265,.215),.72*out_);
     float vein=smoothstep(.030,.0,abs(nn(b_*vec3(9.,31.,13.)+2.5*nn(b_*9.))-.5))*smoothstep(.48,.95,th)*exp(-length(fwidth(b_))*30.);
-    white=mix(white,vec3(.46,.10,.07),.55*vein);white*=(.94+.10*nn(b_*17.))*mix(vec3(1.),vec3(.62,.53,.43),clamp((.50-flesh_.r)*3.,0.,1.));
+    white=mix(white,vec3(.42,.09,.06),.62*vein);white*=(.94+.10*nn(b_*17.))*mix(vec3(1.),vec3(.62,.53,.43),clamp((.50-flesh_.r)*3.,0.,1.));
     // The small pink mound in the inner corner.
     float mound=smoothstep(-.80,-.93,t_+.05*(nn(b_*40.)-.5));white=mix(white,vec3(.52,.20,.155),mound);
     iris_=smoothstep(1.06,.94,th/LIM+.05*(nn(b_*23.)-.5));tone_=mix(white,iris,iris_);
     bowl_=normalize(frame_*normalize(vec3(1.,-i_*.42)));
     // Shade of the upper lid and its lashes, and a little from the lower one.
-    lid_=mix(.12,1.,smoothstep(-.03,.32,du))*mix(.55,1.,smoothstep(-.02,.11,dd))*mix(1.,.62,smoothstep(.72,1.,abs(t_)));
+    lid_=mix(.05,1.,smoothstep(-.02,.46,du)*.8+.2*smoothstep(.0,.16,du))*mix(.36,1.,smoothstep(-.02,.15,dd));
+    // The lashes draw a comb of shade below the edge of the lid.
+    lid_*=1.-.34*smoothstep(.34,.06,du)*smoothstep(.35,.75,nn(vec3(az*34.+3.*el,2.,side_*5.)))*exp(-fwidth(az)*26.);lid_*=1.*mix(1.,.62,smoothstep(.72,1.,abs(t_)));
     wet_=smoothstep(.0,.045,du)*mix(.4,1.,smoothstep(.0,.02,dd));
-    tear_=smoothstep(.034,.016,dd)*smoothstep(-.012,.006,dd)*w_;
+    tear_=smoothstep(.052,.022,dd)*smoothstep(-.014,.006,dd)*w_*(.75+.5*nn(vec3(az*9.,1.,side_)));
     diffuseColor.rgb=tone_;`)
    .replace('#include <normal_fragment_maps>','normal=clear_;')
    .replace('#include <lights_fragment_begin>',lamps('lamp(directLight.direction,directLight.color,geometryViewDir,reflectedLight);')
@@ -123,7 +127,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*1.7*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
-     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.10)*tear_*.34;}`)
+     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95;}`)
    .replace('#include <aomap_fragment>','')
  }
  m.customProgramCacheKey=()=>'living-eye'

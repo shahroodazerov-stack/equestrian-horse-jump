@@ -21,7 +21,7 @@ let html='',pulled=false
 onRide({
  begin(run,course){
   const n=app.lessonAt
-  saddle.lesson=n>=0&&lessons[n]===course&&!run.judge?new Lesson(run,course,n,entryName(course,app.horse),look,ask=>lendHelp(run,helpOf(run,ask)),easeOf(app.cfg)):undefined
+  saddle.lesson=n>=0&&lessons[n]===course&&!run.judge?new Lesson(run,course,n,entryName(course,app.horse),look,ask=>lendHelp(run,helpOf(n,ask)),easeOf(app.cfg)):undefined
   html='';gaits()
   // The horse looks at the player until the reins are taken up.
   if(first.waiting&&!first.barn)app.cam=5
@@ -63,10 +63,12 @@ function back(seconds:number){
 function show(l:Lesson){
  const hud=document.getElementById('hud');if(!hud||l.number===honest)return
  let box=document.getElementById('goal')
- if(!box){box=document.createElement('div');box.id='goal';hud.append(box);html=''}
+ if(!box){box=document.createElement('div');box.id='goal';box.className='task';hud.append(box);html=''}
  const g=l.goal(),done=g.done>=g.of
- const live=g.number!==undefined?`<strong>${g.number||'0'}</strong>`:g.level!==undefined?`<i class="level${g.level>=g.enough!?' enough':''}" style="--at:${(g.level*100).toFixed(0)}%;--enough:${g.enough!*100}%"></i>`:''
- const next=`<span>${g.text}</span><i class="tally${done?' done':''}" role="img" aria-label="${tr`${g.done} of ${g.of}`}">${Array.from({length:g.of},(_,i)=>`<u${i<g.done?' class="on"':''}></u>`).join('')}</i>${live}`
+ // The value of now is a figure and no gauge: how much of what is needed, in steps of five.
+ const full=g.level!==undefined?Math.min(100,Math.round(g.level/g.enough!*20)*5):0
+ const live=g.number!==undefined?`<strong>${g.number||'0'}</strong>`:g.level!==undefined?`<strong${full>=100?' class="enough"':''}>${full}%</strong>`:''
+ const next=`<span>${g.text}</span>${live}<b class="${done?'done':''}" role="img" aria-label="${tr`${g.done} of ${g.of}`}">${g.done}/${g.of}</b>`
  if(next!==html)box.innerHTML=html=next
 }
 on('skip',()=>{const n=app.lessonAt+1;if(n<lessons.length)startLesson(n);else training()})

@@ -5,17 +5,10 @@
 #mark>div{position:absolute;left:-1px;top:0;display:flex;align-items:stretch;white-space:nowrap;line-height:1}
 #mark.left>div{left:auto;right:-1px;flex-direction:row-reverse}
 #mark b{background:#fff;color:#0b0c0d;font-size:1.5em;font-weight:760;font-stretch:80%;padding:.18em .4em .17em;min-width:1.55em;text-align:center;border-right:.2em solid var(--red)}
-#mark span{display:grid;align-items:center;font-size:1.04em;font-weight:660;background:var(--plate);padding:0 .5em}
-/* One square for every stride that is left. */
-#mark .pips{display:flex;align-items:center;gap:.24em;background:var(--plate);padding:0 .5em}
-#mark .pips i{width:.5em;height:.8em;background:#fff}
 #mark.ready b{background:#0b0c0d;color:#fff;outline:.12em solid #fff}
-#mark.tight :is(.pips,span){position:absolute;bottom:100%;left:0;height:1.6em}
-#mark.tight.left :is(.pips,span){left:auto;right:0}
 /* Out of sight: which way. */
 #mark[data-edge] .stem{display:none}
 #mark[data-edge]>div{transform:translate(-50%,0);left:0;right:auto;flex-direction:column}
-#mark[data-edge] span{height:1.6em;justify-content:center}
 #mark[data-edge]:after{content:'';position:absolute;top:.62em;border:solid transparent;border-width:.55em .7em}
 #mark[data-edge=left]:after{left:-2.9em;border-right-color:#fff}
 #mark[data-edge=right]:after{left:1.5em;border-left-color:#fff}

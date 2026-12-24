@@ -44,23 +44,23 @@ function walk(){
 // 2. Wide turns, and a fence at the end of each.
 const steering=()=>round('steer',tr`Straight and turn`,tr`Jump the middle of each fence.`,[
  gate([-30,-47],up),gate([-30,-16],up,1,.4,0,3),gate([-2,-4],down,2,.5,0,4),gate([28,8],up,3,.6,0,2),gate([28,32],up,4)],sides([-30,-2,28],14,-20,32),0,120)
-// 3. Turns that cost balance: 9 m from the middle.
+// 3. Turns that cost power: 9 m from the middle.
 function rhythm(){
  const route:P[]=[[26,-47]]
  line(route,[26,8]);arc(route,17,8,9,0,pi);line(route,[8,-20]);arc(route,-1,-20,9,0,-pi);line(route,[-10,14]);arc(route,-19,14,9,0,pi);line(route,[-28,-32])
- return round('rhythm',tr`The canter that fits`,tr`Keep the balance through the turn.`,[
+ return round('rhythm',tr`Leg in the beat`,tr`One leg, once a stride.`,[
   gate([26,-47],up),gate([26,-18],up,1,.5,0,5),gate([8,-9],down,2,.6,0,1),gate([-10,0],up,3,.65,0,4),gate([-28,-8],down,4,.7,0,6),gate([-28,-32],down,5)],route,0,120)
 }
-// 4. Long straight lines, so that there is time to count.
-const distance=()=>round('spot',tr`Finding the distance`,tr`Count the last strides and ask on the last one.`,[
+// 4. Long straight lines, so that there is time to take him together and to let go.
+const distance=()=>round('spot',tr`Take and give`,tr`Both hands closed, then open.`,[
  gate([-30,-47],up),gate([-30,-10],up,1,.6,0,2),gate([-2,-4],down,2,.65,0,1),gate([26,-6],up,3,.7,0,3),gate([26,26],up,4,.75,0,5),gate([26,42],up,5)],sides([-30,-2,26],24,-24,42),0,120)
 // 5. The same 24 m three times. As it comes they are six strides.
 export const between=24
-const strides=()=>round('strides',tr`Lengthen and collect`,tr`24 m in six strides, in seven, in five.`,[
+const strides=()=>round('strides',tr`Shorter and longer`,tr`24 m in six strides, in seven, in five.`,[
  gate([-30,-47],up),gate([-30,-20],up,1,.3,0,1),gate([-30,4],up,2,.3,0,1),gate([-2,14],down,3,.3,0,4),gate([-2,-10],down,4,.3,0,4),
  gate([26,-10],up,5,.3,0,3),gate([26,14],up,6,.3,0,3),gate([26,34],up,7)],sides([-30,-2,26],26,-26,34),0,120)
-// 6. Two fences belong together: 21.8 m are five strides, 18.2 m are four.
-const related=()=>round('related',tr`Two fences, counted`,tr`Five strides from one to two, four from three to four.`,[
+// 6. Six fences to go with him, two and two: 21.8 m are five strides, 18.2 m are four.
+const related=()=>round('related',tr`Go with the jump`,tr`Fold at the take-off, sit up after it.`,[
  gate([-28,-47],up),gate([-28,-18],up,1,.75,0,2),gate([-28,3.8],up,2,.8,0,3),gate([0,12],down,3,.8,0,4),gate([0,-6.2],down,4,.85,0,5),
  gate([28,2],up,5,.8,.6,3),gate([28,26],up,6)],sides([-28,0,28],24,-24,26),0,120)
 // 7. Two strides inside the first double, one inside the second. 11 m and 7.6 m,

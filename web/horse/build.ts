@@ -15,6 +15,8 @@ import {clip} from '../mesh'
 import {fit} from '../fit'
 import {seeded,type HorseRecord} from '../../content/horse'
 import type {Horse} from '../../content/wardrobe'
+import {known,marksOf,owned} from './marks'
+import {careFrom,keptAs} from './care'
 
 export type Build={
  neck:number      // thicker, deeper at the throat; below 0 slender
@@ -58,6 +60,7 @@ export const builds:readonly Readonly<Build>[]=[
  from('pony',.62,{neck:.9,crest:.6,reach:-.15,belly:.9,head:.35,coarse:1,brow:.5,face:1,bone:1,croup:-.6,feather:.35}), // Mistral: heavy, a roman nose, big bone
  from('thoroughbred',.55,{withers:.8,topline:-.6,neck:-.35,crest:-.35,reach:.35,croup:.5,head:-.1,face:-.35})  // Vesper: dry and tight, high behind
 ]
+builds.forEach((b,i)=>owned(b,known[i]))
 const within=(x:number,a=-1,b=1)=>Math.min(b,Math.max(a,x))
 // The body of a horse with a record: its shape sets the frame, what it has inherited
 // pulls it a little to one side, and food, work and years do the rest.
@@ -72,7 +75,8 @@ export function buildOf(h:Pick<HorseRecord,'shape'|'genes'|'id'|'age'|'health'|'
  b.topline+=.8*fitness+dice(.2);b.quarters+=.35*fitness+dice(.25);b.bone+=dice(.4);b.head+=dice(.35);b.brow+=dice(.4);b.face+=dice(.7);b.croup+=dice(.5);b.withers+=dice(.3)
  b.age=clip((h.age-13)/11);b.topline-=.6*b.age
  for(const k in b)b[k as keyof Build]=within(b[k as keyof Build],-1.1,1.15)
- b.feather=clip(b.feather);return b
+ // Its scars and whorls come with its number, so whoever wears this body wears them too.
+ b.feather=clip(b.feather);return keptAs(owned(b,marksOf(h.id,(h as {name?:string}).name)),careFrom(h))
 }
 export const plainBody=(b:Readonly<Build>):boolean=>b===standard||(Object.values(b) as number[]).every(v=>v===0)
 

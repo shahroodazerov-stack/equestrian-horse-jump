@@ -12,7 +12,7 @@ export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
 export const words:Record<Word,string>={deep:'Deep',right:'Right',long:'Long',rail:'Rail',stop:'Stop',out:'Run-out',water:'Water',hit:'Hit',lucky:'Rattled'}
 // Every cause of content/ride-events.ts, some of them split by how it came
 // about. First what it was, then what to do instead.
-export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'
+export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'
 export const whys:Record<Why,[string,string]>={
  none:['',''],
  distance:['Wrong distance','Shorten or lengthen six strides out.'],
@@ -21,7 +21,7 @@ export const whys:Record<Why,[string,string]>={
  impulsion:['No power','Leg and hand before the turn.'],
  balance:['On the forehand','Half-halt three strides out.'],
  turn:['Unbalanced in the turn','Sit up before you turn.'],
- landing:['Still flat from the last fence','Sit up in the first stride.'],
+ landing:['Flat after the last fence','Sit up in the first stride.'],
  line:['Off the middle','Look at the fence while you turn.'],
  angle:['At an angle','Go deeper into the turn.'],
  fast:['Too fast','Sit up and wait.'],
@@ -37,7 +37,11 @@ export const whys:Record<Why,[string,string]>={
  height:['High for this horse','Ride it the same again.'],
  sight:['Looking at it','More leg when the ears go forward.'],
  trust:['Did not trust it','Jump an easy one first.'],
- rider:['You were out of the saddle','Sit for three strides, then ride.'],
+ leg:['No leg in the last stride','Leg until the front feet leave the ground.'],
+ behind:['Left behind in the air','Fold as the shoulders come up.'],
+ ahead:['On the neck too soon','Wait until the horse leaves the ground.'],
+ mouth:['Hand held in the air','Give both reins over the fence.'],
+ rider:['Out of the saddle','Sit for three strides, then ride.'],
  heat:['Too hot','Soften the hand before the turn.'],
  touch:['Only a touch','Change nothing.']
 }
@@ -60,6 +64,8 @@ export type Judged={
  touched?:number    // metres below the clean line
  behind?:boolean    // the back rail
  saved?:boolean
+ fold?:number       // from version 25 on: left behind (below 0), ahead of him, or with him
+ mouth?:number      // how hard the hand caught him in the air
  lift?:RideEvent,fault?:RideEvent
 }
 const faulty:number[]=[Happens.Rail,Happens.Refusal,Happens.Water,Happens.Solid]
@@ -120,14 +126,19 @@ export function shares(ride:Pick<Ride,'steps'|'events'|'fatigue'>,c:Course,lift:
 }
 // Revision 22 names its cause. Here it only gets the words that fit how it
 // came about.
-function named(j:Partial<Jump>,g:Course['g'][number],ride:Pick<Ride,'steps'|'events'>,tick:number):Why{
+function named(j:Partial<Jump>,g:Course['g'][number],ride:Pick<Ride,'steps'|'events'|'version'>,tick:number):Why{
  const c=j.cause??'none'
  if(c==='distance')return j.call==='long'?'long':j.call==='deep'?'deep':c
  if(c==='slow'&&g.l)return 'spread'
+ // From 25 on nobody asks for the jump, but a leg in the last stride still brings his
+ // hind feet under him.
+ if(c==='aid'&&ride.version>=25)return 'leg'
  if(c==='aid')return j.aid==null?'unasked':j.aid>.45?'stride':j.aid>0?'early':'late'
  if(c==='balance'){const {bend,landed}=before(ride,tick);return bend>.12?'turn':landed<2.5?'landing':c}
  return c
 }
+// How far his body may be from the horse's before it is worth a word.
+export const allows={fold:.35,mouth:.35}
 export const near=.12 // Within a hand nobody would call it anything but right.
 const enough=.2      // Below this risk all four feet have room left over.
 // One take-off, or a stop in front of the fence, with everything after it.
@@ -139,6 +150,7 @@ export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Cou
   const cause=causeOf(at)
   out.why=cause!=='none'?named({cause,aid:null},g,ride,at.tick):({pace:'slow',line:'line',angle:'angle',request:'unasked'} as const)[at.decision as 'pace']??'none'
   // Somebody did ask, only too late to go.
+  if(out.why==='unasked'&&ride.version>=25)out.why='leg'
   if(out.why==='unasked'&&ride.steps.some(q=>q.input[5]&8&&q.tick>at.tick-90&&q.tick<=at.tick+12))out.why='late'
   if(at.approach){out.pace=at.approach[0];out.balance=at.approach[1];out.side=at.approach[3]}
   return out
@@ -151,10 +163,14 @@ export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Cou
  if(told){
   out.call=told.call??'right';out.off=told.off;out.pace=told.forward??out.pace;out.balance=told.balance??out.balance
   out.impulsion=told.impulsion;out.saved=told.saved
+  if(told.fold!==undefined)out.fold=told.fold;if(told.mouth!==undefined)out.mouth=told.mouth
   // At the take-off nobody knows yet how much room there will be. The horse says 9.
   if((told.fore??9)<9)out.fore=told.fore;if((told.hind??9)<9)out.hind=told.hind
   if(told.aid&&told.aid>0)out.early=told.aid
   out.why=named(told,g,ride,at.tick)
+  // What the body of the rider did in the air is told where nothing else was to blame.
+  const body:Why|undefined=(told.mouth??0)>allows.mouth?'mouth':(told.fold??0)<-allows.fold?'behind':(told.fold??0)>allows.fold?'ahead':undefined
+  if(body&&['none','rider','height','leg'].includes(out.why))out.why=body
  }else if(at.approach&&ride.version>=5){
   const {list,off,early}=shares(ride,c,at),danger=at.approach[4]
   out.off=Math.abs(off)<.005?0:off;out.call=off<=-near?'deep':off>=near?'long':'right'

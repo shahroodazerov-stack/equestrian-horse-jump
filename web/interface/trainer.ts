@@ -9,8 +9,8 @@ import {counted,tr} from '../../content/text'
 import {instead,near,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
 // Causes that ask for the same thing next time.
-export type Matter='early'|'late'|'unasked'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'angle'|'deep'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
-const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',angle:'angle',deep:'deep',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
+export type Matter='early'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'|'turn'|'landing'|'balance'|'fast'|'slow'|'line'|'angle'|'deep'|'long'|'tired'|'height'|'impulsion'|'ground'|'sight'|'trust'|'rider'|'heat'
+const matters:Partial<Record<Why,Matter>>={early:'early',stride:'early',aid:'early',late:'late',unasked:'unasked',leg:'leg',behind:'behind',ahead:'ahead',mouth:'mouth',turn:'turn',landing:'landing',balance:'balance',fast:'fast',slow:'slow',spread:'slow',line:'line',angle:'angle',deep:'deep',long:'long',distance:'deep',tired:'tired',height:'height',impulsion:'impulsion',ground:'ground',sight:'sight',trust:'trust',rider:'rider',heat:'heat'}
 export type Facts={
  what:string,fence:string,fences:string,horse:string,why:string
  before?:string,after?:string,pace?:string,asked?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,touched?:string,height?:string,spread?:string,far?:string,half?:string
@@ -32,6 +32,19 @@ add('one','late','',f=>tr`${f.what} at ${f.fence}. You asked too late. One beat 
 add('many','late','',f=>tr`Late at ${f.fences}. Ask one beat sooner.`)
 add('one','unasked','',f=>tr`${f.what} at ${f.fence}. No leg. Ask on the last stride.`)
 add('many','unasked','',f=>tr`No leg at ${f.fences}. Ask on the last stride.`)
+// From version 25 on: the leg to the end, and the body over the fence.
+add('one','leg','',f=>tr`${f.what} at ${f.fence}. No leg in the last stride. Keep it on until the front feet leave the ground.`)
+add('near','leg','',f=>tr`No leg in the last stride to ${f.fence}. Keep it on.`)
+add('many','leg','',f=>tr`No leg in the last stride at ${f.fences}. Keep it on.`)
+add('one','behind','',f=>tr`${f.what} at ${f.fence}. You were left behind in the air. Fold as the shoulders come up.`)
+add('near','behind','',f=>tr`Left behind at ${f.fence}. Fold as the shoulders come up.`)
+add('many','behind','',f=>tr`Left behind at ${f.fences}. Fold as the shoulders come up.`)
+add('one','ahead','',f=>tr`${f.what} at ${f.fence}. You were on the neck before the take-off. Wait for ${f.horse}.`)
+add('near','ahead','',f=>tr`On the neck too soon at ${f.fence}. Wait for ${f.horse}.`)
+add('many','ahead','',f=>tr`On the neck too soon at ${f.fences}. Sit one beat longer.`)
+add('one','mouth','',f=>tr`${f.what} at ${f.fence}. Your hand held in the air. Give both reins.`)
+add('near','mouth','',f=>tr`Your hand held over ${f.fence}. Give both reins.`)
+add('many','mouth','',f=>tr`Your hand held in the air at ${f.fences}. Give both reins.`)
 // The canter: the turn, the landing before, balance, pace.
 add('one','turn','straight',f=>tr`${f.what} at ${f.fence}. Only ${f.straight} m straight after the turn. Ride deeper into the corner.`)
 add('one','turn','',f=>tr`${f.what} at ${f.fence}. You lost the balance in the turn. Sit up before you turn.`)

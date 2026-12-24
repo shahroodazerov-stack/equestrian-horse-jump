@@ -16,7 +16,10 @@ import {input} from './input'
 import {app} from './state'
 export const time=(secs:number)=>{let ticks=Math.round(secs*100);return Math.floor(ticks/6000)+':'+String(Math.floor(ticks%6000/100)).padStart(2,'0')+'.'+String(ticks%100).padStart(2,'0')}
 export const primary=(action:string,text:string)=>btn(action,text,'primary','right')
-export const hint=(k:string)=>aid(input,k)
+export const hint=(k:string,rider?:boolean)=>aid(input,k,rider)
+// On a controller the leg asks for canter and a button of its own steps him back.
+export const canterHint=()=>hint(input.device==='pad'&&input.saddle()?'jump':'up')
+export const backHint=()=>hint(input.device==='pad'&&input.saddle()?'back':'down')
 // Aids are written into the texts by name or by their first keys. Show the
 // ones that are in force on the player's own device.
 const letters:Record<string,string>={V:'latR',Z:'latL',E:'long',X:'lead',Space:'jump',Shift:'collect'}

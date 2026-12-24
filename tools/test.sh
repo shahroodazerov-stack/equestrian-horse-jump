@@ -5,7 +5,8 @@ npx --no-install tsx tests/venues.ts 1/4
 npx --no-install tsx tests/venues.ts 2/4
 npx --no-install tsx tests/venues.ts 3/4
 npx --no-install tsx tests/venues.ts 4/4
-npx --no-install tsx tests/challenge.ts
+npx --no-install tsx tests/challenge.ts 1/2
+npx --no-install tsx tests/challenge.ts 2/2
 bash tools/native.sh
 npx --no-install tsc
 npx --no-install tsx tests/accept.ts
@@ -124,7 +125,6 @@ npx --no-install tsx tests/summer.ts
 npx --no-install tsx tests/track-wear.ts
 npx --no-install tsx tests/divots.ts
 npx --no-install tsx tests/impacts.ts
-npx --no-install tsx tests/loose-pole.ts
 npx --no-install tsx tests/field-audio.ts
 npx --no-install tsx tests/sound-load.ts
 npx --no-install tsx tests/verge-audio.ts

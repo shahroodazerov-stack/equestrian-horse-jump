@@ -1,4 +1,4 @@
-import {counted,tr} from '../../../content/text'
+import {say,tr} from '../../../content/text'
 import {stops} from '../../../content/circuit'
 import {dressage,ring,schooling} from '../../../content/courses'
 import {linked} from '../../../content/field'
@@ -7,25 +7,24 @@ import {coreOf,loadCore} from '../../riding-core'
 import {Run} from '../../run'
 import {cameras} from '../../scene'
 import {hash} from '../../sim'
-import {announce,btn,choice,el,panel,ui} from '../../ui'
+import {announce,btn,el,tabs,ui} from '../../ui'
+import {listPage} from '../../interface/leaf'
 import {Ride} from '../../vault'
 import {on} from '../actions'
 import {page} from '../flow'
 import {timeOf} from '../../interface/names'
-import {entryName,reveal,titleOf,toast} from '../format'
+import {titleOf,toast} from '../format'
 import {actionStop,replay,seek} from '../ride/replay'
 import {onScreen} from '../screens'
 import {app,endings} from '../state'
-// The fold is still open after one of its clips.
-let slowed=false
 export function archive(){
  page('archive')
- const film:[string,string,string][]=[['demo0',tr`A clear round`,tr`Eight fences`],['demo1',tr`A rail down`,tr`Quarter speed`],['compare',tr`Three approaches`,tr`Balanced, deep and late`],['recovery',tr`A refusal and a second try`,tr`Cross-country`],['riderclose',tr`The rider over a vertical`,tr`Close-up`],['salutestudy',tr`Halt and salute`,tr`Dressage`]]
- const slow:[string,string,string][]=[['extension',tr`Into gallop`,tr`Cross-country`],['stance',tr`The last stride`,tr`To the takeoff`],['push',tr`Pushing off`,tr`Oxer`],['rise',tr`Fold and release`,tr`First vertical`],['orion',tr`The wide line`,tr`Cross-country`]]
- const ride=(r:Ride,i:number)=>choice('watch'+i,(r.c.circuit?stops[r.c.circuit.site].city+' · ':'')+titleOf(r.c),entryName(r.c,r.horse)+' · '+timeOf(r.c,r.result.time),false,r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':r.result.score?counted(+r.result.score.toFixed(1),'fault'):tr`Clear`:endings[r.result.status])
- panel(tr`Replays`,'',`<div class="grid"><div><span class="tag">${tr`Your rides`}</span>${app.disk.rides.length?app.disk.rides.map(ride).join(''):`<p>${tr`No rounds yet.`}</p>`}</div><div><span class="tag">${tr`Study`}</span>${film.map(([id,name,note])=>choice(id,name,note)).join('')}<details${slowed?' open':''}><summary>${tr`Slow motion`}</summary>${slow.map(([id,name,note])=>choice(id,name,note)).join('')}</details></div></div>`,'',true)
- ui.querySelector('details')!.ontoggle=e=>{if(slowed!==(slowed=(e.target as HTMLDetailsElement).open))reveal(e)}
+ const film:[string,string][]=[['demo0',tr`A clear round`],['demo1',tr`A rail down`],['compare',tr`Three approaches`],['recovery',tr`A refusal and a second try`],['riderclose',tr`The rider over a vertical`],['salutestudy',tr`Halt and salute`],['extension',tr`Into gallop`],['stance',tr`Into the jump`],['push',tr`Pushing off`],['rise',tr`Fold and release`],['orion',tr`The wide line`]]
+ const ride=(r:Ride,i:number)=>({act:'watch'+i,name:r.c.circuit?stops[r.c.circuit.site].city:titleOf(r.c),note:[r.c.circuit?titleOf(r.c):'',r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':`${+r.result.score.toFixed(2)} / ${timeOf(r.c,r.result.time)}`:say(endings[r.result.status])].filter(Boolean).join(', ')})
+ const mine=app.disk.rides.map(ride);if(!mine.length)part=1
+ listPage({title:tr`Replays`,tabs:mine.length?tabs([tr`Your rides`,tr`Studies`],part,'archived',true):'',groups:[['',part?film.map(([act,name])=>({act,name})):mine]]})
 }
+let part=0 // your own rides, or the studies
 export async function watchArchive(r:Ride){
  try{await loadCore(r.version)}catch{toast(tr`This old replay could not be loaded.`);return}
  if(app.screen==='archive')replay(r)
@@ -65,6 +64,7 @@ export function selectAttempt(i:number,tick:number){
 }
 // What the buttons do.
 on('archive',()=>archive())
+on('archived*',id=>{part=id;archive()})
 on('compare',()=>{
  fetch('./rounds.json').then(q=>q.json()).then(async(d:Ride[])=>{
   if(app.screen!=='archive')return

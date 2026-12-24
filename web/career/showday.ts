@@ -5,7 +5,7 @@
 //
 //   scales(c,horses)     before K.arrive: the three choices, with their classes
 //   timetable(c)         the days and what each class gives to the next
-//   warmUp(c,h)          the ring and the goals, before K.enter of the first class
+//   warmUp(c,h)          the ring and the goals, before the first round of the day
 //   count(goals,…)       after every fence of the warm-up
 //   warmed(c,h,w,…)      when it is over
 //   mountFor(c,h)        the horse as it goes into the class
@@ -23,6 +23,7 @@ import {courseOf,type Class} from '../contest'
 import type {Memory,Round} from './facts'
 import * as W from './weekend'
 import {older,strain,versionFor} from './riding'
+import {drilled} from './training'
 
 type Lang=T.Lang
 const here=(c:K.Career)=>{const v=c.state!.visit,s=K.visiting(c);return v&&s?{v,s,list:K.classes(s)}:undefined}
@@ -33,7 +34,7 @@ export function scales(c:K.Career,s:Show,horses:number[],l:Lang=T.tongue()):Scal
  const y=c.state!,go=y.horses.filter(h=>horses.includes(h.id)),list=K.classes(s),can=list.map(k=>!K.classOpen(c,s,k)&&go.some(h=>K.fits(h,k))),out:Scale[]=[]
  for(const much of T.muches){
   const on=list.filter((_,i)=>can[i]&&W.chosen(list,i,much,q=>can[q]));if(!on.length||out.at(-1)?.classes===on.length)continue
-  out.push({much,name:T.muchName[much][l],about:T.muchAbout[much][l],classes:on.length,fees:on.reduce((n,k)=>n+K.feeOf(c,s,k),0),days:new Set(on.map(k=>k.day)).size})
+  out.push({much,name:T.muchName[much][l],about:much==='grand'&&on.some(k=>k.seats)?T.grandLine[l]:T.muchAbout[much][l],classes:on.length,fees:on.reduce((n,k)=>n+K.feeOf(c,s,k),0),days:new Set(on.map(k=>k.day)).size})
  }
  return out
 }
@@ -49,7 +50,7 @@ export type Warm={course:Course,goals:T.Goal[],say:{goal:string,why:string}[],da
 // Before the first class of a day, once for each horse. Nothing if it is done
 // already, or if the class is one that has no ring beside it.
 export function warmUp(c:K.Career,h:number,m?:Memory,l:Lang=T.tongue()):Warm|undefined{
- const o=here(c);if(!o||o.v.live)return
+ const o=here(c);if(!o||o.v.live?.me.length)return
  const {v,s,list}=o,y=c.state!,k=list[v.next],horse=y.horses.find(q=>q.id===h);if(!k||!horse||!K.fits(horse,k)||v.warm?.some(q=>q.day===k.day&&q.h===h)||v.done.some((d,i)=>d?.horse===h&&list[i].day===k.day))return
  const at=places[s.place],ring=W.ringOf(s,v.season,k);if(!ring||at.site===undefined)return
  const rounds=(m?.facts??[]).filter((f):f is Round=>f.k==='round'&&f.h===h),goals=W.goalsOf({ring,course:courseOf(s,v.season,k,0),tall:k.tall,mount:K.bodyOf(y,horse),rounds,city:p=>places[p]?.city??'',seed:Math.floor(dice(y.seed,'warm',v.season,s.id,k.day,h)()*1e9)})
@@ -70,7 +71,7 @@ export function warmed(c:K.Career,h:number,w:Pick<Warm,'goals'|'day'|'course'>,e
 export function mountFor(c:K.Career,h:number):Mount{
  const y=c.state!,m=K.bodyOf(y,y.horses.find(q=>q.id===h)!),o=here(c);if(!o)return m
  const day=o.list[o.v.live?.i??o.v.next]?.day,met=o.v.warm?.find(q=>q.day===day&&q.h===h)?.n,been=o.v.done.some(d=>d?.horse===h)
- return W.today(m,{met,been})
+ return drilled(W.today(m,{met,been}),y.horses.find(q=>q.id===h)!.drill)
 }
 // What a ride gets from the career, in the terms of web/run.ts: the riding of its
 // class, the horse as it is today and how tired it is. Between two classes, for the

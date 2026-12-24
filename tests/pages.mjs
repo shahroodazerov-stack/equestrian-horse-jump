@@ -13,14 +13,15 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  p.setDefaultTimeout(30000)
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
  for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
- // The clock can run faster than life, for long rounds. A pad and its motors
- // are stood in for as well.
+ // The clock can run faster than life, for long rounds. Then every picture is a sixtieth
+ // of a second of it, however long the machine needs for one: a busy machine rides slower,
+ // but it rides the same round. A pad and its motors are stood in for as well.
  await p.addInitScript(()=>{
   window.warp=1
   const now=performance.now.bind(performance),raf=requestAnimationFrame.bind(window)
-  let last=now(),t=last
-  const at=()=>{const n=now();t+=(n-last)*window.warp;last=n;return t}
-  performance.now=at;window.requestAnimationFrame=f=>raf(()=>f(at()))
+  let last=now(),t=last,picture=0
+  const at=()=>{const n=now();if(window.warp===1)t+=n-last;last=n;return t}
+  performance.now=at;window.requestAnimationFrame=f=>raf(q=>{if(q!==picture){picture=q;if(window.warp>1)t+=window.warp*1000/60}f(at())})
   window.buzz=[]
   window.pad={id:'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e)',index:0,connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),vibrationActuator:{playEffect:async(_,o)=>{window.buzz.push(o)}}}
   navigator.getGamepads=()=>window.pad.connected?[window.pad]:[]
@@ -38,11 +39,24 @@ async function hub(p){
  if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
-// then the way leads on from the first page.
+// then the way leads on through "Everything else". The dice of it are always the
+// same: in one career out of a few somebody asks something in the very first week, and
+// then the plate stands on the answers.
 async function found(p){
  if(!await p.evaluate(()=>window.founded)){
-  await p.evaluate(()=>{window.founded=true;const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
-  if(await p.locator('[data-act=c-found]').count())await act(p,'c-found')
+  await p.evaluate(()=>{window.founded=true;const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);const r=Math.random;Math.random=()=>.4;b.click();Math.random=r})
+  // A new career stands at the start of its first class. The horse is away until the show
+  // is over: its sheet in the yard can only be read then, and the plate is on "Last week".
+  if(await p.locator('[data-act=c-found]').count()){
+   await act(p,'c-found')
+   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+   await hub(p);await act(p,'stable');await act(p,'yard-week');assert.equal(await at(p),'week-turn','The sheet of a horse that is away');await plate(p,'The week of a horse that is away')
+   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+   await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
+   await act(p,'before-list');await act(p,'c-scratch');await act(p,'c-scratch')
+   for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act(p,'c-skip')
+   await act(p,'c-leave')
+  }
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
  }
  await hub(p)
@@ -53,6 +67,7 @@ const stored=p=>p.evaluate(()=>new Promise((done,failed)=>{const q=indexedDB.ope
 // The brass plate is the cursor: one on every page, never two, never none, on
 // the control that has the focus and inside the window.
 async function plate(p,name){
+ await still(p)
  const bad=await p.evaluate(()=>{
   const all=[...document.querySelectorAll('.here,.rim')],e=document.activeElement,r=all[0]?.getBoundingClientRect()
   return all.length!==1?all.length+' plates':!all[0].contains(e)?'the plate is not where the focus is: '+e.outerHTML.slice(0,80):r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth?'the plate lies outside the window: '+all[0].textContent.slice(0,30):''
@@ -60,6 +75,7 @@ async function plate(p,name){
  assert.equal(bad,'',name)
 }
 const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.activeElement?.dataset?.pref||document.activeElement?.dataset?.step||'')
+// What is written there, not how the letters are set.
 const heading=async p=>(await p.locator('h1,h2').first().textContent()).trim()
 const tap=async(p,i)=>{
  // The game reads a pad once a frame. Hold and release for two frames at
@@ -78,10 +94,13 @@ async function sound(p,name){
  const bad=await p.evaluate(()=>{
   const list=[],body=document.querySelector('.body')
   if(document.documentElement.scrollWidth>innerWidth+1)list.push('page wider than the window')
-  if(body&&body.scrollWidth>body.clientWidth+1)list.push('body scrolls sideways')
+  if(body&&body.scrollWidth>body.clientWidth+1){
+   const edge=body.getBoundingClientRect().right+1,over=[...body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>edge).slice(0,3)
+   list.push('body scrolls sideways: '+(over.map(e=>e.tagName.toLowerCase()+'.'+(e.getAttribute('class')||'')+' '+e.textContent.trim().slice(0,40)).join(', ')||body.scrollWidth-body.clientWidth))
+  }
   for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
    const r=e.getBoundingClientRect()
-   if(!r.width||e.closest('.scroll,.cities,.zones,.boxes,.tabs[data-main],.sr'))continue
+   if(!r.width||e.closest('.scroll,.towns,.fencerow,.zones,.boxes,.tabs[data-main],.sr'))continue
    if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
    if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
   }
@@ -123,8 +142,8 @@ async function reach(p,name){
 // Pages and the way to each from the main menu.
 const routes={
  'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
- 'The gate':['else','circuit','enterGP'],'Grand Prix briefing':['else','circuit','enterGP','details'],'Course guide':['else','circuit','enterGP','details','guide'],'Plan the turns':['else','circuit','enterGP','details','guide','design'],
- Assists:['else','circuit','enterGP','details','aids'],'Dressage briefing':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Cross-country briefing':['else','train','school5'],'Championship briefing':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','draw'],
+ 'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
+ Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
@@ -154,7 +173,8 @@ try{
  const only=process.env.ONLY||'' // One part: a width, keys, pad, first, lesson, many or text.
  for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
-  for(const [name,path] of Object.entries(routes)){
+  // PAGES='Before|Assists' takes only pages with these words in the name.
+  for(const [name,path] of Object.entries(routes).filter(([n])=>new RegExp(process.env.PAGES||'').test(n))){
    await visit(p,path);await sound(p,`${name} at ${w} × ${h}`);await plate(p,`${name} at ${w} × ${h}`)
    if(w===1280)await reach(p,name)
   }
@@ -183,7 +203,7 @@ try{
   // Keyboard alone, from the menu to a changed setting and back to the line
   // the player came from.
   const p=await open()
-  assert.deepEqual(await p.locator('.home nav button').allInnerTexts(),['RIDE','SETTINGS'],'The first start has one thing to do')
+  assert.deepEqual((await p.locator('.home nav button').allTextContents()).map(t=>t.trim()),['Ride','Settings'],'The first start has one thing to do, and the settings')
   assert.equal(await at(p),'lesson','The plate waits on it without a key');await plate(p,'First start')
   for(let i=0;await at(p)!=='settings'&&i<12;i++){await p.keyboard.press('ArrowDown');await plate(p,'First page')}
   await p.keyboard.press('Enter');assert.equal(await heading(p),'Settings')
@@ -202,7 +222,7 @@ try{
   // Through the second page and back out the same way. A page opens on its
   // main control, and the way back leads to where one was.
   await hub(p);await p.locator('.home [data-act=circuit]').focus()
-  await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.classes [aria-pressed=true]').innerText(),/Grand Prix/,'Grand Prix opens a Grand Prix')
+  await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.events [aria-pressed=true]').innerText(),/Grand Prix/i,'Grand Prix opens a Grand Prix')
   await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
   await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
   // The mouse takes the same plate along, but only when it moves.
@@ -257,14 +277,14 @@ try{
   assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
-  // In the first lesson every pull is one gait: walk, trot, canter.
-  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.buttons[7]={pressed:true,value:.6}});await p.waitForTimeout(400);await p.evaluate(()=>{pad.buttons[7]={pressed:false,value:0}});await p.waitForTimeout(200)}
+  // In the first lesson every push of the stick is one gait: walk, trot, canter.
+  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0});await p.waitForTimeout(200)}
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   // A at the moment the mark shows, at every fence of the lesson.
   await p.evaluate(()=>{const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');pad.buttons[0]={pressed:on,value:+on};requestAnimationFrame(look)};look()})
   // The lesson lasts a minute. The clock may run faster from here.
   await p.evaluate(()=>{window.warp=4})
-  await p.locator('.stats .stat').first().waitFor();await p.evaluate(()=>{window.warp=1});assert.equal(await heading(p),'Clear')
+  await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^Clear$/i)
   assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
   await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
   console.log('Controller: menu, settings and a clear first round')
@@ -309,18 +329,19 @@ try{
    // It comes with the next picture, and a busy machine takes its time for one.
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
    await p.evaluate(()=>{window.warp=5})
-   await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
-   assert.equal(await heading(p),'Clear','Lesson '+(n+1))
+   await p.locator('.after').waitFor({timeout:240000});await p.evaluate(()=>{window.warp=1})
+   assert.match(await heading(p),/^Clear$/i,'Lesson '+(n+1));assert.match(await p.locator('.five .mine').innerText(),new RegExp('^'+(n+1)+'\\b'),'Its line in the row of the lessons')
    await sound(p,'Lesson result '+(n+1))
    // She says something about a fence, or nothing. One press for the rest of
    // it, and every fence on it.
-   if(await p.locator('.report blockquote').count())assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|strides|doubles|course/)
+   if(await p.locator('.after .why').count())assert.match(await p.locator('.after .why').innerText(),/\d|jumps|fences|strides|doubles|course/)
    if(n===7){
-    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),9)
+    await act(p,'whole');assert.equal(await p.locator('.fencerow .fence').count(),7);assert.equal(await p.locator('.ridden .gate').count(),9)
     await sound(p,'The whole report');await reach(p,'The whole report')
-    await act(p,'part1');assert.ok(await p.locator('.timerow').count()>5);await sound(p,'Where the time went')
-    await act(p,'part0');await p.locator('.fencerow').first().click();await p.waitForSelector('#seek')
-    await p.keyboard.press('Escape');assert.equal(await p.locator('.report.whole .fencerow').count(),7,'Back from the replay the report lies open as before')
+    // The fence under the cursor is the one that is told about, with the time on the way there.
+    await p.locator('.fencerow .fence').nth(2).focus();assert.match(await p.locator('.report dl').innerText(),/From \S+\s+\d+\.\d\d s/)
+    await p.locator('.fencerow .fence').first().click();await p.waitForSelector('#seek')
+    await p.keyboard.press('Escape');assert.equal(await p.locator('.report .fencerow .fence').count(),7,'Back from the replay the report lies open as before')
     await act(p,'whole')
    }
    // The plate has the cursor: from the finish to the next start it is one key.
@@ -328,17 +349,18 @@ try{
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
-  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
+  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
-  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Classic 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
-  assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
+  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
+  // What was offered is what is kept.
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),9,'All that one can do, as a list')
-  assert.match(await p.locator('[data-act=first-class]').innerText(),/London, 1\.10 m/)
+  assert.equal(await p.locator('.home nav button').count(),10,'All that one can do, as a list, and the settings')
+  assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
   console.log('Lesson: eight clear rounds on the marks')
   // Restarting is immediate and costs one key.
-  await visit(p,['else','comp','quick0']);await act(p,'start')
+  await visit(p,['else','comp','quick0']);await act(p,'before-ride')
   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
   await p.keyboard.press('KeyW');await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
   const took=await p.evaluate(()=>new Promise(done=>{const t=performance.now();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));const look=()=>Number(document.querySelector('#hud')?.dataset.pace)===0?done(performance.now()-t):requestAnimationFrame(look);look()}))
@@ -347,8 +369,8 @@ try{
   // Off, minimal and full graphics.
   const cfg=v=>p.evaluate(v=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');localStorage.setItem('athens-04',JSON.stringify({...c,hud:v}))},v)
   for(const [v,strap,name] of [[1,true,false],[2,false,false],[0,true,true]]){
-   await cfg(v);await p.reload();await p.waitForSelector('.home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'start')
-   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
+   await cfg(v);await p.reload();await p.waitForSelector('.home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'before-ride')
+   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud:not(.coming)'))
    assert.equal(await p.locator('#clock').isVisible(),strap);assert.equal(await p.locator('.who').isVisible(),name)
   }
   // Photo mode from the pause menu, with the picture handed over as a file.
@@ -377,12 +399,12 @@ try{
   const rounds=Number(process.env.ROUNDS||40)
   // Guided, so that a slow machine cannot miss a jump.
   const round=async()=>{
-   await act(p,'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
-   await p.keyboard.press('KeyW');await p.locator('.stats .stat').first().waitFor()
+   await act(p,await p.locator('[data-act=before-ride]').count()?'before-ride':'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
+   await p.keyboard.press('KeyW');await p.locator('.after').waitFor()
    // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
-   while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.stats .stat').first().waitFor()}
+   while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.after').waitFor()}
   }
-  await visit(p,['else','comp','quick0','details']);await act(p,'help0')
+  await visit(p,['else','comp','quick0','aids']);await act(p,'preset-guided');await p.keyboard.press('Escape');await p.locator('.before').waitFor()
   await p.evaluate(()=>{window.warp=6})
   // The archive keeps eight rides, so it has to be full before the count.
   for(let i=0;i<10;i++)await round()

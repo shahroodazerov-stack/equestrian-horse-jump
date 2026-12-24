@@ -1,24 +1,27 @@
-// The class of the day on its page: what it is on the leather, the month on
-// paper beside it. One round counts, with its jump-off. Everything after it is
-// practice and says so. Nothing runs out, and a day that was missed is an empty
-// square.
+// The class of the day on its page: the place, the class, its numbers and the
+// standings, in the order of the page after a ride. One round counts, with its jump-off. Everything after it is
+// practice and says so.
 import {dayOf,keyOf,today,type Day} from '../../content/today'
 import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {page} from '../app/flow'
-import {ordinal,stat,titleOf} from '../app/format'
+import {entrant,ordinal,titleOf} from '../app/format'
 import {notify} from '../app/ride/hud'
 import {onRide} from '../app/ride/listen'
-import {begin} from '../app/ride/ride'
+import {brief} from '../app/pages/brief'
 import {onScreen,screenOf} from '../app/screens'
 import {app,type Outcome} from '../app/state'
 import type {Course} from '../../content/courses'
-import {btn,panel,ui} from '../ui'
+import {field,ranked} from '../show'
+import {announce,btn,legend,ui} from '../ui'
 import {lookOf} from '../wardrobe'
 import {chosen,strength} from './level-page'
-import {allowed} from './names'
-import {placed,ribbons} from './rosette-won'
-import {lineOf,month,placeOf,saidOf,taskOf,tomorrow} from './today'
+import {five} from './after'
+import type {Row,Standing} from './finish-words'
+import {allowed,seconds} from './names'
+import {groundOf} from './pictures'
+import {lineOf,month,placeOf,taskOf,tomorrow} from './today'
+import './after.css'
 import './today.css'
 const name=(d:Day)=>lookOf(d.mount).horse.name
 // What is being ridden now. `counts` until the one round is over.
@@ -39,7 +42,7 @@ export function todayLine(brief=false):{act:string,name:string,fact:string}{
 function enter(d:Day,c:Course){
  app.lessonAt=-1;app.round=undefined;app.course=c;app.horse=d.mount%3;app.briefFrom='today';app.rehearsal=false
  app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false
- begin()
+ brief()
 }
 export function rideToday(d=today(dayOf())){
  at={day:d,counts:!mine(d),open:false,level:against()};app.grandPrix=undefined;enter(d,d.course)
@@ -67,28 +70,33 @@ export function todayWords():{kind:string,next:string,counted:boolean}|undefined
  const d=mine(q.day),now=q.open||last===app.lastResult,then=today(q.day.n+1)
  return {counted:now,kind:now?tr`Class of the day.`:tr`Practice.`,next:q.open?'':tomorrow(then,name(then))}
 }
-const days=[tr`Mon`,tr`Tue`,tr`Wed`,tr`Thu`,tr`Fri`,tr`Sat`,tr`Sun`]
 const months=[tr`January`,tr`February`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`August`,tr`September`,tr`October`,tr`November`,tr`December`]
-function sheet(d:Day){
- const m=month(d.n,app.disk.days),[y,mm]=keyOf(d.n).split('-').map(Number),ridden=m.squares.filter(q=>q.ridden).length
- const box=(q:typeof m.squares[number])=>{
-  const r=q.ridden,win=r&&placed(r.place,r.of)
-  const mark=!r?'':win?`<b class="ribbon" style="--cloth:${ribbons[r.place-1].cloth}">${r.place}</b>`:`<b>${r.place||'·'}</b>`
-  const text=!r?`${q.day}`:r.place?tr`${q.day}: ${ordinal(r.place)} of ${r.of}`:tr`${q.day}: ridden`
-  return `<li class="${[q.today?'now':'',q.later?'later':'',r?'ridden':''].filter(Boolean).join(' ')}" aria-label="${text}"><i>${q.day}</i>${mark}</li>`
- }
- return `<section class="monthsheet"><header><h3>${tr`${months[mm-1]} ${y}`}</h3>${ridden?`<p>${tr`${counted(ridden,'day')} ridden`}</p>`:''}</header><ol class="week" aria-hidden="true">${days.map(q=>`<li>${q}</li>`).join('')}</ol><ol class="days">${'<li class="none"></li>'.repeat(m.lead)}${m.squares.map(box).join('')}</ol></section>`
+// The others have ridden already, and the line of the player waits at their foot until
+// the round that counts. Then it stands where that round put it.
+function table(d:Day,q:ReturnType<typeof mine>):Standing{
+ const others=ranked(field(d.course,d.mount%3,d.n,d.off,against())),{name:rider,team}=entrant(),me:Row={place:q?.place??0,name:rider,team,horse:name(d),you:true,...(q?.place?{faults:q.faults,time:q.time}:q?{}:{toGo:true})}
+ const rows=others.map((r):Row=>{const last=r.off??r;return {place:0,name:r.name,team:r.team,horse:r.horse,...(r.out||last.faults===99?{}:{faults:last.faults,time:last.time}),off:!!r.off}})
+ if(q?.place)rows.splice(q.place-1,0,me);rows.forEach((r,i)=>{if(!r.you)r.place=r.faults===undefined?0:i+1})
+ return {open:false,rows:q?.place?rows:[...rows,me]}
+}
+// The best try of the day, practice and all.
+function best(d:Day){
+ const tall=(c:Course)=>c.g.map(g=>g.h).join(),same=tall(d.course),r=app.disk.rides.filter(r=>r.c.id===d.course.id&&r.result.status===1&&tall(r.c)===same).map(r=>r.result).sort((a,b)=>a.score-b.score||a.time-b.time)[0]
+ return r?`${+r.score.toFixed(2)} / ${seconds(r.time)}`:''
 }
 export function showToday(){
  page('today')
- const d=today(dayOf()),c=d.course,q=mine(d),then=today(d.n+1),jumps=c.g.filter(g=>g.k&&!g.alt)
- const facts=stat(tr`Efforts`,String(jumps.length))+stat(tr`Height`,tr`${Math.max(...jumps.map(g=>g.h)).toFixed(2)} m`)+(q?q.place?stat(tr`Your place`,tr`${ordinal(q.place)} of ${q.of}`):stat(tr`Today`,tr`Not finished`):stat(tr`Time allowed`,allowed(c)))
- const how=q?tr`Practice only.`:d.off?tr`One round and a jump-off.`:tr`One round.`
- // The month stands under the facts, on the same page.
- const narrow=matchMedia('(max-aspect-ratio:11/10),(max-height:560px)').matches,paper=sheet(d)
- panel(placeOf(d),titleOf(c),`<div class="stats">${facts}</div><p>${taskOf(d,name(d))} ${saidOf(d)}</p><p>${how}</p><p class="next">${tomorrow(then,name(then))}</p>${narrow?paper:''}`,
-  btn('today-ride',q?tr`Practise`:tr`Ride`,'primary'),false,tr`Back`,String(d.site),'todaypage')
- if(!narrow)ui.querySelector('.todaypage')!.insertAdjacentHTML('beforeend',paper)
+ const d=today(dayOf()),c=d.course,q=mine(d),then=today(d.n+1),jumps=c.g.filter(g=>g.k&&!g.alt),at=table(d,q),tried=best(d)
+ const facts:[string,string][]=[[tr`Efforts`,String(jumps.length)],[tr`Height`,tr`${Math.max(...jumps.map(g=>g.h)).toFixed(2)} m`],[tr`Time allowed`,allowed(c)]]
+ if(tried)facts.push([tr`Your best`,tried])
+ const m=month(d.n,app.disk.days),ridden=m.squares.filter(q=>q.ridden).length
+ if(ridden)facts.push([months[+keyOf(d.n).split('-')[1]-1],counted(ridden,'day')])
+ const how=q?tr`Practice only.`:d.off?tr`One round and a jump-off.`:tr`One round.`,city=placeOf(d)
+ ui.innerHTML=`<div class="cover stage panel after day word arrive">${groundOf(String(d.site),.7)}<div class="body"><p class="where">${tr`Class of the day`}, ${titleOf(c)}</p>
+ <div class="top"><h1 class="large" style="--len:${city.length}">${city}</h1></div><dl class="numbers">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+ ${five(at).replace('class="five"','class="five placed"')}<p class="why">${taskOf(d,name(d))} ${how}</p><p class="note">${tomorrow(then,name(then))}</p></div>
+ <footer class="bar"><div class="actions">${btn('today-ride',q?tr`Practise`:tr`Ride`,'primary')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
+ announce([tr`Class of the day`,city,titleOf(c)].join(', '))
 }
 on('today',()=>showToday())
 on('today-ride',()=>rideToday())

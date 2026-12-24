@@ -1,16 +1,17 @@
-import {say,tr} from '../../../content/text'
-import {Course,intro} from '../../../content/courses'
+import {tr} from '../../../content/text'
+import {intro} from '../../../content/courses'
 import {linked,sectors,singles} from '../../../content/field'
 import {lessons} from '../../../content/lessons'
+import {homeRide,skills} from '../../../content/exercises'
 import {practice} from '../../competition'
 import {personal} from '../../field'
-import {btn,choice,el,panel,row,tabs,ui} from '../../ui'
+import {btn,tabs,ui} from '../../ui'
+import {listPage,tellLine} from '../../interface/leaf'
 import {on} from '../actions'
 import {page} from '../flow'
-import {detail,entryName} from '../format'
+import {entryName} from '../format'
 import {onScreen} from '../screens'
 import {app} from '../state'
-import {word} from '../../interface/level'
 import {strength} from '../../interface/level-page'
 import {minutes} from '../../interface/names'
 import {brief,pick} from './brief'
@@ -18,24 +19,23 @@ import {nextLesson,passed} from './home'
 export function training(){
  page('train')
  const n=nextLesson()
- panel(tr`Training`,'',`<div class="grid"><div><span class="tag">${tr`Riding lessons`}</span>${choice('first',tr`The first minute`,'')}${lessons.map((c,i)=>choice('lesson'+i,c.name,c.question,false,passed(c)?tr`Clear`:i===n?tr`Next`:'')).join('')}</div>
- <div><span class="tag">${tr`Practice`}</span>${choice('level',tr`Other riders`,tr`${strength()}, ${word(strength())}`)}${choice('field','Cross-country school',tr`35 fences in ten sectors`)}${[intro,...practice].map((c,i)=>i<2?'':choice('school'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
+ listPage({title:tr`Training`,groups:[
+  [tr`Riding lessons`,[{act:'first',name:tr`The first minute`},...lessons.map((c,i)=>({act:'lesson'+i,name:c.name,note:passed(c)?tr`Clear`:'',first:i===n}))]],
+  [tr`Five tries`,skills.map((k,i)=>({act:'exercise'+i,name:homeRide(k,110).name}))],
+  [tr`Practice`,[{act:'field',name:tr`Cross-country school`},...[intro,...practice].map((c,i)=>({act:'school'+i,name:c.name})).slice(2),{act:'level',name:tr`Other riders`,note:String(strength())}]]]})
 }
+// The school in the open: ten stretches of the long course, and at the lower edge each
+// of its fences alone.
+const stretch=()=>{const d=sectors[app.region],best=personal(app.disk,linked[app.region]);return `${btn('chain'+app.region,tr`Ride`,'primary')}${singles.slice(d.a-1,d.b).map((c,k)=>btn('single'+(d.a-1+k),tr`Fence ${d.a+k}`)).join('')}${btn('school5',tr`All 35`)}${best?`<span class="was">${tr`Your best ${minutes(best.result.time)}`}</span>`:''}`}
 export function fieldSchool(){
  page('field','train')
- const section=sectors[app.region],part=linked[app.region]
- const card=singleCard(part,'chain'+app.region,tr`Fences ${section.a}–${section.b}`)
- const all=sectors.map((d,i)=>choice('region'+i,d.name,tr`Fences ${d.a}–${d.b} · ${Math.round(linked[i].len)} m`,app.region===i)).join('')
- const list=singles.slice(section.a-1,section.b).map((c,k)=>singleCard(c,'single'+(section.a-1+k))).join('')
- panel('Cross-country school','',`<div class="fieldschool"><div><select id="regionpick" aria-label="${tr`Practice sector`}">${sectors.map((q,i)=>'<option value="'+i+'" '+(i===app.region?'selected':'')+'>'+q.a+'–'+q.b+' · '+say(q.name)+'</option>').join('')}</select><div class="sectorlist">${all}</div></div><div>${card}<span class="tag">${tr`One fence at a time`}</span>${list}</div></div>`,btn('school5',tr`Ride all 35`),true)
- const b=ui.querySelector<HTMLElement>('[data-act="region'+app.region+'"]')!
- if(b.offsetHeight){b.scrollIntoView({block:'nearest',inline:'center'});b.focus({preventScroll:true})}
- else el('regionpick').focus({preventScroll:true})
- function singleCard(c:Course,id:string,name=c.name){
-  const best=personal(app.disk,c)
-  return row(id,name,Math.round(c.len)+' m'+(c.g.some(g=>g.alt)?` · ${tr`two lines`}`:'')+(best?` · ${tr`Best ${minutes(best.result.time)}, ${best.result.score} pen.`}`:''))
- }
+ listPage({title:tr`Field school`,groups:[['',sectors.map((d,i)=>({act:'region'+i,name:d.name,on:app.region===i}))]],foot:stretch()})
 }
+function choose(id:number){
+ app.region=id;for(const b of ui.querySelectorAll('.lines [aria-pressed]'))b.setAttribute('aria-pressed',String((b as HTMLElement).dataset.act==='region'+id))
+ ui.querySelector('.bar .actions')!.innerHTML=stretch();tellLine('region'+id)
+}
+ui.addEventListener('laid',e=>{const m=/^region(\d+)$/.exec((e as CustomEvent<HTMLElement>).detail.dataset?.act??'');if(m&&app.byHand&&app.screen==='field'&&+m[1]!==app.region)choose(+m[1])})
 export function ghostControl(){
  if(!app.rehearsal||app.course.mode!==2)return ''
  const best=personal(app.disk,app.course)
@@ -45,10 +45,12 @@ export function ghostControl(){
 // What the buttons do.
 on('train',()=>training())
 on('field',()=>fieldSchool())
-on('region*',id=>{app.region=id;fieldSchool()})
+// A press on the chosen stretch rides it.
+on('region*',id=>{if(app.screen!=='field'||app.region!==id){app.region=id;if(app.screen==='field')choose(id);else fieldSchool()}else pick(linked[id],'field',true)})
 on('chain*',id=>pick(linked[id],'field',true))
 on('single*',id=>pick(singles[id],'field',true))
 on('ghost*',id=>{app.withGhost=!!id;brief()})
+on('exercise*',i=>pick(homeRide(skills[i],110),'train',true))
 on('school*',id=>pick([intro,...practice][id],'train',true))
 onScreen('train',{open:training})
 onScreen('field',{open:fieldSchool})

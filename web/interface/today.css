@@ -1,23 +1,10 @@
-/* The class of the day, and below it the month, on the same black page. */
-.todaypage .asks{font-size:1.1rem;font-weight:500;line-height:1.38;color:var(--white);margin:1.5rem 0 1.4rem}
-.todaypage .asks cite{display:block;margin-top:.5rem;font-style:normal;font-weight:450;font-size:.97rem;color:var(--soft)}
-.todaypage .next{color:var(--soft);margin-top:1.1rem}
-.monthsheet{position:absolute;left:var(--edge);bottom:calc(3vh + 5rem);width:calc(var(--flap) - var(--edge) - 2.6rem)}
-.monthsheet header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.7rem}
-.monthsheet h3{margin:0;font-size:1.42rem;font-weight:700;font-stretch:82%;line-height:1.15;color:inherit}
-.monthsheet header p{margin:0;color:var(--soft)}
-.monthsheet ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.monthsheet .week{color:var(--soft);font-size:.9rem;padding-bottom:.25rem;border-bottom:1px solid var(--white)}
-.monthsheet .week li{padding-left:.35rem}
-.monthsheet .days{container-type:inline-size}
-.monthsheet .days li{position:relative;aspect-ratio:1/.88;border:solid var(--line);border-width:0 1px 1px 0;padding:.08rem .28rem}
-.monthsheet .days li:nth-child(7n+1){border-left-width:1px}
-.monthsheet .days i{font-style:normal;font-size:min(.82rem,4cqw);line-height:1.2;display:block;color:var(--soft);font-variant-numeric:tabular-nums}
-.monthsheet .days .later i{opacity:.62}
-.monthsheet .days .now{background:var(--white)}
-.monthsheet .days .now :is(i,b:not(.ribbon)){color:var(--ink);font-weight:700}
-.monthsheet .days b{position:absolute;right:14%;bottom:9%;font-size:min(1.12rem,5.2cqw);font-weight:700;font-stretch:82%;line-height:1;color:var(--white)}
-/* A ribbon won on that day. */
-.monthsheet .days .ribbon{right:0;bottom:0;width:1.5em;height:1.3em;display:grid;place-items:center;color:#fff;background:var(--cloth)}
-@media (max-aspect-ratio:11/10),(max-height:560px){.monthsheet.monthsheet{position:relative;right:auto;left:auto;bottom:auto;width:auto;max-width:24rem;margin-top:1.2rem}}
-@media (max-aspect-ratio:11/10),(max-height:560px){.monthsheet.monthsheet .days li{aspect-ratio:1/.8}}
+/* The class of the day: the page after a ride, before it. */
+.after.day .large{font-size:min(7.4rem,51rem/var(--len))}
+.day .numbers{display:flex;gap:0 2.6rem;margin:1.9rem 0 0;line-height:1;white-space:nowrap}
+.day dt{font-size:1.05rem;font-weight:560;font-stretch:80%;color:var(--white)}
+.day dd{margin:.5rem 0 0;font-size:2.4rem;font-weight:760;font-stretch:80%}
+.day .five{margin-top:3.4vh}
+.day .why{margin-top:3vh}
+.day .ground{pointer-events:none}
+@media (max-width:760px),(max-aspect-ratio:10/11){.after.day .large{font-size:min(3.6rem,27rem/var(--len))}.day .numbers{gap:0 1.2rem;margin-top:.8rem}.day dd{font-size:1.5rem}}
+@media (max-height:590px) and (min-aspect-ratio:11/10){.after.day .large{font-size:min(3.4rem,40rem/var(--len))}.day .numbers{margin-top:.6rem;gap:0 1.4rem}.day dd{margin-top:.2rem;font-size:1.4rem}.day dt{font-size:1rem}.day :is(.note,.why){display:none}.day .five{margin-top:.6rem}}

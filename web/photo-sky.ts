@@ -51,7 +51,7 @@ export function plateFor(c:Course){
  if(spot)return spot.plate
  const site=c.circuit?.site??0
  if(c.land)return biomes[c.land].plate
- return c.mode===2?12:c.mode===1?0:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
+ return c.mode===2?12:c.mode===1?0:c.circuit?.floodlights?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
 }
 export function rigFor(c:Course):Rig{
  const rig=weatherLight(c,clearRig(c),rigs),mood=moodFor(c),polar=rig.polar??0

@@ -5,6 +5,7 @@
 // the abbey. Behind the gate the railway crosses the gorge on its viaduct.
 import * as T from 'three'
 import type {Building} from '../estate'
+import {shutters as leaves} from './lived'
 import {group} from '../mesh'
 import type {Making} from '../tribunes'
 import {ridge as hills,stand as far} from './behind'
@@ -34,7 +35,7 @@ function sawn(f:Face,m:M,u0:number,u1:number,v:number,o:number,h:number,low:bool
 // Carved edge under a roof: a wave with drops.
 function edge(b:Body,m:M,p:P3,q:P3,low:boolean,h=.42){const l=hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]),n=round(l/(low?1.4:.5));b.bar(m,[p[0],p[1],p[2]],[q[0],q[1],q[2]],.07,.2);if(low)return;for(let i=0;i<n;i++){const a=along(p,q,i/n),c=along(p,q,(i+1)/n),k=along(p,q,(i+.5)/n);b.tri(m,[a[0],a[1]-.08,a[2]],[k[0],k[1]-h,k[2]],[c[0],c[1]-.08,c[2]]);b.tri(m,[c[0],c[1]-.08,c[2]],[k[0],k[1]-h,k[2]],[a[0],a[1]-.08,a[2]])}}
 // A row of windows with one long sill, shutters painted in the colours of the house.
-function lights(f:Face,u0:number,u1:number,v:number,h:number,n:number,m:M,low:boolean,o=0,box=true,seed=1){const w=(u1-u0)/n;for(let i=0;i<n;i++){const c=u0+(i+.5)*w;sash(f,c,v,w*.52,h,o,cream(),glass(),low,2,2,.09);for(const s of [-1,1])f.box(m,c+s*w*.39-w*.1,c+s*w*.39+w*.1,v-.05,v+h+.05,o+.02,o+.09,'k')}if(box)flowers(f,u0+.1,u1-.1,v-.12,o+.14,low,seed)}
+function lights(f:Face,u0:number,u1:number,v:number,h:number,n:number,m:M,low:boolean,o=0,box=true,seed=1){const w=(u1-u0)/n;for(let i=0;i<n;i++){const c=u0+(i+.5)*w;sash(f,c,v,w*.52,h,o,cream(),glass(),low,2,2,.09);leaves(f,c,v,w*.46,h,m,o+.07,false)}if(box)flowers(f,u0+.1,u1-.1,v-.12,o+.14,low,seed)}
 // The broad front of a house of the country: white below, timber above, one balcony
 // after the other, a low roof that reaches far out and is held down with stones.
 function chalet(b:Body,x:number,y:number,z:number,yaw:number,s:number,i:number,low:boolean){
