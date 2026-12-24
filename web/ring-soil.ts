@@ -33,7 +33,10 @@ function cutUp(c:Course){
 // A single map covers the entire arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
 export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
-export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
+// `stands` is the course whose fences are in the ring, when they can change.
+// Then `renew` puts the shade at the feet of the ones that stand there now.
+export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands?:Course){
+ let repaint:(()=>void)|undefined
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const court=c.mode===1
  const mat=floor.material,detail=mat.map!,sand=court||!!c.circuit?.sand
@@ -118,11 +121,13 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   }
   divots(data,w,h,c,seed,sand,sun,roots,court?previousTests:undefined)
   if(court){ctx.putImageData(buffer,0,0);return}
+  const bare=stands&&data.slice()
+  const paint=()=>{
   fenceContact(scene,data,w,h)
   ctx.putImageData(buffer,0,0)
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
-  ctx.scale(density,density);ctx.translate(45,60)
+  ctx.save();ctx.scale(density,density);ctx.translate(45,60)
   trackWear(ctx,c,seed,sand)
   railShade(ctx,c,sun)
   function shadow(x:number,z:number,u:number,v:number,opacity:number,angle=0){
@@ -134,7 +139,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore()
   }
   const dx=-sun.x/sun.y,dz=-sun.z/sun.y
-  for(const g of c.g){
+  for(const g of (stands??c).g){
    if(g.k===1)continue // Fixed jumping feet were baked from the actual batch.
    const [x,v]=g.p,[a,b]=g.d,angle=Math.atan2(a,b)
    for(const side of [-1,1]){
@@ -150,6 +155,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     }
    }
   }
+  ctx.restore()
+  }
+  paint()
+  if(bare)repaint=()=>{data.set(bare);paint()}
  })
  map.anisotropy=low?2:8
  mat.map=map
@@ -167,5 +176,5 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
- return grass&&{...grass,torn:roots?.at,map,ground,plot}
+ return grass&&{...grass,torn:roots?.at,map,ground,plot,...(repaint?{renew(){repaint!();map.needsUpdate=true}}:{})}
 }

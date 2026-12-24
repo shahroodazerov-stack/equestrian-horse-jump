@@ -69,7 +69,12 @@ export function store(y:Y,id:number,l:Life,at:Moment){
  const h=y.horses.find(q=>q.id===id);if(h){keep(y,h,l,at);return}
  const s=shelfOf(y),q=s.old.find(q=>q.id===id)??s.young.find(q=>q.id===id);if(q)q.life=l
 }
-export const papers=(y:Y,season:number):Register=>papersOf(y.seed,season,shelfOf(y).names)
+// Everybody who stands here has papers, whether or not a foal has asked for them
+// yet. Without the mare's own nobody would be warned of a relative.
+export const papers=(y:Y,season:number):Register=>{
+ const s=shelfOf(y),own:Register={},at=moment(season,y.week);for(const h of y.horses){const l=lifeOf(y,h,at);own[keyOf(h.id)]=[h.name,l.sire,l.dam]}for(const q of [...s.old,...s.young])own[keyOf(q.id)]=[q.name,q.life.sire,q.life.dam]
+ return papersOf(y.seed,season,{...own,...s.names})
+}
 const enrol=(s:Shelf,q:{id:number,name:string,life:Life})=>{s.names[keyOf(q.id)]=[q.name,q.life.sire,q.life.dam]}
 const tally=(y:Y,k:string,n:number)=>{y.sums[k]=(y.sums[k]??0)+n}
 const pay=(c:Career,n:number,k='horses')=>{c.cash-=n;tally(c.state!,k,-n)}
@@ -174,7 +179,7 @@ export function pasture(c:Career):Offer[]{
   }
   if(fields.size>40)fields.clear();fields.set(key,had)
  }
- return had.filter(o=>!bought.includes(o.life.seed)).map(o=>({...o,price:Math.round(valueOf(y,o.life,c.season,at)*(1+.12*dice(o.life.seed,'asks')())/100)*100}))
+ return had.filter(o=>!bought.includes(o.life.seed)).map(o=>({...o,price:Math.round(valueOf(y,o.life,c.season,at)*(1+.12*dice(o.life.seed,'asks')())/100)*100})).sort((a,b)=>a.price-b.price)
 }
 export function buyYoung(c:Career,i:number):string{
  const y=c.state!,s=shelfOf(y),o=pasture(c)[i];if(!o)return 'mare'

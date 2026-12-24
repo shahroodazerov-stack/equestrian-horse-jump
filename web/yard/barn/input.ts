@@ -6,8 +6,9 @@ export type Hand={x:number,y:number,down:boolean,on:boolean}      // -1 to 1 acr
 export type Input={hand:Hand,by:'mouse'|'touch'|'keys'|'pad',step:(dt:number)=>void,dispose:()=>void}
 const arrows:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,1],KeyS:[0,-1]}
 // With `keys` the arrows move the hand and the space bar presses, and nothing
-// else on the page hears of it.
-export function input(canvas:HTMLElement,keys=false):Input{
+// else on the page hears of it. As a question, the arrows are the hand's only
+// while the answer is yes, and otherwise go from button to button.
+export function input(canvas:HTMLElement,keys:boolean|(()=>boolean)=false):Input{
  const hand:Hand={x:0,y:0,down:false,on:false},ends=new AbortController(),o={signal:ends.signal},was=canvas.style.touchAction
  // Otherwise the browser takes a stroke for a swipe through the page.
  canvas.style.touchAction='none'
@@ -21,6 +22,7 @@ export function input(canvas:HTMLElement,keys=false):Input{
    if(e.ctrlKey||e.metaKey||e.altKey)return
    const space=e.code==='Space',on=e.type==='keydown'
    if(!arrows[e.code]&&!space)return
+   if(arrows[e.code]&&typeof keys==='function'&&!keys()&&!held.size)return
    // A button that has the cursor is pressed with Enter, never with the arrows.
    e.preventDefault();e.stopImmediatePropagation();self.by='keys';hand.on=true
    if(space)hand.down=on;else if(on)held.add(e.code);else held.delete(e.code)

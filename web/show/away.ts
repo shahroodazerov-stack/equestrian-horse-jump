@@ -11,6 +11,7 @@ import {onScreen} from '../app/screens'
 import {app,motion} from '../app/state'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
+import {aside} from '../interface/finish'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
 import {RideOut,seconds,type Tripod} from './way-out'
@@ -68,7 +69,9 @@ onScreen('away',{open:goOn,frame(now,dt){
  if(shot&&out.at>=cutAt){
   // The lens keeps the pair at the same size and looks a little ahead of them.
   const to:At=[at[1]+.5*Math.sin(at[3]),1.42+at[33],-at[2]-.5*Math.cos(at[3])],away=Math.hypot(to[0]-shot.at[0],to[2]-shot.at[2])
-  const e={at:shot.at,to,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03}
+  const e={at:shot.at,to,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03},k=aside()*1.95*innerWidth/innerHeight/away
+  // The board stands on the left, so the pair walks on the right.
+  e.to=[to[0]+k*(to[2]-shot.at[2]),to[1],to[2]-k*(to[0]-shot.at[0])]
   through(eye,e,0)
   app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),travel:undefined})
  }

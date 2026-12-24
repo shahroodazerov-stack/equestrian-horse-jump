@@ -14,6 +14,7 @@ import * as T from 'three'
 import {clip} from '../mesh'
 import {fit} from '../fit'
 import {seeded,type HorseRecord} from '../../content/horse'
+import type {Horse} from '../../content/wardrobe'
 
 export type Build={
  neck:number      // thicker, deeper at the throat; below 0 slender
@@ -192,3 +193,23 @@ export const bodyOf=(s:T.Skeleton)=>worn.get(s)??standard
 let ask:((course:{entry?:unknown})=>Readonly<Build>|undefined)|undefined
 export const onBody=(f:typeof ask)=>{ask=f}
 export const bodyFor=(course:{entry?:unknown}|undefined,mount:number):Readonly<Build>=>(course?.entry?ask?.(course):undefined)??builds[mount]??standard
+// And which coat, face and legs: a horse of the career rides in what it wears at home.
+let dress:((course:{entry?:unknown})=>Horse|undefined)|undefined
+export const onCoat=(f:typeof dress)=>{dress=f}
+export const coatFor=(course:{entry?:unknown}|undefined)=>course?.entry?dress?.(course):undefined
+
+// How much further out than on the standard horse the rein has to go to pass beside the
+// neck: what this neck is thicker, where the straight way from the hand to the bit goes by.
+const beside=new WeakMap<T.BufferGeometry,number>()
+export function besideNeck(g:T.BufferGeometry){
+ const was=g.attributes.rest,is=g.attributes.position;if(!was)return 0
+ const known=beside.get(g);if(known!==undefined)return known
+ const [gx,gy]=HAND,dx=fit.bit[0]-gx,dy=fit.bit[1]-gy,long=dx*dx+dy*dy;let room=0
+ for(let i=0;i<is.count;i++){
+  const x=was.getX(i)-gx,y=was.getY(i)-gy,u=(x*dx+y*dy)/long;if(u<.18||u>.76||Math.abs(x*dy-y*dx)>.10*Math.sqrt(long))continue
+  room=Math.max(room,(Math.abs(is.getZ(i))-Math.abs(was.getZ(i)))/Math.sin(Math.PI*u))
+ }
+ beside.set(g,room);return room
+}
+// The hand on the standing horse, gripR in rig-points.ts.
+const HAND=[.405,1.818] as const

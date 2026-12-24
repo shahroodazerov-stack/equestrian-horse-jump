@@ -7,7 +7,7 @@ import {trails} from '../../content/country'
 import {schooling,xc,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {Happens,type Jump as Told} from '../../content/ride-events'
-import {account,askedOf,inkOf,nameOf,stations} from '../../web/interface/account'
+import {account,askedOf,inkOf,nameOf,runUp,stations} from '../../web/interface/account'
 import {frame,labels,plan,runs} from '../../web/interface/plan'
 import {choices,sentences,speak,weigh,type Scene} from '../../web/interface/trainer'
 import {Run} from '../../web/run'
@@ -22,7 +22,7 @@ const faulty=():Style=>{const at=new Map<number,number>();return {early:f=>{if(!
 const styles:Style[]=[{},faulty(),faulty(),{fatigue:.85},{aids:c=>{c[2]=1}},{steer:(v,s)=>s[21]>7&&s[21]<16&&s[20]%2?v+.55:v}]
 const rides:Ride[]=courses.flatMap(c=>styles.map(q=>ride(c,(c.circuit?.mount??1)%3,q)))
 const scene=(q:Ride,more:Partial<Scene>={}):Scene=>({course:q.c,horse:'Orion',status:q.result.status,time:q.result.time,limit:q.c.limit,lesson:-1,...more})
-let jumps=0,numbers=0
+let jumps=0,numbers=0,again=0
 for(const q of rides){
  const a=account(q,[],wasm),c=q.c,name=c.id
  // The same ride once more, step by step, as the only witness.
@@ -46,6 +46,13 @@ for(const q of rides){
   assert.ok(j.straight!<=far[up.tick]+.5)
  }
  if(q.result.status===1)assert.equal(+(a.jumps.reduce((n,j)=>n+j.faults,0)+a.timeFaults).toFixed(3),+q.result.score.toFixed(3),name+': the rows add up to the result')
+ // One fence again: time to see it, and never put down in the air or on a take-off.
+ for(const j of a.jumps){
+  const goal=j.lift?.tick??j.tick,from=runUp(a.jumps,j),before=a.jumps.map(k=>k.lift?.tick??k.tick).filter(t=>t<goal-10)
+  again++
+  assert.ok(from===1||goal-from>=5*120&&goal-from<=15*120,`${name} ${j.fence}: taken up ${(goal-from)/120} s before`)
+  if(from>1)for(const t of before)assert.ok(from<=t-3*120||from>=t+.9*120,`${name} ${j.fence}: taken up ${(from-t)/120} s after a take-off`)
+ }
  // From fence to fence it is the whole ride, no second and no metre missing.
  if(end){
   near(a.sections.reduce((n,s)=>n+s.seconds,0),q.result.time,.03,name+' seconds')
@@ -83,7 +90,7 @@ for(const q of rides){
  assert.equal((svg.match(/class="jump down"/g)??[]).length,new Set(a.jumps.filter(j=>j.faults&&!c.g[j.index].alt).map(j=>j.index)).size,'Every fence that fell is red')
  const ink=runs(line,a.asked);assert.equal(ink[0].from,0);assert.equal(ink.at(-1)!.to,line.length-1);ink.slice(1).forEach((k,i)=>assert.equal(k.from,ink[i].to))
 }
-console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the trainer lead back to their events`)
+console.log(`${rides.length} rounds, ${jumps} rows and ${numbers} numbers of the trainer lead back to their events, ${again} fences ridden again from a quiet moment`)
 
 // One mistake at every other fence is one matter, and she names it as a pattern.
 {

@@ -73,6 +73,6 @@ The game was drawn by a software renderer during development. How fast it runs o
 
 The horse is adapted from [1801005 - Ping Pong](https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2) by artylobster, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Horizons are drawn from [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH, with modified Copernicus Sentinel data 2016, CC BY 4.0, and from [Terrain Tiles](https://registry.opendata.aws/terrain-tiles). The surroundings of the arenas use map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL 1.0.
 
-People come from MakeHuman, skies, plants and surfaces from Poly Haven and ambientCG, all CC0. Hooves and breath are field recordings from Freesound. Music and crowd sounds were made with Suno. [The full list](docs/assets.md) names every author and file.
+People come from MakeHuman, skies, plants and surfaces from Poly Haven and ambientCG, all CC0. Hooves and breath are field recordings from Freesound. The music is our own, played with recorded notes from VSCO 2 Community Edition (CC0). The hillside was made with Suno. [The full list](docs/assets.md) names every author and file.
 
 Three.js is under the MIT licence, Archivo and Barlow Condensed under the SIL Open Font License 1.1. Their texts are in [licenses](licenses). The game itself is not under an open licence.

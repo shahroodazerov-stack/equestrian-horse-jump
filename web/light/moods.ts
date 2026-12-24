@@ -3,6 +3,8 @@
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {closed,skyKind} from './skies'
+import {spotFor} from './places'
+import {conditionsOf} from './conditions'
 
 export type Mood={
  fill:number                       // stops of light the camera gives the shade
@@ -22,15 +24,29 @@ export const moods={
  midday: row(.66, .75, .040, .26, .08, .25, 1.12,   1.10,  1.17, .76, [1.045,1,.945]),
  late:   row(.25, .60, .030, .10, .04, .10, 1,      1.02,  1.05, 1,   [1.045,1,.945]),
  country:row(.62, .45, .015, .15, .05, .15, 1.06,   1.05,  1.12, .86, [1.045,1,.945]),
- grey:   row(.32, .60, .028, .10, .03, .20, 1.10,   1.10,  1.12, 1,   [1.02,1,.98])
+ grey:   row(.32, .60, .028, .10, .03, .20, 1.10,   1.10,  1.12, 1,   [1.02,1,.98]),
+ blue:   row(.34, .50, .016, .06, .03, 0,   1.06,   1.10,  1.08, 1,   [1,1,1]),
+ final:  row(.30, .50, .016, .06, .02, 0,   1.10,   1.08,  1.02, 1,   [1,1,1])
 }
 export type MoodName=keyof typeof moods
 export function moodOf(c:Course):MoodName|undefined{
- if(c.night)return
+ const own=spotFor(c)?.row
+ if(c.night||own)return own
  if(closed(skyKind(c)))return 'grey'
  if(c.mode===2)return 'country'
  if(c.circuit?.hour==='evening')return 'late'
  const scene=stops[c.circuit?.site??0].scene
  if(scene==='hall'||scene==='glass')return
  return 'midday'
+}
+// The row of this ride, with what is different at its place.
+export function moodFor(c:Course):Mood|undefined{
+ const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...own},{rain,wet}=conditionsOf(c)
+ // Wet ground is dark, and the camera leaves it dark: it would open and make dry
+ // sand of it again. Rain takes the colour out of what lies behind it.
+ if(mood&&(rain||wet)){
+  mood.open*=1-.14*wet-.10*rain;mood.colour*=1-.16*rain
+  mood.balance=mood.balance.map((v,i)=>v+([.985,1,1.02][i]-v)*.8*rain) as Mood['balance']
+ }
+ return mood
 }

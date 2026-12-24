@@ -102,7 +102,7 @@ Eight variants for a line with a number is a guess. Opus at 24 would be about 60
 
 ## Steam
 
-Steam asks about it. The content survey has a section on generative AI (https://partner.steamgames.com/doc/gettingstarted/contentsurvey, read on 24 December 2026). It covers "content such as artwork, sound, narrative, localization" that ships with the game. Files made beforehand count as *Pre-Generated* and have to be described. Speech made while the game runs would be *Live-Generated* and needs a word on safeguards as well. The description appears on the store page. The music and one location sound were made with Suno, so the section has to be filled in anyway. A proposal: "The voices of the two commentators are synthetic. Their words were written for this game, and no real person's voice was copied."
+Steam asks about it. The content survey has a section on generative AI (https://partner.steamgames.com/doc/gettingstarted/contentsurvey, read on 24 December 2026). It covers "content such as artwork, sound, narrative, localization" that ships with the game. Files made beforehand count as *Pre-Generated* and have to be described. Speech made while the game runs would be *Live-Generated* and needs a word on safeguards as well. The description appears on the store page. One location sound, the hillside, was made with Suno, so the section has to be filled in as long as that is in the game. A proposal: "The voices of the two commentators are synthetic. Their words were written for this game, and no real person's voice was copied."
 
 ## What is not good enough, and what nobody knows
 

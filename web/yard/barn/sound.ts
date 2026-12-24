@@ -49,6 +49,16 @@ export function ears(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
    node.buffer=data!;node.playbackRate.value=rate;gain.gain.value=loud[cue]*level;side.pan.value=clip(pan,-1,1);node.connect(gain).connect(side).connect(door())
    once.add(node);node.onended=()=>{once.delete(node);node.disconnect();gain.disconnect();side.disconnect()};node.start(0,from,long);when.set(cue,a.currentTime);played.push(cue);if(played.length>20)played.shift();return true
   },
+  // Something with a weight comes down in deep straw: a soft blow, low, and
+  // the stalks that give way. Worked out, not recorded.
+  thud(level=1,pan=0){
+   if(!ready())return false
+   const a=audio.a!,t=a.currentTime,side=a.createStereoPanner(),low=a.createOscillator(),body=a.createGain(),b=a.createBuffer(1,Math.round(a.sampleRate*.5),a.sampleRate),x=b.getChannelData(0),rush=a.createBufferSource(),dull=a.createBiquadFilter(),dry=a.createGain();let seed=991
+   for(let i=0;i<x.length;i++){seed=(seed*16807)%2147483647;const u=i/x.length;x[i]=(2*seed/2147483647-1)*Math.exp(-7*u)*(.6+.4*Math.sin(u*90))}
+   low.frequency.setValueAtTime(82,t);low.frequency.exponentialRampToValueAtTime(38,t+.16);body.gain.setValueAtTime(0,t);body.gain.linearRampToValueAtTime(.30*level,t+.012);body.gain.exponentialRampToValueAtTime(.001,t+.30)
+   rush.buffer=b;dull.type='bandpass';dull.frequency.value=1500;dull.Q.value=.5;dry.gain.value=.16*level;side.pan.value=clip(pan,-1,1)
+   low.connect(body).connect(side);rush.connect(dull).connect(dry).connect(side);side.connect(door());low.start(t);low.stop(t+.34);rush.start(t);rush.onended=()=>{for(const n of [low,body,rush,dull,dry,side])n.disconnect()};played.push('thud');if(played.length>20)played.shift();return true
+  },
   // Whether it has sounded in the last quarter of a minute.
   lately:(cue:Cue)=>when.has(cue)&&(audio.a?.currentTime??0)-when.get(cue)!<15,
   sniff(level=1,pan=0){return this.play(('sniff'+(1+nth++%4)) as Cue,level,pan,.95+.1*((nth*.618)%1))},

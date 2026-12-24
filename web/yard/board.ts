@@ -13,9 +13,10 @@ import type {Career,Horse} from '../career'
 import {ageOf,skills,type Life,type Moment} from './life'
 import {answer,ill,signsOf} from './health'
 import {asDone} from './week'
-import {advise,day,daysOf,eased,formOf,inHand,lastDays,planFor,readiness,sayReady,sayToday,sayWhy,write7,type Ready,type Seven} from './training'
+import {advise,day,daysOf,eased,formOf,inHand,lastDays,paysOf,planFor,stale,readiness,sayReady,sayToday,sayWhy,write7,type Ready,type Seven} from './training'
 import {keep,lifeOf} from './record'
 import {learned} from './growth'
+import {meaning} from './gains'
 import {keyOf} from './pedigree'
 import {barred,lessonsFor,now,shelfOf,type Young} from './shelf'
 
@@ -37,8 +38,9 @@ export const ready=(c:Career,h:Horse):Readied=>told(readiness(lifeIn(c,h),now(c)
 export type Day={day:string,kind:number,name:string,says:string,effort:string,hard:boolean,builds:[name:string,by:number][],legs:number,mood:number,spring:number,does?:{kind:number,name:string}}
 // `line` is for drawing: what it would be like on the evening of each day, and
 // how tired, both from 0 to 100, today first. `has` is what it has on Sunday.
+// `means` is what the week is worth in the ring, in one to three sentences.
 // `locked` is a week in which nothing that is written here would be done.
-export type Ahead={days:Day[],own:boolean,plan:number,locked:boolean,line:{ready:number[],tired:number[]},has:{legs:number,mood:number,spring:number},sums:{builds:[name:string,by:number][],legs:number,mood:number,spring:number},then:Readied,notes:string[]}
+export type Ahead={days:Day[],own:boolean,plan:number,locked:boolean,line:{ready:number[],tired:number[]},has:{legs:number,mood:number,spring:number},sums:{builds:[name:string,by:number][],legs:number,mood:number,spring:number},then:Readied,notes:string[],means:string[]}
 export function ahead(c:Career,h:Horse,wish?:readonly number[]):Ahead{
  const y=c.state!,at=now(c),l=lifeIn(c,h),mare=barred(y,h.id,at),kept=wish?undefined:planFor(l,h.plan),asked=(wish??kept!).map(k=>kinds[k]?k:0) as Seven,own=!!wish||l.own===h.plan
  const plain=own?{...l,own:h.plan}:l,eases=eased(plain,asked,h.plan),real=asDone(plain,asked,h.plan,({infoal:1,foal:2,'':0} as const)[mare],at)
@@ -50,7 +52,7 @@ export function ahead(c:Career,h:Horse,wish?:readonly number[]):Ahead{
  })
  const sum=(k:'legs'|'mood'|'spring')=>hundredth(days.reduce((n,d)=>n+d[k],0))
  const gone=!!y.visit?.horses.includes(h.id)
- return {days,own,plan:h.plan,locked:gone||!!mare||!!ill(l,at),line,has:{legs:Math.round(live.body.legs),mood:Math.round(100-live.sour),spring:Math.round(inHand(live)*100)},sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name,at+h.id),notes:notesOn(h.name,l,live,asked,real,eases,mare,gone,at)}
+ return {days,own,plan:h.plan,locked:gone||!!mare||!!ill(l,at),line,has:{legs:Math.round(live.body.legs),mood:Math.round(100-live.sour),spring:Math.round(inHand(live)*100)},sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name,at+h.id),notes:notesOn(h.name,l,live,asked,real,eases,mare,gone,at),means:gone||mare||ill(l,at)?[]:meaning(c,h,l,real,live,at,coming(c,h)?.weeks)}
 }
 // At most three, the most important first, and one good word if there is none.
 function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,mare:string,gone:boolean,at:Moment):string[]{
@@ -62,6 +64,13 @@ function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,ma
  const less=real.findIndex((k,i)=>k!==eases[i]);if(less>=0)out.push(r.spared(n,less,eases[less],real[less]))
  const pair=real.findIndex((k,i)=>i<6&&hard(k)&&(hard(real[i+1])||i<5&&hard(real[i+2])))
  if(pair>=0)out.push(r.close(n,pair,hard(real[pair+1])?pair+1:pair+2))
+ // What this one pays, and the next one would not.
+ const pay=paysOf(l),all=[...lastDays(l).slice(-3),...real],course=real.findIndex((k,i)=>k===6&&!all.slice(i,i+3).includes(4)),third=[2,3,4,5,6,7].find(k=>real.filter(q=>q===k).length>2),shut=real.findIndex((k,i)=>i<6&&[2,4,6,7].includes(k)&&[2,4,6,7].includes(real[i+1]))
+ if(stale(l,at)>.3&&real.filter(hard).length>1)out.push(r.weeks(n))
+ if(pay.timid>.4&&course>=0)out.push(r.timid(n,course))
+ if(pay.heavy>.4&&real.filter(k=>k===3||k===5).length>1)out.push(r.heavy(n))
+ if(pay.quick>.4&&third!==undefined)out.push(r.quick(n,third))
+ if(pay.hot>.4&&(shut>=0||real.some(k=>k>1&&k!==8&&k!==9))&&!real.includes(8))out.push(r.hot(n));else if(pay.hot>.4&&shut>=0)out.push(r.shut(n,shut))
  if(inHand(then)<-.34)out.push(r.much(n))
  const load=real.reduce((q,k)=>q+work[k].load,0)
  if(new Set(real).size<3&&load>120)out.push(r.same(n))

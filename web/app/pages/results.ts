@@ -6,6 +6,7 @@ import {challenge,goldTime} from '../../../content/pace'
 import {awards} from '../../awards'
 import {lessonTitle} from '../../coach'
 import {strength} from '../../interface/level-page'
+import {conditionsOf,everWet} from '../../light/conditions'
 import {convert} from '../../competition'
 import {splitSheet} from '../../field'
 import {reduceSheet} from '../../judging'
@@ -27,7 +28,7 @@ import {app,endings,type Outcome} from '../state'
 import {career} from './career'
 import {finalRank,standings} from './championships'
 const season=()=>app.disk.career?.season??1
-const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour)
+const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour,c.conditions)
 export const rivals=()=>app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined,strength())
 export function classResult(r:{status:number,score:number,time:number}):Outcome{
  const p=entrant(),done=r.status===1
@@ -79,7 +80,7 @@ function marks(){
  miss.type===8?tr`Keep the canter forward to the far edge.`:tr`Jump the fences in order, with the red flag on your right.`
  const musical=d&&app.course.id==='music'&&r.marks.length?stat(tr`Timing`,(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'%'):''
  const coaching=miss?`<p class="why"><b>${eventLabel(miss)}</b>${reason} ${btn('inspect'+Math.max(0,(takeoff?.tick||miss.tick)-125),tr`Watch it`,'link')}</p>`:''
- const gold=challenge(app.course)&&res.status===1?goldTime(app.course,app.horse):0
+ const gold=challenge(app.course)&&res.status===1&&!everWet(conditionsOf(app.course))?goldTime(app.course,app.horse):0
  const reward=gold&&!res.score?res.time<=gold?tr`Gold`:tr`${(res.time-gold).toFixed(2)} s from gold`:''
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?res.score===1?tr`1 fault`:tr`${+res.score.toFixed(2)} faults`:tr`Clear`
  const final=q?.reason==='Championship complete'?finalRank(q):out?.place??0
