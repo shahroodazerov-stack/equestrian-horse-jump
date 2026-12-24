@@ -3,6 +3,7 @@
 // meet the fences in the middle and square, is it all within the rules of the
 // sport, does anything stand in the way, and does a good rider get home.
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import * as T from 'three'
 import {trails,plans,narrow,inWater} from '../../content/country'
 import {trailsBefore} from '../../content/country-before'
@@ -11,6 +12,9 @@ import {off} from '../../content/distances'
 import {relief} from '../../web/wild-relief'
 import {landmarks} from '../../web/nature/landmarks'
 import {ride} from '../../tools/riding/designs'
+import {Run} from '../../web/run'
+import {empty} from '../../web/sim'
+import {bestKey,checked} from '../../web/vault'
 
 // web/nature/landmarks.ts has one idea for each number, so these stay.
 const numbers:Record<string,number>={alps:24,jungle:25,shore:16,autumn:22,blossom:25,lavender:24,heather:23,bluegrass:23}
@@ -75,12 +79,20 @@ for(const c of trails){
 assert.ok(questions>=40&&plans.autumn.length<numbers.autumn,'questions: '+questions)
 for(const w of wrong)console.log('wrong:',w)
 assert.equal(wrong.length,0,'see above')
+// A save holds rides and best times of the courses before and of these: nothing of it is lost.
+const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
+for(const c of [...trailsBefore,...trails]){
+ const run=new Run(wasm,c,0,0);for(let k=0;k<240&&!run.finished;k++){const m=empty();if(k<4)m[5]=1;run.step(m)}
+ const r=run.finish(6),kept=checked(JSON.parse(JSON.stringify({version:2,rides:[r],best:{[bestKey(r)]:3500000}})))
+ assert.equal(kept.rides[0].c.id,c.id);assert.equal(kept.best[bestKey(r)],3500000)
+}
 // Riders as a game has them. The straight way may cost him, the longer one brings him home.
 let home=0,round=0,n=0
 for(const c of trails){
- const a=await ride(c.land!,false,'good','bold',1,4),b=await ride(c.land!,true,'good','bold',1,4)
- assert.ok(a.home>=1,`${c.land}: nobody of four gets home on the straight way`);assert.ok(b.home>=3,`${c.land}: ${b.home} of four get home on the longer way`)
- home+=a.home;round+=b.home;n+=4
+ // One in five gets home at Burghley, so four rides say nothing there.
+ const many=c.land==='autumn'?16:4,a=await ride(c.land!,false,'good','bold',1,many),b=await ride(c.land!,true,'good','bold',1,4)
+ assert.ok(a.home>=1,`${c.land}: nobody of ${many} gets home on the straight way`);assert.ok(b.home>=3,`${c.land}: ${b.home} of four get home on the longer way`)
+ home+=a.home/many;round+=b.home/4;n++
 }
 assert.ok(round>=home,'The longer way is the safer one')
-console.log(`courses: ${lines} distances, ${questions} questions with a longer way; of ${n} good riders ${home} come home on the straight way and ${round} on the longer one`)
+console.log(`courses: ${lines} distances, ${questions} questions with a longer way; of the good riders ${Math.round(100*home/n)} % come home on the straight way and ${Math.round(100*round/n)} % on the longer one`)

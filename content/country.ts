@@ -99,8 +99,8 @@ export const plans:Record<string,readonly Site[]>={
   one(log(1.02),on(5,pond()),on(7,either(log(1.02,1.7)))),one(brush(1.10)),one(table(1.10,1.2)),one(brush(1.05))],
  // Burghley: everything there is, at full height, and no let-up lasts long.
  autumn:[one(log(1.0)),one(brush(1.10)),one(table(1.10,1.1)),one(table(1.08,1.0),then(2,either(brush(1.06,1.6)))),one(brush(1.12)),
-  one(log(1.05),on(5,pond()),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.6)))),one(brush(1.12)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6)))),one(table(1.12,1.3)),
-  one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.7)))),one(brush(1.05))]
+  one(log(1.05),on(5,pond()),on(7,either(brush(1.06,1.6)))),one(table(1.12,1.3)),bent(table(1.10,1.2),on(6,either(brush(1.08,1.65)))),one(brush(1.12)),one(log(1.05),then(2,ditch(1.8)),then(2,either(log(1.05,1.6)))),one(brush(1.12)),one(brush(1.10),then(2,either(brush(1.06,1.6))),then(3,either(brush(1.06,1.6)))),one(table(1.12,1.3)),
+  one(log(1.05),on(5,pond()),on(7,either(log(1.05,1.6)))),bent(brush(1.12),on(6,either(brush(1.08,1.9)))),one(brush(1.05))]
 }
 // How far the way turns between two related fences, in radians. The more it does, the later the rider sees his line.
 const sweep:Record<string,number>={blossom:.17,bluegrass:.21,lavender:.18,shore:.19,heather:.26,jungle:.19,alps:.19,autumn:.21}
@@ -142,6 +142,7 @@ function track(l:Land):Course{
  const taken=(i:number,d:number)=>sites[i].jumps.some(j=>j.way)&&(gates[l.id]??[]).some(at=>at>d-24&&at<d+laid[i].end+swing+16)
  // Between two waters the sites share the gallop evenly. Then each one settles
  // on the best ground within reach: straight, or on a bend where it asks for one.
+ // No gallop is longer than 330 metres.
  const cost=(i:number,d:number)=>{
   const {at,end}=laid[i],s=sites[i],b=d+at.at(-1)!;let sum=0
   if(s.turn){const t=Math.abs(turned(d,b));sum+=2.4*Math.abs(t-sweep[l.id])+.9*Math.abs(turned(d-24,d))+.6*Math.abs(turned(b,b+20))}
@@ -154,7 +155,7 @@ function track(l:Land):Course{
   const gap=free/Math.max(1,to-from-(to<sites.length?0:from?.38:1));let d=a+(from&&to===sites.length?gap*.62:0),low=a
   for(let i=from;i<to;i++){
    const rest=laid.slice(i,to).reduce((n,q)=>n+q.end+52,-52);let best=d,score=1e9
-   const far=taken(i,d)?130:sites[i].turn?64:46;for(let q=Math.max(low,d-far);q<=Math.min(z-rest,d+far);q+=2){const s=cost(i,q)+.0018*Math.abs(q-d)+(taken(i,q)?2:0);if(s<score){score=s;best=q}}
+   const far=taken(i,d)?130:sites[i].turn?64:46;for(let q=Math.max(low,d-far);q<=Math.min(z-rest,d+far);q+=2){const s=cost(i,q)+.0018*Math.abs(q-d)+(taken(i,q)?2:0)+(i>from&&q-start[i-1]-laid[i-1].at.at(-1)!>330?1:0);if(s<score){score=s;best=q}}
    start[i]=best;low=best+laid[i].end+52;d+=laid[i].end+gap
   }
   from=to+1

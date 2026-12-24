@@ -135,7 +135,7 @@ export function checked(x:Disk){
  assert(x&&[1,2].includes(x.version)&&Array.isArray(x.rides),'Unrecognized save')
  if(x.version===1)x={...fresh(),...x,version:2}
  assert(x.rides.length<=16&&x.best&&typeof x.best==='object'&&!Array.isArray(x.best)&&
-  Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
+  Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+(?:-[a-z0-9]+)*-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')

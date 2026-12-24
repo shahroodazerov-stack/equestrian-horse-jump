@@ -35,7 +35,7 @@ const known:[string,number,Conditions][]=[
  ['athens',1,{seed:1,hour:15.5,cloud:0.09,rain:0,wet:0,mist:0,wind:[5.4,0.02]}],
  ['geneva',1,{seed:1,hour:15,cloud:0.58,rain:0,wet:0,mist:0,wind:[0,0]}],
  ['autumn',4,{seed:4,hour:15.5,cloud:0.75,rain:0.24,wet:0.49,mist:0.75,wind:[2.2,0.19]}],
- ['shore',4294967295,{seed:4294967295,hour:18,cloud:0.49,rain:0,wet:0,mist:0,wind:[5.2,1.4],change:{from:118,to:178,rain:0,cloud:0.84}}]
+ ['shore',4294967295,{seed:4294967295,hour:18,cloud:0.49,rain:0,wet:0,mist:0,wind:[5.2,1.4],change:{from:117,to:177,rain:0,cloud:0.84}}]
 ]
 for(const [id,seed,w] of known){const c=trails.find(t=>t.land===id)??at(stops.findIndex((_,i)=>placeAt(i).id===id));assert.deepEqual(forecast(c,seed),w,id+seed)}
 
