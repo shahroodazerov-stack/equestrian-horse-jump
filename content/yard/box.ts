@@ -36,7 +36,7 @@ const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
 const list=(all:string[])=>upper(all.join(', '))
 export type Slate={name:string,about:string,blood:string,rows:[label:string,text:string,number:string][],found:[label:string,text:string][],standing:string,trust:number}
 export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,papers:Register={}):Slate{
- const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round,show=hooks.show?.(h as {id?:number},l)
+ const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round,show=hooks.show?.(h as {id?:number},l),hot=hooks.leg?.(h as {id?:number})
  return {
   name:h.name,about:tr`${sex(h.sex)}, ${counted(h.age??ageOf(l,at),'year')}, ${whole(l.size)} cm`,blood:say(sayLine(l.sire,l.dam,papers)),
   rows:[
@@ -44,7 +44,7 @@ export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,
    ...(show?[[...show,''] as [string,string,string]]:[]),
    [tr`Feed`,scoops(l),''],
    [tr`Weight`,grade(b.weight,[[30,tr`Ribs show`],[42,tr`Light`],[58.1,tr`Good`],[70,tr`Heavy`],[101,tr`Too heavy`]]),String(whole(b.weight))],
-   [tr`Legs`,b.hurt&&b.hurt[1]>at?tr`Rest, ${counted(b.hurt[1]-at,'week')}`:grade(b.legs,[[35,tr`Lame`],[60,tr`Warm`],[82,tr`Filled`],[101,tr`Cold`]]),String(whole(b.legs))],
+   [tr`Legs`,b.hurt&&b.hurt[1]>at?tr`Rest, ${counted(b.hurt[1]-at,'week')}`:hot!==undefined?tr`Warm ${leg(hot)}`:grade(b.legs,[[35,tr`Lame`],[60,tr`Warm`],[82,tr`Filled`],[101,tr`Cold`]]),String(whole(b.legs))],
    [tr`Coat`,grade(b.shine,[[35,tr`Dull`],[60,tr`Fair`],[80,tr`Good`],[101,tr`Very good`]]),String(whole(b.shine))],
    [tr`Shoes`,shoes>=7?tr`Farrier due`:shoes?tr`${counted(shoes,'week')} old`:tr`New`,''],
    [tr`Field`,[tr`In`,tr`By day`,tr`Day and night`][l.field]??'','']

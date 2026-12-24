@@ -57,7 +57,8 @@ export const strongAt=.45,tiredAt=.5
 // it. A horse that is hot by nature and a course that is long are no cause.
 export function reasonOf(l:Life,at:Moment,ride:Pick<Ride,'c'|'events'|'mount'>,shown:readonly Shown[]):string{
  const c=ride.c,num=(i:number)=>c.g[i]?.num??i,e=energyOf(l,at),work=worked(l),oats=l.feed[1],n=shown.length,list:[much:number,line:string][]=[]
- if(c.mode||n<4)return ''
+ // Only show jumping: 0 is a course of one's own, 3 is every class of the career.
+ if(c.mode===1||c.mode===2||n<4)return ''
  // Three fences are enough to have felt it, one is a bad moment.
  const strong=shown.filter(q=>q[1]>strongAt),tired=shown.filter(q=>q[2]<tiredAt)
  if(e>=60&&strong.length>2){

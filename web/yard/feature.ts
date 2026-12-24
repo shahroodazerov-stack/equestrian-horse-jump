@@ -8,7 +8,7 @@ import type {Career,State} from '../career'
 import {coreVersion} from '../ride/core'
 import {explain,type Shown} from './effect'
 import {moment,type Life} from './life'
-import {lineOf} from './monday'
+import {firstThing,lineOf} from './monday'
 import {hooks} from './hooks'
 import {sellYoung,sought} from './shelf'
 import {keep,lifeOf} from './record'
@@ -34,6 +34,7 @@ hooks.week=(y,season,away)=>{
 hooks.night=y=>nightFalls(y as State)
 hooks.barred=(y,h,season)=>{const why=kept(y as State,h as State['horses'][number],season);return why?barredFor(why,h.name):''}
 hooks.show=(h,l)=>{const q=h.id?lineOf(app.disk?.career,{...h,id:h.id},l as Life):undefined;return q&&slate(q)}
+hooks.leg=h=>{const c=app.disk?.career,own=c?.state?.horses.find(q=>q.id===h.id),q=own&&firstThing(c,own);return q?.do==='leg'?q.leg:undefined}
 hooks.sought=c=>sought(c as Career)
 hooks.sold=(c,id,price)=>!sellYoung(c as Career,id,price)
 // The round is told before the career has booked it, while its ticket is open.

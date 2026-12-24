@@ -15,6 +15,8 @@ export const hooks:{
  sold?:(c:Asks,id:number,price:number)=>boolean
  // What the slate says about the last show of this horse, as a word and a line.
  show?:(h:{id?:number,fresh?:number},l:unknown)=>[label:string,text:string]|undefined
+ // The leg that came home warm and that nobody has felt yet.
+ leg?:(h:{id?:number})=>number|undefined
  // The career fills this one in: a ride of its own for this horse and this kind of
  // fence. `act` starts it.
  train?:(horse:number,fence:string)=>{name:string,seconds:number,act:string}|undefined

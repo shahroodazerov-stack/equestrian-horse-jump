@@ -42,9 +42,11 @@ assert.ok(sets.oats.filter(q=>q.line).length>=6);assert.ok(sets.none.filter(q=>q
 for(const q of [...sets.oats,...sets.none,...sets.leg,...sets.trust]){
  if(!q.line)continue
  assert.doesNotMatch(q.line,/undefined|NaN|\{/);assert.ok(q.line.length<70,q.line)
- const from=/^(Strong|Tired) from (\d+)/.exec(q.line);if(from){const f=q.a.q.fences.find(f=>f.jump&&(from[1]==='Strong'?f.heat>.45:f.tank<.5))!;assert.equal(f.g.num,Number(from[2]),'It names the fence at which the sign came on')}
+ const from=/^(Strong|Tired) from fence (\d+)/.exec(q.line);if(from){const f=q.a.q.fences.find(f=>f.jump&&(from[1]==='Strong'?f.heat>.45:f.tank<.5))!;assert.equal(f.g.num,Number(from[2]),'It names the fence at which the sign came on')}
 }
 for(const q of sets.ice)assert.doesNotMatch(q.line,/Stiff/)
+// Every class of the career has the mode 3. The line is made for it, not for dressage or the country.
+for(const [mode,there] of [[3,true],[1,false],[2,false]] as const){const q=sets.oats.find(q=>q.line)!;assert.equal(reasonOf(q.l,at,{c:{...q.a.c,mode},events:q.a.events,mount:q.a.m},shownIn(q.a)),there?q.line:'','Mode '+mode)}
 // The same life with a round that shows nothing: no line, whatever was in the bucket.
 {const q=sets.oats[0],calm=q.a.q.fences.filter(f=>f.jump).map(f=>[f.i,.2,.8] as [number,number,number]);assert.equal(reasonOf(q.l,at,{c:q.a.c,events:[],mount:q.a.m},calm),'')
  explain({id:'a',c:q.a.c,events:q.a.events,mount:q.a.m},q.l,at,shownIn(q.a));assert.equal(because({id:'a'}),q.line);assert.equal(because({id:'b'}),'');assert.equal(because(undefined),'')}
