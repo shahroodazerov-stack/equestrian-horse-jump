@@ -18,8 +18,9 @@ export type Thing={kind:'chair'|'stick'|'bale'|'rug'|'dog'|'sits'|'terrier'|'pra
  hand?:[number,number,number]}
 export type Field={people:Guest[],things:Thing[],walkers:Guest[]}
 
-// The fences everybody wants to have seen: the water, the last one, and what the course is known for.
-const known:Record<string,number[]>={autumn:[2,9],alps:[4],jungle:[5],shore:[1],blossom:[4],lavender:[1],heather:[4],bluegrass:[5]}
+// The fences everybody wants to have seen: the water, the last one, and what the course is known
+// for, which its own line in content/country.ts names.
+const known:Record<string,number[]>={autumn:[13],alps:[14],jungle:[13],shore:[8],blossom:[4],lavender:[13],heather:[13],bluegrass:[14]}
 export const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt&&g.num>0)
 export function famous(c:Course,g:Gate){return fordsOf(c).includes(g.num)||g.num===fences(c).at(-1)!.num||!!known[c.land??'']?.includes(g.num)}
 // Metres before the fence (z) and to the side of it (x), as seen from the track.
