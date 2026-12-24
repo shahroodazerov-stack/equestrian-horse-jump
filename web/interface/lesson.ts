@@ -199,10 +199,10 @@ export class Lesson{
   const {run,course:c}=this,s=run.s,i=s[24],near=approach(c,s),mine=near&&near.index===i?near:undefined,at=this.far[run.j]??0
   const bend=this.bends.find(b=>b.to>at+2.5),far=bend?bend.at-at:999
   const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
-  const held=this.run.rec.steps.at(-1)?.input??[]
-  return {horse:this.horse,look:this.look(),legs:run.version>=ownBody&&!unpackAssists(run.rec.help).takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
+  const held=this.run.rec.steps.at(-1)?.input??[],help=unpackAssists(held[6]??run.rec.help)
+  return {horse:this.horse,look:this.look(),legs:run.version>=ownBody&&!help.takeOff,fell:this.fell,gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
    strides:mine&&s[25]>=0?mine.strides:Infinity,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,
-   fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<6?0:unpackAssists(run.rec.help).eye),
+   fit:this.eye.look(s,Math.sign((held[4]??0)-.6*(held[3]??0)),this.number<6?0:help.eye),
    beats:this.beats,idle:this.last,missed:this.missed>0,power:s[St.Impulsion],balance:s[11],against:s[St.Against],took:this.took,gave:this.gave}
  }
  // The line on the screen now.

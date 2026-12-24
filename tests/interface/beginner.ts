@@ -72,7 +72,7 @@ export class Beginner{
   if(h&&clock>=h.at&&/\{jump\}|Keep that/.test(h.text))this.legging=clock+2.5
   // A horse that has stopped under him twice for want of a leg gets one in every stride from then on.
   if(own&&h!==this.waited&&h&&clock>=h.at&&/waits for your leg/.test(h.text)){this.waited=h;this.stopped++}
-  if(own&&this.stopped>1)this.legging=clock+.1
+  if(own&&(this.schooled||this.stopped>1))this.legging=clock+.1
   if(own&&s[5]<3){if(clock<=this.legging&&clock>this.knock){this.knock=clock+this.within(.38,.6);this.tap('jump',this.within(.1,.2))}return}
   if(clock>this.legging||s[19]>=0||s[5]<3)return
   const to=own?((1.5+.17*rate-s[7]%1)%1)/rate:(1-s[7]%1)/rate

@@ -19,7 +19,7 @@ function go(n:number,ease:Ease,then?:{at:number,ease:Ease}){
  while(!run.finished&&run.s[0]<9000&&l.back<6){
   const m=empty();m[6]=help
   if(then&&run.s[0]===then.at){assert.match(l.help(then.ease),/^(Orion|You)/);assert.ok(l.say().length>10,'She says what is different')}
-  if([4,300,600].includes(run.s[0]))m[5]=1
+  if([4,300,600,900].includes(run.s[0]))m[5]=1
   run.step(m,listen);l.frame()
   if(help!==helpOf(n,false)||run.follow)asked++
  }
