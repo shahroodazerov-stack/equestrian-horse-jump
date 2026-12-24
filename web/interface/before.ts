@@ -27,8 +27,7 @@ import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
 import {dayRidden} from './today-page'
 import {chooses} from './tack'
-import {aidsOf,ownLeg} from './aids'
-import {ratedVersion} from '../riding-core'
+import {task} from './ladder-page'
 import {fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
@@ -64,7 +63,7 @@ function facts():[string,string][]{
 function under(){
  const c=app.course,name=titleOf(c).replace(/ (\d\.\d\d m)$/,', $1'),jumps=c.g.filter(g=>g.k&&!g.alt),with_=c.mode===0||c.mode===3?/\d m\b/.test(name)?'':', '+tall(c)+' m':c.mode===2?', '+tr`${jumps.length} fences`:''
  if(app.round)return tr`${programs.find(a=>a.id===app.round!.id)!.name}, round ${app.round.stage+1}`+with_
- return (name===townOf(c)?tr`Cross-country`:name)+with_+(ownLeg(c,ratedVersion)&&aidsOf(app.cfg).takeOff?'. '+tr`Above 1.30 m you close the leg yourself.`:'')
+ return (name===townOf(c)?tr`Cross-country`:name)+with_
 }
 type Choice=[act:string,name:string,state?:string]
 function choices():[Choice[],Choice[]]{
@@ -86,7 +85,7 @@ export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c)
  // An arena that is built already stands there with the page. No still between.
  const there=standsBuilt()&&!low()
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:''}<footer class="bar">${foot()}</footer></div>`
+ ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
 }
 const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;f.innerHTML=foot();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}

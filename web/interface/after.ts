@@ -38,6 +38,7 @@ import {placed} from './rosette-won'
 import {reason,sheetOf,table as lay,type Sheet} from './sheet'
 import {trainer as rail} from '../show/voice/shared'
 import {todayWords} from './today-page'
+import {stays} from './ladder-page'
 import './stage.css'
 import './after.css'
 export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
@@ -121,7 +122,7 @@ export function after(){
  const gain=atHome?'':!done?ended(r.status):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
- const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[again?.text,day?.next,own||q.filed?'':lineWords(a.clear),...notes].filter(Boolean)[0]??''
+ const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[stays(ride),again?.text,day?.next,own||q.filed?'':lineWords(a.clear),...notes].filter(Boolean)[0]??''
  const because=atHome?atHome.text:first?.said??reason(q,at),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>

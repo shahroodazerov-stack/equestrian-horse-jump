@@ -160,9 +160,9 @@ async function reach(p,name,again=2){
 }
 // Pages and the way to each from the main menu.
 const routes={
- 'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','drill2','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
+ 'Main menu':[],Training:['else','train'],'Less help':['else','train','drill2'],'Before a ride with less help':['else','train','drill2','less4'],'Cross-country school':['else','train','drill3','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
  'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
- Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','drill2','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
+ Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','drill3','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
  'Controls, reins':['else','settings','controls'],...Object.fromEntries(['legs','seat','gaits','camera','game','sticks'].map(g=>['Controls, '+g,['else','settings','controls','group-'+g]])),'Controls of a dressage test':['else','comp','disc1','quick0','before-more','controls'],
  ...Object.fromEntries(['Riding','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }

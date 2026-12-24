@@ -18,6 +18,7 @@ import {aidsOf,change,easeOf,presetAids,presetOf,setAids,sets,working,type Aids,
 import {tr} from '../../content/text'
 import {closeup,ready,stage} from './closeups'
 import {tryPrompt} from './try-it'
+import {giveBack} from './ladder-page'
 import './stage.css'
 import './aids-page.css'
 type Name=keyof Aids
@@ -131,8 +132,10 @@ function keep(a:Aids,by=1){
  }
  show()
 }
-on('aids',()=>{if(['settings','brief','pause'].includes(app.screen))from=app.screen;aidsPage()})
+on('aids',()=>{if(['settings','brief','pause'].includes(app.screen))from=app.screen;if(from==='settings')giveBack();aidsPage()})
 on('preset-*',(_,a)=>{const p=a.slice(7) as Preset;if(p in presetAids)choose(p)})
 onScreen('aids',{open:aidsPage})
+// One aid for the pages that speak of a single one: its name, its keys and what the rider does.
+export const aidLine=(k:Name)=>{const q=about()[k];return {name:q.name,keys:q.keys.map(a=>cap(input,a,!old(),own())).join(''),yours:q.yours}}
 // The way in from other pages, with what is set in one word.
 export const aidsName=()=>{const p=presetOf(mine());return p?names()[p]:tr`Your own`}
