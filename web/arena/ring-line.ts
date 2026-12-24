@@ -23,6 +23,7 @@ const both=(k:Craft,fn:()=>void)=>{fn();k.in(0,0,0,fn,{ry:PI})}
 const black=painted(0x17191c,{wear:.2}),white=painted(0xf6f3ea,{wear:.4})
 const dark=(c:number)=>{const q=new T.Color(c);return .3*q.r+.59*q.g+.11*q.b<.30}
 type Ask={k:Craft,text:string,end:boolean,a:number,b:number,c:number}
+// On a pier the board hangs on both faces: one in its middle would show only its ends.
 // The sign: a framed board, the word on both faces, checks under a finish.
 function sign({k,text,end,a,b,c}:Ask,y:number,w=.98,h=.34,ground=a,rim:Mat=painted(b,{wear:.5})){
  k.box(rim,0,y,0,w+.06,h+.06,.032);k.box(painted(ground,{wear:.35}),0,y,0,w,h,.044,{b:0})
@@ -48,9 +49,9 @@ const makes:Record<string,(q:Ask)=>void>={
   const r=.43,y=1.16;both(k,()=>{k.cut(painted(end?0xf6f3ea:a),arc(0,y,r-.04,r-.04,0,2*PI,28).slice(0,-1),.012,.02,{b:.002});word(k,text,end||!dark(a)?black:white,0,y,.026,.60,.17)});const P=arc(0,y,r,r,0,2*PI,25).slice(0,-1);for(let i=0;i<24;i++){const [x,v]=P[i],[u,w]=P[(i+1)%24];k.rod(painted(i%6<3?0xf6f3ea:0xd0353a),[x,v,0],[u,w,0],.055,.055,8)}},
  // An iron arm with a lantern, the sign hangs below.
  lantern(q){const {k,a}=q,m=iron(0x23282a);k.turn(m,[[.22,0],[.22,.05],[.12,.10],[.10,.30],[.13,.33],[.05,.44],[.042,2.25],[.07,2.28],[.03,2.36]],0,0,0,{n:12});const L=[[.09,2.36],[.14,2.66]] as const;for(let i=0;i<6;i++){const t=i*PI/3;k.rod(m,[L[0][0]*cos(t),L[0][1],L[0][0]*sin(t)],[L[1][0]*cos(t),L[1][1],L[1][0]*sin(t)],.008,.008,4)}k.turn(lamp(a===0xb4262a?0xff5a3a:0xffdca0,.5),[[.08,2.38],[.13,2.65]],0,0,0,{n:6});k.turn(m,[[.18,2.66],[.09,2.80],[.02,2.84],[0,2.92]],0,0,0,{n:6});for(const s of [-1,1])k.rod(m,[0,1.98,0],[s*.52,1.98,0],.014,.014,6);for(const s of [-1,1])k.rod(m,[s*.42,1.98,0],[s*.42,1.80,0],.007,.007,4);sign(q,1.62,.94,.34)},
- brick(q){const {k}=q,b=M('brick',0xb06a52,{wear:.3}),s=M('stone',0xd9d2c2,{wear:.3});pier(k,b,s,1.62);k.box(iron(0x23282a),0,1.22,0,.50,.05,.50);sign(q,1.22,.92,.32)},
+ brick(q){const {k}=q,b=M('brick',0xb06a52,{wear:.3}),s=M('stone',0xd9d2c2,{wear:.3});pier(k,b,s,1.62);k.box(iron(0x23282a),0,1.22,0,.50,.05,.50);for(const s of [-1,1])k.in(0,0,s*.27,()=>sign(q,1.22,.92,.32))},
  lime(q){const {k,c}=q,m=M('plaster',0xfaf7ee,{wear:.5,rough:.9}),t=M('clay',0xc7693f,{wear:.35,rough:.8});k.box(m,0,.86,0,.50,1.72,.42,{b:.02});k.box(painted(c),0,.13,0,.515,.26,.435,{b:.004});for(const e of [0,PI])k.in(0,0,0,()=>pantiles(k,t,-.30,.30,1.84,0,.30,.12,.13),{ry:e});k.rod(t,[-.32,1.88,0],[.32,1.88,0],.05,.05,8);k.in(0,0,0,()=>sign(q,1.24,.92,.32),{s:[1,1,10]})},
- coral(q){const {k}=q;pier(k,M('coral',0xe8d7ba,{wear:.3}),M('coral',0xf6ecd8,{wear:.2}),1.62,.46);sign(q,1.20,.94,.34)}
+ coral(q){const {k}=q;pier(k,M('coral',0xe8d7ba,{wear:.3}),M('coral',0xf6ecd8,{wear:.2}),1.62,.46);for(const s of [-1,1])k.in(0,0,s*.27,()=>sign(q,1.20,.94,.34))}
 }
 const stones:Record<number,Mat>={0x0f63a8:M('marble',0xf4f1ea,{wear:.25}),0xcdbb97:M('travertine',0xf0dfbf,{wear:.3}),0xb9643c:M('sandstone',0xe0a878,{wear:.3}),0x0f6a52:M('stone',0xb9a78e,{wear:.3})}
 // By the row of the arena.

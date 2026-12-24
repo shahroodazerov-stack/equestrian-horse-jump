@@ -144,15 +144,52 @@ export function passage(south:T.Group,entry:number,trim:number,gold:number,class
  mesh(g,shoe,gold,0,5.633,-13.239).rotation.z=Math.PI*.859
 }
 
+// In the open there is no tunnel: the lane goes on under the sky between the houses
+// of the forecourt (web/arena/forecourt.ts) to the warm-up ring. Each place has its
+// own edge along it, lights, and a field gate at the end that stands open.
+// Edge: rails, boards, wall, rope, cane (woven), pales. One row per arena.
+type Lane=[edge:'rails'|'boards'|'wall'|'rope'|'cane'|'pales',paint:number,cap:number,light:'lantern'|'bowl'|'globe'|'none',post:number]
+const lanes:Record<number,Lane>={0:['wall',0xf1ede2,0x1a5fa0,'bowl',0xf1ede2],1:['boards',0xf4f1e4,0x17503f,'lantern',0x17503f],2:['rails',0x8b5d38,0x6d4427,'lantern',0x7a4d2c],3:['pales',0x1b5a3f,0xd9b35a,'globe',0x15402e],4:['wall',0xc9b184,0xe2d3ae,'lantern',0xcdbb97],
+ 6:['rope',0xf5f3ee,0x8c4a26,'globe',0x8c4a26],7:['wall',0xe0cda6,0xb98a45,'lantern',0xe6d6b6],9:['pales',0x1a2430,0xc9a24a,'lantern',0x1a2430],10:['rails',0xf6f4ec,0xf6f4ec,'none',0xf6f4ec],11:['pales',0x1c2f52,0xc9a24a,'lantern',0xe6dabf],12:['wall',0xdccba8,0xe9dcbf,'lantern',0xdccba8],
+ 13:['cane',0xe6dcc0,0x1f5fa8,'lantern',0xfaf7ee],14:['wall',0x8a4432,0xc9bda2,'lantern',0x8a4432],15:['boards',0xf1ead8,0xb03a2c,'lantern',0x8a3a2c],16:['rails',0xa9764a,0x8a5f3a,'lantern',0x8a5f3a],17:['boards',0xfbfaf4,0xef7d22,'globe',0x1f4e9c],18:['pales',0xfaf8f0,0xa4382c,'none',0xa4382c],
+ 19:['boards',0xfaf8f1,0x1f6b45,'lantern',0xfaf8f1],20:['wall',0xf7ead9,0xf2a7a0,'globe',0x7fd0cb],21:['pales',0x2f353b,0x55626d,'lantern',0x3b4650],22:['wall',0xe0873a,0xf7efdc,'lantern',0xd9487a],23:['rope',0xb0814e,0x1b7a50,'globe',0x9d7449],24:['boards',0xa42828,0xc79a4a,'lantern',0xa42828],
+ 25:['cane',0xb59a5c,0x5a4030,'lantern',0x8a6240],26:['rails',0xb0a89a,0x2f5a46,'none',0x2f5a46],27:['wall',0xc98a58,0xb87a4a,'bowl',0xc98a58],28:['cane',0xc9b283,0xfaf6ec,'lantern',0xfaf6ec],29:['wall',0xf7f3e8,0x2456a4,'lantern',0xf7f3e8],30:['wall',0xfcfaf3,0xb5653c,'lantern',0xfcfaf3],31:['wall',0xa8603e,0x1f7f95,'globe',0xe2cfa6]}
+export const laneOf=(site:number)=>lanes[site]??lanes[1]
+export function wayIn(south:T.Group,entry:number,site:number){
+ const [edge,paint,cap,light,post]=laneOf(site),g=group(south,-entry,0,0),x=3.28,z0=-4.4,z1=-24.6,step=2.02;g.name='South approach'
+ const wall=edge==='wall'||edge==='boards',tone=(k:number)=>new T.Color(paint).multiplyScalar(k).getHex()
+ for(const s of [-1,1]){
+  if(edge==='wall'){box(g,paint,s*x,.46,(z0+z1)/2,.36,.92,z0-z1);box(g,tone(.86),s*x,.09,(z0+z1)/2,.44,.18,z0-z1);box(g,cap,s*x,.965,(z0+z1)/2,.50,.09,z0-z1)}
+  for(let i=0;i<=10;i++){const z=z0-i*step,tall=i%5===0
+   // A taller post carries the light.
+   if(!wall||tall){const h=tall?1.62:edge==='rope'?1.02:1.24,w=tall?.30:edge==='rope'?.10:.13;box(g,tall?post:edge==='cane'||edge==='rope'?cap:paint,s*x,h/2,z,w,h,w);if(tall){box(g,cap,s*x,h+.03,z,w+.14,.07,w+.14);box(g,post,s*x,.12,z,w+.12,.24,w+.12)
+     if(light==='lantern'){box(g,0x23282a,s*x,h+.10,z,.24,.06,.24);box(g,0xffe2a6,s*x,h+.29,z,.17,.32,.17);for(const a of [-1,1])for(const b of [-1,1])box(g,0x23282a,s*x+a*.095,h+.29,z+b*.095,.025,.34,.025);rod(g,0x23282a,V(s*x,h+.46,z),V(s*x,h+.62,z),.18,.02,4)}
+     else if(light==='globe'){rod(g,cap,V(s*x,h+.06,z),V(s*x,h+.16,z),.07,.05,8);mesh(g,new T.SphereGeometry(.17,12,8),0xfff1cf,s*x,h+.30,z)}
+     else if(light==='bowl'){rod(g,cap,V(s*x,h+.06,z),V(s*x,h+.30,z),.09,.27,12);rod(g,0xf0a845,V(s*x,h+.29,z),V(s*x,h+.32,z),.23,.22,12)}}}
+   if(i===10)break
+   const m=z-step/2
+   if(edge==='rails')for(const [y,k] of [[.40,.94],[.78,1],[1.14,1.04]])box(g,tone(k),s*x,y,m,.06,.14,step)
+   else if(edge==='boards'){for(let j=0;j<4;j++)box(g,j===3?cap:tone([.93,1,.97][j]),s*x,.17+j*.27,m,.07,.25,step-.02);box(g,cap,s*x,1.16,m,.16,.05,step)}
+   else if(edge==='pales'){for(const y of [.28,.96])box(g,paint,s*x,y,m,.05,.08,step);for(let j=0;j<11;j++){const q=z-(j+.5)*step/11;box(g,j%2?paint:tone(1.06),s*(x+.035),.62,q,.025,1.1,.07);if(paint<0x800000)box(g,cap,s*(x+.035),1.21,q,.04,.07,.04)}}
+   else if(edge==='rope')for(const y of [.55,.92]){let last=V(s*x,y,z);for(let k=1;k<=5;k++){const t=k/5,p=V(s*x,y-.52*t*(1-t),z-t*step);rod(g,paint,last,p,.022,.022,5);last=p}}
+   else if(edge==='cane'){for(let j=0;j<18;j++)box(g,tone(.86+.05*((j*7)%5)),s*x,.60+.03*((j*3)%2),z-(j+.5)*step/18,.05,1.14,step/18-.012);for(const y of [.25,.95])box(g,cap,s*(x-.045),y,m,.04,.07,step)}
+  }
+  // The field gate at the end, turned back out of the way.
+  const p=group(g,s*3.55,0,z1-.5);box(p,post,0,1.0,0,.42,2.0,.42);box(p,cap,0,2.05,0,.60,.10,.60);mesh(p,new T.SphereGeometry(.19,12,8),cap,0,2.28,0)
+  const l=group(p,s*.1,0,-.3);l.rotation.y=s*.5;for(const y of [.30,.56,.86,1.22])box(l,edge==='wall'?cap:paint,0,y,-1.7,.05,.10,3.3);for(const z of [-.08,-3.32])box(l,edge==='wall'?cap:paint,0,.75,z,.09,1.24,.10);const d=box(l,edge==='wall'?cap:paint,.04,.76,-1.7,.03,.08,3.36);d.rotation.x=.27
+ }
+}
+
 // The apron extends outside the travelling shadow map. Integrate the
 // lintel, roof, sidewalls and doors along the venue's key direction.
 // Positive Z now runs from the ring into the passage.
-export function approachSoil(sun:T.Vector3,night:boolean,soft:boolean,low:boolean){
- const bounds=[
+// With `open` there is no roof over the lane and no shade but that of its edges.
+export function approachSoil(sun:T.Vector3,night:boolean,soft:boolean,low:boolean,open=false){
+ const bounds=(open?[]:[
   [0,5.241,17.865,7.752,.541,7.936],[0,5.596,14.02,8.53,1.53,1.966],
   [-3.529,2.52,17.536,.829,5.04,7.85],[3.529,2.52,17.536,.829,5.04,7.85],
   [0,2.5,21.31,6.89,5,.415]
- ].map(([x,y,z,w,h,d])=>new T.Box3().setFromCenterAndSize(V(x,y,z),V(w,h,d)))
+ ]).map(([x,y,z,w,h,d])=>new T.Box3().setFromCenterAndSize(V(x,y,z),V(w,h,d)))
  const g=new T.PlaneGeometry(6,26,low?16:32,low?78:156)
  const p=g.attributes.position,color=new Float32Array(3*p.count)
  const axis=sun.clone().normalize(),cone=soft||night?.104:.023
@@ -171,7 +208,7 @@ export function approachSoil(sun:T.Vector3,night:boolean,soft:boolean,low:boolea
    if(bounds.some(box=>ray.intersectBox(box,tmp)))shade++
   }
   const wall=Math.exp(-((3-Math.abs(x))**2)*7)
-  const recess=1/(1+Math.exp(1.33*(14.385-d)))
+  const recess=open?0:1/(1+Math.exp(1.33*(14.385-d)))
   const contact=wall*(.097+.287*Math.exp(-((d-3*Math.round(d/3))**2)*6))
   const occlusion=1-contact-.44*recess-.175*wall*recess
   const roof=shade/samples.length*(night?.32:soft?.45:.66)

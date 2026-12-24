@@ -130,24 +130,25 @@ export function skins(root:T.Object3D,m:T.Material,list:{P:(u:number,v:number)=>
 // A high mountain far away: rock in beds, snow that lies where it is not too
 // steep and fills the gullies, woods at the foot. The air grows thicker towards
 // the foot (mist), so the outline never stands on the horizon like a card.
-export type Summit={x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name:string,murk:number,k:number,mist?:number,damp?:number,rock:number,rock2:number,white?:number,line:number,soft:number,gully?:number,steep?:number,tree?:number,wood?:number,wood2?:number,grain?:number}
+export type Summit={x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,name:string,murk:number,k:number,mist?:number,damp?:number,rock:number,rock2:number,white?:number,line:number,soft:number,gully?:number,steep?:number,tree?:number,wood?:number,wood2?:number,grain?:number,run?:number}
+// run is how much of the pattern runs straight down (1) instead of along the beds (0).
 export function summit(root:T.Object3D,o:Summit){
  const p:number[]=[],i:number[]=[],dip:number[]=[],{nx,nz}=o,H:number[]=[],W=nx+1,at=(j:number,a:number)=>H[Math.max(0,Math.min(nz,j))*W+Math.max(0,Math.min(nx,a))],cell=((o.x1-o.x0)/nx+(o.z1-o.z0)/nz)/2
  for(let j=0;j<=nz;j++)for(let a=0;a<=nx;a++)H.push(max(-6,o.h(o.x0+(o.x1-o.x0)*a/nx,o.z0+(o.z1-o.z0)*j/nz)))
  for(let j=0;j<=nz;j++)for(let a=0;a<=nx;a++){const y=at(j,a);p.push(o.x0+(o.x1-o.x0)*a/nx,y,o.z0+(o.z1-o.z0)*j/nz);dip.push(((at(j-1,a)+at(j+1,a)+at(j,a-1)+at(j,a+1))/4-y)/cell);if(j&&a){const q=j*W+a;if(max(H[q],H[q-1],H[q-W],H[q-W-1])>-5)i.push(q-W-1,q-1,q-W,q-W,q-1,q)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('dip',new T.Float32BufferAttribute(dip,1));g.setIndex(i);g.computeVertexNormals()
- const c=(v:number)=>'vec3('+new T.Color(v).toArray().map(x=>x.toFixed(4)).join(',')+')',n=(v:number)=>v.toFixed(4),s0=o.grain??1,m=new T.MeshStandardMaterial({roughness:.95})
+ const c=(v:number)=>'vec3('+new T.Color(v).toArray().map(x=>x.toFixed(4)).join(',')+')',n=(v:number)=>v.toFixed(4),s0=o.grain??1,run=o.run??1,m=new T.MeshStandardMaterial({roughness:.95})
  m.onBeforeCompile=s=>{
   s.vertexShader='attribute float dip;varying vec3 at3,n3;varying float dip_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);dip_=dip;')
   s.fragmentShader=`varying vec3 at3,n3;varying float dip_;${noise}
    float beds(vec2 v){return gn(vec2(v.x*.006,v.y*.11+4.*gn(v*.012)))*.55+gn(vec2(v.x*.021+7.,v.y*.29+2.*gn(v*.03)))*.45;}
    float runs(vec2 v){float w=v.x+7.*gn(v*vec2(.03,.05));return gn(vec2(w*.09,v.y*.016))*.5+gn(vec2(w*.24,v.y*.045))*.3+gn(vec2(w*.55,v.y*.12))*.2;}
-   float crag(vec2 v){return beds(v)*.45+runs(v)*.55;}
+   float crag(vec2 v){return beds(v)*${n(1-.55*run)}+runs(v)*${n(.55*run)};}
    vec3 lean_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
     vec3 n=normalize(n3);vec2 v=vec2(at3.x+at3.z*.37,at3.y)/${n(s0)};float y=at3.y,big=gn(v*vec2(.013,.02)),mid=gn(v*vec2(.05,.075)),fine=gn(v*vec2(.17,.25)),h0=crag(v);
     vec3 rock=mix(${c(o.rock2)},${c(o.rock)},smoothstep(.34,.66,h0+.2*(mid-.5)))*(.74+.5*fine);
-    float lie=n.y+dip_*${n(o.gully??.5)}+.22*(mid-.5)+.16*(runs(v)-.5),deepness=dip_*${n((o.gully??.5)*o.soft)};
-    float snow=smoothstep(${n((o.steep??.62)-.09)},${n((o.steep??.62)+.09)},lie)*smoothstep(${n(o.line-o.soft)},${n(o.line+o.soft)},y+${n(o.soft*1.5)}*(big-.5)+${n(o.soft*.9)}*(runs(v)-.5)+deepness);
+    float lie=n.y+dip_*${n(o.gully??.5)}+.22*(mid-.5)+${n(.16*run)}*(runs(v)-.5),deepness=dip_*${n((o.gully??.5)*o.soft)};
+    float snow=smoothstep(${n((o.steep??.62)-.09)},${n((o.steep??.62)+.09)},lie)*smoothstep(${n(o.line-o.soft)},${n(o.line+o.soft)},y+${n(o.soft*1.5)}*(big-.5)+${n(o.soft*.9*run)}*(runs(v)-.5)+deepness);
     float green=smoothstep(${n((o.tree??-99)+24)},${n((o.tree??-99)-24)},y+34.*(big-.5)+20.*(mid-.5))*smoothstep(.40,.62,n.y+.2*(fine-.5));
     vec3 col=mix(rock,mix(${c(o.wood??0x2d4427)},${c(o.wood2??0x66793f)},clamp(big*.8+mid*.5-.1,0.,1.))*(.7+.55*fine),green);
     col=mix(col,${c(o.white??0xeef2f7)}*(.88+.16*runs(v)),snow);diffuseColor.rgb=col;deep_=mix(.62+.55*h0,1.,snow*.8);
