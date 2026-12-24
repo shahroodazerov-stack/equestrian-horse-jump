@@ -14,8 +14,9 @@ export const faded=[0x86443a,0x4e6680,0x5f7258,0xa58543,0x3d4046,0x77684f] as co
 export const things=[
  // Along the left rail, where somebody has been at work this morning.
  {x:-43.4,z:37.7,r:1.4,h:1.3},{x:-42.5,z:34.1,r:1.2,h:.9},{x:-43.6,z:29.6,r:2.0,h:.9},{x:-44.0,z:24.6,r:1.3,h:1.7},
- // Jumps that nobody needs today, and the tractor at the end of its lanes.
- {x:-8.6,z:34.6,r:2.0,h:1.5},{x:42.4,z:22.4,r:2.0,h:1.4},{x:42.7,z:15.8,r:2.0,h:1.5},{x:9.4,z:-56.6,r:2.1,h:1.4},{x:-10.2,z:-53.6,r:2.4,h:1.8},
+ // Jumps that nobody needs today, and the tractor at the end of its lanes. Nothing
+ // may stand further in: a practised line comes to x 34 and to z -46.
+ {x:-42.3,z:16.9,r:2.0,h:1.5},{x:42.4,z:22.4,r:2.0,h:1.4},{x:42.7,z:15.8,r:2.0,h:1.5},{x:9.4,z:-56.6,r:2.1,h:1.4},{x:-10.2,z:-53.6,r:2.4,h:1.8},
  {x:42.8,z:-57.4,r:1.6,h:1.7},{x:-43,z:-57.8,r:1.3,h:.5}]
 export function gear(near:Craft,far:Craft,ground:Ground,low:boolean,posts:readonly {x:number,z:number}[]=[]){
  const q=rand(9041),pole=(k:Craft,x:number,y:number,z:number,l:number,c:number,yaw:number)=>k.in(x,y,z,()=>{const n=5,p=l/n;for(let i=0;i<n;i++)k.rod(painted(i%2?c:0xc4bca8,{wear:.95,rough:.6}),[-l/2+p*i,0,0],[-l/2+p*(i+1),0,0],.0505,.0505,low?8:14)},{ry:yaw})
@@ -43,14 +44,15 @@ export function gear(near:Craft,far:Craft,ground:Ground,low:boolean,posts:readon
  },{ry:-1.52})
  // --- three wings against the rail, one of them with its foot off
  near.in(-44.05,0,24.6,()=>{const k=near;[[.02,.16,faded[1],0],[.17,.21,0xa39a86,1],[.33,.27,faded[0],0]].forEach(([z,lean,c,kind],i)=>k.in(.09*(i%2)-.35,0,z,()=>wing(k,kind,c,1.52+.06*i,i===2),{rx:-lean,ry:.05*(i-1)}))},{ry:PI/2-.08})
- // --- jumps that nobody needs today: they stand where no line goes
+ // --- jumps that nobody needs today: along the rails, for the duels and the lines
+ // that are practised at home cross every other part of the ring
  const spare=(k:Craft,x:number,z:number,ry:number,a:number,b:number,white:number,down:number)=>k.in(x,0,z,()=>{
   for(const s of [-1,1])k.in(s*1.72,0,0,()=>wing(k,a%3,faded[b],1.46+.05*s,s<0),{ry:.10*s,rz:.012*s})
   pole(k,.02,.86,.03,3.5,faded[b],0);if(!down)pole(k,-.02,.52,.04,3.5,faded[(b+2)%6],0);else{pole(k,.25,.052,.55,3.5,faded[(b+2)%6],.16);pole(k,-.2,.052,.78,3.5,faded[(b+3)%6],-.05)}
   // A second pair, one behind the other, waits for its poles.
   for(let i=0;i<2;i++)k.in(-1.05+.10*i,0,-.62-.17*i,()=>wing(k,(a+2)%3,white,1.38+.08*i,false),{rx:-.05-.05*i,ry:.12+.06*i})
  },{ry})
- spare(near,-8.6,34.6,.42,0,1,0x9c9482,1);spare(far,42.4,22.4,PI/2+.07,1,0,0x8f8876,0);spare(far,42.7,15.8,PI/2-.05,0,2,0xa79f8c,1);spare(far,9.4,-56.6,.05,1,3,0xb5ad9a,0)
+ spare(near,-42.3,16.9,-PI/2+.11,0,1,0x9c9482,1);spare(far,42.4,22.4,PI/2+.07,1,0,0x8f8876,0);spare(far,42.7,15.8,PI/2-.05,0,2,0xa79f8c,1);spare(far,9.4,-56.6,.05,1,3,0xb5ad9a,0)
  // --- the old tractor with its chain harrow, where the lanes end
  far.in(-10.2,0,-53.4,()=>tractor(far,'grey',0x6f7f86,0x8a4334,'chain',1),{ry:-PI/2-.16})
  // --- wings that lean together, one with its foot off
