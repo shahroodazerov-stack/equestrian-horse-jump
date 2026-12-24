@@ -15,7 +15,7 @@ import {skyKind} from './skies'
 
 export type Spot={
  plate:number                      // which photographed sky, see content/skies.json
- turn?:number                      // degrees that its clouds are turned away from the sun, clockwise from above
+ turn?:number                      // degrees that its clouds are turned away from the sun, clockwise from above. Under broken cloud the bright side lies behind the start, or one looks into white
  sun?:[number,number]              // where the sun stands: degrees to the right of straight ahead, degrees of height. Without it the survey says
  rig?:Partial<Rig>                 // light that differs from the row of the plate
  clouds?:[number,number]|false     // share of the ground in their shade, and how much sun they take
@@ -39,11 +39,11 @@ export const spots:Record<string,Spot>={
  // One in the afternoon in July. The sun is nearly overhead, the sky pale.
  athens:{plate:0,sun:[118,64],rig:s(6.0,[1.05,1,.93],1.0,1.34,.0003),clouds:false,mood:{fill:.22,contrast:1.20}},
  // High grey cloud, a weak sun behind it.
- aachen:{plate:10,sun:[-37,50],rig:s(1.7,[1.03,1,.96],2.6,1.36,.0004,{disc:false}),clouds:false,row:'flat'},
+ aachen:{plate:30,turn:0,sun:[-37,50],rig:s(1.7,[1.03,1,.96],2.6,1.36,.0004,{disc:false}),clouds:false,row:'flat'},
  // Clear, early afternoon.
  calgary:{plate:2,sun:[-118,48],rig:s(5.5,[1.05,1,.92],1.05,1.36,.0002)},
  // Broken cloud after a wet morning.
- dublin:{plate:17,sun:[52,46],rig:s(3.4,[1.04,1,.94],2.0,1.36,.0004,{disc:false}),clouds:[.46,.55],damp:.12,row:'broken'},
+ dublin:{plate:17,turn:-182,sun:[52,46],rig:s(3.4,[1.04,1,.94],2.0,1.36,.0004,{disc:false,relief:.8}),clouds:[.46,.55],damp:.12,row:'broken'},
  // Six in the evening in May. One of the few with a warm low sun.
  rome:{plate:25,sun:[146,24],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
@@ -57,7 +57,7 @@ export const spots:Record<string,Spot>={
  // for bluer lamps. In the photographs of the show it is pale and grey.
  hall:{plate:5,row:'final',sand:[.78,.93,1.24]},
  // Overcast. The sand is still damp.
- london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006),clouds:false,damp:.34,row:'flat'},
+ london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006,{relief:1.7}),clouds:false,damp:.34,row:'flat'},
  // Big clouds, sun in between.
  hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken',mood:{leaf:.34}},
  // Noon in May.
@@ -73,9 +73,9 @@ export const spots:Record<string,Spot>={
  // Clear, and cloud over the hills.
  stgallen:{plate:14,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66],mood:{leaf:.30}},
  // Overcast, the ground damp.
- rotterdam:{plate:36,turn:-62,rig:s(.7,[1.02,1,.98],2.7,1.46,.0006),clouds:false,damp:.10,row:'flat'},
+ rotterdam:{plate:30,turn:170,rig:s(.7,[1.02,1,.98],2.7,1.46,.0006),clouds:false,damp:.10,row:'flat'},
  // Cloud off the sea. No shadows to speak of.
- falsterbo:{plate:21,sun:[84,46],rig:s(2.3,[1.03,1,.96],2.5,1.40,.0004,{disc:false}),clouds:false,row:'flat',mood:{contrast:1.18}},
+ falsterbo:{plate:21,turn:-228,sun:[84,46],rig:s(2.3,[1.03,1,.96],2.5,1.40,.0004,{disc:false}),clouds:false,row:'flat',mood:{contrast:1.18}},
  // February, noon, without a cloud.
  wellington:{plate:16,sun:[128,46],rig:s(5.7,[1.05,1,.93],1.05,1.32,.0003),clouds:false},
  // Two in the afternoon on white sand.
@@ -85,7 +85,7 @@ export const spots:Record<string,Spot>={
  // The sun stands overhead. Helmets put the faces in the dark.
  mexico:{plate:1,sun:[64,74],rig:s(6.3,[1.04,1,.95],1.0,1.26,.0004),clouds:[.22,.70],mood:{fill:.12,contrast:1.20}},
  // Humid. The sky is white and the sun comes through it.
- rio:{veil:.12,plate:40,sun:[-112,58],rig:s(3.9,[1.05,1,.93],2.1,1.30,.0011,{disc:false}),clouds:false,row:'broken'},
+ rio:{veil:.12,plate:40,sun:[-112,58],rig:s(3.9,[1.05,1,.93],2.1,1.30,.0011,{disc:false}),clouds:false,row:'broken',mood:{sky:1.5}},
  // White haze. No shadow, no blue.
  shanghai:{plate:40,rig:s(.9,[1.04,1,.95],2.8,1.40,.0019,{mist:.35}),clouds:false,row:'flat',mood:{contrast:1.04}},
  // Clear winter noon.
@@ -97,7 +97,7 @@ export const spots:Record<string,Spot>={
  // Clear after the wind.
  ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
  // Cloud from the sea, the sun behind it now and then.
- cascais:{plate:21,sun:[52,50],rig:s(3.0,[1.03,1,.95],2.2,1.34,.0006,{disc:false}),clouds:[.46,.55],row:'broken'},
+ cascais:{plate:21,turn:-162,sun:[52,50],rig:s(3.0,[1.03,1,.95],2.2,1.34,.0006,{disc:false}),clouds:[.46,.55],row:'broken'},
  // March, noon.
  vejer:{plate:2,sun:[84,44],rig:s(5.4,[1.06,1,.91],1.2,1.32,.0004),clouds:[.18,.55]},
  // Four in the afternoon in September.
