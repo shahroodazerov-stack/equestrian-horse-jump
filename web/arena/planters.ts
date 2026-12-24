@@ -395,7 +395,7 @@ const makes:Record<Vessel,Make>={
 export type Place={x:number,z:number,yaw?:number,size?:Size,seed?:number,low?:boolean,y?:number,fine?:number}
 // Between `openRing` and `closeRing` everything goes into one lot. A planter
 // asked for at any other time stands there at once.
-export const openRing=(root:T.Object3D,site:number,low:boolean)=>(comeTo(site),openLot(root,{site,low,craft:new Craft(low,site),leaves:new Leaves(low,site)}))
+export const openRing=(root:T.Object3D,site:number,low:boolean)=>(comeTo(site),openLot(root,{site,low,craft:new Craft(low,site),leaves:new Leaves(low,site),wings:[]}))
 const finish=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,depth:boolean)=>{
  const out:T.Mesh[]=[]
  if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined),depth);m.name='Planters';strips(m);to.add(m);out.push(m)}
@@ -404,9 +404,9 @@ const finish=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,depth:boole
 }
 export function closeRing(root:T.Object3D){
  const lot=closeLot(root);if(!lot)return []
- const {craft:k,leaves:l,site,low}=lot
+ const {craft:k,leaves:l,site,low,wings}=lot
  // Under the name of the beds the roof and the far shadows of a ring find it.
- const to=new T.Group();to.name='Flower border';root.add(to);return finish(to,site,k,l,low,false)
+ const to=new T.Group();to.name='Flower border';root.add(to);const out=finish(to,site,k,l,low,false);if(k.idx.length)out[0].userData.wings=wings;return out
 }
 // The same vessel for someone who builds it into a larger piece.
 export const vessel=(site:number,size:Size,k:Craft,l:Leaves)=>{const id=identity(site);makes[id.vessel]({k,l,size,site,paint:id.paint,d:id.dyes.map(p=>[...dyes(p)]),r:l.r})}
