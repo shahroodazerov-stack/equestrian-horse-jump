@@ -64,8 +64,8 @@ const over=(cm:number,mount=strong)=>{const q=out(mount);for(let t=0;t<120*3;t++
 {
  const go=(...w:Went[])=>w.reduce(met,beginAt(120));assert.equal(startAt(120),95);assert.equal(startAt(120,135),110);assert.equal(hole,5)
  assert.equal(go('clear','clear').cm,105);assert.equal(go('clear','rail').cm,100);assert.ok(!go('clear','rail').shut);assert.equal(go('rail','clear','rail').cm,100)
- const two=go('clear','rail','rail','clear','clear');assert.ok(two.shut&&two.cm===100&&two.best===100,'Two rails and it stays, and one may still jump it')
- assert.ok(!go('stop').shut,'A stop at an easy one is mine');assert.ok(go('clear','clear','clear','clear','stop').shut);assert.equal(met({...beginAt(165),cm:175},'clear').cm,175)
+ const two=go('clear','clear','clear','rail','rail','clear','clear');assert.ok(two.shut&&two.cm===110&&two.best===110,'Two rails and it stays, and one may still jump it')
+ assert.ok(!go('stop','rail','rail').shut,'Low ones are for warming up');assert.ok(go('clear','clear','clear','clear','stop').shut);assert.equal(met({...beginAt(165),cm:175},'clear').cm,175)
 }
 // --- What stays.
 {

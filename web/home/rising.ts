@@ -35,7 +35,7 @@ export function risingFence(local:T.Group,g:Gate,i:number,low:boolean,material:T
   for(let n=0;n<14;n++){c.fillStyle=`rgba(208,212,210,${.02+.04*r()})`;c.beginPath();c.ellipse(256*r(),160*r(),40+60*r(),10+18*r(),r()-.5,0,7);c.fill()}
   c.save();c.translate(128,86);c.rotate((r()-.5)*.05);c.textAlign='center';c.textBaseline='middle';c.font="600 104px 'Archivo Variable',Arial,sans-serif";c.fillStyle='rgba(232,232,224,.94)';c.fillText((cm/100).toFixed(2),0,0);c.restore()
   // Chalk has holes where the slate is smooth.
-  for(let n=0;n<260;n++){c.fillStyle='rgba(42,45,47,.55)';c.fillRect(256*r(),160*r(),1+4*r(),1+1.5*r())}
+  for(let n=0;n<110;n++){c.fillStyle='rgba(42,45,47,.45)';c.fillRect(256*r(),160*r(),1+5*r(),1+r())}
  }
  const map=canvasTexture(256,160,c=>{ctx=c;write(Math.round(g.h*100))}),slate=new T.Group()
  const face=new T.Mesh(new T.PlaneGeometry(.42,.262),new T.MeshStandardMaterial({map,roughness:.9,metalness:0})),frame=new Craft(low,77)
@@ -46,7 +46,9 @@ export function risingFence(local:T.Group,g:Gate,i:number,low:boolean,material:T
  const update=()=>{
   if(g.h===now)return
   const n=risingPoles(g.h).front;now=g.h
-  order.forEach((q,b)=>{q.level=g.h-.305*b;q.rail.userData.level=q.level;q.rail.visible=cups[b].visible=b<n;cups[b].position.y=q.level;q.rail.position.y=q.level})
+  // What is not in use lies under the sand: the ring draws its poles in one go and asks nobody
+  // whether one of them is visible.
+  order.forEach((q,b)=>{q.level=b<n?g.h-.305*b:-3;q.rail.userData.level=q.rail.position.y=cups[b].position.y=q.level})
   write(Math.round(g.h*100));map.needsUpdate=true
  }
  update()

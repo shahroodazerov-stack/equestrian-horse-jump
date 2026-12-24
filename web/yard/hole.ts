@@ -19,11 +19,11 @@ export const beginAt=(grade:number,done=0):Hole=>({cm:startAt(grade,done),best:0
 export const near=(q:Hole)=>clamp((q.cm-q.grade+15)/20,0,1.75)
 // One jump at it. Clear: one hole up. A rail: once more. Two rails at one height or a horse
 // that stops near its limit: it stays where it is, and can be jumped as often as one likes.
-// A stop at an easy one is mostly the rider's, and counts as a rail.
+// Three holes below what it is ready for nothing ends: there it is mostly the rider's.
 export function met(was:Hole,went:Went):Hole{
  const q={...was,last:went,tries:was.tries+1,asked:tenth(was.asked+near(was))}
  if(went==='clear'){q.best=max(q.best,q.cm);if(!q.shut&&q.cm<highest){q.cm+=hole;q.rails=0}else if(q.cm>=highest)q.shut=true}
- else if(++q.rails>1||went==='stop'&&near(was)>0)q.shut=true
+ else if((++q.rails>1||went==='stop')&&near(was)>0)q.shut=true
  return q
 }
 
