@@ -14,6 +14,7 @@ import {rival} from '../../web/career/rival'
 import {clear,rounds,seasonOf,trades} from '../../web/career/memory'
 import type {Memory} from '../../web/career/facts'
 import {looksOf} from '../../web/show/honour/company'
+import {riderOf} from '../../web/people/ride-rivals'
 import {play,type Level} from '../../tools/career/play'
 
 const pic=new Blob([new Uint8Array(1000)],{type:'image/jpeg'}),kinds=new Map<string,number>(),sizes:number[]=[];let books=0,parted=0,held=0,shows=0
@@ -91,7 +92,7 @@ assert.ok(parted>0,'No horse left');assert.ok(kinds.size>9,[...kinds.keys()].joi
 {
  const parts=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),apart=(a:string,b:string)=>Math.hypot(...parts(a).map((v,i)=>v-parts(b)[i]))
  for(const mine of ['#101f3d','#6e1019','#10382f','#151313','#f4f3ee','#8b9097'])for(let i=0;i<60;i++){const l=looksOf({place:1,name:'Guest '+i,team:'BEL',horse:'Horse '+i},['bright',mine]);assert.ok(apart(l.rider.jacket,mine)>70,mine+' '+l.rider.jacket);assert.ok(apart(l.horse.pad,mine)>70,mine+' '+l.horse.pad)}
- assert.equal(looksOf({place:1,name:'Luana Prates',team:'BRA',horse:'Koenji'},['bright','#101f3d']).rider.jacket,'#8b9097')
+ assert.equal(looksOf({place:1,name:'Luana Prates',team:'BRA',horse:'Koenji'},['bright','#101f3d']).rider.jacket,riderOf('Luana Prates')!.kit.jacket,'She wears her own')
 }
 console.log(`Album: ${books} years, ${Math.min(...sizes)} to ${Math.max(...sizes)} pages, ${parted} horses that left, up to ${held} prints in the drawer. ${[...kinds].map(([k,n])=>k+' '+n).join(', ')}.`)
 void tally
