@@ -97,6 +97,8 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign.sunday .tell{margin:0 0 calc(1.6*var(--big));font-size:1.7rem;font-weight:600;font-stretch:80%}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .campaign.panel{align-items:stretch;padding:2.6vh var(--edge) 2vh}
+ /* The tables run from edge to edge here, so the page around them does too. */
+ .campaign>.body{margin-inline:calc(-1*var(--edge));padding-inline:var(--edge)}
  #ui[data-page] .campaign.panel .ground{height:64vh;translate:none!important}
  #ui[data-page] .campaign.leaf .ground{height:100%}
  #ui[data-page] .campaign .ground[aria-hidden]{display:none}

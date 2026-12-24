@@ -63,6 +63,7 @@
  .campaign.turning .clock dd{font-size:calc(2.8*var(--big))}
  .campaign.turning .offer{font-size:1.06rem;width:auto}
  .campaign.turning .full{flex-basis:26%;width:auto}
+ .campaign.plotted .bar .actions{flex-wrap:wrap;overflow:visible;gap:0}
  .campaign.plotted .bar .primary{font-size:1.12rem;padding-inline:calc(.8*var(--big))}
  .campaign.plotted .bar .secondary{font-size:.86rem;padding-inline:calc(.5*var(--big))}
 }
