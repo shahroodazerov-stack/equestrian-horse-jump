@@ -4,6 +4,8 @@ import {high,nth,type Lang} from './season-weekend'
 
 export const short=(name:string)=>(name.split(' ').slice(1).join(' ')||name).toUpperCase()
 export const secs=(n:number,l:Lang)=>n.toFixed(2).replace('.',l==='de'?',':'.')
+// A round is written like in the list beside it, 1:11.59. Only a gap is in seconds.
+export const clock=(n:number,l:Lang)=>{const c=Math.round(n*100),m=Math.floor(c/6000);return m?`${m}:${secs(c%6000/100,l).padStart(5,'0')}`:secs(n,l)}
 const euros=(n:number,l:Lang)=>l==='de'?n.toLocaleString('de-DE')+'\u00a0€':'€'+n.toLocaleString('en-GB')
 const faults=(n:number,l:Lang)=>l==='de'?`${n} Fehler`:`${n} fault${n===1?'':'s'}`
 type T={
@@ -28,7 +30,7 @@ type T={
 }
 const star=(n:number,l:Lang)=>n?n+'*':l==='de'?'national':'national'
 export const words:T={
- beat:(o,l)=>l==='de'?`${o.name} ${o.f?faults(o.f,l)+', ':''}${secs(o.t,l)}. Schneller ist Platz ${o.place}`:`${o.name} ${o.f?faults(o.f,l)+', ':''}${secs(o.t,l)}. Beat it for ${nth(o.place,l)}`,
+ beat:(o,l)=>l==='de'?`${o.name} ${o.f?faults(o.f,l)+', ':''}${clock(o.t,l)}. Schneller ist Platz ${o.place}`:`${o.name} ${o.f?faults(o.f,l)+', ':''}${clock(o.t,l)}. Beat it for ${nth(o.place,l)}`,
  clear:(o,l)=>l==='de'?`${o.clear} von ${o.gone} sind null. Null reitet das Stechen`:`${o.clear} of ${o.gone} are clear. Clear rides the jump-off`,
  first:(o,l)=>l==='de'?`${o.limit} s erlaubt, ${o.of-1} kommen nach dir`:`${o.limit} s allowed, ${o.of-1} go after you`,
  team:(o,l)=>l==='de'?`${o.ahead} ist ${o.by} Fehler vor ${o.mine}, Platz ${o.place}`:`${o.ahead} is ${faults(o.by,l)} ahead of ${o.mine}, for ${nth(o.place,l)}`,

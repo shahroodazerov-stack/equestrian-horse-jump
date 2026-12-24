@@ -626,6 +626,13 @@ export function accounts(c:Career):Record<string,number>{
  if(y.open!==undefined)out.tack=rest
  return out
 }
+// What a week does to a horse: in the lorry and at the show, or at home with one of the
+// three plans. A page says it before, the end of the week does it.
+export function weekFor(y:State,h:Horse,plan:number,away=false):{fresh:number,fit:number}{
+ const old=h.age>15,slow=(old?.8:1)*(.82+.36*h.fit/100)
+ return {fresh:tenth(clamp(h.fresh+(away?step(y,'groom')?20:10:[31,20,12][plan]*[1,1.2,1.4][step(y,'care')])*slow,0,100)),
+  fit:tenth(clamp(h.fit+(away?1.4:plan===0?-1.8:plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,old?80:100))}
+}
 export function endWeek(c:Career){
  const y=c.state!,v=y.visit
  if(v?.live)return
@@ -634,9 +641,8 @@ export function endWeek(c:Career){
  weather(y.world,y.seed,c.season,y.week)
  weekOf(c,played.flatMap(({cls,rows})=>rows.some(q=>q.id===y.foe?.id)?[standings(cls,rows).find(b=>b.row.id===y.foe!.id)!.place]:[]),v&&v.done.some(d=>d)?v.line.riders.includes(y.foe?.id??-1):undefined)
  for(const h of y.horses){
-  const away=v?.horses.includes(h.id),plan=h.hurt||y.dealer&&!v?0:h.plan,old=h.age>15,top=old?80:100,slow=(old?.8:1)*(.82+.36*h.fit/100)
-  h.fresh=tenth(clamp(h.fresh+(away?step(y,'groom')?20:10:[31,20,12][plan]*[1,1.2,1.4][step(y,'care')])*slow,0,100))
-  h.fit=tenth(clamp(h.fit+(away?1.4:plan===0?-1.8:plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,top))
+  const away=v?.horses.includes(h.id),plan=h.hurt||y.dealer&&!v?0:h.plan
+  Object.assign(h,weekFor(y,h,plan,away))
   if(!away&&plan===2&&h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
  }
  yard.week?.(y,c.season,v?.horses??[])

@@ -3,7 +3,7 @@ import type {Texts} from '../text'
 export const bigday:Texts={
  thefour:[
   {lines:['Your team is {a}, {b}, {c} and you. Three scores count, the worst one goes.']},
-  {lines:['You ride with {a}, {b} and {c}. Don’t drink with them tonight, they can take it.']},
+  {lines:['You ride with {a}, {b} and {c}. Don’t drink with them tonight.']},
   {lines:['{A}, {b} and {c} this time. The last team was {pos} {inplace}.']}],
  numbern:[
   {lines:['Number {n} is the difficult one, so walk it twice.']},
