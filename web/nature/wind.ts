@@ -18,7 +18,7 @@ export function setWind(land?:string){
  return breath
 }
 // Gusts run at this many metres a second and are about this many metres long.
-const run=5.2,long=46
+const run=6.4,long=52
 const hash=(i:number,j:number)=>{let h=Math.imul(i,374761393)+Math.imul(j,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return ((h^h>>>16)>>>0)/4294967296}
 const patch=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+hash(i+1,j+1))*u*v}
 // How hard it blows at a place (world x and z) and time in seconds: 0 to about
@@ -36,5 +36,8 @@ export const windShader=`
  float windHash(ivec2 p){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))*2.3283064365e-10;}
  float windPatch(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);ivec2 k=ivec2(i);return mix(mix(windHash(k),windHash(k+ivec2(1,0)),f.x),mix(windHash(k+ivec2(0,1)),windHash(k+1),f.x),f.y);}
  float gustAt(vec2 p,float t){float a=dot(p,breath.xy)-${run.toFixed(1)}*t,b=dot(p,vec2(-breath.y,breath.x)),g=.68*windPatch(vec2(a/${long.toFixed(1)},b/${(long*1.7).toFixed(1)}))+.32*windPatch(vec2(a/17.+5.,b/26.+t*.05));return breath.z*(1.-breath.w+breath.w*1.6*smoothstep(.28,.72,g));}
+ // Waves that a gust drives through long grass: ranks some metres apart, never straight and never even, a little faster than the gust. 0 where it is calm.
+ float ranksAt(vec2 p,float t){float g=smoothstep(.72,1.38,gustAt(p,t)/max(breath.z,.05));if(g<.01)return 0.;vec2 w=vec2(dot(p,breath.xy)-${(run*1.3).toFixed(2)}*t,dot(p,vec2(-breath.y,breath.x)));w.x+=3.4*windPatch(w.yy/vec2(17.,17.)+3.);
+  return g*(.30+.70*smoothstep(.36,.66,.62*windPatch(w/vec2(5.2,15.))+.38*windPatch(w/vec2(2.1,6.4)+9.)))*(.70+.50*min(1.,breath.z/.6));}
  #endif
 `

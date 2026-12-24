@@ -4,7 +4,7 @@ import type {Rig} from './photo-sky'
 import {landLight} from './light/places'
 import type {Species} from './groves'
 
-export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'|'lavandin'|'campo'|'window'|'heliconia'|'taro'|'fronds'
+export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'|'lavandin'|'campo'|'lupin'|'window'|'heliconia'|'taro'|'fronds'
 // Layers of the ground sheet, in the order of tools/assets/wildground.py.
 export const layer={turf:0,meadow:1,dry:2,leaves:3,litter:4,mossy:5,pebbles:6,sand:7,trail:8,moss:9,cliff:10,gravel:11}
 export type Biome={
@@ -30,7 +30,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x0f6e76,shallow:0x4fb3aa,clear:.72,rush:.9},
   woods:{...none,olive:['spruce0','spruce1','spruce2'],pine:['pine1','spruce3'],cypress:['spruce3','birch1+'],scrub:['bush0','bush2'],palm:['birch1+','birch2+','spruce4']},wood:[.020,.040,.014],
   dense:{near:.10,inside:.10,hills:.72,clear:16,shrubs:.06,size:15,mix:[.86,.08,.06]},
-  herbs:[['alpine',.42,1.08,0],['meadow',.34,1.05,0],['green',.26,.95,0],['fern',.26,.8,.8],['wild',.14,.9,.55]],
+  herbs:[['lupin',.46,1.20,0],['meadow',.42,1.05,0],['green',.30,.95,0],['fern',.26,.8,.8],['wild',.14,.9,.55]],
   canvas:0x7c2420,
   blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80,peaks:true},fence:'rail',stones:1.3,span:'timber'},
  jungle:{...landLight('jungle'),horizon:'gericino',murk:5,

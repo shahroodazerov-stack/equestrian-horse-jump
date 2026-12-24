@@ -4,6 +4,7 @@ import {rand} from './mesh'
 import {riverOf} from '../content/country'
 import {noiseShader} from './wild-ground'
 import type {Relief} from './wild-relief'
+import {wayOf} from './nature/progress'
 
 type Entry={at:number,n:number,f:number}
 let shapes:Map<string,T.BufferGeometry>|undefined,going:Promise<void>|undefined
@@ -26,9 +27,13 @@ const coats:Record<string,string>={
  fleece:`fur=vec3(.56,.52,.43)*(.74+.42*noise(at.xy*9.+seed*9.))*mix(vec3(1.),vec3(.74,.66,.52),smoothstep(.55,.30,at.y));if(part>.5&&part<4.5||part>5.5&&part<6.5)fur=vec3(.46,.41,.34);if(part>1.5&&part<2.5)fur=vec3(.10,.08,.075);`,
  blackface:`fur=vec3(.53,.49,.40)*(.70+.46*noise(at.xy*9.+seed*9.))*mix(vec3(1.),vec3(.70,.62,.48),smoothstep(.55,.30,at.y));if(part>.5&&part<3.5||part>5.5&&part<6.5)fur=mix(vec3(.028,.026,.025),vec3(.45),smoothstep(.62,.70,noise(at.xy*21.+seed*5.)));if(part>3.5&&part<4.5&&at.y>.2)fur=vec3(.36,.31,.22);`,
  stag:`fur=mix(vec3(.165,.085,.042),vec3(.105,.058,.032),smoothstep(.95,1.14,at.y))*(.8+.4*noise(at.xy*6.));fur=mix(fur,vec3(.10,.066,.042),smoothstep(.40,.62,at.x)*smoothstep(1.35,.95,at.y)*.6);if(at.x<-.66&&at.y>.8)fur=vec3(.50,.42,.29);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>2.5&&part<3.5)fur=vec3(.12,.075,.045);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.20,.155,.10);`,
+ // Fallow bucks and does of an English park in October: grey brown, darker along the back, a white seat with a black edge.
+ fallow:`float dark=smoothstep(.2,.8,noise(vec2(seed*37.,2.)));fur=mix(vec3(.225,.150,.085),vec3(.105,.075,.050),dark)*(.8+.4*noise(at.xy*6.))*mix(1.12,.72,smoothstep(.90,1.12,at.y));fur=mix(fur,vec3(.34,.29,.22),smoothstep(.80,.70,at.y)*step(part,.5));if(at.x<-.66&&at.y>.74)fur=abs(at.z)>.085?vec3(.03):vec3(.60,.57,.50);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>2.5&&part<3.5)fur=vec3(.15,.11,.075);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.21,.165,.115);`,
+ // Whitetails in June: red brown, a pale throat, and the white flag that goes up when they leave.
+ whitetail:`fur=mix(vec3(.275,.140,.062),vec3(.180,.095,.048),smoothstep(.95,1.12,at.y))*(.82+.36*noise(at.xy*6.));fur=mix(fur,vec3(.46,.41,.33),smoothstep(.80,.70,at.y)*step(part,.5));if(at.x<-.66&&at.y>.70)fur=vec3(.64,.61,.55);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.25,.155,.085);`,
  sika:`fur=vec3(.40,.225,.105)*(.8+.35*noise(at.xy*6.));vec2 g=at.xy*12.+1.9*vec2(noise(at.xy*4.1+3.),noise(at.xy*4.1+8.));float dot_=smoothstep(.30,.14,length(fract(g)-.5+.34*(vec2(noise(floor(g)*3.1),noise(floor(g)*3.1+7.))-.5)))*step(.42,noise(floor(g)*1.7+seed*9.))*smoothstep(.86,.95,at.y)*step(part,.5)*smoothstep(.55,.35,at.x);fur=mix(fur,vec3(.62,.55,.43),dot_*.6);fur=mix(fur,vec3(.50,.42,.31),smoothstep(.82,.72,at.y)*step(part,.5));if(at.x<-.68)fur=vec3(.62,.58,.5);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.24,.18,.12);`
 }
-const herds:Partial<Record<string,Herd[]>>={alps:[{kind:'cow',coat:'alpine',n:9,herds:4,size:1}],heather:[{kind:'sheep',coat:'blackface',n:11,herds:4,size:1.06},{kind:'deer',coat:'stag',n:6,herds:2,size:1.12}],autumn:[{kind:'sheep',coat:'fleece',n:13,herds:4,size:1.1}],blossom:[{kind:'deer',coat:'sika',n:6,herds:4,size:.86}],lavender:[{kind:'sheep',coat:'fleece',n:12,herds:2,size:1.05}]}
+const herds:Partial<Record<string,Herd[]>>={alps:[{kind:'cow',coat:'alpine',n:9,herds:3,size:1},{kind:'deer',coat:'whitetail',n:5,herds:2,size:.96}],heather:[{kind:'sheep',coat:'blackface',n:11,herds:4,size:1.06},{kind:'deer',coat:'stag',n:6,herds:2,size:1.12}],autumn:[{kind:'deer',coat:'fallow',n:9,herds:2,size:.94},{kind:'sheep',coat:'fleece',n:13,herds:3,size:1.1}],blossom:[{kind:'deer',coat:'sika',n:6,herds:4,size:.86}],lavender:[{kind:'sheep',coat:'fleece',n:12,herds:2,size:1.05}]}
 type Flock={n:number,groups:number,span:number,back:number,tip:number,belly:number,beat:number,glide:number,high:readonly [number,number],wide:readonly [number,number],speed:number,near:number,vee?:boolean}
 const flocks:Partial<Record<string,Flock[]>>={
  shore:[{n:11,groups:5,span:1.35,back:0x9aa2a6,tip:0x17181a,belly:0xf0efe9,beat:7.5,glide:.65,high:[5,20],wide:[10,46],speed:8,near:46}],
@@ -55,20 +60,45 @@ export function pastures(r:Relief,keep:Spot[]):{kind:Herd,x:number,v:number}[]{
  }
  return out
 }
-// How near a horse may come before they move off, how far they go and how long it takes.
-const shy={cow:undefined,sheep:{near:36,far:17,time:5.2,hop:.05},deer:{near:74,far:46,time:6.4,hop:.24}}
-type Beast={x:number,z:number,turn:number,size:number,herd:number,graze:boolean,late:number,veer:number}
+// How near a horse may come before they move off (metres from the middle of the herd), how far they go, how
+// fast, how long they look before they do, and how high and long one bound is.
+const shy={cow:undefined,sheep:{near:42,far:27,pace:4.6,look:.7,hop:.05,bound:1.5},deer:{near:72,far:64,pace:10.5,look:1.1,hop:.52,bound:4.6}}
+type Shy={near:number,far:number,pace:number,look:number,hop:number,bound:number}
+// Metres run after t seconds: they come to their pace within a second and pull up over the last quarter.
+const gone=(k:Shy,far:number,t:number):number=>{if(t<=0)return 0;const on=.9,slow=far*.28,flat=far-slow-k.pace*on/2,t1=on+flat/k.pace,t2=2*slow/k.pace;return t<on?k.pace*t*t/(2*on):t<t1?k.pace*(t-on/2):t<t1+t2?far-slow+k.pace*(t-t1)*(1-(t-t1)/(2*t2)):far}
+// Where a herd can go from here without crossing the ride, a fence or water: straight away from the ride if
+// it may, and to the trees. Nobody has to ask the rider, so it is the same in every replay.
+function retreat(r:Relief,m:{x:number,v:number},far:number):number|undefined{
+ const {f,r:river,l}=riverOf(r.c)!,fenced=r.b.fence==='wall'?22:0,home=r.near(m.x,m.v);let best:number|undefined,score=-1e9
+ for(let a=0;a<6.28;a+=.13){
+  let ok=true,w=0
+  for(let d=6;ok&&d<=far+10;d+=5)for(const o of [-8,0,8]){const x=m.x+d*Math.cos(a)-o*Math.sin(a),v=m.v+d*Math.sin(a)+o*Math.cos(a),e=r.near(x,v),[s,t]=f.local(x,v)
+   if(e<Math.min(home-4,24)||e<Math.max(19,fenced)||(l.strand===undefined?Math.abs(t-river.centre(s))<river.wide(s)+7:v>l.strand-30)){ok=false;break}w+=Math.min(90,e)*.01}
+  if(ok&&w>score){score=w;best=a}
+ }
+ return best
+}
+type Beast={x:number,z:number,turn:number,size:number,herd:number,graze:boolean,late:number,veer:number,slot:[number,number]}
 export function wildLife(root:T.Object3D,r:Relief,meadows:readonly {kind:Herd,x:number,v:number}[],key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
- const {c}=r,q=rand(90211),levels:{kind:Herd['kind'],mesh:T.InstancedMesh[],run:T.InstancedBufferAttribute[],all:Beast[],still:T.Matrix4[]}[]=[],left=meadows.map(()=>Infinity),way=meadows.map(()=>0)
+ const {c}=r,q=rand(90211),levels:{kind:Herd['kind'],mesh:T.InstancedMesh[],run:T.InstancedBufferAttribute[],all:Beast[],still:T.Matrix4[]}[]=[],left=meadows.map(()=>Infinity),way=wayOf(r),
+  // Metres along the course at which he comes too near for the first time, and the way they take then.
+  alarm=meadows.map(m=>{const k=shy[m.kind.kind],R=c.route;if(!k)return Infinity;for(let i=0;i<R.length;i++)if(Math.hypot(R[i][0]-m.x,R[i][1]-m.v)<Math.max(k.near,r.near(m.x,m.v)+9))return way.metres[i];return Infinity}),
+  out=meadows.map(m=>{const k=shy[m.kind.kind];if(!k)return;for(const far of [k.far,k.far*.6,k.far*.35]){const a=retreat(r,m,far);if(a!==undefined)return {a,far}}})
+
+ ;(globalThis as any).__herds=meadows.map((m,i)=>[m.kind.kind,m.x|0,m.v|0,alarm[i]|0,out[i]?.a,out[i]?.far]);
+ // They stand behind the wall or the rails of the place, on the side to which they will go.
+ const fenced=r.b.fence?(r.b.fence==='board'?17.5:r.b.fence==='wall'?21:15.5)+1.6:0
  const Y=new T.Vector3(0,1,0),n_=new T.Vector3(),P=new T.Vector3(),S=new T.Vector3(),Q=new T.Quaternion(),Q2=new T.Quaternion()
  const pose=(x:number,z:number,turn:number,s:number,hop:number,rock:number,out:T.Matrix4)=>{const v=-z,y=r.height(x,v),dx=(r.height(x+.8,v)-r.height(x-.8,v))/1.6,dz=(r.height(x,v-.8)-r.height(x,v+.8))/1.6;Q.setFromAxisAngle(Y,turn);if(rock)Q.multiply(Q2.setFromAxisAngle(n_.set(0,0,1),rock));Q.premultiply(Q2.setFromUnitVectors(Y,n_.set(-dx*.8,1,-dz*.8).normalize()));return out.compose(P.set(x,y-.02+hop,z),Q,S.set(s,s,s))}
  if(shapes)for(const kind of new Set(meadows.map(m=>m.kind))){
   const all:Beast[]=[]
   meadows.forEach((m,herd)=>{if(m.kind!==kind)return;const n=Math.round(kind.n*(low?.6:1)),lead=q()*6.283;for(let i=0;i<n;i++)for(let k=0;k<6;k++){
-   const a=q()*6.283,d=2.5+11.5*Math.sqrt(q()),x=m.x+d*Math.cos(a)*1.25,v=m.v+d*Math.sin(a);if(r.near(x,v)<(kind.kind==='sheep'?13:19)||all.some(s=>Math.hypot(s.x-x,s.z+v)<(kind.kind==='cow'?2.6:1.3)))continue
-   all.push({x,z:-v,turn:q()<.6?lead+(q()-.5)*1.1:q()*6.283,size:kind.size*(.88+.2*q()),herd,graze:q()<.68,late:q(),veer:(q()-.5)*.7});break
+   const a=q()*6.283,d=2.5+11.5*Math.sqrt(q()),x=m.x+d*Math.cos(a)*1.25,v=m.v+d*Math.sin(a);if(r.near(x,v)<Math.max(kind.kind==='sheep'?13:19,fenced)||all.some(s=>Math.hypot(s.x-x,s.z+v)<(kind.kind==='cow'?2.6:1.3)))continue
+   all.push({x,z:-v,turn:q()<.6?lead+(q()-.5)*1.1:q()*6.283,size:kind.size*(.88+.2*q()),herd,graze:q()<.68,late:q(),veer:(q()-.5)*.7,slot:[0,0]});break
   }})
   if(!all.length)continue
+  // Their places in the crowd when sheep run together: close, in no order.
+  const seats=meadows.map(()=>0);for(const o of all){const i=seats[o.herd]++,a=i*2.4+.5*o.late,d=1.0*Math.sqrt(i+.4)*(.9+.3*o.late);o.slot=[d*Math.cos(a)*1.25,d*Math.sin(a)]}
   const mat=new T.MeshStandardMaterial({roughness:.86});mat.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{clock});s.vertexShader='attribute float open_,part,neck,run;varying vec3 body_;varying float part_,seed_,air_;uniform float clock;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;body_=position;part_=part;air_=open_;seed_=0.;
     #ifdef USE_INSTANCING
@@ -90,16 +120,38 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly {kind:Herd,x:
   levels.push({kind:kind.kind,mesh,run,all,still:all.map(a=>pose(a.x,a.z,a.turn,a.size,0,0,new T.Matrix4()))})
  }
  birds(root,r,key,fill,clock,low)
- const seen=new T.Vector3(1e9,0,0),m4=new T.Matrix4();let tick=0,moving=false
+ const seen=new T.Vector3(1e9,0,0),m4=new T.Matrix4();let tick=0,moving=false,before=Infinity
+ // Where one of them is t seconds after the alarm.
+ const place=(o:Beast,k:Shy,run:{a:number,far:number},kind:Herd['kind'],t:number,to:[number,number])=>{
+  const m=meadows[o.herd],sheep=kind==='sheep',s=gone(k,run.far*(sheep?1:.86+.28*o.late),t),a=run.a+(sheep?0:o.veer*.35),cs=Math.cos(a),sn=Math.sin(a),v=-o.z
+  // Sheep run together first and then go as one. Deer keep their distance and swing a little on their way.
+  const w=sheep?Math.min(1,Math.max(0,t)/2.4):0,e=w*w*(3-2*w),side=sheep?0:2.6*Math.sin(s*.075+o.late*5)*Math.min(1,s/12)
+  to[0]=o.x+(m.x+o.slot[0]-o.x)*e+s*cs-side*sn;to[1]=v+(m.v+o.slot[1]-v)*e+s*sn+side*cs
+ }
+ const here:[number,number]=[0,0],next:[number,number]=[0,0]
  return {
-  // Sheep trot off and deer run for cover when a horse comes close.
-  meet(s:Float32Array){tick=s[0];meadows.forEach((m,i)=>{const k=shy[m.kind.kind];if(!k)return;let t=left[i];if(tick<t)t=Infinity;if(t===Infinity&&Math.hypot(m.x-s[1],m.v-s[2])<k.near*(.4+.6*Math.min(1,s[4]/7))){t=tick;let b=0,far=-1;for(let a=0;a<6.28;a+=.2){const e=r.near(m.x+k.far*Math.cos(a),m.v+k.far*Math.sin(a))+.25*Math.hypot(m.x+k.far*Math.cos(a)-s[1],m.v+k.far*Math.sin(a)-s[2]);if(e>far){far=e;b=a}}way[i]=b}if(t!==left[i]){left[i]=t;moving=true}})},
+  // Sheep crowd together and trot off, deer go in long bounds, when he comes too near.
+  meet(s:Float32Array){
+   way.follow(s);const jumped=!(s[0]>=before&&s[0]-before<=120);before=tick=s[0]
+   meadows.forEach((m,i)=>{if(!shy[m.kind.kind]||!out[i])return;const over=way.at-alarm[i];let t=left[i]
+    // Whoever joins in the middle of a ride finds them as far away as they would be by now.
+    if(over<0)t=Infinity;else if(t===Infinity||jumped)t=over<1.5?tick:tick-over/9*120
+    if(t!==left[i]){left[i]=t;moving=true}})},
   roam(eye:T.Vector3){
    if(!moving&&eye.distanceToSquared(seen)<9)return;seen.copy(eye);moving=false
    for(const {kind,mesh,run,all,still} of levels){const n=[0,0,0,0],k=shy[kind];all.forEach((o,i)=>{
-    const since=left[o.herd]===Infinity||!k?-1:(tick-left[o.herd])/120-.5*o.late;let at=still[i],gait=0,stand=!o.graze
-    if(k&&since>0){const u=Math.min(1,since/k.time),w=u*u*(3-2*u),d=k.far*(.8+.4*o.late)*w,a=way[o.herd]+o.veer,face=Math.atan2(Math.sin(a),Math.cos(a)),speed=6*u*(1-u)*k.far/k.time,turn=Math.min(1,since/.5);let e=face-o.turn;e=Math.atan2(Math.sin(e),Math.cos(e));gait=u<1?.001+since*(kind==='deer'?13:15)+o.late*6:0;const lift=Math.min(1,speed/4);stand=true;if(u<1)moving=true;at=pose(o.x+d*Math.cos(a),o.z-d*Math.sin(a),o.turn+e*turn,o.size,k.hop*lift*Math.max(0,Math.sin(gait)),kind==='deer'?.16*lift*Math.cos(gait):0,m4)}
-    const e=at.elements,far=Math.hypot(e[12]-eye.x,e[13]-eye.y,e[14]-eye.z);if(far>520)return;const j=(stand?2:0)+(far<(low?14:44)?0:1);run[j].setX(n[j],gait);mesh[j].setMatrixAt(n[j]++,at)
+    const flee=out[o.herd],since=left[o.herd]===Infinity||!k||!flee?-1:(tick-left[o.herd])/120-.6*o.late;let at=still[i],gait=0,stand=!o.graze
+    if(k&&flee&&since>0){
+     // First every head comes up.
+     stand=true;const t=since-k.look;if(t<k.far/k.pace*2+4)moving=true
+     if(t>0){
+      place(o,k,flee,kind,t,here);place(o,k,flee,kind,t+.12,next);const dx=next[0]-here[0],dv=next[1]-here[1],speed=Math.hypot(dx,dv)/.12,total=gone(k,flee.far*(kind==='sheep'?1:.86+.28*o.late),t)
+      const go=Math.min(1,speed/(k.pace*.5)),face=Math.atan2(dv,dx),turn=Math.min(1,t/.6);let e=(speed>.25?face:flee.a+o.veer)-o.turn;e=Math.atan2(Math.sin(e),Math.cos(e))
+      const f=total/(k.bound*(.9+.2*o.late))+o.late,up=f-Math.floor(f),air=Math.min(1,up/.72)
+      gait=speed>.25?.001+f*6.2832:0;
+      // Up from the hind legs, over, and down on the forelegs.
+      at=pose(here[0],-here[1],o.turn+e*turn*turn*(3-2*turn),o.size,k.hop*go*4*air*(1-air),kind==='deer'?.20*go*Math.cos(air*3.1416):.05*go*Math.sin(gait),m4)}}
+    const e=at.elements,far=Math.hypot(e[12]-eye.x,e[13]-eye.y,e[14]-eye.z);if(far>520)return;const j=(stand?2:0)+(far<(low?14:30)?0:1);run[j].setX(n[j],gait);mesh[j].setMatrixAt(n[j]++,at)
    });mesh.forEach((m,j)=>{m.count=n[j];m.visible=n[j]>0;m.instanceMatrix.needsUpdate=run[j].needsUpdate=true})}
   }}
 }

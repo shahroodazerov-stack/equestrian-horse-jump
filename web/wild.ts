@@ -313,8 +313,8 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  taro:(x,v,wood,d,wet)=>smooth(.50,.64,noise(x*.060+7,v*.060+43)*.6+noise(x*.2+8,v*.2)*.4+.22*smooth(3,.6,wet))*smooth(4.2,6.2,d),
  // Poppies come where the soil was turned: in sheets as large as a room, thick in the middle, and then none for a long way.
  campo:(x,v,wood,d)=>1.5*smooth(.55,.67,noise(x*.034+19,v*.034+7)*.66+noise(x*.12+2,v*.12)*.34+.07*smooth(16,6,d))*smooth(3.0,4.6,d)*(1-smooth(.35,.7,wood)),
- // Lupins fill a hollow from side to side, blue as water, and leave the next one to the grass.
- alpine:(x,v,wood,d)=>3.6*smooth(.47,.55,noise(x*.031+51,v*.031+9)*.68+noise(x*.12+6,v*.12)*.32)*smooth(3.6,6,d)*(1-smooth(.4,.75,wood)),
+ // Lupins seed themselves down a slope: thick in the middle of a drift, single plants far out from it, and long stretches without any.
+ lupin:(x,v,wood,d)=>{const drift=noise(x*.027+51,v*.027+9)*.62+noise(x*.095+6,v*.095)*.38,lone=noise(x*.33+17,v*.33+80);return (4.6*smooth(.475,.60,drift)*(.22+.78*smooth(.34,.56,noise(x*.19+4,v*.19+31)))+.5*smooth(.40,.50,drift)*smooth(.60,.72,lone))*smooth(3.6,6,d)*(1-smooth(.4,.75,wood))},
  // Bracken takes whole banks at the edge of a wood and leaves the closed shade and the mown ride alone.
  bracken:(x,v,wood,d,wet,slope)=>smooth(.55,.66,noise(x*.031+40,v*.031)*.7+noise(x*.11,v*.11+8)*.3+.16*Math.min(1,slope*4)+.10*smooth(.05,.3,wood)-.10*smooth(.5,.85,wood))*smooth(5.5,9,d)*smooth(.6,1.6,wet),
  // Dock follows wheels and hooves, nettles the rich soil under the first trees and along walls.
@@ -368,8 +368,8 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
    kind[t]=row?rows:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
    // Ling late in its season: mauve, and brown where it has gone over.
-   // Montana in June: lupins blue rather than pink, and the yellow suns of balsamroot in sheets between them.
-   if(west&&b.herbs[k][0]==='alpine')tints.set([z*(.62+.2*q()),z*.86,z*1.22],3*t)
+   // Montana in June: each lupin its own blue, some faded, one in thirty nearly white. The yellow suns of balsamroot stand in sheets between them.
+   if(west&&b.herbs[k][0]==='lupin'){const own=q(),old=q();if(own>.967)tints.set([z*1.7,z*1.62,z*1.22],3*t);else tints.set([z*(.82+.30*own+.12*old),z*(.84+.12*old),z*(1.20-.24*old)],3*t)}
    if(west&&b.herbs[k][0]==='meadow'&&noise(u*.045+17,o*.045+61)>.46)tints.set([z*1.24,z*.96,z*.20],3*t)
    if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.56-.04*over),z*(.74+.12*over),z*(.70-.32*over)],3*t)}
   }
