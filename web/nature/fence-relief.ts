@@ -39,7 +39,7 @@ export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,
  // Posts behind, where they hide nothing; in front only a wedge under each end.
  for(const x of [-w+.34,w-.34]){b.log(parts.timber,V(x-.03,at(x,z0-R-.10)-.12,z0-R-.10),V(x+.02,y0+R*.2,z0-R*.96),.050,.05,1.05,1.02,.004);const y=at(x,z0+.40);b.log(parts.timber,V(x-.13,y+.02,z0+.43),V(x+.16,y+.07,z0+.36),.060,.3,1.05,1.05,.004)}
  // The whole front is peeled and hewn a little flatter than it grew, bark is left at both ends.
- const from=k.p.length,fine_=figures.every(o=>o.f.keen>5),step=low?fine_?.062:.11:b.slim?.025:fine_?.038:.036,W=w-(b.slim?.02:.16),T_=1.02,nv=low?fine_?10:7:25
+ const from=k.p.length,fine_=figures.every(o=>o.f.keen>5),step=low?.062:b.slim?.025:fine_?.038:.036,W=w-(b.slim?.02:.16),T_=1.02,nv=low?11:25
  // The corners go where there is something to see: most to a head, some to a body, few to the plain wood between.
  const xs=[-W];{const fine=(X:number)=>{let q=.42;for(const {f,x:x0,flip=1,size=1} of figures){const x=flip*(X-x0)/size;if(abs(x)<f.wide*.54)q=max(q,x<f.keen?1.55*min(1.5,.85/size):1)}return q};while(xs[xs.length-1]<W-step*.4)xs.push(min(W,xs[xs.length-1]+step/(low?1:fine(xs[xs.length-1]))))}
  const nu=xs.length-1
