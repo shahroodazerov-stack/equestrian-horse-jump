@@ -9,7 +9,7 @@ import {Reader,type Jump,type Moment} from '../moments'
 // A point of the picture: to the right, up, and towards the viewer, as in the scene.
 export type At=[number,number,number]
 // The middle of the body stands this high over the ground in canter.
-const core=1.24,wide=16
+const core=1.24,wide=17
 export type Touch={tick:number,limb:number,plane:number,depth:number,down:boolean}
 // One effort: a jump, or a fence at which the horse stopped. `down` is the first
 // forefoot on the ground behind it, or the moment it stands.
@@ -24,7 +24,7 @@ export class Stock{
   const n=run.rec.ticks,r=this.reader=new Reader(run.course),k=this.k=new Float32Array((n+1)*wide)
   const put=(s:Float32Array)=>{
    const o=s[0]*wide,a=Math.sin(s[3]),b=Math.cos(s[3]);if(s[0]>n)return
-   k[o]=s[1];k[o+1]=s[33]+core+s[17];k[o+2]=-s[2];k[o+3]=s[3]
+   k[o]=s[1];k[o+1]=s[33]+core+s[17];k[o+2]=-s[2];k[o+3]=s[3];k[o+16]=s[24]
    for(let j=0;j<4;j++){const f=48+j*4,q=o+4+j*3;k[q]=s[1]+s[f]*a+s[f+2]*b;k[q+1]=s[33]+s[f+1];k[q+2]=-(s[2]+s[f]*b-s[f+2]*a)}
   }
   put(run.s)
@@ -63,5 +63,7 @@ export class Stock{
  }
  body(tick:number){return this.get(tick,0)}
  hoof(tick:number,limb:number){return this.get(tick,4+limb*3)}
+ // The fence that the ride asks for in that tick, by its place in the course.
+ next(tick:number){return this.k[Math.floor(Math.max(0,Math.min(this.ticks,tick)))*wide+16]}
  yaw(tick:number){return this.k[Math.floor(Math.max(0,Math.min(this.ticks,tick)))*wide+3]}
 }
