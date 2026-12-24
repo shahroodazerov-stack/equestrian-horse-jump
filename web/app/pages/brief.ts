@@ -111,7 +111,7 @@ export function arrive(c:Course,then:()=>void){
  if(arrived(c))return then()
  const ticket=++journey,note=document.createElement('div'),town=townOf(c)
  document.getElementById('preparing')?.remove()
- note.id='preparing';note.setAttribute('role','status');note.textContent=tr`Travelling to ${town}…`
+ note.id='preparing';note.setAttribute('role','status');note.textContent=town
  document.body.append(note)
  travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast(tr`Unable to load ${town}. Check the connection and try again.`)})
 }
