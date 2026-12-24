@@ -18,7 +18,7 @@ body.in-night canvas#arena{transition:opacity .9s}
 .night input:focus{border-color:#c8102e}
 @media(max-width:760px),(max-aspect-ratio:10/11){
  /* The foal lies in the middle of a tall picture, so the shade begins below it. */
- .night.panel:before{inset:0 0 -62vh}
+ .night.panel:before{inset:0 0 -52vh}
  .night header{top:3.4vh;max-width:none;right:var(--edge)}
  .night header p{margin-top:.4rem;font-size:1.25rem}
  .night header .said{font-size:1.15rem}
