@@ -67,7 +67,7 @@ export const hand={
  again:()=>tr`And there. That was a foot, and it was meant for you.`,
  end:(n:string)=>tr`${n} looks round at you as if you had started it.`,
  failed:(n:string)=>tr`It is too dark in the box to see anything. But you do not need to see: something kicks against your hand, twice, and ${n} looks round.`,
- on:()=>tr`Take your hand away`,skip:()=>tr`Let her be`
+ on:()=>tr`Leave her to her hay`,skip:()=>tr`Let her be`
 }
 // --- The nights ------------------------------------------------------------------------------
 export const nights={

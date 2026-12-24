@@ -74,7 +74,9 @@ export function flank(set:Stage,light:T.Object3D,o:{mare:{look:Horse,who:Temper,
   const seen=(!!now||s.press>.05)&&s.ends<.4;hand.show(seen)
   if(seen){
    shoulder.set(.44,-.62,-.34).applyQuaternion(c.quaternion).add(lens.from);const at=spare.copy(spot).addScaledVector(normal,s.out*.95*s.press);elbow.set(.15,-.30,.17).applyQuaternion(c.quaternion).add(at).lerp(shoulder,.15)
-   hand.lay(at,normal,elbow,shoulder,s.press,.06+.10*hits)
+   // The hand of the barn is bent over a brush. Without one it lies a little
+   // higher and leans back, or its fingers would be under the skin.
+   hand.lay(at.addScaledVector(normal,.021),normal,elbow,shoulder,s.press,-.20-.05*hits)
   }
   // One ear is with you all the time. After the second kick the head comes round.
   const you=lens.from,round=ease((s.since-.5)/1.3)*(s.kicks>1?1:s.kicks?.35*exp(-max(0,s.since-2)):0)

@@ -149,8 +149,8 @@ export function news(c:Career,back=4):News[]{
  for(const d of s.due){
   // Told by the calendar, never by what is already known behind it.
   const name=y.horses.find(h=>h.id===d.mare)?.name??s.old.find(o=>o.id===d.mare)?.name;if(!name)continue
-  const left=48-(at-d.c.at),hour=hourOf(d,at);if(hour){out.push({at,who:d.mare,name,kind:'wait',key:hour,text:hourWaits[hour](name)});continue}
-  if(!d.seen)wait(d.mare,name,'scan',Math.max(1,3-(at-d.c.at)));else if(left<=8)wait(d.mare,name,'due',Math.max(1,left))
+  const left=48-(at-d.c.at),hour=hourOf(d,at);if(hour)out.push({at,who:d.mare,name,kind:'wait',key:hour,text:hourWaits[hour](name)})
+  if(!d.seen){if(!hour)wait(d.mare,name,'scan',Math.max(1,3-(at-d.c.at)))}else if(left<=8)wait(d.mare,name,'due',Math.max(1,left))
  }
  for(const q of s.young){
   const name=called(c,q),four=ageOf(q.life,at)>=4;if(!q.name)wait(q.id,name,'name')
