@@ -56,12 +56,13 @@ export function before(c:Course,at:At,h:Horse,folk:Folk=workers(c)):boolean{
  const dx=h.x-at[0],dz=h.z-at[2],far=hypot(dx,dz)
  return folk.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>-.3&&u<far-1&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<2.6*u/far+.45})
 }
-// `sun` is the way the light falls, along the ground. He has it at his back if he can.
+// `sun` is the way the light falls, along the ground. Of a rail that comes down both ends are
+// wanted as well: behind a hedge nobody would know what the picture is of. He has it at his back if he can.
 // `not` are the styles of the pictures he has already: three of the same would be one. A
 // turn has no fence in it and looks like none of the others, and from straight in front it
 // is only a chest.
 export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[number,number],not:readonly Style[]=[],folk?:Folk):Place{
- const list=wish[kind][turn%wish[kind].length],see=seen(h),body=whole(h),mine=kind==='turn'||kind==='walk'?-1:own;let best:Place={at:from(h,14,9,.85),room:-9,style:kind==='walk'?'out':'quarter'},least=9
+ const list=wish[kind][turn%wish[kind].length],see=seen(h),body=whole(h),mine=kind==='turn'||kind==='walk'?-1:own,ends=kind==='rail'?rails(c,own,kind):[];let best:Place={at:from(h,14,9,.85),room:-9,style:kind==='walk'?'out':'quarter'},least=9
  // 1 with the light at his back, -1 with it in the lens. What he gives up for a face with
  // light on it is the angle he would have liked best, and never a free view.
  const lit=(p:At)=>sun?((h.x-p[0])*sun[0]+(h.z-p[2])*sun[1])/hypot(h.x-p[0],h.z-p[2]):1
@@ -69,7 +70,7 @@ export function placeFor(c:Course,h:Horse,kind:Kind,own:number,turn=0,sun?:[numb
   const at=from(h,a,side*s,up),view=(q:At)=>min(sight(c,at,q,mine),open(c,at,q)),room=stands(c,at)?min(free(c,at[0],-at[2])-.35,...see.map(view)):-3
   if(room<=.12){if(least===9&&room>best.room)best={at,room,style};continue}
   // Over one shoulder the light costs nothing. Straight behind him it is a little flat.
-  const sunny=lit(at),cost=.15*i+.02*k+(before(c,at,h,folk)?1.4:0)+(sun&&sunny>.96?.12:.9*max(0,.35-sunny))+(not.includes(style)?kind==='turn'?.35:.8:0)
+  const sunny=lit(at),cost=.15*i+.02*k+(before(c,at,h,folk)?1.4:0)+(sun&&sunny>.96?.12:.9*max(0,.35-sunny))+(not.includes(style)?kind==='turn'?.35:.8:0)+.3*ends.filter(q=>view(q)<=.02).length
   if(cost>=least)continue
   const cut=body.filter(q=>view(q)<=.02).length,all=cost+(cut&&1+.5*cut);if(all<least){least=all;best={at,room,style}}
  }

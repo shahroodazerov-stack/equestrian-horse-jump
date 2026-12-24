@@ -1,6 +1,8 @@
 // The photographer: which moments of a ride he has, where he stands, and what is kept.
 // Run: npx tsx tests/career/photos.test.ts
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {setWorld} from '../../web/physics/module'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import type {Course} from '../../content/courses'
 import {Happens as H,packAssists} from '../../content/ride-events'
@@ -19,12 +21,13 @@ import {dropped,sinks} from '../../web/career/photos/shoot'
 import {frame,placeFor} from '../../web/career/photos/places'
 import type {Ride} from '../../web/vault'
 
-const version=25,core=coreAt(version)
+const version=26,core=coreAt(version)
 const ride=(c:Course,who:'near'|'good'|'beginner',seed:string,horse=0):Ride=>{
  const r=new Run(core,c,horse%3,packAssists(skills[who].help),0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)}}),man=new Rider(c,skills[who],seed)
  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(man.ride(r.s))
  return r.finish(r.finished?0:6)
 }
+setWorld(new WebAssembly.Module(readFileSync(new URL('../../public/world.wasm',import.meta.url))))
 const kinds=new Map<Kind,number>(),texts=new Set<string>();let rides=0,taken=0,free=0,tight=0;const rails:[number,number][]=[],walks:number[]=[]
 for(const site of stops.keys()){
  const at=coursesAt(site),c=visit(at[site%at.length],site,site%6,stops[site].sand,false,false);if(c.mode===1||c.mode===2)continue
@@ -46,7 +49,7 @@ for(const site of stops.keys()){
    const run=new Run(core,r.c,r.horse,r.help,r.fatigue,r.start,r);while(run.s[0]<Math.min(s.tick,r.ticks)&&!run.finished)run.step(empty())
    if(['effort','last','close'].includes(s.kind))assert.ok(run.s[19]>=0,`${site} ${who} ${s.kind} is in the air`)
    // The pole is on its way down when the print is made, and the horse has not gone on yet.
-   if(s.kind==='rail'){while(!sinks(run,s.gate,s.tick)&&!run.finished)run.step(empty());rails.push([dropped(run,s.gate),run.sinceTouchdown()])}
+   if(s.kind==='rail'){while(!sinks(run,s.gate,s.tick)&&!run.finished)run.step(empty());const g=c.g[s.gate],past=(run.s[1]-g.p[0])*g.d[0]+(run.s[2]-g.p[1])*g.d[1];rails.push([dropped(run,s.gate),past])}
    // On a long rein: the hand is at the neck and the horse walks, or is about to.
    if(s.kind==='walk'){const out=new RideOut(run,r.c);while(out.at<(s.tick-r.ticks)/120)out.tick();walks.push(run.s[4])}
    const q=run.s,h={x:q[1],y:q[33],z:-q[2],up:q[17],yaw:q[3]},p=placeFor(c,h,s.kind,s.gate,taken)
@@ -55,7 +58,9 @@ for(const site of stops.keys()){
   }
  }
 }
-console.log('rails',rails.map(q=>q.map(v=>v.toFixed(2)).join('/')).join(' '),'walks',walks.map(v=>v.toFixed(1)).join(' '))
+console.log('Rails, metres fallen and metres past the fence:',rails.map(q=>q.map(v=>v.toFixed(2)).join('/')).join(' '))
+assert.ok(rails.length>15&&rails.filter(([down,past])=>down>=.3&&down<.6&&past<4.6).length>=rails.length*.9,'In nine of ten the pole is seen on its way down, and he is still there')
+assert.ok(walks.length>5&&walks.every(v=>v>.9&&v<2.2),'He walks')
 // In a course with a way back there is a turn to be seen, in one round or the other.
 assert.ok((kinds.get('turn')??0)>2,`${kinds.get('turn')} turns`)
 assert.ok(free/taken>.9,`${free} of ${taken} with a free view`);assert.ok(tight/taken<.04)

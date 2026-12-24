@@ -54,7 +54,7 @@ for(const [level,seed,seasons,field] of [['weak',3,2,20],['fair',4,3,50],['stron
  ok.equal(new Set(rings(c)).size,rings(c).length);ok.ok(rings(c).length<=allRings)
  for(const w of won.filter(w=>w.s===c.season-1)){const s=showOf(c.season,w.id);if(s)ok.ok(lastYear(c,s,w.small?{kind:'jumpoff',upto:120}:{kind:'grandprix'})?.you,'Last year it was you')}
  // The save opens with all of it, and without it, and what is broken in it costs nothing else.
- const text=JSON.stringify(c.state!.walls);ok.ok(text.length<40e3,`${text.length>>10} KB of boards`)
+ const text=JSON.stringify(c.state!.walls);ok.ok(text.length<13e3*(c.season+1),`${text.length>>10} KB of boards`);ok.ok(Object.values(c.state!.walls!).every(l=>l.length<=rows))
  ok.equal(JSON.stringify(K.checkedState(copy(c.state!)).walls),text)
  const older=copy(c);delete older.state!.walls;older.state=K.checkedState(older.state!);ok.equal(older.state.walls,undefined)
  for(const w of won){const s=showOf(c.season,w.id)??showOf(w.s,w.id)!;ok.ok(winners(older,s).some(q=>q.you&&q.s===w.s),'An older save has your own wins from the log')}

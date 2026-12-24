@@ -5,6 +5,7 @@
 // sees the canvas (see desk.ts), and the tool of the pictures runs the same code.
 import {Mesh,PerspectiveCamera,Vector3,type Object3D} from 'three'
 import type {gameView} from '../../scene'
+import {Happens as H} from '../../../content/ride-events'
 import {empty} from '../../sim'
 import {Run} from '../../run'
 import type {Ride} from '../../vault'
@@ -34,13 +35,13 @@ export const horseOf=(s:Float32Array):Horse=>({x:s[1],y:s[33],z:-s[2],up:s[17],y
 // there with the forehand up. Everywhere else the tick is the fact.
 const about=240,arc=12
 const forehand=(s:Float32Array)=>s[53]+s[61]
-// A rail that was called down still lies in its cups for a moment, and a print of it there
-// shows nothing. He waits until it hangs this far below them, and no longer than this: then
-// the horse is landing or has just landed, and one sees which pole it was.
-const sunk=.3,patience=36
+// After the blow the pole rocks in its cups, and a print of it there shows nothing. He waits
+// until it hangs this far below them: then the horse is still over the fence, or lands with
+// the pole coming down behind it. No longer than this after the ride has called it down.
+const sunk=.32,patience=30
 export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
-// Whether he has waited long enough since the blow.
-export const sinks=(run:Run,i:number,since:number)=>run.s[0]-since>=patience||dropped(run,i)>=sunk
+// Whether he has waited long enough. `since` is the tick of the blow.
+export const sinks=(run:Run,i:number,since:number)=>dropped(run,i)>=sunk||run.s[0]>=patience+(run.rec.events.find(e=>e.type===H.Rail&&e.index===i&&e.tick>=since)?.tick??since)
 // One step is one `next()`. It returns early with nothing where no place has a free view.
 export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],not?:readonly Style[],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
  const now=o.now??(()=>performance.now()),make=()=>new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride)

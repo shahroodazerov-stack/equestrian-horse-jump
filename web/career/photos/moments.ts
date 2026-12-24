@@ -17,7 +17,7 @@ export type Kind='effort'|'close'|'rail'|'stop'|'turn'|'last'|'walk'|'fall'
 // stood, written down once the picture is taken.
 export type Shot={tick:number,kind:Kind,gate:number,num:string,fence:FenceKind|'ford',tall:number,wide:number,last?:1,from?:string,seconds?:number,style?:Style}
 type Taken=Pick<Ride,'c'|'ticks'|'result'>&{events:readonly RideEvent[]}
-type Effort={i:number,lift:number,down:number,touch?:RideEvent,rail?:RideEvent,u:number,v:number,to:[number,number],took?:number}
+type Effort={i:number,lift:number,down:number,touch?:RideEvent,blow?:number,rail?:RideEvent,u:number,v:number,to:[number,number],took?:number}
 const {abs,min,max,acos,PI}=Math
 
 function efforts(r:Taken):Effort[]{
@@ -26,7 +26,7 @@ function efforts(r:Taken):Effort[]{
   if(e.type===H.TakeOff)out.push(now={i:e.index,lift:e.tick,down:e.tick+100,u:e.u,v:e.v,to:[e.u,e.v],...(e.jump?.takeOff===undefined?{}:{took:e.jump.takeOff})})
   if(!now||e.index!==now.i)continue
   if(e.type===H.Landing){now.down=e.tick;now.to=[e.u,e.v]}
-  else if(e.type===H.Rattle&&(!now.touch||e.value>now.touch.value))now.touch=e
+  else if(e.type===H.Rattle){now.blow??=e.tick;if(!now.touch||e.value>now.touch.value)now.touch=e}
   else if(e.type===H.Rail&&!now.rail)now.rail=e
  }
  return out
@@ -53,10 +53,10 @@ export function shots(r:Taken,most=3,sun?:readonly [number,number]):Shot[]{
  const air=(e:Effort,k:number)=>e.lift+k*(e.down-e.lift)
  for(const e of all){
   const g=c.g[e.i]
-  // The pole lies in its cups for a third of a second after the blow, and then the ride says
-  // that it is down. From there on `shoot.ts` waits until one sees it fall. He is landing
-  // or has just landed.
-  if(e.rail){add(8+g.h,'rail',e.rail.tick+12,e.i);continue}
+  // The tick is the one of the first blow. From there on `shoot.ts` waits until one sees the
+  // pole fall. The ride says that it is down when it has left its cups or lies on the
+  // ground, and by then he has gone on.
+  if(e.rail){add(8+g.h,'rail',Math.min(e.blow??1e9,e.rail.tick-1),e.i);continue}
   if(g.k===2){add(4.5,'effort',air(e,.5),e.i);continue}
   // The biggest effort: height counts most, then the width, then how far off he left the ground.
   add(5+3*(g.h/(tallest||1)-.9)+.8*g.l+.3*min(1,max(0,(e.took??1.8)-1.8)),'effort',air(e,.44),e.i)

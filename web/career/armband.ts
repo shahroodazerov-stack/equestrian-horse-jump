@@ -12,13 +12,14 @@ const {atan2,cos,sin,max,min,PI}=Math
 type Worn={person:{root:T.Object3D,skeleton:T.Skeleton,fit:unknown}}
 const mark='Number one'
 // Around the arm, along it, and how far from the shoulder to the elbow it lies.
-const round=36,rows=6,from=.40,to=.72
-const cloth=()=>{const t=canvasTexture(2048,256,c=>{
- c.fillStyle='#f3f1ea';c.fillRect(0,0,2048,256);c.fillStyle='#b8142a';c.fillRect(0,0,2048,22);c.fillRect(0,234,2048,22)
+const round=36,rows=6,from=.41,to=.68
+const W=2048,H=440
+const cloth=()=>{const t=canvasTexture(W,H,c=>{
+ c.fillStyle='#f3f1ea';c.fillRect(0,0,W,H);c.fillStyle='#b8142a';c.fillRect(0,0,W,40);c.fillRect(0,H-40,W,40)
  // The rib of the elastic.
- for(let x=0;x<2048;x+=6){c.fillStyle=`rgba(20,20,24,${x%12?.05:.10})`;c.fillRect(x,0,2,256)}
- c.fillStyle='#15171a';c.textAlign='center';c.textBaseline='middle';c.font='700 196px "Barlow Condensed",sans-serif';c.fillText('1',1024,136)
- c.font='600 74px "Barlow Condensed",sans-serif';c.fillText('WORLD',860,132);c.fillText('RANKING',1206,132)
+ for(let x=0;x<W;x+=8){c.fillStyle=`rgba(20,20,24,${x%16?.04:.08})`;c.fillRect(x,0,3,H)}
+ c.fillStyle='#15171a';c.textAlign='center';c.textBaseline='middle';c.font='700 350px "Barlow Condensed",sans-serif';c.fillText('1',W/2,H/2+18)
+ c.font='600 96px "Barlow Condensed",sans-serif';c.textAlign='right';c.fillText('WORLD',W/2-90,H/2+6);c.textAlign='left';c.fillText('RANKING',W/2+90,H/2+6)
 });t.anisotropy=8;return t}
 function band({person}:Worn):T.SkinnedMesh|undefined{
  const suit=person.root.getObjectByName('Rider suit') as T.SkinnedMesh|undefined,bone=person.skeleton.bones.findIndex(b=>b.name==='ArmL'),fit=person.fit as Record<string,[number,number,number]>;if(!suit||bone<0)return
@@ -39,7 +40,7 @@ function band({person}:Worn):T.SkinnedMesh|undefined{
  const at:number[]=[],uv:number[]=[],si:number[]=[],sw:number[]=[],tri:number[]=[]
  for(let i=0;i<=round;i++)for(let j=0;j<=rows;j++){
   const a=(i/round+.5)%1,b=a*bins-.5,k=Math.floor(b+bins)%bins,t=b-Math.floor(b),r=soft[j][k]*(1-t)+soft[j][(k+1)%bins]*t+(j===0||j===rows?.0035:.0058),x=sh.clone().addScaledVector(d,(from+(to-from)*j/rows)*long).addScaledVector(out,r*cos(a*2*PI)).addScaledVector(side,r*sin(a*2*PI))
-  at.push(x.x,x.y,x.z);uv.push(i/round,1-j/rows);si.push(bone,0,0,0);sw.push(1,0,0,0)
+  at.push(x.x,x.y,x.z);uv.push(1-i/round,1-j/rows);si.push(bone,0,0,0);sw.push(1,0,0,0)
   if(i<round&&j<rows){const o=i*(rows+1)+j,n=o+rows+1;tri.push(o,o+1,n,n,o+1,n+1)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setIndex(tri);g.computeVertexNormals()
