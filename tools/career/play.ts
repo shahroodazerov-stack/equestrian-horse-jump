@@ -29,6 +29,7 @@ import * as P from '../../web/career/plan'
 import type {Due,Plan} from '../../web/career/plan'
 import {chapterAt} from '../../content/season-shape'
 import {strain} from '../../web/career/riding'
+import type {Much} from '../../web/career/weekend'
 import {bank,type Bank} from './purse'
 
 export type Level='weak'|'fair'|'strong'
@@ -59,7 +60,9 @@ export type On={
 }
 export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,field?:number,busy?:boolean,rash?:number,extra?:number,lets?:boolean,
  // false: buys what is written in the advert, whoever it is.
- careful?:boolean,on?:On}
+ careful?:boolean,
+ // How much of every show is ridden. All of it if you say nothing.
+ much?:Much,on?:On}
 
 // What each horse is like, always the same for one career. Fear is the chance
 // of a stop at that kind of fence. It fades with every clean jump.
@@ -150,14 +153,18 @@ export function play(o:Options){
   const y=c.state!,season=c.season,sum=done.find(q=>q.season===season)??(done.push({season,shows:0,classes:0,rounds:0}),done.at(-1)!)
   y.review=undefined
   // --- At home: build, buy, sell -------------------------------------------
-  for(const w of K.works)if(c.cash>(w.cost[K.step(y,w.id)]??1e12)*2.6)d.build(w.id)
+  // A second groom is a wage and not a building: only with a year of it in the bank.
+  for(const w of K.works)if(c.cash>(w.cost[K.step(y,w.id)]??1e12)*2.6&&(w.id!=='groom'||c.cash>60000))d.build(w.id)
   const top=Math.max(...y.horses.map(q=>q.scope)),wish=y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>top||q.h.scope===top&&q.h.grade>Math.max(...y.horses.map(p=>p.grade))).sort((a,b)=>b.h.scope-a.h.scope||b.h.grade-a.h.grade)
   const yes=wish.find(q=>q.h.paid<c.cash*.6&&!y.talks?.[q.h.id]?.out&&!y.talks?.[q.h.id]?.found)
   // With one horse and an empty box, a second one that costs less than half of
   // what is there. The better character of those that go high enough. Not in the
   // first spring: Philippa asks for that box then.
   const second=yes||season<2&&y.week<27||y.horses.length>1||K.boxes(y)<2?undefined:y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>=130&&q.h.age<13&&q.h.paid<c.cash*.45&&!y.talks?.[q.h.id]?.out&&!y.talks?.[q.h.id]?.found).sort((a,b)=>b.h.scope-a.h.scope||K.characterOf(b.h)-K.characterOf(a.h))[0]
-  if(second)deal(second.i)
+  // One that can't be paid alone, and half of it can.
+  const half=yes||y.horses.length>=K.boxes(y)?undefined:wish.find(q=>{const n=K.halfOf(c,q.i);return n>0&&n<c.cash*.7&&!y.talks?.[q.h.id]?.out})
+  if(half)d.share(half.i)
+  else if(second)deal(second.i)
   else if(yes){
    if(y.horses.length>=K.boxes(y)){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>a.scope-b.scope||a.grade-b.grade)[0];if(out)d.sell(out.id)}
    if(y.horses.length<K.boxes(y))deal(yes.i)
@@ -178,10 +185,10 @@ export function play(o:Options){
    .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
   if(open){
    const go=set?.show?y.horses.filter(h=>!h.hurt&&set.h.includes(h.id)&&!on.home?.(h)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=K.trip(c,open,go.length)
-   if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined).why){delete c.state!.dealer
+   if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined,o.much).why){delete c.state!.dealer
     last=y.week;sum.shows++;on.arrive?.(at(open),open,go.map(h=>h.id))
     for(const k of classes(open)){
-     const h=K.classOpen(c,open,k)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
+     const h=K.classOpen(c,open,k)||o.much&&!K.mayRide(c,open)(y.visit!.next)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
      if(!h||on.enter?.(at(open),k,h)===false||d.enter(h.id)){K.skip(c);continue}
      sum.classes++
      for(;;){

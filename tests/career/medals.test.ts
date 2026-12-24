@@ -1,0 +1,36 @@
+// The championships of the main menu on the riding of today: whoever keeps one pace
+// does not win, the others can be beaten, and what was begun before is finished on the
+// riding and against the rivals it was begun with. Run: npx tsx tests/career/medals.test.ts
+import {strict as ok} from 'node:assert'
+import {ring} from '../../content/courses'
+import {advance,create,order,placeOf,programs,ridingOf,rivalResult,tiredOf} from '../../web/competition'
+import {measured,older} from '../../web/career/riding'
+import {newest} from '../../web/riding-core'
+import {checked,fresh} from '../../web/vault'
+
+const short=programs.find(p=>p.id==='short')!,event=programs.find(p=>p.id==='event')!
+// --- Which riding --------------------------------------------------------------------
+const s=create('short',0);ok.equal(ridingOf(s,short.stages[0]),measured);ok.equal(measured,newest(0))
+ok.deepEqual(event.stages.map(c=>ridingOf(create('event',0),c)),[older,older,measured,measured],'Dressage and the country stay where they are')
+s.fatigue=.14;ok.ok(tiredOf(s,short.stages[1])<.06&&tiredOf(s,short.stages[1])>.02,'A round in the legs is felt a little')
+// --- From a save ------------------------------------------------------------------------
+{
+ const was=create('short',0);delete was.v;was.fatigue=.14
+ const old=checked(JSON.parse(JSON.stringify({...fresh(),session:was}))).session!;ok.equal(old.v,undefined);ok.equal(ridingOf(old,short.stages[0]),older);ok.equal(tiredOf(old,short.stages[1]),.14)
+ // The first round of the third rider on the list, as it was before there was a second riding.
+ const q=old.field.find(q=>!q.player)!,c=short.stages[0];ok.deepEqual(rivalResult(q,c,old.seed),rivalResult(q,c,old.seed,older));ok.notDeepEqual(rivalResult(q,c,old.seed),rivalResult(q,c,old.seed,measured))
+ advance(old,{status:1,score:0,time:66},.3);ok.deepEqual(old.field.find(p=>p.bib===q.bib)!.results[0],rivalResult(q,c,old.seed,older))
+ const now=checked(JSON.parse(JSON.stringify({...fresh(),session:create('jump',1)}))).session!;ok.equal(now.v,measured)
+ ok.throws(()=>checked(JSON.parse(JSON.stringify({...fresh(),session:{...create('jump',1),v:3}}))))
+}
+// --- The field ----------------------------------------------------------------------------
+{
+ const n=200,share=(stage:number)=>{let clear=0,all=0;for(let k=0;k<20;k++){const s=create('jump',0,500+k);for(const q of s.field)if(!q.player){const r=rivalResult(q,ring[stage],s.seed+stage*17,measured);all++;clear+=+(r.status===1&&!r.score)}}return clear/all}
+ const five=[0,1,2,3,4].map(share);ok.ok(five[0]>.35&&five[0]<.65&&five[4]>.12&&five[4]<.4&&five[0]>five[4]+.1,'Fewer are clear where it is higher: '+five.map(v=>v.toFixed(2)))
+ // The rounds of the scripted riders over the last two courses: one who keeps one
+ // pace, a good one, and one who hardly errs. See tools/career/medals.ts.
+ const gold=(rounds:[number,number][])=>{let won=0;for(let k=0;k<n;k++){const s=create('short',k%3,900+k*13);for(const [score,time] of rounds)if(!s.ended)advance(s,{status:1,score,time},.3);const rows=order(s);won+=+(placeOf(s,rows,rows.find(q=>q.player)!)===1)}return won/n}
+ ok.equal(gold([[32,66],[40,65.3]]),0,'One pace never wins');ok.equal(gold([[4,68],[4,67]]),0,'Nor do two rails')
+ const slow=gold([[0,70.7],[0,69.5]]),quick=gold([[0,70.7],[0,64.8]]);ok.ok(slow<.12&&quick>.55&&quick<.95,`Two clear rounds win ${slow} at a quiet pace and ${quick} at a quick one`)
+ console.log(`Clear in the five rounds ${five.map(v=>Math.round(v*100)+' %').join(', ')}. Two clear rounds win ${Math.round(slow*100)} % quietly, ${Math.round(quick*100)} % quickly`)
+}

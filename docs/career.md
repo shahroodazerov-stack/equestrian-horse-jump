@@ -21,6 +21,43 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 
 `npx tsx tools/career/money.ts sum 5 4,7,9 100` rides five seasons with a weak, a fair and a strong rider and prints the account. At 100, three careers each: the weak one ends its years between −1,004 and 2,222 euros and spends twenty weeks a year at the dealer's, the fair one goes from 3,200 to 55,000, the strong one from 14,000 to 215,000 with more left to want than that.
 
+## What others want of a season
+
+`web/career/wishes.ts` holds the rules, `content/season-wishes.ts` the words. The federation, the owner of a horse in your yard (Philippa, from her second season with you) and the first firm that pays you each want one thing. Whoever comes later asks for what stands against an earlier wish: another show in the same week, or the same horse often that somebody else wants to see seldom. With all three of them there was such a pair in each of fifteen seasons that the test asks for. In a season with only the federation in it nothing stands against anything.
+
+| Who | Wants | Fulfilled | Missed |
+| --- | --- | --- | --- |
+| Federation | a clear first round at one show, or a start for the country | €300 to €3,300, and until the end of next season a quarter of every journey to an international show | the seat in the squad at the end of the year |
+| Firm | a place in the first five at one show, or one horse at many shows | four weeks' pay at once and another year | the contract ends in the same week |
+| Owner | her horse at one show, or at few shows | half of its prizes instead of a third, and a second horse if there is a box for it | a quarter of its prizes, and the second time the horse goes home |
+
+`wishes(career)` gives the list for a page, `told(career)` what came of it last week. A rider or a horse who is hurt that week ends a wish without anybody being cross. What happened is a fact (`wish`), and Philippa's warmth counts it. She never takes the last horse, nor one she has your word on (an open `vow`). Half of the way instead of a quarter kept the weak rider of `tools/career/play.ts` away from the dealer for good, so it is a quarter.
+
+## What money can buy after the third year
+
+- **A second groom** (`works.groom`): a month in advance, then €530 a week ([gehalt.de](https://www.gehalt.de/beruf/pferdepfleger-pferdepflegerin), lower quartile of grooms in Germany). A horse comes home from a show with twenty points of freshness instead of ten, and each night there gives five instead of three. It can go to the next show a week earlier. Who falls into the red has no second groom the week after.
+- **Half of a horse** (`K.halfOf`, `desk.share`): from €60,000 on and for a rider among the first 120. Half of the price, half of the prizes and of a sale, and the other half for the same money whenever you have it (`K.ways`, `rest`). Decided: no public price for such a share was found.
+- **A horse that is ready for 1.60 m today**, eleven or twelve years old, in three markets of five for the first seventy of the world. It costs what `valueOf` says, €350,000 to €700,000. Decided: a search for asking prices at that height found none that a seller had published.
+- **The dealer rings** (`y.again`, `desk.giveBack`) once about each horse that he sold you: when it jumps ten centimetres more than then and twenty weeks have gone by, for 95 % of what it is worth where others pay 82, or for 60 % of the price when something has come out that he had not said.
+- **A breeder asks for a young horse** in your field (`y.again` with `k:"young"`, the same button): a year old at least and with a name, for its full value, where the yard's own sale brings 85 %. It comes in about three markets of ten and changes whether you wait for it to be four.
+
+Three careers of a strong rider at 100, the account in thousands at the end of years one to five: before 22, 46, 123, 272, 286, now 23, 43, 96, 146, 179. The fair one ends its fifth year with 62. The strong rider still wins 18 to 22 classes a year. (`npx tsx tools/career/money.ts sum 5 4,7,9 100`)
+
+## How many evenings a season has
+
+`npx tsx tools/career/evening.ts 3 4,7`, two careers each, mean of three years. Minutes of one show with its pages, its warm-ups (one for each horse and day) and the ride itself. An evening has two hours.
+
+| | shows | rounds | warm-ups | minutes a show | of it riding | of it warm-up | evenings a season |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Fair, only the Grand Prix | 16 | 25 | 17 | 6.3 | 2.8 | 1.7 | 1.2 |
+| Fair, the main classes | 16 | 39 | 28 | 10.1 | 4.5 | 3.1 | 1.6 |
+| Fair, everything | 15 | 50 | 41 | 13.8 | 5.7 | 4.8 | 2.0 |
+| Strong, only the Grand Prix | 15 | 27 | 16 | 6.7 | 3.2 | 1.8 | 1.2 |
+| Strong, the main classes | 16 | 43 | 26 | 10.1 | 4.8 | 2.9 | 1.6 |
+| Strong, everything | 16 | 55 | 39 | 13.1 | 5.6 | 4.4 | 2.1 |
+
+This is somebody who reads a third of each page, never rides a round again, and does nothing in the yard. Scenes, the yard, the market, a walk over the course and rounds in between are not in it. `tools/career/season.ts` counts those as well. So a season with everything in it lies below three to five evenings and not above, and no show has to go. What is too much is the warm-up: with everything it takes nearly as long as the rounds, because a horse with one class on each of three days gets three of them. One for each horse and show, before the class that matters, would take about two and a half minutes off each show, and the time would be better spent on the day that counts.
+
 ## Who speaks
 
 Six people have something to do with you: Hanneke the trainer, Tomek the groom, Philippa who owns a horse, Valentin who deals in them, and two riders who start in your classes, Halvard Nesset and Luana Prates. How warmly each of them speaks is worked out from what happened and is never stored.
@@ -103,6 +140,20 @@ Real, 1.10 to 1.50 m: 2,958 starts in 67 classes of two South African shows, cou
 | First month, against the clock | 42: 14, 5, 1 | 71: 54, 47, 22 | 71: 71, 49, 20 | 79: 79, 59, 22 | 88: 88, 50, 14 |
 | First month, with a jump-off | 23: 3, 0, 0 | 63: 33, 21, 11 | 87: 53, 41, 21 | 93: 90, 65, 36 | 90: 63, 41, 23 |
 
+**Where there is no jump-off**: the championship, the Nations Trophy and the finals, ridden on 23 as well, `npx tsx tools/career/medals.ts`. Twenty rides a cell and four worlds. In per cent, all rounds clear, and wins at 50, 80 and 100. A round before it costs the others 60 % more rails in the next one (`rough.tired` in `web/rivals.ts`). It was set here and is not from a source: with 40 % a good rider won the championship in 4 % of all tries at 80, with 80 % in 25 %.
+
+| | pace | beginner | good | practised | near |
+| --- | --- | --- | --- | --- | --- |
+| Nations Trophy 4* | 0: 0, 0, 0 | 5: 1, 0, 0 | 15: 25, 24, 23 | 50: 51, 49, 49 | 55: 75, 71, 69 |
+| Nations Trophy 5* | 0: 0, 0, 0 | 0: 0, 0, 0 | 5: 8, 8, 4 | 10: 35, 34, 24 | 30: 19, 19, 13 |
+| The Championship | 0: 0, 0, 0 | 0: 0, 0, 0 | 0: 40, 11, 3 | 10: 80, 40, 25 | 11: 82, 54, 38 |
+| Nations Trophy Final | 0: 0, 0, 0 | 0: 0, 0, 0 | 50: 43, 5, 5 | 70: 66, 43, 43 | 85: 66, 51, 51 |
+| Bronze Tour Final | 0: 0, 0, 0 | 25: 35, 23, 6 | 20: 55, 33, 16 | 80: 85, 73, 56 | 65: 95, 70, 39 |
+| Silver Tour Final | 0: 0, 0, 0 | 0: 0, 0, 0 | 20: 41, 20, 5 | 15: 46, 25, 6 | 55: 78, 65, 21 |
+| World Final | 0: 0, 0, 0 | 0: 0, 0, 0 | 15: 46, 14, 4 | 25: 60, 54, 43 | 40: 76, 64, 40 |
+
+The championships of the main menu have a field of their own (`web/competition.ts`), measured the same way with `medals.ts menu`: the long one is won by `pace` in 0 %, by a good rider in 9, by a practised one in 31 and by a nearly perfect one in 42 %, the short one in 0, 9, 25 and 43 %. A championship carries the riding it was begun on (`v`). One from before has none and is finished on 21, against the rivals of 21. Its dressage and its country are ridden on 21 until Riding says that they may move.
+
 `pace` keeps one speed and never wins at a star show. `good` rides without help and well, `near` almost without a mistake, `practised` is halfway between them and has the help of the club.
 
 An older save has Forgiving, True to life or Hard. They are 77, 99 and 110: measured over 1,686 classes, by clear rounds and by the speed of the winner together. `web/career/level.ts` looks at the last ten results and proposes another number with its reason, or says nothing.
@@ -141,6 +192,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `content/sunday.ts`, `content/sundays.json` | the course of the Small Grand Prix |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
+| `web/career/wishes.ts`, `content/season-wishes.ts` | what the owner, the federation and a firm want this season |
 | `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
 | `web/career/market.ts`, `content/season-market.ts` | adverts, questions, the vet, the trial, bargaining, what comes out in May |
 | `web/career/harm.ts`, `setback.ts`, `content/season-setback.ts` | falls, injuries, a horse on loan, what is left to do |
