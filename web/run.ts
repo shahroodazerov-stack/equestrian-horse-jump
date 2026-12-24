@@ -148,7 +148,7 @@ export class Run{
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
-  this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode!==2);this.j=0
+  this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -213,7 +213,7 @@ export class Run{
    if(judge&&e.type===13)judge.onChange(e.value)
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode!==2);this.j=0}
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode===2?this.course.g:undefined);this.j=0}
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){

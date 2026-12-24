@@ -121,7 +121,7 @@ export class Rider{
   // time he learns to lean against.
   if(this.c.mode===2&&!this.way){
    this.leans=clip(this.leans-.10*clip(beside,-1,1)/120,-.22,.22)
-   const d=Math.max(5,(this.idea.gather>.3?.75:1.05)*v),p=ahead(path,k,d),q=ahead(path,k,d+1),dir=Math.atan2(q[0]-p[0],q[1]-p[1]),x=p[0]+off*Math.cos(dir)-u,y=p[1]-off*Math.sin(dir)-w
+   const d=Math.max(5,((this.idea.gather>.3?.75:1.05)+2.6*Math.max(0,this.skill.react-.12))*v),p=ahead(path,k,d),q=ahead(path,k,d+1),dir=Math.atan2(q[0]-p[0],q[1]-p[1]),x=p[0]+off*Math.cos(dir)-u,y=p[1]-off*Math.sin(dir)-w
    return clip(2*Math.sin(clip(angle(Math.atan2(x,y)-yaw),-1.5,1.5))/Math.max(d,Math.hypot(x,y))*v+this.leans,-1.1,1.1)
   }
   return clip(v*bend+1.5*angle(here-yaw)-.30*v/5*clip(beside,-1.6,1.6),-1.1,1.1)
@@ -149,9 +149,12 @@ export class Rider{
   if(this.back>=0){
    // First he steps back until there is room to turn.
    const {p,d}=q.g
+   if(c.mode===2&&tick-this.back<70)return m
    if((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn&&tick-this.back<600&&!(c.mode===2&&s[4]>1.5)){if(tick-this.back>120)m[5]=64;return m}
-   this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode!==2),j:0}
+   this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined),j:0}
   }
+  // Across the country nobody rings a bell: who sees that he went past it turns round by himself.
+  if(!this.way&&c.mode===2&&!this.air&&!skill.dull&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g),j:0}
   const free=!this.way
   this.j=nearest(w.path,s[1],s[2],this.j,free?54:0)
   if(this.way){
