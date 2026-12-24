@@ -125,6 +125,8 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 
 **Dirt grows with the ride.** `soiling()` in `web/horse/soil.ts` is called once in `pose` and works from the ground, the tick, the effort in `s[12]` and the events of `way.ride`. It keeps nothing from the last picture. Leather and boots ask the same numbers through `dirty()`.
 
+**Work shows.** `sweated(s, course, out)` in `web/horse/sweat.ts` is called once in `pose` and turns what he has spent (`s[12]`), the usual warmth of the place in the month of its show and the sun into three numbers in `film.sweat`: wet, lather, blown. `warmth(course)` is .80 in a hall in winter, 1.07 in Dublin, 1.42 in Miami. It keeps nothing, so a seek shows the same horse. The coat (`web/hide.ts`) decides where it lies: first where skin rubs on skin or leather, then along the lay of the hair and downwards. A horse that nobody rides stays dry.
+
 **A horse has its own marks.** `web/horse/marks.ts` ties them to the body: `buildOf(record)` in `web/horse/build.ts` gives them by the number of the horse, `marksFor(build,mount)` finds them again. A body that is copied loses them.
 
 **He looks at things.** `gazing(course)` in `web/horse/gaze.ts` is asked once in `pose` (`gaze.see(s,t,way)`) and chooses from the clock and the state what the eyes rest on: the next fence, the landing, what the neck is bent round to, a lens that comes close, or something about him. `web/eyes.ts` turns both globes there when they are drawn, because only then it knows where the camera stands. The ear on that side goes first, and a long way costs a blink: both are written into `way.mood`. A horse without `way.follow` gets the eyes only. The loose horse in the yard turns its eyes itself and never calls `see`.

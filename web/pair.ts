@@ -32,6 +32,7 @@ import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
 import {marksFor} from './horse/marks'
 import {careOf} from './horse/care'
+import {sweated} from './horse/sweat'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
@@ -167,7 +168,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   way.follow?.(s,revision,clock)
   const t=clock,phase=s[7]*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
-  coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);gaze.see(s,t,way)
+  coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   const kind=field?.g[s[46]]?.k
   // In a fast combination the next launch can arrive before the

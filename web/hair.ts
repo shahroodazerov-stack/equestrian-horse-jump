@@ -145,7 +145,7 @@ export function hairMaterial(o:Options){
    #if NUM_DIR_LIGHTS>0
    {vec3 l_=directionalLights[0].color;float v_=dot(dye,vec3(.3,.6,.1));dye=mix(dye,v_*vec3(1.30,.92,.52),.30*smoothstep(1.05,1.35,l_.b/max(.001,l_.r)));}
    #endif
-   hairDye=dye*mix(vec3(1.),vec3(.40,.37,.34),wet_);dye=mix(dye,hairDye,.62);
+   hairDye=dye*mix(vec3(1.),vec3(.40,.37,.34)*(1.-.30*smoothstep(.35,1.,along)),wet_);dye=mix(dye,hairDye,.62);
    // The bake took every lock for solid. Light finds its way through, and
    // pale hair hands it on from strand to strand.
    hairSky=pow(clamp(lockOf.b,.004,1.),mix(1.,.62,clamp(1.4*sqrt(dot(dye,vec3(.25,.65,.10))),0.,1.)));diffuseColor.rgb=dye;
@@ -188,7 +188,7 @@ export function hairMaterial(o:Options){
     // the light from all sides, brown and not blue, for that light has been through it.
     vec3 round_=getIBLRadiance(V,N,.42);round_=mix(round_,dot(round_,vec3(.3,.6,.1))*vec3(1.10,.98,.88),.72);
     // Wet hair is black: the drops stand in for the gloss, and nothing scatters between the strands.
-    reflectedLight.indirectSpecular+=round_*(1.-.64*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    reflectedLight.indirectSpecular+=round_*(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)
