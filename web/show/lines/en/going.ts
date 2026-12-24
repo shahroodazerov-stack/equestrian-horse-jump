@@ -7,7 +7,7 @@ export const going=[
   gi1:['{Rider} on {horse}, if you’ve just joined us.',{phase:'ride',done:[3,18]},'ident'],
   gi2:['This is {horse}, {last} riding.',{phase:'ride'},'ident'],
   gi3:['{Last} and {horse}, for {country}.',{phase:'ride'},'ident'],
-  gi5:['{Rider}, {horse}.',{done:[8,18]},'ident'],
+  gi5:['This is {rider}, {horse}.',{done:[8,18]},'ident'],
   gi6:['Number {pos} of {of}, {rider}.',{stage:'first',phase:'ride'},'ident'],
   gi8:['{Horse}, {hage} years old.',{phase:'ride'},'ident hage'],
   gi9:['{Rider}, {rank:th} in the world.',{rank:[1,60]},'ident rank'],
@@ -71,9 +71,9 @@ export const going=[
   gc13:['Lovely horse, this. Really lovely.',{clean:true,air:[16,60],since:[4,18]},'praise'],
   gc15:['This is good, you know. Nothing wrong with any of it.',{clean:true,balanced:true,rubs:0,done:[7,16]},'praise'],
   gc16:['You can hardly see what {she\'s} doing up there.',{clean:true,balanced:true,rubs:0,since:[5,18]},'praise'],
-  gr1:['Yeah, one rail and then {she} just carried on. {She\'s} been around a while.',{rails:1,since:[3,18],age:[34,65]},'horse'],
-  gr2:['{He\'s} jumping higher since that rail. It woke {him} up.',{rails:[1,2],since:[2,18],air:[18,60]},'horse'],
-  gr3:['{She\'s} got {him} back together after that. Well done.',{rails:[1,3],since:[2,18],balanced:true},'horse'],
+  gr1:['Yeah, one rail and then {she} just carried on. {She\'has} been around a while.',{rails:1,since:[3,18],age:[34,65]},'horse'],
+  gr2:['{He\'s} jumping higher since {he} hit that one. It woke {him} up.',{rails:[1,2],since:[2,18],air:[18,60]},'horse'],
+  gr3:['{She\'has} got {him} back together after that. Well done.',{rails:[1,3],since:[2,18],balanced:true},'horse'],
   gr4:['The canter’s still not right. {She} need{s} to sort that out or there’ll be another one.',{rails:[1,4],balanced:false,left:[2,14]},'horse'],
   gr5:['Same thing again. Too much pace and not enough balance.',{rails:[2,9],why:['turn','balance'],fell:true},'horse'],
   gr6:['{He} could do with an easy one now, and there isn’t one.',{rails:[2,9],left:[3,12]},'horse'],
@@ -124,7 +124,7 @@ export const going=[
   gu7:['{Nat} first, then a vertical {twalk} strides later.',{twalk:[3,8],nshape:['oxer','vertical','water'],tshape:'vertical',nturn:[60,300]},'line']
  }),
  ...expert('next',{
-  gw1:['{She} want{s} a bigger stride for the water, and {she\'s} got the turn to find it.',{nshape:'water',nturn:[60,300]},'water'],
+  gw1:['{She} want{s} a bigger stride for the water, and {she\'has} got the turn to find it.',{nshape:'water',nturn:[60,300]},'water'],
   gw2:['Open {him} up now, for the water.',{nshape:'water'},'water'],
   gw3:['{He\'s} got plenty of stride for this. Just don’t look down.',{nshape:'water',tempo:['quick','even']},'water'],
   gw4:['Bit more leg to the water. {He\'s} a bit slow.',{nshape:'water',tempo:'slow'},'water'],
@@ -187,10 +187,10 @@ export const going=[
   gg10:['{Last} needs to watch the clock here.',{pace:[-1.5,20],done:[4,18]},'clock']
  }),
  ...expert('time',{
-  gg1:['{She\'s} got so much time, {she} can take it easy now.',{ahead:[14,40],left:[2,6],stage:'first'},'clock'],
+  gg1:['{She\'has} got so much time, {she} can take it easy now.',{ahead:[14,40],left:[2,6],stage:'first'},'clock'],
   gg2:['Good pace, this. I wouldn’t change it.',{ahead:[2,10],tempo:'even',balanced:true},'clock'],
   gg3:['{Ahead} up already. {She} could slow down a bit.',{ahead:[9,40],tempo:'quick',stage:'first'},'clock'],
-  gg4:['No rush. {She\'s} got plenty of time.',{ahead:[4,40],stage:'first'},'clock'],
+  gg4:['No rush. {She\'has} got plenty of time.',{ahead:[4,40],stage:'first'},'clock'],
   gg5:['Got to go a bit here. Just off the landings.',{pace:[-1,20]},'clock']
  }),
  ...caller('board',{

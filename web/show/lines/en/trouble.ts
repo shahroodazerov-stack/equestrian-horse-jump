@@ -146,7 +146,7 @@ export const trouble=[
   t5:['Yeah, only {straight} metres straight to that. Not a lot.',{...down,why:'turn',straight:[2,7],turn:[60,300]},'turn'],
   t6:['Slightly slower in that turn and I think it’s fine.',{...down,why:'turn',tempo:'quick',turn:[60,300]},'turn'],
   t7:['{Last} cut the corner a bit there and lost the canter.',{...down,why:'turn',radius:[0,10],turn:[60,300]},'turn'],
-  t8:['{She} was still turning when {he} took off, nearly.',{...down,why:'turn',straight:[0,6],turn:[60,300]},'turn both!'],
+  t8:['{She} {was} still turning when {he} took off, nearly.',{...down,why:'turn',straight:[0,6],turn:[60,300]},'turn both!'],
   t9:['{He} fell in a bit off the {hand} rein there.',{...down,why:'turn',turn:[60,300]},'turn'],
   t10:['Lost the canter in the corner, and then you’re just hoping.',{...down,why:'turn',turn:[60,300]},'turn'],
   t11:['Could have done with a half-halt before that turn.',{...down,why:'turn',turn:[60,300]},'half'],

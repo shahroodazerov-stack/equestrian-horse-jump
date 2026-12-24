@@ -73,18 +73,18 @@ export const detail=[
   dc4:['{At}, the oxer, {wide}. No bother.',{...clean,kind:'oxer',wide:[100,200],air:[10,60]},'oxer'],
   dc6:['{Before} have had that one down. {Last} is over it.',{...clean,before:[3,40]},'before'],
   dc8:['Two jumped.',{...clean,num:2,elem:0},'second'],
-  dc9:['Over the second.',{...clean,num:2,elem:0},'second'],
+  dc9:['Number two, fine.',{...clean,num:2,elem:0},'second'],
   dc10:['Through {at}, and on to the {nhand} rein.',{...clean,nhand:['left','right'],nturn:[80,300]},'rein']
  }),
  ...expert('jump',{
   da1:['Nobody else has tried that turn to {at}. Brave.',{...clean,tightest:true,balanced:true},'field'],
-  da2:['Oh, {she\'s} gone inside. I wondered if you could.',{...clean,tightest:true},'field'],
+  da2:['Oh, {she\'has} gone inside. I wondered if you could.',{...clean,tightest:true},'field'],
   da3:['Took plenty of room to {at}. Bit slower, but it’s an easier jump.',{...clean,widest:true,air:[10,60]},'field'],
   da4:['{Last} is ahead of everybody here, and it doesn’t look quick at all.',{...clean,fastest:true,balanced:true},'field'],
   da5:['Quickest so far, but {he\'s} not very happy with it.',{fell:false,fastest:true,balanced:false},'field'],
   da6:['{ClearHere} were clear to here and only {clears} at the end, so there’s a way to go.',{...clean,clean:true,is:f=>(f.clearHere??0)>(f.clears??0)+1&&(f.clears??0)>0,done:[5,14]},'field'],
   db1:['Canter’s better now.',{...clean,better:true},'trend'],
-  db2:['{She\'s} got {him} back. That was better than the last one.',{...clean,better:true},'trend'],
+  db2:['{She\'has} got {him} back. That was better than the last one.',{...clean,better:true},'trend'],
   db3:['Yeah, more like it.',{...clean,better:true,air:[10,60]},'trend'],
   db4:['Bit heavy at the last one, much lighter there.',{...clean,better:true,balanced:true},'trend'],
   db5:['{He\'s} lost a bit of balance since the last fence.',{...clean,worse:true},'trend'],
@@ -128,7 +128,7 @@ export const detail=[
   da12:['Three strides there, no problem.',{...clean,walked:3,strides:3,balanced:true},'strides']
  }),
  ...expert('line',{
-  db1:['{She\'s} gone for the {strides}. Nearly everybody’s done {usual} there.',{fell:false,is:f=>f.usual!==undefined&&f.out===1&&f.strides!<f.usual,balanced:true},'strides'],
+  db1:['{She\'has} gone for the {strides}. Nearly everybody’s done {usual} there.',{fell:false,is:f=>f.usual!==undefined&&f.out===1&&f.strides!<f.usual,balanced:true},'strides'],
   db2:['Yeah, {usual} there. They’re all doing that.',{fell:false,is:f=>f.usual!==undefined&&f.strides===f.usual&&f.walked===f.usual},'strides'],
   db4:['Landed, sat up, and the {walked} was just there.',{...clean,balanced:true,walked:[4,7],is:f=>f.strides===f.walked},'strides'],
   db5:['Had to hold {him} for the {walked} there. {He} wanted less.',{...clean,is:f=>f.strides===f.walked,walked:[4,7],tempo:'quick'},'strides'],

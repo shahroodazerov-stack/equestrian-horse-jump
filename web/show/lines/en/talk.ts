@@ -74,7 +74,7 @@ export const talk=[
   tj4:['Last in, and it’s {leadT} to beat. | Got to go.',{stage:'jumpoff',closer:true,leadClear:true},'plan beat']
  }),
  ...caller('board',{
-  ta1:['{Clears} clear from {gone}. | More than I thought, actually.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!>.28},'tally'],
+  ta1:['That’s {clears} clear from {gone}. | More than I thought, actually.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!>.28},'tally'],
   ta2:['{Clears} clear from {gone}. Too hard? | It’s big. But it’s fair.',{stage:'first',tall:[145,170],gone:[10,40],is:f=>f.clears!/f.gone!<.18},'tally'],
   ta3:['{Fallen} rails so far. | And {worstN} of them at {worst}.',{stage:'first',fallen:[12,300],worstN:[4,60]},'fallen most'],
   ta4:['What is it about {worst}? | Don’t know. I walked it and it looked fine.',{stage:'first',worstN:[4,60]},'most bring!'],
@@ -86,7 +86,7 @@ export const talk=[
   ta2:['Where’s the first problem out there? | Three, four, round there. That’s when they start to get quick.',{stage:'first',gone:[0,14]},'question!'],
   ta3:['{Doubles} doubles. That’s a lot, isn’t it? | It is.',{stage:'first',doubles:[4,8]},'combos!'],
   ta5:['And the water? | It’s at {water}. They’ll have to get the canter back after it.',{stage:'first',water:[2,20],gone:[0,12]},'waterat!'],
-  ta6:['{Homeline} jumps in the last line. | Yeah, that’s hard when they’re tired.',{stage:'first',homeline:[3,9]},'homeline!'],
+  ta6:['{Homeline} in the last line there. | Yeah, that’s hard when they’re tired.',{stage:'first',homeline:[3,9]},'homeline!'],
   ta7:['{Efforts} jumps altogether. | Got to be fit for that.',{stage:'first',efforts:[14,30]},'big!']
  }),
  ...expert('jump',{
@@ -99,7 +99,7 @@ export const talk=[
   ta3:['Got away from {last} a bit, that. | It did, yeah.',{faults:[12,70],stage:'first'}],
   ta4:['{Under} seconds inside the time. | Yeah, big stride, this horse. That’ll help in the jump-off.',{clean:true,under:[8,40],stage:'first'},'endtime'],
   ta5:['Hard to watch, that. | Yeah. Brought {him} home, though.',{time:[1,999],faults:[16,70],stage:'first'}],
-  ta7:['No rails, just the time. | Oh, that’s annoying.',{timeOnly:true,stage:'first'}],
+  ta7:['No rails, just the time. | Yeah, just missed it.',{timeOnly:true,stage:'first'}],
   tj1:['Is that good enough? | It might be, you know.',{stage:'jumpoff',clean:true,leads:true,togo:[1,20]}],
   tj2:['{OffBy} slower. | That’s one turn, isn’t it.',{stage:'jumpoff',clean:true,leads:false,offBy:[.1,1.5]},'gap'],
   tj3:['Shame about the rail. | Yeah, but {she} went for it.',{stage:'jumpoff',faults:4,rails:1}]
