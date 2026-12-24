@@ -50,7 +50,8 @@ type Old=Rival&{until:number}
 type Then={riders:Rival[],old:Old[],taken:Set<string>,his:Map<string,number>}
 let world:{key:string,then:Then}|undefined
 function then(y:State):Then{
- const key=y.seed+'/'+y.name;if(world?.key===key)return world.then
+ // What he won in the last year before the first season is written down already, and counts.
+ const lately=Object.entries(y.walls??{}).flatMap(([id,l])=>l.some(q=>q[0]===0&&q[3]===nine.horse)?[id]:[]),key=[y.seed,y.name,...lately].join('/');if(world?.key===key)return world.then
  const w=people(y.seed,[y.name]),riders=w.riders.filter(q=>!q.cast),names=new Set([y.name,...w.riders.map(q=>q.n)]),taken=new Set(w.riders.flatMap(q=>q.h.map(h=>h[0]))),r=dice(y.seed,'old guard'),old:Old[]=[]
  const seats=Object.entries(nations).flatMap(([t,{size}])=>Array.from({length:size},()=>t))
  for(let i=0;i<70;i++){
@@ -58,10 +59,10 @@ function then(y:State):Then{
   names.add(n);old.push({id:-1-i,n,t,b:50,s:Math.max(24,Math.min(97,Math.round(66+bell(r)*20))),q:0,k:0,g:0,f:0,h:[],w:0,m:[0,0,0],p:[],until:-1-Math.floor(r()**1.3*11)})
  }
  // Halvard and Nattergal: nine countries, one ring in each, and a year for it.
- const his=new Map<string,number>(),d=dice(y.seed,'nine'),big=calendar(1).filter(s=>has(s)&&s.level>2&&!s.legs.some(l=>l.endsWith('Final')||l==='championship')&&!places[s.place].land&&places[s.place].flag!==nine.t),lands=new Set<string>()
+ const his=new Map<string,number>(),d=dice(y.seed,'nine'),big=calendar(1).filter(s=>has(s)&&s.level>2&&!s.legs.some(l=>l.endsWith('Final')||l==='championship')&&!places[s.place].land&&places[s.place].flag!==nine.t),lands=new Set(calendar(1).flatMap(s=>lately.includes(s.id)?[places[s.place].flag]:[]))
  for(const s of big.map(s=>({s,z:d()+(s.level===5?.35:0)+(places[s.place].lon<-30||places[s.place].lon>60?-.45:0)})).sort((a,b)=>b.z-a.z).map(q=>q.s)){
-  const {flag}=places[s.place];if(lands.has(flag))continue
-  lands.add(flag);his.set(s.id,nine.from+Math.floor(d()*(nine.to-nine.from+1)));if(lands.size===nine.countries)break
+  const {flag}=places[s.place];if(lands.size>=nine.countries)break
+  if(!lands.has(flag)){lands.add(flag);his.set(s.id,nine.from+Math.floor(d()*(nine.to-nine.from+1)))}
  }
  return (world={key,then:{riders,old,taken,his}}).then
 }

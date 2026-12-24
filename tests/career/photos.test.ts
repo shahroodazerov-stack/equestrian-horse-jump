@@ -14,6 +14,8 @@ import {empty} from '../../web/sim'
 import {plant} from '../show/planted'
 import {shots,type Kind,type Shot} from '../../web/career/photos/moments'
 import {caption} from '../../web/career/photos/words'
+import {RideOut} from '../../web/show/way-out'
+import {dropped,sinks} from '../../web/career/photos/shoot'
 import {frame,placeFor} from '../../web/career/photos/places'
 import type {Ride} from '../../web/vault'
 
@@ -23,7 +25,7 @@ const ride=(c:Course,who:'near'|'good'|'beginner',seed:string,horse=0):Ride=>{
  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(man.ride(r.s))
  return r.finish(r.finished?0:6)
 }
-const kinds=new Map<Kind,number>(),texts=new Set<string>();let rides=0,taken=0,free=0,tight=0
+const kinds=new Map<Kind,number>(),texts=new Set<string>();let rides=0,taken=0,free=0,tight=0;const rails:[number,number][]=[],walks:number[]=[]
 for(const site of stops.keys()){
  const at=coursesAt(site),c=visit(at[site%at.length],site,site%6,stops[site].sand,false,false);if(c.mode===1||c.mode===2)continue
  plant?.(c)
@@ -31,21 +33,29 @@ for(const site of stops.keys()){
   const r=ride(c,who,seed,site%6),list=shots(r);rides++
   assert.deepEqual(shots(structuredClone(r)),list,'The same ride gives the same pictures')
   assert.ok(list.length<=3&&(list.length||!r.events.some(e=>e.type===H.TakeOff)),`${site} ${who}`)
-  assert.equal(new Set(list.map(s=>s.gate)).size,list.length);assert.equal(new Set(list.map(s=>s.kind)).size,list.length)
+  // One picture of a fence. The walk after a clear round has none in it.
+  const atFence=list.filter(s=>s.kind!=='walk');assert.equal(new Set(atFence.map(s=>s.gate)).size,atFence.length);assert.equal(new Set(list.map(s=>s.kind)).size,list.length)
   for(const s of list){
    taken++;kinds.set(s.kind,(kinds.get(s.kind)??0)+1);const t=caption(s);texts.add(t);assert.ok(t.length<60&&!/undefined|NaN/.test(t),t)
-   assert.ok(s.tick>0&&s.tick<r.ticks);assert.equal(c.g[s.gate].h,s.tall)
+   // Two of them are taken when the clock has stopped, and within ten seconds of it.
+   const after=s.kind==='walk'||s.kind==='fall';assert.ok(s.tick>0&&(after?s.tick>r.ticks-60&&s.tick<r.ticks+1200:s.tick<r.ticks),`${s.kind} ${s.tick} of ${r.ticks}`);assert.equal(c.g[s.gate].h,s.tall)
+   if(s.kind==='walk')assert.ok(!r.result.score&&r.result.status===1,'He walks for a clear round')
    const near=r.events.filter(e=>e.index===s.gate)
    if(s.kind==='rail')assert.ok(near.some(e=>e.type===H.Rail));else if(s.kind==='stop')assert.ok(near.some(e=>e.type===H.Refusal));else if(s.kind==='close')assert.ok(near.some(e=>e.type===H.Rattle)&&!near.some(e=>e.type===H.Rail))
    // He is over the fence in every picture that says so, and the photographer sees him.
-   const run=new Run(core,r.c,r.horse,r.help,r.fatigue,r.start,r);while(run.s[0]<s.tick)run.step(empty())
-   if(['effort','last','close','rail'].includes(s.kind))assert.ok(run.s[19]>=0,`${site} ${who} ${s.kind} is in the air`)
+   const run=new Run(core,r.c,r.horse,r.help,r.fatigue,r.start,r);while(run.s[0]<Math.min(s.tick,r.ticks)&&!run.finished)run.step(empty())
+   if(['effort','last','close'].includes(s.kind))assert.ok(run.s[19]>=0,`${site} ${who} ${s.kind} is in the air`)
+   // The pole is on its way down when the print is made, and the horse has not gone on yet.
+   if(s.kind==='rail'){while(!sinks(run,s.gate,s.tick)&&!run.finished)run.step(empty());rails.push([dropped(run,s.gate),run.sinceTouchdown()])}
+   // On a long rein: the hand is at the neck and the horse walks, or is about to.
+   if(s.kind==='walk'){const out=new RideOut(run,r.c);while(out.at<(s.tick-r.ticks)/120)out.tick();walks.push(run.s[4])}
    const q=run.s,h={x:q[1],y:q[33],z:-q[2],up:q[17],yaw:q[3]},p=placeFor(c,h,s.kind,s.gate,taken)
    if(p.room>.12)free++;else if(p.room<-.35)tight++
    const f=frame(p.at,[[h.x,h.up,h.z],[h.x,h.up+2.6,h.z]],1.5,[0,1]);assert.ok(f.fov>3&&f.fov<=48)
   }
  }
 }
+console.log('rails',rails.map(q=>q.map(v=>v.toFixed(2)).join('/')).join(' '),'walks',walks.map(v=>v.toFixed(1)).join(' '))
 // In a course with a way back there is a turn to be seen, in one round or the other.
 assert.ok((kinds.get('turn')??0)>2,`${kinds.get('turn')} turns`)
 assert.ok(free/taken>.9,`${free} of ${taken} with a free view`);assert.ok(tight/taken<.04)

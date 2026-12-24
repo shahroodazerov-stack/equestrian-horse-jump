@@ -43,7 +43,7 @@ export const most=12
 export const count=(...list:(string|undefined)[])=>list.filter(q=>q).join(' ').split(/\s+/).filter(Boolean).length
 const long:readonly Cut[]=[{kind:'place',seconds:3.4},{kind:'ring',seconds:4.2},{kind:'head',seconds:3.8}]
 // Where the board of winners stands beside the gate it is read while he comes in.
-const read=(list:readonly Cut[]):readonly Cut[]=>list.map(q=>q.kind==='ring'?{kind:'wall',seconds:Math.max(3,q.seconds)}:q)
+const read=(list:readonly Cut[]):readonly Cut[]=>list.map(q=>q.kind==='ring'?{...q,kind:'wall'}:q)
 // Whoever has been here three times knows the hall.
 const short:readonly Cut[]=[{kind:'ring',seconds:2.1},{kind:'head',seconds:2.9}]
 

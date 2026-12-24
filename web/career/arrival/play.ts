@@ -27,6 +27,8 @@ import {onScreen} from '../../app/screens'
 import {app} from '../../app/state'
 import {today} from '../showday'
 import type {Career} from '../../career'
+import {onRide} from '../../app/ride/listen'
+import {leads,wear} from '../armband'
 import type {Memory} from '../facts'
 import {freeze,looked,photograph} from './still'
 import {Stage} from './stage'
@@ -87,8 +89,11 @@ function build(w:Play){
  const {a}=w,y=w.career.state!,h=y.horses.find(q=>q.id===a.horse)!,day=today(w.career,h.name)!
  quality();prepareRide(a.course,h.look%3);stands=a.course
  w.stage=new Stage(app.view,a.course,{wasm:coreOf(day.version),horse:h.look%3,version:day.version,mount:day.mount},w.still?photograph(a.scene):a.scene)
+ wear(app.view.actor,leads(w.career))
  if(w.still)w.stage.step(freeze)
 }
+// The first of the world has the band on in every ride of the career.
+onRide({begin(_,course){wear(app.view.actor,!!course.entry&&leads(app.disk.career))}})
 const aspect=()=>innerWidth/innerHeight
 const draw=(w:Play,dt:number)=>{w.stage!.draw(dt,{calm:w.still,depth:Number(app.cfg.depth),aspect:aspect()});app.lastView=performance.now()}
 // Which plate is up: the place with the first shot, the horse with the last one.

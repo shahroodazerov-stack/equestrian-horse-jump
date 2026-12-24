@@ -32,23 +32,29 @@ const wide=2.36,high=.112,gap=.01,foot=.74,headed=.40
 // Fifteen years and the one that is being ridden.
 export const slats=16
 const top=foot+slats*(high+gap)+headed
-export type Stand={x:number,z:number,yaw:number,eye:At,to:At,row:At,pair:{x:number,z:number,yaw:number},room:number,side:1|-1}
+export type Stand={x:number,z:number,yaw:number,eye:At,to:At,row:At,pair:{x:number,z:number,yaw:number},room:number,side:1|-1,dir:[number,number]}
 // The board stands with its back to the gate and a little into the ring. Whoever comes in
 // passes behind it, and from the lens the names are beside the horse.
 const away=4.7
+// Metres from the middle of the board, on the side of the gate, at which the lens sees a
+// point of the ground: less than half its width, and the board is before it.
+export function past({eye,side,dir}:{eye:At,side:1|-1,dir:[number,number]},[a,b]:[number,number]){
+ const f=[a-eye[0],b-eye[2]],deep=-(f[0]*dir[0]+f[1]*dir[1]);return deep>0?side*(-f[0]*dir[1]+f[1]*dir[0])*away/deep:-9
+}
 export function standOf(c:Course):Stand|undefined{
  if(c.mode!==0&&c.mode!==3||c.land)return
  const entry=entryOf(c);let best:Stand|undefined,least=1e9
  for(const side of [1,-1] as const)for(const out of [6.6,7.4,5.9,8.2,9.2])for(const in_ of [55.6,55,54.2,56.2,53.2])for(const turn of [0,.14,.28,-.1]){
   const x=entry+side*out,z=in_,dir:[number,number]=[side*cos(turn),-sin(turn)]
-  const eye:At=[x+away*dir[0],1.62,z+away*dir[1]],pair={x:x-side*1.7,z:z+2.4,yaw:side*1.02}
+  const eye:At=[x+away*dir[0],1.62,z+away*dir[1]]
   if(abs(eye[0])>42.4||abs(x)>42)continue
-  // Half of the board to each side, and the ground that a horse needs.
-  const across:[number,number]=[-dir[1],dir[0]],edge=(k:number,y:number):At=>[x+k*across[0],y,z+k*across[1]]
+  // Half of the board to each side, and the ground that a horse needs. The pair stands behind
+  // the edge that is nearer to the gate, however the board is turned, or it would be hidden.
+  const across:[number,number]=[-dir[1],dir[0]],pair={x:x-1.7*dir[0]+2.4*side*across[0],z:z-1.7*dir[1]+2.4*side*across[1],yaw:side*(1.02-turn)},edge=(k:number,y:number):At=>[x+k*across[0],y,z+k*across[1]]
   const room=min(free(c,x,-z)-.55,free(c,edge(1.1,0)[0],-edge(1.1,0)[2])-.25,free(c,edge(-1.1,0)[0],-edge(-1.1,0)[2])-.25,free(c,pair.x,-pair.z)-.75,clear(c,eye,[edge(-1.1,1.6),edge(1.1,1.6),[x,.9,z],[entry,1.5,60]]))
-  const cost=(side>0?0:.8)+abs(out-6.6)*.12+abs(in_-55.6)*.15+abs(turn)*.8+30*max(0,.12-room);if(cost>=least)continue
+  const cost=(side>0?0:.8)+2*max(0,wide/2+.5-past({eye,side,dir},[entry,58]))+abs(out-6.6)*.12+abs(in_-55.6)*.15+abs(turn)*.8+30*max(0,.12-room);if(cost>=least)continue
   least=cost;const yaw=Math.atan2(dir[0],dir[1])
-  best={x,z,yaw,eye,to:[x,(foot+top)/2,z],row:[x,top-headed-high*.5,z],pair,room,side}
+  best={x,z,yaw,eye,to:[x,(foot+top)/2,z],row:[x,top-headed-high*.5,z],pair,room,side,dir}
  }
  return best&&best.room>.12?best:undefined
 }

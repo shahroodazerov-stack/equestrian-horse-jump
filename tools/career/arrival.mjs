@@ -1,5 +1,5 @@
 // Pictures of the arrival at a show, as the game plays it, without playing to it.
-//   node tools/career/arrival.mjs OUT "SITE:DOES:SIDE:TURN:SECOND,SECOND…[:fence=N][:m=N][:k=N][:low][:evening][:wall=read|yours]" …
+//   node tools/career/arrival.mjs OUT "SITE:DOES:SIDE:TURN:SECOND,SECOND…[:fence=N][:m=N][:k=N][:low][:evening][:wall=read|yours][:first]" …
 // SITE as in tools/shoot/shoot.mjs, DOES walks looks blows fence, which
 // takes the first fence that he can be ridden up to. W and H set the size, and
 // SHEET=n puts the pictures of all views on one sheet with n in a row.
@@ -25,7 +25,7 @@ try{
  const shots=[]
  for(const v of views){
   const [site,does,side,turn,when,...more]=v.split(':'),o=Object.fromEntries(more.map(q=>q.split('='))),t0=Date.now()
-  const ask={site:+site,seconds:when.split(',').map(Number),mount:+(o.m??0),k:+(o.k??2),low:'low' in o,evening:'evening' in o,...(o.wall?{wall:o.wall}:{}),scene:{does,side:+side,turn:+turn,cuts,...(o.fence?{fence:+o.fence}:{})}}
+  const ask={site:+site,seconds:when.split(',').map(Number),mount:+(o.m??0),k:+(o.k??2),low:'low' in o,evening:'evening' in o,first:'first' in o,...(o.wall?{wall:o.wall}:{}),scene:{does,side:+side,turn:+turn,cuts,...(o.fence?{fence:+o.fence}:{})}}
   try{for(const [i,d] of (await p.evaluate(a=>window.arrival(a),ask)).entries()){const name=`${site}-${does}-${side}-${turn}-${ask.seconds[i]}${o.wall?'-'+o.wall:''}`;shots.push(d);writeFileSync(`${out}/${name}.jpg`,Buffer.from(d,'base64'));console.log(name,((Date.now()-t0)/1000).toFixed(1)+' s')}}
   catch(e){console.log('FAILED',v,String(e).slice(0,600))}
  }

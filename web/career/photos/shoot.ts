@@ -39,6 +39,8 @@ const forehand=(s:Float32Array)=>s[53]+s[61]
 // the horse is landing or has just landed, and one sees which pole it was.
 const sunk=.3,patience=36
 export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
+// Whether he has waited long enough since the blow.
+export const sinks=(run:Run,i:number,since:number)=>run.s[0]-since>=patience||dropped(run,i)>=sunk
 // One step is one `next()`. It returns early with nothing where no place has a free view.
 export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],not?:readonly Style[],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
  const now=o.now??(()=>performance.now()),make=()=>new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride)
@@ -64,9 +66,12 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
   for(let from=now(),k=0;run.s[0]<tick&&k<900;k++){run.s[29]=0;const c=empty();c[6]=run.rec.help;run.step(c,press);if(now()-from>(o.budget??6)){yield;from=now()}}
   run.s[29]=1
  }
- if(shot.kind==='rail'){for(let k=0;k<patience&&!run.finished&&dropped(run,shot.gate)<sunk;k++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
+ if(shot.kind==='rail'){while(!run.finished&&!sinks(run,shot.gate,shot.tick))run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
  // The pair stands as it will be drawn, so what has to be in the frame is measured on it.
  const s=run.s,h=horseOf(s),a=view.actor,since=run.sinceTouchdown(),folk=view.scene?.userData.onGrass
+ // Where somebody lies who has come off, and whom he pats, the horse and the rider know from the
+ // ride itself. They hear of it only when the whole picture is drawn.
+ if(shot.kind==='fall'||shot.kind==='walk'){view.draw(s,1/120,s[0]/120,3,false,6.1,47,0,0,since,false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails);yield}
  a.pose(s,s[0]/120,0,since,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());a.root.updateMatrixWorld(true)
  const down=shot.kind==='fall'?(a.way as {fallen?:{at:Vector3}}).fallen?.at:undefined,man:At|undefined=down&&[down.x,down.y,down.z];if(shot.kind==='fall'&&!man)return
  const place=man?placeApart(ride.c,man,h,o.turn,o.sun,folk):placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not,folk)
