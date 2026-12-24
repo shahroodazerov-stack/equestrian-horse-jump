@@ -3,9 +3,10 @@
 // The tone comes from the wardrobe, so every face can wear every skin.
 // Made by tools/assets/people/skin.py.
 import * as T from 'three'
+import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
 
 export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture,sun:T.Texture}
-export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number}
+export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,moves:Moves,felt:Felt}
 
 // The nine numbers of the light all round, read along any direction.
 export const around=`
@@ -47,6 +48,7 @@ const pars=`
  // The shade of peak, nose, chin and strap, drawn for this head alone. The
  // shadow picture of the ring is far too coarse for a face.
  float reach(vec3 L){
+  if(under_<-.5)return .85*open2_;
   if(meat_>.5)return .1;
   vec3 h=transpose(frame_)*L;h=normalize(h);float e=asin(clamp(h.y,-1.,1.))*.31831+.5,az=mod(atan(h.z,h.x)*1.909859+12.,12.),k=floor(az);
   vec2 g=mix(arc(k),arc(mod(k+1.,12.)),az-k);float soft=mix(.085,.024,smoothstep(.0,.5,dot(Ng_,L)));
@@ -76,14 +78,15 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
  }`
 
-export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
+export function skinMaterial({maps,tone,shirt,roots,moves,felt}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots}})
-  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_;varying mat3 frame_;\n'+shader.vertexShader
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots}},uniformsOf(moves,felt))
+  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
+   .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
-    {vec3 keep=objectNormal;objectNormal=_bent;
+    {vec3 keep=objectNormal;objectNormal=normalize(_bent+.6*faceTurn);
      #include <skinnormal_vertex>
      bent_=normalMatrix*objectNormal;objectNormal=keep;}`)
    .replace('#include <shadowmap_vertex>',`${beyond}
@@ -92,7 +95,10 @@ export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
     #else
      frame_=mat3(modelViewMatrix);
     #endif`)
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;')
+   .replace('#include <begin_vertex>',`#include <begin_vertex>
+ transformed+=faceWay;body=_rest*2.;at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;
+ // Teeth, gums and tongue: alpha .3, red the enamel, green how open the mouth lets them lie.
+ if(color.a>.15&&color.a<.5){under_=-1.-color.r;round_=color.g;meat_=1.;}`)
   shader.fragmentShader='varying vec3 body;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
    .replace('#include <map_fragment>',`
@@ -106,6 +112,11 @@ export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
     vec3 lips=mix(vec3(.34,.82,.64),vec3(.06,.24,.16),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
     albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
+    // Under the hairs of a brow the ground is plain dark, not brown.
+    if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-1.9*roots*b_));}
+    // Behind the lips and in the nose it is dark.
+    if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
+    if(under_<-.5){open2_=clamp(round_,.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.36,.115,.10),vec3(.22,.075,.055),deep),vec3(.50,.435,.335),-1.-under_);}
     albedo_=clamp(albedo_,0.,.92);
     diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.62,.40,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;')
@@ -121,7 +132,7 @@ export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
      // What the lens can no longer separate makes the skin a little rougher.
      float px=length(fwidth(at_))*2048.;roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
      // How tightly the head itself is rounded, one over millimetres.
-     curve_=clamp(round_,.006,.33);
+     curve_=under_<-.5?.05:clamp(round_,.006,.33);
     }`)
    .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.

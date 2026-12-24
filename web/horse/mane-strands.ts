@@ -13,14 +13,16 @@ import {clip,rand} from '../mesh'
 import {fit as standing} from '../fit'
 import {bodyOf,fitOf} from './build'
 
-export type ManeStyle='pulled'|'long'
+export type ManeStyle='pulled'|'long'|'hogged'
 const g0=9.81,STEP=1/120
 const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)}
 // n joints in a chain, how many locks on the crest, on the forehead and of short hair that
 // stands off the parting; length of a lock in metres, from and to; strands in all.
 const styles={
  pulled:{n:7,crest:104,brow:24,stray:34,long:[.120,.178],drag:.095,front:[.12,.205],most:5200,scale:.42,stiff:[420,120],damp:16,broad:1.15},
- long:{n:11,crest:112,brow:30,stray:30,long:[.24,.42],drag:.150,front:[.20,.33],most:5600,scale:.80,stiff:[260,30],damp:10,broad:1.6}
+ long:{n:11,crest:112,brow:30,stray:30,long:[.24,.42],drag:.150,front:[.20,.33],most:5600,scale:.80,stiff:[260,30],damp:10,broad:1.6},
+ // Shaved to a brush: short bristles in three uneven rows that stand up along the crest.
+ hogged:{n:3,crest:230,brow:0,stray:0,long:[.024,.031],drag:.020,front:[.02,.03],most:9500,scale:.62,stiff:[1500,900],damp:26,broad:1}
 } as const
 // What a mane is on a body that stands still: for every joint of every lock the place where
 // it rests, the skin below it with its normal and the joints of the horse that carry both.
@@ -65,7 +67,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
  o.pace=crest/Math.hypot(a1-a0,top(a1)-top(a0))
  const p=new T.Vector3(),q=new T.Vector3(),d=new T.Vector3(),nor=new T.Vector3(),way=new T.Vector3(),down=new T.Vector3()
  for(let i=0;i<rows;i++){
-  const kind=i<crest?0:front&&i<crest+brow?1:2,at=kind===2?r():(i+.2+.6*r())/crest,layer=r(),x=a0+(a1-a0)*at
+  const kind=i<crest?style==='hogged'?3:0:front&&i<crest+brow?1:2,at=kind===2?r():(i+.2+.6*r())/crest,layer=r(),x=a0+(a1-a0)*at
   let L:number
   if(kind===1){
    const z=(r()+r()-1)*.034;p.set(1.128+(line[14][0]-standing.crest[14][0])+(r()-.5)*.036,line[14][1]+.03,z)
@@ -78,6 +80,10 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
    // Shorter towards both ends, and never cut level.
    const e=Math.sin(Math.PI*clip(.04+.92*at))**.45
    L=(long[0]+(long[1]-long[0])*r()**1.2)*(.66+.34*e)*(r()<.16?.72:1)*grown
+   if(kind===3){
+    // Upright from the crest, the outer rows leaning out a little, clipped to one line.
+    const s=r()-.5;p.z=.026*s;d.set((r()-.5)*.16,1,s*.75).addScaledVector(way,(r()-.5)*.12);L*=1-.28*(2*s)**2
+   }
    if(kind===2){L=.018+.040*r();d.set((r()-.7)*.6,.85,.15+1.0*r())}
   }
   const h=L/n;o.step[i]=h
@@ -88,7 +94,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
   for(let j=0;j<=n;j++){
    const f=j/n
    if(j){
-    const stiff=kind===2?.90:.60;d.multiplyScalar(stiff).addScaledVector(down,1-stiff);d.x+=curl*Math.sin(7*f+wave);d.normalize();p.addScaledVector(d,h)
+    const stiff=kind===3?.985:kind===2?.90:.60;d.multiplyScalar(stiff).addScaledVector(down,1-stiff);d.x+=curl*Math.sin(7*f+wave);d.normalize();p.addScaledVector(d,h)
    }
    const v=near(p.x,p.y,p.z);q.fromBufferAttribute(P,v);nor.fromBufferAttribute(N,v)
    // Over the brow band and the strap below it.
@@ -99,7 +105,7 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
    for(let c=0;c<4;c++){o.bones[4*k+c]=J.getComponent(v,c);o.share[4*k+c]=W.getComponent(v,c)}
    o.room[k]=.0012+want*.45
    // At the crest the locks stand side by side without a gap. Below they draw together.
-   o.half[k]=(kind===2?.004:(kind===1?.0075:.0068)*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*ramp(f,0,.4))*(1-.62*f**2.2)
+   o.half[k]=kind===3?.0088*(1+.15*f):(kind===2?.004:(kind===1?.0075:.0068)*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*ramp(f,0,.4))*(1-.62*f**2.2)
    if(j)d.copy(p).sub(q.fromArray(o.at,3*k-3)).normalize()
   }
   o.own.set([.60+.9*r(),.65+.8*r(),r()*1.3+x*11,kind],4*i)
@@ -174,13 +180,26 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    }
   }
  }
+ // What the rider holds before the neck. The right rein is a line from the bit to the hand,
+ // read off the leather as it was laid in this pose; hair that falls to the right hangs over
+ // it. Round each fist it parts.
+ const straps:T.BufferAttribute[]=[],FIST=.052,line=new Float32Array(3*21),fists=new Float32Array(6);let held_=0,sought=false
+ function feel(){
+  if(!sought){sought=true;for(const c of parent.parent?.children??[])if(c.name==='Rein')straps.push((c as T.Mesh).geometry.attributes.core as T.BufferAttribute)}
+  held_=0
+  for(const s of straps){
+   const ring=s.count/21,z=s.getZ(s.count-1);if(!Number.isInteger(ring))continue
+   if(z>0)for(let i=0;i<21;i++){line[3*i]=s.getX(i*ring);line[3*i+1]=s.getY(i*ring);line[3*i+2]=s.getZ(i*ring)}
+   const q=z>0?0:3;fists[q]=s.getX(s.count-1);fists[q+1]=s.getY(s.count-1);fists[q+2]=z;held_|=z>0?1:2
+  }
+ }
  // One step of all chains. u says how far the horse has got from the last pose to this one.
  function step(t:number,speed:number,sweep:number,u:number,wet:number,rate:number){
   const gust=.55+.30*Math.sin(t*1.7)+.22*Math.sin(t*3.9+1),calm=.55*gust,heavy=1-.55*wet,keep=Math.exp(-damp*STEP)
   // Hair clings to the hair beside it: locks go up and come down in waves, not one by one.
   for(let i=1;i<crest-1;i++)for(let q=3*(i*(n+1)+1),e=q+3*n;q<e;q++)v[q]+=.20*(v[q-3*(n+1)]+v[q+3*(n+1)]-2*v[q])
   for(let i=0;i<rows;i++){
-   const own=4*i,firm=o.own[own],drag=o.own[own+1],moment=o.own[own+2],kind=o.own[own+3],L=o.step[i],row=i*(n+1),free=kind===2?.35:1
+   const own=4*i,firm=o.own[own],drag=o.own[own+1],moment=o.own[own+2],kind=o.own[own+3],L=o.step[i],row=i*(n+1),free=kind===3?.12:kind===2?.35:1
    // The mane has been combed to the right, and there most of it stays.
    // The air breaks up behind the ears and the rider's hands: locks side by side lift
    // together, a little later towards the withers.
@@ -233,6 +252,19 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
      touch=true
      ex=x-p[back_];ey=y-p[back_+1];ez=z-p[back_+2];l=L/Math.max(1e-5,Math.sqrt(ex*ex+ey*ey+ez*ez));x=p[back_]+ex*l;y=p[back_+1]+ey*l;z=p[back_+2]+ez*l
     }
+    if(kind===0&&held_&1&&j>1){
+     const g=(x-line[0])/(line[60]-line[0])*20
+     if(g>0&&g<20){
+      const i_=Math.floor(g),f_=g-i_,a_=3*i_,dy_=Math.abs(y-line[a_+1]-(line[a_+4]-line[a_+1])*f_),over=line[a_+2]+(line[a_+5]-line[a_+2])*f_+.013-.35*dy_
+      if(dy_<.034&&z<over&&z>-.01){z=over;if(vz<oz)vz=oz;touch=true}
+     }
+     for(let h=0;h<6;h+=3){
+      const hx=x-fists[h],hy=y-fists[h+1],hz=z-fists[h+2],d_=Math.sqrt(hx*hx+hy*hy+hz*hz);if(d_>=FIST||d_<1e-4||!(held_&(h?2:1)))continue
+      const s=FIST/d_;x=fists[h]+hx*s;y=fists[h+1]+hy*s;z=fists[h+2]+hz*s
+      const into=((vx-ox)*hx+(vy-oy)*hy+(vz-oz)*hz)/d_;if(into<0){vx-=into*hx/d_;vy-=into*hy/d_;vz-=into*hz/d_}
+      touch=true
+     }
+    }
     const rub=touch?.88:1;v[k]=ox+(vx-ox)*rub;v[k+1]=oy+(vy-oy)*rub;v[k+2]=oz+(vz-oz)*rub
     p[k]=x;p[k+1]=y;p[k+2]=z
    }
@@ -249,7 +281,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  function set(t:number,speed:number,sweep:number){
   const dt=t-last
   if(dt===0)return
-  carry()
+  carry();feel()
   const wet=clip(((program?.uniforms.soakNow?.value as T.Vector4|undefined)?.x??0)*1.8)
   if(dt>0&&dt<.2){const steps=Math.max(1,Math.round(dt/STEP));for(let i=1;i<=steps;i++)step(last+dt*i/steps,speed,sweep,i/steps,wet,1/dt)}
   // From rest, for .4 s in the air of now.

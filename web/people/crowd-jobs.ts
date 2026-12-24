@@ -1,0 +1,152 @@
+// People with a job at the ring: the groom and the vet at the gate, two of the crew
+// on low stools beside a fence, photographers on one knee, the course builder with
+// folded arms. They are always figures, in the same draw as the nearest guests, and
+// what they have with them is one mesh. A professional does not clap at everything:
+// each trade answers the ride in its own way, all of it from the ride at one tick.
+import * as T from 'three'
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import type {Course} from '../../content/courses'
+import {stops} from '../../content/circuit'
+import {cast,type Person} from '../crowd'
+import {staysHere} from '../venue/one-ring'
+import type {Bearing,Nature} from './crowd-acting'
+import {sitsUp,type Mood} from './crowd-mood'
+import type {Guest} from './crowd-parties'
+
+const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
+const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
+export type Job='groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'
+type Disc={x:number,z:number,r:number}
+// Ground where somebody may stay during a ride: off the way of the horses, off the
+// take-off and the landing of every fence, clear of what stands in the ring.
+export function freeGround(c:Course,things:readonly Disc[]=[]){
+ const line=(x:number,z:number,a:readonly number[],b:readonly number[])=>{const dx=b[0]-a[0],dz=-b[1]+a[1],t=clip(((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1));return hypot(x-a[0]-t*dx,z+a[1]-t*dz)}
+ return (x:number,z:number,room=.45)=>{
+  if(abs(x)>43.6||abs(z)>58.4)return -1
+  let way=99;for(let i=1;i<c.route.length;i++)way=min(way,line(x,z,c.route[i-1],c.route[i]))
+  for(const g of c.g){
+   const dx=x-g.p[0],dv=-z-g.p[1],along=dx*g.d[0]+dv*g.d[1],across=abs(dx*g.d[1]-dv*g.d[0])
+   if(across<g.w/2+1.35&&along>-12&&along<(g.l??0)+12)return -1
+  }
+  for(const o of things)if(hypot(o.x-x,o.z-z)<o.r+room)return -1
+  return way
+ }
+}
+const worker=(x:number,z:number,yaw:number,job:Job,figure:string,who:number,phase:number,more:Partial<Guest>={}):Guest=>({x,y:0,z,yaw,size:1,phase,shade:1,stand:true,who,follow:1.15,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,job,figure,...more})
+export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
+ // In the ring of the lessons the next course is built in a moment, and whoever sat
+ // beside a fence would then stand in the way of the horse.
+ if(!c||c.mode!==0&&c.mode!==3||!c.g.length||!c.route.length||staysHere(c))return []
+ const out:Guest[]=[],free=freeGround(c,things),gate=c.g[0].p[0],taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
+ // At the gate: the groom inside the lane at the rail, the vet behind.
+ out.push(worker(gate-2.30,61.25,PI-.12,'groom','job0',cast.crew[0],2.4,{follow:1.3}),worker(gate-1.82,62.65,PI-.22,'vet','job2',cast.steward[1],4.1,{cloth:0x274a3c}))
+ // Beside a fence, outside the wing. `u` runs along the fence, `v` with the horse.
+ const jumps=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k),at=(g:(typeof c.g)[number],u:number,v:number)=>[g.p[0]+u*g.d[1]+v*g.d[0],-(g.p[1]-u*g.d[0]+v*g.d[1])]
+ let best=-1,crew:{g:(typeof c.g)[number],u:number,i:number}|undefined
+ for(const {g,i} of jumps)for(const u of [-1,1])for(const far of [2.7,3.3]){
+  const spots=[at(g,u*(g.w/2+far),-.75),at(g,u*(g.w/2+far),.75),at(g,u*(g.w/2+far+.9),0)],room=min(...spots.map(([x,z])=>free(x,z,.5)));if(room<3.4)continue
+  const score=min(room,7)-.05*hypot(g.p[0]-gate,-g.p[1]-30)-.2*far;if(score>best){best=score;crew={g,u:u*(g.w/2+far),i}}
+ }
+ if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
+ // Two photographers at the corner of the fences every picture desk wants.
+ const wanted=[...jumps].filter(q=>q.i!==crew?.i).sort((a,b)=>(b.i===c.g.length-2?9:b.g.l+b.g.h)-(a.i===c.g.length-2?9:a.g.l+a.g.h));let sent=0
+ for(const {g} of wanted){
+  if(sent>=2)break
+  let top=-1,spot:number[]|undefined
+  for(const u of [-1,1])for(const wide of [2.6,3.4,4.4])for(const v of [4.2,3,1.6,-2]){const [x,z]=at(g,u*(g.w/2+wide),g.l+v),room=free(x,z,.55);if(room<3.6||taken(x,z,12))continue;const score=min(room,6)-wide*.3+.3*v;if(score>top){top=score;spot=[x,z,atan2(g.p[0]-x,-g.p[1]-z)]}}
+  if(spot){out.push(worker(spot[0],spot[1],spot[2],'kneels','standing'+cast.lens[sent],cast.lens[sent],3.7+sent*1.9,{follow:1.2}));sent++}
+ }
+ // The course builder where most of the course can be seen, on open ground.
+ let view=-1,place:number[]|undefined
+ for(let x=-36;x<=36;x+=3)for(let z=-46;z<=46;z+=3){const room=free(x,z,.9);if(room<4.6||taken(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
+ if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
+ return out
+}
+// Whoever already works on the grass, set there by the venue: they get bones too.
+export function promoted(p:Person):Partial<Guest>|undefined{
+ const who=p.who??-1;if(!p.stand||p.y>.4||abs(p.x)>44||abs(p.z)>59)return
+ if(cast.lens.includes(who))return {job:floor(p.phase*7+p.x)%3===0?'press':'kneels',figure:'standing'+who,follow:1.2}
+ if(cast.crew.includes(who))return {job:'hand',figure:'standing'+who,follow:1}
+ return
+}
+
+type Names=Record<string,number>
+export function trade(poses:string[]){
+ const N:Names={};poses.forEach((p,i)=>N[p]=i)
+ const over=(o:Bearing,pose:number|undefined,w:number)=>{if(w<=.001||pose===undefined||o.count>=10)return;for(let i=0;i<o.count;i++)o.weight[i]*=1-w;o.pose[o.count]=pose;o.weight[o.count++]=min(1,w)}
+ const claps=(o:Bearing,n:Nature,now:number,w:number)=>{if(w<=.001)return;const f=now*(2.5+1.1*n.h[2])+n.guest.phase,x=f-floor(f),close=x<.30?1-ease((x+.32)/.40):ease((x-.30)/.22)*(1-ease((x-.68)/.40));over(o,N.sclapA,w);over(o,N.sclapB,w*close)}
+ return (n:Nature,now:number,m:Mood,o:Bearing)=>{
+  const g=n.guest,job=g.job as Job,h=n.h,far=(e:{x:number,z:number})=>hypot(e.x-g.x,e.z-g.z),late=.10+.25*h[0]
+  o.count=1;o.pose[0]=job==='crew'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
+  o.sway=.010*sin(now*(.29+.2*h[1])+g.phase*5)
+  const fell=m.fall.power>0?m.fall.age-late:-1,sits=m.fall.age-sitsUp-.2-.4*h[3],lies=fell>0?ease(fell/.35)*(1-ease(sits/1.2)):0,rail=m.groan.power>0?m.groan.age-late-.15:-1,over_=max(m.roar,m.polite)
+  if(job==='press'||job==='kneels'){o.tied=1;o.sway*=.5;o.lean=-.02*m.breath;return o}
+  // Between two jumps people shift their weight. In the approach nobody does.
+  const u=now/(13+8*h[4])+h[5]*9,k=floor(u),turn=(q:number)=>{const x=sin(q*12.9898+g.phase*78.233)*43758.5453;return x-floor(x)},f=ease((u-k)*(13+8*h[4])/1.4),alt=job==='crew'?0:.0+(turn(k-1)<.42?1-f:0)+(turn(k)<.42?f:0)
+  if(job==='groom')over(o,N.watched,min(1,alt+.9*ease((m.hush-.55)/.3)))
+  else if(job==='builder')over(o,N.watched,alt*.95);else if(job==='vet')over(o,N.sfold,alt);else if(job==='hand')over(o,N.sfold,alt)
+  if(job==='groom'){
+   // Rides every stride along, and holds the breath with the horse in the air.
+   o.lean=-.045*m.hush-.05*m.breath;o.lift=.7*m.breath
+   if(rail>0){const w=swell(rail,1.7,.16,.6);over(o,N.shead,w);o.dismay=.9*swell(rail,2.6,.14,1.1);o.lift-=.9*swell(rail-.3,2,.4,.9)}
+   const t=since(m.gasp,late);if(t>0){o.dismay=max(o.dismay,.6*swell(t,1.1,.1,.6));o.lean-=.08*swell(t,.9,.12,.5)}
+   if(m.roar>0){const t=m.roar-.1,joy=swell(t,11,.16,2.5);o.cheer=joy;o.dismay*=1-joy;o.lift=0;over(o,N.raise_,swell(t,1.7,.24,.45));claps(o,n,now,swell(t-1.35,8,.35,.9));o.bounce=.075*abs(sin(t*6.1))*swell(t,2.6,.2,.8)}
+   if(m.polite>0){const t=m.polite-.5;claps(o,n,now,swell(t,3.4,.4,.7));o.cheer=.35*swell(t,4,.5,1)}
+  }else if(job==='builder'){
+   if(rail>0)over(o,N.watched,swell(rail,3.2,.6,.9))
+   if(over_>0){const t=over_-1;claps(o,n,now,swell(t,m.roar>0?4.2:2.4,.5,.8));o.cheer=.3*swell(t,4,.6,1)}
+  }else if(job==='crew'||job==='hand'){
+   // A rail is down: up from the stool, ready to go, and down again when the horse comes on.
+   const close=rail>0&&far(m.groan)<48,t=rail-.2*h[6],busy=close?ease(t/.85)*(1-ease((t-2.0)/1.05)):0,end=over_>0?ease((over_-.9-.4*h[6])/.9):0,up=max(busy,fell>0?ease((fell-.1)/.75):0,end)
+   if(job==='crew'){over(o,N.stand,up*up*(3-2*up));o.lean-=.45*up*(1-up)*2}
+   over(o,N.ready,(job==='crew'?ease(up*2-1):1)*max(busy*.85,lies))
+   if(rail>0)o.dismay=.25*swell(rail,1.6,.2,.8)
+  }
+  if(lies>0||fell>0){
+   // They all know what a fall looks like. They start, and stop when the rider sits up.
+   if(job==='groom'){over(o,N.smouth,swell(fell,sitsUp+1.0,.16,.8));o.lean-=.16*lies;o.lift+=1.2*swell(fell,1.4,.1,.9);over(o,N.shead,.0);o.dismay=max(o.dismay,lies);claps(o,n,now,0)}
+   else if(job!=='crew'&&job!=='hand')over(o,N.ready,lies)
+   if(job!=='groom')o.dismay=max(o.dismay,.45*lies)
+   o.lean-=.05*lies;o.lift-=.9*swell(sits,1.6,.3,.9)
+  }
+  return o
+ }
+}
+const since=(e:{age:number},late:number)=>e.age<0?-1:e.age-late
+
+// What they have brought. Boxes, sticks and wheels with a colour at each corner.
+export function kit(jobs:Guest[],c:Course|undefined){
+ const parts:T.BufferGeometry[]=[],stop=stops[c?.circuit?.site??0],frame=new T.Matrix4(),tone=new T.Color(),Y=new T.Vector3(0,1,0)
+ const add=(g:T.BufferGeometry,colour:number)=>{tone.setHex(colour);const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([tone.r,tone.g,tone.b],i*3);g.deleteAttribute('uv');g.setAttribute('color',new T.BufferAttribute(a,3));g.applyMatrix4(frame);parts.push(g)}
+ // Forward, up and to the left of whoever stands there.
+ const box=(colour:number,x:number,y:number,z:number,w:number,h:number,d:number,turn=0)=>{const g=new T.BoxGeometry(w,h,d);if(turn)g.rotateY(turn);g.translate(z,y,x);add(g,colour)}
+ const rod=(colour:number,a:[number,number,number],b:[number,number,number],r:number,r2=r,n=7)=>{const A=new T.Vector3(a[2],a[1],a[0]),B=new T.Vector3(b[2],b[1],b[0]),d=B.clone().sub(A),g=new T.CylinderGeometry(r2,r,d.length(),n);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(Y,d.normalize()));g.translate((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);add(g,colour)}
+ for(const p of jobs){
+  frame.makeRotationY(p.yaw).setPosition(p.x,p.y,p.z)
+  if(p.job==='crew'){
+   for(const z of [-.17,.17]){rod(0x9aa0a4,[-.17,0,z],[.15,.37,z],.011,.011,5);rod(0x9aa0a4,[.17,0,z],[-.15,.37,z],.011,.011,5)}
+   box(stop.trim,0,.375,0,.34,.022,.38)
+   if(p.rail!==undefined){
+    // A spare rail behind them, on two blocks.
+    frame.makeRotationY(p.rail).setPosition(p.x-1.0*sin(p.yaw)+.6*sin(p.rail),0,p.z-1.0*cos(p.yaw)+.6*cos(p.rail))
+    for(let i=0;i<7;i++)rod(i%2?0xf1efe6:stop.trim,[-1.75+i*.5,.15,0],[-1.25+i*.5,.15,0],.050,.050,9)
+    for(const x of [-1.1,1.1])box(0x8a6f4c,x,.05,0,.10,.10,.34)
+   }
+  }
+  if(p.job==='builder'){
+   // The wheel that measures every distance, on its little stand.
+   const g=new T.TorusGeometry(.150,.013,6,20);g.rotateY(PI/2);g.translate(-.42,.163,.22);add(g,0x1b1c1e);const hub=new T.CylinderGeometry(.028,.028,.05,8);hub.rotateZ(PI/2);hub.translate(-.42,.163,.22);add(hub,0xd9a520)
+   for(let i=0;i<5;i++){const a=i/5*2*PI;rod(0xd9a520,[.22,.163,-.42],[.22+.145*cos(a),.163+.145*sin(a),-.42],.006,.006,4)}
+   rod(0xd9a520,[.22,.163,-.385],[-.18,1.02,-.385],.011,.011,6);rod(0x1b1c1e,[-.16,.98,-.385],[-.245,1.10,-.385],.017,.017,6);box(0x26282b,.10,.42,-.385,.07,.06,.05);rod(0x8f9498,[.02,.58,-.385],[-.26,0,-.43],.006,.006,4)
+  }
+  if(p.job==='vet'){box(0x1f4a3a,.10,.17,-.42,.26,.28,.44,.15);box(0x15332a,.10,.32,-.42,.20,.03,.40,.15);box(0xe8e6df,.236,.19,-.44,.012,.12,.12,.15);rod(0x14171a,[.10,.33,-.54],[.10,.40,-.50],.010,.010,5);rod(0x14171a,[.10,.40,-.50],[.10,.40,-.34],.010,.010,5);rod(0x14171a,[.10,.40,-.34],[.10,.33,-.30],.010,.010,5)}
+  if(p.job==='groom'){
+   // A bucket with a sponge and the box with the brushes.
+   rod(0x23415f,[.02,0,.46],[.02,.27,.46],.115,.145,14);rod(0xb8c4c9,[.02,.215,.46],[.02,.222,.46],.13,.13,12);box(0xd8a63a,.05,.235,.44,.10,.04,.07,.4);box(0x6f2a28,-.30,.10,.50,.20,.17,.34,.1);rod(0x23262a,[-.30,.19,.40],[-.30,.27,.44],.008,.008,4);rod(0x23262a,[-.30,.27,.44],[-.30,.27,.56],.008,.008,4);rod(0x23262a,[-.30,.27,.56],[-.30,.19,.60],.008,.008,4)
+  }
+  if(p.job==='kneels'){box(0x17181b,-.34,.13,-.36,.26,.24,.36,.3);box(0x2d3036,-.34,.255,-.36,.22,.02,.32,.3)}
+ }
+ if(!parts.length)return
+ const g=mergeGeometries(parts)!;for(const p of parts)p.dispose()
+ const mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.6}));mesh.name='What they work with';mesh.castShadow=mesh.receiveShadow=true;return mesh
+}

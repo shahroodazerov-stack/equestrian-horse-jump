@@ -56,8 +56,8 @@ for(const mount of [2,4]){
   console.log(mount,style,rows,'locks, in the neck',still.map(v=>+v.toFixed(4)),worst.map(v=>+v.toFixed(4)),'ends move, mm in 1/60 s',+(1e3*dart).toFixed(1),'folded',+fold.toFixed(4),'ends behind the roots',(lie/crest).toFixed(3),(fly/crest).toFixed(3))
  }
 }
-// On low the cards of public/horse/hair.glb stay, and a plaited or shaved horse has none of it.
-for(const [low,mane,want] of [[true,'pulled',false],[false,'pulled',true],[false,'plaited',false],[false,'hogged',false]] as const){
+// On low the cards of public/horse/hair.glb stay, and a plaited horse has none of it. A shaved one stands in single bristles.
+for(const [low,mane,want] of [[true,'pulled',false],[false,'pulled',true],[false,'plaited',false],[false,'hogged',true]] as const){
  const look=lookOf(2),{mane:hair}=pair(await mare(low),2,0,low,schooling,false,{...look,horse:{...look.horse,mane}} as never)
  assert.equal(!!hair.getObjectByName('Mane strands'),want,mane+low)
 }

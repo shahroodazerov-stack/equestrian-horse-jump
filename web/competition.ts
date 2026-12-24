@@ -1,6 +1,9 @@
 import {Course,ring,schooling,dressage,xc,sector} from '../content/courses'
+import {raised} from '../content/classes'
 import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
+import {railAt} from './show'
+import {newest} from './riding-core'
 import {measured,older,strain} from './career/riding'
 export const pairs=[
  {horse:'Thalia',name:'Elena Vardis',team:'GRE',bib:124,desc:'Dark bay warmblood · Balanced canter, responsive to a half-halt.'},
@@ -8,12 +11,19 @@ export const pairs=[
  {horse:'Sienna',name:'Marta Rovelli',team:'ITA',bib:316,desc:'Chestnut mare · Shorter strides and precise turns on tight lines.'}]
 export const gp=dressage('gp','Grand Prix'),special=dressage('special','Grand Prix Special'),music=dressage('music','Freestyle'),eventTest=dressage('event','Eventing dressage')
 export const practice=[schooling,dressage('test','Schooling test'),sector(10,12,'Water complex'),sector(22,24,'Narrow or wide'),xc]
+// From round to round the fences go up, as in a real championship: 1.35 m in the
+// first qualifier, 1.50 m in the last final. Three-day horses jump 1.25 and 1.30 m.
+const tall=[135,140,145,145,150],jumping=ring.slice(0,5).map((c,i)=>raised(c,tall[i]))
 export const programs=[
- {id:'jump',name:'Individual championship',stages:ring.slice(0,5),desc:'Three qualifiers · Final A and B'},
- {id:'short',name:'Condensed final',stages:ring.slice(3,5),desc:'Two rounds under floodlights'},
- {id:'team',name:'Team jumping',stages:[ring[0],ring[1]],desc:'Best three of four per nation'},
+ {id:'jump',name:'Individual championship',stages:jumping,desc:'Three qualifiers · Final A and B'},
+ {id:'short',name:'Condensed final',stages:jumping.slice(3),desc:'Two rounds under floodlights'},
+ {id:'team',name:'Team jumping',stages:jumping.slice(0,2),desc:'Best three of four per nation'},
  {id:'dress',name:'Individual dressage',stages:[gp,special,music],desc:'Grand Prix · Special · Freestyle'},
- {id:'event',name:'Three-day event',stages:[eventTest,xc,ring[0],ring[3]],desc:'Dressage · Cross-country · Two jumping rounds'}]
+ {id:'event',name:'Three-day event',stages:[eventTest,xc,raised(ring[0],125),raised(ring[3],130)],desc:'Dressage · Cross-country · Two jumping rounds'}]
+// The rounds as they were when all of them stood at one height. A championship that was
+// begun then is ridden to its end over the same fences.
+const level:Record<string,Course[]>={jump:ring.slice(0,5),short:ring.slice(3,5),team:[ring[0],ring[1]],event:[eventTest,xc,ring[0],ring[3]]}
+export const stagesOf=(s:Pick<Session,'id'|'v'>):Course[]=>(s.v??older)<measured&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
 export const disciplines=[
  {title:'Jumping',courses:[schooling,...ring],programs:[0,1,2]},
  {title:'Dressage',courses:[practice[1],gp,special,music],programs:[3]},
@@ -41,7 +51,7 @@ export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Sessi
   }
  })
  for(let j=field.length-1;j>0;j--){let k=Math.floor(r()*(j+1));[field[j],field[k]]=[field[k],field[j]]}
- return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:measured}
+ return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:newest(0)}
 }
 // What this round is ridden on. Dressage and the country stay where they are until
 // Riding says that they may move.
@@ -50,10 +60,11 @@ export const ridingOf=(s:Session,c:Course)=>c.mode?older:s.v??older
 export const tiredOf=(s:Session,c:Course)=>ridingOf(s,c)===older?s.fatigue:strain(s.fatigue)
 export const convert=(score:number)=>Math.round((100-score)*15)/10
 export const mean=(r:Result[])=>r.reduce((s,v)=>s+v.score,0)/r.length
-// How the others jump on the riding of today, set beside the scripted riders by
+// How the others jump on the riding of version 23, set beside the scripted riders by
 // tools/career/medals.ts: rails of one fence of 1.28 m for the weakest of them, how
 // much less the best has, how fast it grows with the height, stops, and metres a
-// second of the slowest, for the better one and for the day.
+// second of the slowest, for the better one and for the day. From 24 on they ride like
+// the best of a show, see railAt.
 const field={rail:.12,better:.07,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.35,day:.5}
 export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  let r=rand(seed+q.bib*1234567),h=q.risk
@@ -61,17 +72,17 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
   const duration=c.id==='gp'?340:c.id==='special'?420:c.id==='music'?342:c.id==='event'?106:135
   return {status:1,score:52+h*21+r()*10,time:duration*(.94+r()*.14)}
  }
- const today=!c.mode&&riding>older
- let time=Math.round(100*c.len/(today?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
+ const then=!c.mode&&riding===measured
+ let time=Math.round(100*c.len/(then?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
-  if(today){
+  if(then){
    if(r()<field.stop+field.shy*(1-h))stops++
    else if(r()<(field.rail-field.better*h)*Math.exp(field.steep*((g.k===2?1.28:g.h)-1.28)))score+=4
    continue
   }
   if(r()<.008+.013*(1-h))stops++
-  else if(c.mode!==2&&r()<(.11-.07*h)*g.h+(g.k===2?.08:0))score+=4
+  else if(c.mode!==2&&r()<(riding>measured?g.k===2?.08:railAt(g.h,.3+.6*h):(.11-.07*h)*g.h+(g.k===2?.08:0)))score+=4
  }
  time+=stops*9
  score+=c.mode===2?20*stops+(stops>1?20:0):4*stops
@@ -96,7 +107,7 @@ export function teamSheet(field:Rival[]){
 }
 export function advance(s:Session,player:Result,fatigue:number){
  if(s.ended)return s
- const program=programs.find(q=>q.id===s.id)!,idx=s.stage,c=program.stages[idx]
+ const stages=stagesOf(s),idx=s.stage,c=stages[idx]
  for(let row of s.field){
   if(row.out)continue
   let r=row.player?{...player}:rivalResult(row,c,s.seed+idx*17,ridingOf(s,c))
@@ -121,7 +132,7 @@ export function advance(s:Session,player:Result,fatigue:number){
   for(let i=cap;i<ranked.length;i++)if(ranked[i].total>ranked[cap-1].total||s.id==='event')ranked[i].out=true
   if(p.out)s.reason='Outside the top '+cap
  }
- s.stage++;s.fatigue=fatigue*.4;s.ended=p.out||s.stage>=program.stages.length
- if(!s.reason)s.reason=s.ended?'Championship complete':'Qualified for '+program.stages[s.stage].name
+ s.stage++;s.fatigue=fatigue*.4;s.ended=p.out||s.stage>=stages.length
+ if(!s.reason)s.reason=s.ended?'Championship complete':'Qualified for '+stages[s.stage].name
  return s
 }

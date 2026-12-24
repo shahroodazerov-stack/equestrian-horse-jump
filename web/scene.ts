@@ -16,6 +16,7 @@ import {economy,thrifty} from './lite'
 import {soakPair} from './light/soak'
 import {separate,withDetail} from './mesh'
 import {pair} from './pair'
+import type {Things} from './ride/core'
 import type {Rails} from './rail-motion'
 import {renderer} from './render'
 import {receiveLight} from './riding-light'
@@ -155,16 +156,16 @@ export async function gameView(canvas:HTMLCanvasElement){
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
   syncInstances(s[0])
-  const {pos,target,home,narrow,cut,h,x,z,lens,rest,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
+  const {pos,target,home,narrow,cut,h,x,z,lens,rest,near:close,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
   fov=angle_
   const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
   // From the saddle the near plane passes in front of the rider's own face,
-  // so the hands, the reins and the rider's shadow all stay in the picture.
+  // his chin strap and his jacket, so the hands, the reins and his shadow stay.
   // Who has fallen off is seen from outside, with a head, once the lens is clear of it.
   const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
   if(masked!==saddle)headless(actor.rider,masked=saddle)
-  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?.27:.04
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?close:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
@@ -214,5 +215,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
- return {optics,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
+ return {optics,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},
+  // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
+  get things():Things{return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
+  get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
 }

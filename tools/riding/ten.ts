@@ -3,13 +3,16 @@
 import {fork} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {coursesAt,stops} from '../../content/circuit'
-import {raised} from '../../content/classes'
+import {raised,sixbars} from '../../content/classes'
+import {trails} from '../../content/country'
+import {presets} from '../../content/ride-events'
 import {horses} from '../../content/horses'
 import {St} from '../../content/ride-events'
 import {skills} from './players'
-import {clear,knobs,round,rounds,type Ask,type Entry} from './round'
+import {clear,knobs,round,rounds,wasm,type Ask,type Entry} from './round'
+import {one,skills as country} from './physics/field'
 
-type Class={name:string,who:keyof typeof skills,entries:(n:number)=>Entry[],ask?:Ask}
+type Class={name:string,who:keyof typeof skills,entries:(n:number)=>Entry[],ask?:Ask,field?:boolean}
 const sprint=(tall:number)=>(n:number)=>Array.from({length:n},(_,i):Entry=>({course:raised(coursesAt(i%stops.length)[1],tall,i%4>1),seed:1+i}))
 export const classes:Class[]=[
  {name:'first class 1.10, keyboard',who:'keyboard',entries:n=>rounds(110,n)},
@@ -18,8 +21,12 @@ export const classes:Class[]=[
  {name:'Grand Prix 1.60',who:'good',entries:n=>rounds(160,n)},
  {name:'jump-off 1.40, fast',who:'good',entries:sprint(140),ask:{fast:.7}},
  {name:'speed class 1.30, a rail is 4 s',who:'good',entries:sprint(130),ask:{fast:.7}},
- {name:'1.30, wet and deep',who:'good',entries:n=>rounds(130,n),ask:{ground:{grip:.8,deep:.4}}}
+ {name:'1.30, wet and deep',who:'good',entries:n=>rounds(130,n),ask:{ground:{grip:.8,deep:.4}}},
+ {name:'1.10, a beginner with all help',who:'beginner',entries:n=>rounds(110,n),ask:{help:presets.guided}},
+ {name:'six bars 1.75',who:'good',entries:n=>Array.from({length:n},(_,i)=>({course:sixbars(175),seed:1+i}))},
+ {name:'cross-country, a beginner without help',who:'beginner',field:true,entries:n=>Array.from({length:Math.ceil(n/3)},(_,i)=>({course:trails[i%trails.length],seed:1+i}))}
 ]
+const alone={...country.beginner,help:presets.expert}
 type Line={faults:number[],time:number[],clear:number,feel:Record<string,number>}
 const self=fileURLToPath(import.meta.url)
 if(process.send)process.once('message',({mine,n,tune}:{mine:[number,number][],n:number,tune?:Record<string,number>})=>{
@@ -27,6 +34,10 @@ if(process.send)process.once('message',({mine,n,tune}:{mine:[number,number][],n:
   const c=classes[k],l:Line={faults:[],time:[],clear:0,feel:{}},add=(k:string,v:number)=>{l.feel[k]=(l.feel[k]??0)+v/n}
   for(const e of c.entries(n)){
    let own=0,ticks=0,looks=0,hand=0
+   if(c.field){
+    const {s}=one(wasm(),e.course,alone,horses[h].traits,e.seed,tune)
+    l.faults.push(s[29]===1?s[27]:Math.max(60,s[27]));l.time.push(s[29]===1?s[26]:999);l.clear+=+(s[29]===1&&!s[27])/c.entries(n).length;continue
+   }
    const r=round(e.course,skills[c.who],{...c.ask,seed:e.seed,traits:horses[h].traits,tune,act:s=>{if(s[19]<0&&s[5]===3){ticks++;own+=s[9];hand+=s[St.Hand]}}})
    l.faults.push(r.status===1?r.faults:Math.max(20,r.faults));l.time.push(r.status===1?r.time:999);l.clear+=+clear(r)/n
    const f=r.fences.filter(f=>f.jump),m=(q:(x:typeof f[0])=>number)=>f.reduce((a,x)=>a+q(x),0)/Math.max(1,f.length)
