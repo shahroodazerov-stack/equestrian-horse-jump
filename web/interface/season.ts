@@ -51,7 +51,7 @@ export const short=[tr`Wed`,tr`Thu`,tr`Fri`,tr`Sat`,tr`Sun`]
 export function whole_(box:HTMLElement|null,me?:Element|null){
  if(!box)return
  box.classList.remove('tight','tighter');for(const step of ['tight','tighter'])if(box.scrollWidth>box.clientWidth+1)box.classList.add(step)
- box.style.maxHeight='';const rows=[...box.querySelectorAll('tbody tr')],high=box.clientHeight;if(!rows.length||box.scrollHeight<=high+1)return
+ box.style.maxHeight='';const rows=[...box.querySelectorAll('tbody tr,li')],high=box.clientHeight;if(!rows.length||box.scrollHeight<=high+1)return
  const from=box.getBoundingClientRect().top-box.scrollTop,tops=rows.map(q=>q.getBoundingClientRect().top-from),end=box.scrollHeight,foot=(i:number)=>tops[i+1]??end
  let a=Math.max(0,me?rows.indexOf(me):0),b=a
  for(let more=true;more;){more=false;if(a&&foot(b)-tops[a-1]<=high){a--;more=true}if(b<rows.length-1&&foot(b+1)-tops[a]<=high){b++;more=true}}

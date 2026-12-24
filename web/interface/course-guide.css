@@ -1,8 +1,8 @@
 /* The course guide and the plan of the turns. The line lies on the shade over the
    arena, the table at its left, and no sheet of paper is anywhere. */
 .campaign.plotted.panel{--flap:100vw}
-.campaign.plotted h1{font-size:min(5.4rem,46rem/var(--len));letter-spacing:-.036em}
-.plotted .under{margin-top:1rem}
+.campaign.plotted h1{font-size:min(5.4*var(--big),46*var(--big)/var(--len));letter-spacing:-.036em}
+.plotted .under{margin-top:calc(1*var(--big))}
 .plot{position:absolute;right:var(--edge);top:3.4vh;bottom:6.4rem;width:44vw}
 .plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .plot path{fill:none;stroke:#fff;stroke-width:.19em;stroke-linejoin:round}
@@ -29,17 +29,17 @@
 .campaign.plotted .full td:last-child{text-align:left}
 .campaign.plotted .full td:nth-child(2){font-weight:600}
 .campaign.plotted .full td:first-child{font-size:1.2em;font-weight:760;width:3.4rem}
-.campaign.plotted.test .full{width:34rem;margin-bottom:1rem}
+.campaign.plotted.test .full{width:34rem;margin-bottom:calc(1*var(--big))}
 .campaign.plotted.test .full td:nth-child(2){font-weight:560;width:9rem}
 .campaign.plotted.test .full td:nth-child(3){font-weight:680;width:100%}
 .campaign.plotted.test .full td:last-child{text-align:right}
-.aid_{margin:0 0 1.5rem;font-size:1.9rem;font-weight:640;font-stretch:80%;line-height:1.15;color:var(--white);min-height:1.2em;max-width:44vw}
+.aid_{margin:0 0 calc(1.5*var(--big));font-size:calc(1.9*var(--big));font-weight:640;font-stretch:80%;line-height:1.15;color:var(--white);min-height:1.2em;max-width:44vw}
 .test .plot .all{stroke-opacity:.34}
 .test .plot .all.under{stroke-opacity:.3}
-.campaign.plotted .ruled p{padding:0 1.2rem;color:var(--white)}
-.campaign.turning h1{font-size:2.9rem}
+.campaign.plotted .ruled p{padding:0 calc(1.2*var(--big));color:var(--white)}
+.campaign.turning h1{font-size:calc(2.9*var(--big))}
 .campaign.turning .numbers{margin:4vh 0 2.4vh}
-.campaign.turning .clock dd{font-size:6rem;font-weight:820;letter-spacing:-.03em;line-height:.8;min-width:3.2em}
+.campaign.turning .clock dd{font-size:calc(6*var(--big));font-weight:820;letter-spacing:-.03em;line-height:.8;min-width:3.2em}
 .campaign.turning .numbers{align-items:flex-end}
 .campaign.turning .offer{font-size:1.32rem;font-weight:640;font-stretch:80%;width:36rem}
 .campaign.turning .offer output{min-width:4.6rem;font-weight:760}
@@ -52,28 +52,28 @@
 .turning .plot svg.held{cursor:grabbing}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .campaign.plotted.panel>header{order:0}
- .campaign.plotted h1,.campaign.turning h1{font-size:min(2.3rem,30rem/var(--len))}
- .campaign.plotted .under{font-size:1.06rem;margin-top:.5rem;flex-wrap:wrap}
- .plot{position:relative;order:-1;inset:auto;width:auto;flex:1 1 52%;min-height:0;margin:.8rem 0 .4rem}
- .campaign.plotted .full{flex:1 1 42%;width:auto;max-width:none;margin-block:.4rem .6rem}
+ .campaign.plotted h1,.campaign.turning h1{font-size:min(2.3*var(--big),30*var(--big)/var(--len))}
+ .campaign.plotted .under{font-size:1.06rem;margin-top:calc(.5*var(--big));flex-wrap:wrap}
+ .plot{position:relative;order:-1;inset:auto;width:auto;flex:1 1 52%;min-height:0;margin:calc(.8*var(--big)) 0 calc(.4*var(--big))}
+ .campaign.plotted .full{flex:1 1 42%;width:auto;max-width:none;margin-block:calc(.4*var(--big)) calc(.6*var(--big))}
  .campaign.plotted .full :is(td,th){padding-right:.8em}
  .campaign.plotted.test .full{width:auto}
- .aid_{font-size:1.3rem;max-width:none;margin-bottom:.7rem}
- .campaign.turning .numbers{margin:.4rem 0 .3rem;flex-wrap:nowrap}
- .campaign.turning .clock dd{font-size:2.8rem}
+ .aid_{font-size:1.3rem;max-width:none;margin-bottom:calc(.7*var(--big))}
+ .campaign.turning .numbers{margin:calc(.4*var(--big)) 0 calc(.3*var(--big));flex-wrap:nowrap}
+ .campaign.turning .clock dd{font-size:calc(2.8*var(--big))}
  .campaign.turning .offer{font-size:1.06rem;width:auto}
  .campaign.turning .full{flex-basis:26%;width:auto}
- .campaign.plotted .bar .primary{font-size:1.12rem;padding-inline:.8rem}
- .campaign.plotted .bar .secondary{font-size:.86rem;padding-inline:.5rem}
+ .campaign.plotted .bar .primary{font-size:1.12rem;padding-inline:calc(.8*var(--big))}
+ .campaign.plotted .bar .secondary{font-size:.86rem;padding-inline:calc(.5*var(--big))}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
- .campaign.plotted h1,.campaign.turning h1{font-size:min(2rem,34rem/var(--len))}
- .campaign.plotted .under{font-size:1.06rem;margin-top:.4rem}
+ .campaign.plotted h1,.campaign.turning h1{font-size:min(2*var(--big),34*var(--big)/var(--len))}
+ .campaign.plotted .under{font-size:1.06rem;margin-top:calc(.4*var(--big))}
  .plot{top:2vh;bottom:3.4rem}
- .campaign.plotted .full{margin-top:.7rem}
- .aid_{font-size:1.3rem;margin-bottom:.5rem}
- .campaign.turning .numbers{margin:.6rem 0 .3rem}
- .campaign.turning .clock dd{font-size:2.6rem}
+ .campaign.plotted .full{margin-top:calc(.7*var(--big))}
+ .aid_{font-size:1.3rem;margin-bottom:calc(.5*var(--big))}
+ .campaign.turning .numbers{margin:calc(.6*var(--big)) 0 calc(.3*var(--big))}
+ .campaign.turning .clock dd{font-size:calc(2.6*var(--big))}
  .campaign.turning .offer{font-size:1.06rem;width:24rem;margin:0}
- .campaign.turning .full{width:22rem;margin-top:.3rem}
+ .campaign.turning .full{width:22rem;margin-top:calc(.3*var(--big))}
 }

@@ -1,16 +1,20 @@
 /* The career. One picture from edge to edge on every page. A page about a place has its
    name on the ground of the ring, along the lower edge, and nothing at the left. A page
    about a list has it at the left, and the horse of the picture stands right of it. */
+/* Letters that are large already do not grow with the size of the text: --big is a rem
+   without it. So the lines that one reads get the room. */
+:root{--big:calc(1rem/var(--text,1))}
 .campaign.panel{flex-direction:column;justify-content:space-between;padding:4.6vh var(--edge) 4vh;overflow:hidden}
-.campaign>header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem 2.4rem;flex:none}
-.campaign .chapters{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 .3rem;margin:0 0 0 -.9rem;border:0;width:auto;max-width:none;min-width:0}
+.campaign>header{display:flex;align-items:baseline;justify-content:space-between;gap:calc(1*var(--big)) calc(2.4*var(--big));flex:none}
+.campaign .chapters{display:flex;flex-wrap:nowrap;align-items:baseline;gap:0 calc(.3*var(--big));margin:0 0 0 calc(-.9*var(--big));border:0;width:auto;max-width:none;min-width:0}
 .campaign .chapters h1{font-size:inherit}
-.campaign .chapters .tab{padding:.42em .9rem .46em;font-size:1.06rem;font-weight:700;font-stretch:125%;line-height:1;color:var(--white);border:0;white-space:nowrap}
-.campaign .chapters .active{font-size:2.6rem;font-weight:840;letter-spacing:-.034em;padding-block:.16em .2em;margin-right:.7rem}
+.campaign .bar .primary{font-size:calc(1.9*var(--big))}
+.campaign .chapters .tab{padding:.42em calc(.9*var(--big)) .46em;font-size:calc(1.06*var(--big));font-weight:700;font-stretch:125%;line-height:1;color:var(--white);border:0;white-space:nowrap}
+.campaign .chapters .active{font-size:calc(2.6*var(--big));font-weight:840;letter-spacing:-.034em;padding-block:.16em .2em;margin-right:calc(.7*var(--big))}
 .campaign.campaign.campaign .chapters .active.active:before{content:none}
 .campaign :is(h1,.chapters .tab){text-transform:uppercase}
 .campaign .chapters .here{color:var(--mark)}
-.account{margin:0;display:grid;grid-template-columns:auto auto;gap:.4rem 1.1rem;align-items:baseline;text-align:right;font-size:1.36rem;font-stretch:78%;line-height:1;white-space:nowrap}
+.account{margin:0;display:grid;grid-template-columns:auto auto;gap:calc(.4*var(--big)) calc(1.1*var(--big));align-items:baseline;text-align:right;font-size:1.36rem;font-stretch:78%;line-height:1;white-space:nowrap}
 .account div{display:contents}
 .account dt{font-weight:500}
 .account dd{margin:0;font-weight:760}
@@ -18,139 +22,139 @@
 .campaign:not(.atdoor){background:rgb(var(--night))}
 /* --- A place --- */
 .campaign>.body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between}
-p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weight:860;font-stretch:125%;letter-spacing:-.05em;line-height:.8;text-transform:uppercase;white-space:nowrap;color:var(--white);max-width:none}
-.campaign .at{margin-top:1.5rem;font-size:1.46rem}
+p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var(--big)/var(--len));font-weight:860;font-stretch:125%;letter-spacing:-.05em;line-height:.8;text-transform:uppercase;white-space:nowrap;color:var(--white);max-width:none}
+.campaign .at{margin-top:calc(1.5*var(--big));font-size:1.46rem}
 .campaign .at .fl{margin:0}
-.campaign .numbers{gap:0 3.2rem;margin:1.8rem 0 2.1rem}
+.campaign .numbers{gap:0 calc(3.2*var(--big));margin:calc(1.8*var(--big)) 0 calc(2.1*var(--big))}
 .campaign .numbers dt{font-size:1.12rem}
-.campaign .numbers dd{margin-top:.5rem;font-size:2.4rem;line-height:1}
-.campaign .numbers .whom dd{font-size:2.4rem}
-.campaign .numbers .fl{width:1.9rem;height:1.27rem;margin:0 .6rem 0 0;vertical-align:.02em}
+.campaign .numbers dd{margin-top:calc(.5*var(--big));font-size:calc(2.4*var(--big));line-height:1}
+.campaign .numbers .whom dd{font-size:calc(2.4*var(--big))}
+.campaign .numbers .fl{width:1.9rem;height:1.27rem;margin:0 calc(.6*var(--big)) 0 0;vertical-align:.02em}
 .campaign .numbers small{margin-left:.35em;font-size:.62em;font-weight:600;color:var(--white)}
-.campaign .tell{margin:-.7rem 0 1.9rem;font-size:1.36rem;font-weight:540;font-stretch:84%;line-height:1.2;color:var(--white);max-width:none}
+.campaign .tell{margin:calc(-.7*var(--big)) 0 calc(1.9*var(--big));font-size:1.36rem;font-weight:540;font-stretch:84%;line-height:1.2;color:var(--white);max-width:none}
 .campaign .tell b{font-weight:720;margin-right:.5em}
 .campaign .bar{width:auto;margin-left:0}
 .campaign .bar .actions{flex-wrap:nowrap}
-.campaign .bar .secondary{padding-inline:.9rem}
+.campaign .bar .secondary{padding-inline:calc(.9*var(--big))}
 .campaign .bar .primary small{font-size:.86em;font-weight:700;font-stretch:80%;margin-left:.15em;letter-spacing:0}
 .campaign .bar .secondary small{font-size:1em;font-weight:560;font-stretch:80%;text-transform:none;margin-left:.1em}
 /* Somebody asks. The answers stand in one row over the choices of the page. */
-.campaign .talk{display:block;margin:1.8rem 0 1.5rem}
+.campaign .talk{display:block;margin:calc(1.8*var(--big)) 0 calc(1.5*var(--big))}
 .campaign .talk .face{display:none}
-.campaign .talk h4{font-size:1.12rem;font-weight:560;font-stretch:80%;color:var(--white);margin:0 0 .5rem}
+.campaign .talk h4{font-size:1.12rem;font-weight:560;font-stretch:80%;color:var(--white);margin:0 0 calc(.5*var(--big))}
 .campaign .talk h4 small{font:inherit;color:var(--soft)}
 .campaign .talk :is(.says,.sees,.mine){margin:0;font-size:1.7rem;font-weight:600;font-stretch:80%;line-height:1.16;color:var(--white);max-width:62rem;padding:0;border:0}
 .campaign .talk .mine{color:var(--soft)}
-.campaign .replies{display:flex;flex-wrap:wrap;gap:.2rem .5rem;margin:1rem 0 0 -1rem}
-.campaign .replies button{padding:.6rem calc(1rem + var(--redge)) .62rem 1rem;font-size:1.3rem;font-weight:640;font-stretch:84%;line-height:1.05;color:var(--white);background:none}
+.campaign .replies{display:flex;flex-wrap:wrap;gap:calc(.2*var(--big)) calc(.5*var(--big));margin:calc(1*var(--big)) 0 0 calc(-1*var(--big))}
+.campaign .replies button{padding:calc(.6*var(--big)) calc(1*var(--big) + var(--redge)) calc(.62*var(--big)) calc(1*var(--big));font-size:1.3rem;font-weight:640;font-stretch:84%;line-height:1.05;color:var(--white);background:none}
 .campaign .replies button.here{color:var(--mark)}
 .campaign .replies button small{color:inherit;font-size:.88em}
 /* --- A show and its classes --- */
 .campaign.classlist.panel,.campaign.leaf.panel{--flap:46vw}
 .campaign:is(.classlist,.leaf)>.body{justify-content:flex-end}
-.campaign .under{margin:.9rem 0 0;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.1;color:var(--white);max-width:none;display:flex;align-items:center;gap:.8rem}
+.campaign .under{margin:calc(.9*var(--big)) 0 0;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.1;color:var(--white);max-width:none;display:flex;align-items:center;gap:calc(.8*var(--big))}
 .campaign .under .fl{margin:0;width:1.9rem;height:1.27rem}
-.campaign:is(.classlist,.leaf) .chapters .active{font-size:min(4.6rem,36rem/var(--len,6));margin-right:.4rem}
-.classrows{display:grid;justify-items:start;gap:.1rem;margin:0 0 .4rem -1rem}
-.classrows>*{display:grid;grid-template-columns:3.2rem auto auto auto;align-items:baseline;gap:0 1.1rem;padding:.5rem calc(1.1rem + var(--redge)) .52rem 1rem;text-align:left;white-space:nowrap;line-height:1;font-stretch:80%;font-size:1.36rem;font-weight:600;color:var(--white)}
+.campaign:is(.classlist,.leaf) .chapters .active{font-size:min(4.6*var(--big),36*var(--big)/var(--len,6));margin-right:calc(.4*var(--big))}
+.classrows{display:grid;justify-items:start;gap:calc(.1*var(--big));margin:0 0 calc(.4*var(--big)) calc(-1*var(--big))}
+.classrows>*{display:grid;grid-template-columns:3.2rem auto auto auto;align-items:baseline;gap:0 calc(1.1*var(--big));padding:calc(.5*var(--big)) calc(1.1*var(--big) + var(--redge)) calc(.52*var(--big)) calc(1*var(--big));text-align:left;white-space:nowrap;line-height:1;font-stretch:80%;font-size:1.36rem;font-weight:600;color:var(--white)}
 .classrows .here{color:var(--mark)}
 .classrows i{font-style:normal}
 .classrows b{font-size:1.5rem;font-weight:760;font-stretch:125%;letter-spacing:-.018em;text-transform:uppercase}
-.classrows .now b{font-size:min(4.4rem,56rem/var(--len));font-weight:840;letter-spacing:-.036em}
-.classrows .now{font-size:1.9rem;padding-block:.5rem .6rem}
+.classrows .now b{font-size:min(4.4*var(--big),56*var(--big)/var(--len));font-weight:840;letter-spacing:-.036em}
+.classrows .now{font-size:calc(1.9*var(--big));padding-block:calc(.5*var(--big)) calc(.6*var(--big))}
 .classrows .shut{color:var(--soft)}
-.classrows em{display:inline-flex;align-items:baseline;gap:.4rem;font-style:normal;font-weight:760}
+.classrows em{display:inline-flex;align-items:baseline;gap:calc(.4*var(--big));font-style:normal;font-weight:760}
 .classrows .wonribbon.wonribbon{position:static;height:1.25em;width:auto;margin-block:-.3em;align-self:center}
 .classrows .shut b{font-weight:640}
 /* The horses that go along. Whoever stays at home is soft. */
-.campaign .team{display:flex;flex-wrap:wrap;gap:.1rem .3rem;margin:-.7rem 0 1.2rem -1rem}
-.campaign .team button{padding:.5rem calc(.8rem + var(--redge)) .52rem 1rem;font-size:1.3rem;font-weight:600;font-stretch:84%;line-height:1;color:var(--soft);background:none;white-space:nowrap}
+.campaign .team{display:flex;flex-wrap:wrap;gap:calc(.1*var(--big)) calc(.3*var(--big));margin:calc(-.7*var(--big)) 0 calc(1.2*var(--big)) calc(-1*var(--big))}
+.campaign .team button{padding:calc(.5*var(--big)) calc(.8*var(--big) + var(--redge)) calc(.52*var(--big)) calc(1*var(--big));font-size:1.3rem;font-weight:600;font-stretch:84%;line-height:1;color:var(--soft);background:none;white-space:nowrap}
 .campaign .team button[aria-pressed=true]{color:var(--white);font-weight:760}
 .campaign .team button[aria-pressed=true]:before{content:'';display:inline-block;width:.3em;height:.78em;margin-right:.5em;background:var(--red)}
 .campaign .team button.here{color:var(--mark)}
 .campaign .team small{margin-left:.5em;font-size:.86em;font-weight:560;color:inherit}
 /* --- A table on the shade. Your own line stands on the board. --- */
-.campaign .full{flex:1;min-height:0;margin:2.2vh 0 1.8rem -1.2rem;overflow:auto;scrollbar-width:none;font-stretch:80%;font-size:1.32rem;font-weight:560;width:45rem;max-width:calc(100% + 1.2rem)}
+.campaign .full{flex:1;min-height:0;margin:2.2vh 0 calc(1.8*var(--big)) calc(-1.2*var(--big));overflow:auto;scrollbar-width:none;font-stretch:80%;font-size:1.32rem;font-weight:560;width:45rem;max-width:calc(100% + 1.2rem)}
 .campaign .full .scroll{max-height:none;overflow:visible;margin:0}
 .campaign .full table{width:100%;font-size:inherit}
 .campaign .full :is(td,th){border:0;background:none;padding:.4em 1.2em .42em 0;white-space:nowrap;color:var(--white);font-weight:560;max-width:none;width:auto}
 .campaign .full th{position:sticky;top:0;font-size:1.05rem;font-weight:560}
-.campaign .full :is(td,th):first-child{padding-left:1.2rem;width:3.9rem;font-weight:700}
+.campaign .full :is(td,th):first-child{padding-left:calc(1.2*var(--big));width:3.9rem;font-weight:700}
 .campaign .full td:nth-child(2){font-weight:680}
 .campaign .full .fl{margin-right:.7em}
 .campaign .full .wait td{color:var(--soft)}
 .campaign .full tr.me td{background:#fff;color:#0b0c0d;font-weight:720;font-size:1.6rem}
 .campaign .full tr.me td:last-child{border-right:.62rem solid var(--red)}
 .campaign.listed.panel{--flap:54vw}
-.campaign.listed .numbers{margin:2.4vh 0 1.2rem}
-.campaign.listed h1{font-size:4.6rem;letter-spacing:-.036em}
+.campaign.listed .numbers{margin:2.4vh 0 calc(1.2*var(--big))}
+.campaign.listed h1{font-size:calc(4.6*var(--big));letter-spacing:-.036em}
 /* --- The evening --- */
-.campaign.sunday h1{font-size:1.9rem;font-weight:800;letter-spacing:-.02em}
-.campaign.sunday .top{margin-top:2.6rem;min-height:0}
+.campaign.sunday h1{font-size:calc(1.9*var(--big));font-weight:800;letter-spacing:-.02em}
+.campaign.sunday .top{margin-top:calc(2.6*var(--big));min-height:0}
 .campaign.sunday .large{color:var(--white)}
-.campaign.sunday .rest{margin-top:2.4rem}
-.campaign.sunday .tell{margin:0 0 1.6rem;font-size:1.7rem;font-weight:600;font-stretch:80%}
+.campaign.sunday .rest{margin-top:calc(2.4*var(--big))}
+.campaign.sunday .tell{margin:0 0 calc(1.6*var(--big));font-size:1.7rem;font-weight:600;font-stretch:80%}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .campaign.panel{align-items:stretch;padding:2.6vh var(--edge) 2vh}
  #ui[data-page] .campaign.panel .ground{height:64vh;translate:none!important}
  #ui[data-page] .campaign.leaf .ground{height:100%}
  #ui[data-page] .campaign .ground[aria-hidden]{display:none}
- .campaign.listed h1{font-size:2.6rem}
+ .campaign.listed h1{font-size:calc(2.6*var(--big))}
  .campaign.listed :is(td,th):nth-child(3){display:none}
  .campaign .full{margin-inline:calc(-1*var(--edge));max-width:none;width:auto;font-size:1.06rem}
  .campaign .full tr.me td{font-size:1.2rem}
  .campaign.sunday .tell{font-size:1.2rem}
  .campaign.sunday>.body{justify-content:flex-end}
- .campaign.sunday .rest{margin-top:.8rem}
+ .campaign.sunday .rest{margin-top:calc(.8*var(--big))}
  .campaign .team button{font-size:1.1rem}
  .campaign .team{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--edge))}
  .campaign .bar .actions{max-width:100%;overflow-x:auto;scrollbar-width:none}
  .campaign>header{flex-wrap:wrap}
  .campaign .chapters{flex:1 0 100%;overflow-x:auto;scrollbar-width:none}
- .campaign .chapters .active{font-size:1.9rem}
- .campaign.classlist .chapters .active,.campaign.leaf .chapters .active{font-size:2.3rem}
+ .campaign .chapters .active{font-size:calc(1.9*var(--big))}
+ .campaign.classlist .chapters .active,.campaign.leaf .chapters .active{font-size:calc(2.3*var(--big))}
  .account{font-size:1.1rem;margin-left:auto}
- p.town{font-size:min(6rem,29rem/var(--len))}
- .campaign .at{font-size:1.12rem;margin-top:.8rem}
- .campaign .numbers{flex-wrap:wrap;gap:.8rem 1.6rem;margin:1.1rem 0}
- .campaign .numbers dd,.campaign .numbers .whom dd{font-size:1.6rem;margin-top:.25rem}
- .campaign .tell{margin:0 0 1rem;font-size:1.1rem}
+ p.town{font-size:min(6*var(--big),29*var(--big)/var(--len))}
+ .campaign .at{font-size:1.12rem;margin-top:calc(.8*var(--big))}
+ .campaign .numbers{flex-wrap:wrap;gap:calc(.8*var(--big)) calc(1.6*var(--big));margin:calc(1.1*var(--big)) 0}
+ .campaign .numbers dd,.campaign .numbers .whom dd{font-size:1.6rem;margin-top:calc(.25*var(--big))}
+ .campaign .tell{margin:0 0 calc(1*var(--big));font-size:1.1rem}
  .campaign .bar{flex-wrap:wrap}
- .campaign .talk{margin:1rem 0}.campaign .talk :is(.says,.sees,.mine){font-size:1.2rem}
- .classrows>*{font-size:1.05rem;gap:0 .7rem;grid-template-columns:2.4rem auto auto auto;padding-block:.36rem}
+ .campaign .talk{margin:calc(1*var(--big)) 0}.campaign .talk :is(.says,.sees,.mine){font-size:1.2rem}
+ .classrows>*{font-size:1.05rem;gap:0 calc(.7*var(--big));grid-template-columns:2.4rem auto auto auto;padding-block:calc(.36*var(--big))}
  .classrows b{font-size:1.02rem;white-space:normal}
  .classrows .now{font-size:1.15rem}.classrows .now b{font-size:1.5rem}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .campaign .chapters .active{font-size:1.7rem}
- .campaign.classlist .chapters .active,.campaign.leaf .chapters .active{font-size:min(2.3rem,20rem/var(--len))}
+ .campaign.classlist .chapters .active,.campaign.leaf .chapters .active{font-size:min(2.3*var(--big),20*var(--big)/var(--len))}
  .account{font-size:1.1rem}
  .classlist .account div+div{display:none}
- .campaign .chapters .tab:not(.active){font-size:.94rem;padding-inline:.5rem}
- .campaign .team{margin-top:-.3rem;margin-bottom:.4rem}.campaign .team button{font-size:1.06rem;padding-block:.3rem}
- .campaign .chapters .active{margin-right:.2rem}
- .campaign.sunday .tell{margin:0 0 .5rem;font-size:1.1rem}
- .campaign.sunday .rest{margin-top:1rem}
- .campaign.sunday .top{margin-top:1rem}
- .campaign.sunday .numbers{margin-bottom:.6rem}
- .campaign.listed h1{font-size:2.2rem}
- .campaign .full{width:37rem;margin-block:.6rem;font-size:1.06rem}
+ .campaign .chapters .tab:not(.active){font-size:.94rem;padding-inline:calc(.5*var(--big))}
+ .campaign .team{margin-top:calc(-.3*var(--big));margin-bottom:calc(.4*var(--big))}.campaign .team button{font-size:1.06rem;padding-block:calc(.3*var(--big))}
+ .campaign .chapters .active{margin-right:calc(.2*var(--big))}
+ .campaign.sunday .tell{margin:0 0 calc(.5*var(--big));font-size:1.1rem}
+ .campaign.sunday .rest{margin-top:calc(1*var(--big))}
+ .campaign.sunday .top{margin-top:calc(1*var(--big))}
+ .campaign.sunday .numbers{margin-bottom:calc(.6*var(--big))}
+ .campaign.listed h1{font-size:calc(2.2*var(--big))}
+ .campaign .full{width:37rem;margin-block:calc(.6*var(--big));font-size:1.06rem}
  .campaign .full tr.me td{font-size:1.2rem}
- p.town{font-size:min(6.4rem,54rem/var(--len))}
- .campaign .at{margin-top:.8rem;font-size:1.12rem}
- .campaign .numbers{margin:.9rem 0;gap:0 1.7rem}
+ p.town{font-size:min(6.4*var(--big),54*var(--big)/var(--len))}
+ .campaign .at{margin-top:calc(.8*var(--big));font-size:1.12rem}
+ .campaign .numbers{margin:calc(.9*var(--big)) 0;gap:0 calc(1.7*var(--big))}
  .campaign .numbers dt{font-size:1rem}
- .campaign .numbers dd,.campaign .numbers .whom dd{font-size:1.5rem;margin-top:.25rem}
- .campaign .tell{margin:-.2rem 0 .7rem;font-size:1.1rem}
- .campaign .under{margin-top:.2rem;font-size:1.1rem}
- .campaign .talk{margin:.9rem 0 .6rem}.campaign .talk :is(.says,.sees,.mine){font-size:1.2rem}
- .campaign .replies{margin-top:.4rem}.campaign .replies button{font-size:1.06rem;padding-block:.36rem}
- .classrows>*{font-size:1.05rem;padding-block:.2rem}
+ .campaign .numbers dd,.campaign .numbers .whom dd{font-size:1.5rem;margin-top:calc(.25*var(--big))}
+ .campaign .tell{margin:calc(-.2*var(--big)) 0 calc(.7*var(--big));font-size:1.1rem}
+ .campaign .under{margin-top:calc(.2*var(--big));font-size:1.1rem}
+ .campaign .talk{margin:calc(.9*var(--big)) 0 calc(.6*var(--big))}.campaign .talk :is(.says,.sees,.mine){font-size:1.2rem}
+ .campaign .replies{margin-top:calc(.4*var(--big))}.campaign .replies button{font-size:1.06rem;padding-block:calc(.36*var(--big))}
+ .classrows>*{font-size:1.05rem;padding-block:calc(.2*var(--big))}
  .classrows b{font-size:1.1rem}
- .classrows .now{font-size:1.2rem;padding-block:.2rem}.classrows .now b{font-size:1.9rem}
+ .classrows .now{font-size:1.2rem;padding-block:calc(.2*var(--big))}.classrows .now b{font-size:calc(1.9*var(--big))}
 }
 /* What somebody wrote. One letter under the other, the answers beneath each. */
-.campaign.mail>.body{justify-content:flex-start;margin-top:2.4rem;overflow:auto;scrollbar-width:none;margin-left:-1rem;padding-left:1rem}
+.campaign.mail>.body{justify-content:flex-start;margin-top:calc(2.4*var(--big));overflow:auto;scrollbar-width:none;margin-left:calc(-1*var(--big));padding-left:calc(1*var(--big))}
 .campaign .legend{font-size:.95rem}
 /* --- One horse. It looks over the door of its box, and the living one stands on the
    photograph exactly: both are cut to the window in the same way. --- */
@@ -158,33 +162,33 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .campaign.atdoor.panel{--flap:38vw}
 @media (min-aspect-ratio:11/10){body.barn.barn-alive .campaign.atdoor:not(.waits) .ground{opacity:0}}
 .campaign.atdoor>.body{justify-content:flex-end}
-.campaign .big{margin:0 0 0 -.05em;font-size:min(8.8rem,43rem/var(--len),23rem/var(--rows));font-weight:860;font-stretch:125%;letter-spacing:-.05em;line-height:.86;text-transform:uppercase;color:var(--white);white-space:nowrap}
-.campaign.atdoor .at{margin-top:1.3rem}
-.campaign.atdoor .numbers{margin:1.7rem 0 0}
+.campaign .big{margin:0 0 0 -.05em;font-size:min(8.8*var(--big),43*var(--big)/var(--len),23*var(--big)/var(--rows));font-weight:860;font-stretch:125%;letter-spacing:-.05em;line-height:.86;text-transform:uppercase;color:var(--white);white-space:nowrap}
+.campaign.atdoor .at{margin-top:calc(1.3*var(--big))}
+.campaign.atdoor .numbers{margin:calc(1.7*var(--big)) 0 0}
 /* A few things to choose from in one line: left and right go through them. */
-.picks{display:grid;justify-items:start;gap:.1rem;margin:1.5rem 0 1.1rem -1rem}
-.pickrow{display:flex;gap:0 1.7rem;padding:.56rem calc(1.2rem + var(--redge)) .62rem 1rem;font-size:1.36rem;font-weight:520;font-stretch:80%;line-height:1;white-space:nowrap;color:var(--soft)}
-.pickrow i{position:relative;font-style:normal;padding-bottom:.3rem;cursor:pointer}
+.picks{display:grid;justify-items:start;gap:calc(.1*var(--big));margin:calc(1.5*var(--big)) 0 calc(1.1*var(--big)) calc(-1*var(--big))}
+.pickrow{display:flex;gap:0 calc(1.7*var(--big));padding:calc(.56*var(--big)) calc(1.2*var(--big) + var(--redge)) calc(.62*var(--big)) calc(1*var(--big));font-size:1.36rem;font-weight:520;font-stretch:80%;line-height:1;white-space:nowrap;color:var(--soft)}
+.pickrow i{position:relative;font-style:normal;padding-bottom:calc(.3*var(--big));cursor:pointer}
 .pickrow .now{font-weight:760;color:var(--white)}
 .pickrow .now:after{content:'';position:absolute;left:0;right:0;bottom:0;height:.16rem;background:currentColor}
 .pickrow .fl{margin-right:.5em}
 .pickrow.here i{color:var(--mark2)}.pickrow.here .now{color:var(--mark)}
 /* The parts of a page, under its name. */
-.campaign .parts{margin:.9rem 0 0 -.9rem;border:0;gap:0 .3rem;flex:none;flex-wrap:nowrap}
-.campaign .parts .tab{position:relative;padding:.5rem .9rem .56rem;font-size:1.06rem;font-weight:700;font-stretch:125%;text-transform:uppercase;line-height:1;border:0;color:var(--white);white-space:nowrap}
+.campaign .parts{margin:calc(.9*var(--big)) 0 0 calc(-.9*var(--big));border:0;gap:0 calc(.3*var(--big));flex:none;flex-wrap:nowrap}
+.campaign .parts .tab{position:relative;padding:calc(.5*var(--big)) calc(.9*var(--big)) calc(.56*var(--big));font-size:1.06rem;font-weight:700;font-stretch:125%;text-transform:uppercase;line-height:1;border:0;color:var(--white);white-space:nowrap}
 .campaign .parts .active:not(.here):before{content:'';position:absolute;inset:auto .9rem 0;height:.18rem;background:var(--white)}
 .campaign .how{display:flex;align-items:center}
 .campaign .how kbd{margin:0 .22em 0 0}.campaign .how kbd:last-of-type{margin-right:.5em}
-.campaign .legend{gap:1.5rem}
+.campaign .legend{gap:calc(1.5*var(--big))}
 /* The names and the nation of a new career. */
-.campaign.form>.body{justify-content:center;gap:2.2rem}
+.campaign.form>.body{justify-content:center;gap:calc(4.4*var(--big) - 2.2rem)}
 .campaign.form.panel{--flap:58vw}
-.names{display:flex;flex-direction:column;gap:1.3rem}
-.names label{display:grid;gap:.3rem;width:min(40rem,100%)}
+.names{display:flex;flex-direction:column;gap:calc(3.3*var(--big) - 2rem)}
+.names label{display:grid;gap:calc(.3*var(--big));width:min(40rem,100%)}
 .names span{font-size:1.12rem;font-weight:560;font-stretch:80%;color:var(--white)}
-.names input{width:100%;padding:.2rem .7rem .3rem;margin-left:-.7rem;border:0;border-bottom:.14rem solid var(--white);background:none;color:var(--white);font:inherit;font-size:2.4rem;font-weight:760;font-stretch:84%;line-height:1.2;user-select:text}
-.campaign .lands{display:grid;grid-template-columns:repeat(9,auto);justify-content:start;gap:.1rem .2rem;margin:0 0 0 -.6rem}
-.campaign .lands button{position:relative;display:flex;align-items:center;gap:.6rem;padding:.46rem calc(.6rem + var(--redge)) .5rem .6rem;font-size:1.2rem;line-height:1}
+.names input{width:100%;padding:calc(.2*var(--big)) calc(.7*var(--big)) calc(.3*var(--big));margin-left:calc(-.7*var(--big));border:0;border-bottom:.14rem solid var(--white);background:none;color:var(--white);font:inherit;font-size:calc(2.4*var(--big));font-weight:760;font-stretch:84%;line-height:1.2;user-select:text}
+.campaign .lands{display:grid;grid-template-columns:repeat(9,auto);justify-content:start;gap:calc(.1*var(--big)) calc(.2*var(--big));margin:0 0 0 calc(-.6*var(--big))}
+.campaign .lands button{position:relative;display:flex;align-items:center;gap:calc(.6*var(--big));padding:calc(.46*var(--big)) calc(.6*var(--big) + var(--redge)) calc(.5*var(--big)) calc(.6*var(--big));font-size:1.2rem;line-height:1}
 .campaign .lands .fl{margin:0;width:1.74rem;height:1.16rem}
 .campaign .lands small{font-size:1em;font-weight:620;font-stretch:84%}
 .campaign .lands [aria-pressed=true]:not(.here):after{content:'';position:absolute;inset:auto calc(.6rem + var(--redge)) .1rem .6rem;height:.16rem;background:var(--white)}
@@ -192,28 +196,28 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .campaign .rungs i{font-size:1rem}
 .campaign .strength .line b,.campaign .strength .about{font-stretch:84%}
 /* The horses for sale and the buildings: the line the board has been on is the large one. */
-:is(.lots,.works,.onelot) .classrows>*{grid-template-columns:auto auto;padding-block:.42rem .46rem}
+:is(.lots,.works,.onelot) .classrows>*{grid-template-columns:auto auto;padding-block:calc(.42*var(--big)) calc(.46*var(--big))}
 :is(.lots,.works) .classrows b{font-size:1.5rem}
-:is(.lots,.works) .classrows .now{font-size:1.7rem;padding-block:.5rem .56rem}
-:is(.lots,.works) .classrows .now b{font-size:min(4rem,33rem/var(--len))}
-.works .classrows b{font-size:1.3rem}
-.works .classrows>*{padding-block:.34rem .38rem}
-.works .classrows .now b{font-size:2.5rem}
-.campaign:is(.horsepage,.lots,.works) .chapters .active{font-size:2.6rem;margin-right:.7rem}
-.campaign.atdoor .stake .numbers{margin:1.5rem 0 1.5rem}
-.campaign.atdoor .tell{margin:0 0 1.2rem}
-.campaign.horsepage .tell{margin:1.1rem 0 0}
-.onelot .classrows{margin:0 0 .2rem -1rem}
+:is(.lots,.works) .classrows .now{font-size:1.7rem;padding-block:calc(.5*var(--big)) calc(.56*var(--big))}
+:is(.lots,.works) .classrows .now b{font-size:min(4*var(--big),33*var(--big)/var(--len))}
+.works .classrows b{font-size:min(1.3rem,1.48*var(--big))}
+.works .classrows>*{padding-block:calc(.72*var(--big) - .38rem) calc(.76*var(--big) - .38rem)}
+.works .classrows .now b{font-size:calc(2.5*var(--big))}
+.campaign:is(.horsepage,.lots,.works) .chapters .active{font-size:calc(2.6*var(--big));margin-right:calc(.7*var(--big))}
+.campaign.atdoor .stake .numbers{margin:calc(1.5*var(--big)) 0 calc(1.5*var(--big))}
+.campaign.atdoor .tell{margin:0 0 calc(1.2*var(--big))}
+.campaign.horsepage .tell{margin:calc(1.1*var(--big)) 0 0}
+.onelot .classrows{margin:0 0 calc(.2*var(--big)) calc(-1*var(--big))}
 .onelot .classrows b{font-size:1.36rem}
 .onelot .classrows .done b{font-weight:640}
 .campaign.onelot .numbers{margin:0 0 2.2vh}
-.campaign.onelot .stake{min-height:5.2rem;margin-top:.7rem}
-.campaign.onelot .tell{max-width:44rem;margin-bottom:.8rem}
+.campaign.onelot .stake{min-height:5.2rem;margin-top:calc(.7*var(--big))}
+.campaign.onelot .tell{max-width:44rem;margin-bottom:calc(.8*var(--big))}
 .campaign .tell.says{font-size:1.7rem;font-weight:700}
-.campaign .offer{display:flex;align-items:center;gap:1.4rem;width:38rem;max-width:100%;margin:0 0 .8rem}
+.campaign .offer{display:flex;align-items:center;gap:calc(1.4*var(--big));width:38rem;max-width:100%;margin:0 0 calc(.8*var(--big))}
 .campaign .offer input{flex:1}
-.campaign .offer button{font-size:1.3rem;font-weight:700;font-stretch:84%;padding:.6rem calc(1rem + var(--redge)) .62rem 1rem;white-space:nowrap}
-.campaign:is(.onelot,.onehorse) h1{font-size:min(4.6rem,44rem/var(--len,10));letter-spacing:-.036em;white-space:nowrap}
+.campaign .offer button{font-size:1.3rem;font-weight:700;font-stretch:84%;padding:calc(.6*var(--big)) calc(1*var(--big) + var(--redge)) calc(.62*var(--big)) calc(1*var(--big));white-space:nowrap}
+.campaign:is(.onelot,.onehorse) h1{font-size:min(4.6*var(--big),44*var(--big)/var(--len,10));letter-spacing:-.036em;white-space:nowrap}
 .campaign.onehorse.panel{--flap:54vw}
 .campaign.onehorse>.body{justify-content:flex-start}
 .campaign.onehorse .numbers{margin:2.6vh 0 0}
@@ -221,7 +225,7 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .campaign.onehorse .parts{margin-top:3vh}
 .campaign.onehorse .full{margin-top:1.4vh}
 .campaign.onehorse .wrong{margin-top:2vh}
-.campaign .full ol{list-style:none;margin:0;padding:0 1.2rem}
+.campaign .full ol{list-style:none;margin:0;padding:0 calc(1.2*var(--big))}
 .campaign .full li{display:grid;grid-template-columns:5.4rem minmax(0,1fr);padding:.42em 0;line-height:1.3;color:var(--white)}
 .campaign .full li span{color:var(--soft)}
 .campaign .full li p{white-space:normal;max-width:40rem;color:inherit;font-stretch:88%}
@@ -236,18 +240,18 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .campaign .full .cut td{border-top:.16rem solid var(--white)}
 .campaign.ranked .full td:nth-last-child(-n+2){text-align:right}
 .campaign.ranked.panel{--flap:62vw}
-.campaign.ranked .full{width:48rem;margin-bottom:1rem}
+.campaign.ranked .full{width:48rem;margin-bottom:calc(1*var(--big))}
 .campaign .full:is(.ranks,.whole_) tr{height:2.56rem}
 .campaign .full.ranks td{padding-block:0;line-height:1}
 .campaign .full.ranks tr.me td{font-size:1.52rem}
 .campaign.ranked>.body,.campaign.seasons>.body{justify-content:flex-start}
 .campaign.ranked .numbers,.campaign.seasons .numbers{margin:2.4vh 0 0}
 .campaign.ranked .stake{min-height:8.4rem}
-.campaign.ranked .stake .numbers{margin:.4rem 0 1.1rem}
+.campaign.ranked .stake .numbers{margin:calc(.4*var(--big)) 0 calc(1.1*var(--big))}
 .campaign.ranked .stake dd{font-size:1.7rem}
 .campaign.ranked .tell{margin:0;font-size:1.24rem}
 .campaign.results.panel,.campaign.seasons.panel{--flap:66vw}
-.campaign.results .full,.campaign.seasons .full{width:auto;max-width:none;align-self:flex-start;font-size:1.24rem}
+.campaign.results .full,.campaign.seasons .full{width:auto;max-width:calc(100vw - 2*var(--edge) + 1.2rem);align-self:flex-start;font-size:1.24rem}
 .campaign.results .full tr.won td{font-weight:760}
 .campaign:is(.results,.seasons) .full tr.me td{font-size:inherit}
 .campaign:is(.results,.seasons) .full :is(td):first-child{width:auto}
@@ -256,44 +260,44 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .campaign.seasons .tell{margin:2.6vh 0 0}
 /* What has been won: three numbers, as large as the page allows, and the ribbons. */
 .campaign.honours .shown{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-top:5vh}
-.campaign .trio{gap:0 5.4rem;margin:0}
+.campaign .trio{gap:0 calc(5.4*var(--big));margin:0}
 .campaign .trio dt{font-size:1.36rem}
-.campaign .trio dd{font-size:7.4rem;font-weight:820;font-stretch:76%;letter-spacing:-.03em;line-height:.9;margin-top:.7rem}
-.prizes{display:flex;flex-wrap:wrap;gap:1.6rem 3.2rem}
-.prizes>div{display:flex;align-items:flex-start;gap:.9rem}
-.prizes .wonribbon.wonribbon{position:static;width:auto;height:6.2rem}
+.campaign .trio dd{font-size:calc(7.4*var(--big));font-weight:820;font-stretch:76%;letter-spacing:-.03em;line-height:.9;margin-top:calc(.7*var(--big))}
+.prizes{display:flex;flex-wrap:wrap;gap:calc(1.6*var(--big)) calc(3.2*var(--big))}
+.prizes>div{display:flex;align-items:flex-start;gap:calc(.9*var(--big))}
+.prizes .wonribbon.wonribbon{position:static;width:auto;height:calc(6.2*var(--big))}
 .prizes p{display:grid;font-stretch:80%;line-height:1.12;color:var(--white);white-space:nowrap}
-.prizes b{font-size:1.9rem;font-weight:760}.prizes span{font-size:1.3rem;font-weight:680}.prizes small{font-size:1.06rem;font-weight:540;color:var(--white)}
+.prizes b{font-size:calc(1.9*var(--big));font-weight:760}.prizes span{font-size:calc(1.3*var(--big));font-weight:680}.prizes small{font-size:calc(1.06*var(--big));font-weight:540;color:var(--white)}
 /* The careers one has, and how strong the others are. */
-.careers .classrows{margin-bottom:2.4rem}
+.careers .classrows{margin-bottom:calc(2.4*var(--big))}
 .careers .classrows>*{grid-template-columns:3.2rem auto}
 .careers .classrows span{grid-column:2}
-.careers .classrows .now{grid-template-columns:4rem auto;gap:.9rem 1.1rem}
-.careers .classrows .now b{font-size:min(4.4rem,50rem/var(--len))}
+.careers .classrows .now{grid-template-columns:4rem auto;gap:calc(.9*var(--big)) calc(1.1*var(--big))}
+.careers .classrows .now b{font-size:min(4.4*var(--big),50*var(--big)/var(--len))}
 .careers .classrows .now span{font-size:1.46rem}
-.careers .classrows .away_{display:inline-block;margin:-.2rem 0 .8rem 4.3rem;padding:.3rem calc(.6rem + var(--redge)) .34rem .6rem;font-size:1.1rem;color:var(--soft)}
+.careers .classrows .away_{display:inline-block;margin:calc(-.2*var(--big)) 0 calc(.8*var(--big)) calc(4.3*var(--big));padding:calc(.3*var(--big)) calc(.6*var(--big) + var(--redge)) calc(.34*var(--big)) calc(.6*var(--big));font-size:1.1rem;color:var(--soft)}
 .careers .classrows .away_.here{color:var(--mark)}
-.campaign .levels{max-width:40rem;margin-bottom:1rem}
+.campaign .levels{max-width:40rem;margin-bottom:calc(1*var(--big))}
 .campaign .levels .strength{max-width:34rem}
-.campaign .advised{margin:0 0 1.6rem;padding:0;border:0}
+.campaign .advised{margin:0 0 calc(1.6*var(--big));padding:0;border:0}
 .campaign .advised p{font-size:1.36rem;font-weight:560;font-stretch:84%;color:var(--white)}
-.campaign .inline{display:flex;flex-wrap:wrap;gap:.2rem .4rem;margin:.6rem 0 0 -1rem}
-.campaign .inline button{padding:.56rem calc(1rem + var(--redge)) .6rem 1rem;border:0;min-height:0;font-size:1.3rem;font-weight:700;font-stretch:84%;line-height:1;text-transform:none;letter-spacing:0;text-decoration:none;color:var(--white);background:none}
+.campaign .inline{display:flex;flex-wrap:wrap;gap:calc(.2*var(--big)) calc(.4*var(--big));margin:calc(.6*var(--big)) 0 0 calc(-1*var(--big))}
+.campaign .inline button{padding:calc(.56*var(--big)) calc(1*var(--big) + var(--redge)) calc(.6*var(--big)) calc(1*var(--big));border:0;min-height:0;font-size:1.3rem;font-weight:700;font-stretch:84%;line-height:1;text-transform:none;letter-spacing:0;text-decoration:none;color:var(--white);background:none}
 .campaign .inline button.here{color:var(--mark)}.campaign .inline button.here:after{inset:0}
 /* --- The year --- */
 .year .chosen{flex:1;display:flex;flex-direction:column}
-.campaign.year p.town{margin-top:1.8rem;font-size:min(8.8rem,76rem/var(--len))}
-.campaign.year .at{margin-top:1.1rem}
+.campaign.year p.town{margin-top:calc(1.8*var(--big));font-size:min(8.8*var(--big),76*var(--big)/var(--len))}
+.campaign.year .at{margin-top:calc(1.1*var(--big))}
 .campaign.year .numbers{margin:auto 0 0}
-.campaign.year .chosen .tell{margin:.8rem 0 0;min-height:1.5em}
-.line_{flex:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end;margin:1.6rem 0 .8rem;min-height:9.6rem}
-.wk{position:relative;display:grid;justify-items:center;gap:.16rem;padding-bottom:1.9rem}
+.campaign.year .chosen .tell{margin:calc(.8*var(--big)) 0 0;min-height:1.5em}
+.line_{flex:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end;margin:calc(1.6*var(--big)) 0 calc(.8*var(--big));min-height:calc(9.6*var(--big))}
+.wk{position:relative;display:grid;justify-items:center;gap:calc(.16*var(--big));padding-bottom:calc(1.9*var(--big))}
 .wk:before{content:'';position:absolute;inset:auto 0 1.5rem;height:.1rem;background:var(--soft)}
 .wk.gone:before{background:var(--white);height:.2rem;bottom:1.45rem}
 .wk.now:after{content:'';position:absolute;bottom:.9rem;left:calc(50% - .1rem);width:.2rem;height:1.3rem;background:var(--red)}
 .wk i{position:absolute;left:0;bottom:0;font-style:normal;font-size:1.06rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--white)}
 .wk.now i{left:.6rem}
-.wk button{display:grid;justify-items:center;gap:.14rem;padding:.2rem;line-height:1;color:var(--white)}
+.wk button{display:grid;justify-items:center;gap:calc(.14*var(--big));padding:calc(.2*var(--big));line-height:1;color:var(--white)}
 .wk button .fl{width:1.42rem;height:.95rem;margin:0;display:block}
 .wk button b{font-size:1.06rem;font-weight:760;font-stretch:78%}
 .wk .stop .fl{outline:.12rem solid var(--white);outline-offset:.1rem}
@@ -301,7 +305,7 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .wk button.here{color:var(--mark)}.wk button.here .fl{opacity:1;outline:0}
 .wk button.here:after{inset:-.1rem -.2rem;border-right-width:.26rem}
 .campaign.aims_.panel{--flap:74vw}
-.goals_{margin-top:auto;padding-bottom:2rem;display:grid;gap:1rem}
+.goals_{margin-top:auto;padding-bottom:calc(2*var(--big));display:grid;gap:calc(1*var(--big))}
 .goals_ p{display:grid;grid-template-columns:15rem 1fr;font-size:1.46rem;font-weight:560;font-stretch:84%;line-height:1.24;color:var(--white);max-width:62rem}
 .goals_ b{font-weight:760}
 .wk .code{width:auto;font-size:1.06rem;font-weight:700;font-stretch:66%;letter-spacing:0;line-height:.95rem;color:inherit;background:none;border:0;padding:0}
@@ -312,127 +316,127 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .campaign.heads .full{width:auto;max-width:none;align-self:flex-start}
 .campaign.heads .full thead{display:table-header-group}
 .campaign.heads .full th{position:static;text-align:left}
-.campaign.sheet_ h1{font-size:min(4.6rem,40rem/var(--len,9))}
-.campaign.podium_ .top{align-items:flex-start;gap:0 2rem}
-.campaign.podium_ .top .wonribbon{position:static;width:auto;height:8.6rem;margin-right:1rem}
-.campaign.podium_ .full{flex:none;width:44rem;margin:0 0 1.6rem -1.2rem}
-.campaign.podium_ .tell{margin:0 0 1rem;font-size:1.46rem;max-width:44rem}
-.campaign.winter_ .tell{margin:0 0 .8rem;max-width:44rem}
-.campaign.winter_ .tell.says{font-size:2.4rem;font-weight:760;font-stretch:80%;line-height:1.08}
+.campaign.sheet_ h1{font-size:min(4.6*var(--big),40*var(--big)/var(--len,9))}
+.campaign.podium_ .top{align-items:flex-start;gap:0 calc(2*var(--big))}
+.campaign.podium_ .top .wonribbon{position:static;width:auto;height:8.6rem;margin-right:calc(1*var(--big))}
+.campaign.podium_ .full{flex:none;width:44rem;margin:0 0 calc(1.6*var(--big)) calc(-1.2*var(--big))}
+.campaign.podium_ .tell{margin:0 0 calc(1*var(--big));font-size:1.46rem;max-width:44rem}
+.campaign.winter_ .tell{margin:0 0 calc(.8*var(--big));max-width:44rem}
+.campaign.winter_ .tell.says{font-size:calc(2.4*var(--big));font-weight:760;font-stretch:80%;line-height:1.08}
 /* An owner has a horse to ride. It looks over the door while the terms are read. */
 .campaign .owner h3{font-size:1.46rem;font-weight:600;font-stretch:80%;color:var(--white)}
-.campaign .owner h2{margin:.7rem 0 0;font-size:4.6rem;font-weight:840;font-stretch:125%;letter-spacing:-.036em;line-height:.9;text-transform:uppercase;color:var(--white)}
-.campaign .owner .numbers{margin:1.8rem 0 1.6rem}
-.campaign .terms{display:grid;gap:.55rem}
+.campaign .owner h2{margin:calc(.7*var(--big)) 0 0;font-size:calc(4.6*var(--big));font-weight:840;font-stretch:125%;letter-spacing:-.036em;line-height:.9;text-transform:uppercase;color:var(--white)}
+.campaign .owner .numbers{margin:calc(1.8*var(--big)) 0 calc(1.6*var(--big))}
+.campaign .terms{display:grid;gap:calc(.55*var(--big))}
 .campaign .terms p{display:grid;grid-template-columns:7rem 1fr;font-size:1.3rem;font-weight:560;font-stretch:84%;line-height:1.24;color:var(--white);max-width:46rem}
 .campaign .terms b{font-weight:760}
 .campaign .album{display:contents}
 .campaign.sheet_ .full td:first-child{text-align:left}
 .campaign .full td{vertical-align:middle}
-.campaign.mail>.body{padding-bottom:1.6rem}
+.campaign.mail>.body{padding-bottom:calc(1.6*var(--big))}
 .campaign.mail .letters{margin-top:auto}
 .campaign.mail:not(.atdoor) .letters{margin-top:0}
 /* What went wrong with a horse, and what can be done. */
 .campaign .wayon{margin:0}
-.campaign .wayon .what{border:0;padding:0;margin:0 0 .5rem}
+.campaign .wayon .what{border:0;padding:0;margin:0 0 calc(.5*var(--big))}
 .campaign .wayon .says{font-size:1.46rem;font-weight:700;font-stretch:84%;color:var(--white)}
 .campaign .wayon .tag{display:none}
-.campaign .wayon li,.campaign .wayon li:last-child{display:flex;align-items:center;gap:1.4rem;border:0;padding:.24rem 0}
+.campaign .wayon li,.campaign .wayon li:last-child{display:flex;align-items:center;gap:calc(1.4*var(--big));border:0;padding:calc(.24*var(--big)) 0}
 .campaign .wayon li b{display:inline;margin-right:.6em;font-size:1.24rem;font-weight:760;font-stretch:84%}
 .campaign .wayon li p{display:inline;font-size:1.24rem;font-weight:560;font-stretch:84%;color:var(--white);max-width:none}
 .campaign .wayon li>div{max-width:44rem}
-.campaign .wayon li button{flex:none;padding:.4rem calc(.8rem + var(--redge)) .44rem .8rem;min-height:0;border:0;font-size:1.24rem;font-weight:760;font-stretch:84%;line-height:1;text-transform:none;letter-spacing:0;text-decoration:none;color:var(--white);background:none}
+.campaign .wayon li button{flex:none;padding:calc(.4*var(--big)) calc(.8*var(--big) + var(--redge)) calc(.44*var(--big)) calc(.8*var(--big));min-height:0;border:0;font-size:1.24rem;font-weight:760;font-stretch:84%;line-height:1;text-transform:none;letter-spacing:0;text-decoration:none;color:var(--white);background:none}
 .campaign .wayon li button.here{color:var(--mark)}.campaign .wayon li button.here:after{inset:0}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .campaign.atdoor .ground.ground{object-position:80% 50%}
  .campaign.founding .bar .actions{flex-wrap:wrap;overflow:visible}
- .campaign.form>.body{padding-top:1.2rem}
+ .campaign.form>.body{padding-top:calc(1.2*var(--big))}
  #ui[data-page] .campaign.atdoor.panel .ground{height:60vh}
   .campaign:is(.form,.onelot,.onehorse,.mail).atdoor:before{background:rgb(var(--night)/.82)}
- .campaign:is(.form,.onelot,.onehorse,.mail)>.body{overflow:hidden auto;justify-content:flex-start;scrollbar-width:none;margin-left:-1rem;padding-left:1rem}
+ .campaign:is(.form,.onelot,.onehorse,.mail)>.body{overflow:hidden auto;justify-content:flex-start;scrollbar-width:none;margin-left:calc(-1*var(--big));padding-left:calc(1*var(--big))}
  #ui[data-page] .campaign:is(.form,.onelot,.onehorse,.mail).atdoor.panel .ground{height:100%}
- .campaign:is(.onelot,.onehorse,.sheet_) h1{font-size:min(2.6rem,19rem/var(--len,10))}
- .campaign .big{font-size:min(4.6rem,24rem/var(--len),12rem/var(--rows))}
- .campaign .parts{overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--edge));margin-top:.4rem}
- .campaign .parts .tab{font-size:.95rem;padding-inline:.7rem}
- .campaign:is(.horsepage,.lots,.works) .chapters .active{font-size:1.9rem}
- .picks{margin:.9rem 0 .5rem -1rem;max-width:calc(100% + 1rem + var(--edge))}
- .pickrow{overflow-x:auto;scrollbar-width:none;max-width:100%;font-size:1.1rem;gap:0 1.2rem}
- .campaign:is(.founding,.horsepage) .numbers{gap:.5rem 1.2rem;margin:.8rem 0 0}
+ .campaign:is(.onelot,.onehorse,.sheet_) h1{font-size:min(2.6*var(--big),19*var(--big)/var(--len,10))}
+ .campaign .big{font-size:min(4.6*var(--big),24*var(--big)/var(--len),12*var(--big)/var(--rows))}
+ .campaign .parts{overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--edge));margin-top:calc(.4*var(--big))}
+ .campaign .parts .tab{font-size:.95rem;padding-inline:calc(.7*var(--big))}
+ .campaign:is(.horsepage,.lots,.works) .chapters .active{font-size:calc(1.9*var(--big))}
+ .picks{margin:calc(.9*var(--big)) 0 calc(.5*var(--big)) calc(-1*var(--big));max-width:calc(100% + 1rem + var(--edge))}
+ .pickrow{overflow-x:auto;scrollbar-width:none;max-width:100%;font-size:1.1rem;gap:0 calc(1.2*var(--big))}
+ .campaign:is(.founding,.horsepage) .numbers{gap:calc(.5*var(--big)) calc(1.2*var(--big));margin:calc(.8*var(--big)) 0 0}
  .campaign .names input{font-size:1.5rem}
- .campaign .lands{grid-template-columns:repeat(4,auto);margin-left:-.4rem}
- .campaign .lands button{font-size:1.06rem;padding:.4rem .5rem;gap:.4rem}
- :is(.lots,.works,.onelot) .classrows>*{padding-block:.34rem}
+ .campaign .lands{grid-template-columns:repeat(4,auto);margin-left:calc(-.4*var(--big))}
+ .campaign .lands button{font-size:1.06rem;padding:calc(.4*var(--big)) calc(.5*var(--big));gap:calc(.4*var(--big))}
+ :is(.lots,.works,.onelot) .classrows>*{padding-block:calc(.34*var(--big))}
  :is(.lots,.works) .classrows b,.onelot .classrows b{font-size:1.02rem}
- :is(.lots,.works) .classrows .now{font-size:1.15rem;padding-block:.3rem}:is(.lots,.works) .classrows .now b{font-size:1.5rem}
- .campaign.atdoor .stake .numbers{margin:.8rem 0}
- .campaign .offer{width:100%;gap:.8rem}
+ :is(.lots,.works) .classrows .now{font-size:1.15rem;padding-block:calc(.3*var(--big))}:is(.lots,.works) .classrows .now b{font-size:1.5rem}
+ .campaign.atdoor .stake .numbers{margin:calc(.8*var(--big)) 0}
+ .campaign .offer{width:100%;gap:calc(.8*var(--big))}
  .campaign .full.ranks td:nth-child(4){display:none}
  .campaign.results .full td:is(:nth-child(1),:nth-child(5),:nth-child(6),:nth-child(8),:nth-child(9),:nth-child(10)),.campaign.results .full small{display:none}
- .campaign.results .full td:nth-child(2){padding-left:1.2rem}
+ .campaign.results .full td:nth-child(2){padding-left:calc(1.2*var(--big))}
  .campaign:is(.results) .full td:nth-child(3){display:table-cell}
  .campaign.seasons .full td:is(:nth-child(5),:nth-child(6)){display:none}
  .campaign.ranked .full{width:auto}
  .campaign:is(.results,.seasons) .full{width:auto;align-self:stretch}
  .campaign .full :is(td,th){padding-right:.7em}
- .campaign .trio{gap:.6rem 1.8rem}.campaign .trio dd{font-size:3rem}
- .prizes{gap:.8rem 1.4rem}.prizes>div:nth-child(n+5){display:none}.prizes>div{flex:1 0 42%}.prizes .wonribbon.wonribbon{height:3.6rem}.prizes b{font-size:1.3rem}.prizes span{font-size:1.06rem}.prizes small{display:none}
- .campaign.year p.town{font-size:min(4.4rem,27rem/var(--len))}
+ .campaign .trio{gap:calc(.6*var(--big)) calc(1.8*var(--big))}.campaign .trio dd{font-size:calc(3*var(--big))}
+ .prizes{gap:calc(.8*var(--big)) calc(1.4*var(--big))}.prizes>div:nth-child(n+5){display:none}.prizes>div{flex:1 0 42%}.prizes .wonribbon.wonribbon{height:3.6rem}.prizes b{font-size:1.3rem}.prizes span{font-size:1.06rem}.prizes small{display:none}
+ .campaign.year p.town{font-size:min(4.4*var(--big),27*var(--big)/var(--len))}
  .line_{grid-template-columns:repeat(var(--n),2.7rem);overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--edge));padding-inline:var(--edge);min-height:10.4rem}
- .wk button{padding:.3rem .5rem}.wk button .fl{width:1.7rem;height:1.13rem}
+ .wk button{padding:calc(.3*var(--big)) calc(.5*var(--big))}.wk button .fl{width:1.7rem;height:1.13rem}
  .campaign .strength{max-width:100%}
- .careers .classrows .now{grid-template-columns:2.4rem auto}.careers .classrows .now b{font-size:min(2rem,17rem/var(--len))}.careers .classrows span{white-space:normal}.careers .classrows .now span{font-size:1.1rem}
+ .careers .classrows .now{grid-template-columns:2.4rem auto}.careers .classrows .now b{font-size:min(2*var(--big),17*var(--big)/var(--len))}.careers .classrows span{white-space:normal}.careers .classrows .now span{font-size:1.1rem}
  .goals_ p{grid-template-columns:1fr;font-size:1.1rem}
  .campaign .terms p{grid-template-columns:5rem 1fr;font-size:1.06rem}
- .campaign .owner h2{font-size:2.4rem}
+ .campaign .owner h2{font-size:calc(2.4*var(--big))}
  .campaign.sheet_ .full td:nth-child(3){display:none}
  .campaign.podium_ .top{flex-wrap:wrap}.campaign.podium_ .top .wonribbon{height:5rem}
  .campaign.podium_ .full{width:auto}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
- .campaign .big{font-size:min(5.6rem,33rem/var(--len),11rem/var(--rows))}
- .campaign .parts{margin-top:.1rem}.campaign .parts .tab{font-size:.94rem;padding:.3rem .6rem .36rem}
+ .campaign .big{font-size:min(5.6*var(--big),33*var(--big)/var(--len),11*var(--big)/var(--rows))}
+ .campaign .parts{margin-top:calc(.1*var(--big))}.campaign .parts .tab{font-size:.94rem;padding:calc(.3*var(--big)) calc(.6*var(--big)) calc(.36*var(--big))}
  .campaign .parts .active:not(.here):before{inset-inline:.6rem}
  .campaign:is(.horsepage,.lots,.works) .chapters .active{font-size:1.7rem}
- .campaign.atdoor .at{margin-top:.5rem}
- .campaign.atdoor .numbers{margin:.7rem 0 0}
- .picks{margin:.5rem 0 .2rem -1rem}.pickrow{font-size:1.06rem;padding-block:.3rem .34rem;gap:0 1.2rem}.pickrow i{padding-bottom:.16rem}
- .campaign.form>.body{gap:.7rem;overflow:hidden auto;scrollbar-width:none;justify-content:flex-start;padding-top:.4rem}
+ .campaign.atdoor .at{margin-top:calc(.5*var(--big))}
+ .campaign.atdoor .numbers{margin:calc(.7*var(--big)) 0 0}
+ .picks{margin:calc(.5*var(--big)) 0 calc(.2*var(--big)) calc(-1*var(--big))}.pickrow{font-size:1.06rem;padding-block:calc(.3*var(--big)) calc(.34*var(--big));gap:0 calc(1.2*var(--big))}.pickrow i{padding-bottom:calc(.16*var(--big))}
+ .campaign.form>.body{gap:calc(.7*var(--big));overflow:hidden auto;scrollbar-width:none;justify-content:flex-start;padding-top:calc(.4*var(--big))}
  .names{flex-direction:row}.names input{font-size:1.4rem}.names label{width:19rem}
- .campaign .lands{grid-template-columns:repeat(9,auto)}.campaign .lands button{padding-block:.24rem;font-size:1.02rem}
- :is(.lots,.works,.onelot) .classrows>*{padding-block:.14rem}
+ .campaign .lands{grid-template-columns:repeat(9,auto)}.campaign .lands button{padding-block:calc(.24*var(--big));font-size:1.02rem}
+ :is(.lots,.works,.onelot) .classrows>*{padding-block:calc(.14*var(--big))}
  :is(.lots,.works) .classrows b,.onelot .classrows b{font-size:1rem}
- :is(.lots,.works) .classrows .now{padding-block:.16rem;font-size:1.06rem}:is(.lots,.works) .classrows .now b{font-size:1.5rem}
- .campaign.atdoor .stake .numbers{margin:.5rem 0}.campaign.atdoor .stake .tell{margin:0 0 .3rem}
- .campaign.onelot .stake{min-height:0;margin-top:.2rem}.campaign.onelot>.body{overflow:hidden auto;justify-content:flex-start;scrollbar-width:none;margin-left:-1rem;padding-left:1rem}
- .campaign.onelot .classrows{grid-auto-flow:column;grid-template-rows:repeat(3,auto);justify-content:start;column-gap:1rem}
- .campaign .offer{margin:0 0 .2rem}
+ :is(.lots,.works) .classrows .now{padding-block:calc(.16*var(--big));font-size:1.06rem}:is(.lots,.works) .classrows .now b{font-size:1.5rem}
+ .campaign.atdoor .stake .numbers{margin:calc(.5*var(--big)) 0}.campaign.atdoor .stake .tell{margin:0 0 calc(.3*var(--big))}
+ .campaign.onelot .stake{min-height:0;margin-top:calc(.2*var(--big))}.campaign.onelot>.body{overflow:hidden auto;justify-content:flex-start;scrollbar-width:none;margin-left:calc(-1*var(--big));padding-left:calc(1*var(--big))}
+ .campaign.onelot .classrows{grid-auto-flow:column;grid-template-rows:repeat(3,auto);justify-content:start;column-gap:calc(1*var(--big))}
+ .campaign .offer{margin:0 0 calc(.2*var(--big))}
  .campaign .full:is(.ranks) tr{height:1.86rem}
  .campaign .full.ranks tr.me td{font-size:1.2rem}
  .campaign.ranked .stake{min-height:0}.campaign.ranked .stake .numbers{display:none}
- .campaign.ranked .full{width:37rem;margin-bottom:.4rem}
- .campaign:is(.ranked,.seasons) .numbers{margin:.5rem 0 0}
- .campaign .trio dd{font-size:3.6rem;margin-top:.2rem}
- .campaign.honours .shown{padding-top:.6rem}
+ .campaign.ranked .full{width:37rem;margin-bottom:calc(.4*var(--big))}
+ .campaign:is(.ranked,.seasons) .numbers{margin:calc(.5*var(--big)) 0 0}
+ .campaign .trio dd{font-size:calc(3.6*var(--big));margin-top:calc(.2*var(--big))}
+ .campaign.honours .shown{padding-top:calc(.6*var(--big))}
  .prizes .wonribbon.wonribbon{height:3.4rem}.prizes b{font-size:1.2rem}.prizes span{font-size:1.02rem}.prizes small{display:none}
- .campaign.year p.town{margin-top:.5rem;font-size:min(4rem,44rem/var(--len))}
- .campaign.year .at{margin-top:.4rem}.campaign.year .chosen .tell{margin-top:.2rem}
- .line_{margin:.3rem 0 .1rem;min-height:6.4rem}.wk{gap:0;padding-bottom:1.5rem}.wk button{padding:.1rem}.wk:before{bottom:1.2rem}.wk.gone:before{bottom:1.15rem}
- .campaign.classlist.careers .classrows{margin-bottom:.4rem}.careers .classrows .now{gap:.2rem 1rem}.careers .classrows .now b{font-size:1.7rem}.careers .classrows .now span{font-size:1.06rem}.campaign .advised p{font-size:1.1rem}.campaign .inline{margin-top:.1rem}.campaign .inline button{font-size:1.06rem;padding-block:.3rem}
- .campaign.results .full td:is(:nth-child(1),:nth-child(8),:nth-child(9)){display:none}.campaign.results .full{width:auto;font-size:1.02rem}.campaign.results .full td:nth-child(2){padding-left:1.2rem}
- .campaign.onehorse .numbers+.numbers{display:none}.campaign.onehorse .wayon .says{font-size:1.1rem}.campaign.onehorse .wayon li p,.campaign.onehorse .wayon li b{font-size:1.04rem}.campaign.onehorse .parts{margin-top:.4rem}
- .campaign .advised{margin-bottom:.4rem}
- .goals_{gap:.3rem;padding-bottom:.4rem}.goals_ p{font-size:1.1rem}
- .campaign .owner h2{font-size:2.6rem;margin-top:.2rem}.campaign .owner .numbers{margin:.5rem 0}.campaign .terms{gap:.2rem}.campaign .terms p{font-size:1.04rem}
- .campaign.podium_ .top .wonribbon{height:4.4rem}.campaign.podium_ .tell{margin-bottom:.4rem}
- .campaign.winter_ .tell.says{font-size:1.5rem}.campaign.winter_ .tell{margin-bottom:.2rem}
+ .campaign.year p.town{margin-top:calc(.5*var(--big));font-size:min(4*var(--big),44*var(--big)/var(--len))}
+ .campaign.year .at{margin-top:calc(.4*var(--big))}.campaign.year .chosen .tell{margin-top:calc(.2*var(--big))}
+ .line_{margin:calc(.3*var(--big)) 0 calc(.1*var(--big));min-height:6.4rem}.wk{gap:0;padding-bottom:calc(1.5*var(--big))}.wk button{padding:calc(.1*var(--big))}.wk:before{bottom:1.2rem}.wk.gone:before{bottom:1.15rem}
+ .campaign.classlist.careers .classrows{margin-bottom:calc(.4*var(--big))}.careers .classrows .now{gap:calc(.2*var(--big)) calc(1*var(--big))}.careers .classrows .now b{font-size:1.7rem}.careers .classrows .now span{font-size:1.06rem}.campaign .advised p{font-size:1.1rem}.campaign .inline{margin-top:calc(.1*var(--big))}.campaign .inline button{font-size:1.06rem;padding-block:calc(.3*var(--big))}
+ .campaign.results .full td:is(:nth-child(1),:nth-child(8),:nth-child(9)){display:none}.campaign.results .full{width:auto;font-size:1.02rem}.campaign.results .full td:nth-child(2){padding-left:calc(1.2*var(--big))}
+ .campaign.onehorse .numbers+.numbers{display:none}.campaign.onehorse .wayon .says{font-size:1.1rem}.campaign.onehorse .wayon li p,.campaign.onehorse .wayon li b{font-size:1.04rem}.campaign.onehorse .parts{margin-top:calc(.4*var(--big))}
+ .campaign .advised{margin-bottom:calc(.4*var(--big))}
+ .goals_{gap:calc(.3*var(--big));padding-bottom:calc(.4*var(--big))}.goals_ p{font-size:1.1rem}
+ .campaign .owner h2{font-size:calc(2.6*var(--big));margin-top:calc(.2*var(--big))}.campaign .owner .numbers{margin:calc(.5*var(--big)) 0}.campaign .terms{gap:calc(.2*var(--big))}.campaign .terms p{font-size:1.04rem}
+ .campaign.podium_ .top .wonribbon{height:4.4rem}.campaign.podium_ .tell{margin-bottom:calc(.4*var(--big))}
+ .campaign.winter_ .tell.says{font-size:1.5rem}.campaign.winter_ .tell{margin-bottom:calc(.2*var(--big))}
 }
 /* Five choices and the way back in one row: the small ones move closer. */
-.campaign .bar .actions:has(>:nth-child(5)){gap:0 .1rem}
-.campaign .bar .actions:has(>:nth-child(5)) .secondary{padding-inline:.62rem;font-size:.98rem}
+.campaign .bar .actions:has(>:nth-child(5)){gap:0 calc(.1*var(--big))}
+.campaign .bar .actions:has(>:nth-child(5)) .secondary{padding-inline:calc(1.7*var(--big) - 1.08rem);font-size:calc(.98*var(--big))}
 @media (max-height:590px) and (min-aspect-ratio:11/10){
- .campaign .bar .actions:has(>:nth-child(5)) .secondary{padding-inline:.42rem;font-size:.82rem}
- .campaign .bar .actions:has(>:nth-child(5)) .primary{font-size:1.16rem;padding-left:.8rem}
+ .campaign .bar .actions:has(>:nth-child(5)) .secondary{padding-inline:calc(.42*var(--big));font-size:.82rem}
+ .campaign .bar .actions:has(>:nth-child(5)) .primary{font-size:1.16rem;padding-left:calc(.8*var(--big))}
 }
 /* Long names: narrower letters and less room between the columns. */
 .campaign .full.tight :is(td,th){padding-right:.8em;font-stretch:72%}
@@ -440,4 +444,6 @@ p.town{margin:2.2rem 0 0 -.05em;font-size:min(13rem,82rem/var(--len));font-weigh
 .campaign .full.tighter{font-size:1.2rem}
 .campaign .full.tighter :is(td,th){padding-right:.55em;font-stretch:62%}
 .campaign .full.tighter tr.me td{font-size:1.24rem}
-@media (max-width:760px),(max-aspect-ratio:10/11){.campaign .full.tight{font-size:1rem}.campaign .full.tight tr.me td{font-size:1.06rem}.campaign .full.tighter :is(td,th):first-child{padding-left:.8rem;width:2.4rem}}
+@media (max-width:760px),(max-aspect-ratio:10/11){.campaign .full.tight{font-size:1rem}.campaign .full.tight tr.me td{font-size:1.06rem}.campaign .full.tighter :is(td,th):first-child{padding-left:calc(.8*var(--big));width:2.4rem}}
+@media (max-width:760px),(max-aspect-ratio:10/11){.campaign .bar .primary{font-size:1.4rem}}
+@media (max-height:590px) and (min-aspect-ratio:11/10){.campaign .bar .primary{font-size:1.35rem}}
