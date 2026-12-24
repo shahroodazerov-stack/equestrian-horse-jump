@@ -13,10 +13,12 @@ import {entryOf} from '../arena/entry'
 import type {Bearing,Nature} from './crowd-acting'
 import {sitsUp,type Mood} from './crowd-mood'
 import type {Guest} from './crowd-parties'
+import {stars} from './cast'
+import {atGate} from './cast-gate'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
-export type Job='groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'
+export type Job='groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|'tomek'|'hanneke'
 type Disc={x:number,z:number,r:number}
 // Ground where somebody may stay during a ride: off the way of the horses, off the
 // take-off and the landing of every fence, clear of what stands in the ring.
@@ -39,8 +41,12 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // beside a fence would then stand in the way of the horse.
  if(!c||c.mode!==0&&c.mode!==3||!c.g.length||!c.route.length||staysHere(c))return []
  const out:Guest[]=[],free=freeGround(c,things),gate=entryOf(c),taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
- // At the gate: the groom inside the lane at the rail, the vet behind.
- out.push(worker(gate-2.30,61.25,PI-.12,'groom','job0',cast.crew[0],2.4,{follow:1.3}),worker(gate-1.82,62.65,PI-.22,'vet','job2',cast.steward[1],4.1,{cloth:0x274a3c}))
+ // At the gate: a groom, the vet, and whoever of the story has come along.
+ for(const p of atGate(c,things)){
+  if(p.job==='groom')out.push(worker(p.x,p.z,p.yaw,'groom','job0',cast.crew[0],2.4,{follow:1.3,has:p.has}))
+  else if(p.job==='vet')out.push(worker(p.x,p.z,p.yaw,'vet','job2',cast.steward[1],4.1,{cloth:0x274a3c,has:p.has}))
+  else out.push(worker(p.x,p.z,p.yaw,p.job,p.job,0,p.job==='tomek'?.37:.61,{follow:1.35}))
+ }
  // Beside a fence, outside the wing. `u` runs along the fence, `v` with the horse.
  const jumps=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k),at=(g:(typeof c.g)[number],u:number,v:number)=>[g.p[0]+u*g.d[1]+v*g.d[0],-(g.p[1]-u*g.d[0]+v*g.d[1])]
  let best=-1,crew:{g:(typeof c.g)[number],u:number,i:number}|undefined
@@ -78,7 +84,7 @@ export function trade(poses:string[]){
  const claps=(o:Bearing,n:Nature,now:number,w:number)=>{if(w<=.001)return;const f=now*(2.5+1.1*n.h[2])+n.guest.phase,x=f-floor(f),close=x<.30?1-ease((x+.32)/.40):ease((x-.30)/.22)*(1-ease((x-.68)/.40));over(o,N.sclapA,w);over(o,N.sclapB,w*close)}
  return (n:Nature,now:number,m:Mood,o:Bearing)=>{
   const g=n.guest,job=g.job as Job,h=n.h,far=(e:{x:number,z:number})=>hypot(e.x-g.x,e.z-g.z),late=.10+.25*h[0]
-  o.count=1;o.pose[0]=job==='crew'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
+  o.count=1;o.pose[0]=job==='crew'||g.has==='case'?N.stool:job==='kneels'?N.kneel:N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
   o.sway=.010*sin(now*(.29+.2*h[1])+g.phase*5)
   const fell=m.fall.power>0?m.fall.age-late:-1,sits=m.fall.age-sitsUp-.2-.4*h[3],lies=fell>0?ease(fell/.35)*(1-ease(sits/1.2)):0,rail=m.groan.power>0?m.groan.age-late-.15:-1,over_=max(m.roar,m.polite)
   if(job==='press'||job==='kneels'){o.tied=1;o.sway*=.5;o.lean=-.02*m.breath;return o}
@@ -140,10 +146,20 @@ export function kit(jobs:Guest[],c:Course|undefined){
    for(let i=0;i<5;i++){const a=i/5*2*PI;rod(0xd9a520,[.22,.163,-.42],[.22+.145*cos(a),.163+.145*sin(a),-.42],.006,.006,4)}
    rod(0xd9a520,[.22,.163,-.385],[-.18,1.02,-.385],.011,.011,6);rod(0x1b1c1e,[-.16,.98,-.385],[-.245,1.10,-.385],.017,.017,6);box(0x26282b,.10,.42,-.385,.07,.06,.05);rod(0x8f9498,[.02,.58,-.385],[-.26,0,-.43],.006,.006,4)
   }
-  if(p.job==='vet'){box(0x1f4a3a,.10,.17,-.42,.26,.28,.44,.15);box(0x15332a,.10,.32,-.42,.20,.03,.40,.15);box(0xe8e6df,.236,.19,-.44,.012,.12,.12,.15);rod(0x14171a,[.10,.33,-.54],[.10,.40,-.50],.010,.010,5);rod(0x14171a,[.10,.40,-.50],[.10,.40,-.34],.010,.010,5);rod(0x14171a,[.10,.40,-.34],[.10,.33,-.30],.010,.010,5)}
+  if(p.has==='case'){box(0x1f4a3a,-.02,.19,0,.30,.38,.50);box(0x15332a,-.02,.388,0,.31,.022,.51);box(0xe8e6df,.136,.21,-.12,.012,.13,.13);for(const z of [-.14,.14])box(0x9aa0a4,.134,.335,z,.014,.05,.035)}
+  else if(p.job==='vet'){box(0x1f4a3a,.10,.17,-.42,.26,.28,.44,.15);box(0x15332a,.10,.32,-.42,.20,.03,.40,.15);box(0xe8e6df,.236,.19,-.44,.012,.12,.12,.15);rod(0x14171a,[.10,.33,-.54],[.10,.40,-.50],.010,.010,5);rod(0x14171a,[.10,.40,-.50],[.10,.40,-.34],.010,.010,5);rod(0x14171a,[.10,.40,-.34],[.10,.33,-.30],.010,.010,5)}
   if(p.job==='groom'){
    // A bucket with a sponge and the box with the brushes.
    rod(0x23415f,[.02,0,.46],[.02,.27,.46],.115,.145,14);rod(0xb8c4c9,[.02,.215,.46],[.02,.222,.46],.13,.13,12);box(0xd8a63a,.05,.235,.44,.10,.04,.07,.4);box(0x6f2a28,-.30,.10,.50,.20,.17,.34,.1);rod(0x23262a,[-.30,.19,.40],[-.30,.27,.44],.008,.008,4);rod(0x23262a,[-.30,.27,.44],[-.30,.27,.56],.008,.008,4);rod(0x23262a,[-.30,.27,.56],[-.30,.19,.60],.008,.008,4)
+  }
+  if(p.has==='cooler'){
+   // Folded over the rail beside him: wool, with the cord along its edge.
+   const g=new T.BufferGeometry(),at:number[]=[],to:number[]=[],folds=[[.13,.47],[.118,.80],[.075,1.09],[0,1.158],[-.075,1.10],[-.13,.84],[-.15,.60]],n=9
+   for(const [o,up] of folds)for(let i=0;i<n;i++){const u=i/(n-1)-.5;at.push(u*.56,up-.02*Math.cos(u*9),o+.012*sin(i*2.4+up*5))}
+   for(let j=0;j<folds.length-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i;to.push(a,a+1,a+n,a+1,a+n+1,a+n)}
+   g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(at.length/3*2),2));g.setIndex(to);g.computeVertexNormals()
+   const back=g.clone(),order=back.index!;for(let k=0;k<order.count;k+=3){const a=order.getX(k);order.setX(k,order.getX(k+1));order.setX(k+1,a)}back.computeVertexNormals()
+   const gate=entryOf(c!);frame.makeRotationY(PI/2).setPosition(gate+Math.sign(p.x-gate)*2.82,0,p.z+.62);for(const q of [g,back])add(q,0x7a2f35)
   }
   if(p.job==='kneels'){box(0x17181b,-.34,.13,-.36,.26,.24,.36,.3);box(0x2d3036,-.34,.255,-.36,.22,.02,.32,.3)}
  }
