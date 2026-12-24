@@ -144,14 +144,17 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   const q=edge!,rise=q.h,dir=rise>0?1:-1,ze=-(k===7?0:l),half=q.w/2+fall(q),H=abs(rise),round=['heather','alps'].includes(c!.land!),tall=round?.27:.235,n=Math.max(2,Math.round((H+.10)/tall)),s=(H+.10)/n
   // z of the outer face on the low side, and how high the earth stands behind it at x.
   const out=rise>0?ze+.05:ze-.15-.05,low_=(x:number)=>at(x,rise>0?ze+.12:ze-.15-.12),top=(x:number)=>at(x,rise>0?ze-.2:ze+.03)
+  // The courses lie level on the floor. Where the ground is dug out and rises at both ends, the lower ones are the shorter ones, on a bank the upper ones.
+  const flat=q.w/2-.15,f0=low_(-flat),f1=low_(flat),floor=(x:number)=>f0+(f1-f0)*(x+flat)/(2*flat)
   for(let i=0;i<n;i++){
    const y0=-.10+i*s,need=y0+s*.72;let a=-half,b=half
-   while(a<0&&top(a)-low_(a)<need-.02)a+=.06;while(b>0&&top(b)-low_(b)<need-.02)b-=.06
+   const bare=(x:number)=>low_(x)>floor(x)+y0+s*.62||top(x)-floor(x)<need-.02
+   while(a<0&&bare(a))a+=.06;while(b>0&&bare(b))b-=.06
    a-=.10+.18*r();b+=.10+.18*r();if(b-a<.8)continue
    const last=i===n-1,joint=(i%2?.31:-.36)*half+.3*(r()-.5),lift=last?.025:0
    for(const [x0,x1] of (b-a>5.2&&!last||b-a>6.4)?[[a,joint-.006],[joint+.006,b]]:[[a,b]]){
     if(x1-x0<.4)continue
-    const g0=low_(x0)+y0,g1=low_(x1)+y0,light=(.80+.30*r())*(i?1:.8)
+    const g0=floor(x0)+y0,g1=floor(x1)+y0,light=(.80+.30*r())*(i?1:.8)
     if(round)log(parts.bark,new T.Vector3(x0,g0+s/2+lift,out-dir*(s*.36)+.01*(r()-.5)),new T.Vector3(x1,g1+s/2+lift,out-dir*(s*.36)+.01*(r()-.5)),s*.525,.05,.98,light+.1,.009)
     else beam(x0,x1,g0+.004+lift,g0+s-(last?0:.006)+lift,Math.min(out,out-dir*.20),Math.max(out,out-dir*.20)+0,light*.92,g1-g0,.8)
    }
