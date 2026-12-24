@@ -1,6 +1,7 @@
 // Where a ring has room between its lines, for any course. All in ring metres:
 // x across, z towards the gate. Nothing here knows what will stand there.
 import type {Course} from '../../content/courses'
+import {tracks} from '../show/plan'
 const {abs,min,max,atan2,round,sqrt,PI}=Math
 // Math.hypot guards against overflow and takes ten times as long.
 const hypot=(a:number,b:number)=>sqrt(a*a+b*b)
@@ -31,12 +32,15 @@ export function room(c:Course){
   let j=0,best=1e9;c.route.forEach((p,k)=>{const d=hypot(p[0]-g.p[0],p[1]-g.p[1]);if(d<best-1e-6){best=d;j=k}})
   let run=0;for(let k=j,next=10;k>0&&next<=30;k--){run+=hypot(c.route[k][0]-c.route[k-1][0],c.route[k][1]-c.route[k-1][1]);if(run>=next){lines.push([[c.route[k-1][0],-c.route[k-1][1]],to,1.7]);next+=7}}
  })
+ // Where he goes after the finish, and the lap of honour.
+ const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half])
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=i-45,z=j-60;let d=min(43.7-abs(x),58.6-abs(z))
   // The corners have their own gardens, the gate its swing and its way in.
   d=min(d,hypot(42-abs(x),57-abs(z))-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
   for(const p of way){const q=hypot(x-p[0],z-p[1])-berth;if(q<d)d=q}
+  for(const [a,b,w] of after){const q=hypot(x-a,z-b)-w;if(q<d)d=q}
   for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}
   low[j*W+i]=d;for(const [a,b,w] of lines)d=min(d,near(x,z,a,b)-w);tall[j*W+i]=d
  }
