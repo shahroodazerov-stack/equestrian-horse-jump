@@ -8,7 +8,7 @@ import {flag} from './flags'
 
 export const face="'Barlow Condensed','Arial Narrow',Arial,sans-serif"
 // Canvas text falls back in silence, so ask for the type before drawing.
-export const loadType=()=>typeof document==='undefined'||!document.fonts?Promise.resolve():Promise.all(['600','700'].map(w=>document.fonts.load(w+" 40px 'Barlow Condensed'",'Aa0'))).then(()=>{},()=>{})
+export const loadType=()=>typeof document==='undefined'||!document.fonts?Promise.resolve():Promise.all(["600 40px 'Barlow Condensed'","700 40px 'Barlow Condensed'",'600 40px Besley',"800 40px 'Archivo Variable'"].map(f=>document.fonts.load(f,'Aa0').catch(()=>[]))).then(()=>{},()=>{})
 const hex=(n:number,k=1)=>'#'+new T.Color(n).multiplyScalar(k).getHexString()
 export function ledWall(c:Course){
  const w=1280,h=436,stop=stops[c.circuit?.site??0]

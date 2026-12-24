@@ -16,7 +16,7 @@ import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-b
 import {railed,timberRail} from './arena/ringside'
 import {hedgerow} from './village'
 import {gated,gateway,poles as gatePoles} from './arena/gates'
-import {paintBoard,sponsors} from './arena/sponsors'
+import {boardsAt,paintBoard} from './arena/sponsors'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
 import {garden} from './park'
@@ -84,7 +84,7 @@ export function pennant(u:number,v:number,phase:number,time:number){
 // of them show at the back.
 const bands=9,round=[0,1,2,6,3,4,7,5]
 export function branding(course:Course,low:boolean){
- const site=course.circuit?.site??0,stop=stops[site],own=stock(site),houses=Array.from({length:6},(_,k)=>housed(sponsors[(site*5+k*3)%sponsors.length],own))
+ const site=course.circuit?.site??0,stop=stops[site],own=stock(site),town=boardsAt(site),houses=Array.from({length:6},(_,k)=>housed(town[k%town.length],own))
  const hex=(c:number,k=1)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
  // Each printed panel is about six times as wide as it is tall.
  // Match texel density on both axes so text and the reinforcing hems
@@ -116,7 +116,7 @@ export function branding(course:Course,low:boolean){
      ctx.font='500 25px "Barlow Condensed",sans-serif';ctx.fillText('G R A N D   P R I X',w*.5,h*.84)
     })
    }else if(row===7)for(const x of [0,768])wide(x,768,(w,h)=>paintBoard(ctx,{...houses[5],line:undefined},w,h))
-   else wide(0,1536,(w,h)=>paintBoard(ctx,site===1?houses[row-1]:{...houses[row-1],line:undefined},w,h))
+   else wide(0,1536,(w,h)=>paintBoard(ctx,houses[row-1],w,h))
    if(own.kind!=='cloth'){weather(ctx,own,row);ctx.restore();continue}
    for(let i=0;i<88;i++){
     const x=1536*i/88
