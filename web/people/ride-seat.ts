@@ -46,7 +46,7 @@ const heel=curve([[0,12],[.12,17],[.30,12],[.60,11],[.85,14],[1,19],[1.08,23],[1
 
 // ---- The gaits -------------------------------------------------------------------
 // Across the country the seat is out of the saddle and the back nearly level.
-const LEAN={stand:.045,trot:.115,canter:.21,gallop:.33},LEVEL=.20
+const LEAN={stand:.045,trot:.115,canter:.21,gallop:.33},LEVEL=.235
 // Lags in radians of the stride: pelvis first, then chest, then head.
 const ROUND=.035
 const LAG={pelvis:1.5,chest:1.9,head:1.15}

@@ -366,9 +366,11 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   }
   else if(!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
   // The upper lid goes down with the eye.
+  const openUp=air?.75*sin(pi*arc)**1.5:0
   blink=clip(Math.max(blink,mien.close)+.8*Math.max(0,-up));person.feel(mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,
-   swing:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact},!!fall)
+   swing:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
+   vents:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp),clip(behind.vents[1]+.5*wave_.hem+.85*openUp),clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter]},!!fall)
  }
  return {person,rider,torso,back,face,limbs,spare,ride}
 }

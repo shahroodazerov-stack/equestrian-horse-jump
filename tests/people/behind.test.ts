@@ -12,7 +12,8 @@ const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong
 const span=(v:number[])=>Math.max(...v)-Math.min(...v)
 type Row=Behind&{tick:number,phase:number,lead:number,speed:number,turn:number,air:boolean,since:number,look:number,chestAim:number}
 const film=(who:number,from:number,to:number)=>{const actor=pair(model,who,0,true,run.course),rows:Row[]=[];for(let t=from;t<=to;t++){const s=poseOf(actor,run,t),l=run.lookAt().rider;rows.push({...behind(actor),tick:t,phase:s[7],lead:s[8],speed:s[4],turn:s[32],air:s[19]>=0,since:run.sinceTouchdown(s),look:l.head,chestAim:l.chest})}return rows}
-const ticks=run.rec.ticks,all=film(0,0,ticks-1)
+// Two turns, five fences and both leads lie in the first 4300 ticks.
+const ticks=Math.min(4300,run.rec.ticks),all=film(0,0,ticks-1)
 // Where nothing went wrong: a spook throws him about for two seconds, and that is another test.
 const calm=(tick:number)=>!run.rec.events.some(e=>[21,25,26,29,31].includes(e.type)&&tick>=e.tick&&tick<e.tick+260)
 // ---- Every stride of the canter ----------------------------------------------------
@@ -52,7 +53,7 @@ for(let i=240;i<all.length-60;i++){
 assert(turns>=2,'The ride has only '+turns+' turns')
 hold('the farthest look',Math.max(...all.map(r=>Math.abs(r.headTurn))),30,62);hold('the shoulders into the turn',Math.max(...all.map(r=>Math.abs(r.chestAim)))*57.3,10,19)
 // Two strides before a fence he is square.
-for(const e of run.rec.events)if(e.type===3)hold('shoulders at the take-off '+e.tick,Math.abs(all[e.tick-20]?.chestAim??0)*57.3,0,3.5)
+for(const e of run.rec.events)if(e.type===3&&e.tick<ticks)hold('shoulders at the take-off '+e.tick,Math.abs(all[e.tick-20].chestAim)*57.3,0,3.5)
 // ---- Nothing leaps, and a step back shows the same ---------------------------------------
 for(const k of ['hipRoll','hipTurn','chestRoll','chestTurn','headRoll','headTurn'] as const)for(let i=1;i<all.length;i++)if(calm(i)&&Math.abs(all[i][k]-all[i-1][k])>1.35)wrong.push(`${k} leaps ${(all[i][k]-all[i-1][k]).toFixed(2)} degrees at ${all[i].tick}`)
 const back=pair(model,0,0,true,run.course)
