@@ -16,6 +16,7 @@ import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes
 import {VENT,drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
+import {JOINTS,layTails,type Cut,type Flying} from './people/ride-tails'
 import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
@@ -26,7 +27,7 @@ const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
 
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3,front:[number,number],palmL:number[],palmR:number[]}&Record<`${'gap'|'under'|'over'|'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
-type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture}
+type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture,cut?:Cut}
 const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
 // One pattern of a glove for all hands.
@@ -47,13 +48,13 @@ export function loadRider(which:number){
  ]).then(([gltf,pigment,relief,shade,sun,face,hands,sheet])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
-  const {fit,bones:model}=(gltf.parser.json as {extras:{fit:Build,bones:string[]}}).extras
+  const {fit,bones:model,tails:cut}=(gltf.parser.json as {extras:{fit:Build,bones:string[],tails?:Cut}}).extras
   // The irons hang on the boot in the model. In the game each has a joint of its own, so
   // that one can be lost. They are the second tone of the hardware, see hardware().
   const bones=[...model,'IronL','IronR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit)
-  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet}
+  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,cut}
  })
 }
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
@@ -112,8 +113,8 @@ const stuff=(look:Omit<Stuff,'uniforms'|'pars'|'colour'>,uniforms:Stuff['uniform
 const pale=(tone:T.Color,by:number)=>tone.clone().lerp(new T.Color(1,1,1),by)
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
-function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color){
- const look={rough:.68,sheen:.26,sheenRough:.38,sheenTone:pale(tone,.30),key:String(plain)}
+function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color,tailed=false){
+ const look={rough:.68,sheen:.26,sheenRough:.38,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tile:{value:weave('wool')},tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
@@ -121,6 +122,9 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
  `,`
   tl=texture2D(tile,at*23.).rgb;rub_=0.;float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;
   ${plain?'if(arm<.03&&q.y<joint.x-.045||trim.a>.5)discard;':''}
+  ${tailed?`// A tailcoat ends at the waist in front and over the hips. Two points of the waistcoat look out below it.
+  float cut_=1.,vest_=0.;
+  if(arm<.02&&trim.a<.75||trim.a>.75&&q.y<.3){float point_=max(0.,1.-abs(az-.040)/.038)*smoothstep(.02,.05,q.x),from_=mix(.082,.074,smoothstep(-.06,.09,q.x));cut_=q.y-from_+.008*point_;if(cut_<-(.014+.020*point_)*smoothstep(.02,.05,q.x))discard;vest_=step(cut_,0.);}`:''}
   float seam=1.,lap=0.;
   if(${plain?'false':'trim.a<.25'}){
    if(arm<.02){
@@ -167,7 +171,7 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.50*line_)*(1.-.22*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.50,.45,.33)*(.55+.45*smoothstep(.0,-.007,cut_)),vest_);':''}
   relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*(1.-smoothstep(.0,.029,arm));
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
@@ -177,6 +181,18 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
   normal=relief(normal,-vViewPosition,relief_);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
  `)
+}
+// The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
+function tailcloth(tone:T.Color){
+ return stuff({rough:.68,sheen:.26,sheenRough:.38,sheenTone:pale(tone,.30)},{tile:{value:weave('wool')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
+  tl=texture2D(tile,at*23.).rgb;float edge=trim.r*.1,far_=body.y,over_=body.x;inside_=gl_FrontFacing?0.:1.;
+  float p_=max(fwidth(edge),1e-5),hem_=smoothstep(.0007+p_,.0,abs(edge-.0080))*min(1.,.0011/p_)*step(.012,far_),seam_=smoothstep(.0016+fwidth(far_),.0,far_)+smoothstep(.0012+fwidth(far_),.0,abs(far_-.004))*.5;
+  // The cloth falls in two or three soft folds that begin at the waist and open towards the hem.
+  float un=nn(vec3(over_*21.,far_*5.,body.z*9.)),f_=folds(over_/.047+.8*un+far_*.9),down_=smoothstep(.02,.16,far_)*(1.-.45*smoothstep(.38,.60,far_))*(.55+.9*flap_.z);
+  float lead_=smoothstep(.0105,.0090,length(vec2(over_-.019,far_-.652)));
+  relief_=(.0046*f_*down_-.0005*hem_+.0010*lead_-.0010*seam_)*(1.-2.*inside_);
+  diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),vec3(.46,.44,.40)*(1.+.10*(tl.b-.5)),inside_)*(1.-.24*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
+ `,'roughnessFactor+=.10*(tl.b-.5)-.24*inside_;','normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.7*inside_)*exp(-length(fwidth(at))*560.));')
 }
 function velvet(tone:T.Color){
  return stuff({rough:.92,sheen:.8,sheenRough:.35,sheenTone:pale(tone,.22).multiplyScalar(.9)},{tone0:{value:tone}},'uniform vec3 tone0;float nap;',`
@@ -341,7 +357,7 @@ function crested(team:string){
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 export function rider(which:number,mode:number,low:boolean,kit:Rider){
- const {fit,bones:names,parts,room,skin,suit,moves,hands,sheet}=assets[which]!,root=new T.Group();root.name='Rider'
+ const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
@@ -363,7 +379,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined)],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
+  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
   ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>velvet(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
@@ -428,7 +444,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
- function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number]},loose=false){
+ function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying},loose=false){
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
@@ -468,6 +484,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
    // The skirts of the coat swing from the small of the back.
    A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
   })
+  if(dressage&&tailed)layTails(tailed,bones,own.length,life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)
  }
  return {root,fit,room,drive,iron,look,feel,spread,grip,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}

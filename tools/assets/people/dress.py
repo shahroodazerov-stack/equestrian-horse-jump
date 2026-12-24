@@ -31,7 +31,7 @@ LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=820, browlen=.0070, thin=.0029
 HATS = dict(
     elena=dict(round=2.16, strip=([-20, 10, 35, 65, 95, 125, 150, 172, 200], [.046, .044, .039, .031, .0265, .024, .022, .019, .017]), ends=(-60, 176), lift=.0019, line=(.00085, -.0008, .0012), framed=1,
                windows=[(24, 58, -.030, .030, .007, .16), (140, 153, .0045, .0135, .0036), (156, 167, .0040, .0115, .0032)], badges=[(70, .0085), (187, .0060)], peak=(.044, 1.40), full=.92, dip=.016),
-    marcus=dict(round=2.24, strip=([-20, 10, 40, 80, 120, 150, 200], [.034, .036, .039, .040, .039, .036, .032]), ends=(-60, 240), lift=.0022, line=None, framed=1,
+    marcus=dict(round=2.24, strip=([-20, 10, 40, 80, 120, 150, 200], [.034, .036, .039, .040, .039, .036, .032]), ends=(-60, 240), lift=.0022, line=(.00065, -.0009, .0009), framed=1,
                 windows=[(22, 44, -.022, .022, .005, .05), (52, 78, .0165, .0265, .0045), (83, 111, .0165, .0270, .0045), (116, 142, .0165, .0265, .0045)], badges=[(48, .0050), (166, .0090)], peak=(.040, 1.32), full=.86, dip=.014),
     marta=dict(round=2.12, strip=([-20, 8, 30, 60, 90, 120, 150, 180, 200], [.066, .060, .049, .036, .029, .027, .031, .042, .047]), ends=(-60, 240), lift=.0017, line=(.0011, -.0004, .0010), framed=2,
                windows=[(20, 40, -.036, .036, .0085, .30), (150, 168, -.016, .016, .0050, -.12)], badges=[(52, .0095)], peak=(.053, 1.46), full=1.0, dip=.021))
@@ -340,7 +340,7 @@ class Outfit(Wardrobe):
         U, V = np.meshgrid(u, v, indexing='ij')
         su = np.linalg.norm(np.diff(P, axis=0), axis=-1).sum(0).mean(); sv = np.linalg.norm(np.diff(P, axis=1), axis=-1).sum(1).mean()
         col = np.stack([np.clip(np.minimum.reduce([U * su, (1 - U) * su, V * sv, (1 - V) * sv]) / .1, 0, 1), np.zeros_like(U), np.ones_like(U), np.full_like(U, .5)], -1).reshape(-1, 4)
-        self.add(mat, q, g, w, np.stack([U * su, V * sv], -1).reshape(-1, 2) if uv is None else np.stack([U, V], -1).reshape(-1, 2), None, col, group=group)
+        self.add(mat, q, g, w, np.stack([U * su, V * sv], -1).reshape(-1, 2) if uv is None else np.stack([U, V], -1).reshape(-1, 2), Q.reshape(-1, 3) if mat == 'wool' else None, col, group=group)
 
     def on(self, y, z, lift, front=1):
         """Pattern points by height and side, on the front or the back of the coat."""
@@ -395,6 +395,35 @@ class Outfit(Wardrobe):
             for i in range(3):
                 p = H - d * (.020 + .015 * i) - np.array([.045, 0, 0]) * 1 + np.array([0, 0, .012 * k])
                 c, n, *_ = self.coat_rest.near(p[None]); self.button(c[0] + n[0] * .0004, .0062)
+
+    def tails(self):
+        """The two tails of a dressage coat: sewn on at the waist, down the back and on over the cantle.
+
+        Seven joints carry each, 8 cm from one to the next. Here the cloth hangs straight from the
+        first. web/people/ride-tails.ts lays the joints over the saddle and the horse. No joint of the
+        rider's own is touched: theirs come behind the two of the irons."""
+        S0, STEP, N, FIRST = .088, .084, 7, len(BONES) + 2; nu, nv = 15, 46; found = []
+        for j, k in enumerate((-1, 1)):
+            u = np.linspace(0, 1, nu); s_ = np.linspace(0, S0, 9)
+            inner, outer = lambda s: -.004 + 0 * s if k < 0 else .001 + 0 * s, lambda s: .116 - .008 * ramp(s, 0, .10) + .012 * ramp(s, .10, .45)
+            y = .099 - s_; Z = np.stack([k * (inner(s) + (outer(s) - inner(s)) * u) for s in s_]); P = self.on(np.repeat(y[:, None], nu, 1), Z, .0052 if k < 0 else .0038, -1)
+            q, w = self.carry(P.reshape(-1, 3)); q, w = q.reshape(9, nu, 3), w.reshape(9, nu, -1); w[:] = w.mean(1, keepdims=True) * .7 + w * .3
+            for _ in range(3):
+                q[1:-1] = .5 * q[1:-1] + .25 * (q[2:] + q[:-2]); q[:, 1:-1] = .5 * q[:, 1:-1] + .25 * (q[:, 2:] + q[:, :-2])
+            A = q[-1].mean(0); d = (q[-1] - q[-3]).mean(0); d[2] = 0; d = unit(d); side = np.array([0, 0, 1.]); off = q[-1] - A; off = off - np.outer(off @ d, d); n = np.cross(d, side)
+            n = n * np.sign(-n[0]); line = np.stack([np.zeros(nu), off @ side], 1); lump = off @ n; W0 = w[-1].mean(0); w[-1] = W0; w[-2] = .5 * (w[-2] + W0)
+            t = np.linspace(0, STEP * N, nv - 9 + 1)[1:]; low = np.stack([A + d * x + np.outer(k * (inner(S0 + x) + (outer(S0 + x) - inner(S0 + x)) * u) - A[2], side) + np.outer(lump * np.exp(-x / .05), n) for x in t])
+            p = np.concatenate([q, low]); s = np.r_[s_, S0 + t]; M = np.zeros((nv, nu, FIRST + 2 * N)); M[:9, :, :len(BONES)] = w; c = t / STEP; i = np.minimum(np.floor(c).astype(int), N - 1); f = c - i
+            for r in range(len(t)):
+                M[9 + r, :, FIRST + j * N + i[r]] += 1 - f[r]; M[9 + r, :, FIRST + j * N + min(i[r] + 1, N - 1)] += f[r]
+            # A square end with the corners taken off.
+            wide = np.abs(np.gradient(p[..., 2], axis=1)).sum(1); U = np.repeat(u[None], nv, 0); V = np.repeat(s[:, None], nu, 1); L_ = s[-1]
+            edge = np.minimum.reduce([U * wide[:, None], (1 - U) * wide[:, None], L_ - V, np.full_like(U, .1)]); g = grid(nv, nu)
+            if (np.cross(p.reshape(-1, 3)[g[:, 1]] - p.reshape(-1, 3)[g[:, 0]], p.reshape(-1, 3)[g[:, 2]] - p.reshape(-1, 3)[g[:, 0]])[:, 0]).sum() > 0:
+                g = g[:, ::-1]
+            rest = np.stack([U * wide[:, None], V, k * U], -1); self.add('tails', p.reshape(-1, 3), g, M.reshape(nu * nv, -1), np.stack([U * wide[:, None] + .3 * j, V], -1).reshape(-1, 2), rest.reshape(-1, 3), np.stack([edge / .1, V / L_, np.ones_like(U), np.zeros_like(U)], -1).reshape(-1, 4))
+            top = np.argsort(-W0)[:4]; found.append(dict(at=A.round(4).tolist(), way=d.round(4).tolist(), pull=[[int(b), round(float(W0[b] / W0[top].sum()), 4)] for b in top if W0[b] > .001]))
+        self.tailed = dict(step=STEP, joints=N, sides=found); print('tails', found)
 
     def settle(self):
         coat = self.parts['wool'][0]; v = coat['p']
@@ -1203,7 +1232,7 @@ class Outfit(Wardrobe):
         p, g = compact(v, f[near[f].all(1)]); p, g = trimesh.remesh.subdivide(p, g)
         p, g = cut(np.asarray(p), np.asarray(g), off); d = np.clip(off(p), 0, 1); c0, n, *_ = S.near(p)
         # The ears stand off the skull and stay clear of the hair.
-        thick = (.0050 if long else .0030) * ramp(d, 0, .014) + .0004
+        thick = (.0050 * ramp(d, 0, .014) if long else .0030 * ramp(d, .002, .034)) + .0004
         a_ = np.arctan2(p[:, 2], p[:, 1] - E[1] + .07); lock = .5 + .28 * np.sin(a_ * 31 + 3 * np.sin(a_ * 9)) + .22 * np.sin(a_ * 67 + 1.3)
         # The strap presses the hair flat.
         from scipy.spatial import cKDTree
@@ -1212,7 +1241,7 @@ class Outfit(Wardrobe):
         tail = np.array([ear[0] - .070, -.061, 0]) if long else np.array([ear[0] - .066, -.075, 0])
         # Combed towards the bun: u across the strands, v along them.
         t = q - tail; L = np.linalg.norm(t, axis=1); a = np.arctan2(t[:, 2], t[:, 1] + .02)
-        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * .8], 1), q, np.stack([lock, ramp(d, .0015, .0075), np.ones(len(p)), np.zeros(len(p))], 1))
+        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * .8], 1), q, np.stack([lock, ramp(d, .0015, .0075) if long else ramp(d, -.002, .019) ** .8, np.ones(len(p)), np.zeros(len(p))], 1))
         self.locks(Surface(p, g), S, bands, off, E, ear, tail, W, long); self.wisps(Surface(p, g), S, bands, off, H, E, ear, tail, long)
         if not long:
             return
@@ -1353,7 +1382,7 @@ class Outfit(Wardrobe):
         allp, allf, o = [self.now.v], [self.now.f], len(self.now.v)
         for m, a in self.parts.items():
             for b in a:
-                if m not in ('strand', 'eye', 'locks'):
+                if m not in ('strand', 'eye', 'locks', 'tails'):
                     allp.append(b['p']); allf.append(b['f'] + o); o += len(b['p'])
         # The bare figure only blocks light where nothing covers it.
         ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(np.vstack(allp[1:]), np.vstack([f - len(self.now.v) for f in allf[1:]]), process=False)); rng = np.random.default_rng(3)
@@ -1440,7 +1469,7 @@ class Outfit(Wardrobe):
             F = F.astype('<u2') if N < 65536 else F.astype('<u4'); g = push(F.ravel(), 34963, 'SCALAR', 5123 if N < 65536 else 5125)
             prims.append(dict(attributes=attr, indices=g, extras=dict(part=m, base=base))); print(f'{m:8s} {N:6d} vertices {len(F):6d} triangles')
         F_ = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in self.F.fit.items()}
-        j = dict(extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], asset=dict(version='2.0', generator='people/dress.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0)], meshes=[dict(primitives=prims)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))], extras=dict(fit=F_, bones=BONES))
+        j = dict(extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], asset=dict(version='2.0', generator='people/dress.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0)], meshes=[dict(primitives=prims)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))], extras=dict(fit=F_, bones=BONES, **(dict(tails=self.tailed) if hasattr(self, 'tailed') else {})))
         b = json.dumps(j, separators=(',', ':')).encode(); b += b' ' * (-len(b) % 4)
         while len(blob) % 4:
             blob.append(0)
@@ -1459,7 +1488,7 @@ def main():
     data, which, work, out = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
     o = Outfit(data, which, work)
     o.frames()
-    for step in ('coat', 'face', 'tailoring', 'settle', 'shirt', 'trousers', 'boots', 'gloves', 'cuffs', 'eyes', 'helmet', 'hair', 'press', 'brim', 'shade'):
+    for step in ('coat', 'face', 'tailoring', 'settle', 'tails', 'shirt', 'trousers', 'boots', 'gloves', 'cuffs', 'eyes', 'helmet', 'hair', 'press', 'brim', 'shade'):
         getattr(o, step)()
     o.tuck(); o.vest()                                                # worn only across country, so it must not shade the coat
     os.makedirs(out, exist_ok=True)
@@ -1470,7 +1499,7 @@ def main():
     finish(o, data, out); col = {m: a for m, a in o.parts.items()}
     if len(sys.argv) > 5:
         o.parts = col
-        TONE = dict(skin=(.62, .42, .33), wool=(.05, .08, .19), collar=(.45, .05, .06), linen=(.85, .85, .83), twill=(.78, .77, .73), boot=(.03, .03, .03), sole=(.05, .05, .05), glove=(.03, .03, .035), eye=(.7, .7, .7), strand=(.1, .07, .05), locks=(.1, .07, .05), shell=(.04, .05, .09), trim=(.02, .02, .02), lining=(.02, .02, .02), mesh=(.2, .2, .2), strap=(.05, .04, .035), hair=(.12, .06, .035), steel=(.6, .6, .6), iron=(.5, .5, .52), plastic=(.03, .03, .03), button=(.55, .42, .2), gilt=(.6, .45, .2), badge=(.1, .3, .7), vest=(.35, .12, .1))
+        TONE = dict(tails=(.05, .08, .19), skin=(.62, .42, .33), wool=(.05, .08, .19), collar=(.45, .05, .06), linen=(.85, .85, .83), twill=(.78, .77, .73), boot=(.03, .03, .03), sole=(.05, .05, .05), glove=(.03, .03, .035), eye=(.7, .7, .7), strand=(.1, .07, .05), locks=(.1, .07, .05), shell=(.04, .05, .09), trim=(.02, .02, .02), lining=(.02, .02, .02), mesh=(.2, .2, .2), strap=(.05, .04, .035), hair=(.12, .06, .035), steel=(.6, .6, .6), iron=(.5, .5, .52), plastic=(.03, .03, .03), button=(.55, .42, .2), gilt=(.6, .45, .2), badge=(.1, .3, .7), vest=(.35, .12, .1))
         P, F, C, n = [], [], [], 0
         for m, a in o.parts.items():
             for b in a:
