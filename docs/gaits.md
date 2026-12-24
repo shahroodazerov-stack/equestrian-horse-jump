@@ -14,13 +14,13 @@ Letters in brackets are the [sources](#sources). A real range is the mean minus 
 
 | | Before | Now | Real | Verdict |
 | --- | --- | --- | --- | --- |
-| Trunk tilts | 5.0° | 8.0° | 7 to 9° [A] | right |
-| Trunk is highest in front at | 0.43 of the stride | 0.11 | over the first hind foot [M], 0.1 to 0.2 | right. It rocked against the legs |
+| Trunk tilts | 5.0° | 9.1° | 7 to 9° [A] | right, at the lively end |
+| Trunk is highest in front at | 0.43 of the stride | 0.10 | over the first hind foot [M], 0.1 to 0.2 | right. It rocked against the legs |
 | Pelvis tilts | 2.2° | 14.7° | 15 to 16° [G] | right |
 | Neck against trunk | about 22° | 8.0° | 8 to 16° [A] | right, at the quiet end. The neck pumped |
 | Neck tilts | 23.1° | 11.7° | 5 to 11° [A] | 0.7° too much |
 | Head tilts | 6.4° | 7.5° | 6 to 14° [A] | right |
-| Poll up and down | 9.9 cm | 23.9 cm | 18 to 28 cm [A] | right |
+| Poll up and down | 9.9 cm | 26.4 cm | 18 to 28 cm [A] | right |
 | Withers up and down | 13.7 cm | 14.6 cm | 13 to 23 cm [A] | right |
 | Croup up and down | 18.1 cm | 20.9 cm | 16 to 24 cm [A] | right |
 | Knee folds by | 62° | 80° | 80 to 96° [F] | right |
@@ -48,11 +48,11 @@ Letters in brackets are the [sources](#sources). A real range is the mean minus 
 | | Before | Now | Real | Verdict |
 | --- | --- | --- | --- | --- |
 | **Head** | **down once in a stride** | twice, alike | twice, alike | right. Once is what a vet looks for to find a lame forelimb |
-| Poll up and down | 15.4 cm | 8.7 cm | 7 to 11 cm [A C] | right |
+| Poll up and down | 15.4 cm | 7.4 cm | 7 to 11 cm [A C] | right |
 | Head is lowest at | – | 42 % of the time a forefoot stands | 46 to 47 % [C] | right |
-| Withers, croup up and down | 10.0 cm | 10.0 cm | 8 to 10 cm [A C] | right |
+| Withers, croup up and down | 10.0 cm | 9.4, 10.8 cm | 8 to 10 cm [A C] | croup a little much |
 | Neck, head tilt | 5.6°, 7.4° | 4.0°, 4.5° | 2 to 6°, 3 to 7° [A] | right |
-| Trunk tilts | 0° | 0° | 1 to 3° [A] | open. No source for the moment |
+| Trunk tilts | 0° | 1.7° | 1 to 3° [A] | right. It rises in front in the first half of each contact, as the saddle does [S] |
 | Fetlock moves, fore and hind | 79°, 77° | 84°, 85° | 76 to 89°, 84 to 94° [D] | right |
 | Forefoot stands, hind foot | 40 % | 49 %, 40 %, was 40 | 46 to 52 % [C], 37 to 43 % | right |
 
@@ -71,27 +71,31 @@ Letters in brackets are the [sources](#sources). A real range is the mean minus 
 
 ### From behind
 
-What the player looks at for most of a ride. "Before" is the build of 23 December, noon, worked out from its formula for the pelvis: the quarters followed the feet and the back was one piece in front of the loin. The waves stand in `web/horse/gait-rear.ts`.
+What the player looks at for most of a ride. "Before" is the build of 23 December, noon, "stiff" the one before the back learned to swing on the 24th. The waves stand in `web/horse/gait-rear.ts`. All numbers without `odd.ts`, which adds a few per cent of chance to them.
 
-| | Before | Now | Real | Verdict |
-| --- | --- | --- | --- | --- |
-| **Walk** pelvis rolls | 4.0° | 8.4° | 8.5 to 10.5° [G] | right |
-| pelvis turns | 4.7° | 7.0° | 7.7 to 9.7° [G] | a little short |
-| pelvis tips on the trunk | 2.0° | 7.2° | 6 to 8° [G] | right |
-| back bends sideways, across the saddle | – | 5.5° | 10.5 to 13.5° [G] | half. From the shoulders to the pelvis it is 12.0° |
-| loin moves against the croup | – | 54 mm | 30 to 33 mm [O] | too much, for the same reason |
-| **Trot** pelvis rolls | 6.0° | 9.0° | 5.9 to 12.9° [N] | right |
-| pelvis turns | 5.9° | 3.9° | 3.1 to 6.6° [N] | right |
-| pelvis tips on the trunk | 1.1° | 5.7° | 5.0 to 10.5° [N] | right |
-| back bends sideways, across the saddle | – | 3.7° | 6.0 to 8.6° [G N] | short. From the shoulders to the pelvis it is 7.9° |
-| loin moves against the croup | – | 28 mm | 20 to 24 mm [O] | a little too much |
-| **Canter** pelvis rolls | 5.7° | 7.4° | 7.0 to 9.5° [G] | right |
-| pelvis turns | 5.5° | 6.9° | 5.2 to 7.2° [G] | right |
-| back bends sideways, across the saddle | – | 3.2° | 8.0 to 10.6° [G] | short. From the shoulders to the pelvis it is 11.3° |
-| body swings about its middle | – | 4.7° | 5.5 to 8.0° [G] | less on purpose: [G] cantered on a 9 m circle |
-| Hocks and hind feet apart, trot and canter | 33 cm | 28 and 25 cm, was 33 | no figure found | right by eye |
+| | Before | Stiff | Now | Real | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| **Walk** pelvis rolls | 4.0° | 8.4° | 9.0° | 8.5 to 10.5° [G], 13° at the points of the hips [R] | right |
+| pelvis turns | 4.7° | 7.0° | 6.8° | 7.7 to 9.7° [G] | a little short |
+| pelvis tips on the trunk | 2.0° | 7.6° | 8.2° | 6 to 8° [G] | right |
+| **back bends sideways, across the saddle** | – | 5.4° | 11.3° | 10.5 to 13.5° [G] | right |
+| place under the saddle rolls | 1.0° | 1.0° | 7.5° | 4° at the withers to 13° at the hips [R] | right by where it lies between the two |
+| loin moves against the croup | – | 56 mm | 45 mm | 30 to 33 mm [O] | too much |
+| **Trot** pelvis rolls | 6.0° | 9.0° | 11.0° | 5.9 to 12.9° [N] | right |
+| pelvis turns | 5.9° | 3.9° | 4.1° | 3.1 to 6.6° [N] | right |
+| pelvis tips on the trunk | 1.1° | 5.7° | 5.6° | 5.0 to 10.5° [N] | right |
+| **back bends sideways** | – | 3.7° | 7.6° | 6.0 to 8.6° [G N] | right |
+| place under the saddle rolls | 0.4° | 0.4° | 4.3° | 3.1 to 5.8° [T] | right |
+| loin moves against the croup | – | 28 mm | 25 mm | 20 to 24 mm [O] | right |
+| **Canter** pelvis rolls | 5.7° | 7.7° | 9.6° | 7.0 to 9.5° [G] | right |
+| pelvis turns | 5.5° | 8.1° | 7.8° | 5.2 to 7.2° [G] | a little much |
+| **back bends sideways** | – | 2.5° | 8.8° | 8.0 to 10.6° [G] | right |
+| place under the saddle rolls | 1.2° | 1.2° | 7.0° | at most 7.8° [U] | right |
+| body swings about its middle | – | 4.3° | 6.0° | 5.5 to 8.0° [G] | right |
+| Hocks and hind feet apart, trot and canter | 33 cm | 28 and 25 cm | same | no figure found | right by eye |
 
-- **The saddle is why the bend is short in the middle.** What lies under it stays one stiff piece, so that saddle, girth and rider do not swim. The bend sits in front of it and behind it instead.
+- **Where it bends.** The skin goes over from the ribs to the withers and to the loin along the whole saddle (`share` in `web/horse/rig-bend.ts`): only what lies under the rider's seat stays with one bone. Pommel and cantle give with it by a few millimetres. A real tree does not, but it slides on the skin, and that cannot be told from this at two metres.
+- **The place under the saddle** turns about the line of the vertebrae (`ribWave`): the belly swings below it, the withers do half of it. The numbers of this movement stand in `actor.way.back` after every pose, for the rider: rise, push and across in metres, roll, side, turn and tilt in radians.
 - **Which side sinks.** The hip of the leg in the air sinks at walk and trot. [P] says so in words and in a formula for the trot. [G] prints the curve of the roll the other way up, we took it for a matter of sign. The canter has no second source, so its roll follows the feet.
 - **In a turn** the back bends inwards from the poll to the dock. [G] measured 5 to 6° of bend and the tail end of the pelvis 3 to 5° to the inside on a 9 m circle. A horse that has lost its balance (`St.Balance` below .8) lets the quarters drift out.
 - **Muscle.** `pushing()` tightens the quarter whose foot is down and behind the hip and lets the other one hang. The size of it is by eye.
@@ -176,6 +180,33 @@ Rides from before revision 22 know only refusal, run-out and rail. `tests/horse/
 
 At the landing the dock is thrown up over the quarters between the first forefoot and the first hind foot, as on Muybridge's plate 638. The hair runs after it and falls over last.
 
+## How he is ridden
+
+`web/horse/aids.ts`, from version 25 of the riding on, out of the places 156 to 165 of the state. By eye, from books on riding. It lies on top of the way of going and of what he feels. At .8 it reads from behind the rider at 640 x 360, at .3 it is a hint. A good rider on the core of 24 December keeps Frame between .4 and .75, one who does nothing lets it fall to .2, and Forehand hardly ever goes above .4, so it counts from there on almost in full.
+
+| | What the body does | What shows from behind |
+| --- | --- | --- |
+| Frame to 1 | croup down, withers and neck up, neck arched, nose in, hind feet carried on farther, rounder steps | croup lower, tail carried, head higher |
+| Frame to 0 | long, flat and low, hind legs left behind | croup high, thin tail, the head gone behind the rider |
+| Forehand | withers and neck down, and farther down over each forefoot | the croup and the tail are thrown up once in every stride |
+| Hang | shoulder and ribs fall to that side, neck bent away from it, quarters out | the whole horse leans |
+| Against | head up, throat out, back hollow, jaw open and crossed | head above the rider, a tail that wrings |
+| Rein left or right above .5 | jaw, then poll, then neck give to it | the head comes out beside the rider |
+| Rein above .5 in the air | caught in the mouth: head up, back down, loin open, until the first forefoot lands | tail and croup drop behind the fence |
+| Flow | more spring, higher knees, ears forward, tail up and swinging | tail and spring |
+
+**At once.** `answer()` reads the controls that every ride keeps, on all ridings from 22 on. Two to four ticks after a leg the skin of the flank twitches, an ear goes back and the hind leg comes a little quicker; after a hand the jaw gives, then the poll, and that ear turns. With `St.Beat` from version 25 a leg on the beat gets a soft snort and ears forward, one off the beat a swish of the tail. From behind the rider hides ears and jaw. There a good leg shows after eight ticks as a croup that sits down and a tail that comes up, a bad one after twelve as a tail that lashes. Where the game rides the leg for him nobody has kicked the horse, and he only listens.
+
+**Rhythm.** The core counts `Flow` at the end of the first stride after a fence and all at once. `rhythm()` gives it back over the next one.
+
+**Weight.** `web/horse/weight.ts`: the last two strides before a fence, the landing, the outside hind leg in a tight turn. How deep he goes comes from the height of the fence, his speed, `Tank` and, from 25 on, `Frame`.
+
+**Nothing regular.** `web/horse/odd.ts`: slow curves of chance from the clock and the number of the horse change height, nod, swing and timing of each stride by about a tenth. For life each horse has a stiff side, one ear that wanders and one lazy hind foot. Now and then he trips over nothing or shakes a fly off his neck.
+
+**The core of version 25 and the pose.** He may fall out of the canter unasked (at 4.17 m/s, at the end of a stride) and strike off as fast as 4.7 m/s: `gaitsOf` and `begun` in `gait-trunk.ts` take the waves out before and bring them in after, by the speed and by the slow beat of the first stride. In the country the two helps that the old core needed at the take-off and for a long foreleg are left out from version 22 on. `tests/horse/smooth.test.ts` asks for all of it on 23.
+
+`npx tsx tools/shoot/clay.ts OUT.png canter follow '{"rider":"paces","at":830,"stride":4,"aids":["","frame:.9","hang:-.8,against:.5"]}'` draws them beside each other on any ride.
+
 ## When it is over
 
 `web/horse/afterwards.ts`. The ride goes on for some seconds after the last line and after a fall. The core slows him down, the horse says the rest. After a clear round trust, heat, what is left in the tank and the horse itself decide: of a hundred rounds about 28 end with a buck of joy, 42 with a tossed and shaken head, 31 with pricked ears and the tail up. A tired one lets the neck go down as soon as he need not canter, and blows. After rails on the ground nothing of this. A horse without a rider throws up its head, trots off high with the tail over the back, looks round for him on both sides and stands with its head up, blowing. All of it by eye. In a buck of joy the hind feet stay where the core has them, so it is a hump and a kick with the croup and no leap.
@@ -206,16 +237,15 @@ Slope, drop, water and ditch are read from the course and its terrain, so nothin
 ## What is still wrong in the pose
 
 1. Take-off. The quarters sit and the back rounds, but one hind foot leaves the ground a tenth of a second after the other began to push. A real horse has both down. The pose cannot repair it.
-2. The back under the saddle is stiff, see above. The coming weights of the body (a chest and a longer loin in the file) will let it bend over a longer way.
+2. The spine has three pieces and no single vertebrae: the back bends in two soft places and not in one curve.
 3. Over the rail the elbow shuts to about 58°. It was 30° before the blade turned on the ribs and the trunk was carried 5 cm higher over the folded forelegs. Photographs show 60 to 80°, and the elbow lower on the chest.
-4. The trunk does not tilt at the trot.
-5. At a canter below 5 m/s and in the first 0.4 s after a landing the wave of the stride is still growing. On rides up to version 22 that hides a jump in the phase.
+4. At a canter below 5 m/s and in the first 0.4 s after a landing the wave of the stride is still growing. On rides up to version 22 that hides a jump in the phase.
 
 ## What the simulation should change
 
 Version 23 has the longer contact at canter, trot and gallop, the long walk, the higher canter at 7 m/s, the whole strides from trot to canter, the narrower hind feet and the hind feet under him in a halt. What is left, file `sim/ride.cpp`:
 
-1. **The second forefoot of a landing** goes 25 cm forward in two ticks of the touch. `receiving` in `web/horse/gait-limb.ts` hides half of it. It should set out in the flight.
+1. **The second forefoot of a landing** goes 25 cm forward in two ticks of the touch. `receiving` in `web/horse/gait-limb.ts` hides half of it. It should set out in the flight. On 25 the core no longer reaches out and puts it down 11 cm nearer; there the picture stretches it out early and draws it back before it lands.
 2. **Take-off from both hind feet.** Real horses put both down almost together and push for 0.2 to 0.3 s [J].
 3. **The swing of a forefoot** goes up to 1.49 m ahead and comes back to 1.34 m. No leg is so long. 1.36 would do, and `overshoot` could go.
 4. **The strides to a fence** are counted anew by up to a whole stride in one tick (`St.Left`). The pose goes by metres because of that.
@@ -248,6 +278,10 @@ If you change the lift of the forefoot at the canter (`amp` .25), tell us. `swin
 | J | St. George and others 2021, *Muscle Function and Kinematics during Submaximal Equine Jumping*. *Animals* 11, 414. PMC7915507 | Full text. 1.0 m upright |
 | K | Back and others 1997, leading and trailing limbs at 7 m/s. *Equine Vet J* | **Abstract only.** Leading legs reach farther and fold more, trailing fetlocks sink more. Our forelegs fold and sink the same way round |
 | N | Hardeman and others 2020, *Range of motion and between-measurement variation of spinal kinematics in sound horses at trot on the straight line and on the lunge*. *PLoS One*. PMC7041811 | Full text. In hand on a straight line, 5, 50 and 95 % of the horses |
+| R | Faber and others 2000, *Basic three-dimensional kinematics of the vertebral column of horses walking on a treadmill*. *Am J Vet Res* 61, 399 | **Abstract only.** Markers in the bone. Rotation about the long axis grows from 4° at the sixth thoracic vertebra to 13° at the hips |
+| S | Byström and others 2009, *Basic kinematics of the saddle and rider in high-level dressage horses trotting on a treadmill*. *Equine Vet J* 41, 280 | **Abstract only.** The saddle tips up in front in the first half of a contact and down after it, and changes the side to which it rolls and turns as each diagonal lands |
+| T | Faber and others 2001, the same at the trot. *Am J Vet Res* | **Abstract only.** 4.0 m/s. Rotation 4.6 to 5.8°, under the saddle 3.1 to 3.3° |
+| U | Faber and others 2001, the same at the canter. *Equine Vet J* 33, 145, the study of [H] | **Abstract only.** Rotation at most 7.8 ± 1.2° |
 | O | Horan and others 2026, *Differential rotational and translational movements along the thoraco-lumbo-sacral spine of load and non-load pulling military and police horses…*. *BMC Vet Res*. PMC13613595 | Full text. Travel to the side between points of the spine, in millimetres |
 | P | Byström, Hardeman and others 2023, *Normal variation in pelvic roll motion pattern during straight-line trot in hand in warmblood horses*. *Sci Rep*. PMC10564842 | Full text. The formula of the roll, and which side sinks |
 | Q | Eadweard Muybridge, *Animal Locomotion*, 1887, plates 637 and 638, a horse with rider jumping a hurdle. Wellcome Collection, works nujj4n9j and qm3jakbg, Public Domain Mark | Twelve pictures from the side beside ours, by eye |

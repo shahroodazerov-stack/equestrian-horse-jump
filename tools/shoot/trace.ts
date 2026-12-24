@@ -17,16 +17,17 @@ import {ridden,moment} from './scripted'
 import type {Run} from '../../web/run'
 
 const {pair}=await import('../../web/pair'),deg=180/Math.PI
-export async function tracer(run:Run){
+// lay writes into a copy of the state before the pose is made, version says as which riding it counts.
+export async function tracer(run:Run,{lay,version=run.rec.version}:{lay?:(s:Float32Array)=>void,version?:number}={}){
  const actor=pair(await mare(true),0,run.course.mode,true,run.course),bones=actor.horse.skeleton.bones,bone=(n:string)=>bones.find(b=>b.name===n)!
  const legs=['LH','LF','RH','RF'],joints=bones.filter(b=>!/Ear|Lid|Nostril|Jaw|Ribs/.test(b.name)),v=new Vector3(),w=new Vector3(),m=new Matrix4()
  const pitch=(a:Matrix4)=>Math.atan2(a.elements[1],a.elements[0])*deg
  let last:Quaternion[]|undefined,at=-9
  const foot=joints.map(b=>b.name.endsWith('Foot'))
  return (tick:number)=>{
-  run.seek(tick);const s=run.s,shoes=run.shoesAt()
-  follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps,start:run.rec.start},s)
-  actor.pose(s,tick/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,shoes)
+  run.seek(tick);const s=lay?new Float32Array(192):run.s,shoes=run.shoesAt();if(lay){s.set(run.s);lay(s)}
+  follow(actor.way,{events:run.rec.events,c:run.course,version,steps:run.rec.steps,start:run.rec.start},s)
+  actor.pose(s,tick/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),version,shoes)
   actor.root.updateMatrixWorld(true)
   const high=(n:'withers'|'croup'|'poll')=>pointAt(actor.horse.skeleton,n,v).y*100-s[33]*100,spine=bone('Spine').matrix
   let slide=0,socket=0,turn=0,hoof=0,where=''

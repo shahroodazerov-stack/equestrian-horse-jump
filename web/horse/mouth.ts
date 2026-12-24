@@ -6,6 +6,8 @@
 // With the mouth shut nothing of it is seen but the dark line between the lips.
 import * as T from 'three'
 import {clip} from '../mesh'
+import {filmOf} from '../hide'
+import {withFace} from './face-skin'
 
 const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)}
 // Which share of a point goes with its own bone alone: none at the corner, all of it two
@@ -57,14 +59,14 @@ function part(g:T.BufferGeometry,jaw:number,skull:number):Cut|undefined{
 }
 let inside:T.BufferGeometry|undefined
 function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
- const pos:number[]=[],col:number[]=[],idx:number[]=[],si:number[]=[],sw:number[]=[]
+ const pos:number[]=[],col:number[]=[],idx:number[]=[],si:number[]=[],sw:number[]=[],slack:number[]=[]
  // The plane of the mouth: t runs ahead and down between the lips, n up and ahead from it.
  const first=line[0],end=line[line.length-1],t=new T.Vector3(end[0]-first[0],end[1]-first[1],0).normalize(),n=new T.Vector3(-t.y,t.x,0)
  const on=(x:number)=>{let i=1;while(i<line.length-1&&line[i][0]<x)i++;const [a,b]=[line[i-1],line[i]],k=(x-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*clip(k)] as const}
- const put=(x:number,y:number,z:number,c:readonly number[],shade:number,jaw:number)=>{
-  pos.push(x,y,z);col.push(c[0]*shade,c[1]*shade,c[2]*shade);si.push(bones.jaw,bones.skull,0,0);sw.push(jaw,1-jaw,0,0);return pos.length/3-1
+ const put=(x:number,y:number,z:number,c:readonly number[],shade:number,jaw:number,hangs=0)=>{
+  pos.push(x,y,z);slack.push(hangs);col.push(c[0]*shade,c[1]*shade,c[2]*shade);si.push(bones.jaw,bones.skull,0,0);sw.push(jaw,1-jaw,0,0);return pos.length/3-1
  }
- const gum=[.165,.066,.050],palate=[.190,.100,.080],tongue=[.225,.088,.072],lip=[.030,.022,.021]
+ const gum=[.165,.066,.050],palate=[.190,.100,.080],tongue=[.225,.088,.072],lip=[.062,.034,.030]
  const own=(x:number,low:boolean)=>{const h=.5+.5*Math.max(ramp(x,CORNER,FREE),ramp(x,1.302,1.275));return low?h:1-h}
  const back=1.225,front=end[0]-.0035
  // Palate and floor, a sheet each, from lip to lip and shut at the back.
@@ -75,14 +77,19 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
    const half=x<CORNER?Math.min(z,.052+.017*ramp(x,1.285,CORNER)):z,h=(low?-(.0095+.0105*ramp(x,1.345,1.300)):.024)*edge*shut*ramp(front-x,-.004,.022)
    // Dark at the back: little light finds its way in between the cheeks.
    const shade=(.10+.90*ramp(x,1.27,1.375))*(.35+.65*(1-edge*.8)),rim=Math.max(ramp(Math.abs(s),.80,.93),ramp(x,front-.013,front-.005)),flesh=low||Math.abs(s)>.72?gum:palate,c=flesh.map((v,q)=>v+(lip[q]-v)*rim)
-   put(x+n.x*h,y+n.y*h,half*s*.955,c,shade*(low?.8:1)*(low?1:1-.16*Math.max(0,Math.sin(x*900))*edge),own(x,low))
+   put(x+n.x*h,y+n.y*h,half*s*.955,c,shade*(low?.8:1)*(low?1:1-.16*Math.max(0,Math.sin(x*900))*edge),own(x,low),low?rim:0)
   }
   for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const a=at+i*(nz+1)+k,b=a+nz+1;if(low)idx.push(a,b,a+1,b,b+1,a+1);else idx.push(a,a+1,b,b,a+1,b+1)}
+  // The inner side of the lip goes on behind the skin, all the way round: with the lip
+  // hanging or the jaw open there was a slit between the two, and the ground shone through.
+  const round=[...Array.from({length:nx+1},(_,i)=>[i,0]),...Array.from({length:nz-1},(_,k)=>[nx,k+1]),...Array.from({length:nx+1},(_,i)=>[nx-i,nz])],skirt=pos.length/3,way=low?-1:1
+  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?.0035:0,down=i===nx?.0010:.011*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*.97,lip,.45,own(x,low),low?1:0)}
+  for(let j=1;j<round.length;j++){const a=at+round[j-1][0]*(nz+1)+round[j-1][1],b=at+round[j][0]*(nz+1)+round[j][1],c=skirt+j-1;idx.push(a,b,c,b,c+1,c)}
  }
  // Six front teeth above and six below, in a bow, side by side like the staves of a barrel:
  // flat in front with a shallow furrow down the face, narrower and stained at the gum, worn
  // straight across where the rows meet, no two of one length. The outer ones are the smaller.
- const wide_=[.0040,.0047,.0051,.0051,.0047,.0040],stain=[.150,.082,.036],table=[.215,.150,.080],ivory=[.50,.425,.300]
+ const wide_=[.0040,.0047,.0051,.0051,.0047,.0040],stain=[.150,.082,.036],table=[.37,.29,.175],ivory=[.50,.425,.300]
  for(const low of [false,true])for(let i=0;i<6;i++){
   const R=.0258,odd=(k:number)=>Math.sin(i*k*7.3+(low?2.6:.4))
   let run=-wide_.reduce((s,v)=>s+v,0);for(let k=0;k<i;k++)run+=2*wide_[k];run+=wide_[i]
@@ -100,7 +107,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
     // The gum comes down between two teeth in a point.
     const line_=.23+.13*cu*cu,root=1-ramp(f,line_-.07,line_+.02)
     const old=clip(.92*(1-ramp(f,line_,line_+.34))+.42*Math.exp(-((cu/.16)**2))*(1-f*.8)+.62*ramp(Math.abs(cu),.80,.99)+.10*odd(2.3)),tooth=ivory.map((e,c)=>e+(stain[c]-e)*old*.74)
-    const shade=(low?.86:.95)*(su<-.3?.42:1)*(1-.55*ramp(Math.abs(cu),.90,1.)*(1-root))*(.95+.05*odd(4.1)),c=worn?table.map(v=>v*(r===rings+2?.34:1)):tooth
+    const shade=(low?.86:.95)*(su<-.3?.72:1)*(1-.55*ramp(Math.abs(cu),.90,1.)*(1-root))*(.95+.05*odd(4.1)),c=worn?table.map(v=>v*(r===rings+2?.50:1)):tooth
     put(cx+across.x*u_+along.x*v+n.x*h,y+across.y*u_+along.y*v+n.y*h,cz+across.z*u_+along.z*v,c.map((e,q)=>e+(gum[q]-e)*(worn?0:root)),shade,low?1:0)
    }
   }
@@ -121,16 +128,20 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   for(let i=0;i<nx;i++)for(let k=0;k<sides;k++){const a=at+i*sides+k,b=at+i*sides+(k+1)%sides;idx.push(a,b,a+sides,b,b+sides,a+sides)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3))
- g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setIndex(idx);g.computeVertexNormals()
+ g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setAttribute('hangs',new T.Float32BufferAttribute(slack,1));g.setIndex(idx);g.computeVertexNormals()
  return g
 }
 // Parts the lips of this horse and returns what lies behind them.
-export function mouth(horse:T.SkinnedMesh){
+export function mouth(horse:T.SkinnedMesh,built=false){
  const g=horse.geometry,name=(n:string)=>horse.skeleton.bones.findIndex(b=>b.name===n),jaw=name('Jaw'),skull=name('Poll')
  if(jaw<0||skull<0||!g.index||!g.attributes.skinWeight)return
  const cut=part(g,jaw,skull);if(!cut)return
  inside??=build(cut.line,{jaw,skull})
- const m=new T.SkinnedMesh(inside,new T.MeshStandardMaterial({vertexColors:true,roughness:.30,side:T.DoubleSide,envMapIntensity:.22}))
+ const m=new T.SkinnedMesh(inside,new T.MeshStandardMaterial({vertexColors:true,roughness:.42,side:T.DoubleSide,envMapIntensity:.22}))
+ // Wet, but between two lips there is no sky to be mirrored.
+ ;(m.material as T.Material).onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=.03;material.specularColor*=.16;')};(m.material as T.Material).customProgramCacheKey=()=>'mouth-3'
+ // The lower lip hangs in a horse that rests (face-skin.ts), and its inner side goes with it.
+ const film=filmOf(horse.material as T.Material);if(film)withFace(m.material as T.Material,film,jaw,built,'hangs')
  m.name='Mouth';m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false;m.receiveShadow=true
  return m
 }
