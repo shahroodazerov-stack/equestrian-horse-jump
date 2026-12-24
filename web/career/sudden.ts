@@ -136,7 +136,7 @@ export function back(c:K.Career):void{
  const y=c.state!,now=stamp(c.season,y.week),p=y.past;if(y.told&&y.told.at(-1)!.at<now)delete y.told
  const tell=(t:Omit<Told,'at'>)=>(y.told??=[]).push({at:now,...t})
  const bare=p?.bare,h=bare===undefined?undefined:y.horses.find(h=>h.id===bare);if(p&&bare!==undefined)delete p.bare
- if(h&&!h.hurt&&dice(y.seed,'hoof',now,h.id)()<.25){h.hurt={k:'knock',until:now+2};tell({k:'lame',own:h.name})}
+ if(h&&!h.hurt&&dice(y.seed,'hoof',now,h.id)()<.25){h.hurt={k:'knock',until:now+1};tell({k:'lame',own:h.name})}
  for(const q of (y.later??[]).filter(q=>q.at<=now)){
   // The offer waits for the day on which the market is new.
   if(q.k==='offer'){
