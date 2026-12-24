@@ -53,7 +53,6 @@ assert.ok(fell>3&&rubbed>3&&clean>3)
  const file=new WebAssembly.Module(readFileSync('public/ride26.wasm'));let down=0,up=0
  for(const k of [4,5,9,10,13,15]){
   const c=raised(coursesAt(k)[k%3],130),sim=new Core(file,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'good':'beginner'],k+1),rails=new Rails(c,true),seen=new Set<number>(),built=new Set<number>()
-  who.version=26
   while(!s[29]&&s[0]<120*c.limit*2.4){
    const was=s.slice(64,64+c.g.length);sim.step(who.ride(s),()=>{});rails.step(s)
    c.g.forEach((g,i)=>{if(g.k!==1)return;if(was[i]&&!s[64+i])built.add(i);if(s[19]>=0&&Math.hypot(s[1]-g.p[0],s[2]-g.p[1])<1.5)seen.add(i)})

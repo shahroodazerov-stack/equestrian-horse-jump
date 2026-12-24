@@ -1,5 +1,5 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
-// scripts. sim/ride25.cpp is the ride itself, sim/tuning.h its numbers.
+// scripts. sim/ride26.cpp is the ride itself, sim/tuning.h its numbers.
 // Version 22 is finished and lies in sim/old.
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
@@ -29,7 +29,7 @@ export type Things=[number,number,number][]
 // sharp, the leathers from -1 long to 1 short, spurs and studs from 0 to 2.
 export type Tack={bit:number,leathers:number,spurs:number,studs:number}
 export const plainTack:Tack={bit:0,leathers:0,spurs:0,studs:1}
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack}
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things,tack?:Tack,built?:number[][]}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -116,7 +116,7 @@ export class Core{
    if(steps.length>this.a.sim_rises_room())throw Error('Too many steps in the ground')
    new Float32Array(this.mem,this.a.sim_rises(),steps.length*9).set(steps.flatMap(q=>[...q.p,...q.d,q.w,q.h,q.l,q.flat,q.back]));settings[6]=steps.length
   }
-  if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(gatesOf(c)),this.a.sim_posts())
+  if(this.version>=ownBody)new Uint8Array(this.mem).set(new Uint8Array(gatesOf(c,o.built)),this.a.sim_posts())
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
  step(c:Controls,cb:(e:RideEvent)=>void){

@@ -80,8 +80,8 @@ export class Rider{
  // The strides that he was told to ride between two fences, for the trainer's exercise.
  told?:(i:number)=>number|undefined
  private body?:Hands;private fingers?:Keys;private own:Dice
- // From version 26 on he sits on a horse that his aids push on.
- version=25;private bends=0;private man?:Horseman;private pace=6;private trend=0;private soon=6;private idea={turn:0,speed:6,gather:.4,still:false}
+ // From version 26 on he sits on a horse that his aids push on. He feels it when he gets on.
+ private pushed=false;private bends=0;private man?:Horseman;private pace=6;private trend=0;private soon=6;private idea={turn:0,speed:6,gather:.4,still:false}
  constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
   this.walk=walk(c);this.r=dice('rider',skill.name,c.id,seed)
   this.own=dice('body',skill.name,c.id,seed)
@@ -113,9 +113,10 @@ export class Rider{
  ride(s:Float32Array):Controls{
   const {skill,walk:w,c}=this,m=empty(),tick=s[0]
   // From version 25 on leg, hand and seat are his own.
-  if(this.version>=26&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
-  if(this.version<26&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
-  m[6]=packAssists(skill.help,this.version)
+  this.pushed=s[St.Aids]>1
+  if(this.pushed&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
+  if(!this.pushed&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
+  m[6]=packAssists(skill.help,this.pushed?26:25)
   // Keep what he saw. He answers to the picture of a moment ago.
   const shot=new Float32Array(192);for(const k of seen)shot[k]=s[k];shot[0]=tick;shot.set(this.hands,HAND)
   this.past.push(shot);if(this.past.length>90)this.past.shift()
@@ -146,7 +147,7 @@ export class Rider{
   if(this.way||!skill.line){
    // A horse with a body turns a third of a second after he is asked to, in the steps of his forehand.
    this.bends+=(o[32]-this.bends)*.045
-   const t=(tick-o[0])/120+(this.version>=26?.30:0),yaw=o[3]+(this.version>=26?this.bends:o[32])*t,path=this.way?.path??w.path,j=this.way?.j??this.j
+   const t=(tick-o[0])/120+(this.pushed?.30:0),yaw=o[3]+(this.pushed?this.bends:o[32])*t,path=this.way?.path??w.path,j=this.way?.j??this.j
    m[0]=this.steer(o[1]+Math.sin(yaw)*o[4]*t,o[2]+Math.cos(yaw)*o[4]*t,yaw,Math.max(2,o[4]),path,j,this.drift)
    m[0]=Math.round(m[0]*64)/64
   }else m[0]=Math.round(followLine(s,w.path,this.j)*1000)/1000

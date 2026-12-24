@@ -4,11 +4,18 @@ import {polesAt} from '../arena/fence-style'
 // The numbers of over::Gate, in their order. The ride gets the same ones, so both
 // build the same fence to the last bit.
 export const gateWords=26
-export function gatesOf(c:Course){
+// The poles of each fence as a ride keeps them: rows in front, rows behind, how high the
+// filling stands, and height, breadth, thickness and mass of each board. A fence that is
+// built in another way next year leaves the old rides as they were.
+export const builtOf=(c:Course):number[][]=>c.g.map(g=>{
+ if(g.k!==1)return []
+ const p=polesAt(c,g);return [p.front,p.back,p.room,...(p.hung??[]).slice(0,3).flatMap(d=>[d.y,d.height,d.thick,d.mass])]
+})
+export function gatesOf(c:Course,built=builtOf(c)){
  const all=new ArrayBuffer(4*gateWords*c.g.length),f=new Float32Array(all),n=new Int32Array(all)
  c.g.forEach((g,i)=>{
   const a=gateWords*i,hills=c.mode===2;f.set([g.p[0],g.p[1],g.d[0],g.d[1],g.w,g.l,g.h],a)
-  if(g.k===1){const p=polesAt(c,g);n[a+7]=p.front;n[a+8]=p.back;f[a+9]=p.room;const hung=(p.hung??[]).slice(0,3);n[a+13]=hung.length;hung.forEach((d,b)=>f.set([d.y,d.height,d.thick,d.mass],a+14+4*b))}
+  if(g.k===1){const [front,back,room,...hung]=built[i];n[a+7]=front;n[a+8]=back;f[a+9]=room;n[a+13]=hung.length/4;f.set(hung,a+14)}
   n[a+10]=c.circuit?.sand?1:0;f[a+11]=hills?groundAt(c,...g.p):0;n[a+12]=hills?1:0
  })
  return all
