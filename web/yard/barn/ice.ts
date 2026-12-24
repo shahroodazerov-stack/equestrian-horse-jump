@@ -62,8 +62,10 @@ export function ice(b:Box,narrow:boolean,seed:number){
  })
  if(cloths.length)put(joined(cloths),wool)
  heap.frustumCulled=false
- // On a tall screen all the rest hangs on the door, so the tub stands before it.
- const at=narrow?V(-.10,deep+.002,.42):V(.045,top-.066,front+rim*flat+.012)
+ // On a tall screen all the rest hangs on the door, so there it is a smaller one,
+ // between the headcollar and the brush.
+ const k=narrow?.84:1,at=V(narrow?-.170:.045,top-.066*k,front+(rim*flat+.012)*k)
+ tub.scale.setScalar(k)
  tub.position.copy(at)
  b.root.add(root)
  return {root,dispose(){root.removeFromParent();for(const o of [...own,rubber,wire,frozen,water,wool])o.dispose()}}
