@@ -24,7 +24,8 @@ export class Beginner{
  private legs=0;private legging=0;private aimed=false;private folds=0;private plan=0;private planned=-1;private wander=0;private seen:[number,number][]=[];private holding=new Map<string,number>()
  private touch=0;private pause=0
  private later:[number,()=>void][]=[]
- constructor(seed:number,public steady=1){this.r=rand(seed);this.input.device='keys'}
+ // `schooled`: straight from the lessons. He knows by himself that the last strides want a leg.
+ constructor(seed:number,public steady=1,private schooled=false){if(schooled)this.legs=30;this.r=rand(seed);this.input.device='keys'}
  private within=(a:number,b:number)=>a+(b-a)*this.r()
  private tap(k:string,for_=.12){this.input.press(k,true);this.later.push([clock+for_,()=>this.input.press(k,false)])}
  private hold(k:string,until:number){if(!this.holding.has(k))this.input.press(k,true);this.holding.set(k,until)}
@@ -59,12 +60,13 @@ export class Beginner{
   this.obey(this.line);this.obey(this.cue)
   this.later=this.later.filter(([at,go])=>at>clock||(go(),false))
   for(const [k,until] of this.holding)if(clock>until){this.holding.delete(k);this.input.press(k,false)}
-  this.leg(s);this.fold(q,s);this.steer(q,c,s)
+  this.leg(q,s);this.fold(q,s);this.steer(q,c,s)
  }
  // The words say when: as he lifts. He goes on for a few strides after they are gone,
  // and what he taps is a little less beside the beat every time.
- private leg(s:Float32Array){
+ private leg(q:Seen,s:Float32Array){
   const h=this.line
+  if(this.schooled&&q.near&&q.near.strides<8)this.legging=clock+.1
   if(h&&clock>=h.at&&h.text.includes('{jump}'))this.legging=clock+2.5
   if(clock>this.legging||s[19]>=0||s[5]<3)return
   const to=(1-s[7]%1)/Math.max(.6,s[10])
