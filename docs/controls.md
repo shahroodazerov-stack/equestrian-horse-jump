@@ -1,6 +1,6 @@
 # Riding
 
-**Learn to ride** on the first page is the place to start: four short rounds, about five minutes. The first is one fence, the last is the schooling round of eight. Each adds one thing: the spot, the turn, balance, then all three on the clock.
+**Learn to ride** on the first page is the place to start: eight short rides, about eight minutes. Gaits and the first leg, steering, the leg in the beat, take and give, shorter and longer strides, going with him over the fence, a combination, a first course. Each puts one more aid into your hands, and what has not been taught yet the horse and your rider do by themselves. After a mistake it goes back a few seconds and says what happened.
 
 ## Aids
 
@@ -54,6 +54,7 @@ After a refusal wait for the halt, hold S to step back a few metres, and canter 
 ## Five tries with the trainer
 
 **Training** has eight exercises to ride: an oxer, a double, the time, water, the turn, a calm horse, the line and the distance. Each is ridden five times in a little over a minute, with only the one aid it is about in your own hands. The trainer says after every try what happened.
+
 ## The other disciplines
 
 **Dressage.** Enter at A in trot. The next movement stands at the foot of the picture and the letters are on the ground. Hold Space in passage, piaffe and pirouettes. Halt just before X, stand for three seconds, then salute with Space. Dressage training includes a 20 m circle. Freestyle adds music at 96 beats a minute, and movements that end near a beat earn better phrasing marks.

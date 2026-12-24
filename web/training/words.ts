@@ -13,14 +13,14 @@ export function ask(c:Course,side:number):string{
 }
 export function sayTry(c:Course,a:Answer):string{
  const n=askedOf(c,a.side),g=last(c,a.side),skill=skillOf(c)!
- if(a.right)return n?tr`${a.value} strides, as asked.`:{oxer:tr`Clear at ${m(g.h)} m.`,double:tr`You went with him both times.`,water:tr`Clear, ${m(g.l)} m.`,turn:tr`Through the middle.`,line:tr`Through the middle, ${m(g.w)} m wide.`,late:'',calm:'',distance:''}[skill]
+ if(a.right)return n?tr`${a.value} strides, as asked.`:{oxer:tr`Clear at ${m(g.h)} m.`,double:tr`With him both times.`,water:tr`Clear, ${m(g.l)} m.`,turn:tr`Through the middle.`,line:tr`Through the middle, ${m(g.w)} m wide.`,late:'',calm:'',distance:''}[skill]
  const said:Record<Miss,string>={
   wide:skill==='turn'?tr`${cm(a.value)} cm past the middle. His shoulder fell out: more outside rein in the turn.`:tr`${cm(a.value)} cm off the middle. Both reins, and look at the rail earlier.`,
   flat:tr`Heavy in your hand after the turn. Take both reins before it, and give.`,
   short:tr`${a.value} strides, ${n??0} were asked. Leg in the first stride, and let him go forward.`,
   long:tr`${a.value} strides, ${n??0} were asked. Sit up and take back before the first pole.`,
-  left:tr`You were left behind in the air. Fold as his shoulders come up.`,
-  ahead:tr`You were on his neck before he took off. Wait for him.`,
+  left:tr`Left behind in the air. Fold as his shoulders come up.`,
+  ahead:tr`On his neck before he went. Wait for him.`,
   hand:tr`Your hand caught him in the air. Give both reins over the fence.`,
   wet:tr`A foot in the water. Come with more pace.`,
   rail:skill==='oxer'?tr`The rail fell. More leg in the last three strides.`:tr`The rail fell.`,
