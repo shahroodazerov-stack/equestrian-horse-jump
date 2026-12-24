@@ -111,8 +111,10 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
  const h=ways[who]??ways[0],ground=1-air
  const hold=[a.left,a.right],takes=hold.map(x=>clip((x-EASY-.04)/.46)),gives=hold.map(x=>clip((.36-x)/.36)),both=min(takes[0],takes[1])
  const e=clip(a.early),b=clip(a.behind,0,1.15),n=clip(a.prop,0,1.1),p=clip(a.pull,0,1.1),q=max(0,a.loose)
- // Two hands that take ask for the seat as well: a half-halt without it is only pulling.
- const up=(x:number)=>ground*(max(0,-x)+.45*both*(1-.7*p)*(1-max(0,x))),sitH=min(1.15,up(a.hips)),sitC=min(1.2,up(a.chest))
+ // Two hands that take ask for the seat as well: a half-halt without it is only pulling. He grows
+ // tall and stands a hand's breadth behind the upright, no more: who lies back only leans on them.
+ // In the trot he sits nearer to the upright anyway.
+ const up=(x:number)=>ground*(max(0,-x)+.45*both*(1-.7*p)*(1-max(0,x))),seated=.68+.32*canter,sitH=seated*min(1,up(a.hips)),sitC=seated*min(1,up(a.chest))
  const fH=ground*max(0,a.hips)*(1-n),fC=ground*max(0,a.chest)*(1-n)
  // The back works against a horse that pulls, once a stride: the neck takes his shoulders along,
  // one before the other, and he takes them back.
@@ -126,13 +128,13 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
  const guards=[max(0,bend),max(0,-bend)].map(x=>1-.75*clip(1.8*x)),alone=takes.map((t,i)=>clip(t-1.1*takes[1-i])*guards[i]),apart=alone[1]-alone[0]
  const elbow=takes.map((_,i)=>(h.wide-.020)*max(sitC,both)+(who===1?.016*both:0)+.066*h.fist*alone[i]-.012*alone[1-i]-.004*p+.060*b+.028*n+.050*e+.012*gives[i])
  return {
-  pelvis:-.27*h.seat*sitH+.26*fH-.075*h.seat*a.loin-.24*p-.05*work-.08*q-.42*b+.16*thrown+.26*e+.18*n,
-  chest:-.46*h.trunk*sitC+.48*fC-.065*h.trunk*a.loin+.10*p+.15*work-.34*q-.90*b+.52*thrown+.44*e+.30*n,
+  pelvis:-.23*h.seat*sitH+.26*fH-.075*h.seat*a.loin-.24*p-.05*work-.08*q-.42*b+.16*thrown+.26*e+.18*n,
+  chest:-.33*h.trunk*sitC+.48*fC-.065*h.trunk*a.loin+.10*p+.15*work-.34*q-.90*b+.52*thrown+.44*e+.30*n,
   ahead:.018*sitH-.030*fH+.010*a.loin-.035*p-.095*b+.075*e+.075*n,
   lift:-.010*sitH+.046*fH-.004*a.loin+.040*e+.038*n-.052*air*b-.012*thrown,
   head:.05*sitC+.12*fC-.06*p-.09*work-.10*b+.10*thrown-.10*e+.12*n,
   across:.030*e,tilt:.16*e,turn:.135*h.trunk*apart+.075*saw,sway:.045*p*sin(phase-.9)*swing,
-  shoulders:[-.030*sitC+.055*p+.024*work+.012*fC+.040*b,-.022*sitC+.012*a.loin+.030*p+.006*b+.022*n],
+  shoulders:[-.030*sitC+.055*p+.024*work+.012*fC+.040*b,-.030*sitC+.012*a.loin+.030*p+.006*b+.022*n],
   foot:[-.066*calf+.022*sitH+.095*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.014*p+.008*e],into:.022*clip(calf),
   sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.15*calf-.06*b,
   hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.055*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
