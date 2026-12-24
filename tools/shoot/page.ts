@@ -77,7 +77,7 @@ export async function open(canvas:HTMLCanvasElement){
  const whole=()=>{const d=rides[0];d.c=schooling;return rides_.round??=new Run(wasm,schooling,0,d.help,0,0,d)}
  // The same course by a scripted rider on the newest riding, who makes his own way.
  const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1',of]:string[])=>{
-  const version=of?+of:typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[(who==='stop'?'near':who) as 'good'],wasm=await core(version)
+  const version=of?+of:typeof riding!.newest==='function'?riding!.newest(c.mode):riding!.newest,skill=skills[(who==='stop'?'near':who) as 'good'],wasm=await core(version)
   if(who==='old')return ridden(c,mount%3)
   if(who==='paces'){
    const c=school.place(),old=await core(22),d=school.teach(new Run(old,c,mount%3,school.help,0,0,undefined,{version:22,mount:{...neutral,...traitsOf(mount)}}))
