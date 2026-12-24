@@ -57,7 +57,7 @@ const red_:C=[.50,.035,.02]
 const quiet:Record<string,{low:readonly W.Wing[],run:W.Wing,trees:readonly (readonly [string,number])[]}>={
  autumn:{low:[Q.felled(),Q.barrow(),Q.trough(),Q.straws()],run:Q.hedgeRun([.40,.165,.045],{ball:[.030,.062,.018]}),trees:[['oak0',14.5],['maple1!',13],['beech0',15.5],['maple0',13.5]]},
  alps:{low:[Q.cordwood(),Q.boulders(),Q.felled([.20,.17,.135]),Q.trough([.24,.16,.10],L.boards)],run:Q.snake(),trees:[['spruce0',15],['birch1+',11.5],['spruce3',12.5],['pine1',16]]},
- jungle:{low:[Q.reeds([.075,.17,.035],[.52,.10,.05],[.045,.13,.028],2.0),Q.barrow([[.72,.30,.02],[.66,.20,.015],[.30,.36,.05]],[.50,.09,.03]),Q.upturned([.60,.34,.04])],run:Q.bamboo([.36,.27,.12],1.6),trees:[['palm3',12],['palm0',13]]},
+ jungle:{low:[Q.reeds([.075,.17,.035],[.52,.10,.05],[.045,.13,.028],2.0),Q.barrow([[.72,.30,.02],[.66,.20,.015],[.30,.36,.05]],[.50,.09,.03]),Q.upturned([.60,.34,.04])],run:Q.bamboo([.36,.27,.12],1.6),trees:[['palm3',12],['treefern0',5.5]]},
  shore:{low:[Q.upturned(),Q.felled([.36,.335,.295],[.30,.28,.24],4.6),Q.reeds([.40,.36,.20],[.52,.46,.32],[.20,.25,.12],1.25)],run:Q.groyne(),trees:[['pine2',9.5]]},
  blossom:{low:[Q.boulders([.24,.245,.23]),Q.clouds([.075,.11,.030]),Q.reeds([.10,.19,.06],[.20,.13,.42],[.075,.16,.045],1.1)],run:Q.bamboo(),trees:[['cherry0',9.2],['cherry1',9.6]]},
  lavender:{low:[Q.furrows(),Q.barrow([[.74,.56,.05],[.72,.50,.03],[.40,.44,.06]],[.30,.20,.11]),Q.trough([.44,.36,.26])],run:Q.dyke([.40,.31,.21],L.rubble,7.6),trees:[['olive2',7.4],['cypress2',12.5],['stone2',13]]},
