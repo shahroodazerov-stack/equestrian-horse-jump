@@ -10,7 +10,7 @@ import {gate,line,type Course,type Gate,type P} from '../../../content/courses'
 import type {Controls} from '../../../web/sim'
 export {Core,Dev,Happens,St,neutral}
 export type {Jump,RideEvent,Traits}
-export const module=()=>WebAssembly.compile(readFileSync(process.env.RIDE??'public/ride22.wasm'))
+export const module=()=>WebAssembly.compile(readFileSync(process.env.RIDE??'public/ride23.wasm'))
 export const quiet=():Controls=>[0,0,0,0,0,0,0,0]
 
 // A straight track of fences: distance from the start line, height, width.
@@ -32,7 +32,7 @@ export function single(wasm:WebAssembly.Module,o:Try):Tried{
   const c=straight([[at,o.h,o.l??0]])
   const f=c.g[1];f.d=[Math.sin(turn),Math.cos(turn)]
   const sim=new Core(wasm,c,{traits:o.traits,...o.setup}),s=sim.state
-  sim.tune({eyeOff:0,...o.say?{}:{tooDeep:o.off<0?2.4:1.45,tooLong:4,boldBase:6,shyOften:0},...o.tune})
+  sim.tune({eyeOff:0,...o.say?{}:{tooDeep:o.off<0?2.4:1.1,tooLong:4,boldBase:6,shyOften:0},...o.tune})
   if(o.speed)sim.tune({canter:o.speed,quicken:9,steady:9})
   if(o.imp!==undefined)sim.tune({ownLow:o.imp,ownHigh:o.imp,fade:9})
   const events:RideEvent[]=[];let jump:Jump|undefined

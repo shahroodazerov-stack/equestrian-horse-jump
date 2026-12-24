@@ -27,8 +27,8 @@
 // more:
 //   near=n,metres     ride on until so far before jump n        at=n,metres   stand the pair there
 //   evening  night    the hour (night only in Athens)           m0 to m5      another horse
-//   rider=good,1   the round of a scripted rider on the newest riding (pace, beginner, good or near,
-//                  and a seed). rider=old is the guided round of the riding before it, for comparison
+//   rider=good,1,22   the round of a scripted rider on the newest riding (pace, beginner, good or near,
+//                  a seed and a version). rider=stop is one who stops at the third fence, rider=old is the guided round of the riding before it, for comparison
 //   weather=wet,rain,cloud,mist,wind   each from 0 to 1, the wind in metres a second. weather=.9,.5 is steady rain
 //   crop=x,y,w,h      fractions of the frame, from the top left
 //   crop=NAME         head neck shoulder quarters front hind hoofs horse rider face fence, or a joint like LFFoot
@@ -39,6 +39,11 @@
 //   calm     with reduced motion
 //   ring=n   the nth championship course  title  the picture of the home screen
 //   done=n   the crowd n seconds after a clear round
+//   ride=FILE   a saved ride in a file of its own, as it lies in a save. After a fall eye= is
+//                  counted from where the horse was when the rider came off
+//   feel=type,value,side,ago   something happens to horse and rider that the ride does not know: the
+//                  number of the event in content/ride-events.ts, its strength, its side and how many
+//                  seconds ago. feel=30,1,1,0.6 is a fall to the right. eye= is then counted from there
 //   home=n,far,side,fov   herd=n,far,angle,fov   flock=n,seconds,...   houses and animals of a landscape
 //
 // SWITCHES before the command
