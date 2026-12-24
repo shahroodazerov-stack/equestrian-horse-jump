@@ -60,3 +60,10 @@ if(process.env.SAY)console.log(level,sound,foam,far.filter((_,i)=>i%15===0).map(
  if(pool){const g=pool.g.find(g=>g.k===2)!,w=wade(new Water(pool),{x:g.p[0]+g.d[0]*g.l/2,v:g.p[1]+g.d[1]*g.l/2,legs:0});assert.ok(w.near&&Math.max(...w.rest!)>.08)}
  assert.equal(wade(new Water(none),{legs:0}).near,false)
 }
+// 6. A bank that reaches into the river takes the water away where it stands, and a hole
+// makes it deeper: the bed is the ground that the horse goes over.
+{
+ const step=(h:number)=>({...c,steps:[{p:[x,v-1],d:[0,1],w:6,h,l:.1,flat:3,back:.5}]}) as Course,level=waterAt(c,x,v)!-terrain(x,v)
+ const at=(o:Course)=>{const w=wade(new Water(o),{legs:0}),i=Math.floor(x/cell),j=Math.floor(v/cell);return w.rest![(j&127)*cells+(i&127)]}
+ assert.ok(Math.abs(at(c)-level)<.03);assert.equal(at(step(1.5)),0);assert.ok(Math.abs(at(step(-.6))-level-.6)<.03,`${at(step(-.6))} m of water over a hole of 60 cm in ${level} m`)
+}
