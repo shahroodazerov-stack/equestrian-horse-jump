@@ -77,7 +77,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
 // The print out of the canvas. Called in the same task as the last picture.
 export function cutOut(from:HTMLCanvasElement,[x,y,w,h]:[number,number,number,number]):HTMLCanvasElement{
  const c=document.createElement('canvas');c.width=size.w;c.height=size.h
- const g=c.getContext('2d')!;g.imageSmoothingQuality='high';g.drawImage(from,x,y,w,h,0,0,size.w,size.h);lift(g);return c
+ const g=c.getContext('2d')!;g.imageSmoothingQuality='high';g.drawImage(from,x,y,w,h,0,0,size.w,size.h);return c
 }
 // A dark horse against the light is brought up before the print is made, as every one of
 // them does it at the desk. What is black stays black, and a picture with light on the
@@ -91,6 +91,8 @@ function lift(g:CanvasRenderingContext2D){
  g.putImageData(all,0,0)
 }
 export async function jpeg(c:HTMLCanvasElement):Promise<Blob|undefined>{
+ // Reading the print back takes some milliseconds, so it gets a task of its own.
+ await new Promise(r=>setTimeout(r,30));lift(c.getContext('2d')!)
  for(const q of [.88,.82,.76,.7,.62,.54]){
   const b=await new Promise<Blob|null>(r=>c.toBlob(r,'image/jpeg',q));if(!b)return
   if(b.size<=heaviest||q===.54)return b
