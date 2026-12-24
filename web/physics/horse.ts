@@ -5,7 +5,7 @@ export type Aids={hand:[number,number],rein:number,leg:[number,number],behind:[n
 export type Soil={grip:number,slope:number,deep:number}
 export type Kind={power:number,stride:number,forward:number,supple:number,crooked:number}
 export const still=():Aids=>({hand:[0,0],rein:0,leg:[0,0],behind:[0,0],ahead:0,side:0,up:.1,look:0})
-const names=['speed','drift','yaw','turn','x','v','lean','phase','rate','length','lead','work','spring','underL','underR','rear','neck','bend','hold','nod','rib','pullL','pullR','askL','askR','yieldL','yieldR','wide','beat','gone','poise','wild','push'] as const
+const names=['speed','drift','yaw','turn','x','v','lean','phase','rate','length','lead','gait','crossed','work','spring','underL','underR','rear','neck','bend','hold','nod','rib','pullL','pullR','askL','askR','yieldL','yieldR','wide','beat','gone','poise','wild','push'] as const
 export type Body=Record<typeof names[number],number>&{feet:{at:number,load:number,used:number,down:boolean}[]}
 type Out={memory:WebAssembly.Memory,horse_at():number,horse_aids():number,horse_ground():number,horse_traits():number,horse_set(speed:number,lead:number):void,horse_step():void,horse_size():number}
 export class Ridden{
@@ -19,7 +19,7 @@ export class Ridden{
   this.f.set([...a.hand,a.rein,...a.leg,...a.behind,a.ahead,a.side,a.up,a.look],this.o.horse_aids()/4);this.f.set([soil.grip,soil.slope,soil.deep],this.o.horse_ground()/4);this.o.horse_step()
  }
  get body():Body{
-  const a=this.o.horse_at()/4,b={} as Body;names.forEach((n,i)=>b[n]=n==='lead'?this.n[a+i]:this.f[a+i])
+  const a=this.o.horse_at()/4,b={} as Body;names.forEach((n,i)=>b[n]=n==='lead'||n==='gait'?this.n[a+i]:this.f[a+i])
   const at=a+names.length+2;b.feet=[0,1,2,3].map(i=>({at:this.f[at+4*i],load:this.f[at+4*i+1],used:this.f[at+4*i+2],down:!!this.n[at+4*i+3]}));return b
  }
  save(){return this.f.slice(this.o.horse_at()/4,(this.o.horse_at()+this.o.horse_size())/4)}
@@ -27,6 +27,6 @@ export class Ridden{
 }
 // How far a leg of the rider is from the moment at which the hind foot of that side can
 // answer, in strides: 0 is right on it.
-const lands=(lead:number,hind:0|1)=>(hind===1)===(lead<0)?0:.21
-export const stays=(speed:number)=>Math.min(.44,Math.max(.20,.47-.020*speed))
-export function late(b:Body,hind:0|1){const d=b.phase-lands(b.lead,hind)-stays(b.speed)-.03;return d-Math.round(d)}
+const lands=(b:Body,hind:0|1)=>b.gait<3?.5*hind:(hind===1)===(b.lead<0)?0:.21
+export const stays=(b:Body)=>b.gait<2?.62:b.gait===2?Math.min(.5,Math.max(.36,.52-.02*b.speed)):Math.min(.44,Math.max(.20,.47-.020*b.speed))
+export function late(b:Body,hind:0|1){const d=b.phase-lands(b,hind)-stays(b)-.03;return d-Math.round(d)}
