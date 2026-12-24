@@ -10,7 +10,7 @@ import type {Bearing,Nature} from './crowd-acting'
 import {sitsUp,type Mood} from './crowd-mood'
 import {rows,type Guest} from './crowd-parties'
 import {colourFor,coolness,dressOf,pale} from './crowd-wardrobe'
-import {poseOf,restAt} from './crowd-rest'
+import {lay,poseOf,restMix} from './crowd-rest'
 
 const {abs,atan2,cos,floor,hypot,max,min,round,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
@@ -92,12 +92,12 @@ export function comers(seated:Person[],list:Guest[],c:Course|undefined):{list:Gu
 // What they do on the way. The legs come from crowd-figures.ts.
 export function goer(poses:string[]){
  const N:Record<string,number>={};poses.forEach((p,i)=>N[p]=i)
- const over=(o:Bearing,pose:number|undefined,w:number)=>{if(w<=.001||pose===undefined||o.count>=10)return;for(let i=0;i<o.count;i++)o.weight[i]*=1-w;o.pose[o.count]=pose;o.weight[o.count++]=min(1,w)}
+ const over=lay,mix=[0,0,0,0]
  const claps=(o:Bearing,n:Nature,now:number,w:number)=>{if(w<=.001)return;const f=now*(2.5+1.1*n.h[2])+n.guest.phase,x=f-floor(f),close=x<.30?1-ease((x+.32)/.40):ease((x-.30)/.22)*(1-ease((x-.68)/.40));over(o,N.sclapA,w);over(o,N.sclapB,w*close)}
  return (n:Nature,now:number,m:Mood,o:Bearing)=>{
   const g=n.guest,sits=g.sits??0,free=1-(g.going??0),tray=g.figure==='job3',child=g.sheet==='rail'&&g.who===19,adult=g.sheet==='rail'&&!child
   o.count=1;o.pose[0]=N.stand;o.weight[0]=1;o.lean=-.05*(g.going??0)-.05*(g.ducks??0);o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=o.away=0;o.cheer=.10;o.sway=.008*sin(now*.6+g.phase*5)
-  if(sits>0){over(o,N.rise,min(1,3.4*sits*(1-sits)*1.3));over(o,0,sits*sits*(3-2*sits));if(n.rest&&sits>=1){const q=restAt(g.phase,now,m.hush,g.rest![0],g.rest![1]);over(o,N[poseOf(g.who??0,q.is)],ease(q.age/1.3))}}
+  if(sits>0){over(o,N.rise,min(1,3.4*sits*(1-sits)*1.3));over(o,0,sits*sits*(3-2*sits));if(n.rest&&sits>=1){restMix(g.phase,now,m.hush,g.rest![0],g.rest![1],mix);let sum=mix[0];for(let r=1;r<4;r++)if(mix[r]>0){sum+=mix[r];over(o,N[poseOf(g.who??0,r)],mix[r]/sum)}}}
   if(tray)over(o,N.tray,1);else if(child)over(o,N.led,1);else if(adult)over(o,N.lead,1)
   // Looking for the row, or down at the child.
   if(free>.5&&sits<.1&&m.hush<.8){const w=ease(free*2-1)*.75*(1-m.hush);o.look=w;o.yaw=.75*sin(now*.9+g.phase);o.pitch=.02+.06*sin(now*.7)}

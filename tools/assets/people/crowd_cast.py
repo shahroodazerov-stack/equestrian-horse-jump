@@ -526,7 +526,7 @@ def build(who, shop, work):
         f = f[keep]; bone = np.array(lib.bones)[q['W'].argmax(1)]; fields = [q['n']]; weights = [.012 if name == 'skin' else .010] * 3
         if name == 'skin':
             d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 4400
-        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3200, 'tshirt': 900, 'wax jacket': 7600, 'shirt': 1100, 'camel coat': 6900, 'jumper': 900, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
+        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3200, 'tshirt': 900, 'wax jacket': 6650, 'shirt': 1100, 'camel coat': 6900, 'jumper': 900, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
         if name in ('wax jacket', 'camel coat', 'padded vest', 'hoodie'):      # what stands against the sky at a metre and a half: shoulders, upper arms, collar
             near_ = sum(np.exp(-(((v - (rest['upperarm_' + b] + [0, .02, 0])) ** 2).sum(1)) / .115 ** 2) for b in 'lr') + .6 * np.exp(-(((v - (rest['neck_01'] + [0, .02, 0])) ** 2).sum(1)) / .11 ** 2); fields += [v * (2.2 * np.clip(near_, 0, 1))[:, None]]; weights += [1.] * 3
         jobs.append((v, f, np.hstack(fields), weights, want, 0)); which.append(k)
@@ -553,7 +553,7 @@ def build(who, shop, work):
     else: glasses(x, p, worn, hi, lower)
     n0, F2 = 0, []
     for v_, f_ in zip(A['P'], A['F']): F2.append(f_ + n0); n0 += len(v_)
-    P, Nn, W, uv, kind, M, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M', 'thing')); full = np.vstack(F2); nb, nv = len(idx), len(vm); fields = np.hstack([uv[:nv] / SIZE * .5, Nn[:nv] * .006]); lite = np.vstack([*N.shorten([(P[:nv], full[:nb][part == k], fields, [1.] * 5, max(24, int((part == k).sum() * (.165 if hi[k]['name'] == 'skin' else .118 if hi[k]['name'] == 'camel coat' else .082))), 0) for k in np.unique(part)]), full[nb:][np.isin(thing[full[nb:, 0]], (0, 8))]]); full = np.vstack([full[:nb], full[nb:][thing[full[nb:, 0]] != 8]])
+    P, Nn, W, uv, kind, M, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M', 'thing')); full = np.vstack(F2); nb, nv = len(idx), len(vm); fields = np.hstack([uv[:nv] / SIZE * .5, Nn[:nv] * .006]); lite = np.vstack([*N.shorten([(P[:nv], full[:nb][part == k], fields, [1.] * 5, max(24, int((part == k).sum() * (.165 if hi[k]['name'] == 'skin' else .118 if hi[k]['name'] == 'camel coat' else .078))), 0) for k in np.unique(part)]), full[nb:][np.isin(thing[full[nb:, 0]], (0, 8))]]); full = np.vstack([full[:nb], full[nb:][thing[full[nb:, 0]] != 8]])
     from scipy.spatial.transform import Rotation as Ro
     src = dict(N.SOURCE); 
     if who in COUNTS: src.update(fingers_r='index_01_r', tips_r='index_02_r')

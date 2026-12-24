@@ -8,7 +8,7 @@ import type {Guest} from './crowd-parties'
 import {seatedKit} from './crowd-wardrobe'
 import {sitsUp,type Mood} from './crowd-mood'
 import {roomFor} from './crowd-ways'
-import {poseOf,restAt,restCode} from './crowd-rest'
+import {lay,poseOf,restCode,restMix} from './crowd-rest'
 
 const {floor,min,max,sin,cos,exp,hypot,atan2,PI,abs}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},part=(x:number)=>x-floor(x)
@@ -75,11 +75,7 @@ export function actor(poses:string[]){
  const N:Names={};poses.forEach((p,i)=>N[p]=i)
  const near=(e:{x:number,z:number,power:number},reach:number,g:Guest)=>{const u=(e.x-g.x)/reach,v=(e.z-g.z)/reach;return e.power*exp(-u*u-v*v)}
  const since=(e:{x:number,z:number,age:number},slow:number,n:Nature)=>e.age<0?-1:e.age-.10-hypot(e.x-n.guest.x,e.z-n.guest.z)*.005-slow*part(n.guest.phase*3.3)
- const over=(o:Bearing,pose:number|undefined,w:number)=>{
-  if(w<=.001||pose===undefined||o.count>=10)return
-  for(let i=0;i<o.count;i++)o.weight[i]*=1-w
-  o.pose[o.count]=pose;o.weight[o.count++]=w
- }
+ const over=lay
  // Hands that meet and part. They close fast and open slowly.
  const claps=(o:Bearing,n:Nature,now:number,w:number,standing:boolean)=>{
   if(w<=.001)return
@@ -88,7 +84,7 @@ export function actor(poses:string[]){
  }
  // Applause begins in one corner and runs round from there.
  const lag=(g:Guest)=>clip(.5+(g.x-.7*g.z)/150)
- const studies=['read','lap','read','thighs','read']
+ const mix=[0,0,0,0],studies=['read','lap','read','thighs','read']
  const idle:Record<string,string[]>={
   lap:['cross','thighs','fold','chin','backrest','slump','elbows'],fold:['fold','slump','chin','four','watch'],read:['read','cross','thighs'],knees:['knees','prop','chin','wide','elbows'],cup:['cup','drink','cross','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
@@ -100,16 +96,17 @@ export function actor(poses:string[]){
   if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);const t=since(m.fall,.22,n);if(t>0){o.dismay=.8*ease(t/.2)*(1-ease((m.fall.age-sitsUp-.3)/.6));o.cheer=.45*swell(m.fall.age-sitsUp-.3,6,.7,1.5)}return o}
   // The way in which this person has settled, as on the card.
   if(seated&&n.rest){
-   const q=restAt(g.phase,now,m.hush,g.rest![0],g.rest![1]),who=g.who??0,k=ease(q.age/1.3);
-   if(q.was)over(o,N[poseOf(who,q.was)],q.was===q.is?1:1-k*(q.is?0:1));if(q.is&&q.is!==q.was)over(o,N[poseOf(who,q.is)],k)
-   o.away=(q.was===3?1-k:0)+(q.is===3?k:0)
+   restMix(g.phase,now,m.hush,g.rest![0],g.rest![1],mix);let sum=mix[0]
+   for(let r=1;r<4;r++)if(mix[r]>0){sum+=mix[r];over(o,N[poseOf(g.who??0,r)],mix[r]/sum)}
+   o.away=mix[3]
   }
   const calm_=1-m.hush
   // Left alone, people settle anew every ten or twenty seconds, and talk.
   const span=9+13*h[1],u=now/span+h[2]*7,k=floor(u),f=(u-k)*span,choice=n.glass&&seated&&h[3]<.6?studies:!seated&&upright[n.act]||idle[n.act]||idle.hang
   const which=(q:number)=>{const r=loop(g.phase+q*.731,3);return r<(seated?.60:.38)?'watch':choice[floor(loop(g.phase-q*.417,5)*choice.length)]}
   const settle=ease(f/1.15),was=which(k-1),is=which(k)
-  over(o,N[was],free*(was==='watch'?0:1));over(o,N[is],free*settle)
+  // 'watch' is here the way in which somebody sits anyway.
+  if(was!=='watch')over(o,N[was],free*(is==='watch'?1-settle:1));if(is!=='watch')over(o,N[is],free*settle)
   if(n.side&&free>0){
    // Two people share the moments in which they talk. One speaks, the other listens.
    const talk=17+11*loop(n.pair,2),v=now/talk+loop(n.pair,4)*5,q=floor(v),s=(v-q)*talk,chatty=loop(n.pair+q*.37,6)<.46,w=chatty?swell(s-1.2-.3*h[3],talk*.62,.7,.9)*free*(loop(n.pair,9)<.12?1:ease((calm_-.25)/.4)):0

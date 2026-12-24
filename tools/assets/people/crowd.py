@@ -678,7 +678,7 @@ MORE = [
     ('m', 33, 'b', .5, 'short01', DARK, 'tee', 'beige', '', None, 'elbows', .1, 'S', dict(weight=.66, muscle=1., height=.62, more=[('torso/measure-shoulder-dist-incr', .6)], sit=['elbows', 'backrest'])),
     ('m', 47, 'c', .5, 'short01', BROWN, 'polo', 'navy', 'cap', 'sun', 'backrest', .1, 'S', dict(weight=.94, muscle=.42, height=.55, belly=.07, more=[('stomach/stomach-pregnant-incr', .62), ('stomach/stomach-tone-decr', .7)], sit=[dict(arms=('lap', 'backrest'), lean=.16, twist=-.10, nod=-.03, apart=1.6), dict(arms=('thigh', 'cup'), lean=-.05, apart=1.6)])),
     ('f', 36, 'c', .5, 'bob02/up', CHESTNUT, 'shirt', 'black', '', 'clear', 'read', .0, 'SM', dict(weight=.92, muscle=.34, height=.48, belly=.045, more=[('stomach/stomach-tone-decr', .6), ('hip/hip-scale-horiz-incr', .5)], sit=[dict(arms='read', lean=-.08, nod=-.40, cross='xr'), 'backrest'])),
-    ('m', 6, 'c', .5, 'short02', FAIR, 'stripe', 'navy', '', None, 'lap', .2, 'SMK', dict(weight=.45, muscle=.4, height=.45, sit=[dict(arms='thigh', lean=-.24, nod=.16, feet=.36, seat=.36, apart=1.3), dict(arms=('lap', 'point'), lean=-.20, nod=.10, feet=.36, seat=.36)])),
+    ('m', 8, 'c', .5, 'short02', FAIR, 'stripe', 'navy', '', None, 'lap', .2, 'SMK', dict(weight=.45, muscle=.4, height=.80, sit=[dict(arms='thigh', lean=-.24, nod=.16, feet=.36, seat=.36, apart=1.3), dict(arms=('lap', 'point'), lean=-.20, nod=.10, feet=.36, seat=.36)])),
 ]
 def seat_row(i):
     if i < len(SEATED): return SEATED[i]

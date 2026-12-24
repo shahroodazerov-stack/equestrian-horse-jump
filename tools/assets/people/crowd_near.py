@@ -64,8 +64,7 @@ def seated_poses(i, s):
         knees=dict(arms='knees', lean=-.46, nod=.24), clasp=dict(arms='clasp', lean=-.30, nod=.10), mouth=dict(arms=('lap', 'mouth') if i % 2 else ('mouth', 'lap'), lean=-.16, nod=-.02),
         head=dict(arms='head', lean=-.10, nod=-.14), nape=dict(arms='nape', lean=.08, nod=.06), talk=dict(arms=('thigh', 'talk') if i % 2 else ('talk', 'thigh'), lean=-.06), phone=dict(arms=films(s), lean=-.04, nod=-.02),
         point=dict(arms=('thigh', 'point'), lean=-.16), fist=dict(arms=('thigh', 'fist'), lean=-.10, nod=.04), read=dict(arms='read', lean=-.06, nod=-.38), drink=dict(arms=('lap', 'drink'), lean=.02, nod=.05), cup=dict(arms=('lap', 'cup'), lean=-.02),
-        rise=dict(arms='thigh', lean=-.52, nod=.34, seat=.63, feet=.24), **C.sits(i, s), **(dict(watch=C.settled(i, s), other=C.settled(i, s, 1)) if 'sit' in s else {}),
-        **standing_poses(i, s))
+        rise=dict(arms='thigh', lean=-.52, nod=.34, seat=.63, feet=.24)) | C.sits(i, s) | (dict(watch=C.settled(i, s), other=C.settled(i, s, 1)) if 'sit' in s else {}) | standing_poses(i, s)
 
 
 def standing_poses(i, s):
