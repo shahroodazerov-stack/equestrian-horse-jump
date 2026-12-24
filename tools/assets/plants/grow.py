@@ -729,8 +729,8 @@ SPECIES = {
     'pine1': dict(pine, height=23.0, width=11.0, bole=9.4, low=8.4, lead=.93, trunk=.29, boughs=25, heart=3, lean=(.3, .1), seed=113),
     'pine2': dict(pine, height=18.0, width=8.4, bole=4.6, low=3.8, lead=.95, trunk=.22, boughs=30, heart=3, lean=(-.2, .2), seed=127, taper=.55, belly=.28),
     # The Scots pine of the old Caledonian wood: a bare stem that turns fox red half way up, and a flat, broken crown.
-    'pine3': dict(pine, height=17.5, width=12.0, bole=8.6, low=8.8, lead=.80, trunk=.31, boughs=19, heart=3, lean=(.7, .3), seed=277, over=(5.4, 'beech', (.36, .150, .062)), rise=22, taper=.05, belly=.62, bough=1.55, clump=.66, ragged=.42, holes=.26, crook=.085, square=2.4, sprays=1350),
-    'pine4': dict(pine, height=13.5, width=10.5, bole=4.6, low=5.6, lead=.72, trunk=.29, boughs=17, heart=3, lean=(-1.1, .5), seed=283, over=(3.6, 'beech', (.36, .150, .062)), rise=26, taper=0, belly=.58, bough=1.6, clump=.68, ragged=.46, holes=.28, crook=.11, square=2.4, sprays=1200),
+    'pine3': dict(pine, height=17.5, width=12.0, bole=8.6, low=7.4, lead=.84, trunk=.31, boughs=23, heart=3, lean=(.7, .3), seed=277, over=(9.2, 'beech', (.27, .142, .078)), rise=24, taper=.16, belly=.52, bough=1.7, clump=.56, ragged=.50, holes=.38, crook=.085, square=2.1, sprays=1350),
+    'pine4': dict(pine, height=13.5, width=10.5, bole=4.6, low=4.4, lead=.78, trunk=.29, boughs=21, heart=3, lean=(-1.1, .5), seed=283, over=(6.6, 'beech', (.27, .142, .078)), rise=30, taper=.10, belly=.50, bough=1.75, clump=.58, ragged=.54, holes=.40, crook=.11, square=2.1, sprays=1200),
     # The sycamore of the creeks: brown plates at the foot, and above them limbs as white as bone.
     'maple3': dict(maple, height=22.0, width=19.0, bole=4.6, low=4.2, lead=.74, trunk=.56, boughs=30, heart=4, lean=(.8, -.4), seed=293, over=(4.6, 'beech', (.50, .475, .405)), rise=40, ragged=.30, holes=.24, bough=2.3, clump=.92, sprays=3400, turn=.55, size=.95),
     'oak3': dict(oak, height=15.0, width=16.5, bole=2.9, low=2.0, lead=.58, trunk=.50, boughs=27, heart=3, lean=(.2, .5), seed=131, turn=.80, ragged=.22, holes=.10, sprays=2100, bare=.50, limbs=11000, light=.52),
@@ -749,7 +749,7 @@ kind = lambda name: name.rstrip('0123456789')
 def upper(g, V):
     """Which wood wears the bark of the upper stem: fox red on a Scots pine, white on a sycamore. The edge is ragged."""
     if 'over' not in g: return np.zeros(len(V), bool)
-    a = np.arctan2(V[:, 2], V[:, 0]); return V[:, 1] + .9 * np.sin(a * 2 + 1) + .5 * np.sin(a * 5 + V[:, 1] * 2.1) > g['over'][0]
+    a = np.arctan2(V[:, 2], V[:, 0]); return V[:, 1] + .9 * np.sin(a * 2 + 1) + .5 * np.sin(a * 5 + V[:, 1] * 2.1) + .45 * np.sin(a * 9 - V[:, 1] * 5.3 + 2) > g['over'][0]
 
 
 class Art:
