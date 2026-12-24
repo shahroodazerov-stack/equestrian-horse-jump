@@ -9,12 +9,12 @@ import {ageOf,clamp,temper,weekOf,type Life} from './life'
 import {nameOf} from './pedigree'
 import {find,lesson,now,papers,shelfOf,valueOf,type Due,type Young} from './shelf'
 
-export type Group='due'|'young'|'old'
+export type Group='due'|'young'|'own'|'old'
 export type Folk={id:number,group:Group,name:string,named:boolean,life:Life,about:string,line:string,young?:Young,due?:Due}
 export const callOf=(c:Career,q:Young)=>q.name||unnamed(q.life.sex===0,nameOf(q.life.dam,papers(c.state!,c.season)))
 // The last thing somebody saw, if it is not older than five weeks.
 export function lately(l:Life,name:string,at:number,id=0):string{const e=[...l.diary].reverse().find(e=>['seen','learned','balked','backed'].includes(e[1])&&at-e[0]<6);return e?sentence(e,name,id):''}
-const about=(l:Life,at:number)=>say.born(at-l.born)||say.years(ageOf(l,at),l.sex===0)
+export const about=(l:Life,at:number)=>say.born(at-l.born)||say.years(ageOf(l,at),l.sex===0)
 export function folk(c:Career):Folk[]{
  const y=c.state!,s=shelfOf(y),at=now(c),out:Folk[]=[]
  for(const d of s.due){const q=find(y,d.mare,at);if(!q)continue;const left=48-(at-d.c.at);out.push({id:q.id,group:'due',name:q.name,named:true,life:q.life,about:nameOf(d.c.sire,papers(y,c.season)),line:d.seen?say.due(Math.max(0,left)):say.waits(),due:d})}

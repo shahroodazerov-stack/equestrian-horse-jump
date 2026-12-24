@@ -30,12 +30,12 @@ import {St} from '../../../content/ride-events'
 const film=Object.values(import.meta.glob<{goRiding?:(horse:Stall['horse'],then:()=>void)=>void}>('./riding-out.ts'))[0]
 const goOut=(horse:Stall['horse'],then:()=>void)=>{if(!film){then();return}film().then(m=>m.goRiding?m.goRiding(horse,then):then()).catch(e=>{console.error(e);then()})}
 
-const inFront=()=>{const all=stalls(app.disk?.career),s=all.list.find(q=>q.horse===front.horse);return s&&!s.away?{all,s,life:lifeIn(s,all.at)}:undefined}
+const inFront=(horse=front.horse)=>{const all=stalls(app.disk?.career),s=all.list.find(q=>q.horse===horse);return s&&!s.away?{all,s,life:lifeIn(s,all.at)}:undefined}
 // While a class is open the rider sits on another horse.
-const may=()=>{const q=inFront();return !!q&&!(q.all.saved&&app.disk.career?.state?.visit?.live)&&mayRide(q.life,q.all.at,q.s.horse as {fresh?:number,hurt?:unknown})}
+export const mayRideNow=(horse=front.horse)=>{const q=inFront(horse);return !!q&&!(q.all.saved&&app.disk.career?.state?.visit?.live)&&mayRide(q.life,q.all.at,q.s.horse as {fresh?:number,hurt?:unknown})}
 let ours:Course|undefined,who:Stall|undefined,ride:HomeRide|undefined
 export function rideHome(){
- const q=inFront();if(!q||!may())return
+ const q=inFront();if(!q||!mayRideNow())return
  const y=q.all.saved?app.disk.career!.state!:undefined,h=q.s.horse,course=mounted(y?{mount:h.look,rider:y.rider,name:y.name,team:y.team,horse:h.name}:undefined)
  void travel(course).catch(()=>{});back.line=''
  goOut(h,()=>{
@@ -54,7 +54,7 @@ export function rideFirst(q:Young){
  app.lessonAt=-1;app.round=app.grandPrix=undefined;app.rehearsal=true;app.wide=app.withGhost=false;app.planned=outside();app.course=course;app.horse=h.look;app.briefFrom='yard';app.rideStart=0
  begin(true)
 }
-way({act:'yard-ride',name:()=>tr`Ride`,order:.9,when:may})
+way({act:'yard-ride',name:()=>tr`Ride`,order:.9,when:()=>mayRideNow()})
 on('yard-ride',rideHome)
 
 // Whoever fell, or wants to begin again, gets on at the gate. One blink and no word.

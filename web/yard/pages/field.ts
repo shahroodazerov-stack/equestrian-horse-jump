@@ -26,17 +26,17 @@ import {lessons} from '../../../content/yard/names'
 import {yearsName} from '../../../content/yard/years'
 import {sayLine} from '../pedigree'
 import {buyYoung,freeName,lessonsFor,mayMove,moveIn,nameFoal,now,papers,pasture,sellYoung,shelfOf,story,type Young} from '../shelf'
-import {bids,callOf,folk,lastLesson,marks,month,teachIt,type Folk} from '../meadow'
+import {about,bids,callOf,folk,lastLesson,lately,marks,month,teachIt,type Folk} from '../meadow'
 import {hourOf as hourOfDue,filly} from '../waiting'
 import {nights,sex as sexSays,ways as hourWays} from '../../../content/yard/waiting'
 import {out,type Grazer,type Out} from '../barn/out'
 import {hourOf,outside} from '../barn/hour'
 import {ears,type Ears} from '../barn/sound'
 import {forSale,herdOf} from './grazing'
-import {front,spent,stalls} from './stalls'
+import {front,lifeIn,spent,stalls} from './stalls'
 import {passOn,takes} from './pass'
 import {way} from './ways'
-import {rideFirst} from './home-ride'
+import {mayRideNow,rideFirst,rideHome} from './home-ride'
 import {yearsOf} from './years'
 import './wait'
 import './letter'
@@ -97,7 +97,13 @@ export function openField(){
  canvas.classList.add('away');app.audio.clear();hear??=ears(app.audio,()=>app.cfg.horseMix);turnNow++;play?.dispose();play=undefined;running=showing=false;document.body.classList.remove('meadow-live')
  const mine=turnNow;if(herd.length)setTimeout(()=>{if(mine===turnNow&&app.screen==='yard-field-page')void build()},80)
 }
-function read(){const id=all[who]?.id,g=all[who]?.group;all=folk(c);const i=all.findIndex(f=>f.id===id&&f.group===g);who=i>=0?i:Math.max(0,all.findIndex(lit))}
+// Your riding horses that are out by day stand there, too, and one knows them by name.
+function everyone():Folk[]{
+ const at=now(c),list=folk(c),out=stalls(c).list.filter(s=>!s.away&&!list.some(f=>f.id===s.horse.id)).map(s=>({s,l:lifeIn(s,at)})).filter(q=>q.l.field>0)
+ const own=out.map(({s,l}):Folk=>({id:s.horse.id,group:'own',name:s.horse.name,named:true,life:l,about:about(l,at),line:lately(l,s.horse.name,at,s.horse.id)}))
+ return [...list.filter(f=>f.group!=='old'),...own,...list.filter(f=>f.group==='old')]
+}
+function read(){const id=all[who]?.id,g=all[who]?.group;all=everyone();const i=all.findIndex(f=>f.id===id&&f.group===g);who=i>=0?i:Math.max(0,all.findIndex(lit))}
 const hourFor=(f:Folk)=>f.due?hourOfDue(f.due,now(c)):undefined
 const lit=(f:Folk)=>f.group==='young'&&(!f.named||!mayMove(c,f.id))||!!hourFor(f),wants=(f:Folk)=>f.group==='young'&&!!lessonsFor(f.young!,now(c)).length
 
@@ -113,6 +119,7 @@ function pageOf(f:Folk):Page{
   const d=f.due!,hour=hourFor(f),told=[d.lent?tr`Carried by a recipient mare.`:'',d.sex?sexSays.known(filly(d)):'',d.by?nights.told[d.by]():''].filter(Boolean)
   return {about:tr`In foal by ${f.about}, covered in ${month(d.c.at)}`,line:[f.line,...told].filter(Boolean).join(' '),row:(hour?main('yard-wait'+f.id,hourWays[hour](f.name),true):'')+call}
  }
+ if(f.group==='own'){const h=c.state!.horses.find(q=>q.id===f.id);return {about:f.about,line:f.line,row:(h&&mayRideNow(h)?main('field-saddle',tr`Ride`,true):'')+call}}
  if(f.group==='old')return {about:f.about,line:f.line,row:call+(l.sex===0&&ageOf(l,at)<=22?less('yard-stud'+f.id,tr`Stud book`):'')}
  const y=f.young!,open=lessonsFor(y,at)[0],no=mayMove(c,f.id),four=ageOf(l,at)>=4,was=lastLesson(l),taught=l.diary.some(e=>e[0]===at&&['learned','balked','backed'].includes(e[1])),list=marks(l,at),sum=money(bids(c,y))
  // First what cannot wait, then the lesson of the week.
@@ -165,7 +172,8 @@ on('yard-field-page',openField)
 on('field-who*',show)
 on('field-others',()=>{mode='others';offer=0;app.backPage='yard-field-page';sound('paper');render();gather();again('field-buy')})
 on('field-offer*',i=>{offer=i;sound('press');render();play?.look(-1-i);again('field-offer'+i)})
-on('field-buy',()=>{const no=buyYoung(c,offer);if(no){toast(reason(no));return}persist();const id=shelfOf(c.state!).young.at(-1)!.id;all=folk(c);who=Math.max(0,all.findIndex(f=>f.id===id&&f.group==='young'));mode='field';app.backPage='field-out';sound('paper');render();gather();again('')})
+on('field-buy',()=>{const no=buyYoung(c,offer);if(no){toast(reason(no));return}persist();const id=shelfOf(c.state!).young.at(-1)!.id;all=everyone();who=Math.max(0,all.findIndex(f=>f.id===id&&f.group==='young'));mode='field';app.backPage='field-out';sound('paper');render();gather();again('')})
+on('field-saddle',()=>{front.horse=c.state!.horses.find(h=>h.id===all[who]?.id);rideHome()})
 on('field-ride',()=>{const f=all[who]?.young;if(f)rideFirst(f)})
 on('field-teach*',i=>{
  const f=all[who];if(!f?.young)return

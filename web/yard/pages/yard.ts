@@ -146,7 +146,7 @@ const escape_=()=>`<div class="legend"><button class="crumb" data-act="back"><i>
 // does with the hands, then the ways that lead on.
 function row(){
  const ways=waysOf(all.saved),first=ways.filter(w=>w.first),rest=ways.filter(w=>!w.first),deeds=now?hung.map(k=>({act:'yard-do-'+k,name:nameOfHung(k)})):[],big=[...first.map(w=>({act:w.act,name:w.name()})),...deeds],more=[...rest.map(w=>({act:w.act,name:w.name()})),{act:'yard-dress',name:tr`Tack`}],lead=big.shift()??more.shift()!
- return `<footer class="bar"><div class="actions"><button class="primary${lead.name.length>9?' long':''}" data-act="${lead.act}" data-first>${lead.name}</button>${big.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}<div class="less">${more.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}</div></div>${escape_()}</footer>`
+ return `<footer class="bar"><div class="actions${big.length+more.length>9?' ample':''}"><button class="primary${lead.name.length>9?' long':''}" data-act="${lead.act}" data-first>${lead.name}</button>${big.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}<div class="less">${more.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}</div></div>${escape_()}</footer>`
 }
 // Rosettes hang on the post, and one can go up to them.
 const rosetted=()=>{const c=own(),h=stall().horse;return !!c&&!!now&&rosettesOf(c,h).length>0}
