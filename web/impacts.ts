@@ -399,7 +399,7 @@ export class Impacts{
   if(c.mode===1||c.mode===2)return
   for(let i=0;i<c.g.length;i++){
    const t=s[64+i],age=s[0]-Math.abs(t)
-   if(!t||age<1||age>120)continue
+   if(!t||age<1||age>240)continue
    const g=c.g[i],p=t>0?1:0,on=c.circuit?.sand?'sand' as const:'grass' as const
    // Every second front rail of an oxer meets a pole on its way down, and one in
    // five of the others. The motion does not know of it: only the ear does.
@@ -412,7 +412,7 @@ export class Impacts{
      const x=g.p[0]+g.d[0]*d+g.d[1]*hit.across
      const v=g.p[1]+g.d[1]*d-g.d[0]*hit.across
      this.add('pole',s,x,v,.077*hit.speed*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1),false,
-      {nth:motion.sounds.indexOf(hit),last:hit===motion.sounds.at(-1),on,met,back:!!p})
+      {nth:motion.sounds.indexOf(hit),last:!!hit.rolls,on,met,back:!!p})
     }
     continue
    }

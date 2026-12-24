@@ -12,7 +12,7 @@ import {planOf,type FencePlan} from './physics/plan'
 // Every tick is worked out once and kept. So a replay that jumps back, a slow motion
 // and a still show the same pole at the same moment, in whatever order they ask.
 const {abs,hypot,max,min}=Math
-type Sound={age:number,across:number,advance:number,speed:number}
+type Sound={age:number,across:number,advance:number,speed:number,rolls?:boolean}
 type Part={start:number,down:number,rail:number,frames:Float32Array[],sounds:Sound[],knocks:{tick:number,k:Knock}[],still:boolean}
 export type Pose={x:number,y:number,z:number,q:[number,number,number,number],moving:boolean}
 export type Motion={sounds:Sound[],duration:number}
@@ -69,11 +69,14 @@ export class Rails{
    for(const k of world.knocks(i)){
     part.knocks.push({tick,k})
     const down=[...all].reverse().find(p=>p.down)
-    if(k.with!==Met.ground||k.speed<.65||!down)continue
+    if(k.with!==Met.ground||k.speed<.65||!down||down.sounds.at(-1)?.rolls)continue
     const age=tick-abs(down.down),had=down.sounds.at(-1)
     if(had&&age-had.age<=3){if(k.speed>had.speed)had.speed=k.speed;continue}
     down.sounds.push({age,across:k.x,advance:k.z-(down.down>0?this.c.g[i].l:0),speed:k.speed})
    }
+   // Nothing hits the ground any more: from here it rolls out. The ear hears that once.
+   const down=[...all].reverse().find(p=>p.down),had=down?.sounds.at(-1)
+   if(down&&had&&!had.rolls){const age=tick-abs(down.down);if(age-had.age===12||age===238)down.sounds.push({...had,age,speed:.65,rolls:true})}
   }
  }
  // Where a pole of fence i is at a tick, also between two of them. Undefined: where it
