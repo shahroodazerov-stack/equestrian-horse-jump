@@ -14,7 +14,7 @@ const approach=near(7,'-4.6,3.2,2.2,3.4,.4,-2.0,40,0'),bend=good(1760,'-6,3.4,3.
 export const pictures={
  // Assists
  set:{view:good(1900,'5.2,.8,2.6,0,1.35,.9,32,.02')},line0:{view:bend},line1:{view:bend,line:{to:60}},eye:{view:near(9,'.3,2.72,0,6,1,-1,42,0')},
- leg:{view:good(1262,'-1.5,.72,1.9,-.02,1.05,.27,13.5,.03')},hands:{view:good(1230,'2.3,2.12,1.1,.06,2,.14,13.5,.03')},turn:{view:good(2050,'-3.2,3.6,-2.4,.6,1.15,-.1,30,.02')},
+ leg:{view:good(1262,'-1.5,.72,1.9,-.02,1.05,.27,13.5,.03')},hands:{view:good(1250,'-.3,2.25,1.8,.34,1.92,.05,12.6,.02')},turn:{view:good(2050,'-3.2,3.6,-2.4,.6,1.15,-.1,30,.02')},
  seat0:{view:near(.5,over)},seat1:{view:near(.5,over,'1,22')},marks0:{view:approach},marks1:{view:approach,marks:true},
  // Tack
  bit:{view:good(1250,'2.1,1.75,1.35,1.12,1.555,.10,15.5,.02')},leathers:{view:good(1262,'-.2,1,2.2,-.12,1.2,.15,26,.015')},spurs:{view:good(1255,'-1.25,.95,.95,-.03,1.09,.37,9.5,.014')},studs:{view:good(1238,'-1.2,.3,1.6,.14,.13,.035,13,.02',0)},
