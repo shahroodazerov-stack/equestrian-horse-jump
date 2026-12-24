@@ -160,4 +160,6 @@ export function spotFor(c:Course):Spot|undefined{
  const spot=c.land?lands[c.land]:c.mode===2?undefined:lateUnderGlass(c)?palace:c.circuit?.hour==='evening'?eveningSpot(c.circuit.site):spotOf(c.circuit?.site??0)
  return spot&&(c.night||!skyKind(c))?spot:undefined
 }
+// The sand of a place stays the same on a grey day and in the evening.
+export const sandAt=(c:Course):Three=>spotFor(c)?.sand??(c.mode===1||c.mode===2?undefined:spotOf(c.circuit?.site??0)?.sand)??sandTone
 export const dampOf=(c:Course)=>c.night?0:spotFor(c)?.damp??0
