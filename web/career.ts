@@ -29,6 +29,7 @@ import {checkedDrill,spent,type Drilled} from './career/training'
 import {back as returned,checkedHappened,checkedLater,checkedOdds,checkedTold,handover,type Happened,type Later,type Odds,type Told} from './career/sudden'
 import {checkedAsks,inSquad,judge,turn,type Asks} from './career/wishes'
 import * as O from './career/owners'
+import {asHolder,bonus,isFour,run} from './career/four'
 import {checkedWalls,has as hasBoard,onBoard,write,type Walls} from './career/walls'
 import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
 
@@ -200,6 +201,7 @@ export function admission(c:Career,s:Show):{open:boolean,why:string}{
  if(s.legs.includes('ride')||s.legs.includes('combined'))return {open:true,why:tr`Open to every rider`}
  if(called(c,s))return {open:true,why:tr`Named in the team of ${federation(y.team)}`}
  if(tie)return {open:true,why:tie.why}
+ if(asHolder(c,s.id))return {open:true,why:tr`You have won the last of the four`}
  if(s.legs.includes('championship'))return {open:false,why:tr`Best four riders of each nation, on a horse ready for 1.60 m`}
  for(const t of ['bronze','silver','gold'] as const)if(s.legs.includes(t==='gold'?'worldFinal':t+'Final' as 'silverFinal')&&qualified(y,t))return {open:true,why:tr`Qualified for the ${(t==='gold'?tr`World Final`:tr`${series[t].name} Final`)}`}
  if(s.legs.includes('worldFinal'))return {open:false,why:tr`First ${series.gold.places} of the Gold Tour`}
@@ -568,6 +570,10 @@ function close(c:Career,notes:string[]):Verdict{
  for(const b of board){
   if(!b.row.id)continue
   const d=y.duels[b.row.id]??=[0,0];if(place&&(!b.place||place<b.place))d[0]++;else if(b.place&&(!place||b.place<place))d[1]++
+ }
+ // Two, three and four of the great ones in a row are paid beside the prize.
+ if(place===1&&cls.kind==='grandprix'&&isFour(show.id)){
+  const n=run(c),sum=bonus(n);if(n>1){c.cash+=sum;tally(y,'prize',sum);notes.push(tr`${['','','Two','Three','Four'][n]} of the four in a row: €${sum.toLocaleString('en-US').replace(/,/g,'\u00a0')}.`)}
  }
  met(y,board,{p:show.place,w:show.week,s:v.season})
  for(const s of y.sponsors){s.seen++;if(place&&place<4){c.cash+=s.podium;tally(y,'sponsors',s.podium)}}

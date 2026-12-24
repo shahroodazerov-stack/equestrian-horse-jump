@@ -1,0 +1,18 @@
+/* The winners of a Grand Prix as the show has them on its board: year, name, horse. The own
+   name stands on the white board with the red edge, as everywhere. */
+.career .boardlist{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.career .boardlist td{padding:.3em .8em .3em 0;color:var(--soft,#b9bdc2);vertical-align:baseline}
+.career .boardlist td:first-child{width:3.4em;padding-left:.5em}
+.career .boardlist td:nth-child(2){color:var(--white,#fff);white-space:nowrap}
+.career .boardlist td:last-child{text-align:right;padding-right:.7em;white-space:nowrap}
+.career .boardlist tr.small td:first-child{font-size:.86em}
+.career .boardlist tr.you td{background:#fff;color:#0b0c0d}
+.career .boardlist tr.you td:last-child{border-right:.32em solid #c8102e}
+.career .boardlist tr.you td b{color:#0b0c0d}
+.career .boardlist .now td{height:1.9em}
+/* On the evening of a win the new name is put up: the slat comes from the side. */
+@media (prefers-reduced-motion:no-preference){.career .boardlist.fresh tr.you:first-child td{animation:slat .18s ease-out .35s both}}
+@keyframes slat{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.career .wonhere{color:var(--white,#fff);font-weight:600;font-size:.86em;margin-left:.7em;white-space:nowrap}
+.career tr.me .wonhere{color:inherit}
+@media (max-width:760px){.career .boardlist td:nth-child(3){white-space:normal}.career .wonhere{display:block;margin-left:0}}

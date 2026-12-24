@@ -24,8 +24,7 @@ export const past:Record<string,{s:number,n:string,t:string,h:string}[]>={
 export const nine={who:'Halvard Nesset',t:'NOR',countries:9,from:-7,to:-1,horse:'Nattergal'} as const
 
 const count=(n:number)=>['no','one','two','three','four'][n]??String(n)
+const when=(weeks:number)=>weeks?weeks===1?'next week':`in ${weeks} weeks`:'this week'
 export const words={
- won:(o:{city:string},_:Lang)=>`Winner in ${o.city}`,
- next:(o:{city:string,weeks:number,run:number},_:Lang)=>`${o.city}, ${o.weeks?o.weeks===1?'next week':`in ${o.weeks} weeks`:'this week'}: ${count(Math.min(4,o.run+1))} in a row of the four`,
- first:(o:{city:string,weeks:number},_:Lang)=>`${o.city}, ${o.weeks?o.weeks===1?'next week':`in ${o.weeks} weeks`:'this week'}: one of the four`,
- row:(o:{run:number,sum:string},_:Lang)=>`${count(o.run)[0].toUpperCase()+count(o.run).slice(1)} of the four in a row: ${o.sum}`}
+ next:(o:{city:string,weeks:number,run:number},_:Lang)=>`${o.city}, ${when(o.weeks)}: ${count(o.run%4+1)} in a row of the four`,
+ first:(o:{city:string,weeks:number},_:Lang)=>`${o.city}, ${when(o.weeks)}: one of the four`}

@@ -17,6 +17,8 @@ import {short,words as W} from '../../content/season-horizons'
 import * as K from '../career'
 import {standings,teams,type Row,type Standing} from '../contest'
 import {stamp,worth} from '../rivals'
+import {words as G} from '../../content/season-walls'
+import {next,run} from './four'
 import type {Memory,Round} from './facts'
 
 export type Near={name:string,team:string,by:number}
@@ -90,7 +92,14 @@ function coming(c:K.Career,l:Lang):Goal|undefined{
 
 // --- This season ----------------------------------------------------------------------------
 // `alone`: on that page the rival has a line of their own, so the score isn't a goal too.
-export function season(c:K.Career,l:Lang=tongue(),alone=false):Goal|undefined{return nearest([licence(c,l),rank(c,l),...(['bronze','silver','gold'] as const).map(t=>tour(c,t,l)),...heights(c,l),...asked(c,l),...(alone?[]:[duel(c,l)])])}
+export function season(c:K.Career,l:Lang=tongue(),alone=false):Goal|undefined{return nearest([great(c,l),licence(c,l),rank(c,l),...(['bronze','silver','gold'] as const).map(t=>tour(c,t,l)),...heights(c,l),...asked(c,l),...(alone?[]:[duel(c,l)])])}
+// The next of the four great ones. Whoever has won the last of them reads of nothing else,
+// and for everybody who may ride there it is said in the two months before.
+function great(c:K.Career,l:Lang):Open|undefined{
+ const y=c.state!;if(!K.licensed(y))return
+ const q=next(c),n=run(c),s=showOf(q.s,q.id);if(!s||!n&&(q.away>8||q.s!==c.season||!K.admission(c,s).open))return
+ const o={city:cityName(places[s.place].city,l),weeks:q.away};return {text:n?G.next({...o,run:n},l):G.first(o,l),about:'four',have:n,need:4,z:n?2:.62}
+}
 function licence(c:K.Career,l:Lang):Open|undefined{const n=c.state!.licence;return n>2?undefined:{text:W.licence({have:n},l),about:'licence',have:n,need:3,unit:'rounds',z:n/3+.05}}
 // The next door of the world ranking, in points: a place is worth what the one on it has.
 function rank(c:K.Career,l:Lang):Open|undefined{
