@@ -9,7 +9,7 @@ import {len,type Course,type P} from '../../content/courses'
 import {approach} from '../../web/stride'
 import {Eye,cueOf,type Taught} from '../../web/ride/cue'
 import {roomToTurn,roundAgain} from '../../web/ride/round-again'
-import {walk,type Walk} from './walk'
+import {walk,type Stop,type Walk} from './walk'
 
 export type Skill={
  name:string

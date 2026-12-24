@@ -1,0 +1,44 @@
+// The round of the others that can be watched: a real ride with the faults of the sheet
+// and its time, the same one every time, and nothing of it in the career.
+import assert from 'node:assert/strict'
+import {cases} from '../../tools/career/watch'
+import {coreAt} from '../../tools/career/saddle'
+import {versionFor} from '../../web/career/riding'
+import {budget,clockOf,find,most,mountOf,search,timeOf,type Want} from '../../web/career/watch/find'
+import {groundOf} from '../../web/ride/ground'
+import {Run} from '../../web/run'
+import {empty} from '../../web/sim'
+
+const core=coreAt(versionFor(0)),all=cases('fair',4,1),leads=all.filter(c=>c.who==='lead'),wanted=(c:typeof all[number]):Want=>({faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})})
+assert.ok(leads.length>8,'Somebody has set a time before you')
+let found=0
+for(const c of leads.slice(0,12)){
+ const w=wanted(c),more={core,ground:groundOf(c.course)},f=find(c.course,w,mountOf(c.h),undefined,c.seed,budget,more);if(!f)continue
+ found++
+ assert.equal(f.ride.result.status,1);assert.equal(f.ride.result.score,w.faults,'The faults of the sheet')
+ const t=timeOf(f.ride,w.from);assert.ok(Math.abs(t*f.stretch-w.time)<1e-6,'The clock ends on the time of the sheet');assert.ok(Math.abs(f.stretch-1)<=most)
+ const k=clockOf(f.ride,w.from);assert.ok(k.from>=0&&k.end>k.from&&k.end===f.ride.ticks)
+ // It is a ride like any other: what is kept of it rides the same round again.
+ const again=new Run(core,f.ride.c,f.ride.horse,f.ride.help,f.ride.fatigue,f.ride.start,structuredClone(f.ride));while(!again.finished&&again.s[0]<f.ride.ticks)again.step(empty())
+ assert.equal(again.s[29],1);assert.equal(again.s[27],w.faults);assert.ok(Math.abs(again.s[26]-f.ride.result.time)<1e-3)
+}
+assert.ok(found>=11,`${found} of 12 rounds that led can be watched`)
+// In small pieces it finds the same as in one go, and the same for the same question.
+{
+ const c=leads[1],w=wanted(c),of=()=>[c.course,w,mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)}] as const
+ const s=search(...of());let n=s.next(),pieces=0;while(!n.done){pieces++;n=s.next()}
+ const a=n.value,b=find(...of());assert.ok(a&&b&&pieces>20)
+ assert.deepEqual([a.ride.steps,a.ride.events,a.stretch,a.tries],[b.ride.steps,b.ride.events,b.stretch,b.tries])
+}
+// Nobody is shown who did not come home, and nothing that nobody could ride.
+{
+ const c=leads[0],m=mountOf(c.h)
+ assert.equal(find(c.course,{faults:0,time:40,status:1},m,undefined,1,4,{core}),undefined)
+ assert.equal(find(c.course,{faults:0,time:12,status:0},m,undefined,1,4,{core}),undefined)
+}
+// A rail of the sheet falls in the ride.
+{
+ const four=all.filter(c=>c.who==='rival'&&c.r[0]===4&&!c.r[2]&&c.kind!=='bars').slice(0,3),got=four.map(c=>find(c.course,wanted(c),mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)})).filter(f=>f)
+ for(const f of got)assert.equal(f!.ride.events.filter(e=>e.type===6).length,1)
+}
+console.log(`Watch: ${found} of 12 rounds that led are ridden again.`)
