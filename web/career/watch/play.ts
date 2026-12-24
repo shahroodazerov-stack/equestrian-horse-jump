@@ -24,7 +24,7 @@ import {RideOut} from '../../show/way-out'
 import {empty,type RideEvent} from '../../sim'
 import {arrived} from '../../travel'
 import {announce,ui} from '../../ui'
-import {hang,wardrobe} from '../../wardrobe'
+import {hang,lookOf,wardrobe} from '../../wardrobe'
 import {label,type Course} from '../../../content/courses'
 import type {Found} from './find'
 import type {Mine} from './last'
@@ -34,15 +34,16 @@ import '../../interface/finish.css'
 
 // What belongs to the player and is put back at the end.
 type Own={yard:ReturnType<typeof wardrobe>,course:Course,horse:number,run:Run,cam:number}
-type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,strides:Strides}
+type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,age:number,strides:Strides}
 let film:Film|undefined
 const eye=new PerspectiveCamera(30,1,.04,1800)
 // How long the board stands when nobody presses anything, in seconds.
 const stands=4.2
 
-// The clothes are those of the prize-giving, so everybody is known again by them.
+// The clothes are those of the prize-giving, so everybody is known again by them. There the
+// horse is never of the same colour as yours, so it is not here either.
 function pairOf(r:Round):{course:Course,yard:unknown}{
- const l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team}),horses:unknown[]=[],riders:unknown[]=[]
+ const mine=app.course.entry,l=looksOf({place:1,name:r.name,horse:r.horse,team:r.team},mine?[lookOf(mine.mount).horse.coat]:[]),horses:unknown[]=[],riders:unknown[]=[]
  horses[l.mount]={...l.horse,rider:l.who};riders[l.who]=l.rider
  for(const list of [horses,riders])for(let i=0;i<list.length;i++)list[i]??={}
  return {course:{...r.job.course,entry:{mount:l.mount,rider:l.who,name:r.name,team:r.team,horse:r.horse}},yard:{horses,riders}}
@@ -58,7 +59,7 @@ export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
  const reel=new Stock(make() as never),list=app.cfg.reduced?plain({...rec}):cuts(reel),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
  quality();prepareRide(course,app.horse);app.view.reset();app.view.land.clear();motion.reset()
- film={r,f,run:app.run,list,carry:0,done,own,held:true,strides:new Strides(course),...(mine?{mine}:{})}
+ film={r,f,run:app.run,list,carry:0,done,own,held:true,age:0,strides:new Strides(course),...(mine?{mine}:{})}
  go(start);draw(r)
  app.lastView=0;app.tickTime=performance.now()
 }
@@ -93,11 +94,16 @@ function board(){
  announce(`${r.name}, ${written(time)}, ${say}`)
 }
 // A round that was not known yet goes on to its board first: the result is why one looks.
-function press(){if(!film)return;if(film.mine&&!film.out){finish();return}end()}
+// A press that was still meant for the page before does not take the picture away.
+function press(){
+ const q=film;if(!q)return
+ q.held=true;if(q.age<48)return
+ if(q.mine&&!q.out)finish();else end()
+}
 function finish(){
  const {run}=film!;if(film!.out)return
  if(run.s[0]<run.rec.ticks)run.seek(run.rec.ticks)
- film!.out=new RideOut(run,app.course);film!.cut=undefined;board();app.view.reset()
+ film!.out=new RideOut(run,app.course);film!.cut=undefined;film!.age=0;board();app.view.reset()
 }
 export function end(){
  const q=film;if(!q)return
@@ -131,6 +137,8 @@ function pressed(){
 }
 addEventListener('keydown',e=>{
  if(app.screen!=='watch'||!film||e.metaKey||e.ctrlKey||e.altKey)return
+ // Not the keys that belong to the computer: a picture of the screen is no answer.
+ if(/^(Shift|Control|Alt|Meta|CapsLock|PrintScreen|Tab|F\d+|Audio.*)$/.test(e.key))return
  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)press()
 },true)
 on('watched',press)
@@ -143,6 +151,7 @@ onScreen('watch',{open:press,frame(now,dt){
  q.carry+=app.lastView?Math.min(dt,.1)*120:0
  app.audio.impacts.listen(app.view.listener())
  for(;q.carry>=1&&film===q;q.carry--){
+  q.age++
   if(q.carry<2)motion.previous.set(s)
   if(q.out)q.out.tick(e=>heard(e));else run.step(empty(),e=>heard(e))
   app.audio.impacts.step(app.course,s,run.rails)

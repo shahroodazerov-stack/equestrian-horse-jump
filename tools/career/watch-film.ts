@@ -4,6 +4,7 @@
 //   flock /tmp/render.lock npx tsx tools/career/watch-film.ts OUT-PREFIX [level=2] [stage=1] [kind=grandprix] [nth=0] [every=1.5] [page=1]
 // With after=1 a scripted rider rides your round first, and what is photographed is the one
 // who is still to go. passes=1 takes a class in which that one passes you, passes=0 the other.
+// unseen=1 leaves the film out and goes on to what comes after it.
 // W, H, Q (quality 0 to 3), BASE. `every` is the time between two pictures in seconds.
 import {chromium} from 'playwright'
 import * as K from '../../web/career'
@@ -53,17 +54,18 @@ try{
    throw Error('Nobody rides that time')})()`))
   await until('away');await pass(2600);await draw('away');await p.screenshot({path:out+'finish.png'});lap('finish: '+await text())
   await pass(3200);await draw('away');await p.screenshot({path:out+'held.png'});lap('three seconds later: '+await text())
+  if(o.unseen)await p.evaluate('w.seen()')
   await p.evaluate(`document.querySelector('[data-act=sheet]').click()`)
  }else{
   await p.waitForFunction('w.ready(s.disk.career)');lap('found: '+JSON.stringify(await p.evaluate('w.ready(s.disk.career)')))
   await p.waitForSelector('[data-act=watch-lead]');await p.screenshot({path:out+'page.png'})
   await p.evaluate('hold()');await p.evaluate(`document.querySelector('[data-act=watch-lead]').click()`)
  }
- await until('watch');lap('the ring stands')
+ if(!o.unseen){await until('watch');lap('the ring stands')}
  for(let i=0;i<24&&await draw('watch');i++){
   await p.screenshot({path:`${out}${String(i).padStart(2,'0')}.png`});lap('picture '+i+' at '+await p.evaluate(`(s.run.s[26]).toFixed(2)+' s, camera '+s.cam`)+', '+await text())
   await pass(every)
  }
- if(o.after){await until(await screen()==='honour'?'honour':'results');await p.waitForTimeout(500);await p.screenshot({path:out+'then.png'});lap('then: '+(await text() as string).slice(0,300))}
+ if(o.after){for(let i=0;i<300&&!['honour','results'].includes(await screen());i++){await p.waitForTimeout(100);await p.evaluate('tick(1)')};await p.waitForTimeout(500);await p.screenshot({path:out+'then.png'});lap('then: '+(await text() as string).slice(0,300))}
  lap('over, screen '+await p.evaluate('s.screen'))
 }finally{await b.close()}
