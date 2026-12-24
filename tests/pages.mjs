@@ -122,7 +122,7 @@ async function reach(p,name,again=2){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
  await p.evaluate(()=>document.activeElement?.blur())
- const all=await p.evaluate(()=>{const l=[...document.querySelectorAll('#ui :is(button,summary,input:not([hidden]),select,a[href],.scroll)')].filter(e=>e.offsetWidth);l.forEach((e,i)=>e.dataset.n=i);return l.length})
+ const all=await p.evaluate(()=>{const l=[...document.querySelectorAll('#ui :is(button,summary,input:not([hidden]),select,a[href],.scroll,tr[data-act])')].filter(e=>e.offsetWidth);l.forEach((e,i)=>e.dataset.n=i);return l.length})
  const seen=new Set()
  // Follow every direction from every control that has been reached.
  await p.keyboard.press('ArrowDown')
@@ -136,7 +136,8 @@ async function reach(p,name,again=2){
    const next=await p.evaluate(({n,way})=>{
     const e=document.querySelector(`[data-n="${n}"]`)
     if(!e)return
-    if((way==='ArrowLeft'||way==='ArrowRight')&&(e.matches('input,select')||e.dataset.step))return
+    // In a row of tabs a step leads to the next one of them.
+    if((way==='ArrowLeft'||way==='ArrowRight')&&(e.matches('input,select')||e.dataset.step&&!e.closest('.tabs')))return
     e.scrollIntoView({block:'nearest'})
     e.focus()
     // A list scrolls to its end first.
@@ -162,7 +163,8 @@ const routes={
  'Main menu':[],Training:['else','train'],'Cross-country school':['else','train','drill2','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
  'Before a Grand Prix':['else','circuit','enterGP'],'The second row before a ride':['else','circuit','enterGP','before-more'],'Course guide':['else','circuit','enterGP','before-more','guide'],'Plan the turns':['else','circuit','enterGP','before-more','design'],
  Assists:['else','circuit','enterGP','aids'],'Before a dressage test':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Before a cross-country ride':['else','train','drill2','school5'],'Before a championship round':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','before-more','draw'],
- ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
+ 'Controls, reins':['else','settings','controls'],...Object.fromEntries(['legs','seat','gaits','camera','game','sticks'].map(g=>['Controls, '+g,['else','settings','controls','group-'+g]])),'Controls of a dressage test':['else','comp','disc1','quick0','before-more','controls'],
+ ...Object.fromEntries(['Riding','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
 Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn'],
@@ -220,7 +222,7 @@ try{
     do{before=html;html=html.replace(/⟦[^⟦⟧]*⟧/g,'')}while(html!==before)
     const box=document.createElement('template');box.innerHTML=html
     const out=[],walk=document.createTreeWalker(box.content,NodeFilter.SHOW_TEXT);while(walk.nextNode())out.push(walk.currentNode.data.trim())
-    for(const e of box.content.querySelectorAll('[title],[aria-label]'))out.push(e.title,e.getAttribute('aria-label')??'')
+    for(const e of box.content.querySelectorAll('[title],[aria-label]'))out.push(e.title??'',e.getAttribute('aria-label')??'')
     return out.filter(t=>/\p{L}{3}/u.test(t))
    }))if(!found.has(line))found.set(line,name)
   }
@@ -235,7 +237,7 @@ try{
   assert.equal(await at(p),'lesson','The plate waits on it without a key');await plate(p,'First start')
   for(let i=0;await at(p)!=='settings'&&i<12;i++){await p.keyboard.press('ArrowDown');await plate(p,'First page')}
   await p.keyboard.press('Enter');assert.equal(await heading(p),'Settings')
-  for(let i=0;i<3;i++)await p.keyboard.press('KeyE')
+  await p.keyboard.press('KeyE')
   assert.match(await p.locator('.tab.active').innerText(),/Graphics/i)
   await p.locator('[data-step=quality]').focus()
   await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/i)
@@ -243,10 +245,25 @@ try{
   await p.keyboard.press('ArrowDown');assert.equal(await at(p),'render')
   await p.keyboard.press('ArrowLeft');assert.notEqual(await p.locator('[data-pref=render]').inputValue(),'1')
   await act(p,'reset');assert.equal(await p.locator('[data-pref=render]').inputValue(),'1')
-  // Give Jump the J key. The key moves over and the prompt follows.
-  await act(p,'tab1');await act(p,'bind-jump');await p.keyboard.press('KeyJ')
-  assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'J')
+  // Give the legs the J key with keys alone: the line, the key, and the prompt follows.
+  const key=k=>p.locator(`[data-act=bind-${k}] .key`).innerText(),told=()=>p.locator('#aid').innerText()
+  await act(p,'tab0');await p.locator('[data-act=controls]').focus();await p.keyboard.press('Enter')
+  assert.equal(await heading(p),'Controls');assert.equal(await at(p),'bind-short');await plate(p,'Controls')
+  await p.keyboard.press('KeyE');assert.equal(await at(p),'bind-jump','The next group, on the same line of the list');await plate(p,'The next group')
+  await p.keyboard.press('Enter');assert.match(await told(),/Press a key or a button/);await p.keyboard.press('KeyJ');assert.equal(await key('jump'),'J');assert.equal(await at(p),'bind-jump','The cursor stays on the line')
+  // Esc leaves a line that waits, and only that.
+  await p.keyboard.press('Enter');await p.keyboard.press('Escape');assert.equal(await key('jump'),'J');assert.equal(await heading(p),'Controls')
+  // A key that was in use changes places, and the page says so with both lines.
+  await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');await p.keyboard.press('KeyQ')
+  assert.equal(await key('latL'),'Q');assert.match(await told(),/Left leg\s+Q\s+Left rein\s+Z/);await act(p,'group-reins');assert.equal(await key('short'),'Z')
+  await p.keyboard.press('Escape');assert.equal(await at(p),'controls','The cursor returns to its line')
   await p.keyboard.press('Escape');assert.equal(await at(p),'settings','The cursor returns to its line')
+  // The assists page names the key of the player.
+  await act(p,'settings');await act(p,'aids');await act(p,'preset-expert');assert.match(await p.locator('#yours').innerText(),/distance, legs, reins, turns and seat/,'The mouse chooses a set as well');await p.locator('[data-aid=balance]').focus();assert.match(await told(),/Off\s+Z\s+E/,'The rein has the key of the player')
+  // One key from there to the training ring, and in its pause both pages again.
+  await act(p,'preset-club');await p.keyboard.press('KeyT');await p.waitForSelector('#hud');await p.waitForFunction(()=>window.still.draws>5);await p.keyboard.press('Escape');await p.waitForSelector('[data-act=continue]')
+  await act(p,'aids');assert.equal(await p.locator('[data-act=try-it]').count(),0,'The ride is one press away');await p.keyboard.press('Escape');await act(p,'controls');assert.equal(await heading(p),'Controls');await p.keyboard.press('Escape');assert.equal(await at(p),'controls')
+  await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // Through the second page and back out the same way. A page opens on its
   // main control, and the way back leads to where one was.
   await hub(p);await p.locator('.home [data-act=circuit]').focus()
@@ -260,9 +277,10 @@ try{
   await p.mouse.move(1200,300);assert.equal(await at(p),'train','The plate stays when the mouse leaves it')
   await p.keyboard.press('ArrowUp');assert.notEqual(await at(p),'train','Keys go on from where the mouse was')
   await p.keyboard.press('Escape');await p.waitForSelector('.home')
-  await p.reload();await p.waitForSelector('.home');await act(p,'settings');await act(p,'tab1')
-  assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'J','Keys are kept')
-  await act(p,'reset');assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'Space')
+  await p.reload();await p.waitForSelector('.home');await act(p,'settings');await act(p,'controls');await act(p,'group-legs')
+  assert.equal(await key('jump'),'J','Keys are kept')
+  // Everything back, on the second press.
+  await p.keyboard.press('KeyR');assert.equal(await key('jump'),'J');await p.keyboard.press('KeyR');assert.equal(await key('jump'),'Space');assert.equal(await key('latL'),'Z')
   // The week of a horse: the arrows go through the days and through what a day
   // can be, Sunday answers at once, and there is a way back.
   await visit(p,['found','stable','yard-week']);assert.equal(await at(p),'week-day0','The sheet starts on Monday')
@@ -310,22 +328,34 @@ try{
   for(let i=0;await at(p)!=='settings'&&i<12;i++)await tap(p,13)
   await tap(p,0);assert.equal(await heading(p),'Settings')
   assert.match(await p.locator('.crumb').innerText(),/^B/)
-  await tap(p,5);await tap(p,5);assert.match(await p.locator('#pad').innerText(),/Xbox Wireless Controller/)
-  await tap(p,1);await p.waitForSelector('.home')
+  for(let i=0;await at(p)!=='controls'&&i<9;i++)await tap(p,13)
+  await tap(p,0);assert.match(await p.locator('#under').innerText(),/Reins on the triggers, Xbox Wireless Controller/)
+  // The left rein goes to the button of the left leg, and that one takes the trigger.
+  const but=k=>p.locator(`[data-act=bind-${k}] .but`).innerText()
+  assert.equal(await but('short'),'LT');await tap(p,0);assert.match(await p.locator('#aid').innerText(),/Press a key or a button/);await tap(p,4)
+  assert.equal(await but('short'),'LB');assert.match(await p.locator('#aid').innerText(),/Left rein\s+LB\s+Left leg\s+LT/);assert.match(await p.locator('#under').innerText(),/^Your own/)
+  // The bumpers lead to the next group, on a pad that has moved as well.
+  await tap(p,5);assert.equal(await but('latL'),'LT')
+  // A layout puts all buttons where it has them.
+  await act(p,'group-sticks');await p.locator('[data-act=stick-layout]').focus();await tap(p,15);assert.match(await p.locator('#under').innerText(),/^Reins on the triggers/);await tap(p,15);assert.match(await p.locator('#under').innerText(),/^Legs on the triggers/);await act(p,'group-legs');assert.equal(await but('latL'),'LT');await act(p,'group-sticks');await p.locator('[data-act=stick-layout]').focus();await tap(p,14);await act(p,'group-legs');assert.equal(await but('latL'),'LB')
+  // The first round is ridden with the leg on X.
+  await p.locator('[data-act=bind-jump]').focus();await tap(p,0);await tap(p,2);assert.equal(await but('jump'),'X')
+  await tap(p,1);await tap(p,1);await p.waitForSelector('.home')
   for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
   await tap(p,0);await p.waitForSelector('#hud')
   await p.waitForFunction(()=>document.querySelector('#note')?.innerText)
   assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
-  // A push of the stick makes him walk on, and A, both legs once a stride, does the rest.
+  // A push of the stick makes the horse walk on, and X, both legs once a stride, does the rest.
   await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0})
-  await p.evaluate(()=>{const look=()=>{const on=performance.now()%540<170;pad.buttons[0]={pressed:on,value:+on};if(document.querySelector('#hud'))requestAnimationFrame(look)};look()})
+  await p.evaluate(()=>{window.named=new Set();const look=()=>{const on=performance.now()%540<170;for(const k of document.querySelectorAll('#note kbd,#cue kbd'))window.named.add(k.textContent);pad.buttons[2]={pressed:on,value:+on};if(document.querySelector('#hud'))requestAnimationFrame(look)};look()})
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   // The lesson lasts a minute. The clock may run faster from here.
   await p.evaluate(()=>{window.warp=4})
   await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^Clear$/i)
   assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
+  const names=await p.evaluate(()=>[...window.named]);assert.ok(names.includes('X')&&!names.includes('A'),'The ring names the button of the player: '+names)
   await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
   console.log('Controller: menu, settings and a clear first round')
   await p.context().close()

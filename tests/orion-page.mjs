@@ -8,7 +8,7 @@ try{
  await p.goto(process.env.BASE||'http://localhost:5173/')
  const click=name=>p.locator('[data-act="'+name+'"]').first().click()
  if(process.argv.includes('--offline')){
-  await click('settings');await click('tab6')
+  await click('settings');await click('tab4')
   await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('MB'))
   await click('offline')
   await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('verified')&&!!navigator.serviceWorker.controller)

@@ -8,6 +8,7 @@ import {lookOf} from '../../wardrobe'
 import {persist,settings} from '../apply'
 import {page} from '../flow'
 import {colours,toast} from '../format'
+import {doorFrame} from '../../interface/door'
 import {minutes,seconds} from '../../interface/names'
 import {previewArena} from '../preview'
 import {notify} from '../ride/hud'
@@ -25,4 +26,5 @@ export const career=careerPages({
  arrive:(m,then)=>arrival(app.disk.career,m,then),
  ride(c,fatigue,from){app.tiredFrom=fatigue;app.rideStart=from;begin()}
 })
-onScreen('career',{open:career.open})
+onScreen('career',{open:career.open,frame:doorFrame})
+onScreen('found',{frame:doorFrame})

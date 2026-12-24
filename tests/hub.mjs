@@ -174,7 +174,7 @@ try{
  await click('hud');await capture('hud-on');await click('hud');await capture('hud-off')
  console.log('First refusal and slow-motion coaching verified')
  await click('back');await click('home')
- await click('settings');await click('tab6')
+ await click('settings');await click('tab4')
  const exported=page.waitForEvent('download')
  await click('export')
  const file=await exported
