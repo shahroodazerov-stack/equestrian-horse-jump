@@ -16,7 +16,7 @@ export const seat={
  back:.2,ahead:.45,follow:1.15, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  down:.325,        // radians it looks down, so that the hands are in the picture
  lift:.035,        // and so much less over a fence, where he looks up and on
- land:.07,         // and more on the way down, where he sees his hands and the neck before the ground
+ land:.082,        // and more on the way down, where he sees his hands and the neck before the ground
  reach:.8,         // radians he looks further down for each metre that he is lifted over his hands, or they would leave the picture
  after:18,         // how quickly that follows, in parts of the rest a second
  steady:.12,       // how much of the nod of the horse the eyes let through
