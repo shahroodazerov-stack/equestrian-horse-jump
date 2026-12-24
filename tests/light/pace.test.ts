@@ -51,7 +51,7 @@ assert(a.sky>.3&&a.sky<.38,'the horizon lies a third from the top');assert(c.sky
 // Six, three and one stride before the take-off: how much of the ground in front of
 // the fence is free of the horse and his rider, and whether the whole fence is in the picture.
 function reading(shots:Shot[]){
- const none=()=>({free:0,whole:0,deep:0,n:0}),rows:Record<number,ReturnType<typeof none>>={6:none(),3:none(),1:none()},p=new T.Vector3()
+ const none=()=>({free:0,whole:0,deep:0,hid:0,n:0}),rows:Record<number,ReturnType<typeof none>>={6:none(),3:none(),1:none()},p=new T.Vector3()
  for(let i=1;i<shots.length;i++)for(const k of [6,3,1]){
   const {s,eye}=shots[i],before=shots[i-1].s,m=1.9+k*3.4
   if(s[20]<0||s[19]>=0||!(before[21]>m&&s[21]<=m)||before[20]!==s[20])continue
@@ -62,12 +62,15 @@ function reading(shots:Shot[]){
   let seen=0;for(let j=0;j<=20;j++){const x=at(-1.9,(j/20-.5)*g.w).x;if((x<left||x>right)&&Math.abs(x)<1)seen++}
   // The last stride before the take-off, in lines of 720: so finely can the distance be read.
   row.deep+=360*(at(-1.9,0).y-at(-5.3,0).y);row.free+=seen/21;row.whole+=Number(Math.abs(at(0,-g.w/2,g.h).x)<1&&Math.abs(at(0,g.w/2,g.h).x)<1&&at(0,0,g.h).y<1);row.n++
+  const mid=at(-1.9,0).x;row.hid+=Number(mid>left&&mid<right)
  }
  return rows
 }
 const read=reading(now),old=reading(then)
-for(const k of [6,3,1])console.log(k,'strides out: free',(100*read[k].free/read[k].n).toFixed(0)+'% of the take-off line, whole fence in',read[k].whole+'/'+read[k].n,'the last stride is',(read[k].deep/read[k].n).toFixed(0),'lines deep, high stand',(100*old[k].free/old[k].n).toFixed(0)+'%',old[k].whole+'/'+old[k].n,(old[k].deep/old[k].n).toFixed(0))
+for(const k of [6,3,1])console.log(k,'strides out: free',(100*read[k].free/read[k].n).toFixed(0)+'% of the take-off line, whole fence in',read[k].whole+'/'+read[k].n,'the last stride is',(read[k].deep/read[k].n).toFixed(0),'lines deep, its middle hidden before',read[k].hid,'fences. High stand',(100*old[k].free/old[k].n).toFixed(0)+'%',old[k].whole+'/'+old[k].n,(old[k].deep/old[k].n).toFixed(0))
 for(const k of [6,3,1]){assert(read[k].free/read[k].n>.5,'the take-off can be seen '+k+' strides out');assert.equal(read[k].whole,read[k].n,'the whole fence is in the picture '+k+' strides out')}
+// Three strides out the lens has gone to the side, and he sees the place where he wants to take off.
+assert(read[3].hid<=read[3].n/4,'the middle of the take-off is free three strides out')
 // A replay repeats every movement, at any rate of frames and from any moment.
 const again=film(0);now.forEach((f,i)=>assert(f.pos.equals(again[i].pos)&&f.roll===again[i].roll))
 for(const cam of [0,2]){

@@ -25,7 +25,8 @@ export const arc={
  edge:4,         // which count from the middle of the lane outwards within so many metres,
  calmly:5,       // and the lens answers to them this fast and no faster, because it can swing at nine metres a second
  grow:1.8,       // metres it falls back as well while it is up. Without them it has to look down so far that the sky leaves the picture
- middle:1,       // how much of its place beside the horse it gives up over the fence
+ middle:1,       // how much of its place beside the horse it gives up over the fence, clear of the wing,
+ aside:[1.6,8],  // from so many metres on either side of the rail, and in so many metres it goes there and back. Before and after that it stands beside him, or the pair would cover the take-off of the next fence in a line
  tilt:.38,       // how much of the rise it looks down again. At 1 the pair keeps its exact place
  steep:.47,      // the same in open country, where the ground falls away under him
  calm:.7,        // the same with reduced motion, where it neither rises nor falls back
@@ -95,11 +96,13 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
   for(let i=1;i<list.length;i++){const from=list[i-1].at+list[i-1].deep;k*=1-down[i-1]*.5*(1-Math.cos(2*Math.PI*clip((at-from)/(list[i].at-from))))}
   return k
  }
+ // How far it has gone to the middle of the fence that it crosses.
+ const inward=({list}:Line,at:number)=>{let out=1;for(const f of list)out*=step((Math.max(f.at-at,at-f.at-f.deep)-arc.aside[0])/arc.aside[1]/(far>1?1.6:1));return 1-out}
  // The lens stands at x, v and would hang at this height, the horse is at hx, hv, and next
- // is the fence he jumps next, time in seconds. Answers with the metres to rise and the share of the way up, from 0 to 1.
+ // is the fence he jumps next, time in seconds. Answers with the metres to rise, the share of the way up and that of the way to the middle, from 0 to 1.
  let last=-1,share=0,speed=0,top=0,asked=-9,taken=-1,since=-99,lift=0,climb=0,goalWas=0,slopeWas=0,fresh=true
  return (x:number,v:number,hx:number,hv:number,height:number,next:number,time:number)=>{
-  let open=1,sum=0,high=0,beside=1,weight=0,tall=0
+  let open=1,sum=0,high=0,beside=1,weight=0,tall=0,outside=1
   const add=(share:number,lift:number)=>{open*=1-share;sum+=share;high+=share*lift},rise=(top:number)=>soft(Math.max(0,top+arc.clear-height))
   const now=next<0?-9:turn[next]
   // Which of two fences side by side he has jumped shows in the moment when the ride asks for the
@@ -117,6 +120,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
    const all=group.filter(l=>now>=l.first&&now-1<=l.last).map(line=>{
     const {at,off,half}=place(line,hx,hv),up=rise(crest(line,at-arc.behind)),long=arc.long*far*Math.sqrt(Math.max(.25,rise(line.top))),end=line.list.at(-1)!.at,room=off-half-arc.beside-.3*Math.hypot(Math.max(0,-at,at-end),4)
     const stays=now-1===line.last&&line.list.at(-1)!.gate!==taken?1-step((time-since)/arc.leave):1
+    outside*=1-stays*inward(line,at-arc.behind)*(1-step(room/arc.out))
     return {share:stays*way(line,at-arc.behind,long)*(1-step(room/arc.out)),up}
    })
    const top=Math.max(0,...all.map(q=>q.share));if(!top)continue
@@ -151,7 +155,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
    slopeWas=slope
   }
   goalWas=want
-  return {lift:Math.max(0,lift),share:1-open}
+  return {lift:Math.max(0,lift),share:1-open,middle:1-outside}
  }
 }
 // Lift the lens by so much and keep the pair as large, and nearly where it was in the frame.

@@ -3,7 +3,8 @@
 // places beside the ring rise above the horizon and the fence with its take-off
 // stands free beside the horse.
 import {clip} from '../mesh'
-import {pursuit} from '../pursuit'
+import {pursuit,Spring} from '../pursuit'
+import type {Course} from '../../content/courses'
 export type Stand={back:number,high:number,side:number,wide:number,sky:number}
 export const stands={
  // metres behind the middle of the horse, above his ground and to the right,
@@ -45,6 +46,28 @@ export function weight(){
 }
 const smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
+// On the way to a fence the pair must not cover its middle. Out of a turn the lens comes
+// round late and would hang straight behind him just when he looks for his distance.
+export const approach={
+ beside:.98,    // metres that the lens stands to the right of the line from the horse to the take-off
+ from:[4.6,3],  // seconds before the take-off between which it goes there
+ until:.7,      // and in which it lets go again, because over the fence it belongs in the middle
+ swift:3.4,     // how quickly it answers. Lower is heavier
+ turn:.4        // the less of it the point goes along that it looks at, the more it turns to the pair, which would come near the edge of the picture
+}
+export function aside(){
+ const way=new Spring();let last=-1
+ // over: how far the lens has gone to the middle of a fence it crosses. Answers in metres to the right of him.
+ return (course:Course,s:Float32Array,at:{x:number,z:number},over:number,cut:boolean)=>{
+  const g=s[24]<0?undefined:course.g[s[24]],time=s[0]/120,dt=time-last;last=time;let goal=0
+  if(g?.k&&s[19]<0){
+   const x=g.p[0]-1.9*g.d[0]-s[1],z=-g.p[1]+1.9*g.d[1]+s[2],far=Math.hypot(x,z)||1,on=(x*Math.sin(s[3])-z*Math.cos(s[3]))/far,left=on*far/Math.max(4.5,s[4]),[a,b]=approach.from
+   const lack=approach.beside-((at.x-s[1])*-z+(at.z+s[2])*x)/far
+   goal=smooth((a-left)/(a-b))*smooth(left/approach.until)*smooth((on-.95)/.04)*(1-over)*.5*(lack+Math.hypot(lack,.12))
+  }
+  return way.track(goal,cut||dt<0||dt>.55?0:dt,approach.swift)
+ }
+}
 export function standing(f:ReturnType<ReturnType<typeof pursuit>>,dist:number,fov:number,speed:number,gaze:number,walk=0){
  const own=stands[follow.stand],t=clip((dist-follow.near)/(follow.far-follow.near)),beyond=Math.max(0,dist-follow.far),pace=f.inset/.27
  const of=(k:keyof Stand)=>mix(own[k],stands.high[k],t)

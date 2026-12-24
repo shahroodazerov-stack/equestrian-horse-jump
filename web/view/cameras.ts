@@ -12,7 +12,7 @@ import {chaseFrame,pursuit} from '../pursuit'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
 import {afterFall,type Fallen} from './fallen'
-import {downFor,standing,weight} from './follow'
+import {approach,aside,downFor,standing,weight} from './follow'
 import {arc,crane as raise,overFences} from './over-fences'
 import {saddle,seat} from './saddle'
 import {television} from './tv'
@@ -21,7 +21,7 @@ const {sin,cos,PI}=Math,smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
 export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number}}
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
- const chase=pursuit(),carry=weight(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television()
+ const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television()
  let lens:Lens=steadyLens
  let yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
@@ -148,8 +148,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
      target.y=pos.y-(ahead-nearer)*Math.tan(to.pitch)
      // It crosses the fence nearer to its middle, clear of the wing.
-     if(low&&!comfort){const over=low.side*arc.middle*flight.share;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over}
+     if(low&&!comfort){const over=low.side*arc.middle*flight.middle;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over}
     }
+    // Before the next fence it stands clear of the pair, so that the take-off can be seen.
+    if(low){const over=free(course,s,pos,flight.middle,cut);pos.x+=ox*over;pos.z+=oz*over;target.x+=ox*over*approach.turn;target.z+=oz*over*approach.turn}
    }
    if(cam!==2&&cam!==4&&cam!==8&&cam<9&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
