@@ -126,12 +126,12 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
 // the loop of the game: every picture is a new one, the horse and its hoof go on
 // from picture to picture, and never by a jump.
 {
- let still=0,jerk=0,pictures=0,low=1,far=0
+ let still=0,jerk=0,pictures=0,low=1,far=0,snap=0
  for(const [site,number] of [[0,1],[5,3],[20,6]] as const){
   const rec=klass(site,0,8,site*7+3)[number],film=new Stock(again(rec) as never),d=decisive(film,rec.result.status===1)
   if(!d?.study.hoof)continue
   const run=again(rec),s=run.s,m=pace(d),pose=new PoseBuffer(),limb=d.study.hoof.limb,f=48+limb*4
-  run.seek(d.from);let carry=0,was:number[]|undefined,gone=0
+  run.seek(d.from);let carry=0,was:number[]|undefined,gone=0,swung=0
   while(s[0]<d.to){
    const v=speedAt(m,s[0]);carry+=2*v
    while(carry>=1&&s[0]<d.to){if(carry<2)pose.previous.set(s);run.step({} as never,()=>{});carry--}
@@ -141,13 +141,15 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
     if(t<1e-4)still++
     // Metres for each tick of the ride: the pace of the horse stays, whatever the pace of the picture.
     const now=step/t;if(gone&&Math.abs(now/gone-1)>.12)jerk++;gone=now
-    const hoof=Math.hypot(at[3]-was[3],at[4]-was[4],at[5]-was[5])/t;far=Math.max(far,hoof)
-   }else gone=0
+    const hoof=Math.hypot(at[3]-was[3],at[4]-was[4],at[5]-was[5])/t;far=Math.max(far,hoof);if(swung)snap=Math.max(snap,Math.abs(hoof-swung));swung=hoof
+   }else gone=swung=0
    was=at
   }
  }
- console.log(`${pictures} pictures of slow motion, down to ${low.toFixed(3)}: ${still} stood, ${jerk} jumped, the hoof went at most ${(far*120).toFixed(0)} m/s`)
- assert.ok(far*120<18,'A hoof goes some 14 m/s, and a jump would be faster');assert.ok(pictures>300);assert.equal(still,0);assert.equal(jerk,0)
+ console.log(`${pictures} pictures of slow motion, down to ${low.toFixed(3)}: ${still} stood, ${jerk} jumped, the hoof went at most ${(far*120).toFixed(1)} m/s and changed by ${(snap*120).toFixed(1)} from one picture to the next`)
+ // A jump would show in one picture alone. The most is where the hind foot leaves
+ // the ground 1.5 m behind the horse and has to catch up with him.
+ assert.ok(far*120<22,'A hoof goes some 14 m/s, and 20 where it leaves the ground');assert.ok(snap*120<7,'A hoof jumps from one picture to the next');assert.ok(pictures>300);assert.equal(still,0);assert.equal(jerk,0)
 }
 if(process.env.SAY)console.log([...texts].sort().join('\n'))
 console.log(`${rounds} rounds, ${oneRail} with one rail`,kinds,causes)

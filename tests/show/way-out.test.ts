@@ -41,4 +41,5 @@ for(const [site,k] of [[1,0],[5,1],[9,2],[20,1],[27,2],[30,0]]){
  run.finish(run.finished?0:6);one(run,`${c.name}, 22`);newer+=rides-was
 }
 assert.ok(newer>=4,`only ${newer} rides of revision 22 got home`)
-assert.ok(rides>=60&&tight>1);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')
+// He and the knees of his rider are .9 m wide.
+assert.ok(rides>=60&&tight>.8,`${tight.toFixed(2)} m from something`);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')

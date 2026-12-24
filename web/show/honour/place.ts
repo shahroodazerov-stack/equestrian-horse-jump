@@ -23,8 +23,8 @@ export function fullest(places:ArrayLike<number>):Side{
 
 // --- The lane ----------------------------------------------------------------
 // It runs beside the boards, see web/show/plan.ts. With less free ground than this
-// nobody canters there, and the lap is left out.
-export const enough=1
+// nobody canters there: in a bend a horse swings out by half a metre, and the lap is left out.
+export const enough=1.3
 export const lane=(c:Course,side:Side):Lane=>track((x,y)=>free(c,x,y),side)
 export {step as stride}
 // The point after `d` metres, which way it goes there, and what lies on the left.

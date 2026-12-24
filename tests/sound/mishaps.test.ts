@@ -85,7 +85,7 @@ function rough(i:number){
 }
 const count:Record<string,number>={}
 let swings=0,strides=0,falls=0
-for(const i of [1,2,8,13,17]){
+for(const i of [1,8,13,17,33]){
  const ride=rough(i),run=new Run(wasm,ride.c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,c=ride.c,fx=new Impacts(),takes=new Takes(),said:typeof fx.answers.list=[]
  const events:{tick:number,type:number,value:number}[]=[],lost=new Set<number>(),mood:number[]=[];let down=0
  const step=(to:number,sink:typeof said)=>{while(!run.finished&&s[0]<to){run.step(empty(),e=>{fx.event(e,c,s);if(sink===said)events.push({tick:e.tick,type:e.type,value:e.value});if(sink===said&&e.type===H.RiderFall)down=e.tick;if(e.type===1&&e.limb===3&&(s[St.Irons]||s[St.Down]))lost.add(e.tick)});fx.step(c,s,run.rails);sink.push(...fx.answers.list.splice(0));mood[s[0]]=talk(s,c)}}
