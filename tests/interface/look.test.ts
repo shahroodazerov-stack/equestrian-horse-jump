@@ -28,7 +28,10 @@ const rules:[name:string,bad:RegExp][]=[
 const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/yard/pages/field.css','url(/stable/field.webp)','The photograph of the field, on which the horses stand'],
  ['web/interface/barn-front.css','url(/','The barn as a still, until the living one is drawn'],
- ['web/style.css','url(/home-','The same still on the first page']
+ ['web/style.css','url(/home-','The same still on the first page'],
+ ['web/interface/stage.css','linear-gradient(','The one shade between picture and letters. It is made here for all pages and nowhere else'],
+ ['web/interface/stage.css','text-transform:uppercase','The name of a page and what one can choose stand in wide capitals'],
+ ['web/interface/front.css','text-transform:uppercase','The mark and the choices of the main menu']
 ]
 // What a sheet still has wrong, while somebody is at work on it. It may only fall.
 const open:Record<string,number>={'web/career.css':1,'web/yard/pages/stud.css':4,'web/yard/pages/week.css':2,'web/yard/pages/wait.css':46,'web/yard/pages/hand.css':4,'web/yard/pages/letter.css':31}
