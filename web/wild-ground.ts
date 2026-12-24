@@ -135,14 +135,14 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     {float turf_=g_*(1.-smoothstep(45.,95.,d))*step(depth,-.02);
      if(turf_>.01){
       float slow_=noise(q*.036+61.)*.6+noise(q*.13+17.)*.4,share=coarseShare(slow_,mown),foot=max(length(dx3),length(dy3)),small_=1.-smoothstep(.07,.24,foot),wide_=1.-smoothstep(.30,.80,foot),near_=1.-smoothstep(4.5,15.,d);
-      vec2 warp=bent(q),crown=crownAt(q,warp,share);float top=max(crown.x*small_,crown.y*1.15*wide_),high=mix(.055,.085,mid)*(1.-.35*mown);
+      vec2 warp=bent(q),crown=crownAt(q,warp,share);float top=max(crown.x*small_*(1.-near_*.35)*mix(1.,.45+1.1*noise(q*vec2(21.,27.)),small_*(1.-smoothstep(9.,22.,d))),crown.y*1.05*wide_),high=mix(.055,.085,mid)*(1.-.35*mown);
       col=mix(col,turfTone(q,col,crown.y*wide_),turf_);
       // Between the bunches lies thatch: straw, moss and a little earth.
-      float gap=(1.-smoothstep(.05,.42,top))*small_;col=mix(col,vec3(.118,.096,.052)*(.55+.8*noise(q*31.)),turf_*gap*mix(.16,.46,near_)*(.45+.8*noise(q*.8+55.)));
-      col*=mix(1.,mix(.66,1.20,smoothstep(.05,.80,top)),turf_*max(small_,wide_*.6))*mix(1.,.80,near_*turf_);
-      ${low?'':`if(d<26.){vec2 L=normalize(sunAt.xz);open_*=mix(1.,.30+.70*sunOn(q,warp,share,max(crown.x*high*.55,crown.y*high*.9),vec2(high,high*2.1),L,max(.12,sunAt.y/max(.05,length(sunAt.xz)))),turf_*(1.-smoothstep(14.,26.,d)));}`}
-      cavity*=mix(1.,mix(.72,1.12,smoothstep(.0,.7,top)),turf_*small_);
-      float e_=.05;vec2 rise=vec2(crownAt(q+vec2(e_,0.),warp,share).x-crown.x,crownAt(q+vec2(0.,e_),warp,share).x-crown.x);slope_=slope_*mix(1.,.55,near_*turf_)+vec2(-rise.x,rise.y)*.55*turf_*small_;}}`}
+      float gap=(1.-smoothstep(.05,.42,top))*small_;col=mix(col,vec3(.140,.116,.068)*(.55+.8*noise(q*31.)),turf_*gap*mix(.16,.46,near_)*(.45+.8*noise(q*.8+55.)));
+      col*=mix(1.,mix(.76,mix(1.18,.98,near_),smoothstep(.0,.90,top)),turf_*max(small_,wide_*.6))*mix(1.,.88,near_*turf_);
+      ${low?'':`if(d<26.){float e_=.05;vec2 rise=vec2(crownAt(q+vec2(e_,0.),warp,share).x-crown.x,crownAt(q+vec2(0.,e_),warp,share).x-crown.x);slope_=slope_*mix(1.,.55,near_*turf_)+vec2(-rise.x,rise.y)*.55*turf_*small_*(1.-smoothstep(14.,26.,d));vec2 L=normalize(sunAt.xz);open_*=mix(1.,.30+.70*sunOn(q,warp,share,max(crown.x*high*.55,crown.y*high*.9),vec2(high,high*2.1),L,max(.12,sunAt.y/max(.05,length(sunAt.xz)))),turf_*(1.-smoothstep(14.,26.,d)));}`}
+      cavity*=mix(1.,mix(.74,mix(1.12,.95,near_),smoothstep(.0,.9,top)),turf_*small_);
+     }}`}
     // What the trees have dropped: petals or leaves, one by one near the lens and as a tint further off.
     ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*(1.-.93*mown)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
 ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*31.+float(i)*17.3,cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,1.55);float k=step(h,f*mix(.62,.95,smoothstep(.12,.42,wood)))*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9))':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}`:''}

@@ -143,7 +143,7 @@ const trodden=`
   for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=c0+vec2(i,j);float a=hash(c+12.7);if(a>share)continue;
    vec2 d=q-c-vec2(hash(c+3.1),hash(c+8.7));float t=6.283*hash(c+5.3),deep=.35+.65*hash(c+2.9);d=vec2(d.x*cos(t)+d.y*sin(t),(d.y*cos(t)-d.x*sin(t))*1.28);
    float r=length(d)/(.30+.16*hash(c+6.6)),bowl=1.-smoothstep(.35,1.15,r),l=(r-1.25)/.25;
-   m=mix(m,0.,(1.-smoothstep(1.,1.4,r))*.7)+deep*(-bowl*(.75+.35*d.x/size*.2)+.42*exp(-l*l)*step(r,2.)*(.3+1.1*vn(p*26.+c)));}
+   m=mix(m,0.,(1.-smoothstep(1.,1.4,r))*.7)+deep*(-bowl*(.72+.30*d.x)+.42*exp(-l*l)*step(r,2.)*(.3+1.1*vn(p*26.+c)));}
   return m*size;}
 `
 const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
@@ -284,6 +284,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
   }
  }
  const grow=([a,b,c0,d]:Rect,n:number):Rect=>[a-n,b-n,c0+n,d+n]
+ let known:T.WebGLRenderer|undefined;const again=()=>{started=false;stale=true}
  const size=new T.Vector2(),info={x:0,z:0}
  // Where the lens looks at the sand from close by.
  function aim(lens:T.PerspectiveCamera){
@@ -293,6 +294,8 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
  }
  function update(r:T.WebGLRenderer,lens:T.Camera){
   if(!(lens instanceof T.PerspectiveCamera))return
+  // A card that was lost comes back empty.
+  if(!known){known=r;r.domElement.addEventListener?.('webglcontextrestored',again)}
   const to=r.getRenderTarget();r.getDrawingBufferSize(size)
   // A small picture inside the picture lives with what is there.
   if(to&&to.width<size.x*.6&&held)return
@@ -333,7 +336,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
    if(fresh.length>24)stale=true
   },
   clear(){if(count!==before){count=before;geo.instanceCount=count;stale=true}},
-  dispose(){for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}tall.dispose();done.dispose();tile.dispose();wide.dispose()}
+  dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}tall.dispose();done.dispose();tile.dispose();wide.dispose()}
  }
 }
 export type Sand={press:Press,clear():void,area:T.Vector4,update(r:T.WebGLRenderer,lens:T.Camera):void,dispose():void}
@@ -436,7 +439,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    material.specularColor*=.50;material.specularF90=.35;
   `).replace('#include <aomap_fragment>',`
-   ${near?'reflectedLight.directDiffuse*=mix(.30,1.,sandShade)*mix(1.,groundCavity*1.16,.50);reflectedLight.directSpecular*=sandShade;':''}
+   ${near?'reflectedLight.directDiffuse*=mix('+(course.night?'.72':'.30')+',1.,sandShade)*mix(1.,groundCavity*1.16,.50);reflectedLight.directSpecular*=sandShade;':''}
    ${g.lamps&&standard?`{// Each mast draws a long, faint streak of light on the damp lanes towards the lens.
     vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(-groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=.06+.42*sheen_;vec3 streak=vec3(0.);
     for(int i=0;i<4;i++){vec3 l_=vec3(i%2==0?-50.:50.,21.,i<2?-57.:57.)-vec3(groundAt.x,0.,groundAt.y);float d_=length(l_);l_/=d_;vec3 h_=normalize(l_+v_);float nh=max(0.,dot(n_,h_)),f_=.035+.965*pow(1.-max(0.,dot(v_,h_)),5.);
@@ -449,7 +452,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
   `)
  }
  // The way of the harrow is written into the shader.
- mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,g.lamps?1:0,standard?1:0].join('-')
+ mat.customProgramCacheKey=()=>['arena-sand',rake.x.toFixed(6),rake.width,g.width,g.lamps?1:0,standard?1:0,course.night?1:0].join('-')
  mat.needsUpdate=true
  return true
 }

@@ -34,7 +34,7 @@ export const growths:Record<string,Growth>={
  autumn,
  bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.09,stalks:.55,herbs:.9,fall:0,wide:.0066,head:[.33,.27,.17]},
  lavender:{...autumn,line:.066,side:.18,rough:.42,share:.72,clump:.45,dead:.62,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.50,.37,.17],head:[.50,.38,.19]},
- heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.46,stalks:.95,herbs:.2,fall:0,wide:.0044,straw:[.37,.27,.13],head:[.31,.20,.13]},
+ heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.40,stalks:.95,herbs:.2,fall:0,wide:.0054,straw:[.37,.27,.13],head:[.31,.20,.13]},
  alps:{...autumn,line:.078,side:.21,rough:.40,share:.62,clump:.35,dead:.08,stalks:.6,herbs:.8,fall:0,wide:.0062,head:[.33,.27,.18]},
  blossom:{...autumn,line:.070,side:.14,rough:.26,share:.45,clump:.40,dead:.10,stalks:.45,herbs:.8,fall:1,petals:true},
  jungle:{...autumn,line:.070,side:.16,rough:.40,share:.42,clump:.62,dead:.12,stalks:.20,herbs:.8,fall:0,wide:.0095,head:[.26,.22,.12]},
@@ -56,7 +56,7 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Standing blades',kind:'blade',reach:8,full:4.2,cell:1.6,tufts:62,blades:7,rows:[two,two,one],least:1.15,wide:1.6},
   {name:'Distant blades',kind:'blade',reach:30,full:7,cell:5,tufts:8.5,blades:6,rows:[two,one],least:1.2,wide:1.8},
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:1,blades:4,rows:[one],least:1.3,wide:2.4}]:[
-  {name:'Standing blades',kind:'blade',reach:11.5,full:5.2,cell:1.3,tufts:138,blades:12,rows:[two,one,two,one],least:.84,wide:1.26},
+  {name:'Standing blades',kind:'blade',reach:11.5,full:5.2,cell:1.3,tufts:184,blades:12,rows:[two,one,one,one],least:.84,wide:1.42},
   {name:'Distant blades',kind:'blade',reach:40,full:10,cell:3.5,tufts:18,blades:7,rows:[two,one,one,one],least:1.0,wide:1.6},
   {name:'Far tufts',kind:'blade',reach:170,full:36,cell:12,tufts:1.3,blades:5,rows:[one],least:1.1,wide:2.5}]
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
@@ -77,7 +77,7 @@ export function pattern(ring:Ring,seed:number){
  return cells.map(c=>Float32Array.from(c))
 }
 // Lists the roots of one ring that this lens sees. Returns their number.
-const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'?6:ring.full>20?40:18)
+const list:{a:number,b:number,d:number}[]=[],ball=new T.Sphere(),frustum=new T.Frustum();export const room=(ring:Ring)=>wide_*(ring.kind==='leaf'||ring.kind==='thing'?6:ring.full>20?40:ring.tufts>150?26:18)
 export function inSight(ring:Ring,cells:readonly Float32Array[],r:Relief,lens:T.Matrix4,x:number,z:number,data:Float32Array){
  const size=ring.cell,R=ring.reach,most=data.length/4;frustum.setFromProjectionMatrix(lens);list.length=0
  for(let b=Math.floor((z-R)/size);b*size<z+R;b++)for(let a=Math.floor((x-R)/size);a*size<x+R;a++){
@@ -268,7 +268,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
       float hit=0.;for(int i=0;i<6;i++){vec4 r=fract(sin(vec4(1.,2.,3.,4.)*(leaf_.y*91.7+float(i)*7.31))*43758.5453);if(i>3&&r.w>.5)continue;vec2 d=page_-(r.xy*1.44-.72);float a=r.z*6.2832;d=vec2(d.x*cos(a)+d.y*sin(a),d.y*cos(a)-d.x*sin(a))/.25;
        float e=length(d*vec2(1.,1.35+.35*d.x))+.55*max(0.,d.x-.70)*(1.-smoothstep(.0,.22,abs(d.y)));if(e<1.){hit=1.;diffuseColor.rgb=tone*mix(vec3(1.02,.80,.86),vec3(1.),smoothstep(-.9,.1,d.x))*(.80+.28*r.w)*(1.-.18*smoothstep(.7,1.,e));}}
       if(hit<.5)discard;}`:leaf?`
-     vec2 px_=dFdx(page_),py_=dFdy(page_);vec4 c=leaf_.z>.5?textureGrad(clover,page_,px_,py_):textureGrad(fallen,page_,px_,py_);if(c.a<.45)discard;diffuseColor.rgb=c.rgb*tone;`:ring.kind==='thing'?thingPaint:ring.kind==='stalk'?`
+     vec2 px_=dFdx(page_),py_=dFdy(page_);vec4 c=leaf_.z>.5?textureGrad(clover,page_,px_,py_):textureGrad(fallen,page_,px_,py_);if(c.a<.45)discard;if(leaf_.z>.5)c.rgb=mix(dot(c.rgb,vec3(.3,.6,.1))*vec3(.98,1.10,.46),c.rgb,.25);diffuseColor.rgb=c.rgb*tone;`:ring.kind==='thing'?thingPaint:ring.kind==='stalk'?`
      // Spikelets along the head: the outline is combed, never smooth.
      if(leaf_.y>.77){float k=fract(leaf_.y*46.+abs(leaf_.x)*.9);if(abs(leaf_.x)>.38+.62*k)discard;}
      diffuseColor.rgb=tone*(leaf_.y>.77?.72+.5*fract(leaf_.y*46.+abs(leaf_.x)*.9):1.);`:`
@@ -277,7 +277,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
      own_=normalize(vNormal);vec3 up_=normalize((viewMatrix*vec4(-lean_.x,1.,-lean_.y,0.)).xyz);
      // From afar the light falls on the field as a whole.
      vec3 normal=normalize(mix(own_,up_,mix(${leaf?'.25,.5':ring.kind==='thing'?'.06,.3':'.26,.80'},air_.z))),nonPerturbedNormal=normal;`)
-    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=air_.y*mix(.52,1.72,mix(leaf_.w,1.,air_.z*.6))*mix(1.,.78,air_.z);')
+    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=air_.y*${ring.kind==='thing'?'mix(.40,.95,leaf_.w)':'mix(.52,1.72,mix(leaf_.w,1.,air_.z*.6))*mix(1.,.78,air_.z)'};`)
   }
   mat.customProgramCacheKey=()=>'standing-'+r.c.land+k+ring.kind+low
   const m=new T.Mesh(geo,mat);m.name=ring.name;m.frustumCulled=false;m.renderOrder=-4+k;m.receiveShadow=true;m.castShadow=false;m.userData.noShadow=true

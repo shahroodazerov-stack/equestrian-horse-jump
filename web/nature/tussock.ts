@@ -7,12 +7,12 @@ import * as T from 'three'
 
 // The leaves of a real pasture hold more blue and less light than paint. The
 // two greens of a landscape are drawn towards what photographs of turf show.
-const kept:Record<string,number>={bluegrass:.40,alps:.55,blossom:.55,jungle:.50,autumn:.62}
+const kept:Record<string,number>={bluegrass:.40,alps:.55,blossom:.55,jungle:.50,autumn:.62,heather:.60}
 export function living(hex:number,land?:string){
  const c=new T.Color(hex),l=c.r*.2126+c.g*.7152+c.b*.0722,k=kept[land??'']??.78
  // Hue of turf at arm's length, over its own luminance.
- const red=land==='autumn'?.84:.93
- return new T.Color(l*red+(c.r-l*red)*k,l*1.07+(c.g-l*1.07)*k,l*.40+(c.b-l*.40)*k).multiplyScalar(land==='bluegrass'?.84:.96)
+ const red=land==='autumn'?.84:.93,blue=land==='heather'?.60:.42
+ return new T.Color(l*red+(c.r-l*red)*k,l*1.07+(c.g-l*1.07)*k,l*blue+(c.b-l*blue)*k).multiplyScalar(land==='bluegrass'?.84:land==='heather'?1.16:.96)
 }
 // Needs `noise` and `windHash`. q is x and z of the world, warp the answer of `bent`.
 const thirst:Record<string,number>={bluegrass:.45,alps:.40,blossom:.45,jungle:.55,autumn:.62,heather:.55}
