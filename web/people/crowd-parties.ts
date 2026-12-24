@@ -6,6 +6,7 @@ import type {Course} from '../../content/courses'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
+import {flagged,mirrored,others} from './crowd-rest'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {floor,min,max,abs,sin,cos,hypot,round,PI,atan2}=Math
@@ -23,7 +24,13 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // `has`: sits on her case, keeps a cooler ready, or talks to the one beside.
  job?:string,figure?:string,rail?:number,has?:'case'|'cooler'|'talk',
  // On the way somewhere: sets the place for a time, how far through the step, and how much of a walk it is.
- walk?:(now:number)=>void,step?:number,going?:number}
+ walk?:(now:number)=>void,step?:number,going?:number,
+ // How they sit once they have settled (crowd-rest.ts): the first way, and the one they change to.
+ rest?:[number,number],
+ // On the way to a seat (crowd-ways.ts): how far they sit already, how much they duck past knees, and who sits with the back to them.
+ sits?:number,ducks?:number,leads?:boolean}
+// The seats that nobody has taken, for those who come late and for what lies on them.
+export const emptySeats=new WeakMap<Guest[],Person[]>()
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0
 // Smooth noise over the ground, so that a block fills or empties as one.
 export function drift(x:number,z:number,size:number){
@@ -95,7 +102,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
  }
  groups.forEach((g,i)=>{
   if(!stay.has(i))return
-  const n=g.people.length,r=rand(place(g.people[0])^5077),alike=r()<.30?[r(),r()]:undefined,lean=(r()-.5)*.5,adults=g.kind==='family'?max(1,n-1-(n>3?1:0)):n
+  const n=g.people.length,r=rand(place(g.people[0])^5077),w_=rand(place(g.people[0])^70921),mates=n>1&&w_()<(g.kind==='two'?.55:.40)?floor(w_()*(n-1)):-1,studies=w_()<.16,alike=r()<.30?[r(),r()]:undefined,lean=(r()-.5)*.5,adults=g.kind==='family'?max(1,n-1-(n>3?1:0)):n
   g.people.forEach((p,k)=>{
    const c=club(p),q=guest(p,'seated',r,g.kind==='family'&&k>0&&k<=n-adults||!!c?.young&&r()<.4),kit=seatedKit[q.who!]
    if(alike&&!kit.includes('G')&&r()<.6){const same=colourFor(dress,cool,alike[0],alike[1]);if(!pale(same))q.cloth=same}
@@ -104,9 +111,21 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
    const e=n>1?(k<(n-1)/2?1:k>(n-1)/2?-1:0):0,near=g.kind==='two'?1:.6,s=sin(p.yaw),w=cos(p.yaw),dx=e*.045*near+(r()-.5)*.07,dz=(r()-.5)*.09
    q.x+=w*dx*-1+s*dz;q.z+=-s*dx*-1+w*dz
    q.yaw+=-e*(.10+.26*r())*near*(r()<.6?1:-.2)+(r()-.5)*.24+(g.kind==='friends'?lean*.4:0);q.tilt+=e*.035*near*r()
+   if(q.who!<flagged||q.who!>=others){
+    // How they have settled. Two of a party talk, some study the start list with their heads together, a few
+    // look into their telephones, and nobody sits like the one beside. A child on its feet sees more.
+    const u=w_(),v=w_(),chats=k===mates||k===mates+1,first=chats&&!studies?(k===mates||v<.5?3:2):u<.21?0:u<.52?1:u<.86?2:3,next=[floor(4*v),1+floor(2*v),v<.5?0:1,v<.6?2:0][first],side=chats?k===mates?1:-1:e
+    q.rest=[first,next===first?(first+1)%3:next]
+    q.mirror=mirrored(q.who!,first,side)??mirrored(q.who!,q.rest[1],side)??q.mirror
+    // Most follow the horse. Some are a moment behind it, and one in fifteen has come for the company.
+    const heed=w_();if(heed<.065)q.follow=.10;else if(heed<.24)q.follow=.45+.4*w_()
+    if(kit.includes('K')&&cool<1.9&&!chill&&w_()<.085){q.sheet='rail';q.who=19;q.y+=.45;q.x+=.10*s;q.z+=.10*w;q.stand=true;delete q.rest;q.size=.90+.12*w_()}
+    if(studies&&chats){q.tilt+=side*.07;q.yaw-=side*.16}
+   }
    out.push(q)
   })
  })
+ emptySeats.set(out,groups.filter((_,i)=>!stay.has(i)).flatMap(g=>g.people))
  const strolling=(p:Person,r:()=>number,near:'standing'|'rail'='standing')=>guest(p,near,r)
  out.push(...atTheRail(upright,strolling,lists.rail,sold))
  // Stairs are never empty: somebody is late, or fetches coffee.

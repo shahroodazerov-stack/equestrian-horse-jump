@@ -680,7 +680,7 @@ def main():
     if what == 'learn':
         from multiprocessing import Pool
         with Pool(int(os.environ.get('JOBS', 2)), maxtasksperchild=12) as pool:
-            for _ in pool.imap_unordered(learn, [(data, work, k, i) for k, i in people if k != 'pair']): pass
+            for _ in pool.imap_unordered(learn, [(data, work, k, i) for k, i in people if k != 'pair' and os.path.exists(f'{work}/{k}-{i:02d}.npz')]): pass
     elif what == 'build':
         from multiprocessing import Pool
         os.makedirs(work, exist_ok=True)
