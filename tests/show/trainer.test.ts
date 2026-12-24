@@ -33,7 +33,7 @@ const used=new Set([...page].flatMap(t=>aloud(t)?.key??[]));assert.ok(used.size>
 // What the page no longer shows, nobody has to record.
 const idle=words.filter(w=>![...used].some(k=>k.startsWith(w.on))&&!/^[*] \w+ (?:takes|jumps|does|keeps)|^You ride/.test(w.on)).map(w=>w.on);if(idle.length)console.log('never on the page:',idle.join(' | '))
 for(const s of sentences)assert.ok(closing(s.id),`after the round: ${s.id}`)
-for(const k of Object.keys(after))assert.ok(/^lesson[0-7]$|^fallen$/.test(k)||sentences.some(s=>s.id===k||s.id.replace(/\d+$/,'')===k),`nobody asks for ${k}`)
+for(const k of Object.keys(after))assert.ok(/^lesson[0-8]$|^fallen$/.test(k)||sentences.some(s=>s.id===k||s.id.replace(/\d+$/,'')===k),`nobody asks for ${k}`)
 for(let n=0;n<lines.length;n++)assert.ok(closing('lesson'+n))
 
 // How she talks: no signs that only an eye can read, no name, no metres.
