@@ -37,6 +37,7 @@ import {rankOf} from './interface/finish-words'
 import {rival} from './career/rival'
 import {news,type When} from './career/sudden'
 import type {Session,Trained} from './career/training'
+import {high} from './career/riding'
 import {goalNotes,oddBox,sessionEnd} from './career/pages/goals'
 import {greatDay} from './career/pages/greatday'
 import {greatOf} from './career/day'
@@ -84,6 +85,8 @@ export type Host={
  ride(c:Course,fatigue:number,from:number):void,tell(text:string,seconds:number):void,prime(c:Course,horse:number):void,preview(list:boolean):void
  // The first look at a show. False where there is none, otherwise `then` comes after it.
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
+ // {jump} and the like as the key or the button that the player has.
+ keyed?(text:string):string
 }
 const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
 const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
@@ -405,7 +408,7 @@ export function careerPages(h:Host){
    const green=!y.log.length&&!stage,voice=green?'':once('start'+stage,()=>talk.at(stage?'gate':['walk','gate'],{h:t.horse.id,day:k.day,cls:{cls:k.kind,tall:k.tall,stage}},String(l.i)),!!greatOf({cls:k.kind,place:s.place,level:s.level}))
    // On the page before the ride there is room for one thing: something to decide, somebody
    // who speaks, or the line of this course that you know from home.
-   word=oddBox(happens('before'))||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course));h.preview(false);return
+   word=oddBox(happens('before'))||legs(t.course)||(asks(voice)?voice:quip(voice))||(stage?'':hosts.known(t.course));h.preview(false);return
   }
   const list=K.order(y,k,l,stage),mine=list.findIndex(q=>!q.id),lead=K.chase(y,k,l,stage)
   // What each rider brings into a later round, and the place in the class of those who have gone.
@@ -419,6 +422,9 @@ export function careerPages(h:Host){
   whole_(ui.querySelector('.campaign .full'),ui.querySelector('.order .me'))
   h.preview(true)
  }
+ // Said on the way into the first class over 1.30 m, and never again once it was ridden. The
+ // mark has the name of a person, because those are the ones that `heard` never drops.
+ const legs=(c:Course)=>high(c)&&!h.help()&&!state().heard?.includes('met.leg')?`<p class="says">${(h.keyed??String)(tr`From 1.35 m on a horse jumps better from your own leg than from the leg help. {jump}, once a stride, with Leg off under Assists.`)}</p>`:''
 
  // --- After the round -----------------------------------------------------------
  // Rounds, faults and prizes of one class.
@@ -450,6 +456,7 @@ export function careerPages(h:Host){
   if(hosts.finished(r))return[]
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
+  if(legs(c))(state().heard??=[]).push('met.leg')
   yardSays=because(r)
   const seen=D.describe(life());if(seen)D.after(r,seen)
   let part:number|undefined
