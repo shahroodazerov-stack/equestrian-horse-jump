@@ -1,4 +1,4 @@
-// The prize-giving. After a class in which you came in the first three the horses
+// The prize-giving. After a class in which you won a rosette the horses
 // come back in: the winner in front, a rosette on each bridle, a salute to the
 // stand, and the lap of honour. Under half a minute in six shots. Any press goes on
 // to the page of the result, and it comes once for each ride.
@@ -42,7 +42,7 @@ import './honour.css'
 export let anthem=(_seconds:number):(()=>void)=>()=>{}
 export const setAnthem=(play:typeof anthem)=>{anthem=play}
 
-type One={who:Honour['three'][number],s:Float32Array,run?:Marcher,friend?:Friend,ribbon?:ReturnType<typeof rosette>,rug?:ReturnType<typeof rug>,shade?:(s:Float32Array,shoes?:number[])=>void,marks?:Object3D[],seed:number}
+type One={who:Honour['in'][number],s:Float32Array,run?:Marcher,friend?:Friend,ribbon?:ReturnType<typeof rosette>,rug?:ReturnType<typeof rug>,shade?:(s:Float32Array,shoes?:number[])=>void,marks?:Object3D[],seed:number}
 type Show={honour:Honour,course:Course,cuts:Cut[],at:number,cut:number,built:number,painted:number,ticks:number,carry:number,ones:One[],ground:Parade,lane:Lane,post:Post,eye:PerspectiveCamera,loose:(()=>void)[],drawn:boolean,toned:number,said:Spoken[],called:number,clapped:number,
  // The names that are not on the screen yet, with the second of this shot at which they come.
  waiting:{el:HTMLElement,at:number}[]}
@@ -90,8 +90,8 @@ function made(honour:Honour):Show{
  let way=lane(course,best);if(way.room<1.4){const other=lane(course,best===1?-1:1);if(other.room>way.room)way=other}
  // Without a free lane nobody canters, and without a free view the tripod stays at home.
  const place=post(course,way,26,56),heard=aloud(),said=calls(honour,(c,t)=>heard?announcer.long(c,t):undefined)
- const cuts=app.cfg.reduced?still:app.view.software&&!held?brief:[...shots(honour,said).filter(q=>!lapping(q.shot)),...full.filter(q=>lapping(q.shot)&&way.room>=enough&&(q.shot!=='post'||place.room>=-.15))]
- return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.three.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best),lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,toned:-1,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[]}
+ const cuts=app.cfg.reduced?still:app.view.software&&!held?brief:shots(honour,said).filter(q=>!lapping(q.shot)||way.room>=enough&&(q.shot!=='post'||place.room>=-.15))
+ return {honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.in.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best,honour.in.length),lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false,toned:-1,said:cuts===still||cuts===brief?said.filter(q=>q.who===honour.mine).map(q=>({...q,at:.35,until:q.until-q.at+.35})):said,called:0,clapped:0,waiting:[]}
 }
 function open(w:Show){
  const {honour,cuts}=w
@@ -130,7 +130,7 @@ function join(w:Show,k:number){
   seen(o,w===show)
  }
  const actor=o.friend?.actor??view.actor
- o.ribbon=rosette(actor,h.nation,o.who.place)
+ o.ribbon=rosette(actor,o.who.place)
  if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root)}
 }
 // Whoever is made ahead of time is not in the picture yet.
@@ -138,16 +138,16 @@ const seen=(o:One,on:boolean)=>{if(o.friend)o.friend.actor.root.visible=on;for(c
 const cut=(w:Show)=>w.cuts[w.cut],lap=(w:Show)=>w.cuts.find(q=>lapping(q.shot))?.shot
 // Which lines stand in the picture. The last shots belong to the horses.
 function plate(w:Show){
- const h=w.honour,me=h.three[h.mine],box=el('plate'),name=cut(w).shot,first=lap(w)
+ const h=w.honour,me=h.in[h.mine],box=el('plate'),name=cut(w).shot,first=lap(w)
  // Names as the sport writes them: the family name in capitals.
- const named=(n:string)=>n.replace(/ (.+)$/,(_,last:string)=>' '+last.toLocaleUpperCase()),at=(q:Honour['three'][number])=>ordinal(q.place).toLocaleUpperCase()
+ const named=(n:string)=>n.replace(/ (.+)$/,(_,last:string)=>' '+last.toLocaleUpperCase()),at=(q:Honour['in'][number])=>ordinal(q.place).toLocaleUpperCase()
  // A name comes when it is called: so many seconds after the change to this shot. One
  // that is called later than this shot lasts has no place in it.
  const from=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),plain=w.cuts===still||w.cuts===brief||!!h.side
- const due=(who:number)=>{if(plain)return .2+.2*who;const c=w.said.find(q=>q.who===who);return c?max(0,c.at+(c.until-c.at)*(h.three[who].place===1?.5:.3)-from):0},soon=(who:number)=>due(who)<cut(w).long-.6
- const row=(q:Honour['three'][number],i:number)=>`<div class="row${q.you?' me':''}" data-at="${due(i).toFixed(2)}"><i>${at(q)}</i>${teamFlag(q.team)}<b>${named(q.name)}</b><span>${q.horse}</span></div>`
- const big=(i:number)=>{const q=h.three[i];return soon(i)?`<div class="one" data-at="${due(i).toFixed(2)}"><i class="big">${at(q)}</i><b>${named(q.name)}</b><span>${teamFlag(q.team)}${q.horse}</span></div>`:''}
- const text=name==='line'?`${h.side||w.cuts===still?`<small>${h.side??h.class}</small>`:''}${h.three.map((q,i)=>soon(i)?row(q,i):'').join('')}`:
+ const due=(who:number)=>{if(plain)return .2+.2*who;const c=w.said.find(q=>q.who===who);return c?max(0,c.at+(c.until-c.at)*(h.in[who].place===1?.5:.3)-from):.3+.35*(h.in.length-1-who)},soon=(who:number)=>due(who)<cut(w).long-.6
+ const row=(q:Honour['in'][number],i:number)=>`<div class="row${q.you?' me':''}" data-at="${due(i).toFixed(2)}"><i>${at(q)}</i>${teamFlag(q.team)}<b>${named(q.name)}</b><span>${q.horse}</span></div>`
+ const big=(i:number)=>{const q=h.in[i];return soon(i)?`<div class="one" data-at="${due(i).toFixed(2)}"><i class="big">${at(q)}</i><b>${named(q.name)}</b><span>${teamFlag(q.team)}${q.horse}</span></div>`:''}
+ const text=name==='line'?`${h.side||w.cuts===still?`<small>${h.side??h.class}</small>`:''}${h.in.map((q,i)=>soon(i)?row(q,i):'').join('')}`:
   name==='you'?big(h.mine)+(w.cuts.length>2?'':h.lines.map(l=>`<p>${l}</p>`).join('')):
   name==='salute'?big(0)+(first?'':`<p>${h.lines[0]}</p>`):name===first?`<p>${h.lines[0]}</p>`:name==='lead'?`<p>${h.lines[1]}</p>`:''
  box.className=name;box.innerHTML=text;box.hidden=!text
@@ -172,7 +172,7 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
  const lens=(at:At,to:At,tall:number,half:number)=>2*Math.atan(max(tall,half/aspect)/hypot(at[0]-to[0],at[1]-to[1],at[2]-to[2]))*180/PI
  if(name==='line'){
   // They stand above and to the right of the list of names.
-  const at=eyeAt(slots[0],wide[0]-.9*u,wide[1]-.6-1.1*u,wide[2]),to=eyeAt(slots[0],-.9,slim?0:-1.05,slim?1.0:.98);return {at,to,fov:lens(at,to,2.05,slim?3.6:4.9),open:.012}
+  const more=slots.length>3?1:0,at=eyeAt(slots[0],wide[0]-.9*u,wide[1]-.6-1.1*u+1.6*more,wide[2]),to=eyeAt(slots[0],-.9,(slim?0:-1.05)+2.1*more,slim?1.0:.98);return {at,to,fov:lens(at,to,2.05,(slim?3.6:4.9)+1.5*more),open:.012}
  }
  if(name==='you'){
   // Head, rosette and rider, on the right of the words. The lens rises a little from the
@@ -197,7 +197,7 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
  const c=along(w.lane.way,d-2.15),p=beside(c.p,c.yaw,0,min(1.15,max(.5,w.lane.room-.8))),q=beside([s[1],s[2]],s[3],12,-6.2-2.6*u)
  return {at:[p[0],2.62,-p[1]],to:[q[0],2.95,-q[1]],fov:slim?62:48,open:.008}
 }
-// The shadow of the sun reaches fourteen metres. It has to hold all three.
+// The shadow of the sun reaches fourteen metres. It has to hold all of them.
 onVenue('honour',({sun:key})=>{sun=key;return {update(s){
  const w=show,i=w?w.cut:-1;if(!w||i<0||!sun)return
  const list=w.ones.filter(o=>o.s.length),n=list.length,x=list.reduce((a,o)=>a+o.s[1],0)/n-s[1]-5*sin(s[3]),z=-list.reduce((a,o)=>a+o.s[2],0)/n+s[2]+5*cos(s[3])
@@ -211,12 +211,12 @@ function advance(w:Show,step:number){
  // His voice, and the hands of the stand when he has said the name.
  const q=w.said[w.called],r=w.said[w.clapped]
  if(q&&w.at>=q.at){w.called++;if(!held&&aloud())void announcer.say(q.call,q.told)}
- if(r&&w.at>=r.until-.7){w.clapped++;const {place,team}=w.honour.three[r.who];app.audio.farewell({clean:true,faults:0,lead:place===1,home:team===w.honour.nation})}
- if(w.cut!==was){plate(w);if(cut(w).shot===lap(w))app.audio.farewell({clean:true,faults:0,lead:true,home:w.honour.three[0].team===w.honour.nation})}
+ if(r&&w.at>=r.until-.7){w.clapped++;const {place,team}=w.honour.in[r.who];app.audio.farewell({clean:true,faults:0,lead:place===1,home:team===w.honour.nation})}
+ if(w.cut!==was){plate(w);if(cut(w).shot===lap(w))app.audio.farewell({clean:true,faults:0,lead:true,home:w.honour.in[0].team===w.honour.nation})}
  if(!lapping(cut(w).shot)){w.carry=0;return true}
  for(;w.carry>=1;w.carry--)for(const [i,o] of w.ones.entries())o.run!.tick(i?w.ones[i-1].run!.at:undefined,e=>{
   if(e.type!==1)return
-  // Three horses have three clocks. For the ear there is one.
+  // Every horse has a clock. For the ear there is one.
   const s=o.run!.run.s,tick=Math.floor(w.ticks-w.carry);app.view.land.step(e.u,e.v,s[3],tick,e.limb,e.value,e.impression);app.audio.play({...e,tick},w.course,s,app.horse)
  })
  app.audio.flush(w.ticks,w.course)
