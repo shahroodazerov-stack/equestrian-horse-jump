@@ -144,12 +144,18 @@ const bad=(r:Round)=>!!r.stops?.length||r.faults>8
 // A horse that goes back to its owner was not sold by you.
 const parted=(m:Memory,f:Trade)=>f.what==='sold'&&!m.horses[f.h]?.owner
 const liked=(m:Memory,f:Trade)=>parted(m,f)&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
+const words=(m:Memory,to:Who,how:'kept'|'broke')=>all(m,'kept','broke').filter(k=>k.k===how&&all(m,'vow').some(v=>v.id===k.vow&&v.to===to&&['under','few','last'].includes(v.what)))
 const rules:Rule[]=[
  {who:'hanneke',why:'rested',n:1.4,find:m=>all(m,'home').filter(f=>f.rested?.length&&f.open)},
  {who:'hanneke',why:'retired',n:1.6,find:m=>rounds(m).filter(r=>r.end===Ends.Retired&&(bad(r)||r.faults>3))},
  {who:'hanneke',why:'healed',n:1.5,find:m=>Object.keys(m.horses).flatMap(h=>fears(m,+h).flatMap(f=>f.healed?[f.healed]:[]))},
  {who:'hanneke',why:'tired',n:-2,find:m=>rounds(m,{stage:0}).filter(r=>r.fresh<tired)},
  {who:'hanneke',why:'sold',n:-2.6,half:52,find:m=>trades(m).filter(f=>liked(m,f))},
+ // What you said about a horse of your own, and stood by. They hold it against you for less long than an owner.
+ {who:'hanneke',why:'kept',n:1.6,find:m=>words(m,'hanneke','kept')},
+ {who:'hanneke',why:'broke',n:-2,find:m=>words(m,'hanneke','broke')},
+ {who:'tomek',why:'kept',n:3,find:m=>words(m,'tomek','kept')},
+ {who:'tomek',why:'broke',n:-1.6,find:m=>words(m,'tomek','broke')},
  {who:'tomek',why:'rested',n:.8,find:m=>all(m,'home').filter(f=>f.rested?.length)},
  {who:'tomek',why:'sold',n:-3,half:78,find:m=>trades(m).filter(f=>parted(m,f))},
  {who:'tomek',why:'old',n:4,half:300,find:m=>trades(m).filter(f=>f.what==='retired')},

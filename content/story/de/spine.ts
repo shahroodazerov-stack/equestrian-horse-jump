@@ -158,6 +158,24 @@ export const spine:Spine={
   ['{Gap} Wochen ohne Turnier','Seit {place} ist {horse} zu Hause. {Ihm} fehlt nichts. Genau darum geht es.'],
   ['Auf der Wiese','Seit {gap} Wochen kein Start. Mit {age} wächst ein Pferd am besten, wenn es nirgends genannt ist.'],
   ['Es wartet keiner','{Gap} Wochen zu Hause. Was aus {horse} wird, das wird {er} gerade im Liegen.']],
+ 'young.return':[
+  ['Wieder draußen','In {place} ging {horse} zum ersten Mal seit {gap} Wochen auf einen Platz. {Er} ist {age} und hat sich alles zweimal angesehen.'],
+  ['{Gap} Wochen später','Zwischen {since} und {place} lagen {gap} Wochen. {Horse} hat nichts verpasst. Vom Plan kann man das nicht sagen.'],
+  ['Wieder auf der Rampe','{Horse} war in {place}, nach {gap} Wochen zu Hause. {Er} kam breiter zurück, als {er} gegangen war.']],
+ 'young.said.under':[
+  ['Nichts über {limit}','Du hast gesagt, wie hoch {horse} bis {until} springt: {limit}. Sagen kostet nichts. Das kommt noch.'],
+  ['{Limit}, bis {until}','{Horse} ist {age}. {Limit} und nicht höher, hast du gesagt. Wer jetzt anruft, ruft umsonst an.']],
+ 'young.said.few':[
+  ['{Count} Turniere, dann Schluss','Du hast die Turniere von {horse} gezählt, bevor du sie geritten bist. {Count}, bis {until}. Das Zählen war der leichte Teil.'],
+  ['{Count} bis {until}','{Horse} ist {age} und hat bis {until} noch {count} Turniere. Im Kalender stehen mehr.']],
+ 'young.kept.under':[
+  ['Es blieb bei {limit}','{Limit} hattest du für {horse} gesagt, und dabei blieb es bis zum letzten Tag. Danach fragen wird dich keiner.']],
+ 'young.kept.few':[
+  ['Nicht mehr als {count}','{Count} Turniere hattest du gesagt, und mehr sind es nicht geworden. Was {er} verpasst hat, weiß {horse} nicht. So war es gedacht.']],
+ 'young.broke.under':[
+  ['{Tall} statt {limit}','{Limit} hattest du gesagt. In {place} waren es {tall}. {Horse} ist {age}, und gesagt hatte {er} das nicht.']],
+ 'young.broke.few':[
+  ['Eins mehr als {count}','{Place} war ein Turnier mehr, als du für {horse} gesagt hattest. Es ist nur eine Zahl. Das war sie vorher auch.']],
  'young.refused':[
   ['Nicht zu verkaufen','Jemand hat {money} für {horse} geboten, mit {age}. Du hast nein gesagt. Jetzt musst du recht behalten.'],
   ['{Money}, und nein','{Money} war das Angebot. {Horse} ist {age} und steht, wo {er} vorher stand.']],
@@ -208,6 +226,26 @@ export const spine:Spine={
  'old.hurt':[
   ['Lahm, {gap} Wochen','{Horse} ist {age} und fällt {gap} Wochen aus. In dem Alter zählt man eine Saison von hinten.'],
   ['{Gap} Wochen, mit {age}','{Horse} lahmt. {Gap} Wochen wären nichts für ein Pferd, das noch zehn Saisons vor sich hat.']],
+ 'old.return':[
+  ['Zurück nach {gap} Wochen','Zwischen {since} und {place} lagen {gap} Wochen. {Horse} ist {age} und ging die Rampe hoch, bevor jemand etwas gesagt hatte.'],
+  ['Also noch nicht','{Gap} Wochen kein Start, und dann {place}. Du hattest schon gedacht, {since} wäre der letzte gewesen.'],
+  ['Noch einmal die Rampe hinunter','Für {place} kam {horse} von der Wiese, mit {age}, nach {gap} Wochen. Wofür die Glocke ist, wusste {er} noch.']],
+ 'old.named':[
+  ['{Second} ist das letzte','Du hast es gesagt: {second}, im {until}, und dann die Wiese. {Horse} ist {age}. Nur {er} weiß es noch nicht.'],
+  ['Bis {second}','Tomek wollte wissen, welches Turnier für {horse} das letzte ist. {Second}, hast du gesagt. Alle davor sind jetzt davor.']],
+ 'old.named.autumn':[
+  ['Vor dem Winter','Das letzte Turnier in diesem Jahr ist für {horse} das letzte überhaupt. Das hast du gesagt. Welches es ist, hat noch keiner nachgesehen.']],
+ 'old.more':[
+  ['{Second} war das letzte','{Second} hattest du gesagt. In {place} stand {horse} wieder auf der Liste, mit {age}. Man kann so etwas auch zweimal sagen.']],
+ 'old.more.autumn':[
+  ['Doch noch ein Jahr','Vor dem Winter sollte Schluss sein. In {place} ging {horse} wieder hinein, mit {age}. {Er} hatte nichts dagegen.']],
+ 'old.end.named':[
+  ['Es war {place}','{Place} hattest du gesagt, und {place} war es: {brief}, bei {tall}. {Horse} hat {won_} und eine Wiese, und du kennst das Datum.'],
+  ['Der letzte hatte einen Namen','{Place} war der letzte Start von {horse}, und du hattest es vorher gesagt. {Starts_}. Wer kann schon sagen, welcher es war.']],
+ 'old.end.autumn':[
+  ['Vor dem Winter','Mit dem Jahr sollte Schluss sein, hattest du gesagt. Der letzte Start von {horse} war {place}, mit {age}: {brief}.']],
+ 'old.end.before':[
+  ['{Place}, und nicht {second}','{Second} hattest du als das letzte genannt. So weit kam {horse} nicht. Also war es {place}, und an dem Tag wusste das keiner.']],
  'old.end.first':[['Aufgehört mit einem Sieg','{Horse} hat in {place} gewonnen und musste es nie wieder tun. {Won_}, und das war der letzte.']],
  'old.end.clear':[['Der letzte war null','{Place}, {tall}, alles liegen geblieben. Das war der letzte Start von {horse}, mit {age}, und daran wirft keiner mehr etwas um.']],
  'old.end.field':[['Auf der Wiese','Der letzte Start war {place}: {brief}. {Starts_}, {won_}. {Horse} zählt nicht mehr, und angefangen hatte {er} damit nie.']],

@@ -155,6 +155,24 @@ export const spine:Spine={
   ['{Gap} weeks without a show','{Horse} has been at home since {place}. Nothing is wrong with {him}. That is the point.'],
   ['In the field','No start for {gap} weeks. A {age}-year-old grows best when nobody has entered {him} for anything.'],
   ['Nobody is waiting','{Gap} weeks at home. Whatever {horse} was going to become, {he} is becoming it lying down.']],
+ 'young.return':[
+  ['Out again','{Inplace} {horse} went into a ring for the first time in {gap} weeks. {He} is {age}, and looked at everything twice.'],
+  ['{Gap} weeks later','Between {since} and {place} there were {gap} weeks. {Horse} did not miss anything. Nobody can say that of the plan.'],
+  ['Back on the ramp','{Horse} has been to {place}, after {gap} weeks at home. {He} came back broader than {he} had gone.']],
+ 'young.said.under':[
+  ['Nothing over {limit}','You have said how high {horse} jumps before {until}: {limit}. It costs nothing to say, and it will.'],
+  ['{Limit}, until {until}','{Horse} is {age}. {Limit} and no higher, you said. Whoever rings up now rings for nothing.']],
+ 'young.said.few':[
+  ['{Count} shows, then stop','You have counted {horse}’s shows before you rode them. {Count}, until {until}. That is how you save a horse, or a sentence.'],
+  ['{Count} until {until}','{Horse} is {age} and has {count} shows until {until}. The calendar has more.']],
+ 'young.kept.under':[
+  ['It stayed at {limit}','You had said {limit} for {horse}, and it was {limit} until the day was over. Nobody will ever ask you about it.']],
+ 'young.kept.few':[
+  ['No more than {count}','You had said {count} shows, and there were no more. {Horse} does not know what {he} missed. That was the idea.']],
+ 'young.broke.under':[
+  ['{Tall}, not {limit}','You had said {limit}. {Inplace} it was {tall}. {Horse} is {age}, and {he} was not the one who said it.']],
+ 'young.broke.few':[
+  ['One more than {count}','{Place} was one show more than you had said for {horse}. It is only a number. It was only a number then.']],
  'young.refused':[
   ['Not for sale','Somebody offered {money} for {horse}, who is {age}. You said no. Now you have to have been right.'],
   ['{Money}, and no','{Money} was the offer. {Horse} is {age} and stands where {he} stood before.']],
@@ -205,6 +223,26 @@ export const spine:Spine={
  'old.hurt':[
   ['Lame, {gap} weeks','{Horse} is {age} and off for {gap} weeks. At this age you count what is left of a season from the other end.'],
   ['{Gap} weeks, at {age}','{Horse} is lame. {Gap} weeks would be nothing for a horse with ten seasons in front of {him}.']],
+ 'old.return':[
+  ['Back, after {gap} weeks','Between {since} and {place} there were {gap} weeks. {Horse} is {age}, and walked up the ramp before anybody asked {him}.'],
+  ['Not yet, then','{Gap} weeks without a start, and then {place}. You had begun to think that {since} was the last one.'],
+  ['Once more down the ramp','{Horse} came out of the field for {place}, at {age}, after {gap} weeks. {He} had not forgotten what the bell is for.']],
+ 'old.named':[
+  ['{Second} is the last','You have said it: {second}, in {until}, and then the field. {Horse} is {age}, and is the only one who hasn’t been told.'],
+  ['Until {second}','Tomek asked which show is the last for {horse}. {Second}, you said. Now every one before it is one before it.']],
+ 'old.named.autumn':[
+  ['Before the winter','The last show of this year is the last one for {horse}. You said so. Nobody has looked up yet which one that is.']],
+ 'old.more':[
+  ['{Second} was the last','You had said {second}. {Inplace} {horse} was on the list again, at {age}. One can say a thing twice.']],
+ 'old.more.autumn':[
+  ['A new year after all','It was to be over before the winter. {Inplace} {horse} went in again, at {age}. {He} had nothing against it.']],
+ 'old.end.named':[
+  ['It was {place}','You had said {place}, and it was {place}: {brief}, at {tall}. {Horse} has {won_} and a field, and you know the date.'],
+  ['The last one had a name','{Place} was the last start of {horse}, and you had said so before. {Starts_}. Hardly anybody ever gets to say which.']],
+ 'old.end.autumn':[
+  ['Before the winter','You had said that it would end with the year. The last start of {horse} was {place}, at {age}: {brief}.']],
+ 'old.end.before':[
+  ['{Place}, and not {second}','You had named {second} as the last. {Horse} never got there. So it was {place}, and on that day nobody knew.']],
  'old.end.first':[['Stopped on a win','{Horse} won {inplace}, and never had to do it again. {Won_}, and that was the last.']],
  'old.end.clear':[['The last one was clear','{Place}, {tall}, nothing down. That was the last start of {horse}, at {age}, and nobody can take a pole off it now.']],
  'old.end.field':[['In the field','The last start was {place}: {brief}. {Starts_}, {won_}. {Horse} has stopped counting, and {he} never began.']],
