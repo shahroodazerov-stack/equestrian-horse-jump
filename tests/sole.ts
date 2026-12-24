@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {coursesAt,visit} from '../content/circuit'
+import {challengeBefore} from './fixtures/earlier/challenge'
 import {Pace,paceSections} from '../content/pace'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
@@ -8,7 +8,7 @@ import {empty} from '../web/sim'
 // At the first Athens rail the two hind feet present different angles
 // to the rear camera.
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const course=visit(coursesAt(0)[3],0,0,false),zones=paceSections(course)
+const course=challengeBefore(0,0,false),zones=paceSections(course)
 const run=new Run(wasm,course,0,0),angles:number[]=[]
 for(let tick=1;tick<=638;tick++){
  const cmd=empty();cmd[6]=0;cmd[2]=Number(zones[run.j]===Pace.Extend)

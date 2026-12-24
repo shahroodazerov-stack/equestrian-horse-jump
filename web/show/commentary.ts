@@ -356,6 +356,8 @@ export class Commentary{
   f.place=place;f.leads=place===1
   if(lead&&!lead.out){
    if(place===1&&lead.faults===m.faults)f.leadBy=Math.round((lead.time-time)*100)/100
+   // The same time to the hundredth: they share the place and nobody takes it.
+   if(f.leadBy===0){f.leads=false;delete f.leadBy}
    if(place>1&&lead.faults===m.faults)f.offBy=Math.round((time-lead.time)*100)/100
   }
   if(s==='first')f.through=!m.faults;if(s==='jumpoff')f.allClear=!m.faults

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {visit,mounts,stops,coursesAt} from '../content/circuit'
 import {len} from '../content/courses'
+import {off} from '../content/distances'
 import {Run} from '../web/run'
 import {paceSections,Pace,goldTime} from '../content/pace'
 import {empty,nearest,followLine} from '../web/sim'
@@ -30,11 +31,13 @@ for(const [i,c] of challenges.entries()){
   assert(g.part<=3)
   if(g.part>1){
    const gap=len(g.p,c.g[j-1].p)
-   assert(gap>=8.999&&gap<=12.001)
-   gaps.add(Math.round(gap))
+   // One stride inside or two, and never a distance between the two.
+   assert(gap>=7.39&&gap<=11.51&&off(gap)<.02,c.name+' '+gap.toFixed(2))
+   gaps.add(gap)
   }
  }
- assert(gaps.size>=2)
+ // Two strides can be short ones or long ones, and that has to change within the course.
+ assert(Math.max(...gaps)-Math.min(...gaps)>=.3,c.name+' asks the same distance every time')
  const times=[]
  for(const [mount] of mounts.entries())for(const sand of [false,true]){
   const course=visit(c,i,mount,sand)

@@ -1,3 +1,4 @@
+import {once,rideable} from './distances'
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 
 // Signed circles specify the centre, radius and hand of each turn.
@@ -5,7 +6,7 @@ import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 // in metres along that straight, so a change of rein can cross the arena.
 type Bend=[number,number,number,number]
 export type Plan=[Bend[],number[][]]
-export function masters([turns,stations]:Plan,site:number,name:string,question:string,challenge=false):Course{
+export function masters([turns,stations]:Plan,site:number,name:string,question:string,challenge=false,asDrawn=false):Course{
  const {cos,sin,atan2,asin,PI,hypot}=Math
  const [x,,r,hand]=turns[0],start:P=[x+hand*r,-47]
  const route:P[]=[start],g:Gate[]=[gate(start,[0,1])]
@@ -16,17 +17,11 @@ export function masters([turns,stations]:Plan,site:number,name:string,question:s
  const singles=stations.flatMap(row=>row.map((v,i)=>!linked(v-row[i-1])&&!linked(row[i+1]-v)))
  const options=singles.map((q,i)=>q&&i>=4&&i<singles.length-3?i+1:0).filter(Boolean)
  const water=options[site%options.length]
- for(const [j,row] of stations.entries()){
+ // The way first, so that a fence never moves to where the way comes by again.
+ const lines:{at:P,d:P}[]=[]
+ for(const j of stations.keys()){
   const [u,v]=route.at(-1)!,dx=cos(heading),dy=sin(heading)
-  for(const [k,dist] of row.entries()){
-   const part=linked(dist-row[k-1])?g.at(-1)!.part+1:linked(row[k+1]-dist)?1:0
-   if(part<2)num++
-   const effort=g.length,open=water===effort,oxer=!part&&(effort+site)%3===1
-   const h=challenge&&part===1&&dist<=12?1.26:challenge?[1.32,1.38,1.42,1.36,1.44,1.34,1.4][(effort*3+j+site)%7]:[1.28,1.39,1.33,1.41,1.36,1.31,1.38][(effort+site)%7]
-   const depth=challenge?open?2.7+.05*(site%4):oxer?1+(site+effort)%3*.07:0:open?2.75:oxer?1.04:0
-   const width=open?4.8:challenge&&part?3.85:4.3
-   g.push(gate([u+dx*dist,v+dy*dist],[dx,dy],num,open?.12:h,depth,(effort*5+j+site)%7,part,open?2:1,width))
-  }
+  lines.push({at:[u,v],d:[dx,dy]})
   if(j===turns.length){line(route,[u,dy*45]);break}
   const [a,b,r,d]=turns[j],t=heading-PI/2*d
   line(route,[a+r*cos(t),b+r*sin(t)])
@@ -36,6 +31,23 @@ export function masters([turns,stations]:Plan,site:number,name:string,question:s
   }else heading=b>0?-PI/2:PI/2
   const sweep=((heading-PI/2*d-t)*d+4*PI)%(2*PI)
   arc(route,a,b,r,t,t+d*sweep)
+ }
+ for(const [j,row] of stations.entries()){
+  const {at:[u,v],d:[dx,dy]}=lines[j]
+  // The plan says which fences belong together. How far apart they stand
+  // exactly comes from the stride of a horse.
+  const parts:number[]=[];row.forEach((v,k)=>parts.push(linked(v-row[k-1])?parts[k-1]+1:linked(row[k+1]-v)?1:0))
+  const deep=parts.map((part,k)=>{const effort=g.length+k;return effort===water?2.7:!part&&(effort+site)%3===1?1.04:0})
+  const placed=asDrawn?row:rideable(row,deep,parts.map(p=>p>1),x=>once(route,[u+dx*x,v+dy*x]))
+  for(const [k,dist] of placed.entries()){
+   const part=parts[k]
+   if(part<2)num++
+   const effort=g.length,open=water===effort,oxer=!part&&(effort+site)%3===1
+   const h=challenge&&part===1&&row[k]<=12?1.26:challenge?[1.32,1.38,1.42,1.36,1.44,1.34,1.4][(effort*3+j+site)%7]:[1.28,1.39,1.33,1.41,1.36,1.31,1.38][(effort+site)%7]
+   const depth=challenge?open?2.7+.05*(site%4):oxer?1+(site+effort)%3*.07:0:open?2.75:oxer?1.04:0
+   const width=open?4.8:challenge&&part?3.85:4.3
+   g.push(gate([u+dx*dist,v+dy*dist],[dx,dy],num,open?.12:h,depth,(effort*5+j+site)%7,part,open?2:1,width))
+  }
  }
  g.push(gate(route.at(-1)!,[0,sin(heading)],num+1))
  const len=length(route)
@@ -74,4 +86,5 @@ const plans:[string,string,...Plan][]=[
   [[-26,35,9,-1],[7,-13,13,1],[12,35,11,1],[-26,5,12,1],[28,14,9,-1],[23,-35,12,-1],[-11,36,10,1]],
   [[16,27,68],[17,28],[11,22],[17],[19,35],[15,26,37],[19,30,54],[22,33,49,64]]],
 ]
-export const finals=plans.map(([name,question,turns,rows],i)=>masters([turns,rows],i,name,question))
+export const final=(site:number,asDrawn=false)=>{const [name,question,turns,rows]=plans[site];return masters([turns,rows],site,name,question,false,asDrawn)}
+export const finals=plans.map((_,i)=>final(i))

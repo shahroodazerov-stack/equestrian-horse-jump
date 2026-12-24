@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
-import {visit,coursesAt} from '../content/circuit'
+import {challengeBefore} from './fixtures/earlier/challenge'
 import {paceSections,Pace} from '../content/pace'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
@@ -11,7 +11,7 @@ const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 // Follow the forward bearing point through the first three rails, with
 // changes on the approach and on the landing stride. Extend Orion.
 for(const mount of [0,1,2]){
- const c=visit(coursesAt(0)[3],0,mount,false),run=new Run(wasm,c,mount,0)
+ const c=challengeBefore(0,mount,false),run=new Run(wasm,c,mount,0)
  const s=run.s,zones=paceSections(c),motion=new PoseBuffer()
  const samples=new Map<number,number>(),last:Vector3[]=[],speed:Vector3[]=[]
  let age=100,changes=0,held=0,carried=0,raw=0,shown=0,peak=0,bow=0
@@ -72,7 +72,7 @@ for(const mount of [0,1,2]){
 
 // A later request puts Orion’s change only four ticks from launch.
 // Leave both shoes on the authored takeoff path throughout the tuck.
-const fast=new Run(wasm,visit(coursesAt(0)[3],0,1,false),1,0)
+const fast=new Run(wasm,challengeBefore(0,1,false),1,0)
 let change=0,takeoff=0
 for(let t=1;t<=490;t++){
  const cmd=empty();cmd[6]=0;cmd[2]=Number(t>406)
