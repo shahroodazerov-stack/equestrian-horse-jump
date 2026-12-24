@@ -15,6 +15,7 @@ import type {Session} from '../training'
 import {duelEnd,homeMet,lineEnd,lineKnown,strip} from '../pages/home'
 import {comes,goes,prepare,type Guest} from './guest'
 import {atHomeWith,knownLine,type Duel,type Entry,type Outcome,type Try,type Waits} from './weeks'
+import {greeting,parting} from './voice'
 import './plate'
 import './home.css'
 
@@ -30,7 +31,7 @@ export function atHome(u:Uses){
    const p=u.plan(),q=u.drill(),w=u.desk().weeks(p,!!q);next=w?.next;busy=false;if(!w)return ''
    const duel=u.desk().duel(p),line=u.desk().line(p),s=stop(),place=s&&places[s.show.replace(/^\d+/,'')]
    if(next?.k==='guest'&&duel&&typeof document!=='undefined')prepare(duel)
-   return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill}:{}),...(duel?{duel,before:atHomeWith(u.memory(),duel.who.id)}:{}),...(line?{line}:{})})
+   return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill}:{}),...(duel?{duel,says:greeting(u.life(),u.memory(),duel)}:{}),...(line?{line}:{})})
   },
   get next(){return next},
   // Begins the one that is next. The trainer's ride and the show belong to the pages.
@@ -50,7 +51,7 @@ export function atHome(u:Uses){
   },
   after(){
    if(!now?.out)return
-   const y=u.life().state!;return now.k==='guest'?duelEnd(now.d,now.out as Outcome,{name:y.name,team:y.team},u.flag,u.time):lineEnd(now.w,now.out as Try[])
+   const y=u.life().state!;return now.k==='guest'?duelEnd(now.d,now.out as Outcome,{name:y.name,team:y.team},u.flag,u.time,parting(u.memory(),now.d,now.out as Outcome)):lineEnd(now.w,now.out as Try[])
   },
   target:()=>now?.k==='guest'&&!now.out?now.g.time:undefined,
   // In the head to head of the rankings: how often each of you was ahead at home.
