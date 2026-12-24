@@ -10,12 +10,13 @@ import {writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import * as T from 'three'
 import {stage} from '../../tests/people/jolt-kit'
+import {pieces} from '../../web/people/suit'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
 const {actor,show}=await stage(!o.high,o.who??0)
 const times:number[]=o.times??[0,.08,.16,.24,.32,.42,.52,.64,.8,1,1.25,1.6],views:(string|number[])[]=o.views??['side','quarter']
 const W=o.W??300,H=o.H??300,cols=o.cols??6,deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3)
 const eyes:Record<string,number[]>={side:[0,1.6,7.5,0,1.45,0,24],other:[0,1.6,-7.5,0,1.45,0,24],quarter:[-4.2,2.5,4.2,.1,1.5,0,25],behind:[-6,2.3,.1,0,1.45,0,24],front:[6,2,.2,0,1.45,0,24],top:[0,9,.01,0,0,0,24]}
-const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],collar:[60,75,140],linen:[230,230,230],twill:[225,222,210],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
+const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],collar:[140,50,60],linen:[230,230,230],twill:[225,222,210],badge:[70,120,200],boot:[45,42,40],hide:[30,30,32],shell:[40,42,60],hair:[70,45,30],hard:[190,190,190],locks:[70,45,30],strap:[30,30,30],eye:[250,250,250]}
 const v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 views.forEach((view,row)=>times.forEach((t,k)=>{
  show(scene,t)
@@ -49,10 +50,17 @@ views.forEach((view,row)=>times.forEach((t,k)=>{
   if(!(m instanceof T.Mesh)||!m.visible)return
   const rides=m.name.startsWith('Rider '),part=m.name.slice(6),g=m.geometry as T.BufferGeometry,p=g.attributes.position
   const tack=/^Tack (leather|cloth)$/.test(m.name)
-  if(!(m===actor.horse||tack||rides&&tones[part]||/^Rein/.test(m.name)||m.name==='Leather'))return
+  if(!(m===actor.horse||tack||rides&&(tones[part]||part==='suit')||/^Rein/.test(m.name)||m.name==='Leather'))return
   if(o.alone&&!rides)return
   const at=new Float32Array(p.count*3),end=Math.min(g.index!.count,g.drawRange.count)
-  for(let i=0;i<p.count;i++){if(m instanceof T.SkinnedMesh)m.getVertexPosition(i,v);else v.fromBufferAttribute(p,i);v.applyMatrix4(m.matrixWorld).toArray(at,3*i)}
+  const suit=part==='suit',{open,palms}=m.userData,{color,_rest:rest}=g.attributes
+  for(let i=0;i<p.count;i++){
+   // As the shader of the suit does it: a glove opens to the flat hand.
+   const flat=suit&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5?open.value.getComponent(+(p.getZ(i)>0)):0
+   if(flat&&m instanceof T.SkinnedMesh){v.fromBufferAttribute(p,i).lerp(a.fromBufferAttribute(rest,i).multiplyScalar(2).applyMatrix4(palms.value[+(p.getZ(i)>0)]),flat);m.applyBoneTransform(i,v)}
+   else if(m instanceof T.SkinnedMesh)m.getVertexPosition(i,v);else v.fromBufferAttribute(p,i)
+   v.applyMatrix4(m.matrixWorld).toArray(at,3*i)}
+  if(suit){const by:number[][]=pieces.map(()=>[]),x=g.index!;for(let i=0;i<end;i+=3)by[Math.round(rest.getW(x.getX(i))*32.767)].push(x.getX(i),x.getX(i+1),x.getX(i+2));by.forEach((l,k)=>{if(l.length)list.push([at,l,l.length,tones[pieces[k]]??[190,190,190]])});return}
   list.push([at,g.index!.array,end,m===actor.horse?[190,140,100]:tack?[90,60,45]:rides?tones[part]:[70,45,30]])
  })
  for(const [at,index,end,tone] of list){const flat=at.slice();for(let i=0;i<flat.length;i+=3){const h=flat[i+1]-home.y;flat[i]-=h*.35;flat[i+2]-=h*.25;flat[i+1]=home.y+.001}draw(flat,index,end,tone,true)}
