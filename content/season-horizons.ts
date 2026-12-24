@@ -8,7 +8,7 @@ export const short=(name:string)=>(name.split(' ').slice(1).join(' ')||name).toU
 export const secs=(n:number,l:Lang)=>n.toFixed(2).replace('.',l==='de'?',':'.')
 // A round is written like in the list beside it, 1:11.59. Only a gap is in seconds.
 export const clock=(n:number,l:Lang)=>{const c=Math.round(n*100),m=Math.floor(c/6000);return m?`${m}:${secs(c%6000/100,l).padStart(5,'0')}`:secs(n,l)}
-const euros=(n:number,l:Lang)=>l==='de'?n.toLocaleString('de-DE')+'\u00a0€':'€'+n.toLocaleString('en-GB')
+const euros=(n:number,l:Lang)=>l==='de'?n.toLocaleString('de-DE')+'\u00a0€':'€'+n.toLocaleString('en-GB').replace(/,/g,'\u00a0')
 const faults=(n:number,l:Lang)=>l==='de'?`${n} Fehler`:`${n} fault${n===1?'':'s'}`
 type T={
  beat:(o:{name:string,f:number,t:number,place:number},l:Lang)=>string
