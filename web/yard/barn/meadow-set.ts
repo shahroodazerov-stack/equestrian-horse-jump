@@ -27,11 +27,10 @@ import {coldOf,kindOf,type Kind} from './outdoors'
 import {herbs} from './meadow-herbs'
 import {mist} from './meadow-mist'
 import {furniture} from './meadow-fence'
+import {field} from './meadow-plan'
+export {field}
 
 const {PI,sin,cos,atan2,asin,hypot,abs,min,max,exp}=Math,rad=PI/180
-// Where the fence runs, in metres. The open side of the landscape lies towards
-// -z, the wood to the left and behind, the hill to the right in front.
-export const field={x0:-34,x1:34,z0:-60,z1:20,gate:9,trough:[-11.5,18.4],trees:[{name:'oak0+',x:-24,z:-25,h:14.5,w:7.6,yaw:.6},{name:'oak2+',x:31.5,z:-47,h:12.2,w:6.4,yaw:2.1},{name:'oak1+',x:-39,z:3,h:15.5,w:7,yaw:4.0},{name:'oak2+',x:-12,z:-72,h:12,w:6.5,yaw:1}]} as const
 const tall={blade:.225,far:700}
 
 // --- The light of an hour ------------------------------------------------------------
@@ -65,9 +64,9 @@ export const loadMeadow=(plate:number)=>Promise.all([land??=picture('./stable/wo
 // metres. The wood stands close, the table mountain a mile off, though the air
 // over it counts as less, or nothing of it would be left.
 const far=`float farOf(float u,float el){float d=mix(mix(130.,62.,smoothstep(0.,.10,u)),300.,smoothstep(.50,.66,u));d=mix(d,mix(260.,430.,smoothstep(1.0,2.6,el)),smoothstep(.77,.83,u)*(1.-smoothstep(.93,.972,u)));return mix(d,130.,smoothstep(.93,.975,u));}`
-function backdrop(img:HTMLImageElement,o:Outside,air:T.Color,low:boolean){
- let source:HTMLImageElement|HTMLCanvasElement=img
- if(low){source=document.createElement('canvas');source.width=4096;source.height=455;source.getContext('2d')!.drawImage(img,0,0,4096,455)}
+export function backdrop(img:HTMLImageElement|undefined,o:Outside,air:T.Color,low:boolean){
+ let source:HTMLImageElement|HTMLCanvasElement|undefined=img
+ if(low&&img){source=document.createElement('canvas');source.width=4096;source.height=455;source.getContext('2d')!.drawImage(img,0,0,4096,455)}
  const map=new T.Texture(source);map.wrapS=T.RepeatWrapping;map.anisotropy=4;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true
  const {rig}=o.sky,total=rig.sun*o.sun.y+rig.sky,m=new T.ShaderMaterial({name:'Land behind the field',transparent:true,depthWrite:false,side:T.BackSide,
   uniforms:{map:{value:map},sun:{value:o.sun},key:{value:V(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},air:{value:air},haze:{value:rig.haze},cold:{value:o.cold},total:{value:total}},

@@ -5,6 +5,7 @@ import * as T from 'three'
 import type {Course} from '../content/courses'
 import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
+import {treeLine} from './home/light'
 import {distantSun,highFrom,shareSun,shadeReach} from './sun-shadow'
 import {nearAir,veiled} from './light/air'
 import {stops} from '../content/circuit'
@@ -24,7 +25,7 @@ export function surroundOf(c:Course,{plate:p,rig}:Photo){
  const axis=illumination(c).sun.clone().normalize()
  const floor=c.land?new T.Color(biomes[c.land].rich).multiplyScalar(.62).toArray() as [number,number,number]:c.mode===2?dry:c.mode===1||c.circuit?.sand?sand:turf
  const total=rig.sun*axis.y+rig.sky
- const surround=skyProbe(p,rig,axis,{ground:floor,total,stands:standLine(c)})
+ const surround=skyProbe(p,rig,axis,{ground:floor,total,...(c.home?{stands:treeLine,crowd:[.045,.060,.030]}:{stands:standLine(c)})})
  return {axis,total,surround}
 }
 
@@ -64,5 +65,9 @@ export function exposeUnlit(sc:T.Scene){
 // The same for things that come into a finished place.
 export function exposed(materials:Iterable<T.Material>,sc:T.Scene){
  const white=sc.userData.white as number|undefined
- if(white)for(const m of materials)if(!m.userData.emitter&&(m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial))m.color.multiplyScalar(white)
+ if(white)for(const m of materials)if(!m.userData.emitter&&(m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial)){
+  // One that stays for the next place starts from its own colour each time.
+  if(m.userData.kept)m.color.copy(m.userData.plain??=m.color.clone())
+  m.color.multiplyScalar(white)
+ }
 }

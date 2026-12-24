@@ -23,8 +23,9 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
-// Clear skies keep the measured ratio of about five to one.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number}
+// Clear skies keep the measured ratio of about five to one. pale: share of its
+// colour that the light of the sky loses on the way to the ground.
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number,pale?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -74,9 +75,12 @@ function clearRig(c:Course):Rig{
 
 const plates=new Map<number,HTMLImageElement>()
 let pending:Promise<void>|undefined
+// A hall travels nowhere (web/travel.ts), so nobody fetches the grey skies for it later.
+const grey=[30,31]
+export const atStart=(id:number)=>id<13||grey.includes(id)
 export function loadPlates(){
  if(typeof Image==='undefined')return Promise.resolve()
- return pending??=Promise.all(Object.keys(photographed).filter(id=>+id<13).map(id=>loadPlate(+id))).then(()=>{})
+ return pending??=Promise.all(Object.keys(photographed).filter(id=>atStart(+id)).map(id=>loadPlate(+id))).then(()=>{})
 }
 export const plateReady=(id:number)=>plates.has(id)||typeof Image==='undefined'
 export function loadPlate(id:number){
@@ -209,11 +213,31 @@ export function skyTurns(mat:T.ShaderMaterial,p:Plate,rig:Rig){
 }
 
 export type Surround={ground:[number,number,number],total:number,stands?:(x:number,z:number)=>number,crowd?:[number,number,number]}
+// How much of its colour a sky has to lose until its light on level ground is no bluer
+// than measured skylight, about 11000 K. The plates with a clear sky were photographed
+// far bluer than that, up to 1.9 parts of blue to one of green, and drew blue shadows
+// on grey sand. In nine photographs of sunny rings they are grey. After sunset the sky
+// may be as blue as it is.
+const bluest=1.42,paled=new Map<number,number>()
+export function tooBlue(r:number,g:number,b:number){
+ const grey=.2126*r+.7152*g+.0722*b
+ return b<=bluest*g?0:clip((b-bluest*g)/((b-bluest*g)+grey*(bluest-1)),0,1)
+}
+function palest(p:Plate){
+ const was=paled.get(p.id);if(was!==undefined)return was
+ const s=pixels(p),sum=[0,0,0]
+ for(let j=0;j<s.height;j++){
+  const e=(1-(j+.5)/s.height)*PI/2,w=sin(e)*cos(e)
+  for(let i=0;i<s.width;i++)for(let q=0;q<3;q++)sum[q]+=w*linear[s.data[4*(j*s.width+i)+q]]
+ }
+ const share=tooBlue(sum[0],sum[1],sum[2]);paled.set(p.id,share)
+ return share
+}
 // An environment as seen from the riding line: the photographed sky,
 // a band of stands along the horizon, and footing lit by sun and sky.
 export function skyProbe(p:Plate,rig:Rig,sun:T.Vector3,s:Surround){
  const width=256,height=128,out=new Float32Array(4*width*height),c=[0,0,0]
- const axis=sun.clone().normalize(),lit=s.total/PI
+ const axis=sun.clone().normalize(),lit=s.total/PI,pale=max(rig.pale??0,rig.sun?palest(p):0)
  for(let j=0;j<height;j++){
   const el=((j+.5)/height-.5)*PI,y=sin(el),r=cos(el)
   for(let i=0;i<width;i++){
@@ -229,7 +253,9 @@ export function skyProbe(p:Plate,rig:Rig,sun:T.Vector3,s:Surround){
     for(let q=0;q<3;q++)c[q]=(s.crowd??[.17,.15,.14])[q]*lit*face*rows
    }else{
     radiance(p,x,y,z,c)
-    for(let q=0;q<3;q++)c[q]*=rig.sky
+    // Air that is not quite clear hands on a whiter light than the photographed sky.
+    const grey=pale*(.2126*c[0]+.7152*c[1]+.0722*c[2])
+    for(let q=0;q<3;q++)c[q]=(c[q]*(1-pale)+grey)*rig.sky
    }
    out[k]=c[0];out[k+1]=c[1];out[k+2]=c[2];out[k+3]=1
   }

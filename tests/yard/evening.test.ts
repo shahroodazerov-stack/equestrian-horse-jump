@@ -10,7 +10,7 @@ import {blank,type Memory} from '../../web/career/facts'
 import {afterWeek,nightFalls} from '../../web/yard/calendar'
 import {hooks} from '../../web/yard/hooks'
 import {energyOf} from '../../web/yard/effect'
-import {cared,cares,evenings,eveningDue,finds,findOf,habitOf,habits,minutes,nearness,nightOf,sensible,type Find} from '../../web/yard/evening'
+import {cared,cares,evenings,eveningDue,finds,findOf,habitOf,habits,met,minutes,nearness,nightOf,sensible,takes,type Find} from '../../web/yard/evening'
 import {moment,sound,type Life} from '../../web/yard/life'
 import {agreed,fallen,firstThing,homeFrom,lineOf} from '../../web/yard/monday'
 import {lifeFor} from '../../web/yard/origin'
@@ -31,7 +31,8 @@ const at=moment(2,10),lives=Array.from({length:300},(_,i)=>lifeFor(horse(i),i,at
  if(print)console.log('Warm leg, legs 55 and four rounds against legs 98 and one:',warm(55,4),warm(98,1));assert.ok(warm(55,4)>warm(98,1)*1.5)}
 // --- One of three, and it matters which -------------------------------------------------------
 for(const find of finds){
- const l=lives[7],value=(care:(typeof cares)[number],you=true)=>{const q=cared(l,at,2,find,1,care,you);assert.ok(sound(q),'A sound life');assert.notEqual(q,l);const n=nightOf(q,at);return {n,sum:n.energy*.35+n.supple+.6*(q.body.legs-l.body.legs)+(q.trust-l.trust)}}
+ // One that has no opinion of any of it, as far as these figures go.
+ const l=lives[7],value=(care:(typeof cares)[number],you=true)=>{const q=cared(l,at,2,find,1,care,you,you);if(you)q.eve![5]=2;assert.ok(sound(cared(l,at,2,find,1,care,you)),'A sound life');assert.notEqual(q,l);const n=nightOf(q,at);return {n,sum:n.energy*.35+n.supple+.6*(q.body.legs-l.body.legs)+(q.trust-l.trust)}}
  const best=cares.map(c=>[c,value(c).sum] as const).sort((a,b)=>b[1]-a[1])
  if(print)console.log(find.padEnd(6),best.map(q=>q[0]+' '+q[1].toFixed(1)).join(', '),'groom',value(sensible(find),false).n)
  if(find!=='well'){assert.equal(best[0][0],sensible(find),find);assert.ok(best[0][1]>best[1][1]+3,'A real choice for '+find)}
@@ -40,6 +41,21 @@ for(const find of finds){
  const own=value(sensible(find)),his=value(sensible(find),false);assert.ok(his.n.supple<=own.n.supple&&his.n.energy<=own.n.energy&&his.sum<own.sum,'The groom is a little less exact')
  for(const c of cares){assert.ok(words.care[c]());assert.ok(words.minutes(minutes[c])||c==='peace')}assert.ok(words.found[find]())
 }
+// No one of the three is best in both figures: not for any find, not for any
+// horse, not before and not after you know what it likes, with little oats or much.
+{let seen=0;const kinds=new Set<string>()
+ for(const find of finds)for(const l of lives.slice(0,120))for(const oats of [0,1,3,5])for(const guess of [true,false]){
+  const was={...l,feed:[l.feed[0],oats,l.feed[2]] as Life['feed']},n=cares.map(c=>{const q=cared(was,at,2,find,1,c,true,guess),h=keep({seed:3},{...horse(3),name:'Any'} as Parameters<typeof keep>[1],q,at);return [energyOf(q,at),h.record!.training.suppleness]})
+  if(n.some(q=>q.some(v=>v<=5||v>=95)))continue                      // the scale has an end, and there they are all alike
+  for(const [i,a] of n.entries())assert.ok(!n.every((b,j)=>i===j||a[0]>=b[0]&&a[1]>=b[1]),`${cares[i]} is best in both for ${find}, ${habitOf(l)}: ${n.join(' / ')}`)
+  seen++;kinds.add(find+habitOf(l))
+ }
+ assert.ok(seen>2000&&kinds.size===finds.length*habits.length,'All finds with all six kinds of horse: '+seen+' '+kinds.size)}
+// Each has one that it likes and one that it minds, and once you have done it you know.
+{for(const h of habits){const l=lives.find(q=>habitOf(q)===h)!,all=cares.map(c=>takes(l,c));assert.deepEqual([...all].sort(),['','likes','minds'],h)
+  for(const c of cares){const q=cared(l,at,2,'well',1,c,true),any=nightOf(cared(l,at,2,'well',1,c,true,true),at),own=nightOf(q,at);assert.ok(!met(l,c)&&met(q,c)&&sound(q));assert.equal(own.energy<any.energy,takes(l,c)==='minds');assert.equal(own.supple>any.supple,takes(l,c)==='likes')
+   assert.ok(!met(cared(l,at,2,'well',1,c,false),c),'What the groom does teaches you nothing')
+   for(const w of ['likes','minds'] as const)assert.ok(words.took[w][c]())}}}
 assert.equal(nightOf(cared(lives[3],at,2,'leg',1,'peace',true),at+1).supple,0,'Over with the week')
 // --- What only this one does --------------------------------------------------------------------
 {const n=habits.map(h=>lives.filter(l=>habitOf(l)===h).length);if(print)console.log('Habits',habits.map((h,i)=>h+' '+n[i]).join(', '));assert.ok(n.every(q=>q>12),'All six: '+n);for(const h of habits)assert.ok(habitLine[h]())
@@ -71,7 +87,7 @@ function shown({faults,seed=4,fresh=90}:Went,upTo?:'evening'){
 // --- Monday ------------------------------------------------------------------------------------------
 {const {c,y,h,show}=shown({faults:8}),leave=()=>{K.endWeek(c)};assert.equal(firstThing(c,h),undefined,'Not while it is away');leave()
  const l=():Life=>lifeOf(y,h,moment(c.season,y.week)),put=(q:Partial<Life>)=>keep(y,h,{...l(),...q},moment(c.season,y.week)),was=moment(1,show.week);assert.ok(homeFrom(c,h,l()),'It has just come home')
- const line=lineOf(c,h,l())!;assert.ok(line);assert.equal(line.town,places[show.place].city);const [town,text]=slate(line);assert.equal(town,line.town);assert.match(text,/^(\d+(st|nd|rd|th), )?\d+(\/\d+)*\. (Ate up|Left oats)\.$/);assert.doesNotMatch(text,/undefined/);if(print)console.log('Slate:',town,text)
+ const line=lineOf(c,h,l())!;assert.ok(line);assert.equal(line.town,places[show.place].city);const [town,text]=slate(line);assert.equal(town,line.town);assert.match(text,/^(\d+(st|nd|rd|th), )?\d+(\/\d+)*\.( Left oats\.)?$/);assert.doesNotMatch(text,/undefined/);if(print)console.log('Slate:',town,text)
  const round=(kind:'oxer'|'water',what:'rails'|'stops')=>({k:'round',at:was,place:show.place,level:0,cls:'speed',tall:120,stage:0,h:h.id,fresh:80,end:1,faults:8,time:70,limit:80,[what]:[{n:4,kind},{n:7,kind}]})
  const good={...l().body,legs:92},clean=()=>{h.fresh=95;delete l().eve;const q={...l(),body:good};delete q.eve;delete q.signs;delete q.did;keep(y,h,q,moment(c.season,y.week))}
  // Nothing went wrong that can be mended: nothing is offered.

@@ -47,7 +47,7 @@ export function saddle(){
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o,h=s[17]
   if(comfort)return {forward:seat.calm.forward,side:0,up:seat.calm.up+.85*h,down:Math.atan(1.02/11.74+.25*h/11.74),look:0,near:seat.calm.near,roll:0,wide:0}
-  const t=s[0]/120,k=strength(o.shake),much=Math.min(1,k),lead=s[8]<0?-1:1
+  const t=s[0]/120,k=strength(o.shake),much=Math.min(1,k)
   const g=soft(t,cut,{ground:[s[19]<0?1:0,11],pace:[fast(s[4]),2.6],lean:[balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll,6],
    weight:[s[told.weight]??0,9],heavy:[s[told.forehand]??0,3],pull:[s[told.against]??0,5],flow:[s[told.flow]??0,1]})
   const b=beat(s,cut,g.flow,g.heavy*ride.dull),hard=k*g.ground
@@ -69,10 +69,10 @@ export function saddle(){
   const down=seat.down+seat.reach*.5*(high+Math.hypot(high,.02))-seat.lift*o.near+seat.land*(.4+.6*much)*meet-seat.steady*much*s[18]*(.35+.65*g.ground)
    +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.jar*hit
   return {forward,up,down,near:seat.near,
-   side:.05*Math.tanh(eye.z/.2)*own+hard*lead*ride.sway*b.sway,
+   side:.05*Math.tanh(eye.z/.2)*own+hard*ride.sway*b.sway,
    // Look a few degrees into the curve, not all the way to a fence behind the horse on a rollback.
    look:.115*Math.tanh(.65*turn+1.09*gaze),
-   roll:-much*ride.bank*g.lean+hard*lead*ride.roll*b.sway*(1+.4*g.flow)+.5*ride.jar*hit*knock.side(o.knocks,s[0]),
+   roll:-much*ride.bank*g.lean+hard*ride.roll*b.sway*(1+.4*g.flow)+.5*ride.jar*hit*knock.side(o.knocks,s[0]),
    wide:ride.wide*g.pace*Math.min(1,2*k)*o.speed+1.6*clip(h/1.2)*much
   }
  }

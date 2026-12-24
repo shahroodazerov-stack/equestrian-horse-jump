@@ -6,6 +6,9 @@
 // alone, so a saved ride says the same as the live one.
 import {tr} from './text'
 import {arc,gate,length,line,type Course,type Gate,type P} from './courses'
+import {duelCourse} from './home-duel'
+import {lineCourse} from './home-line'
+import {homeRing} from './home-ring'
 import {Happens,type Assists,type Detail} from './ride-events'
 
 // oxer: height and width, with your own leg. double: one stride between two fences, with
@@ -18,7 +21,8 @@ export const tries=5
 // How many of the five are enough.
 export const needs:Record<Skill,number>={oxer:4,double:3,late:3,water:4,turn:4,calm:3,line:3,distance:3}
 export const ownAid:Record<Skill,'takeOff'|'balance'|'seat'>={oxer:'takeOff',double:'seat',late:'takeOff',water:'takeOff',turn:'balance',calm:'balance',line:'balance',distance:'balance'}
-export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[ownAid[skill]]:false})
+// Where the turn is an aid of its own he rides exactly that one himself, and keeps the help with the balance.
+export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[skill==='turn'&&a.turn?'turn':ownAid[skill]]:false})
 // The strides between two poles that lie 24 m apart. As the canter comes they are six.
 export const between=24
 const counts:Partial<Record<Skill,readonly number[]>>={late:[6,5,5,6,5],calm:[6,6,7,6,7],distance:[6,5,7,5,6]}
@@ -54,19 +58,21 @@ export function homeRide(skill:Skill,tall=110):Course{
  g.push(gate([sides[4],44],[0,1],tries+1))
  const l=length(route)
  const [name,question]={
-  oxer:[tr`Oxers, going up`,tr`Five oxers. Each is higher and wider than the last, so bring more canter each time.`],
-  double:[tr`One stride between`,tr`Five doubles. Go with him over the first, sit up, and go with him again.`],
-  late:[tr`Forward in five`,tr`24 metres between the poles. Six strides, five, five, six, five.`],
-  water:[tr`Water, wider each time`,tr`From 2.40 to 4.20 metres. Bring pace and leave from close to the edge.`],
-  turn:[tr`Out of the turn`,tr`Five tight turns with a rail after each. Hold the outside rein, or he drifts past the middle.`],
-  calm:[tr`Seven short ones`,tr`24 metres between the poles. Six strides, six, seven, six, seven.`],
-  line:[tr`Narrow fences`,tr`From 2.80 down to 1.80 metres. Straight, with both reins.`],
-  distance:[tr`Six, five, seven`,tr`24 metres between the poles. Six strides, five, seven, five, six.`]}[skill]
- return {id:'home-'+skill+'-'+tall,name,question,mode:0,night:false,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
+  oxer:[tr`Five oxers`,tr`An oxer has two rails, one behind the other. Ride a little faster to each one, because it is higher and wider than the last.`],
+  double:[tr`Two fences, one stride apart`,tr`Five times. Lean forward over the first, sit up for one canter stride, lean forward over the second.`],
+  late:[tr`Five strides instead of six`,tr`Two poles lie 24 metres apart, that is six canter strides. A longer canter makes it five. Ride six, five, five, six, five.`],
+  water:[tr`Water, wider each time`,tr`From 2.40 to 4.20 metres. Ride fast and take off close to the edge.`],
+  turn:[tr`Fences right after a turn`,tr`Five tight turns with a low rail after each. Hold the outside rein, the one away from the turn, or the horse drifts past the middle.`],
+  calm:[tr`Seven strides instead of six`,tr`Two poles lie 24 metres apart, that is six canter strides. A shorter canter makes it seven. Ride six, six, seven, six, seven.`],
+  line:[tr`Narrow fences`,tr`From 2.80 down to 1.80 metres wide. Ride straight at the middle, with both reins.`],
+  distance:[tr`Count the strides`,tr`Two poles lie 24 metres apart, that is six canter strides. A longer canter makes it five, a shorter one seven. Ride six, five, seven, five, six.`]}[skill]
+ return {id:'home-'+skill+'-'+tall,name,question,mode:0,...homeRing,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
 }
 // The course that belongs to an id, for rides out of a save.
-export function homeCourse(id:string){
- const [home,skill,tall]=id.split('-');return home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')?homeRide(skill as Skill,Number(tall)):undefined
+// The three kinds of ring that stand at home: the trainer's, the line of the next show
+// (home-line.ts) and the jump-off against a guest (home-duel.ts).
+export function homeCourse(id:string):Course|undefined{
+ const [home,skill,tall]=id.split('-');return home==='way'?lineCourse(id):home==='duel'?duelCourse(id):home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')?homeRide(skill as Skill,Number(tall)):undefined
 }
 
 // --- What was right --------------------------------------------------------------

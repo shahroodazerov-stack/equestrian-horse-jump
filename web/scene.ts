@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
+import {asHome} from '../content/home'
 import {Course} from '../content/courses'
 import {joinedInstances} from './batches'
 import {broadcast,subject,tagSubject,type Shot} from './broadcast'
@@ -10,7 +11,8 @@ import {daylight} from './daylight'
 import {exposeUnlit} from './daylit'
 import {deposit} from './deposit'
 import {groundDetail} from './ground-scan'
-import {pupil,shutterOpen} from './lens'
+import {pupil} from './lens'
+import {shutter} from './view/shutter'
 import {onlySeen} from './in-sight'
 import {economy,thrifty} from './lite'
 import {soakPair} from './light/soak'
@@ -54,8 +56,9 @@ export async function gameView(canvas:HTMLCanvasElement){
  let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false,fitted=-1
  let reflection:ReturnType<typeof waterMirror>
  const rival=ghost()
- const prepareGhost=()=>rival.prepare(sc,lightModel||model,course)
- const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn)
+ // `who` is somebody who rides at your home, and `taken` the coat of your own horse.
+ const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[])=>rival.prepare(sc,lightModel||model,course,who,taken,land.indirect)
+ const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn,camera.position)
  let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
  let restoreIndirect:(()=>void)|undefined
@@ -65,7 +68,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let mark:ReturnType<typeof spot>|undefined
  let sight:ReturnType<typeof onlySeen>|undefined
  let scale=1
- const crew=cameraman(camera,()=>optics)
+ const crew=cameraman(camera,()=>optics),sweep=shutter()
  const resize=(s=scale)=>{
   const w=Math.round(innerWidth*s),h=Math.round(innerHeight*s)
   scale=s
@@ -77,11 +80,13 @@ export async function gameView(canvas:HTMLCanvasElement){
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
  let cinematic=false,compactVenue=false,fresh=false,tier:Preset=presetFor(false)
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
-  rich=rich&&!perf
+  rich=rich&&!perf;c=asHome(c)
   const light=perf||!!(reduceScenery&&software&&smooth)
+  // Whoever looked from the saddle last gives the rider his head and jacket back.
+  if(masked)headless(actor.rider,false)
   crew.reset();saved=masked=false
   rival.hide()
-  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier){land.clear();return}
+  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!land.stale()){land.clear();return}
   // The next course in the same ring: only the fences change.
   if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
@@ -131,7 +136,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
    const marks=land.turfLayer?.records??land.court?.grid.impressions
-   const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0)
+   const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0,c.home)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(c.night&&(c.mode===0||c.mode===3)){
@@ -181,7 +186,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,...sweep(camera,home?-1:cam,s,!!course.night,cut,comfort?0:optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()

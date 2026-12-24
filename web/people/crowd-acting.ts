@@ -35,8 +35,9 @@ export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:bo
 export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
  lean:number,twist:number,lift:number,bounce:number,sway:number,
  look:number,yaw:number,pitch:number,// a place to look at other than the horse, and how much
- cheer:number,dismay:number,tied:number,held:number}
-export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0})
+ cheer:number,dismay:number,tied:number,held:number,
+ forth:number,face:Float32Array}// steps ahead of the place in metres, and the six movements of a face in cast.ts
+export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0,forth:0,face:new Float32Array(6)})
 
 // Company within an arm's reach on the same level.
 // From `alone` on they are at work and nobody talks to them.

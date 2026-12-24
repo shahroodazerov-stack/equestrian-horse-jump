@@ -91,7 +91,18 @@ export type Drilled=When&{k:'drill',h:number,what:string,n:number,need:number,ok
 // `did` the answer counted from 0, `who` a rider of the world list by number, `h` a horse:
 // the one that was ridden for somebody, or yours.
 export type Sudden=When&{k:'odd',place:string,what:string,did:number,who?:number,h?:number}
-export type Fact=Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
+// An owner rang about a horse: taken or let go, and what became of it. `who` is a Patron
+// of content/season-owners.ts.
+export type Rang=When&{k:'call',who:string,did:'took'|'let'|'kept'|'lost'|'sold'|'bought',h?:number}
+// In your own ring between two shows. `asked`: somebody comes to ride a jump-off against
+// you, with that horse. `guest`: how it went, faults and seconds of both, `won` 1 for you,
+// 0 for the guest and 2 for neither, `sum` what the loser paid. `line`: the line of the
+// next show, ridden at home, `n` of `of` times clear; `course` is the id of that course and
+// `from`, `to` the gates of the line on it.
+export type Ring=When&{k:'ring',what:'asked'|'guest'|'line',h?:number,who?:number,horse?:string,plan?:string,
+ mine?:[number,number],theirs?:[number,number],won?:0|1|2,stake?:string,sum?:number,tries?:number,
+ place?:string,course?:string,from?:number,to?:number,n?:number,of?:number}
+export type Fact=Ring|Rang|Sudden|Drilled|Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.

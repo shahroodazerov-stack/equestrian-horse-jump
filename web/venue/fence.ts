@@ -16,6 +16,8 @@ import {relief} from '../floodlights'
 import {pot} from '../flora'
 import {shimmer} from '../ford'
 import {groundLine} from '../ground-line'
+import {homeMaterial} from '../home'
+import {homeFence} from '../home/fences'
 import {huntGate} from '../hunt-gate'
 import {fall,polePose,water} from '../impacts'
 import {lagoon} from '../island'
@@ -31,6 +33,7 @@ import {pondWater,poolWater} from '../pond'
 import {railFinish} from '../rail-finish'
 import type {Rails} from '../rail-motion'
 import {socketRange,sortSockets,standard,wingBoard} from '../standard'
+import {rocking} from './rocking'
 import {decorateWing,filler,marker,wingStyle} from '../wings'
 import {blue,cos,field,metal,navy,pi,plaque,red,sin,white} from './kit'
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Skins,enamel?:T.Material){
@@ -45,7 +48,10 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  // Every pole lies in its cups by itself. `order` is that of the physics: from the top
  // down, first the front plane and then the back one.
  const order:{rail:T.Group,j:number,b:number,level:number}[]=[]
- for(let side of [-1,1]){
+ // At home the fences are older, and nobody hangs flags and numbers on them.
+ const home=c.home&&k!==2?homeFence(local,c,g,i,low,homeMaterial(low),enamel??railFinish(0)):undefined
+ if(home){parts.push(...home.parts);order.push(...home.order)}
+ else for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
@@ -118,7 +124,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    }
   }
  }
- if(k===1){
+ if(k===1&&!home){
   if(design==='aqueduct'){
    // Offset the imitation stonework towards the takeoff side. The
    // coping must slip off the cups and fall behind the entire panel.
@@ -199,11 +205,12 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   if(sockets)range=socketRange(o.geometry,sockets)
  }
  for(const {rail,level} of order){rail.userData.jumpingPole=true;rail.userData.level=level;rail.rotation.order='YZX'}
- const drops=parts.map((_,j)=>fall(g,j))
+ const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(1.55,g.h+.44)):undefined
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0])
+  rock?.(rails,s[0])
   const tick=s[64+i]
   order.forEach(({rail,j,b,level},k)=>{
    // How it lies follows from its weight and from what hit it. The page draws z the other way round.

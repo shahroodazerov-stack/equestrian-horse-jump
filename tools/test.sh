@@ -1,10 +1,14 @@
 # The list of tests that tools/tests.mjs runs, one command a line, in any order.
 # New tests go to tests/<department>/<name>.test.ts instead and need no line here.
 # The long ones come first.
-npx --no-install tsx tests/venues.ts 1/4
-npx --no-install tsx tests/venues.ts 2/4
-npx --no-install tsx tests/venues.ts 3/4
-npx --no-install tsx tests/venues.ts 4/4
+npx --no-install tsx tests/venues.ts 1/8
+npx --no-install tsx tests/venues.ts 2/8
+npx --no-install tsx tests/venues.ts 3/8
+npx --no-install tsx tests/venues.ts 4/8
+npx --no-install tsx tests/venues.ts 5/8
+npx --no-install tsx tests/venues.ts 6/8
+npx --no-install tsx tests/venues.ts 7/8
+npx --no-install tsx tests/venues.ts 8/8
 npx --no-install tsx tests/challenge.ts 1/2
 npx --no-install tsx tests/challenge.ts 2/2
 bash tools/native.sh

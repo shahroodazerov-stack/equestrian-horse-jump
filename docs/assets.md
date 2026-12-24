@@ -18,7 +18,7 @@ Everything in `public/` with its author, source and licence. The packer writes t
 | Clothes and hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): elvs_hooded_sweat_jacket1, elvs_male_shirt_untucked_bd1, elvs_ruffle_sleeve_peasant_blouse_1, elvs_male_trouser, elvs_male_flat_cap1, elvs_charity_veil1 | Elvaerwyn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: recoloured, refitted, posed and pictured from several sides |
 | Winter jackets of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): elvs_emt_uniform_jacket_male, elvs_emt_uniform_jacket_female | Elvaerwyn and punkduck | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way, without their markings |
 | Parted long hair of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): elvs_short_daisy_hair | Elvaerwyn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: recoloured, refitted, simplified. The other hair (culturalibre_hair_05 by culturalibre, toigo_curled_under_bob by MRT, MakeHuman's own) is CC0 |
-| Knitwear, coat, suit and hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): Knitted_Sweater_01, Knitted_Sweater_02, F_Cardigan_Long_Open_Front, M_Suit_01, Knitted_Hat_01 | Mindfront (Sweden) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
+| Knitwear, coat, suit and hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): Knitted_Sweater_01, Knitted_Sweater_02, F_Cardigan_Long_Open_Front, M_Suit_01, Knitted_Hat_01, and the work trousers of Tomek (mindfront_male_trousers_1) | Mindfront (Sweden) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
 | Jeans and riding boots of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): male-classic-jeans, riding_boots; Tightjeans | punkduck | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Tightjeans [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Adapted in the same way |
 | Straw and felt hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): cl_bowler_hat, cl_don_quixote_hat | culturalibre | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
 
@@ -53,7 +53,7 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | Music: `sound/music/*.mp3` | Written for the game and played by `tools/music` from recorded notes of [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios: Sam Gossner, Simon Dalzell, Elan Hickler (commit 4403009, CC0). The composition is our own. See [music.md](music.md) |
 | Breath, tack, scuffs, and hooves until the packs have loaded | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
 
-The hillside was made with Suno. See [sound.md](sound.md). Barlow Condensed, Archivo and Besley use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js and meshoptimizer use the MIT licence.
+The hillside was made with Suno. See [sound.md](sound.md). Barlow Condensed and Archivo use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js and meshoptimizer use the MIT licence.
 
 ## How they were made
 
@@ -65,11 +65,12 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `horse/form.webp`, `horse/pigment.webp`, `horse/plaits.glb` | `muscle.py`, `pigment.py` and `plaits.py` in `tools/assets/horse`, from the finished body (`bound.py` reads it back) |
 | `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, paints the skin of the riders (`skin.py`), and pictures the crowd from several sides. The riders are fictional. No face follows a real person |
 | `crowd/near.bin` | `tools/assets/people/crowd_near.py` builds the people of the cards once more as figures of 2,800 triangles with 26 bones, for the guests nearest to the camera |
+| `crowd/cast.bin` | `tools/assets/people/crowd_cast.py` builds the people of the story, Tomek, Hanneke and Philippa, from the same base figure and wardrobe: faces of their own from its shape targets, six movements of the face, pictures of 2048 for colour, slope and gloss. None is drawn after anybody |
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
 | `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1` to `trees/pine4`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark. `pine3` and `pine4` are Scots pines, `maple3-summer` is an American sycamore: `over` gives them a second bark, painted, above a ragged line on the stem |
-| `trees/cherry0` to `cherry2`, `trees/spruce0`, `trees/spruce1`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan |
+| `trees/cherry0` to `cherry2`, `trees/spruce0` to `spruce6`, also in `near/` (with the sheets `fir`, `larch`, `sugi`) | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan. `spruce3` is a subalpine fir, `spruce4` a larch, `spruce5` and `spruce6` are sugi |
 | `trees/olive2`, `trees/olive3`, `trees/cypress2`, `trees/cypress3`, `trees/stone2`, `trees/stone3`, `trees/giant2` to `giant4`, `trees/palm3`, also in `near/` | `tools/assets/plants/grow.py`: the Alban hills and the Atlantic forest. Leaves, needles, lianas, bromeliads and the barks of olive and palm are drawn there. The bark of the umbrella pine is the scan of `pine1` |
 | `flora/south.webp`, `flora/south.glb` | `tools/assets/plants/south.py`: lavender, poppies, cornflowers, Monstera, heliconia, taro and ferns, all drawn there |
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
@@ -79,7 +80,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `places/finishes*.webp` | `tools/assets/places/finishes.py` packs the twelve finishes of `web/arena/surfaces.ts`. Steel, sheet, canvas, stone joints, glass-fibre and glass are drawn by it |
 | `arena/` | `tools/assets/craft.py`, `tools/assets/greens.py` |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
-| `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py` |
+| `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py`, `tools/assets/herd.ts` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |

@@ -69,6 +69,14 @@ export function faceLight(set:Stage){
    back.position.copy(b.at(-1.5,2.05,3.6));back.color.setRGB(...k.fill);back.intensity=k.catch_*Math.sqrt(m.power)*m.back
    set.world.environmentIntensity=air()*k.air*m.air;lens=k.lens*m.lens
   },
+  // Close to the wall beside the box: the same sun, from the shoulder of whoever
+  // looks, so that it runs over the pleats and each thing has its shade.
+  wall(b:Box,at:T.Vector3,h:Hour,week:number|undefined){
+   const k=keyOf(h,week),sun=set.sun,o=b.at(0,0,0);sun.target.position.copy(at);sun.position.copy(b.at(2.7,2.1,2.0)).sub(o).setLength(9).add(at);sun.target.updateMatrixWorld()
+   sun.color.setRGB(...k.sun);sun.intensity=9;leaf.visible=false;back.intensity=0;set.world.environmentIntensity=air()*.34;lens=1.12
+  },
+  // One goes along the wall, and what one looks at stays in the middle of the light.
+  aim(at:T.Vector3){const s=set.sun;s.position.sub(s.target.position).add(at);s.target.position.copy(at);s.target.updateMatrixWorld()},
   // The hands have work, and the scene of the work has its own light.
   off(){back.intensity=0;leaf.visible=false;set.sun.target.position.set(0,1,0);set.sun.target.updateMatrixWorld();set.sun.intensity=3.5;lens=1.42},
   get lens(){return lens},

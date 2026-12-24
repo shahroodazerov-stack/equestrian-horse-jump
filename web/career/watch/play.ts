@@ -1,12 +1,13 @@
 // Shows the last fences of somebody else's round, with the cameras of the replay, the
-// clock running and the faults as they fall. The horse canters on behind the board with
-// the result. Any key, click or button of the pad ends it.
+// clock running and the faults as they fall. Then the horse canters on, and over the
+// strap stands what it means for you. Any key, click or button of the pad ends it.
 import {PerspectiveCamera} from 'three'
 import {tr} from '../../../content/text'
 import {page} from '../../app/flow'
 import {quality,prepareRide} from '../../app/apply'
 import {on} from '../../app/actions'
-import {boardLine,colours,teamFlag,time as written} from '../../app/format'
+import {boardLine,colours} from '../../app/format'
+import {timeOf} from '../../interface/names'
 import {arrive} from '../../app/pages/brief'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
@@ -30,11 +31,11 @@ import type {Found} from './find'
 import type {Mine} from './last'
 import {Strides,clock,meant,opening,shown} from './stretch'
 import type {Round} from './watch'
-import '../../interface/finish.css'
+import './play.css'
 
 // What belongs to the player and is put back at the end.
 type Own={yard:ReturnType<typeof wardrobe>,course:Course,horse:number,run:Run,cam:number}
-type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,age:number,strides:Strides}
+type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,age:number,strides:Strides,said?:string}
 let film:Film|undefined
 const eye=new PerspectiveCamera(30,1,.04,1800)
 // How long the board stands when nobody presses anything, in seconds.
@@ -77,21 +78,19 @@ function heard(e:RideEvent,quiet=false){
  if(!quiet)app.audio.play(e,app.course,s,app.horse)
 }
 function draw(r:Round){
- // The whole picture is the button, and it has no plate.
- ui.innerHTML=`<div class="hud" id="hud">${strapHtml(colours(r.team),r.team,r.name,r.horse,false)}</div><div class="tele"><button class="tvnext" data-act="watched" data-first aria-label="${tr`Go on`}"></button></div>`
+ // The whole picture is the button.
+ ui.innerHTML=`<div class="hud" id="hud">${strapHtml(colours(r.team),r.team,r.name,r.horse,false)}</div><button class="onward" data-act="watched" data-first aria-label="${tr`Go on`}"></button>`
  restart();read()
 }
 // Faults and time as they are at this tick.
 function read(){
  const {r,f,run,mine}=film!,s=run.s,{faults,time,from}=r.job.want,seconds=film!.out?time:clock(f,time,s[0],from),got=(mine?.his??0)+(film!.out?faults:s[27]),limit=r.job.course.limit,g=app.course.g[s[24]]
- strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:mine.faults||mine.his?tr`Your round`:tr`Your time`,value:(mine.faults||mine.his?mine.faults+' / ':'')+shown(mine.time)}}:{})})
- app.view.land.board(written(seconds),String(+got.toFixed(1)),boardLine(),film!.out?tr`FINISH`:tr`NEXT   ${g?label(g):tr`FINISH`}`)
+ strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,late:from===undefined&&seconds>limit,...(film!.said?{line:{text:film!.said}}:mine?{line:{text:mine.faults||mine.his?tr`Your round`:tr`Your time`,value:(mine.faults||mine.his?mine.faults+' / ':'')+shown(mine.time)}}:{})})
+ app.view.land.board(timeOf(app.course,seconds),String(+got.toFixed(1)),boardLine(),film!.out?tr`FINISH`:tr`NEXT   ${g?label(g):tr`FINISH`}`)
 }
 function board(){
- const {r,mine,strides}=film!,{faults,time}=r.job.want,say=!mine&&strides.text||meant({faults:faults+(mine?.his??0),time},mine),host=ui.querySelector('.tele')
- ui.querySelector('#hud')?.remove()
- host?.insertAdjacentHTML('beforeend',`<div class="tvresult"><div class="tvwho">${teamFlag(r.team)}<b>${r.name}</b><span>${r.horse}</span></div><div class="tvsum"><strong class="tvtime">${written(time)}</strong><span class="tvfaults${faults?' some':''}"><b>${faults}</b><small>${faults===1?tr`fault`:tr`faults`}</small></span></div><p>${say}</p></div>`)
- announce(`${r.name}, ${written(time)}, ${say}`)
+ const {r,mine,strides}=film!,{faults,time}=r.job.want,say=!mine&&strides.text||meant({faults:faults+(mine?.his??0),time},mine)
+ film!.said=say;announce(`${r.name}, ${timeOf(app.course,time)}, ${say}`)
 }
 // A round that was not known yet goes on to its board first: the result is why one looks.
 // A press that was still meant for the page before does not take the picture away.
@@ -121,9 +120,9 @@ function aim(pose:Float32Array){
   const now=cutAt(q.list,s[0]);if(now!==q.cut){q.cut=now;app.cam=now.cam;app.view.reset()}
   const horse:At=[pose[1],pose[33]+1.24+pose[17],-pose[2]];shot=now.shot?.eye?.(horse,innerWidth/innerHeight,0)
  }else{
-  // From the ground, as after every round of your own. The board stands on the left.
-  const {at}=q.out.shot,to:At=[pose[1]+.5*Math.sin(pose[3]),1.42+pose[33],-pose[2]-.5*Math.cos(pose[3])],away=Math.hypot(to[0]-at[0],to[2]-at[2]),k=innerWidth>innerHeight*1.25?.58*innerWidth/innerHeight/away:0
-  shot={at,to:[to[0]+k*(to[2]-at[2]),to[1],to[2]-k*(to[0]-at[0])] as At,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03}
+  // From the ground, as after every round of your own.
+  const {at}=q.out.shot,to:At=[pose[1]+.5*Math.sin(pose[3]),1.42+pose[33],-pose[2]-.5*Math.cos(pose[3])],away=Math.hypot(to[0]-at[0],to[2]-at[2])
+  shot={at,to,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03}
  }
  if(!shot){app.view.lend();return}
  through(eye,shot,0)

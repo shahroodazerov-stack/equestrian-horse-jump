@@ -9,7 +9,9 @@
 // that. Both take away light of the surroundings only, never sun: the sun has
 // its shadow maps.
 import * as T from 'three'
+import {stops} from '../../content/circuit'
 import {onVenue} from '../venue/parts'
+import {footed,footIn,noFeet,soles,treadAt} from './footed'
 
 // One pair is ridden at a time, so all materials share these numbers.
 export const most=22
@@ -35,7 +37,7 @@ export function hides(p:readonly number[],a:readonly number[],b:readonly number[
  return min(.97,f*(1+zenith*c)/(1+zenith*.6667))
 }
 export const shadeShader=`
- uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox;uniform sampler2D openSky;
+ uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox,soleAt[4];uniform sampler2D openSky;
  float underBody(vec3 p){
   vec2 far_=p.xz-bodyAt.xz;float near_=1.-smoothstep(3.6,5.2,length(far_));
   if(near_<=0.)return 1.;
@@ -57,6 +59,20 @@ export const shadeShader=`
   vec2 at=(p.xz-openBox.xy)/openBox.zw;
   if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))return 1.;
   return mix(1.,texture2D(openSky,at).r,1.-smoothstep(.05,.6,p.y));
+ }
+ // The seam right at a hoof that stands: no light finds its way in there, not
+ // even the sun. x: how much light from all sides is left, y: how much sun. What
+ // lies under the hoof is seen only between the blades before it (footed.ts),
+ // and those stand in the open.
+ vec3 besideSole(vec3 p){
+  vec3 left=vec3(1.,1.,0.);
+  for(int i=0;i<4;i++){
+   vec4 o=soleAt[i];if(o.w<=0.)continue;
+   float d=length(p.xz-o.xz)-.062;if(d>.16)continue;
+   float in_=smoothstep(.004,-.014,d);d=max(d,0.);
+   left.xy=min(left.xy,mix(vec2(1.-.88*exp(-d/.042),1.-.80*exp(-d/.024)),vec2(1.),max(in_,1.-o.w)));left.z=max(left.z,in_*o.w);
+  }
+  return left;
  }`
 
 const worked=new WeakSet<T.Material>()
@@ -68,7 +84,8 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
  m.onBeforeCompile=(shader,r)=>{
   compile.call(m,shader,r);Object.assign(shader.uniforms,uniforms)
   const f=shader.fragmentShader,end=f.includes('vec3 totalDiffuse =')?'vec3 totalDiffuse =':'vec3 outgoingLight ='
-  if(!f.includes(end))return
+  // A copy of a material brings the work of its original along.
+  if(!f.includes(end)||f.includes(declare))return
   // Some materials begin with a #define, which has to stand on a line of its own.
   shader.fragmentShader=declare+'\n'+f.replace(end,line+'\n'+end)
  }
@@ -77,8 +94,8 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
 export function grounded(m:T.Material){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);float o_=underBody(p_)*underThings(p_);
-  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;}`,shade)
+ lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float o_=mix(underBody(p_),.78,h_.z)*underThings(p_)*h_.x;
+  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
 }
 
 // ---- The capsules ----------------------------------------------------------
@@ -210,13 +227,17 @@ export function fromAbove(r:T.WebGLRenderer,sc:T.Scene,box:{x:number,z:number,w:
  return answer
 }
 
+// Steel under a hoof, and whatever is strapped to a pastern.
+const lowest=(o:T.Mesh)=>/^tack-(steel|guard)/.test((o.material as T.Material).customProgramCacheKey?.()??'')
 const floors=/^(Competition surface|Pressed sand|Standing blades|Distant blades)$/
 let busy=false
 onVenue('contact',({scene,course,low})=>{
  shade.openBox.value.set(0,0,0,0);shade.openSky.value=null;shade.bodyAt.value.y=-99
  for(const a of shade.bodyA.value)a.set(0,-9,0,0)
+ noFeet()
  if(low)return
- const indoor=scene.userData.exposure===1.75,zenith=indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
+ footIn(course)
+ const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
  let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
  // The picture of the soft dark that lay under him until now, see web/venue/shade.ts.
  scene.userData.contact=true
@@ -229,6 +250,8 @@ onVenue('contact',({scene,course,low})=>{
    const body=scene.getObjectByName('Thalia') as T.SkinnedMesh|undefined,suit=scene.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    if(!body)return
    pair=body;while(pair.parent&&pair.parent!==scene)pair=pair.parent
+   // The horse, the short hair at its outline and its shoes. The rider never gets that low.
+   pair.traverse(o=>{if(o instanceof T.Mesh&&(o===body||o.geometry.userData.part==='fur'||lowest(o)))for(const m of [o.material].flat())footed(m)})
    list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
    scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m)})
   }
@@ -239,5 +262,5 @@ onVenue('contact',({scene,course,low})=>{
   }
   follow(list,zenith)
  }
- return {change(){stale=!!box},dispose(){scene.onBeforeRender=before;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
+ return {update:s=>treadAt(course,s),change(){stale=!!box},dispose(){scene.onBeforeRender=before;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
 })

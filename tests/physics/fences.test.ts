@@ -18,8 +18,9 @@ import {Core} from '../../web/ride/core'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {Rider,skills} from '../../tools/riding/players'
-import {wasm} from '../../tools/riding/round'
 
+// The last ride whose poles were counted beside the physics and not by it.
+const last=new WebAssembly.Module(readFileSync('public/ride25.wasm'))
 const module=new WebAssembly.Module(readFileSync('public/world.wasm')),world=new World(module)
 const heads=(p:Float32Array,e:number,half:number)=>{
  // Height of both ends of a pole: the first column of its turn.
@@ -68,6 +69,20 @@ for(const x of [0,.8,-1.5])for(const speed of [5,7.5]){
 }
 assert.ok(blow(.1,0,7,false,true).z<=blow(.1,0,7).z+.05,'sand holds a pole at least as well as turf')
 assert.deepEqual(blow(.06,.4,6).pose,blow(.06,.4,6).pose)
+
+// A plank under the poles falls as a board and lies flat, and its loss leaves the poles
+// alone. The wings rock on the side of the blow, the more the nearer, and stand again.
+{
+ const hung=[{y:.72,height:.22,thick:.025,mass:12}],p=planOf(c,g,{front:2,back:0,room:0,hung}),go=(deep:number,x:number,speed:number)=>{
+  world.set(2,p);world.hold(2,false);const most=[0,0];let awake=true,t=-20
+  for(;t<900&&(awake||t<60);t++){if(t<40)world.leg(2,1,[x,g.h+.046-deep,speed*t/120],[0,.6,.8],2.6);else world.noLeg(2,1);awake=world.step(2);world.wings(2).slice(0,2).forEach((a,k)=>most[k]=Math.max(most[k],Math.abs(a)))}
+  return {most,t,rest:world.wings(2),pose:world.pose(2,3)}
+ }
+ const low=go(.68,0,6),y=[1,8,15].map(k=>low.pose[k])
+ assert.ok(Math.abs(y[0]-1.4)<.005&&Math.abs(y[1]-1.095)<.005&&y[2]<.03&&y[2]>.005,`the board lies flat, the poles stay: ${y}`)
+ const near=go(.12,1,7),mid=go(.3,0,7);assert.ok(near.most[1]>.03&&near.most[1]<.12&&near.most[0]<.01,`${near.most}`);assert.ok(Math.abs(mid.most[0]-mid.most[1])<.004&&mid.most[0]>.005,`${mid.most}`)
+ for(const r of [low,near,mid]){assert.deepEqual([...r.rest],[0,0,0,0]);assert.ok(r.t<600)}
+}
 
 // 3. The same bits from another compiler on this computer.
 const dir=mkdtempSync(join(tmpdir(),'world-'))
@@ -118,11 +133,11 @@ for(const delta of [103,0,20,-30,32,70,240,12,1]){
  assert.ok(r.rails.at(2,front,at+399)!.y<.4)
 }
 
-// 5. On the newest riding: what the ride calls down lies on the ground, what it only
+// 5. On version 25, for the poles of 26 see over.test.ts: what the ride calls down lies on the ground, what it only
 // calls touched is back in both cups.
 let fell=0,touched=0
 for(const seed of [1,2]){
- const c=raised(coursesAt(seed)[seed],140),sim=new Core(wasm(),c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed}),s=sim.state,who=new Rider(c,skills.pace,seed),rails=new Rails(c),rubbed=new Set<number>()
+ const c=raised(coursesAt(seed)[seed],140),sim=new Core(last,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed}),s=sim.state,who=new Rider(c,skills.pace,seed),rails=new Rails(c),rubbed=new Set<number>()
  while(!s[29]&&s[0]<120*c.limit*2){sim.step(who.ride(s),e=>{if(e.type===5)rubbed.add(e.index)});rails.step(s)}
  for(const i of rubbed){
   const all=rails.poles(i),at=s[64+i];if(Math.abs(at)>s[0]-200||c.g[i].k!==1)continue

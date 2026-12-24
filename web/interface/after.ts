@@ -1,0 +1,145 @@
+// The one page after a ride. It stands on the living arena: the rank, huge, the
+// result beside it with what was gained, five lines of the standings, one line
+// why, and along the lower edge what a press begins. Every kind of ride has it:
+// without a rank the time is the large thing, after an early end the fence is.
+import {Ends} from '../../content/ride-events'
+import {lessons} from '../../content/lessons'
+import {counted,tr} from '../../content/text'
+import {on} from '../app/actions'
+import {action} from '../app/flow'
+import {teamFlag,titleOf,townOf} from '../app/format'
+import {rollReel} from '../app/pages/results'
+import {career} from '../app/pages/career'
+import {finalRank} from '../app/pages/championships'
+import {app} from '../app/state'
+import {take} from '../focus'
+import {conditionsOf,everWet} from '../light/conditions'
+import {judgeJump} from '../show'
+import {tried} from '../training/feature'
+import {sum as triesOf} from '../training/words'
+import {ceremony} from '../show/honour/stage'
+import {fromCareer,fromOutcome} from '../show/honour/when'
+import {announce,legend,ui} from '../ui'
+import type {Jump} from './account'
+import {walkOn} from './cooldown'
+import {fenced} from './fence-again-page'
+import {standing} from './finish'
+import {boardOf,gained,rankOf,type Row,type Standing} from './finish-words'
+import {lineWords} from './first-class-page'
+import {levelOffer} from './level-page'
+import {learned} from './lesson-book'
+import {outOf,rider,seconds,timeOf} from './names'
+import {offer,practised,type Offer} from './offer'
+import {beats,recordOf} from './records'
+import {ribbon} from './ribbon'
+import {placed} from './rosette-won'
+import {reason,sheetOf,table as lay,type Sheet} from './sheet'
+import {todayWords} from './today-page'
+import './stage.css'
+import './after.css'
+export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
+// Where it was ridden and what: the first line of the page and of the report.
+export function whereOf(q:Sheet){
+ const c=app.course,lesson=app.lessonAt,day=todayWords()
+ const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
+ return [day?.kind,practised(q.ride)?tr`Practice`:'',name].filter(Boolean).join(', ')
+}
+// Six numbers with two decimals each, or the percent of a dressage test.
+const resultOf=(faults:number,time:number)=>app.course.mode===1?faults.toFixed(2)+'%':`${+faults.toFixed(2)} / ${timeOf(app.course,time)}`
+// --- The standings ----------------------------------------------------------------
+// Five lines. Yours begins at the foot of them and goes up to its place, and those
+// that it passes move down and get their new number.
+export function five(at:Standing){
+ const all=at.rows,me=all.find(r=>r.you);if(!me||all.length<2)return ''
+ // Whoever is out sees who leads, and stands below them.
+ const out=!me.place&&!at.waiting,{shown,mine}=out?{shown:[...all.filter(r=>!r.you).slice(0,4),me],mine:Math.min(4,all.length-1)}:boardOf(all),lead=all.find(r=>r.place===1)
+ const mark=(r:Row)=>r.clock||(r.time===undefined?'':app.course.mode===2?timeOf(app.course,r.time):seconds(r.time))
+ const gap=(r:Row)=>!lead||r===lead||at.points||at.waiting||r.faults!==lead.faults||!!r.off!==!!lead.off||r.time===undefined||lead.time===undefined?'':'+'+(r.time-lead.time).toFixed(2)
+ const n=shown.length,last=shown.at(-1)!.place,no=(k:number)=>at.waiting||!k?'':String(k)
+ const line=(r:Row,i:number)=>{
+  const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
+  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}<small>${r.horse}</small></b><span class="n">${r.faults??(r.toGo?'':tr`EL`)}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
+ }
+ return `<ol class="five" style="--n:${n}">${shown.map(line).join('')}</ol>`
+}
+// A lesson stands in the row of the lessons: what is done, and what comes next.
+function ladder(n:number,clear:boolean){
+ const from=Math.max(0,Math.min(n-1,lessons.length-5))
+ return `<ol class="five steps placed" style="--n:5">${lessons.slice(from,from+5).map((l,i)=>{const k=from+i,done=k===n?clear:learned(app.disk.best,k);return `<li class="${k===n?'mine':k>n?'below':''}" style="--from:${i};--to:${i}"><i class="no"><u></u><u>${k+1}</u></i><b>${l.name}</b><span class="t">${done?tr`Clear`:''}</span></li>`}).join('')}</ol>`
+}
+// --- What is large ------------------------------------------------------------------
+type Head={big:string,small?:string,kind:'rank'|'time'|'word'}
+function headOf(q:Sheet,at:Standing|undefined,place:number):Head{
+ const r=q.ride.result,c=app.course,last=q.account.jumps.at(-1)
+ if(r.status!==Ends.Complete){
+  // A lesson and a round end at a fence. Whoever retired has no fence to blame.
+  if(r.status===Ends.Retired||c.mode===1||!last)return {big:r.status===Ends.Retired?tr`Retired`:tr`Eliminated`,kind:'word'}
+  const fault=q.account.jumps.filter(wrong).at(-1)
+  return {big:tr`Fence ${(r.status===Ends.Disobedience||r.status===Ends.Fell||r.status===Ends.Unsafe?fault??last:last).fence}`,kind:'word'}
+ }
+ if(place){const [big,small]=rankOf(place);return {big,small,kind:'rank'}}
+ if(at?.waiting)return r.score?{big:tr`Jump-off`,kind:'word'}:{big:tr`Clear`,kind:'word'}
+ if(app.lessonAt>=0)return {big:r.score?counted(r.score,'fault'):tr`Clear`,kind:'word'}
+ if(c.mode===1)return {big:r.score.toFixed(2),small:'%',kind:'time'}
+ return {big:timeOf(c,r.time),kind:'time'}
+}
+const ended=(status:number)=>({[Ends.Disobedience]:tr`Eliminated, second stop`,[Ends.WrongFence]:tr`Eliminated, wrong fence`,[Ends.TimeLimit]:tr`Eliminated, time limit`,[Ends.Unsafe]:tr`Eliminated, fall`,[Ends.Fell]:tr`Eliminated, fall`} as Record<number,string>)[status]??''
+const plain=(html:string)=>{const t=document.createElement('template');t.innerHTML=html;return t.content}
+// --- The row along the lower edge ------------------------------------------------------
+const press=(o:Offer,main=false)=>`<button class="${main?'primary':'secondary'}" data-act="${o.act}"${main?' data-first':''}>${o.text}</button>`
+let given:object|undefined
+function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer[],at:Standing|undefined){
+ const {ride}=q,r=ride.result,list=own?[...plain(own.actions).querySelectorAll<HTMLElement>('button')].map((b):Offer=>({act:b.dataset.act!,text:b.textContent!.trim()})):[...row]
+ // The first three may ride in for the prize-giving. It waits until it is asked for,
+ // and the next ride stands in its place once it has been.
+ const due=!q.filed&&given!==ride&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
+ if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else list.splice(own?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
+ if(q.account.jumps.length||ride.marks.length||at)list.push({act:'whole',text:tr`Report`})
+ if(ride.steps.length)list.push({act:'last',text:tr`Replay`})
+ if(app.rehearsal&&app.course.mode===2&&!own)list.push({act:'practicebrief',text:tr`Practice options`})
+ return list
+}
+let last:object|undefined
+export function after(){
+ const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,at=standing(own)
+ const final=session?.reason==='Championship complete'?finalRank(session):0,mine=at?.rows.find(k=>k.you),place=at?.waiting||own?.title?0:final&&final<Infinity?final:mine?.place??0
+ // Five tries at home with the trainer: how many were right, and what went wrong most.
+ const home=tried(ride),atHome=home&&triesOf(c,home)
+ const head=atHome?{big:atHome.title,kind:'word'} as Head:own?.title?{big:own.title,kind:'word'} as Head:headOf(q,at,place),day=todayWords(),fault=r.status===Ends.Complete?a.jumps.find(wrong):a.jumps.filter(wrong).at(-1)??a.jumps.at(-1),out=outOf(r.status)
+ const row=offer({clear:a.clear,done:a.done,time:r.time,place,...(fault?{fence:{name:fault.fence,n:a.jumps.indexOf(fault)}}:{})})
+ // After the first course: how strong the others should be. From the last lesson
+ // it is the way on.
+ const first=own||session||q.filed?undefined:levelOffer(a,ride,app.lessonAt);if(first?.act)row[0]={act:first.act,text:row[0].text}
+ // Three right in a row at the fence that fell: now the whole round.
+ const again=fenced(ride)
+ // Beside the large word: the result, and what it gained.
+ const done=r.status===Ends.Complete,record=done&&a.clear&&c.circuit&&!c.entry&&!at?.waiting&&c.mode===0&&!everWet(conditionsOf(c))&&beats(c,r.time)?tr`Course record by ${(recordOf(c)!.time-r.time).toFixed(2)} s`:''
+ const sum=!done||atHome||app.lessonAt>=0?'':head.kind==='time'?c.mode===1?timeOf(c,r.time):r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`:resultOf(r.score,r.time)
+ const gain=atHome?'':!done?ended(r.status):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
+ // The career pays, and says so in its own words.
+ const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
+ const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[again?.text,day?.next,own||q.filed?'':lineWords(a.clear),...notes].filter(Boolean)[0]??''
+ const because=atHome?atHome.text:first?.said??reason(q,at),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
+ ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
+ <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
+ ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
+ <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?tr`The show`:tr`Main menu`}</button></div></footer></div>`
+ announce([whereOf(q),head.big+(head.small??''),sum,gain,because].filter(Boolean).join('. '))
+ // The place is taken in one move, as soon as the page has been seen.
+ const box=ui.querySelector<HTMLElement>('.five');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
+ behind(q)
+}
+// The living ring. Where there is none, the fences that decided run once more.
+export function behind(q:Sheet){
+ if(!q.filed&&walkOn())return
+ const {ride,account:a}=q
+ if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,app.course.g[j.index].w).grade||1,tick:j.tick,height:app.course.g[j.index].h})))
+}
+// R rides again from anywhere, also while the horse still canters out of the ring.
+window.addEventListener('keydown',e=>{
+ if(e.code!=='KeyR'||e.repeat||e.metaKey||e.ctrlKey||e.altKey||!['results','away'].includes(app.screen))return
+ const b=()=>ui.querySelector<HTMLElement>('.after [data-act=start],.after [data-act=again]')
+ e.preventDefault();e.stopImmediatePropagation();if(app.screen==='away')action('back');b()?.click()
+},true)
+on('prizes',()=>{given=app.lastResult;if(!ceremony())action(app.course.entry?'c-prize':'whole')})
+export const cursor=()=>take(ui.querySelector<HTMLElement>('.after [data-first]'))

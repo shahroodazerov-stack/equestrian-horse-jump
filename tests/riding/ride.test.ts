@@ -8,7 +8,7 @@ import {wild} from '../../tools/riding/physics/wild'
 import {causes,calls,packAssists,stateSize} from '../../content/ride-events'
 import {followLine,nearest,type Controls} from '../../web/sim'
 import {ring,schooling,xc} from '../../content/courses'
-import {trails} from '../../content/country'
+import {trailOf,trails} from '../../content/country'
 
 const wasm=await module()
 const top:Traits={power:88,scope:80,care:75,courage:85,temper:50,stamina:50,stride:50,trust:80}
@@ -69,7 +69,7 @@ check('only hooves drop poles',()=>{
  }
 })
 check('hooves stand, and nothing leaps in the picture',()=>{
- for(const c of [schooling,ring[3],trails[0]])for(const [n,traits] of [neutral,{power:95,scope:90,care:90,courage:20,temper:98,stamina:20,stride:95,trust:10},top].entries())for(let seed=1;seed<7;seed++){
+ for(const c of [schooling,ring[3],trailOf('alps')!])for(const [n,traits] of [neutral,{power:95,scope:90,care:90,courage:20,temper:98,stamina:20,stride:95,trust:10},top].entries())for(let seed=1;seed<7;seed++){
   let j=0
   const core=new Core(wasm,c,{traits,seed,ground:{grip:1-seed%5*.22,deep:seed%3*.45}})
   const hand=seed===1?rider(c,{fill:true,mend:true}):wild(seed+100*n,s=>{j=nearest(c.route,s[1],s[2],j);return followLine(s,c.route,j)})

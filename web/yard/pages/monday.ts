@@ -1,27 +1,32 @@
 // The button at the box that knows the show. One at most, before all the others.
 //   data-act="monday-first"   does it
 import {first as firstWord,train as trainWord} from '../../../content/yard/monday'
-import {answer,answers,on} from '../../app/actions'
+import {answer,on} from '../../app/actions'
 import {persist} from '../../app/apply'
+import {action} from '../../app/flow'
 import {screenOf} from '../../app/screens'
 import {app} from '../../app/state'
 import type {Horse} from '../../career'
-import {hooks} from '../hooks'
-import {agreed,firstThing,type First} from '../monday'
+import {session} from '../../career/training'
+import {agreed,firstThing,rests,type First} from '../monday'
 import {front} from './stalls'
 import {way} from './ways'
 import {peek} from './yard'
 
 const horse=():Horse|undefined=>app.disk?.career?.state?.horses.find(h=>h===front.horse)
 const wanted=():First|undefined=>{const h=horse();return h&&firstThing(app.disk.career,h)}
-// The ride in the ring belongs to the career. As long as it has none to offer,
-// a grid goes into the week instead.
-const lesson=(q:First)=>q.do==='fence'?hooks.train?.(horse()!.id,q.kind):undefined
-way({act:'monday-first',order:-1,when:()=>!!wanted(),lit:()=>wanted()?.do==='leg',name:()=>{const q=wanted();if(!q)return '';const t=lesson(q);return t?trainWord(t.name,t.seconds):firstWord(q)}})
+// The ride at home belongs to the career. It comes after a warm leg and after rest.
+// Without one, a grid goes into the week instead.
+const lesson=(q:First|undefined)=>{
+ const c=app.disk.career,m=c?.state?.memory,h=horse();if(!c||!m||!h||q&&q.do!=='fence'||!q&&rests(c,h))return
+ return session(c,m,h.id)?.id.split('-')[0]
+}
+way({act:'monday-first',order:-1,when:()=>{const q=wanted();return !!q||!!lesson(q)},lit:()=>wanted()?.do==='leg',name:()=>{const q=wanted(),t=lesson(q);return t?trainWord(t):q?firstWord(q):''}})
 on('monday-first',()=>{
- const h=horse(),q=wanted();if(!h||!q)return
- if(q.do==='leg'){hand();return}
- const t=lesson(q);if(t&&answers(t.act)){answer(t.act);return}
+ const h=horse(),q=wanted(),t=lesson(q);if(!h)return
+ if(q?.do==='leg'){hand();return}
+ if(t){action('c-session'+h.id);return}
+ if(!q)return
  agreed(app.disk.career!,h,q);persist();screenOf('yard-box')!.open!()
 })
 // Somebody who comes for a leg has no brush in the hand.

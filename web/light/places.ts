@@ -26,12 +26,14 @@ export type Spot={
  damp?:number                      // the ground is still damp from the night. Only the picture knows it
  low?:[number,number,number?]      // mist on the ground: how thick (the light that is lost in a metre), how high, and metres above the water
  sand?:[number,number,number]       // times the colour of its sand. Without it: sandTone
+ veil?:number                      // how soft the cloud before the sun makes a shadow, see softRadius. Without it the row says
  blow?:number                      // metres a second that the shadows of the clouds travel
 }
 type Three=[number,number,number]
-// The sand of a show is quartz with felt in it, grey-beige. The table in
-// web/harrow.ts paints it the colour of a beach at sunset, so it is cooled here.
-export const sandTone:Three=[.93,1.03,1.25]
+// The sand of a show is quartz with felt in it, grey-beige. Under a noon sun the paint in
+// web/harrow.ts came out at a lightness of 74 to 80, and photographs of rings lie
+// between 62 and 76. Darker sand also lets the camera open, for white rails and the horse.
+export const sandTone:Three=[.79,.79,.785]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 export const spots:Record<string,Spot>={
  // One in the afternoon in July. The sun is nearly overhead, the sky pale.
@@ -46,29 +48,30 @@ export const spots:Record<string,Spot>={
  rome:{plate:25,sun:[146,24],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
  // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
- glass:{plate:5,row:'midday',clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
+ glass:{plate:5,row:'midday',sand:[.70,.65,.56],clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
  doha:{plate:33,rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.90,contrast:1.12}},
- // web/light/nightfall.ts lights the hall.
- hall:{plate:5,row:'final',sand:[.96,1.13,1.46]},
+ // web/light/nightfall.ts lights the hall. The paint of its sand is a deep yellow, made
+ // for bluer lamps. In the photographs of the show it is pale and grey.
+ hall:{plate:5,row:'final',sand:[.78,.93,1.24]},
  // Overcast. The sand is still damp.
  london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006),clouds:false,damp:.34,row:'flat'},
  // Big clouds, sun in between.
- hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken'},
+ hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken',mood:{leaf:.34}},
  // Noon in May.
  versailles:{plate:20,sun:[72,56],rig:s(5.3,[1.05,1,.92],1.25,1.32,.0004),clouds:[.18,.60]},
- // Three in the afternoon in July.
- chantilly:{plate:1,sun:[-128,48],rig:s(5.4,[1.06,1,.91],1.15,1.34,.0003),clouds:[.28,.66]},
+ // Three in the afternoon in July. The paint of its sand and that of Stockholm is pink.
+ chantilly:{plate:1,sun:[-128,48],rig:s(5.4,[1.06,1,.91],1.15,1.34,.0003),clouds:[.28,.66],sand:[.745,.79,.77]},
  // Thin cloud high up, a soft edge on every shadow.
- labaule:{plate:6,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
+ labaule:{veil:.12,plate:6,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
  // White cloud, the sun behind its edge. Dry.
  hamburg:{plate:22,turn:120,sun:[-60,54],rig:s(2.7,[1.03,1,.95],2.3,1.36,.0004,{disc:false}),clouds:[.44,.50],row:'broken'},
  // One in the afternoon in June.
- stockholm:{plate:16,sun:[-98,50],rig:s(5.4,[1.05,1,.92],1.15,1.34,.0003),clouds:[.22,.62]},
+ stockholm:{plate:16,sun:[-98,50],rig:s(5.4,[1.05,1,.92],1.15,1.34,.0003),clouds:[.22,.62],sand:[.75,.79,.785]},
  // Clear, and cloud over the hills.
- stgallen:{plate:14,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66]},
+ stgallen:{plate:14,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66],mood:{leaf:.30}},
  // Overcast, the ground damp.
  rotterdam:{plate:36,turn:-62,rig:s(.7,[1.02,1,.98],2.7,1.46,.0006),clouds:false,damp:.10,row:'flat'},
  // Cloud off the sea. No shadows to speak of.
@@ -82,7 +85,7 @@ export const spots:Record<string,Spot>={
  // The sun stands overhead. Helmets put the faces in the dark.
  mexico:{plate:1,sun:[64,74],rig:s(6.3,[1.04,1,.95],1.0,1.26,.0004),clouds:[.22,.70],mood:{fill:.12,contrast:1.20}},
  // Humid. The sky is white and the sun comes through it.
- rio:{plate:40,sun:[-112,58],rig:s(3.9,[1.05,1,.93],2.1,1.30,.0011,{disc:false}),clouds:false,row:'broken'},
+ rio:{veil:.12,plate:40,sun:[-112,58],rig:s(3.9,[1.05,1,.93],2.1,1.30,.0011,{disc:false}),clouds:false,row:'broken'},
  // White haze. No shadow, no blue.
  shanghai:{plate:40,rig:s(.9,[1.04,1,.95],2.8,1.40,.0019,{mist:.35}),clouds:false,row:'flat',mood:{contrast:1.04}},
  // Clear winter noon.
@@ -90,7 +93,7 @@ export const spots:Record<string,Spot>={
  // Dry and clear, two in the afternoon.
  sydney:{plate:0,sun:[-116,48],rig:s(5.7,[1.06,1,.92],1.0,1.32,.0004),clouds:false,mood:{balance:[1.01,1,.99]}},
  // The last hour of sun on the rock. It is known for that.
- alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.90,1.05,1.40],mood:{balance:[1.015,1,.98]}},
+ alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.80,.84,.86],mood:{balance:[1.015,1,.98]}},
  // Clear after the wind.
  ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
  // Cloud from the sea, the sun behind it now and then.
@@ -120,9 +123,10 @@ export const evenings:Record<string,Spot>={
 // The masts of a night class are higher than the roofs, or each roof would put a
 // quarter of the ring in the dark.
 export const lampAxis=(side:number,end:number)=>V(31*side,40,32*end)
-// Paris after dark, web/light/palace.ts. The sky over the roof is black and the light
-// comes from the lamps under the ribs, straight down and from everywhere.
-const palace:Spot={plate:33,sun:[-70,74],rig:s(3.6,[1.0,1,.97],.75,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',mood:{fill:.24,open:1.06,toe:2.3,sky:.03}}
+// Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
+// right, the second row is made there. The plate and its sky are never seen.
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.59,.585,.565],mood:{fill:.16,open:.95,toe:2.5,sky:.03}}
+export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
@@ -137,8 +141,9 @@ export const lands:Record<string,Land>={
  jungle:{low:[.0014,7],plate:40,sun:[64,52],rig:s(2.8,[1.04,1,.95],2.2,1.34,.0022,{disc:false,mist:.30}) as Land['rig'],clouds:false,damp:.40,row:'broken'},
  // Wind from the north and fast cloud.
  shore:{plate:22,sun:[304,40],rig:s(4.4,[1.04,1,.94],1.6,1.32,.0007) as Land['rig'],clouds:[.50,.70],blow:17,row:'broken'},
- // Ten in the morning in October. A little mist is left in the hollows by the river.
- autumn:{low:[.0030,1.3,.2],plate:2,sun:[226,26],rig:s(4.9,[1.14,1,.80],1.15,1.44,.0010) as Land['rig'],clouds:false,damp:.36,row:'late'},
+ // Ten in the morning in October. A little mist is left in the hollows by the river, and
+ // the sky is milky: a clear blue one painted wet earth and grey bark violet in the shade.
+ autumn:{low:[.0030,1.3,.2],plate:2,sun:[226,26],rig:s(4.9,[1.14,1,.80],1.15,1.44,.0010,{pale:.55}) as Land['rig'],clouds:false,damp:.36,row:'late'},
  // High thin cloud in April.
  blossom:{plate:10,sun:[140,46],rig:s(3.6,[1.04,1,.94],1.9,1.32,.0008,{disc:false}) as Land['rig'],clouds:false,mood:{leaf:.40}},
  // Four in the afternoon in July. Dry.
@@ -151,11 +156,24 @@ export const lands:Record<string,Land>={
 // What web/wild-lands.ts puts into the row of a landscape.
 export const landLight=(id:string)=>{const {plate,sun,rig}=lands[id];return {plate,sun:[sun[1],sun[0]] as const,rig,haze:rig.haze}}
 export const spotOf=(site:number):Spot|undefined=>spots[stops[site]?.place??stops[site]?.scene]
+// The ring at home has the hour and the season of the yard, see web/home/light.ts.
+export const home:{spot?:(c:Course)=>Spot}={}
 // The row that lights this ride, if one does.
 export function spotFor(c:Course):Spot|undefined{
  if(c.mode===1)return
+ if(c.home)return skyKind(c)?undefined:home.spot?.(c)
  if(c.circuit?.floodlights)return nights[stops[c.circuit.site].place??'']
  const spot=c.land?lands[c.land]:c.mode===2?undefined:lateUnderGlass(c)?palace:c.circuit?.hour==='evening'?eveningSpot(c.circuit.site):spotOf(c.circuit?.site??0)
  return spot&&(c.night||!skyKind(c))?spot:undefined
 }
+// Thin cloud before the sun is a wide lamp: the edge of a shadow is soft, softer the
+// higher the thing stands. Under a clear sky it is sharp.
+export function veilOf(c:Course){
+ const spot=spotFor(c),kind=c.night?undefined:skyKind(c)
+ if(spot?.veil!==undefined)return spot.veil
+ if(kind==='rain'||kind==='grey')return .40
+ return spot?.row==='flat'?.32:spot?.rig?.disc===false&&spot.rig.sun?.06:0
+}
+// The sand of a place stays the same on a grey day and in the evening.
+export const sandAt=(c:Course):Three=>spotFor(c)?.sand??(c.mode===1||c.mode===2?undefined:spotOf(c.circuit?.site??0)?.sand)??sandTone
 export const dampOf=(c:Course)=>c.night?0:spotFor(c)?.damp??0

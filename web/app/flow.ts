@@ -1,6 +1,5 @@
 import {tr} from '../../content/text'
 import {land,leave,move,tab as turnTab} from '../focus'
-import {wayBack} from '../interface/front'
 import {pressed} from '../tackroom'
 import {goOn} from '../show/away'
 import {entered} from '../show/entrance'
@@ -34,9 +33,9 @@ export function page(name:string,back='home'){
  app.reel=undefined;if(app.view)app.view.optics.side=0
  if(app.opening)entered()
  app.opening=false;app.openUntil=0;app.directed=undefined
- finishPresentation();app.backPage=wayBack(name,back);app.screen=name;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
+ finishPresentation();app.backPage=back;app.screen=name;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 export function confirmation(name:string,title:string,desc:string,act:string,yes:string,back='pause'){
- page(name,back);panel(title,'','<p>'+desc+'</p>',primary(act,yes)+btn('back',tr`Cancel`),false,'')
+ page(name,back);panel(title,'',desc?'<p>'+desc+'</p>':'',primary(act,yes)+btn('back',tr`Cancel`),false,'')
 }
 function go(name:string){
  if(name.startsWith('c-'))career.act(name)
@@ -88,12 +87,12 @@ on('pad-x pad-y',(_,a)=>{if(app.screen==='replay')action(a==='pad-x'?'play':'cam
 on('centre',()=>app.view.reset())
 on('padstart',()=>action(app.screen==='pause'?'continue':'enter'))
 on('back',()=>{
- if(app.screen==='home')return
+ if(app.screen==='home'||screenOf(app.screen)?.back?.())return
  if(app.screen==='walk'&&app.guideFrom==='pause'){app.view.draw(app.run.s,0,app.run.s[0]/120,app.cam,true,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)}
  if(app.screen==='replay'&&app.backPage==='results'){seek(app.run.rec.ticks);app.view.draw(app.run.s,0,app.run.s[0]/120,3,true,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)}
  go(app.backPage)
 })
 on('reload',()=>location.reload())
 on('gl',()=>{let url=new URL(location.href);url.searchParams.set('graphics','gl');location.replace(url.href)})
-on('full',()=>{if(window.desktop)window.desktop.fullscreen();else if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast(tr`Full screen unavailable in this view.`))})
+on('full',()=>{if(window.desktop)window.desktop.fullscreen();else if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast(tr`Full screen is not available.`))})
 on('quit',()=>window.desktop?.quit())

@@ -2,6 +2,6 @@
 const parts={menu:'the menu, a circle of 132 s',opening:'the way into the ring','opening-small':'the way into the ring of a small show',prize:'prize-giving and lap of honour',sting:'three notes for the replay'}
 export default id=>{
  const name=id.match(/^sound\/music\/([\w-]+)\.mp3$/)?.[1]
- return name in parts?{author:'The Last Stride (composition and performance), Versilian Studios: Sam Gossner, Simon Dalzell and Elan Hickler (recorded instrument notes)',
+ return name in parts?{author:'Showjumper (composition and performance), Versilian Studios: Sam Gossner, Simon Dalzell and Elan Hickler (recorded instrument notes)',
   source:'tools/music with VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE, commit 4403009',rights:'Original work. Recorded notes CC0 1.0',modification:'Written for the game, '+parts[name]+', see docs/music.md'}:undefined
 }

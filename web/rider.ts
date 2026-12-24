@@ -16,6 +16,7 @@ import {readMoves,shapes,still,type Moves,type Shape} from './people/face-shapes
 import {VENT,drape,nearOnly,sew,suitMaterial,suitMesh,type Piece,type Stuff,type Suit} from './people/suit'
 import {readHands,stateOf,SOFT,type Hands} from './people/hands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
+import {JOINTS,layTails,type Cut,type Flying} from './people/ride-tails'
 import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
@@ -26,7 +27,7 @@ const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
 
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3,front:[number,number],palmL:number[],palmR:number[]}&Record<`${'gap'|'under'|'over'|'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
-type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture}
+type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps,suit:Suit,moves:Moves,hands:Hands,sheet:T.Texture,cut?:Cut}
 const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
 // One pattern of a glove for all hands.
@@ -47,13 +48,13 @@ export function loadRider(which:number){
  ]).then(([gltf,pigment,relief,shade,sun,face,hands,sheet])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
-  const {fit,bones:model}=(gltf.parser.json as {extras:{fit:Build,bones:string[]}}).extras
+  const {fit,bones:model,tails:cut}=(gltf.parser.json as {extras:{fit:Build,bones:string[],tails?:Cut}}).extras
   // The irons hang on the boot in the model. In the game each has a joint of its own, so
   // that one can be lost. They are the second tone of the hardware, see hardware().
   const bones=[...model,'IronL','IronR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit)
-  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet}
+  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,cut}
  })
 }
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
@@ -112,8 +113,8 @@ const stuff=(look:Omit<Stuff,'uniforms'|'pars'|'colour'>,uniforms:Stuff['uniform
 const pale=(tone:T.Color,by:number)=>tone.clone().lerp(new T.Color(1,1,1),by)
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
-function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color){
- const look={rough:.68,sheen:.26,sheenRough:.38,sheenTone:pale(tone,.30),key:String(plain)}
+function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color,tailed=false){
+ const look={rough:.68,sheen:.26,sheenRough:.38,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tile:{value:weave('wool')},tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
@@ -121,6 +122,9 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
  `,`
   tl=texture2D(tile,at*23.).rgb;rub_=0.;float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;
   ${plain?'if(arm<.03&&q.y<joint.x-.045||trim.a>.5)discard;':''}
+  ${tailed?`// A tailcoat ends at the waist in front and over the hips. Two points of the waistcoat look out below it.
+  float cut_=1.,vest_=0.;
+  if(arm<.02&&trim.a<.75||trim.a>.75&&q.y<.3){float point_=max(0.,1.-abs(az-.040)/.038)*smoothstep(.02,.05,q.x),from_=mix(.082,.074,smoothstep(-.06,.09,q.x));cut_=q.y-from_+.008*point_;if(cut_<-(.014+.020*point_)*smoothstep(.02,.05,q.x))discard;vest_=step(cut_,0.);}`:''}
   float seam=1.,lap=0.;
   if(${plain?'false':'trim.a<.25'}){
    if(arm<.02){
@@ -149,10 +153,12 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
   if(arm>.02){
    // Round the crook of the elbow the sleeve lies in rings: close and deep inside, wide and shallow
    // over the point. Longer pulls run from there to the armpit and down the forearm.
-   float turn_=(at.x-3.)/.05,crook=.5-.5*cos(turn_),s_=arm-elbow,un=nn(q*vec3(23.,19.,23.)),near_=exp(-sq_((s_+.006)/(.040+.022*crook)));
+   // Where the pattern is sewn together, in the crook itself, one row of triangles runs through all of it at once: shards.
+   float turn_=(at.x-3.)/.05;if(fwidth(at.x)>4.*length(fwidth(q))+1e-5)turn_=3.14159;
+   float crook=.5-.5*cos(turn_),s_=arm-elbow,un=nn(q*vec3(23.,19.,23.)),near_=exp(-sq_((s_+.006)/(.040+.022*crook)));
    float e=folds(s_/(.0165+.013*(1.-crook))+.9*un+.35*sin(turn_*2.)),deep_=near_*(.22+.78*crook);
-   float l=folds(.62*turn_+s_*13.+1.1*un),long_=exp(-sq_(s_/.115))*(1.-.7*near_);
-   float cap=exp(-sq_((arm-.055)/.040)),c=folds(turn_*.8+arm*16.+.8*un);
+   float l=folds(.63662*turn_+s_*13.+1.1*un),long_=exp(-sq_(s_/.115))*(1.-.7*near_);
+   float cap=exp(-sq_((arm-.055)/.040)),c=folds(turn_*.79577+arm*16.+.8*un);
    fold=vec2(.0052*e*deep_+.0020*l*long_+.0016*c*cap,.85*(1.-e)*deep_+.30*(1.-l)*long_+.22*(1.-c)*cap);
    rub_=.8*smoothstep(.55,.95,.5+.5*sin(turn_+1.2))*smoothstep(.05,.14,arm)*(1.-smoothstep(.22,.30,arm))+.7*smoothstep(-.05,.06,s_)*(1.-crook)*.8;
   }else if(trim.a<.25){
@@ -167,7 +173,7 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.50*line_)*(1.-.22*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.50,.45,.33)*(.55+.45*smoothstep(.0,-.007,cut_)),vest_);':''}
   relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*(1.-smoothstep(.0,.029,arm));
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
@@ -178,12 +184,26 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
  `)
 }
-function velvet(tone:T.Color){
- return stuff({rough:.92,sheen:.8,sheenRough:.35,sheenTone:pale(tone,.22).multiplyScalar(.9)},{tone0:{value:tone}},'uniform vec3 tone0;float nap;',`
-  float edge=trim.r*.1;nap=texture2D(tile,at*24.).b;
+// The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
+function tailcloth(tone:T.Color){
+ return stuff({rough:.74,sheen:.14,sheenRough:.45,sheenTone:pale(tone,.22)},{tile:{value:weave('wool')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
+  tl=texture2D(tile,at*23.).rgb;float edge=trim.r*.1,far_=body.y,over_=body.x;inside_=gl_FrontFacing?0.:1.;
+  float p_=max(fwidth(edge),1e-5),hem_=smoothstep(.0007+p_,.0,abs(edge-.0080))*min(1.,.0011/p_)*step(.012,far_),seam_=smoothstep(.0016+fwidth(far_),.0,far_)+smoothstep(.0012+fwidth(far_),.0,abs(far_-.004))*.5;
+  // The cloth falls in two or three soft folds that begin at the waist and open towards the hem.
+  float un=nn(vec3(over_*21.,far_*5.,body.z*9.)),f_=folds(over_/.066+.8*un+far_*.6),down_=smoothstep(.02,.16,far_)*(1.-.45*smoothstep(.38,.60,far_))*(.55+.9*flap_.z);
+  float lead_=smoothstep(.0105,.0090,length(vec2(over_-.019,far_-.652)));
+  relief_=(.0024*f_*down_-.0005*hem_+.0010*lead_-.0010*seam_)*(1.-2.*inside_);
+  diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),vec3(.46,.44,.40)*(1.+.10*(tl.b-.5)),inside_)*(1.-.16*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
+ `,'roughnessFactor+=.10*(tl.b-.5)-.24*inside_;','normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.7*inside_)*exp(-length(fwidth(at))*560.));')
+}
+// The collar is cut from facing cloth: the wool of the coat, closer shorn. Its colour is a shade beside the
+// coat and not a signal, and only where it bends does it shine a little.
+function facing(tone:T.Color){
+ return stuff({rough:.84,sheen:.30,sheenRough:.42,sheenTone:pale(tone,.16)},{tile:{value:weave('wool')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;float nap;vec3 tl;',`
+  float edge=trim.r*.1;tl=texture2D(tile,at*31.).rgb;nap=mix(.5,nn(vec3(at*700.,1.)),exp(-length(fwidth(at))*900.));
   float hem=smoothstep(.0008+fwidth(edge),.0,abs(edge-.0040))*min(1.,.0010/max(fwidth(edge),1e-5));
-  diffuseColor.rgb=tone0*(.72+.5*nap)*(1.-.25*hem);
- `.replace('texture2D(tile,at*24.).b','mix(.5,nn(vec3(at*700.,1.)),exp(-length(fwidth(at))*900.))'))
+  diffuseColor.rgb=tone0*(.86+.16*nap+.30*(tl.b-.5))*(1.-.30*hem);
+ `,'roughnessFactor+=.08*(tl.b-.5);','normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.16*exp(-length(fwidth(at))*560.));')
 }
 function linen(tone:T.Color,buttoned:boolean){
  return stuff({rough:.78,sheen:.2,sheenRough:.6,sheenTone:new T.Color(.6,.6,.6),key:String(buttoned)},{tile:{value:weave('linen')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;','tl=texture2D(tile,at*14.).rgb;diffuseColor.rgb=tone0*(1.+.12*(tl.b-.5));'+(buttoned?`
@@ -285,30 +305,39 @@ function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
  `,'roughnessFactor+=.16*(tl.b-.5)-1.5*max(0.,cut_.b-.56)+.4*max(0.,.47-cut_.b);if(trim.a>.2&&trim.a<.5)roughnessFactor=.9;roughnessFactor=clamp(roughnessFactor,.42,.95);',`
   if(trim.a<.2)normal=bend(normal,-vViewPosition,at,(cut_.xy-.5)*2.4);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*(trim.a<.2?.40*exp(-length(fwidth(at))*60.):.42));`)
 }
-function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string){
+function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string,which:number){
  const shiny=finish==='gloss',nap=finish==='velvet'
- return stuff({rough:cover?.5:shiny?.34:nap?.92:.62,coat:cover?0:shiny?.9:nap?.001:.10,coatRough:shiny?.11:.4,sheen:cover?.5:nap?.9:.25,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.15:1}},'uniform vec3 tone0,tone1;uniform float gems,grainy;float relief_,mid,rim,gem_,slot_,worn_,nick_;vec2 cut_;',`
-  // A raised centre panel with a fine metallic piping along each side.
-  float past=abs(body.z)-trim.r*.05,up_=smoothstep(.017,.023,at.y)*(1.-trim.a)*${cover?'0.':'1.'},pw=max(fwidth(past),1e-5);
-  mid=smoothstep(.0006+pw,-.0006-pw,past)*up_;rim=smoothstep(.0011+pw,.0005,abs(past-.0014))*min(1.,.0016/pw)*up_;float fine=nn(body*2600.);
-  diffuseColor.rgb=mix(tone0,tone1,mid)*(1.+grainy*(.32*fine-.16));
-  // Small cut stones set close together in the centre panel.
+ return stuff({rough:cover?.5:shiny?.26:nap?.92:.50,coat:cover?0:shiny?.9:nap?.001:.16,coatRough:shiny?.09:.34,sheen:cover?.5:nap?.9:.12,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.12:1},steel_:{value:new T.Vector3(...([[.30,.29,.28],[.075,.076,.080],[.42,.36,.27]] as P3[])[which])}},'uniform vec3 tone0,tone1,steel_;uniform float gems,grainy;float relief_,gem_,worn_,nick_,metal_,strip_,floor_,mark_,dusty_,wire_;vec2 cut_;',`
+  // What the piece is made of (dress.py): shell, strip of suede, floor of an intake, metal, our mark.
+  float made_=trim.a<.5?trim.g:-1.;strip_=${cover?'0.':'step(.1,made_)*step(made_,.3)'};floor_=${cover?'0.':'step(.3,made_)*step(made_,.5)'};metal_=${cover?'0.':'step(.5,made_)*step(made_,.7)'};mark_=${cover?'0.':'step(.7,made_)'};
+  float fine=nn(body*2600.),far_px=length(fwidth(body)),bear_=atan(at.y,at.x);
+  // The strip is suede: a short nap that lies one way here and another way there, and is pale at a flat angle.
+  float lie_=nn(body*vec3(70.,50.,110.)+5.)*.35+nn(body.zxy*vec3(260.,200.,320.))*.30+nn(body.yzx*900.)*.35,flat_=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
+  diffuseColor.rgb=mix(tone0*(1.+grainy*(.22*fine-.11)),(tone1*1.15+.0045)*(.62+.76*lie_)*(1.+1.6*flat_*flat_*flat_),strip_);
+  // Small cut stones set close together in the strip.
   gem_=0.;cut_=vec2(0.);
-  if(gems>.5){vec2 g_=vec2(body.z,atan(body.x+.02,body.y-.02)*.13)/.0050;g_.x+=.5*mod(floor(g_.y),2.);vec2 f_=fract(g_)-.5;float r_=length(f_),far_=exp(-length(fwidth(g_))*1.6);gem_=mid*smoothstep(.46,.38,r_);float h_=hh(vec3(floor(g_),3.)),a_=floor((atan(f_.y,f_.x)+h_*6.)*1.2732)/1.2732;cut_=(vec2(cos(a_),sin(a_))*.75*step(.2,r_)+(vec2(h_,fract(h_*17.))-.5)*.35)*gem_*far_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.37,.40)*(.35+.9*h_),gem_);}
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.30,.31),rim*.9);
-  // Beside the panel, from the crown backwards, narrow slots let the air out.
-  slot_=0.;float run_=(atan(body.y-.035,-body.x-.075)-.42)/.30,b_f=0.;
-  if(up_>.5&&run_>0.&&run_<4.){float c_=(fract(run_)-.5)*.030;vec2 d_=abs(vec2(c_,past-.0085+.05*c_))-vec2(.0088,.0006);float e_=length(max(d_,0.))+min(max(d_.x,d_.y),0.)-.0016;slot_=smoothstep(pw+.0002,-pw-.0002,e_);b_f=smoothstep(.0022+pw,.0004,abs(e_));}
-  // The peak is bound with a seam a finger's breadth from its edge, and the rim of the hat likewise.
+  if(gems>.5&&strip_>.5){vec2 g_=vec2(body.z,bear_*.11)/.0050;g_.x+=.5*mod(floor(g_.y),2.);vec2 f_=fract(g_)-.5;float r_=length(f_),fade_=exp(-length(fwidth(g_))*1.6);gem_=smoothstep(.46,.38,r_);float h_=hh(vec3(floor(g_),3.)),a_=floor((atan(f_.y,f_.x)+h_*6.)*1.2732)/1.2732;cut_=(vec2(cos(a_),sin(a_))*.75*step(.2,r_)+(vec2(h_,fract(h_*17.))-.5)*.35)*gem_*fade_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.37,.40)*(.35+.9*h_),gem_);}
+  // The intake: a net of six-cornered wire over a dark hollow. The wire stands off the hollow, so its shadow moves with the eye.
+  wire_=0.;
+  if(floor_>.5){vec2 g_=vec2(body.z,bear_*.11)/.0036,s_=vec2(1.,1.7320508),a_=mod(g_,s_)-.5*s_,b_=mod(g_-.5*s_,s_)-.5*s_,h_=abs(dot(a_,a_)<dot(b_,b_)?a_:b_);float p_=length(fwidth(g_)),e_=.5-max(h_.x,dot(h_,vec2(.5,.8660254)));wire_=smoothstep(.115+.5*p_,.075-.5*p_,e_);wire_=mix(wire_,.36,smoothstep(.35,1.1,p_));
+   diffuseColor.rgb=mix(vec3(.0012),vec3(.030,.031,.033),wire_);}
+  diffuseColor.rgb=mix(diffuseColor.rgb,steel_,metal_);
+  // Our mark is a hoofprint: a crescent open below and the frog in it, enamel on metal.
+  if(mark_>.5){vec2 m_=at;float p_=max(fwidth(m_.x),1e-4),r_=length(m_*vec2(1.05,.92)),hoof_=smoothstep(.13+p_,.13-p_,abs(r_-.46))*smoothstep(-.42-p_,-.42+p_,m_.y),frog_=smoothstep(p_,-p_,max(abs(m_.x)*1.9-.5*(.14-m_.y)-.02,abs(m_.y+.16)-.24)),edge_=smoothstep(.80-p_,.80+p_,length(m_*vec2(1.22,1.)));metal_=max(max(hoof_,frog_),edge_);diffuseColor.rgb=mix(tone1*.8+vec3(.004),steel_*1.5,metal_);}
+  // The peak and the rim are bound: a welt, and a row of stitches beside it.
   float bound_=0.,stitch_=0.;
-  if(trim.a>.5&&trim.g<.5){float e_=trim.r*.1,p_=max(fwidth(e_),1e-5);bound_=smoothstep(.0007+p_,.0,abs(e_-.0065))*min(1.,.0012/p_);stitch_=smoothstep(.0004+p_,.0001,abs(e_-.0045))*min(1.,.0009/p_)*smoothstep(.28,.40,abs(fract(at.x*300.)-.5));}
-  // Months in the tack room: thumb marks, a few hairlines where it was put down.
-  worn_=smoothstep(.45,.80,.6*nn(body*vec3(23.,31.,27.))+.4*nn(body*71.));
-  // Where it was put down: a few short straight scuffs.
-  {vec2 c_=vec2(body.z,body.y+.4*body.x)*38.,i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,3.)),a_=6.2832*fract(h_*9.7),l_=dot(f_,vec2(cos(a_),sin(a_)));nick_=smoothstep(.022+fwidth(c_.x),.0,abs(dot(f_,vec2(-sin(a_),cos(a_)))))*step(.90,h_)*smoothstep(.34,.10,abs(l_))*min(1.,.03/max(fwidth(c_.x),1e-4));}
-  diffuseColor.rgb*=(1.-.94*slot_)*(1.-.55*bound_)*(1.+.10*(worn_-.4));diffuseColor.rgb+=.030*nick_*(1.-slot_)+vec3(.030,.030,.032)*stitch_;
-  relief_=-.0012*slot_+.0004*b_f*(1.-slot_)-.0007*bound_+.0003*stitch_-.00006*nick_+.00005*grainy*fine*exp(-length(fwidth(body))*1600.)+(.0011*smoothstep(.0004,-.0014,past)+.0009*rim)*up_*exp(-pw*900.);
- `,'roughnessFactor=mix(roughnessFactor,.26,rim);roughnessFactor+=.16*mid*grainy+(.10*(.5-worn_)-.12*nick_)*(1.-gems)+.3*slot_;roughnessFactor=mix(roughnessFactor,.08,gem_);','normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));')
+  if(trim.a>.5&&trim.g<.5){float e_=trim.r*.1,p_=max(fwidth(e_),1e-5);bound_=smoothstep(.0006+p_,.0,abs(e_-.0052))*min(1.,.0012/p_);stitch_=smoothstep(.00035+p_,.0001,abs(e_-.0036))*min(1.,.0008/p_)*smoothstep(.22,.34,abs(fract(at.x*310.)-.5));}
+  // Months in the tack room: thumb marks, hairlines where it was put down, the dust of the last ring in the lee of the strip and on the back.
+  worn_=smoothstep(.30,.85,.5*nn(body*vec3(23.,31.,27.)+7.)+.3*nn(body.yzx*61.)+.2*nn(body.zxy*170.));nick_=0.;
+  for(int k_=0;k_<2;k_++){vec2 c_=(k_==0?vec2(body.z,body.y+.4*body.x):vec2(body.x,body.y-.3*body.z)+.37)*(k_==0?31.:47.),i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,3.+float(k_))),a_=.7*(h_*9.7-floor(h_*9.7))+(k_==0?.4:2.2),l_=dot(f_,vec2(cos(a_),sin(a_))),t_=dot(f_,vec2(-sin(a_),cos(a_)))+.25*l_*l_;nick_=max(nick_,smoothstep(.008+fwidth(c_.x),.0,abs(t_))*step(.80,h_)*smoothstep(.46,.15,abs(l_))*min(1.,.012/max(fwidth(c_.x),1e-4)));}
+  nick_*=1.-max(max(strip_,floor_),max(metal_,mark_));
+  dusty_=${cover?'0.':'1.'}*(1.-floor_)*(1.-gem_)*(.35+.4*nn(body*vec3(31.,24.,37.)+3.)+.45*nn(body.zxy*310.))*(.30+.70*smoothstep(.02,-.10,body.x));
+  diffuseColor.rgb*=(1.-.45*bound_)*(1.+.06*(worn_-.4));diffuseColor.rgb+=.020*nick_+vec3(.050,.049,.047)*stitch_+vec3(.030,.026,.020)*dusty_*(strip_>.5?.34:.24);
+  relief_=-.0006*bound_+.0003*stitch_-.00005*nick_+.000022*grainy*fine*exp(-far_px*1600.)+.0009*wire_*floor_*exp(-far_px*700.)+.00022*lie_*strip_*exp(-far_px*500.);
+ `,'roughnessFactor=mix(roughnessFactor,.94,strip_*(1.-gem_));roughnessFactor=mix(roughnessFactor,.40+.5*(1.-wire_),floor_);roughnessFactor=mix(roughnessFactor,.30,metal_);roughnessFactor+=(.10*(.5-worn_)-.10*nick_+.18*dusty_)*(1.-gems)*(1.-strip_)*(1.-metal_);roughnessFactor=mix(roughnessFactor,.08,gem_);',`metalnessFactor=metal_;normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));`,`
+  // Only the shell is lacquered. Suede, wire and hollow swallow the light.
+  clearcoatSpecularDirect*=1.-max(strip_*(1.-gem_),max(floor_,metal_));clearcoatSpecularIndirect*=1.-max(strip_*(1.-gem_),max(floor_,metal_));
+  {float dull_=max(.9*strip_*(1.-gem_),.7*floor_*(1.-wire_));reflectedLight.directSpecular*=1.-dull_;reflectedLight.indirectSpecular*=1.-dull_;reflectedLight.indirectDiffuse*=1.-.6*floor_;reflectedLight.directDiffuse*=1.-.5*floor_;}`)
 }
 const pal:[number,number,number,number,number][]=[
  [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0]]
@@ -332,7 +361,7 @@ function crested(team:string){
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 export function rider(which:number,mode:number,low:boolean,kit:Rider){
- const {fit,bones:names,parts,room,skin,suit,moves,hands,sheet}=assets[which]!,root=new T.Group();root.name='Rider'
+ const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
@@ -342,25 +371,25 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  // A tailcoat is dark whatever the colours of the yard.
  const coat=ink(kit.jacket)
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
- const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar),fair=hairTone.r+hairTone.g>.12
+ const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
- const tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState(),felt=still()
+ const stir={value:new T.Vector4()},tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState(),felt=still()
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
   skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:which===1?1:0,drawn:low,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
-  strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt),
+  strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir),
   hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
   locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss})
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined)],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
+  ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
-  ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>velvet(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
+  ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
-  ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk'):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet)],['hard',()=>hardware(xc,kit.buttons)]]
- const bare={value:0},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare,jaw,hands,open,cloth,{value:[V(fit.elbowL),V(fit.elbowR)]}),low)
- cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
+  ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc,kit.buttons)]]
+ const bare={value:0},sleeve={bare_:bare,arm_:{value:[fit.elbowL,fit.elbowR,fit.shoulderL,fit.shoulderR,fit.wristL,fit.wristR].map(V)},fore_:{value:new T.Vector2(names.indexOf('ForeL'),names.indexOf('ForeR'))}},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low)
+ cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
   if(single&&low)continue
@@ -419,7 +448,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
- function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,vents?:readonly [number,number,number,number]},loose=false){
+ function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number,vents?:readonly [number,number,number,number],stir?:readonly [number,number,number,number],tails?:Flying},loose=false){
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
@@ -430,6 +459,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
   cloth.strain.value.set(-Math.atan2(e_[8],e_[10]),Math.asin(Math.max(-1,Math.min(1,-e_[9]))),Math.asin(Math.max(-1,Math.min(1,e_[1]))),0)
   limbs.forEach((l,i)=>{n.copy(l.sleeve.position).sub(l.arm.position).normalize();u.setFromMatrixColumn(chest,0).normalize();cloth.arms.value.setComponent(i,Math.max(0,Math.min(1,.5+.9*n.dot(u))))})
   cloth.flap.value.set(...life.vents??[.25,.25,0,0] as [number,number,number,number])
+  stir.value.set(...life.stir??[0,0,0,0] as [number,number,number,number])
   A.multiplyMatrices(head.matrix,head0);set(at.Head,A)
   const crown=at.Head.matrix
   // The neck shares the turn and any small gap between collar and skull.
@@ -458,6 +488,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
    // The skirts of the coat swing from the small of the back.
    A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
   })
+  if(dressage&&tailed)layTails(tailed,bones,own.length,life.tails??{lift:[0,0],wind:0,swing:0,beat:0})
   look(crown,life)
  }
  return {root,fit,room,drive,iron,look,feel,spread,grip,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
