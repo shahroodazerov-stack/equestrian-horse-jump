@@ -2,6 +2,7 @@
 // waits: horse and rider canter on and come back to a walk, the stand claps and
 // the voices give the result. Any press goes on to the page.
 import {PerspectiveCamera} from 'three'
+import {skillOf} from '../../content/exercises'
 import {tr} from '../../content/text'
 import {btn,el,ui} from '../ui'
 import {page} from '../app/flow'
@@ -31,10 +32,11 @@ const leads=(faults:number,time:number)=>{
  return !!rows&&rows.every(q=>q.you||q.out||q.faults>faults||q.faults===faults&&q.time>time)
 }
 // Takes the place of the results for a while. False when this ride has none of it:
-// a lesson, a rehearsal, a test, the open country, or a round that did not get home.
+// a lesson, a rehearsal, an exercise at home, a test, the open country, or a round that
+// did not get home.
 export function rideAway(){
  const run=app.run,r=app.lastResult.result
- if(r.status!==1||app.lessonAt>=0||app.rehearsal||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
+ if(r.status!==1||app.lessonAt>=0||app.rehearsal||skillOf(app.course)||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
  page('away','results')
  out=new RideOut(run,app.course);carry=0;made=false;app.hud=true
  hudView();el('hud').classList.add('away')
