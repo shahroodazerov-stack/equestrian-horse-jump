@@ -18,7 +18,7 @@ import {entryOf} from '../../web/arena/entry'
 const file='public/crowd/cast.bin',raw=readFileSync(file);assert(statSync(file).size<6*1024*1024,'cast.bin is heavier than six megabytes')
 const packs=await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer);assert.deepEqual(packs.map(p=>p.who),['tomek','hanneke','philippa'])
 for(const p of packs){
- assert(p.full.length/3>=6000&&p.full.length/3<=15000,`${p.who}: ${p.full.length/3} triangles`);assert(p.lite.length/3<3000,`${p.who}: the light level has ${p.lite.length/3}`)
+ assert(p.full.length/3>=6000&&p.full.length/3<=15000,`${p.who}: ${p.full.length/3} triangles`);assert(p.lite.length/3<3200,`${p.who}: the light level has ${p.lite.length/3}`)
  let low=1e9,high=-1e9;for(let i=0;i<p.points;i++){const y=p.position[i*4+1]/12000;low=Math.min(low,y);high=Math.max(high,y);let sum=0;for(let k=4;k<7;k++)sum+=p.skin[i*8+k];assert.equal(sum,255)}
  for(const l of [p.full,p.lite])for(const i of l)assert(i<p.points)
  console.log(p.who,'is',(high-low).toFixed(2),'m,',p.full.length/3,'and',p.lite.length/3,'triangles');assert(Math.abs(high-low-({tomek:1.70,hanneke:1.62,philippa:1.76}[p.who]!))<.05)
