@@ -102,6 +102,7 @@ struct World{
  float sit,sitting;            // how far he sits down for it, and how fast that changes
  int again;                    // stopped here and not yet far enough away to come again
  int sour,sourWhy;             // the fence he will not jump, decided a stride before he sits down, and why
+ float shun,slow;              // how he turns to get round a thing by himself, and the pace at which he still can
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==72);
 static World world,copybuf;static World& w=world;static State& s=world.s;
@@ -112,8 +113,12 @@ static Pool pools[2];
 static Event events[24];static int count;static Input input;
 static Tuning tune;
 // start u v yaw gait, mode, time allowed, -, strength spent, hash, version, eight traits, grip, deep, seed,
-// two waters of three numbers, how wet the ground is, and how many horses went round before
+// two waters of three numbers, how wet the ground is, how many horses went round before, how many
+// things stand in the ring, half its width and half its length (0: 44 by 59 m)
 static float settings[32];
+// Hedges, tables and tubs of flowers: where, how big, and whether he ever minded it.
+struct Thing{float u,v,r,met;};
+static Thing things[640];static int stood;static float half,deepHalf;
 
 void emit(int type,int id=-1,float value=0,int foot=-1,int plane=-1,float u=0,float v=0,int cause=0,float side=0,int report=-1){
  if(count<24)events[count++]={s.tick,(float)type,(float)id,value,(float)foot,(float)plane,u,v,(float)cause,side,(float)report,0};
@@ -982,6 +987,8 @@ ABI double* sim_bed(){return going::data;}
 ABI int sim_bed_room(){return going::room;}
 // For the test: surface, grip and depth at one place.
 ABI double* sim_going(double u,double v,double wet,double passes){static going::Feel f;f=going::at(u,v,wet,passes);return &f.surface;}
+ABI Thing* sim_things(){return things;}
+ABI int sim_things_room(){return sizeof things/sizeof*things;}
 ABI int sim_snapshot(){copybuf=world;return sizeof(World);}
 ABI World* sim_buffer(){return &copybuf;}
 ABI int sim_restore(int bytes){
@@ -1004,6 +1011,9 @@ ABI int sim_load_course(int len,int version){
  for(int i=10;i<20;i++)if(settings[i]<0||settings[i]>1)return 0;
  const bool placed=settings[27]>0||settings[28]>0;
  if(placed&&!going::prepare())return 0;
+ if(settings[29]<0||settings[29]>sizeof things/sizeof*things||(settings[30]&&settings[30]<20)||(settings[31]&&settings[31]<20))return 0;
+ stood=settings[29];half=settings[30]?settings[30]:44;deepHalf=settings[31]?settings[31]:59;
+ for(int i=0;i<stood;i++){Thing&o=things[i];if(!std::isfinite(o.u+o.v+o.r)||o.r<=0||o.r>8)return 0;o.met=0;}
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
@@ -1015,7 +1025,7 @@ ABI int sim_load_course(int len,int version){
  s.seat=s.will=1;s.lookAt=s.left=s.surface=s.slider=-1;w.slipFoot=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
  if(placed){tread(s.u,s.v,1);w.grip=w.toGrip;w.deep=w.toDeep;}
  s.grip=w.grip;
- w.size=w.quick=1;w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
+ w.slow=99;w.size=w.quick=1;w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
  for(int i=0;i<n;i++){
   const Gate&g=gates[i];const float h=terrain(g.u,g.v);
   downhill[i]=h-terrain(g.u+(g.depth+2.6f)*g.dx,g.v+(g.depth+2.6f)*g.dv);
@@ -1042,6 +1052,63 @@ float wade(){
  return in;
 }
 // Pace, bend and the stores: impulsion, balance, heat and strength.
+// Seconds until he meets something on an arc, at most T.
+float freeFor(float turn,float v,float T,const int*by,int b,const int*at,int g){
+ float x=s.u,z=s.v,yaw=s.yaw;const bool ring=s.mode!=2&&s.v>-deepHalf+1;
+ int past=0; // fences he stands in, or that he comes to rightly on this way
+ for(int k=0;k<g;k++){const Gate&q=gates[at[k]];const float in=along(q,x,z);if(in>-.5f&&in<q.depth+.5f&&fabsf(across(q,x,z))<q.width*.5f+.7f)past|=1<<k;}
+ for(float t=.1f;t<=T;t+=.1f){
+  if(fabsf(yaw-s.yaw)<2.4f)yaw+=turn*.1f;
+  const float dx=sinf(yaw),dz=cosf(yaw);x+=dx*v*.1f;z+=dz*v*.1f;
+  for(int k=0;k<b;k++){
+   // Where he is close already he only has to come no closer.
+   Thing&o=things[by[k]];const float a=o.u-x,c=o.v-z,from=sqrtf(sq(o.u-s.u)+sq(o.v-s.v)),reach=max(o.r+.35f,min(o.r+.6f,from-.1f));
+   if(a*a+c*c<reach*reach&&a*dx+c*dz>0){o.met=1;return t;}
+  }
+  if(ring&&((fabsf(x)>max(half-.8f,min(half-.05f,fabsf(s.u)+.25f))&&x*dx>0)||(fabsf(z)>max(deepHalf-.8f,min(deepHalf-.05f,fabsf(s.v)+.25f))&&z*dz>0)))return t;
+  for(int k=0;k<g;k++)if(!(past>>k&1)){
+   const Gate&q=gates[at[k]];const float in=along(q,x,z),off=fabsf(across(q,x,z)),to=dx*q.dx+dz*q.dv;
+   if(in<-.5f||in>q.depth+.5f||off>q.width*.5f+.7f)continue;
+   if(to>=.42f&&in<.4f&&off<q.width*.5f+.43f){if(k<31)past|=1<<k;continue;}
+   return t;
+  }
+ }
+ return T;
+}
+// Nobody rides a horse through a hedge, along the inside of a rail or through the
+// side of a fence. He takes the smallest turn that gets him round by himself.
+// Where there is none he slows down until there is, or stands.
+float around(float turn){
+ w.slow=99;
+ if(w.duck!=0||s.down>0||w.backing){w.shun=follow(w.shun,0,9);return turn+w.shun;}
+ const float v=max(1.3f,s.speed),T=clamp(5/v,1.2f,2.f),sees=v*T+1.4f;int by[32],b=0,at[16],g=0;
+ for(int i=0;i<stood&&b<32;i++)if(sq(things[i].u-s.u)+sq(things[i].v-s.v)<sq(sees+things[i].r))by[b++]=i;
+ for(int i=1;i<n-1&&g<16;i++){const Gate&q=gates[i];if(i!=int(s.focus)&&sq(q.u-s.u)+sq(q.v-s.v)<sq(sees+q.width*.5f+q.depth))at[g++]=i;}
+ const float most=max(1.f,1.35f*tune.turnGrip/v),side=fabsf(w.shun)>.05f?sign(w.shun):turn<0?-1:1;
+ float best=-1,goes=0;
+ static const float ways[]={0,.2f,.45f,.75f,1.1f,1.6f,2.2f};
+ for(float way:ways)for(int k=0;k<(way?2:1);k++){
+  const float add=k?-side*way:side*way,full=clamp(turn+add,-most,most);
+  if(way&&fabsf(full-turn)<way-.24f)continue;
+  const float free=freeFor(full,v,T,by,b,at,g);
+  if(free>best+.05f){best=free;goes=full-turn;}
+  if(free>=T)goto found;
+ }
+ w.slow=sqrtf(2*tune.pullUp*max(0.f,best*v-.5f));
+ if(best<.6f){
+  // He stands right in front of it, and turns away on his hind legs.
+  float a=0,c=0,least=1e9f;const float dx=sinf(s.yaw),dz=cosf(s.yaw);w.slow=min(w.slow,.45f);
+  for(int k=0;k<b;k++){Thing&o=things[by[k]];const float x=s.u-o.u,z=s.v-o.v,far=sqrtf(x*x+z*z)-o.r;if(far<least&&x*dx+z*dz<0){least=far;a=x;c=z;o.met=1;}}
+  if(s.mode!=2){
+   if(half-fabsf(s.u)<least&&s.u*dx>0){least=half-fabsf(s.u);a=-s.u;c=0;}
+   if(deepHalf-fabsf(s.v)<least&&s.v*dz>0){a=0;c=-s.v;}
+  }
+  const float to=a*dz-c*dx;goes=(fabsf(w.shun)>.4f?sign(w.shun):to<0?-1:1)*1.1f-turn;
+ }
+ found:
+ w.shun=follow(w.shun,goes,9);
+ return turn+w.shun;
+}
 void ride(){
  const bool xc=s.mode==2,riderless=s.down>0;
  const float hold=riderless?0:firm();
@@ -1085,6 +1152,7 @@ void ride(){
  if(w.backed>0)speed*=.5f+.5f*w.size;
  w.turned=follow(w.turned,0,1.1f);w.rush=follow(w.rush,0,1.f);
  s.speed=follow(s.speed,speed,s.speed>speed?(tune.steady*(.55f+.5f*s.balance)+5*w.turned+3.5f*water)*(1-.35f*pull):tune.quicken*(.6f+.4f*ease(0,.3f,s.tank))*(1-.7f*w.finding)*(w.held?.35f:1));
+ if(s.speed>w.slow)s.speed=follow(s.speed,w.slow,tune.pullUp);
  // He keeps a gait a little past the pace at which he would choose the other.
  const int was=int(s.gait);
  for(int k=0;k<4;k++){
@@ -1119,6 +1187,7 @@ void ride(){
   if(x>=1)w.shyHow=0;
   else{s.lat=w.shySide*w.shyHow*1.5f*wave(x)*wave(x);s.turn+=w.shySide*w.shyHow*.9f*wave(2*x);}
  }
+ s.turn=around(s.turn);
  s.yaw+=dt*s.turn;
 
  const float side=fabsf(s.turn*s.speed),both=min(1.f,leg*1.35f)*hand;
@@ -1302,9 +1371,14 @@ ABI int sim_step(){
  const float dx=sinf(s.yaw),dz=cosf(s.yaw),velocity=w.backing?-.92f:s.speed;
  s.u+=dt*(velocity*dx+s.lat*dz);s.v+=dt*(velocity*dz-s.lat*dx);
  if(!xc){
-  const bool passage=settings[3]==1&&s.start<0&&s.v< -59;
+  const bool passage=settings[3]==1&&s.start<0&&s.v< -deepHalf;
   if(passage)s.u=clamp(s.u,gates[0].u-2.21f,gates[0].u+2.21f);
-  s.u=clamp(s.u,-44,44);s.v=clamp(s.v,passage?-78.f:-59.f,59.f);
+  s.u=clamp(s.u,-half,half);s.v=clamp(s.v,passage?-78.f:-deepHalf,deepHalf);
+ }
+ if(s.air<0)for(int i=0;i<stood;i++){
+  // Closer than that nobody comes, however he got there.
+  Thing&o=things[i];const float a=s.u-o.u,b=s.v-o.v,far=sqrtf(a*a+b*b),in=min(o.r+.4f-far,s.speed*dt);
+  if(far>.01f&&in>0){o.met=1;s.u+=in*a/far;s.v+=in*b/far;}
  }
  if(w.again&&s.air<0){
   // The fence he stopped at is still there. In a walk nobody gets through it, and
@@ -1335,7 +1409,7 @@ ABI int sim_step(){
    const Gate&g=gates[i];const float near=along(g,s.u,s.v);
    if(fabsf(near)>best)continue;
    const float toward=dx*g.dx+dz*g.dv;
-   if(toward<-.28f&&near>=g.depth&&near<g.depth+1.8f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.28f&&s.speed>.7f){
+   if(toward<-.28f&&near>=g.depth&&near<g.depth+.3f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.28f&&s.speed>.7f){
     emit(WrongFence,i);if(s.start>=0)end(3,s.tick);else refuse(i);break;
    }
    if(toward<.42f||near>.05f)continue;

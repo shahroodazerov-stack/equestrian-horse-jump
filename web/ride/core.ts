@@ -19,7 +19,10 @@ export const surfaces=['turf','track','sand','fibre','strand','gravel','water','
 // What the simulation reads of a horse. A Mount fits, and a script may leave out
 // what work has taught him.
 export type Ridden=Traits&{trust:number}&Partial<Training>
-export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number}
+// What stands in the ring beside the fences, from version 24 on: across, up the
+// ring and the reach in metres. The horse goes round it.
+export type Things=[number,number,number][]
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number,things?:Things}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -91,6 +94,11 @@ export class Core{
    settings.set([g.wet??0,g.passes??0],27)
   }
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
+  const things=this.version>=24?o.things??[]:[]
+  if(things.length){
+   const room=this.a.sim_things_room();if(things.length>room)throw Error('Too much stands in the ring')
+   new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[...t,0]));settings[29]=things.length
+  }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
@@ -114,6 +122,11 @@ export class Core{
  groundAt(u:number,v:number,wet:number,passes:number){
   const f=new Float64Array(this.mem,this.a.sim_going(u,v,wet,passes),3)
   return {surface:surfaces[f[0]],grip:f[1],depth:f[2]}
+ }
+ // The things that he minded so far. With these alone the same ride comes out again.
+ get minded():Things{
+  const all=this.setup.things??[];if(this.version<24||!all.length)return []
+  const f=new Float32Array(this.mem,this.a.sim_things(),all.length*4);return all.filter((_,i)=>f[i*4+3])
  }
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
  restore(b:Uint8Array){

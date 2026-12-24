@@ -16,6 +16,7 @@ import {economy,thrifty} from './lite'
 import {soakPair} from './light/soak'
 import {separate,withDetail} from './mesh'
 import {pair} from './pair'
+import type {Things} from './ride/core'
 import type {Rails} from './rail-motion'
 import {renderer} from './render'
 import {receiveLight} from './riding-light'
@@ -202,5 +203,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
- return {optics,jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
+ return {optics,jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},
+  // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
+  get things():Things{return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
+  get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
 }
