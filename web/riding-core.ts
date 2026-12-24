@@ -21,7 +21,7 @@ export const newest=(mode:number)=>mode===1?28:mode===2?25:26
 export const ratedVersion=21
 // Hanneke's lessons speak of the aids of this riding, so a newer one does not change
 // them by itself.
-export const schoolVersion=25
+export const schoolVersion=26
 // Versions from 5 on that a save may hold.
 export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1))
 export const coreFile=(version:number)=>{

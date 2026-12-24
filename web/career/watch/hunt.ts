@@ -7,7 +7,7 @@ import type {Ground} from '../../vault'
 import {search,type Found,type Look,type Want} from './find'
 import type {Answer} from './worker'
 
-export type Job={course:Course,want:Want,mount:Mount,look:Look,seed:string,tries:number,version:number,ground:Ground}
+export type Job={course:Course,want:Want,mount:Mount,look:Look,seed:string,tries:number,version:number,ground:Ground,near?:number}
 export type Told=(i:number,found?:Found)=>void
 // How long a slice of the page's own thread is, in milliseconds, and the rest between two.
 const slice=4,pause=12
@@ -31,7 +31,7 @@ export function sliced(jobs:Job[],told:Told,core:WebAssembly.Module,from=0):()=>
   const end=performance.now()+slice
   while(on&&performance.now()<end){
    const j=jobs[i];if(!j)return
-   s??=search(j.course,j.want,j.mount,j.look,j.seed,j.tries,{core,version:j.version,ground:j.ground})
+   s??=search(j.course,j.want,j.mount,j.look,j.seed,j.tries,{core,version:j.version,ground:j.ground,near:j.near})
    const n=s.next();if(n.done){s=undefined;told(i++,n.value)}
   }
   if(on)setTimeout(go,pause)

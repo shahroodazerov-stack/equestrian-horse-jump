@@ -55,8 +55,9 @@ export function keepBest(d:Disk,r:Ride){
 export class Ghost{
  run:Run
  start:number
- constructor(core:WebAssembly.Module,public record:Ride){
-  if(!legalReference(record,record.c))throw Error('No compatible ghost')
+ // `guest`: the round of somebody who came to ride against you at home.
+ constructor(core:WebAssembly.Module,public record:Ride,guest=false){
+  if(!guest&&!legalReference(record,record.c))throw Error('No compatible ghost')
   this.run=new Run(core,record.c,record.horse,record.help,record.fatigue,record.start,record)
   this.start=record.events.find(e=>e.type===2)!.value
  }

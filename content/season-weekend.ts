@@ -13,7 +13,7 @@ export const muches:readonly Much[]=['grand','main','all']
 export const muchName:Record<Much,Say>={grand:{en:'Only the Grand Prix',de:'Nur der Große Preis'},main:{en:'The main classes',de:'Die wichtigen Prüfungen'},all:{en:'Everything',de:'Alles'}}
 export const muchAbout:Record<Much,Say>={
  grand:{en:'One class. You go early in it, and the horse has not seen the ring.',de:'Eine Prüfung. Du startest früh, und das Pferd kennt den Platz noch nicht.'},
- main:{en:'The class before it as well. It decides how late you start.',de:'Auch die Prüfung davor. Sie entscheidet, wie spät du startest.'},
+ main:{en:'And the class before it, which decides how late you start.',de:'Auch die Prüfung davor. Sie entscheidet, wie spät du startest.'},
  all:{en:'Every class your horses are ready for.',de:'Jede Prüfung, für die deine Pferde so weit sind.'}}
 // At a star show the class before it decides who rides on Sunday.
 export const grandLine:Say={en:'With its qualifier. The first places of it ride on Sunday.',de:'Mit der Qualifikation. Ihre ersten Plätze reiten am Sonntag.'}
