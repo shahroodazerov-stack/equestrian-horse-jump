@@ -315,15 +315,18 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  {const f=known(memory());result(f,round(f,{week:20,place:'rome',level:4,cls:'nations',tall:150,faults:16}),{pos:0,team:6});const theday=now({week:20,where:'after',cls:{cls:'nations',tall:150,stage:0,day:2} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[4],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[8],out:[false]}]} as unknown as Moment['side']})
   brings('thefourth',f,theday,[1])
   // The same evening, for somebody who had not wanted to know the number at the gate.
-  f.facts.push({k:'said',at:stamp(1,20),scene:'lastone',who:'hanneke',answer:1,take:0,h:1,day:2});brings('thefourth',f,theday,[2])
-  // And three weeks later she brings it up herself.
-  brings('nextnumber',f,now({where:'morning',week:23}),[3])}
+  f.facts.push({k:'said',at:stamp(1,20),scene:'lastone',who:'hanneke',answer:1,take:0});brings('thefourth',f,theday,[2])}
  // Two of the team are round and the third fell off. She is the last to go.
  const c=known(memory());round(c,{week:8,place:'london'});brings('lastone',c,now({week:20,where:'gate',cls:{cls:'nations',tall:150,stage:0,day:5} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[4],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[12],out:[true]}]} as unknown as Moment['side']}),[3])
 }
 { // Three summers for Aachen, and Hanneke counts what is left of them.
  const m=memory();m.dream='aachen';m.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:0,take:0},{k:'vow',at:stamp(1,3),id:1,to:'hanneke',what:'aachen',until:stamp(3,27)});m.next=2;for(const w of [8,12])round(m,{week:w,place:'rome'})
  for(const season of [1,2,3])brings('dreamyear',m,now({season,where:'winter',week:50}),[season-1])
+}
+{ // Weeks after the last start for the country, asked for the number or not, clear or not.
+ for(const [answer,faults,take] of [[0,0,0],[0,4,1],[1,0,2],[1,4,3]] as const){
+  const m=known(memory());round(m,{week:20,day:5,place:'rome',level:4,cls:'nations',tall:150,faults});m.facts.push({k:'said',at:stamp(1,20),day:5,scene:'lastone',who:'hanneke',h:1,answer,take:0});brings('nextnumber',m,now({week:24,where:'morning'}),[take])
+ }
 }
 { // A winter with a year behind it, and the years after the tenth.
  const at=(more:Partial<Moment>&{week:number})=>now({season:2,where:'winter',here:['luana','halvard','valentin'],...more}),oxer={n:3,kind:'oxer' as const}

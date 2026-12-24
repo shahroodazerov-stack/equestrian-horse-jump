@@ -179,7 +179,7 @@ tr.me .move{color:inherit}
 .heads button{padding:.3rem .3rem .4rem}
 .heads .pic{aspect-ratio:8/4.4}
 .heads small{display:block;margin:.35em .3em 0;color:var(--soft)}
-.found p{margin-bottom:.8rem}
+.founding p{margin-bottom:.8rem}
 @media (max-width:1100px){.horse{grid-template-columns:auto 1fr auto}.horse .figs{grid-column:1/4;grid-row:2}}
 @media (max-width:1160px){.stall{flex-wrap:wrap}.stall .hl{flex-basis:11em}.order :is(td,th):nth-child(3){display:none}.classes2 :is(td,th){padding-left:.4em;padding-right:.4em}}
 @media (min-width:761px) and (max-width:1160px){.atthe{--cols:minmax(0,1fr) 3.8rem 9.4rem 4.6rem}.atthe>p,.atthe .stall{column-gap:.6rem}.atthe .hl .pic{display:none}.several .stall{flex-wrap:nowrap}.several .hl.hl{flex-basis:0}}
@@ -440,7 +440,7 @@ tr.me .move{color:inherit}
 .strength .about{margin:.35rem 0 .2rem;font:480 1.1rem/1.4 var(--serif);color:var(--white)}
 .advised{border-left:2px solid var(--gold,#d3ae62);padding-left:1rem;margin:0 0 1rem}
 .advised p{margin:0 0 .3rem}
-@media (min-width:900px) and (min-aspect-ratio:7/5){.found .heads .pic{aspect-ratio:2.1}.found .strength output{font-size:2.1rem}.found .tag{margin-top:.6rem}.found :is(p,.lands,.heads){margin-bottom:.45rem}.found .field{margin-bottom:.6rem}
+@media (min-width:900px) and (min-aspect-ratio:7/5){.founding .heads .pic{aspect-ratio:2.1}.founding .strength output{font-size:2.1rem}.founding .tag{margin-top:.6rem}.founding :is(p,.lands,.heads){margin-bottom:.45rem}.founding .field{margin-bottom:.6rem}
  .yearplan .venue{aspect-ratio:16/4.4}.yearplan>section:last-child p{margin-bottom:.4rem}
  .career.full .horse{padding-block:.42rem}.career.full .horse>.pic{width:6em;height:4.3em}}
 /* After something went wrong: what is left to do. */
