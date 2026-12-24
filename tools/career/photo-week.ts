@@ -31,7 +31,7 @@ try{
  const cash=await p.evaluate('app.disk.career.cash')
  await p.click('.prints [data-act^=c-print]');await p.waitForTimeout(300);await pic('kept');console.log('paid',+cash!-(await p.evaluate('app.disk.career.cash') as number),'left',await p.evaluate('S.all(app.disk.career).length'))
  const h=await p.evaluate('older()');await press('c-horse'+h);await pic('horse');await press('c-album'+h);await p.waitForSelector('.album img');await pic('album')
- await p.click('.album .strip button');await p.waitForTimeout(200);console.log('first',await p.evaluate(()=>document.querySelector('.album figcaption')!.textContent))
+ await p.click('.album .strip button');await p.waitForTimeout(200);console.log('first',await p.evaluate(()=>document.querySelector('.album .aside')!.textContent!.slice(0,120)))
  // The drawer is opened again as it is when the game starts.
  await p.reload();await p.waitForSelector('.home',{state:'attached'});console.log('after a new start',await p.evaluate(`(async()=>{const S=await import('/web/career/photos/store.ts');await S.ready;const {app}=await import('/web/app/state.ts');return S.goes([]).length+' go, '+(await new Promise(d=>{const q=indexedDB.open('last-stride-pictures',1);q.onsuccess=()=>{const a=q.result.transaction('prints').objectStore('prints').getAll();a.onsuccess=()=>d(a.result.map(k=>k.print.id+' '+k.blob.size).join(', '))}}))})()`))
 }finally{await b.close()}

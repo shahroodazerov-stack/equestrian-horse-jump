@@ -50,8 +50,8 @@ const classOf=(p:Print)=>`${say(p.name)}${p.tall?' '+K.metres(p.tall):''}`
 export function album(c:K.Career,horse:number,open?:string):string{
  const list=prints(c,horse);if(!list.length)return `<p>${tr`No pictures yet.`}</p>`
  const at=list.find(p=>p.id===open)??list.at(-1)!
- return `<div class="album"><figure>${sheet(at)}<figcaption><b>${places[at.place].city}</b><span>${dates(at.week)}, ${tr`season ${at.season}`}</span><span>${classOf(at)}, ${say(days[at.day])}</span>${at.pos?`<span>${tr`${ordinal(at.pos)} of ${at.among??0}`}</span>`:''}<span>${caption(at.shot)}</span></figcaption></figure>
- <div class="strip" role="group" aria-label="${tr`Pictures`}">${list.map(p=>`<button data-act="c-albumat-${p.id}" aria-pressed="${p===at}">${sheet(p)}<small><b>${places[p.place].city}</b> ${tr`season ${p.season}, week ${p.week}`}</small></button>`).join('')}</div></div>`
+ return `<div class="album"><figure>${sheet(at)}</figure><div class="aside"><p><b>${places[at.place].city}</b></p><p>${dates(at.week)}, ${tr`season ${at.season}`}</p><p>${classOf(at)}, ${say(days[at.day])}${at.pos?`, ${tr`${ordinal(at.pos)} of ${at.among??0}`}`:''}</p><p>${caption(at.shot)}</p>
+ ${list.length>1?`<div class="strip" role="group" aria-label="${tr`Pictures`}">${list.map(p=>`<button data-act="c-albumat-${p.id}" aria-pressed="${p===at}">${sheet(p)}<small><b>${places[p.place].city}</b> ${tr`season ${p.season}, week ${p.week}`}</small></button>`).join('')}</div>`:''}</div></div>`
 }
 // The horses that have pictures, those that were sold as well: whoever bought the picture
 // keeps it.
