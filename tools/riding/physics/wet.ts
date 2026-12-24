@@ -14,7 +14,7 @@ for(const [name,ground] of [['one ground, grip 1',undefined],['dry, first to go'
  for(const e of rounds(tall,n)){const r=round(e.course,skills[who],{seed:e.seed,traits:who==='near'?topHorse:entitled(tall),ground});ok+=+clear(r);rails+=r.rails;stops+=r.stops;falls+=r.falls;home+=+(r.status===1)}
  console.log(row(name,who,(100*ok/n).toFixed(0)+' %',rails/n,stops/n,falls/n,(100*home/n).toFixed(0)+' %'))
 }
-const wasm=new WebAssembly.Module(readFileSync(process.env.RIDE22??'public/ride24.wasm'))
+const wasm=new WebAssembly.Module(readFileSync(process.env.RIDE22??'public/ride25.wasm'))
 for(const ground of [undefined,{grip:1,deep:0,wet:.6,passes:20}])for(const [name,c] of [['arena',rounds(110,1)[0].course],['country',trails[0]]] as const){
  const core=new Core(wasm,c,{traits:neutral,ground}),k=quiet(),from=process.hrtime.bigint();let t=0
  for(let i=0;i<60;i++){core.load();while(!core.state[29]&&core.state[0]<2500){core.step(k,()=>{});t++}}

@@ -7,7 +7,7 @@ import {neutral} from '../../content/horse'
 import {Core} from '../../web/ride/core'
 import {empty,followLine,type RideEvent} from '../../web/sim'
 import {packAssists} from '../../content/ride-events'
-const wasm=new WebAssembly.Module(readFileSync('public/ride24.wasm')),help=packAssists({eye:2,takeOff:true,balance:true,seat:true})
+const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),help=packAssists({eye:2,takeOff:true,balance:true,seat:true})
 // One fence of brush after 60 m on level ground, ridden `aside` metres to the right of its middle.
 function over(w:number,l:number,corner:number|undefined,aside:number,seed=1,traits=neutral,rides=true){
  const gate=(v:number,k:number,num:number)=>({p:[0,v] as [number,number],d:[0,1] as [number,number],w:k?w:12,h:k?1.05:0,l:k?l:0,k,num,part:0,alt:0,style:0,...(k&&corner!==undefined?{corner}:{})})

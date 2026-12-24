@@ -12,10 +12,11 @@ import type {Ride} from '../web/vault'
 const sha=(f:string)=>createHash('sha256').update(readFileSync(f)).digest('hex').slice(0,16)
 for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e','public/ride.wasm':'50fa503c504ecbb0','sim/ride-v4.cpp':'b97038c2bdffe3ad','sim/ride.cpp':'8187326edc857ab9',
  'public/ride22.wasm':'e7cc7f07cf94e390','sim/old/ride22.cpp':'401a2996a5c7786a','sim/old/tuning.h':'d68cb727894b0508',
- 'public/ride23.wasm':'f6ef32c39f0c25a8','sim/old/23/ride23.cpp':'f79da19820b46a0d','sim/old/23/tuning.h':'0de8335f3a81f7a4','sim/old/23/going.h':'bd2ffbb11a653715'}))assert.equal(sha(file),hash,file+' is finished and must not change')
+ 'public/ride23.wasm':'f6ef32c39f0c25a8','sim/old/23/ride23.cpp':'f79da19820b46a0d','sim/old/23/tuning.h':'0de8335f3a81f7a4','sim/old/23/going.h':'bd2ffbb11a653715',
+ 'public/ride24.wasm':'71bb2340664f9c5f','sim/old/24/ride24.cpp':'fcd5bd5c71b610e6','sim/old/24/tuning.h':'c0db54f4575d1daf','sim/old/24/going.h':'bd2ffbb11a653715'}))assert.equal(sha(file),hash,file+' is finished and must not change')
 assert.equal(currentRevision,21)
 assert.equal(newest(1),21)
-assert.deepEqual([4,5,21,22,23].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm','ride22.wasm','ride23.wasm'])
+assert.deepEqual([4,5,21,22,23,24].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm','ride22.wasm','ride23.wasm','ride24.wasm'])
 assert.throws(()=>coreFile(99))
 const core=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const all:Ride[]=JSON.parse(readFileSync('public/rounds.json','utf8')).slice(0,5)
@@ -51,7 +52,7 @@ for(const [i,old] of all.entries())for(const version of [8,14,21]){
 }
 // From 22 on the horse and the ground belong to the ride. The hands here are a
 // formula, good enough to reach stumbles, rails and lost stirrups.
-const later:Record<number,{file:string,sums:Record<string,number>}>={22:{file:'public/ride22.wasm',sums:{Thalia:-783026597,Sienna:1013577090,Mistral:1137511860}},23:{file:'public/ride23.wasm',sums:{Thalia:1481385908,Sienna:-1505206488,Mistral:-2138876028}}}
+const later:Record<number,{file:string,sums:Record<string,number>}>={22:{file:'public/ride22.wasm',sums:{Thalia:-783026597,Sienna:1013577090,Mistral:1137511860}},23:{file:'public/ride23.wasm',sums:{Thalia:1481385908,Sienna:-1505206488,Mistral:-2138876028}},24:{file:'public/ride24.wasm',sums:{Thalia:-1042476773,Sienna:-2083569516,Mistral:887326489}}}
 for(const [version,{file,sums}] of Object.entries(later))for(const [i,name] of ['Thalia','Sienna','Mistral'].entries()){
  const t=[50,20,80][i],mount={...neutral,temper:t,power:90-t/2,stride:t,care:100-t},run=new Run(new WebAssembly.Module(readFileSync(file)),schooling,0,[22,13,0][i],.1*i,3,undefined,{version:+version,mount,ground:{grip:1-.1*i,deep:.1*i,seed:77+i}})
  let sum=7
