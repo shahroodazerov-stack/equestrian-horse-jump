@@ -29,6 +29,8 @@ export function depthOf(c:Course){
 export class Water{
  private o?:Out;private f!:Float32Array;private n!:Int32Array;private part:number[]=[]
  private depth;private last=NaN;private bi=NaN;private bj=NaN;private corner=new Map<number,number>();private any=false
+ // The tick at which something was last in it. Water that nobody has touched needs no work.
+ private stirred=-Infinity
  // Everything thrown up so far, in order of time.
  readonly splashes:Splash[]=[]
  constructor(private c:Course){this.depth=c.mode===1?undefined:depthOf(c)}
@@ -40,17 +42,18 @@ export class Water{
    const at=this.o.water_at();this.part=Array.from({length:12},(_,i)=>(at+this.o!.water_part(i))/4)
   }
   const {f,n,part}=this,fresh=tick!==this.last+1;this.last=tick
-  if(fresh){this.bi=NaN;this.o.water_still();while(this.splashes.length&&this.splashes.at(-1)!.tick>=tick)this.splashes.pop()}
+  if(fresh){this.bi=NaN;this.stirred=-Infinity;this.o.water_still();while(this.splashes.length&&this.splashes.at(-1)!.tick>=tick)this.splashes.pop()}
   this.move(s[1],s[2])
   if(!this.any){n[part[7]]=0;f[part[9]]=0;return}
   const dx=sin(s[3]),dz=cos(s[3]),land=landOf(this.c);let k=part[5]
   const thing=(ahead:number,right:number,y:number,half:number)=>{
    const x=s[1]+ahead*dx+right*dz,v=s[2]+ahead*dz-right*dx,level=(land?waterAt(this.c,x,v):terrain(x,v)+this.depth!(x,v))??-99
-   f[k++]=x;f[k++]=v;f[k++]=s[33]+y-level;f[k++]=half
+   const low=s[33]+y-level;f[k++]=x;f[k++]=v;f[k++]=low;f[k++]=half;if(low<.06)this.stirred=tick
   }
   for(let i=0;i<4;i++)thing(s[48+4*i],s[50+4*i],s[49+4*i],i%2?.050:.046)
   // Chest, girth, belly and flanks, for deep water.
   for(const [a,y] of [[.52,.98],[.12,.86],[-.28,.90],[-.66,1.02]])thing(a,0,y+max(0,s[17]),.23)
+  if(tick-this.stirred>600){if(this.stirred>0){this.o.water_still();this.stirred=-Infinity}n[part[8]]=0;return}
   n[part[7]]=8;this.o.water_step()
   for(let i=0;i<n[part[8]];i++){const a=part[6]+7*i;this.splashes.push({tick,x:f[a],v:f[a+1],litres:f[a+2],vx:f[a+3],vv:f[a+4],up:f[a+5],limb:n[a+6]})}
  }
