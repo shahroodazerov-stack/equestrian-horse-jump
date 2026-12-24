@@ -28,16 +28,30 @@ function opened(scene:T.Object3D){
  let sun=0;for(const l of all)if(l.visible)sun=Math.max(sun,l.intensity)
  const bright=T.MathUtils.smoothstep(sun,1.6,4.6),grey=T.MathUtils.smoothstep(sun,.1,.7);return scene.userData.studio?.62:.88-.42*grey-.38*bright
 }
-function wet(fright:{value:number},wide:{value:number}){
+// Under a roof the sky is not what he mirrors. There it is the open door: an upright field of
+// daylight with the yard and whoever stands in it, small, sharp and bright on a dark globe. It is
+// turned towards the lens as far as a door across the aisle would be, for there is always one.
+type Door={room:{value:number},way:{value:T.Vector3},glow:{value:T.Color}}
+const lamps=new WeakMap<T.Object3D,T.Light[]>(),here=V(),there=V()
+function doorOf(scene:T.Object3D,camera:T.Camera,ball:T.Object3D,door:Door){
+ door.room.value=scene.userData.studio?1:0;if(!door.room.value)return
+ let all=lamps.get(scene);if(!all||all.some(l=>!l.parent)){all=[];scene.traverse(o=>{const l=o as T.DirectionalLight&T.SpotLight;if(l.isDirectionalLight||l.isSpotLight)all!.push(l)});lamps.set(scene,all)}
+ let best:T.Light|undefined;for(const l of all)if(l.visible&&l.intensity>(best?.intensity??.05))best=l
+ ball.getWorldPosition(here);const c=there.setFromMatrixPosition(camera.matrixWorld).sub(here),seen=Math.atan2(c.x,c.z)
+ let turn=.55;if(best){best.getWorldPosition(there).sub(here);turn=Math.atan2(there.x,there.z)-seen;turn=Math.atan2(Math.sin(turn),Math.cos(turn));door.glow.value.copy(best.color).lerp(white_,.45)}else door.glow.value.setRGB(1,.94,.86)
+ turn=seen+T.MathUtils.clamp(turn,-1,1);door.way.value.set(Math.sin(turn),0,Math.cos(turn))
+}
+const white_=new T.Color(1,1,1)
+function wet(fright:{value:number},wide:{value:number},door:Door){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.3,clearcoat:1,clearcoatRoughness:.025,ior:1.4,specularIntensity:.06})
  m.onBeforeCompile=shader=>{
-  shader.uniforms.fright=fright;shader.uniforms.wide=wide
+  shader.uniforms.fright=fright;shader.uniforms.wide=wide;shader.uniforms.room=door.room;shader.uniforms.doorWay=door.way;shader.uniforms.doorGlow=door.glow
   shader.vertexShader='varying vec3 eyeAt,eyeView;varying vec2 eyeUp;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    eyeAt=position;eyeView=transpose(mat3(modelMatrix))*(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);
    // A horse turns its eyes in their sockets as the head goes up and down, so
    // that the pupil stays level with the ground. Four fifths of the way here.
    eyeUp=(transpose(mat3(modelMatrix))*vec3(0.,1.,0.)).xy;eyeUp=normalize(mix(vec2(0.,1.),eyeUp/max(.2,length(eyeUp)),.8));`)
-  shader.fragmentShader=`varying vec3 eyeAt,eyeView;varying vec2 eyeUp;uniform float fright,wide;
+  shader.fragmentShader=`varying vec3 eyeAt,eyeView;varying vec2 eyeUp;uniform float fright,wide,room;uniform vec3 doorWay,doorGlow;
    float eh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
    float en(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eh(i),eh(i+vec2(1,0)),f.x),mix(eh(i+vec2(0,1)),eh(i+vec2(1,1)),f.x),f.y);}
    `+shader.fragmentShader.replace('#include <map_fragment>',`
@@ -60,6 +74,8 @@ function wet(fright:{value:number},wide:{value:number}){
    vec3 tint=mix(vec3(.029,.0128,.0072),vec3(.0135,.0066,.0045),smoothstep(.45,1.0,iris))*(.32+.90*fibre+.38*fold_*fold_*fold_+.24*ring_);
    // The cornea is a lens. It throws the light from above on the lower half of the iris.
    float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.40,1.18,well*smoothstep(1.02,.66,iris)+.20*well);
+   // Indoors the light comes in low through the door and falls through the brown.
+   tint*=mix(vec3(1.),vec3(1.75,1.55,1.38),room);
    // Horizontal pupil, with the dark granules on its upper edge and small ones below.
    vec2 pq=vec2(iq.x*eyeUp.y-iq.y*eyeUp.x,dot(iq,eyeUp))-vec2(0.,.2);
    float bump_=2.3*pow(en(vec2(pq.x*.62+3.,4.)),1.4)*smoothstep(0.,1.,pq.y)*smoothstep(8.5,3.5,abs(pq.x))+.7*en(vec2(pq.x*.9,9.))*smoothstep(0.,-1.,pq.y)*smoothstep(8.,3.,abs(pq.x));
@@ -82,6 +98,7 @@ function wet(fright:{value:number},wide:{value:number}){
   `).replace('#include <aomap_fragment>',`
    reflectedLight.indirectDiffuse*=.42+.78*lidShade;
    #ifdef USE_CLEARCOAT
+    vec3 glint_=vec3(0.);
     // What is mirrored in it is broken by the lashes at the top, and along the
     // lower lid stands a line of tears that catches the light.
     float comb=en(vec2(q.x*1.7+.25*q.y,q.y*.12))*.6+en(vec2(q.x*4.3+.6*q.y,q.y*.2))*.4;
@@ -101,19 +118,30 @@ function wet(fright:{value:number},wide:{value:number}){
      vec3 low_=textureCubeUV(envMap,envMapRotation*normalize(vec3(R_.x,min(R_.y,-.10)-.12,R_.z)),.45).rgb*envMapIntensity*mix(.22,.70,smoothstep(land_,-.22,R_.y));
      float fresnel_=.026+.34*pow(1.-saturate(dot(normal,look_)),5.);
      clearcoatSpecularIndirect=mix(low_,high_,sky_)*fresnel_;
+     if(room>.5){
+      float a_=atan(doorWay.z*R_.x-doorWay.x*R_.z,dot(R_.xz,doorWay.xz)),e_=asin(clamp(R_.y,-1.,1.)),soft_=max(.012,fwidth(a_)),up_=max(.012,fwidth(e_));
+      // The opening, the boards of the lower door in it, the line of the trees, and somebody who stands there.
+      float open_=smoothstep(.30+soft_,.30-soft_,abs(a_))*smoothstep(-.26-up_,-.26+up_,e_)*smoothstep(.50+up_,.50-up_,e_);
+      float line_=.05+.05*en(vec2(a_*9.,3.))+.02*en(vec2(a_*37.,5.)),who_=smoothstep(.052,.040,length((vec2(a_+.17,e_-.115))*vec2(1.,.85)))+smoothstep(.085,.070,abs(a_+.17)+.10*max(0.,e_-.02))*smoothstep(.075,.055,e_);
+      float day_=mix(.34,1.,smoothstep(line_-.02,line_+.02,e_))*(1.-.90*min(1.,who_))*(1.-.75*smoothstep(-.15,-.17,e_));
+      // Farther round stands a barred window, small and dim.
+      float b_=a_-1.25*sign(doorWay.x*look_.z+.01),pane_=smoothstep(.15,.13,abs(b_))*smoothstep(.10,.12,e_)*smoothstep(.40,.38,e_)*(.35+.65*smoothstep(.08,.2,abs(fract(b_*14.)-.5)));
+      glint_=doorGlow*(open_*day_+.30*pane_)*(fresnel_/.026);
+     }
     }
     #endif
     clearcoatSpecularIndirect*=1.6/(1.+9.*dot(clearcoatSpecularIndirect,vec3(.3,.6,.1)))*(.20+.80*lidShade)*mix(1.,.30+.6*comb,lash)*(.55+.45*smoothstep(-13.,4.,dot(q,eyeUp)));clearcoatSpecularDirect*=.45+.55*lidShade;
     // Whatever is opposite, a flat angle must not lay a grey veil over the eye.
     {float skim_=1.-saturate(dot(normal,normalize(vViewPosition)));clearcoatSpecularIndirect*=1.-.62*smoothstep(.25,.85,skim_);}
     #if defined(USE_ENVMAP)||NUM_HEMI_LIGHTS>0
-    clearcoatSpecularIndirect+=tear*irradiance*vec3(.036,.038,.042);
+    clearcoatSpecularIndirect+=tear*irradiance*vec3(.036,.038,.042)*(1.+2.*room);
     #endif
+    clearcoatSpecularIndirect+=room*(.60*min(glint_,vec3(1.6))*(.12+.88*lidShade)*mix(1.,.35+.5*comb,lash)+.030*tear*doorGlow);
     clearcoatSpecularDirect+=tear*reflectedLight.directDiffuse/max(diffuseColor.rgb,vec3(.004))*.05;
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-7'
+ m.customProgramCacheKey=()=>'horse-eye-8'
  return m
 }
 // Where the edge of the upper lid runs, in millimetres from the middle of the globe:
@@ -156,7 +184,7 @@ function lashes(fit:Eye,side:number){
 }
 const moved=V()
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze){
- const fright={value:0},wide={value:.3},glass=wet(fright,wide),hair=single(0x3f322a),shape=globe(fit)
+ const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(0x3f322a),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
  const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
  return [-1,1].map(side=>{
@@ -179,7 +207,7 @@ export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaz
    return out.set(most.across*Math.tanh(1.15*Math.atan2(at.x,z)),most.up*Math.tanh(1.1*Math.atan2(at.y,z))+up)
   }
   ball.onBeforeRender=(_r,scene,camera)=>{
-   wide.value=opened(scene);if(!gaze?.on)return
+   wide.value=opened(scene);doorOf(scene,camera,ball,door);if(!gaze?.on)return
    inverse.copy(ball.parent!.matrixWorld).invert();seek(gaze.was,camera,before);seek(gaze.now,camera,turned).lerp(before,1-gaze.gone)
    q.setFromEuler(e.set(-turned.y,turned.x,0));ball.quaternion.copy(rest).multiply(q);ball.updateMatrix();ball.matrixWorld.multiplyMatrices(ball.parent!.matrixWorld,ball.matrix)
   }

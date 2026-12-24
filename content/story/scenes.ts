@@ -16,7 +16,7 @@ import {question,suits,toFinish} from './ground'
 
 export const scenes:Scene[]=[
  // --- Hanneke -------------------------------------------------------------------
- {id:'dream',who:'hanneke',where:['morning'],often:'once',weight:100,
+ {id:'dream',who:'hanneke',where:['morning','arrive'],often:'once',weight:100,
   // After the first rounds and not before them: first you ride, then somebody asks
   // what for. Whoever has ridden for weeks without an answer isn't asked any more.
   find:(m,o)=>m.dream||!rounds(m).length||rounds(m).length>12?undefined:{facts:all(m,'trade').slice(0,1),h:first(m,o)},

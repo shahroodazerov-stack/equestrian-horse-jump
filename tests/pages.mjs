@@ -33,12 +33,14 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  return p
 }
 // W makes him walk on, and into the canter he goes from both legs, for as long as somebody
-// rides him there.
+// rides him there. A lesson lasts longer: there they go on by the clock of the ride.
 async function canter(p){
  await p.keyboard.press('KeyW')
  await p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{code:'Space',key:' ',bubbles:true})),pace=()=>Number(document.querySelector('#hud')?.dataset.pace)
   const legs=setInterval(()=>{if(!(pace()<5.5))return clearInterval(legs);key('keydown');setTimeout(()=>key('keyup'),160)},480)})
 }
+const legs=p=>p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{code:'Space',key:' ',bubbles:true}));let on=false
+ const go=()=>{if(!document.querySelector('#hud'))return on&&key('keyup');const now=performance.now()%540<170;if(now!==on)key((on=now)?'keydown':'keyup');requestAnimationFrame(go)};go()})
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
 // the test hangs up the lines that come later.
@@ -116,7 +118,7 @@ async function sound(p,name){
  })
  assert.deepEqual(bad,[],name)
 }
-async function reach(p,name){
+async function reach(p,name,again=2){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
  await p.evaluate(()=>document.activeElement?.blur())
@@ -148,6 +150,12 @@ async function reach(p,name){
   }
  }
  const missed=await p.evaluate(seen=>[...document.querySelectorAll('#ui [data-n]')].filter(e=>!e.dataset.n.startsWith('new')&&!seen.includes(e.dataset.n)).map(e=>e.textContent.trim().slice(0,24)||e.outerHTML.slice(0,60)),[...seen])
+ // A page may go on by itself while it is walked, as when the probe has found the foal: some of what
+ // was counted is gone then, and what stands there now is walked from the start.
+ if(missed.length&&again&&await p.evaluate(all=>document.querySelectorAll('#ui [data-n]:not([data-n^=new])').length<all,all)){
+  await p.evaluate(()=>document.querySelectorAll('#ui [data-n]').forEach(e=>delete e.dataset.n))
+  return reach(p,name,again-1)
+ }
  assert.deepEqual(missed,[],name+': out of reach of the arrows')
 }
 // Pages and the way to each from the main menu.
@@ -224,8 +232,8 @@ try{
   await p.keyboard.press('KeyE')
   assert.match(await p.locator('.tab.active').innerText(),/Graphics/i)
   await p.locator('[data-step=quality]').focus()
-  await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/)
-  assert.match(await p.locator('#about').innerText(),/Preset/)
+  await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/i)
+  assert.match(await p.locator('#about').innerText(),/Preset/i)
   await p.keyboard.press('ArrowDown');assert.equal(await at(p),'render')
   await p.keyboard.press('ArrowLeft');assert.notEqual(await p.locator('[data-pref=render]').inputValue(),'1')
   await act(p,'reset');assert.equal(await p.locator('[data-pref=render]').inputValue(),'1')
@@ -275,14 +283,16 @@ try{
   await p.keyboard.press('Enter');assert.match(await at(p),/^week-kind/,'Enter goes to what the day can be');await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter');assert.equal(await at(p),'week-day2','and a choice leads back to the day')
   const chosen=await day(2);await p.keyboard.press('Escape');await act(p,'yard-week');assert.equal(await day(2),chosen,'What was written still stands there')
   await act(p,'week-groom');assert.equal(await day(2),before[0],'The groom writes his own week again')
+  // Pressing goes on through the weeks he would write, and up leads back to the day.
+  await p.keyboard.press('Enter');assert.notEqual(await sunday(),before[1],'The next of his weeks');await act(p,'week-undo');await p.keyboard.press('ArrowUp')
   // The same with a controller.
-  await tap(p,15);assert.equal(await at(p),'week-day3','A pad goes through the days');await tap(p,13);assert.equal(await at(p),'week-day3');assert.notEqual(await day(3),'Field','and through what they can be')
+  await tap(p,15);assert.equal(await at(p),'week-day3','A pad goes through the days');await tap(p,13);assert.equal(await at(p),'week-day3');assert.notEqual((await day(3)).toLowerCase(),'field','and through what they can be')
   await p.evaluate(()=>{pad.connected=false})
   await act(p,'week-turn');assert.equal(await at(p),'week-turn');await p.keyboard.press('Escape');assert.equal(await p.locator('.week .chart').count(),1,'Back from the back of the sheet is its front')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // The first night: one press gives the name, and then the light is out.
   await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
-  await p.locator('#foalname').focus();await p.keyboard.press('Enter');assert.match(await p.locator('.night .lines').innerText(),new RegExp('^'+name),'Enter in the field is enough')
+  await p.locator('#foalname').focus();await p.keyboard.press('Enter');await p.waitForSelector('#foalname',{state:'detached'});assert.match(await p.locator('.night header').textContent(),new RegExp('^'+name),'Enter in the field is enough')
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
   await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
@@ -316,11 +326,10 @@ try{
   assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
-  // In the first lesson every push of the stick is one gait: walk, trot, canter.
-  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0});await p.waitForTimeout(200)}
+  // A push of the stick makes the horse walk on, and X, both legs once a stride, does the rest.
+  await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0})
+  await p.evaluate(()=>{window.named=new Set();const look=()=>{const on=performance.now()%540<170;for(const k of document.querySelectorAll('#note kbd,#cue kbd'))window.named.add(k.textContent);pad.buttons[2]={pressed:on,value:+on};if(document.querySelector('#hud'))requestAnimationFrame(look)};look()})
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
-  // X at the moment the mark shows, at every fence of the lesson. The trainer names it.
-  await p.evaluate(()=>{window.named=new Set();const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');for(const k of document.querySelectorAll('#note kbd,#cue kbd'))window.named.add(k.textContent);pad.buttons[2]={pressed:on,value:+on};requestAnimationFrame(look)};look()})
   // The lesson lasts a minute. The clock may run faster from here.
   await p.evaluate(()=>{window.warp=4})
   await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^Clear$/i)
@@ -344,7 +353,7 @@ try{
   await p.keyboard.press('Enter');await told('Walk on','The first press takes the reins')
   await p.keyboard.press('Enter');assert.ok(await p.locator('#hud').count(),'A second Enter leaves the lesson')
   await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
-  assert.ok(await p.locator('#first').isVisible());assert.ok(await p.locator('#goal').isVisible())
+  assert.ok(await p.locator('#first').isVisible());await p.locator('#goal').waitFor({state:'visible',timeout:5000}) // with the next picture
   await p.keyboard.press('4');await p.waitForSelector('.home');assert.equal(await at(p),'lesson')
   await p.evaluate(()=>localStorage.getItem('last-stride-first')).then(v=>assert.equal(v,'1'))
   await p.reload();await p.waitForSelector('.home')
@@ -354,18 +363,19 @@ try{
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){
-  // The eight lessons on the marks alone. Steering is left to the horse, so
-  // this checks the timing the marks teach. The hands never hold anything, so
-  // some lessons go back a few seconds and then let the horse do it.
+  // The first lesson on his own legs, in a beat that is only roughly the horse's. The
+  // other seven with all the help there is: the hands never hold anything.
   const p=await open()
-  await p.evaluate(()=>window.ride())
   await act(p,'lesson')
   for(let n=0;n<8;n++){
+   if(n===1){
+    await p.evaluate(()=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');delete c.aids;localStorage.setItem('athens-04',JSON.stringify({...c,help:0}))})
+    await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>window.ride());await act(p,'lesson')
+   }
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
    if(await p.locator('#card').count())assert.match(await p.locator('#card').textContent(),new RegExp('Lesson '+(n+1)))
-   // In the first one a press is a gait, and the horse keeps to the track.
-   for(let k=0;k<(n?1:3);k++)await p.keyboard.press('KeyW')
-   if(n)await p.keyboard.press('KeyL')
+   await p.keyboard.press('KeyW')
+   if(!n)await legs(p)
    // It comes with the next picture, and a busy machine takes its time for one.
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
    await p.evaluate(()=>{window.warp=5})

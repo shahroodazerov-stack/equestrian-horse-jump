@@ -5,6 +5,7 @@ import {places,showOf} from '../../content/season-plan'
 import {warmLeg as felt} from './care'
 import {finds} from './evening'
 import {signsOf} from './health'
+import {rounds} from '../career/memory'
 import {moment,type Life,type Moment} from './life'
 import type {Rec,State,Visit} from '../career'
 
@@ -37,6 +38,17 @@ const read=(r:Rec):Rosette=>{const p=places[r.p];return {at:moment(r.s,r.w),plac
 export const honoured=(r:Pick<Rec,'n'|'of'|'e'|'k'>)=>r.n>=1&&(r.n===1||r.n<r.of)&&(r.n<=3||r.e>0&&r.n<=12&&r.k!=='nations')
 // The last six of this horse, the newest first. What was won on one weekend
 // hangs with the best place on top.
+// All of a career, of all horses, the first at the beginning. Within one weekend
+// the best place comes last, because it hangs on top at the box. `ridden` is what
+// stands on the list of results: the faults of the rounds and the time of the last.
+export type Kept=Rosette&{horse:string,kind:Rec['k'],tall:number,faults:number[],time:number,season:number,week:number}
+export function collection(c:{state?:Pick<State,'log'|'memory'|'horses'>}|undefined):Kept[]{
+ const y=c?.state;if(!y)return []
+ return y.log.map((r,i)=>({r,i})).filter(q=>honoured(q.r)).sort((a,b)=>moment(a.r.s,a.r.w)-moment(b.r.s,b.r.w)||b.r.n-a.r.n||a.i-b.i).map(({r})=>{
+  const id=y.horses?.find(h=>h.name===r.o)?.id,rode=y.memory&&id!==undefined?rounds(y.memory,{h:id,from:moment(r.s,r.w),to:moment(r.s,r.w)}).filter(f=>f.cls===r.k&&f.tall===r.h).sort((a,b)=>a.stage-b.stage):[]
+  return {...read(r),horse:r.o,kind:r.k,tall:r.h,season:r.s,week:r.w,faults:rode.length>1&&r.j?[rode[0].faults,rode[rode.length-1].faults]:[r.f],time:r.t}
+ })
+}
 export function rosettesOf(c:{state?:Pick<State,'log'>}|undefined,horse:{name:string}):Rosette[]{
  const all=(c?.state?.log??[]).filter(r=>r.o===horse.name&&honoured(r)).map(read)
  return all.map((r,i)=>({r,i})).sort((a,b)=>b.r.at-a.r.at||a.r.place-b.r.place||b.i-a.i).slice(0,most).map(q=>q.r)

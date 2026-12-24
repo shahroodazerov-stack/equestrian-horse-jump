@@ -1,0 +1,45 @@
+// Who stands where at the gate. Two people in the same spot at every show of the year
+// are furniture, so there are five ways to stand, chosen by the arena from a fixed
+// table in which two shows that follow each other never match. All of them keep off
+// the way of the horse: 2.3 m to either side of the middle of the lane, more in front of it.
+import type {Course} from '../../content/courses'
+import {entryOf} from '../arena/entry'
+import {feels,isStar,type Star} from './cast'
+
+type Disc={x:number,z:number,r:number}
+// `x` from the middle of the lane, below 0 on the left of whoever rides in; `z` out of
+// the ring from its end at 60; `yaw` from the look into the ring, towards its middle above 0.
+export type Stand={job:'groom'|'vet'|Star,x:number,z:number,yaw:number,has?:'case'|'cooler'|'talk'}
+export const ways:readonly (readonly Stand[])[]=[
+ // The groom holds the gate, the vet waits behind the rail.
+ [{job:'groom',x:-2.30,z:1.25,yaw:.12},{job:'vet',x:-3.55,z:4.4,yaw:.30},{job:'tomek',x:3.45,z:.62,yaw:.10},{job:'hanneke',x:4.35,z:.70,yaw:.24}],
+ // The vet has sat down on her case. It is a long day.
+ [{job:'vet',x:-3.50,z:2.1,yaw:.52,has:'case'},{job:'tomek',x:-3.45,z:.62,yaw:.22},{job:'hanneke',x:3.60,z:.66,yaw:.14},{job:'groom',x:2.36,z:6.2,yaw:.20}],
+ // One groom with a cooler ready, nobody else.
+ [{job:'groom',x:2.32,z:1.6,yaw:.16,has:'cooler'},{job:'tomek',x:-3.40,z:.62,yaw:.26},{job:'hanneke',x:-4.30,z:.74,yaw:.12}],
+ // The two of them talk, a few metres back.
+ [{job:'groom',x:-2.36,z:6.7,yaw:1.65,has:'talk'},{job:'vet',x:-2.50,z:7.75,yaw:.62,has:'talk'},{job:'tomek',x:-3.42,z:.62,yaw:.16},{job:'hanneke',x:3.50,z:.68,yaw:.10}],
+ // Hanneke by herself, Tomek across from her, and the vet far down the lane.
+ [{job:'hanneke',x:-3.70,z:.66,yaw:.18},{job:'tomek',x:3.40,z:.62,yaw:.14},{job:'vet',x:2.42,z:5.3,yaw:.24}]
+]
+// By number of the stop.
+export const wayOf='30341412414141201032320242302410'
+// Where something of the arena or one of its people stands in that place already: how far
+// from the middle of the lane and from the end of the ring they stand there. Measured
+// against the scenes at the gates, which tests/people/cast-gate.test.ts does again.
+const aside:Record<number,Partial<Record<Star,[number,number]>>>={
+ 1:{hanneke:[-4.35,0.62]},2:{hanneke:[3.35,1.47]},4:{tomek:[-3.5,0.62]},5:{tomek:[4.7,0.62]},6:{hanneke:[3.6,1.57]},7:{tomek:[-3.4,0.67]},
+ 8:{tomek:[5.15,0.62]},10:{tomek:[4.45,0.62]},11:{tomek:[-3.5,0.62]},12:{tomek:[-4.6,0.62]},14:{tomek:[-3.45,0.62]},
+ 15:{tomek:[4.3,0.62],hanneke:[5.25,0.62]},16:{hanneke:[3.45,0.62]},17:{tomek:[-3.45,0.62],hanneke:[4.35,1.07]},18:{hanneke:[4.25,0.62]},
+ 22:{hanneke:[-4.35,0.62]},24:{tomek:[-4.6,0.62]},26:{hanneke:[3.4,0.62]},27:{tomek:[3.5,0.62]},29:{tomek:[-4.6,0.62]},30:{hanneke:[3.4,1.32]},
+ 31:{hanneke:[4.35,1.07]}
+}
+export function atGate(c:Course,things:readonly Disc[]=[]){
+ const site=c.circuit?.site??0,gate=entryOf(c),way=ways[+wayOf[site]],free=(x:number,z:number,r:number)=>!things.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r)
+ return way.filter(p=>p.job==='groom'||p.job==='vet'||feels(p.job)).map(p=>{
+  const middle=gate>0?-1:1,own=isStar(p.job)?aside[site]?.[p.job]:undefined,x=own?.[0]??p.x
+  // Whatever lies about today: then on the other side.
+  const side=free(gate+x,60+p.z,.34)?1:-1
+  return {...p,x:gate+side*x,z:60+(own?.[1]??p.z),yaw:Math.PI-p.yaw*(p.has==='talk'?side:middle)}
+ })
+}

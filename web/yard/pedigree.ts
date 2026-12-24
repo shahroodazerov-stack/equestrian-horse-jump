@@ -105,8 +105,8 @@ export function costOf(f:number):Cost{
 const warnings:readonly (readonly [number,string])[]=[
  [.0312,tr`Not closely related.`],
  [freeOf,tr`Distantly related.`],
- [.1,tr`Related. Foals with less stamina.`],
- [.1875,tr`Closely related. Weaker foals, fewer pregnancies.`],
+ [.1,tr`Related, foals with less stamina.`],
+ [.1875,tr`Closely related, weaker foals and fewer pregnancies.`],
  [9,tr`Too closely related. Weak, small foals, few pregnancies.`]
 ]
 // The horses that stand on both sides, nearest first, with their generations

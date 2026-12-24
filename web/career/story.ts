@@ -32,7 +32,8 @@ export type Moment={where:Where,at:number,day?:number,seed:number,horses:Stabled
  room?:number,cash?:number    // boxes that are free, money in the account
  side?:Side                   // the national team, at the show for which it was named
  heard?:readonly string[]     // what was said at the rail, so that nobody is introduced twice
- soon?:Coming[]}              // the shows you have planned, next one first
+ soon?:Coming[]               // the shows you have planned, next one first
+ about?:number}               // the Monday after a show: only what speaks of that show
 // The three who ride for your country with you, in the order in which they go.
 // `f` are the faults of each round that has been ridden and `out` whether it
 // ended early. `before` is how many of them go before you in this round.
@@ -74,6 +75,8 @@ export type Told={scene:string,who:Who,take:number,weight:number,found:Found,mom
 // A big day has an evening before it and a way home, and may be spoken about
 // from one to the other.
 const need=[0,48,66,66,66],apart=30,stale=9
+// What has to do with a show that ended yesterday. Everything else waits a week.
+const ofShow=['water','double','lastfence','card','monday','week','heard'],speaks=(id:string,f:Found,at:number)=>ofShow.includes(id)&&f.facts.some(q=>q.at>=at)
 const share=(m:Memory,o:Moment)=>home.includes(o.where)?o.where==='winter'?2:1:big(m,o)||o.where==='drive'&&rounds(m,{from:o.at,to:o.at}).some(r=>bigClass(m,r))?5:3
 export function candidates(m:Memory,o:Moment):Told[]{
  const spoken=all(m,'said'),now=spoken.filter(f=>f.at===o.at),near=spoken.filter(f=>f.at>o.at-4&&f.at<o.at)
@@ -91,6 +94,7 @@ export function candidates(m:Memory,o:Moment):Told[]{
   if(s.often==='season'&&s.weight<72&&spoken.some(f=>f.at>o.at-5)&&dice(o.seed,'out',s.id,seasonOf(o.at))()<.34)continue
   let found:Found|undefined;try{found=s.find(m,o)}catch{found=undefined}
   if(!found||s.often==='horse'&&before.some(f=>f.h===found!.h))continue
+  if(o.about!==undefined&&!speaks(s.id,found,o.about))continue
   const used=before.map(f=>f.take??0),order=dice(o.seed,'takes',s.id),list=textsOf('en')[s.id].map((_,i)=>({i,z:order()})).filter(q=>!found!.only||found!.only.includes(q.i))
   // The one that was heard least often, then the longest ago.
   list.sort((a,b)=>used.filter(k=>k===a.i).length-used.filter(k=>k===b.i).length||used.lastIndexOf(a.i)-used.lastIndexOf(b.i)||a.z-b.z)

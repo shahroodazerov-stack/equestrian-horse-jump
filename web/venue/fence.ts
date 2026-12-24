@@ -16,6 +16,8 @@ import {relief} from '../floodlights'
 import {pot} from '../flora'
 import {shimmer} from '../ford'
 import {groundLine} from '../ground-line'
+import {homeMaterial} from '../home'
+import {homeFence} from '../home/fences'
 import {huntGate} from '../hunt-gate'
 import {fall,polePose,water} from '../impacts'
 import {lagoon} from '../island'
@@ -46,7 +48,10 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  // Every pole lies in its cups by itself. `order` is that of the physics: from the top
  // down, first the front plane and then the back one.
  const order:{rail:T.Group,j:number,b:number,level:number}[]=[]
- for(let side of [-1,1]){
+ // At home the fences are older, and nobody hangs flags and numbers on them.
+ const home=c.home&&k!==2?homeFence(local,c,g,i,low,homeMaterial(low),enamel??railFinish(0)):undefined
+ if(home){parts.push(...home.parts);order.push(...home.order)}
+ else for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
@@ -119,7 +124,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    }
   }
  }
- if(k===1){
+ if(k===1&&!home){
   if(design==='aqueduct'){
    // Offset the imitation stonework towards the takeoff side. The
    // coping must slip off the cups and fall behind the entire panel.

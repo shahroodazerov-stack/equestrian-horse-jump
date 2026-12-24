@@ -1,207 +1,50 @@
-/* The week of a horse, as the plan on the wall of a yard: the line over seven
-   days, below it the days, on the right what it comes to. */
-.week .pin{display:none}
-.week.cover{container:week/size;display:grid;place-items:center;background:var(--page)}
-.week .sheet{width:100%;height:100%;padding:4vh var(--edge) 2.4vh;gap:.7rem}
-.week .sheet:before{content:none}
-.week p{color:var(--white);line-height:1.4}
-.week header{display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem 1.4rem;padding:0}
-.week header>div:not(.tabs){flex:1 1 20rem;min-width:0}
-.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem;margin:0}
-.week .likeness img{display:block;width:100%;height:auto}
-.week h2{font-size:2.15rem}
-.week .today{margin-top:.2rem;max-width:none;color:var(--soft);font-size:1.06rem}
-.week .tabs{margin:0;flex-wrap:nowrap;font-size:1rem}
-.week .tab{position:relative;white-space:nowrap}
-.week .sheet>.body{flex:1;min-height:0;margin:0;padding:0;overflow:visible;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 20.5rem;gap:.7rem 1.9rem;border-top:1px solid var(--white)}
-.week .plot{grid-area:1/1;display:flex;flex-direction:column;min-height:0;min-width:0}
-.week .end{grid-area:1/2/3/3;display:flex;flex-direction:column;gap:.7rem;min-height:0;padding:.75rem 0 0 1.6rem;border-left:1px solid var(--line)}
-/* Ink over seven days. */
-.week .chart{flex:1 1 9rem;min-height:7.5rem;overflow:hidden}
-.week .chart svg{display:block}
-.week .chart path{fill:none}
-.week .chart .look{fill:var(--white);fill-opacity:.07}
-.week .chart .zone{fill:var(--page);fill-opacity:.62}
-.week .chart .rules{stroke:var(--white);stroke-opacity:.14}
-.week .chart .right{stroke:var(--white);stroke-opacity:.5;stroke-dasharray:1 5;stroke-linecap:round;stroke-width:1.6}
-.week .chart .hatch{stroke:var(--soft);stroke-opacity:.42;stroke-width:1}
-.week .chart .pencil{fill:var(--soft);fill-opacity:.85}
-.week .chart .ink{fill:var(--white)}
-.week .chart .was{stroke:var(--white);stroke-opacity:.42;stroke-width:1.3;stroke-dasharray:7 5}
-.week .chart .patch{fill:var(--page)}
-.week .chart text{paint-order:stroke;stroke:var(--page);stroke-width:.24rem;stroke-linejoin:round;fill:var(--white);font-size:.95rem;font-weight:700;font-stretch:82%}
-.week .chart .big{font-size:.86rem;font-weight:680;font-variant-numeric:lining-nums tabular-nums}
-.week .chart .soft{fill:var(--soft);font-weight:450;font-size:.86rem}
-.week .chart .lead{fill:var(--white);stroke-width:.34rem}
-.week .trying .chart .ink{fill-opacity:.62}
-/* Opened, the line is drawn as somebody would draw it, from today to Sunday. */
-.week .drawing{animation:drawn .75s .12s cubic-bezier(.4,.1,.5,1) both}
-@keyframes drawn{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -1% -10% 0)}}
-/* The days hang under the line, each with its picture. */
-.week .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-block:1px solid var(--white)}
-.week .day{position:relative;display:flex;flex-direction:column;align-items:center;min-height:9.1rem;padding:.4rem .3rem .45rem;text-align:center;line-height:1.22;color:var(--white);border-left:1px solid var(--line)}
-.week .day:first-child{border-left-color:#0000}
-.week .day b{font-weight:480;color:var(--soft);font-size:.93rem}
-.week .day strong{display:block;font-size:1.02rem;font-weight:700;font-stretch:82%;line-height:1.15;min-height:2.3em;margin-bottom:.2rem;display:grid;align-content:center}
-.week .day small{font-size:.86rem}
-.week .day .gain{color:var(--white)}
-.week .day s{font-weight:450;font-size:.86em;opacity:.62}
-.week .day.looked:not(.here){background:var(--tint)}
-.week .day.other:not(.here) :is(strong,.pic){opacity:.6}
-.week .day.here :is(b,small,.gain){color:var(--mark2)}
-/* Whoever comes with keys or a pad sees that the day itself can be turned. */
-.week .byhand .day.here:before{content:'';position:absolute;z-index:2;left:50%;width:.95rem;margin-left:-.475rem;inset-block:-.8rem;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath fill='%232a211a' d='M8 0l8 9H0z'/%3E%3C/svg%3E") 50% 0/100% auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath fill='%232a211a' d='M8 9L0 0h16z'/%3E%3C/svg%3E") 50% 100%/100% auto no-repeat}
-.week .day:disabled{cursor:default;opacity:1}
-.week .short{display:none}
-.week .pic{width:3.5rem;height:2.625rem;margin:.2rem 0 .15rem;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
-/* What a day can be. */
-.week .about{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.05rem 1rem;align-items:baseline;padding:.6rem .4rem .3rem}
-.week .about h3{font-size:1.2rem;font-weight:600;white-space:nowrap}
-.week .about p{max-width:none}
-.week .does{color:var(--soft);font-size:.95rem}
-.week .about .does{grid-column:1/3;min-height:1.4em}
-.week .sunday .means{margin-top:.4rem;font-weight:560}
-.week .does span{margin-right:.9rem;white-space:nowrap}
-.week .does b{font-weight:640;color:var(--white)}
-.week .kinds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
-.week .kinds button{position:relative;display:flex;flex-direction:column;align-items:center;padding:.3rem .15rem .35rem;text-align:center;font-size:.85rem;line-height:1.14;min-height:4.9rem}
-.week .kinds .pic{width:2.35rem;height:1.76rem;margin:.05rem 0 .2rem;stroke-width:2.1}
-.week .kinds [aria-pressed=true]:not(.here){background:var(--tint)}
-.week .kinds [aria-pressed=true] span{font-weight:640;text-decoration:none}
-.week .kinds .here{text-decoration:none}
-/* Where it leads: the end of the line, in words. */
-.week .end h3{font-size:1.2rem;font-weight:600}
-.week .score{display:flex;align-items:baseline;gap:.7rem;min-height:3.1rem}
-.week .score strong{font-size:2.9rem;font-weight:800;font-stretch:78%;line-height:1;color:var(--white);font-variant-numeric:lining-nums}
-.week .score span{color:var(--white);font-weight:560}
-.week blockquote{margin:.15rem 0 0;font-size:1.1rem;font-weight:500;line-height:1.38}
-.week .why{margin:.35rem 0 0;padding:0;list-style:none;color:var(--soft);line-height:1.38}
-.week .sunday dl{display:flex;gap:1.35rem;margin:.55rem 0 .5rem;padding:.4rem 0;border-block:1px solid var(--line)}
-.week dt{color:var(--soft);font-size:.9rem}
-.week dd{margin:0;font-weight:620;font-size:1.12rem}
-.week dd small{font-weight:480}
-.week .groom{font-size:.98rem}
-.week .trainer{margin-top:auto}
-.week .trainer h4{font-weight:560;font-size:.95rem;color:var(--soft);margin-bottom:.15rem}
-.week .trainer .nod{color:var(--white);font-size:1.04rem;font-weight:500;line-height:1.38;margin-bottom:.3rem}
-body.hc .week .trainer .nod{color:#000}
-.week .trainer button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:calc(100% + .7rem);margin:0 0 0 -.7rem;padding:.32rem .55rem .4rem .7rem;border-top:1px solid var(--line);line-height:1.2}
-.week .trainer button.here{border-color:#0000}
-.week .trainer b{font-size:1.06rem;font-weight:700;font-stretch:82%;line-height:1.2}
-.week .trainer small{grid-column:1}
-.week .trainer em{grid-area:1/2/3/3;font-size:1.35rem;font-weight:700;font-stretch:82%;font-variant-numeric:lining-nums}
-.week .trainer [aria-pressed=true]:not(.here){background:var(--tint)}
-/* When there is much to say the reasons make way. */
-.week .tight .why{display:none}
-/* The question of the groom, on a slip of its own. While it hangs there it is
-   what matters, and the numbers make way. */
-.week .asked .sunday :is(dl,.groom,.does){display:none}
-.week .slip{position:relative;margin:auto 0 .2rem;padding:.8rem 0 .4rem;border-top:.14rem solid var(--white)}
-.week .slip p{font-size:1.08rem;font-weight:500;line-height:1.38;margin-bottom:.45rem}
-.week .slip button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.8rem;width:100%;padding:.42rem .6rem .5rem;border-top:1px solid var(--line);line-height:1.28}
-.week .slip em{font-weight:640}
-.week .news{grid-area:2/1;margin:0;padding:.45rem .4rem 0;list-style:none;border-top:1px solid var(--line);line-height:1.42;min-height:2.2rem;max-height:5rem;overflow:hidden}
-.week .news li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.week .bar{min-height:2.4rem}
-.week .bar .actions{margin-left:-.4rem;display:flex}
-.week .bar .link{padding:.35rem .8rem}
-.week .crumb{color:var(--soft)}
-/* The back. */
-.week .turned .days{border-top:0}
-.week .turned .day{min-height:8rem}
-.week .turned .plot>p{padding:.55rem .4rem 0;font-size:1.04rem}
-.week .grew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.6rem;padding:1.1rem .4rem 0}
-.week .turned h3{font-size:1.2rem;font-weight:600}
-.week .grew h3{grid-column:1/3}
-.week .grew dl{margin:.4rem 0 0}
-.week .grew dl div{display:grid;grid-template-columns:minmax(0,1fr) 3rem 4rem;align-items:baseline;padding:.24rem 0;border-bottom:1px solid var(--line)}
-.week .grew dt{color:var(--white);font-size:1rem}
-.week .grew dd{text-align:right}
-.week .grew dd:last-child{font-weight:480;font-size:1rem}
-.week .grew .up{font-weight:660}
-.week .grew .down{color:var(--red)}
-.week .yardnews{padding:1.2rem .4rem 0}
-.week .yardnews p{margin-top:.3rem;max-width:none}
-.week .diary{gap:.5rem;overflow:hidden}
-.week .diary p{max-width:none;padding-bottom:.5rem;border-bottom:1px solid var(--line);line-height:1.36}
-body.hc #ui .week .sheet{background:#fff!important;}
-body.hc .week.cover{background:#000}
-body.hc .week .slip{background:#fff;outline:2px solid #000}
-body.hc .week .chart :is(.ink,.pencil){fill:#000}
-body.hc .week .chart .zone{fill:none}
-body.hc .week .chart text{fill:#000;stroke:#fff}
-body.hc .week .chart .patch{fill:#fff}
-body.hc .week .score strong{color:#000}
-/* A phone on its side, or large letters: less of everything, and what is left
-   scrolls in one piece. */
-@container week (max-height:42rem) and (min-aspect-ratio:11/10){
-.week .sheet{width:100%;height:100%;padding:4vh var(--edge) 2.4vh;gap:.7rem}
- .week header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 1rem}
- .week .tab{padding-block:.35rem}
- .week header>div:not(.tabs){display:contents}
-.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem;margin:0}
- .week h2{font-size:1.45rem}
- .week .today{font-size:.93rem;margin:0;grid-area:2/1/3/3}
- .week .tabs{font-size:.9rem;grid-area:1/2}
-.week .slip{position:relative;margin:auto 0 .2rem;padding:.8rem 0 .4rem;border-top:.14rem solid var(--white)}
- .week .slip p{font-size:.98rem;margin-bottom:.2rem}
- .week .slip button{padding:.28rem .5rem .34rem}
-  .week .sheet>.body{grid-template:max-content 1fr/minmax(0,1fr) 16.5rem;align-content:start;gap:.4rem 1rem;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
- .week .chart{flex:none;height:6.7rem;min-height:0}
- .week .day{min-height:5rem;padding:.1rem .1rem .15rem}
- .week .day b{font-size:.86rem;line-height:1.1}
- .week .day strong{font-size:.8rem;min-height:2.3em;margin:0}
- .week .day small{display:none}
- .week .day .pic{width:2.2rem;height:1.65rem;margin:.1rem 0 0}
- .week .kinds button{font-size:.76rem;min-height:3.9rem;padding:.15rem .1rem}
- .week .kinds .pic{width:1.9rem;height:1.42rem;margin:0 0 .1rem}
- .week .about{padding:.25rem .2rem 0}
- .week .about h3{font-size:1.02rem}
- .week .about .does{grid-column:2;font-size:.86rem;min-height:0}
- .week .about p:not(.does){display:none}
- .week .end{padding:.4rem 0 0 1rem;grid-area:1/2/3/3}
- .week .score strong{font-size:2.2rem}
- .week blockquote{font-size:1.02rem}
- .week .plot{min-height:auto}
- .week .score{min-height:2.4rem}
- .week .news li{white-space:normal}
- .week .news{max-height:none}
- .week .bar{min-height:2rem}
+/* The week: the horse behind it, one number at the top right, and the seven days
+   along the lower edge with the line over them. The shade under the days is the
+   one of the stage, drawn up twice as high. */
+.week.week:before{transform:scaleY(2.1);transform-origin:50% 100%}
+.week header .names{margin:.5rem 0 0 -.7rem}
+.week .floor{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem;pointer-events:auto}
+.week .chart{height:min(8.4rem,17vh);overflow:visible}
+.week .chart svg{display:block;overflow:visible}
+.week .chart path{fill:none;stroke:var(--white);stroke-width:.19rem;stroke-linejoin:round}
+.week .chart .was{stroke-width:.1rem;stroke-opacity:.5}
+.week .chart circle{fill:var(--white)}
+/* The days. What is done stands in wide capitals, the day small above it. */
+.week .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.week .bar .weekday{position:relative;display:grid;grid-template-rows:auto 2.1em auto;justify-items:center;align-content:start;gap:.2rem;min-height:5.4rem;padding:.55rem calc(.3rem + var(--redge)) .4rem .3rem;font-size:1.06rem;text-align:center;white-space:normal}
+.week .weekday b{font-size:.86rem;font-weight:640;color:var(--soft)}
+.week .weekday strong{display:grid;align-content:center;font-size:1em;font-weight:760;line-height:1.05;hyphens:manual}
+.week .weekday small{font-size:.94rem;font-weight:700;font-stretch:80%;line-height:1;min-height:1em;color:var(--red)}
+.week .weekday.looked:not(.here):before{content:'';position:absolute;inset:auto 14% 1.35rem;height:.14rem;background:currentColor}
+.week .weekday.other strong{opacity:.62}
+.week .weekday:disabled{cursor:default;opacity:1}
+.week.turned .weekday{min-height:4.2rem}
+.week footer{min-height:3rem}
+.week .floor footer .actions{margin-left:-.6rem;flex-wrap:wrap;gap:0}
+.week .floor footer .secondary{position:relative;font-size:1.06rem;min-height:2.4rem;padding-inline:.6rem calc(.6rem + var(--redge))}
+.week .floor.picking footer .secondary{font-size:.86rem}
+.week footer [aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto calc(.6rem + var(--redge)) .3rem .6rem;height:.14rem;background:currentColor}
+.week footer em{font-style:normal;font-stretch:80%}
+/* The week that was: what changed, the most first. */
+.week .grew{width:min(20rem,60vw);margin:0 0 1.4rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.5}
+.week .grew div{display:grid;grid-template-columns:minmax(0,1fr) 3rem 4rem}
+.week .grew dd{margin:0;text-align:right;font-weight:720}
+.week .grew .down{color:var(--soft)}
+.week.turned{--flap:18rem}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .week.week:before{transform:translateY(22vh)}
+ .week .chart{height:9vh}
+ .week .days{grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem 0}
+ .week .bar .weekday{min-height:0;grid-template-rows:auto 3.2em auto;gap:.1rem;font-size:.84rem}
+ .week .floor footer{flex-wrap:nowrap;align-items:flex-end}
+ .week .floor footer .actions{flex:1 1 0;min-width:0}
+ .week .floor footer .secondary{white-space:normal;text-align:left;font-size:.92rem;min-height:2.2rem}
 }
-/* Upright: one below the other. */
-@media (max-aspect-ratio:11/10){
-.week .sheet{width:100%;height:100%;padding:4vh var(--edge) 2.4vh;gap:.7rem}
- .week header{flex-wrap:wrap}
- .week header>div:not(.tabs){flex-basis:100%}
-.week .likeness{position:relative;flex:none;align-self:flex-start;width:6.2rem;margin:0}
- .week .likeness~div:not(.tabs){padding-right:6.6rem;min-height:4.4rem}
- .week header{gap:.2rem}
- .week h2{font-size:1.8rem}
- .week .tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}
- .week .sheet>.body{display:flex;flex-direction:column;gap:.6rem;overflow:auto;scrollbar-width:none}
- .week .sheet>.body>*{flex:none}
- .week .chart{flex:none;height:9.4rem}
- .week .day{min-height:0;padding:.3rem 0 .35rem}
- .week .day :is(strong,small){display:none}
- .week .turned .day{min-height:0}
- .week .turned .day strong{display:block;font-size:.72rem;min-height:0;hyphens:auto;overflow-wrap:anywhere}
- .week .short{display:inline}.week .long{display:none}
- .week .day .pic{width:2.7rem;height:2.02rem;margin:.15rem 0 0}
- .week .about{display:block;padding:.6rem .1rem .4rem}
- .week .about p{margin-top:.1rem}
- .week .kinds{grid-template-columns:repeat(5,minmax(0,1fr))}
- .week .kinds button{min-height:4.9rem}
- .week .end{display:contents}
-.week .slip{position:relative;margin:auto 0 .2rem;padding:.8rem 0 .4rem;border-top:.14rem solid var(--white)}
- .week .sunday{order:1;padding:.7rem .1rem 0;border-top:1px solid var(--white)}
- .week .trainer{order:2;margin:0}
- .week .news{order:3}
- .week .diary{display:grid;order:1;padding:.7rem .1rem 0;border:0}
- .week .grew{grid-template-columns:minmax(0,1fr);padding-inline:.1rem}
- .week .grew h3{grid-column:1}
- .week .news li{white-space:normal}
- .week .news{max-height:none}
- .week .bar{align-items:center}
- .week .bar .link{padding:.4rem .5rem}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .week .floor{gap:.2rem}
+ .week .chart{height:13vh}
+ .week .bar .weekday{min-height:3.9rem;font-size:.8rem;padding-block:.3rem .2rem}
+ .week footer{min-height:2.2rem}
+ .week .floor footer .secondary{font-size:.86rem;min-height:2.1rem}
+ .week .floor.picking footer .secondary{font-size:.76rem;padding-inline:.35rem calc(.35rem + var(--redge))}
 }
-@media (prefers-reduced-motion:reduce){.week .sheet.turned,.week .drawing{animation:none}}

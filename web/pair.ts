@@ -23,7 +23,7 @@ import {gazing} from './horse/gaze'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
-import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
+import {begun,falling,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
 import {pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
@@ -32,6 +32,7 @@ import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
 import {marksFor} from './horse/marks'
 import {careOf} from './horse/care'
+import {sweated} from './horse/sweat'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
@@ -47,6 +48,7 @@ import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
 import {groundAt,terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,mesh,group,material,clip,mix} from './mesh'
+import {conditionsOf,weather,weatherAt} from './light/conditions'
 const pi=Math.PI,{sin,cos}=Math
 const brass=material(0xe3b878,.25,.72)
 const sx=[-1,1]
@@ -147,7 +149,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  // The short hair was made from the skin as it is now.
  for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o.geometry,build_,true)}})
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
- const tail=plume(dock,low,mount,turnout,build_,care);ownTail(dock,marks,turnout.coat)
+ const tail=plume(dock,low,mount,turnout,build_,care,field&&breeze(field));ownTail(dock,marks,turnout.coat)
  const rear=[V(),V(),V(),V()]
  const neck_=besideNeck(horse.geometry)
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber',neck_)))
@@ -166,7 +168,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   way.follow?.(s,revision,clock)
   const t=clock,phase=s[7]*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
-  coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);gaze.see(s,t,way)
+  coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   const kind=field?.g[s[46]]?.k
   // In a fast combination the next launch can arrive before the
@@ -359,7 +361,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
   const shove=pushFor(revision,s[43],s[Dev.Push]),near=air||!field?undefined:approach(field,s)
   const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner):
-   approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(s[36],prepared),ease(clip(landing/.26))*begun(s,revision))
+   approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(s[36],prepared),ease(clip(landing/.26))*begun(s,revision)*(1-falling(s,revision,fresh)))
   // Who leaves the ground too early still has his neck down for the last stride.
   if(air&&revision>=22&&way.form.long){const had=approachShape(.95*way.form.long/Math.max(2.4,.58*speed),0),fades=1-ease(clip(fly*s[43]/.14));for(const k in form)form[k as keyof typeof form]+=fades*had[k as keyof typeof form]}
   // What he had begun for a fence that he then refuses lets go little by little.
@@ -396,7 +398,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   matrix.multiply(swing)
   // The legs stand outside of the weight in a turn: pace-change.ts.
   const {side:lean,down:lower}=legLean(speed,turn,incline,1-k)
-  matrix.elements[14]+=lean;matrix.elements[13]-=lower
+  matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
   const loosely=(1-k)*ease(clip((.80-s[11])/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing
@@ -582,20 +584,25 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway,touch)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81),stride)
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81),stride,turn)
   sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
  return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
 }
 function ease(x:number){return x*x*(3-2*x)}
+// The wind of this place at a moment of the ride, over the course, and a breath of its own when it is still.
+function breeze(c:Course){
+ const now=weather(),w=conditionsOf(c)
+ return (t:number)=>{weatherAt(w,t,now);const g=now.gust*.8;return [g*sin(now.heading+.25*sin(t*.7))+.30*sin(.41*t)+.22*sin(1.13*t+2),g*cos(now.heading+.25*sin(t*.7))+.30*sin(.33*t+1)+.20*sin(.97*t)] as const}
+}
 // How he carries his tail by habit, under what he feels.
 // In a turn it weighs a third more and hangs outwards by as much as he leans in, 19 degrees at a
 // tight one. A tail that is carried high all the same stood out sideways like a flag in the wind, with its
 // ends above the dock (99 degrees out, 23 now): there the weight takes it down, and the bend of the back does not throw it.
 function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number){
  const heavy=bend?ease(clip(Math.abs(pull)/.28)):0;if(!own&&!heavy)return mood
- return {swish:mood.swish+.55*heavy*bend,flag:(1-.75*heavy)*(own?Math.max(mood.flag,own*(1-mood.clamp)):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
+ return {swish:mood.swish,lay:.55*heavy*bend,flag:(1-.75*heavy)*(own?Math.max(mood.flag,own*(1-mood.clamp)):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
 }
 // The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
 function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){

@@ -10,7 +10,7 @@ export const luana:Texts={
   {lines:['{You} all. I’m Luana. The next one counts double.']}],
  score:[
   {lines:['{They} all. {Place} doesn’t count, there was something wrong with the timing.']},
-  {lines:['{They} all. {Place} was only a warm-up for me.']},
+  {lines:['{They} all, because {place} was only a warm-up for me.']},
   {lines:['I make it {they} all this year.']},
   {lines:['It’s {they} to {you} for me this year.']},
   {lines:['{They}–{you}. I’ve told my mother it’s {more}–{you}.']}],
@@ -25,7 +25,7 @@ export const luana:Texts={
    {say:'Take it.',reply:['I owe you one.']},
    {say:'Wait like everybody else.',reply:['Fine. I’ll remember that.']}]}],
  rein:[
-  {lines:['Have you got spare spurs? Mine are at home. You’ll get them back.'],answers:[
+  {lines:['My spurs are at home. Can I have your spare pair until Sunday?'],answers:[
    {say:'Take mine. (€140)',reply:['You’re the best, I’ll bring them back after the class.']},
    {say:'I need them.',reply:['Both pairs? Sure.']}]},
   {lines:['Can I borrow your spurs? The steward has just taken mine, they’re too long.'],answers:[

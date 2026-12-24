@@ -88,14 +88,28 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   const up=w*still*ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85))
   m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
  }
- // And from a halt into the walk he leans into it.
- if(goal>=1&&v<1.5&&gait<=1&&v>0){const off=w*bump(v,.5,.15,.8);m.neck-=.09*off;m.head+=.04*off;m.pitch-=.012*off}
+ // Half a ton does not begin to walk, it is pushed off. First he gathers himself: the croup goes down over
+ // a hind leg that bends, the neck comes up. Then he leans into it, the neck goes down and out and the
+ // weight falls forward over the first step, and the one hind leg opens behind him.
+ if(goal>=1&&v<1.5&&gait<=1){
+  const ready=w*(1-ramp(v,.08,.55))*(hold===undefined?0:smooth(since/.10)*(1-ramp(since,.45,.9))),off=v>0?w*bump(v,.42,.25,.85):0
+  m.neck+=.095*ready-.175*off;m.head+=-.07*ready+.08*off;m.tuck+=.150*ready-.045*off;m.sink+=.050*ready;m.pitch+=.020*ready-.034*off;m.chest+=.012*ready-.022*off
+  m.up-=.018*off;m.ears[0]+=.4*ready;m.ears[1]+=.4*ready;m.nostril+=.25*off;m.step+=.12*off
+ }
+ // Out of the walk into the trot he springs: one round moment behind, and the withers come up.
+ if(goal>=2&&gait>=1&&gait<3&&since<2.5&&v>1.5&&v<3.3){
+  const spring=w*ramp(v,1.6,2.15)*(1-ramp(v,2.35,3.2))*(1-ramp(since,1.7,2.4));m.neck+=.085*spring;m.head-=.04*spring;m.tuck+=.095*spring;m.sink+=.030*spring;m.pitch+=.024*spring;m.step+=.20*spring;m.flag+=.22*spring
+ }
  // Down again. held is nought once he goes the pace that is asked for.
  const above=v-own[goal]
  if(goal===0||above>.05){
   // He does not spring up again as the last hoof stops: he sits, and then he lets go.
   const held=w*asked*heldBack(v,goal),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
+  // A canter that has to stop at once: he sits down on it with both hocks under him and holds it with his back,
+  // and at the halt the neck, which had come up, goes on down past its place, and he blows.
+  const hard=goal===0?w*asked*smooth((v-1.6)/2.6):0,down=goal===0&&v<=.05?w*asked*bump(stood-.35,.45,.15,1.0):0
+  m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(stood-.55,.10,.10,.40)*(goal===0&&v<=.05?w*asked:0);m.fetlock=Math.max(m.fetlock,.8*hard)
   m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
  // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup

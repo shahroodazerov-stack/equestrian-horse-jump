@@ -8,7 +8,7 @@ import {trim} from '../../web/career/meet'
 import {stamp} from '../../web/rivals'
 import {play,type At} from '../../tools/career/play'
 
-const show=process.argv.includes('-v'),count={mondays:0,loud:0,said:0,wins:0,falls:0,philippa:0,other:0},told:string[]=[]
+const show=process.argv.includes('-v'),count={mondays:0,loud:0,said:0,wins:0,falls:0,philippa:0,other:0,home:0,beside:0},told:string[]=[]
 for(const [seed,level,hers] of [[3,'fair',false],[6,'strong',true],[8,'weak',false]] as const){
  let last=''
  play({seed,level,seasons:3,on:{...(hers?{theirs:()=>true}:{}),week(_,at:At){
@@ -22,7 +22,10 @@ for(const [seed,level,hers] of [[3,'fair',false],[6,'strong',true],[8,'weak',fal
   if(!t){ok.ok(!own.length||!(won||fell)||used>4||!hers&&![0,1,2].some(i=>!y.past!.line.riders.includes(m.ids[(['halvard','luana','valentin'] as const)[i]]!)),'A win or a fall is not passed over');return}
   count.said++;if(won||fell)count.loud++;if(won)count.wins++;if(fell)count.falls++;if(t.who==='philippa')count.philippa++;else count.other++
   ok.ok(!/[{}]|undefined|NaN|\bno faults/.test(t.text),t.text);ok.notEqual(t.text,last,'Never the same words twice running');last=t.text;told.push(`${c.season}/${y.week} ${t.who}: ${t.text}`)
-  if(t.who==='halvard'||t.who==='luana'||t.who==='valentin')ok.ok(!y.past!.line.riders.includes(m.ids[t.who]!),'Who was there has not read it in a list')
+  if(t.who==='halvard'||t.who==='luana'||t.who==='valentin'){
+   // Who was there has not read it in a list. They speak of the class you both rode.
+   if(y.past!.line.riders.includes(m.ids[t.who]!)){ok.ok(res.some(q=>q.cast?.some(c=>c.who===t.who&&c.pos)),t.text);ok.ok(!/\b(list|read|phone)\b/.test(t.text),t.text);count.beside++}}
+  if(t.who==='hanneke'||t.who==='tomek')count.home++
   if(/\bwon\b/.test(t.text)&&!/week off/.test(t.text))ok.ok(any,t.text)
   if(/your fall|you fell|came off/.test(t.text))ok.ok(fell,t.text)
   const city=/(?:in|from|after|to) ([A-Z][^.,!?]*?)(?: |,|\.|!|\?|$)/.exec(t.text)?.[1];if(city&&own.length)ok.ok(places[own[0].place].city.startsWith(city)||t.text.includes(places[own[0].place].city),t.text+' / '+own[0].place)

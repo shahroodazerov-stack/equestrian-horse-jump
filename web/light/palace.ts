@@ -7,6 +7,7 @@ import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {diffuseProbe,equirect} from '../photo-sky'
 import {followSun} from '../sun'
+import {highFrom,softRadius} from '../sun-shadow'
 import {palaceHaze} from './air'
 import {lampTurn,lateUnderGlass} from './places'
 import {closed,skyKind} from './skies'
@@ -58,6 +59,7 @@ const glassAtNight=()=>{
 // Iron and cloth above the lamps. They hang under it, so it throws no shade.
 const overhead=/^(Vault iron|Scrolled iron|White cloth|Show lamps|Iron stair)$/
 const trussed=(o:T.Object3D)=>o instanceof T.Mesh&&o.name==='Stair iron'&&(o.geometry.computeBoundingBox(),o.geometry.boundingBox!.max.z>-50)
+const lampShade={wide:.55,takes:.80}
 export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  if(!lateUnderGlass(c))return
  const mine:T.Object3D[]=[],bin:{dispose():void}[]=[],glass=glassAtNight();bin.push(glass)
@@ -79,13 +81,16 @@ export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=fals
  // The rows on the right are the key. Those on the left stand against them and are a
  // little weaker, as a lighting man sets them, so everything has two shadows.
  const far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
- if(far){far.shadow.intensity=.86;far.shadow.radius=4}
- sun.shadow.radius=7;sun.shadow.intensity=.76
+ if(far){far.shadow.intensity=.70;far.shadow.radius=highFrom+9}
+ // Ten lamps hang on each side, over a hundred metres, and whoever stands in the way
+ // of one still has the others. So a shadow has no edge. The dark right under him is in
+ // contact.ts.
+ sun.shadow.radius=softRadius(lampShade.wide,sun.shadow.camera);sun.shadow.intensity=lampShade.takes
  const second=new T.DirectionalLight(new T.Color(.99,1,1.01),sun.intensity*.62),from=lampTurn(...palaceSecond);second.name='Lamps on the left'
  second.position.copy(from);sc.add(second,second.target);mine.push(second,second.target)
  let follow:ReturnType<typeof followSun>|undefined
  if(rich){
-  second.castShadow=true;second.shadow.mapSize.setScalar(1536);Object.assign(second.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98});second.shadow.normalBias=.012;second.shadow.bias=-.00019;second.shadow.radius=6;second.shadow.intensity=.8
+  second.castShadow=true;second.shadow.mapSize.setScalar(1536);Object.assign(second.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98});second.shadow.normalBias=.012;second.shadow.bias=-.00019;second.shadow.radius=softRadius(lampShade.wide,second.shadow.camera);second.shadow.intensity=lampShade.takes
   follow=followSun(second,31,from)
  }
 
@@ -111,7 +116,7 @@ export function palaceDay(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  if(!closed(skyKind(c)))return
  const far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
  if(!far)return
- sun.intensity=1.25;sun.color.setRGB(1,1,.985);sun.shadow.radius=11;sun.shadow.intensity=.92;far.shadow.intensity=.30
+ sun.intensity=1.25;sun.color.setRGB(1,1,.985);sun.shadow.radius=softRadius(.5,sun.shadow.camera);sun.shadow.intensity=.92;far.shadow.intensity=.30
  for(const o of sc.children)if(o instanceof T.LightProbe)o.intensity*=.82
  sc.environmentIntensity*=.82
 }

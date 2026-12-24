@@ -165,7 +165,7 @@ try{
  // One round of it, and then straight to the start list of the next class. The page of the
  // show comes between them only with somebody who has something to say, or with the evening
  // in the stable before the next day.
- await act('before-ride');await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing'))
+ await act('before-ride');await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing')&&!document.querySelector('.before'))
  await p.keyboard.press('Escape');await act('retire');await act('retired');await act('c-back')
  assert.ok(await p.locator('.before').count()||await p.locator('.campaign .talk,.campaign .tell,[data-act=yard-evening]').count(),'A page between two rounds without a reason: '+await title())
  assert.deepEqual(errors,[])

@@ -10,7 +10,7 @@ import {begin} from './parts'
 import type {Setting} from './places'
 import {paint} from './surfaces'
 
-const {sin,cos,PI,abs,round,max,sqrt}=Math
+const {sin,cos,PI,abs,round,max,sqrt}=Math,rad=Math.PI/180
 // The great window: half its width, its foot and its top at x, as in monuments.ts.
 const wide=36.3,foot=8,top=(x:number)=>foot+27.4*(.8+.2*sqrt(max(0,1-abs(x)/wide))),front=-92.2
 function lattice(m:Making){
@@ -32,7 +32,7 @@ function lattice(m:Making){
 
 // ---------------------------------------------------------------- the bay
 // Towers of an invented waterfront, tall enough to stand over the roof.
-const gate:[number,number]=[-30,66],bearing=(deg:number,d:number):[number,number]=>[gate[0]+d*sin(deg*PI/180),gate[1]-d*cos(deg*PI/180)]
+const gate:[number,number]=[-30,66],bearing=(deg:number,d:number):[number,number]=>[gate[0]+d*sin(deg*rad),gate[1]-d*cos(deg*rad)]
 const ringOf=(x:number,z:number,rx:number,rz:number,n:number,turn:number)=>Array.from({length:n},(_,i)=>{const a=turn+2*PI*(i+.5)/n,k=n===4?1.414:1;return [x+k*rx*sin(a),z+k*rz*cos(a)]}).flat()
 // One storey block of a tower: its plan, its foot and its head, its glass, and how much of it is lit.
 type Tier={p:number[],b:number,h:number,c:number,glow:number,lines:number}

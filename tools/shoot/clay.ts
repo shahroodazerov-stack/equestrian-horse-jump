@@ -13,6 +13,7 @@
 // "eye":[ahead,up,side,ahead,up,side,opening] looks from one place to another, whatever `from` says.
 // "asks":[{"rider":"good"},{"rider":"near"}] is a row for each ride, with "ats" its moments. "play" is a
 // file with a `ridden` of its own, for a riding that this checkout does not have yet.
+// "ropes":0 draws the tail as a page without world.wasm does, "run":2 lets him ride two seconds up to the first picture.
 // "same":.3 with "strides":8 is that one moment of eight strides in a row, to see if they are a loop.
 // feel is an event of the ride by its number in content/ride-events.ts, at second nought,
 // with the dip of the body that the core gives it from revision 22 on. look, tank, heat
@@ -42,8 +43,10 @@ import {follow,idle} from '../../web/horse/life'
 import {study} from '../../web/horse/pace-change'
 import {calm,type Told} from '../../web/horse/reactions'
 import {Aid,since} from '../../web/horse/aids'
+import {setWorld} from '../../web/physics/module'
 
 const {pair}=await import('../../web/pair')
+if(!process.argv[5]?.includes('"ropes":0'))setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 const [out='clay.png',what='jump',view='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
 type Frame={s:Float32Array,touch:number,prepared:number,turn:number,look:{head:number,eye:number},shoes:number[],version:number}
 study.off=!!o.before
@@ -69,6 +72,9 @@ const quiet={flow:0,reinl:.5,reinr:.5,leg:0,weight:0,frame:.47,forehand:0,hang:0
 const placeOf=Object.fromEntries(Object.entries(Aid).map(([k,i])=>[k.toLowerCase(),i]))
 let aid:string|undefined=o.aid
 function ride25(s:Float32Array){if(aid===undefined)return;const said={...quiet,...Object.fromEntries(aid.split(',').filter(Boolean).map(q=>{const [k,v]=q.split(':');return [k.toLowerCase(),+v]}))};for(const k in said)s[placeOf[k]]=said[k]}
+// Reins that are laid over a ride count only where the game holds them: input 6 says so, plus 6.
+// "col":.1 is how far he is held together. With it nobody holds the hands for him, and without an outside rein he falls out.
+const held=(steps:any)=>aid===undefined?steps:o.col!==undefined?undefined:steps?.map((q:any)=>({...q,input:q.input.map((x:number,i:number)=>i===6&&Math.floor(x/6)%2===0?x+6:x)}))
 // The controls of the ride with one more aid in them, and what the core would make of it.
 function tapped(steps:typeof lives[0]['rec']['steps'],s:Float32Array){
  const q=o.tap as {tick:number,kind?:string,beat?:number}|undefined;if(!q)return steps
@@ -123,15 +129,22 @@ cam.zoom=o.zoom??1;cam.updateMatrixWorld();cam.updateProjectionMatrix()
 const g=actor.horse.geometry,n=g.attributes.position.count,index=g.index!.array,end=Math.min(index.length,g.drawRange.count)
 const at=new Float32Array(n*3),seen=new Float32Array(n*3),up=new Float32Array(n*3),v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='behind'||from==='quarter'?.35:.6).normalize()
-times.forEach((t,k)=>{
- const {s,touch,prepared,turn,look,shoes,version}=frame(t),X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
- ride25(s);const at25=(v:number)=>aid===undefined?v:Math.max(v,since)
- if(live||told||feel||aid!==undefined||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:at25(live.rec.version),steps:tapped(live.rec.steps,s),start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:at25(22)},s)
+const poseAt=(t:number)=>{
+ const {s,touch,prepared,turn,look,shoes,version}=frame(t)
+ if(o.turn!==undefined)s[32]=o.turn;if(o.col!==undefined)s[13]=o.col;ride25(s);const at25=(v:number)=>aid===undefined?v:Math.max(v,since)
+ if(live||told||feel||aid!==undefined||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:at25(live.rec.version),steps:held(tapped(live.rec.steps,s)),start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:at25(22)},s)
  if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm
  if(earlier)actor.way.mood=earlier.moodAt(live?live.rec.events:told?told.events:feel?[feel]:[],s[0],s,22)
- actor.pose(s,o.idle===undefined?s[0]/120:t,0,touch,false,prepared,turn,look,version,shoes)
+ actor.pose(s,o.idle===undefined?s[0]/120:t,0,touch,false,prepared,turn,look,version,shoes);return s
+}
+let shown_=NaN
+times.forEach((t,k)=>{
+ const X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
+ // The tail is a pendulum: he rides from one picture to the next, and a second up to the first one.
+ if(live&&o.ropes!==0)for(let u=t-shown_>0&&t-shown_<2?shown_+1/60:t-(o.run??1);u<t-1e-6;u+=1/60)poseAt(u)
+ const s=poseAt(t);shown_=t
  actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.updateMatrixWorld(true)
  const dot=(x:number,y:number,z:number,r:number,gr:number,bl:number)=>{if(x<0||y<0||x>=W||y>=H||near[y*W+x]<=z)return;near[y*W+x]=z;const i=((Y+y)*W*cols+X+x)*3;img[i]=r;img[i+1]=gr;img[i+2]=bl}
  for(let i=0;i<n;i++){actor.horse.getVertexPosition(i,v).toArray(at,3*i);const z=-a.copy(v).applyMatrix4(cam.matrixWorldInverse).z;v.project(cam);seen[3*i]=(v.x+1)/2*W;seen[3*i+1]=(1-v.y)/2*H;seen[3*i+2]=z}

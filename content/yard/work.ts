@@ -55,7 +55,7 @@ export const work:readonly Work[]=[
  {key:'poles',name:'Poles and grids',says:'Ground poles, then low fences in a row.',load:50,limb:2,mends:1.1,builds:{technique:.20,supple:.07,strength:.06},sour:.4,felt:{technique:[1,3,2.5,1.5,1],care:[1,3,2,1],strength:[-1.5],supple:[-1,1,1]}},
  {key:'hill',name:'Hill',says:'Trot up, walk down, repeat.',load:60,limb:1.5,mends:1.2,builds:{strength:.24,stamina:.08},sour:-.2,felt:{strength:[-4,-1.5,1.5,2.5,2,1],stamina:[-2,-.5,1,1]}},
  {key:'course',name:'Course at home',says:'Eight fences in one round.',load:65,limb:3.4,mends:.9,builds:{technique:.16,courage:.20,rideable:.05},sour:1,felt:{technique:[-1,1,1.5,1.5,1],care:[-1,.5,1,1,.5],courage:[.5,1.5,2,1.5,1],strength:[-4,-2,-1.5],heat:[2,1]}},
- {key:'lunge',name:'Lunge',says:'No rider. Both reins.',load:30,limb:1.3,mends:1.3,builds:{supple:.07,rideable:.04},sour:.7,felt:{supple:[1,1],heat:[-2.5,-1],rideable:[.5]}},
+ {key:'lunge',name:'Lunge',says:'No rider, both reins.',load:30,limb:1.3,mends:1.3,builds:{supple:.07,rideable:.04},sour:.7,felt:{supple:[1,1],heat:[-2.5,-1],rideable:[.5]}},
  {key:'hack',name:'Hack',says:'Out on the lanes, long rein.',load:30,limb:.7,mends:1.6,builds:{stamina:.05,courage:.05,rideable:.02},sour:-1.6,calms:.03,felt:{heat:[-4,-2.5,-1],courage:[1,1,.5],rideable:[1,.5]}},
  {key:'box',name:'Box rest',says:'No work, no field.',load:0,limb:0,mends:1.7,builds:{},sour:2.6,felt:{supple:[-3,-1],heat:[4,2,1],strength:[1]}},
  // Not for a plan: a day with rounds at a show.
@@ -102,9 +102,9 @@ export const states:Record<'right'|'fair'|'dull'|'fresh'|'rusty'|'flat'|'over'|'
  rusty:()=>tr`Rested, out of practice.`,
  fresh:()=>tr`Fresh. Warm up longer.`,
  flat:()=>tr`Tired. Give two easy days.`,
- over:()=>tr`Overworked. Give a week in the field.`,
+ over:()=>tr`Overworked, needs a week in the field.`,
  sore:()=>tr`Sore. No work, no show.`,
- soft:()=>tr`Not fit yet. Build up slowly.`
+ soft:()=>tr`Not fit yet, build up slowly.`
 }
 // Where it comes from. By the kind of work, first what it gave and then what it cost.
 export const whys:Record<string,[good:()=>string,bad:()=>string]>={

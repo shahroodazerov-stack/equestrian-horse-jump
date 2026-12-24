@@ -88,6 +88,13 @@ tr.me .mates{color:var(--ink)}
  .horse{grid-template-columns:auto 1fr}
  .plan{order:-1}
 }
+/* Place and purse share one row on every window that lies across. */
+@media (min-width:761px) and (min-aspect-ratio:10/11){
+ .career header{flex-wrap:nowrap;gap:1.5rem}
+ .career header .kicker{flex:1 1 auto;min-width:0;line-height:1.15}
+ .wallet{flex:none;gap:1.6rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){.career header .kicker{font-size:1.02rem}}
 /* People. What they say stands in the letter of the race cards, what you see
    while they say it stands beside it in the plain one. */
 .talk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.2rem;margin-bottom:1.3rem}
@@ -101,8 +108,8 @@ tr.me .mates{color:var(--ink)}
 .sees{color:var(--soft);font-size:.96em}
 .talk .mine{font-size:1.06em;font-weight:500;line-height:1.38;color:var(--soft);padding-left:1.1em;border-left:2px solid var(--white);margin:.7em 0}
 .replies{display:grid;justify-items:start;gap:.15rem;margin:.7em 0 0 -.7em}
-.replies button{text-align:left;padding:.42em .7em;font-size:1.06em;font-weight:500;line-height:1.38}
-.replies button:hover,.replies button:focus-visible{background:var(--white);color:var(--ink);outline:0}
+.replies button{text-align:left;padding:.42em .7em;font-size:1.06em;font-weight:500;line-height:1.38;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.replies button:hover,.replies button:focus-visible{background:var(--white);color:var(--ink);outline:0;text-decoration:none}
 .quiet .says{font-size:1.1em}
 .athome{padding-top:.4rem}
 /* What runs through the season, and what those who pay want from it. */
