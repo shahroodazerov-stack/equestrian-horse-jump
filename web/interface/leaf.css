@@ -1,44 +1,44 @@
 /* The paper beside a long list: leaf.ts. */
-.leaf{display:none}
+.courseleaf{display:none}
 @media (min-width:1000px) and (min-aspect-ratio:13/10){
- #ui:is([data-page=comp],[data-page=train],[data-page=archive],[data-page=field]) .panel:has(.leaf){--flap:min(45rem,54vw)}
- #ui:is([data-page=comp],[data-page=train],[data-page=archive]) .panel:has(.leaf) .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
- .leaf{position:absolute;display:flex;flex-direction:column;left:calc(var(--flap) + 2.2rem);top:6vh;max-height:88vh;width:min(24.5rem,calc(100vw - var(--flap) - 4.4rem));padding:1.35rem 1.5rem 1.3rem;transform:rotate(.35deg);box-shadow:0 1px 3px #0009,0 1rem 2.4rem #0007}
- .leaf h3{margin:0;font:600 1.6rem/1.14 var(--serif);letter-spacing:-.012em;color:var(--paper-ink);text-wrap:balance}
- .leaf p{margin:.45rem 0 0;font-size:1.02rem;line-height:1.38;color:var(--paper-soft);max-width:none;text-wrap:pretty}
- .leaf .drawn{display:flex;justify-content:center;min-height:0;margin-top:.95rem}
- .leaf .courseplan{display:block;width:auto;max-width:100%;height:min(51vh,27rem);aspect-ratio:var(--shape,.75);border:1.5px solid var(--paper-ink);background:#fff3}
- .leaf{--slower:#8d7a62;--steady:#8d7a62;--faster:#8d7a62}
- .leaf .ridden{--slower:#2b6d9c;--steady:#2a211a;--faster:#c4601a}
- .leaf[data-kind=land] .courseplan{height:auto;width:100%;max-height:50vh}
- .leaf .manege{border:0;background:none;height:min(53vh,28rem)}
- .leaf dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.1rem;margin:.95rem 0 0}
- .leaf dl:not(:has(div:nth-child(3))){justify-content:flex-start;gap:.5rem 2.4rem}
- .leaf dt{font-size:.88rem;line-height:1.2;color:var(--paper-soft)}
- .leaf dd{margin:.12rem 0 0;font:600 1.24rem/1.1 'Archivo Variable',Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--paper-ink)}
+ #ui:is([data-page=comp],[data-page=train],[data-page=archive],[data-page=field]) .panel:has(.courseleaf){--flap:min(45rem,54vw)}
+ #ui:is([data-page=comp],[data-page=train],[data-page=archive]) .panel:has(.courseleaf) .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
+ .courseleaf{position:absolute;display:flex;flex-direction:column;left:calc(var(--flap) + 2.2rem);top:6vh;max-height:88vh;width:min(24.5rem,calc(100vw - var(--flap) - 4.4rem));padding:1.35rem 1.5rem 1.3rem;transform:rotate(.35deg);box-shadow:0 1px 3px #0009,0 1rem 2.4rem #0007}
+ .courseleaf h3{margin:0;font:600 1.6rem/1.14 var(--serif);letter-spacing:-.012em;color:var(--paper-ink);text-wrap:balance}
+ .courseleaf p{margin:.45rem 0 0;font-size:1.02rem;line-height:1.38;color:var(--paper-soft);max-width:none;text-wrap:pretty}
+ .courseleaf .drawn{display:flex;justify-content:center;min-height:0;margin-top:.95rem}
+ .courseleaf .courseplan{display:block;width:auto;max-width:100%;height:min(51vh,27rem);aspect-ratio:var(--shape,.75);border:1.5px solid var(--paper-ink);background:#fff3}
+ .courseleaf{--slower:#8d7a62;--steady:#8d7a62;--faster:#8d7a62}
+ .courseleaf .ridden{--slower:#2b6d9c;--steady:#2a211a;--faster:#c4601a}
+ .courseleaf[data-kind=land] .courseplan{height:auto;width:100%;max-height:50vh}
+ .courseleaf .manege{border:0;background:none;height:min(53vh,28rem)}
+ .courseleaf dl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1.1rem;margin:.95rem 0 0}
+ .courseleaf dl:not(:has(div:nth-child(3))){justify-content:flex-start;gap:.5rem 2.4rem}
+ .courseleaf dt{font-size:.88rem;line-height:1.2;color:var(--paper-soft)}
+ .courseleaf dd{margin:.12rem 0 0;font:600 1.24rem/1.1 'Archivo Variable',Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--paper-ink)}
  /* The rounds of a championship, small, in their order. */
- .leaf[data-kind^=rounds] .drawn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem .75rem}
- .leaf figure{margin:0;grid-column:span 2;display:grid;align-content:start;gap:.4rem;min-width:0}
- .leaf[data-kind$=r5] figure:nth-child(4){grid-column:2/span 2}
- .leaf:is([data-kind$=r2],[data-kind$=r4]) figure{grid-column:span 3}
- .leaf figure .courseplan,.leaf[data-kind^=rounds] .manege{width:100%;height:auto;max-height:none}
- .leaf[data-kind$=r4] figure .courseplan{height:22vh;width:auto;max-width:100%;margin-inline:auto}
- .leaf figure text{display:none}
- .leaf figure .courseplan .way{stroke-width:2.4}
- .leaf figure .courseplan .jump g path{stroke-width:4}
- .leaf figcaption{font-size:.88rem;line-height:1.2;color:var(--paper-ink);text-align:center;text-wrap:balance}
- .leaf figcaption b{font-weight:680}
+ .courseleaf[data-kind^=rounds] .drawn{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.8rem .75rem}
+ .courseleaf figure{margin:0;grid-column:span 2;display:grid;align-content:start;gap:.4rem;min-width:0}
+ .courseleaf[data-kind$=r5] figure:nth-child(4){grid-column:2/span 2}
+ .courseleaf:is([data-kind$=r2],[data-kind$=r4]) figure{grid-column:span 3}
+ .courseleaf figure .courseplan,.courseleaf[data-kind^=rounds] .manege{width:100%;height:auto;max-height:none}
+ .courseleaf[data-kind$=r4] figure .courseplan{height:22vh;width:auto;max-width:100%;margin-inline:auto}
+ .courseleaf figure text{display:none}
+ .courseleaf figure .courseplan .way{stroke-width:2.4}
+ .courseleaf figure .courseplan .jump g path{stroke-width:4}
+ .courseleaf figcaption{font-size:.88rem;line-height:1.2;color:var(--paper-ink);text-align:center;text-wrap:balance}
+ .courseleaf figcaption b{font-weight:680}
  .courseplan .soft{fill:var(--paper-soft);font-weight:480}
- .leaf .manege rect{stroke-width:1.6}
- .leaf .manege .gateway{stroke-width:.9;stroke-dasharray:4 3.4}
+ .courseleaf .manege rect{stroke-width:1.6}
+ .courseleaf .manege .gateway{stroke-width:.9;stroke-dasharray:4 3.4}
 
  /* The horse of the photograph would stand under the paper, so here it is the open barn door too. */
- body.barn #ui[data-page=field] .panel:has(.leaf) .ground{display:none}
- body.barn #ui[data-page=field] .panel:has(.leaf){background:none}
- .panel:has(.leaf) .fieldschool{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
- .panel:has(.leaf) .fieldschool p{display:none}
+ body.barn #ui[data-page=field] .panel:has(.courseleaf) .ground{display:none}
+ body.barn #ui[data-page=field] .panel:has(.courseleaf){background:none}
+ .panel:has(.courseleaf) .fieldschool{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2.6rem}
+ .panel:has(.courseleaf) .fieldschool p{display:none}
  /* What stands on the paper does not stand on the leather as well. */
- .panel:has(.leaf) :is([data-act^=program],[data-act^=quick],[data-act^=lesson],[data-act^=school],[data-act=first],[data-act=field],[data-act=level],[data-act^=region],[data-act^=chain],[data-act^=single]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- #ui[data-page=archive] .panel:has(.leaf) .choice:not([data-act^=watch]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .panel:has(.courseleaf) :is([data-act^=program],[data-act^=quick],[data-act^=lesson],[data-act^=school],[data-act=first],[data-act=field],[data-act=level],[data-act^=region],[data-act^=chain],[data-act^=single]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #ui[data-page=archive] .panel:has(.courseleaf) .choice:not([data-act^=watch]) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
-body.hc .leaf{--slower:#000;--steady:#000;--faster:#000}
+body.hc .courseleaf{--slower:#000;--steady:#000;--faster:#000}
