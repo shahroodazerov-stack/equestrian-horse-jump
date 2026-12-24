@@ -27,8 +27,8 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 
 | Who | Wants | Fulfilled | Missed |
 | --- | --- | --- | --- |
-| Federation | a clear first round at one show, or a start for the country | €300 to €3,300, and until the end of next season a quarter of every journey to an international show | the seat in the squad at the end of the year |
-| Firm | a place in the first five at one show, or one horse at many shows | four weeks' pay at once and another year | the contract ends in the same week |
+| Federation | a clear first round at one show, or a start for the country | €200 to €1,700, and until the end of next season a quarter of every journey to an international show | the seat in the squad at the end of the year |
+| Firm | a place in the first five at one show, or one horse at many shows | three weeks' pay at once and another year | the contract ends in the same week |
 | Owner | her horse at one show, or at few shows | half of its prizes instead of a third, and a second horse if there is a box for it | a quarter of its prizes, and the second time the horse goes home |
 
 `wishes(career)` gives the list for a page, `told(career)` what came of it last week. A rider or a horse who is hurt that week ends a wish without anybody being cross. What happened is a fact (`wish`), and Philippa's warmth counts it. She never takes the last horse, nor one she has your word on (an open `vow`). Half of the way instead of a quarter kept the weak rider of `tools/career/play.ts` away from the dealer for good, so it is a quarter.

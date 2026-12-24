@@ -339,6 +339,7 @@ tr.me .move{color:inherit}
 }
 /* The weekend of a show. */
 .classes2 .role{font-style:normal;color:var(--gold,#d3ae62);margin-right:.7em}
+.classes2 .why{display:block;font-style:normal;color:var(--soft)}
 .seen{font:480 1.1em/1.4 var(--serif);color:var(--white)}
 .goals{margin-top:1rem}
 .goals ul,ul.goals{list-style:none;margin:.2rem 0 0;padding:0}

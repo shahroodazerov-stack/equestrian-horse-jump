@@ -248,7 +248,9 @@ export function thread(m:Memory,season:number,lang:Lang='en'):Thread|null{
  const now=nowOf(m),end=season*52+51;if(now>end)return thread(upTo(m,end),season,lang)
  const b=shelf(m),id=lang+season;if(b.by.has(id))return b.by.get(id)!
  const t=standing(m);let out:Thread|null=null
- if(t&&seasonOf(now)===season&&!(t.run.end===t.step&&seasonOf(t.step.at)<season)){
+ // A horse that has stood at home for most of a year has no story that goes on.
+ const last=t&&!t.run.end?rounds(m,{h:t.run.h,to:now}).at(-1):undefined,forgotten=!!last&&now-last.at>40
+ if(t&&!forgotten&&seasonOf(now)===season&&!(t.run.end===t.step&&seasonOf(t.step.at)<season)){
   const {run,step,key,take}=t,f=fill(slotsOf(m,run,step,now,lang)),names=spineOf(lang)['title.'+run.kind+'.'+run.about]??spineOf(lang)['title.'+run.kind],[stands,line='']=spineOf(lang)[key][take]
   out={title:f(names[run.h%names.length][0]),stands:f(stands),line:f(line),kind:run.kind,h:run.h,key,take,at:step.at,from:run.from,ended:run.end===step,facts:step.facts}
  }

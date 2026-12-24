@@ -158,10 +158,10 @@ export const hire=2300
 // The wishes of web/career/wishes.ts. The federation pays a rider of the squad a
 // quarter of the way to international shows. Half of it kept the weak rider of
 // tools/career/play.ts away from the dealer for good. A firm that got what it
-// asked for pays four weeks at once and signs for another year, and an owner
+// asked for pays three weeks at once and signs for another year, and an owner
 // shares: half of the prizes, or a quarter for somebody who let her down and has no
 // other horse. Decided, all of it.
-export const asks={federation:(rep:number)=>300+Math.round(rep/10)*300,squad:3/4,firm:4,fair:1/2,poor:1/4} as const
+export const asks={federation:(rep:number)=>200+Math.round(rep/10)*150,squad:3/4,firm:3,fair:1/2,poor:1/4} as const
 
 // --- Wishes ---------------------------------------------------------------------------
 // What a rider who wins still wants, after everything in `works` of
