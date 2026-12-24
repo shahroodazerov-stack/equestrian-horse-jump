@@ -1,7 +1,7 @@
 // What the ring announcer says over the loudspeakers. He is no commentator: he reads
 // out what everybody in the ground has to know. Each has several forms, the fullest
 // first. If nobody has recorded a name, the next one does without it.
-export type Call='open'|'ground'|'ride'|'last'|'again'|'clear'|'lead'|'off'|'faults'|'over'|'out'|'gone'|'third'|'second'|'winner'|'shared'|'thirdTeam'|'secondTeam'|'winnerTeam'
+export type Call='open'|'ground'|'ride'|'last'|'again'|'clear'|'lead'|'off'|'faults'|'over'|'one'|'out'|'gone'|'third'|'second'|'winner'|'shared'|'thirdTeam'|'secondTeam'|'winnerTeam'
 export const lines:Record<Call,readonly string[]>={
  // A class begins.
  open:['Ladies and gentlemen, welcome to {city}. This is {cls}.','Ladies and gentlemen, this is {cls}.'],
@@ -16,6 +16,7 @@ export const lines:Record<Call,readonly string[]>={
  off:['Clear, and through to the jump-off.'],
  faults:['{faults} faults. The time, {time}.'],
  over:['{faults} faults, for the time.'],
+ one:['One fault, for the time.'],
  out:['The pair is eliminated.'],
  gone:['The rider has retired.'],
  // The prize-giving, from the third to the first.
