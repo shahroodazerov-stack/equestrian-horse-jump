@@ -207,7 +207,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  }
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number}=quietly,gait:Gaits=gaits(speed),turning=0){
   if(nearest<1e9){distance=nearest;nearest=Infinity}
-  if(hung===undefined&&worldModule())hung=hangingRopes(parent,breeze)??false
+  if(hung===undefined&&worldModule())hung=!low&&hangingRopes(parent,breeze)||false
   // One that was on ropes stays on them a little longer than it takes to get there.
   const strings=hung&&distance<NEAR+(strungNow?3:0)?hung:undefined;strungNow=!!strings
   if(strings){const [flag,clamp,swish]=strings.begin(t,[mood.flag,mood.clamp,mood.swish],[8,8,26]);mood={flag,clamp,swish}}

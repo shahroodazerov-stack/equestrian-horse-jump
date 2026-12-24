@@ -1,7 +1,7 @@
 // The tail on the nine ropes of world.wasm. A replay may be cut into anywhere: the picture after a
 // leap in time is the same one every time, near to the one that riding up to it gives, and never
 // a tail in mid-fall. No hair hangs in the quarters. A hard stop throws the tail forward, a turn
-// carries it out, and a page without world.wasm keeps the wave that was worked out.
+// carries it out, and a page without world.wasm, or with LOW=1, keeps the wave that was worked out.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Vector3} from 'three'
@@ -22,8 +22,9 @@ const at=(a:Actor,t:number)=>{
 // Where the ends are, from the dock: back, down and to his right, in centimetres.
 const ends=(a:Actor)=>{const e=a.root.matrixWorld.elements;q.set(0,0,0);for(const x of a.tail.ends)q.add(p.copy(x).applyMatrix4(a.tail.mesh.matrixWorld));q.divideScalar(a.tail.ends.length);q.sub(pointAt(a.horse.skeleton,'dock',p))
  return {back:-100*(q.x*e[0]+q.y*e[1]+q.z*e[2]),down:-100*q.y,right:100*(q.x*e[8]+q.y*e[9]+q.z*e[10])}}
-const wave=at(plain,900)
+const wave=at(plain,900),weak=()=>pair(model,0,run.course.mode,true,run.course),light=at(weak(),900)
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
+assert.deepEqual(at(weak(),900),light,'on a weak machine the tail costs what the ropes cost')
 const horse=make(),other=make()
 assert(at(horse,900).some((x,i)=>Math.abs(x-wave[i])>.02),'the ropes do nothing')
 const far=(a:Float32Array,b:Float32Array)=>{let n=0,sum=0;for(let i=0;i<a.length;i+=3){sum+=Math.hypot(a[i]-b[i],a[i+1]-b[i+1],a[i+2]-b[i+2]);n++}return sum/n}
