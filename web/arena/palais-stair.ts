@@ -7,7 +7,7 @@ import type {Work} from './parts'
 import {paint} from './surfaces'
 
 const {sin,cos,PI,hypot,max,round,floor}=Math
-export const ochre=0xd3a04a,leaf=0x5c7862,gallery=10.45
+export const ochre=0xc4842a,leaf=0x5c7862,gallery=10.45
 // The service rooms behind the end stand fill the place up to 6.16 m: the landing is their roof.
 const back=-77.6,mid=6.26,land=-70.9,foot=-63.75,podium=11.25,front=-69.98
 // Front edge of the balcony: it runs with the gallery at the ends and swings out in the middle.
@@ -45,7 +45,7 @@ function plant(k:Iron,w:Work,x:number,z:number,y0:number,fan:{dir:P3,reach:numbe
   k.tone=(.3+.13*j+x*.07+9)%1;k.ribbon(arc,.13,.15,N)
   if(!low){const e=arc[m];k.ribbon(volute([e[0]+u*.10,e[1]+.27,e[2]+v*.10],D,U,.27,.07,-PI/2,1.2,9),.12,.05,N);const c=arc[2];k.ribbon(volute([c[0]+u*.20,c[1]-.02,c[2]+v*.20],D,U,.19,.05,PI*.9,-1.25,8),.10,.035,N)
    // Heads of rivets as the hand would feel them.
-   for(let i=1;i<m;i++)for(const s of [-1,1])w.b.turn(paint('steel',0xd9a34a),arc[i][0]+s*N[0]*.066,arc[i][2]+s*N[2]*.066,[[.034,arc[i][1]-.012],[.026,arc[i][1]+.018],[0,arc[i][1]+.03]],5)}
+   for(let i=1;i<m;i++)for(const s of [-1,1])w.b.turn(paint('steel',0xcb8e34),arc[i][0]+s*N[0]*.066,arc[i][2]+s*N[2]*.066,[[.034,arc[i][1]-.012],[.026,arc[i][1]+.018],[0,arc[i][1]+.03]],5)}
  }
  // Rings between the ribs tie the branch.
  if(!low){const r=.30,c:P3=[x+u*(reach*.30+.45),shaft+2.55,z+v*(reach*.30+.45)];k.ribbon(volute(c,D,U,r,r,0,1,12),.09,.05,N);k.bar([c[0]-u*.55,c[1]+.1,c[2]-v*.55],[c[0]-u*.3,c[1],c[2]-v*.3],.08,.06)}}
@@ -62,7 +62,7 @@ const arm=(t:number):{x:number,z:number,nx:number,nz:number}=>{
  return {x:at(0),z:at(1),nx:dt(1)/l,nz:-dt(0)/l}
 }
 function arms(w:Work,k:Iron,low:boolean,places:Place[]){
- const {b}=w,S=paint('stone',0xddd2b8),D=paint('stone',low?0x9c9072:0xb9ab86),under=paint('steel',0x8d6a33),n=low?26:54,wide=1.75,q=(gallery-.02)/n
+ const {b}=w,S=paint('stone',0xddd2b8),D=paint('stone',low?0x9c9072:0xb9ab86),under=paint('steel',0x7a4f1c),n=low?26:54,wide=1.75,q=(gallery-.02)/n
  for(const s of [-1,1]){const P=(t:number,o:number,y:number):P3=>{const {x,z,nx,nz}=arm(t);return [s*(x+nx*o),y,z+nz*o]},turn=(v:P3[])=>s>0?v:[...v].reverse() as P3[],Y=(t:number)=>gallery-(gallery-.02)*t
   for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n,y=Y(u),a=turn([P(t,wide,y),P(u,wide,y),P(u,-wide,y),P(t,-wide,y)]);b.quad(S,a[3],a[2],a[1],a[0],[1,0,0]);const r=turn([P(t,wide,y),P(t,-wide,y),P(t,-wide,y+q),P(t,wide,y+q)]);b.quad(D,r[3],r[2],r[1],r[0],[1,0,0])
    const e=turn([P(t,wide,y-.28),P(t,-wide,y-.28),P(u,-wide,y-.28-q),P(u,wide,y-.28-q)]);if(y>1)b.quad(under,e[3],e[2],e[1],e[0],[1,0,0])}
@@ -102,7 +102,7 @@ export function grandStair(w:Work,k:Iron,low:boolean):Place[]{
   k.own=ochre;for(const z of [-74.1,-76.5]){k.bar([s*x0,mid-.05,z],[s*x1,gallery-.05,z],.12,.62);if(z>-75)for(let i=0;i<3;i++){const p=(t:number):P3=>[s*(x0+(x1-x0)*t),mid+.22+(gallery-mid)*t,z];scrolls(k,p(i/3),p((i+1)/3),.95,low)}}k.own=undefined
   for(let i=0;i<3;i++){const t=.12+.3*i+.1*w.r();places.push({x:s*(x0+(x1-x0)*t),y:mid+Math.ceil(t*N)*Q,z:-75.3-.6*w.r(),turn:s*.6})}}
  // The balcony. Its beam is one long ochre plate that follows the curve.
- const g=low?14:30,E=(i:number):number=>-half+2*half*i/g;for(let i=0;i<g;i++){const a=E(i),c=E(i+1),za=lip(a),zc=lip(c);if(Math.abs((a+c)/2)<20)b.quad(S,[a,gallery,za],[c,gallery,zc],[c,gallery,back],[a,gallery,back],[1,0,0]);b.quad(paint('steel',0x8d6a33),[c,gallery-.3,zc],[a,gallery-.3,za],[a,gallery-.3,back],[c,gallery-.3,back],[0,0,1])
+ const g=low?14:30,E=(i:number):number=>-half+2*half*i/g;for(let i=0;i<g;i++){const a=E(i),c=E(i+1),za=lip(a),zc=lip(c);if(Math.abs((a+c)/2)<20)b.quad(S,[a,gallery,za],[c,gallery,zc],[c,gallery,back],[a,gallery,back],[1,0,0]);b.quad(paint('steel',0x7a4f1c),[c,gallery-.3,zc],[a,gallery-.3,za],[a,gallery-.3,back],[c,gallery-.3,back],[0,0,1])
   k.own=ochre;k.tone=.5;k.bar([a,gallery-.34,za],[c,gallery-.34,zc],.10,.78);k.bar([a,gallery+.03,za+.05],[c,gallery+.03,zc+.05],.34,.09);k.bar([a,gallery-.73,za+.04],[c,gallery-.73,zc+.04],.30,.07);if(i%2===0){const e=E(i+2);scrolls(k,[a,gallery+.05,za],[e,gallery+.05,lip(e)],1.12,low)}
   // Joists below the deck, close to one another.
   if(!low)k.bar([a,gallery-.42,za],[a,gallery-.42,back+1],.10,.26);k.own=undefined}

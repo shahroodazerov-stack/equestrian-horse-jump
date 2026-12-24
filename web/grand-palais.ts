@@ -179,6 +179,8 @@ export function palaisArcade(st:T.Group,long:boolean){
   }
   if(j===n)break
   const u=x+pitch/2
+  // On the ground the same wall stands behind the hired stands: a taller arch in every bay, down to the floor.
+  wallBay(wall,u,pitch,0,5.35,9.32,2.95,-3.35,.5,(j*5)%7===2?0xe6dac0:cream)
   if(!away(j)){
    mesh(g,arch,green,u,0,.531).name='Arcaded girder'
    wallBay(wall,u,pitch,upper.floor,upper.spring,17.7,upper.radius,upper.wall,.55,(j*7)%5===1?0xebe0c8:cream)

@@ -17,8 +17,6 @@ import {jacket,lefts,rows,rug,sill,strong,things,tops,wood,type Mast,type Row,ty
 import {gateGround} from './ground-gate'
 import {gatePosts} from './gate-posts'
 import * as Q from './gate-things'
-import {railed} from './ringside'
-import {ageOf} from './wear'
 import {identity} from './identity'
 import {Print} from './parts'
 import {planter,type G,type Size} from './planters'
@@ -154,8 +152,6 @@ export function frameGate(sc:T.Scene,c:Course,low:boolean){
   list:(look,x,z,ry,lean=0)=>starters(stage,print,look,x,z,ry,lean),green:(size,x,z,yaw=0)=>set(planted(size),x,z,yaw)}
  if(c.circuit)gatePosts(k,site)
  if(paved.has(site)||!c.circuit)sill(k,site)
- // In an old ground a plank that split was wound with tape in April and is still there.
- if(ageOf(site)>.6){const h=railed(site)?.139:.099,d=railed(site)?.052:.093,tape=M('canvas',site%2?0x8f979a:0x2a2d30,{rough:.55,wear:.3}),x=(site%4<2?-1:1)*(4.0+site%5*.42);for(let i=0;i<3;i++)k.box(tape,x+i*.046,i%2?.696:.694,.103,.052,h+.003*(i%2),d+.003*(i%2),{rz:.05*(i-1),b:.002})}
  scenes[site]?.(stage)
  gateGround(sc,c,entry,k,low,paved.has(site))
  lot.craft.take(k,to);lot.leaves.take(l,to);print.into(root,'Gate boards')

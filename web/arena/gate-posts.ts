@@ -49,7 +49,7 @@ const lanes:Record<Lane,(k:Craft,q:Made,s:number,z:number)=>void>={
  three(k,{a,b},s,z){const m=worn(light(b)>.6||light(a)<.5?b:a);k.box(m,s*2.86,.62,z+3,.12,1.24,.12,{b:.01});k.box(m,s*2.80,1.08,z+1.5,.04,.11,2.98,{b:.006,rx:.005*s});if(s<0||z>0)for(const y of [.40,.74])k.box(m,s*2.80,y,z+1.5,.035,.10,2.98,{b:.006,rx:-.004})},
  pipe(k,{a},s,z){const m=worn(a,.9);k.rod(m,[s*2.86,0,z+3],[s*2.86,1.12,z+3],.032,.032,10);for(const y of s<0?[.55,1.10]:[1.10])k.rod(m,[s*2.86,y,z],[s*2.86,y,z+3],.026,.026,10);k.turn(steel,[[.045,1.06],[.045,1.14]],s*2.86,0,z+3,{n:10})},
  rope(k,{a,b},s,z){const m=light(b)>.6?rope:cloth(b);k.turn(light(a)<.3?iron(a,{wear:.7}):M('oak',0xa8977a,{rough:.9,wear:.9}),[[.055,0],[.05,1.02],[.03,1.07],[0,1.075]],s*2.86,0,z+3,{n:10});for(const [y,g] of s<0?[[.98,.12],[.62,.16]]:[[.98,.15]])line(k,m,curve([[s*2.86,y,z+.08],[s*2.86,y-g*.75,z+.9],[s*2.86,y-g,z+1.6],[s*2.86,y-g*.7,z+2.3],[s*2.86,y,z+3]],3),.017,7)},
- chain(k,{a},s,z){k.box(M('stone',a,{wear:.8,rough:.9}),s*2.86,.46,z+3,.26,.92,.26,{b:.02});prism(k,M('stone',a,{wear:.8,rough:.9}),[[.185,.92],[0,1.06]],4,s*2.86,0,z+3,PI/4);const n=26,at=(t:number):P3=>[s*2.86,.84-.95*t*(1-t),z+.2+2.7*t],m=iron(0x3c3a36,{wear:.6});for(let i=0;i<n;i++){const p=at(i/n),q=at((i+1)/n),d=[0,q[1]-p[1],q[2]-p[2]];k.in((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,()=>k.in(0,0,0,()=>k.bar(m,arc(0,0,.058,.026,0,2*PI,8).slice(0,-1),0,.012,0,true),{rx:i%2?PI/2:0}),{ry:-PI/2,rx:0,rz:Math.atan2(d[1],d[2])})}},
+ chain(k,{a},s,z){k.box(M('stone',a,{wear:.8,rough:.9}),s*2.86,.46,z+3,.26,.92,.26,{b:.02});prism(k,M('stone',a,{wear:.8,rough:.9}),[[.185,.92],[.004,1.06]],4,s*2.86,0,z+3,PI/4);const n=26,at=(t:number):P3=>[s*2.86,.84-.95*t*(1-t),z+.2+2.7*t],m=iron(0x3c3a36,{wear:.6});for(let i=0;i<n;i++){const p=at(i/n),q=at((i+1)/n),d=[0,q[1]-p[1],q[2]-p[2]];k.in((p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2,()=>k.in(0,0,0,()=>k.bar(m,arc(0,0,.058,.026,0,2*PI,8).slice(0,-1),0,.012,0,true),{rx:i%2?PI/2:0}),{ry:-PI/2,rx:0,rz:Math.atan2(d[1],d[2])})}},
  planks(k,{b},s,z){for(let j=0;j<4;j++)k.box(worn(b),s*2.82,.16+j*.26,z+1.5,.03,.25,2.98)},
  pole(k,{c},s,z){const m=M('oak',c,{rough:.9,wear:.9});k.turn(m,[[.105,0],[.095,1.20],[.06,1.23],[0,1.235]],s*2.86,0,z+3,{n:12});k.rod(m,[s*2.80,1.05+.02*s,z-.1],[s*2.80,1.09,z+3.15],.062,.050,10);if(s<0)k.rod(m,[s*2.80,.60,z-.1],[s*2.80,.56,z+3.15],.055,.06,10)},
  wire(k,{a},s,z){k.box(oak(0x9a8a74,1),s*2.86,.60,z+3,.12,1.20,.11,{b:.012});k.rod(worn(a),[s*2.86,1.12,z],[s*2.86,1.12,z+3],.025,.025,8);for(const y of [.35,.62,.88])k.rod(steel,[s*2.86,y,z],[s*2.86,y-.01,z+3],.0035,.0035,4)}
@@ -71,6 +71,16 @@ const leaves:Record<Leaf,(k:Craft,q:Made)=>void>={
 }
 const half:Partial<Record<Post,number>>={stone:.28,brick:.27,lime:.26,bollard:.21,log:.18,iron:.17,ball:.145,pipe:.12,spar:.10,slim:.09}
 export function gatePosts(k:Craft,site:number){const q=gateMade(site);for(const s of [-1,1]){k.in(s*(2.72+(half[q.post]??.12)),0,0,()=>posts[q.post](k,q,s),{ry:.02*s*(site%3-1),rz:.006*((site*7+s)%3-1)});for(const z of [0,3])lanes[q.lane](k,q,s,z)}}
+// Between the earth of the way and the paving of the walk lies an edging: sleepers where the
+// show stands on a meadow, stone in town. It covers the seam between the two grounds.
+const kerbs=(k:Craft,site:number,low:boolean)=>{
+ const meadow=[1,2,10,14,16,17,18,26,29].includes(site),r=k.r
+ for(const s of [-1,1])for(let z=.08;z<(low?4:7);){const l=(meadow?2.05:.92)+.12*r(),m=meadow?M('oak',[0x6b5a46,0x5c4d3e,0x766450][(r()*3)|0],{rough:.95,wear:1}):M(site%3?'stone':'granite',[0xa9a294,0x9c968a,0xb5ad9c][(r()*3)|0],{rough:.95,wear:.9});k.box(m,s*(2.905+.012*(r()-.5)),.004,z+l/2,.31,.052,l-.012,{b:.007,ry:.006*(r()-.5),rx:.003*(r()-.5)});z+=l}
+}
+// The rest of the lane, as far as somebody looks back to it (a chain costs more than a
+// board), and how far a post reaches along the rail.
+export const laneOn=(k:Craft,site:number,low:boolean)=>{const q=gateMade(site);kerbs(k,site,low);for(const s of [-1,1])for(let z=6;z<=(q.lane==='chain'?low?0:6:q.lane==='rope'?low?6:9:low?9:15);z+=3)lanes[q.lane](k,q,s,z)}
+export const postReach=(site:number)=>2.72+2*(half[gateMade(site).post]??.12)
 // Where the top of the posts is, for whoever hangs something over them.
 export const postTop=(site:number)=>({square:1.70,log:1.66,ball:1.86,stone:1.56,pipe:1.54,brick:1.60,lime:1.55,bollard:1.12,iron:1.92,spar:1.66,slim:1.52})[gateMade(site).post]
 export function gateLeaf(door:T.Object3D,site:number,low:boolean){
