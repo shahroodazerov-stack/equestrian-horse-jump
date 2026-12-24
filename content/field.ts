@@ -3,16 +3,16 @@ import {fordsOf,Course,Gate,xc,sector,len,gate,length,P} from './courses'
 // One ground plan, reused in connected schools and the full event. Callsigns
 // and question groupings are original to this route.
 export const sectors=[
- {a:1,b:3,name:'Opening gallop',cue:'Find a steady rhythm on the gentle left bend before the first brush.'},
- {a:4,b:6,name:'Ditch and fork',cue:'Pick your flags before the ditch. The narrow timber follows in 31 m.'},
- {a:7,b:9,name:'Ridge path',cue:'Stay straight through the brush, then follow the curve down to the timber.'},
- {a:10,b:12,name:'Water complex',cue:'Balance for the bank at 10. Cross the water at 11 and organise the exit to 12.'},
- {a:13,b:16,name:'Upper meadow',cue:'Open your stride after the ditch and settle before the brush.'},
- {a:17,b:21,name:'Western banks',cue:'Keep a rhythm across the long bends and collect before the last bank.'},
- {a:22,b:24,name:'Narrow or wide',cue:'Choose a line for the narrow timber at 24. Wider flags give more room.'},
- {a:25,b:28,name:'Second crossing',cue:'Ride the brush straight and find your line across the shallows at 26.'},
- {a:29,b:32,name:'Olive turn',cue:'Prepare for the bank at 31 before you turn towards home.'},
- {a:33,b:35,name:'Home stretch',cue:'Decide on a route before 33, then rebalance for the last two efforts.'}
+ {a:1,b:3,name:'Opening gallop'},
+ {a:4,b:6,name:'Ditch and fork'},
+ {a:7,b:9,name:'Ridge path'},
+ {a:10,b:12,name:'Water complex'},
+ {a:13,b:16,name:'Upper meadow'},
+ {a:17,b:21,name:'Western banks'},
+ {a:22,b:24,name:'Narrow or wide'},
+ {a:25,b:28,name:'Second crossing'},
+ {a:29,b:32,name:'Olive turn'},
+ {a:33,b:35,name:'Home stretch'}
 ]
 export const profile=(g:Gate,c:Course=xc)=>fordsOf(c).includes(g.num)?'Water entry':g.k===4?'Bank':g.k===5?'Brush':g.k===6?'Ditch':g.w<4?'Narrow timber':'Timber'
 export const segment=(n:number)=>sectors.find(k=>k.a<=n&&n<=k.b)!
@@ -24,10 +24,10 @@ function one(g:Gate):Course{
  const point=(l:number):P=>[g.p[0]+l*g.d[0],g.p[1]+l*g.d[1]]
  const route=Array.from({length:171},(_,i)=>point(i*.5-46)),fences=xc.g.filter(q=>q.num===g.num&&q.k)
  const l=length(route,true)
- return {...xc,id:'field'+g.num,name:'Fence '+g.num+' · '+profile(g),route,g:[gate(route[0],g.d),...fences,gate(route.at(-1)!,g.d,36)],spawn:point(-61),yaw:Math.atan2(...g.d),len:l,limit:Math.ceil(l/8),question:fences.length>1?'Aim between one pair of flags. Both routes earn this number.':g.k===6?'Meet the near edge straight and carry enough pace over the ditch.':g.k===4?'Rebalance before the bank and give the neck room over the crest.':g.num===11||g.num===26?'Keep a straight line through the splash and ride out of the water.':'Establish a rhythm before the start and ride through the finish.'}
+ return {...xc,id:'field'+g.num,name:'Fence '+g.num+' · '+profile(g),route,g:[gate(route[0],g.d),...fences,gate(route.at(-1)!,g.d,36)],spawn:point(-61),yaw:Math.atan2(...g.d),len:l,limit:Math.ceil(l/8),question:fences.length>1?'One pair of flags is enough.':''}
 }
 export const singles=xc.g.filter(g=>g.k&&!g.alt).map(one)
-export const linked=sectors.map(({a,b,name,cue})=>{
+export const linked=sectors.map(({a,b,name})=>{
  const c=sector(a,b,name)
  // Preserve the existing practice recordings. For the new loops, put
  // timing flags across the local trail tangent, including at sharp turns.
@@ -40,7 +40,6 @@ export const linked=sectors.map(({a,b,name,cue})=>{
   c.spawn=[path[0][0]-14*d[0],path[0][1]-14*d[1]]
   c.yaw=Math.atan2(...d)
  }
- c.question=cue
  return c
 })
 // First and last gates are timing lines. Stations stay in course space

@@ -39,7 +39,7 @@ export function loop(now:number){
    if(status==='pending'){requestAnimationFrame(loop);return}
    finishPresentation()
    if(status==='failed'){
-    pause(tr`The renderer could not finish the first frame. Check your display or lower the graphics preset and choose Continue.`)
+    pause(tr`The picture could not be drawn. Lower the graphics in Settings, then continue.`)
     requestAnimationFrame(loop);return
    }
    // Preserve buffered aids, ignore all wall time spent preparing the view.
@@ -101,7 +101,7 @@ export function loop(now:number){
      const pending=document.createElement('div')
      pending.setAttribute('role','status')
      pending.id='preparing'
-     pending.textContent=tr`Preparing the first view…`
+     pending.textContent=tr`Loading`
      el('hud').setAttribute('aria-busy','true')
      ui.appendChild(pending)
     }

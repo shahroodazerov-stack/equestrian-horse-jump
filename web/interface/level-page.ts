@@ -33,8 +33,8 @@ export function levelOffer(a:Account,ride:Ride,lesson:number):{said?:string,text
  ready=undefined;if(!first||chosen()||c.mode||ride.result.status!==1)return
  const q=seen(a,ride,c.g.filter(g=>g.k).length,c.len,par(c,app.horse)),on=lesson>=0&&a.clear;ready=propose(q)
  const help=presetOf(aidsOf(app.cfg))===ready.aids?'':tr`Help: ${helps()[presetNames.indexOf(ready.aids)]}.`+' '
- const text=`<div class="levelled"><strong>${ready.level}</strong><div>${tr`Other riders: ${word(ready.level)}`}${scale(ready.level)}<small>${on?'':because(q,false)+' '}${help}${tr`The number changes the other riders and nothing else.`}</small><p>${on?'':btn('level-take',tr`Take it`,'link')}${btn('level',tr`Choose another`,'link')}</p></div></div>`
- return on?{said:because(q),text,act:'level-take',button:firstOffer()?tr`Ride your first class`:tr`Ride against them`}:{text}
+ const text=`<div class="levelled"><strong>${ready.level}</strong><div>${tr`Other riders: ${word(ready.level)}`}${scale(ready.level)}<small>${on?'':because(q,false)+' '}${help}</small><p>${on?'':btn('level-take',tr`Set it`,'link')}${btn('level',tr`Choose another`,'link')}</p></div></div>`
+ return on?{said:because(q),text,act:'level-take',button:firstOffer()?tr`First class: London, 1.10 m`:tr`Enter`}:{text}
 }
 on('level-take',()=>{
  if(ready){kept().level=ready.level;setAids(app.cfg,presetAids[ready.aids]);settings()}
@@ -44,14 +44,14 @@ on('level-take',()=>{
 let from='train'
 const effect=(n:number)=>{
  const clear=placeAt(n,0,classes()),rail=ordinal(placeAt(n,4,classes()))
- return clear<2?tr`In a Grand Prix a clear round mostly wins. With one rail you are about ${rail} of 21.`:tr`In a Grand Prix a clear round is about ${ordinal(clear)} of 21. With one rail you are about ${rail}.`
+ return tr`Grand Prix, 21 starters: clear is about ${ordinal(Math.max(1,clear))}, one rail about ${rail}.`
 }
 export function level(){
  if(app.screen!=='level')from=app.screen==='results'?'results':'train'
  page('level',from)
  const n=chosen()||!ready?strength():ready.level
  panel(tr`Other riders`,'',`<div class="levels"><p class="big"><strong id="level-n">${n}</strong><b id="level-word">${word(n)}</b></p><input type="range" id="level-set" min="${least}" max="${most}" step="${step}" value="${n}" aria-label="${tr`How strong the other riders are`}"><div class="ticks" aria-hidden="true">${marks.map(m=>`<span style="left:${(m/most*100).toFixed(1)}%"><b>${m}</b>${word(m).split(',')[0]}</span>`).join('')}</div>
- <p id="level-does">${effect(n)}</p><p>${tr`It changes the other riders and nothing else. Your horse, the fences and the time allowed stay as they are.`}</p><p>${tr`A career has a setting of its own.`}</p></div>`)
+ <p id="level-does">${effect(n)}</p><p>${tr`The career has its own setting.`}</p></div>`)
  const bar=ui.querySelector<HTMLInputElement>('#level-set')!,show=()=>bar.style.setProperty('--v',(+bar.value/most*100)+'%')
  show();bar.oninput=()=>{
   const v=whole(+bar.value);kept().level=v;settings();show()

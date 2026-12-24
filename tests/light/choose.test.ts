@@ -46,7 +46,7 @@ assert(share>.3&&share<.7,'as often one as the other')
 // Fine hands over the very same course, so old records and gold stay what they are.
 chosen.seed=99;chosen.sky=Sky.Fine
 const ring=visit(coursesAt(1)[3],1,2,false);assert(challenge(ring))
-assert.equal(withWeather(ring),ring);assert.equal(withWeather(trails[0]),trails[0]);assert.equal(toRider(ring),'Good ground. It is all up to you.')
+assert.equal(withWeather(ring),ring);assert.equal(withWeather(trails[0]),trails[0]);assert.equal(toRider(ring),'')
 chosen.sky=Sky.Rain
 const wet=withWeather(ring),land=withWeather(trails[0])
 assert.notEqual(wet,ring);assert.equal(ring.conditions,undefined);assert(everWet(conditionsOf(wet)))

@@ -34,7 +34,7 @@ try{
   assert.equal(await paused(),0)
   // Read the clock and stop the picture in one step. The ride lasts six
   // seconds and could be over before a second request arrives.
-  const before=await (await p.waitForFunction(()=>{const t=document.querySelector('#clock')?.textContent;return t>='0:00.55'&&(window.stallAgain=true,t)},null,{polling:80})).jsonValue()
+  const before=await (await p.waitForFunction(()=>{const t=document.querySelector('#clock')?.textContent;return parseFloat(t)>=.55&&(window.stallAgain=true,t)},null,{polling:80})).jsonValue()
   await p.waitForSelector('[data-act="continue"]')
   // The ride goes on without a picture for up to three seconds. Then the
   // guard holds the clock until the rider continues.

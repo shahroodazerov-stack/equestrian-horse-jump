@@ -159,7 +159,7 @@ def write(path, meshes):
         n = np.c_[np.round(d['n'] * 127), np.zeros(len(d['n']))].astype('i1'); f = d['f'].ravel()
         out.append(dict(name=name, primitives=[dict(attributes=dict(POSITION=put(d['p'].astype('f4'), 'VEC3', span=True), NORMAL=put(n, 'VEC3', True, stride=4), TEXCOORD_0=put(np.round(np.clip(d['uv'], 0, 1) * 65535).astype('u2'), 'VEC2', True), COLOR_0=put(np.round(np.clip(d['c'], 0, 1) * 255).astype('u1'), 'VEC4', True)), indices=put(f.astype('u4' if len(d['p']) > 65535 else 'u2'), 'SCALAR', target=34963))]))
         print(name, len(d['f']), 'triangles')
-    g = dict(extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], asset=dict(version='2.0', generator='The Last Stride'), scene=0, scenes=[dict(nodes=list(range(len(out))))], nodes=[dict(name=m['name'], mesh=i) for i, m in enumerate(out)], meshes=out, buffers=[dict(byteLength=len(data))], bufferViews=views, accessors=acc)
+    g = dict(extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], asset=dict(version='2.0', generator='Showjumper'), scene=0, scenes=[dict(nodes=list(range(len(out))))], nodes=[dict(name=m['name'], mesh=i) for i, m in enumerate(out)], meshes=out, buffers=[dict(byteLength=len(data))], bufferViews=views, accessors=acc)
     doc = json.dumps(g, separators=(',', ':')).encode(); doc += b' ' * (-len(doc) % 4)
     open(path, 'wb').write(struct.pack('<4s4I', b'glTF', 2, len(doc) + len(data) + 28, len(doc), 0x4E4F534A) + doc + struct.pack('<II', len(data), 0x004E4942) + bytes(data)); print((len(doc) + len(data)) // 1024, 'KB')
 

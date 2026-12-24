@@ -11,7 +11,7 @@ import {school,wasm} from './school'
 // The three settings the career has had are three places on this line.
 assert.deepEqual(formerly.map(others),[{rail:1.25,pace:.982},{rail:1,pace:1},{rail:.72,pace:1.02}])
 for(let n=step;n<=most;n+=step){const a=others(n-step),b=others(n);assert.ok(b.rail<a.rail&&b.pace>a.pace,'Not stronger at '+n)}
-assert.deepEqual([0,20,50,80,100,110].map(word),['Quieter than first shows','First shows','National','International','Five stars, as in real life','Harder than real life'])
+assert.deepEqual([0,20,50,80,100,110].map(word),['Below first shows','First shows','National','International','Five star','Above five star'])
 assert.deepEqual([-9,42.6,47.4,400].map(whole),[0,45,45,110])
 // Nothing changes for whoever has not chosen.
 const classes=[0,1,3,5,8].map(site=>visit(coursesAt(site)[0],site,0,stops[site].sand))
@@ -24,8 +24,8 @@ assert.ok(one[0]<one[3]&&one[3]<one[6]&&one[6]<=one[7]&&none[0]<none[6],'A stron
 // What is proposed, and why.
 const base:Seen={fences:7,jumped:7,met:7,down:0,stops:0,done:true,swift:.93,pace:6,cost:[]},q=(o:Partial<Seen>)=>propose({...base,...o})
 assert.deepEqual([q({}),q({swift:.96}),q({swift:1.02}),q({met:5,down:1}),q({met:3,down:2,stops:1}),q({done:false,met:2,stops:3})].map(p=>p.level+' '+p.aids),['50 club','65 club','80 expert','20 club','10 guided','10 guided'])
-assert.equal(because({...base,met:5,cost:[['turn',3]]}),'You met 5 of 7 fences right. The turns cost you balance.')
-assert.equal(because(base),'You met all 7 fences right.')
+assert.equal(because({...base,met:5,cost:[['turn',3]]}),'5 of 7 fences right. Work on the turns.')
+assert.equal(because(base),'7 of 7 fences right.')
 // The beginner of the tests is offered a field for a beginner, with facts.
 const c=lessons[honest],told=new Map<string,number>()
 for(let seed=1;seed<=12;seed++){

@@ -10,14 +10,16 @@ import {coreOf} from '../riding-core'
 import {Run} from '../run'
 import {announce,ui} from '../ui'
 import {page} from '../app/flow'
-import {entrant,entryName,ordinal,teamFlag,time} from '../app/format'
+import {entrant,entryName,ordinal,teamFlag} from '../app/format'
 import {career} from '../app/pages/career'
 import {onScreen} from '../app/screens'
 import {on} from '../app/actions'
 import {app} from '../app/state'
-import {report} from './report'
+import {covers,report} from './report'
 import {tr} from '../../content/text'
 import {boardOf,meaning,type Row,type Standing} from './finish-words'
+import {rider,seconds,timeOf} from './names'
+import {free} from './lens'
 import './finish.css'
 
 const beat={result:2900,board:5600}
@@ -53,15 +55,15 @@ export function ownStanding(q:{body:string,actions:string}):Standing|undefined{
  })
  return {open:!!next,waiting:next?.textContent===tr`To the jump-off`,points:sum>=0,cut:rows.length>6,rows}
 }
-const clock=(r:Row)=>r.clock??(r.time===undefined?'':time(r.time))
+const clock=(r:Row)=>r.clock??(r.time===undefined?'':seconds(r.time))
 function line(r:Row,slot:number){
- return `<div class="tvrow${r.you?' me':''}" style="--slot:${slot}"><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${r.name}</b><span class="tvhorse">${r.horse}</span><span class="n">${r.faults??tr`Out`}</span><span class="t">${clock(r)}</span></div>`
+ return `<div class="tvrow${r.you?' me':''}" style="--slot:${slot}"><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}</b><span class="tvhorse">${r.horse}</span><span class="n">${r.faults??tr`EL`}</span><span class="t">${clock(r)}</span></div>`
 }
 function result(){
  const r=app.lastResult.result,p=entrant(),said=meaning({score:r.score,time:r.time,limit:app.course.limit,standing:board})
  const place=board&&!board.waiting?board.rows.find(q=>q.you)?.place:0
- return {said,html:`<div class="tvresult"><div class="tvwho">${teamFlag(p.team)}<b>${p.name}</b><span>${entryName(app.course,app.horse)}</span></div>
- <div class="tvsum"><strong class="tvtime">${time(r.time)}</strong><span class="tvfaults${r.score?' some':''}"><b>${+r.score.toFixed(2)}</b><small>${r.score===1?tr`fault`:tr`faults`}</small></span>${place?`<span class="tvplace"><b>${ordinal(place)}</b><small>${board!.open?tr`so far`:tr`place`}</small></span>`:''}</div><p>${said}</p></div>`}
+ return {said,html:`<div class="tvresult"><div class="tvwho">${teamFlag(p.team)}<i>${p.team}</i><b>${rider(p.name)}</b><span>${entryName(app.course,app.horse)}</span></div>
+ <div class="tvsum"><strong class="tvtime">${timeOf(app.course,r.time)}</strong><span class="tvfaults${r.score?' some':''}"><b>${+r.score.toFixed(2)}</b><small>${r.score===1?tr`fault`:tr`faults`}</small></span>${place?`<span class="tvplace"><b>${ordinal(place)}</b><small>${board!.open?tr`so far`:tr`place`}</small></span>`:''}</div>${said?`<p>${said}</p>`:''}</div>`}
 }
 // Called at the finish in place of the report. Whatever is no ordinary finish
 // goes straight on: a lesson, a round that ended early, a test in the dressage.
@@ -69,7 +71,7 @@ export function finish(){
  page('results','verdict');began=performance.now();part='result';board=standing()
  const {said,html}=result()
  ui.innerHTML=`<div class="tele"><button class="tvnext" data-act="verdict" data-first aria-label="${tr`To the report`}"></button>${html}</div>`
- announce(tr`${time(app.lastResult.result.time)}. ${said}`)
+ announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${said}`)
  roll();requestAnimationFrame(turn)
 }
 // In a ring the horse canters on after the line, the stand claps and the voices
@@ -79,12 +81,21 @@ export function verdict(){
  began=performance.now();part='result';board=standing()
  const {said,html}=result()
  host.className='tele';host.innerHTML=html
- announce(tr`${time(app.lastResult.result.time)}. ${said}`)
+ announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${said}`)
  requestAnimationFrame(turn)
 }
-// How far the pair moves to the right in the picture, as a share of half its
-// width, so that no leg is behind the board.
-export const aside=()=>innerWidth>innerHeight*1.25?.3:0
+// The part of the picture that the plates leave free. Measured once for each
+// plate and each window: the pair stands there, web/interface/lens.ts.
+let room=free({w:1,h:1}),measured=''
+export function beside(){
+ const all=[...document.querySelectorAll('.tvresult,.tvboard')].filter(e=>(e as HTMLElement).offsetWidth),is=innerWidth+'x'+innerHeight+all.map(e=>e.className).join()
+ if(is!==measured){
+  measured=is
+  const at=all.map(e=>({r:(e as HTMLElement).offsetLeft+(e as HTMLElement).offsetWidth,t:(e as HTMLElement).offsetTop})),win={w:innerWidth,h:innerHeight}
+  room=free(win,at.length?{r:Math.max(...at.map(q=>q.r))+.012*win.w,t:Math.min(...at.map(q=>q.t))}:undefined)
+ }
+ return room
+}
 export const televised=()=>app.lessonAt<0&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
 // They cross the line once more, then the fence that decided, or the last one.
 function roll(){
@@ -96,10 +107,11 @@ function roll(){
 function turn(){
  if(!part||!['results','away'].includes(app.screen)||!document.querySelector('.tele')){part='';return}
  const age=performance.now()-began,here=app.screen==='away'
+ if(!here){const q=beside();covers(2*q.x-1,1-2*q.y)}
  if(part==='result'&&age>beat.result){if(board&&board.rows.length>1){part='board';began=performance.now();list()}else if(!here){show();return}}
  else if(part==='board'){
   if(age>beat.board&&!here){show();return}
-  if(age>650)document.querySelector('.tvboard')?.classList.add('placed')
+  if(age>420)document.querySelector('.tvboard')?.classList.add('placed')
  }
  requestAnimationFrame(turn)
 }
@@ -107,10 +119,11 @@ function turn(){
 function list(){
  const {shown,mine}=boardOf(board!.rows),me=shown[mine],rest=shown.filter(r=>!r.you)
  const box=document.createElement('div');box.className='tvboard';box.style.setProperty('--rows',String(shown.length))
- const title=board!.waiting?tr`Through to the jump-off`:board!.open?tr`After this round`:tr`Standings`
+ const title=board!.waiting?tr`Jump-off`:board!.open?tr`Standings`:tr`Result`
  box.innerHTML=`<div class="tvhead"><span>${title}</span><span>${board!.points?tr`Total`:tr`Faults`}</span><span>${tr`Time`}</span></div><div class="tvrows">${shown.map((r,i)=>`<i class="tvno" style="--slot:${i}">${board!.waiting?'':r.place||''}</i>`).join('')}${rest.map((r,i)=>line(r,i).replace('style="',`data-to="${i<mine?i:i+1}" style="`)).join('')}${line(me,shown.length-1).replace('style="',`data-to="${mine}" style="`)}</div>`
  for(const e of box.querySelectorAll<HTMLElement>('[data-to]'))e.style.setProperty('--to',e.dataset.to!)
- document.querySelector('.tele')?.append(box);document.querySelector('.tvresult')?.classList.add('small')
+ // The line of the pair says what the large plate said, so that one goes.
+ document.querySelector('.tvresult')?.replaceWith(box)
 }
 function show(){
  if(!part)return

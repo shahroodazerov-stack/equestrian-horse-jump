@@ -74,7 +74,7 @@ export async function saveClip(){
  if(app.filming){
   const f=app.filming;app.filming=undefined;b?.classList.remove('live');if(b)b.textContent=tr`Save clip`
   const {blob,ending}=await f.stop()
-  if(blob.size)toast(tr`Saved ${await saveFile(`The Last Stride ${stamp()}.${ending}`,blob)}`)
+  if(blob.size)toast(tr`Saved ${await saveFile(`Showjumper ${stamp()}.${ending}`,blob)}`)
   return
  }
  try{app.filming=film(canvas,app.audio.tap())}catch{toast(tr`This browser cannot save video.`);return}

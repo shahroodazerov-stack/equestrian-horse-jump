@@ -1,20 +1,15 @@
-/* Television in the ring: a word, its cause and one line. Red is a fault. */
-#word{position:absolute;left:0;top:0;width:max-content;padding:.22em 1.6em .3em .75em;opacity:0;font-stretch:100%;text-shadow:0 1px .4em #000b,0 0 2px #0009;background:linear-gradient(90deg,#0b0d0ba6,#0b0d0b80 62%,#0b0d0b00);visibility:hidden}
-#word:before{content:'';position:absolute;left:0;top:0;bottom:0;width:.2em;background:var(--white)}
-#word.fault:before{background:var(--flag,#d0312a)}
-#word b{display:block;font:560 1.72em/1.12 var(--serif);letter-spacing:-.01em}
-#word span{display:block;font-size:1.08em;font-weight:560;font-stretch:90%;line-height:1.25;margin-top:.1em}
-/* Left of the horse the line stays at the horse's side. */
-#word.left{padding:.22em .75em .3em 1.6em;text-align:right;background:linear-gradient(270deg,#0b0d0ba6,#0b0d0b80 62%,#0b0d0b00)}
-#word.left:before{left:auto;right:0}
-/* A really good jump needs no word: the line alone, in chalk. */
-#word.quiet{height:2.4em;width:.2em;padding:0;background:none}
-#word.show{visibility:visible;animation:word var(--for,1.2s) linear both}
-@keyframes word{0%{opacity:0}9%{opacity:1}84%{opacity:1}to{opacity:0}}
+/* In the ring: a word after the fence, its cause, and one line. A fault stands
+   on red. The way of the horse stays free: beside.ts says where they stand. */
+#word{position:absolute;left:0;top:0;width:max-content;display:grid;justify-items:start;visibility:hidden}
+#word b{font-size:1.62em;font-weight:760;font-stretch:80%;line-height:1;background:var(--plate);padding:.26em .5em .28em}
+#word.fault b{background:var(--red)}
+#word span{font-size:1.08em;font-weight:600;line-height:1.2;background:var(--plate);padding:.24em .75em .3em}
+#word.left{justify-items:end}
+/* A good jump needs no word: a white edge beside the horse is enough. */
+#word.quiet{height:2.2em;width:.3em;background:#fff}
+#word.show{visibility:visible}
 #prompt.beside{left:0;top:0;bottom:auto;transform:none}
-#prompt.beside.left{align-items:flex-end}
 /* They take turns. Only the call to jump may not wait. */
 .telling #prompt:not(:has(#cue.ready)){visibility:hidden}
 .hud-off #word{display:none}
 #prompt.hers{visibility:hidden}
-@media (prefers-reduced-motion:reduce){#word.show{animation-timing-function:step-end}}

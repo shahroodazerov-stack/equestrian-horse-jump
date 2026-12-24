@@ -11,6 +11,7 @@ import {thousands} from '../show'
 import {RideEvent} from '../sim'
 import {announce,btn} from '../ui'
 import {lookOf} from '../wardrobe'
+import {allowed} from '../interface/names'
 import {input} from './input'
 import {app} from './state'
 export const time=(secs:number)=>{let ticks=Math.round(secs*100);return Math.floor(ticks/6000)+':'+String(Math.floor(ticks%6000/100)).padStart(2,'0')+'.'+String(ticks%100).padStart(2,'0')}
@@ -25,7 +26,7 @@ export const stat=(k:string,v:string)=>`<div class="stat"><span class="tiny">${s
 const flag=(on:boolean)=>on?'checked':''
 export const title=(c:Course)=>c.mode===2?tr`Cross-country`:c.mode===1?tr`Dressage`:tr`Show jumping`
 const counted=(c:Course)=>{const n=c.g.filter(g=>g.k&&!g.alt).length;return c.mode===2?tr`${n} fences`:c.id==='intro'?tr`${n} effort`:tr`${n} efforts`}
-export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' · 20 × 60 m':counted(c)+' · '+thousands(c.len)+' m · '+time(c.limit).slice(0,-3)
+export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' · 20 × 60 m':counted(c)+' · '+thousands(c.len)+' m · '+allowed(c)
 export const guideCanvas=`<canvas class="minimap" id="course" width="972" height="1140" aria-label="${tr`Plan of the course`}"></canvas>`
 const ruleset:Record<string,[string,string][]>={
  'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each 4 s over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
@@ -33,16 +34,16 @@ const ruleset:Record<string,[string,string][]>={
  'Cross-country penalties':[[tr`First refusal`,'20'],[tr`Second refusal`,'40'],[tr`Third refusal`,tr`Out`],[tr`Time, each second over`,'0.4']]
 }
 const notes:Record<string,string>={
- jump:tr`After three rounds the best 45 go on, at most three from each nation. Final A begins from zero and the best 20 reach Final B. Equal faults are placed by time.`,
- short:tr`Both rounds count. Equal faults are placed by the time of the second.`,
- team:tr`Four riders, and the best three count.`,
- dress:tr`The mean of three tests decides, then the last test.`,
- event:tr`Dressage counts as 1.5 times the distance from 100%. The best three of five count for the team. The best 25 jump again for the individual places.`
+ jump:tr`Best 45 after three rounds go to Final A, three per nation at most, and start from zero. Best 20 go to Final B. Equal faults: time decides.`,
+ short:tr`Both rounds count. Equal faults: time of the second round.`,
+ team:tr`Four riders, best three count.`,
+ dress:tr`Mean of three tests, then the last test.`,
+ event:tr`Dressage penalties are 1.5 times the points missing to 100%. Team: best three of five. Best 25 jump again for the individual places.`
 }
 // A fold that opens below the edge of its page comes into view.
 export const reveal=(e:Event)=>{const d=e.target as HTMLDetailsElement;if(d.open)d.scrollIntoView({block:'nearest',behavior:app.cfg.reduced?'auto':'smooth'})}
 // The rules that matter on this course, as the judges would list them.
-export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${app.course.mode===3?a===tr`Time, each 4 s over`?tr`Time, each second over`:a:a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Movements are weighted by their coefficient.${(app.course.id==='music'?` ${tr`In the Freestyle, moving with the music is 14 % of each mark.`}`:'')}`:tr`Pass every fence with the red flag on your right. After a refusal in a combination, start it again from A. The clock keeps running.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
+export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${app.course.mode===3?a===tr`Time, each 4 s over`?tr`Time, each second over`:a:a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Marks count by their coefficient.${(app.course.id==='music'?` ${tr`Freestyle: 14% of each mark is for the music.`}`:'')}`:tr`Red flag on the right. After a refusal in a combination start again from A. The clock runs on.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
 export function toast(txt:string){
  document.querySelector('.notice')?.remove()
  let d=document.createElement('div');d.className='notice';d.textContent=txt;document.body.append(d)
@@ -65,9 +66,14 @@ export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.hor
 }
 // At a venue the city is shown on its own, so leave it out of the title.
 export const townOf=(c:Course)=>landOf(c)?.city??stops[c.circuit?.site??0].city
-export const titleOf=(c:Course)=>c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name)
-export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Challenge`]
-export const kindOf=(c:Course)=>classes[coursesAt(c.circuit!.site).findIndex(q=>q.id===c.id)]??tr`Class`
+// A class is called what it is: Grand Prix 1.40 m. Shows give their classes
+// names of sponsors, and this game has none. The career writes its own.
+export const tall=(c:Course)=>(Math.round(Math.max(...c.g.filter(g=>g.k).map(g=>g.h))*20)/20).toFixed(2)
+// A course built lower or higher has the letters of its height behind its own.
+const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
+const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
+export const titleOf=(c:Course)=>plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
+export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 export const scenery=(c:Course)=>c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
 export function eventLabel(e:RideEvent){
  const name=e.index>=0&&app.course.g[e.index]?label(app.course.g[e.index]):''

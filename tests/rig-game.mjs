@@ -22,7 +22,7 @@ try{
  // A software renderer may trip the game's three-second display hold.
  // Treat that as a real pause, report it, and verify the recovery path.
  const runningOrHeld=async()=>p.waitForFunction(()=>document.querySelector('[data-act=continue]')||
-  document.querySelector('#clock')?.textContent&&document.querySelector('#clock').textContent!=='0:00.00')
+  document.querySelector('#clock')?.textContent&&document.querySelector('#clock').textContent!=='0.00')
  await runningOrHeld()
  console.log('Cinematic',await p.locator('#clock').count()?await p.innerText('#clock'):'held')
  for(const n of [1,2,3]){

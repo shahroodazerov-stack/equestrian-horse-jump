@@ -46,7 +46,7 @@ for(const [c,horse,skill,seed] of [[gp(3,0),1,skills.good,3],[gp(9,2),2,skills.n
    assert.ok(loop.told,'It is said what it was')
    const j=loop.last!;tries++
    if(!first){first=j;told.add(loop.told.lines[0].replace(/[\d.]+/g,'0'));assert.equal(j.word,all[n].word);assert.equal(j.off,all[n].off);assert.equal(j.tick,all[n].tick,'the jump of the round');assert.match(loop.told.lines[1],/^In the round/)}
-   else{assert.deepEqual([j.tick,j.off,j.fore,j.hind,j.word,j.why],[first.tick,first.off,first.fore,first.hind,first.word,first.why],'the same hands, another jump');assert.match(loop.told.lines[1],/^Last time|^Hanneke/)}
+   else{assert.deepEqual([j.tick,j.off,j.fore,j.hind,j.word,j.why],[first.tick,first.off,first.fore,first.hind,first.word,first.why],'the same hands, another jump');assert.match(loop.told.lines[1],/^Last time|^Three in a row/)}
    for(const m of loop.told.lines.join(' ').matchAll(/(\d+)\u00a0cm/g))assert.ok(+m[1]<200&&[j.off,j.fore,j.hind,all[n].off,all[n].fore,all[n].hind].some(v=>v!==undefined&&Math.round(Math.abs(v)*100)===+m[1]),m[0]+' is nobody\'s number')
    assert.equal(loop.told.good,well(j));assert.equal(loop.row,well(j)?k+1:0)
    if(k<30&&loop.row===3)assert.match(loop.told.lines[1],/Three in a row/)
@@ -57,7 +57,7 @@ for(const [c,horse,skill,seed] of [[gp(3,0),1,skills.good,3],[gp(9,2),2,skills.n
    const t=performance.now();loop.again();slowest=Math.max(slowest,performance.now()-t)
    assert.equal(size(r),base,'It has grown');assert.equal(Buffer.from(r.s.buffer,r.s.byteOffset,512).toString('hex'),state,'He stands somewhere else')
   }
-  assert.match(loop.sum,new RegExp(`Fence ${all[n].fence} again, \\d+ time`))
+  assert.match(loop.sum,new RegExp(`Fence ${all[n].fence} again: \\d+ of \\d+ right`))
  }
  assert.equal(JSON.stringify(ride),before,'The round has changed')
 }

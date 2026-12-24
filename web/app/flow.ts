@@ -1,6 +1,5 @@
 import {tr} from '../../content/text'
 import {land,leave,move,tab as turnTab} from '../focus'
-import {wayBack} from '../interface/front'
 import {pressed} from '../tackroom'
 import {goOn} from '../show/away'
 import {entered} from '../show/entrance'
@@ -34,9 +33,9 @@ export function page(name:string,back='home'){
  app.reel=undefined;if(app.view)app.view.optics.side=0
  if(app.opening)entered()
  app.opening=false;app.openUntil=0;app.directed=undefined
- finishPresentation();app.backPage=wayBack(name,back);app.screen=name;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
+ finishPresentation();app.backPage=back;app.screen=name;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 export function confirmation(name:string,title:string,desc:string,act:string,yes:string,back='pause'){
- page(name,back);panel(title,'','<p>'+desc+'</p>',primary(act,yes)+btn('back',tr`Cancel`),false,'')
+ page(name,back);panel(title,'',desc?'<p>'+desc+'</p>':'',primary(act,yes)+btn('back',tr`Cancel`),false,'')
 }
 function go(name:string){
  if(name.startsWith('c-'))career.act(name)
@@ -95,5 +94,5 @@ on('back',()=>{
 })
 on('reload',()=>location.reload())
 on('gl',()=>{let url=new URL(location.href);url.searchParams.set('graphics','gl');location.replace(url.href)})
-on('full',()=>{if(window.desktop)window.desktop.fullscreen();else if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast(tr`Full screen unavailable in this view.`))})
+on('full',()=>{if(window.desktop)window.desktop.fullscreen();else if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast(tr`Full screen is not available.`))})
 on('quit',()=>window.desktop?.quit())

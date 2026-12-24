@@ -1,10 +1,10 @@
-// The strap, lower left: who rides, faults, time. Above it, in the same
-// columns, one line to hold the round against: the time to beat, the gap to the
-// leader when it is measured, or what the clock allows. Television, so it is
-// flat and calm: what does not change steps back after four seconds.
+// The strap, lower left, one line: flag, country, rider, horse, faults, time.
+// Above it, in the same columns, one line to hold the round against: the time to
+// beat, the gap to the leader when it is measured, or what the clock allows.
 import './strap.css'
 import {tr} from '../../content/text'
 import {el} from '../ui'
+import {rider} from './names'
 
 export type Tone='ahead'|'behind'|'warn'|''
 export type Line={text:string,value?:string,tone?:Tone,wide?:boolean}
@@ -17,7 +17,7 @@ export type Reading={
  line?:Line
 }
 export const strapHtml=(flag:string,team:string,name:string,horse:string,score:boolean)=>`<div class="strap${score?' test':''}"><div class="above" id="clocktag" hidden><span></span><b></b></div>
- <div class="me"><span class="who"><img src="${flag}" alt="${team}" width="60" height="40"><b>${name}</b><small>${horse}</small></span><span class="pens" id="pens"><span class="sr">${score?tr`Score`:tr`Faults`}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">${tr`Time`}</span><b id="clock"><i></i><span></span><i></i></b><i class="left"></i></span></div></div>`
+ <div class="me"><span class="who"><img src="${flag}" alt="" width="60" height="40"><i>${team}</i><b>${rider(name)}</b><small>${horse}</small></span><span class="pens" id="pens"><span class="sr">${score?tr`Score`:tr`Faults`}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">${tr`Time`}</span><b id="clock"><i></i><span></span><i></i></b><i class="left"></i></span></div></div>`
 
 // What has not changed for four seconds gives way to the picture.
 const rest=4000
@@ -35,8 +35,8 @@ export function strap(r:Reading){
  if(!clock)return
  // The hundredths run too fast to be read. They keep their place and appear
  // when the clock stands.
- const ticks=Math.round(r.seconds*100),m=Math.floor(ticks/6000),n=Math.floor(ticks%6000/100),bare=!m&&!r.minutes,zero=n<10?'0':'',[min,sec,hun]=clock.children
- put(min,m+':'+(bare?zero:''));const part=String(ticks%100).padStart(2,'0')
+ const ticks=Math.round(r.seconds*100),m=r.minutes?Math.floor(ticks/6000):0,n=Math.floor(ticks/100)-60*m,bare=!r.minutes,zero=n<10?'0':'',[min,sec,hun]=clock.children
+ put(min,bare?'':m+':');const part=String(ticks%100).padStart(2,'0')
  // There whole seconds are enough.
  put(sec,(bare?'':zero)+n+(r.minutes?'':'.'+part[0]));put(hun,r.minutes?'.'+part:part[1])
  min.classList.toggle('gone',bare)

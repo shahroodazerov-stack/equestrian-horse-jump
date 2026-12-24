@@ -18,7 +18,7 @@ import {app} from '../state'
 import {pick} from './brief'
 // The horse behind the first page. He stays on the pages that lie over him and
 // is led away before anything else needs the canvas.
-const barn=barnFront(),over=['home','else','settings','aids','level','comp','circuit','train','field','archive','career','found','today']
+const barn=barnFront(),over=['home','settings','aids','level','comp','circuit','train','field','archive','career','found','today']
 new MutationObserver(()=>{if(!barn.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))barn.page();else barn.close()}).observe(ui,{childList:true})
 let warm=false
 export function goHome(){
@@ -27,7 +27,7 @@ export function goHome(){
  quality(true)
  // At the start one arena is built and drawn once, out of sight, so that the
  // first ride does not wait for it. After a ride its arena simply stays.
- if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO')}
+ if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}
  front();barn.open()
 }
 // The next step of the riding lesson, until all eight are ridden clear.

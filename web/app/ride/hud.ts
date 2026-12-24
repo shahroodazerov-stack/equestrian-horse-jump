@@ -28,7 +28,8 @@ import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
 import {onRide} from './listen'
-import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,time,titleOf,townOf} from '../format'
+import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
+import {allowed,minutes,timeOf} from '../../interface/names'
 import {input} from '../input'
 import {app,canvas} from '../state'
 const replaySize=new ResizeObserver(([entry])=>{
@@ -81,7 +82,7 @@ export function updateHud(){
  const screenHud=el('hud')
  screenHud.hidden=!app.hud||live&&app.cfg.hud===2
  screenHud.dataset.pace=s[4].toFixed(1)
- let fault=j?j.marks.length?app.run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),clock=time(courseTime)
+ let fault=j?j.marks.length?app.run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),clock=timeOf(app.course,courseTime)
  app.view.land.board(clock,fault,boardLine(),j?tr`MOVEMENT  ${Math.min(j.index+1,j.moves.length)}`:s[29]===1?tr`FINISH`:tr`NEXT   ${(g?label(g):tr`FINISH`)}`)
  if(app.screen==='replay')replayMoment()
  near=j?undefined:approach(app.course,s)
@@ -151,7 +152,7 @@ function above(limit:number,late:number):Line|undefined{
  const first=live?leader():undefined
  if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${first.name}`,value:watch(first.time,xc)}
  // Nobody to beat: at the start the time allowed is said once.
- if(live&&limit&&s[26]<5)return {text:tr`Time allowed`,value:xc?time(limit).slice(0,-3):tr`${limit} s`}
+ if(live&&limit&&s[26]<5)return {text:tr`Time allowed`,value:allowed(app.course)}
 }
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 function testCue():[string,string,boolean?]|undefined{
@@ -240,7 +241,7 @@ function replayMoment(){
   const age=s[0]-j.saluteTick
   if(age<192)el('moment').textContent=j.done?tr`Final salute`:age<39?tr`Gather reins`:age<67?tr`Release right hand`:age<129?tr`Salute`:tr`Retake contact`
  }
- ;(el('seek') as HTMLInputElement).value=String(s[0]);el('replayclock').textContent=time(s[0]/120)+' / '+time(app.run.rec.ticks/120)
+ ;(el('seek') as HTMLInputElement).value=String(s[0]);el('replayclock').textContent=minutes(s[0]/120)+' / '+minutes(app.run.rec.ticks/120)
 }
 // What the buttons do.
 on('hud',()=>{app.hud=!app.hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',app.hud)})
