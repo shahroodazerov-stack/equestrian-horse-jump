@@ -132,8 +132,9 @@ export function heard(steps:Steps|undefined,s:Float32Array,version:number):Heard
  }else if(version>=since&&s[Aid.Leg]>.04)h.leg.push({t:.5*(1-clip(s[Aid.Leg])),beat:s[Aid.Beat]})
  return h
 }
-// seed is the number of the horse: every one has an ear of his own for the rider.
-export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefined,free:number,seed:number){
+// seed is the number of the horse: every one has an ear of his own for the rider. lashes is how
+// much of his answer to a kick is tail (temper.ts has the rest of it).
+export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefined,free:number,seed:number,lashes=1){
  if(version<22)return
  const h=heard(steps,s,version),far=1-.6*smooth(clip(s[36])/.6),own=seed%2?1:0,w=free
  // Of two aids in a row the stronger answer counts, so that a new one does not cut off the old one.
@@ -155,7 +156,7 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
   // leg and pushes, and the root of the tail that comes up with it.
   m.tuck+=.055*push;m.sink+=.012*push;m.up+=.010*push;m.flag+=.34*push;m.step+=.10*push;m.bounce+=.05*push
   m.puff+=.42*puff;m.nostril+=.45*open;m.neck-=.022*puff;m.ears[0]+=.55*ahead;m.ears[1]+=.55*ahead
-  m.swish+=(own?1:-1)*.85*clip(lash,-1,1);m.clamp+=.25*shut;m.ears[own]-=.35*flat;m.ears[1-own]-=.45*back
+  m.swish+=(own?1:-1)*(.30+.55*lashes)*clip(lash,-1,1);m.clamp+=.25*shut;m.ears[own]-=.35*flat;m.ears[1-own]-=.45*back
  }
  // The hand: the jaw lets go first and the poll a moment after it, to the side of that rein.
  for(const [list,side] of [[h.left,1],[h.right,-1]] as const)if(list.length){
