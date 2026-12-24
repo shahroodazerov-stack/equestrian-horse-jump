@@ -44,7 +44,7 @@ export const lines:((v:View)=>Line)[]=[
   v.turn?v.turn>0?tr`Turn {right}.`:tr`Turn {left}.`:v.strides<14?tr`Look at the middle of the fence.`:tr`Straight on. Look for ${v.next}.`,
  // Leg in the beat
  v=>!v.canter?canter(v):v.next>v.last?tr`Through the flags.`:v.missed?between_():
-  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One push in every stride.`:v.power<.5||v.idle>2?tr`{jump} Legs, on every third beat.`:tr`Good canter. Keep it.`,
+  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One push a stride.`:v.power<.5||v.idle>2?tr`{jump} Legs, on every third beat.`:tr`Good canter. Keep it.`,
  // Take and give
  v=>{
   if(!v.canter)return canter(v)
@@ -63,8 +63,8 @@ export const lines:((v:View)=>Line)[]=[
   if(!v.legs&&(inside||v.strides<7))return {stay:pair===2?tr`Hold {down}. {collect}, and let go.`:tr`Hold {up}.`}
   // A hand in every stride keeps him short, and the leg with it keeps him cantering. One that
   // stays closed he leans on.
-  if(pair===2)return inside||v.strides<7?{stay:v.against>.3?tr`Let go. ${v.horse} leans on you.`:tr`{collect} and give, in every stride. {jump} with it.`}:tr`${between} m again. Seven short strides.`
-  return !inside&&(v.landed<2.6||!v.legs)?tr`${between} m again. Five long strides.`:!inside&&v.landed<6?tr`Longer reins, {reinOut} twice.`:v.missed&&!inside?between_():{stay:tr`{jump} longer, in every stride.`}
+  if(pair===2)return inside||v.strides<7?{stay:v.against>.3?tr`Let go. ${v.horse} leans on you.`:tr`{collect} and give, once a stride. {jump} with it.`}:tr`${between} m again. Seven short strides.`
+  return !inside&&(v.landed<2.6||!v.legs)?tr`${between} m again. Five long strides.`:!inside&&v.landed<6?tr`Longer reins, {reinOut} twice.`:v.missed&&!inside?between_():{stay:tr`{jump} longer, once a stride.`}
  },
  // Go with him
  v=>{
