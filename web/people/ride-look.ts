@@ -5,17 +5,19 @@
 import type {Course,P} from '../../content/courses'
 import {clip} from '../mesh'
 import {nearest} from '../sim'
+import {aidsLength,aidsOf,trackAids,type Aids} from './ride-aids'
 const {sin,cos,atan2,hypot,tanh,abs,max,min,sign}=Math
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 // The farthest that a head goes on a horse at speed: beyond it he is an owl.
 export const FARTHEST=.87
 // Two stages each for head, shoulders and hips, the three of the tick before, and where on the
 // way he is. The way is always that of the course, so that a replay looks where the ride did.
+// Behind them lie the springs of ride-aids.ts: what his body does with leg, seat and reins.
 export type Regard=number[]
-export const newRegard=():Regard=>[0,0,0,0,0,0,0,0,0,0]
+export const newRegard=():Regard=>Array(aidsLength).fill(0)
 export function regard(a:Regard,c:Course,s:Float32Array,path:readonly P[]){
  if(c.mode!==1&&path.length>2)a[9]=nearest(path as P[],s[1],s[2],a[9])
- trackRegard(a,regardAim(c,s,path,a[9]))
+ trackRegard(a,regardAim(c,s,path,a[9]));trackAids(a,s)
 }
 const relative=(s:Float32Array,p:readonly number[])=>{
  const dx=p[0]-s[1],dv=p[1]-s[2],front=dx*sin(s[3])+dv*cos(s[3]),side=dx*cos(s[3])-dv*sin(s[3])
@@ -68,5 +70,5 @@ export function trackRegard(a:Regard,{head,chest}:{head:number,chest:number}){
  const lead=abs(a[1])<abs(chest)&&a[1]*chest>0?a[1]:chest*a[1]>0?chest:0
  go(2,.33*lead,.045,.0042);go(3,a[2],.060,.0038);go(4,.42*a[3],.05,.002);go(5,a[4],.06,.002)
 }
-export const regardOf=(a:Regard,lag=0)=>({head:a[1]+lag*(a[6]-a[1]),chest:a[3]+lag*(a[7]-a[3]),hips:a[5]+lag*(a[8]-a[5])})
-export type Looking={head:number,chest:number,hips:number}
+export const regardOf=(a:Regard,lag=0)=>({head:a[1]+lag*(a[6]-a[1]),chest:a[3]+lag*(a[7]-a[3]),hips:a[5]+lag*(a[8]-a[5]),aids:aidsOf(a,lag)})
+export type Looking={head:number,chest:number,hips:number,aids?:Aids}

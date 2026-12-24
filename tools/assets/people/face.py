@@ -91,10 +91,18 @@ def bake(lib, which, out, data):
     def arch(v0, v):
         a, b = v0 - E, v - E; fr = lambda z: np.interp(abs(z), side_, front_, right=-.05); way = np.linalg.norm(b - a, axis=1); m = (a[:, 0] > fr(a[:, 2]) + .0002) & (a[:, 1] > low_ - .004) & (a[:, 1] < high_ + .002) & (abs(a[:, 2]) < .030) & (way > 1e-5)
         need = fr(b[:, 2]) + np.minimum(.0014, a[:, 0] - fr(a[:, 2])); v = v.copy(); v[:, 0] = np.where(m, np.maximum(v[:, 0], E[0] + need), v[:, 0]); return v
+    # A fold that a smile draws is a soft hollow. Turned point by point its far wall caught the
+    # sun like a wet streak, so the turn is spread over the neighbours, except close to the lids.
+    from scipy.sparse import coo_matrix as pairs_; e_ = np.vstack([F1[:, [0, 1]], F1[:, [1, 2]], F1[:, [2, 0]]]); e_ = np.unique(np.sort(np.vstack([e_]), 1), axis=0); near_ = pairs_((np.ones(2 * len(e_)), (np.r_[e_[:, 0], e_[:, 1]], np.r_[e_[:, 1], e_[:, 0]])), shape=(len(V1),) * 2).tocsr(); many_ = np.asarray(near_.sum(1)).ravel()
+    J_ = [h.joint('joint-l-eye'), h.joint('joint-r-eye')]; far_ = np.clip((np.min([np.linalg.norm(V1 - c, axis=1) for c in J_], 0) - .021) / .010, 0, 1)[:, None]
+    def soft_(d):
+        s = d
+        for _ in range(14): s = .35 * s + .65 * (near_ @ s) / many_[:, None]
+        return d + (s - d) * far_
     P, N = [], []; clear = round_the_eye(h, data)
     for title, mix in SHAPES:
         d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
-        V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); V2 = arch(V1, V2) if title[:3] in ('smi', 'gri', 'nos', 'pre', 'dow') else V2; p = (V2 - V1)[own] @ M.T; n = (normals(V2, F1) - n0)[own] @ M.T
+        V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); V2 = arch(V1, V2) if title[:3] in ('smi', 'gri', 'nos', 'pre', 'dow') else V2; p = (V2 - V1)[own] @ M.T; n = (soft_(normals(V2, F1) - n0) * (.8 if title[:3] in ('smi', 'che', 'nos') else 1.))[own] @ M.T
         h.raw = raw + sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); p[inside] = (fitted() - still)[tooth] @ M.T; n[inside] = 0; h.raw = raw
         # The skin follows only as far as it hangs on the head.
         P.append(np.vstack([p, (p[near] * w[..., None]).sum(1)])); N.append(np.vstack([n, np.zeros((nh, 3))]))
