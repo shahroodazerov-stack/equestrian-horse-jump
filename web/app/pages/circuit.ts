@@ -47,8 +47,8 @@ function done(c:Course){
 // One press takes the next one of a few: horse, ground, light and weather.
 const turn=(act:string,at:number,names:string[])=>names.length<2?'':`<button class="secondary" data-act="${act}${(at+1)%names.length}" aria-label="${names[at]}">${names[at]}</button>`
 function classRow(){
- const tracks=coursesAt(app.site),nation=placeAt(app.site).flag
- return `<div class="events" role="group" aria-label="${tr`Class`}">${[0,2,1,3].map(i=>{const c=tracks[i],q=done(c);return `${press('class'+i,i===app.track)}<b>${classes[i]}</b><span>${tall(c)} m</span><span>${tr`${fences(c)} fences`}</span>${q.place?`<em>${ribbon(q.place,nation)}${ordinal(q.place)}</em>`:''}${q.best?`<em>${q.best}</em>`:''}</button>`}).join('')}</div>`
+ const tracks=coursesAt(app.site)
+ return `<div class="events" role="group" aria-label="${tr`Class`}">${[0,2,1,3].map(i=>{const c=tracks[i],q=done(c);return `${press('class'+i,i===app.track)}<b>${classes[i]}</b><span>${tall(c)} m</span><span>${tr`${fences(c)} fences`}</span>${q.place?`<em>${ribbon(q.place)}${ordinal(q.place)}</em>`:''}${q.best?`<em>${q.best}</em>`:''}</button>`}).join('')}</div>`
 }
 // The name of the place, as large as it goes, and after it the names of the next ones.
 function names(){
