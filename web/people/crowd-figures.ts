@@ -307,7 +307,7 @@ ${crowdLight}
    if(age!==0?star||turn===1||age<0||age>.24||still>1||crew[i].walk||(i+pass_)%turn===0:abs(free-freeAt[w])>.02){
     const known=age>0&&age<.1&&level===0;if(known)then_.set(data.subarray(at,at+wide*4),at)
     pose(w,i,d,there[j],edge,band);if(level===0&&!known)then_.set(data.subarray(at,at+wide*4),at)
-    posedAt[w]=state.now;freeAt[w]=free;posed++;star?.face.set(o.face)
+    posedAt[w]=state.now;freeAt[w]=free;posed++;if(star){star.face.set(o.face);star.watch(state.x,crew[i].y+1.75,state.z,1-o.look)}
    }
    if(star){star.at(w,d,crew[i].x,crew[i].y,crew[i].z);data[at+55*4]=1;data[at+63*4+3]=0;if(w>=lines)lines=w+1;continue}
    data[at+55*4]=there[j];data[at+63*4+3]=third;if(level)data[at+55*4+3]=0

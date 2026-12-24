@@ -314,6 +314,8 @@ class Person:
                 w = np.array([.50, .155, k * .035]); F, O = np.array([.9, -.25, -k * .35]), np.array([0, 1, -k * .3]); pole = np.array([.2, 0, k * .5]); curl = 50
             elif kind == 'raise':
                 w = sh + np.array([.10 + j(.06), (.44 if legs == 'stand' else .33) + j(.02), k * (.15 + j(.07))]); F, O = np.array([.05, 1, k * .1]), np.array([.3, 0, -k]); pole = sh + np.array([.1, .1, k * .6]); curl = 60 if r.random() < .5 else 8
+            elif kind == 'cheer':                             # both fists up
+                w = sh + np.array([.08, .41, k * .12]); F, O = np.array([.05, 1, k * .04]), np.array([.35, 0, -k]); pole = sh + np.array([.18, .05, k * .6]); curl = 80
             elif kind == 'head':
                 w = eye + np.array([.015, .105, k * .115]); F, O = np.array([-.35, .55, -k * .75]), np.array([-.3, .7, k * .5]); pole = np.array([.18, S + .05, k * .75]); curl = 14
             elif kind == 'mouth':
