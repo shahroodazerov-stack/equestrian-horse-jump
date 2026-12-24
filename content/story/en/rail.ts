@@ -106,7 +106,7 @@ export const rail:Rail={
   ['hanneke','{Fence}. After {prev} you have to shorten straight away.'],
   ['hanneke','{Fence}. Last year {inhere} it was {lastyear}.'],
   ['hanneke','One down, {fence}. {Best} was good.'],
-  ['tomek','Just the one. I’ll put {him} in the ice boots.'],
+  ['tomek','Just the one, and I’ll put {him} in the ice boots.'],
   ['tomek','{Fence}, four faults. I’ll hose the front legs.'],
   ['tomek','One pole. Did you eat today? There’s soup at the lorry.']],
  wet:[

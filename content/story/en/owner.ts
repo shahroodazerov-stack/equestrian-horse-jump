@@ -9,13 +9,13 @@ const know:Answer[]=[
  {say:'No. He’ll find out.',reply:['Fine. Have {him} ready at ten.']}]
 export const owner:Texts={
  condition:[
-  {lines:['I’ve got another one, an eight-year-old called {second}.','I want him clear at {tall} in Dublin this August. Another man says he can do it.'],answers:[
+  {lines:['I’ve got another one, an eight-year-old called {second}.','I want him clear at {tall} in Dublin this August, and another man says he can do it.'],answers:[
    {say:'Yes. This August.',reply:['Good. If it’s no by September he goes to the other man.']},
    {say:'Give him to the other man.',reply:['All right, that was quick.']}]},
-  {lines:['{Horse} is {age} now, and there was no Dublin. Somebody else wants to try.','Is it this August with you, or do I send the lorry?'],answers:[
+  {lines:['{Horse} is {age} now, there was no Dublin, and somebody else wants to try.','Is it this August with you, or do I send the lorry?'],answers:[
    {say:'This August, with me.',reply:['Right. But this is the last time.']},
    {say:'Send the lorry.',reply:['Tomek can have {him} ready on Thursday at ten.']}]},
-  {lines:['{Second} is eight and he costs me money every month. Dublin, {tall}, this summer.','I’ve got an offer for him. I’m asking you first.'],answers:[
+  {lines:['{Second} is eight and he costs me money every month. Dublin, {tall}, this summer.','I’ve got an offer for him, so I’m asking you first.'],answers:[
    {say:'Yes. August.',reply:['Put it in an email, please.']},
    {say:'No. Take the offer.',reply:['Okay. I’ll ring him now.']}]}],
  legs:[
@@ -43,7 +43,7 @@ export const owner:Texts={
   {lines:['{Horse} was {pos} {inplace}, with Valentin.']},
   {lines:['Did you see {horse} {inplace}? Valentin was {pos} with {him}. {He} had the wrong boots on.']}],
  sentback:[
-  {lines:['{Mare} is back. The other man couldn’t do anything with her.','I’d send her to you. I won’t ask for a date.'],answers:[
+  {lines:['{Mare} is back. The other man couldn’t do anything with her.','I’d send her to you, and I won’t ask for a date.'],answers:[
    {say:'Yes. We split the hay. (€2,400)',reply:['Good. She comes on Thursday.']},
    {say:'I haven’t got time for her.',reply:['Okay. I had to ask.']}]},
   {lines:['That mare of mine, {mare}. She’s been with somebody else since {month} and it’s no good.','Can she come to you?'],answers:[

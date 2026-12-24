@@ -20,7 +20,7 @@ export const sunday:Record<'philippa'|'halvard'|'luana'|'valentin',Record<Sunday
   rails:['Somebody sent me your round from {city}. Fence {n} looked all right until it fell.','I saw {faults} faults next to your name in {city}. Mine would have been more, I think.'],
   clear:['You were clear in {city} and only {nth}. You can go faster than that, I’ve seen it.','I timed your round from {city} on the video, and you lose it all in the turns.']},
  luana:{
-  win:['I was on a plane when you won in {city}. I read it when we landed.','You won in {city} and I wasn’t there to stop you. Enjoy it until the next one.',
+  win:['I was on a plane when you won in {city} and read it when we landed.','You won in {city} and I wasn’t there to stop you, so enjoy it until the next one.',
    'I watched you win in {city} on the phone, in the bath. I nearly dropped it.','You won in {city}, so you’re paying for the coffee at the next show.'],
   fell:['I saw the video of your fall in {city} and, sorry, I watched it twice.','Are you walking again after {city}? My knee was blue for three weeks last time.'],
   out:['The list from {city} only says {out}. You have to tell me at the next show.','I looked for your time in {city} and there wasn’t one. I hope you got home early at least.'],
