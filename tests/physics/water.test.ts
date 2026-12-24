@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {setWorld} from '../../web/physics/module'
 import {Water,cell,cells} from '../../web/physics/water'
-import {groundAt,terrain,type Course} from '../../content/courses'
+import {groundAt,type Course} from '../../content/courses'
 import {inWater,trails,waterAt} from '../../content/country'
 import {coursesAt} from '../../content/circuit'
 import {stateSize} from '../../content/ride-events'
@@ -17,7 +17,7 @@ type Way={speed?:number,ticks?:number,from?:number,feet?:(t:number)=>number,legs
 function wade(w:Water,{speed=0,ticks=120,from=0,feet=()=>0,legs=1,x:x0=x,v:v0=v}:Way,look?:(s:Float32Array)=>void){
  const s=new Float32Array(stateSize)
  for(let t=1;t<=ticks;t++){
-  s[0]=from+t;s[1]=x0;s[2]=v0+speed*(t/120);s[4]=speed;s[33]=terrain(s[1],s[2]);s[19]=-1
+  s[0]=from+t;s[1]=x0;s[2]=v0+speed*(t/120);s[4]=speed;s[33]=groundAt(c,s[1],s[2]);s[19]=-1
   for(let k=0;k<4;k++){s[49+4*k]=k<legs?feet(t):2;s[50+4*k]=k*.2}
   w.step(s);look?.(s)
  }
@@ -33,7 +33,7 @@ const wet=(w:Water)=>[...w.rest!].flatMap((r,k)=>r>0?[k]:[]),sum=(w:Water)=>wet(
 // 2. One hoof comes down: a crown, rings that go out as fast as the depth lets them, and
 // then peace. All the while it is the same water.
 {
- const level=waterAt(c,x,v)!-terrain(x,v),w=new Water(c),far:number[]=[];let foam=0,sound=0
+ const level=waterAt(c,x,v)!-groundAt(c,x,v),w=new Water(c),far:number[]=[];let foam=0,sound=0
  wade(w,{ticks:420,feet:t=>t<20?.6:t<30?.6-.06*(t-20):0},s=>{const h=Math.abs(w.height(x+1,v));far.push(h);foam=Math.max(foam,...w.foam!);if(s[0]===60)sound=Math.max(...w.high!)})
 if(process.env.SAY)console.log(level,sound,foam,far.filter((_,i)=>i%15===0).map(h=>+(h*1000).toFixed(2)).join(' '))
  assert.ok(w.splashes.length>0&&w.splashes[0].litres>.02&&w.splashes[0].up>1);assert.ok(foam>.05&&sound>.001)
@@ -63,7 +63,7 @@ if(process.env.SAY)console.log(level,sound,foam,far.filter((_,i)=>i%15===0).map(
 // 6. A bank that reaches into the river takes the water away where it stands, and a hole
 // makes it deeper: the bed is the ground that the horse goes over.
 {
- const step=(h:number)=>({...c,steps:[{p:[x,v-1],d:[0,1],w:6,h,l:.1,flat:3,back:.5}]}) as Course,level=waterAt(c,x,v)!-terrain(x,v)
+ const step=(h:number)=>({...c,steps:[{p:[x,v-1],d:[0,1],w:6,h,l:.1,flat:3,back:.5}]}) as Course,bare={...c,steps:[]} as Course,level=waterAt(c,x,v)!-groundAt(bare,x,v)
  const at=(o:Course)=>{const w=wade(new Water(o),{legs:0}),i=Math.floor(x/cell),j=Math.floor(v/cell);return w.rest![(j&127)*cells+(i&127)]}
- assert.ok(Math.abs(at(c)-level)<.03);assert.equal(at(step(1.5)),0);assert.ok(Math.abs(at(step(-.6))-level-.6)<.03,`${at(step(-.6))} m of water over a hole of 60 cm in ${level} m`)
+ assert.ok(Math.abs(at(bare)-level)<.03);assert.equal(at(step(1.5)),0);assert.ok(Math.abs(at(step(-.6))-level-.6)<.03,`${at(step(-.6))} m of water over a hole of 60 cm in ${level} m`)
 }

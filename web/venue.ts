@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {stops} from '../content/circuit'
 import {waterAt} from '../content/country'
+import {asHome} from '../content/home'
 import {Course} from '../content/courses'
 import {answers} from './answer'
 import {closeRing,openRing} from './arena/planters'
@@ -15,6 +16,7 @@ import {fieldPrints} from './field-print'
 import {flora,sown} from './flora'
 import {Impression} from './footing'
 import {closeTrees} from './forest'
+import {homeland} from './home'
 import {wet} from './impacts'
 import {jumpFlags} from './jump-flags'
 import {lane} from './lane'
@@ -43,30 +45,35 @@ export {water,wet} from './impacts'
 export {obstacle} from './venue/fence'
 export {illumination} from './venue/illumination'
 export {field,letters} from './venue/kit'
-export function venue(sc:T.Scene,first:Course,performanceMode=false,cinematic=false){
+export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=false){
+ // What is ridden for training is drawn at home, see content/home.ts and web/home.
+ const first=asHome(asked)
  // Where courses take turns in one ring, `c` is the one that stands there now,
  // and everything that reads it while the horse moves follows the change.
  const moves=staysHere(first),ring=moves?ringOf(first):first,c:Course=moves?{...first}:first
  roster.length=0;sown.length=0
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
- const enter=c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
- const {sky,updateGround,grove,court,wild,open,crowns}=landscape(sc,ring,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
+ const home=c.home?homeland(sc,c,performanceMode,photo):undefined
+ const enter=home?home.enter:c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
+ const {sky,updateGround,grove,court,wild,open,crowns}=home?{...home,wild:undefined,open:undefined}:landscape(sc,ring,performanceMode,photo),arena=c.mode===2||home?undefined:stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(c.circuit?.site):undefined
  const roofed=['glass','hall'].includes(stops[c.circuit?.site??0].scene)
  // What belongs to the ring itself is planted first and stays.
- if(moves){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
+ if(moves&&!home){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
  const steady=moves?flora(sc,performanceMode,!roofed):undefined
  let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[]
  function build(){
   const before=new Set(sc.children)
-  border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
+  border=!home&&(c.mode===0||c.mode===3)?borders(sc,c,performanceMode):undefined
   const skin=c.mode===2?skins():undefined
   obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
   if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
-  if(!moves)corners(sc,c,performanceMode)
-  islands(sc,c,performanceMode)
+  if(!home){
+   if(!moves)corners(sc,c,performanceMode)
+   islands(sc,c,performanceMode)
+  }
   planted=flora(sc,performanceMode,!roofed);colours=jumpFlags(sc,!roofed)
   standing=sc.children.filter(o=>!before.has(o))
  }
@@ -75,16 +82,17 @@ export function venue(sc:T.Scene,first:Course,performanceMode=false,cinematic=fa
  // A ring where the course changes in a moment has nobody on the grass: the
  // public is seated once, and no groom may stand where the next line goes.
  if(moves)roster.length=seated
- const beds={step:(t:number)=>{steady?.step(t);planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){steady?.select(camera,height);planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
+ const beds={step:(t:number)=>{steady?.step(t);planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){steady?.select(camera,height);planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12);home?.select(camera)}}
  const light=illumination(c)
  sc.userData.punch=c.mode===2?undefined:c.night?[.3,.012]:[.5,.03]
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
- const grass=border||c.mode===1?ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined):undefined
+ const bed=border||home||c.mode===1?ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined):undefined,grass=bed?.turf
  const measured=lit&&photo?lightVenue(sc,c,photo,performanceMode,cinematic):undefined
  const {main,sun}=venueLight(sc,c,{measured,light,sand:!!court,low:performanceMode,rich:cinematic,fords:obs,finish:()=>open?.finish()})
+ home?.lit()
  const waves=c.mode===2?wakes():undefined
  const fragments=new T.InstancedMesh(new T.IcosahedronGeometry(.014,0),new T.MeshLambertMaterial(),360)
  fragments.count=0;fragments.frustumCulled=false;sc.add(fragments)
@@ -93,8 +101,8 @@ export function venue(sc:T.Scene,first:Course,performanceMode=false,cinematic=fa
  const shade=contactShadows(sc,c,!!(border||court),!!court)
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
  const turfLayer=guide&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
- const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):undefined
- const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode):undefined
+ const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):home?.blades
+ const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode,c.home):undefined
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'
  if(spray)fragments.name='Loose sand'
@@ -103,12 +111,12 @@ export function venue(sc:T.Scene,first:Course,performanceMode=false,cinematic=fa
   clear(){court.clear();spray.clear();fragments.count=0}
  }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
  const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:c.land?waterAt(c,x,v)!+.01:field(c,x,-v)+.062}:
-  {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)})
+  {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)},c.home)
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
  const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}
  const lenses=roster.filter(p=>p.stand&&cast.lens.includes(p.who??-1)),seats=roster.filter(p=>!p.stand)
- const reply=answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1,late:c.circuit?.hour==='evening'})
+ const reply=home?()=>{}:answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1,late:c.circuit?.hour==='evening'})
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
@@ -141,13 +149,13 @@ export function venue(sc:T.Scene,first:Course,performanceMode=false,cinematic=fa
  const added=parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})
  // Another course in the same ring. False when it needs a place of its own.
  function change(next:Course){
-  if(!moves||!measured||!fitsIn(ring,next))return false
-  old.take(standing);Object.assign(c,next);build()
+  if(!moves||home?.stale()||!fitsIn(ring,next))return false
+  old.take(standing);Object.assign(c,asHome(next));build();home?.change(c)
   roster.length=0;added.forEach(p=>p.change?.())
-  exposed(ownMaterials(sc,standing),sc);grass?.renew?.();measured.distant.stale();old.wait()
+  exposed(ownMaterials(sc,standing),sc);bed?.renew?.();measured?.distant.stale();old.wait()
   return true
  }
- return {change,dispose:()=>{old.empty();added.forEach(p=>p.dispose?.())},distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {change,stale:()=>!!home?.stale(),dispose:()=>{old.empty();home?.dispose();added.forEach(p=>p.dispose?.())},distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    flung.strike(mark||{x,v,dir,tick,limb,speed})
    waves?.add(x,-v,dir,tick,speed);pools.forEach(p=>p.add(x,v,tick));return

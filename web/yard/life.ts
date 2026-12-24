@@ -67,7 +67,7 @@ export type Life={
  deep?:number                     // from web/yard/training: what the hard weeks have left in it
  own?:number                      // the plan is your own, written while the career stood on this one of its three
  last?:[at:Moment,asked:string,away:number,by:number[],stood:number[]]  // the last week, from web/yard/training: seven days as they were asked for, what changed, and where it stood at the end. See `marks`
- eve?:[at:Moment,day:number,find:number,leg:number,care:number,you:0|1]  // from web/yard/evening: the last evening at a show, and what was done
+ eve?:[at:Moment,day:number,find:number,leg:number,care:number,you:0|1|2]  // from web/yard/evening: the last evening at a show, and what was done
  signs?:[what:string,since:Moment,leg:number,choice?:number][]  // from web/yard/health: what can be seen, and what you said about it
 }
 

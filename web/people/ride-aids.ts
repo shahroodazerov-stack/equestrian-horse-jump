@@ -82,14 +82,15 @@ export function aidsOf(a:readonly number[],lag=0):Aids|undefined{
 
 // ---- Three people do the same -------------------------------------------------------
 // How much of each he shows. seat: hips. trunk: shoulders. fist: hands. calf. wide: elbows go out
-// with it instead of in. Elena does it with the seat and one hardly sees the hand. Marcus uses
-// everything, elbows too. Marta is stiff in the loin: hers comes from the shoulders and the
-// heel comes up.
-type Way={seat:number,trunk:number,fist:number,calf:number,heel:number,wide:number}
+// with it instead of in.
+// Elena does it with the seat: hips under, hands where they were. Marcus does it with the hands: they come
+// to his belt and his elbows out, the trunk hardly moves. Marta is stiff in the loin: hers comes from
+// the shoulders, which go back, and the heel comes up.
+type Way={seat:number,loin:number,trunk:number,fist:number,calf:number,heel:number,wide:number}
 const ways:readonly Way[]=[
- {seat:1.12,trunk:.92,fist:.80,calf:.92,heel:1.1,wide:-.020},
- {seat:.95,trunk:1.10,fist:1.22,calf:1.18,heel:.9,wide:.004},
- {seat:.68,trunk:1.06,fist:1.02,calf:1.05,heel:.35,wide:-.012}
+ {seat:1.40,loin:1.12,trunk:.84,fist:.70,calf:.92,heel:1.1,wide:-.020},
+ {seat:.66,loin:.95,trunk:.84,fist:1.30,calf:1.18,heel:.9,wide:.004},
+ {seat:.52,loin:.68,trunk:1.12,fist:.92,calf:1.05,heel:.35,wide:-.012}
 ]
 // ---- What the body makes of it -------------------------------------------------------
 // Metres and radians on top of the seat of the gait. Forward and up are above nought.
@@ -121,23 +122,25 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
  const swing=.4+.6*canter,work=p*sin(phase-.6)*swing,saw=p*(sin(phase+.5)+.35*sin(2*phase+who))*swing
  // Whoever was left behind comes down behind the movement and is thrown after it.
  const thrown=ground*min(1,b*1.6)*bell(a.since-.13,.17,.34)
- const calf=h.calf*a.calf,heel=a.heel
+ // From behind the boots go under the quarters when the calves close. What one sees of a leg is the toe
+ // that turns out, the elbows that lift a little, and the boot that springs off the horse afterwards.
+ const calf=h.calf*a.calf,heel=a.heel,one=max(.90,min(1.15,h.fist)) // a single rein is as big with all three
  // One hand alone comes back past the ribs with its elbow, and that shoulder with it: from behind
  // nothing else of it can be seen. Both together stay close, and so does the outside hand that
  // guards the shoulder through a turn.
  const guards=[max(0,bend),max(0,-bend)].map(x=>1-.75*clip(1.8*x)),alone=takes.map((t,i)=>clip(t-1.1*takes[1-i])*guards[i]),apart=alone[1]-alone[0]
- const elbow=takes.map((_,i)=>(h.wide-.020)*max(sitC,both)+(who===1?.016*both:0)+.066*h.fist*alone[i]-.012*alone[1-i]-.004*p+.060*b+.028*n+.050*e+.012*gives[i])
+ const elbow=takes.map((_,i)=>(h.wide-.020)*max(sitC,both)+(who===1?.040*both:0)+.094*one*alone[i]-.016*alone[1-i]+.018*h.calf**3*max(0,calf)-.004*p+.060*b+.028*n+.050*e+.012*gives[i])
  return {
-  pelvis:-.23*h.seat*sitH+.26*fH-.075*h.seat*a.loin-.24*p-.05*work-.08*q-.42*b+.16*thrown+.26*e+.18*n,
+  pelvis:-.23*h.seat*sitH+.26*fH-.075*h.loin*a.loin-.24*p-.05*work-.08*q-.42*b+.16*thrown+.26*e+.18*n,
   chest:-.33*h.trunk*sitC+.48*fC-.065*h.trunk*a.loin+.10*p+.15*work-.34*q-.90*b+.52*thrown+.44*e+.30*n,
   ahead:.018*sitH-.030*fH+.010*a.loin-.035*p-.095*b+.075*e+.075*n,
   lift:-.010*sitH+.046*fH-.004*a.loin+.040*e+.038*n-.052*air*b-.012*thrown,
   head:.05*sitC+.12*fC-.06*p-.09*work-.10*b+.10*thrown-.10*e+.12*n,
-  across:.030*e,tilt:.16*e,turn:.135*h.trunk*apart+.075*saw,sway:.045*p*sin(phase-.9)*swing,
-  shoulders:[-.030*sitC+.055*p+.024*work+.012*fC+.040*b,-.030*sitC+.012*a.loin+.030*p+.006*b+.022*n],
-  foot:[-.066*calf+.022*sitH+.095*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.014*p+.008*e],into:.022*clip(calf),
-  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.15*calf-.06*b,
-  hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.055*work+.036*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
+  across:.030*e,tilt:.16*e,turn:.143*one*apart+.095*saw,sway:.060*p*sin(phase-.9)*swing+.050*one*apart,
+  shoulders:[-.030*sitC+.055*p+.024*work+.012*fC+.040*b,(who===0?-.014:-.030)*sitC+.012*a.loin+.030*p+.006*b+.022*n],
+  foot:[-.071*calf+.022*sitH+.095*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.054:.26)*calf+.022*b+.014*p+.008*e],into:.022*clip(calf),
+  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:(calf>0?.40:.15)*calf-.06*b,
+  hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.018*sitC)-.046*one*alone[i]+.140*p+.040*gives[i]+.036*alone[1-i]+.055*work+.036*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
   prop:n,hug:e,give:max(.42*fC,.95*e),stretch:clip(a.arms)

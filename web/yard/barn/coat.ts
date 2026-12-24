@@ -45,19 +45,21 @@ function dressed(material:Loose['material']):Taught{
     float n_=dn_(dustAt*31.)*.6+dn_(dustAt*83.)*.4;
     laid_=own_.y*2.-1.;dust_=clamp(own_.x*1.15-.25*(n_-.4)*step(.02,own_.x),0.,1.);
     // Dust sits on the tips of the hair. Mud holds them together in scales.
-    float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.62,1.02,dust_+.70*(m_-.5));
+    float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.50,1.20,dust_+.30*(m_-.5));
     // A dusty coat stands up in tufts, a finger wide and longer with the hair.
     vec3 tuft_=vec3(.80*dustAt.x+.60*dustAt.y,.80*dustAt.y-.60*dustAt.x,dustAt.z);
-    float t_=dn_(tuft_*vec3(26.,96.,70.)+1.5*n_)*.6+dn_(tuft_*vec3(60.,230.,150.))*.4;tufts_=mix(1.,.62+.80*smoothstep(.22,.80,t_),(1.-smoothstep(.0035,.010,length(fwidth(dustAt))))*min(1.,dust_*1.6)*(1.-.5*max(0.,laid_)));
-    float shows_=dust_*mix(.38+.95*grit_,1.,far_*.6)*mix(1.,tufts_,.8);
-    vec3 tone_=mix(vec3(.232,.214,.166),vec3(.170,.122,.078)*(.72+.6*n_),cake_);
-    float light_=dot(diffuseColor.rgb,vec3(.3,.6,.1));tone_=mix(tone_,tone_*.62,smoothstep(.2,.45,light_));
-    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*.60+cake_*.34,0.,.92));
+    float t_=dn_(tuft_*vec3(26.,96.,70.)+1.5*n_)*.6+dn_(tuft_*vec3(60.,230.,150.))*.4;tufts_=mix(1.,.84+.32*smoothstep(.15,.90,t_),(1.-smoothstep(.0035,.010,length(fwidth(dustAt))))*min(1.,dust_*1.6)*(1.-.5*max(0.,laid_)));
+    // Dust takes the colour out of a coat and gives it none of its own: a bay goes
+    // greyer and duller, a black one matt, and neither has more light than before.
+    // Mud is browner and darker.
+    float shows_=dust_*mix(.80+.40*grit_,1.,far_*.6)*mix(1.,tufts_,.5),light_=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+    vec3 tone_=mix(vec3(1.10,1.,.84)*.84,vec3(1.22,.96,.66)*(.52+.16*n_),cake_)*max(light_,.0075);
+    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*1.4+cake_*.15,0.,.90));
     // Brushed the wrong way the roots show, and they are darker and duller.
     diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
     // Clean and laid flat, the coat is deeper in colour than on the tray.
     diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.06))*vec3(1.06,.98,.92),max(0.,laid_)*(1.-dust_));
-    diffuseColor.rgb*=mix(1.,tufts_,.55);
+    diffuseColor.rgb*=min(1.,mix(1.,tufts_,.6));
     #ifdef HIDE_RICH
      hideDye=diffuseColor.rgb;
     #endif
@@ -75,9 +77,9 @@ function dressed(material:Loose['material']):Taught{
     }
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   material.specularColor*=(1.-.80*dust_)*(1.+.85*max(0.,laid_))*(1.-.45*max(0.,-laid_));
+   material.specularColor*=(1.-.93*min(1.,1.25*dust_))*(1.+.85*max(0.,laid_))*(1.-.45*max(0.,-laid_));
 #ifdef USE_SHEEN
-    material.sheenColor*=1.+.25*dust_;
+    material.sheenColor*=1.-.85*dust_;
 #endif
 `)
  }
@@ -98,10 +100,10 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
   for(let s=0;s<2;s++){
    let d=.16+.40*clip((y-1.35)/.35)+.22*clip((1.0-y)/.6)+(s?.22:0)
    // In drifts, as the straw let go of it.
-   d*=clip(-1.05+3.9*n,.06,1.7)
+   d*=clip(-.25+2.3*n,.15,1.45)
    d=Math.min(d,.60)
-   for(const c of cakes)if(c.side===s)d+=.75*ease(1.25-Math.hypot(x-c.x,(y-c.y)*.8)/c.r+.9*(n-.5))
-   data[k+2*s]=Math.round(255*clip(d*soil*(x>1.0?.45:1)));data[k+2*s+1]=Math.round(128+100*shine)
+   for(const c of cakes)if(c.side===s)d+=.55*ease((1.55-Math.hypot(x-c.x,(y-c.y)*.8)/c.r)/1.35+.45*(n-.5))
+   data[k+2*s]=Math.round(255*clip(d*soil*(1-.6*ease((x-.84)/.34))));data[k+2*s+1]=Math.round(128+100*shine)
   }
  }
  map.needsUpdate=true

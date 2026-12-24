@@ -35,6 +35,7 @@ import type {Course} from '../../content/courses'
 export type Mood=Shape&{
  up:number       // metres the trunk rises
  bank:number     // the rib cage rolls, that side down
+ aside:number    // metres his whole weight hangs over to the right, away from over his feet
  swing:number    // the whole body turns about its middle: nose left, quarters right
  bend:number     // the neck to the side
  face:number     // the head on the neck to the side
@@ -63,7 +64,7 @@ export type Mood=Shape&{
  bounce:number   // how much more the trunk goes up and down, as bounce in style-table.ts
 }
 export const blank=():Mood=>({pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0,lift:0,
- up:0,bank:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,rest:[0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
+ up:0,bank:0,aside:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,rest:[0,0],crest:0,under:0,bounce:0,twitch:0,fetlock:0,dig:0,nod:0,lilt:0,late:0})
 export const calm:Readonly<Mood>=Object.freeze(blank())
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -193,7 +194,7 @@ const within=(x:number,a:number,b:number)=>{
  return d<=s?x:m+Math.sign(u)*h*(s+(1-s)*Math.tanh((d-s)/(1-s)))
 }
 export function bounded(m:Mood){
- m.neck=within(m.neck,-.80,.46);m.head=within(m.head,-.42,.48);m.bend=within(m.bend,-.55,.55);m.face=within(m.face,-.42,.42)
+ m.neck=within(m.neck,-.80,.46);m.head=within(m.head,-.42,.48);m.bend=within(m.bend,-.82,.82);m.face=within(m.face,-.54,.54)
  m.ears=m.ears.map(x=>clip(x,-1,1));m.step=clip(m.step,-.2,.6)
  for(const k of ['jaw','nostril','white','heave','puff','clamp','flag'] as const)m[k]=clip(m[k])
  return m

@@ -47,6 +47,20 @@ assert.ok(stream[3]>.8)
  const h=new Horse().go(300,{speed:6,turn:1.2});let z=0;for(let r=0;r<ropes;r++)z+=h.at(r,11)[2];assert.ok(z/ropes<-.03,`${z/ropes}`)
  let a=0,b=0;const s=new Horse().go(120);s.go(240,{swing:1},()=>{whole(s);a=Math.max(a,s.at(0,11)[2]);b=Math.min(b,s.at(0,11)[2])});assert.ok(a>.25&&b<-.25,`${b} to ${a}`)
 }
+// Over a fence the dock goes up, tips over and comes down on the hair. The tail bends, and
+// does not fold up: from the dock to the ends it keeps more than 70 cm of its 1.1 m.
+for(const speed of [5,6,7.5]){
+ const t=new_(),up=74;let v=0,least=9
+ for(let k=1;k<=420;k++){
+  v+=speed/120;const s=k-300,over=s>0&&s<up,y=1.42+(over?2.16*s/up*(1-s/up):.05*Math.sin((s>0?s-up:k)*.0916))
+  const nose=s<-14?0:s<up/2?.42*Math.sin(Math.PI*(s+14)/(up/2+14)):s<up+12?-.45*Math.sin(Math.PI*(s-up/2)/(up/2+12)):0,c=Math.cos(nose),n=Math.sin(nose)
+  const turned=(a:number,b:number):[number,number,number]=>[a*c-b*n,a*n+b*c,0]
+  t.to(k,{dock:{at:[-1,y-.6*n,0],along:turned(-.75,-.66),up:turned(-.66,.75)},x:0,y:0,v,yaw:0,speed,swing:0,side:0,round:[{a:[-.75,y-.22,0],b:[-.75,y-.22,0],half:.28}]})
+  if(k<280)continue;let far=0;for(let r=0;r<ropes;r++){const i=3*points*r,e=i+3*(points-1),p=t.points;far+=Math.hypot(p[e]-p[i],p[e+1]-p[i+1],p[e+2]-p[i+2])/ropes}
+  least=Math.min(least,far)
+ }
+ assert.ok(least>.70,`at ${speed} m/s it folds up to ${least} m`)
+}
 // Taken up again from a saved point it is the same to the last bit. Fewer calls, one for
 // every second or fourth tick, give nearly the same tail.
 {

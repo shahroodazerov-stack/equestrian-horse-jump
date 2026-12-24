@@ -15,7 +15,7 @@ export function heaven(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnT
  const surveyed=!!photo&&horizon(sky,c,photo.plate,photo.rig,light.sun,performanceMode)
  // At six in summer nobody has switched the lamps on yet.
  sc.userData.dusk=!!spotFor(c)?.lamps
- atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed&&!c.land)
+ atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed&&!c.land&&c.circuit?.site!==5)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.
  if(xc)for(const part of sky.children)if(part instanceof T.Mesh&&(part.name.startsWith('Distant ridge ')||part.name==='Lower mountain woodland'))part.material.fog=true
