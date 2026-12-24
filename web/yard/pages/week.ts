@@ -65,12 +65,12 @@ function top(line:string,right=''){
  const list=c.state!.horses
  return `<header><div><h1 style="--n:${horse.name.length}">${horse.name}</h1><p role="status">${line}</p>${list.length>1?`<nav class="names" aria-label="${tr`Horse`}">${list.map((h,i)=>`<button data-act="week-horse${i}" aria-pressed="${i===at}"${waiting(h)?` aria-label="${tr`${h.name}, waits for an answer`}"`:''}>${h.name}</button>`).join('')}</nav>`:''}</div>${right}</header>`
 }
-const legends=()=>`<div class="legend"><button class="crumb" data-act="back"${stands.locked&&!ask?' data-first':''}><i>${legend.back}</i>${tr`Back`}</button></div>`
+const legends=()=>`<div class="legend"><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div>`
 const lineOf=()=>ask?ask.line??ask.text:stands.locked?stands.notes[0]??'':told||(showNext(c,horse)?.text??'')
 // The row under the days: the week of the groom, or what the chosen day can be.
 function rowOf(){
  if(ask)return ask.ask!.map((a,i)=>`<button class="secondary" data-act="week-say${a.choice}"${i?'':' data-first'}>${a.text}${a.price?` <em>${money(a.price)}</em>`:''}</button>`).join('')
- if(stands.locked)return `<button class="secondary" data-act="week-turn">${tr`Last week`}</button>`
+ if(stands.locked)return `<button class="secondary" data-act="week-turn" data-first>${tr`Last week`}</button>`
  if(picking)return choices().map(k=>`<button class="secondary" data-act="week-kind${k.kind}" data-try="k${k.kind}" aria-pressed="${k.kind===stands.days[sel].kind}">${k.name}</button>`).join('')
  return `<button class="secondary" data-act="week-groom">${groomsWeek()}</button><button class="secondary" data-act="week-undo">${tr`Undo`}</button><button class="secondary" data-act="week-turn">${tr`Last week`}</button>`
 }
@@ -78,7 +78,7 @@ function render(){
  if(turned){renderBack();return}
  const locked=stands.locked,shown=shortDays()
  ui.innerHTML=`<div class="cover stage panel yard week${locked?' locked':''}${ask?' asked':''}">${top(lineOf(),locked?'':`<section class="number sunday"><strong></strong><span></span><small>${tr`Ready on Sunday`}</small></section>`)}
- <div class="floor"><div class="chart" aria-hidden="true"></div><div class="bar days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="weekday secondary" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}><b>${shown[i]}</b><strong></strong><small></small></button>`).join('')}</div>
+ <div class="floor"><div class="chart" aria-hidden="true"></div><div class="bar days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="weekday secondary" data-act="week-day${i}"${locked?' disabled':i===sel&&!ask?' data-first':''}><b>${shown[i]}</b><strong></strong><small></small></button>`).join('')}</div>
  <footer class="bar"><div class="actions">${rowOf()}</div>${legends()}</footer></div></div>`
  cur=undefined;fill();listen()
  announce([horse.name,lineOf(),locked?'':tr`Ready on Sunday`+' '+stands.then.score].filter(Boolean).join('. '))
