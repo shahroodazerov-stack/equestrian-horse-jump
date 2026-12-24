@@ -1,9 +1,28 @@
-body.in-flank{background:#0a0705}
+/* The hand on the flank (stage.css): the horse from edge to edge, her name, one
+   line while there is something to say, and the way back. */
+body.in-flank{background:#0b0c0d}
 body.in-flank #behind{visibility:hidden}
 body.in-flank canvas#arena{transition:opacity .8s}
-.yard.flank:before{height:32vh;background:linear-gradient(0deg,#070403d4,#07040370 45%,transparent)}
-.yard.flank .said{bottom:calc(3.6vh + 3.9rem);max-width:46rem;margin-inline:auto;text-wrap:balance;font:500 1.42rem/1.42 var(--serif)}
-.yard.flank footer{justify-content:flex-end}
-body.hc .flank .said{background:#000}
-@media(max-width:700px) and (max-aspect-ratio:5/4),(max-aspect-ratio:19/20){.yard.flank .said{bottom:calc(3.6vh + 4.2rem);font-size:1.18rem}}
-@media(max-height:480px) and (min-aspect-ratio:19/20){.yard.flank .said{bottom:calc(3.6vh + 3rem);font-size:1.06rem}}
+.flank.flank{--flap:12vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff}
+.flank :is(h1,p){margin:0}
+.flank header{position:absolute;left:var(--edge);top:6vh}
+.flank footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
+.flank footer button{pointer-events:auto}
+.flank .tall{font-size:1.5rem;font-weight:600;font-stretch:78%;line-height:1;font-variant-numeric:tabular-nums}
+.flank .tall b{font-size:7.4rem;font-weight:740;font-stretch:76%;letter-spacing:-.02em;line-height:.92}
+.flank .said{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.25;max-width:44rem;opacity:0;transition:opacity .35s}
+.flank .said.on{opacity:1}
+.flank .bar{margin-top:.4rem}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+ .flank.panel:before{inset:0 0 -45vh}
+ .flank header{top:3.4vh}
+ .flank footer{bottom:2.2vh}
+ .flank .tall b{font-size:5.4rem}
+ .flank .said{font-size:1.15rem}
+}
+@media(max-height:590px) and (min-aspect-ratio:11/10){
+ .flank header{top:4vh}
+ .flank footer{bottom:3vh}
+ .flank .tall b{font-size:4.4rem}
+ .flank .said{font-size:1.1rem;margin-top:.2rem}
+}

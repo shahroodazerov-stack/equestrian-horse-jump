@@ -11,9 +11,9 @@ body.meadow-live .meadow.meadow{background:none}
 .meadow p{max-width:none}
 .meadow header{position:absolute;left:var(--edge);top:6vh;max-width:46vw}
 .meadow header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:#fff}
-.meadow .names{position:absolute;right:calc(var(--edge) - .6rem);top:5.6vh;max-width:44vw;display:flex;flex-wrap:wrap;justify-content:flex-end}
-.meadow .names button{display:flex;align-items:center;gap:.4em;min-height:2.6rem;padding:.2rem .6rem;font-size:1.2rem;font-weight:560;font-stretch:80%;line-height:1;color:#b9bdc2;white-space:nowrap}
-.meadow .names [aria-pressed=true]{color:#fff;font-weight:740}
+.meadow .names{position:absolute;right:calc(var(--edge) - .6rem);top:5.6vh;max-width:44vw;display:flex;flex-wrap:wrap;justify-content:flex-end;background:var(--plate)}
+.meadow .names button{display:flex;align-items:center;gap:.4em;min-height:2.6rem;padding:.2rem .6rem;font-size:1.2rem;font-weight:560;font-stretch:80%;line-height:1;color:#fff;white-space:nowrap}
+.meadow .names [aria-pressed=true]{font-weight:780;border-bottom:3px solid #fff}
 .meadow .names .here{color:#0b0c0d;padding-right:calc(.6rem + var(--redge));margin-right:calc(-1*var(--redge))}
 .meadow .names i{width:.45em;height:.8em;background:#fff}
 .meadow .names .lit{background:#c8102e}
@@ -24,6 +24,8 @@ body.meadow-live .meadow.meadow{background:none}
 .meadow .line{margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.25;color:#fff;max-width:44rem}
 .meadow .bar{margin-top:.8rem}
 .meadow .actions{gap:.2rem .6rem}
+/* Three ways to give a lesson stand side by side with the rest of the row. */
+.meadow .actions .primary:nth-child(n+2),.meadow .actions .primary:has(+.primary){font-size:1.25rem;min-height:3.2rem;padding-inline:.9rem calc(.9rem + var(--redge))}
 @media(max-width:760px),(max-aspect-ratio:10/11){
  .meadow.panel:before{inset:0 0 -30vh}
  .meadow header{top:3.4vh;max-width:none;right:var(--edge)}

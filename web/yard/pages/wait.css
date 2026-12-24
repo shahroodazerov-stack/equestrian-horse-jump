@@ -1,70 +1,54 @@
-/* The vet has asked for the lamp to be put out. What light there is comes from
-   his screen, and it lies on everything that is written beside it. */
-.wait.cover{display:flex;flex-direction:column;padding:2rem var(--edge) 1.2rem;background:radial-gradient(60% 70% at 34% 48%,#8fa3b01f,#0000 70%),linear-gradient(#060607b0,#060607d0),url(/stable/still-lamp.webp) 50% 40%/cover #08080a}
-.wait .vet{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,31rem);gap:clamp(1.6rem,5vw,5rem);align-items:center;justify-content:center}
-.wait .glass{position:relative;height:min(76vh,43rem);aspect-ratio:250/280;padding:0;border-radius:.5rem;background:#000;box-shadow:0 0 0 .55rem #15161a,0 0 0 .62rem #2b2d33,0 0 5rem .6rem #93a7b42e,0 2rem 4rem #000c;overflow:hidden;touch-action:none;cursor:ew-resize}
-.wait .glass canvas{display:block;width:100%;height:100%;image-rendering:auto;filter:contrast(1.04)}
-.wait .side{position:absolute;left:.9rem;right:.9rem;bottom:.6rem;display:flex;justify-content:space-between;font:560 .84rem/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#e9d58f}
-.wait .mark{position:absolute;right:.9rem;bottom:1.9rem;margin:0;padding:.1em .3em;background:#000a;font:560 1.05rem/1 ui-monospace,Menlo,Consolas,monospace;color:#e9d58f}
-.wait .caliper{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#e9d58f;stroke-width:.42;stroke-linecap:round}
-.wait .caliper .dots{stroke-dasharray:.1 1.5}
-.wait .caliper .pen{stroke:#ffdf8a;stroke-width:.55}
-/* The first of two, frozen in the corner while the vet looks for the other. */
-.wait canvas.kept{position:absolute;left:auto;right:.7rem;top:.7rem;width:38%;height:auto;aspect-ratio:auto;border:1px solid #cfd3cf88;border-radius:.15rem;box-shadow:0 0 0 .2rem #000c}
-/* The machine throws a shadow, and the name does not stand in it. */
-.wait .aside_{position:relative;z-index:1}
-.wait .aside_ h2{font:640 clamp(2rem,3.4vw,3.6rem)/1.02 var(--serif);letter-spacing:-.02em;color:#f2ede2}
-.wait .when{margin-top:.5rem;color:#a9adaf}
-.wait .aside_ .line{min-height:7.2em;margin-top:1.5rem;font:460 clamp(1.18rem,1.5vw,1.5rem)/1.42 var(--serif);color:#f2ede2;text-wrap:pretty}
-.wait .picks{display:grid;justify-items:start;gap:.5rem;margin-top:1.2rem}
-.wait .picks.row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem}
-.wait .aside_ .pick{display:block;width:100%;padding:.6rem .9rem .7rem;text-align:left;color:#f2ede2;border-top:1px solid #f2ede22e;line-height:1.25}
-.wait .pick b{display:block;font:600 1.2rem/1.2 var(--serif)}
-.wait .pick small{display:block;margin-top:.15rem;font-size:1rem;color:#b9bcbc}
-.wait .pick.here,.wait .pick.here :is(b,small){color:var(--engraved)}
-.wait footer{display:flex;justify-content:flex-end}
-.wait footer .crumb{color:#f2ede2}
-/* On paper: who sits up, and the morning after. */
-.wait.lamp{background:linear-gradient(90deg,#0a0603b8,#0a060366 60%,#0a060312),url(/stable/still-lamp.webp) 50% 40%/cover #0c0805}
-.wait.dawn{background:linear-gradient(90deg,#2a1a0c66,#0000 70%),url(/stable/still-day.webp) 50% 40%/cover #8c7a5c}
-.wait .note{align-self:flex-start;margin:auto 0;width:min(36rem,100%);max-height:100%;overflow:auto;scrollbar-width:none;padding:2rem 2.2rem 1.7rem;border-radius:.15rem}
-.wait .note h2{font:640 2.5rem/1.04 var(--serif);letter-spacing:-.02em}
-.wait .note p{max-width:none;margin-top:.9rem;font-size:1.14rem;line-height:1.46;color:var(--paper-ink)}
-.wait .note p.found{margin-top:0;font:500 1.36rem/1.4 var(--serif)}
-.wait .note h2+p.found{margin-top:.9rem}
-.wait .note p+h2{margin-top:1.4rem}
-.wait .note .picks:not(.row){gap:0;margin:1.2rem 0 0 -.8rem;width:calc(100% + 1.6rem)}
-.wait .note .pick{display:block;width:100%;padding:.6rem .8rem .7rem;text-align:left;border-top:1px solid #2a211a24;line-height:1.25}
-.wait .note .pick small{color:var(--paper-soft)}
-.wait .note .pick.here small{color:var(--engraved-soft)}
-.wait .note input{width:100%;margin-top:.7rem;padding:.3em .1em;font:600 1.6rem/1.2 var(--serif);color:var(--paper-ink);background:none;border:0;border-bottom:2px solid #6d4b1b;border-radius:0}
-.wait .note input:focus-visible{outline:none;border-bottom-color:#b07a24;box-shadow:0 .5rem .8rem -.7rem #b07a24}
-.wait .note .primary:not(.here){background:#5a3c1414;box-shadow:inset 0 .06rem .2rem #5a3c1466,0 1px 0 #fff8}
-body.hc .wait.cover{background:#000}
-body.hc .wait :is(.line,.when,.pick small,footer .crumb){color:#fff}
-body.hc .wait .pick.here,body.hc .wait .pick.here :is(b,small){color:#000}
-@media (max-height:520px) and (min-aspect-ratio:11/10){
- .wait.cover{padding:.6rem 1rem .4rem}
- .wait .vet{gap:1.4rem;grid-template-columns:auto minmax(0,1fr)}
- .wait .glass{height:min(80vh,20rem);box-shadow:0 0 0 .3rem #15161a}
- .wait .aside_ h2{font-size:1.6rem}
- .wait .aside_ .line{min-height:5.4em;margin-top:.6rem;font-size:1.06rem}
- .wait .picks{margin-top:.5rem;gap:.2rem}
- .wait .aside_ .pick{padding:.3rem .7rem .4rem}
- .wait .note{padding:1rem 1.2rem .9rem}
- .wait .note h2{font-size:1.6rem}
- .wait .note p{margin-top:.4rem;font-size:1rem}
- .wait .note p.found{font-size:1.1rem}
- .wait .note .pick{padding-block:.35rem .4rem}
- .wait .note .picks:not(.row){margin-top:.5rem}
+/* The eleven months on the stage (stage.css). The grey picture of the vet lies
+   from edge to edge, and the day is the one large figure. The watch and the
+   morning stand on the photograph of the barn. */
+.wait.wait{--flap:18vw;position:absolute;inset:0;overflow:hidden;background:#0b0c0d;color:#fff;font-variant-numeric:tabular-nums}
+.wait :is(h1,p){margin:0;max-width:none}
+.wait .glass{position:absolute;inset:0;z-index:-2;touch-action:none}
+.wait .glass>canvas:first-child,.wait .caliper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wait .glass>canvas:first-child{cursor:ew-resize}
+.wait .caliper{pointer-events:none;fill:none;stroke:#fff;stroke-width:.32}
+.wait .caliper .dots{stroke-dasharray:.4 .9}
+.wait .caliper .pen{stroke:#c8102e;stroke-width:.6}
+.wait .kept{position:absolute;right:var(--edge);top:6vh;width:15vw;border:2px solid #fff}
+.wait .mark{position:absolute;pointer-events:none;padding:0 .3em;background:#fff;color:#0b0c0d;font-size:1.32rem;font-weight:720;font-stretch:78%;line-height:1.3;white-space:nowrap}
+.wait .mark:empty{display:none}
+.wait .side{position:absolute;left:var(--edge);right:var(--edge);top:50%;display:flex;justify-content:space-between;pointer-events:none;font-size:1.15rem;font-weight:640;font-stretch:80%;color:#fff}
+.wait header{position:absolute;left:var(--edge);top:6vh;max-width:60vw;pointer-events:none}
+.wait header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2}
+.wait footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh;pointer-events:none}
+.wait footer :is(button,input){pointer-events:auto}
+.wait .tall{font-size:1.5rem;font-weight:600;font-stretch:78%;line-height:1}
+.wait .tall b{font-size:7.4rem;font-weight:740;font-stretch:76%;letter-spacing:-.02em;line-height:.92}
+.wait .line{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.25;max-width:44rem}
+.wait .bar{margin-top:.8rem}
+.wait .bar .pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.3rem;text-align:left}
+.wait .bar .pick b{font-weight:inherit}
+.wait .bar .pick small{font-size:1.15rem;font-weight:560;font-stretch:80%;letter-spacing:0;line-height:1.15;text-transform:none}
+.wait input{width:min(30rem,100%);margin-top:.6rem;padding:.3rem 0;border:0;border-bottom:var(--redge) solid #fff;border-radius:0;background:none;color:#fff;font:740 3.4rem/1.1 Archivo,Arial;font-stretch:78%;outline:0}
+.wait input:focus{border-color:#c8102e}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+ .wait.panel:before{inset:0 0 -40vh}
+ .wait header{top:3.4vh;max-width:none;right:var(--edge)}
+ .wait header p{margin-top:.4rem;font-size:1.15rem}
+ .wait .kept{top:calc(3.4vh + 6rem);width:30vw}
+ .wait footer{bottom:2.2vh}
+ .wait .tall b{font-size:5.4rem}
+ .wait .line{font-size:1.15rem}
+ .wait .bar{flex-wrap:wrap;margin-top:.5rem}
+ .wait .bar .actions{flex-wrap:wrap;width:100%}
+ .wait .bar .primary{width:100%}
+ .wait .bar .pick small{font-size:1rem}
+ .wait input{font-size:2.4rem}
 }
-@media (max-aspect-ratio:11/10){
- .wait.cover{padding:1rem 1rem .6rem}
- .wait .vet{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:1.4rem}
- .wait .glass{height:min(44vh,26rem);width:auto}
- .wait .aside_{width:100%;max-width:31rem}
- .wait .aside_ .line{min-height:6.4em;margin-top:.8rem}
- .wait .note{padding:1.4rem 1.3rem 1.2rem;margin:auto 0 .6rem}
- .wait .note h2{font-size:1.9rem}
+@media(max-height:590px) and (min-aspect-ratio:11/10){
+ .wait header{top:4vh}
+ .wait header p{margin-top:.3rem;font-size:1.05rem}
+ .wait .kept{top:4vh}
+ .wait footer{bottom:3vh}
+ .wait .tall b{font-size:4.4rem}
+ .wait .line{font-size:1.1rem;margin-top:.2rem}
+ .wait .bar{margin-top:.3rem}
+ .wait .bar .pick{gap:.15rem}
+ .wait .bar .pick small{font-size:1rem}
+ .wait input{font-size:2rem;margin-top:.2rem}
 }
-.wait .picks small{text-wrap:balance}

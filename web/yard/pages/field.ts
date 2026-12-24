@@ -117,9 +117,9 @@ function pageOf(f:Folk):Page{
  const rest=selling?less('field-sold',tr`Sell ${f.name} for ${sum}`)+less('field-keep',tr`Keep`):(f.named?'':less('field-name',tr`Name`))+(teach?'':call)+(f.named&&nightPage&&l.dam.startsWith('own')&&!y.paid&&!y.miss?less('yard-night'+f.id,tr`Birth night`):'')+less('field-sell',tr`Sell, ${sum}`)
  return {about:`${f.about}, ${sayLine(l.sire,l.dam,papers(c.state!,c.season))}`,tall:list.at(-1)?.cm,from:list[0]?.cm,line,row:first+teach+rest}
 }
-const names=(list:string)=>`<nav class="names" aria-label="${tr`Field`}">${list}</nav>`
+const names=(list:string[])=>list.length<2?'':`<nav class="names" aria-label="${tr`Field`}">${list.join('')}</nav>`
 function stand(name:string,p:Page,nav:string,back='back',kind=''){
- ui.innerHTML=`<div class="meadow panel stage ${kind}"><header><h1>${name}</h1><p>${p.about}</p></header>${nav}<footer>${p.tall?`<p class="tall"><b>${m(p.tall)}</b> m${p.from&&p.from<p.tall?` <span>${born_(p.from)}</span>`:''}</p>`:''}${p.line?`<p class="line" role="status">${p.line}</p>`:''}<div class="bar"><div class="actions">${p.row}</div><div class="legend"><button class="crumb" data-act="${back}"><i>${legend.back}</i>${tr`Back`}</button></div></div></footer></div>`
+ ui.innerHTML=`<div class="meadow panel stage ${kind}"><header><h1>${name}</h1><p>${p.about.charAt(0).toUpperCase()+p.about.slice(1)}</p></header>${nav}<footer>${p.tall?`<p class="tall"><b>${m(p.tall)}</b> m${p.from&&p.from<p.tall?` <span>${born_(p.from)}</span>`:''}</p>`:''}${p.line?`<p class="line" role="status">${p.line}</p>`:''}<div class="bar"><div class="actions">${p.row}</div><div class="legend"><button class="crumb" data-act="${back}"><i>${legend.back}</i>${tr`Back`}</button></div></div></footer></div>`
 }
 const born_=(cm:number)=>tr`${m(cm)} at birth`
 function render(){
@@ -128,7 +128,7 @@ function render(){
  const other=less('field-others',groups.others())
  if(!all.length){stand(tr`Field`,{about:empty(),row:main('field-others',groups.others(),true)},'');return}
  const f=all[who],p=pageOf(f)
- stand(f.name,{...p,row:p.row+other},names(all.map((q,i)=>`<button data-act="field-who${i}" aria-pressed="${i===who}">${lit(q)||wants(q)?`<i class="${lit(q)?'lit':''}"></i>`:''}${q.name}</button>`).join('')))
+ stand(f.name,{...p,row:p.row+other},names(all.map((q,i)=>`<button data-act="field-who${i}" aria-pressed="${i===who}">${lit(q)||wants(q)?`<i class="${lit(q)?'lit':''}"></i>`:''}${q.name}</button>`)))
  announce([f.name,said||p.line||p.about].filter(Boolean).join('. '))
 }
 // --- What stands in the fields of other people. They are there to be looked at. ---------------
@@ -137,7 +137,7 @@ function renderOthers(){
  if(!o){stand(groups.others(),{about:tr`None left.`,row:''},'','yard-field-page','others');return}
  const tall=marks(o.life,at).at(-1)?.cm,dear=c.cash<o.price
  stand(o.name,{about:`${about_(o.life)}, ${coatOf_(o.life).toLowerCase()}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}`,tall,line:dear?short(money(o.price-c.cash)):story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1),row:(dear?'':main('field-buy',`${tr`Buy`} ${money(o.price)}`,true))+less('yard-field-page',tr`Field`)},
-  names(list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}">${o.name} <b>${money(o.price)}</b></button>`).join('')),'yard-field-page','others')
+  names(list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}">${o.name} <b>${money(o.price)}</b></button>`)),'yard-field-page','others')
  announce([o.name,money(o.price)].join('. '))
 }
 const about_=(l:Folk['life'])=>{const n=ageOf(l,now(c)),her=l.sex===0;return n<1?her?tr`filly foal`:tr`colt foal`:n===1?her?tr`yearling filly`:tr`yearling colt`:her?tr`filly, ${n}`:tr`colt, ${n}`}
@@ -161,7 +161,7 @@ on('yard-field-page',openField)
 on('field-who*',show)
 on('field-others',()=>{mode='others';offer=0;app.backPage='yard-field-page';sound('paper');render();gather();again('field-buy')})
 on('field-offer*',i=>{offer=i;sound('press');render();play?.look(-1-i);again('field-offer'+i)})
-on('field-buy',()=>{const no=buyYoung(c,offer);if(no){toast(reason(no));return}persist();const id=shelfOf(c.state!).young.at(-1)!.id;all=folk(c);who=Math.max(0,all.findIndex(f=>f.id===id&&f.group==='young'));mode='field';app.backPage='field-out';sound('paper');render();gather();again('field-who'+who)})
+on('field-buy',()=>{const no=buyYoung(c,offer);if(no){toast(reason(no));return}persist();const id=shelfOf(c.state!).young.at(-1)!.id;all=folk(c);who=Math.max(0,all.findIndex(f=>f.id===id&&f.group==='young'));mode='field';app.backPage='field-out';sound('paper');render();gather();again('')})
 on('field-teach*',i=>{
  const f=all[who];if(!f?.young)return
  const open=lessonsFor(f.young,now(c))[0];if(!open)return

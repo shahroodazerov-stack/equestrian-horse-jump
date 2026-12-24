@@ -21,6 +21,8 @@ export const waits:Record<Hour,Line>={
  watch:n=>tr`${n}: udder full. Set a foaling watch.`
 }
 export const after=(w:number)=>counted(w,'week')+' '+tr`after covering`
+// The one large figure while a mare is in foal. She carries for about 340 days.
+export const day={now:(n:number)=>tr`Day ${n}`,of:()=>tr`of 340`}
 // --- The scan ------------------------------------------------------------------------
 export const scan={
  hint:{mouse:()=>tr`Move left and right. Stop on a dark spot.`,touch:()=>tr`Drag left and right. Stop on a dark spot.`,keys:()=>tr`Arrows left and right. Stop on a dark spot.`,pad:()=>tr`Stick left and right. Stop on a dark spot.`},
@@ -65,7 +67,7 @@ export const nights={
  dear:()=>tr`Calmer with you there.`,
  you:()=>tr`You`,youSays:()=>tr`not if you are at a show`,
  camera:()=>tr`Camera`,cameraSays:(price:string)=>price||tr`installed`,
- alone:()=>tr`No watch`,
+ alone:()=>tr`No watch`,nobody:()=>tr`you are told in the morning`,
  told:{you:()=>tr`Watch: you.`,camera:()=>tr`Watch: camera.`,alone:()=>tr`No watch.`} as Record<'you'|'camera'|'alone',()=>string>
 }
 // --- The morning after -----------------------------------------------------------------
