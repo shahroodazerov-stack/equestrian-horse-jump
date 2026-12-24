@@ -4,7 +4,8 @@
 import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {dyes} from '../flora'
-import {frameGate} from './gate-frame'
+import {frameGate} from './gate-scenes'
+import {clutter} from './clutter'
 import {Craft} from './fences-craft'
 import {identity} from './identity'
 import {call,crewOf,finalDay,lenses,prizes} from './ring-life'
@@ -15,10 +16,10 @@ import {spare,type Prop} from './ring-props'
 import {ringSets,type Item} from './ring-sets'
 // What the filling may cost, in triangles.
 export const share={high:172000,low:42000}
-const spares=[spare(1),spare(2)],press=lenses(),table=prizes()
+const spares=[spare(1),spare(2)],press=[0,1,2].map(v=>lenses(v)),table=prizes()
 // Two trees of one kind are never of one green.
 const shade=new T.Color()
-const {hypot,PI,abs,max,ceil,min}=Math
+const {hypot,PI,abs,max,ceil,min,sin}=Math
 // A finished piece with the ground it covers, as a row of discs.
 type Piece={k:Craft,l:Leaves,feet:Disc[],reach:number,deep:number,tris:number}
 const measure=(k:Craft,l:Leaves,p:Prop):Piece=>{
@@ -33,7 +34,7 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  const lot=ringLot(sc);if(!lot||c.mode!==0&&c.mode!==3)return
  const site=c.circuit?.site??0,sets=ringSets(site),at=room(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],id=identity(site)
  if(kept.site!==site||kept.low!==low)kept={site,low,made:new Map()}
- const {made}=kept
+ const {made}=kept,jumps=c.g.filter(g=>g.k)
  const start=lot.craft.tris+lot.leaves.tris,limit=low?share.low:share.high*(sets.part??1),used=()=>lot.craft.tris+lot.leaves.tris-start
  // Each piece is built once and set down as often as the ring asks for it.
  const piece=(p:Prop)=>{let m=made.get(p);if(!m){const n=made.size*7+site,fine=low?.4:.5,k=new Craft(low,n,fine),l=new Leaves(low,n,fine);p({k,l,size:'corner',site,paint:id.paint,d:id.dyes.map(d=>[...dyes(d)]),r:l.r});m=measure(k,l,p);made.set(p,m)}return m}
@@ -51,7 +52,7 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  }}
  // Performance leaves out what is dear, so that the ring is full there too.
  const rich=low?[...sets.groups].sort((a,b)=>price(a)-price(b)).slice(0,ceil(sets.groups.length*.7)):sets.groups
- const day:Item[][]=[...finalDay(c)?[[[table,0,0]]] as Item[][]:[],...c.circuit?[[[press,0,0]]] as Item[][]:[]]
+ const day:Item[][]=[...finalDay(c)?[[[table,0,0]]] as Item[][]:[],...c.circuit?[[[press[(site*2+(site>>2))%3],0,0]]] as Item[][]:[]]
  groups([...rich.slice(0,2),...day,...rich.slice(2)],rich.length+day.length,.70)
  // A tall one outside the bed of every other fence, now left, now right, and not
  // where it would stand before the landmark.
@@ -68,6 +69,13 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  groups(fill,sets.more??30,.93,20)
  // A course that leaves little room gets its groups closer together.
  if(count()<(low?7:19)&&!sets.more)groups(fill,30,.95,20,.7);if(sets.more&&count()<7)groups(fill,8,.95,20,.7)
+ // What lies about: beside a fence, a little too far from it, as things are.
+ if(!low||site%2)clutter(site).forEach((p,i)=>{
+  const g=jumps[(i*3+site)%jumps.length];if(!g||used()+piece(p).tris>limit)return
+  for(let j=0;j<24;j++){
+   const s=(i+site+(j>>2))%2?-1:1,d=s*(g.w/2+5.1+.7*(j%6)),e=-3.4+1.5*((j*3+i)%5)+.4*sin(site+i*5),x=g.p[0]+d*g.d[1]+e*g.d[0],z=-g.p[1]+d*g.d[0]-e*g.d[1],ry=site*1.7+i*2.3+j
+   if(clear(p,x,z,ry)){stood.push({x,z,R:piece(p).reach});set(p,x,z,ry);return}
+  }})
  // Along the rail, with gaps, so that the boards still speak.
  if(sets.edge.length){let i=0;for(const [side,half,off] of [[-1,54,0],[1,54,3],[0,38,1]] as const)for(let u=-half+off;u<=half;u+=low?17:(sets.pace??8.5)*1.2){
   const p=sets.edge[i++%sets.edge.length],{deep,reach,tris}=piece(p),w=43.5-deep,x=side?side*w:u,z=side?u:-58.4+deep,ry=side?-side*PI/2:0;if(used()+tris>limit)break

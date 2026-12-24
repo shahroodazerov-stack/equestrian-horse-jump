@@ -8,6 +8,7 @@ import {group} from '../mesh'
 import {liffey} from './behind'
 import {Body,type P3} from './body'
 import {Face,bracket,courses,dial,gable} from './joinery'
+import {aerial,downpipe,lot,scaffold,stack} from './lived'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
 import {aired,ease,range} from './sward'
@@ -29,7 +30,8 @@ function stand(m:Making){
   // Ribbed green sheet outside, white boards on iron ribs inside.
   for(let j=0;j<n;j++){const s=j/n,t=(j+1)/n,l:P3=[sin(PI*(s+t)/2),rise*cos(PI*(s+t)/2),0];b.quad(roofs[(i+(j>>2))%3],q(s,reach+.2,front+.55),q(t,reach+.2,front+.55),q(t,reach+.2,rear),q(s,reach+.2,rear),l);b.quad(C,q(t,reach,front),q(s,reach,front),q(s,reach,rear),q(t,reach,rear),[0,0,1]);b.quad(I,q(s,reach-.02,front+.56),q(t,reach-.02,front+.56),q(t,reach+.22,front+.56),q(s,reach+.22,front+.56));b.quad(C,q(t,reach-.02,front),q(s,reach-.02,front),q(s,reach-.02,front+.56),q(t,reach-.02,front+.56),[0,0,1])}
   for(let z=-6;z>rear;z-=3.1)for(let j=0;j<n;j++)b.bar(I,q(j/n,reach-.09,z),q((j+1)/n,reach-.09,z),.1,.16,false)
-  fanlight(k,f,c,spring,reach-.1,low,i%2)
+  // They were releaded one after the other, whenever there was money: no two have the same bloom on the glass.
+  {const t=.74+.34*lot([i,c,7]),g=.94+.1*lot([c,i,3]);k.b.hue=[t*g,t,t*(1.98-g)];fanlight(k,f,c,spring,reach-.1,low,i%2);k.b.hue=undefined}
   if(i%3===1)lantern(b,c,spring+rise*reach+.1,-10.4,low)
  }
  // The girder at the foot of the vaults: two rails, and rings of cast iron between.
@@ -85,18 +87,20 @@ function lantern(b:Body,x:number,y:number,z:number,low:boolean){
 }
 
 // ---------------------------------------------------------------- the far end
-const doors=[0xc4302b,0x1d5ea8,0xe3b32c,0x2c7d50,0x6d2f70,0x15181c,0xd8692e],bricks=[0x8a4f3f,0x774336,0x97604c,0x7f4b3c,0x8f5746,0x734638,0x865343]
+const doors=[0xc4302b,0x1d5ea8,0xe3b32c,0x2c7d50,0x6d2f70,0x15181c,0xd8692e],bricks=[0x8a5242,0x6d4136,0xa06a50,0x7d5140,0x945a46,0x5f3b33,0x8f6550]
 // One brick house of the city: granite below, four floors of windows that grow
 // smaller as they climb, a painted door between columns under its fanlight.
 function georgian(k:Work,f:Face,u0:number,w:number,i:number,low:boolean){
- const {b}=k,B=paint('brick',bricks[i%7]),dark=paint('brick',new T.Color(bricks[i%7]).multiplyScalar(.72).getHex()),S=granite(),W=paint('timber',0xf4f2ea),R=paint('render',0xd6d0c0),h=14.6+[0,.35,-.2,.2,0,.45,-.1][i%7],D=10.5,u1=u0+w,g=1.5
+ const {b}=k,B=i===3?paint('render',0xddd0ae):paint('brick',bricks[i%7]),dark=i===3?paint('render',0xa79a7e):paint('brick',new T.Color(bricks[i%7]).multiplyScalar(.72).getHex()),S=granite(),W=paint('timber',[0xf4f2ea,0xe6e0cc,0xf4f2ea,0xd9d6cb,0xf0ead8,0xf4f2ea,0xcfd4cf][i%7]),R=paint('render',[0xd6d0c0,0xc9c6bb,0xe2ddd0,0xbdb9ac,0xd6cdb6,0xcfc8b8,0xddd8cc][i%7]),n=w<7.8?2:3,low_=i===4,h=low_?11.75:14.6+[0,.5,-.35,.3,0,.75,-.2][i%7],D=10.5,u1=u0+w,g=1.5
  f.sheet(R,u0,0,u1,g+.1,.06,'u');f.sheet(B,u0,g,u1,h);f.box(S,u0,u1,g,g+.24,0,.14,'k');f.box(S,u0,u1,h-.16,h+.1,-.4,.18);const back=f.turned((u0+u1)/2,0,-D,PI);back.sheet(dark,-w/2,0,w/2,h-1)
  for(const [u,t] of [[u0,-PI/2],[u1,PI/2]])f.turned(u,0,-D/2,t).sheet(dark,-D/2,0,D/2,h)
  // Slates behind the parapet, the stack on the party wall with a row of pots.
  const s=slates(),a=(u:number,v:number,o:number)=>f.at(u,v,o);courses(b,s,a(u0,h-.6,-.5),a(u1,h-.6,-.5),a(u1,h+2.5,-D/2),a(u0,h+2.5,-D/2),low?.8:.42);courses(b,s,a(u1,h-.6,-D),a(u0,h-.6,-D),a(u0,h+2.5,-D/2),a(u1,h+2.5,-D/2),.8)
- f.box(B,u1-.65,u1+.65,h-1,h+4.1,-D/2-2.2,-D/2+2.2,'b');f.box(S,u1-.78,u1+.78,h+4.1,h+4.3,-D/2-2.35,-D/2+2.35);for(let j=0;j<(low?4:7);j++){const o=-D/2-1.8+j*3.6/((low?4:7)-1),p=f.at(u1,h+4.3,o);b.turn(paint('brick',j%3?0xb9704e:0xd0b185),p[0],p[2],[[.2,p[1]],[.15,p[1]+.6+.12*sin(j*5+i)],[.19,p[1]+.66+.12*sin(j*5+i)],[.13,p[1]+.68]],low?5:8)}
- const c=w/3,floors:[number,number,number][]=[[g+.85,2.35,1.3],[g+4.35,2.75,1.3],[g+8.15,2.15,1.25],[g+11.1,1.3,1.2]],d=i%2?2:0
- for(const [j,[v,hh,ww]] of floors.entries())for(let q=0;q<3;q++){if(!j&&q===d)continue;const u=u0+(q+.5)*c;f.box(W,u-ww/2-.17,u+ww/2+.17,v-.02,v+hh+.17,.0,.03,'k');f.window(k,u,v,ww,hh,{frame:W,bars:[3,j===3?2:4],out:.06,wide:.07,sill:false});f.box(S,u-ww/2-.2,u+ww/2+.2,v-.2,v-.05,0,.2,'k');for(let t=0;t<(low?3:5);t++){const e=(low?3:5),x=u-ww/2-.12+(ww+.24)*(t+.5)/e;f.box(dark,x-(ww+.24)/e/2+.02,x+(ww+.24)/e/2-.02,v+hh+.16,v+hh+.46,.0,.035,'k')}
+ stack(f,u1,h-1,-D/2,1.3,4.6+.9*sin(i*2.3),4.4,B,low?4:7,S)
+ if(!low){if(i%2)downpipe(f,u1-.22,g-1.4,h-.2,.02);if(i%3===1)aerial(b,f.at(u0+w*.3,h+1.4,-D*.36),2.2,i)}
+ // Not two of them were built by the same man: two windows wide or three, and one never got its attic.
+ const c=w/n,floors=([[g+.85,2.35,1.3],[g+4.35,2.75,1.3],[g+8.15,low_?1.6:2.15,1.25],[g+11.1,1.3,1.2]] as [number,number,number][]).slice(0,low_?3:4),d=i%2?n-1:0
+ for(const [j,[v,hh,ww]] of floors.entries())for(let q=0;q<n;q++){if(!j&&q===d)continue;const u=u0+(q+.5)*c;f.box(W,u-ww/2-.17,u+ww/2+.17,v-.02,v+hh+.17,.0,.03,'k');f.window(k,u,v,ww,hh,{frame:W,bars:[3,j===3?2:4],out:.06,wide:.07,sill:false});f.box(S,u-ww/2-.2,u+ww/2+.2,v-.2,v-.05,0,.2,'k');for(let t=0;t<(low?3:5);t++){const e=(low?3:5),x=u-ww/2-.12+(ww+.24)*(t+.5)/e;f.box(dark,x-(ww+.24)/e/2+.02,x+(ww+.24)/e/2-.02,v+hh+.16,v+hh+.46,.0,.035,'k')}
   // Iron balcony on the floor of the drawing rooms.
   if(j===1&&i%3!==2){f.box(black(),u-ww/2-.35,u+ww/2+.35,v-.1,v-.03,.05,.7);f.balustrade(black(),u-ww/2-.33,u+ww/2+.33,v-.03,.66,.85,low,.12,2.1)}}
  // The door: granite steps, two columns, a painted leaf with brass, the fan above.
@@ -160,7 +164,7 @@ function mountains(root:T.Object3D,low:boolean){
 function build(m:Making){
  const at=new T.Object3D();at.position.set(45,0,0);at.rotation.y=3*PI/2;stand({...m,at,w:60,side:3})
  const {k,end}=begin(m,()=>1,211),{b,r}=k,low=m.low,land=group(m.sc);land.name='Ballsbridge'
- for(let i=0;i<7;i++)georgian(k,new Face(b,0,0,-90),12+i*8.4,8.4,i,low)
+ {const f=new Face(b,0,0,-90);let u=12;for(const [i,w] of [8.1,9.3,7.4,8.6,7.6,9.6,8.2].entries()){georgian(k,f,u,w,i,low);if(i===5)scaffold(f,u+.25,u+w-.25,13.2,.62);u+=w}}
  hall(k,new Face(b,-8.5,0,-84),low);church(b,16,-146,low)
  // The pavement in front: granite flags, a kerb, lamps with five globes, people.
  b.slab(paint('stone',0xa3a19a),24,.03,-83.4,98,.1,12.6,'b',[1,0,0]);b.slab(granite(),24,.08,-77,98,.18,.3,'b')

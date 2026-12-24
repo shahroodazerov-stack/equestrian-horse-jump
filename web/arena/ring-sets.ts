@@ -5,15 +5,32 @@
 import {gilt,iron,M,painted} from './fences-craft'
 import {pic} from './fences-paint'
 import {manned} from './ring-life'
+import {extra} from './clutter'
+import {golfCart,ladder,quad,wetWing} from './gate-things'
 import * as P from './ring-props'
 import type {Prop} from './ring-props'
 export type Item=[Prop,number,number,number?,number?]
 export type Sets={groups:Item[][],fill:Item[][],flank:Prop[],edge:Prop[],more?:number,pace?:number,part?:number}
 const {spruces,palms,cypresses,umbrella,crown,standard,topiary,hedge,hedgeArc,hedgeCorner,bank,drift,rocks,agaves,wagon,boat,basin,pond,arbour,stage,banner,parasol,planted,bales,casks,logs,barrow,hut,lampPost,gardenGate,blockWall,limeWall,dryWall,columns,balustrade,obelisk,oak,stone}=P
 const marble=M('marble',0xf0ece2,{wear:.3}),travertine=M('travertine',0xe2d2b2,{wear:.5}),coral=M('coral',0xe9dcc0,{wear:.3}),brick=M('brick',0xa96a55,{wear:.5}),sandstone=M('sandstone',0xc4764a,{wear:.3}),pale=stone(0xe6dcc4)
-// What the course builder needs for the jump-off: a fence that waits, a
-// trolley, wings behind each other, poles in a heap. In every ring.
-const store=(back:Prop,at:[number,number]=[2.9,-1.6]):Item[][]=>[[[P.spare(0),0,0,.5],[manned(P.trolley(),[-1.55,.25,1.3,27],[.45,.85,.1,28]),-.3,2.6,.1],[back,...at]],[[P.wingRow(0),0,0,.8],[P.poleHeap(),2.3,.7,.2],[back,-1.7,-1.1]]]
+// What the course builder needs for the jump-off, and who is at it: at one show two
+// people load the trolley, at the next a wing dries in the sun and nobody is there.
+let here=0
+const gear='ladder wings quiet heap water phone paint quiet trolley heap wings ladder quad quiet phone water trolley paint quiet wings phone quad quiet water ladder quiet cart quiet heap quad paint trolley'.split(' ')
+const own=(p:Prop):Prop=>g=>p(g)
+const work=():Item[]=>({
+ trolley:()=>[[P.spare(0),0,0,.5],[manned(P.trolley(),[-1.55,.25,1.3,27],[.45,.85,.1,28]),-.3,2.6,.1]],
+ wings:()=>[[P.wingRow(0,3),0,0,.7],[manned(own(extra.pails),[-.55,.35,1.9,12],[.75,.45,-1.6,6]),1.5,1.7,.2]],
+ quiet:()=>[[P.spare(1),0,0,.35],[own(extra.chair),1.1,1.9,-.5]],
+ heap:()=>[[manned(P.poleHeap(),[.35,.05,.25,17,-.06]),0,.9,.15],[own(extra.pail),2.1,1.6,.4]],
+ water:()=>[[P.planted('bed'),0,.6,.2],[manned(own(extra.can),[-.50,.25,1.2,9]),.9,1.8,-.4],[P.spare(0),.6,-1.9,.1]],
+ phone:()=>[[P.spare(0),0,0,.5],[manned(P.poleHeap(),[-1.2,1.15,.6,5]),.3,2.5,-.2]],
+ paint:()=>[[manned(own(wetWing),[1.35,.35,-1.5,4]),0,1.4,.25],[P.wingRow(1,2),-2.2,.1,.6]],
+ ladder:()=>[[manned(own(ladder),[.95,.30,-1.7,28]),1.5,.5,.5],[own(extra.rake),-.2,2.2,.3]],
+ quad:()=>[[manned(own(quad),[.6,1.35,-2.9,27]),0,1.2,.25]],
+ cart:()=>[[manned(own(golfCart),[1.7,.9,-1.2,10]),0,1.3,.9],[own(extra.wheel),1.6,2.6,.4]]
+} as Record<string,()=>Item[]>)[gear[here]??'quiet']()
+const store=(back:Prop,at:[number,number]=[2.9,-1.6]):Item[][]=>[[...work(),[back,...at]],[[P.wingRow(here%2,2+here%3),0,0,.8-.2*(here%4)],...here%3?[[P.poleHeap(),2.3,.7,.2+.15*(here%5)]] as Item[]:[],[back,-1.7,-1.1]]]
 const three=(p:Prop,step=1.3):Item[]=>[-1,0,1].map(i=>[p,i*step,i?0:-.35,i*.15] as Item)
 const make:(()=>Sets)[]=[
  ()=>{
@@ -374,4 +391,4 @@ const make:(()=>Sets)[]=[
 function black(){return iron(0x1d2124)}
 const kept=new Map<number,Sets>()
 // One place at a time: its pieces keep their identity from ring to ring.
-export const ringSets=(site:number)=>{let s=kept.get(site);if(!s){s=make[site]();kept.clear();kept.set(site,s)}return s}
+export const ringSets=(site:number)=>{let s=kept.get(site);if(!s){here=site;s=make[site]();kept.clear();kept.set(site,s)}return s}

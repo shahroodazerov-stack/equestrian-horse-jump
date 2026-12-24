@@ -1,6 +1,7 @@
 // What stands in the grass beside a fence and in the corners of a ring. Every
 // place has its own vessel, its own plants and one rule for their colours.
 // `x` runs along the fence, +z faces the horse that comes.
+import {comeTo} from './wear'
 import {strips} from './glance'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
@@ -394,7 +395,7 @@ const makes:Record<Vessel,Make>={
 export type Place={x:number,z:number,yaw?:number,size?:Size,seed?:number,low?:boolean,y?:number,fine?:number}
 // Between `openRing` and `closeRing` everything goes into one lot. A planter
 // asked for at any other time stands there at once.
-export const openRing=(root:T.Object3D,site:number,low:boolean)=>openLot(root,{site,low,craft:new Craft(low,site),leaves:new Leaves(low,site)})
+export const openRing=(root:T.Object3D,site:number,low:boolean)=>(comeTo(site),openLot(root,{site,low,craft:new Craft(low,site),leaves:new Leaves(low,site)}))
 const finish=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,depth:boolean)=>{
  const out:T.Mesh[]=[]
  if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined),depth);m.name='Planters';strips(m);to.add(m);out.push(m)}
@@ -413,9 +414,13 @@ export function planter(parent:T.Object3D,site:number,{x,z,y=0,yaw=0,size='wing'
  if(low)fine=min(fine,.3)
  const k=new Craft(low,seed*13+site,fine),l=new Leaves(low,seed*17+site,fine)
  vessel(site,size,k,l)
- const at=new T.Matrix4().makeRotationY(yaw).setPosition(x,y,z);parent.updateWorldMatrix(true,false)
+ // Nobody sets out pots with a ruler. Each is turned a little, one has been on a cart too
+ // often and is smaller, and what grows in it is taller or shorter than next door. The
+ // garden of a corner is built where it stands and stays as it is.
+ const odd=(n:number)=>{const q=Math.sin(seed*12.9898+site*78.233+n*37.719+x*1.31+z*.77)*43758.5453;return q-Math.floor(q)},loose=size==='corner'?0:size==='bed'?.4:1,s=1-loose*(odd(1)<.22?.17:.07*odd(2))
+ const at=new T.Matrix4().makeRotationY(yaw+loose*(odd(3)-.5)*.62).scale(new T.Vector3(s,s,s)).setPosition(x+loose*.10*(odd(4)-.5),y,z+loose*.10*(odd(5)-.5)),grown=new T.Matrix4().makeScale(1,1+(size==='corner'?.10:.26)*(odd(6)-.55),1);parent.updateWorldMatrix(true,false)
  const lot=ringLot(parent)
- if(lot){at.premultiply(parent.matrixWorld);lot.craft.take(k,at);lot.leaves.take(l,at);return}
+ if(lot){at.premultiply(parent.matrixWorld);lot.craft.take(k,at);lot.leaves.take(l,at.clone().multiply(grown));return}
  const g=new T.Group();g.name='Planter';g.applyMatrix4(at);parent.add(g);finish(g,site,k,l,low,true);return g
 }
 // A row of vessels for a look at the family.

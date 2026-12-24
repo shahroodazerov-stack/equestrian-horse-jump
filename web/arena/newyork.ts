@@ -12,6 +12,7 @@ import {lamp} from '../bulbs'
 import {deco,shore} from './behind'
 import {along,Body,type P3} from './body'
 import {Face,bracket} from './joinery'
+import {scaffold} from './lived'
 import {P,begin,fence,flight,words,type Work} from './parts'
 import type {Setting} from './places'
 import {paintBoard,sponsors} from './sponsors'
@@ -82,6 +83,8 @@ function stand(m:Making){
  const half=57.75,low=m.low,{k,end}=begin(m,shade(half),93),{b}=k,f=new Face(b,0,0,wall)
  b.slab(P.concrete(),0,crest-.13,(wall-15.2)/2,2*half,.26,-wall-15.2,'',[1,0,0]);for(const s of [-1,1])endWall(k,s*half,s)
  for(const h of row)house(k,f,h,low)
+ // The city makes them inspect the cornice every five years.
+ scaffold(new Face(b,0,crest,wall),-36.4,-25.4,14.2,.9,0x4f7a5e)
  // Water for the upper floors, one tank to a roof.
  for(const [i,x,s] of [[0,-44,1.05],[1,-19,1.2],[2,3,1],[3,29,1.25],[3,18,.9],[4,50,1.05]])tank(b,x,row[i].h-.7,wall-7.5,s,low)
  // A dock roof of steel and ribbed sheet hangs from the brick on rods.
