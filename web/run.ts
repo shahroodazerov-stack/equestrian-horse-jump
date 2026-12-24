@@ -1,6 +1,7 @@
 import {Rails} from './rail-motion'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
+import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
 import type {Impression} from './footing'
 import {Course,suggested,type P} from '../content/courses'
 import {unpackAssists} from '../content/ride-events'
@@ -18,7 +19,7 @@ import {eventKey,reduceSheet} from './judging'
 // What a ride of revision 22 and up needs beside the course. All of it is saved
 // with the ride, so a replay does not ask how the horse is today.
 export type Day={version?:number,mount?:Mount,ground?:Ground,things?:Things}
-export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
+export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight,regard:Regard}
 // Takes a finished ride up again at one moment and hands over the reins. The
 // horse, the ground and everything before are the same. What comes after is
 // practice: `from` says so, and it counts for no record.
@@ -84,9 +85,10 @@ export class Run{
   return this.travel-clip(this.s[0]-s[0])*this.advance
  }
  private sight=newSight()
+ private regard=newRegard() // where the rider looks and turns, see people/ride-look.ts
  lookAt(s=this.s){
   const lag=clip(this.s[0]-s[0]),a=this.sight
-  return {eye:a[0]+lag*(a[3]-a[0]),head:a[2]+lag*(a[4]-a[2])}
+  return {eye:a[0]+lag*(a[3]-a[0]),head:a[2]+lag*(a[4]-a[2]),rider:regardOf(this.regard,lag)}
  }
  private collected=0
  private contacts:Impression[]=[]
@@ -145,7 +147,7 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight]}
+  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight],regard:[...this.regard]}
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
@@ -155,7 +157,7 @@ export class Run{
   this.travel=item.travel;this.advance=item.advance
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
   ;[this.demand,this.tilt,this.previousTilt]=item.lean
-  this.sight=[...item.sight]
+  this.sight=[...item.sight];this.regard=[...item.regard]
   if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
   while(this.s[0]<tick&&!this.finished)this.step(empty())
@@ -221,6 +223,7 @@ export class Run{
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))
+  regard(this.regard,this.course,s,suggested(this.course,!!rec.wide))
   this.previousTilt=this.tilt
   this.demand+=.38*(s[32]-this.demand)
   this.tilt+=.38*(this.demand-this.tilt)

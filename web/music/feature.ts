@@ -1,0 +1,49 @@
+// Where music is heard: the menus (asked for by audio.ts), the way into the ring, the
+// prize-giving and the change to the decisive fence. During a round there is none.
+import {onRide} from '../app/ride/listen'
+import {app,canvas} from '../app/state'
+import {setAnthem,trial} from '../show/honour/stage'
+import {placeOf} from '../sound/place'
+import {onLoad} from '../view/load'
+import {opening,prize} from './pieces'
+
+const inClass=()=>(app.course.mode===0||app.course.mode===3)&&!!(app.course.entry||app.course.circuit)&&app.lessonAt<0&&!app.rehearsal
+// A small show has a clarinet and plucked strings, a big one the horns.
+const wanted=()=>placeOf(app.course).size<.62?'opening-small':'opening'
+let watching=false,started=false
+// From the first picture of the opening to its last. A rider who does not want to wait
+// takes the reins, and the music is gone in half a second.
+function watch(){
+ const songs=app.audio.songs,on=app.screen==='riding'&&app.opening&&(!app.openUntil||performance.now()<app.openUntil)
+ if(!on||!songs){watching=false;if(started)songs?.end(.45);started=false;return}
+ if(!started&&app.openUntil){
+  started=true;const name=wanted(),until=app.openUntil
+  void songs.play(name,[opening((until-performance.now())/1000)],Infinity,()=>app.opening&&app.screen==='riding'&&performance.now()<until-2500)
+ }
+ requestAnimationFrame(watch)
+}
+onRide({
+ // Whether there is an opening is decided right after this.
+ begin(){if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}},
+ // Somebody of this class may be called back in for the prizes in a moment.
+ end(){void app.audio.songs?.load('sting');if(inClass())void app.audio.songs?.load('prize')}
+})
+// The pictures of the ceremony begin when all three horses are there, and the music
+// with them. Whoever goes on early takes it along, but its last chord may ring.
+const ceremony=(seconds:number)=>{
+ const {parts,last}=prize(seconds);let over=false
+ const begin=()=>{
+  if(over)return
+  if(trial.state?.at){void app.audio.songs?.play('prize',parts,last,()=>!over);return}
+  requestAnimationFrame(begin)
+ }
+ requestAnimationFrame(begin)
+ return ()=>{over=true;app.audio.songs?.end(.9,true)}
+}
+// Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
+// with them. The third falls where the bars meet.
+const crossing=(list:MutationRecord[])=>{
+ if(app.screen==='replay'&&list.some(m=>[...m.addedNodes].some(n=>(n as HTMLElement).id==='wipe')))void app.audio.songs?.play('sting',[{at:0,from:0,long:1.5}],0)
+}
+// While the files load only the lists of the game may be filled, see docs/threads.md.
+onLoad(async()=>{setAnthem(ceremony);new MutationObserver(crossing).observe(canvas.parentElement!,{childList:true})})

@@ -37,7 +37,7 @@ function assert(valid:unknown,why:string):asserts valid {if(!valid)throw Error(w
 function validSession(q:Session){
  const p=programs.find(row=>row.id===q.id)
  assert(p&&int(q.stage,0,p.stages.length)&&int(q.horse,0,2)&&int(q.seed,0,0xffffffff)&&
-    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1),'Incompatible championship')
+    typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1)&&(q.v===undefined||supported(q.v)),'Incompatible championship')
  const e=q.entrant
  assert(e===undefined||e&&plainName(e.name)===e.name&&e.name&&flags.includes(e.team)&&int(e.bib,1,highest),'Incompatible entrant')
  const draw=create(q.id,q.horse,q.seed,e)

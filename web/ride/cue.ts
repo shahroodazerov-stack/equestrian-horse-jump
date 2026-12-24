@@ -2,7 +2,7 @@
 // scripted keyboard rider in tools/riding/players.ts reads exactly this, so what
 // a new player can reach is measured with the page he really has.
 import type {Course} from '../../content/courses'
-import {St} from '../../content/ride-events'
+import {St,type Assists} from '../../content/ride-events'
 import {counts,power,type Approach} from '../stride'
 
 export type Ask=''|'back'|'canter'|'gallop'|'forward'|'soon'|'jump'|'power'|'collect'
@@ -55,6 +55,29 @@ export class Eye{
    if(much>.35){this.way=turn as -1|1;this.need=Math.max(.45,much/(change*s[4]))}
   }
   return this.way
+ }
+}
+// From version 25 on the page says next to nothing: where to begin, and an aid the
+// rider has not found yet. An aid that has worked three times is known, and the page is
+// silent about it from then on. Everything else the horse says.
+export type Known={leg:number,hand:number}
+export class Quiet{
+ private was=0;private idle=0;private tick=0;private held=0
+ constructor(public known:Known){}
+ ask(c:Course,s:Float32Array,next:number,help:Assists):Ask|'leg'|'hands'{
+  const dt=Math.min(.2,Math.max(0,(s[0]-this.tick)/120));this.tick=s[0]
+  const leg=s[St.Leg]
+  if(leg>.95&&this.was<=.95){if(s[St.Beat]>.55)this.known.leg++;this.idle=0}else this.idle+=dt
+  this.was=leg
+  // A hand that took and was let go again before he leaned on it.
+  if(s[St.Frame]>.5&&s[St.Against]<.15){this.held+=dt;if(this.held>1.2){this.known.hand++;this.held=-1.5}}
+  if(!c.g[next]||s[19]>=0||s[29])return ''
+  if(s[28]&&s[5]===0&&s[21]<3.2)return 'back'
+  if(s[5]<3)return 'canter'
+  if(c.mode===2&&s[5]===3&&s[21]>18)return 'gallop'
+  if(!help.takeOff&&this.known.leg<3&&this.idle>1.4)return 'leg'
+  if(!help.balance&&this.known.leg>=3&&this.known.hand<3&&s[11]<.68)return 'hands'
+  return ''
  }
 }
 // `way` is what the eye says about the distance, `filling` whether he holds leg

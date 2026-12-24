@@ -15,10 +15,10 @@ for(const p of parts)for(const k of Object.keys(en[p])){
  if(p==='see')en.see[k].forEach((t,i)=>ok.equal(/^[~^]/.exec(t)?.[0],/^[~^]/.exec(de.see[k][i])?.[0],k))
  if(p==='line')en.line[k].forEach((t,i)=>ok.equal(de.line[k][i][0],t[0],k+' is said by the same people'))
 }
-const names=(id:number)=>id?['','Louise Dervaux','Luana Prates','Halvard Nesset','Valentin Thorau'][id]??'Bram Terpstra':'Kim Rasmussen',seen=new Set<string>()
+const nation=(id:number)=>id?'BEL':'NOR',names=(id:number)=>id?['','Louise Dervaux','Luana Prates','Halvard Nesset','Valentin Thorau'][id]??'Bram Terpstra':'Kim Rasmussen',seen=new Set<string>()
 const sound=(x:string,l:string,max=130)=>ok.ok(!/[{}!'"]|undefined|NaN|  /.test(x)&&/^[A-ZÄÖÜŻ\d]/.test(x)&&/[.?]$/.test(x)&&x.length<=max,`${l} (${x.length}): ${x}`)
 function read(m:Memory,q:Result,heard:string[],time?:number):{en:Page,de:Page}|undefined{
- const o={at:q.at,seed:5,names,...(time?{time}:{})},n=heard.length,a=podium(m,q,o,heard,'en');if(!a){ok.equal(heard.length,n);return}
+ const o={at:q.at,seed:5,names,nation,...(time?{time}:{})},n=heard.length,a=podium(m,q,o,heard,'en');if(!a){ok.equal(heard.length,n);return}
  const size=heard.length,b=podium(m,q,o,heard,'de')!;ok.equal(b.key,a.key,'The same page in both languages');ok.equal(b.who,a.who);ok.equal(!!b.late,!!a.late)
  ok.deepEqual(podium(m,q,o,heard,'en'),a,'Drawn again, the same');ok.equal(heard.length,size,'Asked again, nothing is chosen again')
  for(const [l,p] of [['en',a],['de',b]] as const){sound(p.call,l+' call',190);sound(p.see,l+' '+p.key,150);ok.ok(p.line&&p.who,p.key);sound(p.line!,l+' '+p.key);if(p.late)sound(p.late,l+' '+p.key)}
@@ -65,7 +65,12 @@ ok.equal(podium(memory([...plain]),result({pos:4}),{at:1,seed:1,names},[],'en'),
 // Words that a later version no longer has are chosen again, and not a hole.
 {const r=round({}),q=result({}),m=memory([...plain,r,q]),heard:string[]=[];read(m,q,heard);const id=heard[0].split(' ')[0];for(const odd of ['win/99 sunday/1/1','gone/0 gone/0','win/0 sunday/99/','win/0','']){const h=['oxer/1',id+' '+odd];ok.ok(podium(m,q,{at:q.at,seed:5,names},h,'en')!.see,odd);ok.equal(h.length,2);ok.notEqual(h[1],id+' '+odd)}}
 // What comes after a class does not change its page.
-{const r=round({}),q=result({}),m=memory([...plain,r,q]),heard:string[]=[],a=read(m,q,heard)!;m.facts.push(round({at:at(3,30)}),result({at:at(3,30)}));ok.deepEqual(podium(m,q,{at:q.at,seed:5,names},heard,'en'),a.en)}
+{const r=round({}),q=result({}),m=memory([...plain,r,q]),heard:string[]=[],a=read(m,q,heard)!;m.facts.push(round({at:at(3,30)}),result({at:at(3,30)}));ok.deepEqual(podium(m,q,{at:q.at,seed:5,names,nation},heard,'en'),a.en)}
+// The class and the country are read out, and no country twice in one sentence.
+{const calls=new Set<string>(),kinds=['speed','clock','phases','jumpoff','grandprix','derby','bars','final','championship','ride','combined'] as const
+ for(const cls of kinds)for(let k=0;k<40;k++){const r=round({cls,tall:145-k}),q=result({cls,tall:145-k,pos:1+k%3,with:{id:1,s:k%3?-.84:.84}}),m=memory([...plain,r,q]),p=read(m,q,[]);ok.ok(p,cls);if(/Norway/.test(p.en.call)){ok.ok(/Norwegen/.test(p.de.call));ok.equal(p.en.call.match(/Norway/g)!.length,1)}if(/ in the | over /.test(p.en.call))calls.add(cls)}
+ ok.equal(calls.size,kinds.length,'Not every class has a name: '+[...calls])
+ const r=round({}),q=result({}),m=memory([...plain,r,q]);for(let k=0;k<30;k++)ok.ok(!/Norw|Belg/.test(podium(m,q,{at:q.at,seed:k,names},[],'en')!.call),'Nobody guesses a country')}
 
 // --- Three careers of six years -------------------------------------------------------
 const said:Record<string,{pages:number,soon:number,keys:Map<string,number>}>={}
