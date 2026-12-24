@@ -6,7 +6,7 @@ import {schooling} from '../../content/courses'
 import {stops,visit} from '../../content/circuit'
 import {calendar} from '../../content/season-plan'
 import {Happens,St,stateSize} from '../../content/ride-events'
-import {atWork,inTheFirstRow} from '../../web/people/crowd-jobs'
+import {atTheOwnersRail,atWork} from '../../web/people/crowd-jobs'
 import {bearing,natures} from '../../web/people/crowd-acting'
 import type {Guest} from '../../web/people/crowd-parties'
 import {feel,sitsUp,type Told} from '../../web/people/crowd-mood'
@@ -55,9 +55,12 @@ assert(at({24:c.g.length-1},.9).tomek.w.raise_>.8&&at({24:c.g.length-1},2).tomek
 // A fall: over the rail long before the rider sits up, and nobody claps.
 const fall=(t:number)=>at({[St.Down]:t,[St.DownSide]:1},Infinity,[{type:Happens.RiderFall,tick:6000-t*120,index:-1,value:1,limb:-1,plane:-1,u:0,v:0}])
 assert(fall(.8).tomek.w.mount>.5&&fall(1.4).tomek.w.over>.6);assert(climb.there<sitsUp&&fall(2.2).tomek.forth>.9);for(const t of [.5,1.2,2,3,5,8]){const q=fall(t);assert(!q.tomek.w.clapA&&!q.hanneke.w.clapA)}assert(fall(1.4).hanneke.w.ready>.7&&fall(1.4).hanneke.face.hurt>.5)
-// Philippa comes only when she is named. Then she sits in the first row, and the seat beside her is empty.
-const row=(z:number,k:number):Guest=>({x:-34+k*.6,y:z===66?1.6:2,z,yaw:Math.PI,size:1,phase:k,shade:1,sheet:'seated',cloth:0,mirror:false,tilt:0,packed:.8,sky:1}),stand=[66,66.9].flatMap(z=>Array.from({length:14},(_,k)=>row(z,k)))
-assert.equal(inTheFirstRow(c,stand),undefined);present({philippa:'rest'});const seat=inTheFirstRow(c,stand)!;assert(seat.her.z===66&&seat.list.length===stand.length-2,'She has no empty seat beside her')
+// Philippa comes only when she is named. Then she stands at the rail by herself, between two posts,
+// on the other side of the ring from the one the ride begins on, and nobody is close to her.
+const row=(z:number,k:number):Guest=>({x:(k%2?1:-1)*45.7,y:0,z:z+k*.6,yaw:Math.PI,size:1,phase:k,shade:1,sheet:'standing',cloth:0,mirror:false,tilt:0,packed:.8,sky:1}),stand=[-50,0].flatMap(z=>Array.from({length:80},(_,k)=>row(z,k)))
+present();assert.equal(atTheOwnersRail(c,stand),undefined);present({philippa:'rest'});const seat=atTheOwnersRail(c,stand)!
+assert(Math.abs(Math.abs(seat.her.x)-45.72)<.01&&seat.her.x*c.spawn![0]<=0&&Math.abs(seat.her.z)<54,'She does not stand at the rail across from the start');{const q=(seat.her.z+60)/(120/44);assert(Math.abs(q-Math.round(q))>.24,'A post of the rail is in front of her')}
+assert(seat.list.length<stand.length&&seat.list.every(q=>Math.hypot(q.x-seat.her.x,q.z-seat.her.z)>1.5),'Somebody stands close to her')
 const sits=natures([seat.her],[],0)[0];for(const down of [0,1,4]){const s=new Float32Array(stateSize);s[0]=6000;s[4]=6;s[19]=-1;s[24]=3;if(down)s[64+2]=s[0]-120*down;part(sits,50,soul.read(s,Infinity,tell),o);let read=0;for(let i=0;i<o.count;i++)if(list[o.pose[i]]==='philippa list')read+=o.weight[i];if(down===1)assert(read>.4&&o.pitch<-.1,'She does not look down at the list')}
 // The day shows in the face.
 present({tomek:'worry',hanneke:'warm'});const day=at({});assert(day.tomek.face.worry>.5&&day.hanneke.face.warm>.5);present()

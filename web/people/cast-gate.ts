@@ -52,3 +52,12 @@ export function atGate(c:Course,things:readonly Disc[]=[]){
   return {...p,x:gate+side*x,z:60+(own?.[1]??p.z),yaw:Math.PI-p.yaw*(p.has==='talk'?side:middle)}
  })
 }
+// Philippa owns a horse and stands where owners stand: at the rail, by herself, on the other side of
+// the ring from Hanneke and further down, where the first line of the course can be seen.
+const owners=[27.6,24.9,30.3,22.2,33,35.8,19.4]
+export function ownersPlace(c:Course,things:readonly Disc[]=[]):{x:number,z:number,yaw:number}|undefined{
+ if(!c.spawn||!feels('philippa'))return
+ const side=c.spawn[0]<0?1:-1,from=-c.spawn[1],post=(z:number)=>{const q=(z+60)/(120/44);return Math.abs(q-Math.round(q))},spots=owners.map(a=>from-a).filter(z=>Math.abs(z)<54&&post(z)>.24)
+ const z=spots.find(z=>!things.some(o=>Math.hypot(o.x-side*rail.x,o.z-z)<o.r+.4));if(z===undefined)return
+ return {x:side*rail.x,z,yaw:Math.atan2(-side*30,(from-12-z)*.45)}
+}

@@ -125,11 +125,14 @@ def tomek(p, room):
         path = [np.array(x) for x in ((n1[0] + .094, n1[1] - .086, .009), (n1[0] + .084, n1[1] - .036, .036), (n1[0] + .036, n1[1] + .018, .072), (n1[0] - .030, n1[1] + .050, .080), (n1[0] - .076, n1[1] + .046, .042), (n1[0] - .090, n1[1] + .036, .0))]; rad = (.0095, .0135, .0200, .0270, .0310, .0320)
         hood = capsule(k, path[0], path[1], rad[0], rad[1])
         for i in range(1, 5): hood = smin(hood, capsule(k, path[i], path[i + 1], rad[i], rad[i + 1]), .012)
-        bag = (np.linalg.norm((k - [n1[0] - .094, n1[1] - .040, 0]) / [.040, .092, .112], axis=1) - 1) * .042; hood = smin(hood, bag, .022); hood = hood - .0052 * ridge(noise(np.stack([k[:, 0] * 22, (q[:, 1] + .7 * k[:, 2]) * 30, k[:, 2] * 12], 1), 46)) * ramp(-q[:, 0], -.09, .02) - .0016 * ridge(noise(q * 34, 47))
+        bag = (np.linalg.norm((k - [n1[0] - .108, n1[1] - .040, 0]) / [.058, .098, .118], axis=1) - 1) * .056; hood = smin(hood, bag, .030); back = ramp(-q[:, 0], .050 - n1[0], .085 - n1[0])
+        # Double cloth, so it is round; one fold hangs across it from side to side, and its opening is an edge above that.
+        sagging = lambda y0, deep: q[:, 1] - (n1[1] + y0 + deep * s * s); hood = hood + back * np.exp(-(s / .080) ** 6) * (.0055 * np.exp(-(sagging(-.032, 4.2) / .0070) ** 2) - .0030 * np.exp(-(sagging(-.056, 3.8) / .018) ** 2) - .0012 * noise(q * 26, 47))
+        hood = hood - .0052 * ridge(noise(np.stack([k[:, 0] * 22, (q[:, 1] + .7 * k[:, 2]) * 30, k[:, 2] * 12], 1), 46)) * ramp(-q[:, 0], -.09, .02) * (1 - .88 * back) - .0016 * ridge(noise(q * 34, 47)) * (1 - back)
         return smin(f, hood, .009)
     lo, hi = [-.21, low - .02, -.50], [.26, n1[1] + .11, .50]; v, f = nets(room, sweater, lo, hi); out.append(worn(p, room, 'hoodie', v, f))
     def shirt(q):
-        neck = q[:, 1] - (n1[1] + .024 - .62 * (q[:, 0] - n1[0])); return smax(smax(B(q) - .0058 - .0024 * ramp(neck, -.019, -.0165) - .0008 * ridge(noise(q * [30, 18, 30], 48)), neck, .0025), n1[1] - .14 - q[:, 1], .003)
+        neck = q[:, 1] - (n1[1] + .024 - .62 * (q[:, 0] - n1[0])); return smax(smax(B(q) - .0078 - .0036 * ramp(neck, -.019, -.0165) - .0008 * ridge(noise(q * [30, 18, 30], 48)), neck, .0025), n1[1] - .14 - q[:, 1], .003)
     v, f = nets(room, shirt, [-.13, n1[1] - .15, -.13], [.18, n1[1] + .08, .13], .0035); out.append(worn(p, room, 'tshirt', v, f))
     def quilt(q):
         y = q[:, 1] + .010 * abs(q[:, 2]) + .0045 * noise(q * 9, 51); band = np.sqrt(np.abs(np.sin(np.pi * y / .068)) + .004); front = ramp(q[:, 0], .0, .06); edge = np.minimum(-hole(q), np.where(front > 0, abs(q[:, 2]) - gap(q[:, 1]), 1.)); return band * ramp(edge, .004, .030) * ramp(q[:, 1], hem + .004, hem + .03) * ramp(q[:, 1], n1[1] + .055, n1[1] + .02), band
@@ -170,14 +173,14 @@ def philippa(p, room):
         neck = q[:, 1] - (n1[1] + .020 - .60 * (q[:, 0] - n1[0])); return smax(smax(B(q) - .0085 - .0022 * ridge(noise(q * [24, 12, 24], 71)), neck, .004), -.03 - q[:, 1], .003)
     v, f = nets(room, knit, [-.15, -.05, -.16], [.22, n1[1] + .08, .16], .0045); out.append(worn(p, room, 'jumper', v, f))
     def coat(q):
-        t1, t2, r, a = room.along(q); y = q[:, 1]; arm = (r < .12) & (t1 > .5) & (y > -.10); s = abs(q[:, 2]); down = np.maximum(0, .02 - y); an = np.arctan2(q[:, 2] / (b0 + .03), (q[:, 0] - cx) / (a0 + .03)); wave = .010 * ramp(down, .05, .5) * np.cos(an * 7 + .8 * np.sin(an * 3)); A_, B_ = a0 + .012 + .070 * down, b0 + .010 + .075 * down
-        skirt = (np.hypot((q[:, 0] - cx) / A_, q[:, 2] / B_) - 1) * np.minimum(A_, B_) - wave; base = np.where(y > .06, B(q), smin(np.where(y > -.14, B(q), 1.) + .30 * ramp(y, .02, -.10), skirt + .30 * ramp(y, -.04, .06), .03)); off = .0205 + .005 * ramp(y, .20, .0) + .004 * arm * ramp(t2, .1, .9) - .0045 * ramp(r, .12, .09) * ramp(t1, -.15, .25) * ramp(t2, .1, -.3); fold = room.folds(q, .0040, .0050, 31, .02) * np.where(y < -.02, .4, 1.)
+        t1, t2, r, a = room.along(q); y = q[:, 1]; arm = (r < .12) & (t1 > .5) & (y > -.10); s = abs(q[:, 2]); down = np.maximum(0, .02 - y); an = np.arctan2(q[:, 2] / (b0 + .03), (q[:, 0] - cx) / (a0 + .03)); wave = .010 * ramp(down, .05, .5) * np.cos(an * 7 + .8 * np.sin(an * 3)); A_, B_ = a0 + .026 + .080 * down, b0 + .014 + .078 * down
+        skirt = (np.hypot((q[:, 0] - cx) / A_, q[:, 2] / B_) - 1) * np.minimum(A_, B_) - wave; low_ = ramp(y, .07, -.09); base = B(q) * (1 - low_) + skirt * low_; off = .0205 + .005 * ramp(y, .20, .0) + .004 * arm * ramp(t2, .1, .9) - .0045 * ramp(r, .12, .09) * ramp(t1, -.15, .25) * ramp(t2, .1, -.3); fold = room.folds(q, .0040, .0050, 31, .02) * np.where(y < -.02, .4, 1.)
         flat = base - off - fold; lapel = np.where(q[:, 0] > .0, smax(smax(s - lap(y) - .05 * ramp(y, n1[1] - .125, n1[1] - .105) * ramp(y, n1[1] - .075, n1[1] - .095), .17 - y, .01), y - n1[1] + .035, .01), .1); f = flat; near_ = lapel < .02; f = np.where(near_, smin(f, smax(flat - .0090, lapel, .005), .003), f)
         f = smax(f, -(base - off + .0105 - .5 * fold), .003); f = smax(f, np.where(arm, (t2 - .95 + .02 * np.cos(a)) * .25, -1.), .007); f = smax(f, hem - y, .007); f = smax(f, np.where(q[:, 0] > .0, gap(y) - s, -1.), .007); f = smax(f, y - (n1[1] + .022 - .50 * (q[:, 0] - n1[0])), .005)
         c = y - (n1[1] + .050 - .62 * (q[:, 0] - n1[0])); b_ = room.of(room.all, q); stand = .021 + .34 * np.maximum(0, -c) * ramp(-c, 0., .05); away = np.hypot(q[:, 0] - n1[0], q[:, 2]); leaf = smax(smax(smax(b_ - stand - .0165, .0140 - b_, .003), c, .008), away - .116 - .016 * ramp(q[:, 0], .0, .08), .007); leaf = smax(leaf, np.where(q[:, 0] > n1[0], .046 + .22 * np.maximum(0, -c) - s, -1.), .007); return smin(f, leaf, .004)
     v, f = nets(room, coat, [-.26, hem - .02, -.56], [.30, n1[1] + .12, .56], .006); W = room.weights(v)
     # A skirt goes with both legs: between them it belongs to both.
-    bones = list(p.lib.bones); y = v[:, 1]; k = ramp(y, .04, -.10); right = ramp(v[:, 2], -.09, .09); hipshare = 1 - .97 * ramp(y, .03, -.20); knee = ramp(y, p.rest['calf_l'][1] + .07, p.rest['calf_l'][1] - .07); S = np.zeros_like(W); S[:, bones.index('pelvis')] = hipshare
+    bones = list(p.lib.bones); y = v[:, 1]; k = ramp(y, .04, -.10); right = ramp(v[:, 2], -.09, .09); hipshare = 1 - .80 * ramp(y, .03, -.30); knee = ramp(y, p.rest['calf_l'][1] + .07, p.rest['calf_l'][1] - .07); S = np.zeros_like(W); S[:, bones.index('pelvis')] = hipshare
     for s, w in (('l', 1 - right), ('r', right)): S[:, bones.index('thigh_' + s)] = (1 - hipshare) * w * (1 - knee); S[:, bones.index('calf_' + s)] = (1 - hipshare) * w * knee
     sleeve = room.along(v)[2] < .115; k = np.where(sleeve & (y > -.12) & (abs(v[:, 2]) > b0 + .045), 0, k); q = worn(p, room, 'camel coat', v, f, W * (1 - k[:, None]) + S * k[:, None]); q.update(gap=gap, hem=hem, lap=lap); out.append(q); return out
 
