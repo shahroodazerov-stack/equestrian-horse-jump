@@ -71,6 +71,6 @@ for(const which of ['refuse','inside'] as const){
 // A pole on the ground needs no climb. The lens passes between the wings as he does.
 {
  const shots=film('pole'),most=Math.max(...shots.filter(q=>q.t>-240).map(q=>q.up));console.log('pole: at most',most.toFixed(2),'m up')
- assert(most<2.15,'no crane over a pole');calm(shots,'pole')
+ assert(shots.filter(q=>q.t>0).every(q=>q.back<4.9),'and it stays close');assert(most<2.15,'no crane over a pole');calm(shots,'pole')
 }
 console.log('moments: ok')

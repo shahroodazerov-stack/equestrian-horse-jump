@@ -174,7 +174,8 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
    slopeWas=slope
   }
   goalWas=want
-  return {lift:Math.max(0,lift),share:apart.track(1-open,dt<0||dt>.55?0:dt,24),middle}
+  // Over a pole in the ring there is nothing to look down on, so it does not fall back either.
+  return {lift:Math.max(0,lift),share:apart.track(sum>0?(1-open)*(course.mode===2?1:clip(high/sum/1.1)):0,dt<0||dt>.55?0:dt,24),middle}
  }
 }
 // Lift the lens by so much and keep the pair as large, and nearly where it was in the frame.
