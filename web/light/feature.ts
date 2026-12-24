@@ -26,7 +26,7 @@ onVenue('mood',({scene,course})=>{
 // The house lights go down in Geneva, and Doha switches its lamps on.
 onVenue('night',({scene,course,low})=>show(scene,course,low))
 // Paris on Saturday evening.
-onVenue('palace',({scene,course,sun})=>palaceLamps(scene,course,sun))
+onVenue('palace',({scene,course,sun,rich})=>palaceLamps(scene,course,sun,rich))
 // Shadows of clouds drift over the place, wherever a photographed sky lights it.
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)

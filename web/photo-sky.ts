@@ -74,9 +74,11 @@ function clearRig(c:Course):Rig{
 
 const plates=new Map<number,HTMLImageElement>()
 let pending:Promise<void>|undefined
+// A hall travels nowhere (web/travel.ts), so nobody fetches the grey skies for it later.
+const grey=[30,31]
 export function loadPlates(){
  if(typeof Image==='undefined')return Promise.resolve()
- return pending??=Promise.all(Object.keys(photographed).filter(id=>+id<13).map(id=>loadPlate(+id))).then(()=>{})
+ return pending??=Promise.all(Object.keys(photographed).filter(id=>+id<13||grey.includes(+id)).map(id=>loadPlate(+id))).then(()=>{})
 }
 export const plateReady=(id:number)=>plates.has(id)||typeof Image==='undefined'
 export function loadPlate(id:number){

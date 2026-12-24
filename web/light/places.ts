@@ -120,9 +120,10 @@ export const evenings:Record<string,Spot>={
 // The masts of a night class are higher than the roofs, or each roof would put a
 // quarter of the ring in the dark.
 export const lampAxis=(side:number,end:number)=>V(31*side,40,32*end)
-// Paris after dark, web/light/palace.ts. The sky over the roof is black and the light
-// comes from the lamps under the ribs, straight down and from everywhere.
-const palace:Spot={plate:33,sun:[-70,74],rig:s(3.6,[1.0,1,.97],.75,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',mood:{fill:.24,open:1.06,toe:2.3,sky:.03}}
+// Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
+// right, the second row is made there. The plate and its sky are never seen.
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.985,.95],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',mood:{fill:.16,open:1.02,toe:2.5,sky:.03}}
+export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
