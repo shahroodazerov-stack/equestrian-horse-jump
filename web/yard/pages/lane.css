@@ -42,8 +42,8 @@ body.in-lane canvas#arena{transition:none}
 .lane .result button{display:block;width:100%;min-height:2.9rem;padding:.2rem .4rem;border-top:1px solid #ffffff2b;color:#fff;font-weight:700;font-size:1.1rem;text-align:left}
 @media(max-aspect-ratio:19/20){
  .lane .tries tr:not(:nth-last-child(-n+3)):not(:first-child){display:none}
- .lane .over{top:auto;bottom:calc(4vh + 12rem)}
- .lane .set{padding:.3rem .6rem}.lane .set th{display:none}
+ .lane .over{top:auto;bottom:calc(4vh + 14.5rem)}
+ .lane .set{padding:.4rem .6rem}.lane .set tr{display:grid;grid-template-columns:auto 1fr auto}.lane .set th{grid-column:1/-1;padding:.1rem 0 0;text-align:center;font-size:.78rem;line-height:1}.lane .set td{padding:0}
  .lane .result{top:38vh;width:100vw}
 }
 @media(max-height:480px){.lane h2{font-size:1.3rem}.lane .top{padding:.4rem .6rem}.lane .tries tr:not(:nth-last-child(-n+3)):not(:first-child){display:none}.lane .set b{font-size:1.15rem}.lane .set button{min-height:2.1rem}.lane .over b{font-size:2rem}}

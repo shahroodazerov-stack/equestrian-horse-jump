@@ -159,7 +159,9 @@ export async function school(r:T.WebGLRenderer,models:Models,quality:Quality,wis
    eye.set(lane.x+5.9+1.2*(wide-1),flat+1.02,zOf(mid+2.0));const z=clip(st.p,-60,mid+3.6),c=line(z),near=ease((st.p+9)/7);aim.set(mix(c.x,lane.x,near),flat+mix(1.12*k,mix(1.05,1.30,clip(height-.7)),near),mix(c.z-.4,mix(c.z,zOf(mid),.42),near));const d=aim.distanceTo(eye);fov=clip(2*atan(mix(1.75,1.55+.42*height,near)*wide/d)*180/PI,8,62)
   }
   if(st.cut||calm_&&st.phase!=='lane'){lens.from.copy(eye);lens.to.copy(aim);lens.fov=fov}else{const e=1-exp(-dt*9),f=1-exp(-dt*7);lens.from.lerp(eye,e);lens.to.lerp(aim,e);lens.fov=mix(lens.fov,fov,f)}
-  const c=camera;c.position.copy(lens.from);if(!calm_)c.position.add(V(.004*sin(st.clock*.9),.004*sin(st.clock*1.3+1),0));c.fov=lens.fov;c.aspect=a;c.clearViewOffset();c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  const c=camera;c.position.copy(lens.from);if(!calm_)c.position.add(V(.004*sin(st.clock*.9),.004*sin(st.clock*1.3+1),0));c.fov=lens.fov;c.aspect=a;c.clearViewOffset();c.lookAt(lens.to);
+  // Upright, the result covers the lower part. The horse goes into the upper one.
+  if(st.phase==='walk'&&a<.95)c.setViewOffset(w,h,0,h*.30,w,h);c.updateProjectionMatrix();c.updateMatrixWorld()
   lens.focus=st.phase==='walk'?lens.from.distanceTo(aim):lens.from.distanceTo(V(here.x,1.2,here.z))
  }
  // What it thinks about it: ears, neck, tail.

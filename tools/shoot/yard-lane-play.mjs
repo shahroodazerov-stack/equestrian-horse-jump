@@ -47,12 +47,12 @@ try{
    },[player,n,mine,!!process.env.SKIP])
    if(state.over)break
    if(state.shot!==undefined)await drawn(`-${n+1}-${state.shot}`)
-   if(state.next)break
    // In the slow picture it reads the numbers and changes the oxer.
-   if((state.phase==='far'||process.env.SKIP&&state.phase==='slow')&&changed<=n){changed=n+1
+   if((state.phase==='far'||state.next)&&changed<=n){changed=n+1
     const t=await p.evaluate(([player])=>{const {s:game}=lane.peekLane(),t=game.tries.at(-1),key=code=>dispatchEvent(new KeyboardEvent('keydown',{code,key:code,bubbles:true,cancelable:true})),ok=t.went==='clear'||t.went==='touched';if(ok){key('ArrowUp');if(Math.min(t.front,t.hind)>7)key('ArrowUp')}else if(game.tries.at(-2)?.high===t.high)key('ArrowDown');if(player==='reads'&&Math.abs(t.off)>.09)key(t.off>0?'ArrowLeft':'ArrowRight');return {...t,time:+window.time.toFixed(1),set:lane.peekLane().set}},[player])
     console.log(n+1,`${t.high}/${t.wide}/${t.far}`,t.went,t.front,t.hind,'pace',t.pace,'off',t.off,'fret',t.fret.toFixed(2),'seconds',t.time,'next',Object.values(t.set).join('/'))
    }
+   if(state.next)break
   }
  }
  if(shots.includes('end')||process.env.END){await p.evaluate(()=>dispatchEvent(new KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true,cancelable:true})));await p.evaluate(()=>{for(let i=0;i<270;i++){s.lastView=1e15;tick(1000/60)}});if(shots.includes('end'))await drawn('-end');console.log('sheet',(await p.locator('.result').innerText()).replace(/\n+/g,' | '))}
