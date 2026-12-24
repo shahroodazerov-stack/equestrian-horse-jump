@@ -83,13 +83,13 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   // The inner side of the lip goes on behind the skin, all the way round: with the lip
   // hanging or the jaw open there was a slit between the two, and the ground shone through.
   const round=[...Array.from({length:nx+1},(_,i)=>[i,0]),...Array.from({length:nz-1},(_,k)=>[nx,k+1]),...Array.from({length:nx+1},(_,i)=>[nx-i,nz])],skirt=pos.length/3,way=low?-1:1
-  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;put(x+n.x*.011*way*out-(i===nx?.0022:0),pos[q+1]+n.y*.011*way*out,pos[q+2]*.97,lip,.45,own(x,low),low?1:0)}
+  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?.0035:0,down=i===nx?.0010:.011*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*.97,lip,.45,own(x,low),low?1:0)}
   for(let j=1;j<round.length;j++){const a=at+round[j-1][0]*(nz+1)+round[j-1][1],b=at+round[j][0]*(nz+1)+round[j][1],c=skirt+j-1;idx.push(a,b,c,b,c+1,c)}
  }
  // Six front teeth above and six below, in a bow, side by side like the staves of a barrel:
  // flat in front with a shallow furrow down the face, narrower and stained at the gum, worn
  // straight across where the rows meet, no two of one length. The outer ones are the smaller.
- const wide_=[.0040,.0047,.0051,.0051,.0047,.0040],stain=[.150,.082,.036],table=[.215,.150,.080],ivory=[.50,.425,.300]
+ const wide_=[.0040,.0047,.0051,.0051,.0047,.0040],stain=[.150,.082,.036],table=[.37,.29,.175],ivory=[.50,.425,.300]
  for(const low of [false,true])for(let i=0;i<6;i++){
   const R=.0258,odd=(k:number)=>Math.sin(i*k*7.3+(low?2.6:.4))
   let run=-wide_.reduce((s,v)=>s+v,0);for(let k=0;k<i;k++)run+=2*wide_[k];run+=wide_[i]
@@ -107,7 +107,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
     // The gum comes down between two teeth in a point.
     const line_=.23+.13*cu*cu,root=1-ramp(f,line_-.07,line_+.02)
     const old=clip(.92*(1-ramp(f,line_,line_+.34))+.42*Math.exp(-((cu/.16)**2))*(1-f*.8)+.62*ramp(Math.abs(cu),.80,.99)+.10*odd(2.3)),tooth=ivory.map((e,c)=>e+(stain[c]-e)*old*.74)
-    const shade=(low?.86:.95)*(su<-.3?.42:1)*(1-.55*ramp(Math.abs(cu),.90,1.)*(1-root))*(.95+.05*odd(4.1)),c=worn?table.map(v=>v*(r===rings+2?.34:1)):tooth
+    const shade=(low?.86:.95)*(su<-.3?.72:1)*(1-.55*ramp(Math.abs(cu),.90,1.)*(1-root))*(.95+.05*odd(4.1)),c=worn?table.map(v=>v*(r===rings+2?.50:1)):tooth
     put(cx+across.x*u_+along.x*v+n.x*h,y+across.y*u_+along.y*v+n.y*h,cz+across.z*u_+along.z*v,c.map((e,q)=>e+(gum[q]-e)*(worn?0:root)),shade,low?1:0)
    }
   }
@@ -139,7 +139,7 @@ export function mouth(horse:T.SkinnedMesh,built=false){
  inside??=build(cut.line,{jaw,skull})
  const m=new T.SkinnedMesh(inside,new T.MeshStandardMaterial({vertexColors:true,roughness:.42,side:T.DoubleSide,envMapIntensity:.22}))
  // Wet, but between two lips there is no sky to be mirrored.
- ;(m.material as T.Material).onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=.16;material.specularColor*=.16;')};(m.material as T.Material).customProgramCacheKey=()=>'mouth-2'
+ ;(m.material as T.Material).onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularF90=.03;material.specularColor*=.16;')};(m.material as T.Material).customProgramCacheKey=()=>'mouth-3'
  // The lower lip hangs in a horse that rests (face-skin.ts), and its inner side goes with it.
  const film=filmOf(horse.material as T.Material);if(film)withFace(m.material as T.Material,film,jaw,built,'hangs')
  m.name='Mouth';m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false;m.receiveShadow=true

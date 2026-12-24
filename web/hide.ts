@@ -250,11 +250,11 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
      // clear, a hand further on hardly to be guessed at. On the croup they are small and lie
      // along the slope, on the belly they run together.
      float flock=cloud3(R*4.3+cloudOwn*2.3),big=mix(.80,1.22,cloud3(R*2.6+cloudOwn+5.));
-     vec3 q=R*vec3(15.5,18.5,14.)*big+1.15*vec3(cloudA,cloudB,cloudA)+.55*vec3(cloudB,cloudA,cloudB);vec2 c=cells(q);
+     vec3 q=R*vec3(15.5,18.5,14.)*big+.70*vec3(cloudA,cloudB,cloudA)+.32*vec3(cloudB,cloudA,cloudB);vec2 c=cells(q);
      // Round pale centres that run together where the coat has whitened. Their edge is hair,
      // short dark ends over long pale ones, and never a line.
-     float ragged=.34*cloudB+.20*tone+.16*hideFine+.10*cloudC;
-     float disc=smoothstep(.92,.0,c.x+ragged)*(.55+.45*smoothstep(-.10,.56,c.y-c.x+.5*ragged));
+     float ragged=.26*cloudB+.18*tone+.16*hideFine+.08*cloudC;
+     float disc=smoothstep(.86,.02,c.x+ragged)*(.62+.38*smoothstep(-.10,.60,c.y-c.x+.4*ragged));
      float where=smoothstep(.70,1.05,R.y)*(1.-smoothstep(.72,1.12,R.x))*(.66+.34*smoothstep(.40,-.50,R.x))*(.78+.9*cloudA)*mix(.22,1.,smoothstep(.26,.66,flock));
      float leg=smoothstep(1.02,.55,R.y);
      // Dark hair is left as a net between the discs, thin where they meet.
@@ -405,14 +405,15 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
      float pad_=max(max(-.345-R.x,R.x-.425),1.065-R.y);at_=max(at_,.80*smoothstep(.085,.0,pad_)*step(1.0,R.y));
      at_=max(at_,max(.62*smoothstep(1.02,1.12,R.y)*smoothstep(1.05,.55,abs(R.x)),.34*smoothstep(.55,.9,R.y)));
      float runs=cloud3(R*vec3(34.,6.,34.))-.5;
-     hideSweat=smoothstep(0.,.20,at_+.23*cloudA+.13*cloudB+.14*runs-1.0+heat*.98)*smoothstep(.04,.30,heat);
+     // First the hair is only damp and a shade deeper, far beyond the place that drips.
+     hideSweat=smoothstep(-.08,.46,at_+.20*cloudA+.05*cloudB+.12*runs-1.0+heat*.98);hideSweat=(.55*hideSweat+.45*hideSweat*hideSweat)*smoothstep(.04,.30,heat);
      // Where it has begun to dry again it leaves a rim of salt.
      float salt_=4.*hideSweat*(1.-hideSweat)*smoothstep(.45,.9,heat)*clamp(.5+cloudB+1.3*cloudC,0.,1.);
      hideSweat=max(hideSweat,soak*clamp(.72+.8*runs+.5*cloudA+.4*sooty,0.,1.))*(1.-hideHorn);
      // Wet hairs stick together in tufts with skin between them.
-     hideClump=clamp(.5+2.6*tone+.9*cloudC,0.,1.)-.5;
-     dye*=mix(vec3(1.),vec3(.50,.45,.43)*(1.+.55*hideClump),hideSweat*(1.-.35*hideWhite));
-     dye=mix(dye,vec3(.30,.27,.235),salt_*.16);
+     hideClump=(clamp(.5+2.0*tone+.7*cloudC,0.,1.)-.5)*smoothstep(.35,.9,hideSweat)*mix(1.,.45,smoothstep(.0012,.0040,px));
+     dye*=mix(vec3(1.),vec3(.50,.45,.43)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite));
+     dye=mix(dye,vec3(.30,.27,.235),salt_*.10);
      // Where rein, breastplate and girth rub, and thigh rubs thigh, it is beaten to a lather.
      // With the bit in his mouth he chews, and froth gathers along the lips and in their corner.
      float band_=abs(R.y-(1.505-.71*(R.x-.49))+.016*cloudB)+smoothstep(.52,.44,R.x)+smoothstep(.80,.86,R.x);
@@ -435,9 +436,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     // Under the root of the tail short hair of its colour runs down between the quarters, or a
     // pale horse shows its coat where the first locks leave the dock.
     hideDock=0.;
-    if(R.x<-.79&&R.y>1.28&&R.y<1.55&&abs(R.z)<.05){
-     float lock_=cloud3(vec3(R.z*520.,R.y*16.,R.x*30.)),edge_=abs(R.z)+.010*(cloud3(vec3(R.z*300.,R.y*22.,9.))-.5)-.012*smoothstep(1.50,1.38,R.y);
-     float root_=smoothstep(.026,.018,edge_)*smoothstep(1.545,1.525,R.y)*smoothstep(1.29,1.38,R.y+.05*lock_)*tailTone.w;
+    if(R.x<-.79&&R.y>1.12&&R.y<1.55&&abs(R.z)<.06){
+     float lock_=cloud3(vec3(R.z*520.,R.y*16.,R.x*30.)),edge_=abs(R.z)+.010*(cloud3(vec3(R.z*300.,R.y*22.,9.))-.5)-.012*smoothstep(1.50,1.38,R.y)-.008*smoothstep(1.38,1.26,R.y);
+     float root_=smoothstep(.026,.018,edge_)*smoothstep(1.545,1.525,R.y)*smoothstep(1.17,1.26,R.y+.05*lock_)*tailTone.w;
      dye=mix(dye,tailTone.rgb*(.45+1.0*lock_),root_);hideThin*=1.-root_;hideFine*=1.-.5*root_;hideDock=root_;
     }
     // What the ground has thrown up, as far as it lies on hair (horse/soil.ts).
@@ -465,7 +466,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     // come out again from the first layers, so a chestnut is a brown horse there and not an
     // orange one: the depth of colour that the sun draws out of it needs one low, warm light.
     #if NUM_DIR_LIGHTS>0
-    {vec3 l_=directionalLights[0].color;float lamp_=smoothstep(1.05,1.35,l_.b/max(.001,l_.r))*(1.-hideHorn),v_=dot(dye,vec3(.3,.6,.1));dye=mix(dye,v_*vec3(1.22,.98,.80),.40*lamp_);}
+    {vec3 l_=directionalLights[0].color;float lamp_=smoothstep(1.05,1.35,l_.b/max(.001,l_.r))*(1.-hideHorn),v_=dot(dye,vec3(.3,.6,.1));dye=mix(dye,v_*vec3(1.30,.92,.52),.32*lamp_);}
     #endif
     hideDye=dye;diffuseColor.rgb=dye;
    `).replace('#include <roughnessmap_fragment>',`
@@ -563,6 +564,12 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none){
     float seen=clamp(pow2(max(0.,dot(normal,normalize(vViewPosition))+hideAO))-1.+hideAO,0.,1.);
     // Behind the nostril the hair is too short to mirror a blue line of sky.
     float nose_=smoothstep(1.22,1.33,restAt.x)*step(1.35,restAt.y);
+    // Not even a polished coat shows the lamp itself. The hairs break it up and colour it, so the
+    // brightest place on a brown horse is a light brown one and never a white patch.
+    {float s_=dot(reflectedLight.directSpecular,vec3(.3,.6,.1))*furry;vec3 hue_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));
+     reflectedLight.directSpecular*=mix(vec3(1.),hue_,.55*smoothstep(.15,.9,s_))/(1.+1.5*s_);
+     // The sky as well. Its blue on a brown breast was a lilac bruise before the shoulder.
+     reflectedLight.indirectSpecular*=mix(vec3(1.),hue_,.45*furry);}
     reflectedLight.indirectSpecular*=mix(seen,1.,.12)*mix(1.,.72,furry)*(1.-.72*hideVelvet*(1.-hideHorn))*(1.-.6*nose_);
     // Every hair is a small bent mirror. Together they hand on a pale, broad
     // piece of the sky from the back and the tops of the muscles, most where
