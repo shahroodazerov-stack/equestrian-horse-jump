@@ -6,12 +6,13 @@ import {counted,tr} from '../../../content/text'
 import {metres,newHeight} from '../../../content/yard/hole'
 import {standingOf} from '../../../content/yard/words'
 import type {Course} from '../../../content/courses'
+import {rising} from '../../../content/home'
 import {on} from '../../app/actions'
 import {persist} from '../../app/apply'
 import {input} from '../../app/input'
 import {free} from '../../app/ride/free'
 import {onRide} from '../../app/ride/listen'
-import {begin} from '../../app/ride/ride'
+import {begin,resume} from '../../app/ride/ride'
 import {bodyOf} from '../../career'
 import {versionFor} from '../../career/riding'
 import {screenOf} from '../../app/screens'
@@ -68,7 +69,8 @@ function atGate(){
  app.carry=0;app.asked=-1;app.streak=0;app.aidOn=carried();app.lastView=0;input.steps.length=0;input.queue=0;app.grace=0;app.view.reset();app.noticeUntil=0;app.tickTime=performance.now()
  const hud=document.getElementById('hud'),dip=document.createElement('div');dip.id='dip';dip.onanimationend=()=>dip.remove();hud?.append(dip)
 }
-let went=false,calm=false
+let went=false,calm=false,lifted=-99
+on('hole-keep',()=>{ride?.keep();resume()})
 // The height it stands at now, once and small, where the strap stands at a show.
 let hide=0
 function tell(cm:number){
@@ -80,12 +82,14 @@ const dress=(on:boolean)=>document.body.classList.toggle('free-ride',on)
 onRide({
  begin(run){
   if(run.course!==ours){drop();return}
-  went=calm=false;ride=green||!who?new HomeRide(run):(l=>new HomeRide(run,gradeOf(who!,l),tallOf(l)?.[0]))(lifeIn(who,stalls(app.disk?.career).at));ride.raised=tell;free.now={run,over:atGate,act:'ride-home',name:()=>green?tr`Back to the field`:tr`Back to the stable`};dress(true)
+  went=calm=false;ride=green||!who?new HomeRide(run):(l=>new HomeRide(run,gradeOf(who!,l),tallOf(l)?.[0]))(lifeIn(who,stalls(app.disk?.career).at));ride.raised=cm=>{tell(cm);lifted=run.s[0]};lifted=-99;free.now={run,over:atGate,act:'ride-home',name:()=>green?tr`Back to the field`:tr`Back to the stable`,more:()=>ride?.hole&&!ride.hole.shut&&ride.hole.tries?[['hole-keep',tr`Leave it at ${metres(ride.hole.cm)}`]]:[]};dress(true)
  },
  event(e,run,live){if(live&&ride?.run===run)ride.event(e)},
  step(run,live){
   if(!live||ride?.run!==run)return
   ride.step()
+  // One hears it from behind: first one end of the pole, then the other.
+  if(run.s[0]===lifted||run.s[0]===lifted+38){const g=run.course.g[rising],e=run.s[0]===lifted?-2:2;app.audio.impacts.cupped(run.s,g.p[0]+e*g.d[1],g.p[1]-e*g.d[0])}
   if(green&&(ride.seconds>enough+4&&run.s[6]<2||ride.seconds>enough*1.6)){const r=ride;setTimeout(()=>{if(ride===r&&app.screen==='riding')goHome()});return}
   // Once he has cantered nobody has to be told how. What stays is the way out of a stop.
   if(!went&&run.s[5]>=3&&run.s[4]>4){went=true;if(ride.hole)tell(ride.hole.cm)}

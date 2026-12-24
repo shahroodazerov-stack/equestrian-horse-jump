@@ -67,6 +67,8 @@ export class HomeRide{
  private over=false;private fell=false
  // Called when somebody has put the pole up.
  raised?:(cm:number)=>void
+ // The rider says that it is high enough. It stays there, and he may jump it once more.
+ keep(){if(this.hole)this.hole={...this.hole,shut:true}}
  constructor(readonly run:Run,grade=0,done=0){
   if(grade){this.hole=beginAt(grade,done);run.setFence(rising,this.hole.cm/100)}
   this.all=standing(run.course).filter(q=>q.g.k===1);this.trust=run.s[St.Trust];this.tank=run.s[St.Tank];this.settle()
