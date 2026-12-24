@@ -8,6 +8,7 @@ import {lowMist} from './low-mist'
 import {moodFor} from './moods'
 import {show} from './nightfall'
 import {dampOf} from './places'
+import {puddles} from './puddles'
 import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
@@ -42,8 +43,8 @@ onVenue('wet',({scene,course,low,sun})=>{
  // Hooves throw up what the weather made of the ground. Dew is not enough for that.
  wetBy(everWet(own)?tick=>wetAt(own,tick/120):undefined)
  if(!wet)return
- const w=own,now=weather()
- return {update:s=>{
+ const w=own,now=weather(),floor=course.land||low?undefined:scene.getObjectByName('Competition surface') as T.Mesh|undefined,mirror=floor&&puddles(scene,floor)
+ return {dispose:()=>mirror?.dispose(),update:s=>{
   const seconds=s[0]/120
   weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);sunOnWet((sun.intensity-1)/4);trodden.value.x=now.wet
  }}

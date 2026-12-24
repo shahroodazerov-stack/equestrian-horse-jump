@@ -32,7 +32,7 @@ type Row={back:number,fill:number,film:number,gloss:number,water:number,hold:num
 const row=(back:number,fill:number,film:number,gloss:number,water:number,hold:number,run:number,under:number):Row=>({back,fill,film,gloss,water,hold,run,under})
 export const kinds={
  //          back fill film gloss water hold run under
- sand:    row(.62,.38,.90,.27,1,  .52,0,  0),
+ sand:    row(.62,.38,.90,.27,1,  .58,0,  0),
  turf:    row(.38,.45,.45,.46,1,  .45,0,  0),
  soil:    row(.60,.35,.85,.27,1,  .56,0,  0),
  leather: row(.16,.60,.42,.24,.3, 0,  .3, .55),
@@ -187,7 +187,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
    ${low?'':'if(soakNow.y>0.&&px<.09)wave+=soakRings(p,soakNow.z,soakNow.y)*.13*(1.-smoothstep(.02,.09,px));'}
    vec3 water=normalize(top+mat3(viewMatrix)*vec3(wave.x,0.,wave.y));
    normal=normalize(mix(normal,water,soakPool));
-   diffuseColor.rgb*=1.-soakPool*.30*smoothstep(0.,.14,rise);
+   diffuseColor.rgb*=1.-soakPool*${low?'.30':'(.30+.36*soakSeen)'}*smoothstep(0.,.10,rise);
   }
   soakFilm=max(soakFilm,soakPool);
   ${relief==='groundCavity'?'// The shade in the hollows gives way to what the water shows.\n  groundCavity=mix(groundCavity,1.,soakFilm*.6+soakPool*.4);':''}
@@ -221,7 +221,7 @@ const shown=`
  if(soakSeen>0.&&soakFilm>.01){
   vec3 here=cameraPosition-vViewPosition*mat3(viewMatrix);vec4 q=soakAcross*vec4(here.x,0.,here.z,1.);
   vec2 slip=(normal-normalize(mat3(viewMatrix)[1])).xy*mix(.05,.9,soakPool),on=q.xy/q.w*.5+.5+slip,rim=smoothstep(vec2(0.),vec2(.02),on)*smoothstep(vec2(1.),vec2(.98),on);
-  radiance=mix(radiance,textureLod(soakGlass,on,mix(4.2,.2+1.6*soakNow.y,soakPool)).rgb,rim.x*rim.y*smoothstep(.05,.5,soakFilm));
+  radiance=mix(radiance,textureLod(soakGlass,on,mix(4.2,.2+1.6*soakNow.y,soakPool)).rgb*(1.+.5*soakPool),rim.x*rim.y*smoothstep(.05,.5,soakFilm));
  }`
 // Lambert materials have no reflection of their own. The sky comes from the light
 // probe, the sun from the light that already reached the surface, shadow included.
