@@ -90,7 +90,7 @@ export class Rider{
  told?:(i:number)=>number|undefined
  private body?:Hands;private fingers?:Keys;private own:Dice
  // From version 26 on he sits on a horse that his aids push on. He feels it when he gets on.
- private pushed=false;private bends=0;private man?:Horseman;private pace=6;private trend=0;private soon=6;private idea={turn:0,speed:6,gather:.4,still:false}
+ private pushed=false;private stuck=0;private bends=0;private man?:Horseman;private pace=6;private trend=0;private soon=6;private idea={turn:0,speed:6,gather:.4,still:false}
  constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
   this.walk=walk(c);this.r=dice('rider',skill.name,c.id,seed)
   this.own=dice('body',skill.name,c.id,seed)
@@ -147,11 +147,13 @@ export class Rider{
   this.beat=s[7]
   // Stopped: around again
   if(s[28]!==this.stopped){this.stopped=s[28];this.back=tick;this.new(s[24])}
+  // On his way round he can find himself with his nose against another fence.
+  if(c.mode===2&&this.back<0&&this.way&&s[4]<.5&&s[21]<2){if(++this.stuck>120){this.stuck=0;this.back=tick}}else this.stuck=0
   if(this.back>=0){
    // First he steps back until there is room to turn.
    const {p,d}=q.g
    if(c.mode===2&&tick-this.back<70)return m
-   if((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn&&tick-this.back<600&&!(c.mode===2&&s[4]>1.5)){if(tick-this.back>120)m[5]=64;return m}
+   if(((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn||c.mode===2&&s[21]<roomToTurn)&&tick-this.back<600&&!(c.mode===2&&s[4]>1.5)){if(tick-this.back>120)m[5]=64;return m}
    this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5),j:0}
   }
   // Across the country nobody rings a bell: who sees that he went past it turns round by himself.

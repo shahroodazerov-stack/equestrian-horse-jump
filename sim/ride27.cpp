@@ -136,6 +136,7 @@ struct World{
  float spring;                 // his flow as his back shows it: it never stops from one moment to the next
  float shun,slow;              // how he turns to get round a thing by himself, and the pace at which he still can
  horse::Horse body;            // what the aids push on and what carries them both, see world/horse.h
+ float sets;                    // seconds left in which he sets off, after a leg out of a halt
  int carried,rounded;          // the body goes by itself now, and has begun a stride in this tick
  float pulse;                  // his short and his quick strides, as a share of those of the body
  float hand[2],press[2],rein,high; // the hands, how long each leg has pressed, the length of the reins and the seat, on their way
@@ -248,6 +249,7 @@ void builds(int i){s.rails[i]=0;w.strewn&=~(1ull<<i);over::mend(w.way,i);}
 void lead(int i){ // back to the first part of a combination
  if(gates[i].part>=2){
   while(s.next>1&&gates[int(s.next)].part>=2)s.next--;
+  while(s.next>1&&gates[int(s.next)].alt)s.next--; // not to the first fence of the way round
   for(int j=s.next;j<=i;j++)builds(j);
  }
 }
@@ -1521,7 +1523,9 @@ void helped(horse::Aids&a,float wanted){
  if(turns()&&turn>.03f){
   // The inner rein opens the turn, and the outer one takes over as he comes round.
   const float still=clamp(1.2f*turn-(wanted>0?b.turn:-b.turn)/.65f,0,1);
-  a.hand[out]=max(a.hand[out],.036f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],.036f*turn+.045f*still);
+  // Out of a halt it only shows him the way, or he would be held where he stands.
+  const float goes=.2f+.8f*ease(.4f,2.4f,b.speed);
+  a.hand[out]=max(a.hand[out],goes*.036f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(.036f*turn+.045f*still));
   // The inner leg bends him and gives back what the turn takes, and little more: the pace stays with the rider.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
   if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
@@ -1587,6 +1591,8 @@ void carry(float wanted){
  // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.
  if(fabsf(s.steer)>.35f&&(turns()||fabsf(input.leg[0]-input.leg[1])>.12f))a.behind[s.steer>0?0:1]=1;
  pressing(a);helped(a,s.steer);changing(a);
+ // One leg is enough for a horse that stands: he walks on by himself, in his own beat, until a hand says no.
+ if(w.sets>0&&b.gait<2&&b.speed<1.4f&&w.hand[0]+w.hand[1]<.4f)for(int i=0;i<2;i++){const float q=gone(i);if(q>.03f&&q<.16f)a.leg[i]=max(a.leg[i],firm()*45*max(.6f,b.rate)/.13f);}
  if(w.stands||(helps(0)&&s.target==0)){a.leg[0]=a.leg[1]=0;for(float&h:a.hand)h=max(h,.055f);a.ahead=min(a.ahead,-.06f);}
  // The horse as he is today, and in this stride.
  const float straight=turns()||helps(1)?.25f:1,home=s.mode==2?0:clamp((s.v+gateEnd)/90,0,1),x=-s.u,z=-gateEnd-s.v,far=sqrtf(x*x+z*z)+.1f;
@@ -1973,6 +1979,7 @@ ABI int sim_step(){
  w.rein=follow(w.rein,reach[int(s.rein)+2],.07f);w.high=follow(w.high,perch[int(s.perch)],.30f);
  const bool pressed=(input.leg[0]>0&&w.press[0]<=0)||(input.leg[1]>0&&w.press[1]<=0);
  if(pressed&&!helps(0))w.asked=w.prompted=0;
+ if(pressed&&s.speed<1.2f)w.sets=1.8f;else w.sets=max(0.f,w.sets-dt);
  w.rounded=0;
  if(pressed&&!helps(0)&&!w.carried&&s.air<0&&!w.backing)s.target=min(3.f,s.target+1);
  if(pressed||s.gait==0)w.stands=0;
