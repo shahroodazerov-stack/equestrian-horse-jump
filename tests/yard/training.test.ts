@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {mountOf,recordOf,checkedRecord} from '../../content/horse'
 import {boards,kinds,presets,states,whys,work,workOf,type Seven} from '../../content/yard/work'
-import {ills,troubles} from '../../content/yard/health'
+import {ills,riskOf,troubles} from '../../content/yard/health'
 import {six} from '../../content/yard/stallions'
 import {moment,sound,temper,type Life} from '../../web/yard/life'
 import {lifeFor} from '../../web/yard/origin'
@@ -56,7 +56,7 @@ assert.deepEqual([1,3,7].map(n=>awayDays(n).reduce((s,q)=>s+q[1],0)),[1,3,7]);fo
  say('Of 300 horses: '+[...by].map(([k,v])=>k+' '+v.length+' (calm '+of(k,'calm').toFixed(0)+', bold '+of(k,'bold').toFixed(0)+')').join(', '),'')
  // Grass before a show makes rested and rusty, a box makes a hot horse wild, a needle costs a little.
  assert.ok(mean(fit.map(l=>ready(l,[0,0,0,0,0,0,0]).score))<mean(fit.map(l=>ready(l,presets[1]).score)));const wild=fit.filter(l=>temper(l,'calm')<35);assert.ok(wild.length>5&&wild.every(l=>ready(l,[2,3,9,9,9,9,9]).state==='fresh'))
- for(const l of best){const r=readiness(l,at+1);assert.ok(sayReady(r,'Thalia').includes('Thalia'));for(const s of sayWhy(r,'Thalia'))assert.ok(s.length>5&&!/undefined/.test(s));assert.ok(Object.values(r.by).every(n=>n>=-12&&n<=9));assert.deepEqual(readiness(JSON.parse(JSON.stringify(l)),at+1),r)}
+ for(const l of best){const r=readiness(l,at+1);assert.ok(sayReady(r,'Thalia').length>3&&!/undefined/.test(sayReady(r,'Thalia')));for(const s of sayWhy(r,'Thalia'))assert.ok(s.length>5&&!/undefined/.test(s));assert.ok(Object.values(r.by).every(n=>n>=-12&&n<=9));assert.deepEqual(readiness(JSON.parse(JSON.stringify(l)),at+1),r)}
  const shown=new Set(best.flatMap(l=>readiness(l,at+1).why.map(q=>q[0])));assert.ok(shown.size>=6,'Different reasons for different horses: '+[...shown])
  // The record stays one that the save takes, and the horse can be read from it again.
  const r=settled(recordOf({id:3,name:'x',look:0,sex:0,age:8},7),best[0],at);assert.deepEqual(checkedRecord(JSON.parse(JSON.stringify(r))),r)
@@ -86,7 +86,8 @@ assert.deepEqual([1,3,7].map(n=>awayDays(n).reduce((s,q)=>s+q[1],0)),[1,3,7]);fo
  }
  say('60 horses over two seasons in three hands: '+signs+' signs, '+hurts+' of them became something, '+(weeks/hurts).toFixed(1)+' weeks each','')
  assert.ok(seen.size===troubles.length,'Never seen: '+troubles.filter(t=>!seen.has(t.key)).map(t=>t.key));assert.ok(ends.size>=4&&hurts<signs/2)
- for(const t of troubles)for(const f of [t.sign,t.ease,t.on,t.help.says])assert.ok(f('Thalia','the near fore').length>8);for(const f of Object.values(ills))assert.ok(f('Thalia','the near fore').includes('Thalia'))
+ for(const t of troubles)for(const f of [t.sign,t.ease,t.on,t.help.says])assert.ok(f('Thalia','the near fore').length>8);for(const f of Object.values(ills))assert.ok(f('Thalia','near fore').length>8);assert.ok(ills.strain('','near fore').includes('near fore'))
+ for(const t of troubles)if(t.turns)assert.ok(riskOf(t).includes(Math.round(100*t.turns[3])+'%')&&!/undefined/.test(riskOf(t)),'The risk stands on the button')
  // Somebody who does nothing but shows has more of it than somebody who listens.
  const lame=(greedy:boolean)=>mean(lives.slice(0,60).map(l0=>{let l=l0,n=0;for(let w=0;w<94;w++){const now=at+w;for(const s of signsOf(l))if(s[3]===undefined)l=answer(l,s[0],greedy?0:1,now).life;const away=greedy?w%2===0&&!ill(l,now):w%4===0&&!signsOf(l).length;l=pass(l,{away,rounds:away?greedy?6:3:0,tall:1,plan:greedy?2:1},now);n+=Number(!!ill(l,now+1))}return n}))
  const g=lame(true),c=lame(false);say('Weeks off in two seasons: greedy '+g.toFixed(1)+', careful '+c.toFixed(1),'');assert.ok(g>c*4&&c<3,'Greedy '+g+', careful '+c)

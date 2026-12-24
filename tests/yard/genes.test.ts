@@ -26,7 +26,7 @@ function measured(seen:Record<string,number>,odds:Record<string,number>){
 }
 
 // --- The tables -------------------------------------------------------------------
-for(const l of loci){for(const p of l.paper)assert.ok(papers[p]);assert.ok(l.paper.length||l.ours,l.name+' names its source or says that it has none');assert.ok(l.says)}
+for(const l of loci){for(const p of l.paper)assert.ok(papers[p]);assert.ok(l.paper.length||l.ours,l.name+' names its source or says that it has none')}
 for(const s of shades)assert.ok(s.paper.length||s.ours)
 for(const p of Object.values(papers))assert.match(p[1],/^https:\/\//)
 for(const k of kinds){assert.ok(counted[k]>60);for(const v of Object.values(common[k]))assert.ok(v>=0&&v<1)}

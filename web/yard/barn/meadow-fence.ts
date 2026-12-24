@@ -6,7 +6,8 @@ import {field} from './meadow-set'
 
 // A beam of split wood between two points: a box with a grain along it, a
 // little thicker and thinner, and never quite straight.
-function beam(out:{p:number[],n:number[],u:number[],c:number[],i:number[]},a:T.Vector3,b:T.Vector3,w:number,h:number,tone:number,q:()=>number,parts=1){
+export type Wood={p:number[],n:number[],u:number[],c:number[],i:number[]}
+export function beam(out:Wood,a:T.Vector3,b:T.Vector3,w:number,h:number,tone:number,q:()=>number,parts=1){
  const d=b.clone().sub(a),l=d.length();d.normalize();const side=V().crossVectors(d,abs_(d.y)>.8?V(1,0,0):V(0,1,0)).normalize(),up=V().crossVectors(side,d),from=q()*3,row=q()
  const ring:[number,number][]=[[-.5,-.38],[-.38,-.5],[.38,-.5],[.5,-.38],[.5,.38],[.38,.5],[-.38,.5],[-.5,.38]],first=out.p.length/3,bow=(q()-.5)*.03*parts,m=ring.length
  for(let k=0;k<=parts;k++){const t=k/parts,s=1+.10*(q()-.5),c=a.clone().addScaledVector(d,l*t).addScaledVector(up,bow*4*t*(1-t));for(let j=0;j<=m;j++){const [x,y]=ring[j%m],v=c.clone().addScaledVector(side,x*w*s).addScaledVector(up,y*h*s),f=side.clone().multiplyScalar(x/Math.max(w,.01)).addScaledVector(up,y/Math.max(h,.01)).normalize();out.p.push(v.x,v.y,v.z);out.n.push(f.x,f.y,f.z);out.u.push(row+j/m*.35,from+l*t*.42);const g=tone*(.90+.2*q());out.c.push(g,g*.985,g*.95)}}

@@ -65,17 +65,33 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false){
 // the tread to the crown, `room` how much sky is left and `crush` how many
 // people stand around. The colour of the seats comes back from below. All of
 // them face the ring: its lit sand or grass is the lamp under every hat, and
-// the only one there is on the top rows under a roof.
+// the only one there is on the top rows under a roof. The rest of the light has a
+// side too: that of the sun, or of the lamps that hang along one half of a hall.
+// Without it everybody is as flat as cut paper.
 export const crowdLight=`
- uniform vec3 seatGlow,ringGlow;uniform float beamed;
+ uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed;
  varying vec4 around; // sky above, neighbours, height on the body, distance
- void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope){
+ void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope,vec3 view_,vec3 sun_){
   float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_,up_=dot(slope,viewMatrix[1].xyz),roofed=1.-smoothstep(.08,.80,around.x);
+  vec3 up3=viewMatrix[1].xyz,ring_=(viewMatrix*vec4(0.,3.,0.,1.)).xyz+view_;ring_=normalize(ring_-up3*dot(ring_,up3));vec3 beside_=cross(up3,ring_),lamp_=(ring_*.55+beside_*.85)*mix(.5,1.,roofed)*ringed+up3*.42;
+  lamp_+=sun_*mix(1.15,.45,roofed*ringed);
+  float side_=.5+.5*dot(slope,normalize(lamp_));side_=side_*side_*(3.-2.*side_);
+  // Shoulder to shoulder there is no light between two people.
+  float gap_=around.y*abs(dot(slope,beside_))*(1.-smoothstep(.95,1.18,around.z))*ringed;
   float open_=mix(1.12,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=open_*1.24*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
+  ambient*=mix(.42,1.30,side_)*(1.-.42*gap_)*open_*1.24*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
   // Lamps and a sun without a shadow map still stand above the heads.
-  direct*=mix(1.,1.-.72*deep,beamed);shine*=open_*.7;
+  direct*=mix(1.,1.-.72*deep,beamed)*(1.-.30*gap_);shine*=open_*.7*side_;
  }`
+export const crowdLit=`{vec3 sun_=vec3(0.);
+ #if NUM_DIR_LIGHTS>0
+ sun_=directionalLights[0].direction;
+ #endif
+ crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_);}`
+// Nobody is as bright as their neighbour, and no two blues are the same.
+const part=(x:number)=>((x%1)+1)%1
+export const toneOf=(phase:number)=>{const v=.72+.28*part(phase*9.73),a=part(phase*4.19)-.5,b=part(phase*6.31)-.5;return [v*(1+.13*a),v*(1+.05*b),v*(1-.13*a+.04*b)]}
+export const shadeOf=(phase:number)=>.86+.17*part(phase*3.77)
 // How strongly the ring lights the people around it, as a share of the sky.
 export function ringLight(sand:boolean,sunny:boolean,night:boolean){
  const k=sunny?1:night?.55:.4
