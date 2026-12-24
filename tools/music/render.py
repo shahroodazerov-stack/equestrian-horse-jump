@@ -162,7 +162,10 @@ def perform(b, name, text, when, total, loop, rng, jitter):
                 x = tilt(x * env[:, None], max(0, (.7 - d) * 9)) * db(level(d) + gain) / hold * .1; first = start - pre
                 told.append((start, key, d, t1 - t0))
             else:
-                att, cross, rel = TOUCH[name]; rel *= rng.uniform(.8, 1.35)
+                att, cross, rel = TOUCH[name]
+                # Before a rest nobody stops at once: the bow leaves the string and it rings.
+                gap = notes[i + 1]['at'] - n['at'] - n['long'] if i + 1 < len(notes) else 9
+                rel *= rng.uniform(.8, 1.35) * (2.3 if gap >= .25 and name in STRINGS else 1.6 if gap >= .25 else 1)
                 if n['tied']: att = cross / 2
                 start = t0 + off * (.6 if n['tied'] else 1) + (.02 if name in STRINGS and not n['tied'] else 0); end = t1 + (cross / 2 if n['on'] else -(.05 if n['breath'] else 0) + rel * .55); fade = cross if n['on'] else rel
                 n_ = int((end - start + att) * R); s = start - att + np.arange(n_) / R; beat = np.interp(s, [t0, t1], [n['at'], n['at'] + n['long']])
@@ -268,7 +271,7 @@ def hold(x, top, loop):
     from scipy.ndimage import minimum_filter1d
     u = np.abs(resample_poly(x, 4, 1, axis=0)).max(1); u = u[:len(x) * 4].reshape(-1, 4).max(1); g = np.minimum(1, db(top) / (u + 1e-9)); w = int(.012 * R); mode = 'wrap' if loop else 'nearest'; g = uniform_filter1d(minimum_filter1d(g, w * 2 + 1, mode=mode), w, mode=mode); return x * g[:, None], 20 * np.log10(g.min())
 LOUD = {'menu': (-23, 2.0), 'opening': (-18, 2.0), 'opening-small': (-20, 2.0), 'prize': (-18, 2.0), 'sting': (-24, 1.5)}
-WET = {'menu': .8, 'opening': .68, 'opening-small': .7, 'prize': .7, 'sting': .7}
+WET = {'menu': .95, 'opening': .68, 'opening-small': .7, 'prize': .7, 'sting': .7}
 # The library was recorded warm. A little air, in decibels above 2 kHz.
 AIR = {'menu': 3.5, 'opening': 3, 'opening-small': 5, 'prize': 2.5, 'sting': 6}
 def render(b, name, out):

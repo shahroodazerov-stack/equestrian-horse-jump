@@ -9,11 +9,11 @@ import {opening,prize} from './pieces'
 const inClass=()=>(app.course.mode===0||app.course.mode===3)&&!!(app.course.entry||app.course.circuit)&&app.lessonAt<0&&!app.rehearsal
 // A small show has a clarinet and plucked strings, a big one the horns.
 const wanted=()=>placeOf(app.course).size<.62?'opening-small':'opening'
-let watching=false
+let watching=false,started=false
 // From the first picture of the opening to its last. A rider who does not want to wait
 // takes the reins, and the music is gone in half a second.
 function watch(){
- const songs=app.audio.songs,on=app.screen==='riding'&&app.opening
+ const songs=app.audio.songs,on=app.screen==='riding'&&app.opening&&(!app.openUntil||performance.now()<app.openUntil)
  if(!on||!songs){watching=false;if(started)songs?.end(.45);started=false;return}
  if(!started&&app.openUntil){
   started=true;const name=wanted(),until=app.openUntil
@@ -21,9 +21,9 @@ function watch(){
  }
  requestAnimationFrame(watch)
 }
-let started=false
 onRide({
- begin(){if(app.opening&&inClass()){void app.audio.songs?.load(wanted());if(!watching){watching=true;requestAnimationFrame(watch)}}},
+ // Whether there is an opening is decided right after this.
+ begin(){if(inClass()&&!watching){watching=true;requestAnimationFrame(()=>{if(app.opening)void app.audio.songs?.load(wanted());watch()})}},
  // Somebody of this class may be called back in for the prizes in a moment.
  end(){void app.audio.songs?.load('sting');if(inClass())void app.audio.songs?.load('prize')}
 })

@@ -15,7 +15,10 @@ export class Programme{
  private on?:Playing
  // The piece that was asked for and is still on its way.
  private wanted=0
+ private asked?:Name
  private silent=0
+ // What is fading out.
+ private going?:GainNode
  private place=0
  constructor(private a:AudioContext,bus:AudioNode,private base='./sound/music/'){this.gate=a.createGain();this.gate.connect(bus)}
  get playing(){const p=this.on;return p&&this.a.currentTime<p.ends?p.name:undefined}
@@ -45,9 +48,13 @@ export class Programme{
  // One piece from its beginning. `last` is the second from which it may ring on when
  // somebody stops it. `valid` is asked when the recording has arrived.
  async play(name:Name,parts:Part[],last=Infinity,valid=()=>true){
-  const id=++this.wanted
+  const id=++this.wanted;this.asked=name
   if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a))return
-  this.end(.3);this.lay(name,parts,last,0)
+  this.end(.3)
+  // Pictures wait for nobody. If the menu is still on its way out, it goes faster.
+  const now=this.a.currentTime
+  if(this.silent>now+.3){this.going?.gain.setTargetAtTime(0,now,.05);this.silent=now+.25}
+  this.lay(name,parts,last,0)
  }
  private lay(name:Name,parts:Part[],last:number,rise:number){
   const a=this.a,buffer=this.data.get(name)!,out=a.createGain(),nodes=new Sounding(a),at=Math.max(a.currentTime+.03,this.silent),loop=name==='menu'
@@ -68,17 +75,17 @@ export class Programme{
  }
  // Silent in so many seconds. After its last chord a piece is left to ring.
  end(seconds=1.2,ring=false){
-  this.wanted++
+  this.wanted++;this.asked=undefined
   const p=this.on,now=this.a.currentTime;if(!p||ring&&now>p.last-.35)return
   this.on=undefined
   if(p.name==='menu')this.place=Math.max(0,now-p.at+p.from-circle.margin)%circle.long
   if(p.name!=='sting')this.data.delete(p.name)
   if(now>=p.ends)return
-  p.out.gain.cancelScheduledValues(now);p.out.gain.setTargetAtTime(0,now,seconds/5);p.nodes.end(seconds);this.silent=now+seconds
+  p.out.gain.cancelScheduledValues(now);p.out.gain.setTargetAtTime(0,now,seconds/5);p.nodes.end(seconds);this.silent=now+seconds;this.going=p.out
  }
  // The desk is cleared: another page, a jump in a replay. The sting belongs to the
  // change itself and is over in a moment.
- clear(){if(this.on?.name!=='sting')this.end(this.on?.name==='menu'?1:.45)}
+ clear(){if((this.asked??this.on?.name)!=='sting')this.end(this.on?.name==='menu'?1:.45)}
  // Somebody rides. What belongs to the menu goes.
  ride(){if(this.on?.name==='menu')this.end(1)}
  // A voice speaks for so many seconds, and the music makes room for it.
