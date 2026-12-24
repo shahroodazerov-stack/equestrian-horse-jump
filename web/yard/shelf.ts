@@ -215,6 +215,13 @@ export function buyYoung(c:Career,i:number):string{
  if(c.cash<o.price)return 'money'
  pay(c,o.price);const q:Young={id:y.nextHorse++,name:o.name,life:write(structuredClone(o.life),now(c),'bought',o.price),since:now(c),paid:o.price};s.young.push(q);enrol(s,q);return ''
 }
+// A youngster as the rest of the game knows a horse: with a record, a body and a height it
+// can jump. It stays where it is. The first ride asks for it, and so does the move.
+export function asHorse(y:State,q:Young,at:Moment):Horse{
+ const l=q.life,age=ageOf(l,at),scope=heightOf(l.cap),h:Horse={id:q.id,name:q.name,look:l.frame,sex:l.sex,age,grade:clamp(heightOf(l.skill),100,Math.min(scope,Math.max(100,ripeAt(Math.max(5,age))))),scope,good:0,fresh:100,fit:clamp(Math.round(38+l.skill[1]*.4),25,80),plan:1,paid:q.paid,form:'',rides:0,clear:0,wins:0,won:0,since:seasonOf(at)}
+ h.record={...recordOf(h,y.seed),genes:lociOf(l.genes),looks:checkedLooks({coat:coatOf(l.genes,(at-l.born)/52),face:l.face,legs:l.legs},l.frame)};delete (h.record as {life?:unknown}).life
+ keep(y,h,l,at);return h
+}
 // From the field into a box, with everything it is and everything it has been.
 export function mayMove(c:Career,id:number):string{
  const y=c.state!,at=now(c),q=shelfOf(y).young.find(q=>q.id===id);if(!q)return 'mare'
@@ -223,10 +230,8 @@ export function mayMove(c:Career,id:number):string{
 export function moveIn(c:Career,id:number):string{
  const y=c.state!,at=now(c),no=mayMove(c,id);if(no)return no
  const s=shelfOf(y),q=s.young.find(q=>q.id===id)!,l=write(structuredClone(q.life),at,'moved');if(!q.name)nameFoal(c,id,freeName(y,id))
- const age=ageOf(l,at),scope=heightOf(l.cap),h:Horse={id,name:q.name,look:l.frame,sex:l.sex,age,grade:clamp(heightOf(l.skill),100,Math.min(scope,Math.max(100,ripeAt(Math.max(5,age))))),scope,good:0,fresh:100,fit:clamp(Math.round(38+l.skill[1]*.4),25,80),plan:1,paid:q.paid,form:'',rides:0,clear:0,wins:0,won:0,since:c.season}
  l.plan=[0,2,8,0,4,2,0];l.feed=[3,1,1];l.own=1;l.field=1
- h.record={...recordOf(h,y.seed),genes:lociOf(l.genes),looks:checkedLooks({coat:coatOf(l.genes,(at-l.born)/52),face:l.face,legs:l.legs},l.frame)};delete (h.record as {life?:unknown}).life
- keep(y,h,l,at);y.horses.push(h);s.young=s.young.filter(o=>o!==q);enrol(s,{id,name:q.name,life:l});return ''
+ const h=asHorse(y,{...q,life:l},at);y.horses.push(h);s.young=s.young.filter(o=>o!==q);enrol(s,{id,name:q.name,life:l});return ''
 }
 
 // --- The field for good -------------------------------------------------------------------------------

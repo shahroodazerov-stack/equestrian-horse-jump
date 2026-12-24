@@ -2,6 +2,7 @@ import {reflections} from './reflections'
 import {competitionBell} from './bell'
 import {Programme} from './music/programme'
 import {Course} from '../content/courses'
+import {atHome} from '../content/home'
 import {RideEvent} from './sim'
 import {fieldAudio} from './fieldAudio'
 import {Impacts,RideClock,Hit} from './impacts'
@@ -287,7 +288,7 @@ export class ArenaAudio{
   if(!a||a.state!=='running'){list.length=crowd.length=0;return}
   this.enter(c)
   if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
-  if(crowd.length)this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
+  if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
   list.length=crowd.length=0
  }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){

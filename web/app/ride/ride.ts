@@ -45,6 +45,7 @@ import {finish,televised,verdict} from '../../interface/finish'
 import {counting,todayDone} from '../../interface/today-page'
 import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
+import {atLiberty,free} from './free'
 import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page'
 import {afterwards} from '../../career/watch/page'
 import {guestIn} from '../../career/home/guest'
@@ -57,7 +58,7 @@ export function begin(again=false){
  const from=app.screen
  // A championship and the career say themselves which riding they are ridden on,
  // because their rivals were measured against it. The career brings its own horse.
- const day=app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined;if(day)app.tiredFrom=day.fatigue
+ const day=free.lent??(app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined);if(day)app.tiredFrom=day.fatigue
  const version=day?.version??(app.course.entry?ratedVersion:app.lessonAt>=0?schoolVersion:app.round?ridingOf(app.round,app.course):newest(app.course.mode))
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
@@ -110,10 +111,10 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
 export function pause(reason=''){
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
  page('pause','riding')
- const d=app.run.judge,fence=fenceRow()
- panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
+ const d=app.run.judge,own=atLiberty(app.run),fence=own??fenceRow()
+ panel(tr`Paused`,titleOf(app.course),`${own?'':`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>`}
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${fence?row(fence.act,fence.name,''):''}${app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()?row('retire',tr`Retire`,''):''}${app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
+ <div class="list">${fence?row(fence.act,typeof fence.name==='string'?fence.name:fence.name(),''):''}${own||app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${own?'':row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()&&!own?row('retire',tr`Retire`,''):''}${own||app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
@@ -190,6 +191,7 @@ function pulse(){
 const earn=(id:Award)=>{if(award(id))app.earned.push(id)}
 export function endRide(retired=false){
  if(fenceEnds())return
+ const own=atLiberty(app.run);if(own){own.over();return}
  app.lastResult=app.run.finish(retired?6:0)
  tell.end(app.lastResult,app.run)
  const r=app.lastResult.result
@@ -281,6 +283,7 @@ on('continue',()=>resume())
 on('again*',tick=>{const ride=app.screen==='replay'?app.run.rec:app.lastResult;if(ride?.steps.length&&!app.round&&!ride.c.entry)fromHere(ride,Math.max(1,tick))})
 on('pause lost',(_,a)=>pause(a==='lost'?tr`Controller disconnected.`:''))
 on('retry',(_,a)=>{
+ const own=atLiberty(app.run);if(own){if(app.screen==='riding')own.over();return}
  if(app.course.entry){notify(tr`One start per class.`);return}
  if(counting()){notify(tr`One start in the class of the day. Practice after it.`,3);return}
  // Only a championship round is worth a question.

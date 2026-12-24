@@ -1,7 +1,8 @@
-// What is there before the barn is ready. Nobody looks at a dark page: the empty
-// box stands there at once, as a photograph from the same spot, and one hears
-// that somebody is at home. The files of the yard are fetched while the player
-// looks at the first page, so that most never wait at all.
+// What is there before the barn is ready. Whoever comes in from the sun sees nothing
+// at first: the barn stands there dark and out of focus, a small photograph from the
+// same spot, and one hears that somebody is at home. Sharp it would be an empty box,
+// and that is the wrong first thing to see of a horse of one's own. The files of the
+// yard are fetched while the player looks at the first page, so that most never wait.
 import {unpack} from '../../stable-set'
 import {sets,type Hour} from './hour'
 import {kindOf} from './outdoors'
@@ -21,7 +22,7 @@ function picture(src:string){
 }
 export function showStill(h:Hour,week:number,src=stillOf(h,week)){
  hideStill(true);const i=picture(src).cloneNode() as HTMLImageElement
- i.id='yard-still';i.alt='';i.setAttribute('aria-hidden','true');i.classList.toggle('early',h.at<9.4&&src.includes('day'));i.classList.toggle('wet',h.wet>.3&&src.includes('day'))
+ i.id='yard-still';i.alt='';i.setAttribute('aria-hidden','true');i.classList.toggle('wet',h.wet>.3&&src.includes('day'))
  document.body.insertBefore(i,document.getElementById('arena'));document.body.classList.add('yard-first')
  // Seen before anything heavy begins, but never waited for.
  return Promise.race([i.decode().catch(()=>{}),new Promise<void>(go=>setTimeout(go,350))]).then(()=>new Promise<void>(go=>setTimeout(go,34)))

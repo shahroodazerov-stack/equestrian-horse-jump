@@ -5,7 +5,7 @@ import {stops,tracks,visit} from '../../content/circuit'
 import {cloudShade,cloudShader,cloudsOf,placeClouds} from '../../web/light/clouds'
 import {moodOf,moods} from '../../web/light/moods'
 import {spotFor} from '../../web/light/places'
-import {shareSun} from '../../web/sun-shadow'
+import {shareSun,windowShade} from '../../web/sun-shadow'
 
 const day=(site:number,evening=false)=>visit(tracks[0],site,0,stops[site].sand,false,evening)
 for(const [site,s] of stops.entries()){
@@ -42,6 +42,9 @@ assert.ok(moods[moodOf(day(1))!])
   assert.ok(Math.abs(Math.floor(r)/16-(k.from[0]+k.drift[0]*t))<.1&&Math.abs(Math.floor(b)/16-(k.from[1]+k.drift[1]*t))<.1)
  }
 }
+// The barn was open first, and is closed again: a ride after it still finds the far shade.
+windowShade(false)()
+assert.ok(T.ShaderChunk.shadowmap_pars_fragment.includes('float highShade(')&&!T.ShaderChunk.shadowmap_pars_fragment.includes('paneShade'))
 shareSun()
 assert.ok(T.ShaderChunk.lights_pars_begin.includes(cloudShader))
 assert.ok(T.ShaderChunk.lights_fragment_begin.includes('cloudShade('))
