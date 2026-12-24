@@ -43,7 +43,7 @@ try{
  for(let i=0;i<1500&&!await p.evaluate(`s.screen==='riding'&&s.run?.rec.c===s.course&&!s.presentation&&!document.getElementById('preparing')`);i++){await p.waitForTimeout(60);await p.evaluate('tick(1)')}
  lap('in the ring')
  // From here on nobody looks while time passes. The scripted rider holds the reins.
- await p.evaluate(`(async()=>{const {Rider,skills}=await import('/tools/riding/players.ts');const run=s.run,step=run.step.bind(run),r=new Rider(s.course,skills['${o.who??'near'}'],3,${+(o.fast??.4)});run.step=()=>step(r.ride(run.s))})()`)
+ await p.evaluate(`(async()=>{const {Rider,skills}=await import('/tools/riding/players.ts');const run=s.run,step=run.step.bind(run),r=new Rider(s.course,skills['${o.who??'near'}'],3,${+(o.fast??.4)});run.step=(_,hear)=>step(r.ride(run.s),hear)})()`)
  const draw=()=>p.evaluate(`(async()=>{for(let i=0;i<3;i++){s.lastView=1e-9;s.lastDisplay=performance.now();tick(i?1:16);const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose();s.pendingDraw=undefined}})()`)
  const pass=(ms:number)=>p.evaluate(`(()=>{for(let t=0;t<${ms};t+=33){s.pendingDraw={poll:()=>'pending',dispose(){}};s.lastDisplay=performance.now();tick(33)}s.pendingDraw=undefined})()`)
  const every=+(o.every??2)*1000;await pass(+(o.from??4)*1000)
