@@ -89,8 +89,10 @@ async function step(line){
  throw Error('No step '+k)
 }
 const draws=/^(open|film|shot|wait)/
+// One list of steps after the other.
+let before=Promise.resolve()
 const server=createServer((q,r)=>{
- let text='';q.on('data',d=>text+=d);q.on('end',async()=>{
+ let text='';q.on('data',d=>text+=d);q.on('end',()=>before=before.then(async()=>{
   talk=[]
   for(const line of text.split('\n').map(l=>l.trim()).filter(Boolean)){
    if(line==='quit'){r.end('bye\n');server.close();await browser.close();await vite.close();process.exit(0)}
@@ -99,5 +101,5 @@ const server=createServer((q,r)=>{
    await free?.();say(line.slice(0,70)+' '+((Date.now()-t)/1000).toFixed(1)+' s')
   }
   writeFileSync(join(out,'trace.json'),JSON.stringify({shots,trace}));r.end(talk.join('\n')+'\n')
- })
+ }))
 }).listen(Number(port),'127.0.0.1',()=>console.log('ready'))
