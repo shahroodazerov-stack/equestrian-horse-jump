@@ -59,7 +59,7 @@ export function turn(c:K.Career,o:Rules):void{
  const t=horse.record!.traits;for(const k of h.good)t[k]=Math.max(t[k],64+Math.floor(r()*18));t[h.bad[0]]=h.bad[1]+Math.floor(r()*8)-4
  // A day in the winter is no day: then it is the last show of that year.
  const by=now+h.weeks,w=by%52,end=w>=closing?by-w+closing-1:w<9?by-w-52+closing-1:by,years=Math.floor(end/52)-c.season,level=Math.max(0,...y.log.slice(-looks).map(p=>p.l))
- horse.call={who,k:h.wants,from:now,by:end,n:h.wants==='top'?3:h.wants==='shows'?Math.max(4,Math.round((end-now)/4.4)):1,
+ horse.call={who,k:h.wants,from:now,by:end,n:h.wants==='top'?3:h.wants==='shows'?Math.max(3,Math.round((end-now-5*(Math.floor(end/52)-c.season))/6)):1,
   ...(h.wants==='ready'?{tall:Math.max(grade,Math.min(scope,o.ripe(age+years),grade+10))}:{}),...(h.wants==='top'?{l:Math.max(1,level-1)}:{}),
   ...(h.wants==='shows'?{price:Math.round(o.value(horse)*sums.price/500)*500}:{})}
  y.call={h:horse,until:now+open,seen:{n:m.n,of:m.of,horse:best.name,scope:best.scope}};y.calls={...y.calls,at:now}

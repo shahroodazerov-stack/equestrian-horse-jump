@@ -297,6 +297,12 @@ const aimOf=(c:K.Career,ch:Chapter,q:Now,goal:number,before:readonly Stop[]):Aim
  if(ch.id==='spring'){const next=[190,120,70,35,12].find(n=>!q.rank||q.rank>n);if(next)return {chapter,k:'rank',n:next}}
  return {chapter,k:'top',level:goal}
 }
+// A horse has come that somebody waits for. The shows stay, and who travels to them is
+// decided again. What the player has chosen is not touched.
+export function crew(c:K.Career,p:Plan):Plan{
+ const now=c.state!.week,stops=p.stops.map(s=>s.week<now||s.mine?s:{...s,h:[]});ahead(c,start(c),stops.filter(s=>s.week>=now),closing,true);return {...p,stops}
+}
+
 // Reasons grow old: a horse is ready, a round for the licence is ridden. The
 // shows stay as they are. What no longer holds goes, and only a show that has
 // nothing left to speak for it is asked again.

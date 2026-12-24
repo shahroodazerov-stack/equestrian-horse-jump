@@ -78,4 +78,11 @@ const due=(who:string,then:(b:Bond,h:K.Horse,q:ReturnType<typeof offered>)=>void
  const {career:c,memory:m}=play({seed:1,level:'strong',seasons:3}),b=c.state!.books,sent=m.facts.filter(f=>f.k==='call'&&f.did==='took').length
  ok.ok(sent>1&&sent<6,sent+' horses were sent');ok.ok(b[3].rank<60,'Rank after three years: '+b[3].rank);ok.ok(b[1].rank>40,'And not after one: '+b[1].rank)
 }
+// Whoever goes where the plan sends him has shown the breeder's horse often enough by the
+// day that was named, and Tomek loads the horse that somebody waits for.
+{
+ let sold=0,gone=0
+ for(const seed of [1,3])play({seed,level:'strong',seasons:3,on:{week(_,{career:c,memory:m}){for(const f of m.facts.filter(f=>f.at>=K.now(c)-1))if(f.k==='call'&&f.who==='deasy'){sold+=Number(f.did==='sold'||f.did==='bought');gone+=Number(f.did==='lost')}}}})
+ ok.ok(sold&&!gone,`${sold} horses of Deasy sold, ${gone} taken away`)
+}
 console.log('The owners ring for a reason and mean what they say.')

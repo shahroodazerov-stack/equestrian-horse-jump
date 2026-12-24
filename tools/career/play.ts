@@ -209,7 +209,7 @@ export function play(o:Options){
   b.poor(c,d)
   if(y.offer)d.answer(true)
   // Takes every horse that is sent, and buys one that it can pay from what is left over.
-  if(y.call)d.call(!('sale' in y.call)||y.horses.find(h=>h.id===(y.call as {sale:number}).sale)!.call!.price!<c.cash*.7&&K.housed(y)<K.boxes(y))
+  if(y.call){d.call(!('sale' in y.call)||y.horses.find(h=>h.id===(y.call as {sale:number}).sale)!.call!.price!<c.cash*.7&&K.housed(y)<K.boxes(y));if(plan?.season===season)plan=P.crew(c,plan)}
   // --- Which show -----------------------------------------------------------
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.
@@ -223,8 +223,10 @@ export function play(o:Options){
    if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined,o.much).why){delete c.state!.dealer
     last=y.week;sum.shows++;on.arrive?.(at(open),open,go.map(h=>h.id))
     say('arrive',open)
+    // A horse that somebody wants to see at shows starts at least once at each.
+    const due=(h:K.Horse)=>Number(h.call?.k==='shows'&&!y.log.some(q=>q.s===season&&q.w===y.week&&q.o===h.name))
     for(const k of classes(open)){
-     const h=K.classOpen(c,open,k)||o.much&&!K.mayRide(c,open)(y.visit!.next)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
+     const h=K.classOpen(c,open,k)||o.much&&!K.mayRide(c,open)(y.visit!.next)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>(k.kind==='grandprix'?b.grade-a.grade:due(b)-due(a))||b.fresh-a.fresh)[0]
      if(!h||on.enter?.(at(open),k,h)===false||d.enter(h.id)){K.skip(c);continue}
      say('before',open);if(!y.visit!.live)continue
      sum.classes++

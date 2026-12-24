@@ -19,7 +19,7 @@ import {map,shaped} from './map'
 import {btn,panel,tabs,ui} from './ui'
 import {blank} from './career/facts'
 import {desk,join} from './career/desk'
-import {add,drop,pass,propose,renew,swap,type Plan} from './career/plan'
+import {add,crew,drop,pass,propose,renew,swap,type Plan} from './career/plan'
 import {chapterAt} from '../content/season-shape'
 import {settle} from './career/story'
 import {talker} from './career/talk'
@@ -747,7 +747,7 @@ export function careerPages(h:Host){
    else if(x==='again'){if(wasSure===x){now().giveBack();go(week)}else{sure=x;again2(week)}}
    else if(x==='keep'){delete y.again;go(week)}
    else if(is('share')){if(wasSure===x){now().share(n);sub[2]=0;go(horses)}else{sure=x;again2(lotFor)}}
-   else if(x==='call1'||x==='call0'){now().call(x==='call1');go(week)}
+   else if(x==='call1'||x==='call0'){now().call(x==='call1');y.plan=crew(c,plan());go(week)}
    else if(x==='yes'||x==='no'){now().answer(x==='yes');go(week)}
    else if(is('sell')){if(wasSure===x){now().sell(n);go(horses)}else{sure=x;again2(horses)}}
    else if(is('buy')){if(wasSure===x){now().buy(n);sub[2]=0;go(horses)}else{now().look(n);sure=x;again2(redraw)}}
