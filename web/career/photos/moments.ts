@@ -40,7 +40,7 @@ const bend=(c:Course,a:number,b:number)=>{const p=c.g[a].d,q=c.g[b].d;return aco
 export const round=(x:number,d=2)=>+x.toFixed(d)
 // Seconds after the finish at which he walks, with the hand at the neck, and seconds after a
 // fall at which the rider has sat up, see web/show/way-out.ts and web/people/ride-fall.ts.
-export const strolls=7.2,sits=3.5
+export const strolls=8.8,sits=3.5
 
 // `most` pictures, the best first. A round that was not worth the way to the fence, or
 // a test without fences, has none. `sun` is the way the light falls along the ground: of two

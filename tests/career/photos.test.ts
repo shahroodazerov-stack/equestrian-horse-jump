@@ -60,7 +60,7 @@ for(const site of stops.keys()){
 }
 console.log('Rails, metres fallen and metres past the fence:',rails.map(q=>q.map(v=>v.toFixed(2)).join('/')).join(' '))
 assert.ok(rails.length>15&&rails.filter(([down,past])=>down>=.3&&down<.6&&past<4.6).length>=rails.length*.9,'In nine of ten the pole is seen on its way down, and he is still there')
-assert.ok(walks.length>5&&walks.every(v=>v>.9&&v<2.2),'He walks')
+assert.ok(walks.length>5&&walks.every(v=>v>.9&&v<2.2),'He walks: '+walks.map(v=>v.toFixed(1)).join(' '))
 // In a course with a way back there is a turn to be seen, in one round or the other.
 assert.ok((kinds.get('turn')??0)>2,`${kinds.get('turn')} turns`)
 assert.ok(free/taken>.9,`${free} of ${taken} with a free view`);assert.ok(tight/taken<.04)

@@ -5,6 +5,9 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import {traitsOf} from '../../content/horses'
+import {packAssists,presets} from '../../content/ride-events'
+import {Rider,skills} from '../../tools/riding/players'
 import {Run} from '../../web/run'
 import {free} from '../../web/show/ground'
 import {RideOut,seconds,tripod} from '../../web/show/way-out'
@@ -41,5 +44,14 @@ for(const [site,k] of [[1,0],[5,1],[9,2],[20,1],[27,2],[30,0]]){
  run.finish(run.finished?0:6);one(run,`${c.name}, 23`);newer+=rides-was
 }
 assert.ok(newer>=4,`only ${newer} rides of revision 23 got home`)
+// On version 26 with the aids of Club and of Expert, where nobody but the rider brings a horse back
+// to a trot: he walks at the end there as well, and does not trot on.
+const now=new WebAssembly.Module(readFileSync(new URL('../../public/ride26.wasm',import.meta.url)));let own=0
+for(const [site,help] of [[1,'club'],[5,'expert'],[8,'club'],[12,'expert'],[16,'club']] as const){
+ const c=visit(coursesAt(site)[2],site,0,stops[site].sand),run=new Run(now,c,0,packAssists(presets[help],26),0,0,undefined,{version:26,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills[help==='club'?'good':'near'],'2'),was=rides
+ while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(man.ride(run.s))
+ run.finish(run.finished?0:6);one(run,`${c.name}, 26, ${help}`);own+=rides-was
+}
+assert.ok(own>=3,`only ${own} rides of version 26 got home`)
 // He and the knees of his rider are .9 m wide.
 assert.ok(rides>=60&&tight>.8,`${tight.toFixed(2)} m from something`);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')

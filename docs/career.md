@@ -199,6 +199,17 @@ An older save has Forgiving, True to life or Hard. They are 77, 99 and 110: meas
 
 Three more ride among them and belong to the story: Halvard, Luana and Valentin. `plant()` adds them to a new world or to an old save, once. They draw from dice of their own, here and in `web/contest.ts`, and start as extra riders, so nobody else rides otherwise because they are there. Luana stands in a yard near the player's and goes to what is close and open to her. Halvard and Valentin ride the big shows and bring a young horse to a small one nearby in a third of their free weeks. No result is bent for them or against them.
 
+## The names on the board
+
+Every show has a board of winners beside the gate: fifteen years, the rider, the horse and the nation. One board belongs to one show of the calendar, so Paris has another in January than in March. `web/career/walls.ts` answers for all of them.
+
+- **Before the first season** the winners are thrown with the dice of the career out of the riders of its world as they were in those years, and out of seventy who had stopped by then. Who is at home there and whose level it is wins more often. The same career has always had the same past. Halvard Nesset and Nattergal have won in nine countries, Hanneke Boswinkel once in Rotterdam in 1997, George Adeyemi once at the national show in Hickstead.
+- **From the first season on** `finish()` writes who won, and your own wins are read from the log as well. An older save opens without boards and has your wins from the log.
+- **A national show has two winners a year**, the Grand Prix and the Small Grand Prix over 1.20 m. That is where a name goes up in a first year: ridden by script at the strength that the game suggests to a weak rider, six careers of eight had one on a board after a season, and at strength 50 a fair rider had two or three.
+- **Where it is seen.** At the arrival the shot at the gate shows the board, and the horse comes in beside it. On the evening of a win the pair stands next to it with the new name on top. The page of the show has the last lines, the page of the class says who won a year ago and whether they ride again, the start list marks them, the announcer names them. The record counts the rings with your name, n of 32.
+- **The four.** Paris in March, Aachen, Calgary and Geneva count together, as the four majors of the real sport do. Two in a row pay 100,000 €, the third and the fourth 200,000 € each, a fifth of the real sums like all our purses. Whoever has won the last one has a place in the next whatever the ranking says. It goes on over the winter and on any horse (`web/career/four.ts`).
+- **The first of the world wears a band on the left arm**, you and every rival whose round is watched (`web/career/armband.ts`). The real one is green and gold and carries a sponsor, ours is white with red edges.
+
 ## Ratings
 
 `web/career/ratings.ts` gives riders precision, speed, nerve and experience, and horses power, care, courage, stamina and rideability, from 0 to 99. `tests/career/ratings.test.ts` holds each of them to its name: the same classes with the same dice, only the one number changed. For that every horse of the world list now has a nature of its own around its quality (`natureOf` in `web/rivals.ts`), and riders who have seen more have fewer stops. The five numbers of a horse add up to its quality, so the shares of clear rounds stayed where they were.
@@ -233,6 +244,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
 | `web/career/rival.ts`, `horizons.ts`, `cut.ts`, `training.ts`, `sudden.ts` | the rival, the goals in sight, the line before Sunday, the ride at home, what nobody saw coming |
 | `web/career/wishes.ts`, `content/season-wishes.ts` | what the owner, the federation and a firm want this season |
+| `web/career/walls.ts`, `four.ts`, `armband.ts`, `arrival/board.ts`, `pages/wall.ts`, `content/season-walls.ts` | the boards of winners, the four Grands Prix that count together, the band of the first of the world |
 | `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
 | `web/career/market.ts`, `content/season-market.ts` | adverts, questions, the vet, the trial, bargaining, what comes out in May |
 | `web/career/harm.ts`, `setback.ts`, `content/season-setback.ts` | falls, injuries, a horse on loan, what is left to do |
