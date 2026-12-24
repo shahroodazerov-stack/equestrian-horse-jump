@@ -77,7 +77,7 @@ export type Wave={drop:number,pelvis:number,chest:number,shoulders:number,elbow:
 export function landingWave(since:number,size:number,lean:number,who:number):Wave{
  const none={drop:0,pelvis:0,chest:0,shoulders:0,elbow:0,nod:0,roll:0,chestRoll:0,heel:0,hem:0}
  if(!(since>=0)||since>1.3)return none
- const h=habits[who]??habits[0],w=.55+.75*size,side=tanh(1.6*lean)||0,crook=h.crooked>0?1:-1
+ const h=habits[who]??habits[0],w=.55+.75*size,side=tanh(1.6*lean),crook=h.crooked>0?1:-1
  const down=bell(since-.02,.15,.26),body=bell(since-.07,.17,.30),arms=bell(since-.05,.16,.34),head=bell(since-.13,.15,.25)
  // It rings once more, weaker, in the first stride away.
  const again=bell(since-.52,.16,.30)*.32,back=bell(since-.36,.20,.36)
@@ -85,9 +85,16 @@ export function landingWave(since:number,size:number,lean:number,who:number):Wav
  return {
   drop:-w*(.020*down+.010*again),pelvis:w*(.05*down-.07*back),chest:w*(.150*body-.055*back+.05*again),
   shoulders:-w*(.026*body-.006*back+.010*again),elbow:w*(.055*arms+.016*again),nod:-w*(.13*head-.03*back),
-  roll:w*(side*(.060*body+.02)+.040*sway*(side||.5*crook))*smooth((1.3-since)/.5),chestRoll:-w*(.040*sway*(side||.5*crook)*.8-.030*side*body)*smooth((1.3-since)/.5),
+  roll:w*(side*(.060*body+.02)+.040*sway*(side+.35*crook))*smooth((1.3-since)/.5),chestRoll:-w*(.040*sway*(side+.35*crook)*.8-.030*side*body)*smooth((1.3-since)/.5),
   heel:w*.10*bell(since,.09,.24),hem:w*(.9*bell(since+.02,.05,.34)+.3*again)
  }
+}
+// How big the last flight was, 0 to 1. The state already holds the next one at the push, so the
+// events tell. Without them it was one of the usual sort.
+export function flightBefore(events:readonly {type:number,tick:number}[]|undefined,tick:number){
+ let down=0
+ for(let i=(events?.length??0)-1;i>=0;i--){const e=events![i];if(!down){if(e.type===12&&e.tick<=tick)down=e.tick}else if(e.type===3)return clip(((down-e.tick)/120-.5)/.4)}
+ return .5
 }
 // He folds before he is asked to, most of all in the last stride. Take-off is at nought.
 export const early=(ready:number,who:number)=>(habits[who]??habits[0]).tips*ramp(ready,.15,.85)
