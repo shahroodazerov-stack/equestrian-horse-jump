@@ -51,21 +51,17 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]
   // How far it has swung decides how hard it comes back.
   if(h.how==='swing')return [{group:'swing',take:takes.pick('swing',at,12),level:-4,rate:.9+.2*near(at+1),after:0}]
-  // Saddle, leg and each rein may speak on one tick, and then with different takes.
-  const creak=(level:number,rate:number,cut:number,after=0,when=at):Layer=>({group:'creak',take:takes.pick('creak',when,14),level,rate:rate*(.94+.12*near(at+3)),after,cut})
+  const under=h.how==='lift'?.25:h.how==='rein'?(h.pan??0)<0?.5:.625:.75,creak=(level:number,rate:number,cut:number,after=0):Layer=>({group:'creak',take:takes.pick('creak',at+under,14),level,rate:rate*(.94+.12*near(at+3)),after,cut})
   // A soft seat, low and short. One feels it more than one hears it.
-  if(h.how==='lift')return [creak(-4,.78,1500,0,at+.125)]
+  if(h.how==='lift')return [creak(-4,.78,1500)]
   // A leg in time is a boot that closes round him, and all of him takes it up. One
   // that comes too late or too early slaps on leather.
   if(h.how==='leg'){
-   const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at,10),level:-10-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
-   return good>.5?[thud,{group:'heave',take:takes.pick('heave',at,8),level:-9,rate:.86,after:.02,cut:1800}]:[thud,creak(-7,1.35,5200,.01,at+.25)]
+   const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at+under,10),level:-10-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
+   return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+under,8),level:-9,rate:.86,after:.02,cut:1800}]:[thud,creak(-7,1.35,5200,.01)]
   }
   // Thin leather, and the bit moves in his mouth.
-  if(h.how==='rein'){
-   const when=at+((h.pan??0)<0?.5:.625)
-   return [creak(-5,1.22,5200,0,when),{group:'ring',take:takes.pick('ring',when,14),level:-11-5*near(at)**2,rate:.94+.1*near(at+4),after:.03}]
-  }
+  if(h.how==='rein')return [creak(-5,1.22,5200),{group:'ring',take:takes.pick('ring',at+under,14),level:-11-5*near(at)**2,rate:.94+.1*near(at+4),after:.03}]
   const list:Layer[]=[{group:'creak',take:takes.pick('creak',at,14),level:-3-7*near(at),rate:rate*(.92+.16*near(at+3)),after:.01,cut:h.landed?undefined:3600}]
   if(h.landed)list.push({group:'iron',take:takes.pick('iron',at,6),level:-5-5*near(at+1),rate:.94+.12*near(at+2),after:.045})
   return list
