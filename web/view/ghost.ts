@@ -8,9 +8,10 @@ import {clip,withDetail} from '../mesh'
 import {pair} from '../pair'
 import {friend,ready,type Friend} from '../show/honour/company'
 import type {Placed} from '../show/honour/when'
+import {beside} from './beside'
 void ready()
 export function ghost(){
- let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),seen=0
+ let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),seen=0,abreast=beside(),at=new Float32Array(0)
  const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
  // A single, depth-tested material keeps the ghost visually distinct. Fade
  // it at overlap so the player and the flags stay legible during a jump.
@@ -23,23 +24,25 @@ export function ghost(){
   if(!comparison)prepare(sc,model,course)
   const actor=comparison!
   if(who){
-   // Two horses cannot be in one place, and nobody rides with a horse before his eyes. So
-   // the guest is only there where neither is the case, and comes and goes in a third of a second.
-   const free=gap>2.9&&(!eye||past(s,player,eye)>1.7)?1:0
-   seen=clip(seen+(free?.05:-.09))
+   // As close as in most of these the two ride side by side, see beside.ts. Two horses are
+   // never in one place, and nobody has a horse before the lens: then the guest goes for a
+   // third of a second and comes back.
+   const {by,clear}=abreast(course,s,player);if(at.length!==s.length)at=new Float32Array(s.length)
+   at.set(s);at[1]+=by*Math.cos(s[3]);at[2]-=by*Math.sin(s[3])
+   seen=clip(seen+(clear&&(!eye||open(at,player,eye))?.05:-.09))
    actor.root.visible=seen>.02;if(!actor.root.visible)return
    for(const m of own.values())m.opacity=seen
-   actor.pose(s,s[0]/120,0,Infinity,false,1,turn);return
+   actor.pose(at,s[0]/120,0,Infinity,false,1,turn);return
   }
   actor.root.visible=gap>2.3&&gap<75
   if(!actor.root.visible)return
   ghostInk.opacity=.23*clip((gap-2.3)/2.2)*clip((75-gap)/25)
   actor.pose(s,s[0]/120,0,Infinity,false,1,turn)
  }
- // Metres from the guest to the line between the lens and your horse.
- function past(s:Float32Array,p:Float32Array,eye:T.Vector3){
-  const ax=eye.x,ay=-eye.z,dx=p[1]-ax,dy=p[2]-ay,l=Math.max(.1,dx*dx+dy*dy),t=clip(((s[1]-ax)*dx+(s[2]-ay)*dy)/l)
-  return Math.hypot(s[1]-ax-t*dx,s[2]-ay-t*dy)
+ // Whether the lens sees you: the guest is beside the line to your horse, or behind him.
+ function open(s:Float32Array,p:Float32Array,eye:T.Vector3){
+  const ax=eye.x,ay=-eye.z,dx=p[1]-ax,dy=p[2]-ay,l=Math.max(.1,Math.hypot(dx,dy)),u=s[1]-ax,v=s[2]-ay,along=(u*dx+v*dy)/l,off=Math.abs(u*dy-v*dx)/l
+  return along>l-1.5||along>3.2&&off>1.15||along<-2
  }
  function prepare(sc:T.Scene,model:T.Object3D,course:Course,guest?:Placed,taken:string[]=[],light?:T.Data3DTexture){
   const key=guest?guest.name+'/'+guest.horse:''
@@ -70,7 +73,7 @@ export function ghost(){
   if(clear&&who){const back=new Map([...own].map(([a,b])=>[b,a]));comparison!.root.traverse(o=>{if(o instanceof T.Mesh)o.material=back.get(o.material as T.Material)??o.material});who.drop()}
   else if(clear)comparison?.root.removeFromParent()
   for(const m of own.values())m.dispose()
-  own=new Map();comparison=who=undefined;name='';seen=0
+  own=new Map();comparison=who=undefined;name='';seen=0;abreast=beside()
  }
  return {show,prepare,get root(){return comparison?.root},hide(){if(comparison)comparison.root.visible=false;seen=0},gone}
 }

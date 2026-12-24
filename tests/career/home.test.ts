@@ -24,6 +24,7 @@ import {propose,type Plan} from '../../web/career/plan'
 import {classes,courseOf} from '../../web/contest'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
+import {beside} from '../../web/view/beside'
 import {bestKey,checked,fresh,type Ride} from '../../web/vault'
 const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const close=(a:number,b:number,by:number,what:string)=>ok.ok(Math.abs(a-b)<by,`${what}: ${a} and ${b}`)
@@ -38,6 +39,14 @@ for(let i=0;i<duels;i++)for(const x of [false,true])for(const tall of [90,115,13
 function ride(c:ReturnType<typeof duelRide>,seed:number):Ride{
  const k=skills.near,run=new Run(wasm,c,0,packAssists(k.help),0,0,undefined,{version:newest(0),mount:neutral}),man=new Rider(c,k,seed)
  while(!run.finished&&run.s[0]<120*150)run.step(man.ride(run.s));ok.ok(run.finished,c.id+' is not ridden to its end');return run.finish(0)
+}
+// Two who are as quick as each other go side by side, and over the fences between the wings.
+{
+ const c=duelRide(1,false,115),track=(seed:number,fast:number)=>{const k=skills.near,run=new Run(wasm,c,0,packAssists(k.help),0,0,undefined,{version:newest(0),mount:neutral}),man=new Rider(c,k,seed,fast),out:number[][]=[];while(!run.finished&&run.s[0]<9000){run.step(man.ride(run.s));if(run.s[26]>0)out.push([out.length,...run.s.slice(1,4)])}return out}
+ const a=track(1,.45),b=track(9,.5),n=Math.min(a.length,b.length),put=beside();let clear=0,over=0
+ for(let t=0;t<n;t++){const q=put(c,a[t],b[t]),x=a[t][1]+q.by*Math.cos(a[t][3]),y=a[t][2]-q.by*Math.sin(a[t][3]);clear+=+q.clear;ok.ok(Math.abs(q.by)<2.3)
+  for(const g of c.g)if(g.k&&Math.hypot(x-g.p[0],y-g.p[1])<2.5&&Math.abs((x-g.p[0])*g.d[0]+(y-g.p[1])*g.d[1])<.1){over++;ok.ok(Math.abs((x-g.p[0])*g.d[1]-(y-g.p[1])*g.d[0])<1.6,'Between the wings')}}
+ ok.ok(clear>.9*n&&over>4,`side by side ${clear} of ${n}, ${over} over a fence`)
 }
 const kept=(r:Ride)=>checked(JSON.parse(JSON.stringify({...fresh(),rides:[r],best:{[bestKey(r)]:31.2}}))).rides[0]
 for(const c of [duelRide(0,false,110),duelRide(3,true,125)]){const r=ride(c,3);ok.ok(r.ticks/120<45);ok.equal(kept(r).c.id,c.id)}
