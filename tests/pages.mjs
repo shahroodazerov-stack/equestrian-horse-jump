@@ -268,8 +268,8 @@ try{
   assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
-  // In the first lesson every pull is one gait: walk, trot, canter.
-  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.buttons[7]={pressed:true,value:.6}});await p.waitForTimeout(400);await p.evaluate(()=>{pad.buttons[7]={pressed:false,value:0}});await p.waitForTimeout(200)}
+  // In the first lesson every push of the stick is one gait: walk, trot, canter.
+  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0});await p.waitForTimeout(200)}
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   // A at the moment the mark shows, at every fence of the lesson.
   await p.evaluate(()=>{const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');pad.buttons[0]={pressed:on,value:+on};requestAnimationFrame(look)};look()})

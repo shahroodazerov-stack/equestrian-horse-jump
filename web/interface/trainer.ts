@@ -134,7 +134,7 @@ add('clear','','pace asked',f=>tr`Nothing fell and nothing shook. ${f.pace} metr
 // The lessons, in their order. What it was, and what comes next.
 add('lesson','','',()=>tr`Walk, trot, canter, leg and two jumps. Next you steer.`)
 add('lesson','','count',f=>tr`${f.Count} fences, all in the middle. Next the leg.`)
-add('lesson','','',()=>tr`Power out of every turn. Next your hands.`)
+add('lesson','','count',f=>tr`${f.Count} fences, with power out of every turn. Next your hands.`)
 add('lesson','','balance fence',f=>tr`${f.balance} percent balance at ${f.fence}. Next long and short strides.`)
 add('lesson','','',()=>tr`24 metres in six, seven and five strides. Next your weight over a fence.`)
 add('lesson','','',()=>tr`Six fences, and you went with him. Next two fences in a row.`)
