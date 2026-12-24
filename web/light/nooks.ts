@@ -74,3 +74,19 @@ onVenue('nooks',({scene,course,low})=>{
  scene.traverse(o=>{if(o instanceof T.Mesh&&!never.test(o.name))for(const m of [o.material].flat())nooked(m,people.test(o.name))})
  return {dispose(){map.dispose();if(open.nookSky.value===map){open.nookSky.value=null;open.nookAt.value.w=0}}}
 })
+
+// A trunk stands under its own crown. What lights its shaded side has come off leaves
+// and grass or through them, and the blue sky reaches it hardly at all. The probe
+// knows only the open sky, and painted grey bark violet with it.
+const wood=new WeakSet<T.Material>(),underCrown=[1.10,1,.80],most=.85
+onVenue('wood',({scene,low})=>{
+ if(low)return
+ scene.traverse(o=>{
+  const m=o instanceof T.Mesh?o.material as T.Material:undefined
+  if(!m||m.name!=='Bark'||wood.has(m))return
+  wood.add(m)
+  lastLight(m,'-wood',`const vec3 underCrown=vec3(${underCrown.map(v=>v.toFixed(3))});`,`{const vec3 l_=vec3(.2126,.7152,.0722);vec3 own_t=diffuseColor.rgb*underCrown;
+   reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,own_t*dot(reflectedLight.indirectDiffuse,l_)/max(1e-4,dot(own_t,l_)),${most.toFixed(2)});}`,{})
+ })
+ return undefined
+})

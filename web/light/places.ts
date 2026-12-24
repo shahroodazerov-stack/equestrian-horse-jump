@@ -138,8 +138,9 @@ export const lands:Record<string,Land>={
  jungle:{low:[.0014,7],plate:40,sun:[64,52],rig:s(2.8,[1.04,1,.95],2.2,1.34,.0022,{disc:false,mist:.30}) as Land['rig'],clouds:false,damp:.40,row:'broken'},
  // Wind from the north and fast cloud.
  shore:{plate:22,sun:[304,40],rig:s(4.4,[1.04,1,.94],1.6,1.32,.0007) as Land['rig'],clouds:[.50,.70],blow:17,row:'broken'},
- // Ten in the morning in October. A little mist is left in the hollows by the river.
- autumn:{low:[.0030,1.3,.2],plate:2,sun:[226,26],rig:s(4.9,[1.14,1,.80],1.15,1.44,.0010) as Land['rig'],clouds:false,damp:.36,row:'late'},
+ // Ten in the morning in October. A little mist is left in the hollows by the river, and
+ // the sky is milky: a clear blue one painted wet earth and grey bark violet in the shade.
+ autumn:{low:[.0030,1.3,.2],plate:2,sun:[226,26],rig:s(4.9,[1.14,1,.80],1.15,1.44,.0010,{pale:.55}) as Land['rig'],clouds:false,damp:.36,row:'late'},
  // High thin cloud in April.
  blossom:{plate:10,sun:[140,46],rig:s(3.6,[1.04,1,.94],1.9,1.32,.0008,{disc:false}) as Land['rig'],clouds:false,mood:{leaf:.40}},
  // Four in the afternoon in July. Dry.
