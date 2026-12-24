@@ -20,7 +20,7 @@ import type {Rider} from '../../content/wardrobe'
 import {bendJoint,reach,turnAids} from './joints'
 import {flank,ironOf,kneeOf} from './ride-fit'
 import {seatOf} from './ride-seat'
-import {early,flightBefore,fromBehind,habits,landingWave} from './ride-behind'
+import {early,flightBefore,fromBehind,habits,leadOf,landingWave} from './ride-behind'
 import type {Looking} from './ride-look'
 import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
@@ -148,7 +148,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
   const gait=gaits(speed),told_=look.rider,sight=told_??{head:0,chest:0,hips:0}
   const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,field:xc})
-  const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*s[8]*carriage,who),down=air?1-ramp(arc,0,.2):1
+  const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*leadOf(s[8],way?.changed)*carriage,who),down=air?1-ramp(arc,0,.2):1
   for(const k in wave_)wave_[k as keyof typeof wave_]*=down*(dress?.3:1)
   const across=behind.across+.010*bend
   sit.lift+=wave_.drop+habits[who].deep;sit.pelvis+=wave_.pelvis;sit.chest+=wave_.chest+early(air?prepared*(1-ramp(arc,0,.35)):Math.min(s[36],prepared),who);sit.heel+=wave_.heel;sit.head+=wave_.nod
