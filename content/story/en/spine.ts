@@ -23,9 +23,9 @@ export const spine:Spine={
  // --- A horse with a fear ---------------------------------------------------------------
  'fear.begin':['Stopped at {n_stops} of {n_shows} shows','{Horse} stopped {at} {infirst} and again {insecond}. Needs three clean shows in a row.'],
  'fear.begin.same':['Stopped at {n_stops} of {n_shows} shows','{Horse} stopped {at} twice at the same place, {second}. Needs three clean shows in a row.'],
- 'fear.again':['Stopped at {n_stops} of {n_shows} shows','Last stop {inplace}, {month}, fence {n}. Needs three clean shows in a row.'],
+ 'fear.again':['Stopped at {n_stops} of {n_shows} shows','Three clean shows in a row needed since fence {n} {inplace}, {month}.'],
  'fear.back':['Stopped at {n_stops} of {n_shows} shows','Was clean {inclean}, stopped again {inplace}, {month}. The three in a row start from zero.'],
- 'fear.hand':['Stopped at {n_stops} of {n_shows} shows','Stopped {at} {inplace}, {month}, and you retired. Needs three clean shows in a row.'],
+ 'fear.hand':['Stopped at {n_stops} of {n_shows} shows','Three clean shows in a row needed since you retired {at} {inplace}, {month}.'],
  'fear.once':['1 clean of 3','{Horse} went {over} {inplace}, {month}. Two more shows in a row.'],
  'fear.onceagain':['1 clean of 3, after {n_stops} stops','{Horse} went {over} {inplace}, {month}. Last stop was in {since}.'],
  'fear.twice':['2 clean of 3','{Horse} went {over} {inplace}, {month}. One more show without a stop.'],

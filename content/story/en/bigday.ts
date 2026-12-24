@@ -3,8 +3,8 @@ import type {Texts} from '../text'
 export const bigday:Texts={
  thefour:[
   {lines:['Your team is {a}, {b}, {c} and you. Three scores count, the worst one goes.']},
-  {lines:['You ride with {a}, {b} and {c}. Don’t drink with them tonight.']},
-  {lines:['{A}, {b} and {c} this time. The last team was {pos} {inplace}.']}],
+  {lines:['You ride with {a}, {b} and {c}, and you don’t drink with them tonight.']},
+  {lines:['This time it is {a}, {b} and {c}, and the last team was {pos} {inplace}.']}],
  numbern:[
   {lines:['Number {n} is the difficult one, so walk it twice.']},
   {lines:['They all talk about {n}. I think the rails will come at {prev}.']},
@@ -13,11 +13,11 @@ export const bigday:Texts={
   {lines:['The other three have been in. I’ve got the scores here if you want them.'],answers:[
    {say:'Yes.',reply:['{A} {fa}, {b} {fb}, {c} {fc}. Have less than {most} and {worst1} drops out.']},
    {say:'No, after the round.',reply:['Okay. Shorten your left rein.']}]},
-  {lines:['The other three are done. I can tell you, or you ride first.'],answers:[
+  {lines:['The other three are done, and I can tell you now or after your round.'],answers:[
    {say:'Yes.',reply:['All three clear. If you have a rail it does not count.']},
    {say:'Tell me afterwards.',reply:['Okay. Go in.']}]},
   {lines:['You are the last one for the team. The scores are up on the board behind you.'],answers:[
-   {say:'Yes.',reply:['{A} {fa}, {b} {fb}, {c} {fc}. The best three count.']},
+   {say:'Yes.',reply:['{A} {fa}, {b} {fb}, {c} {fc}, and the best three count.']},
    {say:'No.',reply:['Fine. Heels down.']}]},
   {lines:['Something happened to the team. I can tell you now or when you come out.'],answers:[
    {say:'Yes.',reply:['{Worst} is out, so your score counts whatever it is.']},

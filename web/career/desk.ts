@@ -22,6 +22,8 @@ import * as U from './sudden'
 import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
 import {treat} from './setback'
+import * as H from './home/weeks'
+import type {Plan} from './plan'
 
 // Halvard, Luana and Valentin join the world, once, and the horses get their
 // names in the memory. For a new career and for one from before there was a
@@ -64,6 +66,13 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    const out=T.trained(c,m,h,id,events,result);if(!out)return
    return {...out,facts:note([{k:'drill',at:stamp(c.season,c.state!.week),h,what:id.split('-')[0],n:out.n,need:out.need,ok:out.done?1:0}])}
   },
+  // The weeks at home, see home/weeks.ts: what there is to ride until the next show, who
+  // comes for a jump-off, and what came of that and of the line of the next show.
+  weeks(p:Plan,drill:boolean){const f=H.asked(c,m,p);if(f)note([f]);return H.weeksOf(c,m,p,drill)},
+  duel(p:Plan,again=false){return H.duelOf(c,m,p,again)},
+  dueled(d:H.Duel,theirs:{faults:number,time:number},result:{status:number,score:number,time:number}){const {out,fact}=H.dueled(c,m,d,theirs,result);return {...out,facts:note([fact])}},
+  line(p:Plan){return H.lineOf(c,p)},
+  lined(w:H.Waits,events:readonly RideEvent[]){const {list,fact}=H.lined(c,w,events);return {list,facts:note([fact])}},
   // What nobody saw coming: on arrival, before a round, when the show is over.
   sudden(when:U.When){return U.sudden(c,m,when)},
   decide(id:string,i:number){const out=U.decide(c,m,id,i);return {...(out.text?{text:out.text}:{}),facts:note(out.facts)}},
