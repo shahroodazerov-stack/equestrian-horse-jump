@@ -27,13 +27,13 @@ const {PI,sin,cos,tan}=Math
 export type Mount={look:Look,body?:Readonly<Frame>,seed:number,lively?:number}
 export type RideOut=Awaited<ReturnType<typeof rideOut>>
 // Seconds: the girth, and the way out. Whoever has seen it twice gets the second one only.
-export const film={girth:1.3,out:2.9,short:2.1}
+export const film={girth:1.3,out:2.9,short:2.1,pace:1.72}
 const helmet={
  at:[-.16,2.49],fov:[66,84],         // metres from the middle of the horse, degrees wide and upright
  down:[.37,.30],                    // it looks down at the hands first and then up through the door
  rise:.013,side:.021,roll:.017,nod:.011,turn:.016   // what the walk does to it: metres, radians
 }
-const pace=1.72,last=.62                // metres a second, and how far the helmet is out of the door when it ends
+const {pace}=film,last=.62              // metres a second, and how far the helmet is out of the door when it ends
 const side=1                            // which way a neck bends towards the rider who stands beside it
 // The lens is set for the dark at first, this many times more open than outside.
 // `was` is what the numbers of the barn below were made for.
@@ -91,6 +91,9 @@ export async function rideOut(set:Stage,models:Models,idle:Float32Array,o:{horse
  return {
   actor,gate:g,way,lens,
   begin,
+  // Where the way out begins, in metres, and whether a foot comes down on the floor of the barn.
+  start:14+last-helmet.at[0]-pace*film.out,
+  inside:(time:number,fore:boolean)=>last-helmet.at[0]-pace*(film.out-time)+(fore?.75:-.65)<0,
   at(time:number,where:'girth'|'out',w=16,h=9){
    begin()
    const out=where==='out',tall=clip((1.2-w/h)/.6),long=film.out,speed=out?pace:0
