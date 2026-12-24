@@ -129,7 +129,7 @@ const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
 function stand(s:Stand,trees:readonly Plant[],look:Look){
  const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=book?.[s.name]===e&&s.name!==plain(s.name)?[1,1,1]:season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
-  const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(1.25,Math.max(.85,.6+.4*ratio))
+  const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(p.kind==='scrub'?1.8:1.42,Math.max(.72,.42+.58*ratio))
   P.set([p.x,p.y,p.z,(p.yaw%6.283+6.283)%6.283+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
   c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));D.set([c.r*warm[0],c.g*warm[1],c.b*warm[2]],3*i)
  }

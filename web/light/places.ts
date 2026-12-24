@@ -31,7 +31,7 @@ export type Spot={
 type Three=[number,number,number]
 // The sand of a show is quartz with felt in it, grey-beige. The table in
 // web/harrow.ts paints it the colour of a beach at sunset, so it is cooled here.
-export const sandTone:Three=[.93,1.03,1.25]
+export const sandTone:Three=[1,1,1]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 export const spots:Record<string,Spot>={
  // One in the afternoon in July. The sun is nearly overhead, the sky pale.

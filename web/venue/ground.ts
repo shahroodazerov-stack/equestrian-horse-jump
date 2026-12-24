@@ -12,6 +12,7 @@ import {verge} from '../verge'
 import {wildLand} from '../wild'
 import {cos,field,pi,sin} from './kit'
 import {soil} from './soil'
+import {layFor,sandOf} from '../nature/arena-sand'
 export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number){
  const irradiance=arenaLight(c.circuit?.site??0,c.night)
  // The projected sunlight pass uses the full cover texture per pixel.
@@ -31,6 +32,10 @@ export function ground(sc:T.Scene,c:Course,performanceMode:boolean,r:()=>number)
   if(performanceMode)tex.anisotropy=1
   court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress||projected?undefined:irradiance)
   updateGround=s=>court!.update(s[1],s[2],s[0])
+  // The sheet of fine relief follows the lens, web/nature/arena-sand.ts.
+  const floor=sc.getObjectByName('Competition surface') as T.Mesh,mat=floor.material as T.Material
+  layFor(mat,c)
+  if(!performanceMode)floor.onBeforeRender=(r,_s,lens)=>sandOf(mat)?.update(r,lens)
  }else{
  const response=canopyStrength(c.circuit?.site??0,c.night)
  const geo=new T.PlaneGeometry(w,l,performanceMode?60:90,performanceMode?80:120);geo.rotateX(-pi/2)

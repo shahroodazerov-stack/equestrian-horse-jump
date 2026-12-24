@@ -1,0 +1,96 @@
+// How a wood grows. One rule for every land and a few numbers for each: trees
+// draw together in groups with room between them, storms have opened gaps that
+// fill with young growth, a few old ones have outlived the rest and stand wide
+// with their young around them, and the edge runs out in tongues of shrubs,
+// saplings and long grass. wild.ts asks here; tests/nature/stand.test.ts counts.
+import * as T from 'three'
+import {noise,smooth} from '../wild-relief'
+
+export type Habit={
+ old:number     // share of trees that have outlived their neighbours
+ young:number   // share that came up late, half as high as the others or less
+ gather:number  // 0 as even as a plantation, 1 every tree in a group
+ gaps:number    // share of the wood that a storm or an axe has opened
+ bay:number     // how many metres the edge moves in and out along the ride
+ hem:number     // how thick the shrubs stand at the edge, 0 to 1
+ dead:number    // of a hundred trees so many are dead, broken or lying down
+ hedges:number  // hedgerows in the open land
+ brush:readonly string[]   // what stands in the hem and in the hedges
+ spread:number  // how much the size of trees of one age differs
+}
+export const habits:Record<string,Habit>={
+ // A deer park: old oaks with room around them, groves that have been left alone, hawthorn at their foot.
+ autumn:   {old:.13,young:.27,gather:.82,gaps:.24,bay:17,hem:.62,dead:3.2,hedges:5,brush:['bush2','bush1','bush2','bush0'],spread:.20},
+ // Planted once, thinned since: the cherries keep their distance, cedars come up between them.
+ blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['bush0','bush2','flower1','bush1'],spread:.20},
+ // Fire and snow: spruces of three ages, many dead ones still standing.
+ alps:     {old:.12,young:.34,gather:.74,gaps:.20,bay:18,hem:.34,dead:6.5,hedges:0,brush:['bush1','bush2','bush1'],spread:.24},
+ // Salt wind shears the wood from the sea inwards.
+ shore:    {old:.08,young:.30,gather:.88,gaps:.26,bay:16,hem:.70,dead:4,hedges:0,brush:['bush1','bush2'],spread:.22},
+ lavender: {old:.08,young:.22,gather:.72,gaps:.18,bay:8,hem:.46,dead:1.4,hedges:3,brush:['bush1','bush2'],spread:.20},
+ jungle:   {old:.08,young:.26,gather:.42,gaps:.10,bay:4,hem:.30,dead:2.4,hedges:0,brush:['banana1','treefern0','banana0'],spread:.20},
+ // Horse farms: woods along the creeks, fence lines that birds have sown.
+ bluegrass:{old:.18,young:.26,gather:.90,gaps:.26,bay:18,hem:.50,dead:2.4,hedges:7,brush:['bush2','bush0','bush1','bush2'],spread:.25},
+ heather:  {old:.18,young:.34,gather:.90,gaps:.30,bay:18,hem:.34,dead:8,hedges:0,brush:['bush1','bush1','bush2'],spread:.26}
+}
+export const habitOf=(land:string|undefined):Habit=>habits[land??'']??habits.autumn
+
+// Groups of trees and the lanes between them: how likely a tree is here, against
+// the mean of the wood. `wide` is the distance between two tries of the planter.
+export function company(h:Habit,x:number,v:number,wide:number,seed:number){
+ const f=.42/wide,g=noise(x*f+seed*1.7+3,v*f+11)*.62+noise(x*f*2.4+7,v*f*2.4+seed)*.38
+ return 1-h.gather+h.gather*(.05+1.95*smooth(.42,.62,g))
+}
+// Where the roof is open, 0 to 1: a hole as wide as two or three crowns.
+export const opened=(h:Habit,x:number,v:number,seed:number)=>smooth(1-h.gaps-.20,1-h.gaps-.04,.5+1.55*(noise(x*.031+seed+41,v*.031+19)*.72+noise(x*.09+13,v*.09)*.28-.5))
+// How far the edge stands back from its line, 0 to 1. It runs out in tongues.
+export const bays=(x:number,v:number,seed:number)=>smooth(.30,.72,noise(x*.024+seed*.9,v*.024+57)*.60+noise(x*.066+31,v*.066+seed)*.28+noise(x*.19,v*.19+5)*.12)
+
+export type Age='old'|'grown'|'young'
+// Its age gives a tree its height, against a full-grown one, and its width against the usual one.
+export function aged(h:Habit,q:()=>number,edge:number,gap:number,stand:number):{age:Age,high:number,wide:number}{
+ const k=q(),young=h.young*(1+1.6*gap)*(1.35-.6*edge)
+ if(k<h.old*(1.15-.35*gap))return {age:'old',high:1.02+.22*q(),wide:1.24+.22*q()}
+ if(k>1-young)return {age:'young',high:.24+.42*q()**1.2,wide:.86+.30*q()}
+ // Trees of one stand came up together. Crowded ones are tall and narrow, those at the edge low and wide.
+ return {age:'grown',high:(.64+.48*stand+h.spread*(q()+q()-1))*(.84+.16*edge),wide:1.12-.26*edge+.20*(q()-.5)}
+}
+// How high the trees of a place are among all the places of the wood, 0 to 1.
+export const generation=(x:number,v:number,seed:number)=>smooth(.28,.72,noise(x*.014+seed*2.3,v*.014+77)*.75+noise(x*.05+5,v*.05+23)*.25)
+
+// No two trees of a kind are the same green or the same gold. The dye goes over the
+// picture of the tree: pale and dull, still green, gone brown, and now and then the pure colour of the scan.
+type Ink=readonly [number,number,number]
+const inks:Record<string,readonly [RegExp,readonly Ink[]][]>={
+ autumn:[
+  [/^(oak0|oak1|oak3|maple0)$/,[[.52,1.16,1.5],[.60,1.02,1.6],[.72,.92,1.5],[.62,.62,1.0],[.80,.84,1.6],[.90,.94,1.3],[1,1,1]]],
+  [/^beech/,[[.56,1.05,1.3],[.66,.72,1.1],[.78,.80,1.6],[.92,.90,1.3],[1,1,1]]],
+  [/^birch/,[[.50,.98,1.5],[.86,.90,2.0],[.98,.82,1.4],[.62,.60,1.2],[.92,.98,1.5]]],
+  [/^maple1!/,[[.72,1.0,1.1],[.85,.95,1.1],[1,1,1]]],
+  [/^oak1\+/,[[1.0,1,1.1],[1.35,1.06,1.0],[1.15,.95,1.3],[.86,.92,1.1]]],
+  [/^pine/,[[1,1,1],[1.12,1.02,.95],[.86,.92,1.0]]]],
+ blossom:[
+  [/^cherry/,[[1,1,1],[1.0,.95,.96],[.98,.90,.92],[.92,.90,.84],[1.0,.98,.95]]],
+  // A cedar in April is not black: its needles are still rust-brown from the winter.
+  [/^spruce/,[[1,1,1],[1.35,1.22,1.05],[2.0,1.45,.95],[1.7,1.5,1.2],[1.2,1.15,1.1]]],
+  [/^pine/,[[1.1,1.05,1.1],[1.4,1.25,1.1]]]],
+ alps:[
+  [/^spruce[01]$/,[[1,1,1],[.86,.96,1.12],[1.18,1.06,.92],[.80,.88,.96],[1.30,1.06,.98]]],
+  [/^birch/,[[1,1,1],[1.12,1.02,1.1],[.86,.94,1.05]]]],
+ bluegrass:[[/./,[[1,1,1],[.84,.93,1.16],[1.20,1.04,1.05],[.92,.90,1.25],[.78,.88,1.0],[1.10,.98,1.4]]]],
+ heather:[
+  [/^pine/,[[1,1,1],[1.14,1.02,.94],[.84,.92,1.05]]],
+  [/^birch/,[[.80,.98,1.4],[.92,.94,1.5],[.72,.80,1.2],[1.05,1,1.1]]]],
+ lavender:[[/./,[[1,1,1],[1.12,1.03,1.05],[.88,.94,1.0]]]],
+ jungle:[[/./,[[1,1,1],[.86,.94,1.1],[1.18,1.05,.95],[.94,.86,1.05]]]],
+ shore:[[/./,[[1,1,1],[1.14,1.04,1.0],[.86,.93,1.0]]]]
+}
+// Shrubs were scanned in one garden. In a hedge blackthorn stands beside hawthorn and bramble.
+const shrubs:Record<string,readonly Ink[]>={autumn:[[1.05,.82,.9],[.80,.92,1.0],[1.35,.86,.7],[.72,.78,.95],[1.1,1.0,1.0]]}
+const hash=(x:number,z:number)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)}
+export function dyeOf(land:string,p:{x:number,z:number,name?:string,kind:string},out=new T.Color()){
+ const set=p.kind==='scrub'?shrubs[land]:inks[land]?.find(([k])=>k.test(p.name??''))?.[1];if(!set)return out.setRGB(1,1,1)
+ // Two neighbours of the list, mixed. So there are as many shades as there are trees.
+ const k=hash(p.x,p.z)*(set.length-1),i=Math.min(set.length-2,Math.floor(k)),f=k-i,a=set[i],b=set[i+1],w=.90+.20*hash(p.z,p.x)
+ return out.setRGB((a[0]+(b[0]-a[0])*f)*w,(a[1]+(b[1]-a[1])*f)*w,(a[2]+(b[2]-a[2])*f)*w)
+}

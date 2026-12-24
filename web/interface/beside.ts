@@ -3,7 +3,7 @@
 // of the graphics in the corners, in every camera and every window. They stay
 // where they are as long as that place is free, so nothing jumps about.
 import {Vector3,type PerspectiveCamera} from 'three'
-import {terrain,type Course} from '../../content/courses'
+import {groundAt,type Course} from '../../content/courses'
 import {clip} from '../mesh'
 export type Box={l:number,t:number,r:number,b:number}
 export type Size={w:number,h:number}
@@ -31,7 +31,7 @@ export function pairBox(s:Float32Array,eye:PerspectiveCamera,win:Size){
  const dx=Math.sin(s[3]),dz=-Math.cos(s[3]),y=s[33]+Math.max(0,s[17])
  return boxOf(blocks.flatMap(([a,b,w,low,high])=>[a,b].flatMap(d=>[-w,w].flatMap(o=>[low,high].map(h=>[s[1]+dx*d-dz*o,y+h,-s[2]+dz*d+dx*o] as const)))),eye,win)
 }
-const ground=(c:Course,x:number,y:number)=>c.mode===2?terrain(x,y):0
+const ground=(c:Course,x:number,y:number)=>c.mode===2?groundAt(c,x,y):0
 // A fence with its wings.
 export function fenceBox(c:Course,i:number,eye:PerspectiveCamera,win:Size){
  const g=c.g[i];if(!g)return
