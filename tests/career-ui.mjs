@@ -12,13 +12,16 @@ const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
 const act=a=>p.locator('[data-act="'+a+'"]').first().click()
-const title=()=>p.locator('h2').innerText()
+const title=()=>p.locator('#ui :is(h1,h2)').first().innerText()
+const any=t=>t.replace(/\s+/g,' ').trim(),shown=q=>p.locator(q).first().innerText().then(any)
 const sound=async name=>{
  const text=await p.locator('#ui').innerText()
  assert.doesNotMatch(text,/undefined|NaN|\[object|null/,name)
- const [right,has,room]=await p.locator('.body').evaluate(e=>[e.getBoundingClientRect().right-innerWidth,e.scrollWidth,e.clientWidth])
- // The paper lies a fifth of a degree askew, which is a little more than a pixel here.
- assert.ok(right<=2&&has<=room+1,`${name} is wider than the screen: ${right.toFixed(1)}, ${has} in ${room}`)
+ // No letter runs out at the side, unless it stands in a row that can be moved along.
+ const out=await p.evaluate(()=>[...document.querySelectorAll('#ui :is(h1,h2,p,dt,dd,b,span,td,button)')].filter(e=>{const r=e.getBoundingClientRect();if(e.closest('[aria-hidden=true]')||!r.width||!r.height||![...e.childNodes].some(n=>n.nodeType===3&&n.data.trim()))return false
+  for(let q=e.parentElement;q&&q.id!=='ui';q=q.parentElement)if(q.scrollWidth>q.clientWidth+1&&/auto|scroll/.test(getComputedStyle(q).overflowX))return false
+  return r.right>innerWidth+2||r.left<-2}).map(e=>e.textContent.trim().slice(0,30)))
+ assert.deepEqual(out,[],name+' is wider than the screen')
 }
 try{
  // Somebody who has been here before: the first minute of the game is not in question.
@@ -34,9 +37,9 @@ try{
  const words=()=>p.locator('#ui').innerText().then(t=>(t.match(/[\p{L}][\p{L}’'.-]+/gu)||[]).length)
  let read=await words()
  assert.equal(await p.locator('#level,.lands').count(),0)
- await act('c-more')
+ await act('c-look3');await act('c-more')
  await p.locator('#ridername').fill('Test <b>Rider</b>')
- await act('c-nationIRL');await act('c-look3')
+ await act('c-nationIRL')
  await p.locator('#horsename').fill('Bright Harbour')
  // One number for the strength of the others, with the word for it.
  const strength=()=>p.locator('.strength .line').innerText().then(t=>t.replace(/\s+/g,' '))
@@ -45,27 +48,27 @@ try{
  assert.equal(await strength(),'80 International')
  await act('c-found')
  read+=await words();assert.ok(read<=60,read+' words before the first ride')
- assert.equal(await p.locator('.primary').innerText(),'Ride');assert.equal(await p.locator('.order tbody tr').count(),2,'Whoever leads, and you')
+ assert.match(await shown('.primary'),/^Ride$/i);assert.match(await shown('.before dl'),/Time allowed \d+ Best today, .+ \d+ \/ [\d.]+/,'Whoever leads, and the time')
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The first start list at '+w);await p.screenshot({path:out+'/'+w+'-first.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
  // Every class of the first show is left out. Then it is evening, and the next show has
  // a name and a date.
- await act('c-list');const rowsOf=()=>p.locator('.order tbody tr').count();assert.ok(await rowsOf()>9)
+ const rowsOf=()=>p.locator('.campaign .full tbody tr').count();await act('before-list');assert.ok(await rowsOf()>9)
  // Escape closes the list, then leads out to the main menu, and "Career" comes back here.
- await p.keyboard.press('Escape');await p.waitForFunction(()=>document.querySelectorAll('.order tbody tr').length===2)
+ await p.keyboard.press('Escape');await p.waitForSelector('.before')
  await p.keyboard.press('Escape');await p.waitForSelector('.home')
  await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b)})
- await act('career');assert.equal(await p.locator('.primary').innerText(),'Ride')
- await act('c-list');await act('c-scratch');await act('c-scratch')
+ await act('career');assert.match(await shown('.primary'),/^Ride$/i)
+ await act('before-list');await act('c-scratch');await act('c-scratch')
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
- assert.match(await p.locator('.kicker').innerText(),/day evening · week \d+/)
- assert.match(await p.locator('.nextshow').innerText(),/Week \d+\s+\d/)
+ assert.match(await title(),/^.+, \w+day evening$/i)
+ assert.match(await shown('.sunday .numbers'),/^Week \d+, \d/)
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){await p.setViewportSize({width:w,height:h});await sound('The evening at '+w);await p.screenshot({path:out+'/'+w+'-evening.jpg',quality:88})}
  await p.setViewportSize({width:1280,height:720})
- const named=await p.locator('.nextshow b').first().innerText()
+ const named=await shown('.sunday .numbers dd')
  await act('c-leave')
- assert.match(await title(),/^Week \d+$/)
- assert.equal(await p.locator('.nextshow b').first().innerText(),named,'The show that the evening named')
+ assert.match(await title(),/^Week \d+$/i)
+ assert.equal((await shown('p.town')).toLowerCase(),named.toLowerCase(),'The show that the evening named')
  for(const [w,h] of [[1920,1080],[1280,720],[390,844]]){
   await p.setViewportSize({width:w,height:h})
   for(let i=0;i<5;i++){
@@ -73,58 +76,61 @@ try{
    for(const kind of ['sub','filter']){
     const parts=await p.locator('[data-act^=c-'+kind+']').count()
     for(let j=0;j<parts;j++){await act('c-'+kind+j);await sound('Page '+i+', part '+j+' at '+w)}
-    if(parts&&kind==='filter')await act('c-filter0')
+    if(parts)await act('c-'+kind+'0')
    }
    await p.screenshot({path:out+'/'+w+'-'+i+'.jpg',quality:88})
   }
   // The horse and its book, you and your rating, a show of the plan.
   await act('c-tab2');await act('c-sub0');await act('c-horse1');await sound('A horse at '+w)
-  assert.equal(await p.locator('.rated dl>div').count(),5);assert.equal(await p.locator('.book').count(),1)
+  assert.equal(await p.locator('.onehorse .numbers').first().locator('div').count(),6,'The whole, and what it is made of');await act('c-leaf1');assert.ok(await p.locator('.diary li').count()>0,'The book has a line')
   await p.screenshot({path:out+'/'+w+'-horse.jpg',quality:88})
-  await act('c-tab3');await act('c-sub0');await act('c-who0');await sound('Yourself at '+w)
-  assert.equal(await p.locator('.rated dl>div').count(),4)
-  // What you ride for and what others want stands beside the plan as long as no show is open.
-  await act('c-tab1');await act('c-filter0');if(w===1920){assert.equal(await p.locator('.yearplan .ridefor').first().locator('div').count(),3)}await p.locator('[data-act^=c-stop]').nth(1).click();await sound('The plan at '+w)
-  assert.ok(await p.locator('.yearplan .venue').count(),'The show of the plan has a page')
+  await act('back');await act('c-tab3');await act('c-sub0');await act('c-who0');await sound('Yourself at '+w)
+  assert.equal(await p.locator('.stake .numbers>div').count(),5,'The whole, and what it is made of')
+  // What you ride for and what others want has a part of its own beside the shows. The show
+  // of the plan that has the cursor tells about itself, and a press opens it.
+  await act('c-tab1');await act('c-filter4');await sound('What the season is about at '+w);assert.ok((await shown('.campaign .body')).length>40)
+  await act('c-filter0');const second=p.locator('.year [data-show]').nth(1);await second.focus();await sound('The plan at '+w);assert.match(await shown('.year .chosen'),/First prize €/)
+  const there=(await shown('.year p.town')).toLowerCase();await second.press('Enter');assert.equal((await title()).toLowerCase(),there,'The show of the plan has a page')
   await p.screenshot({path:out+'/'+w+'-plan.jpg',quality:88})
  }
  await p.setViewportSize({width:1280,height:720})
  await act('c-tab0')
- const [cash]=(await p.locator('.wallet').innerText()).match(/€[\d\s]+/)
- // A show of the plan is swapped for another one, and Hanneke's plan comes back.
+ const [cash]=(await p.locator('.account').innerText()).match(/€[\d\s]+/)
+ // At a show the account is not on the page, so it is read from the save.
+ const saved=()=>p.evaluate(()=>new Promise((yes,no)=>{const o=indexedDB.open('stride_athens');o.onerror=()=>no(o.error);o.onsuccess=()=>{const q=o.result.transaction('progress').objectStore('progress').get('now');q.onsuccess=()=>{o.result.close();yes(q.result.career.cash)};q.onerror=()=>no(q.error)}}))
+ assert.equal(await saved(),+cash.replace(/\D/g,''),'The account on the page is the one of the save')
+ // One show of the plan makes room for another one, and Hanneke's plan comes back.
  await act('c-tab1')
- const stops=()=>p.locator('[data-act^=c-stop]').evaluateAll(l=>l.map(e=>e.dataset.act)),drawn=await stops()
- for(const a of drawn){await act(a);if(await p.locator('[data-act^=c-swap]').count())break}
- await p.locator('[data-act^=c-swap]').first().click();assert.notDeepEqual(await stops(),drawn);assert.equal((await stops()).length,drawn.length)
+ const stops=()=>p.locator('.year .stop').evaluateAll(l=>l.map(e=>e.dataset.show)),drawn=await stops();assert.ok(drawn.length>3)
+ await p.locator('[data-act="c-show'+drawn[1]+'"]').click();await act('c-unplan'+drawn[1]);await act('c-tab1');assert.deepEqual(await stops(),drawn.filter((_,i)=>i!==1))
+ await act('c-filter2');const other=await p.locator('.year [data-show]').evaluateAll((l,had)=>l.map(e=>e.dataset.show).find(id=>!had.includes(id)),drawn);await act('c-show'+other);await act('c-plan'+other);await act('c-tab1');await act('c-filter0');assert.ok((await stops()).includes(other))
  await act('c-replan');assert.deepEqual(await stops(),drawn)
  // A horse for sale: the question, the papers, an offer nobody takes seriously.
  await act('c-tab2');await act('c-sub1');await act('c-lot0')
  await act('c-test-ask');await act('c-test-papers')
- assert.equal(await p.locator('.steps .done').count(),2,'What was said stays on the page')
- const price=await p.locator('.bid .sum b').innerText()
- await act('c-bid');assert.ok((await p.locator('.bid .says').innerText()).length>5,'Every offer gets an answer')
+ assert.equal(await p.locator('.classrows .done').count(),2,'What was heard stays on the page')
+ const price=(await shown('.onelot .numbers dd'))
+ await act('c-bid');assert.ok((await shown('.tell.says')).length>5,'Every offer gets an answer')
  await sound('A horse for sale');await p.screenshot({path:out+'/market.jpg',quality:88})
  assert.ok(price.startsWith('€'))
- await act('c-tab0')
+ await act('back');await act('c-tab0')
  // The week names the next show with its reason and what the way costs, and one press leads there.
- assert.match(await p.locator('.athome').innerText(),/Getting there €/);assert.match(await p.locator('.primary').innerText(),new RegExp('^To '+named))
- assert.ok((await p.locator('.nextshow~p').first().innerText()).length>10,'The next show has a reason')
+ assert.match(await shown('.primary'),new RegExp('^To '+named+' €\\d','i'))
+ assert.ok((await shown('.campaign.town :is(.tell,.says)')).length>10,'The next show has a reason')
  // The first show of the week that a new rider may enter.
  await act('c-all')
- await p.locator('.showrow:not(.shut)').first().click()
- assert.equal(await p.locator('.entries tbody tr').count(),5)
- const [best]=await p.locator('.entries tbody td:first-child').allInnerTexts()
+ await p.locator('.classrows [data-act^=c-show]:not(.shut)').first().click()
+ assert.ok(await p.locator('.classrows [data-act^=c-class]').count()>2,'The classes of the show')
  await act('c-travel');await act('c-enter')
- // In short first, then the whole list with the aids and the question of the course.
- assert.ok(await p.locator('.order tbody tr').count()<6);await act('c-list');assert.ok(await p.locator('.order tbody tr').count()>9)
- assert.match(await p.locator('.order .me').innerText(),/Test bRider\/b\s+Bright Harbour/)
- assert.ok((await p.locator('.order').innerText()).includes(best.trim())||await p.locator('.order tbody tr').count()<40,'The best rider entered is on the list')
+ // In short first, then the whole list.
+ assert.match(await shown('.before dl'),/Time allowed/);await act('before-list');assert.ok(await rowsOf()>9)
+ assert.match(await shown('.full .me'),/Test BRIDER\/B Bright Harbour/i)
  await sound('Start list')
  // The longest names of the world list still leave room for the places.
- await p.locator('.order tbody tr').evaluateAll(rows=>rows.forEach(r=>{r.children[1].lastChild.textContent='Charlotte Vandermeulen';r.children[2].textContent='Northern Rambler'}))
+ await p.locator('.full tbody tr').evaluateAll(rows=>rows.forEach(r=>{r.children[1].lastChild.textContent='Charlotte VANDERMEULEN';r.children[2].textContent='Northern Rambler'}))
  for(const [w,h] of [[1920,1080],[1366,768],[1280,720],[1024,768],[390,844]]){
   await p.setViewportSize({width:w,height:h})
-  assert.ok(await p.locator('.order').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Start list at '+w)
+  assert.ok(await p.locator('.campaign .full').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Start list at '+w)
  }
  await p.setViewportSize({width:1280,height:720});await p.screenshot({path:out+'/start.jpg',quality:88})
  await act('c-ride')
@@ -132,34 +138,36 @@ try{
  await p.keyboard.press('Escape')
  assert.equal(await p.locator('[data-act=retry]').count(),0,'A round of the career has one go')
  await act('retire');await act('retired')
- assert.match(await title(),/Retired/)
- assert.ok((await p.locator('.talk p').first().innerText()).length>5,'Somebody says something about the round')
+ assert.match(await title(),/Retired/i)
+ assert.ok((await shown('.after :is(.says,.tell,.why)')).length>5,'Somebody says something about the round')
  await act('whole');const table=p.locator('.report [data-act=view1]');if(await table.count())await table.click()
- assert.match(await p.locator('.classend .me').innerText(),/Ret\./)
- assert.match(await p.locator('#ui .primary').innerText(),/^On to |evening$/)
+ assert.match(await shown('.report .me'),/\bRT\b/)
+ // The report lies over the page of the round: back there, and the way on stands in the row.
+ await p.keyboard.press('Escape')
+ assert.match(await shown('.after .primary'),/^On to |evening$/i)
  await act('c-here')
- assert.match(await p.locator('.classes2 tbody tr').first().innerText(),/Retired/)
+ assert.match(await shown('.classrows'),/\bRT\b|Retired/i)
  // Every step is saved, so a reload comes back to the same show.
  const town=await title()
  await p.waitForTimeout(600);await p.reload()
- assert.match(await p.locator('[data-act=career]').innerText(),/Test bRider\/b/)
+ assert.match(await p.locator('[data-act=career]').getAttribute('data-fact'),/Test bRider\/b/)
  await act('career')
  assert.equal(await title(),town)
- assert.notEqual((await p.locator('.wallet').innerText()).match(/€[\d\s]+/)[0],cash,'The journey and the entry were paid')
+ assert.ok(await saved()<+cash.replace(/\D/g,''),'The journey and the entry were paid')
  // From here to the ring of the next show nobody has to choose anything: the evening,
  // the weeks at home, the classes, the start list.
  for(let i=0;i<9&&await p.locator('[data-act=c-skip]').count();i++)await act('c-skip')
  let pages=0;read=0
- for(;pages<9&&!await p.locator('[data-act=c-ride]').count();pages++){read+=await words();await p.locator('#ui .primary').first().click();await p.waitForTimeout(150)}
+ for(;pages<9&&!await p.locator('.before [data-act=before-ride]').count();pages++){read+=await words();await p.locator('#ui .primary').first().click();await p.waitForTimeout(150)}
  read+=await words();pages++
- assert.ok(pages<=5,pages+' pages from one ring to the next');assert.ok(read<=330,read+' words from one ring to the next')
+ assert.ok(pages<=4,pages+' pages from one ring to the next');assert.ok(read<=160,read+' words from one ring to the next')
  await p.screenshot({path:out+'/next.jpg',quality:88})
  // One round of it, and then straight to the start list of the next class. The page of the
  // show comes between them only with somebody who has something to say, or with the evening
  // in the stable before the next day.
- await act('c-ride');await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing'))
+ await act('before-ride');await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing'))
  await p.keyboard.press('Escape');await act('retire');await act('retired');await act('c-back')
- assert.ok(await p.locator('.order .me').count()||await p.locator('.show .talk,[data-act=yard-evening]').count(),'A page between two rounds without a reason: '+await title())
+ assert.ok(await p.locator('.before').count()||await p.locator('.campaign .talk,.campaign .tell,[data-act=yard-evening]').count(),'A page between two rounds without a reason: '+await title())
  assert.deepEqual(errors,[])
  console.log(`Career pages: three sizes, two classes, one reload. ${pages} pages and ${read} words from one show to the next`)
 }finally{await b.close()}
