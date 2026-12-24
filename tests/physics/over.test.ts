@@ -12,7 +12,8 @@ import {World} from '../../web/physics/world'
 import {Rails} from '../../web/rail-motion'
 import {Core} from '../../web/ride/core'
 import {Rider,skills} from '../../tools/riding/players'
-import {wasm} from '../../tools/riding/round'
+// The last ride whose poles were counted beside the physics and not by it.
+const last=new WebAssembly.Module(readFileSync('public/ride25.wasm'))
 const module=new WebAssembly.Module(readFileSync('public/world.wasm'));setWorld(module)
 // The fence is the one that the older rides build.
 {
@@ -25,7 +26,7 @@ const module=new WebAssembly.Module(readFileSync('public/world.wasm'));setWorld(
 let fell=0,rubbed=0,clean=0,ms=0,ticks=0
 for(let k=0;k<4;k++){
  // The ride of today with its own word for each rail taken out, and the poles' word put in.
- const c=raised(coursesAt(k+2)[k%3],140),sim=new Core(wasm(),c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'good':'beginner'],k+1),over=new Over(module,c),rails=new Rails(c,true)
+ const c=raised(coursesAt(k+2)[k%3],140),sim=new Core(last,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'good':'beginner'],k+1),over=new Over(module,c),rails=new Rails(c,true)
  const said=new Map<number,number>(),jumped=new Set<number>(),touched=new Set<number>()
  while(!s[29]&&s[0]<120*c.limit*2.4){
   sim.step(who.ride(s),()=>{});const t=performance.now(),q=over.step(s);ms+=performance.now()-t;ticks++
