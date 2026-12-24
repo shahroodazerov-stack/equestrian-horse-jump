@@ -1,6 +1,7 @@
 import {Rails} from './rail-motion'
 import {Ground as Footing} from './physics/ground'
 import {Water} from './physics/water'
+import {belongs} from './nature/run-of'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import {newRegard,regard,regardOf,type Regard} from './people/ride-look'
@@ -54,7 +55,7 @@ export class Run{
   this.rails=new Rails(course)
   this.version=ride?.version??day.version??ratedVersion
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff},things=ride?ride.things:day.things
-  this.ground=new Footing(course,ground);this.water=new Water(course)
+  this.ground=new Footing(course,ground);this.water=new Water(course);belongs(this.rails,this)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judging)
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')

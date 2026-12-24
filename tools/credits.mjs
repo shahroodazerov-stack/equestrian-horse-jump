@@ -78,6 +78,7 @@ export function credit(id){
  }
  if(folder==='wild'){
   if(name.startsWith('animals'))return {author:ours,source:'tools/assets/animals.py',rights:'Original work',modification:'Cattle, sheep and deer modelled from signed distances'}
+  if(name.startsWith('horses'))return {...horse,modification:'The light horse of the game in thirty poses, as a mare and as a foal, tools/assets/herd.ts'}
   if(name.startsWith('homes'))return {author:'Rob Tuytel, Dario Barresi, Dimitrios Savva, Charlotte Baglioni and Amal Kumar',source:haven('dark_planks','weathered_planks','japanese_wooden_wall','painted_plaster_wall','stone_wall_04','white_stucco_02','rustic_stone_wall_02','thatch_roof_angled','clay_roof_tiles_02','roof_slates_02','roof_planks','weathered_plank_siding'),rights:cc0,modification:'Walls and roofs packed on one sheet by tools/assets/homesheet.py'}
   return {author:'Rob Tuytel, Dario Barresi, Dimitrios Savva, Amal Kumar and Rico Cilliers',source:haven('leaves_forest_ground','forest_leaves_03','mossy_rock','ganges_river_pebbles','coast_sand_01','forrest_ground_01','marble_cliff_04','river_small_rocks'),rights:cc0,modification:'Evened out and packed on one sheet by tools/assets/wildground.py'}
  }

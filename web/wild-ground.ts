@@ -10,6 +10,7 @@ import {ribs,surfShader} from './nature/strand'
 import {mirrorShader,pairMirror} from './nature/mirror'
 import {bend,grazed,moorShader,tussocks} from './nature/moor'
 import {aprons} from './nature/apron'
+import {floorOf} from './nature/trunks'
 import {living,tussockShader} from './nature/tussock'
 import {heldShader,lieMap,trackShader,treads,weather} from './nature/track'
 
@@ -27,20 +28,22 @@ export const noiseShader=`
 // Mean of each scan in linear light, so a tint can set its colour.
 const mean=[[.131,.231,.025],[.118,.152,.030],[.413,.295,.192],[.169,.096,.030],[.059,.037,.014],[.151,.146,.095],[.213,.178,.141],[.222,.170,.106],[.245,.149,.084],[.282,.242,.110],[.524,.364,.246],[.190,.150,.104]]
 const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,2.4,2.6,8.5,3]
+// What lies under the crowns: the colour of dead needles or leaves in linear light, and the share of moss.
+const needles:Record<string,readonly [number,number,number,number]>={alps:[.098,.064,.036,.34],blossom:[.128,.070,.036,.26],heather:[.112,.068,.038,.44],bluegrass:[.108,.080,.048,.12],lavender:[.170,.115,.066,0],autumn:[.085,.055,.032,.10]}
 const N=64,LOD=[1,2,4,8]
 // Where the pair is, for those who are only told the time.
 export const seat={at:undefined as T.IUniform<T.Vector3>|undefined}
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
  const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
- const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box)
+ const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!]
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
-  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
+  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
   s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
   s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock;
    ${low?'#define PLAIN':''}
-   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${wild?moorShader(low)+heldShader+trackShader(r,low):''}${lawn.shader}${tussockShader(r.c.land)}
+   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${wild?moorShader(low)+heldShader+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity,still_;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
@@ -63,8 +66,9 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      vec2 there=texture2D(relief_,((q-box.xy)/box.zw*(cells-1.)+.5)/cells).rg;n=clamp(mix(top-there.r,depth,.15),.0,30.);q=S+down.xz/max(.3,-down.y)*n;depth=max(.001,n);px*=k;py*=k;path=n/max(.35,-down.y)+n*1.15;
     }
     open_=1.;float n1=noise(q*.93)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2,big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mid=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;
-    vec4 kept=apron(q,n1,mid);float mown=kept.x*step(depth,-.02);wood*=1.-mown;
-    vec3 N=normalize(up3);float tilt=1.-N.y;
+    vec3 N=normalize(up3);float tilt=1.-N.y;vec4 kept=apron(q,n1,mid);float mown=kept.x*step(depth,-.02);wood*=1.-mown;
+    // No mower drives along the side of a bank.
+    {float side=1.-smoothstep(.06,.19,tilt+.13*(noise(q*.83+3.)-.5)+.07*(n1-.5));mown*=side;kept.w*=side;}
     sumC=vec3(0.);sumN=vec2(0.);sumW=sumA=1e-4;
     // Turf in two scans, coloured by rich and thin patches of soil.
     float dry_=clamp(.5+1.5*(big-.5)+.5*(mid-.5)+tilt*.8,0.,1.);
@@ -77,11 +81,15 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      float middle=smoothstep(edge,.25,route),hold=tear+.34*(mid-.5)+.30*middle${wild?'-.46*heldAt(q)':''},cut_=${(.70-.55*b.bare).toFixed(3)};
      worn=smoothstep(edge+mix(.45,.10,fine_),edge-mix(.35,.07,fine_),route)*smoothstep(cut_-mix(.20,.055,fine_),cut_+mix(.20,.055,fine_),hold)*.94;
      worn=mix(worn,max(kept.w*(.55+.6*n1),worn*.45),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
-    float leafy=smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))*(1.-.75*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
+    vec4 root_=vec4(0.);if(wood>.03&&d<70.){root_=rootAt(q)*(1.-smoothstep(45.,70.,d));}
+    float leafy=${needle?'max(littered(q,wood,n1),.75*root_.x)':'smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))'}*(1.-.75*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
     vec2 q2=vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.43;
     ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
-    lay(leafy*(1.-rock)*(1.-shore)*(1.-worn),${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
+    ${needle?`// Needles, bark and twigs, with cushions of moss where the ground stays damp.
+    float cushion=smoothstep(.62-.40*${needle[3].toFixed(2)},.74-.40*${needle[3].toFixed(2)},noise(q*.52+71.)*.55+noise(q*2.1+17.)*.45)*(1.-root_.x);
+    lay(leafy*(1.-rock)*(1.-shore)*(1.-worn)*(1.-${b.litter===layer.leaves?'.62*cushion-.30':'cushion'}),${layer.litter},q,px,py,vec3(${needle.slice(0,3).join(',')})/means[${layer.litter}]*(.62+.76*mid)*mix(1.,.72,root_.x),1.3);`:'float cushion=1.;'}
+    lay(leafy*(1.-rock)*(1.-shore)*(1.-worn)${needle?b.litter===layer.leaves?'*(.45+.55*cushion)':'*cushion':''},${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
     // Chips of pale wood or sharp sand where the horses take off and land.
     if(abs(kept.z)>.01&&mown>.01){float k=abs(kept.z)*mown;sumC*=1.-k;sumN*=1.-k;sumA*=1.-k;sumW*=1.-k;g_*=1.-k;if(kept.z>0.)lay(k,${layer.litter},q*1.9,px*1.9,py*1.9,vec3(.40,.275,.150)/means[${layer.litter}]*(.80+.4*mid),1.3);else lay(k,${layer.gravel},q*1.4,px*1.4,py*1.4,vec3(.42,.325,.205)/means[${layer.gravel}]*(.86+.28*mid),.8);}
     if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,${b.rock===layer.cliff?`vec3(.30,.285,.26)/means[10]*(.75+.5*big)`:'vec3(.9+.3*big)'},1.1);}
@@ -90,6 +98,8 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(1.14)'}*(.86+.28*mid),1.);
     lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.420,.350,.252)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
+    // Roots come out of the soil beside the trunk. Bark is grey where feet and rain have polished it.
+    {float k=root_.y*(1.-worn)*(1.-mown);col=mix(col*(1.-.45*root_.x*(1.-root_.y)),vec3(.118,.098,.076)*(.55+.8*noise(q*vec2(19.,23.))),k*.85);slope_+=vec2(root_.z,-root_.w)*k*1.3;cavity*=1.-.40*root_.x*(1.-root_.y);}
     ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(vec3(.185,.185,.085),vec3(.36,.29,.165),mid)*(.7+.5*n1),dune*.50);g_*=dune*.3;
      // Wind ripples on dry sand.
      float rip=sin(dot(q,vec2(1.1,.45))*19.+7.*noise(q*.55)+3.*noise(q*1.9));slope_+=vec2(.10,.045)*rip*smoothstep(.15,.6,-depth)*smoothstep(.42,.62,noise(q*.23+3.))*(1.-smoothstep(5.,17.,d));}`:''}

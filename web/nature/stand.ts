@@ -22,7 +22,7 @@ export const habits:Record<string,Habit>={
  // A deer park: old oaks with room around them, groves that have been left alone, hawthorn at their foot.
  autumn:   {old:.13,young:.27,gather:.82,gaps:.24,bay:17,hem:.62,dead:3.2,hedges:5,brush:['bush2','bush1','bush2','bush0'],spread:.20},
  // Planted once, thinned since: the cherries keep their distance, cedars come up between them.
- blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['bush0','bush2','flower1','bush1'],spread:.20},
+ blossom:  {old:.10,young:.24,gather:.70,gaps:.20,bay:12,hem:.42,dead:1.6,hedges:3,brush:['bush0','bush0','flower1','bush1'],spread:.20},
  // Fire and snow: spruces of three ages, many dead ones still standing.
  alps:     {old:.12,young:.34,gather:.74,gaps:.20,bay:18,hem:.34,dead:6.5,hedges:0,brush:['bush1','bush2','bush1'],spread:.24},
  // Salt wind shears the wood from the sea inwards.
@@ -72,10 +72,13 @@ const inks:Record<string,readonly [RegExp,readonly Ink[]][]>={
  blossom:[
   [/^cherry/,[[1,1,1],[1.0,.95,.96],[.98,.90,.92],[.92,.90,.84],[1.0,.98,.95]]],
   // A cedar in April is not black: its needles are still rust-brown from the winter.
-  [/^spruce/,[[1,1,1],[1.35,1.22,1.05],[2.0,1.45,.95],[1.7,1.5,1.2],[1.2,1.15,1.1]]],
+  [/^spruce[56]/,[[1,1,1],[.78,.96,1.0],[1.30,1.16,1.0],[.88,1.06,1.05],[1.40,1.08,.84],[.70,.84,.92]]],
+  [/^spruce4/,[[1,1,1],[1.16,1.04,.86],[.84,.95,1.0],[1.28,1.0,.72]]],
   [/^pine/,[[1.1,1.05,1.1],[1.4,1.25,1.1]]]],
  alps:[
-  [/^spruce[01]$/,[[1,1,1],[.86,.96,1.12],[1.18,1.06,.92],[.80,.88,.96],[1.30,1.06,.98]]],
+  // From the blue of the wax to the yellow of a wet summer, and one that the budworm has had.
+  [/^spruce[0-3]$/,[[1,1,1],[.80,.96,1.24],[1.34,1.18,.84],[.74,.88,1.0],[1.55,1.18,.90],[.94,1.10,1.26],[1.16,1.08,.94]]],
+  [/^spruce4$/,[[1,1,1],[1.22,1.05,.84],[.80,.95,1.0],[1.38,1.02,.62]]],
   [/^birch/,[[1,1,1],[1.12,1.02,1.1],[.86,.94,1.05]]]],
  bluegrass:[[/./,[[1,1,1],[.84,.93,1.16],[1.20,1.04,1.05],[.92,.90,1.25],[.78,.88,1.0],[1.10,.98,1.4]]]],
  heather:[

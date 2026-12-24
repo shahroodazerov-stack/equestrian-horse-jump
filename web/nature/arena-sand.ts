@@ -15,6 +15,8 @@ import {harrow,sandTraffic} from '../harrow'
 import {canterTracks,priorStrides} from '../divots'
 import {courtTraffic,previousTests} from '../court-bed'
 import type {Course} from '../../content/courses'
+import type {Ground} from '../physics/ground'
+import {holeShader,readHole,trail} from './holes'
 
 export type Sheets={albedo:T.Texture,ridden:T.Texture}
 // What web/ring-soil.ts knows about the ring.
@@ -184,13 +186,31 @@ const plain=(rake:ReturnType<typeof harrow>,bed:Bed,court:boolean)=>`
 // One print over whatever lay there. A hoof closes older marks under it, pushes
 // a bowl that is deepest at the toe, a rim that breaks into clods, and throws.
 const printVertex=`
- attribute vec4 place,how;uniform vec2 corner;varying vec2 at;flat varying vec4 own;
- void main(){at=vec2(position.x>0.?.30:-.52,position.y*.27);own=how;
+ attribute vec4 place,how,real,pull;uniform vec2 corner;varying vec2 at;flat varying vec4 own,real_,pull_;
+ void main(){at=vec2(position.x>0.?.30:-.52,position.y*.27);own=how;real_=real;pull_=pull;
   vec2 p=place.xy+place.zw*at.x+vec2(-place.w,place.z)*at.y;
   gl_Position=vec4((p-corner)*${(2/span).toFixed(8)}-1.,0.,1.);}`
+// A hole that the physics has pressed: as deep, as long and as far open as it says.
+// The noise only breaks its edge and strews what flew out of it.
+const told=`
+ void told(){
+  float seed=own.w;vec2 o=vec2(seed*61.,seed*23.),w=at+(vec2(vn(at*23.+o),vn(at*23.+o+7.))-.5)*.022+(vec2(vn(at*67.+o),vn(at*67.+o+3.))-.5)*.010;
+  vec4 k=holeAt(w,own.x,own.y,real_,pull_);float cut=k.y,r=k.z,much=smoothstep(.004,.030,real_.x);
+  float h=(k.x+(vn(at*83.+o)-.5)*.0034+(vn(at*31.+o)-.5)*.0040)*cut;
+  float rim=k.w*(.35+1.35*vn(at*29.+o+11.));h+=rim*(1.-cut);
+  // What flew out lies in a fan behind the toe, the rest crumbles from the edge.
+  float t=-at.x,fly=clamp(pull_.w*9.,0.,1.),fan=smoothstep(.05,.10,t)*(1.-smoothstep(.12,.48,t))*(1.-smoothstep(.55,1.,abs(at.y)/(.05+.40*t)))*fly;
+  float near_=smoothstep(1.9,1.1,r)*(1.-cut);vec2 g=at+o;
+  h+=(clod(g*31.,fan*.7+.35*near_*much)*.026+clod(g*57.+9.,fan*.9+.6*near_*much)*.013)*(.45+.75*much)*(1.-.75*cut);
+  h+=clod(g*43.+3.,.30*cut)*.010*cut;
+  float wet=clamp(cut*.95+near_*.6*much+fan*.4,0.,1.)*(.25+.75*much);
+  if(cut+abs(h)*400.+wet<.01)discard;
+  gl_FragColor=vec4(h,wet,0.,cut*.97);
+ }`
 const printFragment=`
- varying vec2 at;flat varying vec4 own;${grain}
+ varying vec2 at;flat varying vec4 own,real_,pull_;${grain}${holeShader}${told}
  void main(){
+  if(own.z>1.5){told();return;}
   float depth=own.x,shear=own.y,land=own.z,seed=own.w;vec2 o=vec2(seed*61.,seed*23.);
   vec2 w=at+(vec2(vn(at*19.+o),vn(at*19.+o+7.))-.5)*.034+(vec2(vn(at*61.+o),vn(at*61.+o+3.))-.5)*.013;
   // The foot slides: the bowl is drawn out behind it.
@@ -243,7 +263,8 @@ type Rect=[number,number,number,number] // whole texels of the world, x and z fr
 function closeUp(c:Course,bed:Bed,lay:T.Texture){
  const court=c.mode===1,rake=harrow(c.circuit?.site??0),room=court?14000:most
  const place=new T.InstancedBufferAttribute(new Float32Array(room*4),4),how=new T.InstancedBufferAttribute(new Float32Array(room*4),4)
- place.setUsage(T.DynamicDrawUsage);how.setUsage(T.DynamicDrawUsage)
+ const real=new T.InstancedBufferAttribute(new Float32Array(room*4),4),pull=new T.InstancedBufferAttribute(new Float32Array(room*4),4),lists=[place,how,real,pull]
+ for(const b of lists)b.setUsage(T.DynamicDrawUsage)
  let count=0
  const press:Press=(x,z,fx,fz,depth,shear,landing)=>{
   if(count>=room)return
@@ -252,7 +273,7 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
  earlier(c,press)
  const before=count
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));geo.setIndex([0,1,2,1,3,2])
- geo.setAttribute('place',place);geo.setAttribute('how',how)
+ geo.setAttribute('place',place);geo.setAttribute('how',how);geo.setAttribute('real',real);geo.setAttribute('pull',pull)
  const corner={value:new T.Vector2()},even={value:0},sheet=(o:T.RenderTargetOptions,name:string)=>{const t=new T.WebGLRenderTarget(texels,texels,{depthBuffer:false,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,...o});t.texture.name=name;t.scissorTest=true;return t}
  const tall=sheet({type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter},'Height of the sand')
  const done=sheet({generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8},'Relief of the sand')
@@ -330,18 +351,31 @@ function closeUp(c:Course,bed:Bed,lay:T.Texture){
   }finally{r.autoClear=clear;r.shadowMap.autoUpdate=shadows;r.info.autoReset=counts;r.setRenderTarget(to,cube,level)}
  }
  geo.instanceCount=count
- return {relief:done.texture,grain:tile.texture,wide:wide.texture,area,update,get drawn(){return drawn},get count(){return count},
+ // ---- the ride that is on. Slot `before` + k belongs to hole k of the physics.
+ const hole=new Float32Array(16),touch=(x:number,z:number)=>{const i=Math.round(x/texel),j=Math.round(z/texel);fresh.push([i-56,j-56,i+56,j+56]);if(fresh.length>24)stale=true}
+ const own=trail(room-before,{
+  write(k,g,tick){
+   const n=before+k,last=readHole(g,k,tick,hole)
+   place.array.set(hole.subarray(0,4),4*n);how.array.set(hole.subarray(4,8),4*n);how.setW(n,(k*.61803+.13)%1);real.array.set(hole.subarray(8,12),4*n);pull.array.set(hole.subarray(12,16),4*n)
+   for(const b of lists){b.addUpdateRange(n*4,4);b.needsUpdate=true}
+   touch(hole[0],hole[1]);return last
+  },
+  drop(k){touch(place.getX(before+k),place.getY(before+k))},
+  fresh(){if(count!==before)stale=true}
+ })
+ const follow=(g:Ground,tick:number)=>{if(own.follow(g,tick)){count=before+own.shown;geo.instanceCount=count}}
+ return {relief:done.texture,follow,told:false,grain:tile.texture,wide:wide.texture,area,update,get drawn(){return drawn},get count(){return count},
   press(...a:Parameters<Press>){
    const n=count;press(...a);if(n===count)return
    geo.instanceCount=count;for(const b of [place,how]){b.addUpdateRange(n*4,4);b.needsUpdate=true}
    const x=Math.round(a[0]/texel),z=Math.round(a[1]/texel);fresh.push([x-56,z-56,x+56,z+56])
    if(fresh.length>24)stale=true
   },
-  clear(){if(count!==before){count=before;geo.instanceCount=count;stale=true}},
+  clear(){own.clear();if(count!==before){count=before;geo.instanceCount=count;stale=true}},
   dispose(){known?.domElement.removeEventListener?.('webglcontextrestored',again);for(const m of parts){m.geometry.dispose();(m.material as T.Material).dispose()}tall.dispose();done.dispose();tile.dispose();wide.dispose()}
  }
 }
-export type Sand={press:Press,clear():void,area:T.Vector4,update(r:T.WebGLRenderer,lens:T.Camera):void,dispose():void}
+export type Sand={press:Press,follow(ground:Ground,tick:number):void,told:boolean,readonly count:number,clear():void,area:T.Vector4,update(r:T.WebGLRenderer,lens:T.Camera):void,dispose():void}
 const beds=new WeakMap<T.Material,Sand>()
 export const sandOf=(m:T.Material)=>beds.get(m)
 const courses=new WeakMap<T.Material,Course>()
