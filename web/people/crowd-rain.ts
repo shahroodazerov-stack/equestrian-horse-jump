@@ -77,8 +77,8 @@ const golf=[[0x1b2440,white],[0x1d3b2c,white],[0x8a2320,white],[0x14161a,0x74797
 // The colours of one umbrella: dark ones first, then those that people here like.
 function silk(g:Guest,course:Course|undefined,r:(n:number)=>number){
  const d=dressOf(course),q=r(11),pick=(a:number[],n:number)=>a[floor(a.length*r(n))]
- if(q<.50)return {a:pick(plain,12),b:0,mode:0,wide:.50+.06*r(13)}
- if(q<.80)return {a:pick([...d.some,...d.most].filter(c=>!pale(c)),12),b:0,mode:0,wide:.48+.07*r(13)}
+ if(q<.50)return {a:pick(plain,12),b:0,mode:0,wide:.54+.06*r(13)}
+ if(q<.80)return {a:pick([...d.some,...d.most].filter(c=>!pale(c)),12),b:0,mode:0,wide:.52+.07*r(13)}
  if(q<.88)return {a:pick([...d.rare,0xa3211d,0xc9961f,0x1f5fa8],12),b:0,mode:0,wide:.48+.05*r(13)}
  const [a,b]=golf[floor(golf.length*r(12))];return {a,b,mode:q<.96?1:2,wide:.60+.08*r(13)}
 }
