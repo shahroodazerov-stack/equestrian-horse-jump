@@ -80,13 +80,13 @@ What the player looks at for most of a ride. "Before" is the build of 23 Decembe
 | pelvis tips on the trunk | 2.0° | 7.6° | 8.2° | 6 to 8° [G] | right |
 | **back bends sideways, across the saddle** | – | 5.4° | 11.3° | 10.5 to 13.5° [G] | right |
 | place under the saddle rolls | 1.0° | 1.0° | 7.5° | 4° at the withers to 13° at the hips [R] | right by where it lies between the two |
-| loin moves against the croup | – | 56 mm | 44 mm | 30 to 33 mm [O] | too much |
+| loin moves against the croup | – | 56 mm | 45 mm | 30 to 33 mm [O] | too much |
 | **Trot** pelvis rolls | 6.0° | 9.0° | 11.0° | 5.9 to 12.9° [N] | right |
 | pelvis turns | 5.9° | 3.9° | 4.1° | 3.1 to 6.6° [N] | right |
 | pelvis tips on the trunk | 1.1° | 5.7° | 5.6° | 5.0 to 10.5° [N] | right |
 | **back bends sideways** | – | 3.7° | 7.6° | 6.0 to 8.6° [G N] | right |
 | place under the saddle rolls | 0.4° | 0.4° | 4.3° | 3.1 to 5.8° [T] | right |
-| loin moves against the croup | – | 28 mm | 21 mm | 20 to 24 mm [O] | right |
+| loin moves against the croup | – | 28 mm | 25 mm | 20 to 24 mm [O] | right |
 | **Canter** pelvis rolls | 5.7° | 7.7° | 9.6° | 7.0 to 9.5° [G] | right |
 | pelvis turns | 5.5° | 8.1° | 7.8° | 5.2 to 7.2° [G] | a little much |
 | **back bends sideways** | – | 2.5° | 8.8° | 8.0 to 10.6° [G] | right |
@@ -182,7 +182,7 @@ At the landing the dock is thrown up over the quarters between the first forefoo
 
 ## How he is ridden
 
-`web/horse/aids.ts`, from version 25 of the riding on, out of the places 156 to 165 of the state. By eye, from books on riding. It lies on top of the way of going and of what he feels. At .8 it reads from behind the rider at 640 x 360, at .3 it is a hint.
+`web/horse/aids.ts`, from version 25 of the riding on, out of the places 156 to 165 of the state. By eye, from books on riding. It lies on top of the way of going and of what he feels. At .8 it reads from behind the rider at 640 x 360, at .3 it is a hint. A good rider on the core of 24 December keeps Frame between .4 and .75, one who does nothing lets it fall to .2, and Forehand hardly ever goes above .4, so it counts from there on almost in full.
 
 | | What the body does | What shows from behind |
 | --- | --- | --- |
@@ -192,14 +192,18 @@ At the landing the dock is thrown up over the quarters between the first forefoo
 | Hang | shoulder and ribs fall to that side, neck bent away from it, quarters out | the whole horse leans |
 | Against | head up, throat out, back hollow, jaw open and crossed | head above the rider, a tail that wrings |
 | Rein left or right above .5 | jaw, then poll, then neck give to it | the head comes out beside the rider |
-| Rein above .6 in the air | caught in the mouth: head up, back down, loin open | |
+| Rein above .5 in the air | caught in the mouth: head up, back down, loin open, until the first forefoot lands | tail and croup drop behind the fence |
 | Flow | more spring, higher knees, ears forward, tail up and swinging | tail and spring |
 
-**At once.** `answer()` reads the controls that every ride keeps, on all ridings from 22 on. Two to four ticks after a leg the skin of the flank twitches, an ear goes back and the hind leg comes a little quicker; after a hand the jaw gives, then the poll, and that ear turns. With `St.Beat` from version 25 a leg on the beat gets a soft snort and ears forward, one off the beat a swish of the tail.
+**At once.** `answer()` reads the controls that every ride keeps, on all ridings from 22 on. Two to four ticks after a leg the skin of the flank twitches, an ear goes back and the hind leg comes a little quicker; after a hand the jaw gives, then the poll, and that ear turns. With `St.Beat` from version 25 a leg on the beat gets a soft snort and ears forward, one off the beat a swish of the tail. From behind the rider hides ears and jaw. There a good leg shows after eight ticks as a croup that sits down and a tail that comes up, a bad one after twelve as a tail that lashes. Where the game rides the leg for him nobody has kicked the horse, and he only listens.
+
+**Rhythm.** The core counts `Flow` at the end of the first stride after a fence and all at once. `rhythm()` gives it back over the next one.
 
 **Weight.** `web/horse/weight.ts`: the last two strides before a fence, the landing, the outside hind leg in a tight turn. How deep he goes comes from the height of the fence, his speed, `Tank` and, from 25 on, `Frame`.
 
 **Nothing regular.** `web/horse/odd.ts`: slow curves of chance from the clock and the number of the horse change height, nod, swing and timing of each stride by about a tenth. For life each horse has a stiff side, one ear that wanders and one lazy hind foot. Now and then he trips over nothing or shakes a fly off his neck.
+
+**The core of version 25 and the pose.** He may fall out of the canter unasked (at 4.17 m/s, at the end of a stride) and strike off as fast as 4.7 m/s: `gaitsOf` and `begun` in `gait-trunk.ts` take the waves out before and bring them in after, by the speed and by the slow beat of the first stride. In the country the two helps that the old core needed at the take-off and for a long foreleg are left out from version 22 on. `tests/horse/smooth.test.ts` asks for all of it on 23.
 
 `npx tsx tools/shoot/clay.ts OUT.png canter follow '{"rider":"paces","at":830,"stride":4,"aids":["","frame:.9","hang:-.8,against:.5"]}'` draws them beside each other on any ride.
 
@@ -241,7 +245,7 @@ Slope, drop, water and ditch are read from the course and its terrain, so nothin
 
 Version 23 has the longer contact at canter, trot and gallop, the long walk, the higher canter at 7 m/s, the whole strides from trot to canter, the narrower hind feet and the hind feet under him in a halt. What is left, file `sim/ride.cpp`:
 
-1. **The second forefoot of a landing** goes 25 cm forward in two ticks of the touch. `receiving` in `web/horse/gait-limb.ts` hides half of it. It should set out in the flight.
+1. **The second forefoot of a landing** goes 25 cm forward in two ticks of the touch. `receiving` in `web/horse/gait-limb.ts` hides half of it. It should set out in the flight. On 25 the core no longer reaches out and puts it down 11 cm nearer; there the picture stretches it out early and draws it back before it lands.
 2. **Take-off from both hind feet.** Real horses put both down almost together and push for 0.2 to 0.3 s [J].
 3. **The swing of a forefoot** goes up to 1.49 m ahead and comes back to 1.34 m. No leg is so long. 1.36 would do, and `overshoot` could go.
 4. **The strides to a fence** are counted anew by up to a whole stride in one tick (`St.Left`). The pose goes by metres because of that.
