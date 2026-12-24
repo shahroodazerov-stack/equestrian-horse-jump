@@ -4,8 +4,9 @@
 // behind the horse, and the fold over the fence. Where the game rides an aid for
 // him he asks for it as before.
 import {St,type Assists} from '../../content/ride-events'
+import {Body,noPad} from '../../web/ride/body'
 import type {Controls} from '../../web/sim'
-export type Timing={beat:number,fold:number} // spread of a tap and of the fold, in seconds
+export type Timing={beat:number,fold:number,keys?:boolean} // spread of a tap and of the fold, in seconds, and whether he has only keys
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const early=.17 // seconds before the hind feet land: legEarly in the simulation
 export class Hands{
@@ -49,5 +50,35 @@ export class Hands{
    }else{this.landed+=dt;if(this.landed<.4)m[4]=-.7}
   }
   m[4]=Math.round(m[4]*32)/32
+ }
+}
+// The same aids through a keyboard, which knows only on and off. He gives in pulses what
+// the moment asks for, and web/ride/body.ts makes of them what it makes of a player's.
+export class Keys{
+ private held=new Map<string,number>();private owed=new Map<string,number>();private body=new Body()
+ constructor(private help:Assists){}
+ private give(plus:string,minus:string|undefined,want:number,now:(k:string)=>number,t:number,slack:number){
+  const name=plus+minus,{held}=this
+  let owed=Math.abs(want)<.05?0:clip((this.owed.get(name)??0)+(want-now(plus)+(minus?now(minus):0))/120,-.25,.25)
+  if(Math.abs(want)<.05){held.delete(plus);if(minus)held.delete(minus)}
+  for(const [k,f] of [[plus,1],[minus,-1]] as const)if(k){
+   if(!held.has(k)&&owed*f>slack&&want*f>0)held.set(k,t)
+   else if(held.has(k)&&owed*f<0&&t-held.get(k)!>7)held.delete(k)
+  }
+  this.owed.set(name,owed)
+ }
+ through(s:Float32Array,m:Controls,country:boolean){
+  const t=s[0],{held}=this,ms=(k:string)=>held.has(k)?(t-held.get(k)!)/.12:undefined
+  const grows=(k:string)=>held.has(k)?.45+.5*clip((t-held.get(k)!)/50):0,weigh=(k:string)=>held.has(k)?.5+.5*clip((t-held.get(k)!)/31):0
+  const rein=(k:string)=>held.has(k)?.45+.55*clip((t-held.get(k)!)/23):0
+  this.give('right','left',m[0],rein,t,.045)
+  const both=clip(m[3]-Math.abs(m[2])/2),own=!this.help.balance
+  this.give('collect',undefined,own?both:m[3],grows,t,.015)
+  this.give('long','short',own?m[2]:0,grows,t,.03)
+  this.give('up','down',own||s[19]>=0?m[4]:this.help.takeOff?m[1]:0,weigh,t,.02)
+  const steer=Math.round((rein('right')-rein('left'))*64)/64
+  const c=this.body.read({help:this.help,target:s[5],air:s[19]>=0,country},ms,steer,noPad())
+  for(const k of [0,1,2,3,4])m[k]=c[k]
+  m[5]|=c[5]
  }
 }
