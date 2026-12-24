@@ -1,6 +1,7 @@
 // Pictures of the arrival at a show, as the game plays it, without playing to it.
 //   node tools/career/arrival.mjs OUT "SITE:DOES:SIDE:TURN:SECOND,SECOND…[:fence=N][:m=N][:k=N][:low][:evening]" …
-// SITE as in tools/shoot/shoot.mjs, DOES walks looks blows fence. W and H set the size, and
+// SITE as in tools/shoot/shoot.mjs, DOES walks looks blows fence, which
+// takes the first fence that he can be ridden up to. W and H set the size, and
 // SHEET=n puts the pictures of all views on one sheet with n in a row.
 // The server keeps what it packs in /tmp: a second checkout may share this node_modules.
 import {mkdirSync,realpathSync,writeFileSync} from 'node:fs'

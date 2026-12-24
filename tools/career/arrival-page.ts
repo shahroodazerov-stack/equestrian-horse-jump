@@ -8,6 +8,7 @@ import {coursesAt,stops,visit} from '../../content/circuit'
 import {trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {Stage,type Scene} from '../../web/career/arrival/stage'
+import {wayTo} from '../../web/career/arrival/shots'
 import '../../web/horse/feature'
 import '../../web/show/ground'
 const added=import.meta.glob(['../../web/*/feature.ts','!../../web/speed/feature.ts','!../../web/show/feature.ts','!../../web/interface/feature.ts','!../../web/yard/feature.ts','!../../web/music/feature.ts'])
@@ -25,7 +26,8 @@ export async function open(canvas:HTMLCanvasElement){
    await travel(c);view.prepare(c,mount%3,preset.low,preset.rich,false,preset);key=name;window_.course=c
   }
   view.resize(1);view.optics.still=true
-  stage?.end();stage=new Stage(view,window_.course as Course,{wasm:coreOf(version),horse:mount%3,version},scene)
+  stage?.end();if(scene.does==='fence'&&scene.fence===undefined){const c=window_.course as Course,i=c.g.findIndex((g,i)=>g.k&&!g.alt&&wayTo(c,i));if(i>=0)scene={...scene,fence:i}}
+  stage=new Stage(view,window_.course as Course,{wasm:coreOf(version),horse:mount%3,version},scene)
   const out:string[]=[]
   for(const t of seconds){
    while(stage.at<t-1e-6)stage.step(Math.min(1/60,t-stage.at),(e,s)=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})

@@ -11,7 +11,7 @@ import type {Eye} from '../../show/replay/shots'
 import type {At} from '../../show/replay/stock'
 import {moodOf,type Does} from './look'
 import {headLens,placeLens,ringLens,wayIn,wayTo,pace,type Kind,type Lens} from './shots'
-import {Walk} from './walk'
+import {Walk,type Way} from './walk'
 export type Cut={kind:Kind,seconds:number}
 export type Scene={does:Does,fence?:number,side:1|-1,turn:number,cuts:readonly Cut[]}
 type View=Awaited<ReturnType<typeof gameView>>
@@ -23,6 +23,9 @@ const public_=new Set(['Hand flags','Painted signs','Public shadows','Public foo
 function through(c:PerspectiveCamera,e:Eye,aspect:number){
  c.aspect=aspect;c.fov=e.fov;c.position.set(...e.at);c.up.set(0,1,0);c.lookAt(...e.to);c.updateProjectionMatrix();c.updateMatrixWorld()
 }
+// In open country he is in the first picture as well. There he comes to where the next one
+// finds him.
+const before=({from,yaw}:Way,d:number):Way=>({from:[from[0]-d*Math.sin(yaw),from[1]-d*Math.cos(yaw)],yaw})
 export class Stage{
  // Seconds since the first picture.
  at=0
@@ -45,7 +48,7 @@ export class Stage{
    // A fence that it remembers has a walk of its own. The lens is square to that.
    const own=kind==='head'&&does==='fence'?up:undefined,end=way.halt??pace*(ring+seconds)
    const lens=kind==='place'?placeLens(course,turn):kind==='ring'?ringLens(course,way,side,pace*ring):own?headLens(course,own,side,0,own.halt!,fence):headLens(course,way,side,pace*ring,end)
-   this.parts.push({kind,from,to:from+=seconds,lens,walk:own?make(own):walk})
+   this.parts.push({kind,from,to:from+=seconds,lens,walk:own?make(own):kind==='place'?make(before(way,pace*seconds)):walk})
   }
   this.seconds=from
   // On the first morning the seats are empty. Those who work at the gate are there.
@@ -54,16 +57,16 @@ export class Stage{
   // While he walks here his mind is ours. Afterwards the ride has it again.
   this.mind=view.actor.way as Mind;this.before=this.mind.follow
   this.mind.follow=(s,revision,clock)=>{
-   this.before?.(s,revision,clock);const part=this.part;if(part)this.mind.mood=this.shows(part.walk,this.mind.mood)
+   this.before?.(s,revision,clock);const {walk,kind}=this.part;this.mind.mood=this.shows(walk,this.mind.mood,kind==='place')
   }
  }
  // It looks to the side of the lens first: a lens on its right is right of nought there.
- private shows(w:Walk,on:Readonly<Mood>){
+ private shows(w:Walk,on:Readonly<Mood>,far:boolean){
   // A walk that leads to a fence begins with the head on its way up.
   const {does}=this,{halt}=w.way
   // The head comes up in the last seconds before he stands. On his way in, a horse that
   // minds a fence goes like any other.
-  return moodOf(does==='fence'&&!halt?'walks':does,w.ticks/120-Math.max(-1.2,halt?halt/pace-2.6:0),w.still,-this.scene.side,on)
+  return moodOf(far||does==='fence'&&!halt?'walks':does,w.ticks/120-Math.max(-1.2,halt?halt/pace-2.6:0),w.still,-this.scene.side,on)
  }
  get part(){return this.parts.find(p=>this.at<p.to)??this.parts.at(-1)!}
  // How hard he blows in the picture that was drawn last, and the state he was drawn in.
@@ -73,9 +76,9 @@ export class Stage{
  get last(){return this.parts.length-1}
  // For the ear: ticks of the walk that is seen, with the part of one that is still to come.
  get ticks(){return this.part.walk.run.s[0]+this.carry}
- // Goes on by so many seconds. The horse walks only while a shot shows it.
+ // Goes on by so many seconds.
  step(dt:number,heard:(e:RideEvent,s:Float32Array)=>void=()=>{}){
-  const was=this.part;this.at=Math.min(this.seconds,this.at+dt);if(was.kind==='place')return
+  const was=this.part;this.at=Math.min(this.seconds,this.at+dt);
   this.carry+=dt*120
   for(;this.carry>=1;this.carry--)was.walk.tick(e=>heard(e,was.walk.sample()))
  }
