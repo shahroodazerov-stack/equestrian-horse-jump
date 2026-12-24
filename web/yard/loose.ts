@@ -393,6 +393,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   body.matrix.multiply(m0.makeTranslation(to.x,to.y,to.z).scale(V(k,k,k)).multiply(new T.Matrix4().makeTranslation(-d.x,-d.y,-d.z)))
   if(!c.given)feet.forEach((g,i)=>{g.matrix.elements[12]+=legs[i].move.x;g.matrix.elements[14]+=legs[i].move.z})
  }
+ let hot=0 // how warm he is under his coat, 0 to 1
  function pose(t:number,w:Wish={}){
   const c=carriage(t,who,w,shape_)
   root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
@@ -402,7 +403,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   // The upper lip goes long and trembles.
   if(c.lip>0)nostrils.forEach((b,k)=>{b.matrix.multiply(m0.makeTranslation(.010*c.lip+.0022*c.lip*sin(31*t+k),-.016*c.lip+.0030*c.lip*sin(37*t+2*k),0))})
   reshape(c)
-  state.set(c.life.breath,0,0)
+  state.set(c.life.breath,hot,0)
   inverse.copy(c.trunk).invert()
   for(const k of [0,2]){for(let j=0;j<3;j++)rear[j].copy(c.points[k][j+1]).applyMatrix4(inverse);rear[3].copy(c.points[k][4]).applyMatrix4(inverse);tail.leg(k/2,rear)}
   // The pupil stays level with the ground however the head is held.
@@ -433,5 +434,5 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  }
  // Another age of the same horse. No mesh is built for it, only the measures move.
  const grow=(b:Build)=>{shape_=shaping(b);shape_.lips=mouth}
- return {root,horse,head,body,feet,skeleton,mane,dispose,grow,lips:mouth,bent,limber:(g:T.BufferGeometry)=>limber(bent(g),from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
+ return {sweat(v:number){hot=v},root,horse,head,body,feet,skeleton,mane,dispose,grow,lips:mouth,bent,limber:(g:T.BufferGeometry)=>limber(bent(g),from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
 }

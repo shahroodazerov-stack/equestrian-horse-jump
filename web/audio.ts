@@ -4,6 +4,7 @@ import {Recordings} from './recordings'
 import {Programme} from './music/programme'
 import {LandSound} from './wild-sound'
 import {Course} from '../content/courses'
+import {atHome} from '../content/home'
 import {RideEvent} from './sim'
 import {fieldAudio} from './fieldAudio'
 import {Impacts,RideClock,Hit} from './impacts'
@@ -289,7 +290,7 @@ export class ArenaAudio{
   if(!a||a.state!=='running'){list.length=crowd.length=0;return}
   this.enter(c)
   if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
-  if(crowd.length)this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
+  if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
   list.length=crowd.length=0
  }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){
@@ -423,7 +424,7 @@ export class ArenaAudio{
    this.course=course
    this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1,crowd?.3:1)
    // Across country people stand at the fences. Between them there is nobody.
-   if(course.mode!==2||proximity>.02)this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
+   if(!atHome(course)&&(course.mode!==2||proximity>.02))this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
    else this.bed?.clear(.3)
   }
   if(!home&&course?.land&&s)this.land?.ride(s,course)
