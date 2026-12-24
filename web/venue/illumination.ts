@@ -13,7 +13,7 @@ export function illumination(c:Course){
  // A place whose hour isn't the one of the survey.
  const spot=spotFor(c),at=c.night?undefined:spot?.sun?.map(v=>v*Math.PI/180)
  const late=evening||(spot?!!at&&at[1]<.36:['alpine','villa','royal'].includes(scene)),soft=!evening&&scene==='glass'
- const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):evening?eveningAxis(site):at?V(44*Math.sin(at[0])*Math.cos(at[1]),44*Math.sin(at[1]),-44*Math.cos(at[0])*Math.cos(at[1])):daylightAxis(site,c.mode===1)
+ const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):evening&&!at?eveningAxis(site):at?V(44*Math.sin(at[0])*Math.cos(at[1]),44*Math.sin(at[1]),-44*Math.cos(at[0])*Math.cos(at[1])):daylightAxis(site,c.mode===1)
  return {sun,late,soft,dust:spot?.dust??1,
   sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
   mid:c.night?0x121e3b:late?0xf7c9b0:soft?0xc3d4dd:0x88bfe9,

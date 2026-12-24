@@ -10,6 +10,7 @@ import * as T from 'three'
 import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
 import type {Mood} from './light/moods'
+import {mistShader,type LowMist} from './light/low-mist'
 import type {Fall} from './light/rain'
 import {presets,type Passes} from './view/presets'
 
@@ -184,6 +185,7 @@ const combineShader=`
  uniform float ambient;
  ${unproject}
  ${airShader}
+ ${mistShader}
  void main(){
   vec4 c=texture2D(src,at);
   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
@@ -207,6 +209,7 @@ const combineShader=`
    c.rgb*=mix(vec3(1.),light,.86);
    c.rgb=atmosphere(at,c.rgb);
   }
+  c.rgb=mistOver(at,c.rgb,raw);
   if(beamKey.r>0.)c.rgb+=beamKey*texture2D(beams,at).r*(raw<1.?1.-exp(-distanceAt(at)*.045):.55);
   gl_FragColor=c;
  }`
@@ -695,7 +698,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
@@ -788,6 +791,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
      u.airSource.value.copy(field.towers?field.origin:field.sun)
      u.airDirect.value.copy(field.direct);u.airDiffuse.value.copy(field.diffuse)
     }
+    const mist=world.userData.lowMist as LowMist|undefined
+    if(mist){u.lowMist.value.copy(mist.low);u.mistAir.value.copy(mist.air);u.mistKey.value.copy(mist.key);u.mistSun.value.copy(mist.sun)}else u.lowMist.value.setScalar(0)
     // Beams of sunlight, only while the lens looks towards the sun.
     const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
     u.beamKey.value.setScalar(0)

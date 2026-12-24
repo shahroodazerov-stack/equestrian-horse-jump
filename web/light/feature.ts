@@ -4,6 +4,7 @@ import type * as T from 'three'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
 import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
+import {lowMist} from './low-mist'
 import {moodFor} from './moods'
 import {show} from './nightfall'
 import {dampOf} from './places'
@@ -23,6 +24,8 @@ onVenue('clouds',({scene,course})=>{
  drift?.(0)
  return drift&&{update:s=>drift(s[0]/120)}
 })
+// Mist in the low ground.
+onVenue('mist',({scene,course})=>lowMist(scene,course))
 // A shower that comes or goes during the ride takes the light with it.
 onVenue('turn',({scene,course,sun})=>{
  const turn=turnLight(scene,course,sun)
