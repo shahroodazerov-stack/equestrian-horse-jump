@@ -11,6 +11,7 @@
 // Angles are in radians, positive lifts the nose. Nothing here goes back to the
 // riding core: the heights and angles that it still counts are taken out again.
 import {clip} from '../mesh'
+import {heldBack} from './pace-change'
 
 const cos=Math.cos,smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Weights of the gaits, by speed. The core walks up to 2.24 m/s, trots up to 4.32
@@ -21,6 +22,28 @@ export const gaits=(speed:number):Gaits=>({
  walk:1-smooth((speed-1.7)/.54),trot:smooth((speed-1.55)/1.29)*(1-smooth((speed-3.5)/.8)),
  canter:smooth((speed-4.32)/.7),gallop:smooth((speed-6.55)/2.72)
 })
+// From version 23 on the core counts whole strides: he strikes off with a hind foot, at the
+// beginning of a stride, however fast the trot has become, and a canter that is held back
+// stays one down to 2 m/s. There the gait says which waves run and the speed only how large
+// they are. Each has gone where the gait changes. The first stride of a canter shows in its
+// slow beat, the last ones in the speed and in what the rider wants (s[5]). asked says how
+// far his last wish has arrived, 0 to 1 (life.ts): a walk or a trot that is on its way to a
+// halt has no swing left. stop is how far a refusal has come, where no stride is finished,
+// and ran says that he came to it in the canter: the core calls the rest of that a trot.
+export function gaitsOf(s:Float32Array,revision:number,asked=0,stop=0,ran=false):Gaits{
+ const v=s[4],by=gaits(v),turn=s[7]
+ if(revision<23)return by
+ if(stop&&ran)return {walk:0,trot:0,canter:1-stop,gallop:0}
+ if(s[6]<3){const loose=(1-asked*heldBack(v,s[5]))*(1-stop);return {walk:by.walk*loose,trot:by.trot*loose,canter:0,gallop:0}}
+ const up=s[5]>=3,first=up&&s[19]<0?smooth((1.26-s[10])/.20):0,last=up?0:asked*smooth((4.6-v)/.43)
+ return {walk:0,trot:0,canter:(1-stop)*(1-first*(1-smooth(turn/.36)))*(1-last*(1-smooth(Math.min(turn,1-turn)/.3))),gallop:by.gallop}
+}
+// Share of the stride for which a foot stands at the canter, as the core has it.
+export function contactOf(speed:number,revision:number){
+ if(revision<23)return .295-.075*smooth((speed-7.1)/.76)
+ const at=[4.4,5.8,7,10,13],duty=[.47,.40,.31,.265,.235];let k=1;while(k<4&&speed>at[k])k++
+ return duty[k-1]+(duty[k]-duty[k-1])*clip((speed-at[k-1])/(at[k]-at[k-1]))
+}
 
 // Phase of the stride at which each wave stands highest. Phase nought is the
 // left hind at walk and trot and the first hind foot at the canter.

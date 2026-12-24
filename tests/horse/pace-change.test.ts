@@ -31,7 +31,7 @@ const flat=(m:Mood)=>Object.values(m).flat() as number[]
 for(const goal of [0,1,2,3,4]){const a=flat(feel(4.3199,goal,2)),b=flat(feel(4.3201,goal,3));a.forEach((x,i)=>assert(Math.abs(x-b[i])<2e-3,'a jump of '+(x-b[i])+' at 4.32 m/s'))}
 
 // ---- On the horse ----------------------------------------------------------------
-const run=ridden({rider:'paces'}),parts:[string,number,number][]=[['walk on',400,470],['strike off',720,860],['into the right circle',940,1100],['change of lead',1470,1590],['halt',2030,2350],['rein-back',2630,2800],['forward again',2990,3060],['to the trot',3710,3860],['to the walk',4070,4150],['stand',4430,4560]]
+const run=ridden({rider:'paces',version:22}),parts:[string,number,number][]=[['walk on',400,470],['strike off',720,860],['into the right circle',940,1100],['change of lead',1470,1590],['halt',2030,2350],['rein-back',2630,2800],['forward again',2990,3060],['to the trot',3710,3860],['to the walk',4070,4150],['stand',4430,4560]]
 type Seen=ReturnType<Awaited<ReturnType<typeof tracer>>>
 const ways:Seen[][][]=[]
 for(const off of [false,true]){study.off=off;const at=await tracer(run);ways.push(parts.map(([,from,to])=>{const r:Seen[]=[];for(let t=from;t<=to;t++)r.push(at(t));return r}))}

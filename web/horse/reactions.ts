@@ -189,7 +189,7 @@ export function bounded(m:Mood){
  for(const k of ['jaw','nostril','white','heave','puff','clamp','flag'] as const)m[k]=clip(m[k])
  return m
 }
-export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number}
+export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number,approach?:number[]}
 const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.Buck]:1.3,[H.Refusal]:1.7,[H.Rattle]:.6,[H.Rail]:.6,[H.RunOut]:1.9}
 // From the events of a ride and the tick. s is its state, of which only rides from
 // revision 22 on tell of a look, of strength and of heat.
@@ -234,9 +234,13 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // A tool or a study that has no game around it puts its own ride into `ride`. seed is a
 // number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
 // changed is the time since the canter last changed its lead, in seconds. went is the last
-// tick at which he was seen going (life.ts).
-export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
-export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+// tick at which he was seen going (life.ts). asked and stop say how far the last wish of the rider
+// for another gait and a refusal have come, ran that he cantered up to it, and left how many
+// strides there were still to go,, for the waves of the stride (gaitsOf in gait-trunk.ts).
+// told is the ride on the picture, for the rider's side of its events. fallen says where in
+// the world a rider who has come off is, and for how many seconds: for cameras and light.
+export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[],start?:number}
+export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,asked?:number,stop?:number,ran?:boolean,left?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

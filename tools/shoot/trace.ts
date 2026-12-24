@@ -22,7 +22,7 @@ export async function tracer(run:Run){
  let last:Quaternion[]|undefined,at=-9
  return (tick:number)=>{
   run.seek(tick);const s=run.s
-  follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps},s)
+  follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps,start:run.rec.start},s)
   actor.pose(s,tick/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt())
   actor.root.updateMatrixWorld(true)
   const high=(n:'withers'|'croup'|'poll')=>pointAt(actor.horse.skeleton,n,v).y*100-s[33]*100,spine=bone('Spine').matrix
