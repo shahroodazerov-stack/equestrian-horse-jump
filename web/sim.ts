@@ -1,6 +1,7 @@
 import {Course,len,P} from '../content/courses'
 import type {Detail} from '../content/ride-events'
-export type Controls=[number,number,number,number,number,number,number,number]
+// From version 26 on two more: the left and the right leg, 0 to 1.
+export type Controls=[number,number,number,number,number,number,number,number,...legs:number[]]
 // The types by number are in content/ride-events.ts.
 export type RideEvent=Detail&{impression?:import('./footing').Impression,tick:number,type:number,index:number,value:number,limb:number,plane:number,u:number,v:number,id?:string,attempt?:number,elapsed?:number,status?:number,approach?:number[],decision?:string,workload?:number}
 export type Step={tick:number,input:Controls}

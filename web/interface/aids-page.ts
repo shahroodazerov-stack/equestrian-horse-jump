@@ -22,6 +22,7 @@ const about=():Record<Name,{name:string,does:string,values:string[]}>=>({
  balance:version()<realAids?{name:tr`Balance`,does:tr`Half-halts before a fence are given for you.`,values:[tr`Off`,tr`On`]}:
   {name:tr`Hands`,does:tr`The rider takes and gives with both reins. Off: you do.`,values:[tr`Off`,tr`On`]},
  seat:{name:tr`Seat`,does:tr`The rider stays with the horse in the air. Off: you fold and give the reins.`,values:[tr`Off`,tr`On`]},
+ turn:{name:tr`Turns`,does:tr`The rider gives the outer rein and the inner leg. Off: you do.`,values:[tr`Off`,tr`On`]},
  marks:{name:tr`Distance marks`,does:tr`Number over the next fence, and a mark for each stride to it.`,values:[tr`Off`,tr`On the approach`,tr`All the way`]}
 })
 const presetName=():Record<Preset,string>=>({guided:tr`Guided`,club:tr`Club`,expert:tr`Expert`})

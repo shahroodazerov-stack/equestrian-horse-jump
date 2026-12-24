@@ -69,6 +69,20 @@ for(const x of [0,.8,-1.5])for(const speed of [5,7.5]){
 assert.ok(blow(.1,0,7,false,true).z<=blow(.1,0,7).z+.05,'sand holds a pole at least as well as turf')
 assert.deepEqual(blow(.06,.4,6).pose,blow(.06,.4,6).pose)
 
+// A plank under the poles falls as a board and lies flat, and its loss leaves the poles
+// alone. The wings rock on the side of the blow, the more the nearer, and stand again.
+{
+ const hung=[{y:.72,height:.22,thick:.025,mass:12}],p=planOf(c,g,{front:2,back:0,room:0,hung}),go=(deep:number,x:number,speed:number)=>{
+  world.set(2,p);world.hold(2,false);const most=[0,0];let awake=true,t=-20
+  for(;t<900&&(awake||t<60);t++){if(t<40)world.leg(2,1,[x,g.h+.046-deep,speed*t/120],[0,.6,.8],2.6);else world.noLeg(2,1);awake=world.step(2);world.wings(2).slice(0,2).forEach((a,k)=>most[k]=Math.max(most[k],Math.abs(a)))}
+  return {most,t,rest:world.wings(2),pose:world.pose(2,3)}
+ }
+ const low=go(.68,0,6),y=[1,8,15].map(k=>low.pose[k])
+ assert.ok(Math.abs(y[0]-1.4)<.005&&Math.abs(y[1]-1.095)<.005&&y[2]<.03&&y[2]>.005,`the board lies flat, the poles stay: ${y}`)
+ const near=go(.12,1,7),mid=go(.3,0,7);assert.ok(near.most[1]>.03&&near.most[1]<.12&&near.most[0]<.01,`${near.most}`);assert.ok(Math.abs(mid.most[0]-mid.most[1])<.004&&mid.most[0]>.005,`${mid.most}`)
+ for(const r of [low,near,mid]){assert.deepEqual([...r.rest],[0,0,0,0]);assert.ok(r.t<600)}
+}
+
 // 3. The same bits from another compiler on this computer.
 const dir=mkdtempSync(join(tmpdir(),'world-'))
 try{
