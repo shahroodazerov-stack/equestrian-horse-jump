@@ -24,7 +24,7 @@ export const arc={
  leave:1.9,      // seconds in which it forgets the fence that he has left beside him
  pass:8,         // the same around the wings of any fence that the lens swings past,
  edge:4,         // which count from the middle of the lane outwards within so many metres,
- calmly:5,       // and the lens answers to them this fast and no faster, because it can swing at nine metres a second
+ calmly:4.2,       // and the lens answers to them this fast and no faster, because it can swing at nine metres a second
  grow:1.8,       // metres it falls back as well while it is up. Without them it has to look down so far that the sky leaves the picture
  middle:1,       // how much of its place beside the horse it gives up over the fence, clear of the wing,
  aside:[1.6,8],  // from so many metres on either side of the rail, and in so many metres it goes there and back. Before and after that it stands beside him, or the pair would cover the take-off of the next fence in a line
@@ -39,18 +39,21 @@ const step=(t:number)=>{t=clip(t);return t*t*t*(t*(t*6-15)+10)}
 // with the same force the arc is 7% shorter.
 const heave=(t:number):number=>{t=clip(t);if(t>.5)return 1-heave(1-t);const u=4*t-1;return 5/16*(u*u/2-u**6/30+.8*u+1/3)}
 // Rises like the line and bends below the most without a corner.
-const soft=(m:number)=>m/(1+(m/(arc.most||1e-9))**6)**(1/6)
-type Fence={x:number,v:number,dx:number,dv:number,half:number,deep:number,top:number,at:number,gate:number}
+const soft=(m:number,most:number)=>m/(1+(m/(most||1e-9))**6)**(1/6)
+type Fence={x:number,v:number,dx:number,dv:number,half:number,deep:number,top:number,drop:number,at:number,gate:number}
 // Fences on one line share an arc. first and last are their places in the course, at of a
 // fence counts the metres from the first one, and between two of them the lens comes down so far.
-type Line={list:Fence[],down:number[],first:number,last:number,top:number}
+type Line={list:Fence[],down:number[],first:number,last:number,top:number,drop:number}
 export function overFences(course:Course,ground:(x:number,v:number)=>number){
  const far=course.mode===2?arc.country:1,gates=course.mode===1?[]:course.g
  // A fence with an easier way beside it stands in the list twice with the same number.
  // Both are one step of the ride.
  const steps:string[]=[],turn=course.g.map(g=>{const key=g.k?g.num+'.'+g.part:'gate '+g.num;if(!steps.includes(key))steps.push(key);return steps.indexOf(key)})
  // An open water has only its flags, so a little is enough.
- const fences=gates.map((g,gate)=>({gate,x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:course.mode===2?g.h:Math.max(arc.wings,g.h)-(g.part?arc.close:0)),at:0}))
+ const fences=gates.map((g,gate)=>{
+  // Where he lands lower than he took off, the lens sinks with him while the fence still lies below it.
+  const drop=clip(ground(g.p[0]-.5*g.d[0],g.p[1]-.5*g.d[1])-ground(g.p[0]+(g.l+1.5)*g.d[0],g.p[1]+(g.l+1.5)*g.d[1])-.25,0,2)
+  return {gate,x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:course.mode===2?g.h:Math.max(arc.wings,g.h)-(g.part?arc.close:0))+.15*drop,drop,at:0}})
  const join=(route:number[])=>{
   const lines:Line[]=[]
   for(const i of route){
@@ -58,9 +61,9 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
    if(line&&b){
     const x=f.x-b.x,v=f.v-b.v,way=Math.hypot(x,v),gap=(way-b.deep)/far
     // Both are jumped nearly along the way from one to the other.
-    if(gap<arc.line&&x*b.dx+v*b.dv>.85*way&&x*f.dx+v*f.dv>.85*way){f.at=b.at+way;line.list.push(f);line.down.push(step((gap-arc.hold)/arc.sag));line.top=Math.max(line.top,f.top);line.last=turn[i];continue}
+    if(gap<arc.line&&x*b.dx+v*b.dv>.85*way&&x*f.dx+v*f.dv>.85*way){f.at=b.at+way;line.list.push(f);line.down.push(step((gap-arc.hold)/arc.sag));line.top=Math.max(line.top,f.top);line.drop=Math.max(line.drop,f.drop);line.last=turn[i];continue}
    }
-   lines.push({list:[f],down:[],first:turn[i],last:turn[i],top:f.top})
+   lines.push({list:[f],down:[],first:turn[i],last:turn[i],top:f.top,drop:f.drop})
   }
   return lines
  }
@@ -105,7 +108,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  const inside=new Spring()
  return (x:number,v:number,hx:number,hv:number,height:number,next:number,time:number)=>{
   let open=1,sum=0,high=0,beside=1,weight=0,tall=0,outside=1
-  const add=(share:number,lift:number)=>{open*=1-share;sum+=share;high+=share*lift},rise=(top:number)=>soft(Math.max(0,top+arc.clear-height))
+  const add=(share:number,lift:number)=>{open*=1-share;sum+=share;high+=share*lift},rise=(top:number,drop=0)=>soft(Math.max(0,top+arc.clear-height),arc.most+drop)
   const now=next<0?-9:turn[next]
   // Which of two fences side by side he has jumped shows in the moment when the ride asks for the
   // next one. The other may still lie before him then, and must not raise the lens.
@@ -120,7 +123,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
    // of the horse decides: he goes on evenly, while the lens swings round behind him
    // in a turn, faster than it could rise.
    const all=group.filter(l=>now>=l.first&&now-1<=l.last).map(line=>{
-    const {at,off,half}=place(line,hx,hv),up=rise(crest(line,at-arc.behind)),long=arc.long*far*Math.sqrt(Math.max(.25,rise(line.top))),end=line.list.at(-1)!.at,room=off-half-arc.beside-.3*Math.hypot(Math.max(0,-at,at-end),4)
+    const {at,off,half}=place(line,hx,hv),up=rise(crest(line,at-arc.behind),line.drop),long=arc.long*far*Math.sqrt(Math.max(.25,rise(line.top,line.drop))),end=line.list.at(-1)!.at,room=off-half-arc.beside-.3*Math.hypot(Math.max(0,-at,at-end),4)
     const stays=now-1===line.last&&line.list.at(-1)!.gate!==taken?1-step((time-since)/arc.leave):1
     outside*=1-stays*inward(line,at-arc.behind)*(1-step(room/arc.out))
     return {share:stays*way(line,at-arc.behind,long)*(1-step(room/arc.out)),up}

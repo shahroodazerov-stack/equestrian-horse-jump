@@ -80,12 +80,12 @@ export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=fals
  // little weaker, as a lighting man sets them, so everything has two shadows.
  const far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
  if(far){far.shadow.intensity=.86;far.shadow.radius=4}
- sun.shadow.radius=4.5;sun.shadow.intensity=.94
+ sun.shadow.radius=7;sun.shadow.intensity=.76
  const second=new T.DirectionalLight(new T.Color(.99,1,1.01),sun.intensity*.62),from=lampTurn(...palaceSecond);second.name='Lamps on the left'
  second.position.copy(from);sc.add(second,second.target);mine.push(second,second.target)
  let follow:ReturnType<typeof followSun>|undefined
  if(rich){
-  second.castShadow=true;second.shadow.mapSize.setScalar(1536);Object.assign(second.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98});second.shadow.normalBias=.012;second.shadow.bias=-.00019;second.shadow.radius=3;second.shadow.intensity=.94
+  second.castShadow=true;second.shadow.mapSize.setScalar(1536);Object.assign(second.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98});second.shadow.normalBias=.012;second.shadow.bias=-.00019;second.shadow.radius=6;second.shadow.intensity=.8
   follow=followSun(second,31,from)
  }
 

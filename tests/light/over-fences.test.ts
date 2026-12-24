@@ -5,7 +5,7 @@ import {backlot} from '../rig-canvas'
 import * as T from 'three'
 import {readFileSync} from 'node:fs'
 import {visit,tracks} from '../../content/circuit'
-import {trails} from '../../content/country'
+import {trailOf,trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -104,8 +104,10 @@ function framed(ride:ReturnType<typeof guided>,path:Path){
  return {low,high}
 }
 // Before the arc: 1.26 m and 3.67 m/s2 in Athens, 1.50 m and 18.05 m/s2 at Burghley.
-const athens=guided(visit(tracks[3],0,0,false)),burghley=guided(trails.find(t=>t.name==='Burghley park')!)
-for(const [name,ride,force] of [['Athens',athens,3.2],['Athens, new riding',ridden(athens.course),3.2],['Burghley',burghley,3.2]] as const){
+const athens=guided(visit(tracks[3],0,0,false)),burghley=guided(trailOf('autumn')!),drops=(land:string)=>ridden(trails.find(t=>t.land===land)!)
+for(const [name,ride,force] of [['Athens',athens,3.2],['Athens, new riding',ridden(athens.course),3.2],['Burghley',burghley,3.2],
+ // With banks and drops: a log 1.05 m above the water, 1.40 m down from the bank in the Highlands. The lens fell with the horse at 7 m/s.
+ ['Burghley, drops',drops('autumn'),3.2],['Highlands, drops',drops('heather'),3.2],['Flathead, drops',drops('alps'),3.2]] as const){
  assert(ride.states.at(-1)!==undefined)
  const path=film(ride),r=measure(ride,path),f=framed(ride,path);say(name,r)
  assert(r.report.length>=14,'the round goes over the fences')

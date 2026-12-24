@@ -13,6 +13,7 @@ import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
 import {afterFall,type Fallen} from './fallen'
 import {approach,aside,downFor,standing,weight} from './follow'
+import {level,rounded} from './level'
 import {arc,crane as raise,overFences} from './over-fences'
 import {saddle,seat} from './saddle'
 import {carriage,television,tilting} from './tv'
@@ -20,13 +21,17 @@ export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portra
 const {sin,cos,PI}=Math,smooth=(t:number)=>{t=clip(t);return t*t*(3-2*t)}
 export type Optics={blur:number,shake:number,speed:number,depth:number,side:number,still?:boolean}
 export type Take={s:Float32Array,dt:number,time:number,cam:number,comfort:boolean,dist:number,fov:number,bottomInset:number,touchdown:number,hindLens:boolean,turn:number,look:{head:number,eye:number}}
+// More than nothing, and it begins without a corner: the lens feels a hillside before it would touch it.
+const rises=(d:number,w=.35)=>d<-w?0:d>w?d:(d+w)**2/4/w
 export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
  const chase=pursuit(),carry=weight(),free=aside(),feel=ridingLens(),sit=saddle(),leave=afterFall(),live=television(),operator=carriage()
  let lens:Lens=steadyLens
  let seen=-1,filming=-9,yaw=0,reset=true,offset=0,tilt=0,lift=0
  let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
  function frame(course:Course,actor:ReturnType<typeof pair>,take:Take){
-  const {s,dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look}=take,optics=settings()
+  const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look}=take,optics=settings()
+  // Whoever films him from outside goes over a bank or a drop on a slope. His own eyes and the lenses at his face and his feet don't.
+  const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
   let fov=take.fov,near=.27,own:Lens|undefined
   // What has happened in this ride so far. The knock of a rail comes from here, so a replay has it too.
   const knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
@@ -154,6 +159,8 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
      // It crosses the fence nearer to its middle, clear of the wing.
      if(low&&!comfort){const over=low.side*arc.middle*flight.middle;pos.x-=ox*over;pos.z-=oz*over;target.x-=ox*over;target.z-=oz*over}
     }
+    // Behind a drop he is lower than the lens for some metres, and on a bank higher. It looks after him.
+    if(eased?.look)target.y+=eased.look*Math.hypot(target.x-pos.x,target.z-pos.z)/Math.max(1,Math.hypot(x-pos.x,z-pos.z))
     // Before the next fence it stands clear of the pair, so that the take-off can be seen.
     if(low){const over=free(course,s,pos,flight.middle,cut);pos.x+=ox*over;pos.z+=oz*over;target.x+=ox*over*approach.turn;target.z+=oz*over*approach.turn}
    }
@@ -180,8 +187,8 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    // Open country can rise beside the horse. Lift the lens until it clears
    // the ground under it and on the way to the pair.
    if(course.mode===2&&cam!==2&&cam!==8)for(const part of [1,.75,.5,.25]){
-    const at=target.y+(pos.y-target.y)*part,ground=heightOn(course,target.x+(pos.x-target.x)*part,-target.z-(pos.z-target.z)*part)
-    pos.y+=Math.max(0,ground+(part===1?1.1:.6)-at)/part
+    const at=target.y+(pos.y-target.y)*part,ground=rounded(course,target.x+(pos.x-target.x)*part,-target.z-(pos.z-target.z)*part)
+    pos.y+=rises(ground+(part===1?1.1:.6)-at)/part
    }
   }
   // Looking on from far above, at a hoof or at a face is a choice of its own.

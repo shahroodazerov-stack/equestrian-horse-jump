@@ -46,13 +46,13 @@ export const spots:Record<string,Spot>={
  rome:{plate:25,sun:[146,24],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
  // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
- glass:{plate:5,row:'midday',sand:[.93,1.03,1.33],clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
+ glass:{plate:5,row:'midday',sand:[.70,.65,.56],clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
  doha:{plate:33,rig:{sun:0,sky:.30,haze:.0004,disc:false,polar:0},row:'blue',mood:{open:.90,contrast:1.12}},
  // web/light/nightfall.ts lights the hall.
- hall:{plate:5,row:'final',sand:[.96,1.13,1.46]},
+ hall:{plate:5,row:'final',sand:[.72,.68,.60]},
  // Overcast. The sand is still damp.
  london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006),clouds:false,damp:.34,row:'flat'},
  // Big clouds, sun in between.
@@ -90,7 +90,7 @@ export const spots:Record<string,Spot>={
  // Dry and clear, two in the afternoon.
  sydney:{plate:0,sun:[-116,48],rig:s(5.7,[1.06,1,.92],1.0,1.32,.0004),clouds:false,mood:{balance:[1.01,1,.99]}},
  // The last hour of sun on the rock. It is known for that.
- alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.90,1.05,1.40],mood:{balance:[1.015,1,.98]}},
+ alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.88,.85,.79],mood:{balance:[1.015,1,.98]}},
  // Clear after the wind.
  ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
  // Cloud from the sea, the sun behind it now and then.
@@ -122,7 +122,7 @@ export const evenings:Record<string,Spot>={
 export const lampAxis=(side:number,end:number)=>V(31*side,40,32*end)
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen.
-const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.92,1.03,1.38],mood:{fill:.16,open:.95,toe:2.5,sky:.03}}
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.62,.575,.50],mood:{fill:.16,open:.95,toe:2.5,sky:.03}}
 export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
