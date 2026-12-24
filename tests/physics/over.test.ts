@@ -46,3 +46,24 @@ for(let k=0;k<4;k++){
 }
 console.log({fell,rubbed,clean,'ms a tick':+(ms/ticks).toFixed(4)})
 assert.ok(fell>3&&rubbed>3&&clean>3)
+
+// The riding that carries the poles inside: what it calls down lies on the ground on the
+// page, and what it leaves up stands there.
+{
+ const file=new WebAssembly.Module(readFileSync('public/ride26.wasm'));let down=0,up=0
+ for(const k of [4,5,9,10,13,15]){
+  const c=raised(coursesAt(k)[k%3],130),sim=new Core(file,c,{traits:{...neutral},ground:{grip:1,deep:0},start:3,seed:k+1}),s=sim.state,who=new Rider(c,skills[k%2?'good':'beginner'],k+1),rails=new Rails(c,true),seen=new Set<number>(),built=new Set<number>()
+  who.version=26
+  while(!s[29]&&s[0]<120*c.limit*2.4){
+   const was=s.slice(64,64+c.g.length);sim.step(who.ride(s),()=>{});rails.step(s)
+   c.g.forEach((g,i)=>{if(g.k!==1)return;if(was[i]&&!s[64+i])built.add(i);if(s[19]>=0&&Math.hypot(s[1]-g.p[0],s[2]-g.p[1])<1.5)seen.add(i)})
+  }
+  // The poles that are still on their way when the round ends are left out.
+  for(const i of seen){
+   const p=planOf(c,c.g[i]),sign=s[64+i];if(sign&&s[0]-Math.abs(sign)<120||built.has(i))continue
+   const low=p.rails.some((r,e)=>(e===0||r.plane&&!p.rails[e-1].plane)&&(rails.at(i,e,s[0])?.y??r.y)<r.y-.05)
+   assert.equal(low,!!sign,`course ${k}, fence ${i}: the ride says ${sign?'down':'up'}, the page's pole is ${low?'down':'up'}`);if(sign)down++;else up++
+  }
+ }
+ console.log({'version 26':{down,up}});assert.ok(down>5&&up>20)
+}

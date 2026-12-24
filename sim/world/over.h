@@ -56,9 +56,14 @@ inline bool gone(const fence::Fence&f,int plane){
  if(e==f.plan.rails)return false;
  const Body&b=f.rail[e];const V ax=turned(b.q,{1,0,0});const fence::Rail&r=f.plan.rail[e];
  if(positive(ax.x)<.5f)return true;
- for(int s=-1;s<=1;s+=2){const V c=fence::cupAt(f,e,s);if((b.p+ax*((c.x-b.p.x)/ax.x)).y<r.y-.06f)return true;}
- // It has come to rest, but not where it belongs: on a rim, or on one cup.
- return !f.awake&&fence::resting(f,e)<2;
+ for(int s=-1;s<=1;s+=2){
+  const V c=fence::cupAt(f,e,s),p=b.p+ax*((c.x-b.p.x)/ax.x);
+  if(p.y<r.y-.06f)return true;
+  // It has come to rest, but one end no longer lies on what carried it (FEI, article
+  // 217). On the rim of its cup it still does, and he is lucky.
+  if(!f.awake&&(p.y>r.y+.08f||positive(p.z-c.z)>.075f||positive((c.x-b.p.x)/ax.x)>r.half+fence::cupHalf))return true;
+ }
+ return false;
 }
 constexpr int most_ways=2;                // poles of A may still roll when he comes to B
 struct One{fence::Fence f;int gate,down,ticks;}; // gate from 1, 0 for none. down: 1 front, 2 back
