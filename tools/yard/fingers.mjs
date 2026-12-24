@@ -22,7 +22,7 @@ try{
   assert.equal(await here(),'yard-do-feed','The row marks the word of the bucket');assert.ok(await p.locator('[data-hung=feed] b').isVisible(),'and the word stands at the bucket')
   await p.mouse.move(640,90,{steps:3});await p.waitForTimeout(200);assert.ok(!await p.locator('[data-hung=feed] b').isVisible(),'It goes with the pointer');console.log('ok the word at the bucket')
  }
- await press('[data-act=yard-week]');await p.waitForSelector('.week .day');const before=await day(2),number=await text('.number strong')
+ await press('[data-act=yard-week]');await p.waitForSelector('.week .weekday');const before=await day(2),number=await text('.number strong')
  await press('[data-act=week-day2]');assert.ok(await p.locator('[data-act=week-kind3]').isVisible(),'A press on a day opens what it can be');await press('[data-act=week-kind3]')
  assert.notEqual(await day(2),before);assert.notEqual(await text('.number strong'),number);console.log('ok a day by hand',before,await day(2),number,await text('.number strong'))
  if(!finger){const b=await p.locator('[data-act=week-day4]').boundingBox(),old=await day(4);await p.mouse.move(b.x+40,b.y+30);await p.mouse.wheel(0,120);await p.waitForTimeout(250);assert.notEqual(await day(4),old,'The wheel changes the work');console.log('ok the wheel')}

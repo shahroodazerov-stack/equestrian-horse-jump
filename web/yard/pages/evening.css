@@ -9,9 +9,9 @@ body.in-evening #behind{visibility:hidden}
 .evening header{position:absolute;left:var(--edge);top:6vh;max-width:min(34vw,30rem)}
 .evening.stage h1{font-size:min(3.9rem,5.1vw)}
 .evening .when{margin-top:.8rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
-.evening.told .when{font-size:3.4rem;font-weight:720;font-stretch:78%}
+.evening.afterwards .when{font-size:3.4rem;font-weight:720;font-stretch:78%}
 .evening .next{position:absolute;right:var(--edge);top:6.2vh;font-size:1.32rem;font-stretch:80%;line-height:1.1;color:#fff;font-weight:470;text-align:right}
-.evening.told .next{display:none}
+.evening.afterwards .next{display:none}
 .evening .next b{margin-left:.5em;font-weight:720}
 .evening .felt b{position:absolute;left:0;top:0;padding:.16em .5em;margin:-.8em 0 0 1.1rem;font-size:1.02rem;font-weight:720;font-stretch:86%;line-height:1.2;background:#fff;color:#111315}
 .evening .felt :is([data-leg='0'],[data-leg='1']){margin-top:-2.6em}
@@ -32,11 +32,11 @@ body.in-evening #behind{visibility:hidden}
 @media(max-width:760px),(max-aspect-ratio:10/11){
  /* The shade of the stage reaches up to the choices, and to the last line once it is done. */
  .evening.panel:before{inset:0 0 -34vh}
- .evening.told.panel:before{inset:0 0 -58vh}
+ .evening.afterwards.panel:before{inset:0 0 -58vh}
  .evening header{top:3.4vh;max-width:none;right:var(--edge)}
  .evening.stage h1{font-size:2.1rem}
  .evening .when{margin-top:.4rem;font-size:1.25rem}
- .evening.told .when{font-size:2.2rem}
+ .evening.afterwards .when{font-size:2.2rem}
  .evening .next{right:auto;left:var(--edge);top:calc(3.4vh + 6.3rem);text-align:left;font-size:1.15rem}
  .evening footer{bottom:2.2vh}
  .evening .bar{flex-wrap:wrap;margin-top:.5rem}
@@ -49,7 +49,7 @@ body.in-evening #behind{visibility:hidden}
  .evening header{top:4vh}
  .evening.stage h1{font-size:1.9rem}
  .evening .when{margin-top:.3rem;font-size:1.15rem}
- .evening.told .when{font-size:2rem}
+ .evening.afterwards .when{font-size:2rem}
  .evening .next{top:4.4vh;font-size:1.1rem}
  .evening footer{bottom:3vh}
  .evening .bar{margin-top:.4rem}

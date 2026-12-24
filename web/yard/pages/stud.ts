@@ -130,7 +130,7 @@ const mine:typeof input.action=a=>{
 }
 onScreen('yard-stud',{open:()=>openStud(mare?.id),frame(t,dt){barn(t,dt);takes(mine)}})
 onScreen('stud-front',{open(){how=lent=false;render();again('stud-use')}})
-way({act:'yard-stud',name:()=>tr`Stud book`,order:3})
+way({act:'yard-stud',name:()=>tr`Stud`,order:3})
 on('yard-stud',()=>openStud(app.screen==='yard'?front.horse?.id:undefined))
 on('yard-stud*',id=>openStud(id))
 on('stud-prev',()=>turn(-1));on('stud-next',()=>turn(1))

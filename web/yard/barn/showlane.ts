@@ -84,11 +84,11 @@ const fragment=`
    if(own_==float(i))e*=mask;
    if(nl>0.){
     sum+=e*nl;vec3 h=normalize(l+v);float nh=dot(n,h),a2=pow(rough,4.),k=nh*nh*(a2-1.)+1.,D=a2/(PI*k*k),F=gloss+(1.-gloss)*pow(1.-max(dot(v,h),0.),5.),nv=max(dot(n,v),.02),kk=rough*rough*.5,G=1./((nl*(1.-kk)+kk)*(nv*(1.-kk)+kk)*4.);
-    float g_=e*nl*D*F*G;spec+=vec3(g_/(1.+g_*6.5));
+    float g_=e*nl*D*F*G;spec+=vec3(g_/(1.+g_*15.));
    }
    #ifdef ROAD
     // The lamp itself stands in the water, drawn out towards you.
-    vec3 r=reflect(-v,n);float hit=dot(normalize(r*vec3(1.,.45,1.)),normalize(l*vec3(1.,.45,1.)));spec+=vec3(power_*.030*wet*(gloss+(1.-gloss)*pow(1.-max(dot(n,v),0.),5.))*smoothstep(.9975,.99995,hit));
+    vec3 r=reflect(-v,n);float hit=dot(normalize(r*vec3(1.,.45,1.)),normalize(l*vec3(1.,.45,1.)));spec+=vec3(power_*.008*wet*(gloss+(1.-gloss)*pow(1.-max(dot(n,v),0.),5.))*smoothstep(.9975,.99995,hit));
    #endif
   }
   #ifdef ROAD

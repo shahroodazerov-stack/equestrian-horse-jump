@@ -33,7 +33,7 @@ body.yard-dark .yard :is(header,.things){opacity:0;transition:none}
 .yard.box .bar .actions>.secondary{padding-inline:.75rem calc(.75rem + var(--redge))}
 .yard.box .bar .actions{flex-wrap:wrap}
 .yard .bar .less{flex:1 1 14rem;display:flex;flex-wrap:wrap;gap:0;margin-left:.3rem;min-width:0}
-.yard .bar .less .secondary{font-size:.86rem;min-height:1.85rem;padding-inline:.45rem calc(.45rem + var(--redge));margin-right:calc(-1*var(--redge))}
+.yard .bar .less .secondary{font-size:.86rem;min-height:1.85rem;padding-inline:.3rem calc(.3rem + var(--redge));margin-right:calc(-1*var(--redge))}
 .yard .bar .legend{flex:none}
 /* What stands over the row and grows upwards. */
 .yard .floor{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}

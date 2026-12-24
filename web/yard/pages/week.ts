@@ -78,7 +78,7 @@ function render(){
  if(turned){renderBack();return}
  const locked=stands.locked,shown=shortDays()
  ui.innerHTML=`<div class="cover stage panel yard week${locked?' locked':''}${ask?' asked':''}">${top(lineOf(),locked?'':`<section class="number sunday"><strong></strong><span></span><small>${tr`Ready on Sunday`}</small></section>`)}
- <div class="floor"><div class="chart" aria-hidden="true"></div><div class="bar days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="day secondary" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}><b>${shown[i]}</b><strong></strong><small></small></button>`).join('')}</div>
+ <div class="floor"><div class="chart" aria-hidden="true"></div><div class="bar days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="weekday secondary" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}><b>${shown[i]}</b><strong></strong><small></small></button>`).join('')}</div>
  <footer class="bar"><div class="actions">${rowOf()}</div>${legends()}</footer></div></div>`
  cur=undefined;fill();listen()
  announce([horse.name,lineOf(),locked?'':tr`Ready on Sunday`+' '+stands.then.score].filter(Boolean).join('. '))
@@ -92,7 +92,7 @@ function rowAgain(first?:string){
 function undoes(){const undo=q<HTMLButtonElement>('[data-act=week-undo]');if(undo)undo.hidden=same(stands,before)&&stands.own===before.own}
 function fill(trial?:readonly number[]){
  const a=trial?ahead(c,horse,trial):stands,than=trial?stands:before
- all('.day').forEach((b,i)=>{
+ all('.weekday').forEach((b,i)=>{
   const d=a.days[i],real=d.does??d
   b.classList.toggle('looked',i===sel&&!stands.locked);b.classList.toggle('other',!!trial&&d.kind!==stands.days[i].kind)
   b.setAttribute('aria-label',tr`${d.day}: ${real.name}`+'. '+d.effort+(d.legs<=-worse?'. '+tr`Legs ${against(Math.round(d.legs))}`:''))
@@ -148,13 +148,13 @@ function steer(way:string):boolean{
  if(i<0){
   if(!e?.closest('footer')||way==='down')return false
   app.byHand=true
-  if(way==='up'){if(picking)pick(false);take(all('.day')[sel],false);return true}
+  if(way==='up'){if(picking)pick(false);take(all('.weekday')[sel],false);return true}
   // Along the row, and from its end to its beginning.
   const row=all('footer button').filter(b=>b.offsetWidth);take(row[(row.indexOf(e)+(way==='right'?1:-1)+row.length)%row.length],false);return true
  }
  app.byHand=true
  if(way==='up'||way==='down'){sel=i;if(picking)pick(false);put(i,(stands.days[i].kind+(way==='down'?1:-1)+kinds())%kinds());return true}
- const n=i+(way==='right'?1:-1),to=all('.day')[n];if(!to){take(way==='right'?q<HTMLElement>('footer button'):q<HTMLElement>('.names button')??q<HTMLElement>('footer .crumb'),false);return true}
+ const n=i+(way==='right'?1:-1),to=all('.weekday')[n];if(!to){take(way==='right'?q<HTMLElement>('footer button'):q<HTMLElement>('.names button')??q<HTMLElement>('footer .crumb'),false);return true}
  take(to,false);look(n);return true
 }
 ui.addEventListener('keydown',e=>{if(app.screen==='yard-week'&&!app.photo&&e.key.startsWith('Arrow')&&steer(e.key.slice(5).toLowerCase())){e.preventDefault();e.stopPropagation()}})
@@ -174,14 +174,14 @@ function listen(){
  sheet.addEventListener('pointerout',e=>{if(e.pointerType!=='touch'&&!(e.relatedTarget as HTMLElement|null)?.closest?.('[data-try]'))attempt(undefined)})
  sheet.addEventListener('focusin',e=>{if(app.byHand)attempt(of(e))})
  // The wheel over a day goes through what it can be.
- sheet.addEventListener('wheel',e=>{const i=all('.day').indexOf((e.target as HTMLElement).closest<HTMLElement>('.day')!);if(i<0||stands.locked||e.timeStamp-rolled<130||Math.abs(e.deltaY)<2)return;rolled=e.timeStamp;sel=i;if(picking)pick(false);put(i,(stands.days[i].kind+(e.deltaY>0?1:-1)+kinds())%kinds())},{passive:true})
+ sheet.addEventListener('wheel',e=>{const i=all('.weekday').indexOf((e.target as HTMLElement).closest<HTMLElement>('.weekday')!);if(i<0||stands.locked||e.timeStamp-rolled<130||Math.abs(e.deltaY)<2)return;rolled=e.timeStamp;sel=i;if(picking)pick(false);put(i,(stands.days[i].kind+(e.deltaY>0?1:-1)+kinds())%kinds())},{passive:true})
 }
 
 // --- The week that was -----------------------------------------------------------------------
 function renderBack(){
  const b=behind(c,horse),changes=b?[...b.skills,...b.body].filter(v=>Math.abs(v.by)>=.05).sort((a,b)=>Math.abs(b.by)-Math.abs(a.by)).slice(0,6):[],shown=shortDays(),row=(v:Change)=>`<div${v.by<0?' class="down"':''}><dt>${v.name}</dt><dd>${v.now}</dd><dd>${plus(v.by,Math.abs(v.by)<1?1:0)}</dd></div>`
  ui.innerHTML=`<div class="cover stage panel yard week turned">${top(b?b.says:nothingYet(horse))}
- <div class="floor">${changes.length?`<dl class="grew" aria-label="${tr`Change`}">${changes.map(row).join('')}</dl>`:''}${b?`<div class="bar days">${b.days.map((d,i)=>`<div class="day secondary"><b>${shown[i]}</b><strong>${d.name}</strong><small></small></div>`).join('')}</div>`:''}
+ <div class="floor">${changes.length?`<dl class="grew" aria-label="${tr`Change`}">${changes.map(row).join('')}</dl>`:''}${b?`<div class="bar days">${b.days.map((d,i)=>`<div class="weekday secondary"><b>${shown[i]}</b><strong>${d.name}</strong><small></small></div>`).join('')}</div>`:''}
  <footer class="bar"><div class="actions"><button class="secondary" data-act="week-turn" data-first>${tr`This week`}</button></div>${legends()}</footer></div></div>`
  announce([b?b.says:nothingYet(horse),...changes.map(v=>`${v.name} ${v.now}, ${plus(v.by,1)}`),...(b?.lines??[])].join('. '))
 }
@@ -202,7 +202,7 @@ on('yard-week',()=>openWeek(app.screen==='yard'?front.horse?.id:undefined))
 on('yard-week*',id=>openWeek(id))
 on('week-horse*',i=>{if(i===at)return;const by=i>at?'right':'left';at=i;picking=false;read();front.horse=horse;render();stand({frame:'week'},horse,by);again('week-horse'+i)})
 on('week-day*',i=>{const open=picking&&sel===i;look(i);pick(!open);if(open)again('week-day'+i)})
-on('week-kind*',k=>{put(sel,k);tried='';pick(false);take(all('.day')[sel],false)})
+on('week-kind*',k=>{put(sel,k);tried='';pick(false);take(all('.weekday')[sel],false)})
 on('week-undo',()=>{back();turn=0;told='';changed();again('week-day'+sel)})
 // First his own week for this horse, then those that he would write as well.
 on('week-groom',()=>{

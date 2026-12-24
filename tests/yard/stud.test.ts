@@ -58,7 +58,7 @@ console.log('The stud book promises what comes, names relatives first, and every
  const {readFileSync:text,readdirSync}=await import('node:fs'),shared=new Set('cover paper leather foil primary secondary link plain crumb here soft card stage panel bar actions legend'.split(' '))
  const general=new Set<string>();for(const dir of ['web/','web/interface/'])for(const f of readdirSync(dir).filter(f=>f.endsWith('.css')))for(const m of text(dir+f,'utf8').replace(/:(?:is|not|has|where)\([^)]*\)/g,'').matchAll(/(?:^|[},\n])\s*\.([a-z_-]+)(?=\s*[{,])/g))general.add(m[1])
  shared.add('ground')               // the photograph that lies under a page of the stage
- for(const f of ['stud','field','wait','hand','letter']){
+ for(const f of ['stud','field','wait','hand','letter','evening','week','rosettes','lane','night']){
   const page=text(`web/yard/pages/${f}.ts`,'utf8'),own=[...page.matchAll(/class="([a-z_ -]+)/g)].flatMap(m=>m[1].split(' ')).concat([...page.matchAll(/classList\.add\('([a-z_-]+)'/g)].map(m=>m[1])).filter(n=>n&&!shared.has(n))
   assert.deepEqual([...new Set(own)].filter(n=>general.has(n)),[],`${f}: classes that a general style catches`)
  }

@@ -11,14 +11,14 @@
 .week .chart circle{fill:var(--white)}
 /* The days. What is done stands in wide capitals, the day small above it. */
 .week .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
-.week .bar .day{position:relative;display:grid;grid-template-rows:auto 2.1em auto;justify-items:center;align-content:start;gap:.2rem;min-height:5.4rem;padding:.55rem calc(.3rem + var(--redge)) .4rem .3rem;font-size:1.06rem;text-align:center;white-space:normal}
-.week .day b{font-size:.86rem;font-weight:640;color:var(--soft)}
-.week .day strong{display:grid;align-content:center;font-size:1em;font-weight:760;line-height:1.05;hyphens:manual}
-.week .day small{font-size:.94rem;font-weight:700;font-stretch:80%;line-height:1;min-height:1em;color:var(--red)}
-.week .day.looked:not(.here):before{content:'';position:absolute;inset:auto 14% 1.35rem;height:.14rem;background:currentColor}
-.week .day.other strong{opacity:.62}
-.week .day:disabled{cursor:default;opacity:1}
-.week.turned .day{min-height:4.2rem}
+.week .bar .weekday{position:relative;display:grid;grid-template-rows:auto 2.1em auto;justify-items:center;align-content:start;gap:.2rem;min-height:5.4rem;padding:.55rem calc(.3rem + var(--redge)) .4rem .3rem;font-size:1.06rem;text-align:center;white-space:normal}
+.week .weekday b{font-size:.86rem;font-weight:640;color:var(--soft)}
+.week .weekday strong{display:grid;align-content:center;font-size:1em;font-weight:760;line-height:1.05;hyphens:manual}
+.week .weekday small{font-size:.94rem;font-weight:700;font-stretch:80%;line-height:1;min-height:1em;color:var(--red)}
+.week .weekday.looked:not(.here):before{content:'';position:absolute;inset:auto 14% 1.35rem;height:.14rem;background:currentColor}
+.week .weekday.other strong{opacity:.62}
+.week .weekday:disabled{cursor:default;opacity:1}
+.week.turned .weekday{min-height:4.2rem}
 .week footer{min-height:3rem}
 .week .floor footer .actions{margin-left:-.6rem;flex-wrap:wrap;gap:0}
 .week .floor footer .secondary{position:relative;font-size:1.06rem;min-height:2.4rem;padding-inline:.6rem calc(.6rem + var(--redge))}
@@ -35,7 +35,7 @@
  .week.week:before{transform:translateY(22vh)}
  .week .chart{height:9vh}
  .week .days{grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem 0}
- .week .bar .day{min-height:0;grid-template-rows:auto 3.2em auto;gap:.1rem;font-size:.84rem}
+ .week .bar .weekday{min-height:0;grid-template-rows:auto 3.2em auto;gap:.1rem;font-size:.84rem}
  .week .floor footer{flex-wrap:nowrap;align-items:flex-end}
  .week .floor footer .actions{flex:1 1 0;min-width:0}
  .week .floor footer .secondary{white-space:normal;text-align:left;font-size:.92rem;min-height:2.2rem}
@@ -43,7 +43,7 @@
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .week .floor{gap:.2rem}
  .week .chart{height:13vh}
- .week .bar .day{min-height:3.9rem;font-size:.8rem;padding-block:.3rem .2rem}
+ .week .bar .weekday{min-height:3.9rem;font-size:.8rem;padding-block:.3rem .2rem}
  .week footer{min-height:2.2rem}
  .week .floor footer .secondary{font-size:.86rem;min-height:2.1rem}
  .week .floor.picking footer .secondary{font-size:.76rem;padding-inline:.35rem calc(.35rem + var(--redge))}

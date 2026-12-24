@@ -27,7 +27,7 @@ try{
   const list=P.calendar(1).filter(q=>q.week>3&&q.level<=level&&!P.places[q.place].land)
   let from=4;for(let i=0;i<=shows;i++){
    const last=i===shows,show=list.find(q=>q.week>=from&&(!last||q.level===level)&&!K.admission(c,q).open===false)??list.find(q=>q.week>=from);if(!show)break
-   from=show.week+4;c.state.week=show.week;h.fresh=95;delete h.hurt;const no=K.arrive(c,show.id,[h.id]);if(no){past.push(no);continue}
+   from=show.week+4;c.state.week=show.week;h.fresh=95;delete h.hurt;delete c.state.visit;const no=K.arrive(c,show.id,[h.id]);if(no){past.push(no);continue}
    for(let n=0;n<24&&c.state.visit.next<c.state.visit.done.length;n++){
     if(K.enter(c,h.id)){K.skip(c);continue}
     const how_=last?how:i%2?'won':'small',q={won:{status:1,score:0,time:44},small:{status:1,score:0,time:71},plain:{status:1,score:8,time:70},bad:{status:n?2:1,score:16,time:79}}[how_]

@@ -114,7 +114,7 @@ let plain:Two|undefined,then_:Two|undefined
 function done(care:Care){
  if(!e||chosen||!known())return
  plain=tomorrow(care,true);then_=tomorrow(care,false);known_=met(l,care);chosen=care;const c=app.disk.career!,how=takes(l,care);l=cared(l,e.at,e.day,find,leg,care,true);keep(c.state!,e.h,l,e.at);persist()
- q('.felt')?.remove();note('');top_().classList.add('told')
+ q('.felt')?.remove();note('');top_().classList.add('afterwards')
  if(!play||!showing){finish();return}
  play.after(care,how||'takes');if(app.cfg.reduced)play.skip()
  const skip=document.createElement('button');skip.className='skip';skip.dataset.act='eve-skip';skip.setAttribute('aria-label',tr`Skip`);q('.actions')!.replaceChildren();top_().append(skip);take(skip,false);app.lastView=0
