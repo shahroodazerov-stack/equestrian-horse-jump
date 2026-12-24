@@ -150,7 +150,9 @@ export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Cou
  if(touch){out.touched=touch.value;out.behind=touch.plane===1}
  if(told){
   out.call=told.call??'right';out.off=told.off;out.pace=told.forward??out.pace;out.balance=told.balance??out.balance
-  out.impulsion=told.impulsion;out.fore=told.fore;out.hind=told.hind;out.saved=told.saved
+  out.impulsion=told.impulsion;out.saved=told.saved
+  // At the take-off nobody knows yet how much room there will be. The horse says 9.
+  if((told.fore??9)<9)out.fore=told.fore;if((told.hind??9)<9)out.hind=told.hind
   if(told.aid&&told.aid>0)out.early=told.aid
   out.why=named(told,g,ride,at.tick)
  }else if(at.approach&&ride.version>=5){

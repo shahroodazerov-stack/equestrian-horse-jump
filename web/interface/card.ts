@@ -3,7 +3,7 @@
 // large. When the horse walks on, or after five seconds, it draws together
 // into the strap. Every line is a fact out of the save, or it is not there.
 import './card.css'
-import {language,say,tr} from '../../content/text'
+import {counted,language,say,tr} from '../../content/text'
 import {coat} from '../../content/coats'
 import * as K from '../career'
 import {lookOf} from '../wardrobe'
@@ -13,7 +13,9 @@ import {lessonTitle} from '../coach'
 import {order,programs} from '../competition'
 import {twoRounds} from '../show'
 import {watch} from './ahead'
+import {moment,type Moment} from './decides'
 import {leader} from './gap'
+import {weekend} from './weekend'
 const small=(t:string)=>language!=='en'?t:t.replace(/^\p{Lu}(?!\p{Lu})/u,c=>c.toLowerCase())
 // The pair, in one line under the name.
 function pair(){
@@ -27,16 +29,24 @@ function pair(){
 }
 // Before the last round of a championship: who can still win it. A rail is what
 // a round can turn, so everybody within one of the lead still can.
-function still(){
+function still():Moment|undefined{
  const q=app.round,stages=q&&programs.find(p=>p.id===q.id)?.stages
- if(!q||!stages||!q.stage||q.stage<stages.length-1||app.course.mode===1)return ''
- const rows=order(q).filter(r=>!r.out),me=rows.find(r=>r.player),lead=rows[0],next=rows[1];if(!me||!next)return ''
+ if(!q||!stages||!q.stage||q.stage<stages.length-1||app.course.mode===1)return
+ const rows=order(q).filter(r=>!r.out),me=rows.find(r=>r.player),lead=rows[0],next=rows[1];if(!me||!next)return
  const near=rows.filter(r=>r.total<=lead.total+4+1e-6).length,far=(a:number)=>+a.toFixed(2)
- if(me===lead)return next.total===me.total?tr`You lead, level with ${next.name}. The last round decides.`:tr`You lead. ${next.name} is ${far(next.total-me.total)} behind.`
- return me.total<=lead.total+4+1e-6?tr`${near} riders are within one rail of the lead. You are ${far(me.total-lead.total)} behind ${lead.name}.`:tr`${lead.name} leads. You are ${far(me.total-lead.total)} behind.`
+ const open=near>1?tr`${near} riders are within one rail of the lead.`:tr`Nobody else is within one rail.`
+ if(me===lead)return next.total===me.total?{fact:tr`You lead, level with ${next.name}.`,also:tr`The last round decides.`}:{fact:tr`You lead by ${counted(far(next.total-me.total),'fault')}.`,also:open}
+ return {fact:tr`You are ${counted(far(me.total-lead.total),'fault')} behind ${lead.name}.`,also:open}
+}
+// A round that decides something has its fact in large letters: in the career by
+// its programme, in a single Grand Prix when the others have all been.
+export function decisive():Moment|undefined{
+ const c=app.course,life=app.disk.career
+ if(c.entry){const w=life?.state&&weekend(life);return w?moment(w):undefined}
+ const last=still(),first=leader();if(last)return last
+ if(app.grandPrix&&first&&!first.own)return {fact:tr`Clear and under ${watch(first.time)} wins it.`,also:tr`${first.name} leads. You are the last to go.`}
 }
 export function needs(){
- const last=still();if(last)return last
  const c=app.course,first=leader()
  if(first)return first.own?tr`To beat: your best round, ${watch(first.time)}.`:tr`${first.name} leads. To win, stay clear and under ${watch(first.time)}.`
  if(c.mode===1)return ''
@@ -66,7 +76,8 @@ export function card(){
  if(!since){
   // What they need is known once the ride has begun.
   const facts=e.querySelector<HTMLElement>('.facts')
-  if(facts){facts.innerHTML=[facts.dataset.done,needs()].filter(Boolean).map(t=>`<span>${t}</span>`).join('');facts.hidden=!facts.innerHTML}
+  const big=app.lessonAt<0?decisive():undefined;e.classList.toggle('decides',!!big)
+  if(facts){facts.innerHTML=(big?[big.fact,big.also]:[facts.dataset.done,needs()]).filter(Boolean).map(t=>`<span>${t}</span>`).join('');facts.hidden=!facts.innerHTML}
   hud.classList.add('carded')
   if(app.startWait||app.presentation)return
   since=performance.now()

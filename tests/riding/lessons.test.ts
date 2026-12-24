@@ -10,9 +10,9 @@ import {packAssists,presets} from '../../content/ride-events'
 import {approach} from '../../web/stride'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
-const wasm=new WebAssembly.Module(readFileSync('public/ride23.wasm')),help=packAssists(presets.club)
+const wasm=new WebAssembly.Module(readFileSync('public/ride24.wasm')),help=packAssists(presets.club)
 for(const [n,course] of lessons.entries())for(const late of [0,9,18,27,36,45])for(const go of [4,60,117]){
- const run=new Run(wasm,course,0,help,0,3,undefined,{version:23,mount:{...neutral,...schoolmaster}});run.follow=true
+ const run=new Run(wasm,course,0,help,0,3,undefined,{version:24,mount:{...neutral,...schoolmaster}});run.follow=true
  let on=false,ask=-1
  while(!run.finished&&run.s[0]<9000){
   const m=empty(),a=approach(course,run.s),ready=!!(a?.ready&&a.last);m[6]=help

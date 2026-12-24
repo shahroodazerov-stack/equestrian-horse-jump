@@ -129,18 +129,23 @@ const routes={
 Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn'],
  'The stud book':['found','stable','yard-stud'],'The field':['found','stable','yard-field-page'],'Other fields':['found','stable','yard-field-page','field-others'],'A youngster':['found','stable','yard-field-page','field-others','field-buy']})
 Object.assign(routes,{'A light in the box':['foaled','stable','yard-night'],'The name of a foal':['foaled','stable','yard-night','night-on']})
-// Another save: a mare has foaled this week, and there is a light in her box.
-const born=JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/foaled.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout)
-async function foaled(p){
- if(!await p.evaluate(()=>window.founded==='foal')){
+Object.assign(routes,{'The grey picture':['scanned','stable','yard-wait','wait-seek'],'Filly or colt':['asked','stable','yard-wait'],'Who sits up':['watched','stable','yard-wait'],'Who sat up':['watched','stable','yard-wait','wait-by-you'],
+ 'The morning after':['scanned','stable','yard-morning'],'A letter':['scanned','stable','yard-letters']})
+// Other saves: a mare has foaled this week and there is a light in her box, or
+// she is two, ten or forty-six weeks in foal.
+const saved=(file,...more)=>JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/'+file,...more],{encoding:'utf8',maxBuffer:1e8}).stdout)
+const saves={foaled:['foaled.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46']},read_={}
+async function foaled(p,which='foaled'){
+ const born=read_[which]??=saved(...saves[which])
+ if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
   await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),born)
-  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foal'})
+  await p.reload();await p.waitForSelector('.home');await p.evaluate(which=>{window.founded=which},which)
  }
  await hub(p)
 }
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):a==='foaled'?foaled(p):act(p,a));await p.waitForTimeout(40)}
+ for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40)}
  await p.waitForTimeout(240)
 }
 try{
@@ -227,7 +232,7 @@ try{
   await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
   await p.locator('#foalname').focus();await p.keyboard.press('Enter');assert.match(await p.locator('.night .lines').innerText(),new RegExp('^'+name),'Enter in the field is enough')
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
-  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foal'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
+  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, and a foal with a name')
   await p.context().close()
@@ -317,15 +322,15 @@ try{
    if(n<7){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   // After the first course the strength of the others is offered, once, with
-  // what was seen, and one press takes it to the shows.
+  // what was seen, and one press takes it to the first class.
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*nothing else/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/of 21/)
-  await p.keyboard.press('Escape');await act(p,'level-take');assert.ok(await p.locator('[data-act=enterGP]').count(),'The lessons end at the shows')
+  await p.keyboard.press('Escape');await act(p,'level-take');assert.match(await p.locator('.sheet').innerText(),/Chelsea Trophy/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'start','The lessons end at the gate of a small first class')
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
-  assert.equal(await p.locator('.home nav button').count(),3,'Three lines, not more')
-  assert.match(await p.locator('[data-act=ride]').innerText(),/A first course/)
+  assert.equal(await p.locator('.home nav button').count(),4,'The season, the ride, the class of the day and everything else, not more')
+  assert.match(await p.locator('[data-act=first-class]').innerText(),/first class, in London/)
   console.log('Lesson: eight clear rounds on the marks')
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'start')

@@ -292,7 +292,7 @@ const focusShader=`
 // How far every limb of the pair has moved across the picture since the last
 // frame. The parts that carry the others are drawn once more, small, with the
 // bones of this frame and of the one before.
-const carriers=/^(Thalia|Rider (wool|skin|twill|boot|shell|hide|linen|hair)|Tack (boot|leather|cloth))$/
+const carriers=/^(Thalia|Rider suit|Tack (boot|leather|cloth))$/
 function motion(){
  const field=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,colorSpace:T.LinearSRGBColorSpace}),scene=new T.Scene()
  scene.matrixWorldAutoUpdate=false
@@ -335,7 +335,7 @@ function motion(){
    if(!(o instanceof T.SkinnedMesh)||!carriers.test(o.name))return
    const anchor=new T.Matrix4(),source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
    const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
-   const twin=new T.SkinnedMesh(o.geometry,material(anchor,bones))
+   const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones))
    twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
    scene.add(twin);parts.push({own:o,twin,anchor,bones})
