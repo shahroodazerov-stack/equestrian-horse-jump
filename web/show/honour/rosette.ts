@@ -5,23 +5,13 @@
 import * as T from 'three'
 import type {pair} from '../../pair'
 import {clip} from '../../mesh'
+import {ribbons} from '../../interface/rosette-won'
 const {sin,cos,PI,abs}=Math
 type Tones=[outer:number,inner:number,button:number]
-// Which colour is the first prize depends on the country, as riders know well.
-// Where none is named: gold, white and red.
-const gold=0xd9a521,white=0xf3efe6,red=0xb3121c,blue=0x1d3f9c,yellow=0xf0c62e,silver=0xc3c7cc,green=0x14663a
-const usual:Tones[]=[[gold,white,gold],[silver,white,silver],[red,white,gold]]
-const own:Record<string,Tones[]>={
- USA:[[blue,white,gold],[red,white,gold],[yellow,white,gold]],
- AUS:[[blue,white,gold],[red,white,gold],[white,blue,gold]],
- CAN:[[red,white,gold],[blue,white,gold],[white,red,gold]],
- GBR:[[red,white,gold],[blue,white,gold],[yellow,white,gold]],
- IRL:[[red,white,gold],[blue,white,gold],[yellow,green,gold]],
- NZL:[[red,white,gold],[blue,white,gold],[yellow,white,gold]],
- ITA:[[red,white,green],[silver,white,green],[green,white,red]],
- MEX:[[red,white,green],[silver,white,green],[green,white,red]]
-}
-export const tonesOf=(nation:string,place:number):Tones=>(own[nation]??usual)[Math.min(2,Math.max(0,place-1))]
+// The colours are those of the stable door, where it hangs in the evening. The row in
+// the middle is white and the button gold.
+const hex=(c:string)=>parseInt(c.slice(1),16)
+export const tonesOf=(place:number):Tones=>[hex(ribbons[Math.min(ribbons.length,Math.max(1,place))-1].cloth),0xf3efe6,0xd9a521]
 type Out={p:number[],c:number[],i:number[]}
 // One row of box pleats: the edge runs in and out, and the folds overlap.
 function ruffle(o:Out,r0:number,r1:number,z:number,lift:number,folds:number,tone:T.Color){
@@ -70,8 +60,8 @@ export function pinned(horse:T.SkinnedMesh,parts:T.Object3D[]=[]){
  // It is a stiff disc on a strap and never lies quite as flat as the skin.
  return {at:new T.Vector3(seat.x,seat.y,(out||-.115)-.007),facing:new T.Vector3(.75*clip(a,-1.2,1.2),.6*clip(b,-1.2,1.2),-1).normalize()}
 }
-export function rosette(actor:ReturnType<typeof pair>,nation:string,place:number){
- const head=actor.horse.skeleton.getBoneByName('Poll')!,[a,b,c]=tonesOf(nation,place).map(h=>new T.Color(h)),big=place===1?1.1:1
+export function rosette(actor:ReturnType<typeof pair>,place:number){
+ const head=actor.horse.skeleton.getBoneByName('Poll')!,[a,b,c]=tonesOf(place).map(h=>new T.Color(h)),big=place===1?1.1:1
  const disc:Out={p:[],c:[],i:[]},tails:Out={p:[],c:[],i:[]}
  ruffle(disc,.018,.060*big,.000,-.003,26,a);ruffle(disc,.016,.046*big,.0045,-.001,22,b);ruffle(disc,.012,.033*big,.0085,0,18,a);button(disc,.0205*big,.0095,c)
  ribbon(tails,.205*big,.030,.17,-.0015,a);ribbon(tails,.180*big,.030,-.15,-.0045,b)
