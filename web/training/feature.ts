@@ -4,6 +4,7 @@
 import {tr} from '../../content/text'
 import {answers,skillOf,tries,type Answer,type Told} from '../../content/exercises'
 import {onRide} from '../app/ride/listen'
+import {trainer} from '../show/voice/shared'
 import {announce} from '../ui'
 import type {Course} from '../../content/courses'
 import type {Ride} from '../vault'
@@ -27,7 +28,7 @@ onRide({
   if(!live||!course||run.course!==course)return
   const now=answers(course,run.rec.events as Told[]);if(now.length===list.length)return
   list=now;const a=now.at(-1)!,said=sayTry(course,a)
-  put('try',`<b>${said}</b>`,a.right?'right':'wrong');announce(said);plate()
+  put('try',`<b>${said}</b>`,a.right?'right':'wrong');announce(said);trainer.hear(said);plate()
   clearTimeout(hide);hide=window.setTimeout(()=>document.getElementById('try')?.remove(),4200)
  },
  leave:clear
