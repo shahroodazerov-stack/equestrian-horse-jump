@@ -126,12 +126,12 @@ export const threads:Texts={
   {lines:[
    'I’d already told {him} that it was over. In the evening, when {he} listens.',
    'Now I’ve told {him} something else.',
-   '{He} believes me both times.']}],
+   '{He} takes my word for it both times.']}],
  saidbefore:[
   {lines:[
    'I looked for {horse} on the list and {he} wasn’t there. Tomek says you had named the day.',
    'Before it came. I have been trying to do that for years.',
-   'How did you know? Don’t tell me. I’d only believe you.']},
+   'How did you know? Don’t tell me. I’d start looking for it.']},
   {lines:[
    'So {place} was the last one. {Horse}, {age}, and nobody carried {him} out.',
    'I went over and told Nattergal. He’s in favour.',

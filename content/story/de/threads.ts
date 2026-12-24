@@ -131,7 +131,7 @@ export const threads:Texts={
   {lines:[
    'Ich habe {horse} auf der Liste gesucht, und {er} stand nicht drauf. Tomek sagt, du hattest den Tag genannt.',
    'Vorher. Das versuche ich seit Jahren.',
-   'Woher wusstest du es? Sag nichts. Ich würde es dir glauben.']},
+   'Woher wusstest du es? Sag nichts. Sonst suche ich danach.']},
   {lines:[
    '{Place} war also das letzte. {Horse}, {age}, und {er} ist auf eigenen Beinen hinausgegangen.',
    'Ich bin hinüber und habe es Nattergal erzählt. Er ist dafür.',
