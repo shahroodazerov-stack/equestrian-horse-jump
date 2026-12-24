@@ -323,7 +323,9 @@ try{
    if(n)await p.keyboard.press('KeyL')
    // It comes with the next picture, and a busy machine takes its time for one.
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
-   await p.evaluate(()=>{window.warp=5})
+   // At five times the speed a slow picture is ten steps of the ride, and the press comes
+   // late. The last lesson is a course and forgives less, so it gets more pictures.
+   await p.evaluate(n=>{window.warp=n===7?3:5},n)
    await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
