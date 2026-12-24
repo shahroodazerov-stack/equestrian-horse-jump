@@ -3,10 +3,8 @@
 // a fence it rises, and on a tripod it only turns, so the lines that the ground and the
 // stands leave behind have another direction in each part of the picture.
 import * as T from 'three'
-import {shutterOpen} from '../lens'
-// Behind the horse and in the saddle half a frame of television, so that the ground near
-// the lens is drawn into lines. The long lenses freeze the jump.
-export const exposed=(cam:number,night:boolean)=>cam===0||cam===2?1/90:night?1/120:1/190
+import {exposed,shutterOpen} from '../lens'
+export {exposed} from '../lens'
 export type Sweep={travel:T.Vector3,spin:T.Quaternion}
 export function shutter(){
  let tick=-1,seen=-9,known=false
