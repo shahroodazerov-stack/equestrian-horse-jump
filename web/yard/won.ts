@@ -2,6 +2,7 @@
 // has to be kept for them: they are read from the log. Only which of them hang
 // already is remembered, because a new one is hung up by hand.
 import {places,showOf} from '../../content/season-plan'
+import {warmLeg as felt} from './care'
 import {finds} from './evening'
 import {signsOf} from './health'
 import {moment,type Life,type Moment} from './life'
@@ -63,13 +64,9 @@ export function backFrom(y:{past?:Visit,visit?:Visit}|undefined,h:{id:number,fre
  if(ago<0||ago>1)return
  return {tired:Math.min(1,Math.max(0,(84-(h.fresh??90))/34))}
 }
-// The leg that somebody has to keep cold: a sign that is on the slate, a leg the
-// vet has seen, or what the last evening at the show has found. It goes by the
-// numbers of the legs in the save: near hind, near fore, off hind, off fore.
+// The leg that somebody has to keep cold, if there is one: the same that the
+// hand finds in care.ts, so that the ice hangs where the button says.
 export function warmLeg(l:Life,at:Moment):number|undefined{
- const sign=signsOf(l).find(s=>s[0]==='heat'),hurt=l.body.hurt,eve=l.eve
- if(sign&&sign[2]>=0)return sign[2]
- if(hurt&&hurt[1]>at&&hurt[2]>=0)return hurt[2]
- if(eve&&at-eve[0]>=0&&at-eve[0]<=1&&finds[eve[2]]==='leg')return eve[3]
- return l.body.legs<60?1:undefined
+ const eve=l.eve,sore=l.body.hurt&&l.body.hurt[1]>at&&l.body.hurt[2]>=0||signsOf(l).some(s=>s[0]==='heat')||eve&&at-eve[0]>=0&&at-eve[0]<=1&&finds[eve[2]]==='leg'||l.body.legs<60
+ return sore?felt(l):undefined
 }

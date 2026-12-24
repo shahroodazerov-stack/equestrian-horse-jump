@@ -16,9 +16,9 @@ export const doneThis=(l:Life,at:Moment,did:Deed['did'])=>l.did?.[0]===at&&!!(l.
 const warm=(l:Life,by:number,most:number)=>by>0?by*clamp((most-l.trust)/(most-48),0,1.2)*(.75+temper(l,'friendly')/200):by*(1.2-temper(l,'friendly')/250)
 export const trusted=(l:Life,by:number,most=100)=>{l.trust=clamp(tenth(l.trust+warm(l,by,most)))}
 const learn=(l:Life,found:string[],key:string)=>{const i=l.likes.indexOf(key),k=l.fears.indexOf(key),bit=i>=0?i:k>=0?3+k:-1;if(bit>=0&&!(l.known>>bit&1)){l.known|=1<<bit;found.push(key)}}
-// The leg that somebody has to feel: the one that is hurt, the one with a sign, the
+// The leg that somebody has to feel: the one with a sign, the one that is hurt, the
 // one that was warm at the last show. Without any of them each horse has its own.
-export const warmLeg=(l:Life):number=>{const own=[l.body.hurt?.[2],l.signs?.find(s=>s[0]==='heat')?.[2],l.eve?.[2]===1?l.eve[3]:undefined].find(k=>k!==undefined&&k>=0);return own??Math.floor((l.seed%4+4)%4)}
+export const warmLeg=(l:Life):number=>{const own=[l.signs?.find(s=>s[0]==='heat')?.[2],l.body.hurt?.[2],l.eve?.[2]===1?l.eve[3]:undefined].find(k=>k!==undefined&&k>=0);return own??Math.floor((l.seed%4+4)%4)}
 const legs=['near hind','near fore','off hind','off fore']
 
 function groomed(l:Life,d:Groomed,at:Moment,said:Outcome['said'],found:string[]){

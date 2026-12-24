@@ -44,6 +44,7 @@ export function metered(id:string){
 }
 const edge=.76                                                 // where the shade of it begins on the boards, metres right of the door
 const grazing=1.3                                               // nearer to the wall the sun would only touch the edge of a face
+const foot=-1.46                                                // it ends at the sill of the box, or the floor in front would be dark as well
 const low=1.0                                                   // and how high the shade in the aisle reaches there
 export type FaceLight=ReturnType<typeof faceLight>
 export function faceLight(set:Stage){
@@ -53,7 +54,7 @@ export function faceLight(set:Stage){
  // The door of a neighbour stands open and keeps the sun off the boards beside
  // the box, and something stands in the aisle that keeps it off the lower half of
  // yours, so that what is lit is the horse. One never sees either, only the shade.
- const shades=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([[0,-3.4,3,3],[-3,-3.4,0,low-1.42]].flatMap(([a,b,c,d])=>[a,b,0,c,b,0,c,d,0,a,b,0,c,d,0,a,d,0]),3))
+ const shades=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([[0,foot,3,3],[-3,foot,0,low-1.42]].flatMap(([a,b,c,d])=>[a,b,0,c,b,0,c,d,0,a,b,0,c,d,0,a,d,0]),3))
  const leaf=new T.Mesh(shades,new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false,depthWrite:false}));leaf.castShadow=true;leaf.visible=false;leaf.name='open door';set.world.add(leaf)
  const air=()=>set.world.environmentIntensity
  let lens=1.42
