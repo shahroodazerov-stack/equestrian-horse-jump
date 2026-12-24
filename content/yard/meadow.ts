@@ -80,3 +80,13 @@ export const move={
 export const offers=()=>tr`Other people’s youngsters. New ones every quarter of a year.`
 export const short=(sum:string)=>tr`You are ${sum} short for this one.`
 export const sees:Line=n=>tr`What one sees of ${n} over the fence. The rest is a guess.`
+// What one sees of them from the gate, when something happens out there.
+export const outs:Record<'comes'|'stays'|'rolls'|'plays'|'drinks'|'greets',readonly Line[]>={
+ comes:[n=>tr`${n} lifts its head, thinks about it, and comes.`,n=>tr`${n} was on its way to you anyway, it says.`],
+ stays:[n=>tr`${n} has seen the hand. The grass is better.`,n=>tr`An ear comes round. The rest of ${n} stays where it is.`],
+ rolls:[n=>tr`${n} goes down, once over and back, and gets up with half of the field in its mane.`],
+ plays:[n=>tr`${n} bucks at nothing in particular and wins.`],
+ drinks:[n=>tr`${n} has found the milk without looking.`],
+ greets:[n=>tr`${n} blows on your hand. There is nothing in it, and that is all right.`]
+}
+export const calls={hand:()=>tr`Hold out a hand`,out:()=>tr`Out for the day`,known:(n:string)=>tr`${n} lives in a box and is out for the day.`}

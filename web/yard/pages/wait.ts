@@ -51,7 +51,7 @@ export function openWait(id?:number){
 const button=(act:string,t:string,small='',first=false)=>`<button class="${small?'pick':'primary'}" data-act="${act}"${first?' data-first':''}><b>${t}</b>${small?`<small>${small}</small>`:''}</button>`
 function say(t:string,b:string){
  text=t;const p=q('.line'),row=q('.picks');if(!p||!row)return
- p.textContent=t;if(row.innerHTML!==b){const held=row.contains(document.activeElement);row.innerHTML=b;if(held||app.byHand)take(row.querySelector<HTMLElement>('[data-first]')??q<HTMLElement>('footer button'),false)}
+ p.textContent=t;if(row.innerHTML!==b){const held=row.contains(document.activeElement)||!!document.activeElement?.closest('.wait footer')||!!ui.querySelector('.wait footer .here');row.innerHTML=b;if(b&&(held||app.byHand))take(row.querySelector<HTMLElement>('[data-first]')??q<HTMLElement>('footer button'),false)}
  choices=b;announce(t)
 }
 

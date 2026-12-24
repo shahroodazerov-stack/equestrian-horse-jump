@@ -7,17 +7,17 @@ import {unnamed} from '../../content/yard/breeding'
 import {ageAt,heightAt} from './growth'
 import {ageOf,clamp,temper,weekOf,type Life} from './life'
 import {nameOf} from './pedigree'
-import {find,lesson,now,papers,shelfOf,valueOf,type Young} from './shelf'
+import {find,lesson,now,papers,shelfOf,valueOf,type Due,type Young} from './shelf'
 
 export type Group='due'|'young'|'old'
-export type Folk={id:number,group:Group,name:string,named:boolean,life:Life,about:string,line:string,young?:Young}
+export type Folk={id:number,group:Group,name:string,named:boolean,life:Life,about:string,line:string,young?:Young,due?:Due}
 export const callOf=(c:Career,q:Young)=>q.name||unnamed(q.life.sex===0,nameOf(q.life.dam,papers(c.state!,c.season)))
 // The last thing somebody saw, if it is not older than five weeks.
 export function lately(l:Life,name:string,at:number,id=0):string{const e=[...l.diary].reverse().find(e=>['seen','learned','balked','backed'].includes(e[1])&&at-e[0]<6);return e?sentence(e,name,id):''}
 const about=(l:Life,at:number)=>say.born(at-l.born)||say.years(ageOf(l,at),l.sex===0)
 export function folk(c:Career):Folk[]{
  const y=c.state!,s=shelfOf(y),at=now(c),out:Folk[]=[]
- for(const d of s.due){const q=find(y,d.mare,at);if(!q)continue;const left=48-(at-d.c.at);out.push({id:q.id,group:'due',name:q.name,named:true,life:q.life,about:nameOf(d.c.sire,papers(y,c.season)),line:d.seen?say.due(Math.max(0,left)):say.waits()})}
+ for(const d of s.due){const q=find(y,d.mare,at);if(!q)continue;const left=48-(at-d.c.at);out.push({id:q.id,group:'due',name:q.name,named:true,life:q.life,about:nameOf(d.c.sire,papers(y,c.season)),line:d.seen?say.due(Math.max(0,left)):say.waits(),due:d})}
  for(const q of [...s.young].sort((a,b)=>b.life.born-a.life.born)){const name=callOf(c,q);out.push({id:q.id,group:'young',name,named:!!q.name,life:q.life,about:about(q.life,at),line:lately(q.life,name,at,q.id)||ageAt(q.life,at).says,young:q})}
  for(const q of s.old)out.push({id:q.id,group:'old',name:q.name,named:true,life:q.life,about:say.years(ageOf(q.life,at),q.life.sex===0),line:lately(q.life,q.name,at,q.id)||say.old(q.name)})
  return out

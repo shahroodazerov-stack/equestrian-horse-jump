@@ -84,7 +84,7 @@ export function flank(set:Stage,light:T.Object3D,o:{mare:{look:Horse,who:Temper,
   mare:l,get state(){return s},get lens(){return lens},get last(){return now},
   step(dt:number,h:Hand,w:number,H:number,still=false){ticks(dt,h,(d,at)=>tick(d,at,w,H,still));if(pose)set.ground(l,pose)},
   // Where a point of her standing body is in the picture, for the tests.
-  where(x:number,y:number,z=-.3){const q=body.carried(V(x,y,z)).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
+  where(x:number,y:number,z=-.3){body.hit(ray.ray,stamp);const q=body.carried(V(x,y,z)).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
   get over(){return s.ends>2.4},
   draw(w:number,h:number,cut=false){set.draw(lens,w,h,cut)},
   dispose(){hand.dispose();set.remove(l)}
