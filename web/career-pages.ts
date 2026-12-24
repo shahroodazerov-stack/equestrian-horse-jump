@@ -142,7 +142,7 @@ export function careerPages(h:Host){
   back=from;h.page('found',from)
   if(!draft.seed){draft.seed=Math.floor(Math.random()*4e9)+1;draft.horse=horseNames[draft.seed%horseNames.length]}
   const n=nations[draft.team],old=h.disk().career,earned=old?.state?0:K.carried(old?.cash)
-  panel(tr`A new career`,'',`<div class="grid found"><section>
+  panel(tr`A new career`,'',`<div class="grid founding"><section>
   <div class="tabs" role="group" aria-label="${tr`Rider`}">${pairs.map((p,i)=>`<button class="tab${i===draft.rider?' active':''}" data-act="c-rider${i}" aria-pressed="${i===draft.rider}">${p.name}</button>`).join('')}</div>
   <label class="field"><span>${tr`Rider`}</span><input id="ridername" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.name}"></label>
   ${more?`<span class="tag">${tr`Rides for`}</span><div class="lands" role="group" aria-label="${tr`Nation`}">${Object.keys(nations).map(t=>`<button data-act="c-nation${t}" aria-pressed="${t===draft.team}" title="${say(nations[t].country)}">${fl(t)}<small>${t}</small></button>`).join('')}</div><p>${tr`The horses stand in ${n.yard}. Shows nearby cost less to reach.`}</p>`:`<p>${fl(draft.team)}${say(n.country).replace(/^the /,'')}</p>`}</section>

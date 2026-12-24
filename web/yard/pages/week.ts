@@ -83,7 +83,7 @@ function render(){
  ${locked?'':`<div class="about" role="status"><h3></h3><p></p><p class="does"></p></div><div class="kinds" role="group" aria-label="${tr`What a day can be`}">${choices().map(k=>`<button data-act="week-kind${k.kind}" data-try="k${k.kind}">${mark(k.kind)}<span>${k.name}</span></button>`).join('')}</div>`}</div>
  <div class="end"><section class="sunday"></section>${ask?slip(ask):locked?'':`<section class="trainer"><h4></h4>${offers.map((o,i)=>`<button data-act="week-by${i}" data-try="w${i}"><b>${o.name}</b><small>${aims[o.aim](o.most)}</small><em>${o.score}</em></button>`).join('')}</section>`}</div>
  <ul class="news" aria-label="${tr`What is new`}">${fresh.length?fresh.map(n=>{const i=n.kind==='ask'?c.state!.horses.findIndex(h=>h.id===n.who):-1;return `<li>${i<0?n.text:`<button class="link" data-act="week-horse${i}">${n.text}</button>`}</li>`}).join(''):`<li>${nothingNew(c)}</li>`}</ul></div>
- ${foot(`<button class="link" data-act="week-turn">${tr`Last week`}</button>${locked?'':`<button class="link" data-act="week-undo">${tr`As it was`}</button><button class="link" data-act="week-groom">${tr`Leave it to the groom`}</button>`}`)}</section></div>`
+ ${foot(`<button class="link" data-act="week-turn"${locked&&!ask?' data-first':''}>${tr`Last week`}</button>${locked?'':`<button class="link" data-act="week-undo">${tr`As it was`}</button><button class="link" data-act="week-groom">${tr`Leave it to the groom`}</button>`}`)}</section></div>`
  cur=undefined;drawn=false;fill();listen()
  announce([horse.name,ask?.text??line.today].join('. '))
 }
