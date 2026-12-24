@@ -13,14 +13,16 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  p.setDefaultTimeout(30000)
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
  for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
- // The clock can run faster than life, for long rounds. A pad and its motors
- // are stood in for as well.
+ // The clock can run faster than life, for long rounds. Then a picture never takes more
+ // than a sixtieth of a second of it, however long the machine needs: a busy machine rides
+ // slower, but the same round, and a press never comes later than on a quick one. A pad and
+ // its motors are stood in for as well.
  await p.addInitScript(()=>{
   window.warp=1
   const now=performance.now.bind(performance),raf=requestAnimationFrame.bind(window)
-  let last=now(),t=last
-  const at=()=>{const n=now();t+=(n-last)*window.warp;last=n;return t}
-  performance.now=at;window.requestAnimationFrame=f=>raf(()=>f(at()))
+  let last=now(),t=last,left=0,picture=0
+  const at=()=>{const n=now(),d=window.warp>1?Math.min(n-last,left):n-last;left-=d;t+=d*window.warp;last=n;return t}
+  performance.now=at;window.requestAnimationFrame=f=>raf(q=>{if(q!==picture){picture=q;left=1000/60}f(at())})
   window.buzz=[]
   window.pad={id:'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e)',index:0,connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),vibrationActuator:{playEffect:async(_,o)=>{window.buzz.push(o)}}}
   navigator.getGamepads=()=>window.pad.connected?[window.pad]:[]
@@ -323,10 +325,9 @@ try{
    if(n)await p.keyboard.press('KeyL')
    // It comes with the next picture, and a busy machine takes its time for one.
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
-   // At five times the speed a slow picture is ten steps of the ride, and the press comes
-   // late. The last lesson is a course and forgives less, so it gets more pictures.
+   // The last lesson is a course and forgives less, so it gets more pictures.
    await p.evaluate(n=>{window.warp=n===7?3:5},n)
-   await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
+   await p.locator('.stats .stat').first().waitFor({timeout:240000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
    // What she says, one press for the rest of it, and every fence on it.
