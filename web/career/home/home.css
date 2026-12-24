@@ -10,7 +10,7 @@
 .weeksathome span,.weeksathome small{color:#b9bdc2;font-size:.95em;font-variant-numeric:tabular-nums}
 .weeksathome b{font-weight:640;font-size:1.16em;overflow-wrap:anywhere}
 .weeksathome .did b{font-weight:480}
-.weeksathome button{width:100%;height:100%;text-align:left;background:#fff;color:#0b0c0d;border:0;border-right:.42rem solid #c8102e;border-radius:0;font-family:inherit;font-size:inherit;cursor:pointer}
+.weeksathome button{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;background:#fff;color:#0b0c0d;border:0;border-right:.42rem solid #c8102e;border-radius:0;font-family:inherit;font-size:inherit;cursor:pointer}
 .weeksathome button :is(span,small){color:#3c4146}
 .weeksathome button:hover{background:#e9ebec}
 .weeksathome button:focus-visible{outline:3px solid #fff;outline-offset:2px}

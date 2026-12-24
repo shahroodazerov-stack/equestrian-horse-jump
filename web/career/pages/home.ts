@@ -30,7 +30,7 @@ export function strip(q:Strip):string{
  const cell=(e:Entry):[string,string,string]=>{
   if(e.k==='drill'){const f=e.done as FactOf<'drill'>|undefined;return [on(e),names[(f?.what??q.k) as Skill],f?tr`${f.n} of ${tries}`:'']}
   if(e.k==='guest'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.duel?clean(q.duel.who.n):tr`A guest`,f?gapOf(f):q.duel?tr`with ${clean(q.duel.horse)}`:'']}
-  if(e.k==='line'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.line?tr`${q.city}, ${told(q.line.there,q.line.line).name}`:tr`The line for ${q.city}`,f?tr`${f.n} of ${f.of} clear`:'']}
+  if(e.k==='line'){const f=e.done as FactOf<'ring'>|undefined;return [on(e),q.line?tr`${q.city}, fences ${told(q.line.there,q.line.line).name}`:tr`The line for ${q.city}`,f?tr`${f.n} of ${f.of} clear`:'']}
   return [dates(e.week),q.city,'']
  }
  const item=(e:Entry)=>{const [when,what,more]=cell(e),html=`<span>${when}</span><b>${what}</b>${more?`<small>${more}</small>`:''}`;return e===q.next?`<li class="on"><button data-act="c-home">${html}</button></li>`:`<li${e.done?' class="did"':''}>${html}</li>`}
@@ -38,7 +38,7 @@ export function strip(q:Strip):string{
 }
 // One line about the one that is next, and no more.
 function about(q:Strip):string{
- const k=q.next?.k,say=k==='drill'&&q.drill?tr`${q.drill.why}. ${q.drill.need} of ${tries} right brings ${lines[q.k!]}.`
+ const k=q.next?.k,say=k==='drill'&&q.drill?tr`${q.drill.why}. ${q.drill.need} of ${tries} right: ${lines[q.k!]}.`
   :k==='guest'&&q.duel?[tr`One jump-off, ${q.duel.course.g.filter(g=>g.k).length} fences at ${metres(tallOf(q.duel.course))}.`,q.duel.sum?tr`The loser pays the entry in ${q.city}, ${money(q.duel.sum)}.`:tr`The loser puts the poles away.`,q.before&&q.before[0]+q.before[1]?tr`${q.before[0]} : ${q.before[1]} so far.`:''].filter(Boolean).join(' ')
   :k==='line'&&q.line?tr`${high(told(q.line.there,q.line.line).strides)}. ${lineTries} times at ${metres(tallOf(q.line.course))}.`:''
  return say?`<p>${clean(say)}</p>`:''
