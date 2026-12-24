@@ -26,6 +26,7 @@ import {ownBody,realAids} from '../../ride/core'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
+import {trainer} from '../../show/voice/shared'
 import {on} from '../actions'
 import {onRide} from './listen'
 import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
@@ -93,6 +94,7 @@ export function updateHud(){
  nextup(app.course,next,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s).replace(/[.。]$/,''):''
+ if(live&&app.lessonAt>=0)trainer.hear(call)
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
  const ready=!!cue?.[2],words=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?(cue[0]?hint(cue[0]):'')+cue[1]:''

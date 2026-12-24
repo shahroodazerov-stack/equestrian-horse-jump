@@ -69,14 +69,14 @@ export function begin(again=false){
  app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
- const guest=guestIn(app.course),his=guest?.ride
- app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
- if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
- tell.begin(app.run,app.course)
- if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
- again=again||from==='riding'||from==='pause'
+  const guest=guestIn(app.course),his=guest?.ride
+  app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
+  if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
+  again=app.again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
+ tell.begin(app.run,app.course)
+ if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
 }

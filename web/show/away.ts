@@ -26,7 +26,7 @@ const cutAt=2.3
 let out:RideOut|undefined,carry=0,shot:Tripod|undefined,moved=0
 const eye=new PerspectiveCamera(30,1,.04,1800)
 
-const leads=(faults:number,time:number)=>{
+export const leads=(faults:number,time:number)=>{
  const rows=app.outcome?.rows
  return !!rows&&rows.every(q=>q.you||q.out||q.faults>faults||q.faults===faults&&q.time>time)
 }
