@@ -1054,7 +1054,7 @@ class Outfit(Wardrobe):
         k = S.v[:, 1] > E[1] + .035; top = S.v[k]
         lo, hi = top.min(0), top.max(0); c = np.array([(lo[0] + hi[0]) / 2, E[1] + .030, 0])
         ax, az, ay = (hi[0] - lo[0]) / 2 + .0205, (hi[2] - lo[2]) / 2 + .0185, hi[1] - c[1] + .0225
-        nphi, nt = 144, 46; ph = np.linspace(0, 2 * np.pi, nphi + 1); co = np.cos(ph)
+        nphi, nt = 104, 34; ph = np.linspace(0, 2 * np.pi, nphi + 1); co = np.cos(ph)
         # Lower edge: across the brow, over the ears, down behind the head.
         rim = .010 + .004 * ramp(co, .2, 1) - .034 * ramp(-co, .05, .95) - .005 * ramp(-co, .80, 1.) + .011 * np.exp(-((co + .05) / .30) ** 2)
         rows = []
@@ -1189,9 +1189,9 @@ class Outfit(Wardrobe):
         back = S.v[(abs(S.v[:, 2]) < .006) & (abs(S.v[:, 1] - E[1] + .012) < .004)]; b0 = np.array([back[:, 0].min(), E[1] - .0125, 0]); b0 = S.near(b0[None])[0][0]
         side = [np.array([at(k * 2.52)[0] + .008, at(k * 2.52)[1] + .004, at(k * 2.52)[2] * .92]) for k in (-1, 1)]; mid = [S.near(np.array([[b0[0] * .70 + s_[0] * .30, E[1] - .010, s_[2] * .60]]))[0][0] for s_ in side]
         p, n_ = lay([side[0], mid[0], b0, mid[1], side[1]], 60, .0062); self.band('strap', self.head(p), .0118, .0018, W, self.head(np.array([[E[0] - .07, E[1] - .01, 0]]))[0])
-        i = int(np.argmin(p[:, 0])); o, w = p[i] * [1, 1, 0], unit(n_[i] * [1, 1, 0]); y = unit(np.cross([0, 0, 1.], w)); x = np.cross(y, w); t = np.linspace(0, 2 * np.pi, 72, endpoint=False); knurl = 1 + .035 * np.sign(np.sin(t * 18))
+        i = int(np.argmin(p[:, 0])); o, w = p[i] * [1, 1, 0], unit(n_[i] * [1, 1, 0]); y = unit(np.cross([0, 0, 1.], w)); x = np.cross(y, w); t = np.linspace(0, 2 * np.pi, 56, endpoint=False); knurl = 1 + .035 * np.sign(np.sin(t * 14 + .4))
         rings_ = [(.0118, .0012, 0), (.0118, .0030, 0), (.0104, .0032, 0), (.0104, .0062, 1), (.0098, .0070, 1), (.0066, .0070, 0), (.0060, .0063, 0), (.0002, .0063, 0)]
-        Q = np.stack([o + w * h + (np.cos(t) * r * (knurl if u else 1))[:, None] * x + (np.sin(t) * r * (knurl if u else 1))[:, None] * y for r, h, u in rings_]); q = Q.reshape(-1, 3); g = grid(len(rings_), 72, False, True)
+        Q = np.stack([o + w * h + (np.cos(t) * r * (knurl if u else 1))[:, None] * x + (np.sin(t) * r * (knurl if u else 1))[:, None] * y for r, h, u in rings_]); q = Q.reshape(-1, 3); g = grid(len(rings_), 56, False, True)
         if (np.cross(q[g[:, 1]] - q[g[:, 0]], q[g[:, 2]] - q[g[:, 0]]) * (q[g[:, 0]] - o + w * .004)).sum() < 0:
             g = g[:, ::-1]
         # Every flank gets corners of its own, or the knob looks like soap.
@@ -1237,7 +1237,7 @@ class Outfit(Wardrobe):
         # The strap presses the hair flat.
         from scipy.spatial import cKDTree
         bands = cKDTree(np.vstack([(b['p'] - self.mats['head'][:3, 3]) @ self.mats['head'][:3, :3] for b in self.parts['strap']])); swell = thick * (.93 + .14 * lock); gap = bands.query(p + n * swell[:, None])[0]
-        swell = np.maximum(swell * ramp(gap, .0055, .0125), .0003); p = p + n * swell[:, None]; q = p - E
+        swell = np.maximum(swell - .0036 * (1 - ramp(gap, .0050, .0120)), .0010); p = p + n * swell[:, None]; q = p - E
         tail = np.array([ear[0] - .070, -.061, 0]) if long else np.array([ear[0] - .066, -.075, 0])
         # Combed towards the bun: u across the strands, v along them.
         t = q - tail; L = np.linalg.norm(t, axis=1); a = np.arctan2(t[:, 2], t[:, 1] + .02)
@@ -1250,7 +1250,7 @@ class Outfit(Wardrobe):
     def knot(self, E, tail, W):
         """A low knot: two strands twisted into a rope, laid round once and a half and tucked in, with a net over it."""
         v = self.head_rest.v; v = v[(abs(v[:, 2]) < .012) & (abs(v[:, 1] - E[1] - tail[1] - .004) < .006)]
-        c = np.array([v[:, 0].min() - E[0] - .0125, tail[1], 0]); n, m = 150, 26; t = np.linspace(0, 1, n); a = np.radians(215) - t * 2 * np.pi * 1.36
+        c = np.array([v[:, 0].min() - E[0] - .0125, tail[1], 0]); n, m = 110, 20; t = np.linspace(0, 1, n); a = np.radians(215) - t * 2 * np.pi * 1.36
         r = .0185 * (1 - ramp(t, .55, 1.) * .80); out = .003 + .0050 * ramp(t, .50, .95)            # it climbs over its own beginning
         way = np.stack([-out - .0020 * np.sin(np.pi * t), np.sin(a) * r * .90, np.cos(a) * r * 1.12], 1); g = unit(np.gradient(way, axis=0)); up = unit(np.array([-1., 0, 0]) - g * -g[:, :1]); side = np.cross(g, up)
         thick = .0152 * (.62 + .38 * ramp(t, 0, .10)) * (1 - .46 * ramp(t, .66, 1.)); T = np.linspace(0, 2 * np.pi, m + 1); turn = t * 15.; s = along(way)
@@ -1285,7 +1285,7 @@ class Outfit(Wardrobe):
         v, f = skull.v, skull.f; r = v - E; f = f[((r[:, 1] < .080) & (r[:, 1] > -.090))[f].all(1)]
         area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1); pick = rng.choice(len(f), 260000, p=area / area.sum()); u = rng.random((len(pick), 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]
         pool = v[f[pick, 0]] + (v[f[pick, 1]] - v[f[pick, 0]]) * u[:, :1] + (v[f[pick, 2]] - v[f[pick, 0]]) * u[:, 1:]; d = look(field, pool); o_, _ = oval(pool); clear = o_ > .0
-        rows = [(-.0024, 2.1, 1.), (.0004, 2.1, 1.), (.0040, 3., .85), (.0090, 4., .8), (.0160, 5.2, .8), (.0260, 6.5, .8), (.0380, 8., .8)] if long else [(-.0022, 1.8, 1.), (.0004, 1.8, 1.), (.0035, 2.2, 1.), (.0080, 2.8, 1.), (.0140, 3.4, 1.), (.0220, 4., 1.)]
+        rows = [(-.0024, 2.1, 1.), (.0004, 2.1, 1.), (.0040, 3., .85), (.0090, 4., .8), (.0160, 5.2, .8), (.0260, 6.5, .8), (.0380, 8., .8)] if long else [(-.0060, 2.0, .8), (-.0030, 1.5, .9), (.0002, 1.3, 1.), (.0035, 1.8, 1.), (.0080, 2.5, 1.), (.0140, 3.4, 1.), (.0220, 4., 1.)]
         roots, row = [], []
         for i, (start, gap, _) in enumerate(rows):
             q = pool[(abs(d - start) < .0013) & clear]; taken = np.zeros(len(q), bool); keep = []; t = cKDTree(q)
@@ -1294,7 +1294,7 @@ class Outfit(Wardrobe):
                     keep.append(j); taken[t.query_ball_point(q[j], gap * .001)] = True
             roots.append(q[keep]); row += [i] * len(keep)
         x = np.vstack(roots); row = np.array(row); N = len(x); start = np.array([r[0] for r in rows])[row]
-        reach = rng.uniform(.036, .064, N) * np.array([r[2] for r in rows])[row] if long else rng.uniform(.009, .017, N)
+        reach = rng.uniform(.036, .064, N) * np.array([r[2] for r in rows])[row] if long else rng.uniform(.009, .017, N) * np.where(start < .003, .55, 1)
         stray = rng.normal(0, .10 if long else .22, N); loose = rng.random(N) < np.where(start < .003, .07, .02); rise = np.where(loose, rng.uniform(.0010, .0026, N), rng.uniform(.0002, .0009, N))
         K = 9 if long else 5; sub = 3; path, nor = [], []
         for i in range((K - 1) * sub + 1):
@@ -1313,7 +1313,7 @@ class Outfit(Wardrobe):
             to[:, :2] = to[:, :2] * (1 - w) + w * (np.c_[-e[:, 1], e[:, 0]] + e * np.clip(.16 - o_, 0, 1)[:, None] * 5)
             to -= m * (to * m).sum(1, keepdims=True); to = unit(to); to = unit(to + np.cross(m, to) * (stray * (1 - .5 * t))[:, None]); x = under + to * (reach / ((K - 1) * sub))[:, None]
         path, nor = np.stack(path, 1), np.stack(nor, 1); go = unit(np.gradient(path, axis=1).reshape(-1, 3)).reshape(path.shape); across = unit(np.cross(nor, go).reshape(-1, 3)).reshape(path.shape); t = np.linspace(0, 1, K)
-        wide = (rng.uniform(.0022, .0040, N) * np.where(loose, .5, 1))[:, None] * (.62 + .38 * np.sin(np.pi * np.clip(.15 + .8 * t, 0, 1))) * (1. if long else .7)
+        wide = (rng.uniform(.0022, .0040, N) * np.where(loose, .5, 1))[:, None] * (.62 + .38 * np.sin(np.pi * np.clip(.15 + .8 * t, 0, 1))) * (1. if long else np.where(start < .003, .30, .62)[:, None])
         P = np.stack([path - across * wide[..., None], path + across * wide[..., None]], 2).reshape(-1, 3); F = (grid(K, 2)[None] + np.arange(N)[:, None, None] * 2 * K).reshape(-1, 3)
         flat = np.repeat(nor, 2, 1).reshape(-1, 3); turn = (np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]) * flat[F[:, 0]]).sum(1) < 0; F[turn] = F[turn][:, ::-1]
         # One period of the strand picture spans 11 mm. Its pointed ends face

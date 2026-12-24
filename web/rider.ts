@@ -153,10 +153,12 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
   if(arm>.02){
    // Round the crook of the elbow the sleeve lies in rings: close and deep inside, wide and shallow
    // over the point. Longer pulls run from there to the armpit and down the forearm.
-   float turn_=(at.x-3.)/.05,crook=.5-.5*cos(turn_),s_=arm-elbow,un=nn(q*vec3(23.,19.,23.)),near_=exp(-sq_((s_+.006)/(.040+.022*crook)));
+   // Where the pattern is sewn together, in the crook itself, one row of triangles runs through all of it at once: shards.
+   float turn_=(at.x-3.)/.05;if(fwidth(at.x)>4.*length(fwidth(q))+1e-5)turn_=3.14159;
+   float crook=.5-.5*cos(turn_),s_=arm-elbow,un=nn(q*vec3(23.,19.,23.)),near_=exp(-sq_((s_+.006)/(.040+.022*crook)));
    float e=folds(s_/(.0165+.013*(1.-crook))+.9*un+.35*sin(turn_*2.)),deep_=near_*(.22+.78*crook);
-   float l=folds(.62*turn_+s_*13.+1.1*un),long_=exp(-sq_(s_/.115))*(1.-.7*near_);
-   float cap=exp(-sq_((arm-.055)/.040)),c=folds(turn_*.8+arm*16.+.8*un);
+   float l=folds(.63662*turn_+s_*13.+1.1*un),long_=exp(-sq_(s_/.115))*(1.-.7*near_);
+   float cap=exp(-sq_((arm-.055)/.040)),c=folds(turn_*.79577+arm*16.+.8*un);
    fold=vec2(.0052*e*deep_+.0020*l*long_+.0016*c*cap,.85*(1.-e)*deep_+.30*(1.-l)*long_+.22*(1.-c)*cap);
    rub_=.8*smoothstep(.55,.95,.5+.5*sin(turn_+1.2))*smoothstep(.05,.14,arm)*(1.-smoothstep(.22,.30,arm))+.7*smoothstep(-.05,.06,s_)*(1.-crook)*.8;
   }else if(trim.a<.25){
@@ -184,22 +186,24 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
 }
 // The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
 function tailcloth(tone:T.Color){
- return stuff({rough:.68,sheen:.26,sheenRough:.38,sheenTone:pale(tone,.30)},{tile:{value:weave('wool')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
+ return stuff({rough:.74,sheen:.14,sheenRough:.45,sheenTone:pale(tone,.22)},{tile:{value:weave('wool')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
   tl=texture2D(tile,at*23.).rgb;float edge=trim.r*.1,far_=body.y,over_=body.x;inside_=gl_FrontFacing?0.:1.;
   float p_=max(fwidth(edge),1e-5),hem_=smoothstep(.0007+p_,.0,abs(edge-.0080))*min(1.,.0011/p_)*step(.012,far_),seam_=smoothstep(.0016+fwidth(far_),.0,far_)+smoothstep(.0012+fwidth(far_),.0,abs(far_-.004))*.5;
   // The cloth falls in two or three soft folds that begin at the waist and open towards the hem.
-  float un=nn(vec3(over_*21.,far_*5.,body.z*9.)),f_=folds(over_/.047+.8*un+far_*.9),down_=smoothstep(.02,.16,far_)*(1.-.45*smoothstep(.38,.60,far_))*(.55+.9*flap_.z);
+  float un=nn(vec3(over_*21.,far_*5.,body.z*9.)),f_=folds(over_/.066+.8*un+far_*.6),down_=smoothstep(.02,.16,far_)*(1.-.45*smoothstep(.38,.60,far_))*(.55+.9*flap_.z);
   float lead_=smoothstep(.0105,.0090,length(vec2(over_-.019,far_-.652)));
-  relief_=(.0046*f_*down_-.0005*hem_+.0010*lead_-.0010*seam_)*(1.-2.*inside_);
-  diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),vec3(.46,.44,.40)*(1.+.10*(tl.b-.5)),inside_)*(1.-.24*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
+  relief_=(.0024*f_*down_-.0005*hem_+.0010*lead_-.0010*seam_)*(1.-2.*inside_);
+  diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),vec3(.46,.44,.40)*(1.+.10*(tl.b-.5)),inside_)*(1.-.16*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
  `,'roughnessFactor+=.10*(tl.b-.5)-.24*inside_;','normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.7*inside_)*exp(-length(fwidth(at))*560.));')
 }
-function velvet(tone:T.Color){
- return stuff({rough:.92,sheen:.8,sheenRough:.35,sheenTone:pale(tone,.22).multiplyScalar(.9)},{tone0:{value:tone}},'uniform vec3 tone0;float nap;',`
-  float edge=trim.r*.1;nap=texture2D(tile,at*24.).b;
+// The collar is cut from facing cloth: the wool of the coat, closer shorn. Its colour is a shade beside the
+// coat and not a signal, and only where it bends does it shine a little.
+function facing(tone:T.Color){
+ return stuff({rough:.84,sheen:.30,sheenRough:.42,sheenTone:pale(tone,.16)},{tile:{value:weave('wool')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;float nap;vec3 tl;',`
+  float edge=trim.r*.1;tl=texture2D(tile,at*31.).rgb;nap=mix(.5,nn(vec3(at*700.,1.)),exp(-length(fwidth(at))*900.));
   float hem=smoothstep(.0008+fwidth(edge),.0,abs(edge-.0040))*min(1.,.0010/max(fwidth(edge),1e-5));
-  diffuseColor.rgb=tone0*(.72+.5*nap)*(1.-.25*hem);
- `.replace('texture2D(tile,at*24.).b','mix(.5,nn(vec3(at*700.,1.)),exp(-length(fwidth(at))*900.))'))
+  diffuseColor.rgb=tone0*(.86+.16*nap+.30*(tl.b-.5))*(1.-.30*hem);
+ `,'roughnessFactor+=.08*(tl.b-.5);','normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.16*exp(-length(fwidth(at))*560.));')
 }
 function linen(tone:T.Color,buttoned:boolean){
  return stuff({rough:.78,sheen:.2,sheenRough:.6,sheenTone:new T.Color(.6,.6,.6),key:String(buttoned)},{tile:{value:weave('linen')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;','tl=texture2D(tile,at*14.).rgb;diffuseColor.rgb=tone0*(1.+.12*(tl.b-.5));'+(buttoned?`
@@ -367,7 +371,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  // A tailcoat is dark whatever the colours of the yard.
  const coat=ink(kit.jacket)
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
- const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar),fair=hairTone.r+hairTone.g>.12
+ const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const stir={value:new T.Vector4()},tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState(),felt=still()
  // Skin, eyes and hair are living things with a light of their own.
@@ -381,7 +385,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const wears:[Piece,()=>Stuff][]=[
   ['wool',()=>worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches))],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
-  ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>velvet(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
+  ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc,kit.buttons)]]
  const bare={value:0},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare,jaw,hands,open,cloth,{value:[V(fit.elbowL),V(fit.elbowR)]}),low)
