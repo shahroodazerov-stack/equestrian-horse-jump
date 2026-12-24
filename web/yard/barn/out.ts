@@ -69,9 +69,11 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  }
  let at=herd.find(a=>a.g.id===(wish.free??first))??herd[0],cut=true,came=9,asked=-1,answer=false,shine=1      // a face against the light is dark until the eye is used to it
  const lens={from:V(),to:V(),fov:eyes.fov[0],focus:5},goal={from:V(),to:V()},hold=V(),stand=V()
+ // Nobody is out: the same spot, and only grass. The still picture is taken here.
+ function empty(a:number,upright:number){const far=(eyes.near+.9*upright)*mix(1.45,1,clip(a/1.5));goal.to.set(-2,1,-5);goal.from.copy(goal.to).addScaledVector(ahead,-far).addScaledVector(across,-.35*far*.5);goal.from.y=place.ground(goal.from.x,goal.from.z)+eyes.high}
  // Where you stand to look at one of them.
  function aim(w:number,h:number){
-  const a=w/h,upright=clip((1.15-a)/.6);lens.fov=mix(eyes.fov[0],eyes.fov[1],upright);if(!at){goal.from.set(0,1.6,12);goal.to.set(0,1.2,-10);return}
+  const a=w/h,upright=clip((1.15-a)/.6);lens.fov=mix(eyes.fov[0],eyes.fov[1],upright);if(!at){empty(a,upright);return}
   const p=at.here,v=at.run.state.speed,size=mix(.62,1,clip((at.k-.8)/.2)),far=(mix(eyes.near,eyes.far,ease((v-1.2)/3.4))*mix(.86,1,size)+.9*upright)*mix(1.45,1,clip(a/1.5))
   // Not from outside the fence, and not through another horse.
   goal.from.copy(p).addScaledVector(ahead,-far).addScaledVector(across,-.35*far*.5);goal.from.x=clip(goal.from.x,box.x0+.7,box.x1-.7);goal.from.z=clip(goal.from.z,box.z0+.7,box.z1-.8)
