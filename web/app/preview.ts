@@ -6,7 +6,7 @@ import {arrived,travel} from '../travel'
 import {low,quality} from './apply'
 import {boardLine} from './format'
 import {app} from './state'
-import {asked,before} from '../interface/before'
+import {before} from '../interface/before'
 import {frame,raiseCrane,strike} from '../interface/before-scene'
 import {onScreen} from './screens'
 import {ui} from '../ui'
@@ -26,12 +26,17 @@ export function cancelPreview(){
  pendingMenu?.dispose()
  pendingMenu=undefined
 }
-export function previewArena(){
+export function previewArena(list=false){
  // The career has made its own page with the start list. The arena comes before it,
  // and that page is one press away.
- if(app.course.entry&&!ui.querySelector('.before')){if(asked.list){asked.list=false;return}before()}
+ if(app.course.entry&&!list&&!ui.querySelector('.before'))before()
+ raiseArena()
+}
+// Which page stands over it is settled by now: a journey that ends later must not
+// put the page before the ride over the start list.
+function raiseArena(){
  // Start the journey while the player reads the briefing.
- if(!arrived(app.course)){void travel(app.course).then(()=>{if(app.screen==='brief')previewArena()},()=>{});return}
+ if(!arrived(app.course)){void travel(app.course).then(()=>{if(app.screen==='brief')raiseArena()},()=>{});return}
  // With a graphics card the page becomes the arena as soon as it is built. The
  // page with its still is on the screen first.
  if(!app.view.software){

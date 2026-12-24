@@ -75,7 +75,7 @@ import type {Disk,Ride} from './vault'
 export type Host={
  disk():Disk,store():void,page(name:string,back?:string):void,home():void,toast(text:string):void
  time(t:number):string,colours(team:string):string,head(mount:number):string,coat(mount:number):string,help():number,setHelp(n:number):void,aids:string[]
- ride(c:Course,fatigue:number,from:number):void,tell(text:string,seconds:number):void,prime(c:Course,horse:number):void,preview():void
+ ride(c:Course,fatigue:number,from:number):void,tell(text:string,seconds:number):void,prime(c:Course,horse:number):void,preview(list:boolean):void
  // The first look at a show. False where there is none, otherwise `then` comes after it.
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
 }
@@ -359,7 +359,7 @@ export function careerPages(h:Host){
    map(plan,course,undefined,course.route,true,true)
   }
   centre(ui.querySelector('.order .me'),'.scroll')
-  h.preview()
+  h.preview(whole)
  }
  const courseMoves=(c:Course)=>test(c.id).length
 
