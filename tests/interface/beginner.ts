@@ -25,7 +25,7 @@ export class Beginner{
  private r:()=>number
  private known=new Set<string>();private told=0;private line?:Heard;private cue?:Heard
  private legs=0;private legging=0;private aimed=false;private folds=0;private plan=0;private planned=-1;private wander=0;private seen:[number,number][]=[];private holding=new Map<string,number>()
- private touch=0;private pause=0;private knock=0;private stopped=0;private waited?:Heard
+ private one?:string;private touch=0;private pause=0;private knock=0;private stopped=0;private waited?:Heard
  private later:[number,()=>void][]=[]
  // `schooled`: straight from the lessons. He knows by himself that the last strides want a leg.
  constructor(seed:number,public steady=1,private schooled=false){if(schooled)this.legs=30;this.r=rand(seed);this.input.device='keys'}
@@ -43,7 +43,9 @@ export class Beginner{
  // An instruction in words becomes a finger on a key.
  private obey(h:Heard|undefined){
   if(!h||clock<h.at)return
-  const t=h.text,keys=aidsIn(t).filter(k=>!['left','right','jump'].includes(k)&&!inTheAir.test(t))
+  const t=h.text,keys=aidsIn(t).filter(k=>!['left','right','jump','latL','latR'].includes(k)&&!inTheAir.test(t))
+  // In a turn the hand stays closed while the words stand, and the leg is one leg.
+  if(/Left turn|Right turn|Leave \{/.test(t)){if(/Leave/.test(t))for(const k of ['short','long']){this.holding.delete(k);this.input.press(k,false)}h.done=true;return}
   for(const k of keys){
    const before=t.slice(0,t.indexOf('{'+k+'}'))
    if(/\b(let go|release)\b[^.]*$/i.test(before)){if(!h.done){this.holding.delete(k);this.input.press(k,false)}}
@@ -71,7 +73,10 @@ export class Beginner{
  private leg(q:Seen,s:Float32Array){
   const h=this.line,own=s[St.Aids]>1&&!q.eased,rate=Math.max(.6,s[10])
   if(this.schooled&&q.near&&q.near.strides<8)this.legging=clock+.1
-  if(h&&clock>=h.at&&/\{jump\}|Keep it/.test(h.text))this.legging=clock+2.5
+  if(h&&clock>=h.at&&/\{jump\}|Keep it/.test(h.text)){this.legging=clock+2.5;this.one=undefined}
+  const one=h&&clock>=h.at?/\{(lat[LR])\} once a stride|with \{(lat[LR])\}/.exec(h.text):null
+  if(one){this.one=one[1]??one[2];this.legging=clock+1.2}
+  if(this.one&&clock>this.legging)this.one=undefined
   // A horse that has stopped under him twice for want of a leg gets one in every stride from then on.
   if(own&&h!==this.waited&&h&&clock>=h.at&&/waits for your legs/.test(h.text)){this.waited=h;this.stopped++}
   if(own&&(this.schooled||this.stopped>1))this.legging=clock+.1
@@ -81,7 +86,7 @@ export class Beginner{
   if(to>(own?.75/rate:.45))this.aimed=false
   if(this.aimed)return
   if(!this.plan)this.plan=.17+this.within(-1,1)*Math.max(.09,.24-.02*this.legs)*this.steady
-  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap('jump',own?/longer, in every/.test(h?.text??'')?this.within(.2,.32):this.within(.1,.2):.09);if(h&&clock>=h.at&&/\{collect\} and give, in every stride/.test(h.text))this.hold('collect',clock+this.within(.2,.3))}
+  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap(this.one??'jump',own?/longer, once a/.test(h?.text??'')?this.within(.2,.32):this.within(.1,.2):.09);if(h&&clock>=h.at&&/\{collect\} and give, once a stride/.test(h.text))this.hold('collect',clock+this.within(.2,.3))}
  }
  // Told to go with him, he waits for the horse to leave the ground: twice too late, and
  // then he sees it coming.

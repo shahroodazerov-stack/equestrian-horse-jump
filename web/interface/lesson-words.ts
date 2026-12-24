@@ -15,6 +15,8 @@ export type View={
  landed:number               // seconds since the last landing
  turn:-1|0|1                 // the line bends to the left or right within a stride or two
  far:number                  // metres to the next bend
+ ahead:-1|0|1                // the way of that bend, however far it is
+ round?:{leg:number,both:number,rein:number,pull:number} // legs and hands in this turn, once he is in it
  fit:-1|0|1                  // his stride wants to be shorter (below 0) or longer, or fits
  beats:number,idle:number    // legs that met his stride, and seconds since the last leg
  missed:boolean              // the last one came between two strides
@@ -44,7 +46,22 @@ export const lines:((v:View)=>Line)[]=[
   v.turn?v.turn>0?tr`Turn {right}.`:tr`Turn {left}.`:v.strides<14?tr`Look at the middle of the fence.`:tr`Straight on. Look for ${v.next}.`,
  // Leg in the beat
  v=>!v.canter?canter(v):v.next>v.last?tr`Through the flags.`:v.missed?between_():
-  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One push in every stride.`:v.power<.5||v.idle>2?tr`{jump} Legs, on every third beat.`:tr`Good canter. Keep it.`,
+  v.landed<1.2?tr`The turn took the power.`:!v.legs?tr`One push, once a stride.`:v.power<.5||v.idle>2?tr`{jump} Legs, on every third beat.`:tr`Good canter. Keep it.`,
+ // Round the leg
+ v=>{
+  if(!v.canter)return canter(v)
+  if(v.next>v.last)return tr`Through the flags.`
+  const left=v.ahead<0,r=v.round
+  if(r&&v.far<3.5){
+   if(!v.legs)return left?tr`Hold {long}, the outside rein.`:tr`Hold {short}, the outside rein.`
+   if(r.pull>.25&&r.pull>r.rein)return {now:left?tr`Leave {short}. {latL} turns.`:tr`Leave {long}. {latR} turns.`}
+   if(!r.leg)return left?tr`{left} with {latL}, once a stride.`:tr`{right} with {latR}, once a stride.`
+   if(r.rein<.3)return {now:left?tr`Hold {long} as well.`:tr`Hold {short} as well.`}
+   return left?tr`Both. {latL} once a stride, hold {long}.`:tr`Both. {latR} once a stride, hold {short}.`
+  }
+  if(v.ahead&&v.far<24&&v.next>1&&!isFinite(v.strides))return left?tr`Left turn. Left leg {latL}, right rein {long}.`:tr`Right turn. Right leg {latR}, left rein {short}.`
+  return v.missed?between_():v.legs&&(v.power<.5||v.idle>2)?tr`Straight. {jump} Both legs again.`:tr`Look for ${v.next}.`
+ },
  // Take and give
  v=>{
   if(!v.canter)return canter(v)
@@ -63,8 +80,8 @@ export const lines:((v:View)=>Line)[]=[
   if(!v.legs&&(inside||v.strides<7))return {stay:pair===2?tr`Hold {down}. {collect}, and let go.`:tr`Hold {up}.`}
   // A hand in every stride keeps him short, and the leg with it keeps him cantering. One that
   // stays closed he leans on.
-  if(pair===2)return inside||v.strides<7?{stay:v.against>.3?tr`Let go. ${v.horse} leans on you.`:tr`{collect} and give, in every stride. {jump} with it.`}:tr`${between} m again. Seven short strides.`
-  return !inside&&(v.landed<2.6||!v.legs)?tr`${between} m again. Five long strides.`:!inside&&v.landed<6?tr`Longer reins, {reinOut} twice.`:v.missed&&!inside?between_():{stay:tr`{jump} longer, in every stride.`}
+  if(pair===2)return inside||v.strides<7?{stay:v.against>.3?tr`Let go. ${v.horse} leans on you.`:tr`{collect} and give, once a stride. {jump} with it.`}:tr`${between} m again. Seven short strides.`
+  return !inside&&(v.landed<2.6||!v.legs)?tr`${between} m again. Five long strides.`:!inside&&v.landed<6?tr`Longer reins, {reinOut} twice.`:v.missed&&!inside?between_():{stay:tr`{jump} longer, once a stride.`}
  },
  // Go with him
  v=>{
@@ -100,7 +117,7 @@ export const lines:((v:View)=>Line)[]=[
 ]
 // What each lesson is there for. It stands at the edge of the picture and fills
 // while one rides.
-export const goals=[tr`Walk, trot, canter, leg, jump`,tr`Three fences in the middle`,tr`Power out of three turns`,tr`Take and give, four times`,tr`24 m in six, seven, five`,tr`Six fences, hands forward`,tr`Two doubles`,tr`Seven jumps clear`]
+export const goals=[tr`Walk, trot, canter, leg, jump`,tr`Three fences in the middle`,tr`Power out of three turns`,tr`Three turns, leg and rein`,tr`Take and give, four times`,tr`24 m in six, seven, five`,tr`Six fences, hands forward`,tr`Two doubles`,tr`Seven jumps clear`]
 // What happened, and what to try. First the numbers, then one instruction.
 export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:string,horse:string,way:-1|0|1=0):string{
  const cm=j?.off===undefined?0:Math.round(Math.abs(j.off)*100),side=j?.side??0,wide=Math.abs(side).toFixed(1)
@@ -126,6 +143,12 @@ export function wrong(j:Judged|undefined,why:Why|'past'|'order'|'lost',fence:str
 }
 export const offMiddle=(j:Judged)=>wrong(j,'line',j.fence,'')
 export const counted=(rode:number,asked:number)=>rode>asked?tr`${rode} strides. ${asked} was the plan. Longer.`:tr`${rode} strides. ${asked} was the plan. Shorter.`
+// Legs and hands in a turn to the left (below 0) or to the right.
+export const noLeg=(way:number)=>way<0?tr`No inside leg. {latL} once a stride, all the way round.`:tr`No inside leg. {latR} once a stride, all the way round.`
+export const straightOn=(way:number)=>way<0?tr`Both legs send him straight. In the turn {latL} alone.`:tr`Both legs send him straight. In the turn {latR} alone.`
+export const noRein=(way:number)=>way<0?tr`Nothing held him outside. Hold {long} through the turn.`:tr`Nothing held him outside. Hold {short} through the turn.`
+export const heavyRound=(way:number,fence:string)=>way<0?tr`Heavy at the end of the turn. Hold {long} until you see ${fence}.`:tr`Heavy at the end of the turn. Hold {short} until you see ${fence}.`
+export const pulled=(way:number)=>way<0?tr`Pulled round on the inside rein. Leave {short}, {latL} turns.`:tr`Pulled round on the inside rein. Leave {long}, {latR} turns.`
 export const powerless=()=>tr`No power out of the turn. {jump} once a stride.`
 export const heavy=(leant:boolean)=>leant?tr`You held on. One stride, then let go.`:tr`Heavy. {collect} in the turn for one stride, and let go.`
 // After the second time something is taken off the rider's hands, once.

@@ -1,6 +1,6 @@
 // Which lessons somebody has ridden, read from the best results in the save.
 // A lesson counts once it was ridden without a fault. The four lessons of the
-// first version of the game count for these eight.
+// first version of the game count for all of these.
 import {formerly,lessons} from '../../content/lessons'
 import type {Course} from '../../content/courses'
 type Best=Record<string,number>

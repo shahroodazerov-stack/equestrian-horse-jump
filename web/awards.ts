@@ -4,7 +4,7 @@
 import {tr} from '../content/text'
 export const awards={
  first:[tr`Clear round`,tr`Finish a round without a fault`],
- lesson:[tr`Eight lessons`,tr`Ride all eight lessons clear`],
+ lesson:[tr`The lessons`,tr`Ride every lesson clear`],
  gold:[tr`Speed Derby`,tr`Win a Speed Derby`],
  grandprix:[tr`Grand Prix`,tr`Win a Grand Prix`],
  jumpoff:[tr`Double clear`,tr`Clear both rounds of a Grand Prix`],

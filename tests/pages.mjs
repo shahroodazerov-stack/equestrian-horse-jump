@@ -326,10 +326,10 @@ try{
  }
  if(!only||only==='lesson'){
   // The first lesson on his own legs, in a beat that is only roughly the horse's. The
-  // other seven with all the help there is: the hands never hold anything.
+  // other eight with all the help there is: the hands never hold anything.
   const p=await open()
   await act(p,'lesson')
-  for(let n=0;n<8;n++){
+  for(let n=0;n<9;n++){
    if(n===1){
     await p.evaluate(()=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');delete c.aids;localStorage.setItem('athens-04',JSON.stringify({...c,help:0}))})
     await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>window.ride());await act(p,'lesson')
@@ -339,7 +339,7 @@ try{
    await p.keyboard.press('KeyW')
    if(!n)await legs(p)
    // It comes with the next picture, and a busy machine takes its time for one.
-   await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
+   await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<8?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===8))
    await p.evaluate(()=>{window.warp=5})
    await p.locator('.after').waitFor({timeout:240000});await p.evaluate(()=>{window.warp=1})
    assert.match(await heading(p),/^Clear$/i,'Lesson '+(n+1));assert.match(await p.locator('.five .mine').innerText(),new RegExp('^'+(n+1)+'\\b'),'Its line in the row of the lessons')
@@ -347,7 +347,7 @@ try{
    // She says something about a fence, or nothing. One press for the rest of
    // it, and every fence on it.
    if(await p.locator('.after .why').count())assert.match(await p.locator('.after .why').innerText(),/\d|jumps|fences|strides|doubles|course/)
-   if(n===7){
+   if(n===8){
     await act(p,'whole');assert.equal(await p.locator('.fencerow .fence').count(),7);assert.equal(await p.locator('.ridden .gate').count(),9)
     await sound(p,'The whole report');await reach(p,'The whole report')
     // The fence under the cursor is the one that is told about, with the time on the way there.
@@ -357,7 +357,7 @@ try{
     await act(p,'whole')
    }
    // The plate has the cursor: from the finish to the next start it is one key.
-   if(n<7){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
+   if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
@@ -370,7 +370,7 @@ try{
   await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
   assert.equal(await p.locator('.home nav button').count(),10,'All that one can do, as a list, and the settings')
   assert.match(await p.locator('[data-act=first-class]').getAttribute('data-fact'),/London, 1\.10 m/)
-  console.log('Lesson: eight clear rounds on the marks')
+  console.log('Lesson: nine clear rounds on the marks')
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'before-ride')
   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
