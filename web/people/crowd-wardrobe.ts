@@ -59,7 +59,7 @@ const amount=(kit:string,t:number)=>{
 // Who dresses for it when the rain is on the radar: shirts and tweed stay in the wardrobe, jackets and scarves come out.
 export function guestList(kits:string[],c?:Course,chill=0){
  const p=placeOf(c),t=Math.min(3,coolness(c)+chill),mix={g:0,a:.05,b:.06,...p.who},n={a:0,b:0,g:0,o:0}
- const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55*(chill>.9?.6:1):chill>.9&&k.includes('S')&&k.includes('M')?.34:k.includes('h')?(chill?.1:1)*(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
+ const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55*(chill>.9?.6:1):chill>.9&&k.includes('S')?.34:k.includes('h')?(chill?.1:1)*(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
  raw.forEach((v,i)=>n[kind(kits[i])]+=v)
  const rest=1-mix.g-mix.a-mix.b,to={g:mix.g,a:mix.a,b:mix.b,o:Math.max(0,rest)}
  return raw.map((v,i)=>{const k=kind(kits[i]);return n[k]?v/n[k]*to[k]:0})

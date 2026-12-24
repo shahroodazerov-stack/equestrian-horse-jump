@@ -591,7 +591,7 @@ def one(a):
     data, work, kind, i = a; global SHOP
     try: SHOP
     except NameError: SHOP = (Library(data + '/mpfb/data', data + '/sys'), Closet(data))
-    if len(SHOP[1].cache) > 60: SHOP[1].cache.clear()          # two of these run beside a browser in 15 GB
+    if len(SHOP[1].cache) > 24: SHOP[1].cache.clear()          # two of these run beside a browser in 15 GB
     try: couple(i, SHOP, work) if kind == 'pair' else build(data, kind, i, SHOP, work)
     except Exception as e:
         import traceback; traceback.print_exc(); print('FAILED', kind, i, e, flush=True)
@@ -603,7 +603,7 @@ def main():
         from multiprocessing import Pool
         os.makedirs(work, exist_ok=True)
         if len(people) == 1: return one((data, work, *people[0]))
-        with Pool(int(os.environ.get('JOBS', 2))) as pool:
+        with Pool(int(os.environ.get('JOBS', 2)), maxtasksperchild=4) as pool:      # they grow, and memory is short here
             for _ in pool.imap_unordered(one, [(data, work, k, i) for k, i in people]): pass
     elif what == 'proof': proof(work, rest[0], people, opts)
     elif what == 'splice':

@@ -173,7 +173,7 @@ export function rain(sc:T.Scene,list:Guest[],w:Shower,course:Course|undefined,lo
  // stands. Hood and shoulders are measured from the head, the rest from the hips.
  // `bound` says which of them, and `turn` the way the cloth faces.
  const garment=(whole:boolean)=>{
-  const sit:number[]=[],up:number[]=[],bound:number[]=[],turn:number[]=[],index:number[]=[],bands:[number,number,number][]=[[.092,.205,.093],[.02,.226,.113],[-.072,.196,.106],[-.138,.09,.052]],N=9
+  const sit:number[]=[],up:number[]=[],bound:number[]=[],turn:number[]=[],index:number[]=[],bands:[number,number,number][]=[[.092,.205,.093],[.02,.226,.113],[-.072,.196,.106],[-.138,.09,.052]],N=13
   let k=0;const add=(a:number[],b:number[],part_:number,n:number[])=>{sit.push(...a);up.push(...b);bound.push(part_);turn.push(...n);return k++}
   for(const [i,[x,top,wide]] of bands.entries())for(let j=0;j<N;j++){const q=(j/(N-1)-.5)*2*2.45,y=.066+(top-.066)*cos(q)*(cos(q)<0?.95:1),p=[x-(i===0?.035*max(0,-cos(q)):0)+(i===0?.012*cos(q):0),y,wide*sin(q)*(Math.abs(q)>1.6?.92:1)];add(p,p,0,[i===0?.25:i===1?-.05:i===2?-.55:-1,cos(q),sin(q)])}
   for(let i=0;i<3;i++)for(let j=0;j<N-1;j++){const a=i*N+j,b=a+1,c=a+N,d=c+1;index.push(a,c,b,b,c,d)}

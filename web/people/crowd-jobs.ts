@@ -56,7 +56,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // The course builder where most of the course can be seen, on open ground.
  let view=-1,place:number[]|undefined
  for(let x=-36;x<=36;x+=3)for(let z=-46;z<=46;z+=3){const room=free(x,z,.9);if(room<4.6||taken(x,z,9))continue;const score=min(room,7)-.05*hypot(x,z)-.03*abs(z-18);if(score>view){view=score;place=[x,z]}}
- if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2))
+ if(place)out.push(worker(place[0],place[1],atan2(-place[0],-place[1]+4),'builder','job1',cast.official[0],5.2,{cloth:0x4a4f38}))
  return out
 }
 // Whoever already works on the grass, set there by the venue: they get bones too.
