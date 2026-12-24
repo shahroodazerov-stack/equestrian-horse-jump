@@ -326,7 +326,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  }
  const balconies=!dress&&stop.scene==='hall'?hosts():[]
  terraces(bays,guests,balconies)
- if(!dress)photographers()
+ if(!dress)photographers(undefined,c.circuit?.site)
  const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.

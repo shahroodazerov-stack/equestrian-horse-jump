@@ -8,7 +8,7 @@ import {lamp} from '../bulbs'
 import {glazing,pane} from '../glazing'
 import type {Patron} from '../terrace'
 import {Body,along,type P3} from './body'
-import {bin,extinguisher,live,lot,thrown,tied} from './lived'
+import {bin,extinguisher,live,lot,site,thrown,tied} from './lived'
 import {habit,paint,settle,structure,type Finish,type Open} from './surfaces'
 
 const {sin,cos,PI,floor,round,hypot,atan2,max,min,abs,ceil}=Math
@@ -169,8 +169,8 @@ export function bank(k:Work,o:Bank){
  if(!low){
   // What a day leaves on the front of a stand: marks of water at the joints, a coat or a rug over the rail.
   b.wall(o.wall??P.concrete(),0,[o.x0,0,Z+.1],[o.x1,0,Z+.1],foot,top,[1,0,0]);for(let i=1;i<bays*2;i++){const x=o.x0+i*(o.x1-o.x0)/bays/2,t=lot([x,foot,Z]);if(t<.6)b.drip(0,[x+.2*(t-.3),top,Z+.1],.14+.4*t,.4+1.6*t*t,.6+.2*t)}
-  {const t=lot([o.x0,o.x1,Z],5);if(o.x1-o.x0>8&&t<.7)tied(b,o.x0+(.2+.55*lot([o.x1,Z,1],6))*(o.x1-o.x0),top+.32,Z+.13,2.4+1.3*t,lot([o.x0,Z,3],7))}
-  for(let i=0,n=round((o.x1-o.x0)/11);i<n;i++){const t=lot([i,o.x0,Z],2),x=o.x0+(i+.15+.7*t)*(o.x1-o.x0)/n;if(t<.35)thrown(b,x,top+.78,Z,.2+.14*lot([i,o.x0,Z],3),[0x34506e,0x8d2f2f,0xd8cfb8,0x3d5a43,0x7d6b4d,0x2a2d31][floor(t*31)%6],t)}
+  if(o.x1-o.x0>8)tied(b,o.x0,o.x1,top+.32,Z+.13)
+  for(let i=0,n=round((o.x1-o.x0)/11);i<n;i++){const t=lot([i+site()*.37,o.x0,Z],2),x=o.x0+(i+.15+.7*t)*(o.x1-o.x0)/n;if(t<.35)thrown(b,x,top+.78,Z,.2+.14*lot([i,o.x0,Z],3),[0x34506e,0x8d2f2f,0xd8cfb8,0x3d5a43,0x7d6b4d,0x2a2d31][floor(t*31)%6],t)}
  }
  for(const e of o.exits??[])exit(k,o,e)
 }

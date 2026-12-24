@@ -113,15 +113,15 @@ export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3,more=0){
 }
 // The knee between hip and ankle. Each turn of the loop brings it closer to where the
 // leg asks for it. lift says how far the calf keeps it off the saddle, and short how far
-// leg and joint are from reaching that place.
+// leg and joint are from reaching that place. snug: a knee that holds on closes by this.
 export type Lengths={thigh:number,shin:number,hip:number}
 const forward=V(0,0,1)
-export function kneeOf(room:Room,leg:Lengths,hip:Vector3,foot:Vector3,turns=4,follow?:(lift:number)=>void,more=0){
+export function kneeOf(room:Room,leg:Lengths,hip:Vector3,foot:Vector3,turns=4,follow?:(lift:number)=>void,more=0,snug=0){
  let wide=.285,knee=V(),lift=0
  for(let i=0;i<turns;i++){
   knee=bendJoint(hip,foot,leg.thigh,leg.shin,1,V(.21,1.365,wide),forward)
   const on=kneeOn(room,[hip.x,hip.y,hip.z],[knee.x,knee.y,knee.z],[foot.x,foot.y,foot.z],more)
-  wide=on.z;lift=on.z-on.saddle;follow?.(lift)
+  wide=on.z-snug;lift=on.z-on.saddle;follow?.(lift)
  }
  return {knee,lift,short:wide-knee.z}
 }

@@ -12,6 +12,8 @@ import {soakPair} from '../../light/soak'
 import {separate,withDetail} from '../../mesh'
 import {pair} from '../../pair'
 import {receiveLight} from '../../riding-light'
+import {riderOf} from '../../people/ride-rivals'
+import {loadRider,riderReady} from '../../rider'
 import {pronounOf} from '../pronouns'
 import type {Course} from '../../../content/courses'
 import type {Placed} from './when'
@@ -28,6 +30,8 @@ export function looksOf(who:Placed,taken:readonly string[]=[]){
  const body=sex==='he'?1:sex==='she'?(r()<.5?0:2):Math.floor(r()*3)
  const white=['none','none','sock','pastern'],horse:Horse={...stock.horses[shape],...set.horse,name:who.horse,coat,face:pickOf(r,['none','star','stripe','star','snip']),legs:[0,1,2,3].map(()=>pickOf(r,white)) as Horse['legs'],mane:'plaited',bonnet:r()<.5?'plain':'none',boots:'open',breast:'plate',rider:body}
  const rider:Rider={...stock.riders[body],...set.rider,name:who.name,team:who.team,number:100+Math.floor(r()*250),hair:pickOf(r,['brown','dark','blonde','chestnut','black'])}
+ // Halvard, Luana and Valentin come as themselves.
+ const rival=riderOf(who.name);if(rival)return {mount:shape,horse,rider:rival.kit,who:rival.who,build:builds[shape]}
  return {mount:shape,horse,rider,who:body,build:builds[shape]}
 }
 // These pairs are never seen as close as yours. Hairs, stitches and buttons stay away,
@@ -79,5 +83,14 @@ export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,take
   })
   mats.forEach(m=>{if(!m.userData.kept)m.dispose()})
  }}
+}
+// The bodies of Halvard, Luana and Valentin are not there from the start. True as long as the one
+// of this name is on its way: whoever draws him waits. If it can't be had, somebody else sits
+// there in his clothes, as rider() does it.
+const asked=new Map<number,boolean>()
+export function fetching(name:string):boolean{
+ const n=riderOf(name)?.who;if(n===undefined||riderReady(n))return false
+ if(!asked.has(n)){asked.set(n,true);loadRider(n).catch(()=>{}).then(()=>asked.set(n,false))}
+ return asked.get(n)!
 }
 export const coatOf=(who:Placed,taken:readonly string[])=>looksOf(who,taken).horse.coat
