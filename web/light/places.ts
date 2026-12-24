@@ -29,9 +29,10 @@ export type Spot={
  blow?:number                      // metres a second that the shadows of the clouds travel
 }
 type Three=[number,number,number]
-// The sand of a show is quartz with felt in it, grey-beige. The table in
-// web/harrow.ts paints it the colour of a beach at sunset, so it is cooled here.
-export const sandTone:Three=[1,1,1]
+// The sand of a show is quartz with felt in it, grey-beige. Under a noon sun the paint in
+// web/harrow.ts came out at a lightness of 74 to 80, and photographs of rings lie
+// between 62 and 76. Darker sand also lets the camera open, for white rails and the horse.
+export const sandTone:Three=[.79,.79,.785]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 export const spots:Record<string,Spot>={
  // One in the afternoon in July. The sun is nearly overhead, the sky pale.
@@ -56,17 +57,17 @@ export const spots:Record<string,Spot>={
  // Overcast. The sand is still damp.
  london:{plate:31,rig:s(.6,[1.0,1,1.0],2.8,1.44,.0006),clouds:false,damp:.34,row:'flat'},
  // Big clouds, sun in between.
- hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken'},
+ hickstead:{plate:22,sun:[-104,50],rig:s(3.8,[1.04,1,.94],1.8,1.34,.0004,{disc:false}),clouds:[.50,.66],row:'broken',mood:{leaf:.34}},
  // Noon in May.
  versailles:{plate:20,sun:[72,56],rig:s(5.3,[1.05,1,.92],1.25,1.32,.0004),clouds:[.18,.60]},
- // Three in the afternoon in July.
- chantilly:{plate:1,sun:[-128,48],rig:s(5.4,[1.06,1,.91],1.15,1.34,.0003),clouds:[.28,.66]},
+ // Three in the afternoon in July. The paint of its sand and that of Stockholm is pink.
+ chantilly:{plate:1,sun:[-128,48],rig:s(5.4,[1.06,1,.91],1.15,1.34,.0003),clouds:[.28,.66],sand:[.745,.79,.77]},
  // Thin cloud high up, a soft edge on every shadow.
  labaule:{plate:6,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
  // White cloud, the sun behind its edge. Dry.
  hamburg:{plate:22,turn:120,sun:[-60,54],rig:s(2.7,[1.03,1,.95],2.3,1.36,.0004,{disc:false}),clouds:[.44,.50],row:'broken'},
  // One in the afternoon in June.
- stockholm:{plate:16,sun:[-98,50],rig:s(5.4,[1.05,1,.92],1.15,1.34,.0003),clouds:[.22,.62]},
+ stockholm:{plate:16,sun:[-98,50],rig:s(5.4,[1.05,1,.92],1.15,1.34,.0003),clouds:[.22,.62],sand:[.75,.79,.785]},
  // Clear, and cloud over the hills.
  stgallen:{plate:14,sun:[112,54],rig:s(5.6,[1.05,1,.93],1.1,1.32,.0002),clouds:[.24,.66]},
  // Overcast, the ground damp.
@@ -90,7 +91,7 @@ export const spots:Record<string,Spot>={
  // Dry and clear, two in the afternoon.
  sydney:{plate:0,sun:[-116,48],rig:s(5.7,[1.06,1,.92],1.0,1.32,.0004),clouds:false,mood:{balance:[1.01,1,.99]}},
  // The last hour of sun on the rock. It is known for that.
- alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.88,.85,.79],mood:{balance:[1.015,1,.98]}},
+ alula:{plate:24,sun:[104,16],rig:s(5.0,[1.20,.99,.70],.90,1.62,.0004),clouds:false,row:'late',sand:[.80,.84,.86],mood:{balance:[1.015,1,.98]}},
  // Clear after the wind.
  ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
  // Cloud from the sea, the sun behind it now and then.
