@@ -35,12 +35,11 @@ function through(c:T.PerspectiveCamera,e:Eye,aspect:number){
 const up=3.6,claps=5.2
 // The gate is open while they are in it, and somebody shuts it behind the last of them.
 const shuts=9.1
-let gate:{leaf:Object3D,open:number}|undefined,on_:Stage|undefined
+let on_:Stage|undefined
 onVenue('farewell',({scene})=>{
  const leaf=scene.getObjectByName('Gate leaf')?.parent;if(!leaf)return
  return {update(){if(on_)leaf.rotation.y=on_.gate*PI/2}}
 })
-void gate
 // Ahead of the middle of the horse and to its right, on the ground of the ring.
 const spot=(s:Float32Array,ahead:number,right:number,y=0)=>V(s[1]+sin(s[3])*ahead+cos(s[3])*right,s[33]+y,-(s[2]+cos(s[3])*ahead-sin(s[3])*right))
 // `phi` is where somebody looks: 0 ahead with the horse, a quarter turn to its right.
