@@ -60,6 +60,8 @@ const pars=`
  void flesh(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
   float shadow=clamp(max(lit.r,max(lit.g,lit.b))/max(max(full.r,max(full.g,full.b)),1e-5),0.,1.);
   float own=reach(L);shadow*=own;lit*=own;
+  // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
+  N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
   vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.);
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.86)),L),dot(normalize(mix(N,Ng_,.52)),L),dot(normalize(mix(N,Ng_,.30)),L));
   vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.42,.25,.17))*(1.-.45*deep);
