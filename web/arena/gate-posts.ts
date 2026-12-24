@@ -8,22 +8,23 @@ import {arc,Craft,craftMaterial,gilt,iron,M,painted,type Mat,type P3} from './fe
 import {prism} from './fences-parts'
 import {artwork,hasArt} from './fences-paint'
 import {curve,line,rope,cloth} from './gate-things'
+import {goesOut,railLeaf} from './rail-lane'
 const {PI,sin}=Math
 type Post='square'|'log'|'ball'|'stone'|'pipe'|'brick'|'lime'|'bollard'|'iron'|'spar'|'slim'
-type Leaf='braced'|'field'|'mesh'|'pales'|'cloth'|'rope'|'slip'|'planks'|'iron'|'pipe'
+type Leaf='rail'|'braced'|'field'|'mesh'|'pales'|'cloth'|'rope'|'slip'|'planks'|'iron'|'pipe'
 type Lane='board'|'three'|'pipe'|'rope'|'chain'|'planks'|'pole'|'wire'
 type Made={post:Post,leaf:Leaf,lane:Lane,a:number,b:number,c:number}
 const made=(post:Post,leaf:Leaf,lane:Lane,a:number,b:number,c=b):Made=>({post,leaf,lane,a,b,c})
 // a: the posts, b: leaf and rails, c: a second paint. In the order of `stops`.
 const rows:Made[]=[
- made('lime','braced','rope',0xf4f1ea,0x2a6ba6,0xe8e2d2),made('square','field','board',0x5a4433,0x5f4937,0x17503f),made('log','pipe','pole',0x8a6238,0x8f2c24,0x9a7248),made('iron','iron','three',0x1b5a3f,0x1b5a3f,0xd9b35a),
- made('stone','rope','chain',0xd2c19f,0x4a4438,0x7b3a36),made('iron','pales','three',0x5f8a7c,0xf0ece0,0xc9a24f),made('bollard','rope','rope',0x2b3036,0xf5f1e6,0xb32a35),made('stone','planks','board',0xdccba4,0x6b4a2c,0xb98a45),
- made('pipe','cloth','pipe',0xb9bfc2,0xd5232b,0xfbfaf6),made('iron','braced','three',0x16191c,0xf0ece2,0x1a2a4f),made('ball','field','three',0xf3f0e6,0xf3f0e6,0x24456b),made('stone','iron','chain',0xe0d5ba,0x1f3f7a,0xc9a24a),
- made('stone','braced','three',0xd8c9a6,0x6d2238,0xe9dfc6),made('spar','cloth','rope',0xf6f3ea,0x1f5fa8,0xfaf7ee),made('brick','field','board',0x8a4432,0x7d6a52,0xd9cfbc),made('square','planks','board',0x1f4f91,0x7b4638,0xf3c63c),
- made('log','slip','pole',0x9b7347,0xb98c57,0x9b3029),made('square','mesh','three',0xf6f4ec,0x1f4e9c,0xef7d22),made('bollard','rope','rope',0xa9a294,0xe6dcc4,0xc8352e),made('ball','braced','board',0xf4f2ea,0xf4f2ea,0x1f6a4d),
- made('pipe','pales','rope',0x7fd0cb,0xfbf7ee,0xf2a7a0),made('pipe','mesh','pipe',0x3b4650,0x59656d,0xd8a62c),made('lime','planks','board',0xe0873a,0x0f6a52,0xf7efdc),made('log','slip','rope',0x7d4a2a,0x9d6a40,0x1b7a50),
- made('square','pales','board',0xa42828,0x2f2a26,0xc79a4a),made('slim','slip','three',0xb98d5a,0xb59a5c,0x2b2622),made('pipe','pipe','wire',0x9aa2a4,0x8d9698,0xa9542f),made('stone','rope','rope',0xc4814e,0xcfb084,0x5d2e20),
- made('spar','pales','rope',0xc9b592,0xf3eee0,0x1f74a8),made('lime','braced','three',0xf8f5ec,0x2456a4,0xe5b444),made('lime','iron','board',0xfaf7ee,0x23282a,0xb5653c),made('iron','pales','three',0x1f7f95,0xe9e2cf,0xc9432f)
+ made('lime','braced','rope',0xf4f1ea,0x2a6ba6,0xe8e2d2),made('square','field','board',0x5a4433,0x5f4937,0x17503f),made('log','pipe','pole',0x8a6238,0x8f2c24,0x9a7248),made('iron','rail','three',0x1b5a3f,0x1b5a3f,0xd9b35a),
+ made('stone','rope','chain',0xd2c19f,0x4a4438,0x7b3a36),made('iron','rail','three',0x4f7466,0x4f7466,0xc9a24f),made('bollard','rope','rope',0x2b3036,0xf5f1e6,0xb32a35),made('stone','iron','board',0xdccba4,0x5d462f,0xc79a52),
+ made('pipe','rail','pipe',0xb9bfc2,0xd5232b,0xd5232b),made('iron','iron','three',0x16191c,0x1a2028,0xc9a24a),made('ball','field','three',0xf3f0e6,0xf3f0e6,0x24456b),made('stone','iron','chain',0xe0d5ba,0x1f3f7a,0xc9a24a),
+ made('stone','pipe','three',0xd8c9a6,0xf8f7f1,0xe9dfc6),made('spar','rail','rope',0xf6f3ea,0x1f5fa8,0xfaf7ee),made('brick','field','board',0x8a4432,0x7d6a52,0xd9cfbc),made('square','rail','board',0xf1ede1,0x702e24,0x702e24),
+ made('log','slip','pole',0x9b7347,0xb98c57,0x9b3029),made('pipe','pipe','three',0xa9b1b4,0xa9b1b4,0xef7d22),made('bollard','slip','rope',0xa9a294,0xa39a8c,0xc8352e),made('ball','braced','board',0xf4f2ea,0xf4f2ea,0x1f6a4d),
+ made('pipe','pipe','rope',0x7fd0cb,0xfbfaf5,0xf2a7a0),made('pipe','pipe','pipe',0x24282b,0x2c3236,0xd8a62c),made('lime','planks','board',0xe0873a,0x0f6a52,0xf7efdc),made('log','slip','rope',0x7d4a2a,0x9d6a40,0x1b7a50),
+ made('square','rail','board',0x861f20,0xb98f45,0x2f2a26),made('slim','rail','three',0x4a3a2e,0xb59a5c,0x2b2622),made('log','pipe','wire',0x8f8a80,0x8d9698,0xa9542f),made('lime','slip','rope',0xb97a50,0x86654a,0x9a5f3c),
+ made('spar','rail','rope',0xc9b592,0xf3eee0,0x1f74a8),made('lime','braced','three',0xf8f5ec,0x4d3a2d,0xe5b444),made('lime','slip','board',0xfaf7ee,0x94785a,0xc8a14e),made('iron','iron','three',0x2a4b46,0x2a4b46,0xc9a24a)
 ]
 export const gateMade=(site:number)=>rows[site]??rows[10]
 const oak=(c:number,wear=.8)=>M('oak',c,{rough:.7,wear}),steel=M('zinc',0xa8b0b3,{rough:.42,metal:.6,wear:.6})
@@ -55,7 +56,7 @@ const lanes:Record<Lane,(k:Craft,q:Made,s:number,z:number)=>void>={
  wire(k,{a},s,z){k.box(oak(0x9a8a74,1),s*2.86,.60,z+3,.12,1.20,.11,{b:.012});k.rod(worn(a),[s*2.86,1.12,z],[s*2.86,1.12,z+3],.025,.025,8);for(const y of [.35,.62,.88])k.rod(steel,[s*2.86,y,z],[s*2.86,y-.01,z+3],.0035,.0035,4)}
 }
 // The leaf along +x from its hinge.
-const leaves:Record<Leaf,(k:Craft,q:Made)=>void>={
+const leaves:Record<Exclude<Leaf,'rail'>,(k:Craft,q:Made)=>void>={
  braced(k,{b,c}){const m=worn(b),w=5.30;for(const y of [.31,.62,1.14])k.box(m,w/2+.06,y,0,w,.105,.045,{b:.006,rz:.0015*(y*7%2-1)});for(const x of [.10,2.71,5.30])k.box(m,x,.73,.0,.11,1.02,.07,{b:.006});for(const [x0,x1] of [[.12,2.66],[5.26,2.76]])k.beam(m,[x0,.32],[x1,1.12],.035,.08,.025);k.box(steel,5.33,1.02,.05,.16,.03,.03);void c},
  field(k,{b}){const m=light(b)>.8?worn(b):oak(b,.95);for(const [i,y] of [.26,.46,.68,.92,1.20].entries())k.box(m,2.70,y,0,5.26,.088,.03,{b:.004,rz:i===2?.004:-.001*i});k.box(m,.08,.80,0,.10,1.34,.075,{b:.008});k.box(m,5.32,.70,0,.075,1.14,.06,{b:.008});k.beam(m,[.10,1.44],[1.75,1.22],0,.09,.05);for(const [a,h,b2,h2] of [[.14,.24,2.6,1.22],[2.6,1.22,3.3,.24],[2.6,.24,2.6,1.22]])k.beam(m,[a,h],[b2,h2],.028,.07,.022);for(const y of [.30,1.20])k.box(iron(0x2a2826,{wear:.9}),.42,y,.022,.75,.045,.012)},
  mesh(k,{b,c}){const m=worn(b,.9);k.bar(m,[[.10,.20],[.10,1.18],[5.28,1.18],[5.28,.20]],0,.044,0,true);k.rod(m,[2.69,.20,0],[2.69,1.18,0],.018,.018,8);for(let i=1;i<42;i++)k.rod(steel,[.10+i*.123,.21,0],[.10+i*.123,1.17,0],.0028,.0028,3);for(const y of [.38,.58,.78,.98])k.rod(steel,[.10,y,0],[5.28,y,0],.0028,.0028,3);k.box(worn(c),4.75,1.0,.03,.62,.22,.006,{b:0})},
@@ -70,7 +71,7 @@ const leaves:Record<Leaf,(k:Craft,q:Made)=>void>={
  pipe(k,{b}){const m=worn(b,.95);k.bar(m,[[.10,.24],[.10,1.20],[5.10,1.20],[5.28,1.04],[5.28,.24]],0,.050,0,true);for(const y of [.48,.72,.96])k.rod(m,[.10,y,0],[5.27,y-.004,0],.019,.019,8);for(const x of [1.8,3.55])k.rod(m,[x,.24,0],[x,1.20,0],.019,.019,8)}
 }
 const half:Partial<Record<Post,number>>={stone:.28,brick:.27,lime:.26,bollard:.21,log:.18,iron:.17,ball:.145,pipe:.12,spar:.10,slim:.09}
-export function gatePosts(k:Craft,site:number){const q=gateMade(site);for(const s of [-1,1]){k.in(s*(2.72+(half[q.post]??.12)),0,0,()=>posts[q.post](k,q,s),{ry:.02*s*(site%3-1),rz:.006*((site*7+s)%3-1)});for(const z of [0,3])lanes[q.lane](k,q,s,z)}}
+export function gatePosts(k:Craft,site:number){const q=gateMade(site);for(const s of [-1,1]){k.in(s*(2.72+(half[q.post]??.12)),0,0,()=>posts[q.post](k,q,s),{ry:.02*s*(site%3-1),rz:.006*((site*7+s)%3-1)});if(!goesOut(site))for(const z of [0,3])lanes[q.lane](k,q,s,z)}}
 // Between the earth of the way and the paving of the walk lies an edging: sleepers where the
 // show stands on a meadow, stone in town. It covers the seam between the two grounds.
 const kerbs=(k:Craft,site:number,low:boolean)=>{
@@ -79,10 +80,12 @@ const kerbs=(k:Craft,site:number,low:boolean)=>{
 }
 // The rest of the lane, as far as somebody looks back to it (a chain costs more than a
 // board), and how far a post reaches along the rail.
-export const laneOn=(k:Craft,site:number,low:boolean)=>{const q=gateMade(site);kerbs(k,site,low);for(const s of [-1,1])for(let z=6;z<=(q.lane==='chain'?low?0:6:q.lane==='rope'?low?6:9:low?9:15);z+=3)lanes[q.lane](k,q,s,z)}
-export const postReach=(site:number)=>2.72+2*(half[gateMade(site).post]??.12)
+export const laneOn=(k:Craft,site:number,low:boolean)=>{const q=gateMade(site);kerbs(k,site,low);if(goesOut(site))return;for(const s of [-1,1])for(let z=6;z<=(q.lane==='chain'?low?0:6:q.lane==='rope'?low?6:9:low?9:15);z+=3)lanes[q.lane](k,q,s,z)}
+export const postReach=(site:number)=>2.72+(gateMade(site).post==='ball'?.23:2*(half[gateMade(site).post]??.12))
+// Beside a post that is slimmer than the rail is deep, the rail ends on a post of its own.
+export const slender=(site:number)=>['iron','bollard','pipe','spar','slim'].includes(gateMade(site).post)
 // Where the top of the posts is, for whoever hangs something over them.
 export const postTop=(site:number)=>({square:1.70,log:1.66,ball:1.86,stone:1.56,pipe:1.54,brick:1.60,lime:1.55,bollard:1.12,iron:1.92,spar:1.66,slim:1.52})[gateMade(site).post]
 export function gateLeaf(door:T.Object3D,site:number,low:boolean){
- const k=new Craft(low,site+811,low?.35:.75);leaves[gateMade(site).leaf](k,gateMade(site));const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Gate leaf';door.add(m)
+ const k=new Craft(low,site+811,low?.35:.75);const q=gateMade(site);q.leaf==='rail'?railLeaf(k,site):leaves[q.leaf](k,q);const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Gate leaf';door.add(m)
 }

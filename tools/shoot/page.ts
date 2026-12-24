@@ -12,6 +12,10 @@ import {relief} from '../../web/wild-relief'
 import {courseAt,visit,tracks,stops} from '../../content/circuit'
 import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
+import {freeId,freeRide} from '../../content/home'
+import {homeCourse} from '../../content/exercises'
+import {formerly,lessons} from '../../content/lessons'
+import {yard} from '../../web/home/light'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
 import {packAssists,St,stateSize} from '../../content/ride-events'
@@ -22,7 +26,7 @@ import * as school from './school'
 import {study} from '../../web/horse/pace-change'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={course?:string,hour?:number[],round?:boolean,calm?:boolean,weather?:number[],turn?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -85,6 +89,8 @@ export async function open(canvas:HTMLCanvasElement){
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c
   return new Run(wasm,c,mount%3,d.help,0,3,d)
  }
+ // What is ridden at home, by its id. The newest riding makes the round.
+ const homely=(id:string):Course=>id===freeId?freeRide():homeCourse(id)??[...lessons,...formerly].find(c=>c.id===id)??(()=>{throw Error('There is no course '+id+' at home.')})()
  let field:Run|undefined,key='',run=arena,hung:string|undefined
  const rings:Run[]=[],rides_:Record<string,Run>={},visited=new Set<string>()
  // One pixel read back waits for everything that was asked before it.
@@ -101,14 +107,17 @@ export async function open(canvas:HTMLCanvasElement){
   const clothes=JSON.stringify(way.yard)
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
-  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.turn,ask.rider,ask.saved?.id,round,way.preset].join()
+  const hour=ask.hour;yard.read=hour?()=>({at:hour[0],wet:hour[1]??0,week:hour[2]??19,seed:4,horses:[]}):undefined
+  const next=[ask.course,hour,site,night,evening,mount,ring,low,rich,ask.weather,ask.turn,ask.rider,ask.saved?.id,round,way.preset].join()
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
-   if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(site>=200?trails[site-200]:ring===undefined?schooling:tracks[ring],mount,ask.rider)
+   if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course),mount,ask.rider??['good'])
+   else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(site>=200?trails[site-200]:ring===undefined?schooling:tracks[ring],mount,ask.rider)
    if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.choreography,d)}
    // Bypass the software compaction so this matches a real GPU.
    let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   if(ask.course)place=homely(ask.course)
    // The weather hangs on the course. A ride without water is built as ever.
    if(ask.weather||ask.turn){
     const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4,hour=14]=ask.weather??[],[from,to,then=0,clouds=then?1:.4]=ask.turn??[]

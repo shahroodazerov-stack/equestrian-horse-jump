@@ -15,7 +15,8 @@ export type Entry={mount:number,rider:number,name:string,team:string,horse:strin
 // A step that is jumped as it is has a gate of the kind 7 at the same place, with
 // the height of the step up as its h, and 0 for a drop.
 export type Step={p:P,d:P,w:number,h:number,l:number,flat:number,back:number}
-export type Course={steps?:Step[],conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
+// `home` marks a course that is drawn at the player's own yard, see content/home.ts.
+export type Course={home?:true,steps?:Step[],conditions?:Conditions,land?:string,entry?:Entry,fords?:number[],circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
 export const len=(a:P,b:P)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 export const terrain=(u:number,v:number)=>2.7*Math.sin(u*.016)*Math.cos(v*.011)+1.9*Math.sin(v*.022)+.43*Math.sin((u+v)*.045)
 // How much the steps of a course add to that at one place. With `lead` the edge is

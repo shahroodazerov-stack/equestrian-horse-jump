@@ -65,9 +65,9 @@ export const loadMeadow=(plate:number)=>Promise.all([land??=picture('./stable/wo
 // metres. The wood stands close, the table mountain a mile off, though the air
 // over it counts as less, or nothing of it would be left.
 const far=`float farOf(float u,float el){float d=mix(mix(130.,62.,smoothstep(0.,.10,u)),300.,smoothstep(.50,.66,u));d=mix(d,mix(260.,430.,smoothstep(1.0,2.6,el)),smoothstep(.77,.83,u)*(1.-smoothstep(.93,.972,u)));return mix(d,130.,smoothstep(.93,.975,u));}`
-function backdrop(img:HTMLImageElement,o:Outside,air:T.Color,low:boolean){
- let source:HTMLImageElement|HTMLCanvasElement=img
- if(low){source=document.createElement('canvas');source.width=4096;source.height=455;source.getContext('2d')!.drawImage(img,0,0,4096,455)}
+export function backdrop(img:HTMLImageElement|undefined,o:Outside,air:T.Color,low:boolean){
+ let source:HTMLImageElement|HTMLCanvasElement|undefined=img
+ if(low&&img){source=document.createElement('canvas');source.width=4096;source.height=455;source.getContext('2d')!.drawImage(img,0,0,4096,455)}
  const map=new T.Texture(source);map.wrapS=T.RepeatWrapping;map.anisotropy=4;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true
  const {rig}=o.sky,total=rig.sun*o.sun.y+rig.sky,m=new T.ShaderMaterial({name:'Land behind the field',transparent:true,depthWrite:false,side:T.BackSide,
   uniforms:{map:{value:map},sun:{value:o.sun},key:{value:V(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},air:{value:air},haze:{value:rig.haze},cold:{value:o.cold},total:{value:total}},

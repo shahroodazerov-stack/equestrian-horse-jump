@@ -1,9 +1,9 @@
 // How each kind of rail is put together, joint by joint. A maker fills one side of the
 // ring, or the piece of it on one side of the gate. Nothing here comes nearer to the ring
 // than z=-.056, and what a horse meets ends between 1.05 and 1.25 m.
-import {arc,iron,M,painted,type Mat,type P3} from './fences-craft'
+import {arc,iron,M,painted,type Craft,type Mat,type P3} from './fences-craft'
 import {between,bent,hat,lengths,limb,paced,posts,slab,slack,stick,type Run} from './rail-parts'
-import type {Kind} from './rail-table'
+import type {Kind,Row} from './rail-table'
 const {PI,sin,cos,max,min,round,abs}=Math
 const oak=(c:number,wear=.7)=>M('oak',c,{rough:.78,wear}),wood=(c:number,wear=.75)=>M('wood',c,{rough:.85,wear}),coat=(c:number,wear=.7)=>painted(c,{wear,rough:.48}),stone=(c:number,wear=.75)=>M('stone',c,{rough:.92,wear}),zinc=(c=0xa3abad)=>M('zinc',c,{rough:.45,metal:.6,wear:.7}),smith=(c=0x25282a)=>iron(c,{wear:.7,rough:.5})
 const shade=(c:number,k:number)=>{const f=(v:number)=>min(255,round(v*k));return f(c>>16&255)<<16|f(c>>8&255)<<8|f(c&255)}
@@ -12,6 +12,9 @@ const lash=(r:Run,m:Mat,x:number,y:number,z:number,R:number)=>{const {k}=r;for(c
 const bolt=(r:Run,x:number,y:number,z:number,m=zinc())=>{if(!r.low)slab(r.k,m,x,y,z,.026,.026,.010,'k')}
 // A pole as it grew: thicker at the butt, never straight.
 const grown=(r:Run,m:Mat,a:P3,b:P3,r0:number,r1:number,n=7,bend=.018)=>{const p=slack(a,b,(r.r()-.6)*bend,r.low?1:r.k.fine>.9?4:2),q=(r.r()-.5)*bend;limb(r.k,m,p.map(([x,y,z],i)=>[x,y,z-(i&&i<p.length-1?abs(q):0)] as P3),t=>r0+(r1-r0)*t,r.low?min(4,n):r.k.fine>.9?n+2:min(6,n),!r.low)}
+
+// Where a wall comes to the gate it ends in a pier, not in its own cross section.
+const closing=(r:Run,m:()=>Mat,h:number,d:number,cap?:Mat)=>{for(const [x,e] of [[r.a,1],[r.b,-1]] as const)if(abs(x)<44){r.at(x);const u=x+e*.17,z=-.066-d/2;slab(r.k,m(),u,h/2,z,.34,h,d,'b',{b:.02});if(cap)slab(r.k,cap,u,h+.02,z-.004,.40,.05,d+.012,'',{b:.012})}}
 
 const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  // Two brown boards low before a clipped hedge. One plant came last autumn and is behind.
@@ -49,13 +52,13 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  hoops(r){
   const {k,row}=r,xs=paced(r,row.pitch,.0),I=iron(row.a,{wear:.55,rough:.42}),D=iron(row.b,{wear:.7,rough:.45}),G=M('brass',row.c,{rough:.35,metal:.9,wear:.5})
   posts(r,xs,(x,_,end)=>{if(k.fine>.9){k.turn(D,[[.092,.02],[.092,.045],[.060,.075],[.044,.12],[.038,.20],[.034,1.02],[.052,1.04],[.052,1.07],[.036,1.09]],x,0,-.15,{n:14});k.turn(end?G:D,[[.026,1.09],[.050,1.13],[.046,1.165],[0,1.19]],x,0,-.15,{n:14});slab(k,zinc(0x82898a),x,.012,-.18,.30,.014,.24,'b')}
-   else if(r.low)stick(k,D,[x,0,-.15],[x,1.15,-.15],.034,3,.022);else{limb(k,D,[[x,.0,-.15],[x,.06,-.15],[x,1.03,-.15],[x,1.06,-.15],[x,1.15,-.15]],t=>[.085,.042,.040,.055,.014][round(t*4)],5)}})
-  between(r,xs,(a,b)=>{const L=b-a,c=(a+b)/2;slab(k,I,c,1.085,-.15,L-.05,.026,.056,r.low?'lrkb':'lr',{b:.002});if(!r.low)slab(k,I,c,.95,-.15,L-.05,.026,.018,'lrb',{b:.002});slab(k,I,c,.135,-.15,L-.05,.024,.014,r.low?'lrkb':'lrb',{b:.002})
-   const near=k.fine>.9,n=r.low?2:max(3,round(L/(near?.45:.72))),p=L/n,W=p*(r.low?.94:1.42),N=near?12:r.low?3:4
+   else if(r.low)stick(k,D,[x,0,-.15],[x,1.15,-.15],.034,3,.022);else{limb(k,D,[[x,.0,-.15],[x,.06,-.15],[x,1.05,-.15],[x,1.16,-.15]],t=>[.085,.042,.046,.012][round(t*3)],4)}})
+  between(r,xs,(a,b)=>{const L=b-a,c=(a+b)/2;slab(k,I,c,1.085,-.15,L-.05,.026,.056,r.low?'lrkb':'lr',{b:.002});if(!r.low)slab(k,I,c,.95,-.15,L-.05,.026,.018,r.k.fine>.9?'lrb':'lrbk',{b:.002});slab(k,I,c,.135,-.15,L-.05,.024,.014,r.low?'lrkbt':'lrb',{b:.002})
+   const near=k.fine>.9,n=r.low?2:max(3,round(L/(near?.45:.76))),p=L/n,W=p*(r.low?.94:1.42),N=near?12:r.low?3:4
    for(let i=0;i<n;i++){const x=a+(i+.5)*p,w=min(W/2,.62,x-a-.045,b-x-.045),z=-.15+(i%2?.013:-.013),y0=.095,ys=.94-w;bent(k,I,[[x-w,y0],...arc(x,ys,w,w,PI,0,N),[x+w,y0]],z,near?.0115:.0150,near?6:3);if(near)for(const e of [-1,1])slab(k,D,x+e*w,.135,z,.026,.034,.026,'')}
    if(near)for(let i=1;i<n;i++)slab(k,G,a+i*p,1.018,-.15,.030,.10,.008,'tb')
    // Between hall floor and sand somebody has pushed a wedge.
-   if(r.r()<.16)slab(k,oak(0xb08a58),a+.16,.03,-.10,.20,.05,.07,'b',{rz:.12})})
+   if(r.r()<.16&&!r.low)slab(k,oak(0xb08a58),a+.16,.03,-.10,.20,.05,.07,'b',{rz:.12})})
  },
  // Teak, oiled last spring, white rope rove through the posts.
  teak(r){
@@ -127,6 +130,7 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  brick(r){
   const {k,row}=r,B=()=>M('brick',shade(row.a,.90+.16*r.r()),{wear:1,rough:.95}),I=smith(row.c)
   lengths(r,7.5,10.5,()=>0,(a,b)=>{slab(k,B(),(a+b)/2,.27,-.27,b-a+.002,.56,.29,'kbtlr',{b:.004});slab(k,B(),a+.02,.31,-.265,.36,.64,.33,'kb',{b:.006})})
+  closing(r,B,.70,.40,M('clay',0x7d4336,{wear:.8,rough:.9}))
   // The top course stands on its edge. Here and there one is broken off.
   const n=round((r.b-r.a)/(r.low?.42:.108)),m=[.86,1,1.12].map(s=>M('clay',shade(0x8a4a3c,s*.94),{wear:.8,rough:.9}));if(r.low)slab(k,m[1],(r.a+r.b)/2,.60,-.27,r.b-r.a,.10,.32,'kblr');else for(let i=0;i<n;i++){const x=r.a+(i+.5)*(r.b-r.a)/n;r.at(x);const q=r.r();if(q<.008)continue;const s=(r.b-r.a)/n-.009;if(k.fine<.9){slab(k,m[(r.r()*3)|0],x,.605-.004*r.r(),-.27,s,.11,.32,'kblr')}else slab(k,m[(r.r()*3)|0],x,.605-.004*r.r(),-.27,s,.11,.32,'b',{b:.006})}
   if(!r.low)slab(k,M('plaster',0x9a9186,{rough:1}),(r.a+r.b)/2,.594,-.275,r.b-r.a,.10,.30,'kblr')
@@ -177,6 +181,7 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  deck(r){
   const {k,row}=r,W=(q=1)=>M('plaster',shade(row.a,q),{rough:.85,wear:.7}),S=coat(0xfbfaf5,.45),xs=paced(r,row.pitch,.01)
   lengths(r,5.6,7.8,()=>.004,(a,b)=>{const L=b-a,N=r.low?3:k.fine>.9?9:5,pr:P3[]=arc(0,.50,.15,.09,0,PI,N).map(([x,y])=>[0,y,x] as P3),line=[[0,0,.15] as P3,...pr,[0,0,-.15] as P3],pos:number[]=[],nor:number[]=[],idx:number[]=[];line.forEach(([,y,z],i)=>{const t=(i-1)/N*PI,n=i===0?[0,0,1]:i===line.length-1?[0,0,-1]:[0,sin(t),cos(t)];for(const x of [a,b]){pos.push(x,y,-.225+z);nor.push(...n)}if(i){const q=2*i;idx.push(q-2,q-1,q+1,q-2,q+1,q)}});k.raw(W(.97+.05*r.r()),pos,nor,idx);slab(k,coat(row.b,.8),(a+b)/2,.40,-.080,L,.050,.016,'klr');slab(k,coat(row.c,.8),(a+b)/2,.325,-.078,L,.022,.012,'klr');slab(k,W(.80),(a+b)/2,.05,-.078,L,.10,.010,'klrb')})
+  closing(r,()=>W(.98),.62,.32,coat(row.b,.8))
   posts(r,xs,x=>{if(k.fine>.9){k.turn(S,[[.055,.585],[.050,.605],[.022,.625],[.0185,.83],[.036,.845],[.036,.875],[.0185,.89],[.018,1.07]],x,0,-.17,{n:14});k.ball(S,x,1.095,-.17,.045,14)}else limb(k,S,r.low?[[x,.58,-.17],[x,1.05,-.17],[x,1.13,-.17]]:[[x,.58,-.17],[x,.62,-.17],[x,.83,-.17],[x,.86,-.17],[x,.89,-.17],[x,1.05,-.17],[x,1.095,-.17],[x,1.14,-.17]],t=>(r.low?[.02,.02,.045]:[.055,.021,.019,.038,.019,.019,.046,.012])[round(t*(r.low?2:7))],r.low?4:6)})
   between(r,xs,(a,b)=>{const n=r.low?4:k.fine>.9?12:6;limb(k,S,[[a,1.10,-.17],[b,1.10,-.17]],.026,n);limb(k,S,[[a,.86,-.17],[b,.86,-.17]],.013,r.low?3:n)})
  },
@@ -186,7 +191,7 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
   lengths(r,1.1,2.3,()=>.014,(a,b)=>{const h=.47+.02*(r.r()-.5);slab(k,M('granite',shade(row.a,.84+.28*r.r()),{rough:.95,wear:.9}),(a+b)/2,h/2,-.31+.012*(r.r()-.5),b-a,h,.46,'kb',{b:.022,rz:(r.r()-.5)*.004})})
   slab(k,oak(0x4d4034,.95),(r.a+r.b)/2,.30,-.082,r.b-r.a,.14,.036,'klr')
   posts(r,xs,x=>{if(k.fine>.9)k.turn(I(),[[.17,.46],[.17,.50],[.115,.54],[.092,.62],[.088,.90],[.120,.96],[.140,1.0],[.142,1.045],[.110,1.09],[0,1.115]],x,0,-.28,{n:20});else limb(k,I(),r.low?[[x,.46,-.28],[x,.90,-.28],[x,1.01,-.28],[x,1.11,-.28]]:[[x,.46,-.28],[x,.52,-.28],[x,.60,-.28],[x,.90,-.28],[x,.99,-.28],[x,1.05,-.28],[x,1.11,-.28]],t=>(r.low?[.12,.09,.142,.04]:[.17,.12,.092,.088,.140,.142,.05])[round(t*(r.low?3:6))],r.low?5:7,!r.low)})
-  const C=iron(0x3a3835,{wear:1,rough:.6});between(r,xs,(a,b)=>{for(const [y,s] of [[1.0,.10],[.80,.15]] as const){const p=slack([a+.10,y-.05,-.24],[b-.10,y-.05,-.24],s*(.8+.5*r.r()),k.fine>.9?26:r.low?2:4);if(k.fine>.9)for(let i=1;i<p.length;i++){const o=p[i-1],q=p[i],d=(i%2)*.012;limb(k,C,[[o[0]-.012,o[1]+(d?0:.017),o[2]+d],[(o[0]+q[0])/2,(o[1]+q[1])/2+(d?0:.022),(o[2]+q[2])/2+(d?.02:0)],[q[0]+.012,q[1]+(d?0:.017),q[2]+d]],.0085,4);limb(k,C,[[o[0]-.012,o[1]-(d?0:.017),o[2]-d],[(o[0]+q[0])/2,(o[1]+q[1])/2-(d?0:.022),(o[2]+q[2])/2-(d?.02:0)],[q[0]+.012,q[1]-(d?0:.017),q[2]-d]],.0085,4)}else limb(k,C,p,.017,3)}})
+  const C=iron(0x3a3835,{wear:1,rough:.6});between(r,xs,(a,b)=>{for(const [y,s] of [[1.08,.048],[.80,.13]] as const){const p=slack([a+.10,y-.05,-.24],[b-.10,y-.05,-.24],s*(.8+.5*r.r()),k.fine>.9?26:r.low?2:4);if(k.fine>.9)for(let i=1;i<p.length;i++){const o=p[i-1],q=p[i],d=(i%2)*.012;limb(k,C,[[o[0]-.012,o[1]+(d?0:.017),o[2]+d],[(o[0]+q[0])/2,(o[1]+q[1])/2+(d?0:.022),(o[2]+q[2])/2+(d?.02:0)],[q[0]+.012,q[1]+(d?0:.017),q[2]+d]],.0085,4);limb(k,C,[[o[0]-.012,o[1]-(d?0:.017),o[2]-d],[(o[0]+q[0])/2,(o[1]+q[1])/2-(d?0:.022),(o[2]+q[2])/2-(d?.02:0)],[q[0]+.012,q[1]-(d?0:.017),q[2]-d]],.0085,4)}else limb(k,C,p,.017,3)}})
  },
  // Rendered by hand over rubble, painted in the colour of the year.
  render(r){
@@ -195,7 +200,8 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
    k.skin(m(.94+.12*r.r()),n,7,(u,w)=>{const j=min(6,Math.floor(w*7)),t=w*7-j,[y0,z0]=v[j],[y1,z1]=v[j+1],x=a+L*u,q=j===0?.4:1;return [x,y0+(y1-y0)*t+(j>1&&j<6?f(x,1):0),min(-.060,z0+(z1-z0)*t-abs(f(x,2))*q)]},{back:false,scale:[L,1.6]})
    slab(k,M('plaster',row.c,{rough:.95,wear:1}),(a+b)/2,.09,-.072,L,.20,.022,'klrb')
    // Where two men met there is a pier, a hand higher.
-   slab(k,m(.92),a,.48,-.29,.46,.96,.44,'b',{b:.03});slab(k,M('clay',0xb4583a,{wear:.8}),a,.985,-.29,.54,.05,.50,'',{b:.012})})
+   if(abs(a-r.a)>.1||abs(a)>44){slab(k,m(.92),a,.48,-.29,.46,.96,.44,'b',{b:.03});slab(k,M('clay',0xb4583a,{wear:.8}),a,.985,-.31,.54,.05,.48,'',{b:.012})}})
+  closing(r,()=>m(.95),.96,.42,M('clay',0xb4583a,{wear:.8}))
   const xs=paced(r,row.pitch*.62,.05);posts(r,xs,x=>{if(!r.low)limb(k,I,[[x,.70,-.24],[x,1.0,-.24]],.013,5);slab(k,I,x,1.02,-.165,.035,.012,.16,'');if(!r.low)limb(k,I,[[x,1.02,-.24],[x,1.13,-.235],[x,1.15,-.165],[x,1.12,-.09]],.010,4)})
   lengths(r,3.4,5.6,()=>-.02,(a,b)=>grown(r,wood(shade(row.b,.85+.3*r.r()),.85),[a,1.075,-.15],[b,1.085,-.15],.062,.050,8,.03))
  },
@@ -214,7 +220,7 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  // Joined without a nail, seven coats of lacquer, brass where feet knock against it.
  fret(r){
   const {k,row}=r,xs=paced(r,row.pitch,.0),L=()=>painted(shade(row.a,.92+.12*r.r()),{wear:.55,rough:.30}),G=M('brass',row.c,{rough:.4,metal:.85,wear:.6})
-  posts(r,xs,x=>{const m=painted(row.b,{wear:.6,rough:.32});slab(k,m,x,.57,-.16,.12,1.14,.12,'bt',{b:.01});if(!r.low)slab(k,G,x,.10,-.16,.128,.20,.128,'tbk');if(!r.low)slab(k,m,x,1.165,-.16,.085,.05,.085,'bt');slab(k,m,x,1.205,-.16,.14,.035,.14,'b',{b:.01});k.fine>.9?k.ball(m,x,1.235,-.16,.035,10):hat(k,m,x,1.222,-.16,.075,.045)})
+  posts(r,xs,x=>{const m=painted(row.b,{wear:.6,rough:.32});slab(k,m,x,.57,-.16,.12,1.14,.12,'bt',{b:.01});if(!r.low)slab(k,G,x,.10,-.16,.128,.20,.128,'tbk');if(!r.low)slab(k,m,x,1.165,-.16,.085,.05,.085,'bt');slab(k,m,x,1.205,-.16,.14,.035,.14,'b',{b:k.fine>.9?.01:0});k.fine>.9?k.ball(m,x,1.235,-.16,.035,10):hat(k,m,x,1.222,-.16,.075,.045)})
   between(r,xs,(a,b)=>{const w=b-a-.12,c=(a+b)/2,z=-.15,t=.032,m=L(),bar=(x0:number,y0:number,x1:number,y1:number)=>{const X=c+(x0+x1)/2,Y=(y0+y1)/2;slab(k,m,X,Y,z,abs(x1-x0)+t,abs(y1-y0)+t,.034,'k'+(abs(x1-x0)>abs(y1-y0)?'lrb':'tb'),{b:.004})}
    slab(k,m,c,1.085,-.155,w,.07,.085,'lr',{b:.014});slab(k,m,c,.94,z,w,.034,.05,'lrk');slab(k,m,c,.20,z,w,.055,.05,'lrk',{b:.005});if(!r.low)slab(k,m,c,.115,z-.01,w,.10,.02,'lrkbt')
    const W=w/2,y0=.23,y1=.92,H=y1-y0;if(r.low){for(const u of [-.4,.4])bar(u*W,y0,u*W,y1);bar(-W,y0+H/2,W,y0+H/2);return}
@@ -233,8 +239,8 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
  // Split with wedges, so each face is a different grey; the ends are thinned and share a slot.
  mortise(r){
   const {k,row}=r,xs=paced(r,row.pitch,.06),W=()=>M('wood',shade(row.a,.82+.34*r.r()),{rough:.95,wear:1}),Z=zinc(row.c)
-  posts(r,xs,x=>{const h=1.18+.07*r.r();slab(k,W(),x,h/2-.02,-.155,.13,h,.19,'b',{rz:(r.r()-.5)*.05,rx:(r.r()-.5)*.03,b:.022});if(!r.low)for(const y of [.98,.58])slab(k,M('soil',0x2a231d),x,y,-.0585,.055,.15,.003,'k')})
-  between(r,xs,(a,b)=>{for(const y of [.98,.575]){const m=W(),h=.062+.014*r.r(),d=.042+.01*r.r(),z=-.150,L=b-a,n=r.low?4:6,tw=r.r()*6,q=(t:number)=>min(1,.42+min(t,1-t)*7),Y=(t:number)=>y+.014*sin(t*5+tw)-.012*sin(PI*t),pos:P3[][]=(r.low?[0,.1,.9,1]:[0,.10,.36,.66,.90,1]).map(t=>Array.from({length:n},(_,j)=>{const w=2*PI*(j+.5)/n+.25*sin(t*3+tw),e=1+.14*sin(j*2.4+tw);return [a-.05+(L+.10)*t,Y(t)+h*q(t)*sin(w)*e,z+d*(.55+.45*q(t))*cos(w)*e] as P3}))
+  posts(r,xs,x=>{const h=1.18+.07*r.r();slab(k,W(),x,h/2-.02,-.155,.13,h,.19,'b',{rz:(r.r()-.5)*.05,rx:(r.r()-.5)*.03,b:.022});if(!r.low)for(const y of [1.005,.58])slab(k,M('soil',0x2a231d),x,y,-.0585,.055,.15,.003,'k')})
+  between(r,xs,(a,b)=>{for(const y of [1.005,.575]){const m=W(),h=.062+.014*r.r(),d=.042+.01*r.r(),z=-.150,L=b-a,n=r.low?4:6,tw=r.r()*6,q=(t:number)=>min(1,.42+min(t,1-t)*7),Y=(t:number)=>y+.014*sin(t*5+tw)-.012*sin(PI*t),pos:P3[][]=(r.low?[0,.1,.9,1]:[0,.10,.36,.66,.90,1]).map(t=>Array.from({length:n},(_,j)=>{const w=2*PI*(j+.5)/n+.25*sin(t*3+tw),e=1+.14*sin(j*2.4+tw);return [a-.05+(L+.10)*t,Y(t)+h*q(t)*sin(w)*e,z+d*(.55+.45*q(t))*cos(w)*e] as P3}))
      const p:number[]=[],nn:number[]=[],id:number[]=[];for(let j=0;j<n;j++){const g=(j+1)%n,wm=2*PI*(j+1)/n,N=[0,sin(wm)*.8,cos(wm)],o=p.length/3;pos.forEach(s=>{p.push(...s[j],...s[g]);nn.push(...N,...N)});for(let i=1;i<pos.length;i++){const s=o+2*i;id.push(s-2,s,s+1,s-2,s+1,s-1)}}
      k.raw(m,p,nn,id)}
     if(!r.low){for(const y of [.24,.40])limb(k,Z,slack([a,y,-.13],[b,y,-.13],.012*r.r(),2),.0032,3)}})
@@ -244,6 +250,7 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
   const {k,row}=r,tones=[row.a,row.c,shade(row.a,.82),shade(row.c,1.06),shade(row.a,1.05)]
   lengths(r,8,13,()=>0,(a,b)=>{const L=b-a,n=r.low?2:k.fine>.9?30:10,ys=[0,.15,.31,.46,.61,.70];for(let j=0;j<5;j++){const y0=ys[j],y1=ys[j+1],wob=(x:number,q:number)=>q&&q<5?.018*sin(x*.9+q*2.1)+.010*sin(x*2.7+q):0,top=j===4;k.skin(M('sandstone',shade(tones[j],.95+.1*r.r()),{rough:1,wear:.7}),n,1,(u,v)=>{const x=a+L*u;return [x,v?y1+wob(x,j+1):y0+wob(x,j),-.075-.020*j-.010*abs(sin(x*1.9+j*3))-(top&&v?.05:0)]},{back:false,scale:[L,.3]})}
    k.skin(M('sandstone',shade(row.c,1.02),{rough:1,wear:.8}),n,2,(u,v)=>{const x=a+L*u;return [x,.70+.05*sin(PI*v)+.012*sin(x*1.3),-.21-.20*v]},{back:false,scale:[L,.3]})})
+  closing(r,()=>M('sandstone',shade(row.a,.92),{rough:1,wear:.8}),.84,.40)
   const xs=paced(r,row.pitch,.09);posts(r,xs,x=>{const m=wood(row.b,.9),l=(r.r()-.5)*.08;limb(k,m,[[x-l,0,-.33],[x,.6,-.30],[x+l*.4,.96,-.23]],t=>.052-.008*t,r.low?4:7);limb(k,m,[[x+l*.4,.93,-.24],[x+l*.4+.03,1.10,-.30],[x+.05,1.20,-.30]],t=>.034-.008*t,r.low?4:6,true);limb(k,m,[[x+l*.4,.93,-.22],[x+l*.4,1.01,-.14],[x,1.07,-.095]],t=>.034-.008*t,r.low?4:6,true)})
   // Half trunks of palm, ringed where the leaves were cut.
   lengths(r,3.4,5.0,()=>-.10,(a,b)=>{const n=r.low?1:k.fine>.9?34:9,R=.068+.008*r.r();limb(k,M('bark',shade(0x9a7a58,.9+.2*r.r()),{rough:1,wear:.7}),slack([a,1.075,-.195],[b,1.085,-.195],.01,n),t=>R*(1+(n>9?.05*((round(t*n)%2)*2-1):0))*(1-.12*t),r.low?5:k.fine>.9?12:7,true)})
@@ -281,9 +288,20 @@ const makes:Record<Exclude<Kind,'tube'>,(r:Run)=>void>={
    face(S,[x0,0,z(x0)+.01],[x1,0,z(x1)+.01],[x1,.20,z(x1)+.004],[x0,.20,z(x0)+.004])
    for(let j=0;j<parts;j++){const f=(t:number,x:number)=>.20+(wave(x)-.05-.20)*t,a=j/parts,b=(j+1)/parts,q=.25+.5*r.r(),X=x0+w*q,A:P3=[x0,f(a,x0),z(x0)],B:P3=[x1,f(a,x1),z(x1)],C:P3=[x1,f(b,x1),z(x1)],D:P3=[x0,f(b,x0),z(x0)];if(r.low)face(G(),A,B,C,D);else{const E:P3=[X,f(a+(b-a)*(.35+.3*r.r()),X),z(X)+.002];face(G(),A,B,E);face(G(),B,C,E);face(G(),C,D,E);face(G(),D,A,E)}}
    face(G(),[x0,wave(x0)-.05,z(x0)],[x1,wave(x1)-.05,z(x1)],[x1,wave(x1),z(x1)-.05],[x0,wave(x0),z(x0)-.05]);face(M('glaze',tint[(i*3)%5],{rough:.25,wear:.6}),[x0,wave(x0),z(x0)-.05],[x1,wave(x1),z(x1)-.05],[x1,wave(x1),-.48],[x0,wave(x0),-.48])}
+  closing(r,()=>stone(0xcbb48e,.9),.64,.44,M('glaze',row.c,{rough:.25,wear:.5}))
   const I=smith(row.b),xs=paced(r,row.pitch,.03);posts(r,xs,x=>{limb(k,I,[[x,wave(x)-.02,-.26],[x,.84,-.27],[x,1.0,-.21],[x,1.085,-.15]],.014,r.low?3:k.fine>.9?7:4);if(k.fine>.9)bent(k,I,arc(x+.055,.80,.055,.055,PI,-PI*.5,7),-.265,.008,4)})
   limb(k,I,[[r.a,1.105,-.15],[r.b,1.105,-.15]],.025,r.low?5:9)
  }
+}
+// What a leaf has besides the rail itself: two stiles, a stay against sagging, a latch.
+export function frameLeaf(k:Craft,row:Row){
+ const zn=zinc(),x0=.085,x1=5.315,stay=(m:Mat,w:number,z:number)=>slab(k,m,2.7,.62,z,5.02,w,.022,'',{rz:.128})
+ if(row.kind==='hoops'){const I=iron(row.b,{wear:.7,rough:.45});for(const x of [x0,x1])k.turn(I,[[.022,.10],[.022,1.17],[.030,1.18],[.030,1.21],[.012,1.235],[0,1.24]],x,0,0,{n:10});stick(k,I,[.10,.20,-.022],[2.66,1.10,-.022],.008,5);stick(k,I,[5.30,.20,-.022],[2.74,1.10,-.022],.008,5)}
+ else if(row.kind==='hall'){for(const x of [x0,x1,2.70])slab(k,smith(0x33383b),x,.62,-.06,.045,1.10,.045,'');slab(k,smith(0x33383b),2.70,.10,-.06,5.2,.045,.045,'');for(const x of [1.4,5.1])k.turn(M('glaze',0x1d1f21,{rough:.7}),[[0,-.018],[.052,-.016],[.056,0],[.052,.016],[0,.018]],x,.058,-.08,{n:14,rx:PI/2})}
+ else if(row.kind==='fret'){const m=painted(row.b,{wear:.6,rough:.32});for(const x of [x0,x1])slab(k,m,x,.66,-.005,.07,1.16,.07,'',{b:.008});slab(k,M('brass',row.c,{rough:.4,metal:.85,wear:.6}),x1-.02,.74,.04,.11,.16,.008,'')}
+ else if(row.kind==='bamboo'){for(const x of [x0,x1])limb(k,M('wood',row.b,{rough:.9,wear:.5}),[[x,.04,0],[x,1.24,0]],.034,9,true);stick(k,M('reed',row.a,{rough:.45,wear:.35}),[.12,.25,-.05],[5.28,1.08,-.05],.017,8)}
+ else{const m=row.kind==='pickets'?coat(row.a,.7):row.kind==='boards'?coat(row.b,.7):wood(row.kind==='cane'?row.b:row.b,.9);for(const x of [x0,x1])slab(k,m,x,.66,-.03,.085,1.18,.075,'',{b:.008});if(row.kind==='pales')for(const y of [.32,1.02])slab(k,m,2.7,y,-.01,5.2,.07,.03,'',{b:.005});stay(m,.075,row.kind==='boards'?-.055:-.035)}
+ for(const y of [.32,1.02])slab(k,zn,.20,y,.040,.36,.040,.010,'');slab(k,zn,5.37,.98,.03,.12,.03,.03,'')
 }
 const shadeBack=(m:Mat):Mat=>({...m,c:m.c===undefined?undefined:shade(m.c,.7)})
 export const makeRail=(kind:Exclude<Kind,'tube'>,r:Run)=>makes[kind](r)

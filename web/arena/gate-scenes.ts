@@ -16,6 +16,7 @@ import {Craft,M,painted,type P3} from './fences-craft'
 import {jacket,lefts,rows,rug,sill,strong,things,tops,wood,type Mast,type Row,type Thing,type Top} from './gate-frame'
 import {gateGround} from './ground-gate'
 import {gatePosts} from './gate-posts'
+import {hangs} from './rail-lane'
 import * as Q from './gate-things'
 import {identity} from './identity'
 import {Print} from './parts'
@@ -66,7 +67,7 @@ const scenes:((s:Stage)=>void)[]=[
  // Hamburg. The last hose of the morning, still running.
  s=>{s.left('lamp');s.set(Q.tap([[-.55,.022,.05],[-1.25,.022,-.65],[-1.05,.022,-1.5],[-.35,.022,-2.15],[-.75,.022,-3.0],[-1.55,.022,-3.35]]),4.95,1.50,-.15);s.who(5.95,1.2,PI-.4,24)},
  // Stockholm. He has ridden already and changed on the spot.
- s=>{s.rail(1.9,()=>jacket(s.k,s.q));Q.helmet(s.k,2.86,1.24,3.0,.5);s.set(Q.kitBag(0x2b3a52,0xd8b24a),3.62,1.10,.55);boots(s.k,3.35,.62,.5);boots(s.k,3.60,.52,-1.1,0x16110f,true);s.list('chalk',6.30,1.50,-.75)},
+ s=>{s.rail(1.9,()=>jacket(s.k,s.q));Q.helmet(s.k,2.88,1.142,3.0,.5);s.set(Q.kitBag(0x2b3a52,0xd8b24a),3.62,1.10,.55);boots(s.k,3.35,.62,.5);boots(s.k,3.60,.52,-1.1,0x16110f,true);s.list('chalk',6.30,1.50,-.75)},
  // St. Gallen. The same two on the same bench as last year.
  s=>{s.top('basket');s.set(Q.bench(0x9c7a52),4.75,.95,PI);s.sit(4.42,0,.93,PI+.05,18);s.sit(5.08,0,.93,PI-.12,19);s.green('wing',3.45,2.35,.3)},
  // Rotterdam. How one comes to a show here.
@@ -148,7 +149,7 @@ export function frameGate(sc:T.Scene,c:Course,low:boolean){
  const set:Stage['set']=(fn,x,z,ry=0,s=1)=>{const own=new Leaves(low,site*7+round(x*10),low?.4:.8);k.in(x,0,z,()=>fn(make(k,own)),{ry,s});l.take(own,new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,0,z))}
  const art={print,city:stops[site].city,site},person=(x:number,y:number,z:number,yaw:number,o:object)=>attend(sc,new T.Vector3(entry+x,y,60+z),yaw,{phase:(x*1.7+z+site)%6.28,size:.96+.07*(((site*.37+x)%1+1)%1),...o})
  const stage:Stage={k,g:make(k,l),q,site,paint:id.paint,set,thing:(t,x,z,ry)=>set(g=>things[t](g,q),x,z,ry),top:(...t)=>set(g=>{for(const n of t)tops[n](g,q,art)},0,0),left:(m,x=-3.20,z=.02)=>set(g=>lefts[m](g,q),x,z,.42),
-  rail:(z,fn)=>k.in(2.82,1.135,z,fn,{ry:-PI/2}),who:(x,z,yaw,who,size)=>person(x,0,z,yaw,{stand:true,...(who===undefined?{}:{who,dyed:who<16}),...(size?{size}:{})}),sit:(x,y,z,yaw,who,size)=>person(x,y,z,yaw,{who,dyed:true,...(size?{size}:{})}),
+  rail:(z,fn)=>{const [x,y]=hangs(site);k.in(x,y,z,fn,{ry:-PI/2})},who:(x,z,yaw,who,size)=>person(x,0,z,yaw,{stand:true,...(who===undefined?{}:{who,dyed:who<16}),...(size?{size}:{})}),sit:(x,y,z,yaw,who,size)=>person(x,y,z,yaw,{who,dyed:true,...(size?{size}:{})}),
   list:(look,x,z,ry,lean=0)=>starters(stage,print,look,x,z,ry,lean),green:(size,x,z,yaw=0)=>set(planted(size),x,z,yaw)}
  if(c.circuit)gatePosts(k,site)
  if(paved.has(site)||!c.circuit)sill(k,site)

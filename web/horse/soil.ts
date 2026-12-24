@@ -38,7 +38,7 @@ export function groundOf(c:Course,wet:number,out:Ground={dust:0,drops:0,grass:0,
 const colourOf=(c:Course,to:T.Color)=>{
  if(c.mode===2)return to.setRGB(...(earth[c.land??'']??earth.lavender))
  if(!c.circuit?.sand)return to.setRGB(...turf)
- const {red,green,blue}=harrow(c.circuit.site);return to.setRGB(red/255,green/255,blue/255,T.SRGBColorSpace).multiplyScalar(.80)
+ const {red,green,blue}=harrow(c.circuit.site,c.home);return to.setRGB(red/255,green/255,blue/255,T.SRGBColorSpace).multiplyScalar(.80)
 }
 // much: dust, drops, grass, mud. marks: scraped by a fall on the knees and by a slip on the
 // quarters, left and right each. more: how wet the dirt still is, how high the last water

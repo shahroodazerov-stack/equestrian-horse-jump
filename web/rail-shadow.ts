@@ -11,6 +11,8 @@ import type {Vector3} from 'three'
 // footing. Coordinates in metres, with the field on the positive Z
 // side of each fence. A split run leaves the collecting gate open.
 export function railShade(ctx:CanvasRenderingContext2D,c:Course,sun:Vector3){
+ // The rails at home are few enough to throw their own shadow.
+ if(c.home)return
  const site=c.circuit?.site??0
  const room=stops[site].scene
  if(castsLight()||c.night||room==='hall'||sun.y<=0)return
