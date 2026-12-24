@@ -114,7 +114,7 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
  // --- The ground ---
  put(own(new T.PlaneGeometry(46,9,1,1).rotateX(-PI/2)),road,-6,0,0)
  // --- Two rows of boxes. Near the horse they are the doors of the yard, farther back boards with a dark upper half. ---
- const front=thing('front'),door=thing('door'),rows=o.few?[0,2]:[-2,2],first=-7
+ const front=thing('front'),door=thing('door'),rows=o.few?[-1,1]:[-3,1],first=-7
  const parts=[...front.children,...door.children] as T.Mesh[]
  const low=own(new T.BoxGeometry(lane.door,1.22,.05)),post=own(new T.BoxGeometry(.13,2.5,.10)),beam=own(new T.BoxGeometry(lane.door,.16,.07)),bar=own(new T.CylinderGeometry(.011,.011,1.2,5)),night=new T.MeshBasicMaterial({color:new T.Color(.0016,.0014,.0013)}),dark=own(new T.PlaneGeometry(lane.door*13,2.5));made.push(night)
  for(const m of [low,beam]){const u=m.attributes.uv,p=m.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)*.48,p.getY(i)*.48)}
@@ -146,7 +146,7 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
   fragmentShader:'varying vec3 n_,v_;varying float h_;uniform vec3 tint_;void main(){float f=abs(dot(normalize(n_),normalize(v_)));gl_FragColor=vec4(tint_*.050*pow(f,3.6)*pow(h_,2.8)*smoothstep(.3,1.6,length(v_)),1.);}'});made.push(haze)
  const cone=own(new T.ConeGeometry(2.35,2.6,40,12,true).translate(0,-1.3,0)),veils=lamps.map(p=>{const m=new T.Mesh(cone,haze);m.position.copy(p).setY(p.y+.02);m.renderOrder=4;root.add(m);return m})
  // --- Somebody is awake ---
- const seat={x:(-2+.62)*lane.door,z:lane.side},plane={value:new T.Vector4(0,0,1,seat.z)},beside={value:new T.Vector4(1,0,0,seat.x)};let other:Loose|undefined
+ const seat={x:(-3+.62)*lane.door,z:lane.side},plane={value:new T.Vector4(0,0,1,seat.z)},beside={value:new T.Vector4(1,0,0,seat.x)};let other:Loose|undefined
  const calm=settle(6,9)
  if(o.other&&!o.few){other=set.beside(o.other,{seed:41,lively:.4});indoors(other.root,plane,beside)}
  return {

@@ -81,7 +81,7 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
     const head=a.x+.75,{k:no,at:hangs,left}=out_.near(head),strong=power*lane.power
     o.spot.position.copy(hangs);o.spot.position.y-=.03;o.spot.target.position.copy(hangs).setY(0);o.spot.intensity=strong*mix(.25,1,left);out_.shines(left>.02?no:-99,strong)
     // The lamp it has left draws a line along its neck and its back, and shines on whoever looks over the door there.
-    set.hangLamp(at.set(lane.first-lane.gap-.4,2.72,.35));o.aisle.position.set(a.x+2.6,2.1,a.z+1.9);o.aisle.intensity=faint*mix(.26,.36,left)
+    set.hangLamp(at.set(lane.first-1.9*lane.gap,2.62,.55));o.aisle.position.set(a.x+2.6,2.1,a.z+1.9);o.aisle.intensity=faint*mix(.26,.36,left)
     out_.step(t,min(dt,.1),V(a.x+.9,1.5,a.z));steam.lit(mix(.35,1.1,left))
     const g=walk(way,run,1),nod=likes?-.34:minds?.42:-.16,off=way.at(run-8)
     return {place:g.place,heading:g.heading,feet:g.feet,sway:g.sway,look:minds?off:way.at(run+9).setY(1.1).add(V(0,0,-.6)),heed:minds?.55:.2,level:nod,hark:minds?[off,off]:[way.at(run+6),undefined],flare:minds?.5:.2,blow:.35,chew:likes?.3:0}

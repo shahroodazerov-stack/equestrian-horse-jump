@@ -87,7 +87,7 @@ function shown({faults,seed=4,fresh=90}:Went,upTo?:'evening'){
 // --- Monday ------------------------------------------------------------------------------------------
 {const {c,y,h,show}=shown({faults:8}),leave=()=>{K.endWeek(c)};assert.equal(firstThing(c,h),undefined,'Not while it is away');leave()
  const l=():Life=>lifeOf(y,h,moment(c.season,y.week)),put=(q:Partial<Life>)=>keep(y,h,{...l(),...q},moment(c.season,y.week)),was=moment(1,show.week);assert.ok(homeFrom(c,h,l()),'It has just come home')
- const line=lineOf(c,h,l())!;assert.ok(line);assert.equal(line.town,places[show.place].city);const [town,text]=slate(line);assert.equal(town,line.town);assert.match(text,/^(\d+(st|nd|rd|th), )?\d+(\/\d+)*\. (Ate up|Left oats)\.$/);assert.doesNotMatch(text,/undefined/);if(print)console.log('Slate:',town,text)
+ const line=lineOf(c,h,l())!;assert.ok(line);assert.equal(line.town,places[show.place].city);const [town,text]=slate(line);assert.equal(town,line.town);assert.match(text,/^(\d+(st|nd|rd|th), )?\d+(\/\d+)*\.( Left oats\.)?$/);assert.doesNotMatch(text,/undefined/);if(print)console.log('Slate:',town,text)
  const round=(kind:'oxer'|'water',what:'rails'|'stops')=>({k:'round',at:was,place:show.place,level:0,cls:'speed',tall:120,stage:0,h:h.id,fresh:80,end:1,faults:8,time:70,limit:80,[what]:[{n:4,kind},{n:7,kind}]})
  const good={...l().body,legs:92},clean=()=>{h.fresh=95;delete l().eve;const q={...l(),body:good};delete q.eve;delete q.signs;delete q.did;keep(y,h,q,moment(c.season,y.week))}
  // Nothing went wrong that can be mended: nothing is offered.
