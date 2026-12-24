@@ -1,8 +1,8 @@
 /* The stud book, open on the table. Leather round it is what one chooses with,
    paper is what is printed, and the slip between the pages is the breeder's own. */
 .stud.cover{display:grid;place-items:center;background:radial-gradient(80% 70% at 62% -6%,#ffc98230,#0000 70%),linear-gradient(178deg,#0a060480,#0a0604d9 80%),url(/stable/boards.webp) 50% 0/46rem auto #1a100a}
-.stud .book{position:relative;display:flex;flex-direction:column;width:min(83rem,100vw - 1.6rem);height:min(46.6rem,100vh - 1.4rem);padding:.7rem 1.2rem .6rem;border-radius:.35rem;box-shadow:0 0 0 1px #0008,0 1px 0 1px #fff1,0 1.6rem 3.4rem #000c}
-#ui[data-enter] .stud .book{animation:opened .26s cubic-bezier(.2,.8,.3,1) both}
+.stud .opened{position:relative;display:flex;flex-direction:column;width:min(83rem,100vw - 1.6rem);height:min(46.6rem,100vh - 1.4rem);padding:.7rem 1.2rem .6rem;border-radius:.35rem;box-shadow:0 0 0 1px #0008,0 1px 0 1px #fff1,0 1.6rem 3.4rem #000c}
+#ui[data-enter] .stud .opened{animation:opened .26s cubic-bezier(.2,.8,.3,1) both}
 @keyframes opened{from{transform:translateY(3vh) scale(.985);opacity:0}}
 .stud header{display:flex;align-items:center;gap:.5rem 1.8rem;min-height:3.1rem;padding:0 .3rem .35rem}
 .stud header h2{font-size:1.9rem;margin-right:auto;line-height:1.1}
@@ -71,8 +71,8 @@
 .stud .colours small{display:block;font-size:.88rem}
 .stud .soft{color:var(--paper-soft);font-size:.95rem;margin-top:.4rem}
 .stud .warn{margin-top:.55rem;padding-left:.7rem;border-left:.2rem solid var(--fault);font-size:.96rem;line-height:1.32}
-.stud .steps ol{margin:.5rem 0 0;padding:0;list-style:none}
-.stud .steps li{padding:.5rem 0;border-top:1px solid #2a211a24}
+.stud .months ol{margin:.5rem 0 0;padding:0;list-style:none}
+.stud .months li{padding:.5rem 0;border-top:1px solid #2a211a24}
 .stud footer{display:flex;align-items:center;gap:.35rem;min-height:3.4rem;padding:.55rem .2rem 0}
 .stud .turn{min-width:3rem;font:500 1.9rem/1 var(--serif);color:#f0ddb4;padding:.15rem .6rem .5rem}
 .stud .roads{margin-left:.6rem}
@@ -87,7 +87,7 @@
 body.hc .stud .slip{outline:2px solid #000}
 body.hc .stud .picks button{color:#fff}
 /* Large letters: no room for three papers in a row, so the slip stands on the left and the two leaves scroll as one. */
-.stud .book{container:book/inline-size}
+.stud .opened{container:book/inline-size}
 @container book (min-width:42rem) and (max-width:72rem){
  .stud .pages{grid-template-columns:1fr 1.35fr;overflow:auto;scrollbar-width:none;align-items:start}
  .stud .pages>.mare{grid-column:2;grid-row:2;width:auto;padding:1.4rem 1.5rem}
@@ -99,7 +99,7 @@ body.hc .stud .picks button{color:#fff}
 }
 /* A telephone on its side: the two leaves scroll as one. */
 @media (max-height:520px) and (min-aspect-ratio:11/10){
- .stud .book{width:100vw;height:100vh;padding:.2rem .6rem .2rem;border-radius:0}
+ .stud .opened{width:100vw;height:100vh;padding:.2rem .6rem .2rem;border-radius:0}
  .stud header{min-height:2.2rem;padding-bottom:.1rem}
  .stud header h2{font-size:1.2rem}
  .stud .picks button{font-size:.86rem;padding:.3rem .5rem}
@@ -116,7 +116,7 @@ body.hc .stud .picks button{color:#fff}
 }
 /* Upright: the stallion first, then the question, then her. */
 @media (max-aspect-ratio:11/10){
- .stud .book{width:100vw;height:100vh;padding:.5rem .6rem .5rem;border-radius:0}
+ .stud .opened{width:100vw;height:100vh;padding:.5rem .6rem .5rem;border-radius:0}
  .stud header{flex-wrap:wrap;gap:.1rem .8rem}
  .stud header h2{font-size:1.45rem;flex-basis:100%}
  .stud .picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
@@ -135,4 +135,4 @@ body.hc .stud .picks button{color:#fff}
  .stud .primary{margin-left:auto}
  .stud footer .crumb{margin-left:.2rem}
 }
-@media (prefers-reduced-motion:reduce){.stud .sire.on,.stud .sire.over,.stud .slip.laid,#ui[data-enter] .stud .book{animation:none}}
+@media (prefers-reduced-motion:reduce){.stud .sire.on,.stud .sire.over,.stud .slip.laid,#ui[data-enter] .stud .opened{animation:none}}

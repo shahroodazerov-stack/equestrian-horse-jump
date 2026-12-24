@@ -69,16 +69,16 @@ function render(){
  if(mode==='move'||mode==='in'){renderMove();return}
  if(mode==='others'){renderOthers();return}
  const other=`<button class="plain" data-act="field-others">${groups.others()}</button>`
- if(!all.length){frame(`<div class="stand"><article class="card paper alone"><div class="text"><blockquote>${empty()}</blockquote></div></article></div>`,other.replace('<button','<button data-first'));return}
+ if(!all.length){frame(`<div class="pickets"><article class="card paper alone"><div class="text"><blockquote>${empty()}</blockquote></div></article></div>`,other.replace('<button','<button data-first'));return}
  let last=''
  const list=all.map((f,i)=>{const head=f.group===last?'':`<h4>${groups[f.group]()}</h4>`;last=f.group;return `${head}<button data-act="field-who${i}" aria-pressed="${i===who}"${i===who&&!lit(f)&&!wants(f)?' data-first':''}><b>${f.name}</b><small>${f.group==='due'?tr`by ${f.about}`:f.about}</small>${lit(f)||wants(f)?`<i class="pin${lit(f)?' lit':''}" title="${lit(f)?tr`waits for you`:tr`could learn something`}"></i>`:''}</button>`}).join('')
- frame(`<div class="stand"><nav class="herd leather" aria-label="${tr`Who is out here`}">${list}</nav>${card(all[who])}</div>`,other)
+ frame(`<div class="pickets"><nav class="herd leather" aria-label="${tr`Who is out here`}">${list}</nav>${card(all[who])}</div>`,other)
  announce([all[who].name,said||all[who].line].join('. '))
 }
 // --- On the back: what stands in the fields of other people ----------------------------------
 function renderOthers(){
  const list=pasture(c),at=now(c);offer=Math.min(offer,Math.max(0,list.length-1));const o=list[offer]
- frame(`<div class="stand"><nav class="herd leather" aria-label="${groups.others()}">${list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}"><b>${o.name}</b><small>${about_(o.life)}</small><em>${money(o.price)}</em></button>`).join('')||`<p>${tr`They are all sold.`}</p>`}</nav>
+ frame(`<div class="pickets"><nav class="herd leather" aria-label="${groups.others()}">${list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}"><b>${o.name}</b><small>${about_(o.life)}</small><em>${money(o.price)}</em></button>`).join('')||`<p>${tr`They are all sold.`}</p>`}</nav>
  ${o?`<article class="card paper"><div class="text"><h3>${o.name}</h3><p class="line">${about_(o.life)}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}</p><blockquote>${coatOf_(o.life)}. ${sees(o.name)}</blockquote><p>${story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1)}</p>${c.cash<o.price?`<p class="soft">${short(money(o.price-c.cash))}</p>`:`<button class="primary" data-act="field-buy" data-first>${tr`Bring ${o.name} home`} <em>${money(o.price)}</em></button>`}<p class="soft">${offers()}</p></div>${post(o.life)}</article>`:''}</div>`,'')
 }
 const about_=(l:Folk['life'])=>{const n=ageOf(l,now(c)),her=l.sex===0;return n<1?her?tr`filly foal`:tr`colt foal`:n===1?her?tr`yearling filly`:tr`yearling colt`:her?tr`filly, ${n}`:tr`colt, ${n}`}

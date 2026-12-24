@@ -2,7 +2,7 @@
    out to. It moves a little to the side with whoever one looks at. */
 .meadow.cover{display:flex;flex-direction:column;padding:1.5rem 2.2rem 1rem;background:radial-gradient(70% 60% at 56% 8%,#ffe0a03d,#0000 70%),linear-gradient(180deg,#14100a5c 0,#14100a00 15%,#0000 55%,#0d0a064d 100%),url(/stable/field.webp) calc(18% + 52%*var(--look,.4)) 38%/auto 132% #57683c;transition:background-position .7s cubic-bezier(.2,.7,.2,1)}
 .meadow header h2{font:600 2.7rem/1 var(--serif);color:#fff8e6;text-shadow:0 1px 2px #0009,0 .3rem 1.6rem #000b;letter-spacing:-.02em}
-.meadow .stand{flex:1;min-height:0;display:grid;grid-template-columns:20.5rem minmax(0,43rem);gap:1.6rem;align-items:end;justify-content:space-between;padding:1.1rem 0 .8rem}
+.meadow .pickets{flex:1;min-height:0;display:grid;grid-template-columns:20.5rem minmax(0,43rem);gap:1.6rem;align-items:end;justify-content:space-between;padding:1.1rem 0 .8rem}
 .meadow .herd{align-self:end;max-height:100%;overflow:auto;scrollbar-width:none;padding:.75rem .7rem .9rem;border-radius:.3rem;box-shadow:0 0 0 1px #0007,0 1.1rem 2.4rem #0009}
 .meadow .herd h4{padding:.7rem .7rem .25rem;font:560 .98rem/1.1 var(--serif);color:var(--brass)}
 .meadow .herd h4:first-child{padding-top:.2rem}
@@ -76,7 +76,7 @@ body.hc .meadow .post{background:#000}
  .meadow.cover{padding:.5rem .9rem .3rem}
  .meadow header{position:absolute}
  .meadow header h2{font-size:1.3rem}
- .meadow .stand{grid-template-columns:14.5rem minmax(0,1fr);gap:.8rem;padding:.1rem 0 .2rem}
+ .meadow .pickets{grid-template-columns:14.5rem minmax(0,1fr);gap:.8rem;padding:.1rem 0 .2rem}
  .meadow .herd{margin-top:1.9rem;max-height:calc(100% - 1.9rem)}
  .meadow .herd button{padding-block:.34rem .4rem}
  .meadow .card{min-height:0;height:100%;grid-template-columns:minmax(0,1fr) 7.8rem}
@@ -95,7 +95,7 @@ body.hc .meadow .post{background:#000}
 @media (max-aspect-ratio:11/10){
  .meadow.cover{padding:.9rem .7rem .5rem;background-size:auto 100%}
  .meadow header h2{font-size:1.9rem}
- .meadow .stand{display:flex;flex-direction:column;align-items:stretch;gap:.7rem;padding:.6rem 0 .3rem;justify-content:flex-end}
+ .meadow .pickets{display:flex;flex-direction:column;align-items:stretch;gap:.7rem;padding:.6rem 0 .3rem;justify-content:flex-end}
  .meadow .herd{display:flex;align-self:stretch;flex:none;overflow-x:auto;padding:.3rem;max-height:none}
  .meadow .herd h4{display:none}
  .meadow .herd button{flex:none;width:auto;min-width:9.6rem;padding-right:1.9rem}
