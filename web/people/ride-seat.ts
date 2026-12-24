@@ -46,7 +46,7 @@ const heel=curve([[0,12],[.12,17],[.30,12],[.60,11],[.85,14],[1,19],[1.08,23],[1
 
 // ---- The gaits -------------------------------------------------------------------
 // Across the country the seat is out of the saddle and the back nearly level.
-const LEAN={stand:.045,trot:.115,canter:.21,gallop:.33},LEVEL=.235
+const LEAN={stand:.045,trot:.115,canter:.21,gallop:.33},LEVEL=.235,CROUCH=.19
 // Lags in radians of the stride: pelvis first, then chest, then head.
 const ROUND=.035
 const LAG={pelvis:1.5,chest:1.9,head:1.15}
@@ -58,10 +58,12 @@ export type Riding={
  air:boolean,arc:number,since:number           // since the last landing, in seconds
  ready:number,size:number                      // prepared for the take-off, and how big the jump is, 0 to 1
  deep:number,long:number                       // how it went, see jump-form.ts
+ race?:number                                  // from version 25 on: how much he crouches at the gallop across the country
+ fold?:number                                  // from version 25 on: how far the rider himself folds, 1 is all the way
 }
 export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,catch:number,low:number,slack:number,heel:number,base:number,above:number,shin:number}
 export function seatOf(r:Riding):Seat{
- const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size}=r
+ const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size,race=0}=r
  const dress=mode===1,{walk,trot,canter,gallop}=gaits,level=mode===2?.35*canter+.65*gallop:0
  // The saddle rocks once in a canter stride and twice in the walk, see gait-trunk.ts.
  const rock=(lag:number)=>carriage*(.070+.045*gallop)*cos(phase-.754+.45*gallop-lag)
@@ -72,25 +74,28 @@ export function seatOf(r:Riding):Seat{
   const upright=-.045+.06*sway*active+slope
   return {pelvis:-(upright+.5*rock(.2)+.4*step(.2)),chest:-(upright-.12*rock(.7)),head:0,lift:-.14*bob,ahead:.012*carriage*cos(phase-3.04),give:0,catch:0,low:0,slack:0,heel:.085,base:-upright,above:0,shin:0}
  }
- const base=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level+.055*ready*(1-.6*level)-slope
+ const base=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level+CROUCH*race+.055*ready*(1-.6*level)-slope
  // The leading forefoot takes the weight at .62 of the stride: ankles and knees give.
  const fall=carriage*(.5+.5*cos(phase-2*PI*.62))
  // The pelvis stands a little steeper than the chest, so that the loin is long and flat.
  let pelvis=base-ROUND-.03*post-1.05*rock(LAG.pelvis)-.6*step(.3),chest=base+ROUND-.03*post-.1*rock(LAG.chest)-.15*step(.8)
  let head=.07*rock(LAG.head)
  // Close to the leather, never through it.
- const off=.045*trot*loaded+.045*post+.016*carriage+.074*gallop+.004*level-.4*bob
+ const off=.045*trot*loaded+.045*post+.016*carriage+.074*gallop+.004*level+.020*race-.4*bob
  let high=.5*(off+Math.sqrt(off*off+.000144))-.006
  // Without the waves of the stride: where the hands find their place.
- const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level,above=.045*trot+.016*canter+.074*gallop+.004*level
- let ahead=.030*(post+trot*loaded)-.030*carriage*(1+.6*gallop)*cos(phase-3.6)-.012*gallop-.004*level,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
+ const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level+CROUCH*race,above=.045*trot+.016*canter+.074*gallop+.004*level
+ let ahead=.030*(post+trot*loaded)-.030*carriage*(1+.6*gallop)*cos(phase-3.6)-.012*gallop-.004*level-.045*race,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
  const go=(q:number,w:number)=>{
   if(w<=0)return
-  const much=mix(.74,1,size),leanAt=(t:number)=>rad*(15+(lean(t)-15)*(lean(t)>15?much:1))
+  // The curve knows how a good rider folds. From version 25 on this one does it himself: without
+  // his weight nothing is left of the curve but what the horse does to a body that sits.
+  const much=mix(.74,1,size),own=r.fold===undefined?1:mix(.72,1,clip(r.fold))
+  const leanAt=(t:number)=>r.fold===undefined?rad*(15+(lean(t)-15)*(lean(t)>15?much:1)):rad*(15+(Math.min(lean(t),23)-15+33*Math.max(-.2,r.fold))*much)
   // Too close: thrown forward. Too far: the body stays behind and the hands slip on.
   const early=ramp(q,.02,.22)*(1-ramp(q,.45,.80)),form=early*(.13*r.deep-.22*r.long)
   pelvis=mix(pelvis,leanAt(q)-ROUND+.7*form,w);chest=mix(chest,leanAt(q-.035)+ROUND+form,w)
-  head*=1-w;high=mix(high,.001*lift(q)*mix(.8,1,size)-.02*early*r.long,w)
+  head*=1-w;high=mix(high,.001*lift(q)*mix(.8,1,size)*own-.02*early*r.long,w)
   ahead=mix(ahead,.001*back(q)+.03*early*(r.deep-r.long),w)
   hand=mix(hand,give(q)*mix(.8,1,size),w);prop+=w*early*r.deep;down=mix(down,low(q),w);loose=mix(loose,slack(q),w);shin=mix(shin,swing(q)*Math.tanh(Math.max(0,-pitch)*3),w);sole=mix(sole,heel(q)*rad,w)
  }

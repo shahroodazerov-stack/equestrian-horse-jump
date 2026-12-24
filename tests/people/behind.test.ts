@@ -59,8 +59,9 @@ for(const k of ['hipRoll','hipTurn','chestRoll','chestTurn','headRoll','headTurn
 const back=pair(model,0,0,true,run.course)
 for(let t=ticks-7;t>0;t-=Math.floor(ticks/9)){poseOf(back,run,t);const b=behind(back),a=all[t];for(const k of ['hipRoll','chestTurn','headTurn','elbowL'] as const)assert(Math.abs(b[k]-a[k])<1e-6,`A step back to ${t} shows another ${k}`)}
 // The three don't sit alike.
-const some=steady[2],each=[0,1,2].map(w=>film(w,some[0].tick,some[some.length-1].tick))
-const elbows=each.map(l=>span(l.map(r=>r.elbowL))+span(l.map(r=>r.elbowR)))
+// Over all strides, because a rein in one of them moves the quiet elbow too, and that is an aid.
+const middle=(v:number[])=>v.sort((a,b)=>a-b)[v.length>>1]
+const elbows=[0,1,2].map(w=>middle(steady.map(some=>{const l=film(w,some[0].tick,some[some.length-1].tick);return span(l.map(r=>r.elbowL))+span(l.map(r=>r.elbowR))})))
 assert(elbows[1]>elbows[0]*1.15,'The lively one has quiet elbows: '+elbows.map(e=>e.toFixed(0)))
 console.log(`${steady.length} strides: hips roll ${steady.map(l=>span(wave(l,'hipRoll')).toFixed(1)).join(' ')}, turn ${steady.map(l=>span(wave(l,'hipTurn')).toFixed(1)).join(' ')}, shoulders roll ${steady.map(l=>span(wave(l,'chestRoll')).toFixed(1)).join(' ')} degrees. ${turns} turns. Elbows of the three move ${elbows.map(e=>e.toFixed(0)).join(', ')} mm`)
 assert(!wrong.length,'\n'+wrong.slice(0,30).join('\n')+(wrong.length>30?`\n... ${wrong.length} in all`:''))

@@ -127,14 +127,18 @@ export const soilPars=`
   // Dry powder: thick at the heels, thinner with every hand's breadth, gone above knee and hock.
   // It lies in the grooves and between the hairs and is rubbed off where something sticks out.
   float reach=ahead?.60:.66,dust=dirtMuch.x*(.92*smoothstep(reach+.10,.02,y_+.10*broad)+.16*smoothstep(1.22,.92,y_)*(1.-leg));
-  dust*=clamp(.62+.40*low+.50*mid+.34*small+.42*fine,.05,1.)*mix(.70,1.,hair);
+  dust*=clamp(.62+.40*low+.50*mid+.34*small+.42*fine,.05,1.)*mix(.42,1.,hair);
   // Earth: closed from below, torn at its upper edge into streaks that point away from the hoof.
   vec2 d=R.xy-hoof;float away=atan(d.x,d.y),torn=dn(vec3(length(d)*9.,away*30.,R.z*30.)+dirtMore.w)*.62+dn(vec3(length(d)*21.,away*74.,R.z*74.)+3.)*.38;
   // Most of it is muddy water that has run through the hair and dyes it. Only at the heels,
   // behind the fetlock and in the hollows does earth stay in lumps.
+  // Neoprene and leather have no hair to hold it: on dry ground a boot keeps its colour. There
+  // are drops on it, a smear where the other leg brushes past, and a brown lower edge. Only
+  // a wet course goes over the top.
+  float shed=(1.-smoothstep(.45,1.,hair))*(1.-smoothstep(.45,.85,dirtMore.x)*smoothstep(.5,.85,dirtMuch.w));
   float level=dirtMuch.w*(ahead?1.:1.06),rise=level*1.28-y_*1.05-.06;
-  float stain=level>.01?smoothstep(-.10,.42,rise+.42*(torn-.5)+.14*fine*hair+.12*(low-.5))*(.50+.32*low+.34*(torn-.5)+.16*mid)*kept:0.;
-  float here=level*.62-y_*1.05-.13+.80*(torn-.5)+.34*mid+.20*(low-.5),mud=level>.01?smoothstep(.0,.035+px*8.,here)*kept:0.;
+  float stain=level>.01?smoothstep(-.10,.42,rise+.42*(torn-.5)+.14*fine*hair+.12*(low-.5))*(.50+.32*low+.34*(torn-.5)+.16*mid)*kept*(1.-.90*shed):0.;
+  float here=level*.62-y_*1.05-.13+.80*(torn-.5)+.34*mid+.20*(low-.5)-shed*.26,mud=level>.01?smoothstep(.0,.035+px*8.,here)*kept:0.;
   // Drops: many on the legs, some on belly, elbow and breast, and behind on hocks and buttocks.
   float dense=dirtMuch.y*(1.+.5*level)*mix(1.,kept,.8),under=smoothstep(.17,.05,abs(R.z))*smoothstep(1.12,.92,y_);
   float where_=ahead?mix(.13*smoothstep(1.34,1.02,y_)+.30*smoothstep(1.16,.92,y_)+.10*under,.62,leg):mix(.20*smoothstep(1.40,1.02,y_)+.12*under,.70,leg);
@@ -147,6 +151,12 @@ export const soilPars=`
   float haze=dense*where_*.20*smoothstep(.0035,.016,px);
   // Down on his knees, or slid along on hock and thigh: pressed in, and smeared upwards.
   float right=step(0.,R.z),knee=mix(dirtMarks.x,dirtMarks.y,right)*exp(-pow((y_-.50)/.095,2.))*smoothstep(.585,.625,R.x)*step(.4,R.x),slid=mix(dirtMarks.z,dirtMarks.w,right)*smoothstep(.10,.17,abs(R.z))*max(exp(-dot((R.xy-vec2(-.77,.60))*vec2(9.,6.),(R.xy-vec2(-.77,.60))*vec2(9.,6.))),.8*exp(-dot((R.xy-vec2(-.66,1.00))*vec2(6.5,5.),(R.xy-vec2(-.66,1.00))*vec2(6.5,5.))));
+  // The lower edge of what has no hair, and its inner side.
+  if(shed>.01&&y_<.60){
+   float inner_=smoothstep(.150,.118,abs(R.z)),wipe=dn(vec3(R.x*22.,y_*9.+R.x*14.,R.z*22.)+dirtMore.w)*.6+dn(vec3(R.x*70.,y_*22.+R.x*44.,R.z*70.))*.4,most=max(dirtMuch.w,.45*dirtMuch.x);
+   float edge_=smoothstep(.40,.0,(y_-.17)*4.2+.62*(1.-torn)+.30*mid)*.85,smear_=inner_*smoothstep(.50,.78,wipe+.10*mid)*smoothstep(.56,.30,y_)*.55;
+   stain=max(stain,shed*most*max(edge_,smear_)*kept);
+  }
   float press=max(knee,slid),streak=dn(vec3(R.x*60.,y_*9.,R.z*60.))-.5;press=smoothstep(.26,.52,press+.55*streak+.30*mid)*min(1.,press*1.6);
   soilWet=dirtMore.x;
   // Wet earth is dark and shines. It dries from the edge, where it is thin, and pales.

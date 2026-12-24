@@ -1,4 +1,4 @@
-// Where the prize-giving takes place: the spot where three horses stand in line,
+// Where the prize-giving takes place: the spot where three or four horses stand in line,
 // the lane beside the boards that the lap of honour takes, and the cameras. Pure
 // geometry, tried on every course. Points are (u, v) as in a course, the eyes are
 // in the world, where z is −v.
@@ -49,12 +49,12 @@ export function station(way:readonly P[],u:number,v:number,near=0){
 // stand behind them. The lens looks at them and at it.
 export type Stand={at:P,yaw:number}
 export type Parade={slots:Stand[],side:Side,room:number}
-// Metres back and to the left of the winner.
-const slots=[[0,0],[2.5,2.9],[2.9,-2.9]]
+// Metres back and to the left of the winner. The fourth place is yours, at the end.
+const places=[[0,0],[2.5,2.9],[2.9,-2.9],[5.4,5.8]]
 const by=(p:P,yaw:number,ahead:number,left:number):P=>[p[0]+sin(yaw)*ahead-cos(yaw)*left,p[1]+cos(yaw)*ahead+sin(yaw)*left]
 export const eyeAt=(q:Stand,ahead:number,left:number,up:number):At=>{const p=by(q.at,q.yaw,ahead,left);return [p[0],up,-p[1]]}
-export function parade(c:Course,side:Side):Parade{
- const yaw=-side*PI/2,room=(p:P)=>free(c,p[0],p[1])
+export function parade(c:Course,side:Side,n=3):Parade{
+ const slots=places.slice(0,n),yaw=-side*PI/2,room=(p:P)=>free(c,p[0],p[1])
  let best:Parade|undefined,price=Infinity
  for(let x=-26;x<=34;x+=2)for(let v=-44;v<=44;v+=2){
   const at:P=[side*x,v],all=slots.map(([back,left]):Stand=>({at:by(at,yaw,-back,left),yaw}))
@@ -67,7 +67,7 @@ export function parade(c:Course,side:Side):Parade{
  }
  return best??{slots:slots.map(([back,left])=>({at:by([side*20,0],yaw,-back,left),yaw})),side,room:0}
 }
-// Ahead, to the left and up, from the winner. All three fit into it.
+// Ahead, to the left and up, from the winner. The first three fit into it.
 export const wide:[number,number,number]=[9.6,3.4,1.25]
 
 // --- The lap ----------------------------------------------------------------------
