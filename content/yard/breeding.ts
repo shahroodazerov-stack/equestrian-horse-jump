@@ -7,6 +7,7 @@ export const prices={
  scan:180,          // the vet with the mare: before, on the day, two weeks later
  chilled:140,frozen:110,natural:220,   // the parcel, the tank, or two days on the road
  lent:3800,         // another mare carries the foal, and yours goes on jumping
+ camera:420,        // in the box with the lamp. It stays there for all who come after
  lab:85,            // colour, WFFS and frame from thirty hairs
  young:55,old:30    // a week in the field, hay, feet and the needle included
 } as const
@@ -42,6 +43,8 @@ export const news:Record<string,NewsLine>={
  empty:n=>tr`${n}: nothing on the screen. She comes into season again in a week.`,
  infoal:n=>tr`${n} is in foal. A grey bean on the screen, and it has a heartbeat.`,
  lost:(n,why)=>why==='nature'?tr`${n} is not in foal any more. It happens to one in five, and nobody has done anything wrong.`:why==='frame'?tr`${n} has lost her foal. Both parents carried the frame gene. A test before the next time would tell.`:tr`${n} has lost her foal. Both parents carried the gene for fragile foals. A test before the next time would tell.`,
+ both:n=>tr`${n} is empty again. There were two of them, and it was too much for both. She may go once more, the fee is paid.`,
+ letter:n=>tr`There is a letter in the tack room. It is about ${n}.`,
  soon:(n,w)=>tr`${n} stands with her hind feet apart and looks at her side. ${counted(Number(w),'week')} more, perhaps less.`,
  born:n=>tr`There are two of them in the box of ${n} this morning.`,
  weaned:n=>tr`${n} shares a box with a friend now and calls half as long.`,

@@ -1,3 +1,4 @@
+import {entryOf} from './arena/entry'
 import {stops} from '../content/circuit'
 import {enclosure} from './perimeter'
 import {arenaLight} from './arena-light'
@@ -29,7 +30,7 @@ export function railShade(ctx:CanvasRenderingContext2D,c:Course,sun:Vector3){
   const d=side%2?45:60
   ctx.save()
   ctx.translate(-sn*d,-cs*d);ctx.rotate(-a)
-  for(const {start,finish,posts} of enclosure(side,c.g[0].p[0])){
+  for(const {start,finish,posts} of enclosure(side,entryOf(c))){
    const pitch=(finish-start)/posts
    for(let j=0;j<=posts;j++){
     const x=start+j*pitch
