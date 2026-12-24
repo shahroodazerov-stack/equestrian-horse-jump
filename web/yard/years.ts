@@ -32,7 +32,7 @@ export type Mark={w:number,u:number,line:string}
 // The days one wants to go back to. All others stay in the diary.
 const days:((e:Entry)=>string)[]=[
  e=>e[1]==='stood'?'stood':'',e=>e[1]==='named'?'named':'',e=>e[1]==='learned'&&e[2]==='halter'?'halter':'',e=>e[1]==='bought'?'bought':'',e=>e[1]==='backed'?'backed':'',
- e=>e[1]==='first'?'first':'',e=>e[1]==='foaled'?'foaled'+e[0]:'',e=>e[1]==='retired'?'retired':'',e=>e[1]==='lay'?'lay':''
+ e=>e[1]==='first'?'first':'',e=>e[1]==='foaled'?'foaled'+e[0]:'',e=>e[1]==='retired'?'retired':'',e=>e[1]==='lay'?'lay':'',e=>e[1]==='slept'?'slept':''
 ]
 export function marksOf(l:Life,at:Moment,name:string,rosettes:readonly Kept[]=[]):Mark[]{
  const all=max(1e-6,at-l.born),seen=new Set<string>(),out:Mark[]=[],add=(w:number,line:string)=>{if(line&&w>=0&&w<=all+1e-6)out.push({w,u:spotOf(w,all),line})}

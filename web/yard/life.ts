@@ -83,7 +83,7 @@ export const skill=(l:Life,k:Skill)=>l.skill[skills.indexOf(k)]
 export const knows=(l:Life,bit:number)=>!!(l.known>>bit&1)
 
 // The last sixty lines, and every line that is worth keeping for good.
-const kept=new Set(['grew','mended','easy','covered','moved','born','stood','learned','named','bought','backed','first','clear','won','fell','foaled','ill','friend','retired','lay'])
+const kept=new Set(['grew','mended','easy','covered','moved','born','stood','learned','named','bought','backed','first','clear','won','fell','foaled','ill','friend','retired','lay','slept'])
 export function write(l:Life,at:Moment,what:string,...with_:(string|number)[]){
  l.diary.push([at,what,...with_])
  for(let i=0,over=l.diary.length-60;i<l.diary.length&&over>0;)if(kept.has(l.diary[i][1]))i++;else{l.diary.splice(i,1);over--}

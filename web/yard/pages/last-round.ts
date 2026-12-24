@@ -28,13 +28,13 @@ import type {Life,Moment} from '../life'
 import {bodyIn,dressed,front,lifeIn,moodOf,stalls,store,type Stall} from './stalls'
 import {way} from './ways'
 
-let who:Stall|undefined,life:Life|undefined,at:Moment=0,found:Finds='dozes',set:Stage|undefined,play:Rest|undefined,hands:Input|undefined,hear:Ears|undefined,turn=0,running=false,showing=false,left=false,clock=0,snore=2,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
+let who:Stall|undefined,life:Life|undefined,at:Moment=0,found:Finds='dozes',set:Stage|undefined,play:Rest|undefined,hands:Input|undefined,hear:Ears|undefined,turn=0,running=false,showing=false,left=false,clock=0,snore=2,steps=0,breaths=0,sighed=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='yard-round')f()},ms))}
 const inFront=()=>{const all=stalls(app.disk?.career),s=all.list.find(q=>q.horse===front.horse);return s&&!s.away&&all.saved?{all,s,life:lifeIn(s,all.at)}:undefined}
 
 function open(){
  const q=inFront();if(!q)return
- guard();down();who=q.s;life=q.life;at=q.all.at;found=finds(life,at,(q.s.horse as {fresh?:number}).fresh);left=false;clock=0;snore=2
+ guard();down();who=q.s;life=q.life;at=q.all.at;found=finds(life,at,(q.s.horse as {fresh?:number}).fresh);left=false;clock=0;snore=2;steps=breaths=0;sighed=false
  page('yard-round','round-out');quality(true)
  const mine=++turn;document.body.classList.add('in-round','round-dark');canvas.classList.add('away')
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,true);steer??=input.steerCam;acts??=input.action
@@ -90,7 +90,7 @@ onScreen('yard-round',{open,frame(t,dt){
   if(clock>1.4&&clock-dt<=1.4&&play.state.came<.02&&isNew('round'))speak(roundHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),7000)
   if(play.state.came>.5)didOnce('round')
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
- if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('round-dark');app.lastView=0}
+ if(!showing){if(!canDraw())return;discardDraw();showing=true;hear?.play('bolt1',.30,-.2,.9);canvas.classList.remove('away');document.body.classList.remove('round-dark');app.lastView=0}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();play.draw(innerWidth,innerHeight);app.lastView=t
  if(software)app.pendingDraw=firstView(app.view.r)
@@ -99,7 +99,13 @@ onScreen('yard-round',{open,frame(t,dt){
 // boxes further on who snores.
 function listen(dt:number){
  if(!hear||!play)return
- hear.bed('wind',.40);hear.bed('chew',.55*play.state.chews,.92);if((snore-=dt)<=0){snore=4.6+1.2*Math.random();hear.play('blow',.16,-.75,.55)}
+ const s=play.state,near=s.came,sleeps=s.woke<1&&found==='sleeps';hear.bed('wind',.40);hear.bed('chew',(.35+.45*near)*s.chews,.92)
+ // Your own boots in the straw, two steps for each metre.
+ const foot=Math.floor(s.off*2.35);if(foot!==steps){steps=foot;hear.rustle(.5+.5*Math.min(1,s.pace),foot%2?.12:-.12)}
+ // Its breath, once you stand near enough. And when your hand is on its neck, the long one.
+ const breath=Math.floor(s.breath);if(breath!==breaths){breaths=breath;if(near>.35||sleeps)hear.play('blow',(sleeps?.16:.035)+.05*near,.15,sleeps?.50:.62)}
+ if(s.laid>1.6&&!sighed){sighed=true;hear.play('blow',.42,.15,.70)}
+ if((snore-=dt)<=0){snore=4.6+1.2*Math.random();hear.play('blow',.16,-.75,.55)}
 }
 onScreen('round-out',{open:out})
 way({act:'yard-round',name:roundName,order:99,when:()=>{const q=inFront();return !!q&&!went(q.life,q.all.at)}})

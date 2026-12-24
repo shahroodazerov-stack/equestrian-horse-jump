@@ -64,6 +64,7 @@ const lines:Record<string,Told>={
  // --- How it is
  lay:()=>tr`Lay down and stayed.`,
  lain:()=>tr`Lay down and stayed.`,
+ slept:()=>tr`Fast asleep on its side.`,
  empty:()=>tr`Lies down by day, worked too hard.`,
  spent:()=>tr`Tired before the last fences.`,
  sour:()=>tr`Ears back at the saddle, needs a week off.`,
