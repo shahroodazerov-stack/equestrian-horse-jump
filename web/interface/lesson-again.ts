@@ -7,7 +7,7 @@ import {nearest} from '../sim'
 import type {Run} from '../run'
 // The state in a checkpoint. It begins with the numbers that the page reads.
 export const peek=(run:Run,k:number)=>{const b=run.snaps[k].state;return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+512))}
-type Inside={collected:number,contacts:{tick:number}[],planted:unknown[],rails:{drops:Map<number,unknown>}}
+type Inside={collected:number,contacts:{tick:number}[],planted:unknown[]}
 export function rideFrom(run:Run,k:number){
  const item=run.snaps[k],tick=k*240,r=run.rec,own=run as unknown as Inside
  r.steps.length=item.move
@@ -16,7 +16,7 @@ export function rideFrom(run:Run,k:number){
  // The way of a replay to this tick, only that the ride is live again after it.
  r.ticks=tick;run.seek(tick);r.ticks=0
  own.collected=tick;own.contacts=own.contacts.filter(m=>m.tick<=tick);own.planted=[]
- for(const t of [...own.rails.drops.keys()])if(Math.abs(t)>tick)own.rails.drops.delete(t)
+ run.rails.back(tick)
  run.attempt=r.events.at(-1)?.attempt??0
  // Where the pair is on its way: between the fence behind it and the one in
  // front. Whoever got lost can have been near any other part of the way.

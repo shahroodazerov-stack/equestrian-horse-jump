@@ -89,6 +89,23 @@ export class Rails{
   const q=[3,4,5,6].map(k=>a[o+k]+(near*b[o+k]-a[o+k])*w),l=hypot(...q)
   return {x:mix(0),y:mix(1),z:mix(2),q:q.map(v=>v/l) as Pose['q'],moving:t<part.frames.length-1}
  }
+ // The ride is taken up again at this tick and goes another way from here. What came
+ // after it is forgotten. A pole that was in the air just then falls on from there.
+ back(tick:number){
+  this.last=min(this.last,tick)
+  for(const [i,parts] of this.told){
+   if(!parts.some(p=>p.start>tick||p.start+p.frames.length-1>tick))continue
+   const kept=parts.filter(p=>p.start<=tick),p=kept.at(-1),world=this.world!
+   if(p&&p.start+p.frames.length-1>tick){p.frames.length=tick-p.start+1;p.still=true}
+   if(p&&abs(p.down)>tick){p.down=0;p.sounds=[]}
+   for(const q of kept){q.knocks=q.knocks.filter(k=>k.tick<=tick);if(q.down)q.sounds=q.sounds.filter(h=>abs(q.down)+h.age<=tick)}
+   world.set(i,this.plan(i));this.busy.delete(i)
+   let called=0;for(const q of kept)called=q.frames.length||q.down?q.down||called:0
+   this.called.set(i,called);world.hold(i,!called)
+   if(p?.frames.length){world.put(i,p.frames[p.frames.length-1]);this.busy.add(i)}
+   if(kept.length)this.told.set(i,kept);else this.told.delete(i)
+  }
+ }
  // Everything that met something at this fence in one tick, for the ear and for the
  // riders of a class who find the ground as it is.
  knocks(i:number,tick:number){return (this.told.get(i)??[]).flatMap(p=>p.knocks.filter(k=>k.tick===tick).map(k=>k.k))}
@@ -97,6 +114,8 @@ export class Rails{
  // Whether this ride has been worked out at all, or the plain fall has to do.
  get history(){return !!this.world}
  poles(i:number){return this.plan(i).rails}
+ // How many ticks and knocks are kept in all.
+ get kept(){let n=0;for(const parts of this.told.values())for(const p of parts)n+=1+p.frames.length+p.knocks.length+p.sounds.length;return n}
  // By the tick at which the ride called it down.
  get(tick:number):Motion|undefined{
   if(tick)for(const parts of this.told.values())for(const p of parts)if(p.down===tick)return {sounds:p.sounds,duration:p.frames.length/120}

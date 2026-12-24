@@ -30,8 +30,6 @@ import {cup,pole} from '../poles'
 import {pondWater,poolWater} from '../pond'
 import {railFinish} from '../rail-finish'
 import type {Rails} from '../rail-motion'
-import {loosePoles} from '../physics/loose'
-import {polesAt} from '../arena/fence-style'
 import {socketRange,sortSockets,standard,wingBoard} from '../standard'
 import {decorateWing,filler,marker,wingStyle} from '../wings'
 import {blue,cos,field,metal,navy,pi,plaque,red,sin,white} from './kit'
@@ -44,6 +42,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  const fan=design==='anthemion'
  const trim=own?identity(site).paint[0]:fan?ochre:design==='pergola'?walnut:design==='island'?lagoon:design==='caique'?gunwale:design==='courtyard'?ultramarine:design==='pegasus'?0x183747:design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
  const parts:T.Group[]=[]
+ // Every pole lies in its cups by itself. `order` is that of the physics: from the top
+ // down, first the front plane and then the back one.
+ const order:{rail:T.Group,j:number,b:number,level:number}[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
@@ -124,7 +125,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    aqueductPanel(p,g.w,h,low)
    const rail=group(local,0,h,0)
    coping(rail,g.w+.162)
-   bake(rail,true);parts.push(rail)
+   bake(rail,true);parts.push(rail);order.push({rail,j:0,b:0,level:h})
   }else{
    filler(p,g,design,low)
    const cream=design==='lattice',wave=(design==='athens'||design==='ionic')&&h-(g.l?.11:0)>.9
@@ -134,16 +135,17 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
      if(b&&own&&(j||b>=own.rails))continue
      if(b&&(fan&&(j||b===2)||design==='courtyard'||design==='caique'))continue
      if(!own&&!j&&b===2&&(wave||cream||design==='meander'))continue
-     const rail=b===0?group(local,0,level,z):p
+     const rail=group(local,0,level-b*.305,z+.045*b)
      const height=level-b*.305,depth=z+.045*b
      for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
      const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
      // The loose pole is already a single coloured mesh. Keep its UVs
      // outside the static wing batch so the wear follows the fall.
-     const finish=b?undefined:enamel??railFinish()
-     pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>own?poleColour(site,a):
-      fan?(a%2?0xffdb86:ochre):design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim,finish,(.381966*i+.5437*j)%1)
+     const finish=enamel??railFinish()
+     pole(rail,g.w+.162,0,0,layout,low,a=>own?poleColour(site,a):
+      fan?(a%2?0xffdb86:ochre):design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim,finish,(.381966*i+.5437*j+.2741*b)%1)
      if(b===0)parts.push(rail)
+     order.push({rail,j,b,level:height})
     }
    }
   }
@@ -196,34 +198,29 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   fenceDepth(o.geometry)
   if(sockets)range=socketRange(o.geometry,sockets)
  }
- parts.forEach((rail,j)=>{rail.userData.jumpingPole=true;rail.userData.level=h-(g.l&&!j?.11:0);rail.rotation.order='YZX'})
- // The poles below the top one are part of the batch. Once they are knocked out of
- // their cups their corners are moved, so that they cost nothing until then.
- const {front,back}=k===1?polesAt(c,g):{front:0,back:0},under=[front]
- const lower=k===1?loosePoles(p.children,Array.from({length:front+back},(_,n)=>n===0||n===front?undefined:n<front?{y:h-(g.l?.11:0)-n*.305,z:.045*n}:{y:h-(n-front)*.305,z:-g.l+.045*(n-front)}),g.w+.162):undefined
+ for(const {rail,level} of order){rail.userData.jumpingPole=true;rail.userData.level=level;rail.rotation.order='YZX'}
  const drops=parts.map((_,j)=>fall(g,j))
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0])
   const tick=s[64+i]
-  parts.forEach((rail,j)=>{
-   const t=tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
+  order.forEach(({rail,j,b,level},k)=>{
    // How it lies follows from its weight and from what hit it. The page draws z the other way round.
-   const pose=rails?.at(i,j?under[0]:0,s[0])
-   rail.userData.rolling=!!pose?.moving
-   rail.userData.fallen=pose?pose.y<rail.userData.level-.06:t>0
+   const pose=rails?.at(i,k,s[0])
    if(pose){
     rail.position.set(pose.x,pose.y,-pose.z)
     rail.quaternion.set(-pose.q[0],-pose.q[1],pose.q[2],pose.q[3])
-   }else{
-    // A standalone course inspection can supply a state without
-    // a ride history. Restore all three axes on every rewind.
-    const {y,slide,tilt}=polePose(drops[j],rails?.history?0:t)
-    rail.position.set(0,y,-g.l*j-slide)
-    rail.rotation.set(0,0,tilt*(i%2?-1:1),'YZX')
+    rail.userData.rolling=pose.moving;rail.userData.fallen=pose.y<level-.06
+    return
    }
+   // A standalone course inspection can supply a state without a ride history. Then
+   // only the top pole falls. Restore all three axes on every rewind.
+   const t=!b&&!rails?.history&&tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
+   const {y,slide,tilt}=b?{y:level,slide:0,tilt:0}:polePose(drops[j],t)
+   rail.position.set(0,y,-g.l*j+.045*b-slide)
+   rail.rotation.set(0,0,tilt*(i%2?-1:1),'YZX')
+   rail.userData.rolling=false;rail.userData.fallen=t>0
   })
-  lower?.(k=>rails?.at(i,k,s[0]))
  }}
 }

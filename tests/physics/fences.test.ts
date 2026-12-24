@@ -105,6 +105,19 @@ for(const delta of [103,0,20,-30,32,70,240,12,1]){
  if(delta<0)assert.ok(seen(run,down+delta).every(p=>!p),'before the blow it stands as it was built')
 }
 
+// Taken up again in the middle of the fall: what came after is gone, what was before
+// stands, and the pole falls on from where it was and comes to lie.
+{
+ const r=ride();while(r.s[0]<down+300)r.step(empty())
+ const at=down+20,past=()=>[-30,0,10,20].map(d=>seen(r,down+d).map(p=>p&&[p.x,p.y,p.z,...p.q])),before=past(),all=r.rails.kept
+ r.rails.back(at)
+ assert.ok(r.rails.kept<all);assert.deepEqual(past(),before)
+ assert.deepEqual(seen(r,at+200).map(p=>p&&[p.x,p.y,p.z]),seen(r,at).map(p=>p&&[p.x,p.y,p.z]),'the future is still there')
+ const s=r.s.slice();for(let t=at+1;t<at+400;t++){s[0]=t;r.rails.step(s)}
+ const front=polesAt(schooling,schooling.g[2]).front;assert.ok(r.rails.fallen(2,front,at+399))
+ assert.ok(r.rails.at(2,front,at+399)!.y<.4)
+}
+
 // 5. On the newest riding: what the ride calls down lies on the ground, what it only
 // calls touched is back in both cups.
 let fell=0,touched=0

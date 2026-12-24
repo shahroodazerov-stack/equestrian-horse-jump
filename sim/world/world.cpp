@@ -24,3 +24,5 @@ ABI float*world_pose(int i){
  float*p=out;for(int e=0;e<all[i].plan.rails;e++){const solid::Body&b=all[i].rail[e];*p++=b.p.x;*p++=b.p.y;*p++=b.p.z;*p++=b.q.x;*p++=b.q.y;*p++=b.q.z;*p++=b.q.w;}
  return out;
 }
+// Lays a rail down somewhere, at rest. in: place and turn.
+ABI void world_put(int i,int e){solid::Body&b=all[i].rail[e];b.p={in[0],in[1],in[2]};b.q={in[3],in[4],in[5],in[6]};b.v=b.w={0,0,0};all[i].awake=1;all[i].calm=0;}
