@@ -91,7 +91,7 @@ export const detail=[
   db6:['{He\'s} starting to lean. Sort that out in this turn.',{fell:false,worse:true,nturn:[60,300]},'trend'],
   db7:['Not as good as the one before, that.',{fell:false,worse:true},'trend'],
   db9:['{He\'s} getting quicker, and {he\'s} taking {her} with {him}.',{fell:false,quicker:true,balanced:false},'trend'],
-  db10:['Bit more leg there. Good.',{...clean,quicker:true,balanced:true,tempo:['slow','even']},'trend'],
+  db10:['Got that canter going a bit more. Good.',{...clean,quicker:true,balanced:true,tempo:['slow','even']},'trend'],
   db11:['Slower to that, and {he} jumps it much better.',{...clean,slower:true,air:[16,60]},'trend'],
   dc1:['Really good all the way round that turn.',{...clean,balanced:true,turn:[70,300],radius:[7,14]},'turned'],
   dc3:['Stayed nice and straight off the {hand} rein there.',{...clean,turn:[80,300],centred:true,balanced:true},'turned'],
