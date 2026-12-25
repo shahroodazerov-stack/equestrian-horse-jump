@@ -44,6 +44,16 @@ for(const who of who_){
  // A reason to sit down: he does, and nobody stays up there.
  for(const [why,said,most] of [['a half-halt',{Weight:-1,ReinL:1,ReinR:1},.55],['a horse that fights',{Against:.9},.60],['a horse held together',{Frame:.98},.86]] as const){const r=film(said);hold(on+why+': what is left of the gap',mean(r.gap)/mean(q.gap),-.6,who===4?most+.25:most);if(why!=='a horse held together')hold(on+why+': how much more upright',mean(q.trunk)-mean(r.trunk),5,45)}
 }
+// Out of a landing he sits up to look for the next fence, and stays in front of the upright while he does it.
+{
+ const down:number[]=[];for(let t=1;t<run.rec.ticks;t++){run.seek(t-1);const flew=run.s[19]>=0;run.seek(t);if(flew&&!(run.s[19]>=0))down.push(t)}
+ for(const who of who_){
+  const actor=pair(low,0,0,true,run.course,false,{...lookOf(0),who}),lean:number[]=[]
+  for(const at of down.slice(0,5))for(let t=at+6;t<at+110;t+=8){run.seek(t);if(run.s[19]>=0)break;poseOf(actor,run,t,{});const l=actor.limbs,h=actor.torso.position,m=l[0].arm.position.clone().add(l[1].arm.position).multiplyScalar(.5);lean.push(Math.atan2(m.x-h.x,m.y-h.y)*deg)}
+  if(process.env.SHOW)console.log(names[who],'after a landing',Math.min(...lean).toFixed(1),'to',Math.max(...lean).toFixed(1))
+  hold(names[who]+', the trunk after a landing',Math.min(...lean),8,24)
+ }
+}
 // From behind, where the player looks at him for a whole round, no two of them are the same man in another coat.
 // One is what somebody sees at once at eight metres. Two riders with one seat between them stood at 1.4.
 const once=[5,4,3,5,3,8,8]
