@@ -18,11 +18,12 @@ import {caption} from '../../web/career/photos/words'
 import {RideOut} from '../../web/show/way-out'
 import {dropped,goes,sinks} from '../../web/career/photos/shoot'
 import {frame,placeFor} from '../../web/career/photos/places'
+import {measured} from '../../web/career/riding'
 import type {Ride} from '../../web/vault'
 
-// The riding of the career in one ring of three, because it takes five times as long, and the
-// one before it in the others.
-const of=(site:number)=>site%3?25:26
+// The riding of the career in one ring of three, and the two before it, which a class that was begun
+// earlier may still be ridden on, in the others.
+const of=(site:number)=>[measured,25,26][site%3]
 const ride=(c:Course,version:number,who:'near'|'good'|'beginner',seed:string,horse=0):Ride=>{
  const r=new Run(coreAt(version),c,horse%3,packAssists(skills[who].help),0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)}}),man=new Rider(c,skills[who],seed)
  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(man.ride(r.s))
@@ -55,7 +56,7 @@ export function photographed(half:0|1){
     while(run.s[0]<Math.min(s.tick,r.ticks)&&!run.finished)run.step(empty())
     if(['effort','last','close'].includes(s.kind))assert.ok(run.s[19]>=0,`${site} ${who} ${s.kind} is in the air`)
     // The pole is on its way down when the print is made, and the horse has not gone on yet.
-    if(s.kind==='rail'){while(!sinks(run,s.gate,s.tick)&&!run.finished)run.step(empty());if(version===26){const g=c.g[s.gate],past=(run.s[1]-g.p[0])*g.d[0]+(run.s[2]-g.p[1])*g.d[1];rails.push([dropped(run,s.gate),past])}}
+    if(s.kind==='rail'){while(!sinks(run,s.gate,s.tick)&&!run.finished)run.step(empty());if(version===measured){const g=c.g[s.gate],past=(run.s[1]-g.p[0])*g.d[0]+(run.s[2]-g.p[1])*g.d[1];rails.push([dropped(run,s.gate),past])}}
     // On a long rein: the hand is at the neck and the horse walks, or is about to.
     if(s.kind==='walk'){const out=new RideOut(run,r.c);while(goes(run,out.at,(s.tick-r.ticks)/120))out.tick(()=>{});walks.push(run.s[4])}
     const q=run.s,h={x:q[1],y:q[33],z:-q[2],up:q[17],yaw:q[3]},p=placeFor(c,h,s.kind,s.gate,taken)

@@ -8,7 +8,7 @@ import {isDrawn} from '../content/drawn'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
 import {real} from '../content/strength'
-import {entries,figures,purses,special,starts} from '../content/money'
+import {bare,entries,figures,purses,special,starts} from '../content/money'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
 import {Happens} from '../content/ride-events'
@@ -28,12 +28,12 @@ export type Class={kind:Kind,name:string,day:number,tall:number,purse:number,fee
  draw?:number}
 export const kinds:Record<Kind,string>={speed:'Speed class',clock:'Against the clock',phases:'Two phases',jumpoff:'Jump-off class',grandprix:'Grand Prix',derby:'Derby',bars:'Six bars',nations:'Nations Trophy',final:'Final',ride:'Cross-country',combined:'Dressage and cross-country',championship:'Championship'}
 export const how:Record<Kind,string>={
- speed:'One short round. Faults, then the fastest time.',
- clock:'One round. Faults, then the fastest time.',
- phases:'The clock for the placings starts halfway. Faults over both phases count.',
- jumpoff:'Clear rounds come back for a shorter course against the clock.',
- grandprix:'Clear rounds come back for a jump-off against the clock.',
- derby:'One long round. Faults, then the fastest time.',
+ speed:'One short round. The fewest faults win, and the clock splits a tie.',
+ clock:'One round. The fewest faults win, and the clock splits a tie.',
+ phases:'One round in two halves. Only the second is against the clock, and the faults of both count.',
+ jumpoff:'Whoever is clear, with no rail down, rides once more, shorter and against the clock.',
+ grandprix:'Whoever is clear, with no rail down, comes back for the jump-off against the clock.',
+ derby:'One long round. The fewest faults win, and the clock splits a tie.',
  bars:'Six uprights in a line. Clear rounds come back over higher bars.',
  nations:'Four riders a team, two rounds. The best three scores of each round count.',
  final:'Two rounds. The best ten come back with their faults, and the time of the second round decides.',
@@ -48,9 +48,13 @@ export const days=['Wednesday','Thursday','Friday','Saturday','Sunday']
 // Starters of a Grand Prix with one to five stars, about six of ten who came. Decided:
 // the sport takes more of them, out of longer lists. With 40 of 50 nobody would miss it.
 export const seats=[0,18,19,21,24,27]
+// The show that somebody is at, or has just left, on the prizes from before: a weekend that is
+// under way when they change is paid as it was announced. Whoever keeps the career says it.
+export const former:{of?:()=>{visit?:{show:string,pay?:2},past?:{show:string,pay?:2}}|undefined}={}
+const bygone=(id:string)=>{const y=former.of?.(),v=y?.visit?.show===id?y.visit:y?.past?.show===id?y.past:undefined;return !!v&&!v.pay}
 export const turned=(show:Show,season:number)=>(season+show.week)%2===1
 export function classes(show:Show):Class[]{
- const {level,legs}=show,t={...table[level],purse:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
+ const {level,legs}=show,t={...table[level],purse:!level&&bygone(show.id)?bare:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
  if(has('ride')||has('combined')){
   const both=has('combined')
   return [{kind:both?'combined':'ride',name:at.name,day:both?3:4,tall:110,purse:both?special.combined:special.ride,fee:40,points:0,need:110,stages:both?2:1}]
@@ -133,7 +137,7 @@ export function starters(w:World,line:Lineup,c:Class,seed:number,season:number,s
  const share={bars:.36,derby:.6,speed:.72,clock:.8,phases:.8,jumpoff:.8}[c.kind as 'speed']??.8
  // The three of the story draw from dice of their own, here and below, so that
  // the others ride the same class with them or without them.
- return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share||q.id===line.foe)
+ return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share||q.id===line.foe||q.id===line.known)
 }
 // `level` is the strength of the other riders, see content/strength.ts.
 export function sheets(w:World,show:Show,season:number,c:Class,place:number,line:Lineup,seed:number,build=0,level=real,quota?:number[]):Sheets{

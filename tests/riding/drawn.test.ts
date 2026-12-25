@@ -14,7 +14,7 @@ import {homeCourse} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {homeDash} from '../../content/home-dash'
 import {planned} from '../../content/small'
-import {sunday} from '../../content/sunday'
+import {sunday,sundayOf} from '../../content/sunday'
 import {goldTime} from '../../content/pace'
 import {Run} from '../../web/run'
 import {empty,hash} from '../../web/sim'
@@ -40,7 +40,9 @@ for(const site of Object.keys(designs).map(Number).filter(drawnAt)){
  }
  assert.ok(goldTime(four[3],0)>60)
  const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),rides=[]
- for(const id of ['masters'+site,'gp'+site+'mh130','masters'+site+'sjh120','a']){
+ // The small course of a Sunday was the old plan that sundayOf picks: in Miami Beach the derby.
+ const small=raised(sunday(sundayOf(formerly(site))!),120,true).id
+ for(const id of ['masters'+site,'gp'+site+'mh130',small,'a']){
   const c=visit(courseAt(site,id)!,site,1,true),run=new Run(wasm,c,1,0);while(!run.finished&&run.s[0]<c.limit*132){const m=empty();m[6]=0;if(run.s[0]<3)m[5]=1;run.step(m)}
   rides.push(run.finish())
  }

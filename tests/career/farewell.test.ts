@@ -33,8 +33,8 @@ ok.deepEqual(checkedLast([{h:2,told:17,show:'23aachen',s:4,done:1},{h:3,show:'<i
 
 // --- Careers -------------------------------------------------------------------------------
 let led=0,asked=0,first=0
-// In the sixth career somebody sees it before the player says a word. With other courses another one does.
-for(const [seed,stops] of [[8,17],[15,17],[5,0]]){
+// In the fifteenth career somebody sees it before the player says a word. With other courses another one does.
+for(const [seed,stops] of [[4,17],[15,17],[5,0]]){
  const heard=new Map<string,number>()
  const r=play({seed,level:'fair',seasons:4,horse:'Thalia',stops,on:{
   season(at,s){if(s===1)for(const h of at.career.state!.horses)if(h.name==='Thalia'){h.age=16;ok.equal(W.word(at.career,at.memory),undefined,'Nobody says a word in the review')}},
@@ -54,7 +54,7 @@ for(const [seed,stops] of [[8,17],[15,17],[5,0]]){
   farewell(at,h,sum){
    const c=at.career,y=c.state!,s=K.visiting(c)!;led++
    ok.ok(sum>=0&&sum<=Math.max(...classes(s).map(k=>k.purse))*.5+50);ok.equal(W.hopes(c),undefined,'Led out once')
-   const d=W.deeds(c,h)!,log=y.log.filter(l=>l.o===h.name);ok.equal(d.shows,new Set(log.map(l=>l.s*100+l.w)).size);ok.equal(d.wins,log.filter(l=>l.n===1&&!['nations','ride','combined'].includes(l.k)).length)
+   const d=W.deeds(c,h)!,log=y.log.filter(l=>l.o===h.name);ok.equal(d.shows,new Set(log.map(l=>l.s*100+l.w)).size);ok.equal(d.wins,log.filter(l=>l.n===1&&!['nations','ride','combined'].includes(l.k)).length,'What it won over jumps: the country is another story')
    if(d.wins)ok.equal(d.best!.n,1)
    for(const q of [T.together(d,h,'Robin Sample'),T.rounds(d),T.biggest(d)])if(q)for(const t of q)ok.ok(t&&!/undefined|NaN|[!–—…<>]/.test(t),t)
    ok.ok(y.horses.some(q=>q.id===h.id),'It goes home on the same lorry')

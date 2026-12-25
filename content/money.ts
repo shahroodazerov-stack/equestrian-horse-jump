@@ -3,9 +3,10 @@
 // seasons and prints the account.
 //
 // The idea: at a national show nobody lives from prize money. A rider lives
-// from lessons, from other people's horses and from bringing on young ones. The
-// first prize that pays for more than the diesel is an event. Money arrives
-// with the stars, and so do the wages.
+// from lessons, from other people's horses and from bringing on young ones. But
+// a win at a show nearby pays for the lorry and the box, so that one feels it, and
+// a weekend without a place costs a few hundred. Money arrives with the stars, and
+// so do the horses that are dear to keep.
 //
 // Every figure is `read` in a source that was opened on 23 December 2026, `near`
 // a source (rounded, or carried over to another height), or `decided`. Pounds
@@ -31,6 +32,7 @@ export const figures={
  lease:[115,'€ a week','near','arag','a box is 300 to 800 € a month; this is 500 € for a small leased yard with two'],
  feed:[32,'€ a week and horse','near','arag','feed 80 to 200 € a month'],
  cover:[9,'€ a week and horse','near','arag','insurance 20 to 60 € a month'],
+ dear:[.07,'of what a horse is worth above €60,000, a year','decided','',''],
  routine:[9,'€ a week and horse','near','arag','vet and prevention 30 to 100 € a month, of which this is the part that can be planned'],
  farrier:[120,'€ a horse every six weeks','read','wko','80 to 150 € a shoeing, every six to eight weeks; ARAG says 35 to 130 €'],
  groom:[14.7,'€ an hour','read','gehalt','median 2,547 € a month for a 40 hour week'],
@@ -51,12 +53,14 @@ const v=(k:keyof typeof figures)=>figures[k][0] as number
 // --- What a show pays and costs ----------------------------------------------------
 // By stars, 0 for national: the speed class, the middle class, the Grand Prix.
 export const purses:readonly (readonly [number,number,number])[]=[
- [200,300,500],          // read: Hagau, 1.10, 1.20 and 1.30 m
+ [900,1500,2400],        // decided: the winner of a small class takes home 230, 380 or 600. Hagau, 1.10, 1.20 and 1.30 m, reads as `bare`
  [1500,2000,6000],       // near: Tallinn, 1.30 m 1,500, 1.35 m 2,000 to 2,500; its whole one-star paid 6,000
  [4000,8000,28000],      // read: Tallinn, 1.35, 1.40 and 1.45 m
  [9000,28000,60000],     // near: between Tallinn and London, 1.45 m read at 28,200
  [28000,36000,110000],   // near: London, 1.50 m 28,200 to 36,000, the second Grand Prix 110,000
  [36000,56000,180000]]   // near: London, 1.50 m 36,000, 1.55 m 56,800, World Cup Grand Prix 1.60 m 180,000
+// The national classes before that. A weekend that was begun on them ends on them.
+export const bare=[200,300,500] as const
 // Decided, in proportion to the rest.
 export const special={gold:300000,bronze:20000,silver:100000,world:750000,nations3:60000,nations5:180000,nationsFinal:500000,speed:40000,championship:600000,derby:.6,ride:2500,combined:4000,bars:[0,0,0,8000,16000,20000]} as const // six bars at five stars: read, London; the derby as a share of the Grand Prix
 // National classes are paid by the start, 1.10, 1.20 and 1.30 m. Read: Hagau.
@@ -81,14 +85,17 @@ export const keep=.09
 // what the yard has cost so far, `own` is true once it has been bought. Of
 // `all` horses in the yard only `horses` are yours. The others give Tomek work,
 // but their owner pays for the rest. `second` is the second groom, who is there anyway
-// from six horses on.
-export function bills(week:number,horses:number,all=horses,built=0,own=false,second=false):Bill[]{
+// from six horses on. `dear` is what the horses of the yard are worth above the sum that
+// the plain insurance covers, all together: whoever has one for 1.50 m insures the horse
+// itself, and that is what a stable full of good ones costs most.
+export function bills(week:number,horses:number,all=horses,built=0,own=false,second=false,dear=0):Bill[]{
  return [
   {what:'wages',sum:wage(all)+(second&&all<6?v('second'):0)},{what:'feed',sum:v('feed')*horses},
   ...(week%quarter===3?[{what:'farrier' as const,sum:v('farrier')*horses}]:[]),
-  {what:'vet',sum:v('routine')*horses},...(own?[]:[{what:'lease' as const,sum:v('lease')}]),{what:'cover',sum:v('cover')*horses},...(built?[{what:'upkeep' as const,sum:Math.round(built*keep/47)}]:[])]
+  {what:'vet',sum:v('routine')*horses},...(own?[]:[{what:'lease' as const,sum:v('lease')}]),{what:'cover',sum:v('cover')*horses+Math.round(dear*v('dear')/47)},...(built?[{what:'upkeep' as const,sum:Math.round(built*keep/47)}]:[])]
 }
 export const total=(list:readonly Bill[])=>list.reduce((n,b)=>n+b.sum,0)
+export const covered=60000               // what the plain insurance pays for a horse. Decided.
 // A visit that nobody planned. The chance is for one horse in one week. A horse
 // that started tired is four times as likely to need it. Decided, so that a
 // year of it and the planned part stay inside what ARAG reports.
@@ -98,6 +105,11 @@ export const trouble={week:.012,tired:4,below:60,from:140,to:780}
 // Ten lessons in a week at home, five in a week with a show. A name brings
 // better pay: from 45 to 80 € a lesson.
 export const lessons=(rep:number,away=false)=>Math.round((away?5:10)*(v('lesson')+35*Math.min(1,rep/100)))
+// The tax on prizes. What a weekend brings up to `free` stays whole, so nobody meets it in
+// the first year: above that this share goes to the tax office on Monday. Every country of
+// the calendar taxes the prizes of riders in one way or another. Decided.
+export const tax={free:2000,share:.45} as const
+export const taxOf=(prizes:number)=>Math.round(Math.max(0,prizes-tax.free)*tax.share/10)*10
 // From here on a prize is worth telling at home: it pays for a whole show, with
 // the way there. Counted: two horses to a national show at 300 km cost 900.
 export const big=900

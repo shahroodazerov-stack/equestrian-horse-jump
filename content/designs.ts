@@ -352,7 +352,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(11,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [up(4,3)],[ox(4,1.04,4,{bend:6})],
   [up(3,1)]]},
- {id:'dash102',question:'Six strides from 1 to 2, or five if you mean it. Then inside to 4, and round to the last there is a great deal of grass to save.',name:'Prairie dash',mode:3,lines:[
+ {id:'dash102',question:'Six strides from 1 to 2, or five at a gallop. Then inside to 4. The widest turn is the one to the last, and most of the time is lost there.',name:'Prairie dash',mode:3,lines:[
   [up(12,1),ox(8,.95,5,{strides:6})],
   [ox(6,1,3)],
   [up(3,4),up(3,2,{strides:5})],
@@ -589,7 +589,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(2,1)],[ox(3,1.04,3,{bend:6})],
   [up(9,2,{part:1}),up(11,2,{strides:1,part:2})],
   [ox(1,1.08,4)]]},
- {id:'challenge109',question:'Five combinations and nineteen jumps. Nobody rides it perfectly. Keep going, and take the next one as if it were the first.',name:'Hyde Park Chase',lines:[
+ {id:'challenge109',question:'Five combinations and nineteen jumps. A rail or two will fall. Keep the canter, and ride at the next one as if it were the first.',name:'Hyde Park Chase',lines:[
   [ox(16,.9,1)],
   [up(9,3),ox(7,1,5,{strides:5})],
   [up(9,2,{part:1}),ox(11,.95,2,{strides:2,part:2})],
@@ -803,7 +803,7 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,0)],
   [ox(3,1.04,4),up(4,1,{strides:6})],
   [ox(2,1.08,2)]]},
- {id:'challenge122',question:'It gets easier with every fence. But so does he, and the last line still wants a canter.',name:'Derby de las Jacarandas',lines:[
+ {id:'challenge122',question:'The hardest fences come first. He tires after them in this air, and the last line still wants a canter.',name:'Derby de las Jacarandas',lines:[
   [ox(14,.9,1)],
   [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
   [up(4,4),ox(4,1.04,5,{strides:4})],

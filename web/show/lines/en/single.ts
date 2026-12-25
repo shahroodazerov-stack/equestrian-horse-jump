@@ -65,7 +65,7 @@ export const single=[
   on7:['Not their day, that.',{...o,rails:[3,20]},'sum'],
   on8:['Turned too short for both of those.',{...o,rails:2,root:'turn'},'sum'],
   // These rounds are ridden one after the other, so there are many ways to say it.
-  on10:['Nice and clear, but there’s a lot of time left out there.',{...o,clean:true,place:[4,40]},'sum'],
+  on10:['Clear, but there’s a lot of time left out there.',{...o,clean:true,place:[4,40]},'sum'],
   on11:['Now do that again, only quicker.',{...o,clean:true,place:[4,40]},'sum'],
   on12:['That’s the safe way round, and the safe way doesn’t win this.',{...o,clean:true,place:[4,40]},'sum'],
   on13:['Leave one stride out somewhere and that’s a different result.',{...o,clean:true,place:[3,40]},'sum'],

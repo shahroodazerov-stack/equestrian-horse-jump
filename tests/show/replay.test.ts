@@ -67,7 +67,7 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
  assert.equal(/fell\./.test(say),d.kind==='rail'||d.kind==='out'&&!!hoof?.down);assert.equal(/stayed up/.test(say),!!hoof?.touched&&!hoof.down)
  assert.equal(/too close|too far off/.test(say),!!take&&d.study.take!.call!=='right',say)
  // The curves of a drawn course turn by forty degrees between two fences.
- if(/after a turn of/.test(say))assert.ok(Math.abs(e.jump!.turn)>35&&e.jump!.radius<13)
+ if(/after a turn of/.test(say))assert.ok(Math.abs(e.jump!.turn)>35&&e.jump!.radius<13,`${site} ${c.id} fence ${d.label}: ${say} ${e.jump!.turn} ${e.jump!.radius}`)
  if(/\bhind\b/.test(say))assert.ok(hoof!.limb%2===0);if(/back rail/.test(say))assert.ok(hoof!.plane===1&&g.l>.01)
  if(d.kind==='rail'||d.kind==='touch'){assert.ok(d.say.length>1,'A reason: '+say);if(/Distance right/.test(say))assert.ok(Math.abs(take!.off)<=.1)}
  // --- The pace: soft everywhere, slowest at the hoof, and not endless.
@@ -117,13 +117,13 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
 // rails give one of them, and a finished clear round never gets the name of a fault.
 {
  let all=0,one=0
- for(const [site,course] of [[0,0],[2,0],[6,0],[9,1],[14,0],[19,0],[22,0]] as const)for(const rec of klass(site,course,process.env.FULL?80:36,site*11+5)){
+ for(const [site,course] of [[0,0],[2,0],[6,0],[9,1],[14,0],[19,0],[22,0],[15,0],[30,2]] as const)for(const rec of klass(site,course,process.env.FULL?80:36,site*11+5)){
   const film=new Stock(again(rec) as never),d=decisive(film,rec.result.status===1),rails=new Set(rec.events.filter(q=>q.type===6).map(q=>q.index));all++
   if(rec.result.status!==1||!d)continue
   if(rails.size){assert.equal(d.kind,'rail');assert.ok(rails.has(d.gate));if(rails.size===1)one++}
   else assert.notEqual(d.kind,'rail')
  }
- console.log(`${all} more rounds, ${one} with one rail: always that one`);assert.ok(all>240&&one>30)
+ console.log(`${all} more rounds, ${one} with one rail: always that one`);assert.ok(all>240&&one>30,`${one} of ${all} with one rail`)
 }
 // --- Slow motion does not stutter. The fence runs at 60 pictures a second as in
 // the loop of the game: every picture is a new one, the horse and its hoof go on
