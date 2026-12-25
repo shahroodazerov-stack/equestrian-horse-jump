@@ -26,7 +26,8 @@ try{
   const sheet=JSON.parse(view).sheet
   if(sheet){if(!k){writeFileSync(join(out,sheet),Buffer.from(await p.evaluate(async o=>(await window.film(o)).jpg,JSON.parse(view)),'base64'));console.log(sheet)}return}
   // {"crawl":"paris",...} is FRAMES pictures after each other and the truth of each, for crawl.py.
-  // "patch":[[pass, old, new]] tries other words in a shader, "truth":false leaves the truth out.
+  // "patch":[[pass, old, new]] tries other words in a shader, "truth":false leaves the truth out,
+  // "fine":2 draws it only twice as large, which takes a quarter of the time.
   const crawl=JSON.parse(view).crawl
   if(crawl){
    if(k)return

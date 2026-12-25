@@ -1,0 +1,30 @@
+/* The tack: four things at the left, their steps under each, and the thing itself is the
+   picture. The frame of the page is that of the assists. */
+.tackpage.panel{--flap:36vw}
+.tackpage .switches{gap:min(.5rem,.55vh)}
+.tackpage .switches button{display:block;width:auto;min-width:21rem;padding:min(.62rem,1.2vh) calc(1.4rem + var(--redge)) min(.7rem,1.3vh) 1rem}
+.tackpage .switches span{display:block;font-size:min(2.3rem,4.9vh);font-weight:830;letter-spacing:-.03em}
+.tackpage .switches output{display:flex;gap:1.5rem;margin-top:min(.55rem,1.1vh);font-size:min(1.36rem,3.2vh);font-weight:520;font-stretch:80%;color:var(--soft)}
+.tackpage .switches i{position:relative;font-style:normal;padding-bottom:.24rem;cursor:pointer}
+.tackpage .switches .now{font-weight:760;color:var(--white)}
+.tackpage .switches .now:after{content:'';position:absolute;left:0;right:0;bottom:0;height:.16rem;background:currentColor}
+.tackpage .switches .here :is(output,.now){color:var(--mark)}
+.tackpage #aid p{font-size:1.5rem}
+.tackpage #aid b{min-width:5.2rem}
+.tackpage .bar{min-height:3rem}
+.tackpage #plain{margin-left:-1rem}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .tackpage>header{margin-top:20vh}
+ .tackpage .switches span{font-size:1.5rem}.tackpage .switches output{font-size:1.1rem;margin-top:.3rem}
+ .tackpage #aid p{font-size:1.1rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .tackpage .switches{gap:0}
+ .tackpage .switches button{padding-block:min(.3rem,1.08vh) min(.34rem,1.2vh);min-width:17rem}
+ .tackpage .switches span{font-size:min(1.3rem,4.8vh)}.tackpage .switches output{font-size:min(1.02rem,4vh);margin-top:.12rem}
+ .tackpage #aid p{font-size:1.05rem}
+ .tackpage #aid{height:min(3.2rem,12.6vh)}
+ .tackpage .bar{min-height:min(2.4rem,8.6vh)}
+ .tackpage .prompts{height:min(2rem,8.6vh)}
+ .tackpage .prompts>*{height:min(2rem,8.6vh)}
+}

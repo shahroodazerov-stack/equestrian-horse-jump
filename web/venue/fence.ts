@@ -218,7 +218,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    poolside(local,p,c,g)
   }
  }
- const cloth=k>=3?countryJump(local,g,low,skin??=skins()):undefined
+ const cloth=k>=3?countryJump(local,g,low,skin??=skins(),c):undefined
  const sockets=k===1?sortSockets(p):0
  bake(p,true)
  let range:ReturnType<typeof socketRange>|undefined
