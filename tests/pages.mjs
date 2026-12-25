@@ -45,7 +45,7 @@ const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
 // the test hangs up the lines that come later.
 async function hub(p){
- if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
+ if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
@@ -190,10 +190,12 @@ Object.assign(routes,{'The grey picture':['scanned','stable','yard-wait','wait-s
  'The morning after':['scanned','stable','yard-morning'],'A letter':['scanned','stable','yard-letters']})
 // Three years old, and nobody has sat on it yet.
 Object.assign(routes,{'Before the first rider':['raised','stable','yard-field-page'],'The years of a horse':['raised','stable','yard-field-page','yard-years2'],'The last round at night':['raised','stable','yard-round']})
+// The morning after the first evening. The button to it stands on the page after the jump-off.
+routes['The morning after Paris']=['evening','night-home']
 // Other saves: a mare has foaled this week and there is a light in her box, or
 // she is two, ten or forty-six weeks in foal.
 const saved=(file,...more)=>JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/'+file,...more],{encoding:'utf8',maxBuffer:1e8}).stdout)
-const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46']},read_={}
+const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46'],evening:['../interface/evening.ts']},read_={}
 async function foaled(p,which='foaled'){
  const born=read_[which]??=saved(...saves[which])
  if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
