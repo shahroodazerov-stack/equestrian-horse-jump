@@ -24,7 +24,7 @@ import {placeOf,smooth} from '../sound/place'
 import {stand} from './away'
 import {Greet} from './opening/greet'
 import {Soft} from './soft'
-import {leader} from './opening/leader'
+import {firstDay,leader} from './opening/leader'
 import {mark} from './opening/mark'
 import {RivalShot,invite,lasts as looks,waits} from './opening/rival'
 import {RideIn,lasts,meets,porch} from './ride-in'
@@ -40,9 +40,12 @@ const eye=new PerspectiveCamera(30,1,.04,1800)
 let way:RideIn|undefined,greet:Greet|undefined,lens:At,carry=0
 // Whether this class deserves it, and the tick at which the picture went inside.
 const great=()=>{const c=app.course;return c.entry?['grandprix','jumpoff','final','championship','nations'].includes(app.disk.career?.state&&ticket(app.disk.career)?.cls.kind||''):!!app.round||!!app.grandPrix||twoRounds(c)}
-export const walksOut=()=>great()&&!!app.course.circuit&&(app.course.mode===0||app.course.mode===3)&&!placeOf(app.course).alone
+// And the first ride of a career, if somebody waits in the lane: a small class, and nobody forgets it.
+export const walksOut=()=>(great()||!!firstDay())&&!!app.course.circuit&&(app.course.mode===0||app.course.mode===3)&&!placeOf(app.course).alone
 // The second round of the same evening.
 const back=()=>!!app.grandPrix||!!app.course.entry&&!!app.disk.career?.state&&!!ticket(app.disk.career)?.stage
+// Whose face is seen before you come: the leader of a jump-off, or the one who waits on the first day.
+const other=()=>back()?leader():firstDay()
 // He looks down at the horse, breathes and lifts his eyes to the light while his face is seen,
 // and the hand on the neck is seen from behind: the seconds by which that begins earlier.
 const looksUp=1.35
@@ -63,9 +66,9 @@ let calls=0,foe:RivalShot|undefined,soft:Soft|undefined
 // Whoever leads the jump-off is asked for as soon as the page before the ride is there, and
 // made while the ring is loaded. If the body has not come by then, the lane is as always.
 // The people of the prize-giving are fetched here as well, a round before anybody needs them.
-export const ask=()=>{if(walksOut()&&(!app.view.software||trial.always))void fetchGivers();if(!app.view.software&&walksOut()&&back()&&waits(app.course))invite(leader())}
+export const ask=()=>{if(walksOut()&&(!app.view.software||trial.always))void fetchGivers();if(!app.view.software&&walksOut()&&waits(app.course))invite(other())}
 export function muster(){
- leave();const c=app.course,q=app.opening&&(!app.view.software||trial.always)&&!flying()&&walksOut()&&back()&&seen!==c.id&&waits(c)?leader():undefined
+ leave();const c=app.course,q=app.opening&&(!app.view.software||trial.always)&&!flying()&&walksOut()&&seen!==c.id&&waits(c)?other():undefined
  if(q&&!invite(q))foe=new RivalShot(c,q,lookOf(c.entry?c.entry.mount:mountOf(c,app.horse)).horse.coat,app.run.rec.version)
 }
 function leave(){if(!foe)return;foe.drop();foe=undefined;app.view.actor.root.visible=true}
@@ -82,7 +85,7 @@ export function welcome(){
  hurry=still=false;lane=walksOut();far=lane&&seen!==c.id&&!foe?longer:0;seen=c.id
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=lane?meets(c):porch(c);inside=0;greeted=false
  moment(app.view.actor)
- const word=far||foe?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8-(foe?looks:0))*120:0;if(!word)callIn()
+ const word=far||foe&&!foe.leader.word?gate.word?.():undefined;gate.word=undefined;gate.waits=true;calls=word?(word+.8-(foe?looks:0))*120:0;if(!word)callIn()
  // Her lips move with it, and she stands where the pair is by then.
  hers.at=word?foe?-looks:0:undefined;hers.long=word
  const spot=lane&&!back()?mark(c):undefined;if(spot)greet=new Greet(c,app.horse,r.version,spot,r.mount)
