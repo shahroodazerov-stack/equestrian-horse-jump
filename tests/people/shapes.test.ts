@@ -43,7 +43,7 @@ for(const who of who_){
  }
  if(process.env.SHOW)for(const k of kinds)console.log(names[who].padEnd(9),k.padEnd(7),String(when[k].length).padStart(4),of[k].map(v=>v.toFixed(1).padStart(6)).join(''))
  const on=names[who]+', '
- hold(on+'the trunk with room ahead',of.room[3],24,40);hold(on+'the trunk while he waits',of.waits[3],0,16);hold(on+'the helmet with room ahead against the one while he waits',of.room[0]/of.waits[0],.70,.94)
+ hold(on+'the trunk with room ahead',of.room[3],30,44);hold(on+'the trunk while he waits',of.waits[3],0,16);hold(on+'the helmet with room ahead against the one while he waits',of.room[0]/of.waits[0],.66,.88)
  hold(on+'the helmet over the fence against the one while he waits',of.flight[0]/of.waits[0],.30,.66)
  hold(on+'the inside shoulder in a turn',of.turn[1],7,24)
  // One is what somebody sees at once. Every moment against every other one.

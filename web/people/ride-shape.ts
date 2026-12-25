@@ -37,9 +37,9 @@ export function shapeAt(s:Float32Array,since:number,leans:number):Shape{
 }
 // What he does by himself, written as aids: with room he goes up to here, and to wait he goes down to there. Whoever plays has
 // the last word: somebody who sits up in earnest is not taken forward, and nobody who stays forward is set down.
-export const goal={room:{hips:.27,chest:.34},waits:{hips:-.66,chest:-.24}}
-// Who leans by nature (ride-light.ts) has less of the way to go: Marcus a third, and Luana is there already.
-export const goes=[.72,.10,.45,.32,.16,.84]
+export const goal={room:{hips:.44,chest:.54},waits:{hips:-.66,chest:-.24}}
+// Who leans by nature (ride-light.ts) has less of the way to go: Marcus half, and Luana is nearly there already.
+export const goes=[1,.52,.86,.80,.42,.94]
 export function byHimself(a:Aids,who:number):Aids{
  const g=goes[who]??1,own=1-smooth((-a.hips-.35)/.40),asks=1-smooth((a.hips-.35)/.40)
  const go=(k:'hips'|'chest')=>{const x=a[k]+max(0,goal.room[k]*g-a[k])*a.room*own;return x+min(0,goal.waits[k]-x)*a.waits*asks}

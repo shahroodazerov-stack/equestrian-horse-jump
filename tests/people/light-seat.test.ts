@@ -18,17 +18,15 @@ const {pair}=await import('../../web/pair'),{loadRider}=await import('../../web/
 const names=['Elena','Marcus','Marta','Halvard','Luana','Valentin'],who_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5],wrong:string[]=[];await Promise.all(who_.map(loadRider))
 const hold=(what:string,v:number,lo:number,hi:number)=>{if(!(v>=lo&&v<=hi))wrong.push(`${what} is ${v.toFixed(2)}, wanted ${lo} to ${hi}`)}
 const run=ridden({rider:'good'}),low=await mare(true),deg=180/Math.PI,FROM=1290
-// With so many metres to the next fence he has room. The stretch itself is the straight one before the third.
-const AWAY=25
 // What one sees of each from behind, the mean of a stride.
 const seen:number[][]=[]
-type Said=Partial<Record<keyof typeof St,number>>&{fence?:number}
+type Said=Partial<Record<keyof typeof St,number>>&{alone?:boolean}
 for(const who of who_){
  const actor=pair(low,0,0,true,run.course,false,{...lookOf(0),who}),span=(v:number[])=>Math.max(...v)-Math.min(...v)
  const film=(said:Said)=>{
   const gap:number[]=[],hip:number[]=[],back:number[]=[],head:number[]=[],fore:number[]=[],trunk:number[]=[],knee:number[]=[],shape:number[][]=[]
   for(let t=FROM;t<FROM+72;t+=2){
-   poseOf(actor,run,t,{fence:AWAY,...said});const b=actor.bones[0].matrix,l=actor.limbs,up=new Vector3(-.034,1.733,0).applyMatrix4(b),h=actor.torso.position,mid=l[0].arm.position.clone().add(l[1].arm.position).multiplyScalar(.5)
+   poseOf(actor,run,t,{alone:true,...said});const b=actor.bones[0].matrix,l=actor.limbs,up=new Vector3(-.034,1.733,0).applyMatrix4(b),h=actor.torso.position,mid=l[0].arm.position.clone().add(l[1].arm.position).multiplyScalar(.5)
    gap.push(h.clone().applyMatrix4(b.clone().invert()).y*1000-1733);hip.push(h.y*1000);back.push(up.y*1000);head.push(actor.face.position.y*1000);fore.push(actor.face.position.x*1000)
    trunk.push(Math.atan2(mid.x-h.x,mid.y-h.y)*deg);const k=l[1].shin.position;knee.push(l[1].thigh.position.clone().sub(k).angleTo(l[1].shoe.position.clone().sub(k))*deg)
    // Centimetres: elbow to elbow, shoulders over the hips, hips over the leather. Degrees: trunk, how he hangs, knee, toes.

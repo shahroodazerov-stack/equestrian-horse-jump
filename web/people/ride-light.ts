@@ -33,13 +33,13 @@ const six:readonly Manner[]=[
  // Elena, soft and near the leather: the most upright of them, everything close to her, the heel deep.
  {most:.92,least:.02,lean:.165,gap:.016,hinge:1.00,loin:.66,waits:.50,back:0,elbow:-.012,shoulders:-.020,sway:.016,crook:.01,breath:.004,round:-.03,chin:.02,tilt:0,heel:.07,fists:[0,0,0]},
  // Marcus, far forward and lively: elbows like wings, a round back, the head a little to the left.
- {most:1.0,least:.10,lean:.20,gap:.060,hinge:1.35,loin:.40,waits:.22,back:.012,elbow:.125,shoulders:.004,sway:.066,crook:-.085,breath:.048,round:.07,chin:-.02,tilt:.085,heel:-.03,fists:[.02,.02,.012]},
+ {most:1.0,least:.10,lean:.20,gap:.060,hinge:1.35,loin:.40,waits:.22,back:.012,elbow:.125,shoulders:.004,sway:.066,crook:-.060,breath:.048,round:.07,chin:-.02,tilt:.085,heel:-.03,fists:[.02,.02,.012]},
  // Marta stands on stiff knees: high over the saddle with a flat back, the shoulders at her ears, the hands low and wide.
  {most:1.0,least:.12,lean:.17,gap:.066,hinge:.42,loin:.15,waits:.18,back:.004,elbow:-.024,shoulders:.055,sway:0,crook:.072,breath:.001,round:-.05,chin:.03,tilt:-.05,heel:.02,fists:[.02,-.045,.045]},
  // Halvard, tall, waits for the horse: long leathers, a stoop from the shoulders, the chin down.
- {most:.90,least:0,lean:.10,gap:.026,hinge:.70,loin:.60,waits:.66,back:.004,elbow:.034,shoulders:.014,sway:.012,crook:0,breath:.004,round:.16,chin:-.10,tilt:0,heel:.03,fists:[0,.012,0]},
+ {most:.90,least:0,lean:.10,gap:.026,hinge:.70,loin:.60,waits:.66,back:.004,elbow:.060,shoulders:.014,sway:.012,crook:0,breath:.004,round:.16,chin:-.10,tilt:0,heel:.03,fists:[0,.012,0]},
  // Luana is never quite in the saddle: short leathers, folded like a jockey, the hands up the neck.
- {most:1.0,least:.45,lean:.30,gap:.066,hinge:1.20,loin:.50,waits:.12,back:0,elbow:.070,shoulders:.010,sway:.056,crook:-.050,breath:.018,round:-.01,chin:.03,tilt:0,heel:.04,fists:[.05,.02,0]},
+ {most:1.0,least:.45,lean:.30,gap:.066,hinge:1.20,loin:.50,waits:.12,back:0,elbow:.070,shoulders:.010,sway:.056,crook:-.012,breath:.018,round:-.01,chin:.03,tilt:0,heel:.04,fists:[.05,.02,0]},
  // Valentin, as in the book: long in the spine, shoulders down and back, the chin up, the heel deepest.
  {most:1.0,least:0,lean:.19,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004,elbow:-.004,shoulders:-.034,sway:0,crook:0,breath:.002,round:-.075,chin:.06,tilt:0,heel:.10,fists:[0,0,0]}
 ]
