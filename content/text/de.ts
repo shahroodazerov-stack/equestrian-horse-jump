@@ -3612,6 +3612,7 @@ export default {
  // web/show/honour/stage.ts
  "Prize-giving":"Siegerehrung",
  "Continue":"Weiter",
+ "Pat {0}":"{0} loben",
  "Lap of honour in {0}":"Ehrenrunde in {0}",
  "Prize-giving in {0}":"Siegerehrung in {0}",
  "Greet the stand":"Die Tribüne grüßen",
