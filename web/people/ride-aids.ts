@@ -24,10 +24,13 @@ const bell=(t:number,up:number,down:number)=>t<=0?0:t<up?smooth(t/up):1-smooth((
 // ---- Springs ---------------------------------------------------------------------
 // How quick each part of him is (radians a second) and how well damped. Below 1 it swings on.
 const springs={
- calf:[41,.66],heel:[30,.9],loin:[30,.85],        // the leg aid
+ calf:[39,.67],heel:[30,.9],loin:[30,.85],        // the leg aid
  hips:[34,.95],chest:[25,.80],                  // where he sits, -1 to 1
  fold:[17,.90],                                 // the same over a fence, where the way is long
  left:[34,.95],right:[34,.95],                  // what each hand holds
+ takes:[30,.90],both:[8.5,.90],                  // a half-halt: hands at once, and the back grows after them. Not once a stride with every squeeze
+ yields:[8.5,.90],                              // both hands give: he goes with them
+ turns:[15,.80],side:[41,.80],                  // the hand that steers, and which of the two legs it was, right above nought
  pull:[13,.9],loose:[11,.6],                    // the horse against the hand, and when he lets go
  perch:[7.5,.9],                                // up in the stirrups or down in the saddle, a third for each notch
  early:[15,.85],behind:[16.5,.62],arms:[12,.9],prop:[21,.8], // what goes wrong at a fence
@@ -58,7 +61,9 @@ const over=(w:number,x:number,left:number)=>goes(x)-.17*ramp(-w,.45,.90)-.27*los
 // At the landing the horse stops under him and his weight goes on ahead: he takes it in knees and
 // hands and opens up. Who lies on the neck there is .9 and more ahead.
 const lands=(w:number,since:number)=>w>0?w*(1-.42*(1-ramp(w,.70,1))*(1-ramp(since,.30,.80))):w
-export function trackAids(a:number[],s:Float32Array){
+// said: what the player does at this tick (Controls in web/sim.ts). The riding lets the hands follow a key over half a second, takes the turn
+// out of the balance and only counts that there was a leg. His body knows at once what it is asked for, and with which leg.
+export function trackAids(a:number[],s:Float32Array,said?:readonly number[]){
  if(!s[St.Aids])return
  const l=s[St.ReinL],r=s[St.ReinR],leg=s[St.Leg],x=s[19],air=x>=0,before=!a[ON],body=s[St.Aids]>1,w=!body?s[St.Weight]:air?over(s[St.Weight],x,(1-x)*max(.4,s[43])):lands(s[St.Weight],a[SINCE])
  if(before){a[ON]=1;a[WAS_W]=w;a[WAS_L]=l;a[WAS_R]=r;a[WAS_LEG]=leg;a[TAP]=a[SINCE]=9;for(const k of parts)a[SPRINGS+2*parts.indexOf(k)]=k==='left'?l:k==='right'?r:k==='perch'?s[St.Perch]/3:0}
@@ -82,8 +87,11 @@ export function trackAids(a:number[],s:Float32Array){
  if(air&&body)a[LATE]=max(lost(s[St.Weight])*ramp((1-x)*total,.10,.30),a[LATE]-dt*(x>.5?2.6:.6));
  else if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
  const near=!air&&s[6]>=3&&s[21]>0&&a[SINCE]>.5?1-ramp(s[21],4.5,8.5):0
+ const squeeze=air?0:clip(said?said[3]:(min(l,r)-.5)/.42)*(1-clip(1.4*s[St.Against]))*(1-clip(w))
  const to:Record<Part,number>={
   calf:press,heel:press,loin:press,hips:weight,chest:weight,fold:air||a[SINCE]<.5?w:max(0,w),left:hand[0],right:hand[1],
+  yields:air?0:clip((.40-max(l,r))/.22),takes:squeeze,both:smooth((squeeze-.25)/.65),
+  turns:said&&!air?clip(said[0],-1,1):0,side:said&&(said[8]||said[9])?clip(said[9]-said[8],-1,1):a[SPRINGS+2*parts.indexOf('side')],
   pull:s[St.Against],loose:0,perch:s[St.Perch]/3,
   early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
   // The push goes through him before the riding has counted it as a mistake. But whoever answers it
@@ -132,7 +140,8 @@ export type Answer={
  sway:number                                // one shoulder lower than the other, right above nought
  shoulders:[number,number]                  // forward, up
  foot:[number,number,number],sole:number,toe:number // forward, up, out; heel down; toe out
- into:number                                // the calf in the horse's side
+ // What only the leg does that he uses, and how much of it is the left one and the right one. into: the calf in the horse's side.
+ calf:{foot:[number,number,number],sole:number,toe:number,into:number},legs:[number,number]
  hand:[number,number][],turned:number[]     // each hand forward and up, and how far the fist turns in
  elbow:number[],back:number                 // out, and behind the ribs
  grip:[number,number],hangs:[number,number] // closed fist, and a rein that hangs
@@ -169,8 +178,8 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
   head:.05*sitC+.12*fC-.06*p-.09*work-.10*b+.10*thrown-.10*e+.12*n,
   across:.030*e,tilt:.16*e,turn:.143*one*apart+.095*saw,sway:.060*p*sin(phase-.9)*swing+.050*one*apart,
   shoulders:[-.030*sitC+.055*p+.024*work+.012*fC+.040*b,(who===0?-.014:-.030)*sitC+.012*a.loin+.030*p+.006*b+.022*n],
-  foot:[-.071*calf+.022*sitH+.095*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.054:.26)*calf+.022*b+.014*p+.008*e],into:.022*clip(calf),
-  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:(calf>0?.40:.15)*calf-.06*b,
+  foot:[.022*sitH+.095*p+.190*b-.190*e-.085*n,.050*b+.075*e+.030*n,.022*b+.014*p+.008*e],sole:h.heel*.06*sitH+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:-.06*b,
+  calf:{foot:[-.071*calf,-.006*calf,-(calf>0?.054:.26)*calf],sole:h.heel*.17*heel,toe:(calf>0?.40:.15)*calf,into:.022*clip(calf)},legs:[1-1.15*max(0,a.side)+.10*max(0,-a.side),1-1.15*max(0,-a.side)+.10*max(0,a.side)],
   hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.018*sitC)-.046*one*alone[i]+.140*p+.040*gives[i]+.036*alone[1-i]+.055*work+.036*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
