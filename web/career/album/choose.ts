@@ -57,10 +57,12 @@ function chosen(list:Day[],taken:readonly Day[]):Day[]{
 }
 // How well a print fits a day. One that he paid for goes before one from the drawer, and a
 // rail that cost the class is shown by the rail.
-const wish:Record<string,string>={cost:'rail',out:'stop',fell:'stop',last:'last'}
+const wish:Record<string,string>={cost:'rail',out:'stop',fell:'fall',last:'last'}
+// Nobody hangs these on a front page.
+const wrong=(p:Print)=>p.shot.kind==='rail'||p.shot.kind==='stop'||p.shot.kind==='fall'
 function fits(p:Print,d:Leaf):number{
  const c=d.round??d.result
- return (p.kept?6:0)+(c&&p.cls===c.cls&&p.tall===c.tall?4:0)+(d.round&&p.stage===d.round.stage?1:0)+(wish[d.key]===p.shot.kind?7:0)+(d.key==='win'&&(p.shot.kind==='rail'||p.shot.kind==='stop')?-3:0)+value(p.shot,p.pos)/9
+ return (p.kept?6:0)+(c&&p.cls===c.cls&&p.tall===c.tall?4:0)+(d.round&&p.stage===d.round.stage?1:0)+(wish[d.key]===p.shot.kind?7:0)+(d.key==='win'&&wrong(p)?-3:0)+(d.key==='fell'&&p.shot.kind==='stop'?5:0)+value(p.shot,p.pos)/9
 }
 const best=(l:readonly Print[],n:(p:Print)=>number)=>[...l].sort((a,b)=>n(b)-n(a)||a.at-b.at||a.shot.tick-b.shot.tick)[0]
 function laid(leaves:Leaf[],prints:readonly Print[]):Leaf[]{
@@ -69,11 +71,11 @@ function laid(leaves:Leaf[],prints:readonly Print[]):Leaf[]{
  const used=new Set<string>(),take=(d:Leaf,of:readonly Print[],n:(p:Print)=>number)=>{const p=best(of.filter(p=>!used.has(p.id)),p=>n(p)+beside(d,p));if(p){used.add(p.id);d.print=p}}
  for(const d of leaves)if(d.place&&!d.trade)take(d,prints.filter(p=>p.at===d.at&&(d.h===undefined||p.h===d.h)),p=>fits(p,d))
  // A horse that came or went is seen where it was at its best.
- for(const d of leaves)if((d.trade||d.key==='hurt')&&!d.print)take(d,prints.filter(p=>p.h===d.h),p=>(p.kept?3:0)+value(p.shot,p.pos)+(p.shot.kind==='rail'||p.shot.kind==='stop'?-4:0))
+ for(const d of leaves)if((d.trade||d.key==='hurt')&&!d.print)take(d,prints.filter(p=>p.h===d.h),p=>(p.kept?3:0)+value(p.shot,p.pos)+(wrong(p)?-4:0))
  return leaves
 }
 // The best one that lies on none of the other pages, and none where something went wrong.
-const front=(prints:readonly Print[],used:readonly Leaf[])=>best(prints.filter(p=>!used.some(d=>d.print===p)&&p.shot.kind!=='rail'&&p.shot.kind!=='stop'),p=>(p.kept?3:0)+value(p.shot,p.pos)+(used.some(d=>d.at===p.at)?-1:0))
+const front=(prints:readonly Print[],used:readonly Leaf[])=>best(prints.filter(p=>!used.some(d=>d.print===p)&&!wrong(p)),p=>(p.kept?3:0)+value(p.shot,p.pos)+(used.some(d=>d.at===p.at)?-1:0))
 
 export function yearLeaves(m:Memory,season:number,prints:readonly Print[]):Leaf[]{
  const from=season*52,to=from+51,rode=rounds(m,{from,to}).filter(r=>r.h>0&&horse(m,r.h));if(!rode.length)return []
@@ -95,8 +97,8 @@ export function farewell(m:Memory,h:number,prints:readonly Print[]):Leaf[]{
  const came=all(m,'trade').find(t=>t.h===h&&t.what==='bought'),pages:Leaf[]=[{k:'horse',key:'horse',at:came?.at??rode[0].at,h,place:rode[0].place,...(came?{trade:came}:{})},...[good,bad].flatMap(d=>d?[{...d}]:[]).sort((a,b)=>a.at-b.at).map(({z,...d}:Day)=>d),{k:'count',key:'count',at:gone.at,h,place:last(rode).place,trade:gone}]
  const middle=laid(pages.slice(1,-1),mine),free=()=>mine.filter(p=>!pages.some(d=>d.print===p)&&!middle.some(d=>d.print===p))
  // The front takes the best that is left, and the last page the latest of the others.
- const whole=[pages[0],...middle,pages[pages.length-1]],face=best(free().filter(p=>p.shot.kind!=='stop'&&p.shot.kind!=='rail'),p=>(p.kept?3:0)+value(p.shot,p.pos));if(face)whole[0].print=face
- const end=best(free().filter(p=>p!==face&&p.shot.kind!=='stop'),p=>p.at);if(end)last(whole).print=end
+ const whole=[pages[0],...middle,pages[pages.length-1]],face=best(free().filter(p=>!wrong(p)),p=>(p.kept?3:0)+value(p.shot,p.pos));if(face)whole[0].print=face
+ const end=best(free().filter(p=>p!==face&&p.shot.kind!=='stop'&&p.shot.kind!=='fall'),p=>p.at);if(end)last(whole).print=end
  return whole
 }
 // What the page of the numbers says about a horse, and about a year.
