@@ -104,23 +104,24 @@ export function viaduct(r:Relief,line:Line,low:boolean){
 // the cutting. It is the same ground as everywhere, with the same material, laid over the hill that is there.
 export function earth(r:Relief,line:Line,ground:T.Material){
  const p:[number,number,number]=[0,0,0],[s0,s1]=line.bridge,at:number[]=[],index:number[]=[]
+ // The walls beside a tunnel mouth hold the earth this high. Behind them it rises as steeply as earth can lie.
+ const wing=(o:number)=>o<4.6?7.8:o<11?7.8-(o-4.6)*.52:Math.max(-9,4.4-(o-11)*.84)
  // How high the bank stands beside the line, from the deck.
  const lift=(s:number,n:number)=>{
   const o=Math.abs(n),rough=1.1*(noise(s*.07+3,n*.09)-.5)*Math.min(1,Math.max(0,o-3)/4)
-  let y=-.18-Math.max(0,o-3.9)/1.62+rough
-  // At the abutments the bank ends in a cone round the wall.
-  if(s>s0-9&&s<s1+11){const e=Math.min(s-(s0-9),s1+11-s);y-=e*.5;if(e>2&&o<half+.4)y-=2}
-  const over=(d:number)=>9.4*smooth(0,9,d)-Math.max(0,o-7)/1.9+rough*1.6
+  let y=-.18-Math.max(0,o-3.9)/2.3+rough
+  // At the abutments the bank runs out round the first pier, as loose earth does.
+  {const e=Math.min(s-(s0-7),s1+9-s);if(e>0)y-=e*.66+.4*noise(s*.4,n*.3)}
   // Behind the mouth of the tunnel the hill closes over the line. In the cutting the side to the ride rises slowly.
-  if(s<line.mouth)y=Math.max(y,8.2+over(line.mouth-s)-9.4*0-Math.max(0,o-5)*.12-1.0)
-  if(s>line.end)y=Math.max(y,7.2+.10*Math.min(20,s-line.end)-Math.max(0,o-9)/2.1+rough)
-  const cut=smooth(s1+34,line.end-4,s);if(cut>0&&s<=line.end)y=Math.max(y,o<4.2?-.18:Math.min((o-4.2)/1.05,(n>0?7.4:5.6)*cut*(.82+.36*noise(s*.045,5)))-Math.max(0,o-13)/2.2-.18+rough)
+  if(s<line.mouth)y=Math.max(y,Math.min(wing(o)+(line.mouth-s)*.62,8.2+1.1*smooth(0,16,line.mouth-s)-Math.max(0,o-6)/2.2+rough*1.3))
+  if(s>line.end)y=Math.max(y,Math.min(wing(o)+(s-line.end)*.62,8+.04*Math.min(20,s-line.end)-Math.max(0,o-9)/2.2+rough))
+  const cut=smooth(s1+34,line.end-4,s);if(cut>0&&s<=line.end)y=Math.max(y,o<4.2?-.18:Math.min((o-4.2)/1.5,(n>0?7.4:5.6)*cut*(.82+.36*noise(s*.045,5)))-Math.max(0,o-15)/2.2-.18+rough)
   return y
  }
- const strip=(from:number,to:number)=>{const rows=Math.ceil((to-from)/2.2),cols=44,wide=36,base=at.length/3,high:number[]=[]
+ const strip=(from:number,to:number)=>{const rows=Math.ceil((to-from)/2.2),cols=44,wide=42,base=at.length/3,high:number[]=[]
   for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){const s=from+(to-from)*i/rows,u=j/cols*2-1,n=Math.sign(u)*(Math.abs(u)**1.25)*wide;line.at(s,n,p);const g=r.height(p[0],p[2]),y=p[1]+lift(s,n);high.push(y-g);at.push(p[0],Math.max(y,g-.9),-p[2])}
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*(cols+1)+j,b=a+1,c=a+cols+1,d=c+1;if(Math.max(high[a],high[b],high[c],high[d])<-.1)continue;index.push(base+a,base+b,base+c,base+b,base+d,base+c)}}
- strip(-46,s0+4);strip(s1-4,line.end+34)
+ strip(-46,s0+17);strip(s1-15,line.end+34)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index);g.computeVertexNormals();{const n=g.getAttribute('normal');let up=0;for(let i=0;i<n.count;i++)up+=n.getY(i);if(up<0){for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]];g.setIndex(index);g.computeVertexNormals()}}
  g.computeBoundingSphere();const o=new T.Mesh(g,ground);o.name='Railway banks';o.receiveShadow=true;o.userData.far=1100;return o
 }

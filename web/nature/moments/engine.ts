@@ -9,7 +9,7 @@ import {rand} from '../../mesh'
 type C=readonly [number,number,number]
 type V3=readonly [number,number,number]
 const {sin,cos,PI,abs,hypot,max,min,round,sqrt}=Math,tau=2*PI
-const black:C=[.0125,.0130,.0140],soot:C=[.018,.017,.016],steel:C=[.33,.32,.30],oily:C=[.075,.070,.064],buffer:C=[.36,.030,.022],brass:C=[.42,.27,.09],coal:C=[.012,.012,.013],glass:C=[.030,.036,.040],crimson:C=[.215,.016,.018],cream:C=[.60,.49,.285],lid:C=[.105,.108,.112],under:C=[.022,.021,.020],lamp:C=[.60,.58,.52],board:C=[.12,.075,.04]
+const black:C=[.0175,.0185,.0205],band:C=[.075,.078,.082],line:C=[.30,.028,.018],soot:C=[.022,.021,.020],steel:C=[.50,.49,.46],oily:C=[.075,.070,.064],buffer:C=[.36,.030,.022],brass:C=[.42,.27,.09],coal:C=[.012,.012,.013],glass:C=[.030,.036,.040],crimson:C=[.215,.016,.018],cream:C=[.60,.49,.285],lid:C=[.105,.108,.112],under:C=[.022,.021,.020],lamp:C=[.60,.58,.52],board:C=[.12,.075,.04]
 // Driving wheels, bogie wheels, wheels of the tender and of the coaches; the throw of the crank and the two rods.
 const R=.914,bogie=.50,small=.62,car=.457,crank=.33,drivers=[2.13,0,-2.44],cylinder={x:5.05,y:1.02,z:1.02},rod=3.05
 export const chimney:V3=[5.72,4.02,0],whistle:V3=[-2.7,3.9,.25]
@@ -56,7 +56,7 @@ class Build{
 function engine(b:Build,low:boolean){
  const n=low?14:36,m=low?8:18,axis=2.72;b.car=0;b.rough=.40
  // Boiler, smokebox and firebox. The bands of the lagging catch the light.
- b.turned([[-.75,.86],[1.2,.855],[4.75,.765]],[0,axis,0],n,black);for(const x of [.1,1.05,2.0,2.95,3.9]){const r=.862-.027*(x+.75)*Number(x>1.2)*.95;b.turned([[x-.03,r],[x-.03,r+.012],[x+.03,r+.011],[x+.03,r-.002]],[0,axis,0],n,black,false)}
+ b.turned([[-.75,.86],[1.2,.855],[4.75,.765]],[0,axis,0],n,black);for(const x of [.1,1.05,2.0,2.95,3.9]){const r=.862-.027*(x+.75)*Number(x>1.2)*.95;b.turned([[x-.03,r],[x-.03,r+.012],[x+.03,r+.011],[x+.03,r-.002]],[0,axis,0],n,band,false)}
  b.rough=.62;b.turned([[4.75,.765],[4.75,.80],[6.52,.80],[6.55,.785]],[0,axis,0],n,soot);b.turned([[6.55,.785],[6.56,.70],[6.60,.66],[6.70,.45],[6.75,.20],[6.76,0]],[0,axis,0],n,soot);b.rough=.35
  b.turned([[6.74,.07],[6.86,.06],[6.87,0]],[0,axis,0],10,steel);b.beam([6.84,axis,0],[6.84,axis-.30,.16],.035,steel);b.beam([6.86,axis,0],[6.86,axis+.12,.28],.035,steel);for(const y of [-.33,.33])b.beam([6.71,axis+y,-.72],[6.71,axis+y,.40],.05,steel);b.turned([[6.56,.735],[6.585,.735],[6.585,.70]],[0,axis,0],n,steel,false)
  b.rough=.42
@@ -69,9 +69,9 @@ function engine(b:Build,low:boolean){
  b.turned([[0,.62],[.03,.47],[.12,.40],[.30,.385],[.42,.33],[.50,.20],[.53,0]],[1.75,3.46,0],m,black,true);b.turned([[0,.34],[.05,.24],[.18,.22],[.24,.10],[.25,0]],[3.55,3.42,0],m,black,true)
  for(const z of [-.13,.13])b.turned([[0,.085],[.26,.075],[.28,.03],[.34,.03]],[-2.25,3.54,z],8,brass,true);b.turned([[0,.03],[.16,.03],[.17,.055],[.30,.055],[.32,0]],[-2.75,3.56,.30],8,brass,true)
  // Running boards, high over the wheels, with their valance, and the steps down in front.
- b.rough=.5;for(const e of [-1,1]){const z0=.72*e,z1=1.32*e,lo=min(z0,z1),hi=max(z0,z1);b.box(-3.3,3.75,1.93,1.975,lo,hi,black,{s:1.25});b.quad([-3.3,1.80,z1],[3.75,1.80,z1],[3.75,1.93,z1],[-3.3,1.93,z1],black);b.box(4.35,7.25,1.28,1.32,lo,hi,black,{s:1.25});b.box(3.75,4.35,1.30,1.95,z1>0?z1-.03:z1,z1>0?z1:z1+.03,black);b.quad([3.75,1.975,lo],[3.75,1.975,hi],[4.35,1.32,hi],[4.35,1.32,lo],black,1.2)
+ b.rough=.5;for(const e of [-1,1]){const z0=.72*e,z1=1.32*e,lo=min(z0,z1),hi=max(z0,z1);b.box(-3.3,3.75,1.93,1.975,lo,hi,black,{s:1.25});b.quad([-3.3,1.80,z1],[3.75,1.80,z1],[3.75,1.93,z1],[-3.3,1.93,z1],black);b.box(4.35,7.25,1.28,1.32,lo,hi,black,{s:1.25});for(const [x0,x1,y] of [[-3.3,3.75,1.945],[4.35,7.25,1.30],[-5.1,-3.35,1.36],[-5.1,-3.35,2.46]] as const)b.box(x0,x1,y-.012,y+.012,e>0?1.318:-1.328,e>0?1.328:-1.318,line);b.box(3.75,4.35,1.30,1.95,z1>0?z1-.03:z1,z1>0?z1:z1+.03,black);b.quad([3.75,1.975,lo],[3.75,1.975,hi],[4.35,1.32,hi],[4.35,1.32,lo],black,1.2)
   // Handrail, pipes and the ejector along the boiler.
-  b.rough=.30;b.beam([-.6,3.20,.80*e],[5.0,3.20,.76*e],.035,steel);b.beam([5.0,3.2,.76*e],[6.4,3.2,.68*e],.035,steel);for(const x of [.2,1.6,3.0,4.4])b.beam([x,3.20,.74*e],[x,3.20,.82*e],.05,steel);b.rough=.5;b.beam([-3.2,2.55,.93*e],[4.8,2.52,.84*e],e>0?.085:.05,black);b.beam([4.6,2.2,.70*e],[4.9,1.5,.95*e],.18,black)}
+  b.rough=.30;b.beam([-.6,3.20,.80*e],[5.0,3.20,.76*e],.045,steel);b.beam([5.0,3.2,.76*e],[6.4,3.2,.68*e],.045,steel);for(const x of [.2,1.6,3.0,4.4])b.beam([x,3.20,.74*e],[x,3.20,.82*e],.05,steel);b.rough=.5;b.beam([-3.2,2.55,.93*e],[4.8,2.52,.84*e],e>0?.085:.05,black);b.beam([4.6,2.2,.70*e],[4.9,1.5,.95*e],.18,black)}
  // Cab: sides with two windows, a roof that is round, the fire inside.
  b.rough=.40;for(const e of [-1,1]){const z=1.32*e,side=(x0:number,x1:number,y0:number,y1:number,c:C=black,o=0)=>{const Z=z+o*e;if(e>0)b.quad([x0,y0,Z],[x1,y0,Z],[x1,y1,Z],[x0,y1,Z],c);else b.quad([x1,y0,Z],[x0,y0,Z],[x0,y1,Z],[x1,y1,Z],c)};side(-5.15,-3.30,1.30,2.52);side(-5.15,-3.30,3.12,3.32);for(const [x0,x1] of [[-3.45,-3.30],[-4.22,-4.12],[-5.15,-4.88]])side(x0,x1,2.52,3.12);b.what=1;side(-4.12,-3.45,2.52,3.12,glass,-.03);b.what=0;b.beam([-5.2,1.35,z],[-5.2,2.75,z],.035,steel);for(const y of [.42,.78])b.box(-5.05,-4.55,y,y+.04,e>0?1.05:-1.32,e>0?1.32:-1.05,black);b.box(-4.98,-4.92,.42,1.3,e>0?1.25:-1.29,e>0?1.29:-1.25,black)}
  b.quad([-3.3,1.3,1.32],[-3.3,1.3,-1.32],[-3.3,3.55,-1.32],[-3.3,3.55,1.32],black);b.what=2;b.quad([-3.34,1.9,-.45],[-3.34,1.9,.45],[-3.34,2.5,.45],[-3.34,2.5,-.45],[.5,.17,.04]);b.what=0
