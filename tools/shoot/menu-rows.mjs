@@ -35,12 +35,12 @@ rows.push({name:'night',site:0,look:25,...night(higher)},{name:'champions',site:
 // its smoke, the lavender, the castle, and the mares that run along on the other side of the fence.
 const wide={back:8.4,fov:34,up:1.05,foot:.12,off:-.04}
 rows.push(
- {name:'land-alps',site:200,metre:884,beside:95,mount:2,back:9,fov:40,up:.9,foot:.12},
+ {name:'land-alps',site:200,second:17.95,beside:45,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-jungle',site:201,second:79.783,beside:-35,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-shore',site:202,second:50.45,beside:25,mount:1,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-autumn',site:203,second:242.8,beside:-40,mount:2,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-blossom',site:204,second:92.467,beside:40,mount:2,back:6.8,fov:36,up:.8,foot:.12},
- {name:'land-lavender',site:205,second:117.5,beside:72,mount:2,back:7.5,fov:34,up:.8,foot:.12},
+ {name:'land-lavender',site:205,second:246.567,beside:45,mount:1,back:6.8,fov:36,up:.8,foot:.12},
  {name:'land-heather',site:206,second:255.067,beside:-43,mount:2,back:6.2,fov:36,up:1.4,foot:.14},
  {name:'land-bluegrass',site:207,second:90.417,beside:-30.5,mount:1,back:6.8,fov:36,up:.8,foot:.12}
 )
