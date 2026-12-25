@@ -613,6 +613,238 @@ export const designs:Record<number,Design[]>={5:[
   [up(4,1)],
   [up(10,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [up(3,0),ox(3,1.04,5,{strides:5})]]}
+],10:[
+ // Hickstead, where the ground itself is a fence and three of them stand in one dyke. The question is the third
+ // fence of a line: whoever only looks at the second one has no plan for it.
+ {id:'masters110',question:'Three fences on one line, twice: from 4 to 6 and from 10 to 12. Jump the second one with your eyes on the third.',name:'South Downs Cup',lines:[
+  [up(16,1),ox(9,.95,5,{strides:5})],
+  [ox(5,1.04,4)],
+  [up(6,2),ox(4,1.04,1,{strides:4}),up(3,3,{strides:5})],
+  [water()],
+  [up(9,0,{part:1}),up(11,0,{strides:1,part:2}),ox(11,.95,0,{strides:2,part:3})],
+  [ox(10,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(3,1.04,4),up(2,5,{strides:6}),ox(0,1.1,2,{strides:4})]]},
+ {id:'gp110s',question:'Three in a row from 3 to 5, four strides and four. Come out of the turn straight, or you are late at the last of them.',name:'Dyke sprint',mode:3,lines:[
+  [up(12,3)],
+  [ox(6,1,5)],
+  [up(5,1),ox(5,1,4,{strides:4}),up(4,0,{strides:4})],
+  [ox(4,1.04,6)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(3,1.04,3)]]},
+ {id:'gp110m',question:'One line of three, from 6 to 8, five strides and five. Everything before it is there to give you the canter for it.',name:'All England Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:5})],
+  [ox(4,1.04,5)],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [up(4,0),ox(4,1.04,6,{strides:5}),up(2,1,{strides:5})],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [ox(1,1.08,4)]]},
+ {id:'challenge110',question:'Water at 5, three on one line from 6 to 8, a double, the treble. The middle of the way is the hard part, and nobody can help you through it.',name:'Devil’s Dyke Derby',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:5})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [water()],
+  [up(4,1),ox(4,1.04,4,{strides:4}),up(3,0,{strides:5})],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(2,1.08,3)],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(11,.95,5,{strides:2,part:3})],
+  [up(2,1),ox(0,1.1,4,{strides:5})]]},
+ {id:'masters110s',question:'At the end three fences stand on one line, six strides and five. Look at the last one from the turn on.',name:'Weald Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [ox(8,.9,1),up(6,2,{strides:5})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [up(4,1),ox(4,1.04,6,{strides:6}),up(3,5,{strides:5})]]}
+],11:[
+ // Versailles. An avenue that seems to grow shorter the longer one looks along it: each line has one stride less.
+ {id:'masters111',question:'Six strides, five, four, three: every line is one stride shorter than the one before. His canter has to grow shorter too, and nobody tells you when.',name:'Apollo Trophy',lines:[
+  [up(16,1),ox(9,.95,5,{strides:6})],
+  [ox(5,1.04,4)],
+  [up(4,3),ox(4,1.04,1,{strides:5})],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(2,1.04,6),up(2,5,{strides:4})],
+  [up(9,0,{part:1}),up(11,0,{strides:1,part:2}),ox(13,.9,0,{strides:2,part:3})],
+  [ox(1,1.1,4)],
+  [up(2,3),ox(3,1.04,2,{strides:3})]]},
+ {id:'gp111s',question:'Five strides from 2 to 3, four from 6 to 7. Whoever takes the canter of the first line into the second is too fast.',name:'Parterre sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(6,1,5,{strides:5})],
+  [up(3,0)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(4,1.04,6),up(3,4,{strides:4})],
+  [ox(3,1.04,3)]]},
+ {id:'gp111m',question:'Six strides from 2 to 3, five from 5 to 6, four from 9 to 10. Take one out each time, in the turn before.',name:'Trianon Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:6})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,0),up(3,5,{strides:5})],
+  [ox(4,1.04,6)],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(3,3),ox(1,1.08,4,{strides:4})]]},
+ {id:'challenge111',question:'The avenue grows shorter all the way: seven strides, six, five, four. Three combinations stand between them to make you forget it.',name:'Le Nôtre Derby',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:7})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [up(3,1),ox(4,1.04,4,{strides:6})],
+  [up(3,0)],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(3,1.04,3),up(3,5,{strides:5})],
+  [up(9,2,{part:1}),up(11,2,{strides:1,part:2}),ox(11,.95,2,{strides:2,part:3})],
+  [up(2,1),ox(0,1.1,4,{strides:4})]]},
+ {id:'masters111s',question:'Six strides from 3 to 4, and five from 7 to 8. That is the whole secret.',name:'Avenue Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [up(8,1),ox(7,.95,2,{strides:6})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [up(4,1),ox(4,1.04,6,{strides:5})],
+  [up(3,5)]]}
+],12:[
+ // Chantilly, on the racecourse in front of the stables. Lace is made of holes: here the lines are left out, and
+ // most fences stand alone.
+ {id:'masters112',question:'Eight fences stand alone. Nobody gives you a distance to them: what you bring out of the turn is what he jumps from.',name:'Dôme Trophy',lines:[
+  [up(14,2)],
+  [ox(8,1,1)],
+  [up(4,3)],
+  [up(9,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
+  [ox(3,1.04,4)],
+  [up(2,0)],
+  [ox(2,1.08,6)],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(14,.9,5,{strides:2,part:3,more:-.25})],
+  [up(1,1)],
+  [ox(2,1.04,3),up(3,4,{strides:5,more:.2})],
+  [ox(0,1.1,0)]]},
+ {id:'gp112s',question:'Five fences stand alone, and to each of them there is a way inside. Dare it once or twice, and not five times.',name:'Ribbon sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1)],
+  [ox(6,1,5)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [up(4,0)],
+  [ox(4,1.04,6)],
+  [up(3,4),ox(3,1.04,3,{strides:4})]]},
+ {id:'gp112m',question:'There is one line, from 6 to 7. To all the others you find the way by yourself.',name:'Sylvie Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1)],
+  [up(5,4)],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,0)],
+  [up(3,5),ox(4,1.04,6,{strides:5})],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(2,3)],
+  [ox(1,1.08,4)]]},
+ {id:'challenge112',question:'Seven fences by themselves and three combinations. His canter is the only line you have. Keep it the same from 1 to 12.',name:'Derby de l’Oise',lines:[
+  [ox(16,.9,1)],
+  [up(8,3)],
+  [ox(6,1,5)],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [up(4,1)],
+  [ox(4,1.04,4)],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [up(3,0),ox(3,1.04,3,{strides:5})],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(11,.95,5,{strides:2,part:3})],
+  [up(2,1)],
+  [ox(0,1.1,4)]]},
+ {id:'masters112s',question:'Nothing to count, but for one line of five strides. Look for the next fence early, and let him come to it.',name:'Lawn Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [up(7,1)],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(6,1,0)],
+  [up(5,2),ox(5,1,6,{strides:5})],
+  [ox(4,1.04,5)]]}
+],13:[
+ // La Baule lies behind nine kilometres of beach. The lines go out and come back like the water does: a long
+ // distance and a short one behind it, on the same line.
+ {id:'masters113',question:'Like the tide. From 4 to 6 ride out and then come back, from 10 to 12 come back first and then ride out. Know which one it is before you turn.',name:'Côte d’Amour Cup',lines:[
+  [up(16,1),ox(9,.95,5,{strides:5})],
+  [ox(5,1.04,4)],
+  [up(5,3),ox(4,1.04,1,{strides:5,more:.3}),up(3,2,{strides:4,more:-.25})],
+  [up(9,6,{part:1}),ox(11,1,6,{strides:2,part:2})],
+  [water()],
+  [up(9,0,{part:1}),up(11,0,{strides:1,part:2}),ox(14,.9,0,{strides:2,part:3,more:-.25})],
+  [ox(3,1.04,4),up(2,5,{strides:4,more:-.25}),ox(1,1.08,3,{strides:5,more:.25})]]},
+ {id:'gp113s',question:'Ride out from 2 to 3, come back from 6 to 7. The other way round costs a rail.',name:'Tide sprint',mode:3,lines:[
+  [ox(12,.95,3)],
+  [up(6,1),ox(6,1,5,{strides:5,more:.4})],
+  [up(3,0)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(4,1.04,6),up(3,4,{strides:4,more:-.25})],
+  [ox(3,1.04,3)]]},
+ {id:'gp113m',question:'Out, back, and out again: ride on from 2 to 3, wait from 5 to 6, ride on from 9 to 10.',name:'Salt Marsh Classic',lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,4,{strides:5,more:.4})],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(4,1.04,0),up(4,5,{strides:5,more:-.3})],
+  [ox(4,1.04,6)],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(3,3),ox(1,1.08,4,{strides:6,more:.4})]]},
+ {id:'challenge113',question:'Three waves: long from 2 to 3, long and then short from 6 to 8, short from 12 to 13. The water at 5 is only water.',name:'Grand Large Derby',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:5,more:.35})],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [water()],
+  [up(4,1),ox(4,1.04,4,{strides:5,more:.4}),up(3,0,{strides:4,more:-.25})],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [ox(2,1.08,3)],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(11,.95,5,{strides:2,part:3})],
+  [up(2,1),ox(1,1.08,4,{strides:5,more:-.3})]]},
+ {id:'masters113s',question:'One line is a little long, from 3 to 4, and one a little short, from 7 to 8. Let him go, and get him back.',name:'Pinède Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [up(8,1),ox(7,.95,2,{strides:5,more:.25})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(5,1,0)],
+  [ox(5,1,6),up(4,1,{strides:5,more:-.2})],
+  [up(3,5)]]}
+],14:[
+ // Hamburg, where a derby is lost at its last fences. Everything that counts stands at the end.
+ {id:'masters114',question:'It is decided at the end: the widest fence at 10, the treble at 11, and a tall upright behind it. Bring a horse that still has something to give.',name:'Elbchaussee Cup',lines:[
+  [ox(16,.85,1),up(9,4,{strides:6})],
+  [ox(6,1,5)],
+  [ox(5,1.04,3),up(4,1,{strides:5})],
+  [water()],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(3,3),ox(3,1.04,6,{strides:6})],
+  [ox(1,1.12,4)],
+  [up(9,0,{part:1}),up(11,0,{strides:1,part:2}),ox(11,.95,0,{strides:2,part:3})],
+  [up(0,5)]]},
+ {id:'gp114s',question:'Six fences are easy to ride fast. The double comes at 7, when you have forgotten how to wait.',name:'Jenisch sprint',mode:3,lines:[
+  [up(12,3)],
+  [ox(7,1,5)],
+  [up(5,1),ox(6,1,4,{strides:5})],
+  [ox(5,1.04,6)],
+  [up(3,0)],
+  [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
+  [ox(3,1.04,3)]]},
+ {id:'gp114m',question:'Everything is kind up to 7. Then two doubles come, one behind the other, and a tall upright. Keep him fresh for them.',name:'Speicherstadt Classic',lines:[
+  [ox(12,.9,1)],
+  [up(7,2),ox(7,.95,4,{strides:5})],
+  [up(5,0)],
+  [ox(5,1,5),up(4,1,{strides:5})],
+  [ox(4,1.04,6)],
+  [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
+  [up(1,4)]]},
+ {id:'challenge114',question:'The three hardest questions are the last three: a double, the treble and a great oxer. What you save on the way is all you have there.',name:'Klein Flottbek Derby',lines:[
+  [ox(16,.9,1)],
+  [up(8,3),ox(6,1,5,{strides:5})],
+  [up(4,1)],
+  [ox(4,1.04,4),up(4,0,{strides:6})],
+  [water()],
+  [up(9,2,{part:1}),ox(11,1,2,{strides:2,part:2})],
+  [up(3,1),ox(3,1.04,3,{strides:5})],
+  [ox(9,.95,6,{part:1}),up(11,6,{strides:1,part:2,more:.35})],
+  [up(9,5,{part:1}),up(11,5,{strides:1,part:2}),ox(11,.95,5,{strides:2,part:3})],
+  [ox(0,1.1,4)]]},
+ {id:'masters114s',question:'The double stands at 8, last but one. Ride to it as you rode to the first fence.',name:'Alster Medal',lines:[
+  [up(14,4)],
+  [ox(9,.9,3)],
+  [ox(8,.9,1),up(6,2,{strides:5})],
+  [ox(5,1,0)],
+  [up(5,1),ox(4,1.04,6,{strides:5})],
+  [up(10,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
+  [up(3,5)]]}
 ],17:[
  // Two lines and nothing else to count: five strides up, five strides back.
  {id:'dash117',question:'Two lines of five strides, with one way back between them. All the time lies in the turns to 4 and to the last.',name:'Kralingen dash',mode:3,lines:[

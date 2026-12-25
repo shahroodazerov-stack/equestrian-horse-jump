@@ -56,7 +56,7 @@ export function coursesAt(site:number):Course[]{
 const begins=new Map<number,Course[]>()
 const kinder=(site:number)=>{let list=begins.get(site);if(!list)begins.set(site,list=formerly(site).map((c,i)=>i<4?opened(c):c));return list}
 // Venues that got courses of their own after the ones that begin more kindly had been ridden there.
-const later=[0,2,3,4,6,7,9,19,20,22,29,30,31]
+const later=[0,2,3,4,6,7,9,10,11,12,13,14,19,20,22,29,30,31]
 // All that a venue has offered, one after the other: the last list is that of today. A career keeps what it
 // has ridden (web/career/laid.ts), so a list that was once in the game stays here.
 export function groundsAt(site:number):Course[][]{
