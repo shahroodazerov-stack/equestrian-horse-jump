@@ -13,6 +13,7 @@ import {ride} from './en/ride'
 import {rival} from './en/rival'
 import {rounds} from './en/rounds'
 import {single} from './en/single'
+import {split} from './en/split'
 import {talk} from './en/talk'
 import {trouble} from './en/trouble'
 import {walk} from './en/walk'
@@ -21,4 +22,4 @@ import {after,before,horse,inside,number,opens,rider,say} from './en/words'
 
 // The two at the microphone belong to this game and to nobody else.
 export const en:Tongue={voices:{caller:'Fergal Dunmore',expert:'Isolde Farrant'},pace:2.6,say,inside,number,rider,horse,before,after,opens,
- lines:[...walk,...ride,...detail,...going,...trouble,...result,...place,...talk,...single,...rounds,...again,...face,...rival,...newcomer,...fromHere],woods:[...woods,...newcomerOut]}
+ lines:[...walk,...ride,...detail,...going,...trouble,...result,...place,...talk,...single,...rounds,...again,...face,...rival,...newcomer,...fromHere,...split],woods:[...woods,...newcomerOut]}

@@ -22,6 +22,8 @@ export type Group='place'|'course'|'who'|'pair'|'task'|'board'
  // What a thing costs, for somebody who has never watched this.
  // `cost` is the call itself, `rule` what the expert says to it.
  |'cost'|'rule'
+ // How far he is ahead of the leader or behind, where the display shows it.
+ |'split'
  // After the third pole: three in a row are asked for, and they came.
  |'dare'|'dared'
 type Range=readonly [number,number]
@@ -167,6 +169,7 @@ export class Commentary{
  private over=false
  private line:Jump[]=[]
  private streak=0
+ private gap?:{gate:number,by:number,was?:number}
  // Fences in a row that stayed up since three were asked for, -1 when nobody has asked.
  private kept=-1
  private halted=0
@@ -320,6 +323,8 @@ export class Commentary{
   // Nobody calls the fifth rail like the first. From the fourth on every other
   // one falls without a word, and nobody finds a landing neat.
   if(this.sore()&&!j.last&&(this.cue==='neat'||(this.cue==='rail'||this.cue==='recap')&&this.roll('sore',t)<.56)){this.cue=undefined;this.owed=[]}
+  // Whoever is against the clock wants to hear it at once, while the number stands there.
+  if(m.gap!==undefined&&!fell&&this.sit.class.stage!=='first'){this.gap={gate:j.gate,by:m.gap,was:this.gap?.by};if(!j.touched&&this.cue!=='deep'&&this.cue!=='long')this.cue='split';this.think=Math.min(this.think,t+24)}
   if(this.kept===3&&!fell&&!j.last&&!this.topics.has('dared'))this.cue='dared'
  }
  // The pole has rolled off after all, when he had landed already. Whoever was just saying that
@@ -404,6 +409,12 @@ export class Commentary{
   // The leader at the same fence, while both are clear.
   const lead=this.sit.went.length&&this.sit.class.placed!==false?ranking(this.sit.went)[0]:undefined,then=j&&lead?.at?.[j.gate]
   if(then!==undefined&&f.clean&&lead&&!lead.faults&&!lead.out&&j){const d=Math.round((j.land-this.began)/rate*10-then*10)/10;if(d>0)f.down=d;else if(d<0)f.up=-d}
+  const gap=this.gap
+  if(gap&&j?.gate===gap.gate&&f.clean&&f.leadClear&&!this.over){
+   const tenth=(v:number)=>Math.round(v*10)/10,by=tenth(gap.by),was=gap.was===undefined?undefined:tenth(gap.was);delete f.up;delete f.down
+   if(!by)f.equal=true;else if(by<0)f.up=-by;else f.down=by
+   if(was!==undefined){const d=tenth(was-by);if(d>0)f.gained=d;else if(d<0)f.shed=-d;f.turned=was*by<0}
+  }
   const why=m.why??(m.kind==='stop'?m.cause:undefined);if(why)f.stopWhy=why;if(this.trots)f.trots=this.trots;if(m.cause)f.cause=m.cause;if(m.side)f.side=m.side<0?'left':'right';if(later.has(m.kind))f.force=m.value
   if(this.over)Object.assign(f,this.result(m))
   return f

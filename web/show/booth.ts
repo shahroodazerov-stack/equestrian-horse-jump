@@ -30,9 +30,11 @@ export class Booth{
  }
  get said():readonly Said[]{return this.talk.said}
  event(e:RideEvent,s:Float32Array){this.reader.event(e,s)}
- step(s:Float32Array):Moment[]{
+ // `gapAt` is what the display shows against the leader at a fence, so that both say the same.
+ step(s:Float32Array,gapAt?:(gate:number)=>number|undefined):Moment[]{
   this.reader.step(s)
-  const list=this.reader.take();this.talk.hear(list,s[0]);return list
+  const list=this.reader.take();if(gapAt)for(const m of list)if(m.kind==='clear'||m.kind==='land'){const by=gapAt(m.gate);if(by!==undefined)m.gap=by}
+  this.talk.hear(list,s[0]);return list
  }
  // The word about the result, for the seconds after the finish, and the words to the
  // deciding fence when that is shown again.

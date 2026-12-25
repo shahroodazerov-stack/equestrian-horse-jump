@@ -54,6 +54,10 @@ No more than five come in one round, and their topics end with `!!`, which means
 
 A player with three poles down and four fences left hears what is still worth riding for: Isolde asks for three fences in a row that stay up (`dare`). If they come, one of the two says so at once (`dared`), and when nothing has fallen for four fences at the end, her last word is about that. The lines that send somebody home, that he might as well pull up, are for the other riders (`you:false`). `tests/show/from-here.test.ts`.
 
+## Against the leader
+
+Where the display shows the gap to the leader (`web/interface/gap.ts`, two to four fences of a course), the landing gets the same number as `gap`, and in a jump-off or a class against the clock the caller says it first (`split`): how much, to whom, and whether it is more or less than at the last such fence. `tests/show/split.test.ts` compares the words with the number.
+
 ## How to add a line
 
 Lines live in `web/show/lines/en/`. Find the group and add a row:
