@@ -90,7 +90,7 @@ export function aidsOf(a:readonly number[],lag=0):Aids|undefined{
 type Way={seat:number,loin:number,trunk:number,fist:number,calf:number,heel:number,wide:number}
 const ways:readonly Way[]=[
  {seat:1.40,loin:1.12,trunk:.84,fist:.70,calf:.92,heel:1.1,wide:-.020},
- {seat:.66,loin:.95,trunk:.84,fist:1.30,calf:1.18,heel:.9,wide:.004},
+ {seat:.66,loin:.95,trunk:.84,fist:1.20,calf:1.18,heel:.9,wide:.004},
  {seat:.52,loin:.68,trunk:1.12,fist:.92,calf:1.05,heel:.35,wide:-.012},
  // Halvard asks once and softly. Luana does everything at once. Valentin does what stands in the book.
  {seat:1.05,loin:1,trunk:.80,fist:.72,calf:.84,heel:1.05,wide:-.016},

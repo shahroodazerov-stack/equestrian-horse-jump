@@ -1,6 +1,7 @@
 // The English lines. Another language is another table with its own lines and
 // its own ids, written from the same facts. docs/commentary.md says how.
 import type {Tongue} from '../commentary'
+import {again} from './en/again'
 import {detail} from './en/detail'
 import {going} from './en/going'
 import {place} from './en/place'
@@ -16,4 +17,4 @@ import {after,before,horse,inside,number,rider,say} from './en/words'
 
 // The two at the microphone belong to this game and to nobody else.
 export const en:Tongue={voices:{caller:'Fergal Dunmore',expert:'Isolde Farrant'},pace:2.6,say,inside,number,rider,horse,before,after,
- lines:[...walk,...ride,...detail,...going,...trouble,...result,...place,...talk,...single,...rounds],woods}
+ lines:[...walk,...ride,...detail,...going,...trouble,...result,...place,...talk,...single,...rounds,...again],woods}

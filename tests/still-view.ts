@@ -26,7 +26,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    camera.position.set(x-dx*(dist-.4),y+2.7,z-dz*(dist-.4))
    camera.lookAt(new Vector3(x+dx*2.5,y+1.1,z+dz*2.5));camera.updateProjectionMatrix();camera.updateMatrixWorld()
   },
-  resize:(s=scale)=>{scale=s},get scale(){return scale},scene:{userData:{},add:none},
+  resize:(s=scale)=>{scale=s},get scale(){return scale},scene:{userData:{},add:none,remove:none,traverse:none,getObjectByName:()=>undefined},
   actor:{root,torso:{rotation:{z:0}},face:{position:new Vector3()}},
   land:{load:none,board:(clock:string)=>{board.dataset.clock=clock},guide:none,step:none,crossed:none,clear:none,footing:undefined},
   rotate:none,reset:none,get course(){return course}
