@@ -27,7 +27,7 @@ import {peekRound} from '../../web/yard/pages/last-round'
 import {peekHomecoming} from '../../web/yard/pages/homecoming'
 import {peekLane} from '../../web/yard/pages/lane'
 import {peekYears} from '../../web/yard/pages/years'
-import {riding} from '../../web/yard/pages/riding-out'
+import {patience,riding} from '../../web/yard/pages/riding-out'
 
 const page=window as unknown as {tick:(ms:number)=>void}
 // A button that the page does not show at the moment is hung up for one press.
@@ -106,7 +106,8 @@ export const scenes:Record<string,Scene>={
  // The hall is open to whoever has felt the four legs.
  hall:{open(){paris();act('yard-evening');peekEvening().felt.fill(true);act('eve-hall')},up:()=>peekHall().showing,first:.6,hand:still,runs:2},
  home:{open(){const q=anew();gate.open!(()=>act('yard'),{horse:q.h as never,at:q.at,key:'scenes'})},up:()=>peekHomecoming().showing,first:1.2,hand:still,runs:3.4},
- ride:{open(){anew();act('yard')},up:()=>{if(lit()&&!riding()&&app.screen==='yard')act('yard-ride');return !!(riding() as {shown?:boolean}|undefined)?.shown},first:.5},
+ // The way out waits three seconds and a half for its picture and no longer. A slow machine needs more.
+ ride:{open(){patience.ms=120000;anew();act('yard')},up:()=>{if(lit()&&!riding()&&app.screen==='yard')act('yard-ride');return !!(riding() as {shown?:boolean}|undefined)?.shown},first:.5},
  // Only where a graphics card draws the barn of the first page is alive. The check says that there is one,
  // until the barn stands. After that a picture costs so much that no clock runs here.
  first:{open(){app.view.software=false;act('career');act('back')},up:()=>barnNow().alive&&(app.view.software=true),first:.05}
