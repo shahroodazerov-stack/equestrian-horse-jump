@@ -9,7 +9,7 @@ import {ease,grown,shaping,type Loose,type Wish} from '../loose'
 import {runner,type Runner} from './run'
 import {settle} from './settle'
 import type {Grazer,OutSay} from './out'
-import {long as rolled,rolls} from '../homecoming/rolling'
+import {long as rolled,rolls,shakes,shaking} from '../homecoming/rolling'
 
 const {PI,sin,cos,atan2,min,max,abs,hypot,exp,floor}=Math
 type Doing='graze'|'stand'|'walk'|'free'|'trot'|'circle'|'buck'|'calm'|'come'|'hand'|'stare'|'follow'|'drink'|'orbit'|'pair'|'wait'|'path'|'nose'|'roll'
@@ -56,7 +56,7 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   else go('graze',14+16*q())
  }
  function tick(dt:number){
-  s.clock+=dt;s.t+=dt;s.blow+=dt;s.shiver+=dt;s.shake+=dt;const r=run.state,t=s.clock;let laid:ReturnType<typeof rolls>|undefined,scrape=0,speed=0,turn=0,up=0,heed=0,near=0,chew=0,flag=0,pin=0,lip=0,flare=0,doze=0,reach:T.Vector3|undefined,look:T.Vector3|undefined,bend:[number,number,number,number]=[0,0,0,0]
+  s.clock+=dt;s.t+=dt;s.blow+=dt;s.shiver+=dt;s.shake+=dt;const r=run.state,t=s.clock;let laid:ReturnType<typeof rolls>|undefined,scrape=0,speed=0,turn=0,up=0,heed=0,near=0,chew=0,flag=0,pin=0,lip=0,flare=0,doze=0,reach:T.Vector3|undefined,look:T.Vector3|undefined,bend:[number,number,number,number,number?]=[0,0,0,0]
   const set=(m:readonly [number,number,number])=>{speed=m[0];turn=m[1];return m[2]},onto=(h:number,rate=1.6)=>{const e=wrap(h-r.heading);turn=e*rate;return abs(e)},on=s.doing
   if(on==='graze'){
    // Two or three mouthfuls in one place, a step, and on.
@@ -105,8 +105,8 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   }else if(on==='roll'){
    // First it smells the place and scrapes at it. Then the knees bend.
    if(s.t<2.2){reach=ahead(1.16*k,.1);reach.y=w.ground(reach.x,reach.z)+.12;near=ease(s.t/1.2);scrape=s.t>.7?max(0,sin((s.t-.7)*4.2)):0;flare=.4}
-   else if(s.t<2.2+rolled){const u=rolls(s.t-2.2);laid=u;up=mix(-.30,-.1,u.over);flare=.6*u.over;pin=.25*u.over;bend=u.neck;if(u.phase!==s.was&&(u.phase==='side'||u.phase==='over')){s.blow=0;w.hears('blow',.6,nose)}s.was=u.phase}
-   else{if(!s.told.has('rolls')){s.told.add('rolls');s.shake=0;tell('rolls')}up=.35;if(s.t>2.2+rolled+1.6){const f=plan.after;plan.after=undefined;go('stand',5);f?.()}}
+   else if(s.t<2.2+rolled){const u=rolls(s.t-2.2);laid=u;up=mix(-.30,-.1,u.over);flare=.6*u.over;pin=.85*u.over;bend=u.neck;if(u.phase!==s.was&&(u.phase==='side'||u.phase==='over')){s.blow=0;w.hears('blow',.6,nose)}s.was=u.phase}
+   else{if(!s.told.has('rolls')){s.told.add('rolls');s.shake=0;tell('rolls')}up=.35;if(s.t>2.2+rolled+shaking.long+.1){const f=plan.after;plan.after=undefined;go('stand',5);f?.()}}
   }else if(on==='calm'){const far=set(towards(s.goal,1.35));up=mix(.3,-.5,ease(s.t/4));flag=.4*(1-ease(s.t/3));flare=.4*(1-ease(s.t/6));if(far<.4){if(s.blow>3){s.blow=0;w.hears('blow',.6,nose)}go('graze',26);s.next=5;tell('grazes')}}
   else if(on==='come'){
    // Not in a straight line and not in a hurry. It walks up as if by chance.
@@ -144,12 +144,13 @@ export function animal(g:Grazer,horse:Loose,start:{x:number,z:number,heading:num
   if(s.buck>=0){s.buck+=dt;if(s.buck>.92)s.buck=-1;speed=min(speed,r.speed)*.985}
   run.settle(dt,r.speed===0&&(on==='stand'||on==='pair')&&s.t>2.5&&!feetBusy()?(floor(t/19)%2?0:2):-1);run.step(dt,speed,turn)
   const legs=run.wish(t,g.who.seed),b=s.buck>=0?kick(legs,s.buck):undefined,go_=clip(r.speed/2.2),fly=max(0,sin(t*.83+.9*sin(t*.37+g.id)))**2*sin(t*6.6)*(1-.7*w.cold)*(1-go_)
-  s.tail=mix(s.tail,flag*(r.speed>1.6?1:.6),1-exp(-dt*3));const shook=s.shake<1?sin(PI*s.shake)*sin(s.shake*52):0
-  const wish:Wish={...legs,level:clip(up,-1,1),heed,near,chew,lip,pin:max(pin,b?.6:0),flare:flare+.9*exp(-s.blow*s.blow*1.4),blow:.5*go_+.3*flare,doze,
+  s.tail=mix(s.tail,flag*(r.speed>1.6?1:.6),1-exp(-dt*3));const shook=s.shake<shaking.long?shakes(s.shake):undefined
+  const wish:Wish={...legs,level:clip(up+(shook?.level??0),-1,1),heed,near,chew,lip,pin:max(pin,b?.6:0,shook?.pin??0),flare:flare+.9*exp(-s.blow*s.blow*1.4),blow:.5*go_+.3*flare,doze,
    ...(reach?{reach}:{}),...(look?{look}:{}),...(scrape>0?{stamp:[1,scrape] as [number,number]}:{}),
-   bend:[legs.bend![0]+bend[0]+(b?.neck??0),bend[1]+.10*r.turning*go_+.16*shook,bend[2]+.45*shook,(legs.bend![3]??0)+bend[3]+(b?.nod??0)],
-   wag:[.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.62,1,clip((k-.8)/.2)):1]}
-  if(laid){wish.place!.y+=(w.deep??0)*(laid.press+.9*laid.over);delete wish.feet;delete wish.sway;wish.body=laid.body;wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[0,.1,1]}
+   bend:[legs.bend![0]+bend[0]+(b?.neck??0)+(shook?.bend[0]??0),bend[1]+.10*r.turning*go_+(shook?.bend[1]??0),bend[2]+(shook?.bend[2]??0),(legs.bend![3]??0)+bend[3]+(b?.nod??0)+(shook?.bend[3]??0),bend[4]??0],
+   ...(shook?{sway:legs.sway!.map((v,i)=>v+shook.sway[i]) as typeof legs.sway,shut:shook.shut}:{}),
+   wag:[(shook?.wag[0]??0)+.55*fly+.10*sin(t*1.1+g.id)*(1-s.tail)+(s.hope>.5&&s.doing==='drink'?.7*sin(t*13):0),.62*s.tail+(b?.tail??0)+(s.doing==='drink'?.3*s.hope:0),young?mix(.62,1,clip((k-.8)/.2)):1]}
+  if(laid){wish.place!.y+=(w.deep??0)*(laid.press+.9*laid.over);delete wish.feet;delete wish.sway;wish.body=laid.body;wish.own=laid.own;wish.shut=.55*laid.over;wish.open=.10*laid.over;wish.wag=[.5*laid.heave,.1+1.25*laid.over,1]}
   s.down=laid?laid.press:0;s.heave=laid?laid.heave:0;pose=horse.pose(t,calm(dt,wish));muzzle.copy(horse.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);nose.copy(muzzle);face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root)
  }
  const feetBusy=()=>run.feet.some(f=>f.flying)
