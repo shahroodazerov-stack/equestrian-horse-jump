@@ -5,7 +5,7 @@ import {arrivalSpeed,landmarks,receivingAngle,yieldPastern} from '../web/limb'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {terrain,xc} from '../content/courses'
-import {visit,coursesAt} from '../content/circuit'
+import {visit,formerly} from '../content/circuit'
 import {paceSections,Pace} from '../content/pace'
 
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
@@ -24,7 +24,7 @@ for(const field of [false,true]){
  const minimum=[Infinity,Infinity],maximum=[0,0]
  for(const id of efforts){
   const i=Number(id)||0,horse=i%3
-  const course=field?xc:visit(coursesAt(i)[3],i,i%6,!!(i%2))
+  const course=field?xc:visit(formerly(i)[3],i,i%6,!!(i%2))
   const replay=field?JSON.parse(readFileSync('tests/traces/'+id+'.json','utf8')):undefined
   const zones=field?[]:paceSections(course)
   const run=new Run(wasm,course,horse,0,0,0,replay?{...replay,c:course,version:20}:undefined)

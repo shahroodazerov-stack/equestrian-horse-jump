@@ -80,7 +80,14 @@ export function drawnAt(site:number):Course[]|undefined{
  const had=made.get(site),list=designs[site];if(had||!list)return had
  const out=list.filter(d=>!small.test(d.id)).map(lay);made.set(site,out);return out
 }
-const small=/^masters\d+s$/
+const small=/^(?:masters\d+s|dash\d+)$/
 function lay(d:Design){const p=(plans as unknown as Record<string,Drawn>)[d.id],c=p&&draw(d,p);if(!c)throw Error('No plan for '+d.id);return c}
+// The short course of a venue, to be ridden again and again: every turn has a safe
+// way round the outside and a brave one inside.
+const quick=new Map<number,Course>()
+export function dash(site:number):Course|undefined{
+ const had=quick.get(site),d=designs[site]?.find(q=>q.id.startsWith('dash'));if(had||!d)return had
+ const c=lay(d);quick.set(site,c);return c
+}
 // The Small Grand Prix that belongs to one of them, if it has a ground plan of its own.
 export function drawnSunday(c:Pick<Course,'id'>):Course|undefined{const d=isDrawn(c)?designs[Number(/\d+/.exec(c.id)![0])%100]?.find(q=>q.id===c.id+'s'&&small.test(q.id)):undefined;return d&&lay(d)}
