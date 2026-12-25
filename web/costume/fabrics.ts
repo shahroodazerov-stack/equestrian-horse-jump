@@ -145,7 +145,7 @@ export function tailcloth(tone:T.Color){
 // The collar is cut from facing cloth: the wool of the coat, closer shorn. Its colour is a shade beside the
 // coat and not a signal, and only where it bends does it shine a little.
 export function facing(tone:T.Color){
- return stuff({rough:.84,sheen:.30,sheenRough:.42,sheenTone:pale(tone,.16)},{tone0:{value:tone}},'uniform vec3 tone0;float nap;vec3 tl;',`
+ return stuff({rough:.84,shine:.5,sheen:.30,fibres:.4,sheenRough:.42,sheenTone:pale(tone,.16)},{tone0:{value:tone}},'uniform vec3 tone0;float nap;vec3 tl;',`
   float edge=trim.r*.1;tl=woven(${layer('wool')},at*31.).rgb;nap=mix(.5,nn(vec3(at*700.,1.)),exp(-length(fwidth(at))*900.));
   float hem=smoothstep(.0008+fwidth(edge),.0,abs(edge-.0040))*min(1.,.0010/max(fwidth(edge),1e-5));
   diffuseColor.rgb=tone0*(.86+.16*nap+.30*(tl.b-.5))*(1.-.30*hem);
@@ -195,7 +195,7 @@ export function stretch(dye:T.Color,mended?:Build){
  // White cloth throws back somewhat more than half of the light. What is brighter loses its folds in the sun.
  const tone=dye.clone().multiplyScalar(Math.min(1,.56/Math.max(.001,dye.r,dye.g,dye.b)))
  const at=mended?new T.Vector3(.018,-mended.thigh+.004,-mended.hip-.042):undefined
- return stuff({key:at?'mended':'',rough:.80,sheen:.25,sheenRough:.5,sheenTone:new T.Color(.6,.6,.58)},{tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform vec3 tone0;vec3 tl;float grip_,relief_,shut_,dots_;'+(at?'uniform vec3 knee;':''),`
+ return stuff({key:at?'mended':'',rough:.80,shine:.6,sheen:.25,fibres:.35,sheenRough:.5,sheenTone:pale(tone,.12)},{tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform vec3 tone0;vec3 tl;float grip_,relief_,shut_,dots_;'+(at?'uniform vec3 knee;':''),`
   #define HAIRS(P,K) {vec2 c_=(P)*K,i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,K)),a_=6.2832*fract(h_*7.31),l_=dot(f_,vec2(cos(a_),sin(a_)))+.0,d_=abs(dot(f_,vec2(-sin(a_),cos(a_)))+1.1*l_*l_-.05),w_=max(.00010*K,.7*fwidth(c_.x));coat_=max(coat_,smoothstep(w_,.0,d_)*min(1.,.00016*K/w_)*step(abs(l_),.36)*step(1.-lies_,fract(h_*13.7)));}
   tl=woven(${layer('twill')},at*13.).rgb;vec3 q=body;float side=sign(q.z),leg=abs(q.z)-.093;
   float in_=atan(leg,q.x),px_=max(length(fwidth(at)),1e-5);  // -90 degrees faces the saddle
