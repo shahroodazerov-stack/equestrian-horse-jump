@@ -6,6 +6,7 @@ import {tr} from '../../content/text'
 import {entryName,hint,spoken} from '../app/format'
 import {notify} from '../app/ride/hud'
 import {app} from '../app/state'
+import {leaning} from './beat-mark'
 import {ownBody} from '../ride/core'
 import type {Run} from '../run'
 import {followLine,type RideEvent} from '../sim'
@@ -93,6 +94,8 @@ export function steerCue(c:Course,g:Course['g'][number]):string{
  if(inside)return legOf(inside)
  if(asks?.turn&&!run.follow)return way(asks.turn,g)+(take?'&emsp;'+take+tr`Follow the line`:'')
  if(told(run))return tr`The horse keeps to the line for you.`+'&emsp;'+hint('line')+tr`Steer yourself`
+ // Held back like that he can't go forward. First the rein, which the row beside it says.
+ if((dies||doubts)&&leaning())return ''
  if(dies)return hint('jump')+tr`${entryName(c,app.horse)} is losing the canter. Squeeze.`
  if(doubts)return hint('jump')+tr`${entryName(c,app.horse)} hesitates. Squeeze.`
  // The first time that the reins are his own.
