@@ -301,6 +301,9 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // What the lens can no longer separate makes the skin a little rougher.
      float px=length(fwidth(at_))*2048.;roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
      if(run_>0.){vec3 up_=frame_[1]-Ng_*dot(frame_[1],Ng_);normal=normalize(mix(normal,Ng_,.92*run_)+run_*.62*(tilt_.x*sign(body.z)*normalize(frame_[2])+tilt_.y*normalize(up_)));roughnessFactor=mix(roughnessFactor,.07,run_);dull_=mix(dull_,1.,run_);albedo_*=1.-.16*run_;}
+     // Teeth stand so close that each keeps the light from the flank of the next. Before a low sun every flank lit up alone, like
+     // the bars of a grid: so they are lit as the one bow they form.
+     if(under_<-.5){vec3 bow_=normalize(frame_*vec3(.021,-.002,body.z));float w_=.62*clamp(-1.-under_,0.,1.)*step(0.,dot(bow_,Ng_));Ng_=normalize(mix(Ng_,bow_,w_));normal=normalize(mix(normal,bow_,w_));Nb_=normalize(mix(Nb_,bow_,w_));}
      if(meat_<.5&&under_>-.5&&under_<.5){
       float w_=length(fwidth(body)),laugh_=furrow(body,.9*w_),line_=creases(body,.9*w_),deep_=line_+laugh_*.00085*min(years,1.3)+dent_;
       // The cord that runs from behind the ear to the collarbone, with a hollow before and behind it. Without it a neck is a column.
@@ -359,6 +362,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-93'
+ m.customProgramCacheKey=()=>'living-skin-94'
  return m
 }

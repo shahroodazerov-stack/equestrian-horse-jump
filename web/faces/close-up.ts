@@ -36,7 +36,8 @@ export function closeUp(t:number,name:string):Face{
 export function hymnFace(t:number,name:string,long=5.6):Face{
  const f=blank(),n=natureOf(name),lead=n.left?1:.70,other=n.left?.70:1;alive(f,t,n.beat)
  const gulp=bell(t-.34*long,.16,.10,.34),late=smooth((t-.60*long)/(.24*long)),wet=smooth((t-.42*long)/(.3*long)),spill=n.much>1.08?smooth((t-.72*long)/(.42*long)):0
- f.raise+=.20+.012*sin(.9*t+n.beat);f.gaze+=.03*sin(.45*t+n.beat)
+ // The head goes up to the flags and the eyes go only the rest of the way. With the eyes alone it was all white below them.
+ f.raise+=.165+.010*sin(.9*t+n.beat);f.nod+=.10+.008*sin(.7*t+n.beat);f.gaze+=.03*sin(.45*t+n.beat)
  // Swallowing: the lips close, the chin comes up a little and sinks again.
  f.press+=.34*gulp;f.jaw+=.02*gulp;f.down+=.10*gulp;f.nod+=.022*gulp
  f.browIn+=.16*n.much*wet;f.browOut+=.05*wet
