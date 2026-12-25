@@ -17,7 +17,7 @@ import {faceComes,lent} from '../../web/faces/kin'
 import {relief} from '../../web/wild-relief'
 import {courseAt,coursesAt,visit,tracks,stops} from '../../content/circuit'
 import {floors} from '../../content/small'
-import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
+import {schooling as source,dressage,xc,terrain,groundAt,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {freeId,freeRide} from '../../content/home'
 import {homeCourse} from '../../content/exercises'
@@ -180,7 +180,7 @@ export async function open(canvas:HTMLCanvasElement){
   // Stand the pair in stride this many metres before any jump of the field.
   if(at_){
    s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
-   s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
+   s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?groundAt(run.course,s[1],s[2]):0
   }
   // Pretend that the round ended clear this many seconds ago.
   // Something happens to horse and rider that this ride does not know: number of the event in
