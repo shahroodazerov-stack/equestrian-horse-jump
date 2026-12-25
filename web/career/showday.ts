@@ -22,7 +22,8 @@ import * as K from '../career'
 import {courseOf,type Class} from '../contest'
 import type {Memory,Round} from './facts'
 import * as W from './weekend'
-import {older,strain,versionFor} from './riding'
+import {led} from './leg'
+import {measured,older,strain,versionFor} from './riding'
 import {drilled} from './training'
 
 type Lang=T.Lang
@@ -78,9 +79,10 @@ export function mountFor(c:K.Career,h:number):Mount{
 // warm-up and for a horse of the market that is tried, `name` says which horse.
 // A class that was started on the older riding is finished on it.
 export type Today={version:number,mount:Mount,fatigue:number}
-export function today(c:K.Career,name?:string):Today|undefined{
+// `help`: the leg is given by the help and not by the player.
+export function today(c:K.Career,name?:string,help=false):Today|undefined{
  const y=c.state,t=y&&K.ticket(c);if(!y)return
- if(t){const version=Math.min(versionFor(t.course.mode),y.visit!.live!.v??older);return {version,mount:mountFor(c,t.horse.id),fatigue:version===older?t.fatigue:strain(t.fatigue)}}
+ if(t){const version=Math.min(versionFor(t.course.mode),y.visit!.live!.v??older);const m=mountFor(c,t.horse.id);return {version,mount:help&&version>=measured?led(m,t.course):m,fatigue:version===older?t.fatigue:strain(t.fatigue)}}
  const own=y.horses.find(h=>h.name===name),h=own??y.market.find(h=>h.name===name)
  return h&&{version:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?strain(K.fatigueOf(own)):0}
 }

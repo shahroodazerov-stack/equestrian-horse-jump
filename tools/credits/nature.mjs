@@ -2,13 +2,16 @@
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' '),haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
 const cc0='CC0 1.0',ours='Showjumper'
 // Leaf sets, bark: a scan and who made it, or none for a bark painted by grow.py.
-const grown={beech:{leaves:['LeafSet015','LeafSet011']},birch:{leaves:['LeafSet007'],only:/^birch([12]|-)/},pine:{bark:['pine_bark','Dimitrios Savva'],only:/^pine([12]|-)/},cherry:{},spruce:{},fir:{only:/^fir-/},larch:{only:/^larch-/},sugi:{only:/^sugi-/},olive:{only:/^olive([23]|-)/},cypress:{only:/^cypress([23]|-)/},stone:{bark:['pine_bark','Dimitrios Savva'],only:/^stone([23]|-)/},giant:{only:/^giant([23]|-)/},palm:{only:/^palm(3|-)/}}
+const grown={hazel:{},briar:{},beech:{leaves:['LeafSet015','LeafSet011']},birch:{leaves:['LeafSet007'],only:/^birch([12]|-)/},pine:{bark:['pine_bark','Dimitrios Savva'],only:/^pine([12]|-)/},cherry:{},spruce:{},fir:{only:/^fir-/},larch:{only:/^larch-/},sugi:{only:/^sugi-/},olive:{only:/^olive([23]|-)/},cypress:{only:/^cypress([23]|-)/},stone:{bark:['pine_bark','Dimitrios Savva'],only:/^stone([23]|-)/},giant:{only:/^giant([23]|-)/},palm:{only:/^palm(3|-)/}}
 const tree=(kind,near)=>{
  const {leaves,bark}=grown[kind],who=[leaves&&'ambientCG (leaves)',bark&&bark[1]+' (bark)',`${ours} (${[!leaves&&(kind==='cherry'?'flowers':/^(spruce|pine|stone|fir|larch|sugi)$/.test(kind)?'needles':'leaves'),!bark&&'bark','trees'].filter(Boolean).join(', ')})`].filter(Boolean).join(', ')
  return {author:who,source:[leaves&&acg(...leaves),bark&&haven(bark[0]),'tools/assets/plants/grow.py'].filter(Boolean).join(' '),rights:cc0,
   modification:near?'Grown and built from sprays of leaves by tools/assets/plants/grow.py':'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
 }
 export default id=>{
+ if(/^land\/glacier/.test(id))return {author:'U.S. Geological Survey (elevation), U.S. Department of Agriculture, National Agriculture Imagery Program (aerial pictures), Mapzen/Tilezen (tiles), '+ours,
+  source:'https://registry.opendata.aws/terrain-tiles https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer',rights:'Public domain; Terrain Tiles attribution',
+  modification:'The head of Lake McDonald in Glacier National Park, laid out for the lens and dressed for June by tools/assets/terrain/glacier.py'}
  if(/^flora\/park\./.test(id))return {author:`ambientCG (fallen leaves), Rob Tuytel and Rico Cilliers (dock), ${ours} (bracken, nettle, thistle, rush)`,source:acg('LeafSet011','LeafSet012','LeafSet015','LeafSet016','LeafSet028')+' '+haven('weed_plant_02'),rights:cc0,modification:'Drawn, coloured and packed by tools/assets/plants/park.py'}
  if(/^flora\/south\./.test(id))return {author:ours,source:'tools/assets/plants/south.py',rights:'Original work',modification:'Lavender, poppies, cornflowers and rainforest herbs drawn and built from random numbers'}
  const at=id.match(/^trees\/(near\/)?(.+)\.\w+$/);if(!at)return

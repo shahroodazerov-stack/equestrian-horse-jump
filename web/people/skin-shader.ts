@@ -6,7 +6,7 @@ import * as T from 'three'
 import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
 
 export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture,sun:T.Texture}
-export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,beard:number,drawn?:boolean,moves:Moves,felt:Felt}
+export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,beard:number,full?:readonly [number,number,number],drawn?:boolean,moves:Moves,felt:Felt}
 
 // The nine numbers of the light all round, read along any direction.
 export const around=`
@@ -40,7 +40,7 @@ const pars=`
  #else
   #define HALL 0.
  #endif
- uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform float deep,roots,beard,drawn;
+ uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform vec4 grown;uniform float deep,roots,beard,drawn;
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_,slid_;
  float red_,open2_,thin_,oil_,curve_,shut_,dull_,lid_,covered_;vec3 Ng_,Nb_,albedo_;
  ${around}
@@ -91,11 +91,11 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
  }`
 
-export function skinMaterial({maps,tone,shirt,roots,beard,drawn,moves,felt}:SkinLook){
+export function skinMaterial({maps,tone,shirt,roots,beard,full,drawn,moves,felt}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots},beard:{value:beard},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0}},uniformsOf(moves,felt))
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots},beard:{value:beard},grown:{value:new T.Vector4(...(full??[0,0,0]),full?1:0)},/* Without single hairs the brow is only this ground, so it is drawn stronger. */drawn:{value:drawn?1.5:0}},uniformsOf(moves,felt))
   shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_,slid_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
@@ -140,6 +140,10 @@ export function skinMaterial({maps,tone,shirt,roots,beard,drawn,moves,felt}:Skin
     if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
     if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));}
+    // A beard that stands: beyond a half it is hair, and what is drawn here is its ground, darker towards the skin.
+    if(grown.a>.5&&meat_<.5){float z_=smoothstep(-.026,-.036,body.y)*smoothstep(-.100,-.084,body.x),b_=smoothstep(.40,1.50,brown)*z_;albedo_=mix(mix(albedo_,tone_*exp(-brown_*.45-blood_*blood-.78*lips*red_),z_),grown.rgb*(.52+.62*smoothstep(.75,1.75,brown)),b_*.86);
+     // Fair hair shows what lies under it: no black hole there, but its own shade.
+     float u_=smoothstep(-.012,-.028,body.x)*smoothstep(.040,.050,abs(body.z))*smoothstep(-.082,-.072,body.y);u_=max(u_,smoothstep(-.10,-.115,body.x)*smoothstep(-.082,-.072,body.y));open2_=max(open2_,.42*u_);}
     // Behind the lips and in the nose it is dark.
     if(meat_<.5)albedo_*=mix(.30,1.,smoothstep(.02,.14,open2_));
     if(under_<-.5){open2_=clamp(round_,.03,1.);red_=0.;oil_=.7;shut_=.5;albedo_=mix(mix(vec3(.36,.115,.10),vec3(.22,.075,.055),deep),vec3(.50,.435,.335),-1.-under_);}
@@ -178,6 +182,6 @@ export function skinMaterial({maps,tone,shirt,roots,beard,drawn,moves,felt}:Skin
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-3'
+ m.customProgramCacheKey=()=>'living-skin-5'
  return m
 }

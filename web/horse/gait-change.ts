@@ -1,0 +1,121 @@
+// Out of one gait into another. The riding core changes the gait from one tick to the next, on the hind foot
+// that is just coming down, and it does so at any speed: a horse whom nobody carries falls out of the canter at
+// 5 m/s as well as at 3. A back of half a ton does neither. The waves of the old gait run out in the first
+// steps of the new one, each on its own clock, while the new ones come in, and both are nought where they begin.
+//
+// For that the picture has to know when the change was and out of which gait. From version 27 on the core says so
+// (St.Since and St.From). Before that it is counted: whoever draws a ride tick by tick sees the change itself, and what
+// has been seen once is kept with the ride, so that a replay, slow motion and a step back show the same horse. After a
+// leap into the middle of a stride nobody knows, and until the next one begins the slow beat of the first stride has to say it (gait-trunk.ts).
+import {clip} from '../mesh'
+import {St} from '../../content/ride-events'
+import {Dev} from '../ride/core'
+import type {Gaits} from './gait-trunk'
+export const Place={Since:175,From:176,Wavers:177,Doubts:178} as const
+export const told=27
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// Seconds until the old gait has run out of his back: about half a stride.
+const lasts=.32
+// How much of each gait is in him, halt, walk, trot and canter, and for each of them how far its clock is ahead of
+// the one of now, in strides, and the lead it had. since in seconds, from is the gait he came out of. sure is false after a leap in time.
+export type Change={since:number,from:number,share:readonly number[],off:readonly number[],lead:readonly number[],sure:boolean,fell:number,struck:number,lost?:{had:Had,since:number},calm?:readonly number[]}
+// What the core said of the fence while he was still on his way to it.
+type Had={fence:number,next:number,left:number,strides:number,ready:number,spot:number}
+type Fact={tick:number,from:number,to:number,off:number,lead:number}
+type Lost={tick:number,had:Had}
+type Seen={tick:number,gait:number,phase:number,rate:number,lead:number,first:number,ride:object,had:Had}
+const facts=new WeakMap<object,{changes:Fact[],lost:Lost[]}>(),eyes=new WeakMap<object,Seen>(),now=new WeakMap<Float32Array,Change&{tick:number}>()
+const wrap=(x:number)=>x-Math.round(x)
+// The gallop is a fast canter: nothing changes there.
+const kind=(gait:number)=>Math.min(3,Math.max(0,Math.round(gait)))
+const only=(gait:number)=>[0,1,2,3].map(g=>Number(g===gait))
+const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:s[St.Left],ready:s[36],spot:s[Dev.Spot]})
+// The core's frame and collection run up and down in straight lines and turn round from one tick to the next, and the
+// wish for a gait jumps. A neck of eighty kilos does not: it takes the mean of the last sixth of a second and more, and so comes
+// round the corner in a bow. A leg that closes is there in one tick too. What has been drawn stays, so that a step back reads the same, and the ticks between two
+// pictures are filled in. A tool that lays another number over the same ride begins afresh.
+// The hands close and open in every stride, from 26 on with every beat, and the core's frame goes up and down with them.
+// The neck stands where the hands are over a whole stride, or it would pump.
+const slow=[5,13,St.Leg,161],bows=[20,20,20,60]
+type Line={seen:Float32Array,sure:Uint8Array}
+const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
+function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
+ let known=lines.get(ride);if(!known)lines.set(ride,known=slow.map(()=>line(9000)))
+ const tick=Math.round(s[0]);return slow.map((place,i)=>{
+  if(tick>=known[i].seen.length){const more=line(tick+9000);more.seen.set(known[i].seen);more.sure.set(known[i].sure);known[i]=more}
+  const {seen,sure}=known[i];if(sure[tick]&&Math.abs(seen[tick]-s[place])>1e-5){seen.fill(NaN);sure.fill(0)}
+  seen[tick]=s[place];sure[tick]=1
+  if(goes&&!Number.isNaN(seen[before]))for(let k=before+1;k<tick;k++)if(!sure[k])seen[k]=seen[before]+(seen[tick]-seen[before])*(k-before)/(tick-before)
+  let sum=0,n=0;for(let k=tick;k>Math.max(-1,tick-bows[i])&&!Number.isNaN(seen[k]);k--){sum+=seen[k];n++}
+  return sum/n
+ })
+}
+// The same number of the state as his body takes it: place is one of slow, any other comes back as it is.
+export const steady=(s:Float32Array,place:number)=>{const c=now.get(s),i=slow.indexOf(place);return c&&c.tick===s[0]&&c.calm&&i>=0?c.calm[i]:s[place]}
+// Called for every picture before the pose. eye is the horse that is drawn, ride anything that stays the same for one ride.
+export function watch(eye:object,ride:object,s:Float32Array,version:number):Change|undefined{
+ if(version<23)return
+ const tick=s[0],gait=kind(s[6]),lead=s[8]<0?-1:1,had=eyes.get(eye),gone=had&&had.ride===ride?tick-had.tick:-1
+ let known=facts.get(ride);if(!known)facts.set(ride,known={changes:[],lost:[]});const {changes:list,lost}=known
+ // Thirty ticks are half a stride: no picture of the game and no strip of pictures leaves out more.
+ const goes=gone>=0&&gone<=30
+ if(goes&&gone>0&&had!.gait!==gait){
+  // Seen tick by tick it was now. Between two pictures the stride of the new gait tells how long it goes already.
+  const at=tick-Math.min(Math.max(0,gone-1),s[10]>.1&&gait?s[7]/s[10]*120:0),from=had!.gait
+  if(!list.some(f=>f.from===from&&f.to===gait&&Math.abs(f.tick-at)<24)){
+   list.push({tick:at,from,to:gait,off:wrap(had!.phase+gone/120*had!.rate-s[7]),lead:had!.lead});list.sort((a,b)=>a.tick-b.tick)
+  }
+ }
+ // A canter that ends, a fence that he ducks out of: the core forgets the fence in one tick, his neck does not.
+ if(goes&&gone>0&&s[19]<0&&had!.had.strides>=0&&had!.had.fence>=0&&(s[St.Left]<0||s[20]<0)&&!lost.some(f=>Math.abs(f.tick-tick)<24)){lost.push({tick,had:had!.had});lost.sort((a,b)=>a.tick-b.tick)}
+ const calm=calmed(ride,s,had?.tick??tick,goes&&gone>0)
+ const first=goes?had!.first:tick;eyes.set(eye,{tick,gait,phase:s[7],rate:s[10],lead,first,ride,had:fenceOf(s)})
+ let i=list.length-1;while(i>=0&&list[i].tick>tick)i--
+ const c:Change&{tick:number}={tick,since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:tick-first>110,fell:9,struck:9,calm}
+ // Seconds since he last left the canter and since he last struck off into it.
+ for(const f of list)if(f.tick<=tick){if(f.from===3)c.fell=(tick-f.tick)/120;if(f.to===3)c.struck=(tick-f.tick)/120}
+ for(const f of lost)if(f.tick<=tick&&tick-f.tick<120*lasts)c.lost={had:f.had,since:(tick-f.tick)/120}
+ if(list[i]?.to===gait){
+  // Out of a halt from the canter he goes through three gaits in a second, and one is not over when the next begins.
+  let k=i;while(k>0&&list[k-1].to===list[k].from&&list[k].tick-list[k-1].tick<120*lasts)k--
+  let share=only(list[k].from);const off=[0,0,0,0],leads=[...c.lead]
+  for(let j=k;j<=i;j++){const f=list[j],n=smooth((tick-f.tick)/120/lasts);share=share.map((x,g)=>x*(1-n)+(g===f.to?n:0));leads[f.from]=f.lead;off[f.to]=0;for(let g=0;g<4;g++)if(g!==f.to)off[g]+=f.off}
+  Object.assign(c,{since:(tick-list[i].tick)/120,from:list[i].from,share,off,lead:leads,sure:true})
+ }
+ if(version>=told)said(c,s)
+ now.set(s,c);return c
+}
+// From 27 on the core counts the seconds. Nought at the start of a ride is no change.
+function said(c:Change,s:Float32Array){
+ const gait=kind(s[6]),from=kind(s[Place.From]),since=s[Place.Since],n=since>0||s[0]>1?smooth(since/lasts):1
+ if(!c.sure||Math.abs(c.since-since)>.05){c.off=[0,0,0,0];c.share=only(from).map((x,g)=>x*(1-n)+(g===gait?n:0))}
+ c.since=since;c.from=from;c.sure=true;if(from===3)c.fell=since;if(gait===3)c.struck=since
+}
+// What is known about the state that is being drawn. A tool that makes up a state has no ride behind it: there
+// nothing has changed.
+export function changeOf(s:Float32Array,version:number):Change{
+ const c=now.get(s);if(c&&c.tick===s[0])return c
+ const gait=kind(s[6]),lead=s[8]<0?-1:1,q:Change={since:9,from:gait,share:only(gait),off:[0,0,0,0],lead:[lead,lead,lead,lead],sure:false,fell:9,struck:9}
+ if(version>=told)said(q,s);return q
+}
+// The same state with the fence still in it, for what he had begun to do for it, and how much of that is left.
+export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:number}{
+ const lost=version<23||s[19]>=0||s[St.Left]>=0&&s[20]>=0?undefined:changeOf(s,version).lost;if(!lost)return {s,left:1}
+ const q=s.slice(),{had}=lost;q[20]=had.fence;q[24]=had.next;q[21]=had.left;q[St.Left]=had.strides;q[36]=had.ready;q[Dev.Spot]=had.spot;return {s:q,left:1-smooth(lost.since/lasts)}
+}
+// One wave for each gait that is still in him, on its own clock in radians. Nought is the left hind at the walk and at
+// the trot. From 23 on the core begins the trot with the outside hind foot of the last canter, and that can be the right one.
+export type Part={phase:number,lead:number,gaits:Gaits}
+const none:Gaits={walk:0,trot:0,canter:0,gallop:0}
+export function parts(s:Float32Array,version:number,phase:number,gaits:Gaits):Part[]{
+ if(version<23)return [{phase,lead:s[8],gaits}]
+ const {off,lead}=changeOf(s,version),list:Part[]=[]
+ ;(['walk','trot','canter'] as const).forEach((name,i)=>{
+  const w=gaits[name],g=i+1;if(!w)return
+  const p=phase/(2*Math.PI)+off[g]+(g===2&&lead[g]<0?.5:0);list.push({phase:2*Math.PI*(p-Math.floor(p)),lead:lead[g],gaits:{...none,[name]:w,gallop:g===3?gaits.gallop:0}})
+ })
+ return list.length?list:[{phase,lead:s[8],gaits:none}]
+}
+export const summed=<R extends Record<string,number>>(list:readonly Part[],wave:(p:Part)=>R):R=>{
+ const r={...wave(list[0])};for(const p of list.slice(1)){const q=wave(p);for(const k in q)(r as Record<string,number>)[k]+=q[k]}return r
+}

@@ -88,13 +88,27 @@ export type Life={up:number,push:number,sway:number,dip:number,roll:number, // e
  land:number,nod:number,run:number,heavy:number,                           // the landing: down, look down, he runs on, and how much later than he does
  hop:number,hang:number,                                                   // metres it stays below him as he goes up, and above him as he comes down; metres he slides out over his shoulder
  rough:number,                                                             // the bumps of open country at a gallop
- wide:number,fall:number,sink:number,lag:number,gather:number,over:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air
+ wide:number,fall:number,sink:number,lag:number,gather:number,over:number,stop:number,dive:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air; metres it runs on for each m/s that he brakes hard, and radians it looks down for each metre of that
  knock:number}
-export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,knock:.012}
+export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,stop:.7,dive:.09,knock:.012}
+// 600 kilos stop, and the lens behind them doesn't: it runs on, comes back and settles once.
+// Only braking counts that is harder than what a canter does within its strides.
+const braking={from:2.2,felt:14,spring:4.6,damp:.5}
+export function runsOn(){
+ const step=clock();let near=0,x=0,go=0
+ return (t:number,v:number,cut:boolean)=>{
+  const dt=step(t,cut);if(dt<0){near=v;x=go=0;return 0}
+  if(dt>0){
+   const was=near;near=ease(near,v,braking.felt,dt);const push=Math.max(0,(was-near)/dt-braking.from),n=Math.ceil(dt*240-1e-6),h=dt/n,w=braking.spring
+   for(let i=0;i<n;i++){go+=(push-w*w*x-2*braking.damp*w*go)*h;x+=go*h}
+  }
+  return x
+ }
+}
 // The ground under a galloping horse is never flat. The bumps belong to the place.
 const bumps=(x:number,v:number)=>.5*sin(1.31*x+.62*v)+.36*sin(-.83*x+1.47*v+1.9)+.3*sin(2.1*x-1.63*v+4.1)
 export function ridingLens(of:Life=life){
- const step=clock(),beat=strides(),soft=smoothly(['ground','pace','now','height','drift','hang'] as const);let speed=0
+ const step=clock(),beat=strides(),on=runsOn(),soft=smoothly(['ground','pace','now','height','drift','hang'] as const);let speed=0
  return {
   sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[]):Lens{
    const t=s[0]/120,dt=step(t,cut),v=s[4],k=strength(shake),much=Math.min(1,k)
@@ -107,12 +121,12 @@ export function ridingLens(of:Life=life){
    const hard=k*g.ground*(open?1.2:1),rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
    // It sinks into the landing with him, later than he does and for longer.
    const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())
-   const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0])
+   const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0]),runs=much*of.stop*on(t,v,cut)
    return {
     up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much,
-    back:much*(of.fall*g.pace+g.drift)+hard*of.push*(b.pull-.4)+k*of.over*g.height-of.run*land,
+    back:much*(of.fall*g.pace+g.drift)+hard*of.push*(b.pull-.4)+k*of.over*g.height-of.run*land-runs,
     side:hard*of.sway*b.sway-much*of.hang*g.hang,
-    tilt:hard*-of.dip*(b.fore-.5*b.sit)-of.nod*land+.12*of.rough*rough,
+    tilt:hard*-of.dip*(b.fore-.5*b.sit)-of.dive*runs-of.nod*land+.12*of.rough*rough,
     roll:hard*of.roll*b.sway,
     wide:much*(of.wide*g.pace+1.6*g.height)
    }

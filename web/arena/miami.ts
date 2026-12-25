@@ -8,6 +8,8 @@ import type {Making} from '../tribunes'
 import {lamp} from '../bulbs'
 import {crescent} from './behind'
 import {Body,type P3} from './body'
+import {herd,loft,masts,schooling,tables} from './far-end'
+import {motor} from './lived'
 import {Face,limb,membrane,neon,plan,towers,type Tier,type Tube} from './joinery'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
@@ -114,9 +116,17 @@ const back=():Tier[]=>{const T:Tier[]=[],at=(deg:number,d:number):[number,number
  const add=(deg:number,d:number,rx:number,rz:number,h:number,wall:number,way:0|1|2|3,glass=0x5c97a3)=>{const [x,z]=at(deg,d),N=20,p=Array.from({length:N},(_,i)=>{const a=2*PI*(i+.5)/N,c=cos(a),s=sin(a),e=.42;return [x+rx*Math.sign(s)*abs(s)**e,z+rz*Math.sign(c)*abs(c)**e]}).flat();T.push({p,b:0,h,glass,wall,way,round:true,storey:3.4},{p:plan(x,z,rx*.4,rz*.6,12),b:h,h:h+7,glass,wall,way:4,round:true})}
  add(-19,330,22,12,74,0xfaf4e6,1);add(-10.6,420,16,14,88,0xf6e3d3,1);add(-4.2,360,20,11,62,0xffffff,1);add(1.4,470,15,15,98,0xf7f1e4,1,0x4b8da0);add(5.8,430,19,11,66,0xf3d3c6,1);add(9.4,540,14,14,104,0xeef3ee,0,0x7fb7bf);add(12.4,520,18,10,72,0xfbf6ea,1);add(15.2,640,15,13,96,0xf6e6cf,1);add(17.4,760,18,12,84,0xffffff,1);add(-24.5,300,16,12,58,0xd9ebe6,1);add(-15,560,20,14,116,0xeef2ee,0,0x6fa9b4)
  return T}
+// The pavement of the drive: cars older than their drivers along the kerb, breakfast under parasols
+// before every hotel. On the sand a ring for the riders and a deck of theirs under a sail.
+function drive(k:Work,land:T.Object3D,low:boolean){
+ const {b}=k;b.slab(paint('concrete',0x8f8d88),-37,.02,-85.4,122,.1,3.6,'b',[1,0,0]);for(const [x,c,t,y] of [[-78,0x6fb9b4,.2,0],[-69.6,0xf0a79c,.1,.04],[-58,0xf3eddc,.3,0],[-43.4,0x3f5f7a,.1,-.03],[-30.4,0xd9b552,.4,0],[-22.8,0xf6f0e2,.1,.05],[-6.4,0xc85a50,.2,0],[2,0x8fb8a0,.1,-.04],[14.2,0x2c3338,.3,0]] as number[][])motor(b,x,.08,-85.4,y+(c%2?PI:0),c,t)
+ const spots:[number,number][]=[];for(let i=0;i<22;i++){const x=-84+i*4.9+1.6*sin(i*2.7);if(sin(i*1.7)>-.55)spots.push([x,-82-1.3*sin(i*3.1)])}tables(k,spots,.1,[0xfaf4e6,0xf28f8a,0x67bfb9,0xf4d27a],201,true)
+ const ride=schooling(k,{x0:29,x1:60,z0:-101,z1:-82,y:.02,sand:0xeadcc0,edge:'white',poles:[[0x67bfb9,0xfaf4e6],[0xf28f8a,0xfaf4e6]],gate:36,seed:20});loft(k,{x:35.5,y:0,z:-73.4,yaw:-.06,w:11.5,d:5.6,h:3.2,floor:paint('timber',0xc6a77c),post:white(),front:[0xfaf4e6,0x67bfb9],shade:{c1:0xfaf4e6,c2:0xfaf4e6,rise:1.0,wave:.25},seed:202,full:.75})
+ masts(b,([[23.4,-83],[29,-79.6],[42.8,-80.4],[61.6,-80]] as number[][]).map(([x,z])=>[x,0,z] as P3),12,i=>[[0xf28f8a],[0x67bfb9,0xfaf4e6],[0xf4d27a],[0xfaf4e6]][i],low,20);herd(land,[...ride,{x:26.6,y:0,z:-79.6,yaw:1.1,coat:.7,gait:'stand'}]);k.person(27.8,0,-78.8,false,-1.9)
+}
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1201),{b}=k,low=m.low,land=group(m.sc),tubes:Tube[]=[];land.name='Ocean Drive'
- for(const g of row)hotel(k,g,tubes,low)
+ for(const g of row)hotel(k,g,tubes,low);drive(k,land,low)
  guard(b,25,-75,-.32,[0xf7a6a0,0x4fc0ba,aqua],1.9,low,tubes);guard(b,66,-34,-1.25,[0xffd36a,0xf28fb0,pink],1.75,low,tubes);guard(b,68,26,-1.5,[0x9fd8e6,0xf7a27a,amber],1.6,low,tubes)
  // A walk of pink and cream terrazzo before the hotels, low walls with sea oats behind them.
  b.slab(paint('stone',0xf2dccb),-37,.03,-76.5,120,.1,14,'b',[1,0,0]);for(let i=0;i<15;i++)b.slab(paint('stone',i%2?0xe8a99c:0xfaf2e2),-93+i*8,.085,-76.5,1.2,.03,14,'b');b.slab(white(),-37,.5,-69.2,118,1,.6,'b',[1,0,0]);b.slab(paint('render',0x67bfb9),-37,1.05,-69.2,118.4,.14,.8,'',[1,0,0])

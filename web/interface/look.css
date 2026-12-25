@@ -12,7 +12,7 @@
  --face:#fff;--mark:#0b0c0d;--mark2:#54595f;--redge:.42rem;
  --edge:clamp(20px,4.6vw,15rem);--in:.8rem;--flap:29rem;
  font:470 calc(clamp(14px,min(1.172vw,2.084vh),44px)*var(--text,1))/1.4 'Archivo Variable',Arial,sans-serif;color:var(--white);font-variant-numeric:tabular-nums}
-.paper,#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet,.card:has(.minimap),.plan{
+.paper{
  --page:#fff;--white:#0b0c0d;--ink:#fff;--soft:#54595f;--dim:#54595f;--line:#0b0c0d2e;--tint:#0b0c0d0f;--slow:#1f6396;--fast:#b04f05;
  --face:#0b0c0d;--mark:#fff;--mark2:#b9bdc2;color:var(--white);background:var(--page)}
 /* A black page inside another place, as in the yard. */
@@ -96,5 +96,5 @@ input[type=checkbox]{width:1.24rem;height:1.24rem}
 ::selection{background:var(--face);color:var(--mark)}
 /* High contrast: no plate lets the picture through, and no grey. */
 body.hc{--soft:#fff;--dim:#fff;--line:#ffffff99;--plate:#000;--page:#000;--mark2:#000}
-body.hc :is(.paper,#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet,.card:has(.minimap),.plan){--page:#fff;--white:#000;--soft:#000;--dim:#000;--line:#000a;--mark2:#fff;--mark:#fff;--face:#000}
+body.hc .paper{--page:#fff;--white:#000;--soft:#000;--dim:#000;--line:#000a;--mark2:#fff;--mark:#fff;--face:#000}
 body.hc .rim{outline:.2rem solid var(--white)!important}

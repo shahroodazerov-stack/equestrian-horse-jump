@@ -37,7 +37,7 @@ setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 const files=Object.assign({},...['rail','hooves','crowd','stand','horse','moments'].map(k=>JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8')).takes)) as Record<string,{loud:number}>
 const has=(g:string,k:number)=>assert.ok(files[g+'-'+k],`No take ${g} ${k}`)
 const feet=['grass','sand','earth','water']
-let rounds=0,refusals=0,rubs=0,knocks=0,falls=0,answers=0,contacts=0
+let onWall=0,rounds=0,refusals=0,rubs=0,knocks=0,falls=0,answers=0,contacts=0
 const heavy:number[]=[],light:number[]=[]
 for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(site,0,10,seed)){
  const run=again(ride),c=ride.c,s=run.s,fx=new Impacts(),reader=new Reader(c),takes=new Takes()
@@ -62,7 +62,11 @@ for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(si
  assert.deepEqual(of('rub').map(x=>x.h.tick),up.map(e=>e.tick));assert.deepEqual(of('rattle').map(x=>x.h.tick),up.map(e=>e.tick))
  // Every fallen rail lands once, bounces as its motion says and rolls out once.
  const ground=c.circuit!.sand?'sand':'grass',at=(g:string)=>of(g).map(x=>x.h.tick).sort((a,b)=>a-b)
- const motion=down.map(e=>({e,m:run.rails.get(e.plane?e.tick:-e.tick)!})).filter(({e,m})=>e.tick+m.sounds.at(-1)!.age<=ride.ticks)
+ // One that slips out of its cups and stays on the wall below it counts as down as well, and never meets the ground.
+ const fell=down.map(e=>({e,m:run.rails.get(e.plane?e.tick:-e.tick)!})),lies=fell.filter(({m})=>!m.sounds.length)
+ for(const {e,m} of lies){const g=c.g[e.index],at=run.rails.at(e.index,0,e.tick+m.duration*120)!;assert.ok(g.style===4&&at.y>g.h-.1&&at.y<g.h-.03&&Math.abs(at.z)<.12,`fence ${e.index}: a pole hangs in the air`)}
+ onWall+=lies.length
+ const motion=fell.filter(({e,m})=>m.sounds.length&&e.tick+m.sounds.at(-1)!.age<=ride.ticks)
  const planned=(pick:(n:{age:number}[])=>{age:number}[])=>motion.flatMap(({e,m})=>pick(m.sounds).map(x=>e.tick+x.age)).sort((a,b)=>a-b)
  assert.deepEqual(at('fall'+ground),planned(n=>n.slice(0,1)));assert.deepEqual(at('hop'+ground),planned(n=>n.slice(1)));assert.deepEqual(at('roll'+ground),planned(n=>n.slice(-1)))
  for(const other of ground==='sand'?['fallgrass','hopgrass','rollgrass']:['fallsand','hopsand','rollsand'])assert.equal(of(other).length,0)
@@ -98,6 +102,7 @@ for(const [site,seed] of [[2,2],[8,2],[3,2]] as const)for(const ride of klass(si
  refusals+=told.filter(m=>m.kind==='stop').length;rubs+=up.length;knocks+=down.length;falls+=motion.length;answers+=due.length;contacts+=steps.length
 }
 assert.ok(rubs>10&&knocks>10&&falls>8&&answers>12&&refusals>3)
+assert.ok(onWall<=knocks/20,`${onWall} poles stay on their wall`)
 console.log({rounds,contacts,rubs,knocks,falls,refusals,answers})
 
 // A harder blow is louder and comes from the heavier end of the group.

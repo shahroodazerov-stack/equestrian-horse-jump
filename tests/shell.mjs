@@ -32,7 +32,7 @@ try{
  {
   const {p,errors,close}=await open()
   assert.equal(await p.locator('[data-act=quit]').count(),1,'The desktop has a way out')
-  await act(p,'settings');await act(p,'tab5');await p.locator('[data-step=captions]').click();await p.waitForTimeout(700)
+  await act(p,'settings');await act(p,'tab3');await p.locator('[data-step=captions]').click();await p.waitForTimeout(700)
   await act(p,'back')
   // One clear round, guided, for the archive and the first achievement.
   await act(p,'ride');await act(p,'help0');await act(p,'start');await p.waitForSelector('#hud',{state:'attached'})
@@ -47,7 +47,7 @@ try{
  {
   const {p,errors,close}=await open()
   await act(p,'archive');await p.waitForSelector('[data-act=watch0]')
-  await act(p,'back');await act(p,'settings');await act(p,'tab5')
+  await act(p,'back');await act(p,'settings');await act(p,'tab3')
   assert.match(await p.locator('[data-step=captions] output').innerText(),/On/)
   assert.deepEqual(errors,[]);await close()
  }

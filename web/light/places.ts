@@ -45,7 +45,7 @@ export const spots:Record<string,Spot>={
  // Broken cloud after a wet morning.
  dublin:{plate:17,turn:-162,sun:[52,46],rig:s(3.4,[1.04,1,.94],2.0,1.36,.0004,{disc:false,relief:.8}),clouds:[.46,.55],damp:.12,row:'broken'},
  // Six in the evening in May. One of the few with a warm low sun.
- rome:{plate:25,sun:[146,24],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
+ rome:{plate:25,sun:[140,32],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
  // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
  glass:{plate:5,row:'midday',sand:[.70,.65,.56],clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
@@ -120,9 +120,9 @@ export const evenings:Record<string,Spot>={
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
  ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true}
 }
-// The masts of a night class are higher than the roofs, or each roof would put a
-// quarter of the ring in the dark.
-export const lampAxis=(side:number,end:number)=>V(31*side,40,32*end)
+// Masts of thirty metres, some sixty away: the shadow of a rider is five metres long. Lower
+// than the roofs, but no stand throws a shadow into the ring at night (nightfall.ts).
+export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen.
 const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.59,.585,.565],mood:{fill:.16,open:.95,toe:2.5,sky:.03}}

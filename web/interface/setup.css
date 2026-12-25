@@ -19,7 +19,7 @@
 .setup .opt.part.here>span{color:inherit}
 .setup .opt output{min-width:10rem;font-weight:720}
 .setup .rows .grid{grid-template-columns:minmax(0,1fr);gap:1.6rem}
-.setup .rows :is(p,.padmap){color:var(--white)}
+.setup .rows p{color:var(--white)}
 .setup #about{padding:.2rem 0 0;max-width:24rem}
 .setup #about h3{margin:0;font-size:1.9rem;font-weight:780;font-stretch:80%;line-height:1.05}
 .setup #about p{margin-top:.8rem;font-size:1.22rem;font-weight:520;font-stretch:84%;line-height:1.36;color:var(--white)}
