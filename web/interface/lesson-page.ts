@@ -13,7 +13,7 @@ import {onRide} from '../app/ride/listen'
 import {app,motion} from '../app/state'
 import {saddle} from '../coach'
 import {easeOf,lendHelp} from './aids'
-import {first,firstFrame,leaveFirst} from './first'
+import {first,firstFrame,firstPad,leaveFirst} from './first'
 import {Lesson,helpOf,honest} from './lesson'
 import {carried} from './lesson-again'
 import './lesson.css'
@@ -34,7 +34,7 @@ onRide({
 // In the first lesson one press is one gait: walk, trot, canter.
 let usual:(()=>number)|undefined
 function gaits(){
- usual??=input.ups
+ if(!usual){const act=input.action;usual=input.ups;input.action=a=>{if(!firstPad(a))act(a)}}
  input.ups=saddle.lesson?.number===0?()=>1:usual
 }
 // The trigger of a controller gives a gait as well, once for each pull.

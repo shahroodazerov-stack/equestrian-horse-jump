@@ -45,7 +45,7 @@ export function startFirst(){
   ui.innerHTML='<div class="hud" id="hud"><div id="note" class="call"></div></div>'
   last=performance.now();requestAnimationFrame(indoors)
  }
- listen();startLesson(0)
+ startLesson(0)
 }
 // The arena is there, and its first picture is drawn.
 const ready=()=>app.screen==='riding'&&!app.startWait&&!app.presentation
@@ -115,8 +115,8 @@ const turn:Record<string,()=>void>={
  skip(){if(first.barn&&!ready()&&app.screen!=='pause'){ask='skip';return}shown();leaveFirst();goHome()}
 }
 let html='',was=true
-// Any button of a controller, once it was let go. View and Y carry the row, and in the barn LB does too.
-const held=()=>[...navigator.getGamepads?.()??[]].some(g=>g?.buttons.some((b,i)=>b.pressed&&i!==3&&i!==8&&!(i===4&&first.barn&&languages.length>1)))
+// Any button of a controller, once it was let go. View and Y carry the row.
+const held=()=>[...navigator.getGamepads?.()??[]].some(g=>g?.buttons.some((b,i)=>b.pressed&&i!==3&&i!==8))
 // The row at the lower edge. It goes when the horse canters: from then on the
 // eyes belong to the track.
 export function firstFrame(){
@@ -127,9 +127,9 @@ export function firstFrame(){
  const down=held();if(first.waiting&&down&&!was)take()
  was=down
  document.body.classList.add('first');document.body.classList.toggle('waiting',first.waiting)
- const pad=input.device==='pad',touch=input.device==='touch',mark=(key:string,b:number)=>touch?'':pad?b<0?'':button(input.pad,b):`<kbd>${key}</kbd>`
+ const pad=input.device==='pad',touch=input.device==='touch',mark=(key:string,b:number)=>touch?'':pad?button(input.pad,b):`<kbd>${key}</kbd>`
  const one=(act:string,key:string,b:number,text:string)=>btn('first-'+act,mark(key,b)+text,'plain')
- const row=(languages.length>1?one('language','1',first.barn?4:-1,languages.find(l=>l.code===language)?.name??''):'')+one('text','2',3,[tr`Text normal`,tr`Text large`,tr`Text very large`][size()])+one('help','3',2,tr`Help: ${helps()[help()]}`)+one('skip','4',8,tr`Skip`)
+ const row=(languages.length>1?one('language','1',4,languages.find(l=>l.code===language)?.name??''):'')+one('text','2',3,[tr`Text normal`,tr`Text large`,tr`Text very large`][size()])+one('help','3',2,tr`Help: ${helps()[help()]}`)+one('skip','4',8,tr`Skip`)
  let bar=document.getElementById('first')
  if(!bar){
   bar=document.createElement('nav');bar.id='first';bar.setAttribute('aria-label',tr`Before you ride`);hud.append(bar);html=''
@@ -149,17 +149,11 @@ window.addEventListener('keydown',e=>{
 // So does a touch or a click on the picture.
 window.addEventListener('pointerdown',e=>{if(first.waiting&&(app.screen==='riding'||first.barn&&app.screen!=='pause')&&!(e.target as Element).closest?.('button'))take()})
 // On a controller Y, X and View carry them, which mean nothing before the canter.
-function firstPad(act:string){
+export function firstPad(act:string){
  if(!first.on||input.device!=='pad')return false
- // In the barn he speaks as on a page, in the saddle as on a ride. A only takes up the reins there (firstFrame), or it
- // would press the first button of the row as well, and that one changes the language.
- if(first.barn&&(act==='enter'||act==='padstart'))return true
- const name=({cam:'text',retry:'skip',...first.barn?{'pad-y':'text','pad-again':'skip',...languages.length>1?{'tab-prev':'language'}:{}}:{}} as Record<string,string>)[act]
+ const name=({cam:'text',retry:'skip'} as Record<string,string>)[act]
  if(!name)return false
  turn[name]();return true
 }
-// From the first moment on: the barn stands there before the ride does.
-let hears=false
-function listen(){if(hears)return;hears=true;const act=input.action;input.action=a=>{if(!firstPad(a))act(a)}}
 for(const k of Object.keys(turn))on('first-'+k,()=>turn[k]())
 on('first',()=>startFirst())
