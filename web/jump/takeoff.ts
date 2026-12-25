@@ -12,9 +12,12 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Who does not go off after all, because he says no or takes another short stride, comes down again over the beginning of the
 // next one: the croup fell by 21 cm from one picture to the next.
 const last=(phase:number,from:number)=>smooth((phase-from)/(1-from))+1-smooth(phase/.30)
+// The stride of the core stands still from the tick on in which he goes off. The wave that it sends through his back does not: it runs out.
+// Shares of a stride, rate: strides a second.
+export const coasts=(rate:number,time:number)=>time<0?0:rate*.03*(1-Math.exp(-time/.03))
 // In the air the core lets go of the preparation in a fifth of a second. This is what it was as he went off: ready is the state in the air.
 export const was=(ready:number,time:number)=>ready+5*(time+1/120)*smooth(ready/.15)
-export const rears=(ready:number,phase:number,time:number)=>time<0?.128*last(phase,.58)*smooth((ready-.35)/.55):(.128*smooth((was(ready,time)-.35)/.55)+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
+export const rears=(ready:number,phase:number,time:number)=>time<0?.128*last(phase,.58)*smooth((ready-.35)/.55):(.128*smooth((was(ready,time)-.35)/.55)+.045*smooth(time/.075))*(1-smooth((time-.055)/.135))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
 const pushes=(ready:number,phase:number)=>last(phase,.50)*smooth((ready-.40)/.45)
