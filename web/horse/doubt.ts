@@ -23,7 +23,9 @@ export function wavering(s:Float32Array,version:number){
  const [from,over]=version<26?[4.65,.40]:[4.80,.40]
  return .55*smooth((from-s[4])/over)*(1-smooth(steady(s,St.Leg)/.30))*(1-smooth(clip(s[36])/.25))*smooth(steady(s,5)-2)*smooth((changeOf(s,version).struck-.8)/.7)*begun(s,version)
 }
-export const doubting=(s:Float32Array,version:number)=>version>=27?clip(s[St.Wavers]):0
+// It fades by the same amount in every tick, and begins and ends that at once. His neck, which goes with it, would start and
+// stop dead there, so the picture has the mean of it.
+export const doubting=(s:Float32Array,version:number)=>version>=27?clip(steady(s,St.Wavers)):0
 // t the clock in seconds, seed the number of the horse: each has an ear of his own for the rider.
 export function unsure(m:Mood,s:Float32Array,version:number,free:number,t:number,seed:number){
  const w=free*wavering(s,version),d=free*doubting(s,version);if(!w&&!d)return

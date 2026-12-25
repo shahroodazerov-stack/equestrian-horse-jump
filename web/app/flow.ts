@@ -18,7 +18,12 @@ import {saveClip,seek} from './ride/replay'
 import {stopPulse} from './ride/ride'
 import {screenOf} from './screens'
 import {app,canvas} from './state'
+// A page that was opened from the page of all rides leads back there.
+const chosen=['cities','circuit','today','comp','train','archive']
+let above='home'
 export function page(name:string,back='home'){
+ if(name==='home'||name==='rides')above=name
+ if(back==='home'&&chosen.includes(name))back=above
  if(app.screen==='stable')closeBarn()
  leave(app.screen);app.photo?.end();app.photo=undefined;if(app.filming)void saveClip()
  discardDraw()
@@ -83,6 +88,9 @@ function perform(a:string){
 export async function unlock(){await app.audio.unlock();app.audio.set(app.cfg)}
 // What the buttons do.
 on('enter',()=>{
+ // On the very first page every press takes up the reins, interface/first.ts, and none of its buttons
+ // is meant: the first of them changes the language.
+ if(document.getElementById('first'))return
  let b=document.activeElement as HTMLElement
  if(ui.contains(b)&&b.matches('button,input,select,a.kit'))b.click()
  else (ui.querySelector('.primary') as HTMLButtonElement||ui.querySelector('button:not(.crumb)') as HTMLButtonElement)?.click()

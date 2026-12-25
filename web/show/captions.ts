@@ -28,12 +28,13 @@ export class Captions{
  // The HUD is written anew for every screen. The box goes in first, so that the
  // number over the fence and every call to the rider lie above it.
  attach(hud:Element){hud.prepend(this.box)}
- // Once a frame. `seconds` is real time, for the screen reader.
- step(list:readonly Said[],tick:number,seconds=performance.now()/1000){
+ // Once a frame. What is heard is not written as well: `heard` says so for each line. `seconds` is real time,
+ // for the screen reader.
+ step(list:readonly Said[],tick:number,heard:(s:Said)=>boolean=()=>false,seconds=performance.now()/1000){
   const s=shown(list,tick),key=s?s.said.id+'|'+s.from+'|'+s.text:''
   if(key===this.key)return
-  this.key=key;this.box.hidden=!s
-  if(!s)return
+  this.key=key;this.box.hidden=!s||heard(s.said)
+  if(!s||this.box.hidden)return
   this.box.dataset.voice=s.voice;this.name.textContent=this.names[s.voice];this.line.textContent=s.text
   this.fit()
   // The first words can come before the type. It is asked for with the layout.

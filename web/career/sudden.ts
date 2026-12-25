@@ -17,6 +17,7 @@ import {short} from '../../content/season-horizons'
 import {later as laterText,odds,words,type Bits,type Odd} from '../../content/season-sudden'
 import * as K from '../career'
 import {classes,type Class} from '../contest'
+import {suits} from './hand/habit'
 import {castOf,injured,qualityOf,stamp,type Mount,type Rival} from '../rivals'
 import {bigOf} from './weekend'
 import type {Fact,Memory} from './facts'
@@ -73,9 +74,11 @@ function ready(o:Here,q:Happened,when:When):Happened|undefined{
   case 'shoe':return l&&l.i===q.i&&!l.me.length?{...q,h:l.horse}:undefined
   case 'groom':return o.y.horses.some(h=>h.id===q.h)&&!l?q:undefined
   case 'reserve':return over?q:undefined
+  // Nobody bids for a horse on the day it is led out of the ring for good.
   case 'buyer':{
+   const last=(id:number)=>o.y.last?.some(q=>q.h===id&&(q.done||q.show===o.v.show&&q.s===o.v.season))
    if(!over||o.y.horses.filter(h=>!h.lent&&!h.guest).length<2)return
-   const good=o.v.done.flatMap(d=>d&&d.place&&d.place<=8?[{d,h:o.y.horses.find(h=>h.id===d.horse)}]:[]).filter(p=>p.h&&!p.h.owner&&!p.h.lent&&!p.h.guest&&!p.h.hurt&&o.y.half?.h!==p.h.id).sort((a,b)=>a.d.place-b.d.place)[0];if(!good)return
+   const good=o.v.done.flatMap(d=>d&&d.place&&d.place<=8?[{d,h:o.y.horses.find(h=>h.id===d.horse)}]:[]).filter(p=>p.h&&!p.h.owner&&!p.h.lent&&!p.h.guest&&!p.h.hurt&&o.y.half?.h!==p.h.id&&!last(p.h.id)).sort((a,b)=>a.d.place-b.d.place)[0];if(!good)return
    const who=castOf(o.y.world,'valentin'),h=good.h!,n=hundred(K.valueOf(h)*1.12);return who&&!injured(who,o.now)?{...q,h:h.id,who:who.id,n,x:n-K.saleOf(h)}:undefined
   }
  }
@@ -127,8 +130,8 @@ export function handover(c:K.Career):void{
 }
 // A sale is a sale: the same as at home, for more money. True if there was one.
 export function sold(c:K.Career):{h:number,n:number,to:number}|undefined{
- const o=here(c,'sold'),q=o?.v.sale,h=o?.y.horses.find(h=>h.id===q?.h);if(!o||!q||!h||o.y.horses.filter(h=>!h.guest).length<2)return
- delete o.v.sale;const who=riderOf(o.y,q.to);if(who)who.h=[...who.h,[h.name,h.age,qualityOf(h)] as Mount].sort((a,b)=>b[2]-a[2]).slice(0,4)
+ const o=here(c,'sold'),q=o?.v.sale,h=o?.y.horses.find(h=>h.id===q?.h);if(!o||!q||!h||o.y.last?.some(l=>l.h===h.id&&l.done)||o.y.horses.filter(h=>!h.guest).length<2)return
+ delete o.v.sale;const who=riderOf(o.y,q.to);if(who)who.h=[...who.h,[h.name,h.age,qualityOf(h)+suits(h.hand)] as Mount].sort((a,b)=>b[2]-a[2]).slice(0,4)
  book(o,'horses',q.n);K.leaves(o.y,h);return q
 }
 // After the week: the hoof without a shoe, and what is due from weeks ago.

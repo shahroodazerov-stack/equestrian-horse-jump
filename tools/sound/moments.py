@@ -63,6 +63,29 @@ def passes(n, a, b, count, low):
     return sorted(out)
 
 
+# The breaths of horse.py, from the same two horses.
+BLOWN = 675425   # craigsmith: a horse that has just galloped in
+DRAWN = [(CLOSE, 4.42, 0.42), (CLOSE, 11.43, 0.39), (CLOSE, 25.04, 0.38), (CLOSE, 6.27, 0.38), (CLOSE, 12.54, 0.36), (BLOWN, 11.05, 0.38), (CLOSE, 6.78, 0.26), (CLOSE, 13.28, 0.35), (BLOWN, 12.94, 0.32), (CLOSE, 8.03, 0.38), (CLOSE, 14.49, 0.3), (BLOWN, 13.56, 0.34)]
+
+
+# He draws the next one while the hind feet come under him. Nobody has a recording of that from close by
+# that is not mostly wind, so it is his own breath again: without the chest, narrower and higher, and with
+# the shape of air going in, which grows slowly and is cut off when the ribs are full.
+def draws():
+    for k in range(12):
+        n, at, length = DRAWN[k]
+        x = band(piece(n, max(0, at - .01), at + length + .05, 500, 5200, speed=1.12 + .05 * (k * 5 % 4), into=.012, out=.09), 750, 4600)
+        t = np.arange(len(x)) / RATE
+        # Even it out first, so that nothing is left of the breath going out.
+        env = np.maximum(envelope(x, 14), envelope(x, 14).max() * .06)
+        x = x / env
+        long = .19 + .02 * (k * 3 % 4)
+        x = x[round(.03 * RATE):][:round(long * RATE)]
+        t = np.arange(len(x)) / RATE
+        shape = np.minimum(1, .12 + .88 * (t / (.55 * long)) ** 1.3) * np.minimum(1, np.maximum(0, long - t) / (.24 * long)) ** .8
+        yield fade(x * shape, .002, .012)
+
+
 def scrapes(sand):
     # Two feet, one after the other, that shove the ground away sideways.
     main = passes(DUNES if sand else WETGRASS, 0, 40 if sand else 35, 16, 900)
@@ -149,5 +172,5 @@ def thuds():
 
 
 def groups():
-    return {'huff': huffs(), 'scrape': scrapes(False), 'scrapesand': scrapes(True), 'skid': skids(False), 'skidsand': skids(True),
+    return {'huff': huffs(), 'draw': draws(), 'scrape': scrapes(False), 'scrapesand': scrapes(True), 'skid': skids(False), 'skidsand': skids(True),
             'fallen': falls(False), 'fallensand': falls(True), 'swing': swings(), 'heave': heaves(), 'thud': thuds()}

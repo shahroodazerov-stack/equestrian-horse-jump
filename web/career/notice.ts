@@ -8,6 +8,7 @@ import {real} from '../../content/strength'
 import {big} from '../../content/money'
 import {classes,settle,sheets,standings,through,type Class,type Row,type Standing,toTheTime} from '../contest'
 import {lineups,ranking,stamp} from '../rivals'
+import {suits} from './hand/habit'
 import * as K from '../career'
 import {apart} from './rival'
 import {starts} from './cut'
@@ -164,7 +165,7 @@ export function elsewhere(c:K.Career,ids:Memory['ids']):Theirs[]{
 // --- Everything else ----------------------------------------------------------------
 // What a career looks like at one moment, small enough to take before anything
 // is pressed. The difference between two of them is what happened.
-type Beast={id:number,name:string,sex:number,look:number,age:number,grade:number,fresh:number,plan:number,paid:number,out?:string,knew?:1,hurt?:number,lent?:1,owner?:Who,call?:1}
+type Beast={hand?:number,id:number,name:string,sex:number,look:number,age:number,grade:number,fresh:number,plan:number,paid:number,out?:string,knew?:1,hurt?:number,lent?:1,owner?:Who,call?:1}
 export type Still={asks?:Asked[],calls?:Calls['news'],off?:{k:string,until:number},at:number,season:number,cash:number,rank:number,licence:number,stars:number,final:number,team:number,horses:Beast[],gone:number,why?:string,byes?:Record<string,string>,starts:number,wins:number,year?:{season:number,rank:number,starts:number,wins:number}}
 export function still(c:K.Career):Still{
  const y=c.state!,last=y.books.at(-1),here=y.visit?calendar(y.visit.season).find(s=>s.id===y.visit!.show):undefined,log=y.log,ridden=here&&(y.visit!.live||y.visit!.done.some(d=>d))
@@ -172,7 +173,7 @@ export function still(c:K.Career):Still{
  const asked=[...y.asks?.old??[],...y.asks?.list??[]].filter(q=>q.end)
  return {...(asked.length?{asks:asked}:{}),at:stamp(c.season,y.week),season:c.season,cash:c.cash,rank:K.rankOf(c),licence:y.licence,
   stars:Math.max(0,ridden?here.level:0,...log.map(q=>q.l)),final:Math.max(0,...inFinal),team:Number(log.some(q=>q.k==='nations'||q.k==='championship')),
-  horses:y.horses.filter(h=>!h.guest).map(h=>({id:h.id,name:h.name,sex:h.sex,look:h.look,age:h.age,grade:h.grade,fresh:Math.round(h.fresh),plan:h.plan,paid:h.paid,...(h.flaw?.out?{out:h.flaw.k,...(h.flaw.known?{knew:1 as const}:{})}:{}),...(h.hurt?{hurt:h.hurt.until}:{}),...(h.lent?{lent:1 as const}:{}),...(h.call?{call:1 as const}:h.owner?{owner:h.owner}:{})})),...(y.calls?.news?{calls:[...y.calls.news]}:{}),...(y.hurt?{off:y.hurt}:{}),gone:y.gone.length,why:y.gone.at(-1)?.why,byes:Object.fromEntries(y.gone.slice(-4).flatMap(g=>g.p?[[g.name,g.p]]:[])),
+  horses:y.horses.filter(h=>!h.guest).map(h=>({id:h.id,name:h.name,sex:h.sex,look:h.look,age:h.age,grade:h.grade,fresh:Math.round(h.fresh),plan:h.plan,paid:h.paid,...(h.flaw?.out?{out:h.flaw.k,...(h.flaw.known?{knew:1 as const}:{})}:{}),...(h.hurt?{hurt:h.hurt.until}:{}),...(suits(h.hand)?{hand:suits(h.hand)}:{}),...(h.lent?{lent:1 as const}:{}),...(h.call?{call:1 as const}:h.owner?{owner:h.owner}:{})})),...(y.calls?.news?{calls:[...y.calls.news]}:{}),...(y.hurt?{off:y.hurt}:{}),gone:y.gone.length,why:y.gone.at(-1)?.why,byes:Object.fromEntries(y.gone.slice(-4).flatMap(g=>g.p?[[g.name,g.p]]:[])),
   starts:log.filter(q=>q.s===c.season).length,wins:log.filter(q=>q.s===c.season&&q.n===1).length,...(last?{year:{season:last.s,rank:last.rank,starts:last.starts,wins:last.wins}}:{})}
 }
 // Marks of the world ranking that people talk about: the doors of 2* to 5*
@@ -197,7 +198,7 @@ export function changes(a:Still,b:Still,o:With={}):Fact[]{
  for(const h of a.horses)if(!b.horses.some(q=>q.id===h.id)){
   if(h.call&&b.why!=='Retired to the field'){out.push({k:'trade',at,what:'returned',h:h.id});continue}
   const back=!h.lent&&b.why==='Returned',sold=!h.lent&&b.why==='Sold',spent=b.horses.reduce((n,q)=>n+(own(q.id)?0:q.paid),0)   // one horse given for another and the difference
-  out.push({k:'trade',at,what:h.lent?'returned':sold||back?'sold':'retired',h:h.id,...(back?{price:0,...(h.owner?{to:h.owner}:{})}:{}),...(sold&&a.season===b.season?{price:b.cash-a.cash+spent}:{}),...(o.to?{to:o.to}:{}),...(b.byes?.[h.name]?{place:b.byes[h.name]}:{})})
+  out.push({k:'trade',at,what:h.lent?'returned':sold||back?'sold':'retired',h:h.id,...(back?{price:0,...(h.owner?{to:h.owner}:{})}:{}),...(sold&&a.season===b.season?{price:b.cash-a.cash+spent}:{}),...(o.to?{to:o.to}:{}),...(sold&&h.hand?{hand:h.hand}:{}),...(b.byes?.[h.name]?{place:b.byes[h.name]}:{})})
  }
  for(const q of b.asks??[])if(q.at===at&&q.end!=='void'&&!a.asks?.some(p=>p.id===q.id))out.push({k:'wish',at,who:q.who,what:q.k,ok:q.end==='done'?1:0,...(q.h?{h:q.h}:{})})
  for(const q of b.calls??[])if(q.at>=at-1&&!a.calls?.some(p=>p.h===q.h&&p.end===q.end))out.push({k:'call',at,who:q.who,did:q.end,...(b.horses.some(h=>h.id===q.h)||a.horses.some(h=>h.id===q.h)?{h:q.h}:{})})

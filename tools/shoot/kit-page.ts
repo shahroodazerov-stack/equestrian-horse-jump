@@ -45,6 +45,8 @@ export const views:Record<string,number[]>={
  // From the saddle, as web/view/saddle.ts has it at a canter.
  eyes:[-.12,2.41,0,.88,2.142,0,60,.0005],fists:[-.17,2.55,0,.40,1.74,0,30,.0005],sleeve:[-.17,2.55,0,.22,1.80,.16,30,.0005],glove:[-.17,2.55,.02,.40,1.80,.10,11,.0005],palm:[1.0,1.95,-.35,.42,1.79,.09,11,.0005],middle:[.62,2.30,0,.40,1.76,0,24,.0005],thumb:[.30,2.35,-.45,.42,1.79,.09,12,.0005]}
 export async function open(W:number,H:number,who:number,low:boolean){
+ // A sheet waits for nothing: what the game works out in a quiet moment is there at once, and the coat is that of somebody near.
+ (globalThis as {requestIdleCallback?:unknown}).requestIdleCallback=undefined
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
  const run=new Run(await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),schooling,0,1);let made=0
@@ -85,6 +87,7 @@ export async function open(W:number,H:number,who:number,low:boolean){
    const ground=new T.Mesh(new T.CircleGeometry(38,48).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:new T.Color(.40,.325,.235),roughness:1}));ground.receiveShadow=true;world.add(ground)
   }
   subject(actor.root);world.add(actor.root)
+  const coat=actor.root.getObjectByName('Rider suit');if(coat)coat.userData.close=!low
  }
  return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number,moment?:string[]})=>{
   const next=JSON.stringify([light_,o.mode,o.mount,o.horse,o.rider]),t0=performance.now()

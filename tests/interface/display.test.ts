@@ -20,6 +20,8 @@ assert.deepEqual(parts.filter(k=>shows(k,old({hud:1}))),['strap','number','word'
 assert.deepEqual(parts.filter(k=>shows(k,old({hud:2}))),[])
 // No gauge stands in the picture, in no mode.
 assert.ok(!Object.keys(defaults).includes('showHorse')&&!lines.Display.some(l=>/horse$/i.test(l.key)))
+// What the two in the box say is heard. Whoever would rather read it says so, and an old save has no word on it.
+assert.ok(!defaults.written&&lines.Display.some(l=>l.key==='written')&&!old({written:undefined}).written)
 // One switch hides them all and gives them back as they were.
 const c=fresh();turn(c,'showGap',1);assert.equal(valueOf(c,line('hud')),'My choice')
 turn(c,'hud',-1);assert.equal(c.hud,2);assert.equal(valueOf(c,line('showStrap')),'Off')

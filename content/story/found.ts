@@ -27,7 +27,7 @@ export const first=(m:Memory,o:Moment)=>o.h??o.horses[0]?.h
 export const rivers=['Waveney','Minsmere','Blythburgh']
 // --- The big days ------------------------------------------------------------------
 // Five stars, a final, a championship, the team, and the place somebody dreams of.
-export const bigClass=(m:Memory,q:{cls:string,place?:string,level?:number})=>['final','championship','nations'].includes(q.cls)||q.cls==='grandprix'&&(q.level===5||m.dream==='aachen'&&q.place==='aachen'&&(q.level??0)>2)
+export const bigClass=(m:Memory,q:{cls:string,place?:string,level?:number})=>['final','championship','nations'].includes(q.cls)||q.cls==='grandprix'&&(q.level===5||(m.dream==='aachen'||m.dream==='win')&&q.place==='aachen'&&(q.level??0)>2)
 export const big=(m:Memory,o:Moment)=>!!o.cls&&!!o.show&&bigClass(m,{cls:o.cls.cls,place:o.show.place,level:o.show.level})
 // One for each show, oldest first. `to` is the last week that counts.
 export function bigs(m:Memory,to:number):Result[]{const seen=new Set<number>();return results(m,{to}).filter(r=>bigClass(m,r)&&!seen.has(r.at)&&seen.add(r.at))}

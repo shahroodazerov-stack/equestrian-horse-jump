@@ -158,7 +158,7 @@ export function news(c:Career,back=4):News[]{
  for(const q of s.young){
   const name=called(c,q),four=ageOf(q.life,at)>=4;if(!q.name)wait(q.id,name,'name')
   if(four)wait(q.id,name,learned(q.life,'back')?'box':'raw')
-  const l=lessonsFor(q,at)[0];if(l)wait(q.id,name,'lesson',l.name)
+  const l=lessonsFor(q,at)[0];if(l)wait(q.id,name,'lesson',say(l.name))
  }
  for(const l of letters(c).filter(l=>!l.letter[4]))out.push({at,who:0,name:l.name,kind:'wait',key:'letter',text:says('letter',l.name)})
  for(const [when,key,name,...more] of s.news)if(key!=='letter')if(at-when<=back)out.push({at:when,who:0,name,kind:'news',key,text:says(key,name,...more)})
