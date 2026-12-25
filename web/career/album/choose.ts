@@ -113,7 +113,10 @@ export function between(m:Memory,from:number,to:number,end:Omit<Leaf,'k'|'at'>,p
  const bad=list.find(d=>wrongs.includes(d.key));if(bad)out.push(bad)
  for(const d of list)if(out.length<steps&&free(d))out.push(d)
  const {z:_,...first}={k:'day' as const,key:'first',at:start.at,z:0,h:start.h,place:start.place,round:start,...(resultOf(m,start)?{result:resultOf(m,start)}:{})}
- return laid([first,...out.sort((a,b)=>a.at-b.at).map(({z,...d})=>d),{k:'day',at:to,...end}],prints)
+ const way=laid([first,...out.sort((a,b)=>a.at-b.at).map(({z,...d})=>d),{k:'day',at:to,...end}],prints)
+ // A picture on which every rail lies in its cups says nothing about the one that fell. Better none.
+ for(const d of way)if(wish[d.key]&&d.print&&!wrong(d.print))delete d.print
+ return way
 }
 // What the page of the numbers says about a horse, and about a year.
 export const tally=(m:Memory,q:{h?:number,from?:number,to?:number})=>{

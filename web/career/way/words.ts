@@ -12,7 +12,7 @@ import type {Leaf} from '../album/choose'
 import {earnest,score,seasonOf} from '../memory'
 import type {Memory,Spot} from '../facts'
 import {dayOf} from '../album/words'
-import {count,type Way} from './rules'
+import {count,fate,type Way} from './rules'
 
 export const dated=(at:number,day?:number)=>tr`${dayOf(at,day)}, season ${seasonOf(at)}`
 const nth=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'),spot=(s:Spot)=>s.n+(s.part?' ABC'[s.part]:'')
@@ -45,6 +45,12 @@ export function promised(m:Memory,w:Way):string{
   const line=read(m,{scene:s.scene,who:s.who,take:s.take,weight:0,found:{facts:[],...(s.h!==undefined?{h:s.h}:{})},moment:{where:'morning',at:s.at,seed:0,horses:[]}}).answers[s.answer]?.say??''
   return /[{}]/.test(line)?'':line
  }catch{return ''}
+}
+// The horse that was promised and did not do it: said as it was, and what became of it.
+export function instead(m:Memory,w:Way):{h:number,at:number,big:string,small:string}|undefined{
+ const f=fate(m,w);if(!f)return
+ const name=m.horses[f.h].name,{gone,best}=f,high=best?tr`clear up to ${K.metres(best.tall)}`:''
+ return {h:f.h,at:gone?.at??best?.at??w.from,big:tr`It wasn’t ${name} in the end`,small:!gone?high?tr`${name} went ${high}`:'':[gone.what==='sold'?tr`Sold`:gone.what==='retired'?tr`Retired`:tr`Back with the owner`,high].filter(Boolean).join(', ')}
 }
 export function heading(m:Memory,w:Way):string{
  const name=w.h===undefined?'':m.horses[w.h]?.name??''
