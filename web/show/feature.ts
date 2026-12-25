@@ -24,7 +24,7 @@ import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
 import {comes} from '../interface/finish'
-import {before,prepare} from './again'
+import {prepare} from './again'
 import {extra,leads,stand} from './away'
 import {CourtTalk,hands} from './court/talk'
 import {Booth,speak,wordsTo} from './booth'
@@ -44,7 +44,6 @@ import {across,fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
-import {spokenWhy} from './replay/why'
 import {entry,landOf,result} from './ring/announcer'
 import {Starter} from './ring/box'
 import {against} from '../interface/gap'
@@ -210,13 +209,13 @@ onRide({
    // The stand waits for the salute, and in a test to music for the last chord.
    if(done&&!run.replaying)setTimeout(()=>{if(app.lastResult===ride)app.audio.farewell(hands(marks))},run.judge!.id==='music'?2600:700)
    test.end(marks,run.s[0],done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
-  const again=prepare(ride),from=comes(run.course)+before,all=known;known=undefined
+  const again=prepare(ride),from=comes(run.course)+(again?.from??0),all=known;known=undefined
   // With nobody at the microphone the loudspeakers give the result.
   if(!booth){
    if(!app.cfg.commentary&&!run.replaying&&!run.from&&!across(run.course)&&inClass()&&aloud())setTimeout(()=>{const r=ride.result,q=result(r,run.course.limit,stage,stage!=='second'&&leads(r.score,r.time));if(q&&app.lastResult===ride)void announcer.say(...q)},1100)
    return
   }
-  booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,kind:again.d.kind,gate:again.d.gate,jump:again.d.study.effort.jump,why:spokenWhy(again.d.study)});ended=run.s[0];over=performance.now();page='';booth=undefined
+  booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,...again.say});ended=run.s[0];over=performance.now();page='';booth=undefined
   if(all&&across(run.course)&&!run.replaying)home(ride,all)
  },
  leave(){booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}

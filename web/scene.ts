@@ -65,7 +65,9 @@ export async function gameView(canvas:HTMLCanvasElement){
  const rival=ghost()
  // `who` is somebody who rides at your home, and `taken` the coat of your own horse.
  const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[])=>{works.finish();return rival.prepare(sc,lightModel||model,course,who,taken,land.indirect)}
- const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn,camera.position)
+ const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number,ridden?:Parameters<typeof rival.show>[7])=>rival.show(sc,lightModel||model,course,s,player,turn,camera.position,ridden)
+ // Of a guest who came for one picture nothing stays in the ring.
+ const dropGhost=()=>rival.gone(true)
  let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
  let restoreIndirect:(()=>void)|undefined
@@ -286,7 +288,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
-  prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
+  prepareGhost,showGhost,dropGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
   get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
   get actor(){works.finish();return actor},get land(){works.finish();return land},rotate:crew.rotate,reset:crew.reset}

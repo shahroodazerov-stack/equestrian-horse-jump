@@ -13,6 +13,8 @@ import {beside} from './beside'
 type Switched={defines?:Record<string,unknown>}
 // A part of the guest: what it is made of, and what it is drawn with while he comes or goes.
 type Coat={o:T.Mesh,whole:T.Material,faint:T.Material,much:number,under?:T.Mesh,order:number}
+// What a replay knows of him as it knows it of your own horse.
+export type Ridden={touchdown:number,prepared:number,look:{head:number,eye:number},version:number,shoes?:number[]}
 void ready()
 export function ghost(){
  let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),depths=new Map<T.Material,T.Material>(),coats:Coat[]=[],warmed=0,seen=0,abreast=beside(),at=new Float32Array(0),then=0
@@ -40,7 +42,7 @@ export function ghost(){
    c.faint.opacity=c.much*much
   }
  }
- function show(sc:T.Scene,model:T.Object3D,course:Course,s?:Float32Array,player?:Float32Array,turn?:number,eye?:T.Vector3){
+ function show(sc:T.Scene,model:T.Object3D,course:Course,s?:Float32Array,player?:Float32Array,turn?:number,eye?:T.Vector3,ridden?:Ridden){
   const dt=!player||player[0]<then?0:Math.min(1,(player[0]-then)/120);then=player?.[0]??0
   if(!s||!player){
    if(comparison)comparison.root.visible=false
@@ -49,6 +51,8 @@ export function ghost(){
   const gap=Math.hypot(s[1]-player[1],s[2]-player[2])
   if(!comparison)prepare(sc,model,course)
   const actor=comparison!
+  // Beside your own horse in a replay he is where the picture was planned with him.
+  if(who&&ridden){seen=1;wears(1);actor.root.visible=true;actor.pose(s,s[0]/120,0,ridden.touchdown,false,ridden.prepared,turn,ridden.look,ridden.version,ridden.shoes);return}
   if(who){
    // As close as in most of these the two ride side by side, see beside.ts. Two horses are
    // never in one place, and nobody has a horse before the lens: then the guest goes for a

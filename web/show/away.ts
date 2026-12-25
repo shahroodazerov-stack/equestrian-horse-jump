@@ -97,7 +97,7 @@ function heldFor(q:Tripod,path:readonly P[],ground:number,span:number){
 export function arrive(){
  if(!out||left)return
  left=true
- if(again.coming())again.cutTo(()=>{if(out)again.start()});else stop()
+ if(again.coming())again.enter(()=>!!out);else stop()
 }
 onScreen('away',{open:()=>goOn(),frame(now,dt){
  const run=app.run,s=run.s;if(!out)return
