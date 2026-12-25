@@ -8,6 +8,7 @@ import {lookOf,type Look} from './wardrobe'
 import {carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {crest} from './hair'
 import {rein} from './costume/rein'
+import {underBonnet} from './costume/bonnet'
 import {beside} from './costume/beside'
 import {receivingTick} from './back'
 import {ramp} from './grip'
@@ -120,7 +121,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const dress=mode===1,xc=mode===2
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
- root.add(tack);if(bonnet){const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit)sleeved(knit)}
+ root.add(tack)
+ // The hair under the bonnet goes, and the knit follows the living ear.
+ const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit){horse.geometry=underBonnet(horse.geometry,knit.geometry);if(bonnet)sleeved(knit)}
  const ears=[new T.Euler(),new T.Euler()],shells=earsOf(horse.skeleton);shells.set([fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])],8)
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)
  const feet=[0,1,2,3].map(()=>group(root))
@@ -623,7 +626,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const touch=air?(fly-1)*s[43]:landing+lacks
   setMane(t,speed,sway*(1+mood.mane),touch,{steps,ground:active*stay,touch,flight:s[43],bounce:mood.mane})
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,touch,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
-  neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
+  neck_.eyes=!!root.userData.eyes;neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
  return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
