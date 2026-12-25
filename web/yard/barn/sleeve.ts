@@ -194,8 +194,9 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1,up=0){
      if(cloth==='quilt'&&h<.18){const q=i*(ring+1)+j,c_=C4[4*q+1],l=Math.hypot(y,z)+1e-6,k=(mix(l,min(l,max(.029,least)+(i===0?-.002:.0035)),c_)+roll[q]*(1-c_))/l;y*=k;z*=k}
      // Whatever looks down hangs a little lower.
      const l=Math.hypot(y,z)+1e-6,looks=max(0,-(N.y*y+B.y*z)/l),k=1+sag*looks*looks/l;y*=k;z*=k
+     // Even deep in a fold of the elbow some light goes from wool to wool. Without it the crook was a black cut.
      const v=3*(i*(ring+1)+j);P3[v]=o.x+d.x*x+N.x*y+B.x*z;P3[v+1]=o.y+d.y*x+N.y*y+B.y*z;P3[v+2]=o.z+d.z*x+N.z*y+B.z*z
-     const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
+     const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:cloth==='quilt'?mix(A[c+3],Z[c+3],w):.32+.68*mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
     }
    }
    // A dent with a soft rim, and creases that run towards it like the spokes of a wheel. It comes at

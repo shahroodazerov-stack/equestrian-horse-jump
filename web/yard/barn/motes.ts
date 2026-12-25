@@ -8,7 +8,7 @@ export function motes(world:T.Object3D,sun:T.DirectionalLight,count=2600){
  const pos=new Float32Array(3*count),info=new Float32Array(2*count),speed=new Float32Array(3*count),life=new Float32Array(count),full=new Float32Array(count),thick=new Float32Array(count),r=rand(991)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('info',new T.BufferAttribute(info,2));g.boundingSphere=new T.Sphere(V(),50)
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{light:{value:new T.Color(1.52,1.27,.95)},across:{value:V(1,0,0)}},
-  vertexShader:`attribute vec2 info;uniform vec3 across;varying float a_;varying vec3 own_;void main(){float i_=float(gl_VertexID);own_=vec3(fract(i_*.7548),fract(i_*.5698),step(.005,info.y));vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;a_=info.x;gl_PointSize=max(1.2,info.y*projectionMatrix[1][1]*540./-p.z);a_*=min(1.,info.y*projectionMatrix[1][1]*540./-p.z/1.2);
+  vertexShader:`attribute vec2 info;uniform vec3 across;varying float a_;varying vec3 own_;void main(){float i_=float(gl_VertexID);own_=vec3(fract(i_*.7548),fract(i_*.5698),step(.005,info.y));vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;a_=info.x;gl_PointSize=max(1.2,info.y*projectionMatrix[1][1]*540./-p.z);if(own_.z<.5)gl_PointSize=min(gl_PointSize,3.2);a_*=min(1.,info.y*projectionMatrix[1][1]*540./-p.z/1.2);
    // The light from the door comes in between posts and beams, in shafts. In one of them a grain flares up, and beside it it is grey.
    float u_=dot(position,across)*11.+1.3*position.y;a_*=mix(.30,1.45,smoothstep(.30,.75,.5+.5*sin(u_+1.2*sin(u_*.43))));}`,
   fragmentShader:`varying float a_;varying vec3 own_;uniform vec3 light;
