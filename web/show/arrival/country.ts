@@ -37,6 +37,7 @@ export const country:Record<string,readonly Known[]>={
   {what:'the round tomb and its pines',at:[1206.9,7.8,-121.9],tall:15,half:14,from:[1201.2,2.2,-193.7],move:'push'}],
  // Highland estate
  heather:[
+  {what:'the viaduct over the lochan',at:[681.1,-2,-534.7],tall:22,half:26,fov:54,from:[707.3,1.6,-570.4],move:'push'},
   {what:'the ring of stones',at:[1186.7,2,-1067.1],tall:7,half:13,fov:48,from:[1169,1.6,-1090.1],move:'slide'},
   {what:'the ruined tower under the mountains',at:[716.5,13.6,-752.2],tall:24,half:9,from:[791,3.2,-748.4],move:'slide'},
   {what:'the white castle',at:[852.4,17.3,-1203.5],tall:28,half:33,from:[726.9,1.6,-1109.7],move:'rise'}],
