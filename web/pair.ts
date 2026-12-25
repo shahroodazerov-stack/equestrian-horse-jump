@@ -8,6 +8,7 @@ import {lookOf,type Look} from './wardrobe'
 import {carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {crest} from './hair'
 import {rein} from './costume/rein'
+import {underBonnet} from './costume/bonnet'
 import {beside} from './costume/beside'
 import {receivingTick} from './back'
 import {ramp} from './grip'
@@ -121,7 +122,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const dress=mode===1,xc=mode===2
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
- root.add(tack);if(bonnet){const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit)sleeved(knit)}
+ root.add(tack)
+ // The hair under the bonnet goes, and the knit follows the living ear.
+ const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit){horse.geometry=underBonnet(horse.geometry,knit.geometry);if(bonnet)sleeved(knit)}
  const ears=[new T.Euler(),new T.Euler()],shells=earsOf(horse.skeleton);shells.set([fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])],8)
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze,lashOf(turnout.coat))
  const feet=[0,1,2,3].map(()=>group(root))
@@ -205,8 +208,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Let the scapula clear the sternum before the withers turn down.
   // The load moves onto the leading pair as the first foreleg uncurls.
   const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163))*(1-.65*small):0
-  pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
-  let sink=(.077+.038*effort)*push+.084*brace-.067*opening-wave.height
+  // Up to 24 that let the croup down by 10 cm more, and stifle and thigh vanished in the flank. The body of a real horse rises from the
+  // tick in which his hind feet stand: by 27 cm until they leave the ground, over a fence of 1.15 m (Bobbert and Santamaria 2005).
+  const crouch=revision<strides||xc?push:.35*push
+  pitch+=(.098+.034*effort)*crouch-.102*brace+.182*opening
+  let sink=(.077+.038*effort)*crouch+.084*brace-.067*opening-wave.height
   // While both forelegs are folded over the rail and the hind legs have let go, the trunk is
   // carried a hand higher over them, or no elbow could close that far.
   if(air&&revision>=22&&!xc)sink-=.055*ease(clip((arc-.34)/.18))*(1-ease(clip((arc-.62)/.24)))
@@ -496,8 +502,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const arched=revision>=strides&&!xc?k*ease(clip(k/.35)):k
   const nods=nod+form.neck-form.chest+.067*rebound+counter-.315*arched-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend
   // Its angle against the ground: at rest it stands at 45 degrees, and a turn above nought takes it up.
-  // And steeper than 74 degrees no neck stands under a rider: an upright pony who throws herself back from a fence had hers at 100, in a tenth of a second.
-  const stands=.79+pitch+form.chest+nods,low_=dress||xc||revision<strides?0:bows(stands,ebbing,air,fly*s[43]),steep=revision<strides||xc?0:stands-low_-1.08,gives=low_+(steep>0?steep-.21*Math.tanh(steep/.21):0)
+  // And steeper than 77 degrees no neck stands under a rider: an upright pony who throws herself back from a fence had hers at 100, in a tenth of a second.
+  const stands=.79+pitch+form.chest+nods,low_=dress||xc||revision<strides?0:bows(stands,ebbing,air,fly*s[43]),steep=revision<strides||xc?0:stands-low_-1.14,gives=low_+(steep>0?steep-.21*Math.tanh(steep/.21):0)
   const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nods-gives))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,form.head+.43*arched+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationFromEuler(new T.Euler(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0))
@@ -651,12 +657,22 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // He may land on the other lead than he flew on. The tail went over to that side with it, 15 cm in the tick of the touchdown. It swings through instead.
   const landedOn=(at?:number)=>Math.abs((at??9)-landing)<.006,swung_=revision>=strides&&touch>0&&touch<.34&&(landedOn(way.changed)||landedOn(way.earlier))?mix(-s[8]*since_(way.changed),s[8],ease(touch/.34)):s[8]
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,touch,swung_,pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
-  neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
+  neck_.eyes=!!root.userData.eyes;neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
+ firstTime(root,pose)
  return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
 }
 function ease(x:number){return x*x*(3-2*x)}
+// Whatever runs for the first time is slow, and the first pose of a ride stood still for a tenth of a second in full view. So the
+// first pair of a page stands once here, behind the loading screen, at a moment no ride ever has, and is put back as it was.
+let stood=false
+function firstTime(root:T.Object3D,pose:(s:Float32Array,clock:number)=>void){
+ if(stood)return;stood=true
+ const was:[T.Object3D,T.Matrix4,T.Vector3,T.Quaternion,T.Vector3,boolean][]=[];root.traverse(o=>was.push([o,o.matrix.clone(),o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible]))
+ const s=new Float32Array(64);s[19]=-1;for(const clock of [-999,-990])pose(s,clock)
+ for(const [o,m,p,q,k,v] of was){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(k);o.matrix.copy(m);o.visible=v}
+}
 // The wind of this place at a moment of the ride, over the course, and a breath of its own when it is still.
 function breeze(c:Course){
  const now=weather(),w=conditionsOf(c)

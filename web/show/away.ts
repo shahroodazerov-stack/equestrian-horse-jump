@@ -2,7 +2,7 @@
 // waits: horse and rider canter on and come back to a walk, the stand claps and
 // the voices give the result. Any press goes on to the page.
 import {PerspectiveCamera} from 'three'
-import type {Course} from '../../content/courses'
+import type {Course,P} from '../../content/courses'
 import {skillOf} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {isLine} from '../../content/home-line'
@@ -22,14 +22,16 @@ import {ahead} from '../interface/trace'
 import * as again from './again'
 import {besides,shownBeside} from './duel/play'
 import {countryCrane,countryLens,crane,face,pullUp,type Crane} from './finish/country'
+import {hold,outline,type Box} from './finish/hold'
 import {longPicture,type Long} from './finish/rider'
 import {panning} from './pan'
 import {Soft} from './soft'
 import {through} from './replay/film'
+import {seen} from './replay/lines'
 import {carriage} from '../view/tv'
 import {puffOf} from '../horse/reactions'
 import type {At} from './replay/stock'
-import {RideOut,seconds,type Tripod} from './way-out'
+import {RideOut,seconds,step,type Tripod} from './way-out'
 import './away.css'
 
 // What the stand knows about the rider. The commentary fills it in at the start.
@@ -39,6 +41,7 @@ export const stand={home:false}
 const ring={face:.85,by:3.3,end:seconds},wild={face:face[0],by:face[1],end:crane[1]}
 let out:RideOut|undefined,carry=0,shot:Tripod|undefined,long:Long|undefined,high:Crane|undefined,cuts=ring,on='',moved=0,spent=0,left=false
 let soft:Soft|undefined
+let held={x:0,y:0}
 const eye=new PerspectiveCamera(30,1,.04,1800),pan=[carriage(),carriage()],runs=panning()
 
 export const leads=(faults:number,time:number)=>{
@@ -75,6 +78,20 @@ const stop=()=>{again.stop();soft?.off();soft=undefined;out=undefined;shot=undef
 // mean only one thing.
 export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
 
+// The lens on the tripod keeps the pair at the same size and looks a little ahead of them.
+function goingBy(q:Tripod,x:number,v:number,yaw:number,ground:number,span:number){
+ const to:At=[x+.5*Math.sin(yaw),1.42+ground,-v-.5*Math.cos(yaw)],away=Math.hypot(to[0]-q.at[0],to[2]-q.at[2])
+ return {away,e:{at:q.at,to,fov:Math.min(62,2*Math.atan(span/2/away)*180/Math.PI),open:.03}}
+}
+// Where in the picture the pair stays clear of the plates on the whole way that this lens sees: from fifteen metres
+// behind the line to twenty-six. It is decided with the cut and holds as long as the picture does.
+function heldFor(q:Tripod,path:readonly P[],ground:number,span:number){
+ const plates=['.hud .strap','#clocktag','#spoken'].flatMap(n=>{const b=document.querySelector(n)?.getBoundingClientRect();return b?.width?[{l:b.left/innerWidth,t:b.top/innerHeight,r:b.right/innerWidth,b:b.bottom/innerHeight} satisfies Box]:[]})
+ const dots=[15,17,19,21,22.6,24,26].flatMap(m=>{
+  const i=Math.min(path.length-2,Math.round(m/step)),[x,v]=path[i],yaw=Math.atan2(path[i+1][0]-x,path[i+1][1]-v);through(eye,goingBy(q,x,v,yaw,ground,span).e,0)
+  return outline.flatMap(([on,up])=>{const d=seen([x+on*Math.sin(yaw),ground+up,-v-on*Math.cos(yaw)],eye);return d?[[d[0]/innerWidth,d[1]/innerHeight] as const]:[]})})
+ return hold(plates,dots)
+}
 // The time for the page has come. In a class the fence that decided the round comes first.
 export function arrive(){
  if(!out||left)return
@@ -122,11 +139,10 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   const e=high.see(out.at,at[1],at[2]);through(eye,{...e,open:.004},0);app.view.lend(eye,{focus:e.away,aperture:.004*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&shot){
   soft?.off()
-  // The lens keeps the pair at the same size and looks a little ahead of them.
-  const to:At=[at[1]+.5*Math.sin(at[3]),1.42+at[33],-at[2]-.5*Math.cos(at[3])],away=Math.hypot(to[0]-shot.at[0],to[2]-shot.at[2])
-  const e={at:shot.at,to,fov:Math.min(62,2*Math.atan(room.span/2/away)*180/Math.PI),open:.03}
+  const {e,away}=goingBy(shot,at[1],at[2],at[3],at[33],room.span)
+  if(cut)held=heldFor(shot,out.path,at[33],room.span)
   through(eye,e,0)
-  eye.setViewOffset(innerWidth,innerHeight,(.5-room.x)*innerWidth,(.5-room.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
+  eye.setViewOffset(innerWidth,innerHeight,(.5-room.x-held.x)*innerWidth,(.5-room.y+held.y)*innerHeight,innerWidth,innerHeight);eye.updateProjectionMatrix()
   app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
  }
  shownBeside(at)

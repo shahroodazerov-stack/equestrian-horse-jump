@@ -47,7 +47,7 @@ function open(){
  app.audio.clear();hear=echo(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!ended)
  steer??=input.steerCam;acts??=input.action
  // The stick turns the head and the big button walks.
- input.steerCam=()=>{};input.action=a=>{if(a==='confirm'&&input.device==='pad'&&!ended)return;acts!(a)}
+ input.steerCam=()=>{};input.action=a=>{if(a==='enter'&&input.device==='pad'&&!ended)return;acts!(a)}
  ui.innerHTML=`<div class="nave panel stage"><header><h1>${words.name()}</h1><p class="when">${when(starts)}</p></header><footer><p class="tells" role="status"></p><div class="bar"><div class="actions"><button data-act="back" data-first>${words.leave()}</button></div></div></footer></div>`
  announce(words.name()+', '+when(starts));if(app.byHand)land('yard-hall')
  // The box of the evening is taken down before the hall is built.

@@ -28,8 +28,14 @@ export type Situation={
   farewell?:number}
  // Whoever is at the screen has ridden only a few such rounds, so what things cost is said.
  learner?:boolean
+ // What the rounds before this one have left: your own faults, your place with them, how far you
+ // are in front of the next one or behind the first.
+ sum?:{carry:number,lie:number,cushion?:number,chase?:number}
  // Two riders on one computer, in turns: this is the first of them or the second.
  duo?:1|2
+ // The board is a list of names and times, as on the short course against the clock. Everybody
+ // on it is clear, so nobody counts them.
+ timed?:boolean
  // The clear round that brought this pair back for the jump-off.
  first?:{time:number,limit:number}
 }

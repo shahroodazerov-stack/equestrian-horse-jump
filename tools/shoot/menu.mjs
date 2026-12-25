@@ -5,7 +5,8 @@
 //   SHEET=1 ...    small tries, 640 x 270, and sheet.jpg with all of them
 //   ROUND=1 SHEET=1 ...    four tries of each place, towards the four sides, to find its landmark
 // Horse and rider stand in the right half, the left third stays calm for white letters.
-// Run it again when sand, turf or an arena has changed. Its words are explained at Row
+// Run it again when sand, turf or an arena has changed. stale.mjs says which photographs are
+// older than what they show. Its words are explained at Row
 // in menu-page.ts. The render lock is held for a minute at a time. A place takes about
 // a minute and a half at full size on four cores, all of them about an hour.
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
