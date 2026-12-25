@@ -32,7 +32,7 @@ export function standing(own?:{body:string,actions:string}):Standing|undefined{
   return {waiting:out.waiting,open:false,rows:rows.map((r,i):Row=>({place:r.out?0:i+1,team:r.team,name:r.name,horse:r.horse,faults:r.out||last(r).faults===99?undefined:last(r).faults,time:r.out||last(r).faults===99?undefined:last(r).time,off:!!r.off,you:r.you}))}
  }
  if(q){
-  return {open:!q.ended,points:true,marks:q.id==='dress',rows:roundRows(q,entryName(app.course,app.horse))}
+  return {open:!q.ended,points:true,...(q.id==='dress'?{high:true}:{}),rows:roundRows(q,entryName(app.course,app.horse))}
  }
  // The one who can still pass you is seen first: until then nobody names a place.
  if(app.course.entry)return held()?undefined:ownStanding(own??career.after())

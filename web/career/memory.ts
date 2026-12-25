@@ -270,7 +270,7 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  result:(f:Result)=>inClass(f as unknown as Round)&&int(f.h,-1e9)&&int(f.pos,0,200)&&int(f.of,0,200)&&num(f.prize)&&num(f.points)&&maybe(f.with,v=>!!v&&int((v as {id:number}).id)&&gap(v as {}))&&maybe(f.cast,v=>Array.isArray(v)&&v.length<4&&v.every(c=>!!c&&(riders as readonly unknown[]).includes(c.who)&&int(c.pos,0,200)&&gap(c)))&&maybe(f.team,v=>int(v,0,40)),
  theirs:(f:Theirs)=>inClass(f as unknown as Round)&&(riders as readonly unknown[]).includes(f.who)&&int(f.pos,0,200)&&int(f.of,0,200)&&text(f.horse),
  home:f=>maybe(f.rested,v=>Array.isArray(v)&&v.every(n=>int(n)))&&maybe(f.open,v=>text(v)),
- trade:f=>one('bought','sold','gone','offer','refused','retired','returned')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person),
+ trade:f=>one('bought','sold','gone','offer','refused','retired','returned')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person)&&maybe(f.place,v=>text(v)&&!!places[v as string]),
  raised:f=>int(f.h)&&num(f.tall,50,260),door:f=>one('licence','stars','final','team','rank')(f.what)&&num(f.n),money:f=>one('owing','even','lift','big')(f.what)&&num(f.n),
  body:f=>int(f.h)&&one('hurt','sound','shoe','sour')(f.what)&&maybe(f.weeks,v=>num(v,0,500)),care:f=>int(f.h)&&text(f.what)&&maybe(f.n,v=>num(v)),
  vow:f=>int(f.id)&&person(f.to)&&text(f.what)&&int(f.until)&&maybe(f.h,v=>int(v))&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.n,v=>num(v)),
@@ -278,7 +278,7 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0),
  warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what),off:f=>text(f.what)&&int(f.weeks,0,99),
  wish:f=>one('federation','owner','sponsor')(f.who)&&text(f.what)&&int(f.ok,0,1)&&maybe(f.h,v=>int(v)),
- ring:f=>one('asked','guest','line')(f.what)&&maybe(f.h,h=>int(h))&&maybe(f.who,w=>int(w,1))&&maybe(f.horse,h=>text(h,40))&&maybe(f.plan,text)&&maybe(f.mine,pairs)&&maybe(f.theirs,pairs)&&maybe(f.won,w=>int(w,0,2))&&maybe(f.stake,text)&&maybe(f.sum,n=>num(n))&&maybe(f.tries,n=>int(n,1,9))&&maybe(f.place,p=>text(p)&&!!places[p as string])&&maybe(f.course,text)&&['from','to','n','of'].every(k=>maybe(f[k as 'n'],n=>int(n,0,99)))&&(f.what!=='guest'||!!f.mine&&!!f.theirs&&f.won!==undefined)&&(f.what!=='line'||!!f.course&&!!f.place&&f.from!==undefined&&f.to!==undefined&&f.n!==undefined&&!!f.of)&&(f.what==='line'||!!f.who),
+ ring:f=>one('asked','guest','line','rematch')(f.what)&&maybe(f.h,h=>int(h))&&maybe(f.who,w=>int(w,1))&&maybe(f.horse,h=>text(h,40))&&maybe(f.plan,text)&&maybe(f.mine,pairs)&&maybe(f.theirs,pairs)&&maybe(f.won,w=>int(w,0,2))&&maybe(f.stake,text)&&maybe(f.sum,n=>num(n))&&maybe(f.tries,n=>int(n,1,9))&&maybe(f.place,p=>text(p)&&!!places[p as string])&&maybe(f.course,text)&&['from','to','n','of'].every(k=>maybe(f[k as 'n'],n=>int(n,0,99)))&&(f.what!=='guest'||!!f.mine&&!!f.theirs&&f.won!==undefined)&&(f.what!=='line'||!!f.course&&!!f.place&&f.from!==undefined&&f.to!==undefined&&f.n!==undefined&&!!f.of)&&(f.what==='line'||!!f.who),
  drill:f=>int(f.h)&&text(f.what)&&int(f.n,0,99)&&int(f.need,1,99)&&int(f.ok,0,1),
  call:f=>text(f.who)&&one('took','let','kept','lost','sold','bought')(f.did)&&maybe(f.h,v=>int(v)),
  odd:f=>text(f.place)&&!!places[f.place]&&text(f.what)&&int(f.did,0,9)&&maybe(f.who,v=>int(v,1))&&maybe(f.h,v=>int(v))

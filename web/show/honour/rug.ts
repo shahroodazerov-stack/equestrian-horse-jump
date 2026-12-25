@@ -29,9 +29,10 @@ function section(list:Point[]):Point[]|undefined{
  })
 }
 const dyes=['#14233f','#123527','#5b101b','#17181b']
-export function rug(horse:T.SkinnedMesh,title:string,place:string,turn=0){
- const p=horse.geometry.getAttribute('position'),index=horse.geometry.getAttribute('skinIndex'),weight=horse.geometry.getAttribute('skinWeight'),n=Math.round((front-back)/every)+5,cuts:Point[][]=Array.from({length:n},()=>[]),ridge:{y:number,i:number}[]=Array.from({length:n},()=>({y:-1,i:0}))
- const from=front+2*every
+// `ahead` is how far ahead it begins: the rug of a last show covers a back without a saddle.
+export function rug(horse:T.SkinnedMesh,title:string,place:string,turn=0,ahead=front,paint?:(c:CanvasRenderingContext2D)=>void){
+ const p=horse.geometry.getAttribute('position'),index=horse.geometry.getAttribute('skinIndex'),weight=horse.geometry.getAttribute('skinWeight'),n=Math.round((ahead-back)/every)+5,cuts:Point[][]=Array.from({length:n},()=>[]),ridge:{y:number,i:number}[]=Array.from({length:n},()=>({y:-1,i:0}))
+ const from=ahead+2*every
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=Math.abs(p.getZ(i)),k=(from-x)/every;if(k<-1||k>n||y<hem-.02)continue
   for(const j of [floor(k),floor(k)+1])if(j>=0&&j<n){cuts[j].push([z,y]);if(z<.03&&y>ridge[j].y)ridge[j]={y,i}}
@@ -44,7 +45,7 @@ export function rug(horse:T.SkinnedMesh,title:string,place:string,turn=0){
  for(const side of [-1,1]){
   const base=at.length/3
   for(let c=0;c<=columns;c++)for(let r=0;r<=rows;r++){
-   const v=r/rows,u=c/columns,end=mix(dock,back,clip((v-.12)/.3)**2*(3-2*clip((v-.12)/.3))),x=mix(front,end,u),k=(from-x)/every,j=min(n-2,max(0,floor(k))),t=clip(k-j),a=soft[j][r],b=soft[j+1][r]
+   const v=r/rows,u=c/columns,end=mix(dock,back,clip((v-.12)/.3)**2*(3-2*clip((v-.12)/.3))),x=mix(ahead,end,u),k=(from-x)/every,j=min(n-2,max(0,floor(k))),t=clip(k-j),a=soft[j][r],b=soft[j+1][r]
    // Small folds towards the hem.
    const fall=clip((v-.45)/.55),fold=.006*fall*sin(x*46+side)*sin(x*17)
    at.push(x-.010*fall*sin(x*31),mix(a[1],b[1],t),side*(mix(a[0],b[0],t)+fold+.004*fall))
@@ -56,7 +57,8 @@ export function rug(horse:T.SkinnedMesh,title:string,place:string,turn=0){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setIndex(tri);g.computeVertexNormals()
  // Both halves share the line along the back, and so the light on it.
  const N=g.getAttribute('normal');for(let c=0;c<=columns;c++){const a=c*(rows+1),b=(columns+1)*(rows+1)+a,x=(N.getX(a)+N.getX(b))/2,y=(N.getY(a)+N.getY(b))/2,l=hypot(x,y)||1;for(const i of [a,b])N.setXYZ(i,x/l,y/l,0)}
- const map=canvasTexture(1024,1024,c=>{
+ const map=canvasTexture(paint?2048:1024,1024,c=>{
+  if(paint){paint(c);return}
   c.fillStyle=dyes[turn%dyes.length];c.fillRect(0,0,1024,1024)
   // Binding along the edges, a cord inside it, and the words in thread.
   c.strokeStyle='#c39a3d';c.lineWidth=44;c.beginPath();c.moveTo(0,1002);c.lineTo(1024,1002);c.stroke();c.lineWidth=34;for(const x of [10,1014]){c.beginPath();c.moveTo(x,0);c.lineTo(x,1024);c.stroke()}
@@ -68,5 +70,5 @@ export function rug(horse:T.SkinnedMesh,title:string,place:string,turn=0){
  map.anisotropy=8
  const m=new T.MeshPhysicalMaterial({map,roughness:.82,sheen:.6,sheenRoughness:.6,sheenColor:new T.Color(.35,.33,.30),side:T.DoubleSide}),o=new T.SkinnedMesh(g,m)
  o.name='Winner rug';o.bind(horse.skeleton,new T.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true
- return {root:o,drop(){o.removeFromParent();g.dispose();map.dispose();m.dispose()}}
+ return {root:o,columns,rows,drop(){o.removeFromParent();g.dispose();map.dispose();m.dispose()}}
 }

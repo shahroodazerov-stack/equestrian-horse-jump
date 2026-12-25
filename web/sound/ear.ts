@@ -29,9 +29,18 @@ export const leap=(j?:Partial<Jump>)=>j?.off===undefined?undefined:
 // take-off until it has rung out two seconds after the landing. It is St.Together, and in
 // every ride before that it is nothing.
 export const together=(s:Float32Array)=>s[189]||0
-// The saddle comes up under the rider this long before the hind foot is down. That
-// is the moment for the leg, and one can ride by it.
-const early=.17
+// The saddle comes up under the rider at the moment for the leg, and one can ride by it.
+// Up to version 25 that is so long before the hind foot is down. From 26 on, where each leg
+// speaks for itself (St.Aids 2), it is the third beat: tools/riding rides say that a leg is
+// worth .87 there and .45 at the old place.
+const early=.17,third=.47
+// Whether a rider has found that beat: his last ten legs. 1 for somebody who has not given
+// any yet, 0 as soon as eight of ten have met it.
+export class Beats{
+ private last:boolean[]=[]
+ hear(good:number){this.last.push(good>=.55);if(this.last.length>10)this.last.shift()}
+ get need(){return 1-smooth(.4,.8,this.last.filter(x=>x).length/10)}
+}
 // What went wrong between the two over a fence, from the full report a stride behind it:
 // how hard the hand caught him in the mouth, and how far the rider was away from the
 // middle. A small mistake is felt and not heard.
@@ -55,10 +64,11 @@ export class Ear{
   if(!told(s)||s[St.Down]>0)return []
   const list:Aid[]=[],canter=s[6]>=3&&s[19]<0
   // Canter: once in a stride, clearer in the last three before a fence. They count.
-  if(canter&&s[7]>=1-early*s[10]){
+  const now=s[St.Aids]>1?third:1-early*s[10]
+  if(canter&&s[7]>=now){
    if(!this.up){const left=s[St.Left];list.push({kind:'lift',at:left>=0&&left<3.4?.45+.55*smooth(3.4,.2,left):.2})}
    this.up=true
-  }else if(s[7]<.6)this.up=false
+  }else if(s[7]<Math.min(.6,now-.1))this.up=false
   // The leg jumps up with every aid and dies away.
   const leg=s[St.Leg]||0
   if(leg>this.leg+.08){const good=s[St.Beat]||0;list.push({kind:'leg',at:leg,good});this.asked=leg*good}

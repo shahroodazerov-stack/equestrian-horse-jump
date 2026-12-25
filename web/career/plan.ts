@@ -159,6 +159,8 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
  if(!t.lift&&q.cash-cost<floor(q.cash)||t.air&&cost>q.cash*.3)return
  if(wild(s)){
   if(s.week<11||y.log.some(r=>r.s===c.season&&places[r.p].land)||taken.some(p=>wild(showOf(c.season,p.show)!)))return
+  // Nobody of the first thirty in the world takes the Grand Prix horse across the fields.
+  if(lead.grade>=150&&q.rank&&q.rank<=30&&!y.goals.some(g=>g.k==='country'&&!g.done))return
   return {s,z:(y.goals.some(g=>g.k==='country'&&!g.done)?2.4:.7)-t.km/900-cost/2500,why:[{k:'country'}]}
  }
  // Promises and doors come first.
