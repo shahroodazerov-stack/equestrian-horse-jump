@@ -53,7 +53,7 @@ try{
    const i=await p.evaluate(()=>y.peek().at);for(const n of [i?0:1,i]){await p.evaluate(n=>document.querySelector(`[data-act=yard-box${n}]`).click(),n);await p.waitForTimeout(300);await up()}
   }
   // A career with horses of its own, so that something is saved.
-  else if(k==='career'){await act('career');if(await p.locator('[data-act=c-found]').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3');await act('c-found')}await act('back');await p.waitForSelector('.home')}
+  else if(k==='career'){await act('career');if(await p.locator('[data-act=c-found]').count()){if(await p.locator('#horsename').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3')}await act('c-found')}await act('back');await p.waitForSelector('.home')}
   // A mare of the career foals this week: covered eleven months ago by the rules of the stud. foal=SEED for another one.
   else if(k==='foal')console.log('foal',JSON.stringify(await p.evaluate(v=>{
    const c=s.disk.career,y=c.state,m=y.horses[0];m.sex=0;if(m.record?.life)m.record.life.sex=0;y.week=12;c.cash=60000;const why=shelf.coverMare(c,m.id,shelf.suitors(c)[+(v||0)%5].key);if(why)throw Error('She is not covered: '+why)

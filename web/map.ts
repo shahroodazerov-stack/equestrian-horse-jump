@@ -1,14 +1,15 @@
 import {tr} from '../content/text'
 import {challenge,paceSections,Pace} from '../content/pace'
 import {Course,P,label,len} from '../content/courses'
+import {floorOf} from '../content/small'
 import {following} from './interface/ahead'
 import {letters} from './venue'
 import {clip} from './mesh'
 // How a plan sits on its canvas. The full plan is drawn on a sheet 486 wide,
 // whatever the pixels, and moves in on the part of the arena the course uses.
 export function sheet(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,full=false){
- const unit=full?canvas.width/486:1,w=canvas.width/unit,h=canvas.height/unit,dress=c.mode===1,xc=c.mode===2
- let size=[104,135],X=0,Y=0
+ const unit=full?canvas.width/486:1,w=canvas.width/unit,h=canvas.height/unit,dress=c.mode===1,xc=c.mode===2,f=floorOf(c),wide=2*f.half+2,long=f.north+f.south+2,mid=(f.north-f.south)/2
+ let size=[wide+14,long+15],X=0,Y=mid
  if(dress){size=[33,74];Y=30}
  else if(xc&&!full&&s){X=s[1];Y=s[2];size=c.len<260?[84,102]:[190,230]}
  else{
@@ -16,9 +17,9 @@ export function sheet(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,full=fal
   if(xc){X=(l+r)*.5;Y=(b+t)*.5;size=[(r-l)*1.16,(t-b)*1.16]}
   else if(full){
    // Keep a drag of six metres and the numbers beside the fences in view.
-   size=[Math.max(52,Math.min(94,r-l+22)),Math.max(61,Math.min(124,t-b+20))]
-   const grow=Math.max(size[0]/w,size[1]/h),side=Math.max(0,47-w*grow/2),end=Math.max(0,62-h*grow/2)
-   X=clip((l+r)*.5,-side,side);Y=clip((b+t)*.5,-end,end)
+   size=[Math.max(52,Math.min(wide+4,r-l+22)),Math.max(61,Math.min(long+4,t-b+20))]
+   const grow=Math.max(size[0]/w,size[1]/h),side=Math.max(0,wide/2+2-w*grow/2),end=Math.max(0,long/2+2-h*grow/2)
+   X=clip((l+r)*.5,-side,side);Y=mid+clip((b+t)*.5-mid,-end,end)
   }
  }
  const scale=Math.min(w/size[0],h/size[1])
@@ -102,8 +103,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
  if(full&&!xc&&!dress){ctx.fillStyle='#0b100db3';ctx.fillRect(0,0,w,h)}
  else if(!xc){
   ctx.fillStyle=full?'#0b100db3':'#0b100d5c';ctx.strokeStyle='#ffffff8c';ctx.lineWidth=full?1.6:2.4
-  let a=dress?10:45,b=dress?30:60
-  const middle=dress?30:0
+  const f=floorOf(c),a=dress?10:f.half+1,b=dress?30:(f.north+f.south)/2+1,middle=dress?30:(f.north-f.south)/2
   ctx.fillRect(px(-a),py(middle+b),2*scale*a,2*scale*b);ctx.strokeRect(px(-a),py(middle+b),2*scale*a,2*scale*b)
  }
  const timed=challenge(c),masters=c.id.startsWith('masters')||timed

@@ -25,10 +25,11 @@ import {way} from './ways'
 import {soft,type Dot} from './marks'
 import {showNext} from './next'
 import {frame as barn,stand} from './yard'
+import {ridesOf,type Planned} from '../rides'
 
 type Aim='build'|'show'|'rest'
 type Offer={name:string,days:readonly number[]}
-let c:Career,at=0,sel=0,from='home',turned=false,horse:Horse,stands:Ahead,before:Ahead,back:()=>void,offers:Offer[]=[],turn=0,picking=false,ask:News|undefined,told=''
+let c:Career,at=0,sel=0,from='home',turned=false,horse:Horse,stands:Ahead,before:Ahead,back:()=>void,offers:Offer[]=[],turn=0,picking=false,ask:News|undefined,told='',rides:Planned[]=[]
 const q=<T extends Element=HTMLElement>(s:string)=>ui.querySelector<T>('.week '+s)
 const all=(s:string)=>[...ui.querySelectorAll<HTMLElement>('.week '+s)]
 const plus=(n:number,digits=0)=>{const t=Math.abs(n).toFixed(digits);return Number(t)?(n>0?'+':'−')+t:''}
@@ -49,7 +50,7 @@ export function openWeek(who?:number){
 // Another horse, or the same one after something has happened to it.
 function read(){
  const list=c.state!.horses;at=Math.min(at,list.length-1);horse=list[at]
- back=remember(c,horse);before=stands=ahead(c,horse);told='';turn=0
+ back=remember(c,horse);before=stands=ahead(c,horse);told='';turn=0;rides=stands.locked?[]:ridesOf(horse.id)
  consider()
 }
 // The weeks a groom would write, the best for the next show first.
@@ -93,12 +94,13 @@ function undoes(){const undo=q<HTMLButtonElement>('[data-act=week-undo]');if(und
 function fill(trial?:readonly number[]){
  const a=trial?ahead(c,horse,trial):stands,than=trial?stands:before
  all('.weekday').forEach((b,i)=>{
-  const d=a.days[i],real=d.does??d
+  // What the career has to ride on this day stands under the work, and the red of the legs goes before it.
+  const d=a.days[i],real=d.does??d,ride=rides.find(r=>r.day===i)?.text??'',sore=d.legs<=-worse
   b.classList.toggle('looked',i===sel&&!stands.locked);b.classList.toggle('other',!!trial&&d.kind!==stands.days[i].kind)
-  b.setAttribute('aria-label',tr`${d.day}: ${real.name}`+'. '+d.effort+(d.legs<=-worse?'. '+tr`Legs ${against(Math.round(d.legs))}`:''))
+  b.setAttribute('aria-label',tr`${d.day}: ${real.name}`+(ride?'. '+ride:'')+'. '+d.effort+(d.legs<=-worse?'. '+tr`Legs ${against(Math.round(d.legs))}`:''))
   b.children[1].textContent=real.name
   // A day that takes more out of the legs than a night gives back says so in red.
-  b.children[2].textContent=d.legs<=-worse?tr`Legs ${against(Math.round(d.legs))}`:''
+  b.children[2].textContent=sore?tr`Legs ${against(Math.round(d.legs))}`:ride;b.children[2].classList.toggle('ride',!sore&&!!ride)
  })
  all('footer [data-act^=week-kind]').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===stands.days[sel].kind)))
  undoes();sunday(a,than);aim(a,than)

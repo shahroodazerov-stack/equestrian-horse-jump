@@ -53,6 +53,7 @@
 //                  seconds ago. feel=30,1,1,0.6 is a fall to the right. eye= is then counted from there
 //   face=place,seconds   the face of the prize-giving, so many seconds after the rider's name fell
 //   who=n    another rider: 0 Elena 1 Marcus 2 Marta 3 Halvard 4 Luana 5 Valentin
+//   rival=Maya_Freire,BRA   somebody whom nobody has drawn, with the body, face, skin and hair of the prize-giving
 //   home=n,far,side,fov   herd=n,far,angle,fov   flock=n,seconds,...   houses and animals of a landscape
 //
 // SWITCHES before the command

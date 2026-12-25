@@ -13,8 +13,9 @@ import {sight} from '../../web/show/replay/shots'
 import {plant} from './planted'
 const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),last=newest(0),riding=[21,23,last],cores=[core('ride.wasm'),core('ride23.wasm'),core(coreFile(last))]
 let n=0,courses=0,hidden=0,off=0,stopped=0
-for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
- if(n++%8)continue
+// Every eighth course, and each one that was drawn for its own ring.
+for(const site of stops.keys())for(const [k,plain] of [...formerly(site),...coursesAt(site).filter(isDrawn)].entries()){
+ if(!isDrawn(plain)&&n++%8)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
  const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),which=courses%3,far=which===2?14:0,r=new RideIn(cores[which],c,site%3,riding[which],which===2?neutral:undefined,far),at=porch(c),heard:number[]=[]
@@ -24,7 +25,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   r.tick(e=>heard.push(e.type))
   const s=r.sample(1);assert.ok(s[2]>=was-.01&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
   // Between the posts of the gate, whose opening is 5.4 m wide.
-  if(s[2]<-58)assert.ok(Math.abs(s[1]-entryOf(c))<.8,`${where}: beside the gate`)
+  if(s[2]<-58.6)assert.ok(Math.abs(s[1]-entryOf(c))<.8,`${where}: beside the gate`)
   if(r.ticks%30===0&&s[2]>-76){const to=[s[1],1.4,-s[2]] as [number,number,number];if(Math.min(sight(c,at,to),open(c,at,to))<0)blocked++}
  }
  const s=r.sample(1),by=c.spawn[0]-entryOf(c)

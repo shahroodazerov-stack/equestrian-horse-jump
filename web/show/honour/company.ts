@@ -15,7 +15,8 @@ import {pair} from '../../pair'
 import {receiveLight} from '../../riding-light'
 import {riderOf} from '../../people/ride-rivals'
 import {loadRider,riderReady} from '../../rider'
-import {castFor} from '../../faces/rival'
+import {castFor,whoOf} from '../../faces/rival'
+import {faceComes} from '../../faces/kin'
 import type {Course} from '../../../content/courses'
 import type {Placed} from './when'
 export type Actor=ReturnType<typeof pair>
@@ -36,7 +37,7 @@ export function looksOf(who:Placed,taken:readonly string[]=[],player=-1){
  const cast=castFor(who.name,player,who.team),body=cast.who
  const white=['none','none','sock','pastern'],horse:Horse={...stock.horses[shape],...set.horse,name:who.horse,coat,face:pickOf(r,['none','star','stripe','star','snip']),legs:[0,1,2,3].map(()=>pickOf(r,white)) as Horse['legs'],mane:'plaited',bonnet:r()<.5?'plain':'none',boots:'open',breast:'plate',rider:body}
  // Halvard, Luana and Valentin come as themselves.
- const rival=riderOf(who.name),{jacket,collar,vest,silk,skin,hair,number}=cast.kit,rider:Rider=rival?.kit??{...stock.riders[body],...set.rider,name:who.name,team:who.team,number,skin,hair,jacket,collar,vest,silk}
+ const rival=riderOf(who.name),{jacket,collar,vest,silk,skin,hair,number}=cast.kit,like=who.like??cast.kit.like,rider:Rider=rival?.kit??{...stock.riders[body],...set.rider,name:who.name,team:who.team,number,skin,hair,jacket,collar,vest,silk,like}
  // Side by side with somebody the two have to be told apart at a glance.
  const seen=taken.filter(c=>c[0]==='#'),clear=(c:string)=>seen.every(q=>apart(q,c)>72)
  if(seen.length){
@@ -78,6 +79,11 @@ function short(root:T.Object3D,close=false){
  })
  for(const o of gone)o.visible=false
 }
+// Those who stand side by side, each with a face that none of the others has.
+export function apartAll(all:readonly Placed[],player=-1):Placed[]{
+ const seen:string[]=[]
+ return all.map(q=>{if(q.you||q.pair!==undefined||riderOf(q.name))return q;const c=castFor(q.name,player,q.team,seen);seen.push(whoOf(c));return {...q,like:c.kit.like}})
+}
 export const ready=()=>MeshoptSimplifier.ready
 export type Friend={actor:Actor,drop:()=>void}
 export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,taken:readonly string[],light:T.Data3DTexture|undefined,close=false):Friend{
@@ -99,10 +105,11 @@ export function friend(sc:T.Scene,model:T.Object3D,course:Course,who:Placed,take
 }
 // The bodies of Halvard, Luana and Valentin are not there from the start. True as long as the one
 // of this name is on its way: whoever draws him waits. If it can't be had, somebody else sits
-// there in his clothes, as rider() does it.
+// there in his clothes, as rider() does it. Everybody else needs the face alone.
 const asked=new Map<number,boolean>()
-export function fetching(name:string):boolean{
- const n=riderOf(name)?.who;if(n===undefined||riderReady(n))return false
+export function fetching(who:Placed,player=-1):boolean{
+ const n=riderOf(who.name)?.who;if(n===undefined){const {who:body,kit}=castFor(who.name,player,who.team);return faceComes(body,who.like??kit.like)}
+ if(riderReady(n))return false
  if(!asked.has(n)){asked.set(n,true);loadRider(n).catch(()=>{}).then(()=>asked.set(n,false))}
  return asked.get(n)!
 }
