@@ -37,7 +37,7 @@ function open(){
  document.body.classList.add('in-nightyard','nightyard-dark');canvas.classList.add('away')
  app.audio.clear();hear=voices(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,true);steer??=input.steerCam;acts??=input.action
  // The big button of the pad leads him, and only the way back leaves the page.
- input.steerCam=()=>{};input.action=a=>{if(a==='confirm'&&input.device==='pad')return;acts!(a)}
+ input.steerCam=()=>{};input.action=a=>{if(a==='enter'&&input.device==='pad')return;acts!(a)}
  ui.innerHTML=`<div class="nightyard panel stage"><header><h1>${n!.horse.name}</h1><p class="when">${clock}</p></header><footer><p class="tells" role="status"></p><div class="bar"><div class="actions"><button data-act="back" data-first>${words.leave()}</button></div></div></footer></div>`
  watched();announce(n!.horse.name+', '+clock);if(app.byHand)land(id)
  later(60,()=>void build(mine))

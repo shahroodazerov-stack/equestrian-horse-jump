@@ -21,7 +21,7 @@ export async function serve(say,port=5190){
  await vite.listen()
  return {vite,base:'http://127.0.0.1:'+vite.httpServer.address().port+'/'}
 }
-const fonts=['600','700'].map(w=>`<link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-${w}.css">`).join('')+`<link rel="stylesheet" href="/node_modules/@fontsource-variable/archivo/wdth.css"><style>@font-face{font-family:Besley;src:url(/web/interface/material/besley.woff2) format('woff2');font-weight:400 900}</style>`
+const fonts=['600','700'].map(w=>`<link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-${w}.css">`).join('')+`<link rel="stylesheet" href="/node_modules/@fontsource-variable/archivo/wdth.css">`
 export const page=body=>'<!doctype html><link rel="icon" href="data:,">'+fonts+'<body style="margin:0"><main id="ui" hidden></main><div id="live" hidden></div>'+body
 export const start=()=>{
  const gpu=process.env.GPU==='1'

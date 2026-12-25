@@ -251,6 +251,6 @@ export const woods:readonly Line[]=[
   w1:['{Rider} wins it, on {horse}.',{closer:true,leads:true,of:[4,80]},'top'],
   w2:['So the winner is {leader}.',{closer:true,leads:false,of:[4,80]},'top'],
   w3:['{Clears} got round clear and inside the time.',{closer:true,clears:[2,40],of:[4,80]},'clears'],
-  w4:['That’s everybody home, or as far as they got.',{closer:true,of:[4,80]},'all']
+  w4:['That’s everybody home, or as far as they got.',{phase:'after',closer:true,of:[4,80]},'all']
  })
 ]
