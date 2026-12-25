@@ -24,6 +24,8 @@ while(c.state!.visit&&c.state!.visit.next<list.length){
  let home=0,clear=0
  for(let seed=1;seed<=many;seed++){
   const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(100+seed,1,true);if(line)run.follow=run.rec.follow=true
+  // The quiet hand of the help for the turns, as steer() in web/interface/aids.ts sets it.
+  else run.steadies=!!own.turn
   b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5],air:s[19]>=0,country:false,own:true})
   while(!run.finished&&s[0]<120*400){
    b.look(s[0]/120,{line:'',near:approach(course,s),target:s[25]<0?0:s[24],...(line?{alone:true}:{path:run.path,j:run.j})},course,s)
