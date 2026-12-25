@@ -1,24 +1,53 @@
-/* The page before a ride: the arena from edge to edge, one shade above and one
-   below, and the letters on them. */
-.before{display:flex;flex-direction:column;justify-content:space-between;padding:5.2vh var(--edge) 4vh}
-.before:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(var(--night)/.84) 0,rgb(var(--night)/.58) 15vh,rgb(var(--night)/0) 34vh),linear-gradient(0deg,rgb(var(--night)/.94) 0,rgb(var(--night)/.76) 11vh,rgb(var(--night)/0) 27vh)}
+/* The page before a ride: the arena from edge to edge. What it is stands above, the course in the
+   middle, the two riders below it on their own sides, and what one can do on the lowest line. */
+.before{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:6.4vh var(--edge) 3.4vh}
+.before:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.5) 15vh,rgb(var(--night)/0) 31vh),linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.9) 12vh,rgb(var(--night)/.5) 27vh,rgb(var(--night)/0) 44vh)}
+/* Behind the two hangs a dark cloth in the ring itself, before-shade.ts. Here only their names need a ground. */
+.before.faced:before{background:linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 10vh,rgb(var(--night)/.66) 23vh,rgb(var(--night)/.24) 34vh,rgb(var(--night)/0) 43vh),linear-gradient(180deg,rgb(var(--night)/.5) 0,rgb(var(--night)/0) 17vh)}
 .before .ground.ground{position:absolute;inset:0;object-fit:cover;z-index:-2;width:100%;height:100%;object-position:calc(100%*var(--hx,.5)) 50%}
+.before.faced .ground:not(.own){filter:brightness(.42)}
 .before.alive .ground{display:none}
 .before>header{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem}
-.before h1{font-size:min(4.7rem,13.2vw,98vw/var(--len,7));font-weight:850;letter-spacing:-.028em;margin-left:-.05em;line-height:.9}
-.before h1.long{font-size:min(3.6rem,9.6vw,98vw/var(--len,7))}
-.before header p{margin-top:.62em;font-size:1.46rem;font-weight:620;font-stretch:92%;line-height:1.1;color:var(--white)}
-.before dl{margin:.2rem 0 0;display:grid;grid-template-columns:auto auto;gap:.5rem 1.1rem;align-items:baseline;text-align:right;font-size:1.36rem;font-stretch:92%;line-height:1}
-.before dl div{display:contents}
-.before dt{color:var(--white);font-weight:500}
-.before dd{margin:0;font-weight:760}
-/* What the career has to say before this round, just above the row of choices. */
-.before .word{margin:auto 0 1.1rem;padding:.8rem 1.1rem .9rem;align-self:flex-start;max-width:min(36rem,100%);background:rgb(var(--night)/.88)}
+.before h1{font-size:min(3.5rem,10vw);font-weight:900;font-stretch:125%;text-transform:uppercase;line-height:.92;margin-left:-.03em}
+.before h1.long{font-size:min(2.9rem,8vw)}
+.before header p{margin-top:.5em;font-size:1.3rem;font-weight:560;line-height:1.15;color:var(--white)}
+.before header .rule{font-size:1.1rem;font-weight:500}
+.before dl{margin:0;display:flex;gap:2.4rem;text-align:right}
+.before dl div{display:grid;justify-items:end;gap:.4rem}
+.before dd{margin:0;font-size:2.3rem;font-weight:850;font-stretch:125%;line-height:.92}
+.before dt{font-size:1.12rem;font-weight:540;line-height:1.1;color:var(--soft)}
+.before .mid{position:relative;min-height:0}
+/* The course. Its number boards are written beside the fences. */
+.before .plan{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);height:min(100%,calc(var(--h)*2.35vh),calc(var(--h)*1.6vw));width:auto;overflow:visible}
+.plan path{fill:none}
+.plan .way{stroke:#b9bdc2;stroke-width:3.1;stroke-linejoin:round;stroke-linecap:round}
+.plan .bar{stroke:#fff;stroke-width:3.4}
+.plan circle{fill:var(--team)}
+.plan text{fill:#fff;font-size:12.6px;font-weight:850;font-stretch:125%;text-anchor:middle;dominant-baseline:central}
+/* What the career has to say before this round. */
+.before .word{position:absolute;left:0;bottom:1.6rem;padding:.8rem 1.1rem .9rem;max-width:min(27rem,100%);background:var(--plate);border-top:1px solid var(--rim)}
 .before .word:empty{display:none}
-.before .word .tell{margin:0;font-size:1.15em;font-weight:560;line-height:1.35}
+.before .word .tell{margin:0;font-size:1.1em;font-weight:560;line-height:1.35}
 .before .word .tell b{font-weight:780;margin-right:.3em}
 .before .word .face{display:none}
 .before .word :is(p,h4,small,dt,dd){color:var(--white)}
+/* The two, and between them what is to be beaten. */
+.before .pairs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:2rem}
+.before .pairs i.team.clear{background:var(--lead);color:#fff}
+.before .pairs i.team{display:inline-block;font-style:normal;font-size:1.12rem;font-weight:700;line-height:1;padding:.42em .7em .46em;margin-bottom:.6rem}
+.before .pairs h2{font-size:1.75rem;font-weight:560;font-stretch:100%;line-height:1}
+.before .pairs h2 small{display:block;font-size:1em;font-weight:560;margin-bottom:.12em}
+.before .pairs h2 b{display:block;font-size:min(3.9rem,30rem/var(--len));font-weight:900;font-stretch:125%;line-height:.9;white-space:nowrap}
+.before .pairs p{display:flex;align-items:center;gap:1.05rem;margin-top:.85rem;font-size:1.3rem;font-weight:560;line-height:1;white-space:nowrap}
+.before .pairs p b{font-weight:700}
+.before .pairs :is(p,span,small){color:var(--white)}
+.before .pairs .fl{height:1.02em;width:auto;margin:0}
+.before .him{text-align:right}
+.before .him p{flex-direction:row-reverse}
+.before .goal{text-align:center;line-height:1}
+.before .goal small{display:block;font-size:1.3rem;font-weight:560;margin-bottom:.35rem}
+.before .goal b{font-size:4.5rem;font-weight:900;font-stretch:125%;line-height:.9;white-space:nowrap}
+.before .goal i{font-style:normal;font-weight:300;font-stretch:100%;margin:0 .06em}
 /* The number boards on their sticks. The point of a mark is where the stick ends. */
 #boards{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #boards b{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;visibility:hidden;font-stretch:100%;font-weight:800;line-height:1}
@@ -29,21 +58,22 @@
 #boards .key span{color:#fff}
 #boards b.up span{animation:before-up .16s cubic-bezier(.2,.8,.3,1)}
 @keyframes before-up{from{transform:translate(-50%,.5em)}}
-.before .bar{display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:3.9rem}
-.before .bar .actions{display:flex;align-items:center;flex-wrap:wrap;margin-left:0;gap:.2rem .4rem}
-.before .bar .primary{font-size:2.5rem;font-weight:840;letter-spacing:-.022em;min-height:3.9rem;margin-right:.9rem}
-.before .bar .secondary{font-size:1.12rem;min-height:3rem}
-.before .secondary small{margin-left:.5em;font-size:1em;font-weight:560;font-stretch:92%;text-transform:none;color:var(--soft)}
-.before .bar .legend.prompts{display:flex;align-items:center;align-self:center;margin:0;padding:0;gap:1.5rem;flex:none}
-.before .prompts button{display:flex;align-items:center;font-weight:600;font-stretch:100%;font-size:.88rem;padding:.35em 0;color:var(--white);background:none}
+/* The choices are in the middle, and move to the left where the keys at the right need the room. */
+.before .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;gap:1.4rem;min-height:3.6rem;margin-top:1.9rem}
+.before .bar .actions{grid-column:2;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:0;gap:.2rem .3rem}
+.before .bar .primary{font-size:1.9rem;font-weight:850;font-stretch:125%;text-transform:uppercase;min-height:3.4rem;padding-inline:1.5rem;margin-right:.7rem}
+.before .bar .secondary{font-size:1.16rem;font-weight:600;font-stretch:100%;text-transform:none;min-height:3rem;padding-inline:.75rem}
+.before .secondary small{margin-left:.5em;font-size:1em;font-weight:560;text-transform:none;color:var(--soft)}
+.before .bar .legend.prompts{grid-column:3;justify-self:end;display:flex;align-items:center;margin:0;padding:0;gap:1.3rem}
+.before .prompts button{display:flex;align-items:center;font-weight:600;font-size:.95rem;padding:.35em 0;color:var(--white);background:none}
 .before .prompts :is(i.k,i.p){display:contents}
 body:not(.pad) .before i.p,body.pad .before i.k{display:none}
 .before .prompts .here:after{inset:-.1em -.75em}
 /* On the way down the letters are gone first. */
 .before.leaving{z-index:5;pointer-events:none}
 .before.leaving>header{animation:before-off-up .18s cubic-bezier(.5,0,.8,.4) forwards}
-.before.leaving>.bar{animation:before-off-down .18s cubic-bezier(.5,0,.8,.4) forwards}
-.before.leaving #boards{display:none}
+.before.leaving>:is(.bar,.pairs){animation:before-off-down .18s cubic-bezier(.5,0,.8,.4) forwards}
+.before.leaving :is(#boards,.mid){display:none}
 .before.leaving:before{animation:before-off .24s linear forwards}
 @keyframes before-off-up{to{transform:translateY(-32vh)}}
 @keyframes before-off-down{to{transform:translateY(24vh)}}
@@ -51,21 +81,38 @@ body:not(.pad) .before i.p,body.pad .before i.k{display:none}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .before{padding:3vh var(--edge) 2vh}
  .before>header{display:block}
- .before dl{margin-top:1rem;justify-content:start;font-size:1.1rem}
- .before dl div{display:flex;gap:.5em}
- /* Three facts stand below each other, two fit beside each other. */
- .before dl:has(div:nth-child(3)){grid-template-columns:auto;gap:.45rem}
- .before .bar{display:block}
- .before .actions{display:grid;justify-items:start}
- .before .bar .secondary{min-height:2.5rem}
- .before .prompts{margin-top:1rem}
+ .before dl{margin-top:.9rem;justify-content:flex-start;gap:1.5rem}
+ .before dl div{justify-items:start;gap:.2rem}
+ .before dd{font-size:1.6rem}
+ .before dt{font-size:1rem}
+ .before .pairs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+ .before .pairs h2{font-size:1.2rem}
+ .before .pairs h2 b{font-size:min(2rem,14rem/var(--len))}
+ .before .pairs p{font-size:1rem;gap:.6rem;flex-wrap:wrap}
+ .before .pairs i.team{font-size:.95rem}
+ .before .goal{grid-column:1/-1;order:3;display:flex;align-items:baseline;justify-content:center;gap:.8rem}
+ .before .goal b{font-size:2.3rem}
+ .before .bar{display:block;margin-top:.9rem}
+ .before .bar .actions{gap:.1rem .2rem}
+ .before .bar .primary{flex-basis:100%;margin:0}
+ .before .bar .secondary{min-height:2.6rem;font-size:1.02rem;padding-inline:.7rem}
+ .before .bar .legend.prompts{margin-top:.5rem;justify-content:center}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
- .before h1,.before h1.long{font-size:2.9rem}
- .before header p{font-size:1.15rem}
- .before dl{font-size:1.1rem;gap:.3rem}
- .before .bar .primary{font-size:1.7rem;min-height:2.8rem}
- .before .bar .secondary{font-size:.92rem;min-height:2.6rem;padding-inline:.7rem}
+ .before{padding:4vh var(--edge) 2.4vh}
+ .before h1,.before h1.long{font-size:2.3rem}
+ .before header p{font-size:1.1rem}
+ .before dl{gap:1.5rem}
+ .before dd{font-size:1.6rem}
+ .before dt{font-size:.98rem}
+ .before .pairs h2{font-size:1.2rem}
+ .before .pairs h2 b{font-size:min(2.4rem,19rem/var(--len))}
+ .before .pairs p{font-size:1.05rem;margin-top:.45rem}
+ .before .goal b{font-size:2.9rem}
+ .before .goal small{font-size:1.05rem}
+ .before .bar{margin-top:.7rem;min-height:2.8rem}
+ .before .bar .primary{font-size:1.4rem;min-height:2.8rem}
+ .before .bar .secondary{font-size:1rem;min-height:2.8rem;padding-inline:.7rem}
 }
 /* While the camera comes down there is nothing on the picture. The clock slides
    in just before he has the reins, the next fence and the course with it. */

@@ -12,7 +12,7 @@ body.in-lane canvas#arena{transition:none}
 .lane .over{position:absolute;right:var(--edge);top:6vh;text-align:right}
 .lane .over p{font-size:1.32rem;font-weight:520;font-stretch:92%;line-height:1.35;color:#fff}
 .lane .over b{font-weight:720}
-.lane .over .went{font-size:3.4rem;font-weight:760;font-stretch:92%;line-height:1}
+.lane .over .went{font-size:2.79rem;font-weight:900;font-stretch:125%;line-height:1}
 .lane .over .bad{padding:.02em .22em;background:#d61f2c;color:#fff}
 .lane .over .went.bad{display:inline-block}
 .lane footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
@@ -20,7 +20,7 @@ body.in-lane canvas#arena{transition:none}
 .lane .jumps b{font-weight:640}
 .lane .jumps .bad{padding-inline:.25em;margin-inline:-.25em;background:#d61f2c;color:#fff}
 .lane .high{display:flex;align-items:center;gap:1rem}
-.lane .high>b{font-size:7.4rem;font-weight:740;font-stretch:92%;line-height:.92;letter-spacing:-.02em;color:#fff}
+.lane .high>b{font-size:5.62rem;font-weight:900;font-stretch:125%;line-height:.92;letter-spacing:-.02em;color:#fff}
 .lane .bar{margin-top:.7rem;gap:1.4rem}
 .lane .actions{gap:.2rem 1.6rem}
 .lane .step{display:flex;align-items:center;font-size:1.15rem;font-weight:560;font-stretch:92%;color:#fff;white-space:nowrap}

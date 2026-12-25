@@ -29,6 +29,7 @@ export function turnOf(route:readonly P[],from:number,to:number){
  }
  return sum*180/Math.PI
 }
+const high_=(s:string)=>s&&s[0].toUpperCase()+s.slice(1)
 const way=(turn:number)=>Math.abs(turn)<22?tr`straight on`:turn>0?Math.abs(turn)>105?tr`round to the right`:tr`to the right`:Math.abs(turn)>105?tr`round to the left`:tr`to the left`
 const write=(no:string,strong:string,small:string,far:string,unit:string)=>{
  const is=[no,strong,small,far,unit].join('|');if(is===shown)return
@@ -52,7 +53,7 @@ export function nextUp(c:Course,route:P[],j:number,s:Float32Array,i:number,wide:
  }
  if(!far&&metres>4&&s[19]<0){far=String(metres<40?Math.round(metres):Math.round(metres/10)*10);unit=tr`metres`}
  const kind=g.k?kindOf(g)+(parts.length>2&&parts[0]===i?', '+tr`treble`:parts.length>1&&parts[0]===i?', '+tr`double`:''):nameOf(g)
- write(g.k?nameOf(g):'',signOf(g)+kind,[tall&&!tall.endsWith('m')?tall+' m':tall,way(turnOf(route,j,goal))].filter(Boolean).join(', '),far,unit)
+ write(g.k?nameOf(g):'',signOf(g)+kind,high_([tall&&!tall.endsWith('m')?tall+' m':tall,way(turnOf(route,j,goal))].filter(Boolean).join(', ')),far,unit)
 }
 // A dressage test: the letter it goes to, the movement.
 export function nextMove(j:Judge,letter:string){

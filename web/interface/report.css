@@ -3,10 +3,10 @@
    the lower edge. */
 .report{--flap:100vw}
 .report:after{content:'';position:absolute;inset:0;z-index:-1;background:rgb(var(--night)/.66);pointer-events:none}
-.report .large{font-size:4.6rem;letter-spacing:-.035em}
+.report .large{font-size:3.9rem}
 .report .body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,33rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.6rem 3rem}
 .report .where{grid-column:1}
-.report .one{grid-column:1;grid-row:2;min-width:0}
+.report .one{grid-column:1;grid-row:2;min-width:0;padding-top:1.5rem}
 .report dl{margin:1.8rem 0 0;font-stretch:92%;font-size:1.35rem;line-height:1}
 .report dl div{display:grid;grid-template-columns:7.4rem minmax(0,1fr);align-items:baseline;padding:.42rem 0;white-space:nowrap}
 .report dt{font-weight:500;color:var(--soft)}
@@ -40,7 +40,7 @@
 .ridden .gate{cursor:pointer}
 .ridden .at .no rect{fill:#fff}
 .ridden .at .no text{fill:#0a0c12}
-.ridden .at .no .edge{display:block;stroke:var(--red);stroke-width:7}
+.ridden .no .edge{display:none}
 /* All fences in one row, and what each cost. */
 .fencerow{position:relative;display:flex;flex:none;margin:0 -.75rem;padding:0;list-style:none;overflow:auto hidden;scrollbar-width:none;border-top:1px solid var(--line)}
 .fencerow li{flex:1 0 auto;min-width:3.4rem;max-width:9rem}
@@ -63,7 +63,6 @@
 .report .full th{background:none}
 .report .full :is(td,th){border:0;padding:.36em 1.1em .36em 0}
 .report .full tr.me td{background:#fff;color:#0a0c12}
-.report .full tr.me td:last-child{}
 .report .full td:first-child{padding-left:.75rem}
 /* The small plan of a course, black on white, as other pages show it. */
 .courseplan :is(path,rect,circle){fill:none;stroke:var(--white);stroke-width:1.1;vector-effect:none}
