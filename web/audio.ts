@@ -309,6 +309,14 @@ export class ArenaAudio{
   if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
   if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
  }
+ // The clock of the sound card while it runs.
+ get now(){return this.a?.state==='running'?this.a.currentTime:undefined}
+ // What was struck since tick `from`, all of it at its time after `at`, seconds before it is due.
+ strikeAhead(c:Course,from:number,at:number){
+  const list=this.impacts.hits.splice(0);this.impacts.answers.list.length=0
+  if(this.now===undefined)return
+  this.enter(c);if(list.length)this.schedule(list,()=>list.map(h=>at+(h.tick-from)/120))
+ }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){
   const a=this.a;if(!a||a.state!=='running')return
   let t=a.currentTime+delay,source:AudioScheduledSourceNode,filter=a.createBiquadFilter()
