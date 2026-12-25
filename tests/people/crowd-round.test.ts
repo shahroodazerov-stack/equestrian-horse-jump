@@ -98,6 +98,15 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  assert(spoilt.claps<.12&&refused.claps<.12,'They clap for a round that is spoilt')
  const first=parts.filter(i=>course.g[i].num===course.g[parts[0]].num),end=answer(first.at(-1)!,1.1);assert.equal(answer(first[0],1.1).m.stir.power,0,'They clap between two parts');assert(end.claps>.2,'Nobody claps for the first combination')
  assert.equal(answer(efforts.at(-1)!,1.1).m.stir.power,0,'The last fence has its own cheer')
+ // Whoever sits closest to a fence twenty metres from the first row springs to their feet. The other end of the stand does not, and before the next
+ // fence all of them sit again. Early in the round nobody gets up.
+ const beside=(fence:number,t:number)=>{
+  const s=state(60+t,fence+1),events=[event(H.Cleared,60*120,fence),event(H.Landing,60.35*120,fence)],m=mood.read(s,Infinity,{events:events.filter(e=>e.tick<=s[0]),version:26});m.stir.x=30;m.stir.z=0
+  const l=see(s,Infinity,undefined,m)
+  const up=(from:number,to:number)=>{const some=l.filter((_,i)=>{const d=Math.hypot(list[i].x-30,list[i].z);return d>=from&&d<to});return +(some.filter(q=>(q.w.get('stand')??0)+q.up>.5).length/some.length).toFixed(3)};return [up(0,24),up(44,99)]
+ }
+ const [near_,far_]=beside(lone.at(-2)!,1.2),[again]=beside(lone.at(-2)!,3.95),[soon]=beside(lone[0],1.2);console.log('On their feet beside a late fence:',near_,' far from it:',far_,' before the next:',again,' early:',soon)
+ assert(near_>.2&&near_<.75&&far_<.03,'Nobody springs up beside the fence, or everybody everywhere');assert(again<.02,'They still stand in front of the next fence');assert(soon<.03)
  const quiet=feel(small).read(state(61.1,3),Infinity,{events:[event(H.Cleared,60*120,2)],version:26}).stir;assert(quiet.power<late.m.stir.power*.7,'A schooling round is no Grand Prix')
 }
 // In the first row there is a cloth in front of the knees. No hand goes through it.
