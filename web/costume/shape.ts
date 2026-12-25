@@ -27,14 +27,16 @@ export function bar(o:Shape,line:V[],r:number|((i:number)=>number),tone:number,c
 // or with the bones that `held` names for it: four and their shares.
 export function add(g:T.BufferGeometry,o:Shape,like:number,gone:Set<number>,held?:(i:number)=>{bones:number[],shares:number[]}){
  const n=g.attributes.position.count,m=o.at.length,a=v(),b=v(),c=v()
+ const holds=held&&Array.from({length:m},(_,i)=>held(i))
  for(const [name,from] of Object.entries(g.attributes)){
   const z=from.itemSize,all=new Float32Array((n+m)*z)
-  for(let i=0;i<n;i++)for(let k=0;k<z;k++)all[i*z+k]=from.getComponent(i,k)
-  for(let i=0;i<m;i++)all.set(name==='position'?o.at[i].toArray():name==='normal'?o.up[i].toArray():name==='uv'?o.uv[i]:name==='color'?o.tint[i]:held&&name==='skinIndex'?held(i).bones:held&&name==='skinWeight'?held(i).shares:held&&name==='_rest'?[0,0,0,from.itemSize>3?from.getComponent(like,3):0].slice(0,z):Array.from({length:z},(_,k)=>from.getComponent(like,k)),(n+i)*z)
+  // As it stands, unless its numbers are packed.
+  if(from instanceof T.BufferAttribute&&!from.normalized)all.set(from.array.subarray(0,n*z));else for(let i=0;i<n;i++)for(let k=0;k<z;k++)all[i*z+k]=from.getComponent(i,k)
+  for(let i=0;i<m;i++)all.set(name==='position'?o.at[i].toArray():name==='normal'?o.up[i].toArray():name==='uv'?o.uv[i]:name==='color'?o.tint[i]:holds&&name==='skinIndex'?holds[i].bones:holds&&name==='skinWeight'?holds[i].shares:held&&name==='_rest'?[0,0,0,from.itemSize>3?from.getComponent(like,3):0].slice(0,z):Array.from({length:z},(_,k)=>from.getComponent(like,k)),(n+i)*z)
   g.setAttribute(name,new T.BufferAttribute(all,z))
  }
  const list=(old:T.BufferAttribute,more:number[])=>{
-  const out:number[]=[];for(let f=0;f<old.count;f+=3){const i=[old.getX(f),old.getX(f+1),old.getX(f+2)];if(!i.some(k=>gone.has(k)))out.push(...i)}
+  const out:number[]=[];for(let f=0;f<old.count;f+=3){const i=old.getX(f),j=old.getX(f+1),k=old.getX(f+2);if(!gone.has(i)&&!gone.has(j)&&!gone.has(k))out.push(i,j,k)}
   for(let f=0;f<more.length;f+=3){
    const [i,j,k]=[more[f],more[f+1],more[f+2]];a.copy(o.at[j]).sub(o.at[i]);b.copy(o.at[k]).sub(o.at[i]);a.cross(b);if(a.lengthSq()<1e-22)continue
    c.copy(o.up[i]).add(o.up[j]).add(o.up[k]);if(a.dot(c)<0)out.push(n+i,n+k,n+j);else out.push(n+i,n+j,n+k)
