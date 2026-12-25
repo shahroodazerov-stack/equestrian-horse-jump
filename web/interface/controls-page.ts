@@ -55,7 +55,7 @@ const groups=():Group[]=>[
  {id:'camera',name:tr`Camera`,pic:'camera',lines:[
   {k:'cam',name:tr`Next camera`,says:tr`Follow, tactical, rider and six more.`,pic:'above'},
   {k:'centre',name:tr`Camera ahead`,says:tr`Also a double click on the picture.`},
-  {k:'hud',name:tr`Graphics`,says:tr`Name, time and course line, on or off.`}]},
+  {k:'hud',name:tr`Graphics|hud`,says:tr`Name, time and course line, on or off.`}]},
  {id:'game',name:tr`Game`,pic:'gate',lines:[
   {k:'line',name:tr`Follow the line`,says:tr`The horse is steered along the planned line.`,pic:'line1'},
   {k:'map',name:tr`Course guide`,says:tr`The clock stops.`,pic:'above'},
@@ -100,7 +100,7 @@ const moved=()=>{const p=padOf({layout:cfg().layout}),q=padOf(cfg());return padA
 export const layoutName=()=>moved()?tr`Your own`:layouts[cfg().layout]?.name??layouts[0].name
 const touched=()=>moved()||!!cfg().layout||!!cfg().swap||(['curve','deadzone','rumble','invert'] as const).some(k=>cfg()[k]!==defaults[k])||Object.entries(defaultKeys()).some(([k,v])=>cfg().bindings[k]!==v)
 function value(k:string){
- return k==='keyset'?keySets[keySetOf(cfg())]?.name??tr`Your own`:k==='layout'?layoutName():k==='swap'?sticks(cfg()).steer?tr`Right`:tr`Left`:optionValue(cfg(),find(k as 'curve'))
+ return k==='keyset'?keySets[keySetOf(cfg())]?.name??tr`Your own`:k==='layout'?layoutName():k==='swap'?sticks(cfg()).steer?tr`Right|side`:tr`Left`:optionValue(cfg(),find(k as 'curve'))
 }
 const label=(l:Line)=>`${l.name}: `+(values.has(l.k)?value(l.k):hasKey(l.k)?keyname(cfg().bindings[l.k]):tr`Controller`)
 const cells=(l:Line)=>values.has(l.k)?`<output><i class="less"></i>${value(l.k)}<i class="more"></i></output>`:`<output class="key">${keyCap(l.k)}</output><output class="but">${padCap(l.k)}</output>`

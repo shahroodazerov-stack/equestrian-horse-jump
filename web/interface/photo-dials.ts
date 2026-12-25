@@ -21,7 +21,7 @@ export function read(k:Dial,v:number):string{
   case 'focus':return v?v.toFixed(v<10?1:0)+' m':tr`Eye`
   case 'tilt':return (v>0?'+':v<0?'−':'')+Math.abs(v)+'°'
   case 'light':{const t=Math.abs(v).toFixed(1);return (t==='0.0'?'':v>0?'+':'−')+t}
-  case 'grid':return [tr`Off`,tr`Thirds`,tr`Level`][v]
+  case 'grid':return [tr`Off`,tr`Thirds`,tr`Level|bubble`][v]
  }
 }
 // One click on, and no further than the end of the scale.

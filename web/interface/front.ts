@@ -7,13 +7,13 @@ import {byEase,landOf,trails} from '../../content/country'
 import {intro,type Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {entrant,entryName,ordinal,teamFlag,titleOf} from '../app/format'
-import {relabelPage} from '../app/input'
+import {input,relabelPage} from '../app/input'
 import * as K from '../career'
 import {career} from '../app/pages/career'
 import {nextLesson,quickCourse,resumable} from '../app/pages/home'
 import {app} from '../app/state'
 import {announce,filesLink,legend,ui} from '../ui'
-import {counted,tr} from '../../content/text'
+import {counted,spelt,tr} from '../../content/text'
 import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
 import {giveBack} from './ladder-page'
@@ -55,7 +55,7 @@ export function now():Line{
  if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}
  if(learning)return {act:'lesson',name:tr`Ride`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
  if(n<0&&!riding()&&firstOffer())return {act:'first-class',name:tr`Ride`,fact:tr`London, 1.10 m`}
- const c=quickCourse(),where=c.circuit?stops[c.circuit.site].city+', ':''
+ const c=quickCourse(),where=c.circuit?spelt(stops[c.circuit.site].city)+', ':''
  // What is still open there: the best place so far, until it is won.
  const best=app.disk.career?.places[c.id]??0,so=best>1?tr`, ${ordinal(best)} so far`:best?tr`, won`:''
  return {act:'ride',name:tr`Ride`,fact:where+titleOf(c)+so}
@@ -70,7 +70,7 @@ function lines():[Line[],Line[]]{
  // The place that is named is the place one sees.
  const c=quickCourse(),next=now(),site=['first-night','night-off','night-home'].includes(next.act)?5:next.act==='first-class'?9:next.act==='ride'?c.circuit?.site:undefined,ride:Line={...next,...placeOf(site,at(c))}
  return [[...(riding()?[own,ride]:[ride,own.act==='career'?own:{act:'career',name:tr`New career`}]),{...clockLine(),...placeOf(lastPlace(app.disk))},...(day?[{...todayLine(true),pic:String(today(dayOf()).site)}]:[]),{act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),film:'rome'}],
-  [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:wildLine(),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'duel',name:tr`Two riders`,fact:tr`One computer, in turns`,film:'paris'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
+  [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:wildLine(),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'duel',name:tr`Two riders`,fact:input.device==='touch'?tr`One screen, in turns`:tr`One computer, side by side`,film:'paris'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
 }
 // Who is at the upper right: the rider of the career with the horse of this show, or the pair
 // of the last ride.
@@ -80,8 +80,9 @@ function pair(){
 }
 export function front(){
  giveBack();app.duel=app.clock=undefined
- // The first thing that anybody sees is the hall in which the first evening ends.
- const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'paris'}],[{act:'settings',name:tr`Settings`}]]:lines(),{p,with_}=pair()
+ // The first thing that anybody sees is the hall in which the first evening ends. Two who sit
+ // there together can begin with a race.
+ const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'paris'}],[...input.device==='touch'?[]:[{act:'duel',name:tr`Two riders`,fact:tr`One computer, side by side`,film:'rome'}],{act:'settings',name:tr`Settings`}]]:lines(),{p,with_}=pair()
  ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':`<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b><span>${with_}</span></p>`}</header><nav class="modes" aria-label="${tr`Main menu`}">${big.map(line).join('')}<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}</nav><footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span>${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
  announce(tr`${game}. Main menu.`)
  relabelPage()

@@ -6,7 +6,7 @@ import {label,type Course} from '../../content/courses'
 import {Happens,causeOf,type Call,type Cause,type Jump} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
-import {say} from '../../content/text'
+import {say,tr} from '../../content/text'
 
 export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
 export const words:Record<Word,string>={deep:'Too close',right:'Good take-off',long:'Too far off',rail:'Rail down',stop:'Stopped',out:'Ran out',water:'In the water',hit:'Hit it',lucky:'Touched it'}
@@ -51,6 +51,21 @@ export const whys:Record<Why,[string,string]>={
 export const phrase=(w:Why)=>say(whys[w][0])
 export const instead=(w:Why)=>say(whys[w][1])
 
+// For somebody whose horse chooses the distance by himself, as on the first night. Half of all
+// jumps are a little near or far then, and no key of his would have changed that: a fence that
+// stayed up is clear. What he has is the leg. Scripted beginners who gave it in every stride and
+// on the beat had none of 96 wide fences down, those who left out two of three had 17.
+const distances:Why[]=['wide','inside','deep','long','distance']
+export type Told={one:string,why?:string,next?:string,plain?:boolean}
+export function kindly(j:Judged,leg:boolean):Told{
+ const far=distances.includes(j.why),mine=!leg?undefined:j.why==='leg'?tr`Keep squeezing until take-off`:j.why==='fast'?tr`Leave out one squeeze`:undefined
+ if(j.fault){
+  const why=j.why==='wide'?phrase('spread'):far||j.why==='none'?'':phrase(j.why),next=mine?mine+'.':!leg?'':j.why==='wide'?instead('spread'):far?tr`Squeeze once a stride, on the beat.`:instead(j.why)
+  return {one:say(words[j.word]),why,next}
+ }
+ if(j.word==='lucky')return {one:tr`Just over`}
+ return mine?{one:mine}:{one:j.good?say(words.right):tr`Clear`,plain:true}
+}
 export type Judged={
  index:number,fence:string,tick:number,word:Word,why:Why
  faults:number      // that this fence cost
@@ -153,6 +168,7 @@ function named(j:Partial<Jump>,g:Course['g'][number],ride:Pick<Ride,'steps'|'eve
 // How far his body may be from the horse's before it is worth a word.
 export const allows={fold:.35,mouth:.35}
 export const near=.12 // Within a hand nobody would call it anything but right.
+const wide=.4        // From here on everybody sees that it was the spot.
 const enough=.2      // Below this risk all four feet have room left over.
 // One take-off, or a stop in front of the fence, with everything after it.
 export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Course,at:RideEvent):Judged{
@@ -185,6 +201,8 @@ export function judge(ride:Pick<Ride,'steps'|'events'|'fatigue'|'version'>,c:Cou
   // What the body of the rider did in the air is told where nothing else was to blame.
   const body:Why|undefined=(told.mouth??0)>allows.mouth?'mouth':(told.fold??0)<-allows.fold?'behind':(told.fold??0)>allows.fold?'ahead':undefined
   if(body&&['none','rider','height','leg'].includes(out.why))out.why=body
+  // A rail that fell half a stride from the right spot did not fall because it is high.
+  if(out.why==='height'&&fault&&Math.abs(told.off??0)>=wide)out.why=told.off!<0?'deep':'long'
  }else if(at.approach&&ride.version>=5){
   const {list,off,early}=shares(ride,c,at),danger=at.approach[4]
   out.off=Math.abs(off)<.005?0:off;out.call=off<=-near?'deep':off>=near?'long':'right'

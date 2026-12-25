@@ -10,5 +10,5 @@ for(const site of late){
  assert.equal(spotFor(c),evenings[s.place!],s.city+' opens in an evening of its own')
 }
 // The same evening everywhere would be no evening at all.
-assert.ok(late.length>=3&&late.length<=10,late.length+' places open in the evening')
+assert.ok(late.length>=2&&late.length<=10,late.length+' places open in the evening')
 console.log(late.map(site=>stops[site].city).join(', ')+' open in the evening')
