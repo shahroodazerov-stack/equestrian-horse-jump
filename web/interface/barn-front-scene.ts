@@ -164,6 +164,8 @@ export async function barnScene(r:T.WebGLRenderer,models:Models,idle:Float32Arra
    dust.step(Math.min(dt,.25),time,b.at,light.motes);air.step(time);dawn.step(time);prizes.step(time);puss?.step(dt,now.from,b.at(.05,1.5,.7),walk.walking)
   },
   ready:()=>set.ready(),
+  // The canvas goes to somebody else for a while, and comes back.
+  sleep(){set.sleep()},wake(){set.wake();cut=true},
   draw(w:number,h:number){const f=sheet[shape(w,h)],a=w/h,W=a<f.wide?h*f.wide:w;set.draw(now,W,W/f.wide,cut);cut=false},
   dispose(){over=true;puss?.dispose();horse.head.remove(collar);hung.dispose();prizes.dispose();dawn.dispose();others.dispose();dust.dispose();air.dispose();b.dispose();set.dispose();restThings()}
  }

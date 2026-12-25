@@ -130,12 +130,16 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
    .replace('#include <lights_fragment_maps>','')
    .replace('#include <lights_fragment_end>',`
-    {float open2=clamp(open_*1.15,.16,1.);vec3 Nb=normalize(bent_+.35*normalize(vNormal));
+    {// By day and under a peak an eye is a dark slit. In photographs of riders the ball is darker than the skin round it, white
+     // and iris hardly differ, and at most one small dull light stands in it: brow, lid and lashes keep the sky away, and what
+     // is left comes from below. Ours shone out of the shade. In a hall and at dusk the lamp beside the lens lights it.
+     vec3 kind_=besideLens();float peak_=kind_.g>0.?0.:1.;
+     float open2=clamp(open_*1.15,.16,1.);vec3 Nb=normalize(bent_+.35*normalize(vNormal));
      vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2*stand_+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
-     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
+     reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_)*mix(1.,.50,peak_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.45*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
-     reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
+     reflectedLight.indirectSpecular+=mix(1.,stand_,.5)*mirror(r,geometryViewDir,.03)*mix(1.,.55,peak_)*f*wet_*mix(1.7,1.15,iris_)*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The light in the eye: the brightest patch of sky below the peak, on the side of the sun. Where it stands follows
      // from the lens, but it is kept where a photographer wants it, high at the edge of the iris and never in the pupil,
      // and below the lid. Both eyes have it in the same place, or they look at two things. From far away it is less
@@ -146,11 +150,11 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
       vec3 ahead_=turn*vec3(1.,0.,0.);float t0=clamp((atan(ahead_.z*side_,ahead_.x)-lids[k_])/lids[k_+1],-1.,1.),roof_=mix(lids[k_+2],lids[k_+3],t0*.5+.5)+sqrt(1.-t0*t0)*(lids[k_+4]+lids[k_+5]*t0+lids[k_+6]*t0*t0)-shut*.72-asin(ahead_.y);
       vec2 at_=half_.yz/.52;at_.x=clamp(at_.x,.34,.62);at_*=clamp(length(at_),.52,.70)/max(length(at_),1e-3);at_.x=min(at_.x,roof_/LIM-.26);
       vec2 off_=normalize(transpose(frame_)*clear_).yz/.52-at_;float soft2=length(fwidth(off_)),wide_=max(.155,.55*soft2);
-      reflectedLight.indirectSpecular+=smoothstep(wide_*1.18,wide_*.72,length(off_*vec2(1.,.82)))*pow(.155/wide_,1.7)*(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)+1.4*besideLens())*.30*wet_*step(.0,b_.x)*(1.-shut);
+      reflectedLight.indirectSpecular+=smoothstep(wide_*1.18,wide_*.72,length(off_*vec2(1.,.82)))*pow(.155/wide_,1.7)*(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)+1.4*besideLens())*mix(.30,.11,peak_)*wet_*step(.0,b_.x)*(1.-shut);
      #endif
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
-     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95*(1.-.55*full_*smoothstep(.45,.85,abs(t_)));
+     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*mix(.95,.55,peak_)*(1.-.55*full_*smoothstep(.45,.85,abs(t_)));
      // Full to the brim it has small lights of its own, one below the light in the eye and one towards the corner.
      #if NUM_DIR_LIGHTS>0
      if(full_>0.){float s2=sign((turn*(transpose(frame_)*directionalLights[0].direction)).z),w2=max(.020,1.2*fwidth(dd));vec2 a2_=vec2((az-lids[k_])-.16*s2,(dd-hi_*.62)*2.4),b2_=vec2((az-lids[k_])+.40*s2*side_*side_,(dd-hi_*.55)*2.6);
@@ -159,6 +163,6 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      }`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-13'
+ m.customProgramCacheKey=()=>'living-eye-14'
  return m
 }

@@ -1,6 +1,7 @@
 // The lie of the land around a cross-country track. Under the hooves it is
 // exactly the ground of the simulation. From there it eases into hills, a
 // river bed, a lake or dunes. One grid serves drawing, planting and water.
+import {wholeOf} from '../content/stretch'
 import * as T from 'three'
 import {groundAt,stepsAt,suggested,terrain,len,type Course,type P} from '../content/courses'
 import {riverOf,tide,inWater} from '../content/country'
@@ -33,8 +34,9 @@ export type Relief={c:Course,b:Biome,x0:number,z0:number,nx:number,nz:number,h:F
  // How well a place is looked after for a fence, from 0 to 1: nothing grows wild where it is mown.
  kept:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
 const made=new Map<string,Relief>()
-export function relief(c:Course):Relief|undefined{
- const id=c.land
+export function relief(from:Course):Relief|undefined{
+ // A part of a course lies in the landscape of all of it.
+ const c=wholeOf(from),id=c.land
  if(!id)return
  const old=made.get(id);if(old&&old.c===c)return old
  const b=biomes[id],{f,r,l}=riverOf(c)!

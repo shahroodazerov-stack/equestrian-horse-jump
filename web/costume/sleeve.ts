@@ -65,7 +65,7 @@ export type SleeveLook={tone:T.Color,cloth:'wool'|'silk'|'knit',second?:T.Color,
 type Bend={reach:{value:number},elbow:{value:T.Vector3},upper:{value:T.Vector3}}
 function cloth({tone,cloth,second,pipe,stud=[.60,.43,.17,.30,1]}:SleeveLook,{reach,elbow,upper}:Bend){
  const knit=cloth==='knit',silk=cloth!=='wool',cuff=knit?.030:.019,pale=tone.clone().lerp(new T.Color(1,1,1),.25)
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:knit?.86:silk?.46:.80,sheen:silk&&!knit?.30:.12,sheenRoughness:silk&&!knit?.32:.55,sheenColor:pale,side:T.DoubleSide,specularIntensity:silk&&!knit?.8:.55})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:knit?.86:silk?.46:.80,sheen:silk&&!knit?.30:.12,sheenRoughness:silk&&!knit?.32:.55,sheenColor:pale,side:T.DoubleSide,specularIntensity:silk&&!knit?.6:.3})
  dress(m,'sleeve-'+cloth,{weaves_:weaves,dye:{value:tone},pipe:{value:pipe??second??tone},piped:{value:pipe?1:0},stud:{value:new T.Vector4(...stud.slice(0,4) as [number,number,number,number])},studMetal:{value:stud[4]},strain_:{value:new T.Vector4()},stood_:{value:new T.Vector3()},arms_:{value:new T.Vector2()}},`
   uniform vec3 dye,pipe${knit?',elbow_':''};uniform vec4 stud,strain_;uniform vec3 stood_;uniform vec2 arms_;uniform float piped,studMetal;vec3 tl_;float relief_,rub_,knot_,near_;
  `+bumpOf,`

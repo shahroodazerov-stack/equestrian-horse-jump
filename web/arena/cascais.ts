@@ -14,8 +14,9 @@ import {Face,bracket,courses,dial,hip} from './joinery'
 import {arches,ball,column,covered,dice,parapet,pool,sash,shadeOf,swell,urn,type Lift,type Shape} from './masonry'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
-import {aired,massif,mound,ripple,wilds} from './sward'
+import {aired,mound,ripple,wilds} from './sward'
 import {paint,settle} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,exp,hypot,max,min,round,floor}=Math
 type M=T.Material
@@ -144,7 +145,7 @@ function kitchens(root:T.Object3D,low:boolean){
  const b=new Body(),f=new Face(b,2,9,186,PI+.05),W=white(),S=stone(),C=clay(),n=low?14:28;f.box(paint('stone',0xc9b792),-52,52,-14,0,-24,9,'b');parapet(f,S,-52,52,0,8.6,1.2,low,6);for(const [u0,u1,h,o] of [[-46,-16,13,0],[-16,14,17,2.4],[14,46,12,0]]){f.box(W,u0,u1,0,h,-20,o,'b');f.box(S,u0-.4,u1+.4,h-.3,h+.3,-20.4,o+.5);hip(f,{u0:u0-.8,u1:u1+.8,o0:-20.8,o1:o+.8,v:h+.3,rise:4.4,tiles:C,trim:S,step:low?1.4:.6})}
  arches(f.turned(0,0,2.5,0),W,{u0:-15,u1:13,n:5,v0:0,v1:6.6,w:4,spring:3.2,rise:1.3,deep:1,trim:S,glass:paint('render',0x6b625a),low});for(const [u0,u1,o,k] of [[-46,-16,.05,6],[-16,14,2.45,5],[14,46,.05,6]])for(let i=0;i<k;i++){const u=u0+(i+.5)*(u1-u0)/k,g=f.turned(0,0,o,0);for(const e of [-.75,.75]){g.box(S,u+e-.8,u+e+.8,8.0,11.6,0,.12,'k');g.box(glass(),u+e-.52,u+e+.52,8.2,11.2,.12,.16,'k')}g.box(cobalt(),u-1.6,u+1.6,7.2,7.8,0,.1,'k');if(o<1)sash(g,u,2,1.4,2.6,0,S,glass(),low,2,3,.2)}
  for(const s of [-1,1]){const [x,,z]=f.at(s*8.6-1,0,-12),y=9;b.turn(W,x,z,[[7.6,y+13],[7.6,y+19],[7.3,y+20],[6.2,y+27],[4.6,y+35],[3.1,y+42],[2.3,y+46],[2.6,y+46.6],[2.6,y+47.4],[1.9,y+47.6],[1.9,y+49]],n);b.turn(S,x,z,[[7.9,y+18.7],[7.9,y+19.6],[7.4,y+19.8]],n);b.turn(paint('render',0x57504a),x,z,[[1.95,y+47.8],[1.95,y+48.7]],n)}
- far(root,b,'Palace with two chimneys',1.1,1.05);hills(root,{name:'Woods inland',h:64,z:470,k:5,murk:1.8,low,wave:3.3,seed:57,cloth:['#6d7d49','#7f8a52','#5e6f41','#93935c'],wood:['#2f4a2c','#3c5735','#29412a','#4b6538'],trees:7600})
+ far(root,b,'Palace with two chimneys',1.1,1.05);hills(root,{name:'Woods inland',dry:true,h:64,z:470,k:5,murk:1.8,low,wave:3.3,seed:57,cloth:['#6d7d49','#7f8a52','#5e6f41','#93935c']})
 }
 // Between the rail and the sea a walk of small split stones, white walls, lamps in green iron.
 function walk(k:Work,low:boolean){
@@ -166,7 +167,7 @@ function behindTheWall(k:Work,land:T.Object3D,low:boolean){
 function build(m:Making){
  const {k,end}=begin(m,()=>1,2911),low=m.low,land=group(m.sc);land.name='Cascais';// The ocean comes to the foot of the walk. Between the fort and the villas nothing stands before it.
  const ocean=group(land);pool(ocean,{x0:62.2,x1:1500,z0:-1300,z1:37,y:.05,colour:0x2c6c8c,name:'Ocean',lift:reach,gleam:[49.5,7.5,1.35]});pool(ocean,{x0:-80,x1:62.2,z0:-1300,z1:-128,y:.05,colour:0x2c6c8c,name:'Ocean behind the wall',lift:reach});aired(ocean,7,1);wall(k,land,low);behindTheWall(k,land,low);walk(k,low);palace(land,low);light(land,low);kitchens(land,low)
- massif(land,wilds(1.7,1.8,{rock:0xa7a08f,rock2:0x6f6a5e,wood:0x23401f,wood2:0x4f6c38,steep:.42,crown:9}),{x0:-520,x1:1080,z0:-730,z1:-350,nx:low?90:230,nz:low?28:72,h:heights,name:'Ridge of the moon'});pena(land,low)
+ vista(land,'cascais',{name:'Ridge of the moon',low,sun:[52,50],murk:1.8,k:2,mist:2,damp:46});pena(land,low)
  // Rocks under the lighthouse, worn by the ocean.
  const h=(x:number,z:number)=>{const n=ripple(x*.12,z*.12),q=ripple(x*.4,z*.4),e=max(0,1-hypot((x-44)/30,(z+124)/15)**3),d=max(0,1-hypot((x-74)/31,(z+114)/20)**3),c=max(exp(-(((x-65.5)/2.6)**2))*(z<34?1:0),exp(-(((z-37)/3)**2)))*(z>-104?1:0);return max(max(e*8.6,d*3.6)*(.7+.5*n)+1.6*(q-.5)*max(e,d),c*(2.6*q-.35*n))-1.2};mound(land,wilds(1,1,{rock:0xa3957b,rock2:0x5f584b,wood:0x4d6034,wood2:0x7a8650,steep:.9,crown:3}),{x0:4,x1:132,z0:-146,z1:44,nx:low?50:128,nz:low?60:150,h,name:'Rocks'})
  const root=end();root.name='Walk by the sea';return root

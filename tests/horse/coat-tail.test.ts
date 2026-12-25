@@ -18,10 +18,16 @@ import {mare} from '../rig-canvas'
  // says which one is drawn. 112 000 close up (146 000 until round 12), and no strand goes into a shadow or a mirror.
  const count=(single.geometry as T.InstancedBufferGeometry).instanceCount*single.geometry.drawRange.count/3;assert(count>50000&&count<=115000,`${count} triangles of single strands`);assert(!single.castShadow)
 }
-// Neither single strands nor short hair on low, and on high no more than agreed.
+// No short hair on low, and on high no more than agreed. The tail is single strands on low as well: the bands of cards that hung
+// there in their place looked like another horse. But all of it, with the dark locks under it and both eyes, costs less than
+// the cards and the eyes did (7 600 triangles).
 const whole=(o:T.Object3D)=>{while(o.parent)o=o.parent;return o as T.Group}
 const low=whole(pair(await mare(true),0,0,true,schooling).horse)
-assert(!low.getObjectByName('Tail strands')&&!low.getObjectByName('Short hair'))
+assert(!low.getObjectByName('Short hair'))
+{const o=low.getObjectByName('Tail strands') as T.Mesh,g=o.geometry as T.InstancedBufferGeometry,locks=low.getObjectByName('Tail') as T.Mesh,camera=new T.PerspectiveCamera(50,16/9,.1,100);camera.position.set(-9,2.4,0);camera.updateMatrixWorld()
+ for(const q of [o,locks])q.onBeforeRender(undefined as unknown as T.WebGLRenderer,new T.Scene(),camera,q.geometry,q.material as T.Material,undefined as unknown as T.Group)
+ let eyes=0;low.traverse(q=>{if(q instanceof T.Mesh&&q.geometry instanceof T.SphereGeometry)eyes+=q.geometry.index!.count/3})
+ const all=(g.instanceCount*g.drawRange.count+locks.geometry.drawRange.count)/3+eyes;console.log(`tail and eyes on low ${all} triangles`);assert(g.instanceCount>200&&all<7600)}
 const {horse}=pair(await mare(false),0,0,false,schooling) as unknown as {horse:T.SkinnedMesh},rich=whole(horse)
 const fur=rich.getObjectByName('Short hair') as T.SkinnedMesh,g=fur.geometry as T.InstancedBufferGeometry
 assert(g.instanceCount*g.index!.count/3<=120000)
