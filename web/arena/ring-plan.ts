@@ -4,6 +4,7 @@ import {entryOf} from './entry'
 import type {Course} from '../../content/courses'
 import {floorOf,inside,sheet} from '../../content/small'
 import {tracks} from '../show/plan'
+import {postPlace} from '../venue/line-place'
 const {abs,min,max,atan2,round,sqrt,PI}=Math
 // Math.hypot guards against overflow and takes ten times as long.
 const hypot=(a:number,b:number)=>sqrt(a*a+b*b)
@@ -22,7 +23,7 @@ export function room(c:Course){
  for(const g of c.g){
   const [x,z]=[g.p[0],-g.p[1]],[dx,dz]=[g.d[0],-g.d[1]],mid=(s:number)=>({x:x+dx*s,z:z+dz*s,dx,dz})
   // Start and finish have a sign on either side.
-  if(!g.k){boxes.push({...mid(0),l:3.5,w:g.w/2+2.6});continue}
+  if(!g.k){boxes.push({...mid(0),l:3.5,w:Math.max(...[-1,1].map(s=>postPlace(c,g,s)?.at??0),g.w/2+.14)+2.46});continue}
   // The fence with its wings and beds, and the ground of take-off and landing.
   boxes.push({...mid(-g.l/2+g.l),l:g.l/2+1.5,w:g.w/2+4.5},{...mid(g.l/2),l:g.l/2+11,w:g.w/2+1.2})
  }

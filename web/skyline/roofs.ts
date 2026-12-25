@@ -23,6 +23,16 @@ export function clutter(s:Site,W:number,D:number,y:number,skin:number,seed:numbe
 export function mast(s:Site,u:number,w:number,y:number,h:number,r:number,skin:number,tint=0x9aa0a2){
  s.round(u,w,[[r,y],[r*.8,y+h*.35],[r*.5,y+h*.37],[r*.42,y+h*.68],[r*.22,y+h*.7],[.16,y+h]],6,skin,tint);s.lamp(u,y+h+.6,w,0xff2a14,5,1,1.25);if(h>30)for(const t of [.36,.69])for(const e of [-1,1])s.lamp(u+e*r*.8,y+h*t,w+r*.6,0xff2a14,2.4,1)
 }
+// What no architect ever drew and every roof has: aerials of the telephone in threes, a cradle for the men who
+// clean the glass, huts, pipes, a rail, and now and then a garden. It is what keeps the edge from being a line.
+export function fringe(s:Site,W:number,D:number,y:number,skin:number,seed:number,low:boolean,way:'glass'|'stone'='stone'){
+ const r=(n:number)=>luck(seed,n,91),a=W/2,d=D/2;for(let i=0;i<(low?1:3);i++){const u=(i-1)*a*.92+(r(i)-.5)*3;if(r(i+4)<.7)for(let j=0;j<3;j++)s.lump(u+j*.85-.22,u+j*.85+.22,d-.5,d-.15,y+.3,y+2.2+.9*r(j+7),skin,0xc9ccca)}
+ const u=(r(11)-.5)*W*.5,h=2.4+2.2*r(12);s.lump(u-W*(.08+.1*r(13)),u+W*(.06+.1*r(14)),-d*.5,d*(.1+.5*r(15)),y,y+h,skin,way==='glass'?0x6f787b:0x8d7c69);if(low)return
+ for(let i=0;i<4;i++){const v=(r(20+i)-.5)*W*.86,g=.5+1.3*r(24+i);s.lump(v-g,v+g,d*.2,d*.8,y,y+.8+1.8*r(28+i),skin,[0x8a8e8c,0xa5a196,0x5e6264,0x77706a][i])}
+ for(let i=0;i<3;i++){const v=(r(32+i)-.5)*W*.9;s.strut([v,y,d*.6],[v+.1,y+3+5*r(35+i)**2,d*.6],.13,skin,dark)}
+ if(way==='glass'){const v=(r(40)<.5?-1:1)*a*(.3+.4*r(41));s.lump(v-1.3,v+1.3,d-4,d-1.6,y,y+1.8,skin,0xb9b6aa);s.strut([v,y+1.6,d-2.6],[v+1.2,y+4.4,d-1],.22,skin,0xb9b6aa);s.strut([v+1.2,y+4.4,d-1],[v+4.6,y+3.7,d+1.6],.18,skin,0xb9b6aa);if(r(42)<.5){const t=y-9-28*r(43);s.strut([v+3.4,y+3.6,d+.9],[v+3.4,t+1.2,d+.9],.05,skin,dark);s.strut([v+6,y+3.6,d+.9],[v+6,t+1.2,d+.9],.05,skin,dark);s.lump(v+2.6,v+6.8,d+.4,d+1.2,t,t+1.2,skin,0xc87a2c)}}
+ else if(r(44)<.34)for(let i=0;i<5;i++){const v=-a*.8+i*W*.17+r(45+i),q=1+1.1*r(50+i);s.round(v,d-2.4,[[q*.5,y+.3],[q,y+q],[q*.7,y+q*1.9],[.1,y+q*2.3]],6,skin,[0x3c4c2b,0x4c5a30,0x566038][i%3],part.leaf)}
+}
 const ring=(w:number,d:number):[number,number][]=>[[-w,d],[w,d],[w,-d],[-w,-d]]
 const eight=(w:number,d:number,c:number):[number,number][]=>[[-w+c,d],[w-c,d],[w,d-c],[w,-d+c],[w-c,-d],[-w+c,-d],[-w,-d+c],[-w,d-c]]
 export {eight,ring}
@@ -33,7 +43,7 @@ export function crown(s:Site,kind:Crown,w:number,d:number,y:number,skin:number,l
  if(kind==='pyramid'){
   // Steep copper with dormers, a lantern of stone and a needle.
   const h=w*2.9,a=ring(w*.94,d*.94),m=ring(w*.46,d*.46),b=ring(w*.15,d*.15),p=part.plain;s.tube(ring(w*1.02,d*1.02),ring(w*1.02,d*1.02),y-1.2,y+.9,skin,p,tint);s.tube(a,m,y+.9,y+h*.52,skin,p,copper);s.tube(m,b,y+h*.52,y+h,skin,p,0x8bb8a5)
-  for(let j=0;j<n+1;j++)for(const e of [-1,0,1]){if(j===2&&e)continue;const t=.08+.17*j,r=1-.92*t,u=e*w*.48*r,v=y+.9+h*.52*t*1.9;for(const f of [0,1]){const o=s;if(f)o.lump(-w*r*.96,-w*r*.7,u-1,u+1,v,v+3.2,skin,tint);else o.lump(u-1,u+1,d*r*.7,d*r*.96,v,v+3.2,skin,tint)}}
+  for(let j=0;j<n+1;j++)for(const e of [-1,0,1]){if(j===2&&e)continue;const t=.08+.17*j,r=1-.92*t,u=e*w*.48*r,v=y+.9+h*.52*t*1.9;for(const f of [0,1]){const o=s;if(f){o.lump(-w*r*.96,-w*r*.7,u-1,u+1,v,v+3.2,skin,0x6d9c8a);o.lump(-w*r*.965,-w*r*.95,u-.55,u+.55,v+.5,v+2.5,skin,0x20282a)}else{o.lump(u-1,u+1,d*r*.7,d*r*.96,v,v+3.2,skin,0x6d9c8a);o.lump(u-.55,u+.55,d*r*.95,d*r*.965,v+.5,v+2.5,skin,0x20282a)}}}
   s.tube(eight(w*.17,d*.17,w*.05),eight(w*.17,d*.17,w*.05),y+h*.93,y+h*1.16,skin,part.lamp,0xffd7a0,.9);s.round(0,0,[[w*.24,y+h*1.16],[w*.1,y+h*1.3],[.2,y+h*1.62]],8,skin,copper);s.lamp(0,y+h*1.63,0,0xff2a14,4,1,1.2);return y+h*1.62}
  if(kind==='lantern'){
   // An open belfry with eight sides, lit from within, under a cap.

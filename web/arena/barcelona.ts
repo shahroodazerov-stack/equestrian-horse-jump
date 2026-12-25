@@ -14,8 +14,9 @@ import {Face,membrane,plan,towers,type Tier} from './joinery'
 import {arches,ball,column,dice,parapet,sash} from './masonry'
 import {P,begin,flank,type Work} from './parts'
 import type {Setting} from './places'
-import {aired,massif,ripple,wilds} from './sward'
+import {aired,ripple} from './sward'
 import {paint,settle,shelter} from './surfaces'
+import {vista} from './vista'
 
 const {sin,cos,PI,abs,exp,hypot,max,min,round,floor,sqrt}=Math
 type M=T.Material
@@ -166,13 +167,13 @@ function palace(root:T.Object3D,low:boolean){
  f.box(W,-13,13,-20,20,-22,3,'b');f.box(S,-14,14,19.4,20.6,-23,4);arches(f.turned(0,0,3.1,0),W,{u0:-12,u1:12,n:3,v0:0,v1:19,w:5,spring:9,deep:1,glass:G,trim:S,low});for(const u of [-12.4,-4.2,4.2,12.4]){const p=f.at(u,0,4.4);column(b,S,p[0],p[1],p[2],18,.8,low)}dome(0,-11,10.5,20,8);for(const s of [-1,1]){dome(s*24,-9,4.6,15,4);f.box(W,s*48-4.5,s*48+4.5,-20,31,-16,-7,'b');f.box(S,s*48-5.2,s*48+5.2,30,31.4,-16.7,-6.3);dome(s*48,-11.5,3.9,31,2.5);f.box(G,s*48-1.6,s*48+1.6,20,28,-7,-6.8,'k')}
  // Terraces with cascades come down towards the street.
  for(let j=0;j<4;j++){const o=6+j*9,v=-3-j*4;f.box(paint('stone',0xcbb68d),-40+j*3,40-j*3,v-6,v,2,o+9,'kb');parapet(f,S,-40+j*3,-7,v,o+8.6,1.1,low,5);parapet(f,S,7,40-j*3,v,o+8.6,1.1,low,5);f.box(paint('glass',0xc7dde0),-5,5,v-4,v-.1,o+9,o+9.3,'k')}
- far(root,b,'Palace of the exhibition',1.2,1.1);hills(root,{name:'Hill by the harbour',h:62,z:420,k:4,murk:1.9,low,wave:4.2,seed:83,cloth:['#66753f','#7b8448','#586a38','#8d8a55'],wood:['#2f4527','#3c5330','#28401f','#4b6236'],trees:7000})
+ far(root,b,'Palace of the exhibition',1.2,1.1);hills(root,{name:'Hill by the harbour',dry:true,h:62,z:420,k:4,murk:1.9,low,wave:4.2,seed:83,cloth:['#66753f','#7b8448','#586a38','#8d8a55']})
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,3111),low=m.low,land=group(m.sc);land.name='Barcelona';terrace(k,land,low)
  const p=new Body();pavilion(p,-54,-88,1.35,31,low,.3);pavilion(p,57,-80,.95,20,low,-.2);const g=group(land);p.into(g);settle(g);g.name='Pavilions of tile'
  const h=new Body();[[-34,-112,.1,19,5],[-15,-116,.04,18,5],[3,-117,0,17,4],[21,-117,-.05,20,5],[41,-114,-.12,17,5],[60,-108,-.24,19,4]].forEach(([x,z,a,w,n],i)=>house(h,x,z,a,w,n,i,low));const e=group(land);h.into(e);settle(e);e.name='Houses of the new town'
- massif(land,wilds(2.3,1.9,{rock:0xb79a72,rock2:0x8c7454,wood:0x2a4526,wood2:0x5d7538,steep:.3,crown:8}),{x0:-760,x1:560,z0:-900,z1:-380,nx:low?90:220,nz:low?30:76,h:heights,name:'Wooded hill'});church(land,low);basilica(land,low);towers(land,city(),{murk:2.4,k:2.2,name:'City to the sea'});palace(land,low)
+ vista(land,'barcelona',{name:'Wooded hill',low,sun:[128,36],murk:2.1,k:1.9,mist:1.2,damp:40});church(land,low);basilica(land,low);towers(land,city(),{murk:2.4,k:2.2,name:'City to the sea'});palace(land,low)
  const root=end();root.name='Winding bench';return root
 }
 const spread=(i:number)=>{const s=sin(i*127.1+3)*43758.5453;return s-floor(s)}

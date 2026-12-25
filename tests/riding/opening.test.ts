@@ -26,5 +26,6 @@ for(const site of stops.keys()){
  for(const c of [now[0],now[2]])if(shortened(c))assert.ok(cut(c).g.length-2>5,c.id+' has a jump-off')
  const big=sundayOf(now);assert.ok(big,stops[site].city+' has a small course');const s=sunday(big);assert.ok(s.g.length-2>8&&cut(s).g.length-2>4,s.id);if(big.id!==plainId(big.id))assert.ok(!early(s.g),s.id)
 }
-assert.ok(kinder>60&&kinder>same)
+// Seventeen of the 32 venues have drawn courses by now, which begin kindly of themselves.
+assert.ok(kinder+same===4*[...stops.keys()].filter(s=>!drawnAt(s)).length&&kinder>same*2,`${kinder} and ${same}`)
 console.log(`${kinder} courses begin more kindly, ${same} did already`)

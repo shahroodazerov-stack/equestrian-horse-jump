@@ -1,16 +1,17 @@
 // Miami Beach, with the ring on the sand. Four hotels of the thirties look down
-// on it: round corners, eyebrows over the windows, fins, neon that is still on
-// in the morning. A striped awning in eight waves runs over the rows. On the
+// on it: round corners, eyebrows over the windows, fins, neon that sleeps until
+// dusk. A striped awning in eight waves runs over the rows. On the
 // other side the ocean, lifeguard towers in ice cream colours and a white ship.
 import * as T from 'three'
 import {group} from '../mesh'
 import type {Making} from '../tribunes'
 import {lamp} from '../bulbs'
-import {crescent} from './behind'
 import {Body,type P3} from './body'
 import {herd,loft,masts,schooling,tables} from './far-end'
-import {motor} from './lived'
-import {Face,limb,membrane,neon,plan,towers,type Tier,type Tube} from './joinery'
+import {asleep,hotel,type Hotel} from './hotels'
+import {lot,motor,washed} from './lived'
+import {plan as city} from '../skyline/miami'
+import {Face,limb,membrane,neon,type Tube} from './joinery'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
 import {aired} from './sward'
@@ -48,45 +49,13 @@ function stand(m:Making,tubes:Tube[]){
 }
 
 // ---------------------------------------------------------------- hotels
-type Hotel={x:number,w:number,d:number,floors:number,wall:number,trim:number,glow:number,glow2:number,name:string,tower:number,round:number,fins:number}
-const storey=3.35,base=5.2
+// Built one after another between 1934 and 1941, see hotels.ts.
 const row:Hotel[]=[
- {x:-86,w:29,d:19,floors:9,wall:0xf6c6bb,trim:0xfffaf0,glow:pink,glow2:aqua,name:'HALF MOON',tower:.28,round:1,fins:3},
- {x:-52,w:31,d:18,floors:7,wall:0xfdf6e6,trim:0x67bfb9,glow:aqua,glow2:pink,name:'SEAGRAPE',tower:-.02,round:1,fins:1},
- {x:-20.5,w:25,d:18,floors:9,wall:0xf8d98c,trim:0xfffaf0,glow:amber,glow2:pink,name:'CORAL TIDE',tower:.3,round:1,fins:3},
- {x:8,w:26,d:17,floors:6,wall:0xaed9d8,trim:0xfffaf0,glow:violet,glow2:aqua,name:'SALT & SUN',tower:-.3,round:1,fins:2}]
+ {x:-86,w:29,d:19,floors:9,wall:0xeeb3a6,band:0xf6e6d2,stem:0xf3c9b8,trim:0xf8f0df,glow:pink,glow2:aqua,name:'HALF MOON',tower:-.16,fins:3,way:0},
+ {x:-52,w:31,d:18,floors:7,wall:0xf6efdf,band:0x5fa9a3,stem:0xf6efdf,trim:0xf3ead6,glow:aqua,glow2:pink,name:'SEAGRAPE',tower:-.12,fins:1,way:1},
+ {x:-20.5,w:25,d:18,floors:9,wall:0xf0d9a2,band:0xd98f5c,stem:0xf4e6c4,trim:0xf8f1e0,glow:amber,glow2:pink,name:'CORAL TIDE',tower:.3,fins:3,way:2},
+ {x:8,w:26,d:17,floors:6,wall:0xa6cfcd,band:0xe9dfc8,stem:0x86b9ba,trim:0xf8f1e2,glow:violet,glow2:aqua,name:'SALT & SUN',tower:-.3,fins:2,way:3}]
 const line=-90
-function hotel(k:Work,g:Hotel,tubes:Tube[],low:boolean){
- const {b}=k,f=new Face(b,g.x,0,line-(g.d>18?2:0),0),W=paint('render',g.wall),S=paint('render',g.trim),G=paint('glass',0x4b8088),h=g.w/2,R=4.6,top=base+g.floors*storey,q=low?5:10,D=paint('render',new T.Color(g.wall).multiplyScalar(.82).getHex())
- // Round corners in the walls and in everything that runs around them.
- const corner=(m:T.Material,r:number,v0:number,v1:number,cap=0)=>{for(const s of [-1,1]){const c=f.at(s*(h-R),0,-R);b.turn(m,c[0],c[2],cap?[[r,v0],[r,v1],[r-cap,v1]]:[[r,v0],[r,v1]],q,[0,1,0],undefined,s>0?0:-PI/2,s>0?PI/2:0);if(cap)b.turn(m,c[0],c[2],[[r-cap,v0],[r,v0]],q,[0,1,0],undefined,s>0?0:-PI/2,s>0?PI/2:0)}}
- const belt=(m:T.Material,o:number,v0:number,v1:number)=>{f.box(m,-h+R,h-R,v0,v1,-.4,o,'klr');for(const s of [-1,1]){const e=f.turned(s*h,0,-R,s*PI/2);e.box(m,s>0?0:-(g.d-R),s>0?g.d-R:0,v0,v1,-.4,o,'klr')}corner(m,R+o,v0,v1,o+.4)}
- f.sheet(W,-h+R,base,h-R,top+1.1);for(const s of [-1,1]){const e=f.turned(s*h,0,-R,s*PI/2);e.sheet(W,s>0?0:-(g.d-R),base,s>0?g.d-R:0,top+1.1)}corner(W,R,base,top+1.1);f.box(W,-h+.2,h-.2,0,top,-g.d-.4,-g.d,'b');b.quad(paint('stone',0xc9c2b2),f.at(-h+1,top,-1),f.at(h-1,top,-1),f.at(h-1,top,-g.d),f.at(-h+1,top,-g.d))
- // One floor after another: ribbon of glass round the corner, single windows between, an eyebrow above.
- const t0=g.tower*g.w,tw=2.7+g.fins*.35
- for(let j=0;j<g.floors;j++){const v=base+j*storey+1.05,H=1.65;corner(G,R+.03,v,v+H);for(const s of [-1,1]){const c=f.at(s*(h-R),0,-R);for(let i=1;i<4;i++){const a=(s>0?0:-PI/2)+i*PI/8;b.slab(S,c[0]+(R+.06)*sin(a),v+H/2,c[2]+(R+.06)*cos(a),.12,H,.12,'tb')}const e=f.turned(s*h,0,-R,s*PI/2),n=3;for(let i=0;i<n;i++){const u=s*(2.6+i*3.7);e.box(G,u-1.1,u+1.1,v,v+H,0,.05,'k');e.box(S,u-.05,u+.05,v,v+H,.05,.12,'ktb')}}
-  const n=round((g.w-2*R)/3.3);for(let i=0;i<n;i++){const u=-h+R+(i+.5)*(g.w-2*R)/n;if(abs(u-t0)<tw+.9)continue;const w=1.12;f.window(k,u,v,2*w,H,{frame:S,bars:[3,2],out:.02,wide:.09,sill:false})}
-  belt(S,.78,v+H+.22,v+H+.4);if(j<g.floors-1&&!low)belt(D,.07,v-.5,v-.32)
-  // Every other floor has balconies like the rail of a ship.
-  if(j%2&&!low)for(const s of [-1,1]){const u=s*(h-R-2.2);if(abs(u-t0)<tw+3)continue;f.box(S,u-2.2,u+2.2,v-1.1,v-.9,0,1.5,'k');for(const y of [.35,.65,.95])b.pipe(P.white(),[f.at(u-2.2,v-.9+y,.1),f.at(u-2.2,v-.9+y,1.4),f.at(u+2.2,v-.9+y,1.4),f.at(u+2.2,v-.9+y,.1)],.03,5)}}
- belt(S,.35,top+.8,top+1.25);belt(D,.12,top+.2,top+.55)
- // The stem of the house: steps back at the sides, fins that run up past the roof, the name on it.
- const H=top+7.4;for(const [w,o,v] of [[tw+1.5,.5,top+2.6],[tw+.7,.95,top+4.8],[tw,1.5,H]])f.box(W,t0-w,t0+w,base-.4,v,-2.6,o,'b');for(let i=0;i<=g.fins;i++){const u=t0-tw*.62+i*tw*1.24/max(1,g.fins);f.box(S,u-.17,u+.17,base+1,H+1.8+(g.fins>1&&i>0&&i<g.fins?1.6:0),-.8,2.25,'b')}f.box(S,t0-tw-.25,t0+tw+.25,H-.05,H+.45,-2.8,1.8)
- {const c=f.at(t0,0,-.6);b.turn(S,c[0],c[2],[[1.4,H+.4],[1.4,H+1.5],[1,H+1.6],[1,H+2.7],[.55,H+2.8],[.4,H+4.4],[.1,H+5],[.05,H+9]],low?8:14)}
- // The name stands upright on the stem in letters of light.
- const L=g.name.length,lh=min(1.75,(top-base-1)/L),p=k.print.face('hotel'+g.name,150,round(150*L*.92),(c,w,H2)=>{c.fillStyle='#'+new T.Color(g.glow).multiplyScalar(.26).getHexString();c.fillRect(0,0,w,H2);c.fillStyle='#fff6ea';c.strokeStyle='#'+new T.Color(g.glow).getHexString();c.lineWidth=7;c.textAlign='center';c.textBaseline='middle';c.font='700 138px "Barlow Condensed",sans-serif';[...g.name].forEach((l,i)=>{const y=(i+.54)*H2/L;c.strokeText(l,w/2,y);c.fillText(l,w/2,y)})})
- {const u=t0+tw*.0,v1=top+3.4,v0=v1-L*lh;f.box(S,u-.95,u+.95,v0-.3,v1+.3,1.4,2.5,'k');k.print.quad(f.at(u-.8,v0,2.56),f.at(u+.8,v0,2.56),f.at(u+.8,v1,2.56),f.at(u-.8,v1,2.56),p)
-  tubes.push({r:.07,c:g.glow,pts:[f.at(u-.92,v0-.2,2.62),f.at(u-.92,v1+.2,2.62),f.at(u+.92,v1+.2,2.62),f.at(u+.92,v0-.2,2.62),f.at(u-.92,v0-.2,2.62)]})}
- // Light along the eyebrows of the first and the last floor and up the edges of the stem.
- for(const [v,c,o] of [[top+1.36,g.glow,.4],[top+.66,g.glow2,.2],[base+1.05+1.65+.5,g.glow2,.84]] as [number,number,number][]){const n=low?4:8,pt:P3[]=[];pt.push(f.at(-h-o,v,-g.d*.8));for(let i=0;i<=n;i++){const a=PI/2*i/n;pt.push(f.at(-h+R-(R+o)*cos(a),v,-R+(R+o)*sin(a)))}for(let i=0;i<=n;i++){const a=PI/2*i/n;pt.push(f.at(h-R+(R+o)*sin(a),v,-R+(R+o)*cos(a)))}pt.push(f.at(h+o,v,-g.d*.8));tubes.push({r:.075,c,pts:pt})}
- for(const s of [-1,1])tubes.push({r:.08,c:g.glow2,pts:[f.at(t0+s*(tw+.02),base+1,1.56),f.at(t0+s*(tw+.02),H,1.56)]});tubes.push({r:.07,c:g.glow,pts:[f.at(t0,H+5,-.55),f.at(t0,H+9.4,-.55)]})
- // Ground floor: a porch on round pillars over a terrace, awnings, people at breakfast.
- f.box(D,-h+.6,h-.6,0,base,-g.d,-1.2,'b');for(let i=0;i<round(g.w/4);i++){const u=-h+2.2+i*(g.w-4.4)/(round(g.w/4)-1);f.box(paint('glass',0x3f6a72),u-1.4,u+1.4,.8,3.9,-1.2,-1.14,'k')}
- f.box(S,-h-1.4,h+1.4,base-.75,base-.1,-1.2,5.6,'k');f.box(paint('render',g.wall),-h-1.5,h+1.5,base-.5,base-.32,-1,5.75,'k');for(let i=0;i<=5;i++){const p=f.at(-h+(i+.0)*g.w/5,0,4.7);b.turn(S,p[0],p[2],[[.5,.7],[.36,1],[.36,base-1.1],[.52,base-.75]],low?8:14)}f.box(cream(),-h-2,h+2,0,.7,-1.2,6.6,'bk');tubes.push({r:.07,c:g.glow,pts:[f.at(-h-1.5,base-.05,5.7),f.at(h+1.5,base-.05,5.7)]})
- for(let i=0,c=low?4:13;i<c;i++){const p=f.at(-h+2+k.r()*(g.w-4),0,2+3.4*k.r());k.person(p[0],.7,p[2],k.r()<.3,k.r()*6)}
- // Sun roof with parasols.
- for(let i=0;i<(low?2:5);i++){const u=-h+3+i*(g.w-6)/4;if(abs(u-t0)<tw+3)continue;const p=f.at(u,0,-4.4);b.pipe(P.white(),[[p[0],top,p[2]],[p[0],top+3,p[2]]],.05,4);b.turn(paint('canvas',i%2?0xffffff:g.wall),p[0],p[2],[[1.7,top+2.4],[.05,top+3.1]],8)}
-}
 
 // ---------------------------------------------------------------- the beach
 // A guard's tower: a cabin with rounded eaves on splayed legs, a ramp, a flag.
@@ -111,11 +80,6 @@ function ship(root:T.Group,low:boolean){
  const s=new Body();for(const [x,z,h,c] of [[190,-260,11,0xffffff],[262,-330,12,0xf9a08f],[330,-240,11,0xffffff],[236,-470,12,0x54b9b4],[420,-420,12,0xffffff],[176,-420,11,0xffd36a]]){s.bar(W,[x-3.2,-.6,z],[x+3.4,-.6,z],1.6,.8);s.pipe(P.zinc(),[[x+.6,-.8,z],[x+.6,h,z]],.08,4);s.leaf(paint('canvas',c),[x+.5,.6,z],[x-3.4,.7,z+.6],[x-1.8,h*.6,z+.4],[x+.5,h-.3,z]);s.leaf(paint('canvas',c),[x+3.4,.2,z],[x+.9,.6,z+.4],[x+.85,h*.7,z+.1],[x+.8,h*.74,z])}
  const o=group(root);s.into(o);settle(o,{cast:false});o.name='Sails'
 }
-const back=():Tier[]=>{const T:Tier[]=[],at=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
- // The avenue runs north: slab after slab with round ends, paler with every one.
- const add=(deg:number,d:number,rx:number,rz:number,h:number,wall:number,way:0|1|2|3,glass=0x5c97a3)=>{const [x,z]=at(deg,d),N=20,p=Array.from({length:N},(_,i)=>{const a=2*PI*(i+.5)/N,c=cos(a),s=sin(a),e=.42;return [x+rx*Math.sign(s)*abs(s)**e,z+rz*Math.sign(c)*abs(c)**e]}).flat();T.push({p,b:0,h,glass,wall,way,round:true,storey:3.4},{p:plan(x,z,rx*.4,rz*.6,12),b:h,h:h+7,glass,wall,way:4,round:true})}
- add(-19,330,22,12,74,0xfaf4e6,1);add(-10.6,420,16,14,88,0xf6e3d3,1);add(-4.2,360,20,11,62,0xffffff,1);add(1.4,470,15,15,98,0xf7f1e4,1,0x4b8da0);add(5.8,430,19,11,66,0xf3d3c6,1);add(9.4,540,14,14,104,0xeef3ee,0,0x7fb7bf);add(12.4,520,18,10,72,0xfbf6ea,1);add(15.2,640,15,13,96,0xf6e6cf,1);add(17.4,760,18,12,84,0xffffff,1);add(-24.5,300,16,12,58,0xd9ebe6,1);add(-15,560,20,14,116,0xeef2ee,0,0x6fa9b4)
- return T}
 // The pavement of the drive: cars older than their drivers along the kerb, breakfast under parasols
 // before every hotel. On the sand a ring for the riders and a deck of theirs under a sail.
 function drive(k:Work,land:T.Object3D,low:boolean){
@@ -126,19 +90,21 @@ function drive(k:Work,land:T.Object3D,low:boolean){
 }
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1201),{b}=k,low=m.low,land=group(m.sc),tubes:Tube[]=[];land.name='Ocean Drive'
- for(const g of row)hotel(k,g,tubes,low);drive(k,land,low)
+ for(const g of row)hotel(k,g,line,tubes,low);drive(k,land,low)
  guard(b,25,-75,-.32,[0xf7a6a0,0x4fc0ba,aqua],1.9,low,tubes);guard(b,66,-34,-1.25,[0xffd36a,0xf28fb0,pink],1.75,low,tubes);guard(b,68,26,-1.5,[0x9fd8e6,0xf7a27a,amber],1.6,low,tubes)
  // A walk of pink and cream terrazzo before the hotels, low walls with sea oats behind them.
- b.slab(paint('stone',0xf2dccb),-37,.03,-76.5,120,.1,14,'b',[1,0,0]);for(let i=0;i<15;i++)b.slab(paint('stone',i%2?0xe8a99c:0xfaf2e2),-93+i*8,.085,-76.5,1.2,.03,14,'b');b.slab(white(),-37,.5,-69.2,118,1,.6,'b',[1,0,0]);b.slab(paint('render',0x67bfb9),-37,1.05,-69.2,118.4,.14,.8,'',[1,0,0])
+// Poured in fields between brass, no two mixed alike, and worn pale where the way to the water runs.
+ b.slab(paint('stone',0xd9c4b0),-37,.03,-76.5,120,.1,14,'b',[1,0,0]);for(let x=-97,i=0;x<23;i++){const w=min(23-x,3+5*lot([i,3,7]));for(let j=0;j<(low?2:4);j++){const d=14/(low?2:4),t=.82+.24*lot([i,j,2]),c=i%5===2?0x8fb8ae:i%3===1?0xdf9d90:0xf1e2cd;washed(b,[t,t*.99,t*.97],()=>b.slab(paint('stone',c),x+w/2,.085,-83.5+(j+.5)*d,w-.09,.03,d-.09,'b'))}x+=w}
+ b.slab(white(),-37,.5,-69.2,118,1,.6,'b',[1,0,0]);b.slab(paint('render',0x67bfb9),-37,1.05,-69.2,118.4,.14,.8,'',[1,0,0])
  for(let i=0,c=low?16:64;i<c;i++)k.person(-90+110*k.r(),.1,-71-10*k.r(),false,(k.r()-.5)*2+(k.r()<.4?PI:0));for(let i=0,c=low?8:34;i<c;i++)k.person(22+54*k.r(),-.05,-66-24*k.r(),k.r()<.3,k.r()*6)
- towers(land,back(),{murk:1.6,k:2.4,name:'Collins Avenue'});ship(land,low);crescent(land,low)
- stand({...m,at:side1(),side:1},tubes);neon(land,tubes,m.night?3.4:1.7);const root=end();root.name='Deco hotels';return root
+ ship(land,low)
+ stand({...m,at:side1(),side:1},tubes);{const on=m.night||!!m.evening;neon(land,on?tubes:asleep(tubes),on?3:.62)}const root=end();root.name='Deco hotels';return root
 }
 const side1=()=>{const o=new T.Object3D();o.position.set(-45,0,0);o.rotation.y=PI/2;return o}
 const palm=(x:number,z:number,h:number,i:number)=>({kind:'palm' as const,x,z,h,w:h*.34,yaw:i*2.4,tint:.92+.2*abs(sin(i*7))})
 export const miami:Setting={
  roofs:{1:{build:()=>undefined,way:'cast',open:shade,full:.82}},build,
  fair:{open:[false,false,true,false],clear:[70,32,30,30],halls:0,shops:1,rows:[],cameras:[[51.8,68.5,0]]},
- land:{keep:(x,z,h)=>!(h>24)&&!(h&&z<-40&&z>-560&&x>-190)&&!(z<-60&&z>-112&&x>-110&&x<60)&&!(x>46&&z>-120&&z<80)&&!(x<-44&&x>-78&&abs(z)<66),
+ land:{city,keep:(x,z,h)=>!(h>24)&&!(h&&z<-40&&z>-560&&x>-190)&&!(z<-60&&z>-112&&x>-110&&x<60)&&!(x>46&&z>-120&&z<80)&&!(x<-44&&x>-78&&abs(z)<66),
   plants:[...[-101,-70,-68.5,-36,-34.6,-6.6,-5,22.4,25,43].map((x,i)=>palm(x,-79.5-1.6*(i%2),9.5+3.4*abs(sin(i*3.3)),i)),...[[56,-70],[72,-58],[60,-16],[74,-8],[61,8],[76,44],[63,48],[86,-84],[70,-92]].map(([x,z],i)=>palm(x,z,8.5+3.6*abs(sin(i*2.1)),i+20))]}
 }

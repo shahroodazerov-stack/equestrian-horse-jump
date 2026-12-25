@@ -17,6 +17,8 @@ assert.equal(shaped(box,standard),box);assert.equal(fitOf(standard),fit);assert.
 assert.equal(builds.length,6)
 const all:[string,Readonly<Build>][]=[...Object.entries(breeds),...builds.map((b,i)=>['mount '+i,b] as [string,Readonly<Build>])]
 for(let i=0;i<60;i++)all.push(['career '+i,buildOf({...recordOf({id:i,name:'x',look:i%6,sex:i%3,age:3+i%24}),health:{condition:i%5*25,soundness:100,feet:100}})])
+// The same horses from the day nobody has ever ridden them to years of Grand Prix.
+for(let i=0;i<60;i++){const r=recordOf({id:i,name:'x',look:i%6,sex:i%3,age:3+i%24}),strength=[0,100,83,25][i%4];all.push([`career ${i} of strength ${strength}`,buildOf({...r,training:{...r.training,strength},health:{condition:i%5*25,soundness:100,feet:100}})])}
 const q=rigPoints(),model=await mare(false),skin=(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry.attributes.position
 for(const [name,b] of all){
  // Seat, leathers and the soles stay to the millimetre.
@@ -54,6 +56,11 @@ for(const [name,b] of all){const f=fitOf(b),was=far(lidAt,fit.eye)/fit.globe,is=
 const rec=(id:number,age=8)=>recordOf({id,name:'x',look:1,sex:1,age})
 assert.deepEqual(buildOf(rec(4)),buildOf(rec(4)));assert.notDeepEqual(buildOf(rec(4)),buildOf(rec(5)))
 assert.ok(buildOf(rec(4,24)).age>.9&&buildOf(rec(4,9)).age===0)
+// Half a year of work is seen on the neck before the withers, on loin, croup and buttock, and on no horse that has no record.
+for(const b of [...Object.values(breeds),...builds])assert.equal(b.work,0)
+const after=(strength:number,p:readonly number[])=>{const r=rec(4);return at(buildOf({...r,training:{...r.training,strength}}),p[0],p[1],p[2])}
+for(const [where,p,least] of [['loin',[-.44,1.62,0],.016],['croup',[-.64,1.60,.06],.010],['quarters',[-.66,1.22,.28],.012],['buttock',[-.90,1.26,.12],.012],['neck',[.72,1.72,.05],.006]] as const)
+ assert.ok(far(after(66,p),after(32,p))>least,`${where}: ${(1e3*far(after(66,p),after(32,p))).toFixed(1)} mm`)
 // On a whole pair: one copy of a geometry for each body, points and eyes go along.
 const {pair}=await import('../../web/pair')
 const [plain,one,two]=[0,4,4].map(i=>pair(model,i,0,true,schooling))
