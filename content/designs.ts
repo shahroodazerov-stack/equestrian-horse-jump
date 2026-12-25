@@ -5,7 +5,7 @@ const ox=(drop:number,l:number,style:number,more:Partial<Fence>={}):Fence=>({dro
 export const designs:Record<number,Design[]>={5:[
  {id:'masters105',question:'Four quiet strides to the double, six or five on the curve to 7. The treble comes last of the hard ones, when he is tired.',name:'Crystal Cup',lines:[
   // A kind start: an oxer that invites, then five even strides.
-  [ox(12,.95,1),up(6,4,{strides:5})],
+  [ox(20,.8,1),up(6,4,{strides:5})],
   // The widest fence stands alone after the first turn. Nobody helps with the canter to it.
   [ox(0,1.1,6)],
   // Four quiet strides to a double with the spread in front.
@@ -34,7 +34,7 @@ export const designs:Record<number,Design[]>={5:[
   [ox(0,1.08,1)],
   [up(2,5),ox(4,1.04,0,{strides:4})],
   [up(0,3)]]},
- {id:'challenge105',question:'Three combinations and a steady four from 7 to 8. Save something for the wide oxer at the end.',name:'Seine Crossing',lines:[
+ {id:'challenge105',question:'Three combinations and a steady four from 7 to 8. Save something for the wide oxer at the end.',name:'Seine Crossing',home:11,lines:[
   [up(12,0),ox(8,1,3,{strides:6})],
   [up(8,5,{part:1}),ox(10,1,5,{strides:2,part:2})],
   [up(3,1)],[ox(4,1.04,4,{bend:5})],
@@ -57,4 +57,16 @@ export const designs:Record<number,Design[]>={5:[
   [ox(12,.95,1)],
   [up(6,4),ox(6,1,6,{strides:4})],
   [ox(5,1,5),up(2,1,{strides:5})],
-  [ox(3,1.04,6)]]}]}
+  [ox(3,1.04,6)]]}],4:[
+ {id:'dash104',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
+  [up(10,1),ox(8,.95,3,{strides:6})],
+  [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
+  [up(2,0)],
+  [ox(4,1.04,4)]]}
+],99:[
+ {id:'dash199',question:'From 1 to 2 and to the last there is a way inside. Learn it here, and use it at a show.',name:'Home dash',mode:3,lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,1,{strides:4})],
+  [up(3,5)],
+  [ox(4,1.04,3)]]}
+]}

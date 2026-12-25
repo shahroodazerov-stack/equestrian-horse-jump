@@ -66,7 +66,7 @@ export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene=
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
-export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??(drawnAt(site)?named(id,[...dash(site)?[dash(site)!]:[],...formerly(site)]):undefined)
+export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??(dash(site)?named(id,[dash(site)!]):undefined)??(drawnAt(site)?named(id,formerly(site)):undefined)
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')
