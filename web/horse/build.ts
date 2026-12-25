@@ -155,6 +155,10 @@ function skull(b:Readonly<Build>,X:number,Y:number,Z:number,side:number,face:num
   const s=(x-1.300)*.727-(y-1.522)*.687,q=-(x-1.300)*.687-(y-1.522)*.727,by=b.lip*G(s,.088,.040)*S(q,-.012,.040)
   dx+=(.0060*.727-.0095*.687)*by;dy-=(.0060*.687+.0095*.727)*by;dz+=.10*z*by
  }
+ // The lower edge of the nostril was a ledge with a groove under it, all the way to the front. On a living one it runs out
+ // into the lip: the groove fills up, and the edge lies down into the floor of the hole.
+ if(x>1.35&&y<1.53){const k=(cx:number,cy:number,cz:number,rx:number,ry:number,rz:number)=>Math.exp(-(((x-cx)/rx)**2)-((y-cy)/ry)**2-((a-cz)/rz)**2),fill=k(1.404,1.4655,.052,.022,.0085,.017),down=k(1.411,1.4835,.052,.017,.0085,.013)
+  dx+=.0012*fill-.0008*down;dy+=-.0012*fill+.0002*down;dz+=w*(.0058*fill-.0036*down)}
  if(b.nostril&&x>1.35){const nx=x-1.4135,ny=y-1.512,nz=a-.050,by=b.nostril*(1-S(Math.sqrt(nx*nx+ny*ny+nz*nz),.012,.060));dx+=.30*nx*by;dy+=(.30*ny+.002)*by;dz+=w*(.26*nz+.0035)*by}
  if(place>0){
   const size=.19*b.eye*eye,low=.017*b.low*place;dx+=size*ex+.64*low;dy+=size*ey-.768*low;let out=size*ez+.0095*b.bulge*place

@@ -474,6 +474,12 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye=mix(dye,vec3(.0375,.0315,.0290)*(1.+.7*tone+.75*hideFine+.22*cloudB),muzzle*(1.-hideWhite)*(1.-throat_)*(1.-.45*smoothstep(1.462,1.440,R.y))*mix(.20,.58,smoothstep(.012,.08,dot(coatTone,vec3(.3,.6,.1)))));
     // The lips themselves are naked and grey-brown on every coat, red ones too.
     dye=mix(dye,vec3(.052,.036,.033)*mix(.34,1.,smoothstep(.012,.075,light_))*(1.+.6*tone+.3*cloudB),max(muzzle,smoothstep(1.325,1.365,R.x+.02*cloudB)*step(1.2,R.y))*(1.-hideWhite)*(1.-greyish)*(1.-pink_)*smoothstep(1.482,1.452,R.y+.014*cloudB+.010*tuft_)*.86);
+    // So is the wing of the nostril, all round the hole, and a finger's width along the lips to their corner.
+    if(R.x>1.27&&R.y>1.4&&R.y<1.60){
+     vec2 l_=R.xy-vec2(1.300,1.522);float edge_=.010*cloudB+.016*tuft_+.004*(which_-.5),wing_=smoothstep(.050,.024,length((R-vec3(1.405,1.510,sign(R.z)*.054))*vec3(1.,.85,1.))+edge_),
+      line_=smoothstep(-.012,.012,dot(l_,vec2(.727,-.687)))*smoothstep(.022,.006,abs(dot(l_,vec2(.687,.727)))+edge_);
+     dye=mix(dye,vec3(.058,.043,.040)*mix(.34,1.,smoothstep(.012,.075,light_))*(1.+.7*tone+.5*hideFine),max(.82*wing_,.62*line_)*(1.-hideWhite)*(1.-greyish)*(1.-pink_)*(1.-throat_));
+    }
     {
      float nose_=smoothstep(1.352,1.425,R.x+.12*(1.52-R.y)+.012*cloudB)*step(1.2,R.y)*(1.-throat_)*(1.-hideWhite);
      // The skin of a grey is slate, and so are lips and nostrils. Up the nose the white hair closes over it: first singly, then in small
@@ -894,7 +900,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-51'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-52'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -905,7 +911,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-51-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-52-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
