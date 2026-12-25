@@ -104,6 +104,11 @@ export const words:readonly Row[]=[
   'Single fence first.':'This first one’s just to warm up.',
   'Two strides inside. Look at the second fence.':'Two strides in this one. Look at the second fence already.',
   'One stride inside. Look at the second fence.':'Only one stride in here, so look at the second fence.',
+  // The first lesson until Christmas 2026.
+  'A pole. Sit still.':'That’s only a pole, so just sit still.',
+  // On the way from one fence to the next, for somebody on his first horse.
+  'In Paris they count the same three beats.':'In Paris they count the same three beats. The fences are just bigger.',
+  'A glass roof, and the whole stand goes quiet.':'There’s a glass roof over you there, and the whole stand goes quiet before a fence.',
   // A first course.
   'Seven jumps, by number.':'Seven jumps. Just follow the numbers.',
   '{jump} Leg. No power yet.':'Leg, there’s nothing in that canter yet.',
@@ -183,7 +188,7 @@ export const words:readonly Row[]=[
 // After the round, by the id of her sentence in web/interface/trainer.ts. The page names
 // the fence and the numbers, so she does not. Without its number an id stands for all of them.
 export const after:Readonly<Record<string,string|readonly string[]>>={
- lesson0:'Good. That was walk, trot, canter and two jumps. Next time, you steer.',
+ lesson0:'Good. That was walk, trot and canter, and you jumped. Next time, you steer.',
  lesson1:'All in the middle, good. Next time we do the leg.',
  lesson2:'He came out of every turn with something in hand. Next time, we ride the turn itself.',
  lesson3:'That was your leg, he bent round it. Next time, your hands.',
@@ -322,7 +327,7 @@ export const lane={
  clear:['He was clear last time, so don’t change anything.'],
  tired:['He’s a bit tired today. Leave him alone wherever you can.'],
  // What this course asks.
- seen:['Take your time to number #. They had one just like it down all through the first class.'],
+ seen:['Take your time to number #. The first class had one just like it, and that’s where the poles fell.'],
  parts:['Number # is where they’ll have it down. Sit up after the first part.','Give him time at number #. In quietly, and then ride.'],
  big:['Number # is the big one. Leg on, and leave his mouth alone.','Keep something in hand for number #. That’s the big one.'],
  calm:['You know the course. Breathe out, and then go.','Jump the first one before you think about the rest.'],

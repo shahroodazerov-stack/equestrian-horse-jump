@@ -7,6 +7,7 @@ import {bedsOf,callOf,covered,voicesOf,type Bed} from './air'
 import type {Packs} from './pack'
 import {awake,release} from './sounding'
 import {beat,yardOf} from './yard'
+import {bedOf,onceOf,place,type Sight} from './sights'
 import {aroundOf,eventsOf,greeting,holds} from './world'
 // A bird, or something that somebody does in the yard.
 type Call={at:number,sound:string,take:number,db:number,pan:number,near:number,inside?:boolean}
@@ -28,6 +29,10 @@ export class Nature{
  private met?:{place:string,at:number}
  private base=0
  private readonly now=weather()
+ // The big moment of a course across the country, while it lasts, and since when.
+ sight?:()=>Sight|undefined
+ private began?:number
+ private seen=0
  constructor(private a:AudioContext,private out:AudioNode,private packs:Packs,private told?:(c:Call,at:number)=>void,private room?:AudioNode){}
  // As often as the picture is drawn, with the state of the ride.
  ride(s:Float32Array,c:Course){
@@ -39,6 +44,7 @@ export class Nature{
   if(this.course!==c||Math.abs(t-now-this.base)>.6){if(this.course!==c)this.clear();else this.hush(.1);this.course=c;this.base=t-now;this.next=v?Math.floor(t/v.every):0;this.work=Math.floor(t/beat);this.given=t;if(tick<600)this.greet(c,now)}
   const w=weatherAt(conditionsOf(c),tick/120,this.now),on=new Set<Bed>()
   for(const l of [...bedsOf(c,s,w),...aroundOf(c,.5*covered(s,w),w.rain)]){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
+  const big=c.land&&this.sight?.();if(big)this.look(c.land!,big,s,t,now,on);else this.began=undefined
   for(const [bed,l] of this.loops)if(!on.has(bed)){this.loops.delete(bed);this.end(l,1.2)}
   if(t+.4>this.given){for(const b of eventsOf(c,this.given,t+.4))if(!holds(s,c))this.call(b,now+Math.max(0,b.at-t),false);this.given=t+.4}
   if(v)for(;;this.next++){
@@ -49,6 +55,14 @@ export class Nature{
    const b=yardOf(this.work,s,covered(s,w),w.rain);if(this.work*beat>t+.4||b&&b.at>t+.4)break
    if(b&&b.at>=t)this.call(b,now+b.at-t,b.sound==='neigh'||b.sound==='hammer')
   }
+ }
+ private look(land:string,m:Sight,s:Float32Array,t:number,now:number,on:Set<Bed>){
+  const l=bedOf(land,m,s);if(l){on.add(l.bed);this.hold(l.bed,l.db,l.pan,now)}
+  if(!(m.level>0)){this.began=undefined;return}
+  if(this.began===undefined||t<this.began){this.began=t;this.seen=0}
+  const to=t-this.began+.2,{pan}=place(m,s)
+  for(const [at,sound,db] of onceOf(land,this.seen,to))this.call({at,sound,take:Math.round(at),db,pan:Math.max(-.8,Math.min(.8,pan)),near:.7},now+Math.max(0,this.began+at-t),false)
+  this.seen=to
  }
  // One hears where one is before one has looked round. The same place greets once a while.
  private greet(c:Course,now:number,soon=.7){

@@ -72,7 +72,7 @@ export const trouble=[
   f5:['Oh, it’s one of those rounds.',{rails:[3,12]}],
   f6:['{Faults} faults, {last}.',{rails:[2,12]}],
   f7:['More work for the arena crew.',{rails:[2,12]},'crew'],
-  f9:['{Horse} has had enough, I think. That’s number {rails}.',{rails:[4,12]}],
+  f9:['{Horse} has had enough, I think. That’s number {rails}.',{you:false,rails:[4,12]}],
   f10:['Down goes {at}. {Faults} faults.',{rails:[2,12]}],
   f11:['And a second one. Eight.',{rails:2,faults:8}],
   g1:['Hind leg, and it’s down.',{hind:true}],
@@ -215,24 +215,24 @@ export const trouble=[
   z7:['Forget it, ride the next one.',{...down,rails:1,left:[2,14]},'look'],
   z8:['Oh, that’s annoying.',{...down,rails:1},'feel'],
   z9:['That’s two. {She} can just give {him} an easy round now.',{...down,rails:2,left:[2,10]},'care'],
-  z10:['I might pull up here, you know, and save {him} for tomorrow.',{...down,rails:[4,12],stage:'first'},'care'],
+  z10:['I might pull up here, you know, and save {him} for tomorrow.',{...down,you:false,rails:[4,12],stage:'first'},'care'],
   z11:['{He\'s} hit a few now. I’d be a bit worried about {him}.',{...down,rails:[3,12]},'care'],
   z12:['Everybody’s having trouble at {at}.',{...down,here:[4,30]},'fence'],
   z13:['{Here} times now. I’d come from further out to that.',{...down,here:[4,30],turn:[60,300]},'fence'],
   z14:['That fence is hard because it comes right off the turn.',{...down,here:[4,30],turn:[60,300]},'fence stands!'],
   // A round that has gone. Nobody who has ridden explains the sixth rail.
   k1:['We’ve all had a round like this.',{...down,rails:[4,20]},'sore',2],
-  k2:['I don’t know what to say, really.',{...down,rails:[4,20]},'sore',2],
-  k3:['Not much fun, this, for either of them.',{...down,rails:[5,20],left:[1,14]},'sore',2],
+  k2:['I don’t know what to say, really.',{...down,you:false,rails:[4,20]},'sore',2],
+  k3:['Not much fun, this, for either of them.',{...down,you:false,rails:[5,20],left:[1,14]},'sore',2],
   k4:['Leg on, look up, come on.',{...down,rails:[4,20],left:[2,14]},'mend',2],
   k5:['Just get a good canter and get {him} home.',{...down,rails:[4,20],left:[2,14]},'mend',2],
   k6:['One at a time now.',{...down,rails:[4,20],left:[2,14]},'mend',2],
   k7:['I’d go wide everywhere now and take the pressure off.',{...down,rails:[4,20],left:[2,14]},'mend',2],
   k8:['Good horse, mind you, {he} has not stopped once.',{...down,rails:[4,20],stops:0},'kind',2],
   k9:['It’s not {his} fault.',{...down,rails:[4,20]},'kind',2],
-  k10:['{She} could put a hand up here and nobody would mind.',{...down,rails:[5,20],left:[3,14],stage:'first'},'care',2],
+  k10:['{She} could put a hand up here and nobody would mind.',{...down,you:false,rails:[5,20],left:[3,14],stage:'first'},'care',2],
   k11:['Something small tomorrow, I think.',{...down,rails:[4,20]},'care',2],
-  k12:['Yeah. No.',{...down,rails:[4,20],left:[3,14]},'hush!',2],
+  k12:['Yeah. No.',{...down,you:false,rails:[4,20],left:[3,14]},'hush!',2],
   // The same fence, again and again.
   y1:['It’s this fence again. {At}.',{...down,here:[6,40]},'fence',2],
   y2:['They’ve all walked it, they’ve all seen it, and it’s still coming down.',{...down,here:[6,40]},'fence',2],
@@ -324,7 +324,7 @@ export const trouble=[
   a13:['{Horse} puts the brakes on.'],a14:['No jump there. {Faults} faults.'],a15:['Stopped.'],a16:['No. {He} has stopped.']
  }),
  ...caller('back',{
-  a1:['{Last} comes round again.',{stops:1}],a2:['And the clock’s still running.',{stops:1}],a3:['Back to {nat}. {Faults} faults already.',{stops:1}],a4:['They have to go back to the first part of the combination.',{stops:1,nelem:1,nshape:['double','treble']}],a5:['One more stop and that’s it.',{stops:1}],a6:['Second try at {nat}.',{stops:1}],a7:['So, round again.',{stops:1}],a8:['Four for the stop, and it’s costing time as well.',{stops:1,faults:4}]
+  a1:['{Last} comes round again.',{stops:1}],a2:['And the clock’s still running.',{stops:1}],a3:['Back to {nat}. {Faults} faults already.',{stops:1}],a4:['They have to go back to the first part of the combination.',{stops:1,stood:[2,3]}],a5:['One more stop and that’s it.',{stops:1}],a6:['Second try at {nat}.',{stops:1}],a7:['So, round again.',{stops:1}],a8:['Four for the stop, and it’s costing time as well.',{stops:1,faults:4}]
  }),
  ...expert('back',{
   b1:['Just come straight back round, leg on.',{stops:1}],b2:['Get a proper canter first and don’t turn in too short.',{stops:1}],b3:['Give {him} a good ride to it this time.',{stops:1}],b4:['Take a second, then go again.',{stops:1}],b5:['Come on, leg, and keep it on.',{stops:1}],b6:['{He\'ll} jump it this time, I think.',{stops:1}]

@@ -1,6 +1,8 @@
 // The clock, how the round stands, the finish, and what the board says then.
 import {caller,expert,plain} from '../../commentary'
 
+// Where the display shows the gap the caller has said it already, see split.ts.
+const told={stage:'jumpoff',shown:false} as const
 export const result=[
  // --- The clock ----------------------------------------------------------------
  ...caller('time',{
@@ -24,17 +26,17 @@ export const result=[
   a18:['This is quick, {ahead} seconds up.',{ahead:[10,40],tempo:'quick'},'clock'],
   a19:['{Late} riders have had time faults today.',{late:[2,40],pace:[-4,20]},'late!'],
   a20:['Nobody’s been over the time yet.',{late:0,gone:[10,40]},'late!'],
-  b1:['{Up} up on the leader here.',{stage:'jumpoff',up:[.1,20]},'split'],
-  b2:['Faster than the leader to here. {Up:gap}.',{stage:'jumpoff',up:[.1,20]},'split'],
-  b3:['{Down} down on the leader.',{stage:'jumpoff',down:[.1,20]},'split'],
-  b4:['Slower than the leader so far. {Down:gap}.',{stage:'jumpoff',down:[1,20]},'split'],
-  b5:['Very close. {Up} up.',{stage:'jumpoff',up:[.1,.4]},'split'],
-  b6:['Very close. {Down} down.',{stage:'jumpoff',down:[.1,.4]},'split'],
-  b7:['{Up} up, and clear.',{stage:'jumpoff',up:[.1,20],done:[5,20]},'split2'],
-  b8:['{Down:gap} behind the leader here.',{stage:'jumpoff',down:[1,20],done:[5,20]},'split2'],
-  b9:['Still up.',{stage:'jumpoff',up:[.2,20],done:[5,20]},'split2'],
-  b10:['Still down on the clock.',{stage:'jumpoff',down:[.2,20],done:[5,20]},'split2'],
-  b12:['{Leader} was slower here.',{stage:'jumpoff',up:[.1,20],done:[5,20]},'split2']
+  b1:['{Up} up on the leader here.',{...told,up:[.1,20]},'split'],
+  b2:['Faster than the leader to here. {Up:gap}.',{...told,up:[.1,20]},'split'],
+  b3:['{Down} down on the leader.',{...told,down:[.1,20]},'split'],
+  b4:['Slower than the leader so far. {Down:gap}.',{...told,down:[1,20]},'split'],
+  b5:['Very close. {Up} up.',{...told,up:[.1,.4]},'split'],
+  b6:['Very close. {Down} down.',{...told,down:[.1,.4]},'split'],
+  b7:['{Up} up, and clear.',{...told,up:[.1,20],done:[5,20]},'split2'],
+  b8:['{Down:gap} behind the leader here.',{...told,down:[1,20],done:[5,20]},'split2'],
+  b9:['Still up.',{...told,up:[.2,20],done:[5,20]},'split2'],
+  b10:['Still down on the clock.',{...told,down:[.2,20],done:[5,20]},'split2'],
+  b12:['{Leader} was slower here.',{...told,up:[.1,20],done:[5,20]},'split2']
  }),
  ...expert('time',{
   a1:['{Ahead} seconds in hand, so {she} can go a bit wider now.',{ahead:[4,40],stage:'first'},'clock'],
@@ -249,7 +251,7 @@ export const result=[
   d12:['I’ve had one of those and it’s awful.',{rails:[4,14],time:[1,999]}],
   d13:['Doesn’t seem to have bothered the horse too much.',{rails:[4,14],time:[1,999],stage:'first',stops:0}],
   d14:['{Rails} down, and {he} kept jumping, which not all of them do.',{rails:[4,14],stops:0,time:[1,999]}],
-  d15:['Never had a good canter at any point, that’s the problem.',{rails:[4,14],root:['turn','balance'],time:[1,999]}],
+  d15:['Never had a good canter at any point, that’s the problem.',{you:false,rails:[4,14],root:['turn','balance'],time:[1,999]}],
   d16:['They’ll have to watch that one back.',{rails:[3,14],stage:'first'}],
   d17:['I don’t know what happened there, {he\'s} better than that.',{rails:[4,14],stage:'first'}],
   j21:['Had to have a go.',{stage:'jumpoff',faults:[8,40],tempo:['quick','even'],time:[1,999]}],

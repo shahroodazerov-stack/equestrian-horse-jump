@@ -13,8 +13,9 @@ Eight packs of short recordings play every rub, knock, rattle and fall of a pole
 | `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 | `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
 | `sound/world.mp3` | Round a show. Without an end, two each: harbour, city, nave, masts, cowbells, crickets. Events, 1 to 4 each: ferry, ship, copter, siren, bells, train, plane, wings, buoy | 2.7 MB |
+| `sound/sights.mp3` | The big moment of a course across the country. Without an end, two each: flock, steam, gust, herd. Once: jets, whistle, temple | 1.0 MB |
 
-Decoded they take 167 MB, of which the open air has 71, the world round a show 37 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
+Decoded they take 181 MB, of which the open air has 71, the world round a show 37 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
 
 Until a pack has loaded, or if it never does, the older sounds in `web/impacts.ts` and `sound/stride.wav` play at the same moments. Without `stand.mp3` there is no murmur, and the applause is a short patter of noise.
 
@@ -130,6 +131,8 @@ An ooh follows the biggest fence of a course when it was clear, a treble without
 ## Where one is
 
 `web/sound/world.ts` gives each of the 32 arenas and 8 landscapes what lies round it: the harbour, a ferry and a helicopter in New York, bells in Rome, halyards in Monaco, a goods train in Calgary, cowbells in St. Gallen, ship horns in Hamburg. No two places have the same list.
+
+`web/sound/sights.ts` gives a sound to the one big moment of a course across the country: 5,400 birds in Norfolk, nine jets over the Alban hills, a steam train in the Highlands, a gust and a temple bell in Karuizawa, a herd in Montana. The countryside writes where it is into `userData.moment` of its group (`at`, `level` from 0 to 1), and the sound follows it from there. Without that it is silent.
 
 - **One sound greets** whoever comes to a place, .7 s after the arena is there and 4 dB louder than later in the round. Before another four minutes the same place does not greet again. Pictures without a ride call `audio.arrive(course)`.
 - **Events** come round after 41 to 151 s, always from the same side, −37 to −50 dB. In a clear round nothing sounds before the last fence, for the stand does not either (`holds`).

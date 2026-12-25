@@ -22,9 +22,9 @@ import type {Line} from './strap'
 import {owed} from './clock'
 import {aim} from './clock-page'
 
-export type Leader={name:string,time:number,faults?:number,own?:boolean}
+export type Leader={name:string,time:number,own?:boolean,faults?:number}
 type Chase={leader:Leader,posts:Post[],at:number[],mine?:Ride}
-let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number}|undefined
+let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
 
 function leaderNow():Leader|undefined{
  if(clocked()){const next=aim();if(next)return {name:next.name,time:next.time}}
@@ -58,7 +58,7 @@ function turnTo(run:Run,at:number|undefined,now:number){
  const his=at===undefined?undefined:splitsOf(run.course,any).find(q=>q.gate===at),r=inReach(faults,field,his&&taken>0?any.time*taken/his.at:undefined)
  chase=undefined;if(!r)return
  const {who}=r;if(r.level)chase={leader:{name:who.name,time:who.time,faults},posts:splitsOf(run.course,who),at:gatesOf(run.course).slice(1,-1).map(q=>q.gate)}
- next={line:{text:r.level?tr`Now against ${rider(who.name)}`:tr`Ahead of ${rider(who.name)}`,value:`${who.faults} / ${who.time.toFixed(2)}`},until:now+4200}
+ next={line:{text:r.level?tr`Now against ${rider(who.name)}`:tr`Ahead of ${rider(who.name)}`,value:`${who.faults} / ${who.time.toFixed(2)}`},until:now+4200,who:{name:who.name,faults:who.faults,level:r.level}}
 }
 export function openGap(run:Run){
  gap=undefined;taken=-1;chase=undefined;faults=0;next=undefined
@@ -104,4 +104,13 @@ export function gapLine(now=performance.now()):Line|undefined{
  const tone=by<=0&&!(gap.clock&&app.course.entry&&by<-15)?'ahead':'behind'
  if(gap.clock)return {tone,text:tr`To the time`,value:sign+Math.abs(by)+' s'}
  return {tone,text:chase!.leader.own||chase!.mine?tr`To your best round`:tr`To ${rider(chase!.leader.name)}`,value:sign+Math.abs(by).toFixed(2)}
+}
+// The same for the commentary, once, when he has landed: who it is against, and seconds behind
+// him (+) or ahead (−) where they were compared. `turned` is somebody new, after a pole.
+export type Against={name:string,faults:number,level:boolean,by?:number,turned?:boolean}
+let told:typeof gap,said:typeof next
+export function against(gate:number):Against|undefined{
+ if(next&&next!==said){said=next;return {...next.who,turned:true}}
+ if(!gap||gap.clock||gap===told||!chase?.at.includes(gate)||chase.leader.own)return
+ told=gap;return {name:chase.leader.name,faults:chase.leader.faults??0,level:true,by:gap.by}
 }
