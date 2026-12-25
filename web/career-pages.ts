@@ -103,9 +103,9 @@ export type Host={
  arrive?(m:ReturnType<typeof blank>,then:()=>void):boolean
  // {jump} and the like as the key or the button that the player has.
  keyed?(text:string):string
- // Whether the player steers without help because of a choice or after clear rounds, and
- // whether the line is kept in the settings anyway.
- alone?():boolean,line?():boolean
+ // Whether the horse keeps to the line in the ride that comes, and whether somebody without
+ // that help still has to be told that he steers.
+ led?():boolean,untold?():boolean
  // The board of winners with the new name on it, on the evening of a win. As above.
  board?(then:()=>void):boolean
  // The last classes are over and one of the horses leaves the ring for good.
@@ -507,9 +507,9 @@ export function careerPages(h:Host){
  let ruled=''
  const ruleOf=(k:Class)=>rode(k.kind)||ruled===k.kind?'':state().log.length?say(how[k.kind]):tr`Fewest faults win, then time.`
  // On the first day of a career the horse keeps to the line, and on the next one the reins are
- // handed over with the keys for it, once. Whoever steers alone already hears neither.
- const kept=()=>dayOne(life())&&!h.alone?.()
- const steering=(horse:string)=>kept()?tr`${horse} steers.`:dayTwo(life())&&!h.line?.()&&!h.alone?.()?h.keyed?.(tr`From today you steer, with {left} and {right}.`)??'':''
+ // handed over with the keys for it, once. Whoever knows it hears neither.
+ const kept=()=>dayOne(life())&&!!h.led?.()
+ const steering=(horse:string)=>kept()?tr`${horse} steers.`:dayTwo(life())&&h.untold?.()?h.keyed?.(tr`From today you steer, with {left} and {right}.`)??'':''
 
  // --- After the round -----------------------------------------------------------
  // Rounds, faults and prizes of one class.
@@ -1068,7 +1068,6 @@ export function careerPages(h:Host){
  ui.addEventListener('input',e=>{const s=e.target as HTMLInputElement;if(s.id==='bid'){bid=+s.value;s.style.setProperty('--v',(100*(bid-+s.min)/Math.max(1,+s.max-+s.min)).toFixed(1)+'%');const b=ui.querySelector('[data-act=c-bid]');if(b)b.textContent=tr`Offer ${money(bid)}`;return}if(s.id!=='level')return;const n=dialled(s);if(ui.querySelector('#ridername'))draft.level=n;else if(state()){L.setLevel(life(),n);h.store()}})
  return {act,open,starting,after,word:()=>word,
   // The class that is about to be ridden is one of the first day, see career/start.ts.
-  keepsLine:()=>!warming&&!session&&!trying&&!!K.ticket(life())&&kept(),
   finished(r:Ride,c:Course,end:number){tired=end;return finished(r,c)??[]},
   // Time to beat in the round, for the strap.
   target(){const own=hosts.target();if(own!==undefined)return own;const t=life()?.state&&K.ticket(life()),l=life()?.state?.visit?.live;return t&&l&&t.cls.kind!=='phases'?K.chase(life().state!,t.cls,l,t.stage)?.time:undefined},

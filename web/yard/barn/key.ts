@@ -8,6 +8,7 @@ import * as T from 'three'
 import {coat} from '../../../content/coats'
 import {clip,mix} from '../../mesh'
 import {sets,type Hour} from './hour'
+import type {Loose} from '../loose'
 import type {Box} from './door'
 import type {Stage} from './stage'
 
@@ -37,14 +38,17 @@ export function keyOf({at,wet}:Hour,week=12):Key{
 }
 // A meter that knows the coat, as every photographer of horses does. On black a
 // sun from in front lies as grey dust. So it comes from the side there, runs along
-// the bones and leaves the rest black. A grey burns out in the light of a bay.
+// the bones. The rest of him has only what it mirrors, so the open yard behind us moves to
+// the left and lies as a broad sheen on neck and shoulder, and his coat gives back more of
+// the barn than the boards do. A bay has a colour of his own and needs none of that. A grey burns out in the light of a bay.
 export function metered(id:string){
  const [r,g,b]=coat(id).coat,y=.2126*r+.7152*g+.0722*b,dark=clip((.05-y)/.041),pale=Math.max(0,y-.09)
- return {power:mix(1,.72,dark)*Math.max(.42,1-pale*1.15),lens:mix(1,1.46,dark)*Math.max(.80,1-pale*.38),air:mix(1,1.15,dark),side:1.75*dark,back:mix(1,.55,dark)}
+ return {power:mix(1,.72,dark)*Math.max(.42,1-pale*1.15),lens:mix(1,1.46,dark)*Math.max(.80,1-pale*.38),air:mix(1,1.15,dark),side:1.75*dark,back:mix(mix(1,.55,dark),3.7,dark**4),dark:dark**4}
 }
 const edge=.76                                                 // where the shade of it begins on the boards, metres right of the door
 const grazing=1.3                                               // nearer to the wall the sun would only touch the edge of a face
 const foot=-1.46                                                // it ends at the sill of the box, or the floor in front would be dark as well
+const sheen=8.5                                                 // how much more of the barn a black coat gives back than the boards
 const low=1.0                                                   // and how high the shade in the aisle reaches there
 export type FaceLight=ReturnType<typeof faceLight>
 export function faceLight(set:Stage){
@@ -57,17 +61,20 @@ export function faceLight(set:Stage){
  const shades=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([[0,foot,3,3],[-3,foot,0,low-1.42]].flatMap(([a,b,c,d])=>[a,b,0,c,b,0,c,d,0,a,b,0,c,d,0,a,d,0]),3))
  const leaf=new T.Mesh(shades,new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false,depthWrite:false}));leaf.castShadow=true;leaf.visible=false;leaf.name='open door';set.world.add(leaf)
  const air=()=>set.world.environmentIntensity
- let lens=1.42
+ let lens=1.42,mirrors:Loose|undefined
+ // His coat takes the light of the barn as everything else does.
+ const plain=()=>{if(mirrors){mirrors.material.envMap=null;mirrors.material.envMapIntensity=1;mirrors=undefined}}
  return {
   // After `shine` of the barn, which has set the sun for the walls.
-  on(b:Box,h:Hour,week:number|undefined,coatId:string){
+  on(b:Box,h:Hour,week:number|undefined,coatId:string,l?:Loose){
    const k0=keyOf(h,week),m=metered(coatId),k={...k0,from:[k0.from[0]+.4*m.side,k0.from[1],Math.max(grazing,k0.from[2]-m.side)] as Three},aim=b.at(0,1.42,.55),sun=set.sun
    sun.position.copy(b.at(...k.from)).sub(aim).setLength(9).add(aim);sun.target.position.copy(aim);sun.target.updateMatrixWorld()
    sun.color.setRGB(...k.sun);sun.intensity=k.power*m.power
    const d=b.at(...k.from).sub(aim).setY(0).normalize(),up=(k.from[1]-1.42)/Math.hypot(k.from[0],k.from[2]-.55)
    leaf.position.copy(b.at(edge,1.42+4.6*up,0)).addScaledVector(d,4.6);leaf.rotation.y=Math.atan2(d.x,d.z);leaf.visible=true
-   back.position.copy(b.at(-1.5,2.05,3.6));back.color.setRGB(...k.fill);back.intensity=k.catch_*Math.sqrt(m.power)*m.back
+   back.position.copy(b.at(mix(-1.5,-3.3,m.dark),mix(2.05,2.25,m.dark),mix(3.6,2.3,m.dark)));back.color.setRGB(mix(k.fill[0],1,m.dark),mix(k.fill[1],.96,m.dark),mix(k.fill[2],.90,m.dark));back.intensity=k.catch_*Math.sqrt(m.power)*m.back
    set.world.environmentIntensity=air()*k.air*m.air;lens=k.lens*m.lens
+   plain();if(l&&m.dark>.02){mirrors=l;l.material.envMap=set.world.environment;l.material.envMapIntensity=air()*mix(1,sheen,m.dark)}
   },
   // Close to the wall beside the box: the same sun, from the shoulder of whoever
   // looks, so that it runs over the pleats and each thing has its shade.
@@ -78,8 +85,8 @@ export function faceLight(set:Stage){
   // One goes along the wall, and what one looks at stays in the middle of the light.
   aim(at:T.Vector3){const s=set.sun;s.position.sub(s.target.position).add(at);s.target.position.copy(at);s.target.updateMatrixWorld()},
   // The hands have work, and the scene of the work has its own light.
-  off(){back.intensity=0;leaf.visible=false;set.sun.target.position.set(0,1,0);set.sun.target.updateMatrixWorld();set.sun.intensity=3.5;lens=1.42},
+  off(){plain();back.intensity=0;leaf.visible=false;set.sun.target.position.set(0,1,0);set.sun.target.updateMatrixWorld();set.sun.intensity=3.5;lens=1.42},
   get lens(){return lens},
-  dispose(){set.world.remove(back,leaf);back.dispose();leaf.geometry.dispose();leaf.material.dispose()}
+  dispose(){plain();set.world.remove(back,leaf);back.dispose();leaf.geometry.dispose();leaf.material.dispose()}
  }
 }

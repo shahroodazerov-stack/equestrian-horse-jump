@@ -26,7 +26,15 @@ const nights=[raised(nightAt(hall)!,low).id,raised(cut(nightAt(hall)!),low).id,'
 export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:true,turn:true,marks:2}
 // Its round and its jump-off.
 export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.includes(c.id)
-export const others=(level:number,season=11088)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19)
+// Three of them go clear. In the jump-off they are riders of his own strength: the quickest needs
+// what his own first round (`mine`, in seconds) lets one expect of him there and a little less, so
+// that it is decided by tenths. The time to beat is told before the start and stays the same as
+// often as he rides it.
+const keen=1.02,expected=.775,most=2.6,cents=(t:number)=>Math.round(t*100)/100
+export function others(level:number,mine?:number,season=11088){
+ const all=field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19),best=Math.min(...all.flatMap(q=>q.off?[q.off.time/keen]:[])),later=mine===undefined?0:Math.max(0,Math.min(most,expected*mine-best))
+ return all.map(q=>({...q,time:cents(q.time/keen),...(q.off?{off:{...q.off,time:cents(q.off.time/keen+later)}}:{})}))
+}
 // The jump-off of a Grand Prix is built to its height, over fences of the round before.
 export function jumpOffOf(c:Course):Course{
  const {site,mount,sand,floodlights,hour}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),[grand,sprint]=coursesAt(site)
@@ -48,9 +56,6 @@ const shows=/^(masters|gp|bars)\d/
 const ofNight=(k:string)=>nights.some(n=>k.startsWith(n+'-'))
 export const clears=(disk:Pick<Disk,'best'>)=>new Set(Object.entries(disk.best).filter(([k,v])=>shows.test(k)&&!ofNight(k)&&v>=0&&v<10000).map(([k])=>k.slice(0,k.indexOf('-')))).size
 export const enough=3
-// Courses at a show that he has got round clear with his own hands on the reins. After two of
-// them nobody has to keep the line for him, in his next career either.
-export const steersAlone=(disk:Pick<Disk,'best'>)=>clears({best:Object.fromEntries(Object.entries(disk.best).filter(([k])=>k.endsWith('-0')))})>=2
 export const neverAtShow=(disk:Pick<Disk,'rides'|'best'>)=>!disk.rides.some(r=>atShow(r.c)&&!isFirstNight(r.c))&&!Object.keys(disk.best).some(k=>shows.test(k)&&!ofNight(k))
 // `help` as in the settings: whoever has chosen Expert rides without the line.
 export const lineLies=(c:Course,disk:Pick<Disk,'best'>,cfg:{cues:boolean,help:number})=>atShow(c)&&cfg.cues&&cfg.help<2&&clears(disk)<enough

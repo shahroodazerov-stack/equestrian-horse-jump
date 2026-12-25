@@ -116,7 +116,7 @@ function turnOver(l:HTMLElement,to:string,by:number,nth:number){
 }
 // The page changes in place, so that the cursor stays where it is.
 function keep(a:Aids,by=1){
- setAids(app.cfg,a);app.cfg.picked=true;settings()
+ setAids(app.cfg,a);settings()
  if(from==='pause'){if(saddle.lesson?.run===app.run)saddle.lesson.help(easeOf(app.cfg));else if(app.lessonAt<0)change(app.run,app.cfg)}
  const top=document.getElementById('presets');if(!top)return
  // The sets stay the same buttons. Only one's own comes and goes.

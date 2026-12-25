@@ -6,7 +6,7 @@ import {Happens,St} from '../../../content/ride-events'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge} from '../../../content/pace'
-import type {Course} from '../../../content/courses'
+import {label,type Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {lastOver,mayRoll,rollIn} from './again'
@@ -22,7 +22,7 @@ import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
-import {helpNow,helpOn,lendLine,steer} from '../../interface/aids'
+import {helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
 import {forRide} from '../../interface/tack'
@@ -64,6 +64,7 @@ import {bestOf} from '../../interface/clock'
 import {aim,clockDone} from '../../interface/clock-page'
 import {wildDone} from '../../interface/wild-page'
 import {curtain} from '../../interface/curtain'
+import {lineLent,lineSaid} from '../../interface/lent-line'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 export function begin(again=false){
@@ -76,10 +77,11 @@ export function begin(again=false){
  const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0&&!dueling()?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id)??(clocked()?bestOf(app.disk,app.course.id):undefined):undefined
  // The jump-off again: the first round stands as it was.
  const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
- const still=curtain();page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ const still=curtain(app.run?.course,app.course);page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ lineLent()
  const make=()=>{
   const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
-  if(app.lessonAt<0)(app.course.entry&&career.keepsLine()?lendLine:steer)(run,app.cfg)
+  if(app.lessonAt<0)steer(run,app.cfg)
   // Guided dressage follows the pattern, so the player can learn the aids.
   if(run.judge&&app.cfg.help===0)run.follow=true
   if(app.wide)run.rec.wide=true
@@ -100,6 +102,7 @@ export function begin(again=false){
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
  pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
+ lineSaid(again)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;still()
  if(rolling)breathe(450)
@@ -177,10 +180,10 @@ function record(e:RideEvent){
   if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
-  if([6,7,8].includes(e.type)){
+  if([6,7,8].includes(e.type)||e.type===Happens.WrongWay&&e.value){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    if(e.type===6&&s[27]===e.value)offerAgain()
-   caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
+   if(e.type!==Happens.WrongWay)caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
@@ -189,7 +192,8 @@ function record(e:RideEvent){
    if(split)notify(tr`${name} · ${minutes(split.duration)} · ${Math.round(split.pace)} m/min`,3)
   }
   if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
-  if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
+  if(e.type===Happens.WrongWay&&e.value){const g=app.course.g[s[24]];notify(tr`${eventLabel(e)}, ${e.value} faults.`+(g?.k?' '+tr`Ride back to ${label(g)}.`:''),4)}
+  else if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
  }
  if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
 }

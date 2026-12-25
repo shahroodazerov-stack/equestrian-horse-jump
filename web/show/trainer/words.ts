@@ -34,6 +34,9 @@ export const words:readonly Row[]=[
   'The first fence. {jump} Legs, until he jumps.':['There’s your first fence. Keep your legs on until he jumps.','That one there. Legs, and legs, and he goes.'],
   'The first fence. Sit still, he jumps.':'There’s your first fence. Sit still, he’ll jump it.',
   'Your first jump.':'That was your first one.',
+  // On the way from one fence to the next, for somebody on his first horse.
+  'In Paris they count the same three beats.':'In Paris they count the same three beats. The fences are just bigger.',
+  'A glass roof, and the whole stand goes quiet.':'There’s a glass roof over you there, and the whole stand goes quiet before a fence.',
   '* jumps alone.':'See, he jumps by himself.',
   'Through the flags.':['And out through the flags.','Straight on, through the flags.'],
   // Straight and turn.
@@ -183,7 +186,7 @@ export const words:readonly Row[]=[
 // After the round, by the id of her sentence in web/interface/trainer.ts. The page names
 // the fence and the numbers, so she does not. Without its number an id stands for all of them.
 export const after:Readonly<Record<string,string|readonly string[]>>={
- lesson0:'Good. That was walk, trot, canter and two jumps. Next time, you steer.',
+ lesson0:'Good. That was walk, trot and canter, and you jumped. Next time, you steer.',
  lesson1:'All in the middle, good. Next time we do the leg.',
  lesson2:'He came out of every turn with something in hand. Next time, we ride the turn itself.',
  lesson3:'That was your leg, he bent round it. Next time, your hands.',
@@ -260,6 +263,8 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'one-rider':'You weren’t back in the saddle yet. Sit for three strides, and then ride.',
  'one-heat':'He was too hot to wait. Soften your hand before the turn.',
  luck:['You were lucky there, that rail moved.','That one moved, and it stayed. Lucky.'],
+ luck0:'You touched that one, and it’s solid. Give yourself more room there.',
+ lucks0:'You touched a few of those, and they’re solid. More room next time, please.',
  lucks:'A few of those moved and stayed up. You were lucky today.',
  behind:'Clear, but not quick enough. Have a look where you can turn sooner.',
  overtime:'Nothing fell, but you were too slow. Don’t wait for anything.',
@@ -267,6 +272,8 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  clear:['Clear. One of them was close, though.','Nothing down. One was close, so watch that one.'],
  out:'We’ll go back to a small fence first.',
  wrong:'You jumped the wrong one. Walk the course again, and say the numbers out loud.',
+ order:'You jumped one before its turn, and that’s dear. Say the numbers out loud as you go.',
+ left:'You lost your way out there. Look for the next number as soon as you land, and turn.',
  clock:'That took far too long. If one goes wrong, leave it and ride the next.',
  finish:'There were still fences to jump. Count them before you ride.'
 }

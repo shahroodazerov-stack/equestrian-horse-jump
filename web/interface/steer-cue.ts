@@ -10,13 +10,15 @@ import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
 import {Astray,type Asks} from './astray'
+import {learned,own} from './lesson-book'
+import {holds} from './lent-line'
 let watch=new Astray(),asks:Asks|undefined,fresh=false,began=0
 const beside=new WeakMap<Ride,number>()
 // Seconds that a round went beside the line, as far as this page has seen it.
 export const strayed=(ride:Ride)=>beside.get(ride)??0
 export function sets(){
  asks=undefined;began=0
- fresh=!app.disk.rides.some(r=>!r.follow&&r.version>=ownBody&&r.c.mode!==1&&r.steps.length>200);watch=new Astray(fresh)
+ fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
 }
 export function sees(run:Run){
  const s=run.s,c=run.course
@@ -24,6 +26,7 @@ export function sees(run:Run){
  const next=s[25]<0?0:s[24],hand=run.follow?0:run.rec.steps.at(-1)?.input[0]??0
  // Eight times a second is often enough.
  if(s[0]%15)return
+ holds(run,15/120)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
  if(!began&&s[4]>1.5)began=s[0]
  if(watch.off)beside.set(run.rec,watch.off)

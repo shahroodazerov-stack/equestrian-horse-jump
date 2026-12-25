@@ -15,7 +15,7 @@ import {action,page,unlock} from '../flow'
 import {classes,ordinal,tall,teamFlag} from '../format'
 import {minutes,seconds} from '../../interface/names'
 import {bestLine,lastTrail,rankOn,toBeatLine} from '../../interface/wild-page'
-import {horseAt} from '../../interface/pictures'
+import {horseAt,isWide} from '../../interface/pictures'
 import {placeAt,places} from '../../../content/season-plan'
 import {onScreen} from '../screens'
 import {app} from '../state'
@@ -34,7 +34,8 @@ function challengeBest(c:Course,mount:number,wet=''){
  const prefix=c.id+'m'+mount+wet+'-'
  return Math.min(...Object.entries(app.disk.best).filter(([k,v])=>k.startsWith(prefix)&&v>0&&v<10000).map(([,v])=>v))
 }
-const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt).length
+// As they are numbered on the course: a double is one fence.
+const fences=(c:Course)=>new Set(c.g.filter(g=>g.k&&!g.alt).map(g=>g.num)).size
 // The season in one line, by parts of the world. A place that counts twice stands once.
 const order=[...new Set(zones.flatMap(q=>q[1]))]
 const press=(act:string,on:boolean,kind='')=>`<button${kind?` class="${kind}"`:''} data-act="${act}" aria-pressed="${on}">`
@@ -69,7 +70,7 @@ function lands(){
 }
 const picture=()=>app.wild>=0?'land-'+landOf(trails[app.wild])!.id:app.site===0&&light()==='night'?'night':String(app.site)
 // Where the horse stands in the picture, and to which side it may step nearer.
-const stand=()=>{const x=horseAt(picture());return `--hx:${x};--ox:${x<.5?0:60}%`}
+const stand=()=>{const x=horseAt(picture());return `--hx:${x};--ox:${x<.5?0:60}%${isWide(picture())?';--zoom:1':''}`}
 const next=(by:number)=>order[(order.indexOf(app.site)+by+order.length)%order.length]
 const inside=()=>app.wild>=0?lands():place()
 export function circuit(){

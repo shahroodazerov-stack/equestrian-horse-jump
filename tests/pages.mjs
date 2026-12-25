@@ -45,7 +45,7 @@ const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
 // the test hangs up the lines that come later.
 async function hub(p){
- if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
+ if(await p.locator('.home').count())await p.evaluate(()=>{for(const a of ['circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}})
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
@@ -70,6 +70,8 @@ async function found(p){
  }
  await hub(p)
 }
+// Writes a save into the store of the page, where the game finds it when it is opened next.
+const put=(p,disk)=>p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),disk)
 // A reload throws away what the browser is still writing. A question to the same store
 // is only answered once everything before it is on the disk.
 const stored=p=>p.evaluate(()=>new Promise((done,failed)=>{const q=indexedDB.open('stride_athens');q.onerror=failed;q.onsuccess=()=>{const t=q.result.transaction('progress').objectStore('progress').get('now');t.onsuccess=()=>{q.result.close();done()};t.onerror=failed}}))
@@ -130,6 +132,8 @@ async function apart(p,name){
    for(let i=1;i<all.length;i++)if(all[i][1].top<all[i-1][1].bottom-2)bad.push(all[i][0]+' on '+all[i-1][0])
    const no=document.querySelector('.after .five .no'),box=document.querySelector('.after>.body')
    if(no&&getComputedStyle(box).overflowX!=='visible'&&no.getBoundingClientRect().left<box.getBoundingClientRect().left)bad.push('places cut off')
+   // On its side the words are at the top left, and the shade has to be there too.
+   if(innerWidth>innerHeight&&!getComputedStyle(document.querySelector('.after'),'::before').backgroundImage.includes('90deg'))bad.push('no shade behind the words')
    return bad
   }),[],name+' at '+width+' by '+height)
  }
@@ -191,14 +195,16 @@ Object.assign(routes,{'The grey picture':['scanned','stable','yard-wait','wait-s
  'The morning after':['scanned','stable','yard-morning'],'A letter':['scanned','stable','yard-letters']})
 // Three years old, and nobody has sat on it yet.
 Object.assign(routes,{'Before the first rider':['raised','stable','yard-field-page'],'The years of a horse':['raised','stable','yard-field-page','yard-years2'],'The last round at night':['raised','stable','yard-round']})
+// The morning after the first evening. The button to it stands on the page after the jump-off.
+routes['The morning after Paris']=['evening','night-home']
 // Other saves: a mare has foaled this week and there is a light in her box, or
 // she is two, ten or forty-six weeks in foal.
 const saved=(file,...more)=>JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/'+file,...more],{encoding:'utf8',maxBuffer:1e8}).stdout)
-const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46']},read_={}
+const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46'],evening:['../interface/evening.ts']},read_={}
 async function foaled(p,which='foaled'){
  const born=read_[which]??=saved(...saves[which])
  if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
-  await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),born)
+  await put(p,born)
   await p.reload();await p.waitForSelector('.home');await p.evaluate(which=>{window.founded=which},which)
  }
  await hub(p)
@@ -237,7 +243,7 @@ try{
   // Which texts did not come through content/text? Names belong here, sentences do not.
   const p=await open();await p.goto(base+(base.includes('?')?'&':'?')+'language=xx');await p.waitForSelector('.home')
   const found=new Map()
-  for(const [name,path] of Object.entries({...routes,Career:['career']})){
+  for(const [name,path] of Object.entries({...routes,Career:['else','career']})){
    await visit(p,path)
    for(const line of await p.evaluate(()=>{
     let html=document.querySelector('#ui').innerHTML,before
@@ -419,6 +425,14 @@ try{
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Take up the reins','The first minute again')
   await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
+  // and after it the second lesson comes.
+  const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()
+  const rode=async which=>{await put(p,evening[which]);await p.reload();await p.waitForSelector('.home')}
+  await rode('rail');assert.equal(await main().getAttribute('data-act'),'lesson','A rail in the first round, and the class is over')
+  await rode('after');assert.equal(await main().getAttribute('data-act'),'lesson','The jump-off is ridden once')
+  await rode('clear');assert.equal(await main().getAttribute('data-act'),'night-off');assert.match(await main().getAttribute('data-fact'),/jump-off/)
+  await main().click();await there(p);assert.match(await p.locator('.before').innerText(),/First night[^]*Best today/)
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){
@@ -461,7 +475,19 @@ try{
     assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
-    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/);await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
+    // Whoever gives up is taken home as well: the way at night, and out of it the morning with the next lesson.
+    await act(p,'retire');await act(p,'retired');await p.waitForSelector('.after');const home=p.locator('.after [data-act=night-home]');assert.match(await home.innerText(),/^Take \w+ home$/i);assert.equal(await at(p),'start');await home.click()
+    for(let i=0;i<40&&!await p.locator('.morning').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(250)}
+    assert.match(await p.locator('.morning').innerText(),/Paris is still open/);assert.equal(await at(p),'lesson')
+    // From here to Rome, and once more: until lesson 2 the horse keeps to the line in each of these rides.
+    await act(p,'morning-show')
+    for(const again of [true,false]){
+     await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape');assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/,again?'The first ride against the clock':'And the second')
+     await act(p,again?'retry':'leave')
+    }
+    if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+    assert.equal(await p.locator('[data-act=night-home]').count(),0,'Once')
     await act(p,'settings');await act(p,'tab0');assert.match(await helps(),/Club/,'What was lent for Paris is back')
    }else if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }

@@ -49,7 +49,7 @@ export function meaning(q:{score:number,time:number,limit:number,mode?:number,la
  // as the judges count it, and then it is the time that was worth it.
  const over=q.late??(q.limit?overTime(q.time,q.limit,q.mode??0):0),rail=n-over>=4,fewer=rail?4:Math.min(n,over)
  const less=(!cut||me.place<8)&&(rail||n>=4&&over)&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&(r.off&&!me.off||!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-fewer||r.faults===total-fewer&&(r.time??0)<(rail?me.time!:q.limit)))).length:me.place
- if(rail&&n<=4&&!over&&rows.some(r=>r.off))return tr`With one rail less you are in the jump-off.`
+ if(rail&&n<=4&&!over&&!me.off&&rows.some(r=>r.off))return tr`With one rail less you are in the jump-off.`
  if(less<me.place)return rail?tr`With one rail less ${ordinal(less)}.`:tr`Inside the time ${ordinal(less)}.`
  const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined),late=n&&next?.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
  return late>0?tr`${late.toFixed(2)} s behind ${next!.name}, same faults.`:''
@@ -60,7 +60,7 @@ export type Lost={from:string,to:string,turn:boolean,seconds:number}
 export function lostWords(lost:Lost|undefined,gap:{seconds:number,name:string,first?:boolean}|undefined,place:number,without:number):string{
  const behind=!gap?'':gap.first?tr`${parts(gap.name).family} led by ${gap.seconds.toFixed(2)}.`:tr`${parts(gap.name).family} was ${gap.seconds.toFixed(2)} ahead.`
  if(!lost||lost.seconds<.12)return gap&&gap.seconds>0?tr`${gap.seconds.toFixed(2)} s behind ${gap.name}.`:''
- const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from ${lost.from} to ${lost.to}.`:tr`${n} s lost from ${lost.from} to ${lost.to}.`
+ const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to fence ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from fence ${lost.from} to ${lost.to}.`:tr`${n} s lost from fence ${lost.from} to ${lost.to}.`
  return [where,gap&&gap.seconds<lost.seconds?behind:without&&without<place?tr`Without it ${ordinal(without)}.`:''].filter(Boolean).join(' ')
 }
 // What this round gained on the best one before it, or what that one was.
