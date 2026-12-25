@@ -60,7 +60,7 @@ const closed=(log:readonly RideEvent[])=>{const last=log.at(-1);return !!last&&(
 const apart=.20
 export class Run{
  from=0
- line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
+ line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;steadies=false;hand=0;private steady=new Steady();quiet=0 // how much less pace than the rider asks for
  readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
@@ -210,6 +210,7 @@ export class Run{
    if(rec.steps[this.cursor]?.tick===s[0]+1)this.active=rec.steps[this.cursor++].input
    cmd=this.active
   }else{
+   this.hand=cmd[0] // what the rider steers himself, before any help adds to it
    if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
    if(this.round)this.comeAgain(cmd);else this.rodePast()
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
