@@ -127,6 +127,10 @@ class Human:
     def metres(self, v):
         return ((v - [0, self.ground, 0]) @ SWAP.T) * .1 - self.root
 
+    def set(self, v):
+        """Other points for the same person, in metres. What is fitted to it follows."""
+        self.v = v; self.raw = (v + self.root) * 10 @ SWAP + [0, self.ground, 0]
+
     def joint(self, name, v=None):
         return (self.v if v is None else v)[self.lib.cubes[name]].mean(0)
 

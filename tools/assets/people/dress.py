@@ -922,7 +922,9 @@ class Outfit(Wardrobe):
             a = both[tongue]; v, q = (V[n_:] if tongue else V[:n_]), a['f']; f = triangles(q); ft = triangles(a['ft'])
             keep = (v[f, 0] > back).all(1) & (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); f, ft = f[keep], ft[keep]
             white = np.zeros(len(v))
-            if not tongue:
+            if 'white' in a:
+                white = a['white']
+            elif not tongue:
                 img = np.asarray(Image.open(self.data + folder + '/teeth.png').convert('RGB')).astype(float); t = a['vt'][ft]; H, W_ = img.shape[:2]
                 c = img[np.clip(((1 - t[..., 1]) * H).astype(int), 0, H - 1), np.clip((t[..., 0] * W_).astype(int), 0, W_ - 1)]; white[f] = np.clip((c[..., 1] / np.maximum(c[..., 0], 1) - .62) / .2, 0, 1)
             k, i = np.unique(f, return_inverse=True); p = v[k]; f = i.reshape(f.shape); n = normals(p, f); w = white[k]
@@ -978,7 +980,7 @@ class Outfit(Wardrobe):
         the expression that closes the eye says how much of that turn each vertex needs."""
         out = []; v = self.F.h.v; ball = self.F.h.fit(self.data + '/sys/eyes/high-poly')['v']; t = -.92; R = np.array([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1]])
         for side, s in (('Left', -1), ('Right', 1)):                     # the figure's left: z < 0 here
-            d = self.lib.target(f'faceunits/eyeBlink{side}'); d = d * (.011 / np.linalg.norm(d, axis=1).max()); q = ball[np.sign(ball[:, 2]) == s]; r = np.ptp(q[:, 1]) / 2; c = np.array([q[:, 0].max() - r * 1.03, *((q.max(0) + q.min(0)) / 2)[1:]])
+            worn = self.F.worn; d = worn.way({f'eyeBlink{side}': 1}) if worn else self.lib.target(f'faceunits/eyeBlink{side}'); d = d if worn else d * (.011 / np.linalg.norm(d, axis=1).max()); q = ball[np.sign(ball[:, 2]) == s]; r = np.ptp(q[:, 1]) / 2; c = np.array([q[:, 0].max() - r * 1.03, *((q.max(0) + q.min(0)) / 2)[1:]])
             turn = (v - c) @ R.T - (v - c); w = (d * turn).sum(1) / np.maximum((turn ** 2).sum(1), 1e-10) * (np.linalg.norm(v - c, axis=1) < .035)
             out.append(np.clip(w * 1.04, 0, 1)[k])
         print('lids follow', [round(float(o.max()), 2) for o in out]); return np.stack(out, 1)

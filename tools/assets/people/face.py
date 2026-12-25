@@ -85,7 +85,7 @@ def bake(lib, which, out, data):
     dist, near = cKDTree(skin['POSITION']).query(hair['POSITION'][root], k=4); w = 1 / np.maximum(dist, 2e-4) ** 2; w /= w.sum(1, keepdims=True)
     # Teeth and tongue hang on the bones and not on the skin: the figure's own say where they go.
     inside = np.flatnonzero((skin['COLOR_0'][:, 3] > .15) & (skin['COLOR_0'][:, 3] < .5)); raw = h.raw
-    fitted = lambda: teeth(h, data, E)[0]; still, rows_, *_ = teeth(h, data, E); miss, tooth = cKDTree(still).query(at[inside] - E); print('   teeth and tongue', len(inside), 'off by', round(miss.max() * 1e3, 2) if len(inside) else '-', 'mm')
+    still, rows_, *_ = teeth(h, data, E); miss, tooth = cKDTree(still).query(at[inside] - E); print('   teeth and tongue', len(inside), 'off by', round(miss.max() * 1e3, 2) if len(inside) else '-', 'mm')
     # The row of teeth as seen from above. Lips that draw back slide round it and not through it.
     row_ = still[:rows_]; side_ = np.linspace(0, .030, 31); front_ = np.array([row_[abs(abs(row_[:, 2]) - z) < .0012, 0].max() if (abs(abs(row_[:, 2]) - z) < .0012).any() else -.05 for z in side_]); low_, high_ = row_[:, 1].min(), row_[:, 1].max()
     def arch(v0, v):
@@ -101,9 +101,10 @@ def bake(lib, which, out, data):
         return d + (s - d) * far_
     P, N = [], []; clear = round_the_eye(h, data)
     for title, mix in SHAPES:
-        d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
+        if h.worn: d = h.worn.way(mix)
+        else: d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
         V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); V2 = arch(V1, V2) if title[:3] in ('smi', 'gri', 'nos', 'pre', 'dow') else V2; p = (V2 - V1)[own] @ M.T; n = (soft_(normals(V2, F1) - n0) * (.8 if title[:3] in ('smi', 'che', 'nos') else 1.))[own] @ M.T
-        h.raw = raw + sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); p[inside] = (fitted() - still)[tooth] @ M.T; n[inside] = 0; h.raw = raw
+        h.raw = raw + (0 if h.worn else sum(lib.target('faceunits/' + t) * a for t, a in mix.items())); p[inside] = (teeth(h, data, E, mix)[0] - still)[tooth] @ M.T; n[inside] = 0; h.raw = raw
         # The skin follows only as far as it hangs on the head.
         P.append(np.vstack([p, (p[near] * w[..., None]).sum(1)])); N.append(np.vstack([n, np.zeros((nh, 3))]))
         if title == 'jaw':
