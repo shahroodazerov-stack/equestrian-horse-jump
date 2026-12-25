@@ -1,6 +1,6 @@
 // The legs of the rider and the stride of the horse, from version 26 on, where a press
 // pushes the horse only while a hind foot is on its way forward. It is best when its middle
-// falls on half the stride and when it is short. What went wrong is told the way a rider
+// falls a little after half the stride and when it is short. What went wrong is told the way a rider
 // feels it: too soon, too late, or held too long. No page in here.
 import {St} from '../../content/ride-events'
 import type {Ride} from '../vault'
@@ -10,7 +10,7 @@ export const meets=.55,tap=.2
 const stays=.6
 // How far the middle of a press lies from the best place, as a share of a stride: below 0
 // too soon. `phase` at the first moment of it, `rate` in strides a second, `held` in seconds.
-export const beside=(phase:number,rate:number,held:number)=>{const x=(phase+rate*held/2)%1-.5;return x<-.5?x+1:x}
+export const beside=(phase:number,rate:number,held:number)=>{const x=(phase+rate*held/2)%1-.56;return x<-.5?x+1:x}
 export const missOf=(beat:number,off:number,held:number):Miss|undefined=>beat>=meets?undefined:held>tap?'held':off<0?'soon':'late'
 const pressed=(input:readonly number[]|undefined)=>(input?.[8]??0)>0||(input?.[9]??0)>0
 // Every press of a ride: from which tick to which.

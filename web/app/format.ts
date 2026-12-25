@@ -32,7 +32,7 @@ export const title=(c:Course)=>c.mode===2?tr`Cross-country`:c.mode===1?tr`Dressa
 const counted=(c:Course)=>{const n=c.g.filter(g=>g.k&&!g.alt).length;return c.mode===2?tr`${n} fences`:c.id==='intro'?tr`${n} effort`:tr`${n} efforts`}
 export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' · 20 × 60 m':counted(c)+' · '+thousands(c.len)+' m · '+allowed(c)
 const ruleset:Record<string,[string,string][]>={
- 'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each 4 s over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
+ 'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each second over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
  'Dressage marks':[[tr`Line`,'30%'],[tr`Rhythm`,'25%'],[tr`Execution`,'20%'],[tr`Balance`,'15%'],[tr`Transitions`,'10%'],[tr`Missed movement`,'0']],
  'Cross-country penalties':[[tr`First refusal`,'20'],[tr`Second refusal`,'40'],[tr`Third refusal`,tr`Out`],[tr`Time, each second over`,'0.4']]
 }
@@ -46,7 +46,7 @@ const notes:Record<string,string>={
 // A fold that opens below the edge of its page comes into view.
 export const reveal=(e:Event)=>{const d=e.target as HTMLDetailsElement;if(d.open)d.scrollIntoView({block:'nearest',behavior:app.cfg.reduced?'auto':'smooth'})}
 // The rules that matter on this course, as the judges would list them.
-export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${app.course.mode===3?a===tr`Time, each 4 s over`?tr`Time, each second over`:a:a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Marks count by their coefficient.${(app.course.id==='music'?` ${tr`Freestyle: 14% of each mark is for the music.`}`:'')}`:tr`Red flag on the right. After a refusal in a combination start again from A. The clock runs on.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
+export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Marks count by their coefficient.${(app.course.id==='music'?` ${tr`Freestyle: 14% of each mark is for the music.`}`:'')}`:tr`Red flag on the right. After a refusal in a combination start again from A. The clock runs on.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
 export function toast(txt:string){
  document.querySelector('.notice')?.remove()
  let d=document.createElement('div');d.className='notice';d.textContent=txt;document.body.append(d)

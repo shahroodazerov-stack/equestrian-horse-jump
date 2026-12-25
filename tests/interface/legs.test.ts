@@ -9,11 +9,12 @@ import {firstNight,nightAids} from '../../web/interface/first-class'
 import {Word,beside,given,missOf,mostly,presses,type Miss} from '../../web/interface/legs'
 import {speak} from '../../web/interface/trainer'
 import {Run} from '../../web/run'
-import {newest} from '../../web/riding-core'
+import {coreFile,newest} from '../../web/riding-core'
+import {readFileSync} from 'node:fs'
 import {groundOf} from '../../web/ride/ground'
 import {empty} from '../../web/sim'
 import type {Ride} from '../../web/vault'
-import {wasm} from './school'
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const c=firstNight(),version=newest(c.mode),{line,marks,...aids}=nightAids,help=packAssists(aids,version)
 // A leg for `held` seconds that begins at `at` of every stride, in `share` of them. What the
 // page would have said to him meanwhile is counted.
@@ -38,7 +39,7 @@ assert.deepEqual(presses([{tick:5,input:[0,0,0,0,0,0,1,0,1,1]},{tick:9,input:[0,
 {const w=new Word(),s=new Float32Array(64);s[0]=120;s[6]=4;s[19]=-1
  w.look(s,[{tick:118,input:[0,0,0,0,0,0,1,0,1,1]}] as never as Ride['steps']);s[0]=122
  assert.equal(w.look(s,[]),undefined,'A leg over the finish is nobody\'s mistake')}
-const good=ride(.45,.08),soon=ride(.2,.08),late=ride(.68,.08),held=ride(.55,.4),stays=ride(.5,.7),half=ride(.45,.08,.5),say=(q:ReturnType<typeof ride>)=>{const l=q.a?.legs;return l?`${l.met}/${given(l)} in ${l.strides} strides, ${mostly(l)} ${q.rec!.result.status===1?q.rec!.result.score+' in '+q.rec!.result.time.toFixed(0):'out'}`:'not home'}
+const good=ride(.45,.08),soon=ride(.2,.08),late=ride(.80,.08),held=ride(.55,.4),stays=ride(.5,.7),half=ride(.45,.08,.5),say=(q:ReturnType<typeof ride>)=>{const l=q.a?.legs;return l?`${l.met}/${given(l)} in ${l.strides} strides, ${mostly(l)} ${q.rec!.result.status===1?q.rec!.result.score+' in '+q.rec!.result.time.toFixed(0):'out'}`:'not home'}
 console.log('Legs: good',say(good),'| too soon',say(soon),'| too late',say(late),'| held',say(held),'| never lets go',say(stays),'| every second stride',say(half))
 assert.ok(good.a!.legs!.met>.85*good.a!.legs!.strides);assert.ok(!good.told.soon&&!good.told.late&&!good.told.held,'Nobody corrects a good leg')
 assert.ok(soon.told.soon>60&&!soon.told.late&&!soon.told.held);assert.ok(late.told.late>60&&!late.told.soon);assert.ok(held.told.held>60&&!held.told.soon&&!held.told.late);assert.ok(stays.told.held>600&&!stays.told.soon&&!stays.told.late)

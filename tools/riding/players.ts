@@ -7,10 +7,11 @@ import {St,packAssists,presets,type Assists} from '../../content/ride-events'
 import {empty,followLine,nearest,ahead,angle,type Controls} from '../../web/sim'
 import {len,type Course,type P} from '../../content/courses'
 import {approach} from '../../web/stride'
-import {Eye,cueOf,type Taught} from '../../web/ride/cue'
+import {Eye,asksLeg,cueOf,type Taught} from '../../web/ride/cue'
 import {roomToTurn,roundAgain} from '../../web/ride/round-again'
 import {walk,type Stop,type Walk} from './walk'
 import {Hands,Keys,type Timing} from './hands'
+import {Thumbs} from './thumbs'
 import {Horseman} from './horseman'
 
 export type Skill={
@@ -25,6 +26,7 @@ export type Skill={
  forget:number    // share of fences where he leaves out one thing: filling, sitting up or the leg
  pace?:number     // holds this much leg and does nothing else
  hold?:number     // and this much hand
+ legs?:boolean    // gives a leg before a big fence when the page asks for it, with everything else ridden for him
  late?:number     // begins everything this many strides later
  dull?:boolean    // does not look for a distance at all
  think:number     // seconds between two decisions with leg and hand
@@ -33,9 +35,11 @@ export type Skill={
  taught?:Taught   // in a lesson: what the page asks of him so far
  deaf?:(keyof Taught)[] // and the prompts he takes no notice of
 }
-export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard',Skill>={
+export const skills:Record<'pace'|'beginner'|'prompted'|'good'|'near'|'keyboard',Skill>={
  pace:{name:'pace only',help:presets.guided,line:true,react:.25,half:0,see:0,clock:0,wander:0,feel:0,forget:0,think:1,pace:.25},
- beginner:{name:'beginner',help:presets.guided,line:true,react:.45,half:0,see:0,clock:.2,wander:0,feel:.2,forget:.25,late:2,dull:true,think:.8},
+ beginner:{name:'beginner',help:presets.guided,line:true,react:.45,half:0,see:0,clock:.2,wander:0,feel:.2,forget:.25,late:2,dull:true,think:.8,legs:true},
+ // Somebody new who steers and does what the page says, and it says one thing: the leg before a big fence.
+ prompted:{name:'prompted',help:presets.guided,line:true,react:.32,half:0,see:0,clock:.12,wander:.12,feel:.05,forget:.1,think:1,pace:0,legs:true},
  good:{name:'good',help:presets.club,line:false,react:.25,half:.2,see:.07,clock:.08,wander:.22,feel:.08,forget:.05,think:.4,body:{beat:.035,fold:.06}},
  near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.022,feel:.008,forget:.005,think:.2,body:{beat:.012,fold:.015}},
  keyboard:{name:'keyboard',help:presets.club,line:false,react:.25,half:.22,see:.09,clock:.1,wander:.25,feel:.11,forget:.06,think:.4,body:{beat:.042,fold:.07,keys:true}}
@@ -88,7 +92,7 @@ export class Rider{
  slip?:(i:number)=>{eye?:number,late?:number,skip?:string}|undefined
  // The strides that he was told to ride between two fences, for the trainer's exercise.
  told?:(i:number)=>number|undefined
- private body?:Hands;private fingers?:Keys;private own:Dice
+ private body?:Hands;private fingers?:Keys|Thumbs;private own:Dice
  // From version 26 on he sits on a horse that his aids push on. He feels it when he gets on.
  private pushed=false;private stuck=0;private bends=0;private man?:Horseman;private pace=6;private trend=0;private soon=6;private idea={turn:0,speed:6,gather:.4,still:false}
  constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
@@ -113,6 +117,7 @@ export class Rider{
  }
  // How fast he wants to turn on a horse with a body, who follows a third of a second late: the
  // bend of the way there, his nose against the way, and how far beside it he is.
+ private round=0
  private lead(s:Float32Array,o:Float32Array,path:P[],j:number,off:number){
   const v=Math.max(2,o[4]),late=(s[0]-o[0])/120+.28,yaw=o[3]+this.bends*late,go=v*late,u=o[1]+Math.sin(yaw)*go,w=o[2]+Math.cos(yaw)*go
   const k=nearest(path,u,w,j,20),at=(d:number)=>{const p=ahead(path,k,d),q=ahead(path,k,d+1.2);return Math.atan2(q[0]-p[0],q[1]-p[1])}
@@ -125,14 +130,16 @@ export class Rider{
    const d=Math.max(5,((this.idea.gather>.3?.75:1.05)+3*Math.max(0,this.skill.react-.12))*v),p=ahead(path,k,d),q=ahead(path,k,d+1),dir=Math.atan2(q[0]-p[0],q[1]-p[1]),x=p[0]+off*Math.cos(dir)-u,y=p[1]-off*Math.sin(dir)-w
    return clip(2*Math.sin(clip(angle(Math.atan2(x,y)-yaw),-1.5,1.5))/Math.max(d,Math.hypot(x,y))*v+this.leans,-1.1,1.1)
   }
-  return clip(v*bend+1.5*angle(here-yaw)-.30*v/5*clip(beside,-1.6,1.6),-1.1,1.1)
+  // Turned right round, left and right are equally far: he goes on the way he has begun.
+  let wrong=angle(here-yaw);if(Math.abs(wrong)>2.2)wrong=Math.abs(wrong)*(this.round||=wrong<0?-1:1);else this.round=0
+  return clip(v*bend+1.5*wrong-.30*v/5*clip(beside,-1.6,1.6),-1.1,1.1)
  }
  ride(s:Float32Array):Controls{
   const {skill,walk:w,c}=this,m=empty(),tick=s[0]
   // From version 25 on leg, hand and seat are his own.
   this.pushed=s[St.Aids]>1
-  if(this.pushed&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
-  if(!this.pushed&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
+  if(this.pushed&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help);else if(skill.body.stick)this.fingers=new Thumbs(skill.help,()=>bell(this.own))}
+  if(!this.pushed&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help);else if(skill.body.stick)this.fingers=new Thumbs(skill.help,()=>bell(this.own))}
   m[6]=packAssists(skill.help,this.pushed?26:25)
   // Keep what he saw. He answers to the picture of a moment ago.
   const shot=new Float32Array(192);for(const k of seen)shot[k]=s[k];shot[0]=tick;shot.set(this.hands,HAND)
@@ -157,14 +164,14 @@ export class Rider{
    this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5),j:0}
   }
   // Across the country nobody rings a bell: who sees that he went past it turns round by himself.
-  if(!this.way&&c.mode===2&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5),j:0}
+  if(!this.way&&c.mode===2&&!this.air&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5,s[3]),j:0}
   const free=!this.way
   this.j=nearest(w.path,s[1],s[2],this.j,free?54:0)
   if(this.way){
    this.way.j=nearest(this.way.path,s[1],s[2],this.way.j,14)
    const at=this.way.path[this.way.j]
    // He lost his way back altogether, so he takes a new one from where he is.
-   if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true),j:0}
+   if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true,s[3]),j:0}
    if(this.air||this.way.j>=this.way.path.length-3){this.way=undefined;this.j=nearest(w.path,s[1],s[2],q.j,60)}
   }
   if((s[5]<3||c.mode===2&&skill.help.takeOff&&s[5]<4)&&tick%8===0&&(this.stopped===0||s[4]<4))m[5]=1
@@ -178,6 +185,10 @@ export class Rider{
    m[0]=this.steer(o[1]+Math.sin(yaw)*o[4]*t,o[2]+Math.cos(yaw)*o[4]*t,yaw,Math.max(2,o[4]),path,j,this.drift)
    m[0]=Math.round(m[0]*64)/64
   }else m[0]=Math.round(followLine(s,w.path,this.j)*1000)/1000
+  if(skill.legs&&c.mode!==2){
+   while(m.length<10)m.push(0)
+   if(asksLeg(o,q.g)&&this.skip!=='leg')m[8]=m[9]=1
+  }
   if(skill.pace!==undefined){m[1]=skill.pace;m[3]=skill.hold??0;return m}
   if(skill.keys)return this.keyboard(s,m)
   if(this.man){
@@ -259,7 +270,8 @@ export class Rider{
   const {skill,c,walk:w}=this,want=plan(q,this.fast),since=(s[0]-this.landed)/120
   const left=q.at-w.at[this.j],stride=Math.max(2.4,o[9]||3.6),away=this.way?20:left/stride-.6
   const felt=(x:number,k:number)=>clip(x+skill.feel*Math.sin(s[0]*.013+k+q.i*2.3)*1.4)
-  const imp=felt(o[St.Impulsion],1),bal=felt(o[11],2),heat=o[St.Heat]
+  // Whose canter is ridden for him gives power with the leg, when the page asks, and not with pace.
+  const imp=skill.legs?1:felt(o[St.Impulsion],1),bal=felt(o[11],2),heat=o[St.Heat]
   // The clock: what the course allows, and a little in hand.
   const cruise=clip(c.len/c.limit*1.07,5.7,6.6)+this.fast
   const near=away<7-(skill.late??0),bend=Math.abs(o[14])>.3||Math.abs(w.turn[Math.min(this.j+8,w.turn.length-1)])>.05

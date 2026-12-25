@@ -8,14 +8,15 @@ import {packAssists} from '../../content/ride-events'
 import {coursesAt,visit} from '../../content/circuit'
 import {firstNight,isFirstNight,jumpOffOf,neverAtShow,nightAids,others} from '../../web/interface/first-class'
 import {placed} from '../../web/interface/rosette-won'
-import {newest} from '../../web/riding-core'
+import {readFileSync} from 'node:fs'
+import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {groundOf} from '../../web/ride/ground'
 import {approach} from '../../web/stride'
 import {checked,fresh} from '../../web/vault'
 import type {Course} from '../../content/courses'
 import {Beginner} from './beginner'
-import {wasm} from './school'
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const c=firstNight(),off=jumpOffOf(c)
 assert.ok(isFirstNight(c)&&isFirstNight(off)&&!isFirstNight(visit(coursesAt(5)[0],5,0,true)));assert.ok(c.g.every(g=>g.h<=1.2)&&off.g.every(g=>g.h<=1.2))
 assert.equal(jumpOffOf(visit(coursesAt(5)[0],5,0,true)).id,coursesAt(5)[1].id,'A full Grand Prix keeps its jump-off')

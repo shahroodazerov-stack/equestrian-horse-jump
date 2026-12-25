@@ -22,7 +22,7 @@ const nights=[raised(coursesAt(hall)[0],low).id,raised(coursesAt(hall)[1],low).i
 export const nightAids:Aids={line:true,eye:2,takeOff:false,balance:true,seat:true,turn:true,marks:2}
 // Its round and its jump-off.
 export const isFirstNight=(c:Course)=>!c.entry&&c.circuit?.site===hall&&nights.includes(c.id)
-export const others=(level:number,season=20)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19)
+export const others=(level:number,season=275)=>field(firstNight(),0,season,jumpOffOf(firstNight()),level).slice(-19)
 // The jump-off of a Grand Prix is built to its height.
 export function jumpOffOf(c:Course):Course{
  const {site,mount,sand,floodlights,hour}=c.circuit!,tall=/h(\d{3})$/.exec(c.id),off=coursesAt(site)[1]

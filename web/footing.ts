@@ -5,7 +5,9 @@ import {sandOf} from './nature/arena-sand'
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
-export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number}
+// hard: how hard half a ton comes down on it behind a fence. push: how hard it went off over one.
+// Both 0 to 1, a metre is .4 and 1.60 m nearly all.
+export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number}
 const size=.4,extent=.19
 function dimensions(jumping:boolean){
  const [w,l,offset]=jumping?[90,120,0]:[40,80,30]

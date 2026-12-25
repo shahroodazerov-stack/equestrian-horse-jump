@@ -10,10 +10,13 @@ import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {today} from '../../career/showday'
+import {dayOf} from '../../../content/today'
 import {advance,ridingOf,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
+import {Pulse,type Felt} from '../../hands/pulse'
+import {noteRound} from '../../ride/better'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
@@ -81,7 +84,7 @@ export function begin(again=false){
   again=app.again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
- tell.begin(app.run,app.course)
+ pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
@@ -109,7 +112,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
  quality();prepareRide(app.course,app.horse);app.run=typeof ridden==='function'?ridden():ridden
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=undefined;app.ghost=app.ghostPose=undefined;app.opening=false
- hudView();tell.begin(app.run,app.course);el('card').hidden=true
+ hudView();pulse.clear(app.run.version);tell.begin(app.run,app.course);el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;app.grace=1500
 }
 export function pause(reason=''){
@@ -135,25 +138,20 @@ function countIn(ms:number){
 }
 // A fence met well enough that nobody has to say anything.
 const wellMet=(e:RideEvent)=>e.jump?Math.abs(e.jump.off??0)<.36:judgeJump(e.approach,app.course.g[e.index].w).grade>=2
-const jolts:number[]=[Happens.Stumble,Happens.Unseated,Happens.Spook,Happens.Buck]
 function record(e:RideEvent){
  const s=app.run.s
  groundEvent(e)
  tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
-  if(e.type===1&&app.run.version>=realAids&&!app.run.judge)footfall(e)
-  else if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
-  if((e.type===9||e.type===2&&!app.audio.rung)&&!atHome(app.course)){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
-  if(e.type===3&&app.course.mode!==1){
-   app.streak=wellMet(e)?app.streak+1:0
-   rumble(input.index,'takeoff',app.cfg.rumble)
-  }
-  if(e.type===12)rumble(input.index,app.course.g[e.index]?.k===2?'water':'land',app.cfg.rumble)
+  // The bell that has rung already is not felt a second time, and at home there is none.
+  if(e.type!==2&&e.type!==9||(e.type===9||!app.audio.rung)&&!atHome(app.course))play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
+  if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
+  if((e.type===9||e.type===2&&!app.audio.rung)&&!atHome(app.course))caption(e.type===2?tr`Bell`:tr`Bell and applause`)
+  if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
   if([6,7,8].includes(e.type)){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
-   rumble(input.index,e.type===6?'rail':'stop',app.cfg.rumble)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
@@ -163,31 +161,14 @@ function record(e:RideEvent){
   }
   if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
   if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
-  if(jolts.includes(e.type)&&e.value>.25)rumble(input.index,'stop',app.cfg.rumble)
  }
  if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
 }
-// What the horse gives back to hands and seat, from version 25 on. In the canter the hind
-// foot that begins the stride is a thud in the seat, and his neck goes down into the reins
-// as the leading foreleg takes the weight. More of it when he leans or pulls.
-function footfall(e:RideEvent){
- const s=app.run.s
- if(s[6]<2)return
- const leads=s[6]>=3&&(e.limb===3)===(s[8]>0),hind=e.limb%2===0
- if(s[6]>=3&&hind&&(e.limb===0)!==(s[8]>0))return
- const weigh=(at:number)=>Math.max(0,s[at]-.34)*1.3
- rumble(input.index,hind?'hind':leads?'lead':'hoof',app.cfg.rumble,leads?[weigh(St.ReinL),weigh(St.ReinR)]:undefined)
- if(leads)pulse()
-}
-// The leg that met the stride is felt as a crisp answer, and one that did not as none.
-let legWas=0
-function legFelt(){
- const s=app.run.s,now=s[St.Leg]
- if(now>.95&&legWas<=.95&&app.run.version>=realAids&&s[19]<0)rumble(input.index,s[St.Beat]>.55?'leg':'dull',app.cfg.rumble)
- legWas=now
-}
+// What the horse gives back to hands and seat: web/hands/pulse.ts.
+const pulse=new Pulse()
+const play=(f:Felt|undefined)=>{if(f)rumble(input.index,f.kind,app.cfg.rumble,f.hands,f.much)}
 // A blink beside the strap for every stride, for riders who cannot hear them.
-function pulse(){
+function beat(){
  if(!app.cfg.captions)return
  const strap=ui.querySelector('.strap')
  strap?.classList.remove('beat');void (strap as HTMLElement)?.offsetWidth;strap?.classList.add('beat')
@@ -208,6 +189,7 @@ export function endRide(retired=false){
    app.disk.best[key]=Math.min(app.disk.best[key]??Infinity,v)
   }
  }
+ if(app.course.mode===0&&app.lessonAt<0&&app.lastResult.version>=ownBody)app.disk.rounds=noteRound(app.disk.rounds,app.lastResult,Math.round(100*Math.max(...app.course.g.map(g=>g.h||0))),dayOf())
  if(app.course.mode===2&&r.status===1)keepBest(app.disk,app.lastResult)
  app.earned=[]
  honours(r)
@@ -261,7 +243,7 @@ export function advanceRide(live:boolean){
   while(app.carry>=1&&!app.run.finished&&(!rep||s[0]<app.run.rec.ticks)){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
-   app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep)legFelt()
+   app.run.step(rep?empty():aidsNow(now-(app.carry-1)*1000/120),record);if(!rep&&app.run.version>=realAids)play(pulse.step(s))
    tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
