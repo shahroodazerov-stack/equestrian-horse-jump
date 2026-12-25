@@ -78,13 +78,15 @@ export function draw(d:Design,p:Drawn,every?:number):Course|undefined{
 export const isDrawn=(c:Pick<Course,'id'>)=>/^[a-z]+1\d\d(?!\d)/.test(c.id)
 const made=new Map<number,Course[]>()
 export function drawnAt(site:number):Course[]|undefined{
- const had=made.get(site),list=designs[site];if(had||!list)return had
+ const had=made.get(site),list=designs[site];if(had||!list?.some(d=>!small.test(d.id)))return had
  const out=list.filter(d=>!small.test(d.id)).map(lay);made.set(site,out);return out
 }
 const small=/^(?:masters\d+s|dash\d+)$/
 function lay(d:Design){const p=(plans as unknown as Record<string,Drawn>)[d.id],c=p&&draw(d,p);if(!c)throw Error('No plan for '+d.id);return c}
 // The short course of a venue, to be ridden again and again: every turn has a safe
 // way round the outside and a brave one inside.
+// One course of the list by its id, also one that stands at no show.
+export const drawnAlone=(id:string)=>{const d=designs[Number(/\d+/.exec(id)?.[0])%100]?.find(q=>q.id===id);return d&&lay(d)}
 const quick=new Map<number,Course>()
 export function dash(site:number):Course|undefined{
  const had=quick.get(site),d=designs[site]?.find(q=>q.id.startsWith('dash'));if(had||!d)return had
