@@ -22,8 +22,8 @@ const with_=(name:string,near:number):Pose=>[...solved[name],near]
 const pressed=(p:Pose,press:number)=>{const q=[...p];q[8]+=2*press;q[18]-=1.5*press;q[23]-=3*press;return q}
 const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,15,-8],5),offer=pose([-2,5,3,-15,16],[-4,3,1,3],[-3,5,2,0],[-1,6,3,-3],[2,8,3,-8],10,.04)
 // Round a strap that lies on something: the fingers go in behind it, their middles lie flat under it, the tips come
-// out on the other side and close on it, and the thumb lies across it.
-const hook=pose([19,20,14,10,-30],[45,86,44,1],[50,88,50,0],[49,92,46,-1],[36,98,34,-4],11,.5,[92,-33,3])
+// out on the other side and close to the palm, as a fist does round something thin, and the thumb lies across them.
+const hook=pose([22,26,28,8,-32],[58,99,60,1],[62,101,64,0],[60,105,60,-1],[47,108,50,-4],13,.5,[92,-33,3])
 // The search for `under` bent the end of the thumb back against the strap as no thumb does.
 const beneath=(()=>{const p=with_('under',.7);p[0]=-14;p[1]=6;p[2]=18;return p})()
 // On the back of a brush it bent the end of the thumb by seventy degrees, and from above one saw a stump. A thumb lies along the

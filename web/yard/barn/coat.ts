@@ -130,7 +130,8 @@ function dressed(material:Loose['material']):Taught{
     // Clean and laid flat, the coat is deeper in colour than on the tray.
     diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.03))*vec3(1.08,1.,.92),max(0.,lies0_)*(1.-dust_));
     // A dark bay is a warm brown and no black with a red breath on it: under a cool sky one sees that only if the hair gives back its own colour.
-    diffuseColor.rgb*=mix(vec3(1.),vec3(1.42,1.40,1.04),(1.-dust_)*smoothstep(.0115,.0165,light_)*smoothstep(.060,.028,light_)*smoothstep(1.35,1.9,diffuseColor.r/max(.001,diffuseColor.g)));
+    // The clouds in his coat that are darker still get as much of it, or what one has brushed is spotted like a bruise.
+    diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.62,1.78,1.42),vec3(1.12,1.30,1.02),smoothstep(.007,.017,light_)),(1.-dust_)*smoothstep(.0045,.0075,light_)*smoothstep(.060,.028,light_)*smoothstep(1.35,1.9,diffuseColor.r/max(.001,diffuseColor.g)));
     diffuseColor.rgb*=min(1.,mix(1.,tufts_,.6));
     // Brown hair that is clean is deeper than it was painted: the light goes in, and what comes back is the shine on it.
     diffuseColor.rgb*=1.-.26*(1.-dust_)*smoothstep(.012,.035,light_)*smoothstep(.30,.12,light_);
@@ -139,6 +140,8 @@ function dressed(material:Loose['material']):Taught{
     #ifdef HIDE_RICH
      hideDye=diffuseColor.rgb;
     #endif
+    // Hair that lies like glass throws the light back in one place, and everywhere else one looks deep into it.
+    diffuseColor.rgb*=1.-.30*max(0.,lies0_)*max(0.,lies0_)*(1.-dust_)*smoothstep(.40,.12,light_);
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-lies0_)-.04*max(0.,lies0_)*(1.-dust_),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
@@ -171,7 +174,7 @@ function dressed(material:Loose['material']):Taught{
      t0_=normalize(t0_+n0_*(.13*turn2_+.09*lock2_+.05*hideGlint));
      vec3 shine0_=vec3(0.),satin0_=vec3(0.);
      // The light is no point but an open door as high as he is, and over it the sky. Hair that lies like glass mirrors all of it: one band along his
-     // upper line and one over neck, shoulder and ribs, smooth as satin, and both slide over the muscles when he breathes or you move. Hair
+     // upper line, one over shoulder and ribs and, from the foot of the door, one on the flat of the neck, smooth as satin, and both slide over the muscles when he breathes or you move. Hair
      // that is only brushed clean mirrors a narrow piece, broken from lock to lock.
      vec3 g0_=normalize(mix(normal,normalize(vNormal),.64)),s0_=normalize(strandT-g0_*dot(strandT,g0_));s0_=normalize(s0_+g0_*(.030*turn2_+.022*lock2_));
      float silk0_=clamp(1.+.22*hideGlint+.10*hideFine+.26*turn2_+.24*lock2_,.45,1.7);
@@ -187,9 +190,9 @@ function dressed(material:Loose['material']):Taught{
       #endif
       shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*(1.-.8*glass0_)*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));
       #if HIDE_RICH==1
-       vec3 door_=directionalLights[0].direction,over_1=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz*1.15+door_*.55);
-       sky0_=.031*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0105*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.12,.50);
-       satin0_=directLight.color*sky0_*glass0_*mix(vec3(1.02,1.,.95),hue0_,.42)*mix(1.,.72,hideInk)*(.45+.55*hideAO);
+       vec3 door_=directionalLights[0].direction,up_1=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,over_1=normalize(up_1*1.15+door_*.55),low_1=normalize(door_-up_1*.80*dot(door_,up_1));
+       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0105*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.12,.50)+.014*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),.13,.34);sky0_/=1.+20.*sky0_; // Where two of them lie on one another it is still hair and no frost.
+       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(vec3(1.02,1.,.95),hue0_,.52)*mix(1.,.62,hideInk)*(.45+.55*hideAO);
       #endif
      }
      #endif
