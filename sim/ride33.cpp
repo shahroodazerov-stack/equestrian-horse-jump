@@ -140,6 +140,7 @@ struct World{
  float fromOn[4];              // height of the ground under each foot when he landed
  float over[4];                // how much of the clearance over a step each foot on its way takes, see Swing
  float sends,closes;           // how well his rider's own leg sends him on, and how much of it came in the last stride, 0 to 1
+ float gathers;                // whether his rider has lately taken him back with his own hand, 0 to 1
  float drive,dull,tapped,holds;       // what the leg aids have built up, how deaf they made him, seconds since the last,
                                // and the hand as his pace feels it, slower than his balance
  float took,holding,crooked,apart,both; // both reins together, how long they have been held, and the side he is born with
@@ -261,7 +262,11 @@ void fault(int i,int kind,float amount,int foot=-1,int plane=-1,int cause=0,floa
 }
 // The fence stands again.
 void builds(int i){s.rails[i]=0;w.strewn&=~(1ull<<i);over::mend(w.way,i);}
+// The step down from a bank.
+bool downs(const Gate&g){return g.kind==Edge&&g.h<=.05f&&g.part>=2;}
 void lead(int i){ // back to the first part of a combination
+ // Who stands on top of a bank is asked again for the step down, as the rules allow: from there no way leads back.
+ if(downs(gates[i]))return;
  if(gates[i].part>=2){
   while(s.next>1&&gates[int(s.next)].part>=2)s.next--;
   while(s.next>1&&gates[int(s.next)].alt)s.next--; // not to the first fence of the way round
@@ -1547,6 +1552,7 @@ void pressing(horse::Aids&a){
   const float good=max(a.leg[0]*opens(0),a.leg[1]*opens(1))/45,bad=max(a.leg[0]*(1-opens(0)),a.leg[1]*(1-opens(1)))/45;
   w.sends=clamp(w.sends+dt*(.5f*(1-w.sends)*good-w.sends*(.45f+.8f*bad)));
   w.closes=clamp(w.closes+dt*(1.6f*(1-w.closes)*good-2.6f*w.closes));
+  w.gathers=clamp(w.gathers+dt*(1.5f*(1-w.gathers)*max(0.f,max(w.hand[0],w.hand[1])-.10f)-.07f*w.gathers));
  }
  // The page hears of a leg when it has done its work or lets go, and `beat` says how good it
  // was. One that stays on is heard again and again, and is worth nothing.
@@ -1609,8 +1615,10 @@ void helped(horse::Aids&a,float wanted){
   // Light while he keeps the pace of a course, and firmer the more he runs through the turn. Across
   // the country there is no such pace, and the rein is the same at every one.
   const bool field=s.mode==2;
-  // Who sends him on with his own leg gets most of that pace. A horse that runs away by himself is taken back.
-  const float let=helps(0)?0:.7f*ease(.10f,.35f,w.sends)*(1-clamp(1.6f*s.heat*w.t.temper))*(1-s.against);
+  // Who sends him on with his own leg, and takes him back with his own hand when it is needed, gets most of
+  // that pace. Whoever only gives the leg does not have him in hand yet, and the rein keeps helping him.
+  // A horse that runs away by himself is taken back.
+  const float let=helps(0)?0:.7f*ease(.10f,.35f,w.sends)*ease(.10f,.35f,w.gathers)*(1-clamp(1.6f*s.heat*w.t.temper))*(1-s.against);
   const float runs=field?0:ease(tune.canter-.30f,tune.canter+.30f,b.speed)*(1-let),lays=field?.036f:mix(.031f,.085f,runs);
   a.hand[out]=max(a.hand[out],goes*lays*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(lays*turn+(field?.045f:mix(.041f,.075f,runs))*still));
   // The inner leg bends him and gives back what this rein takes. Where the rider has the leg himself it
@@ -2188,7 +2196,8 @@ ABI int sim_step(){
  }
  if((s.focus<0||s.focus!=w.sour)&&s.air<0)w.sour=0;
  if((s.focus<0&&w.wait<=0&&w.duck==0)||s.air>=0){s.since=-1;w.unsure=w.leansTo=0;}
- if(w.again&&sq(gates[w.again].u-s.u)+sq(gates[w.again].v-s.v)>36)w.again=0;
+ // On top of a bank there is less room.
+ if(w.again&&sq(gates[w.again].u-s.u)+sq(gates[w.again].v-s.v)>(downs(gates[w.again])?10.f:36.f))w.again=0;
  if(s.focus<0&&s.air<0)w.backed=0; // he turned away before the short stride was over
  bool under=false;
  if(s.air<0&&w.halt.time>=0&&w.wait>0){
@@ -2231,10 +2240,10 @@ ABI int sim_step(){
  w.rear=follow(w.rear,(rear+.012f)*gather*ease(.70f,1.f,s.phase),1.7f);
  if(s.air>=0)w.rear=0;
  s.request=w.asked<0?0:max(0.f,1.02f-w.asked);
- if(under&&s.focus>=0&&s.speed>2.6f&&!s.status&&s.down<=0){
+ if(under&&s.focus>=0&&s.speed>(downs(gates[int(s.focus)])?1.5f:2.6f)&&!s.status&&s.down<=0){
   moment(int(s.focus),align);
  }
- if(s.air<0&&w.wait<=0&&s.focus>=0&&s.dist<(w.again==int(s.focus)?closest+.12f:.86f+(s.speed<=2.6f?s.speed*s.speed/13:0))&&s.speed>.2f&&!s.status&&s.down<=0){
+ if(s.air<0&&w.wait<=0&&s.focus>=0&&s.dist<(w.again==int(s.focus)?closest+.12f:downs(gates[int(s.focus)])&&s.speed>1.5f?.45f:.86f+(s.speed<=2.6f?s.speed*s.speed/13:0))&&s.speed>.2f&&!s.status&&s.down<=0){
   // Until he has turned away from a stop it is still the same one.
   if(w.again==int(s.focus)){w.wait=.4f;s.target=0;sitDown();}
   else refuse(int(s.focus),Distance);
