@@ -20,7 +20,7 @@ const LAWN:[number,number,number]=[.094,.106,.062]
 // Sun: height above the horizon and bearing from the nose, positive to the
 // rider's right. `site` picks the photographed sky.
 const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],night?:boolean,lawn?:boolean}>={
- low:{site:4,evening:true,sun:[16,62]},high:{site:0,sun:[52,38]},cloud:{site:3,sun:[44,60]},night:{site:0,night:true,sun:[21,49]},behind:{site:4,evening:true,sun:[13,142]},lawn:{site:1,sun:[48,-70],lawn:true}}
+ low:{site:4,evening:true,sun:[16,62]},high:{site:0,sun:[52,38]},cloud:{site:3,sun:[44,60]},night:{site:0,night:true,sun:[21,49]},behind:{site:4,evening:true,sun:[13,142]},against:{site:4,evening:true,sun:[14,-62],lawn:true},lawn:{site:1,sun:[48,-70],lawn:true}}
 // From the middle of the eyes in metres: camera, aim, field of view, aperture.
 const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  front:{eye:[1.15,.0,.02],at:[0,-.035,0],fov:15.5,open:.006},
