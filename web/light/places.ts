@@ -165,7 +165,8 @@ export function eveningSpot(site:number):Spot|undefined{
  return plain[site]??={plate,sun:[Math.max(-140,Math.min(140,Math.round(side))),26+site%3*3],rig:s(5.1,[1.12,1,.82],1.0,1.46,.0003),clouds:false,row:'late'}
 }
 const plain:Spot[]=[]
-// Four evenings go on until the sun is low. The first three are the orange ones.
+// These evenings go on until the sun is low. The first three are the orange ones. Where the day itself lies in a
+// low sun, the evening has to be later than that: the plain row put the sun higher again.
 export const evenings:Record<string,Spot>={
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
@@ -173,7 +174,28 @@ export const evenings:Record<string,Spot>={
  // Ahead on the left over the river, as at half past five in September: one side of each tower lies
  // in the sun, and in the other the windows are lit. Further round to the left the old warehouse
  // over the stand took the sun from the whole ring. The camera is set for the horse, not for the city.
- newyork:{plate:24,sun:[-46,27],rig:s(5.6,[1.12,1,.82],1.15,1.50,.0003),clouds:false,row:'late',lamps:true,sand:[.725,.70,.665],mood:{open:1.10,fill:.44}}
+ newyork:{plate:24,sun:[-46,27],rig:s(5.6,[1.12,1,.82],1.15,1.50,.0003),clouds:false,row:'late',lamps:true,sand:[.725,.70,.665],mood:{open:1.10,fill:.44}},
+ // The last quarter of an hour. The shadow of the town goes over the lawn, one sheet of sun is left on it,
+ // and the brick arches stand in the light to their feet under clouds that are turning mauve.
+ barcelona:{plate:32,sun:[-54,9],rig:s(4.4,[1.25,.98,.66],1.12,1.60,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.10,cool:.05,leaf:.10,sky:.80,contrast:1.16,balance:[.985,1.015,1]}},
+ // Ten minutes before the sun is behind the Rockies: they stand violet against a yellow sky, the stand on the right
+ // burns, and the lawn is green gold between long bars of shade.
+ calgary:{plate:37,sun:[-62,11],rig:s(4.6,[1.28,.97,.64],1.08,1.54,.0005,{pale:-1}),clouds:false,row:'late',mood:{open:1.10,cool:.05,sky:.76}},
+ // The heat is over. Rose clouds over the bridge, the glass towers lit from the side, and the red rock on the way
+ // back takes the last of the sun.
+ sydney:{plate:29,sun:[-72,13],rig:s(4.8,[1.27,.98,.65],1.05,1.52,.0010,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.08,cool:.05,sky:.86}},
+ // Half past nine in June. The sun is almost behind him and has gone from half of the sand: both towers burn
+ // brick red against a sky of rose and mauve, and his shadow runs ahead of him into the shade.
+ stockholm:{plate:37,sun:[-147,13],rig:s(5.2,[1.29,.97,.60],1.0,1.54,.0005,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[.675,.71,.705],mood:{open:1.08,cool:.05,sky:.84,contrast:1.16}},
+ // The sun goes down in the strait. Rose clouds stand over the windmills and the white village turns the colour of
+ // cream; the long house on the right already lays its shade over a part of the ring.
+ vejer:{plate:42,sun:[108,15],rig:s(4.8,[1.26,.98,.66],1.05,1.52,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,round:[.34,.27,.18],mood:{open:1.08,cool:.05,sky:.88}},
+ // The end of the day at the sea. The sun lies on the horizon to the right, the green lawn is striped with long
+ // shade, and behind the lighthouse stand mauve cloud and a green blue.
+ falsterbo:{plate:38,sun:[70,9],rig:s(4.4,[1.27,.98,.64],1.22,1.58,.0008,{pale:-1}),clouds:false,row:'late',lamps:true,mood:{open:1.12,cool:.04,sky:.92,contrast:1.16,balance:[.985,1.02,.995]}},
+ // The sun goes down behind the town and no longer over the sea: it comes from behind on the left onto the pastel
+ // fronts, shadows of twenty metres run over the sand, and the clouds over the bay take on violet.
+ miami:{plate:38,sun:[-118,11],rig:s(4.5,[1.29,.96,.66],1.12,1.58,.0006,{pale:-1}),clouds:false,row:'late',lamps:true,sand:[.62,.62,.625],mood:{open:1.12,cool:.05,sky:.92}}
 }
 // Masts of thirty metres, some sixty away: the shadow of a rider is five metres long. Lower
 // than the roofs, but no stand throws a shadow into the ring at night (nightfall.ts).

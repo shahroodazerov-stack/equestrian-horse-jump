@@ -15,7 +15,7 @@ const looks=stops.map((s,site)=>{
  const c=ride(site),spot=spotFor(c)!
  assert.ok(spot&&spot===spotOf(site),s.city+' has a row');assert.equal(plateFor(c),spot.plate)
  if(s.scene!=='hall')assert.ok(existsSync('public/sky/'+spot.plate+'.webp'),s.city+' has its sky')
- // Four evenings have a row, the others the plain one of six o'clock. The dressage court stays as it was.
+ // Some evenings have a row, the others the plain one of six o'clock. The dressage court stays as it was.
  if(hours(site).includes('evening')){const e=spotFor(ride(site,true))!;assert.equal(e,evenings[s.place!]??eveningSpot(site));assert.ok(Math.abs(e.sun![0])<151,s.city);if(!evenings[s.place!])assert.ok(e.sun![1]>=26)}
  assert.equal(spotFor({...c,mode:1}),undefined)
  const rig=rigFor(c),mood=moodFor(c)!,sun=illumination(c).sun.clone().normalize(),side=Math.atan2(sun.x,-sun.z)*180/Math.PI,high=Math.asin(sun.y)*180/Math.PI
@@ -44,7 +44,10 @@ assert.ok(pairs.size>60)
 {
  const days=stops.map((_,i)=>i).filter(i=>!ride(i).night&&stops[i].scene!=='glass').map(i=>{const r=rigFor(ride(i)),p=illumination(ride(i)).sun.clone().normalize();return {city:stops[i].city,plate:plateFor(ride(i)),r,high:Math.asin(p.y)*180/Math.PI,side:Math.atan2(p.x,-p.z)*180/Math.PI,red:r.tint[0]/r.tint[2]}})
  const warm=days.filter(d=>d.r.sun>2&&(d.high<25&&d.red>1.25||d.red>1.35)),clear=days.filter(d=>d.r.sun>4.5&&d.red<=1.35&&!warm.includes(d)),cloudy=days.filter(d=>d.r.sun<=4.5&&d.r.sky>=1.4)
- assert.ok(Object.keys(evenings).length<=4)
+ // An evening of its own is for a place whose day already lies in a low sun, or that lives from its last light.
+ assert.ok(Object.keys(evenings).length<=11,'evenings '+Object.keys(evenings).length)
+ // Where the day is told in the afternoon, the evening class comes after it: the plain row once put the sun up again.
+ for(const place of ['calgary','stockholm','falsterbo','barcelona','vejer','sydney']){const [day,after]=[spots[place].sun![1],eveningSpot(stops.findIndex(s=>s.place===place))!.sun![1]];assert.ok(after<=day-5,`${place}: the sun stands at ${day} by day and at ${after} in the evening`)}
  assert.ok(warm.length<=10,'warm: '+warm.map(d=>d.city).join(', '))
  for(const a of warm)for(const b of warm)if(a.city<b.city)assert.ok(a.plate!==b.plate||Math.abs(a.side-b.side)>25||Math.abs(a.high-b.high)>4||Math.abs(a.red-b.red)>.12,a.city+' and '+b.city+' have the same evening')
  for(const m of Object.values(moods))assert.ok(Math.max(...m.balance)/Math.min(...m.balance)<1.03,'the camera is balanced')
