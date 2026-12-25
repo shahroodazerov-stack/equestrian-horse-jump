@@ -12,40 +12,19 @@
 import {writeFileSync} from 'node:fs'
 import {serve,start} from './shoot/host.mjs'
 import {heldByCaller,take} from './shoot/lock.mjs'
+import {nameOf,quiet,ride} from './cost/quiet.mjs'
 const args=process.argv.slice(2),value=(n,d)=>args.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3)??d,place=args.find(a=>!a.startsWith('--'))??'Paris'
 const quality=['auto','performance','balanced','cinematic'].indexOf(value('preset','cinematic')),seconds=Number(value('seconds',20)),most=Number(value('most',25))
 if(quality<0)throw Error('Unknown preset')
 const free=heldByCaller()?()=>{}:await take(()=>console.error('waiting for the render lock')),trouble=new Set()
 const {vite,base}=await serve(t=>trouble.add(t),5199),browser=await start()
-// Runs before the game. Shaders and pictures are real, drawing is not.
-function quiet(){
- const P=WebGL2RenderingContext.prototype,ask=P.getParameter
- for(const n of ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced','clear','clearBufferfv','clearBufferiv','clearBufferuiv','clearBufferfi','blitFramebuffer','generateMipmap'])P[n]=()=>{}
- P.getParameter=function(k){return k===0x9246?'ANGLE (Counting card)':ask.call(this,k)}
- const ext=P.getExtension;P.getExtension=function(n){const e=ext.call(this,n);if(e&&/multi_draw/.test(n))for(const k in e)if(typeof e[k]==='function')e[k]=()=>{};return e}
- const real=requestAnimationFrame.bind(window),frames=window.frames_=[]
- window.requestAnimationFrame=f=>real(t=>{const a=performance.now();try{f(t)}finally{frames.push([a,performance.now()-a,t])}})
-}
 try{
  const p=await browser.newPage({viewport:{width:1920,height:1080}});p.setDefaultTimeout(180000)
  p.on('pageerror',e=>trouble.add('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error')trouble.add(m.text().slice(0,300))})
  await p.addInitScript(quiet)
  await p.routeWebSocket(/./,()=>{})
  await p.goto(base+'index.html?graphics=gl&menu');await p.waitForSelector('.home')
- const city=await p.evaluate(async([place,quality])=>{
-  const [{app},{begin},{goHome},{stops,coursesAt,visit}]=await Promise.all(['/web/app/state.ts','/web/app/ride/ride.ts','/web/app/pages/home.ts','/content/circuit.ts'].map(f=>import(f)))
-  const site=stops.findIndex(s=>s.city.toLowerCase().includes(place.toLowerCase()));if(site<0)throw Error('No place is called '+place)
-  Object.assign(app.cfg,{quality,help:0,render:1,fps:0,reduced:false,mute:false,hud:0});app.audio.set(app.cfg)
-  Object.assign(app,{lessonAt:-1,round:undefined,rehearsal:true,withGhost:false,wide:false,planned:undefined,rideStart:0,horse:0,course:visit(coursesAt(site)[0],site,0,stops[site].sand,false,false)})
-  goHome();const old=app.run;begin();window.app_=app
-  const until=performance.now()+120000,next=()=>new Promise(r=>setTimeout(r,30))
-  while(app.run===old||app.screen!=='riding'||app.startWait||app.presentation||app.opening){
-   if(performance.now()>until)throw Error('The ride does not begin: '+app.screen)
-   if(app.screen==='pause')(await import('/web/app/flow.ts')).action('continue')
-   await next()
-  }
-  return stops[site].city
- },[place,quality])
+ const city=await p.evaluate(ride,[place,quality])
  const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:250})
  // Setting off. Guided, he needs one word and then goes by himself.
  const go=setInterval(()=>p.evaluate(()=>{const a=window.app_;if(a.screen==='pause')document.querySelector('[data-act=continue]')?.click();else if(a.run.s[4]<2)for(const type of ['keydown','keyup'])dispatchEvent(new KeyboardEvent(type,{code:a.cfg.bindings.up,bubbles:true}))}).catch(()=>{}),700)
@@ -62,7 +41,7 @@ try{
  // Own time by function, and time with all that it calls. Pictures that took
  // more than twice the usual are stops and are told apart from the rest.
  const node=new Map(profile.nodes.map(k=>[k.id,k])),up=new Map();for(const k of profile.nodes)for(const j of k.children??[])up.set(j,k.id)
- const name=k=>{const f=k.callFrame,u=f.url.replace(/^.*?127\.0\.0\.1:\d+\//,'').replace(/\?.*/,'').replace(/^node_modules\/\.vite[^/]*\/deps\//,'');return u?u+' '+(f.functionName||'(no name)')+':'+(f.lineNumber+1):f.functionName}
+ const name=nameOf
  // For a function of three.js that everybody uses: the nearest file of the game above it.
  const asked=(value('who')??'').split(',').filter(Boolean),callers=new Map(asked.map(w=>[w,new Map()]))
  const add=(m,k,t)=>m.set(k,(m.get(k)??0)+t),own=new Map(),all=new Map(),files=new Map(),usual=beats.filter(b=>b.ms<=2*mid).length
