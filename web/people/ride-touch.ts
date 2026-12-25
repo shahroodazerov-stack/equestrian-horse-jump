@@ -47,8 +47,12 @@ export function leansFor(coat:Coat,horse:SkinnedMesh,on:readonly Touch[],shoulde
 }
 // And what is missing then he takes nearer to him: the farther along the neck the better, and what his arm is too short for
 // weighs more with every centimetre. A hard limit would let the hand leap as the neck comes into reach.
+const EVEN=.04
 export function nearFor(coat:Coat,horse:SkinnedMesh,on:Touch,shoulder:Vector3,arm:number){
  const costs=(k:number)=>{const x=short(coat,horse,on,k,shoulder,arm),e=.5*(x+hypot(x,.03))/.05;return e*e+.6*k}
- let a=0,b=1;for(let i=0;i<18;i++){const u=a+.382*(b-a),v=b-.382*(b-a);if(costs(u)<costs(v))b=v;else a=u}
- return .5*(a+b)
+ // On some necks two places cost nearly the same, and the cheaper of the two changes within three ticks: the hand leapt there by a
+ // centimetre and a half. So it is the mean of all places, and what costs more than the best one counts for little.
+ const all=Array.from({length:21},(_,i)=>costs(i/20)),best=min(...all);let sum=0,much=0
+ all.forEach((c,i)=>{const w=exp((best-c)/EVEN);sum+=w*i/20;much+=w})
+ return sum/much
 }
