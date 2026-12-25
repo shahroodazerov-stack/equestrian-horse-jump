@@ -13,6 +13,8 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'crowd/seated-relief':[2048,4096,0,1,0,'03e3995e0abc4ed6'],
  'crowd/standing':[2048,4096,0,1,1,'f4f78cdaea4ada9a'],
  'crowd/standing-relief':[1024,2048,0,1,0,'03f93d7f838e0566'],
+ 'crowd/upright':[2048,2048,0,1,1,'a616c3e00ec50cfd'],
+ 'crowd/upright-relief':[1024,1024,0,1,0,'de77edab6311a4cb'],
  'flora/flora':[2048,2048,0,0,1,'9b0c8b385c2c3c11'],
  'flora/meadow':[2048,2048,0,0,1,'ec1f7e380e30a316'],
  'flora/palm':[2048,2048,0,0,1,'a1b57b6651080386'],

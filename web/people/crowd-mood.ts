@@ -71,7 +71,8 @@ export function feel(course:Course|undefined){
    const scene=told.scene(s)
    if(scene&&jumping){
     const t=scene.age
-    if(scene.what==='arrives'){m.claps=welcomes?(.50+.30*stake)*ease((t-1)/1.8):0;m.hush=.35;return m}
+    // They clap while the horse moves. When it stands and the rider salutes, the stand is still, until the bell.
+    if(scene.what==='arrives'){const moves=ease((s[4]-.4)/1.9);m.claps=welcomes?(.50+.30*stake)*ease((t-1)/1.8)*moves:0;m.hush=.35+.35*(1-moves);return m}
     m.claps=.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3);m.beat=ease((t-prizes.lap)/1.7);m.time=max(0,t-prizes.lap)/prizes.beat;m.hush=.55;return m
    }
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22

@@ -40,13 +40,15 @@ export function weave(list:Guest[],dress:Dress){
   if(kind===plain)continue
   const dark=light(g.cloth)<.34,pick=(a:readonly number[])=>a[floor(r(2)*a.length)]
   let base=g.cloth,alt:number
-  if(kind===breton&&r(3)<.62&&!dark){base=chalk;alt=pick([navy,navy,0x1b1c20,0x94282a,0x2c4d86])}
-  else if(kind===stripe||kind===gingham){if(dark)base=pick([chalk,0xa9bfd4,0xd0a7a6,chalk]);alt=pick(inks)}
+  if(kind===breton&&r(3)<.5&&!dark){base=chalk;alt=pick([navy,navy,0x1b1c20,0x94282a,0x2c4d86])}
+  else if(kind===stripe||kind===gingham){const lit=dark&&r(4)<.34;if(lit)base=pick([chalk,0xa9bfd4,0xd0a7a6]);alt=dark&&!lit?pick([0x858d98,0x94282a,0x5e6773]):pick(inks)}
   else if(kind===print)alt=dark?pick([chalk,0xd0a7a6,0xc9b88e,0xa9bfd4]):pick([...inks,...dress.rare])
-  else if(kind===melange)alt=mix(g.cloth,dark?chalk:0x1b1c20,.30)
+  else if(kind===melange)alt=mix(g.cloth,dark?chalk:0x1b1c20,dark?.14:.30)
   else if(kind===quilt)alt=mix(g.cloth,0x0c0d10,.75)
   else if(kind===yoke)alt=dark?pick([0x5e6773,0x7f7c74,...dress.rare]):pick([navy,0x32373f,0x474a37])
   else alt=dark?pick([chalk,0xc9b88e,0x858d98,...dress.rare]):pick(inks)
+  // Two colours that nobody can tell apart are none.
+  if(kind!==quilt&&kind!==melange&&abs(light(base)-light(alt))<.12)alt=light(base)<.34?chalk:navy
   g.weave=kind;g.alt=alt;g.cloth=base
  }
 }

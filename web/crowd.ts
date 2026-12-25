@@ -22,7 +22,8 @@ import {picture} from './view/textures'
 import {atTheOwnersRail,atWork,kit,promoted} from './people/crowd-jobs'
 import {meanCloth,weave} from './people/crowd-cloth'
 import {dressOf,indoors} from './people/crowd-wardrobe'
-import {crewColour,crewShirt,inLane,passing,starsAt} from './people/crowd-lane'
+import {ringCrew,type Round} from './people/crowd-crew'
+import {crewColour,crewShirt,crewWho,inLane,passing,starsAt,uniform,uniformed} from './people/crowd-lane'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
 import {crush,emptySeats,invite,pairFrom,type Guest} from './people/crowd-parties'
@@ -289,9 +290,12 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const jobs:Guest[]=[]
  if(course){
   // Nobody else stands where somebody of the story has a place at the rail.
-  const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p)||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
+  const stars=starsAt(course);if(stars.length)people=people.filter(p=>!inLane(p,course.circuit?.site)||p.y>1||stars.every(o=>Math.hypot(o.x-p.x,o.z-p.z)>1.25))
   jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})
  }
+ // The ring crew, who go in when the round is over. Where nobody could be loaded, web/answer.ts sends cards.
+ const round:Round={over:-1,down:()=>false};if(!low&&hasFigure({figure:'standing'+crewWho[0]} as Guest))jobs.push(...ringCrew(course,round,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things))
+ if(uniformed(course?.circuit?.site))for(const [i,j] of jobs.entries())if(j.job==='hand'&&j.figure?.startsWith('standing'))Object.assign(j,uniform(course?.circuit?.site,i))
  // In the ring at home Hanneke stands on the sand in person, wherever she could be loaded.
  if(!low&&course?.home&&hasFigure({job:'hanneke'} as Guest))for(const j of jobs)if(j.job==='trainer')Object.assign(j,{job:'hanneke',figure:'hanneke',who:0,phase:.61,cloth:0xcfccc3})
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
@@ -331,7 +335,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  if(close)seen.stage=close.stage
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
-  const m=soul.read(s,touchdown);close?.feel(s,m);wet?.read(s)
+  const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];close?.feel(s,m);wet?.read(s)
   live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],0);live.wide.value=m.gasp.reach
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite);live.given.value.set(m.claps,m.stands,m.rose,m.time);live.cares.value.set(m.stake,m.share);live.board.value.set(m.board.x,m.board.z,m.board.age,m.board.power)
   for(const k of ['gasp','groan','relief','clap','fall'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)

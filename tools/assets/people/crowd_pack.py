@@ -74,7 +74,7 @@ def one(a):
     from crowd_near import paint
     from scipy.ndimage import binary_dilation
     used = paint(z['uv'], z['full'], 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
-    q, r = int(os.environ.get('Q', 58)), int(os.environ.get('R', 58)); slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, 128)]).clip(0, 255).astype('u1')
+    q, r = int(os.environ.get('Q', 44)), int(os.environ.get('R', 44)); slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, 128)]).clip(0, 255).astype('u1')
     parts = [zlib.compress(squeeze(s), 9) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
     more, blobs = distant(z)
     return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [zlib.compress(body, 9), image(colour, q), image(slope, r)] + blobs

@@ -45,7 +45,7 @@
 //   calm     with reduced motion
 //   scene=arrives,SECONDS   what the public does while a pair rides in, or scene=prizes,SECONDS at the prize-giving
 //   ring=n   the nth championship course  title  the picture of the home screen
-//   done=n   the crowd n seconds after a clear round
+//   done=n   the crowd n seconds after a clear round, or after the one of ride= with its rails
 //   ride=FILE   a saved ride in a file of its own, as it lies in a save. After a fall eye= is
 //                  counted from where the horse was when the rider came off
 //   feel=type,value,side,ago   something happens to horse and rider that the ride does not know: the

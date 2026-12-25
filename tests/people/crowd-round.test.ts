@@ -38,6 +38,8 @@ const during=(scene:Scene|undefined,f:()=>void)=>{const was=told.scene;told.scen
  const arrives=(age:number)=>{let v=0;during({what:'arrives',age},()=>{v=share(see(state(4+age,1)),q=>q.claps>.5)});return v}
  const row=[0,1,2,3,6].map(arrives),first=share(see(state(.05,1)),q=>q.claps>.5),later=share(see(state(greets+.1,1)),q=>q.claps>.01);console.log('Riding in:',row.join(' '),'then',first,'and',later)
  assert(row[0]===0&&row[4]>.6&&row.every((v,i)=>!i||v>=row[i-1]));assert(Math.abs(first-row[4])<.03,'The applause breaks off when the round begins');assert(later===0,'They clap while he rides to the first fence')
+ // In front of the jury the horse stands and the rider salutes. Nobody claps into that.
+ during({what:'arrives',age:7},()=>{const s=state(11,1);s[4]=0;const m=mood.read(s);assert(m.claps===0&&m.hush>.6);assert(share(see(s),q=>q.claps>.02)===0,'They clap while he salutes')})
  const home=feel({...small,home:true});assert.equal(home.read(state(.05,1)).claps,0,'Applause at home')
 }
 // Every clear fence makes it quieter and the hands more restless. A rail takes that away.

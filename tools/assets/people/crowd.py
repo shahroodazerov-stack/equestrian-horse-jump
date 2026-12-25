@@ -590,6 +590,8 @@ def top(kind, male, under=0xe9e7e0):
     if kind == 'gilet':
         inner = dict(name='elvs_male_shirt_untucked_bd1', colour=under, push=.003) if male else dict(name='janexx_old_female_sweater', colour=under, push=.002)
         return [inner, cloth('vest', loose=.030, fold=.004, quilt=.012)]
+    if kind == 'crew':                                     # one uniform for the ring crew: a padded vest over a dark red shirt
+        return [dict(name='elvs_male_shirt_untucked_bd1', colour=0x5e1a22, push=.003) if male else dict(name='janexx_old_female_sweater', colour=0x5e1a22, push=.002), cloth('vest', loose=.030, fold=.004, quilt=.012)]
     if kind == 'suit': return [dict(name='mindfront_m_suit_01', push=.002)] if male else [dict(name='toigo_female_suit_2', colour=under, keep=0.)]
     if kind == 'tweed': return [dict(name='male_elegantsuit01', colour=0x6a5f4c, keep=.25)]
     if kind == 'thobe': return [cloth('robe')]

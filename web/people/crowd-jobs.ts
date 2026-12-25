@@ -16,7 +16,7 @@ import type {Guest} from './crowd-parties'
 import {staysHere} from '../venue/one-ring'
 import {feels,type Star} from './cast'
 import {atGate,ownersPlace} from './cast-gate'
-import {crewColour} from './crowd-lane'
+import {uniform} from './crowd-lane'
 import type {Left} from './crowd-ways'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
@@ -56,7 +56,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
   const spots=[at(g,u*(g.w/2+far),-.75),at(g,u*(g.w/2+far),.75),at(g,u*(g.w/2+far+.9),0)],room=min(...spots.map(([x,z])=>free(x,z,.5)));if(room<3.4)continue
   const score=min(room,7)-.05*hypot(g.p[0]-gate,-g.p[1]-30)-.2*far;if(score>best){best=score;crew={g,u:u*(g.w/2+far),i}}
  }
- if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{cloth:crewColour(c.circuit?.site),size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
+ if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{...uniform(c.circuit?.site,k),size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
  // Two photographers at the corner of the fences every picture desk wants.
  const wanted=[...jumps].filter(q=>q.i!==crew?.i).sort((a,b)=>(b.i===c.g.length-2?9:b.g.l+b.g.h)-(a.i===c.g.length-2?9:a.g.l+a.g.h));let sent=0
  for(const {g} of wanted){
@@ -123,6 +123,7 @@ export function trade(poses:string[]){
    over(o,N.ready,(job==='crew'?ease(up*2-1):1)*max(busy*.85,lies))
    if(rail>0)o.dismay=.25*swell(rail,1.6,.2,.8)
   }
+  if(g.bends)over(o,N.lift??N.ready,g.bends)
   // From her case the vet steps forward when she gets up.
   if(g.has==='case')o.forth=.36*lies
   if(lies>0||fell>0){

@@ -214,8 +214,11 @@ ${crowdLight}${crewShirt}${clothGL}
  }
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
   const n=nature[i],p=crew[i],q=frames[own[i]],rises=(q as Frame).rises,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
-  o.forth=0;const goes=p.walk?p.going??0:0,swings=goes>0&&n.a<.62&&p.sits===undefined
+  o.forth=0;const goes=p.walk?p.going??0:0,swings=goes>0&&(n.a<.62||p.job==='hand')&&p.sits===undefined
   if(p.sits!==undefined)goes_(n,now,m_,o);if(p.walk&&p.sits!==undefined)o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes
+  else if(p.walk&&p.job==='hand'){
+   // The ring crew does its job, and walks when it has to.
+   work(n,now,m_,o);if(goes>0){for(let j=0;j<o.count;j++)o.weight[j]*=1-goes;o.pose[o.count]=standing;o.weight[o.count++]=goes;o.look*=1-goes;o.lean=o.lean*(1-goes)-.05*goes;o.bounce=-.88*(1-cos(.42*cos(p.step!)))*goes}}
   else if(p.walk){o.count=1;o.pose[0]=swings?standing:0;o.weight[0]=1;o.lean=-.045*goes;o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.dismay=o.tied=o.held=0;o.cheer=.12;o.sway=0;const k=cos(p.step!);o.bounce=-.88*(1-cos(.42*k))*goes}
   else if(isStar(p.job))part(n,now,m_,o);else if(p.job)work(n,now,m_,o);else act(n,now,m_,free*free*(3-2*free),o)
   let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0

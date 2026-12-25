@@ -93,6 +93,11 @@ JOBS = [
     ('m', 58, 'c', .6, 'short04', SILVER, 'field', 'beige', 'capg', 'clear', 'fold', 0, 'J'),                 # the course builder
     ('f', 42, 'c', .4, 'ponytail01', BROWN, 'gilet', 'dark', '', None, 'behind', 0, 'J'),                          # the vet
     ('m', 38, 'c', .5, 'short02/up', BROWN, 'shirt', 'beige', '', None, 'tray', 0, 'S'),                           # fetches the drinks
+    # Four of the ring crew in the uniform of a big show in a hall.
+    ('f', 27, 'c', .4, 'long01', C.CHESTNUT, 'crew', 'beige', '', None, 'hang', 0, 'J'),
+    ('f', 33, 'c', .4, 'ponytail01', C.DARK, 'crew', 'beige', '', None, ('hang', 'pocket'), 0, 'J'),
+    ('m', 29, 'c', .5, 'short01', BROWN, 'crew', 'beige', '', None, 'behind', 0, 'J'),
+    ('m', 24, 'b', .5, 'short01', C.DARK, 'crew', 'beige', '', None, ('pocket', 'hang'), 0, 'J'),
 ]
 
 
@@ -102,10 +107,12 @@ def job_poses(kind, i):
 
 
 def works(kind, i):
-    """What only those do who work: kneel behind a long lens, sit on a low stool, get ready to run."""
+    """What only those do who work: kneel behind a long lens, sit on a low stool, get ready to run, pick up a rail."""
     if kind == 'standing' and i in (21, 22, 23): return [('kneel', dict(arms='tele', legs='kneel', lean=-.12, nod=-.03), i)]
+    # Both hands on a rail that lies on the ground, for those who go in and pick it up.
+    lift = [('lift', dict(arms='hang', legs='low', lean=-1.12, nod=-.62, rise=-.33), i)] if kind == 'standing' or i >= 4 else []
     if kind == 'job' or kind == 'standing' and i in (27, 28):
-        return [('stool', dict(arms='thigh' if i % 2 else ('thigh', 'lap'), lean=-.30, nod=.16, seat=.36, feet=.34), i), ('ready', dict(arms='hang', legs='stand', lean=-.30, nod=.22), i), ('watched', dict(arms=('brace', 'chin') if i % 2 else ('hip', 'hang'), legs='stand', lean=-.03, nod=-.02), i)]
+        return lift + [('stool', dict(arms='thigh' if i % 2 else ('thigh', 'lap'), lean=-.30, nod=.16, seat=.36, feet=.34), i), ('ready', dict(arms='hang', legs='stand', lean=-.30, nod=.22), i), ('watched', dict(arms=('brace', 'chin') if i % 2 else ('hip', 'hang'), legs='stand', lean=-.03, nod=-.02), i)]
     return []
 
 
