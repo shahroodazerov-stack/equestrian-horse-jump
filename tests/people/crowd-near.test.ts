@@ -10,6 +10,7 @@ import {invite,pairFrom} from '../../web/people/crowd-parties'
 import {actor,bearing,natures,railActs,seatedActs,standingActs} from '../../web/people/crowd-acting'
 import {near,neighbourhood,share,type Lens} from '../../web/people/crowd-near'
 import {railKit,seatedKit} from '../../web/people/crowd-wardrobe'
+import {others,poseOf,restAt,rests} from '../../web/people/crowd-rest'
 import {carrier,unpack} from '../../web/people/crowd-pack'
 import {feel} from '../../web/people/crowd-mood'
 import {reservation} from '../../web/seating'
@@ -47,17 +48,23 @@ assert(most>.95*near.most);assert.equal(choose(lens([0,6000,0],[1,7000,0],50),ne
 // The file.
 const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
 assert(statSync('public/crowd/near.bin').size<8e6);assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
-for(const [kind,n] of [['seated',31],['standing',32],['rail',24]] as const)for(let i=0;i<n;i++){
+for(const [kind,n] of [['seated',41],['standing',32],['rail',24]] as const)for(let i=0;i<n;i++){
  const q=pack.people.get(kind+i);assert(q,'No figure for '+kind+' '+i);const {shape:s}=q
  assert(s.full.length/3<4200&&s.lite.length<s.full.length*.75,kind+i+' has '+s.full.length/3+' triangles');for(const k of s.full)assert(k<s.n);for(const k of s.lite)assert(k<s.n);assert(s.poses[0]===0)
  assert(s.far.index.length/3>=300&&s.far.index.length/3<=500&&s.far.n<800,kind+i+' has '+s.far.index.length/3+' triangles far away');for(const k of s.far.index)assert(k<s.far.n);for(let v=0;v<s.far.n;v++)assert(s.far.skin[v*8]<26&&s.far.skin[v*8+3]>=8)
  let tall=0;for(let v=0;v<s.n;v++)tall=Math.max(tall,s.position[v*4+1]/6000-s.floor);assert(tall>1.2&&tall<2.15,kind+i+' is '+tall+' m tall')
 }
-assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,31);assert.equal(standingActs.length,32);assert.equal(railActs.length,24);assert.equal(railKit.length,pairFrom+8);assert.equal(seatedKit.length,28)
+assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,41);assert.equal(standingActs.length,32);assert.equal(railActs.length,24);assert.equal(railKit.length,pairFrom+8);assert.equal(seatedKit.length,41);assert.equal(rests.length,41)
 // Behaviour: a function of the ride at one tick, and different people do different things.
 {
  const all=natures(list),act=actor(pack.poses),mood=feel(schooling),s=new Float32Array(200),o=bearing(),g=schooling.g[2];s[19]=-1;s[24]=3;s[4]=6;s[1]=g.p[0];s[2]=g.p[1]
  const at=(tick:number,rail:number,over=Infinity)=>{s[0]=tick;s[64+2]=rail;s[24]=Number.isFinite(over)?schooling.g.length-1:3;const m_=mood.read(s,over);return all.map(n=>{act(n,tick/120,m_,1,o);let best=0,sum=0;const w:number[]=[];for(let i=0;i<o.count;i++){sum+=o.weight[i];w[o.pose[i]]=(w[o.pose[i]]??0)+o.weight[i]}for(const k in w)if(w[k]>(w[best]??0))best=+k;assert(Math.abs(sum-1)<1e-5&&o.weight.every(x=>x>=0&&Number.isFinite(x)));return pack.poses[best]+(o.dismay>.15?' dismay':'')+(o.cheer>.5?' cheer':'')})}
+ // How they have settled: four ways side by side, nobody like everybody else, and each way is a pose the figure knows.
+ const sat=all.filter(n=>n.seated&&n.rest),ways=[0,1,2,3].map(k=>sat.filter(n=>restAt(n.guest.phase,25,0,...n.guest.rest!).is===k).length/sat.length);console.log('Upright, forwards, back, away:',ways.map(v=>Math.round(100*v)+'%').join(' '))
+ assert(sat.length>.9*all.filter(n=>n.seated).length&&ways.every(v=>v>.08&&v<.5),'They all sit alike: '+ways)
+ for(let i=0;i<rests.length;i++)if(i<28||i>=others)for(const k of [1,2,3])assert(pack.people.get('seated'+i)!.shape.poses[pack.poses.indexOf(poseOf(i,k))]>=0,'seated'+i+' does not know '+rests[i][k-1])
+ // In the approach most of those who chat turn to the ring, each at a moment of their own, and a few never do.
+ {const talk=sat.filter(n=>restAt(n.guest.phase,25,0,...n.guest.rest!).is===3),left=[.2,.4,.6,.8,1].map(h=>talk.filter(n=>restAt(n.guest.phase,25,h,...n.guest.rest!).is===3).length/talk.length);assert(left[0]===1&&left[4]>.02&&left[4]<.3&&left[1]>left[2]&&left[2]>left[3],'They turn as one: '+left)}
  const count=(l:string[],w:string)=>l.filter(x=>x.includes(w)).length/l.length
  const quiet=at(3000,0),fall=at(3090,3000),clear=at(3000,0,3.2),late=at(3000,0,30);assert.deepEqual(at(3000,0),quiet,'A second look found other people')
  assert(new Set(quiet).size>8,'Everybody sits alike');assert(count(fall,'dismay')>.4&&count(quiet,'dismay')===0);assert(count(clear,'cheer')>.8&&count(clear,'watch')<.2&&count(late,'cheer')<.1)

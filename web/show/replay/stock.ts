@@ -18,44 +18,50 @@ type Rideable={finished:boolean,s:Float32Array,course:Course,step:(cmd:never,cb:
 export class Stock{
  readonly reader:Reader
  readonly efforts:Effort[]=[]
- readonly ticks:number
- private readonly k:Float32Array
- constructor(run:Rideable,readonly course=run.course){
-  const n=run.rec.ticks,r=this.reader=new Reader(run.course),k=this.k=new Float32Array((n+1)*wide)
-  const put=(s:Float32Array)=>{
-   const o=s[0]*wide,a=Math.sin(s[3]),b=Math.cos(s[3]);if(s[0]>n)return
-   k[o]=s[1];k[o+1]=s[33]+core+s[17];k[o+2]=-s[2];k[o+3]=s[3];k[o+16]=s[24]
-   for(let j=0;j<4;j++){const f=48+j*4,q=o+4+j*3;k[q]=s[1]+s[f]*a+s[f+2]*b;k[q+1]=s[33]+s[f+1];k[q+2]=-(s[2]+s[f]*b-s[f+2]*a)}
-  }
-  put(run.s)
-  let now:Effort|undefined
-  while(!run.finished&&run.s[0]<n){
+ // The last tick there is a picture of.
+ ticks=0
+ private k:Float32Array
+ private now?:Effort
+ // With `live` the film is not made of a stored ride. It grows with the one that is being
+ // ridden, and whoever has it tells it every event and every tick.
+ constructor(run:Rideable,readonly course=run.course,live=false){
+  const n=run.rec.ticks;this.reader=new Reader(run.course);this.k=new Float32Array((live?Math.ceil(course.limit||90)*150:n+1)*wide)
+  this.put(run.s)
+  while(!live&&!run.finished&&run.s[0]<n){
    const at=run.s[0]
-   run.step(empty() as never,e=>{
-    const s=run.s;r.event(e,s)
-    if(e.type===H.TakeOff){
-     this.efforts.push(now={gate:e.index,lift:s[0],down:s[0]+110,jump:r.jumps.at(-1),touches:[]})
-     // The hind feet that still push are where the horse took off.
-     const feet=[0,2].filter(j=>s[15]&1<<j).map(j=>this.of(s,j))
-     if(feet.length)now.print=[0,1,2].map(i=>feet.reduce((q,f)=>q+f[i],0)/feet.length) as At
-    }
-    else if(e.type===H.Rattle&&now)now.touches.push({tick:s[0],limb:e.limb,plane:e.plane,depth:e.value,down:s[64+e.index]===(e.plane?e.tick:-e.tick)})
-    else if(e.type===H.Rail){
-     // From version 26 on a touch does not know yet what becomes of the pole.
-     const hit=this.efforts.filter(q=>q.gate===e.index&&!q.stop).at(-1)?.touches??[]
-     if(!hit.some(t=>t.down)){const t=hit.filter(t=>t.limb===e.limb).at(-1)??hit.at(-1);if(t)t.down=true}
-    }
-    else if(e.type===H.Landing&&now)now.down=s[0]
-    else if(e.type===H.Refusal){
-     // Why it stopped was noted in the live ride and is kept with it.
-     const why=run.rec.events?.find(q=>q.type===e.type&&q.tick===s[0])?.decision
-     now=undefined;this.efforts.push({gate:e.index,lift:s[0],down:s[0],stop:{...r.moments.at(-1)!,...(why?{why}:{})},touches:[]})
-    }
-   })
-   r.step(run.s);if(run.s[0]===at)break
-   put(run.s)
+   run.step(empty() as never,e=>this.event(e,run))
+   if(run.s[0]===at){this.reader.step(run.s);break}
+   this.step(run.s)
   }
-  this.ticks=run.s[0]
+ }
+ private put(s:Float32Array){
+  const o=s[0]*wide,a=Math.sin(s[3]),b=Math.cos(s[3])
+  if(o+wide>this.k.length){const all=new Float32Array(this.k.length*2);all.set(this.k);this.k=all}
+  const k=this.k;this.ticks=s[0]
+  k[o]=s[1];k[o+1]=s[33]+core+s[17];k[o+2]=-s[2];k[o+3]=s[3];k[o+16]=s[24]
+  for(let j=0;j<4;j++){const f=48+j*4,q=o+4+j*3;k[q]=s[1]+s[f]*a+s[f+2]*b;k[q+1]=s[33]+s[f+1];k[q+2]=-(s[2]+s[f]*b-s[f+2]*a)}
+ }
+ step(s:Float32Array){this.reader.step(s);this.put(s)}
+ event(e:RideEvent,run:Rideable){
+  const s=run.s,r=this.reader,now=this.now;r.event(e,s)
+  if(e.type===H.TakeOff){
+   this.efforts.push(this.now={gate:e.index,lift:s[0],down:s[0]+110,jump:r.jumps.at(-1),touches:[]})
+   // The hind feet that still push are where the horse took off.
+   const feet=[0,2].filter(j=>s[15]&1<<j).map(j=>this.of(s,j))
+   if(feet.length)this.now.print=[0,1,2].map(i=>feet.reduce((q,f)=>q+f[i],0)/feet.length) as At
+  }
+  else if(e.type===H.Rattle&&now)now.touches.push({tick:s[0],limb:e.limb,plane:e.plane,depth:e.value,down:s[64+e.index]===(e.plane?e.tick:-e.tick)})
+  else if(e.type===H.Rail){
+   // From version 26 on a touch does not know yet what becomes of the pole.
+   const hit=this.efforts.filter(q=>q.gate===e.index&&!q.stop).at(-1)?.touches??[]
+   if(!hit.some(t=>t.down)){const t=hit.filter(t=>t.limb===e.limb).at(-1)??hit.at(-1);if(t)t.down=true}
+  }
+  else if(e.type===H.Landing&&now)now.down=s[0]
+  else if(e.type===H.Refusal){
+   // Why it stopped was noted in the live ride and is kept with it.
+   const why=run.rec.events?.find(q=>q.type===e.type&&q.tick===s[0])?.decision
+   this.now=undefined;this.efforts.push({gate:e.index,lift:s[0],down:s[0],stop:{...r.moments.at(-1)!,...(why?{why}:{})},touches:[]})
+  }
  }
  private of(s:Float32Array,j:number):At{
   const f=48+j*4,a=Math.sin(s[3]),b=Math.cos(s[3])

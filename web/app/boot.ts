@@ -1,15 +1,16 @@
 import {tr} from '../../content/text'
 import {schooling} from '../../content/courses'
-import {defaultKeys,defaults} from '../controls'
 import {recall,rides} from '../disk'
 import {liveCore,openCores} from '../riding-core'
 import {Run} from '../run'
 import {first} from '../interface/first'
+import {readSettings} from '../interface/kept-settings'
 import {gameView} from '../scene'
 import {btn,el,filesLink} from '../ui'
-import {openVault} from '../vault'
+import {damaged,openVault} from '../vault'
 import {hang} from '../wardrobe'
 import {quality,settings} from './apply'
+import {toast} from './format'
 import {loop} from './loop'
 import {goHome} from './pages/home'
 import {app,canvas} from './state'
@@ -17,11 +18,8 @@ async function init(){
  try{
   try{
    await recall()
-   const old=JSON.parse(localStorage.getItem('athens-04')||'{}')
-   app.cfg={...defaults,...old,bindings:{...defaultKeys(),...old.bindings}}
-   if(old.cap)app.cfg.fps=3
-   if(old.haptic===false&&old.rumble===undefined)app.cfg.rumble=defaults.rumble
-   app.disk=await openVault();app.disk=await rides()??app.disk
+   app.cfg=readSettings(localStorage.getItem('athens-04'))
+   app.disk=await openVault();app.disk=await rides(app.disk)
   }catch{app.storeOK=false}
   hang(app.disk.yard)
   settings()
@@ -33,6 +31,7 @@ async function init(){
   app.idle[1]=-12;app.idle[2]=-7;app.idle[3]=1.9
   // The first minute draws its own first picture and then takes the sign away.
   goHome();if(!first.on){drawIdle(1);el('load').remove()}
+  if(damaged)toast(tr`Part of the save could not be read. A copy of it is kept.`)
   requestAnimationFrame(loop)
  }catch(error){
   el('stage').textContent=tr`The game could not start. It needs a browser with WebGL 2. ${(error as Error).message}`

@@ -41,14 +41,19 @@ export const aidsLength=SPRINGS+2*parts.length
 const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
 // From version 26 on the rider is a body of their own (sim/world/rider.h), and the number says
 // how far that body is from where it stands in balance: nought is over the stirrups, folded as
-// it should be, and not upright. What is counted as left behind begins at a quarter.
-const over=(s:Float32Array,x:number)=>{const w=s[St.Weight];return s[St.Aids]>1?right(x)-.95*ramp(-w,.27,1)+.45*ramp(w,.24,1):w}
+// it should be, and not upright. A hand's breadth behind it is nobody's mistake (allows in
+// interface/verdict.ts begins at .86) and looks like a rider who folds a little less. Only what
+// the game calls left behind looks left behind.
+const over=(w:number,x:number)=>right(x)-.17*ramp(-w,.35,.85)-.72*ramp(-w,.80,1)+.45*ramp(w,.24,1)
+// At the landing the horse stops under him and his weight goes on ahead: he takes it in knees and
+// hands and opens up. Who lies on the neck there is .9 and more ahead.
+const lands=(w:number,since:number)=>w>0?w*(1-.42*(1-ramp(w,.70,1))*(1-ramp(since,.30,.80))):w
 export function trackAids(a:number[],s:Float32Array){
  if(!s[St.Aids])return
- const l=s[St.ReinL],r=s[St.ReinR],leg=s[St.Leg],x=s[19],air=x>=0,before=!a[ON],w=air?over(s,x):s[St.Weight]
+ const l=s[St.ReinL],r=s[St.ReinR],leg=s[St.Leg],x=s[19],air=x>=0,before=!a[ON],body=s[St.Aids]>1,w=!body?s[St.Weight]:air?over(s[St.Weight],x):lands(s[St.Weight],a[SINCE])
  if(before){a[ON]=1;a[WAS_W]=w;a[WAS_L]=l;a[WAS_R]=r;a[WAS_LEG]=leg;a[TAP]=a[SINCE]=9;for(const k of parts)a[SPRINGS+2*parts.indexOf(k)]=k==='left'?l:k==='right'?r:k==='perch'?s[St.Perch]/3:0}
  // In the air the number has another meaning, and nobody moves because of that.
- if(air===a[SINCE]>0&&s[St.Aids]>1)a[WAS_W]=w
+ if(body&&air===a[SINCE]>0)a[WAS_W]=w
  // A muscle knows where it is going before the weight has got there: that is why one sees the
  // key in the same picture.
  const lead=(i:number,now:number,much:number,lo:number)=>{const v=(now-a[i])/dt;a[i]=now;return min(1,max(lo,now+much*v))}
@@ -58,7 +63,7 @@ export function trackAids(a:number[],s:Float32Array){
  a[TAP]=leg>a[WAS_LEG]+.05&&leg>.9?0:min(9,a[TAP]+dt);a[WAS_LEG]=leg
  const helped=a[TAP]>1&&leg>0?leg*(.22+.30*(.5+.5*cos(2*PI*(s[7]-.95)))):0,press=a[TAP]<.18?1:helped
  // Over a fence. The riding tells how the fold was when it is over, the body has to know now.
- if(air&&a[SINCE]>0){a[SINCE]=0;a[LATE]=0;a[SOON]=s[St.Aids]>1?ramp(s[St.Weight],.30,.90):clip((w-.30)/.6)}
+ if(air&&a[SINCE]>0){a[SINCE]=0;a[LATE]=0;a[SOON]=body?ramp(s[St.Weight],.30,.90):clip((w-.30)/.6)}
  if(!air)a[SINCE]=min(9,a[SINCE]+dt)
  const total=max(.4,s[43]),gap=air?max(0,right(x)-max(0,w)-.20):0
  if(air&&x<.72)a[LATE]=min(1,a[LATE]+dt*gap/(.27*total));else if(!air)a[LATE]=max(0,a[LATE]-.95*dt)
@@ -96,7 +101,7 @@ export function aidsOf(a:readonly number[],lag=0):Aids|undefined{
 type Way={seat:number,loin:number,trunk:number,fist:number,calf:number,heel:number,wide:number}
 const ways:readonly Way[]=[
  {seat:1.40,loin:1.12,trunk:.84,fist:.70,calf:.92,heel:1.1,wide:-.020},
- {seat:.66,loin:.95,trunk:.84,fist:1.30,calf:1.18,heel:.9,wide:.004},
+ {seat:.66,loin:.95,trunk:.84,fist:1.20,calf:1.18,heel:.9,wide:.004},
  {seat:.52,loin:.68,trunk:1.12,fist:.92,calf:1.05,heel:.35,wide:-.012},
  // Halvard asks once and softly. Luana does everything at once. Valentin does what stands in the book.
  {seat:1.05,loin:1,trunk:.80,fist:.72,calf:.84,heel:1.05,wide:-.016},

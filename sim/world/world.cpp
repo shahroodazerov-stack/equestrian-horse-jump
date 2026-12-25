@@ -23,7 +23,6 @@ ABI void world_leg(int i,int leg){fence::leg(all[i],leg,{in[0],in[1],in[2]},{in[
 ABI void world_no_leg(int i,int leg){fence::noLeg(all[i],leg);}
 ABI void world_hold(int i,int held){all[i].held=held;}
 ABI void world_open(int i,int e,int sides){all[i].open[e]|=sides;all[i].awake=1;}
-ABI void world_push(int i,int e,float v){solid::Body&b=all[i].rail[e];b.v.z+=v;if(!all[i].plan.rail[e].flat)b.w.x+=v/fence::R;all[i].awake=1;all[i].calm=0;}
 ABI int world_step(int i){fence::step(all[i]);return all[i].awake;}
 ABI int world_resting(int i,int e){return fence::resting(all[i],e);}
 ABI fence::Knock*world_knocks(int i){return all[i].knocks;}

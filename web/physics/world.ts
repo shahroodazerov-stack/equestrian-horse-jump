@@ -4,7 +4,7 @@ import type {Course} from '../../content/courses'
 import {putGates} from './over'
 import type {FencePlan} from './plan'
 type Out={memory:WebAssembly.Memory,world_plan():number,world_set(i:number):void,world_in():number,world_leg(i:number,leg:number):void,world_no_leg(i:number,leg:number):void
- world_hold(i:number,held:number):void,world_open(i:number,e:number,sides:number):void,world_push(i:number,e:number,speed:number):void,world_step(i:number):number,world_resting(i:number,e:number):number
+ world_hold(i:number,held:number):void,world_open(i:number,e:number,sides:number):void,world_step(i:number):number,world_resting(i:number,e:number):number
  world_knocks(i:number):number,world_knocked(i:number):number,world_press(i:number):number,world_pose(i:number):number,world_put(i:number,e:number):void,world_wings(i:number):number
  over_gate(i:number):number,over_state():number,over_set(i:number):void,over_near(i:number):number,over_feet(i:number):void}
 export type Knock={x:number,z:number,speed:number,mass:number,what:number,with:number}
@@ -35,8 +35,6 @@ export class World{
  // While held, no rail can leave its cups: the ride has not called one down.
  hold(i:number,held:boolean){this.o.world_hold(i,+held)}
  open(i:number,rail:number,sides=3){this.o.world_open(i,rail,sides)}
- // Gives a rail this much more speed the way the horse goes, and it rolls.
- push(i:number,rail:number,speed:number){this.o.world_push(i,rail,speed)}
  step(i:number){return !!this.o.world_step(i)}
  // 2 in both cups, 1 in one of them, 0 out of both.
  resting(i:number,rail:number){return this.o.world_resting(i,rail)}
@@ -49,6 +47,8 @@ export class World{
  wings(i:number){const a=this.o.world_wings(i)/4,f=this.f;return [f[a],f[a+2],f[a+4],f[a+6]] as const}
  // Lays every rail where a pose from here says, at rest.
  put(i:number,pose:Float32Array){for(let e=0;7*e<pose.length;e++){this.f.set(pose.subarray(7*e,7*e+7),this.input);this.o.world_put(i,e)}}
+ // The same for one of them, the others go on.
+ lay(i:number,rail:number,pose:ArrayLike<number>){this.f.set(pose,this.input);this.o.world_put(i,rail)}
  // Seven numbers for each rail: where its middle is and how it is turned.
  pose(i:number,rails:number){const a=this.o.world_pose(i)/4;return this.f.slice(a,a+7*rails)}
 }

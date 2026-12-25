@@ -27,12 +27,12 @@ const cell=128,tall=620,size_=1.17                                        // of 
 function written(all:readonly Rosette[],k:number){
  const c=document.createElement('canvas');c.width=cell*Math.max(1,all.length)*k;c.height=tall*k;const x=c.getContext('2d')!;x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)
  all.forEach((r,i)=>{
-  const left=i*cell,pale=r.satin==='white'||r.satin==='yellow'||r.satin==='silver'
+  const left=i*cell,pale=r.satin==='white'||r.satin==='yellow'||r.satin==='silver'||r.satin==='gold'
   // White satin over card, a ring of gold printed on it, and the number.
   x.fillStyle='#e9e4d6';x.fillRect(left,0,cell,cell);x.strokeStyle='#a87a24';x.lineWidth=2.5;x.beginPath();x.arc(left+64,64,52,0,7);x.stroke();x.lineWidth=1;x.beginPath();x.arc(left+64,64,47,0,7);x.stroke()
   x.fillStyle='#8a5f14';x.textAlign='center';x.textBaseline='alphabetic';x.font='800 74px "Archivo Variable",Archivo,Arial,sans-serif';x.fillText(String(r.place),left+64,90)
   // Printed along the tail, from the button down.
-  x.save();x.translate(left+42,cell+100);x.rotate(Math.PI/2);x.textAlign='left';x.textBaseline='middle';x.fillStyle=pale?'#7d5a17':'#f1cf78'
+  x.save();x.translate(left+42,cell+100);x.rotate(Math.PI/2);x.textAlign='left';x.textBaseline='middle';x.fillStyle=pale?'#16264f':'#f1cf78'
   const line=r.town.toUpperCase()+'  '+r.year;let size=46;do{x.font=`700 ${size}px "Archivo Variable",Archivo,Arial,sans-serif`;size-=2}while(x.measureText(line).width>358&&size>16)
   x.fillText(line,0,1);x.restore()
  })

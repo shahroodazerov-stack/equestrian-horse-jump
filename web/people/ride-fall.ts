@@ -168,9 +168,10 @@ const still=():Seated=>{const two=()=>[V(),V()],turns=()=>[new Quaternion(),new 
 export type Body={hip:Vector3,turn:Quaternion,chest:Quaternion,face:Quaternion,head:Vector3,shoulders:Vector3[],elbows:Vector3[],wrists:Vector3[],hands:Quaternion[],hips:Vector3[],knees:Vector3[],ankles:Vector3[],feet:Quaternion[]}
 // How he sat when it began, in the same places. The bends say where elbow and knee are.
 export type Seated=Pick<Body,'hip'|'turn'|'chest'|'face'|'head'|'shoulders'|'elbows'|'wrists'|'hands'|'knees'|'ankles'|'feet'>
-const basis=new Matrix4(),framed=(x:Vector3,y:Vector3,z:Vector3)=>new Quaternion().setFromRotationMatrix(basis.makeBasis(x,y,z))
+const basis=new Matrix4()
+export const framed=(x:Vector3,y:Vector3,z:Vector3)=>new Quaternion().setFromRotationMatrix(basis.makeBasis(x,y,z))
 // Two bones between fixed ends, bent towards a pole and lifted off the ground.
-function bent(a:Vector3,b:Vector3,upper:number,lower:number,pole:Vector3,floor:number){
+export function bent(a:Vector3,b:Vector3,upper:number,lower:number,pole:Vector3,floor:number){
  const axis=V().subVectors(b,a),far=axis.length(),most=(upper+lower)*.985;axis.multiplyScalar(1/Math.max(1e-6,far))
  if(far>most)b.copy(a).addScaledVector(axis,most)
  const least=Math.abs(upper-lower)+.05;if(far<least)b.copy(a).addScaledVector(axis,least)

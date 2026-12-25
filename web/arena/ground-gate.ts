@@ -51,8 +51,8 @@ export function gateGround(sc:T.Object3D,c:Course,entry:number,k:Craft,low:boole
   const N=round((low?90:210)*(.45+.6*q.worn));for(let i=0;i<N;i++){
    const v=4.8+(Z0-3)*r()**1.15,u=track(tx,tz,v)+gauss()*(v>-1.5?2.0:2.4+v*.09),a=atan2(track(tx,tz,v-1)-track(tx,tz,v),1)*(r()<.6?1:-1)+(r()<.38?PI:0)+.35*gauss(),s=.058+.012*r(),f=max(.12,1+v/14)*(.45+.55*r());if(v>0&&Math.abs(u)>2.4)continue
    x.save();x.translate(u,v);x.rotate(a);x.fillStyle=`rgba(${sand?'52,36,22':'54,40,24'},${(.13*f).toFixed(3)})`;x.beginPath();x.ellipse(0,0,s*(.9+.2*r()),s*(1+.25*r()),.5*gauss(),0,7);x.fill();x.lineCap='round';if(r()<.5)soft(.03*gauss(),.05,s*2.1,s*1.7,0,sand?'60,42,26':'64,48,30',.24*f);x.strokeStyle=`rgba(${sand?'34,22,14':'36,27,16'},${(.26*f).toFixed(3)})`;const heavy=r()<.5?0:.5;for(const [b0,b1,w] of [[.76,2.24,.022],[1.08+heavy*.2,1.62+heavy*.5,.040]] as const){x.lineWidth=w;x.beginPath();x.ellipse(0,0,s*.80,s*.95,0,PI*b0,PI*b1);x.stroke()};x.strokeStyle=`rgba(${sand?'246,224,186':'172,150,108'},${(.20*f).toFixed(3)})`;x.lineWidth=.016;x.beginPath();x.arc(0,-.006,s*1.25,PI*1.25,PI*1.62);x.stroke();if(r()<.5){x.fillStyle=`rgba(${sand?'92,68,44':'96,76,48'},${(.5*f).toFixed(3)})`;for(let j=0;j<4;j++)x.fillRect((r()-.5)*.16,s*1.3+.09*r(),.014+.012*r(),.012+.01*r())}x.restore()}
-  // Wet earth is darker than the water that stands on it.
-  for(const [u,v,R] of q.wet??[])for(let i=0;i<9;i++)soft(u+R*.5*gauss(),v+R*.4*gauss(),R*(1.1+.5*r()),R*(.8+.4*r()),r(),'32,25,18',.13)
+  // Round standing water the ground has drunk its fill, further on one side than on the other.
+  for(const [u,v,R] of q.wet??[])for(let i=0;i<14;i++){const a=r()*6.3,e=R*(.5+1.1*r());soft(u+e*cos(a),v+.7*e*sin(a),R*(.35+.45*r()),R*(.25+.30*r()),r()*3,sand?'74,56,38':'48,37,24',sand?.075:.10)}
   const straw=(u:number,v:number)=>{const a=r()*PI,l=.03+.07*r();x.strokeStyle=['#e0c778','#c8a955','#f0dc9c','#a88a48'][(r()*4)|0];x.globalAlpha=.55+.4*r();x.lineWidth=.005+.004*r();x.beginPath();x.moveTo(u,v);x.quadraticCurveTo(u+l*cos(a)*.6+.01*gauss(),v+l*sin(a)*.6,u+l*cos(a),v+l*sin(a));x.stroke();x.globalAlpha=1}
   // Straw drops where a barrow tips a little, so it lies in heaps with a trail between.
   for(let h=0,n=round((q.straw??0)*9);h<n;h++){const u0=2.6*gauss(),v0=3.5-7*r();for(let i=0;i<(low?22:52);i++)straw(u0+.42*gauss(),v0+.34*gauss())}for(let i=0;i<(q.straw??0)*160;i++)straw(2.5*gauss(),4.5-11*r())
@@ -64,13 +64,26 @@ export function gateGround(sc:T.Object3D,c:Course,entry:number,k:Craft,low:boole
  const flat=(g:T.BufferGeometry,m:T.Material,y:number,order:number)=>{const o=new T.Mesh(g.rotateX(-PI/2),m);o.position.y=y;o.receiveShadow=true;o.castShadow=false;o.renderOrder=order;root.add(o);return o}
  const thin={transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}
  flat(new T.PlaneGeometry(W,D),new T.MeshStandardMaterial({map:art,roughness:.96,...thin}),.012,1).position.z=(Z0+Z1)/2
- // A film of water over dark earth: from above you see the ground through it, only at a
- // flat angle does it show the sky. Round it lies a hand's breadth of soaked soil.
- if(q.wet){const pos:number[]=[],nor:number[]=[],col:number[]=[],idx:number[]=[];for(const [u,v,R] of q.wet){const o=pos.length/3,n=low?20:36,ph=r()*6;for(let ring=0;ring<4;ring++)for(let j=0;j<n;j++){const a=2*PI*j/n,e=[0,.80,.93,1.28][ring]*R*(1+.22*sin(a*2+ph)+.13*sin(a*3-ph*2)+.05*sin(a*7+ph));pos.push(u+e*cos(a),v===0?0:-(v+.72*e*sin(a)),0);nor.push(0,0,1);col.push(1,1,1,[1,1,.60,0][ring])}for(let ring=0;ring<3;ring++)for(let j=0;j<n;j++){const a=o+ring*n+j,b=o+ring*n+(j+1)%n;if(ring)idx.push(a,b,a+n,b,b+n,a+n);else idx.push(o,b+n,a+n)}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx.filter((_,i)=>{const t=i-i%3;return !(idx[t]===idx[t+1]||idx[t+1]===idx[t+2]||idx[t]===idx[t+2])}));const m=new T.MeshStandardMaterial({color:0x1b150f,roughness:.05,metalness:0,envMapIntensity:.9,vertexColors:true,...thin})
-  m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float film=smoothstep(.62,.95,vColor.a),low_=1.-saturate(dot(normalize(vViewPosition),normal));
-   outgoingLight=totalDiffuse+(outgoingLight-totalDiffuse)*film*smoothstep(.55,.95,low_);diffuseColor.a=vColor.a*mix(.50,.90,film*pow(low_,5.));
-   #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'puddle';flat(g,m,.016,2)}
+ // Where water stands every horse has stepped in it: the shore runs in and out of the prints,
+ // the rims stand dry, and what is only soaked has a dull gloss. It shows the sky at a flat
+ // angle and the ground under it from above.
+ if(q.wet){const pos:number[]=[],nor:number[]=[],col:number[]=[],idx:number[]=[],rings=[0,.35,.7,1.05,1.5,2];for(const [u,v,R] of q.wet){const o=pos.length/3,n=low?16:30,ph=r()*6,L=rings.length;for(let ring=0;ring<L;ring++)for(let j=0;j<n;j++){const a=2*PI*j/n,e=rings[ring]*R*(1+.20*sin(a*2+ph)+.10*sin(a*3-ph*2));pos.push(u+e*cos(a),-(v+.66*e*sin(a)),0);nor.push(0,0,1);col.push(1,1,1,1-rings[ring]/2)}for(let ring=0;ring<L-1;ring++)for(let j=0;j<n;j++){const a=o+ring*n+j,b=o+ring*n+(j+1)%n;if(ring)idx.push(a,b,a+n,b,b+n,a+n);else idx.push(o,b+n,a+n)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx)
+  const m=new T.MeshStandardMaterial({color:sand?0x5f4a33:0x3b2e1e,roughness:.07,metalness:0,envMapIntensity:1,vertexColors:true,...thin})
+  m.onBeforeCompile=s=>{s.vertexShader='varying vec3 lies_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlies_=position;')
+   s.fragmentShader=`varying vec3 lies_;float gh_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float gn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh_(i),gh_(i+vec2(1.,0.)),f.x),mix(gh_(i+vec2(0.,1.)),gh_(i+1.),f.x),f.y);}
+   // A print: deep where the hoof stood, the earth pushed up round it.
+   float prints_(vec2 p){float h=0.;vec2 c=floor(p);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 e=c+vec2(i,j);float q=gh_(e+3.1);if(q<.52)continue;vec2 d=p-e-vec2(gh_(e+7.7),gh_(e+1.3));float t=q*40.;d=vec2(d.x*cos(t)+d.y*sin(t),d.y*cos(t)-d.x*sin(t))*vec2(1.12,.92);float l=length(d);h+=.9*(1.-smoothstep(.17,.26,l))-.8*smoothstep(.20,.30,l)*(1.-smoothstep(.31,.46,l))*(.5+.5*gh_(e));}return h;}\n`+s.fragmentShader.replace('#include <opaque_fragment>',`{
+    vec2 p=lies_.xy;float steps_=${low?'0.':'prints_(p*2.7+1.3*vec2(gn_(p*1.3),gn_(p*1.3+9.)))'},shore=vColor.a+.40*(gn_(p*1.7)-.5)+.30*(gn_(p*4.6+4.)-.5)+.16*(gn_(p*13.)-.5)+.12*steps_;
+    float wet_=smoothstep(.52,.74,shore)*smoothstep(0.,.2,vColor.a),damp_=smoothstep(.10,.58,shore)*smoothstep(0.,.25,vColor.a);
+    float f=pow(1.-saturate(dot(normalize(vViewPosition),normal)),5.);
+    vec3 own=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,sky=reflectedLight.indirectSpecular+reflectedLight.directSpecular;
+    // A white sky in it would lie on the grass like a sheet of paper: earth stirred up takes half.
+    sky*=vec3(1.05,1.,.92)/(1.+3.2*max(sky.r,max(sky.g,sky.b)));
+    outgoingLight=own*mix(1.,.62,wet_)+sky*(wet_*(.72+.28*gn_(p*3.1+9.))+(.02+.12*gn_(p*23.))*damp_*(1.-wet_));
+    diffuseColor.a=mix(damp_*(${sand?'.50':'.62'}-.10*steps_),clamp(.62+1.4*f,0.,.94),wet_);}
+   #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'gate-water'+low+sand;flat(g,m,.016,2)}
  // Beside the way, because the crew has a shovel only for what lies in it.
  for(const [u,v] of q.left??[]){const m=M('bark',0x6d5a32,{wear:0,rough:.95});if(hall)continue;for(let i=0;i<(low?6:11);i++){const a=i*2.4,e=.022*sqrt(i),y=i<7?.020:.052;k.ball(m,u+e*1.5*cos(a),y,v+e*1.3*sin(a),[.030+.004*r(),.023,.027],low?5:8)}}
 

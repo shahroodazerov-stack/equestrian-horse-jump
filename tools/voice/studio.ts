@@ -60,9 +60,10 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
 // The same for the man at the loudspeakers. He does not comment. He reads out what
 // everybody in the ground has to know, for people who sit far away from him.
 // The trainer in the lessons, by when it comes.
-export const rail:Record<'ride'|'now'|'after',[when:string,how:string,voice:number]>={
+export const rail:Record<'ride'|'now'|'after'|'lane',[when:string,how:string,voice:number]>={
  ride:['In the lesson, while somebody rides.','From the middle of the ring to a rider on a horse. Clear, friendly, no hurry. You have said it ten thousand times and it still matters.',3],
  now:['In the lesson, about this one stride, or right after a mistake.','Straight away, short, never cross.',4],
+ lane:['In the dark lane behind the gate, on foot beside the horse, seconds before they ride in.','Close, low and quite calm. You say one thing and then you let them go.',2],
  after:['After the round, standing beside the horse.','Quiet, to one person. You say what you saw. You are hard to please, and you like them.',2]
 }
 export const calls:Record<Call,[when:string,how:string,voice:number]>={
