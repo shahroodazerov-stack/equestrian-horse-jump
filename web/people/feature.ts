@@ -7,6 +7,7 @@ import {told,type Told} from './crowd-mood'
 import {near} from './crowd-near'
 import {presetOf} from '../view/presets'
 import './cast-lane' // Tomek and Hanneke before the ride and after it
+import './cast-passers' // The people of the show in the lane, who make room
 
 // The test pictures (tools/shoot) load this file without the menus of the game,
 // where the state of the app would not load. A study answers for itself.

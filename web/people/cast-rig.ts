@@ -138,6 +138,9 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
   held(j:number,reach=.165,off=.013){const R=self.turns[j],a=arm[j],y=a.along.clone().applyQuaternion(R),z=a.palm.clone().applyQuaternion(R),x=V().crossVectors(y,z);return new T.Matrix4().makeBasis(x,y,z).setPosition(self.wrists[j].clone().addScaledVector(y,reach).addScaledVector(z,off))},
   // A place that goes with the breastbone, in the frame of the person at rest and from the ground.
   chest(x:number,y:number,z:number){return V(x,y-high,z).sub(J[3]).applyQuaternion(Q[3]).add(A[3])},
+  // The same with the head, from the joint that carries it, and a way that goes with it: for whatever is held to an ear.
+  skull(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5]).add(A[5])},
+  skullward(x:number,y:number,z:number){return V(x,y,z).applyQuaternion(Q[5])},
   hang(j:number,swing=0):Hold{
    const s=j?1:-1,a=arm[j],sh=A[a.u],k=.965*a.length,wideOut=(me.apart??.10)
    return {at:sh.clone().add(V(.045+.36*swing*k,-k*cos(.30*swing)-.10+.05*max(0,swing),s*wideOut)),to:V(.16+.55*max(0,swing),-1,.02*s),palm:V(.10,.0,-s),reach:.10,curl:.34,thumb:.35,out:V(-1,-.05,s*.35)}

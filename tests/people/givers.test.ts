@@ -10,7 +10,7 @@ import {footAt} from '../../web/people/cast-rig'
 import {givers,score} from '../../web/people/givers'
 
 const file='public/crowd/givers.bin',raw=readFileSync(file);assert(statSync(file).size<6*1024*1024,'givers.bin is heavier than six megabytes')
-const packs=await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer);assert.deepEqual(packs.map(p=>p.who),['madame','president','steward'])
+const packs=await unpackCast(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer);assert.deepEqual(packs.map(p=>p.who),['madame','president','steward','groom'])
 for(const p of packs){known(p);assert(p.full.length/3<=28000&&p.lite.length/3<5000,`${p.who}: ${p.full.length/3} and ${p.lite.length/3} triangles`);for(const l of [p.full,p.lite])for(const i of l)assert(i<p.points)}
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{hypot,max,min,abs}=Math
 // The second of the picture of the rider and the next one, for each place.
