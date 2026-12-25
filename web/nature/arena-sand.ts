@@ -61,7 +61,7 @@ export function trodden(c:Course,bed:Bed){
 // ridden on. Alpha: where take-off and landing churn it up.
 export function layout(c:Course,bed:Bed){
  const court=c.mode===1,step=court?.5:cell,w=Math.round(bed.width/step)+1,h=Math.round(bed.length/step)+1
- const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site)
+ const site=c.circuit?.site??0,seed=site*113+5077,field=noise(seed),rake=harrow(site),box=railBox(c)
  const used=court?courtTraffic():sandTraffic(c),old=court?undefined:trodden(c,bed)
  const out=new Uint16Array(w*h*4),half=T.DataUtils.toHalfFloat,gates=court?[]:c.g.filter(g=>g.k)
  for(let j=0,n=0;j<h;j++){
@@ -74,7 +74,9 @@ export function layout(c:Course,bed:Bed){
     const dx=x-g.p[0]-g.d[0]*g.l*.5,dz=z+g.p[1]+g.d[1]*g.l*.5,r2=(dx*dx+dz*dz)/27
     if(r2<5)aside-=.62*(dx*rake.x+dz*rake.z)*Math.exp(-r2)
    }
-   const damp=.5+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
+   // The water cart has gone around along the rail last.
+   const rail=court?9:Math.min(box.half-Math.abs(x),box.long-Math.abs(z-box.mid))+.7*field(x*.13+70,z*.13),lane=Math.max(0,Math.min(1,(rail-.5)/1.1,(5.6-rail)/1.6))
+   const damp=.44*lane+.5+(rake.damp-.42)*.5+1.0*field(x*.10+31,z*.10)+.62*field(x*.31,z*.31+17)+.26*field(x*.9+5,z*.9)
    let wear=court?used.wear(x,z-bed.mid):used.wear(x,z),churn=Math.max(0,Math.min(1,(wear-.60)/.34));churn*=churn*(3-2*churn)
    if(old){const k=j*w+i;churn=old.fences[k];wear=Math.max(.35*wear,old.lines[k],churn)}
    out[n++]=half(aside);out[n++]=half(Math.max(0,Math.min(1,damp)));out[n++]=half(wear);out[n++]=half(churn)
@@ -423,7 +425,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     diffuseColor.rgb*=1.+kept*(.13*(lane-.5)+.085*dir*dot(eye.xz,vec2(way.y,-way.x)));
     // The water cart: patches of metres, with a soft and crumbly edge.
     float wet=smoothstep(.40,.86,lay.g+.20*(patchy-.5)+.10*(groundNoise(q*11.)-.5)*(1.-smoothstep(.02,.09,px)));
-    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.80,.785,.765),wet*(.8+.2*lane));
+    diffuseColor.rgb*=mix(vec3(1.035,1.03,1.02),vec3(.76,.742,.72),wet*(.8+.2*lane));
     // The lines everybody rode turn up the damp sand below, and in front of and behind
     // the fences it lies open: dark, torn and with a ragged edge.
     float torn=smoothstep(.20,.95,lay.a+(.42*(groundNoise(q*2.1+51.)-.5)+.34*(groundNoise(q*5.7+13.)-.5))*smoothstep(.0,.25,lay.a));

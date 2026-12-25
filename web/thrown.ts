@@ -24,7 +24,7 @@ const cell={sheet:0,drops:4,grains:8,mist:12,clod:13,torn:14,drop:15}
 type Kind=keyof typeof cell
 const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
 
-export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number},loose=false){
+export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number},loose=false,light:readonly number[]=[.7,.65,.56]){
  const capacity=low?1400:4200
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
@@ -127,7 +127,8 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   since=Math.min(since,tick);until=Math.max(until,tick+life*120)
  }
  const foam=linear(206,212,208),pond=linear(158,160,146),murk=linear(170,162,148),loam=linear(74,61,49),leaf=linear(92,116,48)
- const {red,green,blue,damp}=harrow(site,loose),grain=linear(red,green,blue).multiply(new T.Color(.70,.655,.545)),clump=grain.clone().multiplyScalar(.74-.16*damp)
+ const {red,green,blue,damp}=harrow(site,loose),// Sand in the air is as dyed as the floor and shades itself.
+  grain=linear(red,green,blue).multiply(new T.Color(...light as [number,number,number])).multiplyScalar(.98),clump=grain.clone().multiplyScalar(.74-.16*damp)
  const share=low?.45:1
  type Contact={m:Impression,struck?:boolean,left?:boolean}
  const contacts:Contact[]=[]
