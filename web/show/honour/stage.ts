@@ -204,6 +204,7 @@ onVenue('honour',({sun:key})=>{sun=key;return {update(s){
  const list=w.ones.filter(o=>o.s.length),n=list.length,x=list.reduce((a,o)=>a+o.s[1],0)/n-s[1]-5*sin(s[3]),z=-list.reduce((a,o)=>a+o.s[2],0)/n+s[2]+5*cos(s[3])
  sun.target.position.x+=x;sun.target.position.z+=z;sun.position.x+=x;sun.position.z+=z;sun.target.updateMatrixWorld()
 }}})
+const lapClap={from:13,beat:1.7375/4}
 // The clock and the horses go on by so many seconds. False when it is over.
 function advance(w:Show,step:number){
  w.at+=step;w.ticks+=step*120;w.carry+=step*120
@@ -214,6 +215,8 @@ function advance(w:Show,step:number){
  if(q&&w.at>=q.at){w.called++;if(!held&&aloud())void announcer.say(q.call,q.told)}
  if(r&&w.at>=r.until-.7){w.clapped++;const {place,team}=w.honour.in[r.who];app.audio.farewell({clean:true,faults:0,lead:place===1,home:team===w.honour.nation})}
  if(w.cut!==was){plate(w);if(cut(w).shot===lap(w))app.audio.farewell({clean:true,faults:0,lead:true,home:w.honour.in[0].team===w.honour.nation})}
+ // From here on the stand claps in time, to the end. The hands that are seen do the same.
+ if(w.at>=lapClap.from&&w.at-step<lapClap.from){const left=w.cuts.reduce((n,c)=>n+c.long,0)-w.at;if(left>2)app.audio.inTime(w.course,lapClap.beat,Math.floor(left/lapClap.beat),w.ones.length)}
  if(!lapping(cut(w).shot)){w.carry=0;return true}
  for(;w.carry>=1;w.carry--)for(const [i,o] of w.ones.entries())o.run!.tick(i?w.ones[i-1].run!.at:undefined,e=>{
   if(e.type!==1)return

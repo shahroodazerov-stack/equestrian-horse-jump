@@ -107,8 +107,8 @@ export class Answers{
     if(since<110)continue
     // A breath not yet drawn turns into the groan.
     this.groan=this.last=m.tick
-    // The fourth rail is not news any more, and at the sixth they feel sorry.
-    const rails=c.g.reduce((n,_,k)=>n+(s[64+k]?1:0),0),tired=rails>5?.3:rails>3?.6:1
+    // The first one hurts most, and the more the later it comes. The fourth rail is not news any more, and at the sixth they feel sorry.
+    const rails=c.g.reduce((n,_,k)=>n+(s[64+k]?1:0),0),tired=rails>5?.3:rails>3?.6:rails>1?.85:.8+.45*Math.min(1,s[30]/Math.max(1,c.g.length-2))
     this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:m.kind==='stop'?.6:tired,again:m.kind==='knock'&&since<380}
    }
   }

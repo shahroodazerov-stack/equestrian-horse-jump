@@ -27,6 +27,11 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  }
  if(kind==='cup')return [{group:'loose',take:takes.pick('loose',at,10),level:-6.5+2.5*f,rate,after:.012}]
  if(kind==='pole'){
+  // A plank or a gate lies flat on the ground at once: a dull slap, and no wood that rings on.
+  if(h.flat){
+   const n=h.nth??0,soft=h.on==='sand'
+   return [{group:'thud',take:takes.pick('thud',at,10),level:n?-12:-6,rate:1.12+.1*near(at),after:0,cut:soft?1500:2100},{group:soft?'hopsand':'hopgrass',take:takes.pick(soft?'hopsand':'hopgrass',at,8),level:n?-13:-9,rate:.8*rate,after:.004,cut:soft?900:1300},{group:soft?'drag':'brush',take:takes.pick(soft?'drag':'brush',at,14),level:-19,rate:1.1,after:.012,cut:5200}]
+  }
   const n=h.nth??0,soft=h.on==='sand',list:Layer[]=[]
   if(n)list.push(soft?{group:'hopsand',take:takes.pick('hopsand',at,8),level:-8,rate,after:0}:{group:'hopgrass',take:takes.pick('hopgrass',at,8),level:-6,rate,after:0})
   else{

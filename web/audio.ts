@@ -15,7 +15,7 @@ import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
 import {St} from '../content/ride-events'
@@ -403,6 +403,14 @@ export class ArenaAudio{
  greet(c:Course,home:boolean,seed:number){
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
   const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // The whole stand claps as one, a clap every `beat` seconds from now on.
+ inTime(c:Course,beat:number,count:number,seed:number){
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const {claps,pulse}=together(placeOf(c),beat,count,seed),gate=a.createGain(),g=gate.gain,t=a.currentTime+.03;gate.connect(this.stand!);g.setValueAtTime(.8,a.currentTime)
+  for(const {at,low} of pulse){g.setTargetAtTime(1.25,t+at,.006);g.setTargetAtTime(low,t+at+.035,.045)}
+  g.setTargetAtTime(0,t+beat*count,.12)
+  const o=new Ovation(a,gate,this.packs);o.play(claps,t);this.cheers=[...this.cheers.slice(-3),o]
  }
  // Outside the gate the stand is far and dull, and it opens round him as he goes through.
  // From 0 behind the wall to 1 inside, where nothing is changed any more.
