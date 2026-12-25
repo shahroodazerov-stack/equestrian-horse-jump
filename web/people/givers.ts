@@ -60,9 +60,9 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const onTray=(t:number,x:number,y:number,z:number)=>{const q=trayAt(t),c=cos(q.turn),n=sin(q.turn);return V(q.p.x+c*x+n*z,q.p.y+y,q.p.z-n*x+c*z)}
  const own=(me:Rig,p:T.Vector3)=>me.own(p),dir=(me:Rig,x:number,y:number,z:number)=>me.inward(V(x,y,z))
  // ---- Her hands. She holds the rosette by its lower edge, the fingers behind it and the thumb in front.
- const carried=(_t:number,me:Rig):Hold=>({at:me.chest(.30,1.17,.10),to:V(.42,.80,-.38),palm:V(-.72,.52,.22),reach:.165,off:.013,curl:.12,thumb:.75,out:V(-.45,-1,.42)})
- const picks=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,.020,.052,.10)),to:dir(me,-.55,.10,-.75),palm:V(-.15,1,.05),reach:.165,off:.013,curl:.10,thumb:.6,out:V(-.4,-.8,.6)})
- const pins=(t:number,me:Rig):Hold=>{const push=.014*(1-ease((t-s.pin)/.22))+.004*sin((t-s.pin)*15)*swell(t-s.pin,.62,.1,.2);return {at:own(me,seat.clone().addScaledVector(out,.004+push).addScaledVector(upward,-.036)),to:dir(me,upward.x-.12,upward.y,upward.z+.16),palm:dir(me,out.x,out.y,out.z),reach:.165,off:.013,curl:.12,thumb:.75,out:V(-.15,-1,.55)}}
+ const carried=(_t:number,me:Rig):Hold=>({at:me.chest(.30,1.20,.10),to:V(.42,.80,-.38),palm:V(-.72,.52,.22),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:V(-.45,-1,.42)})
+ const picks=(t:number,me:Rig):Hold=>({at:own(me,onTray(t,.032,.058,.10)),to:dir(me,-.55,.10,-.75),palm:V(-.15,1,.05),reach:.14,off:.030,curl:-.05,thumb:.6,pinch:.7,out:V(-.4,-.8,.6)})
+ const pins=(t:number,me:Rig):Hold=>{const push=.026*(1-ease((t-s.pin)/.22))+.004*sin((t-s.pin)*15)*swell(t-s.pin,.62,.1,.2);return {at:own(me,seat.clone().addScaledVector(out,.004+push)),to:dir(me,upward.x-.12-.35*out.x,upward.y-.35*out.y,upward.z+.10-.35*out.z),palm:dir(me,out.x,out.y,out.z),reach:.14,off:.030,curl:-.05,thumb:.75,pinch:1,out:V(-.15,-1,.55)}}
  const steadies=(_t:number,me:Rig):Hold=>({at:own(me,cheek),to:dir(me,.30,.92,.10),palm:dir(me,.05,.05,1),reach:.13,off:.016,curl:.22,thumb:.25,out:V(-.2,-1,-.5)})
  const strokes=(t:number,me:Rig):Hold=>({...steadies(t,me),at:own(me,cheek.clone().add(V(.012*sin(t*5),.035*cos(t*5)-.02,0)))})
  // Done: the fingers close, the hand comes away from it and down.
@@ -121,7 +121,7 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
     else{
      const q=trayAt(t),k=lifted?ease((t-s.take-.02)/.24):0
      M.makeRotationY(q.turn-PI/2).multiply(new T.Matrix4().makeRotationX(-.95)).setPosition(onTray(t,.045,.055,.10)).premultiply(back.copy(head).invert()).decompose(rosette.position,rosette.quaternion,Z)
-     if(k){M.copy(lady.held(1,.165+.036)).premultiply(back).decompose(X,turned,Z);rosette.position.lerp(X,k);rosette.quaternion.slerp(turned,k)}
+     if(k){M.copy(lady.held(1,.14,.030)).premultiply(back).decompose(X,turned,Z);rosette.position.lerp(X,k);rosette.quaternion.slerp(turned,k)}
      if(t>s.pin){const k=ease((t-s.pin)/.25);rosette.position.lerp(keep.p,k);rosette.quaternion.slerp(keep.q,k)}
     }
    }

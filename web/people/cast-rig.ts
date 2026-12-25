@@ -88,8 +88,8 @@ export function footAt(list:readonly Plant[],t:number):Foot{
 // ---- Hands ------------------------------------------------------------------------------
 // `at` is what the hand is at: a point `reach` metres from the wrist along the fingers and `off`
 // metres out of the palm. `to` is where the fingers point, `palm` where the palm looks, `curl` how far the
-// fingers close (1 is a fist), `thumb` how far the thumb comes over, `out` where the elbow goes.
-export type Hold={at:T.Vector3,to:T.Vector3,palm:T.Vector3,reach?:number,off?:number,curl?:number,thumb?:number,out?:T.Vector3}
+// fingers close (1 is a fist), `thumb` how far the thumb comes over, `pinch` how far its tip lies in front of the fingers, to hold something flat, `out` where the elbow goes.
+export type Hold={at:T.Vector3,to:T.Vector3,palm:T.Vector3,reach?:number,off?:number,curl?:number,thumb?:number,pinch?:number,out?:T.Vector3}
 // A hold for a second. Several in turn, each with the second at which the hand sets out for it and how long it takes.
 export type Turn=readonly [at:number,long:number,hold:(t:number,me:Rig)=>Hold|undefined]
 export type Look=readonly [at:number,long:number,what:(t:number,me:Rig)=>T.Vector3]
@@ -118,7 +118,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  const arm=['_l','_r'].map((s,j)=>{
   const [c,u,l,h,f,t,th]=['clavicle','upperarm','lowerarm','hand','fingers','tips','thumb'].map(n=>no(n+s)),a=J[l].clone().sub(J[u]),b=J[h].clone().sub(J[l]),m=V().crossVectors(a,b).normalize();if(m.z<0)m.negate()
   const along=J[f].clone().sub(J[h]).normalize(),thumb=J[th].clone().sub(J[h]);thumb.addScaledVector(along,-thumb.dot(along)).normalize();const palm=V().crossVectors(along,thumb).multiplyScalar(j?-1:1)
-  return {c,u,l,h,f,t,th,upper:a.length(),fore:b.length(),Ru:framed(a,m),Rl:framed(b,m),b:b.clone().normalize(),along,palm,thumb,Rh:framed(along,palm),close:V().crossVectors(along,palm),knuckle:J[f].distanceTo(J[h]),length:a.length()+b.length()}
+  return {c,u,l,h,f,t,th,upper:a.length(),fore:b.length(),Ru:framed(a,m),Rl:framed(b,m),b:b.clone().normalize(),along,palm,thumb,Rh:framed(along,palm),close:V().crossVectors(along,palm),over:new T.Quaternion().setFromUnitVectors(V().addScaledVector(along,5.1).addScaledVector(palm,4.7).addScaledVector(thumb,5.6).normalize(),V().addScaledVector(along,6.9).addScaledVector(palm,4.8).addScaledVector(thumb,-1.6).normalize()),knuckle:J[f].distanceTo(J[h]),length:a.length()+b.length()}
  })
  const leg=['_l','_r'].map(s=>{const [u,l,f]=['thigh','calf','foot'].map(n=>no(n+s)),a=J[l].clone().sub(J[u]),b=J[f].clone().sub(J[l]);return {u,l,f,thigh:a.length(),shin:b.length(),Ru:framed(a,V(0,0,1)),Rl:framed(b,V(0,0,1))}})
  const sole=J[leg[0].f].y-frame.floor
@@ -179,18 +179,18 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     const base=(lift:number,push:number)=>{Q[a.c].copy(Q[3]).multiply(q.setFromAxisAngle(V(1,0,0),-s*lift)).multiply(q.setFromAxisAngle(Y,s*push));A[a.c].subVectors(J[a.c],J[3]).applyQuaternion(Q[3]).add(A[3]);A[a.u].subVectors(J[a.u],J[a.c]).applyQuaternion(Q[a.c]).add(A[a.c])}
     base(.012*breath,0)
     const relaxed=()=>self.hang(j,(j?1:-1)*stride*walking*(d.arms??1)*.8+.03*breath)
-    const wristOf=(h:Hold)=>{const turn=framed(h.to,h.palm),R=turn.clone().multiply(a.Rh.clone().invert()),to=h.to.clone().normalize(),palm=h.palm.clone().addScaledVector(to,-to.dot(h.palm)).normalize();return {R,w:h.at.clone().addScaledVector(to,-(h.reach??.10)).addScaledVector(palm,-(h.off??.012)),curl:h.curl??.3,thumb:h.thumb??.3,out:(h.out??V(-.5,-1,s*.35)).clone().normalize()}}
+    const wristOf=(h:Hold)=>{const turn=framed(h.to,h.palm),R=turn.clone().multiply(a.Rh.clone().invert()),to=h.to.clone().normalize(),palm=h.palm.clone().addScaledVector(to,-to.dot(h.palm)).normalize();return {R,w:h.at.clone().addScaledVector(to,-(h.reach??.10)).addScaledVector(palm,-(h.off??.012)),curl:h.curl??.3,thumb:h.thumb??.3,pinch:h.pinch??0,out:(h.out??V(-.5,-1,s*.35)).clone().normalize()}}
     const inside=(h?:Hold)=>h?wristOf(h):wristOf(relaxed())
     let i=list.length-1;while(i>=0&&list[i][0]>t)i--
     let now=inside(i>=0?list[i][2](t,self as Rig):undefined)
-    if(i>=0){const k=ease((t-list[i][0])/list[i][1]);if(k<1){const was=inside(i>0?list[i-1][2](t,self as Rig):undefined),sh=A[a.u];now={R:was.R.clone().slerp(now.R,k),w:bow(was.w.clone().sub(sh),now.w.clone().sub(sh),k,V(1,-.1,s*.2).normalize()).add(sh),curl:mix(was.curl,now.curl,k),thumb:mix(was.thumb,now.thumb,k),out:was.out.clone().lerp(now.out,k).normalize()}}}
+    if(i>=0){const k=ease((t-list[i][0])/list[i][1]);if(k<1){const was=inside(i>0?list[i-1][2](t,self as Rig):undefined),sh=A[a.u];now={R:was.R.clone().slerp(now.R,k),w:bow(was.w.clone().sub(sh),now.w.clone().sub(sh),k,V(1,-.1,s*.2).normalize()).add(sh),curl:mix(was.curl,now.curl,k),thumb:mix(was.thumb,now.thumb,k),pinch:mix(was.pinch,now.pinch,k),out:was.out.clone().lerp(now.out,k).normalize()}}}
     const v=now.w.clone().sub(A[a.u]),far_=v.length()/a.length;base(.012*breath+.30*clip((v.y/a.length+.15)/.9)*clip((far_-.55)/.4),.34*clip((v.x/a.length-.35)/.6)*clip((far_-.75)/.25))
     const end=now.w.clone(),{joint,out,n}=between(A[a.u],end,a.upper,a.fore,now.out);self.short[j]=end.distanceTo(now.w);const hinge=V().crossVectors(out,n)
     Q[a.u].copy(framed(joint.clone().sub(A[a.u]),hinge)).multiply(a.Ru.clone().invert());A[a.l].copy(joint);Q[a.l].copy(framed(end.clone().sub(joint),hinge)).multiply(a.Rl.clone().invert());A[a.h].copy(end)
     // Half of the turn of a hand is made by the forearm.
     const rel=Q[a.l].clone().invert().multiply(now.R),dot=rel.x*a.b.x+rel.y*a.b.y+rel.z*a.b.z;let tw=2*Math.atan2(dot,rel.w);tw=near(tw);Q[a.l].multiply(q.setFromAxisAngle(a.b,.5*clip(tw,-2.2,2.2)))
     Q[a.h].copy(now.R)
-    Q[a.f].copy(now.R).multiply(q.setFromAxisAngle(a.close,.95*now.curl));Q[a.t].copy(Q[a.f]).multiply(q.setFromAxisAngle(a.close,1.75*now.curl));Q[a.th].copy(now.R).multiply(q.setFromAxisAngle(a.along,(j?-1:1)*.75*now.thumb)).multiply(q.setFromAxisAngle(a.close,.30*now.thumb))
+    Q[a.f].copy(now.R).multiply(q.setFromAxisAngle(a.close,.95*now.curl));Q[a.t].copy(Q[a.f]).multiply(q.setFromAxisAngle(a.close,1.75*now.curl));Q[a.th].copy(now.R).multiply(q.setFromAxisAngle(a.along,(j?-1:1)*.75*now.thumb)).multiply(q.setFromAxisAngle(a.close,.30*now.thumb)).slerp(q.copy(now.R).multiply(a.over),now.pinch)
     for(const b of [a.f,a.th])A[b].subVectors(J[b],J[a.h]).applyQuaternion(Q[a.h]).add(A[a.h]);A[a.t].subVectors(J[a.t],J[a.f]).applyQuaternion(Q[a.f]).add(A[a.f])
     self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
    }
