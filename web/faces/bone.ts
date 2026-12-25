@@ -12,12 +12,12 @@ const smooth=(a:number,b:number,x:number)=>{const t=min(1,max(0,(x-a)/(b-a)));re
 //  brow   higher or lower, cheek the bone below the eye, hollow under it, jaw the corner below the ear
 export type Bone={nose:readonly [number,number],mouth:readonly [number,number],chin:number,brow:readonly [number,number],cheek:readonly [number,number],hollow:readonly [number,number],jaw:readonly [number,number]}
 export const bones:readonly Bone[]=[
- {nose:[1.7,-.7],mouth:[-.9,1.0],chin:-1.5,brow:[1.7,-.5],cheek:[1.5,2.2],hollow:[1.9,2.6],jaw:[3.4,2.5]},
- {nose:[-2.0,1.1],mouth:[1.0,-1.2],chin:1.5,brow:[-.6,1.6],cheek:[1.3,.6],hollow:[1.3,.7],jaw:[.7,1.6]},
- {nose:[-1.8,.9],mouth:[1.0,-.9],chin:1.6,brow:[-.5,1.9],cheek:[2.3,1.6],hollow:[2.7,2.0],jaw:[2.6,3.7]},
- {nose:[2.2,1.3],mouth:[-.8,1.4],chin:-1.2,brow:[1.3,-.8],cheek:[.6,1.2],hollow:[.8,1.4],jaw:[1.4,.4]},
- {nose:[1.4,.5],mouth:[-1.0,-1.2],chin:-1.4,brow:[-.6,1.6],cheek:[2.0,1.3],hollow:[2.2,1.6],jaw:[3.1,2.2]},
- {nose:[-1.7,-.8],mouth:[1.1,1.2],chin:1.6,brow:[1.6,-.4],cheek:[1.0,1.7],hollow:[1.1,1.8],jaw:[1.0,2.0]}]
+ {nose:[1.7,-.7],mouth:[-.9,1.0],chin:-1.5,brow:[1.7,-.5],cheek:[1.5,2.2],hollow:[1.3,1.7],jaw:[3.4,2.5]},
+ {nose:[-2.0,1.1],mouth:[1.0,-1.2],chin:1.5,brow:[-.6,1.6],cheek:[1.3,.6],hollow:[.9,.5],jaw:[.7,1.6]},
+ {nose:[-1.8,.9],mouth:[1.0,-.9],chin:1.6,brow:[-.5,1.9],cheek:[2.3,1.6],hollow:[1.8,1.3],jaw:[2.6,3.7]},
+ {nose:[2.2,1.3],mouth:[-.8,1.4],chin:-1.2,brow:[1.3,-.8],cheek:[.6,1.2],hollow:[.5,.9],jaw:[1.4,.4]},
+ {nose:[1.4,.5],mouth:[-1.0,-1.2],chin:-1.4,brow:[-.6,1.6],cheek:[2.0,1.3],hollow:[1.5,1.1],jaw:[3.1,2.2]},
+ {nose:[-1.7,-.8],mouth:[1.1,1.2],chin:1.6,brow:[1.6,-.4],cheek:[1.0,1.7],hollow:[.7,1.2],jaw:[1.0,2.0]}]
 // Where a place on the head goes. x to the front, y up and z to his right, in metres from the middle between the eyes.
 export function moved(b:Bone,x:number,y:number,z:number,worn:boolean,out:number[]){
  out[0]=out[1]=out[2]=0;if(y>.050||y<-.125||x<-.095)return out

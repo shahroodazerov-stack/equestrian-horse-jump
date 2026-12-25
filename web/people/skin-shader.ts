@@ -217,7 +217,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      blood+=.21*mott_*(1.-red_)*(.5+.5*min(years,1.4))*(.55+.45*cheek_);brown+=.08*mott_*(1.-red_);
      // Below the bone the cheek of somebody who rides six horses a day falls in, from the ear down to the corner of the mouth.
      {vec2 a_=vec2(.0620,-.0330),b_=vec2(.0385,fold.w+.0045)-a_,c_=vec2(z0_,y0_)-a_;float t_=clamp(dot(c_,b_)/dot(b_,b_),0.,1.),d_=length(c_-b_*t_),fall_=exp(-d_*d_/(.0082*.0082))*face_*smoothstep(-.05,.25,t_)*mix(.55,1.,min(years,1.));
-      dent_=.0013*fall_-.0009*exp(-pow((z0_-.0465)/.0135,2.)-pow((y0_+.0175)/.0095,2.))*face_;brown+=.20*fall_*(1.-red_);open2_*=1.-.17*fall_;}
+      dent_=.0010*fall_-.0009*exp(-pow((z0_-.0465)/.0135,2.)-pow((y0_+.0175)/.0095,2.))*face_;brown+=.11*fall_*(1.-red_);open2_*=1.-.09*fall_;}
      // Up at five every day: from the inner corner of the eye a shallow trough runs out over the cheek, bluish at the bottom, with a small pouch above it. Not the same on both sides.
      {float u_=(z0_-.0135)/.0330,old_=min(years,1.5)*(body.z>0.?1.:.82),way_=y0_+.0108+.0066*sin(3.1416*clamp(u_,0.,1.)),on_=face_*smoothstep(-.05,.18,u_)*smoothstep(1.02,.62,u_)*old_,low_=on_*exp(-way_*way_/(.0023*.0023)),bag_=on_*exp(-pow((way_-.0046)/.0027,2.));
       dent_+=.00042*low_-.00026*bag_;brown+=.16*low_+.05*bag_;blood+=.10*low_;open2_*=1.-.13*low_;}
@@ -365,6 +365,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-96'
+ m.customProgramCacheKey=()=>'living-skin-97'
  return m
 }
