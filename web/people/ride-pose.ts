@@ -688,10 +688,12 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const aside=(bears?.across??0)+(does?.across??0)
   // The wind gets under them once a stride, one after the other, and lets go again as the horse comes down.
   const gusts=shape?sx.map((_,i)=>gait.canter*active*(1-flying)*clip(speed/6.5)*flap(phase-.7-.35*i)):[0,0]
-  const hem=half?sx.map((k,i)=>clip(out*(.22+.13*fold_+.10*(shape?.room??0))-k*.7*behind.roll+.06*wave_.hem+(.05+.15*out)*gusts[i],0,.46)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
+  // On the way down he falls faster than the cloth: the skirts stay up in the air behind him until the landing has thrown them once.
+  const drops=shape?(air?ramp(arc,.42,.88):1-ramp(since,.02,.26)):0
+  const hem=half?sx.map((k,i)=>clip(out*(.22+.13*fold_+.10*(shape?.room??0))-k*.7*behind.roll+.06*wave_.hem+(.05+.15*out)*gusts[i]+.10*drops,0,.46)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll)+.35*drops)
   blink=afoot?afoot.close:clip(Math.max(blink,mien.close));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,clock:s[26],
-   swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
+   swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)-.34*drops+.10*impact,
    rise:hem,
    vents:way?.afoot?[.12,.12,.05,t]:afoot?[.12,.10,.05,stands!.t]:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp)+slit[0],clip(behind.vents[1]+.5*wave_.hem+.85*openUp)+slit[1],clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
    // Loose hair at the temples and the nape: the wind of the ride, and a hop late in every stride.

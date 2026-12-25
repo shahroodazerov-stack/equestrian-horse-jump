@@ -29,6 +29,14 @@ export const bumpOf=weavesPars+`
  float sharp_(float w){return smoothstep(.0011,.00035,w);}
  // Folds side by side, crest at 1: round above and narrow below, as cloth lies.
  float folds(float t){float c=.5+.5*cos(6.2832*t);return 1.-(1.-c)*(1.-c);}
+ // The small of the back. When he sits up and grows out of his waist the cloth has too much length there and lies in two or three soft
+ // folds from hip to hip; when he folds over a fence it breaks once, where the back leaves the seat. Height, and the shade in the hollow.
+ vec2 loin_(vec3 q){
+  float up=clamp((strain_.z+.06)/.38,0.,1.),over=clamp((-strain_.z-.22)/.50,0.,1.),w=q.z/.15;if(up+over<.01||q.x>.02)return vec2(0.);
+  float back=smoothstep(.02,-.04,q.x)*exp(-sq_(w)*.9),y=q.y-.090+.018*w*w-.25*strain_.x*q.z,un=nn(vec3(q.z*13.,q.y*6.,4.))-.5;
+  float g=folds((y+.012*un)/.034+.25),in_=exp(-sq_(y/.040))*(.75+.7*un),cut=exp(-sq_((y+.016+.010*un)/.013))*(.8+.6*un);
+  return back*vec2(.0100*up*in_*g-.0115*over*cut,1.15*up*in_*(1.-g)+.95*over*cut);
+ }
  // A bent elbow leaves the cloth no room in the crook. It runs away from there in a star of soft folds, up the arm and down it,
  // wider the further they go. turn: round the arm, a half turn from the point of the elbow to the crook. s: metres from the elbow.
  float star(float turn,float s,float bent){
@@ -123,6 +131,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],pipe?:T.Col
   int arm_=trunk?-1:q.z>0.?1:0;vec2 p_=placed_(q,arm_),a_=placed_(q+dFdx(q),arm_)-p_,b_=placed_(q+dFdy(q),arm_)-p_;a_.x-=floor(a_.x+.5);b_.x-=floor(b_.x+.5);
   vec4 h_=fallen_(p_,arm_,a_,b_);float hem_=${fallEnds};slope_=hem_*vec2(dot(h_.xy,a_),dot(h_.xy,b_));
   fold=vec2(0.);deep_=hem_*min(1.,2.6*h_.w);
+  if(trunk&&trim.a<.25){vec3 x_=dFdx(q),y_=dFdy(q);vec2 l_=loin_(q);float gone_=exp(-sq_(max(length(x_),length(y_))/.014));slope_+=gone_*(vec2(loin_(q+x_).x,loin_(q+y_).x)-l_.x);deep_=min(1.,deep_+l_.y);}
   if(!trunk)rub_=.8*smoothstep(.0,.006,h_.z);
   else if(trim.a<.25){
    // Sitting closes the hip: in front the coat breaks over the lap, and it is drawn to its buttons.
