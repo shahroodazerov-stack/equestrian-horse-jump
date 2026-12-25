@@ -97,16 +97,17 @@ export function asleep(t=0,dream=0):Pose{
 }
 // The whole horse turned about its long axis, with each foot at a place of its own seen
 // from the horse: along, high, across, and how far the fetlock is bent.
-export function laid(roll:number,high:number,behind:number,foot_:(leg:number)=>[number,number,number,number],yaw=0,pitch=0):Pose{
- const r=turned(V(middle.x,high,behind),new T.Quaternion().setFromEuler(new T.Euler(roll,yaw,pitch,'YZX')),V(middle.x,middle.y,0)),limbs:T.Matrix4[][]=[],points:T.Vector3[][]=[],soles:T.Matrix4[]=[]
+// `twist` is how far the hips have turned on ahead of the shoulders, and the hind legs with them.
+export function laid(roll:number,high:number,behind:number,foot_:(leg:number)=>[number,number,number,number],yaw=0,pitch=0,twist=0):Pose{
+ const r=turned(V(middle.x,high,behind),new T.Quaternion().setFromEuler(new T.Euler(roll,yaw,pitch,'YZX')),V(middle.x,middle.y,0)),rear=r.clone().multiply(turned(V(croup.x,middle.y,0),new T.Quaternion().setFromAxisAngle(V(1,0,0),twist),V(croup.x,middle.y,0))),limbs:T.Matrix4[][]=[],points:T.Vector3[][]=[],soles:T.Matrix4[]=[]
  for(let i=0;i<4;i++){
   const [H,A,B,C,D]=landmarks(i),[x,y,q,flex]=foot_(i)
   const foot=new T.Matrix4().makeTranslation(x,y,q).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
   const {points:p}=placeLeg(i,new T.Matrix4(),foot,flex*.55),line=[p[0],p[1],p[2],p[3],D.clone().applyMatrix4(foot)],bind=[H,A,B,C,D],all:T.Matrix4[]=[]
   for(let j=0;j<4;j++){const d=line[j+1].clone().sub(line[j]).normalize(),n=z.clone().addScaledVector(d,-d.z).normalize(),rest=bind[j+1].clone().sub(bind[j]).normalize(),zz=z.clone().addScaledVector(rest,-rest.z).normalize(),m=basis(d,n).multiply(basis(rest,zz).transpose());m.setPosition(line[j].clone().sub(bind[j].clone().applyMatrix4(m)));all.push(j===3?foot:m)}
-  limbs.push(all.map(m=>m.premultiply(r)));points.push(line.map(v=>v.applyMatrix4(r)));soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))
+  const on=i%2?r:rear;limbs.push(all.map(m=>m.premultiply(on)));points.push(line.map(v=>v.applyMatrix4(on)));soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))
  }
- return {trunk:r.clone(),hips:r.clone(),limbs,points,shoulders:points.map(p=>p[0].clone()),soles,pitch:0,roll:0,yaw:0}
+ return {trunk:r.clone(),hips:rear,limbs,points,shoulders:points.map(p=>p[0].clone()),soles,pitch:0,roll:0,yaw:0}
 }
 // From one to the other: every bone turns, and each hangs on the one before.
 export function wakes(a:Pose,b:Pose,u:number):Pose{
@@ -121,4 +122,20 @@ export function wakes(a:Pose,b:Pose,u:number):Pose{
   limbs.push(all);points.push(line);soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(bind[4].x,0,bind[4].z)))
  }
  const m=(p:'pitch'|'roll'|'yaw')=>mix(a[p],b[p],u);return {trunk,hips,limbs,points,shoulders:points.map(p=>p[0].clone()),soles,pitch:m('pitch'),roll:m('roll'),yaw:m('yaw')}
+}
+// How thick a leg is at its joints below the first: elbow or stifle, knee or hock, fetlock, toe.
+const thick=[.09,.055,.055,.040]
+// Half way from one lying to another a leg would go through the ground. It is raised as a whole, about
+// the joint that it hangs on, until all of it is out. `floor` is how deep the straw or the sand gives.
+export function clear(p:Pose,floor=0):Pose{
+ const q=new T.Quaternion(),up=V(0,1,0)
+ for(let i=0;i<4;i++)for(let round=0;round<2;round++){
+  const line=p.points[i],root=line[0];let need=0,far=1,at=line[4]
+  for(let j=1;j<5;j++){const low=floor+thick[j-1]-line[j].y;if(low>need){need=low;at=line[j]}}
+  if(need<=0)break
+  const d=at.clone().sub(root);far=max(.25,Math.hypot(d.x,d.z));const axis=d.clone().setY(0).normalize().cross(up);if(axis.lengthSq()<.01)break
+  q.setFromAxisAngle(axis.normalize(),Math.min(.5,need/far));const m=new T.Matrix4().makeTranslation(root.x,root.y,root.z).multiply(new T.Matrix4().makeRotationFromQuaternion(q)).multiply(new T.Matrix4().makeTranslation(-root.x,-root.y,-root.z))
+  for(const l of p.limbs[i])l.premultiply(m);p.soles[i].premultiply(m);for(let j=1;j<5;j++)line[j].applyMatrix4(m)
+ }
+ return p
 }

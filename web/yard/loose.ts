@@ -119,7 +119,8 @@ export type Wish={
  stretch?:number                      // the neck goes long and low and tips over: scratched where it itches
  still?:number                        // 1 keeps the feet where they are
  body?:Pose                           // somebody else has worked out where trunk and legs are: lying down, getting up
- bend?:[pitch:number,yaw:number,tilt:number,nod?:number]      // on top of whatever the neck does
+ bend?:[pitch:number,yaw:number,tilt:number,nod?:number,twist?:number]      // on top of whatever the neck does; twist turns the head alone
+ own?:number                          // 1: the neck does nothing but that, whatever else it is told (rolling)
  wag?:[side:number,up:number,long?:number]  // the tail, in radians, and how long it is, 1 for a grown horse
  arch?:[tuck:number,loin:number]      // over a fence: the pelvis turned under, in radians, and the loin raised, in metres
  feet?:[Foot,Foot,Foot,Foot],sway?:[x:number,y:number,z:number,roll:number,pitch:number,yaw:number]  // from a walk
@@ -304,7 +305,8 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  bend.pitch+=go*walk[4]*-2.2
  // Whoever lies or gets up holds the head level all the same.
  if(given){const free=1-near;bend.pitch-=.80*given.pitch*free;bend.yaw-=.55*given.yaw*free*heed;bend.roll-=.35*given.roll*free;bend.tilt-=.45*given.roll*free}
- if(w.bend){bend.pitch+=w.bend[0];bend.yaw+=w.bend[1]*.6;bend.twist+=w.bend[1]*.4;bend.tilt+=w.bend[2];bend.nod+=w.bend[3]??0;bend.roll+=.5*w.bend[2]}
+ if(w.own)bend=lerpBend(bend,{pitch:0,yaw:0,roll:0,nod:0,twist:0,tilt:0,long:0},w.own)
+ if(w.bend){bend.pitch+=w.bend[0];bend.yaw+=w.bend[1]*.6;bend.twist+=w.bend[1]*.4+(w.bend[4]??0);bend.tilt+=w.bend[2];bend.nod+=w.bend[3]??0;bend.roll+=.5*w.bend[2]}
  bend=keep(bend)
  const {links:neck,face}=neckline(trunk,bend)
  // --- the legs

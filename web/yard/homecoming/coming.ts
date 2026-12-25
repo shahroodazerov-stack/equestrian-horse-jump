@@ -25,7 +25,7 @@ import {settle} from '../barn/settle'
 import type {Lens,Stage} from '../barn/stage'
 import {chin,indoors,thing} from '../barn/things'
 import type {Rosette} from '../won'
-import {long,rolls} from './rolling'
+import {long,rolls,shakes} from './rolling'
 import {ground,heading,inLorry,light,lorry,steep,yard} from './yard'
 
 const {PI,sin,cos,atan2,hypot,min,max,abs,exp,sign}=Math,wrap=(a:number)=>atan2(sin(a),cos(a))
@@ -113,9 +113,9 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
     if(d==='scrapes'){const beat=(u*1.55)%1,k=u*1.55<2?sin(PI*beat)**1.4:0;w.stamp=[3,k*1.35]}
     if(d==='gathers'){const sq=square(V(r.x,0,r.z),r.heading);w.feet!.forEach((f,i)=>{const n=[2,0,3,1][i],v=clip(u/1.15*4-n),to=sq.feet![i];f.at.lerp(to.at,ease(v)).y+=.05*sin(PI*v);f.flex+=.45*sin(PI*v)})
      w.sway=w.sway!.map(x=>x*(1-ease(u/1.0))) as typeof w.sway}}
-   else if(d==='rolls'){const k=rolls(u);delete w.feet;delete w.sway;w.body=k.body;w.bend=k.neck;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.25*k.over;bed.press(k.press);w.wag=[.5*k.heave,1.35*k.over]
+   else if(d==='rolls'){const k=rolls(u);delete w.feet;delete w.sway;w.body=k.body;w.bend=k.neck;w.own=k.own;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.85*k.over;bed.press(k.press);w.wag=[.5*k.heave,1.35*k.over]
     if(k.phase==='kneels'){const c=cos(r.heading),n=sin(r.heading);w.reach=V(r.x+1.36*c,.18,r.z-1.36*n);w.near=.80*(1-ease(u/1.5))}}
-   else{const sq=square(V(r.x,0,r.z),r.heading),shake=d==='shakes'&&u<1.7?sin(PI*u/1.7)**.6:0,x=shake*sin(u*43);Object.assign(w,sq);w.bend=[.06*shake,.12*x,.42*x,0];w.sway=[0,0,.010*x,.060*shake*sin(u*43-.9),0,.012*x];w.wag=[.7*x,0];w.level=-.12;w.pin=.35*shake;w.shut=.5*shake
+   else{const sq=square(V(r.x,0,r.z),r.heading),{over:_,...k}=shakes(d==='shakes'?u:9);Object.assign(w,sq,k)
     if(d==='eats'){const e=ease(u/1.5),bite=s.bite%3.4,up=ease((bite-1.7)/.5)*(1-ease((bite-3.0)/.4));w.reach=heap.clone().add(V(.05*sin(t*1.7),.04+.46*up,.05*cos(t*1.1)));w.near=.97*e;w.chew=.9*e;w.lip=.35*(1-up);mouth.visible=up>.25;w.look=lens.from;w.heed=.3*up;w.hark=[undefined,lens.from]}}
   }
   void dt;return w
@@ -162,7 +162,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    else if(s.doing==='scrapes'){run.step(dt,0,0);if(s.phase>feel.scrapes){s.doing='gathers';s.phase=0}}
    else if(s.doing==='gathers'){run.step(dt,0,0);if(s.phase>1.25){s.doing='rolls';s.phase=0}}
    else if(s.doing==='rolls'){const u=s.phase;for(const [x,k,v] of [[1.6,'down',1],[2.95,'down',.7],[4.4,'grunt',.8],[5.5,'grunt',.6],[8.3,'blow',.7],[long-1.6,'up',1]] as const)if(u>=x&&u-dt<x)say(k,v,face);if(u>long){s.doing='shakes';s.phase=0;say('shake',1,face)}}
-   else if(s.doing==='shakes'){if(s.phase>2.1){s.doing='eats';s.phase=s.bite=0;say('blow',1,face)}}
+   else if(s.doing==='shakes'){if(s.phase>2.2){s.doing='eats';s.phase=s.bite=0;say('blow',1,face)}}
    else{s.bite+=dt;if(s.phase-dt<1.2&&s.phase>=1.2)say('eats',1);if(s.phase>3.6&&!s.end){s.end=true;say('home',1)}}
    if(s.since>.9&&s.since-dt<=.9)say('nicker',.6)
   }
