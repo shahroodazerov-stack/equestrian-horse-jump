@@ -50,18 +50,18 @@ assert.ok(newer>=4,`only ${newer} rides of revision 23 got home`)
 // He leaves his bend by up to two metres on this riding and comes nearer to the lens than it was
 // planned. In the small ring of St. Gallen (16) that takes him onto the boards. Open, and older
 // than this test.
-const newest=new WebAssembly.Module(readFileSync(new URL('../../public/ride26.wasm',import.meta.url)));let own=0
+const now=new WebAssembly.Module(readFileSync(new URL('../../public/ride26.wasm',import.meta.url)));let own=0
 for(const [site,help] of [[1,'club'],[5,'expert'],[8,'club'],[12,'expert'],[20,'club']] as const){
- const c=visit(coursesAt(site)[2],site,0,stops[site].sand),run=new Run(newest,c,0,packAssists(presets[help],26),0,0,undefined,{version:26,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills[help==='club'?'good':'near'],'2'),was=rides
+ const c=visit(coursesAt(site)[2],site,0,stops[site].sand),run=new Run(now,c,0,packAssists(presets[help],26),0,0,undefined,{version:26,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skills[help==='club'?'good':'near'],'2'),was=rides
  while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(man.ride(run.s))
  run.finish(run.finished?0:6);one(run,`${c.name}, 26, ${help}`,5);own+=rides-was
 }
 assert.ok(own>=3,`only ${own} rides of version 26 got home`)
 // The hall has a ring half as wide, and courses that only the newest riding goes round.
-const now=new WebAssembly.Module(readFileSync(new URL('../../public/ride.wasm',import.meta.url)))
+const today=new WebAssembly.Module(readFileSync(new URL('../../public/ride.wasm',import.meta.url)))
 let hall=0
 for(const c0 of coursesAt(5)){
- const c=visit(c0,5,1,stops[5].sand),run=new Run(now,c,1,0),was=rides;while(!run.finished&&run.s[0]<c.limit*132){const m=empty();m[6]=0;if(run.s[0]<3)m[5]=1;run.step(m)}
+ const c=visit(c0,5,1,stops[5].sand),run=new Run(today,c,1,0),was=rides;while(!run.finished&&run.s[0]<c.limit*132){const m=empty();m[6]=0;if(run.s[0]<3)m[5]=1;run.step(m)}
  run.finish(run.finished?0:6);one(run,`${c.name}, hall`);hall+=rides-was
 }
 assert.ok(hall>=3,`only ${hall} rides in the hall got home`)

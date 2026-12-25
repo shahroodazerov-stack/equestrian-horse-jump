@@ -27,7 +27,7 @@ function clutter(c:Course,lens:At,p:P,far:number){
 }
 // Where nothing is known the stand on the long side is behind him. `side` 1 is where x is above zero.
 export function mark(c:Course,side:1|-1=1):Mark|undefined{
- const known=c.circuit&&sightOf(c.circuit.site),tall=known?.tall??8,want=tall/3.35
+ const known=sightOf(c),tall=known?.tall??8,want=tall/3.35
  let best:Mark|undefined,price=Infinity
  for(let u=-34;u<=34;u+=2)for(let v=-50;v<=50;v+=2){
   const room=free(c,u,v);if(room<1.5)continue
