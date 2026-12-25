@@ -28,7 +28,7 @@ import {practised} from './offer'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
 // back to you first, and the trainer says who has won. After the country a crane goes up.
-export const comes=(c:Course)=>guestIn(c)&&!clocked()?6.6:atHome(c)?2.5:c.land?8.8:5.8
+export const comes=(c:Course)=>!clocked()&&guestIn(c)?6.6:atHome(c)?2.5:c.land?8.8:5.8
 export const ridersAcross=(c:Course)=>starters(c,app.disk.career?.season??1,strength())
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.

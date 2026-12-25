@@ -1,7 +1,7 @@
 // What Auto begins with on cards that players have, and what a slow ride teaches it.
 import assert from 'node:assert/strict'
 import {FrameBudget,parts} from '../../web/budget'
-import {autoStep,guess,meet,simpler} from '../../web/view/auto'
+import {autoStep,guess,mayRebuild,meet,simpler} from '../../web/view/auto'
 import {presetOf} from '../../web/view/presets'
 const cards:[string,0|1|2][]=[
  ['ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)',0],
@@ -25,6 +25,13 @@ const cards:[string,0|1|2][]=[
  ['ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)',0],
  ['Adreno (TM) 740',2],['Mali-G78',2],['Apple GPU',0],['Something new',0]]
 for(const [name,step] of cards)assert.equal(guess(name),step,name)
+// A simpler picture means the whole ring anew. Whoever goes once more waits for that after the third
+// slow ride only, and the next place or the menu has it after the first.
+const asks=(...rides:[late:boolean,stands:boolean][])=>rides.map(q=>mayRebuild(...q))
+assert.deepEqual(asks([false,false],[false,true]),[false,false])
+assert.deepEqual(asks([true,true],[true,true],[true,true],[false,false]),[false,false,true,false])
+assert.deepEqual(asks([true,true],[false,true],[false,false],[false,false]),[false,false,true,false])
+assert.deepEqual(asks([true,false]),[true])
 const kept=new Map<string,string>()
 Object.assign(globalThis,{localStorage:{getItem:(k:string)=>kept.get(k)??null,setItem:(k:string,v:string)=>void kept.set(k,v)}})
 const strong=cards[0][0],small=cards[8][0]
