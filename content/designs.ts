@@ -207,8 +207,8 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,4),ox(4,1.04,6,{strides:4})],
   [up(1,1)]]},
  {id:'gp100m',question:'Two oxers stand alone, 4 and the last. Nobody helps you to the canter for them, and everything between is even.',name:'Attica Cup',lines:[
-  [up(12,2)],
-  [ox(8,.95,1),up(5,4,{strides:5})],
+  [up(14,2),ox(9,.95,1,{strides:5})],
+  [up(5,4)],
   [ox(5,1,5)],
   [up(4,3)],[ox(4,1.04,0,{bend:6})],
   [up(9,6,{part:1}),ox(12,.95,6,{strides:1,part:2})],
@@ -265,9 +265,9 @@ export const designs:Record<number,Design[]>={5:[
   [up(8,2,{part:1}),ox(12,.95,2,{strides:2,part:2})],
   [ox(4,1.04,0),up(3,3,{strides:5})],
   [ox(3,1.04,6)]]},
- {id:'gp101m',question:'Seven strides from 2 to 3 and six on the curve to 6. Let him go, but keep him together for the double at 10.',name:'Emperor’s Trophy',lines:[
-  [up(12,2)],
-  [ox(8,.95,5),up(4,1,{strides:7})],
+ {id:'gp101m',question:'Seven strides from 1 to 2 and six on the curve to 6. Let him go, but keep him together for the double at 10.',name:'Emperor’s Trophy',lines:[
+  [up(14,2),ox(9,.95,5,{strides:7})],
+  [up(5,1)],
   [up(8,3,{part:1}),ox(11,.95,3,{strides:1,part:2})],
   [ox(4,1.04,0)],[up(3,6,{bend:6})],
   [water()],
@@ -325,8 +325,9 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,4),ox(3,1.04,6,{strides:7})],
   [ox(1,1.08,1)]]},
  {id:'gp102m',question:'Gallop to the water at 4, then collect him: a double comes next. Two oxers stand by themselves, at 7 and at the end.',name:'Foothills Classic',lines:[
-  [up(12,2)],
-  [ox(8,.95,1),up(5,4,{strides:6})],
+  // A long gallop to something wide.
+  [ox(14,.95,1)],
+  [up(8,4),ox(6,1,2,{strides:6})],
   [water()],
   [up(9,3,{part:1}),ox(11,.95,3,{strides:2,part:2})],
   [up(3,0)],
@@ -380,8 +381,8 @@ export const designs:Record<number,Design[]>={5:[
   [up(4,6),ox(4,1.04,4,{strides:4})],
   [up(1,3)]]},
  {id:'gp103m',question:'Behind every oxer stands an upright, and behind the water at 8 as well. Land, sit up, and count: five, one, six.',name:'Liffey Challenge',lines:[
-  [up(12,2)],
-  [ox(8,.95,1),up(4,4,{strides:5})],
+  [ox(14,.9,1),up(9,2,{strides:5})],
+  [up(5,4)],
   [up(4,3)],[ox(4,1.04,0,{bend:6})],
   [ox(9,.95,6,{part:1}),up(10,6,{strides:1,part:2,more:.35})],
   [up(1,5)],
@@ -489,9 +490,9 @@ export const designs:Record<number,Design[]>={5:[
   [up(3,0)],
   [ox(4,1.04,6)],
   [up(1,3)]]},
- {id:'gp106m',question:'Left, right, left. After each fence the way changes its hand, so land on the lead you need next.',name:'Yacht Club Cup',lines:[
-  [up(12,2)],
-  [ox(8,.95,1)],[up(5,4,{bend:5})],
+ {id:'gp106m',question:'Left, right, left, from the first fence on. After each one the way changes its hand, so land on the lead you need next.',name:'Yacht Club Cup',lines:[
+  // One way and back again, before he has settled.
+  [up(14,2)],[ox(9,.95,1,{bend:5})],[up(6,4,{bend:5})],
   [up(4,3),ox(4,1.04,0,{strides:4})],
   [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
   [up(2,1)],[ox(3,1.04,3,{bend:5})],
@@ -536,14 +537,14 @@ export const designs:Record<number,Design[]>={5:[
   [ox(9,.95,2,{part:1}),up(12,2,{strides:1,part:2,more:.35})],
   [up(3,4),ox(4,1.04,6,{strides:5,more:.35})],
   [up(1,3)]]},
- {id:'gp107m',question:'Two lines ask you to wait and two to ride on, by turns. Walk the course on the map before you ride it.',name:'Pearl Classic',lines:[
-  [up(12,2)],
-  [ox(8,.95,1),up(5,4,{strides:5,more:-.35})],
-  [up(4,3),ox(4,1.04,0,{strides:6,more:.4})],
+ {id:'gp107m',question:'Two lines ask you to ride on and two to wait, by turns. Walk the course on the map before you ride it.',name:'Pearl Classic',lines:[
+  [ox(14,.9,1),up(9,4,{strides:6,more:.4})],
+  [up(5,2)],
+  [up(4,3),ox(4,1.04,0,{strides:6,more:-.35})],
   [up(9,6,{part:1}),ox(12,.95,6,{strides:2,part:2})],
-  [ox(4,1.04,5),up(2,1,{strides:4,more:-.35})],
+  [ox(4,1.04,5),up(2,1,{strides:4,more:.35})],
   [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
-  [up(2,3),ox(2,1.08,4,{strides:5,more:.4})]]},
+  [up(2,3),ox(2,1.08,4,{strides:5,more:-.4})]]},
  {id:'challenge107',question:'Seven strides across the sand from 7 to 8. Six are faster, and leave you nothing for the treble.',name:'Falcon Trophy',lines:[
   [ox(16,.9,1)],
   [up(8,3),ox(6,1,5,{strides:5,more:.35})],
@@ -751,8 +752,8 @@ export const designs:Record<number,Design[]>={5:[
   [ox(4,1.04,6)],
   [up(1,3)]]},
  {id:'gp120m',question:'A double on the left rein, a double on the right. The second one is the first one from the other side.',name:'Collins Classic',lines:[
-  [up(12,2)],
-  [ox(8,.95,1),up(5,4,{strides:5})],
+  [up(14,2),up(9,4,{strides:4})],
+  [ox(7,.95,1)],
   [up(9,3,{part:1}),ox(12,.95,3,{strides:2,part:2})],
   [ox(4,1.04,0)],
   [up(4,5)],
@@ -845,9 +846,8 @@ export const designs:Record<number,Design[]>={5:[
   [up(8,2,{part:1}),ox(12,.95,2,{strides:1,part:2})],
   [ox(4,1.04,6),up(4,4,{strides:3})],
   [ox(3,1.04,3)]]},
- {id:'gp129m',question:'Short lines at the ends of the ring, long ways between them. Whoever only gallops arrives too fast at 4 and at 8.',name:'Estoril Classic',lines:[
-  [up(12,2)],
-  [ox(8,.95,1)],
+ {id:'gp129m',question:'Seven strides at a gallop from 1 to 2, and then short lines at the ends of the ring. Whoever only gallops arrives too fast at 4 and at 8.',name:'Estoril Classic',lines:[
+  [up(14,2),ox(9,.95,1,{strides:7})],
   [up(3,4),ox(3,1.04,5,{strides:3,more:.35})],
   [ox(10,.95,3,{part:1}),up(11,3,{strides:1,part:2,more:.35})],
   [ox(4,1.04,0)],

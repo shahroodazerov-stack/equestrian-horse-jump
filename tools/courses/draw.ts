@@ -39,7 +39,21 @@ const asked:Record<string,Asked>={
  masters122:{door:0,ways:{1:[26,30],4:[56,62]}},
  masters129:{door:20,first:[30,38],ways:{1:[56,64],2:[26,30]}},
  masters130:{door:22,ways:{1:[26,30],5:[56,62]}},
- masters131:{door:0,ways:{1:[26,30],3:[56,62]}}
+ masters131:{door:0,ways:{1:[26,30],3:[56,62]}},
+ gp100m:{door:20,ways:{1:[26,30],6:[56,62]}},
+ gp101m:{door:0,ways:{1:[26,30],5:[56,62]}},
+ gp102m:{first:[34,42],ways:{2:[56,62],5:[26,30]}},
+ gp103m:{door:0,ways:{1:[26,30],6:[56,62]}},
+ gp104m:{door:20,ways:{1:[26,30],6:[56,62]}},
+ gp106m:{door:-14,ways:{5:[26,30],8:[54,64]}},
+ gp107m:{door:20,ways:{1:[26,30],4:[56,62]}},
+ gp109m:{door:-20,first:[17,20],ways:{1:[56,62],3:[26,30]}},
+ gp119m:{door:22,first:[34,42],ways:{1:[26,30],3:[56,62]}},
+ gp120m:{door:-10,ways:{1:[26,30],4:[56,62]}},
+ gp122m:{door:22,ways:{2:[26,30],4:[58,66]}},
+ gp129m:{door:-20,ways:{1:[56,62],3:[26,30]}},
+ gp130m:{door:0,ways:{1:[26,30],5:[56,62]}},
+ gp131m:{door:22,first:[30,38],ways:{1:[26,30],4:[56,62]}}
 }
 const doorOf=(d:Design,site:number)=>asked[d.id]?.door??doors[site],firstOf=(d:Design)=>asked[d.id]?.first??[17,26]
 const wing=3.1 // half a fence with its uprights
