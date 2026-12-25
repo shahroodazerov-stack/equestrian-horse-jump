@@ -773,9 +773,16 @@ float foresees(){
  const int i=int(s.focus);const Gate&g=gates[i];
  const float align=max(0.f,sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv);
  const Arc a=idea(g,s.speed,1);
- const float high=max(usual(g),needs(a,i,s.spot,max(.5f,align),hump(g)))/max(.1f,thrust()*a.worth+vault(s.speed)),will=boldness(0)-doubts(g,high,0,align).sum+tune.closes*closes(g);
+ // In a canter the last three strides are laid out already. What is left over is a bad spot,
+ // and a slow canter has nothing to make it up with.
+ float off=0;
+ if(s.gait>=3&&!downs(g)){
+  const float st=max(1.6f,w.full),comes=s.dist-(1-s.phase)*st*w.size-s.spot,more=floorf(max(0.f,comes)/st+.5f);
+  if(more<3)off=clamp(comes-more*st,-1.6f,1.6f)*(more<1?1.f:more<2?.8f:.5f)*ease(4.7f,3.8f,s.speed);
+ }
+ const float high=max(usual(g),needs(a,i,max(.6f,s.spot+off),max(.5f,align),hump(g)))/max(.1f,thrust()*a.worth+vault(s.speed)),will=boldness(0)-doubts(g,high,off,align).sum+tune.closes*closes(g);
  // Slower than this he does not come to a jump at all.
- const float dies=downs(g)?0:ease(3.3f,2.6f,s.speed)*ease(14.f,8.f,s.dist);
+ const float dies=downs(g)?0:(s.gait<3?ease(3.9f,3.1f,s.speed)*ease(22.f,15.f,s.dist):ease(3.3f,2.6f,s.speed)*ease(14.f,8.f,s.dist));
  return max(ease(.22f,-.12f,will),dies)*ease(26.f,21.f,s.dist);
 }
 // Once in every stride both hind feet come under. Only then can he leave the
@@ -1699,7 +1706,7 @@ void carry(float wanted){
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
  s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
- w.wavers=follow(w.wavers,w.unsure,2.5f);w.fears=follow(w.fears,foresees(),6.f);s.wavers=max(w.wavers,w.fears);
+ w.wavers=follow(w.wavers,w.unsure,2.5f);{const float fear=foresees();w.fears=follow(w.fears,fear,fear>w.fears?6.f:2.f);}s.wavers=max(w.wavers,w.fears);
  // The look and the seat tell him where to. Reins and legs are what turns him.
  const float line=(s.mode==2&&helps(0)?1.7f:1.f)*tune.locks*locks();if(helps(1)||turns())s.steer=clamp(s.steer+dt*4*line,-1,1);
  a.look=tune.lookTurns*s.steer+line;a.side=tune.seatTurns*s.steer+.06f*line;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);a.up=w.high;
