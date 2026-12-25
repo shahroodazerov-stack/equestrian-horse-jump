@@ -11,7 +11,7 @@ import {persist,settings} from '../apply'
 import {page} from '../flow'
 import {colours,entryName,spoken,toast} from '../format'
 import {doorFrame} from '../../interface/door'
-import {helpAtFirst} from '../../interface/first-friday'
+import {asNovice,lentAtFirst} from '../../interface/first-friday'
 import {giveBack,lend} from '../../interface/ladder-page'
 import {minutes,seconds} from '../../interface/names'
 import {previewArena} from '../preview'
@@ -32,9 +32,10 @@ export const career=careerPages({
  farewell:(h,then)=>farewell(app.disk.career,h,then),
  ride(c,fatigue,from){
   app.tiredFrom=fatigue;app.rideStart=from
-  giveBack();const help=helpAtFirst(app.disk,app.cfg);if(help)lend(help,course=>course===app.course)
+  giveBack();if(asNovice(app.disk,app.cfg))settings()
+  const help=lentAtFirst(app.disk,app.cfg);if(help)lend(help,course=>course===app.course)
   begin()
-  if(help?.line)notify(spoken(tr`{jump} once in each stride. ${entryName(app.course,app.horse)} keeps to the line.`),6)
+  if(help)notify(spoken(tr`{jump} once in each stride. ${entryName(app.course,app.horse)} keeps to the line.`),6)
  }
 })
 onScreen('career',{open:career.open,frame:doorFrame})
