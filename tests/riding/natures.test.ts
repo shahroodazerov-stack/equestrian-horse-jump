@@ -46,8 +46,18 @@ ok.ok(trust(1)>trust(0)+.15,`The shy one trusts after a round: ${trust(1).toFixe
  const mean=(l:number[])=>l.reduce((a,b)=>a+b,0)/l.length;ok.ok(awake.length>3&&mean(awake)>mean(asleep)+.04,`Over the pole by ${mean(asleep).toFixed(3)} m, behind a touch by ${mean(awake).toFixed(3)} m, ${awake.length} times`)
 }
 // ---- Who stands in the middle has none of it ------------------------------------------------------------
-const state=(traits:object,nature:0|1)=>{const c=new Core(wasm(),paris,{traits:{...neutral,...traits},start:3,seed:3,nature}),who=new Rider(paris,skills.near,3);while(!c.state[29]&&c.state[0]<6000)c.step(who.ride(c.state),()=>{});return JSON.stringify(Array.from(c.state))}
-for(const [name,traits] of [['common',{}],['Thalia',of('Thalia')],['of a class of 1.45 m',entitled(145)]] as const)ok.equal(state(traits,1),state(traits,0),name+': another horse than before')
+// With hands and seat of his own the switch also lets his hand count over the fence, see over.test.ts. So there
+// he is the same horse up to the first take-off, and with help for the hand to the very end.
+const state=(traits:object,nature:0|1,help=presets.club,flies=true)=>{
+ const c=new Core(wasm(),paris,{traits:{...neutral,...traits},start:3,seed:3,nature}),who=new Rider(paris,{...skills.near,help},3)
+ while(!c.state[29]&&c.state[0]<6000&&(flies||c.state[19]<0))c.step(who.ride(c.state),()=>{})
+ ok.ok(flies||c.state[0]>240&&c.state[19]>=0,'He never came to a fence')
+ return JSON.stringify(Array.from(c.state))
+}
+for(const [name,traits] of [['common',{}],['Thalia',of('Thalia')],['of a class of 1.45 m',entitled(145)]] as const){
+ ok.equal(state(traits,1),state(traits,0),name+': another horse than before')
+ ok.equal(state(traits,1,presets.expert,false),state(traits,0,presets.expert,false),name+': another horse before the first fence')
+}
 ok.notEqual(state(of('Sienna'),1),state(of('Sienna'),0))
 // ---- In the save ------------------------------------------------------------------------------------------
 {
