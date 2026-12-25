@@ -1,6 +1,6 @@
 // From the frames of a ride to the figures of the report. No page and no
 // graphics here, so tests/speed/sums.test.ts can check it.
-export type Cell={place:string,preset:string,load:number,intervals:number[],cpu:number[],held:number,calls:number,triangles:number,textures:number,geometries:number,width:number,height:number}
+export type Cell={place:string,preset:string,load:number,intervals:number[],cpu:number[],card?:number,steps?:[string,number][],held:number,calls:number,triangles:number,textures:number,geometries:number,width:number,height:number}
 export type Machine={game:string,gpu:string,auto?:string,software:boolean,threads:number,memory:number,system:string,browser:string,window:string,ratio:number,display:number,unlimited:boolean}
 // The value that this share of the frames stays under.
 export const share=(of:number[],p:number)=>{const s=[...of].sort((a,b)=>a-b);return s.length?s[Math.min(s.length-1,Math.max(0,Math.ceil(p*s.length)-1))]:NaN}
@@ -19,7 +19,8 @@ export function plain(m:Machine,cells:Cell[]){
  for(const p of presets){
   const all=cells.filter(c=>c.preset===p),bad=all.filter(c=>!good(c))
   if(!bad.length){out.push(`${p} runs well everywhere${all.every(c=>/60/.test(verdict(c)))?'':', at 30 to 60 pictures a second'}.`);continue}
-  const own=bad.filter(c=>{const f=figures(c);return f.cpu>.7*f.median}).length*2>bad.length
+  // Where the browser says how long the card worked, one need not conclude it from the rest.
+  const own=bad.filter(c=>{const f=figures(c);return c.card===undefined?f.cpu>.7*f.median:f.cpu>c.card}).length*2>bad.length
   out.push(`${p} is too slow or uneven in ${bad.length} of ${all.length} places: ${bad.map(c=>c.place.split(',')[0]).join(', ')}. ${own?'The processor is the brake: the game thinks too long about each picture.':'The graphics card is the brake.'}`)
  }
  const jerks=cells.filter(c=>figures(c).median<34&&figures(c).stalls>2)
@@ -29,11 +30,13 @@ export function plain(m:Machine,cells:Cell[]){
  if(m.auto){const best=presets.find(p=>cells.filter(c=>c.preset===p).every(good));out.push(`Auto chooses ${m.auto} on this computer. ${best===m.auto?'That is right.':best?`${best} would be right.`:'None of the three runs well everywhere.'}`)}
  return out
 }
+// Which steps of a picture the card works on longest. Surfaces by their size, in the order of the picture.
+const parts=(cells:Cell[])=>{const with_=cells.filter(c=>c.steps?.length);return with_.length?['What the card works on, in ms',...with_.map(c=>`${c.place}, ${c.preset}: `+[...c.steps!].sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>k+' '+n(v,2)).join(', ')),'']:[]}
 const n=(v:number,d=1)=>Number.isFinite(v)?v.toFixed(d):'-'
 export function summary(m:Machine,cells:Cell[],failed:string[],hidden:boolean){
- const head=['Place','Preset','Frames/s','Median ms','95% ms','99% ms','Worst ms','Over 50 ms','CPU ms','Load s','Held','Draw calls','Triangles','Textures','Pixels','Verdict']
- const rows=cells.map(c=>{const f=figures(c);return [c.place,c.preset,n(f.rate,0),n(f.median),n(f.p95),n(f.p99),n(f.worst,0),String(f.stalls),n(f.cpu),n(c.load),String(c.held),String(c.calls),n(c.triangles/1e6,2)+' M',String(c.textures),c.width+' × '+c.height,verdict(c)]})
- const wide=head.map((h,i)=>Math.max(h.length,...rows.map(r=>r[i].length))),line=(r:string[])=>r.map((v,i)=>i<2||i===15?v.padEnd(wide[i]):v.padStart(wide[i])).join('  ').trimEnd()
+ const head=['Place','Preset','Frames/s','Median ms','95% ms','99% ms','Worst ms','Over 50 ms','CPU ms','Card ms','Load s','Held','Draw calls','Triangles','Textures','Pixels','Verdict']
+ const rows=cells.map(c=>{const f=figures(c);return [c.place,c.preset,n(f.rate,0),n(f.median),n(f.p95),n(f.p99),n(f.worst,0),String(f.stalls),n(f.cpu),c.card===undefined?'-':n(c.card),n(c.load),String(c.held),String(c.calls),n(c.triangles/1e6,2)+' M',String(c.textures),c.width+' × '+c.height,verdict(c)]})
+ const wide=head.map((h,i)=>Math.max(h.length,...rows.map(r=>r[i].length))),line=(r:string[])=>r.map((v,i)=>i<2||i===16?v.padEnd(wide[i]):v.padStart(wide[i])).join('  ').trimEnd()
  const notes=[
   m.software?'NO GRAPHICS CARD WAS USED. The browser drew in software, so these figures say nothing about the game on a real card.':'',
   hidden?'The window was covered or in the background for a while. Run the test again for figures to rely on.':'',
@@ -42,10 +45,10 @@ export function summary(m:Machine,cells:Cell[],failed:string[],hidden:boolean){
  ].filter(Boolean)
  const words=plain(m,cells)
  const text=['Speed test',`Game ${m.game}`,'',...(words.length?['In short',...words.map(t=>'- '+t),'']:[]),`Graphics card  ${m.gpu}`,`Processor      ${m.threads} threads, at least ${m.memory||'?'} GB of memory`,`System         ${m.system}`,`Browser        ${m.browser}`,
-  `Window         ${m.window}, pixel ratio ${m.ratio}`,`Display        ${m.display} pictures a second with nothing to draw${m.unlimited?' (limit lifted)':''}`,'',...notes,...(notes.length?['']:[]),line(head),...rows.map(line),'',
+  `Window         ${m.window}, pixel ratio ${m.ratio}`,`Display        ${m.display} pictures a second with nothing to draw${m.unlimited?' (limit lifted)':''}`,'',...notes,...(notes.length?['']:[]),line(head),...rows.map(line),'',...parts(cells),
   'Data',JSON.stringify({machine:m,hidden,failed,cells:cells.map(({intervals,cpu,...c})=>({...c,...figures({...c,intervals,cpu}),intervals:intervals.map(v=>Math.round(v*10)/10)}))}),''].join('\n')
  const safe=(s:string)=>s.replace(/[&<>]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[k]!)
- const keep=[0,1,2,4,5,9,15]
+ const keep=[0,1,2,4,5,10,16]
  const table=`<p>${safe(m.gpu)}</p>${words.map(t=>`<p><b>${safe(t)}</b></p>`).join('')}${notes.map(t=>`<p>${safe(t)}</p>`).join('')}<table><tr>${keep.map(i=>`<th>${head[i]}</th>`).join('')}</tr>${rows.map(r=>`<tr>${keep.map(i=>`<td>${safe(r[i])}</td>`).join('')}</tr>`).join('')}</table>`
  return {text,table}
 }

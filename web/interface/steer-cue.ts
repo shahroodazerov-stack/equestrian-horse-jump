@@ -1,7 +1,7 @@
 // The words for a horse that has left his line, web/interface/astray.ts, and for the first
 // round that somebody steers himself. They stand where the trainer speaks in the lessons.
 import {label,type Course} from '../../content/courses'
-import {Happens,St} from '../../content/ride-events'
+import {Happens,St,tells} from '../../content/ride-events'
 import {tr} from '../../content/text'
 import {entryName,hint,spoken} from '../app/format'
 import {notify} from '../app/ride/hud'
@@ -20,6 +20,7 @@ import {OwnTurn} from './own-turn'
 import {SharedTurn} from '../ride/shared-turn'
 import {isFirstNight} from './first-class'
 import {BeforeWide,takeBack} from './before-wide'
+import {DyingCanter} from './dying-canter'
 import {InsideLine} from './inside-line'
 import type {Line} from './strap'
 const idle=new IdleHand()
@@ -28,7 +29,8 @@ const turns=new OwnTurn;let inside=0
 const shorter=new InsideLine;let won:{by:number,until:number}|undefined
 // After a fence that stayed up: what the turn before it has won against the marked line.
 export const ownTurn=():Line|undefined=>won&&app.run.s[0]<won.until&&!app.run.replaying?{tone:'ahead',text:tr`Inside the line`,value:'−'+won.by.toFixed(2)}:undefined
-export const wide=new BeforeWide;let back=false,fallen=0,doubts=0
+export const wide=new BeforeWide;let back=false,fallen=0,doubts=0,dies=false
+const canter=new DyingCanter
 // A Novice on his own legs who chooses the distance with his horse.
 export const holdsBack=(run:Run)=>app.lessonAt<0&&leads(run)&&!run.follow&&run.course.mode!==2&&run.version>=ownBody&&presetOf(aidsOf(app.cfg))==='novice'
 const told=(run:Run)=>run.follow&&(idle.led&&run.s[0]-idle.since<720||found.lent&&run.s[0]-found.since<720)
@@ -45,7 +47,7 @@ export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg
 // Only a Novice, and whoever has the line lent to him anyway. Nobody takes the reins from a Club rider.
 const mayLead=()=>{const mine=aidsOf(app.cfg);return mine.line||presetOf(mine)==='novice'}
 export function sets(run:Run){
- found.begin();turns.begin();doubts=0;wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
+ found.begin();turns.begin();doubts=0;dies=false;canter.begin();wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  // While the line is lent to somebody new, the turns are asked of him.
@@ -66,9 +68,11 @@ export function sees(run:Run){
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
  // He doubts the fence. Of 17 scripted beginners who rode on as before 6 got over it, of 16 who gave a
  // leg in every stride from then on 13. The hands alone changed nothing.
+ // Also in a trot: a horse without a leg falls out of the canter first, and then he stops.
  // It stands for a second at least, so that it can be read, and goes when he has jumped.
- if(leads(run)&&run.version>=33&&s[6]>=3&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
+ if(leads(run)&&run.version>=33&&s[6]>=2&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
  if(s[19]>=0||s[0]>doubts)doubts=0
+ dies=leads(run)&&tells(run.version)&&canter.look(s)&&!doubts
  back=holdsBack(run)&&wide.look(c,s,app.disk.rides.length<=4)
  // On the ground, in a canter, on the sand, with the turn in his own hands.
  const legs=run.rec.steps.at(-1)?.input
@@ -97,6 +101,7 @@ export function steerCue(c:Course,g:Course['g'][number]):string{
  if(turn)return spoken(turn>0?tr`{right} Turn right.`:tr`{left} Turn left.`)
  if(shares?.just&&shares.own===1)return tr`That turn was yours.`
  if(told(run))return tr`The horse keeps to the line for you.`+'&emsp;'+hint('line')+tr`Steer yourself`
+ if(dies)return hint('jump')+tr`${entryName(c,app.horse)} is losing the canter. Squeeze.`
  if(doubts)return hint('jump')+tr`${entryName(c,app.horse)} hesitates. Squeeze.`
  // The first time that the reins are his own.
  if(fresh&&!run.follow&&began&&s[0]-began<720&&watch.steered<.5&&c.mode!==1)return hint('left')+hint('right')+tr`You steer now.`

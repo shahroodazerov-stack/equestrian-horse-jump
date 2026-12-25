@@ -315,6 +315,8 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .goals_{margin-top:auto;padding-bottom:calc(2*var(--big));display:grid;gap:calc(1*var(--big))}
 .goals_ p{display:grid;grid-template-columns:15rem 1fr;font-size:1.46rem;font-weight:560;font-stretch:84%;line-height:1.24;color:var(--white);max-width:62rem}
 .goals_ b{font-weight:760}
+.goals_ .came{margin-top:calc(-.55*var(--big))}.goals_ .came:has(b:not(:empty)){margin-top:0}
+.goals_ .came button{justify-self:start;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.2em}
 .wk .code{width:auto;font-size:1.06rem;font-weight:700;font-stretch:66%;letter-spacing:0;line-height:.95rem;color:inherit;background:none;border:0;padding:0}
 /* A class from the first to the last, and the three who stood in the ring. */
 .campaign.sheet_.panel{--flap:64vw}
