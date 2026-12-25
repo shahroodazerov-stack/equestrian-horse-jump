@@ -7,6 +7,7 @@ import {visit} from '../../content/circuit'
 import {horseOf} from '../../content/wardrobe'
 import {wardrobe} from '../../web/wardrobe'
 import {hall,lamplight} from '../../web/yard/hall/hall'
+import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {presets} from '../../web/view/presets'
 import {builds} from '../../web/horse/build'
@@ -21,7 +22,7 @@ export async function open(level=5,preset:keyof typeof presets='cinematic',look=
  const canvas=document.querySelector('canvas')!,view=await gameView(canvas)
  const show=calendar(1).find(q=>q.place==='paris'&&q.level===level)!,list=classes(show),k=list.findLast(q=>q.kind==='grandprix'||q.kind==='final')!
  const course=visit(courseOf(show,1,k),places.paris.site!,look%6,places.paris.sand)
- await loadThings()
+ await Promise.all([loadThings(),loadOwnHands()])
  const horse=horseOf(wardrobe(),look),h=await hall(view as never,course,{look:{...horse,mane:'long',bonnet:'none',...(coat?{coat:coat as never}:{})},who:{seed:41,lively:.45},body:builds[look%builds.length]},{preset:presets[preset]})
  Object.assign(window,{view,h,lamplight,course,picture,lead:begin,go})
  return {fences:course.g.map(g=>[g.num,g.part,g.k,...g.p.map(v=>Math.round(v*10)/10),...g.d.map(v=>Math.round(v*100)/100),g.w,Math.round(g.h*100)/100,Math.round(g.l*100)/100].join(' ')),start:(course as any).start,names:[...new Set(view.scene.children.map(o=>o.name||o.type))]}

@@ -30,11 +30,12 @@ export function buzz(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
  }
  return {
   // on: is the switch on. press: do the blades lie on the horse. load: how much hair is in them.
-  step(on:boolean,press:number,load:number){
+  // skate: they slide over the hair and cut nothing, so the motor runs free and bright.
+  step(on:boolean,press:number,load:number,skate=0){
    if(audio.a?.state!=='running'||!audio.fx)return
    if(!live){if(!on)return;start()}
    const t=audio.a.currentTime,q=live!,l=clip(load);q.out.gain.value=share()
-   q.loud.gain.setTargetAtTime(on?.30+.10*l:0,t,on?.07:.05);q.run.playbackRate.setTargetAtTime(on?1-.03*press-.17*l:.35,t,on?.045:.12);q.dull.frequency.setTargetAtTime(5200-2300*press-1900*l,t,.05);q.snap.gain.setTargetAtTime(on?.75*l:0,t,.03)
+   q.loud.gain.setTargetAtTime(on?.30+.10*l:0,t,on?.07:.05);q.run.playbackRate.setTargetAtTime(on?1-.03*press*(1-skate)-.17*l+.035*skate:.35,t,on?.045:.12);q.dull.frequency.setTargetAtTime(5200-2300*press*(1-skate)-1900*l+1600*skate,t,.05);q.snap.gain.setTargetAtTime(on?.75*l:0,t,.03)
   },
   get on(){return !!live},
   dispose(){const q=live;live=undefined;if(!q||!audio.a)return;const t=audio.a.currentTime;q.loud.gain.setTargetAtTime(0,t,.05);q.snap.gain.setTargetAtTime(0,t,.03);q.run.playbackRate.setTargetAtTime(.3,t,.12);q.run.stop(t+.5);q.cut.stop(t+.5);q.run.onended=()=>q.out.disconnect()}

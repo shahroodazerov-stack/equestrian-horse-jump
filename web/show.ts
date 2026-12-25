@@ -49,7 +49,8 @@ const seeded=(c:Course,season:number)=>{
  return rand(h>>>0)
 }
 const speed=(c:Course)=>challenge(c)||c.mode===3?1:c.id.startsWith('masters')?.2:.7
-export const twoRounds=(c:Course)=>c.id.startsWith('masters')
+// The first round of a Grand Prix. Its jump-off has the same name with a j behind it.
+export const twoRounds=(c:Course)=>/^(masters|night)\d+s?(?![\dsj])/.test(c.id)
 // `level` is how strong they are, 100 as in real life: web/interface/level.ts.
 export function field(c:Course,build:number,season=0,off?:Course,level=100):Line[]{
  const r=seeded(c,season),forward=speed(c)

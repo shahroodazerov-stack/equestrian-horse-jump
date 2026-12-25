@@ -3,6 +3,7 @@
 // the lamps of the show are off, nobody sits on the seats, and only a few work lights
 // burn over the long side. The night of the city stands in the glass.
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import type {Course} from '../../../content/courses'
 import {dry} from '../../light/conditions'
 import {diffuseProbe,equirect} from '../../photo-sky'
@@ -45,7 +46,7 @@ export const lamplight={
  // Somebody sweeps there until his lamp goes out. Without the horse he looks at his broom.
  sweeps:{at:[-42.6,0,24.5] as P3,faces:.35},
  dust:.010,
- open:3.0,wet:.45
+ open:3.0,wet:.84
 }
 // Nobody is here tonight, and nothing glows that belongs to the show.
 const nobody=/^(Seated public|Standing public|Public at the rail|Public shadows|Public footing|Ring crew|Near public|Near public in motion|What they work with|What the public brought|Prams|Painted signs|Scoring desk)/
@@ -99,6 +100,22 @@ function shafts(at:T.Vector3,to:T.Vector3,half:number,long:number){
    }`})
  const o=new T.Mesh(g,m);o.position.copy(at);o.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),u.way.value);o.renderOrder=30;o.name='Shaft of a work light';o.userData.noShadow=true;return {o,u}
 }
+// Black outside, and inside the tin that throws the light. Local z is where it shines.
+const tin=(w:number,h:number,d:number,x:number,y:number,z:number,turn=0,about:'x'|'y'='x')=>{const g=new T.BoxGeometry(w,h,d);if(turn)g[about==='x'?'rotateX':'rotateY'](turn);return g.translate(x,y,z)}
+function lampBox(at:T.Vector3,to:T.Vector3){
+ const black=new T.MeshStandardMaterial({color:0x17181a,roughness:.55,metalness:.5}),g=mergeGeometries([
+  tin(.74,.50,.05,0,0,-.20),tin(.74,.03,.34,0,.25,-.04),tin(.74,.03,.34,0,-.25,-.04),tin(.03,.50,.34,.37,0,-.04),tin(.03,.50,.34,-.37,0,-.04),
+  // Four flaps, each opened a little differently.
+  tin(.72,.015,.26,0,.32,.23,-.55),tin(.72,.015,.26,0,-.31,.24,.38),tin(.015,.48,.24,.43,0,.23,.45,'y'),tin(.015,.48,.24,-.44,0,.22,-.62,'y'),
+  // The fins on its back, and the box with the ballast.
+  ...[-.24,-.12,0,.12,.24].map(x=>tin(.012,.42,.07,x,0,-.255)),tin(.30,.18,.16,0,-.02,-.36)
+ ])!,o=new T.Group(),head=new T.Mesh(g,black);head.name='Housing of a work light';o.add(head)
+ o.position.copy(at);o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),to.clone().sub(at).normalize())
+ // The yoke and the cable hang straight down from the truss, whichever way the box looks.
+ const up=o.quaternion.clone().invert(),yoke=new T.Group(),rod=(r:number,l:number,x:number,y:number,z=0)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,l,8),black);m.position.set(x,y,z);yoke.add(m);return m}
+ rod(.018,.46,.42,.21);rod(.018,.46,-.42,.21);rod(.018,.86,0,.44).rotation.z=PI/2;rod(.045,.10,0,.49);rod(.012,3.2,.02,2.1);yoke.quaternion.copy(up);o.add(yoke)
+ return {o,dispose(){black.dispose();o.traverse(q=>{if(q instanceof T.Mesh)q.geometry.dispose()})}}
+}
 export type Hall=Awaited<ReturnType<typeof hall>>
 export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}){
  const k=lamplight,low=o.preset.low,rich=o.preset.rich,course:Course={...tomorrow,conditions:{...dry,...tomorrow.conditions,hour:22,rain:0,wet:k.wet,change:undefined}}
@@ -125,13 +142,20 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
   const at=new T.Vector3(...row.at),to=new T.Vector3(row.to[0],0,row.to[1]),light=new T.SpotLight(new T.Color(...k.warm),k.lamp,95,k.wide,.55,1.8)
   light.position.copy(at);light.target.position.copy(to);light.castShadow=!low&&i>0;light.shadow.mapSize.setScalar(1024);light.shadow.camera.near=6;light.shadow.camera.far=70;light.shadow.bias=-.0006;light.shadow.normalBias=.03;light.shadow.radius=2.5
   const {o:cone,u}=shafts(at,to,k.wide,30),bulb=new T.Mesh(new T.SphereGeometry(.24,12,8),new T.MeshBasicMaterial({color:new T.Color(...k.warm).multiplyScalar(60)}));bulb.position.copy(at);bulb.userData.noShadow=true;bulb.material.userData.emitter=true
-  sc.add(light,light.target,cone,bulb);mine.push(light,light.target,cone,bulb);bin.push(cone.geometry,cone.material as T.Material,bulb.geometry,bulb.material)
+  // A flood lamp as riggers hang it: a deep tin box with flaps, in a yoke, on its cable.
+  const box=lampBox(at,to);box.o.userData.noShadow=true;bulb.scale.set(1.15,.75,.12);bulb.quaternion.copy(box.o.quaternion);bulb.position.addScaledVector(u.way.value,.10)
+  sc.add(light,light.target,cone,bulb,box.o);mine.push(light,light.target,cone,bulb,box.o);bin.push(cone.geometry,cone.material as T.Material,bulb.geometry,bulb.material,box)
   return {light,cone,u,bulb,on:1}
  })
  // The great clock goes on through the night. Its lamps are the last to go out.
  const face=sc.getObjectByName('Dial of the great clock') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined;let minute=-1
  const clock=(m:number)=>{if(!face||m===minute)return;minute=m;const was=face.material.map;face.material.map=dial(low,Math.floor(m/60),m%60);was?.dispose()}
  clock(22*60+45);face?.material.color.multiplyScalar(.42)
+ // --- The rooms behind the arches, the screens and the strip lights in the boxes ---
+ // With each work light somebody has gone past a switch, and with the last one all of it is out.
+ const rooms:{m:T.MeshBasicMaterial|T.MeshStandardMaterial,was:T.Color}[]=[],known=new Set<T.Material>([glass]);let still=1
+ sc.traverse(q=>{if(!(q instanceof T.Mesh)||mine.includes(q)||q===face||/shade|sand|glazing/i.test(q.name))return;for(const m of [q.material].flat() as T.MeshBasicMaterial[]){if(known.has(m))continue;known.add(m);const lit=m as unknown as T.MeshStandardMaterial;if(m.isMeshBasicMaterial)rooms.push({m,was:m.color.clone()});else if(lit.isMeshStandardMaterial&&lit.emissive.r+lit.emissive.g+lit.emissive.b>0)rooms.push({m:lit,was:lit.emissive.clone()})}})
+ const dim=()=>{const v=rows.reduce((n,r)=>n+r.on,0)/rows.length;if(Math.abs(v-still)<.004)return;still=v;for(const {m,was} of rooms)('emissive' in m?m.emissive:m.color).copy(was).multiplyScalar(v<.02?0:v)}
  // --- The horse ---
  const l=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look:horse.look,who:horse.who,low,body:horse.body}));thrifty(l.root);subject(l.root);sc.add(l.root)
  const camera=new T.PerspectiveCamera(46,1,.05,900),target=new T.Vector3(),s=new Float32Array(stateSize)
@@ -143,7 +167,7 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
   l.feet.forEach((f,i)=>{const m=f.matrix.elements,dx=m[12]-x,dz=m[14]-z,q=48+4*i;s[q]=dx*C-dz*S;s[q+1]=max(0,m[13]);s[q+2]=dx*S+dz*C;s[q+3]=0})
   land.update(s,0);return c
  }
- const burn=(i:number,v:number)=>{const r=rows[i];r.on=v;r.light.intensity=k.lamp*k.rows[i].power*v;r.light.color.setRGB(k.warm[0],k.warm[1]*(.55+.45*v),k.warm[2]*v);r.u.much.value.set(...k.warm).multiplyScalar(k.dust*k.rows[i].power*v);r.cone.visible=v>.003;(r.bulb.material as T.MeshBasicMaterial).color.setRGB(...k.warm).multiplyScalar(.4+60*v)}
+ const burn=(i:number,v:number)=>{const r=rows[i];r.on=v;r.light.intensity=k.lamp*k.rows[i].power*v;r.light.color.setRGB(k.warm[0],k.warm[1]*(.55+.45*v),k.warm[2]*v);r.u.much.value.set(...k.warm).multiplyScalar(k.dust*k.rows[i].power*v);r.cone.visible=v>.003;(r.bulb.material as T.MeshBasicMaterial).color.setRGB(...k.warm).multiplyScalar(.4+60*v);dim()}
  rows.forEach((_,i)=>burn(i,1))
  // --- The one other person in the hall ---
  let him:Sweeper|undefined,gone=false
