@@ -103,7 +103,7 @@ onScreen('yard-hall',{open,back(){if(ended||!booked)return false;finish();return
  if(showing){
   play.step(dt,hands?.hand??none,app.cfg.reduced);const s=play.state
   if(!ended){
-   const c=when(starts+20*Math.min(1,s.t/ends)),w=q('.when');if(w&&w.textContent!==c)w.textContent=c
+   const m=Math.floor(starts+20*Math.min(1,s.t/ends)),c=when(m),w=q('.when');if(w&&w.textContent!==c)w.textContent=c;set.clock(m)
    if(s.t>.9&&s.t-dt<=.9&&isNew('hall'))tells(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6000)
    // Somebody sweeps a stand on the other side.
    if((broom-=dt)<=0){broom=s.t%19>12?4.5:1.12;hear?.broom(.32,.55)}

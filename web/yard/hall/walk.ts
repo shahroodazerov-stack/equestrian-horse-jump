@@ -70,7 +70,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
   const out:Wish={...w,still:1,look:g?thing_.clone():s.heard>t-2.2?V(-30,9,-60):you.clone().lerp(spot(s.horse+7).setY(1.2),.75),heed:mix(.30+.35*(s.heard>t-2.2?1:0),1,sees),level:-.10+.10*o.lively,hark:[you,undefined],flare:.15}
   if(s.phase==='looks'&&g){
    // Head up, both ears on it. The first fright goes over into looking.
-   const fear=.35+.65*g.fear,ebb=clip(s.seen/max(.8,o.patience(g)));out.level=mix(.85,.12,ebb)*fear;out.flare=(1-.5*ebb)*fear;out.blow=fear*(1-.6*ebb);out.hark=undefined
+   const fear=.35+.65*g.fear,ebb=clip(s.seen/max(.8,o.patience(g)))**1.6;out.level=mix(1.25,.15,ebb)*fear;out.flare=(1-.5*ebb)*fear;out.blow=fear*(1-.6*ebb);out.hark=undefined
    out.lean=-.6*s.tight
    if(s.tight>.5)out.level=max(out.level,.8*s.tight)
   }

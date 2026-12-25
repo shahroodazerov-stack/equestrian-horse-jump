@@ -10,6 +10,7 @@ import {highFrom} from '../../sun-shadow'
 import {thrifty,economy} from '../../lite'
 import {withDetail} from '../../mesh'
 import {subject} from '../../broadcast'
+import {dial} from '../../arena/paris'
 import {travel} from '../../travel'
 import type {gameView} from '../../scene'
 import type {Preset} from '../../view/presets'
@@ -29,9 +30,16 @@ export const lamplight={
  moon:.36,                          // the city and the sky, from the left
  sky:[.010,.025,.066] as P3,        // the glass overhead
  lamp:620,wide:1.12,                // one work light, and half the angle of its cone
- rows:[-42,-15,11,35] as number[],  // where they hang along the hall, from the far end to the gate
- at:[-7,14.5] as [number,number],   // on a cable from the truss: metres across and up
- aim:-17,                           // metres across the ring where the middle of a pool lies
+ // Where they hang, from the far end to the gate: two on a cable from the truss, one on
+ // the balcony of the right side and one low over the left stand, where somebody still
+ // works. So each part of the ring has its light from the side, and a rim from the next.
+ rows:[
+  {at:[-7,14.5,-42],to:[-17,-40],power:1},
+  {at:[31,12.5,-14],to:[7,-8],power:1.05},
+  {at:[-7,14.5,11],to:[-17,12],power:1},
+  {at:[-46,8.6,24],to:[-30,32],power:.42}
+ ] as {at:P3,to:[number,number],power:number}[],
+ dust:.005,
  open:3.0,wet:.45
 }
 // Nobody is here tonight, and nothing glows that belongs to the show.
@@ -108,13 +116,17 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
  const moon=land.key,far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
  for(const l of [moon,far])if(l){l.color.setRGB(...k.cold);l.intensity=l===moon||l.intensity?k.moon:0}
  if(far)far.shadow.radius=highFrom+9
- const rows=k.rows.map((z,i)=>{
-  const at=new T.Vector3(k.at[0],k.at[1],z),to=new T.Vector3(k.aim,0,z+2),light=new T.SpotLight(new T.Color(...k.warm),k.lamp,95,k.wide,.55,1.8)
+ const rows=k.rows.map((row,i)=>{
+  const at=new T.Vector3(...row.at),to=new T.Vector3(row.to[0],0,row.to[1]),light=new T.SpotLight(new T.Color(...k.warm),k.lamp,95,k.wide,.55,1.8)
   light.position.copy(at);light.target.position.copy(to);light.castShadow=!low&&i>0;light.shadow.mapSize.setScalar(1024);light.shadow.camera.near=6;light.shadow.camera.far=70;light.shadow.bias=-.0006;light.shadow.normalBias=.03;light.shadow.radius=2.5
-  const {o:cone,u}=shafts(at,to,k.wide,30),bulb=new T.Mesh(new T.SphereGeometry(.16,12,8),new T.MeshBasicMaterial({color:new T.Color(...k.warm).multiplyScalar(60)}));bulb.position.copy(at);bulb.userData.noShadow=true;bulb.material.userData.emitter=true
+  const {o:cone,u}=shafts(at,to,k.wide,30),bulb=new T.Mesh(new T.SphereGeometry(.24,12,8),new T.MeshBasicMaterial({color:new T.Color(...k.warm).multiplyScalar(60)}));bulb.position.copy(at);bulb.userData.noShadow=true;bulb.material.userData.emitter=true
   sc.add(light,light.target,cone,bulb);mine.push(light,light.target,cone,bulb);bin.push(cone.geometry,cone.material as T.Material,bulb.geometry,bulb.material)
   return {light,cone,u,bulb,on:1}
  })
+ // The great clock goes on through the night. Its lamps are the last to go out.
+ const face=sc.getObjectByName('Dial of the great clock') as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>|undefined;let minute=-1
+ const clock=(m:number)=>{if(!face||m===minute)return;minute=m;const was=face.material.map;face.material.map=dial(low,Math.floor(m/60),m%60);was?.dispose()}
+ clock(22*60+45);face?.material.color.multiplyScalar(.42)
  // --- The horse ---
  const l=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look:horse.look,who:horse.who,low,body:horse.body}));thrifty(l.root);subject(l.root);sc.add(l.root)
  const camera=new T.PerspectiveCamera(46,1,.05,900),target=new T.Vector3(),s=new Float32Array(stateSize)
@@ -126,12 +138,12 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
   l.feet.forEach((f,i)=>{const m=f.matrix.elements,dx=m[12]-x,dz=m[14]-z,q=48+4*i;s[q]=dx*C-dz*S;s[q+1]=max(0,m[13]);s[q+2]=dx*S+dz*C;s[q+3]=0})
   land.update(s,0);return c
  }
- const burn=(i:number,v:number)=>{const r=rows[i];r.on=v;r.light.intensity=k.lamp*v;r.light.color.setRGB(k.warm[0],k.warm[1]*(.55+.45*v),k.warm[2]*v);r.u.much.value.set(...k.warm).multiplyScalar(.0022*v);r.cone.visible=v>.003;(r.bulb.material as T.MeshBasicMaterial).color.setRGB(...k.warm).multiplyScalar(.4+60*v)}
+ const burn=(i:number,v:number)=>{const r=rows[i];r.on=v;r.light.intensity=k.lamp*k.rows[i].power*v;r.light.color.setRGB(k.warm[0],k.warm[1]*(.55+.45*v),k.warm[2]*v);r.u.much.value.set(...k.warm).multiplyScalar(k.dust*k.rows[i].power*v);r.cone.visible=v>.003;(r.bulb.material as T.MeshBasicMaterial).color.setRGB(...k.warm).multiplyScalar(.4+60*v)}
  rows.forEach((_,i)=>burn(i,1))
  return {
   view,sc,land,course,horse:l,rows,camera,low,rich,
   // How far each row still burns, from 0 to 1. A halogen lamp dies in half a second and glows on.
-  burn,
+  burn,clock,
   step(time:number){for(const r of rows)r.u.time.value=time},
   pose,
   // Puts the horse there and lets the sand know where its feet are.
