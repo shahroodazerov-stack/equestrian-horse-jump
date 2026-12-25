@@ -198,6 +198,8 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
    .replace('#include <map_fragment>',`
     vec3 p_=texture2D(pigment,at_,-.7).rgb,s_=texture2D(shade,at_).rgb;
+    // The hollow of the ear is dark in spots, the scalp as a whole.
+    float wide0_=(texture2D(pigment,at_,4.5).r-.5)/.22;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=max(0.,p_.b-.16)/.756;pit_=p_.b/.13*smoothstep(.19,.135,p_.b);
     // The strap presses into the cheek: beside it the skin falls away into a thin soft shade, or it lies there like a drawn band. In a wide smile it has moved on, and so has the shade.
     float z0_=abs(body.z),y0_=body.y,groove_=(1.-step(.5,meat_))*smoothstep(.01,.13,.90-.5*(texture2D(shade,at_,2.5).r+texture2D(shade,at_,3.7).r))*smoothstep(.70,.90,s_.r)*max(smoothstep(.030,.010,y0_)*smoothstep(.040,.048,z0_)*smoothstep(-.060,-.045,body.x),smoothstep(-.074,-.082,y0_)*smoothstep(.004,.012,z0_)*smoothstep(-.050,-.030,body.x))*(1.-slid_);
@@ -248,9 +250,10 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     ear_=(1.-step(.5,meat_))*smoothstep(.06,.24,thin_)*smoothstep(.050,.060,abs(body.z))*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,body.y)*smoothstep(.040,.030,body.y);
     {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
      // Where it is thick one sees hair and no longer skin, combed back. The sky was taken from it by locks that are no longer there, and it stood round the ear like a plate.
-     float thick_=scalp_*smoothstep(.45,1.15,brown);if(thick_>0.){float comb_=body.y*2600.+body.x*700.;albedo_=mix(albedo_,mane_*(1.05+.35*sin(comb_)*sin(comb_*.37+body.x*900.)),thick_);open2_=max(open2_,.42*thick_);}}
+     // Its edge is made of locks too, or it stands on the temple as if cut out of paper.
+     float comb_=body.y*2600.+body.x*700.,lock_=sin(comb_)*sin(comb_*.37+body.x*900.),thick_=scalp_*smoothstep(.24,.44,min(brown,1.4*wide0_)+.07*lock_);if(thick_>0.){albedo_=mix(albedo_,mane_*(1.15+.45*lock_),thick_);open2_=max(open2_,.66*thick_);}}
     // Under the hairs of a brow the ground is plain dark, not brown.
-    if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
+    if(body.y>.004&&body.y<.056){float b_=max(brown-.50,0.)*(1.-scalp_)*smoothstep(.004,.012,body.y)*smoothstep(.056,.046,body.y);albedo_*=exp(vec3(1.,.96,.88)*(brown_*b_-(drawn>0.?1.9*roots+drawn:1.2*roots)*b_));}
     // Shaved this morning: the stubs under the skin are plain dark, and through skin that looks blue.
     if(beard>0.&&meat_<.5){float z_=beard*smoothstep(-.040,-.056,body.y)*smoothstep(.066,.050,abs(body.z))*smoothstep(-.02,.02,body.x)*(1.-red_),b_=max(brown-.05,0.);albedo_*=exp(z_*(brown_*min(b_,1.4)*.85-vec3(.60,.56,.50)*min(b_,1.6)));}
     // A beard that stands: beyond a half it is hair, and what is drawn here is its ground, darker towards the skin.
@@ -344,6 +347,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-75'
+ m.customProgramCacheKey=()=>'living-skin-81'
  return m
 }

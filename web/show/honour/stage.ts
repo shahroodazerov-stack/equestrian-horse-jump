@@ -185,7 +185,7 @@ function join(w:Show,k:number){
  if(!o.who.you){
   const taken=[c.entry?lookOf(c.entry.mount).horse.coat:lookOf(mountOf(c,app.horse)).horse.coat],model=view.models()
   for(const q of ones.slice(0,k))if(!q.who.you)taken.push(coatOf(q.who,taken))
-  o.friend=friend(view.scene,model.light??model.full,c,o.who,taken,view.land.indirect as Data3DTexture|undefined)
+  o.friend=friend(view.scene,model.light??model.full,c,o.who,taken,view.land.indirect as Data3DTexture|undefined,/* The hymn is played to his face. */o.who.place===1&&w.cuts.some(q=>cupped(q.shot)||q.shot==='winner'))
   const from=view.scene.children.length;o.shade=contactShadows(view.scene,c,c.mode!==2,!!view.land.court)
   o.marks=view.scene.children.slice(from);w.loose.push(()=>{for(const m of o.marks as Mesh[]){view.scene.remove(m);m.geometry.dispose();(m.material as {dispose:()=>void}).dispose()}})
   seen(o,w===show)
