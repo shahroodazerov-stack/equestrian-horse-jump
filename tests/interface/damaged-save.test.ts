@@ -21,6 +21,9 @@ for(const [name,spoil] of Object.entries<(d:any)=>void>({
  assert.equal(mended(bad,good()).disk.career!.state!.name,'Ada');assert.equal(mended(undefined,good()).disk.career!.state!.name,'Ada')}
 // A horse for sale that can't be read costs that horse, not the career.
 for(const odd of [null,{},{id:'x'}]){const d=spoiled(d=>d.career.state.market[1]=odd),n=d.career!.state!.market.length,q=rescued(d).disk.career!.state!;assert.equal(q.name,'Ada');assert.equal(q.market.length,n-1);assert.ok(q.market.every(Boolean))}
+// A place on the first evening, in a class that has its height in its name, is no damage. Whoever
+// was placed in Paris and then began a career had lost it on the next day.
+{const d=good();d.career!.places={night105h120:4,gp9h110:2,masters5:3,'hallo':1,gp3:0};const q=rescued(copy(d));assert.equal(q.lost,false);assert.equal(q.disk.career!.state!.name,'Ada');assert.deepEqual(q.disk.career!.places,{night105h120:4,gp9h110:2,masters5:3})}
 // What the player gave up himself does not come back out of the older copy.
 {const now=spoiled(d=>{delete d.session;d.rides.push(gone)});assert.equal(mended(now,good()).disk.session,undefined)}
 // A save of a later version is not taken apart, and nothing is not a save.

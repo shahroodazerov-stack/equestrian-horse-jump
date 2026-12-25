@@ -144,10 +144,11 @@ function validateRide(r:Ride){
  return {...r,c,hash:hash(c),events:summary.events}
 }
 function validCareer(c:Career):Career{
- assert(c&&int(c.season,1,9999)&&int(c.cash,-1e6,1e12)&&c.places&&typeof c.places==='object'&&!Array.isArray(c.places)&&
-  Object.entries(c.places).every(([k,v])=>/^[a-z]+\d{1,3}[ms]?$/.test(k)&&int(v,1,99)),'Broken season')
- const owned=checkedOwned(c.owned)
- return {season:c.season,cash:c.cash,places:{...c.places},...(owned?{owned}:{}),...(c.state?{state:opens({...c,state:checkedState(c.state)})}:{})}
+ assert(c&&int(c.season,1,9999)&&int(c.cash,-1e6,1e12)&&c.places&&typeof c.places==='object'&&!Array.isArray(c.places),'Broken season')
+ // The best places of the single classes stand here too. A class at another height has it behind
+ // its name (night105h120), and a place that cannot be read costs that place and no career.
+ const owned=checkedOwned(c.owned),places=Object.fromEntries(Object.entries(c.places).filter(([k,v])=>/^[a-z]+\d{1,3}[ms]?(?:j?h\d{3}x?)?$/.test(k)&&int(v,1,99)))
+ return {season:c.season,cash:c.cash,places,...(owned?{owned}:{}),...(c.state?{state:opens({...c,state:checkedState(c.state)})}:{})}
 }
 // Where the best result of a ride is kept. Help of the new riding is another
 // number, so it gets a letter and never meets an old best. So does a ride with
