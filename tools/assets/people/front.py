@@ -94,6 +94,40 @@ def close(b, top):
     return edge, old
 
 
+def tight(x, d):
+    """The cord that is drawn over a profile: how far it lies above it."""
+    k = [0]
+    for i in range(1, len(x)):
+        while len(k) > 1 and (d[k[-1]] - d[k[-2]]) * (x[i] - x[k[-1]]) < (d[i] - d[k[-1]]) * (x[k[-1]] - x[k[-2]]):
+            k.pop()
+        k.append(i)
+    return np.interp(x, x[k], d[k]) - d
+
+
+def ease(o, b):
+    """A sleeve is a tube that hangs from the shoulder. The simulated one lay on every muscle of the arm. It gets a
+    finger's breadth of room, and from the shoulder to the elbow and on to the cuff it runs straight."""
+    from scipy.interpolate import RegularGridInterpolator
+    from scipy.ndimage import gaussian_filter, gaussian_filter1d
+    p = b['p'].copy(); fit = o.F.fit; long = fit['upper'] + fit['fore']; down = (b['c'][:, 1] - .2) * .8; ts = np.arange(-.01, long + .0001, .01); A = 24; az = np.linspace(-np.pi, np.pi, A, endpoint=False)
+    for S in 'LR':
+        mine = b['w'][:, [K[n + S] for n in ('Arm', 'Elbow', 'Fore', 'Twist')]].sum(1); at = np.where((mine > .35) & (down > -.02))[0]; t, x = down[at], p[at]
+        line = np.array([x[np.abs(t - s) < .012].mean(0) for s in ts]); line = gaussian_filter1d(line, 1.5, axis=0, mode='nearest'); T = unit(np.gradient(line, axis=0)); ax = unit(np.cross(T, [0, 0, 1.])); ay = np.cross(T, ax)
+        of = lambda a: np.stack([np.interp(t, ts, a[:, k]) for k in range(3)], 1); r = x - of(line); X, Y = unit(of(ax)), unit(of(ay)); a, R = np.arctan2((r * Y).sum(1), (r * X).sum(1)), np.hypot((r * X).sum(1), (r * Y).sum(1))
+        # How wide the tube is all round and all along, gaps filled from what lies near.
+        w = np.exp(-((t[:, None] - ts[None]) / .008) ** 2); v = np.exp(-(np.angle(np.exp(1j * (a[:, None] - az[None]))) / .20) ** 2); n = w.T @ v; G = (w.T @ (v * R[:, None]) + 1e-4 * .04) / (n + 1e-4)
+        go = np.zeros_like(G); e = np.argmin(np.abs(ts - fit['upper'])); top = np.argmin(np.abs(ts - .02)); end = len(ts) - 4
+        for k in range(A):
+            go[top:e + 1, k] = tight(ts[top:e + 1], G[top:e + 1, k]); go[e:end, k] = tight(ts[e:end], G[e:end, k])
+        ramp = lambda u, lo, hi: (lambda q: q * q * (3 - 2 * q))(np.clip((u - lo) / (hi - lo), 0, 1))
+        go = np.minimum(.85 * go, .014) + .0052 * ramp(ts, .03, .10)[:, None]; go *= (ramp(ts, .0, .05) * (1 - ramp(ts, long - .10, long - .045)))[:, None]; go = gaussian_filter(np.hstack([go] * 3), 1.2, mode='nearest')[:, A:2 * A]
+        by = RegularGridInterpolator((ts, np.r_[az, np.pi]), np.hstack([go, go[:, :1]]), bounds_error=False, fill_value=0)(np.stack([np.clip(t, ts[0], ts[-1]), a], 1))
+        # In the crook of the elbow the cloth is pushed together, and beside the chest there is no room.
+        crook = np.exp(-((t - fit['upper']) / .045) ** 2); way = unit(X * np.cos(a)[:, None] + Y * np.sin(a)[:, None]); into = np.clip(-way[:, 2] * (1 if S == 'R' else -1) * np.sign(fit['elbowR'][2]), 0, 1) * (1 - ramp(t, .10, .22))
+        by = by * (1 - .55 * crook) * (1 - .8 * into) * ramp(mine[at], .35, .95); p[at] += way * by[:, None]; print('sleeve', S, 'wider by', (by.mean() * 1000).round(1), 'to', (by.max() * 1000).round(1), 'mm')
+    b['p'] = p; b['n'] = normals(p, b['f'])
+
+
 def span(o, b):
     """Worsted with canvas behind it hangs from the breast and spans over the hollow below it. The simulated cloth
     lies in that hollow like a diving suit. Moves the front forward there and returns by how much, for every point."""
@@ -102,25 +136,18 @@ def span(o, b):
     r, p = b['r'], b['p']; at = (r[:, 0] > .02) & (np.abs(r[:, 2]) < .19) & (r[:, 1] > .0) & (r[:, 1] < .50)
     ys, zs = np.arange(.06, .4401, .01), np.arange(-.16, .1601, .01); Y, Z = np.meshgrid(ys, zs, indexing='ij'); a = -o.F.fit['pitch']; ahead = np.array([np.cos(a), -np.sin(a), 0]); up = np.array([np.sin(a), np.cos(a), 0])
     g = LinearNDInterpolator(r[at][:, 1:], p[at])(Y, Z); g = np.where(np.isnan(g), NearestNDInterpolator(r[at][:, 1:], p[at])(Y, Z), g); g = gaussian_filter(g, (1.3, 1.3, 0), mode='nearest'); D, H, W = g @ ahead, g @ up, g[..., 2]
-
-    def tight(x, d):
-        """The cord that is drawn over a profile."""
-        k = [0]
-        for i in range(1, len(x)):
-            while len(k) > 1 and (d[k[-1]] - d[k[-2]]) * (x[i] - x[k[-1]]) < (d[i] - d[k[-1]]) * (x[k[-1]] - x[k[-2]]):
-                k.pop()
-            k.append(i)
-        return np.interp(x, x[k], d[k]) - d
     go = np.zeros_like(D); low = np.argmin(np.abs(ys - .10))
     for j in range(len(zs)):                                # from the breast down to the narrowest place of the waist
         go[low:, j] = .9 * tight(H[low:, j], D[low:, j])
     mid = np.abs(zs) < .125
     for i in range(low, len(ys)):                           # and from one side of the breast to the other
         go[i, mid] += .7 * tight(W[i, mid], (D + go)[i, mid])
+    # Canvas doesn't follow a small round place either: it takes the edge off the breast itself. Nothing is drawn below the coat.
+    wide = gaussian_filter(np.pad(D + go, 9, mode='edge'), (3.2, 2.6))[9:-9, 9:-9] - D; edge = np.clip((ys - .09) / .05, 0, 1)[:, None] * np.clip((.43 - ys) / .05, 0, 1)[:, None] * np.clip((.145 - np.abs(zs)) / .04, 0, 1)[None]; go += edge * np.clip(wide - go, -.006, .010) * .8
     go = gaussian_filter(np.pad(go, 6), 1.1)[6:-6, 6:-6]; read = lambda G: RegularGridInterpolator((ys, zs), G, bounds_error=False, fill_value=0)(r[:, 1:])
     m = np.clip((r[:, 0] - .02) / .05, 0, 1); m = m * m * (3 - 2 * m); by = read(go) * m
     # Where it spans it has less of the creases that it had in the hollow.
-    flat = np.clip(by / .010, 0, 1) * .5; crease = np.where(by > 1e-5, p @ ahead - read(D), 0); b['p'] = p + ahead * (by - flat * np.clip(crease, -.012, .012))[:, None]; b['n'] = normals(b['p'], b['f']); print('the front spans by', (by.max() * 1000).round(1), 'mm'); return by
+    flat = np.clip(by / .008, 0, 1) * .7; crease = np.where(by > 1e-5, p @ ahead - read(D), 0); b['p'] = p + ahead * (by - flat * np.clip(crease, -.012, .012))[:, None]; b['n'] = normals(b['p'], b['f']); print('the front spans by', (by.max() * 1000).round(1), 'mm'); return by
 
 
 def lapels(o, b, edge, top, wide):
@@ -190,7 +217,7 @@ def lapels(o, b, edge, top, wide):
 
 def front(o):
     wool = o.parts['wool']; b = wool[0]; top = o.F.fit['front'][1]; before = Surface(b['p'], b['f'])
-    b['c'] = b['c'].copy(); edge, old = close(b, top); by = span(o, b); go = b['p'] - old
+    b['c'] = b['c'].copy(); edge, old = close(b, top); by = span(o, b); ease(o, b); go = b['p'] - old
     # What is sewn on goes along with the cloth: buttons, flag, pockets.
     now = Surface(b['p'], b['f'])
     for q in o.parts['button']:                             # a button stays round
