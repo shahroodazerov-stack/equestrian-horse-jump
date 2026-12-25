@@ -407,6 +407,8 @@ He breathes once in every stride of the canter: in while he is off the ground an
 
 Slope, drop, water and ditch are read from the course and its terrain, so nothing is asked of the core. The core has one clock less than needed: nothing tells how long a horse has stood. `way.went` keeps the last tick at which he was seen going, the only thing in this department that is remembered between two pictures.
 
+**Which fence his body is busy with** (`busyWith`, `facing` and `slowed` in `web/horse/gait-change.ts`), from riding 26 on. The core has one number for the fence in front of him (20) and one for the fence whose turn it is (24), and both change within a tick. To the picture the next fence is the one that he goes to: somebody who has lost his way jumps another one, for eight faults or the bell, and his horse gathers himself for it as for any other. Up to then the whole of him was thrown up by 14 cm at such a take-off, and his eyes stayed on the fence that he did not go to. A fence that comes into sight all at once, or that he goes by with the next one already in sight, comes in or lets go over a third of a second, in the air too. Where he changes his lead in the tick of the take-off, because the fence came in the middle of a stride, the last stride runs out on the old lead.
+
 ## What is still wrong in the pose
 
 1. Take-off. The quarters sit and the back rounds, but one hind foot leaves the ground a tenth of a second after the other began to push. A real horse has both down. The pose cannot repair it.
