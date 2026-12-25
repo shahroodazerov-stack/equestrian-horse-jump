@@ -79,7 +79,7 @@ export function hallAtNight(eye:P3=[0,1.6,0],look:Look='night'){
 // One material for the glass at every hour. By day a washed pane lets the sky through and
 // spreads the rest: it is bright where the sun stands behind it, and pale blue where only
 // the sky does. That is what gives the vault its shape. After dark it is a poor mirror: a
-// little of the sand and a smear for each lamp.
+// little of the sand and a hard point for a lamp here and there.
 const smears=[...spots.filter((_,i)=>i%2===0),...floods]
 // Where the sun went down: beside the tower, which stands south-west of the hall.
 const westward:P3=[.84,0,-.54]
@@ -112,7 +112,11 @@ function panes(){
      vec3 m=normalize(-n+.05*(vec3(own,hg(cell+3.7),hg(cell+7.1))-.5)),r=reflect(eye,m);
      float mirror=1.7*(.043+.957*pow(1.-max(0.,-dot(eye,m)),5.)),near_=0.;vec3 seen=vec3(.004);
      if(r.y<-.02){vec2 at=there_.xz+r.xz*(there_.y/-r.y)-vec2(0.,${nave.z.toFixed(2)});float o=length(max(abs(at)-vec2(${(ring.x-1.5).toFixed(2)},${((ring.near-ring.far)/2-1.5).toFixed(2)}),0.));seen=mix(vec3(.30,.285,.265),vec3(.035,.032,.03),smoothstep(0.,5.,o))*way.z;}
-     for(int i=0;i<${smears.length};i++){vec3 d=lamps[i]-there_;float l=length(d);d/=l;seen+=vec3(1.,.98,.94)*2.6*way.y*exp((dot(r,d)-1.)*260.);near_+=max(0.,dot(d,m))/(l*l);}
+     // A pane is flat, so a lamp stands in it as the small hard point it is, in the one pane
+     // that happens to lean the right way, and in most of them not at all. Smaller than a dot
+     // of the picture it only gets weaker.
+     float away=length(there_-cameraPosition),dot_=length(vec2(length(dFdx(eye)),length(dFdy(eye))))*.6;
+     for(int i=0;i<${smears.length};i++){vec3 d=lamps[i]-there_;float l=length(d);d/=l;float size=.27/(away+l),wide=max(size,dot_),off=length(r-d)*l/(away+l)/wide;seen+=vec3(1.,.98,.94)*15.*way.y*(size*size)/(wide*wide)*(1.-smoothstep(.75,1.35,off));near_+=max(0.,dot(d,m))/(l*l);}
      light+=seen*mirror+vec3(.9,.95,.95)*(.0035*(1.-way.w)+.55*way.y*near_*(.05+.05*hg(cell+1.3)));
     }
     float bars=max(.9*line_(q.x,.016),.85*line_(q.y,.050)),through=(1.-way.w)*see;
@@ -137,10 +141,12 @@ const ribs=.66
 // Degrees to the right of straight ahead and degrees of height, as in places.ts.
 const palaceSecond:P2=[-104,50]
 type P2=[number,number]
-// The follow spots: metres before the winner and to his right, and how high the arch is on
-// which the operator sits. The first lights the face from the front, the second comes over
-// the shoulder from behind and draws the outline against the dark stand.
-export const operators={front:[34,17,25] as P3,back:[-30,-17,24] as P3,beam:2.3}
+// The follow spots: where the two men sit, in the hall. The winner stands before the great
+// stair and looks down the ring. The first sits at the end of the long truss on the right,
+// 34 degrees beside his face and as high, so that the peak leaves the eyes in the light. The
+// second sits on the girder under the end light, left of the clock, and draws the outline
+// over the other shoulder. When the winner rides, they stay where they are.
+export const operators={front:[rig[2][1][0],rig[2][1][1]-1,rig[2][1][2]-1] as P3,back:[-15,20.6,-gallery.d[0]+1.4] as P3,beam:2.3}
 const sunAxis=(c:Course)=>lampTurn(...(spotFor({...c,conditions:undefined})?.sun??[50,46])).normalize()
 const named=new WeakMap<T.Scene,(look?:Look,fresh?:boolean)=>void>()
 // Eight o'clock, whatever hour the last ride had: the prize-giving calls this when it begins,
@@ -184,7 +190,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  const rooms=new Map<Look,T.DataTexture>(),room=(l:Look)=>{let t=rooms.get(l);if(!t){t=hallAtNight(undefined,l);rooms.set(l,t);bin.push(t)}return t}
  const white=(l:Look)=>looks[l].white??own.white
  const farRadius=far?.shadow.radius??1,axis=sunAxis(c)
- let now:Look|undefined
+ let now:Look|undefined,shown=0
  const unlit=new Map<T.Color,{name:string,by:number}>()
  // Paint that is not lit, and things that burn by themselves.
  const plain=()=>sc.traverse(o=>{const m=(o as T.Mesh).material as T.Material|undefined;if((m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial)&&!m.userData.emitter&&!m.userData.kept&&!unlit.has(m.color))unlit.set(m.color,{name:o.name,by:1})})
@@ -194,6 +200,8 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
   const r=looks[l],start=now===undefined,at=r.air?room(l):undefined
   plain();for(const [colour,q] of unlit){const by=bright(q.name,l)*white(l)/own.white;colour.multiplyScalar(by/q.by);q.by=by}
   now=l;info.hour=l==='honour'?honourHour:c.conditions?.hour??15
+  // The prize-giving on a Saturday comes after a ride at eight: the clock goes on, never back.
+  const clock=l==='honour'?max(honourHour,(c.conditions?.hour??15)+.7):info.hour as number;if(clock!==shown){shown=clock;sc.getObjectByName('Dial of the great clock')?.userData.show?.(clock)}
   for(const o of skies)o.visible=!r.air
   heads[1].visible=r.lamps>0;glow.color.setRGB(17,16.7,15.8).multiplyScalar(r.lamps)
   sc.background=r.air?new T.Color(...r.pane.zenith).multiplyScalar(.8):own.back
@@ -236,10 +244,8 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  return {update:(s:Float32Array)=>{
   if(!looks[now!].air)return
   if(now!=='honour'){second.target.position.set(s[1]+5*sin(s[3]),0,-s[2]-5*cos(s[3]));second.position.copy(second.target.position).add(from);return}
-  // His place, and the way he looks when he stands in line: away from his stand.
   toWinner.set(s[1],1.2,-s[2]);winner(toWinner)
-  const out=toWinner.x<0?1:-1
-  toFront.set(out*operators.front[0],operators.front[2],out*operators.front[1]);toBack.set(out*operators.back[0],operators.back[2],out*operators.back[1])
+  toFront.set(...operators.front).sub(toWinner);toBack.set(...operators.back).sub(toWinner)
   for(const [light,way] of [[sun,toFront],[second,toBack]] as const){light.target.position.set(toWinner.x,0,toWinner.z);light.position.copy(light.target.position).addScaledVector(way,44/way.length());light.target.updateMatrixWorld()}
   if(far)spotAt(far,toWinner.x,toWinner.z,operators.beam)
  },dispose(){named.delete(sc);sc.remove(second,second.target,...heads);for(const o of bin)o.dispose();second.shadow.dispose()}}

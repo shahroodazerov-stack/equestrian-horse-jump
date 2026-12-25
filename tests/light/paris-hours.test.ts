@@ -3,12 +3,14 @@
 // light of the ride again.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {stops,tracks,visit} from '../../content/circuit'
+import {coursesAt,stops,tracks,visit} from '../../content/circuit'
 import {honourHour,underGlass} from '../../web/light/conditions'
 import {moodFor} from '../../web/light/moods'
 import {honourLight,lookOf,looks,operators,palace,underPanes} from '../../web/light/palace'
 import {spotFor} from '../../web/light/places'
 import {beams} from '../../web/sun-shadow'
+import {gallery,height} from '../../web/arena/palais-form'
+import {parade} from '../../web/show/honour/place'
 
 const paris=stops.findIndex(s=>s.scene==='glass'),ride=(day:number,stage=0)=>visit(tracks[0],paris,0,stops[paris].sand,false,false,underGlass(day,stage))
 assert.equal(underGlass(4)!.hour,15);assert.equal(underGlass(4,1)!.hour,18.5);assert.equal(honourHour,20)
@@ -33,9 +35,15 @@ for(const stage of [0,1]){
  // The beam stands on him, two metres wide, and the house has a third of its light at most.
  assert.deepEqual(prize.far,[-20,-10-operators.beam,-10]);assert.ok(operators.beam<beams.wide)
  assert.ok(prize.paint<ridden.paint*.4&&prize.sun>1.5&&prize.left>1.5)
- // The first lamp looks him in the face, at an angle, from no higher than his peak allows.
- const way=h.sun.position.clone().sub(h.sun.target.position).normalize();assert.ok(way.x>.6&&way.x<.85&&way.y>.35&&way.y<.65,'from the front: '+way.toArray().map(v=>v.toFixed(2)))
- const left=h.sc.getObjectByName('Lamps on the left') as T.DirectionalLight;assert.ok(left.position.x-left.target.position.x<0,'and one from behind')
+ // Where the line stands before the great stair, the first lamp looks him in the face, at an
+ // angle and from no higher than his peak allows, and the second comes from behind.
+ const {slots:[first]}=parade(visit(coursesAt(paris)[2],paris,0,stops[paris].sand,false,false,underGlass(4,stage)),1,3),there=new Float32Array(80);there[1]=first.at[0];there[2]=first.at[1];h.part.update!(there)
+ const face=new T.Vector3(Math.sin(first.yaw),0,-Math.cos(first.yaw)),from=(l:T.DirectionalLight)=>l.position.clone().sub(l.target.position).normalize(),way=from(h.sun),left=from(h.sc.getObjectByName('Lamps on the left') as T.DirectionalLight)
+ assert.ok(way.dot(face)>.6&&way.dot(face)<.85&&way.y>.35&&way.y<.65,'from the front: '+way.toArray().map(v=>v.toFixed(2)))
+ assert.ok(left.dot(face)<-.6&&left.x*way.x<0,'and one from behind, over the other shoulder: '+left.toArray().map(v=>v.toFixed(2)))
+ // Both sit on something that is there: under the vault, on a truss and on a wall.
+ for(const [x,y,z] of [operators.front,operators.back])assert.ok(y<height(x)-1&&Math.abs(x)<gallery.d[1]&&z>-gallery.d[0])
+ h.part.update!(at)
  back();const after=seen(h)
  assert.ok(Math.abs(after.paint-ridden.paint)<1e-6);assert.deepEqual({...after,paint:0},{...ridden,paint:0},'the replay has the light of the ride')
  h.part.dispose!()
