@@ -387,6 +387,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow*(1-seen.quiet*mine))
    // Over a fence the hands go along the neck.
    if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch+seen.along*far,GRIP[1]-REIN.sink*sit.low+nod*.076+seen.climb*far,apart),neckM),ramp(sit.give,0,.8))
+   // Over the top he opens the hand on the side to which he will turn, and the horse goes after it: jump/aims.ts.
+   const opens=Math.max(0,side*(way?.opens??0));if(opens){grip.z+=.10*opens*side;grip.x-=.03*opens}
    if(does){
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.
