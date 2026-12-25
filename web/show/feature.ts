@@ -13,6 +13,7 @@ import {Run} from '../run'
 import {ticket} from '../career'
 import {results,rounds} from '../career/memory'
 import {learned} from '../career/showday'
+import {winMusic} from '../music/win'
 import {trainer as hanneke} from '../interface/trainer'
 import {guestIn} from '../career/home/guest'
 import {twoRounds} from '../show'
@@ -25,8 +26,10 @@ import type {Ride} from '../vault'
 import {comes} from '../interface/finish'
 import {before,prepare} from './again'
 import {extra,leads,stand} from './away'
+import {CourtTalk} from './court/talk'
 import {Booth,speak,wordsTo} from './booth'
 import {Captions} from './captions'
+import {better} from './facts'
 import './duel/play'
 import type {Said} from './commentary'
 import {fromCareer} from './from-career'
@@ -38,6 +41,8 @@ import {read} from './moments'
 import {spokenWhy} from './replay/why'
 import {entry,result} from './ring/announcer'
 import {Starter} from './ring/box'
+import {against} from '../interface/gap'
+import {Beside} from './beside'
 import {Welcome,welcome} from './ring/welcome'
 import type {Situation} from './situation'
 import {wordInLane,type Past} from './trainer/lane'
@@ -65,9 +70,32 @@ function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
  const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
  if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
- return fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
+ const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
   // The first of two riders is not the last, and the short course stays open for the next try.
   dueling()&&!app.duel!.turn||clocked()?1:0)
+ // Two riders on one computer: the class is over when both of them have ridden.
+ if(said&&app.duel){said.duo=app.duel.turn?2:1;said.start={pos:said.duo,of:2}}
+ return said
+}
+// Has whoever sits here ridden fewer than six rounds of this kind, in the career or outside it?
+// Then what things cost is said while they happen. Both lists are short, so the longer one counts.
+function isNew(land:boolean){
+ const own=app.disk.career?.state?.log.filter(q=>(q.k==='ride'||q.k==='combined')===land).length??0
+ return Math.max(own,app.disk.rides.filter(r=>r.c.land?land:!land&&!!(r.c.entry||r.c.circuit)).length)<6
+}
+// Home across the country. Nobody rides out there, so the people at the finish are told here
+// what they have seen, and whoever has won it hears the horns with the word of the winner.
+let known:Situation|undefined,beside=new Beside()
+// A dressage test has a judge instead of poles, and the two follow him (web/show/court).
+let test:CourtTalk|undefined
+const tested=(run:Run)=>!!run.judge&&app.cfg.commentary&&app.lessonAt<0&&!app.rehearsal&&!atHome(run.course)&&!skillOf(run.course)
+function home(ride:Ride,s:Situation){
+ const r=ride.result;if(r.status!==1)return
+ const mine={faults:r.score,time:r.time},lead=s.went.length>2&&s.went.every(q=>better(mine,q)<0)
+ // Where the pictures go on behind the line (web/show/away.ts) they are told there.
+ setTimeout(()=>{if(app.screen!=='away')app.audio.farewell({clean:!r.score,faults:r.score,lead,home:stand.home})})
+ const won=words.find(w=>w.group==='board'&&w.at>=ended&&/ wins it/.test(w.text))
+ if(lead&&s.start.pos===s.start.of)winMusic(won?(won.at-ended)/120:5,()=>app.lastResult===ride&&['away','results'].includes(app.screen))
 }
 // What Hanneke remembers of this horse, in a career.
 function past():Past|undefined{
@@ -121,9 +149,16 @@ onRide({
   muster()
   // Nobody announces a pair that is already on its way: that is practice.
   announcer.stop();starter.stop();trainer.clear();gate.call=gate.word=gate.bell=undefined;app.audio.rung=false;gate.waits=false;word=[];if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
+  test=undefined
+  if(tested(run)&&!run.s[0]){
+   void shelf.warm();test=new CourtTalk(run.judge!.moves,run.rec.id,(voice,text)=>aloud()?shelf.spoken(voice,[text]):undefined,run.judge!.id==='music')
+   test.enter();words=test.said;start();return
+  }
   if(!inClass()||run.s[0]>0)return
   gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
   const s=situation();if(!s)return
+  if(isNew(!!course.land))s.learner=true
+  known=s
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
   if(course.land&&!app.again)starter.begin()
   // The loudspeakers say who comes in, once: not when he tries again.
@@ -139,21 +174,23 @@ onRide({
   }
   if(!wanted())return
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
-  booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
+  beside=new Beside();booth=new Booth(course,s,run.rec.id,undefined,called);words=booth.said;start()
  },
  event(e,run,live){if(live)booth?.event(e,run.s)},
  step(run,live){
-  if(live)booth?.step(run.s);else if(!turning&&run!==shown)start()
+  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
   if(live&&run.course.land)starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!booth||words[0]?.until<=run.s[0]&&!speaker.speaking,el('hud'))
  },
  end(ride,run){
-  const again=prepare(ride),from=comes(run.course)+before
+  if(test){test.end(ride.marks??[],run.s[0],!!run.judge?.done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
+  const again=prepare(ride),from=comes(run.course)+before,all=known;known=undefined
   // With nobody at the microphone the loudspeakers give the result.
   if(!booth){
    if(!app.cfg.commentary&&!run.replaying&&!run.from&&!run.course.land&&inClass()&&aloud())setTimeout(()=>{const r=ride.result,q=result(r,run.course.limit,stage,stage!=='second'&&leads(r.score,r.time));if(q&&app.lastResult===ride)void announcer.say(...q)},1100)
    return
   }
   booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,kind:again.d.kind,gate:again.d.gate,jump:again.d.study.effort.jump,why:spokenWhy(again.d.study)});ended=run.s[0];over=performance.now();page='';booth=undefined
+  if(all&&run.course.land&&!run.replaying)home(ride,all)
  },
- leave(){booth=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
+ leave(){booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
 })

@@ -23,10 +23,13 @@ function lay(x:number,y:number,z:number,ny:number,nx:number,feather:number):[num
   // The face is as short as velvet. The jaw is trimmed, but never quite.
   if(y>2.03)return [6,2.2]                                             // the ears
   const chin=ramp(-ny,.35,.85)*ramp(1.42,1.36,x),lip=ramp(x+.12*(1.52-y),1.40,1.45)
-  return [(5+8*chin)*(1-.6*lip),2.4*(1-.75*lip)]
+  const jaw=ramp(-ny,.15,.70)*ramp(1.30,1.22,x);return [(6.5+8*Math.max(chin,.9*jaw))*(1-.65*lip),3.4*(1-.8*lip)+1.2*jaw]
  }
  let long=10,thick=1
- long+=6*ramp(-ny,.55,.95)*ramp(y,.8,1)*ramp(.95,.7,Math.abs(x))        // along the belly
+ // Against bright light nobody is as clean as a cut-out: under throat and lower neck, along the jaw and the belly single
+ // hairs stand off that the clippers have missed. Few of them are long.
+ const under=ramp(-ny,.10,.75)*ramp(x,.72,.86)*ramp(y,1.28,1.40);long+=7*under;thick+=1.1*under
+ {const belly=ramp(-ny,.45,.92)*ramp(y,.8,1)*ramp(.95,.7,Math.abs(x));long+=9*belly;thick+=.8*belly}  // along the belly
  long+=7*Math.exp(-(((x-.42)/.09)**2)-(((y-1.02)/.10)**2))              // behind the elbow
  long+=4*ramp(-nx,.2,.8)*ramp(x,.5,.6)*ramp(y,1.55,1.3)*ramp(y,.9,1.1)
  if(y<.62){
@@ -67,7 +70,7 @@ function tufts(body:T.BufferGeometry,feather:number){
   g.setAttribute(name,new T.InstancedBufferAttribute(out,size,from.normalized))
  }
  const own=new Float32Array(3*count)
- for(let k=0;k<count;k++)own.set([.001*long[order[k][1]]*(.75+.5*r()),r(),2*r()-1],3*k)
+ for(let k=0;k<count;k++)own.set([.001*long[order[k][1]]*(.62+1.05*r()**2.2),r(),2*r()-1],3*k)
  g.setAttribute('tuft',new T.InstancedBufferAttribute(own,3))
  g.instanceCount=count;g.userData={part:'fur',haunch:body.userData.haunch};built.set(body,g)
  return g

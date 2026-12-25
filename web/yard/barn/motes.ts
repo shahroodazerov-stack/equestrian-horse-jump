@@ -30,7 +30,7 @@ export function motes(world:T.Object3D,sun:T.DirectionalLight,count=520){
     for(let k=0;k<3;k++)pos[3*i+k]+=speed[3*i+k]*dt
     // The fine dust is a haze and no spots: wide, thin and always wider.
     if(large)info[2*i+1]+=dt*.050
-    info[2*i]=(large?.0028:.42)*Math.min(1,u*7)*(1-u)
+    info[2*i]=(large?.0015:.42)*Math.min(1,u*7)*(1-u)
    }
    g.attributes.position.needsUpdate=g.attributes.info.needsUpdate=true
   },

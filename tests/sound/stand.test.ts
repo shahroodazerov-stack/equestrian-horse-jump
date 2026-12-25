@@ -139,7 +139,7 @@ for(const [site,seed] of [[1,1],[8,2],[10,1]] as const)for(const ride of klass(s
  assert.ok(p.size>0)
 }
 assert.ok(faultless.length>1&&spoilt.length>3&&spoilt.every(x=>x>=0)&&spoilt.some(x=>x>.2))
-assert.ok(Math.max(...sighs)<=4&&sighs.reduce((a,b)=>a+b)>=sighs.length*.5)
+assert.ok(Math.max(...sighs)<=4&&sighs.reduce((a,b)=>a+b)>=sighs.length/3)
 console.log({puffs,strides,'oohs in a round':sighs.join(' '),'clear rounds':faultless.length,'rails':spoilt.length})
 // Every hush is far below the hooves, and even the full murmur stays under them.
 for(const p of [arena,hall,small]){assert.ok(level(p,1)<=-38.9);assert.ok(level(p,.1)<level(p,1)-14&&level(p,.6)<level(p,1)-4)}

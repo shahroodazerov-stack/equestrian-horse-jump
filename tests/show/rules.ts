@@ -68,7 +68,9 @@ const whole=(c:Ctx)=>c.cls.rounds.find(r=>r.sit.class.stage===c.r.sit.class.stag
 // What can be seen from where.
 const views:Record<string,string>={Mesogeia:'Athens','olive trees':'Athens',Soers:'Aachen','clock tower':'Calgary',Rockies:'Calgary',Dublin:'Dublin',Borghese:'Rome','stone steps':'Rome','green steel':'Paris',Yachts:'Monaco','small ring':'Monaco','shells of steel':'Doha',Thames:'London','South Downs':'Hickstead','palace stands':'Versailles',Chantilly:'Chantilly','La Baule':'La Baule','Tall oaks':'Hamburg','two towers, built':'Stockholm',Alpstein:'St. Gallen',Kralingse:'Rotterdam',Baltic:'Falsterbo','Royal palms':'Wellington','surf on':'Miami Beach',Manhattan:'New York','two thousand metres':'Mexico City',Tijuca:'Rio de Janeiro','red pavilion':'Shanghai',Keyaki:'Tokyo','Gum trees':'Sydney','Red rock':'AlUla','Vines behind':'Saint-Tropez','streets away':'Cascais','Cork oaks':'Vejer',Tibidabo:'Barcelona'}
 // Everybody but the player goes by the family name.
-const family=(n:string)=>n.split(' ').slice(1).join(' ')||n,named=(t:string,n:string)=>t.split(/[^\p{L}’'-]+/u).join(' ').includes(family(n))
+const family=(n:string)=>n.split(' ').slice(1).join(' ')||n
+// Whole words only: whoever says Vossberg has not said Vos.
+const named=(t:string,n:string)=>(' '+t.split(/[^\p{L}’'-]+/u).join(' ').replace(/[’']s?(?= |$)/g,'')+' ').includes(' '+family(n).replace(/[’']s?$/,'')+' ')
 export const rules=[
  rule('back rail',at(/back (bar|rail)/i,'rail','rub','why','later'),c=>c.of?.kind==='oxer'&&c.of.plane===1),
  rule('back rail stays',at(/back bar/i,'jump','neat'),c=>c.last?.kind==='oxer'),
@@ -255,7 +257,7 @@ export const rules=[
  rule('jumps left',at(new RegExp(`Clear, ${N} left|crossed off\\. ${N} to|board and ${N} between|rails, and ${N} chances|and ${N} (?:jumps left|to jump|still to|to go)|canter for ${N} more|touches, ${N} jumps|with ${N} to|then ${N} jumps in one|(?<!line )now, ${N} jumps|jumped, ${N} more|and ${N} still to jump|(three|two|four) to go\\.$|^(one|four) left|^${N} to jump`,'i'),'run','next','turn','neat','rail','jump','time'),(c,x)=>num(x.slice(1).find(Boolean)!)===toGo(c)),
  rule('only one rail',said(/^One rail is all|Just the one down|one hole in it|One mistake, and|A rail for|^The rail was at|^Without|Since that rail|since that rail/i,'run'),c=>c.down.length===1),
  rule('where the rail was',at(new RegExp(`(?:rail was at|Without|board since|down since|down, at) ${L}`),'run'),(c,x)=>c.down.at(-1)?.label===x[1]),
- rule('second or later rail',said(/^two down|^another\.|^and another|^and (?:again|another)|second rail|two is a long way|for the fence crew|^three down|sort of round|oh dear|two down for/i,'rail','run'),c=>c.down.length>=(/three|sort of|oh dear|^and another\.$/i.test(c.t)?3:2)&&(!/^two|second/i.test(c.t)||c.down.length===2)),
+ rule('second or later rail',said(/^two down|^another\.|^and another|^and (?:again|another)|second rail|two is a long way|for the fence crew|^three down|sort of round|oh dear|two down for/i,'rail','run'),c=>c.down.length>=(/three down|sort of|oh dear|^and another\.$/i.test(c.t)?3:2)&&(!/^two|second/i.test(c.t)||c.down.length===2)),
  rule('the clear round has gone',said(/not clear any more|there goes the clear|clear has gone|out of the jump-off|first of the round|win\. It has gone|lead gone|^No\.$|one fence from a clear|sit back down|riding for a place/i,'rail'),c=>c.down.length===1&&!c.jumps.some(j=>j.wet)),
  rule('close to home',said(/^The last fence\. It|at the last\b|one fence from|so close to home/i,'rail','rub'),c=>toGo(c)<=(/home/.test(c.t)?3:0)),
  rule('it was up to him to win',said(/lead gone|the win\. It|sit back down/i,'rail'),c=>c.went.some(q=>!q.out&&!q.faults)),

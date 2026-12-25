@@ -8,6 +8,7 @@ import {Happens} from '../../../content/ride-events'
 import {busOf,type ArenaAudio} from '../../audio'
 import {Ghost} from '../../field'
 import {Impacts,RideClock,type Hit} from '../../impacts'
+import {shows} from '../../nature/run-of'
 import type {Run} from '../../run'
 import {empty,type RideEvent} from '../../sim'
 import {from} from '../../sound/yard'
@@ -61,13 +62,13 @@ export class Visitor extends Ghost{
    if(!r.finished&&!this.out)r.step(empty(),e);else(this.out??=new RideOut(r,c,this.aside(),halts)).tick(e)
    this.ear.step(c,r.s,r.rails)
   }
-  const k=max(0,1-(this.clock-this.since)/1.2),soft=k*k*(3-2*k);p.set(r.s)
+  const k=max(0,1-(this.clock-this.since)/1.2),soft=k*k*(3-2*k);p.set(r.s);shows(r,p)
   p[1]+=this.slip[0]*soft;p[2]+=this.slip[1]*soft;p[3]+=this.slip[2]*soft
  }
  // --- Before the line -----------------------------------------------------------------
  private follows(you:Run){
   const s=you.s,many=late+2;(this.past[this.n%many]??=new Float32Array(s.length)).set(s);this.n++
-  const q=this.past[(this.n-1-min(late,this.n-1))%many];this.pose!.set(q);this.lean=you.leanAt(q)
+  const q=this.past[(this.n-1-min(late,this.n-1))%many];this.pose!.set(q);shows(you,this.pose!);this.lean=you.leanAt(q)
   for(;this.steps[0]?.at<=s[0];this.steps.shift())this.ear.event({...this.steps[0].e,tick:s[0]},this.course,this.pose!)
  }
  // The guest has come over the line behind you. The round of its own begins where its legs

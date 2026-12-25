@@ -9,6 +9,7 @@ import {lay,living,rested} from './living-water'
 import {livingPools} from './living-shaders'
 import {runOf} from './run-of'
 import {turfHoles} from './turf-holes'
+import {plunging} from './plunge'
 import './brushed' // leaves, dust and splinters of a fence that he touched
 
 onVenue('living water',({scene,course,low})=>{
@@ -21,10 +22,15 @@ onVenue('living water',({scene,course,low})=>{
   update(s,_cam,rails){
    const water=runOf(rails)?.water,there=lay(water,s[0],low)
    if(near){near.visible=there;if(there)near.userData.settle(living.liveAt.value.x,living.liveAt.value.y)}
-   if(water)(flung?.userData.pour as ((all:readonly Splash[],tick:number)=>void)|undefined)?.(water.splashes,s[0])
+   // In the country the whole splash is thrown by plunge.ts.
+   if(water&&!course.land)(flung?.userData.pour as ((all:readonly Splash[],tick:number)=>void)|undefined)?.(water.splashes,s[0])
   },
   clear:rested,dispose:rested
  }
+})
+onVenue('plunge',({scene,course,low,sun})=>{
+ const thrown=course.land?plunging(scene,course,low,sun):undefined
+ return thrown&&{update:(s,cam,rails)=>thrown.update(s,cam,runOf(rails)),dispose:thrown.dispose}
 })
 // Performance keeps its painted prints.
 onVenue('holes',({scene,course,low,sun})=>{

@@ -95,7 +95,7 @@ export const talk=[
  }),
  ...caller('sum',{
   ta1:['That looked good. | It was really good.',{clean:true,rubs:0,stage:'first'}],
-  ta2:['Just the one rail. | Yeah, {railAt}. Shame.',{onlyRail:true,stage:'first'}],
+  ta2:['Just the one rail. | Yeah, {railAt}. Shame.',{onlyRail:true,stage:'first'},'onedown'],
   ta3:['{He} got away from {her} a bit, that time.',{faults:[12,70],stage:'first'}],
   ta4:['{Under} seconds inside the time. | Yeah, big stride, this horse, that’ll help in the jump-off.',{clean:true,under:[8,40],stage:'first'},'endtime'],
   ta5:['Hard to watch, that. | Yeah. Brought {him} home, though.',{time:[1,999],faults:[16,70],stage:'first'}],

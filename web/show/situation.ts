@@ -26,6 +26,10 @@ export type Situation={
  horse:{name:string,sex?:'mare'|'gelding'|'stallion',age?:number,colour?:string,last?:{city:string,faults:number,out?:boolean,place?:number},
   // Its last show: how many there were with this rider, this one counted.
   farewell?:number}
+ // Whoever is at the screen has ridden only a few such rounds, so what things cost is said.
+ learner?:boolean
+ // Two riders on one computer, in turns: this is the first of them or the second.
+ duo?:1|2
  // The clear round that brought this pair back for the jump-off.
  first?:{time:number,limit:number}
 }

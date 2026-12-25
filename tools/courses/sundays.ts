@@ -23,11 +23,11 @@ const day={version:22,mount:{...neutral,power:62,scope:66,care:58,courage:60},fa
 // `raised` remembers a course by its id, so every try has a name of its own.
 let name=0
 const fair=(c:Course)=>{const d=raised({...c,id:c.id+'-'+name++},120),r=[1,2,3].map(seed=>ridden(d,day,'good',{seed}).result);return r.every(q=>q.status===1&&q.score<=8)&&r.filter(q=>!q.score).length>=2}
-function pick(c:Course):{keep:number[],off:number[]}|undefined{
+export function pick(c:Course):{keep:number[],off:number[]}|undefined{
  const all=groups(c),use=[...all.keys()].filter(i=>all[i].g.every(g=>g.k===1&&g.part<3)),list:{z:number,keep:number[],b:Course}[]=[]
  const look=(keep:number[],at:number,efforts:number)=>{
   if(keep.length>5&&efforts>8&&efforts<13){
-   const b=small(c,keep);if(b&&b.len>360&&b.len<540){
+   const b=small(c,keep);if(b&&b.g.length>10&&b.len>360&&b.len<540){
     const gates=b.g.slice(1,-1),doubles=gates.filter(g=>g.part===1).length,turns=keep.filter((k,i)=>i&&k>keep[i-1]+1).length,gap=Math.max(...gates.map((g,i)=>i?len(g.p,gates[i-1].p):0))
     list.push({keep:[...keep],b,z:-Math.abs(b.len-430)*.03-Math.abs(efforts-11)*.8+Math.min(turns,4)*.7+(doubles===1?2:doubles===2?1.4:-1)-Math.max(0,gap-55)*.1+(gates.at(-1)!.l?.6:0)})
    }

@@ -1,3 +1,4 @@
+import {liftOn} from '../wild-relief'
 import * as T from 'three'
 import {Course} from '../../content/courses'
 import {arenaLight} from '../arena-light'
@@ -39,7 +40,7 @@ export function contactShadows(sc:T.Scene,c:Course,ring:boolean,court:boolean){
   const x=s[1],z=-s[2],dx=sin(s[3]),dz=cos(s[3])
   marks.forEach((o,i)=>{
    let a=i===4?0:s[48+i*4],b=i===4?0:s[50+i*4],u=x+dx*a+dz*b,v=z-dz*a+dx*b
-   const height=field(c,u,v)
+   const height=field(c,u,v)+liftOn(c,u,-v)
    o.position.set(u,height+(c.mode===2?.062:.006),v)
    o.rotation.y=-s[3]
    let opacity=i===4?.27*(1-clip(s[17]/.65))**2:contactShade(s[33]+s[49+i*4]-height)

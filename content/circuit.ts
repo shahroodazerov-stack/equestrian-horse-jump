@@ -3,7 +3,8 @@ import {world} from './world'
 import {finals} from './masters'
 import {variant} from './classes'
 import {tour} from './tour'
-import {dash,drawnAt,nightAt} from './drawn'
+import {dash,drawnAt,nightsAt} from './drawn'
+import {opened} from './opening'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
 import type {Conditions} from '../web/light/conditions'
@@ -50,9 +51,11 @@ export const builds=[
 export const tracks=[...ring,schooling]
 export function coursesAt(site:number):Course[]{
  if(!Number.isInteger(site)||!stops[site])throw Error('Invalid Grand Prix venue')
- return drawnAt(site)??formerly(site)
+ const drawn=drawnAt(site);if(drawn)return drawn
+ let list=begins.get(site);if(!list)begins.set(site,list=formerly(site).map((c,i)=>i<4?opened(c):c));return list
 }
-// What a venue offered before its own courses were drawn. In a ring that has become
+const begins=new Map<number,Course[]>()
+// What a venue offered before its own courses were drawn or began more kindly. In a ring that has become
 // smaller since then nobody can ride them again, but a saved ride still finds them.
 export function formerly(site:number):Course[]{
  if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
@@ -66,7 +69,7 @@ export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene=
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
-export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),nightAt(site)].flatMap(c=>c??[]))??(drawnAt(site)?named(id,formerly(site)):undefined)
+export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),...nightsAt(site)].flatMap(c=>c??[]))??named(id,formerly(site))
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')

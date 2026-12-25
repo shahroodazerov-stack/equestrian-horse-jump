@@ -1,3 +1,4 @@
+import {digs,drags} from './plough'
 import type {Hit} from '../impacts'
 import {hoofTake} from '../impacts'
 import {mix,type Takes} from './takes'
@@ -71,6 +72,8 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='caught')return [{group:'ring',take:takes.pick('ring',at+under,14),level:-3,rate:.9+.08*near(at+4),after:0},creak(-6,1.3,5200,.012)]
   // The rider comes down in the saddle.
   if(h.how==='sit')return [{group:'heave',take:takes.pick('heave',at+under,8),level:-5,rate:.88+.08*near(at),after:0},{group:'thud',take:takes.pick('thud',at+under,10),level:-10,rate:1.15,after:.006,cut:900}]
+  // The rider is pushed into the front of the saddle, and it takes the weight back when he stands.
+  if(h.how==='brace')return [creak(-5,.86,2600,digs),{group:'heave',take:takes.pick('heave',at+under,8),level:-4,rate:.84,after:h.late??0,cut:2600}]
   // Thin leather, and the bit moves in his mouth.
   if(h.how==='rein')return [creak(-5,1.22,5200),{group:'ring',take:takes.pick('ring',at+under,14),level:-11-5*near(at)**2,rate:.94+.1*near(at+4),after:.03}]
   const list:Layer[]=[{group:'creak',take:takes.pick('creak',at,14),level:-3-7*near(at),rate:rate*(.92+.16*near(at+3)),after:.01,cut:h.landed?undefined:3600}]
@@ -84,9 +87,16 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  if(kind==='scuff'&&h.how){
   const sand=h.on==='sand',thud=(level:number,rate:number,cut:number,after=0):Layer=>({group:'thud',take:takes.pick('thud',after?at+.25:at,10),level,rate:rate*(.96+.08*near(at)),after,cut})
   // The ground that goes with it.
-  const torn=(level:number,after:number):Layer=>({group:sand?'drag':'brush',take:takes.pick(sand?'drag':'brush',at^4,14),level,rate:.9+.1*near(at+2),after,cut:4200})
+  const torn=(level:number,after:number,part=.1875):Layer=>({group:sand?'drag':'brush',take:takes.pick(sand?'drag':'brush',at+part,14),level,rate:.9+.1*near(at+2),after,cut:4200})
   if(h.how==='scrape')return [{group:sand?'scrapesand':'scrape',take:takes.pick('scrape',at,8),level:-5,rate:.95+.1*near(at),after:0}]
   if(h.how==='skid')return [{group:sand?'skidsand':'skid',take:takes.pick('skid',at,6),level:-5,rate:.95+.1*near(at),after:0}]
+  // One long scrape, lower and duller the slower he gets, and then his whole weight comes
+  // forward again onto feet that stand.
+  if(h.how==='plough'){
+   const long=h.late??.4,one=(i:number)=>i%2?takes.pick('scrape',at+i/16,8):takes.pick('skid',at+i/16,6)
+   return [...drags(long).map(({after,slow},i):Layer=>({group:i%2?(sand?'scrapesand':'scrape'):sand?'skidsand':'skid',take:one(i),level:-5-9*slow,rate:1-.24*slow,after,cut:6500-4300*slow})),
+    thud(-6,.84,900,long),torn(-15,long+.02,.4375)]
+  }
   if(h.how==='body')return [{group:sand?'fallensand':'fallen',take:takes.pick('fallen',at,5),level:-4,rate:.96+.06*near(at),after:h.late??0}]
   // The knee gives, and the ground takes what the leg did not.
   if(h.how==='stagger')return [thud(-7,.96,2400),torn(-13,.03)]
@@ -104,6 +114,11 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  if(kind==='scuff'){
   const turf=h.turf||(h.grassMix??0)>.5
   return [{group:turf?'brush':'drag',take:takes.pick(turf?'brush':'drag',at,14),level:turf?-3:-5,rate:rate*(.95+.17*near(at)),after:0,cut:h.light?3400:5200}]
+ }
+ // The splash itself, the drops that come down again, and him under it.
+ if(h.how==='plunge'){
+  const one=takes.pick('plunge',at,3)
+  return [{group:'plunge',take:one,level:-3,rate:.86+.08*near(at),after:0},{group:'plunge',take:(one+1)%3,level:-13,rate:1.12,after:.16,cut:7000},{group:'thud',take:takes.pick('thud',at+.5625,10),level:-9,rate:.8,after:0,cut:500}]
  }
  const foot=kind==='grass'||kind==='earth'||kind==='sand'||kind==='water'
  if(!foot)return []

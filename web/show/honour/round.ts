@@ -79,8 +79,11 @@ export function bendAt(way:readonly P[],i:number,n=6){
 // Free ground on both sides without which three horses stay on the long side. In a bend, and
 // for ten metres after it, they need more, because a horse goes wide: so much for each metre
 // that it is tighter than ten.
+// And a horse at the slowest canter comes round in seven metres and a half, over six metres on
+// both sides. Where the fences ask for less the crew opens the track.
 const least=1.35,sharp=5,swings=.16
-export const narrow=(c:Course,way:readonly P[])=>way.filter((p,i)=>{const r=min(...[0,4,8,12,16,20].map(k=>bendAt(way,i-k)));return r<sharp||free(c,p[0],p[1])<least+swings*max(0,10-r)})
+const comes=7.5
+export const narrow=(c:Course,way:readonly P[])=>way.filter((p,i)=>{const r=min(...[0,4,8,12,16,20].map(k=>bendAt(way,i-k)));return r<sharp||bendAt(way,i,12)<comes||free(c,p[0],p[1])<least+swings*max(0,10-r)})
 export const clear=(c:Course,way:readonly P[])=>!narrow(c,way).length
 // The way round on this course, or nothing where there is none. Looking for it takes longer
 // than one picture may, so it is asked for while the ring is loaded, and kept.
