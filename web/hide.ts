@@ -156,7 +156,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      vec2 c_=R.xy-vec2(.80,1.27);l_=mix(l_,vec3(0.,normalize(c_.yx*vec2(1.,.6)+1e-4)).yxz,.5*exp(-dot(c_,c_)/.006));
      return normalize(l_+vec3(1e-5));}
     float haired_(float d,float which_,float near_,float strand_,float far_){
-     float share_=smoothstep(.0105,-.0095,d+.0045*strand_);
+     float share_=smoothstep(.0078,-.0070,d+.0045*strand_);
      return mix(share_,smoothstep(-.16,.16,share_*1.32-.16-which_),mix(.72,.90,near_)*(1.-.45*far_));}
     // Nearest and second nearest cell. Dapples are pale discs in a dark net.
     vec2 cells(vec3 p){vec3 i=floor(p),f=fract(p);float a=9.,b=9.;
@@ -371,7 +371,11 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // White markings show pink skin where the hair is thin.
     // The edge of a mark is a border a centimetre wide in which white and coloured hairs stand among each other: d says how far a place lies outside, in
     // metres, and every hair is the one or the other by its number. Torn as a line it was a cut-out with teeth.
-    #define HAIRED(d) haired_(d,which_,close_h,strand,far_h)
+    // Along the lay whole tufts, as thin as a straw and a finger's width long, lie over the border and point the way the hair runs: down the leg, down
+    // the face and outwards. comb_ is how far they reach.
+    float comb_=0.;if(R.y<.7||R.x>1.14&&R.y>1.36){bool leg_=R.y<.7;float s_=leg_?R.y:dot(R.xy,vec2(.64,-.768)),o_=leg_?0.:abs(R.z);vec3 c_=leg_?vec3(R.x*420.,s_*62.,R.z*420.):vec3((o_-.34*s_)*430.,s_*66.,3.+sign(R.z)*4.);
+     comb_=.0090*(cloud3(c_)-.5)+.0080*(cloud3(c_*vec3(2.1,1.7,leg_?2.1:1.)+7.)-.5);}
+    #define HAIRED(d) haired_((d)+comb_,which_,close_h,strand,far_h)
     float limb=front>.5?(side<.5?socks.y:socks.w):(side<.5?socks.x:socks.z),higher_=front>.5?(side<.5?sockOwn.y:sockOwn.w):(side<.5?sockOwn.x:sockOwn.z);limb+=higher_*smoothstep(.09,.24,limb);
     float edge=limb+.016*cloudB+.010*tuft_+.012*cloudA-.02*(R.x-centre)+step(.2,limb)*(.085*(cloud3(R*vec3(26.,6.,26.)+limb*9.)-.5)-.10*(R.x-centre));
     hideRing=0.;hideShorn=0.;hideWhite=limb>0.?HAIRED(R.y+.0060*hideFine-edge-step(.3,limb)*(.030*cloudA+.014*sin(atan(R.z-sign(R.z)*.167,R.x-centre)*2.+1.)))*step(R.y,.7):0.;
@@ -867,7 +871,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-40'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-42'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -878,7 +882,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-40-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-42-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
