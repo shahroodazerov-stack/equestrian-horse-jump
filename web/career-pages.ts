@@ -71,6 +71,7 @@ import {held} from './show/honour/when'
 import {because} from './yard/effect'
 import {eveningDue} from './yard/evening'
 import {gate as homeAtNight} from './yard/homecoming/rules'
+import {planned} from './yard/rides'
 import {evening as evenings} from '../content/yard/evening'
 import {keep} from './career/memory'
 import {lastHere,mark,named,ringNames,ringsLine} from './career/pages/wall'
@@ -150,6 +151,7 @@ export function careerPages(h:Host){
  const books=albums({life,memory,page:h.page,toast:h.toast})
  // The weeks at home: the trainer, a guest, the line of the next show. See career/home.
  const hosts=atHome({life,memory,plan,desk:now,drill:()=>drill(),flag:t=>fl(t),time:h.time,ride:(c,look,tired)=>{warming=session=trying=undefined;h.store();h.prime(c,look);h.ride(c,tired,0)}})
+ planned.of=()=>h.disk().career?.state?hosts.week():[]
  // What is wrong and what can be done. An old flaw of a horse is not told every
  // week: it stands on the page of that horse, where `asked` looks at it alone.
  let asked=0
