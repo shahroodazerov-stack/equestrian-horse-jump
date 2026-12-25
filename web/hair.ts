@@ -181,9 +181,10 @@ export function hairMaterial(o:Options){
    float lockTone=texture2D(strandMap,vec2(lockAt.x*.31+lockOf.r*3.7,lockAt.y*.045+lockOf.r),1.).r;
    float glint=(st.r-.5)*.34+(lockTone-.5)*.42*merge+(lockOf.r-.5)*.16;
    float gleam=mix(1.,clamp(.10+2.4*(lockTone-.18),.08,1.7),.85*merge);
+   ${o.thin?'// Under the strands lies the heart of the tail. It mirrors nothing, or a black tail is grey from afar.\n   gleam*=1.-.6*thin;':''}
   `).replace('#include <lights_fragment_begin>',`
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${o.strand?.scale?'.5*':''}${tail?'(.35+2.6*lockOf.r*lockOf.r)*1.5*':''}(1.+2.4*wet_)*vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0150,.0062,.0022)*smoothstep(.30,1.,lockOf.g))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${o.strand?.scale?'.5*':''}${tail?'(.25+5.*pow(lockOf.r,4.))*1.5*':''}(1.+2.4*wet_)*vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0150,.0062,.0022)*smoothstep(.30,1.,lockOf.g))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`
@@ -202,7 +203,7 @@ export function hairMaterial(o:Options){
     // the light from all sides, brown and not blue, for that light has been through it.
     vec3 round_=getIBLRadiance(V,N,.42);round_=mix(round_,dot(round_,vec3(.3,.6,.1))*vec3(1.10,.98,.88),.72);
     // Wet hair is black: the drops stand in for the gloss, and nothing scatters between the strands.
-    reflectedLight.indirectSpecular+=round_*(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':tail?'(.25+1.5*lockOf.r*lockOf.r)*hairSky*(.008+.060':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    reflectedLight.indirectSpecular+=round_*${o.thin?'(1.-.78*thin)*':''}(1.-(.64+.20*smoothstep(.35,1.,along))*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':tail?'(.09+1.5*pow(lockOf.r,4.))*hairSky*(.008+.060':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)
