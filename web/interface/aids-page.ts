@@ -41,7 +41,7 @@ const about=():Record<Name,Switch>=>({
  marks:{name:tr`Distance marks`,keys:[],yours:tr`Nothing is drawn in the ring.`,values:[tr`Off`,tr`Approach`,tr`Always`],does:['',tr`Take-off and number in the last strides.`,tr`Take-off and number from fence to fence.`]}
 })
 // What the rider has in hand with a switch off, for the line under the name of the page.
-const hold=():[Name,string][]=>[['line',tr`line`],['eye',tr`distance`],['takeOff',old()?tr`take-off`:tr`legs`],['balance',old()?tr`balance`:tr`reins`],['turn',tr`turns`],['seat',tr`seat`]]
+const hold=():[Name,string][]=>[['line',tr`line`],['eye',tr`distance|you ride`],['takeOff',old()?tr`take-off`:tr`legs`],['balance',old()?tr`balance`:tr`reins`],['turn',tr`turns`],['seat',tr`seat`]]
 const names=():Record<Preset,string>=>({guided:tr`Guided`,novice:tr`Novice`,club:tr`Club`,expert:tr`Expert`})
 let from='settings',at:Name|'set'='set'
 // Before a ride the page shows the switches that its riding knows: a weekend of a career

@@ -259,10 +259,12 @@ try{
  }
  if(only==='text'){
   // Which texts did not come through content/text? Names belong here, sentences do not.
-  const p=await open();await p.goto(base+(base.includes('?')?'&':'?')+'language=xx');await p.waitForSelector('.home')
+  // With SPEAK=de and SHOTS=folder it photographs every page in that language instead, for whoever translates.
+  const p=await open(),shots=process.env.SHOTS;await p.goto(base+(base.includes('?')?'&':'?')+'language='+(process.env.SPEAK||'xx'));await p.waitForSelector('.home')
   const found=new Map()
   for(const [name,path] of Object.entries({...routes,Career:['else','career']})){
    await visit(p,path)
+   if(shots){await p.waitForTimeout(350);await p.screenshot({path:shots+'/'+name.replace(/\W+/g,'-').toLowerCase()+'.png'})}
    for(const line of await p.evaluate(()=>{
     let html=document.querySelector('#ui').innerHTML,before
     do{before=html;html=html.replace(/⟦[^⟦⟧]*⟧/g,'')}while(html!==before)

@@ -1,7 +1,7 @@
 // What a round means, in one line, and which five lines of the standings are
 // shown. No page and no picture here, so the tests can read it.
 import {Ends} from '../../content/ride-events'
-import {counted,language,tr} from '../../content/text'
+import {counted,language,ordinal,tr} from '../../content/text'
 import {order,placeOf,programs,type Rival,type Session} from '../competition'
 import {overTime} from '../judging'
 import {parts} from './names'
@@ -20,7 +20,7 @@ export function roundRows(q:Session,horse:string):Row[]{
  return all.map(r=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?horse:'',...(r.out&&r.results.at(-1)?.status!==1?{}:{faults:+r.total.toFixed(2),time:timed(r)}),you:r.player}))
 }
 const suffix=(n:number)=>language!=='en'?'.':n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th'
-export const ordinal=(n:number)=>n+suffix(n)
+export {ordinal} from '../../content/text'
 // 2 and ND: the page sets them in two sizes.
 export const rankOf=(n:number):[string,string]=>[String(n),suffix(n)]
 // Why it ended early. Across the country it is the third stop that does it, in a ring the second.

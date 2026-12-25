@@ -5,9 +5,10 @@ import {tr} from '../../../content/text'
 import {skillOf,type Skill} from '../../../content/exercises'
 import {told} from '../../../content/home-line'
 import {easier} from '../../../content/home-words'
-import {places} from '../../../content/season-plan'
+import {dates,places,showOf} from '../../../content/season-plan'
 import type {Course} from '../../../content/courses'
 import type {Ride} from '../../vault'
+import {classes} from '../../contest'
 import type * as K from '../../career'
 import type {Desk} from '../desk'
 import type {Memory} from '../facts'
@@ -35,9 +36,9 @@ export function atHome(u:Uses){
   // Nothing where there is nothing to ride. Then the page is as it was.
   strip():string{
    const p=u.plan(),q=u.drill(),w=u.desk().weeks(p,!!q);next=w?.next;busy=false;if(!w)return ''
-   const duel=u.desk().duel(p),line=u.desk().line(p),s=stop(),place=s&&places[s.show.replace(/^\d+/,'')]
+   const duel=u.desk().duel(p),line=u.desk().line(p),s=stop(),place=s&&places[s.show.replace(/^\d+/,'')],show=s&&showOf(u.life().season,s.show),on=show?classes(show).map(k=>k.day+2):[]
    if(next?.k==='guest'&&duel&&typeof document!=='undefined')prepare(duel)
-   return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill,eases:eases(q.q)??q.q.gives}:{}),...(duel?{duel,says:greeting(u.life(),u.memory(),duel)}:{}),...(line?{line}:{})})
+   return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(show?{days:dates(show.week,Math.min(...on),Math.max(...on))}:{}),...(q?{drill:q.q,k:skillOf(q.q.course) as Skill,eases:eases(q.q)??q.q.gives}:{}),...(duel?{duel,says:greeting(u.life(),u.memory(),duel)}:{}),...(line?{line}:{})})
   },
   get next(){return next},
   // The same rides for the week of a horse in the yard, so that both name one plan.

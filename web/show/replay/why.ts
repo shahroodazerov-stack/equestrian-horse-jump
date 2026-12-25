@@ -3,7 +3,7 @@
 // sim/ride.cpp). The same sum is taken apart here, so the reason in the picture
 // is the one that really cost the rail. Rides from revision 22 on name the
 // cause themselves, and then theirs counts.
-import {tr} from '../../../content/text'
+import {small,tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
 import type {Cause} from '../../../content/ride-events'
 import {reason,type Why as Reason} from '../facts'
@@ -119,8 +119,8 @@ export const endWords:Row[]=[
  [f=>!!f.s.hoof?.down,f=>tr`${limbs[f.s.hoof!.limb]()}, ${cm(f.s.hoof!.air)} cm too low. The ${rail(f)} fell.`],
  [f=>!!f.s.hoof?.touched&&solid(f),f=>tr`${limbs[f.s.hoof!.limb]()} touched it.`],
  [f=>!!f.s.hoof?.touched,f=>tr`${limbs[f.s.hoof!.limb]()} on the ${rail(f)}. It stayed up.`],
- [f=>!!f.s.hoof&&f.s.hoof.air<.1&&solid(f),f=>tr`${cm(f.s.hoof!.air)} cm to spare, ${limbs[f.s.hoof!.limb]().toLowerCase()}.`],
- [f=>!!f.s.hoof&&f.s.hoof.air<.1,f=>tr`${cm(f.s.hoof!.air)} cm to spare over the ${rail(f)}, ${limbs[f.s.hoof!.limb]().toLowerCase()}.`],
+ [f=>!!f.s.hoof&&f.s.hoof.air<.1&&solid(f),f=>tr`${cm(f.s.hoof!.air)} cm to spare, ${small(limbs[f.s.hoof!.limb]())}.`],
+ [f=>!!f.s.hoof&&f.s.hoof.air<.1,f=>tr`${cm(f.s.hoof!.air)} cm to spare over the ${rail(f)}, ${small(limbs[f.s.hoof!.limb]())}.`],
  [f=>!!f.s.hoof&&f.j.kind==='oxer',f=>tr`${cm(f.s.hoof!.air)} cm to spare over the ${rail(f)}.`],
  // A wall or a plank has no rail to clear.
  [f=>!!f.s.hoof,f=>tr`${cm(f.s.hoof!.air)} cm to spare.`],

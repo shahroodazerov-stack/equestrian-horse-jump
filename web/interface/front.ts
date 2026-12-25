@@ -13,7 +13,7 @@ import {career} from '../app/pages/career'
 import {nextLesson,quickCourse,resumable} from '../app/pages/home'
 import {app} from '../app/state'
 import {announce,filesLink,legend,ui} from '../ui'
-import {counted,tr} from '../../content/text'
+import {counted,spelt,tr} from '../../content/text'
 import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
 import {giveBack} from './ladder-page'
@@ -55,7 +55,7 @@ export function now():Line{
  if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}
  if(learning)return {act:'lesson',name:tr`Ride`,fact:tr`Lesson ${n+1}: ${lessons[n].name}`}
  if(n<0&&!riding()&&firstOffer())return {act:'first-class',name:tr`Ride`,fact:tr`London, 1.10 m`}
- const c=quickCourse(),where=c.circuit?stops[c.circuit.site].city+', ':''
+ const c=quickCourse(),where=c.circuit?spelt(stops[c.circuit.site].city)+', ':''
  // What is still open there: the best place so far, until it is won.
  const best=app.disk.career?.places[c.id]??0,so=best>1?tr`, ${ordinal(best)} so far`:best?tr`, won`:''
  return {act:'ride',name:tr`Ride`,fact:where+titleOf(c)+so}
