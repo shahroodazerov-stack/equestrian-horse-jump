@@ -11,7 +11,7 @@ import {dusty} from './coat'
 import {eye,nearness,steady} from './eye'
 import {answer} from './answer'
 import {bed,grip,roundLeg,type Tool} from './grip'
-import {lipsOff,lipsOn} from './lips'
+import {lipsOff,lipsOn,parted} from './lips'
 import {motes} from './motes'
 import {settle} from './settle'
 import {touch,type Hit} from './touch'
@@ -39,6 +39,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:set.low}),head=eye(seed),air=motes(set.world,set.sun),unshoe=shod(l.feet),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>(),he=answer(m,seed)
  const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0}
+ // The lip that goes long is the upper one alone, so they have to come apart.
+ if(!set.low)parted(l)
  const calm=settle(9),ticks=ticking();let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
  const ray=new T.Raycaster(),beside=new T.Ray(),aim=V(),face=V(),normal=V(0,0,-1),spot=V(),way=V(),lift=V(),up=V(),high=V(0,.8,0),root=new T.Matrix4(),floor=new T.Matrix4(),px={x:0,y:0,on:false},tip=V(),held=V(),stood=V(),lift_=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  // Where one stands does not go with him when he steps aside.
@@ -149,7 +151,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   const round=-flank*(.26+.75*ease((.30-(a.x>5?.5:a.x))/.85)),goes=(1-s.lifted)*(1-ease(s.lifted))
   // The nose goes to the hand, or to the arm behind it, and pushes.
   const nose=tip.copy(spot).lerp(hand.right.elbow,.52).applyMatrix4(lift_.copy(root).invert()).add(held.set(.17-.11*a.nudge,.02+.03*a.nudge,0));nose.x=clip(nose.x,.30,1.0);nose.y=Math.max(1.22,nose.y);nose.z=flank*Math.max(.40,Math.min(.66,nose.z*flank));nose.applyMatrix4(root)
-  const lids=Math.max(.46*bliss,.40*a.low*(1-tight),.72*soft,.5*a.sigh);mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,a.low,soft)*(1-tight);mood.rest[0]=Math.max(bliss,a.low,soft)*(1-tight)
+  const lids=Math.max(.46*bliss,.40*a.low*(1-tight),.72*soft,.5*a.sigh);mood.white=.55*tight*(1-.4*gone);mood.lid=.42*Math.max(bliss,a.low,soft)*(1-tight);mood.rest[0]=Math.max(a.low,soft)*(1-tight)*(1-bliss)
   const swish=a.swish<0?0:Math.min(1,a.swish*5,(1.1-a.swish)*3)*(a.swish<1.1?1:0)
   return {place:stood,heading,
    // The ear on your side goes to the hand and stays there for a while. The eye is there
@@ -174,6 +176,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   step(dt:number,h:Hand,width:number,height:number,still?:boolean){ticks(dt,h,(d,at)=>tick(d,at,width,height,still??steady()));if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},get last(){return now},
+  lips(){return pose?l.lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):V()},
   // Where a point of the standing body is in the picture now.
   screen(p:T.Vector3){const q=body.carried(p).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
   share,

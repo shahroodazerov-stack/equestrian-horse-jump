@@ -97,7 +97,7 @@ export function answer(m:Manner,seed:number){
   // The way his face is made up, besides what the pose does.
   lip(){
    const t=s.t,b=s.bliss,work=soft(b*1.7)*(1-.8*s.come),chews=s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7):0,hangs=s.low*(1-s.sore)
-   return [work*(.55*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(.62+.24*sin(2*PI*1.9*t+.8))+.55*s.nudge+.12*s.come,work*(.22+.22*sin(2*PI*2.3*t+2)),.34*work+.25*s.nudge+.35*hangs*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
+   return [work*(.62*sin(2*PI*1.72*t+seed)+.30*sin(2*PI*2.9*t+1.3*seed)+.12*sin(2*PI*5.3*t))+.30*chews*sin(2*PI*1.3*t),work*(2.15+.55*sin(2*PI*1.9*t+.8))+.55*s.nudge+.12*s.come,work*(.30+.30*sin(2*PI*2.3*t+2)),-.45*work+.25*s.nudge+.35*hangs*(1-chews)-.5*chews*(.5+.5*sin(2*PI*1.3*t))] as [number,number,number,number]
   },
   get chews(){return s.blow>2.2?bump(s.blow,2.2,.3,2.2,.7):0}
  }
