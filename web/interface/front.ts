@@ -15,6 +15,7 @@ import {announce,filesLink,legend,ui} from '../ui'
 import {counted,tr} from '../../content/text'
 import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
+import {giveBack} from './ladder-page'
 import {isFirstNight} from './first-class'
 import {firstOffer,nightWaits} from './first-class-page'
 import {horseAt} from './pictures'
@@ -54,6 +55,7 @@ function lines():[Line[],Line[]]{
   [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
 }
 export function front(){
+ giveBack()
  const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'ring'}],[{act:'settings',name:tr`Settings`}]]:lines(),p=entrant()
  ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':`<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b><span>${entryName(quickCourse(),app.horse)}</span></p>`}</header><nav class="modes" aria-label="${tr`Main menu`}">${big.map(line).join('')}<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}</nav><footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span>${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
  announce(tr`${game}. Main menu.`)

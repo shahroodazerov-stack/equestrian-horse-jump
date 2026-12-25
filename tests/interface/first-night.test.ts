@@ -38,3 +38,6 @@ function ride(c:Course,k:number,idle=false){
 const n=16,all=Array.from({length:n},(_,k)=>ride(c,k)),home=all.filter(q=>q.done).length,clear=all.filter(q=>q.done&&!q.score).length,rosette=all.filter(q=>placed(q.place,20)).length
 if(process.env.LIST)console.log(all.map(q=>`${q.done?q.score:'E'+q.score+'@'+q.at}/${q.time.toFixed(0)}/${q.place}`).join(' '),'nobody at the leg',Array.from({length:4},(_,k)=>ride(c,k,true)).map(q=>`${q.done?q.score:'E'}/${q.time.toFixed(0)}`).join(' '))
 console.log(`Paris, the first night: ${home} of ${n} get round, ${clear} clear, ${rosette} with a rosette`)
+assert.ok(home>=13&&clear>=2&&rosette>=3)
+// Whoever only looks on does not get round: the leg is what keeps the horse going.
+assert.ok([0,1].every(k=>!ride(c,k,true).done),'Nobody at the leg')

@@ -386,12 +386,12 @@ try{
  if(!only||only==='lesson'){
   // The first lesson on his own legs, in a beat that is only roughly the horse's. The
   // other eight with all the help there is: the hands never hold anything.
-  const p=await open()
+  const p=await open(),second=()=>p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='lesson1';document.querySelector('.home nav').append(b);b.click()})
   await act(p,'lesson')
   for(let n=0;n<9;n++){
    if(n===1){
     await p.evaluate(()=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');delete c.aids;localStorage.setItem('athens-04',JSON.stringify({...c,help:0}))})
-    await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>window.ride());await act(p,'lesson')
+    await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>window.ride());await second()
    }
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
    if(await p.locator('#card').count())assert.match(await p.locator('#card').textContent(),new RegExp('Lesson '+(n+1)))
@@ -416,7 +416,16 @@ try{
     await act(p,'whole')
    }
    // The plate has the cursor: from the finish to the next start it is one key.
-   if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
+   if(!n){
+    // After the first jump it is Paris that waits, with the line kept by the horse and the leg
+    // in the rider's hands. The main menu knows it as well, and the helps go back afterwards.
+    const helps=()=>p.locator('[data-act=aids]').innerText()
+    assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');assert.match(await p.locator('.before header').innerText(),/^Paris\s+Grand Prix, 1\.20 m\s/i)
+    await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+    assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
+    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/);await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+    await act(p,'settings');await act(p,'tab0');assert.match(await helps(),/Club/,'What was lent for Paris is back')
+   }else if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   // After the first course the strength of the others is offered, once, with
   // what was seen, and one press takes it to the first class.
