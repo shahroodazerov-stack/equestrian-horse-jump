@@ -24,14 +24,15 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // of that stays in the loin and does not reach the shoulders. waits: how far he sits down for the last strides.
 // What the lens behind him sees of it. elbow: how far out he carries them, metres. shoulders: how high. sway: how much
 // the trunk goes from side to side with the stride, radians. crook: how much he always hangs to one side.
-type Manner={most:number,least:number,lean:number,gap:number,hinge:number,loin:number,waits:number,back:number,elbow:number,shoulders:number,sway:number,crook:number}
+// breath: how far his elbows go out and in with the stride, metres.
+type Manner={most:number,least:number,lean:number,gap:number,hinge:number,loin:number,waits:number,back:number,elbow:number,shoulders:number,sway:number,crook:number,breath:number}
 const six:readonly Manner[]=[
- {most:.92,least:.02,lean:.29,gap:.034,hinge:1.00,loin:.62,waits:.50,back:0,elbow:.004,shoulders:-.004,sway:.022,crook:.01},      // Elena, soft and near the leather
- {most:1.0,least:.10,lean:.25,gap:.056,hinge:1.35,loin:.40,waits:.22,back:.012,elbow:.052,shoulders:0,sway:.062,crook:-.03},   // Marcus, far forward and lively
- {most:1.0,least:.12,lean:.29,gap:.070,hinge:.40,loin:.15,waits:.18,back:.004,elbow:-.012,shoulders:.024,sway:0,crook:.046},    // Marta stands on stiff knees
- {most:.90,least:0,lean:.20,gap:.032,hinge:.70,loin:.60,waits:.66,back:.004,elbow:.022,shoulders:-.01,sway:.01,crook:0},      // Halvard, tall, waits for the horse
- {most:1.0,least:.45,lean:.25,gap:.058,hinge:1.20,loin:.50,waits:.12,back:0,elbow:.03,shoulders:.004,sway:.056,crook:-.012},      // Luana is never quite in the saddle
- {most:1.0,least:0,lean:.27,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004,elbow:-.004,shoulders:-.014,sway:0,crook:0}       // Valentin, as in the book
+ {most:.92,least:.02,lean:.22,gap:.034,hinge:1.00,loin:.62,waits:.50,back:0,elbow:.004,shoulders:-.004,sway:.022,crook:.01,breath:.005},      // Elena, soft and near the leather
+ {most:1.0,least:.10,lean:.18,gap:.056,hinge:1.35,loin:.40,waits:.22,back:.012,elbow:.052,shoulders:0,sway:.062,crook:-.03,breath:.023},   // Marcus, far forward and lively
+ {most:1.0,least:.12,lean:.22,gap:.070,hinge:.40,loin:.15,waits:.18,back:.004,elbow:-.012,shoulders:.024,sway:0,crook:.046,breath:.001},    // Marta stands on stiff knees
+ {most:.90,least:0,lean:.13,gap:.032,hinge:.70,loin:.60,waits:.66,back:.004,elbow:.022,shoulders:-.01,sway:.01,crook:0,breath:.003},      // Halvard, tall, waits for the horse
+ {most:1.0,least:.45,lean:.18,gap:.058,hinge:1.20,loin:.50,waits:.12,back:0,elbow:.03,shoulders:.004,sway:.056,crook:-.012,breath:.018},      // Luana is never quite in the saddle
+ {most:1.0,least:0,lean:.20,gap:.047,hinge:.90,loin:.60,waits:.45,back:.004,elbow:-.004,shoulders:-.014,sway:0,crook:0,breath:.003}       // Valentin, as in the book
 ]
 export type Light={up:number}&Omit<Manner,'most'|'least'|'waits'>
 export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend:number):Light{
@@ -45,13 +46,15 @@ export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend
  const against=smooth(b.against*1.2),back_=b.long
  const down=1-(1-.52*turn)*(1-.42*held)*(1-h.waits*near)*(1-.95*sits)*(1-.40*takes)*(1-.85*against)*(1-.5*back_)
  const full=max(0,h.most+.12*forward+.10*min(2,s[St.Perch]))
- return {up:pace*max(h.least*full*(1-.9*sits),full*(1-down)),lean:h.lean,gap:h.gap,hinge:h.hinge,loin:h.loin,back:h.back,elbow:h.elbow,shoulders:h.shoulders,sway:h.sway,crook:h.crook}
+ // Out of a landing he opens first and looks up for the next fence, and then he goes forward again.
+ const opens=!a?1:s[19]>=0?1-.45*smooth(s[19]):.55+.45*smooth((a.since-.40)/.55)
+ return {up:pace*max(h.least*full*(1-.9*sits),full*(1-down)),lean:h.lean*opens,gap:h.gap,hinge:h.hinge,loin:h.loin,back:h.back,elbow:h.elbow,shoulders:h.shoulders,sway:h.sway,crook:h.crook,breath:h.breath}
 }
 // The same man from behind: it comes on top of what the horse does to him (ride-state.ts).
 export function mannered(p:Bearing,l:Light,phase:number,canter:number):Bearing{
  const on=canter*min(1,l.up),wave=l.sway*(Math.cos(phase-3.4)+.25*Math.cos(2*phase-1))
  p.sway+=on*(l.crook+wave);p.across-=on*.10*(l.crook+wave);p.face-=on*.55*(l.crook+wave);p.shoulders[1]+=on*l.shoulders
  // His elbows breathe with it, in time with those of ride-behind.ts.
- for(const i of [0,1])p.elbow[i]+=on*(l.elbow+.22*l.sway*Math.cos(phase+.40-.30*i))
+ for(const i of [0,1])p.elbow[i]+=on*(l.elbow+l.breath*Math.cos(phase+.40-.30*i))
  return p
 }
