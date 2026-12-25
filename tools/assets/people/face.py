@@ -21,7 +21,7 @@ SHAPES = [
     ('browDownL', dict(browDownLeft=1)), ('browDownR', dict(browDownRight=1)),
     ('browIn', dict(browInnerUp=1)), ('browOut', dict(browOuterUpLeft=1, browOuterUpRight=1)),
     # The cheek that comes up and the lower lid that tightens: without them a smile stops at the mouth.
-    ('cheekL', dict(cheekSquintLeft=1.05, eyeSquintLeft=.90)), ('cheekR', dict(cheekSquintRight=1.05, eyeSquintRight=.90)),
+    ('cheekL', dict(cheekSquintLeft=.80, eyeSquintLeft=.95)), ('cheekR', dict(cheekSquintRight=.80, eyeSquintRight=.95)),
     ('wide', dict(eyeWideLeft=1, eyeWideRight=1)),
     ('smileL', dict(mouthSmileLeft=1.3, mouthDimpleLeft=.25)), ('smileR', dict(mouthSmileRight=1.3, mouthDimpleRight=.25)),
     ('jaw', dict(jawOpen=1)), ('press', dict(mouthPressLeft=.6, mouthPressRight=.6, mouthRollLower=.5, mouthRollUpper=.35)),
@@ -62,6 +62,8 @@ def round_the_eye(h, data):
             a, b = v0 - c, v - c; la, lb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1); way = np.linalg.norm(v - v0, axis=1); near = (la < r + .004) & (way > 1e-5)
             th = np.arccos(np.clip(b[:, 0] / np.maximum(lb, 1e-9), -1, 1)); rc = .0086; x0 = r * np.cos(.375) - np.sqrt(rc ** 2 - (r * np.sin(.375)) ** 2)
             bulge = np.where(th < .42, x0 * np.cos(th) + np.sqrt(np.maximum(rc ** 2 - (x0 * np.sin(th)) ** 2, 0)), r); need = np.maximum(r, bulge) + .0004 + way ** 2 / (7 * r)
+            # What lies behind the lids, nearer than the ball is thick, stays as deep as it was. Pushed out by three movements at once it came through the skin beside the eye as a dark crack.
+            need = need - np.maximum(0, r + .0004 - la)
             v = np.where((near & (lb < need))[:, None], c + b * (np.maximum(lb, need) / np.maximum(lb, 1e-9))[:, None], v)
         return v
     return out
@@ -101,14 +103,22 @@ def bake(lib, which, out, data):
         for _ in range(14): s = .35 * s + .65 * (near_ @ s) / many_[:, None]
         return d + (s - d) * far_
     P, N = [], []; clear = round_the_eye(h, data)
+    # Smile and squint were scanned one at a time. Added up they blew the cheek into a ball, so it rises as far and swells half as much.
+    ramp = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); R1 = V1 - E; apple = ramp(abs(R1[:, 2]), .022, .036) * ramp(R1[:, 1], -.064, -.046) * ramp(-R1[:, 1], .004, .018) * ramp(R1[:, 0], -.07, -.05)
+    # Where a laugh lays its fold: out and up, from beside the wing of the nose to beside the corner of the mouth.
+    spots = [R1[np.searchsorted(k, a)] for a in (203, 712)]; mirror = [R1[:len(k)][cKDTree(R1[:len(k)]).query(p * [1, 1, -1])[1]] for p in spots]
+    fold = [round(float(x), 5) for (z, y), m, (dz, dy) in zip([(p[2], p[1]) for p in spots], mirror, [(0, 0), (.0085, -.001)]) for x in ((z - m[2]) / 2 + dz, (y + m[1]) / 2 + dy)]; print('   fold', fold)
     # The strap stays where it is when the cheek swells. Beside it the skin may slide and sink but not come out, or it swallows the strap.
-    hide = g.get('hide'); tight = np.zeros(len(at)); outward = skin['NORMAL'] / np.maximum(np.linalg.norm(skin['NORMAL'], axis=1, keepdims=True), 1e-9)
+    # part.mjs has put it into the file of the clothes.
+    suit = f'{out}/{name}-suit.glb'; hide = g.get('hide') or (model(suit)['hide'] if os.path.exists(suit) else None); tight = np.zeros(len(at)); outward = skin['NORMAL'] / np.maximum(np.linalg.norm(skin['NORMAL'], axis=1, keepdims=True), 1e-9)
     if hide:
         tight = np.clip((.030 - cKDTree(hide['POSITION']).query(skin['POSITION'])[0]) / .022, 0, 1); tight = tight * tight * (3 - 2 * tight); tight[inside] = 0
     for title, mix in SHAPES:
         if h.worn: d = h.worn.way(mix)
         else: d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
-        V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); V2 = arch(V1, V2) if title[:3] in ('smi', 'gri', 'nos', 'pre', 'dow') else V2; p = (V2 - V1)[own] @ M.T; n = (soft_(normals(V2, F1) - n0) * (.8 if title[:3] in ('smi', 'che', 'nos') else 1.))[own] @ M.T
+        V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); V2 = arch(V1, V2) if title[:3] in ('smi', 'gri', 'nos', 'pre', 'dow') else V2
+        if title[:3] in ('smi', 'che'): V2 = V2 - n0 * (np.maximum(((V2 - V1) * n0).sum(1), 0) * .5 * apple)[:, None]
+        p = (V2 - V1)[own] @ M.T; n = (soft_(normals(V2, F1) - n0) * (.8 if title[:3] in ('smi', 'che', 'nos') else 1.))[own] @ M.T
         h.raw = raw + (0 if h.worn else sum(lib.target('faceunits/' + t) * a for t, a in mix.items())); p[inside] = (teeth(h, data, E, mix)[0] - still)[tooth] @ M.T; n[inside] = 0; h.raw = raw
         if title not in ('jaw', 'press', 'blow'): p = p - outward * (np.maximum((p * outward).sum(1), 0) * tight)[:, None]
         # The skin follows only as far as it hangs on the head.
@@ -123,7 +133,7 @@ def bake(lib, which, out, data):
     for (title, _), p, n in zip(SHAPES, P, N):
         on = np.flatnonzero((np.linalg.norm(p, axis=1) > 1.6e-4) | (np.linalg.norm(n, axis=1) > .05)); s = abs(p).max() / 32767
         shapes.append(dict(name=title, count=len(on), scale=s)); body += [(on + 1).astype('<u2'), np.round(p[on] / s).astype('<i2').ravel(), np.round(np.clip(n[on], -1, 1) * 127).astype('i1').ravel()]
-    head = json.dumps(dict(rows=int(moves.sum()) + 1, skin=ns, strand=len(parent), shapes=shapes), separators=(',', ':')).encode(); head += b' ' * (-(len(head) + 4) % 4)
+    head = json.dumps(dict(rows=int(moves.sum()) + 1, skin=ns, strand=len(parent), fold=fold, shapes=shapes), separators=(',', ':')).encode(); head += b' ' * (-(len(head) + 4) % 4)
     data = struct.pack('<I', len(head)) + head + rows.tobytes() + b''.join(b.tobytes() + b'\0' * (len(b.tobytes()) % 2) for b in body)
     path = f'{out}/{name}-face.bin'; open(path, 'wb').write(data); print(path, len(data) // 1024, 'KB', int(moves.sum()), 'rows')
 

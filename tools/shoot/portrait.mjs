@@ -4,7 +4,7 @@
 // profile, near, nearother, eye, eyes, mouth, nape, chest, side (chest from the quarter). Fields: gaze, raise, close and anything of
 // the rider's kit, as in skin=5 or hair=blonde, like=1 to 5 for a face from web/faces/kin.ts, and the movements of face-shapes.ts: jaw=.3.
 // Views hand handtop handin handfront show the right hand: grip=0 to 1, flat=0 to 1. coat back backside show the coat at 2 m, rear and rearside the helmet and the knot from behind, tails and tailside the skirts.
-// browDown, cheek, smile and nose stand for both sides. heat=1 is a face after a long ride. mode=1 is the tailcoat, mode=2 cross-country, low=1 Performance. EACH=dir keeps single pictures.
+// browDown, cheek, smile and nose stand for both sides. heat=1 is a face after a long ride. nod=.5 leans the whole person forward, view bow looks at that from above and beside. View temple shows the hair round the ear from where its single hairs are drawn: nape stands too near for them. mode=1 is the tailcoat, mode=2 cross-country, low=1 Performance. EACH=dir keeps single pictures.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const shapes=['heat','tears','browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow','grin']
@@ -23,7 +23,7 @@ try{
  const done=[]
  for(const s of shots){
   const [w,light,view,...rest]=s.split(':'),o={gaze:0,raise:.05,close:0,frames,kit:{},feel:{}}
-  for(const q of rest){const [k,v]=q.split('=');if(k in o&&k!=='kit'||k==='grip'||k==='flat')o[k]=+v;else if(k==='smile'||k==='cheek'||k==='browDown'||k==='nose')for(const s of 'LR')o.feel[k+s]=+v;else if(shapes.includes(k))o.feel[k]=+v;else o.kit[k]=/^[0-9a-f]{6}$/.test(v)?'#'+v:v}
+  for(const q of rest){const [k,v]=q.split('=');if(k in o&&k!=='kit'||k==='grip'||k==='flat'||k==='nod')o[k]=+v;else if(k==='smile'||k==='cheek'||k==='browDown'||k==='nose')for(const s of 'LR')o.feel[k+s]=+v;else if(shapes.includes(k))o.feel[k]=+v;else o.kit[k]=/^[0-9a-f]{6}$/.test(v)?'#'+v:v}
   const {png,ms}=await p.evaluate(a=>window.shoot(...a),[+w,light,view,o]);done.push(png);console.log(s,ms)
   if(process.env.EACH){mkdirSync(process.env.EACH,{recursive:true});writeFileSync(process.env.EACH+'/'+s.replaceAll(':','-')+'.png',Buffer.from(png,'base64'))}
  }

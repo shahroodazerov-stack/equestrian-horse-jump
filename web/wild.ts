@@ -31,7 +31,7 @@ import {follow} from './wake'
 import {resting} from './flush'
 import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
-import {sunbeams} from './sunbeams'
+import {skylights,sunbeams} from './sunbeams'
 import {stones} from './nature/stones'
 import {haze} from './nature/haze'
 import {wayside} from './nature/wayside'
@@ -40,9 +40,12 @@ import {settle,type Field} from './wild-homes'
 import {footpaths} from './nature/park'
 import {planOf} from './nature/moments'
 import {wayOf} from './nature/progress'
-import {growRooms,inRoom,narrow,shaftsOf} from './nature/rooms'
+import {dryFeet} from './nature/rooms-things'
+import {growRooms,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {buildRooms} from './nature/rooms-build'
-import {lavender,rowAt,tilled,widened} from './lavender'
+import {loadBark} from './nature/roots'
+import {petals} from './nature/petals'
+import {berth,lavender,rowAt,through,tilled,widened} from './lavender'
 
 const deg=Math.PI/180
 export const landSun=(id:string)=>{const [e,a]=biomes[id].sun;return V(44*Math.cos(e*deg)*Math.sin(a*deg),44*Math.sin(e*deg),-44*Math.cos(e*deg)*Math.cos(a*deg))}
@@ -54,7 +57,7 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined,loadBark(id)]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }
@@ -116,7 +119,7 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
   if(palms>.655)return deal(q(),['palm3',.62,14],['palm3',.18,8.5],['banana0',.08,5],['giant4',.12,9])
   // Three trees that one knows from afar: the embauba with its silver hands wherever light fell in, the quaresmeira in
   // purple at the edge, and here and there an ipe that has dropped its leaves and stands in gold.
-  if(d<20)return deal(q(),['giant4',.28,10.5],['giant4!',.09,9],['giant3',.235,23],['palm3',.15,12.5],['treefern0',.10,4.6],['banana1',.05,5.4],['giant5',.05,12],['giant6',.05,7.6],['giant2',.04,31]);
+  if(d<20)return deal(q(),['giant4',.28,10.5],['giant4!',.09,9],['giant3',.28,23],['palm3',.15,12.5],['treefern0',.10,4.6],['banana1',.05,5.4],['giant5',.05,12],['giant6',.05,7.6],['giant2',.04,31]);
   if(d>42&&noise(x*.045+71,v*.045+2)>.76)return ['bamboo0',10]
   if(noise(x*.034+88,v*.034+19)*.8+noise(x*.13,v*.13+9)*.2>.66)return deal(q(),['giant5',.50,14.5],['giant5',.16,10],['giant4!',.16,11],['giant3',.18,24])
   // Behind the front row the trees of the shade close the view with a dark wall.
@@ -305,7 +308,7 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  // Trees along the crest of a waterfall, growth on its ledges and at its foot.
  const wall=wallOf(r);if(wall)for(let i=0;i<(low?90:210);i++){
   const t=(q()-.5)*150,e=Math.abs(t),k=i%5,[x,v]=wall.at(t,k===0?-9-9*q():k===1?6+6*q():0);if(e<wall.W+(k<2?3:1.5))continue
-  if(k===0){const kind=q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub';add(kind,x,v,(c.land==='jungle'?11:9)*(.6+.7*q()),.12,c.land==='alps'&&kind!=='scrub'?'spruce0':undefined)}else if(k===1)add('scrub',x,v,1.1+1.9*q(),.1)
+  if(k===0){const kind=q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub';add(kind,x,v,(c.land==='jungle'?11:9)*(.6+.7*q()),.12,c.land==='alps'&&kind!=='scrub'?'spruce0':undefined)}else if(k===1){if(free(x,v,1))add('scrub',x,v,1.1+1.9*q(),.1)}
   else{const h=.12+.8*q(),p=wall.point(t,h);if(p)plan.push({kind:'scrub',x:p[0],y:p[1]-.35,z:p[2],h:.8+1.5*q()*(c.land==='jungle'?1.5:1),w:1.1+1.6*q(),yaw:q()*6.283,tint:.75+.5*q()})}
  }
  if(wall)for(let i=0;i<(low?70:230);i++){
@@ -341,7 +344,7 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  nettle:(x,v,wood,d)=>smooth(.60,.72,noise(x*.07+77,v*.07)*.65+noise(x*.27,v*.27+5)*.35)*smooth(.08,.25,wood)*smooth(5,8,d),
  thistle:(x,v,wood,d)=>smooth(.62,.78,noise(x*.055+13,v*.055+29)*.6+noise(x*.3+9,v*.3)*.4)*smooth(4.4,7,d)*(1-smooth(.1,.35,wood)),
  // Ling lies over a moor in mats as wide as a room, with grass between them.
- heather:(x,v,wood,d,wet)=>1.9*smooth(.46,.55,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
+ heather:(x,v,wood,d,wet)=>3.6*smooth(.44,.53,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
  rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
 }
 // Under cherries ferns stand in colonies, two kinds that keep to their own patches, tall in the middle and small at the edge.
@@ -384,9 +387,11 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
  const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavandin']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity,low);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
- const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
+ const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,rx=0,rv=0,away=false,oa=Infinity,ob=Infinity,stale=true
  const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',west=c.land==='alps',japan=c.land==='blossom',habit=(k:string)=>japan?underCherries[k]:k==='heather'&&!moor?undefined:stand[k],planned=!japan&&b.herbs.some(h=>habit(h[0])),
   high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
+ // Beside the way through the lavender it stands nearer than in the other fields.
+ const own=fields.filter(f=>'berth' in f),near_=(x:number,v:number)=>own.length>0&&r.near(x,v)>4.9&&rowAt(own,x,v)!==undefined
  function fill(a:number,e:number){
   const index=wrap(a)*grid+wrap(e),cell=cells[index];if(cell.x===a&&cell.v===e)return
   cell.x=a;cell.v=e
@@ -400,31 +405,38 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
     while(main<w.length&&(p-=w[main])>0)main++
     if(main===w.length)main=planned?-1:main-1
    }
-   const t=index*amount+i;const loose=main<0||['bracken','thistle'].includes(b.herbs[main]?.[0])||!planned?3:1.5;let u=x+loose*(q()+q()-1),o=v+loose*(q()+q()-1),row:ReturnType<typeof rowAt>;if(fields.length){const e1=(a+(i*.7548776662+.13*q())%1)*width,e2=(e+(i*.5698402910+.37)%1)*width;row=rowAt(fields,e1,e2);if(row){u=row[0];o=row[1]}}const lost=!row&&fields.length>0&&rowAt(fields,u,o)!==undefined
+   const t=index*amount+i;const loose=main<0||['bracken','thistle'].includes(b.herbs[main]?.[0])||!planned?3:moor&&b.herbs[main][0]==='heather'?.85:1.5;let u=x+loose*(q()+q()-1),o=v+loose*(q()+q()-1),row:ReturnType<typeof rowAt>;if(fields.length){const e1=(a+(i*.7548776662+.13*q())%1)*width,e2=(e+(i*.5698402910+.37)%1)*width;row=rowAt(fields,e1,e2);if(row){u=row[0];o=row[1]}}const lost=!row&&fields.length>0&&rowAt(fields,u,o)!==undefined
    const y=r.height(u,o),d=r.near(u,o);let k=q()<.82||planned?main:Math.floor(q()*b.herbs.length);const none=k<0;if(none)k=0
    const wild=.6+.4*noise(u*.11+3,o*.11),open=none?0:c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
    if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=kinds[reeds]==='rush'?.9+.5*q():1.35+.5*q()}}
    else{const sea=o-l.strand;if(sea>-15||y<.35)s=0;if(noise(u*.05,o*.05+5)<.46)s*=Number(q()<.1)}
    if(r.kept(u,o)>.2)s=0
-   if(row)s=row[2]&&r.near(u,o)>7?1.02+.34*q():0;else if(lost)s=0
+   if(row)s=row[2]&&(r.near(u,o)>berth||near_(u,o))?1.02+.34*q():0;else if(lost)s=0
    if(japan&&underCherries[b.herbs[k][0]])s*=.42+1.05*smooth(.38,.68,noise(u*.34+9,o*.34))
    const sx=(r.height(u+.4,o)-y)/.4,sz=(r.height(u,o-.4)-y)/.4,flat=b.herbs[k][0]==='leaves'||b.herbs[k][0]==='petals'
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
+   // Ling is a low cushion, wider than it is high, and the cushions grow into each other.
+   if(moor&&!row&&b.herbs[k][0]==='heather')matrix.scale(size.set(1.42,.74,1.42))
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
    kind[t]=row?rows:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
    // Ling late in its season: mauve, and brown where it has gone over.
    // Montana in June: each lupin its own blue, some faded, one in thirty nearly white. The yellow suns of balsamroot stand in sheets between them.
    if(west&&b.herbs[k][0]==='lupin'){const own=q(),old=q();if(own>.967)tints.set([z*1.7,z*1.62,z*1.22],3*t);else tints.set([z*(.82+.30*own+.12*old),z*(.84+.12*old),z*(1.20-.24*old)],3*t)}
    if(west&&b.herbs[k][0]==='meadow'&&noise(u*.045+17,o*.045+61)>.46)tints.set([z*1.24,z*.96,z*.20],3*t)
-   if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.56-.04*over),z*(.74+.12*over),z*(.70-.32*over)],3*t)}
+   if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.80-.16*over),z*(1.02+.02*over),z*(.70-.30*over)],3*t)}
   }
  }
+ function round_(x:number,v:number){
+  const a=Math.floor(x/width),e=Math.floor(v/width);hx=x;hv=v
+  if(a!==oa||e!==ob){oa=a;ob=e;stale=true;for(let i=a-range;i<=a+range;i++)for(let j=e-range;j<=e+range;j++)fill(i,j)}
+ }
  return {update(s:Float32Array){
-   const a=Math.floor(s[1]/width),e=Math.floor(s[2]/width);hx=s[1];hv=s[2];live.step(s[0])
-   if(a!==oa||e!==ob){oa=a;ob=e;stale=true;for(let i=a-range;i<=a+range;i++)for(let j=e-range;j<=e+range;j++)fill(i,j)}
+   rx=s[1];rv=s[2];live.step(s[0]);if(!away)round_(rx,rv)
   },
   select(camera:T.PerspectiveCamera){
-   const at=camera.position;if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
+   // The plants stand round the rider, unless somebody looks from farther away than any camera that rides along: then round that lens.
+   const at=camera.position,gone=(at.x-rx)**2+(at.z+rv)**2>484;if(gone)round_(at.x,-at.z);else if(away){round_(rx,rv);stale=true}away=gone
+   if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
    // On Performance a herb further off than this is a single dark pixel. It goes before it gets there.
    // In a room they stand twice as thick and in the shade, so the finest forms end sooner.
@@ -469,13 +481,13 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),own=planOf(c.land),before=homes.keep.length;own?.claim?.(r,homes.keep,homes.trees,low);yield;const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low)
  yield
- const fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[]
+ const fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[]
  yield
  const near=wayside(root,r,low);yield;const plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants);deadwood.get(r)?.push(...grown.dead)
  yield
  const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);yield;buildRooms(root,r,clock,low);yield
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- yield;dressFences(root,r,low);yield;stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ yield;dressFences(root,r,low);yield;dryFeet(r);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);yield;const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  yield
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand})
  yield
@@ -483,7 +495,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  yield
  const plants=ground(sc,r,wood,fields,low)
  yield
- lavender(root,r,fields,clock,low);aheadOnly(root)
+ lavender(root,r,fields,clock,low);aheadOnly(root);skylights(root,sun,clock,({jungle:1.6,autumn:1.4,bluegrass:1.4,alps:1.05,shore:.9} as Record<string,number>)[c.land!]??1.1,c.land==='shore'?.40:.60)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low)
@@ -494,7 +506,7 @@ export function* wildLand(sc:T.Scene,c:Course,low:boolean){
  const see=sight(root),drawn=gatherPlaces(root)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock,sun,low);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);if(b.drift==='petals')petals(root,r,plan,sun,key,rig.sky,clock,low);else adrift(root,b,sun,key,rig.sky,clock,low)
    // None of this throws a shadow. The empty picture that the large shadow map is filled with (sun-shadow.ts) can do without it.
    for(const o of root.children)if(/^(Far mountains|Steam of the crater|Waterfall|Water at the stones|Adrift|Mist|Sunbeams|Kicked up)$/.test(o.name))o.userData.horizon=true},
   // Under the crowns leaves and petals fly from the hooves. In the open there are none: thrown.ts throws soil and torn grass there.

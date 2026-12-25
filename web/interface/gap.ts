@@ -5,10 +5,11 @@
 import {tr} from '../../content/text'
 import {Happens} from '../../content/ride-events'
 import {app} from '../app/state'
-import {clocked} from '../app/format'
+import {clocked,roaming} from '../app/format'
 import {rivals} from '../app/pages/results'
 import {progressAt} from '../../content/courses'
 import * as K from '../career'
+import {watch} from './ahead'
 import {guestIn} from '../career/home/guest'
 import {splits} from '../career/watch/watch'
 import {ranked,toBeat} from '../show'
@@ -21,14 +22,16 @@ import {inReach,type Gone} from './reach'
 import type {Line} from './strap'
 import {owed} from './clock'
 import {aim} from './clock-page'
+import {aimWild,pointsOf,reachWild,wildGap} from './wild-page'
 
 export type Leader={name:string,time:number,faults?:number,own?:boolean}
 // `other` is the ride that the gap is taken to: your own best one, or that of whoever rides beside you.
 type Chase={leader:Leader,posts:Post[],at:number[],other?:Ride,mine?:boolean}
-let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
+let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean,wild?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
 
 function leaderNow():Leader|undefined{
  if(clocked()){const next=aim();if(next)return {name:next.name,time:next.time}}
+ if(roaming()){const next=aimWild();return next&&{name:next.name,time:next.time,...(next.faults?{faults:next.faults}:{})}}
  const guest=guestIn(app.course);if(guest)return {name:guest.short,time:guest.time,...(guest.faults?{faults:guest.faults}:{})}
  if(app.ghost)return {name:tr`Your best round`,time:app.ghost.record.result.time,own:true}
  if(app.target===undefined)return
@@ -53,7 +56,13 @@ function gone():Gone[]{
 }
 // After a rail there is somebody else to ride against, and the strap says who.
 function turnTo(run:Run,at:number|undefined,now:number){
- faults=run.s[27];if(chase?.leader.own||clocked()||guestIn(run.course)||run.course.mode===2)return
+ faults=run.s[27]
+ // Across country a stop leaves those who had one too.
+ if(roaming()&&!run.from){
+  const who=reachWild(faults);chase=who&&{leader:{name:who.name,time:who.time,faults:who.faults},posts:splitsOf(run.course,who),at:pointsOf(run.course)}
+  if(who)next={line:{text:tr`Now against ${rider(who.name)}`,value:`${who.faults} / ${watch(who.time,true)}`},until:now+4200,who:{name:who.name,faults:who.faults,level:who.faults===faults}};return
+ }
+ if(chase?.leader.own||clocked()||guestIn(run.course)||run.course.mode===2)return
  const field=gone(),any=field[0];if(!any){if(chase)chase=undefined;return}
  // How far the round has come tells how it would end: the way of any of them, stretched.
  const his=at===undefined?undefined:splitsOf(run.course,any).find(q=>q.gate===at),r=inReach(faults,field,his&&taken>0?any.time*taken/his.at:undefined)
@@ -64,7 +73,9 @@ function turnTo(run:Run,at:number|undefined,now:number){
 export function openGap(run:Run){
  gap=undefined;taken=-1;chase=undefined;faults=0;next=undefined
  if(run.replaying||run.judge||app.lessonAt>=0)return
+ if(run.from&&roaming())return
  const leader=leaderNow()
+ if(leader&&roaming()){chase={leader,posts:splitsOf(run.course,leader),at:pointsOf(run.course)};return}
  const guest=guestIn(run.course)
  // Against the clock it is the one who rides beside you.
  if(clocked()){
@@ -100,6 +111,8 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
   if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.other?owed(chase.other.events,e.index):0))*100)/100,until:now+3000}
+  // Across country the gap is worth something after a stop as well.
+  else if(his&&roaming())gap={by:taken-his.at,until:now+3600,wild:true}
   // A rail more than the leader has, and the time decides nothing.
   else if(his&&run.s[27]===(chase.leader.faults??0))gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
   taken=-1
@@ -108,6 +121,7 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
 export function gapLine(now=performance.now()):Line|undefined{
  if(next&&now<next.until)return next.line
  if(!gap||now>gap.until||!chase&&!gap.clock)return
+ if(gap.wild)return wildGap(gap.by,chase!.leader.name)
  const {by}=gap,sign=by<0?'−':by>0?'+':''
  // In a class of the career far too early is as wrong as late: the nearest to the time wins.
  const tone=by<=0&&!(gap.clock&&app.course.entry&&by<-15)?'ahead':'behind'

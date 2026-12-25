@@ -6,9 +6,9 @@ import * as T from 'three'
 import type {Plate,Rig} from './photo-sky'
 import {picture} from './view/textures'
 import {airShader} from './land'
-import {wallOf} from './wild-falls'
 import type {Relief} from './wild-relief'
 import {noiseShader,wildSheets} from './wild-ground'
+import {riverOf} from '../content/country'
 import {rainCurtain,type Shower} from './nature/rain-curtain'
 
 // span: half the view in radians, near and far: the first ring and the last in metres, all three as in the tools.
@@ -17,7 +17,7 @@ import {rainCurtain,type Shower} from './nature/rain-curtain'
 export type Range={file:string,span:number,near:number,far:number,haze:number,stone:number,ends?:number,breath?:{wide:number,high:number},rain?:Shower,snow?:readonly [number,number],from:(r:Relief)=>[[number,number],[number,number]]|undefined}
 const middle=(r:Relief):[number,number]=>[r.box.x+r.box.z/2,-(r.box.y+r.box.w/2)],towards=(p:readonly number[],deg:number,far:number):[number,number]=>[p[0]+far*Math.sin(deg*Math.PI/180),p[1]+far*Math.cos(deg*Math.PI/180)]
 export const lands:Record<string,Range>={
- alps:{file:'glacier',span:1.42,near:560,far:3500,haze:6.2,stone:.8,ends:.72,from:r=>{const w=wallOf(r);return w&&[w.at(0,0) as [number,number],w.at(0,-10) as [number,number]]}},
+ alps:{file:'glacier',span:1.42,near:560,far:3500,haze:6.2,stone:.8,ends:.72,from:r=>{const {f,r:river}=riverOf(r.c)!,s=-f.half-120;return [f.at(s,river.centre(s)) as [number,number],f.at(s-10,river.centre(s)) as [number,number]]}},
  // Asama stands at the end of the first avenue, a hand's breadth to the right of the rider.
  blossom:{file:'asama-near',span:1.05,near:940,far:4300,haze:3.1,stone:.34,snow:[330,500],breath:{wide:760,high:430},from:r=>[middle(r),towards(r.c.spawn,328,3000)]},
  heather:{file:'atholl-near',span:1.15,near:940,far:4200,haze:3.0,stone:.30,rain:{at:324,half:27,far:1900,high:900},from:r=>[middle(r),towards(middle(r),226,2700)]}
