@@ -50,28 +50,31 @@ export function duel(r:Ride,own:Run,film:Stock){
  if(r.result.score||app.ghost)return
  const him=rival(r.c);if(!him)return
  const you={film,stretch:1},won=r.result.time<him.who.time,b=both(r.c,you,him,won);if(!b)return
- const parts=b.parts.map(p=>lensOf(r.c,b,you,him,p));if(parts.some(l=>l.room<0))return
  const {name,team,horse}=him.who,lent:Lent={who:{place:1,name,team,horse},coats:[lookOf(mountOf(r.c,app.horse)).horse.coat]}
  // Somebody with a body of their own is fetched while the pair canters out.
  fetching(lent.who,r.c.entry?.rider)
- return make(r,own,film,him,b,parts,lent)
+ return make(r,own,film,him,b,lent)
 }
-function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lenses:Lens[],lent:Lent){
- const c=r.c,name=short(him.who.name),gap=behind(c,film,him.film,b),{shift,mine:mineAt,his:hisAt}=places(c,b,film,him.film),start=b.parts[0].from,end=b.parts.at(-1)!.to,eye=new PerspectiveCamera(30,1,.04,1800),names=new Names()
- let you:Shown|undefined,other:Shown|undefined,his=new Float32Array(0),lines:ReturnType<typeof trail>[]=[],at=0,k=start,cut=-1,drawn=0,state:'wait'|'made'|'runs'|'ends'='wait'
+function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
+ const c=r.c,name=short(him.who.name),start=b.parts[0].from,end=b.parts.at(-1)!.to,eye=new PerspectiveCamera(30,1,.04,1800),names=new Names()
+ let plan:ReturnType<typeof planned>|undefined,you:Shown|undefined,other:Shown|undefined,his=new Float32Array(0),lines:ReturnType<typeof trail>[]=[],at=0,k=start,cut=-1,drawn=0,state:'wait'|'made'|'runs'='wait'
+ // Where they are, how far behind the one is, and where the cameras stand: a tenth of a second of work, so
+ // it is not done on the finish line but behind the bars.
+ const planned=()=>({...places(c,b,film,him.film),gap:behind(c,film,him.film,b),lenses:b.parts.map((p):Lens=>lensOf(c,b,{film,stretch:1},him,p))})
  function build(){
+  plan=planned()
   // What was kept of your round while it was ridden: a state every two seconds, and every pole.
   const run=new Run(coreOf(r.version),c,r.horse,r.help,r.fatigue,r.start,r);run.snaps=own.snaps.slice(0,floor(r.ticks/240)+1);(run as {rails:Run['rails']}).rails=own.rails
   const q=him.run.rec,ride=new Run(coreOf(q.version),q.c,q.horse,q.help,q.fatigue,q.start,q);ride.snaps=him.run.snaps.slice()
   you=new Shown(run);other=new Shown(ride);his=new Float32Array(ride.s.length);shows(ride,his)
   app.view.prepareGhost(lent.who,lent.coats)
   const sc=app.view.scene!,white=(sc.userData.white as number|undefined)??1,from=min(b.mine[0].down-b.mine[0].lift,(b.his[0].down-b.his[0].lift)*b.stretch)
-  lines=[trail(mineAt,from,end,beats(film,b.mine[0].down,ofMine(b,end)).map(t=>t-b.mine[0].lift),new Color(1.7,1.7,1.7).multiplyScalar(white)),trail(hisAt,from,end,beats(him.film,b.his[0].down,ofHis(b,end)).map(t=>(t-b.his[0].lift)*b.stretch),red.clone().multiplyScalar(white))]
+  lines=[trail(plan.mine,from,end,beats(film,b.mine[0].down,ofMine(b,end)).map(t=>t-b.mine[0].lift),new Color(1.7,1.7,1.7).multiplyScalar(white)),trail(plan.his,from,end,beats(him.film,b.his[0].down,ofHis(b,end)).map(t=>(t-b.his[0].lift)*b.stretch),red.clone().multiplyScalar(white))]
   for(const l of lines)sc.add(...l.parts)
   names.begin(el('hud'),{tag:tr`Replay`,head:head(c,b),mine:tr`You`,his:name});announce(head(c,b)+'. '+words(b,name))
  }
  function picture(now:number,dt:number){
-  const p=b.parts[at],lens=lenses[at],m=you!.to(ofMine(b,k)),h=other!.to(ofHis(b,k)),s=shift(k)
+  const {lenses,shift,gap}=plan!,p=b.parts[at],lens=lenses[at],m=you!.to(ofMine(b,k)),h=other!.to(ofHis(b,k)),s=shift(k)
   if(cut!==at){cut=at;app.view.reset()}
   his.set(h);his[1]+=s*cos(h[3]);his[2]-=s*sin(h[3])
   const a:At=[m[1],m[33]+1.24+m[17],-m[2]],o:At=[his[1],his[33]+1.24+his[17],-his[2]],e=lens.eye(k,a,o,innerWidth/innerHeight)
