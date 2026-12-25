@@ -54,7 +54,7 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
  for(const q of b.root.children)q.traverse(m=>{m.castShadow=false})
  l.material.specularIntensity*=.6;dull(l.mane,.10)
  const bed=bedding(o.finds,few);b.root.add(bed.root)
- const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few}),head=eyeOf(7),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
+ const steam=breath(set.world,140),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few,cloth:'quilt'}),head=eyeOf(7),calm=settle(3.4,9),lens:Lens={from:V(),to:V(),fov:46,open:.010,bright:1.35};hand.take('hand');hand.show(false)
  const open_=1.35*metered(o.look)
  const s={t:0,came:0,pace:0,run:0,nerve:0,rise:-1,stood:lies?0:1,hand:0,laid:0,glare:0,breath:.4,shook:9,off:0,out:1,gone:false,chews:0,told:false,woke:sleeps?0:1}
  const said=new Set<RestSay>(),tell=(k:RestSay)=>{if(!said.has(k)){said.add(k);o.say?.(k)}}

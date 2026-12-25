@@ -45,7 +45,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(feel.wide,44,u),open:.010,bright:feel.bright}
   }
   const b=ease(s.bent),w=b*s.low
-  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.26*s.low,b),flank*(.24+feel.arm+.12*b-.20*w)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.52-.30*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
+  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.20*s.low,b),flank*(.24+feel.arm+.12*b-.20*w)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.52-.22*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
  }
  // Everything that happens in one sixtieth of a second.
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){

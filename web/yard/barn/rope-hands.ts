@@ -4,10 +4,11 @@
 import * as T from 'three'
 import {V,mix} from '../../mesh'
 import {arm,chestAt,shoulderAt} from './arm'
+import type {Cloth} from './sleeve'
 const {sin}=Math
 export type RopeHands=ReturnType<typeof ropeHands>
-export function ropeHands(world:T.Object3D,camera:T.PerspectiveCamera,few=false){
- const right=arm(world,1,{few}),left=arm(world,-1,{few}),frame=new T.Object3D(),at=V(),to=V(),out=V(),thumb=V(),shoulder=V(),body=V(),a=V(),b=V(),lag=V(),want=V();let fresh=true
+export function ropeHands(world:T.Object3D,camera:T.PerspectiveCamera,few=false,cloth?:Cloth){
+ const right=arm(world,1,{few,cloth}),left=arm(world,-1,{few,cloth}),frame=new T.Object3D(),at=V(),to=V(),out=V(),thumb=V(),shoulder=V(),body=V(),a=V(),b=V(),lag=V(),want=V();let fresh=true
  const cam=(x:number,y:number,z:number,o:T.Vector3)=>o.set(x,y,z).applyQuaternion(camera.quaternion)
  return {
   right,left,frame,

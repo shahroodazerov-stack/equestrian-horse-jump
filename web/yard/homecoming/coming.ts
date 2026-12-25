@@ -58,7 +58,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const collar=thing('collar',o.leather as never);collar.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(collar)
  // What he has won hangs at his cheek, on the ring of the headcollar.
  const won=o.won&&ribbon(o.won,few);if(won){won.mesh.position.set(...pinned);won.mesh.rotation.set(.06,PI,0);l.head.add(won.mesh)}
- const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
+ const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few,'quilt'),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  // --- The two ways: from the lorry to the door, and from the gate to the straw ---
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
  const over=track([flat(inLorry(R+.93+starts)),flat(inLorry(R+.93)),flat(inLorry(1.2)),flat(inLorry(-1.2)),[1.30,4.7],[-.25,2.2],[-.45,-.8],[-.45,-5]])

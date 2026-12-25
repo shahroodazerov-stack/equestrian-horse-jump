@@ -6,6 +6,7 @@ import type {Loose} from '../loose'
 import {arm,chestAt,shoulderAt,type Shapes} from './arm'
 import {contact,type Lies} from './contact'
 import {thing,type Thing} from './things'
+import type {Cloth} from './sleeve'
 import type {Hit} from './touch'
 
 export type Tool='dandy'|'body'|'pick'|'hand'|'clip'
@@ -24,13 +25,13 @@ const soft=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 // be held, and there the hand lies flat.
 export const roundLeg=(h:Hit|undefined,press:number)=>{if(!h||press<.02||h.region!=='legs'||h.rest.y>.62)return 0;const y=h.rest.y;return y<.12?.045:y<.24?.040:y<.46?.034:.050}
 export type Grip=ReturnType<typeof grip>
-export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false}:{few?:boolean}={}){
- const root=new T.Group(),right=arm(world,1,{few}),left=arm(world,-1,{few}),felt=l&&contact(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
+export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=false,cloth}:{few?:boolean,cloth?:Cloth}={}){
+ const root=new T.Group(),right=arm(world,1,{few,cloth}),left=arm(world,-1,{few,cloth}),felt=l&&contact(l),tools=new Map<Tool,T.Group>();root.name='Hand';root.matrixAutoUpdate=false;world.add(root)
  for(const t of ['dandy','body','pick'] as const){const g=thing(t as Thing);g.visible=false;if(t==='body')g.rotation.y=Math.PI/2+.08 // the hand goes in under the strap from the end
   root.add(g);tools.set(t,g)}
  let tool:Tool='dandy',clock=0,shapes:Shapes|undefined,what:Lies['what']|undefined
  const x=V(),y=V(),z=V(),m=new T.Matrix4(),q=new T.Quaternion(),at=V(),to=V(),out=V(),was=V(),drag=V(),shoulder=V(),body=V(),pole=V();let fresh=true
- const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),side:1e9,hoof:0}
+ const other={on:0,held:V(),goal:V(),u:1,from:V(),normal:V(0,0,1),want:V(),to:V(),side:1e9,seek:0,hoof:0}
  function take(t:Tool){
   tool=t;for(const [k,g] of tools)g.visible=k===t
   // The tip of the hook is where the pointer is. The handle lies beside it, a
@@ -73,13 +74,17 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   second(near:T.Vector3|undefined,cast:(p:T.Vector3)=>Hit|undefined,{dt=1/60,aside=.33,low=.10}:{dt?:number,aside?:number,low?:number}={}){
    const o=other,e=camera.matrixWorld.elements;let wanted:Hit|undefined
    // Beside the other one if he is there, and else lower down.
+   o.seek-=dt
    if(near){
     // Out of the way of the strokes: he counts from the place where the other one last turned round.
     const x=near.x*e[0]+near.y*e[1]+near.z*e[2];o.side=o.on<.02&&o.side===1e9?x:Math.min(o.side+dt*.10,x);const over=x-o.side
-    for(const [a,b] of [[aside,low],[aside*.8,low+.13],[aside*.42,low+.24],[aside*.95,low-.14]]){
+    // The whole hand must find room there, not only the middle of the palm.
+    const holds=(h:Hit)=>[[0,.105],[-.045,.06],[.045,.07]].every(([a,b])=>{o.to.copy(h.at).add(at.set(e[0],e[1],e[2]).multiplyScalar(a)).add(at.set(e[4],e[5],e[6]).multiplyScalar(b));const q=cast(o.to);return !!q&&q.region!=='face'&&q.at.distanceTo(o.to)<.07})
+    if(o.seek<=0&&o.u>=1){o.seek=.14;for(const [a,b] of [[aside,low],[aside*.8,low+.13],[aside*.42,low+.24],[aside*.95,low-.14],[aside*.62,low+.05]]){
     const hit=cast(o.want.copy(near).add(at.set(-e[0],-e[1],-e[2]).multiplyScalar(a+over)).add(at.set(-e[4],-e[5],-e[6]).multiplyScalar(b)))
-    if(hit&&hit.at.distanceTo(shoulderAt(camera,-1,hit.at,shoulder))<.60&&hit.region!=='face'&&hit.region!=='poll'&&(hit.region!=='legs'||hit.rest.y>.80)&&hit.at.distanceTo(o.want)<.30&&hit.normal.dot(at.subVectors(camera.position,hit.at).normalize())>.42){wanted=hit;break}
-   }}else o.side=1e9
+    if(hit&&hit.at.distanceTo(shoulderAt(camera,-1,hit.at,shoulder))<.60&&hit.region!=='face'&&hit.region!=='poll'&&(hit.region!=='legs'||hit.rest.y>.80)&&hit.at.distanceTo(o.want)<.30&&hit.normal.dot(at.subVectors(camera.position,hit.at).normalize())>.55&&holds(hit)){wanted=hit;break}
+    }}
+   }else o.side=1e9
    const ok=!!wanted
    if(wanted&&(o.on<.02||o.u>=1&&o.held.distanceTo(wanted.at)>.23)){o.from.copy(o.on<.02?wanted.at:o.held);o.goal.copy(wanted.at);o.u=o.on<.02?1:0;o.held.copy(o.from)}
    if(o.u<1){o.u=Math.min(1,o.u+dt/.62);o.held.lerpVectors(o.from,o.goal,soft(o.u))}

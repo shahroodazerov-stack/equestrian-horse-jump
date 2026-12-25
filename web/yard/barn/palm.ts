@@ -4,6 +4,7 @@ import * as T from 'three'
 import {V} from '../../mesh'
 import {ease} from '../loose'
 import {arm,chestAt,shoulderAt} from './arm'
+import type {Cloth} from './sleeve'
 
 // The hand that puts something up on the wall. It holds it by its right edge,
 // thumb up, and comes from below on the right.
@@ -21,8 +22,8 @@ export function helper(world:T.Object3D){
   dispose(){own.dispose()}
  }
 }
-export function openHand(world:T.Object3D){
- const own=arm(world,1),side=V(),down=V(),at=V(),shoulder=V(),body=V();let clock=0,then=0
+export function openHand(world:T.Object3D,cloth?:Cloth){
+ const own=arm(world,1,{cloth}),side=V(),down=V(),at=V(),shoulder=V(),body=V();let clock=0,then=0
  return {
   // `out` from 0 at your side to 1 in front of its nose.
   hold(p:T.Vector3,out:number,eye:T.PerspectiveCamera){

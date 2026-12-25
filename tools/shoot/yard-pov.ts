@@ -15,6 +15,7 @@ import {loadCloth} from '../../web/cloth'
 import {builds} from '../../web/horse/build'
 import {lookOf} from '../../web/wardrobe'
 import {stage,type Stage} from '../../web/yard/barn/stage'
+import {daylight} from '../../web/yard/barn/hour'
 import {loadThings} from '../../web/yard/barn/things'
 import {dusk} from '../../web/yard/pages/dusk'
 import {flank} from '../../web/yard/pages/flank'
@@ -36,12 +37,12 @@ export async function open(W:number,H:number,low:boolean){
    if(f.leg){const [x,y]=d.where(n('leg',3));hand.x=x;hand.y=y;hand.on=hand.down=true}
    step=dt=>d.step(dt,hand,W,H,f.still==='1');draw=cut=>d.draw(W,H,cut);over=()=>d.dispose();state=()=>({...d.state,hand:[hand.x,hand.y]})
   }else if(f.scene==='flank'){
-   const s=await stages(),d=flank(s,light.scene,{mare:{look,who,body:builds[m]},kick:{first:n('kick',6),next:4,hard:1}});await s.ready().catch(()=>{});step=dt=>d.step(dt,hand,W,H,f.still==='1');draw=cut=>d.draw(W,H,cut);over=()=>d.dispose();state=()=>d.state
+   const s=await stages();s.shine(daylight({at:n('at',14),wet:.2},20));const d=flank(s,light.scene,{mare:{look,who,body:builds[m]},kick:{first:n('kick',6),next:4,hard:1}});await s.ready().catch(()=>{});step=dt=>d.step(dt,hand,W,H,f.still==='1');draw=cut=>d.draw(W,H,cut);over=()=>d.dispose();state=()=>d.state
   }else{
    set?.dispose();set=undefined
    const y=await yard(r,models,still,quality,()=>[W,H]);const mood={manner:{itch:'withers',tickle:'belly',door:'comes',lively:.4,greed:.5,pull:.4,ease:.6,startles:[]},seed:3,lively:.4}
    const won=f.scene==='pin'?[{at:{season:1,week:19},place:1,satin:'blue',town:'Paris',year:2027,level:3}]:[]
-   y.show({look,mood:mood as never,slate:{} as never,dirt:20,shine:60,weight:0,body:builds[m],hour:{at:n('at',13),wet:0},week:20,...(won.length?{won:won as never,fresh:1}:{})} as never,'left')
+   y.show({look,mood:mood as never,slate:{name:'Juno',about:'',blood:'',rows:[],found:[],standing:'',trust:60},dirt:20,shine:60,weight:0,body:builds[m],hour:{at:n('at',13),wet:0},week:20,...(won.length?{won:won as never,fresh:1}:{})} as never,'left')
    let gone=0;step=dt=>{gone+=dt;y.step(dt,hand,false,undefined);if(f.scene==='pin'&&gone>n('pin',3)&&gone-dt<=n('pin',3))y.pin()}
    draw=()=>y.draw();over=()=>y.dispose();state=()=>({...y.meet?.state})
   }

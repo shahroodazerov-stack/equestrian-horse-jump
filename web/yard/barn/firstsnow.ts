@@ -40,7 +40,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  // Over snow the air is blue, and the mist in front of the wood takes its colour.
  const chill=(c:T.Color)=>{const v=c.r*.3+c.g*.6+c.b*.1;c.lerp(new T.Color(v*.90,v*1.0,v*1.20),.62)};chill((world.fog as T.FogExp2).color)
  world.traverse(q=>{const a=q instanceof T.Mesh&&q.material instanceof T.ShaderMaterial&&/^(Mist on the field|Land behind the field)$/.test(q.name)?q.material.uniforms.air:undefined;if(a){a.value=(world.fog as T.FogExp2).color}})
- const snow=snowGround(root,place.ground,out.sun,{x:gx-7,z:gz-10.5},low),dust=powder(world,(world.fog as T.FogExp2).color,out.sun,V(...rig.tint).multiplyScalar(rig.sun),snow.high,low),palm=await loadThings().then(()=>openHand(world))
+ const snow=snowGround(root,place.ground,out.sun,{x:gx-7,z:gz-10.5},low),dust=powder(world,(world.fog as T.FogExp2).color,out.sun,V(...rig.tint).multiplyScalar(rig.sun),snow.high,low),palm=await loadThings().then(()=>openHand(world,'quilt'))
  const s={t:0,since:-1,open:0,turned:0,phase:'gate' as 'gate'|'out'|'may'|'called'|'here'|'done',may:0,blew:0,hollow:0,own:0,shed:0,called:-1,shine:1},herd:Sheep[]=[],coats=new Map<Sheep,ReturnType<typeof snowed>>(),lungs=new Map<Sheep,number>()
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position),far=d.length();return {far,side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hear=(k:Parameters<NonNullable<typeof o.hears>>[0],loud:number,at:T.Vector3)=>{const {far,side}=pan(at),l=loud/(1+(far/8)**2);if(l>.012)o.hears?.(k,l,side)}

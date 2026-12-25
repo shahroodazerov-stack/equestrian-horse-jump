@@ -32,6 +32,7 @@ import type {Back,Rosette} from '../won'
 import {stage,type Lens,type Models} from '../barn/stage'
 import {loadThings,restThings,thing} from '../barn/things'
 import {loadOwnHands} from '../../people/hand-own'
+import {wear} from '../barn/arm'
 import type {Mood} from './stalls'
 import type {Build} from '../../horse/build'
 
@@ -45,6 +46,8 @@ export type Frame=''|'week'|'stud'
 // without taking it again. `dusk`: how dark it is for eyes that come from outside.
 const first={wide:{from:[-2.12,1.60,5.25],to:[1.37,1.52,.15],fov:37.5},tall:{from:[-1.30,1.60,5.0],to:[.55,1.36,.2],fov:52},dusk:.62} as const
 type Work={kind:Hung,scene:ReturnType<typeof groom>|ReturnType<typeof feed>|Awaited<ReturnType<typeof lead>>,over:number}
+// From November to March one wears the jacket in the yard.
+const cold_=(week=20)=>{const w=((week-1)%52+52)%52+1;return w>=45||w<=11}
 const {PI}=Math,ends=1e3,lampAt=[.62,2.62,.95] as const
 // For pictures: he is there whatever the hour and the machine.
 let forced=false
@@ -162,7 +165,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  // Somebody steps up to a box: from the yard, from the next box, or after work.
  function show(g:Guest,from:Way){
-  hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
+  hear?.still();clear();wear(cold_(g.week)?'quilt':'wool');const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   if(horse)horse.sweat(g.hot??0);unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
   if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
