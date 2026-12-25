@@ -77,6 +77,12 @@ that lands with its feet in the water jump of the ring.
 `audio.wave` answers when the winner greets the stand. The ordinary welcome lay 3 dB under the hands that clap in time, so nobody heard it. This one stands 4 dB
 above them, begins in front of the rider and runs out to both ends within a second, and grows with every greeting up to the fourth.
 
+## The prize-giving
+
+Everybody who is called up has an applause of their own (`next` in `farewell`), also when the names come three seconds apart. The one before runs out under it. Your own name gets the applause of somebody the stand knows.
+
+On the lap the public claps in time with the music. `audio.claps` says how many of those claps one has heard, and the figures in the stand bring their hands together on the same ones (`web/people/crowd-mood.ts`). Without sound they go by the clock of the picture.
+
 ## The gallop across the country
 
 It lasts more than five minutes, and it used to keep the same loudness within 2 or 3 dB between one fence and the next. Now it breathes (`openness` in `web/impacts.ts`): from a second after a landing
