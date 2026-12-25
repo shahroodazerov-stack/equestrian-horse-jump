@@ -91,6 +91,11 @@ const effort=(g?:Gate)=>g?.k?clamp((g.h+.3*g.l-.85)/1.1):0
 // He canters easily between the lines and sits down before a fence. In dB, by the
 // seconds to the take-off.
 const gather=(left:number)=>2*(1-smooth(.3,1.3,left))-2.6*smooth(1.2,2.8,left)
+// Across the country the gallop between two fences lasts half a minute. The hooves step back
+// there, and wind, breath and birds come forward. From four seconds before the next fence on
+// they come back, and that is how one hears that it is near. 0 at a fence to 1 far out.
+export const openness=(since:number,left:number)=>Math.min(smooth(1.2,4.2,since),smooth(1.8,4.2,left))
+const roams=(open:number)=>1.2-6.2*open
 export const horizon=.096
 // Fit a late batch into a bounded window. Keep offsets at full precision when
 // the contacts fit. Never predict a contact that the simulation has yet to make.
@@ -148,7 +153,7 @@ export class Impacts{
  readonly beats=new Beats()
  private get lesson(){return this.teaches?.()?this.beats.need:0}
  listen(l?:Listener){this.listener=l}
- clear(){this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=-Infinity;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
+ clear(){this.open=0;this.answers.clear();this.ear.clear();this.leap=undefined;this.says=false;this.after=[];this.blew=-Infinity;this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.swing=[];this.struck={index:-1,plane:-1,tick:-Infinity};this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -212,6 +217,7 @@ export class Impacts{
     const g=s[20]>0&&s[20]===s[24]?c.g[s[20]]:undefined
     foot.level*=10**(gather(g?.k?Math.max(0,s[21]-2)/Math.max(3,s[4]):9)/20)
    }
+   if(c.mode===2&&s[6]>=3&&!landing)foot.level*=10**(roams(this.open=this.wide(c,s))/20)
    if(!landing&&kind!=='water')this.carry(foot,s,fore,lead)
    if(s[6]>=3&&!landing){const n=this.lesson;if(n)if(fore&&lead){foot.level*=10**(6*n/20);foot.deep=Math.max(foot.deep??0,.9*n)}else foot.level*=10**(-2.5*n/20)}
    if(kind==='earth'&&mix>0)foot.grassMix=mix
@@ -380,6 +386,12 @@ export class Impacts{
   else foot.deep=clamp(g.drive*(lead?.4:.8)+.35*asked+(!lead&&s[St.Left]>=0&&s[St.Left]<3.4?.2*g.drive:0))
   foot.hard=g.rush;foot.rate*=1-(fore?.05*g.heavy:.03*g.drive)+.05*g.rush
  }
+ // How far he is out in the open, see openness().
+ open=0
+ private wide(c:Course,s:Float32Array){
+  const g=c.g[s[24]];if(!g?.k)return openness((s[0]-this.touch)/120,9)
+  return openness((s[0]-this.touch)/120,Math.max(0,Math.hypot(g.p[0]-s[1],g.p[1]-s[2])-2)/Math.max(3,s[4]))
+ }
  private ground(s:Float32Array,c:Course,late=0){this.say('scuff','body',s,strength.fall.body,0,.6*Math.sign(s[St.DownSide]),{on:sandy(c)?'sand':'grass',late})}
  // An iron without a foot in it, and both of them without a rider.
  private loose(s:Float32Array){return s[St.Down]>0?3:s[St.Irons]|0}
@@ -424,7 +436,7 @@ export class Impacts{
   }
   for(const a of this.ear.step(s)){
    if(a.kind==='lift')this.say('leather','lift',s,strength.lift,Math.min(1,a.at+.7*this.lesson)*(1-.6*going(s).rush))
-   else if(a.kind==='leg'){this.beats.hear(a.good??0);this.say('leather','leg',s,strength.leg,a.at,0,{good:a.good})}
+   else if(a.kind==='leg'){this.beats.hear(a.good??0);this.say('leather','leg',s,c.mode===2?strength.leg.map(v=>v*(1-.45*this.open)):strength.leg,a.at,0,{good:a.good})}
    else if(a.kind==='rein')this.say('leather','rein',s,strength.rein,a.at,a.side)
    else if(a.kind==='ease'){if(s[0]-this.blew>600)this.nose(s,.03,{how:'blow'});this.blew=s[0];this.after=this.after.filter(x=>x.how!=='blow')}
    else this.say('breath','huff',s,strength.look,a.at)
