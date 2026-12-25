@@ -45,9 +45,10 @@ const legs=p=>p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{co
  const go=()=>{if(!document.querySelector('#hud'))return on&&key('keyup');const now=performance.now()%540<170;if(now!==on)key((on=now)?'keydown':'keyup');requestAnimationFrame(go)};go()})
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page. A new player has only "Ride" on the first page, so there
-// the test hangs up the lines that come later, or only the one that it wants to press.
+// the test hangs up the lines that come later, or only the one that it wants to press. They hang at
+// the right edge, where they are in nobody's way in a low window.
 async function hub(p,only){
- if(await p.locator('.home').count())await p.evaluate(only=>{for(const a of only?[only]:['rides','circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.className='less';b.dataset.act=a;b.textContent=a;document.querySelector('.home nav').append(b)}},only)
+ if(await p.locator('.home').count())await p.evaluate(only=>{for(const a of only?[only]:['rides','circuit','trails','comp','train','stable','archive','duel','career','night-home'])if(!document.querySelector(`.home [data-act=${a}]`)){const b=document.createElement('button');b.className='less';b.dataset.act=a;b.textContent=a;b.style.cssText=`position:fixed;right:0;top:${document.querySelectorAll('.home nav .way').length*1.2}rem;height:1.2rem;z-index:9`;b.classList.add('way');document.querySelector('.home nav').append(b)}},only)
 }
 // A career with one horse, so that the yard has a week to plan. Founded once,
 // then the way leads on through "Everything else". The dice of it are always the
