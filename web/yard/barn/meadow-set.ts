@@ -82,8 +82,8 @@ export function backdrop(img:HTMLImageElement|undefined,o:Outside,air:T.Color,lo
     vec3 c=pow(s.rgb,vec3(2.2));c=c/max(vec3(.012),1.-c);float l=dot(c,vec3(.2126,.7152,.0722));
     // What is dark among the leaves is farther in than what is bright. Beside its surroundings, which are the same
     // photograph seen without sharpness, a trunk stands out and the gap next to it goes back.
-    vec4 round_=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0016,0.),dy*22.+vec2(0.,.014));vec3 r3_=pow(round_.rgb,vec3(2.2));float beside_=dot(r3_/max(vec3(.012),1.-r3_),vec3(.2126,.7152,.0722)),stands_=clamp(l/max(.004,beside_),.25,3.);
-    float wood_=smoothstep(.6,1.6,el)*smoothstep(.55,.95,s.a)*smoothstep(.55,.95,round_.a);c*=mix(1.,pow(stands_,.55),wood_);l=dot(c,vec3(.2126,.7152,.0722));float deep_=smoothstep(1.05,.45,stands_)*wood_;
+    vec4 about_=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0016,0.),dy*22.+vec2(0.,.014));vec3 r3_=pow(about_.rgb,vec3(2.2));float beside_=dot(r3_/max(vec3(.012),1.-r3_),vec3(.2126,.7152,.0722)),stands_=clamp(l/max(.004,beside_),.25,3.);
+    float wood_=smoothstep(.6,1.6,el)*smoothstep(.55,.95,s.a)*smoothstep(.55,.95,about_.a);c*=mix(1.,pow(stands_,.55),wood_);l=dot(c,vec3(.2126,.7152,.0722));float deep_=smoothstep(1.05,.45,stands_)*wood_;
     // The photograph was taken with the sun over the end of the wood. What it
     // shows is taken as the colour of the leaves, and lit again: from the front
     // where the sun shines on it, only by the sky where it stands behind.
