@@ -18,6 +18,7 @@
 #lines .tip>*{padding:.32em .5em .28em}
 #lines .tip b{font-weight:700;background:var(--white);color:var(--ink)}
 #lines .tip.bad b{background:var(--red);color:#fff}
+#lines .tip.good b{background:var(--lead);color:#fff}
 /* The two of a jump-off, each in the colour of the coat, as their lines on the ground are. */
 #lines .tip.pair{font-size:calc(19*var(--u));font-weight:800;font-stretch:112%}
 #lines .tip.pair b{background:var(--team);color:var(--onteam);font-weight:900;font-stretch:125%}

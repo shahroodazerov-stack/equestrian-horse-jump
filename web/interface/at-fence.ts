@@ -1,6 +1,7 @@
 // The standings at a fence, upper left, for three seconds after the landing (`stays`, in ticks): what the round would
 // be worth if it ended here. Everybody who has ridden before you is there with faults and time as
-// they were at this fence. It stays away where the next fence comes at once.
+// they were at this fence. It stays away where the next fence comes at once, and in the first half of the course:
+// twenty riders lie within half a second there, so a place says nothing, and the gap to the leader is enough.
 import './at-fence.css'
 import {tr} from '../../content/text'
 import {len,type Course} from '../../content/courses'
@@ -35,10 +36,11 @@ export function around(n:number,me:number,most=rows){
  if(n<=most||me<most-1)return Array.from({length:Math.min(n,most)},(_,i)=>i)
  const from=Math.min(me-2,n-most+1);return [0,...Array.from({length:most-1},(_,i)=>from+i)]
 }
+export const tells=(c:Course,gate:number)=>{const list=c.g.flatMap((g,i)=>g.k&&!g.alt?[i]:[]);return list.filter(i=>i<=gate).length>list.length/2}
 let until=0,place=0,taken=-1
 function hide(){until=0;const e=el('atfence');if(e)e.hidden=true;el('hud')?.classList.remove('standing')}
 function show(run:Run,gate:number){
- const e=el('atfence'),c=run.course,g=c.g[gate],next=c.g.findIndex((q,i)=>i>gate&&!!q.k&&!q.alt);if(!e||!g||!shows('gap',app.cfg))return
+ const e=el('atfence'),c=run.course,g=c.g[gate],next=c.g.findIndex((q,i)=>i>gate&&!!q.k&&!q.alt);if(!e||!g||!shows('gap',app.cfg)||!tells(c,gate))return
  const {list,of}=sofar();if(list.length<2)return
  const p=entrant(),all=standingsAt(c,gate,list,{name:p.name,team:p.team,faults:+run.s[27].toFixed(1),time:taken,you:true}),me=all.findIndex(q=>q.you),was=place;place=me+1
  // The last one has the finish behind it, and there the result counts.

@@ -15,7 +15,7 @@ After a class in which you won a rosette, the horses come back in. The order aft
 | `line` | 4.4 | All of them in front of what the place is known for, or of the fullest stand, with their names |
 | `you` | 4.0 | Head, rosette and rider, whichever place you took |
 | `winner` | 2.4 | The same picture of the winner, when that is somebody else and the names leave time for it |
-| `salute` | 4.6 | The first salutes with the right hand |
+| `salute` | 4.6 | The second thanks the mare and has a word for the winner, who lays a hand on the heart and gives it back; the third waves up to the last row (`honours` in `stage.ts`). Whoever is alone salutes with the right hand |
 | `given` | 9.8 | Only before a hymn: the president takes the cup off its table, carries it across and hands it up to the winner |
 | `honoured` | 5.6 | The hymn: a long lens goes from the ribbon up to the winner's face |
 | `hall` | 6.0 | The whole place, and down to the three until the last chord |
@@ -56,7 +56,7 @@ You ride it with the keys, the pad or the finger, as in the round, and the horse
 
 Whoever leaves the stand alone is not left alone by it: after 6 seconds he greets it by himself, and again whenever 13 seconds have gone by. In the last 4.5 seconds the one before you sits down and lets you come up to 4.2 metres.
 
-Then comes the last picture of the evening (`together.ts`). It begins with a cut, so they are where the ring has room for it: the first straight piece of the way with 45 metres of free ground for two or three horses side by side, 2.3 metres from one to the next, and for the lens before them. The second rides beside the winner, the winner has the second beside him, and the third has both. Where there is no room for three it is you and the one before you, and on an upright screen as well. Such a place exists in 54 of the 67 cases of the test, a course in each of 32 rings, and in every class in Paris. Without one the lap ends as before. The one who was better has his hand on his heart and gives it to you, you clap your horse and show him to the stand, and after 4.75 seconds all of them have an arm up and the stand answers. They go on ways of their own, and nobody comes nearer to the other than 1.3 metres.
+Then comes the last picture of the evening (`together.ts`). It begins with a cut, so they are where the ring has room for it: the first straight piece of the way with 45 metres of free ground for two or three horses side by side, 2.3 metres from one to the next, and for the lens before them. The second rides beside the winner, the winner has the second beside him, and the third has both. Where there is no room for three it is you and the one before you, and on an upright screen as well. Such a place exists in 54 of the 67 cases of the test, a course in each of 32 rings, and in every class in Paris. Without one the lap ends as before. The one who was better has his hand on his heart and gives it to you, you clap your horse and show him to the stand, and after 4.75 seconds all of them have an arm up and the stand answers. They go on ways of their own, and nobody comes nearer to the other than 1.3 metres. Now and then a horse has an idea of his own there and runs on or falls to a side. The hand holds him then, and his nose comes back to the way, so from second 3 on nobody is more than 1.8 metres before or behind the other.
 
 The lens rides over your shoulder on the inside, so that the stand is on the other side of you, and in a bend it looks where you are going. `C` changes to the cameras of the round and back.
 

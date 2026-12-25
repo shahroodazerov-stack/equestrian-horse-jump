@@ -87,11 +87,13 @@ export class Lines{
   if(take){
    const yaw=film.yaw(from),x=Math.cos(yaw),z=Math.sin(yaw),bar=(p:At,w=.62):At[]=>[[p[0]-x*w,p[1]+.02,p[2]-z*w],[p[0]+x*w,p[1]+.02,p[2]+z*w]],low=(p:At):At=>[p[0],p[1]+.02,p[2]]
    const [,side]=over(g,take.at),foot=on(g,0,side,take.at[1]+.02),right=take.call==='right',show=past&&!near&&!(high&&(right||hoof?.touched&&tick>hoof.tick+10))&&!praise
-   line('metres','size',show,()=>[low(take.call==='deep'?take.at:take.ideal),foot])
-   line('best','bar',show,()=>bar(take.ideal))
+   // What was bold is measured too, from the fence to where he left the ground, and nothing about it is red.
+   const bold=high&&d.kind==='bold'&&past&&!near
+   line('metres','size',show||bold,()=>[low(bold||take.call==='deep'?take.at:take.ideal),foot])
+   line('best','bar',show||bold,()=>bar(bold?take.at:take.ideal))
    line('miss','size red',show&&!right,()=>[low(take.at),low(take.ideal)])
    line('take','bar red',show&&!right,()=>bar(take.at))
-   tip('take',right?'':'bad size',show,take.at,right?`<b>${tr`Take-off right`}</b><span>${take.metres.toFixed(2)} m</span>`:`<b>${Math.abs(take.off).toFixed(2)} m</b>`,0,right?1:-1)
+   tip('take',bold?'good size':right?'':'bad size',show||bold,take.at,bold?`<b>${take.metres.toFixed(2)} m</b>`:right?`<b>${tr`Take-off right`}</b><span>${take.metres.toFixed(2)} m</span>`:`<b>${Math.abs(take.off).toFixed(2)} m</b>`,0,right?1:-1)
   }
   // The way of the middle of the body, as far as it has come. After the finish the measure is enough.
   line('arc','',past&&!near&&!high,()=>{const t=Math.min(tick,e.down),l:At[]=[];for(let k=from;k<t;k+=3)l.push(film.body(k));l.push(film.body(t));return l})
