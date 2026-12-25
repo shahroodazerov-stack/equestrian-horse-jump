@@ -133,8 +133,10 @@ ok.equal(y0.week,opening);ok.equal(c0.cash,K.start);ok.equal(y0.books.length,1,'
 ok.equal(K.admission(c0,show(0)).open,true);ok.equal(K.admission(c0,show(1)).open,false);ok.equal(K.admission(c0,show(0,'ride')).open,true)
 y0.licence=3;ok.equal(K.admission(c0,show(1)).open,true);ok.equal(K.admission(c0,show(2)).open,false)
 // A tenth more than the rider on that place. Where the one above is only that tenth ahead, as much as that one: a tie goes to whoever had it first.
-const lead=(rank:number)=>{const r=K.ranks(c0).filter(q=>q.id).map(q=>Math.round(q.points*10));for(const n of [r[rank-1]+1,r[rank-2]??0,r[rank-1]]){y0.p=[];for(let left=n;left>0;left-=1150)y0.p.push(K.now(c0)*10000+Math.min(1150,left));if(K.rankOf(c0)===rank)return}}
-for(const [level,need] of K.gates.entries()){if(level<2)continue;lead(need);ok.equal(K.rankOf(c0),need);ok.equal(K.admission(c0,show(level)).open,true,'Rank '+need+' opens level '+level);lead(need+3);ok.equal(K.admission(c0,show(level)).open,false)}
+const lead=(rank:number)=>{const r=K.ranks(c0).filter(q=>q.id).map(q=>Math.round(q.points*10));for(const n of [r[rank-1]+1,r[rank-2]??0,r[rank-1]]){y0.p=[];for(let left=n;left>0;left-=1150)y0.p.push(K.now(c0)*10000+Math.min(1150,left));if(K.rankOf(c0)===rank)return rank}}
+// Two riders with the same points leave no place between them: then it is the next better one.
+const reach=(rank:number)=>lead(rank)??lead(rank-1)??lead(rank-2)
+for(const [level,need] of K.gates.entries()){if(level<2)continue;const at=reach(need)!;ok.ok(at<=need&&at>need-3&&K.rankOf(c0)===at);ok.equal(K.admission(c0,show(level)).open,true,'Rank '+at+' opens level '+level);lead(need+3);ok.equal(K.admission(c0,show(level)).open,false)}
 y0.invites=[{show:show(4).id,why:'Invited'}];ok.equal(K.admission(c0,show(4)).open,true,'An invitation opens one show');ok.equal(K.admission(c0,show(5)).open,false);y0.invites=[]
 ok.equal(K.admission(c0,show(5,'worldFinal')).open,false);y0.tours.gold={0:[20,20,20,20,20,20,20]};ok.equal(K.admission(c0,show(5,'worldFinal')).open,true,'Qualified through the Gold Tour');y0.tours.gold={}
 {
