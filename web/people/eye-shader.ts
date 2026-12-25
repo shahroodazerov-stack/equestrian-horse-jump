@@ -121,7 +121,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
    .replace('#include <lights_fragment_maps>','')
    .replace('#include <lights_fragment_end>',`
     {float open2=clamp(open_*1.15,.16,1.);vec3 Nb=normalize(bent_+.35*normalize(vNormal));
-     vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2;
+     vec3 all_=mix(soft_(Nb),soft_(normalize(vNormal)),open2*.5)*open2+besideLens()*.55*mix(open2,1.,.5);
      // What enters by the clear front gathers in the iris.
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
@@ -136,13 +136,13 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
       vec3 ahead_=turn*vec3(1.,0.,0.);float t0=clamp((atan(ahead_.z*side_,ahead_.x)-lids[k_])/lids[k_+1],-1.,1.),roof_=mix(lids[k_+2],lids[k_+3],t0*.5+.5)+sqrt(1.-t0*t0)*(lids[k_+4]+lids[k_+5]*t0+lids[k_+6]*t0*t0)-shut*.72-asin(ahead_.y);
       vec2 at_=half_.yz/.52;at_.x=clamp(at_.x,.34,.62);at_*=clamp(length(at_),.52,.70)/max(length(at_),1e-3);at_.x=min(at_.x,roof_/LIM-.26);
       vec2 off_=normalize(transpose(frame_)*clear_).yz/.52-at_;float soft2=length(fwidth(off_)),wide_=max(.155,.55*soft2);
-      reflectedLight.indirectSpecular+=smoothstep(wide_*1.18,wide_*.72,length(off_*vec2(1.,.82)))*pow(.155/wide_,1.7)*soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.30*wet_*step(.0,b_.x)*(1.-shut);
+      reflectedLight.indirectSpecular+=smoothstep(wide_*1.18,wide_*.72,length(off_*vec2(1.,.82)))*pow(.155/wide_,1.7)*(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)+1.4*besideLens())*.30*wet_*step(.0,b_.x)*(1.-shut);
      #endif
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
      reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95;}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'living-eye-4'
+ m.customProgramCacheKey=()=>'living-eye-5'
  return m
 }

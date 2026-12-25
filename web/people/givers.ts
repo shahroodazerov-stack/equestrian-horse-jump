@@ -16,6 +16,7 @@ import {load,packOf} from './cast-body'
 import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Turn} from './cast-rig'
 import {Joy,Warm,Worry,talks} from './cast-say'
 import {moment} from './ride-moments'
+import type {Sees} from './ride-pose'
 
 const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const crew=['madame','president','steward'] as const
@@ -142,7 +143,14 @@ export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.Skinne
  const g=givers(world,{actor:o.actor,rosette:o.ribbon?.root,times:{you,next:you+long,end:o.cuts.reduce((t,c)=>t+c.long,0)},place:o.place})
  // The rider leans down to the hand that is held up to him: his own takes it .75 s into the moment (ride-moments.ts).
  const thanks=(at:number)=>{const t=at-g.score.hold+.75;if(t>0&&t<3.2)moment(o.actor,'taken',t,{to:g.reach.at});else moment(o.actor)}
- return {...g,drop(){moment(o.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{thanks(one?g.score.hold+.5:at);o.actor.face.updateWorldMatrix(true,false);g.pose(one?g.score.hold+.5:at,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld))}}
+ // What the rider has eyes for: the rosette on its way to the bridle, then the face of the man whose hand it is. From one to the
+ // other they go in a blink, and when he steps back they are free again.
+ const sees={at:V(),much:0} satisfies Sees,watch=(at:number)=>{
+  const s=g.score,his=at>s.up-.12,hers=o.ribbon?.root;sees.much=his?1-ease((at-s.down-.70)/.45):.9*ease((at-s.take+.1)/.5)
+  if(his||!hers)sees.at.copy(g.people[1].eye).applyMatrix4(ground);else hers.getWorldPosition(sees.at)
+  o.actor.root.userData.sees=sees
+ },ground=new T.Matrix4().makeRotationY(h.turn).setPosition(h.x,0,h.z)
+ return {...g,drop(){moment(o.actor);o.actor.root.userData.sees=undefined;g.drop()},pose:(at:number,eye:T.Vector3)=>{thanks(one?g.score.hold+.5:at);watch(one?g.score.hold+.5:at);o.actor.face.updateWorldMatrix(true,false);g.pose(one?g.score.hold+.5:at,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld))}}
 }
 const moving=(w:Path,t:number)=>{const a=w(t-.1),b=w(t+.1);return clip(Math.hypot(a.x-b.x,a.z-b.z)/.2)}
 

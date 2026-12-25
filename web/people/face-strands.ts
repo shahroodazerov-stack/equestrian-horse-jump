@@ -40,9 +40,9 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,
    .replace('#include <normal_fragment_maps>','normal=normalize(vViewPosition);')
    .replace('#include <lights_fragment_begin>',lamps('strand(UNROLLED_LOOP_INDEX,directLight.direction,directLight.color,geometryViewDir,reflectedLight);').replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
    .replace('#include <lights_fragment_maps>','')
-   .replace('#include <lights_fragment_end>',`{vec3 a=normalize(along_),n=normalize(geometryViewDir-a*dot(a,geometryViewDir));reflectedLight.indirectDiffuse+=.5*(soft_(n)+soft_((viewMatrix*vec4(0.,.3,0.,0.)).xyz))*.31831*dye_*mix(.35,1.,open_);}`)
+   .replace('#include <lights_fragment_end>',`{vec3 a=normalize(along_),n=normalize(geometryViewDir-a*dot(a,geometryViewDir));reflectedLight.indirectDiffuse+=.5*(soft_(n)+soft_((viewMatrix*vec4(0.,.3,0.,0.)).xyz)+besideLens())*.31831*dye_*mix(.35,1.,open_);}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'strands-7'+low
+ m.customProgramCacheKey=()=>'strands-8'+low
  return m
 }
