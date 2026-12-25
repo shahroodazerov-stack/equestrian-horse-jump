@@ -4,6 +4,7 @@ import * as T from 'three'
 import {response,type Bay} from './terrace'
 import {sitsUp} from './people/crowd-mood'
 import {signs} from './people/crowd-signs'
+import {placeOf} from './people/crowd-wardrobe'
 import {St} from '../content/ride-events'
 import type {Course} from '../content/courses'
 
@@ -82,7 +83,9 @@ function printed(pixels:Uint8Array,width:number,height:number){
 }
 export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const colors:number[]=[],tri:number[]=[],rgb=new T.Color()
- const stop=stops[course?.circuit?.site??0],scene=stop.flag??stop.scene
+ const stop=stops[course?.circuit?.site??0],scene=stop.flag??stop.scene,own=placeOf(course).flags??0
+ // At home nearly all of them wave their own flag, elsewhere every other one.
+ if(own&&!course?.home)for(const {people} of bays)for(const p of people)if(p.team!==undefined&&(p.phase*53.7%1+1)%1<own)p.team=5
  // Where many wave, a few girls have brought a picture instead, close to the ring where it
  // can be seen. (The second of the cast that holds a flag, see terrace.ts.)
  const bearers=bays.flatMap(b=>b.people).filter(p=>p.team!==undefined&&p.grip&&!((p.rise??0)>.3)),painted:typeof bearers=[]

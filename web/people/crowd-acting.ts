@@ -158,6 +158,7 @@ export function actor(poses:string[]){
     o.cheer=max(o.cheer,(.30+.30*ease(m.rose)+.12*sin(now*1.3+g.phase*4))*w);o.look*=1-w
     // He rides by, or waves to them: arms go up, and some hop.
     if(hail>.1&&up>.5){const e=ease((hail-.12-.70*h[6])/.18);if(e>0&&!n.child){over(o,h[0]<.42?N.raise_:h[0]<.62?N.pump:h[2]<.2?N.sphone:N.raise_,e*(h[0]<.62?1:.45+.55*ease(1.5*sin(now*2.1+g.phase*4))));o.cheer=max(o.cheer,.85*e);if(c<.4)o.bounce=.05*e*abs(sin(now*(5.2+1.2*a)+g.phase))}}
+    if(g.linen&&m.time>0&&up>.5)over(o,N.raise_,ease((m.time-1-9*c)/2))
     if(m.beat>0&&up>.5)o.sway+=.022*m.beat*sin(PI*(m.time+.08*(b-.5)))
    }
   }

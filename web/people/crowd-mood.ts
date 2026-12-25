@@ -5,6 +5,7 @@ import type {Course} from '../../content/courses'
 import {Happens as H,St} from '../../content/ride-events'
 import {stops} from '../../content/circuit'
 import {biggest} from '../sound/answers'
+import {placeOf} from './crowd-wardrobe'
 import type {RideEvent} from '../sim'
 
 const {min,max,hypot,sin,cos,abs}=Math,clip=(x:number)=>max(0,min(1,x)),ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
@@ -64,7 +65,8 @@ export const reactions:Record<number,Reaction>={
 export const lasting={gasp:2.2,groan:3.4,relief:2.4,clap:6,stir:4}
 const none=():Moment=>({x:0,z:0,age:-1,power:0})
 // A stand knows what it has come for. Height says it, and being a class of a show at all.
-export const stakeOf=(c:Course|undefined)=>!c?.circuit||c.home?.2:clip(.30+.70*clip((max(1,...c.g.filter(g=>g.k===1).map(g=>g.h))-1.1)/.45))
+// In New York and Rio they shout for less than in Tokyo.
+export const stakeOf=(c:Course|undefined)=>!c?.circuit||c.home?.2:clip((placeOf(c).heart??1)*(.30+.70*clip((max(1,...c.g.filter(g=>g.k===1).map(g=>g.h))-1.1)/.45)))
 // The stand claps while the pair rides in, and so many seconds of the round that begins then.
 export const greets=3
 // The share who clap once he has saluted. The rest wait for the bell.

@@ -29,6 +29,8 @@ import {inTheWay} from './people/crowd-way-in'
 import {crewColour,crewShirt,crewWho,inLane,passing,starsAt,uniform,uniformed} from './people/crowd-lane'
 import {isStar} from './people/cast'
 import {rain,rainGL,rainOn,showerOf} from './people/crowd-rain'
+import {hats} from './people/crowd-hats'
+import {linen} from './people/crowd-linen'
 import {crush,emptySeats,invite,pairFrom,type Guest} from './people/crowd-parties'
 import {comers,leftOnSeats} from './people/crowd-ways'
 
@@ -339,11 +341,13 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  }
  const upright=[...list,...stars].filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  if(!low){const parked=prams(list);if(parked)sc.add(parked)}
- const soul=feel(course),close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course))
+ const soul=feel(course),worn:{seat(lines:number,who:(row:number)=>number):void}[]=wet?[wet]:[],close=figures(sc,list,live,low?0:near.most,wet,jobs,indoors(course),worn)
  if(close)seen.stage=close.stage
+ const hatted=low?undefined:hats(sc,[...list,...jobs],course,low,live,acting,neckTable,seen);if(hatted)worn.push(hatted)
+ const farewell=linen(sc,[...list,...jobs],course,low,live,seen);if(farewell)worn.push(farewell)
  // `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
-  const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];close?.feel(s,m);wet?.read(s)
+  const m=soul.read(s,touchdown),done=!!course&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown);round.over=done?touchdown-1.4:-1;round.down=i=>!!s[64+i];farewell?.wave(m.time);close?.feel(s,m);wet?.read(s)
   round.pair=-s[2];live.ride.value.set(m.eyes[0],s[0]/120,m.eyes[1],Math.min(99,m.sees));live.waves.value.set(m.waves.x,m.waves.z,Math.min(99,m.waves.age),m.waves.power);live.wide.value=m.gasp.reach
   live.mood.value.set(m.hush,m.breath,m.roar,m.polite);live.given.value.set(m.claps,m.stands,m.rose,m.time);live.cares.value.set(m.stake,m.share);live.board.value.set(m.board.x,m.board.z,m.board.age,m.board.power)
   live.stir.value.set(m.stir.x,m.stir.z,m.stir.age,m.stir.hands*(.55+m.stir.power*.8))
