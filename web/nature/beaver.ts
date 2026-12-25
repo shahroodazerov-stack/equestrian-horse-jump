@@ -18,7 +18,7 @@ export function beaver(g:Ground){
  const {root,r,o,q,low,clock}=g,w=o.pond!,s=w.side,L_=pondTop(r.c,o),S=w.shore,m0=S[0][0],m1=S[S.length-1][0],list:Snag[]=[],reeds:Spot[]=[],sedge:Spot[]=[],pink:Spot[]=[],lodgeAt:readonly [number,number]=[1121,25]
  // Trunks: a few by themselves near the ride, the rest in ranks where the wood was.
  const put=(m:number,off:number,h:number)=>{const e=g.at(m,s*off);if(e.free<6.4||!e.seen||pondEdge(o,m,off)>-.5||list.some(p=>Math.hypot(p.x-e.x,p.z+e.v)<2.1)||Math.hypot(m-lodgeAt[0],off-lodgeAt[1])<5.4)return;list.push({x:e.x,y:e.y-.2,z:-e.v,h,kind:h<4?2:q()<.5?0:1,turn:q()*6.283,lean:(q()<.2?.30:.09)*(q()-.5)*2,burnt:0,wet:L_-e.y+.2})}
- for(const [m,off,h] of [[1112,12.4,8.5],[1126,11.0,10.5],[1128.5,13.6,6.0],[1141,12.2,7.6],[1106,17.5,9.8],[1147,15.5,3.0],[1118,15.8,2.4]] as const)put(m,off,h)
+ for(const [m,off,h] of [[1094,15.6,9.2],[1086,20,7.4],[1112,12.4,8.5],[1126,11.0,10.5],[1128.5,13.6,6.0],[1141,12.2,7.6],[1106,17.5,9.8],[1147,15.5,3.0],[1118,15.8,2.4]] as const)put(m,off,h)
  for(let i=0;i<(low?26:62);i++)put(m0+(m1-m0)*q(),16+28*q()**.8,q()<.22?1.6+2.2*q():6+7.5*q())
  raiseSnags(root,list,low,'Drowned trunks')
  // The lodge: a heap of sticks over mud, as high as a man, and the dam, whose crest just holds the water.

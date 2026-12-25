@@ -49,7 +49,7 @@ const builders:Record<string,(g:Ground)=>void>={
  burnt(g){
   const {o,q,low}=g,list:Snag[]=[],from=o.from+3,to=o.to-2
   // Ash still lies between the stems, black where a log has burnt out, and brown with the needles that fell afterwards.
-  drape(g.root,g.r,{name:'ash',from:o.from-8,to:o.to+6,near:4.1,far:46,sides:[-1,1],dm:low?3:1.6,wide:low?3:1.5,dye:[[.088,.080,.072],[.115,.066,.038],[.024,.021,.020]],grain:.80,share:(m,off,x,v)=>{const dry=inStream(g.r,x,v,.2)?0:1,edge=dry*smooth(4.1,6.2,Math.abs(off))*smooth(o.from-8,o.from+8,m)*(1-smooth(o.to-8,o.to+6,m)),n=noise(x*.071+3,v*.071),c=noise(x*.17+40,v*.17);return [edge*(.40+.55*n),edge*(.12+.66*smooth(.42,.70,c)),edge*.82*smooth(.58,.74,noise(x*.12+80,v*.12))]}},low)
+  drape(g.root,g.r,{name:'ash',from:o.from-8,to:o.to+6,near:4.1,far:46,sides:[-1,1],dm:low?3:1.6,wide:low?3:1.5,dye:[[.088,.080,.072],[.088,.060,.041],[.026,.023,.021]],grain:.85,share:(m,off,x,v)=>{const dry=inStream(g.r,x,v,.2)?0:1,edge=dry*smooth(4.1,6.2,Math.abs(off))*smooth(o.from-8,o.from+8,m)*(1-smooth(o.to-8,o.to+6,m)),n=noise(x*.071+3,v*.071),c=noise(x*.17+40,v*.17);return [edge*(.40+.55*n),edge*(.12+.66*smooth(.42,.70,c)),edge*.82*smooth(.58,.74,noise(x*.12+80,v*.12))]}},low)
   const put=(m:number,off:number,h:number,sure=false)=>{const e=g.at(m,off);if(e.free<5.0||inStream(g.r,e.x,e.v,.5)||!e.seen||!sure&&list.some(s=>Math.hypot(s.x-e.x,-s.z-e.v)<1.7))return;const k=q();list.push({x:e.x,y:e.y-.1,z:-e.v,h,kind:h<6?2:k<.55?0:1,turn:q()*6.283,lean:(q()<.12?.24:.07)*(q()-.5)*2,burnt:q()<.42?.25+.75*q():q()<.5?.12*q():0})}
   // Beside the way every few steps one, behind them the burnt wood stands in ranks up the slope.
   for(const side of [-1,1])for(let m=from;m<to;m+=3.1+6.5*q())put(m,side*(side*1>0?(q()<.35?5.7+.5*q():12.6+3*q()):5.7+2.2*q()),7+7*q(),true)
@@ -67,7 +67,7 @@ const builders:Record<string,(g:Ground)=>void>={
  }
 }
 export function raiseSites(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){
- const moor=moorOf(r);if(moor)drape(root,r,{name:'moor',from:moor.from,to:moor.to,near:3.2,far:78,sides:[-1,1],dm:low?5:3,wide:low?5:2.6,dye:[[.135,.066,.110],[.165,.078,.028],[.026,.019,.013]],grain:.70,share:moor.share,reach:low?300:600},low)
+ const moor=moorOf(r);if(moor)drape(root,r,{name:'moor',from:moor.from,to:moor.to,near:3.2,far:78,sides:[-1,1],dm:low?5:3,wide:low?5:2.6,dye:[[.108,.068,.080],[.128,.074,.032],[.030,.022,.015]],close:[[.052,.040,.024],[.085,.050,.022],[.026,.019,.013]],bare:.55,grain:.95,share:moor.share,reach:low?300:600},low)
  roomsOf(r.c).forEach((o,no)=>{if(o.place)builders[o.place]?.(groundOf(root,r,o,no,clock,low))})}
 // Ground that the woods, the flocks and the houses leave to these places.
 export const siteKeep=(r:Relief)=>ringKeep(r)

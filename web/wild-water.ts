@@ -111,7 +111,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      // The slope of the waves themselves, seawards. The sea lies in the direction of -z.
      float e=.12+.5*px,d=e*.045;s.y-=(surfAt(D+d,q,clock).x-swell.x)/e*smoothstep(1.6,.25,px);all_+=.004*smoothstep(.3,1.6,px);}
     #else
-    {vec3 v=sea(q,clock,(vec3(.026,.062,.085)*gust*mix(.16,1.,run_)+vec3(.0022,.0028,.0015))*(.35+.65*smoothstep(.0,.6,depth)));s=v.xy;all_+=v.z;
+    {vec3 v=sea(q,clock,(vec3(.026,.062,.085)*gust*mix(.050,1.,run_)+vec3(.0022,.0028,.0015)*mix(.40,1.,run_))*(.35+.65*smoothstep(.0,.6,depth)));s=v.xy;all_+=v.z;
      // The current carries its own ripples. Two copies ride downstream and take turns.
      float pull=.004+.062*rush_*(1.+.7*smoothstep(.7,.25,depth))*(.3+.7*smoothstep(.02,.3,depth));if(rush_>.02){float fast=.35+.9*rush_,t0=fract(clock*.22),k=abs(2.*t0-1.);
       for(int i=0;i<2;i++){float t=i==0?t0:fract(t0+.5),m=i==0?1.-k:k;vec2 z=q-flow_*fast*(t-.5)*4.5+float(i)*17.3;z+=.5*(texture2D(laceMap,z*.031).ba-.5)*vec2(1.,0.);

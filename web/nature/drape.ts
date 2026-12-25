@@ -8,7 +8,8 @@ import {wayOf} from './progress'
 
 type C=readonly [number,number,number]
 // `share`: how much of each of the three (0 to 1) lies at a place; the rest is the ground as it is. `wide`: the steps of the net.
-export type Cloth={name:string,from:number,to:number,near:number,far:number,sides:readonly number[],dm:number,wide:number,dye:readonly [C,C,C],share:(m:number,off:number,x:number,v:number,y:number)=>readonly [number,number,number],grain?:number,reach?:number}
+export type Cloth={name:string,from:number,to:number,near:number,far:number,sides:readonly number[],dm:number,wide:number,dye:readonly [C,C,C],// Colours close by, where one sees the plants themselves and between them only twigs, and how much is left of the cloth there.
+ close?:readonly [C,C,C],bare?:number,share:(m:number,off:number,x:number,v:number,y:number)=>readonly [number,number,number],grain?:number,reach?:number}
 export function drape(root:T.Object3D,r:Relief,o:Cloth,low:boolean){
  const way=wayOf(r),p:[number,number,number]=[0,0,0],n=Math.ceil((o.to-o.from)/o.dm),k=Math.ceil((o.far-o.near)/o.wide),pos:number[]=[],nor:number[]=[],own:number[]=[],idx:number[]=[],N=new T.Vector3(),grid=(e:number)=>Math.round(e/2.5)*2.5;void grid
  for(const side of o.sides){const first=pos.length/3
@@ -21,8 +22,8 @@ export function drape(root:T.Object3D,r:Relief,o:Cloth,low:boolean){
   s.fragmentShader=`varying vec3 share_,at3_;uniform highp sampler2DArray sheet;${noiseShader}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
     vec2 q=at3_.xz;float d=length(vViewPosition),fine=smoothstep(60.,14.,d);vec3 a=texture(sheet,vec3(q*.31,5.)).rgb,b=texture(sheet,vec3(q.yx*.83+.4,5.)).rgb;float l=dot(a,vec3(.3,.6,.1))/.17,l2=dot(b,vec3(.3,.6,.1))/.17,wide=noise(q*.37+3.),mid=noise(q*1.3+9.),small_=mix(.5,noise(q*4.7),fine),grain=clamp(.55+.45*l*mix(1.,l2,.5),.3,1.9);
     vec3 n=vec3(noise(q*.61+17.),noise(q*.53+41.),noise(q*.71+5.))*.55+.30*vec3(mid,noise(q*1.7+31.),noise(q*1.5+23.))+.15*small_+.10*(l-1.)*fine;
-    vec3 w=smoothstep(vec3(.44),vec3(.62),share_*1.02+(n-.5)*${(o.grain??.95).toFixed(2)})*step(vec3(.02),share_);w.y*=1.-w.z*.9;w.x*=1.-max(w.y,w.z)*.9;float all_=max(max(w.x,w.y),w.z);if(all_<.02)discard;
-    vec3 c=(${v(o.dye[0])}*w.x*mix(.72,1.30,wide)+${v(o.dye[1])}*w.y*mix(.70,1.35,mid)+${v(o.dye[2])}*w.z*mix(.65,1.30,wide))/max(.001,w.x+w.y+w.z);
-    diffuseColor=vec4(c*grain,all_*.90);}`)}
+    vec3 w=smoothstep(vec3(.40),vec3(.70),share_*1.02+(n-.5)*${(o.grain??.95).toFixed(2)})*step(vec3(.02),share_);w.y*=1.-w.z*.9;w.x*=1.-max(w.y,w.z)*.9;float all_=max(max(w.x,w.y),w.z);if(all_<.02)discard;
+    float off_=smoothstep(12.,46.,d);vec3 A=mix(${v((o.close??o.dye)[0])},${v(o.dye[0])},off_),B=mix(${v((o.close??o.dye)[1])},${v(o.dye[1])},off_),D=mix(${v((o.close??o.dye)[2])},${v(o.dye[2])},off_);float tuft_=noise(q*2.3+wide*3.)*.6+noise(q*.83+13.)*.4;vec3 c=(mix(A,vec3(.105,.098,.040),.55*smoothstep(.46,.70,tuft_))*w.x*mix(.62,1.35,mid)+B*w.y*mix(.60,1.40,tuft_)+D*w.z*mix(.65,1.30,wide))/max(.001,w.x+w.y+w.z);all_*=mix(${(o.bare??1).toFixed(2)},1.,off_);
+    diffuseColor=vec4(c*grain,all_*.86);}`)}
  m.customProgramCacheKey=()=>'cloth '+o.name+(low?' low':'');const e=new T.Mesh(g,m);e.name='Cloth '+o.name;e.receiveShadow=true;e.renderOrder=1;e.userData.noShadow=e.userData.horizon=true;e.userData.far=o.reach??(low?220:420);root.add(e)
 }

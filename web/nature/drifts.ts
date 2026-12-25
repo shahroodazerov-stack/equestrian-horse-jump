@@ -11,10 +11,12 @@ const kindAt=(m:number,side:number,x:number,v:number,off:number)=>noise(m*.024+s
 // How far the way is kept clear here: on one side the plants come to the hoof while they stay back on the other.
 const clearAt=(o:Moor,m:number,side:number)=>o.quiet.some(([a,z])=>m>a&&m<z)?5.2:2.7+3.6*smooth(.46,.58,noise(m*.031+side*5.1,7.3))
 const land=(r:Relief):Moor|undefined=>{const o=moors[r.c.land??''];return o&&{from:o[0],to:o[1],quiet:o[2]}}
+// Before a fence and behind it the grass is mown wide, and nothing lies on it.
+const apron=(r:Relief,x:number,v:number)=>{let k=1;for(const g of r.c.g){if(!g.k)continue;const a=x-g.p[0],e=v-g.p[1],on=a*g.d[0]+e*g.d[1];if(on<-62||on>30)continue;const side=Math.abs(a*g.d[1]-e*g.d[0]);k=Math.min(k,Math.max(smooth(9.5,14.5,side),smooth(-44,-62,on),smooth(14,30,on)))}return k}
 // The same patches for the cloth that is laid over the ground (drape.ts), which reaches further than the plants do.
 export function moorOf(r:Relief){
  const o=land(r);if(!o)return undefined
- return {from:o.from,to:o.to,share:(m:number,off:number,x:number,v:number,y:number):readonly [number,number,number]=>{const side=off>0?1:-1,a=Math.abs(off),n=kindAt(m,side,x,v,a),near=clearAt(o,m,side),here=smooth(near+.2,near+1.8,a)*smooth(o.from,o.from+24,m)*(1-smooth(o.to-24,o.to,m))*(r.near(x,v)<3?0:1),wet=noise(x*.047+61,v*.047+13)*.7+noise(x*.15,v*.15+4)*.3;void y;return [.92*here*smooth(.485,.545,n),.90*here*smooth(.465,.405,n),.95*here*smooth(.655,.70,wet)]}}
+ return {from:o.from,to:o.to,share:(m:number,off:number,x:number,v:number,y:number):readonly [number,number,number]=>{const side=off>0?1:-1,a=Math.abs(off),n=kindAt(m,side,x,v,a),near=clearAt(o,m,side),here=smooth(near+.2,near+1.8,a)*smooth(o.from,o.from+24,m)*(1-smooth(o.to-24,o.to,m))*(r.near(x,v)<3?0:1),wet=noise(x*.047+61,v*.047+13)*.7+noise(x*.15,v*.15+4)*.3,open=here*apron(r,x,v);void y;return [.92*open*smooth(.485,.545,n),.90*open*smooth(.465,.405,n),.95*open*smooth(.655,.70,wet)]}}
 }
 export function driftOf(r:Relief):((kind:string,x:number,v:number,off:number)=>number)|undefined{
  const o=land(r);if(!o)return undefined

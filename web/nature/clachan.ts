@@ -22,11 +22,11 @@ const long=1.62
 type Piece={near:T.BufferGeometry,far:T.BufferGeometry}
 function laid(wide:number,h:(x:number)=>number,seed:number,hole?:readonly [x:number,y:number,w:number,h:number]):Piece{
  const k=new Kit(),q=rand(seed),x0=-wide/2,x1=wide/2,open=(x:number,y:number,w:number)=>!!hole&&abs(x-hole[0])<hole[2]/2+w*.42&&y>hole[1]-.02&&y<hole[1]+hole[3]
- for(const z of [1,-1]){let y=-.42,row=0;while(y<5){const c=.150+.080*q();let x=x0-.05-.2*(row%2),any=false;while(x<x1-.04){const w=min(x1+.06-x,.22+.40*q()*q()+.08*q()),m=x+w/2;if(y+c*.55<h(m)){any=true;if(!open(m,y+c/2,w)){const v=.76+.42*q(),warm=q(),t:C=mix3([schist[0]*v*(.96+.13*warm),schist[1]*v,schist[2]*v*(1.03-.20*warm)],q()<.5?[.25,.26,.215]:turf,q()<.30?.55*q():0);stone(k,m,y,z*(.17-.022*y),w*1.09,c*1.17,.31+.10*q(),t,row*7.3+m*11+z,.10*(q()-.5)+(z<0?PI:0),0,5)}}x+=w}if(!any)break;y+=c;row++}}
+ for(const z of [1,-1]){let y=-.42,row=0;while(y<5){const c=.150+.080*q();let x=x0-.05-.2*(row%2),any=false;while(x<x1-.04){const w=min(x1+.06-x,.30+.44*q()*q()+.14*q()),m=x+w/2;if(y+c*.55<h(m)){any=true;if(!open(m,y+c/2,w)){const v=.76+.42*q(),warm=q(),t:C=mix3([schist[0]*v*(.96+.13*warm),schist[1]*v,schist[2]*v*(1.03-.20*warm)],q()<.5?[.25,.26,.215]:turf,q()<.30?.55*q():0);stone(k,m,y,z*(.17-.022*y),w*1.15,c*1.27,.29+.055*q(),t,row*7.3+m*11+z,.10*(q()-.5)+(z<0?PI:0),0,5)}}x+=w}if(!any)break;y+=c;row++}}
  // One looks into the shade between the stones, and on top the hearting lies open, with turf on it.
  const f=new Kit(),n=Math.ceil(wide/(wide>2?.25:.4));for(let i=0;i<n;i++){const a=x0+wide*i/n,b=x0+wide*(i+1)/n,m=(a+b)/2,H=h(m),v=.72+.35*noise(i*1.7+seed,3);if(H<-.2)continue
   const gap=!!hole&&abs(m-hole[0])<hole[2]/2,bands:[number,number][]=gap?[[-.4,hole[1]],[hole[1]+hole[3],H]]:[[-.4,H]]
-  for(const [l,t] of bands){if(t-.12>l)k.box(m,(l+t-.12)/2,0,b-a,t-.12-l,.30,L.plain,[.050,.046,.040]);const z0=.33-.022*(l+.4),z1=.33-.022*(t+.4);f.face([a,l,z0],[b,l,z0],[b,t,z1],[a,t,z1],L.rubble,schist,v,[a+seed,l]);f.face([b,l,-z0],[a,l,-z0],[a,t,-z1],[b,t,-z1],L.rubble,schist,v,[b+seed,l])}
+  for(const [l,t] of bands){if(t-.12>l)k.box(m,(l+t-.10)/2,0,b-a+.01,t-.10-l,.54-.03*t,L.rubble,[schist[0]*.50,schist[1]*.48,schist[2]*.45]);const z0=.33-.022*(l+.4),z1=.33-.022*(t+.4);f.face([a,l,z0],[b,l,z0],[b,t,z1],[a,t,z1],L.rubble,schist,v,[a+seed,l]);f.face([b,l,-z0],[a,l,-z0],[a,t,-z1],[b,t,-z1],L.rubble,schist,v,[b+seed,l])}
   const z=.33-.022*(H+.4);f.face([a,H,z],[b,H,z],[b,H,-z],[a,H,-z],L.rubble,mix3(schist,turf,.45),.95);stone(k,m,H-.20,.05*(q()-.5),b-a+.09,.17+.10*q(),.40+.10*q(),mix3(schist,turf,q()),i*9+seed,.2*(q()-.5),.1*(q()-.5),5)}
  for(const e of [x0,x1]){const H=h(e*.98);if(H>0)f.face([e,-.4,e>0?.33:-.33],[e,-.4,e>0?-.33:.33],[e,H,e>0?-.25:.25],[e,H,e>0?.25:-.25],L.rubble,schist,.8)}
  return {near:k.geometry(),far:f.geometry()}
@@ -87,11 +87,11 @@ export function peatbank(g:Ground){
  const {root,r,o,q,low,clock}=g,way=wayOf(r),p:[number,number,number]=[0,0,0],k=new Kit(),lip:Spot[]=[],wool:Spot[]=[]
  for(const side of [-1,1]){const from=o.from+(side<0?8:20),to=o.to-(side<0?12:6),dm=low?.62:.24;let run=0
   for(let m=from;m<to;m+=dm,run++){
-   const end=smooth(from,from+5,m)*(1-smooth(to-5,to,m)),H=end*(1.0+.42*noise(m*.13+side,2)),wind=.45*(noise(m*.11,side*5)-.5)+.16*(noise(m*.7,side*3)-.5);way.point(m,side*(5.55+wind),p);if(H<.12||g.free(p[0],p[1])<4.95||!g.clear(p[0],p[1],H))continue
+   const end=smooth(from,from+5,m)*(1-smooth(to-5,to,m)),cut=noise(m*.082+side*4.1,11),H=end*smooth(.34,.47,cut)*(.70+.95*noise(m*.13+side,2)+.22*(noise(m*.9,side)-.5)),wind=1.5*(noise(m*.11,side*5)-.5)+.40*(noise(m*.7,side*3)-.5)+.35*(1-smooth(.34,.50,cut));way.point(m,side*(5.75+wind),p);if(H<.12||g.free(p[0],p[1])<4.95||!g.clear(p[0],p[1],H))continue
    const [x,v,t]=p,y=r.height(x,v),bx=side*sin(t),bv=-side*cos(t),rows=low?2:4
-   for(let j=0;j<rows;j++){const c=H/rows,back=.10*j+.05*q()*q()+(q()<.05?.12:0),w=.75-.07*j,s=.62+.75*q()*q()+.25*j/rows,wet=j===0?.6:1,d=back+w/2;k.box(x+bx*d,y+c*(j+.5)-.06,-(v+bv*d),dm*1.03,c+.02,w,L.rubble,[.052*s*wet,.034*s*wet,.022*s*wet],t+.05*(q()-.5))}
+   for(let j=0;j<rows;j++){const c=H/rows*(1+.34*(q()-.5)),back=.13*j+.07*q()*q()+(q()<.10?.13:0),w=.75-.07*j,s=.62+.75*q()*q()+.25*j/rows,wet=j===0?.6:1,d=back+w/2;k.box(x+bx*d,y+c*(j+.5)-.06,-(v+bv*d),dm*1.03,c+.02,w,L.rubble,[.036*s*wet,.0255*s*wet,.0185*s*wet],t+.05*(q()-.5))}
    // The turf: a dark mat, as thick as a hand, that hangs over, and behind it the ground comes up to meet it.
-   const back=.10*rows+.04;for(const [a,b,h] of [[back-.17,back+.9,.11],[back+.8,back+2.3,.05]] as const){const d=(a+b)/2;k.box(x+bx*d,y+H*(a>1?.72:1)+h/2-.02,-(v+bv*d),dm*1.05,h+(a>1?H*.5:.04),b-a,L.rubble,mix3([.060,.058,.024],[.105,.072,.034],noise(m*.6,side*2)),t)}
+   const back=.13*rows+.02;for(const [a,b,h] of [[back-.17,back+.9,.11],[back+.8,back+2.3,.05]] as const){const d=(a+b)/2;k.box(x+bx*d,y+H*(a>1?.72:1)+h/2-.02,-(v+bv*d),dm*1.05,h+(a>1?H*.5:.04),b-a,L.rubble,mix3([.060,.058,.024],[.105,.072,.034],noise(m*.6,side*2)),t)}
    if(run%(low?3:2)===0)for(let i=0;i<2;i++){const d=back-.10+(i?1.7*q():.18*q()),X=x+bx*d,V=v+bv*d;lip.push({x:X,y:y+H*(d>1?.86:1)+.06,z:-V,s:.62+.5*q()})}
   }}
  if(k.p.length){const G=k.geometry();G.computeBoundingSphere();const e=new T.Mesh(G,houseMaterial(0));e.name='Peat bank';e.castShadow=e.receiveShadow=true;e.userData.far=low?160:320;root.add(e)}

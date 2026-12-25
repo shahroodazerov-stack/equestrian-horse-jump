@@ -35,7 +35,7 @@ export function inStream(r:Relief,x:number,v:number,room=1.6){
 export function bedOf(root:T.Object3D,r:Relief,o:Room,low:boolean){
  const way=wayOf(r),c=o.creek!,p:[number,number,number]=[0,0,0],q=rand(3100+Math.round(o.from)),clear=clearOf(r),brown=r.c.land==='heather'
  for(const s of stonesIn(r,o)){if(low&&s.s<.34)continue;const [mid]=creekAt(o,s.m);way.point(s.m,c.side*(mid+s.d),p);const top=creekTop(r.c,way,o,s.m+.6);if(clear(p[0],p[1])<4.5+s.s*.7)continue
-  placeProp(root,'boulder',p[0],Math.min(top-.10,r.height(p[0],p[1])+.25)-.30*s.s,-p[1],q()*6.283,{size:[s.s*(1+.35*q()),s.s*(.78+.36*q()),s.s*(1+.2*q())],dye:brown?[.36,.47,.56]:[.33,.60,.82]})}
+  placeProp(root,'boulder',p[0],Math.min(top-.10,r.height(p[0],p[1])+.25)-.30*s.s,-p[1],q()*6.283,{size:[s.s*(1+.35*q()),s.s*(.78+.36*q()),s.s*(1+.2*q())],dye:brown?[.36,.47,.56]:[.27,.55,.84]})}
  // Shingle: stones from a fist to a head, wet and dark at the water, dry and pale above it.
  const at:T.Matrix4[]=[],tones:T.Color[]=[],turn=new T.Quaternion(),e=new T.Euler();for(let i=0,n=Math.round((o.to-o.from)*(low?5:17));i<n;i++){
   const m=o.from+4+(o.to-o.from-8)*q(),[mid,half]=creekAt(o,m),side=q()<.5?-1:1,d=q()<.42?(2*q()-1)*half:side*(half*.80+1.55*q()*q()+.1),s=.050+.15*q()**2.2;way.point(m,c.side*(mid+d),p);if(clear(p[0],p[1])<4.6)continue
@@ -92,7 +92,7 @@ export function streams(sc:T.Scene,root:T.Object3D,r:Relief,{key,fill,sun,clock,
 function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,fog=sc.fog as T.FogExp2|null,{waves,lace}=waterSheets(),peat=r.c.land==='heather',w=r.b.wood,l=.3*w[0]+.59*w[1]+.11*w[2],k=Math.min(1,.06/l)
  const m=new T.ShaderMaterial({name:'Stream',transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,defines:{...(sky?.plate?{SKY:''}:{}),...(low?{PLAIN:''}:{})},
-  uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},key:{value:key},fill:{value:fill},sun:{value:sun},clock,breath,waves:{value:waves},lace:{value:lace},wood:{value:new T.Vector3(w[0]*k,w[1]*k,w[2]*k)},chart:{value:r.map??null},box:{value:r.box},air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},body:{value:new T.Vector3(...(peat?[.040,.0165,.0045]:[.010,.027,.022]) as [number,number,number])}},
+  uniforms:{plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},key:{value:key},fill:{value:fill},sun:{value:sun},clock,breath,waves:{value:waves},lace:{value:lace},wood:{value:new T.Vector3(w[0]*k,w[1]*k,w[2]*k)},chart:{value:r.map??null},box:{value:r.box},air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},body:{value:new T.Vector3(...(peat?[.0125,.0062,.0022]:[.010,.027,.022]) as [number,number,number])}},
   vertexShader:`attribute vec2 run,flow;attribute vec4 deed;varying vec2 run_,flow_;varying vec4 deed_;varying vec3 at3,up3;void main(){run_=run;flow_=flow;deed_=deed;at3=position;up3=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec2 run_,flow_;varying vec4 deed_;varying vec3 at3,up3;uniform sampler2D plate,waves,lace,chart;uniform vec4 box;uniform float azimuth,bias,gain,clock,fill,haze;uniform vec3 key,sun,wood,air,body;${noiseShader}${windShader}
    vec3 heavens(vec3 d){
@@ -119,7 +119,7 @@ function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
     float open_=textureLod(chart,(at3.xz-box.xy)/box.zw,0.).b,lum=1.;
     vec3 col=sky_*f;float cover=f;
     // A clear pool: the deeper, the more of its own colour; at the bank one sees the stones as they are.
-    float deep=bank*(1.-.75*clamp(speed*.6-.2,0.,1.));vec3 own=body*(key*.30*open_+fill*.55);float thick=${peat?'.62':'.40'}*smoothstep(.05,1.,deep);col+=own*thick*(1.-f);cover=mix(cover,1.,thick*.72);
+    float deep=bank*(1.-.75*clamp(speed*.6-.2,0.,1.));vec3 own=body*(key*.30*open_+fill*.55);float thick=${peat?'.90':'.40'}*smoothstep(.05,1.,deep);col+=own*thick*(1.-f);cover=mix(cover,1.,thick*.72);
     {vec3 hv=normalize(sun-eye);float v2=.0032+.010*min(1.,speed);vec2 gl=hv.xz/max(.05,hv.y)-n.xz/max(.2,n.y);float g=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2);col+=key*min(g*.010,2.4)*open_*(.25+1.2*smoothstep(.45,.75,fine_))*(.18+.82*smoothstep(.35,1.1,speed));}
     float white=deed_.x,much=clamp(white*1.34+.30*smoothstep(.62,.95,body_)*smoothstep(.4,.9,speed)+.16*(body_-.5),0.,1.25);
     float foam=smoothstep(1.02-.98*much,1.30-.86*much,net*.80+.30*(fine_-.4)+.16*body_);foam=max(foam,smoothstep(.40,.66,cord+.30*white)*smoothstep(.10,.42,fall));
