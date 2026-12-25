@@ -9,8 +9,8 @@ const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 // Three to six locks of different length with gaps between them through which one sees the forehead: evenly spread they were a film of
 // wool stuck to the skull.
 export const wisps=[
- {side:1,out:.008,long:1.00,much:.21},{side:1,out:.036,long:.86,much:.19},{side:1,out:.064,long:.64,much:.11},{side:-1,out:.020,long:.76,much:.17},
- {side:-1,out:.047,long:.58,much:.11},{side:1,out:.022,long:.50,much:.09},{side:-1,out:.004,long:.38,much:.05},
+ {side:1,out:.012,long:1.00,much:.20},{side:1,out:.042,long:1.02,much:.21},{side:1,out:.076,long:.92,much:.12},{side:-1,out:.022,long:.84,much:.16},
+ {side:-1,out:.058,long:.78,much:.11},{side:1,out:.022,long:.50,much:.09},{side:-1,out:.004,long:.38,much:.05},
  {side:1,out:.084,long:1.02,much:.04},{side:-1,out:.076,long:.80,much:.03}
 ] as const
 export type Fall={wisp:number,long:number,back:number,side:number[],high:number[],half:number[]}
@@ -36,7 +36,7 @@ export function forelock(i:number,count:number,n:number,lock:readonly [number,nu
   // It springs up from the skin before it falls: two to four centimetres of air stand under it between the ears. Only so does it have roots, and a shadow.
   const arch=(.013+.021*deep)*(.62+.38*thick)*Math.exp(-(((far-.050)/.042)**2));
   high.push(tucked?.0014+.0016*Math.sin(3.1*f)+.25*arch:(.0035+.0125*(.5+.5*thick)*deep*(1-.45*ease((f-.35)/.6)))*ease(f*3.2+.15)+arch+.0040*Math.sin(3.1*f)*(1+Math.sin(w.out*900))+(lone?.004*f:0));if(!tucked)high[j]=Math.max(.0014,high[j]*round)
-  half.push(lone?.0020:(.0048+.0026*ease(f*2.2)-.0050*ease((f-.35)/.65))*(1+(broad-1)*ease(f*4)))
+  half.push(lone?.0020:(.0056+.0034*ease(f*2.2)-.0056*ease((f-.45)/.55))*(1+(broad-1)*ease(f*4)))
  }
  return {wisp,long:reach,back:(.004+.052*deep+.012*r())*(1-.5*(root/.019)**2)+.020*r(),side,high,half}
 }
