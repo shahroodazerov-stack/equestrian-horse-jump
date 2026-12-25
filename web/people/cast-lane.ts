@@ -27,22 +27,24 @@ const people:Record<'tomek'|'hanneke',Person>={
  tomek:{who:'tomek',ball:.142,wide:.085,apart:.115,beat:.43,slack:.012},
  hanneke:{who:'hanneke',ball:.128,wide:.072,apart:.10,beat:.61,slack:.004}}
 // The last word of the trainer, for whoever has a voice for it (show/entrance.ts): the second at which it begins, counted from the
-// first picture of the way in, and how long it takes. Without one her lips move as he goes by.
+// first picture of the way in, and how long it takes. She stands where the pair is by then. Without one
+// her lips move as he goes by at the gate.
 export const word:{at?:number,long?:number}={}
 
 // ---- The way in ------------------------------------------------------------------------------
 // In the frame of the lane: X into the ring from its end, Z to the right of whoever rides in. `from` is where the
 // horse is at second 0, `pace` how fast it trots, `side` 1 if Tomek has his place on the right.
-export type In={from:number,pace:number,side:number,place:Place}
+export type In={from:number,pace:number,side:number,place:Place,says?:number}
 const beside=.74,ahead_=.60,lets=-3.5,gives=.50 // and half a metre more room when the horse has gone by, because it may turn to his side
-export function wayIn({from,pace,side,place}:In){
+export function wayIn({from,pace,side,place,says}:In){
  const go=(lets-ahead_-from)/pace,slow=.95,stop=go+slow,still=lets+pace*slow/2
  const after=path([{at:stop,go:stop+.22,x:still,z:side*(beside+gives),turn:side*.95},{at:stop+.22+hypot(place.x-still,place.z-side*(beside+gives))/1.32,x:place.x,z:place.z,turn:place.turn}])
  const tomek:Path=t=>{
   if(t<go)return {x:from+pace*t+ahead_,z:side*beside,turn:side*.05}
   if(t<stop){const u=t-go;return {x:lets+pace*u-pace*u*u/2/slow,z:side*(beside+gives*ease((u-.40)/.55)),turn:side*mix(.05,.95,ease(u/slow))}}
   return after(t)}
- const by=(-4.4-from)/pace,here={x:-4.4,z:-side*1.55}
+ // She stands before the gate, or further back if her word is due while the pair is still there.
+ const x=says===undefined?-4.4:clip(from+pace*says,from+3,-4.4),by=(x-from)/pace,here={x,z:-side*1.55}
  const hanneke=path([{at:-20,go:by-.75,...here,turn:toward(-3.6,-here.z)},{at:by+.65,...here,turn:toward(4.5,-here.z*.8)}])
  return {go,stop,by,tomek,hanneke,clap:go+.52,
   tomeks:strides(tomek,-1.2,stop+6,t=>mix(.335,.50,ease((t-go-.1)/slow)),t=>mix(.40,.62,ease((t-go)/slow)),people.tomek.wide,side>0?1:0),
@@ -67,8 +69,8 @@ export function wayOf({way,side,from}:Goes){
   const d=goneBy(max(t,walks))-goneBy(max(now,walks));return off(p,t<now?goneBy(t)-goneBy(now):d,0)}
  // He comes from ahead and from the side, and turns in beside it.
  const tomek=(now:number,here:Place):Path=>{
-  const m=horse(meets,now,here),there=off(m,.52,side*.80),a=(now<meets?m.turn:here.turn)-side*from,start=(t:number)=>({x:there.x+cos(a)*1.55*(meets-t),z:there.z-sin(a)*1.55*(meets-t)})
-  return t=>{const w=ease((t-meets+.75)/1.5),p=start(min(t,meets+.5)),q=off(horse(max(t,meets-1.2),now,here),.52,side*.80);return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w),turn:q.turn+near(a+PI-q.turn)*(1-ease((t-meets+.55)/1.0))}}}
+  const m=horse(meets,now,here),there=off(m,.76,side*.80),a=(now<meets?m.turn:here.turn)-side*from,start=(t:number)=>({x:there.x+cos(a)*1.55*(meets-t),z:there.z-sin(a)*1.55*(meets-t)})
+  return t=>{const w=ease((t-meets+.75)/1.5),p=start(min(t,meets+.5)),q=off(horse(max(t,meets-1.2),now,here),.76,side*.80);return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w),turn:q.turn+near(a+PI-q.turn)*(1-ease((t-meets+.55)/1.0))}}}
  // A foot is set down where he will be over it, as far as he can tell when he lifts it. Then it stays there.
  const feet:Steps=[[],[]],pace=.53,first=1.6;let k=0
  const walk_=(now:number,here:Place)=>{const p=tomek(now,here);for(;;k++){const j=k%2,on=first+k*pace;if(on-2*pace*.38>now)break;const q=p(on+pace*.62),s=j?1:-1,toe=q.turn-s*.09,last=feet[j].at(-1),wide=people.tomek.wide!
@@ -110,7 +112,7 @@ export function team(world:T.Object3D,course:Course,low:boolean){
   }
  }
  function meet(t:number,s:Float32Array,faults:number,eye?:T.Vector3){
-  const q=out!.way!,side=out!.side,turn=PI/2-s[3],goes=q.go(t,{x:s[1],z:-s[2],turn}),inner=side>0?0:1,face=()=>onHorse(s,0,2.42,0,whole),eyeOf=()=>onHorse(s,1.25,1.80,side*.1,whole),neck=(t:number)=>onHorse(s,.70+.02*sin(t*3),1.46+.02*cos(t*3),side*.165,whole)
+  const q=out!.way!,side=out!.side,turn=PI/2-s[3],goes=q.go(t,{x:s[1],z:-s[2],turn}),inner=side>0?0:1,face=()=>onHorse(s,0,2.42,0,whole),eyeOf=()=>onHorse(s,1.25,1.80,side*.1,whole),neck=(t:number)=>onHorse(s,.80+.02*sin(t*3),1.50+.02*cos(t*3),side*.175,whole)
   const pats=(t:number,me:Rig):Hold=>{const u=t-meets-.15,beat=u<1.35?abs(sin(PI*u*2.1)):0;return {at:me.own(neck(t).add(V(sin(turn),0,cos(turn)).multiplyScalar(side*.075*beat))),to:me.inward(V(cos(turn)*.5,.85,-sin(turn)*.5)),palm:me.inward(V(-sin(turn)*side,0,-cos(turn)*side)),reach:.10,off:.016,curl:.10,thumb:.3,out:V(-.4,-1,side*.2)}}
   // Bent, with the rug over it.
   const carries=(_t:number,me:Rig):Hold=>({at:me.chest(.33,1.10,(inner?-1:1)*.13),to:V(.75,.04,(inner?1:-1)*.62),palm:V(-.3,.55,(inner?1:-1)*.75),reach:.08,curl:.55,thumb:.6,out:V(-.35,-1,(inner?-1:1)*.35)})
@@ -127,7 +129,7 @@ export function team(world:T.Object3D,course:Course,low:boolean){
    if(s[29]!==1&&inside<-5&&abs(s[1]-gate)<2.6&&abs(near(s[3]))<.5||plan&&s[29]!==1&&gap>=0&&gap<240&&tick-plan.of<1320&&s[2]<-40){
     if(!plan||gap<0||gap>240){
      const at=atWork(course).find(g=>g.job==='tomek'),x=at?at.x-gate:3.4,pace=clip(s[4],2.4,4.2);if(inside>-5||pace<2.5){plan=undefined;return rest()}
-     const it:In={from:inside,pace,side:x>0?1:-1,place:{x:60-(at?.z??60.62),z:x,turn:near((at?.yaw??PI)-PI)}};plan={of:tick,at:it,way:wayIn(it)}
+     const it:In={from:inside,pace,side:x>0?1:-1,place:{x:60-(at?.z??60.62),z:x,turn:near((at?.yaw??PI)-PI)},says:word.at===undefined?undefined:word.at+.75*(word.long??1.25)};plan={of:tick,at:it,way:wayIn(it)}
     }
     seen=plan.way.tomek((tick-plan.of)/120);seen={x:gate+seen.z,z:60-seen.x,turn:seen.turn+PI/2};return comes((tick-plan.of)/120,s,eye)
    }
@@ -168,7 +170,7 @@ function rugOver(world:T.Object3D){
    x.subVectors(wrist,elbow).setY(0).normalize();z.set(-x.z,0,x.x);mid.lerpVectors(elbow,wrist,.60);const slope=(wrist.y-elbow.y)/max(.05,hypot(wrist.x-elbow.x,wrist.z-elbow.z))
    for(let i=0;i<=n;i++)for(let k=0;k<=m;k++){
     // Across the arm: a half circle of the sleeve, then straight down, a little apart, one half longer.
-    const u=(i/n*2-1),along=(k/m-.5)*wide*(1+.10*abs(u)),r=.062,arc=r*PI/2,far=abs(u)*(u<0?.46:.40),q=min(1,far/arc),down=max(0,far-arc),s=u<0?-1:1,fold=.012*sin(k*1.9+s)*clip(down/.2)
+    const u=(i/n*2-1),along=(k/m-.5)*wide*(1+.10*abs(u)),r=.070,arc=r*PI/2,far=abs(u)*(u<0?.46:.40),q=min(1,far/arc),down=max(0,far-arc),s=u<0?-1:1,fold=.012*sin(k*1.9+s)*clip(down/.2)
     a.copy(mid).addScaledVector(x,along).addScaledVector(z,s*(r*sin(q*PI/2)+.02*clip(down/.3)+fold));a.y+=along*slope*(1-clip(down/.12))+r*cos(q*PI/2)-down+.006*sin(k*2.3);P.set([a.x,a.y,a.z],3*(i*(m+1)+k))
    }
    g.attributes.position.needsUpdate=true;g.computeVertexNormals()

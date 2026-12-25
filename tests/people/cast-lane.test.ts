@@ -35,7 +35,7 @@ for(const [site,k] of [[0,0],[5,0],[5,1],[9,2],[12,0],[20,1],[27,2],[30,0]]){
  // And the way out of the ring, after a ride with every help.
  const run=new Run(wasm,c,site%3,23,0,0,undefined,{version:23,mount:neutral});run.follow=true;while(!run.finished&&run.s[0]<30000){const m=empty();m[6]=23;if(run.s[5]<3&&run.s[0]%8===0)m[5]=1;run.step(m)}
  run.finish(run.finished?0:6);if(run.s[29]!==1)continue;rides++
- const out=new RideOut(run,c);let last=0,there=false,d=0,u=run.s[1],v=run.s[2];watch(c,()=>{if(out.at>=seconds)return;for(let i=0;i<4;i++){out.tick(()=>{});d+=hypot(run.s[1]-u,run.s[2]-v);u=run.s[1];v=run.s[2]}worst=max(worst,abs(d-goneBy(out.at)));return run.s},(_t,shown,_f,[ahead,right])=>{if(!shown)return;there=true;last=hypot(ahead-.5,abs(right)-.8);assert(!(ahead>-1.3&&ahead<1.5&&abs(right)<.55),`${name}: Tomek is under the horse, ${ahead.toFixed(2)} ${right.toFixed(2)} at ${out.at.toFixed(1)}`)})
+ const out=new RideOut(run,c);let last=0,there=false,d=0,u=run.s[1],v=run.s[2];watch(c,()=>{if(out.at>=seconds)return;for(let i=0;i<4;i++){out.tick(()=>{});d+=hypot(run.s[1]-u,run.s[2]-v);u=run.s[1];v=run.s[2]}worst=max(worst,abs(d-goneBy(out.at)));return run.s},(_t,shown,_f,[ahead,right])=>{if(!shown)return;there=true;last=hypot(ahead-.75,abs(right)-.8);assert(!(ahead>-1.3&&ahead<1.9&&abs(right)<.55),`${name}: Tomek is under the horse, ${ahead.toFixed(2)} ${right.toFixed(2)} at ${out.at.toFixed(1)}`)})
  if(there){met++;assert(last<.7,`${name}: he is ${last.toFixed(2)} m from where he should be at the end`)}
 }
 console.log('he is as close as',close.toFixed(2),'m to the middle of the horse, meets it after',met,'of',rides,'rides, the table is wrong by',worst.toFixed(1),'m, he is there after',meets,'s');assert(met>=rides*.8);void slide;void cos

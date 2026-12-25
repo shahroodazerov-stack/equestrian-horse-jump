@@ -87,7 +87,7 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
  const way=actor.way,before=way.follow;let now=0
  way.follow=(st,revision,clock)=>{
   before?.(st,revision,clock);const m=way.mood as Mood,w=ease((now-times.you+1.5)/1.1)*(1-ease((now-s.free-.6)/1.6)),touch=swell(now-s.pin+.05,1.1,.14,.5);if(w<=0&&touch<=0)return
-  m.neck=mix(m.neck,-.20,w);m.bend=mix(m.bend,.17,w);m.head+=.03*w-.05*touch;m.lid+=.30*touch;m.ears[0]=mix(m.ears[0],-.55+.35*touch,w);m.ears[1]=mix(m.ears[1],.28,w*.8);m.nostril+=.18*w
+  m.neck=mix(m.neck,-.20,w);m.bend=mix(m.bend,.17,w);m.head+=.03*w-.05*touch;m.lid+=.30*touch;m.ears[0]=mix(m.ears[0],-.85+.45*touch,w);m.ears[1]=mix(m.ears[1],.28,w*.8);m.nostril+=.18*w
  }
  const doing=(t:number):[Rig,Doing][]=>{
   const wary=ease((t-s.go)/.5)*(1-ease((t-s.pin)/.4)),lent=swell(t-s.pin+.62,1.75,.55,.6),glad=ease((t-s.free+.1)/.7),told=swell(t-s.word-.75,2.3,.25,.9),given=swell(t-s.up+.5,s.down-s.up+1.1,.6,.7),say=swell(t-s.word-.1,1.75,.2,.3)
