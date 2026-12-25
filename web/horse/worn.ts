@@ -119,8 +119,8 @@ export const wornBoot=`
   // Struck by the other foot, scraped by rails.
   vec2 q=mat2(.94,.34,-.34,.94)*vec2(R.x+R.z,R.y);float s_=smoothstep(.030,.0,abs(dn(vec3(q.y*260.,q.x*16.,side_))-.5))*smoothstep(.52,.74,dn(vec3(q*24.,side_)))*(1.-smoothstep(.0010,.0034,px));
   float bare_=smoothstep(.0026,.0,trim.r*.1)*step(.0001,trim.r)*smoothstep(-.1,.3,cl+fi);
-  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.6+vec3(.022,.020,.018),max(.75*s_,.6*bare_));roughnessFactor=clamp(roughnessFactor+.18*s_+.14*cl+.08*bare_,.2,.95);
-  normal=wornLean(normal,-vViewPosition,-.00025*s_+.0006*cl);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.6+vec3(.022,.020,.018),max(.06*s_,.35*bare_));roughnessFactor=clamp(roughnessFactor+.18*s_+.14*cl+.08*bare_,.2,.95);
+  normal=wornLean(normal,-vViewPosition,-.00003*s_+.0004*cl);
  }`
 // No keeper sits straight. They are pieces of 28 points without a pattern of their own
 // (loop_ in tack.py). Each is turned a few degrees about the skin and slid along the strap.
