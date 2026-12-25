@@ -115,7 +115,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   ends[0].set(1.43,1.50,0).applyMatrix4(pose.face);ends[1].set(1.08,2.18,0).applyMatrix4(pose.face);ends[2].set(-.97,1.42,0).applyMatrix4(pose.hips);pose.points.forEach((l_,i)=>ends[3+i].copy(l_[4]))
   let l_=9,r_=-9;for(const e of ends){e.applyMatrix4(pose.root).project(c);l_=min(l_,e.x);r_=max(r_,e.x)}
   const k=whole.fresh?1:1-exp(-dt*2.6);whole.fresh=false;whole.mid+=(clip((l_+r_)/2,-1.2,1.2)-whole.mid)*k;whole.half+=(clip((r_-l_)/2,.4,1.3)-whole.half)*k
-  const w=Math.tan(lens.fov*PI/360),far=lens.from.distanceTo(lens.to);lens.to.addScaledVector(p.set(1,0,0).applyQuaternion(c.quaternion),tall*whole.mid*w*wide*far);lens.fov=mix(lens.fov,Math.atan(w*clip(whole.half/.88,.86,1.16))*360/PI,tall)
+  const w=Math.tan(lens.fov*PI/360),far=lens.from.distanceTo(lens.to);lens.to.addScaledVector(p.set(1,0,0).applyQuaternion(c.quaternion),tall*whole.mid*w*wide*far);lens.fov=mix(lens.fov,Math.atan(w*mix(.84,1.30,clip((whole.half/.80-.84)/.46)))*360/PI,tall)
  }
  let run=runner({x:0,z:0,heading,k:1,ground,landed(_i,p,speed){const on=steep(p.x,p.z)>0||p.y>.5;say(on?'ramp':'step',clip(.30+speed*.35),p)}}),way=over
  const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'walk' as 'walk'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,end:false,bite:0,free:false,again:false,out:0,off:-1}
