@@ -14,6 +14,11 @@ export function living(hex:number,land?:string){
  const red=land==='autumn'?.84:land==='bluegrass'?.74:.93,blue=land==='heather'?.60:land==='bluegrass'?.54:.42
  return new T.Color(l*red+(c.r-l*red)*k,l*1.07+(c.g-l*1.07)*k,l*blue+(c.b-l*blue)*k).multiplyScalar(land==='bluegrass'?.86:land==='heather'?1.16:.96)
 }
+// A sward is no floor: its leaves stand upright. A low sun meets them face on, a high one falls between them. So much of the
+// light that would fall on level ground comes back from it. Ground and distant blades both use it, or they part at a ring.
+export const swardLight=(sun:T.Vector3)=>{const up=sun.y/Math.max(1e-6,sun.length());return Math.min(1.1,.58*(.42*Math.sqrt(Math.max(0,1-up*up))+.45*up)/Math.max(up,.2)/CANOPY)}
+// Measured at Burghley, where near blades and far ground then have the same brightness.
+const CANOPY=.86
 // Needs `noise` and `windHash`. q is x and z of the world, warp the answer of `bent`.
 const thirst:Record<string,number>={bluegrass:.95,alps:.40,blossom:.45,jungle:.55,autumn:.62,heather:.55}
 // `ride` and `field` are the names of the map of the track and of its place. With them the turf shows the wind.

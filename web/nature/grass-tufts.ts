@@ -19,7 +19,7 @@ import {wildSheets} from '../flora'
 import {riverOf} from '../../content/country'
 import type {Impression} from '../footing'
 import {step,type Relief} from '../wild-relief'
-import {living,tussockShader} from './tussock'
+import {living,swardLight,tussockShader} from './tussock'
 import {floorOf} from './trunks'
 import {builtMaps} from './built-map'
 import {finds,heap,thingPaint,thingVertex} from './small-things'
@@ -150,7 +150,7 @@ ${tussockShader(r.c.land,'chart_','box_')}
   // Bunches of unequal height, and a few places where cattle, feet or drought have thinned them.
   float bare=smoothstep(.70,.84,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(mix(.84,1.24,bunch.y),mix(.55,1.70,bunch.y*bunch.y)*(1.18-.55*smoothstep(.10,.62,bunch.w)),wilder_*.75);bare*=mix(.35,1.,wilder_);
   tall_*=mix(tuft,1.,rough_);
-  tall_=mix(tall_,(${mown.low}+${mown.more}*mid)*clamp(tuft,${mown.bunch[0]},${mown.bunch[1]}),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
+  tall_=mix(tall_,(${mown.low}+${mown.more}*mid)*clamp(tuft,${mown.bunch[0]},${mown.bunch[1]}),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-smoothstep(.30,.85,abs(kept.z)))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
   // A tussock of coarse grass stands out of the rest, on the mown ground only just.
   coarse_*=(1.-rough_)*there_;tall_=mix(tall_,max(tall_*1.5,mix(.135,min(tall_*1.1,.10),mown)),coarse_);
   // Where they ride, the grass lies flat in the way they went.
@@ -236,13 +236,13 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
   }
  }
 `
-const light=`
+const light=(sheen:number)=>`
  varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;vec3 own_;
  void RE_Blade(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 L=directLight.direction,key=directLight.color*air_.x;vec3 ink=BRDF_Lambert(material.diffuseColor);
   // A low sun reaches the tips and leaves the feet in each other's shade.
   float reach=mix(smoothstep(-.05,.72,leaf_.w),1.,air_.z*.55),front=max(0.,dot(geometryNormal,L));
-  reflectedLight.directDiffuse+=key*ink*front*mix(mix(.46,1.18,reach),1.05,air_.z);
+  reflectedLight.directDiffuse+=key*ink*front*mix(mix(.46,1.18,reach),${sheen.toFixed(3)},air_.z);
   // Seen against the sun a blade is a small green window, a dead one only a rim.
   float against=max(0.,-dot(geometryViewDir,L));
   reflectedLight.directDiffuse+=key*ink*vec3(1.36,1.33,.66)*reach*leaf_.z*(.42*max(0.,-dot(own_,L))+1.25*pow(against,5.))*(1.-.55*air_.z);
@@ -271,7 +271,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
     varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;const vec2 SHADE=vec2(${(far*.72).toFixed(1)},${far.toFixed(1)});
     ${noiseShader}${heldShader}${windShader}${wakeShader}${tilled?'uniform sampler2D tilled;':''}${place(r,g,lawn.shader,!!tilled)}
    `+s.vertexShader.replace('#include <beginnormal_vertex>',vertex(ring,g,k===0,low)).replace('#include <begin_vertex>','vec3 transformed=made;along=(viewMatrix*vec4(along,0.)).xyz;')
-   s.fragmentShader=(leaf?'uniform sampler2D clover,fallen;\n':'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light)
+   s.fragmentShader=(leaf?'uniform sampler2D clover,fallen;\n':'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(swardLight(sun)))
     .replace('#include <map_fragment>',leaf&&g.petals?`
      if(leaf_.z>.5){vec4 c=texture2D(clover,page_);if(c.a<.45)discard;diffuseColor.rgb=c.rgb*tone;}else{
       // Five or six petals, each with its notch and a rosy foot.

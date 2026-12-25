@@ -11,7 +11,7 @@ import {mirrorShader,pairMirror} from './nature/mirror'
 import {bend,grazed,moorShader,tussocks} from './nature/moor'
 import {aprons,strewn} from './nature/apron'
 import {floorOf} from './nature/trunks'
-import {living,tussockShader} from './nature/tussock'
+import {living,swardLight,tussockShader} from './nature/tussock'
 import {heldShader,keepsAt,lieMap,trackShader,treads,weather} from './nature/track'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
@@ -37,11 +37,11 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
  const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
  const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
-  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
+  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
   s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
-  s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock;
+  s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock,sheen_;
    ${low?'#define PLAIN':''}
    ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${heldShader}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}${under.shader}${tussockShader(r.c.land)}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
@@ -203,7 +203,7 @@ ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.95,${sandy?'.055':'mix(.34,.05,still_)'},shine);`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(sumN.x,0.,-sumN.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.42,.9,shine);material.specularF90=mix(.14,.8,shine);')
-   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_*mix(vec3(1.),vec3(.86,.89,.66)*lean_,sward_);reflectedLight.directSpecular*=open_*(1.-.8*sward_);reflectedLight.indirectDiffuse*=cavity*mix(vec3(1.),vec3(.84,.88,.70),sward_);reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${sandy?'':'{\n    // A film on mud is no mirror: what the sky gives it comes back muddy. Blue on red earth would be violet.\n    vec3 sky_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(sky_,dot(sky_,vec3(.28,.60,.12))*vec3(1.,.95,.76),min(1.,shine*3.)*(1.-.35*still_));reflectedLight.directSpecular*=mix(vec3(1.),vec3(.62,.56,.44),min(1.,shine*3.)*(1.-still_));float shade_=dot(reflectedLight.indirectDiffuse,vec3(.28,.60,.12));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,shade_*vec3(1.04,1.,.78),.70*shine);}'}${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
+   .replace('#include <aomap_fragment>',`reflectedLight.directDiffuse*=open_*mix(vec3(1.),vec3(.86,.89,.66)*sheen_*lean_,sward_);reflectedLight.directSpecular*=open_*(1.-.8*sward_);reflectedLight.indirectDiffuse*=cavity*mix(vec3(1.),vec3(.84,.88,.70),sward_);reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);${sandy?'':'{\n    // A film on mud is no mirror: what the sky gives it comes back muddy. Blue on red earth would be violet.\n    vec3 sky_=reflectedLight.indirectSpecular;reflectedLight.indirectSpecular=mix(sky_,dot(sky_,vec3(.28,.60,.12))*vec3(1.,.95,.76),min(1.,shine*3.)*(1.-.35*still_));reflectedLight.directSpecular*=mix(vec3(1.),vec3(.62,.56,.44),min(1.,shine*3.)*(1.-still_));float shade_=dot(reflectedLight.indirectDiffuse,vec3(.28,.60,.12));reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,shade_*vec3(1.04,1.,.78),.70*shine);}'}${sandy?`{vec4 own=pairAt(at3.xz,sumN);float k=own.a*mirror_;reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,own.rgb*(.03+.85*pow(1.-abs(normalize(at3-cameraPosition).y),4.)),k);reflectedLight.directSpecular*=1.-k;}`:''}`)
  }
  m.customProgramCacheKey=()=>'wild-ground-'+r.c.land+low
  return m

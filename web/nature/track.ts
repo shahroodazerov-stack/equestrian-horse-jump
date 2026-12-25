@@ -51,7 +51,7 @@ export function lieMap(r:Relief){
 // through where the ground is soft. The ground and the blades read the same answer.
 export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*.058+5.3)*.62+noise(q*.19+3.1)*.38);}
  // A wide mower goes up and down along the line, and the leaves lie the way it went. The bands end where the lane ends.
- float bandAt(vec2 q,float route,float d){float r=route+.35*(noise(q*.19+27.)-.5)+.12*(noise(q*1.3)-.5),l=r/2.15,s=smoothstep(.03,.03+.10+.004*d,abs(fract(l*.5+.27)-.5))*sign(fract(l*.5+.27)-.5);return s*.115*smoothstep(7.4,6.2,r)*(.55+.9*noise(q*.045+3.));}
+ float bandAt(vec2 q,float route,float d){float r=route+.35*(noise(q*.19+27.)-.5)+.12*(noise(q*1.3)-.5),l=r/2.15,s=smoothstep(.03,.03+.10+.004*d,abs(fract(l*.5+.27)-.5))*sign(fract(l*.5+.27)-.5);return s*.10*smoothstep(7.4,6.2,r)*(.55+.9*noise(q*.045+3.));}
  // How far the sod is open at this place: below 0 turf, above 0 bare soil, and .3 is about a hand's breadth either way.
  // It is a height, not a threshold: the ground lets the relief of turf and soil fight over the fringe, and the blades thin out over it.
  float tornAt(vec2 q,float route,float mid,float fine_,float keeps){
@@ -68,7 +68,7 @@ export const trackShader=(r:Relief,low:boolean)=>`
   vec4 lie=texture2D(lieMap,uv);vec3 go=goingAt(lie,weather.x,weather.y);float press=clamp(.42+.55*lie.w+1.1*go.y,0.,1.5)*ridden;
   vec4 a=texture2D(treadMap,q/3.1);${low?'float h=a.z;vec2 s=a.xy-.502;':'vec2 q2=vec2(q.x*.743+q.y*.669,q.y*.743-q.x*.669);vec4 b=texture2D(treadMap,q2/4.3+.37);float h=min(a.z,b.z+.06);vec2 s=(a.xy-.502)+(b.xy-.502)*mat2(.743,-.669,.669,.743)*.7;'}
   // Where many have gone lies loose crumb and dust, and here and there one shoe stands clear: never print beside print.
-  float clear_=.22+.78*smoothstep(.40,.66,noise(q*.47+33.)*.55+noise(q*1.9+8.)*.45);h=mix(.56+.16*(noise(q*2.7+3.)-.5),h,clear_);s*=clear_;
+  float clear_=.42+.58*smoothstep(.40,.66,noise(q*.47+33.)*.55+noise(q*1.9+8.)*.45);h=mix(.56+.16*(noise(q*2.7+3.)-.5),h,clear_);s*=clear_;
   Trod o;o.lean=s*vec2(-1.,1.)*4.2*press;o.bare_=smoothstep(.62,.34,h)*min(1.,press*1.1)*.75+(.30+.45*lie.w)*smoothstep(-.1,-.7,over)*smoothstep(.3,.62,n1+.2*lie.w);
   // The line itself is a shallow trough. Turf breaks off along its rim.
   float whole=smoothstep(.34,.62,noise(q*.57+21.)*.7+noise(q*2.3)*.3),lip=smoothstep(-.24,-.02,over)*smoothstep(.22,.03,over)*whole,foot=smoothstep(-.50,-.06,over)*smoothstep(.08,-.06,over)*whole;
