@@ -237,7 +237,7 @@ float sign(float x);
 // ---- Judges --------------------------------------------------------------
 float overtime(float t,float allowed,int mode){
  float excess=max(0.f,roundf(t*100)/100-allowed);
- return mode==2?.4f*ceilf(excess):ceilf(excess/(mode==3?1:4));
+ return mode==2?.4f*ceilf(excess):ceilf(excess); // one for each second begun, as in the sport since 2022
 }
 void end(int code,float when){
  s.status=code;w.endTick=when;
@@ -1542,11 +1542,13 @@ void helped(horse::Aids&a,float wanted){
   const float still=clamp(1.2f*turn-(wanted>0?b.turn:-b.turn)/.65f,0,1);
   // Out of a halt it only shows him the way, or he would be held where he stands.
   const float goes=.2f+.8f*ease(.4f,2.4f,b.speed);
-  a.hand[out]=max(a.hand[out],goes*.031f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(.031f*turn+.041f*still));
+  // Light while he keeps the pace of a course, and firmer the more he runs through the turn.
+  const float runs=ease(tune.canter-.30f,tune.canter+.30f,b.speed),lays=mix(.031f,.085f,runs);
+  a.hand[out]=max(a.hand[out],goes*lays*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(lays*turn+mix(.041f,.075f,runs)*still));
   // The inner leg bends him and gives back what this rein takes. Where the rider has the leg himself it
   // gives a little more, or a press that comes late would cost him the time in every turn.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
-  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*(helps(0)?45.f:75.f)*r/.13f);
+  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*(helps(0)?45.f:mix(75.f,30.f,runs))*r/.13f);
  }
 }
 // The word for the other lead: weight, and the outer leg behind the girth.
@@ -2238,8 +2240,8 @@ s.reach=s.air<0?0:wave(s.air);
   if(!w.signal&&(on||cross(g,u,v,s.u,s.v)>=0)){
    w.signal=1;s.efforts++;s.effort=i;
    if(g.number!=gates[int(s.next)].number||g.part!=gates[int(s.next)].part){
-    // Who still has the leg ridden for him pays for it and may go on.
-    if(helps(0))fault(i,WrongFence,s.mode==2?20:8);else{emit(WrongFence,i);end(3,s.tick);}
+    // Who still has the leg or the turns ridden for him pays for it and may go on.
+    if(helps(0)||turns())fault(i,WrongFence,s.mode==2?20:8);else{emit(WrongFence,i);end(3,s.tick);}
    }
    else{
     s.alt=g.alt;emit(Over,i,g.alt);s.next++;

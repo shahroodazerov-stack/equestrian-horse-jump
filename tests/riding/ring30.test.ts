@@ -47,6 +47,6 @@ assert.equal(page.ask(big,state({}),1,presets.guided,true),'leg');assert.equal(n
   while(!s[29]&&!cost&&s[0]<120*40){const m=r.ride(s);m[6]=help as never;c.step(m,e=>{if(e.type===Happens.WrongWay)cost=s[27]||99})}
   return {cost,status:s[29]}
  }
- const helped=wrong(packAssists(presets.guided,30)),alone=wrong(packAssists({...presets.guided,takeOff:false},30))
- assert.deepEqual(helped,{cost:8,status:0},'With the leg ridden for him a wrong fence ends the round');assert.equal(alone.status,3,'Without it a wrong fence is forgiven')
+ const helped=wrong(packAssists(presets.guided,30)),club=wrong(packAssists({...presets.guided,takeOff:false},30)),alone=wrong(packAssists({...presets.guided,takeOff:false,turn:false},30))
+ assert.deepEqual(helped,{cost:8,status:0},'With the leg ridden for him a wrong fence ends the round');assert.deepEqual(club,{cost:8,status:0},'With his turns ridden for him a wrong fence ends the round');assert.equal(alone.status,3,'Without help a wrong fence is forgiven')
 }

@@ -149,12 +149,24 @@ export class Run{
  // From the first wish to go on: a few steps back, then around.
  private comeAgain(cmd:Controls){
   const s=this.s,g=this.course.g[this.fence],far=(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]
-  if(s[19]>=0||this.j>=this.round!.length-3)return this.rejoin()
+  // In the air over the wrong fence the way back has only begun.
+  if(s[19]>=0&&this.j>12||this.j>=this.round!.length-3)return this.rejoin()
   if(this.back<0)return
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
   this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
+ }
+ // Whoever rode past his fence in the ring, or over another one, is shown the way back to it at
+ // once, before the fence after it is the wrong one. He is moving, so he need not step back first.
+ private rodePast(wrong=false){
+  const s=this.s,at=Math.round(s[24]),g=this.course.g[at]
+  if(!this.guided||this.version<30||this.course.mode!==0||!g?.k||s[25]<0||s[29])return
+  if(!wrong){
+   const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy
+   if(s[19]>=0||s[4]<2.5||past<5||past>14||Math.abs(x*dy-y*dx)>16||Math.cos(s[3])*dx+Math.sin(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
+  }
+  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,undefined,true,s[3]);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -189,7 +201,7 @@ export class Run{
    cmd=this.active
   }else{
    if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
-   if(this.round)this.comeAgain(cmd)
+   if(this.round)this.comeAgain(cmd);else this.rodePast()
    if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round((judge?.m&&this.version>=court?followTest(s,judge.m,judge.j):followLine(s,this.path,judge?judge.j:this.j))*1000)/1000
    }
@@ -230,6 +242,7 @@ export class Run{
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
     if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode===2?this.course.g:undefined);this.j=0}
+    if(e.type===15&&!this.round)this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){
