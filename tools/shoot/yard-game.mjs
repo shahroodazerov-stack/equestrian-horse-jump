@@ -74,7 +74,7 @@ try{
   // The same with a finger: x/y/x2/y2/times, and the finger stays down with a sixth field.
   else if(k==='finger'){const [x,y,x2,y2,n,stays]=v.split('/').map(Number),wire=await c.newCDPSession(p),at=u=>[{x:(x+(x2-x)*u)*W,y:(y+(y2-y)*u)*H}];for(let j=0;j<(n||1);j++){await wire.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:at(0)});await run(.05);for(let i=1;i<=8;i++){await wire.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:at(i/8)});await run(.09)}if(!stays||j<(n||1)-1){await wire.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(.12)}}}
   // A pad: left stick x/y, right trigger, seconds. pad=off puts it away.
-  else if(k==='pad'){const [x,y,r,t]=v.split('/').map(Number);await p.evaluate(([off,x,y,r])=>{window.pad.connected=!off;window.pad.axes=[x||0,y||0,0,0];window.pad.buttons[7]={pressed:r>.5,value:r||0};window.pad.buttons[0]={pressed:false,value:0}},[v==='off',x,y,r]);await run(t||.1)}
+  else if(k==='pad'&&/\d|off/.test(v)){const [x,y,r,t]=v.split('/').map(Number);await p.evaluate(([off,x,y,r])=>{window.pad.connected=!off;window.pad.axes=[x||0,y||0,0,0];window.pad.buttons[7]={pressed:r>.5,value:r||0};window.pad.buttons[0]={pressed:false,value:0}},[v==='off',x,y,r]);await run(t||.1)}
   // Lets time pass at its own pace and prints how loud the yard is, every
   // quarter of a second in decibels below full scale, and what is sounding.
   else if(k==='listen')console.log('heard',JSON.stringify(await p.evaluate(async sec=>{
