@@ -70,8 +70,6 @@ export function loadRider(which:number){
   // The skirts of the tailcoat count their joints from here on, so the two of the shoulders come after them.
   const bones=[...model,'IronL','IronR',...(cut?['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1))):[]),'CapL','CapR'],hard=parts.get('hard')?.geometry
   if(hard)unhook(hard,fit,model.length)
-  // The tails of the dressage coat were made for joints that follow the irons. The caps have come between them.
-  const tails=parts.get('tails')?.geometry.attributes.skinIndex;if(tails)for(let i=0;i<tails.count;i++)for(let k=0;k<4;k++){const b=tails.getComponent(i,k);if(b>=model.length+2)tails.setComponent(i,k,b+2)}
   capped([...new Set([...parts.values()].map(q=>q.geometry))].filter(g=>g.attributes.skinIndex),bones,fit)
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit);endNeck(parts.get('skin')!.geometry,parts.get('linen')!.geometry,fit)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun},suit:sew(parts),moves:readMoves(face,parts.get('skin')!.geometry,parts.get('strand')!.geometry),hands:readHands(hands),sheet,folds,groom:readGroom(hair),cut}

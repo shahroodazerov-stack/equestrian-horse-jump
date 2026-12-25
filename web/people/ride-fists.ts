@@ -149,7 +149,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const long=act?.long??0,crawl=act?.crawl[i]??0
   // ---- Where the fist is ------------------------------------------------------------------
   const crest=max(go,.62*prop,.8*hug),mane=holds*(1-.6*crest)
-  let x=REST.ahead+(calm?.7:1)*FENCE.ahead*crest+h.ahead+.006*stray(1.7,0),up=mix(REST.up+h.up,FENCE.up+.6*h.up,crest)+.005*stray(1.13,2),out=REST.out+h.out+.004*stray(.83,4)
+  let x=REST.ahead+(calm?.7:1)*FENCE.ahead*crest+h.ahead+.006*stray(1.7,0),up=mix(REST.up+h.up,FENCE.up+.6*h.up,crest)+.005*stray(1.13,2),out=REST.out+REST.wide*(1-crest)+h.out+.004*stray(.83,4)
   x+=wave*much-.020*waits-.045*take*(1-.8*crest)+.016*gives+.05*left-.62*lets-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
   up+=.10*lets-.036*outside*ground-.015*inside*ground-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
   out+=.25*lets+.055*max(0,inside)*(1-crest)-.010*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives

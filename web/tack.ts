@@ -7,7 +7,7 @@ import {canvasTexture} from './mesh'
 import {pick,withLite} from './lite'
 import {weave} from './cloth'
 import {dress,sewn} from './costume/leather'
-import {bootColours,legBoot} from './costume/leg-boot'
+import {bootColours,countryBoot,legBoot} from './costume/leg-boot'
 import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
@@ -185,21 +185,22 @@ function padArt(k:Kit,cloth:T.Color){
 }
 export function saddlery(horse:T.SkinnedMesh,k:Kit){
  const root=new T.Group();root.name='Tack'
- const o=k.turnout,dress=k.mode===1,black=new T.Color().setRGB(...hides.black.tone)
+ const o=k.turnout,dress=k.mode===1,xc=k.mode===2,boots=xc&&o.boots!=='none'?'closed':o.boots,black=new T.Color().setRGB(...hides.black.tone)
  // White under the saddle for dressage, edged in the colour of the yard.
  const cloth=dyed(new T.Color(dress?'#f4f3ee':o.pad)),binding=dyed(new T.Color(dress?o.pad:o.binding)),cord=new T.Color(o.cord),cap=dyed(new T.Color(dress?'#f4f3ee':o.cap)),guards=new T.Color(o.guard)
  const {tone,seam}=hides[k.leather]
  const make:Record<Part,()=>T.Material>={
   leather:()=>sewn(new T.Color().setRGB(...tone),new T.Color().setRGB(...seam)),
   metal:()=>steel(o.metal==='brass'),
-  cloth:()=>quilt(padArt(k,cloth),binding,o.quilt,[k.number>0,!!k.team]),
+  // Across country the number is on the bib of the rider.
+  cloth:()=>quilt(padArt(xc?{...k,number:0}:k,cloth),binding,o.quilt,[k.number>0&&!xc,!!k.team]),
   rope:()=>twisted(cord,binding),
   fleece:()=>fleece(dress?new T.Color().setRGB(.74,.73,.70):new T.Color().setRGB(.70,.665,.60)),
-  boot:()=>{const {shell,stripe}=bootColours(guards,cloth,binding);return legBoot(shell,stripe,o.boots==='open')},
+  boot:()=>{const {shell,stripe}=bootColours(guards,cloth,binding);return xc?countryBoot(shell,stripe):legBoot(shell,stripe,boots==='open')},
   knit:()=>crochet(cap,new T.Color(o.edge),o.bonnet==='silver'),
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
- const worn=['','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[o.boots],o.browband]
+ const worn=['','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[boots],o.browband]
  // How well powder clings to each.
  const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
