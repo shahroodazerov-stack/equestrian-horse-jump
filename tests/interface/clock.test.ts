@@ -2,6 +2,7 @@
 // round in the save.
 import assert from 'node:assert/strict'
 import {board,bestOf,clockCourse,fencesOf,keep,lastPlace,nextPlace,nextTo,owed,placeIn,places,total} from '../../web/interface/clock'
+import {roundOf} from '../../web/interface/clock-rider'
 import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {packAssists,presets} from '../../content/ride-events'
@@ -28,6 +29,12 @@ const rides=[ride('beginner',1),ride('beginner',2),ride('good',1),ride('near',1,
 for(const r of rides){assert.equal(r.result.status,1);assert.equal(owed(r.events),4*r.events.filter(e=>e.type===6).length+4*r.events.filter(e=>e.type===7).length);assert.ok(total(r)>=r.result.time)}
 console.log('Against the clock:',rides.map(r=>`${total(r).toFixed(2)} (${owed(r.events)} s) ${placeIn(rows,total(r))}`).join(' | '),'| board',rows.map(q=>q.time.toFixed(1)).join(' '))
 assert.ok(placeIn(rows,total(slow))>9&&placeIn(rows,total(slow))<20);assert.ok(placeIn(rows,total(good))>3);assert.ok(placeIn(rows,total(quick))<=3)
+// The one who rides beside you comes home at the second that stands on the board, to the hundredth.
+for(const p of places){
+ const e=clockCourse(0,p.site),list=board(e),there=list.map(q=>roundOf(wasm,e,q.round))
+ there.forEach((r,i)=>{assert.equal(r.result.status,1);assert.equal(total(r),list[i].time,`${e.id}, ${list[i].name}. On another course or another riding the board is ridden again with tools/interface/rivals.mts`)})
+ assert.ok(there.slice(0,10).every(r=>!owed(r.events)),'Whoever is in the first half has all rails up')
+}
 // The best one stays, whatever comes after it, and the save takes it back.
 const d=fresh();for(const r of [slow,quick,good])keep(d,r)
 assert.equal(bestOf(d,c.id),quick);assert.equal(d.pacers!.length,1)

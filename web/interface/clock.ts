@@ -10,11 +10,13 @@ import {supported} from '../riding-core'
 import {compare,field,type Line} from '../show'
 import type {RideEvent} from '../sim'
 import type {Disk,Ride} from '../vault'
+import type {Round} from './clock-rider'
+import {rounds} from './clock-rounds'
 // The same height for everybody, so that each place has one board. The quickest on it is
 // what a rider without a mistake needs who takes both turns inside, and the slowest is there
 // for whoever comes round for the first time.
 const tall=110
-export const places=[{site:5,quickest:33.9,slowest:54},{site:4,quickest:37.1,slowest:57.4}] as const
+export const places=[{site:5,quickest:33.9,slowest:51.5},{site:4,quickest:36.9,slowest:52}] as const
 const built=new Map<string,Course>()
 export const clockCourse=(horse:number,site:number=places[0].site):Course=>{
  const key=site+'/'+horse;let c=built.get(key)
@@ -36,20 +38,13 @@ export function keep(d:Pick<Disk,'rides'|'pacers'>,r:Ride){
  if(best)d.pacers=[best,...(d.pacers??[]).filter(q=>q.c.id!==id)]
 }
 // Nineteen names, always the same ones with the same times: a time one was half a second
-// behind yesterday is still there today. At the top they lie close together.
-const most=19
-export type Name=Line&{time:number}
+// behind yesterday is still there today. Each has ridden it, see tools/interface/rivals.mts.
+export type Name=Line&{time:number,round:Round}
 const lists=new Map<string,Name[]>()
 export function board(c:Course):Name[]{
  const had=lists.get(c.id);if(had)return had
- const {quickest,slowest}=places.find(p=>p.site===c.circuit?.site)??places[0]
- const rows=field(c,0,1,undefined,100).sort(compare).slice(0,most)
- let odd=7
- const list=rows.map((q,i)=>{
-  odd=odd*48271%2147483647
-  const time=cents(quickest+(slowest-quickest)*(i/(most-1))**1.4+(i&&i<most-1?.36*(odd/2147483647-.5)*(1+i/9):0))
-  return {name:q.name,team:q.team,horse:q.horse,faults:0,time}
- }).sort((a,b)=>a.time-b.time)
+ const all=rounds[c.circuit?.site??0]??rounds[places[0].site]
+ const list=field(c,0,1,undefined,100).sort(compare).slice(0,all.length).map((q,i)=>({name:q.name,team:q.team,horse:q.horse,faults:0,time:all[i][4],round:all[i]}))
  lists.set(c.id,list);return list
 }
 // The place of a time, and who is next: the slowest one who is still quicker.

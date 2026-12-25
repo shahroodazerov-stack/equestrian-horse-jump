@@ -15,7 +15,7 @@ export const words:Record<Word,string>={deep:'Too close',right:'Good spot',long:
 export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'
 export const whys:Record<Why,[string,string]>={
  none:['',''],
- distance:['Wrong distance','Shorten or lengthen six strides out.'],
+ distance:['Bad spot','Shorten or lengthen six strides out.'],
  deep:['Too close','Shorten six strides out.'],
  long:['Too far off','Lengthen six strides out, or add one.'],
  impulsion:['No power','Leg and hand before the turn.'],

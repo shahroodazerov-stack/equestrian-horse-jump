@@ -4,7 +4,7 @@
 // you the second line moves up.
 import './nextup.css'
 import type {Course} from '../../content/courses'
-import {following,kindOf,nameOf,partsOf,tallOf} from './ahead'
+import {following,kindOf,nameOf,partsOf,signOf,tallOf} from './ahead'
 
 export const nextHtml='<div class="nextup" id="nextup" aria-hidden="true" hidden></div>'
 let shown='',rows:HTMLElement[]=[]
@@ -27,7 +27,7 @@ export function nextup(c:Course,i:number,wide:boolean,on:boolean){
   const g=c.g[n],key=String(g.k?g.num:'end');let e=old.find(q=>q.dataset.fence===key&&q.isConnected)
   if(!e){e=document.createElement('div');e.dataset.fence=key;e.className='row in';box.append(e)}
   const parts=g.k?partsOf(c,n,wide):[]
-  const html=`<span>${g.k?[kindOf(g),tallOf(g)].filter(Boolean).join(', '):nameOf(g)}</span>`+parts.map(k=>`<b class="${place?'':k===n?'now':k<n?'done':''}">${nameOf(c.g[k])}</b>`).join('')
+  const html=`<span>${g.k?signOf(g)?signOf(g)+tallOf(g)+' m':[kindOf(g),tallOf(g)].filter(Boolean).join(', '):nameOf(g)}</span>`+parts.map(k=>`<b class="${place?'':k===n?'now':k<n?'done':''}">${nameOf(c.g[k])}</b>`).join('')
   if(e.innerHTML!==html)e.innerHTML=html
   void e.offsetWidth;e.className='row p'+place
   return e

@@ -39,9 +39,9 @@ assert.equal(boardOf(all.slice(0,3).map((r,i)=>({...r,you:i===2}))).shown.length
 // Why it was not more: the turn that cost most and who led by how much. Whoever
 // leads never hears of a leader, and less than the gap is not called the reason.
 const turn={seconds:.63,from:'4',to:'5',turn:true}
-assert.equal(lostWords(turn,{seconds:.41,name:'Marco Keller',first:true},2,1),'0.63 s lost in the turn from 4 to 5. Keller led by 0.41.')
-assert.equal(lostWords(turn,{seconds:.41,name:'Marco Keller'},7,6),'0.63 s lost in the turn from 4 to 5. Keller was 0.41 ahead.')
-assert.equal(lostWords(turn,undefined,1,1),'0.63 s lost in the turn from 4 to 5.')
+assert.equal(lostWords(turn,{seconds:.41,name:'Marco Keller',first:true},2,1),'0.63 s lost in the turn from fence 4 to 5. Keller led by 0.41.')
+assert.equal(lostWords(turn,{seconds:.41,name:'Marco Keller'},7,6),'0.63 s lost in the turn from fence 4 to 5. Keller was 0.41 ahead.')
+assert.equal(lostWords(turn,undefined,1,1),'0.63 s lost in the turn from fence 4 to 5.')
 assert.equal(lostWords(undefined,{seconds:.41,name:'Marco Keller',first:true},2,1),'0.41 s behind Marco Keller.')
 assert.equal(lostWords(undefined,undefined,1,1),'')
 // What the ride gained on the best one, never on itself.

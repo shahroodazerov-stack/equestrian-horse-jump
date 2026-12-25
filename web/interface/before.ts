@@ -28,6 +28,7 @@ import {recordOf} from './records'
 import {dayRidden} from './today-page'
 import {chooses} from './tack'
 import {task} from './ladder-page'
+import {isFirstNight,neverAtShow} from './first-class'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {walksOut} from '../show/entrance'
 import {air} from '../show/shot'
@@ -74,9 +75,11 @@ function choices():[Choice[],Choice[]]{
  const c=app.course,d=c.mode===1,xc=c.mode===2,list=!!(c.entry||app.round),sheet=c.entry?'before-list':'draw'
  const horse:Choice[]=c.entry||app.round&&app.round.stage||dayRidden(c)?[]:[[c.circuit&&!app.round?'circuit':'pair',tr`Horse`]]
  const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,aids:Choice=['aids',tr`Assists`]
+ // On the first evening the horse and the tack are given, and both can be changed on the second page.
+ const plain=isFirstNight(c)&&neverAtShow(app.disk),tack:Choice[]=chooses(c)?[['tack',tr`Tack`]]:[]
  // Whoever has to be beaten can be watched, and that stands beside the ride.
- const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...horse,...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(chooses(c)?[['tack',tr`Tack`] as Choice]:[]),...(seen?[]:[aids])]
- const rest:Choice[]=[...(seen?[aids]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
+ const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
+ const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
  return [first,rest]

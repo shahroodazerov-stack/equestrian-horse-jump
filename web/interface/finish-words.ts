@@ -59,7 +59,7 @@ export type Lost={from:string,to:string,turn:boolean,seconds:number}
 export function lostWords(lost:Lost|undefined,gap:{seconds:number,name:string,first?:boolean}|undefined,place:number,without:number):string{
  const behind=!gap?'':gap.first?tr`${parts(gap.name).family} led by ${gap.seconds.toFixed(2)}.`:tr`${parts(gap.name).family} was ${gap.seconds.toFixed(2)} ahead.`
  if(!lost||lost.seconds<.12)return gap&&gap.seconds>0?tr`${gap.seconds.toFixed(2)} s behind ${gap.name}.`:''
- const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from ${lost.from} to ${lost.to}.`:tr`${n} s lost from ${lost.from} to ${lost.to}.`
+ const n=lost.seconds.toFixed(2),where=lost.to==='F'?tr`${n} s lost on the way to the finish.`:lost.from==='S'?tr`${n} s lost on the way to fence ${lost.to}.`:lost.turn?tr`${n} s lost in the turn from fence ${lost.from} to ${lost.to}.`:tr`${n} s lost from fence ${lost.from} to ${lost.to}.`
  return [where,gap&&gap.seconds<lost.seconds?behind:without&&without<place?tr`Without it ${ordinal(without)}.`:''].filter(Boolean).join(' ')
 }
 // What this round gained on the best one before it, or what that one was.

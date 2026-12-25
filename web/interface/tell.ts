@@ -21,7 +21,8 @@ function put(j:Judged){
  if(!w){w=document.createElement('div');w.id='word';w.setAttribute('aria-hidden','true');line.prepend(w)}
  // One thing at a time. A good spot with something else wrong is not called good, and only a
  // fence that was hit has its cause behind it.
- const bad=!!j.fault,off=j.why==='none'?'':phrase(j.why),hit=bad||j.word==='lucky',one=!hit&&off||say(words[j.word]),why=hit&&off!==one?off:''
+ // In the first lesson a fence that stayed up is only near, far or good.
+ const bad=!!j.fault,off=j.why==='none'||app.lessonAt===0&&!bad?'':phrase(j.why),hit=bad||j.word==='lucky',one=!hit&&off||say(words[j.word]),why=hit&&off!==one?off:''
  w.innerHTML=`<b>${one}</b>${why?`<span>${why}</span>`:''}`
  if(!again)left=bad?1.8:1.4
  w.className='show'+(bad?' fault':'');shown=j

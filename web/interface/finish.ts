@@ -11,7 +11,7 @@ import {guestIn} from '../career/home/guest'
 import {held} from '../career/watch/page'
 import {ranked} from '../show'
 import {announce} from '../ui'
-import {entryName} from '../app/format'
+import {clocked,entryName} from '../app/format'
 import {career} from '../app/pages/career'
 import {results} from '../app/pages/results'
 import {app} from '../app/state'
@@ -22,7 +22,7 @@ import {free} from './lens'
 
 // Seconds between the finish line and the page. Whoever has ridden against you at home comes
 // back to you first, and the trainer says who has won.
-export const comes=(c:Course)=>guestIn(c)?6.6:atHome(c)?2.5:5.2
+export const comes=(c:Course)=>guestIn(c)&&!clocked()?6.6:atHome(c)?2.5:5.2
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
 export function standing(own?:{body:string,actions:string}):Standing|undefined{
