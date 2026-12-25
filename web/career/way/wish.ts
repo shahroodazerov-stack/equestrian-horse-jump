@@ -13,7 +13,6 @@ import {people} from '../../../content/story/people'
 import type {Line} from '../../../content/story/text'
 import {primary} from '../../app/format'
 import type * as K from '../../career'
-import {lastSeen} from '../../interface/taken'
 import {sound} from '../../interface/sound'
 import {announce,ui} from '../../ui'
 import type {Memory} from '../facts'
@@ -30,7 +29,7 @@ const clean=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),text=(l:Lin
 // His own horse, if anybody has taken a picture of it yet.
 function own(c:K.Career,h:K.Horse):string|undefined{
  const p=all(c).filter(p=>p.h===h.id&&urlOf(p)&&!['rail','stop','fall'].includes(p.shot.kind)).sort((a,b)=>value(b.shot,b.pos)-value(a.shot,a.pos))[0]
- return (p&&urlOf(p))??lastSeen([h.name])
+ return p&&urlOf(p)
 }
 export function theWish(h:Host){
  let now:{then:()=>void,q:Asked,list:Card[],said?:number}|undefined
