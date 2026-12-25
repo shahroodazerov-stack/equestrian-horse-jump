@@ -4778,4 +4778,12 @@ export default {
  "{0} falls":"{0} Stürze",
  "Muscles, face and colours of the coat are made from photographs on iNaturalist by Donsky ({0}, {1}, {2}), olmagon ({3}, {4}), Hunter Hammil ({5}), Melissa Meadows ({6}), Thomas Wilson ({7}), Sandy Wolkenberg ({8}), Emmett Collins-Sussman ({9}), Bailey Duncan ({10}), Ricard Busquets Reverte ({11}), Fátima Helena Yáñez ({12}) and Nico Hernandez ({13}, {14}), {15}, bent onto our horse and turned into slopes and shades.":"Muskeln, Gesicht und Farben des Fells sind aus Fotos auf iNaturalist von Donsky ({0}, {1}, {2}), olmagon ({3}, {4}), Hunter Hammil ({5}), Melissa Meadows ({6}), Thomas Wilson ({7}), Sandy Wolkenberg ({8}), Emmett Collins-Sussman ({9}), Bailey Duncan ({10}), Ricard Busquets Reverte ({11}), Fátima Helena Yáñez ({12}) und Nico Hernandez ({13}, {14}), {15}, auf unser Pferd gebogen und in Neigungen und Töne verwandelt.",
  "What one meets on the way across the country, and an owl in the yard, cut and cleaned: {0} by ricardoemfield, {1} by designerschoice and {2} by dhi67540, all {3}, and {4} by sean.townsend, {5}. From CC0 recordings by {6}.":"Was einem im Gelände begegnet, und eine Eule im Hof, geschnitten und gereinigt: {0} von ricardoemfield, {1} von designerschoice und {2} von dhi67540, alle {3}, und {4} von sean.townsend, {5}. Aus CC0-Aufnahmen von {6}.",
+ "Nobody gets better":"Niemand wird besser",
+ "Full price, no secrets":"Voller Preis, keine Geheimnisse",
+ "Nobody reads anything":"Niemand liest etwas",
+ "1 in 4 is lame for three weeks":"1 von 4 lahmt danach drei Wochen",
+ "Tomek stays":"Tomek bleibt",
+ "She waits":"Sie wartet",
+ "Everybody hears about it":"Alle erfahren davon",
+ "1 in 4 it costs three times that":"In 1 von 4 Fällen kostet es das Dreifache",
 }
