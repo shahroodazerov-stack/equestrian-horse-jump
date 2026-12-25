@@ -32,6 +32,7 @@ for(const c of trails){
  buildRooms(root,r,clock,low);dressFences(root,r,low);startBox(root,r,clock,low)
  const f=felt(r);f.scan(root)
  for(const p of plan)if(p.name&&skirts[p.name.replace('!','')]&&p.h>4){const s=skirts[p.name.replace('!','')];f.crown(p.name,p.x,-p.z,p.h,Math.min(1.42,Math.max(.42,p.w*2/(s[1]*p.h/s[0])*.58+.42)),p.yaw)}
+ for(const p of grown.reach)f.tree(p)
  const main=f.ways[0].near,all=companyOf(r,low),gaps=f.gaps(show?20:alone)
  const triangles=all.length
  if(show)console.log(`${c.land} ${c.name}: ${Math.round(main.reduce((n,v)=>n+v,0)/main.length*100)} of 100 metres have company, ${triangles} things, ${all.filter(o=>o.over).length} of them over him; longest alone: ${gaps.slice(0,show).map(g=>`${g.way?`longer way ${g.way} `:''}${g.from}-${g.to} (${g.to-g.from})`).join(', ')}`)

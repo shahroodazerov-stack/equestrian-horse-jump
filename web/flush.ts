@@ -6,6 +6,9 @@ import {rand} from './mesh'
 import {riverOf} from '../content/country'
 import type {Relief} from './wild-relief'
 import type {Perch} from './nature/wayside'
+import {windShader,breath} from './nature/wind'
+import {surf,surfShader} from './nature/strand'
+import {tide} from '../content/country'
 
 type C=[number,number,number]
 // Back, belly, head, bill and legs, wing tip, throat band.
@@ -16,6 +19,8 @@ const kinds={
  goose:{span:1.65,neck:.235,leg:.11,plump:1.22,bill:.075,beat:15,speed:10.5,coat:[[.135,.100,.070],[.33,.28,.215],[.018,.018,.020],[.020,.020,.020],[.045,.036,.030],[.018,.018,.020]]},
  mallard:{span:.92,neck:.17,leg:.05,plump:1.34,bill:.105,beat:30,speed:12,coat:[[.20,.175,.150],[.36,.345,.32],[.012,.070,.034],[.36,.27,.035],[.075,.065,.060],[.55,.54,.50]]},
  egret:{span:1.12,neck:.42,leg:.44,plump:.72,bill:.15,beat:14,speed:7,coat:[[.72,.72,.69],[.74,.74,.71],[.74,.74,.71],[.045,.040,.030],[.72,.72,.69],[.74,.74,.71]]},
+ // Sanderlings: nearly white, a dark shoulder, a short straight bill, and never still. They run before the edge of every wave.
+ sanderling:{span:.40,neck:.075,leg:.10,plump:1.30,bill:.085,beat:44,speed:12,coat:[[.36,.345,.325],[.70,.70,.68],[.60,.59,.57],[.022,.020,.020],[.060,.055,.052],[.70,.70,.68]]},
  grouse:{span:.62,neck:.12,leg:.05,plump:1.62,bill:.045,beat:46,speed:15,coat:[[.115,.042,.022],[.095,.040,.024],[.105,.036,.020],[.04,.035,.03],[.050,.030,.022],[.110,.040,.022]]},
  rook:{span:.94,neck:.12,leg:.11,plump:1.0,bill:.12,beat:18,speed:9,coat:[[.012,.012,.017],[.012,.012,.015],[.012,.012,.018],[.16,.15,.14],[.010,.010,.013],[.012,.012,.016]]},
  // Ravens on the standing stones.
@@ -24,11 +29,11 @@ const kinds={
  starling:{span:.40,neck:.09,leg:.09,plump:1.14,bill:.095,beat:42,speed:13,coat:[[.030,.028,.032],[.028,.025,.027],[.024,.024,.032],[.36,.27,.06],[.040,.032,.026],[.028,.028,.036]]},
  hawk:{span:1.28,neck:.055,leg:.05,plump:1.10,bill:.030,beat:13,speed:8.5,coat:[[.125,.072,.040],[.44,.36,.26],[.115,.068,.040],[.42,.31,.05],[.060,.040,.028],[.34,.25,.16]]}
 } satisfies Record<string,Bird>
-type Rest={kind:keyof typeof kinds,n:number,groups:number,on:'water'|'grass'|'strand'|'perch',alarm:number}
+type Rest={kind:keyof typeof kinds,n:number,groups:number,on:'water'|'grass'|'strand'|'wash'|'perch',alarm:number}
 const rests:Partial<Record<string,Rest[]>>={
  alps:[{kind:'goose',n:9,groups:3,on:'grass',alarm:27},{kind:'mallard',n:8,groups:2,on:'water',alarm:30},{kind:'starling',n:16,groups:4,on:'grass',alarm:19},{kind:'hawk',n:1,groups:9,on:'perch',alarm:21}],
  jungle:[{kind:'egret',n:5,groups:2,on:'water',alarm:30},{kind:'parakeet',n:14,groups:6,on:'grass',alarm:22}],
- shore:[{kind:'gull',n:17,groups:6,on:'strand',alarm:25}],
+ shore:[{kind:'gull',n:17,groups:6,on:'strand',alarm:25},{kind:'sanderling',n:19,groups:7,on:'wash',alarm:15}],
  autumn:[{kind:'mallard',n:9,groups:2,on:'water',alarm:30},{kind:'rook',n:11,groups:5,on:'grass',alarm:26}],
  blossom:[{kind:'egret',n:4,groups:2,on:'water',alarm:32},{kind:'starling',n:15,groups:5,on:'grass',alarm:19}],
  lavender:[{kind:'mallard',n:7,groups:2,on:'water',alarm:29},{kind:'starling',n:18,groups:6,on:'grass',alarm:20}],
@@ -69,6 +74,10 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
   for(const o of groups)for(let g=0;g<o.groups;g++){
    let place:[number,number]|undefined;const perch=o.on==='perch'?perches[g]:undefined;if(o.on==='perch'){if(!perch)break;place=[perch.x,perch.v]}
    if(o.on==='water'){if(l.strand!==undefined)continue;const s0=(g%2?1:-1)*frameHalf(l),side=q()<.5?-1:1;const s=s0+side*(10+5*q());place=f.at(s,river.centre(s)+(q()-.5)*river.wide(s)*.9)}
+   // Where the sea has its edge on his seaward side, and how steep the sand rises from there.
+   let steep=0;if(o.on==='wash'){for(let i=0;i<260&&!place;i++){const k=Math.floor(R.length*((g+q())/o.groups)),[x,v0]=R[k];if(l.strand===undefined||Math.abs(v0-l.strand)>4.5)continue
+     let v=v0+1.5;while(v<v0+17&&!(r.height(x,v)<tide&&r.height(x,v-1)>=tide))v+=.5;const g_=(r.height(x,v-5)-r.height(x,v))/5;if(v>=v0+17||g_<.016||flocks.concat(mine).some(p=>Math.hypot(p.x-x,p.v-v)<40)||c.g.some(p=>Math.hypot(p.p[0]-x,p.p[1]-v)<16))continue;steep=surf.slope/g_;place=[x,v]}
+    if(!place)continue}
    else for(let i=0;i<200&&!place;i++){
     const k=Math.floor(R.length*((g+.12+.76*q())/o.groups)),[hx,hv]=[R[Math.min(R.length-1,k+2)][0]-R[Math.max(0,k-2)][0],R[Math.min(R.length-1,k+2)][1]-R[Math.max(0,k-2)][1]],h=Math.hypot(hx,hv),e=o.on==='strand'?(q()-.5)*7:(q()<.5?-1:1)*(6.5+9*q()),x=R[k][0]+hv/h*e,v=R[k][1]-hx/h*e
     if(o.on==='strand'&&(r.height(x,v)>.55||r.height(x,v)<-.13)||keep.some(p=>Math.hypot(p.x-x,p.v-v)<p.r)||flocks.concat(mine).some(p=>Math.hypot(p.x-x,p.v-v)<34)||c.g.some(p=>Math.hypot(p.p[0]-x,p.p[1]-v)<13))continue
@@ -77,20 +86,20 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
    if(!place)continue
    const seats=perch?[perch,...perch.more??[]]:[],n=perch?seats.length:low?Math.ceil(o.n*.6):o.n,first=spot.length/4,[X,V]=place,at=r.near(X,V)
    let k=0,d=1e9;for(let i=0;i<R.length;i+=2){const e=Math.hypot(R[i][0]-X,R[i][1]-V);if(e<d){d=e;k=i}}const a=R[Math.max(0,k-3)],z=R[Math.min(R.length-1,k+3)],away=Math.atan2(z[0]-a[0],z[1]-a[1])+((X-R[k][0])*(z[1]-a[1])-(V-R[k][1])*(z[0]-a[0])>0?1:-1)*.62;void at
-   const face=q()*6.283,wide=o.on==='strand'?6.5:o.kind==='goose'?3.6:o.on==='water'?3.2:2.6
+   const face=q()*6.283,wide=o.on==='wash'?5.5:o.on==='strand'?6.5:o.kind==='goose'?3.6:o.on==='water'?3.2:2.6
    for(let i=0;i<n;i++){
-    let x=seats[i]?.x??X,v=seats[i]?.v??V;if(!perch)for(let j=0;j<20;j++){const w=q()*6.283,e=wide*Math.sqrt(q());x=X+e*Math.cos(w);v=V+e*Math.sin(w);let free=true;for(let m=first;m<spot.length/4;m++)if(Math.hypot(spot[4*m]-x,spot[4*m+2]+v)<b.span*.42)free=false;if(free)break}
-    const y=perch?seats[i].y+(b.leg+.055)*b.span:o.on==='water'?river.level(f.local(x,v)[0])-.015*b.span:Math.max(r.height(x,v),o.on==='strand'?-.16:-9)+(b.leg+.055)*b.span
-    spot.push(x,y,-v,face+(q()-.5)*2.6);fly.push(away+(q()-.5)*.5,q(),b.span*(.92+.16*q()),1e9)
+    let x=seats[i]?.x??X,v=seats[i]?.v??V;if(!perch)for(let j=0;j<20;j++){const w=q()*6.283,e=wide*Math.sqrt(q());x=X+e*Math.cos(w);v=V+(o.on==='wash'?.12:1)*e*Math.sin(w);let free=true;for(let m=first;m<spot.length/4;m++)if(Math.hypot(spot[4*m]-x,spot[4*m+2]+v)<b.span*.42&&o.on!=='wash')free=false;if(free)break}
+    const y=perch?seats[i].y+(b.leg+.055)*b.span:o.on==='water'?river.level(f.local(x,v)[0])-.015*b.span:o.on==='wash'?tide+.012+(b.leg+.055)*b.span:Math.max(r.height(x,v),o.on==='strand'?-.16:-9)+(b.leg+.055)*b.span
+    spot.push(x,y,-v,o.on==='wash'?steep:face+(q()-.5)*2.6);fly.push(away+(q()-.5)*.5,q(),b.span*(.92+.16*q()),1e9)
    }
    mine.push({x:X,v:V,alarm:o.alarm,left:Infinity,mesh:undefined as unknown as T.Mesh,first,n,away,pace:0})
   }
   if(!spot.length)continue
   const body=shape(b)
-  const v3=(c:C)=>`vec3(${c.map(n=>n.toFixed(4)).join(',')})`,water=groups[0].on==='water'
+  const v3=(c:C)=>`vec3(${c.map(n=>n.toFixed(4)).join(',')})`,water=groups[0].on==='water',wash=groups[0].on==='wash'
   const move=(s:{vertexShader:string,uniforms:Record<string,T.IUniform>})=>{
-   s.uniforms.clock=clock
-   s.vertexShader=`attribute vec3 fold,folded;attribute float kind,wing;attribute vec4 spot,go;uniform float clock;flat varying float kind_;varying float wing_;varying vec3 own_;
+   s.uniforms.clock=clock;if(wash)s.uniforms.breath=breath
+   s.vertexShader=`attribute vec3 fold,folded;attribute float kind,wing;attribute vec4 spot,go;uniform float clock;flat varying float kind_;varying float wing_;varying vec3 own_;${wash?windShader+surfShader:''}
     // Time in the air. Each bird needs a moment to notice.
     float air_(){return max(0.,clock-go.w-.55*go.y);}
     void pose_(out vec3 p,out vec3 n){
@@ -101,12 +110,16 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
      float idle=1.-open,k=clock*(.5+.5*go.y)+go.y*50.,feed=idle*smoothstep(.25,.8,sin(k*.61))*${water?'.0':'1.'};
      float nod=feed*(.72+.08*sin(k*9.))+idle*.05*sin(k*2.3);float r=step(.10,p.x);p.x+=0.;
      float cs=cos(nod),sn=sin(nod);vec3 q=p;if(kind>1.5&&kind<3.5||kind>4.5){if(p.x>.05&&wing<=0.){vec2 h=vec2(p.x-.12,p.y-.01);q.x=.12+h.x*cs+h.y*sn;q.y=.01-h.x*sn+h.y*cs;}}p=q;
+     vec3 seat_=spot.xyz;float way_=spot.w;
+     ${wash?`// It keeps a hand's breadth of dry sand between itself and the water, and turns with it. In the shallow it picks.
+     {float T_=min(clock,go.w+.25),lag_=.16*go.y,e0=swashEnd(seat_.x,T_-lag_),e1=swashEnd(seat_.x,T_-lag_-.16),v_=(e0-e1)/.16,on_=max(e0,.5)+.55+1.5*go.y*go.y;seat_.z+=on_*spot.w;seat_.y+=on_*${surf.slope};
+      way_=-1.45*clamp(v_*.55,-1.,1.)+.5*(go.y-.5);seat_.y+=.012*abs(sin(clock*25.+go.y*40.))*smoothstep(.4,1.5,abs(v_))*(1.-open);}`:''}
      p*=go.z;
      float rise=mix(.75,.10,smoothstep(.3,4.,t))*open;cs=cos(rise);sn=sin(rise);p.xy=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs);n.xy=vec2(n.x*cs-n.y*sn,n.x*sn+n.y*cs);
-     float turn=mix(spot.w,1.5708-go.x,smoothstep(0.,.55,t))-.22*t*(go.y-.5)*smoothstep(1.,4.,t);cs=cos(turn);sn=sin(turn);
+     float turn=mix(way_,1.5708-go.x,smoothstep(0.,.55,t))-.22*t*(go.y-.5)*smoothstep(1.,4.,t);cs=cos(turn);sn=sin(turn);
      p=vec3(p.x*cs+p.z*sn,p.y,-p.x*sn+p.z*cs);n=vec3(n.x*cs+n.z*sn,n.y,-n.x*sn+n.z*cs);
      float V=${b.speed.toFixed(1)}*(.88+.24*go.y),d=V*(t-(1.-exp(-1.3*t))/1.3),a0=go.x+.11*t*(go.y-.5)*smoothstep(1.,4.,t);
-     p+=spot.xyz+vec3(sin(a0)*d,(${(b.speed*.42).toFixed(2)}+1.6*go.y)*(t-(1.-exp(-2.6*t))/2.6)*(1.-.028*min(t,16.))-.045*go.z*flap*open,-cos(a0)*d);
+     p+=seat_+vec3(sin(a0)*d,(${(b.speed*.42).toFixed(2)}+1.6*go.y)*(t-(1.-exp(-2.6*t))/2.6)*(1.-.028*min(t,16.))-.045*go.z*flap*open,-cos(a0)*d);
      ${water?'p.y+=(1.-open)*.012*sin(clock*1.9+spot.x);':''}
      p=mix(p,vec3(0.,-90.,0.),step(15.,t));
     }
@@ -122,7 +135,7 @@ export function resting(root:T.Object3D,r:Relief,clock:T.IUniform,low:boolean,ke
   for(const m of mine){
    const g=new T.InstancedBufferGeometry();for(const [k,a] of Object.entries(body.attributes))g.setAttribute(k,a);g.setIndex(body.index)
    g.setAttribute('spot',new T.InstancedBufferAttribute(new Float32Array(spot.slice(4*m.first,4*(m.first+m.n))),4));const go=new T.InstancedBufferAttribute(new Float32Array(fly.slice(4*m.first,4*(m.first+m.n))),4);go.setUsage(T.DynamicDrawUsage);g.setAttribute('go',go);g.instanceCount=m.n
-   g.boundingSphere=new T.Sphere(new T.Vector3(m.x,spot[4*m.first+1]+.5,-m.v),perches.some(p=>p.more&&p.x===m.x&&p.v===m.v)?22:rest);m.pace=b.speed
+   g.boundingSphere=new T.Sphere(new T.Vector3(m.x,spot[4*m.first+1]+.5,-m.v+(wash?4:0)),perches.some(p=>p.more&&p.x===m.x&&p.v===m.v)?22:rest);m.pace=b.speed
    const o=new T.Mesh(g,mat);o.name='Resting '+kind;o.castShadow=o.receiveShadow=true;o.customDepthMaterial=shade;o.userData.far=90+190*b.span;root.add(o);shadeFirst(o);m.mesh=o
   }
   flocks.push(...mine)

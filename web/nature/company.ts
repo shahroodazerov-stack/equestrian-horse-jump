@@ -22,11 +22,12 @@ import {views} from './close'
 import {inStream} from './streams'
 import {kinds,lands,shape} from './company-shapes'
 import {shedding} from './company-air'
+import {twigs} from './boughs'
 
 // His side is .45 m beside the middle of the horse, and three metres from there is what he feels go by.
 export const side=.45,arm=3+side,most=62
 type Gust={name:string,
- // Where: in the sun, under trees, in a great view (then nothing is higher than his boot), or only at the metres of `at`.
+ // Where: in the sun, under trees, in a great view (then nothing is higher than his boot), or only where nothing else can stand.
  in:'open'|'wood'|'view'|'set'
  // Which plants, and how large a share. The first of them stand in front.
  of:readonly (readonly [kind:string,share:number])[]
@@ -37,18 +38,20 @@ export const gusts:Record<string,readonly Gust[]>={
   {name:'Fireweed',in:'open',of:[['lupin',.5],['fireweed',1.4],['willow',.35]],share:1.2},
   {name:'Cow parsnip in the wet',in:'open',of:[['parsnip',1.1],['willow',.5],['lupin',.3]]},
   {name:'Beargrass',in:'open',of:[['beargrass',1.2],['lupin',.8]]},
-  {name:'Leaning aspens',in:'open',of:[['fireweed',.5],['lady',.3],['aspen',1]],over:[['aspenbow',4]],long:[26,40],share:1.5},
+  {name:'Young aspens',in:'open',of:[['fireweed',.7],['lady',.3],['aspen',.9]],share:1.1},
   {name:'Lupins under the mountain',in:'view',of:[['lupin',1.3],['lady',.2]]},
   {name:'Beargrass in the light of the wood',in:'wood',of:[['lady',1],['beargrass',.7],['willow',.4]]},
-  {name:'Aspens over the lane',in:'wood',of:[['lady',.9],['parsnip',.5],['aspen',.5]],over:[['aspenbow',3]],long:[20,32]}],
+  {name:'Cow parsnip in the lane',in:'wood',of:[['lady',.9],['parsnip',.6],['aspen',.5]],long:[20,32]},
+  {name:'One aspen',in:'set',of:[['lady',1]],over:[['aspenbow',1]]}],
  jungle:[
   {name:'Lobster claws',in:'open',of:[['heliconia',1.4],['window',.7]],share:1.2},
   {name:'Bananas over the ditch',in:'open',of:[['window',.6],['banana',1],['heliconia',.4]],share:1.2},
-  {name:'Under the quaresmeira',in:'open',of:[['treefern',.7],['glory',.9],['heliconia',.5]],over:[['glorybow',3]],long:[24,36],share:1.3},
-  {name:'Lianas',in:'open',of:[['treefern',1],['window',.8]],over:[['fig',3]],long:[24,38],share:1.4},
+  {name:'Under the quaresmeira',in:'open',of:[['treefern',.7],['glory',.9],['heliconia',.5]],long:[18,30],share:1.1},
+  {name:'Tree ferns',in:'open',of:[['treefern',1],['window',.8]],long:[18,32],share:1.2},
   {name:'Ferns of the ledge',in:'view',of:[['lady',1.2],['window',.4]]},
   {name:'Wet leaves',in:'wood',of:[['window',1],['treefern',.9],['heliconia',.4]]},
-  {name:'Lianas in the hall',in:'wood',of:[['treefern',1],['lady',.8]],over:[['fig',2]],long:[20,30]}],
+  {name:'Lianas in the hall',in:'wood',of:[['treefern',1],['lady',.8]],over:[['fig',1]],long:[20,30],share:.5},
+  {name:'One quaresmeira',in:'set',of:[['lady',1]],over:[['glorybow',1]]}],
  shore:[
   {name:'Marram',in:'open',of:[['marram',1.4],['limonium',.5]],share:1.0},
   {name:'Sea lavender',in:'open',of:[['limonium',1.6],['marram',.5]],share:1.0},
@@ -56,18 +59,19 @@ export const gusts:Record<string,readonly Gust[]>={
   {name:'Reeds of the creek',in:'open',of:[['marram',1.1],['reeds',1.4]],share:.45},
   {name:'Bunting between masts',in:'open',of:[['marram',1.1],['buckthorn',.35]],over:[['bunting',3]],long:[24,34],share:.9},
   {name:'Nets hung up to dry',in:'open',of:[['marram',1.2],['limonium',.4]],over:[['floats',3]],long:[24,34],share:.9},
-  {name:'Pines that lean from the sea',in:'open',of:[['marram',1],['buckthorn',.5]],over:[['pinebow',2]],long:[22,32],share:.7},
+  {name:'One pine',in:'set',of:[['marram',1]],over:[['pinebow',1]]},
   {name:'Marram and sea lavender at the wash',in:'view',of:[['limonium',1],['marram',1]]},
-  {name:'Under the pines',in:'wood',of:[['marram',1],['buckthorn',.5]],over:[['pinebow',2]]}],
+  {name:'Under the pines',in:'wood',of:[['marram',1],['buckthorn',.5]]}],
  autumn:[
   {name:'Bracken gone to gold',in:'open',of:[['bracken',1.5],['nettle',.2]],share:1.2},
   {name:'Spindle and old man\u2019s beard',in:'open',of:[['bracken',.5],['spindle',.8],['clematis',.8]],share:1.2},
   {name:'Nettles, rushes, a few thistles',in:'open',of:[['rush',.8],['nettle',.8],['bracken',.6],['thistle',.28]],share:.8},
-  {name:'Under the beeches',in:'open',of:[['bracken',.8],['beech',.8]],over:[['beechbow',4]],long:[26,40],share:1.5},
+  {name:'Under the beeches',in:'open',of:[['bracken',.9],['beech',.7]],long:[20,34],share:1.3},
   {name:'Garlands of the trials',in:'open',of:[['bracken',.9],['spindle',.4]],over:[['garland',3]],long:[26,36],share:.8},
   {name:'Low bracken before the house',in:'view',of:[['rush',.7],['nettle',.4]]},
   {name:'Bracken in the ride',in:'wood',of:[['bracken',1.4],['nettle',.2]]},
-  {name:'Grey beards',in:'wood',of:[['bracken',1],['clematis',.4]],over:[['beardbow',3]],long:[22,32]}],
+  {name:'Grey beards',in:'wood',of:[['bracken',1],['clematis',.5]],long:[22,32]},
+  {name:'One beech',in:'set',of:[['bracken',1]],over:[['beechbow',1]]}],
  blossom:[
   {name:'Bamboo grass',in:'open',of:[['sasa',1.5],['azalea',.25]],share:1.2},
   {name:'Azaleas',in:'open',of:[['sasa',.6],['azalea',1.1]]},
@@ -80,26 +84,29 @@ export const gusts:Record<string,readonly Gust[]>={
   {name:'Barley and poppies',in:'open',of:[['poppy',.7],['barley',1.8]],share:1.6},
   {name:'Poppies',in:'open',of:[['poppy',1.4],['barley',.5]],share:.7},
   {name:'Broom',in:'open',of:[['poppy',.35],['broom',1]],share:1.1},
-  {name:'Olive boughs',in:'open',of:[['barley',.8],['oleaster',.7],['poppy',.4]],over:[['olivebow',4]],long:[24,38],share:1.4},
+  {name:'Olive boughs',in:'open',of:[['barley',.8],['oleaster',.8],['poppy',.5]],long:[18,32],share:1.1},
   {name:'The vine on its wire',in:'open',of:[['barley',.8],['broom',.4]],over:[['vine',4]],long:[20,30],share:1.0},
   {name:'Barley in the view',in:'view',of:[['barley',1.4],['poppy',.5]]},
-  {name:'Broom under the pines',in:'wood',of:[['broom',.8],['poppy',.4],['oleaster',.5]]}],
+  {name:'Broom under the pines',in:'wood',of:[['broom',.8],['poppy',.4],['oleaster',.5]]},
+  {name:'One olive',in:'set',of:[['barley',1]],over:[['olivebow',1]]}],
  heather:[
   {name:'Bracken',in:'open',of:[['bracken',1.4],['heath',.5]],share:1.2},
   {name:'Heather bank',in:'open',of:[['heath',1.8],['rush',.25]],share:1.0},
   {name:'Rushes',in:'open',of:[['rush',1.3],['heath',.4]],share:.7},
-  {name:'Rowans',in:'open',of:[['heath',.8],['bracken',.5],['rowanling',.7]],over:[['rowanbow',4]],long:[24,38],share:1.4},
-  {name:'Birches',in:'open',of:[['bracken',.9],['birchling',.7]],over:[['birchbow',4]],long:[24,38],share:1.2},
+  {name:'Rowans',in:'open',of:[['heath',.8],['bracken',.5],['rowanling',.8]],long:[18,30],share:1.1},
+  {name:'Birches',in:'open',of:[['bracken',.9],['birchling',.7]],long:[18,30],share:1.0},
   {name:'Heather in the view',in:'view',of:[['heath',1.5]]},
   {name:'Bracken in the glen',in:'wood',of:[['bracken',1.4],['foxglove',.25]]},
-  {name:'Rowan at the burn',in:'wood',of:[['bracken',1],['rush',.5]],over:[['rowanbow',2]]}],
+  {name:'Rowan at the burn',in:'wood',of:[['bracken',1],['rush',.5],['rowanling',.3]]},
+  {name:'One rowan',in:'set',of:[['heath',1]],over:[['rowanbow',1]]}],
  bluegrass:[
   {name:'Seed heads',in:'open',of:[['seedgrass',1.9]],share:1.1},
   {name:'Goldenrod and ironweed',in:'open',of:[['seedgrass',.6],['goldenrod',1],['ironweed',.7]],share:1.4},
   {name:'Wild roses of the fence row',in:'open',of:[['seedgrass',.7],['rose',.8],['goldenrod',.3]],share:.9},
-  {name:'Sycamore boughs',in:'open',of:[['seedgrass',.9],['ironweed',.5]],over:[['sycamorebow',4]],long:[26,42],share:1.6},
+  {name:'Ironweed at the boards',in:'open',of:[['seedgrass',1],['ironweed',.9]],share:1.1},
   {name:'Seed heads under the sky',in:'view',of:[['seedgrass',1.7],['goldenrod',.25]]},
-  {name:'Under the creek wood',in:'wood',of:[['seedgrass',1],['ironweed',.4],['rose',.3]]}]
+  {name:'Under the creek wood',in:'wood',of:[['seedgrass',1],['ironweed',.4],['rose',.3]]},
+  {name:'One sycamore',in:'set',of:[['seedgrass',1]],over:[['sycamorebow',1]]}]
 }
 export type Friend={kind:string,no:number,m:number,x:number,v:number,y:number,yaw:number,s:number,lean:number,tall:number,over:boolean,tone:number}
 type Path={whole:number,from:number,to:number,point:(m:number,off:number,p:[number,number,number])=>void,main:boolean}
@@ -120,7 +127,7 @@ const made=new WeakMap<Relief,Friend[][]>()
 export function companyOf(r:Relief,low:boolean):readonly Friend[]{
  const had=made.get(r)?.[+low];if(had)return had
  const {c}=r,id=c.land??'',list=gusts[id],out:Friend[]=[];if(!list)return out
- const clear=clearOf(r),sights=sightsOf(c),grown=grownOf(r),firm=(grown?.firm??[]).filter(k=>k.r<60),swung=[...riddenSpots(r),...strayed(r)],trees=(grown?.plants??[]).filter(p=>p.h>4),rooms=roomsOf(c),strand=c.land==='shore',p:[number,number,number]=[0,0,0],o1:[number,number,number]=[0,0,0]
+ const clear=clearOf(r),sights=sightsOf(c),grown=grownOf(r),firm=(grown?.firm??[]).filter(k=>k.r<60),swung=[...riddenSpots(r),...strayed(r)],reach=grown?.reach??[],trees=[...grown?.plants??[],...reach].filter(p=>p.h>4),rooms=roomsOf(c),strand=c.land==='shore',p:[number,number,number]=[0,0,0],o1:[number,number,number]=[0,0,0]
  const cell=(x:number,v:number)=>Math.floor(x/12)*4096+Math.floor(v/12),near_=new Map<number,{x:number,v:number,r:number}[]>(),put=(x:number,v:number,R:number)=>{const n=Math.ceil((R+3)/12);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const k=cell(x+12*i,v+12*j);(near_.get(k)??near_.set(k,[]).get(k)!).push({x,v,r:R})}}
  for(const k of firm)put(k.x,k.v,k.r);for(const t of trees)put(t.x,-t.z,.35)
  // Where he rides nobody has built: what others have claimed there is a view or the stage of a moment, and grass may stand in it.
@@ -131,6 +138,8 @@ export function companyOf(r:Relief,low:boolean):readonly Friend[]{
  for(const [no,path] of pathsOf(r).entries()){
   const q=rand(20260+no*977+c.land!.length*131),jumps=path.main?c.g.filter(g=>g.k).map(g=>{let b=1e9,at=0;for(let m=0;m<path.whole;m+=2){path.point(m,0,p);const d=Math.hypot(p[0]-g.p[0],p[1]-g.p[1]);if(d<b){b=d;at=m}}return b<9?at:-99}).filter(m=>m>=0):[]
   const covered=new Uint8Array(Math.ceil(path.whole)+2),mark=(m:number,w:number)=>{for(let i=Math.max(0,Math.floor(m-w));i<=Math.min(covered.length-1,Math.ceil(m+w));i++)covered[i]=1}
+  // Where an old tree already holds a limb over him (boughs.ts) he is not alone.
+  {const at=Array.from({length:covered.length},(_,m)=>{path.point(m,0,p);return [p[0],p[1]] as const});for(const b of reach){const a=path.main?Math.max(0,Math.floor(b.m-16)):0,e=path.main?Math.min(at.length,Math.ceil(b.m+16)):at.length;if(!path.main&&clear(b.x,-b.z)>14)continue;twigs(r,b,(x,v,up)=>{if(up<2.5||up>6.5)return;for(let m=a;m<e;m++)if((at[m][0]-x)**2+(at[m][1]-v)**2<(arm-.2)**2)covered[m]=1})}}
   const wooded=(m:number)=>path.main&&rooms.some(o=>(o.kind==='wood'||o.kind==='hollow'&&o.bank)&&m>o.from+3&&m<o.to-3),grand=(m:number)=>path.main&&(views[id]??[]).some(([a,b])=>m>a-4&&m<b+4),fence=(m:number)=>jumps.reduce((b,j)=>Math.min(b,m<j?(j-m):(m-j)),999)
   // One soft thing. It leans a little towards the light over the way.
   const soft=(kind:string,m:number,hand:number,off:number,size:number)=>{

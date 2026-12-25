@@ -79,7 +79,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     #ifdef SEA
     float D=(here?${tide.toFixed(3)}-hl.r:0.)+max(0.,-q.y-${sands})*.03;
     // The bed of a beach is never quite even, so still water ends in tongues, not on a line.
-    D=tongues(D,q);vec2 swell=surfAt(D,q,clock),sheet_=swashAt(D,q,clock);float ph=surfPhase(D,q,clock),since=fract(ph);
+    D=tongues(D,q);vec2 swell=surfAt(D,q,clock);vec3 sheet_=swashOf(D,q,clock);float ph=surfPhase(D,q,clock),since=fract(ph);
     // A thin sheet near its edge, a wave farther out.
     float thin=clamp(sheet_.x*.014,-.02,.075);depth=mix(thin,max(thin,D+swell.x),smoothstep(-.01,.10,D));
     #endif
@@ -88,6 +88,14 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     if(patch_<.5)depth+=live_.x;
     #else
     depth+=live_.x*smoothstep(-.01,.06,D);
+    #endif
+    #ifdef SEA
+    // Where the sheet has turned, its froth stays on the sand: rows of bubbles, torn, thinner from second to second.
+    if(depth<-.004){float s_=sheet_.z*smoothstep(.02,-.02,D);if(s_<.04)discard;
+     float net_=texture2D(laceMap,q*.83).r*.52+texture2D(laceMap,q*2.6+.3).r*.36+.34*texture2D(laceMap,q*.19).b,a_=smoothstep(1.02-.80*s_,1.16-.52*s_,net_)*min(1.,s_*1.5)*.86;if(a_<.02)discard;
+     float far_=length(at3-cameraPosition),veil_=1.-exp(-pow(haze*far_,2.));vec3 c_=vec3(.76,.78,.77)*(key*max(.25,sun.y)*(.72+.42*net_)+fill)*.3183;gl_FragColor=vec4(mix(c_,air,veil_)*a_,a_);
+     #include <colorspace_fragment>
+     return;}
     #endif
     if(depth<-.004)discard;
     vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;float px=length(fwidth(q));
@@ -169,8 +177,8 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      vec2 z=q*.31+.05*vec2(texture2D(laceMap,q*.05+clock*.011).b,texture2D(laceMap,q*.05-clock*.009+.5).b);float net=texture2D(laceMap,z).r*.62+texture2D(laceMap,z*2.7+.2).r*.38;
      float left=swell.y*exp(-since*2.3)*(.55+.75*clouds)+.10*clouds*smoothstep(2.4,.6,D);
      // On the sand a lip of foam runs ahead of the sheet and strands of it stay behind.
-     float lip=smoothstep(.55,.02,sheet_.x)*step(D,.12),skin=smoothstep(.10,-.05,D)*(.34+.4*clouds);left=max(left*smoothstep(-.12,.05,D),skin);
-     foam=max(foam,smoothstep(1.-.86*left,1.18-.70*left,net+.14*(grain-.5))*.92);foam=max(foam,lip*smoothstep(.25,.6,net+.3*clouds));
+     float lip=max(smoothstep(.50,.03,sheet_.x),.62*exp(-max(0.,sheet_.x-.1)*.55))*step(D,.12),skin=smoothstep(.10,-.05,D)*(.34+.4*clouds);left=max(left*smoothstep(-.12,.05,D),skin);
+     foam=max(foam,smoothstep(1.-.86*left,1.18-.70*left,net+.14*(grain-.5))*.92);foam=max(foam,lip*smoothstep(.62-.50*lip,.98-.62*lip,net+.3*clouds+.10*grain));
      // Far out the wind tips a crest over here and there.
      foam=max(foam,.8*smoothstep(1.2,2.4,D)*smoothstep(.80,.96,texture2D(laceMap,vec2(q.x*.011,q.y*.027)+clock*vec2(.002,.012)).b+.35*(gust-.8))*smoothstep(.35,.8,net));}
     #else

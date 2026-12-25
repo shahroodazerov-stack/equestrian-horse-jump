@@ -9,6 +9,7 @@ import {wayOf} from './progress'
 import {breadthOf,placeProp} from './props'
 import {perchesOn} from './gneiss'
 import {erratic} from './erratics'
+import {grownOf} from './rooms'
 
 type Thing='boulder'|'fallen'|'stump'|'pine'
 // Metres along the course, metres from its middle (to the right of the rider when above zero), kind, size, turn, how
@@ -34,10 +35,11 @@ export function wayside(root:T.Object3D,r:Relief,low:boolean):{pines:Pine[],perc
  const list=[...own]
  // The rest of the course by the same measure, every thirty to sixty metres.
  for(let m=600;m<whole-60;m+=26+34*q()){const side=q()<.5?-1:1,k=q(),kind:Thing=k<.52?'boulder':k<.68?'fallen':k<.82?'stump':'pine';list.push([m,side*(5.1+2.2*q()),kind,kind==='pine'?17+6*q():kind==='boulder'?.6+1.1*q():1+.35*q(),q()*6.283,kind==='boulder'?.22:.08]);if(kind==='boulder'&&q()<.6)list.push([m+2+2*q(),side*(6.4+1.4*q()),'boulder',.35+.35*q(),q()*6,.28])}
+ const near=grownOf(r)?.reach??[]
  list.forEach(([m,off,kind,size,turn,deep],i)=>{
   way.point(m,off,p);const [x,v,a]=p,[s,t]=f.local(x,v),room=kind==='pine'?1:breadthOf(kind)*size
   // Clear of the line he rides, of the fences and of the water.
-  if(r.near(x,v)<Math.max(4.1,2.9+room*(kind==='fallen'?.55:1))||Math.abs(t-river.centre(s))<river.wide(s)+3||jumps.some(g=>{const e=x-g.p[0],o=v-g.p[1],before=-(e*g.d[0]+o*g.d[1]);return Math.hypot(e,o)<13||before>0&&before<30&&Math.abs(e*g.d[1]-o*g.d[0])<6.5}))return
+  if(r.near(x,v)<Math.max(4.1,2.9+room*(kind==='fallen'?.55:1))||Math.abs(t-river.centre(s))<river.wide(s)+3||jumps.some(g=>{const e=x-g.p[0],o=v-g.p[1],before=-(e*g.d[0]+o*g.d[1]);return Math.hypot(e,o)<13||before>0&&before<30&&Math.abs(e*g.d[1]-o*g.d[0])<6.5})||near.some(t=>Math.hypot(t.x-x,t.z+v)<(kind==='pine'?6:kind==='fallen'?3.2:1.7)))return
   if(kind==='pine'){pines.push({kind,x,v,h:size,name:i%3===1?'spruce2':'pine1'});return}
   if(low&&size<.7)return
   // The scanned trunk is bent and stands on a stump of a bough with both ends in the air. Rolled by 120 degrees it lies
