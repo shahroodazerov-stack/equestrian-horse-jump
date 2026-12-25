@@ -29,7 +29,7 @@ const lasts=1.55,shiver=`uniform vec4 jerkAt_;uniform float since_;
    // No two are as far apart, and none is a line: it rises out of the skin and goes back into it.
    float w=sn_(p*vec3(8.,5.,8.)+n*5.),q=(p.x+.30*p.y+.085*(w-.5)+.010*sin(t*44.)*(1.-t))/mix(.044,.062,sn_(p*vec3(5.,3.,5.)+11.+n)),f=.5+.5*sin(6.2832*q);
    float b=smoothstep(.18,.80,sn_(p*vec3(15.,9.,15.)+7.+n*3.));
-   o.x+=jerkAt_.w*e*.0029*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.05*(1.-f)*b;
+   o.x+=jerkAt_.w*e*.0038*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.05*(1.-f)*b;
   }
   return o;
  }
