@@ -19,7 +19,7 @@ export const sets={
  'crowd/horses-n':{up:1,how:'small'},
  'arena/craft':{srgb:1,layers:27,repeat:1,how:'small'},
  'arena/craft-n':{layers:27,repeat:1},
- 'arena/greens':{srgb:1,up:1,how:'small'},
+ 'arena/greens':{srgb:1,up:1,loss:2},
  'places/walls':{layers:16,repeat:1,how:'small'},
  'places/walls-n':{layers:16,repeat:1},
  'places/finishes':{layers:12,repeat:1,how:'small'},

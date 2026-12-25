@@ -5,7 +5,7 @@ import {picture} from '../view/textures'
 import {stirred} from '../flora'
 import {rand} from '../mesh'
 import type {P3} from './fences-craft'
-// Order of public/arena/greens.webp, see tools/assets/greens.py. Petals are
+// Order of public/arena/greens.webp, see tools/assets/blooms.py. Petals are
 // white on the sheet and take a dye here.
 const cells=['box','olive','geranium','rose','trail','lavender','fir','pine','fern','bamboo','strap','grass','dune','reed','broad','croton','jungle','oleander','citrus','berry','pad','holly','rhodo','grape','moss','ivy','vine','cypress','feather','plume','frond',
  'geraniums','hydrangeas','roses','daisies','cornflowers','bracts','oleanders','lavenders','foxgloves','agapanthus','marigolds','dahlias','hibiscus','paws','heliconia','lotus','thrift','edelweiss','gentians','lantana','rhodos','parsley','lilacs','poppies'] as const

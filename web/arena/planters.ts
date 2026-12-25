@@ -15,45 +15,70 @@ import {canes,grow,head,limb,pad,spruce} from './planters-trees'
 const {PI,sin,cos,min,max,round,sqrt}=Math
 export type Size='wing'|'bed'|'corner'
 export type G={k:Craft,l:Leaves,size:Size,site:number,paint:[number,number,number],d:T.Color[][],r:()=>number}
-const C=(h:number)=>new T.Color(h),leafy=M('hedge',0x43602a,{rough:.7,wear:0}),deep=M('hedge',0x1d3014,{rough:1,wear:0}),wood=M('bark',0x7d6248,{wear:.1}),soil=M('soil',undefined,{wear:0})
+const C=(h:number)=>new T.Color(h),leafy=M('hedge',0x475a22,{rough:.7,wear:0}),deep=M('hedge',0x26401a,{rough:1,wear:0}),wood=M('bark',0x7d6248,{wear:.1}),soil=M('soil',undefined,{wear:0}),smooth=M('plaster',0x74664f,{wear:.55,rough:.92})
 
 // ---- what a gardener does ----
 export const earth=({k}:G,x:number,y:number,z:number,rx:number,rz=rx,m=soil)=>k.turn(m,[[1,0],[.55,.018],[0,.03]],x,y,z,{n:14,s:[rx,1,rz]})
 const bed=({k}:G,x:number,y:number,z:number,w:number,d:number,m=soil)=>k.box(m,x,y,z,w,.03,d,{b:0})
-// Box, clipped: the mass is cut, the skin is thousands of leaves of two
-// centimetres, and here and there stands a shoot the shears have missed.
+// Box, clipped: a dark heart that one sees between the leaves, tufts of leaves of
+// real size at several depths, and here and there a shoot the shears have missed.
 const cut=new T.Color(1.12,1.12,1.02)
 export const shoots=({l,r}:G,n:number,at:(a:number,b:number)=>{p:P3,n:P3})=>{if(l.low)return;for(let i=0;i<n;i++){const {p,n:m}=at((i*.754877+.3)%1,(i*.569840+.6)%1),f=.95+.4*r();l.twig('boxS',p[0]-m[0]*.03,p[1]-m[1]*.03,p[2]-m[2]*.03,[m[0]*.8+(r()-.5)*.5,m[1]*.8+.55,m[2]*.8+(r()-.5)*.5],.30+.22*r(),r()*PI,{ao:.9,sway:.06,n:[m[0]*.8,m[1]*.8+.3,m[2]*.8],tint:new T.Color(f*1.08,f*1.12,f*.8)})}}
-export const ball=(g:G,x:number,y:number,z:number,r:number,m=leafy)=>{
- const {k,l}=g;k.ball(m,x,y,z,r*.97,16);l.dome('boxT',[x,y,z],[r,r,r],round(20+640*r*r),min(.20,.09+.20*r),{from:-.85,shade:.5,sway:.05,tint:cut})
- shoots(g,round(5+110*r*r),(a,b)=>{const h=1-1.3*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}})
+const dice=(i:number,k:number)=>{const v=sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)},shade=new T.Color()
+export const coat=({l}:{l:Leaves},area:number,s:number,on:(a:number,b:number)=>{p:P3,n:P3},thick=1.95)=>{
+ if(l.low)s*=1.35
+ for(let i=0,n=max(10,round((l.low?1.15:thick)*area/(s*s*.57)*(thin(l)?.9:1)));i<n;i++){
+  // What lies deep is dark and old, what stands out has this year's green.
+  const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),k=dice(i,1)**.7,d=thin(l)?.006+.12*s*k:.012-.24*s*(1-k),u=s*(.82+.36*dice(i,2)),y=dice(i,3),t=.93+.16*dice(i,4)
+  l.card('boxT',p[0]+m[0]*d,p[1]+m[1]*d,p[2]+m[2]*d,u,u,{yaw:Math.atan2(m[0],m[2])+(dice(i,5)-.5)*.9,pitch:-Math.asin(max(-1,min(1,m[1])))*.92+(dice(i,6)-.5)*.6,roll:6.3*dice(i,7),sway:.05,ao:(.58+.42*k)*(m[1]<-.3?.7:1),tint:shade.setRGB(t*(1.0+.14*y*k),t*1.04,t*(1.12-.16*y*k)),n:[m[0]*.8,m[1]*.8+.25,m[2]*.8]})
+ }
 }
-export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m=leafy)=>{
- const {k,l}=g;k.turn(m,[[r*.90,0],[r*.98,.05],[r*.84,h*.2],[.03,h*.96],[0,h*.985]],x,y,z,{n:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
+// Where few tufts lie on it, the mass itself has the colour of leaves.
+const thin=(l:Leaves)=>l.low||l.fine<.6
+export const heart=(l:Leaves)=>thin(l)?leafy:deep
+export const ball=(g:G,x:number,y:number,z:number,r:number)=>{
+ const {k,l}=g,on=(from:number)=>(a:number,b:number):{p:P3,n:P3}=>{const h=1-(1+from)*b,c=sqrt(1-h*h),t=a*2*PI;return {p:[x+r*c*cos(t),y+r*h,z+r*c*sin(t)],n:[c*cos(t),h,c*sin(t)]}}
+ k.ball(heart(l),x,y,z,r*(thin(l)?.95:.89),thin(l)?10:9);coat(g,12*r*r,min(.28,.10+.50*r),on(.92));shoots(g,round(5+80*r*r),on(.3))
+}
+export const cone=(g:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m?:Mat)=>{
+ const {k,l}=g,in_=leaf==='box'&&!thin(l)?.86:1;k.turn(m??(leaf==='box'?heart(l):leafy),[[r*.90*in_,0],[r*.98*in_,.05],[r*.84*in_,h*.2],[.03*in_,h*.96*in_],[0,h*.985*in_]],x,y,z,{n:leaf==='box'?9:16});const s=sqrt(h*h+r*r),box=leaf==='box',on=(a:number,b:number):{p:P3,n:P3}=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}}
  if(leaf==='cypress'){for(let i=0,n=round((l.low?40:110)*r*h/.2);i<n;i++){const {p,n:m}=on((i*.754877)%1,(i*.569840)%1),f=.9+.3*g.r();l.twig('cypressT',p[0]-m[0]*.10,p[1]-.10,p[2]-m[2]*.10,[m[0]*.5,1,m[2]*.5],.62*(.8+.4*g.r()),(g.r()-.5)*2,{ao:.6+.4*g.r(),sway:.1,n:[m[0]*.9,.3,m[2]*.9],tint:new T.Color(f,f,f*.9)})};return}
- l.skin(box?'boxT':leaf,round(box?30+230*r*h:60+190*r*h),box?.16:.12,on,{tint:box?cut:undefined});if(box)shoots(g,round(6+26*r*h),on)
+ if(box){coat(g,PI*r*s,min(.22,.08+.42*r),on);shoots(g,round(6+20*r*h),on);return}
+ l.skin(leaf,round(60+190*r*h),.12,on)
 }
-const hedge=({k,l}:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,m=leafy,leaf:Sprig='box',n=1)=>{
- k.in(x,y,z,()=>k.box(m,0,h/2,0,w,h,d,{b:min(.03,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E
- l.skin(leaf==='box'?'boxT':leaf,round((leaf==='box'?70:150)*S*n),leaf==='box'?.16:.085,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}})
+export const clipped=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,m?:Mat,leaf:Sprig='box',n=1)=>{
+ const {k,l}=g,box=leaf==='box',e=box&&!thin(l)?min(.045,d*.12):0;k.in(x,y,z,()=>k.box(m??(box?heart(l):leafy),0,(h-e)/2,0,w-2*e,h-e,d-2*e,{b:min(.03,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E,W=w-2*e,D=d-2*e,f=1/Math.SQRT2
+ // The shears round the edges a little: what stands there looks both ways.
+ const on=(a:number,b:number):{p:P3,n:P3}=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*W,h,(b-.5)*D),n:[0,1,0]};const up=box&&b>.9?f:0,o=up||1;if(t<A+B){const u=(t-A)/B*2,q=u<1?1:-1;return {p:P((u%1-.5)*W,b*(h-e),q*d/2),n:[q*s*o,up,q*c*o]}}const u=(t-A-B)/E*2,q=u<1?1:-1;return {p:P(q*w/2,b*(h-e),(u%1-.5)*D),n:[q*c*o,up,-q*s*o]}}
+ if(box)coat(g,S*n,min(.24,.08+.45*min(h,d)),on);else l.skin(leaf,round(150*S*n),.085,on)
 }
 // Leaves below, flowers above: density 1 covers about two thirds.
 export const bush=({l}:G,p:P3,q:P3,leaf:Sprig,flower:Sprig|undefined,d:T.Color[]|undefined,n:number,ls:number,fs=ls,k=1,tint?:T.Color)=>{
  l.dome(leaf,p,q,n,ls,{from:-.15,tint,shade:.4});if(flower&&d)l.dome(flower,[p[0],p[1]+.015,p[2]],[q[0]*1.04,q[1]*1.06,q[2]*1.04],round(n*.62*k),fs,{from:.02,bloom:true,tints:[d[0],d[0],d[1]],shade:.62})
 }
 export const trunk=({k}:G,x:number,y:number,z:number,h:number,r:number,m=wood,lean=0)=>k.rod(m,[x,y,z],[x+lean,y+h,z],r,r*.72,8)
+// An orange or a lemon hanging from its twig.
+const fruit=(k:Craft,m:Mat,[x,y,z]:P3,s:number,[cx,cz]:[number,number],low:boolean)=>{
+ const n=low?6:8,rows=low?4:5,pos:number[]=[],nor:number[]=[],idx:number[]=[],sh:number[]=[]
+ for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
+  const b=PI*j/rows,a=2*PI*i/n,q=Math.sin(b),X=q*cos(a),Y=Math.cos(b),Z=q*sin(a);pos.push(x+s*X,y+s*Y*(1-.10*Math.exp(-b*b*9)),z+s*Z);nor.push(X,Y,Z);sh.push((.72+.28*(X*cx+Z*cz))*(.86+.14*Y)*(b<.1?.45:1))
+  if(j&&i){const e=(j-1)*(n+1)+i-1,d=e+n+1;idx.push(e,e+1,d,e+1,d+1,d)}
+ }
+ k.raw(m,pos,nor,idx,undefined,sh)
+}
 // A crown on a stem, with fruit if it has any. Which twigs it carries:
 const heads:Partial<Record<Sprig,['bay'|'rose'|'lime'|'birch'|'olive',number,number?]>>={citrus:['bay',1],holly:['bay',.72,0xb8c8b0],rhodo:['bay',1.25,0xb4c49c],oleander:['olive',1.35,0x9cc070],rose:['rose',1],ivy:['rose',1.1],broad:['lime',.9],vine:['birch',1],olive:['olive',1]}
 export const tree=(g:G,x:number,y:number,z:number,h:number,r:number,leaf:Sprig,o:{fruit?:Mat,n?:number,size?:number,tint?:T.Color,flower?:[Sprig,T.Color[]],flat?:number,core?:boolean}={})=>{
- const {k,l}=g,f=o.flat??1,c=y+h,kind=heads[leaf],w=.018+r*.040,b=(g.r()-.5)*.06*h;limb(k,wood,[[x,y,z],[x+b,y+h*.35,z-b*.6],[x-b*.4,c-r*.5,z],[x,c+r*.2,z]],w,w*.55,l.low?5:8,{roots:.5})
+ const {k,l}=g,f=o.flat??1,c=y+h,kind=heads[leaf],stem=leaf==='olive'||leaf==='broad'||leaf==='vine'?wood:smooth,w=.018+r*.040,b=(g.r()-.5)*.06*h;limb(k,stem,[[x,y,z],[x+b,y+h*.35,z-b*.6],[x-b*.4,c-r*.5,z],[x,c+r*.2,z]],w,w*.55,l.low?5:8,{roots:.5})
  if(leaf==='box')ball(g,x,c,z,r)
  else if(kind){
   if(!l.low)for(let i=0;i<5;i++){const a=i*2.4;limb(k,wood,[[x,c-r*(.62-.08*i),z],[x+r*.42*cos(a),c-r*.22,z+r*.42*sin(a)],[x+r*.72*cos(a),c+r*(.1*i-.1)*f,z+r*.72*sin(a)]],w*.55,.004,4)}
   head(g,[x,c,z],r,f,kind[0],{size:kind[1],tint:o.tint??(kind[2]?C(kind[2]):undefined),core:o.core})
  }else{if(o.core!==false)k.ball(deep,x,c,z,[r*.70,r*.70*f,r*.70],10);l.dome(leaf,[x,c,z],[r,r*f,r],o.n??round(110*(r/.35)**2),o.size??.20,{from:-.8,shade:.42,tint:o.tint})}
  if(o.flower)l.dome(o.flower[0],[x,c,z],[r*1.0,r*f*1.0,r*1.0],round(34*(r/.4)**1.6),min(.19,o.size??.18),{from:-.55,bloom:true,tints:o.flower[1],shade:.55})
- // No two fruits hang at the same depth, and some are half hidden.
- if(o.fruit)for(let i=0,n=round(12*(r/.35)**1.5);i<n;i++){const h=-.75+1.4*(i+.5)/n,a=i*2.4+g.r(),q=sqrt(1-h*h)*r*(.84+.15*g.r());k.ball(o.fruit,x+q*cos(a),c+h*r*f*.92,z+q*sin(a),.029+.008*g.r(),8)}
+ // No two fruits hang at the same depth: most look out between the leaves, a
+ // few sit deep, and each is darker on the side of the crown.
+ if(o.fruit)for(let i=0,n=round(12*(r/.35)**1.5);i<n;i++){const h=-.80+1.4*(i+.5)/n,a=i*2.4+g.r(),q=sqrt(1-h*h)*r*(.74+.20*g.r());fruit(k,o.fruit,[x+q*cos(a),c+h*r*f*.92,z+q*sin(a)],.027+.008*g.r(),[cos(a),sin(a)],l.low)}
 }
 // A thick leaf with a gutter, a spine at its end and a pale edge.
 export const blade=(k:Craft,m:Mat,x:number,y:number,z:number,yaw:number,rise:number,len:number,w:number,curl:number)=>k.in(x,y,z,()=>k.skin(m,4,6,(u,v)=>{const s=(u-.5)*2,q=w*sin(PI*min(1,.16+v*.86))**.8*(v>.97?.12:1),a=rise+curl*v;return [s*q*.5,len*v*sin(a)+.18*w*s*s,.03+len*v*cos(a)]},{t:.012,scale:[w,len],shade:(u,v)=>.62+.38*v+.18*Math.abs(u-.5)}),{ry:yaw})
@@ -156,7 +181,7 @@ const makes:Record<Vessel,Make>={
  // fences are dressed alike: one orange tree from the orangery, a stall of cut flowers,
  // lilac in wicker, or a bay and the can it is watered with.
  orangery(g){
-  const {k,l,size,d,r}=g,green=painted(0x31493e,{wear:.55}),orange=M('glaze',0xe8791b,{rough:.5,wear:0}),zinc=M('zinc',0xa9b2b4,{rough:.42,metal:.7,wear:.45}),cane=M('wicker',0xa87d4c,{rough:.85,wear:.3}),clay=M('clay',0xb9694a,{wear:.5,rough:.85}),near=k.fine>.8&&!k.low
+  const {k,l,size,d,r}=g,green=painted(0x31493e,{wear:.55}),orange=M('glaze',0xd9690f,{rough:.62,wear:0}),zinc=M('zinc',0xa9b2b4,{rough:.42,metal:.7,wear:.45}),cane=M('wicker',0xa87d4c,{rough:.85,wear:.3}),clay=M('clay',0xb9694a,{wear:.5,rough:.85}),near=k.fine>.8&&!k.low
   const low=(x:number,z:number,a:number,n:number,p:T.Color[],y=.10)=>bush(g,[x,y,z],[a,.24,.26],'broad','lilacs',p,n,.22,.30,1.2)
   // The black hose that keeps it all alive, a dripper every hand's breadth.
   const drip=(x:number,y:number,z:number,q:number)=>{if(!near)return;const m=M('zinc',0x191b1c,{rough:.7,wear:.1});k.in(x,y,z,()=>k.in(0,0,0,()=>k.bar(m,arc(0,0,q,q,.3,2*PI-.2,14),0,.013,.013),{rx:-PI/2}));k.rod(m,[x+q,y,z+.02],[x+q+.09,y-.02,z+.05],.007,.007,5);k.rod(m,[x+q+.09,y-.02,z+.05],[x+q+.13,.02,z+.12],.007,.007,5);for(let i=0;i<4;i++)k.rod(m,[x+q*cos(i*1.5+.6),y,z+q*sin(i*1.5+.6)],[x+q*.8*cos(i*1.5+.6),y-.03,z+q*.8*sin(i*1.5+.6)],.004,.004,4)}
@@ -182,7 +207,7 @@ const makes:Record<Vessel,Make>={
    fallen(.4,.3,.6,8,d[0][0]);return
   }
   // At the corner of the ring: one tree, not three, with its company at its feet.
-  caisse(g,-.75,-.2,1.3,green);tree(g,-.75,.57,-.2,1.2,.50,'citrus',{fruit:orange,size:.26});hedge(g,.75,0,-.25,1.5,.55,.36);basket(.10,.45,.34,.30);low(.10,.45,.36,38,d[0],.34);basket(.95,.42,.28,.24);low(.95,.42,.30,30,d[1],.30);fallen(.3,.8,.8,8,d[0][0])
+  caisse(g,-.75,-.2,1.3,green);tree(g,-.75,.57,-.2,1.2,.50,'citrus',{fruit:orange,size:.26});clipped(g,.75,0,-.25,1.5,.55,.36);basket(.10,.45,.34,.30);low(.10,.45,.36,38,d[0],.34);basket(.95,.42,.28,.24);low(.95,.42,.30,30,d[1],.30);fallen(.3,.8,.8,8,d[0][0])
  },
  // White cubes, agaves drawn with a knife, one cloud of rose.
  cube(g){
@@ -224,7 +249,7 @@ const makes:Record<Vessel,Make>={
  },
  // A meadow leaning on a cut hedge: white first, then violet, then rose.
  'cut-hedge'(g){
-  const {l,size,d}=g,h=(x:number,z:number,w:number,y:number,ry=0)=>hedge(g,x,0,z,w,y,.36,ry,M('hedge',0x3c5a26),'ivy',.62),drift=(x:number,z:number,w:number,q:number,n:number,s=1)=>{
+  const {l,size,d}=g,h=(x:number,z:number,w:number,y:number,ry=0)=>clipped(g,x,0,z,w,y,.36,ry,M('hedge',0x3c5a26),'ivy',.62),drift=(x:number,z:number,w:number,q:number,n:number,s=1)=>{
    tufts(g,'grass',x,0,z,w,q,n,.42*s,.40*s,{tint:C(0xc6d8a0)},3);tufts(g,'daisies',x,0,z,w,q,round(n*.8),.38*s,.42*s,{bloom:true,tint:d[0][0]},2);tufts(g,'parsley',x,0,z-q*.25,w*.95,q*.4,round(n*.5),.50*s,.66*s,{bloom:true,tint:d[0][0]},2)
    for(let i=0;i<n*.45;i++){const u=((i*.618)%1-.5)*w*.9;l.tuft('foxgloves',x+u,0,z-q*.3+.1*((i*.37)%1),.34*s,.92*s*(.85+.3*((i*.73)%1)),2,{bloom:true,tint:d[i%3?2:1][0]})}}
   if(size==='wing'){h(0,-.08,.86,.40);drift(0,.16,.80,.16,6,.62);return}
@@ -234,7 +259,7 @@ const makes:Record<Vessel,Make>={
  // Drawn with a compass: scrolls of box on white gravel, white flowers inside.
  parterre(g){
   const {k,l,size,d,paint:[,w]}=g,gravel=M('pebble',0xe6dcc6,{size:.5,wear:0}),edge=M('stone',0xe3d9c4,{wear:.3}),run=(p:P2[],h=.17,t=.10)=>{for(let i=0;i<p.length-1;i++){const [a,b]=p[i],[c,e]=p[i+1],q=Math.hypot(c-a,e-b);k.in((a+c)/2,h/2,(b+e)/2,()=>k.box(leafy,0,0,0,q+t*.55,h,t,{b:.018}),{ry:-Math.atan2(e-b,c-a)});l.skin('box',round(q*50),.055,(u,v)=>v<.45?{p:[a+(c-a)*u,h,b+(e-b)*u],n:[0,1,0]}:{p:[a+(c-a)*u-(e-b)/q*t/2,h*(v-.4),b+(e-b)*u+(c-a)/q*t/2],n:[-(e-b)/q,0,(c-a)/q]})}}
-  const orange=M('glaze',0xe8791b,{rough:.5,wear:0}),fill=(x:number,z:number,a:number,b:number,n:number)=>{l.dome('feather',[x,.02,z],[a,.12,b],round(n*.7),.17);l.dome('roses',[x,.06,z],[a,.16,b],n,.17,{bloom:true,tints:d[0],from:.2,shade:.75})}
+  const orange=M('glaze',0xd9690f,{rough:.62,wear:0}),fill=(x:number,z:number,a:number,b:number,n:number)=>{l.dome('feather',[x,.02,z],[a,.12,b],round(n*.7),.17);l.dome('roses',[x,.06,z],[a,.16,b],n,.17,{bloom:true,tints:d[0],from:.2,shade:.75})}
   const frame=(a:number,b:number)=>{k.box(gravel,0,.012,0,2*a,.024,2*b,{b:0});for(const s of [-1,1]){k.box(edge,0,.03,s*b,2*a+.08,.06,.08);k.box(edge,s*a,.03,0,.08,.06,2*b)}}
   if(size==='wing'){caisse(g,0,0,.60,painted(w));cone(g,0,.26,0,.17,.46);return}
   if(size==='bed'){frame(1.18,.62);cone(g,0,.02,0,.24,.92);for(const s of [-1,1]){run(spiral(s*.70,.0,.34,1.25,s>0?PI:0,s>0?1:-1,.25,14));run([[s*1.08,-.5],[s*1.08,.5]]);run([[s*.32,-.5],[s*1.08,-.5]]);run([[s*.32,.5],[s*1.08,.5]]);fill(s*.70,.02,.12,.12,9);fill(s*.98,.36,.10,.10,6);fill(s*.98,-.36,.10,.10,6);fill(s*.40,.36,.08,.08,5)}return}
@@ -248,8 +273,8 @@ const makes:Record<Vessel,Make>={
   },{s})
   const fill=(x:number,y:number,z:number,s:number,p:T.Color[])=>{bush(g,[x,y,z],[.36*s,.32*s,.36*s],'rose','roses',p,round(56*s),.24*s,.25*s,1.35);l.trail('ivy',x,y,z,.32*s,.32*s,.34*s,round(9*s),{w:.16*s})}
   if(size==='wing'){urn(0,0,.62,0);fill(0,.42,0,.66,d[0]);return}
-  if(size==='bed'){k.box(m,0,.22,0,.56,.44,.56,{b:.01});k.box(m,0,.03,0,.68,.06,.68,{b:.01});k.box(m,0,.46,0,.66,.05,.66,{b:.012});for(const s of [0,1])k.in(0,0,0,()=>k.bar(m,rect(-.19,.10,.38,.28),.283,.016,.012,true),{ry:s*PI});urn(0,0,.95,.48);fill(0,1.12,0,1.05,d[0]);for(const s of [-1,1]){hedge(g,s*.80,0,0,.78,.30,.34);bush(g,[s*.80,.26,0],[.38,.16,.15],'rose','roses',d[1],26,.2,.2,1.3)}return}
-  for(const s of [-1,1]){k.box(m,s*1.35,.25,.05,.60,.50,.60,{b:.01});k.box(m,s*1.35,.52,.05,.70,.05,.70,{b:.012});urn(s*1.35,.05,1,.54);fill(s*1.35,1.22,.05,1.1,d[s>0?0:1]);hedge(g,s*.52,0,.5,.95,.34,.3)}k.box(m,0,.42,-.35,.76,.84,.76,{b:.01});k.box(m,0,.87,-.35,.88,.06,.88,{b:.014});urn(0,-.35,1.25,.90);fill(0,1.75,-.35,1.35,d[0]);bush(g,[0,.1,.95],[1.3,.26,.32],'rose','roses',d[0],80,.24,.23,1.3)
+  if(size==='bed'){k.box(m,0,.22,0,.56,.44,.56,{b:.01});k.box(m,0,.03,0,.68,.06,.68,{b:.01});k.box(m,0,.46,0,.66,.05,.66,{b:.012});for(const s of [0,1])k.in(0,0,0,()=>k.bar(m,rect(-.19,.10,.38,.28),.283,.016,.012,true),{ry:s*PI});urn(0,0,.95,.48);fill(0,1.12,0,1.05,d[0]);for(const s of [-1,1]){clipped(g,s*.80,0,0,.78,.30,.34);bush(g,[s*.80,.26,0],[.38,.16,.15],'rose','roses',d[1],26,.2,.2,1.3)}return}
+  for(const s of [-1,1]){k.box(m,s*1.35,.25,.05,.60,.50,.60,{b:.01});k.box(m,s*1.35,.52,.05,.70,.05,.70,{b:.012});urn(s*1.35,.05,1,.54);fill(s*1.35,1.22,.05,1.1,d[s>0?0:1]);clipped(g,s*.52,0,.5,.95,.34,.3)}k.box(m,0,.42,-.35,.76,.84,.76,{b:.01});k.box(m,0,.87,-.35,.88,.06,.88,{b:.014});urn(0,-.35,1.25,.90);fill(0,1.75,-.35,1.35,d[0]);bush(g,[0,.1,.95],[1.3,.26,.32],'rose','roses',d[0],80,.24,.23,1.3)
  },
  // White basket work, nothing but blue.
  wicker(g){
