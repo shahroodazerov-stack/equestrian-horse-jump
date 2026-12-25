@@ -51,13 +51,15 @@ export class Half{
   this.word(`<b>${text}</b>${cost&&e.value?`<em>${tr`+${e.value} s`}</em>`:''}`,cost?'bad':j.good?'good':'')
  }
  private word(html:string,kind=''){const e=this.part('.word');e.innerHTML=ofHorse(html);e.className='word show '+kind;this.until=performance.now()+(kind==='bad'?1900:1300)}
- quiet(){this.until=1}
+ private ended=false
+ // The race is decided: from here on a key means what the page after it says, and nothing else.
+ quiet(){this.until=1;this.ended=true}
  frame(clock:number,going:boolean){
   const {run,home,lost}=this.rider,s=run.s,hands=this.hands(),now=performance.now()
   if(this.until&&now>this.until){this.until=0;this.part('.word').className='word'}
   this.part('.clock').textContent=seconds(home??clock+(this.rider.over?0:lost))
   put(this.part('.owes'),lost?`+${lost}`:'')
-  if(!going||!hands){this.bars(undefined);put(this.part('.cue'),'');return}
+  if(!going||!hands||this.ended){this.bars(undefined);put(this.part('.cue'),'');return}
   this.leads();this.bars(hands);put(this.part('.cue'),this.rider.over?'':ofHorse(this.cue(hands)))
  }
  private bars(hands:Hands|undefined){
