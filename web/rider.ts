@@ -6,7 +6,8 @@ import {GLTFLoader,type GLTF} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
 import {hairMaterial,hairFromAfar} from './hair'
 import {workRider,type Dressed} from './costume/everyday'
-import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,softshell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,studs,supple,tailcloth,worsted} from './costume/fabrics'
+import {homeJacket} from './costume/home-jacket'
 import {endNeck} from './costume/neck'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
@@ -96,14 +97,14 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
  // At home he works in a light jacket. The body protector goes on for every fence in the open.
- const xc=mode===2,home=!!given.work&&!xc?workRider(show):undefined,kit=home??show,dressage=mode===1&&!home
+ const xc=mode===2,home=!!given.work&&!xc?workRider(show,which):undefined,kit=home??show,dressage=mode===1&&!home
  const rgb=(h:number)=>new T.Color(h)
  const [hairTone,tip]=(hairs[kit.hair]??hairs.brown).map(rgb),ink=(h:string)=>new T.Color(h)
  // A tailcoat is dark whatever the colours of the yard.
  const coat=ink(kit.jacket)
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
- const shirt=xc?silk.clone().multiplyScalar(1.15):home?ink(home.shirt):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
+ const shirt=xc?silk.clone().multiplyScalar(1.15):home?ink(home.jacket):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),shade=noShade()
  // The sun that has crossed a hair comes out redder than it went in. Even a red head is not as red as that.
  const brunette=(c:T.Color)=>{const v=.3*c.r+.6*c.g+.1*c.b;return c.clone().lerp(new T.Color(v*1.08,v,v*.90),kit.hair==='auburn'?.28:.45)}
@@ -116,7 +117,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[
-  ['wool',()=>home?softshell(coat,ink(home.side),fit,fit.front):worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],['linen',()=>linen(shirt,!xc)],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
+  ['wool',()=>home?homeJacket(home.cut,'wool',coat,ink(home.side),fit,fit.front):worsted(xc?silk:coat,fit,fit.front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined,dressage)],...(dressage&&tailed?[['tails',()=>tailcloth(coat)]]:[]) as [Piece,()=>Stuff][],...(home?[['stand',()=>homeJacket(home.cut,'stand',coat,ink(home.side),fit,fit.front)]]:[['linen',()=>linen(shirt,!xc)]]) as [Piece,()=>Stuff][],['twill',()=>stretch(ink(dressage?'#e2e0da':kit.breeches),which===4?fit:undefined)],
   ['hide',()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f),sheet)],
   ...(home?[]:xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],

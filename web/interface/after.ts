@@ -5,6 +5,7 @@
 import {atHome as ownRing} from '../../content/home'
 import {Ends} from '../../content/ride-events'
 import {lessons} from '../../content/lessons'
+import {isFirstNight} from './first-class'
 import {counted,say,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
@@ -108,7 +109,8 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
  // Whoever is among the first three goes there first.
  const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&!dueling()&&!clocked()&&given!==ride&&!own?.prized&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
  if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:tr`Prize-giving`});else list.splice(own&&!own.title?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
- if(q.account.jumps.length||ride.marks.length||at)list.push({act:'whole',text:tr`Report`})
+ // One row, and on the first evening nothing in it that can wait.
+ if((q.account.jumps.length||ride.marks.length||at)&&!(isFirstNight(app.course)&&list.length>3))list.push({act:'whole',text:tr`Report`})
  if(ride.steps.length)list.push({act:'last',text:tr`Replay`})
  if(app.rehearsal&&app.course.mode===2&&!own)list.push({act:'practicebrief',text:tr`Practice options`})
  return list
@@ -132,12 +134,12 @@ export function after(){
  // Beside the large word: the result, and what it gained.
  const done=r.status===Ends.Complete,record=done&&a.clear&&c.circuit&&!c.entry&&!at?.waiting&&c.mode===0&&!everWet(conditionsOf(c))&&beats(c,r.time)?tr`Course record by ${(recordOf(c)!.time-r.time).toFixed(2)} s`:''
  const sum=!done||atHome||app.lessonAt>=0?'':head.kind==='time'?c.mode===1?timeOf(c,r.time):r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`:resultOf(r.score,r.time)
- const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
+ const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?r.score?timeOf(c,r.time)+' s':tr`${counted(new Set(c.g.filter(g=>g.k).map(g=>g.num)).size,'fence')}, no rail down`:record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
  const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:[stays(ride),again?.text,day?.next,q.filed?'':(own?'':nightWords())||betterOver(ride)||(own?'':lineWords(a.clear)),...notes].filter(Boolean)[0]??''
  // Two riders have the seconds in the row already. Against the clock it is the turn that cost most.
- const because=atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
+ const because=atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':app.lessonAt===0&&a.clear?'':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${!two&&placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${two?.big?`<strong>${two.sum}</strong><span>${two.gain}</span>`:`${sum?`<strong>${sum}</strong>`:''}${gain&&!two?`<span>${gain}</span>`:''}`}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>

@@ -5,6 +5,7 @@ import * as T from 'three'
 import {fit} from '../fit'
 const COLS=11,ROWS=9,HIGH=.27,REACH=.055,FULL=1.9 // along, up and down, half the height, how far a point speaks, and how many points make a neck
 const FIST=[.405,1.818] as const
+const EYE=[-.17,2.55] as const // the face of the rider over the middle of the horse, as in web/view/saddle.ts
 type Spot={bind:T.Vector3,bones:number[],weights:number[]}
 const known=new WeakMap<T.BufferGeometry,Spot[]>()
 // Points of the skin on a net between fist and bit, each with its bones. Only the off side:
@@ -31,6 +32,19 @@ function net(horse:T.SkinnedMesh){
 export type Beside=ReturnType<typeof beside>
 export function beside(horse:T.SkinnedMesh){
  const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3()
+ // How far out the skin lies on that side at this length and height. Softly above the crest and under
+ // the throat, where there is no neck, it goes over into what the leather does by itself.
+ // For the eye the widest place near by counts and not the middle of all.
+ function out(x:number,y:number,side:number,free:number,widest=false){
+  const list=now[side>0?1:0];let sum=0,z=0,all=0
+  for(let i=0;i<n;i++){const a=(list[i*3]-x)/REACH,b=(list[i*3+1]-y)/REACH,d=a*a+b*b;if(d<9){let w=Math.exp(-d);all+=w;if(widest)w*=Math.exp(side*list[i*3+2]*50);sum+=w;z+=w*list[i*3+2]}}
+  return all>.02?free+(side*z/sum-free)*Math.min(1,all/(widest?.8:FULL)):free
+ }
+ // How far out something at this length and height has to be if the rider wants to see it past the neck.
+ function seen(x:number,y:number,side:number,free:number){
+  let far=free;for(let u=.44;u<1;u+=.08){const w=out(EYE[0]+(x-EYE[0])*u,EYE[1]+(y-EYE[1])*u,side,free*u,true)/u;if(w>far)far=w}
+  return far
+ }
  return {
   // Once for each picture, when the horse stands as it will be drawn.
   fit(){
@@ -40,12 +54,6 @@ export function beside(horse:T.SkinnedMesh){
     list[i*3]=q.x;list[i*3+1]=q.y;list[i*3+2]=q.z
    }
   },
-  // How far out the skin lies on that side at this length and height. It runs out softly above the crest and under the
-  // throat, to the middle of the neck, which in a turn is far beside that of the saddle.
-  out(x:number,y:number,side:number){
-   const list=now[side>0?1:0],other=now[side>0?0:1];let sum=0,z=0,all=0,mid=0
-   for(let i=0;i<n;i++){const a=(list[i*3]-x)/REACH,b=(list[i*3+1]-y)/REACH,d=a*a+b*b,far=Math.exp(-d/9)+1e-9;all+=far;mid+=far*.5*(list[i*3+2]+other[i*3+2]);if(d<9){const w=Math.exp(-d);sum+=w;z+=w*list[i*3+2]}}
-   const m=mid/all,on=Math.min(1,sum/FULL);return side*(sum>.02?m+(z/sum-m)*on:m)
-  }
+  out,seen
  }
 }

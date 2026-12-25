@@ -16,8 +16,8 @@ const last=newest(0),riding=[21,25,last],cores=riding.map(v=>new WebAssembly.Mod
 let n=0,courses=0,slowest=0,off=0,long=0,least=9
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  // Every course of a place that is known for something, and some of all others.
- if(n++%7&&!sightOf(site))continue
- const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
+ const c=visit(plain,site,0,stops[site].sand);if(n++%7&&!sightOf(c))continue
+ if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
  const where=`${stops[site].name} ${k}`,was=JSON.stringify(c),t0=performance.now(),m=mark(c)!;slowest=Math.max(slowest,performance.now()-t0)
  assert.ok(m,`${where}: no place to greet the jury`)
@@ -33,7 +33,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
  assert.ok(miss<1.5,`${where}: ${miss.toFixed(1)} m beside his place`)
  assert.ok(a.salute>2.2&&a.salute<2.6,`${where}: the bell rings ${a.salute.toFixed(1)} s after his hand left the reins`)
  // What the place is known for is behind him, in the middle of the picture.
- const known=sightOf(site)
+ const known=sightOf(c)
  if(known){const to=Math.atan2(known.at[0]-m.lens[0],known.at[2]-m.lens[2]),him=Math.atan2(s[1]-m.lens[0],-s[2]-m.lens[2]);assert.ok(Math.abs(Math.sin(to-him))<.36,`${where}: ${(Math.asin(Math.sin(to-him))*57.3).toFixed(0)} degrees beside it`)}
  assert.equal(JSON.stringify(c),was,`${where}: the course has changed`)
 }

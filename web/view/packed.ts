@@ -47,6 +47,10 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'rider/marcus':[2048,1536,0,1,0,'2e550d5319bf523e'],
  'rider/marta':[2048,1536,0,1,0,'5dafe8bd023e04ef'],
  'rider/valentin':[2048,1536,0,1,0,'6f5e99be872100fc'],
+ 'stable/hand-own':[2048,2048,0,1,0,'8a875f6779775484'],
+ 'stable/hand-own-relief':[2048,2048,0,1,0,'65db2676c59822fe'],
+ 'stable/hand-own-shade':[1024,1024,0,1,0,'432e03c99c074116'],
+ 'stable/hand-own-veins':[1024,1024,0,1,0,'b9137f4854fbb137'],
  'trees/azalea0':[2048,1024,0,1,1,'0093988b5d8b27b0'],
  'trees/azalea0-light':[2048,512,0,1,0,'51caee502f613427'],
  'trees/azalea1':[2048,1184,0,1,1,'f8e49926ba006b4e'],
@@ -209,8 +213,8 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'trees/stone3-light':[2048,648,0,1,0,'3500471ed5164bc3'],
  'trees/treefern0':[1488,1408,0,1,1,'36d8365ef41081fd'],
  'trees/treefern0-light':[1488,704,0,1,0,'a6efe3ef8278dc4f'],
- 'wild/ground':[1024,1024,12,0,1,'2acc680953deb8c8'],
- 'wild/ground-n':[1024,1024,12,0,0,'12d5d16e14562745'],
+ 'wild/ground':[1024,1024,12,0,1,'00eeb681d0a973bd'],
+ 'wild/ground-n':[1024,1024,12,0,0,'b39114c34be39b33'],
  'wild/homes':[640,640,12,0,1,'4c530fd79c0048e1'],
  'wild/homes-n':[640,640,12,0,0,'943412c1192eb5b5']
 }

@@ -12,7 +12,7 @@ export const seat={
  lens:60,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model
  // Metres from the middle of the horse with the face at rest. It sits at the height of
  // his eyes and a hand's breadth behind them. For this picture his hands come up into it
- // (web/people/ride-fists.ts). Head and trunk are left out of
+ // (`seen` in web/people/ride-pose.ts). Head and trunk are left out of
  // the picture by name (web/saddle-view.ts), so nothing else has to be cut off.
  forward:-.12,up:2.41,near:.2,
  rest:[.10,2.431], // where his face is then, forward and up
@@ -23,7 +23,7 @@ export const seat={
  lift:.042,        // and so much less over a fence, where he looks up and on
  land:.014,        // and more on the way down, where he sees his hands and the neck before the ground
  lids:12,          // how quickly his eyes go up to a fence and come back when there is none any more, as at a halt
- into:.17,         // radians he looks into a turn at most,
+ into:.23,         // radians he looks into a turn at most,
  round:.26,        // and further into one that is ridden short, where the next fence lies beside him
  neck:.74,         // metres it keeps from the poll of the horse, whatever the horse does with his head
  // His hands stay in the picture: where the horse sinks away under him the lens stays behind
@@ -33,14 +33,14 @@ export const seat={
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},
+ // In a turn the horse leans, and his head goes half a metre to the inside with it. The lens goes along all of
+ // the way, or it hangs beside the horse and his arms lie across the neck. This heavily, and with reduced motion.
+ leans:{rate:16,calm:7},
  steady:.10,       // how much of the nod of the horse the eyes let through
  // With reduced motion it is the same picture, but nothing of the stride is in it. Before a fence he
  // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything.
  calm:{up:2.43,soft:22,stands:.12,slow:5}
 }
-// How far the lens goes over with his face when he and the horse lean into a turn, metres. With five centimetres of the
-// sixty it stayed behind at the outside, and neck and hands stood at the edge of the picture.
-export const aside=(z:number)=>.50*Math.tanh(z/.62)
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
  hang:.0065,       // he stays up through the moment in the air and comes down quicker than he went up
@@ -52,7 +52,6 @@ export const ride={
  pull:.05,arms:.4,     // he pulls: the arms draw the lens forward, so much of it all the time and the rest in the stride
  bank:.27,             // how much of the lean of the horse the horizon takes. A third is the most
  heave:.016,           // seconds more that the eyes come up late at the take-off: together a hand's breadth
- over:22,             // sideways he is softer: when the horse runs out or stops, the eyes come after
  spine:60,             // his spine gives: a third of a tenth of a second passes from the saddle to the eyes. Higher is stiffer
  knees:.105,bow:.012,  // the landing: down through the knees, and the head with it
  stop:.17,dive:.10,    // the horse brakes and his rider doesn't: forward over the neck, and the eyes go down with it, then he sits back
@@ -64,12 +63,12 @@ export type Said={s:Float32Array,turn:number,gaze:number,near:number,down:number
 export type Eyes={forward:number,side:number,up:number,down:number,look:number,near:number,roll:number,wide:number}
 export function saddle(){
  let last=-1
- const high_=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),side_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
+ const high_=new Spring(),side_=new Spring(),far_=new Spring(),near_=new Spring(),round_=new Spring(),beat=strides(),rise=lateRise(),brakes=runsOn(),soft=smoothly(['ground','pace','lean','weight','heavy','pull','flow'] as const)
  return (eye:Vector3,o:Said):Eyes=>{
   const {s,turn,gaze,comfort,cut}=o,h=s[17]
   const t=s[0]/120,step=t-last,dt=cut||last<0||step<0||step>.6?0:step;last=t
   // Where he lands the height of the horse falls by six centimetres in one tick.
-  if(comfort){const body=high_.track(h,dt,seat.calm.soft);return {forward:seat.forward,side:0,up:seat.calm.up+.85*body+seat.calm.stands*near_.track(o.near,dt,seat.calm.slow),down:seat.down,look:0,near:seat.near,roll:0,wide:0}}
+  if(comfort){const body=high_.track(h,dt,seat.calm.soft);return {forward:seat.forward,side:side_.track(eye.z,dt,seat.leans.calm),up:seat.calm.up+.85*body+seat.calm.stands*near_.track(o.near,dt,seat.calm.slow),down:seat.down,look:0,near:seat.near,roll:0,wide:0}}
   const k=strength(o.shake),much=Math.min(1,k)
   const g=soft(t,cut,{ground:[s[19]<0?1:0,11],pace:[fast(s[4]),2.6],lean:[balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll,6],
    weight:[s[told.weight]??0,9],heavy:[s[told.forehand]??0,3],pull:[s[told.against]??0,5],flow:[s[told.flow]??0,1]})
@@ -90,7 +89,7 @@ export function saddle(){
   const down=seat.down+near_.track(seat.land*(.4+.6*much)*meet-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground),dt,seat.lids)
    +much*ride.heavy*g.heavy+hard*(ride.nod*b.fore-ride.push*b.sit)+ride.bow*land+ride.dive*thrown+ride.jar*hit
   return {forward,up,down,near:seat.near,
-   side:side_.track(aside(eye.z)*own,dt,ride.over)+hard*ride.sway*b.sway,
+   side:side_.track(eye.z,dt,seat.leans.rate)+hard*ride.sway*b.sway,
    // Look a few degrees into the curve, not all the way to a fence behind the horse on a rollback.
    look:seat.into*Math.tanh(.65*turn+1.09*gaze)+seat.round*round_.track(Math.sign(s[32])*smooth((Math.abs(s[32])-follow.tight[0])/(follow.tight[1]-follow.tight[0])),dt,follow.ahead),
    roll:-much*ride.bank*g.lean+hard*ride.roll*b.sway*(1+.4*g.flow)+.5*ride.jar*hit*knock.side(o.knocks,s[0]),

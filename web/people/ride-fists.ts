@@ -18,7 +18,6 @@
 import {Matrix4,Quaternion,Vector3} from 'three'
 import type {SkinnedMesh} from 'three'
 import {V,clip,mix} from '../mesh'
-import {aside} from '../view/saddle'
 import {bell,type Told} from '../horse/reactions'
 import {Happens as H} from '../../content/ride-events'
 import type {Aids} from './ride-aids'
@@ -126,9 +125,11 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const meet=air?ramp(arc,.55,.95):1-ramp(since,.12,.52),comes=air?1-ramp(arc,.4,.9):ramp(near,9.5,3)
  // It makes most of the way of his face, but where he folds down onto the neck it goes down by a third of it only.
  const share=air?.84:.70,on=share*(q.face.x-.10),to=.16*Math.tanh(share*1.05*(q.face.y-q.h-2.431)/.16)
- const lens=calm?{x:-.12,y:2.43+.85*q.h+.12*comes,z:0,down:.262,half:PI/6}:{x:-.12+(on<0?.2*Math.tanh(on/.2):.32*Math.tanh(on/.32)),y:2.41+.97*q.h+to*mix(1,to<0?.35:1,aloft),z:share*aside(q.face.z),down:.262-.042*comes+.014*meet,half:PI/6}
- // So far below his horizon a thing lies that is at this height of the picture, from the top.
- const row=(y:number)=>lens.down+Math.atan((2*y-1)*Math.tan(lens.half)),below=(v:Vector3)=>Math.atan2(lens.y-v.y,max(.02,v.x-lens.x))
+ const lens=calm?{x:-.12,y:2.43+.85*q.h+.12*comes,z:q.face.z,down:.262,half:PI/6}:{x:-.12+(on<0?.2*Math.tanh(on/.2):.32*Math.tanh(on/.32)),y:2.41+.97*q.h+to*mix(1,to<0?.35:1,aloft),z:q.face.z,down:.262-.042*comes+.014*meet,half:PI/6}
+ // So far below his horizon a thing lies that is at this height of the picture, from the top. In a turn the picture tips
+ // with him by a part of the lean, and the outer hand goes down in it.
+ const tips=calm?0:.28
+ const row=(y:number)=>lens.down+Math.atan((2*y-1)*Math.tan(lens.half)),below=(v:Vector3)=>Math.atan2(lens.y-v.y-tips*lens.z*(v.z-lens.z),max(.02,v.x-lens.x))
  return [0,1].map(i=>{
   const side=i?1:-1,h=own[i],go=goes(i),grip=grips[i]
   const takes=aid?clip(((i?aid.right:aid.left)-.36)/.60):0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
@@ -150,10 +151,9 @@ export function fistsOf(q:Said):[Fist,Fist]{
   const both=q.gone[1-i]*(1-q.gone[i]);out=mix(out,.040,both);up=mix(up,.115,both)
   // As far along the crest as it takes to see him: where the neck goes down in front he has gone after it with his hands.
   const place=(x:number)=>p.set(x,CREST(x)+up,side*out).applyMatrix4(neckAt(q.coat,q.horse,x,neckM))
-  // And not further than an arm goes when the neck comes up to meet him. In a turn the picture tips with him, and the
-  // outer hand would go down out of it.
+  // And not further than an arm goes when the neck comes up to meet him.
   const meets=(y:number)=>{const want=row(y);let a=.42,b=1.08;for(let k=0;k<14;k++){const m=.5*(a+b);if(below(place(m))>want)a=m;else b=m}return .5*(a+b)},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
-  {const near=meets(mix(calm?.84:.90+.01*take-.04*Math.tanh(Math.abs(lens.z)/.1),calm?.80:.86,crest)),most=max(near+.02,meets(mix(calm?.75:.86,calm?.69:.79,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
+  {const near=meets(mix(calm?.84:.885+.01*take-.05*Math.tanh(Math.abs(lens.z)/.25),calm?.80:.86,crest)),most=max(near+.02,meets(mix(calm?.75:.86,calm?.69:.79,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   // Where the neck still stands beside the middle of the picture, with reduced motion most of all, because that lens does
   // not go over with him in a turn:
   // the hand on that side goes a little further along it and nearer to the mane, no further out than the edge.
