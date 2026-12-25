@@ -23,13 +23,12 @@ body.hc #spoken{background:#000}
  .hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 4.3em)}
  .ride-ui~.hud #spoken{top:auto;bottom:calc(var(--bar,30vh) + .6em)}
 }
-@media (pointer:coarse) and (min-aspect-ratio:11/10){#spoken{top:calc(17vh + 4.4em);max-width:min(25em,42vw)}}
+@media (pointer:coarse) and (min-aspect-ratio:11/10){#spoken{top:calc(9vh + 4.4em);max-width:min(25em,42vw)}}
 /* A small window with a mouse has the strap, the call and the voices above one
    another. */
 @media (pointer:fine) and (max-width:900px){#spoken{bottom:auto;top:calc(max(3.6vh,14px) + 6.2em);max-width:min(27em,100vw - 2*var(--pad))}}
 /* In a small window wider than high a note to the rider stands there too: while there is one, the words go below it. */
-@media (pointer:fine) and (max-width:900px) and (min-aspect-ratio:11/10){.hud:has(>#note:not(:empty)) #spoken{top:calc(17vh + 4.4em)}}
-@media (pointer:fine) and (max-width:760px) and (min-aspect-ratio:11/10){.hud:has(>#note:not(:empty)) #spoken{top:calc(25vh + 3.6em)}}
+@media (pointer:fine) and (max-width:900px) and (min-aspect-ratio:11/10){.hud:has(>#note:not(:empty)) #spoken{top:calc(9vh + 4.4em)}}
 /* Beside the results, over the part of the picture they leave free. Where they
    fill the window the screen reader still gets the words. */
 /* It stands clear of the buttons and the way back, which are the last lines of every page. */
