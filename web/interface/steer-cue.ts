@@ -14,6 +14,7 @@ import {Astray,type Asks} from './astray'
 import {learned,own} from './lesson-book'
 import {holds} from './lent-line'
 import {IdleHand} from './idle-hand'
+import {LostLine} from './lost-line'
 const idle=new IdleHand()
 const told=(run:Run)=>idle.led&&run.follow&&run.s[0]-idle.since<720
 // The page names the key for the line, to follow it or to steer.
@@ -24,7 +25,11 @@ const beside=new WeakMap<Ride,number>()
 export const strayed=(ride:Ride)=>beside.get(ride)??0
 // The marks on the page are the rider's wish to be told. Without them nobody is led either.
 const leads=(run:Run)=>!run.replaying&&!run.judge&&app.lessonAt<0&&aidsOf(app.cfg).marks>0
+const found=new LostLine
+// Whether the line lies on the sand for him, because he has lost it.
+export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg.cues&&app.cfg.help<2
 export function sets(run:Run){
+ found.on=false
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
@@ -37,13 +42,17 @@ export function sees(run:Run){
  if(s[0]%15)return
  holds(run,15/120)
  asks=watch.look(s,hand,run.path,run.j,c.g[next],c.mode===2)
+ found.look(asks,!!run.round)
  if(!began&&s[4]>1.5)began=s[0]
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
  if(watch.off)beside.set(run.rec,watch.off)
 }
 export function past(e:RideEvent,run:Run){
  if(e.type===Happens.Refusal&&e.side&&e.index===run.s[24])watch.ranOut(e.side)
- else if(e.type===Happens.TakeOff||e.type===Happens.Landing)watch.jumped()
+ else if(e.type===Happens.TakeOff||e.type===Happens.Landing){
+  watch.jumped()
+  if(e.type===Happens.Landing)found.landed(!!run.round)
+ }
 }
 const way=(turn:-1|1,g:Course['g'][number])=>!g.k?turn<0?hint('left')+tr`Turn left, to the flags`:hint('right')+tr`Turn right, to the flags`:turn<0?hint('left')+tr`Turn left to fence ${label(g)}`:hint('right')+tr`Turn right to fence ${label(g)}`
 export function steerCue(c:Course,g:Course['g'][number]):string{
