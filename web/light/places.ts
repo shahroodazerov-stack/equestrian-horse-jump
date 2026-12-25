@@ -76,10 +76,11 @@ export const spots:Record<string,Spot>={
  // for bluer lamps. In the photographs of the show it is grey, and darker than one thinks:
  // the public sits in the dark, and at .70 the sand was as light as at noon.
  hall:{plate:5,row:'final',sand:[.60,.715,.955]},
- // The rain has just gone and the cloud tears open behind the dome. The sun stands ahead on the
- // right in thin cloud: a cold silver light that comes towards the lens over wet sand, and
- // shallow water lies where the horses have trodden. The globes along the ring are still lit.
- london:{plate:22,turn:-80,sun:[28,26],rig:s(3.0,[1.0,1,1.0],1.35,1.44,.0008,{disc:false,relief:1.55}),clouds:[.38,.50],damp:.72,lamps:true,sand:[.57,.60,.66],row:'broken',mood:{open:.98,sky:.78,fill:.62}},
+ // Ten minutes after the rain. A lid of slate stands behind the dome, and below its edge the low
+ // sun breaks in from the right behind him: brick burns, columns and gables are white against
+ // the dark, and everything has one bright side and a long shadow on wet sand. The lamps are still lit.
+ // Before this it was the grey hour, and brick under a lid has no colour.
+ london:{plate:31,turn:0,sun:[112,17],rig:s(5.8,[1.16,1,.80],1.0,1.44,.0006,{disc:false,relief:2.1}),clouds:false,damp:.72,lamps:true,sand:[.71,.71,.77],row:'broken',mood:{open:1.0,sky:.55,fill:.50}},
  // Half past ten in the morning in July. Great clouds with dark feet travel over the Downs, and their shadows
  // with them over the hill and the lawn. The sun comes from the left between them, low enough that a fence and
  // a horse have a shadow as long as they are high.

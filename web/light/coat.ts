@@ -18,17 +18,23 @@
 // with the hairs, it is several times as strong where the eye skims over them, and black hair, legs and
 // tail keep their black. Straight on nearly all of it has gone through a hair and come back from its far
 // wall: it has the colour of the coat. At a flat angle more of it is sky.
+//
+// And it comes from above. The same on all sides it was powder: from behind the croup lay there like
+// felt, pale all round its edge. Now the back and the top of the croup have the sky, the buttocks and the
+// belly have the ring, and in between the round of the muscle turns from one to the other.
 import * as T from 'three'
 
 export const hair={
  // Straight on, and what is added where the eye skims along the coat: shares of the light that comes in.
  // Set so that a dark bay at speed lies where the brown horses in our photographs of shows begin, at a median
  // of 51 of 255 on shoulder and croup, and the brightest tenth above 110.
- straight:.092,skim:.37,
+ straight:.142,skim:.37,
+ // Of both: the share on what faces the ground, and on what faces the roof.
+ under:{straight:.54,skim:.15},over:{straight:1.14,skim:1.30},
  // 0 takes it all away, for the picture tools: before and after in one page.
  much:{value:1}
 }
-const done=new WeakSet<T.Material>()
+const done=new WeakSet<T.Material>(),of=(a:number,b:number)=>a.toFixed(3)+','+b.toFixed(3)
 export function offTheHair(m:T.Material){
  if(done.has(m)||!(m instanceof T.MeshPhysicalMaterial))return
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
@@ -42,6 +48,7 @@ export function offTheHair(m:T.Material){
    float ink_=smoothstep(.62,.30,1.-min(hideDye.r,min(hideDye.g,hideDye.b))/most_)*(1.-hideWhite),dyed_=dot(hideDye,vec3(.3,.6,.1));
    float back_=furry*hideAO*(1.-hideDock)*(1.-.8*hideVelvet)*(1.-.5*hideWhite)*(1.-dyed_)*(1.-dyed_)*mix(.22,1.,smoothstep(.45,1.0,restAt.y))*(1.-.7*ink_)*clamp(1.+.45*hideGlint+.75*hideLock+.80*hideForm,.24,2.0);
    vec3 tone_=hideDye/most_;
+   float lay_=smoothstep(-.45,.85,dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));
    // What lights him from all sides was made half as strong again in bounce.ts, for the way from hair to hair. This light goes no such way.
    #ifdef PLACE_
     vec3 all_=irradiance*(RECIPROCAL_PI/PLACE_);float even_=evenSky;
@@ -50,7 +57,7 @@ export function offTheHair(m:T.Material){
    #endif
    // The sky is blue, and the tone of the picture deepens every colour: as it comes, a bay under a clear sky was lilac.
    vec3 come_=mix(all_,radiance,.7);come_=mix(come_,vec3(1.02,1.,.97)*dot(come_,vec3(.3,.6,.1)),.65);
-   reflectedLight.indirectSpecular+=hairMuch*back_*come_*(${hair.straight.toFixed(3)}*mix(vec3(1.),pow(tone_,vec3(.7)),mix(.92,1.,even_))+${hair.skim.toFixed(3)}*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.60,.90,even_)));
+   reflectedLight.indirectSpecular+=hairMuch*back_*come_*(${hair.straight.toFixed(3)}*mix(${of(hair.under.straight,hair.over.straight)},lay_)*tone_+${hair.skim.toFixed(3)}*mix(${of(hair.under.skim,hair.over.skim)},lay_)*flat_*flat_*sqrt(flat_)*mix(vec3(1.),sqrt(tone_),mix(.80,.90,even_)));
   }
   vec3 totalDiffuse =`)
  }
