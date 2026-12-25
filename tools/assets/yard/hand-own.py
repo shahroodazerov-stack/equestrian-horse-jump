@@ -178,7 +178,18 @@ def bends():
         for j in range(3):
             i=names.index(f'{k}{j+1}');r=Local[i][:3,:3];out[f'{k}{j+1}']=float(-np.degrees(np.arctan2(r[1,0],r[0,0])))
     return out
-Bent=bends();print({k:round(a) for k,a in Bent.items()})
+Bent=bends()
+# How far a finger stands towards the thumb in the sculpture.
+Splay={k:float(np.degrees(np.arctan2(-(J[k][1]-J[k][0])[2],(J[k][1]-J[k][0])[0]))) for k in FINGERS[1:]};print({k:round(a) for k,a in Bent.items()},{k:round(a) for k,a in Splay.items()})
+ROW=[f'{k}{j}' for k in FINGERS for j in ('1','2','3','Out','Roll')]+['cup','roll']
+def turns(row):
+    """From a row of the table in the game to turns of the bones, as web/people/hand-own.ts does it."""
+    r=dict(zip(ROW,row));out={}
+    for k in FINGERS:
+        t=k=='thumb'
+        out[k+'1']=(r[k+'Roll'],r[k+'Out']-(0 if t else Splay[k]),-(r[k+'1']-(0 if t else Bent[k+'1'])))
+        for j in '23':out[k+j]=(0,0,-(r[k+j]-(0 if t else Bent[k+j])))
+    out['palm-ring']=(0,0,-.45*r['cup']);out['palm-little']=(-.5*r['cup'],0,-r['cup']);return out
 
 def glb(path,at,index,extras):
     """One mesh. at: name, array, componentType, normalized."""
@@ -214,6 +225,6 @@ def build():
     # Corners on a cut of the pattern stand twice.
     corner=np.vstack([np.c_[q[:,k],np.round(uv[:,k]*20000).astype(int)] for k in range(4)]);keys,inv=np.unique(corner,axis=0,return_inverse=True);inv=inv.ravel().reshape(4,-1).T;of=keys[:,0];UV=keys[:,1:]/20000-2
     F=np.vstack([inv[:,[0,1,2]],inv[:,[0,2,3]]]);F=F[:,::-1] if flip else F
-    extras=dict(bones=[dict(name=b['name'],parent=b['parent'],place=Local[i][:3,3].round(6).tolist(),turn=quaternion(Local[i][:3,:3])) for i,b in enumerate(Bones)],bent={k:round(a,2) for k,a in Bent.items()},elbow=elbow.round(4).tolist())
+    extras=dict(bones=[dict(name=b['name'],parent=b['parent'],place=Local[i][:3,3].round(6).tolist(),turn=quaternion(Local[i][:3,:3])) for i,b in enumerate(Bones)],bent={k:round(a,2) for k,a in Bent.items()},splay={k:round(a,2) for k,a in Splay.items()},elbow=elbow.round(4).tolist())
     glb(OUT+'/hand-own.glb',[('POSITION',p[of].astype('<f4'),False),('NORMAL',np.round(n[of]*127).astype('i1'),True),('TEXCOORD_0',UV.astype('<f4'),False),('JOINTS_0',top[of].astype('u1'),False),('WEIGHTS_0',w8[of].astype('u1'),True)],F,extras)
 if DO in('form','all'):build()
