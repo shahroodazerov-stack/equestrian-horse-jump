@@ -56,7 +56,7 @@ const country={bark:['Dimitrios Savva',haven('pine_bark')],stone:['Amal Kumar',h
  slab:['Rob Tuytel',haven('sandstone_cracks')],timber:['Rob Tuytel',haven('rough_wood')],ends:[ours,'tools/assets/country.py']}
 const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle van Heerden'
 const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_sapling_small','island_tree_01','island_tree_02','fern_02','pachira_aquatica_01']
-const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
+const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
 // Trees grown by tools/assets/plants/grow.py: leaves from ambientCG, bark from Poly Haven.
 const leafsets={oak:['LeafSet016','LeafSet012'],maple:['LeafSet010','LeafSet021','LeafSet027','LeafSet028']},barks={tree_bark_03:'Rob Tuytel',japanese_camphor_bark:'Charlotte Baglioni'}

@@ -131,7 +131,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
  type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>}
  const kinds:Kind[]=[];let asked=false,room=0
  // Shrubs have places of their own: a thicket beside the ride must not send the oak behind it back to its picture.
- const small=(k:Kind)=>/^(hazel|briar)/.test(k.s.name)?1:0,reach=[0,0]
+ const small=(k:Kind)=>/^(hazel|briar|azalea)/.test(k.s.name)?1:0,reach=[0,0]
  const build=(s:Near,m:Model)=>{
   const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
