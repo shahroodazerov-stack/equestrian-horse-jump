@@ -9,34 +9,37 @@ import {dice} from './masonry'
 import {begin,type Work} from './parts'
 import type {Setting} from './places'
 import {aired} from './sward'
-import {cross,height} from './palais-form'
+import {cross,gallery as walk,nave,onSide,ring} from './palais-form'
 import {hang,Iron,roofIron} from './palais-iron'
 import {grandStair} from './palais-stair'
 import {show} from './palais-show'
 import {piers,smithwork,spared} from './palais-wall'
-import {dressing,lamps as standLamps} from './palais-boxes'
+import {dressing,lamps as standLamps,opal as bulb} from './palais-boxes'
 import {palaisStands} from './palais-stands'
 import {paint,settle} from './surfaces'
 
 const {sin,cos,PI,abs,round,max,floor}=Math
 const deep=()=>paint('steel',0x36544a),gilt=()=>paint('zinc',0xd3ab58),stone=()=>paint('stone',0xddd2b6),opal=()=>paint('glass',0xf7f1e0)
-const gallery=10.45,face=-76.95
+const gallery=walk.floor+.03,face=1.05-walk.d[0]
 
 function newel(b:Body,x:number,y:number,z:number,low:boolean){
  const D=deep(),O=gilt();b.turn(stone(),x,z,[[.34,y],[.34,y+.3],[.26,y+.36],[.26,y+.42]],low?8:12);b.turn(D,x,z,[[.2,y+.42],[.13,y+.7],[.08,y+1.2],[.07,y+3],[.12,y+3.1],[.05,y+3.4]],low?6:10);b.turn(O,x,z,[[.1,y+1.2],[.15,y+1.27],[.1,y+1.34]],low?6:10);for(let i=0;i<3;i++){const a=i*2*PI/3+.5,u=x+.42*cos(a),v=z+.42*sin(a);b.pipe(D,[[x,y+2.7,z],[x+.25*cos(a),y+2.75,z+.25*sin(a)],[u,y+3.05,v]],.026,4);globe(b,u,y+3.25,v,.19,low)}globe(b,x,y+3.66,z,.24,low)
 }
-const globe=(b:Body,x:number,y:number,z:number,r:number,low:boolean)=>{const n=low?4:7;b.turn(opal(),x,z,Array.from({length:n+1},(_,i)=>{const a=-PI/2+PI*i/n;return [max(0,r*cos(a)),y+r*sin(a)]}),low?7:12)}
+// The glass sits in a gallery of brass and has a cap where the heat goes out.
+const globe=(b:Body,x:number,y:number,z:number,r:number,low:boolean)=>{bulb(x,y,z,r,low);if(!low)b.turn(gilt(),x,z,[[r*.36,y-r*1.02],[r*.44,y-r*.93],[r*.40,y-r*.88]],7)}
 // Porcelain taller than a rider, deep blue with bands of gold, on the landing where the stair parts.
 function vase(b:Body,low:boolean){
- const z=-71.6,y0=6.26,B=paint('steel',0x1c3f86),W=paint('render',0xf6f2e8),O=gilt(),n=low?14:28;b.slab(stone(),0,y0+.15,z,1.5,.3,1.5,'b');b.slab(stone(),0,y0+.35,z,1.65,.1,1.65)
+ const z=face+5.35,y0=6.26,B=paint('steel',0x1c3f86),W=paint('render',0xf6f2e8),O=gilt(),n=low?14:28;b.slab(stone(),0,y0+.15,z,1.5,.3,1.5,'b');b.slab(stone(),0,y0+.35,z,1.65,.1,1.65)
  const Y=y0+.4,k=.52,row=(p:number[][])=>p.map(([q,h])=>[q*k,Y+h*k]);b.turn(O,0,z,row([[.62,0],[.62,.12],[.36,.3],[.3,.46]]),n);b.turn(B,0,z,row([[.3,.46],[.62,.8],[1.05,1.5],[1.22,2.2]]),n);b.turn(W,0,z,row([[1.22,2.2],[1.24,2.6],[1.18,3.1]]),n);b.turn(B,0,z,row([[1.18,3.1],[.9,3.6],[.52,3.95],[.44,4.4],[.5,4.8]]),n);b.turn(O,0,z,row([[.5,4.8],[.74,5.05],[.76,5.12],[.6,5.12],[.42,4.7]]),n);for(const [q,h] of [[1.235,2.2],[1.2,3.1],[.47,4.1],[.68,.9]])b.turn(O,0,z,row([[q,h-.05],[q+.05,h],[q,h+.05]]),n)
- for(const s of [-1,1])b.pipe(O,[[s*1.0*k,Y+3.45*k,z],[s*1.95*k,Y+3.7*k,z],[s*2.05*k,Y+4.3*k,z],[s*1.3*k,Y+4.6*k,z],[s*.62*k,Y+4.35*k,z]],.06,low?5:8)
+ for(const s of [-1,1])b.pipe(O,Array.from({length:low?6:17},(_,i):P3=>{const a=-1.15+3.55*i/(low?5:16),r=.62-.10*sin(a*2);return [s*(1.18+r*cos(a)*1.25)*k,Y+(4.02+r*sin(a))*k,z]}),.045,low?5:9,.03);
+ // Fluting at the foot, beads round the shoulder, sprays of gold on the white as a hand paints them.
+ if(!low){for(let i=0;i<30;i++){const a=i*PI/15;b.turn(O,1.21*k*sin(a),z+1.21*k*cos(a),[[0,Y+3.13*k],[.026,Y+3.17*k],[0,Y+3.21*k]],5)}for(let i=0;i<9;i++){const a=i*2*PI/9+.05*sin(i*3),at=(u:number,h:number,r=1.252):P3=>[r*k*sin(a+u),Y+h*k,z+r*k*cos(a+u)];b.pipe(O,[at(-.20,2.36),at(-.10,2.62,1.262),at(.02,2.68,1.262),at(.12,2.56),at(.10,2.44)],.012,4);for(const [u,h] of [[-.16,2.55],[-.03,2.78],[.07,2.80],[.19,2.62]])b.turn(O,at(u,h,1.24)[0],at(u,h,1.24)[2],[[0,Y+(h-.05)*k],[.028,Y+h*k],[0,Y+(h+.06)*k]],5)}}
 }
 
 // ---------------------------------------------------------------- lamps, silk
 function gallerylamps(b:Body,low:boolean){
  // One bracket with a pair of globes on every pier, as the arcade places them.
- for(const [side,half,n] of [[0,63,14],[1,78,18],[2,63,14],[3,78,18]]){const d=side%2?63:78,a=side*PI/2,at=(u:number,y:number,o:number):P3=>[-(d-o)*sin(a)+u*cos(a),y,-(d-o)*cos(a)-u*sin(a)];for(let j=1;j<n;j++){const u=-half+j*2*half/n;if(!side&&abs(u)<6||side%2&&abs(u)<cross.pier-1||spared(side,u))continue;b.pipe(deep(),[at(u,12.7,.75),at(u,12.55,1.3),at(u,12.85,1.6)],.045,low?4:6);b.pipe(deep(),[at(u-.5,13.05,1.6),at(u-.3,12.8,1.6),at(u+.3,12.8,1.6),at(u+.5,13.05,1.6)],.03,4);for(const s of [-.5,.5]){const p=at(u+s,13.3,1.6);globe(b,...p,.27,low)}}}
+ for(const side of [0,1,2,3]){const half=walk.half[side],n=walk.bays[side],at=(u:number,y:number,o:number)=>onSide(side,u,y,o);for(let j=1;j<n;j++){const u=-half+j*2*half/n;if(!side&&abs(u)<6||side%2&&abs(u)<cross.pier-1||spared(side,u))continue;b.pipe(deep(),[at(u,12.7,.75),at(u,12.55,1.3),at(u,12.85,1.6)],.045,low?4:6);b.pipe(deep(),[at(u-.5,13.05,1.6),at(u-.3,12.8,1.6),at(u+.3,12.8,1.6),at(u+.5,13.05,1.6)],.03,4);for(const s of [-.5,.5]){const p=at(u+s,13.3,1.6);globe(b,...p,.27,low)}}}
 }
 function silk(b:Body,x:number,low:boolean){
  // Three lengths of silk from the girder to the rail, moved by the draught of the nave.
@@ -47,7 +50,7 @@ function silk(b:Body,x:number,low:boolean){
 // The hour of the class, as a station would give it: a dial taller than two
 // riders, held in the rose window by a tower of riveted iron.
 function clock(k:Work,low:boolean){
- const {b}=k,G=paint('steel',0x7b9180),D=deep(),O=gilt(),y0=gallery,y1=16.9,Y=21.3,R=3.7,z0=-76.5,z1=-74.9,zc=(z0+z1)/2
+ const {b}=k,G=paint('steel',0x7b9180),D=deep(),O=gilt(),y0=gallery,y1=16.9,Y=21.3,R=3.7,z0=face+.45,z1=face+2.05,zc=(z0+z1)/2
  for(const s of [-1,1]){const u=[2.7,4.3].map(x=>s*x),n=low?3:5;for(const x of u)for(const z of [z0,z1]){b.bar(G,[x,y0,z],[x,y1,z],.2,.2);b.slab(stone(),x,y0+.22,z,.44,.44,.44,'b')}
   for(let i=0;i<n;i++){const a=y0+.5+i*(y1-y0-.5)/n,c=y0+.5+(i+1)*(y1-y0-.5)/n;for(const z of [z0,z1]){b.bar(D,[u[0],a,z],[u[1],c,z],.075,.075,false);b.bar(D,[u[1],a,z],[u[0],c,z],.075,.075,false);b.bar(G,[u[0],c,z],[u[1],c,z],.1,.12,false);const m=(a+c)/2;b.slab(O,(u[0]+u[1])/2,m,z,.2,.2,.1)}for(const x of u){b.bar(D,[x,a,z0],[x,c,z1],.075,.075,false);b.bar(G,[x,c,z0],[x,c,z1],.1,.12,false)}}
   // A volute leans from the shoulder of the tower to the case of the clock.
@@ -65,7 +68,7 @@ function face_(low:boolean){
  const S=low?256:512,map=canvasTexture(S,S,c=>{c.scale(S/512,S/512);const g=c.createRadialGradient(256,270,20,256,256,256);g.addColorStop(0,'#fff6dc');g.addColorStop(.7,'#fbe9c0');g.addColorStop(1,'#e0bd84');c.fillStyle=g;c.fillRect(0,0,512,512);c.translate(256,256);c.strokeStyle='rgba(38,54,48,.55)';c.lineWidth=2;for(const q of [92,176,244]){c.beginPath();c.arc(0,0,q,0,7);c.stroke()}for(let i=0;i<24;i++){c.save();c.rotate(i*PI/12);c.fillStyle='rgba(38,54,48,.4)';c.fillRect(-1,-244,2,152);c.restore()}
   c.fillStyle='#1d2f2b';for(let i=0;i<60;i++){c.save();c.rotate(i*PI/30);if(i%5)c.fillRect(-1.5,-240,3,12);c.restore()}c.font='600 50px Georgia,"Times New Roman",serif';c.textAlign='center';c.textBaseline='middle';['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'].forEach((t,i)=>{c.save();c.rotate(i*PI/6);c.translate(0,-203);c.scale(.82,1);c.fillText(t,0,0);c.restore()})
   for(const [a,l,w] of [[(1+55/60)*PI/6,126,17],[55*PI/30,196,11]]){c.save();c.rotate(a);c.beginPath();c.moveTo(-w*.35,40);c.lineTo(w*.35,40);c.lineTo(w/2,-l*.62);c.lineTo(0,-l);c.lineTo(-w/2,-l*.62);c.fill();c.beginPath();c.arc(0,34,w*.8,0,7);c.fill();c.restore()}c.beginPath();c.arc(0,0,13,0,7);c.fill()});map.anisotropy=8
- const e=new T.Mesh(new T.CircleGeometry(3.74,low?24:48),new T.MeshBasicMaterial({map}));e.position.set(0,21.3,-74.99);e.name='Dial of the great clock';e.userData.noShadow=true;return e
+ const e=new T.Mesh(new T.CircleGeometry(3.74,low?24:48),new T.MeshBasicMaterial({map}));e.position.set(0,21.3,face+1.96);e.name='Dial of the great clock';e.userData.noShadow=true;return e
 }
 // Behind the arcade the salons are open: lustres, curtains, the shadow of a guest. Eight rooms painted once, dealt out unevenly.
 function salon(low:boolean){
@@ -77,14 +80,14 @@ function salon(low:boolean){
    // Curtains: tied back, half drawn, one side let down.
    const cloth=['104,30,34','104,30,34','214,196,150','60,78,70'][floor(4*q())];for(const s of [0,1]){const w=[34,20,70,96,28,44,16,118][(i+s*3)%8],tie=q()<.6?.55:1;for(let j=0;j<8;j++){c.fillStyle=`rgba(${cloth},${.9-.3*(j%2)})`;const a=j*w/8,e=(j+1)*w/8,X=(x:number)=>s?W-x:x;c.beginPath();c.moveTo(X(a),0);c.lineTo(X(e),0);c.quadraticCurveTo(X(e),H*.5,X(e*tie),H*.62);c.lineTo(X(e*(tie+1)/2),H);c.lineTo(X(a*(tie+1)/2),H);c.lineTo(X(a*tie),H*.62);c.quadraticCurveTo(X(a),H*.5,X(a),0);c.fill()}}
    c.restore()}}),p:number[]=[],uv:number[]=[],rgb:number[]=[],ix:number[]=[],r=dice(1900)
- for(const [side,half,n] of [[0,63,14],[1,78,18],[2,63,14],[3,78,18]]){const d=(side%2?63:78)+3.405,a=side*PI/2,pitch=2*half/n,w=(pitch-1.631)/2;for(let j=0;j<n;j++){const t=r();if(t<.16||side%2&&j>=cross.bays[0]&&j<=cross.bays[1])continue;const u=-half+(j+.5)*pitch,i=floor(8*r()),m=r()<.5,e=p.length/3,l=t<.3?.34:.66+.4*r();for(const [s,y,v] of [[-1,10.82,0],[1,10.82,0],[1,16.62,1],[-1,16.62,1]]){const x=u+s*w;p.push(-d*sin(a)+x*cos(a),y,-d*cos(a)-x*sin(a));const c=(m?-s:s)*.496+.5;uv.push((i%4+c)/4,1-((i>>2)+1-v*.99-.005)/2);rgb.push(l,l*(.94+.06*r()),l*.95)}ix.push(e,e+1,e+2,e,e+2,e+3)}}
+ for(const side of [0,1,2,3]){const half=walk.half[side],n=walk.bays[side],pitch=2*half/n,w=(pitch-1.631)/2;for(let j=0;j<n;j++){const t=r();if(t<.16||side%2&&j>=cross.bays[0]&&j<=cross.bays[1])continue;const u=-half+(j+.5)*pitch,i=floor(8*r()),m=r()<.5,e=p.length/3,l=t<.3?.34:.66+.4*r();for(const [s,y,v] of [[-1,10.82,0],[1,10.82,0],[1,16.62,1],[-1,16.62,1]]){const x=u+s*w;p.push(...onSide(side,x,y,-3.405));const c=(m?-s:s)*.496+.5;uv.push((i%4+c)/4,1-((i>>2)+1-v*.99-.005)/2);rgb.push(l,l*(.94+.06*r()),l*.95)}ix.push(e,e+1,e+2,e,e+2,e+3)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(ix);g.computeVertexNormals();map.anisotropy=low?2:8;const e=new T.Mesh(g,new T.MeshBasicMaterial({map,vertexColors:true}));e.name='Light in the salons';e.userData.noShadow=true;return e
 }
 // ---------------------------------------------------------------- the tower
 // Iron lattice, drawn from its proportions: four legs that lean together in
 // the curve of the wind, three platforms, an arch between the feet.
 function tower(root:T.Group,low:boolean){
- const g=group(root),b=new Body(),M=paint('steel',0x5d5040),S=.58,[X,Z]=[(-30+900*sin(22.6*PI/180)),66-900*cos(22.6*PI/180)],yaw=.5,H=300,half=(y:number)=>y<57?62.5-29*(y/57)**.9:y<115?33.5-14.5*((y-57)/58)**.92:max(2.4,19*Math.exp(-(y-115)/70)-.2),leg=(y:number)=>y<57?12.8-3*y/57:y<=115?9.6-3.6*(y-57)/58:0
+ const g=group(root),b=new Body(),M=paint('steel',0x5d5040),S=.58,[X,Z]=[ring.gate+900*sin(22.6*PI/180),ring.near+6-900*cos(22.6*PI/180)],yaw=.5,H=300,half=(y:number)=>y<57?62.5-29*(y/57)**.9:y<115?33.5-14.5*((y-57)/58)**.92:max(2.4,19*Math.exp(-(y-115)/70)-.2),leg=(y:number)=>y<57?12.8-3*y/57:y<=115?9.6-3.6*(y-57)/58:0
  const at=(x:number,y:number,z:number):P3=>[X+S*(x*cos(yaw)+z*sin(yaw)),S*y,Z+S*(-x*sin(yaw)+z*cos(yaw))],bar=(a:P3,c:P3,t:number)=>b.bar(M,a,c,t*S,t*S,false)
  const levels=[0,10,20,30,39,48,57,67,77,87,97,106,115];for(let i=1;i<levels.length;i++){const y=levels[i-1],Y=levels[i];for(const s of [-1,1])for(const t of [-1,1]){const c=(v:number,a:number,e:number):P3=>at(s*(half(v)-a*leg(v)*2),v,t*(half(v)-e*leg(v)*2));for(const [a,e] of [[0,0],[1,0],[0,1],[1,1]])bar(c(y,a,e),c(Y,a,e),2.4);for(const [p,q] of [[[0,0],[1,0]],[[0,0],[0,1]],[[1,1],[1,0]],[[1,1],[0,1]]]){bar(c(y,p[0],p[1]),c(Y,q[0],q[1]),1.1);bar(c(y,q[0],q[1]),c(Y,p[0],p[1]),1.1);bar(c(Y,p[0],p[1]),c(Y,q[0],q[1]),1.2)}}}
  for(let i=0,n=low?12:22;i<n;i++){const y=115+(H-24-115)*(i/n)**.96,Y=115+(H-24-115)*((i+1)/n)**.96;for(let q=0;q<4;q++){const c=(v:number,e:number):P3=>{const r=half(v),a=(q+e)*PI/2+PI/4;return at(r*1.414*sin(a),v,r*1.414*cos(a))};bar(c(y,0),c(Y,0),2.6);bar(c(y,0),c(Y,1),1.1);bar(c(y,1),c(Y,0),1.1);bar(c(Y,0),c(Y,1),1.1);bar(c(y,.5),c(Y,.5),1)}}
@@ -93,11 +96,11 @@ function tower(root:T.Group,low:boolean){
  b.turn(M,X,Z,[[4.2*S,(H-22)*S],[4.2*S,(H-12)*S],[2.6*S,(H-8)*S],[1.4*S,H*S],[.9*S,(H+22)*S],[.1*S,(H+30)*S]],8);b.into(g);settle(g,{cast:false});aired(g,1.3,1.2);g.name='Iron tower'
 }
 function build(m:Making){
- const {k,end}=begin(m,()=>1,131),{b,r}=k,low=m.low;const iron=new Iron(),places=grandStair(k,iron,low);for(const s of [-1,1]){newel(b,s*7.25,1.63,-63.9,low);for(const x of [15.1,18.8])newel(b,s*x,0,-63.7,low)}vase(b,low);gallerylamps(b,low);piers(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low),low);for(const x of [-15.5,15.5])silk(b,x,low);clock(k,low);const lit=salon(low),lamps=show(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low));tower(group(m.sc),low);hang(group(m.sc),roofIron(low),'Vault iron');hang(group(m.sc),iron.bars,'Stair iron',[-58])
+ const {k,end}=begin(m,()=>1,131),{b,r}=k,low=m.low;const iron=new Iron(),places=grandStair(k,iron,low);for(const s of [-1,1]){newel(b,s*7.25,1.63,face+13.05,low);for(const x of [15.1,18.8])newel(b,s*x,0,face+13.25,low)}vase(b,low);gallerylamps(b,low);piers(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low),low);for(const x of [-15.5,15.5])silk(b,x,low);clock(k,low);const lit=salon(low),lamps=show(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low));tower(group(m.sc),low);hang(group(m.sc),roofIron(low),'Vault iron');hang(group(m.sc),iron.bars,'Stair iron',[ring.far+2])
  // Guests on the balcony and on the steps.
  for(const p of places)k.person(p.x,p.y,p.z,false,p.turn)
  // The gallery is where Paris watches Paris: alone, in pairs, in knots of four, with long gaps between.
- for(let i=0,n=low?14:46;i<n;i++){const q=floor(4*r()),d=q%2?63:78,half=q%2?71:57,u=(r()-.5)*2*half;if(q===0&&abs(u)<9)continue;for(let j=0,c=1+floor(3.2*r()*r());j<c;j++){const v=u+j*(.62+.2*r()),o=d-.35-.5*r()*(j%2),a=q*PI/2,x=-o*sin(a)+v*cos(a),z=-o*cos(a)-v*sin(a);k.person(x,gallery+.05,z,false,-a*(q%2?-1:1)+(j%2?1.9:-.5)*(c>1?1:0)*r()+(r()-.5)*.6)}}
+ for(let i=0,n=low?14:46;i<n;i++){const q=floor(4*r()),half=walk.half[q]-7,u=(r()-.5)*2*half;if(q===0&&abs(u)<9)continue;for(let j=0,c=1+floor(3.2*r()*r());j<c;j++){const v=u+j*(.62+.2*r()),a=q*PI/2,[x,,z]=onSide(q,v,0,.35+.5*r()*(j%2));k.person(x,gallery+.05,z,false,-a*(q%2?-1:1)+(j%2?1.9:-.5)*(c>1?1:0)*r()+(r()-.5)*.6)}}
  const root=end();root.add(lit,lamps,face_(low),smithwork(low));root.name='Iron stair'
  palaisStands(m,dressing);const small=standLamps();if(small)m.sc.add(small)
  return root

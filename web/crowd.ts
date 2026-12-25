@@ -5,6 +5,7 @@
 import * as T from 'three'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
+import {floorOf,inside} from '../content/small'
 import {prams} from './people/crowd-pram'
 import {crowdLight,crowdLit,openness,shadeOf,shadowOf,ringLight,toneOf} from './people/crowd-light'
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
@@ -262,14 +263,14 @@ export function applaud(course:Course){
 export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boolean,sun?:T.Vector3,strength=.62){
  // Whoever works on the grass is a figure at any distance and has no card.
  const jobs:Guest[]=[]
- if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p);if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
+ if(course){jobs.push(...atWork(course,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things));if(!low)people=people.filter(p=>{const q=promoted(p,floorOf(course));if(q)jobs.push({...p,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,...q});return !q})}
  const tools=kit(jobs,course);if(tools)sc.add(tools)
  // Nobody stands in the lake, in a hedge or inside a stone, whoever put them there.
  const land=course?.mode===2&&course.land?sc.getObjectByName('Countryside'):undefined,solid=land&&solids(course!,land);if(course?.mode===2)people=onTheirFeet(course,people,solid)
  const placed=new Set(people.filter(p=>p.stand&&p.who!==undefined).map(p=>p.x+','+p.z)),shower=showerOf(course);let list=invite(people,course,shower?shower.during?.45:.95:0);const field=course?.mode===2?fieldPeople(course,list,low,solid):undefined;if(field){list.push(...field.people);if(!low)jobs.push(...field.walkers.filter(hasFigure));if(field.things.length)sc.add(fieldThings(field.things,(x,z)=>heightOn(course!,x,-z)))}
  const live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  // For the photographer of the career, who does not want them before his lens.
- sc.userData.onGrass=[...jobs,...list].filter(p=>p.y<.4&&Math.abs(p.x)<46&&Math.abs(p.z)<61).map(({x,z})=>({x,z}))
+ sc.userData.onGrass=[...jobs,...list].filter(p=>p.y<.4&&inside(floorOf(course),p.x,p.z)>-1).map(({x,z})=>({x,z}))
  // Nobody stands about in front of those who have to see the ring. Whoever an arena has put
  // there by name belongs to its picture and stays.
  for(const j of jobs)if(j.job==='groom'||j.job==='vet'||isStar(j.job)){const s=Math.sin(j.yaw),c=Math.cos(j.yaw);list=list.filter(p=>{const dx=p.x-j.x,dz=p.z-j.z,ahead=dx*s+dz*c;return p.sheet==='seated'||placed.has(p.x+','+p.z)||cast.steward.includes(p.who!)&&p.sheet==='standing'||Math.hypot(dx,dz)>1.25&&!(ahead>0&&ahead<3.4&&Math.abs(dx*c-dz*s)<1.35)})}

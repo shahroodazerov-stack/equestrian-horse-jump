@@ -4,6 +4,7 @@
 // reads the ride. Nothing is written back.
 import * as T from 'three'
 import type {Course} from '../content/courses'
+import {floorOf} from '../content/small'
 import {stops} from '../content/circuit'
 import {gardens} from './corners'
 import {applaud,cast,standees,walkers} from './crowd'
@@ -119,7 +120,7 @@ function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number
 // in to the fences that are down, and stay with them.
 function ringCrew(sc:T.Scene,c:Course,low:boolean){
  if(!standees())return undefined
- const posts=[[-46.15,-22],[46.15,-20],[-46.15,22],[46.15,24]],n=posts.length*2,home=posts.flatMap(([x,z])=>[[x,z],[x,z+1.1]])
+ const out=floorOf(c).half+2.15,posts=[[-out,-22],[out,-20],[-out,22],[out,24]],n=posts.length*2,home=posts.flatMap(([x,z])=>[[x,z],[x,z+1.1]])
  const place=walkers(sc,home.map(([x,z],i)=>({x,y:0,z,yaw:x<0?PI/2:-PI/2,size:.98+.05*sin(i*3),phase:i*1.37,shade:1,stand:true,who:cast.crew[i%2],follow:1})),low);place.setUsage(T.DynamicDrawUsage)
  let still=true
  return (s:Float32Array,after:number)=>{

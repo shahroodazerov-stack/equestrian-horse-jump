@@ -2,6 +2,7 @@
 // x across, z towards the gate. Nothing here knows what will stand there.
 import {entryOf} from './entry'
 import type {Course} from '../../content/courses'
+import {floorOf,inside,sheet} from '../../content/small'
 import {tracks} from '../show/plan'
 const {abs,min,max,atan2,round,sqrt,PI}=Math
 // Math.hypot guards against overflow and takes ten times as long.
@@ -16,7 +17,7 @@ const stations=[[-14,34],[6,-20],[24,6]]
 // Two maps of the ring: how far a thing may reach at a place, and the same for
 // a thing that is taller than a pole and could hide the next fence.
 export function room(c:Course){
- const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=c.route.filter((_,i)=>i%2===0||i===c.route.length-1).map(p=>[p[0],-p[1]]),gx=entryOf(c)
+ const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=c.route.filter((_,i)=>i%2===0||i===c.route.length-1).map(p=>[p[0],-p[1]]),gx=entryOf(c),floor=floorOf(c),cx=floor.half-2,cz=floor.south-2,cn=2-floor.north
  const boxes:{x:number,z:number,dx:number,dz:number,l:number,w:number}[]=[],lines:[number[],number[],number][]=[]
  for(const g of c.g){
   const [x,z]=[g.p[0],-g.p[1]],[dx,dz]=[g.d[0],-g.d[1]],mid=(s:number)=>({x:x+dx*s,z:z+dz*s,dx,dz})
@@ -40,23 +41,23 @@ export function room(c:Course){
  // A little more than he needs, or what stands there pushes him against the boards.
  const after=tracks(c).map(t=>[t.at[0],-t.at[1],t.half+1.2])
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-  const x=i-45,z=j-60;let d=min(43.7-abs(x),58.6-abs(z))
+  const x=i-sheet.x,z=j-sheet.z;let d=min(floor.half-.3-abs(x),floor.south-.4-z,z+(floor.north-.4))
   // The corners have their own gardens, the gate its swing and its way in.
-  d=min(d,hypot(42-abs(x),57-abs(z))-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
+  d=min(d,hypot(cx-abs(x),(z>0?cz:cn)-z)-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5,near(x,z,from,lead)-5.5,near(x,z,[gx,54.5],from)-2.8)
   for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
   for(const p of way){const q=hypot(x-p[0],z-p[1])-berth;if(q<d)d=q}
   for(const [a,b,w] of after){const q=hypot(x-a,z-b)-w;if(q<d)d=q}
   for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}
   low[j*W+i]=d;for(const [a,b,w] of lines)d=min(d,near(x,z,a,b)-w);tall[j*W+i]=d
  }
- const at=(m:Float32Array,x:number,z:number)=>{const u=max(0,min(W-1.001,x+45)),v=max(0,min(H-1.001,z+60)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i;return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b}
- return {gx,free:(d:Disc)=>at(d.h>.95?tall:low,d.x,d.z)-d.r}
+ const at=(m:Float32Array,x:number,z:number)=>{const u=max(0,min(W-1.001,x+sheet.x)),v=max(0,min(H-1.001,z+sheet.z)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i;return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b}
+ return {gx,deep:floor.north+67,free:(d:Disc)=>at(d.h>.95?tall:low,d.x,d.z)-d.r}
 }
 export type Room=ReturnType<typeof room>
 export const turned=(items:readonly Disc[],x:number,z:number,ry:number)=>{const c=Math.cos(ry),s=Math.sin(ry);return items.map(d=>({x:x+d.x*c+d.z*s,z:z-d.x*s+d.z*c,r:d.r,h:d.h}))}
 // How far a place lies beside the line from the gate to the landmark at the far
-// end, in radians: left is negative.
-export const beside=(at:Room,x:number,z:number)=>{const far=atan2(-at.gx,126);return atan2(x-at.gx,64-z)-far}
+// end, in radians: left is negative. `deep` is how far off that end lies.
+export const beside=(at:Room,x:number,z:number)=>{const far=atan2(-at.gx,at.deep);return atan2(x-at.gx,64-z)-far}
 // The best ground for a group of things. It turns to the gate, fills the view
 // from there first and keeps away from the groups that stand already. What is
 // tall frames the view: it goes to the sides and never before the landmark.
@@ -68,7 +69,7 @@ export function settle(at:Room,items:readonly Disc[],stood:readonly {x:number,z:
   if(at.free({x,z,r:0,h:0})<.8)continue
   let gap=1e3,twin=0,same=1e3;for(const o of stood){const d=hypot(o.x-x,o.z-z);gap=min(gap,d-o.R-R);if(o.kind===kind){twin=max(twin,Math.exp(-((d/34)**2)));same=min(same,d)}};if(gap<air||air>1&&same<27)continue
   const dx=at.gx-x,dz=64-z,far=hypot(dx,dz),off=beside(at,x,z),side=abs(off)
-  if(tall>1.5&&far<88&&side*far<3.5+R+far*.05)continue
+  if(tall>1.5&&far<at.deep-38&&side*far<3.5+R+far*.05)continue
   // Near the gate the low things, further off the tall ones.
   const score=min(gap,11)*.55+7*Math.exp(-(((far-26-tall*2-bias)/22)**2))-6*max(0,side-.66)-.02*far-9*twin+(tall>1.5?5:2)*min(1,side/.34)+(hand&&off*hand>0?5:0)
   if(score<=best)continue

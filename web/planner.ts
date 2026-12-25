@@ -1,5 +1,6 @@
 import {tr} from '../content/text'
 import {Course,len,type P} from '../content/courses'
+import {floorOf} from '../content/small'
 import {clip} from './mesh'
 import {map,sheet} from './map'
 
@@ -24,7 +25,7 @@ export function planner(c:Course,path:P[],horse:number,onChange:()=>void){
   const rect=canvas.getBoundingClientRect()
   return [X+((e.clientX-rect.left)/rect.width-.5)*w/scale,Y+(.5-(e.clientY-rect.top)/rect.height)*h/scale]
  }
- const lock=path.map(p=>Math.min(...c.g.map(g=>len(g.p,p))))
+ const f=floorOf(c),lock=path.map(p=>Math.min(...c.g.map(g=>len(g.p,p))))
  let radius=0,drag=-1,prior:P[]=[],from:P=[0,0]
  function redraw(){
   const v=+slider.value,info=radii(path,v,horse)
@@ -63,7 +64,7 @@ export function planner(c:Course,path:P[],horse:number,onChange:()=>void){
   const offset=clip((p[0]-from[0])*dx+(p[1]-from[1])*dy,-6,6)
   for(let i=Math.max(0,drag-34);i<=Math.min(path.length-1,drag+34);i++){
    const t=clip((lock[i]-4.5)/6),weight=t*t*(3-2*t)*(.5+.5*Math.cos(Math.PI*(i-drag)/34))
-   path[i]=[clip(prior[i][0]+dx*offset*weight,-43,43),clip(prior[i][1]+dy*offset*weight,-58,58)]
+   path[i]=[clip(prior[i][0]+dx*offset*weight,1-f.half,f.half-1),clip(prior[i][1]+dy*offset*weight,1-f.south,f.north-1)]
   }
   redraw();onChange()
  }

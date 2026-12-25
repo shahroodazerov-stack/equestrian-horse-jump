@@ -3,22 +3,21 @@
 // there is left out before the parts are merged, and what is a few pixels wide
 // gets by with fewer sides.
 import * as T from 'three'
+import {floorAt} from '../../content/small'
 const {hypot,max,min,abs,floor}=Math
-// Half of the ring, to the rail.
-const X=43,Z=58,gate=67
 // Angle of one pixel at the size each setting draws in.
 const pixel={low:.00135,high:.00088}
 const plain=new T.BoxGeometry()
 const size=new T.Vector3(),mid=new T.Vector3(),box=new T.Box3(),scale=new T.Vector3(),own=new T.Matrix4()
 // near: metres from the ring that a camera of the show may come to its things.
-export function glance(root:T.Object3D,low:boolean,near=4){
- const px=low?pixel.low:pixel.high,bars=new Map<string,T.BufferGeometry>()
+export function glance(root:T.Object3D,low:boolean,near=4,ring=floorAt()){
+ const X=ring.half-1,far=ring.north-1,gate=ring.south+8,px=low?pixel.low:pixel.high,bars=new Map<string,T.BufferGeometry>()
  root.updateWorldMatrix(true,true)
  root.traverse(o=>{
   if(!(o instanceof T.Mesh)||!o.visible||o instanceof T.InstancedMesh||o.userData.glazed)return
   const g=o.geometry as T.BufferGeometry;if(!g.boundingBox)g.computeBoundingBox()
   box.copy(g.boundingBox!);box.getSize(size).multiply(scale.setFromMatrixScale(o.matrixWorld));box.getCenter(mid).applyMatrix4(o.matrixWorld)
-  const [,b,a]=[size.x,size.y,size.z].sort((p,q)=>p-q),away=max(near,hypot(max(0,abs(mid.x)-X),max(0,mid.z>0?mid.z-gate:-Z-mid.z),mid.y>12?mid.y-6:0)-a/2),one=px*away
+  const [,b,a]=[size.x,size.y,size.z].sort((p,q)=>p-q),away=max(near,hypot(max(0,abs(mid.x)-X),max(0,mid.z>0?mid.z-gate:-far-mid.z),mid.y>12?mid.y-6:0)-a/2),one=px*away
   if(b<one*.9||a*b<one*one*6){o.visible=false;return}
   // The rounded edge of a board is seven millimetres at most, of a baluster
   // four. Where that is under a pixel twelve triangles do for forty-four.
@@ -35,14 +34,15 @@ export function glance(root:T.Object3D,low:boolean,near=4){
 // By day the shadow of all that stands outside the rail is in the map of the
 // whole arena. The map that travels with the horse, drawn for every picture,
 // need not hold it a second time.
-export function outside(root:T.Object3D){
+export function outside(root:T.Object3D,ring=floorAt()){
+ const X=ring.half-1,far=ring.north-1,near=ring.south-1
  root.updateWorldMatrix(true,true)
  root.traverse(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow)return
   const g=o.geometry as T.BufferGeometry
   if(!g.boundingBox)g.computeBoundingBox()
   // Clear of the ring by more than a stride: nothing there is touched by a hoof.
-  const clear=(m:T.Matrix4)=>{box.copy(g.boundingBox!).applyMatrix4(m);return max(box.min.x-X,-X-box.max.x,box.min.z-Z,-Z-box.max.z)>1.4}
+  const clear=(m:T.Matrix4)=>{box.copy(g.boundingBox!).applyMatrix4(m);return max(box.min.x-X,-X-box.max.x,box.min.z-near,-far-box.max.z)>1.4}
   let all=!g.boundingBox!.isEmpty()
   if(o instanceof T.InstancedMesh){all=all&&o.count>0&&o.count<400;for(let i=0;i<o.count&&all;i++){o.getMatrixAt(i,own);all=clear(own.premultiply(o.matrixWorld))}}else all=all&&clear(o.matrixWorld)
   if(all)o.castShadow=false

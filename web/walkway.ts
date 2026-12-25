@@ -3,6 +3,7 @@ import {mastShade} from './mast'
 import * as T from 'three'
 import {canvasTexture,rand} from './mesh'
 import {stops} from '../content/circuit'
+import {floorOf,sideOf} from '../content/small'
 import {arenaLight} from './arena-light'
 import type {Course} from '../content/courses'
 
@@ -12,7 +13,7 @@ type Layout=(side:number,entry:number)=>Run[]
 // One strip per side of the ring. The gate breaks the mesh and paint,
 // so no length of paved surface crosses the horse passage.
 export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Layout){
- const site=c.circuit?.site??0,room=stops[site].scene
+ const site=c.circuit?.site??0,room=stops[site].scene,floor=floorOf(c)
  const indoor=room==='glass'||room==='hall'
  const daylight=!c.night&&!indoor&&sun.y>0
  const step=low?16:28,width=step*122,height=step*20
@@ -22,7 +23,7 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
  const mast=mastShade(site,c.night)
  const map=canvasTexture(width,height,ctx=>{
   for(let i=0;i<4;i++){
-   const a=i*Math.PI/2,d=i%2?45:60,s=Math.sin(a),b=Math.cos(a)
+   const a=i*Math.PI/2,{d,from,to}=sideOf(floor,i),s=Math.sin(a),b=Math.cos(a)
    const across=daylight?-(b*sun.x-s*sun.z)/sun.y:0
    const inside=daylight?-(s*sun.x+b*sun.z)/sun.y:0
    const offset=i*5+.6
@@ -153,8 +154,9 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
    // a triangular opening. Mirror the paving UVs about the end joint.
    if(i%2)for(const sign of [-1,1]){
     const begin=positions.length/3
-    point(sign*60,0);point(sign*60,3.74);point(sign*63.74,0)
-    uv[uv.length-2]=(61+sign*56.26)/122
+    const end=sign>0?to:from
+    point(end,0);point(end,3.74);point(end+sign*3.74,0)
+    uv[uv.length-2]=(61+end-sign*3.74)/122
     if(sign===1)indices.push(begin,begin+2,begin+1)
     else indices.push(begin,begin+1,begin+2)
    }
