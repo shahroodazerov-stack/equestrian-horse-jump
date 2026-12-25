@@ -53,7 +53,7 @@ import {Welcome,welcome,type News} from './ring/welcome'
 import type {Situation} from './situation'
 import {wordInLane,type Past} from './trainer/lane'
 import {hers} from './trainer/words'
-import {aloud,announcer,others,shelf,spotIn,trainer} from './voice/shared'
+import {aloud,announcer,heard,others,shelf,spotIn,trainer} from './voice/shared'
 import {lookAhead} from './way-out'
 import {Speaker} from './voice/speaker'
 
@@ -127,6 +127,9 @@ function past():Past|undefined{
  const y=app.disk.career?.state,m=y?.memory,t=app.course.entry&&y&&ticket(app.disk.career!);if(!t||!m)return
  const h=t.horse.id,one=t.stage?undefined:learned(app.disk.career!)?.then;return {rounds:rounds(m,{h}),results:results(m,{h}),fresh:t.horse.fresh,seen:one?.day===t.cls.day?one.fence:undefined}
 }
+// The pages that belong to the ring. On every other one its voices are out of earshot, also when somebody goes
+// there right from the ride.
+const rings=['results','bow','salute','honour','pause'],gone=()=>{if(!['riding','replay','away',...rings].includes(app.screen))announcer.stop()}
 // One picture of the caption after another, for as long as there are words.
 function turn(){
  if(!captions||!app.cfg.commentary){turning=false;captions?.clear();speaker.clear();return}
@@ -138,7 +141,7 @@ function turn(){
   const at=app.run.s[0]+(app.screen==='away'?extra():0)
   // While he is called in over the loudspeakers, the two at the microphone wait.
   const quiet=app.opening&&(announcer.speaking||gate.waits||!!gate.call)
-  captions.step(quiet?gate.waits?word:[]:words,quiet?performance.now()*.12:at)
+  captions.step(quiet?gate.waits?word:[]:words,quiet?performance.now()*.12:at,heard)
   // A replay speaks at its own pace only.
   if(app.screen!=='replay'||app.play&&app.seekSpeed===1)speaker.step(words,at);else speaker.stop()
   // He canters on after the finish, and what is left of the words goes with him to the page.
@@ -147,13 +150,15 @@ function turn(){
   // At the prize-giving one man speaks, and it is the announcer. On the main menu nobody hears the
   // ring that he has left.
   over=0;speaker.clear()
+ }else if(over&&!page&&!rings.includes(app.screen)){
+  over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside);words=unseen(words,ended)}
   // After the salute of a dressage test the marks come up by themselves, and he talks on.
   if(page==='bow'&&app.screen==='results')page='results'
-  const at=ended+(performance.now()-over)*.12;captions.step(words,at);speaker.step(words,at)
+  const at=ended+(performance.now()-over)*.12;captions.step(words,at,heard);speaker.step(words,at)
  }else speaker.stop()
- if(!riding&&!(over&&app.screen===page&&performance.now()-over<10500)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
+ if(!riding&&!(over&&app.screen===page&&performance.now()-over<10500)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;gone();return}
  requestAnimationFrame(turn)
 }
 // Somebody went on to the page before the fence was shown again. Nobody talks over a picture
@@ -229,5 +234,5 @@ onRide({
   booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,...again.say});ended=run.s[0];over=performance.now();page='';booth=undefined
   if(all&&across(run.course)&&!run.replaying)home(ride,all)
  },
- leave(){booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
+ leave(){queueMicrotask(gone);booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
 })
