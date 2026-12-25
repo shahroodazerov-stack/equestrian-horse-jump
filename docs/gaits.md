@@ -438,12 +438,12 @@ Slope, drop, water and ditch are read from the course and its terrain, so nothin
 | Poll to the inside | 51 and 59 cm | 68 and 74 cm |
 | Hips rolled over to the inside | 5 and 10° | 9 and 14° |
 | From the hand to the bit, longer and shorter on the straight | 39 cm | 28 to 30 cm, 12 of them in every stride |
-| Croup up and down in a stride, below 5.5 m/s and above 6.4 (Selene) | 24 and 24 cm | 25 and 20 cm |
+| Croup up and down in a stride, drawn at 5.0 m/s and at 6.9, clear of every fence (Selene) | 20 and 19 cm | 21 and 17 cm |
 
 - How long, how short and how hard the turn is go through lines of half a second (`LONG`, `SHORT` and the turn in `gait-change.ts`). The next fence comes into sight, goes a stride farther away and is gone again, each in one tick, and the neck went with it by 8° in the first draft.
 - **The rein has a length** (`onTheRein`). Each sign of how he is ridden moves neck and head by itself, and together the mouth went to and fro like on a rubber band. What goes beyond a hand's reach the head gives back, a degree of it being .85 cm of rein, so a gathered horse has his nose a little farther out. He may take more from a hand that he fights.
 - **Who is ridden well goes long as well.** The sign for a gathered horse (`round` in `aids.ts`) raised the neck by 18° at any speed, so the best ridden horse went fastest with the highest neck. At speed it raises it by 6.
-- **A short stride bounces, a long one stays flat** (`bounceOf`). The croup went through 21 to 24 cm at every pace of a round. A real one has 16 to 24.
+- **A short stride bounces, a long one stays flat** (`bounceOf`). Clear of every fence the croup went through 19 to 20 cm at every pace. A real one has 16 to 24. (The 25 and 20 cm that stood here first had strides in them that came straight out of a landing.)
 - `tools/gait/screen.ts` counts all of this where the player has it, in lines of a screen of 1080 behind the lens of the game. The croup goes through 56 to 66 of them in a stride and stands 28 deeper on a short one. The poll goes down by 26 on a long one, and is behind the rider there unless he turns.
 - In a turn his back swings by a sixth less than on a straight line, or the lean would beat by 8.7° in every stride, where a horse does 7.8 at most.
 - By eye, from photographs of show jumpers. Only the lean is measured on horses.
@@ -456,7 +456,7 @@ Slope, drop, water and ditch are read from the course and its terrain, so nothin
 - **Breath.** What a round costs was seen at the walk only. In the last third of it he fills himself deeper with every stride, and behind the finish the flank goes 75 times a minute, 2.4 cm to each side.
 - By eye, from photographs.
 
-**What a round costs him** (`wears` in `web/horse/ring-form.ts`, `tests/gait/worn.test.ts`, from riding 26 on). A Grand Prix takes four tenths of his strength (1.00 at the first fence, .61 at the last), and he cantered to both in the same way. Now the neck is 6° lower at the end and the nose ahead of it, the feet come up less, the croup rolls and the ears go out to the sides. How far the croup goes up and down stays as it was. At the walk behind the finish he breathes 75 times a minute, and from behind, where the player is, his flanks are the edge of a wide belly that nobody sees go. There the croup rises and falls by 3 cm with every breath and the dock lifts with it (`ridden` in `web/horse/life.ts`). By eye.
+**What a round costs him** (`wears` in `web/horse/ring-form.ts`, `tests/gait/worn.test.ts`, from riding 26 on). A Grand Prix takes four tenths of his strength (1.00 at the first fence, .61 at the last), and he cantered to both in the same way. Now the neck is 6° lower at the end and the nose ahead of it, the feet come up less and the ears go out to the sides. From behind the rider hides all of that. There the hips go over by 11.9° in a stride instead of 9.2, the croup up and down by 15.4 cm instead of 14.1, and the tail hangs. At the walk behind the finish he breathes 75 times a minute, and from behind, where the player is, his flanks are the edge of a wide belly that nobody sees go. There the croup rises and falls by 3 cm with every breath and the dock lifts with it (`ridden` in `web/horse/life.ts`). By eye.
 
 **He steps his feet together** (`web/horse/feet-square.ts`, `tests/gait/square.test.ts`), from riding 26 on, not in the dressage court. The core leaves all four feet where he stopped. After a no out of the canter that was 35 and 42 cm behind the middle of him and 90 and 100 cm in front of it, and he stood like that, braced and crouched, until the rider rode on.
 
