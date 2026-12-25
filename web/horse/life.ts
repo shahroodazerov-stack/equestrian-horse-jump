@@ -18,6 +18,7 @@ import {formAt,good} from './jump-form'
 import {country} from './field-form'
 import {since as strides,slack} from '../jump/landing'
 import {halt,type Halt} from '../jump/stop'
+import {raises} from '../jump/takeoff'
 import {freed,goesOn,jabbed} from '../jump/together'
 import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
@@ -141,7 +142,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
   const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);digs(m,s,free,turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
-  if(!riderless){aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides&&c.mode!==2)raises(m,neck,s[36],flying?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)

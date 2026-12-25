@@ -16,8 +16,8 @@
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
 import {holds,since as strides} from '../jump/landing'
-import {keeps,rears,stretches} from '../jump/takeoff'
-import {freed} from '../jump/together'
+import {keeps,rears,stretches,was} from '../jump/takeoff'
+import {freed,goesInto} from '../jump/together'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import {approach} from '../stride'
@@ -44,7 +44,7 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),here=there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6)),w=free*here
  const {need,sits}=effort(s,g.h,version)
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
- const knows=version<strides||air||c.mode===2?1:1-smooth((.40-u)/.12)*(1-smooth(s[36]/.45))
+ const knows=version<strides||c.mode===2?1:1-smooth((.40-u)/.12)*(1-smooth((air?was(s[36],s[19]*s[43]):s[36])/.45))
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
  if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;m.up+=here*need*(rears(s[36],s[7],t)+keeps(s[18],t));m.neck-=here*need*stretches(s[36],s[7],t)}
  if(free<=0)return
@@ -65,7 +65,7 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
  if(propped&&version>=strides)m.up+=holds(t,clip((h-.80)/.70))
  if(t<0)return
  // A jump that came together goes on without a jolt.
- const {empty}=effort(s,h,version),big=(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
+ const {empty}=effort(s,h,version),on=version<strides||!propped?1:goesInto(s[36],t),big=on*(.45+.75*clip((h-.60)/.90))*(1+.25*clip((s[4]-6)/3))*(1-.35*Math.max(0,freed(s,version))),soft=1+.55*empty
  const give=big*soft*bell(t,.085,.015,.20*soft),hind=big*soft*bell(t-.27,.10,.03,.24*soft),toss=big*bell(t-.01,.11,.02,.17),fall=big*soft*bell(t-.20,.15,.03,.30*soft)
  m.up-=.032*give;m.pitch-=.018*give;m.chest-=.020*give
  m.neck+=.125*toss-.205*fall;m.head+=-.030*toss+.110*fall

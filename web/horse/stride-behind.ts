@@ -12,6 +12,8 @@
 import {clip} from '../mesh'
 import {begun} from './gait-trunk'
 import type {Mood} from './reactions'
+import {since as strides} from '../jump/landing'
+import {was} from '../jump/takeoff'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // How far the core has him off the ground. Who trots on out of a landing on riding 26 gets two centimetres of it once more, a fifth
 // of a second after he has touched, and loses them again in one tick, and the croup went with them. He stands on the ground there.
@@ -19,8 +21,9 @@ export const liftOf=(s:Float32Array,version:number,landing:number)=>version===26
 // How high the trunk stands in the stride just now, -1 to 1.
 export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
 export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,throws=1){
- if(version<22||s[19]>=0)return
- const on=free*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip(s[36]-.35)/.5));if(!on||version<23&&s[6]<3)return
+ // Who goes off without having got ready still carries his croup high out of the stride: he takes it along into the air.
+ const air=s[19]>=0?s[19]*s[43]:-1;if(version<22||air>=0&&(version<strides||air>.12))return
+ const on=free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?s[36]:was(s[36],air))-.35)/.5));if(!on||version<23&&s[6]<3)return
  m.sink-=.018*(version<26?1:throws)*on*highOf(s)
  m.roll-=(version<25?.026:.008)*on*Math.tanh(9*(s[57]-s[49]))
 }
