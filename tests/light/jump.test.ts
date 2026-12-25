@@ -75,7 +75,7 @@ if(site){
 // and a treble, an open water. The game has no triple bar.
 let fences=0
 for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as const){
- const f=film(site,track,tall),name=stops[site].city+' '+tall/100,worst={off:9,top:9,land:9,later:9,least:9,fold:9,metre:9,air:9,feet:0,rise:9,high:0,back:0,over:9,wing:9,held:0}
+ const f=film(site,track,tall),name=stops[site].city+' '+tall/100,worst={off:9,top:9,land:9,later:9,least:9,fold:9,metre:9,air:9,feet:0,rise:9,high:0,back:0,over:9,wing:9,held:0};let whole=0
  f.which.forEach((g,n)=>{
   const q=f.c.g[g],off=f.offs[n],land=f.lands[n];if(!q||!land||f.lands[n]-off<60)return
   const at=(t:number)=>f.rows.reduce((a,r)=>Math.abs(r.t-t)<Math.abs(a.t-t)?r:a),last=f.rows.filter(r=>r.t<=off&&r.t>off-54),size=last.reduce((x,y)=>x+y.size,0)/last.length
@@ -92,7 +92,8 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
   const waits=(t:number)=>f.run.rec.events.some(e=>e.type===6&&e.tick<t&&e.tick>t-300)
   w.later=Math.min(w.later,at(land+120).size/size);w.least=Math.min(w.least,...after.map(r=>r.size/size));
   // Where the outline is lowest: how large a metre of him is there. And the least that a metre ever is.
-  const metre=last.reduce((x,y)=>x+y.near,0)/last.length,small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93)w.fold=Math.min(w.fold,small.near/metre);w.metre=Math.min(w.metre,...after.map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
+  // Between the parts of a double the lens is still nearer from the first jump, so there the stride before the double counts.
+  const metre=last.reduce((x,y)=>x+y.near,0)/last.length;if(q.part<2)whole=metre;const small=after.reduce((a,r)=>r.size<a.size?r:a);if(small.size/size<.93)w.fold=Math.min(w.fold,small.near/Math.min(metre,whole));w.metre=Math.min(w.metre,...after.map(r=>r.near/metre));w.back=Math.max(w.back,...after.filter(r=>!waits(r.t)).map(r=>r.back)/*metres*/)
  })
  console.log(name.padEnd(10),Object.entries(worst).map(([k,v])=>k+' '+v.toFixed(2)).join(', '))
  // The outline of a horse breathes by a twelfth within a stride of canter, so a twentieth is no difference.

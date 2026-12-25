@@ -55,7 +55,7 @@ for(const e of [lands[0],lands[1],changes[0]]){
 // The croup was held up out of a big jump for a fifth of a second and then let go: it fell by 13 mm more than the tick before. Millimetres
 // that it may fall faster from one tick to the next in the first stride. Up it may go harder, for there the hind feet touch.
 {
- const run=ridden({rider:'good',seed:2,site:14,tall:160,most:4200}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing&&e.tick<4100);let worst=0,low=9
+ const run=ridden({rider:'good',seed:2,site:14,tall:160,most:4900}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing&&e.tick<4800);let worst=0,low=9
  for(const e of lands){
   const rows:number[]=[];for(let i=-60;i<50;i++){const y=bodies.at(e.tick+i,i/120).croup.y;if(i>=4)rows.push(y)}
   for(let q=2;q<rows.length;q++)worst=Math.max(worst,-1000*(rows[q]-2*rows[q-1]+rows[q-2]));low=Math.min(low,...rows)
