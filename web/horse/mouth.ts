@@ -164,6 +164,13 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   }
   for(let i=0;i<nx;i++)for(let k=0;k<sides;k++){const a=at+i*sides+k,b=at+i*sides+(k+1)%sides;idx.push(a,b,a+sides,b,b+sides,a+sides)}
  }
+ // Between the inner side of a lip and its skin there is a narrow empty room, and seen from ahead the day shone through it
+ // at both corners. Ribs stand across it, edge on from the side, each with the lip it belongs to.
+ for(const low of [true,false])for(const side of [-1,1])for(const x of low?[1.334,1.344,1.354,1.364]:[1.346,1.364]){
+  const [y,z]=on(x),at=pos.length/3,f=ramp(x,1.352,1.362),rows=low?[[.0022,.955],[.0070,.955],[.0130,.92+.02*f],[.0200,.82+.09*f],[.0270,.62+.16*f],[.0310,.48+.04*f]]:[[-.0015,.955],[-.0060,.99],[-.0110,1]]
+  for(const [h,wide] of rows)for(const w of [Math.min(.60,wide-.26),wide])put(x-n.x*h,y-n.y*h,side*z*w,lip,.30,own(x,low),low?1:0,0)
+  for(let i=1;i<rows.length;i++){const q=at+2*i;idx.push(q-2,q-1,q,q-1,q+1,q)}
+ }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3))
  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setAttribute('hangs',new T.Float32BufferAttribute(slack,1));g.setAttribute('lifts',new T.Float32BufferAttribute(lifts.map(v=>v===-3?v:Math.max(-2.2,v)),1));g.setAttribute('fur',new T.Float32BufferAttribute(furs,1));g.setIndex(idx);g.computeVertexNormals()
  return g

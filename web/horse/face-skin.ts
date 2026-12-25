@@ -45,10 +45,11 @@ export const facePars=`
  vec2 lipAt(vec3 R){vec2 q=R.xy-vec2(1.300,1.522);return vec2(dot(q,vec2(.727,-.687)),-dot(q,vec2(.687,.727)));}
  // With the jaw the lower lip comes away from the upper one and hangs before the teeth, a round soft cushion, and the upper
  // one is drawn up from its own. lipLift is what the rim of the gums behind it does, below nought the rim of the lower lip.
+ // Its front piece, below -2.5, goes deep behind a lip that hangs from shut teeth too: the neck shone through under the gum.
  vec3 lipLift(vec3 R,float up){
-  float o_=agape();if(o_<=0.)return vec3(0.);float s_=lipAt(R).x,back_=.0075*smoothstep(.116,.147,s_);
-  return o_*(up>0.?up*vec3(vec2(.687,.727)*.0085*smoothstep(.074,.132,s_)-vec2(.727,-.687)*back_,0.):vec3(vec2(.687,.727)*.0036*min(1.,-up),R.z*.066*(up<-2.5?1.9:-up)))
-   -step(up,-2.5)*(vec3(.687,.727,0.)*(.0068*smoothstep(.012,.020,gapeNow*.455)+.0100*o_)+vec3(.727,-.687,0.)*.0020*o_);}
+  float o_=agape(),hung_=step(up,-.001)*smoothstep(.15,.75,faceNow.z);if(max(o_,hung_)<=0.)return vec3(0.);float s_=lipAt(R).x,back_=.0075*smoothstep(.116,.147,s_);
+  return (up>0.?o_*up*vec3(vec2(.687,.727)*.0085*smoothstep(.074,.132,s_)-vec2(.727,-.687)*back_,0.):vec3(o_*vec2(.687,.727)*.0036*min(1.,-up),max(o_,.2*hung_)*R.z*.066*(up<-2.5?1.9:-up)))
+   -step(up,-2.5)*(vec3(.687,.727,0.)*(.0068*max(smoothstep(.012,.020,gapeNow*.455),hung_)+.0045*smoothstep(.85,1.,faceNow.z)*(1.-o_)+.0100*o_)+vec3(.727,-.687,0.)*.0020*o_);}
  vec3 lipOpen(vec3 R,float jaw){
   float o_=agape();if(o_<=0.)return vec3(0.);vec2 q=lipAt(R);
   vec3 in_=vec3(clamp(q.x,.040,.096),.0150-.0050*smoothstep(.010,.045,abs(R.z)),clamp(R.z,-.024,.024)),d_=vec3(q,R.z)-in_;float l_=length(d_);

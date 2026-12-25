@@ -269,7 +269,7 @@ export function fitOf(b:Readonly<Build>):typeof fit&{white?:number,bend?:(p:numb
  if(plainBody(b))return fit
  const at=(p:number[])=>moved(b,p),line=(list:number[][])=>list.map(([x,y])=>{const q=moved(b,[x,y,0]);return [q[0],q[1]]})
  // What eyes.ts wants to know besides: how large the ball is, how much white shows at rest, and where the lashes go.
- return {...fit,globe:fit.globe*(1+.19*b.eye),white:.30*b.worry,bend:at,ear:at(fit.ear),eye:at(fit.eye),jaw:at(fit.jaw),nostril:at(fit.nostril),mouth:at(fit.mouth),bit:at(fit.bit),dock:at(fit.dock),crest:line(fit.crest),back:line(fit.back)}
+ return {...fit,globe:fit.globe*(1+.19*b.eye),white:.38*b.worry,bend:at,ear:at(fit.ear),eye:at(fit.eye),jaw:at(fit.jaw),nostril:at(fit.nostril),mouth:at(fit.mouth),bit:at(fit.bit),dock:at(fit.dock),crest:line(fit.crest),back:line(fit.back)}
 }
 // Whose body a skeleton carries, so that a named point can be found on it.
 const worn=new WeakMap<T.Skeleton,Readonly<Build>>()

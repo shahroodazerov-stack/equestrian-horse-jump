@@ -52,4 +52,8 @@ for(const side of [-1,1]){
  }
  assert.ok(!within&&near<.004,'an end of the mouthpiece stands in the middle of the ring')
 }
+// In fear both eyes roll ahead: along +X one globe looks ahead and the other back, and each must know which it is.
+{const two:T.Mesh[]=[];whole.traverse(o=>{const m=o as T.Mesh;if(m.isMesh&&m.geometry.attributes.ahead)two.push(m)});assert.equal(two.length,2,'two eyes')
+ for(const m of two)assert.ok(new T.Vector3(m.geometry.attributes.ahead.getX(0),0,0).applyQuaternion(m.quaternion).x>.5,'an eye that rolls back in fear')
+ assert.notEqual(two[0].geometry.attributes.ahead.getX(0),two[1].geometry.attributes.ahead.getX(0))}
 console.log('face ok')
