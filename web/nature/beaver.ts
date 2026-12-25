@@ -31,7 +31,7 @@ export function beaver(g:Ground){
   for(let i=0,n=low?8:24;i<n;i++){const [m,off]=line((i+.5)/n),e=g.at(m,s*off);if(e.free<5.4)continue;k.box(e.x,max(e.y,L_-.35)+.10,-e.v,1.4,.55,1.2,L.rubble,mud,q()*3,.8+.4*q())}}
  {const G=k.geometry();G.computeBoundingSphere();const e=new T.Mesh(G,houseMaterial(0));e.name='Dam and lodge';e.castShadow=e.receiveShadow=true;e.userData.far=low?160:320;root.add(e)}
  // Reeds stand in the shallows in belts with open water between them, sedge on the brink.
- for(let i=0,n=low?700:3000;i<n;i++){const m=m0-3+(m1-m0+6)*q(),off=6.5+40*q(),d=pondEdge(o,m,off);if(d>1.3||d<-3.4)continue;const belt=noise(m*.10+4,off*.05)*.7+noise(m*.33,off*.21+8)*.3,e=g.at(m,s*off);if(e.free<4.75||!e.seen&&d<0)continue;const near=off<13;if(d<.1&&belt>(near?.56:.45)&&d>-3.4*(belt-.2))reeds.push({x:e.x,y:max(e.y,L_-.55)+.02,z:-e.v,s:.75+.45*q()});else if(d>-.35&&q()<.55)sedge.push({x:e.x,y:e.y-.02,z:-e.v,s:.8+.6*q()});else if(d>.5&&q()<.25)pink.push({x:e.x,y:e.y-.02,z:-e.v,s:.8+.3*q(),hue:[1,1.2,1]})}
+ for(let i=0,n=low?3500:15000;i<n;i++){const m=m0-3+(m1-m0+6)*q(),off=6.5+40*q(),d=pondEdge(o,m,off);if(d>1.3||d<-3.4)continue;const belt=noise(m*.10+4,off*.05)*.7+noise(m*.33,off*.21+8)*.3,e=g.at(m,s*off);if(e.free<4.75||!e.seen&&d<0)continue;const near=off<13;if(d<.1&&belt>(near?.56:.45)&&d>-3.4*(belt-.2))reeds.push({x:e.x,y:max(e.y,L_-.55)+.02,z:-e.v,s:.75+.45*q()});else if(d>-.35&&q()<.55)sedge.push({x:e.x,y:e.y-.02,z:-e.v,s:.8+.6*q()});else if(d>.5&&q()<.25)pink.push({x:e.x,y:e.y-.02,z:-e.v,s:.8+.3*q(),hue:[1,1.2,1]})}
  growStems(root,'reed',reeds,clock,low,'Reeds');growStems(root,'sedge',sedge,clock,low,'Sedge at the pond');growStems(root,'fireweed',pink,clock,low,'Fireweed at the pond')
  drowned.set(r,{list,lodge})
 }

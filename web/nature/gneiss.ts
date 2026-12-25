@@ -44,7 +44,7 @@ export function perchesOn(r:Relief,many:number){
 // One slab: rings of corners from the ground up, a sharp back along the top. Its two broad faces are the planes along
 // which the gneiss splits, so they are flat with flakes missing; the narrow sides show the layers.
 function carve(s:Slab,low:boolean,out:{p:number[],own:number[],axis:number[],idx:number[]}){
- const n=low?14:34,m=low?12:38,top=topOf(s),q=rand(Math.round(s.seed*100)+5),o=s.seed,base=out.p.length/3,taper=.05+.28*q(),belly=.10+.22*q(),bow=(q()-.5)*.16,cs=Math.cos(s.turn),sn=Math.sin(s.turn),deep=.55
+ const small=s.h<1.6||s.wide<.45||s.thick<.33,n=low?(small?8:14):small?18:34,m=low?(small?5:12):small?12:38,top=topOf(s),q=rand(Math.round(s.seed*100)+5),o=s.seed,base=out.p.length/3,taper=.05+.28*q(),belly=.10+.22*q(),bow=(q()-.5)*.16,cs=Math.cos(s.turn),sn=Math.sin(s.turn),deep=.55
  const total=m+4,flat=s.down
  for(let j=0;j<total;j++){
   const u=Math.min(1,j/(m-1)),cap=Math.max(0,j-(m-1))/4,H=u*(s.h+deep)-deep,e=Math.max(0,H/s.h)

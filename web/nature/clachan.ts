@@ -15,19 +15,19 @@ import {placeProp} from './props'
 import {inStream} from './streams'
 import type {Ground} from './sites'
 
-const schist:C=[.235,.226,.205],turf:C=[.085,.105,.035],silver:C=[.40,.375,.335],old:C=[.17,.145,.115]
+const schist:C=[.178,.171,.153],turf:C=[.085,.105,.035],silver:C=[.40,.375,.335],old:C=[.17,.145,.115]
 const {sin,cos,PI,min,max,abs}=Math,up=new T.Vector3(0,1,0)
 // One piece of wall, laid dry: two faces with rubble between them. `h` the height of its top along the piece.
 const long=1.62
 type Piece={near:T.BufferGeometry,far:T.BufferGeometry}
 function laid(wide:number,h:(x:number)=>number,seed:number,hole?:readonly [x:number,y:number,w:number,h:number]):Piece{
  const k=new Kit(),q=rand(seed),x0=-wide/2,x1=wide/2,open=(x:number,y:number,w:number)=>!!hole&&abs(x-hole[0])<hole[2]/2+w*.42&&y>hole[1]-.02&&y<hole[1]+hole[3]
- for(const z of [1,-1]){let y=-.42,row=0;while(y<5){const c=.225+.085*q();let x=x0-.05-.2*(row%2),any=false;while(x<x1-.04){const w=min(x1+.06-x,.24+.46*q()*q()+.10*q()),m=x+w/2;if(y+c*.55<h(m)){any=true;if(!open(m,y+c/2,w)){const v=.62+.70*q(),warm=q(),t:C=mix3([schist[0]*v*(.95+.13*warm),schist[1]*v,schist[2]*v*(1.04-.20*warm)],[.30,.31,.265],q()<.22?.75*q():0);stone(k,m,y,z*(.17-.022*y),w*1.09,c*1.17,.31+.10*q(),t,row*7.3+m*11+z,.10*(q()-.5)+(z<0?PI:0),0,5)}}x+=w}if(!any)break;y+=c;row++}}
+ for(const z of [1,-1]){let y=-.42,row=0;while(y<5){const c=.150+.080*q();let x=x0-.05-.2*(row%2),any=false;while(x<x1-.04){const w=min(x1+.06-x,.22+.40*q()*q()+.08*q()),m=x+w/2;if(y+c*.55<h(m)){any=true;if(!open(m,y+c/2,w)){const v=.76+.42*q(),warm=q(),t:C=mix3([schist[0]*v*(.96+.13*warm),schist[1]*v,schist[2]*v*(1.03-.20*warm)],q()<.5?[.25,.26,.215]:turf,q()<.30?.55*q():0);stone(k,m,y,z*(.17-.022*y),w*1.09,c*1.17,.31+.10*q(),t,row*7.3+m*11+z,.10*(q()-.5)+(z<0?PI:0),0,5)}}x+=w}if(!any)break;y+=c;row++}}
  // One looks into the shade between the stones, and on top the hearting lies open, with turf on it.
- const f=new Kit(),n=Math.ceil(wide/.4);for(let i=0;i<n;i++){const a=x0+wide*i/n,b=x0+wide*(i+1)/n,m=(a+b)/2,H=h(m),v=.72+.35*noise(i*1.7+seed,3);if(H<-.2)continue
+ const f=new Kit(),n=Math.ceil(wide/(wide>2?.25:.4));for(let i=0;i<n;i++){const a=x0+wide*i/n,b=x0+wide*(i+1)/n,m=(a+b)/2,H=h(m),v=.72+.35*noise(i*1.7+seed,3);if(H<-.2)continue
   const gap=!!hole&&abs(m-hole[0])<hole[2]/2,bands:[number,number][]=gap?[[-.4,hole[1]],[hole[1]+hole[3],H]]:[[-.4,H]]
-  for(const [l,t] of bands){if(t-.12>l)k.box(m,(l+t-.12)/2,0,b-a,t-.12-l,.30,L.plain,[.024,.022,.019]);const z0=.33-.022*(l+.4),z1=.33-.022*(t+.4);f.face([a,l,z0],[b,l,z0],[b,t,z1],[a,t,z1],L.rubble,schist,v,[a+seed,l]);f.face([b,l,-z0],[a,l,-z0],[a,t,-z1],[b,t,-z1],L.rubble,schist,v,[b+seed,l])}
-  const z=.33-.022*(H+.4);f.face([a,H,z],[b,H,z],[b,H,-z],[a,H,-z],L.rubble,mix3(schist,turf,.45),.95);stone(k,m,H-.20,.05*(q()-.5),b-a+.05,.17+.10*q(),.40+.10*q(),mix3(schist,turf,q()),i*9+seed,.2*(q()-.5),.1*(q()-.5),5)}
+  for(const [l,t] of bands){if(t-.12>l)k.box(m,(l+t-.12)/2,0,b-a,t-.12-l,.30,L.plain,[.050,.046,.040]);const z0=.33-.022*(l+.4),z1=.33-.022*(t+.4);f.face([a,l,z0],[b,l,z0],[b,t,z1],[a,t,z1],L.rubble,schist,v,[a+seed,l]);f.face([b,l,-z0],[a,l,-z0],[a,t,-z1],[b,t,-z1],L.rubble,schist,v,[b+seed,l])}
+  const z=.33-.022*(H+.4);f.face([a,H,z],[b,H,z],[b,H,-z],[a,H,-z],L.rubble,mix3(schist,turf,.45),.95);stone(k,m,H-.20,.05*(q()-.5),b-a+.09,.17+.10*q(),.40+.10*q(),mix3(schist,turf,q()),i*9+seed,.2*(q()-.5),.1*(q()-.5),5)}
  for(const e of [x0,x1]){const H=h(e*.98);if(H>0)f.face([e,-.4,e>0?.33:-.33],[e,-.4,e>0?-.33:.33],[e,H,e>0?-.25:.25],[e,H,e>0?.25:-.25],L.rubble,schist,.8)}
  return {near:k.geometry(),far:f.geometry()}
 }
@@ -75,7 +75,7 @@ export function clachan(g:Ground){
   if(inside==='beam'){// The roof tree has come down with one end still on the gable, and two pairs of couples lie under it.
    const s=ends[1]==='g'?1:-1,c=mix3(silver,old,.3*q());limb(wood,[spot(s*(wide/2-.5),2.15,3.45),spot(s*wide*.10,2.0,2.05),spot(-s*(wide/2-1.3),1.7,.22)],.135,.105,low?6:9,c,.08,L.boards);for(const [a,b] of [[.28,-1],[.10,1],[-.12,-1]] as const)limb(wood,[spot(s*wide*a,2.1,1.35+a*3.6),spot(s*wide*(a+.02),2.1+b*1.1,.9+a*2),spot(s*wide*(a+.05),2.15+b*1.75,a>0&&b>0?1.75:.18)],.085,.06,low?5:7,mix3(silver,old,q()),.10,L.boards)}
  }
- for(const [name,list] of Object.entries(at)){const f=piece(name),wide=name==='gable'||name==='stump'?deep:long;nearRows(root,houseMaterial(0),list,'Croft walls '+name,low?[{g:f.far,to:190}]:[{g:f.near,to:26},{g:f.far,from:26,to:330}],{g:f.far.clone(),to:low?60:100,near:30},tones[name]);void wide}
+ for(const [name,list] of Object.entries(at)){const f=piece(name),wide=name==='gable'||name==='stump'?deep:long;nearRows(root,houseMaterial(0),list,'Croft walls '+name,low?[{g:f.far,to:190}]:[{g:f.near,to:23},{g:f.far,from:23,to:330}],{g:f.far.clone(),to:low?60:100,near:30},tones[name]);void wide}
  const heart=new Kit();stone(heart,0,-.3,0,1,.8,.85,[1,1,1],3.7,0,0,6);const rubble=loose.filter(e=>g.free(e.x,e.v)>4.9+e.s);
  if(rubble.length)nearRows(root,houseMaterial(0),rubble.map(e=>new T.Matrix4().compose(new T.Vector3(e.x,r.height(e.x,e.v)+.02,-e.v),new T.Quaternion().setFromEuler(new T.Euler((q()-.5)*.8,q()*6.283,(q()-.5)*.8)),new T.Vector3(e.s*(1+.6*q()),e.s*(.7+.4*q()),e.s*(.9+.4*q())))),'Fallen stones',[{g:heart.geometry(),to:low?60:110}],undefined,rubble.map(()=>{const v=.7+.6*q(),l=q()<.3?.3:0;return new T.Color().setRGB(schist[0]*v,schist[1]*v*(1+l*.3),schist[2]*v)}))
  rocks(root,lintels,low,'Lintels')
@@ -108,6 +108,6 @@ export function clapper(g:Ground){
  // A stone on end beside it, so that one finds it in the snow.
  {const a=at(1.6,first+.55);if(g.free(a.x,a.v)>5.2)list.push({x:a.x,v:a.v,y:r.height(a.x,a.v),turn:a.t+.5,h:1.75,wide:.55,thick:.30,lean:[.05,.04],seed:77.7})}
  rocks(root,list,low,'Clapper bridge')
- const heath:Spot[]=[],sedge:Spot[]=[];for(let i=0,n=low?90:420;i<n;i++){const M=o.from+4+(o.to-o.from-8)*q(),[a,h]=creekAt(o,M),near=q()<.62,off=near?a+(q()<.5?-1:1)*(h+.15+1.2*q()*q()):(q()<.5?-1:1)*(4.8+15*q()),e=g.at(M,c.side*off);if(e.free<4.65||!e.seen||inStream(r,e.x,e.v,.12)||abs(M-m)<1.2&&abs(off-mid)<3.2)continue;const wide=noise(e.x*.17+2,e.v*.17);if(near&&q()<.55)sedge.push({x:e.x,y:e.y-.02,z:-e.v,s:.75+.55*q()});else if(wide>.46)heath.push({x:e.x,y:e.y-.02,z:-e.v,s:.7+.6*q()})}
+ const heath:Spot[]=[],sedge:Spot[]=[];for(let i=0,n=low?300:1500;i<n;i++){const M=o.from+4+(o.to-o.from-8)*q(),[a,h]=creekAt(o,M),near=q()<.62,off=near?a+(q()<.5?-1:1)*(h+.15+1.2*q()*q()):(q()<.5?-1:1)*(4.8+15*q()),e=g.at(M,c.side*off);if(e.free<4.65||!e.seen||inStream(r,e.x,e.v,.12)||abs(M-m)<1.2&&abs(off-mid)<3.2)continue;const wide=noise(e.x*.17+2,e.v*.17);if(near&&q()<.55)sedge.push({x:e.x,y:e.y-.02,z:-e.v,s:.75+.55*q()});else if(wide>.46)heath.push({x:e.x,y:e.y-.02,z:-e.v,s:.7+.6*q()})}
  growStems(root,'heath',heath,clock,low,'Heather at the burn');growStems(root,'sedge',sedge,clock,low,'Moor grass at the burn');void placeProp
 }

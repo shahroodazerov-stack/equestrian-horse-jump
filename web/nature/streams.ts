@@ -66,6 +66,8 @@ export function streams(sc:T.Scene,root:T.Object3D,r:Relief,{key,fill,sun,clock,
  const way=wayOf(r),p:[number,number,number]=[0,0,0]
  for(const [no,o] of roomsOf(r.c).entries()){
   const c=o.creek;if(!c?.steps)continue
+  // Peat water falls in threads and rings, it does not boil.
+  const brown=r.c.land==='heather'
   const dm=low?.95:.42,cols=low?7:15,pos:number[]=[],run:number[]=[],deed:number[]=[],idx:number[]=[],steps=stepsOf(o),rocks=stonesIn(r,o),n=Math.floor((o.to-o.from-4)/dm)
   const spray:number[]=[]
   for(let i=0;i<=n;i++){
@@ -75,7 +77,7 @@ export function streams(sc:T.Scene,root:T.Object3D,r:Relief,{key,fill,sun,clock,
     let white=0,lift=0;for(const s of steps){const a=m-s.m,big=s.drop/.30,rag=.8*(noise(d*1.4+s.m,3)-.5);if(a>-.7&&a<9)white=Math.max(white,big**.5*(a<.15?smooth(-.55,.15,a-rag*.3)*.92:Math.exp(-Math.max(0,a-.75+rag)/(1.5+1.3*big))));if(a>.4&&a<5)lift+=.075*big*Math.sin((a-.4)*3.3+d*.8)*Math.exp(-(a-.4)/1.5)}
     // A stone parts the water: a cushion before it, two threads and a slick behind it.
     for(const s of near){const a=m-s.m,e=Math.abs(d-s.d),w=s.s*.62;if(a>-w*2&&a<.1)white=Math.max(white,.66*smooth(w*1.9,w*.9,Math.hypot(a,e)));if(a>=0&&a<4.5)white=Math.max(white,.80*Math.exp(-a/(1.0+1.7*s.s))*smooth(.34,.04,Math.abs(e-w*(.80+.10*a))));if(a>-.6&&a<.5&&e<w*1.5)lift+=.035*smooth(w*1.6,w*.6,Math.hypot(a,e))}
-    const bank=smooth(half+.6,half-.35,Math.abs(d));pos.push(p[0],y+lift*bank,-p[1]);run.push(m,d);deed.push(white,.35+1.9*Math.min(1,fall*2.4)+.7*Math.min(1,white),bank,Math.min(1,fall))
+    const bank=smooth(half+.6,half-.35,Math.abs(d));pos.push(p[0],y+lift*bank,-p[1]);run.push(m,d);deed.push(white*(brown?.62:1),.35+1.9*Math.min(1,fall*2.4)+.7*Math.min(1,white),bank,Math.min(1,fall))
     if(!low&&white>.8&&fall>.25&&j%2===0&&i%1===0&&bank>.8)spray.push(p[0],y,-p[1],p[2])
    }
    if(i)for(let j=1;j<=cols;j++){const a=i*(cols+1)+j,b=a-cols-1;idx.push(b-1,b,a-1,a-1,b,a)}
@@ -123,7 +125,7 @@ function water(sc:T.Scene,r:Relief,{key,fill,sun,clock,low}:Air){
     float foam=smoothstep(1.02-.98*much,1.30-.86*much,net*.80+.30*(fine_-.4)+.16*body_);foam=max(foam,smoothstep(.40,.66,cord+.30*white)*smoothstep(.10,.42,fall));
     // Rags of it turn in the pools and gather at the edge.
     foam=max(foam,.60*smoothstep(.80,.95,net*.62+.50*body_+.20*(1.-bank))*smoothstep(.56,.74,noise(vec2(q.x*.21,q.y*.5)+7.)));foam*=smoothstep(.0,.42,bank+.15*(fine_-.5));
-    float shade=.58+.55*(fine_*.5+net*.5)+.24*cord*step(.1,fall);vec3 w=vec3(.78,.83,.84)*.3183*(key*(.52*open_+.06)*(.74+.4*dot(n,sun))+fill*1.05)*shade;
+    float shade=.58+.55*(fine_*.5+net*.5)+.24*cord*step(.1,fall);vec3 w=vec3(${peat?'.50,.47,.40':'.78,.83,.84'})*.3183*(key*(.52*open_+.06)*(.74+.4*dot(n,sun))+fill*1.05)*shade;
     // Under the foam the water is full of air and glows green.
     float milk=smoothstep(.25,1.,white)*(1.-foam)*.55*bank;col=mix(col,mix(w,w*vec3(${peat?'1.05,.80,.52':'.62,.92,.86'}),.8)*.62,milk);cover=mix(cover,1.,milk*.85);
     col=mix(col,w,foam*.96);cover=mix(cover,1.,foam*.96);
