@@ -24,7 +24,8 @@ export function floorOf(r:Relief){
  return {uniforms:{trunkMap:{value:m}},shader:`
   uniform sampler2D trunkMap;
   // How much litter lies here. wood is the cover of crowns, n1 the fine noise of the place.
-  float littered(vec2 q,float wood,float n1){return smoothstep(.10,.40,wood+(.40*(noise(q*.31+51.)-.5)+.24*(noise(q*1.17+9.)-.5)+.20*(n1-.5))*smoothstep(.0,.10,wood));}
+  // Bluegrass under a single oak stays a lawn: it is mown and raked, and the leaves lie only where crowns close.
+  float littered(vec2 q,float wood,float n1){return smoothstep(${r.c.land==='bluegrass'?'.34,.70':'.10,.40'},wood+(.40*(noise(q*.31+51.)-.5)+.24*(noise(q*1.17+9.)-.5)+.20*(n1-.5))*smoothstep(.0,.10,wood));}
   // x: bare soil around a trunk, y: how far a root stands out, zw: which way it falls off.
   vec4 rootAt(vec2 q){
    vec2 g=(q-vec2(${r.box.x.toFixed(2)},${r.box.y.toFixed(2)}))/${cell.toFixed(1)}-.5;ivec2 c=ivec2(floor(g));vec4 o=vec4(0.);

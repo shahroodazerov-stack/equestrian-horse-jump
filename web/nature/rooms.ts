@@ -66,7 +66,10 @@ export const rooms:Record<string,readonly Room[]>={
  // stand of the pines that were always there, count for more than a forest would.
  heather:[
   {kind:'open',name:'Ring of stones',from:106,to:166,near:9,place:'ring',wild:0,way:2.9},
+  {kind:'open',name:'Peat burn',from:299,to:366,near:9,place:'clapper',wild:14,creek:{side:1,off:8.5,wide:1.25,drop:.52,fall:.25,steps:12,stones:0},lone:[[322,-6.9,'birch1',13,.95]],line:[['dry',-1,6.0,299,352]],way:3.2},
   {kind:'wood',name:'Birch glen',from:662,to:783,deep:32,near:5.7,step:3.6,roof:[['birch1',15.5,.62,.95],['pine3',18,.16],['birch1+',15,.22,.95]],front:[['birch1',16.5,.5,.9]],mid:[['birch1',12.5,.45],['birch2',10.5,.35],['birch1+',12,.2]],young:[['birch2',5.6,.7],['birch1',6,.3]],brush:[['hazel1',1.7,.36],['briar0',1.2,.40],['bush1',1.1,.24]],full:[15,22,16,22],bank:[.95,.6],dead:7,stones:16,way:3.1,beams:12},
+  {kind:'open',name:'Deserted street',from:1530,to:1631,near:9,place:'clachan',wild:19,lone:[[1556,-9.6,'birch2',7.5,.8],[1601,9.4,'birch2',6.5,.8]],way:3.0},
+  {kind:'open',name:'Peat cutting',from:1686,to:1763,near:9,place:'peatbank',wild:12,things:[['peats',1700,8.6],['peats',1706,8.9,.3,.85],['peats',1722,-9.0,.2],['peats',1729,-8.8],['peats',1744,8.8,.2,.9]],way:3.0},
   {kind:'open',name:'Two pines',from:1828,to:1926,near:7.6,step:34,line:[['dry',1,5.9,1832,1880],['posts',-1,5.8,1874,1922]],roof:[['pine3',18,.6],['pine4',15,.4]],stones:8,way:4.4},
   {kind:'hollow',name:'Drove road',from:2050,to:2145,deep:22,near:8.6,roof:[['birch2',9.5,1]],mid:[['birch2',8,1]],young:[['birch2',4.5,1]],brush:[['hazel1',1.9,.5],['briar0',1.3,.5]],full:[2,2,2,16],bank:[1.55,1.35],top:'wall',stones:10,way:3.1},
   {kind:'wood',name:'Old pines',from:2650,to:2772,deep:36,near:6.0,step:6.5,roof:[['pine3',18.5,.62],['pine4',15,.38]],mid:[['pine4',12.5,.5],['pine3',13.5,.35],['birch2',8.5,.15]],young:[['pine4',5.5,.6],['birch2',4.5,.4]],brush:[['briar0',1.0,.4],['bush1',1.0,.35],['hazel1',1.4,.25]],full:[11,9,7,14],bank:[.7,1.0],roots:true,dead:7,stones:12,way:3.3,beams:9}
@@ -93,6 +96,7 @@ export const rooms:Record<string,readonly Room[]>={
  alps:[
   {kind:'wood',name:'Old spruces',from:684,to:800,deep:36,near:6.2,step:5.2,roof:[['spruce1',29,.40,.95],['spruce4',26,.34,.95],['pine1',25,.26]],front:[['spruce1',31,.6,.9],['pine1',26,.4]],mid:[['spruce1',19,.46],['spruce4',17,.24],['spruce3',15,.30]],young:[['spruce3',6,.7],['spruce0',7,.3]],brush:[['hazel1',1.8,.4],['briar0+',1.2,.6]],full:[12,20,12,18],bank:[.8,.55],roots:true,dead:9,stones:22,way:3.1,beams:14},
   {kind:'wood',name:'Aspens',from:1757,to:1894,deep:30,near:5.7,step:3.1,roof:[['birch1+',17,.8,.9],['birch2+',14,.2,.9]],front:[['birch1+',18.5,.8,.85]],mid:[['birch1+',14,.6,.9],['birch2+',11.5,.4]],young:[['birch2+',5.5,.8],['spruce3',5,.2]],brush:[['hazel1',1.6,.5],['briar0+',1.1,.5]],full:[18,26,14,16],dead:6,stones:7,way:3.2,beams:10},
+  {kind:'open',name:'Beaver pond',from:1080,to:1157,near:9,place:'pond',wild:12,pond:{side:-1,at:1150,drop:.55,deep:1.2,shore:[[1086,19,25],[1093,14.5,31],[1101,10.6,37],[1110,8.5,42],[1122,7.5,45],[1135,7.0,44],[1146,7.0,38],[1152,7.3,30],[1156,9,22]]},way:3.4},
   {kind:'open',name:'The burn',from:2166,to:2332,near:8.6,place:'burnt',wild:27,creek:{side:1,off:8.9,wide:2.35,drop:.42,fall:.75,steps:12,stones:0},line:[['split',-1,5.4,2170,2206],['split',-1,5.5,2268,2300]],way:3.5},
   {kind:'screen',name:'Lane between split rails',from:2660,to:2788,deep:20,near:9.5,line:[['split',0,5.7]],mid:[['birch1+',12,.6],['spruce3',12,.4]],young:[['birch2+',5,1]],brush:[['hazel1',1.7,.5],['briar0+',1.2,.5]],full:[0,4,4,14],things:[['logs',2694,7.6],['gate',2741,-6.3]],way:3.2}
  ],
@@ -123,7 +127,7 @@ export const rooms:Record<string,readonly Room[]>={
  ]
 }
 // Where the field comes up to the way on both sides: from, to, and how far it reaches.
-export const sown:Record<string,readonly (readonly [from:number,to:number,near:number,deep:number])[]>={lavender:[[2280,2382,5.5,7.4]]}
+export const sown:Record<string,readonly (readonly [from:number,to:number,near:number,deep:number])[]>={lavender:[[2280,2382,5.5,10.9]]}
 // The rooms first, and then what stands between them: a room keeps its number, and with it its trees.
 const all=new Map<string,readonly Room[]>()
 export const roomsOf=(c:Course)=>{const id=c.land??'';let l=all.get(id);if(!l)all.set(id,l=[...rooms[id]??[],...passages[id]??[]]);return l}
@@ -174,8 +178,8 @@ export function cutCreeks(c:Course,g:{x0:number,z0:number,nx:number,nz:number,st
   for(let j=Math.max(0,Math.floor((-v1-far-g.z0)/g.step));j<=Math.min(g.nz-1,Math.ceil((-v0+far-g.z0)/g.step));j++)for(let i=Math.max(0,Math.floor((x0-far-g.x0)/g.step));i<=Math.min(g.nx-1,Math.ceil((x1+far-g.x0)/g.step));i++){
    const n=j*g.nx+i,d=g.route[n];if(d<=foot||d>far)continue
    const [m,off]=beside(l,g.x0+i*g.step,-(g.z0+j*g.step));if(off*o.creek.side<0)continue
-   const [mid,half]=creekAt(o,m),e=Math.abs(Math.abs(off)-mid),top=creekTop(c,way,o,m),k=(1-smooth(half*.7,half+2.6,e))*smooth(foot,6.0,d)*smooth(o.from,o.from+9,m)*(1-smooth(o.to-9,o.to,m)),bed=steep?Math.min(top,creekTop(c,way,o,m+1.4))-.36-.34*noise(m*.33,off*.5):top-.34-.3*noise(m*.21,off*.3)
-   if(k<=0||g.h[n]<bed)continue;g.h[n]+=(bed-g.h[n])*k;if(e<half+.9&&k>.6)g.level[n]=top
+   const [mid,half]=creekAt(o,m),e=Math.abs(Math.abs(off)-mid),top=creekTop(c,way,o,m),k=(1-smooth(half*(steep?.95:.7),half+(steep?2.8:2.6),e))*smooth(foot,6.0,d)*smooth(o.from,o.from+9,m)*(1-smooth(o.to-9,o.to,m)),bed=steep?Math.min(top,creekTop(c,way,o,m+1.4))-.50-.30*noise(m*.33,off*.5):top-.34-.3*noise(m*.21,off*.3)
+   if(k<=0||g.h[n]<bed)continue;g.h[n]+=(bed-g.h[n])*k;if(steep?e<half+4.4&&k>.0:e<half+.9&&k>.6)g.level[n]=top
   }
  }
  for(const o of roomsOf(c)){
@@ -306,6 +310,7 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
     while(lean>.4&&culmHangs(r,clear,x,v,h,lean,turn))lean-=.35
     out.culms.push({x,v,y:r.height(x,v)-.08,h,lean,turn,kind:q()<.4?1:0,tone:.8+.4*q()})}
   }
+  if(o.pond){const e=o.pond,S=e.shore,far=Math.max(...S.map(w=>w[2]))+6;for(let m=S[0][0]-6;m<=S[S.length-1][0]+6;m+=6)for(let off=8;off<far;off+=6)if(pondEdge(o,m,off)<4){way.point(m,e.side*off,p);keep.push({x:p[0],v:p[1],r:4.4})}}
   if(o.wild)for(let m=o.from-4;m<=o.to+4;m+=6)for(const side of sides)for(let off=6;off<o.wild;off+=6.5){way.point(m,side*off,p);keep.push({x:p[0],v:p[1],r:4.4})}
   if(!wood)continue
   // Nobody else plants here.

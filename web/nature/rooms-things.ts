@@ -6,6 +6,7 @@ import {Kit,L,houseMaterial,type C,type P} from '../wild-houses'
 import {noise,smooth,type Relief} from '../wild-relief'
 import {rand} from '../mesh'
 import {roster} from '../crowd'
+import {ringKeep} from './gneiss'
 import {blades,hull,limb,log,mix3,put,stone,tone,turned} from './place-kit'
 import {lantern} from './places-far'
 import {placeProp} from './props'
@@ -18,7 +19,7 @@ type Lay={k:Kit,q:Q,low:boolean,at:(x:number,z:number)=>number,land:string}
 const {sin,cos,PI,abs,min,max}=Math
 const grey:C=[.30,.27,.225],silver:C=[.40,.375,.33],weed:C=[.055,.085,.022],tar:C=[.045,.040,.036],red:C=[.56,.085,.030],ink:C=[.030,.027,.025],rust:C=[.17,.075,.035],rope:C=[.36,.29,.18]
 // Half the length of the long ones, along the way.
-const reach:Record<string,number>={logs:2.9,bales:2.0,peats:2.0,boat:3.0,dinghy:2.6,jetty:1.2,gate:1.9,jizo:2.7,hives:3.0,pots:1.8,pillar:1.9}
+const reach:Record<string,number>={logs:2.9,bales:2.0,peats:2.0,boat:3.0,dinghy:2.6,jetty:1.2,gate:1.9,jizo:2.7,hives:3.0,pots:1.8,pillar:1.9,roller:2.3,trunk:4.2,helicon:1.6,creels:1.5,stack:2.2}
 const builds:Record<string,(o:Lay)=>void>={
  // Two rows of oak piles with planks between them, that once held the beach. The sea has taken every third.
  groyne:({k,q,at,low})=>{
@@ -72,6 +73,14 @@ const builds:Record<string,(o:Lay)=>void>={
  bales:({k,q,at,low})=>{const n=low?9:18;for(const [x,z,up] of [[-.95,.9,0],[.95,.95,0],[.02,.95,1]] as const){const R=.78,y=at(x,z)+R*(up?2.62:.96),w=1.15,c:C=[.47,.335,.120],t=.05*(q()-.5);for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,p=(e:number,s:number):P=>[x+R*cos(e),y+R*sin(e),z+s*w/2+t*cos(e)];k.face(p(a,1),p(a,-1),p(b,-1),p(b,1),L.hay,c,.9+.2*q());for(const s of [-1,1])k.tri([x,y,z+s*w/2],s>0?p(a,1):p(b,-1),s>0?p(b,1):p(a,-1),L.hay,tone(c,.86))}}},
  // Beehives in the lavender, painted by whoever had paint.
  hives:({k,q,at,low})=>{for(let i=0;i<(low?3:6);i++){const x=-2.6+i*1.02+.12*q(),z=.45+.3*q(),y=at(x,z),c=([[.42,.50,.50],[.62,.52,.22],[.60,.57,.50],[.30,.40,.44]] as C[])[Math.floor(q()*4)];k.box(x,y+.16,z,.56,.10,.50,L.boards,grey);for(let j=0;j<2+(i%2);j++)k.box(x,y+.36+.28*j,z,.50,.265,.44,L.boards,tone(c,.9+.1*j),.02*(q()-.5));const t=y+.36+.28*(2+(i%2))-.10;k.box(x,t,z,.58,.05,.52,L.plain,[.36,.37,.37]);if(q()<.6)stone(k,x+.05,t+.02,z,.20,.11,.16,[.34,.31,.26],i,q(),0,5)}},
+ // The stone roller that went over these fields behind an ox: limestone in a frame of oak, its pole in the grass, a wheel of
+ // the hoe beside it. Nobody has moved it since there are tractors, and the grass has grown through.
+ roller:({k,q,at,low})=>{const n=low?10:20,R=.37,y=at(-.6,.8)+R-.04,c:C=[.40,.355,.275],ring=(X:number,a:number,s:number):P=>[X,y+R*s*sin(a),.8+R*s*cos(a)];for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI;for(let j=0;j<4;j++){const u=-1.25+j*.325,v=u+.325,s=j===0?.955:1,t=j===3?.955:1;k.face(ring(u,a,s),ring(v,a,t),ring(v,b,t),ring(u,b,s),L.stucco,tone(mix3(c,[.17,.18,.10],.45*max(0,sin(a))*q()),.88+.18*q()),.5)}for(const [X,e] of [[-1.25,-1],[.05,1]] as const)k.tri([X,y,.8],ring(X,e>0?b:a,.955),ring(X,e>0?a:b,.955),L.stucco,tone(c,.78))}
+  for(const X of [-1.36,.16])k.beam([X,y+.02,.18],[X,y+.05,1.42],.075,L.boards,mix3(grey,silver,.4),.10);for(const Z of [.20,1.40])k.beam([-1.42,y+.04,Z],[.24,y+.04,Z],.07,L.boards,mix3(grey,silver,.7),.09);for(const X of [-1.27,.07])k.box(X,y,.8,.07,.09,.09,L.plain,rust)
+  limb(k,[[.2,y+.02,.8],[1.2,at(1.2,.85)+.20,.88],[2.35,at(2.35,.95)+.07,.98]],.055,.045,low?5:8,silver,.10,L.boards,true)
+  // An iron wheel leans on it.
+  const m=low?10:22,W=.40,wy=at(-1.9,.9)+W*.94;let was:P|undefined;for(let i=0;i<=m;i++){const a=i/m*2*PI,e:P=[-1.86+.20*sin(a),wy+W*sin(a)*.95,.9+W*cos(a)];if(was)k.beam(was,e,.022,L.plain,rust,.045);was=e;if(i%(low?2:3)===0)k.beam([-1.86,wy,.9],e,.013,L.plain,rust)}
+  if(!low)for(let i=0;i<34;i++){const x=-2.2+4.2*q();blades(k,x,at(x,.8)-.03,.15+1.4*q(),.30+.22*q(),q()<.5?[.34,.27,.12]:[.17,.19,.06],q,6)}},
  // Two stone posts and what is left of the wall between them; terracotta on one.
  pillar:({k,q,at,low})=>{for(const x of [-1.5,1.5]){const y=at(x,.5);k.box(x,y+.85,.5,.62,2.0,.62,L.rubble,[.42,.34,.23]);k.box(x,y+1.90,.5,.76,.13,.76,L.stucco,[.46,.40,.30]);if(x>0)turned(k,x,.5,[[.16,y+1.96],[.27,y+2.10],[.30,y+2.34],[.22,y+2.52],[.27,y+2.60]],low?7:14,L.stucco,[.42,.17,.075])}void q}
 }
@@ -132,7 +141,10 @@ function lineOf_(k:Kit,r:Relief,way:ReturnType<typeof wayOf>,what:string,side:nu
  else for(let m=a;m<b;m+=low?1.5:.5){if(o.creek){const [c,h]=creekAt(o,m);off=c-h-.35}const thick=smooth(.42,.62,noise(m*.12+no,side*3));if(thick<=0)continue;for(let c=0,n=low?1:2;c<n;c++){const e=at(m+.4*q(),.8*(q()-.5));if(!e)continue;for(let i=0,many=Math.round((low?6:12)*thick);i<many;i++){const h=(.65+.65*q())*(.6+.4*thick),b=q()*6.283,l=h*(.10+.30*q()),w=.008+.007*q(),x=e[0]+.5*(q()-.5),z=e[2]+.5*(q()-.5),y=e[1]-.06,X=x+l*Math.cos(b),Z=z+l*Math.sin(b),s=[-w*Math.sin(b),w*Math.cos(b)],t=mix3([.10,.17,.040],[.30,.25,.10],q()*q());k.tri([x-s[0],y,z-s[1]],[x+s[0],y,z+s[1]],[X,y+h,Z],L.plain,t,[0,0],[0,0],[0,0],.6+.7*q());if(q()<.22)k.beam([X-l*.12*Math.cos(b),y+h*.86,Z-l*.12*Math.sin(b)],[X,y+h*1.02,Z],.020,L.plain,[.13,.075,.035])}}}
 }
 // Nobody of the public stands in the water that a room has brought here.
-export function dryFeet(r:Relief){const way=wayOf(r),wet=roomsOf(r.c).filter(o=>o.creek||o.pond);if(wet.length)for(let i=roster.length-1;i>=0;i--){const p=roster[i],m=way.nearest(p.x,-p.z);if(wet.some(o=>m>o.from-2&&m<o.to+2)&&inStream(r,p.x,-p.z,1.4))roster.splice(i,1)}}
+export function dryFeet(r:Relief){
+ // The ring of stones is empty when he comes.
+ const ring=ringKeep(r);for(let i=roster.length-1;i>=0;i--)if(ring.some(o=>Math.hypot(roster[i].x-o.x,roster[i].z+o.v)<o.r))roster.splice(i,1)
+ const way=wayOf(r),wet=roomsOf(r.c).filter(o=>o.creek||o.pond);if(wet.length)for(let i=roster.length-1;i>=0;i--){const p=roster[i],m=way.nearest(p.x,-p.z);if(wet.some(o=>m>o.from-2&&m<o.to+2)&&inStream(r,p.x,-p.z,1.4))roster.splice(i,1)}}
 // The water of a creek or a burn, and the stones in its bed.
 function creek(root:T.Object3D,r:Relief,o:Room,no:number,clock:T.IUniform<number>,low:boolean){
  const way=wayOf(r),c=o.creek!,p:[number,number,number]=[0,0,0],pos:number[]=[],uv:number[]=[],index:number[]=[],sea=r.c.land==='shore',q=rand(700+no),cols=6;let j=0,run=0
