@@ -52,10 +52,8 @@ export class Reins{
   return .5-2.1*turn
  }
 }
-// Seconds he greets the stand, and how long the next time has to wait.
-export const greets=2.4,rests=4
-// The hand goes down and comes back, as in the salute, from 0 to 1.
-export const hand=(t:number)=>{const u=max(0,min(1,t*2.4)),v=max(0,min(1,(greets-t)*1.9));return u*u*(3-2*u)*v*v*(3-2*v)}
+// How many seconds the next greeting has to wait: the longest takes a little less (`stand` in web/people/ride-moments.ts).
+export const rests=4
 // How many seconds the ride takes on so many metres.
 export const rides=(metres:number)=>min(44,metres/5.7)
 // --- The lens of the lap --------------------------------------------------------------

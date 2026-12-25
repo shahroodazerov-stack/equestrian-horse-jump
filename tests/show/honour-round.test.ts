@@ -6,14 +6,17 @@ import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {free} from '../../web/show/ground'
-import {Reins,greets,hand,rests,rides} from '../../web/show/honour/lap'
+import {Reins,rests,rides} from '../../web/show/honour/lap'
 import {Marcher,bare,loose} from '../../web/show/honour/march'
 import {cleared,emptied} from '../../web/show/honour/crew'
 import {enough,lane,parade,stride} from '../../web/show/honour/place'
 import {about,bendAt} from '../../web/show/honour/round'
 import {coreFile,newest} from '../../web/riding-core'
 import {plant} from './planted'
-assert.ok(hand(0)===0&&hand(greets)===0&&hand(1.1)>.9&&rests>greets)
+import {lasts,wayOf} from '../../web/people/ride-moments'
+// One greeting is over before the next may begin, and two in a row are never the same, whoever rides.
+assert.ok(rests>lasts.stand)
+for(let who=0;who<6;who++){const five=[0,1,2,3,4].map(n=>wayOf(who,n));assert.equal(new Set(five).size,5);assert.equal(wayOf(who,5),five[0]);assert.notEqual(five[4],five[0])}
 const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 let all=0,courses=0,laps=0,paris=0,halls=0,slowest=0,tight=99,bend=99,near=99,rode=0,sides=0,opened=0,most=0
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){

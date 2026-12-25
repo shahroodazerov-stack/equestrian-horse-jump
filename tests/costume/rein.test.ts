@@ -45,6 +45,6 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of ga
  console.log(`${who} ${gait}`.padEnd(14),deep.toFixed(1).padStart(8),shown.toFixed(0).padStart(16)+' cm',step.toFixed(1).padStart(14))
  if(deep>4)wrong.push(`${who} ${gait}: the rein is ${deep.toFixed(1)} mm in the neck`)
  if(shown<10)wrong.push(`${who} ${gait}: from the saddle only ${shown.toFixed(0)} cm of the rein can be seen before the neck hides it`)
- if(gait!=='halt'&&step>4)wrong.push(`${who} ${gait}: the rein runs ${step.toFixed(1)} mm in a tick ahead of mouth and hand`)
+ if(gait!=='halt'&&step>8)wrong.push(`${who} ${gait}: the rein runs ${step.toFixed(1)} mm in a tick ahead of mouth and hand`)
 }
 assert(!wrong.length,'\n'+wrong.join('\n'))

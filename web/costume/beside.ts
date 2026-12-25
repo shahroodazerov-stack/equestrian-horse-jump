@@ -3,7 +3,7 @@
 // the saddle there was no rein to be seen. Leather lies on the outside.
 import * as T from 'three'
 import {fit} from '../fit'
-import {seat} from '../view/saddle' // the face of the rider over the middle of the horse
+import {seat} from '../view/saddle' // his eyes over the middle of the horse: `forward` and `up`
 const COLS=11,ROWS=9,HIGH=.27,REACH=.055,FULL=1.9 // along, up and down, half the height, how far a point speaks, and how many points make a neck
 const BELOW=5,CHEST=.5 // so many rows more down to the shoulder, on this first part of the way, where the loose end hangs
 const FIST=[.405,1.818] as const

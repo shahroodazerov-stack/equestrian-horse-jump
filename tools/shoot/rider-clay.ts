@@ -38,7 +38,7 @@ async function film(){
  return {actor,show,behind}
 }
 // at and to are metres from the horse here, forward, up and to its right.
-const told=(on:T.Object3D)=>{on.updateMatrixWorld(true);const w=(p:number[])=>new T.Vector3(p[0],p[1],p[2]).applyMatrix4(on.matrixWorld);return {...scene.at?{at:w(scene.at)}:{},...scene.to?{to:w(scene.to)}:{}}}
+const told=(on:T.Object3D)=>{on.updateMatrixWorld(true);const w=(p:number[])=>new T.Vector3(p[0],p[1],p[2]).applyMatrix4(on.matrixWorld);return {...scene.at?{at:w(scene.at)}:{},...scene.to?{to:w(scene.to)}:{},nth:scene.nth,side:scene.side}}
 async function ground(){
  const {actor,show}=await stage(!o.high,o.who??0,o.mode??0,!!scene.moment)
  if(scene.moment)return {actor,behind:undefined,show:(_:unknown,t:number)=>{show({type:99,still:true},t);moment(actor,scene.moment,t,told(actor.root));return show({type:99,still:true},t)}}
@@ -97,7 +97,7 @@ views.forEach((view,row)=>times.forEach((t,k)=>{
   const suit=part==='suit',{open,hands}=m.userData,{color,_rest:rest}=g.attributes
   for(let i=0;i<p.count;i++){
    // As the shader of the suit does it: a hand between two of its states.
-   if(suit&&m instanceof T.SkinnedMesh&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5){hands.place(Math.round(rest.getX(i)*32767),open.value.getComponent(+(p.getZ(i)>0)),v);m.applyBoneTransform(i,v)}
+   if(suit&&m instanceof T.SkinnedMesh&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5){hands.place(Math.round(rest.getX(i)*32767),open.value.slice(5*+(p.getZ(i)>0),5*+(p.getZ(i)>0)+5),v);m.applyBoneTransform(i,v)}
    else if(m instanceof T.SkinnedMesh)m.getVertexPosition(i,v);else v.fromBufferAttribute(p,i)
    v.applyMatrix4(m.matrixWorld).toArray(at,3*i)}
   if(suit){const by:number[][]=pieces.map(()=>[]),x=g.index!;for(let i=0;i<end;i+=3)by[Math.round(rest.getW(x.getX(i))*32.767)].push(x.getX(i),x.getX(i+1),x.getX(i+2));by.forEach((l,k)=>{if(l.length)list.push([at,l,l.length,tones[pieces[k]]??[190,190,190]])});return}
