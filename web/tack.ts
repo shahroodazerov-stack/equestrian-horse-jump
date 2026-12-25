@@ -11,6 +11,7 @@ import {bootColours,legBoot} from './costume/leg-boot'
 import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
+import {dyed} from './costume/dye'
 import {swell} from './horse/flex'
 import {filmOf,workOf} from './hide'
 import {dirty} from './horse/soil'
@@ -177,7 +178,7 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
  const root=new T.Group();root.name='Tack'
  const o=k.turnout,dress=k.mode===1,black=new T.Color().setRGB(...hides.black.tone)
  // White under the saddle for dressage, edged in the colour of the yard.
- const cloth=new T.Color(dress?'#f4f3ee':o.pad),binding=new T.Color(dress?o.pad:o.binding),cord=new T.Color(o.cord),cap=new T.Color(dress?'#f4f3ee':o.cap),guards=new T.Color(o.guard)
+ const cloth=dyed(new T.Color(dress?'#f4f3ee':o.pad)),binding=dyed(new T.Color(dress?o.pad:o.binding)),cord=new T.Color(o.cord),cap=dyed(new T.Color(dress?'#f4f3ee':o.cap)),guards=new T.Color(o.guard)
  const {tone,seam}=hides[k.leather]
  const make:Record<Part,()=>T.Material>={
   leather:()=>sewn(new T.Color().setRGB(...tone),new T.Color().setRGB(...seam)),

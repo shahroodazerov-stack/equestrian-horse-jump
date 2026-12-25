@@ -29,7 +29,7 @@ export function shareSun(){
    directLight.color*=followSpot(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
    #endif
    #elif UNROLLED_LOOP_INDEX == 2
-   directLight.color*=followSpot(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
+   directLight.color*=followSpot(vec3(directionalLightShadows[ 1 ].shadowBias,directionalLights[ 1 ].color.g,directionalLightShadows[ 1 ].shadowNormalBias),cameraPosition-vViewPosition*mat3(viewMatrix),inverseTransformDirection(directLight.direction,viewMatrix));
    #elif UNROLLED_LOOP_INDEX == 1
    // The distant light carries the clouds and gives no light of its own.
    if(directionalLights[ 1 ].color.g<=0.)directLight.color=vec3(0.);
@@ -44,14 +44,18 @@ export function shareSun(){
 // and blue are the metres along x and z, green is minus ten less the half width of the beam.
 // Round it lies the ring of the second operator, who has the whole line in his: wider, much
 // weaker, with the same clean edge.
+// On the lap of honour each lamp goes with a horse of its own and has no ring round it. The
+// place of the second one travels in the two offsets of the distant shadow, which has nothing to
+// throw while the house lights are down.
 export const beams={high:1.25,wide:5.4,share:.30,edge:.045}
-export const spotAt=(light:T.DirectionalLight,x:number,z:number,half:number)=>{light.intensity=1;light.color.setRGB(x,-10-half,z)}
+export const spotAt=(light:T.DirectionalLight,x:number,z:number,half:number,other:readonly [number,number]=[x,z],lap=false)=>{light.intensity=1;light.color.setRGB(x,(lap?-20:-10)-half,z);light.shadow.bias=other[0];light.shadow.normalBias=other[1]}
 const followShader=`
  float followSpot(vec3 where,vec3 at,vec3 lamp){
   if(where.g>=-8.)return 1.;
   vec3 v=at-vec3(where.r,${beams.high},where.b);v-=lamp*dot(v,lamp);
-  float r=length(v),half_=-10.-where.g,in_=1.-smoothstep(half_*(1.-${beams.edge}),half_*(1.+${beams.edge}),r);
-  return max(in_*(1.-.22*r*r/(half_*half_)),${beams.share.toFixed(2)}*(1.-smoothstep(${(beams.wide*(1-beams.edge)).toFixed(3)},${(beams.wide*(1+beams.edge)).toFixed(3)},r)));
+  float r=length(v),half_=-10.-where.g,ring_=half_>9.?0.:${beams.share.toFixed(2)};if(half_>9.)half_-=10.;
+  float in_=1.-smoothstep(half_*(1.-${beams.edge}),half_*(1.+${beams.edge}),r);
+  return max(in_*(1.-.22*r*r/(half_*half_)),ring_*(1.-smoothstep(${(beams.wide*(1-beams.edge)).toFixed(3)},${(beams.wide*(1+beams.edge)).toFixed(3)},r)));
  }
 `
 

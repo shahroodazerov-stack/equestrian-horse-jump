@@ -10,6 +10,7 @@ import {bumpOf,crested,facing,foam,hardware,linen,polished,shell,stretch,studs,s
 import {homeJacket} from './costume/home-jacket'
 import {endNeck} from './costume/neck'
 import {readFolds,sleeves,type Folds} from './costume/sleeve'
+import {dyed} from './costume/dye'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {picture as photo} from './view/textures'
@@ -105,9 +106,9 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  const rgb=(h:number)=>new T.Color(h)
  const [hairTone,tip]=(hairs[kit.hair]??hairs.brown).map(rgb),ink=(h:string)=>new T.Color(h)
  // A tailcoat is dark whatever the colours of the yard.
- const coat=ink(kit.jacket)
+ const coat=dyed(ink(kit.jacket))
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
- const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
+ const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):dyed(ink(kit.collar)).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):home?ink(home.jacket):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),shade=noShade()
  // The sun that has crossed a hair comes out redder than it went in. Even a red head is not as red as that.
@@ -126,7 +127,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
   ...(home?[]:xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>facing(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk',which):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet,which)],['hard',()=>hardware(xc||!!home,kit.buttons)]]
- const bare={value:0},sleeve={bare_:bare},jaw={value:new T.Vector4()},open={value:new T.Vector2(SOFT,SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
+ const bare={value:0},sleeve={bare_:bare},jaw={value:new T.Vector4()},open={value:Array<number>(10).fill(SOFT)},cloth=drape(),cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,jaw,hands,open,cloth,sleeve),low,()=>cloth.stood.value.x>.5)
  cut.name='Rider suit';cut.userData.bare=bare;Object.assign(cut.userData,{jaw,open,hands,sleeve});jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  const fromSaddle=sleeves(folds,{tone:xc?silk:coat,cloth:xc||home?'silk':'wool',pipe:!xc&&kit.piping==='piped'?ink(kit.pipe):undefined,stud:studs[kit.buttons]},low,V(fit.elbowR).distanceTo(V(fit.wristR)));fromSaddle.root.userData.saddle=true;root.add(fromSaddle.root)
  let dark:ReturnType<typeof faceShadow>|undefined
@@ -187,8 +188,10 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  function feel(f:Partial<Record<Shape,number>>){given_=lift+(1-lift)*(f.wide??0);cut.userData.jaw.value.w=f.jaw??0;shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,i===WIDE?given_:f[n]??0))}
  // The fist round the rein: 0 the fingers open as when one gives it, .5 the soft fist of every
  // stride, 1 closed hard. And the hand that lets go of it altogether and lies flat, 0 to 1.
- const fist=[.5,.5],straight=[0,0],held=(side:number)=>{open.value.setComponent(side,stateOf(fist[side],straight[side]))}
+ const fist=[.5,.5],straight=[0,0],held=(side:number)=>{open.value.fill(stateOf(fist[side],straight[side]),5*side,5*side+5)}
  const grip=(side:number,closed:number)=>{fist[side]=closed;held(side)},spread=(side:number,much:number)=>{straight[side]=much;held(side)}
+ // Each finger by itself, thumb first, in the states of hands.ts: 2 open, 3 the soft fist, 4 closed hard. much: how far that counts.
+ const finger=(side:number,states:readonly number[],much=1)=>{for(let i=0;i<5;i++){const k=5*side+i;open.value[k]+=much*(states[i]-open.value[k])}}
  // An iron without a boot in it: where its eye is and how it is turned. Undefined puts it
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
@@ -240,5 +243,5 @@ export function rider(asked:number,mode:number,low:boolean,given:Dressed){
  }
  // Where the rein comes out of each fist over the first finger, and which way it goes on.
  const thumbs=arms.map(({S,hand})=>{const at=(n:string)=>V((fit as unknown as Record<string,P3>)[n+S]).applyMatrix4(hand),over=at('over');return {over,way:over.clone().sub(at('under')).normalize()}})
- return {root,fit,room,thumbs,drive,iron,look,feel,spread,grip,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
+ return {root,fit,room,thumbs,drive,iron,look,feel,spread,grip,finger,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
 }

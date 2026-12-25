@@ -43,6 +43,19 @@ for(const stage of [0,1]){
  assert.ok(left.dot(face)<-.6&&left.x*way.x<0,'and one from behind, over the other shoulder: '+left.toArray().map(v=>v.toFixed(2)))
  // Both sit on something that is there: under the vault, on a truss and on a wall.
  for(const [x,y,z] of [operators.front,operators.back])assert.ok(y<height(x)-1&&Math.abs(x)<gallery.d[1]&&z>-gallery.d[0])
+ // On the lap each lamp has one horse: the player, who came second, and the winner in front of him.
+ {
+  const far=h.far,second=h.sc.getObjectByName('Lamps on the left') as T.DirectionalLight,guest=new T.Object3D(),body=new T.Object3D(),bone=new T.Bone()
+  guest.name='Placed 1';body.name='Thalia';bone.name='Spine';Object.assign(body,{skeleton:{bones:[bone]}});bone.position.set(19,1.2,-30);guest.add(body,bone);h.sc.add(guest);guest.updateMatrixWorld(true)
+  // He rides towards the great stair, and the man above the stair has him in the face.
+  const lap=new Float32Array(80);lap[1]=19;lap[2]=18;lap[3]=0;lap[4]=6;h.part.update!(lap)
+  const on=(l:T.DirectionalLight)=>[l.target.position.x,l.target.position.z]
+  assert.deepEqual([on(second),on(h.sun)],[[19,-18],[19,-30]]);assert.ok(from(second).z<-.6,'from the front')
+  assert.deepEqual(far.color.toArray(),[19,-20-operators.lap,-30]);assert.deepEqual([far.shadow.bias,far.shadow.normalBias],[19,-18],'the second pool')
+  // He keeps his lamp round the bend, and all of it is gone with the prize-giving.
+  lap[3]=Math.PI;h.part.update!(lap);assert.deepEqual(on(second),[19,-18])
+  h.sc.remove(guest);back();assert.deepEqual([far.shadow.bias,far.shadow.normalBias],[0,0]);honourLight(h.sc)
+ }
  h.part.update!(at)
  back();const after=seen(h)
  assert.ok(Math.abs(after.paint-ridden.paint)<1e-6);assert.deepEqual({...after,paint:0},{...ridden,paint:0},'the replay has the light of the ride')

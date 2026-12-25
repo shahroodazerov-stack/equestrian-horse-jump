@@ -34,7 +34,12 @@ export const place={
 }
 const texel=.1875
 // Share of the light behind him that the fibres at his outline hand on.
-const fuzz={cloth:'.90',hair:'.36'}
+const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.36'}
+// Only cloth, velvet and a coat have fibres at the outline. Leather, steel, rubber, the thread round a plait,
+// the plait itself and a single hair don't, and most of their edges lie before the horse and not before the
+// sky: there it drew a light line of dots round every plait, strap and rein, seen from the saddle.
+const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^onBeforeCompile/
+const fibres=(id:string)=>fuzz[plain.test(id)?'none':/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':'cloth']
 const pars=`
  uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;
  // How much of a soft round patch of the ground lies in his own shadow.
@@ -76,7 +81,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
-     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:fuzz.cloth};
+     float fuzz_=${fibres(id)};
      float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
@@ -253,13 +258,15 @@ onVenue('bounce',({scene,course,low,sun})=>{
    for(const o of scene.children)if(o.name.startsWith('Placed ')&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }
   const at=shade.bodyAt.value,now=sky()/base;underAt.value.set(at.x,at.y,at.z)
+  // What the sand gives back of the lamps that have no light of their own here.
+  const throws=scene.userData.throws as number??1
   // The box ends at the gate. Behind it he stands under the roof of the lane, and what light
   // there is comes in through the gate. So he rides out of the dark into the hall.
   const lane=dress?0:smooth(60,66,abs(at.z)),kept=1-lane*(1-inLane-(1-inLane)*smooth(.03,.92,openAt(at.x,at.y+.4,at.z)))
-  place.groundSky.value.setScalar(now*kept)
+  place.groundSky.value.setScalar(now*kept*throws)
   // The first picture carries the colour of the sky, so the sun is measured against that.
   beam.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(sun.intensity)
-  const grey=lum(up);place.groundSun.value.set(beam.x*grey/up.x,beam.y*grey/up.y,beam.z*grey/up.z).multiplyScalar(kept)
+  const grey=lum(up);place.groundSun.value.set(beam.x*grey/up.x,beam.y*grey/up.y,beam.z*grey/up.z).multiplyScalar(kept*throws)
   // His shadow lies where the sun throws the middle of his body, longer the lower it stands.
   const p=sun.position,t=sun.target.position,sx=p.x-t.x,sy=max(1,p.y-t.y),sz=p.z-t.z,a=shade.bodyA.value[0],b=shade.bodyB.value[0],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,hx=sx/sy,hz=sz/sy
   place.shadowTurn.value.set(dx/l,dz/l)

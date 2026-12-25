@@ -9,7 +9,7 @@ import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 import {follow} from './follow'
 export const seat={
- lens:60,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model
+ lens:64,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model. With 60 the gloves ended without a cuff over a fence; from 67 on the next fence is an eighth smaller
  // Metres from the middle of the horse with the face at rest. It sits at the height of
  // his eyes and a hand's breadth behind them. For this picture his hands come up into it
  // (`seen` in web/people/ride-pose.ts). Head and trunk are left out of
@@ -29,7 +29,7 @@ export const seat={
  // His hands stay in the picture: where the horse sinks away under him the lens stays behind
  // them, `most` metres at the most. `at` is their place, 0 the middle and 1 the lower edge, and
  // `from` the metres before that in which it begins.
- hands:{at:.84,from:.14,most:.46,rate:30},
+ hands:{at:.86,from:.08,most:.46,rate:30},
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},
