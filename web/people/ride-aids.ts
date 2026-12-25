@@ -48,7 +48,7 @@ const right=(x:number)=>.8*ramp(x,.02,.34)*(1-ramp(x,.66,.98))
 // upright seat, that looked like a choice: it stops, the seat falls on the cantle, and over the top the horse pulls him along.
 const lost=(w:number)=>ramp(-w,.80,1)
 const goes=(x:number)=>.8*ramp(x,-.07,.26)*(1-ramp(x,.66,.98)) // with the forehand that comes up, and not after it
-const over=(w:number,x:number)=>goes(x)-.17*ramp(-w,.35,.85)-.27*lost(w)*(1-ramp(x,.55,.85))+.45*ramp(w,.24,1)
+const over=(w:number,x:number)=>goes(x)-.17*ramp(-w,.45,.90)-.27*lost(w)*(1-ramp(x,.55,.85))+.45*ramp(w,.24,1)
 // At the landing the horse stops under him and his weight goes on ahead: he takes it in knees and
 // hands and opens up. Who lies on the neck there is .9 and more ahead.
 const lands=(w:number,since:number)=>w>0?w*(1-.42*(1-ramp(w,.70,1))*(1-ramp(since,.30,.80))):w

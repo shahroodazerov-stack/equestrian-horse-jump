@@ -504,6 +504,15 @@ try{
     if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.equal(await p.locator('[data-act=night-home]').count(),0,'Once')
     await act(p,'settings');await act(p,'tab0');assert.match(await helps(),/Club/,'What was lent for Paris is back')
+   }else if(n<4){
+    // What was learned is ridden at once in Rome. The lessons go on from there.
+    assert.equal(await at(p),'morning-show');assert.match(await p.locator('.after .why').innerText(),/Rome/)
+    if(n===1){
+     await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'));await p.keyboard.press('Escape')
+     assert.match(await p.locator('[data-act=aids]').innerText(),/Guided/,'Whoever has chosen his assists rides with them there as well')
+     await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+     assert.match(await p.locator('[data-act=lesson]').getAttribute('data-fact'),/^Lesson 3/);await act(p,'lesson')
+    }else await act(p,'lesson'+(n+1))
    }else if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   // After the first course the strength of the others is offered, once, with

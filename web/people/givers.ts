@@ -18,6 +18,7 @@ import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,ty
 import {Joy,Warm,Worry,talks} from './cast-say'
 import {lapping,type Name} from '../show/honour/cuts'
 import {lasts,moment,shakes} from './ride-moments'
+import type {Sees} from './ride-pose'
 
 const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const crew=['madame','president','steward'] as const
@@ -174,7 +175,14 @@ export function attend(world:T.Object3D,o:{actor:{root:T.Object3D,horse:T.Skinne
   if(at>=min(on,lasts.prize)){moment(o.actor);for(const p of others)moment(p.actor);return}
   moment(o.actor,'prize',at,{to:g.reach.place,along:g.reach.along,at:winner,place:o.place,hand:g.score.hold});for(const [i,p] of others.entries())moment(p.actor,'prize',at,{at:winner,place:p.place,hand:-9+1.3*i})
  }
- return {...g,drop(){moment(o.actor);for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{const t=one?g.score.hold+.5:at;o.actor.face.updateWorldMatrix(true,false);g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
+ // What the rider has eyes for: the rosette on its way to the bridle, then the face of the man whose hand it is. From one to the
+ // other they go in a blink, and when he steps back they are free again.
+ const sees={at:V(),much:0} satisfies Sees,watch=(at:number)=>{
+  const s=g.score,his=at>s.up-.12,hers=o.ribbon?.root;sees.much=his?1-ease((at-s.down-.70)/.45):.9*ease((at-s.take+.1)/.5)
+  if(his||!hers)sees.at.copy(g.people[1].eye).applyMatrix4(ground);else hers.getWorldPosition(sees.at)
+  o.actor.root.userData.sees=sees
+ },ground=new T.Matrix4().makeRotationY(h.turn).setPosition(h.x,0,h.z)
+ return {...g,drop(){moment(o.actor);o.actor.root.userData.sees=undefined;for(const p of others)moment(p.actor);g.drop()},pose:(at:number,eye:T.Vector3)=>{const t=one?g.score.hold+.5:at;watch(t);o.actor.face.updateWorldMatrix(true,false);g.pose(t,h,eye,face.setFromMatrixPosition(o.actor.face.matrixWorld));glad(t)}}
 }
 const moving=(w:Path,t:number)=>{const a=w(t-.1),b=w(t+.1);return clip(Math.hypot(a.x-b.x,a.z-b.z)/.2)}
 
