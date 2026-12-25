@@ -458,7 +458,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      float up_n=R.x+.16*(1.52-R.y)+.05*smoothstep(1.500,1.455,R.y)+.055*cloudA+.030*cloudB,thin_=smoothstep(1.305,1.465,up_n),motley_=smoothstep(-.14,.14,thin_*1.28-.14-mix(.5+.62*(which_-.5)*(1.-.5*far_h)+.35*(cloud3(R*vec3(210.,150.,210.)+cloudOwn)-.5),which_,.55*close_h));
      dye=mix(dye,vec3(.047,.0435,.0455)*(1.+.8*tone+.5*cloudC+.55*hideFine),greyish*step(1.2,R.y)*step(1.2,R.x)*(1.-throat_)*(1.-hideWhite)*(.16*thin_+.68*motley_)*(1.-.45*smoothstep(.35,.95,hideFine)));
      // And in the slate there are patches without any colour, grey-pink like the tip of a finger.
-     dye=mix(dye,vec3(.108,.080,.078)*(1.+.5*tone+.4*cloudC),greyish*motley_*(1.-throat_)*smoothstep(.52,.80,cloud3(R*vec3(92.,104.,92.)+cloudOwn*3.)+.5*cloudB)*.50*step(1.2,R.y)*smoothstep(1.35,1.40,R.x));
+     dye=mix(dye,vec3(.108,.080,.078)*(1.+.5*tone+.4*cloudC),greyish*motley_*(1.-throat_)*smoothstep(.40,.95,cloud3(R*vec3(61.,47.,55.)+cloudOwn*3.+2.6*vec3(cloudB,cloudC,cloudA))+.7*cloudB)*.42*step(1.2,R.y)*smoothstep(1.35,1.40,R.x));
      dye=mix(dye,vec3(.060,.056,.060)*(1.+.6*hideFine),greyish*inEar*smoothstep(.06,.42,deepAt.x)*.72);
      dye=mix(dye,vec3(.0150,.0135,.0145)*(1.+.8*tone),greyish*lids*.6);
      dye=mix(dye,vec3(.42,.235,.200)*(1.+.5*tone+.4*cloudB),pink_*max(nose_*.80,lids*.75));
@@ -867,7 +867,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-39'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-40'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -878,7 +878,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-39-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-40-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
