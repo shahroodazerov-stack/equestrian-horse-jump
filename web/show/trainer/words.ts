@@ -198,6 +198,7 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  lesson8:'Nothing fell. I think you can go to a show.',
  fallen:'A few came down, that’s fine. Do that one again when you like.',
  once:'That one again. We’ll go back, and you ride it once more.',
+ one:'That one cost you. Look at it once more before you go again.',
  'one-early':'You asked too early there. Wait for the last stride.',
  'near-early':'It stayed up, but you asked a stride too soon.',
  'many-early':'You keep asking too soon. Wait until he’s there, and then ask.',

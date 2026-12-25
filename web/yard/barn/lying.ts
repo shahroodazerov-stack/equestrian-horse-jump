@@ -48,7 +48,7 @@ export function lie(s:Rise=down):Pose{
   const root=H.clone().applyMatrix4(body),line=[root],long=[H.distanceTo(A),A.distanceTo(B),B.distanceTo(C),C.distanceTo(D)]
   // Folded, one bone after the other towards its place in the photograph.
   for(let j=0;j<4;j++){const d=V(...f.at[j]).sub(line[j]);line.push(line[j].clone().addScaledVector(d.normalize(),long[j]))}
-  let planted:T.Matrix4|undefined
+  let planted:T.Matrix4|undefined;const folded=line.map(p=>p.clone())
   // Where the foot stands once it carries: ahead of the shoulder while the horse sits.
   if(on>0){
    const x=fore?mix(.52,.02,ease(s.front)):mix(.30,0,ease(s.rear)),flex=(1-on)*.9,lift=sin(PI*on)
@@ -60,8 +60,9 @@ export function lie(s:Rise=down):Pose{
    const out=n.addScaledVector(to,-n.dot(to)).normalize().cross(to),w=(u*u+far*far-v*v)/(2*far);k_.copy(a).addScaledVector(to,w).addScaledVector(out,sqrt(max(0,u*u-w*w)))
    // A foreleg opens like a pocket knife. The forearm stays ahead of the chest and lifts as far
    // as the cannon needs, and the foot swings through under the knee and out to the front.
+   // It starts from where the folded leg really is, which is higher while the chest is still up.
    if(fore&&on<1){
-    const way=(from:T.Vector3,to_:T.Vector3,under=false)=>{const q=to_.clone().sub(from),l=q.length();let turn=atan2(q.y,q.x);if(under&&turn>0)turn-=2*PI;return [turn,q.z/l] as const},e=V(...f.at[0]),kn=V(...f.at[1]),ft=V(...f.at[2])
+    const way=(from:T.Vector3,to_:T.Vector3,under=false)=>{const q=to_.clone().sub(from),l=q.length();let turn=atan2(q.y,q.x);if(under&&turn>0)turn-=2*PI;return [turn,q.z/l] as const},[,e,kn,ft]=folded
     const [a0,a1]=way(e,kn),[b0,b1]=way(kn,ft,true),[c0,c1]=way(p[1],p[2]),[d0,d1]=way(p[2],p[3],true),swing=mix(b0,d0,on),zf=mix(b1,d1,on),zk=mix(a1,c1,on),free=max(0,(on-.86)/.14),flat_=sqrt(1-zf*zf),need=(.066+.135*sin(PI*on)-v*flat_*sin(swing)-a.y)/u
     const plain=mix(a0,c0,on),arm=mix(max(plain,need>-1?Math.asin(clip(need,-1,.90)):-9),plain,ease(free)),r1=sqrt(1-zk*zk);k_.set(a.x+u*r1*Math.cos(arm),a.y+u*r1*sin(arm),a.z+u*zk);c.set(k_.x+v*flat_*Math.cos(swing),k_.y+v*flat_*sin(swing),k_.z+v*zf)
    }
@@ -92,10 +93,15 @@ export function square(place:T.Vector3,heading:number):Pick<Wish,'feet'|'sway'>{
 // `neck` is what the neck adds: down to the straw, turned on it, stretched, and the poll open.
 export const flat={roll:-1.43,high:.30,behind:-.12,feet:[[-.50,.28,-.11],[.98,.30,-.11],[-.90,.14,-.02],[.74,.12,-.02]],loose:[.70,.80,.50,.55],neck:[-.10,.50,0,.30]}
 export function asleep(t=0,dream=0):Pose{
- const r=turned(V(middle.x,flat.high,flat.behind),new T.Quaternion().setFromAxisAngle(V(1,0,0),flat.roll),V(middle.x,middle.y,0)),limbs:T.Matrix4[][]=[],points:T.Vector3[][]=[],soles:T.Matrix4[]=[]
+ return laid(flat.roll,flat.high,flat.behind,i=>{const beat=sin(t*7.4+[0,2.1,3.4,5.2][i])*dream,[x,y,q]=flat.feet[i];return [x+.075*beat,y+.03*max(0,beat),q,flat.loose[i]+.35*beat]})
+}
+// The whole horse turned about its long axis, with each foot at a place of its own seen
+// from the horse: along, high, across, and how far the fetlock is bent.
+export function laid(roll:number,high:number,behind:number,foot_:(leg:number)=>[number,number,number,number],yaw=0,pitch=0):Pose{
+ const r=turned(V(middle.x,high,behind),new T.Quaternion().setFromEuler(new T.Euler(roll,yaw,pitch,'YZX')),V(middle.x,middle.y,0)),limbs:T.Matrix4[][]=[],points:T.Vector3[][]=[],soles:T.Matrix4[]=[]
  for(let i=0;i<4;i++){
-  const [H,A,B,C,D]=landmarks(i),beat=sin(t*7.4+[0,2.1,3.4,5.2][i])*dream,[x,y,q]=flat.feet[i],flex=flat.loose[i]+.35*beat
-  const foot=new T.Matrix4().makeTranslation(x+.075*beat,y+.03*max(0,beat),q).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
+  const [H,A,B,C,D]=landmarks(i),[x,y,q,flex]=foot_(i)
+  const foot=new T.Matrix4().makeTranslation(x,y,q).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe-D.x,0,-D.z))
   const {points:p}=placeLeg(i,new T.Matrix4(),foot,flex*.55),line=[p[0],p[1],p[2],p[3],D.clone().applyMatrix4(foot)],bind=[H,A,B,C,D],all:T.Matrix4[]=[]
   for(let j=0;j<4;j++){const d=line[j+1].clone().sub(line[j]).normalize(),n=z.clone().addScaledVector(d,-d.z).normalize(),rest=bind[j+1].clone().sub(bind[j]).normalize(),zz=z.clone().addScaledVector(rest,-rest.z).normalize(),m=basis(d,n).multiply(basis(rest,zz).transpose());m.setPosition(line[j].clone().sub(bind[j].clone().applyMatrix4(m)));all.push(j===3?foot:m)}
   limbs.push(all.map(m=>m.premultiply(r)));points.push(line.map(v=>v.applyMatrix4(r)));soles.push(all[3].clone().multiply(new T.Matrix4().makeTranslation(D.x,0,D.z)))

@@ -3,8 +3,10 @@
 // The surface moves by a fifth of a millimetre at most, less than a seam is wide. Run it after a
 // builder and before lite.mjs. KEEP=REGEX names parts that stay as they are, ERROR is in metres,
 // ORDER=1 leaves every vertex in its place, for files whose vertices are counted elsewhere.
+// EVEN=1 turns needles into broader triangles afterwards.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {MeshoptSimplifier} from 'meshoptimizer'
+import {even} from './even.mjs'
 await MeshoptSimplifier.ready
 MeshoptSimplifier.useExperimentalFeatures=true
 const ERROR=Number(process.env.ERROR||.0002),keep=process.env.KEEP&&new RegExp(process.env.KEEP),still=process.env.ORDER==='1'
@@ -41,7 +43,12 @@ for(const file of process.argv.slice(2)){
     fields.push({out,w:3});weights.push(.004,.004,.004)
    }
    const stride=weights.length,all=new Float32Array(count*stride);for(let k=0;k<count;k++){let c=0;for(const f of fields)for(let d=0;d<f.w;d++)all[k*stride+c++]=f.out[k*f.w+d]}
-   lists=pieces.map(([name,from,c])=>{const list=index.slice(from,from+c);return name==='wool'||c<300?list:MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,sharp(list,p),0,ERROR,['ErrorAbsolute'])[0]})
+   const flat=p.attributes.TEXCOORD_0!==undefined?read(p.attributes.TEXCOORD_0).out:undefined
+   lists=pieces.map(([name,from,c])=>{
+    const list=index.slice(from,from+c);if(name==='wool'||c<300)return list
+    const short=MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,sharp(list,p),0,ERROR,['ErrorAbsolute'])[0],turned=process.env.EVEN==='1'?even(short,position.out,flat):0
+    if(turned&&process.env.SAY)console.log('  ',name||part,turned,'needles turned');return short
+   })
   }
   const short=new Uint32Array(lists.reduce((s,l)=>s+l.length,0));let at=0;const runs=lists.map((l,i)=>{short.set(l,at);const r=[pieces[i][0],at,l.length];at+=l.length;return r});after+=short.length/3
   // What no triangle uses goes, except the little keepers, which worn.ts finds by their number.

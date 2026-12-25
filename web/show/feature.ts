@@ -35,7 +35,7 @@ import type {Said} from './commentary'
 import {fromCareer} from './from-career'
 import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
-import {gate,walksOut} from './entrance'
+import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
 import {spokenWhy} from './replay/why'
@@ -143,6 +143,7 @@ onRide({
  begin(run,course){
   booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
   if((course.mode===0||course.mode===3)&&!course.land&&!skillOf(course)&&!isLine(course))lookAhead(course)
+  muster()
   // Nobody announces a pair that is already on its way: that is practice.
   announcer.stop();starter.stop();trainer.clear();gate.call=gate.word=gate.bell=undefined;app.audio.rung=false;gate.waits=false;word=[];if(aloud()&&(app.lessonAt>=0||skillOf(course)||guestIn(course))){void shelf.warm('trainer');if(atHome(course))spotIn(course)}
   test=undefined

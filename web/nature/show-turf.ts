@@ -32,7 +32,8 @@ const plots:Record<string,Turf>={
  barcelona: row([.099,.154,.049],[.161,.178,.071],.28,.40,.34,.18,.12,.55),
 }
 // Seen in daylight the greens were a shade too emerald: photographs of show rings are more olive.
-for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=1.09;c[1]*=.985;c[2]*=1.0}
+// And a third of a step too light: in the sun turf lay beside white rails like straw.
+for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=.89;c[1]*=.82;c[2]*=.86}
 export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({

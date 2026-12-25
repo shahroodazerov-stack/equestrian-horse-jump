@@ -9,9 +9,12 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // The rise of a piece as a share of its length, and metres to either side of the dock: free up to here, and never past there.
 // In a turn the tail leans out by up to a hand, and that stays as it is. Over a fence and just behind it there is no turn
 // that could carry it out: what goes to the side there is the throw of the landing, and it stays behind him.
-export const most={up:[.05,.15],side:[.22,.31],fence:[.07,.15]} as const
-// How much of a fence there is in this moment: from the way down until he canters on. touch: seconds since the forefeet touched.
-export const fenceIn=(touch:number)=>touch>-.35&&touch<1.1?smooth((touch+.35)/.3)*(1-smooth((touch-.5)/.6)):0
+export const most={up:[.05,.15],side:[.19,.27],fence:[.06,.13]} as const
+// How much of a fence there is in this moment: from the way down until he canters on. touch: seconds since the forefeet
+// touched, below nought in the air. flight: the seconds of the whole jump. prepare: how near he is to the next take-off.
+// Between two fences of a combination the one clock ends where the other begins, and at that tick it is nought in both.
+export const fenceIn=(touch:number,flight:number,prepare:number)=>touch<0?smooth((touch+.35)/.3)*smooth((touch+flight)/.2)
+ :touch<1.1?(1-smooth((touch-.5)/.6))*(1-smooth((prepare-.2)/.65)):0
 export const soft=(x:number,[free,limit]:readonly [number,number])=>{const a=Math.abs(x),h=limit-free;return a<=free?x:Math.sign(x)*(free+h*(1-Math.exp(-(a-free)/h)))}
 // lines: ropes of points, x ahead, y up, z to his right, in his own frame. first is the last point that the dock carries.
 export function calm(lines:Float32Array,ropes:number,points:number,speed:number,fence=0,first=1){
@@ -23,10 +26,10 @@ export function calm(lines:Float32Array,ropes:number,points:number,speed:number,
    i+=3;const bx=lines[i],by=lines[i+1],bz=lines[i+2],dx=bx-ax,dy=by-ay,dz=bz-az,l=Math.hypot(dx,dy,dz);ax=bx;ay=by;az=bz
    if(l<1e-6)continue
    const up=dy>0?dy+(soft(dy/l,most.up)*l-dy)*on:dy,to=z+dz,out=to+(middle+soft(to-middle,side)-to)*on-z
-   // What it may not go up or to the side it goes on behind him, or ahead if it was on its way there.
-   const flat=Math.sqrt(Math.max(0,l*l-up*up-out*out)),was=Math.hypot(dx,dy-up,dz-out)
-   const sx=Math.abs(dx)>1e-4?Math.sign(dx):-1,k=Math.min(1,l/Math.max(1e-6,Math.hypot(flat,up,out)))
-   x+=(was?sx*flat:dx)*k;y+=up*k;z+=out*k
+   // What it may not go up it goes on behind him, and what it may not go to the side it hangs. Every piece turns evenly this
+   // way. It once kept its side of the plumb line instead, and 25 cm of hair leapt over in one tick.
+   const vx=dx-(dy-up),vy=up-Math.abs(dz-out),k=l/Math.max(1e-6,Math.hypot(vx,vy,out))
+   x+=vx*k;y+=vy*k;z+=out*k
    lines[i]=x;lines[i+1]=y;lines[i+2]=z
   }
  }

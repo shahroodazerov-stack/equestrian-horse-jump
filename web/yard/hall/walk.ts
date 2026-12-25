@@ -5,7 +5,7 @@
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {ease,type Wish} from '../loose'
-import {cuffAt,cuffTo,sleeve} from '../barn/grip'
+import {ropeHands} from '../barn/rope-hands'
 import {gait,halt,walk as steps,type Track} from '../barn/gait'
 import {ticking,type Hand} from '../barn/input'
 import type {Lens} from '../barn/stage'
@@ -19,7 +19,7 @@ const {PI,sin,cos,abs,sign,exp,min,max,hypot,atan2,sqrt}=Math
 const feel={
  pace:1.55,gain:1.4,brake:1.6,      // metres a second, and how fast he gets there and stops
  lead:1.95,                         // so far in front of his middle the way is laid
- turn:.95,                          // radians a second that the way can bend
+ turn:.52,                          // radians a second that the way can bend: a circle of five metres across, as one leads a horse
  clear:1.35,                        // metres that you keep from a fence as you pass
  stops:[1.75,3.7],                  // his nose is so far from the thing when he stops: known, and feared
  nose:1.50,                         // his middle from the thing when he touches it
@@ -60,9 +60,9 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
   const beat=gait.stride/4;if(Math.floor(was/beat)!==Math.floor(s.horse/beat))say('step',spot(s.horse))
  }
  // --- Hands, rope and headcollar ---
- const world=h.sc,hand=thing('hand'),snap=thing('snap'),arm=sleeve(),rope=lay(world);hand.matrixAutoUpdate=snap.matrixAutoUpdate=false;world.add(hand,snap,arm.mesh)
+ const world=h.sc,camera=new T.PerspectiveCamera(),hands=ropeHands(world,camera),hand=hands.frame,snap=thing('snap'),rope=lay(world);snap.matrixAutoUpdate=false;world.add(snap);hands.show(true)
  {const c=thing('collar',o.collar as never);c.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(c)}
- const camera=new T.PerspectiveCamera(),ring=V(),palm=V(),lag=V(),swing=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),lens:Lens={from:V(),to:V(),fov:54,open:.012}
+ const ring=V(),palm=V(),lag=V(),swing=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),lens:Lens={from:V(),to:V(),fov:54,open:.012}
  let pose:ReturnType<typeof h.pose>|undefined
  const thing_=V(),nose=V(),noseAt=()=>nose.copy(l.lips).applyMatrix4(pose!.face).applyMatrix4(pose!.root)
  function wish():Wish{
@@ -138,7 +138,7 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
    if(s.since>1.35&&s.since-dt<=1.35)say('touch',thing_,g)
    if(s.since>2.1&&s.since-dt<=2.1){s.blew=0;met.add(g.index);say('seen',thing_,g,s.pulled)}
    // He goes back a length by himself, in his own prints, so that there is room to turn.
-   if(s.since>4.1||s.since>2.7&&press){s.phase='back';s.since=0;s.sincePast=0;s.close=0;s.back=halt(s.horse-1.75)}
+   if(s.since>4.1||s.since>2.7&&press){s.phase='back';s.since=0;s.sincePast=0;s.close=0;s.back=halt(s.horse-2.2)}
   }else if(s.phase==='back'){
    const left=s.horse-s.back;s.pace=-min(.85,.12+left*1.6,.12+s.since*1.8);s.horse=max(s.back,s.horse+s.pace*dt);s.going+=(clip(-s.pace/.75)-s.going)*min(1,dt*9);s.square=0;s.stood=0
    if(left<=.002){s.pace=0;s.phase='walk';s.look=undefined;line.length=Math.floor((s.horse+.75-begins)/step)+1;s.aim=way.heading(s.horse)}
@@ -151,23 +151,22 @@ export function walking(h:Hall,o:{looks:Look[],patience:(l:Look)=>number,lively:
  // The body is worked out once for each picture, however many steps it took.
  function stands(dt:number){h.step(s.t);pose=h.pose(s.t,calm(dt,wish()));ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)}
  function hold(){
-  camera.position.copy(lens.from);camera.lookAt(lens.to);camera.updateMatrixWorld()
+  camera.position.copy(lens.from);camera.fov=lens.fov;camera.lookAt(lens.to);camera.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(camera.quaternion),k=ease(s.film)
-  palm.copy(lens.from).add(cam(mix(.16,.06,k),mix(-.27,-.36,k)+.006*sin(s.sway*2),mix(-.60,-.62,k)))
+  palm.copy(lens.from).add(cam(mix(.16,.06,k),mix(-.215,-.30,k)+.006*sin(s.sway*2),mix(-.60,-.62,k)))
   const far=ring.distanceTo(palm),long=mix(feel.rope,2.1,k);if(far>long)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-long))
   const to=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(to,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
-  basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);hand.matrixWorldNeedsUpdate=true
+  basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.t,s.tight,0,s.sway)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
-  arm.reach(at(...cuffAt),palm.clone().add(cam(.09,-.20,.30)),lens.from.clone().add(cam(.26,-.62,.10)),V(...cuffTo).transformDirection(hand.matrix))
   const pull=p.subVectors(at(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull)
   snap.matrix.compose(ring.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
   lag.lerp(palm,.2);swing.subVectors(lag,palm).multiplyScalar(2);if(swing.length()>.5)swing.set(0,0,0)
-  const start=ring.clone().addScaledVector(pull,.014+.088),d=start.distanceTo(palm);rope.set(start,at(.004,.056,-.006),at(.004,-.030,-.006),d*mix(1.12,1.002,ease(s.tight)),swing.add(V(.05,0,.02)))
+  const start=ring.clone().addScaledVector(pull,.014+.088),d=start.distanceTo(palm);rope.set(start,at(.004,.056,-.006),at(.004,-.030,-.006),d*mix(1.12,1.002,ease(s.tight)),swing.add(V(.05,0,.02)),spare_)
  }
  return {
   state:s,lens,met,way,get tight(){return s.tight},noseAt,
   step(dt:number,hd:Hand,still=false){ticks(dt,hd,(d,q)=>tick(d,q,still));stands(min(dt,.1));hold()},
   draw(w:number,hh:number,cut=false,dt=0){const tall=clip((1.2-w/hh)/.6);h.draw({...lens,fov:mix(lens.fov,lens.fov+22,tall)},w,hh,cut,dt)},
-  dispose(){world.remove(hand,snap,arm.mesh);rope.dispose();arm.mesh.geometry.dispose()}
+  dispose(){world.remove(snap);rope.dispose();hands.dispose()}
  }
 }

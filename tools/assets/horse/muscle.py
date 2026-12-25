@@ -77,7 +77,7 @@ VEINS=[
 HEAD=[
  ([(1.135,1.905),(1.180,1.862),(1.218,1.805),(1.250,1.745),(1.279,1.688)],2.2,12.5,2.0,9.5,0),
  ([(1.165,1.856),(1.204,1.794),(1.235,1.736),(1.264,1.680)],-1.1,12,-1.3,10,0),
- ([(1.222,1.868),(1.236,1.890),(1.262,1.901),(1.287,1.888),(1.302,1.862)],1.5,9,1.2,8,0),
+ ([(1.222,1.868),(1.236,1.890),(1.262,1.901),(1.287,1.888),(1.302,1.862)],.8,12,.6,11,0),
  ([(1.150,1.962),(1.185,1.937),(1.217,1.906)],1.5,14,1.2,11,0),
  ([(1.318,1.800),(1.345,1.730),(1.374,1.660),(1.400,1.600)],-1.7,13,-2.0,12,.5),
  ([(1.292,1.775),(1.318,1.705),(1.350,1.635),(1.388,1.575),(1.425,1.553)],1.5,11,1.2,5.5,0),
@@ -87,8 +87,8 @@ HEAD=[
  ([(1.228,1.625),(1.258,1.575),(1.290,1.530)],-1.0,11,-.8,8,0),
  ([(1.397,1.572),(1.386,1.535),(1.389,1.495)],1.2,8,1.0,7,0),
 ]
-# On a dry head every one of them shows.
-LINES+=[(l,1.9*a,w,1.9*b,v,q) for l,a,w,b,v,q in HEAD]
+# On a dry head every one of them shows, as a soft swelling and never as a cord.
+LINES+=[(l,1.35*a,1.15*w,1.35*b,1.15*v,q) for l,a,w,b,v,q in HEAD]
 # THE MUSCLES THEMSELVES, each as the line its belly follows with half a width at every point.
 # Every place on the skin belongs to the muscle whose line is nearest, measured in widths, and
 # between two of them lies a groove: bellies that fill the space and press against each other, as
@@ -112,8 +112,8 @@ MUSCLES=[
  ('infraspinatus','side',[(.405,1.545),(.500,1.455),(.590,1.355),(.665,1.265)],[.030,.046,.044,.028],2.0,4.6,.6),
  ('deltoid','side',[(.470,1.370),(.545,1.295),(.615,1.215),(.650,1.155)],[.022,.032,.030,.020],1.8,4.4,.5),
  ('triceps, long head','side',[(.375,1.400),(.405,1.300),(.430,1.200),(.450,1.110),(.450,1.055)],[.048,.072,.074,.056,.032],3.6,8.5,1),
- ('triceps, outer head','side',[(.655,1.190),(.590,1.170),(.520,1.125),(.465,1.065)],[.024,.040,.040,.024],2.6,6.8,.8),
- ('brachialis','side',[(.700,1.180),(.672,1.115),(.645,1.045)],[.018,.024,.020],1.6,3.6,0),
+ ('triceps, outer head','side',[(.655,1.190),(.590,1.170),(.520,1.125),(.465,1.065)],[.024,.040,.040,.024],1.8,3.6,.6),
+ ('brachialis','side',[(.700,1.180),(.672,1.115),(.645,1.045)],[.018,.024,.020],.9,1.8,0),
  ('biceps and brachiocephalic end','side',[(.795,1.260),(.770,1.170),(.725,1.090),(.680,1.030)],[.030,.042,.038,.024],1.8,4.0,.3),
  ('latissimus','side',[(.10,1.36),(.22,1.27),(.31,1.18)],[.070,.075,.045],.8,2.0,.4),
  # neck
@@ -129,6 +129,8 @@ MUSCLES=[
  ('common extensor','side',[(.612,1.010),(.614,.890),(.618,.770),(.620,.660)],[.014,.017,.013,.008],1.8,3.0,0),
  ('outer ulnar','side',[(.568,.995),(.572,.880),(.582,.770),(.592,.660)],[.018,.021,.016,.009],1.8,3.2,0),
  ('ulnar flexor','side',[(.515,.975),(.530,.870),(.550,.760),(.568,.660)],[.022,.022,.016,.009],1.8,3.2,0)]
+# Two bellies of one muscle under one sheet: the furrow between them is only guessed at. Deep, it was a black slot in the thigh.
+TWINS=[i for i,m in enumerate(MUSCLES) if m[0].startswith('biceps femoris')]
 # What rises or sinks as a whole: middle, half axes, turn, height in millimetres.
 BELLIES=[((-.372,1.425),(.040,.085),-12,-5.0),((-.700,1.335),(.045,.045),0,2.0),((-.905,1.375),(.040,.060),10,2.4),
  ((.405,1.02),(.030,.035),0,1.6),((.785,1.265),(.030,.040),0,2.0),((.90,1.86),(.16,.045),44,.6),
@@ -201,8 +203,8 @@ class Forms:
         return o+v,v
     def bodies(s,X,N,work):
         """Height of the muscles over the skin and how it changes from place to place, at rest or at work."""
-        best=np.full(len(X),-9.);next_=best.copy();g1=np.zeros_like(X);g2=g1.copy();H=np.zeros(len(X));side=np.zeros(len(X));reach=np.zeros_like(X);fibre=np.zeros(len(X));turn=np.zeros(len(X));whole=np.zeros(len(X));other=np.zeros(len(X))
-        soft=.105 if work else .15;steep=.34 if work else .55
+        best=np.full(len(X),-9.);next_=best.copy();g1=np.zeros_like(X);g2=g1.copy();H=np.zeros(len(X));side=np.zeros(len(X));reach=np.zeros_like(X);fibre=np.zeros(len(X));turn=np.zeros(len(X));whole=np.zeros(len(X));other=np.zeros(len(X));who=np.full(len(X),-1);whom=who.copy()
+        soft=.30 if work else .36;steep=.86 if work else 1.05;deep_=.62 if work else .78  # a groove is a wide soft valley between two rounds: as narrow as it was the shoulder wore plates
         for i,(name,eye,line,wide,rest,hard,fan) in enumerate(MUSCLES):
             l,u=curve(line,.003);w=np.interp(u,np.r_[0,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]/np.linalg.norm(np.diff(line,axis=0),axis=1).sum(),np.array(wide)*1.22)*np.minimum(1,.30+.70*np.minimum(ease(-.04,.20,u),ease(1.04,.82,u)))  # it ends in a sinew
             # The line lies on the skin that this eye sees. The bellies wander a little, as they do in life.
@@ -215,21 +217,21 @@ class Forms:
             d,j=cKDTree(P).query(X[near],workers=2);r=X[near]-P[j];w_=w[j];f=1-(d/w_)**2;grad=-2*r/(w_*w_)[:,None]
             # A muscle on the outside does not reach through to the inside of the limb.
             old=best[near];win=f>old;h=near[win];n_=near[~win]
-            end=(ease(-.02,.26,u)*ease(1.02,.74,u))[j];next_[h]=old[win];other[h]=whole[h];whole[h]=end[win];g2[h]=g1[h];best[h]=f[win];g1[h]=grad[win];H[h]=((hard if work else rest)*1e-3*ease(-.05,.22,u[j])*ease(1.05,.80,u[j]))[win]
+            end=(ease(-.02,.26,u)*ease(1.02,.74,u))[j];next_[h]=old[win];other[h]=whole[h];whom[h]=who[h];who[h]=i;whole[h]=end[win];g2[h]=g1[h];best[h]=f[win];g1[h]=grad[win];H[h]=((rest+.66*(hard-rest) if work else rest)*1e-3*ease(-.05,.22,u[j])*ease(1.05,.80,u[j]))[win]
             t=unit(P[np.minimum(j+1,len(P)-1)]-P[np.maximum(j-1,0)]);across=unit(np.cross(N[near],t));side[h]=(r*across).sum(1)[win];reach[h]=across[win];fibre[h]=fan;turn[h]=(u[j]*7+i*3.1)[win]
-            low=f[~win];up=low>next_[n_];next_[n_[up]]=low[up];g2[n_[up]]=grad[~win][up];other[n_[up]]=end[~win][up]
+            low=f[~win];up=low>next_[n_];next_[n_[up]]=low[up];whom[n_[up]]=i;g2[n_[up]]=grad[~win][up];other[n_[up]]=end[~win][up]
         next_=np.maximum(next_,-.25);on=best>0;g=best-next_;q=np.sqrt(g*g+soft*soft)-soft;dq=g/np.sqrt(g*g+soft*soft)
         # Where one of the two runs out into its sinew there is no groove any more: it ended there like a cut.
-        dip=np.minimum(whole,other);body=1-dip*np.exp(-q/steep);round_=np.sqrt(np.clip(best,1e-4,1)+.02);foot=ease(0,.80,best)
+        mates=np.isin(who,TWINS)&np.isin(whom,TWINS);dip=deep_*np.minimum(whole,other)*np.where(mates,.42,1.);body=1-dip*np.exp(-q/steep);round_=np.sqrt(np.clip(best,1e-4,1)+.02);foot=ease(0,.80,best)
         dbody=dip*np.exp(-q/steep)/steep*dq;t=np.clip(best/.80,0,1);dfoot=6*t*(1-t)/.80
         open_=(next_>-.249)[:,None]
         h=H*body*round_*foot*on;dh=(H*on)[:,None]*((dbody*round_*foot)[:,None]*(g1-g2*open_)+(body*foot*.5/round_)[:,None]*g1+(body*round_*dfoot)[:,None]*g1)
         if work:
             # Bundles of fibres under thin skin, a finger's breadth apart and never even.
-            a=2*np.pi/.021*side+2.1*wander(np.c_[turn,side*18],91,1.)+turn;b=2*np.pi/.034*side+1.9*wander(np.c_[turn,side*11],92,1.);deep=.00034*(1+.6*wander(np.c_[turn*.8,side*25],93,1.))*fibre*body*foot*on*ease(.05,.45,best)
+            a=2*np.pi/.021*side+2.1*wander(np.c_[turn,side*18],91,1.)+turn;b=2*np.pi/.034*side+1.9*wander(np.c_[turn,side*11],92,1.);deep=.00017*(1+.6*wander(np.c_[turn*.8,side*25],93,1.))*fibre*body*foot*on*ease(.05,.45,best)
             dh+=reach*(deep*(np.cos(a)*2*np.pi/.021*.45+np.cos(b)*2*np.pi/.034*.9))[:,None];h=h+deep*(.45*np.sin(a)+.9*np.sin(b))
         # Hollow or ridge, for the colour and the shade: deep only in the groove itself.
-        hollow=on*foot*(1.55*body-1.0)*np.clip(H/(.0065 if work else .0028),0,1.15)
+        hollow=on*foot*(1.30*body-.80)*np.clip(H/(.0065 if work else .0028),0,1.15)
         return h,dh,hollow
     def maps(s,at,X,N,T,B):
         """Slopes along and across the hair and the hollow or ridge at every point. at() carries a value of the vertices to X."""
