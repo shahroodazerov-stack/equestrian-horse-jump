@@ -212,7 +212,8 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     if(!h||!near||h.region==='poll'||h.region==='face'||h.region==='legs'||h.rest.y<.80+.38*calm)return 9
     if(crosses(h.at))return 9
     // While he dozes nothing lies before his face, no hand and no sleeve either.
-    if(free&&h.at.distanceTo(free)<(kept?.42:.48))return 9
+    if(free){if(h.at.distanceTo(free)<(kept?.40:.46))return 9
+     plane(h.at,x);plane(shoulderAt(camera,other_(),h.at,shoulder),mine);plane(free,y);bent.subVectors(x,mine);const u=clip(theirs.subVectors(y,mine).dot(bent)/Math.max(1e-4,bent.lengthSq()));if(y.distanceTo(bent.multiplyScalar(u).add(mine))<(kept?.25:.29))return 9}
     const slack=kept?.05:0,faces=h.normal.dot(at.subVectors(camera.position,h.at).normalize());if(faces<.46-2*slack)return 9
     const d=h.at.distanceTo(near);if(d<.250-slack||d>.62+3*slack+.35*calm)return 9
     // Not under the other arm, and not on the far side of it: nobody works with crossed arms.

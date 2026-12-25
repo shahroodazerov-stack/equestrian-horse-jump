@@ -32,7 +32,7 @@ const onWood=(()=>{const p=with_('brush',.85);p[0]=-15;p[1]=20;p[2]=17;p[3]=13;p
 // A hand that lies on him and feels what is under it. No finger lies like its neighbour: they are a little apart, each sinks into the
 // coat by its own few degrees, and they knead, from the first to the last, slowly, as one does without thinking of it.
 const feels=(round:number|undefined,seconds:number):Pose=>{const p=[...(round?bent(round):with_('flat',1))],w=(k:number)=>Math.sin(2*Math.PI*(seconds*.21-.14*k))
- for(const [f,out,knuckle,middle,end] of [[1,6.5,-1,5,3],[2,1.5,1,7,4],[3,-4,2,8,4],[4,-11,-2,6,2]]){const i=f*5,k=w(f);p[i]+=knuckle+2.4*k;p[i+1]+=middle+4.5*k;p[i+2]+=end+2.5*k;p[i+3]+=out}
+ for(const [f,out,knuckle,middle,end] of [[1,6.5,-1,5,3],[2,1.5,1,7,4],[3,-4,2,8,4],[4,-5,-2,6,2]]){const i=f*5,k=w(f);p[i]+=knuckle+2.4*k;p[i+1]+=middle+4.5*k;p[i+2]+=end+2.5*k;p[i+3]+=out}
  p[3]+=7;p[1]+=6+2*w(0);p[2]+=5;p[25]+=3;return p}
 export const shapes:Record<Shape,(round?:number,press?:number,seconds?:number)=>Pose>={
  rest:()=>rest,

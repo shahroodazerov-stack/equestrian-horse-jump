@@ -42,12 +42,12 @@ const pressing=`uniform vec4 press_,wood_;uniform vec3 drag_;
  float sunk_(vec3 p){
   vec3 d=p-press_.xyz;float q=dot(d,d);if(press_.w<.0002&&dot(drag_,drag_)<1e-8||q>.036)return 0.;
   float along=dot(d,wood_.xyz),far=length(max(vec2(abs(along)-wood_.w+.022,length(d-along*wood_.xyz)-.012),0.)),h=-press_.w*(1.-smoothstep(.004,.040,far));
-  float rim=(far-.047)/.017;h+=.26*press_.w*exp(-rim*rim);
+  float rim=(far-.047)/.017;h+=.34*press_.w*exp(-rim*rim);
   float m=length(drag_);if(m>.0004){
    vec3 g=drag_/m;float w=abs(dot(wood_.xyz,g)),t=dot(d,g)-mix(.030,wood_.w,w*w),s=length(d-g*dot(d,g))/mix(wood_.w,.045,w*w);
    // They are not drawn with a ruler: one bends, the other ends sooner.
    t+=.006*sin(dot(d,wood_.xyz)*46.+press_.x*9.);float a=(t-.017)/.0085,b=(t-.0285)/.0075,c=(t-.041)/.0095,side=exp(-s*s*s*s);
-   h+=m*side*(.44*exp(-a*a)-.22*exp(-b*b)+.24*exp(-c*c)*smoothstep(.9,.3,s));}
+   h+=m*side*(.64*exp(-a*a)-.30*exp(-b*b)+.38*exp(-c*c)*smoothstep(1.,.3,s));}
   return h;}
 `
 const four=(n:number)=>Array.from({length:n},()=>new T.Vector4())

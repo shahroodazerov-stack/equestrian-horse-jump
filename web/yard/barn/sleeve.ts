@@ -203,6 +203,8 @@ export function sleeve(cloth:Cloth='wool',few=false,side:1|-1=1,up=0){
      const t=4*(i*(ring+1)+j);C4[t+2]=i<hem?[.02,.22,.70][i]:cloth==='quilt'?mix(A[c+3],Z[c+3],w):.32+.68*mix(A[c+3],Z[c+3],w);C4[t+3]=wear(h,j/ring*2*PI)
     }
    }
+   // Between shoulder and chest the cloth is drawn out, and the folds of the net stood there as sharp as the teeth of a saw. Wool rounds them off.
+   for(let n=few?1:4;n>0;n--)for(let j=0;j<=ring;j++)for(let c=0;c<3;c++){let last=P3[3*((hem+cloths-3)*(ring+1)+j)+c];for(let i=hem+cloths-2;i<rows;i++){const k=3*(i*(ring+1)+j)+c,own=P3[k];P3[k]=.25*last+.5*own+.25*P3[k+3*(ring+1)];last=own}}
    // A dent with a soft rim, and creases that run towards it like the spokes of a wheel. It comes at
    // once and goes back slowly, as wool does that was pressed.
    if(poke.on||poke.deep>1e-4){

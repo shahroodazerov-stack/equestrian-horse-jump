@@ -132,7 +132,7 @@ function dressed(material:Loose['material']):Taught{
     // What lies on him everywhere is no other brown but a grey veil: his own colour is seen through it, and what one brushes free differs
     // from it by its shine and by how the hair lies, more than by its colour. Only where he lay in the wet it covers him.
     {float own_l=dot(earth_,vec3(.2126,.7152,.0722))/max(light_,.004);earth_=mix(earth_,diffuseColor.rgb*own_l,.52*smoothstep(.022,.055,light_)*smoothstep(.27,.13,light_));} // A chestnut is one under it as well.
-    earth_=mix(mix(vec3(dot(earth_,vec3(.2126,.7152,.0722))),earth_,.74)*vec3(1.02,1.,.95)*.92,earth_,max(cake_,smoothstep(.13,.27,light_)));
+    earth_=mix(mix(vec3(dot(earth_,vec3(.2126,.7152,.0722))),earth_,.74)*vec3(1.02,1.,.95)*1.06,earth_,max(cake_,smoothstep(.13,.27,light_)));
     diffuseColor.rgb=mix(diffuseColor.rgb,earth_,clamp(shows_*mix(.68,.92,cake_)+cake_*.15,0.,.86));
     // Scales of the skin, light and very small, where the brush has brought them up.
     diffuseColor.rgb+=vec3(.20,.165,.125)*smoothstep(.83,.96,dn_(dustAt*vec3(610.,560.,610.)))*(1.-far_)*smoothstep(.06,.30,dust_)*(1.-cake_)*.30;
@@ -179,7 +179,7 @@ function dressed(material:Loose['material']):Taught{
     // threads: along the hair it is narrow and across it wide, so the open door lies on him in bands over neck,
     // shoulder, ribs and croup, and each band goes with the muscle. It has the colour of the sky and only
     // a little of his own. Dust takes all of it away, and hair that was brushed the wrong way most of it.
-    satinAll_=vec3(0.);float glass0_=max(0.,lies0_);glass0_=smoothstep(.12,1.,glass0_);float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.24+.40*max(0.,lies0_)+.70*glass0_)*(1.-.85*max(0.,-lies0_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*(1.-.88*smoothstep(.05,.5,whorlHere))*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
+    satinAll_=vec3(0.);float px0_=length(fwidth(restAt)),glass0_=max(0.,lies0_);glass0_=smoothstep(.12,1.,glass0_);float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.24+.40*max(0.,lies0_)+.70*glass0_)*(1.-.85*max(0.,-lies0_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*(1.-.88*smoothstep(.05,.5,whorlHere))*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
     if(clear0_>.004){
      vec3 to0_=normalize(vViewPosition),n0_=normalize(mix(normal,normalize(vNormal),.25)),t0_=normalize(strandT-n0_*dot(strandT,n0_)),b0_=cross(n0_,t0_);
      vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+.60*hideGlint+.25*hideFine+.85*turn2_+.75*lock2_,.08,3.2),skim0_=1.-saturate(dot(n0_,to0_));
@@ -189,7 +189,8 @@ function dressed(material:Loose['material']):Taught{
      // upper line, one over shoulder and ribs and, from the foot of the door, one on the flat of the neck, smooth as satin, and both slide over the muscles when he breathes or you move. Hair
      // that is only brushed clean mirrors a narrow piece, broken from lock to lock.
      vec3 g0_=normalize(mix(normal,normalize(vNormal),.64)),s0_=normalize(strandT-g0_*dot(strandT,g0_));s0_=normalize(s0_+g0_*(.030*turn2_+.022*lock2_));
-     float silk0_=clamp(1.+.22*hideGlint+.10*hideFine+.26*turn2_+.24*lock2_+.62*track_,.22,2.2);
+     // From near it is threads that shine and between them one looks into the dark. A light that lies on all of them alike is ash.
+     float close0_=smoothstep(.0016,.0004,px0_),silk0_=clamp(1.+mix(.22,.95,close0_)*hideGlint+mix(.10,.65,close0_)*hideFine+.30*turn2_+.30*lock2_+.62*track_,.16,2.4);silk0_*=mix(1.,silk0_,.35);
      #if NUM_DIR_LIGHTS>0
      {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_)),sky0_=0.;
       // A hard, narrow light on the ridge of the muscle, nearly the colour of the lamp, and a wide one round it that has
@@ -203,9 +204,9 @@ function dressed(material:Loose['material']):Taught{
       shine0_+=directLight.color*saturate(dot(n0_,directionalLights[0].direction)*1.4+.12)*(hard_.x*(1.-.8*glass0_)*exp(-(a_*a_/hard_.y+b_*b_/hard_.z)/(c_*c_))*mix(vec3(1.05,1.,.90),hue0_,.45)+(.013+.038*glass0_)*exp(-(a_*a_/mix(.085,.050,glass0_)+b_*b_/.42)/(c_*c_))*mix(hue0_,vec3(1.),.22*glass0_));
       #if HIDE_RICH==1
        vec3 door_=directionalLights[0].direction,up_1=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,over_1=normalize(up_1*1.15+door_*.55),low_1=normalize(door_-up_1*.80*dot(door_,up_1));
-       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0125*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.20,.60)+.026*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),.25,.70);sky0_*=.62+9.*sky0_;sky0_/=1.+7.*sky0_; // Where two of them lie on one another it is still hair and no frost.
+       sky0_=.029*satin_(door_,to0_,g0_,s0_,cross(g0_,s0_),.19,.40)+.0125*satin_(over_1,to0_,g0_,s0_,cross(g0_,s0_),.20,.60)+(mix(.011,.026,smoothstep(.12,.42,restAt.x))+.013*smoothstep(.52,.68,restAt.x))*satin_(low_1,to0_,g0_,s0_,cross(g0_,s0_),mix(.25,.40,smoothstep(.50,.70,restAt.x)),.80);sky0_*=.62+9.*sky0_;sky0_/=1.+7.*sky0_; // Where two of them lie on one another it is still hair and no frost.
        // Dust is warm and dull. On a dark coat the light is cool beside it, or one would take the one for the other.
-       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(mix(vec3(1.,1.,1.),vec3(1.03,1.,.94),smoothstep(.04,.11,hideDye.r)),hue0_,mix(.36,.50,smoothstep(.04,.11,hideDye.r)))*mix(1.,.62,hideInk)*(.45+.55*hideAO);
+       satin0_=directLight.color*sky0_*(.22*max(0.,lies0_)+.78*glass0_)*mix(mix(vec3(1.,1.,1.),vec3(1.03,1.,.94),smoothstep(.04,.11,hideDye.r)),hue0_,mix(.36,.50,smoothstep(.04,.11,hideDye.r)))*mix(1.,.62,hideInk)*(.45+.55*hideAO)*mix(.82,1.,smoothstep(.02,.10,hideDye.r));
       #endif
      }
      #endif
@@ -299,10 +300,10 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     for(let s=0;s<2;s++){
      // Over the back both sides are under the same brush.
      const near=(p.z<0)===(s===0)?1:Math.abs(p.z)<.06?1-Math.abs(p.z)/.06:0;if(!near)continue
-     const k=4*(j*W+i)+2*s,was=data[k],take=was*clip(w*near*(lay>-.2?.26:.085)*(was>215?.6:1));data[k]=was-take;out.dust+=take/2300;pushed[s]+=take
+     const k=4*(j*W+i)+2*s,was=data[k],take=was*clip(w*near*(lay>-.2?.36:.085)*(was>215?.6:1));data[k]=was-take;out.dust+=take/2300;pushed[s]+=take
      // What the body brush has laid the dandy brush does not take away again.
-     if(lay<-.2||data[k+1]<goal)data[k+1]+=(goal-(lay<-.2?0:12*(1-line))-data[k+1])*clip(w*near*(.6+.4*Math.abs(lay))*(tool==='body'?.26:.34))
-     {const g=clip(w*near*.42);data[above+k]+=(way_-data[above+k])*g;data[above+k+1]+=(255*clip(1.9*(line-.5)+.5)-data[above+k+1])*g}
+     if(lay<-.2||data[k+1]<goal)data[k+1]+=(goal-(lay<-.2?0:12*(1-line))-data[k+1])*clip(w*near*(.6+.4*Math.abs(lay))*(tool==='body'?.30:.52))
+     {const g=clip(w*near*.55);data[above+k]+=(way_-data[above+k])*g;data[above+k+1]+=(255*clip(1.9*(line-.5)+.5)-data[above+k+1])*g}
     }
    }}
    // Not all of it flies. The bristles push some along before them, and where the brush is lifted it lies as a pale seam.
@@ -310,8 +311,8 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     const front=(mix(.060,deep,across)+.004)*scale,wide=.011*scale,n=2*h*wide*.55
     for(let j=Math.max(0,Math.floor(v-R-wide));j<=Math.min(H-1,v+R+wide);j++){let i0_=W,i1_=-1;for(let i=Math.max(0,Math.floor(u-R-wide));i<=Math.min(W-1,u+R+wide);i++){
      const x=i-u,y=j-v,t=(x*a+y*b-front)/wide,q=(h-Math.abs(x*c+y*d))/(2*e);if(t<=0||t>=1||q<=0)continue
-     const g=Math.sin(Math.PI*Math.sqrt(t))*ease(q)*(.35+1.3*noise((x*c+y*d)*.55+3,8+t));i0_=Math.min(i0_,i);i1_=Math.max(i1_,i)
-     for(let s=0;s<2;s++)if(pushed[s]){const k=4*(j*W+i)+2*s;data[k]=Math.min(Math.max(data[k],205),data[k]+.46*pushed[s]/n*g)}
+     const g=Math.sin(Math.PI*Math.sqrt(t))*ease(q)*ease(1.9*noise((x*c+y*d)*.38+3,8+t+(i*a+j*b)*.05)-.35)*1.5;i0_=Math.min(i0_,i);i1_=Math.max(i1_,i)
+     for(let s=0;s<2;s++)if(pushed[s]){const k=4*(j*W+i)+2*s;data[k]=Math.min(Math.max(data[k],158),data[k]+.30*pushed[s]/n*g)}
     }if(sent&&i1_>=0)map.addUpdateRange(4*(j*W+i0_),4*(i1_-i0_+1))}
    }
    map.needsUpdate=true;return out.dust
