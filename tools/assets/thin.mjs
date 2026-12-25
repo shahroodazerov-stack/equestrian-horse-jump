@@ -18,6 +18,13 @@ for(const file of process.argv.slice(2)){
   for(let k=0;k<a.count;k++)for(let c=0;c<w;c++)out[k*w+c]=raw[k*step+c]/(a.normalized?top:1)
   return {out,w,count:a.count,raw,step,Type}
  }
+ // A rim is narrow, so its triangles weigh little, and the light on it would run out over the
+ // whole piece. Where the surface turns by more than 40 degrees within one triangle, all points stay.
+ const sharp=(list,p)=>{
+  const n=read(p.attributes.NORMAL),lock=new Uint8Array(n.count),dot=(a,b)=>n.out[a*3]*n.out[b*3]+n.out[a*3+1]*n.out[b*3+1]+n.out[a*3+2]*n.out[b*3+2]
+  for(let i=0;i<list.length;i+=3)for(let k=0;k<3;k++){const a=list[i+k],b=list[i+(k+1)%3];if(dot(a,b)<.76)lock[a]=lock[b]=1}
+  return lock
+ }
  const views=[],accessors=[],chunks=[];let length=0,before=0,after=0
  const put=(a,list,stride)=>{while(length&3){chunks.push(Buffer.alloc(1));length++}const b=Buffer.from(list.buffer,list.byteOffset,list.byteLength),v=doc.bufferViews[a.bufferView];views.push({...v,byteOffset:length,byteLength:b.length,...(stride?{byteStride:stride}:{})});chunks.push(b);length+=b.length;const {byteOffset,...rest}=a;return accessors.push({...rest,bufferView:views.length-1})-1}
  for(const mesh of doc.meshes)for(const p of mesh.primitives){
@@ -34,7 +41,7 @@ for(const file of process.argv.slice(2)){
     fields.push({out,w:3});weights.push(.004,.004,.004)
    }
    const stride=weights.length,all=new Float32Array(count*stride);for(let k=0;k<count;k++){let c=0;for(const f of fields)for(let d=0;d<f.w;d++)all[k*stride+c++]=f.out[k*f.w+d]}
-   lists=pieces.map(([name,from,c])=>{const list=index.slice(from,from+c);return name==='wool'||c<300?list:MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,null,0,ERROR,['ErrorAbsolute'])[0]})
+   lists=pieces.map(([name,from,c])=>{const list=index.slice(from,from+c);return name==='wool'||c<300?list:MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,sharp(list,p),0,ERROR,['ErrorAbsolute'])[0]})
   }
   const short=new Uint32Array(lists.reduce((s,l)=>s+l.length,0));let at=0;const runs=lists.map((l,i)=>{short.set(l,at);const r=[pieces[i][0],at,l.length];at+=l.length;return r});after+=short.length/3
   // What no triangle uses goes, except the little keepers, which worn.ts finds by their number.
