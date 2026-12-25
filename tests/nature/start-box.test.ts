@@ -1,13 +1,11 @@
-// The start box, the finish and the water at the fords. He has to come out of the box, and so has the lens behind him; the
-// gate at the end has to be wide and high enough; and where he lands in a river he stands in it.
+// The start box and the finish. He has to come out of the box, and so has the lens behind him, and the gate at the end has
+// to be wide and high enough.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {trails,waterAt} from '../../content/country'
-import {groundAt} from '../../content/courses'
+import {trails} from '../../content/country'
 import {roster} from '../../web/crowd'
 import {boxOf,finishOf,gate,pen} from '../../web/nature/box-place'
 import {startBox} from '../../web/nature/start-box'
-import {wayOf} from '../../web/nature/progress'
 import {relief} from '../../web/wild-relief'
 
 for(const c of trails)for(const low of [false,true]){

@@ -49,9 +49,11 @@ const inFrame=(eye:PerspectiveCamera,p:At)=>{put.set(...p).project(eye);return {
 const wild=(c:Course)=>c.mode===2,ground=(c:Course,x:number,z:number)=>wild(c)?heightOn(c,x,-z):0
 
 // --- Every place ------------------------------------------------------------------------------
+// The board of names is looked at where a class is not against the clock.
+const untimed=(i:number,k:number)=>{const l=coursesAt(i).filter(c=>c.mode===0);return l[k%l.length]}
 const places_:{name:string,c:Course}[]=[
  ...stops.map((s,i)=>({name:s.city,c:visit(coursesAt(i)[i%coursesAt(i).length],i,0,s.sand)})),
- ...stops.map((s,i)=>({name:s.city+', another day',c:visit(coursesAt(i)[(i+3)%coursesAt(i).length],i,0,s.sand)})),
+ ...stops.map((s,i)=>({name:s.city+', another day',c:visit(untimed(i,i+3),i,0,s.sand)})),
  ...trails.map(c=>({name:c.land!,c}))
 ].filter(q=>q.c.mode!==1)
 let shots=0,near=9,hidden=0,worst='',fenced=0

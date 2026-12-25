@@ -14,9 +14,11 @@ import {cross,gallery as walk,nave,onSide,ring} from './palais-form'
 import {hang,Iron,roofIron} from './palais-iron'
 import {grandStair} from './palais-stair'
 import {show} from './palais-show'
+import {groundRooms} from './palais-rooms'
 import {piers,smithwork,spared} from './palais-wall'
 import {dressing,lamps as standLamps,opal as bulb} from './palais-boxes'
 import {palaisStands} from './palais-stands'
+import {ends} from './palais-ends'
 import {paint,settle} from './surfaces'
 
 const {sin,cos,PI,abs,round,max,floor}=Math
@@ -95,7 +97,11 @@ function salon(low:boolean){
 // the curve of the wind, three platforms, an arch between the feet.
 function tower(root:T.Group,low:boolean){
  const g=group(root),b=new Body(),M=paint('steel',0x5d5040),S=.58,[X,Z]=[ring.gate+900*sin(22.6*PI/180),ring.near+6-900*cos(22.6*PI/180)],yaw=.5,H=300,half=(y:number)=>y<57?62.5-29*(y/57)**.9:y<115?33.5-14.5*((y-57)/58)**.92:max(2.4,19*Math.exp(-(y-115)/70)-.2),leg=(y:number)=>y<57?12.8-3*y/57:y<=115?9.6-3.6*(y-57)/58:0
- const at=(x:number,y:number,z:number):P3=>[X+S*(x*cos(yaw)+z*sin(yaw)),S*y,Z+S*(-x*sin(yaw)+z*cos(yaw))],bar=(a:P3,c:P3,t:number)=>b.bar(M,a,c,t*S,t*S,false)
+ const at=(x:number,y:number,z:number):P3=>[X+S*(x*cos(yaw)+z*sin(yaw)),S*y,Z+S*(-x*sin(yaw)+z*cos(yaw))],bar=(a:P3,c:P3,t:number)=>{
+  // Nobody ever walks round it. On the plain setting an iron is the face that looks at the hall.
+  if(!low){b.bar(M,a,c,t*S,t*S,false);return}
+  const d=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],l=Math.hypot(X,Z),n=[-X/l,0,-Z/l],q=[d[1]*n[2]-d[2]*n[1],d[2]*n[0]-d[0]*n[2],d[0]*n[1]-d[1]*n[0]],k=Math.hypot(...q);if(k<.05*Math.hypot(...d))return
+  const w=t*S*.62/k,p=(o:P3,s:number):P3=>[o[0]+q[0]*w*s,o[1]+q[1]*w*s,o[2]+q[2]*w*s];b.quad(M,p(a,1),p(c,1),p(c,-1),p(a,-1))}
  const levels=[0,10,20,30,39,48,57,67,77,87,97,106,115];for(let i=1;i<levels.length;i++){const y=levels[i-1],Y=levels[i];for(const s of [-1,1])for(const t of [-1,1]){const c=(v:number,a:number,e:number):P3=>at(s*(half(v)-a*leg(v)*2),v,t*(half(v)-e*leg(v)*2));for(const [a,e] of [[0,0],[1,0],[0,1],[1,1]])bar(c(y,a,e),c(Y,a,e),2.4);for(const [p,q] of [[[0,0],[1,0]],[[0,0],[0,1]],[[1,1],[1,0]],[[1,1],[0,1]]]){bar(c(y,p[0],p[1]),c(Y,q[0],q[1]),1.1);bar(c(y,q[0],q[1]),c(Y,p[0],p[1]),1.1);bar(c(Y,p[0],p[1]),c(Y,q[0],q[1]),1.2)}}}
  for(let i=0,n=low?12:22;i<n;i++){const y=115+(H-24-115)*(i/n)**.96,Y=115+(H-24-115)*((i+1)/n)**.96;for(let q=0;q<4;q++){const c=(v:number,e:number):P3=>{const r=half(v),a=(q+e)*PI/2+PI/4;return at(r*1.414*sin(a),v,r*1.414*cos(a))};bar(c(y,0),c(Y,0),2.6);bar(c(y,0),c(Y,1),1.1);bar(c(y,1),c(Y,0),1.1);bar(c(Y,0),c(Y,1),1.1);bar(c(y,.5),c(Y,.5),1)}}
  for(const [y,o,h] of [[57,4,7],[115,3,5.5],[H-24,3.2,7]]){const r=(half(y)+o);for(let q=0;q<4;q++){const c=(e:number,v:number):P3=>{const a=q*PI/2,u=(e*2-1)*r;return at(u*cos(a)+r*sin(a),v,-u*sin(a)+r*cos(a))};b.leaf(M,c(0,y-h*.4),c(1,y-h*.4),c(1,y+h*.6),c(0,y+h*.6))}}
@@ -106,8 +112,8 @@ function build(m:Making){
  const {k,end}=begin(m,()=>1,131),{b,r}=k,low=m.low;const iron=new Iron(),places=grandStair(k,iron,low);for(const s of [-1,1]){newel(b,s*7.25,1.63,face+13.05,low);for(const x of [15.1,18.8])newel(b,s*x,0,face+13.25,low)}vase(b,low);gallerylamps(b,low);piers(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low),low);for(const x of [-15.5,15.5])silk(b,x,low);clock(k,low);const lit=salon(low),lamps=show(k,iron,(x,y,z,q)=>globe(b,x,y,z,q,low));tower(group(m.sc),low);hang(group(m.sc),roofIron(low),'Vault iron',undefined,low);hang(group(m.sc),iron.bars,'Stair iron',[ring.far+2],low)
  // Guests on the balcony and on the steps.
  for(const p of places)k.person(p.x,p.y,p.z,false,p.turn)
- const root=end();root.add(lit,lamps,face_(low),smithwork(low));root.name='Iron stair';root.traverse(o=>{if(o instanceof T.Mesh&&o.castShadow&&!(o instanceof T.InstancedMesh))strips(coarse(o,.006))})
- palaisStands(m,dressing);const small=standLamps();if(small)m.sc.add(small)
+ const root=end();root.add(lit,lamps,face_(low),smithwork(low),groundRooms(low));root.name='Iron stair';root.traverse(o=>{if(o instanceof T.Mesh&&o.castShadow&&!(o instanceof T.InstancedMesh))strips(coarse(o,.006))})
+ palaisStands(m,s=>{dressing(s);ends(s)});const small=standLamps();if(small)m.sc.add(small)
  return root
 }
 export const paris:Setting={build}

@@ -1,5 +1,5 @@
 // The classes of a show: what is jumped, how it is judged and what it pays.
-import {coursesAt,formerly} from '../content/circuit'
+import {coursesAt,groundsAt} from '../content/circuit'
 import {raised,sixbars} from '../content/classes'
 import {floors} from '../content/small'
 import {cut as shorter,shortened} from '../content/jumpoff'
@@ -88,10 +88,14 @@ export function classes(show:Show):Class[]{
 export const opened:{laid?:()=>Laid|undefined}={}
 export function groundOf(show:Show,season:number,c:Class,stage=0):Course[]{
  const site=places[show.place].site!,from=opened.laid?.()?.[site],at=season*52+show.week
- if(!from||at>from[0]||at===from[0]&&!from[1]&&!from[2])return coursesAt(site)
+ if(!from)return coursesAt(site)
  const same=(k:Class)=>k.kind===c.kind&&k.day===c.day&&k.tall===c.tall&&k.upto===c.upto&&k.back===c.back
- const i=at<from[0]?-1:classes(show).findIndex(same)
- return i<from[1]||i===from[1]&&stage<from[2]?formerly(site):coursesAt(site)
+ let i:number|undefined;const open=(k:number)=>{
+  const [week,first,rounds]=from.slice(k);if(at!==week||!first&&!rounds)return at>=week
+  i??=classes(show).findIndex(same);return i>first||i===first&&stage>=rounds
+ }
+ const lists=groundsAt(site);for(let k=lists.length-1;k;k--)if(3*k<=from.length&&open(3*k-3))return lists[k]
+ return lists[0]
 }
 // The course of one stage. The jump-off keeps the height of the class and is cut
 // from the round before it.

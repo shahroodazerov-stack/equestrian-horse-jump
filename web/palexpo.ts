@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,box,rod,bake,mesh,clip,rand} from './mesh'
+import {V,box,rod,bake,mesh,clip,group,rand} from './mesh'
 
 export const beamPitch=8.2,lightLevel=22.26
 // Pull the end frames away from the inner faces of the end walls.
@@ -54,12 +54,17 @@ export function lampAt(x:number,z:number){
  if(abs(plate.x-x)<=plate.halfX&&abs(plate.z-z)<=plate.halfZ)return plate
 }
 
+// Only the banks over the sand hang and burn this week, three rows of fourteen. The others
+// stay on the grid for the arithmetic of the light, which looks no further than the ring.
+export const hung=(bank:number)=>{const row=Math.floor(bank/5)-10,col=bank%5-2;return abs(col)<2&&row>-6&&row<9}
+
 // One light batch provides both the visible faces and the triangles
 // in the specular ray tree. A second, depth-tested layer carries a
 // weak halo in the immediate neighbourhood of the emitters.
 function sheets(halo:boolean){
  const p:number[]=[],uv:number[]=[],index:number[]=[],colour:number[]=[]
  for(let i=halo?2:0;i<emitters.length;i+=halo?5:1){
+  if(!hung(Math.floor(i/5)))continue
   const {x,z,halfX,halfZ,r,g,b}=emitters[i]
   const y=lightLevel-(halo?.258:0),w=halo?8.8:halfX,h=halo?3.421:halfZ
   const first=p.length/3
@@ -80,6 +85,13 @@ function sheets(halo:boolean){
 export function luminaires(scene:T.Scene,lamps:T.Group){
  lamps.userData.galleryLamps=true
  const emit=new T.MeshBasicMaterial({map:optics(),vertexColors:true,toneMapped:false})
+ // A grid of black blades under every plate. Who stands below looks up into the lamps, from
+ // the seats and from far down the ring they are dark slots.
+ emit.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 eye_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\neye_=cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.fragmentShader='varying vec3 eye_;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.02,1.15,smoothstep(.52,.92,-normalize(eye_).y));')
+ }
+ emit.customProgramCacheKey=()=>'louvres'
  const panels=new T.Mesh(sheets(false),emit)
  panels.name='LED matrices'
  lamps.add(panels)
@@ -90,14 +102,14 @@ export function luminaires(scene:T.Scene,lamps:T.Group){
   const aperture=clip(6*Math.max(abs(v-.5)*6.842-.506,abs(u-.5)*17.6-5.92))
   return [255,249,234,255*(.167*exp(-d*3.12)+.092*exp(-d*.78))*(.24+.76*aperture)]
  })
- const mat=new T.MeshBasicMaterial({map:diffuse,toneMapped:false,transparent:true,blending:T.AdditiveBlending,vertexColors:true,depthWrite:false})
+ const mat=new T.MeshBasicMaterial({map:diffuse,color:0x606060,toneMapped:false,transparent:true,blending:T.AdditiveBlending,vertexColors:true,depthWrite:false})
  const glow=new T.Mesh(sheets(true),mat)
  glow.name='Lamp diffusion'
  scene.add(glow)
 }
 
-const frame=0x86959f,iron=0x394457,tray=0x232d3c,polished=0xcfd4d1
-// Reuse one complete frame at all 105 positions. The deck and its
+const frame=0x3e464e,iron=0x222a35,tray=0x171e29,polished=0xcfd4d1
+// Reuse one complete frame wherever a bank hangs. The deck and its
 // hangers travel together when the geometry is split for culling.
 // Twenty-two metres up nobody sees a rounded edge, and every one costs thirty
 // triangles. A box of our own is left sharp when it is baked.
@@ -144,84 +156,19 @@ function rig(){
 export function suspended(root:T.Group){
  const metal=rig()
  for(let row=-10;row<=10;row++){
-  const z=bridgeAt(row)
-  for(const x of banks)mesh(root,metal,iron,x,0,z)
-  // The bridge runs from wall to wall, with the two suspension
-  // points on either side of the local centre of gravity.
-  const span=136,n=34
-  for(const y of [23.932,25.564]){
-   box(root,iron,0,y,z,span,.229,.263)
-   for(const d of [-1,1])box(root,frame,0,y+.118*d,z,span,.064,.441)
-  }
-  for(let i=0;i<n;i++){
-   const x=i*4-68
-   box(root,frame,x+2,24.748,z,4.411,.14,.205).rotation.z=(i%2?-1:1)*Math.atan2(1.63,4)
-   if(i%2)box(root,iron,x,24.748,z,.142,1.629,.185)
-  }
-  // The full feed runs along the inside of the bottom chord.
-  box(root,0x98634e,0,24.188,z-.221,136,.096,.163)
+  const z=bridgeAt(row),on=banks.filter((_,col)=>hung((row+10)*5+col))
+  for(const x of on)mesh(root,metal,iron,x,0,z)
+  // The feed of a row, and the bar that keeps its three banks in line.
+  if(on.length)box(root,iron,0,23.32,z+.42,60,.09,.09)
+  if(on.length)box(root,0x98634e,0,23.24,z-.221,60,.06,.12)
  }
 }
 
-// Corrugated ceiling strips under the insulated deck. The square of
-// the distance to the nearest lamp row controls the small reflected
-// component. Keep the dark panel above the flutes as the reflector
-// for long rays which cannot resolve the grooves.
-function ceiling(root:T.Group){
- const col=new T.Color(0x606a79),tint=new T.Color(0x5e6b7d)
- for(let panel=-17;panel<17;panel++){
-  const mid=4*panel+2
-  box(root,col.getHex(),mid,26.1,0,4.001,.218,166)
-  if(panel%2===0)box(root,iron,mid-2,25.847,0,.28,.291,166)
- }
- const p:number[]=[],idx:number[]=[],c:number[]=[]
- for(let j=-85;j<85;j++){
-  const x=(j+.5)*.8
-  const lateral=Math.max(0,abs(x-24*Math.round(x/24))-5.94)
-  for(let m=-21;m<=21;m++){
-   const z=clip(m*4.1,-83,83)
-   const d=lateral*lateral+(z-bridgeAt(Math.round(z/beamPitch)))**2
-   const bounce=1+1.42/(1+.157*d)
-   const i=p.length/3
-   for(const [dx,y,light] of [[-.174,26,.63],[-.094,25.829,.92],[.094,25.829,1.19],[.174,26,.78]]){
-    p.push(x+dx,y,z)
-    c.push(tint.r*bounce*light,tint.g*bounce*light,tint.b*bounce*light)
-   }
-   if(m===-21)continue
-   for(let k=i;k<i+3;k++)idx.push(k-4,k-3,k+1,k-4,k+1,k)
-  }
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(c,3))
- geo.setIndex(idx);geo.computeVertexNormals()
- geo.userData.preserveTint=true
- mesh(root,geo,frame)
-}
-
-// Galvanised air supply between the lighting bridges. Keep the
-// sleeve bands continuous across the pipe joints, with a downward
-// diffuser on alternate bays. The clevises sit on the lower chord.
-function ducts(root:T.Group){
- for(const x of [-60,-36,-12,12,36,60]){
-  const h=23.041
-  rod(root,0x768291,V(x,h,-83),V(x,h,83),.481,.481,16)
-  for(let i=-10;i<=10;i++){
-   const z=bridgeAt(i)
-   rod(root,frame,V(x,h,z-.083),V(x,h,z+.083),.526,.526,16)
-   for(const s of [-1,1])box(root,frame,x+.496*s,23.48,z,.046,.95,.141)
-   if(i%2)continue
-   box(root,frame,x,h-.422,z,.667,.192,1.64)
-   box(root,tray,x,h-.526,z,.537,.042,1.491)
-   for(let k=-4;k<=4;k++)box(root,frame,x,h-.546,z+.157*k,.553,.049,.051).rotation.x=-.22
-  }
- }
-}
-
+// The deck of the roof, painted black for the week like the walls. The space frame below it
+// and all the show has hung there are in web/arena/geneva-rig.ts.
 export function hallRoof(root:T.Group){
- const roof=new T.Group();root.add(roof)
- ceiling(roof)
- ducts(roof)
+ const roof=group(root)
+ for(let panel=-17;panel<17;panel++)box(roof,panel%3?0x0d1014:0x101419,4*panel+2,26.1,0,3.97,.218,166)
  suspended(roof)
  sharpen(roof)
 }

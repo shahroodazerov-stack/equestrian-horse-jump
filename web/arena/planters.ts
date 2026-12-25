@@ -70,7 +70,7 @@ export const bush=(g:G,p:P3,q:P3,leaf:Sprig,flower:Sprig|undefined,d:T.Color[]|u
 export const trunk=({k}:G,x:number,y:number,z:number,h:number,r:number,m=wood,lean=0)=>k.rod(m,[x,y,z],[x+lean,y+h,z],r,r*.72,8)
 // An orange or a lemon hanging from its twig.
 const fruit=(k:Craft,m:Mat,[x,y,z]:P3,s:number,[cx,cz]:[number,number],low:boolean)=>{
- const n=low?6:8,rows=low?4:5,pos:number[]=[],nor:number[]=[],idx:number[]=[],sh:number[]=[]
+ const n=low?5:8,rows=low?3:5,pos:number[]=[],nor:number[]=[],idx:number[]=[],sh:number[]=[]
  for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
   const b=PI*j/rows,a=2*PI*i/n,q=Math.sin(b),X=q*cos(a),Y=Math.cos(b),Z=q*sin(a);pos.push(x+s*X,y+s*Y*(1-.10*Math.exp(-b*b*9)),z+s*Z);nor.push(X,Y,Z);sh.push((.72+.28*(X*cx+Z*cz))*(.86+.14*Y)*(b<.1?.45:1))
   if(j&&i){const e=(j-1)*(n+1)+i-1,d=e+n+1;idx.push(e,e+1,d,e+1,d+1,d)}
@@ -153,7 +153,7 @@ export const chest=(k:Craft,m:Mat,x:number,y:number,z:number,w:number,h:number,d
 export const caisse=(g:G,x:number,z:number,s:number,m:Mat)=>g.k.in(x,0,z,()=>{
  // The box of the orangery: iron corners, a frame, a ball on every post.
  const {k}=g,f=iron(0x23372f)
- for(let i=0;i<4;i++)k.in(0,0,0,()=>{for(let j=0;j<4;j++)k.box(m,(j-1.5)*.118,.27,.222,.114,.40,.02);for(const y of [.10,.44])k.box(m,0,y,.238,.47,.05,.02);k.box(f,0,.27,.236,.018,.36,.008);k.box(m,.235,.27,.235,.06,.54,.06);k.ball(m,.235,.575,.235,.035,9);k.box(f,.205,.27,.25,.05,.05,.006)},{ry:i*PI/2})
+ for(let i=0;i<4;i++)k.in(0,0,0,()=>{if(k.low)k.box(m,0,.27,.222,.468,.40,.02);else for(let j=0;j<4;j++)k.box(m,(j-1.5)*.118,.27,.222,.114,.40,.02);for(const y of [.10,.44])k.box(m,0,y,.238,.47,.05,.02);k.box(f,0,.27,.236,.018,.36,.008);k.box(m,.235,.27,.235,.06,.54,.06);k.ball(m,.235,.575,.235,.035,9);k.box(f,.205,.27,.25,.05,.05,.006)},{ry:i*PI/2})
  k.box(soil,0,.44,0,.42,.02,.42,{b:0})
 },{s})
 

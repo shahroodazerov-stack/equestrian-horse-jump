@@ -6,7 +6,8 @@
 // hide=REGEX for meshes that are left out. WHO=0 to 5, LOW=1, W=, H=, FRAMES=, EACH=dir keeps single pictures,
 // BONES=FILE writes the matrices of the rider's joints in each picture.
 // over=.5 shows the pair in the air, from take-off (0) to landing (1); the lens rises with the rider's seat.
-// moment=greet,1.2 shows a moment of the rider's own (web/people/ride-moments.ts) after so many seconds.
+// moment=greet,1.2 shows a moment of the rider's own (web/people/ride-moments.ts) after so many seconds; ,NTH,SIDE may follow.
+// friend=NAME shows one of the others at the prize-giving, as light as they are drawn there, for example friend=Robin Sample.
 // It serves itself and keeps the page: `node tools/shoot/kit.mjs --stop` ends that.
 import {chromium} from 'playwright'
 import {createServer as listen,connect} from 'node:net'

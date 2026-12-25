@@ -6,17 +6,19 @@ the other, each muscle for itself (web/horse/muscles.ts, tense_ in web/hide.ts).
 
 The sculpt has its muscles, but a real coat shows them more plainly than an
 evenly lit surface does. First its own forms are carried further, then what
-it leaves out is laid on top: the spine of the shoulder blade, the edges of
-triceps, deltoid and hamstrings, the last ribs, tendons and veins. Lines are
-drawn on the side of the standing horse in metres, after plates of the
-superficial muscles. The game decides how strongly all of it shows."""
+it leaves out is laid on top. Since slice 18 that comes from photographs of living
+horses (photo.py), wherever one of them saw the skin: neck, shoulder, trunk, quarter
+and leg from the side. The lines and bellies below, drawn after plates of the
+superficial muscles, are left for what no photograph shows, the breast from ahead, the
+thigh from behind and the inside of the legs, and for a muscle at work."""
 import os,sys,numpy as np,igl,scipy.sparse as sp
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import bound,flesh
+import bound,flesh,photo
 from bound import unit
 ease=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v,float)-a)/(b-a),0,1))
+LIGHT=1.7     # how much of the light of the photograph goes into the third channel, from hollow to ridge
 RANGE=.62     # steepest slope the picture can hold; web/hide.ts multiplies by it
 # Line, height and width in millimetres at its start and end. Below zero is a
 # groove. lip raises the left bank of the line, as where one belly lies over
@@ -235,10 +237,18 @@ class Forms:
         c=crinkle(X,N,T,B);cav=at(s.cavity);out=[]
         # What flesh.py has to say here, less what the mesh between its points shows of it already.
         R=flesh.Relief(s.b);h=s.b.half;_,g0,_=R(s.b.p[:h],s.b.n[:h],True);_,g1,k1=R(X,N,False);less=at(g0)
+        # A photograph says light and dark of the skin itself, and no line of ours is laid over it.
+        P=photo.Sheet(s.b);rest=None
         for work in (False,True):
-            h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80)
-            sx,sy=carry*(d*T).sum(1)-lift(T)-c[0],carry*(d*B).sum(1)-lift(B)-c[1]
-            g=(1.12 if work else 1.)*g1-less;out.append((sx-((dh+g)*T).sum(1),sy-((dh+g)*B).sum(1),.9*cav+.55*outer*H[0]/.0042+hollow-.55*k1))
+            live,_,light,k=photo.on_skin(P,X,N,photo.form(P,hard=work))
+            h,dh,hollow=s.bodies(X,N,work);carry=(.62 if work else .80);g=(1.12 if work else 1.)*g1-less
+            old=np.stack([carry*(d*D).sum(1)-lift(D)-c[i]-((dh+g)*D).sum(1) for i,D in enumerate((T,B))]);deep=.9*cav+.55*outer*H[0]/.0042+hollow-.55*k1
+            if not work:rest=dh,hollow
+            # Hard, the same skin shows more of the same, and a little of the belly that swells under it.
+            more=.45*(dh-rest[0]);now=np.stack([.22*(d*D).sum(1)-(((1.20 if work else 1.)*live+more)*D).sum(1) for D in (T,B)])
+            # On the head our own bones stay, and the vessels and the light of the photograph come on top: a halter lay there, and its gaps would be seen.
+            face=ease(1.00,1.08,X[:,0])*ease(1.36,1.46,X[:,1]+.5*(X[:,0]-1.2));own=k*(1-face);top=k*face;lit=(1.15 if work else 1.)*LIGHT*light
+            out.append((*(old*(1-own)+now*own-top*np.stack([(live*D).sum(1) for D in (T,B)])),deep*(1-own)+own*(lit+.25*cav+.3*(hollow-rest[1]))+top*.8*lit))
         return out
 if __name__=='__main__':
     from PIL import Image

@@ -49,6 +49,9 @@ export const single=[
   on4:['Clear in {time}. That’s {place:th}.',{...o,clean:true,place:[2,40]},'end rank'],
   on5:['Clear. {Place:th}. {OffBy:gap} behind.',{...o,clean:true,place:[2,8],leadClear:true},'end rank'],
   on6:['Nothing down. {Time}.',{...o,clean:true},'end'],
+  on12:['Clear, and that’s the new lead. {Time}.',{...o,leads:true,clean:true,is:f=>!f.duo},'end'],
+  on13:['Quicker than all of them. {Time}.',{...o,leads:true,clean:true,leadClear:true,is:f=>!f.duo},'end'],
+  on14:['Nothing down, nothing wasted. {Time}.',{...o,leads:true,clean:true},'end'],
   on7:['Four faults and {time}.',{...o,faults:4,rails:1},'end'],
   on8:['One down, so that won’t be enough. {Time}.',{...o,faults:4,rails:1,clears:[2,40]},'end'],
   on9:['{Horse} finishes. {Faults}.',{...o,faults:[5,80]},'end'],
@@ -58,6 +61,17 @@ export const single=[
  ...expert('sum',{
   on1:['That was all in the turns, {she} never had to pull once.',{...o,leads:true,clean:true,closer:true,balanced:true},'sum'],
   on2:['Clear and quick, really good, that.',{...o,leads:true,clean:true},'sum'],
+  on19:['Yeah, I wouldn’t have changed a stride of that.',{...o,leads:true,clean:true},'sum'],
+  on20:['That’s what it looks like when you trust the horse.',{...o,leads:true,clean:true},'sum'],
+  on21:['No waiting, no fighting, just riding.',{...o,leads:true,clean:true},'sum'],
+  on22:['You plan that when you walk the course, and then it works about once a year.',{...o,leads:true,clean:true},'sum'],
+  on23:['Somebody’s done their homework.',{...o,leads:true,clean:true},'sum'],
+  // Behind a long result there are only two seconds left.
+  on24:['That was proper riding.',{...o,leads:true,clean:true},'sum'],
+  on25:['That’ll do nicely.',{...o,leads:true,clean:true},'sum'],
+  on26:['Couldn’t ask for more.',{...o,leads:true,clean:true},'sum'],
+  on27:['Really well ridden.',{...o,leads:true,clean:true},'sum'],
+  on28:['Oh, I enjoyed that.',{...o,leads:true,clean:true},'sum'],
   on3:['Good clear. Just needed to turn a bit shorter.',{...o,clean:true,place:[4,40]},'sum'],
   on4:['Not far off it, one wide corner, probably.',{...o,clean:true,offBy:[.1,2.5],leadClear:true},'sum'],
   on5:['Bit too quick at that one, chasing the time.',{...o,rails:1,faults:4,tempo:'quick'},'sum'],
@@ -86,6 +100,10 @@ export const single=[
  ...expert('board',{
   on1:['{Clears} clears, that’s about right.',{...o,gone:[10,60],is:f=>f.clears!/f.gone!>.2&&f.clears!/f.gone!<.4},'tally'],
   on2:['Just turned quicker than everybody.',{...o,closer:true,leads:true,clean:true,is:f=>!f.duo},'top2'],
+  on4:['That’s one for the wall at home.',{...o,closer:true,leads:true,clean:true},'top2'],
+  on5:['They’ll have heard that all the way down at the stables.',{...o,closer:true,leads:true,clean:true},'top2'],
+  on6:['Good horse, good plan, and that’s how you win one.',{...o,closer:true,leads:true,clean:true},'top2'],
+  on7:['Sometimes it really is that simple.',{...o,closer:true,leads:true,clean:true},'top2'],
   on3:['The leader has had to sit there and wait. Long afternoon.',{...o,closer:true,leads:false,leadClear:true,light:'day'},'top2']
  })
 ]
