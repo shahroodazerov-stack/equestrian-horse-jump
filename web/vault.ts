@@ -22,13 +22,14 @@ import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
+import {checkedRounds,type Past} from './ride/better'
 import {solidGround,type Tack,type Things} from './ride/core'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][],floor?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
-export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,tack?:Record<string,Tack>}
+export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,rounds?:Past[],tack?:Record<string,Tack>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
 const known=[...formerly,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
@@ -158,8 +159,8 @@ export function checked(x:Disk){
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),tack=checkedTack(x.tack)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),rounds=checkedRounds(x.rounds),tack=checkedTack(x.tack)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 let db:IDBDatabase|undefined
 export async function openVault(){

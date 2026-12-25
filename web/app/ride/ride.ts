@@ -9,11 +9,13 @@ import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {today} from '../../career/showday'
+import {dayOf} from '../../../content/today'
 import {advance,ridingOf,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
 import {Pulse,type Felt} from '../../hands/pulse'
+import {noteRound} from '../../ride/better'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
@@ -184,6 +186,7 @@ export function endRide(retired=false){
    app.disk.best[key]=Math.min(app.disk.best[key]??Infinity,v)
   }
  }
+ if(app.course.mode===0&&app.lessonAt<0&&app.lastResult.version>=ownBody)app.disk.rounds=noteRound(app.disk.rounds,app.lastResult,Math.round(100*Math.max(...app.course.g.map(g=>g.h||0))),dayOf())
  if(app.course.mode===2&&r.status===1)keepBest(app.disk,app.lastResult)
  app.earned=[]
  honours(r)
