@@ -50,7 +50,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign .replies button.here{color:var(--mark)}
 .campaign .replies button small{color:inherit;margin-left:.7em;font-size:.88em;font-weight:500}
 /* --- A show and its classes --- */
-.campaign.classlist.panel,.campaign.leaf.panel{--flap:46vw}
+.campaign.classlist.panel{--flap:70vw}.campaign.leaf.panel{--flap:50vw}
 .campaign:is(.classlist,.leaf)>.body{justify-content:flex-end}
 .campaign .under{margin:calc(.9*var(--big)) 0 0;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.1;color:var(--white);max-width:none;display:flex;align-items:center;gap:calc(.8*var(--big))}
 .campaign .under .fl{margin:0;width:1.9rem;height:1.27rem}
@@ -90,11 +90,11 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign.listed h1{font-size:calc(4.6*var(--big));letter-spacing:-.036em}
 /* --- The evening --- */
 .campaign.sunday h1{font-size:calc(1.9*var(--big));font-weight:800;letter-spacing:-.02em}
-.campaign.sunday .top{margin-top:calc(2.6*var(--big));min-height:0}
-.campaign.sunday .large{color:var(--white)}
-.campaign.sunday .large sup{text-transform:uppercase}
-.campaign.sunday.word .large{text-transform:uppercase}
-.campaign.sunday .rest{margin-top:calc(2.4*var(--big))}
+.campaign .opens{margin:0 0 calc(1.1*var(--big));font-size:calc(2.5*var(--big));font-weight:760;font-stretch:80%;line-height:1.08;color:var(--white);max-width:none;text-wrap:balance}
+.campaign.sunday .rest{margin-bottom:calc(1.1*var(--big))}
+.campaign.sunday .rest .best{font-size:1.5rem}
+.campaign.sunday .rest .best b{font-size:1.8rem;font-weight:820}
+.campaign.sunday .paid{margin:calc(-.6*var(--big)) 0 calc(1.6*var(--big));font-size:1.12rem;font-weight:560}
 .campaign.sunday .tell{margin:0 0 calc(1.6*var(--big));font-size:1.7rem;font-weight:600;font-stretch:80%}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .campaign.panel{align-items:stretch;padding:2.6vh var(--edge) 2vh}
@@ -107,10 +107,11 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
  .campaign.listed :is(td,th):nth-child(3){display:none}
  .campaign .full{margin-inline:calc(-1*var(--edge));max-width:none;width:auto;font-size:1.06rem}
  .campaign .full tr.me td{font-size:1.2rem}
- .campaign.sunday.word .large{font-size:min(3.9rem,12.2vw)}
  .campaign.sunday .tell{font-size:1.2rem}
  .campaign.sunday>.body{justify-content:flex-end}
- .campaign.sunday .rest{margin-top:calc(.8*var(--big))}
+ .campaign.sunday .rest{margin-bottom:calc(.7*var(--big))}
+ .campaign.sunday .rest .best{font-size:1.05rem}.campaign.sunday .rest .best b{font-size:1.24rem}
+ .campaign .opens{font-size:1.6rem;margin-top:calc(1*var(--big))}.campaign.podium_ .tell.tell{margin-top:calc(1*var(--big))}
  .campaign .team button{font-size:1.1rem}
  .campaign .team{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--edge))}
  .campaign .bar .actions{max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -139,8 +140,9 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
  .campaign .team{margin-top:calc(-.3*var(--big));margin-bottom:calc(.4*var(--big))}.campaign .team button{font-size:1.06rem;padding-block:calc(.3*var(--big))}
  .campaign .chapters .active{margin-right:calc(.2*var(--big))}
  .campaign.sunday .tell{margin:0 0 calc(.5*var(--big));font-size:1.1rem}
- .campaign.sunday .rest{margin-top:calc(1*var(--big))}
- .campaign.sunday .top{margin-top:calc(1*var(--big))}
+ .campaign.sunday .rest{margin-bottom:calc(.5*var(--big))}
+ .campaign.sunday .rest .best{font-size:1.05rem}.campaign.sunday .rest .best b{font-size:1.2rem}
+ .campaign .opens{font-size:1.5rem;margin-bottom:calc(.5*var(--big))}
  .campaign.sunday .numbers{margin-bottom:calc(.6*var(--big))}
  .campaign.listed h1{font-size:calc(2.2*var(--big))}
  .campaign .full{width:37rem;margin-block:calc(.6*var(--big));font-size:1.06rem}
@@ -255,7 +257,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign.ranked .stake .numbers{margin:calc(.4*var(--big)) 0 calc(1.1*var(--big))}
 .campaign.ranked .stake dd{font-size:1.7rem}
 .campaign.ranked .tell{margin:0;font-size:1.24rem}
-.campaign.results.panel,.campaign.seasons.panel{--flap:66vw}
+.campaign.results.panel,.campaign.seasons.panel{--flap:76vw}
 .campaign.results .full,.campaign.seasons .full{width:auto;max-width:calc(100vw - 2*var(--edge) + 1.2rem);align-self:flex-start;font-size:1.24rem}
 .campaign.results .full tr.won td{font-weight:760}
 .campaign:is(.results,.seasons) .full tr.me td{font-size:inherit}
@@ -315,17 +317,17 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .goals_ b{font-weight:760}
 .wk .code{width:auto;font-size:1.06rem;font-weight:700;font-stretch:66%;letter-spacing:0;line-height:.95rem;color:inherit;background:none;border:0;padding:0}
 /* A class from the first to the last, and the three who stood in the ring. */
+.campaign.sheet_.panel{--flap:64vw}
 .campaign.sheet_>.body{justify-content:flex-start}
 .campaign.sheet_ .full{width:52rem}
-.campaign.heads.panel{--flap:70vw}
+.campaign.heads.panel{--flap:84vw}
 .campaign.heads .full{width:auto;max-width:none;align-self:flex-start}
 .campaign.heads .full thead{display:table-header-group}
 .campaign.heads .full th{position:static;text-align:left}
 .campaign.sheet_ h1{font-size:min(4.6*var(--big),40*var(--big)/var(--len,9))}
-.campaign.podium_ .top{align-items:flex-start;gap:0 calc(2*var(--big))}
-.campaign.podium_ .top .wonribbon{position:static;width:auto;height:8.6rem;margin-right:calc(1*var(--big))}
-.campaign.podium_ .full{flex:none;width:44rem;margin:0 0 calc(1.6*var(--big)) calc(-1.2*var(--big))}
-.campaign.podium_ .tell{margin:0 0 calc(1*var(--big));font-size:1.46rem;max-width:44rem}
+.campaign.podium_ .at .wonribbon{position:static;width:auto;height:3.4rem;margin:-.6rem .2rem -.6rem 0}
+.campaign.podium_.panel{--flap:62vw}
+.campaign.podium_ .tell{margin:0 0 calc(1*var(--big));font-size:1.46rem;max-width:40rem}
 .campaign.winter_ .tell{margin:0 0 calc(.8*var(--big));max-width:44rem}
 .campaign.winter_ .tell.says{font-size:calc(2.4*var(--big));font-weight:760;font-stretch:80%;line-height:1.08}
 /* An owner has a horse to ride. It looks over the door while the terms are read. */
@@ -395,8 +397,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
  .campaign .terms p{grid-template-columns:5rem 1fr;font-size:1.06rem}
  .campaign .owner h2{font-size:calc(2.4*var(--big))}
  .campaign.sheet_ .full td:nth-child(3){display:none}
- .campaign.podium_ .top{flex-wrap:wrap}.campaign.podium_ .top .wonribbon{height:5rem}
- .campaign.podium_ .full{width:auto}
+
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .campaign .big{font-size:min(5.6*var(--big),33*var(--big)/var(--len),11*var(--big)/var(--rows))}
@@ -433,7 +434,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
  .campaign .advised{margin-bottom:calc(.4*var(--big))}
  .goals_{gap:calc(.3*var(--big));padding-bottom:calc(.4*var(--big))}.goals_ p{font-size:1.1rem}
  .campaign .owner h2{font-size:calc(2.6*var(--big));margin-top:calc(.2*var(--big))}.campaign .owner .numbers{margin:calc(.5*var(--big)) 0}.campaign .terms{gap:calc(.2*var(--big))}.campaign .terms p{font-size:1.04rem}
- .campaign.podium_ .top .wonribbon{height:4.4rem}.campaign.podium_ .tell{margin-bottom:calc(.4*var(--big))}
+ .campaign.podium_ .tell{margin-bottom:calc(.4*var(--big))}
  .campaign.winter_ .tell.says{font-size:1.5rem}.campaign.winter_ .tell{margin-bottom:calc(.2*var(--big))}
 }
 /* Five choices and the way back in one row: the small ones move closer. */
