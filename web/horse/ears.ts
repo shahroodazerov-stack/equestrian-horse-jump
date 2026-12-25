@@ -6,7 +6,8 @@
 // So the shell is folded here, before the joints carry it: the tilt runs in over eleven centimetres from the
 // cushion up, the twist over as much, for in a shorter bend the skin on its inner side comes out through the
 // shell. The cushion at the root is pressed flat first, and the crest behind the poll says where to. Half back
-// he listens to his rider: the shell has turned round and still stands.
+// he listens to his rider: the shell has turned round and leans back by a third of a right angle, so that one sees it
+// from the first row as well. By a fifth its outline from in front was that of a pricked ear.
 // pair.ts gives the number of the mood, 0 as it is built to -1 flat. Coat, short hair and shadow go
 // through the same lines, and nothing remembers the last picture.
 import * as T from 'three'
@@ -40,7 +41,7 @@ export function lay(now:Ears,j:number,e:number,head:number,other=e){
  const t=clip(-e),flat=smooth((t-.45)/.55)*smooth((-Math.max(e,other)-.50)/.38)
  // Along the crest behind the poll. With his nose in the neck bulges there, and the ear lies on top of that.
  const crest=(186+Math.max(-30,Math.min(8,78*head)))*deg-head
- now[4*j]=Math.min(160*deg,crest-PHI)*flat+22*deg*smooth(t/.55)*(1-flat)
+ now[4*j]=Math.min(160*deg,crest-PHI)*flat+34*deg*smooth(t/.55)*(1-flat)
  now[4*j+1]=along[2]+(.19+.40*Math.max(0,-head-.10)-along[2])*flat+.10*smooth(t/.5)*(1-flat)
  now[4*j+2]=-85*deg*smooth(t/.62);now[4*j+3]=flat
  const own=(1-smooth(t/.62))*(1-.6*Math.max(0,e));for(let k=0;k<3;k++)now[4*j+k]+=own*now[11+3*j+k]
