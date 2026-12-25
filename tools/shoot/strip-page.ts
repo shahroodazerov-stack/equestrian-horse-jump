@@ -11,12 +11,13 @@ import {open as shutters} from '../../web/lens'
 import {nearSettled} from '../../web/near-trees'
 import {coursesAt,visit,tracks,stops} from '../../content/circuit'
 import {raised} from '../../content/classes'
-import {schooling as source,type Course} from '../../content/courses'
+import {dressage,schooling as source,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
-import {packAssists} from '../../content/ride-events'
+import {packAssists,presets as presetHelps} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
+import {asks,tests} from '../riding/asking'
 import {act,type Moment} from './moments'
 import {presets} from '../../web/view/presets'
 // from: a tick, or near=[jump, metres]. every: ticks between two pictures of the
@@ -40,6 +41,12 @@ export async function open(canvas:HTMLCanvasElement){
    const r=new Run(wasm,c,mount%3,0,0,0,undefined,{version});while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.6;r.step(m)}
    const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,mount%3,0,0,0,d)
   }
+  // A dressage test is ridden by somebody who asks for each figure.
+  if(c.mode===1){
+   const r=new Run(wasm,c,mount%3,packAssists(presetHelps.guided),0,2,undefined,set),hand=asks()
+   while(!r.finished&&r.s[0]<120*700){const x=empty();hand(r.s,r.judge!,r.judge!.m,x,r.sim as never);r.step(x)}
+   const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,mount%3,d.help,0,2,d)
+  }
   const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,set),rider=new Rider(c,skill,dice??(who==='near'?'7':'1'))
   while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c
@@ -51,10 +58,10 @@ export async function open(canvas:HTMLCanvasElement){
  const usual=shutters.ride
  // The place, the ride and the moment of a reel, and the way to draw its next picture.
  const begin=async(o:Reel,before:number)=>{
-  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,country=site>=200,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:country?trails[site-200]:o.track!==undefined?of(site>99?site-90:site,o.track):o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
-  const run=played?.run??(runs[(country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track].join()+run.rec.version
+  const {site,cam,mount=0,every=6,step=every,rider='good'}=o,court=site>=300,country=site>=200&&!court,played=o.act&&(acts[o.act]??=act(await loadCore(newest(0)),o.act)),course=played?played.run.course:court?dressage(tests[site-300],''):country?trails[site-200]:o.track!==undefined?of(site>99?site-90:site,o.track):o.tall?raised(coursesAt(site>99?site-90:site)[0],o.tall):schooling
+  const run=played?.run??(runs[(court||country||o.tall||o.track!==undefined?site+':'+(o.tall??'')+':'+(o.track??'')+':':'arena:')+mount+rider]??=await ride(course,mount,rider)),next=[o.act,site,mount,o.evening,o.night,o.weather,o.low,o.tall,o.track].join()+run.rec.version
   if(next!==key){
-   let place:Course=country||o.track!==undefined?course:visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
+   let place:Course=court||country||o.track!==undefined?course:visit(played?schooling:course,site>99?site-90:site,mount,site>99?stops[site-90].sand:!!o.night||site>=5,!!o.night,!!o.evening)
    if(played){const {g,route,spawn,yaw,len}=course;place={...place,g,route,spawn,yaw,len}}
    if(o.weather){const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4]=o.weather;place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}}
    await travel(place)

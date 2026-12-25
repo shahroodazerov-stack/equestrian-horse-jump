@@ -5,6 +5,7 @@ their joint weights from the skin beneath. Metres, +X to the nose."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fitting import *
+from earcap import cap,sleeve,cord
 def buckle(x,n,t,b,width,only=None,w=None,scale=1.):
     """Square frame, tongue and keeper on a strap at x."""
     h=width/2+.0028;l=.0085*scale;o=x+n*.0056;c=[o+b*h+t*l,o-b*h+t*l,o-b*h-t*l,o+b*h-t*l];pts=[]
@@ -34,9 +35,13 @@ MOUTH=np.array(fit['mouth']);RING=np.array([1.306,1.512,-.066]);RING,RN,_=(v[0] 
 def bridle():
     # crownpiece and cheeks in one line, ring to ring over the poll
     side=[RING+[-.002,.036,.002],[1.292,1.60,-.075],[1.262,1.70,-.095],[1.226,1.80,-.125],[1.186,1.89,-.133],[1.142,1.965,-.125],[1.105,2.025,-.10],[1.082,2.068,-.06],[1.073,2.088,0]]
-    c=strap(mirror(side),.0165,.0034,.0012,only=HEAD)
+    # Bit and noseband hang from the headpiece, so their cheekpieces are straight. On other heads the game lays them anew, web/costume/cheek.ts.
+    # The one of the bit is folded round the ring, from the outside in, and held by a keeper above it.
+    side[0]=RING+[-.0172,.0475,.002]
+    piece('cheek',0);c=strap(mirror(side),.0165,.0034,.0012,only=HEAD,hangs=(1.550,1.962))
     piece('halter',0)
-    n=strap(mirror([[1.275,1.672,-.085],[1.238,1.76,-.115],[1.198,1.86,-.135],[1.157,1.94,-.13],[1.118,2.005,-.108],[1.092,2.055,-.065],[1.083,2.078,0]]),.0125,.003,.0044,only=HEAD,shade=.46)
+    # That of the noseband hangs beside it, a finger's breadth further back.
+    n=strap(mirror([[1.2455,1.632,-.070],[1.238,1.654,-.078],[1.220,1.703,-.098],[1.185,1.80,-.128],[1.152,1.89,-.133],[1.1265,1.960,-.122],[1.109,2.008,-.107],[1.090,2.055,-.065],[1.083,2.078,0]]),.0125,.003,.0010,only=HEAD,shade=.46,hangs=(1.600,1.952))
     piece('',0)
     # The headpiece: one broad piece that is cut out behind the ears and stuffed, so that no edge
     # presses on the poll. The straps of bit, noseband and throat run into it from below.
@@ -48,17 +53,18 @@ def bridle():
     piece('cavesson',0)
     z=strap(mirror([[1.214,1.612,0],[1.222,1.618,-.04],[1.245,1.632,-.070],[1.290,1.655,-.074],[1.340,1.680,-.056],[1.366,1.694,-.028],[1.372,1.698,0]])[:-1],.031,.0045,.0014,only=HEAD,pad=.005,closed=True,stitch=1)
     piece('flash',0)
-    fl=strap(mirror([[1.371,1.694,0],[1.362,1.668,-.034],[1.342,1.628,-.057],[1.318,1.580,-.062],[1.295,1.535,-.055],[1.279,1.508,-.032],[1.272,1.499,0]])[:-1],.0125,.003,.0052,only=HEAD,closed=True,stitch=.6)
+    # It runs ahead of the bit, where the mouthpiece comes out, and lies in the groove behind the chin.
+    fl=strap(mirror([[1.371,1.694,0],[1.369,1.662,-.036],[1.365,1.610,-.056],[1.361,1.560,-.058],[1.352,1.512,-.050],[1.330,1.476,-.040],[1.302,1.456,-.020],[1.291,1.451,0]])[:-1],.0125,.003,.0056,only=['Poll','Jaw'],closed=True,stitch=.6)
     strap(mirror([[1.376,1.716,-.008],[1.3765,1.700,-.008],[1.368,1.680,-.008]])[:3],.016,.003,.0088,only=HEAD,step=.004,stitch=0)
-    for res,s,w in ((c,.205,.0165),(c,.795,.0165),(n,.235,.0125),(n,.765,.0125),(t,.18,.0125)):
-        piece('halter' if res is n else '',0)
+    for res,s,w in ((c,.215,.0165),(c,.785,.0165),(n,.20,.0125),(n,.80,.0125),(t,.18,.0125)):
+        piece('halter' if res is n else 'cheek' if res is c else '',0)
         x,nn,tt,bb=at(res,s);tt=tt if x[2]<0 else -tt
         if res is n or res is t:x=x+nn*.0002
         buckle(x,nn,tt,bb,w,HEAD);loop_(x,nn,tt,bb,w,-.017,HEAD);loop_(x,nn,tt,bb,w,-.03,HEAD)
     piece('cavesson',0);x,nn,tt,bb=at(z,.04);buckle(x+nn*.004,nn,tt,bb,.022,HEAD)
-    piece('flash',0);x,nn,tt,bb=at(fl,.70);buckle(x,nn,tt,bb,.0125,HEAD);loop_(x,nn,tt,bb,.0125,-.018,HEAD);piece('',0)
-    return b
-BROW=bridle()
+    piece('flash',0);x,nn,tt,bb=at(fl,.84);buckle(x,nn,tt,bb,.0125,HEAD);loop_(x,nn,tt,bb,.0125,-.018,HEAD);piece('',0)
+    return b,c
+BROW,CHEEK=bridle()
 def bit():
     w=weights(RING[None],HEAD)[0];R,wire=.0355,.0033;th=np.linspace(0,2*np.pi,48,endpoint=False)[:,None]
     # The ring hangs on cheek and lip: of all ways to lean it, the one that lies closest, is nowhere in the skin and
@@ -74,9 +80,14 @@ def bit():
     # Loose ring: it runs through a hole in the end of the mouthpiece, and with the reins behind it the end comes
     # out between the lips where the ring is in front. The end is a barrel with a rounded cap, thinner in the mouth.
     front=np.array([.0300,-.0174,0]);front=c+R*unit(front-ax*(front@ax));e=np.array([1.332,1.512,0.])
-    cap=np.linspace(0,np.pi/2,6);x=[front+ax*(.0030+.0058*np.cos(q)) for q in cap];r=[max(.0004,.0088*np.sin(q)) for q in cap]
-    for u,k in ((-.004,.0091),(-.0085,.0088),(-.013,.0076),(-.018,.0064)):x.append(front+ax*u);r.append(k)
+    cap=np.linspace(0,np.pi/2,6);x=[front+ax*(.0034+.0024*np.cos(q)) for q in cap];r=[max(.0004,.0072*np.sin(q)**.6) for q in cap]
+    for u,k in ((-.004,.0074),(-.0085,.0074),(-.013,.0069),(-.018,.0064)):x.append(front+ax*u);r.append(k)
     x=np.array(x);rest=spline([x[-1],x[-1]-ax*.012,e+[0,0,-.02],e],None,.005)[1:];tube(np.vstack([x,rest]),np.r_[r,np.full(len(rest),.0064)],'metal',False,16,w,smooth_=False)
+    # The end of the cheekpiece goes round the ring from the outside in, and lies double as far as its keeper.
+    x,nn,tt,bb=CHEEK;up=unit((x[5]-c)-ax*((x[5]-c)@ax));top=c+R*up;o=unit(nn[0]-up*(nn[0]@up));near_r=wire+.0004;d=np.linalg.norm(x-x[0],axis=1);k=int(np.searchsorted(d,.019))
+    ph=np.linspace(0,np.pi,9)[:,None];bow=top+near_r*(np.cos(ph)*o-np.sin(ph)*up);way=np.cos(ph)*o-np.sin(ph)*up
+    lies=np.array([x[i]+nn[i]*.0036 for i in range(k,0,-1)]);line=np.vstack([lies,bow,top-near_r*o+up*.006,top-near_r*o+up*.013]);out_=np.vstack([nn[k:0:-1],way,-o,-o])
+    piece('cheek',0);strap(None,.0160,.0032,.001,only=HEAD,fold=False,settled=(line,out_),step=.003,shade=.46);i=int(np.searchsorted(d,.0125));loop_(x[i]+nn[i]*.0030,nn[i],tt[i],bb[i],.0165,0,HEAD);piece('',0)
 both(bit)
 # ---- breastplate, carried by the skin of the shoulder as it slides
 piece('breast',1)
@@ -154,21 +165,8 @@ def shoe(fore):
                 if np.cross(v[1]-v[0],v[2]-v[0])@k<0:t2=t2[:,::-1]
                 add('metal',v,t2,np.zeros((4,2)),np.tile([.1,0,1,.4],(4,1)),np.repeat(w[None],4,0))
 both(lambda:shoe(True));both(lambda:shoe(False))
-# ---- crocheted ear bonnet: the skin itself, a stitch higher
-def bonnet():
-    ear=RR[:,J['LEar']];x,y,z=P.T
-    # the lower edge crosses the forehead in a point and runs back below the ears
-    line=np.interp(abs(z),[0,.045,.085,.12,.16],[1.905,1.955,1.978,1.972,1.955]);sd=np.minimum(y-line,x-1.055);sd=np.where(ear>.3,.05,sd);keep=(sd>-.035)&(x>1.0)&(y>1.85);t=LEFT_F[keep[LEFT_F].all(1)];ids,inv=np.unique(t,return_inverse=True);g=inv.reshape(-1,3);near_=[min(k) for k in cKDTree(P[ids]).query_ball_point(P[ids],.0004)]
-    # Where the skin has a seam in its picture, two points lie at one place and look a little apart. The yarn has one.
-    for _ in range(3):near_=[near_[k] for k in near_]
-    near_=np.array(near_);n_=np.zeros((len(ids),3));np.add.at(n_,near_,N[ids]);n_=unit(n_[near_]);v=(P[ids]+n_*(.0030+.001*(ear[ids]>.3))[:,None])[near_]
-    # The way to the edge in steps of .4 mm, up to 5 cm: the border follows it through triangles of any size (EDGE in web/costume/bonnet.ts).
-    d_=sd[ids];col=np.stack([np.clip(d_/.10+.5,0,1),np.zeros(len(ids)),np.ones(len(ids)),np.full(len(ids),.5)],1);a=np.stack([v[:,2]+.4*(v[:,0]),v[:,1]+.4*v[:,0]],1)
-    # The cap is knitted flat, the ears are tubes of their own: their rows run round them from the base to the tip.
-    tube_=(ear[ids]>.45)[g].all(1);add_=lambda f,uv,k:add('knit',v[k],f,uv,col[near_][k],RR[ids][near_][k],n=n_[k]);k,f=np.unique(g[~tube_],return_inverse=True);add_(f.reshape(-1,3),a[k],k)
-    e=g[tube_];k=np.unique(e);foot=v[k[v[k,1]<np.quantile(v[k,1],.12)]].mean(0);ax=unit(v[k[v[k,1].argmax()]]-foot);side=unit(np.cross(ax,[1.,0,0]));front=np.cross(side,ax);q=v-foot;th=np.arctan2(q@side,-(q@front))
-    over=np.ptp(th[e],axis=1)>np.pi;turn_=np.zeros(e.shape);turn_[over]=th[e][over]<0;corner=e*2+turn_.astype(int);c,f=np.unique(corner,return_inverse=True);k=c//2;add_(f.reshape(-1,3),np.stack([(th[k]+2*np.pi*(c%2))*.030,q[k]@ax],1),k)
-both(bonnet)
+# ---- ear bonnet
+cap();both(sleeve);both(cord)
 # ---- pieces worn by choice
 def drop():
     # lower and lighter than a cavesson, fastened in the groove of the chin

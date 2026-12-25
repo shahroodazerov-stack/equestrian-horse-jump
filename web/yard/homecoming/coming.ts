@@ -105,14 +105,25 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
  const over=track([flat(inLorry(R+.93+starts)),flat(inLorry(R+.93)),flat(inLorry(1.2)),flat(inLorry(-1.2)),[1.30,4.7],[-.25,2.2],[-.45,-.8],[-.45,-5]])
  const home=track([flat(b.at(6.6,0,5.6)),flat(b.at(5.2,0,4.1)),flat(b.at(3.6,0,2.85)),flat(b.at(1.75,0,2.75)),flat(b.at(.45,0,2.15)),flat(b.at(.02,0,.9)),flat(b.at(-.02,0,-1.25)),flat(b.at(-.02,0,-4))])
- const spot_=spots.lies,at=b.at(spot_.x,0,spot_.z),lies=b.heading+spot_.turn
+ const spot_=spots.lies,at=b.at(spot_.x,0,spot_.z),lies=()=>b.heading+mix(spot_.turn,.40,narrow())
+ // On an upright phone he lies down more towards you than across the picture, and the lens keeps to the middle between
+ // his nose and his croup: a horse is as long as such a picture is high.
+ const narrow=()=>clip((1.2-wide)/.6),whole={cam:new T.PerspectiveCamera(),mid:0,half:.86,fresh:true},ends=[V(),V(),V(),V(),V(),V(),V()]
+ function frames(tall:number,dt:number){
+  if(tall<=0||!pose)return
+  const c=whole.cam;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=wide;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  ends[0].set(1.43,1.50,0).applyMatrix4(pose.face);ends[1].set(1.08,2.18,0).applyMatrix4(pose.face);ends[2].set(-.97,1.42,0).applyMatrix4(pose.hips);pose.points.forEach((l_,i)=>ends[3+i].copy(l_[4]))
+  let l_=9,r_=-9;for(const e of ends){e.applyMatrix4(pose.root).project(c);l_=min(l_,e.x);r_=max(r_,e.x)}
+  const k=whole.fresh?1:1-exp(-dt*2.6);whole.fresh=false;whole.mid+=(clip((l_+r_)/2,-1.2,1.2)-whole.mid)*k;whole.half+=(clip((r_-l_)/2,.4,1.3)-whole.half)*k
+  const w=Math.tan(lens.fov*PI/360),far=lens.from.distanceTo(lens.to);lens.to.addScaledVector(p.set(1,0,0).applyQuaternion(c.quaternion),tall*whole.mid*w*wide*far);lens.fov=mix(lens.fov,Math.atan(w*mix(.84,1.30,clip((whole.half/.80-.84)/.46)))*360/PI,tall)
+ }
  let run=runner({x:0,z:0,heading,k:1,ground,landed(_i,p,speed){const on=steep(p.x,p.z)>0||p.y>.5;say(on?'ramp':'step',clip(.30+speed*.35),p)}}),way=over
  const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'walk' as 'walk'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,end:false,bite:0,free:false,again:false,out:0,off:-1}
  const calm=settle(3.6,9),lens:Lens={from:V(),to:V(),fov:46,open:.008,bright:1},ring=V(),palm=V(),nose=V(),face=V(),out=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4();let pose:ReturnType<Loose['pose']>|undefined,cut=true,wide=1.78
  const mine=new Set<T.Object3D>([l.root,rope.mesh,snap,hands.right.group,hands.left.group,steam.points,chaff.mesh]),hidden:T.Object3D[]=[]
  // --- From one place to the other ---
  function goes(place:Place){
-  const was=s.place;s.place=place;s.since=0;cut=true
+  const was=s.place;s.place=place;s.since=0;cut=whole.fresh=true
   const yardly=place==='ramp'||place==='yard';if(was==='box'){spot.shadow.map?.dispose();spot.shadow.map=null;spot.shadow.mapSize.setScalar(few?1024:2048)}
   if(yardly&&!yd.root.visible){
    for(const x of set.world.children)if(!mine.has(x)&&x!==yd.root&&x.visible&&!(x instanceof T.Light)&&!(x instanceof T.LightProbe)){x.visible=false;hidden.push(x)}
@@ -174,11 +185,12 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   const tall=clip((1.2-w/h)/.6),r=run.state,n=o.still?0:s.t,put=(a:T.Vector3,c:T.Vector3,fov:number,bright:number,open=.008)=>{lens.from.copy(a);lens.to.copy(c);lens.fov=fov;lens.bright=bright;lens.open=open;lens.focus=face.lengthSq()?a.distanceTo(face):undefined}
   if(s.place==='ramp'){const k=ease(s.since/8),a=inLorry(R+.3);put(V(mix(-2.9,-1.5,k),1.42,mix(15.4,14.2,k)),V(mix(2.9,3.5,k),mix(2.25,2.3,k),mix(6.6,6.9,k)).lerp(a.setY(2.1),tall*.8),mix(mix(36,31.5,k),58,tall),1.22)}
   else if(s.place==='aisle'){const k=ease(s.since/6);put(b.at(mix(-.75,-.6,k),mix(1.50,1.56,k),mix(4.7,4.4,k)),b.at(mix(4.6,2.4,ease((s.since-2.2)/3.2)),1.40,mix(.35,.2,k)),mix(43,62,tall),1.42,.010)}
-  else if(s.place==='box'){const u=ease((s.since-.5)/3.4);put(b.at(mix(-.75,mix(-.42,-.25,tall),u),mix(1.60,1.50,u),mix(3.3,mix(.36,.55,tall),u)),b.at(mix(.0,mix(.10,.34,tall),u),mix(1.25,mix(.70,.62,tall),u),mix(-.9,-1.95,u)),mix(mix(50,60,u),mix(62,78,u),tall),1.42)
+  else if(s.place==='box'){const u=ease((s.since-.5)/3.4);put(b.at(mix(-.75,mix(-.42,.18,tall),u),mix(1.60,mix(1.50,1.60,tall),u),mix(3.3,mix(.36,.58,tall),u)),b.at(mix(.0,mix(.10,.34,tall),u),mix(1.25,mix(.70,.62,tall),u),mix(-.9,-1.95,u)),mix(mix(50,60,u),mix(62,78,u),tall),1.42)
    if(u>0&&pose){const m=V(.1,1.2,0).applyMatrix4(pose.trunk).applyMatrix4(pose.root).lerp(face,s.doing==='eats'?.55:.25);lens.to.lerp(m,.38*u)}
    // When he goes down you come up to the door and lean over it, and step back again as he gets up.
    const p_=s.phase,leans=s.doing==='gathers'?.35*ease(p_/1.25):s.doing==='rolls'?mix(.35,1,ease((p_-.2)/2.4))*(1-ease((p_-long+3.1)/2.2)):0
-   if(leans>0){lens.from.lerp(b.at(mix(-.24,-.12,tall),mix(1.47,1.62,tall),mix(.20,.34,tall)),leans);lens.to.lerp(b.at(mix(-.06,.02,tall),mix(.50,.40,tall),-2.05).lerp(face,.10),leans);lens.fov=mix(lens.fov,mix(49,82,tall),leans)}
+   if(leans>0){lens.from.lerp(b.at(mix(-.24,.18,tall),mix(1.47,1.74,tall),mix(.20,.52,tall)),leans);lens.to.lerp(b.at(mix(-.06,.02,tall),mix(.50,.40,tall),-2.05).lerp(face,.10),leans);lens.fov=mix(lens.fov,mix(49,82,tall),leans)}
+   frames(tall*u,1/30)
    // You straighten up, and the lamp and what hangs from it come into the picture.
    const k=last.sees(s.doing==='eats'?s.phase:0,s.out,!!o.still);if(k>0){lens.from.lerp(b.at(mix(-.45,-.24,tall),1.565,mix(.58,.62,tall)),k);lens.to.lerp(b.at(mix(.42,.40,tall),mix(1.60,1.50,tall),-2.1),k);lens.fov=mix(lens.fov,mix(61,80,tall),k);if(s.off>0)lens.bright=1.42*last.eyes(s.off)}}
   else{
@@ -210,7 +222,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
    else if(s.doing==='turn'){
     // The bolt goes home, and whoever shuts it has taken the rosette off his cheek: nobody rolls on that.
     // Round to the side on which he likes to lie, and over to his place while he steps.
-    const e=wrap(lies-r.heading),k=min(1,dt*1.1);r.x+=(at.x-r.x)*k;r.z+=(at.z-r.z)*k;run.step(dt,abs(e)>.5?.10:0,clip(e*1.9,-.95,.95));run.settle(dt,-1)
+    const e=wrap(lies()-r.heading),k=min(1,dt*1.1);r.x+=(at.x-r.x)*k;r.z+=(at.z-r.z)*k;run.step(dt,abs(e)>.5?.10:0,clip(e*1.9,-.95,.95));run.settle(dt,-1)
     if(abs(e)<.05&&hypot(at.x-r.x,at.z-r.z)<.05){s.doing='smells';s.phase=0;say('blow',.8,face)}if(s.phase-dt<1&&s.phase>=1){b.open(0);say('bolt',1);if(won)won.mesh.visible=false}}
    else if(s.doing==='smells'){run.step(dt,0,0);if(s.phase>feel.smells){s.doing='scrapes';s.phase=0;say('scrape',1)}}
    else if(s.doing==='scrapes'){run.step(dt,0,0);if(s.phase>feel.scrapes){s.doing='gathers';s.phase=0}}

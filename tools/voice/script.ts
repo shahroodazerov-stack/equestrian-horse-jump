@@ -109,6 +109,8 @@ const lists:[title:string,kind:Row['kind'],values:string[]][]=[
  ['fence','number',[...Array(15).keys()].flatMap(i=>['A','B','C'].map(x=>i+1+x))],
  ['place','number',[...Array(40).keys()].map(i=>nth(i+1)).map(w=>number(w)??w)],
  ['part of a second','number',['A few hundredths','A tenth','Two tenths','Three tenths','Four tenths','Half a second','Six tenths','Seven tenths','Eight tenths','Nine tenths']],
+ // By how much one was in front. Said as a whole, and at the end of a round it is all there is.
+ ['margin','number',[...['A few hundredths','A tenth','Two tenths','Three tenths','Four tenths','Six tenths','Seven tenths','Eight tenths','Nine tenths'].map(q=>q+' of a second'),'One second',...['Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'].map(q=>q+' seconds')]],
  ['hundredths','number',[...Array(100).keys()].map(i=>'.'+String(i).padStart(2,'0'))],
  ['tenths','number',[...Array(10).keys()].map(i=>`.${i} seconds`)],
  ['family name','name',unique([...known.flatMap(n=>words(n).slice(1)),...create('event',0).field.map(q=>words(q.name)[1]),...land.flatMap(n=>words(n.last))])],

@@ -1,24 +1,27 @@
 // Shows the last fences of somebody else's round, with the cameras of the replay, the
 // clock running and the faults as they fall. Then the horse canters on, and over the
 // strap stands what it means for you. After somebody who has ridden against your time the last
-// picture is yours: web/show/finish/verdict.ts. Any key, click or button of the pad ends it.
+// picture is yours: web/show/finish/verdict.ts. Where a rail decides it, one sees that rail and
+// not the rest of his round, and then whoever has won. Any key, click or button of the pad ends it.
 import {PerspectiveCamera} from 'three'
 import {tr} from '../../../content/text'
 import {page} from '../../app/flow'
 import {quality,prepareRide} from '../../app/apply'
 import {on} from '../../app/actions'
-import {boardLine,colours} from '../../app/format'
+import {boardLine,colours,entryName} from '../../app/format'
 import {timeOf} from '../../interface/names'
 import {arrive} from '../../app/pages/brief'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
 import {app,motion} from '../../app/state'
-import {cutAt,cuts,plain,type Cut} from '../../director'
+import {cutAt,cuts,plain,shows,undone,type Cut} from '../../director'
 import {restart,strap,strapHtml} from '../../interface/strap'
 import {firstView} from '../../present'
 import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {Verdict} from '../../show/finish/verdict'
+import {Winner} from '../../show/finish/winner'
+import {invite,waits} from '../../show/opening/rival'
 import {fetching,looksOf} from '../../show/honour/company'
 import * as voices from '../../show/last'
 import {lent} from '../../faces/kin'
@@ -28,21 +31,24 @@ import {Stock} from '../../show/replay/stock'
 import {RideOut} from '../../show/way-out'
 import {empty,type RideEvent} from '../../sim'
 import {arrived} from '../../travel'
-import {announce,ui} from '../../ui'
+import {announce,el,ui} from '../../ui'
 import {hang,lookOf,wardrobe} from '../../wardrobe'
 import {label,type Course} from '../../../content/courses'
 import {puffOf} from '../../horse/reactions'
 import type {Found} from './find'
 import type {Mine} from './last'
-import {nameOf} from '../../career'
+import {nameOf,teamOf} from '../../career'
+import type {Leader} from '../../show/opening/leader'
 import {leads,wear} from '../armband'
-import {Strides,clock,meant,opening,passes,shown} from './stretch'
+import {Strides,around,clock,meant,opening,passes,settled,shown} from './stretch'
 import type {Round} from './watch'
 import './play.css'
 
 // What belongs to the player and is put back at the end.
 type Own={yard:ReturnType<typeof wardrobe>,course:Course,horse:number,run:Run,cam:number}
-type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,age:number,strides:Strides,said?:string,you?:Verdict}
+type Film={r:Round,f:Found,run:Run,list:Cut[],cut?:Cut,out?:RideOut,carry:number,mine?:Mine,done:()=>void,own:Own,held:boolean,age:number,strides:Strides,said?:string,
+ // The tick at which he is left when a rail has decided it, who has won when it is not you, and the last picture.
+ leaves?:number,winner?:Leader,you?:Verdict|Winner}
 let film:Film|undefined
 const eye=new PerspectiveCamera(30,1,.04,1800)
 // How long the board stands when nobody presses anything, in seconds.
@@ -60,20 +66,21 @@ function pairOf(r:Round):{course:Course,yard:unknown,l:ReturnType<typeof looksOf
 }
 // Without `mine` it is the round that you have to beat. With it, yours stands in the book
 // and this one is still to go.
-export function show(r:Round,f:Found,done:()=>void,mine?:Mine){
+export function show(r:Round,f:Found,done:()=>void,mine?:Mine,won?:Round){
  const {course,yard,l}=pairOf(r)
- if(!arrived(course)){arrive(course,()=>show(r,f,done,mine));return}
+ if(!arrived(course)){arrive(course,()=>show(r,f,done,mine,won));return}
  // A rival with a body of his own is fetched first. Whoever has gone on in that moment is left alone.
- const on_=()=>fetching({place:1,name:r.name,horse:r.horse,team:r.team},app.course.entry?.rider);if(on_()){const from=app.screen,wait=()=>{if(app.screen!==from)return;if(on_())setTimeout(wait,50);else show(r,f,done,mine)};wait();return}
+ const winner:Leader|undefined=won&&!app.view.software?{name:won.name,team:won.team,horse:won.horse,time:won.job.want.time,faults:mine?.first?.faults??won.job.want.faults}:undefined;invite(winner)
+ const on_=()=>fetching({place:1,name:r.name,horse:r.horse,team:r.team},app.course.entry?.rider);if(on_()){const from=app.screen,wait=()=>{if(app.screen!==from)return;if(on_())setTimeout(wait,50);else show(r,f,done,mine,won)};wait();return}
  // The wardrobe is lent for these seconds and never saved.
  const own:Own={yard:wardrobe(),course:app.course,horse:app.horse,run:app.run,cam:app.cam};page('watch','watched');hang(yard);lent.clear();lent.set(l.who,{skin:l.rider.skin,...(l.rider.like?{like:l.rider.like}:{})})
  const rec={...f.ride,c:course},make=()=>new Run(coreOf(rec.version),course,rec.horse,rec.help,rec.fatigue,rec.start,rec)
  app.course=course;app.horse=course.entry!.mount%3;app.run=make();app.cam=3
- const reel=new Stock(make() as never),list=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),start=opening(reel.efforts.map(e=>e.lift),list,rec.ticks)
+ const reel=new Stock(make() as never),all=app.cfg.reduced?plain({...rec}):cuts(reel,!!mine),lifts=reel.efforts.map(e=>e.lift),rail=mine&&settled(reel.efforts,mine.his,mine.faults),list=rail&&!app.cfg.reduced?undone(reel,all,rail.e):all,sees=(t:number)=>{const {shot}=cutAt(list,t);return !shot||shows(course,shot,reel,t,t+90,6)>.95},part=rail&&around(rail.tick,lifts,list,rec.ticks,sees),start=part?.from??opening(lifts,list,rec.ticks,sees)
  quality();prepareRide(course,app.horse);wear(app.view.actor,leads(app.disk.career,r.id));app.view.reset();app.view.land.clear();motion.reset()
- film={r,f,run:app.run,list,carry:0,done,own,held:true,age:0,strides:new Strides(course),...(mine?{mine}:{})}
+ film={r,f,run:app.run,list,carry:0,done,own,held:true,age:0,strides:new Strides(course),...(mine?{mine}:{}),...(part?{leaves:part.to}:{}),...(winner?{winner}:{})}
  go(start);draw(r)
- if(mine){const w=r.job.want,life=app.disk.career?.state;voices.begin({name:r.name,horse:r.horse,from:start,to:rec.ticks,before:mine.his,ends:{faults:w.faults+mine.his,time:w.time},against:{faults:mine.faults,time:mine.time,name:life?nameOf(life,0):''},front:!!mine.front,film:reel,id:r.job.course.id})}
+ if(mine){const w=r.job.want,life=app.disk.career?.state;voices.begin({name:r.name,horse:r.horse,from:start,to:part?.to??rec.ticks,...(part?{early:true}:{}),...(winner?{wins:winner.name}:{}),before:mine.his,ends:{faults:w.faults+mine.his,time:w.time},against:{faults:mine.faults,time:mine.time,name:life?nameOf(life,0):''},front:!!mine.front,film:reel,id:r.job.course.id})}
  app.lastView=0;app.tickTime=performance.now()
 }
 // Hoof prints of the last seconds are there when the picture begins.
@@ -109,7 +116,7 @@ function board(){
 function press(){
  const q=film;if(!q)return
  q.held=true;if(q.age<48)return
- if(q.mine&&!q.out)finish();else end()
+ if(q.you)end();else if(q.leaves!==undefined)last();else if(q.mine&&!q.out)finish();else end()
 }
 function finish(){
  const {run}=film!;if(film!.out)return
@@ -120,6 +127,19 @@ export function end(){
  const q=film;if(!q)return
  film=undefined;q.you?.drop();voices.end();app.view.lend();app.audio.clear();if(!q.you)back(q)
  q.done()
+}
+// The picture leaves him, and it is yours, or that of whoever has won. After a rail he is not home
+// yet, so the strap goes on to the one who is seen.
+function last(){
+ const q=film!,{want}=q.r.job,mine=q.mine!,version=q.run.rec.version,won=!passes({faults:want.faults+mine.his,time:want.time},mine);q.held=true;back(q)
+ const coat=lookOf(app.course.entry?.mount??app.horse).horse.coat,first=won&&q.winner&&waits(app.course)&&!invite(q.winner)?q.winner:undefined
+ q.you=first?new Winner(app.course,first,coat,version):new Verdict(app.course,won,lookOf(app.horse).rider.name??'you',version);app.lastView=0
+ if(q.leaves!==undefined)voices.decided()
+ if(q.leaves===undefined&&!first)return
+ const life=app.disk.career?.state,who=first??{name:life?nameOf(life,0):'',team:life?teamOf(life,0):'',horse:entryName(app.course,app.horse),faults:mine.faults,time:mine.time}
+ el('lower').outerHTML=strapHtml(colours(who.team),who.team,who.name,who.horse,false);restart()
+ strap({seconds:who.time,running:false,minutes:false,fault:String(who.faults),points:who.faults,score:false,late:false,line:{text:mine.ends&&(first||mine.front)?tr`Winner`:first?tr`In front`:meant({faults:want.faults+mine.his,time:want.time},mine)}})
+ announce(`${who.name}, ${timeOf(app.course,who.time)}`)
 }
 // The page of the result shows your round and the prize-giving your horse. The page
 // before the start builds what it needs itself.
@@ -163,9 +183,10 @@ onScreen('watch',{open:press,frame(now,dt){
  const {run}=q,s=run.s
  // He is over the line, and it is yours or it is not.
  if(q.mine&&q.out&&!q.you&&q.out.at>=crosses){
-  const won=!passes({faults:q.r.job.want.faults+q.mine.his,time:q.r.job.want.time},q.mine);back(q);q.you=new Verdict(app.course,won,lookOf(app.horse).rider.name??'you',run.rec.version);app.lastView=0
+  last()
  }
- if(q.mine)voices.step(q.out?run.rec.ticks+120*(q.you?crosses+q.you.time:q.out.at):s[0])
+ if(q.leaves!==undefined&&!q.you&&s[0]>=q.leaves)last()
+ if(q.mine)voices.step(q.leaves!==undefined?q.you?q.leaves+120*q.you.time:s[0]:q.out?run.rec.ticks+120*(q.you?crosses+q.you.time:q.out.at):s[0])
  if(q.you){
   if(canDraw()){discardDraw();const on=q.you.draw(app.lastView?Math.min(dt,.1):0);app.lastView=now;if(app.view.software)app.pendingDraw=firstView(app.view.r);if(!on)end()}
   app.audio.flush(q.own.run.s[0],app.course);app.audio.loop(false,q.own.run.s,false,app.course);return
