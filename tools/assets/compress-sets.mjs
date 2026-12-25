@@ -44,6 +44,8 @@ export const sets={
  'country/stone-n':{up:1,repeat:1,also:1},
  'country/.*':{srgb:1,up:1,repeat:1,how:'small'},
  'trees/.*-light':{up:1,how:'small'},
+ // The stems of these stand beside the ride: packed small, their bark falls apart into squares.
+ 'trees/(oak|beech|maple|birch|pine).*':{srgb:1,up:1,loss:2},
  'trees/.*':{srgb:1,up:1,how:'small'},
  'trees/near/(?!bark|hedge).*-n':{how:'small'},
  'trees/near/hedge-.*':{repeat:1},
