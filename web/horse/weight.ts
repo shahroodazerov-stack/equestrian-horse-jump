@@ -78,7 +78,8 @@ export function lands(m:Mood,s:Float32Array,t:number,h:number,version:number,pro
   m.up-=(.02+.06*Math.max(0,steep))*deep+low(t,size);m.pitch-=.07*deep;m.chest-=.05*deep
   // The heaviest moment has to be seen: the croup stays up while the forehand sinks, and only then the hind legs swing through under him. Against
   // the fall of his forehand he throws up his neck. That began when he was at the bottom already, two tenths of a second late.
-  m.sink-=.085*size*bell(t-.02,.11,.02,.14);m.neck+=.20*size*bell(t,.09,.03,.16)
+  // It is over before a horse that pecks takes his head up again, or both come in the same tick and he jerks.
+  m.sink-=.085*size*bell(t-.02,.11,.02,.14);m.neck+=.20*size*bell(t,.09,.03,.13)
   m.bank+=side*ribs;m.roll+=side*hips;m.aside+=side*over;m.step-=.13*size*bell(t-.10,.12,.35,.30)
  }
  // A jump that came together goes on without a jolt.
