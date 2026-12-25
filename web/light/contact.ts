@@ -10,6 +10,7 @@
 // its shadow maps.
 import * as T from 'three'
 import {stops} from '../../content/circuit'
+import {paints} from '../arena/repaint'
 import {onVenue} from '../venue/parts'
 import {footed,footIn,noFeet,soles,treadAt} from './footed'
 
@@ -251,6 +252,7 @@ onVenue('contact',({scene,course,low})=>{
  footIn(course)
  const indoor=scene.userData.exposure===1.75,glass=course.mode!==1&&course.mode!==2&&!course.land&&stops[course.circuit?.site??0].scene==='glass',zenith=glass?4:indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
  let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
+ paints(scene,'shade',()=>{stale=!!box})
  // The picture of the soft dark that lay under him until now, see web/venue/shade.ts.
  scene.userData.contact=true
  const before=scene.onBeforeRender
@@ -268,7 +270,7 @@ onVenue('contact',({scene,course,low})=>{
   }
   if(stale&&box){
    stale=false;busy=true
-   try{picture?.dispose();picture=fromAbove(r,scene,box,[pair],zenith);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
+   try{picture?.dispose();picture=fromAbove(r,scene,box,scene.children.filter(o=>o===pair||!!o.getObjectByName('Thalia')),zenith);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
    finally{busy=false}
   }
   follow(list,zenith)

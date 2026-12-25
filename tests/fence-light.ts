@@ -4,6 +4,7 @@ import {daylightAxis} from '../web/mast'
 import {followSun} from '../web/sun'
 import {imprint,fenceLight,softenImprint,sunWindow} from '../web/fence-light'
 import {box,group,V} from '../web/mesh'
+import {repaint} from '../web/arena/repaint'
 import {fall,polePose} from '../web/impacts'
 import {schooling} from '../content/courses'
 
@@ -64,6 +65,11 @@ assert.equal(rail.rotation.z,.28)
 rail.rotation.z=0
 rail.position.set(0,1.5,0);rail.userData.fallen=rail.userData.rolling=false
 mask.update()
+assert.deepEqual(bytes(),before)
+// The crew carries the fence out for the prize-giving and brings it back.
+f.scale.setScalar(1e-7);repaint(scene)
+assert.ok(bytes().every(v=>!v))
+f.scale.setScalar(1);repaint(scene)
 assert.deepEqual(bytes(),before)
 // Paris. The sun crosses from the opposite corner of the glass roof.
 // The landing moves the imprint into a different row of the texture.

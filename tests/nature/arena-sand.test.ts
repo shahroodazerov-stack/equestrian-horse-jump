@@ -5,7 +5,7 @@ import * as T from 'three'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {dressage} from '../../content/courses'
 import {dyed,harrow} from '../../web/harrow'
-import {arenaSand,earlier,layFor,layout,sandOf,most} from '../../web/nature/arena-sand'
+import {arenaSand,earlier,layFor,layout,rakedOver,sandOf,most} from '../../web/nature/arena-sand'
 
 const bed={width:90,length:120,mid:0,base:[.6,.5,.4] as [number,number,number],colour:[.5,.42,.34] as [number,number,number],sun:new T.Vector3(1,2,1)}
 // Quartz with felt in it is grey-beige. Most places take their light into account,
@@ -53,6 +53,15 @@ const reads=(m:T.Material,lib:string)=>{
  assert.ok(!/undefined|NaN/.test(shader.fragmentShader),'A hole in the shader')
  for(const hook of ['#include <lights_physical_fragment>','#include <opaque_fragment>'])if(lib==='standard')assert.ok(shader.fragmentShader.includes(hook),hook)
  return shader.fragmentShader.split('texture2D(').length-1
+}
+// A fence that is carried out takes the torn ground before and behind it along, and brings it back.
+{
+ const s=T.ShaderLib.standard,shader={uniforms:{} as Record<string,T.IUniform>,vertexShader:s.vertexShader,fragmentShader:s.fragmentShader};rich.onBeforeCompile(shader as never,undefined as never)
+ const {data,width}=shader.uniforms.sandLay.value.image as {data:Uint16Array,width:number},was=data.slice(),g=c.g.find(g=>g.k)!
+ const torn=()=>Math.max(...Array.from({length:49},(_,i)=>{const a=(i-24)/4+g.l/2,x=g.p[0]+g.d[0]*a,z=-g.p[1]-g.d[1]*a;return T.DataUtils.fromHalfFloat(data[4*(Math.round((z+60)*4)*width+Math.round((x+45)*4))+3])}))
+ assert.ok(torn()>.4,`nobody jumped here: ${torn()}`)
+ rakedOver(rich,[g]);assert.ok(torn()<.02,`still torn: ${torn()}`)
+ rakedOver(rich,[]);assert.deepEqual(data,was)
 }
 const near=reads(rich,'standard'),low=reads(plain,'lambert')
 console.log('Reads of a texture',{near,low})
