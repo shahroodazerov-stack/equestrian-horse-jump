@@ -12,6 +12,6 @@ export function shows(part:Part,cfg:Settings){
  return cfg[key[part]]
 }
 // The course in the corner. Who had it switched off keeps it off, in an old save too.
-// A dressage test has no course, only the next letter.
+// A dressage test has the plan of its ring there.
 export const mapOf=(cfg:Settings)=>Number(!!cfg.map&&!!cfg.showMap)
-export const mapOn=(mode:number,cfg:Settings)=>cfg.hud===0&&mode!==1&&!!mapOf(cfg)
+export const mapOn=(_mode:number,cfg:Settings)=>cfg.hud===0&&!!mapOf(cfg)

@@ -9,7 +9,7 @@ import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import type {Lens,Stage} from '../barn/stage'
 import {box} from '../barn/door'
-import {eye} from '../barn/eye'
+import {eye,nearness} from '../barn/eye'
 import {grip,roundLeg} from '../barn/grip'
 import {metered} from '../barn/key'
 import {lantern} from '../barn/hour'
@@ -50,7 +50,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   const x=s.side*mix(.46,.22,tall)
   lens.from.copy(b.at(mix(-.30,.10,tall),1.48,mix(.55,.95,tall))).lerp(b.at(mix(-.02,.0,tall)+x,mix(.86,1.0,tall),mix(-.44,.35,tall)),u);lens.to.copy(b.at(mix(.30,.34,tall),mix(1.13,.62,tall),-1.60)).lerp(b.at(mix(-.44,-.30,tall)+.7*x,mix(.42,.02,tall),-1.66),u);lens.fov=mix(mix(50,62,tall),mix(60,80,tall),u)
   // Whoever takes a leg bends down to it, no further away than his own arm is long.
-  if(s.low>0){const q=ease(s.low),d=tip.subVectors(lens.from,shin).setY(0).setLength(mix(.70,.80,tall)).add(shin).setY(mix(.88,.96,tall));lens.from.lerp(d,q);lens.to.lerp(tip.copy(shin).setY(mix(.44,.36,tall)).add(aside.set(-.10,0,0).applyQuaternion(set.camera.quaternion)),q);lens.focus=undefined;lens.fov=mix(lens.fov,mix(58,70,tall),q)}
+  if(s.low>0){const q=ease(s.low),d=tip.subVectors(lens.from,shin).setY(0).setLength(mix(.44,.74,tall)).add(shin).setY(mix(.68,.92,tall));lens.from.lerp(d,q);lens.to.lerp(tip.copy(shin).setY(mix(.36,.34,tall)).add(aside.set(-.10,0,0).applyQuaternion(set.camera.quaternion)),q);lens.focus=undefined;lens.fov=mix(lens.fov,mix(44,64,tall),q)}
   if(home<1){lens.from.lerp(b.at(-.05,1.62,1.95),1-home);lens.to.lerp(b.at(.15,1.30,-1.4),1-home)}
     lens.focus=u<.5&&pose?lens.from.distanceTo(nose())+.12:undefined
  }
@@ -109,7 +109,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   const leg_=s.phase!=='legs'?-1:s.led>=0?[3,2,1,0][s.led]:s.grab
   if(leg_>=0){const at=body.carried(spare.copy(cannon[leg_]).setY(.40)).applyMatrix4(root);if(s.low<.02||still)shin.copy(at);else shin.lerp(at,min(1,dt*2.6))}
   s.low=still?+(leg_>=0):clip(s.low+(leg_>=0?dt/1.0:-dt/(s.phase==='legs'?2.6:1.2)))
-  const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens,{roll:0});else{view(w,H,still);head.see(dt,lens,{...(now?{hand:at_}:{}),mind:s.press*.7,still})}
+  const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens,{roll:0});else{view(w,H,still);head.see(dt,lens,{...(now?{hand:at_}:{}),mind:s.press*.7,still});head.close(dt,lens,{hand:s.low>.02&&s.phase==='legs'?(now&&s.press>.05?at_:shin):undefined,by:ease(s.low),...nearness(.46,39,w/H),turns:.85,quick:1,still})}
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:s.care==='walk'?.34:.10:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   if(o.habit==='bang'&&s.t<1.9&&sin(s.t*7.4)<0&&sin((s.t-dt)*7.4)>=0)o.hears?.('thud')
   if(s.phase==='after'&&s.since>1.3&&s.since-dt<=1.3)o.hears?.(s.good?'blow':'thud')

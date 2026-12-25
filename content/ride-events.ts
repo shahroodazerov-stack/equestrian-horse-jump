@@ -89,6 +89,11 @@ export const presets:Record<'guided'|'club'|'expert',Assists>={
 }
 export const mostHelp=(version:number)=>version>=26?47:version>=22?23:2
 
+// Whether the riding says of itself, from 30 on, what the horse goes through between and over the fences: out of which
+// gait he comes, how near his canter is to dying, how well a jump came together. The dressage has numbers of its
+// own in this row, and other things in those places of the state.
+export const tells=(version:number)=>version>=30&&version!==31
+
 // The state of a ride from 128 on, from 22 on. 0 to 127 stay as they were.
 export const St={
  Impulsion:128,  // power stored in the quarters, 0 to 1

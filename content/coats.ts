@@ -2,7 +2,8 @@
 // photographs: the body, the soft parts under the belly and in the flank,
 // and the points. Mane and tail go with the coat, as they do in life.
 type Tone=[number,number,number]
-export type Hair={mane:number,streak:number,tip:number,tail:number[],silver?:boolean}
+// rust: what the sun has made of the outermost hairs, and of no others. A bay has a black mane and not a brown one.
+export type Hair={mane:number,streak:number,tip:number,tail:number[],silver?:boolean,rust?:number}
 export type Coat={
  label:string,group:string
  coat:Tone,pale:Tone,dark:Tone
@@ -16,15 +17,15 @@ export type Coat={
  pied?:number                    // which arrangement of patches
  hair:Hair
 }
-const blackHair:Hair={mane:0x140f0e,streak:0x241914,tip:0x543628,tail:[0x201916,0x171213,0x241d1a,0x2b221f,0x181413,0x151315]}
-const inkHair:Hair={mane:0x121117,streak:0x231f23,tip:0x393033,tail:[0x171416,0x1d1616,0x231d1d,0x19171b,0x1e1814,0x251d1e]}
+const blackHair:Hair={mane:0x161312,streak:0x1c1816,tip:0x2c201a,rust:0x623d29,tail:[0x1c1816,0x161312,0x1f1a17,0x231d19,0x171413,0x151313]}
+const inkHair:Hair={mane:0x131212,streak:0x1c1a1a,tip:0x252120,rust:0x40312b,tail:[0x171515,0x1a1716,0x1e1b1a,0x181717,0x1b1816,0x201c1b]}
 const redHair:Hair={mane:0x5e2f1b,streak:0x875037,tip:0xb67c50,tail:[0x6b412b,0x5a301f,0x7a4c34,0x6e4028,0x4f2b1c,0x5e3525]}
 const steelHair:Hair={mane:0x747374,streak:0xb6b5b1,tip:0xdddad3,tail:[0x918e8b,0x706e70,0x969699,0xa8a5a1,0x646369,0x7e7c7c],silver:true}
 const whiteHair:Hair={mane:0xb8b4ab,streak:0xdad7ce,tip:0xebe7de,tail:[0xcbc7be,0xb9b5ad,0xd2cfc7,0xdad7cf,0xadaaa2,0xc2beb6],silver:true}
 const flaxHair:Hair={mane:0xb48c69,streak:0xdab895,tip:0xf1dcc2,tail:[0xc39b78,0xab825e,0xcdaa86,0xdaba98,0x99704c,0xb58c69]}
 const creamHair:Hair={mane:0xc9bda4,streak:0xe6dcc6,tip:0xf6efde,tail:[0xd8ccb3,0xc4b79c,0xdfd5bf,0xe8dfcb,0xb9ab8e,0xcec2a8]}
-const seal:Hair={mane:0x201716,streak:0x382523,tip:0x67402e,tail:[0x32201d,0x211617,0x3b2921,0x281c1a,0x170f0e,0x201a18]}
-const dusk:Hair={mane:0x181416,streak:0x352824,tip:0x513932,tail:[0x231e21,0x151217,0x332624,0x221816,0x201c19,0x151317]}
+const seal:Hair={mane:0x181413,streak:0x231b18,tip:0x33241c,rust:0x6a4330,tail:[0x201917,0x181413,0x261d19,0x1c1715,0x151312,0x1a1615]}
+const dusk:Hair={mane:0x161313,streak:0x211b19,tip:0x2e231e,rust:0x614433,tail:[0x1b1717,0x151313,0x231c1a,0x1a1614,0x191614,0x151314]}
 const mixed:Hair={mane:0x3b3a3e,streak:0x7d7b7c,tip:0xb3aea6,tail:[0x55535a,0x3a393f,0x6a686c,0x7c797a,0x2c2b30,0x4a484e],silver:true}
 export const coats={
  bright:{label:'Bright bay',group:'Bay',coat:[.160,.0635,.0205],pale:[.345,.178,.066],dark:[.0125,.0092,.0080],points:1,mealy:.8,gloss:1.02,sheen:.18,hair:blackHair},

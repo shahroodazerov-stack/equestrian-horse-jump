@@ -4,13 +4,13 @@
 import {strict as ok} from 'node:assert'
 import {ring} from '../../content/courses'
 import {advance,create,order,placeOf,programs,ridingOf,rivalResult,stagesOf,tiredOf} from '../../web/competition'
-import {older,rated} from '../../web/career/riding'
+import {older,rated,tested} from '../../web/career/riding'
 import {checked,fresh} from '../../web/vault'
 
 const short=programs.find(p=>p.id==='short')!,event=programs.find(p=>p.id==='event')!
 // --- Which riding --------------------------------------------------------------------
 const s=create('short',0);ok.equal(ridingOf(s,short.stages[0]),rated);ok.equal(stagesOf(s),short.stages)
-ok.deepEqual(event.stages.map(c=>ridingOf(create('event',0),c)),[older,older,rated,rated],'Dressage and the country stay where they are')
+ok.deepEqual(event.stages.map(c=>ridingOf(create('event',0),c)),[tested,older,rated,rated],'The dressage goes on the schooled horse, the country stays where it is')
 s.fatigue=.14;ok.ok(tiredOf(s,short.stages[1])<.06&&tiredOf(s,short.stages[1])>.02,'A round in the legs is felt a little')
 // --- From a save ------------------------------------------------------------------------
 {
