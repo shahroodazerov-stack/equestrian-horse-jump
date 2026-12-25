@@ -12,7 +12,7 @@ import {helpNow} from './aids'
 import {Beat,runsOn} from './beat'
 import './beat.css'
 const words={met:'',soon:tr`Too soon`,late:tr`Too late`}
-let beat:Beat|undefined,of:unknown,seen=false,said='',owed=false,runs=false,times=0
+let beat:Beat|undefined,of:unknown,seen=false,said='',owed=false,runs=false,times=0,praised=false
 // Whether the bars are in the picture now. The cue at the strap leaves the beat to them, and the line about
 // the leg does so for as long as they are to come back after the next landing.
 export const beating=()=>seen
@@ -31,7 +31,8 @@ export function beatMark(){
  const now=beat!.look(s)
  if(beat!.known!==app.cfg.hasBeat){
   app.cfg.hasBeat=beat!.known;settings()
-  owed=app.cfg.showBeat===1&&app.cfg.hasBeat
+  // Once is praise. Every time the bars go it would be noise.
+  if(app.cfg.showBeat===1&&app.cfg.hasBeat&&!praised)owed=praised=true
  }
  if(owed&&s[19]<0&&!first()){owed=false;notify(tr`Eight of ten on the beat. You have it.`,3)}
  // Who knows the beat is told twice in a ride that this horse wants no leg now.
