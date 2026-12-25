@@ -24,5 +24,7 @@ assert(after(1,.8).ears[0]>.6&&after(1,.8).neck<-.08);assert.deepEqual(after(1,.
 // Whoever is left behind hangs on his mouth: head up, back hollow, ears flat. Only over the fence and only for him.
 const jab=(behind:number,flight:number,version=30)=>{const m:Mood=structuredClone(calm),s=at(.37);s[WEIGHT]=-behind;s[19]=flight;jabbed(m,s,version);return m}
 assert(jab(1,.5).neck>.18&&jab(1,.5).head>.15&&jab(1,.5).arch<-.01&&jab(1,.5).ears[0]<-1)
-for(const m of [jab(.7,.5),jab(-1,.5),jab(1,-1),jab(1,1),jab(1,.5,25)])assert.deepEqual(m,calm)
+for(const m of [jab(.55,.5),jab(-1,.5),jab(1,-1),jab(1,1),jab(1,.5,25)])assert.deepEqual(m,calm)
+// It grows with how far behind he is and leaves with him: he comes forward again within a third of a second, and from the last quarter alone the head snapped down by 2 degrees more from one tick to the next.
+{const turn=(i:number)=>{const m=jab(Math.min(1,1-.03*i),.5);return (m.neck+m.head)*180/Math.PI};for(let i=0;i<30;i++)assert(Math.abs(turn(i+1)-2*turn(i)+turn(i-1))<1.1,`the head snaps ${i} ticks after he has begun to come forward`)}
 console.log('A jump that came together is rounder over the top, opens behind and goes on with a long neck')

@@ -9,6 +9,11 @@ assert.equal(rears(0,.99,-1),0);assert.equal(rears(1,.5,-1),0);assert.equal(rear
 for(let t=0;t<.2;t+=.01)assert(rears(1,0,t)>=0&&Math.abs(rears(1,0,t+1/120)-rears(1,0,t))<.02)
 assert.equal(stretches(0,.99,-1),0);assert.equal(stretches(1,.45,-1),0);assert.equal(stretches(1,0,.2),0);assert(Math.abs(stretches(1,1,-1)-stretches(.96,0,0))<.001,'the neck jumps as he goes off')
 assert.equal(carries(0,.9,false,Infinity),1);assert.equal(carries(1,1,false,9),0);assert.equal(carries(1,0,true,Infinity),0);assert.equal(carries(1,.3,false,.1),0);assert.equal(carries(1,.3,false,.7),1)
+// However far he had got ready: the core has let go of it within a fifth of a second, and nothing that hangs on it may be cut off then.
+for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',rears,.010],['neck',stretches,.006],['carriage',carries,.02]] as const){
+ const v=Array.from({length:30},(_,i)=>name==='carriage'?carries(Math.max(0,had-(i+1)/24),0,true,Infinity,i/120):(f as typeof rears)(Math.max(0,had-(i+1)/24),0,i/120))
+ for(let i=2;i<30;i++)assert(Math.abs(v[i]-2*v[i-1]+v[i-2])<most,`${name}, ready for ${had.toFixed(2)}: cut off ${i} ticks after he went off, by ${(v[i]-2*v[i-1]+v[i-2]).toFixed(4)}`)
+}
 // Not in Paris: at one hurried fence there the croup changes its speed by 10.1 mm in a tick, .23 s before he goes off.
 const run=ridden({rider:'near',seed:1,site:0,tall:150,most:9000}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
 assert(offs.length>4)
