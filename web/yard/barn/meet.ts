@@ -25,7 +25,9 @@ export type Offer={ray:T.Ray,on:boolean,speed:number,thing?:{at:T.Vector3,kind:s
 export type Meeting=ReturnType<typeof meeting>
 export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
  const calm=settle(6.5,13),willing={comes:1,looks:.82,waits:.45,turns:0}[m.door],lively=who.lively
- const s={t:began,mind:1,idle:0,near:0,close:0,smelled:0,had:0,shy:0,stroke:0,calm:0,off:9,contact:false,blew:0}
+ const s={t:began,mind:1,idle:0,near:0,close:0,smelled:0,had:0,shy:0,stroke:0,calm:0,off:9,contact:false,blew:0,plays:0,wet:0,under:0}
+ // Where the open hand lies: under his lips as soon as he is there, wherever the pointer is on his face.
+ const offer=V(),lip:[number,number,number,number]=[0,0,0,0]
  const past:{t:number,p:T.Vector3}[]=[],hand=V(),nose=V(),target=V(),look=V(),ears=V(),spare=V();let pose:ReturnType<Loose['pose']>|undefined
  const late=mix(feel.late[0],feel.late[1],lively),patience=mix(feel.patience[0],feel.patience[1],lively)
  // Where it looks when nobody gives it a reason to look at them.
@@ -77,8 +79,13 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
   if(o.tries&&o.thing){const k=ease(o.tries);w.place=w.place!.clone().addScaledVector(b.out,-.42*k);w.reach!.lerp(spare.copy(o.thing.at).add(V(0,.055,0)),k);w.near=mix(w.near!,.94,k);w.lip=Math.max(w.lip??0,.62*k);w.flare=Math.max(w.flare??0,.5*k);w.level=mix(w.level??0,-.35,.6*k)}
   // He looks on from half a step farther back, with his head on his own side of the post.
   if(o.past){const k=ease(o.past);w.place=w.place!.clone().addScaledVector(b.out,-.46*k);w.near=(w.near??0)*(1-.86*k);w.level=mix(w.level??0,.02,k);w.lip=(w.lip??0)*(1-k)}
-  pose=l.pose(s.t,calm(dt,w));return pose
+  pose=l.pose(s.t,calm(dt,w))
+  // An empty hand is worth a look with the upper lip. It goes over the palm and to its edges, in case.
+  s.plays=clip(s.plays+(s.contact&&s.stroke<.4&&s.had===0?dt/.7:-dt/.35));s.wet=clip(s.wet+(s.plays>.9?dt/3:-dt/25))
+  const f=s.t+who.seed*1.7,q=ease(s.plays)*mix(.55,1,m.greed);lip[0]=q*(.62*Math.sin(4.4*f)+.34*Math.sin(7.7*f+1.1));lip[1]=q*(.50+.26*Math.sin(6.1*f+.7));lip[2]=q*(.16+.12*Math.sin(5.2*f+2));lip[3]=.28*q
+  spare.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);s.under+=(ease((.62-s.off)/.30)*ease(s.near*1.5)-s.under)*Math.min(1,dt*4);offer.copy(hand).add(V(0,.02,0)).lerp(spare,.94*s.under)
+  return pose
  }
  const u=(a:T.Vector3|undefined,c:T.Vector3,k:number)=>(a??c).clone().lerp(c,k)
- return {step,get state(){return s},hand,nose,get pose(){return pose}}
+ return {step,get state(){return s},hand,nose,offer,lip,get press(){return clip(.12+.5*s.plays*(.6+.4*Math.abs(lip[0])))*s.under},get pose(){return pose}}
 }

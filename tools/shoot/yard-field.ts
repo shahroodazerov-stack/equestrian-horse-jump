@@ -18,6 +18,7 @@ export async function open(W:number,H:number,low:boolean){
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadThings(),loadOwnHands()])
  let now:Awaited<ReturnType<NonNullable<typeof out>>>|undefined
  // side=left,up,ahead and eye=x,y,z put the camera beside the horse, aim=x,y,z where it looks.
+ // do=rest lies down for nap= seconds, flat=from,to on its side.
  // f: hour, week, wet, seed, herd=mare+foal+young+old+two, coat=, free=1, do=circle, at=id, t=seconds, call=after.
  return async(f:Record<string,string>,strip:number,span:number,frames:number)=>{
   now?.dispose();const coat=(c:string,m=0,face='none')=>({...horseOf(undefined,m),coat:c,face,mane:'long'}) as Grazer['look'],trust=Number(f.trust??.8)
@@ -28,7 +29,7 @@ export async function open(W:number,H:number,low:boolean){
   const said:string[]=[],heard:Record<string,number>={};now=await out!(r,{full:body.scene,light:light.scene},new Float32Array(96),{low,rich:!low,software:false},{herd,hour:{at:Number(f.hour??18),wet:Number(f.wet??0)},week:Number(f.week??22),seed:Number(f.seed??5),still:f.still==='1',...(f.free?{free:Number(f.free)}:{}),say:(k,id)=>said.push(clock.toFixed(1)+' '+k+id),hears:k=>{heard[k]=(heard[k]??0)+1}})
   let clock=0;const built=performance.now()-t0,p=(now as unknown as {probe:{herd:Sheep[],place:{world:T.Scene},lens:{from:T.Vector3,to:T.Vector3,fov:number,focus:number},camera:T.PerspectiveCamera}}).probe
   await now.ready();if(f.at)now.look(Number(f.at))
-  if(f.do){const a=p.herd.find(h=>h.g.id===Number(f.who??f.at??1))!;a.go(f.do as never,f.long?Number(f.long):1e9);if(f.do==='circle'){a.s.centre.set(a.run.state.x,0,a.run.state.z-7);a.s.r=8;a.s.pace=5.3;a.s.round=0;if(f.speed)a.run.state.speed=Number(f.speed);if(f.nobuck)a.s.bucked=1}if(f.do==='orbit'){a.s.r=4.4;a.s.round=0}if(f.do==='walk')a.s.goal.set(a.run.state.x+12,0,a.run.state.z-2)}
+  if(f.do){const a=p.herd.find(h=>h.g.id===Number(f.who??f.at??1))!;a.go(f.do as never,f.long?Number(f.long):1e9);if(f.do==='circle'){a.s.centre.set(a.run.state.x,0,a.run.state.z-7);a.s.r=8;a.s.pace=5.3;a.s.round=0;if(f.speed)a.run.state.speed=Number(f.speed);if(f.nobuck)a.s.bucked=1}if(f.do==='orbit'){a.s.r=4.4;a.s.round=0}if(f.do==='rest')a.s.nap={long:Number(f.nap??20),...(f.flat?{flat:f.flat.split(',').map(Number) as [number,number]}:{})};if(f.do==='walk')a.s.goal.set(a.run.state.x+12,0,a.run.state.z-2)}
   const shots:string[]=[],until=Number(f.t??3),info={calls:0,triangles:0};let called=false
   const to=(t:number)=>{while(clock<t-1e-4){const d=Math.min(1/30,t-clock);clock+=d;if(f.call&&!called&&clock>Number(f.call)){called=true;now!.call()}now!.tick(d,W,H,false)}}
   to(until)

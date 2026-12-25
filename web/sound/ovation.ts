@@ -100,6 +100,22 @@ export function stir(force:number,p:Place,seed:number):Clap[]{
  for(let k=0,m=Math.round(2+5*force);k<m;k++)out.push({group:'one',take:Math.floor(r()*12),at:.25+.5*r(),from:.1*r(),long:.75+.5*r(),rise:.03,fall:.25,db:loud-7-5*r()+3*p.near,rate:.95+.1*r(),pan:1.7*r()-.85})
  return out
 }
+// On the lap of honour he greets them. Those he looks at shout first, and it runs on to both ends
+// of the stand, over the music and over the hands that clap in time. `nth`: every time a little
+// more of them, up to the fourth. At a small show it is the same people, with their hands.
+export function wave(nth:number,p:Place,seed:number):Clap[]{
+ const out:Clap[]=[],loud=-22.3+Math.min(3,nth-1)+15*Math.log10(p.size)-(p.hall?1:0),most=p.size>.6?5:p.size>.3?4:3,hands=p.mass>.3?'clap' as const:'some' as const
+ let n=0
+ const r=()=>mix(seed*241+n++*6151)/4294967296,first=mix(seed)
+ for(let k=0;k<most;k++){
+  // The middle, then left and right of it, further out each time.
+  const far=Math.ceil(k/2)/Math.floor(most/2),side=k%2?1:-1
+  out.push({group:'roar',take:(first+k)%6,at:.22+.62*far+.08*r(),from:.2*r(),long:4.1-.5*far,rise:.2+.12*far,fall:2,db:loud-10*Math.log10(most)-1.5*far-(p.near>.5?5:0),rate:.96+.09*r(),pan:.85*far*side})
+  out.push({group:hands,take:(first+k*2)%7,at:.45+.5*far+.1*r(),from:.2*r(),long:hands==='clap'?3.6:2.7,rise:.3,fall:1.4,db:loud-5-10*Math.log10(most)+5*p.near,rate:.98+.08*r(),pan:-.85*far*side})
+ }
+ for(let k=0;k<4+Math.round(3*p.near);k++)out.push({group:'one',take:(first+k*5)%12,at:1.7+1.6*r(),from:.1*r(),long:1.2+.5*r(),rise:.05,fall:.3,db:loud-13-4*r()+2*p.near,rate:.95+.1*r(),pan:1.6*r()-.8})
+ return out
+}
 // The rider who fell sits up. Warm and even, from all sides at once, and nobody shouts.
 export function relief(p:Place,seed:number):Clap[]{
  const all=ovation({clean:false,faults:8},p,seed)

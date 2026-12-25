@@ -386,7 +386,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   const guests_=n
   // Before the last fence whoever is on the stairs stops there.
   const halt=state.mood.halt,on=Math.min(state.now,halt)
-  for(let i=hired;i<crew.length;i++){const p=crew[i];if(!p.walk)continue;if(p.sits===undefined)p.walk(state.now);else{p.walk(on);if(state.now>halt){p.going!*=1-min(1,(state.now-halt)/.5);p.follow=1}}}
+  for(let i=hired;i<crew.length;i++){const p=crew[i];if(!p.walk)continue;if(p.sits===undefined)p.walk(state.now,state.mood.home);else{p.walk(on);if(state.now>halt){p.going!*=1-min(1,(state.now-halt)/.5);p.follow=1}}}
   // People at work, as far as one can see what they do.
   for(let i=hired;i<crew.length&&n<slots;i++){
    const p=crew[i],px=p.x,py=p.y+.9,pz=p.z,d=hypot(px-lens.x,py-lens.y,pz-lens.z)*lens.zoom;let hid=d>125;for(let k=0;k<16;k+=4)if(L[k]*px+L[k+1]*py+L[k+2]*pz+L[k+3]<-1.4){hid=true;break}

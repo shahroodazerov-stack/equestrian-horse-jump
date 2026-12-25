@@ -1,7 +1,7 @@
 import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {coursesAt,visit} from '../content/circuit'
+import {formerly,visit} from '../content/circuit'
 import {closeRing} from '../web/arena/planters'
 import {borders} from '../web/borders'
 import {fenceContact} from '../web/fence-contact'
@@ -10,7 +10,7 @@ import {obstacle} from '../web/venue'
 await backlot()
 
 for(const low of [true,false])withDetail(low,()=>{
- const scene=new T.Scene(),course=visit(coursesAt(0)[3],0,0,low,low)
+ const scene=new T.Scene(),course=visit(formerly(0)[3],0,0,low,low)
  const enamel=new T.MeshStandardMaterial()
  const jump=(i:number)=>obstacle(scene,course,course.g[i],i,low,undefined,enamel)
  const first=jump(1),second=jump(2),spread=jump(4)

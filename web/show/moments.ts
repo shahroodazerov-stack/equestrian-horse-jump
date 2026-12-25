@@ -90,6 +90,9 @@ export type Moment={
  jump?:Jump
  // Metres a second at that moment, and with `approach` the metres to the take-off.
  speed?:number,room?:number
+ // Of a landing: who the round is against now, as the display says it, and seconds behind him (+)
+ // or ahead (−) where they are compared. `level` is with the same faults, `turned` somebody new.
+ against?:{name:string,faults:number,level:boolean,by?:number,turned?:boolean}
  // Of a stop: why. Of an end: the status of the result. Of the later kinds:
  // −1 for the left side and 1 for the right, the leg, and the cause.
  why?:string,status?:number,side?:number,limb?:number,cause?:Cause
@@ -187,7 +190,7 @@ export class Reader{
     this.say(j.down||j.wet?'land':'clear',s,e.index)
     this.again(s);break
    }
-   case H.TimeFaults:this.faults+=e.value;break
+   case H.TimeFaults:case H.WrongWay:this.faults+=e.value;break
    case H.Finish:this.over=true;this.say('finish',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:1});break
    case H.Eliminated:case H.Retired:case H.Withdrawn:if(!this.over){this.over=true;this.say('out',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:e.status??s[29]})}break
    default:{
