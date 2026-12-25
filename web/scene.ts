@@ -3,6 +3,7 @@ import './view/plain'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {stops} from '../content/circuit'
 import {asHome} from '../content/home'
+import {shownIn} from '../content/small'
 import {Course} from '../content/courses'
 import {joinedInstances} from './batches'
 import {relief} from './budget'
@@ -93,7 +94,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
  let cinematic=false,compactVenue=false,fresh=false,tier:Preset=presetFor(false)
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
-  rich=rich&&!perf;c=asHome(c)
+  rich=rich&&!perf;c=shownIn(asHome(c))
   const light=perf||!!(reduceScenery&&software&&smooth)
   // Whoever looked from the saddle last gives the rider his head and jacket back.
   if(masked)headless(actor.rider,false)

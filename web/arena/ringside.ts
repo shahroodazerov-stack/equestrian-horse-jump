@@ -37,7 +37,7 @@ export function ringRail(sc:T.Object3D,site:number,entry:number,runs:{side:numbe
  // Little light comes down to the foot.
  for(let i=0;i<k.pos.length;i+=3){const y=k.pos[i+1];if(y<.30){const f=.66+.34*min(1,max(0,y)/.30);k.col[i]*=f;k.col[i+1]*=f;k.col[i+2]*=f}}
  if(k.idx.length){
-  const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined),false);m.name='Ring rail';if(low&&!night)m.castShadow=false;sc.add(strips(m))
+  const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined),false,true);m.name='Ring rail';if(low&&!night)m.castShadow=false;sc.add(strips(m))
  }
  return green
 }

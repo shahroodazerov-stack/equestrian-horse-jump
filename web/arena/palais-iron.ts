@@ -42,7 +42,9 @@ export function forge(list:Bar[],low=false):T.BufferGeometry{
   const [d,s,u]=frame(o),len=hypot(...sub(o.b,o.a)),seed=round(255*((o.tone*7.13+len*.317)%1))
   const c=new T.Color(o.own??0x5d745f);if(o.own===undefined){const t=o.tone-.5;c.r*=1+.14*t;c.g*=1+.10*t;c.b*=1-.10*t}
   const rgb=[c.r,c.g,c.b].map(q=>round(255*Math.sqrt(min(1,max(0,q)))))
-  for(const [m,q,e,w,h] of [[s,u,1,o.w,o.h],[s,u,-1,o.w,o.h],[u,s,1,o.h,o.w],[u,s,-1,o.h,o.w]] as [P3,P3,number,number,number][]){
+  // On Performance a flat bar is its two broad faces.
+  const flat=low&&min(o.w,o.h)<.13&&min(o.w,o.h)<.55*max(o.w,o.h),faces=[[s,u,1,o.w,o.h],[s,u,-1,o.w,o.h],[u,s,1,o.h,o.w],[u,s,-1,o.h,o.w]] as [P3,P3,number,number,number][]
+  for(const [m,q,e,w,h] of flat?faces.filter(f=>(f[3]>f[4])):faces){
    const k=v
    for(const [i,j] of [[0,-1],[1,-1],[1,1],[0,1]]){const p=add(add(i?o.b:o.a,m,j*w/2),q,e*h/2);P.set(p,3*v);N.set([round(127*e*q[0]),round(127*e*q[1]),round(127*e*q[2]),0],4*v);U.set([i*len,j*w/2,w/2,max(o.w,o.h)],4*v);I.set([...rgb,seed],4*v);v++}
    // Anticlockwise seen from outside.
@@ -51,7 +53,7 @@ export function forge(list:Bar[],low=false):T.BufferGeometry{
   }
  }
  const g=new T.BufferGeometry()
- g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('at',new T.BufferAttribute(U,4));g.setAttribute('ink',new T.BufferAttribute(I,4,true));g.setIndex(new T.BufferAttribute(X,1))
+ g.setAttribute('position',new T.BufferAttribute(P.slice(0,3*v),3));g.setAttribute('normal',new T.BufferAttribute(N.slice(0,4*v),4,true));g.setAttribute('at',new T.BufferAttribute(U.slice(0,4*v),4));g.setAttribute('ink',new T.BufferAttribute(I.slice(0,4*v),4,true));g.setIndex(new T.BufferAttribute(X.slice(0,x),1))
  return g
 }
 
@@ -200,7 +202,7 @@ export function roofIron(low=false):Bar[]{
 }
 
 // Two or three meshes along the nave, so that what lies behind the camera is not drawn.
-export function hang(root:T.Object3D,bars:Bar[],name:string,cuts=[nave.z-cross.pier,nave.z+cross.pier]){
+export function hang(root:T.Object3D,bars:Bar[],name:string,cuts=[nave.z-cross.pier,nave.z+cross.pier],low=false){
  const lots:Bar[][]=Array.from({length:cuts.length+1},()=>[]);for(const o of bars){const z=(o.a[2]+o.b[2])/2;let i=0;while(i<cuts.length&&z>cuts[i])i++;lots[i].push(o)}
- for(const l of lots)if(l.length){const g=forge(l),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
+ for(const l of lots)if(l.length){const g=forge(l,low),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
 }

@@ -16,6 +16,7 @@ import {takes} from './arena/aachen'
 import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-boards'
 import {ringRail} from './arena/ringside'
 import {openAt} from './arena/rail-table'
+import {laneThings} from './arena/lane-floor'
 import {hedgerow} from './village'
 import {gated,gateway,poles as gatePoles} from './arena/gates'
 import {boardsAt,paintBoard} from './arena/sponsors'
@@ -617,10 +618,17 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
      if(cuts<span)box(root,color,x-sign*cuts/2,y,z,span-cuts,h,t)
     }else box(root,color,x,y,z,span,h,t)
    }
+   // Beside the gate the place frames its own picture (arena/gate-frame.ts): no board is cut in two there.
+   const south=side===2,from=south&&start>A+.01?start+3.35:start,to=south&&finish<B-.01?finish-3.35:finish,boards=to-from<1.5?0:south?Math.max(1,Math.round((to-from)/9)):count,wide=boards?(to-from)/boards:0
+   const kerb=room==='glass'||room==='hall'?0x3c3e3b:0x7f817a
+   // Where a place opens its rail (arena/rail-table.ts) nothing crosses at all, neither a board nor the tube above it.
+   const free_=(j:number)=>openAt(course.circuit?.site??0,side,from+(j+.5)*wide+.036),bare=(j:number)=>{const f=free_(j);return f==='none'||f==='pots'}
+   const runs=(top:boolean)=>{const out:[number,number][]=[];let a=top?from:start;for(let j=0;j<=boards;j++)if(j===boards||(top?free_(j):bare(j))){const b=j===boards?top?to:finish:from+j*wide;if(b-a>.05)out.push([a,b]);a=from+(j+1)*wide}return out},whole=!Array.from({length:boards},(_,j)=>bare(j)).some(Boolean)
    board(0xc7c3b5,-.074,-1.87,.096,3.74)
-   board(0x7f817a,.023,-2.76,.092,.19)
-   board(0x485361,.112,-3.082,.252,.1)
+   if(whole){board(kerb,.023,-2.76,.092,.19);board(0x485361,.112,-3.082,.252,.1)}
+   else for(const [a,b] of runs(false)){box(root,kerb,(a+b)/2,.023,-2.76,b-a,.092,.19);box(root,0x485361,(a+b)/2,.112,-3.082,b-a,.252,.1)}
    if(!athens)board(0x626461,-.001,-.16,.024,.28)
+   if(!low)laneThings((c_,x,y,z,w,h,d_,rz=0)=>{box(root,c_,x,y,z,w,h,d_).rotation.z=rz},course.circuit?.site??0,side,start,finish)
    // The rail of every other place is one mesh for the whole ring (web/arena/ringside.ts).
    if(athens)for(const y of athensRail)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
    if(post)for(let i=0;i<=posts;i++){
@@ -629,12 +637,10 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
     mesh(root,post.lip,white,u,fitting.lip,-.173)
     mesh(root,post.cap,white,u,fitting.cap,-.173)
    }
-   // Beside the gate the place frames its own picture (arena/gate-frame.ts): no board is cut in two there.
-   const south=side===2,from=south&&start>A+.01?start+3.35:start,to=south&&finish<B-.01?finish-3.35:finish,boards=to-from<1.5?0:south?Math.max(1,Math.round((to-from)/9)):count,wide=boards?(to-from)/boards:0
    for(let j=0;j<boards;j++){
     // Nobody measures the gaps between them, and before some stands there are none at all.
     const q=odd(j*3.1+side*7.7+start),loose=.03+(made.kind==='cloth'?.16*q*q:.05*q),a=from+j*wide+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
-    const free=openAt(course.circuit?.site??0,side,a+wide/2);if(free==='none'||free==='pots')continue
+    const free=free_(j);if(bare(j))continue
     if(free||hedged(made,j,boards)){const near=j&&hedged(made,j-1,boards)?0:.1,far=j<boards-1&&hedged(made,j+1,boards)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+wide-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
     cloths.push({x:c*(a+loose-.03)-(d+depth)*s,y:.221,z:-s*(a+loose-.03)-(d+depth)*c,turn,width:wide-.042-loose,phase:r()*6,band,use:q,lot:odd(q*91+j)})
     if(made.kind==='wall'){for(const u of j===boards-1?[a-.036,a-.036+wide]:[a-.036]){box(root,made.post,u,.85,-2.99,.42,1.70,.36);box(root,made.cap,u,.13,-2.99,.45,.26,.39)}}
@@ -644,7 +650,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
     // Cable ties at the posts, their ends never cut, and one of them black.
     if(!low&&made.kind==='cloth')for(const [e,u] of [[1,a+loose+.02],[-1,a+wide-.105]] as const)for(const y of [.30,.95,1.60])if(odd(u*3+y)>.08){const t=box(root,odd(u+y*7)<.3?0x26292b:0xe9e8e2,u-e*.04,y,-2.955,.10,.010,.012);t.rotation.z=.25*(odd(u*5+y)-.5);if(odd(u*9+y)<.5)box(root,0xe9e8e2,u-e*.075,y+.03,-2.945,.006,.075,.004).rotation.z=.5*e}
    }
-   const cap_=(y:number,z:number,h:number,t:number)=>{if(boards)box(root,made.cap,(from+to)/2,y,z,to-from,h,t)}
+   const cap_=(y:number,z:number,h:number,t:number)=>{if(boards)for(const [a,b] of runs(true))box(root,made.cap,(a+b)/2,y,z,b-a,h,t)}
    if(!made.hedge)cap_(made.kind==='cloth'?1.675:1.70,made.kind==='cloth'?-3.011:-2.99,made.kind==='cloth'?.052:.045,made.kind==='cloth'?.067:made.kind==='wall'?.30:.15)
    if(made.kind==='wall')cap_(.13,-3.03,.24,.16)
    // Where a forecourt stands (web/arena/forecourt.ts) the scrims of the old collecting ring do not.

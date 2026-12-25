@@ -54,16 +54,10 @@ export function sussex(root:T.Object3D,low:boolean){
  ridge(root,{name:'The Weald',h:74,k:6,low,wave:1.1,cloth:['#5d7038','#6d7f42','#8c8a4e','#54692f','#a09658'],wood:['#33452a','#3d5130','#2b3b24','#4a5c33'],trees:5200})
 }
 
-// ---------------------------------------------------------------- New York
-// Towers of the thirties, stepped back floor by floor to a crown of copper.
+// ---------------------------------------------------------------- boxes of a far town
 export const box=(x:number,z:number,w:number,d:number,h:number,c:string,b=0,r=0,rc='#6f9a86'):Building=>({k:2,h,b,y:0,r,c,rc:r?rc:'#8b8983',m:'',n:'',p:[x-w/2,z-d/2,x+w/2,z-d/2,x+w/2,z+d/2,x-w/2,z+d/2]})
-export const deco=(deg:number,d:number,w:number,h:number,c:string)=>{const x=d*sin(deg*PI/180),z=-d*cos(deg*PI/180);return [box(x,z,w,w*.9,h*.46,c),box(x,z,w*.76,w*.7,h*.66,c),box(x,z,w*.54,w*.52,h*.84,c),box(x,z,w*.36,w*.36,h*.92,c,h*.7),box(x,z,w*.4,w*.4,h,c,h*.9,3)]}
 const spread=(n:number)=>abs(sin(n*12.9898)*43758.5453)%1
 const plain=(deg:number,d:number,w:number,h:number,c:string)=>box(d*sin(deg*PI/180),-d*cos(deg*PI/180),w,w*.85,h,c)
-// The other shore: brick and stone in the first row, the tall ones behind.
-export const shore:Building[]=[
- ...deco(196,860,46,236,'#e3cfa8'),...deco(181,820,40,184,'#c08a66'),...deco(208,840,42,206,'#efe2c6'),...deco(168,900,44,214,'#d8bf96'),...deco(222,880,38,176,'#b9775a'),...deco(152,900,40,168,'#e6d6b4'),
- ...Array.from({length:44},(_,i)=>plain(142+i*2.3+1.4*spread(i),720+260*spread(i+50),24+20*spread(i+9),(i%5?52:112)+64*spread(i+31),['#b9775a','#d3b58c','#8d5a48','#e6d6b4','#7f9aa8','#a66a50','#54707f'][i%7]))]
 
 // ---------------------------------------------------------------- Alberta
 // Three grain elevators of red planks beside the line, a slim tower with a
