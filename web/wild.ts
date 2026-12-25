@@ -31,7 +31,7 @@ import {follow} from './wake'
 import {resting} from './flush'
 import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
-import {sunbeams} from './sunbeams'
+import {skylights,sunbeams} from './sunbeams'
 import {stones} from './nature/stones'
 import {haze} from './nature/haze'
 import {wayside} from './nature/wayside'
@@ -40,9 +40,11 @@ import {settle,type Field} from './wild-homes'
 import {footpaths} from './nature/park'
 import {planOf} from './nature/moments'
 import {wayOf} from './nature/progress'
-import {growRooms,inRoom,narrow,shaftsOf} from './nature/rooms'
+import {growRooms,inRoom,narrow,shaftsOf,sown} from './nature/rooms'
 import {buildRooms} from './nature/rooms-build'
-import {lavender,rowAt,tilled,widened} from './lavender'
+import {loadBark} from './nature/roots'
+import {petals} from './nature/petals'
+import {berth,lavender,rowAt,through,tilled,widened} from './lavender'
 
 const deg=Math.PI/180
 export const landSun=(id:string)=>{const [e,a]=biomes[id].sun;return V(44*Math.cos(e*deg)*Math.sin(a*deg),44*Math.sin(e*deg),-44*Math.cos(e*deg)*Math.cos(a*deg))}
@@ -54,7 +56,7 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadNear(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadProps(),loadAnimals(),id==='bluegrass'||id==='alps'?loadMares():undefined,ranged(id)?loadPeaks(id):undefined,loadBark(id)]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }
@@ -385,6 +387,8 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
  const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',west=c.land==='alps',japan=c.land==='blossom',habit=(k:string)=>japan?underCherries[k]:k==='heather'&&!moor?undefined:stand[k],planned=!japan&&b.herbs.some(h=>habit(h[0])),
   high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
+ // Beside the way through the lavender it stands nearer than in the other fields.
+ const own=fields.filter(f=>'berth' in f),near_=(x:number,v:number)=>own.length>0&&r.near(x,v)>4.9&&rowAt(own,x,v)!==undefined
  function fill(a:number,e:number){
   const index=wrap(a)*grid+wrap(e),cell=cells[index];if(cell.x===a&&cell.v===e)return
   cell.x=a;cell.v=e
@@ -404,7 +408,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=kinds[reeds]==='rush'?.9+.5*q():1.35+.5*q()}}
    else{const sea=o-l.strand;if(sea>-15||y<.35)s=0;if(noise(u*.05,o*.05+5)<.46)s*=Number(q()<.1)}
    if(r.kept(u,o)>.2)s=0
-   if(row)s=row[2]&&r.near(u,o)>7?1.02+.34*q():0;else if(lost)s=0
+   if(row)s=row[2]&&(r.near(u,o)>berth||near_(u,o))?1.02+.34*q():0;else if(lost)s=0
    if(japan&&underCherries[b.herbs[k][0]])s*=.42+1.05*smooth(.38,.68,noise(u*.34+9,o*.34))
    const sx=(r.height(u+.4,o)-y)/.4,sz=(r.height(u,o-.4)-y)/.4,flat=b.herbs[k][0]==='leaves'||b.herbs[k][0]==='petals'
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
@@ -464,12 +468,12 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
 export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
- const homes=settle(root,r,sun,low),own=planOf(c.land),before=homes.keep.length;own?.claim?.(r,homes.keep,homes.trees,low);const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low),fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[],near=wayside(root,r,low),plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants);deadwood.get(r)?.push(...grown.dead)
+ const homes=settle(root,r,sun,low),own=planOf(c.land),before=homes.keep.length;own?.claim?.(r,homes.keep,homes.trees,low);const grown=growRooms(r,[...homes.solid.map(o=>({x:o.x,v:-o.z,r:o.w+1})),...homes.keep.slice(before),...homes.keep.filter(k=>(k as Spot).field)],homes.keep,low),fields=[...widened(r,homes.fields,homes.keep),...through(r,sown[c.land!]??[],wayOf(r).point,homes.keep)],meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[],near=wayside(root,r,low),plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low);plan.push(...grown.plants);deadwood.get(r)?.push(...grown.dead)
  const {map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);narrow(r);trunks(r,plan);buildRooms(root,r,clock,low)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
- lavender(root,r,fields,clock,low);aheadOnly(root)
+ lavender(root,r,fields,clock,low);aheadOnly(root);skylights(root,sun,clock,({jungle:2.3,autumn:2.1,bluegrass:2.1,heather:1.6,alps:1.7} as Record<string,number>)[c.land!]??1.5,.66)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment??herd?.moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
@@ -478,7 +482,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const see=sight(root),drawn=gatherPlaces(root)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position);drawn()}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,shaftsOf(r),({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);if(b.drift==='petals')petals(root,r,plan,sun,key,rig.sky,clock,low);else adrift(root,b,sun,key,rig.sky,clock,low)
    // None of this throws a shadow. The empty picture that the large shadow map is filled with (sun-shadow.ts) can do without it.
    for(const o of root.children)if(/^(Far mountains|Steam of the crater|Waterfall|Water at the stones|Adrift|Mist|Sunbeams|Kicked up)$/.test(o.name))o.userData.horizon=true},
   // Under the crowns leaves and petals fly from the hooves. In the open there are none: thrown.ts throws soil and torn grass there.

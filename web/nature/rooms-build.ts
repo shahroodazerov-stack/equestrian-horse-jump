@@ -11,6 +11,8 @@ import {placeProp} from './props'
 import {breath,windShader} from './wind'
 import {nearRows,plainShade} from '../cells'
 import {wayOf} from './progress'
+import {roots} from './roots'
+import {raiseThings} from './rooms-things'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
 // Per land: the soil of a bank, what lies on top of it, and its hanging grass, in linear light.
@@ -31,6 +33,8 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
   if(o.top==='yew')yews(root,r,o,i,clear,low)
   if(o.rails)boards(root,r,o,i,clear,low)
   if(o.stones)boulders(root,r,o,i,clear)
+  if(o.things||o.line||o.gates||o.creek)raiseThings(root,r,o,i,clear,clock,low)
+  for(const [what,hand,off,a,b] of o.line??[])if(what==='dry')dryWall(root,r,{...o,from:a??o.from,to:b??o.to,...(hand?{sides:[hand]}:{})},i,clear,low,off)
  })
  if(g.culms.length)bamboo(root,g.culms,clock,low)
 }
@@ -95,15 +99,10 @@ function earth(r:Relief){
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=dark_;reflectedLight.directDiffuse*=mix(.75,1.,dark_);')}
  m.customProgramCacheKey=()=>'bank of earth '+r.c.land;return m
 }
-// The feet of the great trees: planks and roots that run out over the litter. And lianas, in curtains beside the way
-// and in short ends above it, where no rider and no lens can reach them.
+// The feet of the great trees (roots.ts), and lianas, in curtains beside the way and in short ends above it, where no rider and no lens can reach them.
 function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
- const g=grownOf(r)!,k=new Kit(),q=rand(6200+no*41),way=wayOf(r),p:[number,number,number]=[0,0,0],bark:C=[.150,.118,.084],pale:C=[.215,.180,.135],y=(x:number,v:number)=>r.height(x,v)
- if(o.roots)for(const t of g.great){if(t.room!==o)continue
-  const many=low?3:5+Math.floor(3*q()),R=.028*t.h;for(let i=0;i<many;i++){let a=i/many*6.283+.7*q(),x=t.x,v=t.v;const long=R*(3.5+5.5*q()),pts:P[]=[],steps=low?4:7;pts.push([x+R*.35*Math.cos(a),y(x,v)+R*(1.5+1.1*q()),-(v+R*.35*Math.sin(a))])
-   for(let s=1;s<=steps;s++){const u=s/steps,d=long/steps;a+=(q()-.5)*.75;x+=d*Math.cos(a);v+=d*Math.sin(a);if(clear(x,v)<4.6)break;pts.push([x,y(x,v)+(.62*R*(1-u)**2.2+.02)-(s===steps?.16:0)+.05*(q()-.5),-v])}
-   if(pts.length>2)limb(k,pts,R*.42,R*.06,low?4:6,mix3(bark,pale,q()),.28,L.boards)}
- }
+ const g=grownOf(r)!,k=new Kit(),q=rand(6200+no*41),way=wayOf(r),p:[number,number,number]=[0,0,0],y=(x:number,v:number)=>r.height(x,v)
+ if(o.roots)roots(root,r,g.great.filter(t=>t.room===o),no,clear,low)
  if(o.lianas){const n=Math.round((o.to-o.from)*(low?.22:.62));for(let i=0;i<n;i++){
   const m=o.from+4+(o.to-o.from-8)*q(),side=q()<.5?-1:1,over=q()<.42,off=side*(over?3.6*q():4.9+3.4*q()*q());if(o.bank&&o.kind==='hollow'&&over)continue
   // In curtains: several from one bough.
@@ -113,7 +112,7 @@ function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number
    if(!low)for(let s=1;s<steps;s++)if(q()<.6){const [X,Y,Z]=pts[s];for(let e=0;e<5;e++){const a=q()*6.283,l=.13+.12*q(),w=l*.36,dx=Math.cos(a),dz=Math.sin(a),h=Y+.25*(q()-.5);k.face([X,h,Z],[X+dx*l*.5-dz*w,h-.05,Z+dz*l*.5+dx*w],[X+dx*l,h-.14,Z+dz*l],[X+dx*l*.5+dz*w,h-.05,Z+dz*l*.5-dx*w],L.plain,[.050,.100,.022],.6+.9*q())}}}
  }}
  if(!k.p.length)return
- const geo=k.geometry();geo.computeBoundingSphere();const e=new T.Mesh(geo,houseMaterial(0));e.name='Roots and lianas '+no;e.receiveShadow=true;e.userData.far=low?120:190;root.add(e)
+ const geo=k.geometry();geo.computeBoundingSphere();const e=new T.Mesh(geo,houseMaterial(0));e.name='Lianas '+no;e.receiveShadow=true;e.userData.far=low?120:190;root.add(e)
 }
 // Stones that lie where the plough or the ice left them, half sunk and with moss on their shoulders. The scans of props.ts.
 function boulders(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number){
@@ -122,9 +121,9 @@ function boulders(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:nu
 }
 // A dry stone wall on top of a bank: every yard laid stone by stone, and here and there one has come down.
 const lines=(r:Relief,o:Room,off:number,gap:number,clear:(x:number,v:number)=>number,least:number,each:(a:T.Vector3,b:T.Vector3,m:number,side:number)=>void,sides=sidesOf(o) as readonly number[])=>{const way=wayOf(r),p:[number,number,number]=[0,0,0];for(const side of sides){let last:T.Vector3|undefined;for(let m=o.from-3;m<o.to+3;m+=.25){way.point(m,side*(off+.35*(noise(m*.06,side*3+2)-.5)),p);if(clear(p[0],p[1])<least){last=undefined;continue}const e=new T.Vector3(p[0],r.height(p[0],p[1]),-p[1]);if(!last){last=e;continue}const d=last.distanceTo(e);if(d<gap)continue;if(d<gap*1.5)each(last,e,m,side);last=e}}}
-function dryWall(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
+function dryWall(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean,off=6.75){
  const at:T.Matrix4[]=[],tones:T.Color[]=[],long=1.62,up=new T.Vector3(0,1,0),q=rand(880+no)
- lines(r,o,6.75,long-.06,clear,6.0,(a,b,m,side)=>{const down=noise(m*.09+3,side*7);if(down>.76)return;const d=b.clone().sub(a),x=d.clone().normalize(),w=x.clone().cross(up).normalize(),flip=q()<.5?-1:1,u=w.clone().cross(x).multiplyScalar(.80+.30*noise(m*.17,side*4+1)-.35*smooth(.62,.76,down));at.push(new T.Matrix4().makeBasis(x.clone().multiplyScalar(flip),u,w.clone().multiplyScalar(flip)).setPosition(a.clone().add(b).multiplyScalar(.5)));tones.push(new T.Color().setScalar(.8+.4*q()))})
+ lines(r,o,off,long-.06,clear,Math.min(6.0,off-.75),(a,b,m,side)=>{const down=noise(m*.09+3,side*7);if(down>.76)return;const d=b.clone().sub(a),x=d.clone().normalize(),w=x.clone().cross(up).normalize(),flip=q()<.5?-1:1,u=w.clone().cross(x).multiplyScalar(.80+.30*noise(m*.17,side*4+1)-.35*smooth(.62,.76,down));at.push(new T.Matrix4().makeBasis(x.clone().multiplyScalar(flip),u,w.clone().multiplyScalar(flip)).setPosition(a.clone().add(b).multiplyScalar(.5)));tones.push(new T.Color().setScalar(.8+.4*q()))})
  const k=new Kit(),t:C=[.215,.205,.180],s_=rand(77),course=(z:number,n:number)=>{let y=-.22;for(let row=0;row<6;row++){const h=.25-.014*row,lean=.29-.028*row;let x=-long/2+(row%2)*-.12;while(x<long/2-.05){const w=Math.min(long/2+.10-x,.24+.32*s_()),v=.66+.62*s_(),warm=s_();stone(k,x+w/2,y,z*(lean-.11),w*1.10,h*1.16,.33+.08*s_(),[t[0]*v*(.96+.10*warm),t[1]*v,t[2]*v*(1.02-.16*warm)],row*7.3+x*11+z,.10*(s_()-.5)+(z<0?3.14:0),0,n);x+=w}y+=h}return y}
  const y0=course(1,5);course(-1,5);for(let x=-long/2+.08;x<long/2;x+=.17){const v=.72+.55*s_(),h=.24+.12*s_();stone(k,x,y0-.05,.03*(s_()-.5),.15,h,.44+.08*s_(),[t[0]*v,t[1]*v*1.02,t[2]*v*.96],x*31,.12*(s_()-.5),.18*(s_()-.5),5)}
  // The heart of it is dark: between the stones one looks into the shade.
@@ -137,13 +136,15 @@ function boards(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:numb
   for(const y of [.36,.71,1.06,1.40]){const w=.02*(q()-.5);k.beam([a.x,a.y+y+w,a.z],[b.x,b.y+y+.02*(q()-.5),b.z],.032,L.boards,[white[0]*(.82+.22*q()),white[1]*(.82+.22*q()),white[2]*(.80+.22*q())],.145)}void m},[o.rails!])
  if(!k.p.length)return;const g=k.geometry();g.computeBoundingSphere();const e=new T.Mesh(g,houseMaterial(0));e.name='White boards '+no;e.castShadow=e.receiveShadow=true;e.userData.far=low?160:300;root.add(e)
 }
-// Yews that have been clipped for three hundred years: no longer straight, leaning and bulging, with a head on every
-// shoulder. Behind them one sees nothing, and that is what they are for.
+// Yews that have been clipped for three hundred years: a level top along the gardener's cord, soft shoulders, and a side
+// that has long stopped being straight. Behind them one sees nothing, and that is what they are for.
 function yews(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
- const way=wayOf(r),p:[number,number,number]=[0,0,0],k=new Kit(),q=rand(1590+no),t:C=[.036,.060,.022],dm=low?1.5:.62,prof:readonly (readonly [number,number])[]=[[0,-.25],[-.10,.35],[-.16,1.1],[-.10,1.9],[0,2.5],[.22,2.95],[.62,3.18],[1.15,3.12],[1.55,2.7],[1.75,1.6],[1.7,-.2]]
+ const way=wayOf(r),p:[number,number,number]=[0,0,0],k=new Kit(),q=rand(1590+no),t:C=[.036,.060,.022],dm=low?1.5:.62,prof:readonly (readonly [number,number])[]=[[0,-.25],[-.05,.35],[-.07,1.1],[-.05,1.9],[.01,2.45],[.12,2.80],[.36,3.02],[.78,3.10],[1.22,3.06],[1.50,2.86],[1.68,2.4],[1.72,1.3],[1.7,-.2]]
  for(const side of sidesOf(o)){
   let was:P[]|undefined;const n=Math.ceil((o.to-o.from)/dm)
-  for(let i=0;i<=n;i++){const m=o.from+i*dm,end=Math.min(1,Math.min(i,n-i)*dm/1.6),full=Math.sqrt(end)*(.86+.34*noise(m*.085+no,side*5)),gone=noise(m*.17+9,side*8+2)>.88;let ok=!gone;const ring:P[]=prof.map(([a,h],j)=>{const bulge=.55*(noise(m*.31+j*.35,side*4+h*.5)-.5)+.22*(noise(m*1.1,j*1.3+side)-.5);way.point(m,side*(6.35+a+bulge*Number(j<8)+(1-end)*(.85-a)),p);if(j<3&&clear(p[0],p[1])<5.2)ok=false;return [p[0],r.height(p[0],p[1])+h*full+(h>2?.24*(noise(m*.7,side*2+j)-.5):0),-p[1]]})
+  for(let i=0;i<=n;i++){const m=o.from+i*dm,end=Math.min(1,Math.min(i,n-i)*dm/1.6),full=Math.sqrt(end)*(.97+.05*noise(m*.045+no,side*5)),level=[-7,-3.5,0,3.5,7].reduce((k,d)=>{way.point(m+d,side*7.2,p);return k+r.height(p[0],p[1])/5},0),gone=noise(m*.17+9,side*8+2)>.88;let ok=!gone;const ring:P[]=prof.map(([a,h],j)=>{const bulge=.20*(noise(m*.21+j*.2,side*4+h*.5)-.5)+.09*(noise(m*1.1,j*1.3+side)-.5);way.point(m,side*(6.35+a+bulge*Number(j<8)+(1-end)*(.85-a)),p);if(j<3&&clear(p[0],p[1])<5.2)ok=false;
+    // Below it follows the ground, above it the line that a cord has given the gardener.
+    const at=r.height(p[0],p[1]),up=smooth(.4,2.4,h);return [p[0],at+(level-at)*up+h*full+(h>2?.05*(noise(m*.9,side*2+j)-.5):0),-p[1]]})
    if(!ok){was=undefined;continue}if(was)for(let j=0;j+1<prof.length;j++)if(side<0)k.face(ring[j],was[j],was[j+1],ring[j+1],L.hedge,t,.8+.35*noise(m*.5,j));else k.face(was[j],ring[j],ring[j+1],was[j+1],L.hedge,t,.8+.35*noise(m*.5,j))
    // Shoots that have grown past the shears since August.
    if(was&&!low)for(let e=0;e<9;e++){const j=1+Math.floor(q()*7),a=ring[j],b=was[j+1]??ring[j+1],u=q(),x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=a[2]+(b[2]-a[2])*u,l=.12+.16*q(),w=l*.34,c=q()*6.283,dx=Math.cos(c)*w,dz=Math.sin(c)*w,ox=(q()-.5)*l,oz=(q()-.5)*l;for(const f of [[[-1,0],[1,0],[1,1]],[[-1,0],[1,1],[-1,1]]] as const){const v=f.map(([g,h]):P=>[x+g*dx+h*ox,y-.03+h*l*.8,z+g*dz+h*oz]);k.tri(v[0],v[1],v[2],L.shoot,t,f[0] as unknown as number[],f[1] as unknown as number[],f[2] as unknown as number[],1.2)}}

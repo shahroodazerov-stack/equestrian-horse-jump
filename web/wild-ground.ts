@@ -30,7 +30,7 @@ export const noiseShader=`
 const mean=[[.131,.231,.025],[.118,.152,.030],[.413,.295,.192],[.169,.096,.030],[.059,.037,.014],[.151,.146,.095],[.213,.178,.141],[.222,.170,.106],[.245,.149,.084],[.282,.242,.110],[.524,.364,.246],[.190,.150,.104]]
 const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,3.2,2.6,8.5,3]
 // What lies under the crowns: the colour of dead needles or leaves in linear light, and the share of moss.
-const needles:Record<string,readonly [number,number,number,number]>={alps:[.098,.064,.036,.34],blossom:[.128,.070,.036,.26],heather:[.112,.068,.038,.44],bluegrass:[.108,.080,.048,.12],lavender:[.170,.115,.066,0],autumn:[.085,.055,.032,.10]}
+const needles:Record<string,readonly [number,number,number,number]>={alps:[.098,.064,.036,.34],blossom:[.128,.070,.036,.26],heather:[.112,.068,.038,.44],bluegrass:[.104,.067,.029,.12],lavender:[.170,.115,.066,0],autumn:[.085,.055,.032,.10]}
 const N=64,LOD=[1,2,4,8]
 // A graphics card reads sixteen pictures in one shader, shadow maps and all, and the ground had come to eighteen: on
 // a real card it would not have started. Four small sheets that tile and are of one size lie in one picture now:
