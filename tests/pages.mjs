@@ -70,6 +70,8 @@ async function found(p){
  }
  await hub(p)
 }
+// Writes a save into the store of the page, where the game finds it when it is opened next.
+const put=(p,disk)=>p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),disk)
 // A reload throws away what the browser is still writing. A question to the same store
 // is only answered once everything before it is on the disk.
 const stored=p=>p.evaluate(()=>new Promise((done,failed)=>{const q=indexedDB.open('stride_athens');q.onerror=failed;q.onsuccess=()=>{const t=q.result.transaction('progress').objectStore('progress').get('now');t.onsuccess=()=>{q.result.close();done()};t.onerror=failed}}))
@@ -202,7 +204,7 @@ const saves={foaled:['foaled.ts'],raised:['raised.ts'],scanned:['waited.ts','2']
 async function foaled(p,which='foaled'){
  const born=read_[which]??=saved(...saves[which])
  if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
-  await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),born)
+  await put(p,born)
   await p.reload();await p.waitForSelector('.home');await p.evaluate(which=>{window.founded=which},which)
  }
  await hub(p)
@@ -424,14 +426,11 @@ try{
   await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
-  const rode=(off,score)=>p.evaluate(async([off,score])=>{
-   const [{app},{firstNight,jumpOffOf}]=await Promise.all([import('/web/app/state.ts'),import('/web/interface/first-class.ts')]),c=firstNight()
-   app.outcome=undefined;app.grandPrix=undefined;app.disk.best={'walkon-0-0':60};app.disk.rides=[{c:off?jumpOffOf(c):c,horse:0,result:{status:1,score,time:50},events:[],marks:[],steps:[]}]
-   const b=document.createElement('button');b.dataset.act='home';document.querySelector('.home').append(b);b.click()
-  },[off,score]),main=()=>p.locator('.home .modes button').first()
-  await rode(false,4);assert.equal(await main().getAttribute('data-act'),'lesson','A rail in the first round, and the class is over')
-  await rode(true,0);assert.equal(await main().getAttribute('data-act'),'lesson','The jump-off is ridden once')
-  await rode(false,0);assert.equal(await main().getAttribute('data-act'),'night-off');assert.match(await main().getAttribute('data-fact'),/jump-off/)
+  const evening=JSON.parse(spawnSync('node_modules/.bin/tsx',['tests/evening-save.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout),main=()=>p.locator('.home .modes button').first()
+  const rode=async which=>{await put(p,evening[which]);await p.reload();await p.waitForSelector('.home')}
+  await rode('rail');assert.equal(await main().getAttribute('data-act'),'lesson','A rail in the first round, and the class is over')
+  await rode('after');assert.equal(await main().getAttribute('data-act'),'lesson','The jump-off is ridden once')
+  await rode('clear');assert.equal(await main().getAttribute('data-act'),'night-off');assert.match(await main().getAttribute('data-fact'),/jump-off/)
   await main().click();await there(p);assert.match(await p.locator('.before').innerText(),/First night[^]*Best today/)
   await p.context().close();console.log('The first minute')
  }
