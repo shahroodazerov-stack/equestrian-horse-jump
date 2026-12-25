@@ -132,7 +132,7 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   // The operator holds the rider, not the canter: the picture stays where it is while he goes
   // up and down in it.
   // An upright picture is narrow, and in the middle of it is the rider rather than the neck.
-  const slim=innerWidth<innerHeight,fore=slim?-.25:.3
+  const slim=innerWidth<innerHeight,fore=slim?-.12:.3
   const x=pan[0].to(at[1]+fore*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-fore*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],slim,!!app.course.land),q=light(app.course),d=[e.at[0]-e.to[0],e.to[2]-e.at[2]],from=q?(q[0]*d[0]+q[1]*d[1])/Math.hypot(...d):0
   // Where he comes out of the sun his face would be black, and so would a dark horse.
   soft?.beside(e.at,e.to,2.4+4*Math.max(0,-from))

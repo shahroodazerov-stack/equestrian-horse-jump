@@ -32,6 +32,8 @@ import {lookOf} from '../wardrobe'
 import {mountOf} from '../app/format'
 import {moment} from '../people/ride-moments'
 import {word as hers} from '../people/cast-lane'
+import {atWork} from '../people/crowd-jobs'
+import {entryOf} from '../arena/entry'
 import {fetchGivers} from '../people/givers'
 import {goes} from './scene'
 import {gathers} from './opening/ready'
@@ -47,6 +49,10 @@ const back=()=>!!app.grandPrix||!!app.course.entry&&!!app.disk.career?.state&&!!
 // and the hand on the neck is seen from behind: the seconds by which that begins earlier.
 const looksUp=1.35
 let lane=false,hurry=false,still=false,inside=0,greeted=false,far=0,seen=''
+// The groom has the bridle on one side of him, so the lens comes from the other one: there the trainer has her last
+// word for him, and one sees who says it. 1 is his right.
+let by=1
+const facing=(c:typeof app.course)=>{const p=atWork(c).find(q=>q.job==='tomek');return p&&p.x>entryOf(c)?-1:1}
 // Along the lane, metres of the ring: where he comes into the picture, where the hall is all
 // round the lens, and where the lens inside takes over.
 const from=-73.5,mouth=-61,cut=-58.2
@@ -86,7 +92,7 @@ export function welcome(){
  // Her lips move with it, and she stands where the pair is by then.
  hers.at=word?foe?-looks:0:undefined;hers.long=word
  const spot=lane&&!back()?mark(c):undefined;if(spot)greet=new Greet(c,app.horse,r.version,spot,r.mount)
- if(lane)air('alone');foe?.plate(true)
+ if(lane){air('alone');by=facing(c)}foe?.plate(true)
  return ((foe?looks:0)+(greet?4.6+greet.lasts:lasts+(lane?1.3:0))+far/3.1)*1000
 }
 // One picture of it. Nothing for a course on which nobody rides in.
@@ -136,7 +142,7 @@ function bow(g:Greet,dt:number){
 }
 // Their two faces, the horse a little nearer, and the dark that they come from.
 function before(s:Float32Array){
- const gone=(s[2]-from+far)/faces,a=s[3],x=Math.sin(a),z=-Math.cos(a),ahead=5.2-.7*gone,side=.75-.3*gone,slim=innerWidth<innerHeight?1.35:1
+ const gone=(s[2]-from+far)/faces,a=s[3],x=Math.sin(a),z=-Math.cos(a),ahead=5.2-.7*gone,side=by*(.75-.3*gone),slim=innerWidth<innerHeight?1.35:1
  const at:At=[s[1]+x*ahead-z*side,1.62,-s[2]+z*ahead+x*side],to:At=[s[1]+x*.7,1.92,-s[2]+z*.7]
  soft?.beside(at,to,1.1,-.7);through(eye,{at,to,fov:30*slim,open:.02},0)
  app.view.lend(eye,{focus:ahead-1.1,aperture:.02*Number(app.cfg.depth),travel:undefined})

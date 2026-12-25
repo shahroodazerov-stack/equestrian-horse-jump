@@ -33,6 +33,7 @@
 //                                        -1 left), and with each `nth` in another way: a fist thrown up out of the irons, a wave to
 //                                        the last row, both arms, three claps for the mare and then the open hand (it was her), the
 //                                        fist on the heart and then out to them. Which comes first is his own. Big enough for behind.
+//                                        Or `way`, one of the five for certain: 0 fist, 1 wave, 2 both arms, 3 the mare, 4 the heart.
 //   moment(actor,'cup',t,{hand})         for as long as it takes. The cup stands before him on the saddle, web/show/honour/cup.ts, and
 //                                        at the second `hand` he lifts it over his head with both hands. The lens: low in front of him.
 //   moment(actor,'home',t,{how})         after all of these, for as long as the page with the result stands: long reins, and small
@@ -55,7 +56,7 @@ const hit=(t:number,at:number,up=.10,down=.22)=>smooth((t-at+up)/up)*(1-smooth((
 export const moments=['lane','greet','ready','clear','rail','beaten','taken','prize','stand','cup','home'] as const
 export type Name=typeof moments[number]
 export const lasts:Record<Name,number>={lane:7,greet:2.6,ready:2.6,clear:6,rail:5.4,beaten:5,taken:3.2,prize:40,stand:3.7,cup:30,home:60}
-export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
+export type Told={at?:Vector3,to?:Vector3,along?:Vector3,place?:number,hand?:number,nth?:number,way?:number,side?:1|-1,how?:Went,sees?:readonly number[]}
 export type Asked=Told&{name:Name,t:number}
 export function moment(actor:{root:Object3D},name?:Name,seconds=0,told:Told={}){
  actor.root.userData.moment=name?{...told,name,t:seconds} satisfies Asked:undefined
@@ -245,7 +246,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   const g=glad[who]??glad[0],s=asked?.side??1,j=s>0?1:0,here=span(t,.05,.5,3.0,.7),f=a.face
   // The glad face of the finish is under all of them, and what each does with his mouth and eyes comes on top.
   const p=joy(2.4,who);for(const n in p){const v=p[n as 'jaw'];if(typeof v==='number'&&n!=='jaw'&&n!=='blow'&&n!=='nod')f[n as 'jaw']=v*here}
-  greetings[wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j]);for(const n of smiles)f[n]*=1-(a.hush??0)
+  greetings[asked?.way??wayOf(who,asked?.nth??0)](a,t,g,s,a.hands[j],a.hands[1-j]);for(const n of smiles)f[n]*=1-(a.hush??0)
  },
  prize(a,t,who,asked){
   const place=asked?.place??1,meet=(asked?.hand??1e3)-.75,alone=asked?.hand===undefined,glance=alone?2.3+.7*(who%3):meet+4.4,pat=alone?6.2+.9*(who%4):meet+3.7
