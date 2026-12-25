@@ -201,7 +201,7 @@ export const windows:Record<string,readonly (readonly [number,number,number,numb
  bluegrass:[[884.6,-1162.5,790.3,-1210.4],[1578,-1313.4,1539.5,-1255.3],[1310.8,-1390.7,1243.3,-1411.5]]}
 export const inWindow=(c:Course,x:number,v:number,wide:number)=>(windows[c.land??'']??[]).some(([ex,ez,ax,az])=>{const a=ax-ex,b=az-ez,l=a*a+b*b,t=((x-ex)*a+(-v-ez)*b)/l;return t>-.03&&t<1.05&&Math.hypot(ex+a*t-x,ez+b*t+v)<1.6+.03*t*Math.sqrt(l)+wide})
 export type Culm={x:number,v:number,y:number,h:number,lean:number,turn:number,kind:number,tone:number}
-export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:number,h:number,name:string,wide:number,room:Room}[],firm:readonly Keep[]}
+export type Grown={plants:Plant[],dead:Dead[],culms:Culm[],great:{x:number,v:number,h:number,name:string,wide:number,room:Room}[],firm:readonly Keep[],lost:string[]}
 const grown=new WeakMap<Relief,Grown>()
 export const grownOf=(r:Relief)=>grown.get(r)
 const kindOf=(name:string):Species=>/^(hazel|briar|azalea|banana|treefern|bush)/.test(name)?'scrub':name.startsWith('pine')?'pine':name.startsWith('cypress')?'cypress':name.startsWith('palm')?'palm':'olive'
@@ -210,7 +210,7 @@ const kindOf=(name:string):Species=>/^(hazel|briar|azalea|banana|treefern|bush)/
 // land keeps before a fence and towards a landmark are not among them: a wood hides, and what it must not hide is in
 // `sightsOf`. `keep` is what everybody else asks; the ground of the rooms is written into it.
 export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean):Grown{
- const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
+ const {c}=r,out:Grown={plants:[],dead:[],culms:[],great:[],firm,lost:[]},way=wayOf(r),clear=clearOf(r),list=roomsOf(c);grown.set(r,out);if(!list.length)return out
  const sights=sightsOf(c),{f,r:river,l}=riverOf(c)!,p:[number,number,number]=[0,0,0],own=firm,taken:[number,number,number][]=[]
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
  const free=(x:number,v:number,w:number)=>own.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w),seen=(x:number,v:number,w:number)=>sights.every(s=>!hides(s,x,v,w))
@@ -228,7 +228,8 @@ export function growRooms(r:Relief,firm:readonly Keep[],keep:Keep[],low:boolean)
    taken.push([x,v,room]);plant(s[0],x,v,h,wide,yaw);if(!scrub&&k&&h>13&&clear(x,v)<12&&o.roots)out.great.push({x,v,h,name:s[0],wide:Math.min(1.42,Math.max(.72,wide)),room:o});return true
   }
   const [a,b,e,d]=(o.full??[10,16,14,36]).map(n=>Math.round(n*long/100)),wood=o.kind!=='open'
-  for(const t of o.lone??[])stand([t[2],t[3],1,t[4]],t[0],t[1],1,3,4.9,true)
+  // Where its boughs would hang too low over the way, or a house stands, it steps back or along, and at last over to the other hand.
+  for(const t of o.lone??[])for(let i=0;i<30;i++){const e=i<20?1:-1,j=i%10;if(stand([t[2],t[3],1,t[4]],t[0]+(i%20<10?0:7)*(j%2?1:-1),t[1]*e+Math.sign(t[1])*e*.38*j,1,3,4.9,true))break;else if(i===29)out.lost.push(`${t[2]} at metre ${t[0]}`)}
   // Set by hand in one winter: every few steps the same tree, a younger one where the frost took the first.
   if(o.rank){const [name,h,gap,off,wide]=o.rank;for(const side of sides)for(let m=o.from+2;m<o.to-1;m+=gap)for(let i=0;i<6;i++)if(stand([name,h,1,wide],m+.4*(q()-.5),side*(off+.14*i+.15*q()),q()<.09?.62:.93+.13*q(),1.2,5.4))break}
   for(const [what,hand,off,a_,b_] of o.line??[])if(what==='hedge')for(const side of hand?[hand]:[-1,1])for(let m=a_??o.from;m<(b_??o.to);m+=low?1.8:1.05){if(noise(m*.07+no,side*3)>.80)continue;stand(pick(o.brush??[['hazel1',2,1]]),m,side*(off+.7*q()),.7+.55*q(),.3,5.0,true)}

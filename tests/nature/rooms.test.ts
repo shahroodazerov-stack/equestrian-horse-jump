@@ -25,6 +25,7 @@ for(const c of trails){
   if(o.kind!=='open')for(const m of jumps)assert.ok(o.to<=m-ahead+1||o.from>=m+behind,`${o.name}: a fence at ${m.toFixed(0)}`)
  }
  assert.ok(list[0].from<900,`${c.name}: the first room comes in the first ninety seconds`)
+ assert.deepEqual(g.lost,[],`${c.name}: a tree of the table found no place`)
  // Nothing stands where a horse goes, and no crown hangs into the way of rider or lens.
  for(const p of g.plants){const o={x:p.x,v:-p.z},d=clear(o.x,o.v);assert.ok(d>=4.5,`${at(o)}: ${p.name} ${d.toFixed(1)} m from the way`);assert.ok(!hangs(r,clear,p.name!,o.x,o.v,p.h,p.w*2/((skirts[p.name!.replace('!','')]?.[1]??1)*p.h/(skirts[p.name!.replace('!','')]?.[0]??1))*.58+.42,p.yaw),`${at(o)}: ${p.name} hangs into the way`)}
  for(const k of g.culms){assert.ok(clear(k.x,k.v)>=4.5,`${at(k)}: bamboo in the way`);for(let u=0;u<=1;u+=.05){const [a,b]=culmAt(k.h,k.lean,u),x=k.x+a*Math.cos(k.turn),v=k.v+a*Math.sin(k.turn);if(clear(x,v)<4.5)assert.ok(k.y+b>r.height(x,v)+head-.25,`${at(k)}: a culm ${(k.y+b-r.height(x,v)).toFixed(1)} m above the way`)}}
