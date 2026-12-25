@@ -80,9 +80,9 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  if(c.mode===1){
   const duration=c.id==='gp'?340:c.id==='special'?420:c.id==='music'?342:c.id==='event'?106:135
   // Set beside the riders of tools/riding/dressage.ts. Over the three tests of a championship
-  // clean aids are worth 83 %, clean aids on keys 77 %, a guided ride that asks for every
-  // figure a second late 75 %, and one that forgets half of them 69 %.
-  return {status:1,score:riding===older?52+h*21+r()*10:60+h*17+r()*9,time:duration*(.94+r()*.14)}
+  // clean aids of one's own are worth 83 %, clean aids on keys with Club 75 %, a guided ride without
+  // a fault 71 %, and one that asks for every figure a second late 63 %.
+  return {status:1,score:riding===older?52+h*21+r()*10:51+h*27+r()*9,time:duration*(.94+r()*.14)}
  }
  const field=c.mode?undefined:others[riding]
  let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100

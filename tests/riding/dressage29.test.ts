@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict'
 import {aids,asks,keyed,module29,rideTest,tests,type Hand} from '../../tools/riding/dressage'
 import {Core} from '../../web/ride/core'
+import {ownShare} from '../../web/dressage'
+import {scoreMark,test} from '../../content/tests'
 import {dressage} from '../../content/courses'
 import {empty,hash,type Controls} from '../../web/sim'
 import {packAssists,presets,St} from '../../content/ride-events'
@@ -15,10 +17,12 @@ for(const id of tests){
  const [help,own]=ridden[id]
  for(const [who,r] of Object.entries({help,own})){
   assert.ok(r.done,`${id} ${who}: ridden to the end, came to ${r.lines.length}`)
-  assert.ok(r.score>70&&r.score<96,`${id} ${who}: ${r.score.toFixed(1)} %`)
+  assert.ok(r.score>(who==='help'?66:70)&&r.score<96,`${id} ${who}: ${r.score.toFixed(1)} %`)
   // No figure is out of reach: one that is ridden well earns more than a bare pass.
-  for(const kind of [1,2,3,4,5,7]){const of=r.lines.filter(l=>Math.abs(l.kind)===kind);if(of.length)assert.ok(Math.max(...of.map(l=>l.mark))>=6.5,`${id} ${who}: figure ${kind} at best ${Math.max(...of.map(l=>l.mark)).toFixed(1)}`)}
+  for(const kind of [1,2,3,4,5,7]){const of=r.lines.filter(l=>Math.abs(l.kind)===kind);if(of.length)assert.ok(Math.max(...of.map(l=>l.mark))>=(who==='help'?5.5:6.5),`${id} ${who}: figure ${kind} at best ${Math.max(...of.map(l=>l.mark)).toFixed(1)}`)}
  }
+ // The judge sees who rides. Without a fault the help is still clearly behind somebody who does it alone.
+ assert.ok(own.score>help.score+9,`${id}: own aids ${own.score.toFixed(1)}, with all the help ${help.score.toFixed(1)}`)
  said.push(`${id} ${help.score.toFixed(0)}/${own.score.toFixed(0)}`)
 }
 // Who hangs on the reins, or never takes the leg away, gets round, and it shows in the marks.
@@ -51,5 +55,11 @@ for(const [name,least,f] of [
   let k=0,x=empty();while(again.s[0]<run.rec.ticks){if(kept[0].steps[k]?.tick===again.s[0]+1)x=kept[0].steps[k++].input;again.step([...x] as Controls)}
   assert.deepEqual(again.judge!.marks.map(m=>m.mark),j.marks.map(m=>m.mark),name+' plays again as it was');said.push(`${name} ${j.score.toFixed(0)}`)
  }
+}
+// A test that was ridden before the judge asked who rides keeps its marks: four has no seventh number.
+{
+ const m=test('gp',4)[3],six=[.95,.95,.95,.95,.95,.5],full=scoreMark(m,six,1),alone=scoreMark(m,[...six,1],1),helped=scoreMark(m,[...six,0],1)
+ assert.deepEqual({...alone,metrics:six},full);assert.ok(Math.abs(helped.mark-.84*full.mark)<1e-6);assert.notEqual(helped.reason,full.reason)
+ assert.deepEqual([presets.expert,presets.club,presets.guided].map(a=>+ownShare(packAssists(a,29)).toFixed(2)),[1,.8,0])
 }
 console.log('OK '+said.join(', '))

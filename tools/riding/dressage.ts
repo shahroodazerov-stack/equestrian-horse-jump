@@ -117,7 +117,7 @@ export function rideTest(wasm:WebAssembly.Module,id:string,hand:Hand,setup={}){
  let at=0,n=0,sums=seen.map(()=>0)
  while(!j.done&&!s[29]&&s[0]<120*700){
   const m=j.m,x=empty();hand(s,j,m,x,core);core.step(x,e=>{if(e.type===1)j.onStep(e.limb,e.tick,s[10]);if(e.type===13)j.onChange(e.value)})
-  n++;seen.forEach(([,f],i)=>sums[i]+=f(s));j.update(s,!!(x[5]&8))
+  n++;seen.forEach(([,f],i)=>sums[i]+=f(s));j.update(s,!!(x[5]&8),false,x[6])
   if(j.index>at){const k=j.marks[at];lines.push({name:m.name,kind:m.special,mark:k.mark,metrics:k.metrics,seconds:n/120,means:Object.fromEntries(seen.map(([k],i)=>[k,sums[i]/n]))});at=j.index;n=0;sums=seen.map(()=>0)}
  }
  return {done:j.done,score:j.score,seconds:s[0]/120,lines,state:s}

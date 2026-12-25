@@ -1,6 +1,6 @@
 // The dressage championship of the main menu on the schooled horse of version 29: his own aids
-// win it, keys pressed in time come near, and whoever asks late or forgets half of the figures
-// does not. One that was begun before is finished as it was begun.
+// win it, a guided ride without a fault ends in the middle, and whoever asks late or forgets half
+// of the figures is behind that. One that was begun before is finished as it was begun.
 // Run: npx tsx tests/career/dressage.test.ts
 import {strict as ok} from 'node:assert'
 import {advance,create,mean,order,placeOf,programs,ridingOf,rivalResult} from '../../web/competition'
@@ -30,11 +30,10 @@ for(const [who,hand] of Object.entries(riders)){
  const scores=ride(hand),all=places(scores);at[who]=all[n/2];won[who]=all.filter(p=>p===1).length/n
  console.log(`${who}: ${mean(scores.map(score=>({status:1,score,time:0}))).toFixed(1)} %, middle place ${at[who]} of 72, wins ${Math.round(100*won[who])} %, a medal ${Math.round(100*all.filter(p=>p<=3).length/n)} %`)
 }
-ok.ok(at.aids<=8&&won.aids>.02&&won.aids<.5,'Clean aids can win and do not always')
-ok.ok(won.asks<.6,'Nor does a guided ride without a fault')
-ok.ok(at.keys>at.aids&&at.keys<36,'Clean aids on keys are in the better half')
-ok.ok(won.late===0&&at.late<45,'Whoever asks a second late is in the middle and does not win')
-ok.ok(at.lost>55,'Whoever forgets half of the figures is among the last')
+ok.ok(at.aids<=5&&won.aids>.05&&won.aids<.5,'Clean aids can win and do not always')
+ok.ok(at.keys>at.aids&&at.keys<30,'Clean aids on keys are in the better half')
+ok.ok(!won.asks&&at.asks>at.keys&&at.asks<40,'A guided ride without a fault is in the middle and never wins')
+ok.ok(at.late>at.asks+10&&at.lost>at.late+5&&at.lost<72,'Whoever asks late is behind it, and whoever forgets half of the figures behind that')
 // --- What was begun before -----------------------------------------------------------------
 const now=create('dress',0);ok.equal(ridingOf(now,plan.stages[0]),tested);ok.equal(again(now).flat,tested)
 ok.throws(()=>again({...now,flat:21}),'A test is judged only on a schooled horse')

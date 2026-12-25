@@ -4,6 +4,7 @@
 // that do it. The page opens from the settings, the page before a ride and the pause.
 import {announce,legend,ui} from '../ui'
 import {ownBody,realAids} from '../ride/core'
+import {court} from '../ride/court'
 import {newest} from '../riding-core'
 import {versionFor} from '../career/riding'
 import {on} from '../app/actions'
@@ -50,9 +51,12 @@ const version=()=>from==='pause'?app.run.version:from==='brief'?career()?version
 const own=()=>version()>=ownBody
 const valueOf=(a:Aids,k:Name)=>about()[k].values[Number(a[k])]
 const mine=()=>aidsOf(app.cfg)
+// Before a dressage test it also says that the help costs marks, as long as there is some.
+const judged=(list:readonly unknown[],works:readonly Name[])=>(from==='pause'||from==='brief'&&!career())&&app.course.mode===1&&version()>=court&&list.length<hold().filter(([k])=>works.includes(k)).length
 function yours(a:Aids){
  const works=working(version()) as readonly Name[],list=hold().filter(([k])=>works.includes(k)&&!a[k]).map(q=>q[1])
- return !list.length?tr`You set the pace.`:list.length===1?tr`You ride ${list[0]}.`:tr`You ride ${list.slice(0,-1).join(', ')} and ${list.at(-1)!}.`
+ const said=!list.length?tr`You set the pace.`:list.length===1?tr`You ride ${list[0]}.`:tr`You ride ${list.slice(0,-1).join(', ')} and ${list.at(-1)!}.`
+ return judged(list,works)?said+' '+tr`The judge gives more for what you ride yourself.`:said
 }
 const ownSet=()=>`<button data-act="preset-own" data-step="set" class="active" aria-pressed="true" data-first>${tr`Your own`}</button>`
 const row=(a:Aids)=>{

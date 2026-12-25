@@ -123,7 +123,7 @@ function validateRide(r:Ride){
  assert(r.marks.length<=movements.length,'Invalid marks')
  for(let i=0;i<r.marks.length;i++){
   const mark=r.marks[i]
-  assert(int(mark.tick,1,r.ticks)&&Array.isArray(mark.metrics)&&mark.metrics.length===6&&mark.metrics.every(x=>finite(x,-1,2)),'Invalid mark')
+  assert(int(mark.tick,1,r.ticks)&&Array.isArray(mark.metrics)&&mark.metrics.length===((r.choreography??1)>=5?7:6)&&mark.metrics.every(x=>finite(x,-1,2)),'Invalid mark')
   const expected=scoreMark(movements[i],mark.metrics,mark.tick,mark.reason==='Omitted',c.id==='music')
   assert(expected.name===mark.name&&expected.reason===mark.reason&&expected.coef===mark.coef&&Math.abs(expected.mark-mark.mark)<.0001,'Inconsistent sheet')
  }

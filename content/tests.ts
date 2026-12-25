@@ -111,9 +111,11 @@ export function scoreMark(m:Movement,values:number[],tick:number,miss=false,musi
  let weights=music?[.24,.22,.19,.13,.08,.14]:[.30,.25,.20,.15,.10]
  const diagnostics=['Straighten the line','Restore the rhythm','Prepare the requested aid','Rebalance earlier','Time the transition','Listen for the phrase']
  const result=weights.reduce((sum,w,i)=>sum+w*values[i],0)
+ // The seventh, from revision 5 of the judging on: how much of it the rider rode, 1 all of it.
+ const own=values[6]??1
  let worst=0;weights.forEach((w,i)=>{if(w*(1-values[i])>weights[worst]*(1-values[worst]))worst=i})
- return {name:m.name,coef:m.coef,tick,metrics:values,mark:miss?0:Math.min(result*10,values[1]<.44?4:values[2]<.22?5:10),
- reason:miss?'Omitted':result>.93?'Even and accurate':diagnostics[worst]}
+ return {name:m.name,coef:m.coef,tick,metrics:values,mark:miss?0:Math.min(result*10*(1-.16*(1-own)),values[1]<.44?4:values[2]<.22?5:10),
+ reason:miss?'Omitted':result>.93?own<.7?'Accurate, with a lot of help':'Even and accurate':diagnostics[worst]}
 }
 export const stationary=(m:Movement)=>m.path.length===1
 export const works=(m:Movement)=>m.path.length>1?length(m.path):0

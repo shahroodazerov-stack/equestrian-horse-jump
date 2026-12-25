@@ -37,8 +37,10 @@ Guided, the player steers nothing and asks for the figures with the keys of the 
 
 | Test | asks | aids | keys |
 | --- | --- | --- | --- |
-| Halt at X | 91 % | 89 % | 85 % |
-| Eventing | 88 % | 89 % | 83 % |
-| Grand Prix | 86 % | 86 % | 78 % |
-| Special | 86 % | 84 % | 79 % |
-| Freestyle | 80 % | 80 % | 74 % |
+| Halt at X | 79 % | 89 % | 87 % |
+| Eventing | 77 % | 89 % | 80 % |
+| Grand Prix | 73 % | 86 % | 76 % |
+| Special | 73 % | 84 % | 76 % |
+| Freestyle | 68 % | 80 % | 72 % |
+
+The judge asks who rides (revision 5 of the judging, `ownShare` in `web/dressage.ts`). With every help on, a figure is worth 16 % less, with Club 3 %, and a halt always counts in full. Without this a guided ride without a fault stood level with somebody who rode all of it. A test from before keeps the marks it had.
