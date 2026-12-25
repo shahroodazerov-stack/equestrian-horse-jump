@@ -102,11 +102,10 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
  // Until riding 29 the outline alone was asked for, more than .89 of the last stride. On riding 30 a horse who jumps high over
  // a low fence lands with his hind feet far under him and the rider lies on his neck: the outline is .88 there for a tenth
  // of a second, while a metre of him is as large as before or larger. The lens answers for the metre, he for the fold.
- assert(worst.fold>.96,name+': where he folds, the lens is as near as in the last stride: '+worst.fold.toFixed(3));assert(worst.metre>.87,name+': and it never leaves him: '+worst.metre.toFixed(3));assert(worst.least>.86,name+': he is never clearly smaller in between')
+ assert(worst.fold>.97,name+': where he folds, the lens is as near as in the last stride: '+worst.fold.toFixed(3));assert(worst.metre>.88,name+': and it never leaves him: '+worst.metre.toFixed(3));assert(worst.least>.87,name+': he is never clearly smaller in between')
  assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.04,name+': he lands with his feet in the picture')
  assert(worst.rise>.01,name+': he goes up through the horizon');assert(worst.back<5.1,name+': the lens stays close')
- assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail')
- // In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.
+ assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail');// In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.
  assert(worst.wing>.9,name+': and between the wings')
  // Where a rail goes it waits, but not so long that he is lost.
  assert(!worst.held||worst.held>6&&worst.held<8.5,name+': it waits for a rail that goes')
