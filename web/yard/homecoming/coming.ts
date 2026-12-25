@@ -1,0 +1,206 @@
+// Home from the show, on Sunday night. He stands at the top of the ramp and calls, and
+// somebody in the barn answers. You hold, and he comes down with you and across the yard.
+// He knows the way and pulls a little. The others have their heads out. In his own box he
+// turns round, rolls in the straw, shakes himself and starts on the hay. Nothing in here
+// knows about a page: it is driven by `step` and drawn by `draw`.
+import * as T from 'three'
+import {V,clip,mix} from '../../mesh'
+import {ease,type Loose,type Temper,type Wish} from '../loose'
+import type {Horse} from '../../../content/wardrobe'
+import type {Build} from '../../horse/build'
+import type {Daylight} from '../../stable-set'
+import {breath} from '../barn/breath'
+import {box} from '../barn/door'
+import {track} from '../barn/gait'
+import {ropeHands} from '../barn/rope-hands'
+import {lantern} from '../barn/hour'
+import type {Hand} from '../barn/input'
+import {square} from '../barn/lying'
+import {bedding,metered,spots} from '../barn/rest'
+import {lay} from '../barn/rope'
+import {ribbon} from '../barn/ribbons'
+import {row,type Neighbour} from '../barn/row'
+import {runner} from '../barn/run'
+import {settle} from '../barn/settle'
+import type {Lens,Stage} from '../barn/stage'
+import {chin,indoors,thing} from '../barn/things'
+import type {Rosette} from '../won'
+import {long,rolls} from './rolling'
+import {ground,heading,inLorry,light,lorry,steep,yard} from './yard'
+
+const {PI,sin,cos,atan2,hypot,min,max,abs,exp,sign}=Math,wrap=(a:number)=>atan2(sin(a),cos(a))
+// Seconds and metres.
+export const feel={
+ call:1.5,answer:4.0,said:5.6,      // when he calls, when somebody answers, and when his ears let go of it
+ ramp:.78,own:1.42,                 // his pace on the ramp, and in the yard, where he knows the way
+ rope:1.42,eyes:1.64,
+ smells:1.3,scrapes:1.4             // in the box, before he goes down
+}
+export type Said='call'|'answer'|'step'|'ramp'|'nicker'|'bolt'|'scrape'|'down'|'grunt'|'up'|'shake'|'eats'|'blow'|'home'
+export type Place='ramp'|'yard'|'aisle'|'box'
+const pinned=[1.055,1.665,-.108] as const
+const outside:Daylight={tone:[0,0,0],pane:[0,0,0],around:[.080,.104,.165],sun:[0,0,0],from:[0,1],lamp:0}
+const inside:Daylight={tone:[.0085,.0085,.0105],pane:[.0002,.0002,.0003],around:[.175,.168,.195],sun:[0,0,0],from:[0,1],lamp:.62}
+export type Coming=Awaited<ReturnType<typeof coming>>
+export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<Build>,others:Neighbour[],leather?:string,won?:Rosette,few?:boolean,still?:boolean,say?:(k:Said,loud:number,pan:number)=>void}){
+ const few=!!o.few,l:Loose=set.add(o.look,o.who,undefined,0,o.body),yd=await yard(set,{few}),b=box(set),them=row(set),meter=metered(o.look)
+ const say=(k:Said,loud=1,at?:T.Vector3)=>o.say?.(k,loud,at?clip(at.clone().project(set.camera).x*.6,-1,1):0)
+ // --- The lamps. The same ones shine in the yard and in the barn, so that nothing has to be compiled at the cut.
+ const spot=new T.SpotLight(new T.Color(...light.warm),light.door,26,light.cone,1,1.55),amber=new T.PointLight(new T.Color(...light.amber),0,16,1.5),lamp=new T.SpotLight(new T.Color(...light.inside),light.lorry,18,1.15,1,1.5),aisle=new T.PointLight(new T.Color(1,.80,.58),0,9,1.6)
+ spot.castShadow=true;spot.shadow.mapSize.setScalar(few?1024:2048);spot.shadow.camera.near=.3;spot.shadow.camera.far=22;spot.shadow.bias=-.0008;spot.shadow.normalBias=.022;spot.shadow.radius=few?2:3
+ set.world.add(spot,spot.target,amber,lamp,lamp.target,aisle)
+ const hung=lantern();hung.root.position.set(.30,2.42,-.95);b.root.add(hung.root);hung.root.traverse(q=>{q.castShadow=false})
+ const bed=bedding('lies',few);b.root.add(bed.root)
+ // Hay in the corner, put there by somebody who knew when the lorry would come.
+ const heap=b.at(1.15,.10,-1.05),hay=new T.Group();for(let i=0;i<8;i++){const h=thing('hay'),a=i*2.4,d=.11*Math.sqrt(i);h.position.copy(b.at(1.15+d*cos(a),.04+.05*(1-d*2),-1.05+d*sin(a)));h.rotation.y=i*1.7;h.scale.set(.62,.55-.5*d,.62);hay.add(h)}
+ set.world.add(hay);indoors(hay)
+ const mouth=new T.Group(),wisp=thing('wisp');wisp.scale.setScalar(1.3);mouth.position.set(1.372,1.448,0);mouth.add(wisp);mouth.visible=false;l.head.add(mouth)
+ const collar=thing('collar',o.leather as never);collar.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(collar)
+ // What he has won hangs at his cheek, on the ring of the headcollar.
+ const won=o.won&&ribbon(o.won,few);if(won){won.mesh.position.set(...pinned);won.mesh.rotation.set(.06,PI,0);l.head.add(won.mesh)}
+ const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few,'quilt'),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
+ // --- The two ways: from the lorry to the door, and from the gate to the straw ---
+ const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
+ const over=track([flat(inLorry(R+.93+starts)),flat(inLorry(R+.93)),flat(inLorry(1.2)),flat(inLorry(-1.2)),[1.30,4.7],[-.25,2.2],[-.45,-.8],[-.45,-5]])
+ const home=track([flat(b.at(6.6,0,5.6)),flat(b.at(5.2,0,4.1)),flat(b.at(3.6,0,2.85)),flat(b.at(1.75,0,2.75)),flat(b.at(.45,0,2.15)),flat(b.at(.02,0,.9)),flat(b.at(-.02,0,-1.25)),flat(b.at(-.02,0,-4))])
+ const spot_=spots.lies,at=b.at(spot_.x,0,spot_.z),lies=b.heading+spot_.turn
+ let run=runner({x:0,z:0,heading,k:1,ground,landed(_i,p,speed){const on=steep(p.x,p.z)>0||p.y>.5;say(on?'ramp':'step',clip(.30+speed*.35),p)}}),way=over
+ const s={t:0,place:'ramp' as Place,since:0,far:starts,pace:0,stood:0,doing:'walk' as 'walk'|'turn'|'smells'|'scrapes'|'gathers'|'rolls'|'shakes'|'eats',phase:0,called:9,heard:9,shook:9,breath:.3,tight:0,sway:0,mine:0,pull:0,end:false,bite:0,free:false}
+ const calm=settle(3.6,9),lens:Lens={from:V(),to:V(),fov:46,open:.008,bright:1},ring=V(),palm=V(),lag=V(),swing=V(),nose=V(),face=V(),out=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4();let pose:ReturnType<Loose['pose']>|undefined,cut=true
+ const mine=new Set<T.Object3D>([l.root,rope.mesh,snap,hands.right.group,hands.left.group,steam.points]),hidden:T.Object3D[]=[]
+ // --- From one place to the other ---
+ function goes(place:Place){
+  const was=s.place;s.place=place;s.since=0;cut=true
+  const yardly=place==='ramp'||place==='yard'
+  if(yardly&&!yd.root.visible){
+   for(const x of set.world.children)if(!mine.has(x)&&x!==yd.root&&x.visible&&!(x instanceof T.Light)&&!(x instanceof T.LightProbe)){x.visible=false;hidden.push(x)}
+   yd.show(true);set.shine(outside);set.sun.visible=true;set.sun.color.setRGB(...light.moon);set.sun.intensity=light.moonlight;set.world.userData.dark=.03
+   spot.color.setRGB(...light.warm);spot.position.set(...light.at);spot.target.position.set(...light.to);spot.angle=light.cone;spot.intensity=light.door*meter;aisle.position.set(light.at[0],light.at[1]-.35,light.at[2]-.25);aisle.intensity=light.wall*meter
+   lamp.position.copy(inLorry(R+2.0,0,3.55));lamp.target.position.copy(inLorry(R-1.1,0,.4));lamp.intensity=light.lorry*meter;amber.position.copy(inLorry(R-.35,-1.25,3.5));yd.over.burn(.9)
+  }
+  if(!yardly&&(was==='ramp'||was==='yard')){
+   for(const x of hidden.splice(0))x.visible=true;yd.show(false);steam.clear()
+   way=home;s.far=1.5;const a=home.at(s.far);
+   run=runner({x:a.x,z:a.z,heading:home.heading(s.far),k:1,turns:true,ground:()=>0,landed(_i,p,speed){say('step',clip(.22+speed*.3),p)}});run.state.speed=feel.own*.8
+   set.shine(inside);set.sun.visible=false;set.world.userData.dark=.05;amber.intensity=0;lamp.intensity=0;spot.color.setRGB(1,.80,.56);b.open(1.42);b.shade(l);indoors(collar)
+   spot.position.copy(b.at(3.3,3.0,1.6));spot.target.position.copy(b.at(3.9,0,1.3));spot.angle=1.30;spot.intensity=78*meter;aisle.position.copy(b.at(8.6,2.5,4.6));aisle.intensity=9*meter;set.hangLamp(b.at(3.3,2.95,1.6))
+   lamp.position.copy(b.at(-.6,2.5,3.4));lamp.target.position.copy(b.at(4.2,1.0,2.6));lamp.intensity=16*meter
+   them.show(true)
+  }
+  if(place==='box'){lamp.intensity=0;spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=7*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75})}
+ }
+ // --- His feet: along the way, or to a point in the box ---
+ function follow(dt:number,want:number){
+  const r=run.state;while(s.far<way.length){const a=way.at(s.far),h=way.heading(s.far),d=(r.x-a.x)*cos(h)-(r.z-a.z)*sin(h);if(d>.02)s.far+=min(d,.05);else break}
+  const to=way.at(s.far+.95),e=wrap(atan2(-(to.z-r.z),to.x-r.x)-r.heading);run.step(dt,want,clip(e*2.4,-1.1,1.1));run.settle(dt,-1)
+ }
+ function towards(dt:number,to:T.Vector3,pace:number){const r=run.state,dx=to.x-r.x,dz=to.z-r.z,d=hypot(dx,dz);run.step(dt,min(pace,.14+.9*d),clip(wrap(atan2(-dz,dx)-r.heading)*2.2,-1.5,1.5));run.settle(dt,-1);return d}
+ function wish(dt:number):Wish{
+  const t=s.t,r=run.state,w:Wish={...run.wish(t,o.who.seed)}
+  // On the ramp the sole lies on the boards, and those go down.
+  for(const f of w.feet!)f.flex+=steep(f.at.x,f.at.z)
+  const door=V(.0,1.7,.4)
+  if(s.place==='ramp'||s.place==='yard'){
+   const c=s.called<1.7?sin(PI*clip(s.called/1.7)**.7):0,h=ease(s.heard/.35)*(1-ease((s.heard-2.6)/1.2)),walks=clip(r.speed/.5)
+   w.look=s.place==='ramp'&&s.t<feel.call-.7?V(-3.5,1.5,7):s.place==='yard'&&s.heard>3?way.at(s.far+6).setY(1.2):door;w.heed=mix(.92,.42,walks);w.level=mix(.86+.24*c,.12,walks*(1-.6*h));w.open=.75*c;w.flare=.45+.5*c-.25*walks;w.blow=.5;w.hark=s.t<.6?undefined:[door,door];w.bend=[.16*c,0,0,.34*c+.02*sin(t*31)*c]
+   if(r.speed>.1&&s.place==='yard')w.look=way.at(s.far+7).setY(1.25)
+   w.wag=[.10*sin(t*1.3)*(1-walks),0]
+  }else if(s.place==='aisle'){const near=them.nose;w.look=near&&s.since<4.2?near:b.at(.1,1.0,-1.4);w.heed=.42;w.level=.02;w.hark=[near??lens.from,lens.from];w.flare=.35}
+  else{
+   const d=s.doing,u=s.phase;w.look=b.at(.4,.4,-1.4);w.heed=.25;w.level=-.15;w.hark=[undefined,lens.from]
+   if(d==='turn'){w.level=mix(-.1,-.55,ease(u/1.6))}
+   else if(d==='smells'||d==='scrapes'||d==='gathers'){const e=ease(u/.8),c=cos(r.heading),n=sin(r.heading);w.reach=V(r.x+1.28*c+.16*sin(t*1.9)*n,.16+.03*sin(t*5),r.z-1.28*n+.16*sin(t*1.9)*c);w.near=d==='smells'?.94*e:d==='scrapes'?.94:.80;w.flare=.7;w.blow=.5;w.lip=.3
+    if(d==='scrapes'){const beat=(u*1.55)%1,k=u*1.55<2?sin(PI*beat)**1.4:0;w.stamp=[3,k*1.35]}
+    if(d==='gathers'){const sq=square(V(r.x,0,r.z),r.heading);w.feet!.forEach((f,i)=>{const n=[2,0,3,1][i],v=clip(u/1.15*4-n),to=sq.feet![i];f.at.lerp(to.at,ease(v)).y+=.05*sin(PI*v);f.flex+=.45*sin(PI*v)})
+     w.sway=w.sway!.map(x=>x*(1-ease(u/1.0))) as typeof w.sway}}
+   else if(d==='rolls'){const k=rolls(u);delete w.feet;delete w.sway;w.body=k.body;w.bend=k.neck;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.25*k.over;bed.press(k.press);w.wag=[.5*k.heave,1.35*k.over]
+    if(k.phase==='kneels'){const c=cos(r.heading),n=sin(r.heading);w.reach=V(r.x+1.36*c,.18,r.z-1.36*n);w.near=.80*(1-ease(u/1.5))}}
+   else{const sq=square(V(r.x,0,r.z),r.heading),shake=d==='shakes'&&u<1.7?sin(PI*u/1.7)**.6:0,x=shake*sin(u*43);Object.assign(w,sq);w.bend=[.06*shake,.12*x,.42*x,0];w.sway=[0,0,.010*x,.060*shake*sin(u*43-.9),0,.012*x];w.wag=[.7*x,0];w.level=-.12;w.pin=.35*shake;w.shut=.5*shake
+    if(d==='eats'){const e=ease(u/1.5),bite=s.bite%3.4,up=ease((bite-1.7)/.5)*(1-ease((bite-3.0)/.4));w.reach=heap.clone().add(V(.05*sin(t*1.7),.04+.46*up,.05*cos(t*1.1)));w.near=.97*e;w.chew=.9*e;w.lip=.35*(1-up);mouth.visible=up>.25;w.look=lens.from;w.heed=.3*up;w.hark=[undefined,lens.from]}}
+  }
+  void dt;return w
+ }
+ // --- Where one looks from ---
+ function view(w:number,h:number){
+  const tall=clip((1.2-w/h)/.6),r=run.state,n=o.still?0:s.t,put=(a:T.Vector3,c:T.Vector3,fov:number,bright:number,open=.008)=>{lens.from.copy(a);lens.to.copy(c);lens.fov=fov;lens.bright=bright;lens.open=open;lens.focus=face.lengthSq()?a.distanceTo(face):undefined}
+  if(s.place==='ramp'){const k=ease(s.since/8),a=inLorry(R+.3);put(V(mix(-2.9,-1.5,k),1.42,mix(15.4,14.2,k)),V(mix(2.9,3.5,k),mix(2.25,2.3,k),mix(6.6,6.9,k)).lerp(a.setY(2.1),tall*.8),mix(mix(36,31.5,k),58,tall),1.22)}
+  else if(s.place==='aisle'){const k=ease(s.since/6);put(b.at(mix(-.75,-.6,k),mix(1.50,1.56,k),mix(4.7,4.4,k)),b.at(mix(4.6,2.4,ease((s.since-2.2)/3.2)),1.40,mix(.35,.2,k)),mix(43,62,tall),1.42,.010)}
+  else if(s.place==='box'){const u=ease((s.since-.5)/3.4);put(b.at(mix(-.75,mix(-.42,-.25,tall),u),mix(1.60,1.50,u),mix(3.3,mix(.36,.55,tall),u)),b.at(mix(.0,.10,u),mix(1.25,mix(.70,.62,tall),u),mix(-.9,-1.95,u)),mix(mix(50,60,u),mix(62,78,u),tall),1.42)
+   if(u>0&&pose){const m=V(.1,1.2,0).applyMatrix4(pose.trunk).applyMatrix4(pose.root).lerp(face,s.doing==='eats'?.55:.25);lens.to.lerp(m,.38*u)}}
+  else{
+   // At his near shoulder. On the ramp you go ahead of him and look up, and then he has caught up with you.
+   const k=ease((s.far-starts-.6)/4.6),front=mix(2.75,.20,k),side=mix(1.62,1.06,k),A=way.at(s.far+front),H=way.heading(s.far+front),bob=.012*clip(r.speed)*sin(s.sway*2)*(o.still?0:1)
+   const a=V(A.x-side*sin(H),feel.eyes+bob,A.z-side*cos(H)),ahead=way.at(s.far+front+4.2),right=V(sin(H),0,cos(H)),to=face.clone().lerp(ahead.setY(1.42).addScaledVector(right,1.35),k*.90)
+   // However narrow the picture is, his face stays in it.
+   const half=Math.atan(Math.tan(mix(mix(52,56,k),mix(66,70,k),tall)*PI/360)*w/h),a0=atan2(to.z-a.z,to.x-a.x),a1=atan2(face.z-a.z,face.x-a.x),off=wrap(a1-a0),d=hypot(to.x-a.x,to.z-a.z),more=off-clip(off,-min(.34,half*.48),min(.44,half*.62));if(more){to.x=a.x+d*cos(a0+more);to.z=a.z+d*sin(a0+more)}
+   put(a,to,mix(mix(52,56,k),mix(66,70,k),tall),1.30,.006)
+  }
+  if(!o.still)lens.from.add(p.set(.006*sin(n*.71),.005*sin(n*1.13+1),.006*sin(n*.57+2)));lens.bright!*=1
+ }
+ function tick(dt:number,hd:Hand,w:number,h:number){
+  s.t+=dt;s.since+=dt;s.called+=dt;s.heard+=dt;s.phase+=dt;const r=run.state,press=hd.down
+  const past=(x:number)=>s.t>=x&&s.t-dt<x
+  if(s.place==='ramp'){
+   if(past(feel.call)){s.called=0;say('call',1,face)}if(past(feel.answer)){s.heard=0;say('answer',1)}
+   follow(dt,0);if(press&&s.t>1){goes('yard');if(s.t<feel.answer){s.heard=0;say('answer',.9)}}
+  }else if(s.place==='yard'){
+   const down=s.far<starts+3.6,want=press?down?feel.ramp:mix(feel.own*.94,feel.own*1.06,o.who.lively):0;s.stood=want?0:s.stood+dt;follow(dt,want)
+   s.mine+=((press?r.speed:0)-s.mine)*min(1,dt*4);s.pull+=((press&&!down?.35:0)-s.pull)*min(1,dt*1.5);s.tight+=((press?s.pull:s.pace>.2?.8:0)-s.tight)*min(1,dt*5)
+   if(s.place==='yard'&&r.z<-.35)goes('aisle')
+  }else if(s.place==='aisle'){
+   // The rope is off. From here he does not need anybody.
+   follow(dt,feel.own*1.04);s.free=true;const me=b.root.worldToLocal(p.set(r.x,0,r.z).clone());if(me.z<.75&&abs(me.x)<.8){goes('box');s.doing='walk'}if(s.since>1.3&&s.since-dt<=1.3)say('nicker',.8)
+  }else{
+   s.free=true;s.tight*=exp(-dt*4)
+   if(s.doing==='walk'){const d=towards(dt,b.at(.0,0,-2.3),1.05);if(d<.55){s.doing='turn';s.phase=0}}
+   else if(s.doing==='turn'){
+    // The bolt goes home, and whoever shuts it has taken the rosette off his cheek: nobody rolls on that.
+    // Round to the side on which he likes to lie, and over to his place while he steps.
+    const e=wrap(lies-r.heading),k=min(1,dt*1.1);r.x+=(at.x-r.x)*k;r.z+=(at.z-r.z)*k;run.step(dt,abs(e)>.5?.10:0,clip(e*1.9,-.95,.95));run.settle(dt,-1)
+    if(abs(e)<.05&&hypot(at.x-r.x,at.z-r.z)<.05){s.doing='smells';s.phase=0;say('blow',.8,face)}if(s.phase-dt<1&&s.phase>=1){b.open(0);say('bolt',1);if(won)won.mesh.visible=false}}
+   else if(s.doing==='smells'){run.step(dt,0,0);if(s.phase>feel.smells){s.doing='scrapes';s.phase=0;say('scrape',1)}}
+   else if(s.doing==='scrapes'){run.step(dt,0,0);if(s.phase>feel.scrapes){s.doing='gathers';s.phase=0}}
+   else if(s.doing==='gathers'){run.step(dt,0,0);if(s.phase>1.25){s.doing='rolls';s.phase=0}}
+   else if(s.doing==='rolls'){const u=s.phase;for(const [x,k,v] of [[1.6,'down',1],[2.95,'down',.7],[4.4,'grunt',.8],[5.5,'grunt',.6],[8.3,'blow',.7],[long-1.6,'up',1]] as const)if(u>=x&&u-dt<x)say(k,v,face);if(u>long){s.doing='shakes';s.phase=0;say('shake',1,face)}}
+   else if(s.doing==='shakes'){if(s.phase>2.1){s.doing='eats';s.phase=s.bite=0;say('blow',1,face)}}
+   else{s.bite+=dt;if(s.phase-dt<1.2&&s.phase>=1.2)say('eats',1);if(s.phase>3.6&&!s.end){s.end=true;say('home',1)}}
+   if(s.since>.9&&s.since-dt<=.9)say('nicker',.6)
+  }
+  s.pace=r.speed;s.sway+=s.mine*dt*2*PI/1.45
+  pose=l.pose(s.t,calm(dt,wish(dt)));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
+  view(w,h)
+  const outdoors=s.place==='ramp'||s.place==='yard'
+  if(outdoors){amber.intensity=light.blink*yd.blinks(s.t);yd.step(s.t,lens.from);yd.ground(l,pose.root);if(s.t>.4)them.step(dt,lens.from,o.few?w/h:2.2,true)
+   // The moon goes along with him, or he would walk out of his shadow.
+   // From his shoulder one sees the side that the lamp does not reach. There the moon has to do, and what falls out of the lorry behind him.
+   const by=s.place==='yard'?ease((s.far-starts-1.5)/4):0;set.sun.intensity=light.moonlight*meter*(1+1.5*by);lamp.target.position.copy(inLorry(R-1.1,0,.4)).lerp(p.set(r.x,1.5,r.z),by);lamp.intensity=light.lorry*meter*(1+2.6*by)
+   set.sun.target.position.set(r.x,1.2+r.y,r.z);set.sun.position.copy(set.sun.target.position).add(p.set(-6.4,6.2,1.6));set.sun.target.updateMatrixWorld()
+  }else{bed.root.visible=true;them.step(dt,face,o.few?w/h:2.2,true)}
+  // Warm air, and more of it when he calls.
+  const every=s.called<1.7?.5:r.speed>.4?1.5:2.6,was=s.breath;s.breath+=dt/every;const ph=s.breath%1,big=s.called<1.7?1.5:outdoors?1:.35;if(Math.floor(was*every*30)!==Math.floor(s.breath*every*30)&&ph<.42)for(const z of [-.055,.055]){nose.set(1.385,1.475,z).applyMatrix4(pose.face).applyMatrix4(pose.root);out.set(.70,-.62,z*4).transformDirection(pose.face).transformDirection(pose.root);steam.puff(nose,out,big*sin(PI*ph/.42),r.speed)}
+  steam.lit(outdoors?1.15:.5);steam.step(dt)
+ }
+ // The arm, the fist and the rope. In the box the snap is undone and he is on his own.
+ function hold(){
+  const led=s.place==='yard';hands.show(led);rope.mesh.visible=snap.visible=led;if(!led)return
+  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.lookAt(lens.to);c.updateMatrixWorld();const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion)
+  palm.copy(lens.from).add(cam(.160,-.216+.006*sin(s.sway*2),-.60));const far=ring.distanceTo(palm);if(far>feel.rope)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.24,far-feel.rope))
+  const to=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(to,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
+  basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.t,s.tight,0,s.sway);const at_=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
+  const pull=p.subVectors(at_(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull);snap.matrix.compose(ring.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
+  lag.lerp(palm,.2);swing.subVectors(lag,palm).multiplyScalar(2);if(swing.length()>.5)swing.set(0,0,0);const start=ring.clone().addScaledVector(pull,.102),d=start.distanceTo(palm);rope.set(start,at_(.004,.056,-.006),at_(.004,-.030,-.006),d*mix(1.10,1.003,ease(s.tight*1.6)),swing.add(V(.05,0,.02)),spare_)
+ }
+ {const a=over.at(starts);run.state.x=a.x;run.state.z=a.z;run.state.y=ground(a.x,a.z);run.feet.forEach((f,i)=>{const c=cos(heading),n=sin(heading),x=(i%2?.76:-.65),z=(i<2?-1:1)*.146;f.at.set(a.x+x*c+z*n,0,a.z-x*n+z*c);f.at.y=ground(f.at.x,f.at.z)})}
+ // The others are led in while he is still outside, so that nobody has to wait for them at the cut.
+ them.face(b);them.sit(o.others,true);them.show(false)
+ goes('ramp')
+ return {
+  horse:l,yard:yd,box:b,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},
+  step(dt:number,hd:Hand,w:number,h:number){for(let left=min(dt,.25);left>1e-5;left-=1/30)tick(min(left,1/30),hd,w,h);hold();if(pose&&(s.place==='aisle'||s.place==='box'))set.ground(l,pose)},
+  // To a place of the way, for pictures.
+  to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
+  draw(w:number,h:number){set.draw(lens,w,h,cut);cut=false},
+  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,snap,hay);hands.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
+ }
+}
+void sign;void max
