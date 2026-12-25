@@ -5,11 +5,13 @@
 import * as T from 'three'
 
 export function raked(sc:T.Object3D){
+ let on=true;const done=new Set<T.Material>()
+ function rake(){
  const floor=sc.getObjectByName('Competition surface') as T.Mesh|undefined,m=floor?.material as T.MeshStandardMaterial|undefined
- if(!m||!m.isMeshStandardMaterial)return {dispose(){}}
- const before=m.onBeforeCompile,key=m.customProgramCacheKey
+ if(!m||!m.isMeshStandardMaterial||m.customProgramCacheKey().includes('-raked'))return
+ const before=m.onBeforeCompile,key=m.customProgramCacheKey;done.add(m)
  m.onBeforeCompile=(s,r)=>{
-  before.call(m,s,r)
+  before.call(m,s,r);if(!on)return
   if(!s.fragmentShader.includes('varying vec2 groundAt')||!s.fragmentShader.includes('#include <lights_physical_fragment>'))return
   s.fragmentShader=s.fragmentShader.replace('void main() {',`
    float rh_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -47,6 +49,13 @@ export function raked(sc:T.Object3D){
    }
    #include <lights_physical_fragment>`)
  }
- m.customProgramCacheKey=()=>key.call(m)+'-raked';m.needsUpdate=true
- return {dispose(){m.onBeforeCompile=before;m.customProgramCacheKey=key;m.needsUpdate=true}}
+ m.customProgramCacheKey=()=>key.call(m)+(on?'-raked':'');m.needsUpdate=true
+ }
+ rake()
+ return {
+  // The sand of the ride is painted when its pictures have come, and that can be after the walk was made. Whoever
+  // came last had the shader for himself: the lines were never seen. So it is asked before every picture.
+  keep:rake,
+  dispose(){on=false;for(const m of done)m.needsUpdate=true}
+ }
 }

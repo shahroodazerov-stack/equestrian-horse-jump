@@ -190,6 +190,7 @@ export async function hall(view:View,tomorrow:Course,horse:Who,o:{preset:Preset}
   // Puts the horse there and lets the sand know where its feet are.
   stand(place:T.Vector3,heading:number,t:number,w:Wish={}){return pose(t,{place,heading,...w})},
   draw(lens:Lens,width:number,height:number,cut=false,dt=0){
+   sand.keep()
    camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.lookAt(target.copy(lens.to));camera.updateProjectionMatrix();camera.updateMatrixWorld()
    land.beds.select(camera,view.r.domElement.height*o.preset.plants);land.selectSockets(camera,view.r.domElement.height)
    const was=economy(low);try{view.photograph(camera,{focus:lens.focus??lens.from.distanceTo(lens.to),aperture:rich?lens.open:0,exposure:lens.bright??1,pair:l.root,dt,...(cut?{cut:true}:{})})}finally{economy(was)}
