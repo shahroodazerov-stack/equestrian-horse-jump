@@ -232,7 +232,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined,far:far_,fly})
   // ---- Seat ---------------------------------------------------------------------
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
-  const told_=look.rider,sight=told_?shape?seen(told_,shape.turns):told_:{head:0,chest:0,hips:0}
+  const told_=look.rider,sight=told_?shape?seen(told_,clip(shape.turns-.62*shape.swaps,-1,1)):told_:{head:0,chest:0,hips:0}
   person.root.userData.stands=half?.up??0
   const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,earlier:way?.earlier,field:xc,own:!!aid})
   const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*leadOf(s[8],way?.changed,0,way?.earlier)*carriage,who,half?.up),down=air?1-ramp(arc,0,.2):1
@@ -258,6 +258,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    does.sway+=.095*whole;does.across+=.022*whole;does.chest-=.05*alone;does.pelvis-=.03*alone
    // The leg that he uses takes that side of him down with it.
    does.sway+=.030*clip(aid.side,-1,1)*clip(aid.calf)*lies
+   // The other lead. He sits over to the side that is to lead, opens that shoulder and looks there, and grows a little for it.
+   const over_=does.swaps*(1-.45*flying);does.sway-=.105*over_;does.across-=.030*over_;does.turn-=.085*over_;does.chest-=.045*Math.abs(over_);does.lift+=.008*Math.abs(over_)
    // The player rides with two hands and a seat, and in the picture from behind nothing of it was to be seen: a half-halt moved him by
    // four pixels of 1080 and a hand that gives by two. Both hands take: he grows out of his waist, the shoulders come up and back and he
    // sits into the horse, and through his own eyes by half of that. Both give: the hands go up the neck, the elbows leave the ribs and the shoulders follow. Weight forward: he
@@ -416,9 +418,11 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const gone=free?.[j].free??0,kick=j_?.foot[j]
    const press=does&&!gone?does:undefined
    if(act&&!gone)aids[j].heelForward-=.055*act.leg
-   const sole=(gone?mix(sit.heel,-.42+.07*sin(5.1*t+j),gone):sit.heel+(press?press.sole+press.legs[j]*press.calf.sole:0))-(j_?.18*j_.grip*(1-gone):0),c=cos(sole)-cos(STAND),n=sin(sole)-sin(STAND)
+   const sole=(gone?mix(sit.heel,-.42+.07*sin(5.1*t+j),gone):sit.heel+(press?press.sole+press.legs[j]*press.calf.sole+.10*press.outer[j]:0))-(j_?.18*j_.grip*(1-gone):0),c=cos(sole)-cos(STAND),n=sin(sole)-sin(STAND)
    const foot=V(iron[0]-(his.back??0)+.125*sit.shin+aids[j].heelForward+behind.calf[j]-c*BALL[0]+n*BALL[1],iron[1]-his.long-n*BALL[0]-c*BALL[1],iron[2]+his.boot*light_)
    if(press)for(const [k,n] of (['x','y','z'] as const).entries())foot[n]+=press.foot[k]+press.legs[j]*press.calf.foot[k]
+   // The outer leg lies a hand's breadth behind the girth until he has changed, the inner one stays there and goes long.
+   if(press){foot.x-=(.100*press.outer[j]-.014*press.outer[1-j])*(1-.6*flying);foot.y+=.010*press.outer[j]-.008*press.outer[1-j]}
    const goes=gone?undefined:bears?.foot[j]
    if(goes){foot.x+=goes[0];foot.y+=goes[1];foot.z+=goes[2]}
    if(kick){foot.x+=kick[0];foot.y+=kick[1];foot.z+=kick[2]}
@@ -432,11 +436,11 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    // Knee on the flap, calf on the horse.
    // Where the calf would lift it off, the iron swings out a little.
    const near=iron[2]+his.apart+(press?press.foot[2]+press.legs[j]*press.calf.foot[2]:0)+(goes?.[2]??0)
-   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=near+.024*Math.tanh((foot.z-near+1.2*lift)/.024)},press&&press.legs[j]*press.calf.into,his.snug)
+   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=near+.024*Math.tanh((foot.z-near+1.2*lift)/.024)},press&&press.legs[j]*press.calf.into+.016*press.outer[j],his.snug)
    for(const p of [knee,foot])p.z*=side
    const heel=apply(foot,spine);knee.applyMatrix4(spine)
    // The toe looks out a little and the outer edge of the foot is up, as the leg slopes.
-   shoe.rotation.set(roll*.72-side*.10,-side*(his.toe+(press?press.toe+press.legs[j]*press.calf.toe:0)),0)
+   shoe.rotation.set(roll*.72-side*.10,-side*(his.toe+(press?press.toe+press.legs[j]*press.calf.toe+.22*press.outer[j]:0)),0)
    const shank=knee.clone().sub(heel).applyQuaternion(shoe.quaternion.clone().invert())
    const flex=Math.atan2(shank.x,shank.y)+sole,excess=Math.max(0,flex-.60)
    shoe.rotation.z=sole-excess+.17*Math.tanh(excess/.17)

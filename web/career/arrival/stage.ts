@@ -5,6 +5,7 @@ import {PerspectiveCamera,type Mesh,type Object3D} from 'three'
 import type {Course} from '../../../content/courses'
 import type {Mood,Way as Mind} from '../../horse/reactions'
 import type {Run} from '../../run'
+import {moment} from '../../people/ride-moments'
 import type {gameView} from '../../scene'
 import type {RideEvent} from '../../sim'
 import type {Eye} from '../../show/replay/shots'
@@ -107,7 +108,9 @@ export class Stage{
   const horse:At=[s[1],s[33],-s[2]],e=p.lens(o.calm?.5:Math.min(1,(this.at-p.from)/(p.to-p.from)),horse,o.aspect),away=Math.hypot(e.to[0]-e.at[0],e.to[1]-e.at[1],e.to[2]-e.at[2])
   through(this.eye,e,o.aspect)
   view.lend(this.eye,{focus:p.kind==='wall'?Math.hypot(this.stand!.x-e.at[0],this.stand!.z-e.at[2]):p.kind==='head'?Math.hypot(horse[0]-e.at[0],horse[2]-e.at[2]):away,aperture:o.calm?0:e.open*o.depth,travel:undefined})
+  // The rider sees the place as well: up into the roof, a breath, a hand on the neck, and then ahead.
+  const close=this.parts.find(q=>q.kind==='head');moment(view.actor,close?'arrive':undefined,close?this.at-close.from:0,{side:this.scene.side})
   view.draw(s,dt,s[0]/120,0,o.calm,6.1,47,0,0,Infinity,false,false,1,run.leanAt(s),{head:0,eye:0},run.rec.version,run.travelAt(s),run.shoesAt(s))
  }
- end(){this.board?.drop();for(const o of this.away)o.visible=true;for(const o of this.close)o.layers.mask=1;this.mind.follow=this.before;this.view.lend();this.view.reset()}
+ end(){moment(this.view.actor);this.board?.drop();for(const o of this.away)o.visible=true;for(const o of this.close)o.layers.mask=1;this.mind.follow=this.before;this.view.lend();this.view.reset()}
 }
