@@ -175,7 +175,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // stride is held, so the wave fades there and comes back over the landing.
   // Up a bank he is off again a fifth of a second after he has landed. What had come back of his canter by then goes into the air
   // with him, and what the landing had still bent runs out there. It all came and went in one tick, and the croup fell by 12 cm.
-  const stood=air?way.stood??Infinity:Infinity,back=(span:number)=>ease(clip((related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood)/span))
+  const stood=air?way.stood??Infinity:Infinity,rested=related&&!xc?mix(Math.min(stood,.58),.58,ramp(prepared,.30,.99)):stood,back=(span:number)=>ease(clip(rested/span))
   const stay=air?(1-ease(clip(arc/.155)))*back(.32):ease(clip(landing/.32)),astride=air?ease(clip(1-arc/.232))*back(.42):ease(clip(resume/.42))
   const {asked,stop:refusing,ran,left,held}=way as Going,stride=gaitsOf(s,revision,asked,refusing,ran),steps=parts(s,revision,phase,stride),wave=summed(steps,q=>trunkWave(q.phase+mood.late,q.gaits,active*stay,astride,revision))
   // What only the canter has goes by the gait and not by the speed. Up to 22 the two are the same.
@@ -373,7 +373,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // whenever it changes its mind, by a third of one in a tick, so the metres say how far it is.
   const shove=pushFor(revision,s[43],s[Dev.Push]),there=air||!field||refusing?{s,left:1}:stillThere(s,revision),unseen=air||!field||refusing?undefined:notYet(s,revision)
   const readied=ebbing===s[36]?Math.min(s[36],prepared):ebbing
-  const goes=({s:q,left}:typeof there)=>{const near=field&&approach(field,q);return approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,q===s||ebbing===s[36]?Math.min(q[36],prepared):readied,left*ease(clip(landing/.26))*begun(s,revision))}
+  const goes=({s:q,left}:typeof there)=>{const near=field&&approach(field,q);return approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,q===s&&revision>=26?readied:q===s||ebbing===s[36]?Math.min(q[36],prepared):readied,left*ease(clip(landing/.26))*begun(s,revision))}
   const known=refusing&&refusing<1&&revision>=26&&!air&&field?stillThere(s,revision):undefined,kept=known&&known.s!==s?known:undefined
   const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner):kept?approachShape(Infinity,0):goes(there)
   if(unseen){const had=goes({s:unseen.s,left:1});for(const k in form)form[k as keyof typeof form]+=unseen.left*(had[k as keyof typeof form]-form[k as keyof typeof form])}
@@ -467,14 +467,16 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)+mood.bend
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
-  const impact=air?ease(clip((arc-.72)/.28)):ease(clip(1-resume/.39))
+  // Up a bank the weight of the landing before is still in his neck when he goes off again, and it leaves it there as it would have on the ground.
+  const before_=rested+fly*s[43],impact=air?Math.max(ease(clip((arc-.72)/.28)),ease(clip(1-before_/.39))):ease(clip(1-resume/.39))
   // Extend from the base of the neck, then let the poll come back
   // as the second forefoot takes support.
   const stretch=air?ease(clip((arc-.21)/.275))*ease(clip((.92-arc)/.267)):0
   // The weight comes into the neck with the forefeet and not before them: until the first one is
   // down he carries it up and back, and then it gives over the next tenth of a second.
   const touched=air?(fly-1)*s[43]:resume+lacks
-  const catchLoad=revision>=22?ease(clip((touched+.085)/.165))*ease(clip(1-(touched-.035)/.33)):air?ease(clip((arc-.897)/.103)):ease(clip(1-resume/.321))
+  const caught=(at:number)=>ease(clip((at+.085)/.165))*ease(clip(1-(at-.035)/.33))
+  const catchLoad=revision>=22?caught(touched)+(air?caught(before_):0):air?ease(clip((arc-.897)/.103)):ease(clip(1-resume/.321))
   // As the forehand rises, let the neck reach forward relative to
   // the trunk. The poll flexes separately, staying closed a little
   // longer as the crest rounds, then yielding to the landing reach.
@@ -651,7 +653,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing+lacks
   setMane(t,speed,sway*(1+mood.mane),touch,{steps,ground:active*stay,touch,flight:s[43],bounce:mood.mane})
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,touch,s[8],pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
+  // He may land on the other lead than he flew on. The tail went over to that side with it, 15 cm in the tick of the touchdown. It swings through instead.
+  const landedOn=(at?:number)=>Math.abs((at??9)-landing)<.006,swung_=revision>=strides&&touch>0&&touch<.34&&(landedOn(way.changed)||landedOn(way.earlier))?mix(-s[8]*since_(way.changed),s[8],ease(touch/.34)):s[8]
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,touch,swung_,pitch,pelvis.dock,s[43],s[36],gathering,carriedTail(mood,own*manner.tail,revision<22||xc?0:bend,speed*turn/9.81,revision),stride,turn,revision>=strides)
   neck_.eyes=!!root.userData.eyes;neck_.fit();sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }

@@ -230,6 +230,7 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
  const h=heard(steps,s,version),far=1-.6*smooth(clip(s[36])/.6),own=seed%2?1:0,w=free
  // Of two aids in a row the stronger answer counts, so that a new one does not cut off the old one.
  const top=(list:number[],after:number,a:number,b:number,c:number)=>{let x=0;for(const t of list)x=Math.max(x,bell(t-after,a,b,c));return x}
+ if(version>=26)softly(m,s,h,w,far,own,top)
  if(h.leg.length){
   // The leg: skin first, then the ear, then the hind leg that is just coming forward.
   const leg=h.leg.map(q=>q.t),on=(...q:[number,number,number,number])=>top(leg,...q),hind=on(.02,.10,.14,.30),ear=w*far*on(.008,.036,.18,.32)
@@ -252,9 +253,18 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
  // The hand: the jaw lets go first and the poll a moment after it, to the side of that rein.
  for(const [list,side] of [[h.left,1],[h.right,-1]] as const)if(list.length){
   const poll=w*top(list,.022,.065,.09,.34)
-  m.jaw+=.26*w*top(list,.010,.035,.06,.24);m.head-=.030*poll;m.face+=side*.055*poll;m.tilt-=side*.020*poll
-  m.ears[side>0?0:1]-=.80*w*far*top(list,.010,.038,.16,.30)
+  m.head-=.030*poll;m.face+=side*.055*poll;m.tilt-=side*.020*poll
+  if(version<26){m.jaw+=.26*w*top(list,.010,.035,.06,.24);m.ears[side>0?0:1]-=.80*w*far*top(list,.010,.038,.16,.30)}
  }
+}
+// A half-halt touches both reins, and a good rider gives one in every other stride. He has one mouth for the two of them and chews with his lips
+// shut. One ear goes to the hand, that of the stronger rein, and the other stays on the next fence: both ears back and a mouth that stands open
+// are the horse who fights, and up to riding 25 the best ridden one looked like that in a quarter of his round, more often than under a beginner.
+function softly(m:Mood,s:Float32Array,h:Heard,w:number,far:number,own:number,top:(list:number[],after:number,a:number,b:number,c:number)=>number){
+ const reins=[h.left,h.right],hears=reins.map(l=>top(l,.010,.038,.16,.30)),leg=top(h.leg.map(q=>q.t),.008,.036,.18,.32),calm=w*far*(1-strong(steady(s,Aid.Against)))
+ m.jaw+=.10*w*Math.max(...reins.map(l=>top(l,.010,.035,.06,.24)))
+ const first=hears.map((x,i)=>x*(i===own?1.15:1)),goes=hears.map((x,i)=>x*smooth((first[i]/(first[0]+first[1]+1e-6)-.46)/.10)*(1-(i===own?.5:.85)*leg)),was=[...m.ears]
+ for(const i of [0,1]){const other=Math.max(goes[1-i],i===own?0:leg);m.ears[i]+=calm*other*(1-goes[i])*Math.max(0,.45-was[i])-.80*w*far*goes[i]}
 }
 // A bent neck, a raised one and one with the throat out can come together. What no vertebra can
 // do is held off by bounded() in reactions.ts; here only what this file has added of its own.

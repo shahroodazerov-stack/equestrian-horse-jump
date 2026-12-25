@@ -61,7 +61,9 @@ for(const [i,old] of all.entries())for(const version of [8,14,21]){
 }
 // From 22 on the horse and the ground belong to the ride. The hands here are a
 // formula, good enough to reach stumbles, rails and lost stirrups.
-const later:Record<number,{file:string,sums:Record<string,number>}>={22:{file:'public/ride22.wasm',sums:{Thalia:-783026597,Sienna:1013577090,Mistral:1137511860}},23:{file:'public/ride23.wasm',sums:{Thalia:1481385908,Sienna:-1505206488,Mistral:-2138876028}},24:{file:'public/ride24.wasm',sums:{Thalia:-1042476773,Sienna:-2083569516,Mistral:887326489}},25:{file:'public/ride25.wasm',sums:{Thalia:2055257485,Sienna:304836076,Mistral:-1394203873}},26:{file:'public/ride26.wasm',sums:{Thalia:181670797,Sienna:-80578667,Mistral:740075619}},30:{file:'public/ride30.wasm',sums:{Thalia:42195630,Sienna:-46963337,Mistral:1007927402}}}
+// These are ridden live with the line lent, not from a save: a save holds what the hands did. Thalia on 30 is new since
+// the lent line turns back to a fence that he went past, web/run.ts. Before, she rode on to the next one and was out.
+const later:Record<number,{file:string,sums:Record<string,number>}>={22:{file:'public/ride22.wasm',sums:{Thalia:-783026597,Sienna:1013577090,Mistral:1137511860}},23:{file:'public/ride23.wasm',sums:{Thalia:1481385908,Sienna:-1505206488,Mistral:-2138876028}},24:{file:'public/ride24.wasm',sums:{Thalia:-1042476773,Sienna:-2083569516,Mistral:887326489}},25:{file:'public/ride25.wasm',sums:{Thalia:2055257485,Sienna:304836076,Mistral:-1394203873}},26:{file:'public/ride26.wasm',sums:{Thalia:181670797,Sienna:-80578667,Mistral:740075619}},30:{file:'public/ride30.wasm',sums:{Thalia:881830821,Sienna:-46963337,Mistral:1007927402}}}
 for(const [version,{file,sums}] of Object.entries(later))for(const [i,name] of ['Thalia','Sienna','Mistral'].entries()){
  const t=[50,20,80][i],mount={...neutral,temper:t,power:90-t/2,stride:t,care:100-t},run=new Run(new WebAssembly.Module(readFileSync(file)),schooling,0,[22,13,0][i],.1*i,3,undefined,{version:+version,mount,ground:{grip:1-.1*i,deep:.1*i,seed:77+i}})
  let sum=7
