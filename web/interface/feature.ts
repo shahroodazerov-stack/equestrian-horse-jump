@@ -7,5 +7,6 @@ import './fence-again-page'
 import './lesson-page'
 import './weekend-page'
 import {rides,stands} from './stuck'
+import {past,sees,sets} from './steer-cue'
 import {hear,hush} from './tell'
-onRide({begin(){hush();rides()},event:(e,run,live)=>{if(live)hear(e,run)},step:(run,live)=>{if(live)stands(run)},leave:hush})
+onRide({begin(){hush();rides();sets()},event:(e,run,live)=>{if(live){hear(e,run);past(e,run)}},step:(run,live)=>{if(live){stands(run);sees(run)}},leave:hush})

@@ -1,8 +1,11 @@
 // The part of menu.mjs that runs in the page. It looks for the fence that a row
 // can be photographed at and takes the picture of horse and rider over it.
 import * as T from 'three'
+import {horses} from '../../content/horses'
 import {open as reels} from './strip-page'
 // One picture. site: number of the arena, later ones plus 90, landscapes from 200.
+// track: one of the courses of that town. A hall has its own, and without it an older one is ridden
+// that is shown in the open air, see shownIn in content/small.ts.
 // look: where the lens points, degrees from the top of the plan to the right, so 0 is
 // the far side. The fence is the one that he jumps towards the lens at a quarter turn,
 // unless fence says which. off: seconds before (-) or after the middle of the jump.
@@ -10,16 +13,16 @@ import {open as reels} from './strip-page'
 // fov: height of the picture in degrees. foot: share of the picture under the ground at the fence.
 // way: no fence, he canters there. The degrees say where he goes to, seen by the lens: 0 away
 // from it, -90 to the left, 180 towards it. beat: the moment of the stride. nth: the second
-// best moment, the third best and so on. kind: which part of it the lists show, see menu.py. free: metres between him and the next fence.
-export type Row={name:string,site:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number,way?:number,beat?:number,nth?:number,free?:number,kind?:string}
+// best moment, the third best and so on. bare: the place alone, before he has come in. kind: which part of it the lists show, see menu.py. free: metres between him and the next fence.
+export type Row={name:string,site:number,track?:number,look:number,fence?:number,off?:number,at?:number,back?:number,up?:number,fov?:number,foot?:number,mount?:number,evening?:boolean,night?:boolean,rider?:string,weather?:number[],pupil?:number,way?:number,beat?:number,nth?:number,free?:number,bare?:boolean,kind?:string}
 export async function open(canvas:HTMLCanvasElement){
  await reels(canvas)
  const w=window as any,deg=Math.PI/180
  const turn=(a:number)=>Math.abs(((a%360)+540)%360-180)
  const take=async(row:Row,frames:number)=>{
-  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012,way,beat=.28,nth=0,free=9}=row
+  const {site,look,off=-.08,at=.7,back=8,up=.62,fov=36,foot=.17,mount=0,evening,night,rider='good',weather,pupil=.012,way,beat=.28,nth=0,free=9,track,bare}=row
   // Begin anywhere to have the place and the ride.
-  const o={site,cam:0,from:240,every:2,lead:1,mount,evening,night,rider,weather}
+  const o={site,cam:0,from:240,every:2,lead:1,mount,evening,night,rider,weather,track}
   await w.reel(o)
   const run=w.going().run,s=run.s as Float32Array,gates=run.course.g as {k:number,p:number[],d:number[],alt?:number}[]
   const to=[Math.sin(look*deg),-Math.cos(look*deg)]
@@ -58,8 +61,13 @@ export async function open(canvas:HTMLCanvasElement){
   const high=2*Math.tan(fov/2*deg),base=.5+up/back/high   // where the ground at the fence lies, from the top
   lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(at-.5),-innerHeight*((1-foot)-base),innerWidth,innerHeight)
   lens.updateProjectionMatrix()
+  // The big screen shows him with his name and his time, as in a round.
+  const next=gates[s[24]]as{num?:number}|undefined
+  const boardOf=()=>['GRE','12','Elena Vardis',horses[run.course.circuit?.mount??mount].name].join('   ')
+  view.land.board((s[26]+.001).toFixed(2),String(s[27]),boardOf(),'NEXT   '+(next?.num??''))
   view.lend(lens,{focus:back,aperture:pupil,travel:undefined})
-  const {out}=await w.more(frames,'image/png');view.lend()
+  if(bare){view.actor.root.visible=false;view.land.board('0.00','0',boardOf(),'NEXT   1')}
+  const {out}=await w.more(frames,'image/png');view.lend();view.actor.root.visible=true
   return {png:out.at(-1),fence:best,miss:Math.round(near),tick}
  }
  // The rows are asked for from outside. The film page knows the ride.

@@ -17,6 +17,7 @@ import {mayFence} from './fence-again-page'
 import {todayJumpOff,todayWords} from './today-page'
 import {firstOffer,nightWaits} from './first-class-page'
 import {isFirstClass,isFirstNight,jumpOffOf} from './first-class'
+import {walkHome,walkWaits} from './morning-page'
 import {placed} from './rosette-won'
 import {lessHelp,onward} from './ladder-page'
 export type Offer={text:string,act:string,go?:()=>void}
@@ -61,7 +62,10 @@ export function offer(s:State):Row{
   if(q&&!q.ended)return [{act:'offer',text:tr`Next round`,go:()=>{action('resume');begin()}}]
   if(q)return [{act:'comp',text:tr`Championships`}]
   if(out?.waiting)return [{act:'offer',text:tr`To the jump-off`,go:()=>{if(!todayJumpOff())enter(jumpOffOf(c),app.grandPrix)}}]
-  // The first night is over: a short course for one more go, or the lessons, which hand over what was helped.
+  // The first night is over: he is taken home, once. Whoever did not come round tries again first,
+  // and whoever has won has nothing left to win here.
+  if(walkWaits()){const home=walkHome();return s.done?[home,...(s.place===1?[]:[again,...(whole?[whole]:[])])]:[again,home]}
+  // Later a short course for one more go, or the lessons, which hand over what was helped.
   if(out&&isFirstNight(c)){const on:Row=[{act:'clock',text:tr`Against the clock`},{act:'lesson1',text:tr`Lesson 2`}];return whole&&s.place===1?on:[again,...on]}
   // The class of the day has been ridden: to its page.
   const on_=onward(app.lastResult);if(on_)return on_

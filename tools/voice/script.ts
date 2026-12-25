@@ -27,6 +27,7 @@ import {classOf} from '../../web/show/ring/classes'
 import {lines as ring,type Call} from '../../web/show/ring/lines'
 import type {Voice} from '../../web/show/voice/shelf'
 import {script as trainer} from '../../web/show/trainer/words'
+import {script as court,textOf,voiceOf} from '../../web/show/court/words'
 import {calls,fileOf,moments,people,plain,rail} from './studio'
 
 export type Row={file:string,voice:Voice,kind:'line'|'phrase'|'number'|'name',group:string,text:string,read:string,when:string,how:string,energy:number,room:number,n:number,after?:string,
@@ -89,6 +90,8 @@ for(const l of [...en.lines,...en.woods!.filter(l=>!table.has(l.id))]){
   }
  }
 }
+// The dressage tests have sentences of their own, all of them whole.
+for(const line of court()){const voice=voiceOf(line),text=textOf(line);heard[voice].set(text,10);add(voice,'line','court',`${people[voice]}_court_${plain(text).split('-').slice(0,7).join('-')}`,text)}
 // The short lists: everything on them is read twice in a row, once with the voice up
 // and once with the voice down. A number is there whether or not it came up, a name
 // only if this voice says names of that kind at all.

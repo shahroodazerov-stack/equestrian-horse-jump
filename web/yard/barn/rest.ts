@@ -13,10 +13,10 @@ import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import {breath} from './breath'
 import {box,type Box} from './door'
-import {eye as eyeOf} from './eye'
+import {eye as eyeOf,nearness} from './eye'
 import {grip} from './grip'
 import type {Hand} from './input'
-import {asleep,down,flat as prone,lie,square,wakes,type Rise} from './lying'
+import {asleep,clear,down,flat as prone,lie,square,wakes,type Rise} from './lying'
 import {settle} from './settle'
 import type {Lens,Stage} from './stage'
 import {doorway,indoors,scanned,thing} from './things'
@@ -38,8 +38,15 @@ export const feel={
 // the other, the chest comes up, and then the hindquarters push.
 export function rising(t:number):Rise{
  if(t<=0)return down
- const e=(from:number,long:number)=>ease((t-from)/long),heave=(from:number,long:number)=>1-(1-clip((t-from)/long))**2.4
- return {fore:[e(.42,.72),e(.05,.72)],hind:[e(1.15,.40),e(1.05,.40)],front:.60*heave(.95,.70)+.40*e(1.75,.70),rear:heave(1.62,.80),roll:1-e(.25,1.0),ahead:.16*e(1.0,.8)*(1-e(2.6,.8))}
+ // A heave comes out of the muscles: it needs a moment before it has him.
+ const e=(from:number,long:number)=>ease((t-from)/long),heave=(from:number,long:number)=>{const u=clip((t-from)/long),x=(u-.10*(1-exp(-u/.10)))/(.90+.10*exp(-10));return 1-(1-x)**2.4}
+ return {fore:[e(.42,.72),e(.05,.72)],hind:[e(1.15,.40),e(1.05,.40)],front:.60*heave(.90,.75)+.40*e(1.75,.70),rear:heave(1.57,.85),roll:1-e(.25,1.0),ahead:.16*e(1.0,.8)*(1-e(2.35,.85))}
+}
+// Six hundred kilos do not get up without the neck. It goes down and out before the chest comes up, is thrown up
+// with it, and goes down and forward once more so that the quarters have less to lift. Pitch and nod.
+export function hauls(t:number):[number,number]{
+ const hill=(from:number,top:number,to:number)=>ease((t-from)/(top-from))*(1-ease((t-top)/(to-top)))
+ return [-.24*hill(.35,.86,1.22)+.20*hill(.88,1.32,1.75)-.40*hill(1.35,1.86,2.60)+.07*hill(2.2,2.75,3.3),.12*hill(.35,.86,1.22)-.10*hill(.88,1.32,1.75)+.26*hill(1.35,1.86,2.60)]
 }
 export type Rest=ReturnType<typeof rest>
 export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:Readonly<Build>,trust:number,finds:Finds,few?:boolean,still?:boolean,say?:(k:RestSay)=>void,hears?:(k:'thump'|'blow'|'shake')=>void}){
@@ -67,13 +74,13 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   if(s.stood>0&&lies)lens.to.y+=.80*ease(s.stood)
   lens.fov=mix(mix(43,64,tall),mix(lies?49:46,66,tall),u)+(lies?11*ease(s.stood):5)
   void n
-  lens.focus=pose?lens.from.distanceTo(face)+.10:undefined;lens.bright=open_
+  lens.focus=pose?lens.from.distanceTo(face)+.10:undefined;lens.bright=open_;lens.open=mix(.010,.0055,s.hand)
  }
  function tick(dt:number,h:Hand,w:number,H:number,still:boolean){
   s.t+=dt;s.shook+=dt;stamp++;s.out=clip(s.out+(s.gone?-dt/.14:dt/.3));aisle.intensity=moon*(1+.9*(1-s.out))
   // Whoever goes on without a stop goes faster and faster.
   const goes=h.down&&s.out>.5&&s.came<1;s.run=goes?s.run+dt:max(0,s.run-dt*2.5);const want=goes?mix(feel.hurry[0],feel.hurry[1],ease(s.run/3)):0;s.pace+=(want-s.pace)*min(1,dt*5);s.off+=s.pace*dt;s.came=clip(s.came+s.pace*dt/feel.far*1.4)
-  view(w,H,still);head.see(dt,lens,{...(s.hand>.02?{hand:neck}:{}),mind:s.hand*.35,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
+  view(w,H,still);head.see(dt,lens,{...(s.hand>.02?{hand:neck}:{}),mind:s.hand*.92,still});head.close(dt,lens,{hand:s.hand>.02?neck:undefined,by:.85*ease(s.hand),...nearness(.74,46,w/H),turns:.35,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   // The torch goes where the hand points, and a hand is never quite still.
   const at_=h.on?h:{x:.1,y:lies?-.55:-.30};now.x+=(clip(at_.x,-.95,.95)-now.x)*min(1,dt*7);now.y+=(clip(at_.y,-.95,.95)-now.y)*min(1,dt*7)
   ray.setFromCamera(new T.Vector2(now.x+(still?0:.010*sin(s.t*1.3)),now.y+(still?0:.012*sin(s.t*1.7+1))),c);const d=ray.ray.direction,floor=d.y<-.02?(.12-lens.from.y)/d.y:9,far=min(floor,2.6);aim.copy(lens.from).addScaledVector(d,far)
@@ -91,11 +98,12 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   const under=1-ease(s.woke),dreams=clip((sin(s.t*.9-1)-.55)*3)*under
   const you=lens.from,wary=o.finds==='watches'?1:ease(max(s.nerve,s.rise>=0?.8:0)*1.2),shake=s.shook<1.3?sin(PI*s.shook/1.3):0,wag=shake*sin(s.shook*40),up=s.stood,quiet=(1-wary)*(1-s.hand*.3)
   const breathes=.5+.5*sin(s.t*2*PI/mix(5.2,2.6,wary)),chew=lies||o.finds==='dozes'?.8*quiet*ease((sin(s.t*.31+1)-.1)/.4):0
+  const [pull,nods]=hauls(s.rise)
   const wish:Wish={place:at,heading,eye:you.clone(),watch:.7,look:s.glare>.4&&up<.5&&s.nerve>.35?b.at(1.9,.7,-1.4):you.clone(),still:1,
-   ...(!lies?{}:s.rise<3.2?{body:s.woke<1?wakes(asleep(s.t,dreams),lie(down),ease(s.woke)):lie(rising(s.rise))}:square(at,heading)),
+   ...(!lies?{}:s.rise<3.2?{body:s.woke<1?clear(wakes(asleep(s.t,dreams),lie(down),ease(s.woke))):lie(rising(s.rise))}:square(at,heading)),
    heed:lies?mix(.92,.97,wary)*(1-under):o.finds==='dozes'?mix(.28+.4*s.came,.9,wary):.95,level:lies?mix(mix(mix(-.30,-.46,s.hand),.35,max(wary,0)),-.10,under):o.finds==='dozes'?mix(-.62,.25,wary):.62,
    shut:under,doze:lies?mix(mix(.22,.42,s.hand)*quiet,1,under):o.finds==='dozes'?.62*(1-wary)*(1-.4*s.came):0,lip:lies?.12*quiet:o.finds==='dozes'?.42*(1-wary):0,chew,flare:.15+.5*wary,blow:.5*wary,
-   hark:[you.clone(),wary>.3||sin(s.t*.43)>-.3?you.clone():undefined],bend:[(lies?-.10*(1-up)*(1-.8*wary):0)*(1-under)-.02*sin(s.t*.9)+.10*shake+under*prone.neck[0],.10*wag+under*prone.neck[1],.42*wag+under*prone.neck[2],(lies?.36*(1-up)*(1-wary):0)*(1-under)+under*prone.neck[3]]}
+   hark:[you.clone(),wary>.3||sin(s.t*.43)>-.3?you.clone():undefined],bend:[(lies?-.10*(1-up)*(1-.8*wary):0)*(1-under)-.02*sin(s.t*.9)+.10*shake+pull+under*prone.neck[0],.10*wag+under*prone.neck[1],.42*wag+under*prone.neck[2],(lies?.36*(1-up)*(1-wary):0)*(1-under)+nods+under*prone.neck[3]]}
   pose=l.pose(s.t,calm(dt,wish));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);eye.set(1.18,1.86,.0).applyMatrix4(pose.face).applyMatrix4(pose.root)
   bed.press(1-up)
   s.chews=chew;

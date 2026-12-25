@@ -83,6 +83,8 @@ export function hangingRopes(dock:T.Object3D,air?:Breeze){
     // With too little left of what came before, nobody knows how far the outer hair hangs behind.
     const e=past.at(-1);if(e&&tick-past[0].tick>=LATE){tail.restore(e.hair);row=e.row.slice();mood=e.mood.slice();now=e.clock}else fresh=true
    }
+   // A cut can put him somewhere else while the same clock runs on, as from the prize-giving to the lap of honour: the tail does not fly after him.
+   if(!fresh){root.updateWorldMatrix(true,false);const e=root.matrixWorld.elements,r=past.at(-1)!.row,on=abs(clock-past.at(-1)!.clock);fresh=Math.hypot(e[12]-r[PLACE],e[14]+r[PLACE+2])>.5+20*on||abs(sin(.5*(Math.atan2(e[0],-e[2])-r[PLACE+3])))>.35+4*on}
    if(fresh){past.length=0;mood.fill(0);feels.forEach((x,i)=>mood[2*i]=x);now=clock}
    const dt=max(0,clock-now)
    if(dt)feels.forEach((x,i)=>{
