@@ -22,10 +22,10 @@ export const running=()=>runs
 // He leans on the rein. Nobody asks for a leg against it.
 export const leaning=()=>pulling&&runs
 export const teaching=()=>wanted()&&!(app.cfg.showBeat===1&&app.cfg.hasBeat)
-// The key stands there until he has the beat, and in the lessons.
-const teaches=()=>!app.cfg.hasBeat||app.lessonAt>=0
 // While the trainer's line is in the picture it is the only one.
 const speaking=()=>{const n=el('note');return !!n?.textContent&&!n.hidden}
+// The key stands there until he has the beat, and in the lessons.
+const teaches=()=>!app.cfg.hasBeat||app.lessonAt>=0
 function hide(){const m=el('beat');if(m)m.hidden=true;seen=runs=false}
 // The first fence of all has the words for itself, before it and after it.
 const first=()=>{const s=app.run.s,g=app.course.g[s[24]];return app.lessonAt===0&&(s[24]===1?Math.hypot(g.p[0]-s[1],g.p[1]-s[2])<32:s[24]===2&&app.run.sinceTouchdown()<2.6)}
