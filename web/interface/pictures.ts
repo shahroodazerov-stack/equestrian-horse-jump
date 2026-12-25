@@ -1,3 +1,6 @@
+import {hours} from '../../content/circuit'
+import type {Course} from '../../content/courses'
+import {conditionsOf,everFalls} from '../light/conditions'
 // Where the horse stands in the pictures of the places, as a share of their
 // width. A page takes the left of the window, so each picture is cut to what is
 // left with the horse in the middle: --hx in web/style.css.
@@ -23,6 +26,14 @@ const aside=.17
 // of it. What comes in behind it at the left lies under the shade: the same picture
 // once more, mirrored, so that no edge shows. It goes into black before a second horse
 // could be seen in it.
+// Every place has one photograph, and it was taken in one weather. The page of a ride in the rain, in
+// the evening or under floodlights shows the same one as it would have come out then. Doha was
+// taken at night, and Athens has a second one for it.
+export function airOf(c:Course){
+ const q=c.circuit;if(everFalls(conditionsOf(c)))return 'rainy'
+ if(!q||!hours(q.site).includes('day'))return ''
+ return q.floodlights?q.site?'floodlit':'':q.hour==='evening'?'late':''
+}
 export function groundOf(name:string,to=0,own?:string){
  if(own)return `<img ${ownGround(own,paired)} alt="" src="${own}">`
  const src=`./venues/${name}.webp`,x=horseAt(name),by=Math.max(0,Math.min(.34,to-x))

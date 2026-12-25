@@ -82,6 +82,13 @@ export function wayOf({way,side,from}:Goes){
  return {horse,tomek,feet,planned,go:walk_}
 }
 
+// How much of the time he hides the horse from a lens, from the quarters to the head: 0 never, 1 always.
+export function covers(q:ReturnType<typeof wayOf>,lens:readonly number[],now:number,here:Place){
+ const him=q.tomek(now,here),to=(x:number,z:number)=>toward(x-lens[0],z-lens[2]);let n=0,out=0
+ for(let t=3.3;t<8.4;t+=.1){const p=him(t),h=q.horse(t,now,here),far=hypot(p.x-lens[0],p.z-lens[2]);n++
+  if(far<hypot(h.x-lens[0],h.z-lens[2])&&[-.9,-.4,0,.4,.8,1.2,1.6].some(d=>abs(near(to(h.x+cos(h.turn)*d,h.z-sin(h.turn)*d)-to(p.x,p.z)))<.3/far))out++}
+ return out/n
+}
 // ---- Them ----------------------------------------------------------------------------------
 export function team(world:T.Object3D,course:Course,low:boolean){
  const gate=entryOf(course),lane:Place={x:gate,z:60,turn:PI/2},whole:Place={x:0,z:0,turn:0},figures=new Map<Star,{me:Rig,shade:ReturnType<typeof tread>}>()
@@ -151,9 +158,11 @@ export function team(world:T.Object3D,course:Course,low:boolean){
      if(!out.way&&t>=2.95&&t<3.6){
       const w=wayOut(course,...out.from),e=wayOf({way:w.path,side:1,from:1}).planned(t),now:Place={x:s[1],z:-s[2],turn:PI/2-s[3]}
       if(hypot(s[1]-e.x,-s[2]-e.z)<2.6){
-       // From the side of the lens if there is ground, and from as far round as there is.
-       const m=wayOf({way:w.path,side:1,from:1}).horse(meets,t,now),lens=w.shot?.at,want=lens&&(lens[0]-m.x)*sin(m.turn)+(lens[2]-m.z)*cos(m.turn)<0?-1:1;let best:[number,number]|undefined,room=.45
-       for(const side of [want,-want])for(const from of [1.0,.75,1.3]){if(best)break;const q=wayOf({way:w.path,side,from}).tomek(t,now);let r=9;for(let u=2.9;u<meets+2.4;u+=.4){const p=q(u);r=min(r,free(course,p.x,-p.z),58.6-abs(p.z),43.8-abs(p.x))}if(r>room)best=[side,from]}
+       // Never between the lens and the horse, so mostly from the far side: there one sees his face when he looks up. Then from as
+       // far round as there is ground. Where he would stand in the picture everywhere he stays at the gate.
+       const lens=w.shot?.at;let best:[number,number]|undefined,least=.15
+       for(const from of [1.0,.75,1.3,.5,.3,.12])for(const side of [1,-1]){const q=wayOf({way:w.path,side,from}),p=q.tomek(t,now);let r=9;for(let u=2.9;u<meets+2.4;u+=.4){const {x,z}=p(u);r=min(r,free(course,x,-z),58.6-abs(z),43.8-abs(x))}
+        const hides=lens?covers(q,lens,t,now):0;if(r>.45&&hides<least){least=hides;best=[side,from]}}
        if(best){out.side=best[0];out.way=wayOf({way:w.path,side:best[0],from:best[1]})}
       }
      }

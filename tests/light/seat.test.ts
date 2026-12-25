@@ -31,7 +31,7 @@ while(!run.finished&&(run.s[0]<2700||!events.some(e=>e.type===5&&e.tick<run.s[0]
  ride.push({s:s.slice(),down,turn,look,face:actor.face.position.clone(),hands:actor.limbs.map(l=>l.hand.position.clone()),poll:new T.Vector3(1.08,1.969,0).applyMatrix4(actor.head.matrix)})
 }
 // Places in the picture from the top, in percent of its height.
-type Shot={t:number,eye:number,hand:number,poll:number,sky:number,roll:number}
+type Shot={t:number,eye:number,back:number,hand:number,poll:number,sky:number,roll:number}
 function film(o:{shake?:number,knocks?:readonly Blow[],comfort?:boolean,with?:Record<number,number>}={}):Shot[]{
  const camera=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(camera,()=>({blur:1,shake:o.shake??.6,speed:1,depth:1,side:0})),root=new T.Object3D()
  return ride.map(m=>{
@@ -40,9 +40,11 @@ function film(o:{shake?:number,knocks?:readonly Blow[],comfort?:boolean,with?:Re
   const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},limbs:m.hands.map(position=>({hand:{position}})),root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
   const e=camera.clone();e.position.copy(pos);e.lookAt(target);e.rotateZ(lens.roll);e.fov=fov;e.updateProjectionMatrix();e.updateMatrixWorld()
   const y=(p:T.Vector3)=>50-50*p.applyMatrix4(root.matrixWorld).project(e).y
-  return {t:s[0],eye:pos.y-s[33],hand:Math.max(...m.hands.map(h=>y(h.clone()))),poll:y(m.poll.clone()),sky:50-50*new T.Vector3(pos.x+1e5*Math.sin(s[3]),pos.y,pos.z-1e5*Math.cos(s[3])).project(e).y,roll:lens.roll*180/Math.PI}
+  return {t:s[0],eye:pos.y-s[33],back:-root.worldToLocal(pos.clone()).x,hand:Math.max(...m.hands.map(h=>y(h.clone()))),poll:y(m.poll.clone()),sky:50-50*new T.Vector3(pos.x+1e5*Math.sin(s[3]),pos.y,pos.z-1e5*Math.cos(s[3])).project(e).y,roll:lens.roll*180/Math.PI}
  })
 }
+// However low the hands go and however high the neck comes up, the lens never goes back behind his arms: once both sleeves ended in the picture.
+for(const comfort of [false,true]){const back=Math.max(...film({comfort}).map(q=>q.back));console.log('the lens is at most',back.toFixed(2),'m behind the middle of the horse');assert(back<.5)}
 const now=film(),span=(l:number[])=>Math.max(...l)-Math.min(...l)
 // Straight canter away from the fences, stride by stride.
 const calm:number[][]=[];for(let i=0,from=-1;i<ride.length;i++){

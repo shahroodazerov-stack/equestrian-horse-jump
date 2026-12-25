@@ -16,9 +16,9 @@ for(let gap=0;gap<2;gap+=.02)assert(opens(.05,gap+.02,.85,{...good,over:1},{...p
 const run=ridden({rider:'near',seed:1,site:5,tall:150,most:6200}),bodies=await skeleton(run),lands=run.rec.events.filter(e=>e.type===Happens.Landing)
 assert(lands.length>4);let least=9,wide=0
 for(const e of lands.slice(0,5)){
- const g=run.course.g[e.index!],over:Record<string,{core:number,drawn:number}>={},far=[0,0],apart=[0,0];let before:number[][]=[]
+ const g=run.course.g[e.index!],over:Record<string,{core:number,drawn:number}>={},far=[0,0],apart=[0,0],croup:number[]=[];let before:number[][]=[]
  for(let i=-75;i<=16;i++){
-  const j=bodies.at(e.tick+i,i/120),s=run.s,dx=Math.sin(s[3]),dz=Math.cos(s[3]),now:number[][]=[]
+  const j=bodies.at(e.tick+i,i/120),s=run.s;croup.push(j.croup.y);const dx=Math.sin(s[3]),dz=Math.cos(s[3]),now:number[][]=[]
   const along=(x:number,z:number)=>(s[1]+dx*x+dz*z-g.p[0])*g.d[0]+(s[2]+dz*x-dx*z-g.p[1])*g.d[1]
   for(const [n,leg] of [0,2].entries()){
    const f=48+4*leg,toe=j.legs[leg][5],here=[along(s[f],s[f+2]),s[f+1],along(toe.x,toe.z),toe.y];now.push(here)
@@ -28,6 +28,8 @@ for(const e of lands.slice(0,5)){
   }
   before=now
  }
+ // The quarters come down in one bow. They hung in the air, dropped by 5 cm a tick and stopped again before the forefeet stood.
+ const turns=Math.max(...croup.slice(2).map((y,k)=>Math.abs(y-2*croup[k+1]+croup[k])));assert(turns<.009,`the croup turns by ${(1000*turns).toFixed(1)} mm in one tick`)
  const spare=Object.values(over).map(o=>o.drawn-o.core);assert(spare.length>=2,'both hind feet cross the rail');least=Math.min(least,...spare);wide=Math.max(wide,...far)
  console.log(`fence ${g.num}, ${g.h.toFixed(2)} m, ${g.l.toFixed(1)} wide: back ${far.map(x=>(x*100).toFixed(0)).join(' ')} cm, out ${apart.map(x=>(x*100).toFixed(0)).join(' ')} cm, over the rails ${Object.values(over).map(o=>((o.drawn-g.h)*100).toFixed(0)+' (core '+((o.core-g.h)*100).toFixed(0)+')').join(', ')} cm`)
  assert(Object.values(over).every(o=>o.drawn>Math.min(o.core-.035,g.h+.10)),'the picture carries a hoof through a rail that the core has cleared')

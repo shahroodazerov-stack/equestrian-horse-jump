@@ -9,7 +9,10 @@ import {strap,measured,type Grip} from '../horse/rein-strap'
 import type {Beside} from './beside'
 const pi=Math.PI,{sin,cos}=Math
 const AIR=.0125 // metres between the middle of the strap and the coat
-const CLEAR=.014,WIDE=.095 // how far it stands beside the neck in the eyes of the rider, and how far at most from the coat
+// In the picture from the saddle the rider sees both reins down to `far` of the way, counted from the bit, and there
+// each stands `clear` metres beside the outline of the neck. Between that place and the fist it is straight, as
+// leather is that somebody holds. `most` is how far it may stand off the coat for it. From outside it lies on the neck.
+const SEEN={far:.30,clear:.017,most:.03}
 export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,neck?:Beside){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
  const {geometry,lay,done,material}=strap(n,leather,grip)
@@ -31,8 +34,8 @@ export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,gr
    let need=0
    if(neck&&i&&i<n){
     // Riders carry their hands so that they see both reins down to where the cheek hides them.
-    const {x,y,z}=free(i/n,point),own=side*z,lies=neck.out(x,y,side,own-AIR)+AIR-own,far=ramp(i/n,.22,.48);need=lies
-    if(far)need+=far*Math.min(WIDE,Math.max(0,neck.seen(x,y,side,own-CLEAR)+CLEAR-own-lies))
+    const {x,y,z}=free(i/n,point),own=side*z,lies=neck.out(x,y,side,own-AIR)+AIR-own,u=i/n,far=neck.eyes?ramp(u,SEEN.far-.08,SEEN.far):0,air=SEEN.clear*Math.min(1,(1-u)/(1-SEEN.far));need=lies
+    if(far)need+=far*Math.min(SEEN.most,Math.max(0,neck.seen(x,y,side,own-air)+air-own-lies))
    }
    off[i]=!neck||!i||i===n?0:.5*(need+Math.sqrt(need*need+.00002))
    while(size>1){const a=top[size-2],b=top[size-1];if((off[b]-off[a])*(i-b)>(off[i]-off[b])*(b-a))break;size--}

@@ -26,6 +26,7 @@ import {clockLine} from './clock-page'
 import {film,filmOf} from './film'
 import {lastSeen} from './taken'
 import {rider} from './names'
+import {pausing} from './use-it'
 import './stage.css'
 import './front.css'
 import './plate'
@@ -46,7 +47,7 @@ function season():Line{
 export function now():Line{
  // The horse of the first evening still stands at the ring.
  if(walkWaits()){const home=walkHome();return {act:home.act,name:home.text,fact:tr`Paris, after the class`}}
- const n=riding()?-1:nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c))
+ const n=riding()?-1:nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c)||pausing(app.disk))
  if(jumpOffWaits())return {act:'night-off',name:tr`Ride`,fact:tr`Paris, the jump-off`}
  // After the first jump one night in Paris, and only then the second lesson.
  if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}
