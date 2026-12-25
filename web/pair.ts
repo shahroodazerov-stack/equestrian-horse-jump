@@ -422,7 +422,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
   matrix.multiply(swing)
   // The legs stand outside of the weight in a turn: pace-change.ts.
-  const {side:lean,down:lower}=legLean(speed,turn,incline,1-k)
+  const {side:lean,down:lower}=legLean(speed,turn,incline,1-k,revision>=26&&!dress)
   matrix.elements[14]+=lean+mood.aside;matrix.elements[13]-=lower+(mood.aside?1.22-Math.sqrt(1.22**2-mood.aside**2):0)
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.

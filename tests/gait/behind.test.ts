@@ -1,0 +1,28 @@
+// What a rider sees of the pace and of a turn from behind his horse, where the camera of the game is. For a long time the croup, the
+// withers and the neck stood at the same height at every speed of a round, and in a turn of eleven metres he leaned by half of what he
+// needs: six moments of one round showed six times the same back (web/horse/ring-form.ts). A whole round on Selene.
+import assert from 'node:assert/strict'
+import {seen,strides,type Line} from '../../tools/gait/body'
+import {ridden} from '../../tools/shoot/scripted'
+
+const mean=(l:readonly number[])=>l.reduce((a,b)=>a+b,0)/l.length,deg=180/Math.PI
+const run=ridden({rider:'good',site:7,seed:3,horse:3,tall:140}),at=await seen(run,{style:3}),all:Line[]=[]
+for(let t=700;t<run.rec.ticks;t+=3)all.push(at(t))
+const flat=strides(all).filter(l=>l[0].gait===3&&l.every(q=>q.air<0&&(q.left<0||q.left>1.2)))
+const of=(l:Line[],f:(q:Line)=>number)=>mean(l.map(f)),v=(l:Line[])=>of(l,q=>q.v),turn=(l:Line[])=>of(l,q=>q.turn)
+// Long and flat against short and round: the neck goes down at speed, and it stands up on short strides.
+const straight=flat.filter(l=>Math.abs(turn(l))<.2),long=straight.filter(l=>v(l)>6.4),short=straight.filter(l=>v(l)<5.2)
+assert(long.length>3&&short.length>2,`${long.length} long and ${short.length} short strides are too few`)
+const down=mean(short.map(l=>of(l,q=>q.neck)))-mean(long.map(l=>of(l,q=>q.neck)))
+assert(down>4,`on a long stride the neck stands only ${down.toFixed(1)}° lower than on a short one`)
+// Round a corner everything goes to the inside: the croup most of the way that physics asks for, the head beyond the rider's elbow, the hip.
+const said:string[]=[]
+for(const [name,way] of [['left',-1],['right',1]] as const){
+ const round=flat.filter(l=>way*turn(l)>.5);assert(round.length>1,`too few strides in a turn to the ${name}`)
+ const inside=(f:(q:Line)=>number)=>way*mean(round.map(l=>of(l,f))),croup=100*inside(q=>q.points.croup.z),poll=100*inside(q=>q.points.poll.z),hips=inside(q=>q.hips),need=way*mean(round.map(l=>Math.atan(v(l)*turn(l)/9.81)*deg))
+ said.push(`${name} ${need.toFixed(0)}° of turn: croup ${croup.toFixed(0)} and poll ${poll.toFixed(0)} cm inside, hips ${hips.toFixed(0)}° over`)
+ const lean=Math.asin(croup/155)*deg;assert(lean>.68*need&&lean<1.05*need,`${name}: he leans by ${lean.toFixed(1)}° where the turn asks for ${need.toFixed(1)}`)
+ assert(poll>croup+18&&poll<croup+60,`${name}: the head is ${(poll-croup).toFixed(0)} cm farther in than the croup`)
+ assert(hips>8,`${name}: the inside hip is only ${hips.toFixed(1)}° lower`)
+}
+console.log(`From behind: the neck ${down.toFixed(0)}° lower on a long stride than on a short one; ${said.join('; ')}`)
