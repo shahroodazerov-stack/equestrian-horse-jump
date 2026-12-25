@@ -6,6 +6,7 @@
 import * as T from 'three'
 import {group} from '../mesh'
 import {glazing} from '../glazing'
+import {city,roofs as streets} from './aachen-city'
 import {lamp} from '../bulbs'
 import type {Making} from '../tribunes'
 import {Body,along,type P3} from './body'
@@ -141,7 +142,7 @@ export function horseshoe(m:Making){
 }
 const nations=[[0x1c1c1e,0xc02a2a,0xe8bf3a],[0x24407e,0xf2efe6,0xb92f36],[0xb92f36,0xf2efe6,0xb92f36],[0xe07a2a,0xf2efe6,0x2c6b45],[0x2c6b45,0xf2efe6,0xb92f36],[0x2f5f9a,0xe8c23c,0x2f5f9a],[0xf2efe6,0xb92f36],[0xb8262e,0xf2efe6,0x24407e],[0x1f1f22,0xe8c23c,0xb8262e]]
 // Poplars and limes of the Soers park. Their heads look over the vaults.
-export const aachen={land:{plants:[[-88,-98,24],[-80,-107,28],[-73.5,-112,31],[-66,-109,27],[-52,-116,29],[-45,-121,33],[-37,-118,30],[-9,-124,32],[-1,-120,35],[7.5,-126,31],[34,-119,33],[41,-123,29],[56,-114,30],[63,-117,34],[71,-111,28],[82,-106,31],[90,-98,25]].map(([x,z,h],i)=>({kind:(i%5===3?'olive':'cypress') as 'olive'|'cypress',x,z,h,w:h*(i%5===3?.62:.2),yaw:i*2.3,tint:.86+.2*abs(sin(i*4.1))}))}}
+export const aachen={build:city,land:{built:streets,keep:(x:number,z:number)=>!(z>285&&z<500&&abs(x)<330),plants:[[-88,-98,24],[-80,-107,28],[-73.5,-112,31],[-66,-109,27],[-52,-116,29],[-45,-121,33],[-37,-118,30],[-9,-124,32],[-1,-120,35],[7.5,-126,31],[34,-119,33],[41,-123,29],[56,-114,30],[63,-117,34],[71,-111,28],[82,-106,31],[90,-98,25]].map(([x,z,h],i)=>({kind:(i%5===3?'olive':'cypress') as 'olive'|'cypress',x,z,h,w:h*(i%5===3?.62:.2),yaw:i*2.3,tint:.86+.2*abs(sin(i*4.1))}))}}
 // Where the big screen belongs, relative to the end of the ring at z=-60. In content/circuit.ts it is z-60.
 export const board={x:-43,y:5.6,z:-24}
 
