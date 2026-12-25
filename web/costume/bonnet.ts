@@ -3,6 +3,8 @@
 // The vertices stay with the body, only its list of triangles is shorter. The skin goes on under the rim.
 import * as T from 'three'
 
+// The first colour of the yarn is the way to its edge: this many metres from 0 to 1, .5 at the edge (bonnet() in tools/assets/horse/tack.py).
+export const EDGE=.10
 const cell=.016,reach=.012,rim=.009,known=new WeakMap<T.BufferGeometry,WeakMap<T.BufferGeometry,T.BufferGeometry>>()
 // Which vertices of a body lie under the yarn, at least `rim` metres from its edge.
 export function covered(body:T.BufferGeometry,cap:T.BufferGeometry){
@@ -25,7 +27,7 @@ export function covered(body:T.BufferGeometry,cap:T.BufferGeometry){
    least=far;edge=share.x*c.getX(list.getX(f))+share.y*c.getX(list.getX(f+1))+share.z*c.getX(list.getX(f+2))
   }
   // The first colour of the yarn is the way to its edge, see crochet() in web/tack.ts.
-  if(least<reach&&(edge-.5)*.04>rim)out[i]=1
+  if(least<reach&&(edge-.5)*EDGE>rim)out[i]=1
  }
  return out
 }
@@ -56,7 +58,7 @@ export function openEdges(p:T.BufferAttribute|T.InterleavedBufferAttribute,rim:T
   const key=u<v?u+','+v:v+','+u,had=all.get(key);if(had)had[4]++;else all.set(key,[f+k,a,b,0,1])
  }
  // The hem itself is open, and has to be.
- return [...all.values()].filter(e=>e[4]===1&&rim.getX(e[1])>.62&&rim.getX(e[2])>.62).map(([at,a,b])=>({at,a,b}))
+ return [...all.values()].filter(e=>e[4]===1&&Math.min(rim.getX(e[1]),rim.getX(e[2]))>.5+.0048/EDGE).map(([at,a,b])=>({at,a,b}))
 }
 export function closed(g:T.BufferGeometry){
  if(!g.index)return g

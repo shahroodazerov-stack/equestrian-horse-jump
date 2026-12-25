@@ -22,6 +22,8 @@ export const bumpOf=weavesPars+`
    mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
  float ridge(vec3 p,float keen){float n=2.*(.72*nn(p)+.28*nn(p*2.1+7.3))-1.;return pow(max(0.,1.-3.2*n*n),keen);}
  float sq_(float x){return x*x;}
+ // A groove no wider than a pixel catches the low sun in one pixel and not in the next: from afar only its shade is left. w is a pixel in metres.
+ float sharp_(float w){return smoothstep(.0011,.00035,w);}
  // Folds side by side, crest at 1: round above and narrow below, as cloth lies.
  float folds(float t){float c=.5+.5*cos(6.2832*t);return 1.-(1.-c)*(1.-c);}
  // What the back of a coat does: x is height in metres, y how dark it is down in the folds.
@@ -96,8 +98,8 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
   if(${plain?'false':'trim.a<.25'}&&q.x<-.01&&q.y<${VENT.top}){
    float open_v=q.z<0.?flap_.x:flap_.y,deep=(${VENT.top}-q.y)/.17,wide=.0005+.010*open_v*pow(deep,1.3);
    gape=abs(az-${VENT.at}-.010*deep)-wide;
-   // A slit that hardly opens shows the layer below it, which is the same cloth in the dark.
-   if(gape<0.&&wide>.0032)discard;
+   // It opens from a point. Beside the opening and where it hardly opens one sees the layer below, the same cloth in the dark.
+   if(gape+wide<1.3*(wide-.0030))discard;
    shadow_=max(smoothstep(.0085,.0,gape)*(.35+.65*smoothstep(.0,.3,deep)),1.5*step(gape,0.));
   }
   float w_=max(fwidth(seam),1e-5),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
@@ -120,7 +122,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.60,.43,.13)*(1.+.3*(tl.b-.5))*(.45+.55*smoothstep(.0,-.008,cut_))*(1.-.35*smoothstep(.0012,.0,abs(cut_+(.011+.030*max(0.,1.-abs(az-.040)/.036))-.0035))),vest_);':''}
-  relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
+  relief_=lap*.0007-.0004*line_*sharp_(w_)-.0004*hem*sharp_(fwidth(edge))+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
   if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
@@ -138,7 +140,7 @@ export function tailcloth(tone:T.Color){
   // The cloth falls in two or three soft folds that begin at the waist and open towards the hem.
   float un=nn(vec3(over_*21.,far_*5.,body.z*9.)),f_=folds(over_/.066+.8*un+far_*.6),down_=smoothstep(.02,.16,far_)*(1.-.45*smoothstep(.38,.60,far_))*(.55+.9*flap_.z);
   float lead_=smoothstep(.0130,.0050,length(vec2(over_-.021,far_-.668)));
-  relief_=(.0024*f_*down_-.0005*hem_+.0004*lead_-.0010*seam_)*(1.-2.*inside_);
+  relief_=(.0024*f_*down_-.0005*hem_*sharp_(p_)+.0004*lead_-.0010*seam_*sharp_(fwidth(far_)))*(1.-2.*inside_);
   diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),(tone0*1.5+vec3(.010,.010,.012))*(1.+.10*(tl.b-.5)),inside_)*(1.-.16*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
  `,'roughnessFactor+=.10*(tl.b-.5)-.24*inside_;','normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.7*inside_)*exp(-length(fwidth(at))*560.));')
 }
@@ -208,7 +210,7 @@ export function stretch(dye:T.Color,mended?:Build){
   // The grip is printed in small rounds of silicone.
   vec2 g_=vec2(at.x+at.y,at.x-at.y)*95.;float dots=smoothstep(.32,.20,length(fract(g_)-.5))*exp(-length(fwidth(at))*260.);
   diffuseColor.rgb=tone0*(1.+.22*(tl.b-.5))*(1.-.09*grip_-.13*grip_*dots)*(1.-.30*line_)*(1.-.22*on_*(1.-stitch_))*(.97+.06*nn(q*21.));
-  dots_=dots;relief_=.0004*grip_*dots-.0008*line_-.0010*exp(-seam*seam/.00003)-.0003*on_+.0003*stitch_+.0003*grip_;
+  dots_=dots;relief_=.0004*grip_*dots-.0010*exp(-seam*seam/.00003)+sharp_(px_)*(.0003*stitch_-.0003*on_-.0008*line_)+.0003*grip_;
   // Worn all day. The lap breaks where the hip closes, long pulls run from there down the thigh, the hollow
   // of the knee lies in deep rings, and above the boot the cloth is pushed together.
   float un=nn(q*vec3(17.,9.,17.)),front_=smoothstep(-.02,.04,q.x),behind_=smoothstep(.03,-.03,q.x),wide_=abs(leg);

@@ -281,14 +281,15 @@ def stand(o):
     # The coat ends below the yoke. The last channel says how near the edge a point is, up to .2, and
     # home-jacket.ts cuts there. A show coat does not mind it.
     near = cKDTree(p[way]).query(p)[0]; gone = near < .0165; b['c'][:, 3] = .2 * np.clip(1 - near / .035, 0, 1)
-    # From the coat, 20 mm outside its edge, over the edge and up to the neck.
+    # From the coat, 31 mm outside its edge, over the edge and up to the neck.
     # It walks there over the cloth in small steps, because the shoulder is round.
     walk, x, go = [E], E, out
-    for _ in range(12):
+    for _ in range(16):
         c, n, *_ = cloth.near(x + go * .002); c = .7 * c + .3 * ring(c, 2); go = unit(c - x); go = unit(ring(go, 2)); walk.append(c); x = c
     def lay(d, lift):
         k = d / .002; j = int(k); c, n, _, i, w = cloth.near(walk[j] * (1 - k + j) + walk[j + 1] * (k - j)); return c + unit(ring(n, 3)) * lift, cloth.mix(r, i, w), cloth.mix(W, i, w)
-    low = [lay(.0236, -.0008), lay(.0229, .0012), lay(.0212, .0016)]
+    # It begins flush with the cloth and lies on it for as long as there is cloth, so no edge crosses the chest.
+    low = [lay(*q) for q in ((.0310, .0000), (.0275, .0003), (.0240, .0005), (.0212, .0006), (.0186, .0006), (.0160, .0007))]; flush = len(low)
     radial = Q[3] - mid; radial = unit(radial - (radial @ axis)[:, None] * axis); base = Q[1] + radial * .0045 - axis * .001
     # Behind and beside the neck the coat reaches higher than the foot of the shirt's collar. There this one begins higher too.
     sill = (E - mid) @ axis; sill = np.max([np.roll(sill, k) for k in range(-4, 5)], 0); sill = ring(sill[:, None], 24)[:, 0] + .0050
@@ -296,7 +297,7 @@ def stand(o):
     seat = [base] + [Q[k] + radial * off + axis * up for k, off, up in ((1, .0045, -.001), (2, .0047, .0), (3, .0050, .001), (4, .0056, .003), (5, .0064, .006))]
     h = np.stack([(q - mid) @ axis for q in seat]); h = np.maximum.accumulate(h + np.arange(6)[:, None] * 1e-6, 0); k = np.arange(6)[:, None]; to = sill + .0012 * k; to = np.minimum(.5 * (h + to + np.sqrt((to - h) ** 2 + 4e-6)), h[5] - (5 - k) * .0008)
     seat = np.stack([[[np.interp(to[i, j], h[:, j], [q[j, x] for q in seat]) for x in range(3)] for j in range(K_)] for i in range(6)]); base = seat[0]
-    M = 17; t = np.linspace(0, 1, M + 2)[1:-1]; rows = list(low); a, ar, aw = low[-1]
+    M = 14; t = np.linspace(0, 1, M + 2)[1:-1]; rows = list(low); a, ar, aw = low[-1]
     blend = lambda A, B, k: A * (1 - k) + B * k
     for k in t:
         q = k * k * (3 - 2 * k); rows.append((blend(a, base, k), blend(ar, QR[1], k), blend(aw, QW[1], q)))
@@ -304,7 +305,7 @@ def stand(o):
     rows += [(seat[k], QR[k], QW[k]) for k in range(1, 6)]
     for row, off, up in ((6, .0062, .0072), (7, .0046, .0076), (8, .0034, .0062), (9, .0030, .001), (3, .0030, .000)):
         rows.append((Q[row] + radial * off + axis * up, QR[row], QW[row]))
-    P, R_, W_ = (np.stack([q[j] for q in rows]) for j in range(3)); fixed = np.zeros(len(P), bool); fixed[:3] = True; fixed[first:] = True; whole = Surface(p, b['f'][~gone[b['f']].all(1)]); free = np.where(~fixed)[0]
+    P, R_, W_ = (np.stack([q[j] for q in rows]) for j in range(3)); fixed = np.zeros(len(P), bool); fixed[:flush] = True; fixed[first:] = True; whole = Surface(p, b['f'][~gone[b['f']].all(1)]); free = np.where(~fixed)[0]
     def lap(X):
         Y = np.zeros_like(X); Y[1:-1] = .25 * (X[2:] + X[:-2]) + .25 * (np.roll(X, 1, 1) + np.roll(X, -1, 1))[1:-1] - X[1:-1]; return Y
     # The yoke is taut like a skin between the coat and the foot of the collar, and rests on the coat where it meets it.
@@ -313,24 +314,26 @@ def stand(o):
     for i in range(600):
         Y = .42 * (P[2:] + P[:-2]) + .08 * (np.roll(P, 1, 1) + np.roll(P, -1, 1))[1:-1]; P[free] = Y[free - 1]
         if i % 20 == 19:
-            P[free] = rest(P[free], .0016)
-    # Its seam at the foot of the collar is a little round.
-    bend = np.arange(first - 4, first + 2)
-    for i in range(24):
-        P[bend] -= .42 * lap(lap(P))[bend]
-    P[free] = rest(P[free], .0013)
+            P[free] = rest(P[free], .0009)
+    # Its seam at the foot of the collar is a little round, and it leaves the coat in one line.
+    for bend, times in ((np.arange(first - 4, first + 2), 24), (np.arange(flush, flush + 7), 60)):
+        for i in range(times):
+            P[bend] -= .42 * lap(lap(P))[bend]
+    P[free] = rest(P[free], .0008)
     for i in range(6):
         P[free] += .5 * lap(P)[free]
     n = len(P); P, R_, W_ = (np.concatenate([a, a[:, :1]], 1) for a in (P, R_, W_)); L = np.vstack([np.zeros((1, K_ + 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1), axis=0)]); L = np.repeat(L.mean(1)[:, None], K_ + 1, 1)
-    top = L[first + 5]; ed = np.minimum(np.abs(L - L[1]), np.where(np.arange(n)[:, None] < first + 6, np.abs(top - L), 0)); g = grid(n, K_ + 1); q = P.reshape(-1, 3); m = np.cross(q[g[:, 1]] - q[g[:, 0]], q[g[:, 2]] - q[g[:, 0]]); mask = g[:, 0] // (K_ + 1) < first + 4
+    top = L[first + 5]; ed = np.where(np.arange(n)[:, None] < first + 6, np.abs(top - L), 0); g = grid(n, K_ + 1); q = P.reshape(-1, 3); m = np.cross(q[g[:, 1]] - q[g[:, 0]], q[g[:, 2]] - q[g[:, 0]]); mask = g[:, 0] // (K_ + 1) < first + 4
     if (m[mask] * (q[g[mask]].mean(1) - mid)).sum() < 0:
         g = g[:, ::-1]
     N = normals(q, g).reshape(n, K_ + 1, 3); N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
-    U = np.repeat((np.arange(K_ + 1) / K_ * .42)[None], n, 0)
-    o.parts['stand'] = []; o.add('stand', q, g, W_.reshape(len(q), -1), np.stack([U, L], -1).reshape(-1, 2), R_.reshape(-1, 3), np.stack([np.clip(ed / .1, 0, 1), 0 * U + .2, 0 * U + 1, 0 * U], -1).reshape(-1, 4), n=N.reshape(-1, 3))
+    # Where it lies on the coat it takes the light like the coat.
+    like = np.clip((flush + 5 - np.arange(n)) / 6, 0, 1)[:, None, None]; like = like * like * (3 - 2 * like); N = unit(N * (1 - like) + like * cloth.near(q)[1].reshape(n, K_ + 1, 3))
+    U = np.repeat((np.arange(K_ + 1) / K_ * .42)[None], n, 0)                                # the last channel is 1 on the collar and 0 on the yoke
+    o.parts['stand'] = []; o.add('stand', q, g, W_.reshape(len(q), -1), np.stack([U, L], -1).reshape(-1, 2), R_.reshape(-1, 3), np.stack([np.clip(ed / .1, 0, 1), 0 * U + .2, 0 * U + 1, 0 * U + (np.arange(n) >= first)[:, None]], -1).reshape(-1, 4), n=N.reshape(-1, 3))
     # At home nobody wears the collar, the lapels and the shirt it covers: they throw no shade on it.
     away = {k: o.parts[k] for k in ('collar', 'linen', 'tails', 'vest', 'badge')}; wool = o.parts['wool']; o.parts.update({k: [] for k in away}); o.parts['wool'] = [q for q in wool if q['c'][:, 3].max() < .25]
     was = wool[0]['c'][:, 2].copy(); o.crook = (); o.shade(o.parts['stand'] + [b])
     # Under the collar of the show coat and under the flag the cloth was dark. Without them one sees it.
-    d = cKDTree(p[way]).query(p)[0]; t = np.clip((.075 - d) / .02, 0, 1) * (W[:, [i for i in range(W.shape[1]) if i in SLEEVE]].sum(1) < .5); flag = cKDTree(np.vstack([q['p'] for q in away['badge']])).query(p)[0]; t = np.maximum(t, np.clip((.030 - flag) / .012, 0, 1)); b['c'][:, 2] = was + np.maximum(b['c'][:, 2] * .9 - was, 0) * t; q_ = o.parts['stand'][0]['c']; q_[:, 2] = .3 + .7 * q_[:, 2]; o.parts.update(away); o.parts['wool'] = wool
+    d = cKDTree(p[way]).query(p)[0]; t = np.clip((.075 - d) / .02, 0, 1) * (W[:, [i for i in range(W.shape[1]) if i in SLEEVE]].sum(1) < .5); flag = cKDTree(np.vstack([q['p'] for q in away['badge']])).query(p)[0]; t = np.maximum(t, np.clip((.030 - flag) / .012, 0, 1)); b['c'][:, 2] = was + np.maximum(b['c'][:, 2] * .9 - was, 0) * t; q_ = o.parts['stand'][0]['c']; q_[:, 2] = .3 + .7 * q_[:, 2]; _, _, _, i, w = cloth.near(P[0]); q_[:, 2] = (q_[:, 2].reshape(n, -1) * (1 - like[..., 0]) + like[..., 0] * cloth.mix(b['c'][:, 2:3], i, w)[None, :, 0]).ravel(); o.parts.update(away); o.parts['wool'] = wool
     return []

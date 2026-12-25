@@ -158,8 +158,16 @@ both(lambda:shoe(True));both(lambda:shoe(False))
 def bonnet():
     ear=RR[:,J['LEar']];x,y,z=P.T
     # the lower edge crosses the forehead in a point and runs back below the ears
-    line=np.interp(abs(z),[0,.045,.085,.12,.16],[1.905,1.955,1.978,1.972,1.955]);sd=np.minimum(y-line,x-1.055);sd=np.where(ear>.3,.05,sd);keep=(sd>-.012)&(x>1.0)&(y>1.85);t=LEFT_F[keep[LEFT_F].all(1)];ids,inv=np.unique(t,return_inverse=True);g=inv.reshape(-1,3);v=P[ids]+N[ids]*(.0030+.001*(ear[ids]>.3))[:,None]
-    d_=sd[ids];col=np.stack([np.clip(d_/.04+.5,0,1),np.zeros(len(ids)),np.ones(len(ids)),np.full(len(ids),.5)],1);a=np.stack([v[:,2]+.4*(v[:,0]),v[:,1]+.4*v[:,0]],1);add('knit',v,g,a,col,RR[ids],n=N[ids])
+    line=np.interp(abs(z),[0,.045,.085,.12,.16],[1.905,1.955,1.978,1.972,1.955]);sd=np.minimum(y-line,x-1.055);sd=np.where(ear>.3,.05,sd);keep=(sd>-.035)&(x>1.0)&(y>1.85);t=LEFT_F[keep[LEFT_F].all(1)];ids,inv=np.unique(t,return_inverse=True);g=inv.reshape(-1,3);near_=[min(k) for k in cKDTree(P[ids]).query_ball_point(P[ids],.0004)]
+    # Where the skin has a seam in its picture, two points lie at one place and look a little apart. The yarn has one.
+    for _ in range(3):near_=[near_[k] for k in near_]
+    near_=np.array(near_);n_=np.zeros((len(ids),3));np.add.at(n_,near_,N[ids]);n_=unit(n_[near_]);v=(P[ids]+n_*(.0030+.001*(ear[ids]>.3))[:,None])[near_]
+    # The way to the edge in steps of .4 mm, up to 5 cm: the border follows it through triangles of any size (EDGE in web/costume/bonnet.ts).
+    d_=sd[ids];col=np.stack([np.clip(d_/.10+.5,0,1),np.zeros(len(ids)),np.ones(len(ids)),np.full(len(ids),.5)],1);a=np.stack([v[:,2]+.4*(v[:,0]),v[:,1]+.4*v[:,0]],1)
+    # The cap is knitted flat, the ears are tubes of their own: their rows run round them from the base to the tip.
+    tube_=(ear[ids]>.45)[g].all(1);add_=lambda f,uv,k:add('knit',v[k],f,uv,col[near_][k],RR[ids][near_][k],n=n_[k]);k,f=np.unique(g[~tube_],return_inverse=True);add_(f.reshape(-1,3),a[k],k)
+    e=g[tube_];k=np.unique(e);foot=v[k[v[k,1]<np.quantile(v[k,1],.12)]].mean(0);ax=unit(v[k[v[k,1].argmax()]]-foot);side=unit(np.cross(ax,[1.,0,0]));front=np.cross(side,ax);q=v-foot;th=np.arctan2(q@side,-(q@front))
+    over=np.ptp(th[e],axis=1)>np.pi;turn_=np.zeros(e.shape);turn_[over]=th[e][over]<0;corner=e*2+turn_.astype(int);c,f=np.unique(corner,return_inverse=True);k=c//2;add_(f.reshape(-1,3),np.stack([(th[k]+2*np.pi*(c%2))*.030,q[k]@ax],1),k)
 both(bonnet)
 # ---- pieces worn by choice
 def drop():

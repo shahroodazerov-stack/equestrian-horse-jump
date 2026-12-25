@@ -512,7 +512,10 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // a little more where the little finger is open. The neck keeps the two apart.
     const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
     const drops=does?.hangs[j]??0,given=long+.004+REIN.walk*loose+.03*r+.055*drops,easy=.010+.022*clip(3.2-(own_?.[j].fingers[4]??3.2))+.3*Math.max(loose,letGo,drops,sit.slack),paid=own_&&given>way?way+easy*Math.tanh((given-way)/easy):given,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
-    const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
+    // Held, it is as straight as its own weight lets it be, w g L^2 / 8 T, for 120 grams a metre: 15 newtons on a soft contact,
+    // 60 when he takes, and in the canter a third more as the leading foreleg stands.
+    const pull=60*clip(aid?j?aid.right:aid.left:.36)**2*(1+.3*gait.canter*Math.cos(phase-.56*2*pi)),least=own_?.004+.018*Math.tanh(.178*(way/1.1)**2/Math.max(1,pull)/.018):REIN.least
+    const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
     set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
    })
   })
