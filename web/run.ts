@@ -241,7 +241,7 @@ export class Run{
    if(judge&&e.type===13)judge.onChange(e.value)
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
-    if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode===2?this.course.g:undefined);this.j=0}
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
     if(e.type===15&&!this.round)this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}

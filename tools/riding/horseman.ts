@@ -21,7 +21,7 @@ export class Horseman{
   if(help.takeOff)m[1]=fine(q.speed>8.4?clip((q.speed/9.5-1)/.12,-1,1):clip((q.speed/6.1-1)/.2,-1,1))
   else if(!air&&gait>0){
    // Once in a stride (in a trot at each step) he makes up his mind how strong the leg shall be.
-   const half=gait===2?.5:1,place=gait===2?.62:gait===1?.8:moment,x=((phase-place)/half%1+1)%1,left=(1-x)*half/rate // seconds to the moment
+   const half=gait===2?.5:1,place=gait===2?.62:gait===1?.8:t.moment??moment,x=((phase-place)/half%1+1)%1,left=(1-x)*half/rate // seconds to the moment
    if(phase<this.last-.4||gait===2&&this.last<.5&&phase>=.5)this.stride=-1
    this.last=phase
    if(this.stride<0){

@@ -263,17 +263,19 @@ void lead(int i){ // back to the first part of a combination
 constexpr float restAt=1.30f; // metres from his middle to the rail when he stands before it
 constexpr float closest=1.0f; // and when he walks up to it once more
 void sitDown();
-void refuse(int i,int cause=0,float side=0){
+// Only the next fence can be refused. A stop before any other costs him nothing but the time.
+void refuse(int i,int cause=0,float side=0,bool counts=false){
  if(w.wait>0)return;
+ counts=counts||s.start<0||gates[i].number==gates[int(s.next)].number;
  s.request=0;w.asked=-1;w.backing=0;w.combo=0;w.size=1;w.duck=0;w.backed=0;w.sour=0;s.will=1;
  if(side==0){
   w.wait=1.1f;s.target=0;
   w.stopRate=clamp(s.speed*s.speed/(2.f*max(.36f,s.dist-1.05f)),4.8f,24.f);
   if(!(w.jumped&&w.strides==0))sitDown(),w.again=i;
  }else{w.wait=.35f;s.target=2;w.stopRate=2.5f;}
- const int nth=++s.refusals;
- fault(i,Refusal,s.mode==2?(nth==1?20:40):4,-1,-1,cause,side);
- lead(i);
+ const int nth=counts?++s.refusals:0;
+ fault(i,Refusal,!counts?0:s.mode==2?(nth==1?20:40):4,-1,-1,cause,side);
+ if(counts)lead(i);
  s.trust=max(0.f,s.trust-.05f);
  if(nth>=(s.mode==2?3:2))end(2,s.tick);
  else if(side==0)shake(tune.seatStop*(.35f+.09f*s.speed),cause,0);
@@ -1542,13 +1544,14 @@ void helped(horse::Aids&a,float wanted){
   const float still=clamp(1.2f*turn-(wanted>0?b.turn:-b.turn)/.65f,0,1);
   // Out of a halt it only shows him the way, or he would be held where he stands.
   const float goes=.2f+.8f*ease(.4f,2.4f,b.speed);
-  // Light while he keeps the pace of a course, and firmer the more he runs through the turn.
-  const float runs=ease(tune.canter-.30f,tune.canter+.30f,b.speed),lays=mix(.031f,.085f,runs);
-  a.hand[out]=max(a.hand[out],goes*lays*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(lays*turn+mix(.041f,.075f,runs)*still));
+  // Light while he keeps the pace of a course, and firmer the more he runs through the turn. Across
+  // the country there is no such pace, and the rein is the same at every one.
+  const bool field=s.mode==2;const float runs=field?0:ease(tune.canter-.30f,tune.canter+.30f,b.speed),lays=field?.036f:mix(.031f,.085f,runs);
+  a.hand[out]=max(a.hand[out],goes*lays*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],goes*(lays*turn+(field?.045f:mix(.041f,.075f,runs))*still));
   // The inner leg bends him and gives back what this rein takes. Where the rider has the leg himself it
   // gives a little more, or a press that comes late would cost him the time in every turn.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
-  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*(helps(0)?45.f:mix(75.f,30.f,runs))*r/.13f);
+  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*(helps(0)||field?45.f:mix(75.f,30.f,runs))*r/.13f);
  }
 }
 // The word for the other lead: weight, and the outer leg behind the girth.
@@ -2087,7 +2090,7 @@ ABI int sim_step(){
    if(toward<-.28f&&near>=g.depth&&near<g.depth+.3f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.28f&&s.speed>.7f){
     emit(WrongFence,i);
     // Who has the leg ridden for him is stopped there and shown the way. It costs the four faults of a stop and does not count as one.
-    if(s.start>=0&&!helps(0))end(3,s.tick);else{if(!xc)s.refusals--;refuse(i);}
+    if(s.start>=0&&!helps(0))end(3,s.tick);else{if(!xc)s.refusals--;refuse(i,0,0,true);}
     break;
    }
    if(toward<.42f||near>.05f||(g.kind==Edge&&w.jumped&&w.signal&&i==w.active))continue; // with his forefeet up a step he has done it
