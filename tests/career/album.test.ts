@@ -71,9 +71,9 @@ assert.ok(parted>0,'No horse left');assert.ok(kinds.size>9,[...kinds.keys()].joi
 // The drawer: those for the album have a limit of their own and push out nothing that was bought.
 {
  const p=(id:number,more:Partial<Print>)=>({id:String(id),at:id,made:id,...more}) as Print,bought=Array.from({length:most},(_,i)=>p(i,{kept:30})),kept=Array.from({length:aside+3},(_,i)=>p(100+i,{held:1}))
- assert.deepEqual(thrown([...bought,...kept]).map(q=>q.id),['100','101','102'])
+ assert.deepEqual(thrown([...bought,...kept]).map(q=>q.id),['101','102','103'],'The very first one stays, the film of the way there begins with it')
  // Two careers side by side: the second one is in its first weeks and keeps everything, bought and laid aside.
- const young=[...bought.slice(0,5),...kept.slice(0,5)].map((q,i)=>({...q,id:'y'+i,of:2,at:i}));assert.deepEqual(thrown([...bought.map(q=>({...q,of:1,at:q.at+200})),...kept.map(q=>({...q,of:1,at:q.at+200})),...young]).map(q=>q.id),['100','101','102'])
+ const young=[...bought.slice(0,5),...kept.slice(0,5)].map((q,i)=>({...q,id:'y'+i,of:2,at:i}));assert.deepEqual(thrown([...bought.map(q=>({...q,of:1,at:q.at+200})),...kept.map(q=>({...q,of:1,at:q.at+200})),...young]).map(q=>q.id),['101','102','103'])
  assert.deepEqual(thrown([...kept.slice(0,aside),p(105,{held:1,h:2,made:300})]).map(q=>q.id),['105'],'A show with two gives one up first')
 }
 // The guest. Twelve words at most, whatever is filled in, and each sentence can be said.

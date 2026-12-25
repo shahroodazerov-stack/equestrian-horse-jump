@@ -30,7 +30,7 @@ const suns=new WeakMap<T.Object3D,T.DirectionalLight[]>()
 function opened(scene:T.Object3D){
  let all=suns.get(scene);if(!all||all.some(l=>!l.parent)){all=[];scene.traverse(o=>{if((o as T.DirectionalLight).isDirectionalLight)all!.push(o as T.DirectionalLight)});if(all.length)suns.set(scene,all)}
  let sun=0;for(const l of all)if(l.visible)sun=Math.max(sun,l.intensity)
- const bright=T.MathUtils.smoothstep(sun,1.6,4.6),grey=T.MathUtils.smoothstep(sun,.1,.7);return scene.userData.studio?.62:.88-.42*grey-.38*bright
+ const bright=T.MathUtils.smoothstep(sun,1.6,4.6),grey=T.MathUtils.smoothstep(sun,.1,.7);return scene.userData.studio?.40:.88-.42*grey-.38*bright
 }
 // Under a roof the sky is not what he mirrors. There it is the open door: an upright field of
 // daylight with the yard and whoever stands in it, small, sharp and bright on a dark globe. It is
@@ -83,8 +83,9 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    vec3 tint=mix(vec3(.040,.0150,.0082),vec3(.018,.0076,.0048),smoothstep(.45,1.0,iris))*(.58+.55*fibre+.22*fold_*fold_*fold_+.16*ring_);
    // The cornea is a lens. It throws the light from above on the lower half of the iris.
    float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.40,.80,well*smoothstep(1.02,.66,iris)+.20*well);
-   // Indoors the light comes in low through the door and falls through the brown.
-   tint*=mix(vec3(1.),vec3(.74,.78,.82),room);
+   // Indoors the light comes in low through the door and falls through the brown: from two steps away one sees
+   // the iris and the level bar in it. Without this the eye was a black ball with a window on it.
+   tint*=mix(vec3(1.),vec3(1.80,1.58,1.42),room);
    // Horizontal pupil, with the dark granules on its upper edge and small ones below.
    vec2 pq=vec2(iq.x*eyeUp.y-iq.y*eyeUp.x,dot(iq,eyeUp))-vec2(0.,.2);
    float bump_=2.3*pow(en(vec2(pq.x*.62+3.,4.)),1.4)*smoothstep(0.,1.,pq.y)*smoothstep(8.5,3.5,abs(pq.x))+.7*en(vec2(pq.x*.9,9.))*smoothstep(0.,-1.,pq.y)*smoothstep(8.,3.,abs(pq.x));
@@ -151,7 +152,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-11'
+ m.customProgramCacheKey=()=>'horse-eye-12'
  return m
 }
 // Where the edge of the upper lid runs, in millimetres from the middle of the globe:

@@ -4,6 +4,7 @@
 import type * as T from 'three'
 import type {Course} from '../../content/courses'
 import type {Rails} from '../rail-motion'
+import type {Parts} from '../view/parts'
 export type Place={scene:T.Scene,course:Course,low:boolean,rich:boolean,sun:T.DirectionalLight}
 // `change` is called when another course has been set up in the same ring.
 export type Part={update?:(s:Float32Array,cam:number,rails?:Rails)=>void,clear?:()=>void,change?:()=>void,dispose?:()=>void}
@@ -12,4 +13,5 @@ export function onVenue(name:string,make:(p:Place)=>Part|undefined){
  if(makers.has(name))throw Error('Two parts of a venue named '+name)
  makers.set(name,make)
 }
-export const parts=(p:Place):Part[]=>[...makers.values()].flatMap(make=>make(p)??[])
+// With a pause after each, see view/parts.ts.
+export function* parts(p:Place):Parts<Part[]>{const made:Part[]=[];for(const make of makers.values()){const q=make(p);if(q)made.push(q);yield}return made}
