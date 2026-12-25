@@ -252,7 +252,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
    skyOnly.dispose();both.dispose();r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
   }
  }
- const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+ const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material,o.userData.faint??[]].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
  // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
  // stand beside him on the same sand. Without this the ground gave them no light at all.
  const guests=new Map<T.Object3D,T.Material[]>();let many=-1,youngest:T.Object3D|undefined

@@ -15,7 +15,7 @@ import {again,klass} from './rides'
 
 const wrong:string[]=[],ok=(good:boolean,what:string)=>{if(!good)wrong.push(what)},used=new Set<string>()
 let shown=0,told=0,said=0,foes=0
-for(const site of [0,4,6,8,12,14,16,20])for(const [i,r] of klass(site,site%2+1,3,site+5).entries()){
+for(const site of [0,4,6,8,10,12,14,16,20])for(const [i,r] of klass(site,site%2+1,3,site+5).entries()){
  const stage=(['first','only','jumpoff'] as const)[i%3],at=points(r.c),x=dice('split',site,i),reader=read(again(r),empty);let by=(x()-.5)*1.6
  const went=reader.moments.filter(m=>(m.kind==='clear'||m.kind==='land')&&at.includes(m.gate)); const you={name:'Shahrad Test',team:'CAN',horse:'Thalia'},rows=field(r.c,0,1),one=fromSingle(r.c,0,you,rows,stage)!,sit=stage==='jumpoff'?{...one,went:fromSingle(r.c,0,you,rows,'only')!.went}:one,order=sit.went.filter(q=>!q.out).sort((a,b)=>a.faults-b.faults||a.time-b.time)
  // As web/interface/gap.ts tells it: the leader while it is clear, and after a pole somebody new.

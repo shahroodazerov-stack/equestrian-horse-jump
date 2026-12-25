@@ -22,7 +22,7 @@ export const stops:Stop[]=[
  {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-58.2}},
  {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
  {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',sides:[{stand:'shaqab'},{stand:'shaqab'},{},{stand:'shaqab'}]},
- {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true},
+ {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true,screen:{x:-19,y:9.1,z:-42.2}},
  {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace]},
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds
@@ -51,10 +51,18 @@ export const builds=[
 export const tracks=[...ring,schooling]
 export function coursesAt(site:number):Course[]{
  if(!Number.isInteger(site)||!stops[site])throw Error('Invalid Grand Prix venue')
- const drawn=drawnAt(site);if(drawn)return drawn
- let list=begins.get(site);if(!list)begins.set(site,list=formerly(site).map((c,i)=>i<4?opened(c):c));return list
+ return drawnAt(site)??kinder(site)
 }
 const begins=new Map<number,Course[]>()
+const kinder=(site:number)=>{let list=begins.get(site);if(!list)begins.set(site,list=formerly(site).map((c,i)=>i<4?opened(c):c));return list}
+// Venues that got courses of their own after the ones that begin more kindly had been ridden there.
+const later=[0,2,3,4,6,7,9,19,20,22,29,30,31]
+// All that a venue has offered, one after the other: the last list is that of today. A career keeps what it
+// has ridden (web/career/laid.ts), so a list that was once in the game stays here.
+export function groundsAt(site:number):Course[][]{
+ const first=formerly(site),now=coursesAt(site),list=[first,...(later.includes(site)?[kinder(site)]:[]),now]
+ return list.filter((l,k)=>!k||l.some((c,i)=>c!==list[k-1][i]))
+}
 // What a venue offered before its own courses were drawn or began more kindly. In a ring that has become
 // smaller since then nobody can ride them again, but a saved ride still finds them.
 export function formerly(site:number):Course[]{
@@ -73,7 +81,7 @@ export const firstHour=(site:number)=>byEvening.includes(stops[site]?.place??'')
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
 const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
-export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),...nightsAt(site)].flatMap(c=>c??[]))??named(id,formerly(site))
+export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),...nightsAt(site)].flatMap(c=>c??[]))??named(id,formerly(site))??(later.includes(site)?named(id,kinder(site)):undefined)
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')

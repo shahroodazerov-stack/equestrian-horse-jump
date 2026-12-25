@@ -89,11 +89,12 @@ const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.active
 // What is written there, not how the letters are set.
 const heading=async p=>(await p.locator('h1,h2').first().textContent()).trim()
 const tap=async(p,i)=>{
- // The game reads a pad once a frame. Hold and release for two frames each, or a busy machine never sees
- // the press. Both in one go: an arrow that is held for .38 s goes on by itself.
+ // The game reads a pad once a frame, and an arrow that is held for .38 s goes on by itself. On a busy machine two
+ // frames can lie farther apart than that. So the button is let go as soon as one frame has read it, however long that takes.
  await p.evaluate(async i=>{
-  const frames=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));pad.connected=true
-  for(const down of [true,false]){pad.buttons[i]={pressed:down,value:+down};await frames()}
+  const frame=()=>new Promise(requestAnimationFrame);pad.connected=true
+  await new Promise(read=>{let once=false;pad.buttons[i]={get pressed(){if(!once){once=true;setTimeout(()=>{pad.buttons[i]={pressed:false,value:0};read()})}return true},value:1}})
+  await frame();await frame()
  },i)
  await p.waitForTimeout(60)
 }
@@ -538,7 +539,7 @@ try{
   await apart(p,'The offer after a first round');await p.evaluate(()=>window.back())
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
-  await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
+  await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Chelsea Trophy, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
   // What was offered is what is kept.
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])

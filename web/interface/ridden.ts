@@ -29,6 +29,8 @@ export function ridden(c:Course,line:readonly Point[],asked:number,bad:ReadonlyS
  // The ground of the ring, so that one sees how much room there was.
  if(!wild)out.push(`<rect class="ring" x="1" y="1" width="${n(b.w-2)}" height="${n(b.h-2)}"/>`)
  for(const {ink,from,to} of runs(line,measured(line,asked).hold)){
+  // A piece can be a single moment, when he has only just begun. There is no way to draw yet.
+  if(from>=to)continue
   let d='';for(let i=from;i<to;i+=step)d+=(d?'L':'M')+b.px(line[i].x,line[i].y).map(n).join(' ')
   out.push(`<path class="way ${ink}" d="${d}L${b.px(line[to].x,line[to].y).map(n).join(' ')}"/>`)
  }
