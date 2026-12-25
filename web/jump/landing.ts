@@ -1,0 +1,54 @@
+// How he comes down. The riding core has the path of the body and the four hooves on the ground;
+// between the fence and the first stride away the picture makes of it what one sees when half a
+// ton lands on one leg and then on the other.
+//
+//  the reach   over the rail the forelegs are folded under the chest. They open forward, like a
+//       hand that wants to catch something, and swing back again just before they touch, so that
+//       the hoof hardly moves over the ground when it arrives. A leg that only drops, straight
+//       under the shoulder, is the undercarriage of an aeroplane.
+//  the stand   first the trailing one, nearly upright, then the leading one half a metre farther
+//       on. For a moment both stand like an A under him.
+//  the prop    a foreleg that carries does not bend in the knee. It gives in the fetlock, in the
+//       elbow, and between blade and ribs. So the trunk is still high when the first hoof is
+//       down, and sinks over the next tenth of a second.
+// Pure functions of the time from the first touch, in seconds: below nought he is in the air.
+import {clip} from '../mesh'
+
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
+// From this riding on the forefeet of a landing come down one after the other without a jump.
+export const since=25
+// The second foot arrives this much later than the first.
+const AFTER=.022
+// Metres that the leading foot stands farther on than the core has it.
+const APART=.20
+// Seconds before the touch in which the leg opens forward and comes back.
+const OPENS=.30
+// Up at a third of the way, back at the end as fast as the ground comes along under him.
+const swing=(u:number)=>u<=0||u>=1?0:6.75*u*(1-u)**2
+// How long a forefoot of a landing stands, by the metres that the core lets him go over it.
+const stands=(speed:number)=>AFTER+.92/Math.max(3.5,speed)
+// How much this forefoot is the leading one, 0 to 1. ahead is how far it is in front of the other one. The
+// lead counts on the ground. In the air a horse can choose the other one for the next bend, and the lead only
+// says so when he has landed. But the legs know earlier: up to a fifth of a second before the touch
+// they come down side by side, and then the core lets the leading one fall behind less.
+export const leads=(air:boolean,lead:number,side:number,ahead:number)=>air?smooth(.5+ahead/.10):Number(side*lead>0)
+// Metres forward for this forefoot. time counts from the touch of the first one, speed in metres a second,
+// leading as above.
+export function reaches(time:number,speed:number,leading:number){
+ if(time<=-OPENS-AFTER||time>.6)return 0
+ const left=leading*AFTER-time
+ // As fast back as he goes forward, so that the hoof is put down and not pushed along.
+ const far=OPENS/6.75*Math.min(6.4,Math.max(3.5,speed))*.92
+ const stays=leading*APART*ramp(time,-.24,-.02)*(1-ramp(time,stands(speed),stands(speed)+.13))
+ return far*swing(left/OPENS)+stays
+}
+// How far the knee is locked, 0 to 1. high is the height of the hoof.
+export function props(time:number,high:number,leading:number){
+ if(time<-.12||time>.30)return 0
+ const left=leading*AFTER-time
+ return (left>0?1-ramp(left,.01,.10):1-ramp(high,.004,.07))*(1-ramp(time,.18,.30))
+}
+// Metres by which the trunk is still higher than the core has it: it leans on two straight legs.
+// size is how big the jump was, 0 to 1.
+export const holds=(time:number,size:number)=>(.075+.05*size)*ramp(time,-.09,.045)*(1-ramp(time,.075,.27))

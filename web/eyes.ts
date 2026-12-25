@@ -88,9 +88,10 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    // The granules are loose, dull and brown black, before the pupil.
    deep=mix(deep,vec3(.017,.0105,.0080)*(.5+en(iq*2.2)),smoothstep(-2.5,-.4,pupil+bump_*.6)*smoothstep(.4,1.4,pq.y));
    tint=mix(tint,deep,smoothstep(.7,-.6,pupil));
-   // Where the cornea ends it is milky, and blue against the dark.
+   // Where the cornea ends it is a little milky. In the shade that ring stood in the dark like the edge of a lens
+   // of glass: it is thin and grey, and nearly gone at the back corner.
    vec3 tone=mix(sclera,tint,smoothstep(1.07,.96,limb));
-   tone+=vec3(.0135,.0175,.0210)*exp(-pow((limb-.985)/.055,2.))*(.35+.65*smoothstep(-2.,10.,abs(q.y)));
+   tone+=vec3(.0062,.0068,.0072)*exp(-pow((limb-.985)/.045,2.))*(.35+.65*smoothstep(-2.,10.,abs(q.y)))*(.55+.75*en(vec2(ang*5.,1.)));
    // Lids and lashes shade the top of the globe.
    q=ball;float lidShade=smoothstep(14.5,4.,q.y+.14*q.x)*smoothstep(-15.,-9.5,q.y);
    diffuseColor.rgb=tone*(.22+.78*lidShade);
@@ -143,7 +144,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-8'
+ m.customProgramCacheKey=()=>'horse-eye-9'
  return m
 }
 // Where the edge of the upper lid runs, in millimetres from the middle of the globe:
@@ -186,7 +187,7 @@ function lashes(fit:Eye,side:number){
 }
 const moved=V()
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze){
- const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(0x3f322a),shape=globe(fit)
+ const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(0x1b1411),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
  const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
  return [-1,1].map(side=>{

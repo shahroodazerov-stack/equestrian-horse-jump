@@ -42,7 +42,7 @@ export function reflections(a:BaseAudioContext,input:GainNode,out:AudioNode,c:Co
  const {taps,decay}=acoustic(c)
  const entries:AudioNode[]=[],loops:GainNode[]=[]
  for(const [i,tap] of taps.entries()){
-  const delay=a.createDelay(.25),eq=a.createBiquadFilter(),gain=a.createGain(),side=a.createStereoPanner()
+  const delay=a.createDelay(1),eq=a.createBiquadFilter(),gain=a.createGain(),side=a.createStereoPanner()
   delay.delayTime.value=tap.time;eq.frequency.value=tap.cut;eq.Q.value=-3
   gain.gain.value=tap.level;side.pan.value=tap.pan
   input.connect(delay).connect(eq).connect(gain).connect(side).connect(out)

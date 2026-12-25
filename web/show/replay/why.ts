@@ -6,7 +6,7 @@
 import {tr} from '../../../content/text'
 import type {Course} from '../../../content/courses'
 import type {Cause} from '../../../content/ride-events'
-import {reason} from '../facts'
+import {reason,type Why as Reason} from '../facts'
 import type {Jump} from '../moments'
 import type {At,Effort,Stock} from './stock'
 export type Part='distance'|'aid'|'balance'|'line'|'angle'|'slow'
@@ -70,6 +70,12 @@ export function study(c:Course,film:Stock,effort:Effort):Study{
  }
  s.why=causeOf(j,g.w,j.touched||j.wet)
  s.say=words(s,j);return s
+}
+// The same reason as the two at the microphone call it. A horse that slipped or did not
+// trust the fence has no word there.
+export function spokenWhy(s:Study):Reason|undefined{
+ if(s.why==='distance')return s.take?.call==='right'?undefined:s.take?.call
+ return ({aid:'early',angle:'line',impulsion:'slow',heat:'fast',turn:'turn',balance:'balance',line:'line',slow:'slow',fast:'fast',tired:'tired',sight:'sight',rider:'rider'} as Partial<Record<Why,Reason>>)[s.why]
 }
 const m=(n:number)=>Math.abs(n).toFixed(Math.abs(n)<.995?2:1),pc=(n:number)=>Math.round(100*n),cm=(n:number)=>Math.max(1,Math.round(Math.abs(n)*100))
 type Facts={s:Study,j:Jump}
