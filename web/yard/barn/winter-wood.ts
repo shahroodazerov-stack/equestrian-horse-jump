@@ -8,20 +8,26 @@ const {sin,cos,max,round}=Math,W=8192,H=910,ground=.9      // the horizon lies n
 type Canvas=HTMLCanvasElement
 const canvas=(w:number,h:number)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 // One tree, white where the light falls on it and grey behind, 420 points high. It is dyed when it is put into its row.
-function tree(seed:number,kind:'broad'|'birch'|'slim'){
+function tree(seed:number,kind:'broad'|'birch'|'slim'|'bush'|'fir'){
  const c=canvas(340,430),g=c.getContext('2d')!,r=rand(seed*733+11);g.lineCap='round'
  const limb=(x:number,y:number,a:number,long:number,w:number,level:number)=>{
   const n=level<2?5:3;let u=x,v=y,t=a
   for(let i=1;i<=n;i++){
    t+=(r()-.5)*(level<1?.10:.42)+(kind==='birch'&&level>1?.10*Math.sign(sin(t)||1):0);const s=long/n,p=u+s*sin(t),q=v-s*cos(t),k=w*mix(1,.66,i/n)
-   const shade=kind==='birch'&&level<1?mix(150,205,r()):mix(62,104,r())-level*3
+   const shade=kind==='birch'&&level<1?mix(118,170,r()):mix(44,84,r())-level*2
    g.strokeStyle=`rgb(${shade},${shade*(kind==='birch'&&level<1?.985:.93)},${shade*(kind==='birch'&&level<1?.95:.86)})`;g.lineWidth=max(.42,k);g.beginPath();g.moveTo(u,v);g.lineTo(p,q);g.stroke()
    if(k>2.4){g.strokeStyle='rgba(28,24,22,.55)';g.lineWidth=k*.45;g.beginPath();g.moveTo(u+k*.24,v);g.lineTo(p+k*.24,q);g.stroke();if(kind==='birch'&&r()<.7){g.fillStyle='rgba(20,17,15,.8)';g.fillRect(u-k*.4,v-s*r(),k*.7*r()+.6,1.1)}}
    u=p;v=q;if(level<6&&i>(level<1?(kind==='slim'?3:2):0)&&r()<(level<1?.9:.78))limb(u,v,t+(r()<.5?-1:1)*mix(.38,1.02,r()),long*mix(.36,.60,r()),k*.52,level+(r()<.6?1:2))
   }
   if(level<6){const m=level<1?4:2;for(let k=0;k<m;k++)limb(u,v,t+(k-(m-1)/2)*mix(.34,.66,r())+(r()-.5)*.3,long*mix(.46,.70,r()),w*.56,level+1)}
  }
- limb(170,428,(r()-.5)*.08,kind==='broad'?128:kind==='birch'?190:205,kind==='broad'?8.6:kind==='birch'?4.6:5.2,0);return c
+ // A fir keeps its needles: boughs that hang, nearly black, and lighter where they end.
+ if(kind==='fir'){for(let i=0;i<620;i++){const u=r()**.72,y=22+400*u,out=(8+118*u**1.1)*mix(.45,1,r()),side=r()<.5?-1:1,v=mix(24,58,r()**1.6);g.strokeStyle=`rgb(${v*.92},${v},${v*.86})`;g.lineWidth=mix(1.2,4.4,r())*(.4+u);g.beginPath();g.moveTo(170,y-10-20*u);g.quadraticCurveTo(170+side*out*.6,y-6,170+side*out,y+mix(6,22,r())*(.4+u));g.stroke()}
+  // Its lowest boughs lie on the ground, or one looks under it as into a tent.
+  for(let i=0;i<170;i++){const x=170+(r()-.5)*170,v=mix(22,46,r());g.strokeStyle=`rgb(${v*.94},${v},${v*.86})`;g.lineWidth=mix(2,5,r());g.beginPath();g.moveTo(x,mix(352,404,r()));g.quadraticCurveTo(x+(r()-.5)*14,414,x+(x-170)*.16,430);g.stroke()}
+  return c}
+ if(kind==='bush'){for(let i=0;i<9;i++)limb(170+(r()-.5)*70,428,(r()-.5)*1.1,mix(90,190,r()),mix(1.6,3.2,r()),2);return c}
+ limb(170,428,(r()-.5)*.08,kind==='broad'?128:kind==='birch'?190:205,kind==='broad'?6.2:kind==='birch'?3.2:3.6,0);return c
 }
 const dyed=(t:Canvas,colour:string,much:number)=>{const c=canvas(t.width,t.height),g=c.getContext('2d')!;g.drawImage(t,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=much;g.fillStyle=colour;g.fillRect(0,0,c.width,c.height);return c}
 let known:Canvas|undefined
@@ -32,22 +38,22 @@ export function winterWood(photo:HTMLImageElement):Canvas{
  const high=(u:number)=>{const x=((u%1)+1)%1*512;let a=0;for(let k=-3;k<=3;k++)a+=tops[(Math.floor(x)+k+512)%512];return (y0-a/7)/228*H}
  const out=canvas(W,H),g=out.getContext('2d')!,base=H*ground
  // What is behind the trunks: the photograph without its green and without its light, thinning out upwards.
- g.filter='saturate(.16) brightness(.36) sepia(.26)';g.drawImage(photo,0,0,W,H);g.filter='none'
+ g.filter='saturate(.16) brightness(.44) sepia(.26)';g.drawImage(photo,0,0,W,H);g.filter='none'
  {const cut=canvas(1024,228),k=cut.getContext('2d')!,r=rand(41),img=k.createImageData(1024,228);let lift=0
-  for(let x=0;x<1024;x++){lift=lift*.86+(r()-.5)*.16;const tall=high(x/1024)/H*228,wood=clip((tall-16)/16);for(let y=0;y<228;y++){const up=(y0-y)/max(1,tall),keep=mix(1,1-clip((up-.20-lift)/.40)*.95,wood);img.data[4*(y*1024+x)+3]=255*keep}}
+  for(let x=0;x<1024;x++){lift=lift*.86+(r()-.5)*.16;const tall=high(x/1024)/H*228,wood=clip((tall-16)/16);for(let y=0;y<228;y++){const up=(y0-y)/max(1,tall),keep=mix(1,1-clip((up-.10-lift)/.26)*.97,wood);img.data[4*(y*1024+x)+3]=255*keep}}
   k.putImageData(img,0,0);g.globalCompositeOperation='destination-in';g.drawImage(cut,0,0,W,H);g.globalCompositeOperation='source-over'}
- const kinds=['broad','slim','birch','broad','slim','broad','slim','broad'] as const,trees=kinds.map((k,i)=>tree(i+3,k)),r=rand(1207)
- for(const [step,size,colour,much] of [[19,.98,'#71777f',.84],[25,.95,'#575a5f',.72],[37,.92,'#3d3a38',.62],[64,.86,'#28231f',.52]] as const){
+ const kinds=['broad','slim','broad','birch','slim','broad','fir','slim','broad','bush','bush','bush'] as const,trees=kinds.map((k,i)=>tree(i+3,k)),r=rand(1207)
+ for(const [step,size,colour,much] of [[27,.98,'#7d838a',.84],[36,.96,'#56585c',.74],[50,.94,'#34302e',.66],[92,.92,'#1c1815',.55]] as const){
   const row=trees.map(t=>dyed(t,colour,much))
   for(let x=0;x<W;x+=step*mix(.55,1.5,r())){
    const tall=high(x/W);if(tall<70)continue
-   const i=Math.floor(r()*row.length),h=tall*size*mix(.74,1.12,r()),w=h*.79*mix(.85,1.15,r()),y=base+mix(2,9,r());g.save();g.translate(x,y);if(r()<.5)g.scale(-1,1);for(const o of [0,x<w?W:x>W-w?-W:0]){if(o||!g.canvas)g.translate(o,0);g.drawImage(row[i],-w/2,-h,w,h);if(!o)continue}g.restore()
+   const low_=r()<.42,i=low_?9+Math.floor(r()*3):step>40&&r()<.05?6:[0,1,2,3,4,5,7,8][Math.floor(r()*8)],h=low_?mix(50,150,r()**1.4):tall*size*mix(.72,1.20,r()),w=h*(i===6?.56:.79)*mix(.85,1.15,r()),y=base+mix(2,9,r());g.save();g.translate(x,y);if(r()<.5)g.scale(-1,1);for(const o of [0,x<w?W:x>W-w?-W:0]){if(o||!g.canvas)g.translate(o,0);g.drawImage(row[i],-w/2,-h,w,h);if(!o)continue}g.restore()
   }
  }
  // Brambles, dead bracken and young trees stand over the feet of the trunks, or they stand there like pillars.
  for(let i=0;i<9000;i++){
   const x=W*r(),tall=high(x/W);if(tall<70)continue
-  const l=mix(5,30,r()**2.2),a=(r()-.5)*1.5,v=mix(34,82,r()),y=base+6-r()*5;g.strokeStyle=`rgba(${v*1.12},${v},${v*.82},${mix(.35,.85,r())})`;g.lineWidth=mix(.6,1.7,r());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l*.3*a,y-l*.7,x+l*a,y-l);g.stroke()
+  const l=mix(5,30,r()**2.2),a=(r()-.5)*1.5,v=mix(26,64,r()),y=base+6-r()*5;g.strokeStyle=`rgba(${v*1.12},${v},${v*.82},${mix(.35,.85,r())})`;g.lineWidth=mix(.6,1.7,r());g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l*.3*a,y-l*.7,x+l*a,y-l);g.stroke()
  }
  return known=out
 }

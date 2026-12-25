@@ -52,7 +52,7 @@ export function litter(few:boolean){
  const m=new T.Matrix4(),N=V(),A=V(),S=V(),P=V(),feet:[number,number][]=[],basis=(q:Lies,lift:number,tall:number)=>{
   // A tuft is as long as an arm. One that lay beside the hoof reached right over it, and the leg ended in straw as a black post. Where
   // he stands they are pushed aside: none is longer than the way from its middle to the wall of the hoof.
-  let free=9;for(const [x,z] of feet)free=min(free,hypot(q.x-x,q.z-z));const fits=clip(2*max(.02,free-.140)/q.long,.10,1)
+  let free=9;for(const [x,z] of feet)free=min(free,hypot(q.x-x,q.z-z));const fits=clip(2*max(.01,free-.175)/q.long,.05,1)
   normal(q.x,q.z,N);const h=at(q.x,q.z),low=clip((base[q.k]-seen[q.k])/.09),up=clip((seen[q.k]-base[q.k])/.06),long=q.long*fits,wide=q.thick*(tall===q.long?fits:1)
   // What is lain on is flat. What is pushed up at the edge stands on end.
   A.set(cos(q.a),0,sin(q.a));A.addScaledVector(N,-A.dot(N)).normalize().addScaledVector(N,q.tip*(1-.85*low)*(1+1.1*up)).normalize();S.crossVectors(A,N).normalize();N.crossVectors(S,A)
@@ -88,7 +88,7 @@ export function litter(few:boolean){
     // that went straight down into deep straw ended there like a black post.
     if(foot){if(q.y>.17)continue
      const i0=max(0,Math.ceil((q.x-.42-box.x)/dx)),i1=min(nx,floor((q.x+.42-box.x)/dx)),j0=max(0,Math.ceil((q.z-.42-box.z)/dz)),j1=min(nz,floor((q.z+.42-box.z)/dz)),fast=min(1,dt*7)
-     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.15-.05*rough[k])/.20),y=mix(.004+.003*rough[k],base[k],u*u*(3-2*u));if(d>.41)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
+     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*w+i,d=hypot(box.x+i*dx-q.x,box.z+j*dz-q.z),u=clip((d-.175-.05*rough[k])/.20),y=mix(.004+.003*rough[k],base[k],u*u*(3-2*u));if(d>.41)continue;held[k]=1;if(y<now[k]-.001){now[k]+=(y-now[k])*fast;most[k]=max(most[k],.7*(base[k]-y));moves=true}}
      continue}
     const reach=R+.20,sinks=R<.1?.115:R<.16?.15:1,k0=at(q.x,q.z);if(q.y-R>k0+.12)continue
     const i0=max(0,Math.ceil((q.x-reach-box.x)/dx)),i1=min(nx,floor((q.x+reach-box.x)/dx)),j0=max(0,Math.ceil((q.z-reach-box.z)/dz)),j1=min(nz,floor((q.z+reach-box.z)/dz)),into=clip((k0-(q.y-R))/.10)
