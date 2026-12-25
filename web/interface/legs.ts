@@ -58,7 +58,8 @@ export class Word{
    const held=(last!.tick-this.from)/120,miss=missOf(s[St.Beat],beside(this.phase,this.rate,held),held);this.from=0
    if(s[6]>=3&&s[19]<0){
     this.row=miss&&miss===this.kind?this.row+1:miss?1:0;this.kind=miss
-    if(this.row>1)this.said=t;else if(!miss)this.said=-9
+    // Another mistake than the last one: the old word goes, and the new one needs its second time.
+    this.said=this.row>1?t:-9
    }
   }
   if(this.from&&s[0]-this.from>stays*120){this.kind='held';this.row=2;this.said=t}
