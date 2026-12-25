@@ -43,6 +43,7 @@ import {stays} from './ladder-page'
 import {takeSoon} from './taken'
 import {clockWords} from './clock-page'
 import {twoWords} from './duel-page'
+import {betterOver} from '../ride/better'
 import './stage.css'
 import './after.css'
 export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
@@ -134,7 +135,7 @@ export function after(){
  const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?timeOf(c,r.time)+' s':record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
- const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:[stays(ride),again?.text,day?.next,own||q.filed?'':nightWords()||lineWords(a.clear),...notes].filter(Boolean)[0]??''
+ const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:[stays(ride),again?.text,day?.next,own||q.filed?'':nightWords()||betterOver(ride)||lineWords(a.clear),...notes].filter(Boolean)[0]??''
  // Two riders have the seconds in the row already. Against the clock it is the turn that cost most.
  const because=atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>

@@ -219,7 +219,9 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    times(7*e,a=>{const q=(.3+.7*r())*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.5+.9*r())*e,2.2,.09,.36+.2*r(),.55+.3*r(),pond,1.1,.34,.08,.05)})
    drip(m,y,e,f,b,r,times)
   }else if(ground==='sand'){
-   const e=kick?1.32*pace*(hind?1:.55):m.landing?1.42:.12+.66*pace
+   // Half a ton that comes down on one forefoot drives out a crown of sand, and the hind feet that
+   // lift it over a fence dig in and throw a spadeful behind them. More of it, and faster.
+   const h=(kick?m.push:m.hard)??0,e=(kick?1.32*pace*(hind?1:.55):m.landing?1.42:.12+.66*pace)*(1+.34*h),n=1+1.9*h
    if(e<.05)return
    if(wet>.12){mire(e,.62-.30*clip(wet*1.8),clump,grain);return}
    if(kick){
@@ -236,7 +238,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    times(26*e,a=>{const q=(.3+2.*r())*e;fly('clod',Math.cos(a)*q+.3*e,Math.sin(a)*q,(.5+1.7*r())*e,.6,.0025+.009*r()**2,.0035,.8,clump,.8+.5*r(),1.,.07)})
    times(3*(1-damp)*e,a=>{const q=(.3+.5*r())*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.25+.4*r())*e,3.,.07,.26+.12*r(),.6,grain,1.04,.16,.07,.05)})
   }else{
-   const e=kick?1.25*clip((m.speed-2.8)/4.2)*(hind?1:.42):(m.landing?1.15:.06+.36*pace)
+   const e=kick?1.25*clip((m.speed-2.8)/4.2)*(hind?1+.7*(m.push??0):.42):(m.landing?1.15+.6*(m.hard??0):.06+.36*pace+.4*(m.hard??0))
    if(e<.05)return
    if(wet>.42)mire(e*.7,.5,loam,loam)
    // Studs lift crumbs of soil with the grass still on them.

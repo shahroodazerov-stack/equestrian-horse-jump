@@ -36,10 +36,11 @@ check('he rides the one aid himself, and only that one',()=>{
  }
  assert.equal(helpOn({...homeRide('turn'),id:'school'},{help:0,cues:true} as any,25),packAssists(presets.guided))
 })
+// Five strides instead of six ask for less push on riding 30, whose horse keeps what he has.
 function ride(skill:Skill,who:'pace'|'good'|'near',seed:number,v=measured):Ride{
  const c=homeRide(skill,110,v>=ownBody),as=riders[who],k={...as,help:helpAtHome(skill,unpackAssists(packAssists({...as.help,turn:true},v)))},run=new Run(cores.get(v)!,c,0,packAssists(k.help,v),0,0,undefined,{version:v,mount:neutral}),man=new Rider(c,k,seed)
  man.told=i=>c.g[i]?.part===2?askedOf(c,c.g[i].num):undefined
- while(!run.finished&&run.s[0]<120*150){const n=askedOf(c,c.g[run.s[24]]?.num??0);if(n)man.fast=who==='pace'?0:(6-n)*(n>6?.9:.5);run.step(man.ride(run.s))}
+ while(!run.finished&&run.s[0]<120*150){const n=askedOf(c,c.g[run.s[24]]?.num??0);if(n)man.fast=who==='pace'?0:(6-n)*(n>6?.9:v<30?.5:.1);run.step(man.ride(run.s))}
  return run.finish(run.finished?0:6)
 }
 const right=(r:Ride)=>counted(skillOf(r.c)!,r.c,r.events as Told[])

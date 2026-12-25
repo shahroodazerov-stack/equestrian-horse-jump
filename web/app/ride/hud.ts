@@ -199,7 +199,7 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
- const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help),beside=own?word.look(run.s,run.rec.steps):undefined
+ const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help,run.version>=30&&app.course.mode!==2),beside=own?word.look(run.s,run.rec.steps):undefined
  if(beside&&!beating()&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
