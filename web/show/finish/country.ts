@@ -53,7 +53,8 @@ export function countryLens(c:Course,path:readonly P[],g:Ground,sun?:P):Long|und
  return best
 }
 export type Crane={see:(t:number,x:number,v:number)=>{at:At,to:At,fov:number,away:number}}
-// It begins at the height of his boot in front of him, lets him go by, and goes up behind him.
+// It begins at the height of his shoulder in front of him, above the bracken, lets him go by, and
+// goes up behind him.
 // What the land is known for lies in the picture if it can be seen from there, and otherwise
 // the way into it that is the longest.
 export function countryCrane(c:Course,path:readonly P[],g:Ground):Crane|undefined{
@@ -67,7 +68,7 @@ export function countryCrane(c:Course,path:readonly P[],g:Ground):Crane|undefine
  for(const far of [8.5,10.5,13])for(let k=0;k<48;k++){
   const a=k*PI/24,p:P=[mid[0]+far*sin(a),mid[1]+far*cos(a)];if(g.near(p[0],p[1])>mown)continue
   if(min(...path.map(q=>hypot(q[0]-p[0],q[1]-p[1])))<5.2)continue
-  const at=spot(g,p,1.5);if([from,mid,end].some(q=>over(g,at,spot(g,q,1.3))<0))continue
+  const at=spot(g,p,2.1);if([from,mid,end].some(q=>over(g,at,spot(g,q,1.3))<0))continue
   const high=spot(g,p,9.5),to=atan2(end[0]-p[0],end[1]-p[1]),first=atan2(from[0]-p[0],from[1]-p[1]),pan=abs(atan2(sin(to-first),cos(to-first)))
   // One of the sights, in the outer third of the picture at the end.
   const sight=max(0,...known.map(q=>{const d=hypot(q.at[0]-high[0],q.at[2]-high[2]),off=atan2(q.at[0]-high[0],-(q.at[2]-high[2]))-to,b=abs(atan2(sin(off),cos(off)));return d<60||d>1500||b>.5||over(g,high,[q.at[0],q.at[1]+q.tall*.3,q.at[2]],-1)<0?0:min(1,q.tall/d*6)}))
