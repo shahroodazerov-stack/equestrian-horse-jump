@@ -7,6 +7,7 @@ import {canvasTexture} from './mesh'
 import {pick,withLite} from './lite'
 import {weave} from './cloth'
 import {dress,sewn} from './costume/leather'
+import {bootColours,legBoot} from './costume/leg-boot'
 import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
@@ -116,16 +117,6 @@ function fleece(tone:T.Color){
   diffuseColor.rgb=tone0*clamp(.86+.5*(pl.b-.5)+.35*(pm.b-.5),.35,1.15)*deep_;
  `,'',`normal=trim.g>.5?bend(normal,-vViewPosition,at,lock_*.9+(pm.xy*2.-1.)*.5):bend(normal,-vViewPosition,at,(pl.xy*2.-1.)*1.2+(pm.xy*2.-1.)*.9);`)
 }
-function guard(tone:T.Color){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.5,clearcoat:.12,clearcoatRoughness:.4,side:T.DoubleSide})
- return dress(m,'guard',{hideTile:{value:weave('hide')},tone0:{value:tone},soilTone:{value:new T.Color(0x6b553b)}},'uniform sampler2D hideTile;uniform vec3 tone0,soilTone;vec3 tile_;',`
-  tile_=texture2D(hideTile,at*8.).rgb;float grime=texture2D(hideTile,at*1.9+.21).b;float edge=trim.r*.1;
-  vec3 tone=tone0*(.35+1.05*trim.a)*(1.+.3*(tile_.b-.5));
-  float seam=smoothstep(.0012,.0004,abs(edge-.0075))*step(.5,trim.g);tone*=1.-.35*seam;
-  float dust=smoothstep(.46,.10,at.y)*smoothstep(.35,.75,grime+.25*tile_.b);
-  diffuseColor.rgb=mix(tone,soilTone*.55,.38*dust);
- `,'roughnessFactor+=.2*(tile_.b-.5)+.22*dust;','normal=bend(normal,-vViewPosition,at,(tile_.xy*2.-1.)*.6);')
-}
 function crochet(tone:T.Color,trimTone:T.Color,jewelled:boolean){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,sheen:.5,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.35),side:T.DoubleSide})
  return dress(m,'knit',{knitTile:{value:weave('knit')},tone0:{value:tone},tone1:{value:trimTone},jewels:{value:Number(jewelled)}},'uniform sampler2D knitTile;uniform vec3 tone0,tone1;uniform float jewels;vec3 kn;vec4 stone_;',`
@@ -194,7 +185,7 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   cloth:()=>quilt(padArt(k,cloth),binding,o.quilt),
   rope:()=>twisted(cord,binding),
   fleece:()=>fleece(dress?new T.Color().setRGB(.74,.73,.70):new T.Color().setRGB(.70,.665,.60)),
-  boot:()=>guard(k.mode===2?guards.getHex()===0x151313?cloth.clone().lerp(black,.35):guards:guards.getHex()===0x151313?black.clone().multiplyScalar(1.35):guards),
+  boot:()=>{const {shell,stripe}=bootColours(guards,cloth,binding);return legBoot(shell,stripe,o.boots==='open')},
   knit:()=>crochet(cap,new T.Color(o.edge),o.bonnet==='silver'),
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }

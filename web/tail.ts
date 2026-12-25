@@ -247,7 +247,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // farther down: so the hanks come one after the other and the tail parts when it turns round.
   // Over a fence the air is thrown into it from below, and after the landing it comes down in pieces.
   const apart=(touch>-.3?.95*Math.exp(-(((touch-.16)/.17)**2)):0)*(1-.8*still)*(1-.8*wet)
-  const slow=(1-.75*still)*(1-.65*wet),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
+  // And there no hank stays long behind the core, or the last of them still stand up when he canters on.
+  const slow=(1-.75*still)*(1-.65*wet)*(1-.75*(fence??0)),away=(level?.024:.046)*drive*gait.canter*(1-still)*(1-.8*wet)
   whole.fill(0)
   strung.forEach(({one,two,f,out,hank,late},c)=>{
    const H=hanks[hank]
@@ -376,7 +377,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // rocks under it and no more, so that the angle between them hardly changes, and all else is left to the ropes.
   // The wave without ropes, far away and on LOW, has its own lines over a fence and takes part of this between them.
   const carries=strings?ease(clip(1.4*Math.max(gait.canter,k))):.7*bound*ease(clip((touch-.55)/.35))*(1-ease(clip(prepare*1.6))),croup=backPitch+(carries?leans():0)
-  const aloft=air?.36*ease((air-.30)/.45)-.16*ease(air/.10)*(1-ease((air-.10)/.35)):0,down_=touch>0&&touch<1?(.36+.12*effort)*(1-ease((touch-.06)/.36)):0
+  const aloft=air?.36*ease((air-.30)/.45)-.16*ease(air/.10)*(1-ease((air-.10)/.35)):0,down_=touch>=0&&touch<1?(.36+.12*effort)*(1-ease((touch-.06)/.36)):0
   const borne=(f:number,delay:number)=>{
    const x=felt(f,delay),mine=x>0?.95*room*Math.tanh(x/room):x,loose_=ease((f-.10)/.30)
    return -(.51+.20*(1-carriage))-.62*ease(f/.27)-.16*ease((f-.20)/.5)+(aloft+down_)*(1-.7*loose_)+backPitch-.38*(1-loose_)*croup+(.01+.13*loose_)*bound*waveAt(4.6+3.6*f+.5*delay)+mine+(turn?turn*.5:0)

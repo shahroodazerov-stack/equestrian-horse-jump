@@ -23,7 +23,9 @@ all.forEach((r,i)=>{const q=all[i-1];if(q&&r.phase<q.phase-.5){if(open.length>30
 const wave=(l:Row[],k:'hipRoll'|'hipTurn'|'chestRoll'|'chestTurn')=>{const a=l[0][k],b=l[l.length-1][k],n=l.length-1;return l.map((r,i)=>r[k]-a-(b-a)*i/n)}
 // The part of a wave that repeats once a stride, with the place where it stands highest.
 const first=(v:number[])=>{let c=0,s=0;v.forEach((x,i)=>{const p=2*Math.PI*i/v.length;c+=x*Math.cos(p);s+=x*Math.sin(p)});return {c:2*c/v.length,s:2*s/v.length}}
-const steady=strides.filter(l=>l.every(r=>r.lead===l[0].lead)&&Math.abs(l[0].turn-l[l.length-1].turn)<.12&&Math.abs(l[0].turn)<.25)
+// Steady is one whose curve is the same all the way through: where he is turned in the middle of a
+// stride the horse leans, and that lean is not what the stride does.
+const steady=strides.filter(l=>l.every(r=>r.lead===l[0].lead)&&span(l.map(r=>r.turn))<.12&&Math.abs(l[0].turn)<.25)
 assert(steady.length>=6,'The ride has only '+steady.length+' steady strides')
 for(const l of steady){
  hold('hips roll at '+l[0].tick,span(wave(l,'hipRoll')),4.2,12);hold('hips turn at '+l[0].tick,span(wave(l,'hipTurn')),4.5,14)

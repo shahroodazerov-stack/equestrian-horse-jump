@@ -127,6 +127,11 @@ function leafage(map:T.Texture,air:T.IUniform,season=false,fine=false){
     openness=leafy.r;thin=step(.02,leafy.a);
     diffuseColor.rgb=c.rgb;`)
    .replace('#include <color_fragment>','')
+   // A leaf seen from behind has light on its other side all the same: its way up stays up, and only what is level turns to the eye.
+   .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
+    #ifdef SEASON
+    {vec3 up_=viewMatrix[1].xyz;normal-=2.*min(0.,dot(normal,up_))*up_;}
+    #endif`)
    .replace('#include <roughnessmap_fragment>',season?'float roughnessFactor=mix(.96,.84,thin);':'float roughnessFactor=mix(.92,.58,thin);')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;')
  }

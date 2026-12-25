@@ -8,15 +8,32 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Metres that the trunk is higher than in the core. On the ground it follows the last stride, phase, and how far he
 // is prepared: every one of them ends at 1 as he goes off, however far from the fence that is, so the flight takes
 // over without a step. time is the seconds since then, below nought on the ground. It is over before the hind legs
-// are long, or they would lose the ground too soon. Who says no is not prepared, and nothing of it is left.
-export const rears=(ready:number,phase:number,time:number)=>time<0?.128*smooth((phase-.58)/.42)*smooth((ready-.35)/.55):(.128+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
+// are long, or they would lose the ground too soon.
+// Who does not go off after all, because he says no or takes another short stride, comes down again over the beginning of the
+// next one: the croup fell by 21 cm from one picture to the next.
+const last=(phase:number,from:number)=>smooth((phase-from)/(1-from))+1-smooth(phase/.30)
+// The stride of the core stands still from the tick on in which he goes off. The wave that it sends through his back does not: it runs out.
+// Shares of a stride, rate: strides a second.
+export const coasts=(rate:number,time:number)=>time<0?0:rate*.03*(1-Math.exp(-time/.03))
+// In the air the core lets go of the preparation in a fifth of a second. This is what it was as he went off: ready is the state in the air.
+export const was=(ready:number,time:number)=>ready+5*(time+1/120)*smooth(ready/.15)
+export const rears=(ready:number,phase:number,time:number)=>time<0?.128*last(phase,.58)*smooth((ready-.35)/.55):(.128*smooth((was(ready,time)-.35)/.55)+.045*smooth(time/.075))*(1-smooth((time-.055)/.135))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
-const pushes=(ready:number,phase:number)=>smooth((phase-.50)/.50)*smooth((ready-.40)/.45)
-export const stretches=(ready:number,phase:number,time:number)=>.20*(time<0?pushes(ready,phase):1-smooth(time/.19))
+const pushes=(ready:number,phase:number)=>last(phase,.50)*smooth((ready-.40)/.45)
+export const stretches=(ready:number,phase:number,time:number)=>.20*(time<0?pushes(ready,phase):went(ready,time))
+// How much of all that there was as he went off. Now and then he goes off without having got ready at all, and then there is nothing
+// to let go of: croup and head fell by 5 cm in that tick.
+const went=(ready:number,time:number)=>smooth((was(ready,time)-.40)/.45)*(1-smooth(time/.19))
+// A horse that is strung out or runs on the forehand goes with a low neck. He cannot leave the ground like that: as he gets ready he takes
+// it up, and most of what the reins and his balance took off it since `neck` comes back. Behind the first fence of a double he went to the
+// second with his neck as low as his back.
+export function raises(m:{neck:number},neck:number,ready:number,time:number){
+ if(m.neck<neck)m.neck+=(neck-m.neck)*.75*smooth(((time<0?ready:was(ready,time))-.10)/.75)
+}
 // How much of the neck that he carries between two fences is there: none from the push until he has landed, for over a
 // fence he makes himself long, and all of it again when he canters on. landing: seconds since the forefeet touched.
-export const carries=(ready:number,phase:number,air:boolean,landing:number)=>air?0:(1-pushes(ready,phase))*smooth((landing-.12)/.5)
+export const carries=(ready:number,phase:number,air:boolean,landing:number,time=Infinity)=>air?time<.19?(1-smooth((was(ready,time)-.40)/.45))*(1-smooth(time/.19)):0:(1-pushes(ready,phase))*smooth((landing-.12)/.5)
 // Metres that the trunk is higher on top of that in a steep jump, close under the fence and out of a slow canter: the
 // more he stands up in front, the farther the croup would go down behind the saddle, and he would sit after all.
 export const keeps=(pitch:number,time:number)=>time<0?0:.07*smooth((pitch-.26)/.22)*smooth(time/.10)*(1-smooth((time-.17)/.20))
@@ -24,6 +41,6 @@ export const keeps=(pitch:number,time:number)=>time<0?0:.07*smooth((pitch-.26)/.
 // less of it is let through, and 54 it never reaches. stands: the angle that it would have.
 const free=.88,room=.17
 export function bows(stands:number,ready:number,air:boolean,time:number){
- const over=stands-free,w=air?1-smooth((time-.10)/.30):smooth((ready-.25)/.55)
+ const over=stands-free,got=smooth(((air?was(ready,time):ready)-.25)/.55),w=air?Math.max(got,smooth(time/.12))*(1-smooth((time-.10)/.30)):got
  return over>0?w*(over-room*Math.tanh(over/room)):0
 }

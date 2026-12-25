@@ -27,7 +27,7 @@ const id='yard-homecoming',none={x:0,y:0,on:false,down:false}
 let n:Night|undefined,then:(()=>void)|undefined,seen='',set:Stage|undefined,play:Coming|undefined,hands:Input|undefined,hear:ReturnType<typeof voices>|undefined,turn=0,running=false,showing=false,told=false,black=false,left=false,waits=0,shut=false,quiet=9,ends:AbortController|undefined,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen===id)f()},ms))}
 // Shown where the barn is drawn at all: not on the smallest setting, and in software only for whoever has asked for everything.
-const can=()=>!shut&&!low()&&!!app.view&&(!app.view.software||app.cfg.quality===3)
+const can=()=>!shut&&!low()&&!!app.view?.models()&&(!app.view.software||app.cfg.quality===3)
 gate.open=(on,night)=>{
  const q=can()?night??nightOf(app.disk?.career):undefined;if(!q||q.key===seen||app.screen===id)return false
  n=q;then=on;seen=q.key;open();return true
