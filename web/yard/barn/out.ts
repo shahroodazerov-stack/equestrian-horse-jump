@@ -6,6 +6,7 @@ import {plainTail,shadier,small,sooner,tidy,unseen} from '../homecoming/coarse'
 import {V,clip,mix,rand,withDetail} from '../../mesh'
 import {subject} from '../../broadcast'
 import {thrifty} from '../../lite'
+import {coat} from '../../../content/coats'
 import type {Horse} from '../../../content/wardrobe'
 import type {Build as Frame} from '../../horse/build'
 import {ease,loose,type Build,type Loose,type Temper} from '../loose'
@@ -37,13 +38,17 @@ export type OutOf=(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{lo
 const {PI,sin,cos,atan2,min,abs,exp}=Math
 const wrap=(a:number)=>atan2(sin(a),cos(a))
 const eyes={high:1.58,near:4.9,far:9.5,hand:1.12,fov:[33,46]}     // where you look from, in metres, and through what, wide and upright
+// Is the hair of his tail black? Then it mirrors more than it has colour.
+const inky=(id:string)=>{const c=new T.Color(coat(id).hair.mane);return c.r*.3+c.g*.6+c.b*.1<.03}
 export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  const {low}=quality,place=await meadow(r,quality,wish.hour,wish.week,wish.seed),{world,camera,outside:o}=place,q=rand(311+wish.seed%977),still=!!wish.still
  const sunAt=atan2(o.sun.z,o.sun.x),open=4.98
  // One looks across the light and a little into it: that is where the manes
  // glow. With a high sun nothing glows, and the near side of him was only dark: then one stands with the light over
  // one's shoulder. Of the two ways to do that, take the one with the open land in it.
- const away=o.low?1.05:1.85,view=abs(wrap(sunAt+away-open))<abs(wrap(sunAt-away-open))?sunAt+away:sunAt-away,ahead=V(cos(view),0,sin(view)),across=V(-ahead.z,0,ahead.x)
+ // In the evening the light comes from the side and a little from behind you: against it he was one brown shape, and the
+ // wood behind him as well. After sunset it is the pale sky one looks into.
+ const away=o.kind==='dusk'?1.05:o.low?1.95:2.20,view=abs(wrap(sunAt+away-open))<abs(wrap(sunAt-away-open))+.6?sunAt+away:sunAt-away,ahead=V(cos(view),0,sin(view)),across=V(-ahead.z,0,ahead.x)
  const herd:Sheep[]=[],palm=still?undefined:await loadThings().then(()=>openHand(world)),box={x0:field.x0,x1:field.x1,z0:field.z0,z1:field.z1}
  // The arm that is held out costs twice what it shows, once more for a shade that falls where nobody looks.
  for(const o of world.getObjectsByProperty('name','Sleeve'))o.castShadow=false
@@ -76,7 +81,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Whoever stands more than three and a half metres off through this lens needs only every fifth triangle: what is
   // left out moves his outline by less than a point of the picture. Nobody but the one at your hand is nearer.
   let beast:Sheep|undefined;const far=()=>min(at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position),beast?beast.face.distanceTo(camera.position):99)*2.4/camera.projectionMatrix.elements[5]
-  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.7,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root)
+  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.32,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root,inky(look.coat))
   // The shade of a mane falls on his own neck, and from ten metres on nobody sees it there.
   h.mane.traverse(o=>{const own=o.onBeforeShadow,after=o.onAfterShadow;if(!(o instanceof T.Mesh)||!o.castShadow)return;const g=o.geometry as T.BufferGeometry;let count=0;o.onBeforeShadow=function(...a){own.apply(this,a);count=g.drawRange.count;if(far()>6.5)g.drawRange.count=0};o.onAfterShadow=function(...a){g.drawRange.count=count;after.apply(this,a)}})
   subject(h.root);world.add(h.root)

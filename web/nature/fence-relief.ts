@@ -31,7 +31,7 @@ function depth(f:Figure,x:number,y:number):Hit{
  return {...top,off}
 }
 // The trunk with one or two figures in its front, on a second log. `ground`: what the bared wood was stained with.
-export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,size?:number,y?:number}[],ground:C=[.365,.225,.080]){
+export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,size?:number,y?:number}[],ground:C=[.315,.215,.115]){
  const {w,l,h,r,low,parts,low0,at,k}=b,R=Math.min(.315,(h-low0-.10)/2,(l+.62)/2-.04),y0=h-R,z0=-l/2,foot=(y0-R-low0)/2
  // Two logs below, side by side, and wedges: it stands where it was laid with the crane.
  if(foot>.04)for(const e of [.17,-.17])b.log(parts.bark,V(-w-.12-.1*r(),low0+foot,z0+e),V(w+.12+.1*r(),low0+foot,z0+e*1.05),max(.09,foot*1.08),.05,.98,.80+.16*r(),.012)
@@ -39,7 +39,7 @@ export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,
  // Posts behind, where they hide nothing; in front only a wedge under each end.
  for(const x of [-w+.34,w-.34]){b.log(parts.timber,V(x-.03,at(x,z0-R-.10)-.12,z0-R-.10),V(x+.02,y0+R*.2,z0-R*.96),.050,.05,1.05,1.02,.004);const y=at(x,z0+.40);b.log(parts.timber,V(x-.13,y+.02,z0+.43),V(x+.16,y+.07,z0+.36),.060,.3,1.05,1.05,.004)}
  // The whole front is peeled and hewn a little flatter than it grew, bark is left at both ends.
- const from=k.p.length,fine_=figures.every(o=>o.f.keen>5),step=low?.062:b.slim?.025:fine_?.038:.036,W=w-(b.slim?.02:.16),T_=1.02,nv=low?11:25
+ const from=k.p.length,fine_=figures.every(o=>o.f.keen>5),step=low?.062:b.slim?.025:fine_?.034:.028,W=w-(b.slim?.02:.16),T_=1.02,nv=low?11:32
  // The corners go where there is something to see: most to a head, some to a body, few to the plain wood between.
  const xs=[-W];{const fine=(X:number)=>{let q=.42;for(const {f,x:x0,flip=1,size=1} of figures){const x=flip*(X-x0)/size;if(abs(x)<f.wide*.54)q=max(q,x<f.keen?1.55*min(1.5,.85/size):1)}return q};while(xs[xs.length-1]<W-step*.4)xs.push(min(W,xs[xs.length-1]+step/(low?1:fine(xs[xs.length-1]))))}
  const nu=xs.length-1

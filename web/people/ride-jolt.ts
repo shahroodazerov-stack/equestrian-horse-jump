@@ -69,12 +69,19 @@ export function buck(t:number,a:number):Part{
   hold:[.25*a*thrown,.25*a*thrown],foot:[0,1].map(()=>[a*(-.07*thrown+.115*back),a*(.045*thrown+.01*back),.02*a*thrown]),grip:a*thrown,slack:.35*a*thrown
  }
 }
-// It lasts as long as the forehand of the horse is down, see stumble there.
-export function stumble(t:number,a:number):Part{
- const d=.34+.5*a,u=t/d,down=bell(u-.06,.42,.12,.60),after=bell(u-.74,.45,.20,1.1)
+// It lasts as long as the forehand of the horse is down, see stumble there: d seconds. The nose of the horse is lowest at
+// about .35 of a second. From a value of .45 on it is as good as on the sand, and nobody is a little frightened then.
+//
+// The reins pull his arms out and the trunk goes after them. The hand on the side of the leg that gave way goes into the
+// mane and props him there, the other one lets the leather run and comes up. He looks down for the horse. When it is on
+// its feet again he looks up first, sits back behind his heels, and takes the mane hand to the rein in the second stride.
+export function stumble(t:number,a:number,side=1):Part{
+ const d=.34+.5*a,u=t/d,down=bell(u-.06,.42,.12,.60),after=bell(u-.74,.45,.20,1.1),much=.30*a+.70*smooth(a/.45)
+ const prop=clip(1.35*much)*bell(t-.05,.17,d+.10,.62),free=much*bell(t-.09,.20,Math.max(.05,d-.32),.34),look=bell(t-.07,.20,.18,.34),up=bell(t-d-.02,.24,.30,.55)
  return {
-  pelvis:a*(.20*down-.13*after),chest:a*(.52*down-.24*after),ahead:a*(.055*down-.02*after),rise:.020*a*down,reach:a*(.20*down-.05*after),raise:a*(-.03*down+.05*after),
-  nod:a*(-.05*down+.09*after),hold:[.35*a*down,.35*a*down],foot:[0,1].map(()=>[a*(-.045*down+.085*after),.012*a*down,0]),grip:.6*a*down
+  pelvis:much*(.20*down-.13*after),chest:much*(.60*down-.22*after),ahead:much*(.055*down-.02*after),rise:.024*much*down,reach:much*(.20*down-.05*after),raise:much*(-.03*down+.05*after),
+  tip:side*.075*much*down,bend:side*.05*much*down,across:side*.018*much*down,
+  nod:much*(-.47*look+.13*up),hold:sides(side,prop,.30*free),foot:sides(side,[much*(-.045*down+.085*after),.012*much*down,.012*much*down],[much*(-.060*down+.085*after),.030*much*down,.008*much*down]),grip:.8*much*down,slack:.30*much*up
  }
 }
 export function stop(t:number,a:number,side=0):Part{
@@ -122,7 +129,7 @@ const within=(x:number,a:number,b:number)=>{
 }
 export function bounded(m:Jolt){
  m.across=within(m.across,-.150,.150);m.tip=within(m.tip,-.62,.62);m.bend=within(m.bend,-.30,.30);m.ahead=within(m.ahead,-.10,.24);m.rise=within(m.rise,-.03,.13)
- m.pelvis=within(m.pelvis,-.36,.62);m.chest=within(m.chest,-.58,.95);m.turn=within(m.turn,-.35,.35);m.tilt=within(m.tilt,-.30,.30);m.nod=within(m.nod,-.35,.35)
+ m.pelvis=within(m.pelvis,-.36,.62);m.chest=within(m.chest,-.58,.95);m.turn=within(m.turn,-.35,.35);m.tilt=within(m.tilt,-.30,.30);m.nod=within(m.nod,-.52,.35)
  m.reach=within(m.reach,-.10,.26);m.raise=within(m.raise,-.06,.12);m.grip=clip(m.grip);m.slack=clip(m.slack)
  m.foot.forEach(f=>{f[0]=within(f[0],-.22,.18);f[1]=within(f[1],-.05,.14);f[2]=within(f[2],-.05,.10)})
  return m
@@ -159,7 +166,7 @@ export function joltAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   if(e.type===H.Unseated)add(m,unseated(t,v,side||1))
   else if(e.type===H.Spook)add(m,spook(t,v,side||1))
   else if(e.type===H.Buck)add(m,buck(t,v))
-  else if(e.type===H.Stumble)add(m,stumble(t,v))
+  else if(e.type===H.Stumble)add(m,stumble(t,v,(e.limb??1)<2?-1:1))
   else if(e.type===H.Slip)add(m,slip(t,v,side||(((e.limb??0)<2)?-1:1)))
   else if(e.type===H.Refusal&&!side)add(m,stop(t,now?.85:.7,e.tick%2?1:-1))
   else if(e.type===H.RunOut){

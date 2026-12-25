@@ -17,11 +17,15 @@ export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T
  // Water in the eyes, see ride-face.ts.
  tears?:{value:number}}
 
-// The nine numbers of the light all round, read along any direction.
+// The nine numbers of the light all round, read along any direction. Beside photographs from lawns our skin was olive and under a
+// blue sky lilac, on the sand of Paris it had the colour of real skin. The light of the lawn meets the horse, his neck and the
+// rider's own lap before it meets a face, and whoever holds a camera sets it for faces. So two thirds of the colour that this
+// light has goes, at the same brightness, for skin, eyes, brows and hair.
 export const around=`
  vec3 soft_(vec3 n){
   #if defined(USE_LIGHT_PROBES)
-   return max(vec3(0.),getLightProbeIrradiance(lightProbe,n));
+   vec3 c=max(vec3(0.),getLightProbeIrradiance(lightProbe,n)),W=vec3(.30,.55,.15);
+   return mix(c,dot(c,W)*vec3(1.05,1.,.90),.65);
   #else
    return vec3(0.);
   #endif
@@ -44,7 +48,7 @@ export const footing=`
  float stand_=1.;
  void stands(int lamp_,vec3 full,vec3 lit){
   #if defined(USE_LIGHT_PROBES)&&NUM_DIR_LIGHTS>0&&NUM_DIR_LIGHTS<4
-   if(lamp_==0)stand_=mix(1.,.50,clamp(lit.g/max(full.g,1e-5),0.,1.)*smoothstep(.6,3.,full.g/max(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz).g,1e-3)));
+   if(lamp_==0)stand_=mix(1.,.62,clamp(lit.g/max(full.g,1e-5),0.,1.)*smoothstep(.6,3.,full.g/max(soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz).g,1e-3)));
   #endif
  }`
 // Look for shade from a hand's breadth further towards the sun, past the
@@ -201,7 +205,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      float z_=abs(body.z),front=step(-.03,body.x),fore=smoothstep(.024,.034,body.y)*smoothstep(.062,.044,z_),nose=smoothstep(.0145,.0085,z_)*smoothstep(.010,-.002,body.y)*smoothstep(-.050,-.043,body.y),lip=smoothstep(.030,.014,z_)*smoothstep(-.0470,-.0510,body.y)*smoothstep(-.0660,-.0600,body.y),chin=smoothstep(.022,.010,z_)*smoothstep(-.080,-.086,body.y)*smoothstep(-.108,-.098,body.y),temple=smoothstep(.052,.060,z_)*smoothstep(-.004,.010,body.y);
      float bone=.55*exp(-pow((z_-.046)/.011,2.)-pow((body.y+.019)/.008,2.));damp_=heat*front*max(max(max(fore,nose),bone),max(.85*lip,max(.65*chin,.7*temple)))*(1.-red_)*(.70+.30*s_.b);
      float cheek=exp(-pow((z_-.045)/.022,2.)-pow((body.y+.036)/.021,2.))*(1.-red_),tip=smoothstep(.016,.006,z_)*smoothstep(-.026,-.036,body.y)*smoothstep(-.052,-.044,body.y);
-     blood+=heat*(.80*cheek+.36*tip)*(.88+.24*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
+     blood+=heat*(.50*cheek+.24*tip+.16*front)*(.72+.56*s_.b);oil_=mix(oil_*(1.-.50*heat*cheek),1.,.75*damp_);
     }
     // Eyes that fill: the rims of the lids and the tip of the nose redden and shine. One drop may run down a cheek.
     flood_=min(abs(tears),1.);run_=0.;
@@ -223,7 +227,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     }
     // Brown pigment takes blue first, blood takes green. Deep skin shows its
     // blood less and its lips keep more brown.
-    vec3 brown_=vec3(.36,.58,.86)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
+    vec3 brown_=vec3(.36,.58,.86)*(.62+.38*deep),blood_=vec3(.055,.34,.31)*(1.-.45*deep);
     vec3 lips=mix(vec3(.27,1.02,.76),vec3(.05,.30,.19),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
     albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
@@ -281,24 +285,45 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      // How tightly the head itself is rounded, one over millimetres.
      curve_=under_<-.5?.05:clamp(round_,.006,.33);
     }`)
-   .replace('#include <lights_fragment_begin>',lamps('flesh(UNROLLED_LOOP_INDEX,directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
-    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.
+   .replace('#include <lights_fragment_begin>',lamps('flesh(UNROLLED_LOOP_INDEX,directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);'))
+   // After the maps, because by day web/light/bounce.ts puts the light of the very place there and leaves nothing of what was
+   // found before it. From that light a face takes how much there is, and the ways and the colour from here.
+   .replace('#include <lights_fragment_end>',`
+    #if defined(USE_LIGHT_PROBES)
+    {const vec3 W=vec3(.30,.55,.15);float here_=clamp(dot(irradiance,W)/max(dot(max(vec3(0.),getLightProbeIrradiance(lightProbe,geometryNormal)),W),1e-4),mix(.75,.85,clamp((1.-stand_)*2.6,0.,1.)),1.5);
+     // The less it sees, the more the light leans away from what stands in the way.
      // Between a face and the bright sand are the neck of the horse and his own chest. What looks down gets most of its light from the side, or the fold of a lid glows white.
-     'vec3 n1_=aside_(Ng_,mix(.6,.92,lid_)),n2_=aside_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3),mix(.6,.92,lid_));irradiance+=mix(soft_(n1_),soft_(n2_),clamp(1.45-open2_,0.,1.));{vec3 g_=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);float l_=dot(irradiance,vec3(.30,.55,.15)),s_=dot(g_,vec3(.30,.55,.15));/* Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. In the hollow of the eye it has met skin on its way, or a green lawn makes the lids olive. */irradiance=mix(irradiance,l_*mix(mix(vec3(1.055,1.,.89),vec3(1.04,.99,.95),lid_),g_/max(s_,1e-4),.30-.24*lid_),mix(mix(.72,.38,smoothstep(.45,1.,open2_)),.78,lid_));/* An ear is a cup of thin flesh. What light there is in it has come through its walls, and the blue sky made it green. */irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=stand_;}'))
+     vec3 n1_=aside_(Ng_,mix(.6,.92,lid_)),n2_=aside_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3),mix(.6,.92,lid_));irradiance=mix(soft_(n1_),soft_(n2_),clamp(1.45-open2_,0.,1.));
+     vec3 g_=soft_((viewMatrix*vec4(0.,-1.,0.,0.)).xyz);float l_=dot(irradiance,W),s_=dot(g_,W);
+     // Under a peak the light comes from the ground, the coat and the neck of the horse, not from the blue of the sky. In the hollow of the eye it has met skin on its way, or a green lawn makes the lids olive.
+     irradiance=mix(irradiance,l_*mix(vec3(1.12,.97,.88),g_/max(s_,1e-4),.30-.24*lid_),mix(mix(.78,.66,smoothstep(.45,1.,open2_)),.78,lid_));
+     // An ear is a cup of thin flesh. What light there is in it has come through its walls, and the blue sky made it green.
+     irradiance=mix(irradiance,l_*vec3(1.30,.93,.80),ear_*mix(.92,.45,smoothstep(.30,.85,open2_)));irradiance*=here_*stand_;
+     // In photographs half of a face in the shade is a seventh as bright as the sand behind it, and its hollows a third of that.
+     // Ours was twice as bright and even, like clay: nine numbers know no neck, no shoulders and no rider's own lap.
+     vec3 top_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;float mid_=.5*(dot(soft_(top_),W)+s_),down_=max(0.,-dot(mix(Ng_,normal,.5),top_));
+     float turn_=dot(soft_(normalize(mix(Ng_,normal,.7))),W)/max(mid_,1e-4);
+     irradiance*=1.40*pow(clamp(turn_,.35,1.7),1.5)*pow(clamp(open2_,.05,1.),.85)*(1.-.50*down_);}
+    #endif
+    #include <lights_fragment_end>`)
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*.8,0.,1.);k=mix(k,vec3(dot(k,vec3(.3,.55,.15))),max(.80*lid_,scalp_));vec3 many=a/(1.-k*(1.-a)*.85);
      // Light from all round has crossed more skin than light from one lamp.
      reflectedLight.indirectDiffuse*=many*mix(vec3(1.06,.985,.955),vec3(1.03,1.,.98),deep);
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);vec3 r_=reflect(-geometryViewDir,normal);
-     float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(a*a,1.,.25*a);
+     float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(pow(a,1.4),1.,.25*a);
      {vec3 near_=besideLens();if(near_.g>0.&&under_>-.5&&under_<.5&&meat_<.5){float w_=pow(clamp(.5+.5*dot(mix(Ng_,normal,.6),normalize(geometryViewDir+(viewMatrix*vec4(0.,.35,0.,0.)).xyz)),0.,1.),1.6)*mix(a,1.,.45);reflectedLight.directDiffuse+=near_*(1.+2.1*deep)*w_*albedo_*.31831;reflectedLight.directSpecular+=near_*w_*(.010+.022*pow(nv,6.)*(oil_+damp_))*dull_;}}
      // Wet skin seen from the side would mirror the lamps of a hall as a white line round the chin and in the fold of the lid.
-     float wet_=(.9+2.6*damp_*(1.-.8*smoothstep(.40,.80,1.-nv)))*mix(1.,.5,lid_);
+     // Deep skin lives from its sheen, but only where it looks at the sky: brow, cheekbone, bridge of the nose. Everywhere it is a grey veil.
+     float wet_=(mix(1.25,.70+2.3*smoothstep(-.05,.75,(vec4(r_,0.)*viewMatrix).y)*(.45+.55*oil_),deep)+2.6*damp_*(1.-.8*smoothstep(.40,.80,1.-nv)))*mix(1.,.5,lid_);
      reflectedLight.indirectSpecular*=mix(1.,stand_,.6)*seen*wet_*dull_*(under_<-.5?.45*open2_*(1.-.85*wet_back_):1.);
+     {// Below the peak a lid mirrors the lining and the horse, not the blue sky: it was lilac, as if painted. The sheen on a cheek
+      // keeps half of the colour of what stands round, or dark skin turns grey green beside a lawn.
+      reflectedLight.indirectSpecular=mix(dot(reflectedLight.indirectSpecular,vec3(.3,.55,.15))*vec3(1.04,.93,.80),reflectedLight.indirectSpecular,.5*smoothstep(.40,.90,open2_)*(1.-.8*lid_));}
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-50'
+ m.customProgramCacheKey=()=>'living-skin-65'
  return m
 }

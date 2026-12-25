@@ -21,7 +21,7 @@ from blooms import A, OUT, UP, Plant, bough, bronze, needles, unit
 
 SIZE = 2048
 SKY = A(0, 1, 0)
-wood = (.30, .20, .15)
+wood = (.215, .170, .145)
 
 
 def besom(g):
@@ -44,7 +44,7 @@ def spruce(g):
 
 
 # The four sprays: how many metres a cell is wide, how light it is on the whole, how often it is taken.
-sprays = [(spruce, .40, .080, .42), (blooms.twigs['firS'][1], .40, .070, .24), (blooms.twigs['cypressT'][1], .34, .074, .20), (besom, .42, .060, .14)]
+sprays = [(spruce, .40, .074, .50), (blooms.twigs['firS'][1], .40, .064, .27), (blooms.twigs['cypressT'][1], .34, .068, .18), (besom, .42, .040, .05)]
 
 
 def sheet(path):
@@ -52,7 +52,10 @@ def sheet(path):
     for i, (make, _, light, _) in enumerate(sprays):
         name = os.path.join(tmp, f'brush-{make.__name__}.png')
         if not os.path.exists(name): scene = scene or blooms.studio(1024, 12, False); g = Plant(700 + i); make(g); blooms.shoot(scene, g, name)
-        c, al = blooms.shrink(name, 512); c = blooms.decode(c) * (A(1.30, 1, .72) if make is not besom else 1); c = blooms.encode(np.clip(c * light / (c @ A(.2, .7, .1))[al[..., 0] > .5].mean(), 0, 1)); x, y = 1024 + i % 2 * 512, 1024 + i // 2 * 512; s[y:y + 512, x:x + 512] = np.concatenate([c, al], -1); print(make.__name__, 'covers', round(float(al.mean()), 2))
+        c, al = blooms.shrink(name, 512); c = blooms.decode(c)
+        # Needles that were cut last week have lost the blue of the living tree, and dust and wax make them greyer.
+        if make is not besom: y = (c @ A(.2, .7, .1))[..., None]; c = (y * .34 + c * .66) * A(1.24, 1, .86)
+        c = blooms.encode(np.clip(c * light / (c @ A(.2, .7, .1))[al[..., 0] > .5].mean(), 0, 1)); x, y = 1024 + i % 2 * 512, 1024 + i // 2 * 512; s[y:y + 512, x:x + 512] = np.concatenate([c, al], -1); print(make.__name__, 'covers', round(float(al.mean()), 2))
     Image.fromarray(np.round(np.clip(s, 0, 1) * 255).astype('u1'), 'RGBA').save(path, quality=88, alpha_quality=85, method=6, exact=True)
 
 
@@ -88,7 +91,7 @@ def metre(near):
     # The loose tips over the firm green, up to a hand and a half high, as the rules of the sport allow. A horse goes through them.
     for i in range(36 if near else 10):
         x = ((i + r.uniform(.1, .9)) / (36 if near else 10) - .5); x = ((x + .5) * 5 % 1) - .5; z = r.uniform(-.11, .11); tip = r.uniform(.105, .185) if i % 6 else r.uniform(.05, .10); long = r.uniform(.30, .40); lean = A(r.normal(0, .035), 0, .22 * z + r.normal(0, .012))
-        b.card(A(x, tip - long, z) - lean, A(x, tip, z) + lean, r.uniform(-.9, .9), k=int(r.choice(4, p=[.22, .22, .24, .32])), size=big * r.uniform(.62, .9), floor=-.44)
+        b.card(A(x, tip - long, z) - lean, A(x, tip, z) + lean, r.uniform(-.9, .9), k=int(r.choice(4, p=[.40, .30, .18, .12])), size=big * r.uniform(.62, .9), floor=-.44)
     # And the few that spring up again behind the shears.
     for i in range(6 if near else 2): x = (i + r.uniform(.1, .9)) / (6 if near else 2) - .5; b.card((x, -.22, r.uniform(-.09, .09)), (x + r.normal(0, .05), r.uniform(.03, .10), r.uniform(-.11, .11)), r.uniform(-.8, .8), k=int(r.choice([0, 1, 3])), size=r.uniform(.45, .65))
     return b.done()
