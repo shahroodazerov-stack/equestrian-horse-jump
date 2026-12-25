@@ -50,7 +50,7 @@ export const ring={...arc,
  pass:4,
  long:7,behind:4.3,late:.2,
  hold:9,sag:5,   // in a double it stays up, on a line of four strides it comes down
- aside:[.8,5],middle:.9,
+ aside:[.8,5],middle:.65, // it keeps a part of its place beside him, so that he does not cover the next fence
  grow:0,
  follows:.25,    // of his own rise, so much it goes up with him
  soft:7,         // and this heavily. Lower is heavier

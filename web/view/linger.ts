@@ -1,6 +1,6 @@
 // When a rail goes, the lens waits for it. It stops short of the fence and looks down a little,
 // so that one sees the pole leave its cups and fall while he gallops on, and then it catches
-// up with him: two and a quarter seconds after the touch it is back. A rail that is only touched
+// up with him: two and a half seconds after the touch it is back. A rail that is only touched
 // changes nothing. All of it follows from the events, the poles and the clock of the ride, so a
 // replay does the same.
 import type {Course} from '../../content/courses'
@@ -9,13 +9,13 @@ import type {Rails} from '../rail-motion'
 export const linger={
  sure:12,        // ticks after the touch at which it knows whether the rail goes
  moved:.03,      // metres that the rail has moved by then, if it goes
- brake:[.1,.4],  // seconds after the touch between which it comes to a stop
+ brake:[.08,.46],// seconds after the touch between which it comes to a stop
  stop:.9,        // share of his speed that it loses
- until:.8,       // seconds after the touch at which it goes after him again,
- start:.45,      // and in which it does so
+ until:.72,      // seconds after the touch at which it goes after him again,
+ start:.75,      // and in which it does so
  catch:.8,       // how much faster than he it then goes
- ease:.7,        // seconds in which it slows down again to his pace
- down:.13,       // radians that it looks down at the pole
+ ease:.9,        // seconds in which it slows down again to his pace
+ down:.1,        // radians that it looks down at the pole
  next:[7,19],    // metres to the next fence: in a double it waits hardly at all, on a line as long as this it takes its time
  least:.35       // the share of the wait that is left in a double
 }
@@ -28,7 +28,7 @@ export function waiting(t:number,much=1){
  const {stop,start,ease,brake:[a,b],catch:fast}=linger,until=b+(linger.until-b)*much
  // It is back when the way it lost is the way it made good.
  const first=(a+b)/2,second=until+start/2,third=second+stop/fast*(second-first)
- return {back:stop*gone(t,a,b)-(stop+fast)*gone(t,until,until+start)+fast*gone(t,third-ease/2,third+ease/2),look:step((t-a)/(b-a+.12))-step((t-until+.1)/(start+.2)),over:t>third+ease/2}
+ return {back:stop*gone(t,a,b)-(stop+fast)*gone(t,until,until+start)+fast*gone(t,third-ease/2,third+ease/2),look:step((t-a)/(b-a+.2))-step((t-until)/start),over:t>third+ease/2}
 }
 // The tick from which the fence of this touch counts as down, or -1.
 function went(touch:Told,events:readonly Told[],rails:Rails|undefined,tick:number){

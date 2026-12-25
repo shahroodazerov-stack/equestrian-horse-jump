@@ -92,7 +92,7 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
  assert(worst.off>.95&&worst.land>.95&&worst.later>.94&&worst.top>1.1,name+': he is as large at the take-off, at the landing and a second later as in the last stride, and larger at the top')
  assert(worst.least>.9,name+': and never clearly smaller in between');assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.02,name+': he lands with his feet in the picture')
  assert(worst.rise>.05,name+': he goes up through the horizon');assert(worst.back<5,name+': the lens stays close')
- assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail');assert(worst.wing>1.4,name+': and between the wings')
+ assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail');assert(worst.wing>1.3,name+': and between the wings')
  // Where a rail goes it waits, but not so long that he is lost.
  assert(!worst.held||worst.held>6&&worst.held<8.5,name+': it waits for a rail that goes')
 }
