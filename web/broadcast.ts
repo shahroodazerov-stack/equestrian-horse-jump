@@ -291,7 +291,7 @@ const focusShader=`
   float k=smoothstep(.45,1.7,r>0.?r:max(s.a,-r));
   // The alpha of a pixel tells how much of it the pair covers. A hair or a
   // rein thinner than the pixel keeps that share sharp over a soft field.
-  if(k>0.&&c.a>.45&&c.a<.995){
+  if(k>0.&&c.a>.05&&c.a<.995){
    vec2 q1=1./vec2(textureSize(src,0));float sharp=9.;
    for(int i=0;i<9;i++)sharp=min(sharp,abs(circle(distanceAt(at+q1*vec2(float(i%3)-1.,float(i/3)-1.)))));
    if(sharp<.5)k*=1.-clamp((1.-c.a)*2.,0.,1.);
@@ -1050,7 +1050,18 @@ export function tagSubject(){
 export function subject(root:T.Object3D){
  root.traverse(o=>{
   if(!(o instanceof T.Mesh))return
-  for(const m of [o.material].flat() as (T.Material&{defines?:Record<string,unknown>})[])
+  for(const m of [o.material].flat() as (T.Material&{defines?:Record<string,unknown>})[]){
    if(!m.defines||!('SUBJECT' in m.defines)){m.defines={...m.defines,SUBJECT:''};m.needsUpdate=true}
+   if(m.alphaToCoverage&&!m.transparent&&!single.has(m)){single.add(m);marked(m)}
+  }
  })
+}
+// A single hair covers a part of the pixel, and its alpha says how large a part. That same alpha used to stay in
+// the picture as the mark of the pair, and there it means something else: a hair that fills its pixel counted as
+// ground and a thin one as nearly half a horse. Now the card takes the part from the alpha as before and writes the
+// mark itself: half of what was there, which is ground or the pair already.
+const single=new WeakSet<T.Material>()
+function marked(m:T.Material){
+ m.blending=T.CustomBlending;m.blendEquation=T.AddEquation;m.blendSrc=T.OneFactor;m.blendDst=T.ZeroFactor
+ m.blendSrcAlpha=T.ZeroFactor;m.blendDstAlpha=T.ConstantAlphaFactor;m.blendAlpha=.5
 }
