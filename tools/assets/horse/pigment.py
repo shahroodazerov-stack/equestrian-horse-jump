@@ -54,6 +54,10 @@ P=photo.Sheet(b);seen=photo.seen(P,q.X,q.N);grain=.5+(old[:,2]-.5)*(1-.45*(1-hea
 for name,at_ in (('bay-profile-b',1-head),('bay-head-close',head*(1-muzzle))):
     c_,d_,far,near_=photo.tone(P,name);k=photo.pick(P,near_,q.X)*seen*at_;k2=photo.pick(P,far,q.X)*seen*at_*ease(.80,.98,y)
     sh=sh*(1-k2)+k2*np.clip(.92*photo.pick(P,c_,q.X)+.12*sh,-1,1);grain=grain*(1-k)+k*(.5+.20*photo.pick(P,d_,q.X))
+# From behind a lens saw the thigh, which the side photographs show at a flat angle only: its grain, and of its colour a share.
+for L in P.others():
+    c_,d_,far,near_=photo.tone(L,L.name);on=L.seen(q.X,q.N)*(1-ease(.35,.75,-nz));k=L.pick(near_,q.X)*on;k2=L.pick(far,q.X)*on*ease(.85,1.05,y)*.5
+    sh=sh*(1-k2)+k2*np.clip(.6*L.pick(c_,q.X),-1,1);grain=grain*(1-k)+k*(.5+.16*L.pick(d_,q.X))
 # The face from ahead and three quarters: hair, creases and vessels of photo-head.py.
 face=__import__('photo-head').Face(b)(q.X,q.N);grain=grain*(1-face[3])+face[3]*(.5+.30*face[2])
 im=q.image(np.clip(dark,0,1),.5+.5*sh,grain)

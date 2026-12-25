@@ -157,6 +157,16 @@ def shaped(b,R,p,n,f):
     key,of=np.unique(np.round(p,6),axis=0,return_inverse=True);of=of.ravel();q=smooth(p,f,n);n0=normals(p,f,of,len(key));lean=normals(q,f,of,len(key))-n0
     flip=np.where(p[:,2]>0,-1.,1.)[:,None]*[0,0,1]+[1,1,0];h,g,_=R(p*flip,n0*flip,True);mid=np.abs(p[:,2])<1e-6
     q=q+n0*h[:,None];q[mid,2]=0;m=n+lean-g*flip;m[mid,2]*=0;return q,unit(m)
+def sewn(p,n,f):
+    """The hind legs and the trunk of the sculpt meet a hand above the gaskin in two rims that lie on each other but lean
+    up to sixteen degrees apart: a torn line across both legs in every light. Round it the skin leans as its triangles do."""
+    from scipy.spatial import cKDTree
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components
+    key,of=np.unique(np.round(p,6),axis=0,return_inverse=True);of=of.ravel();E=np.sort(of[f][:,[0,1,1,2,2,0]].reshape(-1,2),1);e,k=np.unique(E,axis=0,return_counts=True);rim=np.unique(e[k==1]);rim=rim[(key[rim,0]<-.3)&(np.abs(key[rim,1]-.86)<.10)]
+    if not len(rim):return n
+    t=cKDTree(key[rim]);pr=rim[t.query_pairs(5e-4,output_type='ndarray')];_,one=connected_components(sp.csr_matrix((np.ones(len(pr)),(pr[:,0],pr[:,1])),(len(key),)*2),False);g=normals(p,f,one[of],one.max()+1)
+    far=t.query(p)[0];w=ease(.040,.004,far)[:,None];return unit(n*(1-w)+g*w)
 def main(src,out,b,R):
     raw=bytearray(open(src,'rb').read());size=struct.unpack('<I',raw[12:16])[0];doc=json.loads(raw[20:20+size]);data=bytearray(raw[28+size:])
     if doc.get('extras',{}).get('flesh'):raise SystemExit('This body has its muscles already. Take the one before it out of git.')
@@ -165,7 +175,7 @@ def main(src,out,b,R):
         a=doc['accessors'][i];v=doc['bufferViews'][a['bufferView']];assert not v.get('byteStride') or v['byteStride']==c*np.dtype(kind).itemsize;return a,np.ndarray((a['count'],c),kind,data,v.get('byteOffset',0)+a.get('byteOffset',0))
     of_=lambda k:{5126:'<f4',5122:'<i2'}[doc['accessors'][at[k]]['componentType']]
     pa,P=view(at['POSITION'],'<f4',3);_,N=view(at['NORMAL'],of_('NORMAL'),3);_,T=view(at['TANGENT'],of_('TANGENT'),4);_,I=view(q['indices'],{5125:'<u4',5123:'<u2'}[doc['accessors'][q['indices']]['componentType']],1)
-    p=P.astype(float);n=unit(N.astype(float));new,M=shaped(b,R,p,n,I.astype(np.int64).reshape(-1,3));on=(np.linalg.norm(new-p,axis=1)>1e-6)|(np.abs(M-n).max(1)>1e-3)
+    p=P.astype(float);n=unit(N.astype(float));new,M=shaped(b,R,p,n,I.astype(np.int64).reshape(-1,3));M=sewn(new,M,I.astype(np.int64).reshape(-1,3));on=(np.linalg.norm(new-p,axis=1)>1e-6)|(np.abs(M-n).max(1)>1e-3)
     t=unit(T[:,:3].astype(float));t=unit(t-M*(t*M).sum(1)[:,None]);P[on]=new[on];N[on]=np.round(M[on]*32767) if N.dtype.kind=='i' else M[on];T[on,:3]=np.round(t[on]*32767) if T.dtype.kind=='i' else t[on]
     pa['min'],pa['max']=P.min(0).tolist(),P.max(0).tolist();doc.setdefault('extras',{})['flesh']=1
     print(os.path.basename(out),'points moved',int(on.sum()),'at most',round(1e3*np.linalg.norm(new-p,axis=1).max(),1),'mm')

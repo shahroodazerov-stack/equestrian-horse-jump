@@ -1,7 +1,7 @@
 """python3 muscle.py [OUT] [size]
 The forms under the skin, painted from the finished body.
 form.webp: the horse at rest. Slope along the hair, slope across it, hollow to ridge.
-work.webp: the same horse with every muscle as hard as it gets. The game goes from one to
+work.webp: the same horse with every muscle as hard as it gets, and in the third channel a second pattern of colour. The game goes from one to
 the other, each muscle for itself (web/horse/muscles.ts, tense_ in web/hide.ts).
 
 The sculpt has its muscles, but a real coat shows them more plainly than an
@@ -262,5 +262,7 @@ if __name__=='__main__':
         way=tempfile.mkdtemp();old,base=way+'/old.glb',way+'/body.glb';open(old,'wb').write(subprocess.run(['git','show','3c64dc9b2:public/horse/body.glb'],cwd=bound.HERE,capture_output=True,check=True).stdout);head.main(old,base)
     b=bound.load(base);q=bound.Texels(b,S);F=Forms(b);from scipy.ndimage import gaussian_filter
     for name,(sx,sy,cav) in zip(('form','work'),F.maps(lambda a:(a[q.v]*(q.w if a.ndim>1 else q.w[...,0])).sum(1),q.X,q.N,q.T,q.B)):
+        # Light and dark are the same at work, so there the third channel is free: the colours of a second bay, which every other horse wears (hide.ts).
+        if name=='work':P=photo.Sheet(b);c_,_,far,_=photo.tone(P,'bay-grazing');cav=np.arctanh(np.clip(photo.pick(P,c_*far,q.X)*photo.seen(P,q.X,q.N),-.95,.95))
         print(name,'slope',np.percentile(np.hypot(sx,sy),[50,90,99,99.9]).round(3),'form',np.percentile(cav,[1,10,50,90,99]).round(2))
         im=Image.fromarray((q.image(.5+.5*sx/RANGE,.5+.5*sy/RANGE,.5+.5*np.tanh(cav))*255+.5).astype('u1'));im.save(out+'/'+name+'.webp',quality=92,method=6);print(name,os.path.getsize(out+'/'+name+'.webp')//1024,'KB')
