@@ -106,7 +106,7 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
   // Laid on the coat at a point, pressed a little into it. `run` is the way the
   // fingers point, if not away from the elbow.
   // The first touch after a while makes his skin shiver once, as for a fly.
-  lay(p:T.Vector3,normal:T.Vector3,press:number,{tilt=0,hit,dt=1/60,run,around=0}:{tilt?:number,hit?:Hit,dt?:number,run?:T.Vector3,around?:number}={}){
+  lay(p:T.Vector3,normal:T.Vector3,press:number,{tilt=0,hit,dt=1/60,run,around=0,shove}:{tilt?:number,hit?:Hit,dt?:number,run?:T.Vector3,around?:number,shove?:T.Vector3}={}){
    const h=held[tool];clock+=dt;y.copy(normal);if(press>.45){if(alone>4&&hit&&!around)felt?.shiver(hit.rest);alone=0}else alone+=dt
    shoulderAt(camera,1,p,shoulder)
    // The fingers point away from the elbow, and trail a little behind the hand.
@@ -128,7 +128,9 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
    else{to.set(Math.sin(turn+(tool==='pick'?.55:0)),0,Math.cos(turn+(tool==='pick'?.55:0))).transformDirection(m);out.copy(y)}
    // What of him is behind the elbow, as one sees it. He is round: beside the withers his shoulder stands out farther than the place where the hand is.
    const rib=seen&&!fresh?seen(right.elbow):undefined,off_=rib&&rib.normal.dot(normal)>.2?bulge.lerp(rib.normal,bulge.lengthSq()?Math.min(1,dt*9):1).normalize():bulge.copy(normal),beside=rib&&off_!==normal?rib.at:undefined,flank=seen&&!fresh?seen(mine.lerpVectors(right.elbow,right.shoulder,.5)):undefined
-   right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),pole:pole.set(0,-1,0).addScaledVector(x,-.75).addScaledVector(normal,.30),off:off_,beside,over:flank,shapes:shapes??h.shapes,press,seconds:clock})
+   // Somebody pushes the arm: the elbow goes with him and the shoulder a little.
+   if(shove)shoulder.addScaledVector(shove,.85)
+   right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),pole:pole.set(0,-1,0).addScaledVector(x,-.75).addScaledVector(normal,.30).addScaledVector(shove??ask.set(0,0,0),6),off:off_,beside,over:flank,shapes:shapes??h.shapes,press,seconds:clock})
    felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:what??h.what,hit});felt?.step(dt);fresh=false
   },
   // Time goes on without a hand on him: the hair stands up again.
