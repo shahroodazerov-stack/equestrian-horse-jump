@@ -1,6 +1,7 @@
 // What the open air holds at a place: water, wind, insects and rain that never end, and
 // the birds that really live there. Plain numbers, worked out from the course, the ride
 // and the weather alone, so that a seek hears the same bird again. nature.ts plays it.
+import {free,leafy,type Close} from './rooms'
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {atHome} from '../../content/home'
@@ -57,15 +58,16 @@ export function hear(c:Course,s:ArrayLike<number>):Shore{
 const share=(v:number)=>20*Math.log10(Math.max(1e-4,v))
 // At a gallop the wind in the ears covers the small sounds, and rain covers them all.
 export const covered=(s:ArrayLike<number>,w:Weather)=>-5*Math.min(1,s[4]/14)-12*w.rain
-export function bedsOf(c:Course,s:ArrayLike<number>,w:Weather):Layer[]{
+export function bedsOf(c:Course,s:ArrayLike<number>,w:Weather,near:Close=free):Layer[]{
  const land=landOf(c)?.id,out:Layer[]=[],add=(bed:Bed,db:number,pan=0)=>{if(db>-75)out.push({bed,db,pan})},small=covered(s,w)
  // The wind of the day, and a little of his own.
  const wind=.8*Math.min(8,w.gust)+3*Math.min(1,s[4]/14)
  if(land){
-  const l=lands[land],h=hear(c,s)
-  if(l.water==='surf')add('surf',-23.5+share(h.water),h.waterPan);else add('stream',-25+share(h.water)+.7*small,h.waterPan)
+  // A wood and a bank keep out the wind and the water, and a wood has leaves of its own.
+  const l=lands[land],h=hear(c,s),less=-4*near.wood-8*near.lane
+  if(l.water==='surf')add('surf',-23.5+less+share(h.water),h.waterPan);else add('stream',-25+less+share(h.water)+.7*small,h.waterPan)
   if(h.falls)add('falls',-21+share(h.falls),h.fallsPan)
-  add('leaves',-37+share(l.leaves)+wind);if(l.air&&!c.night)add(l.air[0],l.air[1]+small)
+  add('leaves',-37+share(l.leaves)+wind+leafy(near));if(l.air&&!c.night)add(l.air[0],l.air[1]+small+4*near.wood)
   if(w.rain>.02)add('rain',-51+15*w.rain**.7)
   return out
  }

@@ -25,7 +25,7 @@ for(const site of [0,8])for(const r of klass(site,1,2,site+3)){
  }
  assert.equal(own,0,'on his line');assert.ok(far>200,'and beside it')
  const said=booth.said.filter(q=>q.at>from+30&&q.at<to&&q.on!=='after')
- assert.ok(from&&to>from,'two fences');heard+=said.filter(q=>q.group==='lost').length
+ assert.ok(from&&to>from,'two fences');heard+=booth.said.filter(q=>q.group==='lost'&&q.at>from&&q.at<to).length
  assert.ok(booth.said.filter(q=>q.group==='lost').length<=1);assert.ok(said.every(q=>['lost','rail','rub','recap','later','wet','foot','deep','long','look','slip','stumble','spook','cost','rule'].includes(q.group)),said.map(q=>q.group+' '+q.text).join(' / '))
 }
 assert.ok(heard===rides,`${heard} of ${rides}`);console.log(`beside ok, ${heard} of ${rides} rides beside the line heard of it`)

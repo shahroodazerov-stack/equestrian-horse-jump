@@ -378,6 +378,8 @@ export class Commentary{
    if(cue==='neat'&&this.lost)return void(this.think=t+30)
    if(cue==='neat'&&this.homeward(room))return
    if(cue==='neat'&&!this.wild&&!f.trot&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
+   // Nobody needs the fourth pole read out to him: what he can still ride for is worth more.
+   if((cue==='rail'||cue==='recap')&&this.sore()&&this.dare(room))return
    let done=cue==='split'?this.pick({split:9},room,{...f,leader:this.gap!.name}):this.pick({...(this.sit.learner&&['rail','recap','rub','stop'].includes(cue)?{cost:14}:{}),[cue]:9},room)
    if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
    if(done&&cue==='split'&&this.foe?.name===this.gap!.name)this.foe=undefined
@@ -391,6 +393,7 @@ export class Commentary{
   if(this.lost&&!this.over&&!this.halted){this.think=t+60;if(!this.topics.has('lost')&&this.pick({lost:9},4,{...f,lost:true}))this.think=this.busy+rate;return}
   // The gap itself. Nothing may run into the last strides.
   const room=left-1.05;if(room<1.25)return
+  if(this.dare(room))return
   // The rail of a moment ago has not been explained yet.
   const was=this.open_;if(was&&t-was.jump.land>13*rate)this.open_=undefined
   if(this.open_&&this.open_.jump!==this.jump&&!this.halted){
@@ -419,6 +422,11 @@ export class Commentary{
   for(const k in w){const n=this.groups[k as Group]??0,all=w[k as Group]!,less=all-n*(k==='next'||k==='turn'?.8:k==='rule'&&!due?1:1.5);w[k as Group]=dull&&all>0?Math.max(.4,less):less}
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='dare')this.kept=0;if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?this.wild?2.5+5*this.roll('then',t):.5+1.3*this.roll('then',t):1)*rate)
+ }
+ // Three down: the word that gives the rest of the round a purpose goes before everything else, as soon as there is time for it.
+ private dare(room:number){
+  if(this.kept>=0||this.halted||!this.sit.rider.you||this.rails.length<3||!this.pick({dare:9},room))return false
+  this.kept=0;this.open_=undefined;this.owed=[];this.think=this.busy+Math.round((.5+1.3*this.roll('then',this.now))*rate);return true
  }
  // One breath before each of the last fences, if nobody has spoken for a while. It is the most
  // exciting moment of the round, and seventeen seconds without a voice sound like a dead line.
