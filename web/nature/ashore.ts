@@ -2,11 +2,12 @@
 // the river that is drawn has a bed and banks of its own (web/wild-relief.ts).
 // Whoever or whatever is set down beside a course asks here, with the water as
 // it stands in the picture, and moves along the bank instead of staying away.
-import {inWater,waterAt} from '../../content/country'
+import {inWater} from '../../content/country'
+import {waterLine} from './water-line'
 import type {Relief} from '../wild-relief'
 
 // How far the ground lies above the water that is drawn there, or nothing far from any water.
-export const above=(r:Relief,x:number,v:number)=>{const w=waterAt(r.c,x,v);return w===undefined?undefined:inWater(r.c,x,v)?Math.min(-.02,r.height(x,v)-w):r.height(x,v)-w}
+export const above=(r:Relief,x:number,v:number)=>{const w=waterLine(r.c,x,v);return w===undefined?undefined:inWater(r.c,x,v)?Math.min(-.02,r.height(x,v)-w):r.height(x,v)-w}
 const wet=(r:Relief,x:number,v:number,least:number)=>{const a=above(r,x,v);return a!==undefined&&a<least}
 // A hand above the water where he stands, and no water within `bank` metres.
 export const bank=1.5

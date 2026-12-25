@@ -1,6 +1,6 @@
 import {plough} from './sound/plough'
 import type {Rails} from './rail-motion'
-import {inWater} from '../content/country'
+import {underWater} from './nature/water-line'
 import {carriageHeight} from './carriage'
 import {margin} from './verge'
 import {breathing} from './coat'
@@ -20,7 +20,7 @@ const sandy=(c:Course)=>c.mode===1||!!c.circuit?.sand||atHome(c)
 // A landscape draws its own river. Older tracks have a pool at two jumps.
 export function water(g:Gate,c:Course){return c.mode===2&&!c.land&&(g.num===11||g.num===26)&&g.k}
 export function wet(c:Course,x:number,v:number){
- if(c.land)return inWater(c,x,v)
+ if(c.land)return underWater(c,x,v)
  return c.g.some(g=>(water(g,c)||g.k===2)&&Math.abs((x-g.p[0])*g.d[1]-(v-g.p[1])*g.d[0])<g.w*.5+(g.k===2?0:3)&&
  (x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]>=0&&(x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]< (g.k===2?g.l:14))
 }

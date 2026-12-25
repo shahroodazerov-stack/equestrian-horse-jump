@@ -1,6 +1,7 @@
 import {Rails} from './rail-motion'
 import {Ground as Footing} from './physics/ground'
 import {Water} from './physics/water'
+import {waterLine} from './nature/water-line'
 import {Brush} from './physics/brush'
 import {belongs} from './nature/run-of'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
@@ -69,7 +70,7 @@ export class Run{
   // Whether the horse shows his nature, see `Nature` in sim/ride30.cpp. A ride from before says nothing.
   const nature=this.version<solidGround||course.mode===1?undefined:ride?ride.nature:day.nature??(this.version<32?undefined:1)
   this.rails=new Rails(course,this.version>=ownBody&&course.mode!==1,built,floor)
-  this.ground=new Footing(course,ground);this.water=new Water(course);this.brush=new Brush(course);belongs(this.rails,this)
+  this.ground=new Footing(course,ground);this.water=new Water(course,waterLine);this.brush=new Brush(course);belongs(this.rails,this)
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start,things,tack,built,floor,nature})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judgingOf(this.version))
   if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')

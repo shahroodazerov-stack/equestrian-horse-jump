@@ -14,8 +14,9 @@ export type Splash={tick:number,x:number,v:number,litres:number,vx:number,vv:num
 const ease=(x:number,a:number,b:number)=>{const t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
 // How deep the still water is at a place on the course, 0 on land. Its bed has the banks and
 // steps that the horse jumps into it from.
-export function depthOf(c:Course){
- if(landOf(c))return (x:number,v:number)=>max(0,(waterAt(c,x,v)??-1e3)-groundAt(c,x,v))
+// The picture has a level of its own at the fords (web/nature/water-line.ts) and hands it in as `line`.
+export function depthOf(c:Course,line:typeof waterAt=waterAt){
+ if(landOf(c))return (x:number,v:number)=>max(0,(line(c,x,v)??-1e3)-groundAt(c,x,v))
  const pools=c.g.filter(g=>g.k===2||c.mode===2&&fordsOf(c).includes(g.num)&&!g.alt)
  if(!pools.length)return
  return (x:number,v:number)=>{
@@ -34,7 +35,7 @@ export class Water{
  private stirred=-Infinity
  // Everything thrown up so far, in order of time.
  readonly splashes:Splash[]=[]
- constructor(private c:Course){this.depth=c.mode===1?undefined:depthOf(c)}
+ constructor(private c:Course,private line:typeof waterAt=waterAt){this.depth=c.mode===1?undefined:depthOf(c,line)}
  step(s:Float32Array){
   const module=worldModule(),tick=s[0];if(!module||!this.depth||tick===this.last)return
   if(!this.o){
@@ -48,7 +49,7 @@ export class Water{
   if(!this.any){n[part[7]]=0;f[part[9]]=0;return}
   const dx=sin(s[3]),dz=cos(s[3]),land=landOf(this.c);let k=part[5]
   const thing=(ahead:number,right:number,y:number,half:number)=>{
-   const x=s[1]+ahead*dx+right*dz,v=s[2]+ahead*dz-right*dx,level=(land?waterAt(this.c,x,v):groundAt(this.c,x,v)+this.depth!(x,v))??-99
+   const x=s[1]+ahead*dx+right*dz,v=s[2]+ahead*dz-right*dx,level=(land?this.line(this.c,x,v):groundAt(this.c,x,v)+this.depth!(x,v))??-99
    const low=s[33]+y-level;f[k++]=x;f[k++]=v;f[k++]=low;f[k++]=half;if(low<.06)this.stirred=tick
   }
   for(let i=0;i<4;i++)thing(s[48+4*i],s[50+4*i],s[49+4*i],i%2?.050:.046)
