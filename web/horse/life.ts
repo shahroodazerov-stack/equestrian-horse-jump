@@ -25,13 +25,15 @@ import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
 import {bit,restless} from './restless'
+import {ringForm} from './ring-form'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
+import {strideOf} from './style-table'
 import {schooled} from './schooled'
 import {busyWith,changeOf,readiness,slowed,stillThere,watch} from './gait-change'
 import {unsure} from './doubt'
 import {fights,offended} from './temper'
-import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
+import {add,bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const die=(a:number,b:number)=>{const x=Math.sin(a*12.9898+b*78.233+1.7)*43758.5453;return x-Math.floor(x)}
@@ -172,7 +174,10 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   country(m,s,free,{c,landed:ago(H.Landing),version,runs:way.runs,flies:changeOf(s,version).flies,left,after:way.stood})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
   // Up a step of a bank he is off again before the landing is over, and it runs out in the air.
-  const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides);if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version);goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup);else schooled(m,s,free,version)
+  const up=(c.mode!==2||version>=strides)&&s[19]>=0,to=(s[19]-1)*s[43],stays=up&&version>=strides&&(way.stood??9)<.4,flying=up&&!stays,land=flying?to:stays?way.stood!+s[19]*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left,way.early);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2||version>=strides);if(stays)lands(m,s,to,c.g[s[46]||s[24]]?.h??1,version)
+  // Who goes off half a second after a landing, and not ready for it, still has that one in his neck: it went up by three degrees in the tick of the take-off.
+  else if(up&&version>=26&&c.mode!==2&&way.stood!<1.3&&s[19]*s[43]<.15){const left_=blank();lands(left_,s,way.stood!+s[19]*s[43],c.g[left??-1]?.h??1,version);add(m,left_,1-smooth(s[19]*s[43]/.15))}
+  goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)

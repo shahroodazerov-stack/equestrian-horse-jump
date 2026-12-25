@@ -68,6 +68,9 @@ body.meadow-live .meadow.meadow{background:none}
  .meadow .tall span{margin-left:.5rem;font-size:.95rem}
  .meadow .line{margin:0}
  .meadow .bar{flex:1 0 100%;flex-wrap:nowrap;align-items:flex-end}
- .meadow .actions{gap:.1rem .3rem}
- .meadow .actions .primary.primary{font-size:1.05rem;min-height:2.5rem;padding-inline:.7rem calc(.7rem + var(--redge))}
+ /* Three ways to teach, the birth night and the sale: two rows, and the foal keeps its legs. */
+ .meadow .actions{gap:0 .1rem}
+ .meadow .actions .primary.primary{font-size:.88rem;min-height:2.5rem;padding-inline:.6rem calc(.6rem + var(--redge))}
+ .meadow .actions .secondary.secondary{font-size:.80rem;min-height:2.5rem;padding-inline:.45rem}
+ .meadow .bar .legend{margin-left:auto}
 }

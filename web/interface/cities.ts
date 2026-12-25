@@ -3,7 +3,7 @@
 // Whoever has only ridden one of them never gets here from the main menu: there one press rides.
 import {stops} from '../../content/circuit'
 import {placeAt} from '../../content/season-plan'
-import {counted,say,tr} from '../../content/text'
+import {counted,say,spelt,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {lookedAt} from '../app/coming'
 import {page} from '../app/flow'
@@ -33,8 +33,8 @@ function told(){
  const mine=time===undefined?tr`First to beat: ${rider(next!.name)}, ${next!.time.toFixed(2)} s`:next?tr`${rider(next.name)} is ${(time-next.time).toFixed(2)} s ahead`:tr`Nobody was ever quicker here`
  return `<aside class="told"><p class="at">${teamFlag(placeAt(siteOf()).flag)}<b>${stop.name}</b><span>${counted(fencesOf(c),'fence')}</span></p><p class="best">${time===undefined?'':`<b>${tr`${time.toFixed(2)} s, ${ordinal(place)} of ${rows.length+1}`}</b> `}${mine}</p><p class="way">${say(c.question)}</p></aside>`
 }
-const lines=()=>`<div class="body lines">${places.map(({site},i)=>{const {time,place}=standing(site);return `<button data-act="town${i}" aria-pressed="${i===at}">${stops[site].city}${time===undefined?'':`<small>${ordinal(place)}</small>`}</button>`}).join('')}</div>`
-const foot=()=>`<footer class="bar"><div class="actions"><button class="primary" data-act="town-ride">${tr`Ride`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer>`
+const lines=()=>`<div class="body lines">${places.map(({site},i)=>{const {time,place}=standing(site);return `<button data-act="town${i}" aria-pressed="${i===at}">${spelt(stops[site].city)}${time===undefined?'':`<small>${ordinal(place)}</small>`}</button>`}).join('')}</div>`
+const foot=()=>`<footer class="bar"><div class="actions"><button class="primary" data-act="town-ride">${tr`Ride`}</button></div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer>`
 const stand=()=>{const pic=String(siteOf()),x=horseAt(pic);return `--hx:${x};--ox:${x<.5?0:60}%${isWide(pic)?';--zoom:1':''}`}
 export function cities(){
  page('cities')
@@ -50,7 +50,7 @@ function show(here=''){
  ground.src=`./venues/${siteOf()}.webp`;ground.style.cssText=stand()
  root.classList.remove('rainy','floodlit','late');const air=airOf(clockCourse(app.horse,siteOf()));if(air)root.classList.add(air)
  if(here)take(ui.querySelector<HTMLElement>(`[data-act="${here}"]`))
- announce(stops[siteOf()].city)
+ announce(spelt(stops[siteOf()].city))
  lookedAt(()=>({c:clockCourse(app.horse,siteOf()),horse:app.horse}),()=>barn().rest())
  for(const by of [1,places.length-1])new Image().src=`./venues/${places[(at+by)%places.length].site}.webp`
 }

@@ -6,7 +6,7 @@ import {Happens} from '../../content/ride-events'
 import {skeleton} from '../../tools/jump/joints'
 import {ridden} from '../../tools/shoot/scripted'
 
-for(const {horse,tall,seed,most} of [{horse:1,tall:90,seed:2,most:6200},{horse:4,tall:150,seed:3,most:6400}]){
+for(const {horse,tall,seed,most} of [{horse:1,tall:90,seed:2,most:6200},{horse:4,tall:150,seed:7,most:6400}]){
  const run=ridden({rider:'near',horse,seed,site:5,tall,most}),bodies=await skeleton(run,horse),early=run.rec.events.filter(e=>e.type===Happens.TakeOff&&(e.jump?.off??0)>.6)
  assert(early.length,'nobody takes off too early in this round any more: look for another one')
  for(const e of early){

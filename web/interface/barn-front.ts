@@ -58,7 +58,7 @@ try{const [key,picture]=JSON.parse(localStorage.getItem(shelf)??'[]');if(key&&/^
 // The first page looks him in the face. One step back is everything else. Shows
 // and training are out through the barn door, and what one sets by hand is close
 // to the wall. A page that is not named here leaves the player where he is.
-const stands:Record<string,Spot>={home:'face',morning:'face',career:'face',found:'face',level:'face',comp:'aisle',archive:'light',circuit:'light',train:'light',field:'light',settings:'wall',aids:'wall'}
+const stands:Record<string,Spot>={home:'face',morning:'face',career:'face',found:'face',level:'face',comp:'aisle',archive:'light',circuit:'light',rides:'light',train:'light',field:'light',settings:'wall',aids:'wall'}
 let spot:Spot='face'
 // How long one is on the way. Nobody runs through a barn, and nobody waits.
 const pace=(a:Spot,b:Spot)=>{const [p,q]=[frames[a].wide,frames[b].wide],way=Math.hypot(...p.from.map((v,i)=>v-q.from[i]));return Math.min(1,.7+.06*way)}
@@ -92,7 +92,7 @@ function drop(){
  scene=undefined;alive=drawn=ready=false;since=0;document.body.classList.remove('barn-alive')
 }
 // These pages show the photograph of a place over everything.
-const covered=['circuit','cities']
+const covered=['circuit','cities','rides']
 let resting=false,waking=0
 // The place that is still being built is left at its next pause, and then the canvas is his again.
 async function wake(){

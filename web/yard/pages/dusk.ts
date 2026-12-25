@@ -18,6 +18,7 @@ import {settle} from '../barn/settle'
 import {doorway,indoors} from '../barn/things'
 import {touch,type Hit} from '../barn/touch'
 import type {Care,Find,Habit} from '../evening'
+import {trodden} from '../homecoming/trodden'
 import {deed,type Taking} from './deed'
 
 const {sin,max,min,PI,floor}=Math
@@ -27,6 +28,8 @@ const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.3
 export type Dusk=ReturnType<typeof dusk>
 export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,other?:Horse,few?:boolean,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
  const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:o.few}),head=eye(3),calm=settle(4.2,10),ticks=ticking()
+ // One kneels before his legs here, and a leg ends in a hoof.
+ trodden(b.root)
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
  // A grey burns out in the light that a bay needs, so the lamp and the lens know the coat.

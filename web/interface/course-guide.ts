@@ -96,7 +96,7 @@ export function turnPlan(){
  pace=+canter(app.horse).toFixed(1)
  sheet({kind:'leaf plotted turning',picture:scenery(c),reach:.7,title:tr`Turns`,back:tr`Back`,hint:tr`or drag the line`,
   under:`<p class="under" id="radius" aria-live="polite"></p>`,
-  body:`<dl class="numbers"><div class="clock"><dt>${tr`Time`}</dt><dd id="laptime"></dd></div><div><dt>${tr`Allowed`}</dt><dd>${allowed(c)}</dd></div><div><dt>${tr`Line`}</dt><dd id="linelong"></dd></div></dl><label class="offer" for="designpace"><span>${tr`Speed`}</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"><output></output></label>${list(list_.map((t,i)=>row([c.g[t.gate].k?tr`To ${nameOf(c.g[t.gate])}`:tr`To the finish`,'',''],'plot-line',i,!i,' data-step="turn"')),tr`Turns`)}${plot}`,
+  body:`<dl class="numbers"><div class="clock"><dt>${tr`Time`}</dt><dd id="laptime"></dd></div><div><dt>${tr`Allowed`}</dt><dd>${allowed(c)}</dd></div><div><dt>${tr`Line`}</dt><dd id="linelong"></dd></div></dl><label class="offer" for="designpace"><span>${tr`Speed`}</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"><output></output></label>${list(list_.map((t,i)=>row([c.g[t.gate].k?tr`To ${nameOf(c.g[t.gate])}|fence`:tr`To the finish`,'',''],'plot-line',i,!i,' data-step="turn"')),tr`Turns`)}${plot}`,
   actions:primary('back',tr`Use this line`)+btn('redraw',tr`Reset`,'secondary')+btn('walk',tr`Walk the course`,'secondary')})
  const slider=document.getElementById('designpace') as HTMLInputElement,root=ui.querySelector<HTMLElement>('.plotted')!,put=(id:string,t:string)=>{document.getElementById(id)!.textContent=t}
  let p:Paper,lit=0,drag=-1,prior:P[]=[],start:P=[0,0]

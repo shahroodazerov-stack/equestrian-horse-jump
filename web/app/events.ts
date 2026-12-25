@@ -13,6 +13,7 @@ import {fieldSchool} from './pages/training'
 import {heardKey} from '../interface/controls-page'
 import {actionStop,seek} from './ride/replay'
 import {pause} from './ride/ride'
+import {screenOf} from './screens'
 import {app,canvas} from './state'
 document.addEventListener('pointerdown',e=>{app.byHand=false;input.use(e.pointerType==='touch'?'touch':'keys')},true)
 document.addEventListener('click',e=>{
@@ -54,6 +55,7 @@ ui.addEventListener('change',async e=>{
 function keyDown(e:KeyboardEvent){
  if(e.metaKey||e.ctrlKey||e.altKey&&e.code!=='AltLeft'||app.screen==='boot')return
  if(!app.audio.a)unlock()
+ if(!input.capture&&screenOf(app.screen)?.key?.(e,true)){e.preventDefault();return}
  input.use('keys')
  if(input.capture){
   // The Enter that chose the line may still be down.
@@ -84,7 +86,7 @@ function keyDown(e:KeyboardEvent){
  if(e.code==='Enter'&&!on?.matches('button,a,summary')){e.preventDefault();action('enter')}
 }
 window.addEventListener('keydown',keyDown)
-window.addEventListener('keyup',e=>{const k=input.find(e.code);if(k)input.press(k,false,false,e.timeStamp)})
+window.addEventListener('keyup',e=>{if(screenOf(app.screen)?.key?.(e,false))return;const k=input.find(e.code);if(k)input.press(k,false,false,e.timeStamp)})
 let pointer=-1
 let drowsy=0
 // The pause button waits out of sight until the pointer moves.
@@ -116,6 +118,7 @@ function suspend(){
  input.clear()
  if(app.screen==='riding')pause(tr`The clock is stopped.`)
  if(app.screen==='replay'&&app.play)action('play')
+ screenOf(app.screen)?.away?.()
  if(document.hidden)app.audio.a?.suspend().catch(()=>{})
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(app.audio.a)unlock()});

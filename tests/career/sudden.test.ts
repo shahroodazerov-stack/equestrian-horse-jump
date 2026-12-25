@@ -60,5 +60,10 @@ for(let seed=1;seed<60&&seen.size<5;seed++){
   const w=d.sudden('before')!;ok.equal(w.choices.length,3);d.decide('shoe',0);ok.equal(v.live!.at,v.live!.rows.length,'Last to go')
  }
 }
+// Whoever is led out for good at a show has not been sold there, whatever was said before.
+for(const last of [false,true]){
+ const {c,m,y}=found(3),s=calendar(1).find(s=>s.week>11&&s.level===1)!;y.horses.push(K.newHorse(7,2,1,{name:'Second One'}));y.week=s.week;y.licence=3;c.cash=4e4;desk(c,m).arrive(s.id,[1])
+ y.visit!.sale={h:1,n:50000,to:y.world.riders[0].id};if(last)y.last=[{h:1,show:s.id,season:1,done:1}] as never;ok.equal(!!U.sold(c),!last);ok.equal(y.horses.some(h=>h.id===1),last)
+}
 ok.ok(seen.size>2,'Seen by hand: '+[...seen]);ok.ok(facts.every(f=>f.k==='odd'&&places[f.place]))
 console.log('Nobody saw it coming, and it holds.',[...seen],(odd/shows).toFixed(2))

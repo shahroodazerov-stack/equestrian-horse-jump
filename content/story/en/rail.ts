@@ -209,16 +209,14 @@ export const rail:Rail={
   ['halvard','Good round, I have to see to my horse now.'],
   ['halvard','{Gap}. I should have turned inside.'],
   ['halvard','{Gap}. I have to ring home now, my daughter bet on you.'],
-  ['halvard','I heard them clap for you from the lorry park and stopped polishing my boots.'],
-  ['halvard','{Gap}. Mine gets a week in the field, he has earned it.']],
+  ['halvard','I heard them clap for you from the lorry park and stopped polishing my boots.']],
  halvardthey:[
   ['halvard','{Gap}. You lose it after the landing. Most people do.'],
   ['halvard','{Gap}. I’d put {him} in a sharper bit for the jump-off, if you want to try it.'],
   ['halvard','That was close, {gap}. Come by the lorry later, we’re making waffles.'],
   ['halvard','{Gap}. Take a pull before the last one next time, you have the time.'],
   ['halvard','{Gap}. {He} looked a bit stiff on the left rein. Is {he}?'],
-  ['halvard','{Gap}. I lost a class by less than that at home, and it still bothers me.'],
-  ['halvard','{Gap}. That apple is for {him}, because {he} did nothing wrong.']],
+  ['halvard','{Gap}. I lost a class by less than that at home, and it still bothers me.']],
  valentinyou:[
   ['valentin','{Gap}. What would you want for {horse}?'],
   ['valentin','{Gap}. I will ask them to check the time.'],

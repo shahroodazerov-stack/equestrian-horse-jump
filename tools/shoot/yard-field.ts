@@ -12,18 +12,23 @@ import {loadOwnHands} from '../../web/people/hand-own'
 import {loadThings} from '../../web/yard/barn/things'
 import {buildAt} from '../../web/yard/barn/newborn'
 import {out,type Grazer} from '../../web/yard/barn/out'
+import {builds} from '../../web/horse/build'
+import {limber,supple} from '../../web/horse/rig-bend'
 import type {Sheep} from '../../web/yard/barn/herd'
 export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();r.info.autoReset=false
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadThings(),loadOwnHands()])
+ // The first page of the game has a pair on it, and that gives the skin of every horse its joints. Without this the newborn stood well here and on skis in the game.
+ for(const m of [body.scene,light.scene])m.traverse(o=>{if(o instanceof T.SkinnedMesh){limber(o.skeleton);supple(o)}})
  let now:Awaited<ReturnType<NonNullable<typeof out>>>|undefined
  // side=left,up,ahead and eye=x,y,z put the camera beside the horse, aim=x,y,z where it looks.
  // do=rest lies down for nap= seconds, flat=from,to on its side.
+ // frame=0 to 5 is the shape that the foal was born to have, foal= its colour.
  // f: hour, week, wet, seed, herd=mare+foal+young+old+two, coat=, free=1, do=circle, at=id, t=seconds, call=after.
  return async(f:Record<string,string>,strip:number,span:number,frames:number)=>{
   now?.dispose();const coat=(c:string,m=0,face='none')=>({...horseOf(undefined,m),coat:c,face,mane:'long'}) as Grazer['look'],trust=Number(f.trust??.8)
   const all:Record<string,Grazer[]>={one:[{id:1,look:coat(f.coat??'bay',0,'star'),who:{seed:3,lively:Number(f.lively??.6)},trust}],
-   mare:[{id:1,look:coat(f.coat??'chestnut',1,'blaze'),who:{seed:3,lively:.3},trust}],foal:[{id:2,look:coat('bay'),who:{seed:7,lively:.8},trust,dam:1,build:buildAt(Number(f.weeks??7))}],
+   mare:[{id:1,look:coat(f.coat??'chestnut',1,'blaze'),who:{seed:3,lively:.3},trust}],foal:[{id:2,look:coat(f.foal??'bay'),who:{seed:7,lively:.8},trust,dam:1,build:buildAt(Number(f.weeks??7)),...(f.frame?{body:builds[Number(f.frame)]}:{})}],
    young:[{id:3,look:coat('dapple'),who:{seed:5,lively:.9},trust,build:buildAt(58)}],old:[{id:4,look:coat('darkbay',3,'star'),who:{seed:9,lively:.1},trust,old:true}],two:[{id:5,look:coat('palomino',4),who:{seed:12,lively:.4},trust}]}
   const herd=(f.herd??'one').split('+').filter(k=>k!=='none').flatMap(k=>all[k]),t0=performance.now()
   const said:string[]=[],heard:Record<string,number>={};now=await out!(r,{full:body.scene,light:light.scene},new Float32Array(96),{low,rich:!low,software:false},{herd,hour:{at:Number(f.hour??18),wet:Number(f.wet??0)},week:Number(f.week??22),seed:Number(f.seed??5),still:f.still==='1',...(f.free?{free:Number(f.free)}:{}),say:(k,id)=>said.push(clock.toFixed(1)+' '+k+id),hears:k=>{heard[k]=(heard[k]??0)+1}})
