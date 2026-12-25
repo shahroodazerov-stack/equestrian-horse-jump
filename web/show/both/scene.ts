@@ -24,7 +24,7 @@ import {through} from '../replay/film'
 import {speedAt} from '../replay/pace'
 import type {At,Stock} from '../replay/stock'
 import {close,closed,closing,open} from '../replay/wipe'
-import {rival,type Rival} from './lead'
+import {rival,tells,type Rival} from './lead'
 import {lensOf,type Lens} from './lens'
 import {Names} from './names'
 import {trail} from './trail'
@@ -51,6 +51,7 @@ export function duel(r:Ride,own:Run,film:Stock){
  const him=rival(r.c);if(!him)return
  const you={film,stretch:1},won=r.result.time<him.who.time,b=both(r.c,you,him,won);if(!b)return
  const {name,team,horse}=him.who,lent:Lent={who:{place:1,name,team,horse},coats:[lookOf(mountOf(r.c,app.horse)).horse.coat]}
+ if(!won)tells(r,{to:r.c.g[b.gates[1]].num,seconds:b.by})
  // Somebody with a body of their own is fetched while the pair canters out.
  fetching(lent.who,r.c.entry?.rider)
  return make(r,own,film,him,b,lent)

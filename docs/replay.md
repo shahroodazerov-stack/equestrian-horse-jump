@@ -108,7 +108,7 @@ After a jump-off in which nobody touched a pole, no fence decided the round: the
 
 The two of them rode in different minutes, so the leader is moved sideways where they would go through each other (`web/view/beside.ts`), 2.2 m at most and never past the end of a rail. The red line moves along.
 
-The leader's ride is no recording. `web/show/both/lead.ts` finds one with the time on the scoreboard while you ride, a few ticks in every picture, the same way as the gap at the clock (`web/interface/gap.ts`). Where none was found in time, where one of you had a pole down or where the difference was too small, the deciding fence is shown as before. Everything heavy, a second horse with its rider, the two films and the cameras, is made behind the closed bars.
+The leader's ride is no recording. `web/show/both/lead.ts` finds one with the time on the scoreboard while you ride, a few ticks in every picture, the same way as the gap at the clock (`web/interface/gap.ts`). Where none was found in time, where one of you had a pole down or where the difference was too small, the deciding fence is shown as before. Everything heavy, a second horse with its rider, the two films and the cameras, is made behind the closed bars. The page after it names the same two fences and the same seconds (`toldOf` in `lead.ts`), and the report takes the leader's times at every fence from that ride.
 
 ## Files
 

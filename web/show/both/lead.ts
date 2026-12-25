@@ -56,6 +56,12 @@ export function rival(c:Course):Rival|undefined{
  const w=work;if(!w||w.key!==keyOf(c,w.who)||!w.found)return
  grow(w,Infinity);return {who:w.who,run:w.run!,film:w.film!,stretch:w.found.stretch}
 }
+// The stretch that was seen after a round, for the line on the page behind it: the picture and the
+// words tell of the same two fences, also where a long gallop cost a little more.
+export type Told={to:number,seconds:number}
+const told=new WeakMap<object,Told>()
+export const tells=(ride:object,q:Told)=>{told.set(ride,q)}
+export const toldOf=(ride:object)=>told.get(ride)
 // And the seconds at which he was at every fence.
 export function posts(c:Course,to:{name:string,time:number}):Post[]|undefined{
  const w=work;return !w?.found||w.who.name!==to.name||w.who.time!==to.time||w.key!==keyOf(c,w.who)?undefined:splitsTo(w.found.ride,w.found.stretch,to.time)
