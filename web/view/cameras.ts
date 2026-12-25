@@ -236,7 +236,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     // Behind the boards of the ring it has to look over them. The low lens rises on its way there.
     // It also goes back a little, or the hoofs would leave the picture. A horse that runs up against
     // the boards stops in one instant, and the lens doesn't.
-    if(low){const k=board.track(clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),cut||step<0||step>.55?0:step,14),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.5*up;pos.z-=dz*.5*up;target.y+=up*.6}
+    if(low){const k=board.track(clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),cut||step<0||step>.55?0:step,6),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.5*up;pos.z-=dz*.5*up;target.y+=up*.6}
     // Beside him it stays inside the boards, comes nearer for that and goes up a little.
     else if(arena&&(cam===3||cam===7)){
      const keep=flank.room,over=rises(Math.abs(pos.x)-xbound+keep,1.6),far=rises(zmin+keep-pos.z,1.6)-rises(pos.z-zmax+keep,1.6),was=Math.hypot(pos.x-x,pos.z-z)
