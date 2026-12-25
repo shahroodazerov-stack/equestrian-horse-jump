@@ -27,8 +27,8 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
  for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2))))
  const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
- return blades(sc,{height:.042,key:'ring',dispose:[map],short:true,
-  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:9.6,density:128,wide:.112,solid:14},{span:21,density:26,wide:.125}],
+ return blades(sc,{height:.056,key:'ring',dispose:[map],short:true,
+  layers:low?[{span:9,density:22,wide:.17,solid:9}]:[{span:11,density:165,wide:.112,solid:14},{span:21,density:26,wide:.125}],
   uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
   declare:`#define STANDS_
    uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;
@@ -50,7 +50,9 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
    combed=layAt(at,1.);
    tall*=1.+turfWay.z*.9*(groundNoise(q*1.7)-.42);
    vec3 eye_=normalize(vec3(cameraPosition.xz-at,max(.2,cameraPosition.y)));
-   lawnBase*=napTint(at,eye_,1.);
+   lawnBase*=napTint(at,eye_,1.)*(1.+.24*turfWay.z);
+   // Ridden down, and gone where a hoof has cut the sod.
+   {vec4 tread=treadAt(at);tall*=1.-.45*tread.x-.25*tread.w;if(tall>.05&&tread.x+tread.w>.05){vec4 hoof=hoofAt(at,tread,0.);tall*=(1.-.92*hoof.x)*(1.-.60*hoof.y);}}
    // Seen from straight above a blade is a point.
    tall*=1.-smoothstep(.80,.96,eye_.z);
   `},records,low,sun)
@@ -119,11 +121,11 @@ function standBlades(sc:T.Scene,site:Site,{span,density,blades}:{span:number,den
   `).replace('#include <begin_vertex>','vec3 transformed=made;')
   shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp,bladeSide;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
    // The feet stand in the shade of the others, the tips in the sun.
-   diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':'mix(.30,1.16,smoothstep(0.,.75,bladeUp))'},1.);
+   diffuseColor=vec4(lawnBase*${low?'mix(.66,1.00,bladeUp)':'mix(.36,2.02,smoothstep(0.,.85,bladeUp))*vec3(.98,.97,1.27)'},1.);
   `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
-   reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=.45+.6*bladeUp;
+   reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*vec3(.80,.72,.24);reflectedLight.indirectDiffuse*=${low?'.45+.6*bladeUp':'.58+.66*bladeUp'};
   `)
  }
  mat.customProgramCacheKey=()=>'show-blades-'+site.key+blades+low

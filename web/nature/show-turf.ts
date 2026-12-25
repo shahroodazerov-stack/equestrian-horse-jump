@@ -2,6 +2,7 @@
 // ground (ground-scan.ts) and the blades that stand on it (lawn.ts) ask the
 // same functions for its colour, so nothing shows where the blades end.
 import * as T from 'three'
+import {treadShader} from './treads'
 
 // green  the healthy sward, as the share of light it gives back (linear)
 // pale   the same where it drains and the sun has bleached the tips
@@ -13,7 +14,9 @@ import * as T from 'three'
 // worn   how far take-off and landing are cut up
 export type Turf={green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number,
  // Half the width and half the length of the ring, in metres. ring-soil.ts knows it.
- half?:readonly [number,number]}
+ half?:readonly [number,number],
+ // Where forty horses have gone before this one, see treads.ts.
+ tread?:T.Texture}
 const row=(green:[number,number,number],pale:[number,number,number],dry:number,nap:number,gang:number,lumps:number,cross:number,worn:number):Turf=>({green,pale,dry,nap,gang,lumps,cross,worn})
 const plots:Record<string,Turf>={
  //              green              pale              dry  nap  gang lump cross worn
@@ -37,7 +40,7 @@ for(const p of Object.values(plots))for(const c of [p.green,p.pale]){c[0]*=.89;c
 export const turfAt=(place?:string):Turf=>plots[place??'']??plots.aachen
 // Two numbers that everybody who draws the sward needs, besides the mower.
 export const turfUniforms=(t:Turf,mower:T.Vector4,sun:T.Vector3)=>({
- mower:{value:mower},turfHalf:{value:new T.Vector2(...(t.half??[0,0]))},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
+ turfTread:{value:t.tread??null}, mower:{value:mower},turfHalf:{value:new T.Vector2(...(t.half??[0,0]))},turfGreen:{value:new T.Vector3(...t.green)},turfPale:{value:new T.Vector3(...t.pale)},
  turfWay:{value:new T.Vector4(t.nap,t.gang,t.lumps,t.dry)},turfSun:{value:new T.Vector3(sun.x,sun.z,t.cross).multiply(new T.Vector3(1/sun.length(),1/sun.length(),1))}
 })
 // Needs `groundNoise`. at is x and z of the world, q the same with z turned round.
@@ -61,6 +64,7 @@ const grain=`
 export const turfShader=`
  uniform vec4 mower,turfWay;uniform vec3 turfGreen,turfPale,turfSun;uniform vec2 turfHalf;
  vec2 layDir=vec2(1.,0.);float layTurn=0.;
+ ${treadShader}
  float laneOf(float k){return fract(sin(k*91.7+2.)*437.5);}
  // Which way the roller laid the leaves: -1 to 1 along mower.xy. fine is 1 near by
  // and 0 where the lines of the reels are thinner than a pixel.
@@ -82,6 +86,8 @@ export const turfShader=`
   if(turfHalf.x>0.){vec2 rail=turfHalf-abs(at);float side=step(rail.y,rail.x),e=min(rail.x,rail.y),run_=mix(at.y,at.x,side),edge=wide*1.62+(groundNoise(vec2(run_*.09,side*31.+4.))-.5)*1.5+(groundNoise(vec2(run_*.7,side*13.))-.5)*.35,head=smoothstep(.12,-.12,e-edge);
    layTurn=smoothstep(3.4,.6,abs(e-edge-.7))*smoothstep(.46,.72,groundNoise(vec2(run_*.31+3.,e*.35+side*9.)));
    if(head>.01){float round_=e<wide*.80+(groundNoise(vec2(run_*.06,side*7.+80.))-.5)*.7?1.:-1.;lay=mix(lay,round_*(.45+.5*groundNoise(vec2(run_*.04,round_*9.))),head);if(head>.5)layDir=mix(vec2(0.,1.),vec2(1.,0.),side);}}
+  // The mower came at six. Since then forty horses have laid the leaves their own way.
+  vec4 tread=treadAt(at);if(tread.x>.01){vec2 laid=layDir*lay*(1.-.85*tread.x)+(tread.yz*2.-1.)*tread.x*1.25;lay=length(laid);layDir=laid/max(lay,1e-3);}
   return lay;
  }
  // Leaves that lean away show their pale, glossy backs. Leaves that lean towards
@@ -102,6 +108,7 @@ export const turfShader=`
   c=mix(c,c*vec3(.74,.88,.92),turfWay.z*.8*smoothstep(.56,.72,groundNoise(q*.33+31.)*.6+groundNoise(q*1.3+3.)*.4));
   // Trodden grass goes flat and yellow before it goes.
   c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.46,1.10,.44),tired*.50);
+  {vec4 tread=treadAt(vec2(q.x,-q.y));c=mix(c,dot(c,vec3(.3,.6,.1))*vec3(1.30,1.04,.50),clamp(tread.x*.50+tread.w*.35,0.,.75));}
   // Finer and coarser grasses side by side: no two hands' breadths are the same green.
   float hand=groundNoise(q*2.3+40.)*.55+groundNoise(q*6.1+11.)*.45;c*=mix(vec3(1.),mix(vec3(.80,.90,.97),vec3(1.22,1.09,.88),smoothstep(.22,.78,hand)),.34+.62*turfWay.z);
   ${grain}
