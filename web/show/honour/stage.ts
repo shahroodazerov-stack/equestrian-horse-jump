@@ -271,9 +271,10 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
   const q=slots[0],k=ease(t*2.1),near=ease((t-.38)/.55),at=eyeAt(q,5.4-.5*u,-3.7,1.5+.12*u),to=eyeAt(q,1.02-.9*k-.04*near,-.02,1.95+.2*k+.26*near);return {at,to,fov:lens(at,to,.66-.13*u-.2*near,(slim?.42:.8)-.2*near),open:.045}
  }
  if(name==='hall'){
-  // Back and up over them, until the whole place stands round the three.
-  const q=slots[0],far=w.known,low=eyeAt(q,-.6,0,1.5),high:At=far?[far.at[0],far.tall*.72,far.at[2]]:eyeAt(q,-42,0,11),k=.62*u
-  return {at:eyeAt(q,8.4+6.4*u,1.3,1.35+4.4*u),to:[low[0]+(high[0]-low[0])*k,low[1]+(high[1]-low[1])*k,low[2]+(high[2]-low[2])*k],fov:(slim?46:31)+19*u,open:.01}
+  // From the eyes of the winner to the whole place, and then down to the three, who grow until the last chord.
+  // The other way round one looked for six seconds at small people for whom nothing happens.
+  const q=slots[0],far=w.known,low=eyeAt(q,-.6,0,1.5),high:At=far?[far.at[0],far.tall*.72,far.at[2]]:eyeAt(q,-42,0,11),r=.86*(1-u),k=.62*r
+  return {at:eyeAt(q,8.4+6.4*r,1.3,1.35+4.4*r),to:[low[0]+(high[0]-low[0])*k,low[1]+(high[1]-low[1])*k,low[2]+(high[2]-low[2])*k],fov:(slim?46:31)+19*r,open:.01}
  }
  if(name==='lift'){
   // The one second everybody waits for. Close on him and what he has in his hands, from below the eyes of
@@ -365,7 +366,7 @@ function rowOf(w:Show,o:One){
 const placeOf=(s:Float32Array)=>({x:s[1],z:-s[2],turn:PI/2-s[3]}),into=(w:Show,shot:Name)=>w.at-start(w,w.cuts.findIndex(q=>q.shot===shot))
 const billed=(w:Show,who:number)=>{
  const q=w.honour.in[who]
- app.view.land.board('FINAL',String(q.place),q.team+'   '+q.name,tr`Prize-giving`,q.you?undefined:wornBy(q))
+ app.view.land.board('FINAL',ordinal(q.place),q.team+'   '+q.name,tr`Prize-giving`,q.you?undefined:wornBy(q))
 }
 // What begins with a shot: the hymn, the music of the lap, and the reins for the player.
 function turned(w:Show){

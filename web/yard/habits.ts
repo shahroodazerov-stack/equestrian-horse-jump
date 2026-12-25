@@ -54,8 +54,9 @@ export const shownOf=(h?:Partial<Habits>):Shown|undefined=>{if(!h)return;const s
 const cycle=3.1,wide={trunk:.165,feet:.100,hind:.050}
 type Step=[z:number,up:number,flex:number]
 export function weaving(t:number,seed:number,k:number){
+ // No stretch is like the one before: now he throws himself from side to side, and now he only shifts his weight.
  // A stretch of it, then a moment in which he only stands there and wants to go, or paws.
- const n=floor(t/12.5+chance(seed,3.3)),age=((t/12.5+chance(seed,3.3))-n)*12.5,rests=ease((age-9.3)/.7)*(1-ease((age-11.9)/.6)),on=k*(1-rests),u=(t/cycle+chance(seed,1.7))%1
+ const n=floor(t/12.5+chance(seed,3.3)),age=((t/12.5+chance(seed,3.3))-n)*12.5,rests=ease((age-9.3)/.7)*(1-ease((age-11.9)/.6)),much=mix(.45,1.05,chance(n+Number(age>10.8),seed+9.1)),on=min(1,k*much)*(1-rests),u=(t/cycle+chance(seed,1.7))%1
  // -1 on his left and 1 on his right.
  const over=(from:number,back:number,long:number)=>{const v=(u-from+1)%1,b=(back-from+1)%1;return v<b?mix(-1,1,ease(v/long)):mix(1,-1,ease((v-b)/long))}
  const trunk=over(.10,.60,.36),z=wide.trunk*on*trunk
@@ -67,6 +68,10 @@ export function weaving(t:number,seed:number,k:number){
  // He digs with the foot that he would go off on.
  const paws=k>.35?rests*k*max(0,sin(2*PI*(age-9.9)/.74))**1.3*Number(age>9.9&&age<11.8):0
  return {trunk,on,rests:rests*k,give:[z,-.020*on*trunk,.018*on*sin(4*PI*u)] as [number,number,number],step:[foot(false,false),foot(false,true),foot(true,false),foot(true,true)] as Step[],paws:[chance(n,seed+5)>.5?1:3,paws] as [number,number]}
+}
+// When a numb one looks up: from the third second after you came in, and then about twice a minute, never on the beat.
+export function noticing(t:number,seed:number){
+ const first=ease((t-2.9)/1.5)*(1-ease((t-6.6)/1.9)),n=floor(t/27),age=t-n*27,at=6+15*chance(n,seed+2.1);return max(first,n>0?.8*ease((age-at)/1.6)*(1-ease((age-at-2.6)/1.9)):0)
 }
 // The start of a horse who has felt a hand where he does not want one. Seconds since then.
 export const flinch=(t:number)=>t<0?0:ease(t/.09)*(1-ease((t-.16)/.62))
@@ -84,13 +89,15 @@ export function atDoor(w:Wish,s:Shown|undefined,o:Door):Wish{
  if(s.deaf){
   // Half numb he hangs his head over the door and does not mind you. Quite numb he stands across the box, a step behind the door, and
   // looks at the wall: one sees all of his neck and his head from the side, and nobody has come in. To come to you he has to turn round first.
-  const back=s.deaf>.5,wakes=clip(o.rouse??hand),k=back?1:s.deaf,low=k*(1-ease(wakes/.45)),d=s.deaf*(1-.8*wakes)
+  // But he has heard the door: once, late, he turns his head and looks who it is, half a step nearer to the light. That was all, and
+  // he is alone again. Every half minute he finds out that you are still there.
+  const back=s.deaf>.5,wakes=clip(o.rouse??hand),notes=back?noticing(o.t,o.seed):0,k=back?1:s.deaf,low=k*(1-ease(wakes/.45)),d=s.deaf*(1-.8*wakes)
   out.heed=(out.heed??0)*(1-.90*d);out.watch=(out.watch??1)*(1-.85*d)
-  if(back){const far=1-ease((wakes-.25)/.65);out.place=out.place?.clone().addScaledVector(f,-.52*far).addScaledVector(r,.46*far);out.heading=h+.60*far;out.near=(out.near??0)*(1-far)
-   if(o.wall)out.look=(out.look??o.you).clone().lerp(o.wall,far);out.level=mix(out.level??0,.22+.03*sin(o.t*.37+o.seed),far);out.chew=max(out.chew??0,.8*far*ease(sin(o.t*.52+o.seed)*3));out.lip=max(out.lip??0,.25*far)}
+  if(back){const far=1-ease((wakes-.25)/.65),away=far*(1-notes);out.place=out.place?.clone().addScaledVector(f,-far*mix(.52,.42,notes)).addScaledVector(r,far*mix(.46,.36,notes));out.heading=h+far*mix(.60,.40,notes);out.heed=max(out.heed??0,.58*notes*far);out.watch=max(out.watch??0,.7*notes*far);out.near=(out.near??0)*(1-far)
+   if(o.wall)out.look=(out.look??o.you).clone().lerp(o.wall,away);out.level=mix(out.level??0,.22+.03*sin(o.t*.37+o.seed),far);out.chew=max(out.chew??0,.8*far*ease(sin(o.t*.52+o.seed)*3));out.lip=max(out.lip??0,.25*far)}
   else if(reach){out.place=out.place?.clone().addScaledVector(f,-.10*low);reach.y-=.42*low;out.near=mix(out.near??0,.9,low)}
   if(!back){out.level=mix(out.level??0,-.62,low);out.chew=max(out.chew??0,.75*low)}out.doze=max(out.doze??0,.26*d);out.flare=(out.flare??0)*(1-.7*d)
-  if(d>.5)out.hark=[undefined,undefined];else out.harken=[(w.harken?.[0]??1)*(1-1.6*d),(w.harken?.[1]??1)*(1-1.9*d)].map(v=>clip(v)) as [number,number]
+  if(d>.5)out.hark=[notes>.3?o.you.clone():undefined,undefined];else out.harken=[(w.harken?.[0]??1)*(1-1.6*d),(w.harken?.[1]??1)*(1-1.9*d)].map(v=>clip(v)) as [number,number]
  }
  // Late: half a step farther back and lower, and the ears hang a little.
  if(s.waits){const k=s.waits;out.place=out.place?.clone().addScaledVector(f,-.16*k*alone);out.near=(out.near??0)*(1-.45*k*alone);out.level=mix(out.level??0,-.42,.55*k*alone);out.doze=max(out.doze??0,.34*k*alone);out.lip=max(out.lip??0,.22*k)}

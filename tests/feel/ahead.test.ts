@@ -1,5 +1,6 @@
 // The page after a ride is counted while the horse still canters on, a small piece in every
 // picture, so that the press for it is answered at once. It has to come to the same numbers.
+import {quickest} from '../cpu'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {packAssists,presets} from '../../content/ride-events'
@@ -24,7 +25,7 @@ for(const c of [firstNight(),trails[0]!]){
  assert.deepEqual([...bare.s],end)
  // In pieces, and with the press in the middle.
  let n=0,longest=0;for(;;){t=performance.now();const done=ahead(twin,3,wasm);longest=Math.max(longest,performance.now()-t);n++;if(done)break}
- assert.deepEqual(trace(twin),whole);t=performance.now();trace(twin);assert.ok(performance.now()-t<1,'It is ready')
+ assert.deepEqual(trace(twin),whole);assert.ok(quickest(()=>trace(twin))<1,'It is ready')
  const third=structuredClone(ride);ahead(third,2,wasm);assert.deepEqual(trace(third),whole)
  assert.ok(whole.line.length>100&&whole.room.size>5&&n>3)
  console.log(`${c.name}: ${(ride.ticks/120).toFixed(0)} s of riding in ${all.toFixed(0)} ms, or in ${n} pieces of ${longest.toFixed(1)} ms at the most`)

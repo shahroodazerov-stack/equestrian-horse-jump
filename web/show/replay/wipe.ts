@@ -2,8 +2,10 @@
 // plate fills the screen for a moment: the number in white, the word on the colour of the rider. Then it
 // gets small, into the place where the label of the replay stands (label.ts).
 import {capitals} from '../../interface/names'
+import {teamStyle} from '../../interface/team'
 import './label.css'
-export type Plate={no?:string,word:string}
+// `colour` is that of somebody else than the one who rides.
+export type Plate={no?:string,word:string,colour?:string}
 // Milliseconds: the picture behind the plate changes, the plate stays, and it gets small. `shuts` is what the
 // screen needs to show it before something heavy is made behind it. The third note of the harp falls where it gets small.
 export const meets=40,shuts=80
@@ -13,7 +15,7 @@ const now=()=>performance.now(),plate=()=>document.getElementById('wipe')
 const fits=(text:string,n:number)=>String(Math.min(1,n/Math.max(1,text.length)))
 function put(canvas:HTMLElement,q:Plate){
  plate()?.remove()
- const w=document.createElement('div');w.id='wipe';w.setAttribute('aria-hidden','true')
+ const w=document.createElement('div');w.id='wipe';w.setAttribute('aria-hidden','true');if(q.colour)w.style.cssText=teamStyle(q.colour)
  for(const [tag,text,room] of [['b',q.no??'',3.3],['span',capitals(q.word),7]] as const)if(text){const e=document.createElement(tag);e.textContent=text;e.style.setProperty('--fits',fits(text,room));w.append(e)}
  canvas.after(w);since=now();return w
 }
