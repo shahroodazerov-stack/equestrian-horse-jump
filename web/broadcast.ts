@@ -678,7 +678,7 @@ const irisShader=`
    if(face.x>0.){
     float lit=0.,of=0.;
     for(int i=0;i<SPOTS;i++){float l=dot(textureLod(near,spots[i].xy,0.).rgb,vec3(.2126,.7152,.0722))*exposure;lit+=spots[i].z*log(clamp(l,.002,4.));of+=spots[i].z;}
-    ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.85),1.,1.9),face.x),WHOLE>2.?2.5:3.4);
+    ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.85),1.,1.9),face.x),WHOLE>2.?2.5:4.);
    }
   }
   float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;
