@@ -27,8 +27,8 @@ export function raked(sc:T.Object3D){
      float way=abs(fract((m.x+1.9*sin(m.y*.13+1.)+.8*sin(m.y*.31))/6.4)-.5)*6.4;if(rh_(c+17.)>mix(.13,.94,smoothstep(1.35,.35,way)))continue;
      vec2 d=p-(c+.22+.56*h)*.46;if(dot(d,d)>.040)continue;
      float a=1.57+1.0*(h.x-.5)+3.1416*step(.62,h.y),x=d.x*cos(a)+d.y*sin(a),y=-d.x*sin(a)+d.y*cos(a),old_=smoothstep(.18,.82,rh_(c+23.)),big_=mix(.90,1.12,rh_(c+29.));
-     float r_=length(vec2(x*mix(.94,.80,old_*h.x),y*1.05))/big_+(.012+.022*old_)*(rn_(p*17.+c)-.5)+(.010+.006*old_)*(rn_(p*43.)-.5);
-     float in_=smoothstep(.074+.018*old_,.058-.022*old_,r_),toe_=smoothstep(-.070,.055,x);
+     float r_=length(vec2(x*mix(.94,.80,old_*h.x),y*1.05))/big_+(.018+.026*old_)*(rn_(vec2(.8*p.x+.6*p.y,.8*p.y-.6*p.x)*17.+c)-.5)+(.012+.008*old_)*(rn_(vec2(.5*p.x-.87*p.y,.5*p.y+.87*p.x)*41.)-.5);
+     float in_=smoothstep(.076+.018*old_,.049-.024*old_,r_),toe_=smoothstep(-.070,.055,x);
      all.x+=-in_*mix(.012+.026*toe_,.009+.006*toe_,old_)+(1.-old_)*.009*in_*smoothstep(.010,-.045,x)*smoothstep(.024,.004,abs(y+.006*(h.x-.5)))
       +(1.-.55*old_)*.011*exp(-pow((r_-.097)/.021,2.))*(.20+.80*smoothstep(.02,.09,x)+.55*smoothstep(-.05,-.10,x))*(.35+1.1*rn_(p*29.+c));
      all.y=max(all.y,smoothstep(.150,.085,r_)*(1.-.35*old_));}
@@ -62,7 +62,7 @@ export function raked(sc:T.Object3D){
     float deep_=mix(1.,mix(.93,1.07,teeth_(q_,lane0_)),near_*lay_*w_),grit_=1.+.20*(rn_(vec2(.80*q_.x+.60*q_.y,.80*q_.y-.60*q_.x)*113.)-.5)*fine_+.14*(rf_(q_*2.7)-.5);
     // Sand with felt in it is grey and yellow, and never the brown of earth or of a floor of wood.
     {float v_=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,v_*vec3(1.13,1.,.80),.60);}
-    diffuseColor.rgb*=mix(1.70,.98,wet_)*(1.+.07*side_*lay_*(1.-near_*.7))*deep_*grit_*(1.+13.*clamp(p0.x,-.030,.012))*(1.-.08*p0.y);
+    diffuseColor.rgb*=mix(1.70,.98,wet_)*(1.+.07*side_*lay_*(1.-near_*.7))*deep_*grit_*(1.+10.*clamp(p0.x,-.030,.012))*(1.-.08*p0.y);
     ${physical?'roughnessFactor=mix(max(roughnessFactor,.90),.84,wet_);':''}
    }
    ${light}`)

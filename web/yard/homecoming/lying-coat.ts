@@ -27,7 +27,7 @@ export function lyingCoat(l:Loose){
       float most_=max(dye.r,max(dye.g,dye.b)),hue_=(most_-dye.b)/max(.004,most_);dye*=mix(vec3(1.),vec3(1.07,.92,.76),smoothstep(.22,.60,hue_)*smoothstep(.12,.035,dot(dye,vec3(.3,.6,.1)))*woolNow);}
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.
      // The mane has kept it off the crest: a brown hem came out there when he threw his mane over.
-     float dust_=dustyNow*smoothstep(.95,1.45,R.y+.06*cloudA)*smoothstep(.62,.44,R.x)*(.55+.45*smoothstep(-.45,.45,cloudA))*(1.-hideBare),pale_=smoothstep(.03,.30,dot(dye,vec3(.3,.6,.1)));dye=mix(dye,vec3(.36,.275,.165)*(.55+.9*lock_),mix(.075,.40,pale_)*dust_);}
+     float dust_=dustyNow*smoothstep(.95,1.45,R.y+.06*cloudA)*smoothstep(.62,.44,R.x)*(.55+.45*smoothstep(-.45,.45,cloudA))*(1.-hideBare),pale_=smoothstep(.03,.30,dot(dye,vec3(.3,.6,.1)));dye=mix(dye,vec3(.36,.275,.165)*(.55+.9*lock_),mix(.048,.40,pale_)*dust_);}
     // A hoof that has gone about in straw is dry and grey with the dust of it, and paler where the hair ends. It was as black
     // as the leg over it, and the leg ended like a post.
     if(strawNow.x>0.&&R.y<.24){float grain_=cloud3(vec3(R.x*330.,R.y*26.,R.z*330.))-.5,rings_=cloud3(vec3(R.x*9.,(R.y-.30*R.x)*170.,R.z*9.))-.5;
@@ -43,9 +43,9 @@ export function lyingCoat(l:Loose){
     // The straw is the brightest thing in the box, and all that hangs over it has its light from below: the belly, the insides
     // of the legs, the fetlocks. Most of it comes from in front, where his own shade does not lie. Black hair and horn show their form by what they mirror of it at the edge.
     if(strawNow.x>0.){vec3 upV_=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),toDoor_=normalize((viewMatrix*vec4(strawFrom.x,0.,strawFrom.y,0.)).xyz),eye_=normalize(vViewPosition);
-     float high_=max(0.,cameraPosition.y-dot(vViewPosition,upV_)-.06),low_=exp(-high_/.62),under_=.5-.5*dot(normal,upV_),front_=.5+.5*dot(normal,toDoor_),come_=low_*(.18+.82*under_)*(.22+.78*front_*front_);
+     float high_=max(0.,cameraPosition.y-dot(vViewPosition,upV_)-.06),low_=exp(-high_/.46),under_=.5-.5*dot(normal,upV_),front_=.5+.5*dot(normal,toDoor_),come_=low_*(.18+.82*under_)*(.22+.78*front_*front_);
      float skim2_=1.-clamp(dot(normal,eye_),0.,1.);// Next to straw a black leg would be forty times darker, and then it is a hole in the picture. The eye, which has got used to a dark box, sees more than that.
-     vec3 from_=strawNow*come_*(.55+.45*hideAO)*mix(3.4,1.,smoothstep(.015,.22,dot(hideDye,vec3(.3,.6,.1))));
+     vec3 from_=strawNow*come_*(.55+.45*hideAO)*mix(3.2,1.,smoothstep(.015,.22,dot(hideDye,vec3(.3,.6,.1))));
      totalDiffuse+=from_*RECIPROCAL_PI*(hideDye*1.15+.010);
      totalSpecular+=from_*RECIPROCAL_PI*(.016+.085*skim2_*skim2_*skim2_)*mix(1.,1.7,hideHorn)*(.55+.9*clamp(.5+hideFine,0.,1.));}
     // A white sky in brown hair is brown as well.

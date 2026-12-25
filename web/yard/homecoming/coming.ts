@@ -279,7 +279,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // Out of the coat all over him at once. It stands round him as one cloud, thickest over the back, and hangs there
   // when he has long stopped.
   if(d==='shakes'){const {sway}=shakes(u),wave=sway[3]/.080,c=cos(run.state.heading),n=sin(run.state.heading),r=run.state
-   for(sheds+=dt*80*(.45+.55*abs(wave))*ease(u/.25)*(1-ease((u-1.35)/.5));sheds>1;sheds-=1){const x=mix(1.0,-1.0,clip(.55*u+1.15*any()-.35)),e=any()<.5?-1:1,neck_=clip((x-.45)/.5),y=mix(.85+.70*any()**.6,1.35+.55*any(),neck_),z=e*mix(.30,.12,neck_)*(.6+.6*any()),at_=V(r.x+x*c+z*n,y,r.z-x*n+z*c),push=V(n*e*.55,.10+.28*any(),c*e*.55);chaff.hang(at_,push,.50+.40*any(),3.6,.017+.010*any(),.62);for(let i=0;i<3;i++)chaff.glint(at_,push.clone().multiplyScalar(1.8),2.5+2*any())}}
+   for(sheds+=dt*80*(.45+.55*abs(wave))*ease(u/.25)*(1-ease((u-1.35)/.5));sheds>1;sheds-=1){const x=mix(1.0,-1.0,clip(.55*u+1.15*any()-.35)),e=any()<.5?-1:1,neck_=clip((x-.45)/.5),y=mix(.85+.70*any()**.6,1.35+.55*any(),neck_),z=e*mix(.30,.12,neck_)*(.6+.6*any()),at_=V(r.x+x*c+z*n,y,r.z-x*n+z*c),push=V(n*e*.55,.10+.28*any(),c*e*.55);chaff.hang(at_,push,.50+.40*any(),3.6,.012+.008*any(),.62);for(let i=0;i<3;i++)chaff.glint(at_,push.clone().multiplyScalar(1.8),2.5+2*any())}}
   loose_.step(d==='shakes'?u:-1)
   stuck.step(p_=>{inBox.copy(p_).applyMatrix4(into);return rolling?bed.at(inBox.x,inBox.z)-inBox.y:-1},d==='shakes'?u:d==='eats'?9:-1,(from,out)=>{bed.toss(inBox.copy(from).applyMatrix4(into),way_.copy(out).transformDirection(into).multiplyScalar(.8+1.4*any()).add(V((any()-.5)*.8,.5+any(),(any()-.5)*.8)))})
  }
