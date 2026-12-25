@@ -444,7 +444,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)+going.neck
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
-  const jaw=mix(baseNod*.31,-.276+.193*gallop+.79*(.016+.091*gallop),carriage)+wave.face+offset.jaw-.68*pollLift+own*(nose-.76*proud)
+  // A show jumper goes with his nose 10 to 35 degrees in front of the plumb line, out of photographs. Behind it, where
+  // the hand and the neck took it together, he is pulled in and sees no fence.
+  const open_=dress||revision<22?0:.20*(1-.75*gallop)
+  const jaw=mix(baseNod*.31,-.276+open_+.193*gallop+.79*(.016+.091*gallop),carriage)+wave.face+offset.jaw-.68*pollLift+own*(nose-.76*proud)
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)+mood.bend
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))

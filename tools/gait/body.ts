@@ -1,6 +1,8 @@
 // The lines that a rider sees in a horse, tick by tick, out of the pose that the game draws: how steep the
 // neck stands, how far the nose is in front of the plumb line, whether he goes uphill, how he leans and
-// where his feet are under him. Degrees and centimetres, lean and side to the inside of the turn above nought.
+// where his feet are under him. Degrees and centimetres, lean and hips above nought with the right side low.
+//   npx tsx tools/gait/body.ts '{"ring":1,"seed":1}'       a round, beside what was measured on real horses
+//   npx tsx tools/gait/body.ts '{"flat":1,"to":4190}'      every gait on the flat (flat.ts)
 import {Matrix4,Vector3} from 'three'
 import {mare} from '../../tests/rig-canvas'
 import {follow} from '../../web/horse/life'
@@ -35,6 +37,11 @@ export function strides(l:Line[]){
  }
  return out
 }
+// How far something goes to and fro in one stride. What it has gone on by from the beginning to the end of it is taken out:
+// a horse that is just coming into a turn leans over by 10 degrees and does not roll by them.
+export function travel(l:Line[],f:(q:Line)=>number){
+ const v=l.map(f),on=(v[v.length-1]-v[0])/(v.length-1),w=v.map((x,i)=>x-on*i);return Math.max(...w)-Math.min(...w)
+}
 // What has been measured on real horses at the canter, as in tools/gaits.ts. nose is out of photographs of show jumpers between two fences.
 const real:Record<string,[number,number]>={withers:[13,23],croup:[16,24],poll:[18,28],neck:[5,11],trunk:[7,9],hipsRoll:[7,9.5],saddleRoll:[4,7.8],hipsYaw:[5.2,7.2],nose:[6,14]}
 if(process.argv[1]?.endsWith('body.ts')){
@@ -44,8 +51,8 @@ if(process.argv[1]?.endsWith('body.ts')){
  const flatly=all.filter(q=>q.air<0&&q.gait>=3&&(q.left<0||q.left>3)),show=(name:string,l:Line[])=>{if(l.length)console.log(name.padEnd(22),String(l.length).padStart(5),(['v','neck','nose','uphill','withers','croup','poll'] as const).map(k=>{const v=l.map(q=>q[k]).sort((a,b)=>a-b),at=(p:number)=>v[Math.floor(p*(v.length-1))].toFixed(k==='v'?1:0);return k+' '+mean(v).toFixed(1)+' ('+at(.1)+' to '+at(.9)+')'}).join('  '))}
  console.log('Where he carries himself, mean and the middle eight tenths')
  show('canter, no fence',flatly);show('straight',flatly.filter(q=>Math.abs(q.turn*q.v/9.81)<.08));show('in a turn',flatly.filter(q=>Math.abs(q.turn*q.v/9.81)>.2));show('last three strides',all.filter(q=>q.air<0&&q.gait>=3&&q.left>=0&&q.left<=3));for(const g of [0,1,2])show(['halt','walk','trot'][g],all.filter(q=>q.gait===g))
- const cut=strides(all).filter(l=>l[0].gait>=3&&l.every(q=>q.left<0||q.left>2.6)),way=(l:Line[],f:(q:Line)=>number)=>Math.max(...l.map(f))-Math.min(...l.map(f))
+ const cut=strides(all).filter(l=>l[0].gait>=3&&l.every(q=>q.left<0||q.left>2.6))
  const ways:Record<string,(q:Line)=>number>={withers:q=>q.withers,croup:q=>q.croup,poll:q=>q.poll,neck:q=>q.neck,nose:q=>q.nose,trunk:q=>q.trunk,hipsRoll:q=>q.hips,saddleRoll:q=>q.lean,hipsYaw:q=>q.hipsYaw,hipsOnSaddle:q=>q.hips-q.lean,croupAcross:q=>100*q.points.croup.z,withersAcross:q=>100*q.points.withers.z}
  console.log('\n'+cut.length,'strides of the canter between the fences: how far each thing goes to and fro in one stride')
- for(const [k,f] of Object.entries(ways)){const v=cut.map(l=>way(l,f)).sort((a,b)=>a-b),at=(p:number)=>v[Math.floor(p*(v.length-1))],r=real[k],m=at(.5);console.log(k.padEnd(14),m.toFixed(1).padStart(6),`  (${at(.1).toFixed(1)} to ${at(.9).toFixed(1)})`.padEnd(20),r?`real ${r[0]} to ${r[1]}   ${m<r[0]?(m-r[0]).toFixed(1):m>r[1]?'+'+(m-r[1]).toFixed(1):'ok'}`:'')}
+ for(const [k,f] of Object.entries(ways)){const v=cut.map(l=>travel(l,f)).sort((a,b)=>a-b),at=(p:number)=>v[Math.floor(p*(v.length-1))],r=real[k],m=at(.5);console.log(k.padEnd(14),m.toFixed(1).padStart(6),`  (${at(.1).toFixed(1)} to ${at(.9).toFixed(1)})`.padEnd(20),r?`real ${r[0]} to ${r[1]}   ${m<r[0]?(m-r[0]).toFixed(1):m>r[1]?'+'+(m-r[1]).toFixed(1):'ok'}`:'')}
 }

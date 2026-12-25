@@ -35,9 +35,10 @@ const fenceOf=(s:Float32Array):Had=>({fence:s[20],next:s[24],left:s[21],strides:
 // round the corner in a bow. A leg that closes is there in one tick too. What has been drawn stays, so that a step back reads the same, and the ticks between two
 // pictures are filled in. A tool that lays another number over the same ride begins afresh.
 // The hands close and open in every stride, from 26 on with every beat, and the core's frame goes up and down with them.
-// The neck stands where the hands are over a whole stride, or it would pump.
-// So does the rein on which he leans: it is taken and given with every beat, and a trunk that tips over does not come back in between.
-const slow=[5,13,St.Leg,161,163],bows=[20,40,20,132,60]
+// The neck stands where the hands are over two whole strides, or it would pump: a rider who brings him back on every
+// second stride, and most do that in a turn, had it go up by 13 degrees and down by 10.
+// So does the rein on which he leans: it is taken and given with every beat, and a trunk that tips over does not come back in between: one stride.
+const slow=[5,13,St.Leg,161,163],bows=[20,40,20,132,70]
 type Line={seen:Float32Array,sure:Uint8Array}
 const lines=new WeakMap<object,Line[]>(),line=(size:number):Line=>({seen:new Float32Array(size).fill(NaN),sure:new Uint8Array(size)})
 function calmed(ride:object,s:Float32Array,before:number,goes:boolean){
