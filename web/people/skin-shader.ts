@@ -219,7 +219,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      {vec2 a_=vec2(.0620,-.0330),b_=vec2(.0385,fold.w+.0045)-a_,c_=vec2(z0_,y0_)-a_;float t_=clamp(dot(c_,b_)/dot(b_,b_),0.,1.),d_=length(c_-b_*t_),fall_=exp(-d_*d_/(.0082*.0082))*face_*smoothstep(-.05,.25,t_)*mix(.55,1.,min(years,1.));
       dent_=.0015*fall_;brown+=.20*fall_*(1.-red_);open2_*=1.-.17*fall_;}
      // The lower lip looks up at the sky. Pale and shining it was a shelf below a line, and every mouth sulked. Below it lies a hollow.
-     rose_=red_*smoothstep(fold.w+.0008,fold.w-.0032,y0_);open2_*=1.-.30*rose_;
+     rose_=red_*smoothstep(fold.w+.0008,fold.w-.0032,y0_);open2_*=1.-.22*rose_;
      {float sulk_=exp(-pow((y0_-fold.w+.0158)/.0046,2.))*smoothstep(.021,.007,z0_)*step(-.02,body.x)*(1.-red_);open2_*=1.-.26*sulk_;brown+=.12*sulk_;dent_+=.0007*sulk_;}
      float orbit_=exp(-pow((z0_-.031)/.0185,2.)-pow((y0_-.0015)/.0135,2.))*face_,ear0_=smoothstep(.050,.060,z0_)*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,y0_)*smoothstep(.040,.030,y0_),neck_=smoothstep(-.095,-.115,y0_-.35*min(0.,body.x+.05));
      blood+=((.40*cheek_+.48*tip_)*(1.-.75*heat)+.20*ear0_+.30*neck_*(.4+1.2*s_.b)-.42*brow_-.22*jaw_+.10*orbit_)*(1.-red_);brown+=(.34*orbit_+.16*brow_+.12*jaw_-.12*cheek_)*(1.-red_)*mix(1.,1.35,deep);open2_*=(1.-.24*orbit_)*(1.-.14*ear0_);
@@ -255,7 +255,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
     vec3 brown_=vec3(.36,.58,.86)*(.62+.38*deep),blood_=vec3(.055,.34,.31)*(1.-.45*deep);
     vec3 lips=mix(vec3(.27,1.02,.76),vec3(.05,.30,.19),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
-    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown)*(1.+.22*rose_));
+    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown)*(1.+.10*rose_));
     // Below the hair of the head it is not brown skin either: through the roots of grey hair it looked orange.
     ear_=(1.-step(.5,meat_))*smoothstep(.06,.24,thin_)*smoothstep(.050,.060,abs(body.z))*smoothstep(-.040,-.052,body.x)*smoothstep(-.054,-.044,body.y)*smoothstep(.040,.030,body.y);
     {scalp_=(1.-ear_)*max(smoothstep(.12,.60,brown),smoothstep(.62,.30,open2_)*smoothstep(0.,.012,body.y+mix(.042,.067,smoothstep(-.09,-.12,body.x))))*smoothstep(-.030,-.055,body.x)*(1.-step(.5,meat_));albedo_=mix(albedo_,dot(albedo_,vec3(.3,.55,.15))*vec3(1.08,1.,.92)*.72,.85*scalp_);
@@ -357,6 +357,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-88'
+ m.customProgramCacheKey=()=>'living-skin-89'
  return m
 }

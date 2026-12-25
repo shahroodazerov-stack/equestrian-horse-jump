@@ -62,7 +62,7 @@ export function looking(tau:number):Part{
 // no mouth is even: one corner is drawn back and up, the cheek folds beside it, and the other hardly moves. With both of them
 // down everybody sulked.
 export function effort(t:number,fly:number,open=0,side=1):Part{
- const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4),r=side>0?1:.26,l=side>0?.26:1,pull=.23
+ const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4),r=side>0?1:.26,l=side>0?.26:1,pull=.20+.03*open
  return {browDownL:(.34+.08*l)*brow,browDownR:(.34+.08*r)*brow,cheekL:(.07+.15*l)*eyes,cheekR:(.07+.15*r)*eyes,wide:.28*eyes,press:.44*(1-open)*mouth,down:(.09+.12*open)*mouth,jaw:.17*open*mouth,grin:.27*open*mouth,
   smileL:pull*l*mouth,smileR:pull*r*mouth,noseL:(.10+.26*l)*mouth,noseR:(.10+.26*r)*mouth}
 }
