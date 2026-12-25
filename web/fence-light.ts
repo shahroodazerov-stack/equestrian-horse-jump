@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {projectBank,secondaryBanks} from './crosslight'
 import {daylightAxis} from './mast'
+import {paints} from './arena/repaint'
 
 // Map the ground onto the stabilised shadow camera. Only X and Z vary
 // on the arena plane. Both axes follow the moving lamp target.
@@ -91,21 +92,21 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
  const width=1440,height=1920
  const fixed=new Uint8Array(width*height)
  const rails:{rail:T.Object3D,raised:T.Object3D,down:boolean,z:number,yaw:number}[]=[]
- for(const group of scene.children){
-  if(group.name==='Flower border')imprint(fixed,width,direction,group)
-  if(!group.userData.fence)continue
-  for(const part of group.children){
-   if(part.userData.jumpingPole){
-    // Keep the raised transform even when a seek lands partway
-    // through a bounce. The mesh clone shares its source buffers.
-    part.updateWorldMatrix(true,true)
-    const raised=part.clone()
-    raised.matrixAutoUpdate=false
-    raised.matrix.copy(part.matrixWorld)
-    rails.push({rail:part,raised,down:false,z:0,yaw:0})
-   }
-   else imprint(fixed,width,direction,part)
+ const stands=()=>{
+  for(const group of scene.children){
+   if(group.name==='Flower border')imprint(fixed,width,direction,group)
+   else if(group.userData.fence)for(const part of group.children)if(!part.userData.jumpingPole)imprint(fixed,width,direction,part)
   }
+ }
+ stands()
+ for(const group of scene.children)if(group.userData.fence)for(const part of group.children)if(part.userData.jumpingPole){
+  // Keep the raised transform even when a seek lands partway
+  // through a bounce. The mesh clone shares its source buffers.
+  part.updateWorldMatrix(true,true)
+  const raised=part.clone()
+  raised.matrixAutoUpdate=false
+  raised.matrix.copy(part.matrixWorld)
+  rails.push({rail:part,raised,down:false,z:0,yaw:0})
  }
  const pixels=fixed.slice(),soft=site===5?new Uint8Array(fixed.length):undefined
  const map=new T.DataTexture(pixels,width,height,T.RedFormat)
@@ -114,11 +115,13 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
  const frame=sunWindow(sun)
  function refresh(){
   pixels.set(fixed)
-  for(const {rail,raised,down} of rails)imprint(pixels,width,direction,down?rail:raised)
+  // A fence that has been carried out has no size.
+  for(const {rail,raised,down} of rails)if((rail.parent?.scale.x??1)>.01)imprint(pixels,width,direction,down?rail:raised)
   if(soft)softenImprint(pixels,width,soft)
   map.needsUpdate=true
  }
  refresh()
+ paints(scene,'shadows',()=>{fixed.fill(0);stands();refresh()})
  return {map,frame,update(){
   frame.update()
   // Close to a fall the live shadow resolves the bounce. Rebuild the

@@ -2,7 +2,7 @@
 // alone, and what is proposed after a first course.
 import assert from 'node:assert/strict'
 import {coursesAt,stops,visit} from '../../content/circuit'
-import {because,formerly,most,others,placeAt,propose,real,seen,step,whole,word,type Seen} from '../../web/interface/level'
+import {because,formerly,helpsAfter,most,others,placeAt,propose,real,seen,step,whole,word,type Seen} from '../../web/interface/level'
 import {account} from '../../web/interface/account'
 import {field,par} from '../../web/show'
 import {lessons} from '../../content/lessons'
@@ -24,8 +24,12 @@ assert.ok(one[0]<one[3]&&one[3]<one[6]&&one[6]<=one[7]&&none[0]<none[6],'A stron
 // What is proposed, and why.
 const base:Seen={fences:7,jumped:7,met:7,down:0,stops:0,done:true,swift:.93,pace:6,cost:[]},q=(o:Partial<Seen>)=>propose({...base,...o})
 assert.deepEqual([q({}),q({swift:.96}),q({swift:1.02}),q({met:5,down:1}),q({met:3,down:2,stops:1}),q({done:false,met:2,stops:3})].map(p=>p.level+' '+p.aids),['50 club','65 club','80 expert','20 club','10 guided','10 guided'])
-assert.equal(because({...base,met:5,cost:[['turn',3]]}),'5 of 7 fences right. Work on the turns.')
-assert.equal(because(base),'7 of 7 fences right.')
+assert.equal(because({...base,met:5,cost:[['turn',3]]}),'Clear, with 5 of 7 fences met well. Work on the turns.')
+assert.equal(because(base),'All 7 fences right.');assert.equal(because({...base,met:5,down:1}),'5 of 7 fences right, 1 rail down.')
+// The helps: who was clear without one does not get it back, and one bad round costs one step at the most.
+assert.deepEqual([helpsAfter('club','expert',true),helpsAfter('club','expert',false),helpsAfter('guided','expert',false),helpsAfter('guided','club',false),helpsAfter('guided','club',true),helpsAfter('guided','guided',false)],[undefined,undefined,'club','novice',undefined,undefined])
+assert.deepEqual([helpsAfter('expert','club',true),helpsAfter('club','guided',true)],['expert','club'],'Nobody is told that he can do without')
+assert.deepEqual([helpsAfter('club',undefined,true),helpsAfter('guided',undefined,false)],[undefined,'guided'],'A mix of his own')
 // The beginner of the tests is offered a field for a beginner, with facts.
 const c=lessons[honest],told=new Map<string,number>()
 for(let seed=1;seed<=12;seed++){

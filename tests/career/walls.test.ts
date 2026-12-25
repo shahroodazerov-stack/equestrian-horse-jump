@@ -2,6 +2,8 @@
 // and stays, that a first season is enough for it on a small one, and what the four pay.
 // Run: npx tsx tests/career/walls.test.ts
 import {strict as ok} from 'node:assert'
+import {fork} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {calendar,places,showOf} from '../../content/season-plan'
 import {four,inRow,nine,past,rows,yearOf} from '../../content/season-walls'
 import * as K from '../../web/career'
@@ -14,7 +16,10 @@ const start=(seed=7,team='BEL')=>K.found({name:'Robin Sample',team,rider:0,look:
 ok.equal(yearOf(1),2026);ok.equal(allRings,32)
 
 // --- Before the career -----------------------------------------------------------------------
-for(const seed of [1,7,23,404]){
+// Every seed looks at every board of a year, which is 40 s, so each has a process of its own.
+const seeds=[1,7,23,404],child=!!process.send
+const others=Promise.all(child?[]:seeds.slice(1).map((_,i)=>new Promise<void>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),[String(i+1)],{execArgv:process.execArgv,stdio:['ignore','ignore','inherit','ipc']});c.once('error',no);c.once('exit',n=>n===0?yes():no(new Error(`The boards of seed ${seeds[i+1]} failed`)))})))
+for(const seed of [seeds[child?+process.argv[2]:0]]){
  const c=start(seed),before=JSON.stringify(c);let his=0,hers=0,rivals=0;const lands=new Set<string>(),who=new Map<string,number>()
  for(const s of shows){
   const list=winners(c,s);ok.deepEqual(winners(start(seed),s),list,'The same career has the same past');const small=classes(s).some(k=>k.upto)
@@ -31,6 +36,7 @@ for(const seed of [1,7,23,404]){
  // Nobody has won everything, and the names are not all different either.
  const most=Math.max(...who.values());ok.ok(most>5&&most<60,`${most} times the same name`);ok.equal(JSON.stringify(c),before,'Asking writes nothing')
 }
+if(child)process.exit(0)
 ok.ok(Object.keys(past).every(id=>shows.some(s=>s.id===id)))
 // The mare of Rotterdam stays on her board as long as it hangs there.
 {const c=start();c.season=12;ok.equal(winners(c,showOf(12,'25rotterdam')!).at(-1)!.n,'Hanneke Boswinkel')}
@@ -76,4 +82,5 @@ ok.equal(new Set(four).size,4);ok.ok(four.every(id=>{const s=showOf(1,id);return
  // One that is lost is the end of it.
  c.season=2;y.week=calendar(1).find(q=>q.id===four[2])!.week+1;y.walls={[four[2]]:[[2,'Halvard Nesset','NOR','Nattergal']]};ok.equal(run(c),0);ok.equal(lately(c)[0].won?.n,'Halvard Nesset')
 }
+await others
 console.log({own,first,careers,fours:paid,doors})
