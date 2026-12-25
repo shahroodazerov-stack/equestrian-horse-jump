@@ -36,7 +36,7 @@ const about=():Record<Name,Switch>=>({
  balance:old()?{name:tr`Balance`,keys:['collect'],yours:tr`Half-halt before the fence.`,values:[tr`Off`,tr`On`],does:['',tr`The rider half-halts before the fence.`]}:
   {name:tr`Hands`,keys:['short','long'],yours:tr`Take with each rein, and give.`,values:[tr`Off`,tr`On`],does:['',tr`The rider takes and gives.`]},
  seat:{name:tr`Seat`,keys:['up'],yours:tr`Go forward at take-off.`,values:[tr`Off`,tr`On`],does:['',tr`The rider goes with the jump.`]},
- turn:{name:tr`Turns`,keys:['latR','short'],yours:tr`To the right: right leg, left rein.`,values:[tr`Off`,tr`On`],does:['',tr`The rider gives inside leg and outside rein.`]},
+ turn:{name:tr`Turns`,keys:['latR','short'],yours:tr`To the right: right leg, left rein.`,values:[tr`Off`,tr`On`],does:['',tr`The rider gives inside leg and outside rein, and steadies your line.`]},
  marks:{name:tr`Distance marks`,keys:[],yours:tr`Nothing is drawn in the ring.`,values:[tr`Off`,tr`Approach`,tr`Always`],does:['',tr`Take-off and number in the last strides.`,tr`Take-off and number from fence to fence.`]}
 })
 // What the rider has in hand with a switch off, for the line under the name of the page.

@@ -3,11 +3,14 @@
 Every bone is placed by an absolute frame at run time, so the pose modelled
 here only has to sit in the middle of the range that the ride uses.
 """
+import json, os
 import numpy as np
 from scipy.spatial.transform import Rotation as Ro, Slerp
 from human import Human, about, axis, skin, triangles
+from scan import Scan, Worn
 
 SIDES = (('l', -1), ('r', 1))
+HEADS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'heads.json')))
 
 
 def both(**w):
@@ -97,7 +100,7 @@ RIDERS = [
     dict(name='halvard', skin='sys/skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png',
          body=dict(gender=1, age=.68, muscle=.56, weight=.40, height=.616, proportions=.86, race=(1, 0, 0)), face=FACES['halvard']),
     dict(name='luana', skin='sys/skins/young_african_female/young_darkskinned_female_diffuse.png',
-         body=dict(gender=0, age=.485, muscle=.70, weight=.36, height=.522, proportions=.88, race=(.42, .46, .12), cup=.32, firmness=.85), face=FACES['luana'], apart=.00125),
+         body=dict(gender=0, age=.485, muscle=.70, weight=.36, height=.522, proportions=.88, race=(.42, .46, .12), cup=.32, firmness=.85), face=FACES['luana'], apart=.0007),
     dict(name='valentin', skin='sys/skins/young_caucasian_male/young_lightskinned_male_diffuse.png',
          body=dict(gender=1, age=.545, muscle=.50, weight=.35, height=.535, proportions=.96, race=(.97, 0, .03)), face=FACES['valentin'], apple=.0062),
 ]
@@ -119,10 +122,30 @@ def bend(a, b, la, lb, pole):
     return a + d * x + p * h
 
 
-def teeth(h, data, E):
+def scanned(h, E, mix=None):
+    """The mouth that belongs to a scanned head: its teeth, then gums and tongue. Moved as mix says."""
+    p, mouth = h.worn.inside(mix); p = p - E; out = []
+    if not hasattr(h, 'bite'):
+        h.bite = []; T = triangles(mouth['M_Teeth']); q = p[T].mean(1); up = q[:, 1] > np.median(p[np.unique(T), 1])
+        for name in ('M_Teeth', 'M_GumsTongue'):
+            f = triangles(mouth[name]); f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; k, i = np.unique(f, return_inverse=True); h.bite.append((k, i.reshape(f.shape)))
+        # A gap between the two front teeth, for which the next ones make room.
+        k, f = h.bite[0]; q = p[k]; h.push = np.zeros(len(k))
+        if getattr(h, 'apart', 0):
+            from scipy.sparse import coo_matrix
+            from scipy.sparse.csgraph import connected_components
+            e = np.vstack([f[:, :2], f[:, 1:]]); _, of = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(k),) * 2), directed=False); n = np.bincount(of); mz, my = np.bincount(of, q[:, 2]) / n, np.bincount(of, q[:, 1]) / n
+            h.push = np.where((my[of] > np.median(q[:, 1])) & (q[:, 0] > q[:, 0].max() - .022), np.sign(mz[of]) * h.apart * np.interp(abs(mz[of]), [.0045, .012, .020], [1, .55, 0]), 0)
+    v = [p[k] for k, _ in h.bite]; v[0] = v[0] + h.push[:, None] * [0, 0, 1]
+    return np.vstack(v), len(v[0]), *(dict(f=np.c_[f, f[:, 2]], ft=np.c_[f, f[:, 2]], white=np.full(len(k), 1. - j)) for j, (k, f) in enumerate(h.bite))
+
+
+def teeth(h, data, E, mix=None):
     """Teeth and gums, then the tongue, as they lie in the mouth: measured from the middle of the
     eyes, a hair's breadth behind the lips, or they would come through a smile. The lower
     row closes behind the upper one."""
+    if getattr(h, 'worn', None):
+        return scanned(h, E, mix)
     a, b = h.fit(data + '/sys/teeth/teeth_base'), h.fit(data + '/sys/tongue/tongue01'); n = len(a['v'])
     if not hasattr(h, 'bite'):                             # settled once, with the mouth shut
         from scipy.sparse import coo_matrix
@@ -148,13 +171,21 @@ def throat(h, much):
     return d
 
 
+def wear(h, name):
+    """The head of this person from heads.json, on the figure h. None for people who have none there."""
+    who = HEADS.get(name)
+    return who and Worn(Scan.of(h.lib), h, who['c'], **who.get('sit', {}))
+
+
 class Figure:
     def __init__(self, lib, which):
         self.lib, self.spec = lib, RIDERS[which]
         h = self.h = Human(lib, **self.spec['body'], more=self.spec.get('face', ()))
         J = lambda n: h.joint('joint-' + n)
         self.root = (J('l-upper-leg') + J('r-upper-leg')) / 2
-        h.v = h.v + throat(h, self.spec.get('apple', 0.)); h.v -= self.root; h.root = self.root; h.apart = self.spec.get('apart', 0.)
+        h.v = h.v - self.root; h.root = self.root; h.apart = self.spec.get('apart', 0.)
+        self.worn = h.worn = wear(h, self.spec['name'])
+        h.v = h.v + throat(h, self.spec.get('apple', 0.))
         self.parent = {b: (h.lib.rig[b]['parent'] or None) for b in lib.bones}
         self.rest = {b: h.ends(b)[0] for b in lib.bones}
         self.R = {b: np.eye(3) for b in lib.bones}

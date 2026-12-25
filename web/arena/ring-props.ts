@@ -6,7 +6,7 @@ import * as T from 'three'
 import {arc,Craft,gilt,iron,lamp,M,painted,pantiles,spiral,type Mat,type P2,type P3} from './fences-craft'
 import {baluster,boards,course,prism} from './fences-parts'
 import {spareFence,spareWings,stripes} from './fences'
-import {agave,ball,blade,bush,caisse,chest,cone,earth,lilies,palm,pot,shoots,tree,trunk,tufts,vessel,type G,type Size} from './planters'
+import {agave,ball,blade,bush,caisse,chest,clipped,cone,earth,lilies,palm,pot,shoots,tree,trunk,tufts,vessel,type G,type Size} from './planters'
 import {Leaves,type Sprig} from './planters-leaves'
 import {canes,cypress,grow,limb,pad,spruce,stonePine,type Kind} from './planters-trees'
 const {PI,sin,cos,min,max,round,sqrt,abs}=Math
@@ -18,15 +18,21 @@ export const put=(g:G,p:Prop,x:number,z:number,ry=0,s=1,y=0)=>{
  const l=new Leaves(g.l.low,17+g.l.pos.length%97,g.l.fine);g.k.in(x,y,z,()=>p({...g,l}),{ry,s})
  g.l.take(l,new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,y,z))
 }
-export const planted=(size:Size):Prop=>piece(g=>vessel(g.site,size,g.k,g.l))
+// A gardener fills no two boxes alike: of each planted thing there are three, and the ring takes
+// them in turn.
+export const others=new WeakMap<Prop,Prop[]>()
+export const planted=(size:Size):Prop=>{const p=[0,1,3].map(n=>piece(g=>vessel(g.site,size,g.k,g.l,g.site+n)));others.set(p[0],p);return p[0]}
 
 // ---- green ----
 // Cut mass with its last growth on it, for what is seen from across the ring.
-const mass=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,leaf:Sprig='box',tint?:T.Color,m=leafy)=>{
- const {k,l}=g,box=leaf==='box';k.in(x,y,z,()=>k.box(m,0,h/2,0,w,h,d,{b:min(.04,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E
- l.skin(box?'boxT':leaf,round((box?34:64)*S),box?.24:.15,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}},{tint})
- // Along the upper edges the last growth stands out from the cut.
- if(box)shoots(g,round(w*9),(a,b)=>{const f=b<.5?1:-1;return {p:P((a-.5)*w,h-.02,f*d*.48),n:[f*s*.5,.8,f*c*.5]}})
+const mass=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,leaf:Sprig='box',tint?:T.Color)=>{
+ const {k,l}=g;if(leaf==='box'){
+  clipped(g,x,y,z,w,h,d,ry,undefined,'box',.85)
+  // Along the upper edges the last growth stands out from the cut.
+  const c=cos(ry),s=sin(ry);shoots(g,round(w*9),(a,b)=>{const f=b<.5?1:-1,u=(a-.5)*w,q=f*d*.46;return {p:[x+u*c+q*s,y+h-.02,z-u*s+q*c],n:[f*s*.5,.8,f*c*.5]}});return
+ }
+ k.in(x,y,z,()=>k.box(leafy,0,h/2,0,w,h,d,{b:min(.04,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E
+ l.skin(leaf,round(64*S),.15,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}},{tint})
 }
 type Top='balls'|'cones'|'steps'|'piers'|'plain'
 // A length of clipped hedge. Its ends carry what the gardener likes.
@@ -119,7 +125,7 @@ export const cloudPine=(h:number)=>piece(g=>{
 export const bamboo=(h:number,w:number,n:number)=>piece(g=>canes(g,h,w,n))
 export const bank=(leaf:Sprig,flower:Sprig,rx:number,h:number,dye=0,tint?:number)=>piece(g=>{const n=round(rx/.42);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*rx*1.7/n,e=h*(.72+.28*cos(i*2.1)),z=.18*sin(i*2.7);g.k.ball(deep,x,0,z,[rx/n*.85,e*.8,.42],7);bush(g,[x,e*.12,z],[rx/n*1.15,e*.86,.56],leaf,flower,g.d[(dye+(i%3===2?1:0))%g.d.length],round(62*h/.8),.30,.27,1.25,tint===undefined?undefined:C(tint))}})
 // Grass that the wind combs, with flowers in it.
-export const drift=(grass:Sprig,w:number,d:number,h:number,n:number,flower?:Sprig,dye?:number)=>piece(g=>{tufts(g,grass,0,0,0,w,d,n,h*.8,h,{tint:grass==='grass'?C(0xc6d8a0):undefined},3);if(flower)tufts(g,flower,0,0,.06,w*.9,d,round(n*.7),h*.6,h*.9,{bloom:true,tint:dye===undefined?g.d[0][0]:C(dye)},2)})
+export const drift=(grass:Sprig,w:number,d:number,h:number,n:number,flower?:Sprig,dye?:number)=>piece(g=>{tufts(g,grass,0,0,0,w,d,n,h*.8,h,{tint:grass==='grass'?C(0xc6d8a0):grass==='feathergrass'?new T.Color(1.22,1.18,1.06):undefined,dull:grass==='feathergrass'?.13:0},3);if(flower)tufts(g,flower,0,0,.06,w*.9,d,round(n*.7),h*.6,h*.9,{bloom:true,tint:dye===undefined?g.d[0][0]:C(dye)},2)})
 export const agaves=(n:number,s:number,m?:Mat)=>piece(g=>{for(let i=0;i<n;i++)agave(g,(i-(n-1)/2)*s*1.05,0,.2*sin(i*2),s*(.8+.25*((i*.6)%1)),m,18)})
 
 // ---- stone and wall ----

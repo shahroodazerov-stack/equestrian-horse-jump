@@ -29,8 +29,10 @@ import {dayRidden} from './today-page'
 import {chooses} from './tack'
 import {task} from './ladder-page'
 import {gateOf,seenAt,takeSoon} from './taken'
-import {walksOut} from '../show/entrance'
-import {alive,fly,hold,relay,standsBuilt} from './before-scene'
+import {ask,walksOut} from '../show/entrance'
+import {arriving,expect} from '../show/arrival/play'
+import {air} from '../show/shot'
+import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
 import {beforeLine} from '../career/last/page'
 import './stage.css'
 import './before.css'
@@ -92,8 +94,10 @@ export function before(){
  const there=standsBuilt()&&!low(),horse=entryName(c,app.horse),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
  ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
+ // The first time here the place has the picture to itself for some seconds.
+ if(!low()){expect(c);ask()}
  // As soon as the crane stands there, before the line has been drawn, this place has its picture.
- const mine=++seen,look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(alive())takeSoon('before',pic,horse,0,alive);else setTimeout(look,60)}
+ const mine=++seen,stands=()=>alive()&&!arriving(),look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(stands())takeSoon('before',pic,horse,0,stands);else setTimeout(look,60)}
  if(!own)look()
 }
 const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;f.innerHTML=foot();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}
@@ -111,9 +115,11 @@ function ride(walkIn:number){
   const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
-  if(lane)up.line?.dispose();else{fly(up);document.getElementById('hud')?.classList.add('coming')}
-  // The letters leave the picture while the camera sets off.
-  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
+  // Until the lane has been drawn the crane keeps the picture, and nothing stands on it.
+  if(lane){up.line?.dispose();stay(up);air('alone')}else{fly(up);document.getElementById('hud')?.classList.add('coming')}
+  // The letters leave the picture while the camera sets off. A page that still stood on its
+  // photograph leaves that behind, see curtain.ts.
+  if(cover){cover.classList.add('leaving');cover.querySelectorAll('.ground').forEach(e=>e.remove());cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })
 }
 export const fresh=()=>{more=false}

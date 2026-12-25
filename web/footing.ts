@@ -1,14 +1,17 @@
 import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
 import {sandOf} from './nature/arena-sand'
+import {floorAt,inside,sheet} from '../content/small'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
-export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number}
+// hard: how hard half a ton comes down on it behind a fence. push: how hard it went off over one.
+// Both 0 to 1, a metre is .4 and 1.60 m nearly all.
+export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number} // late: seconds that the picture sets this foot down after its tick
 const size=.4,extent=.19
-function dimensions(jumping:boolean){
- const [w,l,offset]=jumping?[90,120,0]:[40,80,30]
+function dimensions(jumping:boolean,ring=floorAt()){
+ const [w,l,offset]=jumping?[2*ring.half+2,ring.north+ring.south+2,(ring.north-ring.south)/2]:[40,80,30]
  const nx=w/size,nv=l/size,x0=w/2,v0=l/2-offset
  const ix=(x:number)=>Math.floor((x+x0)/size),iv=(v:number)=>Math.floor((v+v0)/size)
  const id=(i:number,j:number)=>j*nx+i
@@ -41,8 +44,8 @@ export function relief(dx:number,dv:number,fore:boolean,load:number){
  const lip=exp(-((r-1.105-.092*toe)**2)*43)*(.51+.71*toe)*ends
  return load*(.0081*lip-.0064*hollow-.0073*groove)*smooth((1.58-r)*5)
 }
-export function sandGrid(jumping=false){
- const {w,l,offset,ix,iv,id,nx,nv}=dimensions(jumping)
+export function sandGrid(jumping=false,ring=floorAt()){
+ const {w,l,offset,ix,iv,id,nx,nv}=dimensions(jumping,ring)
  const tiles=new Map<number,Stamp[]>()
  const impressions:Stamp[]=[]
  let last=-Infinity,revision=0
@@ -61,7 +64,7 @@ export function sandGrid(jumping=false){
     if(!jumping)break
     if(off===undefined||off<=from)continue
    }
-   const {weight,travel}=pressure(tick-m.tick,!!m.landing,clip((m.speed-1)/5))
+   const {weight,travel}=pressure(tick-m.tick-120*(m.contact.late??0),!!m.landing,clip((m.speed-1)/5))
    const kick=jumping&&off!==undefined?smooth((tick-off)/9)*clip((m.speed-1.05)/6.6):0
    const scuff=kick*(m.limb%2?.52:1)
    const turn=scuff?clip(sin((releaseDir??m.dir)-m.dir)*1.7,-.45,.45):0
@@ -116,29 +119,32 @@ export function sandGrid(jumping=false){
 }
 // Passes parallel to the long side, overlapping on the return. The
 // compacted perimeter follows the dressage track inside the boards.
-function tone(x:number,v:number,jumping:boolean){
- const edge=jumping?min(45-abs(x),60-abs(v)):min(10-abs(x),30-abs(v-30))
+function tone(x:number,v:number,jumping:boolean,ring=floorAt()){
+ const edge=jumping?inside(ring,x,-v):min(10-abs(x),30-abs(v-30))
  const wear=exp(-((edge-.84)**2)*2.95)
  if(jumping)return .966+.021*sin(x*.49+.17*v)*cos(v*.37)-.105*wear
  const strip=x+.061*sin(.24*v+x*.078)+.01*sin(1.11*v)
  return .948+.043*Math.tanh(sin(strip*1.42)*5)+.018*sin(x*.68)*cos(v*.5)
      -.164*wear-(jumping?0:.04*exp(-x*x*.93)*smooth((v+7)/4))
 }
-export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,light?:(x:number,z:number)=>number){
- const {w:span,l,offset,nx,nv,id,x0,v0}=dimensions(jumping)
- const grid=sandGrid(jumping),segments=low?14:24,capacity=low?52:112
+export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,light?:(x:number,z:number)=>number,ring=floorAt()){
+ const {w,l,offset,nx,nv,id,x0,v0}=dimensions(jumping,ring),grid=sandGrid(jumping,ring)
+ // Its pictures are painted for a whole field, whatever part of it lies here.
+ const [span,long,u0,w0]=jumping?[2*sheet.x,2*sheet.z,sheet.x,sheet.z]:[w,l,x0,v0]
+ const segments=low?14:24,capacity=low?52:112
  const width=segments+1,step=size/segments,samples=width*width
- const geo=new T.PlaneGeometry(span,l,nx,nv)
+ const geo=new T.PlaneGeometry(w,l,nx,nv)
  geo.rotateX(-Math.PI/2);geo.translate(0,0,-offset)
+ if(jumping&&(w!==span||l!==long)){const {position:p,uv}=geo.attributes;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+u0)/span,(w0-p.getZ(i))/long)}
  const index=geo.index!,original=index.array.slice(),positions=geo.attributes.position
  const colour=new T.BufferAttribute(new Float32Array(positions.count*3),3)
  for(let i=0;i<positions.count;i++){
   const x=positions.getX(i),z=positions.getZ(i)
-  const l=tone(x,-z,jumping)*(light?.(x,z)??1)
+  const l=tone(x,-z,jumping,ring)*(light?.(x,z)??1)
   colour.setXYZ(i,l,l,l)
  }
  geo.setAttribute('color',colour)
- tex.repeat.set(span/1.75,l/1.75)
+ tex.repeat.set(span/1.75,long/1.75)
  const mat=low?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,map:tex,bumpMap:tex,bumpScale:.0021,roughness:.94})
  const floor=mesh(sc,geo,mat);floor.name='Competition surface';floor.castShadow=false
  floor.userData.groundGrid='court';geo.userData.floorIndex=original
@@ -244,7 +250,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
      if(i>=0&&j>=0&&i<width&&j<width){
       const du=i/segments,dv=j/segments
       tint[j*width+i]=l00+(l10-l00)*du+(l01-l00)*dv+(l00+l11-l10-l01)*min(du,dv)
-      uv.setXY(slot*samples+j*width+i,(u+x0)/span,(w+v0)/l)
+      uv.setXY(slot*samples+j*width+i,(u+u0)/span,(w+w0)/long)
      }
     }
     info.key=key;info.stampCount=bin.length

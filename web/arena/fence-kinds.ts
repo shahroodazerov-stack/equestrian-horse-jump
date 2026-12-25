@@ -1,7 +1,8 @@
 // What stands under the poles, lies before them or between the two planes of a spread, for
 // every kind of fence that is not the panel of the place itself (fences-fill.ts). `under`
 // keeps to four hands below the top pole and says with `room` how high it is, as the physics
-// takes it. `ground` is all the rest: what is flat, or stands before the fence, and the upper
+// takes it. The poles that lie on the ground or are crossed there are things of their own
+// (fence-floor.ts), and here is only what holds them. `ground` is all the rest: what is flat, or stands before the fence, and the upper
 // courses of a wall. Nothing lies further than .40 m before the front plane.
 import * as T from 'three'
 import {dyes} from '../flora'
@@ -9,10 +10,11 @@ import {iron,M,painted,pool,type Craft,type Mat,type P3} from './fences-craft'
 import {cos,max,min,PI,round,sin,steel,type Job} from './fences-parts'
 import {luma} from './fence-colours'
 import {masonry,type Tones} from './fence-posts'
+import {casked} from './fence-floor'
 import type {Design} from './fence-style'
 import {identity} from './identity'
 import {twigs,type Sprig} from './planters-leaves'
-export type Under=Job&{d:Design,seed:number,tones:Tones,spread:number,pole:(k:Craft,a:P3,b:P3)=>void}
+export type Under=Job&{d:Design,seed:number,tones:Tones,spread:number}
 const raw=(c=0xa88c66)=>M('wood',c,{rough:.85,wear:.6}),heart=M('oak',0xd9b480,{rough:.8,wear:.3}),soil=M('soil',0x4a3626)
 const each=(w:number,size:number,fn:(x:number,s:number,i:number,n:number)=>void)=>{const n=max(1,round(2*w/size)),s=2*w/n;for(let i=0;i<n;i++)fn(-w+s*(i+.5),s,i,n)}
 // Blocks under a sill, so that rain runs through and a fork gets in.
@@ -73,16 +75,16 @@ export const under:Partial<Record<Design['kind'],(j:Under)=>void>>={
   const bare=(fir?[0x6b4a30,0x8a6a44]:[0x5a3d2c,0x7b5a40,0x94755a]).map(c=>M('bark',c,{rough:.95})),m_=round(w*(k.low?3:fir?9:34));for(let i=0;i<m_;i++){const x=-far+2*far*q(i,.7549+.01),y=h+H*min(.995,rise(x)*(.80+.30*q(i,.382))),a=z+.21*(q(i,.5698)-.5);spike(k,bare[i%bare.length],[x,h-.02,a],[min(w-.01,max(-w+.01,x+.10*sin(i*2.4))),y,a*1.2+.03*cos(i*1.7)],.0022+.002*q(i,.7236))}},
  // Five casks that somebody rolled into place. Where there is no wine they are drums, in
  // the woods it is what was felled.
- casks(j){const {k,w,F,site,seed}=j;if([2,3,10,16,18].includes(site)||F<.45){logs(j);return}
+ casks(j){const {k,w,F,site,seed}=j;if(!casked(site,F)){logs(j);return}
   const R=F/2-.006,n=4+(site+seed)%2,L=2*w/n-.05,z=.34-R;for(let i=0;i<n;i++)cask(j,-w+2*w*(i+.5)/n+(k.r()-.5)*.02,L-.02*(i%2),R*(1-.02*((i+seed)%2)),z+(k.r()-.5)*.02,i)},
  // A wall goes up to the pole. This is what of it lies four hands below.
  wall(j){wall(j,0,j.F);blocks(j.k,j.w,-.02,.16,masonry(j.site)[1])}
 }
 // Deep in the box, half way, at the tip, and dead: spruce, then birch as it is cut in June.
 const tone=(...c:[number,number,number][])=>c.map(q=>new T.Color(...q)),firs=tone([.30,.43,.28],[.43,.58,.34],[.80,.92,.44],[1.75,.74,.40]),blue_=tone([.30,.42,.37],[.42,.55,.45],[.72,.86,.60],[1.70,.78,.46]),birch_=tone([.34,.45,.32],[.50,.63,.44],[.78,.90,.58],[1.40,.80,.46])
-// What each place has for a water jump under poles, and the colour of its bottom: blues out of
-// different years, black liner, brown water.
-const trays='p2a6fa8 p1f5a99 t5a4a30 p2b78a6 t4f4a34 p23639f p1d6fb5 p2f86b0 l15191a p2c5f8c t4a4630 l1a1d1c t57482f p3f8fb4 l14181a p2866a0 t4b4128 p1a5f9c l181c1c p3a94b8 p2fa0b4 l161a1d p2d7fb0 p2a74b0 l12181a l171b1a p3583ad t6a5232 p2f8fc0 p2c69ac t5c4c30 p2b7fae'.split(' ')
+// What each place has for a water jump under poles, and the colour of its bottom. Dark, all of
+// them: a horse looks at a dark tray, and water has no blue of its own.
+const trays='p1f3550 p1a2b45 t4a3d2a p22364a t43392a p20262d p17304a p1c3d4c l15191a p1b2f45 t3f3c2a l1a1d1c t493c2b p27455a l14181a p1d3350 t3f3a24 p16283c l181c1c p23404f p2f5560 l161a1d p1f3a52 p1a3346 l12181a l171b1a p28435a t57452f p2a4c5c p1c3348 t4d4029 p1b3a4a'.split(' ')
 const abs_=Math.abs,tints=[new T.Color(1,1,1),new T.Color(1.18,1.14,.88),new T.Color(.84,.90,.82)]
 // Three facets and no lid: a hundred of them are seen at once and none by itself.
 const spike=(k:Craft,m:Mat,a:P3,b:P3,r:number)=>{const pos:number[]=[],nor:number[]=[],idx:number[]=[];for(let i=0;i<3;i++){const g=i*2.0944,c=cos(g),s=sin(g);pos.push(a[0]+r*c,a[1],a[2]+r*s,b[0]+r*.45*c,b[1],b[2]+r*.45*s);nor.push(c,.2,s,c,.2,s);const p=2*i,q=2*((i+1)%3);idx.push(p,p+1,q,p+1,q+1,q)}k.raw(m,pos,nor,idx)}
@@ -100,12 +102,10 @@ function logs(j:Under){const {k,w,F,seed}=j,bark=M('bark',j.site===18?0xa9a298:0
  for(const x of [-w*.66,w*.58]){for(const z of [-.13,.235])k.rod(raw(),[x,0,z],[x+.01,F*.86,z-.01],.024,.020,7);k.rod(raw(0xb59a63),[x,F*.70,-.12],[x,F*.72,.225],.006,.006,4)}}
 export const ground:Partial<Record<Design['kind'],(j:Under)=>void>>={
  wall(j){wall(j,j.F,9);coping(j)},
- // One pole on the ground, a step before the fence, trodden in on one side.
- open(j){const {k,w,seed,pole}=j,e=seed%2?1:-1;pole(k,[-w+.10,.030+.006*e,.300+.02*e],[w-.06,.030-.008*e,.325-.02*e]);for(const x of [-w*.72,w*.66])k.box(raw(0x6b5a48),x,.012,.305,.055,.024,.17,{b:0})},
- poles(j){const {k,w,seed,pole,d}=j;if(d.rails>3||seed%2)return;pole(k,[-w+.16,.030,.215],[w-.10,.028,.235])},
- // A pair of poles crossed in the front of a spread. The upper ends lie in hooks.
- cross(j){const {k,w,seed,d,pole}=j,y=d.level-.20,e=seed%2?1:-1,a:P3=[-e*(w-.015),y,.080],b:P3=[e*(w-.12),.058,.100],c:P3=[e*(w-.015),y-.03,.185],f:P3=[-e*(w-.16),.056,.200];pole(k,a,b);pole(k,c,f);for(const p of [a,c]){const s=Math.sign(p[0]);k.box(steel,s*(w+.004),p[1]-.064,p[2],.075,.012,.080,{b:0});k.box(steel,s*(w+.004),p[1]-.040,p[2]+.052,.075,.050,.010,{b:0});k.box(steel,s*(w+.040),p[1]-.05,p[2]*.5+.02,.012,.055,p[2]+.05,{b:0})}
-  if(seed%2)pole(k,[-w+.13,.030,.345],[w-.22,.028,.325])},
+ // Two flat stones that the pole on the ground was laid upon to keep it from the wet.
+ open(j){const {k,w}=j;for(const x of [-w*.72,w*.66])k.box(raw(0x6b5a48),x,.012,.305,.055,.024,.17,{b:0})},
+ // The hooks for a pair of poles crossed in the front of a spread.
+ cross(j){const {k,w,seed,d}=j,y=d.level-.20,e=seed%2?1:-1;for(const p of [[-e*(w+.028),y,.080],[e*(w+.028),y-.03,.187]] as P3[]){const s=Math.sign(p[0]);k.box(steel,s*(w+.004),p[1]-.064,p[2],.075,.012,.080,{b:0});k.box(steel,s*(w+.004),p[1]-.040,p[2]+.052,.075,.050,.010,{b:0});k.box(steel,s*(w+.040),p[1]-.05,p[2]*.5+.02,.012,.055,p[2]+.05,{b:0})}},
  // Five centimetres of water in what the place had for it: p a tray of boards with a painted
  // bottom, l black liner drawn over a plank, t a brown puddle between two old timbers. The
  // water itself is a face of the one mesh and says to the shader of the craft what hangs
@@ -116,6 +116,8 @@ export const ground:Partial<Record<Design['kind'],(j:Under)=>void>>={
   // The liner goes over the plank and lies in folds outside, never twice the same.
   else{const m=M('glaze',0x1b1d1e,{rough:.46,wear:.8}),over=(len:number,X:number,Z:number,ry:number,q:number,out:number)=>k.in(X,0,Z,()=>k.skin(m,k.low?10:Math.round(len*13),5,(u,v)=>{const a=(u-.5)*len,f=.6*sin(a*7.3+q)+.4*sin(a*17+q*2.1),i=round(v*5);return [a,[.020,h-.004,h,h*.86,.016+.010*max(0,f),.006+.010*max(0,-f)][i],[-.052,-.044,.030,.048,out*(.66+.12*f),out*(1+.10*f)][i]]},{t:.003,back:false}),{ry});over(2*x+.02,0,z0-.028,0,seed,.092);over(2*x+.02,0,z1+.045,PI,seed+3,.16);for(const e of [-1,1])over(z0-z1-.03,e*(x-.05),mid,e*PI/2,seed+5+e*2,.075)
    for(const [u,z] of [[-.86,z0+.028],[-.18,z0+.034],[.47,z0+.024],[.80,z1-.05]])k.ball(M('stone',[0x8b8271,0x77705f,0x968c78][round(r()*2)],{wear:.7}),u*x,h*.55,z,[.055+.03*r(),.034,.036],8)}
+  // It slops over at every other horse: wet patches on the frame, a few whole drops among them.
+  if(!k.low&&kind!=='l')for(let i=0;i<22;i++){const q=i%4,e=q<2?1:-1,u=(i*.618034+seed*.21)%1-.5,s=.35+r()*r()*1.9,on=.022*(r()-.5),wet=M('glaze',i%3?0x2b2a27:0x3a3833,{rough:.02,wear:0});q%2?k.ball(wet,u*2*(x-.1),h-.0008,(e>0?z0:z1)+on,[.017*s,.0024,.010*s],i%3?6:7):k.ball(wet,e*(x-t/2)+on,h-.0008,mid+u*(z0-z1-.1),[.010*s,.0024,.016*s],6)}
   // Lines close together along the rim, where the bottom rises and is wet and dark.
   const u=x-t+(kind==='l'?.045:.004),a=z0-t/2+(kind==='l'?.0:.003),b=z1+t/2-(kind==='l'?.0:.003),lines=(p:number,q:number,n:number)=>{const L=q-p,e=[.012,.045,.12];return [p,...e.map(v=>p+v),...Array.from({length:n},(_,i)=>p+.12+(L-.24)*(i+1)/(n+1)),...e.map(v=>q-v).reverse(),q]},X=lines(-u,u,k.low?3:9),Z=lines(b,a,k.low?1:3),pos:number[]=[],nor:number[]=[],uv:number[]=[],idx:number[]=[],shade:number[]=[]
   X.forEach((p,i)=>Z.forEach((q,g)=>{pos.push(p,.036,q);nor.push(0,1,0);uv.push(p,q);const e=min(p+u,u-p,q-b,a-q);shade.push(.34+.66*min(1,e/.12)**.6);if(i<X.length-1&&g<Z.length-1){const o=i*Z.length+g;idx.push(o,o+1,o+Z.length,o+1,o+Z.length+1,o+Z.length)}}))
@@ -124,7 +126,5 @@ export const ground:Partial<Record<Design['kind'],(j:Under)=>void>>={
   const e=seed%2?1:-1;k.skin(sand,k.low?5:14,3,(p,q)=>{const f=.62+.24*sin(p*9+seed)+.14*sin(p*23+seed*2);return [e*(u-.005-(.45+.5*((seed*.37)%1))*p),.049-.020*q**1.4*(1+.2*f)-.014*p*p,a+.012-(.07+.30*f*(1-p)**.7)*q]},{t:0,back:false,scale:[.8,.4],shade:(p,q)=>1-.45*q})
   for(let i=0,n=k.low?3:4+(seed*5+site*7)%6;i<n;i++){const p=-u+.15+2*(u-.15)*((i*.618034+seed*.17+site*.23)%1),q=b+.06+(a-b-.12)*((i*.4142+seed*.29+site*.37)%1),s=.020+.016*r(),g=r()*6.3,m=M('bark',[0x8a7434,0x6b5a2c,0x7d8440,0x9a5a2a][(i+site)%4],{rough:.6,wear:0}),f=[[1.3,0],[.4,.55],[-.6,.45],[-1.2,0],[-.6,-.45],[.4,-.55]].map(([c,v]):P3=>[p+s*(c*cos(g)-v*sin(g)),.0375+.10*s*abs_(v)+(i%3?0:.006*(c+1)),q+s*(c*sin(g)+v*cos(g))]).reverse();const at:number[]=[];for(let o=1;o<f.length-1;o++)at.push(0,o,o+1);k.raw(m,f.flat(),f.flatMap(()=>[.05,1,0]),at)}},
  // Boards and gates have a light ground line, not all of them.
- planks(j){const {k,w,seed,pole}=j;if(seed%3===0)pole(k,[-w+.09,.030,.26],[w-.13,.029,.245])},
- gate(j){const {k,w,seed,tones:[A,B]}=j;if(seed%2)return;for(const [a,b,s] of [[-w+.03,-.02,1],[.02,w-.08,-1]] as const)k.cut(painted(s>0?A:B,{wear:.7}),[[a,.004],[b,.004],[b,.125-.02*s],[a,.125+.02*s]],.235+.012*s,.045,{b:.008});for(const x of [-w*.7,-w*.2,w*.25,w*.72])k.box(raw(),x,.022,.215,.05,.044,.20,{b:0})},
- sign(j){const {k,w,seed,pole,d}=j;if(d.rails>1&&(d.num??1)%3!==1||seed%4===0)pole(k,[-w+.14,.030,.245],[w-.08,.028,.265])}
+ gate(j){const {k,w,seed,tones:[A,B]}=j;if(seed%2)return;for(const [a,b,s] of [[-w+.03,-.02,1],[.02,w-.08,-1]] as const)k.cut(painted(s>0?A:B,{wear:.7}),[[a,.004],[b,.004],[b,.125-.02*s],[a,.125+.02*s]],.235+.012*s,.045,{b:.008});for(const x of [-w*.7,-w*.2,w*.25,w*.72])k.box(raw(),x,.022,.215,.05,.044,.20,{b:0})}
 }

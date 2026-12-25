@@ -3,7 +3,7 @@
 import {readFileSync} from 'node:fs'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
-import {Rider,skills} from '../riding/players'
+import {Rider,skills,type Skill} from '../riding/players'
 import {schooling,xc} from '../../content/courses'
 import {coursesAt,tracks} from '../../content/circuit'
 import {raised} from '../../content/classes'
@@ -27,12 +27,14 @@ import {help,place,teach} from './school'
 // "site":5,"tall":150 is the Grand Prix of that arena with its highest fence at 1.50 m, as a career class builds it.
 export type Ask={site?:number,tall?:number,rider?:string,seed?:number|string,ring?:number,land?:number,before?:boolean,most?:number,version?:number,horse?:number,grip?:number,rails?:number}
 const module=(version:number)=>new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
+// Before riding 30 a horse heard the leg a little sooner in his stride, and who rides him knows it.
+const timed=(skill:Skill,version:number):Skill=>version<30&&skill.body?{...skill,body:{...skill.body,moment:.55}}:skill
 export function ridden({rider='good',seed='1',ring,land,before,most=1e9,version=Math.max(22,newest(0)),horse=0,grip,rails,site,tall}:Ask){
  if(rider==='paces')return paces(version,grip)
  if(rider==='balk')return balk(version,+seed)
  if(rider==='guided')return guided(land??202,before)
  const place_=land!==undefined?trails[land-200]:site!==undefined?raised(coursesAt(site)[0],tall??150):ring===undefined?schooling:tracks[ring],c=rails?{...place_,g:place_.g.map(q=>q.h>0?{...q,h:rails}:q)}:place_,stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
- const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)}}),man=new Rider(c,skill,String(seed))
+ const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)}}),man=new Rider(c,timed(skill,version),String(seed))
  const hand=()=>{const k=man.ride(r.s);if(stop&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){
   // On a horse with a body that is no leg and both hands closed.
   if(version>=ownBody){k[2]=k[8]=k[9]=0;k[3]=.95}else{k[1]=-1;k[2]=0;k[3]=0;k[5]=r.s[21]<7&&r.s[5]>2?2:0}}return k}

@@ -2,7 +2,7 @@
 // and forgotten afterwards, for two minutes of music are 50 MB once they are decoded.
 // Whatever stops it, it fades, and the next one waits until it is gone.
 import {Sounding,awake} from '../sound/sounding'
-import {circle,closes,closing,hands,level,type Name,type Part} from './pieces'
+import {circle,closes,closing,hands,lands,level,type Name,type Part} from './pieces'
 // The strings begin before the beat. A cut therefore lies this much before it, and
 // what was and what comes overlap for `join`.
 const early=.1,join=.07
@@ -24,6 +24,8 @@ export class Programme{
  get playing(){const p=this.on;return p&&this.a.currentTime<p.ends?p.name:undefined}
  // When the piece that sounds began, by the clock of the desk.
  get began(){return this.playing?this.on!.at:undefined}
+ // One arrives, and the last chord has not come yet: nobody speaks into that.
+ get arriving(){const p=this.on;return this.asked==='arrival'&&!this.failed.has('arrival')&&(p?.name!=='arrival'||this.a.currentTime<p.at-p.from+lands+1.2)}
  load(name:Name){
   if(this.data.has(name))return Promise.resolve(true)
   if(this.failed.has(name))return Promise.resolve(false)
@@ -57,7 +59,7 @@ export class Programme{
  // somebody stops it. `valid` is asked when the recording has arrived.
  async play(name:Name,parts:Part[],last=Infinity,valid=()=>true){
   const id=++this.wanted;this.asked=name
-  if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a))return
+  if(!await this.load(name)||id!==this.wanted||!valid()||!awake(this.a)){if(id===this.wanted)this.asked=undefined;return}
   this.end(.3);this.asked=name
   // Pictures wait for nobody. If the menu is still on its way out, it goes faster.
   const now=this.a.currentTime

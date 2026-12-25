@@ -3,7 +3,7 @@ import {clip} from '../mesh'
 import {find,shown as optionText} from '../options'
 import {icon,panel,ui} from '../ui'
 import {rescued} from '../vault'
-import {quality,settings} from './apply'
+import {other,quality,settings} from './apply'
 import {action,confirmation,page,unlock} from './flow'
 import {primary,toast} from './format'
 import {input} from './input'
@@ -91,7 +91,7 @@ window.addEventListener('pointermove',()=>{
 },{passive:true})
 // Where each leg is the rider's own (from version 26 on) the two buttons of the mouse are his
 // legs, the wheel is the length of the reins, and the middle button looks around.
-const legged=()=>{const at=!app.photo&&input.saddle();return !!at&&!!at.own&&!at.help.takeOff}
+const legged=()=>{const at=!app.photo&&input.saddle();return !!at&&!!at.own&&(!at.help.takeOff||!!at.power)}
 const sides:Record<number,string>={0:'latL',2:'latR'}
 canvas.onmousedown=e=>{const k=sides[e.button];if(k&&legged()){e.preventDefault();input.press(k,true,false,e.timeStamp)}}
 window.addEventListener('mouseup',e=>{const k=sides[e.button];if(k&&input.held.has(k))input.press(k,false,false,e.timeStamp)})
@@ -117,5 +117,7 @@ function suspend(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(app.audio.a)unlock()});
 window.addEventListener('blur',suspend)
+// Somebody comes back to a window whose save is older than the store (./windows.ts). A ride is not taken away.
+window.addEventListener('focus',()=>{if(other.behind()&&!['riding','pause','replay','results'].includes(app.screen))location.reload()})
 window.addEventListener('resize',()=>{app.menuDirty=true;app.lastView=0;if(app.screen==='riding'||app.screen==='replay')quality();if(app.screen==='replay')app.bottomInset=clip(1-ui.querySelector('.ride-ui')!.getBoundingClientRect().top/innerHeight,0,.52)})
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();page('lost');panel(tr`Display interrupted`,'',`<p>${tr`The graphics card stopped answering. The save is not affected.`}</p>`,primary('gl',tr`Restart`),false,'')})
