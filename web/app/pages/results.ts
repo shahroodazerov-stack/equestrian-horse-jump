@@ -106,4 +106,4 @@ export function drawReel(dt:number){
 }
 onScreen('results',{open:results})
 // The pair walks on in the ring, or the fences that decided run once more.
-onScreen('results',{frame(now,dt){if(walking())walkFrame(now,dt);else if(app.reel&&dueFrame(now)&&canDraw()){drawReel(dt);drawn(now)}}})
+onScreen('results',{frame(now,dt){if(app.run)app.audio.linger(app.run.s,app.course);if(walking())walkFrame(now,dt);else if(app.reel&&dueFrame(now)&&canDraw()){drawReel(dt);drawn(now)}}})
