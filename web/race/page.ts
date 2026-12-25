@@ -10,6 +10,7 @@ import {action,page} from '../app/flow'
 import {toast} from '../app/format'
 import {goHome} from '../app/pages/home'
 import {arrive} from '../app/pages/brief'
+import {input} from '../app/input'
 import {onScreen} from '../app/screens'
 import {app} from '../app/state'
 import {rumble} from '../haptics'
@@ -29,7 +30,9 @@ import {Half,Learns,halfHtml} from './half'
 import {Hands,Watch,deviceOf,legOf,seatFor,type Device} from './hands'
 import {Race,champion,nextPlace,placeOf,version,type Which} from './rules'
 import './race.css'
-type Phase='join'|'race'|'after'
+type Phase='join'|'race'|'after'|'leaving'
+// Each in the colour of the coat that he rides in, light enough for a black plate.
+const colours=['#3f8cff','#ff4b3a','#2fb574']
 const step=1/120,sides=[0,1] as const
 let setup:Setup,which:Which,race:Race|undefined,halves:Half[]=[],hands:(Hands|undefined)[]=[undefined,undefined],learns:Learns[]=[]
 let phase:Phase='join',paused=false,carry=0,wins=[0,0],ready=[false,false],since=0,choice:''|'tall'|'site'='',watch=new Watch(),said=0,ring=0
@@ -43,13 +46,13 @@ export function startRace(q:Setup){
 }
 // A new race. The ring stays as it is unless the place or the height is another one.
 function raise(next:Phase){
- const course=bothLanes(which.site,which.tall),ticket=++ring
+ const lanes=bothLanes(which.site,which.tall),course={...lanes,circuit:{...lanes.circuit!,mount:setup.sides[0].horse}},ticket=++ring
  arrive(course,()=>{
   if(ticket!==ring)return
   Object.assign(app,{lessonAt:-1,round:undefined,grandPrix:undefined,duel:undefined,clock:undefined,rehearsal:false,course,horse:setup.sides[0].horse,ghost:undefined,ghostPose:undefined,outcome:undefined,cam:0,opening:false})
   page('race');quality();prepareRide(course,app.horse);app.view.together(setup.sides[1].horse)
   race=new Race(coreOf(version),which,[setup.sides[0].horse,setup.sides[1].horse],[presetAids[setup.sides[0].help],presetAids[setup.sides[1].help]],app.view.things)
-  ui.innerHTML=`<div class="hud race" id="race">${sides.map(halfHtml).join('')}<div class="middle" aria-hidden="true"><i></i><i></i></div></div>`
+  ui.innerHTML=`<div class="hud race" id="race" style="--mine:${colours[setup.sides[0].horse]};--his:${colours[setup.sides[1].horse]}">${sides.map(halfHtml).join('')}<div class="middle" aria-hidden="true"><i></i><i></i></div></div>`
   halves=sides.map(i=>new Half(ui.querySelector('#race')!,i,race!.riders[i],()=>hands[i],learns[i],name(i),wins[i]))
   sides.forEach(i=>{poses[i].reset();ears[i].clear();pulses[i].clear(version);hands[i]?.input.clear();hands[i]?.forget()})
   phase=next;paused=false;carry=0;ready=[false,false];choice='';said=0;since=performance.now();app.lastView=0;budget.skip()
@@ -70,8 +73,9 @@ function words(){
  if(phase!=='join')return
  for(const i of sides){
   if(hands[i]){halves[i].big(tr`Ready`);continue}
-  const free=(['letters','arrows'] as const).filter(d=>seatFor(d,hands.map(h=>h?.device))===i),pad=pads().find(g=>!hands.some(h=>h?.device===g.index))
-  halves[i].big(free.map(cap).join('')+(pad?button(pad.id,0):''),tr`Press to ride`)
+  // One key is enough to read, the nearer one where both would do.
+  const free=(i?['arrows','letters'] as const:['letters','arrows'] as const).filter(d=>seatFor(d,hands.map(h=>h?.device))===i).slice(0,1),pad=pads().find(g=>!hands.some(h=>h?.device===g.index))
+  halves[i].big([...free.map(cap),...pad?[button(pad.id,0)]:[]].join(`<small>${tr`or`}</small>`),tr`Press to ride`)
  }
 }
 // --- The ride -------------------------------------------------------------------
@@ -99,15 +103,15 @@ function advance(dt:number){
 }
 function decided(){
  phase='after';since=performance.now();const w=race!.winner;if(w>=0)wins[w]++
- for(const h of hands)h?.forget()
+ for(const h of hands)h?.forget();for(const h of halves)h.quiet()
  announce(w<0?tr`Level`:tr`${name(w)} wins`)
 }
 function after(now:number){
  const r=race!,w=r.winner,all=champion(wins),t=now-since
  for(const i of sides){
   const q=r.riders[i],mine=w===i
-  halves[i].wins(wins[i])
-  const head=w<0?tr`Level`:mine?all!==undefined?tr`Wins the match`:tr`First`:q.home!==undefined?tr`+${r.by!.toFixed(2)} s`:tr`Not home`
+  halves[i].wins(wins[i],mine)
+  const head=w<0?tr`Level`:mine?all!==undefined?tr`Champion`:tr`Winner`:q.home!==undefined?tr`+${r.by!.toFixed(2)} s`:tr`Not home`
   if(t<1500){halves[i].big(head,'');continue}
   const h=hands[i]!,loser=w>=0&&!mine&&all===undefined,pick=(k:'tall'|'site',text:string,side:'left'|'right')=>`<em${choice===k?' class="on"':''}>${h.mark(side)}${text}</em>`
   const higher=heights.find(x=>x>which.tall)
@@ -118,10 +122,12 @@ function after(now:number){
   if(loser&&side){const k=side<0?'tall':'site';if(k!=='tall'||higher)choice=choice===k?'':k}
   if(yes)ready[i]=true
  }
- if(ready[0]&&ready[1])again()
+ if(ready[0]&&ready[1]){ready=[false,false];again()}
 }
 function again(){
- if(champion(wins)!==undefined)wins=[0,0]
+ phase='leaving'
+ // A new match begins where this one did.
+ if(champion(wins)!==undefined){wins=[0,0];which=raceOf(setup);choice=''}
  if(choice==='tall')which={...which,tall:heights.find(x=>x>which.tall)!}
  if(choice==='site')which={...which,site:nextPlace(which.site)}
  raise('race')
@@ -140,8 +146,9 @@ function frame(now:number,dt:number){
  const r=race;if(!r||paused)return
  for(const h of hands)h?.poll(Math.min(dt,.09))
  if(phase==='join')for(const n of watch.look())sit(n)
- if(app.lastView&&dt>3){pause(tr`Display interrupted. The clock is stopped.`);return}
- if(app.lastView)advance(Math.min(dt,3))
+ if(app.lastView&&dt>3&&phase==='race'&&r.going){pause(tr`Display interrupted. The clock is stopped.`);return}
+ // The first pictures of a new place can take long. That must not eat the count.
+ if(app.lastView)advance(Math.min(dt,r.going?3:.1))
  if(race!==r||paused)return
  if(app.cfg.quality===0&&app.lastView){
   const next=budget.frame(now,app.cfg.fps>1,r.riders.some(q=>q.run.s[19]>=0));if(next){app.view.land.load(next.level);if(Math.abs(app.view.scale-next.scale)>.001)app.view.resize(next.scale)}
@@ -159,9 +166,10 @@ const seconds=(t:number)=>tr`Home in ${t.toFixed(2)}`
 // --- Stopping -------------------------------------------------------------------
 function pause(reason=''){
  if(!race||paused||app.screen!=='race')return
- paused=true;app.audio.clear();for(const h of hands)h?.input.clear()
+ paused=true;input.answered();app.audio.clear();for(const h of hands)h?.input.clear()
  const box=document.createElement('div');box.id='race-pause';ui.append(box)
- box.innerHTML=`<div class="panel"><h1>${tr`Paused`}</h1>${reason?`<p>${reason}</p>`:''}<div class="actions">${btn('race-on',tr`Continue`,'primary')}${btn('race-new',tr`Start again`)}${btn('duel',tr`Change riders`)}${btn('race-out',tr`Main menu`)}</div></div>`
+ box.innerHTML=`<div class="held"><h1>${tr`Paused`}</h1>${reason?`<p>${reason}</p>`:''}<div class="actions">${btn('race-on',tr`Continue`,'primary')}${btn('race-new',tr`Start again`)}${btn('duel',tr`Change riders`)}${btn('race-out',tr`Main menu`)}</div></div>`
+ box.querySelector<HTMLElement>('[data-act="race-on"]')?.focus()
 }
 function goOn(){document.getElementById('race-pause')?.remove();paused=false;carry=0;app.lastView=0;budget.skip()
  // Whose controller is gone may take up another one.
@@ -184,5 +192,5 @@ onScreen('race',{
   return true
  },
  back(){if(paused)goOn();else pause();return true},
- away(){if(phase!=='join')pause(tr`The clock is stopped.`)}
+ away(){if(phase==='race')pause(tr`The clock is stopped.`)}
 })

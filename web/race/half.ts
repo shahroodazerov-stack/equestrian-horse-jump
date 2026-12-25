@@ -30,7 +30,7 @@ export class Half{
   this.at=root.querySelector(`[data-side="${side}"]`)!;this.part=q=>this.at.querySelector<HTMLElement>(q)!
   this.part('.name').textContent=name;this.wins(wins)
  }
- wins(n:number){put(this.part('.wins'),Array.from({length:enough},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join(''))}
+ wins(n:number,first=false){this.at.classList.toggle('won',first);put(this.part('.wins'),Array.from({length:enough},(_,i)=>`<i${i<n?' class="on"':''}></i>`).join(''))}
  big(html:string,small=''){put(this.part('.big'),(html?`<b>${html}</b>`:'')+(small?`<span>${small}</span>`:''))}
  // The horse keeps to the line for one who has lost it, and gives the reins back behind the fence.
  private leads(){
@@ -51,10 +51,11 @@ export class Half{
   this.word(`<b>${text}</b>${cost&&e.value?`<em>${tr`+${e.value} s`}</em>`:''}`,cost?'bad':j.good?'good':'')
  }
  private word(html:string,kind=''){const e=this.part('.word');e.innerHTML=ofHorse(html);e.className='word show '+kind;this.until=performance.now()+(kind==='bad'?1900:1300)}
+ quiet(){this.until=1}
  frame(clock:number,going:boolean){
   const {run,home,lost}=this.rider,s=run.s,hands=this.hands(),now=performance.now()
   if(this.until&&now>this.until){this.until=0;this.part('.word').className='word'}
-  this.part('.clock').textContent=seconds(home??clock+(this.rider.over?0:lost));this.at.classList.toggle('home',home!==undefined)
+  this.part('.clock').textContent=seconds(home??clock+(this.rider.over?0:lost))
   put(this.part('.owes'),lost?`+${lost}`:'')
   if(!going||!hands){this.bars(undefined);put(this.part('.cue'),'');return}
   this.leads();this.bars(hands);put(this.part('.cue'),this.rider.over?'':ofHorse(this.cue(hands)))

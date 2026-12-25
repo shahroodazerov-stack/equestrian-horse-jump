@@ -41,7 +41,7 @@ import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,settled,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
-import {fitting} from './wardrobe'
+import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement){
@@ -279,7 +279,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  function together(h:number){
   works.finish();if(two?.horse===h){two.reset();return}
   alone()
-  const mate=withDetail(low,()=>pair(low&&lightModel?lightModel:model,h,course.mode,low,course)),{root}=mate
+  const mate=withDetail(low,()=>pair(low&&lightModel?lightModel:model,h,course.mode,low,course,false,lookOf(h))),{root}=mate
   separate(root);thrifty(root);soakPair(root);const undo=land.indirect&&receiveLight(root,land.indirect);sc.add(root)
   const own=sideBySide({r,scene:sc,land,first:actor,tier,rich:cinematic,light:compactVenue,software,low,optics,surface,canvas,sight,sync:syncInstances,wide:()=>wide},mate,()=>6.1,()=>47)
   two={...own,horse:h,dispose(){own.dispose();undo?.();sc.remove(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose()})}}

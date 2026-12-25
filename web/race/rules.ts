@@ -15,8 +15,8 @@ import {RideOut} from '../show/way-out'
 import {empty,type Controls,type RideEvent} from '../sim'
 export const version=newest(3)
 export const enough=3
-// Three counts and off. Then nobody waits for one who cannot win any more, but he may see the
-// next fence: so many seconds behind and the race is over.
+// Three counts and off. Once the first is home the other one has so many seconds to come home too.
+// Longer than that nobody waits for him.
 export const counts=3,behind=8
 const second=120
 export type Which={site:number,tall:number}
@@ -58,7 +58,7 @@ const cents=(t:number)=>Math.round(t*100)/100
 export class Race{
  readonly riders:readonly [Racer,Racer]
  // Ticks since both stand there, and when they were sent off.
- ticks=0;private from=-1
+ ticks=0;private from=-1;private end?:number;private first?:number
  constructor(core:WebAssembly.Module,readonly which:Which,horses:readonly [number,number],aids:readonly [Aids,Aids],things?:Things){
   const one=(side:Lane)=>new Racer(core,side,horses[side],aids[side],laneOf(side,which.site,which.tall),things)
   this.riders=[one(0),one(1)]
@@ -68,7 +68,7 @@ export class Race{
  get left(){return this.counting?Math.ceil((this.from-this.ticks)/second):0}
  get going(){return this.from>=0&&this.ticks>=this.from}
  // The clock of the race, for both the same.
- get clock(){return this.going?(this.ticks-this.from)/second:0}
+ get clock(){return this.going?((this.end??this.ticks)-this.from)/second:0}
  total(side:Lane){const q=this.riders[side];return q.home??cents(this.clock+q.lost)}
  // How much of his way each has behind him, from 0 to 1.
  done(side:Lane){const {run,home}=this.riders[side];return home!==undefined?1:Math.min(.995,Math.max(run.j,0)/Math.max(1,run.path.length-1))}
@@ -80,7 +80,7 @@ export class Race{
    for(const q of this.riders)q.step(sent?hands[q.side]:empty(),e=>told(q.side,e,q.run))
    this.ticks++
    for(const q of this.riders)if(q.home===undefined&&q.run.s[29]===1&&!q.out)q.home=cents(this.clock+q.lost)
-   this.over=this.closed()
+   this.over=this.closed();if(this.over)this.end=this.ticks
    return
   }
   this.ticks++
@@ -89,8 +89,8 @@ export class Race{
  private closed(){
   if(!this.going)return false
   const [a,b]=this.riders;if(a.over&&b.over)return true
-  const first=a.home??b.home;if(first===undefined)return false
-  return this.total(a.home===undefined?0:1)>first+behind
+  if(a.home===undefined&&b.home===undefined)return false
+  return this.ticks-(this.first??=this.ticks)>behind*second
  }
  // Who has won, -1 for nobody.
  get winner():Lane|-1{
