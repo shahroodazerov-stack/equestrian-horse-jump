@@ -26,7 +26,7 @@ export function lineOf():Line{
   out[0]=x[i]+(x[i+1]-x[i])*f+Math.cos(a)*o;out[1]=deck(s);out[2]=v[i]+(v[i+1]-v[i])*f-Math.sin(a)*o;return a
  }}
 }
-const grit:C=[.40,.37,.32],schist:C=[.43,.405,.355],cope:C=[.47,.445,.395],ballast:C=[.150,.135,.118],rust:C=[.115,.062,.038],worn:C=[.30,.30,.30]
+const grit:C=[.47,.435,.375],schist:C=[.51,.475,.415],cope:C=[.55,.52,.46],ballast:C=[.150,.135,.118],rust:C=[.115,.062,.038],worn:C=[.30,.30,.30]
 export const half=2.55
 export function viaduct(r:Relief,line:Line,low:boolean){
  const k=new Kit(),p:[number,number,number]=[0,0,0],[s0,s1]=line.bridge,arches=Math.round((s1-s0)/span),n=low?8:16,a=(span-1.9)/2,crown=-1.35,spring=crown-a
@@ -62,6 +62,8 @@ export function viaduct(r:Relief,line:Line,low:boolean){
     const F=q(m+wb*e,-hb,y0),G=q(m+wb*e,hb,y0),H=q(m+wt*e,ht,y1),I=q(m+wt*e,-ht,y1);if(e<0)quad(G,F,I,H,L.rubble,grit,[hb,y0,-hb,y0,-ht,y1,ht,y1],shade*.80);else quad(F,G,H,I,L.rubble,grit,[-hb,y0,hb,y0,ht,y1,-ht,y1],shade*.80)
    }
   }
+  // A broad foot that keeps the pier out of the bog.
+  if(!end){const [w,o]=at(foot),W=w+.34,O=o+.34,t=Math.max(ground(m,half),ground(m,-half),ground(m-1,0),ground(m+1,0))+.42;for(const e of [1,-1]){face(m-W,m+W,O,foot,foot,t,t,e,L.rubble,grit,.86);const A=q(m-W,O*e,t),B=q(m+W,O*e,t),D=q(m+w,(o-.1)*e,t+.3),E=q(m-w,(o-.1)*e,t+.3);if(e<0)quad(A,B,D,E,L.rubble,grit,[m-W,t,m+W,t,m+w,t+.4,m-w,t+.4]);else quad(B,A,E,D,L.rubble,grit,[m+W,t,m-W,t,m-w,t+.4,m+w,t+.4]);const F=q(m+W*e,-O,foot),G=q(m+W*e,O,foot),H=q(m+W*e,O,t),I=q(m+W*e,-O,t);quad(F,G,H,I,L.rubble,grit,[-O,foot,O,foot,O,t,-O,t],.75);const J=q(m+(w-.1)*e,o,t+.3),K_=q(m+(w-.1)*e,-o,t+.3);quad(I,H,J,K_,L.rubble,grit,[-O,t,O,t,o,t+.4,-o,t+.4],.85)}}
   // An impost where the arch begins, and on the broad piers a flat buttress up to the parapet.
   if(!low&&!end)for(const e of [1,-1])for(const [y,h,g] of [[spring,.30,.12]] as const){const w=at(y-.01)[0]+g,o=half+out+g;face(m-w,m+w,o,y-h,y-h,y,y,e,L.stucco,cope,1.02);const A=q(m-w,o*e,y),B=q(m+w,o*e,y),D=q(m+w,(half-.05)*e,y),E=q(m-w,(half-.05)*e,y);if(e<0)quad(A,B,D,E,L.stucco,cope,[0,0,2,0,2,.3,0,.3]);else quad(B,A,E,D,L.stucco,cope,[2,0,0,0,0,.3,2,.3]);for(const f of [1,-1]){const A=q(m+w*f,(half-.1)*e,y-h),B=q(m+w*f,o*e,y-h),D=q(m+w*f,o*e,y),E=q(m+w*f,(half-.1)*e,y);quad(A,B,D,E,L.stucco,cope,[0,0,.4,0,.4,.3,0,.3],.9)}}
   if(king||end)for(const e of [1,-1]){const w=end?2.6:1.5,o=half+.40;face(m-w,m+w,o,spring-.02,spring-.02,1.32,1.32,e,L.rubble,schist,1.03);for(const f of [1,-1]){const A=q(m+w*f,(half-.1)*e,spring),B=q(m+w*f,o*e,spring),D=q(m+w*f,o*e,1.32),E=q(m+w*f,(half-.1)*e,1.32);quad(A,B,D,E,L.rubble,schist,[0,spring,.5,spring,.5,1.3,0,1.3],.86)}
@@ -107,7 +109,7 @@ export function earth(r:Relief,line:Line,ground:T.Material){
   const o=Math.abs(n),rough=1.1*(noise(s*.07+3,n*.09)-.5)*Math.min(1,Math.max(0,o-3)/4)
   let y=-.18-Math.max(0,o-3.9)/1.62+rough
   // At the abutments the bank ends in a cone round the wall.
-  if(s>s0-9&&s<s1+11){const e=Math.min(s-(s0-9),s1+11-s);y-=e*.62+Math.max(0,6-o)*.0;if(e>2&&o<half+.4)y-=2}
+  if(s>s0-9&&s<s1+11){const e=Math.min(s-(s0-9),s1+11-s);y-=e*.5;if(e>2&&o<half+.4)y-=2}
   const over=(d:number)=>9.4*smooth(0,9,d)-Math.max(0,o-7)/1.9+rough*1.6
   // Behind the mouth of the tunnel the hill closes over the line. In the cutting the side to the ride rises slowly.
   if(s<line.mouth)y=Math.max(y,8.2+over(line.mouth-s)-9.4*0-Math.max(0,o-5)*.12-1.0)
@@ -118,7 +120,7 @@ export function earth(r:Relief,line:Line,ground:T.Material){
  const strip=(from:number,to:number)=>{const rows=Math.ceil((to-from)/2.2),cols=44,wide=36,base=at.length/3,high:number[]=[]
   for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){const s=from+(to-from)*i/rows,u=j/cols*2-1,n=Math.sign(u)*(Math.abs(u)**1.25)*wide;line.at(s,n,p);const g=r.height(p[0],p[2]),y=p[1]+lift(s,n);high.push(y-g);at.push(p[0],Math.max(y,g-.9),-p[2])}
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const a=i*(cols+1)+j,b=a+1,c=a+cols+1,d=c+1;if(Math.max(high[a],high[b],high[c],high[d])<-.1)continue;index.push(base+a,base+b,base+c,base+b,base+d,base+c)}}
- strip(-46,s0-.5);strip(s1+.5,line.end+34)
+ strip(-46,s0+4);strip(s1-4,line.end+34)
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index);g.computeVertexNormals();{const n=g.getAttribute('normal');let up=0;for(let i=0;i<n.count;i++)up+=n.getY(i);if(up<0){for(let i=0;i<index.length;i+=3)[index[i],index[i+1]]=[index[i+1],index[i]];g.setIndex(index);g.computeVertexNormals()}}
  g.computeBoundingSphere();const o=new T.Mesh(g,ground);o.name='Railway banks';o.receiveShadow=true;o.userData.far=1100;return o
 }
