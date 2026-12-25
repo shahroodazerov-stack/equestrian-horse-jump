@@ -39,8 +39,10 @@ type Three=[number,number,number]
 export const sandTone:Three=[.71,.71,.705]
 const s=(sun:number,tint:Three,sky:number,exposure:number,haze:number,more:Partial<Rig>={}):Partial<Rig>=>({sun,tint,sky,exposure,haze,disc:sun>2,...more})
 export const spots:Record<string,Spot>={
- // One in the afternoon in July. The sun is nearly overhead, the sky pale.
- athens:{plate:0,sun:[118,64],rig:s(6.0,[1.05,1,.93],1.0,1.34,.0003),clouds:false,mood:{fill:.40,contrast:1.20}},
+ // Ten in the morning in July. White light from the right and a little behind, a deep sky
+ // off the sea with small hard clouds over the hill of the temple, and the seats across
+ // the ring in the sun. The steep pale noon it had before left everybody under the roof in the dark.
+ athens:{plate:1,turn:120,sun:[108,34],rig:s(5.9,[1.06,1,.92],.95,1.38,.0005),clouds:[.26,.62],mood:{fill:.44,contrast:1.16}},
  // Three in the afternoon in July, and white clouds go over the ring: one side of it lies in
  // the sun and the other not. Under the grey sky it had before nothing had a shape.
  aachen:{plate:18,sun:[-66,50],rig:s(5.0,[1.05,1,.92],1.30,1.34,.0003),clouds:[.40,.70]},

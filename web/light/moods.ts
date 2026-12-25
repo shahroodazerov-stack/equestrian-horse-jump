@@ -64,7 +64,7 @@ export function moodOf(c:Course):MoodName|undefined{
 // lies on grass where that is in the shade already: with .80, a curve of .66 and a black of .048
 // a lawn in the shade came out at a lightness of 13 to 24, a cellar, and in the sun at 38. At a
 // show it is 42 to 58 in the sun and never below 24.
-const onTurf={open:.91,curve:.62,black:.45,fill:.12}
+const onTurf={open:.91,curve:.62,black:.45,fill:.28}
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
  const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)

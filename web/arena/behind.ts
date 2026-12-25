@@ -108,9 +108,9 @@ export function fort(root:T.Object3D,night:boolean,low:boolean){
  const g=group(root);b.into(g);g.position.y=5;g.name='Fort';if(!night){settle(g,{cast:false});return}
  g.traverse(q=>{if(!(q instanceof T.Mesh))return;const lamp=q.material===L;q.castShadow=q.receiveShadow=false;q.userData.noShadow=true
   const m=new T.MeshBasicMaterial({color:lamp?0xffb765:0xc79a68,fog:false});if(!lamp)m.onBeforeCompile=s=>{s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normal;')
-   s.fragmentShader='varying vec3 at3,n3;\n'+s.fragmentShader.replace('#include <color_fragment>',`{vec3 n=normalize(n3);float along=at3.x*abs(n.z)+at3.z*abs(n.x),pool=mix(.78,.45+.55*pow(.5+.5*cos(along*.952),2.),step(.995,max(abs(n.x),abs(n.z)))),up=exp(-max(at3.y-5.,0.)/10.),face=.62+.38*max(-n.z,0.);
+   s.fragmentShader='varying vec3 at3,n3;\n'+s.fragmentShader.replace('#include <color_fragment>',`{vec3 n=normalize(n3);float along=at3.x*abs(n.z)+at3.z*abs(n.x),pool=mix(.78,.45+.55*pow(.5+.5*cos(along*.476),2.),step(.995,max(abs(n.x),abs(n.z)))),up=exp(-max(at3.y-5.,0.)/5.5),face=.62+.38*max(-n.z,0.);
     // Lamps at the foot, each with its own cone, and what is left of the sky above.
-    vec3 wash=vec3(1.,.70,.42)*(up*pool*1.2+.12)*face*(1.-.8*max(n.y,0.)),sky=vec3(.10,.085,.13)*(.6+.4*n.y);diffuseColor.rgb*=wash+sky;}`)};m.customProgramCacheKey=()=>'fort'+lamp;q.material=m})
+    vec3 wash=vec3(1.,.72,.45)*(up*pool*1.9+.05)*face*(1.-.8*max(n.y,0.)),sky=vec3(.055,.065,.125)*(.6+.4*n.y);diffuseColor.rgb*=wash+sky;}`)};m.customProgramCacheKey=()=>'fort'+lamp;q.material=m})
 }
 
 // ---------------------------------------------------------------- Dublin
