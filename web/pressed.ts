@@ -54,6 +54,12 @@ export const patch=(earth:Earth)=>canvasTexture(256,256,c=>{
   const x=S*(.12+r()*.76),y=S*(1-r()*r()*.8-.06);c.save();c.translate(x,y);c.rotate((r()-.5)*.6)
   c.strokeStyle=tone(30,.6);c.lineWidth=4;c.beginPath();c.ellipse(0,0,8,10,0,.75*Math.PI,2.25*Math.PI);c.stroke();c.strokeStyle=grey(150,.35);c.lineWidth=2.5;c.beginPath();c.ellipse(1,3,10,12,0,.2*Math.PI,.8*Math.PI);c.stroke();c.restore()
  }
- // The edge from which they go.
- for(let x=10;x<S-10;x+=2){const h=7+3*Math.sin(x*.11)+r()*4;c.fillStyle=tone(34,.62*Math.min(1,Math.min(x-10,S-10-x)/22));c.fillRect(x,S-10-h,2.6,h)}
+ // The edge from which they go. The hind feet dig it out, deepest in the middle, and throw the sand back over it.
+ const edge=(x:number)=>S-26-15*Math.abs(2*x/S-1)**2.2+5*Math.sin(x*.043+1)+3.4*Math.sin(x*.117)+1.8*Math.sin(x*.31+2)
+ for(let x=10;x<S-10;x+=2){const h=9+4*Math.sin(x*.09)+r()*6;c.fillStyle=tone(34,.5*Math.min(1,Math.min(x-10,S-10-x)/40)*(.65+.35*r()));c.fillRect(x,edge(x)-h,2.6,h+r()*3)}
+ c.globalCompositeOperation='destination-out'
+ for(let x=0;x<S;x+=2)for(let k=0;k<6;k++){c.fillStyle='rgba(0,0,0,.42)';c.fillRect(x,edge(x)+k*2.6+r()*4-3,2,S)}
+ c.globalCompositeOperation='source-over'
+ // Crumbs that flew on.
+ for(let k=0;k<90;k++){const x=S*(.12+r()*.76),y=edge(x)+2+r()*r()*20;c.fillStyle=tone(k%3?44:140,.5);c.beginPath();c.ellipse(x,y,.8+r()*2.2,.7+r()*1.5,0,0,7);c.fill()}
 })
