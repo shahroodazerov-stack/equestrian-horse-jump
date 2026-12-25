@@ -39,6 +39,7 @@ import {coatOf,fistsOf} from './ride-fists'
 import {ARM,PATS,leansFor,nearFor,touchAt,type Touch} from './ride-touch'
 import {bar,shade} from './ride-shade'
 import {flap} from './ride-tails'
+import {rises,rising} from './ride-rise'
 import {HIGH,LOW,fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {standsAt,type Stands} from './afoot'
 import {terrain} from '../../content/courses'
@@ -132,9 +133,11 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),head:world(face.position),
    shoulders:limbs.map(l=>world(l.arm.position)),elbows:limbs.map(l=>world(l.sleeve.position)),wrists:limbs.map(l=>world(l.wrist)),hands:limbs.map(l=>turned(l.hand.quaternion)),
    knees:limbs.map(l=>world(l.shin.position)),ankles:limbs.map(l=>world(l.shoe.position)),feet:limbs.map(l=>turned(l.shoe.quaternion))}
-  const b:Body=fallenAt(frame,known.plan,t,from,world(V(.6,1.5,0)),xc?(x,z)=>terrain(x,-z):()=>place.y)
+  const at=(when:number)=>fallenAt(frame,known!.plan,when,from,world(V(.6,1.5,0)),floor),floor=xc?(x:number,z:number)=>terrain(x,-z):()=>place.y
+  const b:Body=t<rises?at(t):rising(frame,at(rises),start.side,t-rises,world(V(.6,1.5,0)),floor)
   // The irons stay with the horse.
   settle(b,irons.map(hung=>hung&&home.clone().multiply(hung)))
+  if(t>rises)person.finger(start.side===1?0:1,PATS,ramp(t-rises,2.1,2.8))
   way.fallen={at:b.hip.clone().lerp(b.head,.45),since:t}
   // Where the horse is, as his head sees it.
   return world(V(.8,1.7,0)).sub(b.head).applyQuaternion(b.face.clone().invert())
@@ -244,13 +247,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Across the country he is down there already, and the light seat adds less.
   // A long leg stays on the horse when the aid is over: the calf springs off by less in the light seat.
   const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest),calf:half&&aid.calf<0?aid.calf*(1-.6*clip(half.up)):aid.calf},who,phase,flying,gait.canter,bend):undefined
-  // One rein alone, seen from behind: he sits down into that side, the shoulder goes back and down with the hand and
-  // the elbow stands out.
+  // One rein alone, seen from behind: he sits down into that side, and the shoulder goes back and down with the hand.
   let stands_=0
   if(does&&half&&aid){
    // The hand that steers does the same at once and by half as much, before the rein is tight.
    const lies=1-flying,mine=(does.turn>0?1:-1)*Math.abs(clip(Math.abs(Math.max(0,aid.right-.5)-Math.max(0,aid.left-.5))/.42-.12)),whole=clip(mine+.62*aid.turns*(1-Math.abs(mine)),-1,1)*lies*(1-.6*clip(1.4*Math.abs(bend))),one=whole>0?1:-1,alone=Math.abs(whole)
-   does.sway+=.095*whole;does.across+=.022*whole;does.elbow[one>0?1:0]+=.062*alone;does.elbow[one>0?0:1]-=.012*alone;does.hand[one>0?1:0][0]-=.045*alone;does.chest-=.05*alone;does.pelvis-=.03*alone
+   // Its elbow comes back along the ribs, and the elbow of the other hand leaves them and gives: that is what a hand on a rein looks like.
+   const pulls=one>0?1:0,follows=1-pulls
+   does.elbow[pulls]-=.030*alone;does.hand[pulls][0]-=.130*alone;does.elbow[follows]+=.055*alone;does.hand[follows][0]+=.045*alone
+   does.sway+=.095*whole;does.across+=.022*whole;does.chest-=.05*alone;does.pelvis-=.03*alone
    // The leg that he uses takes that side of him down with it.
    does.sway+=.030*clip(aid.side,-1,1)*clip(aid.calf)*lies
    // The player rides with two hands and a seat, and in the picture from behind nothing of it was to be seen: a half-halt moved him by
@@ -686,10 +691,12 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const aside=(bears?.across??0)+(does?.across??0)
   // The wind gets under them once a stride, one after the other, and lets go again as the horse comes down.
   const gusts=shape?sx.map((_,i)=>gait.canter*active*(1-flying)*clip(speed/6.5)*flap(phase-.7-.35*i)):[0,0]
-  const hem=half?sx.map((k,i)=>clip(out*(.22+.13*fold_+.10*(shape?.room??0))-k*.7*behind.roll+.06*wave_.hem+(.05+.15*out)*gusts[i],0,.46)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll))
+  // On the way down he falls faster than the cloth: the skirts stay up in the air behind him until the landing has thrown them once.
+  const drops=shape?(air?ramp(arc,.42,.88):1-ramp(since,.02,.26)):0
+  const hem=half?sx.map((k,i)=>clip(out*(.22+.13*fold_+.10*(shape?.room??0))-k*.7*behind.roll+.06*wave_.hem+(.05+.15*out)*gusts[i]+.10*drops,0,.46)*(1-.75*clip(-24*k*aside))) as [number,number]:undefined,slit=sx.map(k=>out*(.25+.6*fold_-k*5*behind.roll)+.35*drops)
   blink=afoot?afoot.close:clip(Math.max(blink,mien.close));person.feel(afoot?.face_??mien)
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,stood:afoot?1:0,clock:s[26],
-   swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)+.10*impact,
+   swing:afoot?afoot.sway:-.10*clip(bob,-1,1)-.16*behind.hem-.10*wave_.hem-.22*(air?sin(pi*arc)**2:0)-.34*drops+.10*impact,
    rise:hem,
    vents:way?.afoot?[.12,.12,.05,t]:afoot?[.12,.10,.05,stands!.t]:fall?[.5,.5,.35,9*fall.t]:[clip(behind.vents[0]+.5*wave_.hem+openUp)+slit[0],clip(behind.vents[1]+.5*wave_.hem+.85*openUp)+slit[1],clip(.55*behind.hem+.8*wave_.hem+openUp),behind.flutter],
    // Loose hair at the temples and the nape: the wind of the ride, and a hop late in every stride.
