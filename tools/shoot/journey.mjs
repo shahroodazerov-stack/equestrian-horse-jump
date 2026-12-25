@@ -13,7 +13,7 @@
 //   size=1280x720                for the pictures that follow
 //   patch=FILE|OLD|NEW           before open: shows a line that belongs to somebody else as it
 //                                would be, without a change on the disk
-//   pilot=good                   who rides (tools/riding/players.ts), pilot= for nobody
+//   pilot=good                   who rides (tools/riding/players.ts), good:7 with other dice, good:clear until a round is clear, pilot= for nobody
 // `app` is the state of the game in every expression. The lens and the horse are written
 // down in each step, drawn or not: FOLDER/trace.json. journey.py says where the cuts lie.
 // The browser stays. Only steps that draw take the render lock.
@@ -31,7 +31,7 @@ async function open(how){
  for(const o of kept?.origins??[])o.origin=new URL(base).origin
  await p?.context().close();shots=[];trace=[]
  const c=await browser.newContext({viewport:size,...(kept?{storageState:kept}:{})});p=await c.newPage();p.setDefaultTimeout(600000)
- p.on('pageerror',e=>say('PAGE '+(e.stack??e.message).slice(0,600)));p.on('console',m=>{if(m.type()==='error'&&!/websocket|vite/i.test(m.text()))say('error '+m.text().slice(0,400))})
+ p.on('pageerror',e=>say('PAGE '+(e.stack??e.message).slice(0,600)));p.on('console',m=>{if(/ dice |nobody clear/.test(m.text()))say(m.text());if(m.type()==='error'&&!/websocket|vite/i.test(m.text()))say('error '+m.text().slice(0,400))})
  await p.routeWebSocket(/./,()=>{})
  for(const file of new Set(patches.map(q=>q[0])))await p.route(u=>u.pathname==='/'+file,async r=>{
   const got=await r.fetch();let body=await got.text()
@@ -57,7 +57,20 @@ async function open(how){
    v.photograph=(e,...m)=>{photo(e,...m);const q=e.matrixWorld.elements;said={at:[q[12],q[13],q[14]],to:[-q[8],-q[9],-q[10]],fov:e.fov}}
    // One step of a thirtieth of a second.
    window.go=async(n,quiet)=>{window.quiet=quiet;for(let i=0;i<n;i++){said=undefined;app.lastDisplay=performance.now();window.tick(1000/30);const s=app.run?.s;window.trace.push({t:performance.now(),screen:app.screen,cam:app.cam,tick:s?.[0],...said});if(!quiet||i%8===7){const g=v.r.getContext();if(!quiet)g.finish();await new Promise(r=>setTimeout(r,0))}}window.quiet=false;return window.trace.splice(0)}
-   window.pilot=async name=>{const {input}=window;input.own??=input.read;if(!name){input.read=input.own;return}const {Rider,skills}=await import('/tools/riding/players.ts');let run,rider;input.read=m=>{if(app.run!==run){run=app.run;rider=new Rider(app.course,skills[name],1)}return rider.ride(app.run.s)}}
+   // near, near:7 with other dice, near:clear with the first dice that bring this very round home clear.
+   window.pilot=async said=>{
+    const {input}=window;input.own??=input.read;if(!said){input.read=input.own;return}
+    const [name,dice='1']=said.split(':'),{Rider,skills}=await import('/tools/riding/players.ts'),{coreOf}=await import(own('/web/riding-core.ts'));let run,rider
+    const clear=()=>{
+     for(let n=1;n<60;n++){
+      const q=run.rec,r=new run.constructor(coreOf(run.version),app.course,app.horse,q.help,q.fatigue,q.start,undefined,{version:run.version,mount:q.mount,ground:q.ground,things:q.things,tack:q.tack,built:q.built}),who=new Rider(app.course,skills[name],n);r.quiet=run.quiet;r.follow=run.follow
+      while(!r.finished&&r.s[0]<36000&&!r.s[27]&&!r.s[28])r.step(who.ride(r.s))
+      if(r.finished&&!r.rec.result.score){console.log('clear with dice '+n);return n}
+     }
+     console.log('nobody clear');return 1
+    }
+    input.read=()=>{if(app.run!==run){run=app.run;rider=new Rider(app.course,skills[name],dice==='clear'?clear():+dice)}return rider.ride(app.run.s)}
+   }
   }
  },[fresh,Number(process.env.Q||0)])
  await p.goto(base+'?graphics=gl')
