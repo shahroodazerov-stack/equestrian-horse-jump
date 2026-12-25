@@ -28,11 +28,11 @@ function spared(g:T.BufferGeometry,base:number){
  return left
 }
 // Fifteen plaits by one hand are alike, and by no hand the same: one thick and one thin, one turned in too far, one that has slipped a
-// little, one that sits lower. As they come from the file they were beads on a string. Each is changed round its own middle, most at its
+// little, one that sits lower. Towards the poll the hair is thinner, and so are they. As they come from the file they were beads on a string. Each is changed round its own middle, most at its
 // head and not at all where its hair leaves the neck, so nothing opens.
 function uneven(list:T.BufferGeometry[]){
  const n=15,a=.507,b=1.030,at=(i:number)=>a+(b-a)*(i/(n-1))**.97,of=(x:number)=>{let i=0;while(i<n-1&&x>(at(i)+at(i+1))/2)i++;return i},mid=Array.from({length:n},()=>[0,0,0,0]),main=list[0].attributes.position
- const r=rand(1733),own=mid.map(()=>({size:.84+.34*r()**.8,deep:.86+.34*r(),turn:(r()+r()-1)*.55,along:(r()+r()-1)*.0034,down:(r()+r()-1)*.0036-.0008}))
+ const r=rand(1733),own=mid.map((_,i)=>({size:(.78+.48*r()**.9)*(1.06-.26*(i/(n-1))**1.6),deep:.78+.50*r(),turn:(r()+r()-1)*1.15,along:(r()+r()-1)*.0062,down:(r()+r()-1)*.0066-.0010}))
  for(let i=0;i<main.count;i++){const x=main.getX(i),y=main.getY(i),z=main.getZ(i);if(x>1.05||z<.008)continue;const m=mid[of(x)];m[0]+=x;m[1]+=y;m[2]+=z;m[3]++}
  for(const g of list){const p=g.attributes.position
   for(let i=0;i<p.count;i++){
@@ -331,6 +331,19 @@ export function single(color:T.ColorRepresentation,kept=1){
  m.customProgramCacheKey=()=>'single-hair-3'+(kept<1?kept.toFixed(3):'')
  return m
 }
+// From five metres on (three through the wide lens he is ridden with) nothing of such a hair is left, and still every bundle of them was
+// a call to the graphics card: lashes, feelers and what stands off the plaits are four of the fifty that horse and rider may take. A bundle
+// that is farther away than that is not sent. at: where it is, in its own space. reach: how far from there one of its hairs can be.
+const from_=new T.Vector3(),eye_=new T.Vector3()
+export function unsent(m:T.Mesh,at:readonly [number,number,number],reach:number){
+ const count=m.geometry.drawRange.count
+ m.onBeforeRender=(_gl,_scene,camera)=>{
+  const off=from_.set(...at).applyMatrix4(m.matrixWorld).distanceTo(eye_.setFromMatrixPosition(camera.matrixWorld))-reach
+  if(off>.0016*900*camera.projectionMatrix.elements[5])m.geometry.drawRange.count=-1
+ }
+ // The shape belongs to every horse there is.
+ m.onAfterRender=()=>{m.geometry.drawRange.count=count}
+}
 export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean,how?:boolean,enough?:number){
  // enough: how many single hairs at most, for a place where six of them stand about (the yard).
  // Who does not say how much he can draw (the yard) keeps the cards, the forelock too.
@@ -347,11 +360,13 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   m.castShadow=m.receiveShadow=true;mane.add(m)
   return m
  }
- const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,own.feelers));if(fine){fine.castShadow=false;const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),!plainBody(bodyOf(horse.skeleton)))}
+ // Who plaits for a show takes the scissors to the feelers as well. At home they are as long as they grow.
+ const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,plaited?Math.min(.5,own.feelers):own.feelers));if(fine){fine.castShadow=false;unsent(fine,[1.15,1.70,0],1.9);const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),!plainBody(bodyOf(horse.skeleton)))}
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
-  add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet)
-  const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray)stray.castShadow=false
+  // Half a millimetre thick, it has no shadow of its own that anybody could see.
+  const thread=add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet);if(thread)thread.castShadow=false
+  const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray){stray.castShadow=false;unsent(stray,[.95,1.80,0],1.5)}
   return {mane,plaited,set:(_t:number,_speed:number,_sweep:number,_touch:number,_ride?:Stride)=>{}}
  }
  // Where every detail is drawn, a loose mane hangs hair by hair. On a small machine the forelock does: as cards it was a row of spikes.

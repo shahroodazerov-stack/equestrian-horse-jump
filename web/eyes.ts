@@ -2,7 +2,7 @@
 // the horizontal pupil refracted through the cornea, and lashes on the lid.
 import * as T from 'three'
 import {V,rand} from './mesh'
-import {single} from './hair'
+import {single,unsent} from './hair'
 import {fit as pattern} from './fit'
 import type {Fit} from './anatomy'
 import {most,type Gaze,type Spot} from './horse/gaze'
@@ -230,7 +230,7 @@ export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaz
    q.setFromEuler(e.set(-turned.y,turned.x,0));ball.quaternion.copy(rest).multiply(q);ball.updateMatrix();ball.matrixWorld.multiplyMatrices(ball.parent!.matrixWorld,ball.matrix)
   }
   if(!low){
-   const lash=new T.Mesh(lashes(fit,side),hair);lash.matrixAutoUpdate=false;lash.castShadow=false
+   const lash=new T.Mesh(lashes(fit,side),hair);lash.matrixAutoUpdate=false;lash.castShadow=false;unsent(lash,[fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side],.1)
    const lid=skeleton.getBoneByName(name)!
    head.parent!.add(lash)
    return {ball,rest,follow(){feel();lash.matrix.copy(lid.matrix);lash.matrixWorldNeedsUpdate=true}}
