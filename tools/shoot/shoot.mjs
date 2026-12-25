@@ -50,6 +50,8 @@
 //   feel=type,value,side,ago   something happens to horse and rider that the ride does not know: the
 //                  number of the event in content/ride-events.ts, its strength, its side and how many
 //                  seconds ago. feel=30,1,1,0.6 is a fall to the right. eye= is then counted from there
+//   face=place,seconds   the face of the prize-giving, so many seconds after the rider's name fell
+//   who=n    another rider: 0 Elena 1 Marcus 2 Marta 3 Halvard 4 Luana 5 Valentin
 //   home=n,far,side,fov   herd=n,far,angle,fov   flock=n,seconds,...   houses and animals of a landscape
 //
 // SWITCHES before the command

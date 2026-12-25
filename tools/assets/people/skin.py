@@ -233,12 +233,12 @@ def maps(part, parts, name, fit, data, out, brow=None):
     nose = blob(p2, [0, tip[1] + 1], [13, 10]); wing = blob(p2, [16, tip[1] - 3], [6, 8]); cheek = blob(p2, [37, tip[1] + 2], [20, 17]); chin = blob(p2, [0, low + 12], [15, 10]); ears = smooth(side, ear[2] - 12, ear[2] - 4) * smooth(P[..., 1], -48, -40)
     under = blob(p2, [30, -15], [15, 6]); lidup = blob(p2, [31, 8], [17, 6]) ; brow_ = blob(p2, [0, 48], [60, 26]); jaw = smooth(P[..., 1], low + 26, low + 2) * front; around = np.clip(blob(p2, [0, mouth[1]], [32, 15]) - lip, 0, 1)
     # Beside the nose the photographs are full of shadow. What is dark there is no pigment.
-    corner = blob(p2, [17, -6], [15, 15]); fine = fine * (1 - .75 * corner); red0, veins = (np.where(a < 0, a * (1 - .85 * corner), a) for a in (red0, veins))
+    corner = blob(p2, [18, -8], [18, 20]); fine = fine * (1 - .75 * corner); red0, veins = (np.where(a < 0, a * (1 - .85 * corner), a) for a in (red0, veins))
     blood = .42 * red0 + .24 * np.maximum(veins, -.4) + life['blood'] * (.55 * nose + .45 * wing + .42 * cheek * (1 + .35 * n1) + .22 * chin + .75 * ears + .12 * lidup + .20 * under) - .22 * brow_ - .16 * jaw - .10 * around + .10 * n1 + .13 * n2 + .11 * n3
     # Under the jaw no sun has spotted the skin: what the photographs have there reads as a rash.
     throaty = np.maximum(smooth(P[..., 1], low + 4, low - 12), smooth(side, 48, 60) * smooth(P[..., 1], -72, -88)); fine = fine * (1 - .80 * throaty); blood -= throaty * (.32 * np.clip(red0, 0, 2) + .28 * veins)
     edge = np.exp(-(L / 1.5) ** 2); blood += .30 * edge; upper = np.exp(-(L / .9) ** 2) * (P[..., 1] > 0)
-    brown = .55 * fine * life['patch'] + .06 * n1 + .05 * n2 + .05 * n3 + .10 * under + .04 * lidup + .14 * around - .10 * cheek + .10 * brow_ * .5
+    brown = .34 * fine * life['patch'] + .06 * n1 + .05 * n2 + .05 * n3 + .10 * under + .04 * lidup + .14 * around - .10 * cheek + .10 * brow_ * .5
     # Freckles: many small ones where the sun falls, a few moles.
     tri = np.linalg.norm(np.cross(r[f[:, 1]] - r[f[:, 0]], r[f[:, 2]] - r[f[:, 0]]), axis=1) * (at[f].max(1) - at[f].min(1) > 0).all(1)
     def strew(n, chance):
@@ -285,19 +285,25 @@ def maps(part, parts, name, fit, data, out, brow=None):
     # Skin darkens where the hair begins.
     if 'line' in part:
         d = S.bake(part['line']) * 1000 + 1.2 * n2; brown += .30 * smooth(d, -6, 1) * (side > 25) * (P[..., 1] > -75) * (1 - .8 * ears)
-    red_lip = smooth(lip + (.10 * n2 + .08 * n3) * (lip > .02) * (lip < .98), .12, .80); red_lip = blur(red_lip, 2.4)
+    # Red lips have no drawn line round them: the colour runs out over a millimetre.
+    red_lip = smooth(lip + (.10 * n2 + .08 * n3) * (lip > .02) * (lip < .98), .08, .74); red_lip = blur(red_lip, 4.)
+    # The corners of the mouth are a small fold with shade in it. Bare, the fold caught the lamps like a wet thread.
+    ends = [lips[np.argmin(lips[:, 2])], lips[np.argmax(lips[:, 2])]]; fold = lambda q: sum(np.exp(-((q[..., 1] - e[1] + .10 * np.maximum((q[..., 2] - e[2]) * np.sign(e[2]), 0)) / 1.5) ** 2 - (((q[..., 2] - e[2]) * np.sign(e[2]) - 1.) / 3.4) ** 2) for e in ends) * (q[..., 0] > ends[0][0] - 9)
+    blood += .40 * fold(P); brown += .18 * fold(P)
 
     # Relief, in millimetres ----------------------------------------------
-    h = .030 * value(P / 2.3, 4) + .016 * value(P / 1.1, 5) + .055 * value(P / 6.5, 6)
+    # Only what is fine: lumps of some millimetres are what the lens still sees from five metres, and there they read as clay.
+    h = .007 * value(P / 2.3, 4) + .012 * value(P / 1.1, 5)
     oily = np.clip(nose + .8 * wing + .55 * blob(p2, [0, 40], [38, 24]) + .55 * chin + .45 * blob(p2, [22, tip[1] + 6], [14, 16]), 0, 1)
     # Fine furrows between small plates of skin.
     seeds, _ = strew(150000, lambda q: (q[:, 0] > -95) * 1.); t = cKDTree(seeds); w = on & (P[..., 0] > mouth[0] - 110); d, _ = t.query(P[w], k=2, workers=2); g = np.zeros(on.shape); g[w] = np.exp(-((d[:, 1] - d[:, 0]) / .16) ** 2); h -= .020 * g * (1 - red_lip) * (.7 + .3 * value(P / 14., 9))
     q, a = strew(130000, lambda q: (q[:, 0] > mouth[0] - 85) * np.clip(.28 + .72 * np.clip(blob(np.c_[abs(q[:, 2]), q[:, 1]], [16, tip[1] + 4], [24, 22]) + .5 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, 42], [45, 26]) + .5 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, low + 12], [16, 11]), 0, 1), 0, 1))
     z = np.clip(blob(np.c_[abs(q[:, 2]), q[:, 1]], [10, tip[1] + 2], [17, 15]) + .7 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [26, tip[1] + 4], [14, 14]), 0, 1); shy = np.exp(-(lids.query(q / 1000)[0] * 1000 / 7) ** 2)
-    pits(h, a, (.15 + .15 * z) * rng.uniform(.75, 1.35, len(q)), life['pores'] * (.036 + .085 * z) * rng.uniform(.4, 1.5, len(q)) * (1 - .8 * shy), mx, my)
+    pits(h, a, (.13 + .09 * z) * rng.uniform(.75, 1.35, len(q)), life['pores'] * (.020 + .030 * z) * rng.uniform(.4, 1.5, len(q)) * (1 - .8 * shy), mx, my)
     # Lines that photographs of older faces show in the same places: at the eye, beside the nose, across the brow.
-    lum = calm(np.log(np.maximum(photo(life['old']).mean(-1), .003)), 14) * 1.; crease = np.clip(-band(lum, 1.4, 8.) - .03, 0, .15); old = blur(crease, 1.7) * (1 - smooth(P[..., 1], 20, 32) * smooth(side, 24, 38)) * smooth(P[..., 1], -34, -20) * smooth(P[..., 0], mouth[0] - 80, mouth[0] - 60) * (1 - smooth(lip, 0, .2)) * smooth(L, 1., 3.) * (1 - .8 * ears)
-    h -= life['lines'] * .9 * old
+    lum = calm(np.log(np.maximum(photo(life['old']).mean(-1), .003)), 14) * 1.; crease = np.clip(-band(lum, 1.4, 8.) - .03, 0, .15); old = blur(crease, 1.7) * (1 - smooth(P[..., 1], 20, 32) * smooth(side, 24, 38)) * (1 - smooth(P[..., 1], 3, 8) * smooth(P[..., 1], 42, 34) * smooth(side, 10, 17)) * smooth(P[..., 1], -34, -20) * smooth(P[..., 0], mouth[0] - 80, mouth[0] - 60) * (1 - smooth(lip, 0, .2)) * smooth(L, 1., 3.) * (1 - .8 * ears)
+    # Between lid and brow the photograph shows its own brow, which lies elsewhere on this head: scribbles on the lid.
+    h -= life['lines'] * .9 * old * (1 - .85 * corner)
     # Lines made by squinting into the sun: a fan from the outer corner, two folds under the lid.
     for k in (-1, 1):
         q = part['rim']; q = q[np.sign(q[:, 2]) == k] * 1000; o = q[np.argmax(abs(q[:, 2]))]; u, v = (side - abs(o[2])), P[..., 1] - o[1]; own = (np.sign(P[..., 2]) == k) & (u > -26) & (u < 30) & (abs(v) < 30)
@@ -311,12 +317,12 @@ def maps(part, parts, name, fit, data, out, brow=None):
     # Lips: creases run from the wet line out to the edge, deeper on the lower lip.
     hz = P[..., 2] - mouth[2]; lower = smooth(P[..., 1], mouth[1] + 1.5, mouth[1] - 1.5); s = hz * (1 - .10 * (P[..., 1] - mouth[1]) / 6 * np.sign(.5 - lower)) + .35 * value(P / 2.2, 11); one = lambda x, k: value(np.stack([x, x * 0 + k, x * 0 + .5], -1), 12)
     c1 = np.exp(-(one(s / 1.25, 3.) / .20) ** 2); c2 = np.exp(-(one(s / .62, 7.) / .24) ** 2); body = red_lip * smooth(abs(hz), half + 1, half - 7)
-    h -= body * (.115 * c1 + .050 * c2) * (.75 + .4 * lower) * (.6 + .4 * value(P / 3.5, 13)); h += .10 * blur(np.exp(-((lip - .42) / .20) ** 2) * (lip > .02), 1.5) * smooth(abs(hz), half, half - 12)
+    h -= body * (.080 * c1 + .035 * c2) * (.75 + .4 * lower) * (.6 + .4 * value(P / 3.5, 13)); h += .022 * blur(np.exp(-((lip - .42) / .20) ** 2) * (lip > .02), 5) * smooth(abs(hz), half, half - 12)
     if life['beard']: h += beard * .05 * np.clip(-stub, 0, 1.2)
     h = h * (1 - .8 * scar) - .035 * scar
     h *= 1 - .5 * throaty; h *= 3.6; h = h * on + blur(h, 3) * ~on; across = np.gradient(h, axis=1) / mx; up = -np.gradient(h, axis=0) / my; far = ~on & (blur(on * 1., 2) < .02); across[far] = up[far] = 0
     print('slope', np.percentile(abs(across[on]), [50, 90, 99]).round(3), 'height', np.percentile(h[on], [1, 50, 99]).round(3))
-    hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12 * smooth(P[..., 1], low - 12, low + 6)
+    hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12 * smooth(P[..., 1], low - 12, low + 6) * (1 - .8 * corner)
 
     to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
     scale = lambda a, k: fill(.5 + a * k); os.makedirs(out, exist_ok=True)
@@ -330,25 +336,27 @@ def maps(part, parts, name, fit, data, out, brow=None):
     for mat, a in parts.items():
         for b in a:
             if mat not in ('strand', 'eye', 'locks', 'vest') and (b['p'][:, 1].max() > .35): V.append(b['p']); F.append(b['f'] + o); o += len(b['p'])
-    ray = RayMeshIntersector(trimesh.Trimesh(np.vstack(V), np.vstack(F), process=False)); w = Q.on; pp, nn = p[w], nrm[w]; tt = np.cross(nn, np.where(abs(nn[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]])); tt /= np.linalg.norm(tt, axis=1, keepdims=True); ss = np.cross(nn, tt); acc = np.zeros(len(pp)); N = 72
+    ray = RayMeshIntersector(trimesh.Trimesh(np.vstack(V), np.vstack(F), process=False)); w = Q.on; pp, nn = p[w], nrm[w]; tt = np.cross(nn, np.where(abs(nn[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]])); tt /= np.linalg.norm(tt, axis=1, keepdims=True); ss = np.cross(nn, tt); acc = np.zeros(len(pp)); wall = np.zeros(len(pp)); N = 72
     for i in range(N):
         u = (i + rng.random(len(pp))) / N; a_ = rng.random(len(pp)) * 2 * np.pi; rr = np.sqrt(u); d = tt * (rr * np.cos(a_))[:, None] + ss * (rr * np.sin(a_))[:, None] + nn * np.sqrt(1 - u)[:, None]; org = pp + nn * .0004
-        loc, ri, _ = ray.intersects_location(org, d, multiple_hits=False); x = np.full(len(pp), 9.); x[ri] = np.linalg.norm(loc - org[ri], axis=1); acc += np.clip(x / .16, 0, 1) ** .7
-    open_ = np.zeros(w.shape); open_[w] = acc / N
+        loc, ri, _ = ray.intersects_location(org, d, multiple_hits=False); x = np.full(len(pp), 9.); x[ri] = np.linalg.norm(loc - org[ri], axis=1); acc += np.clip(x / .16, 0, 1) ** .7; wall += (x < .012) / N
+    open_ = np.zeros(w.shape); open_[w] = acc / N; walls = np.zeros(w.shape); walls[w] = wall
     # Flesh: how far a ray travels inside before it leaves on the other side.
     solid = RayMeshIntersector(trimesh.Trimesh(part['p'], f, process=False)); thick = np.zeros(len(pp)); M = 24
     for i in range(M):
         u = (i + rng.random(len(pp))) / M * .35; a_ = rng.random(len(pp)) * 2 * np.pi; rr = np.sqrt(u); d = -(nn * np.sqrt(1 - u)[:, None] + tt * (rr * np.cos(a_))[:, None] + ss * (rr * np.sin(a_))[:, None]); org = pp - nn * .0003
         loc, ri, _ = solid.intersects_location(org, d, multiple_hits=False); x = np.full(len(pp), .05); x[ri] = np.linalg.norm(loc - org[ri], axis=1); thick += np.exp(-x / .0042) / M
     thin = np.zeros(w.shape); thin[w] = thick * (1 - np.exp(-(cKDTree(part['rim']).query(Q.bake(part['r'])[w])[0] / .015) ** 2)); near = Q.near; open_, thin = (blur(a[near[0], near[1]], s_) for a, s_ in ((open_, .9), (thin, 1.4)))
+    # The nostrils of the figure are shallow, and a shallow one is as pale as a cheek. Nobody sees to the end of a real one.
+    q_ = Q.bake(part['r']) * 1000; pit = np.clip(1.8 * blob(np.stack([abs(q_[..., 2]), q_[..., 1]], -1), [8., tip[1] - 5.], [7., 6.]), 0, 1) * (q_[..., 0] > mouth[0] - 14); m_ = pit > .6; print('nostrils', m_.sum(), np.percentile(walls[m_], [10, 30, 50, 70, 90]).round(2)); pit = blur(pit * smooth(walls, .08, .28), .8); open_ = open_ * (1 - .97 * pit) * (1 - .52 * np.clip(fold(q_), 0, 1)); thin = thin * (1 - .8 * pit)
     sun = horizon(part, np.vstack(V), np.vstack(F), at, f)
     size = (WIDE // 2, HIGH // 2); grow = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BICUBIC)); less = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BOX))
     oil = np.clip(.34 + .52 * oily + .24 * red_lip - .24 * cheek - .12 * beard + .10 * n1 + .10 * value(P / 24., 15), 0, 1)
     # The rims of the lids are always wet.
     oil = np.maximum(oil, np.exp(-(L / 1.0) ** 2))
 
-    Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=82, method=6)
-    Image.fromarray(to8(grow(open_), grow(np.clip(thin * 1.25, 0, 1)), less(oil))).save(f'{out}/{name}-shade.webp', quality=88, method=6)
+    Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=92, method=6)
+    Image.fromarray(to8(grow(open_), grow(np.clip(thin * 1.25, 0, 1)), less(oil))).save(f'{out}/{name}-shade.webp', quality=97, method=6)
     Image.fromarray(to8(sun)[..., 0]).save(f'{out}/{name}-sun.webp', quality=86, method=6)
     part['uv'] = np.stack([at[:, 0] / WIDE, 1 - at[:, 1] / HIGH], 1)
     # What lies in the sockets and the mouth reads one dark, wet corner of the sheet.

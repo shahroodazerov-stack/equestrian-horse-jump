@@ -23,7 +23,7 @@ type P3=[number,number,number]
 
 // Skin from fair to deep, and with a fraction in between, as in 3.5. The faces carry only what differs from place to
 // place, so each of them can wear each tone.
-const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
+const flesh:P3[]=[[.70,.49,.40],[.62,.42,.33],[.535,.345,.255],[.42,.250,.170],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
 const fleshOf=(skin:string):P3=>{const n=Number(skin),i=Math.floor(n),a=flesh[i]??flesh[2],b=flesh[i+1];return n===i||!b?a:a.map((v,k)=>v*(b[k]/v)**(n-i)) as P3}
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca],
  // Blond that has gone grey, as Halvard has it. The player is not offered it.
@@ -101,12 +101,14 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still(),shade=noShade()
+ // The sun that has crossed a hair comes out redder than it went in. Even a red head is not as red as that.
+ const brunette=(c:T.Color)=>{const v=.3*c.r+.6*c.g+.1*c.b;return c.clone().lerp(new T.Color(v*1.08,v,v*.90),kit.hair==='auburn'?.28:.45)}
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
   skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt,shade}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight,shade}),
   strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low,moves,felt,stir,shade),
-  hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
-  locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss})
+  hair:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),solid:true,scalp:true,gloss}),
+  locks:()=>hairMaterial({root:brunette(hairTone),tip:brunette(tip),fine:!low,gloss})
  }
  // Everything else is worn, and is one draw.
  const wears:[Piece,()=>Stuff][]=[

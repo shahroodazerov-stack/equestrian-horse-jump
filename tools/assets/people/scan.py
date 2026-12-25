@@ -3,12 +3,13 @@ MakeHuman figure (CC0).
 
 The model gives a hundred ways in which scanned heads differ and fifty-three movements of the
 face. A person of ours is a mix of all hundred, drawn by chance and pushed towards an age, a sex
-and an origin (cast.json), so nobody who was scanned can be found in it. scan_wrap.npz says where
+and an origin (heads.json), so nobody who was scanned can be found in it. scan_wrap.npz says where
 on the scanned head each point of the figure lies: the figure keeps its points, its layout, its
 bones and everything that is fitted to it, and takes the shape and the movements.
 
 DATA/ict is the folder FaceXModel of https://github.com/ICT-VGL/ICT-FaceKit. Frame and units as
-in human.py. scan_wrap.py made scan_wrap.npz.
+in human.py. scan_wrap.npz was found once, by laying the figure on the scanned head by its lids, lips,
+ears and middle line and then by the nearest skin. It holds for every body, so it is never made again.
 """
 import glob, json, os
 import numpy as np
@@ -82,7 +83,7 @@ class Scan:
 class Worn:
     """One scanned head on one figure. v and raw of the figure are changed, nothing else is. Who wears
     no helmet takes the whole head."""
-    def __init__(self, scan, h, c, neck=(-.105, -.055), whole=False, aged=0.):
+    def __init__(self, scan, h, c, neck=(-.105, -.055), whole=False, aged=(0., 1.), rest=None):
         self.scan = scan; k = scan.k; old = h.v[k]; own, full = scan.person(c); lib = h.lib; E = (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2; self.E0 = E
         # It sits where the old skull sat: the crown and the ears decide, the face has its say.
         fine = scan.M @ old - E; w = scan.w ** 2 * np.where(fine[:, 1] > .03, 3., 1.) * (fine[:, 1] > -.12); self.k, self.R, self.o = similar(scan.on(full), fine + E, w)
@@ -90,10 +91,14 @@ class Worn:
         # The helmet is built on the crown and the collar on the neck. Both stay as they were.
         b = (1 if whole else 1 - smooth(r[:, 1], .046, .084)) * smooth(collar, *neck); self.b = np.zeros(len(h.v)); self.b[k] = b
         self.full = self.put(full); v = h.v.copy(); v[k] = old + (new - old) * b[:, None]
-        if aged:
-            # Few of the scanned were old. What sinks and hangs after sixty comes from the figure, everywhere but at the lids.
-            a, y = (type(h)(lib, age=t, **h.kind).v[k] for t in (.95, .5)); at = np.linalg.norm(r - np.sign(r[:, 2:]) * [0, 0, .031], axis=1); s, R, o = similar(y, a, w0 := np.exp(-((r - [0, -.03, 0]) ** 2).sum(1) / .09 ** 2)); v[k] += aged * (a - (s * y @ R.T + o)) * (b * smooth(at, .015, .032) * np.minimum(1, 1.6 * w0))[:, None]
+        if aged[0]:
+            # Few of the scanned were old. What sinks and hangs after sixty comes from the figure, everywhere but at
+            # the lids. aged: how much of it, and how much of that at the lips, which grow thin.
+            a, y = (type(h)(lib, age=t, **h.kind).v[k] for t in (.95, .5)); at = np.linalg.norm(r - np.sign(r[:, 2:]) * [0, 0, .031], axis=1); s, R, o = similar(y, a, w0 := np.exp(-((r - [0, -.03, 0]) ** 2).sum(1) / .09 ** 2)); lips = np.exp(-((r[:, 1] + .064) / .013) ** 2) * (1 - smooth(abs(r[:, 2]), .022, .034))
+            v[k] += aged[0] * (a - (s * y @ R.T + o)) * (b * smooth(at, .015, .032) * np.minimum(1, 1.6 * w0) * (1 - (1 - aged[1]) * lips))[:, None]
         h.set(v); self.h = h
+        if rest:                                       # how this face is carried when nothing moves it
+            v = v + self.way(rest); self.full = self.full + self.field(rest) @ self.R.T * self.k; h.set(v)
         # The ball that shows between the lids of the model: the helpers that carry our eye take its middle
         # and its size, measured the way dress.py measures them. The joints go along.
         for i, side in enumerate('lr'):

@@ -1,4 +1,4 @@
-"""How the three faces move. From the movements of MakeHuman (faceunits, CC0) to a small
+"""How the faces of the riders move. From the movements of the scanned heads (scan.py) to a small
 file beside each model: public/rider/NAME-face.bin.
 
   python3 tools/assets/people/face.py /opt/mh/data public/rider [0 1 2]
@@ -20,15 +20,15 @@ from human import Library
 SHAPES = [
     ('browDownL', dict(browDownLeft=1)), ('browDownR', dict(browDownRight=1)),
     ('browIn', dict(browInnerUp=1)), ('browOut', dict(browOuterUpLeft=1, browOuterUpRight=1)),
-    ('cheekL', dict(cheekSquintLeft=.8, eyeSquintLeft=.8)), ('cheekR', dict(cheekSquintRight=.8, eyeSquintRight=.8)),
+    ('cheekL', dict(cheekSquintLeft=.5, eyeSquintLeft=.62)), ('cheekR', dict(cheekSquintRight=.5, eyeSquintRight=.62)),
     ('wide', dict(eyeWideLeft=1, eyeWideRight=1)),
-    ('smileL', dict(mouthSmileLeft=1, mouthDimpleLeft=.25)), ('smileR', dict(mouthSmileRight=1, mouthDimpleRight=.25)),
+    ('smileL', dict(mouthSmileLeft=1.3, mouthDimpleLeft=.25)), ('smileR', dict(mouthSmileRight=1.3, mouthDimpleRight=.25)),
     ('jaw', dict(jawOpen=1)), ('press', dict(mouthPressLeft=.6, mouthPressRight=.6, mouthRollLower=.5, mouthRollUpper=.35)),
     ('down', dict(mouthFrownLeft=1, mouthFrownRight=1)),
     ('noseL', dict(noseSneerLeft=.7, mouthUpperUpLeft=.8)), ('noseR', dict(noseSneerRight=.7, mouthUpperUpRight=.8)),
-    ('blow', dict(mouthFunnel=.7, mouthPucker=.25)),
+    ('blow', dict(mouthFunnel=.5, mouthPucker=.35)),
     # What a smile that one cannot help adds: the upper teeth come free and the lips draw wide.
-    ('grin', dict(mouthUpperUpLeft=1.15, mouthUpperUpRight=1.15, mouthStretchLeft=.25, mouthStretchRight=.25, mouthLowerDownLeft=.12, mouthLowerDownRight=.12))]
+    ('grin', dict(mouthUpperUpLeft=.42, mouthUpperUpRight=.42, mouthStretchLeft=.12, mouthStretchRight=.12, mouthLowerDownLeft=.34, mouthLowerDownRight=.34))]
 KIND = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 TOP = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}
 
@@ -115,7 +115,7 @@ def bake(lib, which, out, data):
     P, N = np.array(P), np.array(N); moves = np.linalg.norm(P, axis=2).max(0) > 1e-4; row = np.zeros(moves.sum() * 0 + len(moves), int); row[moves] = np.arange(moves.sum()) + 1      # row 0 stands still
     P, N = P[:, moves], N[:, moves]; ns = len(at); rows = np.concatenate([row[:ns], row[ns:][of]]).astype('<u2'); body, shapes = [], []
     for (title, _), p, n in zip(SHAPES, P, N):
-        on = np.flatnonzero((np.linalg.norm(p, axis=1) > 8e-5) | (np.linalg.norm(n, axis=1) > .035)); s = abs(p).max() / 32767
+        on = np.flatnonzero((np.linalg.norm(p, axis=1) > 1.6e-4) | (np.linalg.norm(n, axis=1) > .05)); s = abs(p).max() / 32767
         shapes.append(dict(name=title, count=len(on), scale=s)); body += [(on + 1).astype('<u2'), np.round(p[on] / s).astype('<i2').ravel(), np.round(np.clip(n[on], -1, 1) * 127).astype('i1').ravel()]
     head = json.dumps(dict(rows=int(moves.sum()) + 1, skin=ns, strand=len(parent), shapes=shapes), separators=(',', ':')).encode(); head += b' ' * (-(len(head) + 4) % 4)
     data = struct.pack('<I', len(head)) + head + rows.tobytes() + b''.join(b.tobytes() + b'\0' * (len(b.tobytes()) % 2) for b in body)

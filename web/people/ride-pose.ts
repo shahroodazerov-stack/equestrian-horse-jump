@@ -174,8 +174,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,stands=root.userData.afoot as Stands|undefined,letGo=fall?ramp(fall.t,0,.20):stands?1:0,goneFor=fall?.t??99
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
-  // What his face does: ride-face.ts.
-  const mien=told?faceAt(told,s[0],s,who,t):unmoved()
+  // What his face does: ride-face.ts, or what a ceremony wants of it: web/faces/prize.ts.
+  const mien=root.userData.mien as ReturnType<typeof unmoved>|undefined??(told?faceAt(told,s[0],s,who,t):unmoved())
   // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left.
   const end=told&&!dress&&!fall&&!salute&&!stands?endOf(told,s[0],s):undefined,pat=end&&end.last<9?patAt(end.last,end.clean):undefined,patHand=who===1?0:1,by=sx[patHand]
   // Leg, reins and weight of the player: ride-aids.ts. Undefined in every ride before version 25.

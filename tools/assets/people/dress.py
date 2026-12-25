@@ -850,6 +850,23 @@ class Outfit(Wardrobe):
             self.add('linen', m, g, self.rig(W, m), np.stack([np.tile(th * .032, len(rows)), np.repeat(np.linspace(0, .05, len(rows)), 64)], 1), np.zeros_like(m), np.c_[edge, np.zeros(len(m)), np.ones((len(m), 2))])
 
     # Head --------------------------------------------------------------
+    def rounded(self, n, V=None, F=None, red=None):
+        """The border of the lips, the corners of the mouth and the groove under the nose are ledges of a
+        millimetre, and flesh is round there. Taken as they are, every lamp from above draws them as a hard
+        pale line. V, F, red: the head and how red its lips are, told once."""
+        if not self.F.worn:
+            return n
+        if V is not None:
+            from scipy.sparse import coo_matrix
+            from scipy.spatial import cKDTree
+            e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); e = np.unique(np.vstack([e, e[:, ::-1]]), axis=0); by = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (len(V),) * 2).tocsr()
+            by = by.multiply(1 / np.maximum(np.asarray(by.sum(1)), 1)).tocsr(); lip = V[red > .5]; d, near = cKDTree(lip).query(V); wide = np.where(V[:, 1] > lip[near][:, 1], .012, .010)
+            self.flesh = by, np.where(red > .5, .30, .90 * np.exp(-(d / wide) ** 2))[:, None]
+        by, much = self.flesh; s = n
+        for _ in range(16):
+            s = .35 * s + .65 * (by @ s)
+        return unit(n + (s - n) * much)
+
     def face(self):
         import trimesh
         lib, h, C = self.lib, self.F.h, self.C
@@ -907,6 +924,7 @@ class Outfit(Wardrobe):
         for a_, name in ((0, 'LidL'), (1, 'LidR')):
             R *= 1 - Wl[:, a_:a_ + 1]; R[:, K[name]] += Wl[:, a_]
         n1 = normals(q, F1)
+        n1 = self.rounded(n1, V1, F1, W1[:, -3])
         E = (self.E[0] + self.E[1]) / 2
         self.head_rest = Surface(V1, F1); self.head_W = Wb; self.follow = Wl
         self.add('skin', q[vi], G, R[vi], uv, V1[vi] - E, np.ones((len(vi), 4)), n=n1[vi])
@@ -930,7 +948,7 @@ class Outfit(Wardrobe):
                 c = img[np.clip(((1 - t[..., 1]) * H).astype(int), 0, H - 1), np.clip((t[..., 0] * W_).astype(int), 0, W_ - 1)]; white[f] = np.clip((c[..., 1] / np.maximum(c[..., 0], 1) - .62) / .2, 0, 1)
             k, i = np.unique(f, return_inverse=True); p = v[k]; f = i.reshape(f.shape); n = normals(p, f); w = white[k]
             # Dark towards the back and the sides. The arch of the teeth, seen from its middle.
-            deep_ = np.maximum(V[:n_, 0].max() - p[:, 0] + 9. * p[:, 2] ** 2, 0); open_ = (.06 + .94 * np.exp(-(deep_ / .017) ** 1.5) if self.F.worn else .10 + .90 * ramp(p[:, 0] - 9. * p[:, 2] ** 2, -.020, .017)) * (.55 + .45 * np.clip(n[:, 0], 0, 1)); open_ *= .40 if tongue else .60 + .40 * w; open_ = open_ ** (1. if tongue else .7)
+            deep_ = np.maximum(V[:n_, 0].max() - p[:, 0] + 9. * p[:, 2] ** 2, 0); open_ = (.06 + .94 * np.exp(-(deep_ / .0125) ** 1.5) if self.F.worn else .10 + .90 * ramp(p[:, 0] - 9. * p[:, 2] ** 2, -.020, .017)) * (.55 + .45 * np.clip(n[:, 0], 0, 1)); open_ *= .40 if tongue else .60 + .40 * w if not self.F.worn else .85 + .15 * w; open_ = open_ ** (1. if tongue else .7)
             M = self.mats['head'][:3, :3]; R = np.zeros((len(p), len(BONES))); R[:, K['Head']] = 1
             self.add('skin', self.head(p + E), f, R, np.full((len(p), 2), .002), p, np.stack([w, open_, open_, np.full(len(p), .3)], 1), n=n @ M.T); self.parts['skin'][-1]['bent'] = n @ M.T
             print('mouth', folder.split('/')[-1], len(p), len(f), 'enamel', w.mean().round(2))
@@ -1481,7 +1499,7 @@ class Outfit(Wardrobe):
         from scipy.spatial import cKDTree
         part, = self.parts['skin']; d = cKDTree(np.vstack([b['p'] for b in self.parts['strap']])).query(part['p'])[0]
         h = .0006 * np.exp(-((d - .0070) / .0028) ** 2) - .0010 * np.exp(-(d / .0032) ** 2) * (part['p'][:, 1] > -9); part['p'] = part['p'] + unit(part['n']) * h[:, None]
-        q = np.zeros((part['own'].max() + 1, 3)); q[part['own']] = part['p']; part['n'] = normals(q, part['whole'])[part['own']]
+        q = np.zeros((part['own'].max() + 1, 3)); q[part['own']] = part['p']; part['n'] = self.rounded(normals(q, part['whole']))[part['own']]
 
     # Output ------------------------------------------------------------
     def shade(self):

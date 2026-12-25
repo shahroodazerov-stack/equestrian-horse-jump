@@ -100,7 +100,7 @@ RIDERS = [
     dict(name='halvard', skin='sys/skins/middleage_caucasian_male/middleage_lightskinned_male_diffuse.png',
          body=dict(gender=1, age=.68, muscle=.56, weight=.40, height=.616, proportions=.86, race=(1, 0, 0)), face=FACES['halvard']),
     dict(name='luana', skin='sys/skins/young_african_female/young_darkskinned_female_diffuse.png',
-         body=dict(gender=0, age=.485, muscle=.70, weight=.36, height=.522, proportions=.88, race=(.42, .46, .12), cup=.32, firmness=.85), face=FACES['luana'], apart=.00125),
+         body=dict(gender=0, age=.485, muscle=.70, weight=.36, height=.522, proportions=.88, race=(.42, .46, .12), cup=.32, firmness=.85), face=FACES['luana'], apart=.0007),
     dict(name='valentin', skin='sys/skins/young_caucasian_male/young_lightskinned_male_diffuse.png',
          body=dict(gender=1, age=.545, muscle=.50, weight=.35, height=.535, proportions=.96, race=(.97, 0, .03)), face=FACES['valentin'], apple=.0062),
 ]
