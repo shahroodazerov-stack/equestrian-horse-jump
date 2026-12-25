@@ -63,4 +63,4 @@ for(const site of [0,1,14,20,27]){
   apart=max(apart,hypot((a.x+b.x)/2-x,(a.z+b.z)/2-z));for(const f of me.feet)if(f.up<.01)assert(hypot(f.x-x,f.z-z)<1,`${name}: a foot stands ${hypot(f.x-x,f.z-z).toFixed(2)} m from him at ${out.at.toFixed(1)}`)}
  if(there)comes++;g.dispose()
 }
-console.log('today he comes after',comes,'of',home,'rides, his feet are at most',apart.toFixed(2),'m from under him and he goes at most',fast.toFixed(1),'m/s');assert(home>2&&comes>=home*.7);assert(apart<.46&&fast<3)
+console.log('today he comes after',comes,'of',home,'rides, his feet are at most',apart.toFixed(2),'m from under him and he goes at most',fast.toFixed(1),'m/s');assert(home>2&&comes>=home*.7);assert(apart<.3&&fast<3)

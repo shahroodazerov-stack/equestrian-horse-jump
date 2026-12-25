@@ -21,7 +21,7 @@ import {packOf} from './cast-body'
 import {Cold,Hurt,Joy,Warm,Worry,talks} from './cast-say'
 import {openAt} from '../light/nooks'
 import {atWork} from './crowd-jobs'
-import {clip,ease,mix,near,path,rig,steps,strides,swell,toward,tread,type Doing,type Hold,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
+import {clip,ease,footAt,mix,near,path,rig,steps,strides,swell,toward,tread,type Doing,type Hold,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
 
 // How much of the light the roof of the lane keeps from somebody who stands there.
 export const roofed=(x:number,z:number)=>.6*ease((abs(z)-60)/6)*(1-ease((openAt(x,2,z)-.03)/.89))
@@ -90,13 +90,17 @@ export function wayOf({way,side,from,much=1}:Goes){
   const m=horse(meets,now,here),there=off(m,.76,side*.80),a=(now<meets?m.turn:here.turn)-side*from,start=(t:number)=>({x:there.x+cos(a)*1.55*(meets-t),z:there.z-sin(a)*1.55*(meets-t)})
   return t=>{const w=ease((t-meets+.95)/2.6),p=start(min(t,meets+.3)),q=off(horse(max(t,meets-1.2),now,here),.76,side*.80);return {x:mix(p.x,q.x,w),z:mix(p.z,q.z,w),turn:q.turn+near(a+PI-q.turn)*(1-ease((t-meets+.55)/1.0))}}}
  // A foot is set down where he will be over it. While it is in the air it still goes after the horse, and then it stays.
- const feet:Steps=[[],[]],pace=.42,first=1.6;let k=0
+ const feet:Steps=[[],[]],pace=.42,first=1.6,over={x:0,z:0};let k=0,last_=0
  const walk_=(now:number,here:Place)=>{
   const p=tomek(now,here),lands=(j:number,on:number,last?:Steps[0][0])=>{const q=p(on+pace*.62),s=j?1:-1,toe=q.turn-s*.09,wide=people.tomek.wide!;return {x:q.x+s*wide*sin(q.turn),z:q.z+s*wide*cos(q.turn),turn:last?last.turn+near(toe-last.turn):toe}}
   for(;;k++){const j=k%2,on=first+k*pace,last=feet[j].at(-1);if(on-2*pace*.38>now)break
    if(last)last.off=on-2*pace*.38;feet[j].push({...lands(j,on,last),on,off:1e9})}
   for(const j of [0,1]){const f=feet[j],a=f.at(-1);if(a&&a.on>now)Object.assign(a,lands(j,a.on,f.at(-2)))}
-  return p}
+  // The horse is a bit slower or quicker than he thought when he set them down. He stays over his feet and not over the plan,
+  // but he does not jerk with every step.
+  const [a,b]=feet.map(f=>footAt(f,now)),me=p(now),much=1-Math.exp(-clip(now-last_,0,.2)/.35);last_=now
+  over.x+=much*((a.x+b.x)/2-me.x-over.x);over.z+=much*((a.z+b.z)/2-me.z-over.z);const {x,z}=over
+  return (t:number)=>{const q=p(t);return {x:q.x+x,z:q.z+z,turn:q.turn}}}
  return {horse,tomek,feet,planned,go:walk_}
 }
 

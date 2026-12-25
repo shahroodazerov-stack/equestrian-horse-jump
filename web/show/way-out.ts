@@ -8,12 +8,12 @@ import {coreVersion} from '../ride/core'
 import {newest} from '../riding-core'
 import type {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
-import {longLens,type Long} from './finish/rider'
+import {around,longLens,type Long} from './finish/rider'
 import {free,open} from './ground'
 import {about} from './honour/round'
 import {beside} from './opening/sights'
 import {after,type Way} from './plan'
-import {sight} from './replay/shots'
+import {posted,sight,winged} from './replay/shots'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,abs,PI}=Math
 export {step} from './plan'
@@ -48,7 +48,7 @@ function look(c:Course,u:number,v:number,yaw:number,wide:number):Out{
 // one sees only sand, so that is for courses on which nothing else is free.
 export type Tripod={at:At,near:number}
 export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
- const way=[32,38,44,50,56,60].map(i=>path[i]).filter(Boolean),mid=way[2],by=path.slice(24)
+ const way=[32,38,44,50,56,60].map(i=>path[i]).filter(Boolean),mid=way[2],by=path.slice(24),rides=around(path.slice(28,62).filter((_,i)=>i%4===0))
  const f=floorOf(c)
  let best:Tripod|undefined,cost=1e9
  for(const up of [1.55,2,2.7,4.2,6])for(const far of [11,13,9.5,15.5,18,21])for(let k=0;k<40;k++){
@@ -58,7 +58,8 @@ export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
   // From the front at first, and with what the place is known for behind him: the way he goes against the way to the lens.
   const seen=(i:number)=>{const p=way[i],q=way[i+1],d=hypot(x-p[0],v-p[1]);return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/3/d}
   const price=.75*(up-1.55)+abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)+1.4*beside(c,at,[mid[0],1.4,-mid[1]])
-  if(price<cost){cost=price;best={at,near}}
+  if(price>=cost)continue
+  const flags=price+3*rides.filter(p=>posted(c,at,p[0],-p[1])||winged(c,at,p[0],-p[1])).length/rides.length;if(flags<cost){cost=flags;best={at,near}}
  }
  return best
 }
