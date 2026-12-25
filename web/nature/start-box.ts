@@ -55,11 +55,11 @@ function pole(k:Kit,p:readonly P[],r0:number,r1:number,n:number,l:number,t:C|((u
   const w=hypot(q[0]-o[0],q[1]-o[1],q[2]-o[2])||1,x=[0,1,2].map(v=>(q[v]-o[v])/w) as P,R=f?r0:r1,c=dye(f?0:1),ring=(e:number,h:number)=>row.map(a=>({q:[0,1,2].map(v=>q[v]+(a.q[v]-q[v])*e+x[v]*h*R) as P,n:[0,1,2].map(v=>a.n[v]*e*.8+x[v]*(1.2-e)) as P,s:[a.s[0]*e,a.s[1]+ey*h*R,a.s[2]*e] as P}))
   const all=[row.map(a=>({...a})),ring(.72,dome*.66),ring(0,dome)];for(let i=0;i<2;i++)for(let j=0;j<n;j++)for(const a of f?[all[i][j+1],all[i][j],all[i+1][j],all[i][j+1],all[i+1][j],all[i+1][j+1]]:[all[i][j],all[i][j+1],all[i+1][j+1],all[i][j],all[i+1][j+1],all[i+1][j]])put(a,c)}
 }
-// Sawn and painted: a board between two places, on edge.
+// Sawn and painted: a board between two places, on edge. No gouge has been on it (see `pole`).
 function plank(k:Kit,a:P,b:P,h:number,d:number,t:C,own:number,l:number=H.paint){
- const solid=solidOf(k),x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=hypot(...x)||1,X=x.map(v=>v/w) as P,f=hypot(X[0],X[2])||1,Z:P=[-X[2]/f,0,X[0]/f],Y:P=[Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]].map(v=>-v) as P
+ const ex=l===H.paint?.30:l===H.wood?.40:1,ey=l===H.paint||l===H.wood?.36:1,solid=solidOf(k),x=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=hypot(...x)||1,X=x.map(v=>v/w) as P,f=hypot(X[0],X[2])||1,Z:P=[-X[2]/f,0,X[0]/f],Y:P=[Z[1]*X[2]-Z[2]*X[1],Z[2]*X[0]-Z[0]*X[2],Z[0]*X[1]-Z[1]*X[0]].map(v=>-v) as P
  if(Y[1]<0)for(const i of [0,1,2])Y[i]=-Y[i]
- const p=(e:number,i:number,j:number):{q:P,s:P}=>{const o=e?b:a;return {q:[0,1,2].map(v=>o[v]+Y[v]*i*h/2+Z[v]*j*d/2) as P,s:[i*h/2+own,1.6+own*13+e*w,j*d/2+.2]}}
+ const p=(e:number,i:number,j:number):{q:P,s:P}=>{const o=e?b:a;return {q:[0,1,2].map(v=>o[v]+Y[v]*i*h/2+Z[v]*j*d/2) as P,s:[ex*i*h/2+own,1.6+own*13+ey*e*w,ex*j*d/2+.2]}}
  const face=(c:{q:P,s:P}[],N:P)=>{const u=c[1].q.map((v,i)=>v-c[0].q[i]),v=c[2].q.map((v,i)=>v-c[0].q[i]),e=(u[1]*v[2]-u[2]*v[1])*N[0]+(u[2]*v[0]-u[0]*v[2])*N[1]+(u[0]*v[1]-u[1]*v[0])*N[2];for(const i of e>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]){k.p.push(...c[i].q);k.n.push(...N);k.m.push(0,0,l);k.c.push(...t);solid.push(...c[i].s)}}
  const M=(v:P,s:number)=>v.map(e=>e*s) as P
  for(const s of [-1,1]){face([p(0,-1,s),p(1,-1,s),p(1,1,s),p(0,1,s)],M(Z,s));face([p(0,s,-1),p(1,s,-1),p(1,s,1),p(0,s,1)],M(Y,s));face([p(s<0?0:1,-1,-1),p(s<0?0:1,-1,1),p(s<0?0:1,1,1),p(s<0?0:1,1,-1)],M(X,s))}
