@@ -23,22 +23,26 @@ import {ridden} from './scripted'
 import {chaseFrame,pursuit} from '../../web/pursuit'
 import {loadRider} from '../../web/rider'
 import {afoot} from '../../web/people/afoot'
+import {moment} from '../../web/people/ride-moments'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
 if(o.who>2)await loadRider(o.who)
 async function film(){
  const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,o.mode??run.course.mode,!o.high,run.course)
  // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
  if(scene.ride.aid)scene.tick??=begins(run,scene.ride.aid)
- const show=(_:unknown,t:number)=>{const s=poseOf(actor,run,scene.tick+Math.round(t*120),scene.laid);actor.root.updateMatrixWorld(true);return s}
+ // {"moment":"clear"} in front of the ride: web/people/ride-moments.ts, times are its seconds. Without a ride he stands.
+ const show=(_:unknown,t:number)=>{if(scene.moment)moment(actor,scene.moment,t,told());const s=poseOf(actor,run,scene.tick+Math.round(t*120),scene.laid);actor.root.updateMatrixWorld(true);return s}
  // Where the lens is: it has to have followed for a while.
  const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
  return {actor,show,behind}
 }
+const told=()=>({...scene.at?{at:new T.Vector3(...scene.at as [number,number,number])}:{},...scene.to?{to:new T.Vector3(...scene.to as [number,number,number])}:{}})
 async function ground(){
  const {actor,show}=await stage(!o.high,o.who??0,o.mode??0)
+ if(scene.moment)return {actor,behind:undefined,show:(_:unknown,t:number)=>{moment(actor,scene.moment,t,told());return show({type:99,still:true},t)}}
  return {actor,behind:undefined,show:(_:unknown,t:number)=>{afoot(actor,scene.afoot,t,{says:scene.says});return show({type:99,still:true},t)}}
 }
-const {actor,show,behind}=scene.ride?await film():scene.afoot?await ground():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
+const {actor,show,behind}=scene.ride?await film():scene.afoot||scene.moment?await ground():{...await stage(!o.high,o.who??0,o.mode??0),behind:undefined}
 const times:number[]=o.times??[0,.08,.16,.24,.32,.42,.52,.64,.8,1,1.25,1.6],views:(string|number[])[]=o.views??['side','quarter']
 const W=o.W??300,H=o.H??300,cols=o.cols??6,deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3)
 const eyes:Record<string,number[]>={follow:[-6,2.7,.01,2.5,1.3,0,47],side:[0,1.6,7.5,0,1.45,0,24],other:[0,1.6,-7.5,0,1.45,0,24],quarter:[-4.2,2.5,4.2,.1,1.5,0,25],behind:[-6,2.3,.1,0,1.45,0,24],front:[6,2,.2,0,1.45,0,24],top:[0,9,.01,0,0,0,24]}
