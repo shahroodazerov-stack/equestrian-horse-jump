@@ -21,6 +21,9 @@ import {Stock} from '../replay/stock'
 export type Rival={who:Leader,run:Run,film:Stock,stretch:number}
 type Work={key:string,who:Leader,course:Course,found?:Found,run?:Run,film?:Stock,stop?:()=>void}
 let work:Work|undefined
+// Who led when the ride began, for whatever is told after it.
+let first:{id:string,who:Leader}|undefined
+export const chased=(c:Course)=>first?.id===c.id?first.who:undefined
 // The horses of the other riders in a single class have a name and no numbers. This is one of
 // those that get into a jump-off of the first height.
 const able:Mount={power:86,scope:88,care:84,courage:80,temper:50,stamina:84,stride:50,strength:84,suppleness:84,rideability:80,technique:84,trust:86}
@@ -31,7 +34,8 @@ const wanted=(run:Run,c:Course)=>!run.replaying&&!run.from&&!run.judge&&run.vers
 
 onRide({
  begin(run,course){
-  const who=wanted(run,course)?leader():undefined,key=who&&!who.faults?keyOf(course,who):''
+  const led=run.replaying?undefined:leader();if(!run.replaying)first=led&&{id:course.id,who:led}
+  const who=wanted(run,course)?led:undefined,key=who&&!who.faults?keyOf(course,who):''
   if(work&&work.key!==key){work.stop?.();work=undefined}
   if(!who||!key||work)return
   const w:Work=work={key,who,course}

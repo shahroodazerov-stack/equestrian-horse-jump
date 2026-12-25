@@ -17,8 +17,10 @@ import type {Ride} from '../vault'
 import {canDraw,discardDraw} from '../app/preview'
 import {app,canvas} from '../app/state'
 import {carriage,tilting} from '../view/tv'
+import {tells} from './both/lead'
 import {duel,type Duel} from './both/scene'
 import type {Again} from './commentary'
+import {measure} from './replay/against'
 import {decisive,type Decisive} from './replay/decisive'
 import {through} from './replay/film'
 import {Lines} from './replay/lines'
@@ -37,7 +39,8 @@ let held=-1e9
 const wanted=(r:Ride)=>r.result.status===1&&r.steps.length>0&&!app.again&&!app.rehearsal&&app.lessonAt<0&&!app.cfg.reduced&&!app.view.software&&!atHome(r.c)&&!!(r.c.entry||r.c.circuit)
 // Asked at the finish. The two at the microphone have to know what comes, and for how long.
 export function prepare(r:Ride):{from:number,seconds:number,say:Omit<Again,'from'|'to'>}|undefined{
- q=undefined;const t=wanted(r)?taken(r):undefined,d=t&&decisive(t.film,true);if(!t||!d)return
+ q=undefined;const t=wanted(r)?taken(r):undefined,foe=t&&measure(r),d=t&&decisive(t.film,true,foe);if(!t||!d)return
+ if(d.kind==='lost'){const l=foe!.legs.get(d.gate)!;tells(r,{to:r.c.g[d.gate].num,seconds:l.mine-l.his})}
  const two=duel(r,t.run,t.film),marks=brisk(d),from=starts(d),to=ends(d),seconds=two?.seconds??lasts(marks,from,to)
  q={d,film:t.film,own:t.run,ride:r,marks,from,to,seconds,carry:0,on:false,...(two?{two}:{})}
  // Behind the bars the other pair is brought in.
@@ -64,7 +67,7 @@ function start(){
  // The way to the fence is over before anybody has seen it from behind.
  const list=analysis(film,d,true);q.list=list.filter((c,i)=>c.shot?.eye&&(list[i+1]?.from??1e9)>q!.from+60)
  q.carry=0;q.on=true;q.cut=undefined;held=-1e9;motion.reset()
- lines.begin(d,film,el('hud'),{tag:tr`Replay`,words:!app.cfg.commentary})
+ lines.begin(d,film,el('hud'),{tag:tr`Replay`,words:!app.cfg.commentary||d.kind==='lost'})
 }
 // One picture. The bars begin to close so early that they meet on the last one, and then
 // comes what is `next`.

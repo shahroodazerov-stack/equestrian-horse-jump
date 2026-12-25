@@ -93,7 +93,7 @@ export type Facts={
  // he can still catch the leader after a rail, what becomes of it, and that he has come home.
  scene?:'in'|'rail'|'near'|'end',front?:boolean,chance?:'gone'|'open',close?:boolean,fate?:'takes'|'holds'|'passes'|'behind',across?:boolean
  // In the replay after the finish: what the deciding fence is shown for.
- look?:'rail'|'water'|'stop'|'touch'|'turn'|'bold'|'last'|'out'|'short'|'quick'
+ look?:'rail'|'water'|'stop'|'touch'|'turn'|'bold'|'last'|'out'|'lost'|'short'|'quick'
  // How often he has fallen out of canter, and that he jumped this one from a trot.
  trots?:number,trot?:boolean
  // Seconds between the landing and the pole on the ground, when it rolled off that late.

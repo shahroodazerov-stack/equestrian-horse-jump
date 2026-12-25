@@ -11,7 +11,7 @@ import type {Mount} from '../../content/horse'
 import {Rider,skills} from '../../tools/riding/players'
 import {budget,find} from '../../web/career/watch/find'
 import {jumpOffOf} from '../../web/interface/first-class'
-import {splitsTo} from '../../web/interface/splits'
+import {splitsIn,splitsTo} from '../../web/interface/splits'
 import {groundOf} from '../../web/ride/ground'
 import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
@@ -20,6 +20,8 @@ import {again} from '../../web/show/lines/en/again'
 import {lensOf} from '../../web/show/both/lens'
 import {beats,behind,both,head,lasts,ofHis,ofMine,places,words,type Round} from '../../web/show/both/where'
 import {open} from '../../web/show/ground'
+import type {Leg} from '../../web/show/replay/against'
+import {decisive} from '../../web/show/replay/decisive'
 import {posted,sight,type Eye} from '../../web/show/replay/shots'
 import {Stock,type At} from '../../web/show/replay/stock'
 import {plant} from './planted'
@@ -30,7 +32,7 @@ const inside=(e:Eye,p:At,aspect:number,half=0)=>{
  lens.fov=e.fov;lens.aspect=aspect;lens.position.set(...e.at);lens.lookAt(...e.to);lens.updateMatrixWorld();lens.updateProjectionMatrix()
  return [.05,2.6].every(up=>[-half,half].every(side=>{const v=lens.position.clone().set(p[0],up,p[2]).applyMatrix4(lens.matrixWorldInverse);v.x+=side;v.applyMatrix4(lens.projectionMatrix);return Math.abs(v.x)<=1.001&&Math.abs(v.y)<=1.001&&v.z<1}))
 }
-let shown=0,won=0,seconds=[99,0];const why=new Set<string>()
+let shown=0,won=0,lost=0,seconds=[99,0];const why=new Set<string>()
 for(const site of [5,1,8,11,20]){
  const list=coursesAt(site),c=visit(list.find(q=>twoRounds(visit(q,site,0,stops[site].sand)))!,site,0,stops[site].sand),off=jumpOffOf(c),where=stops[site].city;plant(off)
  const best=ranked(field(c,0,1,off))[0].off!,ground=groundOf(off),lead=find(off,{faults:0,time:best.time,status:0},mount,undefined,'both/'+site,budget,{core,version,ground})!;ok.ok(lead,where+': nobody rode the time of the leader')
@@ -40,6 +42,12 @@ for(const site of [5,1,8,11,20]){
   const run=new Run(core,off,0,0,0,0,undefined,{version,mount,ground}),man=new Rider(off,skills[who],seed),film=new Stock(run as never,off,true)
   while(!run.finished&&run.s[0]<20000){run.step(man.ride(run.s),e=>film.event(e,run as never));film.step(run.s)}
   const {result}=run.finish(0);if(result.status!==1||result.score)continue
+  // Where the two are not shown beside each other, the fence with the most time before it is, and nothing
+  // is praised that has cost time.
+  const legs=splitsIn(run.rec).flatMap((p,i,all):[number,Leg][]=>i&&p.num!==Infinity?[[p.gate,{from:String(all[i-1].num),mine:p.section,his:posts[i].section}]]:[]),worst=legs.reduce((a,b)=>b[1].mine-b[1].his>a[1].mine-a[1].his?b:a),by=worst[1].mine-worst[1].his
+  const d=decisive(film,true,{name:'CASTRO',legs:new Map(legs)})!,cost=legs.find(l=>l[0]===d.gate)
+  if(by>=.3){lost++;ok.equal(d.kind,'lost');ok.equal(d.gate,worst[0]);ok.ok(d.head.includes(by.toFixed(2)),d.head);ok.ok(d.say.length===1&&d.say[0].text.includes('CASTRO')&&!/undefined|NaN/.test(d.say[0].text),d.say[0].text)}
+  else if(d.kind==='turn'||d.kind==='bold')ok.ok(!cost||cost[1].mine<cost[1].his,d.head)
   const mine:Round={film,stretch:1},first=result.time<best.time,b=both(off,mine,his,first);if(!b)continue
   const at=`${where}, ${head(off,b)}`,m=(b.mine[1].lift-b.mine[0].lift)/120,h=(b.his[1].lift-b.his[0].lift)*lead.stretch/120
   shown++;if(first)won++;why.add(b.why)
@@ -79,7 +87,7 @@ for(const site of [5,1,8,11,20]){
   }
  }
 }
-ok.ok(shown>=10&&won>0&&won<shown&&why.size>1,`${shown} shown, ${won} won, ${[...why]}`)
+ok.ok(shown>=10&&lost>=5&&won>0&&won<shown&&why.size>1,`${shown} shown, ${won} won, ${[...why]}`)
 // What is said over it can be meant of either of the two.
 const said=again.filter(l=>[l.when.look].flat().some(q=>q==='short'||q==='quick'));ok.ok(said.length>=2&&said.every(l=>!/[{}]/.test(l.text)),'a name or a "he" in it')
-console.log(`${shown} jump-offs with both horses, ${won} of them won, ${seconds.map(s=>s.toFixed(1)).join(' to ')} s long, told by ${[...why].join(', ')}`)
+console.log(`${shown} jump-offs with both horses, ${won} of them won, ${lost} with a way that was too slow, ${seconds.map(s=>s.toFixed(1)).join(' to ')} s long, told by ${[...why].join(', ')}`)
