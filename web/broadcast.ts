@@ -682,8 +682,8 @@ const irisShader=`
     for(int i=0;i<SPOTS;i++){float l=dot(textureLod(near,spots[i].xy,0.).rgb,vec3(.2126,.7152,.0722))*exposure;lit+=spots[i].z*log(clamp(l,.002,4.));of+=spots[i].z;top=max(top,l*smoothstep(.25,.6,spots[i].z));}
     ask=min(ask*mix(1.,clamp(pow(face.y/(ask*exp(lit/max(of,.001))),.88),1.,2.5),face.x),2.5);
     // Nor may the sun wash it out: in photographs of a ride a fair cheek in the sun stands at 120 to 175 of 255. Ours stood at
-    // 195 and looked powdered. The operator closes by up to two thirds of a stop, and the shade under the peak gets deep.
-    ask*=mix(1.,clamp(pow(face.y*ROOF/max(ask*top,.001),.85),.60,1.),face.x);
+    // 195 and looked powdered. The operator closes by up to a stop, and the shade under the peak gets deep.
+    ask*=mix(1.,clamp(pow(face.y*ROOF/max(ask*top,.001),.85),.52,1.),face.x);
    }
   }
   float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;

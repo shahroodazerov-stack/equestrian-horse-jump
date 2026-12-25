@@ -111,7 +111,7 @@ const pars=`
  }
  // The fold from the wing of the nose to beside the mouth, 1 at its bottom. A smile draws it, a wrinkled nose helps.
  float furrow(vec3 p,float wide){
-  bool r=p.z>0.;float much=smoothstep(.12,.95,(r?faceNow[2].x:faceNow[1].w)+.30*(r?faceNow[1].y:faceNow[1].x)+.45*(r?faceNow[3].x:faceNow[2].w)),t=(fold.y-p.y)/(fold.y-fold.w);
+  bool r=p.z>0.;float much=smoothstep(.12,.95,(r?faceNow[2].x:faceNow[1].w)+.30*(r?faceNow[1].y:faceNow[1].x)+.45*(r?faceNow[3].y:faceNow[3].x)+.55*faceNow[2].y+.30*faceNow[3].w),t=(fold.y-p.y)/(fold.y-fold.w);
   // Even at rest it is there in a grown face, broad and soft. Only a laugh makes a line of it.
   much=max(much,.46*min(years,1.4));if(t<-.3||t>1.5||p.x<-.06)return 0.;
   float u=max(t,0.),lean=(fold.z-fold.x)/(fold.y-fold.w),d=(abs(p.z)-fold.x-(fold.z-fold.x)*pow(max(u,1e-3),.72))/sqrt(1.+lean*lean),w=max(mix(.0017,.0034,clamp(t,0.,1.))*mix(2.3,1.35,smoothstep(.25,.9,much)),wide);
@@ -141,12 +141,14 @@ const pars=`
   // line on it as with a ruler. So the shade is looked up a little nearer to the lamp where the skin lies deeper.
   // Where the lamp only grazes, as on a neck in a low sun, that made brown patches like a pelt.
   vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_)*smoothstep(.15,.50,dot(Ng_,L));
-  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));lit*=own.g;
+  vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));
+  // The fold over a lid is thin skin that lets light through. In a low sun it drew a dark bow from the nose to the temple.
+  float fold_=smoothstep(.009,.014,abs(body.z))*smoothstep(.066,.056,abs(body.z))*smoothstep(.003,.008,body.y)*smoothstep(.027,.018,body.y)*smoothstep(-.05,-.03,body.x)*(1.-step(.5,meat_));own=mix(own,vec3(1.),.42*fold_*smoothstep(.25,.75,own.g));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
   vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.)*own;
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.74)),L),dot(normalize(mix(N,Ng_,.40)),L),dot(normalize(mix(N,Ng_,.20)),L));
-  vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.42,.25,.17))*(1.-.45*deep);
+  vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.42,.25,.17))*(1.-.45*deep)+fold_*vec3(.26,.22,.19);
   // Skin that a strap or a helmet covers sees little of the lamp's halo either.
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
   // Fair skin in the open sun is peach and not chalk: riders in photographs have about .55 parts of green and .37 of blue to
@@ -385,6 +387,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-113'
+ m.customProgramCacheKey=()=>'living-skin-115'
  return m
 }
