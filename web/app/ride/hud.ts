@@ -158,7 +158,7 @@ function above(limit:number):Line|undefined{
  if(limit&&limit-s[26]<10&&s[26]<limit+3&&!s[29])return {text:tr`Time allowed`,value:allowed(app.course).replace(/ s$/,'')}
  if(!live||s[26]>4)return
  const first=leader()
- if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${rider(first.name)}`,value:watch(first.time,xc)}
+ if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${rider(first.name)}`,value:(first.faults?first.faults+' / ':'')+watch(first.time,xc)}
 }
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 // The keys of the aids that the coach of a dressage test names, web/interface/court-cue.ts.
@@ -190,7 +190,7 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   // A horse with a body of his own is answered in another way, so what was learned before him counts for less.
   const mine=run.version>=ownBody,before=app.disk.rides.filter(r=>r.version>=(mine?ownBody:realAids)&&r.steps.length>200).length
   const country=app.disk.rides.filter(r=>r.version===run.version&&r.c.mode===2&&r.steps.length>200).length
-  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}});word=new Word()
+  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}});word=new Word(run.version)
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
