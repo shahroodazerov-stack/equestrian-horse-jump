@@ -46,5 +46,5 @@ for(const e of offs){
  // No part of the trunk goes up or down with a step. This was 58 mm once, when the lift counted the metres to the fence.
  const steps=(['withers','croup','seat','poll'] as const).map(k=>Math.max(...rows.slice(2).map((r,i)=>Math.abs(r[k].y-2*rows[i+1][k].y+rows[i][k].y))))
  console.log(`  the largest change of speed in a tick: withers, croup, seat, poll ${steps.map(x=>(x*1000).toFixed(1)).join(', ')} mm`);assert(Math.max(...steps)<.010,'the trunk jumps')
- assert(croup>1.27&&croup<1.50,'he sits down, or does not gather at all');assert(high-low<.085,'the forehand falls back after he has thrown it up');assert(slides.every(x=>x<.01))
+ assert(croup>1.33&&croup<1.50,'he sits down, or does not gather at all');assert(stifle>60,'thigh and stifle vanish in the flank');assert(high-low<.085,'the forehand falls back after he has thrown it up');assert(slides.every(x=>x<.01))
 }
