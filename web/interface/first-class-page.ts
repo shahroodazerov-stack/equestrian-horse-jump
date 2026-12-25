@@ -30,6 +30,8 @@ export function toJumpOff(){
  app.course=r.c;app.horse=r.horse;app.outcome=classResult(r.result);lend(nightAids,isFirstNight);pick(jumpOffOf(r.c),'home')
 }
 on('night-off',()=>toJumpOff())
+// What that ride will be, for the ring that is built while the menu is open.
+export const nextOff=()=>{const r=open();return r&&{c:jumpOffOf(r.c),horse:r.horse}}
 // Asked once for each ride, because the picture asks sixty times a second.
 let asked:Run|undefined,lies=false
 export const lineInRing=()=>{if(app.run!==asked){asked=app.run;lies=lineLies(app.course,app.disk,app.cfg)}return isFirstNight(app.course)?steers():lies}

@@ -28,7 +28,9 @@ function band({person}:Worn):T.SkinnedMesh|undefined{
  const out=sh.clone().sub(new T.Vector3(...fit.shoulderR));out.addScaledVector(d,-out.dot(d)).normalize();const side=new T.Vector3().crossVectors(d,out)
  // How far the sleeve stands from the bone, all the way round. It is measured on the suit.
  const p=suit.geometry.getAttribute('position'),skin=suit.geometry.getAttribute('skinIndex'),weight=suit.geometry.getAttribute('skinWeight'),bins=24,far=Array.from({length:rows+1},()=>new Array<number>(bins).fill(0)),v=new T.Vector3()
- for(let i=0;i<p.count;i++){
+ // Only on what he wears today: the suit holds the sleeves of all his clothes.
+ const worn=new Set(suit.geometry.index?.array??p.array.keys())
+ for(const i of worn){
   let w=0;for(let k=0;k<4;k++)if(skin.getComponent(i,k)===bone)w+=weight.getComponent(i,k);if(w<.35)continue
   v.fromBufferAttribute(p,i).sub(sh);const t=v.dot(d)/long;if(t<from-.08||t>to+.08)continue
   v.addScaledVector(d,-t*long);const r=v.length();if(r>.11)continue

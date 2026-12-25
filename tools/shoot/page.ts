@@ -10,6 +10,7 @@ import {travel} from '../../web/travel'
 import {hang} from '../../web/wardrobe'
 import {nearSettled} from '../../web/near-trees'
 import {prizeFace} from '../../web/faces/prize'
+import {hymnFace} from '../../web/faces/close-up'
 import {loadRider} from '../../web/rider'
 import {kitOf} from '../../web/people/ride-rivals'
 import {castFor} from '../../web/faces/rival'
@@ -17,7 +18,7 @@ import {faceComes,lent} from '../../web/faces/kin'
 import {relief} from '../../web/wild-relief'
 import {courseAt,coursesAt,visit,tracks,stops} from '../../content/circuit'
 import {floors} from '../../content/small'
-import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
+import {schooling as source,dressage,xc,terrain,groundAt,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {freeId,freeRide} from '../../content/home'
 import {homeCourse} from '../../content/exercises'
@@ -180,7 +181,7 @@ export async function open(canvas:HTMLCanvasElement){
   // Stand the pair in stride this many metres before any jump of the field.
   if(at_){
    s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
-   s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
+   s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?groundAt(run.course,s[1],s[2]):0
   }
   // Pretend that the round ended clear this many seconds ago.
   // Something happens to horse and rider that this ride does not know: number of the event in
@@ -207,8 +208,8 @@ export async function open(canvas:HTMLCanvasElement){
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
   const own=(view.actor as any).way;if(own&&!ask.feel)own.ride=run.rec
-  // The face of the prize-giving: place, and seconds since the name fell.
-  if(ask.prize)view.actor.root.userData.mien=prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??'');else delete view.actor.root.userData.mien
+  // The face of the prize-giving: place, and seconds since the name fell. Place 0 is the winner in the hymn.
+  if(ask.prize)view.actor.root.userData.mien=ask.prize[0]?prizeFace(ask.prize[1]+3,ask.prize[1],ask.prize[0],run.course.entry?.name??''):hymnFace(ask.prize[1],run.course.entry?.name??'');else delete view.actor.root.userData.mien
   // A still, however few frames it gathers.
   view.optics.still=true
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)

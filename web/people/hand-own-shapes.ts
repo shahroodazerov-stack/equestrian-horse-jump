@@ -9,7 +9,7 @@ import {solved,wrapRounds,flatRounds} from './hand-own-poses'
 export const fingers=['thumb','index','middle','ring','little'] as const
 export const joints:string[]=[...fingers.flatMap(k=>[k+'1',k+'2',k+'3',k+'Out',k+'Roll']),'cup','roll','seatX','seatY','seatZ','skew','near']
 export type Pose=number[]
-export type Shape='rest'|'flat'|'wrap'|'brush'|'strap'|'pick'|'clip'|'rope'|'offer'|'under'|'rein'
+export type Shape='rest'|'flat'|'wrap'|'brush'|'strap'|'pick'|'clip'|'rope'|'offer'|'under'|'rein'|'hook'
 type Row=[knuckle:number,middle:number,end:number,out:number,roll?:number]
 const pose=(thumb:Row,index:Row,middle:Row,ring:Row,little:Row,cup=0,near=.15,seat=[58,-24,4]):Pose=>[...[thumb,index,middle,ring,little].flatMap(r=>[r[0],r[1],r[2],r[3],r[4]??0]),cup,0,...seat,0,near]
 const table=(rounds:readonly number[],name:string,last?:string)=>(round:number):Pose=>{
@@ -21,6 +21,9 @@ const wrap=table(wrapRounds,'wrap'),bent=table(flatRounds,'flat','flat')
 const with_=(name:string,near:number):Pose=>[...solved[name],near]
 const pressed=(p:Pose,press:number)=>{const q=[...p];q[8]+=2*press;q[18]-=1.5*press;q[23]-=3*press;return q}
 const rest=pose([6,10,14,-2,-6],[14,26,13,3],[21,32,17,0],[27,37,19,-3],[31,33,15,-8],5),offer=pose([-2,5,3,-15,16],[-4,3,1,3],[-3,5,2,0],[-1,6,3,-3],[2,8,3,-8],10,.04)
+// Round a strap that lies on something: the fingers go in behind it, their middles lie flat under it, the tips come
+// out on the other side and close on it, and the thumb lies across it.
+const hook=pose([19,20,14,10,-30],[45,86,44,1],[50,88,50,0],[49,92,46,-1],[36,98,34,-4],11,.5,[92,-33,3])
 // The search for `under` bent the end of the thumb back against the strap as no thumb does.
 const beneath=(()=>{const p=with_('under',.7);p[0]=-14;p[1]=6;p[2]=18;return p})()
 export const shapes:Record<Shape,(round?:number,press?:number)=>Pose>={
@@ -29,5 +32,5 @@ export const shapes:Record<Shape,(round?:number,press?:number)=>Pose>={
  flat:(round,press=0)=>pressed(round?bent(round):with_('flat',1),press),
  wrap:(round=.035)=>wrap(round),
  brush:()=>with_('brush',0.85),strap:()=>with_('strap',0.9),pick:()=>with_('pick',0.4),clip:()=>with_('clip',0.8),rope:()=>with_('rope',0.4),rein:()=>with_('rein',0.4),under:()=>beneath,
- offer:()=>offer
+ offer:()=>offer,hook:()=>hook
 }

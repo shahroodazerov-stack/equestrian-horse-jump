@@ -39,16 +39,18 @@ export function keyOf({at,wet}:Hour,week=12):Key{
 // A meter that knows the coat, as every photographer of horses does. On black a
 // sun from in front lies as grey dust. So it comes from the side there, runs along
 // the bones. The rest of him has only what it mirrors, so the open yard behind us moves to
-// the left and lies as a broad sheen on neck and shoulder, and his coat gives back more of
-// the barn than the boards do. A bay has a colour of his own and needs none of that. A grey burns out in the light of a bay.
+// the left and lies as a sheen on neck and shoulder. It is the gloss of the hair that is turned
+// up and never the colour under it: black that takes more light all over is dark grey. And the
+// lens stays nearly where it was, or the boards round him would lose the shade that lies on them. A bay has a colour of his own and needs none of that. A grey burns out in the light of a bay.
 export function metered(id:string){
  const [r,g,b]=coat(id).coat,y=.2126*r+.7152*g+.0722*b,dark=clip((.05-y)/.041),pale=Math.max(0,y-.09)
- return {power:mix(1,.72,dark)*Math.max(.42,1-pale*1.15),lens:mix(1,1.46,dark)*Math.max(.80,1-pale*.38),air:mix(1,1.15,dark),side:1.75*dark,back:mix(mix(1,.55,dark),3.7,dark**4),dark:dark**4}
+ return {power:mix(mix(1,.72,dark),1.02,dark**4)*Math.max(.42,1-pale*1.15),lens:mix(mix(1,1.46,dark),1.14,dark**4)*Math.max(.80,1-pale*.38),air:mix(mix(1,1.15,dark),.92,dark**4),side:mix(1.75*dark,.55,dark**4),back:mix(mix(1,.55,dark),1.15,dark**4),dark:dark**4}
 }
 const edge=.76                                                 // where the shade of it begins on the boards, metres right of the door
 const grazing=1.3                                               // nearer to the wall the sun would only touch the edge of a face
 const foot=-1.46                                                // it ends at the sill of the box, or the floor in front would be dark as well
-const sheen=8.5                                                 // how much more of the barn a black coat gives back than the boards
+const sheen=.55                                                 // how much more of the barn a black coat takes than the boards
+const gloss=3.3                                                 // and how much more of it the lacquer of the hair throws back
 const low=1.0                                                   // and how high the shade in the aisle reaches there
 export type FaceLight=ReturnType<typeof faceLight>
 export function faceLight(set:Stage){
@@ -61,9 +63,9 @@ export function faceLight(set:Stage){
  const shades=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([[0,foot,3,3],[-3,foot,0,low-1.42]].flatMap(([a,b,c,d])=>[a,b,0,c,b,0,c,d,0,a,b,0,c,d,0,a,d,0]),3))
  const leaf=new T.Mesh(shades,new T.MeshBasicMaterial({side:T.DoubleSide,colorWrite:false,depthWrite:false}));leaf.castShadow=true;leaf.visible=false;leaf.name='open door';set.world.add(leaf)
  const air=()=>set.world.environmentIntensity
- let lens=1.42,mirrors:Loose|undefined
+ let lens=1.42,mirrors:Loose|undefined,dull=1;const locks=new Map<T.MeshStandardMaterial,T.Color>()
  // His coat takes the light of the barn as everything else does.
- const plain=()=>{if(mirrors){mirrors.material.envMap=null;mirrors.material.envMapIntensity=1;mirrors=undefined}}
+ const plain=()=>{if(mirrors){mirrors.material.envMap=null;mirrors.material.envMapIntensity=1;mirrors.material.specularIntensity=dull;for(const [q,c] of locks)q.color.copy(c);locks.clear();mirrors=undefined}}
  return {
   // After `shine` of the barn, which has set the sun for the walls.
   on(b:Box,h:Hour,week:number|undefined,coatId:string,l?:Loose){
@@ -74,7 +76,9 @@ export function faceLight(set:Stage){
    leaf.position.copy(b.at(edge,1.42+4.6*up,0)).addScaledVector(d,4.6);leaf.rotation.y=Math.atan2(d.x,d.z);leaf.visible=true
    back.position.copy(b.at(mix(-1.5,-3.3,m.dark),mix(2.05,2.25,m.dark),mix(3.6,2.3,m.dark)));back.color.setRGB(mix(k.fill[0],1,m.dark),mix(k.fill[1],.96,m.dark),mix(k.fill[2],.90,m.dark));back.intensity=k.catch_*Math.sqrt(m.power)*m.back
    set.world.environmentIntensity=air()*k.air*m.air;lens=k.lens*m.lens
-   plain();if(l&&m.dark>.02){mirrors=l;l.material.envMap=set.world.environment;l.material.envMapIntensity=air()*mix(1,sheen,m.dark)}
+   plain();if(l&&m.dark>.02){mirrors=l;l.material.envMap=set.world.environment;l.material.envMapIntensity=air()*mix(1,sheen,m.dark);dull=l.material.specularIntensity;l.material.specularIntensity=dull*mix(1,gloss,m.dark)
+    // The dye of black hair is a little blue, and in the warm light of the barn that is violet.
+    l.mane.traverse(o=>{for(const q of [(o as T.Mesh).material??[]].flat() as T.MeshStandardMaterial[])if(q.color&&!locks.has(q)){locks.set(q,q.color.clone());q.color.multiply(new T.Color(mix(1,.50,m.dark),mix(1,.52,m.dark),mix(1,.40,m.dark)))}})}
   },
   // Close to the wall beside the box: the same sun, from the shoulder of whoever
   // looks, so that it runs over the pleats and each thing has its shade.

@@ -56,7 +56,7 @@ vec4 tex_(float l,vec2 p){return texture(pack_,vec3(p,l));}
 // Where the pair is, for those who are only told the time.
 export const seat={at:undefined as T.IUniform<T.Vector3>|undefined}
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
- const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
+ const {b}=r,[pic,rel]=sheets??[],colour=(h:number)=>new T.Color(h)
  const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*(r.c.land==='autumn'?[.76,.87,.94][i]:1)*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box),under=floorOf(r),needle=needles[r.c.land!],chips=(strewn[r.c.land!]?.tint??[.40,.275,.150]).map(v=>v.toFixed(3)).join()
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:living(b.rich,r.c.land)},pale:{value:living(b.pale,r.c.land)},
   deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},sheen_:{value:swardLight(sun)},focus,clock,breath,pack_:{value:packed()},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,...under.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
@@ -239,7 +239,11 @@ ${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y
      vec3 through=exp(-path*${(b.water.clear>1?.95:.42/b.water.clear).toFixed(3)}*vec3(${b.water.clear>1?'.52,.13,.11':'1.05,.70,.92'}));
      // Ripples gather the sun into a net of light that wanders over the stones.
      float web=1.;{float t=clock*.10;vec2 z=q*.42;float a=texture2D(laceMap,z+breath.xy*t).g,e=texture2D(laceMap,z*1.31+.37-breath.yx*t*.8).g,k=smoothstep(.0,.16,depth)*exp(-depth*.55)*(1.-away);web=mix(1.,.62+4.4*min(a,e),k);}
-     vec3 body=mix(shallow*.22,deep*.55,1.-exp(-depth*1.1));col=mix(body,col*web,through);slope_*=exp(-depth*.9);cavity=mix(cavity,1.,.5);shine=0.;}
+     vec3 body=mix(shallow*.22,deep*.55,1.-exp(-depth*1.1));
+     ${sandy?'':`// Forty horses have been through before this one. Where they went the mud hangs in the water, in clouds that drift and thin.
+     {vec2 z=q*.31+breath.yx*clock*.012;float cloud=noise(z)*.55+noise(z*2.7+5.)*.30+noise(z*6.1+9.)*.15,lane=smoothstep(11.,2.,route),silt=${r.c.land==='autumn'?'1.1+lane*(.9+4.2*smoothstep(.34,.70,cloud))':'lane*.85*smoothstep(.42,.78,cloud)'};
+      vec3 mud=${r.c.land==='autumn'?'vec3(.128,.108,.064)*(.80+.45*cloud)':'mix(shallow*.55,col*.8,.5)'};through*=exp(-path*silt*vec3(1.05,1.25,1.65));body=mix(body,mud,1.-exp(-silt*.95));}`}
+     col=mix(body,col*web,through);slope_*=exp(-depth*.9)*through.g*through.g;cavity=mix(cavity,1.,.5);shine=0.;}
     // Baked shade beyond the reach of the shadow map, and the dark of a wood.
     float dist=length(q-focus.xz);open_*=mix(1.,shut_,own_);open_*=mix(1.,.12+.88*ch.b,smoothstep(${(far*.72).toFixed(1)},${far.toFixed(1)},dist));cavity*=mix(1.,.40,wood);
     ${wild?.hang?`// The clouds that cross the mountains cross the plain below them too (the same patches as in wild-peaks.ts). Near the
@@ -265,7 +269,7 @@ export function groundTiles(sc:T.Object3D,r:Relief,material:T.Material,low:boole
   for(let i=0;i<rim.length;i+=k){const j=(i+k)%rim.length;a.push(rim[i],rim[j],base+i,rim[j],base+j,base+i)}
   return new T.BufferAttribute(new Uint16Array(a),1)
  })
- const tiles:{m:T.Mesh,x:number,z:number}[]=[],{h,nx,nz,x0,z0}=r,w=N*step
+ const tiles:{m:T.Mesh,x:number,z:number,l:number,a:number,b:number}[]=[],{h,nx,nz,x0,z0}=r,w=N*step
  for(let b=0;b<(nz-1)/N;b++)for(let a=0;a<(nx-1)/N;a++){
   const p=new Float32Array((base+rim.length)*3),n=new Int8Array((base+rim.length)*3)
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
@@ -274,7 +278,40 @@ export function groundTiles(sc:T.Object3D,r:Relief,material:T.Material,low:boole
   }
   rim.forEach((v,i)=>{const o=3*(base+i);p[o]=p[3*v];p[o+1]=p[3*v+1]-5;p[o+2]=p[3*v+2];n[o]=n[3*v];n[o+1]=n[3*v+1];n[o+2]=n[3*v+2]})
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3,true));g.setIndex(index[3]);g.computeBoundingSphere()
-  const m=new T.Mesh(g,material);m.name='Countryside';m.receiveShadow=true;m.castShadow=false;m.userData.groundGrid=true;sc.add(m);tiles.push({m,x:x0+(a+.5)*w,z:z0+(b+.5)*w})
+  const m=new T.Mesh(g,material);m.name='Countryside';m.receiveShadow=true;m.castShadow=false;m.userData.groundGrid=true;sc.add(m);tiles.push({m,x:x0+(a+.5)*w,z:z0+(b+.5)*w,l:0,a,b})
  }
- return (x:number,z:number)=>{for(const t of tiles){const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7);t.m.geometry.setIndex(index[d<(low?20:150)?0:d<(low?90:330)?1:d<560?2:3])}}
+ const steps=low?[20,90,560]:[150,330,560]
+ // Further off, tiles of one level lie together: two by two, and four by four on the horizon. One draw for each instead of
+ // four or sixteen, with the same points; only the skirts between them are left out.
+ type Block={m:T.Mesh[],of:typeof tiles,inner?:Block[]}
+ let blocks:Block[]|undefined
+ const joined=(of:typeof tiles,l:number)=>{
+  const k=LOD[l],a0=Math.min(...of.map(t=>t.a)),a1=Math.max(...of.map(t=>t.a)),b0=Math.min(...of.map(t=>t.b)),b1=Math.max(...of.map(t=>t.b)),P:number[]=[],Q:number[]=[],I:number[]=[]
+  for(const t of of){
+   const p=t.m.geometry.getAttribute('position').array,n=t.m.geometry.getAttribute('normal').array,seen=new Map<number,number>()
+   const v=(i:number)=>{let j=seen.get(i);if(j===undefined){seen.set(i,j=P.length/3);P.push(p[3*i],p[3*i+1],p[3*i+2]);Q.push(n[3*i],n[3*i+1],n[3*i+2])}return j},own=index[l].array,inside=6*(N/k)**2
+   for(let i=0;i<inside;i++)I.push(v(own[i]))
+   for(let i=0;i<rim.length;i+=k){const side=Math.floor(i/N);if([t.b===b0,t.a===a1,t.b===b1,t.a===a0][side])for(let j=0;j<6;j++)I.push(v(own[inside+6*i/k+j]))}
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(Q),3,true));g.setIndex(new T.BufferAttribute(new Uint16Array(I),1));g.computeBoundingSphere()
+  const m=new T.Mesh(g,material);m.name='Ground afar';m.receiveShadow=true;m.castShadow=false;m.visible=false;m.userData.groundGrid=true;sc.add(m);return m
+ }
+ const put=(list:readonly Block[],size:number)=>{for(const q of list){
+  let least=3,most=0;for(const t of q.of){least=Math.min(least,t.l);most=Math.max(most,t.l)}
+  // Whoever lies in one piece is drawn at the finest level that one of its tiles asks for.
+  const on=size>2?least-3:least-1;q.m.forEach((m,i)=>{m.visible=i===on})
+  if(on>=0){for(const t of q.of)t.m.visible=false;if(q.inner)for(const c of q.inner)for(const m of c.m)m.visible=false}
+  else if(q.inner)put(q.inner,2)
+  else for(const t of q.of)t.m.visible=true
+ }}
+ const choose=(x:number,z:number)=>{
+  for(const t of tiles){const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7);t.l=d<steps[0]?0:d<steps[1]?1:d<steps[2]?2:3}
+  if(blocks)put(blocks,4)
+  for(const t of tiles)if(t.m.visible)t.m.geometry.setIndex(index[t.l])
+ }
+ // Called when whoever cuts into the ground (nature/ground-steps.ts) is done with it.
+ return Object.assign(choose,{join(){
+  const groups=(of:typeof tiles,size:number)=>{const m=new Map<number,typeof tiles>();for(const t of of){const k=Math.floor(t.a/size)*999+Math.floor(t.b/size),l=m.get(k);if(l)l.push(t);else m.set(k,[t])}return [...m.values()]}
+  blocks=groups(tiles,4).map(of=>({of,m:[joined(of,3)],inner:groups(of,2).map(of=>({of,m:[1,2,3].map(l=>joined(of,l))}))}))
+ }})
 }

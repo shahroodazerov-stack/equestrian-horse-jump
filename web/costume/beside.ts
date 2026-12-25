@@ -3,25 +3,27 @@
 // the saddle there was no rein to be seen. Leather lies on the outside.
 import * as T from 'three'
 import {fit} from '../fit'
+import {seat} from '../view/saddle' // his eyes over the middle of the horse: `forward` and `up`
 const COLS=11,ROWS=9,HIGH=.27,REACH=.055,FULL=1.9 // along, up and down, half the height, how far a point speaks, and how many points make a neck
+const BELOW=5,CHEST=.5 // so many rows more down to the shoulder, on this first part of the way, where the loose end hangs
 const FIST=[.405,1.818] as const
-const EYE=[-.17,2.55] as const // the face of the rider over the middle of the horse, as in web/view/saddle.ts
 type Spot={bind:T.Vector3,bones:number[],weights:number[]}
 const known=new WeakMap<T.BufferGeometry,Spot[]>()
 // Points of the skin on a net between fist and bit, each with its bones. Only the off side:
 // the near side is its reflection as long as nobody bends the neck, and each point knows both.
 function net(horse:T.SkinnedMesh){
  const g=horse.geometry,had=known.get(g);if(had)return had
- const {position:p,skinIndex:j,skinWeight:w}=g.attributes,poll=horse.skeleton.bones.findIndex(b=>b.name==='Poll')
- const dx=fit.bit[0]-FIST[0],dy=fit.bit[1]-FIST[1],long=Math.hypot(dx,dy),best:{i:number,score:number}[]=Array.from({length:COLS*ROWS},()=>({i:-1,score:-9}))
+ const {position:p,skinIndex:j,skinWeight:w}=g.attributes,heads=new Set<number>()
+ horse.skeleton.bones.find(b=>b.name==='Poll')?.traverse(b=>heads.add(horse.skeleton.bones.indexOf(b as T.Bone)))
+ const dx=fit.bit[0]-FIST[0],dy=fit.bit[1]-FIST[1],long=Math.hypot(dx,dy),best:{i:number,score:number}[]=Array.from({length:COLS*(ROWS+BELOW)},()=>({i:-1,score:-9}))
  for(let i=0;i<p.count;i++){
   const z=Math.abs(p.getZ(i));if(z<.02)continue
-  let head=0;for(let k=0;k<4;k++)if(j.getComponent(i,k)>=poll)head+=w.getComponent(i,k)
+  let head=0;for(let k=0;k<4;k++)if(heads.has(j.getComponent(i,k)))head+=w.getComponent(i,k)
   if(head>.6)continue
-  const x=p.getX(i)-FIST[0],y=p.getY(i)-FIST[1],u=(x*dx+y*dy)/long/long,v=(dx*y-dy*x)/long;if(u<-.06||u>1||Math.abs(v)>HIGH)continue
+  const x=p.getX(i)-FIST[0],y=p.getY(i)-FIST[1],u=(x*dx+y*dy)/long/long,v=(dx*y-dy*x)/long;if(u<-.06||u>1||v>HIGH||v<-HIGH*(u<CHEST?1+2*BELOW/(ROWS-1):1))continue
   const a=Math.min(COLS-1,Math.max(0,Math.round(u*COLS-.5))),b=Math.round((v/HIGH+1)/2*(ROWS-1)),off=Math.hypot((u-(a+.5)/COLS)*long,v-(b/(ROWS-1)*2-1)*HIGH)
   // The outermost skin near the middle of its field.
-  const score=z-.35*off,c=best[a*ROWS+b];if(score>c.score){c.score=score;c.i=i}
+  const score=z-.35*off,c=best[a*(ROWS+BELOW)+b+BELOW];if(score>c.score){c.score=score;c.i=i}
  }
  const spots=best.filter(b=>b.i>=0).map(({i})=>{
   const bones:number[]=[],weights:number[]=[];for(let k=0;k<4;k++)if(w.getComponent(i,k)>.01){bones.push(j.getComponent(i,k));weights.push(w.getComponent(i,k))}
@@ -29,9 +31,12 @@ function net(horse:T.SkinnedMesh){
  })
  known.set(g,spots);return spots
 }
-export type Beside=ReturnType<typeof beside>
-export function beside(horse:T.SkinnedMesh){
- const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3()
+export type Beside=ReturnType<typeof measure>
+// One for each horse: the reins and their loose end ask the same one, and it is fitted once for a picture.
+const measured=new WeakMap<T.SkinnedMesh,Beside>()
+export function beside(horse:T.SkinnedMesh){const had=measured.get(horse)??measure(horse);measured.set(horse,had);return had}
+function measure(horse:T.SkinnedMesh){
+ const spots=net(horse),n=spots.length,now=[new Float32Array(n*3),new Float32Array(n*3)],p=new T.Vector3(),q=new T.Vector3(),stands=horse.skeleton.bones[0].position.y;let eye=seat.up
  // How far out the skin lies on that side at this length and height. Softly above the crest and under
  // the throat, where there is no neck, it goes over into what the leather does by itself.
  // For the eye the widest place near by counts and not the middle of all.
@@ -42,12 +47,16 @@ export function beside(horse:T.SkinnedMesh){
  }
  // How far out something at this length and height has to be if the rider wants to see it past the neck.
  function seen(x:number,y:number,side:number,free:number){
-  let far=free;for(let u=.44;u<1;u+=.08){const w=out(EYE[0]+(x-EYE[0])*u,EYE[1]+(y-EYE[1])*u,side,free*u,true)/u;if(w>far)far=w}
+  let far=free;for(let u=.44;u<1;u+=.08){const w=out(seat.forward+(x-seat.forward)*u,eye+(y-eye)*u,side,free*u,true)/u;if(w>far)far=w}
   return far
  }
  return {
+  // Whether the picture is the rider's own.
+  eyes:false,
   // Once for each picture, when the horse stands as it will be drawn.
   fit(){
+   // Over a fence his eyes go up with the back of the horse, most of the way.
+   eye=seat.up+.85*Math.max(0,horse.skeleton.bones[0].matrix.elements[13]-stands)
    for(const [s,list] of now.entries())for(let i=0;i<n;i++){
     const {bind,bones,weights}=spots[i];q.set(0,0,0)
     for(let k=0;k<bones.length;k++){p.copy(bind);if(!s)p.z*=-1;q.addScaledVector(p.applyMatrix4(horse.skeleton.bones[bones[k]].matrix),weights[k])}

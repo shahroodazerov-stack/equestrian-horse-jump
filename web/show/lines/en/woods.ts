@@ -153,7 +153,14 @@ export const woods:readonly Line[]=[
   w5:['One stop on the card, and going again now.',{stops:1,ago:[0,40]},'card'],
   w6:['Past the halfway mark.',{midway:true},'half'],
   w7:['Nearly home now, {last}.',{left:[1,3]},'home'],
-  w8:['{Horse} is still going well.',{...home,balanced:true,done:[12,40]},'well']
+  w8:['{Horse} is still going well.',{...home,balanced:true,done:[12,40]},'well'],
+  // For the second half, when most of the others have been said.
+  w9:['It’s a long way back to the stables from out here.',{done:[14,30]},'far!'],
+  w10:['The people at the ropes have waited all morning for this.',{done:[12,40],light:'day'},'ropes!'],
+  w11:['The vet looks at every horse when they get in.',{done:[18,40]},'vet!'],
+  w12:['Somebody’s standing at the finish now with a rug and a lot of water.',{done:[22,40]},'rug!'],
+  w14:['You can hear the hooves before you see them.',{done:[10,40]},'hear!'],
+  w15:['No noise from the crowd here, just the horse.',{done:[15,40]},'still!']
  }),
  ...expert('run',{
   w1:['{He\'s} really enjoying {himself} out here.',{...home,balanced:true},'joy'],
@@ -165,7 +172,17 @@ export const woods:readonly Line[]=[
   w7:['Keep riding every one of them, it’s the easy ones that catch you.',{...home,done:[8,40]},'easy'],
   w8:['Good that {she} kept going after that stop.',{stops:1,done:[2,40],ago:[0,60]},'card'],
   w9:['They hear their own breathing out there and not much else.',{to:[8,60]},'quiet!'],
-  w10:['That’s the hard part done, just be sensible now.',{left:[2,5]},'home']
+  w10:['That’s the hard part done, just be sensible now.',{left:[2,5]},'home'],
+  w11:['This is where I used to talk to mine, all the way to the next fence.',{done:[12,40]},'chat!'],
+  w12:['Your arms are longer at the end of this than when you started.',{done:[16,40]},'arms!'],
+  w13:['He’s got to have something left for the last three, so don’t spend it here.',{done:[16,32],sex:['gelding','stallion']},'save!'],
+  w14:['She’s got to have something left for the last three, so don’t spend it here.',{done:[16,32],sex:'mare'},'save!'],
+  w15:['A tired horse jumps flat, so you sit up and you wait for him a bit.',{done:[20,40]},'flat!'],
+  w16:['By now you’ve forgotten there’s anybody watching.',{done:[14,40]},'alone!'],
+  w17:['You look for the next fence the second you land, that never stops.',{done:[10,40]},'eyes!'],
+  w18:['Give the reins a bit between the fences and let the neck go, that’s his rest.',{done:[12,40]},'rest!'],
+  w19:['I always counted the ones that were left, and I always got it wrong.',{done:[20,40]},'count2!'],
+  w20:['This is what you get up at five in the morning for, all winter.',{...home,done:[15,40]},'winter!']
  }),
  // --- What the place is like ------------------------------------------------------------
  ...caller('course',{
@@ -180,7 +197,8 @@ export const woods:readonly Line[]=[
   w9:['Cherry trees all the way round.',{city:'Karuizawa'},'place'],
   w10:['Lavender everywhere, you can smell it from here.',{city:'Pratoni del Vivaro'},'place'],
   w11:['Not much of this is level.',{city:'Blair Atholl'},'place'],
-  w12:['Big timber tables here, and something narrow behind most of them.',{city:'Kalispell'},'place']
+  w12:['Big timber tables here, and something narrow behind most of them.',{city:'Kalispell'},'place'],
+  w13:['Dry hills all round, and the sea’s just behind them.',{city:'Athens'},'place']
  }),
  ...expert('course',{
   w1:['I walked it twice and it’s a proper course.',{},'walked!'],
@@ -192,7 +210,8 @@ export const woods:readonly Line[]=[
   w7:['The ditches here are deeper than they look on the plan.',{city:'Pratoni del Vivaro'},'like'],
   w8:['It’s up and down the whole way, so you ride with your hand and not your watch.',{city:'Blair Atholl'},'like'],
   w9:['It’s warm in there under the trees, they come home soaked.',{city:'Deodoro'},'like'],
-  w10:['Everything here is built like a barn, so you want a brave horse.',{city:'Kalispell'},'like']
+  w10:['Everything here is built like a barn, so you want a brave horse.',{city:'Kalispell'},'like'],
+  w11:['It gets hot on these hills, so you want to be quick early and kind late.',{city:'Athens'},'like']
  }),
  // --- A stop -----------------------------------------------------------------------------
  ...caller('stop',{
@@ -251,6 +270,6 @@ export const woods:readonly Line[]=[
   w1:['{Rider} wins it, on {horse}.',{closer:true,leads:true,of:[4,80]},'top'],
   w2:['So the winner is {leader}.',{closer:true,leads:false,of:[4,80]},'top'],
   w3:['{Clears} got round clear and inside the time.',{closer:true,clears:[2,40],of:[4,80]},'clears'],
-  w4:['That’s everybody home, or as far as they got.',{closer:true,of:[4,80]},'all']
+  w4:['That’s everybody home, or as far as they got.',{phase:'after',closer:true,of:[4,80]},'all']
  })
 ]

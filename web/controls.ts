@@ -1,7 +1,7 @@
 import {tr} from '../content/text'
 import {Controls,empty} from './sim'
 import {clip} from './mesh'
-import {apart,stick,usual} from './ride/stick'
+import {Heading,apart,stick,usual} from './ride/stick'
 import {Body,goes,noPad,type Saddle} from './ride/body'
 // The names are those of the jumping saddle. What a key does in a dressage test
 // stands in `tested`.
@@ -36,17 +36,17 @@ export const layouts:Layout[]=[
  // button above it for both legs. What is needed seldom lies on the other half. `menu` is what
  // these buttons say on the pages, in place of the usual.
  {name:tr`Left hand only`,buttons:{4:'jump',10:'stop',12:'up',13:'down',14:'latL',15:'latR',8:'pause',9:'retry',3:'cam',11:'centre',0:'lead',2:'short',1:'long'},go:-1,steady:6,steer:0,look:2,
-  own:{jump:4,short:6,long:6,latL:14,latR:15,halt:10,lead:13,pause:8,cam:12,retry:9,centre:11,reinIn:3,reinOut:0,seatUp:1,seatIn:2},menu:[[6,'enter'],[4,'back'],[10,'tab-next']]},
+  own:{jump:4,short:6,long:6,latL:14,latR:15,halt:10,lead:13,pause:8,cam:12,retry:9,centre:11,reinIn:3,reinOut:0,seatUp:1,seatIn:2,line:5},menu:[[6,'enter'],[4,'back'],[10,'tab-next']]},
  {name:tr`Right hand only`,buttons:{5:'jump',11:'stop',3:'up',0:'down',2:'latL',1:'latR',9:'pause',8:'retry',12:'cam',10:'centre',13:'lead',14:'short',15:'long'},go:-1,steady:7,steer:2,look:0,
-  own:{jump:5,short:7,long:7,latL:2,latR:1,halt:11,lead:0,pause:9,cam:3,retry:8,centre:10,reinIn:12,reinOut:13,seatUp:15,seatIn:14}}
+  own:{jump:5,short:7,long:7,latL:2,latR:1,halt:11,lead:0,pause:9,cam:3,retry:8,centre:10,reinIn:12,reinOut:13,seatUp:15,seatIn:14,line:4}}
 ]
 // The buttons of a controller are the player's own. A layout says where each action lies
 // to begin with, `pad` in the settings what he has moved since. Steering and weight are
 // on a stick, and a dressage test keeps the buttons of its layout.
 export type Hand=Pick<Settings,'layout'|'pad'|'swap'>
-export const padActions=['jump','latL','latR','short','long','reinIn','reinOut','seatUp','seatIn','lead','halt','cam','retry','pause','centre'] as const
+export const padActions=['jump','latL','latR','short','long','reinIn','reinOut','seatUp','seatIn','lead','halt','cam','retry','pause','centre','line'] as const
 export function padOf({layout,pad}:Hand):Record<string,number>{
- const swap=(layouts[layout]??layouts[0]).go<0,all:Record<string,number>={jump:0,halt:1,lead:2,cam:3,retry:8,pause:9,centre:11,reinIn:12,reinOut:13,seatUp:15,seatIn:14,latL:swap?6:4,latR:swap?7:5,short:swap?4:6,long:swap?5:7}
+ const swap=(layouts[layout]??layouts[0]).go<0,all:Record<string,number>={jump:0,halt:1,lead:2,cam:3,retry:8,pause:9,centre:11,line:10,reinIn:12,reinOut:13,seatUp:15,seatIn:14,latL:swap?6:4,latR:swap?7:5,short:swap?4:6,long:swap?5:7}
  Object.assign(all,(layouts[layout]??layouts[0]).own)
  for(const k of padActions){const b=pad?.[k];if(Number.isInteger(b)&&b!>=0&&b!<16)all[k]=b!}
  return all
@@ -103,7 +103,7 @@ const legs=165
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
- private repeat=0;private heading='';private pulled=false;private backing=false
+ private thumb=new Heading();private repeat=0;private heading='';private pulled=false;private backing=false
  private body=new Body();private pad25=noPad();private lean=0
  // The buttons of the other controllers. When the one in charge was last used, whether anybody
  // has given an aid in this ride, and for how many pictures each has ridden, the keys as -1.
@@ -132,7 +132,7 @@ export class Input{
  get motor(){return this.device==='pad'?this.index:-1}
  // The player steers at this moment, with whatever he has in hand.
  get steering(){return this.held.has('left')||this.held.has('right')||Math.abs(this.pad25.x)>.2}
- clear(){this.steps.length=0;this.queue=0;this.held.clear();this.told.length=0;this.down.clear();this.body.fingers.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.lean=0}
+ clear(){this.steps.length=0;this.queue=0;this.held.clear();this.told.length=0;this.down.clear();this.body.fingers.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.thumb.clear();this.lean=0}
  find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)??spare[key]}
  // `at` is when the finger moved, which can be a picture earlier than the page hears of it.
  press(k:string,on:boolean,force=false,at=performance.now()){
@@ -162,7 +162,9 @@ export class Input{
   if(code===1)for(let i=this.ups();i>0;i--)this.steps.push(1)
   else if(code===2||code===4)this.steps.push(code)
   else if(code)this.queue|=code
-  if(['cam','pause','retry','hud','line','map','centre'].includes(k))this.action(k)
+  // The stick is pressed down by mistake when somebody steers hard, so a controller asks first.
+  if(k==='line'&&force)this.action('line-pad')
+  else if(['cam','pause','retry','hud','line','map','centre'].includes(k))this.action(k)
  }
  private lift(k:string,at:number){if(this.held.delete(k))this.told.push({k,on:false,at})}
  // The keys as they were at the time of this step. A press that was over before the horse
@@ -190,7 +192,7 @@ export class Input{
   const h=(k:string)=>this.down.has(k)?1:0,at=this.saddle()
   if(at){
    const since=(k:string)=>this.down.has(k)?Math.max(0,now-this.down.get(k)!):undefined
-   const steer=Math.round(clip((this.body.look(since)+this.pad25.x)*this.cfg.sensitivity,-1,1)*64)/64
+   const steer=Math.round(clip((this.body.look(since)+(at.test?this.pad25.x:this.thumb.at(this.pad25.x)))*this.cfg.sensitivity,-1,1)*64)/64
    const c=this.body.read(at,since,steer,this.pad25)
    c[5]|=(this.steps.shift()||0)|this.queue|(h('back')||this.backing?64:0);this.queue=0;c[6]=this.cfg.help
    return c

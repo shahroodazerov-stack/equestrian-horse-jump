@@ -18,8 +18,8 @@ const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(0))))
 const c=firstNight(),version=newest(c.mode),{line,marks,...aids}=nightAids,help=packAssists(aids,version)
 // A leg for `held` seconds that begins at `at` of every stride, in `share` of them. What the
 // page would have said to him meanwhile is counted.
-function ride(at:number,held:number,share=1){
- const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s,word=new Word(),told:Record<Miss,number>={soon:0,late:0,held:0}
+function ride(at:number,held:number,share=1,horse=0){
+ const run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(horse)},ground:groundOf(c)}),s=run.s,word=new Word(),told:Record<Miss,number>={soon:0,late:0,held:0}
  run.follow=run.rec.follow=true;let on=0,was=0,n=0,agree=0,all=0,from=0,phase=0,rate=1
  while(!run.finished&&s[0]<120*260){
   const p=s[7]%1
@@ -52,6 +52,6 @@ for(const q of [soon,late,held,stays,half])if(q.rec?.result.status===1)assert.ok
 const said=(q:ReturnType<typeof ride>)=>q.a?.done?speak(q.a,{course:c,horse:'Thalia',status:q.rec!.result.status,time:q.rec!.result.time,limit:c.limit,lesson:-1,alone:true})?.text??'':''
 for(const q of [good,soon,late,held,stays,half])if(said(q))console.log('  '+said(q))
 assert.doesNotMatch(said(good)+said(half),/leg aids met/,'Legs in the beat are no reason, and neither is a stride without one');
-// She names the leg where something fell, and on the first evening the four of them have a rail or not by luck.
-const heard=([[soon,'too soon'],[late,'too late'],[held,'held too long'],[stays,'held too long']] as const).filter(([q])=>/leg aids met/.test(said(q)))
-assert.ok(heard.length>1);for(const [q,word] of heard)assert.match(said(q),new RegExp('\\d+ of \\d+ leg aids met the stride\\. Mostly '+word))
+// Who hardly ever meets the stride hears it on every horse, whether a pole fell or not.
+for(const [at,word] of [[.2,'too soon'],[.80,'too late']] as const)for(const horse of [0,2,4])assert.match(said(ride(at,.08,1,horse)),new RegExp('\\d+ of \\d+ leg aids met the stride\\. Mostly '+word),'horse '+horse)
+assert.match(said(stays),/leg aids met the stride\. Mostly held too long/)

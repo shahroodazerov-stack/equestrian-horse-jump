@@ -1,16 +1,20 @@
 // The fixed viewpoints of the yard. They never move, so that two pictures
 // taken on different days can be laid side by side.
+import {buckled} from '../../web/yard/barn/halter'
 import * as T from 'three'
 import type {Stage,Lens} from '../../web/yard/barn/stage'
 import type {Loose} from '../../web/yard/loose'
 import type {Horse} from '../../content/wardrobe'
 import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
-import {thing,loadThings} from '../../web/yard/barn/things'
+import {loadThings} from '../../web/yard/barn/things'
 import {loadOwnHands} from '../../web/people/hand-own'
 import type {Manner} from '../../web/yard/hands'
 import {haystacks} from '../../web/yard/barn/haystack'
 import {groom,type Groom} from '../../web/yard/barn/groom'
 import {wear} from '../../web/yard/barn/arm'
+import {daylight} from '../../web/yard/barn/hour'
+import {workday,worklight} from '../../web/yard/barn/workday'
+import {metered} from '../../web/yard/barn/key'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 import {gate,type Gate} from '../../web/yard/barn/gate'
 import {lead} from '../../web/yard/barn/lead'
@@ -33,7 +37,7 @@ export async function fixed(set:Stage){
   // A foal of so many weeks, by its measures: trunk, depth, width, neck, head, ear, leg, bone.
   const b=f.build?.split('/').map(Number)
   horse=set.add(look,{seed:Number(f.seed??3),lively:Number(f.lively??.5)},b?{trunk:[b[0],b[1],b[2]],neck:b[3],head:b[4],ear:b[5],leg:b[6],bone:b[7]}:undefined)
-  if(f.bare!=='1')horse.head.add(thing('collar',f.leather??'oak'))
+  if(f.bare!=='1')buckled(horse,f.leather)
   return horse
  }
  const clamp11=(x:number)=>Math.max(-.99,Math.min(.99,x))
@@ -62,13 +66,19 @@ export async function fixed(set:Stage){
   async groom(look:Horse,f:Fields):Promise<Show>{
    if(!hay)set.world.add((hay=haystacks()).root);hay.show(f.hay!=='0')
    wear((f.wear??'wool') as never)
-   const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
+   const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{open:metered(look.coat??'bright').lens,soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
+   // The light of the game: hour= and wet= as in the yard, light=game without what grooming makes of it.
+   {const d=daylight({at:Number(f.hour??10.5),wet:Number(f.wet??0)},Number(f.week??20));set.shine(f.light==='game'?d:workday(d));if(f.light!=='game')worklight(set,d)}
    let clock=0
    return t=>{
     while(clock<t-1e-4){const q=f.act&&clock>0?acts(g,f,clock):strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0){if(f.side==='right')g.cross();g.step(1/60,hand,wide(),9)}if(f.side==='right')q.p.z=-q.p.z;const rests=f.act&&(clock>Number(f.stop??99)&&clock<Number(f.again??99)),[x,y]=rests?[hand.x,hand.y]:g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p).map((v,i)=>v-(i?g.state.slip.y:g.state.slip.x));if(f.pad){const far=Math.hypot(x-hand.x,y-hand.y),go=Math.min(1,.0217/Math.max(far,1e-6));hand.x=clamp11(hand.x+(x-hand.x)*go);hand.y=clamp11(hand.y+(y-hand.y)*go)}else{hand.x=clamp11(x);hand.y=clamp11(y)}hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
+    // find=x,y says which place of the standing body is at a point of the picture.
+    if(f.find){const [x,y]=f.find.split(',').map(Number);let best=9,o:number[]=[];for(let i=-95;i<140;i+=2)for(let j=20;j<210;j+=2)for(const z of [-.08,-.14,-.2,-.26]){const q=g.screen(V(i/100,j/100,z)),d=Math.hypot(q[0]-x,q[1]-y);if(d<best){best=d;o=[i/100,j/100,z]}}console.log('find',f.find,o.join(),best.toFixed(3))}
     if(f.log)console.log(JSON.stringify([{...hand},g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
     l.root.visible=f.alone!=='1'
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
+    // zoom=left goes near the left hand, turn= so many degrees round it.
+    if(f.zoom==='left'){const o=g.hand.other,at=o.held.clone(),out=g.lens.from.clone().sub(at).normalize().applyAxisAngle(V(0,1,0),Number(f.turn??0)*Math.PI/180);return {from:at.clone().addScaledVector(out,Number(f.far??.55)),to:at,fov:34,open:.002,bright:1.3}}
     // zoom=lips goes near his mouth, on the line on which one sees it.
     if(f.zoom){const at=g.lips(),out=g.lens.from.clone().sub(at).normalize();return {from:at.clone().addScaledVector(out,Number(f.far??.75)),to:at,fov:30,open:.002,bright:1.3}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
