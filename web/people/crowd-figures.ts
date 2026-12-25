@@ -5,6 +5,7 @@
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
 import {actor,bearing,natures,tie,toBoard,type Nature} from './crowd-acting'
+import {girth,trousers,trousersGL} from './crowd-bodies'
 import {clothGL,creases} from './crowd-cloth'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
@@ -57,7 +58,7 @@ const bind=`
   vec4 q=SLOT(b.x)*pull.x+SLOT(b.y)*pull.y+SLOT(b.z)*pull.z,d=SLOT(b.x+1)*pull.x+SLOT(b.y+1)*pull.y+SLOT(b.z+1)*pull.z;float l=1./length(q);q*=l;d*=l;
   p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);p+=2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
   at_=p;turn_=q;slant_=light?faceA.xyz/127.+2.*cross(q.xyz,cross(q.xyz,faceA.xyz/127.)+q.w*faceA.xyz/127.):vec3(0.);
-  vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;
+  vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;p.xz*=SLOT(58).w;
   vec3 w=place.xyz+abs(size)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+size*vec3(-c,0.,s)*p.z;
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
   return w;
@@ -121,7 +122,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  float grit(vec2 p){return fract(52.9829189*fract(dot(p+grain,vec2(.06711056,.00583715))));}
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
  float lock(float x){float i=floor(x),f=x-i;f*=f*(3.-2.*f);return mix(fract(sin(i*91.17)*437.5),fract(sin((i+1.)*91.17)*437.5),f);}
-${crowdLight}${crewShirt}${clothGL}
+${crowdLight}${crewShirt}${clothGL}${trousersGL}
  // An arm across the chest, a head above the shoulders: what they take of the sky.
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+q.fragmentShader
@@ -131,7 +132,7 @@ ${crowdLight}${crewShirt}${clothGL}
   bool light=what_>7.5;kind_=light?what_-8.:what_;float third=SLOT(63).w;if(third>0.&&third<1.&&(grit(gl_FragCoord.yx+vec2(37.,113.))<third)!=light)discard;
   if(light){
    vec4 s_=texture(smalls,vec3(on_,layer_)),dye=SLOT(53);if(kind_>4.5&&hall_>.5)discard;if(SLOT(60).w>.5)s_.rgb=crewShirt(s_.rgb,dye.rgb);float own_=smoothstep(.34,.70,s_.a),dark_=1.;
-   if(kind_<.5){vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.9*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
+   if(kind_<.5){if(rest_.y<-.04&&own_<.5)s_.rgb=trousers_(s_.rgb,SLOT(59).w);vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_));vec3 q=seam_(rest_,slant_,cut);if(alt.w>.5&&own_>.1)dye.rgb=mix(dye.rgb,alt.rgb,weave_(q,alt.w,cut.z,px));dark_=1.+cut.w*1.9*bunch_(q,rest_,px*.4)*min(0.,crease_(q,rest_,cut.z).z+.06);}
    diffuseColor.rgb=s_.rgb*mix(vec3(.88),dye.rgb,own_)*SLOT(54).y*dark_;
    lean_=normalize(slant_);vec4 h0=SLOT(62);shut_=1.-.42*smoothstep(.02,-.10,at_.y-h0.y+.10)*step(.5,1.-lean_.y)*smoothstep(.26,.10,distance(at_.xz,h0.xz))-.25*smoothstep(.1,-1.,lean_.y);
   }else{
@@ -141,6 +142,7 @@ ${crowdLight}${crewShirt}${clothGL}
   if(kind_>4.5&&hall_>.5&&on_.y>.92&&on_.x>.086&&on_.x<.203&&dot(c_.rgb,vec3(1.))<.6&&length((on_-vec2(.1445,.957))/vec2(.052,.030))<1.)discard;
   vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);float own_=smoothstep(.62,.82,s_.a),dark_=1.;
   if(kind_<.5){
+   if(rest_.y<-.04&&own_<.5)c_.rgb=trousers_(c_.rgb,SLOT(59).w);
    vec4 alt=SLOT(64),cut=SLOT(65);float px=length(fwidth(rest_)),bunch=0.;vec3 q=seam_(rest_,lean_,cut);
    if(alt.w>.5&&own_>.1){float t=weave_(q,alt.w,cut.z,px);dye.rgb=mix(dye.rgb,alt.rgb,t);if(alt.w>8.5)lean_=normalize(lean_-vec3(0.,.55*sin(6.2831853*(q.y/.058+.5))*(1.-smoothstep(.01,.03,px)),0.)*step(q.z,.5));}
    bunch=cut.w*bunch_(q,rest_,px);vec3 g=crease_(q,rest_,cut.z);bool torso=q.z<.5||rest_.y<-.04;
@@ -281,7 +283,7 @@ ${crowdLight}${crewShirt}${clothGL}
   const moves=!!stir.parent&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=toneOf(p.phase),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
   tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.size*flip);put(54,own[i],p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0)
-  const h3=(b:number,t:number,out=0,w=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],w),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58);h3(12,59);h3(11,60,0,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
+  const h3=(b:number,t:number,out=0,w=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],w),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58,0,girth(p.phase));h3(12,59,0,p.job?0:trousers(p.phase));h3(11,60,0,p.cloth!==0xcfccc3&&crewWho.includes(p.who??-1)&&p.figure?.startsWith('standing')?1:0);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
   tone.setHex(p.alt??0);put(64,tone.r*v_[0],tone.g*v_[1],tone.b*v_[2],p.weave??0);put(65,J[25],abs(J[26]),p.phase*3.31%1,(.75+.5*(p.phase*5.77%1))*(p.job==='hand'||p.job==='crew'?.6:1))
  }
  const fill=(r:T.WebGLRenderer)=>{

@@ -7,6 +7,7 @@
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {floorAt} from '../../content/small'
+import {stature} from './crowd-bodies'
 import {atGate,ownersPlace} from './cast-gate'
 import type {Guest} from './crowd-parties'
 
@@ -68,7 +69,7 @@ export function passing(c:Course|undefined,sold=1):Guest[]{
    const px=x+(e?1:-1)*.34*sin(a),pz=z+(e?1:-1)*.52,to=Math.atan2(x-px,z-pz)
    // They face each other and are half turned to the ring.
    const yaw=to+Math.atan2(sin(ring-to),Math.cos(ring-to))*.32,talks=steward&&!e
-   out.push({x:px,y:0,z:pz,yaw,size:.95+.1*r(),phase:r()*6.283,shade:.95,stand:true,who:talks?24+floor(r()*3):[6,7,9,10,12,17,18][floor(r()*7)],follow:talks?.5:.6,
+   out.push({x:px,y:0,z:pz,yaw,size:stature(r()),phase:r()*6.283,shade:.95,stand:true,who:talks?24+floor(r()*3):[6,7,9,10,12,17,18][floor(r()*7)],follow:talks?.5:.6,
     sheet:talks?'standing':'rail',cloth:talks?0xcfccc3:[0x3a4a5c,0x6b5a45,0x7d3b36,0x4d5a44,0xb9ae98,0x2c3138][floor(r()*6)],mirror:false,tilt:0,packed:.1,sky:1})
   }
  }

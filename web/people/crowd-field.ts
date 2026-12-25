@@ -9,6 +9,7 @@ import {heightOn} from '../wild-relief'
 import {rand} from '../mesh'
 import type {Person} from '../crowd'
 import type {Guest} from './crowd-parties'
+import {stature} from './crowd-bodies'
 import {firm,type Solid} from './crowd-ground'
 import {flagged,others as larger} from './crowd-rest'
 import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
@@ -59,7 +60,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false,solid
   const kit=kitOf[sheet][who]??'';let cloth=colourFor(dress,cool,r(),r());if(pale(cloth)&&(warmth[sheet].includes(who)||r()<.5))cloth=wool(r())
   const child=kit.includes('K'),g:Guest={x:at.x,y:ground(at.x,at.v),z:-at.v,yaw:at.yaw,phase:r()*6.283,shade:1,stand:sheet!=='seated',sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,
    // Broad and slight, tall and short: more of it than among those who sit in rows.
-   size:(.915+.16*sqrt(r()))*(child?.80+.24*r():1),packed:0,sky:1,...more,who}
+   size:stature(r())*(child?.80+.24*r():1),packed:0,sky:1,...more,who}
   people.push(g);claim(at.x,-at.v,sheet==='seated'?.42:.30,base+who);return g
  }
  const put=(kind:Thing['kind'],x:number,v:number,yaw:number,colour:number,size=1,hand?:[number,number,number])=>{things.push({kind,x,y:ground(x,v),z:-v,yaw,colour,size,hand})}

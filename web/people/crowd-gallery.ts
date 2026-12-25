@@ -11,6 +11,7 @@ import {lip,step} from '../arena/palais-stair'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
+import {stature} from './crowd-bodies'
 import {drift,pairFrom,type Guest} from './crowd-parties'
 import {childrenOf,colourFor,coolness,dressOf,guestList,pale,railKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
@@ -49,7 +50,7 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
   for(let i=0;i<8&&from.length>1&&met.some(p=>p.who===base+who);i++)who=pick(lists[sheet],from,r)
   // Quiet colours, and never two pale sleeves side by side: up there everybody stands before a window.
   const shy=r();let cloth=colourFor(dress,cool,shy,r());if(pale(cloth)&&(warmth[sheet].includes(who)||met.some(p=>p.pale)))cloth=wool(shy*3571%1)
-  out.push({x,y,z,yaw,size:two?1:.93+.13*sqrt(r()),phase:r()*6.283,shade:.92,stand:true,sheet,who,cloth,mirror:r()<.5,tilt:two?0:(r()-.5)*.08,packed:0,sky:1,follow:1,...more})
+  out.push({x,y,z,yaw,size:two?1:stature(r()),phase:r()*6.283,shade:.92,stand:true,sheet,who,cloth,mirror:r()<.5,tilt:two?0:(r()-.5)*.08,packed:0,sky:1,follow:1,...more})
   claim(x,z,base+who,pale(cloth));return true
  }
  for(let side=0;side<4;side++){
@@ -92,10 +93,10 @@ export function galleryPeople(c:Course|undefined,others:readonly Person[]=[],low
   const u=1.95+wide*r(),n=1+floor(2.9*r()),turn=(r()-.5)*.5
   for(let k=0;k<n;k++){const x=u+(k-(n-1)/2)*(.56+.1*r()),down=k%2&&i>2&&r()<.5?step(i-1):{y,z};if(x>1.85&&x<w-1.6)put(s*x,down.y,down.z-.13,turn+(n>1&&r()<.4?s*((n-1)/2-k)*.8:(r()-.5)*.4),upright,r,r()<.6?'rail':'standing',{follow:.8})}
  }
- // In the rooms beside the way in somebody stands behind every table, glass in hand, and looks
- // over those who sit at the window. The tables come from the hall (web/salon.ts).
- if(!low)for(const p of others)if(p.sit&&abs(p.y-1.52)<.01&&p.z>gallery.d[2]-10){
-  const q=rand(floor(p.x*97)+5003);if(q()<.8*full)put(p.x+(q()-.5)*.9,p.y,p.z+.95+.7*q(),p.yaw+(q()-.5)*.8,upright,q,q()<.5?'rail':'standing',{follow:.7,shade:.8})
+ // In the rooms beside the way in a second row stands behind those at the window and looks
+ // between their heads. The first row comes from the hall (web/salon.ts).
+ if(!low)for(const p of others)if(abs(p.y-1.52)<.05&&p.z>gallery.d[2]-10){
+  const q=rand(floor(p.x*97)+5003),n=1+floor(1.8*q());for(let k=0;k<n;k++)if(q()<.85*full)put(p.x+(q()-.5)*.9,p.y,p.z+.95+.7*q(),p.yaw+(q()-.5)*.8,upright,q,q()<.5?'rail':'standing',{follow:.7,shade:.8})
  }
  return out
 }

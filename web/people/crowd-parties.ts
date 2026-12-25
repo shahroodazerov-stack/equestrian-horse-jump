@@ -7,6 +7,7 @@ import {floorOf,sideOf,type Floor} from '../../content/small'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
+import {stature} from './crowd-bodies'
 import {flagged,mirrored,others} from './crowd-rest'
 import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
@@ -103,7 +104,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
   if(kit.includes('G'))cloth=[0xf0ede6,0xe8e5dd,0xdedbd2,0xc4bda9][floor(4*r())]
-  return {...p,who,sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,size:(.945+.115*r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
+  return {...p,who,sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,size:stature(r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
  }
  groups.forEach((g,i)=>{
   if(!stay.has(i))return
