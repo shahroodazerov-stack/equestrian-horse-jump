@@ -80,3 +80,6 @@ export const slack=(off:number,land:number,seconds:number)=>Math.min(1/120,Math.
 // fell by 25 mm instead of 9 and the head hung in the air. Radians that he tips farther, below nought, until he is caught.
 // lacks: what the clock lacks. since: seconds since the tick of the landing. speed: a slow, steep jump turns quicker.
 export const tips=(lacks:number,since:number,speed:number)=>-lacks*(.85+.15*Math.max(0,5.7-speed))*(1-ramp(since,0,.24))
+// In water the core takes three metres a second from him in the tick in which he lands. What his neck, his face and his back do goes by
+// how fast he is, and they all changed at once: the nose jumped by 25 mm. Metres a second by which he still looks faster, a third of a second long.
+export const runsOut=(speed:number,flew:number,landing:number)=>Math.max(0,flew-speed)*(1-ramp(landing,0,.34))
