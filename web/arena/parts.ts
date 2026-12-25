@@ -50,8 +50,10 @@ export class Print{
  board(x:number,y:number,z:number,w:number,h:number,f:number[]){this.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],f)}
  into(root:T.Object3D,name='Printed signs'){
   if(!this.p.length)return
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2))
-  const map=canvasTexture(this.w,this.h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,this.h);for(const j of this.jobs)j(c)});map.anisotropy=8
+  // The card holds only as much of the sheet as is printed. In steps of 128 dots, so that the smaller copies are the same too.
+  const h=min(this.h,ceil((this.y+this.tall+4)/128)*128),uv=this.uv.map((v,i)=>i%2?1-(1-v)*this.h/h:v)
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  const map=canvasTexture(this.w,h,c=>{c.fillStyle='#777';c.fillRect(0,0,this.w,h);for(const j of this.jobs)j(c)});map.anisotropy=8
   const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.55}));m.name=name;m.receiveShadow=true;root.add(m);return m
  }
 }
@@ -321,8 +323,8 @@ export function lounge(k:Work,o:{x0:number,x1:number,y:number,h:number,z:number,
  for(const h of [.05,o.h*.74,o.h-.05])k.b.slab(m,x,o.y+h,o.z+.05,w,.07,.12)
 }
 // A terrace that turns a corner. Angles run from the axis away from the ring towards +x.
-export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:number,y:number,rows:number,up:number,back:number,blocks:number,seat:(row:number)=>number,full?:number}){
- const {b,low}=k,{cx,cz,rows,up,back}=o,step=P.precast(),span=o.to-o.from,dir=Math.sign(span),at=(r:number,a:number,y:number):P3=>[cx+r*sin(a),y,cz-r*cos(a)],per=low?3:6,aisle=1.2
+export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:number,y:number,rows:number,up:number,back:number,blocks:number,seat:(row:number)=>number,full?:number,step?:T.Material,wall?:T.Material}){
+ const {b,low}=k,{cx,cz,rows,up,back}=o,step=o.step??P.precast(),wall=o.wall??P.concrete(),cap=o.step??P.precast(),span=o.to-o.from,dir=Math.sign(span),at=(r:number,a:number,y:number):P3=>[cx+r*sin(a),y,cz-r*cos(a)],per=low?3:6,aisle=1.2
  for(let j=0;j<rows;j++){
   const r=o.r0+j*back,y=o.y+j*up,w=y-(j?up:.45),n=o.blocks*per
   for(let i=0;i<n;i++){
@@ -338,6 +340,6 @@ export function bend(k:Work,o:{cx:number,cz:number,r0:number,from:number,to:numb
  if(!low)for(let i=1;i<o.blocks;i++){const a=o.from+span*i/o.blocks;for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3),A=at(o.r0+j*back+.2,a,o.y+j*up),B=at(o.r0+e*back+.2,a,o.y+e*up),u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.93),u(B,.93),B],.022,6)}}
  // Front wall and rail follow the curve, in straight pieces.
  const n=o.blocks*3,r=o.r0-.13,top=o.y+.34
- for(let i=0;i<n;i++){const a=o.from+span*i/n,c=o.from+span*(i+1)/n,[A,C]=dir>0?[a,c]:[c,a];b.quad(P.concrete(),at(r-.1,A,0),at(r-.1,C,0),at(r-.1,C,top),at(r-.1,A,top),[1,0,0]);b.quad(P.precast(),at(r-.15,A,top+.06),at(r-.15,C,top+.06),at(r+.15,C,top+.06),at(r+.15,A,top+.06),[1,0,0]);b.quad(P.precast(),at(r-.15,A,top),at(r-.15,C,top),at(r-.15,C,top+.06),at(r-.15,A,top+.06),[1,0,0]);fence(b,at(r,A,top+.06),at(r,C,top+.06),.72,'tube',low)}
+ for(let i=0;i<n;i++){const a=o.from+span*i/n,c=o.from+span*(i+1)/n,[A,C]=dir>0?[a,c]:[c,a];b.quad(wall,at(r-.1,A,0),at(r-.1,C,0),at(r-.1,C,top),at(r-.1,A,top),[1,0,0]);b.quad(cap,at(r-.15,A,top+.06),at(r-.15,C,top+.06),at(r+.15,C,top+.06),at(r+.15,A,top+.06),[1,0,0]);b.quad(cap,at(r-.15,A,top),at(r-.15,C,top),at(r-.15,C,top+.06),at(r-.15,A,top+.06),[1,0,0]);fence(b,at(r,A,top+.06),at(r,C,top+.06),.72,'tube',low)}
 }
 export const dice=(seed:number)=>rand(seed)

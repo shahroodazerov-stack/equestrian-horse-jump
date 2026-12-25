@@ -21,6 +21,8 @@ export function curtain(from?:Course,to?:Course,page=ui.querySelector<HTMLElemen
  if(page&&!still.length&&is&&was!==is&&(was||to?.circuit))still.push(...picture(is))
  return ()=>{
   if(!page||!still.length||!waits())return
+  // A photograph that was coming closer goes on from where it is.
+  for(const e of still){const at=e.getAnimations?.()[0]?.currentTime;if(typeof at==='number')e.style.animationDelay=`-${at}ms`}
   const cloth=page.cloneNode(false) as HTMLElement;cloth.classList.add('curtain');cloth.inert=true;cloth.append(...still);document.body.append(cloth)
   const gone=()=>{if(waits())requestAnimationFrame(gone);else requestAnimationFrame(()=>cloth.remove())}
   requestAnimationFrame(gone)

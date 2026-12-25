@@ -197,7 +197,7 @@ export const going=[
   gg1:['{Clears} in the jump-off at the moment.',{stage:'first',clears:[2,30]},'tally'],
   gg2:['{Clears} already through to the jump-off.',{stage:'first',clears:[2,30]},'tally'],
   gg3:['{Gone} rounds, {fallen} rails.',{stage:'first',gone:[5,40],fallen:[10,300]},'fallen'],
-  gg4:['In the ring, number {pos}. {Of} in the class.',{stage:'first',phase:'ride',pos:[5,39]},'togo'],
+  gg4:['In the ring, number {pos}. {Of} in the class.',{stage:'first',phase:'ride',pos:[5,39],togo:[3,39],left:[9,30]},'togo'],
   gg5:['{Togo} still to come after this.',{stage:'first',togo:[3,30]},'togo'],
   gg6:['{Worst}. {WorstN} down there, more than anywhere else today.',{stage:'first',worstN:[3,40]},'most'],
   gg7:['The worst of it has been at {worst}, {worstN} rails.',{stage:'first',worstN:[4,40]},'most'],

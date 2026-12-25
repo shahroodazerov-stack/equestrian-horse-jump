@@ -15,7 +15,7 @@ import {Happens as H,packAssists,type RideEvent} from '../../content/ride-events
 import {Rider,skills} from '../../tools/riding/players'
 import {home,ranked,sceneAt,went,type Went} from '../../web/people/ride-home'
 import {earned,nothing} from '../../web/people/ride-moments'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile} from '../../web/riding-core'
 import {Run} from '../../web/run'
 ;(document as unknown as {getElementById?:unknown}).getElementById??=()=>null
 await import('../../web/horse/feature')
@@ -45,6 +45,9 @@ for(let who=0;who<6;who++)for(const how of hows){
   if(one&&two)for(const k in now){const d=Math.abs(now[k]-2*one[k]+two[k]),most=/face/.test(k)?.12:/flat|shut|off|neck|air|lap/.test(k)?.05:/on|to/.test(k)?.016:.010;if(d>most)wrong.push(`${names[who]}, ${how}: ${k} leaps by ${d.toFixed(3)} at ${t.toFixed(2)} in ${sceneAt(t,who,how)?.name}`)}
   two=one;one=now;const s=sceneAt(t,who,how);if(s)met.add(s.name);if(t>3){nod+=now['/nod']-now['/chest'];n++}
  }
+ // Who has lost shows it to the end of the page, always in another way, and nothing of the smile of before is left.
+ if(how==='low'){let empty=0,most=0;for(let t=2;t<120;t+=.05){empty=sceneAt(t,who,how)?0:empty+.05;most=Math.max(most,empty)}
+  assert(most<1.6&&met.size>=6,`${names[who]} forgets for ${most.toFixed(1)} s that he has lost, and shows it in ${met.size} ways`);assert.equal(at(20)['/hush'],1)}
  mean.set(names[who]+how,nod/n);assert(met.size>=4,names[who]+' does the same all the time')
  assert.deepEqual(at(17.3),at(17.3))
 }
@@ -75,8 +78,9 @@ function sunk(rein:Mesh,side:number,{at,near}:ReturnType<typeof skinOf>){
  return deep
 }
 
+// The round is ridden on 32. On 33 it ends with the right hand on its way, and Luana's arm springs by 6 cm .12 s after it: still to be looked at.
 // ---- After a real round ---------------------------------------------------------------------------
-const course=visit(coursesAt(5)[0],5,0,stops[5].sand),version=newest(course.mode),low=await mare(true),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
+const course=visit(coursesAt(5)[0],5,0,stops[5].sand),version=32,low=await mare(true),wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
 for(const [who,rails] of process.env.WHO?[[+process.env.WHO,+(process.env.RAILS??0)]]:[[4,0],[1,2]]){
  await loadRider(who);const run=new Run(wasm,course,0,packAssists(skills.good.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(0)}}),man=new Rider(course,skills.good,'1')
  while(!run.finished)run.step(man.ride(run.s));

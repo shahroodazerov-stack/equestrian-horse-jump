@@ -49,8 +49,9 @@ const fenceOf=(s:Float32Array,faces=s[24]):Had=>({fence:s[20],next:faces,left:s[
 // it from him, and that one comes into sight, goes a stride farther away and is gone again, each in one tick.
 // The core steers with every beat, and what bends him for a turn is the turn of a whole stride (32).
 // Whether he is on his way (AWAY) or belongs to the next fence already goes the same way.
+// His doubt of a fence (184) fades by a twentieth in every tick and ends at once, and the neck stood still in the next: a sixth of a second.
 export const GOES=-1,LONG=-2,SHORT=-3,AWAY=-4
-const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):s[place]
+const slow=[5,13,St.Leg,161,162,163,GOES,156,St.Against,4,St.Bend,36,49,57,14,St.Heat,48,56,11,St.Weight,LONG,SHORT,32,AWAY,St.Wavers],bows=[38,40,20,132,24,70,60,60,30,24,12,16,10,10,12,70,10,10,30,18,56,56,60,56,20],read=(s:Float32Array,place:number)=>place===GOES?clip(s[5]):place===LONG?paced(s,1):place===SHORT?paced(s,-1):place===AWAY?paced(s,0):s[place]
 // The canter of a ring goes from 4.7 to 7.5 metres a second. Long from 5.95 on and all of it at 6.9, short from 5.7 down and all of it at
 // 4.7. From two and a half strides away he belongs to the fence, but who comes short stays so until the last one.
 function paced(s:Float32Array,way:1|-1|0){

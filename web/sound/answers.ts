@@ -73,6 +73,12 @@ export class Answers{
   this.down=down
   if(this.wait&&s[0]>=this.wait.tick){this.list.push(this.wait);this.wait=undefined}
  }
+ // A pole rocks in its cups, by `force` of the blow. They have seen it go and wait for it.
+ sway(force:number,c:Course,s:Float32Array){
+  const size=people(c),tick=s[0];if(!size||s[St.Down]>0||this.wait&&this.wait.kind!=='gasp')return
+  if(!this.wait&&tick-this.last<150)return
+  this.last=tick;this.wait={tick:this.wait?.tick??tick+24+mix(tick)%14,kind:'gasp',size,force:Math.max(this.wait?.force??0,.15+.85*force),again:false}
+ }
  private read(c:Course){return this.reader?.c===c?this.reader:this.reader=new Reader(c)}
  private hear(c:Course,s:Float32Array){
   let over=false

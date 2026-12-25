@@ -24,7 +24,7 @@ import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
 import {comes} from '../interface/finish'
-import {before,prepare} from './again'
+import {prepare} from './again'
 import {extra,leads,stand} from './away'
 import {CourtTalk,hands} from './court/talk'
 import {Booth,speak,wordsTo} from './booth'
@@ -37,6 +37,7 @@ import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
 import {Happens} from '../../content/ride-events'
 import {Visitor} from './duel/visitor'
+import {lying,wood} from './duel/play'
 import {aim} from '../interface/clock-page'
 import {lungsOf} from '../sound/lungs'
 import {Race} from '../sound/race'
@@ -44,7 +45,6 @@ import {across,fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
-import {spokenWhy} from './replay/why'
 import {entry,landOf,result} from './ring/announcer'
 import {Starter} from './ring/box'
 import {against} from '../interface/gap'
@@ -53,7 +53,7 @@ import {Welcome,welcome,type News} from './ring/welcome'
 import type {Situation} from './situation'
 import {wordInLane,type Past} from './trainer/lane'
 import {hers} from './trainer/words'
-import {aloud,announcer,others,shelf,spotIn,trainer} from './voice/shared'
+import {aloud,announcer,heard,others,shelf,spotIn,trainer} from './voice/shared'
 import {lookAhead} from './way-out'
 import {Speaker} from './voice/speaker'
 
@@ -75,8 +75,8 @@ const wanted=()=>app.cfg.commentary&&inClass()
 function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
  const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
- if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
- if(inAthens(app.course))return fromProgram(app.course,app.horse,you,rivals(),app.round)
+ if(app.course.land&&!app.round)return fromTrail(app.course,app.horse,you,rivals())
+ if(app.round||inAthens(app.course))return fromProgram(app.course,app.horse,you,rivals(),app.round)
  const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
   // The first of two riders is not the last, and the short course stays open for the next try.
   dueling()&&!app.duel!.turn||clocked()?1:0)
@@ -89,10 +89,19 @@ function situation(first=app.grandPrix):Situation|undefined{
 app.audio.whose=()=>lungsOf(mountOf(app.course,app.horse),entryName(app.course,app.horse))
 const race=new Race(),towns=new Set<string>()
 function gap(gate:number){
- const to=against(gate),{run,course:c}=app
- if(to?.by!==undefined&&app.ghost instanceof Visitor){const x=race.at(to.by,!c.g.some((g,i)=>i>gate&&g.k&&!g.alt));if(x)app.audio.impacts.answers.race(x,c,run.s[0])}
+ const to=against(gate);if(!twoIn())return to
+ if(to?.by!==undefined&&!lies)hears(gate,to.by)
  return to
 }
+// Where somebody has a whole round to ride beside you, the stand and the two know the gap at every fence, not only where the
+// display shows it. A pole of the other horse is seen by everybody as well.
+const twoIn=()=>app.ghost instanceof Visitor
+let lies:ReturnType<typeof lying>
+function hears(gate:number,by:number){
+ const {run,course:c}=app,x=race.at(by,!c.g.some((g,i)=>i>gate&&g.k&&!g.alt));if(x)app.audio.impacts.answers.race(x,c,run.s[0])
+}
+function other(gate:number){lies=twoIn()?lying(gate):undefined;if(lies)hears(gate,lies.by);return lies}
+wood.call=(count,run)=>{if(run!==app.run)return;app.audio.impacts.answers.race({kind:'groan',force:.35},app.course,run.s[0]);booth?.fell(run.s[0],count)}
 // Has whoever sits here ridden fewer than six rounds of this kind, in the career or outside it?
 // Then what things cost is said while they happen. Both lists are short, so the longer one counts.
 function isNew(land:boolean){
@@ -118,6 +127,9 @@ function past():Past|undefined{
  const y=app.disk.career?.state,m=y?.memory,t=app.course.entry&&y&&ticket(app.disk.career!);if(!t||!m)return
  const h=t.horse.id,one=t.stage?undefined:learned(app.disk.career!)?.then;return {rounds:rounds(m,{h}),results:results(m,{h}),fresh:t.horse.fresh,seen:one?.day===t.cls.day?one.fence:undefined}
 }
+// The pages that belong to the ring. On every other one its voices are out of earshot, also when somebody goes
+// there right from the ride.
+const rings=['results','bow','salute','honour','pause'],gone=()=>{if(!['riding','replay','away',...rings].includes(app.screen))announcer.stop()}
 // One picture of the caption after another, for as long as there are words.
 function turn(){
  if(!captions||!app.cfg.commentary){turning=false;captions?.clear();speaker.clear();return}
@@ -129,21 +141,24 @@ function turn(){
   const at=app.run.s[0]+(app.screen==='away'?extra():0)
   // While he is called in over the loudspeakers, the two at the microphone wait.
   const quiet=app.opening&&(announcer.speaking||gate.waits||!!gate.call)
-  captions.step(quiet?gate.waits?word:[]:words,quiet?performance.now()*.12:at)
+  captions.step(quiet?gate.waits?word:[]:words,quiet?performance.now()*.12:at,heard)
   // A replay speaks at its own pace only.
   if(app.screen!=='replay'||app.play&&app.seekSpeed===1)speaker.step(words,at);else speaker.stop()
   // He canters on after the finish, and what is left of the words goes with him to the page.
   if(over){ended=at;over=performance.now()}
- }else if(over&&app.screen==='honour'){
-  // At the prize-giving one man speaks, and it is the announcer.
+ }else if(over&&(app.screen==='honour'||app.screen==='home')){
+  // At the prize-giving one man speaks, and it is the announcer. On the main menu nobody hears the
+  // ring that he has left.
+  over=0;speaker.clear()
+ }else if(over&&!page&&!rings.includes(app.screen)){
   over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside);words=unseen(words,ended)}
   // After the salute of a dressage test the marks come up by themselves, and he talks on.
   if(page==='bow'&&app.screen==='results')page='results'
-  const at=ended+(performance.now()-over)*.12;captions.step(words,at);speaker.step(words,at)
+  const at=ended+(performance.now()-over)*.12;captions.step(words,at,heard);speaker.step(words,at)
  }else speaker.stop()
- if(!riding&&!(over&&app.screen===page&&performance.now()-over<10500)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
+ if(!riding&&!(over&&app.screen===page&&performance.now()-over<10500)&&!(over&&speaker.speaking&&app.screen===page)&&app.screen!=='pause'){captions.clear();speaker.clear();aside.remove();turning=false;over=0;page='';shown=undefined;gone();return}
  requestAnimationFrame(turn)
 }
 // Somebody went on to the page before the fence was shown again. Nobody talks over a picture
@@ -199,9 +214,9 @@ onRide({
   stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
   beside=new Beside();booth=new Booth(course,s,run.rec.id,undefined,called&&!town);words=booth.said;start()
  },
- event(e,run,live){if(live)booth?.event(e,run.s);if(live&&!booth&&e.type===Happens.Landing)gap(e.index)},
+ event(e,run,live){if(live)booth?.event(e,run.s);if(live&&!booth&&e.type===Happens.Landing){other(e.index);gap(e.index)}},
  step(run,live){
-  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,gap,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
+  if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,gap,beside.look(run.s,run.path[run.j],run.course),other);else if(!turning&&run!==shown)start()
   if(live&&across(run.course))starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!app.opening&&(!booth||words[0]?.until<=run.s[0]&&!speaker.speaking),el('hud'))
  },
  end(ride,run){
@@ -210,14 +225,14 @@ onRide({
    // The stand waits for the salute, and in a test to music for the last chord.
    if(done&&!run.replaying)setTimeout(()=>{if(app.lastResult===ride)app.audio.farewell(hands(marks))},run.judge!.id==='music'?2600:700)
    test.end(marks,run.s[0],done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
-  const again=prepare(ride),from=comes(run.course)+before,all=known;known=undefined
+  const again=prepare(ride),from=comes(run.course)+(again?.from??0),all=known;known=undefined
   // With nobody at the microphone the loudspeakers give the result.
   if(!booth){
    if(!app.cfg.commentary&&!run.replaying&&!run.from&&!across(run.course)&&inClass()&&aloud())setTimeout(()=>{const r=ride.result,q=result(r,run.course.limit,stage,stage!=='second'&&leads(r.score,r.time));if(q&&app.lastResult===ride)void announcer.say(...q)},1100)
    return
   }
-  booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,kind:again.d.kind,gate:again.d.gate,jump:again.d.study.effort.jump,why:spokenWhy(again.d.study)});ended=run.s[0];over=performance.now();page='';booth=undefined
+  booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,...again.say});ended=run.s[0];over=performance.now();page='';booth=undefined
   if(all&&across(run.course)&&!run.replaying)home(ride,all)
  },
- leave(){booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
+ leave(){queueMicrotask(gone);booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
 })

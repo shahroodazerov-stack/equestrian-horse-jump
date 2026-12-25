@@ -7,7 +7,7 @@ import {pane} from '../glazing'
 import {Body,along,type P3} from './body'
 import {crest,lived,lot,settled} from './lived'
 import type {Work} from './parts'
-import {habit,paint} from './surfaces'
+import {finishOf,habit,paint} from './surfaces'
 import {distant} from './sward'
 
 const {sin,cos,PI,hypot,max,min,round,atan2}=Math
@@ -18,12 +18,12 @@ export class Face{
  way(u:number,v:number,o=0):P3{return [this.c*u+this.s*o,v,-this.s*u+this.c*o]}
  // The next wall of the same house, seen from a point on this one.
  turned(u:number,v:number,o:number,by:number){return new Face(this.b,...this.at(u,v,o),this.yaw+by)}
- sheet(m:T.Material,u0:number,v0:number,u1:number,v1:number,o=0,lay:'u'|'v'='u'){if(v1-v0>1.6)this.b.wall(m,this.yaw,this.at(u0,v0,o),this.at(u1,v0,o),this.y+v0,this.y+v1,lay==='u'?this.way(1,0):this.way(0,1));this.b.quad(m,this.at(u0,v0,o),this.at(u1,v0,o),this.at(u1,v1,o),this.at(u0,v1,o),lay==='u'?this.way(1,0):this.way(0,1))}
+ sheet(m:T.Material,u0:number,v0:number,u1:number,v1:number,o=0,lay:'u'|'v'='u'){if(habit.body&&finishOf(m)==='glass'&&v1-v0<9){this.b.pane(m,this.at(u0,v0,o),this.at(u1,v0,o),v1-v0);return}if(v1-v0>1.6)this.b.wall(m,this.yaw,this.at(u0,v0,o),this.at(u1,v0,o),this.y+v0,this.y+v1,lay==='u'?this.way(1,0):this.way(0,1));this.b.quad(m,this.at(u0,v0,o),this.at(u1,v0,o),this.at(u1,v1,o),this.at(u0,v1,o),lay==='u'?this.way(1,0):this.way(0,1))}
  // skip: l r, b t, k f as in Body.slab.
  box(m:T.Material,u0:number,u1:number,v0:number,v1:number,o0:number,o1:number,skip=''){
   const b=this.b,p=(i:number,j:number,k:number)=>this.at(i?u1:u0,j?v1:v0,k?o1:o0),w=u1-u0,h=v1-v0,d=o1-o0,l=w>=h&&w>=d?this.way(1,0):h>=d?this.way(0,1):this.way(0,0,1)
   if(h>1.6){if(!skip.includes('f'))b.wall(m,this.yaw,p(0,0,1),p(1,0,1),this.y+v0,this.y+v1,l);if(d>3){if(!skip.includes('r'))b.wall(m,this.yaw+PI/2,p(1,0,1),p(1,0,0),this.y+v0,this.y+v1,l);if(!skip.includes('l'))b.wall(m,this.yaw-PI/2,p(0,0,0),p(0,0,1),this.y+v0,this.y+v1,l)}}
-  if(!skip.includes('f'))b.quad(m,p(0,0,1),p(1,0,1),p(1,1,1),p(0,1,1),l)
+  if(!skip.includes('f')){if(habit.body&&h>.5&&h<9&&w>.3&&finishOf(m)==='glass')b.pane(m,p(0,0,1),p(1,0,1),h);else b.quad(m,p(0,0,1),p(1,0,1),p(1,1,1),p(0,1,1),l)}
   if(!skip.includes('k'))b.quad(m,p(1,0,0),p(0,0,0),p(0,1,0),p(1,1,0),l)
   if(!skip.includes('t'))b.quad(m,p(0,1,1),p(1,1,1),p(1,1,0),p(0,1,0),l)
   if(!skip.includes('b'))b.quad(m,p(0,0,0),p(1,0,0),p(1,0,1),p(0,0,1),l)
@@ -45,7 +45,7 @@ export class Face{
  window(k:Work,u:number,v:number,w:number,h:number,o:{frame?:T.Material,bars?:[number,number],out?:number,wide?:number,sill?:boolean,head?:number,clear?:boolean}={}){
   const m=o.frame??paint('timber',0xf1efe7),z=o.out??.03,t=o.wide??.09,[nx,ny]=o.bars??[2,2]
   const g=new T.Group();g.position.set(...this.at(u,v+h/2,z-.02));g.rotation.y=this.yaw;(o.clear?k.glass:k.rooms).add(g);pane(g,0x5d747c,0,0,0,w,h,.02)
-  this.box(m,u-w/2-t,u-w/2,v-t,v+h+t,0,z+.05,'k');this.box(m,u+w/2,u+w/2+t,v-t,v+h+t,0,z+.05,'k');this.box(m,u-w/2,u+w/2,v+h,v+h+t+(o.head??0),0,z+.05,'klr');this.box(m,u-w/2,u+w/2,v-t,v,0,z+.05,'klr')
+  const side=habit.low?'ktb':'k';this.box(m,u-w/2-t,u-w/2,v-t,v+h+t,0,z+.05,side);this.box(m,u+w/2,u+w/2+t,v-t,v+h+t,0,z+.05,side);this.box(m,u-w/2,u+w/2,v+h,v+h+t+(o.head??0),0,z+.05,'klr');this.box(m,u-w/2,u+w/2,v-t,v,0,z+.05,'klr')
   for(let i=1;i<nx;i++)this.box(m,u-w/2+i*w/nx-.018,u-w/2+i*w/nx+.018,v,v+h,z,z+.035,'ktb');for(let i=1;i<ny;i++)this.box(m,u-w/2,u+w/2,v+i*h/ny-.018,v+i*h/ny+.018,z,z+.035,'klr')
   if(o.sill!==false)this.box(m,u-w/2-t-.06,u+w/2+t+.06,v-t-.07,v-t,0,z+.14,'k')
   if(!o.clear)lived(this,u,v,w,h,z,true)

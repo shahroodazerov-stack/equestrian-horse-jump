@@ -22,15 +22,17 @@ const {sin,cos,PI,floor,round,max,min,abs,exp}=Math
 export const row0=1.59,up=.386,back=.84
 // Top of the tread of a row, its front edge, and the line under all of them.
 export const tread=(j:number)=>row0+up*j-.012,edge=(j:number)=>-3.58-back*j
-const rake=(z:number)=>tread(0)+up*(-z+edge(0))/back
+export const rake=(z:number)=>tread(0)+up*(-z+edge(0))/back
 export const tube=()=>paint('zinc',0xb9bec0),old=()=>paint('zinc',0x8d9291),dark=()=>paint('steel',0x24282a)
 export const ply=()=>paint('timber',0xa98a5f),plank=()=>paint('timber',0x937651),batten=()=>paint('timber',0x6f5636)
 export const night=0x1d2729,pine=0x22392f,slate=0x2c3742,wine=0x4a2027
 
-// How the side of a block is closed. open: tube to be seen. cloth: to the floor. loose: one corner has come off.
-type End='open'|'cloth'|'loose'|'half'
+// How the side of a block is closed. open: tube to be seen. cloth: to the floor. loose: one corner has come off. work: palais-ends.ts.
+type End='open'|'cloth'|'loose'|'half'|'work'
 type Hole={u0:number,u1:number,from:number,to:number,name:string}
-type Block={u0:number,u1:number,first:number,last:number,aisles:number[],ends:[End,End],cloth:number,seat:number,kind:'shell'|'bench',full:number,hole?:Hole,bare?:number[],rail?:'cloth'|'tube'|'bill',unsold?:boolean,open?:boolean}
+export type Block={u0:number,u1:number,first:number,last:number,aisles:number[],ends:[End,End],cloth:number,seat:number,kind:'shell'|'bench',full:number,hole?:Hole,bare?:number[],rail?:'cloth'|'tube'|'bill',unsold?:boolean,
+ // Nothing hangs below the first row: the wall of the boxes stands there, and a cloth would show in its cupboard.
+ open?:boolean}
 const green=0x486966,blue=0x3a4d5c,grey=0x5b6260,moss=0x4d5c46
 // Side 0 is the far end with the stair, 1 the left as one rides in, 3 the right. u is x on
 // side 0, -z on side 1 and z on side 3, so the ring reaches from 42 to -60 and from -42 to 60.
@@ -40,20 +42,20 @@ export const blocks:Record<number,Block[]>={
   {u0:stairRoom+.15,u1:26.4,first:0,last:10,aisles:[],ends:['cloth','open'],cloth:pine,seat:wine,kind:'bench',full:.96,rail:'tube'},
   {u0:27.5,u1:34.4,first:3,last:11,aisles:[32.9],ends:['half','cloth'],cloth:night,seat:blue,kind:'shell',full:.96}],
  1:[
-  {u0:-47.3,u1:-37.3,first:0,last:12,aisles:[-44.1],ends:['cloth','loose'],cloth:night,seat:blue,kind:'shell',full:.97},
-  {u0:-32.5,u1:-23.4,first:0,last:13,aisles:[-25.2],ends:['open','cloth'],cloth:night,seat:green,kind:'shell',full:.96,hole:{u0:-29.9,u1:-27.9,from:4,to:8,name:'B'}},
+  {u0:-47.3,u1:-37.3,first:0,last:12,aisles:[-44.1],ends:['cloth','work'],cloth:night,seat:blue,kind:'shell',full:.97},
+  {u0:-32.5,u1:-23.4,first:0,last:13,aisles:[-25.2],ends:['open','work'],cloth:night,seat:green,kind:'shell',full:.96,hole:{u0:-29.9,u1:-27.9,from:4,to:8,name:'B'}},
   {u0:-22.5,u1:-12.1,first:0,last:7,aisles:[-18.9],ends:['open','half'],cloth:slate,seat:moss,kind:'bench',full:.96,rail:'bill'},
   {u0:-10.9,u1:-2.3,first:9,last:13,aisles:[-5.4],ends:['open','open'],cloth:night,seat:grey,kind:'shell',full:.96,rail:'tube'},
-  {u0:-.9,u1:14.5,first:0,last:12,aisles:[2.6,10.2],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.97,bare:[3]},
+  {u0:-.9,u1:14.5,first:0,last:12,aisles:[2.6,10.2],ends:['work','open'],cloth:slate,seat:green,kind:'shell',full:.97,bare:[3]},
   {u0:19.3,u1:30.5,first:0,last:12,aisles:[24.1],ends:['loose','open'],cloth:night,seat:green,kind:'shell',full:.97},
   {u0:31.3,u1:41.4,first:0,last:9,aisles:[38.2],ends:['half','cloth'],cloth:pine,seat:blue,kind:'shell',full:.96,rail:'tube'}],
  3:[
   {u0:-41.7,u1:-30.4,first:0,last:12,aisles:[-37.6],ends:['cloth','open'],cloth:slate,seat:green,kind:'shell',full:.96},
   {u0:-29.5,u1:-19.2,first:0,last:10,aisles:[-22.3],ends:['open','loose'],cloth:pine,seat:wine,kind:'bench',full:.96,rail:'tube'},
-  {u0:-14.5,u1:-5.2,first:6,last:13,aisles:[-10.9],ends:['half','open'],cloth:slate,seat:green,kind:'shell',full:.97},
+  {u0:-14.5,u1:-5.2,first:6,last:13,aisles:[-10.9],ends:['half','open'],cloth:slate,seat:green,kind:'shell',full:.97,open:true},
   {u0:-4.0,u1:5.0,first:7,last:13,aisles:[2.6],ends:['open','cloth'],cloth:pine,seat:green,kind:'shell',full:.97,hole:{u0:-2.2,u1:-.4,from:7,to:11,name:'F'},rail:'tube'},
   {u0:7.0,u1:17.7,first:0,last:13,aisles:[14.6],ends:['open','half'],cloth:night,seat:green,kind:'shell',full:.97},
-  {u0:18.5,u1:32.5,first:0,last:11,aisles:[22.0,29.8],ends:['open','cloth'],cloth:slate,seat:moss,kind:'shell',full:.97,bare:[4],hole:{u0:25.0,u1:26.9,from:3,to:7,name:'D'}},
+  {u0:18.5,u1:32.5,first:0,last:11,aisles:[22.0,29.8],ends:['open','work'],cloth:slate,seat:moss,kind:'shell',full:.97,bare:[4],hole:{u0:25.0,u1:26.9,from:3,to:7,name:'D'}},
   {u0:37.3,u1:49.2,first:0,last:12,aisles:[45.8],ends:['loose','open'],cloth:night,seat:blue,kind:'shell',full:.96},
   {u0:50.1,u1:61.0,first:0,last:7,aisles:[53.4],ends:['half','cloth'],cloth:pine,seat:grey,kind:'shell',full:.96,bare:[1]}]
 }
@@ -112,12 +114,12 @@ export function scaffold(s:Side,o:Block,i:number){
  const cols=max(2,round(w/2.35)),X=(v:number)=>o.u0+.05+(w-.1)*v/cols,frames=floor((F-Z)/1.62),fz=(f:number)=>F-.08-f*(F-Z-.16)/frames,topAt=(z:number)=>rake(z)-.30
  for(let v=0;v<=cols;v++){const x=X(v),A:P3=[x,tread(o.first)-.17,F-.02],B:P3=[x,tread(o.last)-.17,edge(o.last)-.78];if(h&&x>h.u0-.05&&x<h.u1+.05){b.bar(T0,A,[x,tread(h.from)-.4,edge(h.from)],.055,.15,false);b.bar(T0,[x,tread(h.to+1)-.17,edge(h.to+1)],B,.055,.15,false)}else b.bar(T0,A,B,.055,.15,false)
   const outer=v===0||v===cols,seen=outer||abs(x-(h?.u0??1e9))<2.4||abs(x-(h?.u1??1e9))<2.4
-  for(let f=0;f<=frames;f++){const z=fz(f),y=holed(x,z)?tread(h!.from-1)-.1:topAt(z);if(y<.4)continue;if(low&&!outer&&f%2)continue
-   if(!low&&(seen||f<2))foot(b,x,z,low);b.pipe(T0,[[x,outer?.3:.05,z],[x,y+.1,z]],.0242,outer&&!low?6:4)
+  for(let f=0;f<=frames;f++){const z=fz(f),y=holed(x,z)?tread(h!.from-1)-.1:topAt(z);if(y<.4)continue;if(low&&!outer&&(f%2||!seen&&v%2))continue
+   if(!low&&(seen||f<2))foot(b,x,z,low);b.pipe(T0,[[x,outer?.3:.05,z],[x,y+.1,z]],.0242,low?3:outer?6:4)
    if(outer||f<2)for(let l=.42;l<y-.1;l+=2)if(!low)rosette(b,x,l,z)
    // Transoms run into the depth, a brace across every second field.
-   if(f<frames){const q=fz(f+1),yq=topAt(q);for(let l=.42;l<min(y,yq)+.05;l+=2)if(outer||!(f%2))b.pipe(T0,[[x,l,z],[x,l,q]],.0242,4);if((outer?(f+i)%2===0||f===frames-1:(f+v)%4===1))b.pipe(old(),(f+v+i)%4<2?[[x+.03,.42,z],[x+.03,min(yq,2.42),q]]:[[x+.03,min(y,2.42),z],[x+.03,.42,q]],.0242,4);if(outer&&yq>4.3)b.pipe(old(),[[x+.03,2.42,z],[x+.03,min(yq,4.42),q]],.0242,4)}}}
- for(let f=0;f<=frames;f+=low?2:1){const z=fz(f),y=topAt(z);for(let l=.42;l<y;l+=2)if(f<2||f===frames||(f+round(l))%2===0){const cut=h&&z<edge(h.from)&&l>1.9;if(cut)for(const [p,q] of [[o.u0,h!.u0],[h!.u1,o.u1]])b.pipe(T0,[[p,l,z],[q,l,z]],.0242,4);else b.pipe(T0,[[o.u0,l,z],[o.u1,l,z]],.0242,4)}
+   if(f<frames&&(seen||!low)){const q=fz(f+1),n=low?3:4,yq=topAt(q);for(let l=.42;l<min(y,yq)+.05;l+=2)if(outer||!(f%2))b.pipe(T0,[[x,l,z],[x,l,q]],.0242,n);if((outer?(f+i)%2===0||f===frames-1:(f+v)%4===1))b.pipe(old(),(f+v+i)%4<2?[[x+.03,.42,z],[x+.03,min(yq,2.42),q]]:[[x+.03,min(y,2.42),z],[x+.03,.42,q]],.0242,n);if(outer&&yq>4.3)b.pipe(old(),[[x+.03,2.42,z],[x+.03,min(yq,4.42),q]],.0242,n)}}}
+ for(let f=0;f<=frames;f+=low?2:1){const z=fz(f),y=topAt(z);for(let l=.42;l<y;l+=2)if(f<2||f===frames||(f+round(l))%2===0){const cut=h&&z<edge(h.from)&&l>1.9;if(cut)for(const [p,q] of [[o.u0,h!.u0],[h!.u1,o.u1]])b.pipe(T0,[[p,l,z],[q,l,z]],.0242,low?3:4);else b.pipe(T0,[[o.u0,l,z],[o.u1,l,z]],.0242,low?3:4)}
   if(f%3===1)for(let v=f%2;v<cols;v+=3)if(!holed(X(v),z)&&!holed(X(v+1),z))b.pipe(old(),[[X(v),.42,z+.03],[X(v+1),min(y,2.42),z+.03]],.0242,4)}
  // Stairs between the seats: a half step to each row, the middle trodden pale, tape on the edge.
  const stair=1.06,rowsOf=(x:number)=>h&&x+stair/2>h.u0&&x-stair/2<h.u1
@@ -132,7 +134,7 @@ export function scaffold(s:Side,o:Block,i:number){
  // Guard rails: in front, on the slopes, and above the last row. Some crews hang one sheet from the rail to
  // the floor, others two, and then the toe board shows between them.
  // A plank more in front of the first row, or the tips of its shoes come through the cloth. High up nobody sees them, and other people's walls stand there.
- const front=F+(o.first?.10:.235),y0=tread(o.first),bays=max(1,round(w/2.07)),bx=(v:number)=>o.u0+.04+(w-.08)*v/bays,m=low?4:6
+ const front=F+(o.first?.10:.235),y0=tread(o.first),bays=max(1,round(w/2.07)),bx=(v:number)=>o.u0+.04+(w-.08)*v/bays,m=low?3:6
  for(let v=0;v<=bays;v++)b.pipe(T0,[[bx(v),y0-.3,front],[bx(v),y0+1.02,front]],.0242,m)
  b.pipe(T0,[[o.u0,y0+1.02,front],[o.u1,y0+1.02,front]],.0242,m);b.pipe(T0,[[o.u0,y0+.54,front],[o.u1,y0+.54,front]],.0242,m);b.slab(plank(),(o.u0+o.u1)/2,y0+.07,front-.03,w-.05,.15,.03,'',[1,0,0]);b.slab(plank(),(o.u0+o.u1)/2,y0-.028,F+.105,w-.03,.045,.20,'',[1,0,0])
  const single=seed%3===1&&y0>1.2&&o.rail!=='tube';for(let v=0;v<bays;v++){const x0=bx(v),x1=bx(v+1),t=lot([v,seed,9]),gone=o.bare?.includes(v)
@@ -143,8 +145,10 @@ export function scaffold(s:Side,o:Block,i:number){
  for(const [n,e] of o.ends.entries()){const u=n?1:-1,x=n?o.u1:o.u0,j0=o.first,j1=o.last,q=(j:number,v:number):P3=>[x-u*.03,tread(j)+v,edge(j)-.12]
   for(let j=j0;j<=j1;j+=2)b.pipe(T0,[q(j,-.2),q(j,1.02)],.0242,m);for(const v of [.52,1.02])b.pipe(T0,[[x-u*.03,tread(j0)+v,front],q(j0,v),q(j1,v),[x-u*.03,tread(j1)+v,Z]],.0242,m)
   const S=(t:number)=>F-.02+(Z-F)*t,high=(t:number,v:number):P3=>{const z=S(t);return [x+u*.045,rake(z)-.386+v,z]},L=F-Z,out:P3=[u,0,0]
-  if(e==='cloth'||e==='loose')canvas(b,o.cloth,t=>[x+u*.055,.05,S(u<0?t:1-t)],t=>high(u<0?t:1-t,1.0),out,L,low,{drop:e==='loose'?(u<0?1:-1):undefined,every:1.68})
-  else if(e==='half')canvas(b,o.cloth,t=>high(u<0?t:1-t,-.35),t=>high(u<0?t:1-t,1.0),out,L,low,{every:1.68})
+  // The great triangle at the side has hung in the sun more often than the skirt in front.
+  const pale=new T.Color(o.cloth).lerp(new T.Color(0x74807a),.42).getHex()
+  if(e==='cloth'||e==='loose')canvas(b,pale,t=>[x+u*.055,.05,S(u<0?t:1-t)],t=>high(u<0?t:1-t,1.0),out,L,low,{drop:e==='loose'?(u<0?1:-1):undefined,every:1.68})
+  else if(e==='half')canvas(b,pale,t=>high(u<0?t:1-t,-.35),t=>high(u<0?t:1-t,1.0),out,L,low,{every:1.68})
  }
  {const y=tread(o.last),z=Z+.02;b.pipe(T0,[[o.u0,y+1.12,z],[o.u1,y+1.12,z]],.0242,m);b.pipe(T0,[[o.u0,y+.6,z],[o.u1,y+.6,z]],.0242,4);for(let v=0;v<=bays;v++)b.pipe(T0,[[bx(v),y-.4,z],[bx(v),y+1.14,z]],.0242,m);for(let v=0;v<bays;v++){const t=lot([v,seed,3]);if(t<.14)continue;canvas(b,o.cloth,u=>[bx(v)+(bx(v+1)-bx(v))*u,y-.02,z-.03],u=>[bx(v)+(bx(v+1)-bx(v))*u,y+1.10,z-.03],[0,0,1],bx(v+1)-bx(v),low,{seed:t,drop:t>.93?1:undefined})}
   // Cloth down the back, for whoever stands behind it among the arches.

@@ -1,5 +1,5 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
-// scripts. sim/ride32.cpp is the ride itself, sim/tuning.h its numbers.
+// scripts. sim/ride33.cpp is the ride itself, sim/tuning.h its numbers.
 // Version 22 is finished and lies in sim/old.
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'

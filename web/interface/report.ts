@@ -26,6 +26,7 @@ import {minutes} from './names'
 import {measured,ridden} from './ridden'
 import {sentence,sheetOf,table as lay,type Sheet} from './sheet'
 import {splitsIn,splitsOf} from './splits'
+import {posts} from '../show/both/lead'
 import {cm,perMinute} from './trainer'
 import {wildTable} from './wild-page'
 import {instead,near,phrase,words as called} from './verdict'
@@ -40,7 +41,7 @@ const paceOf=(line:Parameters<typeof measured>[0],asked:number)=>{const q=measur
 type Leg={seconds:number,against?:number,from:string}
 function legs(q:Sheet):Map<number,Leg>&{who?:string}{
  const out:Map<number,Leg>&{who?:string}=new Map(),rows=standing()?.rows,me=rows?.find(r=>r.you),lead=rows?.find(r=>r.place===1&&!r.you)??rows?.find(r=>!r.you&&r.place),mine=splitsIn(q.ride)
- const theirs=lead?.time!==undefined&&me&&!!me.off===!!lead.off?splitsOf(q.ride.c,{name:lead.name,time:lead.time}):undefined,best=q.account.sections
+ const theirs=lead?.time!==undefined&&me&&!!me.off===!!lead.off?posts(q.ride.c,{name:lead.name,time:lead.time})??splitsOf(q.ride.c,{name:lead.name,time:lead.time}):undefined,best=q.account.sections
  mine.forEach((p,i)=>{
   if(p.num===Infinity)return
   const own=best.find((s:Section)=>s.to===String(p.num))?.best,other=theirs?.find(t=>t.num===p.num)?.section??own

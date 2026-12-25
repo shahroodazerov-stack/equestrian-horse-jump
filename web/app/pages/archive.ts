@@ -1,8 +1,7 @@
-import {say,tr} from '../../../content/text'
+import {say,spelt,tr} from '../../../content/text'
 import {stops} from '../../../content/circuit'
-import {dressage,ring,schooling} from '../../../content/courses'
+import {dressage,ring,schooling,xc} from '../../../content/courses'
 import {linked} from '../../../content/field'
-import {practice} from '../../competition'
 import {coreOf,loadCore} from '../../riding-core'
 import {Run} from '../../run'
 import {cameras} from '../../scene'
@@ -20,7 +19,7 @@ import {app,endings} from '../state'
 export function archive(){
  page('archive')
  const film:[string,string][]=[['demo0',tr`A clear round`],['demo1',tr`A rail down`],['compare',tr`Three approaches`],['recovery',tr`A refusal and a second try`],['riderclose',tr`The rider over a vertical`],['salutestudy',tr`Halt and salute`],['extension',tr`Into gallop`],['stance',tr`Into the jump`],['push',tr`Pushing off`],['rise',tr`Fold and release`],['orion',tr`The wide line`]]
- const ride=(r:Ride,i:number)=>({act:'watch'+i,name:r.c.circuit?stops[r.c.circuit.site].city:titleOf(r.c),note:[r.c.circuit?titleOf(r.c):'',r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':`${+r.result.score.toFixed(2)} / ${timeOf(r.c,r.result.time)}`:say(endings[r.result.status])].filter(Boolean).join(', ')})
+ const ride=(r:Ride,i:number)=>({act:'watch'+i,name:r.c.circuit?spelt(stops[r.c.circuit.site].city):titleOf(r.c),note:[r.c.circuit?titleOf(r.c):'',r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':`${+r.result.score.toFixed(2)} / ${timeOf(r.c,r.result.time)}`:say(endings[r.result.status])].filter(Boolean).join(', ')})
  const mine=app.disk.rides.map(ride);if(!mine.length)part=1
  listPage({title:tr`Replays`,tabs:mine.length?tabs([tr`Your rides`,tr`Studies`],part,'archived',true):'',groups:[['',part?film.map(([act,name])=>({act,name})):mine]]})
 }
@@ -158,7 +157,7 @@ on('orion',()=>{
 })
 on('recovery',()=>{
  fetch('./recovery.json').then(q=>q.json()).then(async r=>{
-  r.c=practice[4]
+  r.c=xc
   if(app.screen!=='archive')return
   await replay(r,3680);app.seekSpeed=2;(el('speedplay') as HTMLSelectElement).value='2'
  }).catch(()=>toast(tr`This practice excerpt could not be loaded.`))

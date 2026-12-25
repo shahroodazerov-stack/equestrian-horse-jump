@@ -2,7 +2,7 @@
 // before, nothing leaps from one tick to the next, no face is even or beyond what the
 // movements can bear, and brows, eyes and mouth do not start at once.
 import assert from 'node:assert/strict'
-import {blank,endOf,faceAt,fright,honest,joy,wince,type Face,type Scene} from '../../web/people/ride-face'
+import {blank,endOf,faceAt,fright,honest,joy,openOver,sideOver,wince,type Face,type Scene} from '../../web/people/ride-face'
 import {patAt,CLEAR,QUIET} from '../../web/people/ride-pat'
 import {shapes} from '../../web/people/face-shapes'
 import {schooling} from '../../content/courses'
@@ -39,13 +39,17 @@ for(const [name,list] of Object.entries(cases))for(const who of [0,1,2]){
  const a=faceAt(scene,700,state(700),who);faceAt(scene,1500,state(1500),who);assert.deepEqual(faceAt(scene,700,state(700),who),a)
 }
 // Up to a fence and over it: the lips stay closed on the way, or teeth show between them from
-// below, and press as the ground is left.
-{
+// below, and as the ground is left they part over set teeth, or over some fences they press. Of twelve fences in a row the
+// lips part over seven to ten, and one corner of the mouth pulls more than the other, now the left one and now the right one.
+for(const who of [0,1,2,3,4,5]){const n=Array.from({length:12},(_,i)=>openOver(i,who)).filter(Boolean).length;assert(n>=7&&n<=10,'rider '+who+' has the lips apart over '+n+' of twelve fences');
+ const right=Array.from({length:12},(_,i)=>sideOver(i,who)).filter(s=>s>0).length;assert(right>=4&&right<=8,'rider '+who+' always pulls the same corner')}
+const both=[0,1,2,3,4,5].filter((w,i,all)=>all.findIndex(o=>openOver(first,o)===openOver(first,w))===i);assert.equal(both.length,2)
+for(const who of both){
  const [x,y]=schooling.g[first].p,off=2000;let before:Face|undefined,open=0
  for(let n=1500;n<off+240;n++){
   const air=n>=off&&n<off+72,s=state(n,{1:x-2.1+6.2*(n-off)/120,2:y,19:air?(n-off)/120:-1,24:n<off+72?first:first+1,43:.6}),told=[{type:H.TakeOff,tick:off,index:first},{type:H.Landing,tick:off+72,index:first}].filter(e=>e.tick<=n)
-  const f=faceAt({events:told as Scene['events'],c:schooling,version:22},n,s,1);if(before)for(const k of keys){const d=Math.abs((f[k] as number)-(before[k] as number));if(k==='close')assert(d<.32);else if(d>most){most=d;where='a fence '+k+' at '+(n-off)}}
-  open=Math.max(open,n<off?f.jaw:0);if(n===off+20)assert(f.press>.35&&f.jaw<.05,'no effort in the air');if(n>off-210&&n<off)assert(!f.blinks,'a blink before the fence at '+(n-off));before=f
+  const f=faceAt({events:told as Scene['events'],c:schooling,version:22},n,s,who);if(before)for(const k of keys){const d=Math.abs((f[k] as number)-(before[k] as number));if(k==='close')assert(d<.32);else if(d>most){most=d;where='a fence '+k+' at '+(n-off)}}
+  open=Math.max(open,n<off?f.jaw:0);if(n===off+20)assert(openOver(first,who)?f.jaw>.10&&f.grin>.12&&f.press<.2:f.press>.35&&f.jaw<.05,'no effort in the air: '+[f.press,f.jaw,f.grin].map(v=>v.toFixed(3)));if(n===off+20)assert(sideOver(first,who)*(f.smileR-f.smileL)>.1&&sideOver(first,who)*(f.noseR-f.noseL)>.1,'an even mouth over a fence: '+[f.smileL,f.smileR,f.noseL,f.noseR].map(v=>v.toFixed(3)));if(n>off-210&&n<off)assert(!f.blinks,'a blink before the fence at '+(n-off));before=f
  }
  assert(open<.01,'lips on the way '+open)
 }
@@ -62,6 +66,12 @@ for(const who of [0,1,2,3,4,5]){
  const felt={joy:joy(2.6,who),fear:fright(.40,1,1),anger:wince(.55,.92,1),gone:honest(2.6)} as Record<string,Partial<Face>>,way=(a:Partial<Face>,b:Partial<Face>)=>shapes.reduce((n,k)=>n+Math.abs((a[k]??0)-(b[k]??0)),0)
  for(const [a,x] of Object.entries(felt)){assert(way(x,{})>2,a+' is too small: '+way(x,{}).toFixed(2));for(const [b,y] of Object.entries(felt))if(a!==b)assert(way(x,y)>3,`${a} looks like ${b}: ${way(x,y).toFixed(2)}`)}
  assert(felt.joy.grin!>.8&&felt.fear.wide!>.85&&felt.anger.browDownR!>.8&&felt.gone.down!>.7);assert(joy(9,who).jaw!<.15,'he shouts for ever')
+}
+// By day everybody rides with narrow eyes, at night nobody has to. A mouth that breathes between two fences is open a finger wide.
+for(const who of [0,1,2,3,4,5]){
+ const at=(night:boolean)=>faceAt({events:[],c:{...schooling,night},version:22},300,state(300,{1:schooling.g[first].p[0]-60}),who),day=at(false),dark=at(true)
+ assert(sum(day,'cheekL','cheekR','browDownL','browDownR')-sum(dark,'cheekL','cheekR','browDownL','browDownR')>.5,'round eyes in the sun');assert(day.close<.2,'eyes shut in the sun '+day.close);
+ let open=0;for(let n=300;n<900;n+=6)open=Math.max(open,faceAt({events:[],c:schooling,version:22},n,state(n,{1:schooling.g[first].p[0]-90}),who).jaw);assert(open>.045&&open<.14,'the mouth on a long way '+open)
 }
 // A round with one refusal is not clear, and its rider does not grin.
 {const scene={events:cases['a round with faults'].map((e,i)=>({...e,tick:570+30*i})) as Scene['events'],c:schooling,version:22};assert.equal(endOf(scene,900,state(900)).clean,false);assert(faceAt(scene,900,state(900),0).grin<.01)}

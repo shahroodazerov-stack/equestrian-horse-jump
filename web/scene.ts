@@ -34,13 +34,14 @@ import {venueInParts} from './venue'
 import {cameraman,type Optics} from './view/cameras'
 import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
+import {sideBySide,type Half} from './view/side-by-side'
 import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,naming,picturesOf,settled,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
-import {fitting} from './wardrobe'
+import {fitting,lookOf} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement){
@@ -68,7 +69,9 @@ export async function gameView(canvas:HTMLCanvasElement){
  // Who will ride beside you in the ring that is being built. They wait in it, hidden, and their shaders are
  // made with the others, so that nobody waits for them at the start.
  let second:{who?:Parameters<typeof rival.prepare>[3],taken?:string[]}|undefined
- const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn,camera.position)
+ const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number,ridden?:Parameters<typeof rival.show>[7])=>rival.show(sc,lightModel||model,course,s,player,turn,camera.position,ridden)
+ // Of a guest who came for one picture nothing stays in the ring.
+ const dropGhost=()=>rival.gone(true)
  // The same for the next ride in this ring, while the page of the last one stands. The next picture gives
  // them the light of the place. After it their shaders are named, and then their pictures go to the card, one with each.
  let nameless:T.Object3D|undefined,coats:T.Texture[]=[]
@@ -154,7 +157,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    })
    mats.forEach(m=>{for(const one of [m].flat())letGo(r,one);if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();if(m instanceof T.ShaderMaterial)last!.spare(m);else m.dispose()});geos.forEach(g=>g.dispose())
   }
-  rival.gone();coats=[];ahead.drop();ready.drop()
+  rival.gone();coats=[];ahead.drop();ready.drop();two?.dispose();two=undefined
   yield
   yield* making(c,h,perf,rich,light,preset)
   half=undefined
@@ -241,6 +244,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
   camera.updateMatrix()
+  // Where his eyes are beside the neck: the reins lie so that he sees them.
+  actor.root.userData.lens=cam===2?actor.root.worldToLocal(camera.position.clone()):undefined
   // What grows stands round the lens that is looking, also when somebody else has lent one.
   {const looks=guest?.eye??camera;land.blades?.update(s,looks.position);land.beds.select(looks,lines()*tier.plants)}
   land.selectSockets(guest?.eye??camera,lines())
@@ -285,6 +290,24 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(ready.open){if(optics.patient)ready.step();else ready.finish()}
   }
  }
+ // Two who ride at once. The second pair is made like the first, and lives as long as the place.
+ let two:(ReturnType<typeof sideBySide>&{horse:number})|undefined
+ function together(h:number){
+  works.finish();if(two?.horse===h){two.reset();return}
+  alone()
+  const mate=withDetail(low,()=>pair(low&&lightModel?lightModel:model,h,course.mode,low,course,false,lookOf(h))),{root}=mate
+  separate(root);thrifty(root);soakPair(root);const undo=land.indirect&&receiveLight(root,land.indirect);sc.add(root)
+  const own=sideBySide({r,scene:sc,land,first:actor,tier,rich:cinematic,light:compactVenue,software,low,optics,surface,canvas,sight,sync:syncInstances,wide:()=>wide},mate,()=>6.1,()=>47)
+  two={...own,horse:h,dispose(){own.dispose();undo?.();sc.remove(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose()})}}
+ }
+ function alone(){two?.dispose();two=undefined}
+ function drawTwo(rides:readonly [Half,Half],dt:number){
+  works.finish();if(masked){headless(actor.rider,false);masked=0}
+  mark?.(course,rides[0].s,undefined,dt);backdrop.hidden=true
+  shaders();two!.draw(rides,dt)
+  if(fresh){fresh=false;if(!software)ready.begin(readying())}
+  if(ready.open)ready.finish()
+ }
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
@@ -298,7 +321,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
-  prepareGhost,nextGhost,showGhost,expectGhost(v:typeof second){second=v},draw,syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
+  prepareGhost,nextGhost,showGhost,dropGhost,expectGhost(v:typeof second){second=v},draw,together,alone,drawTwo,get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
   get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
   get actor(){works.finish();return actor},get land(){works.finish();return land},rotate:crew.rotate,reset:crew.reset}

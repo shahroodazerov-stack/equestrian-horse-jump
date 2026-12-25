@@ -1,5 +1,6 @@
 // What a brush or a kiln has to do and a saw cannot: painted tiles, mosaic,
 // signs. One sheet of 1024 pixels for a ring, laid out in eighths, y upwards.
+import type * as T from 'three'
 import {canvasTexture,rand} from '../mesh'
 type Pen=CanvasRenderingContext2D
 type P=[number,number]
@@ -69,6 +70,12 @@ const sheets:Record<number,Record<string,Cell>>={
    c.save();for(const [t,a] of [['C',-.42],['A',-.14],['F',.14],['É',.42]] as const){c.save();c.translate(.5,.42);c.rotate(-a);say(c,t,0,.56,.23,'#d6ab52','900','Besley',.3,'#2a1a10');c.restore()}c.restore();say(c,'du Cirque',.5,.735,.10,'#d6ab52','600','Besley',.7,'#2a1a10');const q='#d6ab52';c.strokeStyle=q;c.lineWidth=.007;c.strokeRect(.045,.50,.91,H-.55);for(const [x,y] of [[.045,.50],[.955,.50],[.045,H-.05],[.955,H-.05]]){ring(c,q,.007,x+(x<.5?.045:-.045),y+(y<.8?.045:-.045),.03)}}],
   enamel:[3,3,3,1.5,(c,r)=>{plate(c,r,'#1f3f86','#f3efe2');say(c,'DÉFENSE D’AFFICHER',.5,.66,.27,'#f3efe2','700','Barlow Condensed',.84,undefined,.5);say(c,'loi du 29 juillet 1881',.5,.27,.17,'#f3efe2','500','Besley',.74,undefined,.5)}],
   street:[3,4.5,3,1.5,(c,r)=>{plate(c,r,'#1f3f86','#2f7a55');say(c,'8ᵉ Arrᵗ',.5,.80,.15,'#f3efe2','500','Besley',.4,undefined,.5);say(c,'QUAI DES ÉCUYERS',.5,.42,.31,'#f3efe2','700','Barlow Condensed',.84,undefined,.5)}],
+  // The order of the class as the office prints it, with what the ring master has struck out.
+  order:[6,2,1.5,2,(c,r)=>{const H=4/3,k='#23262a';c.fillStyle='#f1eee3';c.fillRect(0,0,1,H);say(c,'ORDRE DE PASSAGE',.5,1.255,.078,k,'700','Barlow Condensed',.86);say(c,'Grand Prix · 13 obstacles · 1 m 50',.5,1.185,.044,k,'500','Barlow Condensed',.86);line(c,k,.005,[[.07,1.145],[.93,1.145]])
+   for(let i=0;i<21;i++){const y=1.105-i*.0495;say(c,String(i+1),.105,y,.040,k,'600','Barlow Condensed',.05);for(const [a,b] of [[.16,.20+.16*r()],[.42,.12+.14*r()],[.72,.10+.09*r()]] as const){c.globalAlpha=.78;for(let x=a;x<a+b;){const w=.008+.016*r();c.fillStyle=k;c.fillRect(x,y-.009,w,.016+.006*r());x+=w+(r()<.14?.018:.005)}}c.globalAlpha=1;if([3,9].includes(i))line(c,'#b3301f',.007,[[.07,y+.006],[.5,y-.004],[.95,y+.008]]);if(i<6&&i!==3)line(c,'#2a4a9a',.007,[[.955,y-.012],[.965,y-.020],[.988,y+.016]])}
+   line(c,'#2a4a9a',.006,[[.30,.555],[.38,.585],[.36,.545],[.46,.590],[.50,.560],[.62,.590]]);const g=c.createLinearGradient(0,0,1,.2);g.addColorStop(0,'rgba(110,84,48,.24)');g.addColorStop(.35,'rgba(110,84,48,0)');c.fillStyle=g;c.fillRect(0,0,1,H);fill(c,'#7d6340',[[1,0],[.86,0],[.93,.03],[.95,.09],[1,.12]]);c.globalAlpha=.12;for(const y of [.44,.89])line(c,'#3a2a18',.010,[[0,y],[1,y+.004]]);for(let i=0;i<9;i++)disc(c,'#5a4326',r(),r()*H,.02+.05*r(),.015+.04*r(),r()*3);c.globalAlpha=1}],
+  door:[3,6,3,1,(c,r)=>{plate(c,r,'#1d4a3a','#f3efe2');c.save();c.scale(1,3);c.restore();say(c,'ENTRÉE EN PISTE',.5,.56,.46,'#f3efe2','700','Barlow Condensed',.84,undefined,.34);say(c,'cavaliers et grooms',.5,.21,.20,'#f3efe2','500','Besley',.6,undefined,.34)}],
+  silence:[0,7,3,1,(c,r)=>{plate(c,r,'#efe9d8','#8e2a22');say(c,'AU PAS',.5,.58,.58,'#8e2a22','700','Barlow Condensed',.7,undefined,.34);say(c,'passage de chevaux',.5,.20,.20,'#2a2622','500','Besley',.7,undefined,.34)}],
  },
  17:{
   tile:[0,0,2,2,(c,r)=>{c.fillStyle='#f1f0e8';c.fillRect(0,0,1,1);const b='#24509c',l='#7f9fd0'
@@ -112,7 +119,10 @@ const sheets:Record<number,Record<string,Cell>>={
 }
 const S=1024
 export const hasArt=(site:number)=>!!sheets[site]
+// The fences, the gate and the lane behind it ask one after the other. They get one sheet, until the ring goes.
+const standing=new Map<string,T.CanvasTexture>()
 export function artwork(site:number,low=false){
+ const key=site+(low?' low':''),had=standing.get(key);if(had)return had
  const px=low?512:site===5?2*S:S
  const t=canvasTexture(px,px,c=>{
   for(const [i,[x,y,w,h,paint]] of Object.values(sheets[site]).entries()){
@@ -121,7 +131,7 @@ export function artwork(site:number,low=false){
    paint(c,rand(site*97+i*13+3),w,h);c.restore()
   }
  })
- t.anisotropy=8;return t
+ t.anisotropy=8;standing.set(key,t);t.addEventListener('dispose',()=>{if(standing.get(key)===t)standing.delete(key)});return t
 }
 // Where a picture lies on the sheet, half a pixel inside its edge.
 export function pic(site:number,name:string,part:readonly [number,number,number,number]=[0,0,1,1]):[number,number,number,number]{

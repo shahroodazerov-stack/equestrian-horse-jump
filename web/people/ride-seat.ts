@@ -43,9 +43,10 @@ const low=curve([[.04,0],[.17,.9],[.45,1],[1,1],[1.3,0]])
 const slack=curve([[0,0],[.12,.35],[.30,1],[.60,1],[.85,.55],[1,.45],[1.12,.8],[1.3,.45],[1.55,0]])
 // Over the big ones the shoulders come down to the mane and the hips go up and back over the saddle: the photographs of
 // 1.50 m and more show 62 to 75 degrees where the mean of all of them is 56. In degrees, and in millimetres.
-const FAR={lean:10,lift:36,back:-40},top=curve([[.08,0],[.30,.85],[.44,1],[.60,.92],[.80,.45],[1,0]])
-// While the neck stands steeply in front of him the hands go up it, and not to his own chin.
-const climb=curve([[.02,0],[.17,1],[.32,.95],[.50,.45],[.75,.30],[.98,0]])
+const FAR={lean:12,lift:40,back:-44},top=curve([[.08,0],[.30,.85],[.44,1],[.60,.92],[.80,.45],[1,0]])
+// While the neck stands steeply in front of him the hands go up it, and not to his own chin. They go with the forehand, which
+// leaves the ground long before the hind legs have pushed: by the time of the flight itself, and not of the fold.
+const climb=curve([[0,0],[.10,.38],[.20,1.05],[.31,1.45],[.46,.95],[.61,.45],[.82,.30],[.98,0]])
 // The lower leg swings forward as the horse comes down.
 const swing=curve([[.38,0],[.72,1],[1,1],[1.12,.6],[1.32,0]])
 const heel=curve([[0,12],[.12,17],[.30,12],[.60,11],[.85,14],[1,19],[1.08,23],[1.24,17],[1.5,12]])
@@ -69,10 +70,11 @@ export type Riding={
  fold?:number                                  // from version 25 on: how far the rider himself folds, 1 is all the way
  half?:Light                                   // from version 26 on: how far he stands between the fences
  far?:number                                   // seen from outside: how far he goes with a horse that uses itself over a big fence, 0 to 1
+ fly?:number                                  // the time of the flight itself, 0 to 1; without it the clock of the fold
 }
 export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,catch:number,low:number,slack:number,heel:number,base:number,above:number,shin:number,along:number}
 export function seatOf(r:Riding):Seat{
- const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size,race=0,light=1,far=0}=r
+ const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size,race=0,light=1,far=0,fly=arc}=r
  const dress=mode===1,{walk,trot,canter,gallop}=gaits,level=mode===2?(.35*canter+.65*gallop)*light:0,out=gallop*(.3+.7*light)
  // The saddle rocks once in a canter stride and twice in the walk, see gait-trunk.ts.
  const rock=(lag:number)=>carriage*(.070+.045*gallop)*cos(phase-.754+.45*gallop-lag)
@@ -114,15 +116,16 @@ export function seatOf(r:Riding):Seat{
   const leanAt=(t:number)=>r.fold===undefined?rad*(15+(lean(t)-15)*(lean(t)>15?much:1)):rad*(15+(Math.min(lean(t),23)-15+33*Math.max(-.2,r.fold))*much)
   // Too close: thrown forward. Too far: the body stays behind and the hands slip on.
   const early=ramp(q,.02,.22)*(1-ramp(q,.45,.80)),form=early*(.13*r.deep-.22*r.long)
-  const over=far*size*clip(r.fold??1)**2*(1-r.long)
+  const over=far*(.35+.65*size)*clip(r.fold??1)**2*(1-r.long)
   pelvis=mix(pelvis,leanAt(q)-ROUND+.7*form+rad*FAR.lean*over*top(q),w);chest=mix(chest,leanAt(q-.035)+ROUND+form+rad*FAR.lean*over*top(q-.03),w)
   head*=1-w;high=mix(high,.001*lift(q)*mix(.8,1,size)*own-.02*early*r.long+.001*FAR.lift*over*top(q),w)
   ahead=mix(ahead,.001*(back(q)+FAR.back*over*top(q))+.03*early*(r.deep-r.long),w)
-  hand=mix(hand,give(q)*mix(.8,1,size),w);prop+=w*early*r.deep;down=mix(down,low(q),w);loose=mix(loose,slack(q),w);along=mix(along,far*size*(1-r.long)*climb(q),w);shin=mix(shin,swing(q)*Math.tanh(Math.max(0,-pitch)*3),w);sole=mix(sole,heel(q)*rad,w)
+  hand=mix(hand,give(q)*mix(.8,1,size),w);prop+=w*early*r.deep;down=mix(down,low(q),w);loose=mix(loose,slack(q),w);along*=1-w;shin=mix(shin,swing(q)*Math.tanh(Math.max(0,-pitch)*3),w);sole=mix(sole,heel(q)*rad,w)
  }
  // Out of the last landing first, then into this jump.
  const after=1+since/LAND
  if(after<1.63)go(after,1-ramp(after,1.14,1.62))
  if(air)go(arc,ramp(arc,0,.22))
+ if(air&&far){along=far*size*(1-r.long)*climb(fly);hand=1-(1-hand)*(1-clip(.75*along))}
  return {pelvis,chest,head,lift:high,ahead,give:hand,catch:prop,low:down,slack:loose,heel:sole,base:stand,above,shin,along}
 }

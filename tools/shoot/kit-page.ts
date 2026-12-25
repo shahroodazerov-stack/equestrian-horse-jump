@@ -13,6 +13,8 @@ import {loadTack} from '../../web/tack'
 import {loadWear} from '../../web/wear'
 import {withLite} from '../../web/lite'
 import {pair} from '../../web/pair'
+import {friend,looksOf,ready} from '../../web/show/honour/company'
+import type {Placed} from '../../web/show/honour/when'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {schooling} from '../../content/courses'
@@ -43,6 +45,8 @@ export const views:Record<string,number[]>={
  // From the saddle, as web/view/saddle.ts has it at a canter.
  eyes:[-.12,2.41,0,.88,2.142,0,60,.0005],fists:[-.17,2.55,0,.40,1.74,0,30,.0005],sleeve:[-.17,2.55,0,.22,1.80,.16,30,.0005],glove:[-.17,2.55,.02,.40,1.80,.10,11,.0005],palm:[1.0,1.95,-.35,.42,1.79,.09,11,.0005],middle:[.62,2.30,0,.40,1.76,0,24,.0005],thumb:[.30,2.35,-.45,.42,1.79,.09,12,.0005]}
 export async function open(W:number,H:number,who:number,low:boolean){
+ // A sheet waits for nothing: what the game works out in a quiet moment is there at once, and the coat is that of somebody near.
+ (globalThis as {requestIdleCallback?:unknown}).requestIdleCallback=undefined
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadWear(),loadRider(who)])
  const run=new Run(await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer()),schooling,0,1);let made=0
@@ -68,7 +72,9 @@ export async function open(W:number,H:number,who:number,low:boolean){
    const d=new T.DirectionalLight(colour,power);d.position.copy(middle).addScaledVector(dir,8);d.target.position.copy(middle);world.add(d,d.target)
    if(cast){d.castShadow=true;d.shadow.mapSize.setScalar(1024);Object.assign(d.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:.5,far:16});d.shadow.normalBias=.012;d.shadow.bias=-.00019}
   }
-  actor=pair(low?light.scene:body.scene,mount%3,mode,low,undefined,false,{mount,horse:{...horseOf(undefined,mount),...horse} as never,who,rider:{...riderOf(undefined,who),...rider} as never,work:mode===0&&'work' in rider})
+  // friend=NAME is one of the others at the prize-giving, as light as they are there.
+  if(horse.friend){const w={name:String(horse.friend),horse:'Gipping',team:'BEL',place:2,score:''} as unknown as Placed;await Promise.all([ready(),loadRider(looksOf(w).who)]);actor=friend(world,light.scene,c,w,[],undefined).actor}
+  else actor=pair(low?light.scene:body.scene,mount%3,mode,low,undefined,false,{mount,horse:{...horseOf(undefined,mount),...horse} as never,who,rider:{...riderOf(undefined,who),...rider} as never,work:mode===0&&'work' in rider})
   if(l.night){
    const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))
    for(const s of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,s[0]*s[1]>0&&s[0]>0?2.42:.9,new T.Vector3(50*s[0],19.3,57*s[1]).normalize(),s[0]>0&&s[1]>0)
@@ -81,14 +87,15 @@ export async function open(W:number,H:number,who:number,low:boolean){
    const ground=new T.Mesh(new T.CircleGeometry(38,48).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:new T.Color(.40,.325,.235),roughness:1}));ground.receiveShadow=true;world.add(ground)
   }
   subject(actor.root);world.add(actor.root)
+  const coat=actor.root.getObjectByName('Rider suit');if(coat)coat.userData.close=!low
  }
- return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number,moment?:[string,string]})=>{
+ return async(light_:string,view:string|number[],o:{tick:number,frames:number,mode:number,mount:number,horse:Record<string,unknown>,rider:Record<string,unknown>,hide?:string,over?:number,moment?:string[]})=>{
   const next=JSON.stringify([light_,o.mode,o.mount,o.horse,o.rider]),t0=performance.now()
   if(next!==key){await build(light_,o.mode,o.mount,o.horse,o.rider);key=next}
   let ride=run,tick=o.tick;if(o.over!==undefined){jump??=await leap();ride=jump.run;tick=Math.round(jump.from+(jump.to-jump.from)*o.over)}
   ride.seek(tick);const s=ride.s.slice();s[1]=s[2]=0;s[33]=0;s[3]=Math.PI/2
   // A ninth number other than nought makes a view of your own one from the saddle.
-  const mine=typeof view==='string'?/^(eyes|fists|sleeve|glove|palm|middle|thumb)$/.test(view):!!view[8];actor!.root.userData.eyes=mine;actor!.root.userData.moment=o.moment?{name:o.moment[0],t:+o.moment[1]}:undefined
+  const mine=typeof view==='string'?/^(eyes|fists|sleeve|glove|palm|middle|thumb)$/.test(view):!!view[8];actor!.root.userData.eyes=mine;actor!.root.userData.moment=o.moment?{name:o.moment[0],t:+o.moment[1],nth:+(o.moment[2]??0),side:+(o.moment[3]??1)}:undefined
   actor!.pose(s,tick/120,0,Infinity,false,ride.prepared,0,{head:0,eye:0},ride.rec.version)
   actor!.root.traverse(q=>{if(o.hide&&new RegExp(o.hide).test(q.name))q.visible=false})
   headless(actor!.person.root,mine)

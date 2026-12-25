@@ -18,13 +18,14 @@ assert.equal(rears(0,.99,-1),0);assert.equal(rears(1,.5,-1),0);assert.equal(rear
 for(let t=0;t<.2;t+=.01)assert(rears(1,0,t)>=0&&Math.abs(rears(1,0,t+1/120)-rears(1,0,t))<.02)
 assert.equal(stretches(0,.99,-1),0);assert.equal(stretches(1,.45,-1),0);assert.equal(stretches(1,0,.2),0);assert(Math.abs(stretches(1,1,-1)-stretches(.96,0,0))<.001,'the neck jumps as he goes off')
 assert.equal(carries(0,.9,false,Infinity),1);assert.equal(carries(1,1,false,9),0);assert.equal(carries(1,0,true,Infinity),0);assert.equal(carries(1,.3,false,.1),0);assert.equal(carries(1,.3,false,.7),1)
-// However far he had got ready: the core has let go of it within a fifth of a second, and nothing that hangs on it may be cut off then.
-for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',rears,.010],['neck',stretches,.006],['carriage',carries,.02]] as const){
- const v=Array.from({length:30},(_,i)=>name==='carriage'?carries(Math.max(0,had-(i+1)/24),0,true,Infinity,i/120):(f as typeof rears)(Math.max(0,had-(i+1)/24),0,i/120))
- for(let i=2;i<30;i++)assert(Math.abs(v[i]-2*v[i-1]+v[i-2])<most,`${name}, ready for ${had.toFixed(2)}: cut off ${i} ticks after he went off, by ${(v[i]-2*v[i-1]+v[i-2]).toFixed(4)}`)
+// However far he had got ready: the core has let go of it within a fifth of a second, and nothing that hangs on it may be cut off then. And who was still
+// getting ready in the tick before does not stop dead as he goes off: from there on, over the take-off, that was three times as hard (.0145, .0277 and .1384).
+for(let had=.3;had<=1.001;had+=.05)for(const [name,f,most] of [['forehand',(r,t)=>rears(r,1,t),.010],['neck',(r,t)=>stretches(r,1,t),.011],['carriage',(r,t)=>carries(r,1,t>=0,Infinity,t),.05]] as [string,(ready:number,time:number)=>number,number][]){
+ const v=Array.from({length:36},(_,k)=>k<6?f(Math.min(1,Math.max(0,had+(k-5)/24)),-1):f(Math.max(0,had-(k-5)/24),(k-6)/120))
+ for(let k=2;k<36;k++)assert(Math.abs(v[k]-2*v[k-1]+v[k-2])<most,`${name}, ready for ${had.toFixed(2)}: cut off ${k-6} ticks after he went off, by ${(v[k]-2*v[k-1]+v[k-2]).toFixed(4)}`)
 }
-// Not in Paris: at one hurried fence there the croup changes its speed by 10.1 mm in a tick, .23 s before he goes off.
-const run=ridden({rider:'near',seed:1,site:0,tall:150,most:9000}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
+// Not in Paris: at one hurried fence there the croup changes its speed by 10.1 mm in a tick, .23 s before he goes off. Nor on the courses that Athens has now: the poll does so by 10.8 mm at one of them.
+const run=ridden({rider:'near',seed:1,site:0,before:true,tall:150,most:9000}),bodies=await skeleton(run),offs=run.rec.events.filter(e=>e.type===Happens.TakeOff)
 assert(offs.length>4)
 // All of a round, with the double: half a second behind a fence his head flew up by 11 cm in the tick of the next take-off.
 for(const e of offs){

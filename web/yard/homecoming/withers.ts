@@ -6,6 +6,7 @@
 // the head goes down, and takes the skin above it along. As long as he carries his head it changes nothing.
 import * as T from 'three'
 import {V,clip} from '../../mesh'
+import {pasterns} from '../pasterns'
 
 const s3=(a:number,b:number,x:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)}
 // On the standing horse, in metres: where the band leaves the withers, where it comes to the neck, and how far it reaches.
@@ -22,11 +23,12 @@ export function bandOf(x:number,y:number,head:number){
 }
 const A=V(),B=V(),P=V(),X=V(),Y=V(),Z=V(),Q=V(),rest=new T.Matrix4().makeBasis(V(ax,ay,0),V(-ay,ax,0),V(0,0,1)).setPosition(from[0],from[1],0).invert(),now=new T.Matrix4()
 // The joint of the band for this moment: from the withers, as the back has them, to the crest, as the neck has it.
+// `loose()` calls this when every other joint has its place, so the pasterns go along here.
 export function hangs(joint:T.Bone,back:T.Matrix4,neck:readonly [T.Matrix4,number][]){
  A.set(from[0],from[1],0).applyMatrix4(back);B.set(0,0,0);Z.setFromMatrixColumn(back,2)
  for(const [m,w] of neck){B.addScaledVector(P.set(to[0],to[1],0).applyMatrix4(m),w);Z.addScaledVector(Q.setFromMatrixColumn(m,2),w)}
  X.subVectors(B,A).divideScalar(long);const thick=Math.cbrt(Math.abs(back.determinant()));Z.addScaledVector(X,-Z.dot(X)/X.lengthSq()).setLength(thick);Y.crossVectors(Z,X).setLength(thick)
- joint.matrix.multiplyMatrices(now.makeBasis(X,Y,Z).setPosition(A),rest);joint.matrixWorldNeedsUpdate=true
+ joint.matrix.multiplyMatrices(now.makeBasis(X,Y,Z).setPosition(A),rest);joint.matrixWorldNeedsUpdate=true;pasterns(joint,thick)
 }
 // Where on the seven links the band comes to the neck.
 export const lands=[to[0],to[1]] as const

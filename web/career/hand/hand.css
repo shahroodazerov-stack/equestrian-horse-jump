@@ -1,0 +1,20 @@
+/* Two ends and a line between them. The bar goes from the middle to where he is today,
+   and the thin mark is where he was when he came. */
+.campaign.onehorse .habits{overflow:visible;padding:0;margin-left:0}
+.campaign .habits section{margin:0;padding:0;max-width:46rem}
+.campaign .habits section>div{display:grid;grid-template-columns:10.4rem minmax(5rem,1fr) 10.4rem;gap:1.3rem;align-items:center;margin:0;padding:.34em 0;border:0;color:var(--soft);line-height:1.2;white-space:nowrap}
+.campaign .habits section>div span{margin:0;padding:0;color:inherit;font-size:1.1rem}
+.campaign .habits section>div span:first-child{text-align:right}
+.campaign .habits section>div .is{color:var(--white);font-weight:640}
+.habits .between{position:relative;height:.24em;background:var(--line)}
+.habits .between:before{content:'';position:absolute;left:50%;top:-.4em;bottom:-.4em;width:1px;background:var(--soft)}
+.habits .between b{position:absolute;top:0;bottom:0;background:var(--white)}
+.habits .between u{position:absolute;top:-.4em;bottom:-.4em;width:2px;margin-left:-1px;background:var(--white);opacity:.7}
+.campaign .habits p{margin:0 0 .8em;max-width:46rem}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .campaign.onehorse .habits{margin-inline:0}
+ .campaign .habits section>div{grid-template-columns:1fr 1fr;gap:.35em 1rem;padding:.5em 0}
+ .campaign .habits section>div .between{grid-row:2;grid-column:1/3}
+ .campaign .habits section>div span:first-child{text-align:left}
+ .campaign .habits section>div span:last-child{text-align:right}
+}

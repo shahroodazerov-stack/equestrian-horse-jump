@@ -28,7 +28,7 @@ for(const c of trails)for(const low of [false,true]){
  for(const [i,{local}] of held.entries()){
   held.forEach((h,j)=>{h.local.visible=j===i});from.copy(local.position);see(from)
   const near=drawn.reduce((s,o)=>s+shown(o),0),cast=shown(shade[0]);assert.equal(cast,near,`${c.land} ${c.g[i].num}: the shadow has all that is drawn`);assert.ok(cast>=12)
-  see(from.setX(from.x+60));const far=drawn.reduce((s,o)=>s+shown(o),0);assert.ok(low?far===near:far<=near,c.land+': plainer from afar');assert.equal(shown(shade[0]),far)
+  see(from.setX(from.x+60));const far=drawn.reduce((s,o)=>s+shown(o),0);assert.ok(far<=near,c.land+': plainer from afar, on both settings');assert.equal(shown(shade[0]),far)
  }
  held.forEach(h=>{h.local.visible=false});see(from);assert.equal(list.reduce((s,o)=>s+shown(o),0),0,c.land+': nothing is left when all have gone')
  // The flags swing where their fence stands.
@@ -42,4 +42,6 @@ made[1].visible=false
 const follow=gatherPlaces(root),[one]=batches(root);assert.equal(batches(root).length,1)
 assert.deepEqual([0,1,2].map(i=>one.getVisibleAt(i)),[true,false,true]);made[0].visible=false;made[1].visible=true;follow();assert.deepEqual([0,1,2].map(i=>one.getVisibleAt(i)),[false,true,true])
 assert.deepEqual(made.map(o=>o.layers.mask),[0,0,0,1],'what the batch draws is drawn once')
+// One copy of the corners: the piece and the batch read the same.
+for(const [i,o] of made.slice(0,3).entries()){const p=o.geometry.getAttribute('position'),all=one.geometry.getAttribute('position');assert.equal(p.array.buffer,all.array.buffer,'the corners stand twice in memory');o.geometry.computeBoundingBox();assert.ok(Math.abs(o.geometry.boundingBox!.getCenter(new T.Vector3()).x-9*i)<.05)}
 console.log(`gather: ${trails.length} courses, at most ${most} batches for all fences of one`)

@@ -167,5 +167,7 @@ export function bench(node:T.Group,g:Gate,low:boolean,at:(x:number,z:number)=>nu
  // middle of its foot. False where only the far form is built or the scans are not there; then the bench builds it.
  const things:{name:string,at:P,turn:number,size:readonly [number,number,number]}[]=[]
  const real=(name:string,at:P,fill:readonly [number,number,number],turn=0)=>{const own=low?undefined:sizeOf(name);if(!own)return false;things.push({name,at,turn,size:[fill[0]/own[0],fill[1]/own[1],fill[2]/own[2]]});return true}
- return {things,real,node,g,h,l,w,r,low,at,parts,slabs,k,brush,slim,deep,top,low0,log,beam,skew,stained,tri,patch,turned,disc,cask,carve,lid,sill,inside,aged,stone:(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6)=>rock(at,r,low,s,x,y,z,a,b,c,yaw,light,sharp)}
+ // What a body draws by itself, with a picture of its own.
+ const own:[T.BufferGeometry,T.Material][]=[]
+ return {v:(x:number,y:number,z:number)=>new T.Vector3(x,y,z),things,real,own,node,g,h,l,w,r,low,at,parts,slabs,k,brush,slim,deep,top,low0,log,beam,skew,stained,tri,patch,turned,disc,cask,carve,lid,sill,inside,aged,stone:(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6)=>rock(at,r,low,s,x,y,z,a,b,c,yaw,light,sharp)}
 }

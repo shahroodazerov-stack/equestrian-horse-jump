@@ -1,20 +1,21 @@
 // Shanghai, before the red pavilion. Six courses of crimson beams lie crosswise
 // on each other over the far rail, lit from inside. Long halls with swept roofs
 // of grey tile shelter the rows, a dragon wall runs between ring and garden,
-// red lanterns hang everywhere, and the towers of the city stand in the haze.
+// red lanterns hang everywhere, and behind it all lie the river and the towers.
 import * as T from 'three'
 import {group} from '../mesh'
 import type {Making} from '../tribunes'
 import {pagoda} from './behind'
 import {Body,along,type P3} from './body'
 import {herd,loft,marquee_,masts,schooling,stall,tables} from './far-end'
-import {Face,limb,membrane,neon,plan,towers,type Tier,type Tube} from './joinery'
+import {Face,limb,membrane,neon,type Tube} from './joinery'
 import {P,begin,type Work} from './parts'
 import type {Setting} from './places'
 import {aired,ripple} from './sward'
+import {plan as city,quay} from '../skyline/shanghai'
 import {paint,settle,shelter} from './surfaces'
 
-const {sin,cos,PI,abs,hypot,max,min,pow,round,floor,sqrt}=Math
+const {sin,cos,PI,abs,max,min,pow,round,floor,sqrt}=Math
 const lacquer=()=>paint('steel',0x8e1d18),wood=()=>paint('timber',0x6e241a),grey=()=>paint('stone',0x4b5254),lime=()=>paint('render',0xf4f1e8),gold=()=>paint('zinc',0xd9a748)
 
 // ---------------------------------------------------------------- the halls
@@ -125,32 +126,15 @@ function besideTheWall(k:Work,land:T.Object3D,low:boolean){
  masts(b,([[-58,-77.4],[-40.4,-77.2],[-27.8,-77.6],[23.6,-77.2],[36.6,-77.6],[49.4,-77]] as number[][]).map(([x,z])=>[x,0,z] as P3),11.5,i=>[[0xb3261c],[0xe0b456],[0x2f5b52],[0xf0e2c0,0xb3261c]][(i*3)%4],low,24)
  herd(land,[...schooling(k,{x0:5,x1:27,z0:-78.2,z1:-68.8,y:.08,sand:0xc9b48e,edge:'pole',paint:0x6d3526,poles:[[0xb3261c,0xf0e2c0],[0x2f5b52,0xf0e2c0]],gate:14,seed:24}).slice(1,3),{x:-33.6,y:.06,z:-73.4,yaw:.6,coat:.5,gait:'stand'},{x:33.4,y:.06,z:-72.8,yaw:-1.8,coat:.9,gait:'stand'}]);k.person(-32.2,.06,-72.8,false,-1.4)
 }
-// Towers of an invented bank of the river: a string of lanterns in glass, a leaf
-// that turns as it climbs, a slab with a round gate cut through it, a stepped mast.
-const skyline=():Tier[]=>{
- const list:Tier[]=[],at=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)],{sin:S,cos:C}=Math
- {const [x,z]=at(27.5,900);let y=0;for(let i=0;i<7;i++){const R=25-2.5*i,h=52-4*i,N=6;for(let s=0;s<N;s++){const r=(t:number)=>R*(.52+.48*pow(S(PI*(.08+.84*t)),.7));list.push({p:plan(x,z,r(s/N),r(s/N),20),q:plan(x,z,r((s+1)/N),r((s+1)/N),20),b:y+h*s/N,h:y+h*(s+1)/N,glass:0x6d8f9a,wall:0xd9d3c6,way:0,round:true,bay:3.4,storey:4.3,open:s<N-1})}y+=h;list.push({p:plan(x,z,R*.46,R*.46,12),b:y,h:y+5,glass:0,wall:0xb5402f,way:4,round:true});y+=5}list.push({p:plan(x,z,1.1,1.1,6),q:plan(x,z,.3,.3,6),b:y,h:y+58,glass:0,wall:0xd9d3c6,way:4})}
- {const [x,z]=at(35.5,960),N=30,H=404,leaf=(t:number)=>{const R=26*(1-.5*t**1.3),a0=t*2.1;return Array.from({length:18},(_,i)=>{const a=2*PI*i/18,r=R*(1+.17*C(3*a));return [x+r*S(a+a0),z+r*C(a+a0)]}).flat()};for(let i=0;i<N;i++)list.push({p:leaf(i/N),q:leaf((i+1)/N),b:H*i/N,h:H*(i+1)/N,glass:0x86a5ab,wall:0xe0ddd4,way:0,round:true,bay:3,storey:4.4,open:i<N-1})}
- {const [x,z]=at(31.6,840),w=21,d=9,t=-.55,c=C(t),s=S(t),pt=(u:number,v:number)=>[x+c*u+s*v,z-s*u+c*v],quad=(u0:number,u1:number,b:number,h:number)=>list.push({p:[pt(u0,-d),pt(u1,-d),pt(u1,d),pt(u0,d)].flat(),b,h,glass:0x5b7883,wall:0xcfc8ba,way:2,bay:3});quad(-w,w,0,196);const R=15,Y=214;for(let i=0;i<10;i++){const a=Y-18+i*3.6,q=(y:number)=>{const e=abs(y-Y);return e<R?sqrt(R*R-e*e):0},g=max(q(a+1.8),.4);quad(-w,-g,a,a+3.6);quad(g,w,a,a+3.6)}quad(-w,w,232,246)}
- {const [x,z]=at(42,900);let y=0;for(let i=0;i<9;i++){const R=22-1.75*i,h=42-3.2*i;list.push({p:plan(x,z,R*.92,R*.92,8),q:plan(x,z,R,R,8),b:y,h:y+h,glass:0x71807c,wall:0xc6bda6,way:2,bay:2.6});list.push({p:plan(x,z,R*1.12,R*1.12,8),b:y+h,h:y+h+1.6,glass:0,wall:0xe3d9c2,way:4});y+=h+1.6}list.push({p:plan(x,z,2.4,2.4,6),q:plan(x,z,.3,.3,6),b:y,h:y+48,glass:0,wall:0xd9d3c6,way:4})}
- for(const [a,d,r,h,g,w,k] of [[23.6,980,18,188,0x6a848c,0xc9c1b1,1],[29.8,1040,17,232,0x7d979d,0xd5cfc2,0],[33.6,1100,18,212,0x64808a,0xcbbfa9,3],[38.6,860,16,176,0x587480,0xd9d1bf,1],[40.2,1060,19,250,0x86a0a4,0xd9d6cc,0],[45,980,17,206,0x5e7983,0xc7bda9,2],[47.6,880,18,160,0x6b858c,0xd6cdba,1],[50.4,960,16,238,0x7b959b,0xdcd8ce,0],[53,900,19,170,0x5b747d,0xc9bfac,3],[56.6,940,17,214,0x79939a,0xd3ccbe,2],[60,900,18,180,0x65808a,0xd9d2c2,1],[-9.4,1040,18,214,0x74909a,0xd5cfc2,0],[-12.2,960,17,170,0x5f7a84,0xc9bfac,1],[-15.4,1020,16,236,0x86a0a6,0xdcd8ce,2],[-18.6,940,19,190,0x65808a,0xcfc6b4,3],[-22,1000,18,226,0x74909a,0xd9d6cc,0],[20.8,1080,15,206,0x74909a,0xcfc6b4,2]]){const [x,z]=at(a,d);list.push({p:plan(x,z,r,r*.82,4,a),b:0,h:h*.93,glass:g,wall:w,way:k as 0|1|2|3,storey:4.2,bay:2.4},{p:plan(x,z,r*.74,r*.6,4,a),b:h*.93,h,glass:g,wall:w,way:2,bay:3})}
- return list
-}
-// The river breathes: the feet of the towers stand in white air and their heads come out of it,
-// one bank of it thicker than the next.
-function riverAir(e:T.Mesh){
- const m=e.material as T.MeshStandardMaterial,before=m.onBeforeCompile,key=m.customProgramCacheKey()
- m.onBeforeCompile=(s,r)=>{before.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('vec3 through=exp(-far_*','vec3 up_=cameraPosition-vViewPosition*mat3(viewMatrix);far_*=1.+(2.6+1.1*sin(up_.x*.011+up_.z*.004))*exp(-max(up_.y,0.)/74.);vec3 through=exp(-far_*')}
- m.customProgramCacheKey=()=>key+'river'
-}
 function build(m:Making){
  const {k,end}=begin(m,()=>1,1409),low=m.low,land=group(m.sc),list:Lamp[]=[];land.name='Garden of the pavilion'
- crown(land,low,m.night);garden(k,low);besideTheWall(k,land,low);hang(k.b,low,list);lanterns(land,k.b,list,m.night,low);riverAir(towers(land,skyline(),{murk:m.night?3.4:6.4,k:9,lit:m.night?.5:0,name:'City in the haze'}));pagoda(land,low)
+ crown(land,low,m.night);garden(k,low);besideTheWall(k,land,low);hang(k.b,low,list);lanterns(land,k.b,list,m.night,low);pagoda(land,low)
  const root=end();root.name='Dragon wall';return root
 }
 export const shanghai:Setting={
  roofs:{1:{build:stand,way:'cast',open:shade,full:.82},3:{build:stand,way:'cast',open:shade,full:.82}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,34],halls:2,shops:1,rows:[{kind:'olive',h:13,gap:13,off:38,sides:[1,3]}],cameras:[[51.8,68.5,0]]},
- land:{mark:m=>m.k==='pavilion'?undefined:m,keep:(x,z,h)=>!(z<-60&&z>-132&&abs(x)<86)&&!(h&&z<-60&&z>-300&&abs(x)<130)&&!(z<-60&&z>-280&&abs(x+8)<86)&&!(h>40&&z<0),
+ // The river and the towers over there are web/skyline/shanghai.ts. Of the survey the near houses are left.
+ land:{quay,city,town:(b,far)=>far?undefined:b,mark:m=>m.k==='pavilion'?undefined:m,keep:(x,z,h)=>z>quay+6&&!(z<quay+62&&abs(x)>110)&&!(z<-60&&z>-132&&abs(x)<86)&&!(h&&z<-60&&z>-300&&abs(x)<130)&&!(z<-60&&z>-280&&abs(x+8)<86)&&!(h>40&&z<0),
   plants:[...[-66,-47,-9,6,40,63].map((x,i)=>({kind:'pine' as const,x,z:-84-3*abs(sin(i*3)),h:9.5+3*abs(sin(i*2.3)),w:4.4,yaw:i*2,tint:.9})),...Array.from({length:16},(_,i)=>({kind:'scrub' as const,x:-70+i*9.4,z:-76.4,h:1.5+.8*abs(sin(i*5)),w:2,yaw:i,tint:.8}))]}
 }

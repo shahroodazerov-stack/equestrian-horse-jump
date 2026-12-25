@@ -7,6 +7,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {onVenue} from '../venue/parts'
 import {strips} from './glance'
+import {thrifty} from '../lite'
 type Solid=T.Mesh<T.BufferGeometry,T.Material>
 const v=new T.Vector3()
 // The parts stay where they are for whoever asks what a fence is made of: the
@@ -48,6 +49,23 @@ export function joinStands(sc:T.Object3D){
   stand(sc,strips(new T.Mesh(g,set[0].material)),set,'Stands in one')
  }
 }
+// A pole throws the shadow of a stick with eight sides, on corners that it has already. What
+// is not round and thin, a gate or a plank, keeps all of its own.
+function sticks(list:Solid[]){
+ const out:number[]=[];let base=0,saved=false
+ for(const {geometry:g} of list){
+  const p=g.attributes.position,full=g.index!;if(!g.boundingBox)g.computeBoundingBox()
+  const lo=g.boundingBox!.min.toArray(),hi=g.boundingBox!.max.toArray(),size=hi.map((h,i)=>h-lo[i]),L=size.indexOf(Math.max(...size)),[A,B]=[0,1,2].filter(i=>i!==L),thick=Math.max(size[A],size[B])
+  if(size[L]<1.5||thick>.16||Math.min(size[A],size[B])<.6*thick||full.count<200)for(let i=0;i<full.count;i++)out.push(base+full.getX(i))
+  else{
+   const ends=[lo[L],hi[L]].map((end,e)=>Array.from({length:8},(_,k)=>{const a=k*Math.PI/4,c=Math.cos(a),s=Math.sin(a);let best=0,far=-1e9;for(let i=0;i<p.count;i++){const d=c*p.getComponent(i,A)+s*p.getComponent(i,B)-2*Math.abs(p.getComponent(i,L)-end)-(e?0:1e-6);if(d>far){far=d;best=i}}return base+best})),turn=(B-A+3)%3===1===(L===(B+1)%3)
+   for(let k=0;k<8;k++){const a=ends[0][k],b=ends[0][(k+1)%8],c=ends[1][k],d=ends[1][(k+1)%8];turn?out.push(a,b,c,b,d,c):out.push(a,c,b,b,c,d)}
+   saved=true
+  }
+  base+=p.count
+ }
+ return saved?new T.BufferAttribute(new Uint32Array(out),1):undefined
+}
 export function joinFences(sc:T.Object3D,all=true){
  const bones:T.Skeleton[]=[],made:T.Mesh[]=[]
  sc.updateMatrixWorld(true)
@@ -64,6 +82,7 @@ export function joinFences(sc:T.Object3D,all=true){
   // A pole is the only bone of its own wood.
   const o=new T.SkinnedMesh(g,set[0].material);stand(sc,o,set,'Loose poles');o.frustumCulled=false
   const s=new T.Skeleton(set as unknown as T.Bone[],set.map(()=>new T.Matrix4()));o.bind(s,new T.Matrix4());bones.push(s);made.push(o)
+  const lite=sticks(set);if(lite){g.userData={lite};thrifty(o)}
  }
  const dispose=()=>{for(const s of bones)s.dispose()}
  return {dispose,take(){dispose();for(const o of made){sc.remove(o);o.geometry.dispose()}}}

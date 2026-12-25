@@ -80,7 +80,13 @@ export function gneiss(){
  if(made)return made
  const [sheet,slopes]=wildSheets()??[null,null],m=new T.MeshStandardMaterial({roughness:.9,name:'Gneiss'});made=m
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sheet:{value:sheet},slopes:{value:slopes}})
-  s.vertexShader='attribute vec4 own;attribute vec2 axis;varying vec4 own_;varying vec2 axis_;varying vec3 up3;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nown_=own;axis_=axis;up3=normal;')
+  s.vertexShader='#ifndef USE_BATCHING\nattribute vec4 own;attribute vec2 axis;\n#endif\nvarying vec4 own_;varying vec2 axis_;varying vec3 up3;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   #ifdef USE_BATCHING
+   // A boulder of a batch (erratics.ts): its place in the stone comes from its own matrix.
+   {vec3 big_=vec3(length(batchingMatrix[0].xyz),length(batchingMatrix[1].xyz),length(batchingMatrix[2].xyz));own_=vec4(position*big_,3.+90.*fract(batchingMatrix[3].x*.137+batchingMatrix[3].z*.071));axis_=normalize(batchingMatrix[0].xz);up3=normalize(mat3(batchingMatrix)*(normal/(big_*big_)));}
+   #else
+   own_=own;axis_=axis;up3=normal;
+   #endif`)
   s.fragmentShader=`varying vec4 own_;varying vec2 axis_;varying vec3 up3;uniform highp sampler2DArray sheet,slopes;${noiseShader}
    vec3 lean_;float open_;
    vec4 tri_(sampler2DArray s,vec3 p,vec3 w,float l,vec3 dx,vec3 dy){return textureGrad(s,vec3(p.zy,l),dx.zy,dy.zy)*w.x+textureGrad(s,vec3(p.xz,l),dx.xz,dy.xz)*w.y+textureGrad(s,vec3(p.xy,l),dx.xy,dy.xy)*w.z;}

@@ -15,9 +15,12 @@
 // that were drawn before. Only by day: at night and in the hall lamps do the
 // work, and there the old light stays.
 import * as T from 'three'
+import {stops} from '../../content/circuit'
+import {turf} from '../daylit'
+import {turfAt} from '../nature/show-turf'
 import {equirect} from '../photo-sky'
 import {onVenue} from '../venue/parts'
-import {pairIn,shade} from './contact'
+import {most,pairIn,shade} from './contact'
 import {openAt} from './nooks'
 
 type Box={x:number,z:number,w:number,l:number}
@@ -52,11 +55,37 @@ const fuzz={cloth:'.90',hair:'.36',none:'0.',suit:'.90*sheens_[kind_].w',coat:'.
 // Only cloth, velvet and a coat have fibres at the outline. Leather, steel, rubber, the thread round a plait,
 // the plait itself and a single hair don't, and most of their edges lie before the horse and not before the
 // sky: there it drew a light line of dots round every plait, strap and rein, seen from the saddle.
-// Nor has skin: read as wool, a face against a low sun had thin pale lines at lids, nostrils and chin.
-const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^living-|^own-ha|^onBeforeCompile/
+ // Nor has skin: read as wool, a face against a low sun had thin pale lines at lids, nostrils and chin.
+ const plain=/^tack-(leather|steel|rein|rope|shell|guard)|^hair-\d(true|false),true,false|^single-hair|^living-|^own-ha|^onBeforeCompile|^cast-body/
 const fibres=(id:string)=>fuzz[plain.test(id)?'none':/^hide-|^hair-/.test(id)?'hair':/^tack-suit/.test(id)?'suit':/^tack-sleeve/.test(id)?'coat':'cloth']
 const pars=`
- uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;
+ uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,skyAround[9];uniform vec2 shadowTurn;uniform float evenSky,faceGleam;uniform vec4 rimA[${most}],rimB[${most}];
+ // How much of the light from behind a point of his outline reaches it: his own body, his horse and
+ // his arms may stand there. The ray goes on from the eye through the point, past the capsules.
+ float freeBehind(vec3 p,vec3 d){
+  float open=1.;
+  for(int i=0;i<${most};i++){
+   float r=rimA[i].w;if(r<=0.)break;
+   vec3 u=rimB[i].xyz-rimA[i].xyz,w=p-rimA[i].xyz;float b=dot(d,u),c=dot(u,u),q=dot(d,w),e=dot(u,w),k=max(1e-5,c-b*b);
+   float t=max(0.,(b*e-c*q)/k),s=clamp((e+b*t)/max(c,1e-5),0.,1.);t=max(0.,b*s-q);
+   float far=length(w+d*t-u*s);open*=mix(1.,smoothstep(.62,1.02,far/r),smoothstep(.02,.10,t));
+  }
+  return open;
+ }
+ // How much of the light from around a place beside him still gets, that looks along n: his horse
+ // stands on one side of whoever pins the rosette. As in web/light/contact.ts, for every direction.
+ float besidePair(vec3 p,vec3 n){
+  float open=1.;
+  for(int i=0;i<${most};i++){
+   float r=rimA[i].w;if(r<=0.)break;
+   vec3 a=rimA[i].xyz-p,b=rimB[i].xyz-p,u=b-a;float l=max(length(u),1e-4);u/=l;
+   float s0=dot(a,u),s1=s0+l;vec3 q=a-u*s0;float d2=max(dot(q,q),r*r),d=sqrt(d2);
+   float k0=d2+s0*s0,k1=d2+s1*s1,i0=(s1/k1-s0/k0)/(2.*d2)+(atan(s1/d)-atan(s0/d))/(2.*d2*d),i1=.5*(1./k0-1./k1);
+   float la=max(dot(a,a),r*r),lb=max(dot(b,b),r*r);
+   open*=1.-min(.9,.63662*r*d*max(0.,dot(q,n)*i0+dot(u,n)*i1)+.5*r*r*(max(0.,dot(a,n))/(la*sqrt(la))+max(0.,dot(b,n))/(lb*sqrt(lb))));
+  }
+  return open;
+ }
  // How much of a soft round patch of the ground lies in his own shadow.
  float ownShadow(vec2 at,float wide){
   vec2 d=at-shadowAt.xy,q=abs(vec2(dot(d,shadowTurn),dot(d,vec2(-shadowTurn.y,shadowTurn.x))));
@@ -78,6 +107,15 @@ const pars=`
 `
 const underAt={value:new T.Vector3()}
 
+// The share of the light from behind that gets past one capsule of his body to the point p of an
+// outline, going on along d. JavaScript and shader say the same, tests/light/outline.test.ts.
+export function past(p:readonly number[],d:readonly number[],a:readonly number[],c:readonly number[],r:number){
+ const dot=(u:readonly number[],v:readonly number[])=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],u=[0,1,2].map(i=>c[i]-a[i]),w=[0,1,2].map(i=>p[i]-a[i])
+ const b=dot(d,u),l=dot(u,u),q=dot(d,w),e=dot(u,w),s=min(1,max(0,(e+b*max(0,(b*e-l*q)/max(1e-5,l-b*b)))/max(l,1e-5))),t=max(0,b*s-q)
+ const far=Math.hypot(...[0,1,2].map(i=>w[i]+d[i]*t-u[i]*s))
+ return 1+(smooth(.62,1.02,far/r)-1)*smooth(.02,.10,t)
+}
+
 const done=new WeakSet<T.Material>()
 export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
@@ -87,11 +125,13 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
  // The copy of a coat that has it (web/view/ghost.ts) brings it along. Twice does not compile.
  if(id.includes('-place'))return
+ // The people who hand over the prize (web/people/cast-body.ts) stand beside him in the ring.
+ const guest=/^cast-body/.test(id)
  m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
  m.onBeforeCompile=(shader,r)=>{
-  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{bodyAt_:underAt})
+  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{skyAround:place.around,bodyAt_:underAt,rimA:shade.bodyA,rimB:shade.bodyB})
   const mirror=T.ShaderChunk.envmap_physical_pars_fragment.replaceAll('envMapRotation * reflectVec','envMapRotation * roomRay(cameraPosition-vViewPosition*mat3(viewMatrix),reflectVec)')
-  shader.fragmentShader=pars+shader.fragmentShader
+  shader.fragmentShader=(guest?'#define PLACED_\n':'')+pars+shader.fragmentShader
    // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.
    .replace(/reflectedLight\.indirectDiffuse\*=[^;]*fetchX[^;]*;/,'')
    .replace('#include <envmap_physical_pars_fragment>',mirror)
@@ -104,23 +144,36 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
      // His legs stand between the belly and the grass, and take a third of it.
-     irradiance=max(vec3(0.),shGetIrradianceAt(n_,around))+PI*(.5-.5*n_.y)*mix(1.,.55,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     irradiance=max(vec3(0.),shGetIrradianceAt(n_,skyAround))+PI*(.5-.5*n_.y)*mix(1.,.55,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
      // Light goes from hair to hair and from fold to fold before it is gone.
      irradiance*=${/^hide-|^hair-/.test(id)?'1.5':'1.2'};
+     ${guest?'float beside_=besidePair(p_,n_);irradiance*=beside_;radiance*=beside_;':''}
      #if defined( RE_IndirectSpecular )
       iblIrradiance=vec3(0.);
       // What a boot or a hoof mirrors from the ground lies partly in his shadow.
       vec3 r_=reflect(-normalize(cameraPosition-p_),n_);if(r_.y<-.05){vec2 hit_=p_.xz+r_.xz*high_/-r_.y;radiance*=1.-.72*ownShadow(hit_,.25+high_*.5);}
       #ifdef USE_ENVMAP
-      // Wool, velvet and short hair end in fibres that stand off the outline, and light from
-      // behind goes through them. At the edge the mirror looks past him at what lies there, so
-      // against a bright evening sky the edge is light and before a dark stand there is none.
-      float edge_=1.-abs(dot(geometryNormal,geometryViewDir));edge_=pow(edge_,1.8);
-      // At noon the cloth has as much light from everywhere, and the edge only shows its nap.
-      edge_*=mix(.25,1.,smoothstep(.9,2.6,PI*dot(radiance,vec3(.33))/max(1e-4,dot(irradiance,vec3(.33)))));
-      reflectedLight.indirectDiffuse+=radiance*edge_*smoothstep(.45,.80,material.roughness)*fuzz_*(1.-.75*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+      // Loose wool, velvet and short hair end in fibres that stand off the outline, and light from
+      // behind goes through them. It has to be there: the sun behind him, or a sky much brighter
+      // than what the cloth itself gets, and nothing of him or his horse in between. A sleeve before
+      // his own jacket has none. What comes through has taken on the colour of the fibre, so black
+      // stays nearly black. The band is a few hairs wide, and it follows the shape of the body: a
+      // crease in the middle of the back is no outline.
+      float edge_=1.-max(abs(dot(geometryNormal,geometryViewDir)),abs(dot(normalize(vNormal),geometryViewDir)));edge_*=edge_*edge_;edge_*=edge_;
+      if(fuzz_*edge_>.004){
+       vec3 on_=inverseTransformDirection(-geometryViewDir,viewMatrix),back_=textureCubeUV(envMap,envMapRotation*roomRay(p_,on_),.30).rgb*envMapIntensity;
+       back_*=smoothstep(1.2,3.6,PI*dot(back_,vec3(.33))/max(1e-4,dot(irradiance,vec3(.33))));
+       #if NUM_DIR_LIGHTS > 0
+        float against_=max(0.,dot(-geometryViewDir,directionalLights[0].direction));against_*=against_;against_*=against_;
+        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+         if(against_>.01)against_*=getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowIntensity,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]);
+        #endif
+        back_+=directionalLights[0].color*against_;
+       #endif
+       reflectedLight.indirectDiffuse+=back_*freeBehind(p_,on_)*edge_*fuzz_*smoothstep(.45,.80,material.roughness)*sqrt(diffuseColor.rgb)*(1.-.75*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)));
+      }
       #endif
-      ${/^living-skin/.test(id)?'radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y)*smoothstep(.30,.75,open2_);':''}
+      ${/^living-skin/.test(id)?'radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y)*smoothstep(.30,.75,open2_);':guest?'if(kind_>.5&&kind_<1.5)radiance+=(faceGleam-1.)*dot(radiance,vec3(.21,.72,.07))*vec3(1.01,1.,.97)*smoothstep(.12,.55,abs(dot(geometryNormal,geometryViewDir)))*smoothstep(.12,.70,r_.y);':''}
      #endif
     }
    `)
@@ -190,6 +243,16 @@ export function raysOf(){
  return out
 }
 
+// The paint of the turf is made for a lens that looks down on lit blades: 1.5 parts of green to one of
+// red and a third of blue. What a shirt gets from a lawn is a mixture: the blades mirror the sky over the
+// ground, dry stalks and soil lie between them, and the shade inside the sward keeps a quarter. With the
+// paint alone white breeches in the shade were yellow-green, 1.09 to 1.16 parts of green to one of red in the
+// picture, and those of twelve riders in press photographs have .97 to 1.13. So the light that comes
+// up has the colour of the turf that the stands see (web/daylit.ts), and as much of it as the place is pale.
+export function upFromTurf(place?:string):[number,number,number]{
+ const {green,pale,dry}=turfAt(place),bright=(v:readonly number[])=>.2126*v[0]+.7152*v[1]+.0722*v[2],mean=green.map((v,i)=>v+(pale[i]-v)*(.10+.45*dry)),by=.75*bright(mean)/bright(turf)
+ return turf.map((v,i)=>by*v/mean[i]) as [number,number,number]
+}
 const quad=(fragmentShader:string,uniforms:Record<string,T.IUniform>)=>{
  const tri=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}',fragmentShader:'varying vec2 at;'+fragmentShader}))
  tri.frustumCulled=false;const sc=new T.Scene();sc.add(tri);return {sc,done(){tri.geometry.dispose();(tri.material as T.Material).dispose()}}
@@ -203,6 +266,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  const old=scene.getObjectByName('Diffuse surround') as T.LightProbe|undefined
  if(low||!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
  const dress=course.mode===1,box:Box=dress?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128},eye=new T.Vector3(0,1.6,dress?-30:0)
+ const sward=!course.home&&!course.circuit?.sand&&!dress?upFromTurf(stops[course.circuit?.site??0].place):[1,1,1]
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
  // Lamps in a hall are too small for the cube. palace.ts brings a picture of them that has the right strength.
  const lamps=()=>{const t=scene.userData.hall as T.DataTexture|undefined;return t&&t.image.width===wide?t.image.data as unknown as Uint16Array:undefined}
@@ -215,7 +279,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   const far_=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,colour=far_?.color.clone(),power=sun.intensity,tone=sun.color.clone()
   const target=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),automatic=r.shadowMap.autoUpdate,hidden:T.Object3D[]=[],cap=shade.bodyA.value[0].w
   const probes=scene.children.filter((o):o is T.LightProbe=>o instanceof T.LightProbe).map(o=>[o,o.intensity] as const),env=scene.environmentIntensity
-  scene.traverse(o=>{if(o.visible&&(o===pair||skyThings.test(o.name)||o instanceof T.Sprite)){hidden.push(o);o.visible=false}})
+  scene.traverse(o=>{if(o.visible&&(o===pair||o.userData.beside||skyThings.test(o.name)||o instanceof T.Sprite)){hidden.push(o);o.visible=false}})
   const size=[Math.round(box.w/texel),Math.round(box.l/texel)] as const,half=()=>new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
   const skyOnly=half(),both=half()
   try{
@@ -227,7 +291,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
    sun.intensity=power;sun.color.copy(tone)
    ground?.dispose();ground=new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,depthBuffer:false});ground.texture.name='Light from the ground'
    // Rows run from the near corner on, as in the picture of the open sky.
-   const join=quad(`uniform sampler2D a,b;void main(){vec2 p=vec2(at.x,1.-at.y);vec3 s=max(texture2D(a,p).rgb,1e-4),t=texture2D(b,p).rgb;gl_FragColor=vec4(min(s,4.),clamp(dot(t-s,vec3(.2126,.7152,.0722))/dot(s,vec3(.2126,.7152,.0722)),0.,20.));}`,{a:{value:skyOnly.texture},b:{value:both.texture}})
+   const join=quad(`uniform sampler2D a,b;uniform vec3 sward;void main(){vec2 p=vec2(at.x,1.-at.y);vec3 s=max(texture2D(a,p).rgb,1e-4),t=texture2D(b,p).rgb;gl_FragColor=vec4(min(s*mix(vec3(1.),sward,smoothstep(1.,1.2,s.g/s.r)),4.),clamp(dot(t-s,vec3(.2126,.7152,.0722))/dot(s,vec3(.2126,.7152,.0722)),0.,20.));}`,{a:{value:skyOnly.texture},b:{value:both.texture},sward:{value:new T.Vector3(...sward)}})
    r.setRenderTarget(ground);r.render(join.sc,new T.Camera());join.done()
    const faces=cubeOf(r,scene,eye)
    // One picture of all directions: the place, and the photographed sky where nothing stands before it.
@@ -252,9 +316,10 @@ onVenue('bounce',({scene,course,low,sun})=>{
    skyOnly.dispose();both.dispose();r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
   }
  }
- const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+ const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material,o.userData.faint??[]].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
  // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
  // stand beside him on the same sand. Without this the ground gave them no light at all.
+ // So do the three who hand over the prize (`beside`, web/people/givers.ts).
  const guests=new Map<T.Object3D,T.Material[]>();let many=-1,youngest:T.Object3D|undefined
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
@@ -275,7 +340,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   if(scene.children.length!==many||scene.children[many-1]!==youngest){
    many=scene.children.length;youngest=scene.children[many-1]
    for(const [o,own] of guests)if(o.parent!==scene){guests.delete(o);coat=coat.filter(m=>!own.includes(m))}
-   for(const o of scene.children)if(o.name.startsWith('Placed ')&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
+   for(const o of scene.children)if((o.name.startsWith('Placed ')||o.userData.beside)&&!guests.has(o)){const own:T.Material[]=[];lit(o,own);guests.set(o,own);coat.push(...own)}
   }
   const at=shade.bodyAt.value,now=sky()/base;underAt.value.set(at.x,at.y,at.z)
   // What the sand gives back of the lamps that have no light of their own here.

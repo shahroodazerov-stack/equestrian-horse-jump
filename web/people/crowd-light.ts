@@ -6,6 +6,8 @@ import type {Guest} from './crowd-parties'
 
 const {floor,min,max,sin,cos,PI,ceil,sqrt}=Math
 const cell=1.6,wide=170,high=20
+// How high above the ring one looks for the low sky, and what all of it is worth beside a sky without a roof.
+const lows=[.10,.22,.34,.46,.58,.72],lowSky=.42
 // What a part of the building fills of the grid. The public and the shade of a place
 // ask for the same building one after the other: it is entered in the grid once.
 type Filled={position:unknown,version:number,index:unknown,at:readonly number[],cells:Uint32Array}
@@ -13,8 +15,9 @@ const filled=new WeakMap<T.Mesh,Filled>()
 // Count the sky above each person against roofs, decks and walls. Everything
 // solid is entered once in a coarse grid. Rays start well clear of the seats.
 // In the rain the highest thing above every spot is kept too, cell by cell.
-// `even` says that the people are points of a regular lattice.
-export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false){
+// `even` says that the people are points of a regular lattice. `sided` also counts the low sky that a roof leaves
+// free towards the ring: the front row sees most of it and the last one a slit, though the roof is above both.
+export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false,sided=false){
  const grid=new Uint8Array(wide*wide*high),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),across=new T.Vector3(),half=wide/2
  let solid=0,turn=0;const mark=new Uint16Array(grid.length),top=rain?new Float32Array(wide*wide):undefined
  sc.updateMatrixWorld(true)
@@ -90,7 +93,21 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false){
     }
     if(!hit)seen+=rays[r][3]
    }
-   open=seen/total;known.set(key,open)
+   open=seen/total
+   if(sided&&open<lowSky){
+    let free=0;const to=Math.atan2(-pz,-px)
+    for(const rise of lows)for(const turn of [-.45,0,.45]){
+     const y=sin(rise),h=cos(rise),x=h*cos(to+turn),z=h*sin(to+turn);let hit=false
+     for(const t of reach){
+      const i=floor((px+x*t)/cell+half),j=floor((py+y*t)/cell),k=floor((pz+z*t)/cell+half)
+      if(i<0||k<0||i>=wide||k>=wide||j>=tall)break
+      if(grid[i+wide*(k+wide*j)]){hit=true;break}
+     }
+     if(!hit)free++
+    }
+    open=max(open,lowSky*free/(3*lows.length))
+   }
+   known.set(key,open)
   }
   p.sky=open
  }
@@ -106,26 +123,35 @@ export function openness(sc:T.Object3D,people:Guest[],rain=false,even=false){
 // side too: that of the sun, or of the lamps that hang along one half of a hall.
 // Without it everybody is as flat as cut paper.
 export const crowdLight=`
- uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed;
+ uniform vec3 seatGlow,ringGlow;uniform float beamed,ringed,opened;
  varying vec4 around; // sky above, neighbours, height on the body, distance
- void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope,vec3 view_,vec3 sun_){
-  float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_,up_=dot(slope,viewMatrix[1].xyz),roofed=1.-smoothstep(.08,.80,around.x);
+ // How far a figure reaches out in front of itself. Cards are flat and have nothing there.
+ float ahead_=0.;
+ void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope,vec3 view_,vec3 sun_,vec3 noon_){
+  vec3 whole_=ambient;
+  float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_*(1.-.7*ahead_),up_=dot(slope,viewMatrix[1].xyz),roofed=1.-smoothstep(.08,.80,around.x);
   vec3 up3=viewMatrix[1].xyz,ring_=(viewMatrix*vec4(0.,3.,0.,1.)).xyz+view_;ring_=normalize(ring_-up3*dot(ring_,up3));vec3 beside_=cross(up3,ring_),lamp_=(ring_*.55+beside_*.85)*mix(.5,1.,roofed)*ringed+up3*.42;
   lamp_+=sun_*mix(1.15,.45,roofed*ringed);
   float side_=.5+.5*dot(slope,normalize(lamp_));side_=side_*side_*(3.-2.*side_);
   // Shoulder to shoulder there is no light between two people.
-  float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed;
+  float gap_=around.y*smoothstep(.12,.95,abs(dot(slope,beside_)))*(1.-smoothstep(.98,1.16,around.z))*ringed*(1.-.85*ahead_);
   float open_=mix(1.12,1.,around.x)*(1.-.78*deep)*(1.-.24*around.y*smoothstep(1.16,.86,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=mix(.42,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));ambient+=ambient*seatGlow*deep*.55;
+  ambient*=mix(.42+.16*ahead_,1.30,side_)*(1.-.66*gap_)*open_*1.27*(vec3(1.)+ringGlow*(.55-.45*up_+1.45*roofed));ambient+=ambient*seatGlow*deep*.55;
+  // A roof over a stand has one open side, and that is where everybody looks. The sunlit ring and the low sky stand in
+  // it, so faces, shirt fronts and hands have light while backs, laps and the gaps between two people have none. In
+  // photographs of such stands the first rows have most of it, every tenth thing is as bright as the ground outside, and half of them lie in the dark.
+  // On a grey day the sky does all of it, and the ground outside is no brighter than what stands on it.
+  float side2_=opened*ringed*(1.-smoothstep(.45,1.,around.x))*mix(.70,1.30,smoothstep(.02,.35,around.x))*smoothstep(0.,.85,dot(slope,normalize(ring_+up3*.22)))*(1.-.92*deep)*(1.-.80*gap_);
   // Lamps and a sun without a shadow map still stand above the heads.
   // Out in the country the whole sun falls on them from behind the lens, and their faces would be white paper.
   direct*=mix(1.,1.-.80*deep,beamed)*(1.-.52*gap_)*mix(.50,1.,ringed);shine*=open_*.7*side_;
+  direct+=side2_*(noon_*mix(ringGlow,vec3(dot(ringGlow,vec3(.333))),.5)*.52+whole_*mix(2.1,1.35,smoothstep(.4,2.,dot(noon_,vec3(1.))/max(1e-4,dot(whole_,vec3(1.))))));
  }`
-export const crowdLit=`{vec3 sun_=vec3(0.);
+export const crowdLit=`{vec3 sun_=vec3(0.),noon_=vec3(0.);
  #if NUM_DIR_LIGHTS>0
- sun_=directionalLights[0].direction;
+ sun_=directionalLights[0].direction;noon_=directionalLights[0].color*max(0.,dot(sun_,viewMatrix[1].xyz))*diffuseColor.rgb*RECIPROCAL_PI;
  #endif
- crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_);}`
+ crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal,vViewPosition,sun_,noon_);}`
 // Nobody is as bright as their neighbour, and no two blues are the same.
 const part=(x:number)=>((x%1)+1)%1
 export const toneOf=(phase:number)=>{const v=.72+.28*part(phase*9.73),a=part(phase*4.19)-.5,b=part(phase*6.31)-.5;return [v*(1+.13*a),v*(1+.05*b),v*(1-.13*a+.04*b)]}

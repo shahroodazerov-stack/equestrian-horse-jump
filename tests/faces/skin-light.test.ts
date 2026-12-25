@@ -17,7 +17,7 @@ test('no skin has the bright edge of wool',()=>{
  const {text,key}=skin(),found=/float fuzz_=([^;]+);/.exec(text);assert.ok(found);assert.equal(Number(found[1]),0,key)
 })
 test('the light of the place comes first, then skin says from where and in which colour, then it counts',()=>{
- const {text}=skin(),place=text.lastIndexOf('groundSeen('),own=text.lastIndexOf('irradiance*=here_*stand_'),count=text.indexOf('#include <lights_fragment_end>')
+ const {text}=skin(),place=text.lastIndexOf('groundSeen('),own=text.lastIndexOf('irradiance*=here_*mix(stand_'),count=text.indexOf('#include <lights_fragment_end>')
  assert.ok(place>0&&own>place&&count>own,[place,own,count].join())
  // What the place gives is measured before it is replaced.
  assert.ok(text.indexOf('float here_=')>place&&text.indexOf('float here_=')<own)

@@ -82,6 +82,20 @@ const scenes={
   a.nod-=.52*at-.10*sigh;a.raise-=.20*at;a.chest+=.13*at-.08*sigh+.03*out;a.shoulders+=-.018*at+.026*sigh-.008*out;a.breath+=sigh;a.pelvis-=.04*at
   const f=a.face;f.browIn+=.45*at;f.close+=.30*at+.50*span(u,1.7,.3,2.3,.4);f.blow+=.50*out;f.down+=.20*at;f.press+=.25*at*(1-out)
  }},
+ // Down on her neck with his face beside the mane, and there he stays for a while. She has done nothing wrong.
+ rests:{long:6.4,does(a,u,s,h,m){
+  const at=span(u,.10,1.0,4.70,1.05),breath=span(u,1.7,.8,2.6,.7)
+  a.pelvis+=.80*at;a.chest+=.95*at+.02*breath;a.lean+=.10*s*at;a.nod-=.32*at;a.look-=.50*s*at;a.raise-=.10*at;a.shoulders-=.010*at;a.breath+=breath
+  h.off=max(h.off,span(u,.05,.30,5.55,.45));h.lap=(h.lap??0)*(1-at);h.neck=at;h.on=[.30+.02*sin(2*PI*u/2.6)*at,-.05,.05*(1-smooth((u-1.0)/.4))+.05*smooth((u-4.75)/.5)];h.flat=mix(h.flat,1,at);h.shut=mix(h.shut,.40,at)
+  const f=a.face,word=says(u,2.9,4);f.close+=.80*span(u,.9,.4,2.7,.5)+.25*at;f.browIn+=.42*at;f.jaw+=.10*word;f.press+=.26*at*(1-clip(word));f.down+=.10*at
+ }},
+ // Two fingers under the chin: the strap has been too tight for the whole of the way, and only now he feels it.
+ strap:{long:5.0,does(a,u,s,h,m){
+  const there=span(u,.15,.65,3.05,.70),pull=hit(u,1.35,.22,.30)+hit(u,2.05,.22,.34),out=span(u,2.75,.30,3.60,.55)
+  a.nod+=.10*there+.05*pull-.16*out;a.raise+=.10*there;a.look+=-.16*s*there+.10*s*pull;a.chest+=-.05*there+.06*out;a.shoulders+=.012*there-.016*out;a.breath+=span(u,1.9,.7,2.7,.5)
+  h.off=max(h.off,span(u,0,.24,3.45,.45));h.to=[.128+.006*pull,.168-.018*pull,-.110+.012*pull];h.air=there;h.lap=(h.lap??0)*(1-there);h.flat=mix(h.flat,.2,there);h.shut=mix(h.shut,.62,there)
+  const f=a.face;f.close+=.35*there*(1-m);f.browIn+=.22*there;f.press+=.30*there*(1-out);f.jaw+=.05*pull+.05*out;f.blow+=.60*out
+ }},
  // Up into the roof, eyes shut. Then it goes on.
  sky:{long:4.4,does(a,u,s,h,m){
   const at=span(u,.05,.75,2.35,.80),out=span(u,2.2,.3,2.9,.5)
@@ -96,28 +110,29 @@ type Named=keyof typeof scenes
 // tall: how upright he is about it. much: how large he makes everything.
 type One={hand:1|-1,rests:boolean,tall:number,much:number,glad:Named[],so:Named[],low:Named[]}
 const six:readonly One[]=[
- {hand:1,rests:false,tall:.03,much:1,glad:['neck','house','puff','ears','board','clap'],so:['back','neck','puff','board'],low:['sky','neck','hangs','puff']},
- {hand:-1,rests:true,tall:-.02,much:1.12,glad:['house','clap','puff','back','neck'],so:['slap','back','neck','puff'],low:['hangs','slap','neck','back']},
- {hand:1,rests:false,tall:.02,much:.80,glad:['puff','board','neck','house','clap'],so:['board','back','puff','neck'],low:['back','hangs','neck','board']},
- {hand:1,rests:true,tall:-.05,much:.75,glad:['clap','puff','house','neck','back'],so:['puff','neck','back','board'],low:['neck','hangs','puff','sky']},
- {hand:-1,rests:true,tall:0,much:1.18,glad:['ears','house','clap','back','puff'],so:['back','slap','ears','puff'],low:['slap','hangs','back','neck']},
- {hand:1,rests:false,tall:.05,much:.90,glad:['board','neck','house','puff','clap'],so:['back','board','neck','puff'],low:['sky','board','neck','hangs']}
+ {hand:1,rests:false,tall:.03,much:1,glad:['neck','house','puff','ears','board','clap'],so:['back','neck','puff','board'],low:['sky','neck','back','hangs','strap','rests']},
+ {hand:-1,rests:true,tall:-.02,much:1.12,glad:['house','clap','puff','back','neck'],so:['slap','back','neck','puff'],low:['hangs','slap','neck','back','strap','puff']},
+ {hand:1,rests:false,tall:.02,much:.80,glad:['puff','board','neck','house','clap'],so:['board','back','puff','neck'],low:['back','hangs','neck','strap','board','rests']},
+ {hand:1,rests:true,tall:-.05,much:.75,glad:['clap','puff','house','neck','back'],so:['puff','neck','back','board'],low:['neck','hangs','strap','puff','back','sky']},
+ {hand:-1,rests:true,tall:0,much:1.18,glad:['ears','house','clap','back','puff'],so:['back','slap','ears','puff'],low:['slap','hangs','rests','back','strap','neck']},
+ {hand:1,rests:false,tall:.05,much:.90,glad:['board','neck','house','puff','clap'],so:['back','board','neck','puff'],low:['sky','board','strap','neck','back','hangs']}
 ]
 const chance=(n:number)=>{const x=sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
-// Which scene it is at t, and since when. A breath or two lies between them, never quite as long.
+// Which scene it is at t, and since when. A breath or two lies between them, never quite as long. Who has lost comes back to
+// it sooner: whoever looks up from the page at any moment can read in him how it went.
 export function sceneAt(t:number,who:number,how:Went):{name:Named,u:number}|undefined{
  const list=(six[who]??six[0])[how];let from=1.6
- for(let n=0;from<=t;n++){const name=list[n%list.length],{long}=scenes[name];if(t<from+long)return {name,u:t-from};from+=long+.7+2.2*chance(7*who+n)}
+ for(let n=0;from<=t;n++){const name=list[n%list.length],{long}=scenes[name];if(t<from+long)return {name,u:t-from};from+=long+(how==='low'?.4+1.0*chance(7*who+n):.7+2.2*chance(7*who+n))}
 }
 export function home(a:Act,t:number,who:number,how:Went){
  const one=six[who]??six[0],j=one.hand>0?1:0,h=a.hands[j],here=smooth(t/1.5),m=how==='glad'?1:how==='so'?.4:0,low=how==='low'?1:0,f=a.face
- a.long=here*(.72+.28*low);a.pelvis=here*(-.02-.08*low);a.chest=here*(-one.tall+.05*(1-m)+.13*low);a.shoulders=here*(-.004-.008*(1-m)-.018*low);a.nod=here*(.03*m-.07*(1-m)-.20*low);a.raise=here*(-.03*(1-m)-.12*low)
+ a.long=here*(.72+.28*low);a.pelvis=here*(-.02-.08*low);a.chest=here*(-one.tall+.05*(1-m)+.23*low);a.shoulders=here*(-.004-.008*(1-m)-.026*low);a.nod=here*(.03*m-.07*(1-m)-.40*low);a.raise=here*(-.03*(1-m)-.22*low)
  // He has worked: he breathes hard, and slower from breath to breath.
  const beats=.30*t+.34*15*(1-exp(-t/15)),deep=here*(.35+.65*exp(-t/22)),in_=.5-.5*Math.cos(2*PI*beats);a.breath=deep*in_*.6;a.shoulders+=.011*deep*(in_-.4);a.chest-=.022*deep*(in_-.4)
  f.jaw+=.05*deep*(1-in_)*exp(-t/14)
  if(one.rests||how==='low'&&who!==5){h.off=here;h.lap=here;h.shut=.42;h.flat=.35*here}
- // What is left in his face between the scenes.
- f.smileL+=here*m*.36;f.smileR+=here*m*.33;f.grin+=here*max(0,m-.5)*.44;f.cheekL+=here*m*.30;f.cheekR+=here*m*.30;f.browIn+=here*(.10*(1-m)+.22*low);f.press+=here*.16*(1-m);f.down+=here*.10*low
+ // What is left in his face between the scenes. Who has lost it all has no smile left from before.
+ a.hush=here*low;f.smileL+=here*m*.36;f.smileR+=here*m*.33;f.grin+=here*max(0,m-.5)*.44;f.cheekL+=here*m*.30;f.cheekR+=here*m*.30;f.browIn+=here*(.10*(1-m)+.22*low);f.press+=here*.16*(1-m);f.down+=here*.10*low
  const now=sceneAt(t,who,how);if(!now)return
  const was={...a},q=one.much;(scenes[now.name] as Scene).does(a,now.u,one.hand,h,m,who)
  // The big ones do it big. Only the trunk and the head: a hand has a place where it goes.

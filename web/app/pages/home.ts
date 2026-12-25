@@ -7,7 +7,7 @@ import {programs} from '../../competition'
 import {first,firstTime,startFirst} from '../../interface/first'
 import {barnFront} from '../../interface/barn-front'
 import {firstClass,firstNight} from '../../interface/first-class'
-import {front,now} from '../../interface/front'
+import {front,now,rides} from '../../interface/front'
 import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
 import {on} from '../actions'
@@ -15,7 +15,7 @@ import {quality,settings} from '../apply'
 import {travel} from '../../travel'
 import {presets} from '../../view/presets'
 import {autoStep} from '../../view/auto'
-import {makeReady} from '../coming'
+import {makeReady,stopReady} from '../coming'
 import {page} from '../flow'
 import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
@@ -28,7 +28,7 @@ import {pick} from './brief'
 // may not be there.
 let led:ReturnType<typeof barnFront>|undefined
 export const barn=()=>led??=barnFront()
-const over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today','cities']
+const over=['home','morning','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today','cities','rides']
 new MutationObserver(()=>{if(!led?.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))led.page();else led.close()}).observe(ui,{childList:true})
 let warm=false,fetched=false
 export function goHome(){
@@ -41,7 +41,8 @@ export function goHome(){
  // After a ride its arena simply stays.
  const {view}=app
  if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
- makeReady(coming)
+ // Back from the places the horse comes first. The place that was looked at last stays built.
+ if(barn().rested)stopReady();else makeReady(coming)
  // What a lesson at home needs is fetched while he reads the page, not when he presses.
  if(!fetched&&nextLesson()>=0){fetched=true;setTimeout(()=>{if(app.screen==='home')void travel(courses8[0]).catch(()=>{fetched=false})},900)}
  front();barn().open()
@@ -81,7 +82,8 @@ on('lesson',()=>startLesson(Math.max(0,nextLesson())))
 on('lesson*',id=>startLesson(id))
 on('home',()=>goHome())
 onScreen('home',{open:goHome})
+onScreen('rides',{open:rides})
 // The other menus keep the music of the first page, and the horse goes on
 // looking while somebody chooses.
-onScreen('home settings comp train archive pair circuit field aids controls tack level',{frame(now,dt){menuMusic();barn().frame(now,dt)}})
+onScreen('home rides settings comp train archive pair circuit field aids controls tack level',{frame(now,dt){menuMusic();barn().frame(now,dt)}})
 function menuMusic(){if((app.screen==='home'||app.backPage!=='pause')&&!app.calibrating)app.audio.loop(true,undefined)}

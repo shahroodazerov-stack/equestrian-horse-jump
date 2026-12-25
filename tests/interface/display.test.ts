@@ -1,7 +1,7 @@
 // The parts of the display while riding: the preset comes first, a part has its
 // own switch, and an old save shows what it always showed.
 import assert from 'node:assert/strict'
-import {coursesAt,visit} from '../../content/circuit'
+import {coursesAt,groundsAt,visit} from '../../content/circuit'
 import {trails} from '../../content/country'
 import {xc} from '../../content/courses'
 import {defaults,type Settings} from '../../web/controls'
@@ -20,6 +20,8 @@ assert.deepEqual(parts.filter(k=>shows(k,old({hud:1}))),['strap','number','word'
 assert.deepEqual(parts.filter(k=>shows(k,old({hud:2}))),[])
 // No gauge stands in the picture, in no mode.
 assert.ok(!Object.keys(defaults).includes('showHorse')&&!lines.Display.some(l=>/horse$/i.test(l.key)))
+// What the two in the box say is heard. Whoever would rather read it says so, and an old save has no word on it.
+assert.ok(!defaults.written&&lines.Display.some(l=>l.key==='written')&&!old({written:undefined}).written)
 // One switch hides them all and gives them back as they were.
 const c=fresh();turn(c,'showGap',1);assert.equal(valueOf(c,line('hud')),'My choice')
 turn(c,'hud',-1);assert.equal(c.hud,2);assert.equal(valueOf(c,line('showStrap')),'Off')
@@ -34,7 +36,7 @@ for(const c of [visit(coursesAt(0)[0],0,0,false),visit(coursesAt(3)[3],3,1,false
  while((i=following(c,i,wide))>=0){assert.ok(c.g[i].num>=seen.at(-1)!);seen.push(c.g[i].num);n++}
  assert.equal(new Set(seen).size,new Set(c.g.map(g=>g.num)).size,c.name);assert.ok(n>4)
 }
-const a=visit(coursesAt(0)[0],0,0,false),two=a.g.findIndex(g=>g.part===1),n=strides(a.g[two],a.g[two+1],0)!
+const a=visit(groundsAt(0)[1][0],0,0,false),two=a.g.findIndex(g=>g.part===1),n=strides(a.g[two],a.g[two+1],0)!
 assert.ok(n>1.5&&n<2.5);assert.equal(between(n),'2 strides');assert.equal(between(4.5),'4 or 5 strides');assert.equal(between(1.1),'1 stride')
 // A combination is one fence with its letters, and on the wide way with the parts of that way.
 assert.deepEqual(partsOf(a,two).map(i=>a.g[i].part),a.g.filter(g=>g.num===a.g[two].num).map(g=>g.part))

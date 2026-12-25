@@ -33,6 +33,7 @@ import {task} from './ladder-page'
 import {isFirstNight,neverAtShow} from './first-class'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {ask,walksOut} from '../show/entrance'
+import {approach} from '../show/arrival/approach'
 import {arriving,expect} from '../show/arrival/play'
 import {air,dark} from '../show/shot'
 import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
@@ -94,7 +95,7 @@ function choices():[Choice[],Choice[]]{
 const one=([act,name,state]:Choice)=>btn(act,`${name}${state?`<small>${state}</small>`:''}`,'secondary')
 const keys=(k:string,pad:number)=>`<i class="k">${k?`<kbd>${k}</kbd>`:''}</i><i class="p">${button(input.pad,pad)}</i>`
 const rows=()=>{const [first,rest]=choices();return more?rest.map(one).join(''):btn('before-ride',tr`Ride`,'primary')+first.map(one).join('')}
-const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts tabs" data-main><button data-act="enter" tabindex="-1">${keys(tr`Enter`,0)}${tr`Select`}</button><button data-act="before-less" class="${more?'':'active'}" aria-pressed="${!more}" tabindex="-1" ${more?'':'hidden'}>${keys('E',5)}${tr`Less`}</button><button data-act="before-more" class="${more?'active':''}" aria-pressed="${more}" tabindex="-1" ${more?'hidden':''}>${keys('E',5)}${tr`More`}</button><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button></div>`
+const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts tabs" data-main><button data-act="enter" tabindex="-1">${keys(tr`Enter|key`,0)}${tr`Select`}</button><button data-act="before-less" class="${more?'':'active'}" aria-pressed="${!more}" tabindex="-1" ${more?'':'hidden'}>${keys('E',5)}${tr`Less`}</button><button data-act="before-more" class="${more?'active':''}" aria-pressed="${more}" tabindex="-1" ${more?'hidden':''}>${keys('E',5)}${tr`More`}</button><button class="crumb" data-act="back" tabindex="-1"><i>${legend.back}</i>${tr`Back`}</button></div>`
 // The last show of a horse is said before the ride in one line, web/career/last.
 const lastOne=()=>{const c=app.disk.career,t=app.course.entry&&c?.state?.visit?.live?beforeLine(c):'';return t?`<p>${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`:''}
 export function before(){
@@ -104,7 +105,7 @@ export function before(){
  ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
  // The first time here the place has the picture to itself for some seconds.
- if(!low()){expect(c);ask()}
+ if(!low()){expect(c);ask();if(!there)approach(c,ui.querySelector<HTMLElement>('.before'))}
  // As soon as the crane stands there, before the line has been drawn, this place has its picture.
  const mine=++seen,stands=()=>alive()&&!arriving(),look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(stands())takeSoon('before',pic,horse,0,stands);else setTimeout(look,60)}
  if(!own)look()

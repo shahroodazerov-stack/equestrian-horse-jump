@@ -32,7 +32,7 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
  const fingers=new Map<number,[number,number]>()
  const spread=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
  // What to press, on whatever is in the player's hands now.
- const caps:[string,number,string][]=[['shutter',0,tr`Enter`],['eye',2,'F'],['bare',3,'H'],['back',1,tr`Esc`]];let hands=''
+ const caps:[string,number,string][]=[['shutter',0,tr`Enter|key`],['eye',2,'F'],['bare',3,'H'],['back',1,tr`Esc`]];let hands=''
  const label=()=>{hands=input.device;for(const [k,pad,cap] of caps)panel.querySelector(`[data-cap=${k}]`)!.innerHTML=hands==='pad'?button(input.pad,pad):hands==='touch'?'':`<kbd>${cap}</kbd>`}
  const panel=document.createElement('div');panel.className='photo'
  panel.innerHTML=`<div class="thirds" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="strip"><div class="dials" role="group" aria-label="${tr`Camera`}">${order.map(k=>`<button class="dial" role="slider" data-dial="${k}" aria-label="${name[k]}" aria-valuemin="0" aria-valuemax="${marks[k].length-1}"><span>${name[k]}</span><b></b><i aria-hidden="true"><u>${marks[k].map(()=>'<s></s>').join('')}</u></i></button>`).join('')}</div>
