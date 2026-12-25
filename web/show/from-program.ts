@@ -12,6 +12,8 @@ import type {Situation,Went} from './situation'
 const rounds=new Set([...ring,xc,...programs.flatMap(p=>p.stages)].filter(c=>c.mode!==1).map(c=>c.id))
 // Whether this is such a round. A school at home and a single exercise have no audience.
 export const inAthens=(c:Course)=>!c.entry&&!c.circuit&&!c.land&&rounds.has(c.id)
+// Across the country, in one of the lands or in Attica: a start box, and no ring to be called into.
+export const across=(c:Course)=>!!c.land||c.mode===2&&inAthens(c)
 // What the lines about such a round go by, see lines/en/rounds.ts and lines/en/program.ts.
 const kinds:Record<string,string>={jump:'title',short:'title',team:'nations',event:'threeday'}
 // Where he stands before this round. A final begins from nothing.

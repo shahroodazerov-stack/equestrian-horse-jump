@@ -35,7 +35,7 @@ import type {Said} from './commentary'
 import {fromCareer} from './from-career'
 import {fromSingle,mares} from './from-single'
 import {fromTrail} from './from-trail'
-import {fromProgram,inAthens} from './from-program'
+import {across,fromProgram,inAthens} from './from-program'
 import {gate,muster,walksOut} from './entrance'
 import {en} from './lines/en'
 import {read} from './moments'
@@ -158,14 +158,14 @@ onRide({
    test.enter();words=test.said;start();return
   }
   if(!inClass()||run.s[0]>0)return
-  gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
+  if(!across(course))gate.bell=()=>{gate.bell=undefined;app.audio.ring();caption(tr`Bell`)}
   const s=situation();if(!s)return
   if(isNew(course.mode===2))s.learner=true
   known=s
   speak(aloud()?shelf.spoken:undefined);void shelf.warm();stage=s.class.stage
-  if(course.land&&!app.again)starter.begin()
+  if(across(course)&&!app.again)starter.begin()
   // The loudspeakers say who comes in, once: not when he tries again.
-  const [call,told]=entry(s),called=app.opening&&aloud()&&announcer.long(call,told)!==undefined
+  const [call,told]=entry(s),called=!across(course)&&app.opening&&aloud()&&announcer.long(call,told)!==undefined
   if(called)gate.call=()=>void announcer.say(call,told)
   if(app.opening&&aloud()&&walksOut()){
    void shelf.warm('trainer')
@@ -182,18 +182,18 @@ onRide({
  event(e,run,live){if(live)booth?.event(e,run.s)},
  step(run,live){
   if(live&&test)test.step(run.judge!.marks,run.s[0]);else if(live)booth?.step(run.s,against,beside.look(run.s,run.path[run.j],run.course));else if(!turning&&run!==shown)start()
-  if(live&&run.course.land)starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!booth||words[0]?.until<=run.s[0]&&!speaker.speaking,el('hud'))
+  if(live&&across(run.course))starter.step(run.s[0],run.s[25]<0&&run.s[4]<1,!app.opening&&(!booth||words[0]?.until<=run.s[0]&&!speaker.speaking),el('hud'))
  },
  end(ride,run){
   if(test){test.end(ride.marks??[],run.s[0],!!run.judge?.done);test=undefined;ended=run.s[0];over=performance.now();page='';return}
   const again=prepare(ride),from=comes(run.course)+before,all=known;known=undefined
   // With nobody at the microphone the loudspeakers give the result.
   if(!booth){
-   if(!app.cfg.commentary&&!run.replaying&&!run.from&&!run.course.land&&inClass()&&aloud())setTimeout(()=>{const r=ride.result,q=result(r,run.course.limit,stage,stage!=='second'&&leads(r.score,r.time));if(q&&app.lastResult===ride)void announcer.say(...q)},1100)
+   if(!app.cfg.commentary&&!run.replaying&&!run.from&&!across(run.course)&&inClass()&&aloud())setTimeout(()=>{const r=ride.result,q=result(r,run.course.limit,stage,stage!=='second'&&leads(r.score,r.time));if(q&&app.lastResult===ride)void announcer.say(...q)},1100)
    return
   }
   booth.end(8,again&&{from:from+.3,to:from+again.seconds+.5,kind:again.d.kind,gate:again.d.gate,jump:again.d.study.effort.jump,why:spokenWhy(again.d.study)});ended=run.s[0];over=performance.now();page='';booth=undefined
-  if(all&&run.course.land&&!run.replaying)home(ride,all)
+  if(all&&across(run.course)&&!run.replaying)home(ride,all)
  },
  leave(){booth=test=undefined;starter.stop();if(!over){captions?.clear();speaker.clear()}}
 })
