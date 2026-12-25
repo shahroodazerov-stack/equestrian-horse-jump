@@ -3,7 +3,7 @@ import {take} from '../focus'
 import {clip} from '../mesh'
 import {shown as optionText} from '../options'
 import {icon,panel,ui} from '../ui'
-import {checked} from '../vault'
+import {rescued} from '../vault'
 import {quality,settings} from './apply'
 import {action,confirmation,page,unlock} from './flow'
 import {primary,toast} from './format'
@@ -42,8 +42,12 @@ ui.addEventListener('change',async e=>{
  if(b.id==='regionpick'){app.region=+b.value;fieldSchool()}
  if(b.id==='file'&&b.files?.length){
   app.pending=undefined
-  try{app.pending=checked(JSON.parse(await b.files[0].text()));confirmation('import',tr`Replace the save?`,tr`${counted(app.pending.rides.length,'ride')} in the file. Everything saved here is replaced.`,'commit',tr`Replace`,'settings')}
-  catch{toast(tr`The file is damaged or from another version.`)}
+  try{
+   const {disk,lost}=rescued(JSON.parse(await b.files[0].text()))
+   if(lost&&!disk.career&&!disk.rides.length&&!Object.keys(disk.best).length)throw Error('Nothing in it')
+   app.pending=disk
+   confirmation('import',tr`Replace the save?`,tr`${counted(disk.rides.length,'ride')} in the file. Everything saved here is replaced.`+(lost?' '+tr`Part of the file cannot be read and is left out.`:''),'commit',tr`Replace`,'settings')
+  }catch{toast(tr`The file is damaged or from another version.`)}
  }
 })
 function keyDown(e:KeyboardEvent){
