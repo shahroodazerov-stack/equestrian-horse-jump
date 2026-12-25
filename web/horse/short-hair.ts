@@ -45,7 +45,7 @@ export const combing=`
  vec2 strand_(vec2 at,float turn_,vec2 k_,vec2 off_,vec2 gx,vec2 gy){
   float a_=turn_*${(2*Math.PI/turns).toFixed(7)};vec2 u_=vec2(cos(a_),sin(a_)),v_=vec2(-u_.y,u_.x);k_*=${(1/(N*cell)).toFixed(4)};
   return textureGrad(strands,vec2(dot(at,u_),dot(at,v_))*k_+turn_*vec2(.371,.617)+off_,vec2(dot(gx,u_),dot(gx,v_))*k_*.56,vec2(dot(gy,u_),dot(gy,v_))*k_*.56).rg;}
- vec2 lock_(vec2 at,float turn_,float n_,vec2 gx,vec2 gy){return strand_(at,turn_,vec2(exp2(-.30*n_),exp2(-n_)),n_*vec2(.137,.291),gx,gy);}
+ vec2 bundle_(vec2 at,float turn_,float n_,vec2 gx,vec2 gy){return strand_(at,turn_,vec2(exp2(-.30*n_),exp2(-n_)),n_*vec2(.137,.291),gx,gy);}
  vec2 over_(vec2 a,vec2 b,float much){return mix(a,b,smoothstep(-.10,.10,(b.y-a.y)*.5+much*1.2-.6));}
  void laid_(int view_,vec3 R,vec3 lay,vec3 gx,vec3 gy,out vec2 at_,out vec2 way,out vec2 ux,out vec2 uy){
   if(view_==2){at_=R.xy;way=lay.xy;ux=gx.xy;uy=gy.xy;}
@@ -57,8 +57,8 @@ export const combing=`
  vec3 combed(int view_,vec3 R,vec3 lay,vec3 gx,vec3 gy,float size_){
   vec2 at_,way,ux,uy,o=vec2(.5),w=o;laid_(view_,R,lay,gx,gy,at_,way,ux,uy);TURNED(way);
   float n_=floor(size_),wide_=smoothstep(.30,.70,size_-n_);
-  #define FINE(t) lock_(at_,t,n_,ux,uy)
-  #define WIDE(t) lock_(at_,t,n_+1.,ux,uy)
+  #define FINE(t) bundle_(at_,t,n_,ux,uy)
+  #define WIDE(t) bundle_(at_,t,n_+1.,ux,uy)
   if(wide_<.98){CROSSED(o,FINE)}
   if(wide_>.02){CROSSED(w,WIDE)o=wide_<.98?over_(o,w,wide_):w;}
   float turned_=abs(fract(o.y*3.+.25)-.5)*4.-1.;
