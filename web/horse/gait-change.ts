@@ -150,6 +150,8 @@ export function stillThere(s:Float32Array,version:number):{s:Float32Array,left:n
 }
 // How ready he is to take off (36). The core lets go of that at a no as fast as it was growing the tick before, and croup, back and
 // neck hang on it. A body gathers itself a little farther, comes to rest and only then lets go.
+// When he puts in one more short stride after all, the core lets go of it and takes it up again from one tick to the next, and the croup
+// stopped dead there: going down it is the mean of the last eighth of a second.
 export function readiness(s:Float32Array,version:number){
  if(version<26||s[19]>=0)return s[36]
  const {lost}=changeOf(s,version),own=Math.max(s[36],steady(s,36)),on=lost?.grew&&lost.grew>0?1-smooth(lost.since*120/18):0

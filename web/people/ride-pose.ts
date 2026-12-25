@@ -191,8 +191,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
   const told_=look.rider,sight=told_??{head:0,chest:0,hips:0}
   person.root.userData.stands=half?.up??0
-  const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,field:xc,own:!!aid})
-  const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*leadOf(s[8],way?.changed)*carriage,who),down=air?1-ramp(arc,0,.2):1
+  const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,earlier:way?.earlier,field:xc,own:!!aid})
+  const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*leadOf(s[8],way?.changed,0,way?.earlier)*carriage,who),down=air?1-ramp(arc,0,.2):1
   for(const k in wave_)wave_[k as keyof typeof wave_]*=down*(dress?.3:1)
   const across=behind.across+.010*bend
   sit.lift+=wave_.drop+habits[who].deep;sit.pelvis+=wave_.pelvis;sit.chest+=wave_.chest+early(air?prepared*(1-ramp(arc,0,.35)):Math.min(s[36],prepared),who);sit.heel+=wave_.heel;sit.head+=wave_.nod

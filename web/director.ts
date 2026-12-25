@@ -4,6 +4,7 @@
 // rules in words.
 import type {Course} from '../content/courses'
 import type {Ride} from './vault'
+import {open} from './show/ground'
 import type {Decisive} from './show/replay/decisive'
 import type {At,Effort,Stock} from './show/replay/stock'
 import {close,corner,head,low,on,over,riding,row,side,sight,wide,type Found,type Look,type Shot} from './show/replay/shots'
@@ -80,7 +81,7 @@ function comes(c:Course,shot:Shot,film:Stock,from:number,to:number,turned=.25){
  return good>=all*.8
 }
 // How much of a stretch of the ride a shot really shows: the horse is in the frame, and
-// nothing stands before it.
+// nothing stands before it, neither a fence nor a tree in its tub.
 export function shows(c:Course,shot:Shot,film:Stock,from:number,to:number,step=12){
  const lens=!shot.eye&&shot.cam>=tv.fence?crew(shot,c,film):undefined
  if(!shot.eye&&!lens&&!beside[shot.cam])return 1
@@ -92,7 +93,7 @@ export function shows(c:Course,shot:Shot,film:Stock,from:number,to:number,step=1
   if(shot.cam===tv.fence&&!film.efforts.some(q=>t>=q.lift+.45*(q.down-q.lift)&&t<=q.down))continue
   const h=film.body(t),f=e.to.map((v,i)=>v-e.at[i]),p=h.map((v,i)=>v-e.at[i]),n=Math.hypot(...f)
   const deep=(f[0]*p[0]+f[1]*p[1]+f[2]*p[2])/n,off=Math.sqrt(Math.max(0,p.reduce((q,v)=>q+v*v,0)-deep*deep)),half=Math.tan(e.fov*Math.PI/360)*16/9
-  all++;if(deep>1.5&&off<deep*half*.86&&sight(c,e.at,[h[0],h[1]+.2,h[2]],own(film,t))>-.05)good++
+  all++;if(deep>1.5&&off<deep*half*.86&&sight(c,e.at,[h[0],h[1]+.2,h[2]],own(film,t))>-.05&&open(c,e.at,[h[0],h[1]+.2,h[2]])>-.05)good++
  }
  return all?good/all:0
 }

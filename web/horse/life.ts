@@ -132,8 +132,8 @@ export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number,held
 export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32]){
  const {events,c,version,steps}=ride;way.told=ride;watch(way,events,s,version)
  way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank],freed(s,version))
- const ago=(type:number)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
- way.changed=ago(H.LeadChange)
+ const ago=(type:number,nth=0)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]||nth-->0))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
+ way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
  // What the clock of the ground lacks after a landing: jump/landing.ts.
  way.touched=0
  if(version>=strides&&c.mode!==2&&s[19]<0){const l=lastOf(events,H.Landing,s[0]),off=l&&lastOf(events,H.TakeOff,l.tick);if(off)way.touched=slack(off.tick,l.tick,s[43])}
@@ -156,7 +156,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   if(version>=strides&&c.mode!==2&&!e.side&&ran)feet.held=halt(refused,v,far)
  }
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
-  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood,ran:fast,version})
+  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,earlier:way.earlier,stopped:refused,stood,ran:fast,version})
   country(m,s,free,{c,landed:ago(H.Landing),version})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
   const flying=c.mode!==2&&s[19]>=0,land=flying?(s[19]-1)*s[43]:ago(H.Landing)+(way.touched??0);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,flying?c.g[s[46]||s[24]]?.h??1:over(events,s[0],c),version,c.mode!==2);goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)quartersOf(m,s,free,version,way.manner.croup);else schooled(m,s,free,version)

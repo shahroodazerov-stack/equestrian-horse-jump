@@ -15,7 +15,7 @@ export function settle(rate=6.5,ear=13){
    const goal=w[key],idle=(key==='look'?now.heed:now.near)!<.02;if(goal)at[key]=at[key]&&!idle?at[key]!.lerp(goal,k):goal.clone()
    out[key]=at[key]?.clone()
   }
-  for(const s of [0,1] as const){const p=w.hark?.[s];if(p)from[s]=p.clone();heard[s]+=((p?1:0)-heard[s])*e}
+  for(const s of [0,1] as const){const p=w.hark?.[s];if(p)from[s]=p.clone();heard[s]+=((p?w.harken?.[s]??1:0)-heard[s])*e}
   out.hark=[from[0],from[1]];out.harken=[heard[0],heard[1]];first=false;return out
  }
 }

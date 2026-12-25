@@ -258,7 +258,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
 // told is the ride on the picture, for the rider's side of its events. fallen says where in
 // the world a rider who has come off is, and for how many seconds: for cameras and light.
-// changed is the time since the canter last changed its lead, in seconds. went is the last
+// changed is the time since the canter last changed its lead, in seconds, earlier since the change before that one. went is the last
 // tick at which he was seen going (life.ts).
 export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
 // back is how the place under the saddle moves with the stride, filled in by every pose: rise up,
@@ -269,7 +269,7 @@ export type Back={rise:number,push:number,roll:number,side:number,turn:number,ac
 // The rider on foot beside the horse: his joints in the world, where the irons hang, where he
 // holds each rein, and what his face does. See web/career/last/afoot.ts.
 export type Afoot=(frame:import('../people/ride-fall').Frame,clock:number)=>{body:import('../people/ride-fall').Body,irons:import('three').Matrix4[],reins:import('three').Vector3[],sag?:number,flat?:readonly number[],gaze?:number,raise?:number,face?:Partial<import('../people/ride-face').Face>}
-export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,touched?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,earlier?:number,touched?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},afoot?:Afoot,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 // How hard the horse on the picture is blowing out just now, for the ear (Impacts.blows).
 export const puffOf=(actor?:{root:import('three').Object3D}):number=>(actor?.root.userData.way as Way|undefined)?.mood.puff??0
 const waiting:((way:Way,course?:Course)=>void)[]=[]

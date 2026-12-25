@@ -19,7 +19,7 @@ import {articulate} from './anatomy'
 import {fit} from './fit'
 import {hide} from './hide'
 import {breathing} from './coat'
-import {eyes} from './eyes'
+import {eyes,lashOf} from './eyes'
 import {gazing} from './horse/gaze'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
@@ -122,7 +122,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const tack=saddlery(horse,{turnout,leather,team:atWork?'':kit.team,number:atWork?0:kit.number,mode,low})
  root.add(tack);if(bonnet){const knit=tack.getObjectByName('Tack knit') as T.SkinnedMesh|undefined;if(knit)sleeved(knit)}
  const ears=[new T.Euler(),new T.Euler()],shells=earsOf(horse.skeleton);shells.set([fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])],8)
- const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)
+ const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze,lashOf(turnout.coat))
  const feet=[0,1,2,3].map(()=>group(root))
  // Nobody plaits for the cross-country. A hogged mane has nothing to plait.
  const plaited=turnout.mane!=='hogged'&&(dress||mode!==2&&turnout.mane==='plaited')

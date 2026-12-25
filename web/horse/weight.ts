@@ -16,7 +16,7 @@
 // Pure functions of the state and of the seconds since the landing. By eye, from slow films.
 import {clip} from '../mesh'
 import {holds,since as strides} from '../jump/landing'
-import {coasts,keeps,rears,stretches,was} from '../jump/takeoff'
+import {coasts,ebbs,keeps,rears,stretches,was} from '../jump/takeoff'
 import {freed,goesInto} from '../jump/together'
 import {St} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
@@ -45,7 +45,7 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const v=came??s[4],u=air?0:no?left:near!.left/Math.max(2.4,.58*v),here=there.left*begun(s,version)*(said&&came===undefined?1-smooth(stopped/(version<26?.45:.32)):smooth((v-2.4)/1.6)*(said?1:smooth((stopped-1)/.6)))*(1-(air?0:notYet(s,version)?.left??0)),w=free*here
  const {need,sits}=effort(s,g.h,version)
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
- const knows=version<strides||c.mode===2?1:1-smooth((.40-u)/.12)*(1-Math.max(smooth((air?was(s[36],s[19]*s[43]):readiness(s,version))/.45),air?smooth(s[19]*s[43]/.14):0))
+ const knows=version<strides||c.mode===2?1:1-smooth((.40-u)/.12)*(1-(air?Math.max(smooth(was(s[36],s[19]*s[43])/.45)*ebbs(s[36],s[19]*s[43],.14),smooth(s[19]*s[43]/.14)):smooth(readiness(s,version)/.45)))
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
  if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;const ready=readiness(s,version);m.up+=here*need*(rears(ready,s[7],t)+keeps(s[18],t));m.neck-=here*need*stretches(ready,s[7],t)}
  if(free<=0)return
