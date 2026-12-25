@@ -115,7 +115,9 @@ for(const [site,seed] of [[1,1],[8,2],[10,1]] as const)for(const ride of klass(s
   for(const a of fx.answers.list.splice(0))if(a.kind==='ooh')answers++
  }
  sighs.push(answers)
- assert.ok(first>=0&&jumped>0)
+ assert.ok(first>=0)
+ // One is out after two stops at the first fence: no take-off to be quiet for.
+ if(!jumped){assert.ok(stopped>1);continue}
  // They talk until he turns to the first fence and are quiet when he takes off.
  assert.ok(Math.max(...mood.slice(1,200))>.6,'No murmur before the round')
  if(!stopped)assert.ok(mood[jumped-90]<.12,'No hush before the first fence')
