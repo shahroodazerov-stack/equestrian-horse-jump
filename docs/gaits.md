@@ -412,7 +412,7 @@ He breathes once in every stride of the canter: in while he is off the ground an
 | | What the body does | Against the horse without it |
 | --- | --- | --- |
 | Turn | the line from the feet to the weight leans in by nearly all of atan(v²/(g r)) from riding 26 on, by three quarters of it before [JJ], trunk and legs together. The head goes in before the body, and at the next fence from 25 m on. On top of it the form of a turn, below | 15 to 16° where the turn asks for 18 to 20, it was 10 to 12 |
-| Long, from 6.05 m/s on, full at 7.05 (`ring-form.ts`) | neck down and out, withers down, hind feet left behind, tail up off the croup. Not in the country, where the gallop has a body of its own | neck 6 to 12° lower |
+| Long, from 5.95 m/s on, full at 6.9 (`ring-form.ts`) | neck down and out, withers down, hind feet left behind, tail up off the croup. Not in the country, where the gallop has a body of its own | neck 6 to 12° lower |
 | Short, from 5.7 m/s down, full at 4.7 | croup down and livelier, neck up, nose in | neck 3 to 5° higher, croup 3 cm lower |
 | Strike-off | croup down, neck and withers up, from 3.75 to 5.85 m/s | croup 8 cm lower, poll 12 cm higher |
 | Halt, down a gait | hind legs under, back round, neck up. After the last hoof has stopped he sits for another .7 s and lets go | croup 10 to 15 cm lower, poll 9 to 13 cm higher |
@@ -433,12 +433,15 @@ Slope, drop, water and ditch are read from the course and its terrain, so nothin
 
 | What stands where | Before | Now |
 | --- | --- | --- |
-| Neck, a long stride against a short one | 3° higher | 9° lower |
+| Neck, a long stride against a short one | 3° higher | 13° lower |
 | Croup to the inside, left turn that asks for 20° and right turn that asks for 18° | 33 and 28 cm | 42 and 37 cm |
 | Poll to the inside | 51 and 59 cm | 68 and 74 cm |
 | Hips rolled over to the inside | 5 and 10° | 9 and 14° |
+| From the hand to the bit, longer and shorter on the straight | 39 cm | 28 cm, 10 of them in every stride |
 
 - How long, how short and how hard the turn is go through lines of half a second (`LONG`, `SHORT` and the turn in `gait-change.ts`). The next fence comes into sight, goes a stride farther away and is gone again, each in one tick, and the neck went with it by 8° in the first draft.
+- **The rein has a length** (`onTheRein`). Each sign of how he is ridden moves neck and head by itself, and together the mouth went to and fro like on a rubber band. What goes beyond a hand's reach the head gives back, a degree of it being .85 cm of rein, so a gathered horse has his nose a little farther out. He may take more from a hand that he fights.
+- **Who is ridden well goes long as well.** The sign for a gathered horse (`round` in `aids.ts`) raised the neck by 18° at any speed, so the best ridden horse went fastest with the highest neck. At speed it raises it by 6.
 - In a turn his back swings by a sixth less than on a straight line, or the lean would beat by 8.7° in every stride, where a horse does 7.8 at most.
 - By eye, from photographs of show jumpers. Only the lean is measured on horses.
 

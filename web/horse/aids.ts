@@ -25,7 +25,7 @@ import {clip} from '../mesh'
 import {liftOf} from './stride-behind'
 import {Happens,St} from '../../content/ride-events'
 import {gaitsOf} from './gait-trunk'
-import {changeOf,readiness,steady} from './gait-change'
+import {AWAY,LONG,changeOf,readiness,steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
 import {galloping} from './field-form'
@@ -123,7 +123,10 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // stays level, and hang there for a moment (stride-signs.ts). The tail stands off him in one quiet arch, the neck
  // grows straight up out of the withers in front of his rider. A bend to one side would be the sign of a rein.
  const flexed=(1-smooth((-s[4]*s[32]/9.81-.02)/.12))*(1-strong(against)),up_=leaps*bound(phase)
- add(m,round,{neck:.315-.11*strong(against)-.045*up_,head:-.42,chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105,sink:.084+.045*high*level,arch:.014,step:.60,under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
+ // At speed he stays round and carries it lower and farther out, up to riding 25 the best ridden horse went fastest with the highest neck.
+ // And at the canter between two fences neck and head do two thirds of it from 26 on: the mouth came 21 cm nearer to the hand, and no rein does that.
+ const ring=version<26||taught(s,version)?0:1,flat=ring*steady(s,LONG)*(1-run),two=1-.3*ring*leaps*(1-run)*steady(s,AWAY)
+ add(m,round,{neck:(.315*two-.11*strong(against)-.045*up_)*(1-.65*flat),head:-.42*two*(1-.5*flat),chest:.015,up:.014+.046*up_,pitch:.028-.019*strong(against)+.030*up_,tuck:.105*(1-.5*flat),sink:(.084+.045*high*level)*(1-.6*flat),arch:.014,step:.60*(1-.5*flat),under:.085,ahead:-.045,bounce:.08,crest:.036,flag:.60,still:.4,bend:-.030*flexed,face:.040*flexed})
  ears(m,-.18*round)
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, the hind feet are left behind and drag out from under the tail, which is a dead rope between the quarters.
