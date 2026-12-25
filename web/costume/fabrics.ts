@@ -27,14 +27,15 @@ export const bumpOf=weavesPars+`
  // What the back of a coat does: x is height in metres, y how dark it is down in the folds.
  vec2 creased(vec3 q,float much){
   float az=abs(q.z),back=smoothstep(.015,-.02,q.x),s=q.z<0.?-1.:1.,reach=s<0.?arms_.x:arms_.y,uneven=1.5*nn(q*vec3(7.,13.,7.)+3.)+.35*q.z*8.;
-  // At the waist the cloth gathers on the side that gets shorter, and the folds turn with the spine.
-  float slack=clamp(.42+7.*strain_.y*clamp(q.z/.12,-1.,1.)+.7*abs(strain_.x)+1.1*max(0.,-strain_.z),.06,1.5);
+  // At the waist the cloth gathers on the side that gets shorter, and the folds turn with the spine. In every stride the loin gives as
+  // he comes down into the saddle and straightens as he is lifted: the folds are there and gone again, and the back lives.
+  float slack=clamp(.14+9.*strain_.y*clamp(q.z/.12,-1.,1.)+.8*abs(strain_.x)+4.2*max(0.,-strain_.z),.04,1.6);
   float at=exp(-sq_((q.y-.088)/.050)),run=(q.y-clamp(2.2*strain_.x,-.6,.6)*q.z+.16*az)/.038;
   float f=folds(run+uneven*.55),h=.0072*slack*at*f,d=slack*at*(1.-f);
   // Between the shoulder blades it is pulled from the armholes when the arms go forward. The
   // shoulder that stays behind has cloth to spare, and that hangs down in folds.
   float over=smoothstep(.02,.075,az)*(1.-smoothstep(.135,.175,az)),up=exp(-sq_((q.y-.325-.25*(az-.09))/.050));
-  float g=folds((q.y+.62*az)/.044+.5*uneven),pull=clamp(1.25*reach-.25+1.6*s*-strain_.x,0.,1.)*over*up;h+=.0048*pull*g;d+=.8*pull*(1.-g);
+  float g=folds((q.y+.62*az)/.044+.5*uneven),pull=clamp(2.7*reach-1.75+2.2*s*-strain_.x,0.,1.15)*over*up;h+=.0048*pull*g;d+=.8*pull*(1.-g);
   float hang=clamp(2.6*s*strain_.x-.08,0.,1.)*smoothstep(.05,.09,az)*(1.-smoothstep(.15,.18,az))*exp(-sq_((q.y-.27)/.085)),k=folds(az/.036+.4*uneven);h+=.0056*hang*k;d+=.8*hang*(1.-k);
   // Too wide: what the back does not fill falls from the blades in long folds, and drags across to the waist.
   if(stood_.z>0.){float w=stood_.z*smoothstep(.40,.33,q.y),v=exp(-sq_((q.y-.215)/.095))*smoothstep(.012,.050,az),k2=folds((az+.10*(q.y-.2))/.052+.55*uneven);h+=.0125*w*v*k2;d+=1.1*w*v*(1.-k2);
@@ -65,7 +66,7 @@ export const crook=`// Round the crook of the elbow the sleeve lies in rings: cl
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
 export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color,tailed=false){
- const look={rough:plain?.60:.82,sheen:plain?.24:.11,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
+ const look={rough:plain?.60:.82,sheen:plain?.24:.11,fibres:.4,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
@@ -273,7 +274,7 @@ export function polished(tone:T.Color,finish:string){
 // the cloth and the dark of the folds. The rein in the hand goes with it: rubber on leather.
 export function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
  const {r,g,b}=glove,light=.3*r+.6*g+.1*b,thread=light>.16?new T.Color(r*.42,g*.42,b*.42):new T.Color(.21+r*.8,.205+g*.8,.195+b*.8)
- return stuff({rough:.62,sheen:.10,sheenRough:.5,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap},tone2:{value:thread}},'uniform sampler2D sheet;uniform vec3 tone0,tone1,tone2;vec3 tl,cut_,sewn_;',`
+ return stuff({rough:.62,sheen:.10,fibres:.25,sheenRough:.5,sheenTone:pale(glove,.25)},{sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap},tone2:{value:thread}},'uniform sampler2D sheet;uniform vec3 tone0,tone1,tone2;vec3 tl,cut_,sewn_;',`
   cut_=vec3(.5);sewn_=vec3(0.);
   if(trim.a>.5){tl=woven(${layer('leather')},at*16.).rgb;float edge=trim.r*.1,p_=max(fwidth(edge),1e-5),row_=smoothstep(.00035+p_,.0,abs(edge-.0021))*min(1.,.0008/p_),st=row_*smoothstep(.30,.42,abs(fract(at.x*330.)-.5));
    diffuseColor.rgb=tone1*(1.+.7*(tl.b-.5))*(1.-.35*row_)*(1.+.25*smoothstep(.0012,.0,edge));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.145,.125),.65*st);}

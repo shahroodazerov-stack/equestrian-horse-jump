@@ -2,7 +2,7 @@
 //   node tools/shoot/fists.mjs OUT.jpg COLS '{"tick":900}' '{"fence":2,"off":-20}' ...
 // fence counts the take-offs from nought and off the ticks from there. "eye":[ahead,up,off side,to ...,fov] is a lens beside
 // the horse, "moment":"lane","at":2 a moment of his (ride-moments.ts), "feel":[type,value,side,seconds ago] something that
-// happens to him, "laid":{"ReinR":1} a state over the ride, "calm":true reduced motion. CROP=x,y,w,h in parts of the picture.
+// happens to him, "late":1 with "fence" that he was left behind there, "laid":{"ReinR":1} a state over the ride, "calm":true reduced motion. CROP=x,y,w,h in parts of the picture.
 // WHO=, LOW=1, W=, H=, FRAMES=, VERSION=, RING=, SEED=, SKILL=. It keeps the page: `--stop` ends that.
 import {chromium} from 'playwright'
 import {createServer as listen,connect} from 'node:net'

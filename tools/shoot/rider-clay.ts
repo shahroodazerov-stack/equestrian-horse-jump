@@ -39,7 +39,7 @@ async function film(){
  return {actor,show,behind}
 }
 // at and to are metres from the horse here, forward, up and to its right.
-const told=(on:T.Object3D)=>{on.updateMatrixWorld(true);const w=(p:number[])=>new T.Vector3(p[0],p[1],p[2]).applyMatrix4(on.matrixWorld);return {...scene.at?{at:w(scene.at)}:{},...scene.to?{to:w(scene.to)}:{}}}
+const told=(on:T.Object3D)=>{on.updateMatrixWorld(true);const w=(p:number[])=>new T.Vector3(p[0],p[1],p[2]).applyMatrix4(on.matrixWorld);return {...scene.at?{at:w(scene.at)}:{},...scene.to?{to:w(scene.to)}:{},nth:scene.nth,side:scene.side}}
 async function ground(){
  const {actor,show}=await stage(!o.high,o.who??0,o.mode??0,!!scene.moment)
  if(scene.moment)return {actor,behind:undefined,show:(_:unknown,t:number)=>{show({type:99,still:true},t);moment(actor,scene.moment,t,told(actor.root));return show({type:99,still:true},t)}}
