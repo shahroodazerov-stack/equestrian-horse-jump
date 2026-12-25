@@ -5,7 +5,7 @@
 import type {Course} from '../../content/courses'
 import {Ends} from '../../content/ride-events'
 import type {Account,Jump,Section} from './account'
-import {mostly} from './legs'
+import {given,mostly} from './legs'
 import {counted,tr} from '../../content/text'
 import {instead,near,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
@@ -49,7 +49,7 @@ add('one','mouth','',f=>tr`${f.what} at ${f.fence}. Your hand held in the air. G
 add('near','mouth','',f=>tr`Your hand held over ${f.fence}. Give both reins.`)
 add('many','mouth','',f=>tr`Your hand held in the air at ${f.fences}. Give both reins.`)
 // His legs beside the beat: what is behind most of the rest, where they were his own.
-const legs=(f:Record<keyof Facts,string>)=>tr`Your legs met ${f.met} of ${f.all} strides.`
+const legs=(f:Record<keyof Facts,string>)=>tr`${f.met} of ${f.all} leg aids met the stride.`
 add('one','beat','met most',f=>tr`${f.what} at ${f.fence}. ${legs(f)} ${f.most}`)
 add('many','beat','met most',f=>`${legs(f)} ${f.most}`)
 // The canter: the turn, the landing before, balance, pace.
@@ -185,7 +185,7 @@ export function weigh(a:Account){
  // The dearest first, and in a tie the one that comes first.
  return [...by].map(([matter,q])=>({matter,...q,jumps:[...q.jumps].sort((x,y)=>y.faults-x.faults||Number(y.word==='lucky')-Number(x.word==='lucky')||x.tick-y.tick),cost:q.cost*(new Set(q.jumps.map(j=>j.index)).size>1?1.6:1)})).sort((x,y)=>y.cost-x.cost)
 }
-const canters=new Set<Matter|''>(['impulsion','slow','deep','long','leg','balance','tired']),most={soon:tr`Mostly too soon: wait for the third beat.`,late:tr`Mostly too late: one beat sooner.`,held:tr`Mostly held too long: a short tap.`,none:tr`Most of the others had no leg.`}
+const canters=new Set<Matter|''>(['impulsion','slow','deep','long','leg','balance','tired']),most={soon:tr`Mostly too soon: wait for the third beat.`,late:tr`Mostly too late: one beat sooner.`,held:tr`Mostly held too long: a short tap.`}
 // Every way to say the thing that matters, best kind first.
 export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts,jumps:Jump[]}[]{
  const out:{kinds:[Kind,Matter|''][],facts:Facts,jumps:Jump[]}[]=[],last=a.jumps.at(-1),room=(j:Jump)=>Math.min(j.fore??9,j.hind??9)
@@ -215,8 +215,8 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
   return q&&q.seconds-q.best!>.15?{loss:Math.min(s.gap??9,q.seconds-q.best!).toFixed(2),...(a.extra<4?{before:spot(q.from),after:spot(q.to)}:{})}:{}
  }
  // Legs that miss the stride leave the canter empty, and an empty canter finds no distance.
- const l=a.legs,flat=l&&l.strides>20&&l.met<.7*l.strides?fault.filter(q=>canters.has(q.matter)).flatMap(q=>q.jumps):[]
- if(l&&flat.length)plain(flat,{met:String(l.met),all:String(l.strides),most:most[mostly(l)]},[new Set(flat.map(j=>j.index)).size>1?'many':'one','beat'])
+ const l=a.legs,flat=l&&given(l)>20&&l.met<.7*given(l)?fault.filter(q=>canters.has(q.matter)).flatMap(q=>q.jumps):[]
+ if(l&&flat.length)plain(flat,{met:String(l.met),all:String(given(l)),most:most[mostly(l)]},[new Set(flat.map(j=>j.index)).size>1?'many':'one','beat'])
  const pattern=(q:ReturnType<typeof weigh>[number])=>new Set(q.jumps.map(j=>j.index)).size
  for(const q of fault){
   const first=q.jumps[0],n=pattern(q)

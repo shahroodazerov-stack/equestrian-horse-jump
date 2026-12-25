@@ -44,7 +44,8 @@ export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
 // Where it was ridden and what: the first line of the page and of the report.
 export function whereOf(q:Sheet){
  const c=app.course,lesson=app.lessonAt,day=todayWords()
- const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?titleOf(c).startsWith(townOf(c))?titleOf(c):`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
+ const of=q.filed?undefined:app.outcome?.class,title=titleOf(c,of)
+ const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?title.startsWith(townOf(c))?title:`${townOf(c)}, ${title}`:title
  return [day?.kind,practised(q.ride)?tr`Practice`:'',name].filter(Boolean).join(', ')
 }
 // Six numbers with two decimals each, or the percent of a dressage test.
@@ -97,8 +98,9 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
  const {ride}=q,r=ride.result,list=own?[...plain(own.actions).querySelectorAll<HTMLElement>('button')].map((b):Offer=>({act:b.dataset.act!,text:b.textContent!.trim()})):[...row]
  // The first three may ride in for the prize-giving. It waits until it is asked for,
  // and the next ride stands in its place once it has been.
- const due=!q.filed&&given!==ride&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
- if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else list.splice(own?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
+ // Whoever is among the first three goes there first.
+ const stands=at?.rows.find(r=>r.you)?.place||9,due=!q.filed&&given!==ride&&r.status===Ends.Complete&&!app.rehearsal&&app.lessonAt<0&&!app.course.land&&app.course.mode!==1&&app.course.mode!==2&&(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))
+ if(due&&!at?.waiting){const old=list.findIndex(o=>o.act==='c-prize');if(old>=0)list[old]={...list[old],act:'prizes'};else if(!own&&stands<4)list.unshift({act:'prizes',text:tr`Prize-giving`});else list.splice(own?0:1,own||list.length<2?0:1,{act:'prizes',text:tr`Prize-giving`})}
  if(q.account.jumps.length||ride.marks.length||at)list.push({act:'whole',text:tr`Report`})
  if(ride.steps.length)list.push({act:'last',text:tr`Replay`})
  if(app.rehearsal&&app.course.mode===2&&!own)list.push({act:'practicebrief',text:tr`Practice options`})

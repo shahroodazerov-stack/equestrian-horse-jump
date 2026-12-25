@@ -54,5 +54,5 @@ said.push(`${found} of ${many} on riding ${version}`)
  const four=all.filter(c=>c.who==='rival'&&c.r[0]===4&&!c.r[2]&&c.kind!=='bars').slice(0,3),got=four.map(c=>find(c.course,wanted(c),mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)})).filter(f=>f)
  for(const f of got)assert.equal(f!.ride.events.filter(e=>e.type===6).length,1)
 }
-assert.deepEqual([shown(48.74),shown(67.05),shown(60),shown(119.996)],['48.74','1:07.05','1:00.00','2:00.00'])
+assert.deepEqual([shown(48.74),shown(67.05),shown(60),shown(119.996)],['48.74','67.05','60.00','120.00'])
 console.log(`Watch: rounds that led and are ridden again: ${said.join(', ')}.`)

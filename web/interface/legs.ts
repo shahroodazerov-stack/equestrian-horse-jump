@@ -1,7 +1,7 @@
 // The legs of the rider and the stride of the horse, from version 26 on, where a press
 // pushes the horse only while a hind foot is on its way forward. It is best when its middle
 // falls on half the stride and when it is short. What went wrong is told the way a rider
-// feels it: too soon, too late, held too long, or no leg at all. No page in here.
+// feels it: too soon, too late, or held too long. No page in here.
 import {St} from '../../content/ride-events'
 import type {Ride} from '../vault'
 export type Miss='soon'|'late'|'held'
@@ -19,12 +19,13 @@ export function presses(steps:Ride['steps'],end:number):[number,number][]{
  for(const {tick,input} of steps){const on=pressed(input);if(on&&!from)from=tick;else if(!on&&from){out.push([from,tick]);from=0}}
  if(from)out.push([from,end]);return out
 }
-// Strides of the round in the canter on the ground, and what the legs did in each of them.
-export type Legs={strides:number,met:number,soon:number,late:number,held:number,none:number}
+// Strides of the round in the canter on the ground, and what the legs did in them. A stride
+// without a leg is no mistake: how many there are is how fast he rides.
+export type Legs={strides:number,met:number,soon:number,late:number,held:number}
 // Follows a ride step by step, while it is ridden or when it is run once more.
 export class Count{
- readonly legs:Legs={strides:0,met:0,soon:0,late:0,held:0,none:0}
- private before=0;private at=0;private phase=0;private rate=1;private best:Miss|'met'|'none'='none'
+ readonly legs:Legs={strides:0,met:0,soon:0,late:0,held:0}
+ private before=0;private at=0;private phase=0;private rate=1;private best?:Miss|'met'
  private readonly list:[number,number][]
  constructor(steps:Ride['steps'],end:number){this.list=presses(steps,end)}
  step(s:Float32Array){
@@ -37,15 +38,16 @@ export class Count{
    if(canters&&this.best!=='met')this.best=miss??'met'
   }
   // One that stays on for longer than a stride lets go of nothing.
-  const on=this.list[this.at];if(on&&s[0]-on[0]>stays*120&&this.best==='none')this.best='held'
+  const on=this.list[this.at];if(on&&s[0]-on[0]>stays*120&&!this.best)this.best='held'
   // The stride ends where the next one begins.
-  if(canters&&p<this.before-.5){this.legs.strides++;this.legs[this.best]++;this.best='none'}
-  if(!canters)this.best='none'
+  if(canters&&p<this.before-.5){this.legs.strides++;if(this.best)this.legs[this.best]++;this.best=undefined}
+  if(!canters)this.best=undefined
   this.before=p
  }
 }
-// The commonest thing that was wrong.
-export const mostly=(l:Legs)=>(['soon','late','held','none'] as const).reduce((a,b)=>l[b]>l[a]?b:a)
+// How many strides had a leg, and the commonest thing that was wrong with it.
+export const given=(l:Legs)=>l.met+l.soon+l.late+l.held
+export const mostly=(l:Legs)=>(['soon','late','held'] as const).reduce((a,b)=>l[b]>l[a]?b:a)
 // One word while he rides, after the same mistake twice in a row. A good leg takes it away.
 export class Word{
  private from=0;private phase=0;private rate=1;private row=0;private kind?:Miss;private said=-9
