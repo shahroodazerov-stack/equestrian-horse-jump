@@ -155,8 +155,8 @@ function drop(w:Show){w.people?.drop();if(app.lap&&w.ones.some(o=>o.run?.run===a
 // One piece for each picture of the display, behind the bars: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
- const {ones,course:c}=w;if(ones.some(q=>!q.who.you&&fetching(q.who,c.entry?.rider)))return true
- const k=w.built++,rec=app.lastResult
+ if(w.ones.some(q=>!q.who.you&&fetching(q.who,w.course.entry?.rider)))return true
+ const {ones,course:c}=w,k=w.built++,rec=app.lastResult
  if(!k&&w.crew)w.loose.push(carry(app.view.scene,w.crew))
  if(ones[k]){if(!ones[k].s.length&&(w.cuts!==still||ones[k].who.you))join(w,k);return true}
  // The people who hand over the prize, beside your horse. Nobody looks at the title for longer
