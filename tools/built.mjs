@@ -1,0 +1,49 @@
+// Which sources each compiled engine was built from. A merge joins the sources of two people and
+// keeps the compiled file of one of them: the game then runs an engine that nobody can read.
+//   node tools/built.mjs ride32 world    notes them, and the compile scripts do it by themselves
+//   node tools/built.mjs                 says what has to be built again
+// The notes lie in sim/built.json. A finished riding is held by tests/old-rides.ts instead.
+import {createHash} from 'node:crypto'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {dirname,join,relative} from 'node:path'
+import {fileURLToPath} from 'node:url'
+const root=join(dirname(fileURLToPath(import.meta.url)),'..'),notes=join(root,'sim/built.json')
+export const engines={
+ ride31:['sim/ride31.cpp','tools/compile-ride31.sh'],
+ ride32:['sim/ride32.cpp','tools/compile-ride32.sh'],
+ world:['sim/world/world.cpp','tools/compile-world.sh']
+}
+// The file and everything that it includes from the repository, each one once.
+export function sourcesOf(file,all=new Set()){
+ if(all.has(file))return all
+ all.add(file)
+ for(const [,name] of readFileSync(join(root,file),'utf8').matchAll(/^\s*#\s*include\s+"([^"]+)"/gm)){
+  const found=[join(dirname(file),name),join('sim',name)].find(q=>existsSync(join(root,q)))
+  if(!found)throw Error(`${file} includes ${name}, which is not there`)
+  sourcesOf(found,all)
+ }
+ return all
+}
+const sum=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,16)
+export function stateOf(name){
+ const [source,script]=engines[name],h=createHash('sha256')
+ for(const file of [...sourcesOf(source),script].sort())h.update(file+'\0').update(readFileSync(join(root,file))).update('\0')
+ return {from:h.digest('hex').slice(0,16),wasm:sum(readFileSync(join(root,'public',name+'.wasm')))}
+}
+export function stale(){
+ const noted=JSON.parse(readFileSync(notes,'utf8'))
+ return Object.keys(engines).flatMap(name=>{
+  const now=stateOf(name),was=noted[name]
+  return !was||was.from!==now.from?[`${name}: the sources have changed since it was built`]:was.wasm!==now.wasm?[`${name}: public/${name}.wasm is not the one that was built from these sources`]:[]
+ }).map(text=>`${text}. Run bash tools/compile-${text.split(':')[0]}.sh`)
+}
+if(process.argv[1]&&relative(process.argv[1],fileURLToPath(import.meta.url))===''){
+ const names=process.argv.slice(2)
+ if(names.length){
+  const all=existsSync(notes)?JSON.parse(readFileSync(notes,'utf8')):{}
+  for(const n of names){if(!engines[n])throw Error('No engine '+n);all[n]=stateOf(n)}
+  writeFileSync(notes,JSON.stringify(Object.fromEntries(Object.keys(engines).filter(n=>all[n]).map(n=>[n,all[n]])),null,1)+'\n')
+ }else{
+  const all=stale();console.log(all.join('\n')||'Every engine is built from the sources beside it');process.exitCode=all.length?1:0
+ }
+}
