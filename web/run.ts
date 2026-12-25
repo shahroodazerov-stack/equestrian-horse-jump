@@ -158,22 +158,26 @@ export class Run{
   const s=this.s,g=this.course.g[this.fence],far=(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]
   // In the air over the wrong fence the way back has only begun.
   if(s[19]>=0&&(this.version<30||this.j>12)||this.j>=this.round!.length-3)return this.rejoin()
-  if(this.back<0)return
+  if(this.back<0){
+   // Across the country he comes back in a quiet canter: at a gallop the bend is too wide for him.
+   if(this.course.mode===2&&this.version>=30&&Math.abs(cmd[0])<.05&&this.j<this.round!.length-30&&s[4]>6){cmd[1]=Math.min(cmd[1],-.6);cmd[2]=0;cmd[3]=Math.max(cmd[3],.6);cmd[5]&=~1}
+   return
+  }
   if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
   if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
   if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
   this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode===2?this.course.g:undefined);this.j=0
  }
- // Whoever rode past his fence in the ring, or over another one, is shown the way back to it at
+ // Whoever rode past his fence, or over another one, is shown the way back to it at
  // once, before the fence after it is the wrong one. He is moving, so he need not step back first.
  private rodePast(wrong=false){
-  const s=this.s,at=Math.round(s[24]),g=this.course.g[at]
-  if(!this.guided||this.version<30||this.course.mode!==0||!g?.k||s[25]<0||s[29])return
+  const s=this.s,at=Math.round(s[24]),g=this.course.g[at],country=this.course.mode===2
+  if(!this.guided||this.version<30||this.course.mode===1||!g?.k||s[25]<0||s[29])return
   if(!wrong){
    const [dx,dy]=g.d,x=s[1]-g.p[0],y=s[2]-g.p[1],past=x*dx+y*dy
-   if(s[19]>=0||s[4]<2.5||past<5||past>14||Math.abs(x*dy-y*dx)>16||Math.cos(s[3])*dx+Math.sin(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
+   if(s[19]>=0||s[4]<2.5||past<5||past>(country?20:14)||Math.abs(x*dy-y*dx)>16||Math.sin(s[3])*dx+Math.cos(s[3])*dy<.5||this.j<=nearest(this.path,g.p[0],g.p[1],0,this.path.length))return
   }
-  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,undefined,true,s[3]);this.j=0
+  this.fence=at;this.back=-1;this.round=roundAgain([s[1],s[2]],g,country?this.course.g:undefined,true,s[3]);this.j=0
  }
  private rejoin(){
   this.round=undefined
@@ -254,7 +258,7 @@ export class Run{
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
     if(e.type===7&&!e.side&&this.guided&&s[29]===0){const g=this.course.g,next=Math.round(s[24]);this.fence=this.version<30||g[e.index].num===g[next]?.num?e.index:next;this.back=0;this.round=roundAgain([s[1],s[2]],g[this.fence],this.course.mode===2?this.course.g:undefined);this.j=0}
-    if(e.type===15&&!this.round)this.rodePast(true)
+    if(!this.round&&(e.type===15||e.type===7&&e.side&&this.course.mode===2))this.rodePast(true)
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){
