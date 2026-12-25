@@ -258,6 +258,32 @@ def climber_shoot(r):
     return s
 
 
+def hazel_shoot(r):
+    """Hazel, dogwood, spicebush, alder: whips with broad leaves left and right, each on its own stalk and hanging a little."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.76, .86), .011, .13, 8)
+    def ranks(P, size, first=1):
+        for i in range(first, len(P)): d = unit(P[min(i + 1, len(P) - 1)] - P[i - 1]); side = unit(np.cross(d, [0, 0, 1.])) * (1 if i % 2 else -1); s.leaf(P[i] + side * .02, side * r.uniform(.7, 1.1) + d * r.uniform(.2, .7) + [0, 0, r.normal() * .35], [r.normal() * .45, r.normal() * .45, 1], size * r.uniform(.60, 1.15))
+        s.leaf(P[-1], unit(P[-1] - P[-2]), [r.normal() * .4, r.normal() * .4, 1], size * .8)
+    for i in range(1, 7):
+        if r.random() < .22: continue
+        q = 1 if i % 2 else -1; a = np.radians(r.uniform(30, 62)); ranks(s.twig(main[i], [q * np.sin(a), np.cos(a), r.normal() * .4], (.46 - .045 * i) * r.uniform(.6, 1.2), .006, .14, 4), .185)
+    ranks(main, .20, 2); return s
+
+
+def briar_shoot(r):
+    """Bramble and wild rose: a leaf of five leaflets on a stalk at every bud. A flower takes the place of a leaflet here and there."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.78, .88), .009, .12, 9)
+    def frond(at, d, size):
+        k = s.twig(at, d, size * 1.9, .0028, .10, 3); e = unit(k[-1] - k[0]); side = unit(np.cross(e, [0, 0, 1.] if abs(e[2]) < .9 else [1., 0, 0])); face = [r.normal() * .4, r.normal() * .4, 1]
+        s.leaf(k[-1], e, face, size * 1.12)
+        for j, q in ((2, 1), (2, -1), (1, 1), (1, -1)): s.leaf(k[j], side * q + e * r.uniform(.3, .7), face, size * r.uniform(.75, 1.0) * (1 if j == 2 else .82))
+    for i in range(1, 9):
+        for q in (1, -1):
+            if r.random() < .34: continue
+            a = np.radians(r.uniform(35, 80)); frond(main[i], [q * np.sin(a), np.cos(a), r.normal() * .6], .105 * r.uniform(.7, 1.15))
+    frond(main[-1], [0, 1, .1], .10); return s
+
+
 def dressed(s, sheets, shapes, bark_, fine):
     """The shoot as surfaces: every leaf a bent, folded blade. Also the place and area of each leaf."""
     n = len(s.leaves); u, v = np.meshgrid([-1., 0, 1], [0, .45, 1.]); u, v = u.ravel(), v.ravel(); V, N, U = np.zeros((n, 9, 3)), np.zeros((n, 9, 3)), np.zeros((n, 9, 2)); C, A = np.zeros((n, 3)), np.zeros(n); r = np.random.default_rng(n)
@@ -641,6 +667,16 @@ def climber_leaves(): return [lance(830 + i, np.array([.032, .068, .018]) * f, .
 
 
 # Barks that no scan gives --------------------------------------------------------
+def broad(seed, colour, wide=.78, blunt=.74): return lance(seed, colour, wide, blunt, .30, 256, .10, .13)
+def hazel_leaves(season):
+    """Fresh, full and tired leaves on one bush, some of them seen from their paler side."""
+    return [[broad(900 + k * 40 + i, np.array(c) * f) for i, f in enumerate((1, .82, 1.14, .92, 1.05, .74, 1.0))] + [broad(920 + k * 40 + i, np.array(c) * [1.5, 1.32, 1.7]) for i in range(2)] for k, c in enumerate(([.046, .086, .024], [.066, .112, .030], [.098, .138, .036]))]
+def briar_leaves(season):
+    """In June the dog rose flowers white and pale pink. In October the leaves of the bramble are dark, wine red and yellow, and nothing flowers."""
+    if season == 'summer': return [[broad(960 + k * 40 + i, np.array(c) * f, .62) for i, f in enumerate((1, .8, 1.2, .9, 1.1, 1, .85, 1.05))] + [blossom(500 + k * 9 + i, [.80, .58, .64], .5 * i) for i in range(k // 2)] for k, c in enumerate(([.040, .078, .026], [.058, .096, .032], [.074, .110, .036]))]
+    return [[broad(960 + k * 40 + i, np.array(c) * f, .62) for i, f in enumerate((1, .8, 1.2, .9, 1.1, 1, .85))] + [broad(990 + k * 40, np.array(d), .62)] for k, (c, d) in enumerate((([.038, .062, .022], [.150, .040, .018]), ([.056, .070, .024], [.190, .110, .022]), ([.110, .058, .022], [.240, .170, .030])))]
+
+
 def soft(r, n, w, h):
     """Noise that closes on itself: blots so wide and so high in pixels, from about -1 to 1."""
     g = gaussian_filter(r.normal(size=(n, n)), (h, w), mode='wrap'); return g / g.std() / 2
@@ -695,7 +731,13 @@ olive = dict(shoot=olive_shoot, leaves=olive_leaves, cell=384, bark='olive', woo
 cypress = dict(shoot=cypress_shoot, leaves=cypress_leaves, cell=384, bark='spruce', wood=(.120, .095, .075), twig=(.050, .040, .026), tile=.9, size=.64, sprays=3300, tilt=(.15, .95), light=.40, even=(.92, .92), crook=.030, way=.30, rise=70, firm=.4, flare=.25, belly=.40, tiers='flame', gap=.42, ragged=.24, clump=.20, twigs=3.2, holes=.02, flat=1.6, weep=-1.5, outward=.16, turn=.50, limbs=5200)
 stone = dict(shoot=pine_shoot, leaves=stone_leaves, bark='pine_bark', wood=(.150, .104, .076), twig=(.095, .066, .046), tile=1.3, size=.78, sprays=3000, tilt=(.85, .35), light=.34, even=(.92, .92), crook=.060, way=.24, rise=36, firm=.45, flare=.24, belly=.12, skirt=-.10, square=2.4, taper=.0, ragged=.20, bough=1.62, clumps=12, clump=.44, twigs=6.0, holes=.05, flat=.46, turn=.52)
 giant = dict(shoot=giant_shoot, leaves=giant_leaves, bark='beech', wood=(.132, .122, .098), twig=(.10, .085, .060), tile=2.4, size=1.35, sprays=3300, tilt=(.80, .45), light=.44, even=(.90, .90), crook=.10, way=.24, rise=26, firm=.50, flare=.10, foot='buttress', belly=.34, skirt=-.42, square=2.2, taper=.10, ragged=.26, bough=2.3, clumps=9, clump=.95, twigs=7.5, holes=.12, flat=.42, turn=.46, limbs=9900, lianas=9, guests=((bromeliad_shoot, bromeliad_leaves, 34, 'bough', (.7, 1.15)), (climber_shoot, climber_leaves, 60, 'trunk', (1.1, 1.45))))
+# A shrub: many stems from one root, each with a course of its own, twigs along their whole length and leaves down to the grass.
+shrub = dict(shoot=hazel_shoot, leaves=hazel_leaves, bark='beech', wood=(.110, .094, .076), twig=(.090, .066, .044), tile=.5, size=.62, sprays=1500, tilt=(.55, .60), light=.36, even=(.92, .92), crook=.10, way=.30, rise=48, firm=.40, flare=.15, foot='', bole=.12, low=.22, lead=0, belly=.45, ragged=.14, clumps=2, clump=.30, twigs=4.2, holes=.27, gap=.50, fan=.62, dip=.22, flat=.80, weep=.10, turn=.50, limbs=1500)
 SPECIES = {
+    'hazel0': dict(shrub, height=3.7, width=4.4, trunk=.085, lean=(.2, -.1), seed=401, tiers=((6, (.22, .50), (.88, 1.02), .05), (8, (.55, .86), (.58, .84), .10), (8, (.80, 1.04), (.26, .50), .16))),
+    'hazel1': dict(shrub, height=2.3, width=3.3, trunk=.060, lean=(-.2, .1), seed=409, size=.52, sprays=1100, wood=(.120, .052, .040), twig=(.130, .044, .032), ragged=.26, holes=.30, tiers=((5, (.20, .50), (.80, 1.02), .05), (7, (.55, .95), (.46, .80), .12), (6, (.82, 1.05), (.20, .42), .18))),
+    # Canes as long as a man is tall, up in an arch and down again until the tip strikes root.
+    'briar0': dict(shrub, shoot=briar_shoot, leaves=briar_leaves, height=1.75, width=4.2, trunk=.050, lean=(.1, .2), seed=419, size=.46, sprays=1300, wood=(.105, .060, .042), twig=(.090, .050, .034), dip=.95, fan=.42, gap=.34, clump=.20, clumps=2, ragged=.24, holes=.24, low=.10, tiers=((6, (.45, .75), (.72, 1.0), .16), (8, (.75, 1.05), (.45, .80), .26), (6, (.55, 1.0), (.22, .42), .16))),
     'olive2': dict(olive, height=6.6, width=8.2, bole=1.25, low=1.7, lead=.34, trunk=.50, boughs=26, heart=3, lean=(.8, -.4), seed=211),
     'olive3': dict(olive, height=5.4, width=5.6, bole=1.15, low=1.4, lead=.40, trunk=.26, boughs=18, heart=2, lean=(-.5, .3), seed=223, sprays=2500, turn=.60),
     # For a tub in an arena, seen from three metres: true leaves on small sprays. Not in public/trees until somebody plants it.

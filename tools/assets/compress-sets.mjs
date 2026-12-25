@@ -12,7 +12,7 @@
 // of the estates, horizons, skies) and grey ones that take one byte already.
 export const sets={
  'horse/relief|pigment|form':{up:1},
- 'rider/elena|marcus|marta':{up:1},
+ 'rider/elena|marcus|marta|halvard|luana|valentin':{up:1},
  'crowd/standing|rail':{srgb:1,up:1,loss:2},
  'crowd/.*-relief':{up:1,loss:1},
  'crowd/seated|horses':{srgb:1,up:1,how:'small'},
@@ -33,7 +33,8 @@ export const sets={
  'footing/sand-groomed|sand-ridden':{up:1,repeat:1,how:'small'},
  'footing/.*-n':{up:1,repeat:1},
  'trees/.*-light':{up:1,how:'small'},
- 'trees/.*':{srgb:1,up:1,how:'small'}
+ 'trees/.*':{srgb:1,up:1,how:'small'},
+ 'land/glacier':{srgb:1,how:'small'}
 }
 // Whether the game needs the WebP of a compressed picture as well.
 export const alsoWebp=name=>Object.entries(sets).some(([names,how])=>{

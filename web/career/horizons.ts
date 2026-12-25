@@ -91,7 +91,9 @@ function coming(c:K.Career,l:Lang):Goal|undefined{
 // --- This season ----------------------------------------------------------------------------
 // `alone`: on that page the rival has a line of their own, so the score isn't a goal too.
 export function season(c:K.Career,l:Lang=tongue(),alone=false):Goal|undefined{return nearest([licence(c,l),rank(c,l),...(['bronze','silver','gold'] as const).map(t=>tour(c,t,l)),...heights(c,l),...asked(c,l),...(alone?[]:[duel(c,l)])])}
-function licence(c:K.Career,l:Lang):Open|undefined{const n=c.state!.licence;return n>2?undefined:{text:W.licence({have:n},l),about:'licence',have:n,need:3,unit:'rounds',z:n/3+.05}}
+// With no horse for 1.30 m the way there comes first: nothing on the lorry can bring a round
+// for the licence.
+function licence(c:K.Career,l:Lang):Open|undefined{const y=c.state!,n=y.licence;return n>2?undefined:{text:W.licence({have:n},l),about:'licence',have:n,need:3,unit:'rounds',z:y.horses.some(h=>h.grade>=130)?n/3+.05:-1}}
 // The next door of the world ranking, in points: a place is worth what the one on it has.
 function rank(c:K.Career,l:Lang):Open|undefined{
  const y=c.state!;if(!K.licensed(y))return

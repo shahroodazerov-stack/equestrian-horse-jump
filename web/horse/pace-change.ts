@@ -19,6 +19,8 @@
 // last tick at which he still went, and after a jump in time he simply stands. By eye, from photographs. For the lean see docs/gaits.md.
 import {clip} from '../mesh'
 import type {Mood} from './reactions'
+import {changeOf} from './gait-change'
+import {wished} from './gait-trunk'
 
 // For pictures of before and after: true takes everything of this file away again.
 export const study={off:false}
@@ -76,16 +78,17 @@ export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {typ
  })
  return goal
 }
-export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number,ran?:number}
+export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number,ran?:number,version?:number}
 // stood is how many seconds he has stood since he last went, ran how fast he was when he refused.
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9,ran=0}:Seen={}){
+export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9,ran=0,version=25}:Seen={}){
  if(study.off)return
- const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped)
+ const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped),change=changeOf(s,version)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  // A slow canter has the same body, and one who refuses out of it loses it in the next strides.
  const still=goal>=3?1:ran?1-smooth(stopped/.40):0,went=goal>=3?v:ran
- if(still&&went>2.6&&went<6){
-  const up=w*still*ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85))
+ if(still&&(went>2.6&&went<6||version>=26)){
+  // From 26 on that happens at any speed, so there the seconds say it: it begins with the first hind foot.
+  const up=w*still*(version<26||ran?ramp(went,3.75,4.45)*(1-ramp(went,4.75,5.85)):change.from<3?bump(change.since,.24,.22,.75):0)
   m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
  }
  // Half a ton does not begin to walk, it is pushed off. First he gathers himself: the croup goes down over
@@ -102,7 +105,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  }
  // Down again. held is nought once he goes the pace that is asked for.
  const above=v-own[goal]
- if(goal===0||above>.05){
+ if(goal===0||above>.05&&wished(s,version)){
   // He does not spring up again as the last hoof stops: he sits, and then he lets go.
   const held=w*asked*heldBack(v,goal),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
@@ -111,6 +114,12 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   const hard=goal===0?w*asked*smooth((v-1.6)/2.6):0,down=goal===0&&v<=.05?w*asked*bump(stood-.35,.45,.15,1.0):0
   m.tuck+=.100*hard;m.sink+=.050*hard;m.pitch+=.030*hard;m.under+=.05*hard;m.neck+=.05*hard-.13*down;m.head+=.05*down;m.puff+=.35*bump(stood-.55,.10,.10,.40)*(goal===0&&v<=.05?w*asked:0);m.fetlock=Math.max(m.fetlock,.8*hard)
   m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
+ }
+ // The canter that fell apart without anybody asking for it, at any speed: for a moment he runs on into the trot
+ // with his weight in front of him, the croup comes up and the neck goes down and out, and then he catches himself.
+ if(change.fell<1.4&&gait>0&&(version>=26||goal>=3)){
+  const on=w*(1-change.share[3])*smooth((stopped-1.2)/.8),falls=on*bump(change.fell,.20,.12,.55)*ramp(v,2.2,4.2),caught=on*bump(change.fell-.34,.26,.10,.60)*ramp(v,2,3.6)
+  m.neck+=-.120*falls+.085*caught;m.head+=.075*falls-.03*caught;m.pitch+=-.022*falls+.014*caught;m.tuck+=.085*caught;m.sink+=.022*caught;m.ears[0]-=.5*falls;m.ears[1]-=.35*falls
  }
  // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup
  // stays down for all of it and gives a little with every pair that comes off the ground.
@@ -129,10 +138,12 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  // In the bend it stays there, so that from the saddle his inside eye can be seen.
  let eye=(.17*Math.tanh(1.3*(steer-s[14]))+.14*Math.tanh(1.9*s[14]))*smooth(v/1.2)
  // The next fence draws his eyes from 25 m on, once it is not behind him.
- if(next&&gait>=3){
+ // It lets go of his eyes as slowly as he leaves the canter.
+ const canters=version<23?Number(gait>=3):change.share[3]
+ if(next&&canters){
   const x=next.p[0]-s[1],z=next.p[1]-s[2],far=Math.hypot(x,z);let to=Math.atan2(x,z)-s[3];to-=2*Math.PI*Math.round(to/(2*Math.PI))
   // Nobody looks over his shoulder, and what is straight ahead needs no turn of the head.
-  eye+=.26*Math.tanh(1.1*to)*(1-ramp(Math.abs(to),1.15,1.9))*ramp(far,3,8)*(1-ramp(far,17,27))
+  eye+=.26*canters*Math.tanh(1.1*to)*(1-ramp(Math.abs(to),1.15,1.9))*ramp(far,3,8)*(1-ramp(far,17,27))
  }
  // Turns of the neck count to the left.
  m.bend-=w*.62*eye;m.face-=w*.75*eye;m.tilt+=w*.18*eye

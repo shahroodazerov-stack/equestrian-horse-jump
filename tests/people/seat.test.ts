@@ -9,6 +9,9 @@ import {schooling} from '../../content/courses'
 import {flank,knots} from '../../web/people/ride-fit'
 import {gaits,measure,outline,ride,type Gait,type Reading} from './seat-kit'
 const {pair}=await import('../../web/pair')
+const {loadRider}=await import('../../web/rider')
+// The three of the player and the three rivals of the career. WHO=3 looks at one alone.
+const all_=process.env.WHO?[+process.env.WHO]:[0,1,2,3,4,5];await Promise.all(all_.map(loadRider))
 const {cut}=await import('../../content/jumpoff'),{tour}=await import('../../content/tour')
 
 // ---- The horse's side ------------------------------------------------------------
@@ -41,7 +44,7 @@ const {cut}=await import('../../content/jumpoff'),{tour}=await import('../../con
  const modes=new Map(classes.map(c=>[c.mode,c]))
  assert(modes.has(0)&&modes.has(3),'There is no speed class and no jump-off to try')
  const placed=(who:number,mode:number,c=modes.get(mode))=>pair(model,who,mode,true,c).limbs.flatMap(l=>[l.thigh,l.shin,l.shoe,l.arm,l.sleeve,l.hand].flatMap(o=>[...o.position.toArray(),...o.quaternion.toArray()]))
- for(const who of [0,1,2]){
+ for(const who of all_){
   const usual=placed(who,0,schooling)
   for(const mode of [0,1,2,3])assert(placed(who,mode,modes.get(mode)??schooling).every(Number.isFinite),`Rider ${who} cannot be seated in mode ${mode}`)
   assert.deepEqual(placed(who,3),usual,`Rider ${who} sits differently in a speed class`)
@@ -65,7 +68,7 @@ const span=(list:number[])=>[Math.min(...list),Math.max(...list)] as Band,show=(
 const wrong:string[]=[]
 const hold=(what:string,[a,b]:Band,[lo,hi]:Band)=>{if(a<lo||b>hi)wrong.push(`${what} ${a.toFixed(1)}..${b.toFixed(1)}, wanted ${lo}..${hi}`)}
 console.log('rider gait       knee     calf    trunk      hip    elbow     line     seat    hands')
-for(const who of [0,1,2])for(const gait of gaits as readonly Gait[]){
+for(const who of all_)for(const gait of gaits as readonly Gait[]){
  if(gait==='small'&&who)continue
  const r=await ride(who,gait),read=measure(r.actor),all:(Reading&{at:number})[]=[],points:Reading['points'][]=[]
  // Every tick for the points, every sixth for the skin.

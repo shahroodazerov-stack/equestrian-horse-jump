@@ -51,6 +51,9 @@ export function move(way:Way){
   const c=Math.max(0,ahead)+gap*2.4+skew*(gap?.3:.12)
   if(c<cost){cost=c;best=e}
  }
+ // From the names of the parts down to the line that the page is about, wherever it stands.
+ const first=way==='down'&&from.closest('.tabs')&&!best?.closest('.tabs')?list.find(e=>e.matches('[data-first]')):undefined
+ if(first&&box(first).top>a.bottom)best=first
  const body=ui.querySelector('.body')
  if(!flat&&!(best&&body?.contains(best))&&(body?.contains(from)||sign<0)&&scroll(body,sign))return
  // Off the end of a column, start again at the other side.

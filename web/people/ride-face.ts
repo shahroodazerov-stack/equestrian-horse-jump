@@ -33,7 +33,9 @@ export const blank=():Face=>({...Object.fromEntries(shapes.map(n=>[n,0])) as Rec
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{exp,sin,min,max,hypot}=Math
 // Which side of the mouth goes first, how much each of the three shows, and how far the
 // lids may close: Marcus looks out of narrow eyes as it is.
-const tempers=[{left:1,right:.86,much:1,lids:1},{left:.88,right:1,much:.95,lids:.55},{left:1,right:.90,much:1.05,lids:.72}] as const
+const tempers=[{left:1,right:.86,much:1,lids:1},{left:.88,right:1,much:.95,lids:.55},{left:1,right:.90,much:1.05,lids:.72},
+ // Halvard smiles with one side first, Luana with all of it, Valentin as if he had not meant to.
+ {left:.76,right:1,much:.86,lids:.66},{left:1,right:.97,much:1.12,lids:.78},{left:.94,right:1,much:.92,lids:.85}] as const
 const LATE={brow:0,eyes:.09,mouth:.19}
 const lag=(n:number)=>((n*.61803)%1+1)%1
 

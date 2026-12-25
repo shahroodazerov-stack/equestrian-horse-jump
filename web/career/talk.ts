@@ -42,7 +42,8 @@ export function talker(h:Host){
   const c=h.life(),y=c.state!
   return (y.plan?.stops??[]).filter(q=>q.week>=y.week).flatMap(q=>{const s=showOf(c.season,q.show);return s?[{at:stamp(c.season,q.week),place:s.place,level:s.level,first:q.why.some(w=>w.k==='door')}]:[]})
  }
- const stabled=()=>h.life().state!.horses.map(q=>({h:q.id,fresh:Math.round(q.fresh),ready:q.grade,worth:K.valueOf(q)}))
+ // Nobody can make you an offer for a horse that belongs to somebody else.
+ const stabled=()=>h.life().state!.horses.map(q=>({h:q.id,fresh:Math.round(q.fresh),ready:q.grade,...(q.owner||q.call||q.lent||q.guest?{}:{worth:K.valueOf(q)})}))
  function moment(where:Where,more:Partial<Moment>):Moment{
   const c=h.life(),y=c.state!,m=h.memory(),v=y.visit,s=v&&showOf(v.season,v.show),soon=v?[]:stops()
   return {where,at:week(),seed:y.seed,...(y.heard?{heard:y.heard}:{}),horses:stabled(),room:K.boxes(y)-y.horses.length,cash:Math.round(c.cash),...(soon.length?{soon}:{}),

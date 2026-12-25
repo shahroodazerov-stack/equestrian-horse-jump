@@ -17,7 +17,7 @@ export class Kit{
  far=false // flowers and leaves are left out of distant houses
  p:number[]=[];n:number[]=[];m:number[]=[];c:number[]=[]
  tri(a:P,b:P,c:P,l:number,t:C,ua=[0,0],ub=[0,0],uc=[0,0],shade=1){
-  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],k=Math.hypot(...n)||1
+  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],k=Math.hypot(...n);if(!k)return // three points on one line show nothing
   for(const [q,w] of [[a,ua],[b,ub],[c,uc]] as const){this.p.push(...q as P);this.n.push(n[0]/k,n[1]/k,n[2]/k);this.m.push(w[0],w[1],l);this.c.push(t[0]*shade,t[1]*shade,t[2]*shade)}
  }
  // Corners anticlockwise from the lower left. The scan runs along the lower edge.

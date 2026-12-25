@@ -8,6 +8,5 @@ import {app} from './state'
 export function company(){
  const c=app.disk.career,y=c?.state
  if(!c||!y?.visit||!y.memory||!app.course.entry){present();return}
- // Philippa's coat is not good enough close up yet. She has her place on the pages.
- const {philippa:_,...here}=cast(c,y.memory);present(here)
+ present(cast(c,y.memory))
 }

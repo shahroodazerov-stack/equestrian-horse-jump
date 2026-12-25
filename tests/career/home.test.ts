@@ -111,17 +111,18 @@ console.log({gaps,guests,lines,later,rides,wide});ok.ok(gaps>50&&lines>gaps*.7&&
 // --- Won, lost, and one more try -------------------------------------------------------------
 {
  const start=()=>copy(luana!),end=(score:number,time:number)=>({status:1,score,time})
- const go=(mine:ReturnType<typeof end>,theirs={faults:0,time:32})=>{const {c,m,p}=start(),d=duelOf(c,m,p) as Duel,cash=c.cash,{out,fact}=dueled(c,m,d,theirs,mine);remember(m,c,[fact]);return {c,m,p,d,out,fact,got:Math.round(c.cash-cash)}}
+ const go=(mine:ReturnType<typeof end>,theirs={faults:0,time:32})=>{const {c,m,p}=start(),d=duelOf(c,m,p) as Duel,cash=c.cash,{out,fact}=dueled(c,d,theirs,mine);remember(m,c,[fact]);return {c,m,p,d,out,fact,got:Math.round(c.cash-cash)}}
  const won=go(end(0,31)),lost=go(end(4,29)),tie=go(end(0,32)),near=go(end(0,32.3)),out=go({status:3,score:0,time:12})
  ok.equal(won.got,won.d.sum);ok.equal(lost.got,-won.d.sum);ok.equal(tie.got,0);ok.equal(out.fact.won,0);ok.equal(won.out.by,1);ok.equal(lost.out.by,undefined)
- ok.deepEqual([won,lost,tie,out].map(q=>q.out.again),[false,false,true,false]);ok.ok(near.out.again)
+ ok.deepEqual([won,lost,tie,near,out].map(q=>q.out.again),[true,true,true,true,false],'Whoever got home can go again')
  ok.deepEqual([won,lost,out].map(q=>gapOf(q.fact)),['1.00 s ahead','4 faults behind','Not home']);ok.equal(gapOf(tie.fact),'The same time')
  ok.deepEqual(atHomeWith(won.m,won.d.who.id),[1,0]);ok.deepEqual(atHomeWith(lost.m,won.d.who.id),[0,1]);ok.deepEqual(atHomeWith(tie.m,won.d.who.id),[0,0])
  // They remember it, and by the spring they are over it.
  const before=start(),now=K.now(before.c),mood=(m:Memory,at=now)=>warmth(m,'luana',at).n;ok.ok(mood(won.m)<mood(before.m)&&mood(lost.m)>mood(before.m));close(mood(won.m,now+30),mood(before.m,now+30),.11,'after half a year')
- // One more: the second try stands in place of the first, and it is paid once.
+ // One more: it is for the same again, so whoever lost has it back. Both goes are kept, and
+ // they stand on the page as one Thursday.
  const {c,m,p}=near,cash=c.cash,d=duelOf(c,m,p,true)!;ok.equal(d.course.id,near.d.course.id);ok.notEqual(d.seed,near.d.seed)
- const {out:o2,fact}=dueled(c,m,d,{faults:0,time:32.1},end(0,32));remember(m,c,[fact]);ok.equal(o2.again,false,'Only once');ok.equal(Math.round(c.cash-cash),2*d.sum);ok.equal(m.facts.filter(f=>f.k==='ring'&&f.what==='guest').length,1);ok.equal(fact.tries,2)
+ const {out:o2,fact}=dueled(c,d,{faults:0,time:32.1},end(0,32));remember(m,c,[fact]);ok.equal(o2.again,false,'Only once');ok.equal(Math.round(c.cash-cash),d.sum);ok.equal(m.facts.filter(f=>f.k==='ring'&&f.what==='guest').length,2);ok.equal(fact.tries,2);ok.deepEqual(atHomeWith(m,d.who.id),[1,1]);ok.equal(weeksOf(c,m,p,false)!.list.filter(e=>e.k==='guest').length,1)
  const w=weeksOf(c,m,p,false)!;ok.ok(w.list.some(e=>e.k==='guest'&&e.done)&&w.next?.k!=='guest')
  // Through a save. One from before there were guests opens, and one that was tampered with loses only that.
  const back=(m:Memory)=>read((checked(copy({...fresh(),career:{...c,state:{...c.state!,memory:m}}})).career as K.Career).state!.memory)
