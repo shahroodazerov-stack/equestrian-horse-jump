@@ -9,7 +9,8 @@ import {rand} from '../mesh'
 import {attendance} from '../season'
 import {stature} from './crowd-bodies'
 import {flagged,mirrored,others} from './crowd-rest'
-import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
+import {dressedUp,logeCloth,looks,settledAt} from './crowd-loge'
+import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,placeOf,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {floor,min,max,abs,sin,cos,hypot,round,PI,atan2}=Math
 export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:boolean,tilt:number,
@@ -70,12 +71,12 @@ function draw(weights:number[],r:number){let sum=0;for(const w of weights)sum+=w
 
 // `chill` is what rain adds to the clothes of the day.
 export function invite(people:Person[],course?:Course,chill=0):Guest[]{
- const cool=min(3,coolness(course)+chill),dress=dressOf(course),sold=attendance(course),out:Guest[]=[]
+ const cool=min(3,coolness(course)+chill),dress=dressOf(course),sold=attendance(course),out:Guest[]=[],smart=placeOf(course).smart??0
  const lists={seated:guestList(seatedKit,course,chill),standing:guestList(standingKit,course,chill),rail:guestList(railKit,course,chill)},kits={seated:seatedKit,standing:standingKit,rail:railKit},young={seated:childrenOf(seatedKit,course,chill),standing:[] as number[],rail:childrenOf(railKit,course,chill)}
  // Everyone with a flag, a job or a fixed part keeps it, and their place.
  const free=(p:Person)=>p.who===undefined
  for(const p of people)if(!free(p)){const r=rand(place(p));out.push({...p,sheet:p.stand?'standing':'seated',cloth:p.dyed?colourFor(dress,cool,r(),r()):0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})}
- const seated=people.filter(p=>free(p)&&!p.stand),upright=people.filter(p=>free(p)&&p.stand)
+ const seated=people.filter(p=>free(p)&&!p.role&&!p.stand),upright=people.filter(p=>free(p)&&!p.role&&p.stand)
  // The stand as a whole: which way it faces, how long and how high it is.
  const stands=new Map<number,{u0:number,u1:number,y0:number,y1:number}>(),side=(p:Person)=>((round(p.yaw/(PI/2))%4)+4)%4,along=(p:Person)=>side(p)%2?p.z:p.x
  for(const p of seated){const k=side(p),s=stands.get(k)??{u0:1e9,u1:-1e9,y0:1e9,y1:-1e9};s.u0=min(s.u0,along(p));s.u1=max(s.u1,along(p));s.y0=min(s.y0,p.y);s.y1=max(s.y1,p.y);stands.set(k,s)}
@@ -109,7 +110,8 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
   if(kit.includes('G'))cloth=[0xf0ede6,0xe8e5dd,0xdedbd2,0xc4bda9][floor(4*r())]
-  return {...p,who,sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,size:stature(r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
+  const finer=smart&&sheet==='seated'?dressedUp(who,shy*9176%1/smart):undefined
+  return {...p,who,sheet,cloth,...(finer?{figure:finer,weave:0}:{}),mirror:r()<.5,tilt:(r()-.5)*.09,size:stature(r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
  }
  groups.forEach((g,i)=>{
   if(!stay.has(i))return
@@ -136,6 +138,15 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
    out.push(q)
   })
  })
+ // The boxes are sold out, and nobody there has wandered in from the stand.
+ for(const p of people)if(p.role&&free(p)){
+  // Nobody sits near their double here either, and with so few to choose from the one comes who is furthest from it.
+  const r=rand(place(p)^4211),sheet=p.stand?'standing':'seated',from=looks[sheet],alike=(l:typeof from[number])=>{let d=6;for(const q of out)if(q.role&&q.sheet===sheet&&q.who===l.who&&q.figure===l.figure)d=min(d,hypot(q.x-p.x,q.z-p.z));return d}
+  let look=from[0],top=-1;for(const l of from){const s=alike(l)*(.55+.45*r())*min(1.25,.62+.25*l.often);if(s>top){top=s;look=l}}
+  const who=look.who,q:Guest={...p,who,sheet,...(look.figure?{figure:look.figure,weave:0}:{}),cloth:logeCloth(look,r(),r()),mirror:r()<.5,tilt:(r()-.5)*.07,size:stature(r()),packed:0,sky:1,follow:r()<.2?.25:.85+.2*r()}
+  if(!p.stand){q.rest=settledAt(r());q.mirror=mirrored(who,q.rest[0],r()<.5?1:-1)??q.mirror}
+  out.push(q)
+ }
  emptySeats.set(out,groups.filter((_,i)=>!stay.has(i)).flatMap(g=>g.people))
  const strolling=(p:Person,r:()=>number,near:'standing'|'rail'='standing')=>guest(p,near,r)
  out.push(...atTheRail(upright,strolling,lists.rail,sold,floorOf(course)))
