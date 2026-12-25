@@ -21,7 +21,9 @@ export function stretch(land:string,from:number,to:number,name:string):Course{
  // A longer way that belongs to it is there from where it leaves the straight one until it is back.
  const apart=(i:number)=>len(R[i],W[i])>.05
  let a=first,b=last;while(a>0&&(at[first]-at[a]<run||apart(a)))a--;while(b<R.length-1&&(at[b]-at[last]<out||apart(b)))b++
- a=Math.max(a,before.k?R.findIndex((_,i)=>at[i]>=at[station(before.p)]+clear):0);b=Math.min(b,after.k?R.findIndex((_,i)=>at[i]>=at[station(after.p)]-clear):R.length-1)
+ // Where the neighbours stand is looked up once: this runs ten times while the game starts.
+ const from_=before.k?at[station(before.p)]+clear:0,to_=after.k?at[station(after.p)]-clear:Infinity
+ a=Math.max(a,before.k?at.findIndex(m=>m>=from_):0);b=Math.min(b,after.k?at.findIndex(m=>m>=to_):R.length-1)
  const route=R.slice(a,b+1),way=(p:P,q:P):P=>[(q[0]-p[0])/len(p,q),(q[1]-p[1])/len(p,q)],start=way(route[0],route[4]),end=way(route.at(-5)!,route.at(-1)!)
  const metres=length(route,true),c:Course={...whole,id:`stretch-${land}-${from}-${to}`,name,route,g:[gate(route[0],start),...mine,gate(route.at(-1)!,end,to+1)],
   spawn:[route[0][0]-14*start[0],route[0][1]-14*start[1]],yaw:Math.atan2(...start),len:metres,limit:getting+Math.ceil(metres*whole.limit/whole.len),question:''}
