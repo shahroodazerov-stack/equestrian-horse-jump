@@ -10,9 +10,10 @@ import {coursesAt,stops,tracks} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import type {Course,Gate} from '../../content/courses'
 import {Rider,type Skill} from './players'
+import {coreFile,newest} from '../../web/riding-core'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
-export const wasmPath=()=>process.env.RIDE22??root+'public/ride26.wasm'
+export const wasmPath=()=>process.env.RIDE22??root+'public/'+coreFile(newest(0))
 let compiled:WebAssembly.Module|undefined
 export const wasm=()=>compiled??=new WebAssembly.Module(readFileSync(wasmPath()))
 

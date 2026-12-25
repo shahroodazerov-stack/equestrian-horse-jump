@@ -64,10 +64,12 @@ for(const e of events.filter(e=>e.type===12)){
 }
 assert(jumps>=4)
 // A hoof on a rail: a tenth of a second, then nothing, and the same again in a replay.
-const quiet=film({knocks:[]}),touched=events.filter(e=>e.type===5),felt=now.filter((q,i)=>q.eye!==quiet[i].eye||q.roll!==quiet[i].roll).map(q=>q.t)
+// The good rider clears every rail on riding 30. Then a hoof is laid on one at the top of his last jump.
+const top_=events.filter(e=>e.type===12).at(-1)!.tick-30,touched:readonly Blow[]=events.some(e=>e.type===5)?events.filter(e=>e.type===5):[{type:5,tick:top_,value:.03,limb:1}]
+const quiet=film({knocks:[]}),hit=film({knocks:touched}),felt=hit.filter((q,i)=>q.eye!==quiet[i].eye||q.roll!==quiet[i].roll).map(q=>q.t)
 console.log('touched at',touched.map(e=>e.tick).join(),'felt from',felt[0],'to',felt.at(-1))
 assert(touched.length&&felt.length&&felt.every(t=>touched.some(e=>t>=e.tick&&t<e.tick+13)))
-film().forEach((q,i)=>assert.deepEqual(q,now[i]))
+film({knocks:touched}).forEach((q,i)=>assert.deepEqual(q,hit[i]))
 // In a turn the horizon takes a third of his lean at most, and leans with him. Below six degrees he may already be upright again while the lens still follows.
 let most=0;now.forEach((q,i)=>{const {s}=ride[i],lean=balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll*180/Math.PI;if(Math.abs(lean)>6)most=Math.max(most,Math.abs(q.roll/lean))});console.log('largest share of the lean',most.toFixed(2));assert(most<.45)
 // What newer riding tells of the pair. His weight, the forehand, a horse that pulls.

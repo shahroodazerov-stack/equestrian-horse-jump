@@ -11,6 +11,7 @@ import {builds,moved,plainBody,standard,type Build} from './horse/build'
 import {careOf,straws,type Care} from './horse/care'
 import {hangingRopes,horseOf,skinOf,type Breeze,type Hanging} from './horse/tail-ropes'
 import {ropes,points} from './physics/tail'
+import {fenceIn} from './jump/tail-calm'
 import {worldModule} from './physics/module'
 import {economy} from './lite'
 import {wetNow} from './light/soak'
@@ -183,7 +184,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const bob=(p:number)=>.033*gait.walk*Math.cos(2*p-WALKS)+.022*gait.trot*Math.cos(2*p-TROTS)+.07*gait.canter*Math.cos(p-CANTERS)
   const arc=(at:number)=>{const u=(at+flight)/Math.max(.1,flight);return u<=0||u>=1?0:1.22*flight*flight*4*u*(1-u)}
   const before=(ago:number)=>arc(touch-ago)-arc(touch)+(touch>0?bob(phase-2*Math.PI*rate*ago)-bob(phase):0)
-  const p=ropes_.to(t,{at:asked.at,along:asked.along,up:asked.up,speed,turn,long:long*LONG,swing:-.60*swish*Math.abs(swish)**.6,wet,before})
+  const p=ropes_.to(t,{at:asked.at,along:asked.along,up:asked.up,speed,turn,long:long*LONG,swing:-.60*swish*Math.abs(swish)**.6,wet,fence:fenceIn(touch),before})
   const from=Math.ceil(s),last=points-1
   for(let r=0;r<ropes;r++)for(let j=from;j<=fine;j++){
    const u=(j-s)/(fine*long)*last,i=Math.min(last-1,Math.floor(u)),f=u-i,g=f*f,h=g*f,a=3*(points*r+Math.max(0,i-1)),b=3*(points*r+i),c=b+3,d=3*(points*r+Math.min(last,i+2)),to=3*(r*(fine+1)+j)
@@ -305,6 +306,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // And a dock that is carried by the canter already has little room above it: more than level it does not go, and the hair falls from it.
   const room=1.18-Math.min(.6,carried)
   const cast=(f:number,delay:number)=>{const a=thrown(f,delay)*(strings?.5:1),x=felt(f,delay),b=x>0?room*Math.tanh(x/room):x;return a+b*(b>0?1-.75*clip(a/1.3):1)}
+  const fence=fenceIn(touch)*clip((speed-2.5)/2)
   for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
@@ -345,13 +347,15 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +landingLead*(.40*lift-.25*settle)*f
-    pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,1.29)
-    yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
+    // Behind a fence it streams out and does not stand up: against the ground, not against his back (jump/tail-calm.ts).
+    const high=1.29+(.14+backPitch*(1-Math.exp(-5*f))-1.29)*fence,aside=.88-.70*fence
+    pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,high)
+    yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-aside,aside)
     // The tail swings even when pointing straight down. Rotate the
     // hanging component around the spine after applying the turn.
     // A delayed wave from the pelvis changes sign along the length.
-    const side=f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
-      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)+hips(f,delay)+mood.swish*(.16+.80*f-.20*delay)
+    const side=(1-.7*fence)*(f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
+      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)+hips(f,delay)+mood.swish*(.16+.80*f-.20*delay))
     const down=Math.sin(pitch),across=Math.cos(pitch)*Math.sin(yaw)
     path[j].set(-Math.cos(pitch)*Math.cos(yaw),down*Math.cos(side)+across*Math.sin(side),
       across*Math.cos(side)-down*Math.sin(side))

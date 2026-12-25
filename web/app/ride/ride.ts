@@ -10,11 +10,13 @@ import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {today} from '../../career/showday'
+import {dayOf} from '../../../content/today'
 import {advance,ridingOf,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
 import {Pulse,type Felt} from '../../hands/pulse'
+import {noteRound} from '../../ride/better'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
@@ -82,7 +84,7 @@ export function begin(again=false){
   again=app.again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
- pulse.clear();tell.begin(app.run,app.course)
+ pulse.clear(app.run.version);tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
@@ -110,7 +112,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
  quality();prepareRide(app.course,app.horse);app.run=typeof ridden==='function'?ridden():ridden
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=undefined;app.ghost=app.ghostPose=undefined;app.opening=false
- hudView();pulse.clear();tell.begin(app.run,app.course);el('card').hidden=true
+ hudView();pulse.clear(app.run.version);tell.begin(app.run,app.course);el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;app.grace=1500
 }
 export function pause(reason=''){
@@ -145,7 +147,7 @@ function record(e:RideEvent){
   // At home no bell rings, and where he has saluted it has rung already.
   const bell=e.type===Happens.Start||e.type===Happens.Finish,rings=bell&&!atHome(app.course)&&!(e.type===Happens.Start&&app.audio.rung)
   if(!bell||rings)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
-  if(e.type===Happens.Step&&s[6]>=3&&(e.limb===3)===(s[8]>0))beat()
+  if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
   if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
   if([6,7,8].includes(e.type)){
@@ -188,6 +190,7 @@ export function endRide(retired=false){
    app.disk.best[key]=Math.min(app.disk.best[key]??Infinity,v)
   }
  }
+ if(app.course.mode===0&&app.lessonAt<0&&app.lastResult.version>=ownBody)app.disk.rounds=noteRound(app.disk.rounds,app.lastResult,Math.round(100*Math.max(...app.course.g.map(g=>g.h||0))),dayOf())
  if(app.course.mode===2&&r.status===1)keepBest(app.disk,app.lastResult)
  app.earned=[]
  honours(r)
