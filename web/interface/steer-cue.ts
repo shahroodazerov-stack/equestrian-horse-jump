@@ -10,13 +10,14 @@ import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
 import {Astray,type Asks} from './astray'
+import {learned,own} from './lesson-book'
 let watch=new Astray(),asks:Asks|undefined,fresh=false,began=0
 const beside=new WeakMap<Ride,number>()
 // Seconds that a round went beside the line, as far as this page has seen it.
 export const strayed=(ride:Ride)=>beside.get(ride)??0
 export function sets(){
  asks=undefined;began=0
- fresh=!app.disk.rides.some(r=>!r.follow&&r.version>=ownBody&&r.c.mode!==1&&r.steps.length>200);watch=new Astray(fresh)
+ fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
 }
 export function sees(run:Run){
  const s=run.s,c=run.course
