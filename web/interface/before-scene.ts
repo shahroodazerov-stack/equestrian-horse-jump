@@ -55,16 +55,26 @@ function lay(p:Place){
 }
 // The line again, after another way was chosen.
 export function relay(){if(now?.on){lay(now);now.shown=calm()?1:.001;now.at=Math.max(now.at,.01);label()}}
-// Builds the arena and puts the crane up. The page has been drawn before.
+// Builds the arena and puts the crane up. The page has been drawn before, and it is
+// drawn again and answers between two parts of the work.
+let raising=0
 export function raiseCrane(){
- const c=app.course,horse=app.horse
- quality();prepareRide(c,horse);app.view.reset()
+ const c=app.course,horse=app.horse,mine=++raising,{steps}=app.view
+ quality();prepareRide(c,horse,true)
+ const on=()=>{
+  if(mine!==raising)return
+  if(steps.open){steps.next();later()}else stand(c,horse)
+ },later=()=>{setTimeout(()=>requestAnimationFrame(on))}
+ later()
+}
+function stand(c:Course,horse:number){
+ app.view.reset()
  app.view.land.board('0.00','0',boardLine(),tr`NEXT   1`)
  const version=newest(c.mode),win={w:innerWidth,h:innerHeight}
  const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c),things:app.view.things})
  now={c,horse,run,win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
  built={c,horse}
- lay(now)
+ lay(now);app.view.steps.shaders()
 }
 function look(e:Stand,near=.3){
  eye.aspect=innerWidth/innerHeight;eye.fov=e.fov;eye.near=near;eye.position.set(...e.at);eye.up.set(0,1,0);eye.lookAt(...e.to);eye.updateProjectionMatrix();eye.updateMatrixWorld()
@@ -90,7 +100,8 @@ function put(p:Place,e:Stand){
 export function frame(time:number,dt:number){
  const p=now;if(!p||document.hidden)return
  // The first picture is on its way to the screen. Until then the still stands.
- if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on){p.on=true;app.audio.clear();label();ui.querySelector('.before')?.classList.add('alive')}}
+ if(!p.on&&(!app.view.steps.linked()||app.view.steps.lay()))return
+ if(p.ready){if(p.ready.poll()==='pending')return;p.ready.dispose();p.ready=undefined;if(p.drawn>2&&!p.on&&app.view.steps.done){p.on=true;app.audio.clear();label();ui.querySelector('.before')?.classList.add('alive')}}
  const gap=app.cfg.fps?[0,1000/60,25,1000/30][app.cfg.fps]-1.5:0
  if(time-p.drawn<gap)return
  if(innerWidth!==p.win.w||innerHeight!==p.win.h){quality();p.win={w:innerWidth,h:innerHeight};p.stand=standOf(p.c,innerWidth/innerHeight,floorOf(p.c));const s=p.shown;lay(p);p.shown=s;label()}
@@ -106,10 +117,13 @@ export function frame(time:number,dt:number){
 const show=(p:Place,dt:number)=>{
  const s=p.run.s,r=p.run
  app.view.lend(eye,{focus:Math.hypot(eye.position.x-s[1],eye.position.y,eye.position.z+s[2]),aperture:0,travel:undefined})
- app.view.draw(s,dt,s[0]/120,0,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,r.prepared,r.leanAt(s),r.lookAt(s),r.rec.version,r.travelAt(s),r.shoesAt(s),r.rails)
+ // Until the page shows it, what the ride will need is made ready a part with each picture.
+ app.view.optics.patient=!p.on
+ try{app.view.draw(s,dt,s[0]/120,0,true,app.cfg.dist,app.cfg.fov,0,0,Infinity,false,false,r.prepared,r.leanAt(s),r.lookAt(s),r.rec.version,r.travelAt(s),r.shoesAt(s),r.rails)}finally{app.view.optics.patient=false}
 }
 // Another page, or the ride.
 export function strike(){
+ raising++
  if(!now)return
  if(now.on)app.audio.clear()
  now.ready?.dispose();now.line?.dispose();now=undefined;marks=[];app.view.lend()

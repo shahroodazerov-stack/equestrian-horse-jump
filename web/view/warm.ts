@@ -5,6 +5,7 @@
 // round a fence, a tent behind the camera. tools/cost-hitches.mjs lists what
 // still comes late.
 import * as T from 'three'
+import type {Parts} from './parts'
 const small=()=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
 // Drawing asks for one shader, waits until the driver has it, and then asks for
 // the next. A driver works on several at once if it knows them. So all shaders of
@@ -20,18 +21,51 @@ export function early(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object
   if(!depth&&about[2]===camera){sc.onBeforeRender=before;name(pair)}
  }
 }
+// The first picture asks every shader for its values and takes every shape and picture to the
+// card, all in one go. Before it, whoever has time shows the place to four pixels, one thing
+// after the other, and gives way every `most` milliseconds. Of the pair, which waits for its light,
+// only the pictures go.
+export function* unpack(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera,pair:T.Object3D,most=45):Parts<void>{
+ const lights=sc.children.filter(o=>(o as T.Light).isLight||o.userData.light),things=sc.children.filter(o=>o!==pair&&!lights.includes(o)&&o.visible)
+ let since=performance.now()
+ const coats=new Set<T.Texture>()
+ pair.traverse(o=>{for(const m of [(o as T.Mesh).material].flat())if(m)for(const t of Object.values(m))if((t as T.Texture|null)?.isTexture&&t.version>0&&t.image&&!t.isRenderTargetTexture)coats.add(t)})
+ for(const t of coats){r.initTexture(t);if(performance.now()-since>most){yield;since=performance.now()}}
+ for(const o of things){
+  // Whoever does something of his own when he is drawn, such as sand that lays out its grains
+  // round the lens, waits for the first picture, or his work is done for the wrong one.
+  let own=o.parent!==sc;o.traverse(q=>{own||=Object.hasOwn(q,'onBeforeRender')||Object.hasOwn(q,'onAfterRender')})
+  if(own)continue
+  const all=sc.children,before=sc.onBeforeRender,was=r.getRenderTarget(),room=small(),held:T.Object3D[]=[],{autoUpdate,needsUpdate}=r.shadowMap
+  o.traverse(q=>{if(q.frustumCulled){held.push(q);q.frustumCulled=false}})
+  try{
+   sc.children=[...lights,o];sc.onBeforeRender=()=>{};r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false
+   r.setRenderTarget(room);r.render(sc,camera)
+  }finally{
+   sc.children=all;sc.onBeforeRender=before;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate
+   for(const q of held)q.frustumCulled=true
+   r.setRenderTarget(was);room.dispose()
+  }
+  if(performance.now()-since>most){yield;since=performance.now()}
+ }
+}
 // What it answers with is asked before each picture of the ride: a picture from a file that
 // came later goes to the card alone, one in a frame, and not all of them when the lens finds them.
-export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
+// In parts: the shaders, the pictures, and the shapes.
+export function* warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera):Parts<()=>void>{
  // Clods and blades get their colours with the first hoof, and with them another
  // shader. White from the start is the same picture.
  sc.traverse(o=>{if(o instanceof T.InstancedMesh&&!o.count&&!o.instanceColor&&(!o.name||o.name.startsWith('Loose')))o.setColorAt(0,new T.Color(1,1,1))})
- const was=r.getRenderTarget(),room=small()
- r.setRenderTarget(room);r.compile(sc,camera)
+ const into=(f:()=>void)=>{const was=r.getRenderTarget(),room=small();r.setRenderTarget(room);try{f()}finally{r.setRenderTarget(was);room.dispose()}}
+ into(()=>r.compile(sc,camera))
  // The sky to come, if the weather turns. three makes a set of blurred copies of
  // a sky when it first lights something.
  const next=sc.userData.nextEnvironment as T.Texture|undefined,now=sc.environment
- if(next&&next!==now){sc.environment=next;r.compile(sc,camera);sc.environment=now;r.compile(sc,camera)}
+ if(next&&next!==now){
+  yield;into(()=>{sc.environment=next;try{r.compile(sc,camera)}finally{sc.environment=now}})
+  yield;into(()=>r.compile(sc,camera))
+ }
+ yield
  const seen=new Set<T.Texture>(),late=new Set<T.Texture>(),known=(t:T.Texture)=>!!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit,show=(v:unknown)=>{
   if(Array.isArray(v)){if((v[0] as T.Texture|undefined)?.isTexture)v.forEach(show);return}
   const t=v as T.Texture|undefined
@@ -51,16 +85,18 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
  // One picture of everything, four pixels wide, also of what stands behind the camera.
  // It takes the shapes and the bones to the card. The first cut to another side of the
  // ring would otherwise wait for them.
+ yield
  const held:T.Object3D[]=[],{autoUpdate,needsUpdate}=r.shadowMap
  sc.traverse(o=>{if(o.frustumCulled){held.push(o);o.frustumCulled=false}})
  r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false
- try{r.render(sc,camera)}finally{for(const o of held)o.frustumCulled=true;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate}
- r.setRenderTarget(was);room.dispose()
+ try{into(()=>r.render(sc,camera))}finally{for(const o of held)o.frustumCulled=true;r.shadowMap.autoUpdate=autoUpdate;r.shadowMap.needsUpdate=needsUpdate}
  return ()=>{for(const t of late){if(known(t)){late.delete(t);continue}if(t.version>0&&t.image){late.delete(t);r.initTexture(t);return}}}
 }
 // A driver may still be at work on a shader long after it was asked for, and the
 // first picture that needs it waits. Ask each for its list of values here: that
 // answer comes only when it is done.
+// Whether they are, asked without waiting for them.
+export const linked=(r:T.WebGLRenderer)=>(r.info.programs??[]).every(p=>(p as unknown as {isReady():boolean}).isReady())
 export function settled(r:T.WebGLRenderer){for(const p of r.info.programs??[])(p as unknown as {getUniforms():unknown}).getUniforms()}
 // The place that goes takes its shaders along, and the next one asks for nearly the same
 // again: between two rounds in one ring that is almost every one of them. So the shaders of
