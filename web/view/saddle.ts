@@ -9,17 +9,19 @@ import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 import {follow} from './follow'
 export const seat={
- lens:64,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model. With 60 the gloves ended without a cuff over a fence; from 67 on the next fence is an eighth smaller
- // Metres from the middle of the horse with the face at rest. It sits at the height of
- // his eyes and a hand's breadth behind them. For this picture his hands come up into it
- // (`seen` in web/people/ride-pose.ts). Head and trunk are left out of
+ lens:66,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model. With 60 the gloves ended without a cuff over a fence. The next fence is a twenty-fifth smaller than with 64
+ // Metres from the middle of the horse with the face at rest. It sits a finger above his eyes and a
+ // forearm behind them, so that the withers and the front arch of the saddle cloth stand at the lower edge of the picture:
+ // the neck grows out of a horse, and one sits on somebody. With -.12 it was a column that began at the edge, with -.36
+ // half of the saddle was in the picture and the fists were at the edge. For this picture his hands come up into it
+ // (web/people/ride-fists.ts, which reads its place here, as web/costume/beside.ts does). Head and trunk are left out of
  // the picture by name (web/saddle-view.ts), so nothing else has to be cut off.
- forward:-.12,up:2.41,near:.2,
+ forward:-.26,up:2.45,near:.2,
  rest:[.10,2.431], // where his face is then, forward and up
  back:.2,ahead:.32,follow:1, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  rides:1,          // how much of the way of his face up and down a stride. He stands in the irons and takes most of it up in hip and knee himself
  sinks:.35,        // and how much of it when he folds down onto the neck at the take-off
- down:.262,        // radians it looks down, so that the hands are in the picture
+ down:.35,         // radians it looks down, so that hands and withers are in the picture and the horizon stands at a quarter of its height
  lift:.042,        // and so much less over a fence, where he looks up and on
  land:.014,        // and more on the way down, where he sees his hands and the neck before the ground
  lids:12,          // how quickly his eyes go up to a fence and come back when there is none any more, as at a halt
@@ -30,6 +32,11 @@ export const seat={
  // them, `most` metres at the most. `at` is their place, 0 the middle and 1 the lower edge, and
  // `from` the metres before that in which it begins.
  hands:{at:.86,from:.08,most:.46,rate:30},
+ // The eye for which web/people/ride-fists.ts lays out his fists on the neck, a hand's breadth higher in the picture than it
+ // asks for. It looks for the place on the crest that stands at a height of the picture, and from the real eye, which looks
+ // down further, there are two or three such places as soon as the neck comes up: the fists leapt from one to the other,
+ // 6 % of the picture in one tick. From here there is only one, and they lie before the withers.
+ fists:{forward:-.24,up:2.45,down:.28,lens:66},
  // What his eyes are set to: 1 through the metres to his hands, the metres to the next fence at the
  // least and at the most, and the pace, metres a second, between which they go from one to the other.
  eyes:{hands:1.18,far:[4,24],pace:[1.8,3.6],rate:3.5},
@@ -39,7 +46,7 @@ export const seat={
  steady:.10,       // how much of the nod of the horse the eyes let through
  // With reduced motion it is the same picture, but nothing of the stride is in it. Before a fence he
  // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything.
- calm:{up:2.43,soft:22,stands:.12,slow:5}
+ calm:{up:2.47,soft:22,stands:.12,slow:5}
 }
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
