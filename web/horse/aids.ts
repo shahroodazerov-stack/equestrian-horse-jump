@@ -122,7 +122,9 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // be a camera that slips. Every horse of the core hangs by up to .55 when nobody takes the reins up,
  // and lets go of it within a stride when somebody does: so this one alone comes in later than the others. The neck is held straight in front of him, or it would be the sign of a rein.
  const g=hang
- add(m,g,{bank:.225,aside:.120,bend:.17,face:.05,tilt:.14,swing:-.105,yaw:-.120,roll:.075})
+ // He hangs for whole seconds of a round, at the canter, where a body leans as far as the turn asks for and no further: with
+ // three times as much he went 11 degrees over on a straight line and stood up in the turn to the other side.
+ add(m,g,{bank:.085,aside:.030,bend:.20,face:.05,tilt:.10,swing:-.105,yaw:-.080,roll:.035})
  add(m,Math.abs(g),{neck:-.035,head:.055,up:-.034,jaw:.14,step:-.08})
  m.ears[g>0?1:0]-=.35*Math.abs(g)
  if(cross){
