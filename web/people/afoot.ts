@@ -3,6 +3,7 @@
 // hand on the neck, and a face that answers.
 //
 //   afoot(actor,'hurt',seconds,{you:camera.position})      before each actor.pose(...) or view.draw(...)
+//   afoot(actor,'joy',seconds,{down:true})                 begins in the saddle: DOWN seconds to get down (afoot-down.ts), then the loop
 //   afoot(actor)                                           back into the saddle
 //
 // It is one body for all six riders, only their lengths differ. Everything is a function of
@@ -15,14 +16,16 @@ import {Matrix4,Quaternion,Vector3} from 'three'
 import {clip,mix} from '../mesh'
 import {bell,blank as easy,type Mood,type Way} from '../horse/reactions'
 import {idle} from '../horse/life'
-import {bent,framed,spineOf,type Body,type Frame} from './ride-fall'
+import {bent,framed,spineOf,type Body,type Frame,type Seated} from './ride-fall'
+import {DOWN,getsDown} from './afoot-down'
+export {DOWN}
 import {blank,type Face} from './ride-face'
 
 export const LOOP=24
 export const looks=['rest','warm','cold','worry','hurt','joy'] as const
 export type Look=typeof looks[number]
 export type Said={from:number,seconds:number} // when the sentence begins and how long it takes to say
-export type Stands={look:Look,t:number,you?:Vector3,says?:Said,free?:boolean,before?:Way['follow']} // free: no hand on the horse, for a picture of the person alone
+export type Stands={look:Look,t:number,you?:Vector3,says?:Said,free?:boolean,before?:Way['follow'],seat?:Seated} // free: no hand on the horse, for a picture of the person alone; seat: how he sat before he got down
 
 const {sin,cos,exp,PI}=Math,tau=2*PI
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -74,12 +77,19 @@ export function mindOf({look,t,free}:Stands,clock:number,seed:number):Mood{
  m.heave=Math.max(m.heave,.55);m.nostril+=.28;m.twitch+=.25*pat*Math.abs(sin(tau*2.1*q))
  return m
 }
+// The horse feels him go, and is itself again before it is with him.
+const blend=(a:Readonly<Mood>,b:Mood,k:number):Mood=>{const out:Record<string,unknown>={...b};for(const [n,v] of Object.entries(b)){const w=(a as unknown as Record<string,unknown>)[n];if(typeof v==='number'&&typeof w==='number')out[n]=mix(w,v,k);else if(Array.isArray(v)&&Array.isArray(w))out[n]=v.map((q,i)=>typeof q==='number'?mix(w[i]??q,q,k):q)}return out as unknown as Mood}
 // Puts the rider on the ground, or without a look back into the saddle.
-export function afoot(actor:{root:{userData:Record<string,unknown>},way:Way},look?:Look,seconds=0,{you,says,free}:{you?:Vector3,says?:Said,free?:boolean}={}){
+type Limb={arm:{position:Vector3},sleeve:{position:Vector3},wrist:Vector3,hand:{quaternion:Quaternion},shin:{position:Vector3},shoe:{position:Vector3,quaternion:Quaternion}}
+type Sits={root:{userData:Record<string,unknown>},way:Way,torso?:{position:Vector3,quaternion:Quaternion},back?:{thoracic:Matrix4},face?:{position:Vector3,quaternion:Quaternion},limbs?:readonly Limb[]}
+// The seat that was drawn last, joint for joint.
+const seatOf=({torso,back,face,limbs}:Sits):Seated|undefined=>torso&&back&&face&&limbs?{hip:torso.position.clone(),turn:torso.quaternion.clone(),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:face.quaternion.clone(),head:face.position.clone(),
+ shoulders:limbs.map(l=>l.arm.position.clone()),elbows:limbs.map(l=>l.sleeve.position.clone()),wrists:limbs.map(l=>l.wrist.clone()),hands:limbs.map(l=>l.hand.quaternion.clone()),knees:limbs.map(l=>l.shin.position.clone()),ankles:limbs.map(l=>l.shoe.position.clone()),feet:limbs.map(l=>l.shoe.quaternion.clone())}:undefined
+export function afoot(actor:Sits,look?:Look,seconds=0,{you,says,free,down}:{you?:Vector3,says?:Said,free?:boolean,down?:boolean}={}){
  const {root:{userData},way}=actor,had=userData.afoot as Stands|undefined
  if(!look){if(had){way.follow=had.before;delete userData.afoot}return}
- const now:Stands=had??{look,t:seconds,before:way.follow}
- if(!had)way.follow=(s,revision,clock)=>{now.before?.(s,revision,clock);way.mood=mindOf(now,clock??0,way.seed??0)}
+ const now:Stands=had??{look,t:seconds,before:way.follow,seat:down?seatOf(actor):undefined}
+ if(!had)way.follow=(s,revision,clock)=>{now.before?.(s,revision,clock);const own=mindOf(now.seat?{...now,t:Math.max(0,now.t-DOWN)}:now,clock??0,way.seed??0),k=now.seat?smooth((now.t-1.2)/1.4):1;way.mood=k<1?blend(way.mood,own,k):own}
  userData.afoot=Object.assign(now,{look,t:seconds,you,says,free})
 }
 
@@ -99,7 +109,10 @@ export type Beside={
  wrist:(q:Quaternion,j:number)=>Vector3 // from where the rein lies in a hand to its wrist
 }
 export type Standing=Body&{face_:Face,gaze:number,raise:number,close:number,flat:number[],closed:number[],sway:number}
-export function standsAt(b:Frame,{look,t:at_,says,free}:Stands,h:Beside,who:number):Standing{
+export function standsAt(b:Frame,s:Stands,h:Beside,who:number):Standing{
+ if(!s.seat)return standing(b,s,h,who)
+ const end=standing(b,{...s,t:Math.max(0,s.t-DOWN),says:s.says&&{...s.says,from:s.says.from-DOWN}},h,who);return s.t<DOWN?getsDown(b,s.seat,end,Math.max(0,s.t),SOLE):end}
+function standing(b:Frame,{look,t:at_,says,free}:Stands,h:Beside,who:number):Standing{
  const t=((at_%LOOP)+LOOP)%LOOP,score=scoreOf(look,free),mood=score.slump
  const breath=round(t,look==='hurt'||look==='joy'?8:7),sigh=often(score.breath,t,a=>bell(a-.35,.35,.35,1.1)),inhale=often(score.breath,t,a=>bell(a,.30,.05,.4))
  const eyeOf=apply(V(1.24,1.86,-.10),h.headM),noseAt=apply(V(1.42,1.60,-.02),h.headM)
@@ -155,18 +168,19 @@ export function standsAt(b:Frame,{look,t:at_,says,free}:Stands,h:Beside,who:numb
   if(k==='glove'){const r=gloved(),x=V(1).applyQuaternion(r.q);return {at:r.at.addScaledVector(x,-.062-.022*tug).add(dir(-.030,.038,-.030)),q:grip(dir(.50,-.30,.82),dir(-.05,-1,-.35)),flat:0,closed:.62,pole:dir(-.35,-.72,-.70)}}
   if(k==='nose'){
    const rub=.045*round(t,16),n=V(.935,.355,-.30).transformDirection(h.headM)
-   return {at:apply(V(1.405-.35*rub+.030,1.665+.93*rub,-.055),h.headM).addScaledVector(n,.018),q:grip(V(-.20,.62,.75).transformDirection(h.headM),n.negate()),flat:.9,closed:0,pole:dir(-.15,-1,-.35)}
+   return {at:apply(V(1.405-.35*rub+.030,1.665+.93*rub,-.055),h.headM).addScaledVector(n,.018),q:grip(V(-.20,.62,.75).transformDirection(h.headM),n.negate()),flat:.9,closed:0,pole:dir(-.22,-1,-.12)}
   }
   return hangs(0)
  }
  // A hand goes from one place to another in a bow in front of its shoulder, never through it.
- const bow=(p:Vector3,q:Vector3,k:number)=>{
-  const l=mix(p.length(),q.length(),k);p.normalize();q.normalize();const far=.5-.5*p.dot(q),m=p.clone().add(q).addScaledVector(dir(1,-.10,0),2.2*far*far).normalize()
+ // To the nose the left one goes low, in front of the belt, with the elbow at the ribs, and up only at the end.
+ const bow=(p:Vector3,q:Vector3,k:number,low:boolean)=>{
+  const l=mix(p.length(),q.length(),k)*(1-(low?.27:0)*4*k*(1-k));p.normalize();q.normalize();const far=.5-.5*p.dot(q),m=p.clone().add(q).addScaledVector(low?dir(.62,-1.05,-.12):dir(1,-.10,0),low?1.15:2.2*far*far).normalize()
   return turned(turned(p,m,k),turned(m,q,k),k).setLength(l)}
  const flat:number[]=[],closed:number[]=[]
  for(const j of [0,1]){
   const s=j?1:-1,shrug=.010*breath-.012*sigh+.014*inhale-.020*Math.max(0,mood)
-  const [a,c,k,since,longer]=j?on<Near|Far>(score.near,t,1.15):on<Near|Far>(score.far,t,1.15),make=(n:Near|Far,q:number)=>j?nearly(n as Near,q):farther(n as Far),p=k<1?make(a,longer):undefined,q=make(c,since),shoulder=place(V(b.shoulder.x+.02*(j?0:reach),shoulderY+shrug,wide*s)),held=p?{at:bow(p.at.sub(shoulder),q.at.sub(shoulder),k).add(shoulder),q:p.q.slerp(q.q,k),flat:mix(p.flat,q.flat,k),closed:mix(p.closed,q.closed,k),pole:p.pole.lerp(q.pole,k)}:q
+  const [a,c,k,since,longer]=j?on<Near|Far>(score.near,t,1.15):on<Near|Far>(score.far,t,1.15),make=(n:Near|Far,q:number)=>j?nearly(n as Near,q):farther(n as Far),p=k<1?make(a,longer):undefined,q=make(c,since),low=!j&&(a==='nose'||c==='nose')&&k<1,shoulder=place(V(b.shoulder.x+.02*(j?0:reach),shoulderY+shrug,wide*s)),held=p?{at:bow(p.at.sub(shoulder),q.at.sub(shoulder),k,low).add(shoulder),q:p.q.slerp(q.q,k),flat:mix(p.flat,q.flat,k),closed:mix(p.closed,q.closed,k),pole:p.pole.lerp(q.pole,k).lerp(dir(-.80,-1,-.62),low?3.2*k*(1-k):0)}:q
   const wrist=h.wrist(held.q,j).add(held.at)
   const elbow=bent(shoulder,wrist,b.upper,b.fore,held.pole,0)
   body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(held.q);flat.push(held.flat);closed.push(held.closed)

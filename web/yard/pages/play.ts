@@ -10,6 +10,7 @@ import type {Deed} from '../hands'
 import {ease,type Loose} from '../loose'
 import {box,type Box} from '../barn/door'
 import {cat,loadCat,type Cat} from '../barn/cat'
+import {chain} from '../barn/chain'
 import {daylight,lantern,outside,type Hour} from '../barn/hour'
 import {row,type Neighbour} from '../barn/row'
 import {loadLeader,hasLeader} from '../barn/leader'
@@ -33,7 +34,7 @@ import {loadThings,restThings,thing} from '../barn/things'
 import type {Mood} from './stalls'
 import type {Build} from '../../horse/build'
 
-export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number,won?:Rosette[],fresh?:number,back?:Back,warm?:number,hot?:number}
+export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number,won?:Rosette[],fresh?:number,back?:Back,warm?:number,hot?:number,chain?:boolean}
 export type Aim=Hung|'won'
 export type Way='in'|'left'|'right'|'back'
 // Where one stands: at the box, or for a page with other words on it.
@@ -51,7 +52,7 @@ export type Yard=Awaited<ReturnType<typeof yard>>
 export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{low:boolean,rich:boolean,software:boolean},size:()=>[number,number],hear?:Ears){
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
- let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
+ let stall:Box|undefined,bolted:ReturnType<typeof chain>|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
  let asked:Frame='',held:Frame='',lean=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,rack:Wall|undefined,close=0,closer=false,ranks:readonly Rosette[]=[],first_=0,unwrap:(()=>void)|undefined,helps=0,quiet=0
  const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false,man:Sweeper|undefined,asked_=false
  // How strong the sun is on the floor: long in the morning and in the evening.
@@ -143,7 +144,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   Object.assign(lens,at)
  }
  function clear(){
-  others.root.removeFromParent();puss?.root.removeFromParent();man?.show(false);lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
+  others.root.removeFromParent();puss?.root.removeFromParent();man?.show(false);lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;bolted?.dispose();bolted=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
  }
  function drop(){unwrap?.();unwrap=undefined;if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
@@ -152,6 +153,8 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   stall.open(guest?.away?.85:0);things=hang(stall,narrow,leather());things.write(guest!.slate)
   // What it has won, and what it wore on the road.
   prizes=ribbons(stall,guest?.won??[],guest?.fresh??0,set.low);if(guest?.back&&!narrow)airing=boots(stall,guest.mood.seed);if(guest?.warm!==undefined)cold=ice(stall,narrow,guest.mood.seed);for(const m of [prizes.root,airing?.root,cold?.root])if(m)thrifty(m)
+  // Whoever has opened his bolt has a chain on it.
+  if(guest?.chain&&!guest.away)bolted=chain(stall.root)
   // The others across the way, and the lamp over the door.
   others.face(stall);others.show(true);puss?.face(stall);man?.face(stall);man?.show(true);lamp.root.position.set(...lampAt);stall.root.add(lamp.root);set.hangLamp(stall.at(lampAt[0],lampAt[1]-.02,lampAt[2]))
   if(horse){const c=collar();if(c)horse.head.remove(c)}
@@ -161,7 +164,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   if(horse)horse.sweat(g.hot??0);unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
-  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
+  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh||!!g.away);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1,g.back?.tired)
   set.ready().catch(()=>{});view(0,false)

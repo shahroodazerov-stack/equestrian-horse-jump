@@ -25,20 +25,24 @@ onRide({
  begin(run,course){
   own=run;guest=undefined;match=undefined;next=[];said=[];took=-1;captions?.clear()
   const g=guestIn(course),who=app.ghost;if(!g?.ride||!(who instanceof Visitor))return
-  guest=who;match=new Match(fencesOf(course),takeOffs(g.ride),dice('at the rail',g.ride.id,run.rec.id))
+  guest=who
+  // Two riders on one computer ride for nothing but the round, and nobody stands at the rail for them.
+  if(!g.stake)return
+  match=new Match(fencesOf(course),takeOffs(g.ride),dice('at the rail',g.ride.id,run.rec.id))
   guest.fell=()=>queue(match?.wood(false,guest!.rails.length*4,clock(run)),run.s[0]+after)
   queue(match.start(),run.s[0]+60)
  },
  event(e,run,live){
-  if(!live||run!==own||!guest||!match)return
+  if(!live||run!==own||!guest)return
   if(e.type===Happens.Step)guest.foot(e,run.s[0])
+  else if(!match)return
   else if(e.type===Happens.TakeOff)took=clock(run)
   else if(e.type===Happens.Landing&&took>=0){queue(match.over(e.index,took,clock(run)),run.s[0]+after);took=-1}
   else if(e.type===Happens.Rail)queue(match.wood(true,run.s[27],clock(run)),run.s[0]+after)
  },
  step(run,live){if(live)besides(run)},
  end(ride,run){
-  const g=guestIn(run.course);if(run!==own||!guest||!g)return
+  const g=guestIn(run.course);if(run!==own||!guest||!g?.stake)return
   next=[];verdict({...ride.result,faults:ride.result.score},g,g.stake,dice('at the end',ride.id)).forEach((word,i)=>next.push({word,at:run.s[0]+100+i}))
  }
 })

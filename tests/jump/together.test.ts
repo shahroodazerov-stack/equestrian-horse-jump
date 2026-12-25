@@ -1,7 +1,7 @@
 // A jump that came together looks like one (web/jump/together.ts), and rides from before riding 30, which
 // don't know the number, look as they did.
 import assert from 'node:assert/strict'
-import {freed,goesOn,TOGETHER} from '../../web/jump/together'
+import {freed,goesOn,jabbed,TOGETHER,WEIGHT} from '../../web/jump/together'
 import {formOf,good,hoofForm,jumpShape,plain} from '../../web/horse/jump-form'
 import {opens} from '../../web/jump/flight'
 import {calm,type Mood} from '../../web/horse/reactions'
@@ -21,4 +21,8 @@ for(const free of [-1,1]){assert.equal(opens(.2,.04,.85,{...good,free},plain).ba
 // Afterwards he goes on with a long neck and both ears in front, and it rings out with the number.
 const after=(x:number,t:number,version=30)=>{const m:Mood=structuredClone(calm);goesOn(m,at(x),t,version);return m}
 assert(after(1,.8).ears[0]>.6&&after(1,.8).neck<-.08);assert.deepEqual(after(1,.8,26),calm);assert.deepEqual(after(.35,.8),calm);assert.deepEqual(after(1,.05),calm)
+// Whoever is left behind hangs on his mouth: head up, back hollow, ears flat. Only over the fence and only for him.
+const jab=(behind:number,flight:number,version=30)=>{const m:Mood=structuredClone(calm),s=at(.37);s[WEIGHT]=-behind;s[19]=flight;jabbed(m,s,version);return m}
+assert(jab(1,.5).neck>.18&&jab(1,.5).head>.15&&jab(1,.5).arch<-.01&&jab(1,.5).ears[0]<-1)
+for(const m of [jab(.7,.5),jab(-1,.5),jab(1,-1),jab(1,1),jab(1,.5,25)])assert.deepEqual(m,calm)
 console.log('A jump that came together is rounder over the top, opens behind and goes on with a long neck')

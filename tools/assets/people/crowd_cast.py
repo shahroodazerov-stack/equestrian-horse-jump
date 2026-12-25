@@ -76,6 +76,9 @@ POSES = dict(
                   up=dict(arms='aside', legs='firm', lean=.01, nod=.0), clapA=dict(arms='clapA', legs='firm', lean=-.01), clapB=dict(arms='clapB', legs='firm', lean=-.01)))
 # The right hand of Hanneke counts strides with its first finger. The other three are part of the hand.
 COUNTS = {'hanneke'}
+# Doors for people in files of their own (givers.py): who is old, how deep the lines of the others are, what a brow is
+# made of, how many triangles a garment may have, which garments stand against the sky, and what somebody carries.
+OLD, LINES, BROWS, WANT, OUTER, EXTRAS = {'hanneke'}, {}, {}, {}, {'wax jacket', 'camel coat', 'padded vest', 'hoodie'}, {}
 
 
 class Star(Person):
@@ -239,7 +242,7 @@ def was_(p, at, eye):
 
 def flesh(z, p, hi, who, eye):
     """Skin: lines that are really there, pores, what sun and wind have done, and hair on it."""
-    m = np.nonzero(z.name == 'skin')[0]; at = z.at[m]; q = was_(p, at, eye); head = at[:, 1] > p.rest['neck_01'][1]; old = who == 'hanneke'; L = lum(z.rgb[m]); g = np.zeros(len(z.a)); g[m] = L; fine, wide = z.soft(np.where(z.name == 'skin', g, 0), 1.0)[m], z.soft(np.where(z.name == 'skin', g, 0), 9.)[m]; line = np.clip(fine / np.maximum(wide, 1e-3) - 1, -.5, .25); ll = np.vstack(N.lipline(p)); lip = cKDTree(ll).query(at)[0]; lips = 1 - ramp(lip, .003, .0065)
+    m = np.nonzero(z.name == 'skin')[0]; at = z.at[m]; q = was_(p, at, eye); head = at[:, 1] > p.rest['neck_01'][1]; old = who in OLD; L = lum(z.rgb[m]); g = np.zeros(len(z.a)); g[m] = L; fine, wide = z.soft(np.where(z.name == 'skin', g, 0), 1.0)[m], z.soft(np.where(z.name == 'skin', g, 0), 9.)[m]; line = np.clip(fine / np.maximum(wide, 1e-3) - 1, -.5, .25); ll = np.vstack(N.lipline(p)); lip = cKDTree(ll).query(at)[0]; lips = 1 - ramp(lip, .003, .0065)
     face = head * ramp(q[:, 0], -.09, -.04)
     z.h[m] += line * (.0030 if old else .0016) * (1 - lips * .5); z.rgb[m] *= (1 + line * (.9 if old else .5) * face)[:, None]
     z.h[m] += (.000035 * noise(at * 900, 41) + .00003 * noise(at * 1700, 42)) * (1 + face); z.rough[m] = (.63 if who == 'philippa' else .54) - .08 * near(q, np.array([.02, -.02, 0]), .05) + .05 * noise(at * 160, 43) - .10 * lips
@@ -268,11 +271,11 @@ def flesh(z, p, hi, who, eye):
             for i, a0 in enumerate((-.75, -.38, -.05, .30, .62)): w = np.exp(-((a - a0 - .12 * np.sin(r * 160 + i)) * r / .0011) ** 2) * ramp(r, .004, .010) * ramp(r, .034 - .003 * i, .018) * (np.sign(d[:, 2]) == s) * (q[:, 0] < .02) * head; z.h[m] -= .00042 * w; z.rgb[m] *= (1 - .20 * w)[:, None]
         for i, yy in enumerate((.046, .055, .065)): w = np.exp(-((q[:, 1] - yy - .003 * np.cos(q[:, 2] * 70 + i) - .0015 * noise(at * 50, 55 + i)) / .0012) ** 2) * ramp(abs(q[:, 2]), .042, .025) * ramp(q[:, 0], .0, .02) * (.7 + .3 * noise(at * 60, 58 + i)); z.h[m] -= .00030 * w; z.rgb[m] *= (1 - .13 * w)[:, None]
         w = ramp(np.cos(q[:, 2] * 1900 + 1.5 * noise(at * 200, 61)), .72, 1.) * np.exp(-((q[:, 1] + .066) / .007) ** 2) * ramp(abs(q[:, 2]), .026, .016) * ramp(q[:, 0], .0, .02) * (1 - lips); z.h[m] -= .00016 * w
-        if not old: z.rgb[m] = was[0] + (z.rgb[m] - was[0]) * .35; z.h[m] = was[1] + (z.h[m] - was[1]) * .55
+        if not old: z.rgb[m] = was[0] + (z.rgb[m] - was[0]) * LINES.get(who, .35); z.h[m] = was[1] + (z.h[m] - was[1]) * 1.57 * LINES.get(who, .35)
     # Brows and lashes, drawn on the skin beneath them with their own hairs.
     up = head
     for brow in (b for b in hi if b['alpha']):
-        nr = m[(np.linalg.norm(q, axis=1) < .11) & up]; rb = tracer(brow['v'], brow['f']); o = z.at[nr] + z.nor[nr] * .012; L_, r, j = rb.intersects_location(o, -z.nor[nr], multiple_hits=False); ok = np.linalg.norm(L_ - o[r], axis=1) < .017; r, j, L_ = r[ok], j[ok], L_[ok]; g_ = brow['f'][j]; w = bary(*(brow['v'][g_[:, i]] for i in range(3)), L_); tuv = brow['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); e = sample(brow['tex'], u[:, 0], u[:, 1]); a = np.clip(e[:, 3] * (1.15 if brow['name'] != 'brow' or not old else .62), 0, .92)[:, None]; tint = (np.outer(lum(e[:, :3]), [.95, .93, .88]) * .9 if old else e[:, :3] * .40 if who == 'tomek' else np.outer(.6 + .8 * noise(z.at[nr[r]] * [500, 900, 500], 57), [.036, .029, .025]))
+        nr = m[(np.linalg.norm(q, axis=1) < .11) & up]; rb = tracer(brow['v'], brow['f']); o = z.at[nr] + z.nor[nr] * .012; L_, r, j = rb.intersects_location(o, -z.nor[nr], multiple_hits=False); ok = np.linalg.norm(L_ - o[r], axis=1) < .017; r, j, L_ = r[ok], j[ok], L_[ok]; g_ = brow['f'][j]; w = bary(*(brow['v'][g_[:, i]] for i in range(3)), L_); tuv = brow['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); e = sample(brow['tex'], u[:, 0], u[:, 1]); a = np.clip(e[:, 3] * (1.15 if brow['name'] != 'brow' or not old else .62), 0, .92)[:, None]; tint = (np.outer(lum(e[:, :3]), [.95, .93, .88]) * .9 if old else e[:, :3] * .40 if who == 'tomek' else np.outer(.6 + .8 * noise(z.at[nr[r]] * [500, 900, 500], 57), BROWS.get(who, [.036, .029, .025])))
         if who == 'philippa': a = a * np.clip(.62 + .75 * noise(z.at[nr[r]] * [420, 760, 420], 58), .10, .92)[:, None]; 
         z.rgb[nr[r]] = z.rgb[nr[r]] * (1 - a) + (tint + z.rgb[nr[r]] * .10) * a; z.h[nr[r]] += .00035 * a[:, 0]; z.rough[nr[r]] = .62
         if who == 'tomek' and brow['name'] == 'brow':
@@ -287,7 +290,7 @@ def scalp(z, p, hi, who, eye, hue):
     """Where hair grows the skin has its shade, in short strokes that thin out towards the edge."""
     m = np.nonzero(z.name == 'skin')[0]; m = m[z.at[m][:, 1] > eye[1] - .10]; at = z.at[m]; t = p.scalp.thick(at, dict(tomek=.022, philippa=.036).get(who, .016)); a = np.arctan2(at[:, 2], at[:, 0] - eye[0] + .085); st = noise(np.stack([np.cos(a) * 120, np.sin(a) * 120, at[:, 1] * 40], 1), 21) + .6 * noise(at * 900, 22) if who != 'philippa' else noise(at * 1400, 21) + .7 * noise(at * 700, 22)
     if who == 'philippa': d = at - eye; bare_ = np.median(z.rgb[m][(abs(d[:, 2]) < .03) & (d[:, 1] > .035) & (d[:, 1] < .052) & (d[:, 0] > -.03)], 0); toward(z, m, bare_ * .82, .92 * ramp(p.scalp.line(at), -.030, -.004) * ramp(d[:, 0], -.02, -.04))      # the photograph has black hair there
-    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < dict(tomek=.011).get(who, .004); k = np.clip(t * (dict(tomek=.95).get(who, .72) + dict(tomek=.22).get(who, .5) * st) * dict(tomek=1., hanneke=1.1, philippa=.46)[who], 0, .97) * ~ear; toward(z, m, hue * dict(tomek=.40, hanneke=.55, philippa=.52)[who], k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
+    ear = cKDTree(p.scalp.v[p.scalp.ear]).query(at)[0] < dict(tomek=.011).get(who, .004); k = np.clip(t * (dict(tomek=.95).get(who, .72) + dict(tomek=.22).get(who, .5) * st) * dict(tomek=1., hanneke=1.1, philippa=.46).get(who, 1.), 0, .97) * ~ear; toward(z, m, hue * dict(tomek=.40, hanneke=.55, philippa=.52).get(who, .45), k); z.rough[m] = np.where(k > .3, .78, z.rough[m]); z.h[m] += .00015 * st * t
 
 
 def dirt(z, m, amount, colour, seed): toward(z, m, hexa(colour), np.clip(amount * (.55 + .6 * noise(z.at[m] * 38, seed) + .4 * noise(z.at[m] * 130, seed + 1)), 0, .9))
@@ -572,13 +575,13 @@ def build(who, shop, work):
         f = f[keep]; bone = np.array(lib.bones)[q['W'].argmax(1)]; fields = [q['n']]; weights = [.012 if name == 'skin' else .010] * 3
         if name == 'skin':
             d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 4400
-        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3200, 'tshirt': 900, 'wax jacket': 6650, 'shirt': 1100, 'camel coat': 6900, 'jumper': 900, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800}.get(name, 1500)
-        if name in ('wax jacket', 'camel coat', 'padded vest', 'hoodie'):      # what stands against the sky at a metre and a half: shoulders, upper arms, collar
+        else: want = {'eyes': 400, 'padded vest': 2800, 'hoodie': 3200, 'tshirt': 900, 'wax jacket': 6650, 'shirt': 1100, 'camel coat': 6900, 'jumper': 900, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 500, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 800, **WANT}.get(name, 1500)
+        if name in OUTER:      # what stands against the sky at a metre and a half: shoulders, upper arms, collar
             near_ = sum(np.exp(-(((v - (rest['upperarm_' + b] + [0, .02, 0])) ** 2).sum(1)) / .115 ** 2) for b in 'lr') + .6 * np.exp(-(((v - (rest['neck_01'] + [0, .02, 0])) ** 2).sum(1)) / .11 ** 2); fields += [v * (2.2 * np.clip(near_, 0, 1))[:, None]]; weights += [1.] * 3
         jobs.append((v, f, np.hstack(fields), weights, want, 0)); which.append(k)
     short = N.shorten(jobs); print('  ', {hi[k]['name']: (len(j[1]), len(f)) for k, j, f in zip(which, jobs, short)}); P, Nn, W, Fl, part, kind, M = [], [], [], [], [], [], []; o = 0
     for k, f in zip(which, short):
-        q = hi[k]; u, inv = np.unique(f, return_inverse=True); f = inv.reshape(f.shape); name = q['name']; P.append(q['v'][u]); Nn.append(q['n'][u]); W.append(q['W'][u] @ lower.T); Fl.append(f + o); part += [k] * len(f); o += len(u); kind += [SKIN if name == 'skin' else EYE if name == 'eyes' else HAIRY if name in N.HAIR else LEATHER if 'boots' in name else CLOTH] * len(u); M.append(moves[:, u].transpose(1, 0, 2) if name == 'skin' else np.zeros((len(u), 6, 3)))
+        q = hi[k]; u, inv = np.unique(f, return_inverse=True); f = inv.reshape(f.shape); name = q['name']; P.append(q['v'][u]); Nn.append(q['n'][u]); W.append(q['W'][u] @ lower.T); Fl.append(f + o); part += [k] * len(f); o += len(u); kind += [SKIN if name == 'skin' else EYE if name == 'eyes' else HAIRY if name in N.HAIR else LEATHER if 'boots' in name or 'shoe' in name else CLOTH] * len(u); M.append(moves[:, u].transpose(1, 0, 2) if name == 'skin' else np.zeros((len(u), 6, 3)))
     P, Nn, W, Fl, part, kind, M = np.vstack(P), np.vstack(Nn), np.vstack(W), np.vstack(Fl), np.array(part), np.array(kind), np.vstack(M); tick('shapes')
     is_skin = kind == SKIN; d = np.linalg.norm((P - (eye + [0, -.03, 0])) * [.5, 1, 1], axis=1); grow = np.ones(len(P)); grow[is_skin] = 1.5 + 1.75 * np.clip(2. - d / .062, 0, 1)[is_skin]; grow[kind == EYE] = 3.4; grow[kind == HAIRY] = 1.35; grow[P[:, 1] < p.floor * .5] *= .8; g3 = ((P - eye) * grow[:, None]).astype('f4')
     atlas = xatlas.Atlas(); atlas.add_mesh(g3, Fl.astype('u4')); co = xatlas.ChartOptions(); co.max_cost = 9; co.normal_deviation_weight = 1.; co.max_iterations = 3; co.roundness_weight = .01; co.straightness_weight = 6; po = xatlas.PackOptions(); po.padding = 5; po.bruteForce = False; po.create_image = False; lo, up, best = 480., 1150., None
@@ -594,7 +597,8 @@ def build(who, shop, work):
     i1 = edt(empty | (q[..., 3] < .3), return_distances=False, return_indices=True); i2 = edt(empty, return_distances=False, return_indices=True); r_ = q[i2[0], i2[1]]; colour = np.dstack([srgb(q[i1[0], i1[1], :3]), r_[..., 3]]); slope = np.dstack([r_[..., 4:7] * .5 + .5, r_[..., 7]]); used = ~empty; used[SIZE - STRIP:] = True
     A = dict(P=[P], N=[Nn], W=[W], uv=[uv], kind=[kind], M=[M], F=[idx], thing=[np.zeros(len(P), int)]); x = Extra(A, colour, slope, SIZE - STRIP); x.body = h.v; mouth(x, p, who, body_moves); lashes(x, hi, body_moves, own, lower, *dict(hanneke=(hexa(0x6a645a), .75), tomek=(hexa(0x6b4d30), .62)).get(who, (hexa(0x1c130d), 1.)))
     HAIRDO[who](x, p, eye, hue, lower)
-    if who == 'tomek': towel(x, p, worn, hi, lower); strings(x, p, hi, lower); pick(x, p, worn)
+    if who in EXTRAS: EXTRAS[who](x, p, worn, hi, lower)
+    elif who == 'tomek': towel(x, p, worn, hi, lower); strings(x, p, hi, lower); pick(x, p, worn)
     elif who == 'philippa': scarf(x, p, hi, lower); studs(x, p); sheet(x, p)
     else: glasses(x, p, worn, hi, lower)
     n0, F2 = 0, []

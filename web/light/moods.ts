@@ -26,19 +26,22 @@ const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:nu
 const true_:Mood['balance']=[1,1,1]
 export const moods={
  //          fill curve black calm cool leaf contrast colour open  sky  white
- midday: row(.36, .66, .048, .20, 0,   .22, 1.18,   1.0,   1.22, 1.12,true_),
+ // `open` is set for the ground: sand in the sun lies at a lightness of 64 to 72 and white
+ // rails twenty and more over it. `fill` gives the horse back what that takes from him.
+ midday: row(.56, .66, .048, .20, 0,   .30, 1.18,   1.0,   1.05, 1.12,true_),
  // Cloud with holes in it, and a closed sky without rain.
- broken: row(.30, .64, .046, .14, 0,   .20, 1.18,   1.0,   1.24, 1.0, true_),
- flat:   row(.18, .64, .046, .06, 0,   .18, 1.18,   1.0,   1.24, 1.0, true_),
- late:   row(.18, .62, .042, .10, .02, .12, 1.12,   1.0,   1.14, 1,   [1.01,1,.985]),
+ broken: row(.46, .64, .046, .14, 0,   .28, 1.18,   1.0,   1.09, 1.0, true_),
+ flat:   row(.30, .64, .046, .06, 0,   .22, 1.18,   1.0,   1.12, 1.0, true_),
+ late:   row(.30, .62, .042, .10, .02, .16, 1.12,   1.0,   1.06, 1,   [1.01,1,.985]),
  country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, 1.1, true_),
  grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.26, 1.25,true_),
  // A grey day under a glass roof. The iron stands black against it.
- vault:  row(.08, .66, .050, .05, 0,   .15, 1.22,   1.0,   1.04, 1.3, true_),
+ vault:  row(.18, .66, .050, .05, 0,   .15, 1.22,   1.0,   .95,  1.3, true_),
  // The sun is back on wet ground.
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
- lamps:  row(.08, .50, .020, .06, 0,   .15, 1.14,   1.0,   .95,  1,   true_),
+ // The dark behind the ring opens the meter as far as it goes, and sand was as light as at noon.
+ lamps:  row(.36, .50, .020, .06, 0,   .18, 1.14,   1.0,   .69,  1,   true_),
  final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_),
  // The barn at home. Its light is in web/yard/barn/hour.ts.
  barn:   row(.20, .30, .010, 0,   0,   0,   1.05,    .92,  1,    1,   true_)
@@ -55,9 +58,14 @@ export function moodOf(c:Course):MoodName|undefined{
  if(scene==='hall'||scene==='glass')return
  return 'midday'
 }
+const onTurf=.80
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
  const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
+ // Turf gives back a third of what sand does, and the meter takes a green ring for dusk: it
+ // opened by more than a stop, and grass in the sun lay as pale as straw. A man at a camera
+ // looks at the white rails and stops down again.
+ if(mood&&(c.mode===0||c.mode===3)&&c.circuit&&!c.circuit.sand&&!c.home&&!c.land&&!c.night)mood.open*=onTurf
  // The clouds of a dry grey day are lighter than those of rain.
  if(mood&&name==='grey'&&skyKind(c)==='grey')mood.sky*=.68
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
@@ -68,3 +76,7 @@ export function moodFor(c:Course):Mood|undefined{
  }
  return mood
 }
+// The prize-giving in Paris: the camera is set for the man in the spot, and the hall round
+// him is as dark as it is.
+const honour:Mood={...moods.lamps,fill:.16,open:.88,toe:2.8,punch:[.46,.016],contrast:1.12}
+export const moodOfLook=(look:string):Mood=>structuredClone(look==='honour'?honour:moods.midday)
