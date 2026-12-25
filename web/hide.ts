@@ -217,6 +217,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     hideHorn=smoothstep(.0016,-.0016,R.y-coronet)*step(R.y,.14);
     float muzzle=smoothstep(1.375,1.455,R.x+.12*(1.52-R.y))*step(1.2,R.y);
     float tuft_=(mask.b-.5)*(1.-.85*muzzle)*(1.-.55*smoothstep(1.10,1.20,R.x)*step(1.4,R.y)),tone=.16*tuft_,shade_=mask.g*2.-1.; // tuft_ tears an edge, tone is what is left of it in the colour: laid on in full it was suede, clouds a hand wide
+    // Plum over croup and shoulder and orange in the flank come from the photograph of one bay (tools/assets/horse/photo.py). Each of ours wears
+    // them in his own measure, here more and there less, and on his other side not the same.
+    {float body_=1.-smoothstep(1.02,1.16,R.x)*step(1.4,R.y);shade_*=mix(1.,.50+.95*cloud3(R*2.3+cloudOwn*1.3+vec3(7.*side)),body_);shade_+=.22*(cloud3(R*3.1+cloudOwn*2.1+vec3(3.*side))-.5)*body_*smoothstep(.7,1.,R.y);}
     // The lids are bare, dark and finely creased, and the hair begins little by little
     // a finger's width away. In front of the eye the dark runs on to its inner corner.
     float lids=0.,rimmed=0.,wetRim_=0.,wedge_=0.,throat_=0.,inEar=smoothstep(-.012,.016,dot(vec3(R.xy,abs(R.z))-vec3(1.1604,2.0442,.0893),vec3(.6716,.6861,.2798)))*step(1.94,R.y); // up along the shell from its root, not the poll between the two
@@ -288,7 +291,10 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye*=mix(vec3(1.),vec3(.47,.41,.38),clamp(sooty*(1.+.7*tone+.30*hideFine),0.,1.));
     // Hair parts over a ridge and closes in a groove, where it looks deeper and redder.
     // Pale hair lets the light through and hides most of it.
-    dye*=mix(vec3(1.),mix(vec3(.88,.85,.83),vec3(1.04,1.05,1.06),smoothstep(-.70,.66,hideForm)),mix(1.,.46,smoothstep(.05,.36,dot(dye,vec3(.3,.6,.1))))); // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
+    dye*=mix(vec3(1.),mix(vec3(.88,.85,.83),vec3(1.04,1.05,1.06),smoothstep(-.70,.66,hideForm)),mix(1.,.46,smoothstep(.05,.36,dot(dye,vec3(.3,.6,.1)))));
+    // What the lens saw of light and dark on the skin of living horses, beside what our own lights make of its slopes: the hall is lit from all sides
+    // and would show half of it. On the coat it is laid as a deeper and a clearer brown, and the grain of the hair, dapples and creases with it.
+    {float body_=1.-smoothstep(1.02,1.16,R.x)*step(1.4,R.y);dye*=exp(body_*(1.-.45*smoothstep(.05,.36,light_))*vec3(1.,1.08,1.12)*(.42*hideForm+1.5*tuft_*(1.-.8*dark)));} // with less the light coat was cast in one piece under lamps: no shoulder blade, no edge of a muscle
     dye*=mix(vec3(1.),vec3(.74,.67,.63),foldIn*(1.-.5*smoothstep(.10,.36,light_)));
     // The face is no sheet of one brown. Down the front of it, over forehead and nasal bone, the hair is darker,
     // over the cheek and round the eye it is thin, and it deepens towards the muzzle and in every hollow of the bone.
@@ -873,7 +879,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-48'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-49'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -884,7 +890,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-48-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-49-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

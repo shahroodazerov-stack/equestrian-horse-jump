@@ -69,6 +69,10 @@ SWELLS=[
  # the hollow before the cord of the hock, and its sharp point
  ((-.838,.668),'side',(.026,.052,.040),-8.0),((-.846,.665),'in',(.026,.052,.036),-7.0),((-.926,.572),'side',(.018,.022,.040),4.6),((-.905,.690),'side',(.020,.060,.050),-3.5),((-.800,.560),'side',(.030,.030,.040),2.5),
 ]
+# Drawn by hand and seen as invented: shoulder, forearm and thigh have the forms of living horses now (photo.py), and only the
+# bones and the few edges that change the outline stay in the mesh.
+GONE={'deltoid','triceps, outer head','blade','neck to arm','radial extensor','common extensor','outer flexor','biceps femoris','biceps femoris, two bellies','front of the biceps','long extensor','vein of the forearm'}
+EDGES=[q for q in EDGES if q[0] not in GONE];RIDGES=[q for q in RIDGES if q[0] not in GONE]
 def curve(pts,step=.002):
     p=np.asarray(pts,float);p=np.vstack([2*p[0]-p[1],p,2*p[-1]-p[-2]]);o=[]
     for i in range(1,len(p)-2):
@@ -132,15 +136,17 @@ class Relief:
         m=free(X);G-=N*(G*N).sum(1)[:,None];return H*m,G*m[:,None],np.clip(K*m,-1,1.2)
 # Where the sculpt has rows of even pleats like cloth: the root of the neck before the withers and the front of the breast. Middle, half axes, how much is taken off.
 PLEATS=[((.620,1.660),(.240,.190),1.),((.800,1.090),(.110,.150),.9),((.700,1.450),(.120,.120),.7),((.930,1.640),(.080,.230),.5)]
+# The same with more patience: the shoulder of the sculpt was hung with folds two fingers wide.
+DRAPED=[((.600,1.370),(.300,.300),1.)]
 def smooth(p,f,n):
     """The pleats go and the round forms stay: what is smaller than three centimetres is evened out, and the size is kept."""
     import scipy.sparse as sp
     key,of=np.unique(np.round(p,6),axis=0,return_inverse=True);of=of.ravel();q=key.copy();F=of[f];i=F[:,[0,1,2,1,2,0]].ravel();j=F[:,[1,2,0,0,1,2]].ravel();A=sp.csr_matrix((np.ones(len(i)),(i,j)),(len(q),)*2);A.data[:]=1;W=sp.diags(1/np.maximum(np.asarray(A.sum(1)).ravel(),1))@A
-    m=np.zeros(len(q));some=np.asarray(A.sum(1)).ravel()[:,None]>0
-    for c,r,k in PLEATS:m=np.maximum(m,k*ease(1,.45,np.hypot((q[:,0]-c[0])/r[0],(q[:,1]-c[1])/r[1])))
-    m*=free(q)*(np.abs(q[:,2])<.30);mid=np.abs(q[:,2])<1e-6
-    for _ in range(40):
-        for l in (.55,-.565):d=np.where(some,W@q-q,0);d[mid,2]=0;q=q+(l*m)[:,None]*d
+    some=np.asarray(A.sum(1)).ravel()[:,None]>0;mid=np.abs(q[:,2])<1e-6;at=free(q)*(np.abs(q[:,2])<.30);start=q.copy();wide=np.median(np.linalg.norm(q[i]-q[j],axis=1))
+    for where,rounds in ((PLEATS,40),(DRAPED,120)):
+        m=np.max([k*ease(1,.45,np.hypot((start[:,0]-c[0])/r[0],(start[:,1]-c[1])/r[1])) for c,r,k in where],0)*at
+        for _ in range(int(rounds*min(1,(.0135/wide)**2))):  # the coarse body needs fewer: a step there reaches further
+            for l in (.55,-.565):d=np.where(some,W@q-q,0);d[mid,2]=0;q=q+(l*m)[:,None]*d
     return q[of]
 def normals(q,f,of,n):
     a,b,c=(q[f[:,k]] for k in range(3));w=np.cross(b-a,c-a);o=np.zeros((n,3))
