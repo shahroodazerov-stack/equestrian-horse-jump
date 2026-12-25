@@ -386,6 +386,22 @@ export class ArenaAudio{
  // page that does not call clear(). The finish itself has already started what it
  // can know, so a call within four seconds only adds the lead and the home rider.
  farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
+ // Somebody rides in: a few hands, and all of them for one of their own.
+ greet(c:Course,home:boolean,seed:number){
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // Outside the gate the stand is far and dull, and it opens round him as he goes through.
+ // From 0 behind the wall to 1 inside, where nothing is changed any more.
+ private wall?:{tone:BiquadFilterNode,level:GainNode}
+ door(open:number){
+  const a=this.a;if(!a||!this.aside||!this.fx||!this.wall&&open>=1)return
+  if(!this.wall){
+   const tone=a.createBiquadFilter(),level=a.createGain();tone.type='lowpass';tone.Q.value=0;tone.frequency.value=380;level.gain.value=.5;this.wall={tone,level}
+   this.aside.disconnect();this.aside.connect(tone).connect(level).connect(this.fx)
+  }
+  this.wall.tone.frequency.setTargetAtTime(Math.min(a.sampleRate*.48,380*56**open),a.currentTime,.06);this.wall.level.gain.setTargetAtTime(.5+.5*open,a.currentTime,.06)
+ }
  // And softly off again, in `seconds`.
  dismiss(seconds=1.2){this.ovation?.stop(seconds);for(const o of this.cheers.splice(0))o.stop(seconds);this.parting=undefined}
  closing(place:number){

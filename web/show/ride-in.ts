@@ -9,8 +9,10 @@ import {PoseBuffer} from '../pose'
 import {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
 import {free,open} from './ground'
+import {ownBody} from '../ride/core'
 import {bare} from './honour/march'
 import {sight} from './replay/shots'
+import {led} from './way-out'
 import type {At} from './replay/stock'
 const {sin,cos,hypot,min,max,abs,PI}=Math
 // Metres down the lane at the first picture, and the length of the whole in seconds.
@@ -49,13 +51,13 @@ export class RideIn{
   run.j=0;this.pose.previous.set(s)
  }
  private ride(gait:number,heard:(e:RideEvent)=>void){
-  const {run}=this,s=run.s,c=empty();c[6]=run.rec.help
+  const {run}=this,s=run.s,c=empty();c[6]=led(run.version,run.rec.help)
   if(s[0]%12===0&&s[5]!==gait)c[5]=s[5]<gait?1:gait?2:4
   this.pose.previous.set(s);run.step(c,heard)
  }
  get left(){const s=this.run.s;return !this.end?Infinity:hypot(this.end[0]-s[1],this.end[1]-s[2])*(s[2]>this.end[1]?-1:1)}
- // Each event at the place where it is seen.
- tick(heard:(e:RideEvent)=>void){this.ticks++;const d=this.left;this.ride(d>2.6?2:d>.8?1:0,e=>heard({...e,v:e.v-inward}))}
+ // Each event at the place where it is seen. On his own feet he needs longer to stand still.
+ tick(heard:(e:RideEvent)=>void){this.ticks++;const d=this.left,[walk,halt]=this.run.version>=ownBody?[6.4,4.2]:[2.6,.8];this.ride(d>walk?2:d>halt?1:0,e=>heard({...e,v:e.v-inward}))}
  // What is drawn, `part` of a tick after the last one.
  sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[2]-=inward;return s}
  private readonly shown=new Float32Array(stateSize)

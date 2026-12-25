@@ -3,7 +3,7 @@
 // shows the pair for two more (web/show/away.ts), then the page comes over the same
 // picture: after.ts. At home nobody films from the rail and the page comes sooner.
 // Here also stands who is where, for every kind of ride.
-import {since,goOn} from '../show/away'
+import {arrive,since} from '../show/away'
 import {skillOf} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import type {Course} from '../../content/courses'
@@ -61,7 +61,7 @@ export function verdict(){
  const host=document.getElementById('verdict');if(!host)return
  host.className='goon';host.innerHTML=`<button data-act="sheet" aria-label="${tr`To the result`}"></button>`
  announce(tr`${timeOf(app.course,app.lastResult.result.time)}. ${app.lastResult.result.score} faults.`)
- const wait=()=>{if(app.screen!=='away')return;if(since()>=comes(app.course))goOn();else requestAnimationFrame(wait)}
+ const wait=()=>{if(app.screen!=='away')return;if(since()>=comes(app.course))arrive();else requestAnimationFrame(wait)}
  requestAnimationFrame(wait)
 }
 // Until the page comes the pair has the whole picture.
