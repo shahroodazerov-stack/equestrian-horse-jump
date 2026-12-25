@@ -55,23 +55,22 @@ export const combing=`
  // Over the middle half of the way from one direction to the next hairs of both cross. Beside it there is only one to look up.
  #define TURNED(way) float a_=atan(way.y,way.x+1e-6)*${(turns/2/Math.PI).toFixed(7)}+${turns}.,low_=floor(a_),part_=clamp((a_-low_)*2.-.5,0.,1.),one_=mod(low_,${turns}.),two_=mod(low_+1.,${turns}.)
  #define CROSSED(o,what) if(part_<.98)o=what(one_);if(part_>.02){vec2 b_=what(two_);o=part_<.98?over_(o,b_,part_):b_;}
+ #define LOOKS(what,most_,least_) for(int i=0;i<4*rounds;i++)if((i<2?wide_<most_:wide_>least_)&&(i%2==0?part_<.98:part_>.02))t_[i]=what;
+ #define PAIR(n) (part_>.02?part_<.98?over_(t_[n],t_[n+1],part_):t_[n+1]:t_[n])
  vec3 combed(int view_,vec3 R,vec3 lay,vec3 gx,vec3 gy,float size_){
   vec2 at_,way,ux,uy,o=vec2(.5),w=o;laid_(view_,R,lay,gx,gy,at_,way,ux,uy);TURNED(way);
   float n_=floor(size_),wide_=smoothstep(.30,.70,size_-n_);
-  #define FINE(t) tress_(at_,t,n_,ux,uy)
-  #define WIDE(t) tress_(at_,t,n_+1.,ux,uy)
-  if(wide_<.98){CROSSED(o,FINE)}
-  if(wide_>.02){CROSSED(w,WIDE)o=wide_<.98?over_(o,w,wide_):w;}
+  // Two widths of hair in two directions, looked up by one line (rounds: horse/soil.ts).
+  vec2 t_[4];LOOKS(tress_(at_,i%2==0?one_:two_,i<2?n_:n_+1.,ux,uy),.98,.02)
+  o=PAIR(0);w=PAIR(2);o=wide_>.02?wide_<.98?over_(o,w,wide_):w:o;
   float turned_=abs(fract(o.y*3.+.25)-.5)*4.-1.;
   return vec3((o.x-.50196)*2.55,turned_,o.y);}
  // A hair drawn wider stays as short as it was, and at five metres the coat was made of crumbs: lichen on a stone. Hairs
  // that lie side by side go one way together, so a tuft is some fifteen times as long as it is wide.
  float tufted(int view_,vec3 R,vec3 lay,vec3 gx,vec3 gy,float size_){
   vec2 at_,way,ux,uy,o=vec2(.5),w=o;laid_(view_,R,lay,gx,gy,at_,way,ux,uy);TURNED(way);float n_=floor(size_),wide_=smoothstep(.15,.85,size_-n_);
-  #define TUFT(t) strand_(at_,t,vec2(exp2(-.30*n_-1.1),exp2(-n_)),n_*vec2(.137,.291)+.5,ux,uy)
-  #define NEXT(t) strand_(at_,t,vec2(exp2(-.30*n_-1.40),exp2(-n_-1.)),n_*vec2(.137,.291)+vec2(.637,.791),ux,uy)
-  if(wide_<.98){CROSSED(o,TUFT)}
-  if(wide_>.02){CROSSED(w,NEXT)o=mix(o,w,wide_);}
+  vec2 t_[4];LOOKS(strand_(at_,i%2==0?one_:two_,i<2?vec2(exp2(-.30*n_-1.1),exp2(-n_)):vec2(exp2(-.30*n_-1.40),exp2(-n_-1.)),n_*vec2(.137,.291)+(i<2?vec2(.5):vec2(.637,.791)),ux,uy),.98,.02)
+  o=PAIR(0);w=PAIR(2);o=wide_>.02?mix(wide_<.98?o:vec2(.5),w,wide_):o;
   return (o.x-.50196)*2.55;}
  vec2 clumped(int view_,vec3 R,vec3 lay,vec3 gx,vec3 gy){
   vec2 at_,way,ux,uy,o=vec2(.5);laid_(view_,R,lay,gx,gy,at_,way,ux,uy);TURNED(way);
