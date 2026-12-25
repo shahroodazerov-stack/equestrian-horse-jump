@@ -13,7 +13,7 @@ export const inLane:Record<'they'|'you'|'luana',string>={they:'That evening in P
 export const nights:Record<'dry'|'lorry'|'young',Record<string,readonly string[]>>={
  dry:{
   they:['I’ll sleep tonight. I hadn’t planned on it.','Don’t look at me, {horse} did it. I held the reins.','You’ll want that one back. I know the feeling.'],
-  you:['I’ve practised saying well done in the mirror and it still hurts.','I was hoping you’d have a cold.','I’ve told {horse} about you. We’re both cross.'],
+  you:['I’ve practised losing to you in the mirror and it still hurts.','I was hoping you’d have a cold.','I’ve told {horse} about you. We’re both cross.'],
   'they.rail':['One pole. I’d have preferred two, they’re easier to forget.','They should glue those down for you. I won’t be asking.'],
   'you.rail':['{horse} and I don’t speak until that pole is back in its cups.','One pole. My dog could have jumped it, and he’s eleven.'],
   'they.close':['{gap}. My grandmother sneezes longer than that.','{gap}, and I’ve aged a year.'],
