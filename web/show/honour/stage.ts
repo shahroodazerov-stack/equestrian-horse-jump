@@ -27,6 +27,7 @@ import {aid} from '../../glyph'
 import {sightOf,type Sight} from '../opening/sights'
 import {goes,scene} from '../scene'
 import {rider} from '../../interface/names'
+import {prizeFace} from '../../faces/prize'
 import {attend,fetchGivers,giversPending} from '../../people/givers'
 import {firstView} from '../../present'
 import {honourLight} from '../../light/palace'
@@ -141,7 +142,7 @@ function close(){
  const w=show;if(!w)return
  show=undefined;goes(undefined)
  for(const k of ['keydown','click'])removeEventListener(k,press,{capture:true})
- drop(w);lift();announcer.stop()
+ drop(w);lift();announcer.stop();delete app.view.actor.root.userData.mien
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
 function drop(w:Show){w.people?.drop();if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}}
@@ -293,6 +294,8 @@ function draw(w:Show,now:number,dt:number){
  const last=w.course.g.length-1,cheer=w.drawn?1.25+min(4.2,ride?w.at-w.greeted:t):.7
  for(const o of w.ones){
   if(!o.s.length)continue
+  // When their name falls, or the lens is on nobody else: web/faces/prize.ts.
+  const all=o.friend?.actor??app.view.actor;all.root.userData.mien=prizeFace(w.at+3*o.seed,name==='line'?t-1-.8*o.seed:name==='you'?o===mine?t-.35:-1:t+2,o.who.place,o.who.name)
   if(!moving)o.s[0]=w.ticks
   const a=o.friend?.actor,r=moving?o.run!.run:undefined;if(!a)continue
   a.pose(o.s,clock+o.seed*1.7,salute,Infinity,false,1,r?.leanAt(o.s)??0,r?.lookAt(o.s)??{head:0,eye:0},version,r?.shoesAt(o.s))

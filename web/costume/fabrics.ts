@@ -14,10 +14,13 @@ export const bumpOf=weavesPars+`
   vec3 q0=dFdx(P),q1=dFdy(P),r1=cross(q1,N),r2=cross(N,q0);float det=dot(q0,r1)*(gl_FrontFacing?1.:-1.);
   vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);vec3 v=abs(det)*N-g;return dot(v,v)>1e-26?normalize(v):N;
  }
+ // Creases: narrow crests that begin and end somewhere, as in cloth that has been worn.
+ float ridge(vec3 p,float keen);
  float hh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float nn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),
    mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ float ridge(vec3 p,float keen){float n=2.*(.72*nn(p)+.28*nn(p*2.1+7.3))-1.;return pow(max(0.,1.-3.2*n*n),keen);}
  float sq_(float x){return x*x;}
  // Folds side by side, crest at 1: round above and narrow below, as cloth lies.
  float folds(float t){float c=.5+.5*cos(6.2832*t);return 1.-(1.-c)*(1.-c);}
@@ -49,56 +52,63 @@ export const bumpOf=weavesPars+`
 // Each piece says how it shines and brings its own few lines of shader.
 const stuff=(look:Omit<Stuff,'uniforms'|'pars'|'colour'>,uniforms:Stuff['uniforms'],pars:string,colour:string,bumpy='',normal='',after=''):Stuff=>({...look,uniforms,pars,colour,bumpy,normal,after})
 const pale=(tone:T.Color,by:number)=>tone.clone().lerp(new T.Color(1,1,1),by)
+const crook=`// Round the crook of the elbow the sleeve lies in rings: close and deep inside, wide and shallow
+   // over the point. Longer pulls run from there to the armpit and down the forearm.
+   // Where the pattern is sewn together, in the crook itself, one row of triangles runs through all of it at once: shards. The points beside it all count as the crook.
+   float turn_=clamp((at.x-3.)*22.5,-3.14159,3.14159);if(fwidth(at.x)>4.*length(fwidth(q))+1e-5)turn_=3.14159;
+   float crook=.5-.5*cos(turn_),s_=arm-elbow,un=nn(q*vec3(23.,19.,23.)),near_=exp(-sq_((s_+.006)/(.040+.022*crook)));
+   float e=folds(s_/(.0165+.013*(1.-crook))+.9*un+.35*sin(turn_*2.)),deep_=near_*(.22+.78*crook);
+   float l=folds(.63662*turn_+s_*13.+1.1*un),long_=exp(-sq_(s_/.115))*(1.-.7*near_);
+   float cap=exp(-sq_((arm-.055)/.040)),c=folds(turn_*.79577+arm*16.+.8*un);
+   fold=vec2(.0052*e*deep_+.0020*l*long_+.0016*c*cap,.85*(1.-e)*deep_+.30*(1.-l)*long_+.22*(1.-c)*cap);
+   rub_=.8*smoothstep(.55,.95,.5+.5*sin(turn_+1.2))*smoothstep(.05,.14,arm)*(1.-smoothstep(.22,.30,arm))+.7*smoothstep(-.05,.06,s_)*(1.-crook)*.8;`
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
 export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color,tailed=false){
- const look={rough:.68,sheen:.26,sheenRough:.38,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
+ const look={rough:plain?.60:.82,sheen:plain?.24:.11,sheenRough:plain?.38:.55,sheenTone:pale(tone,.30),key:plain+(tailed?'t':'')}
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
  return stuff(look,{tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
   uniform vec3 tone0,pipe;uniform float piped,elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,sand_;
  `,`
   tl=woven(${layer('wool')},at*23.).rgb;rub_=0.;float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;
+  // The line of the armhole on the flat pattern, and not the triangles, says where the trunk ends.
+  vec2 sl=vec2(az-joint.y+.004,q.y-joint.x);float set_=sl.x+.30*sl.y;bool trunk=set_<0.&&arm<.12;
   ${plain?'if(arm<.03&&q.y<joint.x-.045||trim.a>.5)discard;':''}
   ${tailed?`// A tailcoat ends at the waist in front and over the hips. Two points of the waistcoat look out below it.
   float cut_=1.,vest_=0.;
   if(arm<.02&&trim.a<.75||trim.a>.75&&q.y<.3){float point_=max(0.,1.-abs(az-.040)/.038)*smoothstep(.02,.05,q.x),from_=mix(.082,.074,smoothstep(-.06,.09,q.x));cut_=q.y-from_+.008*point_;if(cut_<-(.014+.020*point_)*smoothstep(.02,.05,q.x))discard;vest_=step(cut_,0.);}`:''}
   float seam=1.,lap=0.;
   if(${plain?'false':'trim.a<.25'}){
-   if(arm<.02){
+   // All of it is drawn on the flat pattern and ends round: a seam that stopped at a triangle would show the triangle.
+   {
     float waist=exp(-pow((q.y-.13)/.10,2.));
     float panel=q.x>.0?az-(.080-.017*waist):az-(.060+.050*smoothstep(.20,.44,q.y)-.012*waist);
-    seam=min(seam,abs(panel)+step(joint.x-.055,q.y));
-    if(q.x<0.)seam=min(seam,az+step(q.y,.06));
+    seam=min(seam,length(vec2(panel,max(0.,q.y-joint.x+.055))));
+    if(q.x<0.)seam=min(seam,length(vec2(az,max(0.,.06-q.y))));
     // Left over right, closed by the buttons.
-    if(q.x>.02&&q.y<opening.y&&q.y>opening.x-.03){lap=smoothstep(-.0135,-.0125,q.z);seam=min(seam,max(0.,abs(q.z+.0130)-.0002));}
+    if(q.x>.02&&q.y<opening.y&&q.y>opening.x-.03){lap=smoothstep(-.0135,-.0125,q.z)*smoothstep(.022,-.004,q.z)*smoothstep(opening.y,opening.y-.012,q.y);seam=min(seam,max(0.,abs(q.z+.0130)-.0002));}
    }
-   vec2 sl=vec2(az-joint.y+.004,q.y-joint.x);
-   seam=min(seam,abs(sl.x+.30*sl.y)+step(sl.y,-.10)+step(.075,sl.y));
+   seam=min(seam,length(vec2(set_,max(0.,max(-.10-sl.y,sl.y-.075)))));
   }
+  // Below the opening the two fronts lie closed. The line of stitches there is drawn along the lap, not along the points.
+  if(q.x>.02&&trim.a<.25)edge+=.06*smoothstep(.040,.030,az)*smoothstep(opening.x-.012,opening.x-.004,q.y)*(1.-smoothstep(opening.y-.006,opening.y+.002,q.y));
   // Two vents behind. They stand open as far as the skirts have come up, and one sees the breeches.
   float gape=1.,shadow_=0.;
   if(${plain?'false':'trim.a<.25'}&&q.x<-.01&&q.y<${VENT.top}){
    float open_v=q.z<0.?flap_.x:flap_.y,deep=(${VENT.top}-q.y)/.17,wide=.0005+.010*open_v*pow(deep,1.3);
-   gape=abs(az-${VENT.at}-.010*deep)-wide;if(gape<0.)discard;
-   shadow_=smoothstep(.0085,.0,gape)*(.35+.65*smoothstep(.0,.3,deep));
+   gape=abs(az-${VENT.at}-.010*deep)-wide;
+   // A slit that hardly opens shows the layer below it, which is the same cloth in the dark.
+   if(gape<0.&&wide>.0032)discard;
+   shadow_=max(smoothstep(.0085,.0,gape)*(.35+.65*smoothstep(.0,.3,deep)),1.5*step(gape,0.));
   }
   float w_=max(fwidth(seam),1e-5),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
   float hem=smoothstep(.0007+fwidth(edge),.0,abs(edge-.0060))*min(1.,.0010/max(fwidth(edge),1e-5))*step(.0001,trim.r);
   float broad=nn(q*vec3(26.,17.,26.))-.5;
   // Cloth sinks towards a seam on both sides. That is what one sees of it from ten metres.
-  vec2 fold=arm<.02?creased(q,1.):vec2(0.);float sunk=${plain?'0.':'(exp(-seam*seam/.000050)*(1.-smoothstep(.006,.028,arm)))'};
-  if(arm>.02){
-   // Round the crook of the elbow the sleeve lies in rings: close and deep inside, wide and shallow
-   // over the point. Longer pulls run from there to the armpit and down the forearm.
-   // Where the pattern is sewn together, in the crook itself, one row of triangles runs through all of it at once: shards.
-   float turn_=(at.x-3.)/.05;if(fwidth(at.x)>4.*length(fwidth(q))+1e-5)turn_=3.14159;
-   float crook=.5-.5*cos(turn_),s_=arm-elbow,un=nn(q*vec3(23.,19.,23.)),near_=exp(-sq_((s_+.006)/(.040+.022*crook)));
-   float e=folds(s_/(.0165+.013*(1.-crook))+.9*un+.35*sin(turn_*2.)),deep_=near_*(.22+.78*crook);
-   float l=folds(.63662*turn_+s_*13.+1.1*un),long_=exp(-sq_(s_/.115))*(1.-.7*near_);
-   float cap=exp(-sq_((arm-.055)/.040)),c=folds(turn_*.79577+arm*16.+.8*un);
-   fold=vec2(.0052*e*deep_+.0020*l*long_+.0016*c*cap,.85*(1.-e)*deep_+.30*(1.-l)*long_+.22*(1.-c)*cap);
-   rub_=.8*smoothstep(.55,.95,.5+.5*sin(turn_+1.2))*smoothstep(.05,.14,arm)*(1.-smoothstep(.22,.30,arm))+.7*smoothstep(-.05,.06,s_)*(1.-crook)*.8;
+  vec2 fold=trunk?creased(q,1.):vec2(0.);float sunk=${plain?'0.':'exp(-seam*seam/.000050)'};
+  if(!trunk){
+   ${crook}
   }else if(trim.a<.25){
    // Sitting closes the hip: in front the coat breaks over the lap, and it is drawn to its buttons.
    float front_=smoothstep(.0,.04,q.x),un=nn(q*vec3(17.,23.,17.)),at_=exp(-sq_((q.y-.072+.10*az)/.034))*smoothstep(.012,.07,az)*front_*(1.-stood_.x),f=folds((q.y+.30*az)/.026+1.1*un);
@@ -107,12 +117,12 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
    rub_=smoothstep(.095,.14,az)*smoothstep(.10,.18,q.y)*(1.-smoothstep(.30,.38,q.y));
   }
   // Trunk and sleeve have folds of their own. Each runs out before the seam between them.
-  fold*=arm>.02?smoothstep(.02,.055,arm):1.-smoothstep(-.02,.019,arm);
+  fold*=smoothstep(.0,.030,abs(set_));
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
-  diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.50*line_)*(1.-.22*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
+  diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
   diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.50,.45,.33)*(.55+.45*smoothstep(.0,-.007,cut_)),vest_);':''}
-  relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*(1.-smoothstep(.0,.029,arm));
+  relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
   if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
@@ -121,6 +131,53 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
   normal=relief(normal,-vViewPosition,relief_);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
  `)
+}
+// The jacket for work at home: light stretch cloth, matt, with sides of a darker knit, a ribbed hem
+// and a zip that stands open over the polo shirt. It is cut from the show coat, so it moves like it.
+export function softshell(tone:T.Color,side:T.Color,fit:Build,front:[number,number]){
+ const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
+ return stuff({rough:.70,sheen:.16,sheenRough:.5,sheenTone:pale(tone,.25)},{tone0:{value:tone},tone1:{value:side},joint:{value:new T.Vector2(s.x*n+s.y*c,s.z)},opening:{value:new T.Vector2(...front)},elbow:{value:fit.upper}},`
+  uniform vec3 tone0,tone1;uniform float elbow;uniform vec2 joint,opening;vec3 tl;float relief_,rub_,metal_;
+ `,`
+  float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;rub_=0.;metal_=0.;
+  vec2 sl=vec2(az-joint.y+.004,q.y-joint.x);float set_=sl.x+.30*sl.y;bool trunk=set_<0.&&arm<.12;
+  // No lapels, no pocket flaps, no skirts: it ends at the hip, lower behind than in front.
+  float low=q.y-mix(.078,.046,smoothstep(.09,-.09,q.x));
+  if(trim.a>.25||trunk&&low<0.)discard;
+  // The sides, the under arms and a yoke are knitted.
+  float waist=exp(-pow((q.y-.13)/.10,2.)),panel=q.x>.0?az-(.088-.020*waist+.10*max(0.,q.y-.30)):az-(.066+.050*smoothstep(.20,.44,q.y)-.012*waist),yoke=.395+.10*az-q.y;
+  // The knit ends at the seam of the sleeve.
+  float seam=min(abs(panel),length(vec2(yoke,max(0.,panel)))),knit=smoothstep(-.0006,.0006,panel)*smoothstep(-.0006,.0006,yoke)*smoothstep(.0006,-.0006,set_);
+  seam=min(set_>0.?1.:seam,length(vec2(set_,max(0.,max(-.10-sl.y,sl.y-.075)))));
+  float turned=clamp((at.x-3.)*22.5,-3.14159,3.14159),under=trunk?0.:smoothstep(.42,.40,abs(abs(turned)-1.5708)/1.5708);
+  float rib_=trunk?smoothstep(.0262,.0258,low):smoothstep(.0242,.0238,edge)*step(.33,arm);
+  knit=max(knit,rib_);
+  tl=mix(woven(${layer('linen')},at*17.).rgb,woven(${layer('knit')},at*26.).rgb,knit);
+  float w_=max(fwidth(seam),1e-5),line_=smoothstep(.0011+w_,.0002,seam)*min(1.,.0016/w_);
+  // Two rows of stitches beside each seam, and one over the hem.
+  float px=max(fwidth(seam),1e-5),stitch=smoothstep(.0005+px,.0,abs(seam-.0032))*min(1.,.0008/px)*(1.-knit);
+  float broad=nn(q*vec3(26.,17.,26.))-.5,sunk=exp(-seam*seam/.000040);
+  vec2 fold=trunk?creased(q,1.):vec2(0.);
+  if(!trunk){
+   ${crook}
+  }else if(trim.a<.25){
+   float front_=smoothstep(.0,.04,q.x),un=nn(q*vec3(17.,23.,17.)),at_=exp(-sq_((q.y-.100+.10*az)/.036))*smoothstep(.012,.07,az)*front_*(1.-stood_.x),f=folds((q.y+.30*az)/.029+1.1*un);
+   fold+=vec2(.0052*f*at_,.62*(1.-f)*at_);
+  }
+  fold*=smoothstep(.0,.030,abs(set_));
+  // The zip: a tape on both sides, teeth between them, and the slider where it stands open.
+  float pz=max(fwidth(q.z),1e-5),zip=trunk&&q.x>.02&&trim.a<.25?q.z+.0130:9.,tape=smoothstep(.0072+pz,.0068,abs(zip))*step(q.y,opening.y),teeth=smoothstep(.0026+pz,.0022,abs(zip))*step(q.y,opening.y);
+  float tooth=mix(.5,smoothstep(.30,.42,abs(fract(q.y/.0030+.5*step(0.,zip))-.5)),exp(-fwidth(q.y)*700.)),slide=smoothstep(.0052,.0046,abs(zip))*smoothstep(.0085,.0078,abs(q.y-opening.y+.012));
+  metal_=max(teeth*.75,slide);
+  diffuseColor.rgb=mix(tone0,tone1,knit)*(1.+.50*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.+.22*stitch)*(1.-.42*fold.y)*(1.-.24*sunk);
+  float ribs=.5+.5*sin((trunk?atan(q.z,q.x+.02)*95.:turned*24.)*1.);diffuseColor.rgb*=1.-.30*rib_*ribs*exp(-fwidth(q.y)*350.);
+  diffuseColor.rgb=mix(diffuseColor.rgb,tone1*.55,tape);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.11,.115)*(.25+.75*tooth),teeth);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.16,.165),slide);
+  if(!gl_FrontFacing&&trim.a<.25)diffuseColor.rgb*=.45;
+  relief_=-.0008*line_+.0002*stitch+fold.x-.0011*sunk+.8*built(q)*smoothstep(.0,-.05,set_)+.0006*rib_*ribs+.0010*tape+.0008*teeth*tooth+.0016*slide;
+ `,'roughnessFactor=mix(roughnessFactor+.10*(tl.b-.5)-.10*rub_,.34,metal_);',`
+  normal=relief(normal,-vViewPosition,relief_);
+  normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.30*(1.-metal_)*exp(-length(fwidth(at))*560.));
+ `,'metalnessFactor=.8*metal_;')
 }
 // The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
 export function tailcloth(tone:T.Color){
@@ -183,34 +240,47 @@ export function foam(tone:T.Color,second:T.Color,number:number){
 }
 // Four-way stretch breeches with a tone-on-tone grip on the inner leg.
 // mended: the leg of whom, if one knee has been sewn. On the left, where everybody at the rail sees it.
-export function stretch(tone:T.Color,mended?:Build){
+export function stretch(dye:T.Color,mended?:Build){
+ // White cloth throws back somewhat more than half of the light. What is brighter loses its folds in the sun.
+ const tone=dye.clone().multiplyScalar(Math.min(1,.56/Math.max(.001,dye.r,dye.g,dye.b)))
  const at=mended?new T.Vector3(.018,-mended.thigh+.004,-mended.hip-.042):undefined
- return stuff({key:at?'mended':'',rough:.80,sheen:.25,sheenRough:.5,sheenTone:new T.Color(.6,.6,.58)},{tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform vec3 tone0;vec3 tl;float grip_,relief_;'+(at?'uniform vec3 knee;':''),`
+ return stuff({key:at?'mended':'',rough:.80,sheen:.25,sheenRough:.5,sheenTone:new T.Color(.6,.6,.58)},{tone0:{value:tone},...(at?{knee:{value:at}}:{})},'uniform vec3 tone0;vec3 tl;float grip_,relief_,shut_,dots_;'+(at?'uniform vec3 knee;':''),`
   #define HAIRS(P,K) {vec2 c_=(P)*K,i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,K)),a_=6.2832*fract(h_*7.31),l_=dot(f_,vec2(cos(a_),sin(a_)))+.0,d_=abs(dot(f_,vec2(-sin(a_),cos(a_)))+1.1*l_*l_-.05),w_=max(.00010*K,.7*fwidth(c_.x));coat_=max(coat_,smoothstep(w_,.0,d_)*min(1.,.00016*K/w_)*step(abs(l_),.36)*step(1.-lies_,fract(h_*13.7)));}
   tl=woven(${layer('twill')},at*13.).rgb;vec3 q=body;float side=sign(q.z),leg=abs(q.z)-.093;
-  float in_=atan(leg,q.x);                                 // -90 degrees faces the saddle
+  float in_=atan(leg,q.x),px_=max(length(fwidth(at)),1e-5);  // -90 degrees faces the saddle
   float edge_=abs(in_+1.45)-1.02-.35*smoothstep(-.30,-.42,q.y);
   grip_=smoothstep(.03,-.03,edge_)*smoothstep(.02,-.04,q.y);
-  float outer=abs(in_-1.45)*.075+step(.10,q.y)*0.;
-  float w_=max(fwidth(outer),1e-5),line_=smoothstep(.0010+w_,.0002,outer)*min(1.,.0015/w_);
-  float dots=smoothstep(.30,.18,length(fract(vec2(at.x+at.y,at.x-at.y)*95.)-.5))*exp(-length(fwidth(at))*260.);
-  diffuseColor.rgb=tone0*(1.+.16*(tl.b-.5))*(1.-.06*grip_-.05*grip_*dots)*(1.-.20*line_)*(.97+.06*nn(q*21.));
-  relief_=.0003*grip_*dots-.0006*line_+.0002*grip_;
-  // Worn all day: creases under the seat and in the hollow of the knee.
-  float un=nn(q*vec3(17.,9.,17.)),seat_=smoothstep(.02,-.03,q.x)*exp(-sq_((q.y+.075-.30*abs(leg))/.040)),bow_=smoothstep(.03,-.03,q.x)*exp(-sq_((q.y+.455)/.050));
-  float c1=folds((q.y-.55*abs(leg))/.034+.7*un),c2=folds(q.y/.026+.25*leg*20.+.6*un);
-  relief_+=.0034*seat_*c1+.0030*bow_*c2;diffuseColor.rgb*=1.-.20*seat_*(1.-c1)-.22*bow_*(1.-c2);
+  // Seams: down the outside with two rows of stitches, round the inset that grips, and a pocket on the hip.
+  float outer=(in_-1.45)*.075,inset=edge_*.070+step(.0,q.y),pocket=max(abs((q.y-.030)+.55*(q.x-.035)),step(.050,abs(q.x-.035))+step(leg,.0));
+  float seam=min(min(abs(outer),abs(inset)),pocket),line_=smoothstep(.0011+px_,.0002,seam)*min(1.,.0015/px_);
+  float sew_=min(abs(abs(outer)-.0032),min(abs(inset-.0030),abs(pocket-.0036))),way_=abs(inset-.0030)<sew_+1e-5?at.x+at.y:q.y,on_=smoothstep(.00042+px_*.6,.00008,sew_)*min(1.,.0010/px_),stitch_=on_*mix(smoothstep(.40,.28,abs(fract(way_/.0030)-.5)),.6,smoothstep(.0005,.0013,px_));
+  // The grip is printed in small rounds of silicone.
+  vec2 g_=vec2(at.x+at.y,at.x-at.y)*95.;float dots=smoothstep(.32,.20,length(fract(g_)-.5))*exp(-length(fwidth(at))*260.);
+  diffuseColor.rgb=tone0*(1.+.22*(tl.b-.5))*(1.-.09*grip_-.13*grip_*dots)*(1.-.30*line_)*(1.-.22*on_*(1.-stitch_))*(.97+.06*nn(q*21.));
+  dots_=dots;relief_=.0004*grip_*dots-.0008*line_-.0010*exp(-seam*seam/.00003)-.0003*on_+.0003*stitch_+.0003*grip_;
+  // Worn all day. The lap breaks where the hip closes, long pulls run from there down the thigh, the hollow
+  // of the knee lies in deep rings, and above the boot the cloth is pushed together.
+  float un=nn(q*vec3(17.,9.,17.)),front_=smoothstep(-.02,.04,q.x),behind_=smoothstep(.03,-.03,q.x),wide_=abs(leg);
+  float hip_=front_*exp(-sq_((q.y+.030+.32*leg)/.046)),thigh_=exp(-sq_((q.y+.20)/.12))*smoothstep(-.10,-.05,-abs(q.y+.20)+.10),bow_=(.25+.75*behind_)*exp(-sq_((q.y+.425)/.050)),boot_=exp(-sq_((q.y+.505)/.036)),seat_=behind_*exp(-sq_((q.y+.075-.30*wide_)/.040));
+  float turn_=in_*.075;
+  float f1=ridge(vec3(turn_*9.,(q.y+.32*leg)*44.,3.+sign(q.z)),1.6),f2=ridge(vec3((turn_+.20*q.y)*34.,q.y*7.,11.+sign(q.z)),1.5),f3=ridge(vec3(turn_*13.,(q.y+.12*q.x)*58.,17.+sign(q.z)),1.4),f4=ridge(vec3(turn_*17.,q.y*80.,23.+sign(q.z)),1.4),f5=ridge(vec3(turn_*10.,(q.y-.55*wide_)*40.,29.),1.6);
+  float cut_=hip_*(1.-f1)*.9+thigh_*(1.-f2)*.34+bow_*(1.-f3)+boot_*(1.-f4)*.7+seat_*(1.-f5)*.8;
+  relief_+=.0120*hip_*f1+.0070*thigh_*f2+.0120*bow_*f3+.0070*boot_*f4+.0085*seat_*f5;diffuseColor.rgb*=1.-.36*min(1.,cut_);shut_=min(1.,cut_);
   // Whoever has groomed and ridden carries it on the leg: short hairs of the horse, and dust where the thigh meets the flap.
   float lies_=.62*smoothstep(.05,-.10,q.y)*smoothstep(1.9,.2,edge_+1.)+.10,coat_=0.;
   HAIRS(at,58.) HAIRS(at+.31,83.)
   float soil=smoothstep(.35,.85,.6*un+.4*nn(q*vec3(70.)))*smoothstep(.02,-.20,q.y);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.060,.034),.62*coat_);diffuseColor.rgb*=1.-vec3(.05,.075,.11)*soil;${at?`
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.060,.034),.62*coat_);diffuseColor.rgb*=1.-vec3(.05,.075,.11)*soil;
+  // The leather of the saddle comes off on the inside, and arena dust hangs on the knee.
+  float rubbed_=grip_*smoothstep(.02,-.16,q.y)*(.35+.65*nn(q*vec3(34.,21.,34.)));diffuseColor.rgb*=1.-vec3(.10,.16,.24)*rubbed_;
+  float sand_=smoothstep(-.28,-.46,q.y)*front_*smoothstep(.36,.86,.45*nn(q*48.)+.55*nn(q*210.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.35,.26),(.05+.32*tone0.g)*sand_);${at?`
   // One knee went through, and she has sewn a patch on it herself: whiter than the rest, the stitches not quite even.
   {vec2 m_=vec2((atan(q.z-knee.z,q.x-knee.x)+.42)*.056,q.y-knee.y-.004);if(q.z<0.&&abs(m_.y)<.06){float cut_=length(max(abs(m_)-vec2(.0155,.0215),0.))-.010+.0012*sin(m_.y*310.),p_=max(fwidth(cut_),1e-5),on_=smoothstep(p_,-p_,cut_),way_=atan(m_.y,m_.x)*.034;
    float hold_=smoothstep(.0012+p_,.0002,abs(cut_+.0032+.0011*sin(way_*640.)))*min(1.,.0024/p_),rim_=smoothstep(.0014+p_,.0,abs(cut_))*min(1.,.0022/p_);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.80,.78)*(1.+.30*(tl.b-.5))*(1.-.10*un),on_);diffuseColor.rgb*=1.-.42*rim_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.20),.62*hold_*on_);relief_+=.0011*on_-.0009*hold_;grip_*=1.-on_;}}`:''}
- `,'roughnessFactor-=.16*grip_;',`
-  normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.26*exp(-length(fwidth(at))*420.));`)
+   diffuseColor.rgb=mix(diffuseColor.rgb,(tone0*1.35+.05)*(1.+.30*(tl.b-.5))*(1.-.10*un),on_);diffuseColor.rgb*=1.-.42*rim_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.17,.20),.62*hold_*on_);relief_+=.0011*on_-.0009*hold_;grip_*=1.-on_;}}`:''}
+ `,'roughnessFactor-=.20*grip_*(.4+.6*dots_);',`
+  normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.40*exp(-length(fwidth(at))*420.));`,`
+  reflectedLight.indirectDiffuse*=1.-.38*shut_;reflectedLight.directDiffuse*=1.-.16*shut_;`)
 }
 export function polished(tone:T.Color,finish:string){
  return stuff({rough:.43,coat:.38,coatRough:.22},{tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_,worn,shine_,fold;vec2 sk;',`
