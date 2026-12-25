@@ -1,7 +1,7 @@
 // How many of the rounds of the others can be watched: every round that led when it was
 // your turn, and every one of the rival, in simulated careers.
 //
-//   npx tsx tools/career/watch.ts [careers=fair:4:3,strong:7:4,weak:9:2] [rides=48] [every=1] [who=lead|rival] [version=25]
+//   npx tsx tools/career/watch.ts [careers=fair:4:3,strong:7:4,weak:9:2] [rides=48] [every=1] [who=lead|rival] [version=26]
 import {pathToFileURL} from 'node:url'
 import * as K from '../../web/career'
 import {phaseEnd} from '../../web/contest'

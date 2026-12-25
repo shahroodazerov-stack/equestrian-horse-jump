@@ -20,10 +20,20 @@ export function photographed(c:Course):Photo|undefined{
 // Seen from under a roof, paths, boards and people dilute the green.
 const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.38,.332,.27],dry:[number,number,number]=[.15,.135,.065]
 
+// Open country as a white fence in the shade sees it. Green leaves are a part of it: dry stalks,
+// soil and dung lie between them, and the blades mirror the sky flat over the ground. The green
+// of the map alone, 2.4 parts to one of red in Kentucky, made mint of every white board.
+export function openLand(id:NonNullable<Course['land']>){
+ const {rich,pale}=biomes[id],leaves=new T.Color(rich),bright=(v:readonly number[])=>.2126*v[0]+.7152*v[1]+.0722*v[2],power=bright(leaves.toArray())*.62
+ const mixed=leaves.lerp(new T.Color(pale),.5).toArray(),to=power/bright(turf),of=power/bright(mixed)
+ const c=turf.map((v,i)=>.25*mixed[i]*of+.75*v*to+.035) as [number,number,number],k=power/bright(c)
+ return c.map(v=>v*k) as [number,number,number]
+}
+
 // What horse and stands see around them, and the light on open ground.
 export function surroundOf(c:Course,{plate:p,rig}:Photo){
  const axis=illumination(c).sun.clone().normalize()
- const floor=c.land?new T.Color(biomes[c.land].rich).multiplyScalar(.62).toArray() as [number,number,number]:c.mode===2?dry:c.mode===1||c.circuit?.sand?sand:turf
+ const floor=c.land?openLand(c.land):c.mode===2?dry:c.mode===1||c.circuit?.sand?sand:turf
  const total=rig.sun*axis.y+rig.sky
  const surround=skyProbe(p,rig,axis,{ground:floor,total,...(c.home?{stands:treeLine,crowd:[.045,.060,.030]}:{stands:standLine(c)})})
  return {axis,total,surround}

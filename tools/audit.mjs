@@ -23,12 +23,21 @@ function model(name){
  // Whole-number normals and coordinates load without a decoder.
  assert.deepEqual(meta.extensionsRequired,['KHR_mesh_quantization'],name+' needs a loader extension')
  const bin=file.subarray(off+8)
- const read=index=>{
-  const a=meta.accessors[index],v=meta.bufferViews[a.bufferView],[T,max]=kinds[a.componentType],n=width[a.type]
-  const size=T.BYTES_PER_ELEMENT,stride=(v.byteStride??size*n)/size,start=(v.byteOffset??0)+(a.byteOffset??0)
+ const take=(v,offset,type,n,count)=>{
+  const [T]=kinds[type],size=T.BYTES_PER_ELEMENT,stride=(v.byteStride??size*n)/size,start=(v.byteOffset??0)+offset
   assert.equal(stride%1,0)
-  const raw=bin.buffer.slice(bin.byteOffset+start,bin.byteOffset+start+size*(stride*(a.count-1)+n)),src=new T(raw),out=new Float64Array(a.count*n)
-  for(let i=0;i<a.count;i++)for(let j=0;j<n;j++)out[i*n+j]=src[i*stride+j]/(a.normalized?max:1)
+  const raw=bin.buffer.slice(bin.byteOffset+start,bin.byteOffset+start+size*(stride*(count-1)+n)),src=new T(raw)
+  return (i,j)=>src[i*stride+j]
+ }
+ const read=index=>{
+  const a=meta.accessors[index],max=a.normalized?kinds[a.componentType][1]:1,n=width[a.type],out=new Float64Array(a.count*n)
+  if(a.bufferView!==undefined){const at=take(meta.bufferViews[a.bufferView],a.byteOffset??0,a.componentType,n,a.count);for(let i=0;i<a.count;i++)for(let j=0;j<n;j++)out[i*n+j]=at(i,j)/max}
+  // Most of it nought, and a list of the places that are not.
+  else assert.ok(a.sparse,'an accessor with nothing in it')
+  if(a.sparse){
+   const {count,indices:k,values:q}=a.sparse,place=take(meta.bufferViews[k.bufferView],k.byteOffset??0,k.componentType,1,count),at=take(meta.bufferViews[q.bufferView],q.byteOffset??0,a.componentType,n,count)
+   for(let i=0,last=-1;i<count;i++){const to=place(i,0);assert.ok(to>last&&to<a.count,'a sparse list goes upwards');last=to;for(let j=0;j<n;j++)out[to*n+j]=at(i,j)/max}
+  }
   return Object.assign(out,{n,count:a.count})
  }
  return {meta,read,bytes:file.length}

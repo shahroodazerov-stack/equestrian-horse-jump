@@ -70,6 +70,9 @@ const bindGL:BankBinder=(mat,tex,centre,span=40)=>{
  return ()=>{mat.onBeforeCompile=old;mat.customProgramCacheKey=key}
 }
 export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:boolean,bind:BankBinder=bindGL,hall=false){
+ // The four masts of web/light/nightfall.ts throw real shadows. These drawn ones came on
+ // top of them, from lamps that stand elsewhere: a black pool round the horse in Athens.
+ if(scene.userData.realBanks)return
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.Material>
  const mat=floor.material
  const size=hall?(compact?144:256):compact?256:512,span=hall?16:40,scale=size/span

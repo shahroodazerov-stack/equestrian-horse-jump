@@ -6,7 +6,7 @@ import {packAssists,unpackAssists} from '../../content/ride-events'
 import {schooling} from '../../content/courses'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
-import {aidsOf,change,helpFor,helpNow,most,presetAids,presetNames,presetOf,setAids,steer,type Aids} from '../../web/interface/aids'
+import {aidsOf,change,helpFor,helpNow,most,presetAids,presetNames,presetOf,setAids,sets,steer,type Aids} from '../../web/interface/aids'
 const cfg=(more:Partial<Settings>={}):Settings=>({...defaults,...more})
 // A player from before the switches keeps what they had.
 for(const help of [0,1,2])for(const cues of [true,false]){
@@ -30,6 +30,11 @@ assert.equal(count,288)
 for(const p of presetNames){const c=cfg(),{turn,...before}=presetAids[p];setAids(c,before as Aids);assert.equal(!!aidsOf(c).turn,before.seat)}
 // The three presets are the three old levels.
 presetNames.forEach((p,i)=>{const c=cfg();setAids(c,presetAids[p]);assert.equal(c.help,i);assert.equal(presetOf(aidsOf(c)),p)})
+// Novice stands between Guided and Club: the line and the legs are the rider's. The old number knows it as Club.
+assert.deepEqual(sets,['guided','novice','club','expert'])
+{const c=cfg();setAids(c,presetAids.novice);assert.equal(c.help,1);assert.equal(presetOf(aidsOf(JSON.parse(JSON.stringify(c)))),'novice')
+ // Each set takes away what the one before it still did, and Expert has nothing on.
+ const sum=(a:Aids)=>Object.values(a).reduce((n:number,v)=>n+Number(v),0),steps=sets.map(p=>sum(presetAids[p]));assert.ok(steps.every((n,i)=>!i||n<steps[i-1]));assert.equal(steps.at(-1),0)}
 // An older page turns help by itself: the last word counts.
 {const c=cfg();setAids(c,{...presetAids.club,balance:true});c.help=2;assert.equal(presetOf(aidsOf(c)),'expert')
  setAids(c,presetAids.guided);c.cues=false;assert.deepEqual(aidsOf(c),{...presetAids.guided,marks:0})}
