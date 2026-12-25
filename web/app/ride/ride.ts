@@ -40,6 +40,7 @@ import {finalRank} from '../pages/championships'
 import {goHome,nextLesson} from '../pages/home'
 import {classResult,results,rivals} from '../pages/results'
 import {rideAway} from '../../show/away'
+import {Visitor} from '../../show/duel/visitor'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
 import {helpOf} from '../../interface/lesson'
@@ -74,7 +75,7 @@ export function begin(again=false){
  hudView()
  const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
   const guest=guestIn(app.course),his=guest?.ride
-  app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
+  app.ghost=his?new Visitor(coreOf(his.version),his,app.course):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
   if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
   again=app.again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
@@ -263,7 +264,7 @@ export function advanceRide(live:boolean){
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
   }
-  if(audible)app.audio.flush(s[0],app.course)
+  if(audible){app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])}
 }
 let rideTimer:number|undefined
 export function stopPulse(){

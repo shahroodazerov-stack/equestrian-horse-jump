@@ -23,6 +23,11 @@
 #why p:empty{display:none}
 #why b,#why p{animation:why .3s both cubic-bezier(.2,.7,.2,1)}
 @keyframes why{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+/* A few seconds after the finish the same fence again. What it is stands at the top. */
+.tv #why{bottom:auto;top:max(4vh,16px)}
+.tv #why b{display:flex;padding:0}
+.tv #why b::before{content:attr(data-tag);background:var(--red);color:#fff;padding:.32em .6em .3em}
+.tv #why b{padding-right:.7em;gap:.6em;align-items:center}
 .told #spoken,.told #caption{display:none}
 /* Nobody needs the buttons while the replay runs. See rest() in film.ts. */
 .ride-ui{transition:opacity .35s}
