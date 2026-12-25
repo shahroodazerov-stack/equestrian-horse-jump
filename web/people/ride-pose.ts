@@ -51,6 +51,8 @@ const {gripR:{at:GRIP},ironR:{at:IRON},seat:{at:SEAT}}=rigPoints()
 const BAR=[.105,1.598] as const
 // The reins, in metres: between fist and middle, how far they lie
 // round the neck, and how far the hands go along it over a fence.
+// The rein from the fist to the mouth in metres, how much of a longer or a shorter way the arms do, and how far they go for it.
+const CONTACT={long:.79,much:.62,goes:.125}
 const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.25,rise:.095,sink:.09,taut:.8}
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
@@ -440,6 +442,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const line=still.clone().setZ(0).sub(elbow0).normalize(),fist=elbow0.addScaledVector(line,build.fore+.080),low=1.80-(xc?.045*gallop:0)
   // At the gallop across the country the hands stand on the neck.
   fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch+his.fist[0];fist.y=his.fist[1]+.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
+  // A rein is a strap and no rubber band. When the horse stretches in front of the fence or puts the head up, his arms go after the
+  // mouth and come back with it, as far as arms do that, and only the rest runs through the fingers.
+  if(aid&&shape&&!dress)fist.addScaledVector(line.copy(still).setZ(0).sub(fist).normalize(),CONTACT.goes*Math.tanh(CONTACT.much*(Math.hypot(still.x-fist.x,still.y-fist.y)-CONTACT.long)/CONTACT.goes)*(1-loose))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   // Over a fence the hands go along the neck by themselves.
   const mine=root.userData.eyes&&!fall&&!stands&&!salute
