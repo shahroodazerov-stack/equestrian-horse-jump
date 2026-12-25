@@ -145,15 +145,15 @@ class Sheet:
 # The lens is then fitted to the pairs, and a thin plate bends what is left. mirror: he shows his right side.
 LENS={
  # Another one three quarters from behind under a soft sky: quarter, the groove behind the biceps, stifle, gaskin.
- 'bay-quarters-behind':dict(eye=(-4.75,1.5,4.05),to=(-.15,.85,.2),zoom=4700,mirror=1,faces=(.25,.60),light=(0.,1.),gain=.8,places=[((-.68,1.15),(.40,.62),1.)],pairs=[
+ 'bay-quarters-behind':dict(eye=(-4.75,1.5,4.05),to=(-.15,.85,.2),zoom=4700,mirror=1,faces=(.25,.60),light=(0.,1.),gain=.8,places=[((-.68,1.15),(.40,.62),1.),((-.80,.42),(.22,.36),1.)],pairs=[
   ((790,35),(738,72)),((699,62),(630,80)),((595,104),(535,108)),((903,48),(850,100)),((999,69),(908,118)),((995,140),(916,182)),((1000,185),(924,218)),
   ((657,285),(583,300)),((653,369),(581,375)),((668,446),(588,470)),((699,523),(605,550)),((945,492),(886,490)),((911,569),(870,600)),((880,623),(830,665)),((841,692),(770,720)),((822,769),(760,780)),((795,831),(725,840)),((780,885),(684,890)),
   ((761,1000),(675,1010)),((795,1138),(662,1100)),((822,1230),(665,1200)),((653,562),(545,625)),((692,669),(570,690)),((695,715),(585,740)),((680,792),(590,810)),((649,869),(560,920)),((645,904),(552,965)),((668,985),(580,1030)),((699,1085),(602,1100)),((722,1200),(606,1200)),((749,1300),(614,1310)),
   ((888,612),(890,635)),((1022,669),(1000,652))],
   keep=[(625,108),(705,72),(800,45),(903,58),(995,80),(992,140),(994,230),(985,346),(945,430),(938,500),(904,569),(873,623),(834,692),(815,769),(788,831),(773,885),(754,962),(754,1023),(788,1138),(812,1225),(756,1290),(729,1200),(706,1085),(675,985),(652,904),(656,869),(687,792),(702,715),(699,669),(660,562),(640,500),(615,420),(592,330),(590,250),(598,180)],
   drop=[[(932,104),(972,104),(972,124),(932,124)],[(835,505),(880,505),(885,600),(850,600)]]),
- # A bay with thin skin right from behind, the tail blown aside: hamstrings, gaskin, cord of the hock, cannon from behind.
- 'bay-from-behind':dict(eye=(-8.78,1.6,-1.68),to=(-.9,1.04,-.29),zoom=6020,faces=(.62,.90),light=(0.,1.),gain=.62,places=[((-.90,1.18),(.16,.30),1.),((-.86,.62),(.20,.48),1.)],pairs=[
+ # A bay with thin skin right from behind, the tail blown aside: gaskin, cord of the hock, cannon. Of his thigh the picture kept only grain.
+ 'bay-from-behind':dict(eye=(-8.78,1.6,-1.68),to=(-.9,1.04,-.29),zoom=6020,faces=(.62,.90),light=(0.,1.),gain=.62,wide=.055,fine=1.7,places=[((-.86,.58),(.22,.40),1.)],pairs=[
   ((970,824),(984,712)),((968,905),(992,810)),((967,997),(987,950)),((952,1058),(966,1028)),((940,604),(942,587)),((860,608),(850,592)),((814,628),(810,609)),((779,662),(757,647)),((752,689),(724,681)),
   ((735,801),(706,800)),((739,901),(722,900)),((745,1001),(725,1000)),((748,1101),(750,1095)),((761,1201),(792,1200)),((779,1301),(826,1300)),((779,1374),(820,1372)),((783,1428),(815,1420)),((791,1500),(831,1485)),((779,1597),(832,1580)),((752,1674),(811,1640)),((750,1720),(808,1672)),
   ((921,1097),(950,1085)),((891,1131),(938,1135)),((871,1151),(930,1160)),((855,1201),(915,1207)),((846,1251),(905,1262)),((846,1301),(900,1320)),((856,1366),(902,1350)),((860,1389),(901,1372)),((856,1443),(878,1420)),((833,1497),(868,1465)),((818,1558),(866,1545)),((810,1635),(870,1610)),((811,1697),(880,1650)),((802,1828),(875,1765)),((714,1820),(780,1760)),
@@ -232,9 +232,9 @@ def form(S,wide=.075,beta=.6,hard=False):
     """Height in metres, slope ahead and up, the light itself, and trust, on the sheet. hard: a horse at work, whose vessels stand up."""
     G=0;T=0;V=0;S.hard=hard
     for name,places in ({S.name:S.q['places']} if isinstance(S,Lens) else FORM).items():
-        q=S.q if isinstance(S,Lens) else PHOTOS[name];L,w=light(S,name,wide)
+        q=S.q if isinstance(S,Lens) else PHOTOS[name];L,w=light(S,name,q.get('wide',wide))
         # The grain of the hair and of the film is no form. A vein is five to nine millimetres wide and stays, what is a hand wide stays whole.
-        small=.55 if name=='bay-head-close' else 1.;a,b,c=(gaussian_filter(L,r*small) for r in (1.6,4.,9.));calm=w*(1-soft(S.x,S.y,QUIET))
+        small=.55 if name=='bay-head-close' else q.get('fine',1.);a,b,c=(gaussian_filter(L,r*small) for r in (1.6,4.,9.));calm=w*(1-soft(S.x,S.y,QUIET))
         if name==VESSELS:vein=slopes(.5*np.tanh((1.1 if hard else .8)*(b-c)/.5)*calm,q['light'],beta)
         L=c+(1. if hard else .8)*(b-c)+(.75 if hard else .5)*(a-b);L=.60*np.tanh(L/.60)*w*(1-soft(S.x,S.y,QUIET))
         z,gx,gy=slopes(L,q['light'],beta);v=(soft(S.x,S.y,places)+1e-4)*w

@@ -21,8 +21,8 @@ case " $want " in *" body "*)
  node "$R/tools/assets/lite.mjs" new/body.glb;; esac
 case " $want " in *" maps "*)
  cp base/pigment.webp base/relief.webp new/
- BASE=hd/body.glb python3 "$T/muscle.py" new ${SIZE:-1536} & a=$!
- (BODY=new/body.glb python3 "$T/pigment.py" new && BODY=new/body.glb python3 "$T/relief.py" new) & b=$!
- wait $a;wait $b;; esac
+ # One after the other: each takes three gigabytes, and a browser that draws beside them was killed for it.
+ BASE=hd/body.glb python3 "$T/muscle.py" new ${SIZE:-1536}
+ BODY=new/body.glb python3 "$T/pigment.py" new;BODY=new/body.glb python3 "$T/relief.py" new;; esac
 case " $want " in *" install "*)
  ( flock 9;cp new/{body,body-lite}.glb new/{form,work,pigment,relief}.webp "$R/public/horse/";cd "$R";node tools/assets/compress.mjs horse;ls -l public/horse|awk '{print $5,$9}' ) 9>/tmp/horse-maps.lock;; esac
