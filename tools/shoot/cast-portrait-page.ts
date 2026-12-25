@@ -5,6 +5,7 @@
 import {fetchGivers} from '../../web/people/givers'
 import {rig,steps,type Rig} from '../../web/people/cast-rig'
 import * as T from 'three'
+import {picturesFor} from '../../web/view/textures'
 import {renderer} from '../../web/render'
 import {broadcast,tagSubject} from '../../web/broadcast'
 import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,skyDome} from '../../web/photo-sky'
@@ -54,7 +55,7 @@ function behind(kind:string,world:T.Scene,yaw:number,noise=(i:number)=>{const x=
 }
 const plates=new Map<string,T.Texture>()
 export async function open(W:number,H:number){
- const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();await loadCrowdFigures()
+ const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);picturesFor(r);tagSubject();await loadCrowdFigures()
  const picture=broadcast(r,true),cam=new T.PerspectiveCamera(20,W/H,.05,200)
  let key='',back:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>|undefined,world=new T.Scene(),made:ReturnType<typeof figures>,soul=feel(schooling),sun:T.DirectionalLight|undefined,comb:Awaited<ReturnType<typeof strands>>,from=new T.Vector3(0,1,0)
  const yaw=.4,guest=(who:Star)=>({x:0,y:0,z:0,yaw,size:1,phase:.31,shade:1,sheet:'standing',cloth:0,mirror:false,tilt:0,packed:0,sky:1,job:who,figure:who}) as unknown as Guest
