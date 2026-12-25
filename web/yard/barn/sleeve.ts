@@ -108,7 +108,7 @@ export function sleeve(cloth:Cloth='wool',few=false){
     else if(p===1){const v=1-k;o.copy(elbowAt).addScaledVector(f,-bend*v*v).addScaledVector(u,bend*k*k);d.copy(f).multiplyScalar(v).addScaledVector(u,k).normalize()}
     else if(p===2){o.copy(elbowAt).addScaledVector(u,bend+up*k);d.copy(u)}
     else if(p===3){const v=1-k;o.copy(shoulder).addScaledVector(u,-r2*v*v).addScaledVector(tail,r2*k*k);d.copy(u).multiplyScalar(v).addScaledVector(tail,k).normalize()}
-    else{o.copy(shoulder).addScaledVector(tail,r2+.30*k);d.copy(tail)}
+    else{o.copy(shoulder).addScaledVector(tail,r2+min(.9,max(.30,shoulder.distanceTo(body)))*k);d.copy(tail)}
    }
    // The crook of the elbow is where the two bones come together.
    along.copy(f).negate().add(u);if(along.lengthSq()<1e-5)along.set(0,1,0);N.copy(along).addScaledVector(f,-along.dot(f)).normalize();plane.crossVectors(f,N)
