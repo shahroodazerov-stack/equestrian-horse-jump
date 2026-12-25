@@ -149,8 +149,6 @@ export function show(sc:T.Scene,c:Course,low:boolean){
  if(pair){delete sc.userData.twoMasts;if(pair.length)ringOnly(sc);return {update:ahead(pair),dispose:()=>{}}}
  if(spotFor(c)?.row!=='final')return
  const dim=(name:string,by:number)=>{const m=(sc.getObjectByName(name) as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined;m?.color?.multiplyScalar(by)}
- // The shafts under the halo (web/arena/geneva.ts) need smoke, and nobody blows any over horses.
- const smoke=sc.getObjectByName('Shafts');if(smoke)smoke.visible=false
  dim('LED matrices',.34);dim('Lamp diffusion',.5);dim('Lake at dusk',.62)
  const time={value:0},under=pools(sc,c),phones=stars(sc,low,time)
  return {update:(s:Float32Array)=>{time.value=s[0]/120},dispose:()=>{for(const o of [under,phones])if(o){o.geometry.dispose();(o.material as T.Material).dispose()}}}
