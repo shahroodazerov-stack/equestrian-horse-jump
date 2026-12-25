@@ -93,7 +93,8 @@ export async function open(canvas:HTMLCanvasElement){
   return new Run(wasm,c,mount%3,d.help,0,3,d)
  }
  // What is ridden at home, by its id. The newest riding makes the round.
- const homely=(id:string):Course=>id===freeId?freeRide():homeCourse(id)??[...lessons,...formerly].find(c=>c.id===id)??(()=>{throw Error('There is no course '+id+' at home.')})()
+ // Or a course of a venue, site 0 to 9: 5:0:0:course=masters105h150.
+ const homely=(id:string,site=-1):Course=>site>=0&&site<10&&courseAt(site,id)?visit(courseAt(site,id)!,site,0,stops[site].sand):id===freeId?freeRide():homeCourse(id)??[...lessons,...formerly].find(c=>c.id===id)??(()=>{throw Error('There is no course '+id+' at home.')})()
  let field:Run|undefined,key='',run=arena,hung:string|undefined
  const rings:Run[]=[],rides_:Record<string,Run>={},visited=new Set<string>()
  // One pixel read back waits for everything that was asked before it.
@@ -115,12 +116,12 @@ export async function open(canvas:HTMLCanvasElement){
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
-   if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course),mount,ask.rider??['good'])
+   if(ask.course)run=played[[ask.course,mount,ask.rider].join()]??=await play(homely(ask.course,site),mount,ask.rider??['good'])
    else if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(site>=200?trails[site-200]:ring===undefined?schooling:tracks[ring],mount,ask.rider)
    if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.start,d)}
    // Bypass the software compaction so this matches a real GPU.
    let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
-   if(ask.course)place=homely(ask.course)
+   if(ask.course)place=homely(ask.course,site)
    // The weather hangs on the course. A ride without water is built as ever.
    if(ask.weather||ask.turn){
     const [wet=0,rain=0,cloud=rain?1:.5,mist=0,wind=4,hour=14]=ask.weather??[],[from,to,then=0,clouds=then?1:.4]=ask.turn??[]
