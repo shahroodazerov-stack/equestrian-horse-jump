@@ -43,7 +43,7 @@ export const packed:Record<string,readonly [number,number,number,0|1,0|1,string]
  'rider/marcus':[2048,1536,0,1,0,'4f69eb20448a2ccd'],
  'rider/marta':[2048,1536,0,1,0,'4fd1424695540c16'],
  'rider/valentin':[2048,1536,0,1,0,'5f2409cb1640c3ff'],
- 'stable/hand-own':[2048,2048,0,1,0,'ffa012f227acc218'],
+ 'stable/hand-own':[2048,2048,0,1,0,'dc9e75559a9d317a'],
  'stable/hand-own-glove':[2048,2048,0,1,0,'1becfe784e96b9c9'],
  'stable/hand-own-relief':[2048,2048,0,1,0,'766d5a80b83cec76'],
  'stable/hand-own-shade':[1024,1024,0,1,0,'521b34b1fe17010d'],

@@ -439,6 +439,11 @@ def skin():
     pal=palm*(1-nailed);patch=ramp(noise(5.6,71)+.45*n2_,-.05,.75);pale=ramp(noise(7.7,72)+.35*n2_,.10,.8);blood+=dors*(.22*patch-.17*pale)*(1-.45*arm)+.12*n1+.12*n2_+.10*n3_+.42*pal+pal*(.34*n2_+.22*n3_+.20*n1);brown+=.13*n1+.10*n4+.07*n3_+.20*back*(1-nailed)-.62*pal+.17*net*dors+.08*patch*dors
     heel=np.exp(-((x-17)/15)**2)*np.clip(np.exp(-((z+15)/12)**2)+np.exp(-((z-22)/11)**2),0,1)*pal;blood+=.45*heel;blood-=.12*arm;pads=np.exp(-((x-84)/9)**2)*pal*(1-.7*ramp(fing,.4,.9));blood+=.38*pads
     s_=rng.integers(0,len(P),260);keep=(back[s_]>.7)&(nailed[s_]<.05);s_=s_[keep][:120];dd,ii=cKDTree(P[s_]).query(P,workers=2);size=rng.uniform(.35,1.05,len(s_))**1.2;brown+=(rng.uniform(.25,.85,len(s_))[ii]*(1-ramp(dd/size[ii]*(1+.25*n3_),.55,1.25)))*back
+    # Down that is too fine to be drawn as hairs of its own lies on the arm and a little on the back of the hand.
+    s_=rng.integers(0,len(P),4400);keep=(rng.random(len(s_))<(.85*arm+.16*ramp(x,2,12)*ramp(z,-12,20)*(1-fing))[s_]*ramp(n3[s_,1]+.4*np.sign(z[s_])*n3[s_,2],-.1,.5));s_=s_[keep][:1050];fl=[]
+    for a in s_:
+        way=unit(np.array([.62,-.08,.78 if arm[a]>.5 else .62])+rng.normal(size=3)*.16);way=unit(way-n3[a]*(way@n3[a]));sd=np.cross(n3[a],way);L=rng.uniform(3.,8.5)*(.6+.4*arm[a]);u=np.arange(0,1,.22/L)[:,None];fl.append(np.c_[P[a]+way*L*u+sd*L*rng.normal()*.16*u*u,1-.6*u,np.full(len(u),rng.uniform(.5,1.))])
+    fl=np.vstack(fl);dd,ii=cKDTree(fl[:,:3]).query(P,distance_upper_bound=.5,workers=2);ok=np.isfinite(dd);fuzz=np.zeros(len(P));fuzz[ok]=line(dd[ok],.15)*fl[ii[ok],3]*fl[ii[ok],4];brown+=.85*fuzz*(1-nailed)
     # A little dust stays in the lines.
     low=np.clip(-H_*2.2,0,1);dirt+=.30*low*(1-nailed)*(.4+.6*ramp(n1,-.4,.6))+.16*net*dors*ramp(n4,-.2,.7);brown+=1.15*dirt;blood-=.30*dirt
     # Veins and tendons apart, because they stand out when the hand grips.
