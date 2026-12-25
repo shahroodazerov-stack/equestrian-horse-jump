@@ -19,6 +19,7 @@ import {opens} from './career/laid'
 import {newestJudging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
+import {checkedTrails,type Kept} from './interface/trail-book'
 import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
@@ -31,7 +32,7 @@ export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,sta
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
-export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,rounds?:Past[],tack?:Record<string,Tack>,night?:Evening}
+export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>,days?:Days,rounds?:Past[],tack?:Record<string,Tack>,night?:Evening,trails?:Record<string,Kept>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
 const known=[...formerly,walkBefore,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...programs.flatMap(p=>p.stages),...trails,...trailsBefore]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
@@ -163,8 +164,8 @@ export function checked(x:Disk){
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+8&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),rounds=checkedRounds(x.rounds),tack=checkedTack(x.tack),night=checkedEvening(x.night,flags)
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(night?{night}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
+ const yard=checkedYard(x.yard,flags),days=checkedDays(x.days),rounds=checkedRounds(x.rounds),tack=checkedTack(x.tack),night=checkedEvening(x.night,flags),trails=checkedTrails(x.trails)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(yard?{yard}:{}),...(days?{days}:{}),...(rounds?{rounds}:{}),...(night?{night}:{}),...(tack.length?{tack:Object.fromEntries(tack)}:{}),...(trails?{trails}:{}),...(x.career?{career:validCareer(x.career)}:{}),...(x.parked?.length?{parked:x.parked.slice(0,3).map(validCareer)}:{})}
 }
 // A career that fails only for a horse on the market goes on without that horse: others come
 // in four weeks. Undefined if something else is wrong with it.

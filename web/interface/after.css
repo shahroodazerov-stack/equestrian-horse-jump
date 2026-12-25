@@ -47,6 +47,9 @@
 .five :is(.n,.t,.g){text-align:right;font-weight:700;white-space:nowrap}
 .five .g{font-weight:600}
 .five.steps li{grid-template-columns:2.6rem minmax(0,1fr) 6rem}
+/* A course of its own across country: how early somebody came home has a column. */
+.trail .five{width:44rem}
+.trail .five li{grid-template-columns:2.6rem 1.8rem minmax(0,1fr) 3rem 4.8rem 6.6rem}
 .placed li{transform:translateY(calc(var(--row)*var(--to) + var(--left,0)*var(--rift)))}
 .placed .below{transform:translateY(calc(var(--row)*(var(--to) - 1) + var(--mine) + var(--left,0)*var(--rift)))}
 .settled .five li{transition:none}
@@ -115,6 +118,9 @@
  .five .mine{font-size:1.15rem}
  .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 1.5rem 3.6rem;gap:0 .6rem}
  .five :is(.g,small){display:none}
+ .trail .five{width:calc(100% + 2.4rem)}
+ .trail .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 2.4rem 4rem}
+ .after.trail .top{flex-wrap:wrap;gap:.9rem 1.2rem}
  .after .why{margin-top:1rem;font-size:1.15rem}
  .after .bar{flex-wrap:wrap}
 }
@@ -137,6 +143,8 @@
  .five{width:31rem;--row:1.5rem;--mine:1.9rem;font-size:1rem;margin-top:.8rem}
  .five .mine{font-size:1.15rem}
  .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 1.8rem 4rem 4rem;gap:0 .7rem}
+ .trail .five{width:36rem}
+ .trail .five li{grid-template-columns:2rem 1.5rem minmax(0,1fr) 2.4rem 4rem 5.4rem}
  .after .why{margin-top:.6rem;font-size:1.1rem}
  .after .note{margin-top:.3rem;font-size:1rem}
 }

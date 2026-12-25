@@ -9,7 +9,7 @@ import {isFirstNight} from './first-class'
 import {counted,say,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
-import {clocked,dueling,entryName,hint,scenery,teamFlag,titleOf,townOf} from '../app/format'
+import {clocked,dueling,entryName,hint,roaming,scenery,teamFlag,titleOf,townOf} from '../app/format'
 import {rollReel} from '../app/pages/results'
 import {career} from '../app/pages/career'
 import {finalRank} from '../app/pages/championships'
@@ -33,6 +33,7 @@ import {lineWords,nightWords} from './first-class-page'
 import {levelOffer} from './level-page'
 import {learned} from './lesson-book'
 import {outOf,rider,seconds,timeOf} from './names'
+import {wildWords} from './wild-page'
 import {offer,practised,type Offer} from './offer'
 import {beats,recordOf} from './records'
 import {ribbon} from './ribbon'
@@ -69,11 +70,11 @@ export function five(at:Standing){
  const mark=(r:Row)=>r.clock||(r.time===undefined?'':app.course.mode===2?timeOf(app.course,r.time):seconds(r.time))
  // Who rode twice has the faults and the time of the jump-off, and it says so for everybody who did not.
  const twice=(r:Row)=>!!r.off&&!me.off
- const gap=(r:Row)=>twice(r)?tr`Jump-off`:!lead||r===lead||at.points||at.waiting||r.faults!==lead.faults||!!r.off!==!!lead.off||r.time===undefined||lead.time===undefined?'':by(r.time-lead.time)
+ const gap=(r:Row)=>r.apart??(twice(r)?tr`Jump-off`:!lead||r===lead||at.points||at.waiting||r.faults!==lead.faults||!!r.off!==!!lead.off||r.time===undefined||lead.time===undefined?'':by(r.time-lead.time))
  const n=shown.length,last=shown.at(-1)!.place,left=shown.map((r,i)=>i&&r.place&&shown[i-1].place&&r.place>shown[i-1].place+1?1:0).map((_,i,all)=>all.slice(0,i+1).reduce<number>((a,b)=>a+b,0)),no=(k:number)=>at.waiting||!k?'':String(k)
  const line=(r:Row,i:number)=>{
   const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
-  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you?`<small${rider(r.name).length+r.horse.length>27?' class="long"':''}>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo||clocked()?'':({RT:tr`RT`,WD:tr`WD`,EL:tr`EL`})[outOf(r.status??(r.you?app.lastResult?.result.status:undefined)??2)??'EL'])}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
+  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i};--left:${left[i]}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}${r.you||r.apart!==undefined?`<small${rider(r.name).length+r.horse.length>27?' class="long"':''}>${r.horse}</small>`:''}</b><span class="n">${r.faults??(r.toGo||clocked()?'':({RT:tr`RT`,WD:tr`WD`,EL:tr`EL`})[outOf(r.status??(r.you?app.lastResult?.result.status:undefined)??2)??'EL'])}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
  }
  return `<ol class="five" style="--n:${n};--left:${left.at(-1)}">${shown.map(line).join('')}</ol>`
 }
@@ -120,7 +121,7 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
 const anew=(list:Offer[])=>{const o=list.find(q=>['start','again'].includes(q.act));return o&&o!==list[0]?`<button data-act="${o.act}" tabindex="-1"><i>${hint('retry')}</i>${o.text}</button>`:''}
 let last:object|undefined
 export function after(){
- const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:dueling()?twoWords():clocked()?clockWords():undefined,at=two?two.at:standing(own)
+ const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,two=q.filed?undefined:dueling()?twoWords():clocked()?clockWords():undefined,trail=!two&&!own&&!q.filed&&roaming()&&!practised(ride)?wildWords(q):undefined,at=two?two.at:trail?trail.at:standing(own)
  const final=session?.reason==='Championship complete'?finalRank(session):0,mine=at?.rows.find(k=>k.you),place=at?.waiting||own?.title?0:final&&final<Infinity?final:mine?.place??0
  // Five tries at home with the trainer: how many were right, and what went wrong most.
  const home=tried(ride),atHome=home&&triesOf(c,home,ride.version>=ownBody)
@@ -128,7 +129,7 @@ export function after(){
  const row=two?.row??offer({clear:a.clear,done:a.done,time:r.time,place,...(fault?{fence:{name:fault.fence,n:a.jumps.indexOf(fault)}}:{})})
  // After the first course: how strong the others should be. From the last lesson
  // it is the way on.
- const first=own||two||session||q.filed?undefined:levelOffer(a,ride,app.lessonAt);if(first?.act)row[0]={act:first.act,text:row[0].text}
+ const first=own||two||trail||session||q.filed?undefined:levelOffer(a,ride,app.lessonAt);if(first?.act)row[0]={act:first.act,text:row[0].text}
  // Three right in a row at the fence that fell: now the whole round.
  const again=fenced(ride)
  // Beside the large word: the result, and what it gained.
@@ -137,14 +138,14 @@ export function after(){
  const gain=atHome?'':!done?ended(r.status,c.mode===2):app.lessonAt>=0?r.score?timeOf(c,r.time)+' s':tr`${counted(new Set(c.g.filter(g=>g.k).map(g=>g.num)).size,'fence')}, no rail down`:record||gained({score:r.score,time:r.time},c.mode===1?undefined:a.better,a.better?resultOf(a.better.score,a.better.time):'')||(c.mode!==1&&c.limit&&!ownRing(c)&&r.time<=c.limit&&!at?.rows.length?tr`${(c.limit-r.time).toFixed(2)} s inside the time allowed`:'')
  // The career pays, and says so in its own words.
  const paid=own?[...plain(own.facts).querySelectorAll('.stat')].map(e=>[e.querySelector('.tiny')?.textContent??'',e.querySelector('strong')?.textContent??'']).filter(([k])=>![tr`Place`,tr`Standing`].includes(k)).map(([k,v])=>`<i>${k}</i>${v}`):[]
- const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:[stays(ride),again?.text,day?.next,q.filed?'':(own?'':nightWords())||betterOver(ride)||(own?'':lineWords(a.clear)),...notes].filter(Boolean)[0]??''
+ const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=two?two.note:trail?trail.note:[stays(ride),again?.text,day?.next,q.filed?'':(own?'':nightWords())||betterOver(ride)||(own?'':lineWords(a.clear)),...notes].filter(Boolean)[0]??''
  // Two riders have the seconds in the row already. Against the clock it is the turn that cost most.
- const because=atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':app.lessonAt===0&&a.clear?'':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
- ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
- <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${!two&&placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${two?.big?`<strong>${two.sum}</strong><span>${two.gain}</span>`:`${sum?`<strong>${sum}</strong>`:''}${gain&&!two&&!(opens&&done)?`<span>${gain}</span>`:''}`}${opens?`<p class="opens">${opens}</p>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
+ const because=trail?trail.why:atHome?atHome.text.startsWith(atHome.title+'. ')?atHome.text.slice(atHome.title.length+2):atHome.text:first?.said??(done&&session?.ended&&session.field.some(k=>k.player&&k.out)?say(session.reason)+'.':app.lessonAt===0&&a.clear?'':reason(q,!two?at:clocked()&&at&&!r.score?{...at,rows:at.rows.map(k=>({...k,faults:0}))}:undefined)),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
+ ui.innerHTML=`<div class="cover stage panel over after ${trail?'trail ':''}${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
+ <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${!two&&!trail&&placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${two?.big?`<strong>${two.sum}</strong><span>${two.gain}</span>`:trail&&done?`<strong>${trail.sum}</strong><span>${trail.gain}</span>`:`${sum?`<strong>${sum}</strong>`:''}${gain&&!two&&!(opens&&done)?`<span>${gain}</span>`:''}`}${opens?`<p class="opens">${opens}</p>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
  <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span>${anew(list)}<button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?app.disk.career?.state?.visit?tr`The show`:tr`The week`:tr`Main menu`}</button></div></footer></div>`
- announce([whereOf(q),head.big+(head.small??''),sum,opens||gain,because].filter(Boolean).join('. '))
+ announce([whereOf(q),head.big+(head.small??''),trail&&done?trail.sum:sum,trail&&done?trail.gain:opens||gain,because].filter(Boolean).join('. '))
  // What the trainer thinks of it is heard as well, once. After a lesson she also says
  // what comes next.
  if(fresh&&!q.filed&&!atHome&&!first?.said)rail.after(app.lessonAt>=0&&a.done?a.clear?'lesson'+app.lessonAt:'fallen':q.said?.id??'')

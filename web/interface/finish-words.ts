@@ -5,8 +5,9 @@ import {counted,language,tr} from '../../content/text'
 import {order,placeOf,programs,type Rival,type Session} from '../competition'
 import {overTime} from '../judging'
 import {parts} from './names'
+// `apart`: across country, how far from the time allowed. It stands where the gap to the leader does.
 // `status`: how the ride of somebody without a result ended, if it is not the last one ridden.
-export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number}
+export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number,apart?:string}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
 // riders out, so nobody counts in it. `high`: percent, where more is better.
