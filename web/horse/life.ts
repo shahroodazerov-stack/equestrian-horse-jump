@@ -26,6 +26,7 @@ import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
 import {bit,restless} from './restless'
 import {earsAfter,earsOver,since as earsSince} from './ears-fence'
+import {settles,squared} from './feet-square'
 import {onTheRein,opens,ringForm} from './ring-form'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
@@ -138,7 +139,7 @@ export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number,held
 // turn is how fast he goes round, evened out where somebody has it so (Run.leanAt): the core's own shakes with every hand.
 // looks is where his rider looks, in radians to the right (Run.lookAt).
 export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32],looks=0){
- const {events,c,version,steps}=ride;way.told=ride;way.opens=0;watch(way,events,s,version)
+ const {events,c,version,steps}=ride;way.told=ride;way.opens=0;const change=watch(way,events,s,version);way.square=c.mode===1?undefined:squared(events,s,version);if(change)change.square=way.square
  way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank],freed(s,version))
  const ago=(type:number,nth=0)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]||nth-->0))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
  way.changed=ago(H.LeadChange);way.earlier=ago(H.LeadChange,1)
@@ -154,7 +155,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
  // Whoever was fidgeting when he is sent on ends that within his first step: his head fell by 10 cm in the tick in which he set off.
  if(way.rose&&s[0]<way.rose.tick)way.rose=undefined
- const fidgets=Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0)
+ // And while he steps his feet together he has no other in the air (feet-square.ts).
+ const fidgets=Math.min(way.square?Math.max(0,way.square.age-way.square.all):9,Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0))
  // The last step before a halt runs out of him, and the next fence is the one that he goes to (gait-change.ts).
  const due=s[24]
  const refusal=lastOf(events,H.Refusal,s[0]);s=slowed(s,version,version>=26&&refusal?{since:(s[0]-refusal.tick)/120,was:refusal.approach?.[0]??0}:undefined)
@@ -185,6 +187,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
   if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
+  settles(m,way.square,free)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
   // Last of all, for over a fence nothing else moves them.
