@@ -139,7 +139,10 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const row=(y:number)=>lens.down+Math.atan((2*y-1)*Math.tan(lens.half)),below=(v:Vector3)=>Math.atan2(lens.y-v.y-tips*lens.z*(v.z-lens.z),max(.02,v.x-lens.x))
  return [0,1].map(i=>{
   const side=i?1:-1,h=own[i],go=goes(i),grip=grips[i]
-  const lets=q.slips?.[i]??0,takes=aid?clip(((i?aid.right:aid.left)-.36)/.60):0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
+  const lets=q.slips?.[i]??0,// What he is asked for he does now. The riding tightens the rein over half a second, and until then nothing in the picture had told
+  // whether the key was down: a hand that steers came one centimetre in the first tenth, and a half-halt did not come at all. In the last two strides before a fence nobody pulls.
+  asks=aid?clip(max(clip(aid.takes),.9*max(0,side*aid.turns)))*ground*(1-.92*ramp(near,10.5,6.5))*(calm?.6:1):0,lends=aid?clip(-side*aid.turns)*ground:0,
+  takes=aid?1-(1-clip(((i?aid.right:aid.left)-.36)/.60))*(1-.7*asks):0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
   const inside=bend*side>0?smooth(abs(bend)/.55)*(calm?-1.2:1):0,outside=bend*side<0?smooth(abs(bend)/.55):0
   // One hand is at the mane first, the other a tenth of a second after it. The first does not wait for the second.
   const holds=clip(max((i===(lot(wrong,9)<.5?0:1)?jolt:q.later)?.hold[i]??0,rail*(i===(lot(railAt,10)<.5?0:1)?.9:.35)))
@@ -151,9 +154,9 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // ---- Where the fist is ------------------------------------------------------------------
   const crest=max(go,.62*prop,.8*hug),mane=holds*(1-.6*crest)
   let x=REST.ahead+(calm?.03+.7*FENCE.ahead*crest:FENCE.ahead*crest)+h.ahead+.006*stray(1.7,0),up=mix(REST.up+h.up,FENCE.up+.6*h.up,crest)+.005*stray(1.13,2),out=REST.out+REST.wide*(1-crest)+h.out+.004*stray(.83,4)
-  x+=wave*much-.020*waits-.045*take*(1-.8*crest)+.016*gives+.05*left-.62*lets-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
+  x+=wave*much-.020*waits-.045*take*(1-.8*crest)-(.034*asks-.014*lends)*(1-crest)+.016*gives+.05*left-.62*lets-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
   up+=.10*lets-.036*outside*ground-.015*inside*ground-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
-  out+=.25*lets+.055*max(0,inside)*(1-crest)-.010*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
+  out+=.25*lets+.022*clip(side*(aid?.turns??0))*ground+.055*max(0,inside)*(1-crest)-.010*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
   x+=.085*grip.slide-.020*grip.helps-.030*long+.55*crawl-.020*spare+.020*strokes+.010*rub;up+=.008*grip.helps-.010*grip.slide-.4*crawl-.026*spare-.052*strokes;out-=.052*spare+.040*strokes
   // With both reins in it a hand stands over the middle of the crest.
   const both=q.gone[1-i]*(1-q.gone[i]);out=mix(out,.040,both);up=mix(up,.115,both)
