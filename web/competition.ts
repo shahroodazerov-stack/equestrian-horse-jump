@@ -118,7 +118,9 @@ export function order(s:Session){return [...s.field].sort((a,b)=>compare(s,a,b))
 export const placeOf=(s:Session,rows:Rival[],r:Rival)=>r.out?0:1+rows.findIndex(q=>!compare(s,r,q))
 export function teamSheet(field:Rival[]){
  const list:Standing[]=[]
- for(const team of teams){
+ // Yours may be none of the eighteen above, and then it took the place of the last one.
+ const here=new Set(field.map(o=>o.team))
+ for(const team of [...teams.filter(t=>here.has(t)),...[...here].filter(t=>!teams.includes(t))]){
   let q=field.filter(o=>o.team===team).sort((a,b)=>Number(a.out)-Number(b.out)||a.total-b.total)
   const counted=q.filter(a=>!a.out).slice(0,3)
   list.push({team,total:counted.length===3?counted.reduce((s,a)=>s+a.total,0):99999,names:counted.map(a=>a.name),drop:q.filter(a=>!counted.includes(a)).map(a=>a.name)})
