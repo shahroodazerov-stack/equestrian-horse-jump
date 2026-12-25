@@ -30,6 +30,7 @@ import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
 import {galloping} from './field-form'
 import {gathered,taught} from './schooled'
+import {left as leftAfter} from '../jump/peck'
 
 // Where the core keeps them. St in content/ride-events.ts gets the same names with version 25.
 export const Aid={Flow:156,ReinL:157,ReinR:158,Leg:159,Weight:160,Frame:161,Forehand:162,Hang:163,Against:164,Beat:165} as const
@@ -44,7 +45,7 @@ const ears=(m:Mood,x:number)=>{m.ears[0]+=x;m.ears[1]+=x}
 // The core counts his rhythm at the end of the stride after a fence and all at once. He
 // feels it over the next one: this takes back what the last good fence gave and lets it come.
 // A rail that falls takes more than half of it away in one tick, and mane, tail and step went with it: that runs out over half a second (steady).
-type Counted={type:number,tick:number,jump?:{off?:number,fore?:number,hind?:number,landed?:number,fold?:number,mouth?:number}}
+type Counted={type:number,tick:number,limb?:number,value?:number,jump?:{off?:number,fore?:number,hind?:number,landed?:number,fold?:number,mouth?:number}}
 export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
  let i=events.length-1;while(i>=0&&(events[i].type!==Happens.Jumped||events[i].tick>s[0]))i--
  const now=s[Aid.Flow],e=events[i],t=e?(s[0]-e.tick)/120:9;if(!e?.jump||t>.7)return now
@@ -105,7 +106,9 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // A gallop is long and on the forehand by nature: the core calls .36 and .45 there what a good canter has at .50 and .10.
  // Measured from the canter every gallop looked strung out and lay on the hand.
  const goes=version<26?undefined:changeOf(s,version).share,low=goes?.45-.22*(goes[0]+goes[1])-.12*goes[2]:.45
- const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=steady(s,Aid.Against),round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
+ // Who has been on his nose gets up first (jump/peck.ts).
+ const lies=leftAfter(s[0],events)
+ const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=steady(s,Aid.Against),round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3))*lies.body,heavy=w*strong(ahead)*lies.body,hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.
@@ -130,6 +133,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // comes down in front of it throws it up once more against the rider's back, tail and all.
  const thud=leaps*knock(phase)+steps_*(.5-.5*Math.cos(2*phase-.4))
  add(m,heavy,{neck:-.330-.040*thud,head:.130,chest:-.050-.015*thud,up:-.130-.012*thud,pitch:-.140-.035*thud,tuck:-.050-.070*thud,sink:-.066+.026*high*leaps-.040*thud,step:-.30,under:-.030,bounce:-.42,crest:-.006,clamp:.45*(1-clip(thud)),flag:.30*clip(thud)})
+ const nods=lies.neck/lies.body-1;if(nods)m.neck-=nods*(.330*heavy+.240*long),m.head+=nods*(.130*heavy+.270*long)
  // Above nought to the right. His legs stay where they are under one side and the trunk tips over them like a table with a
  // short leg: the farther up, the farther over, so the rider hangs out most. That hip sinks, the back is bent and
  // hollow over it, and only the tail hangs plumb, because it knows nothing of all this. The whole pair moved over by a foot would
