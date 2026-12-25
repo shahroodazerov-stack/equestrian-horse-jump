@@ -77,7 +77,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
   ${plain?'if(arm<.03&&q.y<joint.x-.045||trim.a>.5)discard;':''}
   ${tailed?`// A tailcoat ends at the waist in front and over the hips. Two points of the waistcoat look out below it.
   float cut_=1.,vest_=0.;
-  if(arm<.02&&trim.a<.75||trim.a>.75&&q.y<.3){float point_=max(0.,1.-abs(az-.040)/.038)*smoothstep(.02,.05,q.x),from_=mix(.082,.074,smoothstep(-.06,.09,q.x));cut_=q.y-from_+.008*point_;if(cut_<-(.014+.020*point_)*smoothstep(.02,.05,q.x))discard;vest_=step(cut_,0.);}`:''}
+  if(arm<.02&&trim.a<.75||trim.a>.75&&q.y<.3){float point_=max(0.,1.-abs(az-.040)/.036)*smoothstep(.02,.05,q.x),from_=mix(.082,.074,smoothstep(-.06,.09,q.x));cut_=q.y-from_+.008*point_;if(cut_<-(.011+.030*point_)*smoothstep(.02,.05,q.x))discard;vest_=step(cut_,0.);}`:''}
   float seam=1.,lap=0.;
   if(${plain?'false':'trim.a<.25'}){
    // All of it is drawn on the flat pattern and ends round: a seam that stopped at a triangle would show the triangle.
@@ -119,7 +119,7 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
   // A morning at the show: a pale bloom of dust along the very hem.
   sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.24*line_)*(1.-.16*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.50,.45,.33)*(.55+.45*smoothstep(.0,-.007,cut_)),vest_);':''}
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);${tailed?'\n  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.5*smoothstep(.0035,.0,abs(cut_-.0045))*min(1.,.001/max(fwidth(cut_),1e-5))),vec3(.60,.43,.13)*(1.+.3*(tl.b-.5))*(.45+.55*smoothstep(.0,-.008,cut_))*(1.-.35*smoothstep(.0012,.0,abs(cut_+(.011+.030*max(0.,1.-abs(az-.040)/.036))-.0035))),vest_);':''}
   relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*smoothstep(.0,-.05,set_);
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
@@ -132,14 +132,14 @@ export function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pip
 }
 // The tails of a dressage coat: the same cloth outside, a light satin inside, lead in the corners.
 export function tailcloth(tone:T.Color){
- return stuff({rough:.74,sheen:.14,sheenRough:.45,sheenTone:pale(tone,.22)},{tone0:{value:tone}},'uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
+ return stuff({rough:.80,sheen:.11,fibres:.4,sheenRough:.55,sheenTone:pale(tone,.30)},{tone0:{value:tone}},'uniform vec3 tone0;vec3 tl;float relief_,inside_;',`
   tl=woven(${layer('wool')},at*23.).rgb;float edge=trim.r*.1,far_=body.y,over_=body.x;inside_=gl_FrontFacing?0.:1.;
   float p_=max(fwidth(edge),1e-5),hem_=smoothstep(.0007+p_,.0,abs(edge-.0080))*min(1.,.0011/p_)*step(.012,far_),seam_=smoothstep(.0016+fwidth(far_),.0,far_)+smoothstep(.0012+fwidth(far_),.0,abs(far_-.004))*.5;
   // The cloth falls in two or three soft folds that begin at the waist and open towards the hem.
   float un=nn(vec3(over_*21.,far_*5.,body.z*9.)),f_=folds(over_/.066+.8*un+far_*.6),down_=smoothstep(.02,.16,far_)*(1.-.45*smoothstep(.38,.60,far_))*(.55+.9*flap_.z);
-  float lead_=smoothstep(.0105,.0090,length(vec2(over_-.019,far_-.652)));
+  float lead_=smoothstep(.0105,.0090,length(vec2(over_-.021,far_-.668)));
   relief_=(.0024*f_*down_-.0005*hem_+.0010*lead_-.0010*seam_)*(1.-2.*inside_);
-  diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),vec3(.46,.44,.40)*(1.+.10*(tl.b-.5)),inside_)*(1.-.16*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
+  diffuseColor.rgb=mix(tone0*(1.+.55*(tl.b-.5)),(tone0*1.5+vec3(.010,.010,.012))*(1.+.10*(tl.b-.5)),inside_)*(1.-.16*(1.-f_)*down_)*(1.-.24*hem_)*(1.-.45*min(1.,seam_));
  `,'roughnessFactor+=.10*(tl.b-.5)-.24*inside_;','normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.7*inside_)*exp(-length(fwidth(at))*560.));')
 }
 // The collar is cut from facing cloth: the wool of the coat, closer shorn. Its colour is a shade beside the

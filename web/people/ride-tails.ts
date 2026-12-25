@@ -43,7 +43,7 @@ export function layTails(cut:Cut,bones:readonly {matrix:Matrix4,matrixWorldNeeds
    // Wool bends, but not like silk: from one joint to the next it gives half a radian.
    let a=max(hangs,turn-(i?.52:.30));a=min(a,max(turn+.85,hangs))
    if(f.saddle){
-    const clear=(a:number)=>p.y-cut.step*cos(a)-under(p.x-cut.step*sin(a),f.croup)-.010
+    const clear=(a:number)=>p.y-cut.step*cos(a)-under(p.x-cut.step*sin(a),f.croup)-.016
     if(clear(a)<0){let lo=a,hi=a;while(hi<3&&clear(hi)<0){lo=hi;hi+=.14}for(let n=0;n<8;n++){const mid=.5*(lo+hi);if(clear(mid)<0)lo=mid;else hi=mid}a=hi}
    }
    turn=a

@@ -5,7 +5,7 @@
 PIECES: boots (with sole, spur and iron), coat (its hems round the cuffs of the shirt, and the
 small crumples of the cloth pressed out), front (closed below the top button, new lapels, see front.py),
 shirt (what the coat covers goes, and the rest goes with the coat), stand (the collar of the jacket
-for home). Coat, front, shirt and stand once each and in this order. WORK holds what cloth.py and dress.py wrote: the cloth and
+for home), tails (the back of the dressage coat, see tailcoat.py). Coat, front, shirt, stand and tails once each and in this order. WORK holds what cloth.py and dress.py wrote: the cloth and
 partsN.pkl, which this script brings up to date. A whole rider takes twenty minutes, a pair of boots
 five seconds. After it: thin.mjs as docs/assets.md has it, lite.mjs, part.mjs with SUIT=1.
 """
@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dress
 from dress import K, Outfit
 from front import front, stand
+from tailcoat import tails
 
 on = lambda b, *bones: b['w'][:, [K[n] for n in bones]].sum() > .5 * len(b['w'])
 
@@ -132,13 +133,13 @@ if __name__ == '__main__':
         kept = pickle.load(f)
     o.parts = kept['parts']; o.F.fit = kept['fit']; new = []
     for p in pieces:
-        new += dict(boots=boots, coat=coat, front=front, shirt=shirt, stand=stand)[p](o)
+        new += dict(boots=boots, coat=coat, front=front, shirt=shirt, stand=stand, tails=tails)[p](o)
     o.shade(new); kept['fit'] = o.F.fit
     with open(path, 'wb') as f:
         pickle.dump(kept, f)
     # How the tails hang was measured when the coat was made, and stands in the file of the clothes.
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../public/rider', o.F.spec['name'] + '-suit.glb'), 'rb') as f:
-        f.read(12); tails = json.loads(f.read(struct.unpack('<I4s', f.read(8))[0]))['extras'].get('tails')
-    if tails:
-        o.tailed = tails
+        f.read(12); hang = json.loads(f.read(struct.unpack('<I4s', f.read(8))[0]))['extras'].get('tails')
+    if hang and 'tails' not in pieces:
+        o.tailed = hang
     o.write(out)
