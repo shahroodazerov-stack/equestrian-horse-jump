@@ -95,6 +95,8 @@ export function protector(tone:T.Color,second:T.Color,number:number){
   relief_=mix(relief_,.0066,raise_);relief_=mix(relief_,.0062+.0032*crumple+.9*fold.x+.0016*pull+.0016*smoothstep(.0,.013,d_)*(1.-lace)-.0003*hem*sharp_(px_),lift_);
   tone=mix(tone,vec3(.020)*(1.+.6*sin(q.y*6.28318/.0022)*near_),tie_);
   shade_=mix(shade_,.88+.12*shade_,max(cloth_,tie_));shade_*=1.-.45*(1.-cloth_)*(1.-tie_)*smoothstep(.0060,.0,max(0.,min(min(card,over),belt)))*(inner?0.:1.);number_=max(cloth_,tie_);
+  // Where a block is only a few pixels wide, its slopes would flicker in a low sun. There the dark channels alone show it.
+  relief_*=exp(-px_*180.);shade_*=1.-.30*(1.-swell)*smoothstep(.0008,.0040,px_)*(1.-number_)*(inner?0.:1.);
   diffuseColor.rgb=tone*shade_;
  `,'roughnessFactor=mix(roughnessFactor+.10*(tl.b-.5),.86,number_);',`normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*mix(.42,.16,number_)*near_);`)
 }
