@@ -160,9 +160,10 @@ In the arenas the picture goes three steps farther than the core. All of it is a
 | Knee of the leading foreleg under weight | 135 to 150° | 168 to 171° |
 | Withers in the first .075 s of the landing | nearly down already | sink by 12 cm |
 
-- **Take-off** (`takeoff.ts`): the forelegs throw the forehand up, so he pushes off bent hind legs and does not sit.
+- **Take-off** (`takeoff.ts`): the forelegs throw the forehand up, so he pushes off bent hind legs and does not sit. The lift follows the last stride, not the metres to the fence, so it meets the flight without a step.
 - **In the air** (`flight.ts`): one foreleg is carried a little farther out than the other. Behind the last rail the hind legs open back, up and apart. They never go back faster than the rail goes away.
 - **Landing** (`landing.ts`): the forelegs open forward and swing back as they are set down, the knee is locked, and the trunk stays high until the first foot stands. Which leg leads is read from the feet, because he may choose the other lead in the air.
+- **The rider**, from riding 26 on (`people/ride-aids.ts`): the state says how far he is from his balance and no longer how far he is folded. Trunk 50 to 60° forward on the top, 30 to 45° at the first touch, upright half a second later. Up to 11 cm behind his balance he folds a little less, and only beyond that does he look left behind, where the game says so too. `tests/jump/rider.test.ts`.
 - **A rail** that a leg touches makes him snatch up that leg (`flinch`).
 
 ## How a leg hangs on the body
