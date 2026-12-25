@@ -12,6 +12,8 @@ import {hasSunday,sunday,sundayBefore} from './sunday'
 export const pace=(h:number)=>Math.round(322+Math.max(0,Math.min(50,h-110))*.56)
 // Spreads stop rising at 1.45 m. A short stride could not reach over more.
 const spread=145
+// On a first evening nobody loses to the clock who only rides carefully.
+const ease=1.15
 // The championship courses were laid out before the horse had a real stride. The
 // round itself stays as it is for the rides that know it.
 const old=new Set(['school','a','b','c','d','e','off'])
@@ -32,7 +34,7 @@ function lift(c:Course,id:string,tall:number,turned:boolean):Course{
   const h=Math.max(80,Math.round(tall-(top-q.h)*100))
   return {...q,p,d,h:Math.min(h,q.l?spread:200)/100,l:q.l?Math.round(q.l/1.04*wide*100)/100:0}
  })
- return {...c,id,g,route:turned?c.route.map(flip):c.route,spawn:turned?flip(c.spawn):c.spawn,yaw:turned?-c.yaw:c.yaw,limit:Math.ceil(c.len/pace(tall)*60)}
+ return {...c,id,g,route:turned?c.route.map(flip):c.route,spawn:turned?flip(c.spawn):c.spawn,yaw:turned?-c.yaw:c.yaw,limit:Math.ceil(c.len/pace(tall)*60*(c.id.startsWith('night')?ease:1))}
 }
 // Six uprights on one line, two strides apart, each higher than the last.
 export const bars=(tall:number)=>Array.from({length:6},(_,i)=>Math.round((tall-(5-i)*(tall>=170?8:7)))/100)
