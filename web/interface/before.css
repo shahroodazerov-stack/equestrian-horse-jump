@@ -5,8 +5,8 @@
 .before .ground.ground{position:absolute;inset:0;object-fit:cover;z-index:-2;width:100%;height:100%;object-position:calc(100%*var(--hx,.5)) 50%}
 .before.alive .ground{display:none}
 .before>header{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem}
-.before h1{font-size:min(4.7rem,13.2vw);font-weight:850;letter-spacing:-.028em;margin-left:-.05em;line-height:.9}
-.before h1.long{font-size:min(3.6rem,9.6vw)}
+.before h1{font-size:min(4.7rem,13.2vw,98vw/var(--len,7));font-weight:850;letter-spacing:-.028em;margin-left:-.05em;line-height:.9}
+.before h1.long{font-size:min(3.6rem,9.6vw,98vw/var(--len,7))}
 .before header p{margin-top:.62em;font-size:1.46rem;font-weight:620;font-stretch:80%;line-height:1.1;color:var(--white)}
 .before dl{margin:.2rem 0 0;display:grid;grid-template-columns:auto auto;gap:.5rem 1.1rem;align-items:baseline;text-align:right;font-size:1.36rem;font-stretch:78%;line-height:1}
 .before dl div{display:contents}
@@ -57,7 +57,7 @@ body:not(.pad) .before i.p,body.pad .before i.k{display:none}
  .before .prompts{margin-top:1rem}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
- .before h1{font-size:2.9rem}
+ .before h1,.before h1.long{font-size:2.9rem}
  .before header p{font-size:1.15rem}
  .before dl{font-size:1.1rem;gap:.3rem}
  .before .bar .primary{font-size:1.7rem;min-height:2.8rem}

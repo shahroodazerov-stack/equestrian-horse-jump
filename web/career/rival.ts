@@ -26,11 +26,12 @@ type Met={p:string,w:number,s:number,won:boolean,gap?:number,faults?:[number,num
 export type Rival={id:number,name:string,team:string,horse:string,you:number,they:number,last?:{place:string,week:number,won:boolean,gap?:number,faults?:[number,number]},form:number[],
  // The week in which they are back, if they are hurt.
  back?:number}
-// Meetings that are looked at, and how many of them one has to win to have left the
-// other behind.
-const looks=8,far=7,least=6
+// Meetings that are looked at, how many of them you have to win to have left the other
+// behind, and how many you have to lose until it is somebody nearer to you. Whoever is
+// beaten seven times in eight stays away by himself, a player who is only gives up.
+const looks=8,far=7,lost=6,least=6
 // How often you are to be in front of the next one, as far as anybody can know it.
-const even=.52
+const even=.55
 // What was reckoned about the ones before and what came of it, the later ones more. A
 // rider who loses more often than the reckoning says is better met by somebody weaker the
 // next time, and the other way round. It changes who comes, never how they ride.
@@ -144,7 +145,7 @@ export function week(c:K.Career,placed:readonly number[],there:boolean|undefined
    else if(r()<.02)newcome(q,r,y)
   }
   if(there===false&&!injured(q,now))f.apart=(f.apart??0)+1;else if(there)delete f.apart
-  const won=f.lot.reduce((a,b)=>a+b,0),left=f.lot.length>=least&&(won>=Math.min(far,f.lot.length)||won<=Math.max(0,f.lot.length-far))
+  const won=f.lot.reduce((a,b)=>a+b,0),left=f.lot.length>=least&&(won>=Math.min(far,f.lot.length)||won<=Math.max(0,f.lot.length-lost))
   if(!left&&(f.apart??0)<3)return
   y.foes=[...y.foes??[],f.id].slice(-2)
  }

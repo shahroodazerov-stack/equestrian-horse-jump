@@ -9,6 +9,7 @@
 //                           on Monday is the one that stands there on Thursday
 //   duelOf(c,m,p,again)     that jump-off: the course, what the guest rides, what it is for
 //   lineOf(c,p)             the line of the next show
+//   aheadOf(c,p)            its course
 //   dueled(…), lined(…)     what came of it
 //
 // Nobody has to ride any of it. A ride costs a little freshness and brings nothing but
@@ -33,12 +34,14 @@ import {chances} from '../rival'
 
 type Ring=FactOf<'ring'>
 const rings=(m:Memory)=>m.facts.filter((f):f is Ring=>f.k==='ring')
-// How often somebody comes, when there is time for it.
-const often=.72
+// How often somebody comes, when there is time for it. The first one always does, and in the
+// first year so does somebody after this many weeks without a guest, with as many to come, or
+// when there is no line of the next show to ride.
+const often=.72,lonely=5
 // Below this a horse has its rest and nobody asks.
 const tired=50
-// A second try if it was as close as this, in seconds.
-export const close=.5
+// A horse that still has this much goes a second time, if one of you wants to.
+const enough=40
 
 // --- Which weeks ---------------------------------------------------------------------------
 type Span={from:number,stop:Stop,show:Show}
@@ -47,9 +50,11 @@ export function span(c:K.Career,p:Plan):Span|undefined{
  const last=y.past?.season===c.season?showOf(c.season,y.past.show)?.week:undefined
  return {from:last===undefined?y.week:last+1,stop,show}
 }
-// The horse that goes to the show, as long as it is not tired. Otherwise the freshest.
-function mountFor(c:K.Career,s:Span):K.Horse|undefined{
- const y=c.state!,able=y.horses.filter(h=>!h.hurt&&!h.lent&&h.fresh>=tired);return able.find(h=>s.stop.h.includes(h.id))??able.sort((a,b)=>b.fresh-a.fresh)[0]
+// The horse that goes to the show, as long as it is not tired. Otherwise the freshest. A week
+// in the box is enough for a tired one, so whatever comes later than this week can stand on the
+// page on the Monday after a show already.
+function mountFor(c:K.Career,s:Span,week=c.state!.week):K.Horse|undefined{
+ const y=c.state!,able=y.horses.filter(h=>!h.hurt&&!h.lent&&h.fresh>=(week>y.week?tired-20:tired));return able.find(h=>s.stop.h.includes(h.id))??able.sort((a,b)=>b.fresh-a.fresh)[0]
 }
 // 3 is the day in the week, and 0 is Sunday. content/season-plan.ts counts from Monday.
 export type Entry={k:'drill'|'guest'|'line'|'show',week:number,day:number,done?:Ring|FactOf<'drill'>}
@@ -57,41 +62,46 @@ export type Entry={k:'drill'|'guest'|'line'|'show',week:number,day:number,done?:
 export function weeksOf(c:K.Career,m:Memory,p:Plan,drill:boolean):{list:Entry[],next?:Entry}|undefined{
  const s=span(c,p),y=c.state!;if(!s)return
  const last=s.stop.week-1,now=y.week,here=(f:Fact)=>f.at>=stamp(c.season,s.from)&&f.at<=stamp(c.season,s.stop.week),list:Entry[]=[]
- const did=m.facts.filter((f):f is FactOf<'drill'>=>f.k==='drill'&&here(f)).at(-1),met=rings(m).filter(here),guest=met.filter(f=>f.what==='guest').at(-1),line=met.filter(f=>f.what==='line').at(-1),ask=met.filter(f=>f.what==='asked').at(-1)
+ const did=m.facts.filter((f):f is FactOf<'drill'>=>f.k==='drill'&&here(f)).at(-1),met=rings(m).filter(here),been=met.filter(f=>f.what==='guest'),line=met.filter(f=>f.what==='line').at(-1),ask=met.filter(f=>f.what==='asked').at(-1)
  const weekOf=(f:Fact)=>f.at-stamp(c.season,0)
- const own=!line&&last>=now&&!!lineOf(c,p),guestWeek=Math.max(now,comes(s)),visit=!guest&&!!ask&&guestWeek<=last&&!!host(c,s)
+ const own=!line&&last>=now&&!!lineOf(c,p),guestWeek=ask?Math.max(now,comes(s,weekOf(ask))):now,visit=!!ask&&!been.some(f=>f.at>=ask.at)&&guestWeek<=last&&!!mountFor(c,s,guestWeek)
  // The trainer speaks of last Sunday in the week after it. Whoever lets that week go by has
  // somebody else before them, and is asked again only if nobody comes.
  if(did)list.push({k:'drill',week:weekOf(did),day:tuesday,done:did});else if(drill&&now<=s.stop.week&&(now<=s.from||!visit&&!own))list.push({k:'drill',week:now,day:tuesday})
- if(guest)list.push({k:'guest',week:weekOf(guest),day:thursday,done:guest})
- else if(visit)list.push({k:'guest',week:guestWeek,day:thursday})
+ // Two goes on one Thursday are one entry, the last one.
+ for(const [i,f] of been.entries())if(been[i+1]?.at!==f.at)list.push({k:'guest',week:weekOf(f),day:thursday,done:f})
+ if(visit)list.push({k:'guest',week:guestWeek,day:thursday})
  if(line)list.push({k:'line',week:weekOf(line),day:friday,done:line})
- else if(own)list.push({k:'line',week:last,day:last===comes(s)?saturday:friday})
+ else if(own)list.push({k:'line',week:last,day:visit&&guestWeek===last||been.some(f=>weekOf(f)===last)?saturday:friday})
  if(!list.length)return
+ // There is room for three beside the show. What was ridden first makes room for the rest.
+ while(list.length>3&&list[0].done)list.shift()
  list.push({k:'show',week:s.stop.week,day:wednesday})
  return {list,next:list.find(e=>!e.done)}
 }
 const [tuesday,wednesday,thursday,friday,saturday]=[2,3,4,5,6]
-// The week in the middle, or the first one if there are only two.
-const comes=(s:Span)=>s.from+Math.floor((s.stop.week-s.from-1)/2)
-const host=(c:K.Career,s:Span)=>mountFor(c,s)
+// The week in the middle, or the first one if there are only two, and in a long time at home
+// two weeks after somebody has rung.
+const comes=(s:Span,rang:number)=>Math.max(s.from,rang)+Math.min(2,Math.floor((s.stop.week-Math.max(s.from,rang)-1)/2))
 
 // --- Somebody comes ------------------------------------------------------------------------
 // Luana from the yard down the road, Valentin when he is on his way, or a neighbour of your
 // own nation. Who comes is about as good as you by the results of both, and not the one who
 // came the last time. How they ride has nothing to do with it any more.
 export function asked(c:K.Career,m:Memory,p:Plan):Ring|undefined{
- const y=c.state!,s=span(c,p);if(!s||s.stop.week-s.from<2||comes(s)<y.week)return
- const had=rings(m),since=stamp(c.season,s.from);if(had.some(f=>f.at>=since&&f.what!=='line'))return
- const r=dice(y.seed,'who comes',c.season,s.from);if(r()>often)return
- const h=mountFor(c,s);if(!h)return
- const at=K.now(c),last=had.filter(f=>f.what!=='line').at(-1)?.who,cast=['luana','valentin'].map(w=>castOf(y.world,w as 'luana')),fit=(q:Rider|undefined):q is Rider=>!!q&&q.id!==last&&!newcomer(q,at)&&!injured(q,at)&&q.h.length>0
+ const y=c.state!,s=span(c,p);if(!s||s.stop.week-y.week<2)return
+ // Once for each time at home. If it is a long one, somebody else rings three weeks later.
+ const had=rings(m),at=K.now(c),since=stamp(c.season,s.from),here=had.filter(f=>f.at>=since&&f.what!=='line');if(here.some(f=>f.at>at-3)||here.length&&here.at(-1)!.what==='asked')return
+ const been=had.filter(f=>f.what==='guest').at(-1),sure=!been||c.season<2&&(at-been.at>=lonely||s.stop.week-y.week>=lonely||!lineOf(c,p))
+ const r=dice(y.seed,'who comes',c.season,here.length?y.week:s.from);if(r()>often&&!sure)return
+ if(!mountFor(c,s,comes(s,y.week)))return
+ const last=had.filter(f=>f.what!=='line').at(-1)?.who,cast=['luana','valentin'].map(w=>castOf(y.world,w as 'luana')),fit=(q:Rider|undefined):q is Rider=>!!q&&q.id!==last&&!newcomer(q,at)&&!injured(q,at)&&q.h.length>0
  const free=[...cast.filter(fit),...y.world.riders.filter(q=>!q.cast&&q.t===y.team&&q.n!==y.name&&fit(q))],known=chances(y,q=>free.includes(q));if(!known.size)return
  // Whoever was beaten here tells the next one to bring a better horse, and the other way
  // round: the last five at home say how good the next guest should be. It changes who
  // comes and never how they ride.
  const aim=.5-.13*had.filter(f=>f.what==='guest').slice(-5).reduce((n,f)=>n*.8+(f.won===1?1:f.won===0?-1:0),0)
- const far=(q:Rider)=>Math.abs((known.get(q.id)??0)-aim),q=free.map(q=>({q,z:far(q)-(q.cast?.11:0)+.1*r()})).sort((a,b)=>a.z-b.z||a.q.id-b.q.id)[0]?.q;if(!q||far(q)>.45)return
+ const far=(q:Rider)=>Math.abs((known.get(q.id)??0)-aim),q=free.map(q=>({q,z:far(q)-(q.cast?.11:0)+.1*r()})).sort((a,b)=>a.z-b.z||a.q.id-b.q.id)[0]?.q;if(!q||far(q)>.45&&!sure)return
  return {k:'ring',what:'asked',at,who:q.id,horse:q.h[0][0]}
 }
 export type Duel={course:Course,h:K.Horse,fatigue:number,who:Rider,mount:Mount,horse:string,stake:'entry'|'poles',sum:number,city:string,
@@ -100,7 +110,7 @@ export type Duel={course:Course,h:K.Horse,fatigue:number,who:Rider,mount:Mount,h
  want:{faults:number,time:number},seed:string,again:boolean}
 export function duelOf(c:K.Career,m:Memory,p:Plan,again=false):Duel|undefined{
  const y=c.state!,s=span(c,p);if(!s)return
- const ask=rings(m).filter(f=>f.what==='asked'&&f.at>=stamp(c.season,s.from)).at(-1),who=ask&&y.world.riders.find(q=>q.id===ask.who),h=mountFor(c,s);if(!ask||!who||!h)return
+ const ask=rings(m).filter(f=>f.what==='asked'&&f.at>=stamp(c.season,s.from)).at(-1),who=ask&&y.world.riders.find(q=>q.id===ask.who),h=ask&&mountFor(c,s,comes(s,ask.at-stamp(c.season,0)));if(!ask||!who||!h)return
  const mount=who.h.find(q=>q[0]===ask.horse)??who.h[0],r=dice(y.seed,'at home',c.season,s.from,who.id),plan=Math.floor(r()*duels),turned=r()<.5,tall=tallAt(h.grade-25,90,135),base=duelRide(plan,turned,tall)
  const big=bigOf(c,s.show),fee=s.show.level?stableOf(s.show):big?K.feeOf(c,s.show,big):0,sum=c.cash>fee*12&&r()<.7?fee:0
  // Form comes and goes from week to week. What was arranged on Monday is ridden without it.
@@ -122,14 +132,12 @@ const worn=(h:K.Horse,c:Course)=>{h.fresh=Math.max(0,Math.round((h.fresh-cost(c,
 export type Outcome={won:0|1|2,by?:number,mine:[number,number],theirs:[number,number],sum:number,again:boolean,out:boolean}
 const cents=(n:number)=>Math.round(n*100)/100
 // `theirs` are the faults and the time of the ride that was seen in the ring.
-export function dueled(c:K.Career,m:Memory,d:Duel,theirs:{faults:number,time:number},result:{status:number,score:number,time:number}):{out:Outcome,fact:Ring}{
+export function dueled(c:K.Career,d:Duel,theirs:{faults:number,time:number},result:{status:number,score:number,time:number}):{out:Outcome,fact:Ring}{
  const y=c.state!,home=result.status===Ends.Complete,mine:[number,number]=[home?result.score:99,home?cents(result.time):0],his:[number,number]=[theirs.faults,cents(theirs.time)],by=cents(his[1]-mine[1])
- const won:0|1|2=!home||mine[0]>his[0]?0:mine[0]<his[0]?1:by>0?1:by<0?0:2,out:Outcome={won,mine,theirs:his,sum:d.sum,again:!d.again&&home&&mine[0]===his[0]&&Math.abs(by)<close&&y.horses.some(h=>h.id===d.h.id&&h.fresh>=40),out:!home,...(home&&mine[0]===his[0]?{by}:{})}
- worn(d.h,d.course)
- // The second try stands in place of the first.
- const last=d.again?rings(m).filter(f=>f.what==='guest').at(-1):undefined
- if(d.sum){const was=last&&last.won!==2?(last.won?d.sum:-d.sum):0;c.cash=cents(c.cash-was+(won===2?0:won?d.sum:-d.sum));y.sums.fees=(y.sums.fees??0)-was+(won===2?0:won?d.sum:-d.sum)}
- if(last)m.facts.splice(m.facts.indexOf(last),1)
+ const won:0|1|2=!home||mine[0]>his[0]?0:mine[0]<his[0]?1:by>0?1:by<0?0:2,out:Outcome={won,mine,theirs:his,sum:d.sum,again:!d.again&&home,out:!home,...(home&&mine[0]===his[0]?{by}:{})}
+ worn(d.h,d.course);out.again&&=d.h.fresh>=enough
+ // A second go is for the same again: whoever lost can have it back, or lose twice.
+ if(d.sum&&won!==2){const n=won?d.sum:-d.sum;c.cash=cents(c.cash+n);y.sums.fees=(y.sums.fees??0)+n}
  return {out,fact:{k:'ring',what:'guest',at:K.now(c),h:d.h.id,who:d.who.id,horse:d.horse,plan:d.course.id,mine,theirs:his,won,stake:d.stake,...(d.sum?{sum:d.sum}:{}),tries:d.again?2:1}}
 }
 // How often each of you was ahead at home, yours first.
@@ -144,10 +152,14 @@ const built=['speed','clock','phases','jumpoff','grandprix','final','nations','c
 function bigOf(c:K.Career,s:Show,h?:K.Horse):Class|undefined{
  return [...classes(s)].filter(k=>built.includes(k.kind)&&!K.classOpen(c,s,k)&&(!h||K.fits(h,k))).sort((a,b)=>b.tall-a.tall||b.purse-a.purse)[0]
 }
+// The course of that class, for the trainer, whether it has a line that can be built or not.
+export function aheadOf(c:K.Career,p:Plan):{city:string,there:Course}|undefined{
+ const s=span(c,p),cls=s&&bigOf(c,s.show);return cls&&{city:places[s.show.place].city,there:courseOf(s.show,c.season,cls,0)}
+}
 export type Waits={show:Show,cls:Class,there:Course,line:Line,course:Course,h:K.Horse,fatigue:number,id:string}
 export function lineOf(c:K.Career,p:Plan):Waits|undefined{
  const s=span(c,p),y=c.state!,site=s&&places[s.show.place].site;if(!s||site===undefined)return
- const h=mountFor(c,s),cls=h&&bigOf(c,s.show,h);if(!h||!cls)return
+ const h=mountFor(c,s,s.stop.week-1),cls=h&&bigOf(c,s.show,h);if(!h||!cls)return
  const there=courseOf(s.show,c.season,cls,0),line=hardest(there),course=line&&lineRide(site,there.id,line,tallAt(Math.min(h.grade,cls.tall)-10,90,150));if(!line||!course)return
  return {show:s.show,cls,there,line,course:{...course,entry:entryOf(y,h)},h,fatigue:tiredness(h),id:course.id}
 }
