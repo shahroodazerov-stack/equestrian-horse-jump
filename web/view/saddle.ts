@@ -9,7 +9,7 @@ import {clip} from '../mesh'
 import {Spring} from '../pursuit'
 import {follow} from './follow'
 export const seat={
- lens:60,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model
+ lens:64,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model. With 60 the gloves ended without a cuff over a fence; from 67 on the next fence is an eighth smaller
  // Metres from the middle of the horse with the face at rest. It sits at the height of
  // his eyes and a hand's breadth behind them. For this picture his hands come up into it
  // (`seen` in web/people/ride-pose.ts). Head and trunk are left out of

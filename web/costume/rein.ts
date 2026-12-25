@@ -9,7 +9,7 @@ import {strap,measured,type Grip} from '../horse/rein-strap'
 import type {Beside} from './beside'
 const pi=Math.PI,{sin,cos}=Math
 const AIR=.0125 // metres between the middle of the strap and the coat
-const CLEAR=.014,WIDE=.095 // how far it stands beside the neck in the eyes of the rider, and how far at most from the coat
+const CLEAR=.014,WIDE=.04 // how far it stands beside the neck in the eyes of the rider, and how far at most from the coat
 export function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,neck?:Beside){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
  const {geometry,lay,done,material}=strap(n,leather,grip)
