@@ -376,7 +376,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // rocks under it and no more, so that the angle between them hardly changes, and all else is left to the ropes.
   // The wave without ropes, far away and on LOW, has its own lines over a fence and takes part of this between them.
   const carries=strings?ease(clip(1.4*Math.max(gait.canter,k))):.7*bound*ease(clip((touch-.55)/.35))*(1-ease(clip(prepare*1.6))),croup=backPitch+(carries?leans():0)
-  const aloft=air?.36*ease((air-.30)/.45)-.16*ease(air/.10)*(1-ease((air-.10)/.35)):0,down_=touch>0&&touch<1?(.36+.12*effort)*(1-ease((touch-.06)/.36)):0
+  const aloft=air?.36*ease((air-.30)/.45)-.16*ease(air/.10)*(1-ease((air-.10)/.35)):0,down_=touch>=0&&touch<1?(.36+.12*effort)*(1-ease((touch-.06)/.36)):0
   const borne=(f:number,delay:number)=>{
    const x=felt(f,delay),mine=x>0?.95*room*Math.tanh(x/room):x,loose_=ease((f-.10)/.30)
    return -(.51+.20*(1-carriage))-.62*ease(f/.27)-.16*ease((f-.20)/.5)+(aloft+down_)*(1-.7*loose_)+backPitch-.38*(1-loose_)*croup+(.01+.13*loose_)*bound*waveAt(4.6+3.6*f+.5*delay)+mine+(turn?turn*.5:0)

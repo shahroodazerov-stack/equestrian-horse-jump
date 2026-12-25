@@ -8,11 +8,16 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Metres that the trunk is higher than in the core. On the ground it follows the last stride, phase, and how far he
 // is prepared: every one of them ends at 1 as he goes off, however far from the fence that is, so the flight takes
 // over without a step. time is the seconds since then, below nought on the ground. It is over before the hind legs
-// are long, or they would lose the ground too soon. Who says no is not prepared, and nothing of it is left.
-export const rears=(ready:number,phase:number,time:number)=>time<0?.128*smooth((phase-.58)/.42)*smooth((ready-.35)/.55):(.128+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
+// are long, or they would lose the ground too soon.
+// Who does not go off after all, because he says no or takes another short stride, comes down again over the beginning of the
+// next one: the croup fell by 21 cm from one picture to the next.
+const last=(phase:number,from:number)=>smooth((phase-from)/(1-from))+1-smooth(phase/.30)
+// In the air the core lets go of the preparation in a fifth of a second. This is what it was as he went off.
+const was=(ready:number,time:number)=>ready+5*(time+1/120)*smooth(ready/.15)
+export const rears=(ready:number,phase:number,time:number)=>time<0?.128*last(phase,.58)*smooth((ready-.35)/.55):(.128*smooth((was(ready,time)-.35)/.55)+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
-const pushes=(ready:number,phase:number)=>smooth((phase-.50)/.50)*smooth((ready-.40)/.45)
+const pushes=(ready:number,phase:number)=>last(phase,.50)*smooth((ready-.40)/.45)
 export const stretches=(ready:number,phase:number,time:number)=>.20*(time<0?pushes(ready,phase):1-smooth(time/.19))
 // How much of the neck that he carries between two fences is there: none from the push until he has landed, for over a
 // fence he makes himself long, and all of it again when he canters on. landing: seconds since the forefeet touched.
