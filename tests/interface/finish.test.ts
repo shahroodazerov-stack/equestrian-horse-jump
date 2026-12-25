@@ -54,4 +54,7 @@ assert.equal(gained({score:0,time:66},{score:4,time:60},'4 / 60.00'),'4 faults f
 assert.equal(gained({score:4,time:58},{score:0,time:60.43},'0 / 60.43'),'Your best 0 / 60.43')
 assert.equal(gained({score:0,time:58},undefined,''),'')
 assert.deepEqual([1,2,3,11,22].map(n=>rankOf(n).join('')),['1st','2nd','3rd','11th','22nd'])
+// A rail in the jump-off costs places in it. Whoever is in it does not get into it.
+{const of=(name:string,faults:number,time:number,place:number,you=false,off=true):Row=>({place,name,horse:'',faults,time,off,you}),rows=(off:boolean)=>[of('A',0,39.14,1),of('B',0,40.48,2),of('You',4,35.89,3,true,off),of('C',4,51.2,4,false,false)]
+assert.equal(say(rows(true)),'With one rail less 1st.');assert.equal(say(rows(false)),'With one rail less you are in the jump-off.')}
 console.log('The line after a round and the five lines of the board')

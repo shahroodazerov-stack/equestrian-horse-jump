@@ -418,6 +418,17 @@ try{
   // It comes back when it is asked for, and a controller can leave it too.
   await hub(p);await act(p,'train');await act(p,'first');await told('Take up the reins','The first minute again')
   await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
+  // and after it the second lesson comes.
+  const rode=(off,score)=>p.evaluate(async([off,score])=>{
+   const [{app},{firstNight,jumpOffOf}]=await Promise.all([import('/web/app/state.ts'),import('/web/interface/first-class.ts')]),c=firstNight()
+   app.outcome=undefined;app.grandPrix=undefined;app.disk.best={'walkon-0-0':60};app.disk.rides=[{c:off?jumpOffOf(c):c,horse:0,result:{status:1,score,time:50},events:[],marks:[],steps:[]}]
+   const b=document.createElement('button');b.dataset.act='home';document.querySelector('.home').append(b);b.click()
+  },[off,score]),main=()=>p.locator('.home .modes button').first()
+  await rode(false,4);assert.equal(await main().getAttribute('data-act'),'lesson','A rail in the first round, and the class is over')
+  await rode(true,0);assert.equal(await main().getAttribute('data-act'),'lesson','The jump-off is ridden once')
+  await rode(false,0);assert.equal(await main().getAttribute('data-act'),'night-off');assert.match(await main().getAttribute('data-fact'),/jump-off/)
+  await main().click();await there(p);assert.match(await p.locator('.before').innerText(),/First night[^]*Best today/)
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){

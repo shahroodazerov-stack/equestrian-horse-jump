@@ -3,13 +3,15 @@
 import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {pick} from '../app/pages/brief'
+import {classResult} from '../app/pages/results'
 import {notify} from '../app/ride/hud'
 import {onRide} from '../app/ride/listen'
 import {app} from '../app/state'
 import {input} from '../app/input'
 import {entryName,spoken} from '../app/format'
 import type {Run} from '../run'
-import {atShow,clears,enough,firstClass,firstNight,isFirstClass,isFirstNight,lineLies,neverAtShow,nightAids} from './first-class'
+import {twoRounds} from '../show'
+import {atShow,clears,enough,firstClass,firstNight,isFirstClass,isFirstNight,jumpOffOf,lineLies,neverAtShow,nightAids} from './first-class'
 import {lend} from './ladder-page'
 export const firstOffer=()=>neverAtShow(app.disk)
 export function toFirstClass(){app.grandPrix=undefined;pick(firstClass(),'home')}
@@ -19,6 +21,15 @@ on('first-class',()=>toFirstClass())
 export const nightWaits=()=>firstOffer()&&!Object.keys(app.disk.best).some(k=>k.startsWith(firstNight().id+'-'))&&!app.disk.rides.some(r=>isFirstNight(r.c))
 export function toFirstNight(){app.grandPrix=undefined;lend(nightAids,isFirstNight);pick(firstNight(),'home')}
 on('first-night',()=>toFirstNight())
+// Clear in the first round, and then the game was closed or the menu opened: the class is still
+// waiting. The menu leads into the jump-off until something else is ridden.
+const open=()=>{const r=app.disk.rides[0];return r&&isFirstNight(r.c)&&twoRounds(r.c)&&r.result.status===1&&!r.result.score?r:undefined}
+export const jumpOffWaits=()=>!!open()
+export function toJumpOff(){
+ const r=open();if(!r)return
+ app.course=r.c;app.horse=r.horse;app.outcome=classResult(r.result);lend(nightAids,isFirstNight);pick(jumpOffOf(r.c),'home')
+}
+on('night-off',()=>toJumpOff())
 // Asked once for each ride, because the picture asks sixty times a second.
 let asked:Run|undefined,lies=false
 export const lineInRing=()=>{if(app.run!==asked){asked=app.run;lies=lineLies(app.course,app.disk,app.cfg)}return isFirstNight(app.course)?steers():lies}
