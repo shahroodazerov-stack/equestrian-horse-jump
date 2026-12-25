@@ -142,11 +142,18 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
       if(ground+t>up){float blur=.25+length(a-q)*rough_*1.1,m=t>.5?smoothstep(-blur,1.2+blur,ground+t-up+.6*(noise(a*1.7)-.4)):smoothstep(-blur,blur*.5+.01,ground-up);if(m>hit){hit=m;kind=step(ground,up);far=length(a-q);}
        // Close in on the edge between the last two steps.
        if(hit>.97){float lo=far-go,hi=far;for(int k=0;k<4;k++){float d=.5*(lo+hi);vec2 b=(q+dir*d-box.xy)/box.zw;if(textureLod(relief_,(b*(cells-1.)+.5)/cells,0.).r+textureLod(chart,b,0.).a*40.>at3.y+d*slope)hi=d;else lo=d;}far=hi;a=q+dir*far;up=at3.y+far*slope;break;}}go=min(go*1.19,${low?'22.':'11.'});}
+     // The map knows how tall a tree stands, not how it is built. Boughs and the sky between them break its outline.
+     if(kind>.5&&hit>.02){float low1=1e3,top=0.;for(int i=0;i<3;i++){vec2 w=clamp((q+dir*(far+.8+float(i*i)*1.9)-box.xy)/box.zw,0.,1.);float g=textureLod(relief_,(w*(cells-1.)+.5)/cells,0.).r;low1=min(low1,g);top=max(top,g+textureLod(chart,w,0.).a*40.);}
+      vec2 b=vec2(dot(a,vec2(.71,-.71))+.35*dot(a,vec2(.71)),up);float tall=max(2.,top-low1),bough=.62*noise(b*.37+3.7)+.38*noise(b*1.15+9.1);
+      #ifndef PLAIN
+      bough+=.30*(noise(b*3.1)-.5);
+      #endif
+      float soft=.035+(.10+far*rough_*.8)/tall;hit*=smoothstep(soft,-soft,(up-low1)/tall-(.50+.62*bough));}
      float side=.5-.5*dot(dir,normalize(sun.xz+1e-4));
      // Bare rock where the ground at that place is steep.
      vec2 w=clamp((q+dir*(far+1.5)-box.xy)/box.zw,0.,1.),e_=1./cells;float gx=textureLod(relief_,w+vec2(e_.x,0.),0.).r-textureLod(relief_,w-vec2(e_.x,0.),0.).r,gz=textureLod(relief_,w+vec2(0.,e_.y),0.).r-textureLod(relief_,w-vec2(0.,e_.y),0.).r,steep=(1.-kind)*smoothstep(4.5,9.,length(vec2(gx,gz)))*hit;
      // Crowns differ, and each is dark below and bright where the sun strikes it.
-     float own_=noise(a*.11+3.),low_=smoothstep(.2,.9,noise(vec2(dot(a,vec2(.7,-.7)),up)*.42));vec3 crown_=wood*mix(vec3(.62,1.05,1.1),vec3(1.35,.88,.8),own_)*(.45+1.1*low_);${r.c.land==='autumn'?'\n     // Every second oak is green still.\n     crown_=mix(crown_,vec3(.040,.050,.015)*(.45+1.1*low_),smoothstep(.40,.52,noise(a*.083+11.)));':''}
+     float own_=noise(a*.052+3.),low_=smoothstep(.2,.9,noise(vec2(dot(a,vec2(.7,-.7)),up)*.42));vec3 crown_=wood*mix(vec3(.62,1.05,1.1),vec3(1.35,.88,.8),own_)*(.45+1.1*low_);${r.c.land==='autumn'?'\n     // Every second oak is green still.\n     crown_=mix(crown_,vec3(.040,.050,.015)*(.45+1.1*low_),smoothstep(.30,.50,noise(a*.047+11.)));':''}
      vec3 tree=mix(mix(bank,crown_,kind),vec3(.25,.235,.21)*(.55+.9*noise(vec2(a.x+a.y,up*.5)*.6)),steep)*.3183*(key*(.10+.62*side)*(.55+.9*noise(a*.8))+fill*.6);sky_=mix(sky_,mix(tree,air,1.-exp(-far*haze)),hit*.94);}
     {vec4 own=pairAt(q,s);sky_=mix(sky_,own.rgb,own.a);}
     vec3 col=sky_*f;float cover=f;
