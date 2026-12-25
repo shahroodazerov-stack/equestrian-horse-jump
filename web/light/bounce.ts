@@ -286,7 +286,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
   harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now*kept)
   place.faceGleam.value=scene.userData.gleam as number??1
   const {x:ax,y:ay,z:az}=sun.position,{x:bx,y:by,z:bz}=sun.target.position,above=lum(up)*now,ahead=lum(beam)*max(0,ay-by)/(Math.hypot(ax-bx,ay-by,az-bz)||1)
-  place.evenSky.value=smooth(.30,.70,above/(above+ahead+1e-4))*smooth(.6,1.4,above)
+  place.evenSky.value=smooth(.27,.50,above/(above+ahead+1e-4))*smooth(.6,1.4,above)
   for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now*kept}
  }
  return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null}}
