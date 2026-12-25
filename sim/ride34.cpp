@@ -616,8 +616,11 @@ Nature nature(){
  return {on*ease(.64f,.90f,w.t.temper),on*ease(.17f,.07f,w.t.temper),on*ease(.42f,.26f,w.t.courage)*ease(.80f,.92f,w.t.care),
   on*ease(.44f,.34f,w.t.care),on*ease(.78f,.88f,w.t.stride),on*ease(.34f,.24f,w.t.stride)};
 }
+// In tune with the leg, light in the hand and upright in the turns: what a rider has made of him, 0 to 1. Such a horse
+// carries himself, so he comes to a fence rounder and folds more over it. For the others see taught().
+float wellRidden(){return (max(0.f,settings[38])+max(0.f,settings[39])+max(0.f,settings[40]))/3;}
 float boldness(float asked){
- return tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*(helps(0)?max(.9f,s.imp):s.imp)+.10f*s.flow+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
+ return .05f*wellRidden()+tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*(helps(0)?max(.9f,s.imp):s.imp)+.10f*s.flow+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
 }
 
 // ---- Take-off ------------------------------------------------------------
@@ -659,7 +662,7 @@ void launch(int i,float off,float align,float will,int why){
  // Who is full and in balance folds his legs over a high fence, an empty horse hangs them.
  const float folds=tune.foldFull*(.3f+.7f*clamp(g.h-.85f))*(.75f*(s.imp-.62f)+.25f*(s.balance-.75f));
  // The leg that closes in the last stride keeps his hind legs under him: he rounds himself, and folds more.
- const float follows=closesRound*w.closes;
+ const float follows=closesRound*w.closes+.035f*wellRidden();
  a.foldF+=tuck+folds+follows;a.foldH+=tuck+folds+follows;
  const float air=mix(tune.marginLow,tune.marginHigh,own)+tune.flowAir*s.flow+hump(g);
  const float half=1-tune.halfHeart*ease(.28f,0,will);
@@ -1559,10 +1562,12 @@ float opens(int i){return w.body.gait<3?.8f:1-ease(.13f,.28f,fabsf(gone(i)-.155f
 // What a stride costs at this speed, in the measure of `work`.
 float costs(float v){return horse::costs(w.body,{s.grip,0,w.deep,0},v);}
 constexpr float ford=.45f; // metres of water over the ground of a hollow and of a ditch behind a fence
-// What his riders have taught him, each from -1 to 1. 0 rides as before.
-struct Taught{float pace,leg,hand,turn;};
+// What his riders have taught him, each from -1 to 1. 0 rides as before. The numbers and their meaning are those
+// of web/career/hand/habit.ts: the right end of leg, hand and turn is the good one. The fifth, 0 to 1, is a horse
+// who has been kicked and now expects it: a firm leg sends him off.
+struct Taught{float pace,leg,hand,turn,sharp;};
 // Who has legs or hands ridden for him gets a third of it.
-Taught taught(){const float k=helps(0)||helps(1)?.33f:1;return {k*settings[37]*(1-ease(.1f,.5f,w.calmed)),k*settings[38]*(settings[38]<0?1-ease(.1f,.5f,w.woken):1),k*settings[39]*(settings[39]<0?w.lies:1.f),k*settings[40]};}
+Taught taught(){const float k=helps(0)||helps(1)?.33f:1;return {k*settings[37]*(1-ease(.1f,.5f,w.calmed)),k*settings[38]*(settings[38]<0?1-ease(.1f,.5f,w.woken):1),k*settings[39]*(settings[39]<0?w.lies:1.f),k*settings[40],k*max(0.f,settings[41])};}
 constexpr float leansOn=.36f; // balance that a horse loses who lies on the hand
 // Every habit has one right answer, the one that a good rider gives, and it holds for a few strides.
 //  rushes  take him back early on the way to the fence, and let go again
@@ -1592,7 +1597,7 @@ void pressing(horse::Aids&a){
   if(l>0&&w.press[i]<=0&&(i==0||w.press[0]<=0||w.press[0]>.12f))w.met=w.given=w.said=0;
   w.press[i]=l>0?w.press[i]+dt:0;
   // The lazy one lets a leg pass that asks nicely, the hot one goes before it has closed.
-  const float heard=aided?1.f:1-is.lazy*mix(.42f,-.12f,ease(.45f,.80f,l))+.12f*is.hot+(taught().leg<0?.26f:.36f*ease(.35f,.75f,l))*taught().leg;
+  const float heard=aided?1.f:1-is.lazy*mix(.42f,-.12f,ease(.45f,.80f,l))+.12f*is.hot+(taught().leg<0?.26f*taught().leg:0)+.36f*ease(.35f,.75f,l)*taught().sharp;
   const float n=l*heard*strong*ease(.25f,.17f,w.press[i]),open=opens(i),one=n*dt/45;
   a.leg[i]=n;
   if(l>0){
@@ -1731,7 +1736,7 @@ void carry(float wanted){
  const float sharp=1+.25f*settings[32],hold=firm();
  for(int i=0;i<2;i++){
   const float to=helps(1)?0:i?right:left;w.hand[i]=follow(w.hand[i],to,to>w.hand[i]?12.f:15.f);
-  a.hand[i]=.075f*w.hand[i]*sharp*hold*(1+.62f*taught().hand);
+  a.hand[i]=.075f*w.hand[i]*sharp*hold*(1+.62f*min(0.f,taught().hand));
  }
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
@@ -1756,8 +1761,8 @@ void carry(float wanted){
  t.forward=.55f+.50f*w.t.temper+1.1f*pull+.5f*s.against+.60f*w.mood+.25f*home*to*w.t.temper+(helps(0)?.3f:1.f)*(is.hot*(.03f+.45f*w.fresh)-.42f*is.lazy*(1-w.drive))
   -1.1f*w.wavers-1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f)
   +(taught().pace>0?1.3f:.95f)*taught().pace*(s.left>=0?ease(6.5f,3.f,s.left):0);
- t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+1.5f*w.wavers*w.leansTo+.5f*home*over*(1-.5f*s.trust))
-  +1.9f*taught().turn*sign(s.steer)*ease(.12f,.45f,fabsf(s.steer))*ease(5.2f,6.3f,w.pace);
+ t.crooked=straight*(1-.5f*max(0.f,taught().turn))*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+1.5f*w.wavers*w.leansTo+.5f*home*over*(1-.5f*s.trust))
+  +1.9f*min(0.f,taught().turn)*sign(s.steer)*ease(.12f,.45f,fabsf(s.steer))*ease(5.2f,6.3f,w.pace);
  const horse::Ground e={s.grip,hill,w.deep,ford*water};
  const int was=b.gait,lead=b.lead;const float phase=b.phase,work=b.work;
  // Short and quick strides, before a fence and after it, are strides of the same body.
@@ -1816,9 +1821,11 @@ void carry(float wanted){
  }
  // Dead to the leg: he keeps his strength to himself until one comes that means it.
  if(taught().leg<0)full*=1+.34f*taught().leg;
- s.imp=follow(s.imp,full*clamp((quarters-tune.quartersLow)/(tune.quartersHigh-tune.quartersLow)),full<1?3.2f:1.6f);
+ // Who has learned that a leg comes in his beat and means something keeps himself going.
+ s.imp=follow(s.imp,min(1.f,(1+.10f*max(0.f,taught().leg))*full*clamp((quarters-tune.quartersLow)/(tune.quartersHigh-tune.quartersLow))),full<1?3.2f:1.6f);
  // Going downhill the weight falls forward.
- const float poise=clamp(tune.poise+tune.poiseCarried+3.2f*(b.rear-.40f)-.50f*(1-b.poise)-.45f*b.wild-tune.poiseFast*max(0.f,s.speed-6.6f)*(s.mode==2?.4f:1.f)-.12f*(1-s.tank)-tune.poiseHill*max(0.f,-hill)-.14f*water-.12f*pull-.12f*before-.20f*s.against-leansOn*max(0.f,-taught().hand));
+ const float poise=clamp(tune.poise+tune.poiseCarried+3.2f*(b.rear-.40f)-.50f*(1-b.poise)-.45f*b.wild-tune.poiseFast*max(0.f,s.speed-6.6f)*(s.mode==2?.4f:1.f)-.12f*(1-s.tank)-tune.poiseHill*max(0.f,-hill)-.14f*water-.12f*pull-.12f*before-.20f*s.against-leansOn*max(0.f,-taught().hand)
+  +.06f*max(0.f,taught().hand)+.05f*max(0.f,taught().turn)*ease(.1f,.5f,fabsf(s.turn)));
  s.balance=clamp(s.balance+dt*(tune.regain+tune.regainHand*s.collect)*(1+1.5f*max(0.f,-taught().hand))*(1-.35f*pull)*(1+tune.flowPoise*s.flow)*(poise-s.balance),.12f,1);
  s.hand=follow(s.hand,clamp(b.hold/190),2.5f);
 }

@@ -25,7 +25,7 @@ while(c.state!.visit&&c.state!.visit.next<list.length){
  const {course}=K.ticket(c)!,line=(first||=k.day)===k.day,help=packAssists(line?nightAids:own,version),ends:string[]=[]
  let home=0,clear=0
  for(let seed=1;seed<=many;seed++){
-  const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(100+seed,1,true);if(line)run.follow=run.rec.follow=true
+  const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course,version),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(100+seed,1,true);if(line)run.follow=run.rec.follow=true
   // The quiet hand of the help for the turns, as steer() in web/interface/aids.ts sets it.
   else run.steadies=!!own.turn
   const wide=new BeforeWide,told=!line&&own===presetAids.novice&&!process.env.QUIET

@@ -24,7 +24,7 @@ const s=create('event',0),[,xc,first,last]=event.stages
 }
 for(const who of (process.env.W??'beginner,keyboard,practised,good,near').split(',')){
  const skill=all[who],ride=(c:typeof xc,seed:number,tired:number):Result=>{
-  const version=ridingOf(s,c),run=new Run(coreAt(version),c,0,packAssists(skill.help,version),tired,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),man=aboard(c,skill,seed)
+  const version=ridingOf(s,c),run=new Run(coreAt(version),c,0,packAssists(skill.help,version),tired,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:groundOf(c,version)}),man=aboard(c,skill,seed)
   while(!run.finished&&run.s[0]<240*c.limit)run.step(man.ride(run.s))
   const r=run.finish(run.finished?0:6).result;return {status:r.status,score:r.score,time:r.time}
  }

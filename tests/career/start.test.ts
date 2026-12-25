@@ -76,7 +76,7 @@ for(let seed=1;seed<13;seed++){
 // Who gets it is asked in tests/interface/first-friday.test.ts. Here it is ridden.
 {
  const o=begun(2);o.arrive();const t=K.ticket(o.c)!,course=K.rideOf(o.c,t),day=today(o.c)!,{line,marks,...aids}=presetAids.club as never as Record<string,never>,help=packAssists(aids as never,day.version);void line;void marks
- const run=new Run(coreAt(day.version),course,t.horse.look%3,help,day.fatigue,0,undefined,{...day,ground:groundOf(course)} as never),st=run.s;{const lent={...defaults};setAids(lent,nightAids);steer(run,lent)}
+ const run=new Run(coreAt(day.version),course,t.horse.look%3,help,day.fatigue,0,undefined,{...day,ground:groundOf(course,day.version)} as never),st=run.s;{const lent={...defaults};setAids(lent,nightAids);steer(run,lent)}
  const b=new Beginner(3,1,true);b.input.ups=()=>Math.max(1,3-st[5]);b.input.halted=()=>st[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:aids,target:st[5],air:st[19]>=0,country:false,own:true}) as never
  while(!run.finished&&st[0]<120*200){b.look(st[0]/120,{line:'',near:approach(course,st),target:st[25]<0?0:st[24],alone:true},course,st);const cmd=b.input.read(0);cmd[6]=help;cmd[0]=0;if(st[0]%120===60&&st[5]<3)cmd[5]=1;run.step(cmd)}
  ok.ok(run.finished,'He comes home without one touch of the reins');const rec=run.finish();ok.equal(rec.result.status,1);ok.ok(rec.follow);ok.equal(rec.help,help,'The help is written down as it was')

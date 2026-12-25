@@ -21,7 +21,7 @@ function cut(path:readonly P[],gates:readonly {p:P}[],wide:number):P[]{
  })
 }
 function ride(site:number,seed:number,wide:number){
- const course=raised(coursesAt(site)[2]!,110),run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course)}),s=run.s,b=new Beginner(seed,.3,true),inside=new InsideLine,own=wide?cut(run.path,course.g,wide):run.path
+ const course=raised(coursesAt(site)[2]!,110),run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course,version)}),s=run.s,b=new Beginner(seed,.3,true),inside=new InsideLine,own=wide?cut(run.path,course.g,wide):run.path
  let seen=0;const said:number[]=[],all:number[]=[]
  b.input.ups=()=>Math.max(1,3-s[5]!);b.input.halted=()=>s[4]!<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5]!,air:s[19]!>=0,country:false,own:true})
  while(!run.finished&&s[0]!<120*200){

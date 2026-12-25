@@ -31,7 +31,7 @@ export class Racer{
  constructor(core:WebAssembly.Module,readonly side:Lane,horse:number,aids:Aids,course:Course,things?:Things){
   this.help=packAssists(aids,version)
   // Both horses can do the same. Only the riders decide.
-  this.run=new Run(core,course,horse,this.help,0,0,undefined,{version,mount:{...neutral},ground:groundOf(course),things})
+  this.run=new Run(core,course,horse,this.help,0,0,undefined,{version,mount:{...neutral},ground:groundOf(course,version),things})
   this.rec=this.run.rec;this.run.follow=this.rec.follow=aids.line
   this.run.steadies=!!aids.turn&&!aids.line;this.run.starts=!aids.takeOff;this.run.gives=aids.takeOff
  }

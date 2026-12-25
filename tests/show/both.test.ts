@@ -35,7 +35,7 @@ const inside=(e:Eye,p:At,aspect:number,half=0)=>{
 let shown=0,won=0,lost=0,seconds=[99,0];const why=new Set<string>()
 for(const site of [5,1,8,11,20]){
  const list=coursesAt(site),c=visit(list.find(q=>twoRounds(visit(q,site,0,stops[site].sand)))!,site,0,stops[site].sand),off=jumpOffOf(c),where=stops[site].city;plant(off)
- const best=ranked(field(c,0,1,off))[0].off!,ground=groundOf(off),lead=find(off,{faults:0,time:best.time,status:0},mount,undefined,'both/'+site,budget,{core,version,ground})!;ok.ok(lead,where+': nobody rode the time of the leader')
+ const best=ranked(field(c,0,1,off))[0].off!,ground=groundOf(off,version),lead=find(off,{faults:0,time:best.time,status:0},mount,undefined,'both/'+site,budget,{core,version,ground})!;ok.ok(lead,where+': nobody rode the time of the leader')
  const posts=splitsTo(lead.ride,lead.stretch,best.time);ok.equal(posts.at(-1)!.at,best.time);ok.ok(posts.every((p,i)=>!i||p.at>posts[i-1].at))
  const r=lead.ride,his:Round={film:new Stock(new Run(core,r.c,r.horse,r.help,r.fatigue,r.start,r) as never),stretch:lead.stretch}
  for(const [who,seed] of [['near',2],['near',9],['good',4],['good',8],['good',12]] as const){

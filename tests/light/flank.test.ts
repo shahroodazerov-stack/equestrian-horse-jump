@@ -3,6 +3,7 @@
 // built, and what is planted counts as its height all the way down. `before` is the lens that
 // always stood six metres to his right.
 //   npx tsx tests/light/flank.test.ts 5 0 tv   prints each fence of that course, and what the lenses of television see
+import {sampleGround} from '../../tools/riding/sample'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -57,7 +58,7 @@ function covered(list:Float32Array,from:T.Vector3,to:T.Vector3){
 }
 export function round(site:number,track:number,print=false){
  const course=visit(coursesAt(site)[track],site,0,stops[site].sand,false,false);
- const fences=solids(course),skill=skills.near,run=new Run(wasm,course,0,packAssists(skill.help),0,3,undefined,{version:newest(0),mount:neutral}),man=new Rider(course,skill,7)
+ const fences=solids(course),skill=skills.near,run=new Run(wasm,course,0,packAssists(skill.help),0,3,undefined,{version:newest(0),mount:neutral,ground:sampleGround(course)}),man=new Rider(course,skill,7)
  const film=(cam:number)=>{const eye=new T.PerspectiveCamera(47,16/9,.05,2000);return {crew:cameraman(eye,()=>({blur:1,shake:.6,speed:1,depth:1,side:0})),cam}},side=film(3),high=film(7)
  const all=course.g.map(()=>({n:0,before:0,now:0,high:0,m:0,fill:0,filled:0,most:0,mosted:0})),out={sides:'',worst:0,step:0,jerk:0,old:0,when:0,outside:9,near:99,far:0,hidden:[] as number[]},was:T.Vector3[]=[],states:Float32Array[]=[]
  const f=floorOf(course),had:T.Vector3[]=[];let turn=0,cut=true

@@ -19,7 +19,7 @@ import {clocked,flatOut} from './country'
 import {ridden} from './saddle'
 export const riders=['flat 4','flat 6','flat 8','flat 10','flat 12','own legs 8','pace','beginner','beginner, long','prompted','keyboard','good','near','good, clock','near, clock','near, on the second','flat, waits'] as const
 export type Who=typeof riders[number]
-export const dayAt=(c:Course,seed:number)=>({version:newest(2),mount:{...neutral,...traitsOf((seed-1)%3)},fatigue:0,ground:groundOf(c)})
+export const dayAt=(c:Course,seed:number)=>({version:newest(2),mount:{...neutral,...traitsOf((seed-1)%3)},fatigue:0,ground:groundOf(c,newest(2))})
 export function rideOn(c:Course,who:Who,seed:number):Ride{
  const day=dayAt(c,seed)
  if(who==='flat, waits')return flatOut(c,day,8,presets.guided,true)

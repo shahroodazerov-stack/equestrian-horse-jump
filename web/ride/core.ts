@@ -108,7 +108,7 @@ export class Core{
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,this.mark,this.version,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   if(this.version>=26){const k=o.tack??plainTack;settings.set([k.bit,k.leathers,k.spurs,k.studs],32)}
   if(this.version>=30&&o.nature)settings[36]=o.nature
-  // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn. See `Taught` in sim/ride34.cpp.
+  // What his riders have taught him, from -1 to 1 each: pace, leg, hand and turn, and fifth, 0 to 1, whether he expects to be kicked. See `Taught` in sim/ride34.cpp.
   if(this.version>=34&&o.taught)settings.set(o.taught,37)
   // Where the rail stands. Only a course that was drawn for the small ring is ridden in it:
   // in an older one the fences would stand outside.

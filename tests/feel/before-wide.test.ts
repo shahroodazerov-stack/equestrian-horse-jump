@@ -21,7 +21,7 @@ const list=classes(K.visiting(c)!);let horse
 for(;;){const k=list[c.state!.visit!.next]!;horse=K.eligible(c.state!,k)[0]!;const no=K.enter(c,horse.id);if(!no&&k.day!==list[0]!.day)break;if(no)K.skip(c);else K.ridden(c,{status:1,score:4,time:K.ticket(c)!.course.limit-5,tired:.05})}
 const {course}=K.ticket(c)!
 function ride(seed:number,told:boolean,young=true,fell=false){
- const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(seed,1,true),wide=new BeforeWide,at=new Set<number>()
+ const run=new Run(wasm,course,0,help,0,0,undefined,{version,ground:groundOf(course,version),mount:K.bodyOf(c.state!,horse)}),s=run.s,b=new Beginner(seed,1,true),wide=new BeforeWide,at=new Set<number>()
  run.steadies=true;if(fell)wide.fell();wide.begin()
  b.input.ups=()=>Math.max(1,3-s[5]!);b.input.halted=()=>s[4]!<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:unpackAssists(help),target:s[5]!,air:s[19]!>=0,country:false,own:true})
  while(!run.finished&&s[0]!<120*200){

@@ -26,7 +26,7 @@ const answers:Record<string,()=>Act>={
  // Both reins go for a fifth of a second, every two seconds.
  leans:()=>{let held=0;return (s,m)=>{if(s[19]!>=0)return;held+=1/120;if(held>2&&!(s[St.Left]!>=0&&s[St.Left]!<3.5)){m[3]=0;if(held>2.2)held=0}}}
 }
-const habits:Record<string,number[]>={dead:[0,-1,0,0],sharp:[0,1,0,0],rushes:[1,0,0,0],leans:[0,0,-1,0]}
+const habits:Record<string,number[]>={dead:[0,-1,0,0],sharp:[0,0,0,0,1],rushes:[1,0,0,0],leans:[0,0,-1,0]}
 function count(taught:number[],answer?:()=>Act){
  let good=0
  for(const [k,e] of rounds(130,many).entries())good+=+clear(round(e.course,skills.good,{seed:3000+k,traits:entitled(130),help:presets.expert,taught,act:answer?.()}))
@@ -39,6 +39,8 @@ for(const [name,taught] of Object.entries(habits)){
  console.log(`${name}: ${as.toFixed(0)} clear in 100, with the answer ${told.toFixed(0)}, untaught ${plain.toFixed(0)}`)
  assert.ok(as<plain-8,name+' is a habit that one feels');assert.ok(told>as+3,name+' has an answer that helps')
 }
+// Whoever rides well makes a better horse: in tune with the leg, light in the hand, upright in the turns.
+if(!process.argv[2]||process.argv[2]==='well'){const well=count([0,1,1,1]);console.log(`well ridden: ${well.toFixed(0)} clear in 100`);assert.ok(well>=plain,'Good riding makes no worse horse')}
 // The ride keeps what he had learned: played again it is the same, and without a habit nothing of it is written down.
 const course=rounds(120,1)[0]!.course
 for(const taught of [undefined,[0,0,0,0],[.6,-.5,-1,.3]]){
