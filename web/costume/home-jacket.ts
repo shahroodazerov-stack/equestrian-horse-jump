@@ -60,7 +60,7 @@ export function homeJacket(cut:Cut,part:'wool'|'stand',tone:T.Color,side:T.Color
   ${up?'':cut===1?'diffuseColor.rgb*=1.-.45*smoothstep(.010,.0,set_)*step(0.,set_);':''}
   diffuseColor.rgb=mix(diffuseColor.rgb,tone1*.55,tape);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.11,.115)*(.25+.75*tooth),teeth);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.16,.165),slide);
   if(!gl_FrontFacing)diffuseColor.rgb*=.45;
-  relief_=-.0008*line_+.0002*stitch+fold.x-.0011*sunk+puff${up?'':'+.8*built(q)*smoothstep(.0,-.05,set_)'}+.0006*rib_*ribs+.0010*tape+.0008*teeth*tooth+.0016*slide${cut===1&&!up?'-.0022*smoothstep(-.0015,.0015,set_)*smoothstep(.02,.0,set_)':''};
+  relief_=(.0002*stitch-.0008*line_)*sharp_(w_)+fold.x-.0011*sunk+puff${up?'':'+.8*built(q)*smoothstep(.0,-.05,set_)'}+.0006*rib_*ribs+.0010*tape+.0008*teeth*tooth+.0016*slide${cut===1&&!up?'-.0022*smoothstep(-.0015,.0015,set_)*smoothstep(.02,.0,set_)':''};
  `,'roughnessFactor=mix(roughnessFactor+.10*(tl.b-.5)-.10*rub_-.03*satin_+.12*knit_,.34,metal_);',`
   normal=relief(normal,-vViewPosition,relief_);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*mix(.30,${cut===2?'.75':'.45'},knit_)*(1.-.7*satin_)*(1.-metal_)*exp(-length(fwidth(at))*560.));
