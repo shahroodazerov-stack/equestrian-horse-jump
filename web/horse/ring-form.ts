@@ -43,6 +43,18 @@ export function ringForm(m:Mood,s:Float32Array,free:number,version:number,field=
  // Who gathers a horse for the turn held his croup still in it: it went up and down by 9 cm, where a straight line has 16.
  if(round){m.bend-=.20*round;m.face-=.10*round;m.bank+=.060*round;m.roll+=.035*round;m.sink+=(.018-.045*high)*hard;m.neck-=.03*hard;m.lilt-=.17*hard}
 }
+// What the round costs him. He starts with all of today's strength and comes to the last fence of a Grand Prix with six tenths of it, and he
+// cantered to that one exactly as he had to the first: only the page afterwards said that he was tired. The neck sinks a little from fence to
+// fence and the nose goes ahead of it, the feet come up less, the shoulders hang between the legs and the croup rolls with every stride, the
+// ears let go of what is around him and the tail falls. A horse in the country has more of all of it (weary in field-form.ts), and there it
+// is measured. This is by eye, and grows so slowly that nobody sees it begin.
+export const worn=(s:Float32Array)=>smooth((.96-s[St.Tank])/.44)
+export function wears(m:Mood,s:Float32Array,free:number,version:number){
+ if(study.off||version<since||taught(s,version))return
+ const w=free*changeOf(s,version).share[3]*worn(s);if(!w)return
+ m.neck-=.150*w;m.head+=.058*w;m.chest-=.016*w;m.tuck-=.016*w;m.step-=.15*w;m.roll+=.020*w*Math.sin(s[7]*2*Math.PI);m.jaw+=.08*w
+ m.flag-=.28*w;m.ears[0]-=.26*w;m.ears[1]-=.26*w;m.nostril+=.25*w
+}
 // How far the croup goes up and down. A real horse bounces on a short stride and stays flat on a long one. Here every stride between 5
 // and 7 metres a second had the same 21 to 24 cm, and seen from behind, where the croup is most of the horse, one pace looked like the other.
 export const bounceOf=(s:Float32Array,version:number)=>study.off||version<since||taught(s,version)?1:1+changeOf(s,version).share[3]*(.14*steady(s,SHORT)-.26*steady(s,LONG)*(1-Math.abs(turnForm(steady(s,4),steady(s,32)))))
