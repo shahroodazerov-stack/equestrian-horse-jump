@@ -78,9 +78,9 @@ export const builds:readonly Readonly<Build>[]=[
  // Thalia: the pattern. A noble, balanced head with a straight nose.
  standard,
  // Orion: long and lean. A long dry narrow head with a high bridge, every bone to be seen, big nostrils, long ears close together.
- from('thoroughbred',.95,{girth:.9,head:.85,coarse:-.80,brow:-.85,face:.42,dry:1,jowl:-.55,muzzle:-.10,nostril:1,lip:-.2,throat:-.9,poll:.35,eye:-.05,low:-.35,ear:.85,shell:-.55,apart:-.95,tips:.25,lid:-.1,lop:-.6,turned:-.3}),
+ from('thoroughbred',.95,{girth:.9,head:.75,coarse:-.80,brow:-.85,face:.42,dry:1,jowl:-.55,muzzle:-.10,nostril:1,lip:-.2,throat:-.9,poll:.35,eye:-.05,low:-.35,ear:.85,shell:-.55,apart:-.95,tips:.25,lid:-.1,lop:-.6,turned:-.3}),
  // Sienna: small and compact. A short head, broad between big dark eyes that sit low and stand out, dished, a muzzle to drink out of a teacup, small ears turned in.
- from('pony',.42,{neck:.10,crest:.35,belly:.1,tuck:.2,barrel:.25,bone:-.15,feather:0,quarters:.55,head:-.95,coarse:-.30,brow:.70,face:-1.1,dry:-.15,jowl:.35,muzzle:-.95,nostril:.45,lip:-.35,throat:-.6,poll:-.2,eye:.80,low:.75,bulge:.35,ear:-.75,shell:-.05,apart:.1,tips:1,lid:-.25,lop:-.45,turned:-.2}),
+ from('pony',.42,{neck:.10,crest:.35,belly:.1,tuck:.2,barrel:.25,reach:-.62,bone:-.15,feather:0,quarters:.55,head:-.80,coarse:-.30,brow:.70,face:-1.1,dry:-.15,jowl:.35,muzzle:-.95,nostril:.45,lip:-.35,throat:-.6,poll:-.2,eye:.80,low:.75,bulge:.35,ear:-.75,shell:-.05,apart:.1,tips:1,lid:-.25,lop:-.45,turned:-.2}),
  // Selene: round, a schooled topline. Everything soft, a deep cheek, and a large calm eye with a heavy lid.
  of({neck:.40,crest:.95,reach:.2,topline:.8,quarters:.45,belly:.2,barrel:.2,face:.12,head:-.60,coarse:.55,brow:.65,dry:-.8,jowl:1.15,muzzle:.45,nostril:-.2,lip:.55,throat:1,poll:.8,eye:.80,low:.20,bulge:.35,ear:-.30,shell:.55,apart:.55,tips:.45,lid:1,slack:.12,lop:.45,turned:.35}),
  // Mistral: heavy, big bone. A long deep head with a roman nose, a square muzzle with a big lip that hangs, a small deep eye, wide ears that hang out.
