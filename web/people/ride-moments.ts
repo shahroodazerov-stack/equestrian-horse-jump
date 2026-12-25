@@ -214,7 +214,7 @@ const scores:Record<Name,(a:Act,t:number,who:number,asked?:Asked)=>void>={
   const f=a.face;f.browIn=.55*sink+.3*back_;f.cheekL=.35*back_;f.cheekR=.25*back_;f.press=.35*sink*(1-there);f.blow=.45*span(t,1.75,.2,2.1,.4);f.close=.22*sink+.5*span(t,1.35,.12,1.55,.2);f.smileL=.12*there;f.smileR=.08*there
  },
  beaten(a,t){
-  const long=span(t,.4,.8,4.4,.6),sink=span(t,.3,.9,4.1,.9),breath=span(t,1.6,.6,2.3,1.0),shake=span(t,2.9,.3,3.5,.4)
+  const long=span(t,.4,.9,4.4,.6),sink=span(t,.3,1.0,4.1,.9),breath=span(t,1.6,.6,2.3,1.0),shake=span(t,2.9,.3,3.5,.4)
   a.long=long;a.pelvis=-.17*sink;a.chest=.46*sink-.13*breath;a.shoulders=-.040*sink+.030*breath;a.breath=breath;a.nod=-.80*sink+.12*breath;a.raise=-.26*sink;a.look=.11*shake*sin(2*PI*(t-2.9)/.55);a.lift=-.012*sink
   const f=a.face;f.browIn=.40*sink;f.press=.45*sink*(1-breath);f.down=.20*sink;f.blow=.60*span(t,2.3,.25,2.8,.5);f.jaw=.09*f.blow;f.close=.30*sink+.55*span(t,1.3,.2,1.7,.3)
  },

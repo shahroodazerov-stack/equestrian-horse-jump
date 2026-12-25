@@ -345,7 +345,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    for(const p of [knee,foot])p.z*=side
    const heel=apply(foot,spine);knee.applyMatrix4(spine)
    // The toe looks out a little and the outer edge of the foot is up, as the leg slopes.
-   shoe.rotation.set(roll*.72-side*.10,-side*(.20+(press?.toe??0)),0)
+   shoe.rotation.set(roll*.72-side*.10,-side*(his.toe+(press?.toe??0)),0)
    const shank=knee.clone().sub(heel).applyQuaternion(shoe.quaternion.clone().invert())
    const flex=Math.atan2(shank.x,shank.y)+sole,excess=Math.max(0,flex-.60)
    shoe.rotation.z=sole-excess+.17*Math.tanh(excess/.17)
