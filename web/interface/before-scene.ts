@@ -70,11 +70,27 @@ export function raiseCrane(){
 function stand(c:Course,horse:number){
  app.view.reset()
  app.view.land.board('0.00','0',boardLine(),tr`NEXT   1`)
- const version=newest(c.mode),win={w:innerWidth,h:innerHeight}
- const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c),things:app.view.things})
- now={c,horse,run,win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
+ now=placeOf(c,horse)
  built={c,horse}
  lay(now);app.view.steps.shaders()
+}
+function placeOf(c:Course,horse:number):Place{
+ const version=newest(c.mode),win={w:innerWidth,h:innerHeight}
+ const run=new Run(coreOf(version),c,horse,1,0,0,undefined,{version,mount:{...neutral,...c.entry?schoolmaster:traitsOf(c.circuit?.mount??horse)},ground:groundOf(c),things:app.view.things})
+ return {c,horse,run,win,stand:standOf(c,win.w/win.h,floorOf(c)),list:[],lifts:[],at:0,carry:0,shown:0,drawn:0,on:false}
+}
+// The same out of sight, as long as `on` says so: a ring that will be wanted soon, built and
+// made ready up to its first pictures.
+export async function rehearse(c:Course,horse:number,on:()=>boolean){
+ const {steps}=app.view,breath=()=>new Promise<void>(go=>setTimeout(()=>requestAnimationFrame(()=>go())))
+ prepareRide(c,horse,true)
+ while(steps.open){await breath();if(!on())return;steps.next()}
+ if(steps.done)return
+ steps.shaders()
+ while(!steps.linked()||steps.lay()){await breath();if(!on())return}
+ app.view.reset();const p=placeOf(c,horse),e=standOf(c,p.win.w/p.win.h,floorOf(c))
+ while(!steps.done){look(e);try{show(p,1/60)}finally{app.view.lend()}await breath();if(!on())return}
+ app.view.reset()
 }
 function look(e:Stand,near=.3){
  eye.aspect=innerWidth/innerHeight;eye.fov=e.fov;eye.near=near;eye.position.set(...e.at);eye.up.set(0,1,0);eye.lookAt(...e.to);eye.updateProjectionMatrix();eye.updateMatrixWorld()

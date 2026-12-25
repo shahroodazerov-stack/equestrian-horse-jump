@@ -35,7 +35,7 @@ import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
-import {bench,detailed,type Parts} from './view/parts'
+import {alike,bench,detailed,type Parts} from './view/parts'
 import {early,hold,letGo,linked,settled,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
@@ -98,16 +98,16 @@ export async function gameView(canvas:HTMLCanvasElement){
  // What is still to be built, and what is still to be made ready after the first picture. Whoever
  // asks for anything of the place gets it whole. Only the page before a ride goes in steps.
  const works=bench(),ahead=bench(),ready=bench()
- const prepare=(...of:Parameters<typeof plan>)=>{works.finish();plan(...of);works.finish()}
- const prepareInParts=(...of:Parameters<typeof plan>)=>{works.finish();plan(...of)}
- function plan(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
+ const prepareInParts=(...of:Parameters<typeof plan>)=>works.follow(()=>plan(...of))
+ const prepare=(...of:Parameters<typeof plan>)=>{prepareInParts(...of);works.finish()}
+ function* plan(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)):Parts<void>{
   rich=rich&&!perf;c=asHome(c)
   const light=perf||!!(reduceScenery&&software&&smooth)
   // Whoever looked from the saddle last gives the rider his head and jacket back.
   if(masked)headless(actor.rider,false)
   crew.reset();saved=false;masked=0
   rival.hide()
-  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!land.stale()){land.clear();return}
+  if(alike(course,c)&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!land.stale()){land.clear();return}
   // The next course in the same ring: only the fences change.
   if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
@@ -133,7 +133,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    mats.forEach(m=>{for(const one of [m].flat())letGo(r,one);if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();if(m instanceof T.ShaderMaterial)last!.spare(m);else m.dispose()});geos.forEach(g=>g.dispose())
   }
   rival.gone();ahead.drop();ready.drop()
-  works.begin(making(c,h,perf,rich,light,preset))
+  yield
+  yield* making(c,h,perf,rich,light,preset)
  }
  function* making(c:Course,h:number,perf:boolean,rich:boolean,light:boolean,preset:Preset):Parts<void>{
   groundDetail(perf);pictureSize(preset.pictures)

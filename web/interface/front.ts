@@ -37,7 +37,7 @@ function season():Line{
 }
 // What "Ride now" will be: the next lesson for somebody who is still learning,
 // otherwise the last course again.
-function now():Line{
+export function now():Line{
  const n=nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c))
  // After the first jump one night in Paris, and only then the second lesson.
  if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}

@@ -40,5 +40,5 @@ export function quality(menu=false){
  // Performance has always promised two thirds.
  budget.reset(!menu&&soft&&(least||app.cfg.quality===3)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),soft)
  app.view.resize(budget.scale)
- app.view.land?.load(0)
+ if(!app.view.steps.open)app.view.land?.load(0)
 }
