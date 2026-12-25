@@ -26,9 +26,9 @@ import {horseAt} from './pictures'
 import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
 import {dayRidden} from './today-page'
-import {walksOut} from '../show/entrance'
 import {chooses} from './tack'
 import {task} from './ladder-page'
+import {walksOut} from '../show/entrance'
 import {fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
@@ -106,7 +106,7 @@ function ride(walkIn:number){
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
   if(lane)up.line?.dispose();else{fly(up);document.getElementById('hud')?.classList.add('coming')}
   // The letters leave the picture while the camera sets off.
-  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;document.body.append(cover);setTimeout(()=>cover.remove(),240)}
+  if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;cover.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })
 }
 export const fresh=()=>{more=false}

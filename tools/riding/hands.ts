@@ -57,6 +57,18 @@ export class Hands{
 export class Keys{
  private held=new Map<string,number>();private owed=new Map<string,number>();private body=new Body()
  constructor(private help:Assists){}
+ private moved=new Map<string,number>()
+ // The turn. He sees at once how far it has come, so he lets it grow and lets it go around the
+ // one he wants, and no finger is quicker than sixty milliseconds.
+ private turn(want:number,t:number){
+  const now=this.body.fingers.of('right')-this.body.fingers.of('left'),{held,moved}=this
+  for(const [k,f] of [['right',1],['left',-1]] as const){
+   if(t-(moved.get(k)??-99)<8)continue
+   const more=(want-now)*f,on=held.has(k)
+   if(!on&&more>.08&&want*f>.02)held.set(k,t);else if(on&&(more<-.08||want*f<=0))held.delete(k);else continue
+   moved.set(k,t)
+  }
+ }
  private give(plus:string,minus:string|undefined,want:number,now:(k:string)=>number,t:number,slack:number){
   const name=plus+minus,{held}=this
   let owed=Math.abs(want)<.05?0:clip((this.owed.get(name)??0)+(want-now(plus)+(minus?now(minus):0))/120,-.25,.25)
@@ -68,15 +80,14 @@ export class Keys{
   this.owed.set(name,owed)
  }
  through(s:Float32Array,m:Controls,country:boolean){
-  const t=s[0],{held}=this,ms=(k:string)=>held.has(k)?(t-held.get(k)!)/.12:undefined
-  const grows=(k:string)=>held.has(k)?.45+.5*clip((t-held.get(k)!)/50):0,weigh=(k:string)=>held.has(k)?.5+.5*clip((t-held.get(k)!)/31):0
-  const rein=(k:string)=>held.has(k)?.45+.55*clip((t-held.get(k)!)/23):0
-  this.give('right','left',m[0],rein,t,.045)
+  // What his fingers do is what a player's do: web/ride/body.ts says how far each key is.
+  const t=s[0],{held}=this,ms=(k:string)=>held.has(k)?(t-held.get(k)!)/.12:undefined,is=this.body.fingers.of
+  this.turn(m[0],t)
   const both=clip(m[3]-Math.abs(m[2])/2),own=!this.help.balance
-  this.give('collect',undefined,own?both:m[3],grows,t,.015)
-  this.give('long','short',own?m[2]:0,grows,t,.03)
-  this.give('up','down',own||s[19]>=0?m[4]:this.help.takeOff?m[1]:0,weigh,t,.02)
-  const steer=Math.round((rein('right')-rein('left'))*64)/64
+  this.give('collect',undefined,own?both:m[3],is,t,.015)
+  this.give('long','short',own?m[2]:0,is,t,.03)
+  this.give('up','down',own||s[19]>=0?m[4]:this.help.takeOff?m[1]:0,is,t,.02)
+  const steer=Math.round(this.body.look(ms)*64)/64
   // From 26 on each leg has a key of its own, and he holds it as long as it shall press.
   const legs=m.length>8
   if(legs)for(const [k,i] of [['latL',8],['latR',9]] as const)if(m[i]!>0){if(!held.has(k))held.set(k,t)}else held.delete(k)

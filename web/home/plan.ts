@@ -30,8 +30,8 @@ export function worn(x:number,z:number){
   // Between two wheels the grass stays.
   d=min(d,w.ruts?abs(e-.82)*1.5-.42:e-w.r)
  }
- d=min(d,outOfBarn(x,z)-.9,hypot(x-heap.x,(z-heap.z)*.8)-3.9,abs(hypot(x-walker.x,z-walker.z)-4.6)-1.15,hypot((x-lorry.x)*1.1,(z-lorry.z)*.45)-2.6)
+ d=min(d,outOfBarn(x,z)-.9,hypot(x-heap.x,(z-heap.z)*.8)-3.9,abs(hypot(x-walker.x,z-walker.z)-4.6)-1.15,hypot((x-lorry.x)*1.1,(z-lorry.z)*.45)-2.6,hypot(x+48.9,(z+13.2)*.8)-2.1,hypot(x-52,z+47)-2.9)
  return max(0,min(d*1.05,outOfRing(x,z)*.9+.12))
 }
 // How level the ground is: 1 where somebody has built, 0 in the open.
-export const levelled=(x:number,z:number)=>min(outOfRing(x,z),outOfBarn(x,z)-.8,away(x,z,-57,-45,-6,44),away(x,z,-36,-24,60,80),away(x,z,57,70,-4,9))
+export const levelled=(x:number,z:number)=>min(outOfRing(x,z),outOfBarn(x,z)-.8,away(x,z,-57,-45,-6,44),away(x,z,-36,-24,60,80),away(x,z,57,70,-4,9),away(x,z,-51.5,-46,-15.5,-11))

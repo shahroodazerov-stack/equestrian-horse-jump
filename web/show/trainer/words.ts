@@ -195,6 +195,8 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'one-leg':'You took your leg off just before the fence. Keep it on until he’s up.',
  'near-leg':'He did that one without you. Keep your leg on in the last stride.',
  'many-leg':'Your leg keeps coming off a stride too soon. Keep it on until he’s up.',
+ 'one-beat':'Your leg and his stride didn’t meet before that one. One, two, leg.',
+ 'many-beat':'Your legs keep missing his stride. Count with him. One, two, leg.',
  'one-behind':'You got left behind. Fold when his shoulders come up.',
  'near-behind':'You were a bit behind him there. Fold when he goes up.',
  'many-behind':'You’re behind him a lot of the time. Look at the next fence, and fold when he goes up.',

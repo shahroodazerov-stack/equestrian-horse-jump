@@ -33,7 +33,7 @@ for(const [i,theirs,mine] of [[0,.5,.45],[1,.2,.8],[3,.4,.1]] as const){
  const at=v.clock;ok.ok(Math.abs(at-s[26])<.05,'One clock for both')
  const said=words.map(w=>w.id);ok.ok(said.length>1&&said.length<6,said.join(' '));ok.equal(new Set(said).size,said.length,'Nothing twice: '+said)
  for(const w of words)ok.ok((duel[w.id] as readonly string[]).includes(w.text))
- const out=new RideOut(run,c);for(let n=0;n<120*12;n++){out.tick(()=>{});follow()}
+ const out=new RideOut(run,c);for(let n=0;n<120*14;n++){out.tick(()=>{});follow()}
  const p=v.at()!;ok.equal(p[4],0,'The guest stands');ok.ok(heard>600,'And was heard: '+heard)
  ok.ok(Math.hypot(p[1],p[2])>20,'Not in the middle of the ring')
  console.log(c.id,`you ${s[26].toFixed(2)}/${s[27]}, guest ${ride.result.time.toFixed(2)}/${ride.result.score}`,said.join(' '),heard,'sounds')

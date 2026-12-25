@@ -3,15 +3,28 @@
 import * as T from 'three'
 const names=['leather','hide','wool','knit','twill','plush','linen'] as const
 export type Weave=typeof names[number]
-const maps=new Map<Weave,T.Texture>()
+const maps=new Map<Weave,T.Texture>(),SIDE=512
 let pending:Promise<void>|undefined
+// The same weaves as the layers of one texture. A card has sixteen places for textures in one
+// draw, and at night the lamps take most of them: the rider's clothes ask for one, not for six.
+const bolt=new T.DataArrayTexture(new Uint8Array(SIDE*SIDE*4*names.length).fill(128),SIDE,SIDE,names.length)
+bolt.wrapS=bolt.wrapT=T.RepeatWrapping;bolt.minFilter=T.LinearMipmapLinearFilter;bolt.magFilter=T.LinearFilter;bolt.generateMipmaps=true;bolt.anisotropy=8;bolt.needsUpdate=true
+export const weaves={value:bolt}
+export const layer=(name:Weave)=>names.indexOf(name)
+export const weavesPars=`uniform highp sampler2DArray weaves_;
+ vec3 woven(int k,vec2 st){return texture(weaves_,vec3(st,float(k))).rgb;}
+`
 export function loadCloth(){
- return pending??=Promise.all(names.map(async name=>{
+ const c=document.createElement('canvas');c.width=c.height=SIDE
+ const x=c.getContext('2d',{willReadFrequently:true})!
+ x.setTransform(1,0,0,-1,0,SIDE) // The first row of a layer is the lowest, as in the single pictures.
+ return pending??=Promise.all(names.map(async (name,k)=>{
   try{
    const img=new Image();img.src='./cloth/'+name+'.webp';await img.decode()
    const t=new T.Texture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;maps.set(name,t)
+   x.drawImage(img,0,0,SIDE,SIDE);(bolt.image.data as Uint8Array).set(x.getImageData(0,0,SIDE,SIDE).data,k*SIDE*SIDE*4)
   }catch{/* A flat neutral tile is used instead. */}
- })).then(()=>{})
+ })).then(()=>{bolt.needsUpdate=true})
 }
 let flat:T.DataTexture|undefined
 export function weave(name:Weave):T.Texture{

@@ -4,16 +4,18 @@
 // lie is said in web/arena/fence-style.ts, as for every fence: the ride counts on it.
 import * as T from 'three'
 import type {Course,Gate} from '../../content/courses'
-import {freeId} from '../../content/home'
+import {freeId,risingHere} from '../../content/home'
 import {polesAt} from '../arena/fence-style'
 import {Craft,M,iron,painted} from '../arena/fences-craft'
 import {rand} from '../mesh'
 import {pole} from '../poles'
 import {cones,faded,wing} from './gear'
+import {risingFence} from './rising'
 const {max,min,PI}=Math
 const whites=[0xc9c1ae,0xbfb7a4,0xd0c8b4,0xb8b09c] as const,strap=iron(0x2b2825,{rough:.55,wear:.8})
 export type Hung={rail:T.Group,j:number,b:number,level:number}
-export function homeFence(local:T.Group,c:Course,g:Gate,i:number,low:boolean,material:T.Material,finish:T.Material){
+export function homeFence(local:T.Group,c:Course,g:Gate,i:number,low:boolean,material:T.Material,finish:T.Material):{parts:T.Group[],order:Hung[],update?:()=>void}{
+ if(risingHere(c,g))return risingFence(local,g,i,low,material,finish)
  const parts:T.Group[]=[],order:Hung[]=[],w=g.w/2,h=g.h,q=rand(311+i*57+Math.round(g.p[0]*3+g.p[1])),fence=new Craft(low,100+i),at=new T.Matrix4()
  const piece=(make:(k:Craft)=>void)=>{const k=new Craft(low,200+i*9);make(k);fence.take(k,at)}
  if(!g.k){
