@@ -3,7 +3,7 @@
 // iron hangs clear of the horse. Without an event the seat is what it was, to the bit.
 import assert from 'node:assert/strict'
 import {Vector3,type Matrix4} from 'three'
-import {blank,buck,hanging,ironsAt,joltAt,runOut,slip,spook,stop,stumble,unseated,type Jolt} from '../../web/people/ride-jolt'
+import {balanceAt,blank,buck,hanging,ironsAt,joltAt,runOut,slip,spook,stop,stumble,unseated,type Jolt} from '../../web/people/ride-jolt'
 import {flank} from '../../web/people/ride-fit'
 import {Happens as H,St,stateSize} from '../../content/ride-events'
 import {stage,zero,type Scene} from './jolt-kit'
@@ -22,6 +22,16 @@ assert(flat(hanging(1,0)).every(x=>Math.abs(x)<1e-12))
 const s=(more:Record<number,number>={})=>{const s=new Float32Array(stateSize);s[19]=-1;s[St.Seat]=1;for(const k in more)s[k]=more[k];return s}
 assert.equal(joltAt([],50,s(),22),undefined);assert.equal(joltAt([{type:H.Buck,tick:10,value:1}],900,s(),22),undefined);assert(joltAt([],50,s({[St.Seat]:.1}),22)!.hold[0]>.7)
 assert.equal(joltAt([],50,s({[St.Seat]:0}),18),undefined,'an old ride has no seat to lose')
+// A landing that takes the balance twice, in one tick or in two, takes it little by little too. The seat fell by 3 cm in that tick.
+for(const [one,two] of [[100,100],[92,100]]){
+ const told=[{type:H.Unseated,tick:one,value:.65,side:1},{type:H.Unseated,tick:two,value:.26,side:-1}];let seat=1,lean=0,last={seat,lean}
+ for(let tick=88;tick<140;tick++){
+  // The core: the balance comes back, and a blow takes it in one tick.
+  seat=1-(1-seat)*Math.exp(-.52/120);lean*=Math.exp(-.9/120);for(const e of told)if(e.tick===tick){seat-=e.value/1.7;lean+=e.side*e.value}
+  const now=balanceAt(told,tick,s({[St.Seat]:seat,[St.Lean]:lean}));assert(Math.abs(now.seat-last.seat)<.04&&Math.abs(now.lean-last.lean)<.04,`the balance leaps by ${(now.seat-last.seat).toFixed(2)} ${tick-two} ticks after the second blow`);last=now
+ }
+ assert(Math.abs(last.seat-seat)<1e-6&&Math.abs(last.lean-lean)<1e-6)
+}
 assert(ironsAt([],50,s({[St.Irons]:2}),22)[1].free===1&&ironsAt([],50,s({[St.Irons]:2}),22)[0].free===0)
 {const told=[{type:H.StirrupLost,tick:10,side:1},{type:H.StirrupFound,tick:200,side:1}];assert(ironsAt(told,100,s({[St.Irons]:2}),22)[1].free===1);assert(ironsAt(told,215,s(),22)[1].free>.3);assert(ironsAt(told,300,s(),22)[1].free===0)}
 

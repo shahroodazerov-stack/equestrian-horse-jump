@@ -1,14 +1,16 @@
 import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
-import {sandOf,type Furrow} from './nature/arena-sand'
+import {sandOf} from './nature/arena-sand'
+import type {Furrow} from './jump/stop'
 import {floorAt,inside,sheet} from '../content/small'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
 // hard: how hard half a ton comes down on it behind a fence. push: how hard it went off over one.
-// Both 0 to 1, a metre is .4 and 1.60 m nearly all.
-export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number} // late: seconds that the picture sets this foot down after its tick
+// furrows: hooves that slide while he stops in front of a fence, told with the next foot that comes down.
+// hard and push are 0 to 1, a metre is .4 and 1.60 m nearly all.
+export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,hard?:number,push?:number,off?:number,releaseDir?:number,late?:number,furrows?:Furrow[]} // late: seconds that the picture sets this foot down after its tick
 const size=.4,extent=.19
 function dimensions(jumping:boolean,ring=floorAt()){
  const [w,l,offset]=jumping?[2*ring.half+2,ring.north+ring.south+2,(ring.north-ring.south)/2]:[40,80,30]
@@ -193,7 +195,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
   // The same foot in the sheet of fine relief. As a rule the physics draws its own
   // holes there, see `follow`. This only guesses depth and slide where it is missing.
   const front=m.limb%2===1,pace=clip(m.speed/7)
-  const bed=sandOf(mat);(m as {furrows?:Furrow[]}).furrows?.forEach(q=>bed?.plough(q))
+  const bed=sandOf(mat);m.furrows?.forEach(q=>bed?.plough(q))
   if(bed&&!bed.told)bed.press(m.x,-m.v,sin(m.dir),-cos(m.dir),(front?.60:.52)+.22*pace+(m.landing?.22:0),.012+.035*pace+(m.landing?.03:0),!!m.landing)
  }
 

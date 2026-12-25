@@ -1,4 +1,4 @@
-// A whole round over the Grand Prix of Doha at 1.60 m, and every moment on the flat in which the core changes something from
+// A whole round over the Grand Prix of Paris at 1.60 m, and every moment on the flat in which the core changes something from
 // one tick to the next: he falls out of the canter, strikes off, is asked for another gait, a rail falls and takes his rhythm. Nothing in
 // the picture may make a step there. On riding 26 the head jumped by 11 cm when he fell back into the trot in the stride
 // in which he had struck off, and mane, tail and step stopped dead whenever a rail came down.
@@ -33,4 +33,4 @@ for(const {tick,what} of times){
 }
 assert(times.length>12&&times.some(q=>q.what==='a rail falls')&&times.some(q=>q.what==='gait 3 to 2'),'this ride has too little in it: '+times.map(q=>q.what).join(', '))
 for(const [k,{by,at}] of Object.entries(worst))assert(by<most[k as keyof typeof most],`${k} makes a step of ${by.toFixed(2)} in one tick (${at})`)
-console.log(`${times.length} sudden moments of a round in Doha, ${watched} ticks: the most is ${worst.poll.by.toFixed(1)} cm at the poll (${worst.poll.at}) and ${worst.neck.by.toFixed(2)} degrees at the neck`)
+console.log(`${times.length} sudden moments of a Paris round, ${watched} ticks: the most is ${worst.poll.by.toFixed(1)} cm at the poll (${worst.poll.at}) and ${worst.neck.by.toFixed(2)} degrees at the neck`)
