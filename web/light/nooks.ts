@@ -27,7 +27,7 @@ export const deepest={side:.16,under:.30,people:.30}
 // The vault in Paris is glass from end to end. The iron and the walls under it have the
 // light of its panes and of the bright sand on them. In photographs the pale wall
 // behind the gallery is a third as bright as the floor, and here it was a tenth.
-const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.42}
+const cloth:Record<string,number>={mexico:.5,rio:.5,miami:.5,glass:.55}
 const open={
  nookLeft:{value:new T.Vector3(deepest.side,deepest.under,deepest.people)},
  nookSky:{value:null as T.Data3DTexture|null},
@@ -83,12 +83,16 @@ export function openAt(x:number,y:number,z:number){
  let sum=0;for(let n=0;n<8;n++){const u=n&1,v=n>>1&1,w=n>>2;sum+=(u?a:1-a)*(v?b:1-b)*(w?c:1-c)*counted[(j+w)*nz*nx+(k+v)*nx+i+u]}
  return sum/255
 }
+// The same for the light of another hour. After dark the panes give nothing.
+let ofRoof=0
+const leave=(thin:number)=>open.nookLeft.value.set(deepest.side,deepest.under,deepest.people).multiplyScalar(1-thin).addScalar(thin)
+export function underRoof(thin=ofRoof){leave(thin)}
 onVenue('nooks',({scene,course,low})=>{
  counted=undefined
  open.nookAt.value.w=0
  if(low||course.mode===2)return
  const stop=stops[course.circuit?.site??0],thin=lateUnderGlass(course)?0:cloth[stop.place??stop.scene]??0
- open.nookLeft.value.set(deepest.side,deepest.under,deepest.people).multiplyScalar(1-thin).addScalar(thin)
+ ofRoof=thin;leave(thin)
  const data=countSky(scene)
  // The ring itself is the open field that the light was measured for. Under a closed
  // roof there is no sky to count: a hall is lit by its lamps.

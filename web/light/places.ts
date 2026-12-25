@@ -46,12 +46,13 @@ export const spots:Record<string,Spot>={
  dublin:{plate:17,turn:-162,sun:[52,46],rig:s(3.4,[1.04,1,.94],2.0,1.36,.0004,{disc:false,relief:.8}),clouds:[.46,.55],damp:.12,row:'broken'},
  // Six in the evening in May. One of the few with a warm low sun.
  rome:{plate:25,sun:[140,32],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
- // Daylight through the glass roof.
+ // Three in the afternoon in March, under the glass roof, from the right and a little ahead:
+ // the pair comes out of the lane into it, his shadow comes towards the lens and grazing light
+ // gives the sand its shape. From sixty degrees a helmet put every face in the dark.
  // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
- // Noon in March, from the right and a little ahead. The pair comes out of the lane into it,
- // and at the prize-giving, before the fullest stand on the left, it is the key from the side.
- // From sixty degrees, as before, a helmet put every face in the dark.
- glass:{plate:5,sun:[50,46],row:'midday',sand:[.70,.65,.56],clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
+ // The paint of the sand is a warm cream (red to blue 1.46 in light), and photographs of the
+ // show have it pale grey with a trace of beige. So the blue is multiplied most.
+ glass:{plate:5,sun:[50,46],row:'midday',sand:[.69,.685,.675],clouds:false,rig:{sun:5.1,tint:[1.015,1,.975],sky:2.2,pale:.45},mood:{fill:.22,open:1.10,toe:2.1}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
@@ -128,9 +129,13 @@ export const evenings:Record<string,Spot>={
 export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen.
-const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.59,.585,.565],mood:{fill:.16,open:.95,toe:2.5,sky:.03}}
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.655,.655,.665],mood:{fill:.16,open:.95,toe:2.5,sky:.03}}
+// Half past six, the jump-off: the same lamps, and the sky behind the iron is still blue.
+const palaceBlue:Spot={...palace,mood:{fill:.30,open:1.08,toe:2.4,sky:.03}}
 export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
-export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=19
+export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=blueFrom
+// The lamps are lit from here on, and from here on the glass is black.
+export const blueFrom=17.5,duskFrom=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
 export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps'} satisfies Spot]))
@@ -166,7 +171,7 @@ export function spotFor(c:Course):Spot|undefined{
  if(c.mode===1)return
  if(c.home)return skyKind(c)?undefined:home.spot?.(c)
  if(c.circuit?.floodlights)return nights[stops[c.circuit.site].place??'']
- const spot=c.land?lands[c.land]:c.mode===2?undefined:lateUnderGlass(c)?palace:c.circuit?.hour==='evening'?eveningSpot(c.circuit.site):spotOf(c.circuit?.site??0)
+ const spot=c.land?lands[c.land]:c.mode===2?undefined:lateUnderGlass(c)?(c.conditions!.hour<duskFrom?palaceBlue:palace):c.circuit?.hour==='evening'?eveningSpot(c.circuit.site):spotOf(c.circuit?.site??0)
  return spot&&(c.night||!skyKind(c))?spot:undefined
 }
 // Thin cloud before the sun is a wide lamp: the edge of a shadow is soft, softer the

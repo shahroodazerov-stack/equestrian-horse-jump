@@ -32,8 +32,10 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
 // test may answer for itself. `at` is where the horse was at the tick of an event.
 export type Told={events:readonly RideEvent[],version?:number,at?:(e:RideEvent)=>readonly [number,number]|undefined}
 // `scene` is what goes on around the ride, for a state that belongs to none: the pair comes
-// in through the gate, or the prizes are given. `age` counts the seconds of it.
-export type Scene={what:'arrives'|'prizes',age:number}
+// in through the gate, or the prizes are given. `age` counts the seconds of it. `named` is
+// how long ago one has heard who it is, 0 if that is still to come, `lap` how long the lap of honour goes on already, and
+// `quiet` is the salute, or the hymn: whoever stands stays on their feet, and no hand moves.
+export type Scene={what:'arrives'|'prizes',age:number,named?:number,quiet?:boolean,lap?:number}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
@@ -71,8 +73,14 @@ export function feel(course:Course|undefined){
    const scene=told.scene(s)
    if(scene&&jumping){
     const t=scene.age
-    if(scene.what==='arrives'){m.claps=welcomes?(.50+.30*stake)*ease((t-1)/1.8):0;m.hush=.35;return m}
-    m.claps=.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3);m.beat=ease((t-prizes.lap)/1.7);m.time=max(0,t-prizes.lap)/prizes.beat;m.hush=.55;return m
+    if(scene.what==='arrives'){
+     // First those who have seen him, and more as soon as everybody knows who it is.
+     const known=scene.named===undefined?1:ease(scene.named/1.2);m.claps=welcomes?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-1)/1.8):0;if(scene.quiet)m.claps*=.12
+     m.hush=scene.quiet?.7:.35;return m
+    }
+    const lap=scene.lap??t-prizes.lap
+    m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
+    m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55;return m
    }
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0

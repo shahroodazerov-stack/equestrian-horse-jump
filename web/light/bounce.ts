@@ -170,7 +170,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
  // Lamps in a hall are too small for the cube. palace.ts brings a picture of them that has the right strength.
  const lamps=()=>{const t=scene.userData.hall as T.DataTexture|undefined;return t&&t.image.width===wide?t.image.data as unknown as Uint16Array:undefined}
- let stale=true,busy=false,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
+ let stale=true,busy=false,relit=scene.userData.relit as number|undefined,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
  let base=1
  const beam=new T.Vector3(),up=new T.Vector3(),cloudy=!!(scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined)
  // The sky over open ground now, against the one of the pictures.
@@ -228,6 +228,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
    const body=scene.getObjectByName('Thalia');if(!body)return
    pair=body;while(pair.parent&&pair.parent!==scene)pair=pair.parent
   }
+  // Paris has another light for the prize-giving, web/light/palace.ts.
+  if(scene.userData.relit!==relit){relit=scene.userData.relit;stale=true}
   if(stale){
    stale=false;busy=true
    try{capture(r);before.apply(scene,all)}finally{busy=false}
