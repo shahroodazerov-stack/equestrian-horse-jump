@@ -16,9 +16,9 @@ import type {Mood} from './reactions'
 import {since as strides} from '../jump/landing'
 import {ebbs,was} from '../jump/takeoff'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
-// How far the core has him off the ground. Who trots on out of a landing on riding 26 gets two centimetres of it once more, a fifth
+// How far the core has him off the ground. Who trots on out of a landing on riding 26 or 30 gets two centimetres of it once more, a fifth
 // of a second after he has touched, and loses them again in one tick, and the croup went with them. He stands on the ground there.
-export const liftOf=(s:Float32Array,version:number,landing:number)=>version===26&&s[19]<0&&landing>.2&&landing<.5?0:s[17]
+export const liftOf=(s:Float32Array,version:number,landing:number)=>(version===26||version>=30)&&s[19]<0&&landing>.2&&landing<.5?0:s[17]
 // How far he has got ready for the fence. When he puts in one more short stride after all, the core lets go of it and takes it up again
 // from one tick to the next, and the croup stopped dead there: going down it is the mean of the last eighth of a second.
 export const readied=(s:Float32Array,version:number)=>version<strides?s[36]:Math.max(s[36],steady(s,36))

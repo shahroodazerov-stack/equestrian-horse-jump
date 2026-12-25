@@ -4,8 +4,9 @@
 import {gilt,iron,lamp,M,painted,pantiles,spiral,type P2} from './fences-craft'
 import {arc,baluster,black,boards,course,cos,ivy,max,min,panel,PI,prism,round,sheet,sin,tube,voussoirs,type Job} from './fences-parts'
 import {pic} from './fences-paint'
+import {coat,heart} from './planters'
 const each=(w:number,size:number,fn:(x:number,s:number,i:number,n:number)=>void)=>{const n=max(1,round(2*w/size)),s=2*w/n;for(let i=0;i<n;i++)fn(-w+s*(i+.5),s,i,n)}
-const hedge=({k,l}:Job,w:number,y0:number,y1:number,z:number,d:number)=>{k.box(M('hedge',0x43602a,{rough:.9,wear:0}),0,(y0+y1)/2,z,2*w,y1-y0,d,{b:.02});l.skin('box',round(2*w*(y1-y0+d)*190),.085,(a,b)=>{const t=b*(2*(y1-y0)+d),h=y1-y0;return t<h?{p:[(a-.5)*2*w,y0+t,z+d/2],n:[0,0,1]}:t<h+d?{p:[(a-.5)*2*w,y1,z+d/2-(t-h)],n:[0,1,0]}:{p:[(a-.5)*2*w,y1-(t-h-d),z-d/2],n:[0,0,-1]}},{shade:1} as never)}
+const hedge=({k,l}:Job,w:number,y0:number,y1:number,z:number,d:number)=>{const e=l.low?0:min(.02,d*.12);k.box(heart(l),0,(y0+y1)/2,z,2*w-e,y1-y0-e,d-2*e,{b:.02});coat({l},2*w*(2*(y1-y0)+d),min(.17,.6*(y1-y0),.8*d+.05),(a,b)=>{const t=b*(2*(y1-y0)+d),h=y1-y0;return t<h?{p:[(a-.5)*2*w,y0+t,z+d/2],n:[0,0,1]}:t<h+d?{p:[(a-.5)*2*w,y1,z+d/2-(t-h)],n:[0,1,0]}:{p:[(a-.5)*2*w,y1-(t-h-d),z-d/2],n:[0,0,-1]}})}
 export const fills:((j:Job)=>void)[]=[
  // The running wave of the Aegean, sawn and laid on white boards.
  ({k,w,F,p:[b,c]})=>{const white=painted(c,{wear:.5}),blue=painted(b,{wear:.5});k.box(white,0,(F+.05)/2,-.02,2*w,F-.05,.03);for(const y of [.05,F-.025])k.box(blue,0,y,-.01,2*w,.05,.055);const r=min(.17,(F-.15)/2);each(w,r*2.9,(x,s)=>{const y=.075+r;k.bar(blue,[...arc(x+s*.18,y,r,r,-PI*.55,PI*1.0,12),[x+s*.18-r*.86,y-r*.55],[x-s*.24,.085]],.004,.040,.02);k.bar(blue,spiral(x+s*.18,y,r*.60,1.05,-PI*.5,1,.25,12),.004,.032,.02)})},

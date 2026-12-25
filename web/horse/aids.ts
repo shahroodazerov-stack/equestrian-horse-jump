@@ -29,7 +29,7 @@ import {changeOf,steady} from './gait-change'
 import {bell,type Mood} from './reactions'
 import {bound,flick,jolt,knock,reach} from './stride-signs'
 import {galloping} from './field-form'
-import {gathered,school} from './schooled'
+import {gathered,taught} from './schooled'
 
 // Where the core keeps them. St in content/ride-events.ts gets the same names with version 25.
 export const Aid={Flow:156,ReinL:157,ReinR:158,Leg:159,Weight:160,Frame:161,Forehand:162,Hang:163,Against:164,Beat:165} as const
@@ -105,7 +105,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // A gallop is long and on the forehand by nature: the core calls .36 and .45 there what a good canter has at .50 and .10.
  // Measured from the canter every gallop looked strung out and lay on the hand.
  const goes=version<26?undefined:changeOf(s,version).share,low=goes?.45-.22*(goes[0]+goes[1])-.12*goes[2]:.45
- const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth(version<school?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
+ const run=version<26?0:galloping(s[4]),side_=steady(s,Aid.Hang),f=steady(s,Aid.Frame)+.14*run,ahead=clip((steady(s,Aid.Forehand)-.40*run)/(1-.40*run)),against=s[Aid.Against],round=w*smooth((f-.50)/.25),long=w*smooth(!taught(s,version)?(low-f)/.29:(.30-f)/.20)*(1-.85*smooth(against*1.3)),heavy=w*strong(ahead),hang=(.35+.65*smooth((s[4]-1.5)/3.2))*w*Math.sign(side_)*smooth(Math.abs(side_)/.9),cross=free*(.35+.65*go)*strong(against),flow=w*strong(version<26?rhythm(s,events):Math.max(rhythm(s,events),steady(s,Aid.Flow)))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
  // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  // Whatever beats with the stride goes out before the gait changes and comes in after it.

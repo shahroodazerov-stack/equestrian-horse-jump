@@ -1,6 +1,6 @@
 // The legs of the rider and the stride of the horse, from version 26 on, where a press
 // pushes the horse only while a hind foot is on its way forward. It is best when its middle
-// falls on half the stride and when it is short. What went wrong is told the way a rider
+// falls a little after half the stride and when it is short. What went wrong is told the way a rider
 // feels it: too soon, too late, or held too long. No page in here.
 import {St} from '../../content/ride-events'
 import type {Ride} from '../vault'

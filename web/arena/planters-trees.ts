@@ -79,10 +79,11 @@ export const grow=(g:Tools,at:P3,h:number,R:number,o:{kind:Kind,stems?:number,fl
 // have not been told yet.
 export const head=(g:Tools,c:P3,R:number,f:number,kind:'bay'|'rose'|'lime'|'birch'|'olive',o:{tint?:T.Color,core?:boolean,size?:number}={})=>{
  const {k,l,r}=g,name=({bay:'bayT',rose:'roseT',lime:'limeT',birch:'birchT',olive:'oliveT'} as const)[kind],low=l.low,s=(o.size??1)*min(.92,max(.40,R*1.15/twigs[name]*.62)),L=twigs[name]*s,tint=hue(o.tint).map(v=>v*(.93+.14*r())) as P3
- if(o.core!==false)k.ball(inside,...c,[R*.56,R*.56*f,R*.56],8)
+ if(o.core!==false)k.ball(inside,...c,[R*.48,R*.48*f,R*.48],8)
  const n=min(low?80:230,round((low?.8:2.1)*4*PI*R*R*(.4+.6*f)/(L*L*.34)))
+ const turn=c[0]*7+c[2]*3
  for(let i=0;i<n;i++){
-  const y=1-1.86*(i+.5)/n,q=sqrt(max(0,1-y*y)),a=i*2.39996+.5*r(),stray=i%13===5,z=.86+.13*sin(a*3+y*5)+.07*r()+(stray?.16:0),d:P3=[q*cos(a),y,q*sin(a)],m=max(.12,R*z-L*.86)
+  const y=1-1.86*(i+.5)/n,q=sqrt(max(0,1-y*y)),a=i*2.39996+.5*r(),stray=i%9===5,z=.84+.12*sin(a*3+y*5)+.07*sin(a*2-y*7+turn)+.08*r()+(stray?.12+.10*((i*.618)%1):0),d:P3=[q*cos(a),y,q*sin(a)],m=max(.12,R*z-L*.86)
   spray(g,name,[c[0]+d[0]*m,c[1]+d[1]*m*f,c[2]+d[2]*m],unit(d[0]+(r()-.5)*1.1,d[1]*f+.18+(r()-.5)*1.0,d[2]+(r()-.5)*1.1),s*(.82+.34*r()),c,[R*.80,R*.80*f,R*.80],tint,{sag:.02,ao:.62+.38*r()})
  }
 }

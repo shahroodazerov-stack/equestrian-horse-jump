@@ -5,10 +5,11 @@ import {packAssists,presets,St} from '../../content/ride-events'
 import {coursesAt,visit} from '../../content/circuit'
 import {Input,defaults} from '../../web/controls'
 import {canterKey} from '../../web/interface/aids'
-import {newest} from '../../web/riding-core'
+import {coreFile,newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
-import {wasm} from './school'
+import {readFileSync} from 'node:fs'
 const c=visit(coursesAt(0)[0],0,0,false)
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(newest(c.mode))))
 let clock=0;performance.now=()=>clock*1000
 const gaitWith=(name:keyof typeof presets,key?:'jump'|'up')=>{
  const version=newest(c.mode),help=packAssists(presets[name],version),run=new Run(wasm,c,0,help,0,0,undefined,{version}),s=run.s,input=new Input({...defaults},()=>{},()=>{}),named=key??canterKey(run,false)
