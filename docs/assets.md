@@ -81,7 +81,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | --- | --- |
 | `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
 | `horse/form.webp`, `horse/pigment.webp`, `horse/plaits.glb` | `muscle.py`, `pigment.py` and `plaits.py` in `tools/assets/horse`, from the finished body (`bound.py` reads it back) |
-| `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, paints the skin of the riders (`skin.py`), and pictures the crowd from several sides. The riders are fictional. No face follows a real person |
+| `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, paints the skin of the riders (`skin.py`), and pictures the crowd from several sides. The riders are fictional. No face follows a real person. `NAME.glb` is the person, `NAME-suit.glb` what he wears: `part.mjs` takes the exporter's file apart |
 | `crowd/near.bin` | `tools/assets/people/crowd_near.py` builds the people of the cards once more as figures of 2,800 triangles with 26 bones, for the guests nearest to the camera |
 | `crowd/cast.bin` | `tools/assets/people/crowd_cast.py` builds the people of the story, Tomek, Hanneke and Philippa, from the same base figure and wardrobe: faces of their own from its shape targets, six movements of the face, pictures of 2048 for colour, slope and gloss. None is drawn after anybody |
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
@@ -113,4 +113,4 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `stable/still-*.webp` | The empty box, photographed in the game with `tools/shoot/yard-still.mjs` and packed by `tools/assets/yard/stills.py`. It stands there while the barn is fetched |
 | `stable/stud-*.webp`, `stable/coat-*.webp` | Photographed in the game with `tools/shoot/stable.mjs`: the horse, its coat and the barn are those of the game |
 
-`node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.
+`node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders, and after it `tools/assets/people/part.mjs` for a rider. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.
