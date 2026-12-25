@@ -5,6 +5,7 @@
 // still stays.
 import {low} from '../app/apply'
 import {gaps} from '../app/loop'
+import {ringReady} from '../app/coming'
 import {canDraw,discardDraw} from '../app/preview'
 import {app,canvas} from '../app/state'
 import {intro} from '../../content/courses'
@@ -88,6 +89,7 @@ function drop(){
 async function build(who:ReturnType<typeof guest>){
  const mine=++turn,v=app.view
  try{
+  await ringReady();if(mine!==turn)return
   const made=await barnScene(v.r,v.models(),app.idle,{low:low(),rich:rich(),software:v.software},who)
   if(mine!==turn){made.dispose();return}
   scene=made;made.step(0,innerWidth,innerHeight);made.go(spot);await made.ready();if(mine===turn)ready=true

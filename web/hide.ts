@@ -873,7 +873,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-46'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-47'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -884,7 +884,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-46-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-47-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }

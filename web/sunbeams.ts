@@ -8,7 +8,7 @@ import * as T from 'three'
 import {rand} from './mesh'
 import type {Relief} from './wild-relief'
 
-export function sunbeams(root:T.Object3D,r:Relief,trees:readonly {x:number,z:number,h:number}[],sun:T.Vector3,key:T.Vector3,clock:T.IUniform,strength:number,low:boolean){
+export function sunbeams(root:T.Object3D,r:Relief,trees:readonly {x:number,z:number,h:number}[],sun:T.Vector3,key:T.Vector3,clock:T.IUniform,rooms:readonly {x:number,v:number}[],strength:number,low:boolean){
  if(strength<=0||low)return
  const R=r.c.route,q=rand(33391),cell=16,grid=new Map<string,number>(),at:number[]=[]
  for(const t of trees){const k=Math.floor(t.x/cell)+'/'+Math.floor(t.z/cell);grid.set(k,(grid.get(k)??0)+1)}
@@ -20,6 +20,8 @@ export function sunbeams(root:T.Object3D,r:Relief,trees:readonly {x:number,z:num
   const n=5+Math.floor(5*q()),wide=sun.clone().cross(new T.Vector3(0,1,0)).normalize()
   for(let j=0;j<n;j++){const e=(j-(n-1)/2)*(1.1+1.2*q())+(q()-.5),X=x+wide.x*e+(q()-.5)*3,Z=z+wide.z*e+(q()-.5)*3;at.push(X,r.height(X,-Z)-.2,Z,1.1+2.6*q()*q(),q(),.45+.55*q(),Math.min(30,(9+7*q())/Math.max(.3,sun.y)),0)}
  }
+ // In a closed wood they stand where the roof lets them through, narrow and near.
+ for(const s of rooms)for(let j=0,n=2+Math.floor(4*q());j<n;j++){const x=s.x+3.4*(q()-.5),v=s.v+3.4*(q()-.5);at.push(x,r.height(x,v)-.2,-v,.35+1.1*q()*q(),q(),.7+.6*q(),Math.min(24,(8+6*q())/Math.max(.3,sun.y)),0)}
  if(!at.length)return
  const g=new T.InstancedBufferGeometry(),data=new T.InstancedInterleavedBuffer(new Float32Array(at),8);g.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2])
  g.setAttribute('foot',new T.InterleavedBufferAttribute(data,4,0));g.setAttribute('kind',new T.InterleavedBufferAttribute(data,4,4));g.instanceCount=at.length/8

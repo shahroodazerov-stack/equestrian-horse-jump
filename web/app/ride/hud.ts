@@ -247,7 +247,7 @@ function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  if(steer&&!(aids()===0&&app.run.follow))parts.push(hint(steer)+tr`Straighten`)
  // A screen without keys has nothing to change the stride with.
  if(way&&!timed&&input.device!=='touch')parts.push(hint(way>0?'long':'short')+(way>0?tr`Lengthen`:tr`Shorten`))
- if(ask==='power')parts.push(hint('up')+hint('collect')+(fill<.99?tr`Build power`:tr`Hold it`))
+ if(ask==='power')parts.push(hint('up')+(app.run.gives&&app.run.version>=30?'':hint('collect'))+(fill<.99?tr`Build power`:tr`Hold it`))
  if(ask==='forward')parts.push(hint('up')+tr`Forward`)
  if(parts.length)return ['',parts.slice(0,2).join('&emsp;')]
  if(zone===Pace.Extend)return long?undefined:['long',tr`Lengthen`]

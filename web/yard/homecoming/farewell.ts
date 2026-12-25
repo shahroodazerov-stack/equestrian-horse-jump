@@ -21,12 +21,12 @@ export function farewell(set:Stage,b:Box,few=false){
  let was=1
  const at=V(),to=V(),out=V(),thumb=V(),shoulder=V(),body=V(),hangs=V(),p=V(),cam=(c:T.Camera,x:number,y:number,z:number,o:T.Vector3)=>o.set(x,y,z).applyQuaternion(c.quaternion)
  return {
-  gap,own,
+  gap,own,knob,
   show(on:boolean){root.visible=on},
   // How open the big door is, from 1 to 0. The last of the light falls on his face. Before the light goes out nobody asks, and the slide is clear.
   open(x:number){
    if(x===was)return
-   was=x;const soft=[mix(.03,.30,x),mix(.03,.12,x)],half=.23*x,mid=.50+.15*(1-x)
+   was=x;const soft=[mix(.03,.52,x),mix(.03,.16,x)],half=.23*x,mid=.50+.15*(1-x)
    for(let i=0;i<wide;i++){const u=(i+.5)/wide,off=u-mid,v=x<=0?0:ease((half-Math.abs(off))/(off<0?soft[0]:soft[1])+.5);for(let j=0;j<tall;j++){const y=(j+.5)/tall,k=4*(j*wide+i);data[k]=data[k+1]=data[k+2]=Math.round(255*v*clip((y-.20)/.10))}}
    gap.needsUpdate=true
   },

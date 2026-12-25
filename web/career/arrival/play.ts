@@ -21,10 +21,11 @@ import {on} from '../../app/actions'
 import {low,prepareRide,quality} from '../../app/apply'
 import {page} from '../../app/flow'
 import {scenery} from '../../app/format'
-import {seenAt} from '../../interface/taken'
 import {input} from '../../app/input'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen} from '../../app/screens'
+import {ownGround} from '../../interface/pictures'
+import {standIn} from '../../interface/taken'
 import {app} from '../../app/state'
 import {today} from '../showday'
 import type {Career} from '../../career'
@@ -59,10 +60,9 @@ function play(career:Career|undefined,ask:(c:Career)=>Arrival|undefined,done:()=
  const a=career&&!now_&&ask(career);if(!career||!a)return false
  page('arrival','arrival')
  now_={a,career,done,own:!!a.scene.board?.yours,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,puff:0,pad:padDown(),cut:-1}
- // The photograph of the place stays until the ring has been drawn behind it. On the evening of a
- // win it is the picture from the prize-giving: the one that came with the game shows somebody else.
- const place=scenery(a.course),own=a.scene.board?.yours?seenAt('pair',place,a.course.entry?.horse??''):undefined
- ui.innerHTML=`<div class="arrival"${w_own(a)}><img class="ground" alt=""${own?' style="object-position:74%"':''} src="${own??`./venues/${place}.webp`}">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
+ // The photograph of the place stays until the ring has been drawn behind it.
+ const ground=standIn(scenery(a.course),career.state!.horses.find(q=>q.id===a.horse)?.name??'',a.scene.board?.yours?'pair':'before')
+ ui.innerHTML=`<div class="arrival"${w_own(a)}><img ${ownGround(ground,.74)} alt="" src="${ground}">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce([a.city,a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
  const w=now_

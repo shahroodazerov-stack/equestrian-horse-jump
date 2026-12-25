@@ -36,19 +36,21 @@ class Scalp:
         d, j = z.tree.query(q, k=6); w = 1 / (d + .003) ** 2; w /= w.sum(1, keepdims=True); n = unit_((z.N[j] * w[..., None]).sum(1)); o = (((q[:, None] - z.P[j]) * z.N[j]).sum(2) * w).sum(1); return q - n * o[:, None], n
 
 
-def bundles(x, x0, tiles, hue, seed, strands=15, thin=1.5, tip=1.25, w=56, fan=(.55, .35), end=(.72, .28), vary=(.66, .62), root=.50):
-    """Pictures of a few strands side by side: the root dark, the tips light and thin."""
+def bundles(x, x0, tiles, hue, seed, strands=15, thin=1.5, tip=1.25, w=56, fan=(.55, .35), end=(.72, .28), vary=(.66, .62), root=.50, wisps=0):
+    """Pictures of a few strands side by side: the root dark, the tips light and thin. The last `wisps` of them have few
+    strands that begin one here and one there: those stand along the hairline, where no hair ever grew in a row."""
     y0, h = x.y0, x.c.shape[0] - x.y0 - 3; r = np.random.default_rng(seed); yy, xx = np.mgrid[0:h, 0:w]; t = yy / h
     for k in range(tiles):
-        a, tone = np.zeros((h, w)), np.ones((h, w)); tint = 1 + .16 * (r.random() - .5); fan_ = fan[0] + fan[1] * r.random()
-        for i in range(strands):
-            c = 4 + (w - 8) * r.random(); goal = w / 2 + (c - w / 2) * fan_ + 7 * (r.random() - .5); goal = np.clip(goal, 2, w - 2); end_ = end[0] + end[1] * r.random(); mid = c + (goal - c) * t ** 1.5 + 1.0 * np.sin(t * 6 + i); wd = thin * (.7 + .6 * r.random()) * np.clip((end_ - t) / .30, 0, 1) ** .6; on = np.clip(wd - abs(xx - mid) + .5, 0, 1); b = vary[0] + vary[1] * r.random(); tone = np.where(on > a * .8, b, tone); a = np.maximum(a, on)
+        a, tone = np.zeros((h, w)), np.ones((h, w)); tint = 1 + .16 * (r.random() - .5); fan_ = fan[0] + fan[1] * r.random(); few = k >= tiles - wisps
+        for i in range(strands * 2 // 5 if few else strands):
+            c = 4 + (w - 8) * r.random(); goal = w / 2 + (c - w / 2) * fan_ + 7 * (r.random() - .5); goal = np.clip(goal, 2, w - 2); end_ = end[0] + end[1] * r.random(); mid = c + (goal - c) * t ** 1.5 + 1.0 * np.sin(t * 6 + i); wd = thin * (.7 + .6 * r.random()) * np.clip((end_ - t) / .30, 0, 1) ** .6; from_ = (.42 if few else .10) * r.random(); wd = wd * (np.clip((t - from_) / .10, 0, 1) ** .5 if wisps else 1); on = np.clip(wd - abs(xx - mid) + .5, 0, 1); b = vary[0] + vary[1] * r.random(); tone = np.where(on > a * .8, b, tone); a = np.maximum(a, on)
         col = hue[None, None] * (tone * tint * (root + (tip - root) * np.clip(t * 1.25, 0, 1) ** .8))[..., None]; s = x0 + k * (w + 2); x.spot(s, y0, w, h, hue, .52); x.c[y0:y0 + h, s:s + w, :3] = srgb(np.clip(col, 0, 1)); x.c[y0:y0 + h, s:s + w, 3] = a
 
 
-def comb(x, z, n, look, lower, kind, x0, tiles, seed=1, steps=3, w=56, far=True, curl=.45, edge=.012, plain=0):
-    """`look(root, normal)` says for each root: which way, how long, how wide, how high it lies in the middle and at the tip."""
-    r = np.random.default_rng(seed); a, b, c = (z.v[z.f[:, i]] for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1); tri = r.choice(len(z.f), n * 6, p=area / area.sum()); m = r.dirichlet([1, 1, 1], len(tri)); g = z.f[tri]; q = (z.v[g] * m[..., None]).sum(1); nn = unit_((z.n[g] * m[..., None]).sum(1)); ok = ~z.ear[g].any(1) & (cKDTree(z.v[z.ear]).query(q)[0] > .005) & (r.random(len(q)) < z.thick(q, edge)); idx = np.nonzero(ok)[0][:n]; q, nn, g, m = q[idx], nn[idx], g[idx], m[idx]; W0 = (z.weight[g] * m[..., None]).sum(1)
+def comb(x, z, n, look, lower, kind, x0, tiles, seed=1, steps=3, w=56, far=True, curl=.45, edge=.012, plain=0, wisps=0, where=None):
+    """`look(root, normal)` says for each root: which way, how long, how wide, how high it lies in the middle and at the tip.
+    where: how readily hair grows at each root, for a thin row of it in one place. wisps: how many of the pictures are for the hairline."""
+    r = np.random.default_rng(seed); a, b, c = (z.v[z.f[:, i]] for i in range(3)); area = np.linalg.norm(np.cross(b - a, c - a), axis=1); tri = r.choice(len(z.f), n * (6 if where is None else 160), p=area / area.sum()); m = r.dirichlet([1, 1, 1], len(tri)); g = z.f[tri]; q = (z.v[g] * m[..., None]).sum(1); nn = unit_((z.n[g] * m[..., None]).sum(1)); ok = ~z.ear[g].any(1) & (cKDTree(z.v[z.ear]).query(q)[0] > .005) & (r.random(len(q)) < z.thick(q, edge) * (1 if where is None else where(q))); idx = np.nonzero(ok)[0][:n]; q, nn, g, m = q[idx], nn[idx], g[idx], m[idx]; W0 = (z.weight[g] * m[..., None]).sum(1)
     way, long, wide, mid, tip = look(q, nn, r); long, wide, mid, tip = (np.broadcast_to(np.asarray(e, float), len(q)) for e in (long, wide, mid, tip)); at, no, rows, ns = q.copy(), nn, [], []; d = unit_(way - nn * (way * nn).sum(1, keepdims=True)); y0, h = x.y0, x.c.shape[0] - x.y0 - 3
     if z.ear.any():                                                                                 # nobody's hair grows through an ear: those bundles are cut shorter
         lobe = cKDTree(z.v[z.ear]); a_, n_ = q.copy(), nn; d_ = d; free = np.ones(len(q))
@@ -57,7 +59,7 @@ def comb(x, z, n, look, lower, kind, x0, tiles, seed=1, steps=3, w=56, far=True,
     for k in range(steps + 1):
         t = k / steps; high = np.where(t < .5, mid * (t * 2) ** .7, mid + (tip - mid) * (t * 2 - 1)) - (.0006 if k == 0 else 0); side = unit_(np.cross(no, d)); c = at + no * high[:, None]; wd = wide * (.9 + .25 * np.sin(np.pi * t) - .25 * t); rows += [c - side * wd[:, None] / 2, c + side * wd[:, None] / 2]; rise = (.16 + .34 * t); ns += [unit_(no - side * curl + d * rise), unit_(no + side * curl + d * rise)]
         if k < steps: at, no = z.onto(at + d * (long / steps)[:, None]); d = unit_(d - no * (d * no).sum(1, keepdims=True) + r.normal(0, .035, d.shape))
-    P = np.stack(rows, 1).reshape(-1, 3); N = np.stack(ns, 1).reshape(-1, 3); K = 2 * (steps + 1); pic = r.integers(0, tiles, len(q)); flip = r.random(len(q)) < .5; uv = np.stack([np.stack([x0 + pic * (w + 2) + np.where(flip ^ bool(s_), w - 1, 1), np.full(len(q), y0 + 1 + (h - 2) * k / steps)], 1) for k in range(steps + 1) for s_ in (0, 1)], 1).reshape(-1, 2)
+    P = np.stack(rows, 1).reshape(-1, 3); N = np.stack(ns, 1).reshape(-1, 3); K = 2 * (steps + 1); pic = r.integers(0, tiles, len(q)) if not wisps else np.where(z.line(q) < .005 * (.5 + r.random(len(q))), r.integers(tiles - wisps, tiles, len(q)), r.integers(0, max(1, tiles - wisps), len(q))); flip = r.random(len(q)) < .5; uv = np.stack([np.stack([x0 + pic * (w + 2) + np.where(flip ^ bool(s_), w - 1, 1), np.full(len(q), y0 + 1 + (h - 2) * k / steps)], 1) for k in range(steps + 1) for s_ in (0, 1)], 1).reshape(-1, 2)
     F = np.array([[[2 * k, 2 * k + 1, 2 * k + 3], [2 * k, 2 * k + 3, 2 * k + 2]] for k in range(steps)]).reshape(-1, 3); F = (np.arange(len(q))[:, None, None] * K + F).reshape(-1, 3); W = np.repeat(W0 @ lower.T, K, 0); few = int(len(q) * .29 / steps / 2) if far and not plain else 0; cutoff = few * len(F) // len(q)
     if plain:                                                                                       # from afar a few broad ones do
         q8 = P[:plain * K].reshape(-1, 2, 3); c8 = q8.mean(1, keepdims=True); x.add((c8 + (q8 - c8) * 2.6).reshape(-1, 3), F[:plain * len(F) // len(q)], uv[:plain * K], W[:plain * K], kind, n=N[:plain * K], thing=8)

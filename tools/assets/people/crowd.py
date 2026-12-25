@@ -2,6 +2,7 @@
 several sides, so that a full stand costs two triangles a head.
 
     crowd.py DATA OUT [seated standing rail]    the three sheets
+    crowd.py DATA OUT upright                   those who stand, clapping and with their arms up, half as large
     crowd.py DATA OUT seated:22,24 rail:22      a few people again in sheets already made
     crowd.py DATA OUT.png --proof seated        everyone once, to look at
     crowd.py DATA web/people/crowd-necks.ts --necks   where heads part from shoulders
@@ -399,6 +400,11 @@ class Person:
                 w = sh + np.array([.50, -.06, -k * .06]); F, O = np.array([1, -.06, -k * .10]), np.array([0, 1, -k * .3]); pole = sh + np.array([.2, -.6, k * .4]); curl = 34
             elif kind == 'drink':
                 w = eye + np.array([.125, -.130, k * .055]); F, O = np.array([.25, .30, -k * .95]), np.array([-.55, .85, 0]); pole = np.array([.35, S - .55, k * .40]); curl = 48
+            elif kind in ('highA', 'highB'):                  # clapping above the head
+                g = .100 if kind == 'highA' else .030
+                w = np.array([.17, S + .37, k * g]); F, O = np.array([.10, 1, -k * .10 + k * (g - .03) * 3]), np.array([-1, .10, -k * .12]); pole = sh + np.array([.18, .05, k * .6]); curl = 9
+            elif kind == 'shout':                             # both hands round the mouth, for a call across the ring
+                w = eye + np.array([.005, -.128, k * .098]); F, O = np.array([.80, .42, -k * .30]), np.array([-.42, .80, 0]); pole = np.array([.20, S - .42, k * .62]); curl = 20
             elif kind == 'wave':
                 w = sh + np.array([.12, .36, k * .20]); F, O = np.array([.10, 1, k * .18]), np.array([.1, 0, -k]); pole = sh + np.array([.1, -.35, k * .6]); curl = 6
             elif kind == 'clasp':                             # both hands folded before the mouth
@@ -589,6 +595,8 @@ def top(kind, male, under=0xe9e7e0):
     if kind == 'gilet':
         inner = dict(name='elvs_male_shirt_untucked_bd1', colour=under, push=.003) if male else dict(name='janexx_old_female_sweater', colour=under, push=.002)
         return [inner, cloth('vest', loose=.030, fold=.004, quilt=.012)]
+    if kind == 'crew':                                     # one uniform for the ring crew: a padded vest over a dark red shirt
+        return [dict(name='elvs_male_shirt_untucked_bd1', colour=0x5e1a22, push=.003) if male else dict(name='janexx_old_female_sweater', colour=0x5e1a22, push=.002), cloth('vest', loose=.030, fold=.004, quilt=.012)]
     if kind == 'suit': return [dict(name='mindfront_m_suit_01', push=.002)] if male else [dict(name='toigo_female_suit_2', colour=under, keep=0.)]
     if kind == 'tweed': return [dict(name='male_elegantsuit01', colour=0x6a5f4c, keep=.25)]
     if kind == 'thobe': return [cloth('robe')]
@@ -764,7 +772,11 @@ PAIRS = [(1, 2, ('pocket', 'over'), ('hang', 'pocket'), .3, -.3, 'M'), (5, 18, (
          (0, 8, 'rail', 'rail', .7, -.6, 'M'), (12, 11, 'rail', ('talk', 'cup'), .2, -.8, 'MW'), (3, 14, 'behind', 'read', .3, .0, 'M'), (4, 6, 'rail', 'fold', .1, -.7, 'SM')]
 
 
-def people_in(kind): return {'seated': len(SEATED) + len(FANS) + len(MORE), 'standing': len(STANDING), 'rail': len(RAIL) + len(PAIRS)}[kind]
+# The second of two in one picture wears a colour of their own.
+QUIET = [0xd3cfc4, 0x2c3850, 0x8298ae, 0x6d2f36, 0x3b4438, 0xc9c5ba, 0x4a5260, 0x9aa5ad]
+
+
+def people_in(kind): return {'upright': len(RAIL) + len(PAIRS) + UPRIGHT, 'seated': len(SEATED) + len(FANS) + len(MORE), 'standing': len(STANDING), 'rail': len(RAIL) + len(PAIRS)}[kind]
 
 
 SCARF = dict(grey=dict(colour=0x6b6f76), wine=dict(colour=0x5a2830), check=dict(colour=0x8a7a5e, art=0x2e3440), navy=dict(colour=0x26304a), oat=dict(colour=0x9a8f7c), moss=dict(colour=0x50563e, art=0x8f7f55))
@@ -837,6 +849,28 @@ def seated(p, i, s, rays=40, az=AZ):
     return out
 
 
+# Who stands claps too. From the ring one sees them from the front, and from far away.
+UPRIGHT = 16                                           # so many of the standing are guests
+
+
+def applause(i, rays=24):
+    """The people at the rail and then the standing: hands apart, hands together, arms up."""
+    rail = i < people_in('rail'); two = rail and i >= len(RAIL); out = []
+    who = [PAIRS[i - len(RAIL)][k] for k in (0, 1)] if two else [i if rail else i - people_in('rail')]
+    folk = [Person(*SHOP, dressed(n + (200 if rail else 100), (RAIL if rail else STANDING)[n])) for n in who]; quiet = hexa(QUIET[i % 8])
+    for k in range(3):
+        parts = []
+        for m, p in enumerate(folk):
+            arms = ('clapA', 'clapB', 'clapup' if (i + m) % 2 else 'raise')[k if not m or k == 2 else 1 - k]
+            q = p.pose(arms=arms, legs='stand', lean=-.10 if rail and k < 2 else -.03, yaw=0., nod=.03, rng=np.random.default_rng(i + 50 * m))
+            for part in q if two else []:
+                part['v'] = part['v'] + [0, folk[0].floor - p.floor, (m - .5) * .45]
+                if m and part['mask']: part['tex'] = np.dstack([part['tex'][..., :3] * quiet, part['tex'][..., 3]]).astype('f4'); part['mask'] = 0.
+            parts += q
+        shade(parts, rays); out += [picture(parts, a, .06, UP['w'] // 2, UP['h'] // 2, UP['scale'] / 2, -folk[0].floor + .02) for a in AZ]
+    return out
+
+
 def job(a):
     data, kind, i, *rest = a; proof = bool(rest)
     global SHOP
@@ -848,6 +882,7 @@ def job(a):
     elif kind == 'seated':
         s = dressed(i, seat_row(i)); p = Person(*SHOP, s)
         q = p.pose(arms=('lap', 'raise'), yaw=.1, lean=-.05, nod=.03, rng=np.random.default_rng(i)); shade(q, rays); out = [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]; hand = p.hands['r'] + [.01, .07, 0]
+    elif kind == 'upright': return i, [o.astype('f4') for o in applause(i, rays)], 'M', None
     else:
         az = np.radians([25]) if proof else np.arange(8) * np.pi / 4; table = STANDING if kind == 'standing' else RAIL
         def stand(n, act, yaw):
@@ -858,7 +893,7 @@ def job(a):
             for part, dz in [(o, -.225) for o in q] + [(o, .225) for o in q2]:
                 part['v'] = part['v'] + [0, 0 if dz < 0 else p2.floor - p.floor, dz] if dz < 0 else part['v'] + [0, p.floor - p2.floor, dz]
             # Only the first takes the colour of the game, or they would dress alike.
-            quiet = hexa([0xd3cfc4, 0x2c3850, 0x8298ae, 0x6d2f36, 0x3b4438, 0xc9c5ba, 0x4a5260, 0x9aa5ad][i % 8])
+            quiet = hexa(QUIET[i % 8])
             for part in q2:
                 if part['mask']: part['tex'] = np.dstack([part['tex'][..., :3] * quiet, part['tex'][..., 3]]).astype('f4'); part['mask'] = 0.
             q = q + q2; scale = 112.
@@ -913,14 +948,14 @@ def main():
     if len(sys.argv) > 4 and sys.argv[3] == '--proof': return proof(data, out, sys.argv[4], people_in(sys.argv[4]))
     if '--necks' in sys.argv: return necks(data, out)
     os.makedirs(out, exist_ok=True)
-    for kind, n, cw, ch, cols, size in (('seated', people_in('seated'), 128, 176, 32, (8192, 4096)), ('standing', people_in('standing'), 128, 256, 16, (4096, 2048)), ('rail', people_in('rail'), 128, 256, 16, (4096, 2048))):
+    for kind, n, cw, ch, cols, size in (('seated', people_in('seated'), 128, 176, 32, (8192, 4096)), ('standing', people_in('standing'), 128, 256, 16, (4096, 2048)), ('rail', people_in('rail'), 128, 256, 16, (4096, 2048)), ('upright', people_in('upright'), 64, 88, 32, (2048, 2048))):
         ask = {a.split(':')[0]: a.split(':')[1:] for a in sys.argv[3:]}
-        if ask and kind not in ask: continue
+        if kind not in ask if ask else kind == 'upright': continue
         some = [int(q) for q in ask[kind][0].split(',')] if ask.get(kind) else None
         sheet = longer(np.load(f'{out}/{kind}.npy').astype('f4'), size) if some else np.zeros((*size, 8), 'f4'); when, hands = [], []
         with Pool(int(os.environ.get('JOBS', 2))) as pool:
             for i, im, f, h in pool.imap(job, [(data, kind, i) for i in some or range(n)]):
-                at = cells(i) if kind == 'seated' else range(i * 8, i * 8 + 8); at = at[-len(im):]
+                at = cells(i) if kind == 'seated' else range(i * 15, i * 15 + 15) if kind == 'upright' else range(i * 8, i * 8 + 8); at = at[-len(im):]
                 for j, o in enumerate(im):
                     k = at[j]; y, x = k // cols * ch, k % cols * cw; sheet[y:y + ch, x:x + cw] = o
                 when.append(f); hands.append(h); print(kind, i, flush=True)

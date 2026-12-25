@@ -145,14 +145,3 @@ export function askew(g:T.BufferGeometry){
  return g
 }
 export const worked={leather:wornLeather,cloth:wornCloth,fleece:wornFleece,metal:wornMetal,boot:wornBoot} as Partial<Record<string,string>>
-// The bit came with its ends in the middle of the rings, held by nothing. A loose ring runs
-// through a hole in the end of the mouthpiece, and with the reins behind it the ring lies
-// back: so the end comes out between the lips where the ring is in front.
-export function threaded(g:T.BufferGeometry){
- const p=g.attributes.position,cx=1.3032,cy=1.5072
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),y=p.getY(i),z=Math.abs(p.getZ(i));if(x<1.285||x>1.345||y<1.49||y>1.525||z>.0885||z>.0695&&Math.hypot(x-cx,y-cy)>.0225)continue
-  const t=Math.min(1,Math.max(0,(z-.028)/.038)),s=t*t*(3-2*t);p.setXYZ(i,x+.0300*s,y-.0174*s,p.getZ(i))
- }
- p.needsUpdate=true;return g
-}

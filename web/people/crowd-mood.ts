@@ -4,6 +4,8 @@
 import type {Course} from '../../content/courses'
 import {Happens as H,St} from '../../content/ride-events'
 import {stops} from '../../content/circuit'
+import {biggest} from '../sound/answers'
+import {placeOf} from './crowd-wardrobe'
 import type {RideEvent} from '../sim'
 
 const {min,max,hypot,sin,cos,abs}=Math,clip=(x:number)=>max(0,min(1,x)),ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
@@ -13,6 +15,7 @@ export type Moment={x:number,z:number,age:number,power:number}
 // Hush and breath are levels now.
 export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Moment&{reach:number},groan:Moment,relief:Moment,
  clap:Moment,       // in the country: a fence is behind the horse, or the finish
+ stir:Moment&{hands:number},// in the ring: a fence stayed up that counts, and the share who clap for it
  early:number,      // seconds in the air over the last fence. Somebody always starts too soon
  fall:Moment,       // the rider lies on the ground, and `sitsUp` seconds later sits up
  irons:number,      // how much of a lost stirrup those have understood who ride themselves
@@ -25,19 +28,25 @@ export type Mood={hush:number,breath:number,roar:number,polite:number,gasp:Momen
  claps:number,      // the share who clap because a pair comes in, or because prizes are given
  stands:number,rose:number,// the share who get up for that, and the seconds since the first did
  beat:number,time:number,// how far they clap as one, and the claps since they began to
+ ola:number,        // how often the wave has gone round the ring on the lap of honour, below 0 where there is none
+ waves:Moment&{dx:number,dz:number},// on the lap of honour: where he rides, which way, and how long ago he waved to the stand
+ sits:number,       // seconds since the stand sat down again for the lap of honour, below 0 while nobody does
+ sees:number,       // seconds since the pair came out of the lane into the light. Before that nobody looks there
  share:number,      // how many clap for a round that was not clear
  board:Moment,      // the time stands on the board, and `power` is the share who look there
  eyes:[number,number]}// where everybody looks: the horse, or the rider without one
 
 // The ride that a state belongs to. feature.ts answers for the game, a study or a
 // test may answer for itself. `at` is where the horse was at the tick of an event.
-export type Told={events:readonly RideEvent[],version?:number,at?:(e:RideEvent)=>readonly [number,number]|undefined}
+// `saluted` means that he has greeted the jury just before the ride began.
+export type Told={events:readonly RideEvent[],version?:number,saluted?:boolean,at?:(e:RideEvent)=>readonly [number,number]|undefined}
 // `scene` is what goes on around the ride, for a state that belongs to none: the pair comes
-// in through the gate, or the prizes are given. `age` counts the seconds of it. `named` is
-// how long ago one has heard who it is, 0 if that is still to come, `lap` how long the lap of honour goes on already, and
-// `quiet` is the salute, or the hymn: whoever stands stays on their feet, and no hand moves.
-// `greeted` is how long ago the rider on the lap put an arm up for them.
-export type Scene={what:'arrives'|'prizes',age:number,named?:number,quiet?:boolean,lap?:number,greeted?:number}
+// in through the gate, or the prizes are given. `age` counts the seconds of it. `sees` is how
+// long ago he came into the light, 0 while he is still in the lane, and `named` how long ago one
+// has heard who it is, 0 if that is still to come. `bows` is how long he has stood before the jury. `lap` is how long the lap of honour goes on
+// already, `greeted` how long ago he waved to the stand on it, and `quiet` is the hymn: whoever
+// stands stays on their feet, and no hand moves.
+export type Scene={what:'arrives'|'prizes',age:number,sees?:number,named?:number,bows?:number,quiet?:boolean,lap?:number,greeted?:number}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
@@ -56,34 +65,68 @@ export const reactions:Record<number,Reaction>={
  [H.Spook]:{feeling:'gasp',from:.25,to:.8,how:own,reach:.5},[H.Buck]:{feeling:'gasp',from:.25,to:.8,how:own,reach:.5},[H.Slip]:{feeling:'gasp',from:.1,to:.6,how:own,reach:.5},
  [H.Refusal]:{feeling:'groan',from:.9,to:.9,how:()=>1},[H.Water]:{feeling:'groan',from:.45,to:.45,how:()=>1}
 }
-export const lasting={gasp:2.2,groan:3.4,relief:2.4,clap:6}
+// How long each is remembered. Over a rail some shake their heads long after the groan has died away.
+export const lasting={gasp:2.2,groan:8,relief:2.4,clap:6,stir:4}
 const none=():Moment=>({x:0,z:0,age:-1,power:0})
 // A stand knows what it has come for. Height says it, and being a class of a show at all.
-export const stakeOf=(c:Course|undefined)=>!c?.circuit||c.home?.2:clip(.30+.70*clip((max(1,...c.g.filter(g=>g.k===1).map(g=>g.h))-1.1)/.45))
+// In New York and Rio they shout for less than in Tokyo.
+export const stakeOf=(c:Course|undefined)=>!c?.circuit||c.home?.2:clip((placeOf(c).heart??1)*(.30+.70*clip((max(1,...c.g.filter(g=>g.k===1).map(g=>g.h))-1.1)/.45)))
 // The stand claps while the pair rides in, and so many seconds of the round that begins then.
 export const greets=3
+// The share who clap once he has saluted. The rest wait for the bell.
+const few=.22
 // The prizes: they are called out to people in their seats, get up for the salute, and clap
 // in time through the lap of honour. The music of it (web/music/times.json) says when.
 export const prizes={salute:8.4,lap:13,beat:1.7375/4}
+// The wave goes round in twelve seconds, and each of them is on their feet for about one. crowd.ts has the same.
+export const olaPace=1/12
+export const inTheWave=(ola:number,g:{x:number,z:number,phase:number})=>{
+ if(ola<0)return 0
+ const at=ola-Math.atan2(g.z,g.x)/(2*Math.PI)+.016*((g.phase*2.93%1+1)%1-.5),d=at-Math.floor(at);return ease(d/.024)*(1-ease((d-.052)/.034))
+}
 export function feel(course:Course|undefined){
  const jumping=course&&(course.mode===0||course.mode===3),field=course?.mode===2,quiet=9
- const stake=stakeOf(course),welcomes=!!(jumping&&course.circuit&&!course.home),wall=course?.circuit&&!course.home?stops[course.circuit.site].screen:undefined,screen=typeof wall==='object'?wall:undefined
+ const rolls=!!placeOf(course).ola,farewell=!!placeOf(course).linen,stake=stakeOf(course),welcomes=!!(jumping&&course.circuit&&!course.home),wall=course?.circuit&&!course.home?stops[course.circuit.site].screen:undefined,screen=typeof wall==='object'?wall:undefined
+ // Which fences they answer. The sound of it is in web/sound/answers.ts, and both must choose the same: the first
+ // combination that stays up, the biggest fence and a treble, and from the middle of a clear round on every one of
+ // them, each time a little more. A jump-off is short, and they are with him from the second fence on.
+ const efforts=course?course.g.flatMap((q,i)=>q.k&&!q.alt?[i]:[]):[],from=efforts.length<11?.15:.42,big=course&&jumping&&efforts.length?biggest(course):-1
+ const parts=new Map(efforts.map(i=>[i,course!.g[i].part?efforts.filter(k=>course!.g[k].num===course!.g[i].num):[i]]))
+ // How strongly the fence `i` is answered, and by how many hands. `up` tells what stood at that moment.
+ const answer=(i:number,up:(k:number)=>boolean,stopped:boolean):[number,number]=>{
+  const own=parts.get(i),done=(efforts.indexOf(i)+1)/efforts.length
+  // Not between the parts of a combination: the next one is a stride away. The last fence is the cheer itself.
+  if(!own||i!==own[own.length-1]||done>=1||!own.every(up))return [0,0]
+  const late=!stopped&&done>from&&efforts.every(k=>k>i||up(k))?clip((done-from)/(.92-from)):-1
+  const first=own.length>1&&!efforts.some(k=>k<own[0]&&course!.g[k].part===1&&parts.get(k)!.every(up))
+  const power=max(late<0?0:.30+.70*late,first?.62:0,i===big?.55:0,own.length>2?.60:0)
+  return [power*(.4+.6*stake),power?(first?.40:.05+.30*max(0,late)**2)*(.35+.65*stake):0]
+ }
  return {
   read(s:Float32Array,touchdown=Infinity,ride=told.of(s)):Mood{
-   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),early:0,fall:none(),irons:0,air:-1,landed:-1,home:Infinity,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,share:.78,board:none()}
+   const m:Mood={hush:0,breath:0,roar:0,polite:0,gasp:{...none(),reach:1},groan:none(),relief:none(),clap:none(),stir:{...none(),hands:0},early:0,fall:none(),irons:0,air:-1,landed:-1,home:Infinity,halt:Infinity,stride:0,eyes:[s[1],-s[2]],stake,nerve:0,claps:0,stands:0,rose:0,beat:0,time:0,ola:-1,waves:{...none(),dx:0,dz:0},sits:-1,sees:Infinity,share:.78,board:none()}
    if(!course||!(jumping||field))return m
    const scene=told.scene(s)
    if(scene&&jumping){
     const t=scene.age
     if(scene.what==='arrives'){
-     // First those who have seen him, and more as soon as everybody knows who it is.
-     const known=scene.named===undefined?1:ease(scene.named/1.2);m.claps=welcomes?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-1)/1.8):0;if(scene.quiet)m.claps*=.12
-     m.hush=scene.quiet?.7:.35;return m
+     // While he comes down the lane the stand talks. Then one after the other sees him (`sees`), those who
+     // have seen him begin to clap, and more do as soon as everybody knows who it is. They clap while
+     // the horse moves. When it stands and the rider salutes, the stand is still, until the bell.
+     const moves=ease((s[4]-.4)/1.9),known=scene.named===undefined?1:ease(scene.named/1.2),lane=scene.sees===0
+     m.sees=scene.sees??Infinity;m.claps=welcomes&&!lane?(.26+.12*stake+(.24+.18*stake)*known)*ease((t-.3)/1.5)*moves:0;m.hush=lane?.08:.35+.35*(1-moves)
+     // As he takes up the reins there are a few hands, and the sound of them (bow in web/audio.ts).
+     if(welcomes&&scene.bows!==undefined)m.claps=max(m.claps,few*ease((scene.bows-1.6)/.4))
+     return m
     }
     const lap=scene.lap??t-prizes.lap
-    if(scene.greeted!==undefined&&scene.greeted<9)m.roar=max(.01,scene.greeted)
     m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
-    m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55;return m
+    m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55
+    // For the lap they sit down again, and get up where he comes past (hails in crowd-acting.ts). In Mexico
+    // and Rio a wave goes round as well. Only in Aachen all stay on their feet, to say goodbye.
+    if(!scene.quiet&&!farewell&&lap>0)m.sits=lap
+    if(rolls&&!scene.quiet&&lap>1.5)m.ola=(lap-1.5)*olaPace
+    m.waves={x:s[1],z:-s[2],dx:sin(s[3]),dz:-cos(s[3]),age:scene.greeted??Infinity,power:m.beat};return m
    }
    const now=s[0]/120,g=course.g,last=g.length-1,air=s[19]>=0,next=g[min(last,max(0,s[24]))],version=ride?.version??22
    const down=s.length>St.DownSide?s[St.Down]:0,irons=s.length>St.DownSide?s[St.Irons]:0
@@ -105,7 +148,7 @@ export function feel(course:Course|undefined){
    let lost=-1,found=-1,fell:RideEvent|undefined
    const relieved=(e:RideEvent,after:number,power:number)=>{const age=now-e.tick/120-after;if(age>=0&&age<lasting.relief&&power>m.relief.power){const [x,z]=place(e);m.relief={x,z,age,power}}}
    const list=ride?.events??[]
-   let shown=-1,passed=1
+   let shown=-1,passed=1,past=Infinity,answered=!jumping,stops_=s[28]
   if(field)for(let i=list.length-1;i>=max(0,list.length-30);i--)if(list[i].type===H.Finish){m.home=list[i].tick/120;break}
    for(let i=list.length-1;i>=0;i--){
     const e=list[i],age=now-e.tick/120;if(age>quiet+(down>0?down:0))break
@@ -114,6 +157,16 @@ export function feel(course:Course|undefined){
     if(e.type===H.Finish&&shown<0)shown=age
     // What a fence that stayed up adds comes after it, and not while he is in the air.
     if(e.type===H.Cleared&&e.index===s[24]-1&&passed===1)passed=ease((age-.45)/1.6)
+    if(e.type===H.Cleared&&e.index===last-1)past=min(past,age)
+    if(e.type===H.Refusal)stops_--
+    if(e.type===H.Cleared&&!answered){
+     answered=true
+     if(age<lasting.stir){
+      const [power,hands]=answer(e.index,k=>{const hit=abs(s[64+k]);return !hit||hit>e.tick&&k!==e.index},stops_>0)
+      // A rail or a refusal that comes after it takes the smile away.
+      if(power>0){const [x,z]=place(e);m.stir={x,z,age,power:power*(m.groan.age>=0&&m.groan.age<age?1-ease(m.groan.age/.35):1),hands}}
+     }
+    }
     if(e.type===H.RiderFall)fell??=e
     else if(e.type===H.StirrupLost){if(lost<0)lost=age}
     else if(e.type===H.StirrupFound){if(found<0)found=age}
@@ -133,31 +186,35 @@ export function feel(course:Course|undefined){
    if(down>0){
     // Nothing else counts now. The horse goes on alone, and all eyes stay with the rider.
     const [x,z]=place(fell??{type:H.RiderFall,tick:s[0]-down*120,index:-1,value:1,limb:-1,plane:-1,u:0,v:0}),k=ease((down-.15)/.6)
-    m.fall={x,z,age:down,power:1};m.eyes=[s[1]+(x-s[1])*k,-s[2]+(z+s[2])*k];m.relief=none();m.irons=0
+    m.fall={x,z,age:down,power:1};m.eyes=[s[1]+(x-s[1])*k,-s[2]+(z+s[2])*k];m.relief=none();m.stir.power=m.stir.hands=0;m.irons=0
     m.hush=1-.6*ease((down-sitsUp-.4)/1.2);m.breath=1-ease((down-sitsUp-.1)/.5);return m
    }
    if(jumping&&last>0&&s[24]>=last){m.halt=now;for(let i=list.length-1;i>=0;i--)if(list[i].type===H.Landing&&list[i].index===last-1){m.halt=min(now,list[i].tick/120+.7);break}}
    const over=jumping&&!air&&s[24]===last&&Number.isFinite(touchdown)&&touchdown>=0
    if(over){
     if(clear)m.roar=touchdown;else m.polite=touchdown
+    // Who began too soon goes on until all the others do.
+    if(past<4)m.early=past+.12
     // Then the time comes up on the board, and for a moment that is what counts.
     if(screen&&shown>.35&&shown<4.6)m.board={x:screen.x,z:screen.z,age:shown,power:.74*ease((shown-.35)/.9)*(1-ease((shown-2.7)/1.5))}
     return m
    }
    // Voices drop from forty metres out, and nobody moves over the fence.
    const d=hypot(next.p[0]-s[1],next.p[1]-s[2]),riding=ease(s[4]/3)
-   if(jumping&&air&&s[24]===last)m.early=s[19]
+   if(jumping&&air&&s[24]===last)m.early=min(s[19],past+.12)
    if(jumping&&last>1&&down_<2){
     const far=(s[24]-1+passed)/last,whole=stake*ease((far-.30)/.62)*riding,left=.30*stake*ease((far-.5)/.5)*riding
     m.nerve=down_?left+(whole-left)*(m.groan.age<0?0:1-ease(m.groan.age/1.2)):whole
    }
    // Whoever rides in is greeted. It ebbs away before the first fence.
-   if(welcomes&&now<greets&&!air&&m.landed<0)m.claps=(.50+.30*stake)*(1-ease((now-.3)/(greets-.3)))
+   if(welcomes&&now<greets&&!air&&m.landed<0)m.claps=ride?.saluted?few*(1-ease((now-.5)/1.6)):(.50+.30*stake)*(1-ease((now-.3)/(greets-.3)))
    m.hush=riding*(next.k===1?.30+.70*ease((46-d)/32):.45);m.breath=riding*.6*ease((9-d)/7);if(air){m.hush=max(m.hush,ease(s[19]/.2));m.breath=max(m.breath,ease(s[19]/.12))}
    // Behind the fence the breath goes out slowly. Nothing in a stand happens from one moment to the next.
    else if(m.landed>=0&&m.landed<1.8){m.hush=1+(m.hush-1)*ease((m.landed-.2)/1.6);m.breath=max(m.breath,1-ease(m.landed/.4))}
    // Nobody chats between the last fences of a clear round, and some forget to breathe.
    m.hush=max(m.hush,.86*m.nerve);m.breath=max(m.breath,.45*max(0,m.nerve-.35)/.65)
+   // They let it out as soon as the fence is behind him, and hold it again as he comes to the next.
+   if(m.stir.power>0){const w=ease((d-9)/9),free=w*m.stir.power*ease((m.stir.age-.35)/.95)*(1-ease((m.stir.age-1.5)/1.5));m.stir.power*=w;m.stir.hands*=w;m.hush*=1-.55*free;m.breath*=1-free}
    return m
   }
  }

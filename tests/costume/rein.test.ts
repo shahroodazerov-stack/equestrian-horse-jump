@@ -27,11 +27,13 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of ga
     const key=Math.round(t.x/.015)+','+Math.round(t.y/.015),had=field.get(key)??[0,0];had[t.z>0?1:0]=Math.max(had[t.z>0?1:0],Math.abs(t.z));field.set(key,had)
    }
   }
-  a.reins.forEach(([rein],j)=>{let seen=0
+  a.reins.forEach(([rein],j)=>{let seen=0,most=0,ends=0
    for(let i=0;i<=20;i++){
     rein.along(i/20,q);if(field&&i>2&&i<20){const w=field.get(Math.round(q.x/.015)+','+Math.round(q.y/.015))?.[j]??0;deep=Math.max(deep,(w-Math.abs(q.z))*1000)}
-    if(n&&i<20)step=Math.max(step,Math.hypot(q.x-was[j][i*3],q.y-was[j][i*3+1],q.z-was[j][i*3+2])*1000);was[j].set([q.x,q.y,q.z],i*3)
+    const way=Math.hypot(q.x-was[j][i*3],q.y-was[j][i*3+1],q.z-was[j][i*3+2])*1000;if(i%20)most=Math.max(most,way);else ends=Math.max(ends,way);was[j].set([q.x,q.y,q.z],i*3)
    }
+   // Leather goes no faster than the mouth and the fist that hold it, and a little of its own.
+   if(n)step=Math.max(step,most-ends)
    if(field){
     // From the eyes of the rider: how many centimetres of rein, counted from the fist, stand beside the neck before it goes behind it. What lies under the fist itself doesn't count.
     const eye=new Vector3(seat.forward,seat.up+.85*Math.max(0,s[17]),0)
@@ -43,6 +45,6 @@ for(const who of process.env.WHO?[+process.env.WHO]:[0,1,2])for(const gait of ga
  console.log(`${who} ${gait}`.padEnd(14),deep.toFixed(1).padStart(8),shown.toFixed(0).padStart(16)+' cm',step.toFixed(1).padStart(14))
  if(deep>4)wrong.push(`${who} ${gait}: the rein is ${deep.toFixed(1)} mm in the neck`)
  if(shown<10)wrong.push(`${who} ${gait}: from the saddle only ${shown.toFixed(0)} cm of the rein can be seen before the neck hides it`)
- if(gait!=='halt'&&step>(gait==='jump'?60:30))wrong.push(`${who} ${gait}: the rein jumps ${step.toFixed(1)} mm in a tick`)
+ if(gait!=='halt'&&step>8)wrong.push(`${who} ${gait}: the rein runs ${step.toFixed(1)} mm in a tick ahead of mouth and hand`)
 }
 assert(!wrong.length,'\n'+wrong.join('\n'))

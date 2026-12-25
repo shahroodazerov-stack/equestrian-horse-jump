@@ -41,6 +41,11 @@ if(process.env.SAY)console.log(level,sound,foam,far.filter((_,i)=>i%15===0).map(
  assert.ok(Math.max(...w.high!)<.25*sound,'it calms down')
  assert.ok(Math.abs(sum(w))*cell*cell<.004,`${sum(w)*cell*cell} m³ more than before`)
 }
+// A foreleg with the whole horse behind it throws many times what a step does, and higher.
+{
+ const down=(fall:number)=>{const w=wade(new Water(c),{ticks:100,feet:t=>t<20?.9:Math.max(0,.9-fall/120*(t-20))}),q=w.splashes.reduce((a,b)=>b.litres>a.litres?b:a);return {litres:q.litres,up:q.up}}
+ const step=down(1.8),leap=down(5);assert.ok(leap.litres>5*step.litres&&leap.litres<25&&leap.up>1.5*step.up,JSON.stringify({step,leap}))
+}
 // 3. A leg drawn along leaves its wake behind it, and the water holds it back: four
 // times as much at twice the speed.
 {

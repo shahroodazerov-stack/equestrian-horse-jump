@@ -19,9 +19,10 @@ type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
 // Where leather and cloth lie nobody sews a plait: two of them stood on the saddle cloth in front of
-// the rider's hands, and one came through the headpiece. Gives the number of corners before the forelock.
+// the rider's hands, and one came through the headpiece. The last three on the withers went, too: over a fence the skin
+// under them stretches, and each stood alone. Gives the number of corners before the forelock.
 function spared(g:T.BufferGeometry,base:number){
- const p=g.attributes.position,clear=(list:ArrayLike<number>,to=list.length)=>{const out:number[]=[];for(let i=0;i<to;i+=3){const x=(p.getX(list[i])+p.getX(list[i+1])+p.getX(list[i+2]))/3;if(x>.486&&(x<1.056||x>1.100))out.push(list[i],list[i+1],list[i+2])}return out}
+ const p=g.attributes.position,clear=(list:ArrayLike<number>,to=list.length)=>{const out:number[]=[];for(let i=0;i<to;i+=3){const x=(p.getX(list[i])+p.getX(list[i+1])+p.getX(list[i+2]))/3;if(x>.572&&(x<1.056||x>1.100))out.push(list[i],list[i+1],list[i+2])}return out}
  const all=g.index!.array,left=clear(all,base).length,lite=g.userData.lite as T.BufferAttribute|undefined
  g.setIndex(new T.BufferAttribute(new Uint32Array(clear(all)),1));if(lite)g.userData.lite=new T.BufferAttribute(new Uint32Array(clear(lite.array)),1)
  return left
@@ -134,8 +135,10 @@ export function hairMaterial(o:Options){
  const tail=!!o.strand&&!o.strand.scale,loose=!!o.strand?.scale&&!o.strand.ribbon
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide,vertexColors:!!o.own})
  m.alphaToCoverage=!!o.fine
+ // A place with a lamp near by can take some of the gloss off (yard/loose.ts).
+ const shine={value:o.gloss??1};m.userData.shine=shine
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
+  Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:shine})
   if(o.sway)shader.uniforms.sway=o.sway
   if(o.thin)shader.uniforms.thin=o.thin
   if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}
@@ -267,7 +270,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-22'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-23'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands

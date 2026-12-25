@@ -270,7 +270,7 @@ function honours(r:{status:number,score:number,time:number}){
  if(clear)earn('first')
  if(nextLesson()<0)earn('lesson')
  if(clear&&app.course.night)earn('night')
- if(clear&&app.course.circuit&&app.run.rec.help===helpAt(2,app.run.version))earn('expert')
+ if(clear&&app.course.circuit&&app.run.rec.help===helpAt(2,app.run.version)&&!app.run.rec.follow)earn('expert')
  if(clear&&(app.course.id==='xc'||app.course.land)&&r.time<=app.course.limit)earn('field')
  if(app.course.mode===1&&r.score>=70)earn('dressage')
  const lifts=app.run.rec.events.filter(e=>e.type===3)
