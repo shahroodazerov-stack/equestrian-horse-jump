@@ -1,7 +1,8 @@
-// The main menu. Five things in large letters, straight on a picture that moves: the
-// horse at his door, or the film of a jump. Everything that one can ride stands one
-// step deeper, on the page of all rides, where the photograph belongs to the line on
-// which the board stands. A new player sees the name of the game and one line.
+// The main menu. What one can ride in large letters, what there is besides in small ones, on
+// a picture that moves: the horse at his door, or the place of the line on which the cursor
+// stands. Around it (front-info.ts): who one is, the next show, and what the horse has done.
+// What is ridden less often stands one step deeper. A new player sees the name of the game and
+// one line.
 import {stops} from '../../content/circuit'
 import {byEase,landOf,trails} from '../../content/country'
 import {intro,type Course} from '../../content/courses'
@@ -19,6 +20,7 @@ import {counted,spelt,tr} from '../../content/text'
 import {dayOf,today} from '../../content/today'
 import {todayLine} from './today-page'
 import {giveBack} from './ladder-page'
+import {horseHtml,nextHtml,whoHtml} from './front-info'
 import {isFirstNight} from './first-class'
 import {firstOffer,jumpOffWaits,nightWaits} from './first-class-page'
 import {walkHome,walkWaits} from './morning-page'
@@ -40,7 +42,7 @@ const riding=()=>!!app.disk.career?.state
 const fresh=()=>!app.disk.rides.length&&!riding()&&!resumable()
 function season():Line{
  // His own horse stands behind it.
- if(riding())return {act:'career',name:tr`Career`,fact:career.note()}
+ if(riding())return {act:'career',name:tr`Career`,fact:''}
  return {act:'career',name:tr`New career`,fact:''}
 }
 // What "Ride now" will be: the next lesson for somebody who is still learning,
@@ -61,12 +63,17 @@ export function now():Line{
  return {act:'ride',name:tr`Ride`,fact:where+titleOf(c)+so}
 }
 const at=(c?:Course)=>c?.land?'land-'+c.land:c?.circuit?String(c.circuit.site):c?.mode===1?'dressage':''
-// Five, and no more. Without a picture of its own a line stands in the barn, and his horse looks over the door.
+// Large: what is ridden. Without a picture of its own a line stands in the barn, and his horse looks over the door.
 function lines():Line[]{
  // A championship that has begun goes on with the first line.
- const last=quickCourse(),said=now(),begun=riding()?'':resumable(),next=begun&&said.act==='ride'?{act:'resume',name:tr`Ride`,fact:begun}:said,site=['first-night','night-off','night-home'].includes(next.act)?5:next.act==='ride'?last.circuit?.site:undefined,ride:Line={...next,film:filmOf(site)}
- return [...(riding()?[season(),ride]:[ride,season()]),{act:'rides',name:tr`All rides`,fact:open_()?todayLine(true).name+': '+todayLine(true).fact:tr`${stops.length} arenas and ${trails.length} landscapes`,film:'rome'},two(),{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`}]
+ const last=quickCourse(),said=now(),begun=riding()?'':resumable(),next=begun&&said.act==='ride'?{act:'resume',name:tr`Ride`,fact:begun}:said,site=['first-night','night-off','night-home'].includes(next.act)?5:next.act==='ride'?last.circuit?.site:undefined,ride:Line={...next,...(site===undefined?{film:filmOf(site)}:{pic:String(site)})}
+ return [...(riding()?[season(),ride]:[ride,season()]),shows(),wild(),two()]
 }
+const shows=():Line=>({act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),pic:String(app.site||21)})
+const wild=():Line=>({act:'trails',name:tr`Cross-country`,fact:wildLine(),pic:'land-'+landOf(trails[app.wild<0?lastTrail(app.disk):app.wild])!.id})
+// Small: everything else.
+const besides=():Line[]=>[{act:'rides',name:tr`All rides`,fact:open_()?todayLine(true).name+', '+clockLine().name+', '+tr`Championships`:tr`${stops.length} arenas and ${trails.length} landscapes`},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`},
+ {act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(app.disk.rides.length?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`}]:[]),{act:'settings',name:tr`Settings`}]
 const two=():Line=>({act:'duel',name:tr`Two riders`,fact:input.device==='touch'?tr`One screen, in turns`:tr`One computer, side by side`,film:'paris'})
 // The class of the day is for those who know the way round.
 const open_=()=>nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
@@ -77,19 +84,13 @@ function choices():[Line[],Line[]]{
    {act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'}],
   [{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[])]]
 }
-// Who is at the upper right: the rider of the career with the horse of this show, or the pair
-// of the last ride.
-function pair(){
- const life=app.disk.career,y=life?.state
- return y?{p:{name:y.name,team:y.team},with_:K.ticket(life!)?.horse?.name??tr`Season ${life!.season}`}:{p:entrant(),with_:entryName(quickCourse(),app.horse)}
-}
 const nav=(big:Line[],rest:Line[],name:string)=>`<nav class="modes" aria-label="${name}">${big.map(line).join('')}${rest.length?`<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}`:''}</nav>`
 export function front(){
  giveBack();app.duel=app.clock=undefined
  // The first thing that anybody sees is the hall in which the first evening ends. Two who sit
  // there together can begin at once.
- const first=fresh(),big=first?[{act:'lesson',name:tr`Ride`,film:'paris'}]:lines(),rest=first?[...input.device==='touch'?[]:[{...two(),film:'rome'}],{act:'settings',name:tr`Settings`}]:[],{p,with_}=pair()
- ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':`<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b><span>${with_}</span></p>`}</header>${nav(big,rest,tr`Main menu`)}<footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span>${first?'':small('settings',tr`Settings`)}${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
+ const first=fresh(),big=first?[{act:'lesson',name:tr`Ride`,film:'paris'}]:lines(),rest=first?[...input.device==='touch'?[]:[{...two(),film:'rome'}],{act:'settings',name:tr`Settings`}]:besides()
+ ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':whoHtml()}</header>${nav(big,rest,tr`Main menu`)}<p id="fact" role="status"></p>${first?'':nextHtml()+horseHtml()}<footer class="bar"><div class="legend"><span>${legend.more}</span>${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
  announce(tr`${game}. Main menu.`)
  relabelPage()
 }
@@ -97,7 +98,7 @@ export function front(){
 export function rides(){
  page('rides')
  const [big,rest]=choices()
- ui.innerHTML=`<div class="cover home rides stage"><img class="ground" alt="" hidden><header><h1>${tr`All rides`}</h1></header>${nav(big,rest,tr`All rides`)}<footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
+ ui.innerHTML=`<div class="cover home rides stage"><img class="ground" alt="" hidden><header><h1>${tr`All rides`}</h1></header>${nav(big,rest,tr`All rides`)}<p id="fact" role="status"></p><footer class="bar"><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
  announce(tr`All rides`);barn().open();relabelPage()
 }
 on('rides',()=>rides())
@@ -107,9 +108,11 @@ const small=(act:string,name:string)=>`<button data-act="${act}">${name}</button
 const seen=new Map<string,HTMLImageElement>()
 ui.addEventListener('laid',e=>{
  const on=(e as CustomEvent<HTMLElement>).detail
- if(!['home','rides'].includes(app.screen)||!on.closest('.modes'))return
+ if(!['home','rides'].includes(app.screen))return
+ const said=document.getElementById('fact')!;if(!on.closest('.modes')){said.textContent='';return}
  const ground=ui.querySelector<HTMLImageElement>('.home>.ground'),{pic,film:reel,fact}=on.dataset,want=pic?`./venues/${pic}.webp`:''
- document.getElementById('fact')!.textContent=fact??''
+ // It stands beside the line it belongs to.
+ said.textContent=fact??'';said.style.top=on.offsetTop+on.offsetHeight/2+'px';said.style.left=on.offsetLeft+on.offsetWidth+'px'
  if(!ground)return
  ground.dataset.want=want
  if(!want){ground.hidden=true;film(reel);return}

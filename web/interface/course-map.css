@@ -1,21 +1,20 @@
-/* A line without a box. The dark edge under it keeps it on white sand. */
-#radar{position:absolute;right:var(--pad);bottom:var(--foot)}
+/* Lower left, on a plate: what is ridden in the colour of the rider, what is left in grey, the
+   next fence with its number. */
+#radar{position:absolute;left:var(--pad);bottom:var(--foot);padding:.2em;background:var(--plate);border-top:1px solid var(--rim)}
 #radar[hidden]{display:none}
-#radar svg{display:block;overflow:visible;margin:-.7em}
-#radar path{fill:none;stroke:#fff;stroke-width:2.3;stroke-linejoin:round}
-#radar .all{stroke-opacity:.78}
-#radar .under{stroke:#0a0c12;stroke-width:4.4;stroke-opacity:.42}
-#radar .ahead{stroke-width:4}
-#radar .ahead.under{stroke-width:7.4;stroke-opacity:.6}
-#radar .bar{stroke-width:4;stroke-opacity:.92}
-#radar .bar.under{stroke-width:7;stroke-opacity:.5}
-#radar .bar.done{stroke-opacity:.62}
-#radar .bar.on{stroke-width:5.4;stroke-opacity:1}
-#radar .bar.bad{stroke:var(--red);stroke-width:5.4;stroke-opacity:1}
-#radar circle{fill:#fff}
-#radar .dot circle:first-child{fill:#0a0c12}
+#radar svg{display:block;overflow:visible}
+#radar path{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#radar .all{stroke:#8b92a0}
+#radar .been{stroke:var(--team);stroke-width:5}
+#radar .bar{stroke-width:3.4;stroke-linecap:butt}
+#radar .bar.on{stroke-width:7}
+#radar .bar.bad{stroke:var(--red);stroke-width:6}
+#radar text{fill:#fff;font:800 21px 'Saira Variable',Arial,sans-serif;font-stretch:112%;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#0a0c12;stroke-width:5px;stroke-linejoin:round}
+#radar .dot circle{fill:#fff}
+#radar .dot circle:first-child{fill:var(--team)}
 #radar .ghost circle{fill:var(--soft);stroke:#0a0c12;stroke-width:2}
 .hud-minimal #radar,.hud-off #radar{display:none}
-/* Where the thumbs need the lower corner it hangs under the next fences. */
-@media (pointer:coarse){#radar{bottom:auto;top:calc(var(--foot) + 8em);font-size:.8em}}
-@media (max-width:940px),(max-aspect-ratio:10/11){#radar{bottom:auto;top:calc(var(--foot) + 9em);font-size:.7em}}
+/* Where the thumbs need the lower corner it hangs under the clock. */
+@media (pointer:coarse){#radar{left:auto;right:var(--pad);bottom:auto;top:calc(var(--foot) + 13.6em);font-size:.72em}}
+@media (pointer:coarse) and (max-aspect-ratio:10/11){#radar{top:calc(var(--foot) + 28em)}}
+body.hc #radar{background:#000;outline:.13rem solid #fff}

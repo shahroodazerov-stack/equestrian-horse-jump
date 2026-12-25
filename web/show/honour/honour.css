@@ -19,7 +19,7 @@
 #plate .one span{font-size:1.6em;align-self:start}
 /* Yours lies lower and never grows with a small window: the lady who pins the rosette stands behind it, and her face stays free. */
 @media (min-aspect-ratio:1/1){#plate.you{bottom:max(3vh,14px);font-size:min(1em,1.75vh)}}
-#plate .me{background:#fff;color:#111315}
+#plate .me{background:#fff;color:#0a0c12}
 #plate .me span{color:#54595f}
 #plate p{width:max-content;max-width:26em;background:var(--plate);font-size:max(1.7em,17px);font-weight:600;line-height:1.2;text-wrap:balance;padding:.6em .8em}
 #plate .one+p{max-width:none;border-top:1px solid var(--line);font-size:max(1.4em,16px)}

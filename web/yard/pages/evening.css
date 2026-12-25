@@ -13,7 +13,7 @@ body.in-evening #behind{visibility:hidden}
 .evening .next{position:absolute;right:var(--edge);top:6.2vh;font-size:1.32rem;font-stretch:92%;line-height:1.1;color:#fff;font-weight:470;text-align:right}
 .evening.afterwards .next{display:none}
 .evening .next b{margin-left:.5em;font-weight:720}
-.evening .felt b{position:absolute;left:0;top:0;padding:.16em .5em;margin:-.8em 0 0 1.1rem;font-size:1.02rem;font-weight:720;font-stretch:100%;line-height:1.2;background:#fff;color:#111315}
+.evening .felt b{position:absolute;left:0;top:0;padding:.16em .5em;margin:-.8em 0 0 1.1rem;font-size:1.02rem;font-weight:720;font-stretch:100%;line-height:1.2;background:#fff;color:#0a0c12}
 .evening .felt :is([data-leg='0'],[data-leg='1']){margin-top:-2.6em}
 .evening .felt .warm{background:#d61f2c;color:#fff}
 .evening footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}

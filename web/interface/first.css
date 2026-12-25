@@ -6,8 +6,8 @@
 #masthead .mark{font-size:clamp(1.8rem,4.4vw,5.6rem)}
 .waiting #masthead{opacity:1}
 /* Until the reins are taken up there is nothing else to look at. */
-.waiting :is(#goal,#card,#mark,#prompt,.corner,.strap,#radar){display:none!important}
-body.waiting #note.call{left:var(--pad);top:auto;bottom:max(4vh,16px);transform:none;font-size:2.3em}
+.waiting :is(#goal,#card,#mark,#prompt,#nextup,.corner,.strap,#radar){display:none!important}
+body.waiting #note.call{position:fixed;left:var(--pad);top:auto;margin:0;max-width:none;text-align:left;bottom:max(4vh,16px);transform:none;font-size:2.3em}
 /* On the way to the canter: her line and the goal. No name card, no gate. */
 .first :is(#card,#mark){display:none!important}
 .first .carded #goal{visibility:visible}

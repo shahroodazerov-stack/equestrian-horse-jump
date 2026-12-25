@@ -45,7 +45,7 @@
 #wipe.shut i:first-child,#wipe.open i:first-child{background:var(--red)}
 #wipe.shut i+i,#wipe.open i+i{background:#fff}
 #wipe.shut i+i,#wipe.open i:first-child{animation-delay:.05s}
-#wipe b{position:absolute;left:var(--pad,var(--edge));bottom:max(16vh,60px);max-width:80vw;color:#111315;font-size:clamp(2em,6.4vw,6em);font-weight:820;font-stretch:125%;line-height:.95;animation:title .22s .2s both cubic-bezier(.2,.7,.2,1)}
+#wipe b{position:absolute;left:var(--pad,var(--edge));bottom:max(16vh,60px);max-width:80vw;color:#0a0c12;font-size:clamp(2em,6.4vw,6em);font-weight:820;font-stretch:125%;line-height:.95;animation:title .22s .2s both cubic-bezier(.2,.7,.2,1)}
 #wipe small{display:block;margin-bottom:.5em;font-size:.3em;font-weight:620;font-stretch:100%;line-height:1.2}
 #wipe.open b{animation:untitle .12s both}
 @keyframes title{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}

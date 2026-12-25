@@ -67,11 +67,13 @@ body:not(.pad) .before i.p,body.pad .before i.k{display:none}
  .before .bar .primary{font-size:1.7rem;min-height:2.8rem}
  .before .bar .secondary{font-size:.92rem;min-height:2.6rem;padding-inline:.7rem}
 }
-/* While the camera comes down there is nothing on the picture. The strap slides
-   in just before he has the reins, the fences and the course with them. */
+/* While the camera comes down there is nothing on the picture. The clock slides
+   in just before he has the reins, the next fence and the course with it. */
 .hud.coming>*{visibility:hidden!important}
 .hud.came .strap{animation:before-strap .34s cubic-bezier(.16,.84,.3,1)}
+.hud.came .overhead{animation:before-top .34s cubic-bezier(.16,.84,.3,1)}
 .hud.came #radar{animation:before-side .34s cubic-bezier(.16,.84,.3,1)}
-@keyframes before-strap{from{transform:translateX(-46rem)}}
-@keyframes before-side{from{transform:translateX(24rem)}}
-@media (prefers-reduced-motion:reduce){.hud.came :is(.strap,#radar){animation:none}}
+@keyframes before-strap{from{transform:translateX(30rem)}}
+@keyframes before-side{from{transform:translateX(-24rem)}}
+@keyframes before-top{from{margin-top:-14rem}}
+@media (prefers-reduced-motion:reduce){.hud.came :is(.strap,.overhead,#radar){animation:none}}

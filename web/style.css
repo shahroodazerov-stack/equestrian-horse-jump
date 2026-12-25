@@ -265,17 +265,17 @@ canvas#arena.away{opacity:0}
 .fieldschool .sectorlist{padding-inline:var(--in);margin-inline:calc(-1*var(--in))}
 .fieldschool p{margin:.8rem 0 0}
 #regionpick{display:none}
-/* In the ring. Three things at the most: faults and time with one line above them
-   (web/interface/strap.css), the number at the next fence (marker.css), and the map
-   (course-map.css). */
+/* In the ring. The next fence and what is said to the rider at the top in the middle (web/interface/
+   next-up.css, beat.css), faults and time at the right of it (strap.css), after a fence the standings
+   at the left (at-fence.css), the course at the lower left (course-map.css), the voices at the lower
+   right (web/show/captions.css). */
 .hud{position:absolute;inset:0;pointer-events:none;font-size:calc(.9rem*var(--hud,1));font-weight:600;font-stretch:92%;--pad:clamp(14px,3.75vw,96px);--foot:max(5vh,14px);--white:#fff;--soft:#b9bdc2;--line:#ffffff2e;color:#fff}
 /* On a very wide screen the corners lie outside of what one glance takes in. */
 @media (min-aspect-ratio:21/10){.hud{--pad:calc((100vw - 200vh)/2 + 2vh)}}
 .hud .corner{position:absolute;top:max(3vh,14px);left:var(--pad);background:var(--plate);opacity:0;transition:opacity .15s}
 .awake .hud .corner,.hud .corner:focus-visible{opacity:1}
-#caption{position:absolute;left:var(--pad);bottom:calc(var(--foot) + 7.2em);font-size:1.1em;background:var(--plate);padding:.3em .7em}
+#caption{position:absolute;right:var(--pad);bottom:var(--foot);font-size:1.1em;background:var(--plate);padding:.3em .7em}
 #caption:empty{display:none}
-.no-strap .strap,.no-word #word{display:none}
 #count,.box-count{position:absolute;top:32vh;left:50%;transform:translateX(-50%);font-size:5.4rem;font-weight:800;font-stretch:92%;line-height:1;background:var(--plate);padding:.06em .3em;pointer-events:none}
 #count:empty,.box-count:empty{display:none}
 #note{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(76vw,44em);font-size:1.15em;font-weight:560;font-stretch:100%;line-height:1.35;background:var(--plate);padding:.45em .8em}
@@ -284,10 +284,6 @@ canvas#arena.away{opacity:0}
 #note b{margin-left:.6em}
 #note kbd{margin:0 .3em 0 .1em}
 :is(#note,#cue) .close kbd{margin:0 .08em 0 0}
-/* In a small window it keeps clear of the next fences at the right. On an upright one it stands
-   below them. Lower than that it would lie on the head of the rider. */
-@media (max-width:1100px){#note{max-width:62vw}}
-@media (max-width:1100px) and (max-aspect-ratio:11/10){#note{top:17vh}}
 /* Replays, photographs and presentations: the picture, and the buttons on a
    black band along the lower edge. */
 .ride-ui,.ceremony,#lesson,.bow{background:var(--page);pointer-events:auto}
@@ -305,7 +301,7 @@ canvas#arena.away{opacity:0}
 .track i{position:absolute;top:0;transform:translateX(-50%);font-size:.88em;font-weight:660;line-height:1.3;color:var(--soft);height:2.1em}
 .track i:after{content:'';position:absolute;left:50%;bottom:0;height:.7em;border-left:1px solid var(--soft)}
 .track i.bad{color:#fff;background:var(--red);height:auto;padding:0 .3em}
-.ride-ui~.hud .corner,.ride-ui~.hud :is(#radar,#prompt,#card,#mark,#note){display:none}
+.ride-ui~.hud .corner,.ride-ui~.hud :is(#radar,.overhead,#card,#mark){display:none}
 #moment{font-weight:700}
 .ceremony{display:flex;gap:1.2em;align-items:center;justify-content:space-between;padding-block:1.2rem}
 .ceremony h3{font-size:clamp(1.3em,2vw,2em)}
@@ -370,7 +366,6 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  #regionpick#regionpick{display:block;width:100%}
  .fieldschool .sectorlist{display:none}
  .hud{font-size:calc(.84rem*var(--hud,1))}
- #note{top:25vh;max-width:88vw}
  #note.call{font-size:1.2em}
  .ride-ui .inline:first-child>.tiny{display:none}
  .ride-ui kbd{display:none}
@@ -380,7 +375,6 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  [data-page=pause] .bar{margin-top:1rem}
  .fitting #build{display:none}
 }
-@media (max-width:760px) and (min-aspect-ratio:11/10){#note{top:9vh;max-width:62vw}}
 /* A phone on its side: a narrower page, so that the face stays free. */
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  :root{--flap:min(24rem,44vw)}
