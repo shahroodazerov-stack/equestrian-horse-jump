@@ -8,6 +8,10 @@ import {dueling,primary} from '../app/format'
 import {begin as begins} from '../app/ride/ride'
 import {onScreen,screenOf} from '../app/screens'
 import {app} from '../app/state'
+import {input} from '../app/input'
+import {raceOf,startRace} from '../race/page'
+import {nextPlace} from '../race/rules'
+import {heights as laneHeights} from '../../content/parallel'
 import {bring,type Guest} from '../career/home/guest'
 import {ranked,type Line} from '../show'
 import {announce,btn,legend,ui} from '../ui'
@@ -34,11 +38,16 @@ const horse=(i:number)=>lookOf(i).horse.name
 const tall=(cm:number)=>tr`${(cm/100).toFixed(2)} m`
 // Each line one rider: his name, his horse, and how much help he gets. A stronger rider takes less.
 const line=(i:Who)=>{const q=chosen().sides[i];return `<div class="side"><span class="face">${headOf(q.horse)}</span><input id="two${i}" aria-label="${tr`Rider ${i+1}`}" maxlength="14" autocomplete="off" spellcheck="false" value="${q.name.replaceAll('"','&quot;')}">${btn('duel-horse'+i,horse(q.horse),'secondary')}${btn('duel-help'+i,names()[q.help],'secondary')}</div>`}
-const chips=()=>{const q=chosen();return primary('duel-ride',tr`Ride`)+btn('duel-place',stops[q.site].city,'secondary')+btn('duel-tall',tall(q.tall),'secondary')}
+// Side by side unless they want to take turns. A screen that is touched has no room for four hands.
+const turns=()=>!!chosen().turns||input.device==='touch'
+const where=()=>turns()?chosen():raceOf(chosen())
+const ways=()=>turns()?tr`In turns`:tr`Side by side`
+const rule=()=>turns()?tr`In turns over one jump-off, first to three rounds. The horse of the first rides beside the second.`:tr`At the same time on two lanes. First home wins, a fallen rail costs 4 seconds. First to three.`
+const chips=()=>{const q=where();return primary('duel-ride',tr`Ride`)+(input.device==='touch'?'':btn('duel-way',ways(),'secondary'))+btn('duel-place',stops[q.site].city,'secondary')+btn('duel-tall',tall(q.tall),'secondary')}
 const ground=(site:number)=>groundOf(String(site),0,gateOf(String(site)))
 export function duelPage(){
- page('duel');const q=chosen()
- ui.innerHTML=`<div class="cover stage panel duelpage">${ground(q.site)}<header><h1>${tr`Two riders`}</h1><p>${tr`In turns over one jump-off, first to three rounds. The horse of the first rides beside the second.`}</p></header>
+ page('duel');const q=where()
+ ui.innerHTML=`<div class="cover stage panel duelpage">${ground(q.site)}<header><h1>${tr`Two riders`}</h1><p>${rule()}</p></header>
  <div class="sides">${line(0)}${line(1)}</div>
  <footer class="bar"><div class="actions">${chips()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Main menu`}</button></div></footer></div>`
  ui.querySelectorAll<HTMLInputElement>('.sides input').forEach((e,i)=>e.addEventListener('input',()=>{const n=plainName(e.value);chosen().sides[i as Who].name=n||tr`Rider ${i+1}`;keep()}))
@@ -48,10 +57,11 @@ export function duelPage(){
 const turned=(act:string,text:string)=>{keep();const b=ui.querySelector<HTMLElement>(`[data-act="${act}"]`);if(b)b.textContent=text;announce(text)}
 const after_=<T,>(list:readonly T[],at:T)=>list[(list.indexOf(at)+1)%list.length]
 on('duel',()=>duelPage())
-on('duel-horse*',i=>{const q=chosen().sides[i as Who];q.horse=(q.horse+1)%3;turned('duel-horse'+i,horse(q.horse));const f=ui.querySelectorAll('.side .face')[i];if(f)f.innerHTML=headOf(q.horse)})
+on('duel-horse*',i=>{const all=chosen().sides,q=all[i as Who];do q.horse=(q.horse+1)%3;while(!turns()&&q.horse===all[+i?0:1].horse);turned('duel-horse'+i,horse(q.horse));const f=ui.querySelectorAll('.side .face')[i];if(f)f.innerHTML=headOf(q.horse)})
 on('duel-help*',i=>{const q=chosen().sides[i as Who];q.help=after_(sets,q.help);turned('duel-help'+i,names()[q.help])})
-on('duel-place',()=>{const q=chosen();q.site=(q.site+1)%stops.length;turned('duel-place',stops[q.site].city);const g=ui.querySelector('.duelpage>.ground');if(g){ui.querySelectorAll('.duelpage>.ground').forEach(e=>e!==g&&e.remove());g.outerHTML=ground(q.site)}})
-on('duel-tall',()=>{const q=chosen();q.tall=after_(heights,q.tall);turned('duel-tall',tall(q.tall))})
+on('duel-place',()=>{const q=where();q.site=turns()?(q.site+1)%stops.length:nextPlace(q.site);if(!turns())chosen().race=q;turned('duel-place',stops[q.site].city);const g=ui.querySelector('.duelpage>.ground');if(g){ui.querySelectorAll('.duelpage>.ground').forEach(e=>e!==g&&e.remove());g.outerHTML=ground(q.site)}})
+on('duel-way',()=>{const q=chosen();q.turns=!q.turns;keep();duelPage();ui.querySelector<HTMLElement>('[data-act="duel-way"]')?.focus();announce(ways())})
+on('duel-tall',()=>{const q=where();q.tall=after_(turns()?heights:laneHeights,q.tall);if(!turns())chosen().race=q;turned('duel-tall',tall(q.tall))})
 // --- The rides ---
 function ride(first:boolean){
  const d=app.duel!,q=d.setup.sides[saddle(d)]
@@ -60,7 +70,7 @@ function ride(first:boolean){
  // The card says who has to go now and what there is to beat.
  const card=document.getElementById('card');if(card)card.hidden=false
 }
-on('duel-ride',()=>{app.duel=begin(structuredClone(chosen()));ride(true)})
+on('duel-ride',()=>{if(!turns()){startRace(structuredClone(chosen()));return}app.duel=begin(structuredClone(chosen()));ride(true)})
 // Who has won the match goes first in the next one too, and it begins where this one did.
 on('duel-again',()=>{if(app.duel){app.duel=begin(structuredClone(chosen()),champion(app.duel));ride(true)}})
 on('duel-next',()=>{if(app.duel){next(app.duel);ride(false)}})

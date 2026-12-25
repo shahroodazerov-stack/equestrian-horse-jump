@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {coursesAt,visit} from '../../content/circuit'
 import {schooling} from '../../content/courses'
 import {causes,calls,Happens,type Jump} from '../../content/ride-events'
-import {falls,instead,judge,phrase,round,shares,whys,words} from '../../web/interface/verdict'
+import {falls,instead,judge,kindly,phrase,round,shares,whys,words} from '../../web/interface/verdict'
 import type {RideEvent} from '../../web/sim'
 import {ride,type Style} from './rider'
 // Every cause has a phrase and the thing to do instead.
@@ -71,3 +71,12 @@ const stop=(side:number,cause:number)=>judge({steps:[],fatigue:0,version:22,even
 assert.equal(stop(1,causes.indexOf('line')).word,'out');assert.equal(stop(0,causes.indexOf('trust')).word,'stop');assert.equal(stop(0,causes.indexOf('trust')).why,'trust')
 for(const call of calls)assert.ok(words[call])
 console.log(`${jumps} jumps with mistakes, ${rails} rails, ${saved} of them stay up when only the mistake is left out`,JSON.stringify(told))
+{// Where the horse chooses the distance nobody is blamed for it, and what is said can be done with the leg.
+ const j=(why:string,fault=false,word='deep')=>({index:1,fence:'1',tick:9,word:fault?'rail':word,why,faults:fault?4:0,good:why==='none',...(fault?{fault:{}}:{})}) as unknown as Parameters<typeof kindly>[0],blame=/Too|Off|Bad|No |Heavy|Crooked/
+ for(const why of Object.keys(whys))for(const leg of [true,false]){
+  const up=kindly(j(why),leg);assert.ok(up.one&&!blame.test(up.one)&&!up.next,why+': '+up.one)
+  const down=kindly(j(why,true),leg);assert.equal(down.one,words.rail);if(leg&&why!=='none')assert.ok(down.next?.endsWith('.'),why)
+  if(['deep','long','wide','inside','distance'].includes(why)){assert.doesNotMatch(down.why??'',/close|far/);if(leg)assert.match(down.next!,/^Squeeze/)}
+ }
+ assert.equal(kindly(j('leg'),true).one,'Keep squeezing until take-off');assert.equal(kindly(j('leg'),false).one,'Clear')
+}

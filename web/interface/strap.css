@@ -70,6 +70,7 @@
 #word.fault span{padding-left:.95em}
 /* What to do the next time. */
 #word em{display:grid;align-items:center;font-style:normal;font-size:1.16em;padding:0 .95em;background:#fff;color:#0b0c0d}
+#word em i{white-space:nowrap}#word em kbd{margin:0 .3em 0 .1em;color:inherit;border-color:currentColor}
 /* They take turns. */
 #word:not(.show),.telling #prompt,#prompt.hers,.telling .strap:not(.test) .above,.lower:has(#cue:not(:empty)) .strap:not(.test) .above{display:none}
 .hud-off #word{display:none}

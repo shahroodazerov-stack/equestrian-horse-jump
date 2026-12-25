@@ -67,7 +67,7 @@ function lines():Line[]{
  const last=quickCourse(),said=now(),begun=riding()?'':resumable(),next=begun&&said.act==='ride'?{act:'resume',name:tr`Ride`,fact:begun}:said,site=['first-night','night-off','night-home'].includes(next.act)?5:next.act==='ride'?last.circuit?.site:undefined,ride:Line={...next,film:filmOf(site)}
  return [...(riding()?[season(),ride]:[ride,season()]),{act:'rides',name:tr`All rides`,fact:open_()?todayLine(true).name+': '+todayLine(true).fact:tr`${stops.length} arenas and ${trails.length} landscapes`,film:'rome'},two(),{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`}]
 }
-const two=():Line=>({act:'duel',name:tr`Two riders`,fact:tr`One computer, in turns`,film:'paris'})
+const two=():Line=>({act:'duel',name:tr`Two riders`,fact:input.device==='touch'?tr`One screen, in turns`:tr`One computer, side by side`,film:'paris'})
 // The class of the day is for those who know the way round.
 const open_=()=>nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
 // Everything that can be ridden. The place that is named is the place one sees.

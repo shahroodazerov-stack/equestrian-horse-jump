@@ -1,14 +1,17 @@
 // In the ring: one word after each fence and why, and the prompt before the next
 // one. Both are one line over the strap, always in the same place, and they take
 // turns.
-import {Happens} from '../../content/ride-events'
+import {Happens,unpackAssists} from '../../content/ride-events'
 import {app} from '../app/state'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
-import {aidsOf} from './aids'
+import {aidsOf,helpNow} from './aids'
 import {lessonFrame} from './lesson-page'
 import {fenceFrame} from './fence-again-page'
-import {falls,instead,judge,liftOf,phrase,words,type Judged} from './verdict'
+import {falls,instead,judge,kindly,liftOf,phrase,words,type Judged} from './verdict'
+import {spoken} from '../app/format'
+import {holdsBack,wide} from './steer-cue'
+import {tooNear,wideStep} from './before-wide'
 import {say,tr} from '../../content/text'
 let shown:Judged|undefined,left=0
 export function hush(){shown=undefined;left=0;const w=document.getElementById('word');if(w)w.className='';document.getElementById('hud')?.classList.remove('telling')}
@@ -16,7 +19,9 @@ function put(j:Judged){
  const line=document.getElementById('lower');if(!line)return
  const again=!!shown&&left>0&&shown.tick===j.tick&&shown.index===j.index
  // Who still learns wants to hear that it was right. Later nobody says it.
- if(j.good&&app.lessonAt<0&&app.disk.rides.length>4)return
+ // Where the horse chooses the distance nobody is blamed for it.
+ const help=unpackAssists(helpNow(app.run)),soft=help.eye===2?kindly(j,!help.takeOff):undefined
+ if((soft?soft.plain:j.good)&&app.lessonAt<0&&app.disk.rides.length>4)return
  let w=document.getElementById('word')
  if(!w){w=document.createElement('div');w.id='word';w.setAttribute('aria-hidden','true');line.prepend(w)}
  // One thing at a time. A good spot with something else wrong is not called good, and only a
@@ -26,13 +31,14 @@ function put(j:Judged){
  const young=app.lessonAt<0&&app.disk.rides.length<=4
  const bad=!!j.fault,off=j.why==='none'||app.lessonAt===0&&!bad?'':phrase(j.why),hit=bad||j.word==='lucky'
  // Whoever rides with the marks also reads what to do the next time, a little longer.
- // With the whole help for the distance the horse chooses it, and no key of his would change that.
- const hers=aidsOf(app.cfg).eye===2&&['wide','inside','deep','long','distance'].includes(j.why)
- const next=bad&&!hers&&(young||aidsOf(app.cfg).marks)&&app.lessonAt<0?instead(j.why):''
- const kind=young&&!hit&&off?hers?'':instead(j.why):undefined;if(kind==='')return
+ // Where the horse chooses the distance (`soft`) no spot is blamed at all: verdict.ts, kindly().
+ const near=holdsBack(app.run)&&tooNear.includes(j.why);if(near&&j.word==='rail'&&j.why!=='deep')wide.fell()
+ const next=near&&bad?spoken(wideStep(j.why)):bad&&(young||aidsOf(app.cfg).marks)&&app.lessonAt<0?instead(j.why):''
+ const kind=!soft&&young&&!hit&&off?instead(j.why):undefined;if(kind==='')return
  const one=kind??(!hit&&off||say(words[j.word])),why=hit&&!young&&off!==one?off:''
- w.innerHTML=`<b>${one}</b>${why?`<span>${why}</span>`:''}${next?`<em>${next}</em>`:''}`
- if(!again)left=next?3.2:kind?2.4:bad?1.8:1.4
+ const told=soft?young?{...soft,why:''}:soft:{one,why,next}
+ w.innerHTML=`<b>${told.one}</b>${told.why?`<span>${told.why}</span>`:''}${told.next?`<em><i>${told.next}</i></em>`:''}`
+ if(!again)left=told.next?3.2:kind?2.4:bad?1.8:1.4
  w.className='show'+(bad?' fault':'');shown=j
  document.getElementById('hud')?.classList.add('telling')
 }

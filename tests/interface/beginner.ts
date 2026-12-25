@@ -86,7 +86,7 @@ export class Beginner{
   if(to>(own?.75/rate:.45))this.aimed=false
   if(this.aimed)return
   if(!this.plan)this.plan=.17+this.within(-1,1)*Math.max(.09,.24-.02*this.legs)*this.steady
-  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap(this.one??'jump',own?/longer, once a/.test(h?.text??'')?this.within(.2,.32):this.within(.1,.2):.09);if(h&&clock>=h.at&&/\{collect\} and give, once a stride/.test(h.text))this.hold('collect',clock+this.within(.2,.3))}
+  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap(this.one??'jump',own?/longer, once a/.test(h?.text??'')?this.within(.2,.32):this.within(.1,.2):.09);if(h&&clock>=h.at&&/\{collect\} (?:and give, once a stride|with each squeeze)/.test(h.text))this.hold('collect',clock+this.within(.2,.3))}
  }
  // Told to go with him, he waits for the horse to leave the ground: twice too late, and
  // then he sees it coming.

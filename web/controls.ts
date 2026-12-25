@@ -107,7 +107,7 @@ const legs=165
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
- private thumb=new Heading();private repeat=0;private heading='';private pulled=false;private backing=false
+ private thumb=new Heading();private repeat=0;private turned=0;private heading='';private pulled=false;private backing=false
  private body=new Body();private pad25=noPad();private lean=0
  // The buttons of the other controllers. When the one in charge was last used, whether anybody
  // has given an aid in this ride, and for how many pictures each has ridden, the keys as -1.
@@ -123,6 +123,8 @@ export class Input{
  heard=(_button:number)=>{} // A button came while the page of the controls waits for one.
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
+ // Where two ride at once each has a device of his own: a controller by its number, or -1 for keys.
+ only?:number
  // Somebody else sits beside the one who rides and has a controller or the keyboard too.
  shared=()=>false
  // A new ride: nobody has the reins yet.
@@ -210,12 +212,19 @@ export class Input{
   c[6]=this.cfg.help;c[7]=(spec===4||Math.abs(spec)===5)?spec:h('jump')&&spec>0&&spec<=3?spec:0
   return c
  }
+ // What is pressed on a controller now has been answered already, and says nothing on the next page.
+ answered(){for(const g of navigator.getGamepads?.()??[])if(g?.connected){const v=g.buttons.map(b=>b.pressed);this.others.set(g.index??0,v);if((g.index??0)===this.index)this.prev=v}}
  stick(x:number,y:number){return stick(x,y,this.cfg)}
  // Which controller counts. On the pages it is the one that was pressed last. In a ride it is
  // the rider's, and another one takes over once his has rested, as at the start, when it is
  // the other one's turn. The press that takes over counts as well.
  private holder(ride:boolean){
   const now=performance.now(),all=[...navigator.getGamepads?.()??[]].filter(g=>!!g?.connected) as Gamepad[],at=(g:Gamepad)=>g.index??0
+  if(this.only!==undefined){
+   const own=all.find(g=>at(g)===this.only)
+   if(own){this.pad=own.id;this.index=this.only}else if(this.pad){this.pad='';this.index=-1;this.prev=[];this.clear();this.action('lost')}
+   return own
+  }
   if(this.pad&&!all.some(g=>at(g)===this.index)){
    // It is gone. Whoever rides with the keys goes on as if nothing had happened.
    const his=this.device==='pad';this.pad='';this.index=-1;this.prev=[];this.pad25=noPad()
@@ -292,9 +301,11 @@ export class Input{
    // One hand on the right half has only that stick.
    const at=only?.own?sticks(this.cfg).steer:0,sx=pad.axes[at]||0,sy=pad.axes[at+1]||0
    const way=directions.find(([i,sign,k])=>v[i]||(k==='go-up'||k==='go-down'?Math.abs(sy)>=Math.abs(sx)&&sy*sign>.55:Math.abs(sx)>Math.abs(sy)&&sx*sign>.55))?.[2]??''
-   const now=performance.now()
-   if(way!==this.heading){this.heading=way;this.repeat=now+380;if(way)this.action(way)}
-   else if(way&&now>this.repeat){this.repeat=now+95;this.action(way)}
+   // The time it has been held is counted in pictures, 50 ms for each at the most: when the page
+   // hangs while it is down, one short press is still one line.
+   const now=performance.now();this.repeat-=Math.min(50,now-this.turned);this.turned=now
+   if(way!==this.heading){this.heading=way;this.repeat=380;if(way)this.action(way)}
+   else if(way&&this.repeat<0){this.repeat=95;this.action(way)}
   }
   this.prev=v
  }
