@@ -107,7 +107,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // Strung out. No spring in him: he goes flat and low over the ground, neither up nor down, neck and head sink out of
  // sight before the rider, the hind feet are left behind and drag out from under the tail, which is a dead rope between the quarters.
  // With the rider up off his back the neck does not sink as far: his hands go forward with it, and there they end.
- add(m,long,{neck:-.330+.150*clip(s[Aid.Weight]),head:.270,chest:-.040,up:-.095,pitch:-.006,tuck:-.200,sink:.012+.085*high,arch:-.006,step:-.30,under:-.12,trail:.17,ahead:.085,bounce:-.20,crest:-.010,clamp:.55,lilt:-.60})
+ add(m,long,{neck:-.240+.110*clip(s[Aid.Weight]),head:.270,chest:-.040,up:-.095,pitch:-.006,tuck:-.200,sink:.012+.085*high,arch:-.006,step:-.30,under:-.12,trail:.17,ahead:.085,bounce:-.20,crest:-.010,clamp:.55,lilt:-.60})
  m.curl[0]-=.25*long;m.curl[2]-=.25*long
  // On the forehand. He runs away downhill, flat and hasty: withers and rider have sunk in front and hardly go up and
  // down any more, the croup stands higher than the saddle cloth through the whole of the stride, and every forefoot that
@@ -120,7 +120,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // be a camera that slips. Every horse of the core hangs by up to .55 when nobody takes the reins up,
  // and lets go of it within a stride when somebody does: so this one alone comes in later than the others. The neck is held straight in front of him, or it would be the sign of a rein.
  const g=hang
- add(m,g,{bank:.225,aside:.120,bend:.17,face:.05,tilt:.14,swing:-.105,yaw:-.120,roll:.075})
+ add(m,g,{bank:.085,aside:.030,bend:.20,face:.05,tilt:.10,swing:-.105,yaw:-.080,roll:.035})
  add(m,Math.abs(g),{neck:-.035,head:.055,up:-.034,jaw:.14,step:-.08})
  m.ears[g>0?1:0]-=.35*Math.abs(g)
  if(cross){
