@@ -37,6 +37,8 @@ import {wayside} from './nature/wayside'
 import type {Impression} from './footing'
 import {settle,type Field} from './wild-homes'
 import {footpaths} from './nature/park'
+import {planOf} from './nature/moments'
+import {wayOf} from './nature/progress'
 import {lavender,rowAt,tilled,widened} from './lavender'
 
 const deg=Math.PI/180
@@ -431,21 +433,21 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
 export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
- const homes=settle(root,r,sun,low),fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[],near=wayside(root,r,low),plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);trunks(r,plan)
+ const homes=settle(root,r,sun,low),own=planOf(c.land);own?.claim?.(r,homes.keep,homes.trees,low);const fields=widened(r,homes.fields,homes.keep),meadows=pastures(r,homes.keep),stud=c.land==='bluegrass'||c.land==='alps'?paddocks(r,homes.keep):[],near=wayside(root,r,low),plan=woods(r,homes.keep,[...homes.trees,...near.pines.map(o=>({...o,near:true}))],low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun);tread(r);trunks(r,plan)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=ranged(c.land)?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,clock,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const dye=new T.Color(),wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees',tint:p=>dyeOf(c.land!,p,dye),strand:riverOf(c)!.l.strand}),relics=relicsOf(root,r,low,({jungle:1,autumn:.8,heather:.7,blossom:.6,alps:.45,bluegrass:.45} as Record<string,number>)[c.land!]??.1),plants=ground(sc,r,wood,fields,low)
  lavender(root,r,fields,clock,low)
  const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny,fields.length?tilled(r,fields):undefined):undefined;void map
  let tick=0
- const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
+ const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))],near.perches),herd=mares(root,r,stud,clock,low);const moment=own?.raise({root,r,way:wayOf(r),sun,key,sky:rig.sky,clock,low});root.userData.moment=moment;life.roam(V(c.spawn[0],2,-c.spawn[1]));herd?.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  const see=sight(root)
- return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position)}},
+ return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);relics?.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position);herd?.roam(camera.position);moment?.roam?.(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
   finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:2.2,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
   // Under the crowns leaves and petals fly from the hooves. In the open there are none: thrown.ts throws soil and torn grass there.
   tread(m:Impression){if(kick&&wood(m.x,m.v)>.16)kick.strike(m);hoofs.push(m);if(hoofs.length>400)hoofs.splice(0,200)},settle(){kick?.clear();hoofs.length=0},
-  step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);herd?.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
+  step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);herd?.meet(s);moment?.step(tick/120,s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
 }
 void trailOf
