@@ -35,7 +35,7 @@ export class Booth{
  step(s:Float32Array,against?:(gate:number)=>Moment['against'],lost=false):Moment[]{
   this.reader.step(s)
   const list=this.reader.take();if(against)for(const m of list)if(m.kind==='clear'||m.kind==='land'){const to=against(m.gate);if(to)m.against=to}
-  this.talk.lost=lost;this.talk.hear(list,s[0]);return list
+  this.talk.stray(lost,s[0]);this.talk.hear(list,s[0]);return list
  }
  // The word about the result, for the seconds after the finish, and the words to the
  // deciding fence when that is shown again.

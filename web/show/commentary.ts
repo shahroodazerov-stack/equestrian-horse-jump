@@ -156,7 +156,9 @@ export class Commentary{
  private topics=new Set<string>()
  private homed=new Set<number>()
  // He is riding beside his line: then nobody says how well it is going.
- lost=false
+ private lost=false
+ // It is said when it happens, whatever they had planned for later.
+ stray(lost:boolean,now:number){if(lost&&!this.lost)this.think=Math.min(this.think,now+12);this.lost=lost}
  private groups:Partial<Record<Group,number>>={}
  private jump?:Jump
  private prior?:Jump
