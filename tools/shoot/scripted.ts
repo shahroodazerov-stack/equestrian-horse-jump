@@ -9,6 +9,7 @@ import {coursesAt,tracks} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import {traitsOf} from '../../content/horses'
 import {trails} from '../../content/country'
+import {parts} from '../../content/stretch'
 import {trailsBefore} from '../../content/country-before'
 import {coreFile,newest} from '../../web/riding-core'
 import {Happens,packAssists,presets} from '../../content/ride-events'
@@ -35,7 +36,7 @@ export function ridden({rider='good',seed='1',ring,land,before,most=1e9,version=
  if(rider==='paces')return paces(version,grip)
  if(rider==='balk')return balk(version,+seed)
  if(rider==='guided')return guided(land??202,before)
- const place_=land!==undefined?(before&&trailsBefore.find(t=>t.id==='cross-'+trails[land-200].land)||trails[land-200]):site!==undefined?raised(coursesAt(site)[0],tall??150):ring===undefined?schooling:tracks[ring],c=rails?{...place_,g:place_.g.map(q=>q.h>0?{...q,h:rails}:q)}:place_,stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
+ const place_=land!==undefined?(before&&trailsBefore.find(t=>t.id==='cross-'+trails[land-200].land)||(land>=300?parts[land-300]:trails[land-200])):site!==undefined?raised(coursesAt(site)[0],tall??150):ring===undefined?schooling:tracks[ring],c=rails?{...place_,g:place_.g.map(q=>q.h>0?{...q,h:rails}:q)}:place_,stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
  const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)}}),man=new Rider(c,timed(skill,version),String(seed))
  let gave=0,lets=false
  const hand=()=>{const k=man.ride(r.s);if(stop&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){
