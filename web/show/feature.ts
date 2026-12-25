@@ -143,8 +143,9 @@ function turn(){
   if(app.screen!=='replay'||app.play&&app.seekSpeed===1)speaker.step(words,at);else speaker.stop()
   // He canters on after the finish, and what is left of the words goes with him to the page.
   if(over){ended=at;over=performance.now()}
- }else if(over&&app.screen==='honour'){
-  // At the prize-giving one man speaks, and it is the announcer.
+ }else if(over&&(app.screen==='honour'||app.screen==='home')){
+  // At the prize-giving one man speaks, and it is the announcer. On the main menu nobody hears the
+  // ring that he has left.
   over=0;speaker.clear()
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside);words=unseen(words,ended)}
