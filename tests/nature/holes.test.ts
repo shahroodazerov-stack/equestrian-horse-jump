@@ -48,7 +48,11 @@ const sand=visit(coursesAt(5)[0],5,0,true),land=trails.find(t=>t.land==='autumn'
  holes.follow(turf,end);assert.equal(geo.instanceCount,turf.count);const tilt=geo.getAttribute('tilt') as T.InstancedBufferAttribute,version=tilt.version;holes.follow(turf,end);assert.equal(tilt.version,version)
  for(let k=0;k<turf.count;k++){const p=turf.print(k);assert.ok(Math.abs(tilt.getX(k)-groundAt(land,p.x,p.v)-.05)<1e-4)}
  const s=T.ShaderLib.standard,shader={uniforms:{} as Record<string,T.IUniform>,vertexShader:s.vertexShader,fragmentShader:s.fragmentShader};(holes.mesh.material as T.Material).onBeforeCompile(shader as never,undefined as never)
- for(const word of ['water_=smoothstep','soil*.44,water_','sun_,cut','sl=slope'])assert.ok(shader.fragmentShader.includes(word),word)
+ for(const word of ['water_=smoothstep','soil*.30,water_','sun_,cut','sl=slope'])assert.ok(shader.fragmentShader.includes(word),word)
+ // The piece faces up, or the sun never reaches it. And a hole lies below nought: the larger of it and of something that
+ // fades to nought would fill it, so a clod may only be set where there is one.
+ {const at=geo.getAttribute('position'),ix=geo.index!,put=(i:number)=>{const X=at.getX(ix.getX(i)),Y=at.getY(ix.getX(i));return new T.Vector3(.3*X-.95*Y,0,.95*X+.3*Y)};for(let i=0;i<ix.count;i+=3){const a=put(i);assert.ok(put(i+1).sub(a).cross(put(i+2).sub(a)).y>0,'a print faces down')}
+  assert.ok(!/[^)]h=max\(h,/.test(shader.fragmentShader),'a hole is filled up')}
  // Mud runs back behind the hoof: the picture is told when the hoof left and how much of the hole goes, and counts on by itself.
  const mud=ridden(land,x,v,{grip:.6,deep:.6,wet:1,passes:40}),how=geo.getAttribute('how') as T.InstancedBufferAttribute;holes.clear();holes.follow(mud,end);let closing=0
  for(let k=0;k<mud.count;k++){const p=mud.print(k),z=how.getZ(k);if(!p.closes||!p.to){assert.equal(z,0);continue}closing++;assert.equal(Math.floor(z),p.to);assert.ok(Math.abs(z%1-p.closes)<.01)}

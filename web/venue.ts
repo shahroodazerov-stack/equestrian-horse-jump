@@ -121,7 +121,7 @@ export function* venueInParts(sc:T.Scene,asked:Course,performanceMode=false,cine
   clear(){court.clear();spray.clear();fragments.count=0}
  }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
  const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:c.land?waterAt(c,x,v)!+.01:field(c,x,-v)+.062}:
-  {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)},c.home,sandAt(c))
+  {ground:court||c.land==='shore'?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)},c.home,c.land==='shore'?[1.02,.92,.74]:sandAt(c))
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
  const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}

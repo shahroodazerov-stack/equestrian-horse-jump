@@ -219,8 +219,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
   camera.updateMatrix()
-  land.blades?.update(s,camera.position)
-  land.beds.select(camera,lines()*tier.plants)
+  // What grows stands round the lens that is looking, also when somebody else has lent one.
+  {const looks=guest?.eye??camera;land.blades?.update(s,looks.position);land.beds.select(looks,lines()*tier.plants)}
   land.selectSockets(camera,lines())
   sight?.arrange(guest?.eye??camera)
   trickle?.()
