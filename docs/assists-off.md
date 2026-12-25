@@ -88,6 +88,10 @@ on the keyboard, 12 rounds each (`W=good/club tools/riding/six.ts`).
 | Mistral, large and quick | 59 % | 8.7 | 77.9 | 9 | .67 |
 | Vesper, who looks | 50 % | 2.5 | 76.4 | none, but 4 fences a round are looked at | .41 |
 
+Selene isn't unfair, she wants a leg that means it. Over 32 rounds each with the club's helps, a good rider is clear in 22 % with his
+usual leg, in 41 % when every press is a full one, and in 6 % with a soft one. On the keyboard it is 13, 19 and 0 %. With every help
+off a full leg at every stride is too much: 3 % against 59.
+
 ## Still without weight
 
 - The very last leg before take-off: nothing at either height, because he has power to spare or jumps on his own.
