@@ -315,7 +315,8 @@ export function strandDepth(strand:Strand){
 // Single hairs: feelers, and what escapes from a plait. From the rail each is
 // far finer than a pixel. It is drawn a pixel wide, covers only its true
 // share of it and goes before that share is too small to see.
-// kept: how much of their length is left by the scissors, which take some of them off altogether. glint: how much of the light it throws back.
+// kept: how much of their length is left by the scissors, which take some of them off altogether. glint: how much of the light it
+// throws back; one that shines is drawn to its very end, or a feeler three steps away was a stubble.
 export function single(color:T.ColorRepresentation,kept=1,glint=.5){
  const m=new T.MeshStandardMaterial({color,roughness:.5});m.alphaToCoverage=true
  m.onBeforeCompile=shader=>{
@@ -323,14 +324,14 @@ export function single(color:T.ColorRepresentation,kept=1,glint=.5){
    {
     // Half a pixel at this distance against half the width of the hair.
     float half_=-(modelViewMatrix*vec4(transformed,1.)).z/(projectionMatrix[1][1]*900.),own_=.0006*color.a;
-    transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0016,.0006,half_)${kept<1?`*step(color.r,${(.35+kept*.65).toFixed(3)})`:''},color.g);
+    transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,${glint>.5?'step(1e-6,own_)*max(.36,own_/(half_*.8))':'own_/(half_*.8)'})*smoothstep(.0016,.0006,half_)${kept<1?`*step(color.r,${(.35+kept*.65).toFixed(3)})`:''},color.g);
    }`)
   // Too fine to be seen is decided for each point of the picture. Decided for each corner, a lash
   // whose tip had gone and whose root had not was drawn from the eye to the middle of the picture.
   // A hair is no mirror at a flat angle: with the sun beside it, it stood there as a white dot.
   shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(share.x<.04)discard;'+(kept<1?`if(share.y>${kept.toFixed(3)})discard;`:'')+'diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>\n material.specularColor*=${glint.toFixed(2)};material.specularF90*=${(.24*glint).toFixed(2)};`)
  }
- m.customProgramCacheKey=()=>'single-hair-4-'+glint+(kept<1?kept.toFixed(3):'')
+ m.customProgramCacheKey=()=>'single-hair-5-'+glint+(kept<1?kept.toFixed(3):'')
  return m
 }
 // From five metres on (three through the wide lens he is ridden with) nothing of such a hair is left, and still every bundle of them was

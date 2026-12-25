@@ -87,7 +87,7 @@ export const builds:readonly Readonly<Build>[]=[
  // Selene: round, a schooled topline. A long quiet head with a straight, strong nose, a deep soft cheek, large ears that hang a little, and a calm eye under a heavy lid.
  of({neck:.40,crest:.95,reach:.2,topline:.8,quarters:.45,belly:.2,barrel:.2,face:.45,head:.30,coarse:.42,brow:.05,dry:-.35,jowl:.80,muzzle:.42,nostril:.40,lip:.50,throat:1,poll:.8,eye:.15,low:-.10,bulge:-.05,ear:.40,shell:.55,apart:.60,tips:.30,lid:.85,slack:.12,lop:.75,turned:.45}),
  // Mistral: heavy, big bone. A long deep head with a roman nose, a square muzzle with a big lip that hangs, a small deep eye, wide ears that hang out.
- from('pony',.62,{neck:.9,crest:.6,reach:-.15,belly:.9,bone:1,croup:-.6,feather:.35,head:.75,coarse:.85,brow:.1,face:1.15,dry:-.1,jowl:.55,muzzle:.72,nostril:.25,lip:.40,throat:1,poll:-.4,eye:-.95,low:-.45,bulge:-1,ear:.25,shell:.9,apart:.6,tips:-.2,lid:.45,slack:.60,lop:.9,turned:.5}),
+ from('pony',.62,{neck:.9,crest:.6,reach:-.15,belly:.9,bone:1,croup:-.6,feather:.35,head:.75,coarse:.85,brow:.1,face:1.15,dry:-.1,jowl:.55,muzzle:.72,nostril:.25,lip:.40,throat:1,poll:-.4,eye:-.95,low:-.45,bulge:-1,ear:.25,shell:.9,apart:.6,tips:-.2,lid:.45,slack:.35,lop:.9,turned:.5}),
  // Vesper: dry and tight, high behind. A short wedge from the broad forehead to a small shut mouth, dished, the worried eye, ears wide apart that are never still.
  from('thoroughbred',.55,{withers:.8,topline:-.6,neck:-.35,crest:-.35,reach:.35,croup:.5,head:-.10,coarse:-.02,brow:.12,face:-.45,dry:.60,jowl:-.25,muzzle:-.12,nostril:.45,lip:-.45,throat:-.8,poll:.1,eye:.12,low:-.35,bulge:.20,ear:.35,shell:.05,apart:.30,tips:.45,lid:-.6,worry:1,lop:-.1,listens:.9})
 ]

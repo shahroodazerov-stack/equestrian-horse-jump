@@ -41,7 +41,7 @@ export const known:readonly Marks[]=[
   brow:[-.38,1.12],rubbed:.1,bleach:.2,feelers:.45,cloud:[1.9,5.2,3.3]}),
  // Mistral: a horse that has lived outside. Scars, girth galls, a mane like a hedge.
  of({whorls:[[1.292,1.888,-.014,.034],[1.258,1.925,.020,-.022],[...neck(.72,1.62,-1),.046],[...neck(.88,1.76,1),-.040],[...flank(-.45,1.28,1),.046]],scars:[[.60,1.40,.235,.095,.0045,-52],[.650,.545,-.19,.034,-.0090,84],[-.62,.95,.23,.055,.0040,14]],rubs:[[.455,1.61,-.085,.030],[.462,1.59,.095,.022],[.335,.92,-.17,.030],[.30,.95,.19,.018]],nick:[1.249,2.150,-.134,.0070],
-  other:[[.03,.12],[.40,.52],[.86,.93]],brow:[.45,1.35],rubbed:.75,bleach:.85,cloud:[4.4,3.9,6.1]}),
+  other:[[.03,.12],[.40,.52],[.86,.93]],brow:[.45,1.10],rubbed:.75,bleach:.85,cloud:[4.4,3.9,6.1]}),
  // Vesper: four white feet, none like the other, black spots in three of them.
  of({whorls:[[1.275,1.915,-.008,.022],[...neck(.92,1.85,-1),-.030],[...neck(.84,1.74,1),.032],[...flank(-.42,1.31,-1),.036],[...flank(-.44,1.27,1),-.042]],scars:[[-.86,1.10,.17,.048,.0036,-12],[.665,.30,-.185,.020,-.0050,80]],rubs:[[.448,1.615,.080,.020],[-.40,1.53,-.12,.024]],
   socks:[.034,-.022,-.030,.028],spots:[.9,.3,.0,.65],brow:[.55,.75],rubbed:.2,bleach:.4,feelers:.7,cloud:[8.8,2.4,5.0]})
@@ -92,7 +92,9 @@ export const markPars=`
    vec2 q=vec2(dot(d,u),dot(d,v));if(!brow_&&q.y>0.)q.y*=.45;
    float r=length(q),g=exp(-r*r/(wide*wide)*1.1);vec2 o=q/max(r,.0004),t=vec2(-o.y,o.x)*sign(w.w);
    vec2 way=normalize(t*(.75-.35*smoothstep(0.,wide,r))+o*.75);
-   lay_=mix(lay_,u*way.x+v*way.y,smoothstep(.12,.55,g));whorlHere=max(whorlHere,g);whorlTurn+=way*g*smoothstep(0.,.22*wide,r);
+   // Where the new way runs against the old one, half of each is nothing, and the hair turned round from one point to the next: on a black
+   // forehead that was a straight edge of light above the whorl. It goes round by the side.
+   float in_=smoothstep(.12,.55,g);vec3 to_=u*way.x+v*way.y;lay_=mix(lay_,to_,in_)+(brow_?u:v)*sign(w.w)*4.*in_*(1.-in_)*.7*smoothstep(.1,-.9,dot(normalize(lay_),to_));whorlHere=max(whorlHere,g);whorlTurn+=way*g*smoothstep(0.,.22*wide,r);
   }
   return normalize(lay_+vec3(1e-5));}
  // Skin that healed: a thin ridge with white hair, or a bare dark one with none.

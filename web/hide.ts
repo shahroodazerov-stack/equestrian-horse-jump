@@ -238,9 +238,9 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     }
     // Under the forelock it is dark: the hair stands off the forehead between the ears, comes down to it lower and ends in locks
     // with light between them. foretop: to which side it falls, how long it is, and whether it hangs loose at all.
-    if(foretop.z>0.&&R.x>1.10&&R.y>1.78){
+    if(foretop.z>0.&&R.x>1.10&&R.y>1.60){
      float down_=(2.075-R.y)/(.245*foretop.y),out_=R.z-foretop.x*.055*down_,lock_=cloud3(vec3(out_*95.-9.*down_,1.7+down_*.9,cloudOwn.x*3.))-.5;
-     under_f=foretop.z*smoothstep(-.12,.10,down_)*smoothstep(1.04+.75*lock_,.45+.75*lock_,down_)*smoothstep(mix(.052,.088,clamp(down_,0.,1.)),.022,abs(out_)+.030*lock_);
+     under_f=foretop.z*smoothstep(-.12,.10,down_)*smoothstep(1.04+.75*lock_,.45+.75*lock_,down_)*smoothstep(1.62,1.74,R.y)*smoothstep(mix(.052,.088,clamp(down_,0.,1.)),.022,abs(out_)+.030*lock_);
      hideAO=min(hideAO,1.-.58*under_f);
     }
     // Where the hair of the head is so thin that the skin shines through: round the eye, most before and over it, in the
@@ -900,7 +900,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1)))))*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-52'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-54'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k){fold(k,bend);const g_=(o as T.Mesh).geometry;haunch(k,g_,film.hind);sizes(g_,film.hindSize);if(o.castShadow&&!(o as T.SkinnedMesh).customDepthMaterial)haunchShadow(o as T.SkinnedMesh);film.gape.value=gape(k);film.ears.set(earsOf(k));if(joint.value<0){joint.value=k.bones.findIndex(b=>b.name==='Jaw');earJoint.value=k.bones.findIndex(b=>b.name==='LEar')}}feel(o as T.Object3D,film.face)}
   material.onBeforeRender=read
@@ -911,7 +911,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-52-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-54-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
