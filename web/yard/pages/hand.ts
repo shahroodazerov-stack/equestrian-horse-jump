@@ -48,7 +48,7 @@ async function build(mine:number){
   const v=app.view,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
   set=s;play=flank(s,models.light??models.full,{mare:mare(),kick:kicker(w!.due),say:k=>{if(k==='moved')speak(words.moved(),2600)},hears:k=>{
-   if(k==='thump'){hear?.thud(.62,0);const g=navigator.getGamepads?.().find(q=>q?.connected);if(g)rumble(g.index,'land',app.cfg.rumble)}else hear?.play('blow',.34,-.3,.86)
+   if(k==='thump'){hear?.thud(.62,0);rumble(input.motor,'land',app.cfg.rumble)}else hear?.play('blow',.34,-.3,.86)
   }})
   await s.ready().catch(()=>{});if(mine===turn)running=true;app.lastView=0
  }catch(error){console.error(error);if(mine===turn){document.body.classList.remove('flank-dark');end(words.end())}}

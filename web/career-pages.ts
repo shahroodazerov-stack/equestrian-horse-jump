@@ -71,6 +71,7 @@ import {held} from './show/honour/when'
 import {because} from './yard/effect'
 import {eveningDue} from './yard/evening'
 import {gate as homeAtNight} from './yard/homecoming/rules'
+import {planned} from './yard/rides'
 import {evening as evenings} from '../content/yard/evening'
 import {keep} from './career/memory'
 import {lastHere,mark,named,ringNames,ringsLine} from './career/pages/wall'
@@ -79,6 +80,7 @@ import {yearOf} from '../content/season-walls'
 import * as P from './career/photos/page'
 import {albums} from './career/album/books'
 import * as D from './career/photos/desk'
+import {forget} from './career/photos/store'
 import {ratingName} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
@@ -150,6 +152,7 @@ export function careerPages(h:Host){
  const books=albums({life,memory,page:h.page,toast:h.toast})
  // The weeks at home: the trainer, a guest, the line of the next show. See career/home.
  const hosts=atHome({life,memory,plan,desk:now,drill:()=>drill(),flag:t=>fl(t),time:h.time,ride:(c,look,tired)=>{warming=session=trying=undefined;h.store();h.prime(c,look);h.ride(c,tired,0)}})
+ planned.of=()=>h.disk().career?.state?hosts.week():[]
  // What is wrong and what can be done. An old flaw of a horse is not told every
  // week: it stands on the page of that horse, where `asked` looks at it alone.
  let asked=0
@@ -990,7 +993,7 @@ export function careerPages(h:Host){
    else if(x==='new')founding('career')
    // Bought tack and the places of the single rides belong to the player, whichever career is ridden.
    else if(is('switch')){const d=h.disk(),q=d.parked![n];d.parked=[c,...d.parked!.filter(p=>p!==q)];d.career={...q,places:c.places,...(c.owned?{owned:c.owned}:{})};tab=0;picked='';rider=-1;taking=[];go(open)}
-   else if(is('drop')){if(wasSure===x){const d=h.disk();d.parked=d.parked!.filter((_,i)=>i!==n);if(!d.parked.length)delete d.parked;go(record)}else{sure=x;record()}}
+   else if(is('drop')){if(wasSure===x){const d=h.disk();forget(d.parked![n]);d.parked=d.parked!.filter((_,i)=>i!==n);if(!d.parked.length)delete d.parked;go(record)}else{sure=x;record()}}
   }
   if(had)ui.querySelector<HTMLElement>(`[data-act="${a}"]`)?.focus({preventScroll:true})
   return true
