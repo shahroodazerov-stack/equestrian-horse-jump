@@ -47,6 +47,14 @@ export const split=[
   m3:['One shorter turn and that’s the other way round.',{mateDown:[.01,1.2],clean:true},'sum',5],
   m4:['Four seconds for a rail, and it was there to be won.',{cheap:true},'sum',6],
   m5:['Come on, once more, that’s only one stride too many.',{mateDown:[.01,.6],clean:true},'sum',5],
+  m7:['Oh, I like that, side by side and nobody gives up.',{mateUp:[.01,1]},'sum',5],
+  m8:['That’s how you ride against somebody.',{mateUp:[.5,40],clean:true},'sum',4],
+  m9:['You don’t look across, you just ride your own line.',{mateUp:[.5,40]},'sum',4],
+  m10:['That one hurts, it was right there.',{mateDown:[.01,1.2],clean:true},'sum',5],
+  m11:['I’d go straight back in and ride that again.',{mateDown:[.01,2.5],clean:true},'sum',4],
+  m12:['Watch where the other one turns, and then turn there too.',{mateDown:[1.2,40],clean:true},'sum',3],
+  m13:['There’s time to find at the start, there always is.',{mateDown:[1.2,40],clean:true},'sum',3],
+  m14:['Just that one pole, and nothing wrong with the pace.',{cheap:true},'sum',6],
   m6:['It was all a bit wide, and the other one never waits.',{mateDown:[1.2,40],clean:true},'sum',3]
  }),
  // After a pole the display turns to somebody with as many, or to whoever has one more.

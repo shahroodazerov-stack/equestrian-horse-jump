@@ -53,9 +53,9 @@ for(const site of [3,4,5,8,1,21])for(const [i,r] of klass(site,site%2+1,3,site+9
  const time=Math.round((Math.round(m.clock*100)/100+m.faults!-d)*100)/100,said=comment(en,r.c,{...one,timed:true,beside:{name:'Ana Lane',time}},site+i,reader.moments,fresh(),9,8).said.filter(q=>q.group==='end'||q.group==='sum')
  for(const s of said)if(/m\d+$/.test(s.id)){
   ends.add(s.id);const line=`${s.text} [${s.id}] with ${d} and ${m.faults}`
-  if(/Home ahead|beats Lane|is beaten|Test gets|still ahead|just went|win those/.test(s.text))ok(d<0,line)
-  if(/had it|Lane gets|Lane was quicker|other way round|once more|never waits/.test(s.text))ok(d>0,line)
-  if(/rail|One down/.test(s.text))ok(m.faults===4,line)
+  if(/Home ahead|beats Lane|is beaten|Test gets|still ahead|just went|win those|nobody gives up|ride against|look across/.test(s.text))ok(d<0,line)
+  if(/had it|Lane gets|Lane was quicker|other way round|once more|never waits|hurts|straight back|other one turns|time to find/.test(s.text))ok(d>0,line)
+  if(/rail|One down|one pole/.test(s.text))ok(m.faults===4,line)
   if(/Clear|beats/.test(s.text))ok(!m.faults,line)
   ok(!/Nothing between/.test(s.text)||!d,line)
  }
