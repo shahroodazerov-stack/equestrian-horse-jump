@@ -6,7 +6,7 @@ import {showing} from '../show/again'
 import {setAnthem,trial} from '../show/honour/stage'
 import {placeOf} from '../sound/place'
 import {onLoad} from '../view/load'
-import {hymn as whole,opening,prize,round,rounds} from './pieces'
+import {arrival,hymn as whole,opening,prize,round,rounds} from './pieces'
 
 const inClass=()=>(app.course.mode===0||app.course.mode===3)&&!!(app.course.entry||app.course.circuit)&&app.lessonAt<0&&!app.rehearsal
 // A small show has a clarinet and plucked strings, a big one the horns.
@@ -59,6 +59,14 @@ export function lapMusic():()=>void{
  })
  // They clap for him once more as he leaves, all at once and not in time.
  return ()=>{if(over)return;over=true;hands?.();songs?.close();setTimeout(()=>{if(songs?.playing==='lap')app.audio.greet(course,true,Math.round(course.limit)+1)},1300)}
+}
+// Somebody opens a show for the first time and the arena has the picture to itself. The
+// last of the marks is the second at which the letters come, and the last chord with them.
+// What comes back stops it, for whoever presses a key.
+export function arrivalMusic(marks:number[]):()=>void{
+ const songs=app.audio.songs;let over=false
+ void songs?.play('arrival',arrival(marks.at(-1)),marks.at(-1),()=>!over);void songs?.load('menu')
+ return ()=>{if(over)return;over=true;if(songs?.playing==='arrival')songs.end(.8,true)}
 }
 // Two bars cross the picture (web/show/replay/wipe.ts), and three notes of the harp go
 // with them. The third falls where the bars meet.

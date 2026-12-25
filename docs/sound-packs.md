@@ -12,8 +12,9 @@ Eight packs of short recordings play every rub, knock, rattle and fall of a pole
 | `sound/menu.flac` | slide 6, press 6, page 5, paper 6, back 5 | 0.2 MB |
 | `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 | `sound/nature.mp3` | Without an end, two each: stream, falls, surf, leaves, cicadas, insects, summer, rain, drum. Birds, 3 to 5 phrases each: 22 kinds. A yard: sweep 3, bucket 4, latch 3, hammer 3, tractor 2 | 4.4 MB |
+| `sound/world.mp3` | Round a show. Without an end, two each: harbour, city, nave, masts, cowbells, crickets. Events, 1 to 4 each: ferry, ship, copter, siren, bells, train, plane, wings, buoy | 2.7 MB |
 
-Decoded they take 130 MB, of which the open air has 71 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
+Decoded they take 167 MB, of which the open air has 71, the world round a show 37 and the stand 33. They are decoded once, when the sound starts, and never in a ride.
 
 Until a pack has loaded, or if it never does, the older sounds in `web/impacts.ts` and `sound/stride.wav` play at the same moments. Without `stand.mp3` there is no murmur, and the applause is a short patter of noise.
 
@@ -125,6 +126,19 @@ An ooh follows the biggest fence of a course when it was clear, a treble without
 - **Rain** can be heard: on the ground from −48 dB for a drizzle to −38 for a cloudburst, and on the umbrellas and the canvas round a ring. The birds sit in the leaves then.
 - **The ring at home** has no stand, no bell, no applause and no echo of a stadium. `web/sound/yard.ts` gives it what goes on there, each thing from its place in `web/home/plan.ts`: somebody sweeps in front of the barn for twenty seconds and then stops for forty, a bolt and a bucket at the half doors, on some turns the smith behind the barn or a tractor beyond the wood. A horse in the barn calls after him when he rides in. The trainer's voice comes from where she stands in the ring, up to 7 dB quieter and a little duller at the far end, and beside him again when the round is over.
 - **Beds** are loops of 10 to 24 s, a different stretch for each ear. In the file a tenth of a second of the other end lies on either side of each, because an MP3 comes back a few samples early or late.
+
+## Where one is
+
+`web/sound/world.ts` gives each of the 32 arenas and 8 landscapes what lies round it: the harbour, a ferry and a helicopter in New York, bells in Rome, halyards in Monaco, a goods train in Calgary, cowbells in St. Gallen, ship horns in Hamburg. No two places have the same list.
+
+- **One sound greets** whoever comes to a place, .7 s after the arena is there and 4 dB louder than later in the round. Before another four minutes the same place does not greet again. Pictures without a ride call `audio.arrive(course)`.
+- **Events** come round after 41 to 151 s, always from the same side, −37 to −50 dB. In a clear round nothing sounds before the last fence, for the stand does not either (`holds`).
+- **A hall** has the town behind its glass. In Paris a pigeon flies up under the roof now and then, and that one the hall answers.
+- **The echo of a hall** is a convolver with a room worked out in `web/reflections.ts`: 4.2 s in Paris, 2.3 s in Geneva, longer for low notes and far shorter for high ones. The rings outside keep their four echoes.
+
+## How a clear round grows
+
+From the middle of a clear round on, each fence is answered (`stir` in `ovation.ts`): a murmur that swells for a second at first, voices from all sides and a few hands near the end, 9 dB more from the first to the last. After each of them the stand is quieter than before (`talk` in `place.ts`), until nobody speaks before the last fence. A fault ends it.
 
 ## The horse
 
@@ -246,15 +260,25 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 | 710871 NapierFreesound, 391794 Alexbuk, 590114 Troutpack (CC BY 4.0) | Latches and a door bolt |
 | 157822, 157839 viertelnachvier (CC BY 4.0) | Two old tractors |
 | 180238, 180243 SilverPadfoot (CC BY 4.0), 321889 Duasun | A farrier and an anvil |
+| 692542 DangerLaef, 538010 bruno.auzet, 675693 craigsmith | Water at a bank, halyards in a port, a bell buoy |
+| 756717 EvanBoyerman (CC BY 4.0) | A city in the evening from far away. Through a roof of glass it is the air of a hall |
+| 59900, 59901 | Cows with bells |
+| 530751 kevp888 (CC BY 4.0) | Crickets on a summer night |
+| 261846, 261847 nathanvladimirovich | The Staten Island ferry |
+| 208714 monotraum, 507471 Danjocross | Ship horns, near and far |
+| 472785 richwise, 392481 gpag1, 568971 TRP | A helicopter, an aeroplane and fire engines, all far away |
+| 411489 mikewest | Church bells in an Italian town |
+| 591873 FunWithSound | The horn of a goods train |
+| 701283 5ro4, 479605 craigsmith | Pigeons take off |
 
 ## Measuring and rebuilding
 
-    python3 -I tools/sound/build.py                          all eight packs, two minutes
+    python3 -I tools/sound/build.py                          all nine packs, two minutes
     python3 -I tools/sound/build.py --out /tmp/try rail      one pack, for a trial
     python3 tools/sound/measure.py out.png --ref a.mp3@1.2-1.5 -- public/sound/rail.json#knock
     node tools/sound/round.mjs out.mp3 '{"site":1,"course":0,"seed":1}'
 
-The first run fetches the 152 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
+The first run fetches the 170 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
 
 `tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/air.test.ts` checks the voices of every landscape and every ring. `tests/sound/stand.test.ts` checks the murmur after a seek, the hush, the applause of every result and one breath in a stride. `tests/sound/mishaps.test.ts` rides badly on revision 22 and checks that every event has its sounds on its tick, once, louder with its value, the same after a seek, and that nobody makes a sound after a fall. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
 
