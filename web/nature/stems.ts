@@ -9,9 +9,9 @@ import {breath,windShader} from './wind'
 
 type V3=readonly [number,number,number]
 type C=readonly [number,number,number]
-export type Stem='fireweed'|'cotton'|'nettle'|'reed'|'sedge'|'heath'
+export type Stem='fireweed'|'cotton'|'nettle'|'reed'|'sedge'|'heath'|'lip'|'fern'|'marram'|'foxglove'
 // x and z of the world, height of the ground, size, a tone of its own.
-export type Spot={x:number,y:number,z:number,s:number,tone?:number,hue?:readonly [number,number,number]}
+export type Spot={x:number,y:number,z:number,s:number,tone?:number,hue?:readonly [number,number,number],turn?:number}
 class Cut{
  p:number[]=[];n:number[]=[];c:number[]=[];k:number[]=[]
  // `thin`: how much light comes through from behind.
@@ -24,7 +24,7 @@ class Cut{
  geometry(){const g=new T.BufferGeometry();for(const [k,a,n] of [['position',this.p,3],['normal',this.n,3],['color',this.c,3],['thin',this.k,1]] as const)g.setAttribute(k,new T.Float32BufferAttribute(a,n));return g}
 }
 const mix=(a:C,b:C,u:number):C=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u],mul=(a:C,k:number):C=>[a[0]*k,a[1]*k,a[2]*k]
-const {sin,cos,PI}=Math
+const {sin,cos,PI,abs,min:min_}=Math
 // `fine` 2 near, 1 in the middle, 0 far.
 const builds:Record<Stem,(o:Cut,q:()=>number,fine:number)=>void>={
  // Chamaenerion: a red stem set with willow leaves, and over them a spire of magenta that opens from below, the ripe
@@ -59,10 +59,28 @@ const builds:Record<Stem,(o:Cut,q:()=>number,fine:number)=>void>={
    const f=fine>1?13:5;for(let j=0;j<f;j++){const u=.52+.50*j/f,w=j*2.4+q();o.leaf(at(u),w,(.030-.012*j/f)*(fine>1?1:1.8),(.0085-.003*j/f)*(fine>1?1:1.9),.35-.2*q(),.45,mul(t,.75+.5*q()),1,1)}
   }},
  // Tussocks of moor grass, green below and straw above, that hang over the edge of water and peat.
- sedge:(o,q,fine)=>{const many=fine>1?58:fine?22:9,g:C=[.085,.120,.034],dry:C=[.36,.275,.125];for(let i=0;i<many;i++){const a=q()*6.283,d=.15*Math.sqrt(q()),l=.34+.38*q(),b=a+1.1*(q()-.5);o.leaf([d*cos(a),-.03,d*sin(a)],b,l,(fine>1?.0034:fine?.0075:.016)*(1+.4*q()),1.15-.35*q(),.75+.65*q(),mix(g,dry,q()*.95),fine>1?2:1)}}
+ sedge:(o,q,fine)=>{const many=fine>1?58:fine?22:9,g:C=[.085,.120,.034],dry:C=[.36,.275,.125];for(let i=0;i<many;i++){const a=q()*6.283,d=.15*Math.sqrt(q()),l=.34+.38*q(),b=a+1.1*(q()-.5);o.leaf([d*cos(a),-.03,d*sin(a)],b,l,(fine>1?.0034:fine?.0075:.016)*(1+.4*q()),1.15-.35*q(),.75+.65*q(),mix(g,dry,q()*.95),fine>1?2:1)}},
+ // Turf that has lost its ground: it grows out to one side (along x), bends over and hangs. Its root lies at half a metre.
+ lip:(o,q,fine)=>{const many=fine>1?54:fine?20:8,g:C=[.075,.115,.032],dry:C=[.30,.225,.105],earthy:C=[.050,.036,.024];
+  if(fine)for(let i=0;i<(fine>1?7:3);i++){const z=-.20+.40*(i+.5)/(fine>1?7:3),x=.03+.05*q(),w=.045+.03*q(),l=.06+.13*q();o.tri([x-.06,.51,z-w],[x-.06,.51,z+w],[x+.02,.50-l,z+.04*(q()-.5)],earthy,.1,.3,1.5)}
+  for(let i=0;i<many;i++){const z=.46*(q()-.5),x=-.10+.16*q(),a=(q()-.5)*2.0+z*1.2,l=(.24+.42*q()*q()+.10*q())*(fine?1:1.2),hang=.55+1.25*q()*q(),up=.85-.65*q(),c=mul(mix(g,dry,q()<.34?.45+.55*q():.30*q()),.75+.5*q());o.leaf([x,.49,z],a,l,(fine>1?.0040:fine?.0085:.019)*(1+.5*q()),up,hang,c,fine>1?2:1)}},
+ // A fern that leans out of the bank (along x): fronds of leaflets, longest in the middle, that nod at the tip. Its root lies at half a metre.
+ fern:(o,q,fine)=>{const many=fine>1?9:fine?7:6,g:C=[.052,.115,.026],old:C=[.115,.105,.030];for(let i=0;i<many;i++){const a=(i/(many-1)-.5)*3.3+.35*(q()-.5),l=(.46+.30*q())*(1-.28*abs(a)/1.65),up=.95-.35*q()-.25*(abs(a)<.7?1:0),hang=.85+.45*q(),dx=cos(a),dz=sin(a),c=mix(g,old,.6*q()*q()),at=(u:number):V3=>[dx*l*(u-.12*u*u),.50+l*(up*u-hang*u*u),dz*l*(u-.12*u*u)],n=fine>1?15:fine?8:3;
+   if(fine>1)for(let j=0;j<4;j++){const p=at(j/4),e=at((j+1)/4),w=.0035;o.tri([p[0]-dz*w,p[1],p[2]+dx*w],[p[0]+dz*w,p[1],p[2]-dx*w],e,mul(c,.8),.6,.6)}
+   for(let j=0;j<n;j++){const u=(j+1.2)/(n+1),p=at(u),t=at(min_(1,u+.05)),slope=(t[1]-p[1])/.05/l,w=.155*l/.6*sin(Math.PI*min_(.98,.14+.86*u**.85))**.8*(fine?1:1.15),wide=l/(n+1)*(fine>1?.46:fine?.52:.56),k=.78+.42*q();
+    for(const e of [-1,1]){const sx=-dz*e,sz=dx*e,b1:V3=[p[0]-dx*wide,p[1]-slope*wide*.5,p[2]-dz*wide],b2:V3=[p[0]+dx*wide,p[1]+slope*wide*.5,p[2]+dz*wide],tip:V3=[p[0]+sx*w+dx*w*.42,p[1]-w*(.16+.28*q())+slope*w*.2,p[2]+sz*w+dz*w*.42];o.tri(b1,b2,tip,mul(c,k*(.85+.3*u)),1,.6,1.18)}}}},
+ // Marram: hard rolled blades in one tuft that the wind has combed, straw at the outside, blue-green within, a few with last
+ // year's ears, and at the foot the brown sheaths and roots that hold the sand.
+ marram:(o,q,fine)=>{const many=fine>1?74:fine?30:12,g:C=[.098,.112,.050],pale:C=[.190,.200,.105],dry:C=[.36,.285,.150];for(let i=0;i<many;i++){const a=q()*6.283,d=.13*Math.sqrt(q()),b=a+.9*(q()-.5),out=d/.13,l=(.50+.55*q())*(1-.18*out),c=mul(q()<.20+.30*out?dry:mix(g,pale,q()),.70+.55*q());o.leaf([d*cos(a),-.06,d*sin(a)],b,l,(fine>1?.0032:fine?.0065:.015)*(1+.4*q()),1.42-.55*out*q()-.20*q(),.45+.75*q()*(0.5+.5*out),c,fine>1?2:1)}
+  if(fine)for(let i=0;i<(fine>1?16:6);i++){const a=q()*6.283,d=.12+.05*q();o.leaf([d*cos(a),-.02,d*sin(a)],a+(q()-.5),.14+.16*q(),fine>1?.004:.008,.5,.9+.8*q(),mul([.23,.165,.085],.6+.6*q()),1,.5)}
+  if(fine)for(let i=0;i<(fine>1?5:2);i++){const a=q()*6.283,x=.10*cos(a),z=.10*sin(a),h=.80+.30*q(),t:V3=[x*2.4,h,z*2.4];o.stalk([x*.5,0,z*.5],t,.0022,.0018,mul(dry,.8),3);o.stalk([t[0],h-.01,t[2]],[t[0]*1.06,h+.13,t[2]*1.06],.0062,.0025,mul(dry,1.15),fine>1?5:3)}},
+ // Foxglove in the ruins: a rosette of grey-green leaves, a tall stem, its bells all to one side.
+ foxglove:(o,q,fine)=>{const many=fine?3:2,g:C=[.070,.105,.040],bell:C=[.36,.075,.215];for(let i=0;i<many;i++){const x=.28*(q()-.5),z=.28*(q()-.5),h=.95+.45*q(),w0=q()*6.283,t:V3=[x+.08*(q()-.5),h,z+.08*(q()-.5)],at=(u:number):V3=>[x+(t[0]-x)*u,h*u,z+(t[2]-z)*u];if(fine)o.stalk([x,-.03,z],t,.0075,.0028,g,fine>1?5:3);else o.tri([x-.03,.3,z],[x+.03,.3,z],t,mul(bell,.8),.9,.6,1.2)
+   for(let j=0,n=fine>1?9:fine?6:3;j<n;j++){const u=.02+.30*j/n;o.leaf(at(u),j*2.4+w0,.30-.17*j/n,fine>1?.040:.050,.42,.60,mul(g,.75+.5*q()),fine>1?2:1)}
+   if(fine)for(let j=0,n=fine>1?17:8;j<n;j++){const u=.42+.55*j/n,k=1-.72*j/n,a=w0+1.9*(q()-.5),p=at(u),l=.055*k*(fine>1?1:1.35),b:V3=[p[0]+cos(a)*.022,p[1],p[2]+sin(a)*.022],e:V3=[p[0]+cos(a)*(.022+l*.75),p[1]-l*.80,p[2]+sin(a)*(.022+l*.75)];o.stalk(b,e,.006*k+.002,.0145*k+.002,mul(bell,.75+.5*q()),fine>1?6:3)}}}
 }
-const high:Record<Stem,number>={fireweed:1.3,cotton:.45,nettle:.9,reed:1.6,sedge:.5,heath:.6}
-const reach:Record<Stem,readonly [number,number,number]>={fireweed:[8.5,27,190],cotton:[9,24,95],nettle:[9,24,110],reed:[12,34,170],sedge:[10,26,110],heath:[8,24,130]}
+const high:Record<Stem,number>={fireweed:1.3,cotton:.45,nettle:.9,reed:1.6,sedge:.5,heath:.6,lip:.5,fern:.7,marram:1,foxglove:1.3}
+const reach:Record<Stem,readonly [number,number,number]>={fireweed:[8.5,27,190],cotton:[9,24,95],nettle:[9,24,110],reed:[12,34,170],sedge:[10,26,110],heath:[8,24,130],lip:[8,24,90],fern:[8,24,95],marram:[9,28,150],foxglove:[9,24,110]}
 let skin:T.MeshLambertMaterial|undefined,tick:T.IUniform<number>|undefined
 function leafy(clock:T.IUniform<number>){
  tick??={value:0};if(skin)return Object.assign(skin,{userData:{...skin.userData,clock}})
@@ -83,7 +101,7 @@ const forms=new Map<string,T.BufferGeometry[]>()
 export function growStems(root:T.Object3D,kind:Stem,spots:readonly Spot[],clock:T.IUniform<number>,low:boolean,name:string=kind,far=1){
  if(!spots.length)return
  let f=forms.get(kind);if(!f)forms.set(kind,f=[2,1,0].map(fine=>{const o=new Cut();builds[kind](o,rand(kind.length*911+5),fine);return o.geometry()}))
- const q=rand(spots.length*31+7),up=new T.Vector3(0,1,0),at=spots.map(p=>new T.Matrix4().compose(new T.Vector3(p.x,p.y,p.z),new T.Quaternion().setFromAxisAngle(up,q()*6.283),new T.Vector3(p.s,p.s*(.86+.28*q()),p.s))),tones=spots.map(p=>{const k=(p.tone??1)*(.82+.36*q()),h=p.hue??[1,1,1];return new T.Color().setRGB(k*h[0],k*h[1],k*h[2])}),[a,b,c]=reach[kind]
+ const q=rand(spots.length*31+7),up=new T.Vector3(0,1,0),at=spots.map(p=>new T.Matrix4().compose(new T.Vector3(p.x,p.y,p.z),new T.Quaternion().setFromAxisAngle(up,p.turn===undefined?q()*6.283:q()*0+p.turn),new T.Vector3(p.s,p.s*(.86+.28*q()),p.s))),tones=spots.map(p=>{const k=(p.tone??1)*(.82+.36*q()),h=p.hue??[1,1,1];return new T.Color().setRGB(k*h[0],k*h[1],k*h[2])}),[a,b,c]=reach[kind]
  const list=low?[{g:f[1],to:a*.8},{g:f[2],from:a*.8,to:c*.5*far}]:[{g:f[0],to:a},{g:f[1],from:a,to:b},{g:f[2],from:b,to:c*far}]
  // Forms are kept for the next ride, and what a ride throws away must not take them with it.
  nearRows(root,leafy(clock),at,name,list.map(e=>({...e,g:e.g.clone()})),low?undefined:{g:f[2].clone(),to:46,near:22},tones);void high

@@ -14,28 +14,18 @@ import {wayOf} from './progress'
 import {roots} from './roots'
 import {raiseThings} from './rooms-things'
 import {raiseSites} from './sites'
+import {bank,earth} from './bank'
+import {Pieces} from './batch'
 import {raiseYard,wallPiece,yardOf} from './masonry'
 import {bankAt,clearOf,culmAt,grownOf,roomsOf,sidesOf,type Culm,type Room} from './rooms'
 
-// Per land: the soil of a bank, what lies on top of it, and its hanging grass, in linear light.
-// `shed` is what lies at its foot: a layer of the ground and its colour. `moss` how much of it stays green, `run` how deep the rain has cut.
-const soils:Record<string,{earth:C,deep:C,turf:C,blade:C,layer:number,over:number,shed?:readonly [number,number,number,number],moss?:number,run?:number}>={
- shore:{earth:[.52,.415,.270],deep:[.44,.35,.225],turf:[.40,.335,.200],blade:[.215,.235,.100],layer:layer.sand,over:layer.sand,shed:[layer.sand,1.95,1.95,2.0],moss:0,run:.16},
- lavender:{earth:[.47,.345,.200],deep:[.335,.235,.130],turf:[.30,.245,.115],blade:[.33,.29,.125],layer:layer.cliff,over:layer.dry,shed:[layer.trail,1.35,1.20,1.05],moss:.10,run:.8},
- alps:{earth:[.120,.092,.066],deep:[.050,.040,.030],turf:[.075,.090,.034],blade:[.150,.200,.055],layer:layer.trail,over:layer.moss,moss:.75},
- blossom:{earth:[.150,.105,.066],deep:[.060,.045,.030],turf:[.075,.085,.032],blade:[.130,.190,.055],layer:layer.trail,over:layer.moss,moss:.75},
- jungle:{earth:[.30,.105,.042],deep:[.135,.045,.020],turf:[.098,.062,.030],blade:[.095,.165,.032],layer:layer.trail,over:layer.litter},
- heather:{earth:[.085,.062,.044],deep:[.034,.026,.020],turf:[.115,.105,.045],blade:[.205,.180,.072],layer:layer.trail,over:layer.moss},
- bluegrass:{earth:[.150,.092,.052],deep:[.070,.045,.027],turf:[.070,.095,.030],blade:[.125,.190,.050],layer:layer.trail,over:layer.meadow},
- autumn:{earth:[.190,.135,.085],deep:[.085,.058,.036],turf:[.225,.125,.048],blade:[.185,.185,.060],layer:layer.trail,over:layer.leaves}
-}
 type Q=()=>number
 const {abs,sin}=Math
 export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low:boolean){
  const list=roomsOf(r.c),g=grownOf(r);if(!list.length||!g)return
- const clear=clearOf(r)
+ const clear=clearOf(r),banks=new Pieces('Banks',earth(r))
  list.forEach((o,i)=>{
-  if(o.bank)face(root,r,o,i,clear,low)
+  if(o.bank)bank(root,r,o,i,clear,clock,low,banks)
   if(o.roots||o.lianas)wood(root,r,o,i,clear,low)
   if(o.top==='wall')dryWall(root,r,o,i,clear,low)
   if(o.top==='yew')yews(root,r,o,i,clear,low)
@@ -46,70 +36,7 @@ export function buildRooms(root:T.Object3D,r:Relief,clock:T.IUniform<number>,low
  })
  if(g.culms.length)bamboo(root,g.culms,clock,low)
  raiseSites(root,r,clock,low)
- raiseYard(root,r)
-}
-// The side of a sunken way as rain, hooves and winters leave it: loose earth at the foot, a steep face with roots and
-// stones, and on top the turf that no longer has any ground under its edge.
-const cut:readonly (readonly [off:number,up:number,turf:number])[]=[[4.72,-.10,0],[4.98,.05,0],[5.28,.15,0],[5.50,.32,0],[5.64,.50,0],[5.72,.68,0],[5.70,.83,0],[5.60,.92,.35],[5.56,.985,1],[5.72,1.035,1],[6.20,1.05,1],[7.0,1.02,1],[8.1,.985,1]]
-// A dune has no edge: sand slides until it lies, and only the roots of the marram hold a lip at the top.
-const dune:typeof cut=[[4.74,-.10,0],[5.10,.05,0],[5.65,.16,0],[6.25,.32,0],[6.80,.50,0],[7.20,.67,0],[7.48,.82,0],[7.64,.93,.35],[7.74,1.00,1],[8.00,1.05,1],[8.50,1.06,1],[9.30,1.03,1],[10.4,.985,1]]
-function face(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
- const sandy=r.c.land==='shore',profile=sandy?dune:cut,crown=sandy?10.2:8.3,way=wayOf(r),q=rand(9100+no*37),p:[number,number,number]=[0,0,0],tone=soils[r.c.land!]??soils.autumn,pos:number[]=[],nor:number[]=[],lay:number[]=[],index:number[]=[],k=new Kit(),blades:number[]=[],bladeN:number[]=[],bladeC:number[]=[],dm=low?1.6:.55,rows=profile.length,least=o.kind!=='wood'?.3:r.c.land==='heather'?1.0:.5
- for(const side of sidesOf(o)){
-  if(!(o.bank![side<0?0:1]>.2))continue
-  const n=Math.ceil((o.to-o.from+14)/dm),start=pos.length/3,grid:P[][]=[],tall:number[]=[]
-  for(let i=0;i<=n;i++){
-   const m=o.from-7+i*dm,col:P[]=[];way.point(m,side*crown,p);const top=r.height(p[0],p[1]),room=smooth(5.2,8.0,clear(p[0],p[1])),shift=.55*(noise(m*.13+no,side*5+2)-.5)+.35*(noise(m*.41,side*9)-.5);way.point(m,side*5.0,p);const low_=r.height(p[0],p[1]);let H=(top-low_)*room
-   // Where cattle or water have broken through it lies back, and there is no face at all.
-   const fall=sandy?0:smooth(.64,.74,noise(m*.062+no*3,side*11+4)),none=1-smooth(least,least+.3,H);tall.push(H*(1-none));void fall
-   for(const [j,[off,up]] of profile.entries()){
-    const lean=(1-fall*.75),e=off+shift+(1-lean)*(1.05*(1-Math.min(1,up))*-0+1.5*Math.min(1,up))+.17*(noise(m*1.7+j*.9,side*3+j*1.3)-.5)*Number(j>0&&j<9)+.09*(noise(m*4.3,j*2.1+side)-.5)*Number(j<9)
-    way.point(m,side*e,p);const at=r.height(p[0],p[1]),full=low_+up*H+.10*(noise(m*.8+j,side)-.5)*Number(j>0&&j<8),last=j>=rows-2,y=j>8?full+(Math.min(full,at+.10)-full)*.62*(1-smooth(1.0,1.9,H))*smooth(5.6,6.6,off):full
-    col.push([p[0],last?Math.max(at+(j===rows-1?-.06:.05),Math.min(y,at+.25))-none*.5:Math.max(y,at-.02)-none*.6,-p[1]])}
-   grid.push(col)
-  }
-  for(let i=0;i<=n;i++)for(let j=0;j<rows;j++){const a=grid[Math.max(0,i-1)][j],b=grid[Math.min(n,i+1)][j],c=grid[i][Math.max(0,j-1)],d=grid[i][Math.min(rows-1,j+1)],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-c[0],d[1]-c[1],d[2]-c[2]];let N=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=Math.hypot(N[0],N[1],N[2])||1;N=N.map(e=>e/l*side);pos.push(...grid[i][j]);nor.push(N[0],N[1],N[2]);lay.push(o.from-7+i*dm,j<8?profile[j][1]*tall[i]:tall[i]+(profile[j][0]-(sandy?7.6:5.5)),profile[j][2],Math.min(1,profile[j][1]))
-   if(i&&j){const e=start+i*rows+j;if(side<0)index.push(e,e-1,e-rows,e-1,e-rows-1,e-rows);else index.push(e,e-rows,e-1,e-1,e-rows,e-rows-1)}}
-  // Grass leans over the edge, longer where the edge is old.
-  for(let i=1;i<n;i++){if(tall[i]<.35)continue;const a=grid[i][8],b=grid[i][10],out=[a[0]-b[0],a[2]-b[2]],w=Math.hypot(out[0],out[1])||1,ox=out[0]/w,oz=out[1]/w,full=.3+1.3*noise(i*dm*.33+no,side*4+1)
-   for(let t=0,many=Math.round((low?3:sandy?21:8)*full);t<many;t++){const s=q(),c=grid[Math.min(n,i+1)][8],back=(sandy?1.3:.30)*q(),X=a[0]+(c[0]-a[0])*s-ox*back,Z=a[2]+(c[2]-a[2])*s-oz*back,Y=a[1]+(c[1]-a[1])*s+.02,h=(sandy?.34+.46*q():.20+.42*q()*q())*(.7+.6*full),turn=(q()-.5)*1.5,dx=ox*Math.cos(turn)-oz*Math.sin(turn),dz=ox*Math.sin(turn)+oz*Math.cos(turn),wide=.006+.006*q(),up=h*((sandy?.48:.25)+.50*q()),reach=h*((sandy?.42:.55)+.6*q()),drop=h*((sandy?-.15:.35)+.95*q()*(sandy?q():1))*(1-back*(sandy?.5:2.2)),shade=.6+.6*q(),dry=q()<.22?1.5:1
-    const P0:P=[X,Y,Z],P1:P=[X+dx*reach*.45,Y+up,Z+dz*reach*.45],P2:P=[X+dx*reach,Y+up-drop,Z+dz*reach],S=[-dz*wide,dx*wide]
-    for(const [u,e,wa,wb] of [[P0,P1,1,.85],[P1,P2,.85,.05]] as const){const c4=[[u[0]-S[0]*wa,u[1],u[2]-S[1]*wa],[u[0]+S[0]*wa,u[1],u[2]+S[1]*wa],[e[0]+S[0]*wb,e[1],e[2]+S[1]*wb],[e[0]-S[0]*wb,e[1],e[2]-S[1]*wb]];for(const z of [0,1,2,0,2,3]){blades.push(...c4[z]);bladeN.push(dx*.3,.95,dz*.3);const f=shade*(u===P0&&z<2?.55:1);bladeC.push(tone.blade[0]*f*dry,tone.blade[1]*f,tone.blade[2]*f)}}}}
-  // Roots of what stands above hang out of the face and go back into it.
-  if(o.roots||r.c.land==='autumn'||r.c.land==='bluegrass')for(let i=4;i<n-4;i+=Math.max(1,Math.round((low?3.2:sandy?4.2:1.15)*(.4+1.4*q())/dm))){
-   if(tall[i]<.6)continue;const j0=8,rad=(.018+.055*q()*q()*(o.roots&&!sandy?1.5:1)),pts:P[]=[],run=(q()-.5)*2.2;const from=grid[i][j0],in_=grid[i][10];pts.push([in_[0],in_[1]-.16,in_[2]])
-   const steps=low?3:5;for(let s=0;s<=steps;s++){const u=s/steps,m=Math.max(1,Math.min(n-1,i+Math.round(run*u/dm+.6*Math.sin(u*5+i)/dm*.4))),row=Math.max(0,j0-u*7.4),a=grid[m][Math.floor(row)],b=grid[m][Math.min(rows-1,Math.floor(row)+1)],f=row%1,lift=.05+.09*Math.sin(u*Math.PI)*(.4+q()),nx=from[0]-in_[0],nz=from[2]-in_[2],w=Math.hypot(nx,nz)||1;pts.push([a[0]+(b[0]-a[0])*f+nx/w*lift,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f+nz/w*lift])}
-   limb(k,pts,rad*1.3,rad*.28,low?3:5,mix3(sandy?[.33,.27,.19]:[.155,.115,.075],sandy?[.22,.17,.115]:[.08,.058,.038],q()),.2,L.boards)}
- }
- const add=(geo:T.BufferGeometry,m:T.Material,name:string,cast:boolean)=>{geo.computeBoundingSphere();const e=new T.Mesh(geo,m);e.name=name;e.castShadow=cast;e.receiveShadow=true;e.userData.far=low?130:210;root.add(e);return e}
- const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new T.Float32BufferAttribute(nor,3));bg.setAttribute('lay',new T.Float32BufferAttribute(lay,4));bg.setIndex(index);add(bg,earth(r),'Bank '+no,!low)
- const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(blades,3));gg.setAttribute('normal',new T.Float32BufferAttribute(bladeN,3));gg.setAttribute('color',new T.Float32BufferAttribute(bladeC,3));const gm=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,name:'Turf that hangs over'});add(gg,gm,'Turf over the bank '+no,false).userData.far=low?40:75
- if(k.p.length)add(k.geometry(),houseMaterial(0),'Roots in the bank '+no,false).userData.far=low?60:120
-}
-// The scans of the ground, laid along the face and up it. Beds of the soil, stones, moss where it stays wet.
-const soilOf=new WeakMap<Relief,T.Material>()
-function earth(r:Relief){
- const old=soilOf.get(r);if(old)return old
- const [pic,rel]=wildSheets()??[null,null],t=soils[r.c.land!]??soils.autumn,v=(c:C)=>`vec3(${c.map(e=>e.toFixed(4)).join(',')})`,m=new T.MeshStandardMaterial({roughness:.96,name:'Earth of a bank',side:T.DoubleSide});soilOf.set(r,m)
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sheet:{value:pic},slopes:{value:rel}})
-  s.vertexShader='attribute vec4 lay;varying vec4 lay_;varying vec3 at3;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nlay_=lay;at3=position;')
-  s.fragmentShader=`varying vec4 lay_;varying vec3 at3;uniform highp sampler2DArray sheet,slopes;${noiseShader}
-   vec3 face_=vec3(0.);float turf_=0.,dark_=1.;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
-   vec2 q=lay_.xy;float mid=noise(q*vec2(.9,2.1))*.6+noise(q*vec2(3.1,4.7)+7.)*.4,fine=noise(q*17.)*.6+noise(q*41.)*.4;turf_=smoothstep(.35,.75,lay_.z+.45*(mid-.5)+.25*(fine-.5));
-   vec4 a=texture(sheet,vec3(q/1.7,${t.layer}.)),b=texture(sheet,vec3(q/2.6+.31,${layer.cliff}.)),c=texture(sheet,vec3(at3.xz/2.4,${t.over}.));float la=dot(a.rgb,vec3(.3,.6,.1)),lb=dot(b.rgb,vec3(.3,.6,.1)),lc=dot(c.rgb,vec3(.3,.6,.1));
-   // Beds: dark mould under the turf, then the bright soil, washed out and loose below.
-   float bed=noise(vec2(q.x*.21,q.y*2.6+1.7*noise(vec2(q.x*.33,4.)))),mould=smoothstep(.62,.93,lay_.w+.22*(mid-.5));vec3 soil=mix(${v(t.earth)},${v(t.deep)},clamp(mould*.85+.55*smoothstep(.55,.8,bed)*(1.-mould),0.,1.));
-   vec3 col=soil*(.35+.85*la/${r.c.land==='shore'?'.19':r.c.land==='lavender'?'.40':'.16'})*mix(1.,.45+.9*lb/.26,${r.c.land==='shore'?'.10':'.55'})*(.72+.56*mid);
-   // Water has run down it in threads, and there are holes where stones fell out.
-   float run=noise(vec2(q.x*5.3,q.y*.7))*.65+noise(vec2(q.x*13.,q.y*1.3))*.35;col*=1.-${(.42*(t.run??1)).toFixed(2)}*smoothstep(.55,.80,run)*(1.-mould);float hole=smoothstep(.735,.80,noise(q*3.3+40.)*.7+noise(q*8.1)*.3);hole*=${(t.run??1).toFixed(2)};col*=1.-.55*hole;
-   float moss=smoothstep(.56,.74,noise(q*vec2(1.3,1.9)+21.)*.62+fine*.24+.10*smoothstep(.5,.2,lay_.w)+.10*(1.-la))*(1.-turf_);col=mix(col,vec3(.052,.078,.018)*(.5+1.1*fine),moss*${(t.moss??({jungle:.80,autumn:.62,heather:.70} as Record<string,number>)[r.c.land!]??.45).toFixed(2)});
-   vec3 top=${v(t.turf)}*(.35+.75*lc/.12)*(.7+.6*mid);col=mix(col,top,turf_);float foot_=smoothstep(.30,.04,lay_.w+.26*(mid-.5)+.12*(fine-.5));if(lay_.w<.07*noise(q*7.)+.05*noise(q*19.)-.02)discard;
-   // Its foot lies under what the wood has shed, so nobody sees where the bank ends and the ground begins.
-   vec4 shed=texture(sheet,vec3(at3.xz/2.1,${t.shed?.[0]??layer.litter}.));col=mix(col,shed.rgb*vec3(${t.shed?t.shed.slice(1).join(','):r.c.land==='jungle'?'.62,.50,.36':r.c.land==='autumn'?'1.05,.72,.42':'.78,.70,.52'})*(.6+.6*fine),foot_);dark_=mix(.62,1.,smoothstep(.0,.30,lay_.w))*mix(1.,${r.c.land==='shore'?'.86':'.55'},smoothstep(.70,.90,lay_.w)*(1.-turf_))*(1.-.5*hole);
-   vec3 n1=texture(slopes,vec3(q/1.7,${t.layer}.)).xyz*2.-1.,n2=texture(slopes,vec3(q/2.6+.31,${layer.cliff}.)).xyz*2.-1.;face_=vec3(n1.xy*.8+n2.xy*.9*(1.-turf_),1.);diffuseColor.rgb=col;}`)
-   .replace('#include <normal_fragment_maps>',`{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition);vec2 ux=dFdx(lay_.xy),uy=dFdy(lay_.xy);float det=ux.x*uy.y-ux.y*uy.x;if(abs(det)>1e-12){vec3 t=normalize((px*uy.y-py*ux.y)*sign(det)),b=normalize((py*ux.x-px*uy.x)*sign(det));normal=normalize(normal+(t*face_.x+b*face_.y)*.85);}}`)
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=dark_;reflectedLight.directDiffuse*=mix(.75,1.,dark_);')}
- m.customProgramCacheKey=()=>'bank of earth '+r.c.land;return m
+ banks.raise(root,low);raiseYard(root,r)
 }
 // The feet of the great trees (roots.ts), and lianas, in curtains beside the way and in short ends above it, where no rider and no lens can reach them.
 function wood(root:T.Object3D,r:Relief,o:Room,no:number,clear:(x:number,v:number)=>number,low:boolean){
