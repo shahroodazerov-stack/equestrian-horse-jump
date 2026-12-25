@@ -24,7 +24,7 @@ import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
-import {helpNow,helpOn,steer} from '../../interface/aids'
+import {canterKey,helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {layoutName} from '../../interface/controls-page'
 import {forRide} from '../../interface/tack'
@@ -41,7 +41,7 @@ import {company} from '../company'
 import {persist,prepareRide,quality} from '../apply'
 import {action,confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
-import {backHint,canterHint,clocked,dueling,eventLabel,hint,primary,roaming,spoken,stat,titleOf} from '../format'
+import {backHint,clocked,dueling,eventLabel,hint,primary,roaming,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -187,7 +187,7 @@ function record(e:RideEvent){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    if(e.type===6&&s[27]===e.value)offerAgain()
    if(e.type!==Happens.WrongWay)caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
-   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
+   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${hint(canterKey(app.run,input.device==='pad'))} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
    const name=segment(app.course.g[e.index].num).name
