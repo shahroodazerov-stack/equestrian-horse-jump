@@ -8,6 +8,7 @@
 import {clip,mix} from '../mesh'
 import {ramp} from '../grip'
 import type {Gaits} from '../horse/gait-trunk'
+import type {Light} from './ride-light'
 const {sin,cos,PI}=Math,rad=PI/180
 
 // A smooth line through a table of [place, value]. It never swings past a value.
@@ -61,6 +62,7 @@ export type Riding={
  race?:number                                  // from version 25 on: how much he crouches at the gallop across the country
  light?:number                                 // from version 27 on, across the country: 1 stands in the stirrups, 0 sits down in the saddle
  fold?:number                                  // from version 25 on: how far the rider himself folds, 1 is all the way
+ half?:Light                                   // from version 26 on: how far he stands between the fences
 }
 export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,catch:number,low:number,slack:number,heel:number,base:number,above:number,shin:number}
 export function seatOf(r:Riding):Seat{
@@ -85,8 +87,19 @@ export function seatOf(r:Riding):Seat{
  const off=.045*trot*loaded+.045*post+.016*carriage+.074*out+.004*level+.020*race-.4*bob
  let high=.5*(off+Math.sqrt(off*off+.000144))-.006
  // Without the waves of the stride: where the hands find their place.
- const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level+CROUCH*race,above=.045*trot+.016*canter+.074*out+.004*level
+ const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+LEVEL*level+CROUCH*race+(r.half?r.half.up*r.half.lean*canter:0),above=.045*trot+.016*canter+.074*out+.004*level+(r.half?r.half.up*r.half.gap*canter:0)
  let ahead=.030*(post+trot*loaded)-.030*carriage*(1+.6*gallop)*cos(phase-3.6)-.012*gallop-.004*level-.045*race,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
+ if(r.half){
+  // His hips stay in the world and the horse comes up to them: the gap is what the back of the horse
+  // has fallen. As it comes up he folds and gives way backwards, as it falls he opens, and so
+  // the helmet stays where it is. Hip, loin and shoulders do it one after the other.
+  const {up,lean,gap,hinge,loin,back}=r.half,u=up*canter,on=u*active,high_=1.15*Math.tanh(bob/.115),late=carriage*cos(phase-5.35)
+  const open=.115*hinge*(.62*high_+.38*late),rounded=high+gap+.006*carriage-.41*bob-.018*(1-loin)*high_
+  pelvis+=on*(lean+open+.6*rock(LAG.pelvis)-.02);chest+=on*(lean+(1-loin)*open+.03*(1-u))
+  high=mix(high,.5*(rounded+Math.sqrt(rounded*rounded+.0001)),clip(on));ahead+=on*(-.056-back-.13*lean-.024*hinge*high_-.011*late)
+  // The heel under the hip and not behind it: the lower leg hangs at the girth.
+  shin+=.36*on;sole+=on*(.07-.05*high_);head+=on*(-.30*lean-.35*(1-loin)*open)
+ }
  const go=(q:number,w:number)=>{
   if(w<=0)return
   // The curve knows how a good rider folds. From version 25 on this one does it himself: without
