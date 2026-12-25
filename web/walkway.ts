@@ -3,26 +3,30 @@ import {mastShade} from './mast'
 import * as T from 'three'
 import {canvasTexture,rand} from './mesh'
 import {stops} from '../content/circuit'
+import {floorOf,sideOf} from '../content/small'
 import {arenaLight} from './arena-light'
 import type {Course} from '../content/courses'
+import {floorUnder,laneFloor} from './arena/lane-floor'
 
 type Run={start:number,finish:number,posts:number,pitch:number,count:number}
 type Layout=(side:number,entry:number)=>Run[]
 
+const drained=['slab','asphalt','pavers']
+
 // One strip per side of the ring. The gate breaks the mesh and paint,
 // so no length of paved surface crosses the horse passage.
 export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Layout){
- const site=c.circuit?.site??0,room=stops[site].scene
+ const site=c.circuit?.site??0,room=stops[site].scene,floor=floorOf(c)
  const indoor=room==='glass'||room==='hall'
  const daylight=!c.night&&!indoor&&sun.y>0
  const step=low?16:28,width=step*122,height=step*20
  const positions:number[]=[],uv:number[]=[],indices:number[]=[]
  const gravel=rand(5374)
- const seed=rand(231450+site),light=arenaLight(site,c.night)
+ const light=arenaLight(site,c.night)
  const mast=mastShade(site,c.night)
  const map=canvasTexture(width,height,ctx=>{
   for(let i=0;i<4;i++){
-   const a=i*Math.PI/2,d=i%2?45:60,s=Math.sin(a),b=Math.cos(a)
+   const a=i*Math.PI/2,{d,from,to}=sideOf(floor,i),s=Math.sin(a),b=Math.cos(a)
    const across=daylight?-(b*sun.x-s*sun.z)/sun.y:0
    const inside=daylight?-(s*sun.x+b*sun.z)/sun.y:0
    const offset=i*5+.6
@@ -37,27 +41,11 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
     point(start,0);point(finish,0);point(start,3.74);point(finish,3.74)
     indices.push(idx,idx+1,idx+2,idx+2,idx+1,idx+3)
     ctx.save();ctx.beginPath();ctx.rect(start-.18,-.23,span+.36,4.2);ctx.clip()
-    // Cut joints, aggregate and the line of wear from the press lane.
-    const tiles=Math.ceil(span/2.15),run=span/tiles
-    for(let n=0;n<tiles;n++){
-     const x=start+n*run
-     const illumination=light(b*x-s*(d-.7),-s*x-b*(d-.7))
-     const value=(indoor?139:162)*(daylight&&site!==0&&site!==1?.44+.56*illumination:1)
-     for(let j=0;j<3;j++){
-      const v=Math.round(value+seed()*13)
-      ctx.fillStyle='rgb('+v+','+(v-4)+','+(v-(indoor?6:14))+')'
-      ctx.fillRect(x-.04,j*1.25-.04,run+.08,1.33)
-     }
-    }
-    for(let n=1;n<tiles;n++){
-     ctx.fillStyle='#2a24203e';ctx.fillRect(start+n*run,0,.031,3.74)
-     ctx.fillStyle='#ffefdb45';ctx.fillRect(start+n*run+.035,0,.026,3.74)
-    }
-    ctx.fillStyle='#30292538'
-    for(let j=1;j<=2;j++)ctx.fillRect(start,j*1.25,span,.029)
-    for(let n=0;n<span*(low?46:109);n++){
-     ctx.fillStyle=n%3?'#251d1519':'#ffffff34'
-     ctx.fillRect(start+span*seed(),3.74*seed(),.024+.049*seed(),.042)
+    laneFloor(ctx,site,i,start,span,low)
+    // The shade of the stands lies on it in steps of half a metre.
+    if(daylight&&site>1)for(let u=0;u<span;u+=.5){
+     const x=start+u,dark=.56*(1-light(b*x-s*(d-.7),-s*x-b*(d-.7)))
+     if(dark>.01){ctx.fillStyle='rgba(14,16,22,'+dark.toFixed(3)+')';ctx.fillRect(x,-.2,Math.min(.5,span-u),4.1)}
     }
     const wash=ctx.createLinearGradient(0,0,0,3.74)
     for(const [at,alpha] of [[0,.34],[.13,.025],[.42,.104],[.59,.07],[.792,.23],[1,.66]]){
@@ -145,16 +133,16 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
      }
      ctx.globalAlpha=1
     }
-    ctx.fillStyle='#282c2f'
-    for(let x=start+.2;x<finish-.12;x+=.155)ctx.fillRect(x,2.59,.083,.074)
+    if(drained.includes(floorUnder(site))){ctx.fillStyle='#282c2f';for(let x=start+.2;x<finish-.12;x+=.155)ctx.fillRect(x,2.59,.083,.074)}
     ctx.restore()
    }
    // Under each diagonal cloth return the neighbouring strips leave
    // a triangular opening. Mirror the paving UVs about the end joint.
    if(i%2)for(const sign of [-1,1]){
     const begin=positions.length/3
-    point(sign*60,0);point(sign*60,3.74);point(sign*63.74,0)
-    uv[uv.length-2]=(61+sign*56.26)/122
+    const end=sign>0?to:from
+    point(end,0);point(end,3.74);point(end+sign*3.74,0)
+    uv[uv.length-2]=(61+end-sign*3.74)/122
     if(sign===1)indices.push(begin,begin+2,begin+1)
     else indices.push(begin,begin+1,begin+2)
    }
@@ -166,7 +154,23 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
  g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setIndex(indices);g.computeVertexNormals()
- const deck=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.92}))
+ // Half a hand to the pixel is not enough at arm's length: the grain is reckoned. What is bare
+ // has been walked smooth, what is sand is dull.
+ const m=new T.MeshStandardMaterial({map,roughness:.92,envMapIntensity:indoor?.45:.8,color:new T.Color().setScalar(indoor?.46:.74)})
+ m.onBeforeCompile=q=>{
+  q.vertexShader='varying vec2 vLane;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLane=position.xz;')
+  q.fragmentShader=`varying vec2 vLane;float laneRough;
+   float lh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float ln(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(lh(i),lh(i+vec2(1,0)),f.x),mix(lh(i+vec2(0,1)),lh(i+1.),f.x),f.y);}
+  `+q.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+   {
+    float px=length(fwidth(vLane)),fine=1./(1.+px*140.),sandy=smoothstep(.020,.075,diffuseColor.r-diffuseColor.b),worn=ln(vLane*1.7)*.6+ln(vLane*6.3)*.4;
+    diffuseColor.rgb*=1.+fine*(.46*(ln(vLane*140.)-.5)+.34*(ln(vLane*61.)-.5))+.16*(worn-.5);
+    laneRough=mix(${indoor?'.55':'.72'}+.30*worn,.97,sandy);
+   }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=laneRough;')
+ }
+ m.customProgramCacheKey=()=>'lane'+Number(indoor)
+ const deck=new T.Mesh(g,m)
  deck.name='Press walkway'
  sc.add(deck)
 }

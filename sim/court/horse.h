@@ -27,6 +27,7 @@ inline float toward(float x,float to,float rate){const float a=rate*dt;return x+
 inline float wave(float u){const int i=(int)u;u-=(float)(u<0?i-1:i);const float t=u<.5f?u:u-1,y=t*(8-16*positive(t));return y*(.775f+.225f*positive(y));}
 
 struct Aids{
+ bool walks=false; // the leg only asks for a longer walk, and not for the trot
  float hand[2];                    // how far each hand is back, 0 to .08 m, left and right
  float rein;                       // how much shorter the reins are than at ease, -.06 to .04 m
  float leg[2],behind[2];           // newtons of each leg, and 1 where it lies behind the girth
@@ -388,7 +389,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  if(h.gait==0){if(asked>.45f&&h.hold<70){h.gait=1;h.phase=0;h.work=.17f;h.speed=.35f;h.rate=.75f;}}
  else if(round){
   const int was=h.gait;
-  if(h.gait==1){if(h.work>.33f+.10f*K&&!(K>.5f&&h.hold>150))h.gait=2;else if(h.speed<.45f&&h.hold>12)h.gait=0;}
+  if(h.gait==1){if(h.work>.33f+.10f*K&&!(K>.5f&&h.hold>150)){if(a.walks)h.work=.33f+.10f*K;else h.gait=2;}else if(h.speed<.45f&&h.hold>12)h.gait=0;}
   else if(h.gait==2){
    if(K>.5f?positive(a.lift)>.3f&&h.work>.50f:h.work>.84f||(h.work>.62f&&positive(say)>.30f&&h.speed>2.4f)){h.gait=3;h.wish=1;h.lead=say<-.02f?-1:say>.02f?1:t.crooked<0?-1:1;if(K>.5f)h.lead=a.lift<0?-1:1;}
    else if(h.speed<2.05f&&h.work<.42f)h.gait=K>.5f&&h.speed<1.3f&&h.hold>70&&h.quiet>.7f?0:1;
@@ -402,7 +403,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   else if(h.speed<2.3f-1.4f*K*carried||(stops>.45f&&h.speed<4.6f)||(h.work<.74f&&h.speed<5.2f)||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;
   // The change of lead happens in the moment when no foot is down. It takes a clear
   // word, and enough spring for both ends to change together.
-  else if(K>.5f?a.lift*(float)h.lead<-.3f:say*(float)h.lead<-.40f){h.lead=-h.lead;if(h.spring<.40f||h.speed<3.4f)h.crossed=1;}
+  else if(K>.5f?a.lift*(float)h.lead<-.3f:say*(float)h.lead<-.40f){h.lead=-h.lead;if(h.spring<.40f||h.speed<3.1f)h.crossed=1;}
   if(h.gait!=was&&h.gait<4&&was<4)h.work=h.gait==0?0:h.gait>was?most(h.work,ease_[h.gait]*.92f):least(h.work,ease_[h.gait]*1.05f);
  }
  if(h.gait==0){h.speed=h.drift=h.turn=h.work=0;h.spring=toward(h.spring,.4f,2);}

@@ -4,7 +4,7 @@ import {tr} from '../../content/text'
 import {St} from '../../content/ride-events'
 import type {Judge} from '../dressage'
 import {figure} from '../ride/figures'
-import {insideAt} from '../ride/court'
+import {atLetter,insideAt} from '../ride/court'
 type Side='L'|'R'
 const other=(a:Side):Side=>a==='L'?'R':'L'
 export type Aid='legs'|'reins'|'back'|'forward'|'lead'|'left'|'right'|`leg${Side}`|`rein${Side}`
@@ -20,12 +20,14 @@ export class Coach{
  }
  private find(s:Float32Array,j:Judge):Told|undefined{
   const m=j.m,kind=m.special,gait=s[6],speed=s[4],spring=s[St.Spring]
+  // He stands somewhere else, or is still on his way to the letter of the halt.
+  if(m.gait===0&&kind!==1){const p=m.path.at(-1)!;return Math.hypot(p[0]-s[1],p[1]-s[2])>atLetter&&!j.hold?{aids:['legs'],text:gait?tr`On to X`:tr`Not there yet. On to X`}:undefined}
   if(gait<m.gait)return m.gait===3?{aids:['lead','legs'],text:tr`Canter`}:{aids:['legs'],text:m.gait===2?tr`Trot`:tr`Walk`}
   if(gait>m.gait)return m.gait===2?{aids:['back','reins'],text:tr`Trot, legs quiet`}:{aids:['reins'],text:tr`Walk, legs quiet`}
   if(m.lead&&gait===3&&s[8]!==m.lead)return {aids:['lead'],text:tr`Change lead`}
   // Four changes, and he has done only those that he was asked for.
   if(j.changes!==this.changed||this.index!==j.index){this.index=j.index;this.changed=j.changes;this.leapt=s[0]}
-  if(kind===8)return j.changes<4&&s[0]-this.leapt>(j.changes?130:60)?{aids:['lead'],text:tr`Change lead`}:undefined
+  if(kind===8)return j.changes<4&&s[0]-this.leapt>(j.changes?130:60)?{aids:['lead'],text:tr`Change lead, ${j.changes+1} of 4`}:undefined
   this.well+=(figure(s,m,j.j)-this.well)*.02
   // What he does only for as long as he is held in it is said to the end. The rest he goes on with by himself.
   if(this.well>.62&&!(kind>=1&&kind<=3))return

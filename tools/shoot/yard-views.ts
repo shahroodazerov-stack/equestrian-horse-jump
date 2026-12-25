@@ -6,6 +6,7 @@ import type {Loose} from '../../web/yard/loose'
 import type {Horse} from '../../content/wardrobe'
 import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
 import {thing,loadThings} from '../../web/yard/barn/things'
+import {loadOwnHands} from '../../web/people/hand-own'
 import type {Manner} from '../../web/yard/hands'
 import {groom,type Groom} from '../../web/yard/barn/groom'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
@@ -17,11 +18,11 @@ import {horseOf} from '../../content/wardrobe'
 type Fields=Record<string,string>
 type Show=(t:number,cut:boolean)=>Lens
 export async function fixed(set:Stage){
- const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),h=set.heading
+ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),h=set.heading,wide=()=>innerWidth/innerHeight*9
  // From the frame of the horse into the barn.
  const world=(p:T.Vector3)=>p.applyAxisAngle(V(0,1,0),h)
  let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
- await loadThings()
+ await Promise.all([loadThings(),loadOwnHands()])
  const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}
@@ -48,8 +49,8 @@ export async function fixed(set:Stage){
    const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
    let clock=0
    return t=>{
-    while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0)g.step(1/60,hand,16,9);const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);hand.x=Math.max(-.99,Math.min(.99,x));hand.y=Math.max(-.99,Math.min(.99,y));hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,16,9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
-    if(f.log)console.log(JSON.stringify([hand,g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
+    while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0)g.step(1/60,hand,wide(),9);const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);hand.x=Math.max(-.99,Math.min(.99,x));hand.y=Math.max(-.99,Math.min(.99,y));hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,wide(),9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
+    if(f.log)console.log(JSON.stringify([hand,g.hand.other.on,g.hand.other.held.toArray(),g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
     if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
    }
@@ -66,7 +67,7 @@ export async function fixed(set:Stage){
    return t=>{
     const lead=Number(f.lead??1.6);if(!began||n.state.t>t){began=true;n.to(Math.max(0,t-lead));if(f.came)n.state.came=Number(f.came);if(f.dry)n.state.rubbed=9*Number(f.dry)}
     hand.down=f.hold==='1';if(f.allowed==='1')n.state.allowed=true;if(f.at){const [x,y]=f.at.split(',').map(Number);hand.x=x+.05*Math.sin(n.state.clock*7);hand.y=y}
-    for(let i=0;n.state.t<t-1e-3&&i<(f.for?Number(f.for)*30:900);i++)n.step(1/30,hand,16,9)
+    for(let i=0;n.state.t<t-1e-3&&i<(f.for?Number(f.for)*30:900);i++)n.step(1/30,hand,wide(),9)
     if(f.log)console.log(JSON.stringify(n.state),JSON.stringify(n.foalPose?.bend),JSON.stringify(n.damPose?.bend),n.box.root.worldToLocal(n.dam.lips.clone().applyMatrix4(n.damPose!.face).applyMatrix4(n.damPose!.root)).toArray().map(v=>v.toFixed(2)).join(' '));if(f.aim){const q=f.aim.split(',').map(Number);const to=n.box.at(q[0],q[1],q[2]);return {...n.lens,from:f.eye?n.box.at(...f.eye.split(',').map(Number) as [number,number,number]):n.lens.from.clone(),to,focus:undefined}}return {...n.lens,from:n.lens.from.clone(),to:n.lens.to.clone()}
    }
   },
@@ -79,7 +80,7 @@ export async function fixed(set:Stage){
      const n=Math.floor((clock-.5)/each),u=((clock-.5)/each-n)*each,k=clock>.5?plan[n]:undefined
      if(k){const a=g.spots[k],b=g.spots.manger,v=clamp((u-.55)/.75),p=a.clone().lerp(b,v*v*(3-2*v)),[x,y]=g.screen(p);hand.x=x;hand.y=y;hand.down=u>.3&&u<1.45}else if(!(f.treat&&clock>Number(f.at??20))){hand.down=false;hand.x+=(.9-hand.x)*.05;hand.y+=(-.9-hand.y)*.05}
      if(f.treat&&clock>Number(f.at??20)){if(!g.state.treat)g.offer(f.treat);const [x,y]=g.screen(g.nose());hand.x+=(x-hand.x)*.05;hand.y+=(y-hand.y)*.05}
-     g.step(1/60,hand,16,9);clock+=1/60
+     g.step(1/60,hand,wide(),9);clock+=1/60
     }
     if(f.log)console.log(JSON.stringify([g.state,g.deed()]))
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}

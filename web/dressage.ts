@@ -87,7 +87,10 @@ export class Judge{
   }
   // Whoever stops for the halt a few steps too soon has come to it.
   const stops=this.revision>=5&&!still&&speed<.05&&final<6&&this.moves[this.index+1]?.gait===0
-  const finished=stops||(still?this.hold>=this.holdGoal&&(press||spec===1):round?this.round>=6.1:ending&&final<1.82&&(!circle||this.travel>1.9*Math.PI))
+  // Whoever comes past the letter beside it has ridden the figure, and its line is worth what it was: the
+  // next one begins. To wait for the very spot once cost him that one and the six behind it.
+  const [e,f]=[p.at(-1)!,p.at(-3)??p[0]!],past=this.revision>=5&&!still&&!round&&ending&&final<7&&(!circle||this.travel>1.9*Math.PI)&&(u-e[0])*(e[0]-f[0])+(v-e[1])*(e[1]-f[1])>0
+  const finished=stops||past||(still?this.hold>=this.holdGoal&&(press||spec===1):round?this.round>=6.1:ending&&final<1.82&&(!circle||this.travel>1.9*Math.PI))
   // A movement that can't come any more scores nothing, and the test goes on:
   // past the place of a halt, half a minute without one, or far off the line.
   if(this.revision>=3&&!finished&&!omit){

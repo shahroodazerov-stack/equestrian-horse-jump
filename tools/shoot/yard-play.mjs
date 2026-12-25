@@ -24,10 +24,10 @@ try{
   const mouse=await read();cleaned.push(front(mouse.deed)-before);console.log('groom, mouse, '+rate+' a second',short(mouse));assert(!mouse.hand.down)
  }
  console.log('cleaned',cleaned.map(x=>x.toFixed(3)));assert(cleaned[0]>.02,'eight strokes clean something');assert(Math.abs(cleaned[0]-cleaned[1])<.25*cleaned[0],'as much on a slow machine')
- // A finger does the same, a little lower.
+ // A finger does the same farther forward, where the mouse has not been.
  const first=await read()
- for(let n=0;n<4;n++){const at=k=>[{x:px(-.05+.06*k),y:py(-.12-.1*n-.03*k)}];await wire.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:at(0)});for(let k=1;k<=8;k++){await wire.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:at(k)});await run(.1)}
-  if(n===1){const h=(await read()).hand;assert(h.down&&h.on,'a finger presses');assert(Math.abs(h.x-(-.05+.48))<.02,'and is where it is')}
+ for(let n=0;n<4;n++){const at=k=>[{x:px(-.60+.06*k),y:py(.10-.12*n-.03*k)}];await wire.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:at(0)});for(let k=1;k<=8;k++){await wire.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:at(k)});await run(.1)}
+  if(n===1){await p.waitForTimeout(120);const h=(await read()).hand;assert(h.down&&h.on,'a finger presses');assert(Math.abs(h.x-(-.60+.48))<.02,'and is where it is')}
   await wire.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await run(.2)}
  const touch=await read();console.log('groom, finger',short(touch));assert(!touch.hand.down);console.log('cleaned',(front(touch.deed)-front(first.deed)).toFixed(3));assert(front(touch.deed)>front(first.deed),'a finger cleans too')
  // Leading with a pad: trigger held, stick a little up, let go when it stares.

@@ -11,7 +11,7 @@ import type {Lens,Stage} from '../barn/stage'
 import type {Box} from '../barn/door'
 import {breath} from '../barn/breath'
 import {gait,track,walk} from '../barn/gait'
-import {cuffAt,cuffTo,sleeve} from '../barn/grip'
+import {arm as armOf} from '../barn/arm'
 import {lantern} from '../barn/hour'
 import {iceBoots} from '../barn/iceboots'
 import {hasLeader,leader} from '../barn/leader'
@@ -34,7 +34,7 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
  // --- The way under the lamps ---
  // It starts in the dark between two lamps and goes straight along the row.
  const out_=showlane(set,{other:o.other,few:o.few}),way=track([[-30,.05],[-8,.03],[0,0],[9,-.04],[30,-.05]]),start=30+lane.first-lane.gap*1.63
- const steam=breath(set.world),rope=lay(set.world),snap=thing('snap'),collar=thing('collar'),fist=thing('hand'),arm=sleeve();snap.matrixAutoUpdate=fist.matrixAutoUpdate=false;set.world.add(snap,fist,arm.mesh);arm.mesh.castShadow=false;fist.traverse(q=>{q.castShadow=false});rope.mesh.visible=snap.visible=fist.visible=arm.mesh.visible=false
+ const steam=breath(set.world),rope=lay(set.world),snap=thing('snap'),collar=thing('collar'),fist=new T.Object3D(),arm=armOf(set.world,1,{few:o.few});snap.matrixAutoUpdate=fist.matrixAutoUpdate=false;set.world.add(snap);rope.mesh.visible=snap.visible=false
  // Tomek, if he has come. Without him an arm reaches into the picture.
  const tomek=!o.few&&hasLeader()?leader(set.world,set.low):undefined;tomek?.show(false)
  collar.traverse(m=>{if(m instanceof T.Mesh)m.geometry=l.bent(m.geometry,true)});collar.visible=false;l.head.add(collar);indoors(collar)
@@ -42,15 +42,15 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
  // Everything back to the box with its one lamp.
  function home(){
   o.spot.color.copy(colour);o.spot.intensity=power;o.spot.angle=wide;o.aisle.intensity=faint;for(const [p,q] of places)p.copy(q)
-  set.shine(o.night);set.hangLamp(places[0][1].clone().setY(2.32));o.lamp.burn(.7);boots.show(false);rope.mesh.visible=snap.visible=collar.visible=fist.visible=arm.mesh.visible=false;tomek?.show(false);steam.clear();steam.lit(1);out_.show(false);for(const q of hidden.splice(0))q.visible=true
+  set.shine(o.night);set.hangLamp(places[0][1].clone().setY(2.32));o.lamp.burn(.7);boots.show(false);rope.mesh.visible=snap.visible=collar.visible=false;arm.show(false);tomek?.show(false);steam.clear();steam.lit(1);out_.show(false);for(const q of hidden.splice(0))q.visible=true
  }
  function scene(n:number){
   if(s.scene===n)return;s.scene=n;home();const care=s.care
   boots.show(care==='ice');const walks=care==='walk';if(care==='ice'&&n===1)b.open(0)
   if(walks){
    // Nothing of the stable is out here. The photograph of the barn least of all.
-   const stays=new Set<T.Object3D>([l.root,out_.root,rope.mesh,snap,fist,arm.mesh,steam.points,...(tomek?[tomek.mesh]:[])]);for(const q of set.world.children)if(!stays.has(q)&&q.visible&&!(q instanceof T.Light)&&!(q instanceof T.LightProbe)){q.visible=false;hidden.push(q)}
-   out_.show(true);rope.mesh.visible=snap.visible=collar.visible=true;fist.visible=arm.mesh.visible=!tomek;tomek?.show(true)
+   const stays=new Set<T.Object3D>([l.root,out_.root,rope.mesh,snap,arm.group,steam.points,...(tomek?[tomek.mesh]:[])]);for(const q of set.world.children)if(!stays.has(q)&&q.visible&&!(q instanceof T.Light)&&!(q instanceof T.LightProbe)){q.visible=false;hidden.push(q)}
+   out_.show(true);rope.mesh.visible=snap.visible=collar.visible=true;arm.show(!tomek);tomek?.show(true)
    set.shine(under);o.spot.color.setRGB(1,.84,.64);o.spot.angle=lane.cone
   }
   if(care==='peace'&&n===1){
@@ -136,13 +136,13 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
     // The right hand a little below the chin, on the near side. It gives with every nod.
     const a=pose.root.elements,x=a[12],z=a[14],hand=V(x+1.50+.02*sin(s.t*3.8),mix(1.10,ring.y-.22,.55),z-.42);lag.lerp(hand,lag.lengthSq()?.35:1)
     const toRing=out.subVectors(ring,lag).normalize(),fingers=V(-.62,-.02,.72).normalize(),thumb=V(0,.80,0).addScaledVector(toRing,.6);thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
-    basis.makeBasis(fingers,thumb,V().crossVectors(fingers,thumb));fist.matrix.copy(basis).setPosition(lag);fist.matrixWorldNeedsUpdate=true;const at_=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(fist.matrix)
-    arm.reach(at_(...cuffAt),V(x+1.80,1.06,z-.74),V(x+2.02,1.42,z-.98),V(...cuffTo).transformDirection(fist.matrix))
+    basis.makeBasis(fingers,thumb,V().crossVectors(fingers,thumb));fist.matrix.copy(basis).setPosition(lag);const at_=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(fist.matrix)
+    arm.lay({at:at_(-.013,0,.007),to:fingers,out:V().crossVectors(fingers,thumb),shoulder:V(x+1.86,1.40,z-.80),body:V(x+2.10,1.45,z-1.05),shapes:{rope:{by:1,round:.009}},press:.6,seconds:s.t})
     const pull=out.subVectors(lag,ring).normalize().multiplyScalar(.45).add(V(0,-.8,0)).normalize();snap.matrix.compose(V().copy(ring).addScaledVector(pull,.014),new T.Quaternion().setFromUnitVectors(V(0,-1,0),pull),V(1,1,1));snap.matrixWorldNeedsUpdate=true
     const end=V().copy(ring).addScaledVector(pull,.10);rope.set(end,at_(.004,.056,-.006),at_(.004,-.030,-.006),end.distanceTo(lag)*1.08,V(.03,0,.02*sin(s.t*3.6)))
    }
    steams(dt,pose)
   },
-  dispose(){tomek?.dispose();boots.dispose();steam.dispose();rope.dispose();set.world.remove(snap,fist,arm.mesh);arm.mesh.geometry.dispose();l.head.remove(collar);home();out_.dispose();void last;void sqrt;void min}
+  dispose(){tomek?.dispose();boots.dispose();steam.dispose();rope.dispose();set.world.remove(snap);arm.dispose();l.head.remove(collar);home();out_.dispose();void last;void sqrt;void min}
  }
 }

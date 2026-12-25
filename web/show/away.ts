@@ -2,6 +2,7 @@
 // waits: horse and rider canter on and come back to a walk, the stand claps and
 // the voices give the result. Any press goes on to the page.
 import {PerspectiveCamera} from 'three'
+import type {Course} from '../../content/courses'
 import {skillOf} from '../../content/exercises'
 import {atHome} from '../../content/home'
 import {isLine} from '../../content/home-line'
@@ -14,9 +15,13 @@ import {onScreen} from '../app/screens'
 import {app,motion} from '../app/state'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
+import {lampTurn,spotFor} from '../light/places'
+import {relief} from '../wild-relief'
 import {beside} from '../interface/finish'
+import {ahead} from '../interface/trace'
 import * as again from './again'
 import {besides,shownBeside} from './duel/play'
+import {countryCrane,countryLens,crane,face,pullUp,type Crane} from './finish/country'
 import {longPicture,type Long} from './finish/rider'
 import {panning} from './pan'
 import {through} from './replay/film'
@@ -29,8 +34,8 @@ import './away.css'
 export const stand={home:false}
 // Seconds after the finish. The camera of the ride goes along through the line, then the long
 // lens has the rider's face, and then a tripod sees the two of them go by.
-const cuts={face:.85,by:3.3}
-let out:RideOut|undefined,carry=0,shot:Tripod|undefined,long:Long|undefined,on='',moved=0,spent=0,left=false
+const ring={face:.85,by:3.3,end:seconds},wild={face:face[0],by:face[1],end:crane[1]}
+let out:RideOut|undefined,carry=0,shot:Tripod|undefined,long:Long|undefined,high:Crane|undefined,cuts=ring,on='',moved=0,spent=0,left=false
 const eye=new PerspectiveCamera(30,1,.04,1800),pan=[carriage(),carriage()],runs=panning()
 
 export const leads=(faults:number,time:number)=>{
@@ -38,17 +43,20 @@ export const leads=(faults:number,time:number)=>{
  return !!rows&&rows.every(q=>q.you||q.out||q.faults>faults||q.faults===faults&&q.time>time)
 }
 // Takes the place of the results for a while. False when this ride has none of it:
-// a rehearsal, an exercise at home, a test, the open country, or a round that did not get
-// home. After a lesson he canters on round his trainer, and nobody claps.
+// a rehearsal, an exercise at home, a test, or a round that did not get home. After a lesson he
+// canters on round his trainer, and nobody claps. In the country he comes back on the way to the
+// start, and a crane shows the land behind him: finish/country.ts.
 export function rideAway(){
  const run=app.run,r=app.lastResult.result
- if(r.status!==1||app.rehearsal&&app.lessonAt<0||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
+ if(r.status!==1||app.rehearsal&&app.lessonAt<0||skillOf(app.course)||isLine(app.course)||app.course.mode!==0&&app.course.mode!==3&&!app.course.land)return false
+ const land=app.course.land?relief(app.course):undefined,{s}=run
  page('away','results')
- out=new RideOut(run,app.course);carry=0;moved=0;spent=0;left=false;app.hud=true
+ out=new RideOut(run,app.course,land&&pullUp(app.course,s[1],s[2],s[3],land));cuts=land?wild:ring;carry=0;moved=0;spent=0;left=false;app.hud=true
  hudView();el('hud').classList.add('away')
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
- shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:out.long;on=''
+ shot=app.cfg.reduced?undefined:out.shot;long=app.cfg.reduced||atHome(app.course)?undefined:land?countryLens(app.course,out.path,land,light(app.course)):out.long;on=''
+ high=land&&!app.cfg.reduced?countryCrane(app.course,out.path,land):undefined
  app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,r.time),home:stand.home})
  return true
 }
@@ -56,7 +64,9 @@ export function rideAway(){
 export const since=()=>out?.at??-1
 // While the deciding fence is shown again the pair waits, and the words go on: ticks of that.
 export const extra=()=>spent
-const stop=()=>{again.stop();out=undefined;shot=undefined;app.view.lend();app.view.optics.side=0;results()}
+// Where the sun stands over the country, on the ground plan.
+const light=(c:Course)=>{const q=spotFor(c)?.sun;if(!q)return;const {x,z}=lampTurn(...q),n=Math.hypot(x,z)||1;return [x/n,-z/n] as [number,number]}
+const stop=()=>{again.stop();out=undefined;shot=undefined;high=undefined;app.view.lend();app.view.optics.side=0;results()}
 // A press that was still meant for the ride does not take the moment away, unless its key can
 // mean only one thing.
 export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
@@ -70,6 +80,8 @@ export function arrive(){
 onScreen('away',{open:()=>goOn(),frame(now,dt){
  const run=app.run,s=run.s;if(!out)return
  if(document.hidden)return
+ // The page that comes next is counted meanwhile, so that it is there with the press.
+ ahead(app.lastResult)
  if(again.showing()){
   spent+=Math.min(dt,.1)*120
   again.frame(now,dt,stop)
@@ -87,18 +99,20 @@ onScreen('away',{open:()=>goOn(),frame(now,dt){
   app.audio.impacts.step(app.course,s,run.rails);besides(run)
  }
  app.audio.flush(s[0],app.course);app.ghost?.flush(app.audio,s,s[0])
- if(out.at>=seconds&&!again.coming()){stop();return}
+ if(out.at>=cuts.end&&!again.coming()){stop();return}
  if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,carry),room=beside()
  // Behind the horse the picture moves over before the plate is read.
  moved=app.cfg.reduced?1:Math.min(1,moved+dt*3.5);app.view.optics.side=moved*(room.x-.5)
- const next=out.at>=cuts.face&&out.at<cuts.by&&long?'face':shot&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}
+ const next=out.at>=cuts.face&&out.at<cuts.by&&long?'face':(shot||high)&&out.at>=cuts.by?'by':on,cut=next!==on;if(cut){on=next;app.view.reset()}
  if(on==='face'&&long){
   // The operator holds the rider, not the canter: the picture stays where it is while he goes
   // up and down in it.
-  const x=pan[0].to(at[1]+.3*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-.3*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],innerWidth<innerHeight)
+  const x=pan[0].to(at[1]+.3*Math.sin(at[3]),dt,4,cut),z=pan[1].to(-at[2]-.3*Math.cos(at[3]),dt,4,cut),e=longPicture(long,x,z,at[33],innerWidth<innerHeight,!!app.course.land)
   through(eye,e,0);app.view.lend(eye,{focus:e.away,aperture:e.open*Number(app.cfg.depth),...runs(eye,at,cut)})
+ }else if(on==='by'&&high){
+  const e=high.see(out.at,at[1],at[2]);through(eye,{...e,open:.004},0);app.view.lend(eye,{focus:e.away,aperture:.004*Number(app.cfg.depth),...runs(eye,at,cut)})
  }else if(on==='by'&&shot){
   // The lens keeps the pair at the same size and looks a little ahead of them.
   const to:At=[at[1]+.5*Math.sin(at[3]),1.42+at[33],-at[2]-.5*Math.cos(at[3])],away=Math.hypot(to[0]-shot.at[0],to[2]-shot.at[2])

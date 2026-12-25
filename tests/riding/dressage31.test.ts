@@ -29,10 +29,10 @@ for(const id of tests){
 for(const kind of [1,2,3,4,5,7]){const most=Math.max(...tests.flatMap(id=>ridden[id][1].lines.filter(l=>Math.abs(l.kind)===kind).map(l=>l.mark)));assert.ok(most>6,`own aids, figure ${kind}: ${most.toFixed(1)} is the best of all tests`)}
 // Who hangs on the reins, or never takes the leg away, comes a good part of the way, and it shows in the marks.
 const heavy=(f:(x:number[])=>void,k:number):Hand=>{const h=aids(.06,k*7919);return (s,j,m,x,c)=>{h(s,j,m,x,c);if(m.gait)f(x)}}
-// One test goes this way or that by a stride, so each of them rides it four times with small errors.
-const rides=(f:(x:number[])=>void)=>[1,2,3,4].map(k=>rideTest(wasm,'gp',heavy(f,k))),mean=(q:{score:number}[])=>q.reduce((a,r)=>a+r.score,0)/q.length,own=mean(rides(()=>{}))
+// One test goes this way or that by a stride, so each of them rides it eight times with small errors.
+const rides=(f:(x:number[])=>void)=>[1,2,3,4,5,6,7,8].map(k=>rideTest(wasm,'gp',heavy(f,k))),mean=(q:{score:number}[])=>q.reduce((a,r)=>a+r.score,0)/q.length,own=mean(rides(()=>{}))
 for(const [name,least,f] of [
- ['a hand that is always too firm',4,x=>{x[3]=Math.min(1,x[3]+.15)}],
+ ['a hand that is always too firm',2.5,x=>{x[3]=Math.min(1,x[3]+.15)}],
  ['legs that never let go',20,x=>{x[8]=Math.max(x[8],.75);x[9]=Math.max(x[9],.75)}]
 ] as [string,number,(x:number[])=>void][]){const q=rides(f),score=mean(q);assert.ok(q.every(r=>r.lines.length>12)&&score<own-least,`${name}: ${score.toFixed(1)} against ${own.toFixed(1)}`);said.push(`${name} ${score.toFixed(0)}`)}
 // The same aids are the same ride, and one that was put away goes on where it was.

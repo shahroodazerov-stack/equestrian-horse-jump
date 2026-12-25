@@ -19,6 +19,7 @@ import {turfAt} from './nature/show-turf'
 import {noise} from './weather'
 import {bed,site as groundSite,table} from '../content/going'
 import type {Course} from '../content/courses'
+import {bend,floorOf,inside} from '../content/small'
 
 // How far the horses of the day so far have cut up the turf, 0 to 1. The ride
 // takes its grip from the same rule, so the brown places are the loose ones.
@@ -58,7 +59,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
  const rake=harrow(c.circuit?.site??0)
  const {tone,cut}=rollPattern(c.circuit?.site??0,!!c.night)
  const field=noise(seed),density=court?low?16:32:low?12:20
- const width=court?40:90,length=court?80:120,w=width*density,h=length*density
+ const width=court?40:90,length=court?80:120,w=width*density,h=length*density,ring=floorOf(c),arc=bend(ring)
  const shade=court?courtShadow(scene,sun,w,h):undefined
  const roots=grass?rootWear(density):undefined
  const map=canvasTexture(w,h,ctx=>{
@@ -70,10 +71,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
     const patch=field(x*.23,z*.23),clump=field(x*1.8,z*1.8)
     const grain=field(x*6.5,z*6.5)
     const dry=clip(.19+patch*.79+.45*clump+.34*grain)
-    const boundary=clip((Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3))/3)
+    const boundary=clip((court?Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3):3-inside(ring,x,z))/3)
     const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
-    const u=Math.max(Math.abs(x)-(court?9:33),0),v=Math.max(Math.abs(z)-(court?29:48),0)
-    const edge=Math.sqrt(u*u+v*v)
+    const u=court?Math.max(Math.abs(x)-9,0):0,v=court?Math.max(Math.abs(z)-29,0):0
+    const edge=court?Math.sqrt(u*u+v*v):arc(x,z)
     const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
     const rut=Math.sin(edge*4.97+.41*patch+clump)
     if(sand){

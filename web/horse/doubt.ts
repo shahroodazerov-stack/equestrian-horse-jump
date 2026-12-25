@@ -9,14 +9,14 @@
 // (St.Fades). From 25 to 29 it can be seen from a slow pace without a leg, far from a fence. Of the times when that shows,
 // one in three ends in a trot within the next two strides, the others are saved: so it is shown weaker.
 import {clip} from '../mesh'
-import {St} from '../../content/ride-events'
+import {St,tells} from '../../content/ride-events'
 import {changeOf,steady} from './gait-change'
 import {begun} from './gait-trunk'
 import {add,type Mood} from './reactions'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export function wavering(s:Float32Array,version:number){
- if(version>=30)return clip(s[St.Fades])
+ if(tells(version))return clip(s[St.Fades])
  if(version<25||s[19]>=0)return 0
  // Whoever has just struck off is slow and not dying. begun lets it run out into the trot.
  // 25 lets go of the canter at 4.17 m/s, 26 below 5.2 when nobody carries him.

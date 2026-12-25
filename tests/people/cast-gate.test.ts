@@ -2,7 +2,7 @@
 // umbrellas that every arena has there, and not in the people it has put beside them.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {stops,visit} from '../../content/circuit'
+import {coursesAt,stops,visit} from '../../content/circuit'
 import {schooling} from '../../content/courses'
 const pen=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:10}):k==='createImageData'||k==='getImageData'?(w:number,h:number)=>({data:new Uint8ClampedArray(4*(w||1)*(h||1))}):()=>({addColorStop(){}}),set:()=>true})
 ;(globalThis as unknown as {document:unknown}).document={createElement:()=>({getContext:()=>pen,width:1,height:1})}
@@ -10,7 +10,7 @@ const {openRing}=await import('../../web/arena/planters'),{dressRing}=await impo
 const {atGate}=await import('../../web/people/cast-gate')
 let least=9
 for(let site=0;site<stops.length;site++){
- const c=visit(schooling,site,0,stops[site].sand),sc=new T.Scene();roster.length=0
+ const c=visit(coursesAt(site).includes(schooling)?schooling:coursesAt(site)[0],site,0,stops[site].sand),sc=new T.Scene();roster.length=0
  openRing(sc,site,false);dressRing(sc,c,false)
  const lot=ringLot(sc)!,gate=entryOf(c),pts:number[][]=[],a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3()
  for(const k of [lot.craft,lot.leaves] as unknown as {pos:number[],idx:number[]}[])for(let i=0;i<k.idx.length;i+=3){const g=(v:T.Vector3,j:number)=>v.fromArray(k.pos,k.idx[j]*3);g(a,i);if(Math.abs(a.x-gate)>9||a.z<59.8||a.z>70)continue;g(b,i+1);g(d,i+2);const n=Math.min(12,Math.ceil(Math.max(a.distanceTo(b),a.distanceTo(d),b.distanceTo(d))/.1))

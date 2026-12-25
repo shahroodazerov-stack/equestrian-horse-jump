@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,stops,visit} from '../../content/circuit'
+import {floorOf,inside,share as partOf} from '../../content/small'
 import {berth,type Disc} from '../../web/arena/ring-plan'
 const pen=new Proxy({},{get:(_,k)=>k==='measureText'?()=>({width:10}):k==='createImageData'||k==='getImageData'?(w:number,h:number)=>({data:new Uint8ClampedArray(4*(w||1)*(h||1))}):()=>({addColorStop(){}}),set:()=>true})
 ;(globalThis as unknown as {document:unknown}).document={createElement:()=>({getContext:()=>pen,width:1,height:1})}
@@ -21,12 +22,13 @@ for(let site=0;site<stops.length;site++)for(const [n,own] of coursesAt(site).ent
  const {things,groups,tris}=sc.userData.ringThings as {things:Disc[],groups:number,tris:number}
  courses++;least=min(least,groups)
  assert(tris<=(low?share.low:share.high),at+': '+tris+' triangles')
- // Tokyo is quiet on purpose, every other ring is full.
- assert(groups>=(stops[site].city==='Tokyo'?6:low?6:18),at+': only '+groups+' groups')
+ // Tokyo is quiet on purpose, every other ring is full: a smaller one has as much for each acre.
+ const floor=floorOf(c)
+ assert(groups>=(stops[site].city==='Tokyo'?6:low?6:18)*partOf(floor),at+': only '+groups+' groups')
  const jumps=c.g.filter(g=>g.k)
  for(const t of things){
   const p=[t.x,-t.z],where=at+': a thing at '+t.x.toFixed(1)+', '+t.z.toFixed(1)
-  assert(abs(t.x)+t.r<44.2&&abs(t.z)+t.r<59.2,where+' stands in the rail')
+  assert(inside(floor,t.x,t.z)-t.r>.8,where+' stands in the rail')
   for(const q of c.route)assert(hypot(p[0]-q[0],p[1]-q[1])>berth+t.r-.35,where+' is on the line')
   for(const g of jumps){
    const u=(p[0]-g.p[0])*g.d[0]+(p[1]-g.p[1])*g.d[1],v=(p[0]-g.p[0])*g.d[1]-(p[1]-g.p[1])*g.d[0]

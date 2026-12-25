@@ -60,3 +60,5 @@ With the development server running, open `http://localhost:5173/tests/lab.html`
 ## Review of a release
 
 After a build, `node tools/quality.mjs` compares `dist/` with [the art inventory](art-review.json) and checks every hash. It returns an error for as long as a finding is open. That is on purpose and is not part of `npm test`.
+
+A number is not an order. From 30 on a riding says more of itself in the state (`St.Fades`, `St.Together`, the gait he comes out of), but 31 is a dressage and has other things in those places. Whoever wants to know asks `tells(version)` in `content/ride-events.ts` and not `version>=30`. The drawing once took 31 for a jumping horse, and his back went up and down in the piaffe twice as far as on a real one.

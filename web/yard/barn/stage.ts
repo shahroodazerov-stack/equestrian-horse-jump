@@ -12,7 +12,8 @@ import type {Build as Frame} from '../../horse/build'
 export type Models={full:T.Object3D,light?:T.Object3D}
 // `bright` opens the lens for a dark corner, as a photographer would. `focus`
 // is how far away it is sharp, if that is not the middle of the picture.
-export type Lens={from:T.Vector3,to:T.Vector3,fov:number,open:number,bright?:number,focus?:number}
+// `roll` is how far the head is tipped to one side, in radians.
+export type Lens={from:T.Vector3,to:T.Vector3,fov:number,open:number,bright?:number,focus?:number,roll?:number}
 export type Stage=Awaited<ReturnType<typeof stage>>
 export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
  const {low}=quality,barn=await stableSet(r,models,still,quality),{world,camera}=barn,horses:Loose[]=[],gone:Loose[]=[],far:Loose[]=[]
@@ -45,7 +46,7 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
   // Nobody stands there.
   bare(){barn.stood.underAt.value.set(99,99,1,0);for(const f of barn.stood.feetAt.value)f.z=0},
   draw(lens:Lens,width:number,height:number,cut=false){
-   camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.clearViewOffset();camera.lookAt(target.copy(lens.to))
+   camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.clearViewOffset();camera.lookAt(target.copy(lens.to));if(lens.roll)camera.rotateZ(lens.roll)
    camera.updateProjectionMatrix();camera.updateMatrixWorld()
    const was=economy(low)
    try{barn.picture(world,camera,{focus:lens.focus??lens.from.distanceTo(lens.to),aperture:lens.open,exposure:lens.bright??1,pair:horses[0]?.root,...(cut?{cut:true}:{})})}

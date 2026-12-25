@@ -1,6 +1,7 @@
 import type {Course} from '../content/courses'
 import {clip} from './mesh'
 import {like,stops} from '../content/circuit'
+import {bend,floorOf} from '../content/small'
 import {noise} from './weather'
 
 // Base sRGB and summer stress. Independent of sun colour and cut.
@@ -26,7 +27,7 @@ export function groundTraffic(c:Course,grass=false){
  const field=grass?noise(4431+site*187):undefined
  // Stamp a quarter-metre grid in floor coordinates. Arc points are
  // closer together than straight points, so weight by distance travelled.
- const w=361,h=481
+ const w=361,h=481,arc=bend(floorOf(c))
  const traffic=new Float32Array(w*h)
  function stamp(x:number,z:number,r:number,power:number){
   const u=(x+45)*4,v=(z+60)*4,r2=16*r*r
@@ -80,7 +81,7 @@ export function groundTraffic(c:Course,grass=false){
   const x=i*.25-45,z=j*.25-60,k=j*w+i
   if(!field){traffic[k]=Math.max(0,traffic[k]);continue}
   const moisture=field(.096*x-.058*z,.058*x+.096*z)
-  const edge=Math.hypot(Math.max(Math.abs(x)-33,0),Math.max(Math.abs(z)-48,0))
+  const edge=arc(x,z)
   const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
   traffic[k]=Math.max(0,traffic[k])+.33*rail+stress+.34*moisture+.14*field(x*.87,z*.87)
  }

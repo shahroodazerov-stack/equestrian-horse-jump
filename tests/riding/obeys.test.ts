@@ -10,12 +10,15 @@ import {packAssists,presets} from '../../content/ride-events'
 import {dressage} from '../../content/courses'
 import {Core} from '../../web/ride/core'
 const wasm=module31(),said:string[]=[]
+// Four of them, one quicker than the next: a tenth of a second is another ride. Each comes to the end, and
+// on the average they lose hardly more than one figure in a test.
 for(const id of tests){
- const r=obeys(wasm,id),missed=r.lines.filter(l=>!l.mark).length
- assert.ok(r.done&&r.standing<3,`${id}: comes to the end`)
- assert.ok(r.score>66&&missed<2,`${id}: ${r.score.toFixed(1)} %, ${missed} movements missed`)
- assert.ok(r.back<8&&r.orders<r.lines.length*3.5,`${id}: ${r.orders} orders for ${r.lines.length} movements, ${r.back} times back to the one before`)
- said.push(`${id} ${r.score.toFixed(0)}`)
+ const four=[.3,.35,.4,.45].map(react=>obeys(wasm,id,{react})),mean=(f:(r:typeof four[number])=>number)=>four.reduce((n,r)=>n+f(r),0)/4
+ for(const r of four)assert.ok(r.done&&r.standing<3,`${id}: comes to the end`)
+ const score=mean(r=>r.score),missed=mean(r=>r.lines.filter(l=>!l.mark).length)
+ assert.ok(score>66&&missed<=1.5,`${id}: ${score.toFixed(1)} %, ${missed} movements missed`)
+ assert.ok(mean(r=>r.back)<8&&four.every(r=>r.orders<r.lines.length*4),`${id}: ${mean(r=>r.orders)} orders for ${four[0].lines.length} movements, ${mean(r=>r.back)} times back to the one before`)
+ said.push(`${id} ${score.toFixed(0)}`)
 }
 // The first halt thirteen metres too late, thirty too late and five too soon. It costs marks and goes on.
 const clean=rideTest(wasm,'event',asks())

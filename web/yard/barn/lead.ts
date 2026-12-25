@@ -10,7 +10,8 @@ import {ticking,type Hand} from './input'
 import {startling} from './fright'
 import {box,doorLens,greeting} from './door'
 import {gate} from './gate'
-import {cuffAt,cuffTo,sleeve} from './grip'
+import {eye as eyeOf,steady} from './eye'
+import {fist,ropeHands} from './rope-hands'
 import {halt,track,trot,walk} from './gait'
 import {lay} from './rope'
 import {chin,thing} from './things'
@@ -44,10 +45,10 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  for(const f of frights)if(f.thing){f.thing.root.position.copy(f.look).setY(0);f.thing.root.rotation.y=2.2-f.at*.6;f.look=f.look.clone().setY(.25);f.thing.step(0,0);set.world.add(f.thing.root)}
  const own=mix(feel.own[0],feel.own[1],.55*m.lively+.45*m.pull),ahead=(m.pull-.5)*.42
  const s={time:0,phase:'box' as 'box'|'walk'|'door'|'free'|'gone',open:0,horse:0,pace:0,me:0,mine:0,going:0,stood:9,square:1,tight:0,loose:0,way:0,held:0,free:0,trot:0,head:0,sway:0}
- const hand=thing('hand'),snap=thing('snap'),arm=sleeve(),rope=lay(set.world);hand.matrixAutoUpdate=snap.matrixAutoUpdate=false;set.world.add(hand,snap,arm.mesh)
+ const head=eyeOf(4),hands=ropeHands(set.world,set.camera,set.low),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  let lens:Lens=doorLens(b),fright:(typeof frights)[number]|undefined,stop=-1,pose:ReturnType<Loose['pose']>|undefined
  const eye=V(),target=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),told=new Set<string>(),tell=(k:LeadSay,at?:string)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
- const calm=settle(),ticks=ticking(),ring=V(),palm=V(),lag=V(),swing=V()
+ const calm=settle(),ticks=ticking(),ring=V(),palm=V()
  // How far in front of the middle of the horse you walk, and how far beside it.
  const place=(at:number)=>{const k=ease((at-.5)/3.1);return {front:mix(3.25,.02,k),side:mix(.42,1.02,k),k:ease((at-1.2)/3.6)}}
  function view():Lens{
@@ -60,9 +61,9 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   if(more){aim.x=mine.x+far*Math.cos(a0+more);aim.z=mine.z+far*sin(a0+more)}
   // It is free. You stay in the door and watch it go.
   const f=ease(s.free/2.2);if(f>0){mine.lerp(from(-1.05,-.75).setY(1.62),f);aim.lerp(V(.2,1.30,0).applyMatrix4(pose!.root),f);fov=mix(fov,40,f)}
-  const o=ease(s.open*1.0),d=doorLens(b);return {from:d.from.lerp(mine,o),to:d.to.lerp(aim,o),fov:mix(d.fov,fov,o),open:mix(d.open,.007,o)}
+  const o=ease(s.open*1.0),d=doorLens(b);return {from:d.from.lerp(mine,o),to:d.to.lerp(aim,o),fov:mix(d.fov,fov,o),open:mix(d.open,.0045,o)}
  }
- function tick(dt:number,h:Hand){
+ function tick(dt:number,h:Hand,still:boolean){
   s.time+=dt
   const press=h.down
   if(s.phase==='box'){if(s.time>.4)tell('undo');s.open=clip(s.open+(press||s.open>.35?dt/feel.undo:0));if(s.open===1)s.phase='walk'}
@@ -93,7 +94,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   }
   s.sway+=s.mine*dt*2*PI/1.45
   pose=l.pose(s.time,calm(dt,wish()));ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
-  lens=view();g.light(p.setFromMatrixPosition(pose.root));g.eye(lens.from);b.open(ease(s.open)*1.5);air.step(dt,s.time)
+  lens=head.see(dt,view(),{still,much:.7});g.light(p.setFromMatrixPosition(pose.root));g.eye(lens.from);b.open(ease(s.open)*1.5);air.step(dt,s.time)
   for(const f of frights)f.thing?.step(s.time,clip(1.2-Math.hypot(pose.root.elements[12]-f.look.x,pose.root.elements[14]-f.look.z)/5))
  }
  // The horse stops only where all its feet are on the ground.
@@ -126,34 +127,33 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  // The arm, the fist and the rope follow the camera of this very moment.
  function hold(){
   const c=set.camera,o=ease((s.open-.55)/.45),gone=ease(s.free/1.0),shown=s.open>.5&&gone<1
-  hand.visible=arm.mesh.visible=rope.mesh.visible=snap.visible=shown;if(!shown)return
-  c.position.copy(lens.from);c.lookAt(lens.to);c.updateMatrixWorld()
+  hands.show(shown);rope.mesh.visible=snap.visible=shown;if(!shown)return
+  c.position.copy(lens.from);c.fov=lens.fov;c.lookAt(lens.to);c.updateMatrixWorld()
   const cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion)
-  palm.copy(lens.from).add(cam(.150,-.262-.30*(1-o)-.35*gone+.006*sin(s.sway*2),-.60))
+  const at0=fist(c);palm.copy(lens.from).add(cam(at0[0],at0[1]-.38*(1-o)-.42*gone+.006*sin(s.sway*2),at0[2]))
   // A pull goes through the arm.
   const far=ring.distanceTo(palm);if(far>feel.rope&&gone===0)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-feel.rope))
   const toRing=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(toRing,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
   // The wrist stays straight: the arm comes from behind and below.
-  basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);hand.matrixWorldNeedsUpdate=true
+  basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.time,s.tight,gone,s.sway)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
-  arm.reach(at(...cuffAt),palm.clone().add(cam(.09,-.20,.30)),lens.from.clone().add(cam(.26,-.62,.10)),V(...cuffTo).transformDirection(hand.matrix))
   // The snap hangs from the ring and turns to where the rope pulls.
   const pull=p.subVectors(at(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull)
   const end=gone>0?ring.clone().lerp(palm.clone().add(V(0,-.45,0)).add(cam(.05,0,-.05)),ease(gone*1.6)):ring
   snap.matrix.compose(end.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
-  lag.lerp(palm,.2);swing.subVectors(lag,palm).multiplyScalar(2);if(swing.length()>.5)swing.set(0,0,0)
-  rope.set(end.clone().addScaledVector(pull,.014+.088),at(.004,.056,-.006),at(.004,-.030,-.006),gone>0?.9:min(feel.rope-.10,end.distanceTo(palm)*mix(1.10,1,s.tight)),swing.add(V(.05,0,.02)))
+  const swing=hands.swing(s.time,ring,palm)
+  rope.set(end.clone().addScaledVector(pull,.014+.088),at(.004,.056,-.006),at(.004,-.030,-.006),gone>0?.9:min(feel.rope-.10,end.distanceTo(palm)*mix(1.10,1,s.tight)),swing.add(V(.05,0,.02)),spare_)
  }
  return {
   way,door,frights,gate:g,box:b,hand,get state(){return {...s,fright:fright?.id}},
-  step(dt:number,h:Hand){ticks(dt,h,tick);hold();if(pose)set.ground(l,pose)},
+  step(dt:number,h:Hand,_w=0,_h=0,still?:boolean){ticks(dt,h,(d,q)=>tick(d,q,still??steady()));hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
   get begun(){return s.way>.5},
   // It is out there, and the rope is in your hand.
   get free(){return s.phase==='free'||s.phase==='gone'},
   deed():Led{const met=frights.filter(f=>f.met);return {did:'lead',slack:s.way?s.loose/s.way:1,let:met.length?met.filter(f=>f.pulled<feel.pulled).length/met.length:1,frights:met.map(f=>f.id),field,seconds:Math.round(s.time)}},
-  dispose(){for(const f of frights)if(f.thing){set.world.remove(f.thing.root);f.thing.dispose()}b.dispose();g.dispose();rope.dispose();air.dispose();set.world.remove(hand,snap,arm.mesh);arm.mesh.geometry.dispose()}
+  dispose(){for(const f of frights)if(f.thing){set.world.remove(f.thing.root);f.thing.dispose()}b.dispose();g.dispose();rope.dispose();air.dispose();set.world.remove(snap);hands.dispose()}
  }
 }
 void sign

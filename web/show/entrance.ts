@@ -31,6 +31,7 @@ import {lookOf} from '../wardrobe'
 import {mountOf} from '../app/format'
 import {moment} from '../people/ride-moments'
 import {word as hers} from '../people/cast-lane'
+import {fetchGivers} from '../people/givers'
 import {goes} from './scene'
 import {gathers} from './opening/ready'
 import {air} from './shot'
@@ -59,7 +60,8 @@ export const gate:{call?:()=>void,bell?:()=>void,word?:()=>number|undefined,wait
 let calls=0,foe:RivalShot|undefined
 // Whoever leads the jump-off is asked for as soon as the page before the ride is there, and
 // made while the ring is loaded. If the body has not come by then, the lane is as always.
-export const ask=()=>{if(!app.view.software&&walksOut()&&back()&&waits(app.course))invite(leader())}
+// The people of the prize-giving are fetched here as well, a round before anybody needs them.
+export const ask=()=>{if(walksOut()&&(!app.view.software||trial.always))void fetchGivers();if(!app.view.software&&walksOut()&&back()&&waits(app.course))invite(leader())}
 export function muster(){
  leave();const c=app.course,q=app.opening&&(!app.view.software||trial.always)&&!flying()&&walksOut()&&back()&&seen!==c.id&&waits(c)?leader():undefined
  if(q&&!invite(q))foe=new RivalShot(c,q,lookOf(c.entry?c.entry.mount:mountOf(c,app.horse)).horse.coat,app.run.rec.version)
@@ -74,7 +76,7 @@ export function welcome(){
  if(flying()){callIn();return depart()}
  const c=app.course,r=app.run.rec
  way=undefined;greet=undefined;carry=0
- if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){callIn();return 3600}
+ if(app.view.software&&!trial.always||c.mode!==0&&c.mode!==3||!c.circuit){app.view.lend();air('');callIn();return 3600}
  hurry=still=false;lane=walksOut();far=lane&&seen!==c.id&&!foe?longer:0;seen=c.id
  way=new RideIn(coreOf(r.version),c,app.horse,r.version,r.mount,far);lens=porch(c);inside=0;greeted=false
  moment(app.view.actor)
@@ -154,7 +156,9 @@ export function entered(){
  // Not when somebody leaves for another page: then it comes with the start line.
  if(!app.opening)gate.bell?.();gate.bell=undefined
  if(landed())return
- if(way){way=greet=undefined;app.view.lend();moment(app.view.actor);if(!app.opening)gathers()}
+ // Also when it never came to that: then the page before the ride has lent its own view.
+ const rode=!!way;way=greet=undefined;app.view.lend()
+ if(rode){moment(app.view.actor);if(!app.opening)gathers()}
 }
 // For the pictures of a test, on a machine without a graphics card.
 // `skip` ticks more go by from one picture to the next.

@@ -5,13 +5,13 @@
 // top, folds tight, lands without a jolt and goes on with a long neck and both ears in front. When nothing
 // fitted he is flat and stiff in the neck. Between the two nothing changes.
 import {clip} from '../mesh'
-import {St} from '../../content/ride-events'
+import {St,tells} from '../../content/ride-events'
 import type {Mood} from '../horse/reactions'
 
-export const since=30,TOGETHER=189,WEIGHT=St.Weight // of the state
+export const TOGETHER=189,WEIGHT=St.Weight // of the state
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // 1 is a jump one remembers, 0 one like any other, -1 one where nothing fitted. Rides before that know nothing of it.
-export const freed=(s:ArrayLike<number>,version:number)=>version<since?0:smooth((s[TOGETHER]-.42)/.40)-smooth((.32-s[TOGETHER])/.30)
+export const freed=(s:ArrayLike<number>,version:number)=>!tells(version)?0:smooth((s[TOGETHER]-.42)/.40)-smooth((.32-s[TOGETHER])/.30)
 // The first strides after a jump that was right. t counts from the first forefoot on the ground.
 export function goesOn(m:Mood,s:ArrayLike<number>,t:number,version:number){
  if(!(t>.1&&t<3))return
