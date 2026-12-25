@@ -8,7 +8,7 @@ import {ease,type Loose,type Wish} from '../loose'
 import type {Groomed,Manner,Region} from '../hands'
 import type {Lens,Stage} from './stage'
 import {dusty} from './coat'
-import {eye,steady} from './eye'
+import {eye,nearness,steady} from './eye'
 import {grip,roundLeg,type Tool} from './grip'
 import {motes} from './motes'
 import {settle} from './settle'
@@ -20,10 +20,11 @@ const regions:readonly Region[]=['face','poll','neck','withers','shoulder','back
 const feel={
  bright:1.16,                 // the lens opened for the darker side of the barn
  arm:.86,wide:57,             // how far your eye is from him, in metres, and the lens that goes with it
+ near:{eye:.66,fov:50,leg:.62}, // so near the eye comes to the hand that works
  brush:{dandy:.105,body:.112,hand:.05,pick:.02,clip:0} as Record<Tool,number>,
  firm:{dandy:1,body:.72,hand:.12,pick:0,clip:0} as Record<Tool,number>,
  light:.42,                   // slower than this over a ticklish place is gentle, in metres a second
- itch:2.6,cool:4.5,near:.7,   // seconds at the place it likes until the lip goes long, to forget it, and between two strokes
+ itch:2.6,cool:4.5,stays:.7,   // seconds at the place it likes until the lip goes long, to forget it, and between two strokes
  bite:.014,                   // metres of stroke that take a fifth of the dust
  clean:.20,                   // less dust than this is clean
  lift:1.1,pick:1.15           // seconds to lift a foot, metres of picking until it is clean
@@ -45,12 +46,15 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(feel.wide,44,u),open:.010,bright:feel.bright}
   }
   const b=ease(s.bent),w=b*s.low
-  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.20*s.low,b),flank*(.24+feel.arm+.12*b-.20*w)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.52-.22*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
+  return {from:world(a-mix(.24,.12,b),mix(mix(1.54,1.62,front),1.10-.20*s.low,b),flank*(.24+feel.arm+.12*b-.20*w)),to:world(a+mix(mix(.0,.06,front),0,b),mix(mix(1.26,1.47,front),.46-.26*s.low,b),flank*.12),fov:mix(feel.wide,54,b),open:.010,bright:feel.bright}
  }
+ // One does not put one's head into him: so far from the middle of him it stays.
+ const inside=V(),back=new T.Matrix4(),keep=(p:T.Vector3)=>{inside.copy(p).applyMatrix4(back.copy(root).invert());const least=.60;if(inside.z*flank<least&&inside.x>-1.2&&inside.x<.85){inside.z=flank*least;p.copy(inside).applyMatrix4(root)}}
  // Everything that happens in one sixtieth of a second.
  function tick(dt:number,h:Hand,width:number,height:number,still:boolean){
   s.time+=dt;stamp++
   root.makeRotationY(heading).setPosition(place);lens=head.see(dt,view(),{hand:s.turn>.05?spot:undefined,mind:s.turn*(s.holding>=0?.6:1),still,...(pose?{face:face.set(1.18,1.84,0).applyMatrix4(pose.face).applyMatrix4(pose.root),turns:clip(s.sore+.7*s.cross+.6*s.itch)*(1-ease(s.bent))}:{})})
+  head.close(dt,lens,{hand:s.turn>.03?spot:undefined,by:s.holding>=0?0:s.turn*mix(.80,1,s.press),...nearness(mix(feel.near.eye,feel.near.leg,s.low),feel.near.fov,width/height),turns:mix(.20,.62,s.low*ease(s.bent)),still,keep})
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on?body.hit(ray.ray,stamp):undefined
   // The edge of the picture leads along the horse.
@@ -58,6 +62,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // Down at the lower edge one bends the knees, at the upper edge one stands up.
   if(h.on&&Math.abs(h.y)>.74&&s.holding<0)s.bent=clip(s.bent-Math.sign(h.y)*dt*1.3*(Math.abs(h.y)-.74)/.26)
   if(s.goal>=0){s.bent+=Math.sign(s.goal-s.bent)*Math.min(Math.abs(s.goal-s.bent),dt*1.3);if(s.bent===s.goal)s.goal=-1}
+  // Whoever goes down a leg with his hand goes down with it.
+  if(h.down&&s.goal<0&&s.holding<0&&last&&last.region==='legs'&&last.rest.y<.66&&s.bent<.9)s.bent=clip(s.bent+dt*.75*clip((.78-last.rest.y)/.3))
   // The eyes go down the leg with the hand.
   s.low+=((now?.region==='legs'?clip((.70-now.rest.y)/.5):0)-s.low)*Math.min(1,dt*1.8)
   s.press+=((h.down&&now?1:0)-s.press)*Math.min(1,dt*14)
@@ -83,7 +89,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   }else s.speed*=Math.exp(-dt*6)
   last=h.down?now:undefined
   // What the horse makes of it.
-  s.there=itching?feel.near:Math.max(0,s.there-dt);s.itch=clip(s.itch+(s.there>0?dt/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
+  s.there=itching?feel.stays:Math.max(0,s.there-dt);s.itch=clip(s.itch+(s.there>0?dt/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
   if(ticklish){if(s.sore<.35)coat.twitch.value.set(now!.rest.x,now!.rest.y,now!.rest.z,1);s.sore=Math.min(1,s.sore+dt*(.9+1.3*m.lively));tell('tickle',m.tickle)}else s.sore=Math.max(0,s.sore-dt*.55)
   if(s.cross>.6)tell('against');s.cross=Math.max(0,s.cross-dt*.35)
   coat.twitch.value.w=Math.max(0,coat.twitch.value.w-dt*1.5)*(ticklish?1.02:1);coat.clock.value=s.time
@@ -103,7 +109,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   pose=l.pose(s.time,calm(dt,wish()))
   // The other hand carries the foot.
   if(s.holding>=0&&s.lifted>.25){sole.multiplyMatrices(root,pose.soles[s.holding]);hand.hold(sole)}
-  else{hand.hold();hand.second(seen&&s.holding<0?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt})}
+  else{hand.hold();hand.second(seen&&s.holding<0?spot:undefined,p=>body.hit(beside.set(lens.from,aim.subVectors(p,lens.from).normalize()),stamp),{dt,carry:p=>body.carried(p).applyMatrix4(l.root.matrix)})}
  }
  function scrape(far:number){
   const k=s.holding;feet[k]=Math.min(1,feet[k]+far/feel.pick);if(r()<.5)air.puff(spot,V(0,-1,0),V(0,-.6,0),1.1)
