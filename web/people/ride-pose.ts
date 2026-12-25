@@ -50,7 +50,7 @@ const {gripR:{at:GRIP},ironR:{at:IRON},seat:{at:SEAT}}=rigPoints()
 const BAR=[.105,1.598] as const
 // The reins, in metres: between fist and middle, how far they lie
 // round the neck, and how far the hands go along it over a fence.
-const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.10,sink:.09}
+const REIN={apart:.092,bow:.006,least:.012,walk:.07,deepest:.075,along:.15,climb:.25,rise:.095,sink:.09,taut:.8}
 // Where a hand pats: on the side of the neck in front of the withers, metres in the frame of
 // the horse at rest, and how a flat hand lies there.
 const NECK=[.63,1.745,.092],FLAT=[-.42,.0,.16]
@@ -217,8 +217,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const half=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend,touchdown):undefined
   if(half&&act)half.up=Math.max(half.up*(1-.8*act.long),act.up)
   // Across the country he stands up and sits down when the player does it, from version 27 on.
-  const light=xc&&revision>=27&&aid?clip(aid.perch):1,crouch=xc&&revision>=25?gait.gallop*light:0,sit=seatOf({half,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,light,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
-   ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined,far:!aid||root.userData.eyes||dress||xc?0:1})
+  const far_=!aid||root.userData.eyes||dress||xc?0:1-ramp(aid.behind,0,.6),light=xc&&revision>=27&&aid?clip(aid.perch):1,crouch=xc&&revision>=25?gait.gallop*light:0,sit=seatOf({half,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,light,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
+   ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined,far:far_,fly})
   // ---- Seat ---------------------------------------------------------------------
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
   const told_=look.rider,sight=told_??{head:0,chest:0,hips:0}
@@ -429,7 +429,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    const cue=aids[i],apart=(REIN.apart+his.fist[2]-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward+.07*Math.max(0,-side*sight.chest)*(1-sit.give),fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
-   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+REIN.climb*sit.along+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
+   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+REIN.climb*sit.along+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+REIN.rise*sit.along+nod*.076,apart),neckM),ramp(sit.give,0,.8))
    if(does){
     // The hand that takes comes back to the hip, the other one goes to the mouth. Whoever is left
     // behind has his arms pulled out, and whoever lies on the neck props himself on it.
@@ -560,7 +560,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     // Held, it is as straight as its own weight lets it be, w g L^2 / 8 T, for 120 grams a metre: 8 newtons on a soft contact,
     // 60 when he takes, and in the canter a third more as the leading foreleg stands.
     const pull=60*clip(aid?j?aid.right:aid.left:.36)**2*(1+.3*gait.canter*Math.cos(phase-.56*2*pi)),least=own_?.003+.012*Math.tanh(.178*(way/1.1)**2/Math.max(1,pull)/.012):REIN.least
-    const deep=(REIN.deepest+(own_?.045*sit.slack*flying:0))*(1-loose)+.15*loose+.03*r,sag=least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
+    const deep=(own_?REIN.deepest+.045*sit.slack*flying:REIN.deepest*(1-REIN.taut*flying*far_))*(1-loose)+.15*loose+.03*r,sag=least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo,drops))/deep)
     const hums=active*(1-flying)*(.0050*gait.canter+.0025*gait.trot)*ramp(.045-sag,0,.02)*(1-loose)
     set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed,hums,phase*(gait.trot>.5?2:1))
    })

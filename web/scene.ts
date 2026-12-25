@@ -243,6 +243,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
   camera.updateProjectionMatrix()
   camera.updateMatrix()
+  // Where his eyes are beside the neck: the reins lie so that he sees them.
+  actor.root.userData.lens=cam===2?actor.root.worldToLocal(camera.position.clone()):undefined
   // What grows stands round the lens that is looking, also when somebody else has lent one.
   {const looks=guest?.eye??camera;land.blades?.update(s,looks.position);land.beds.select(looks,lines()*tier.plants)}
   land.selectSockets(guest?.eye??camera,lines())

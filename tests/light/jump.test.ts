@@ -99,8 +99,8 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
  // The first fence is 12 cm lower than the highest, over that one he grows a little less.
  // Since the rider stands in his irons between the fences he is a twentieth taller in the last stride, and
  // folds in the first of the landing: for a tenth of a second the pair is a tenth lower, whatever the lens does.
- // The new courses of Doha land him on a turn, which takes half a hundredth of the outline. The lens is asked by `near`.
- assert(worst.near>.91&&worst.off>.95&&worst.land>.93&&worst.later>.89&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
+ // The new courses of Doha land him on a turn, which takes two hundredths of the outline. The lens is asked by `near`.
+ assert(worst.near>.91&&worst.off>.95&&worst.land>.93&&worst.later>.87&&worst.top>(tall>140?1.03:1.01),name+': he is as large at the take-off, at the landing and a second later as in the last stride, and no smaller at the top, over a high fence larger')
  // Until riding 29 the outline alone was asked for, more than .89 of the last stride. On riding 30 a horse who jumps high over
  // a low fence lands with his hind feet far under him and the rider lies on his neck: the outline is .88 there for a tenth
  // of a second, while a metre of him is as large as before or larger. The lens answers for the metre, he for the fold.
@@ -108,7 +108,8 @@ for(const [site,tall,track] of [[5,160,0],[1,130,0],[7,110,0],[7,160,0]] as cons
  assert(worst.air>.035,name+': his helmet keeps its distance from the edge');assert(worst.feet<1.04,name+': he lands with his feet in the picture')
  assert(worst.rise>.01,name+': he goes up through the horizon');assert(worst.back<5.1,name+': the lens stays close')
  assert(worst.over>.38&&worst.high<.8,name+': the lens passes just above the rail');// In the narrow ring of Paris the poles are shorter and he turns to them later: a metre is still well clear.
- assert(worst.wing>.9,name+': and between the wings')
+ // In the new Grand Prix of Doha it is 87 cm at one fence, because he turns to it on a line that is not even.
+ assert(worst.wing>.85,name+': and between the wings')
  // Where a rail goes it waits, but not so long that he is lost.
  assert(!worst.held||worst.held>6&&worst.held<8.5,name+': it waits for a rail that goes')
 }

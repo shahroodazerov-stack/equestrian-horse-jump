@@ -289,6 +289,8 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   f.facts.push({k:'said',at:stamp(1,20),scene:'lastone',who:'hanneke',answer:1,take:0});brings('thefourth',f,theday,[2])}
  // All three clear before you: a rail of yours would not count.
  {const c=known(memory());round(c,{week:8,place:'london'});brings('lastone',c,now({week:20,where:'gate',cls:{cls:'nations',tall:150,stage:0,day:5} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[0],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[0],out:[false]}]} as unknown as Moment['side']}),[1])}
+ // Two of them had a rail each: neither of the two is the one that drops out alone.
+ {const c=known(memory());round(c,{week:8,place:'london'});brings('lastone',c,now({week:20,where:'gate',cls:{cls:'nations',tall:150,stage:0,day:5} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[4],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[4],out:[false]}]} as unknown as Moment['side']}),[2])}
  // Two of the team are round and the third fell off. She is the last to go.
  const c=known(memory());round(c,{week:8,place:'london'});brings('lastone',c,now({week:20,where:'gate',cls:{cls:'nations',tall:150,stage:0,day:5} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[4],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[12],out:[true]}]} as unknown as Moment['side']}),[3])
 }

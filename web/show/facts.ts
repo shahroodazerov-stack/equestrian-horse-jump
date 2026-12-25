@@ -46,6 +46,9 @@ export type Facts={
  // At a fence where the display compares them: the same to the tenth, more or less than at the
  // last such fence, and that the other one is in front now.
  shown?:boolean,lost?:boolean,lag?:number,equal?:boolean,same?:boolean,gained?:number,shed?:number,turned?:boolean
+ // Another horse in the ring: seconds behind it or ahead (−), more or less than at the fence before, whether the two are
+ // next to each other, and the poles that it has down.
+ other?:number,swing?:number,near?:boolean,theirs?:number
  // The last jump. `here` counts today's rails at this fence with this one.
  at?:string,num?:number,kind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',high?:number,parts?:number,first?:boolean,final?:boolean
  elem?:number,plane?:number,hind?:boolean,leg?:'near'|'off',strides?:number,walked?:number,out?:number,added?:number,hand?:'left'|'right',turn?:number,radius?:number,straight?:number

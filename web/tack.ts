@@ -59,7 +59,7 @@ function steel(brass:boolean){
 const stitched:Record<string,number>={diamond:0,channel:1,plain:2}
 // worn: whether a number and a flag are sewn on.
 function quilt(map:T.Texture,trim:T.Color,pattern:string,worn:readonly [number:boolean,flag:boolean]){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.88,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.5,.5,.52)})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.88,specularIntensity:.3,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.5,.5,.52)})
  m.addEventListener('dispose',()=>map.dispose())
  return dress(m,'quilt',{sewnAs:{value:stitched[pattern]??0},twill:{value:weave('twill')},art:{value:map},binding:{value:trim},worn:{value:new T.Vector2(+worn[0],+worn[1])}},`
   uniform sampler2D twill,art;uniform vec3 binding;uniform vec2 worn;uniform float sewnAs;vec3 tw;
@@ -112,7 +112,7 @@ function twisted(tone:T.Color,second:T.Color){
 // Sheepskin: a short curled pile. The skin stands there eight times, each time a little
 // higher (saddle.py), and of every layer only the locks remain that are long enough.
 function fleece(tone:T.Color){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:1,sheen:.7,sheenRoughness:.8,sheenColor:new T.Color(.42,.41,.38)})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:1,specularIntensity:.25,sheen:.7,sheenRoughness:.8,sheenColor:new T.Color(.42,.41,.38)})
  return dress(m,'fleece',{plush:{value:weave('plush')},tone0:{value:tone}},`uniform sampler2D plush;uniform vec3 tone0;vec3 pl,pm;vec2 lock_;
   vec2 wh(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
  `,`
@@ -155,7 +155,7 @@ function crochet(tone:T.Color,trimTone:T.Color,jewelled:boolean){
 }
 // Polo bandages: brushed fleece wound in turns, each lying on the last.
 function wound(tone:T.Color){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.95,sheen:.7,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.4)})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.95,specularIntensity:.25,sheen:.7,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.4)})
  return dress(m,'wrap',{plush:{value:weave('plush')},tone0:{value:tone},soilTone:{value:new T.Color(0x6b553b)}},'uniform sampler2D plush;uniform vec3 tone0,soilTone;vec3 pl;',`
   pl=texture2D(plush,at*14.).rgb;float edge=trim.r*.02,lip=smoothstep(.0016,.0,edge);
   float dust=smoothstep(.36,.12,at.y)*smoothstep(.35,.8,texture2D(plush,at*2.3).b+.2*pl.b);

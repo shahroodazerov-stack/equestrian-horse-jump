@@ -11,7 +11,7 @@ const unit=(a:P3):P3=>{const l=hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l]},add
 export const along=(a:P3,b:P3,t:number):P3=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
 type Pile={p:number[],n:number[],l:number[],c?:number[]}
 // A wall that rain can run down: its paint, the way it looks, and the part of that plane it covers.
-type Wall={m:T.Material,hue?:P3,yaw:number,d:number,a0:number,a1:number,y0:number,y1:number,lay:P3}
+type Wall={m:T.Material,hue?:P3,yaw:number,d:number,a0:number,a1:number,y0:number,y1:number,lay:P3,rim:boolean|'head'}
 type Drip={yaw:number,p:P3,w:number,l:number,k:number}
 const sown=(a:number,b:number,c=0)=>{const s=sin(a*12.9898+b*78.233+c*37.719)*43758.5453;return s-Math.floor(s)}
 export class Body{
@@ -20,6 +20,8 @@ export class Body{
  hue?:P3
  // Under a roof the rain never reaches the wall that looks at the ring.
  dry=false
+ // Off while a wall is pieced together round its openings: the pieces have no head and no foot of their own.
+ rim:boolean|'head'=true
  private walls:Wall[]=[];private drips:Drip[]=[]
  // The colours of the last n corners. The first one that differs gives all before it the plain paint.
  private dye(q:Pile,m:T.Material,n:number,own?:(P3|undefined)[]){
@@ -80,9 +82,9 @@ export class Body{
  }
  // A wall between two points of its foot, and water that leaves an edge above it: a sill, a gutter, a ledge.
  wall(m:T.Material,yaw:number,p:P3,q:P3,y0:number,y1:number,lay:P3){
-  if(habit.low||y1-y0<1.6||hypot(p[0],p[2])>190||!['render','brick','stone','concrete','timber'].includes(finishOf(m)??''))return
-  const c=cos(yaw),s=sin(yaw),a=c*p[0]-s*p[2],b=c*q[0]-s*q[2];if((Math.abs(b-a))*(y1-y0)<5)return
-  this.walls.push({m,hue:this.hue,yaw,d:s*p[0]+c*p[2],a0:Math.min(a,b),a1:max(a,b),y0,y1,lay})
+  if(y1-y0<1.6||hypot(p[0],p[2])>380||!['render','brick','stone','concrete','timber'].includes(finishOf(m)??''))return
+  const c=cos(yaw),s=sin(yaw),a=c*p[0]-s*p[2],b=c*q[0]-s*q[2];if((Math.abs(b-a))*(y1-y0)<5||Math.abs(b-a)<3&&hypot(p[0],p[2])>120)return
+  this.walls.push({m,hue:this.hue,yaw,d:s*p[0]+c*p[2],a0:Math.min(a,b),a1:max(a,b),y0,y1,lay,rim:this.rim})
  }
  drip(yaw:number,p:P3,w:number,l:number,k:number){if(!habit.low)this.drips.push({yaw,p,w,l,k})}
  // A streak is two slim triangles in the paint of the wall: dark where the water leaves the edge, gone at its point.
@@ -91,9 +93,25 @@ export class Body{
   a=Math.min(q.a1-w*.6,max(q.a0+w*.6,a));y=Math.min(y,q.y1-.01);l=Math.min(l,y-q.y0-.02);if(l<.15||q.a1-q.a0<w*1.3)return
   const L=at(a-w/2,y),C=at(a+w*.08,y),R=at(a+w/2,y),B=at(a+w*.16*sin(a*9),y-l);this.tri(q.m,B,C,L,q.lay,n,n,n,[h,e,h]);this.tri(q.m,B,R,C,q.lay,n,n,n,[h,h,e])
  }
+ // The shade under the head of a wall and what the ground has thrown against its foot. Neither ends in a ruled line.
+ private edges(q:Wall){
+  const c=cos(q.yaw),s=sin(q.yaw),H=q.y1-q.y0,W=q.a1-q.a0,n=habit.low?1:Math.max(1,Math.round(W/4.5)),h=q.hue??[1,1,1] as P3,k=habit.body*(.55+.45*habit.age),N:P3=[s,0,c]
+  const at=(u:number,v:number):P3=>{const x=s*q.d+c*u,z=c*q.d-s*u,e=.004+Math.min(.11,(x*x+z*z)*1.1e-6);return [x+s*e,v,z+c*e]},dark=(t:number):P3=>[h[0]*(1-t),h[1]*(1-t*1.02),h[2]*(1-t*1.06)]
+  for(const up of q.rim==='head'?[true]:[true,false]){const y=up?q.y1-.005:q.y0,row=Array.from({length:n+1},(_,i)=>{const r=sown(q.d+i,q.a0,y),l=Math.min(up?2.1:1.9,H*(up?.26:.22))*(.6+.8*r)*(up?-1:1),a=q.a0+W*i/n;return {a:at(a,y),b:at(a,y+l),t:dark(k*(up?.34:.40)*(.75+.5*sown(r,i)))}})
+   for(let i=0;i<n;i++){const A=row[i],B=row[i+1];if(up){this.tri(q.m,A.b,B.b,B.a,q.lay,N,N,N,[h,h,B.t]);this.tri(q.m,A.b,B.a,A.a,q.lay,N,N,N,[h,B.t,A.t])}else{this.tri(q.m,A.a,B.a,B.b,q.lay,N,N,N,[A.t,B.t,h]);this.tri(q.m,A.a,B.b,A.b,q.lay,N,N,N,[A.t,h,h])}}}
+ }
+ // A pane as it looks from the street: the lintel shades its head, the room behind it is lighter towards the sill,
+ // and no two rooms are alike. a and c are its lower corners, the glass is upright.
+ pane(m:T.Material,a:P3,c:P3,h:number){
+  const w=hypot(c[0]-a[0],c[2]-a[2])||1,r=sown(a[0]+a[1],a[2],c[0]),e=sown(r,a[1],c[2]),d=habit.body,t=this.hue?1:.62+.95*r*r,g=(k:number):P3=>{const q=this.hue??[1,1,1];return [q[0]*t*k,q[1]*t*k,q[2]*t*k*1.02]},up=(p:P3,v:number):P3=>[p[0],p[1]+v,p[2]],lay:P3=[r,e,sown(e,r)],n:P3=[-(c[2]-a[2])/w,0,(c[0]-a[0])/w]
+  const s=h-Math.min(.42,h*.2),lit=g(1+.35*d),mid=g(1-.28*d),dim=g(1-.72*d),q=(A:P3,B:P3,v0:number,v1:number,x:P3,y:P3)=>{this.tri(m,up(A,v0),up(B,v0),up(B,v1),lay,n,n,n,[x,x,y]);this.tri(m,up(A,v0),up(B,v1),up(A,v1),lay,n,n,n,[x,y,y])}
+  q(a,c,0,s,lit,mid);q(a,c,s,h,dim,dim)
+ }
  private weather(){
-  const {walls,drips}=this;this.walls=[];this.drips=[];if(habit.low||habit.age<=0)return
+  const {walls,drips}=this;this.walls=[];this.drips=[];if(habit.age<=0)return
   const old=habit.age
+  if(habit.body)for(const q of walls)if(q.rim&&q.a1-q.a0>3&&finishOf(q.m)!=='timber'&&!(this.dry&&cos(q.yaw)>.5))this.edges(q)
+  if(habit.low)return
   for(const d of drips){const c=cos(d.yaw),s=sin(d.yaw),a=c*d.p[0]-s*d.p[2],o=s*d.p[0]+c*d.p[2];let best:Wall|undefined
    for(const q of walls)if(cos(q.yaw-d.yaw)>.9995&&a>q.a0&&a<q.a1&&d.p[1]>q.y0+.2&&d.p[1]<q.y1+.1&&o-q.d>-.05&&o-q.d<.6&&(!best||q.d>best.d))best=q
    if(best)this.streak(best,a,d.p[1],d.w,d.l,1-(1-d.k)*old)}
