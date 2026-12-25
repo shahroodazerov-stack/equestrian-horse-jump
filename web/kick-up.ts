@@ -5,7 +5,7 @@ import * as T from 'three'
 import {rand} from './mesh'
 import type {Impression} from './footing'
 
-const looks={leaves:{size:.034,drop:1.05,ink:['.33,.135,.035','.46,.29,.045','.17,.085,.036'],each:11},petals:{size:.016,drop:.75,ink:['.84,.56,.63','.90,.76,.79','.80,.46,.55'],each:20},litter:{size:.032,drop:1.15,ink:['.115,.060,.026','.20,.115,.045','.060,.090,.022'],each:5}}
+const looks={leaves:{size:.034,drop:1.05,ink:['.33,.135,.035','.46,.29,.045','.17,.085,.036'],each:13},petals:{size:.016,drop:.75,ink:['.84,.56,.63','.90,.76,.79','.80,.46,.55'],each:20},litter:{size:.032,drop:1.15,ink:['.115,.060,.026','.20,.115,.045','.060,.090,.022'],each:5}}
 export function kickUp(root:T.Object3D,look:keyof typeof looks,height:(x:number,v:number)=>number,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
  const {size,drop,ink,each}=looks[look],n=low?Math.ceil(each/2):each,ring=56,g=new T.InstancedBufferGeometry()
  // Five cuts along the leaf and a fold down its middle, so that it can curl.

@@ -72,7 +72,8 @@ const worn:Record<string,number>={jungle:.80,lavender:.10,alps:.10,heather:.20,a
 // gives way, and on the straight it holds: one line that one can read, and no brown patches here and there.
 export const churnShader=(land?:string)=>land&&worn[land]!==undefined?`float churnAt(vec2 q,float hard,float wood){return clamp(${worn[land].toFixed(2)}+.12*smoothstep(.40,.75,noise(q*.027+37.))+${land==='bluegrass'?'.80':'1.08'}*hard+${land==='bluegrass'?'.12':'.22'}*smoothstep(.20,.60,wood),0.,1.30);}`:'float churnAt(vec2 q,float hard,float wood){return 1.;}'
 // How much wear the turf of a landscape bears before it opens. `bare` stands in wild-lands.ts.
-export const keepsAt=(bare:number)=>(.76-.55*bare).toFixed(3)
+// In the forest of Rio the red earth lies open all along the line; elsewhere the sod holds until it is really used.
+export const keepsAt=(bare:number,land?:string)=>(land==='jungle'?.21:.76-.55*bare).toFixed(3)
 export const trackShader=(r:Relief,low:boolean)=>`
  uniform sampler2D treadMap,lieMap;uniform vec3 weather;
  ${goingShader(r.c)}

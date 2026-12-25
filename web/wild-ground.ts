@@ -39,7 +39,7 @@ const needles:Record<string,readonly [number,number,number,number]>={alps:[.134,
 // drawn a dark line through it.
 const dews:Record<string,number>={alps:.55,bluegrass:.80,blossom:.60,jungle:.50,autumn:.60,heather:.35}
 // Soil that has a colour of its own, in linear light: the red laterite of Rio, and the pale dust of tufa in the Alban hills.
-const soils:Record<string,readonly [number,number,number]|undefined>={jungle:[.212,.057,.0205],lavender:[.205,.163,.108]}
+const soils:Record<string,readonly [number,number,number]|undefined>={jungle:[.170,.043,.0155],lavender:[.205,.163,.108]}
 const N=64,LOD=[1,2,4,8]
 // A graphics card reads sixteen pictures in one shader, shadow maps and all, and the ground had come to eighteen: on
 // a real card it would not have started. Four small sheets that tile and are of one size lie in one picture now:
@@ -138,7 +138,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     // The track: bare in the middle, with grass creeping back in.
     {float fine_=1.-smoothstep(18.,60.,d),tear=mix(.5,noise(q*4.7+2.)*.62+noise(q*11.3)*.38,.3+.7*fine_)*.62+noise(q*1.7+13.)*.38,edge=edgeAt(q,churn_)+(.45+.55*churn_)*(tear-.5)+.20*(mid-.5);over=off_way-edge-.08;fine=fine_;
      // Bare where most of them galloped. Turf holds on in islands. The fringe is wide here, and the relief of both layers cuts it.
-     torn=tornAt(q,off_way,mid,fine_,${keepsAt(b.bare)},churn_);worn=smoothstep(mix(-.40,-.20,fine_),mix(.58,.30,fine_),torn)*.97;
+     torn=tornAt(q,off_way,mid,fine_,${keepsAt(b.bare,r.c.land)},churn_);worn=smoothstep(mix(-.40,-.20,fine_),mix(.58,.30,fine_),torn)*.97;
      worn=mix(worn,max(kept.w*(.55+.6*n1),worn*${r.c.land==='jungle'?'.96':'.45'}),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
     vec2 out_=vec2(0.,1.);vec4 root_=vec4(0.);if(wood>.03&&d<70.){root_=rootAt(q)*(1.-smoothstep(45.,70.,d));}
     float leafy=${needle?['bluegrass','alps','heather','autumn'].includes(r.c.land!)?'max(littered(q,wood,n1),.75*root_.x)':'max(littered(q,wood,n1),.75*root_.x)':'smoothstep(.22,.62,wood+.30*(n1-.5))'}*(1.-${b.litter===layer.leaves?'.55':'.80'}*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
@@ -265,7 +265,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
      vec3 look_=normalize(at3-cameraPosition);float thru=pow(max(0.,dot(normalize(look_.xz),normalize(sunAt.xz))),3.)*(1.-abs(look_.y))*(1.-.6*sunAt.y);col*=1.+vec3(.95,.85,.25)*thru*g_*smoothstep(4.,30.,d);}
     // Mown short: paler than the meadow, each lane leaning the other way.
     // A longer way was cut this morning: pale stubble, and the hay lies in a row along both edges.
-    {float k=mown*g_,hay=fresh*4.*mown*(1.-mown)*(.55+.6*n1);vec3 cut=green_*vec3(1.04,1.05,.98);cut=mix(cut,vec3(dot(cut,vec3(.34,.56,.10)))*vec3(1.62,1.50,.80),.62*fresh);cut*=(1.+.17*kept.y*(1.-.3*smoothstep(60.,220.,d)))*(.80+.40*fine2_);col=mix(col,mix(cut,col*1.16,.42-.22*fresh),k*.84*(1.-.8*worn));col=mix(col,vec3(.30,.245,.125)*(.55+.75*mid)*(.75+.5*n1),hay*.62*g_);slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
+    {float k=mown*g_,hay=fresh*4.*mown*(1.-mown)*(.55+.6*n1);vec3 cut=green_*vec3(1.04,1.05,.98);cut=mix(cut,vec3(dot(cut,vec3(.34,.56,.10)))*vec3(1.62,1.50,.80),.62*fresh);cut*=(1.+.115*kept.y*(1.-.3*smoothstep(60.,220.,d)))*(.80+.40*fine2_);cut=bruised(cut,ribbon_*smoothstep(3.,14.,d))*(1.+ribbon_*smoothstep(2.,12.,d)*.14*along_);col=mix(col,mix(cut,col*1.16,.42-.22*fresh),k*.84*(1.-.8*worn));col=mix(col,vec3(.30,.245,.125)*(.55+.75*mid)*(.75+.5*n1),hay*.62*g_);slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
     ${sandy?'':`// Turf is closed. The shade at its feet belongs to all of it: where the blades of grass-tufts.ts stand, the
     // ground between them lies in their shade, and as they thin out with the distance it takes over their light.
     {float turf_=g_*(1.-smoothstep(60.,130.,d))*step(depth,-.02);
@@ -279,7 +279,7 @@ ${dews[r.c.land!]?`    {vec2 e_=9./(box.zw*cells/(cells-1.));float low_=.25*(tex
       ${low?'':`if(d<26.&&crown.y>.001)cavity*=1.-.25*crown.y*turf_*(1.-smoothstep(14.,26.,d));`}
      }}
     // The sod breaks off a hand high: roots and dark soil under its rim, its shade on the earth, crumbs that fell off it.
-    if(${sandy?'false':'torn>-.5&&d<46.&&mown<.5'}){float show=(1.-smoothstep(26.,46.,d))*(1.-shore)*(1.-rock);vec2 L=normalize(sunAt.xz);float t2_=tornAt(q+L*.075,off_way+dot(L,out_)*.075,mid,fine,${keepsAt(b.bare)},churn_);
+    if(${sandy?'false':'torn>-.5&&d<46.&&mown<.5'}){float show=(1.-smoothstep(26.,46.,d))*(1.-shore)*(1.-rock);vec2 L=normalize(sunAt.xz);float t2_=tornAt(q+L*.075,off_way+dot(L,out_)*.075,mid,fine,${keepsAt(b.bare,r.c.land)},churn_);
      float cut=smoothstep(.02,.12,torn)*smoothstep(.34,.14,torn)*smoothstep(.30,.62,noise(q*2.9+11.)),shade_=smoothstep(.02,.22,torn)*smoothstep(.16,-.10,t2_)*step(.0001,torn-t2_);
      col=mix(col,vec3(.052,.036,.022)*(.6+.9*noise(q*vec2(57.,61.))),cut*.50*show);open_*=1.-.58*shade_*show;
      float crumb=noise(q*41.)*.6+noise(q*83.+7.)*.4,lie_=smoothstep(.61,.70,crumb)*smoothstep(.02,.12,torn)*smoothstep(.95,.25,torn)*(1.-smoothstep(9.,20.,d));col=mix(col,vec3(.092,.062,.040)*(.7+.9*noise(q*57.+3.)),lie_*.8*show);cavity*=1.-.3*cut*show;}`}

@@ -151,7 +151,7 @@ ${tussockShader(r.c.land,'chart_','box_')}
   // At the edge of a wood nobody mows and nothing grazes: long grass runs out of it in tongues.
   rough_=max(rough_,steep_*smoothstep(.22,.66,noise(q*.71+37.)*.6+noise(q*2.3)*.4)*(.55+.55*mid));rough_=max(rough_,(1.-mown)*smoothstep(.05,.20,wood)*smoothstep(.74,.42,wood)*smoothstep(4.4,8.,route+3.*(mid-.5))*smoothstep(.40,.58,mid+.6*(slow-.5)));
   // The lane is mown, a wide machine to each side of the line. Only beyond it the grass grows as it likes.
-  float torn_=tornAt(q,off_way,mid,1.,${keepsAt(b.bare)},churn_);wilder_=smoothstep(3.4,7.6,route+2.2*(mid-.5))*(1.-mown);tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},wilder_);tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.84+.32*mid)*mix(1.,.62,under);
+  float torn_=tornAt(q,off_way,mid,1.,${keepsAt(b.bare,r.c.land)},churn_);wilder_=smoothstep(3.4,7.6,route+2.2*(mid-.5))*(1.-mown);tall_=mix(${g.line.toFixed(4)},${g.side.toFixed(4)},wilder_);tall_=mix(tall_,${g.rough.toFixed(4)},rough_)*(.84+.32*mid)*mix(1.,.62,under);
   // Sappy and long where the ground is damp.
   float bank_=ground_-hl.g;tall_*=1.+.8*smoothstep(1.5,.35,bank_);
   worn_=smoothstep(-.50,.20,torn_);there_=smoothstep(.52,-.34,torn_)*mix(1.,.34,under)*(wood>.03?(1.-.74*littered(q,wood,n1))*(1.-.95*smoothstep(.25,.8,rootAt(q).x)):1.)*smoothstep(.0,${shoreline},bank_)*mix(smoothstep(.34,.24,tilt),1.-face_,hand_);tall_*=mix(1.,.55,worn_);
@@ -172,7 +172,7 @@ ${tussockShader(r.c.land,'chart_','box_')}
   ${g.own?`tone_=mix(${v3(b.blade.base)}*vec3(1.72,1.76,2.15),${v3(b.blade.ripe)},smoothstep(.40,.75,mid)*.42);`:`
   // The same green as the ground below it (tussock.ts). A bunch is lighter or deeper than its neighbour and hardly of another hue.
   ${r.c.land==='lavender'?'dip_=clamp(-2.2*(ground_-.25*(land_(q+vec2(17.,0.)).r+land_(q-vec2(17.,0.)).r+land_(q+vec2(0.,17.)).r+land_(q-vec2(0.,17.)).r)),-1.,1.);':''}vec3 green_=meadowAt(q,rich_,pale_,tilt);tone_=bruised(green_,ribbon_)*(1.+ribbon_*.15*dot(normalize(q-cameraPosition.xz),laid_.zw))*(1.+bandAt(q,route,0.)*(1.-mown));
-  vec3 cut=green_*vec3(1.61,1.67,1.62)*(1.+.17*kept.y);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
+  vec3 cut=bruised(green_,.9*ribbon_)*vec3(1.61,1.67,1.62)*(1.+.115*kept.y);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
   tone_*=mix(vec3(1.),mix(vec3(1.12,1.07,.98),mix(vec3(.82,.91,.85),vec3(.90,.97,.91),mown),smoothstep(.25,.95,bunch.y)),.70*(1.-rough_))*(1.+.22*mown)*mix(vec3(1.),vec3(1.12,1.07,.94),rough_);tone_=turfTone(q,tone_,coarse_)${r.c.land==='alps'?'*1.12':''};`}
  }`}
 const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
