@@ -52,7 +52,7 @@ for(let n=0;n<4;n++)for(const temper of [20,50,56,90]){const m={...neutral,tempe
 // --- In a career --------------------------------------------------------------------------
 const found=(seed:number)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,level:80,seed}),m=blank();join(c,m);return {c,m,d:desk(c,m)}}
 const national=calendar(1).filter(s=>s.week>3&&!s.level&&!places[s.place].land)
-function at(much?:T.Much,seed=5){
+function at(much?:T.Much,seed=6){
  const o=found(seed),y=o.c.state!,s=national[0];y.week=s.week;y.horses[0].grade=130;o.d.arrive(s.id,[1],undefined,much);return {...o,y,s,list:classes(s)}
 }
 const result=(faults:number,time=62)=>({status:1,score:faults,time})
