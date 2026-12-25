@@ -13,6 +13,7 @@
 //
 // How long or short he is just now, and that the next fence takes it from him, has gait-change.ts (LONG, SHORT).
 // By eye, from photographs of show jumpers. Pure functions of the state. Bend and face are above nought to the left.
+import {St} from '../../content/ride-events'
 import {clip} from '../mesh'
 import {LONG,SHORT,changeOf,steady} from './gait-change'
 import {study} from './pace-change'
@@ -40,4 +41,16 @@ export function ringForm(m:Mood,s:Float32Array,free:number,version:number,field=
  // He leans on the outside pair of legs, and between them his back swings a little less than on a straight line.
  // Who gathers a horse for the turn held his croup still in it: it went up and down by 9 cm, where a straight line has 16.
  if(round){m.bend-=.20*round;m.face-=.10*round;m.bank+=.060*round;m.roll+=.035*round;m.sink+=(.018-.045*high)*hard;m.neck-=.03*hard;m.lilt-=.17*hard}
+}
+// The rein has a length. Every sign of how he is ridden moves neck and head by itself, and together they had the mouth between 77 and 121 cm
+// away from the rider's hand on the ground of one round: the rein was a rubber band. A horse on contact keeps his mouth within a hand's reach
+// of one place between two fences, and what goes beyond that the head gives back. A degree of the head is .85 cm of rein and one of the neck
+// .3 (measured on four horses in 2694 moments). land is how long he has gone on the ground since the last fence. Not for one who fights the hand: there the rider has to give or lose him.
+const REACH=11,deg=180/Math.PI
+export function onTheRein(m:Mood,s:Float32Array,free:number,version:number,land:number){
+ if(study.off||version<since)return
+ // The signs themselves go with free already, and what is left of them in the air lies within the rein.
+ const w=smooth(3*free)*changeOf(s,version).share[3]*(1-smooth(steady(s,St.Against)*1.6))*smooth((land-.35)/.6);if(!w)return
+ const far=(.85*m.head-.30*m.neck)*deg
+ m.head+=w*(REACH*Math.tanh(far/REACH)-far)/.85/deg
 }

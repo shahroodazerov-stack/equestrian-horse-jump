@@ -25,4 +25,9 @@ for(const [name,way] of [['left',-1],['right',1]] as const){
  assert(poll>croup+18&&poll<croup+60,`${name}: the head is ${(poll-croup).toFixed(0)} cm farther in than the croup`)
  assert(hips>8,`${name}: the inside hip is only ${hips.toFixed(1)}° lower`)
 }
+// On the straight his mouth stays within a hand's reach of one place, or the rein is a rubber band: it was 39 cm here. The hand rides on the
+// trunk, a hand behind the withers and two over them. Nine moments out of ten, and the wave of the stride is in it.
+const rein=straight.flat().map(({points:{withers:w,croup:c,bit}})=>{const l=Math.hypot(w.x-c.x,w.y-c.y),x=(w.x-c.x)/l,y=(w.y-c.y)/l;return 100*Math.hypot(bit.x-w.x+.05*x+.20*y,bit.y-w.y+.05*y-.20*x)}).sort((a,b)=>a-b),way=rein[Math.floor(rein.length*.95)]-rein[Math.floor(rein.length*.05)]
+assert(way<32,`the way from the hand to the bit changes by ${way.toFixed(0)} cm between two fences`)
+said.push(`the rein ${way.toFixed(0)} cm longer and shorter`)
 console.log(`From behind: the neck ${down.toFixed(0)}° lower on a long stride than on a short one; ${said.join('; ')}`)
