@@ -5,6 +5,8 @@
 // figures are in the picture. On both
 // sides of it card and figure ask the same function how much of them to show,
 // so each person is there exactly once.
+import type * as T from 'three'
+
 export type Lens={x:number,y:number,z:number,
  zoom:number,// how much nearer a long lens brings things: 1 at 40 degrees
  tall?:number,// the picture has so many lines
@@ -61,4 +63,18 @@ export function neighbourhood(people:{x:number,y:number,z:number}[]){
   for(let k=0;k<m;k++)if(far[k]<edge){out.who[out.count]=found[k];out.distance[out.count++]=far[k]}
   return out
  }
+}
+// Calls `choose` before each picture of the place, but not before one that is made in the middle of another. When the
+// ground is wet, the mirror in the puddles is drawn from under the ring just before the sand is. It shows the same
+// people as the picture around it. When the crowd chose anew for that eye, the rest of the picture was drawn with
+// the choice of the mirror, and in the rain the stands were empty.
+export function eachPicture(sc:T.Scene,choose:(r:T.WebGLRenderer,eye:T.Camera)=>void){
+ const before=sc.onBeforeRender,after=sc.onAfterRender;let within=0
+ sc.onBeforeRender=(...all)=>{
+  before.apply(sc,all);const [r,,eye]=all
+  // A picture that broke off leaves its mark behind. An eye above the ground is never that of the mirror.
+  if(within>0&&eye.matrixWorld.elements[13]<0){within++;return}
+  within=1;choose(r,eye)
+ }
+ sc.onAfterRender=(...all)=>{within=Math.max(0,within-1);after.apply(sc,all)}
 }
