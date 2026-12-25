@@ -7,7 +7,7 @@ import type {Relief} from '../../wild-relief'
 import type {Way} from '../progress'
 
 export type Keep={x:number,v:number,r:number}
-export type Tree={kind:'olive'|'pine'|'cypress'|'palm'|'scrub',x:number,v:number,h:number,name?:string}
+export type Tree={kind:'olive'|'pine'|'cypress'|'palm'|'scrub',x:number,v:number,h:number,name?:string,near?:boolean}
 export type Stage={root:T.Object3D,r:Relief,way:Way,sun:T.Vector3,key:T.Vector3,sky:number,clock:T.IUniform<number>,low:boolean}
 // What the sound, the commentator and the cameras may ask for.
 export type Moment={

@@ -48,7 +48,7 @@ export const avenue:Plan={
  claim(r,keep,trees){
   const way=wayOf(r),p:[number,number,number]=[0,0,0]
   // `near` tells the woods that these were chosen: they may stand closer to a fence than any other tree.
-  for(const t of stems(r)){trees.push({kind:'olive',x:t.x,v:t.v,h:t.h,name:t.name,near:true} as Tree);keep.push({x:t.x,v:t.v,r:4.2})}
+  for(const t of stems(r)){trees.push({kind:'olive',x:t.x,v:t.v,h:t.h,name:t.name,near:true});keep.push({x:t.x,v:t.v,r:4.2})}
   // No other tree in the avenue, and a clear view out of it.
   for(const [a,b] of parts)for(let m=a-4;m<b+6;m+=5)for(const e of [-1,1])for(const off of [5.5,11,17]){way.point(m,e*off,p);keep.push({x:p[0],v:p[1],r:off>16?3.4:4})}
   for(let m=parts[0][1]-30;m<parts[0][1]+20;m+=9){way.point(m,0,p);const to=338*Math.PI/180;for(let d=18;d<110;d+=9)keep.push({x:p[0]+Math.sin(to)*d,v:p[1]+Math.cos(to)*d,r:7})}
