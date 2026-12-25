@@ -3,6 +3,7 @@ import {world} from './world'
 import {finals} from './masters'
 import {variant} from './classes'
 import {tour} from './tour'
+import {dash,drawnAt,nightAt} from './drawn'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
 import type {Conditions} from '../web/light/conditions'
@@ -17,7 +18,7 @@ export const stops:Stop[]=[
  {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[open,{stand:'spruce'},{},{stand:'spruce'}]},
  {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:{x:-39,y:.2,z:-69},sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}]},
  {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,screen:{x:-37,y:2.2,z:-69.6},sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}]},
- {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-76.2}},
+ {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-58.2}},
  {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}]},
  {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',sides:[{stand:'shaqab'},{stand:'shaqab'},{},{stand:'shaqab'}]},
  {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true},
@@ -47,8 +48,13 @@ export const builds=[
  'Broad chest and high croup. Bends deeply into turns.'
 ]
 export const tracks=[...ring,schooling]
-export function coursesAt(site:number){
+export function coursesAt(site:number):Course[]{
  if(!Number.isInteger(site)||!stops[site])throw Error('Invalid Grand Prix venue')
+ return drawnAt(site)??formerly(site)
+}
+// What a venue offered before its own courses were drawn. In a ring that has become
+// smaller since then nobody can ride them again, but a saved ride still finds them.
+export function formerly(site:number):Course[]{
  if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
@@ -59,7 +65,8 @@ export const floodlit=(site:number)=>lit.includes(stops[site]?.place??'')
 export const hours=(site:number):('day'|'evening'|'night')[]=>stops[site].scene==='crescent'?['night']:!stops[site].place?['day']:floodlit(site)?['day','evening','night']:['day','evening']
 // Any course of a venue by its name, whether as planned or built to the
 // height of a career class.
-export const courseAt=(site:number,id:string)=>coursesAt(site).find(c=>c.id===id)??variant(id,coursesAt(site))
+const named=(id:string,list:readonly Course[])=>list.find(c=>c.id===id)??variant(id,list)
+export const courseAt=(site:number,id:string)=>named(id,coursesAt(site))??named(id,[dash(site),nightAt(site)].flatMap(c=>c??[]))??(drawnAt(site)?named(id,formerly(site)):undefined)
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false,evening=false,conditions?:Conditions):Course{
  if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  if(typeof floodlights!=='boolean'||(floodlights&&!floodlit(site)))throw Error('No night class here')

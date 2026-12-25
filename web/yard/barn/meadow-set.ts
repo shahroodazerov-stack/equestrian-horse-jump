@@ -175,7 +175,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  if(rig.disc)world.userData.shafts={sun:o.sun,key:V(...rig.tint).multiplyScalar(rig.sun*(.020+.030*max(0,1-o.sun.y*1.6))*(1+.9*o.mist))}
  const s=new Float32Array(64),snap=2*reach/(low?1536:4096),right=V(),up=V()
  return {
-  world,camera,outside:o,ground,near:(x:number,z:number)=>relief.near(x,-z),clock,hoofs,blades,trough:built.trough,
+  world,camera,outside:o,ground,near:(x:number,z:number)=>relief.near(x,-z),clock,hoofs,blades,trough:built.trough,gate:built.gate,
   // `at` is the horse that the picture is about.
   step(t:number,at:T.Vector3,pace:number){
    clock.value=t;focus.value.copy(at);s[0]=t*120;s[1]=at.x;s[2]=-at.z;s[4]=pace;wake.value.forEach((w,i)=>w.set(at.x,at.z,i?0:min(.5,pace/12),0));blades?.update(s,camera.position);wave(t*120);plants.step(t);fogs?.step(t)

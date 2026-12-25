@@ -9,21 +9,26 @@ import {follow} from '../../web/horse/life'
 import {pointAt,type PointName} from '../../web/horse/rig-points'
 import {styles} from '../../web/horse/style-table'
 import type {Run} from '../../web/run'
+import {empty} from '../../web/sim'
 const {pair}=await import('../../web/pair'),deg=180/Math.PI
-export type Line={tick:number,v:number,phase:number,gait:number,air:number,prep:number,left:number,turn:number,lead:number,withers:number,croup:number,poll:number,neck:number,nose:number,uphill:number,lean:number,hips:number,trunk:number,tips:number,hipsYaw:number,saddle:number[],toes:number[],tail:number,points:Record<string,Vector3>}
+export type Line={tick:number,v:number,phase:number,gait:number,air:number,prep:number,left:number,turn:number,lead:number,withers:number,croup:number,poll:number,neck:number,nose:number,uphill:number,lean:number,hips:number,trunk:number,tips:number,hipsYaw:number,saddle:number[],toes:number[],stifles:number[],tail:number,points:Record<string,Vector3>}
 export async function seen(run:Run,{style,low=true}:{style?:number,low?:boolean}={}){
  const actor=pair(await mare(low),0,run.course.mode,true,run.course);if(style!==undefined)actor.way.manner=styles[style]
  const bones=actor.horse.skeleton.bones,bone=(n:string)=>bones.find(b=>b.name===n)!.matrix
+ // How far shank and thigh are turned against each other.
+ const pitch=(n:string)=>Math.atan2(bone(n).elements[1],bone(n).elements[0])*deg
  const roll=(m:Matrix4)=>Math.asin(Math.max(-1,Math.min(1,-m.elements[9])))*deg
  return (tick:number):Line=>{
-  run.seek(tick);const s=run.s
+  // A seek rides up to two seconds again from the last checkpoint. To the next few ticks it is the same ride one step further.
+  const on=tick-run.s[0];if(on>=0&&on<=8)for(let i=0;i<on;i++)run.step(empty());if(run.s[0]!==tick)run.seek(tick)
+  const s=run.s
   follow(actor.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps,start:run.rec.start},s,s[0]/120,run.leanAt())
   actor.pose(s,tick/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.updateMatrixWorld(true)
   const at=(n:PointName)=>pointAt(actor.horse.skeleton,n,new Vector3()),[w,c,p,f,n]=(['withers','croup','poll','forehead','nose'] as const).map(at)
   // Points stand in the frame of the horse: x ahead, y up, z to the right.
   return {tick,v:s[4],phase:s[7],gait:s[6],air:s[19],prep:s[36],left:s[136],turn:s[32],lead:s[8],withers:100*w.y,croup:100*c.y,poll:100*p.y,
    neck:Math.atan2(p.y-w.y,Math.hypot(p.x-w.x,p.z-w.z))*deg,nose:Math.atan2(n.x-f.x,f.y-n.y)*deg,uphill:Math.atan2(w.y-c.y,w.x-c.x)*deg,
-   lean:roll(bone('Spine')),hips:roll(bone('Pelvis')),trunk:Math.atan2(bone('Spine').elements[1],bone('Spine').elements[0])*deg,tips:Math.atan2(bone('Pelvis').elements[1],bone('Pelvis').elements[0])*deg,hipsYaw:(Math.atan2(-bone('Pelvis').elements[2],bone('Pelvis').elements[0])-Math.atan2(c.z-w.z,w.x-c.x))*deg,saddle:Object.values(actor.way.back),toes:actor.feet.map(f=>100*new Vector3().setFromMatrixPosition(f.matrix).y),tail:100*mean(actor.tail.ends.map(e=>new Vector3().copy(e).applyMatrix4(actor.tail.mesh.matrixWorld).y)),points:{withers:w,croup:c,poll:p,nose:n,dock:at('dock'),seat:at('seat'),...Object.fromEntries([0,1,2,3].map(i=>['foot'+i,new Vector3(s[48+4*i],s[49+4*i],s[50+4*i])]))}}
+   lean:roll(bone('Spine')),hips:roll(bone('Pelvis')),trunk:Math.atan2(bone('Spine').elements[1],bone('Spine').elements[0])*deg,tips:Math.atan2(bone('Pelvis').elements[1],bone('Pelvis').elements[0])*deg,hipsYaw:(Math.atan2(-bone('Pelvis').elements[2],bone('Pelvis').elements[0])-Math.atan2(c.z-w.z,w.x-c.x))*deg,saddle:Object.values(actor.way.back),toes:actor.feet.map(f=>100*new Vector3().setFromMatrixPosition(f.matrix).y),stifles:['LH','RH'].map(n=>pitch(n+'Lower')-pitch(n+'Upper')),tail:100*mean(actor.tail.ends.map(e=>new Vector3().copy(e).applyMatrix4(actor.tail.mesh.matrixWorld).y)),points:{withers:w,croup:c,poll:p,nose:n,dock:at('dock'),seat:at('seat'),...Object.fromEntries([0,1,2,3].map(i=>['foot'+i,new Vector3(s[48+4*i],s[49+4*i],s[50+4*i])]))}}
  }
 }
 const mean=(a:number[])=>a.reduce((x,y)=>x+y,0)/a.length

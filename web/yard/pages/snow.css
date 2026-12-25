@@ -1,0 +1,23 @@
+/* The first snow, on the stage (stage.css): his name, one line while there is
+   something to say, and the way out. */
+body.in-firstsnow{background:#0b0c0d}
+body.in-firstsnow #behind{visibility:hidden}
+body.in-firstsnow canvas#arena{transition:opacity .35s}
+.firstsnow.firstsnow{--flap:8vw;position:absolute;inset:0;background:none;pointer-events:none;color:#fff}
+.firstsnow :is(h1,p){margin:0;color:#fff}
+.firstsnow header{position:absolute;left:var(--edge);top:6vh;max-width:60vw}
+.firstsnow .tells{margin-top:.7rem;font-size:1.5rem;font-weight:640;font-stretch:80%;line-height:1.15;opacity:0;transition:opacity .18s;font-variant-numeric:tabular-nums}
+.firstsnow .tells.on{opacity:1}
+.firstsnow footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
+.firstsnow footer button{pointer-events:auto}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+ .firstsnow.panel:before{inset:0 0 -52vh}
+ .firstsnow header{top:3.4vh;max-width:none;right:var(--edge)}
+ .firstsnow .tells{margin-top:.4rem;font-size:1.25rem}
+ .firstsnow footer{bottom:2.2vh}
+}
+@media(max-height:590px) and (min-aspect-ratio:11/10){
+ .firstsnow header{top:4vh}
+ .firstsnow .tells{margin-top:.3rem;font-size:1.1rem}
+ .firstsnow footer{bottom:3vh}
+}

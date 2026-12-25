@@ -34,6 +34,6 @@ export async function open(W:number,H:number,low:boolean,frames:number){
     set.draw(lens,W,H,k===0)}
    out.push(canvas.toDataURL('image/png').split(',')[1])
   }
-  return {shots:out,ms:Math.round(performance.now()-t0),calls:r.info.render.calls,programs:r.info.programs!.length}
+  return {shots:out,ms:Math.round(performance.now()-t0),triangles:r.info.render.triangles,calls:r.info.render.calls,programs:r.info.programs!.length}
  }
 }

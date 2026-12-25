@@ -2,6 +2,7 @@
 
     python3 -I greens.py LEAVES FLORA OUT
 
+greens_near.py fills the last free cells afterwards.
 LEAVES holds photographs of leaves from ambientCG (LeafSet005, 009, 010, 023,
 024, Foliage001, 002, 008, CC0), FLORA is public/flora/flora.webp for the fern
 (palm.webp beside it has the palm).

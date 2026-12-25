@@ -12,6 +12,8 @@ Whoever opens a show for the first time sees the place before the letters of the
 | `known` | 3.2 | What it is known for: `arenas.ts` for a town, `country.ts` for a landscape. Without a line it is the stand or the first water |
 | `rise` | 5.4 | Up from behind your own horse, to the very place where the crane of the page stands |
 
+A thing that lies far behind the stands comes near in a long lens (`knownTake`): the lens slides or rises, and the rows in front go past it. The measures in `arenas.ts` were read out of the built scenes.
+
 Each take is searched for on this course: no fence, tree or tent may stand in front of the lens (`clear`). The grass, the fences and the sharp shadows are drawn round the horse, so in the first two takes he stands behind the lens (`behind`). It comes once for each show and each evening, and never with reduced motion or without a graphics card. `score` takes the music and the sound of the place.
 
 ## Before the bell
@@ -45,6 +47,16 @@ One press goes from the lane into the ring, a second one into the saddle. Any ai
 | The fence that decided the round, once more | | `web/show/again.ts` |
 
 The side view takes the place where what the ring is known for stands behind the horse, in Paris the golden staircase. The result comes on the screen after 5.8 seconds, when the pictures have been seen (`comes` in `web/interface/finish.ts`).
+
+In the country he gallops through the line and comes back to a walk on the way to the start, about sixty metres on (`web/show/finish/country.ts`):
+
+| Shot | Seconds | What it shows |
+|---|---|---|
+| The camera he rode with goes along through the line | 0.85 | |
+| `countryLens` | 2.65 | He comes towards a long lens, and one sees what five minutes of it were like |
+| `countryCrane` | 5.7 | From the height of his boot nine metres up, until he walks small into the land |
+
+The crane stands where one sees far, and best where one of the sights of `country.ts` lies behind him. Both stay on mown ground, so no tree stands before them. The page with the result comes after 8.8 seconds.
 
 A long lens that follows a horse makes the background run. `web/show/pan.ts` measures how fast the lens turns and gives the picture its streaks, here, at the greeting and at the prize-giving.
 
