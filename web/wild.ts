@@ -335,7 +335,7 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  nettle:(x,v,wood,d)=>smooth(.60,.72,noise(x*.07+77,v*.07)*.65+noise(x*.27,v*.27+5)*.35)*smooth(.08,.25,wood)*smooth(5,8,d),
  thistle:(x,v,wood,d)=>smooth(.62,.78,noise(x*.055+13,v*.055+29)*.6+noise(x*.3+9,v*.3)*.4)*smooth(4.4,7,d)*(1-smooth(.1,.35,wood)),
  // Ling lies over a moor in mats as wide as a room, with grass between them.
- heather:(x,v,wood,d,wet)=>1.9*smooth(.46,.55,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
+ heather:(x,v,wood,d,wet)=>3.6*smooth(.44,.53,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
  rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
 }
 // Under cherries ferns stand in colonies, two kinds that keep to their own patches, tall in the middle and small at the edge.
@@ -373,7 +373,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
     while(main<w.length&&(p-=w[main])>0)main++
     if(main===w.length)main=planned?-1:main-1
    }
-   const t=index*amount+i;const loose=main<0||['bracken','thistle'].includes(b.herbs[main]?.[0])||!planned?3:1.5;let u=x+loose*(q()+q()-1),o=v+loose*(q()+q()-1),row:ReturnType<typeof rowAt>;if(fields.length){const e1=(a+(i*.7548776662+.13*q())%1)*width,e2=(e+(i*.5698402910+.37)%1)*width;row=rowAt(fields,e1,e2);if(row){u=row[0];o=row[1]}}const lost=!row&&fields.length>0&&rowAt(fields,u,o)!==undefined
+   const t=index*amount+i;const loose=main<0||['bracken','thistle'].includes(b.herbs[main]?.[0])||!planned?3:moor&&b.herbs[main][0]==='heather'?.85:1.5;let u=x+loose*(q()+q()-1),o=v+loose*(q()+q()-1),row:ReturnType<typeof rowAt>;if(fields.length){const e1=(a+(i*.7548776662+.13*q())%1)*width,e2=(e+(i*.5698402910+.37)%1)*width;row=rowAt(fields,e1,e2);if(row){u=row[0];o=row[1]}}const lost=!row&&fields.length>0&&rowAt(fields,u,o)!==undefined
    const y=r.height(u,o),d=r.near(u,o);let k=q()<.82||planned?main:Math.floor(q()*b.herbs.length);const none=k<0;if(none)k=0
    const wild=.6+.4*noise(u*.11+3,o*.11),open=none?0:c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
    if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=kinds[reeds]==='rush'?.9+.5*q():1.35+.5*q()}}
@@ -383,13 +383,15 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    if(japan&&underCherries[b.herbs[k][0]])s*=.42+1.05*smooth(.38,.68,noise(u*.34+9,o*.34))
    const sx=(r.height(u+.4,o)-y)/.4,sz=(r.height(u,o-.4)-y)/.4,flat=b.herbs[k][0]==='leaves'||b.herbs[k][0]==='petals'
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
+   // Ling is a low cushion, wider than it is high, and the cushions grow into each other.
+   if(moor&&!row&&b.herbs[k][0]==='heather')matrix.scale(size.set(1.42,.74,1.42))
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
    kind[t]=row?rows:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
    // Ling late in its season: mauve, and brown where it has gone over.
    // Montana in June: each lupin its own blue, some faded, one in thirty nearly white. The yellow suns of balsamroot stand in sheets between them.
    if(west&&b.herbs[k][0]==='lupin'){const own=q(),old=q();if(own>.967)tints.set([z*1.7,z*1.62,z*1.22],3*t);else tints.set([z*(.82+.30*own+.12*old),z*(.84+.12*old),z*(1.20-.24*old)],3*t)}
    if(west&&b.herbs[k][0]==='meadow'&&noise(u*.045+17,o*.045+61)>.46)tints.set([z*1.24,z*.96,z*.20],3*t)
-   if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.56-.04*over),z*(.74+.12*over),z*(.70-.32*over)],3*t)}
+   if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.80-.16*over),z*(1.02+.02*over),z*(.70-.30*over)],3*t)}
   }
  }
  return {update(s:Float32Array){
