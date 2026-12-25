@@ -31,7 +31,7 @@ export const ride={
  hang:.0065,       // he stays up through the moment in the air and comes down quicker than he went up
  seat:.0045,back:.006,fore:.004, // the seat gives at each of the three beats: outside hind foot, the diagonal pair, the leading foreleg
  nod:.0024,push:.0016, // the leading foreleg stops the forehand and the eyes drop, the hind foot pushes them up
- sway:.009,roll:.0062, // over to the leading foreleg and back again, .7 degrees from one side to the other
+ sway:.009,roll:.0058, // over to the leading foreleg and back again, .7 degrees from one side to the other
  fold:.10,lean:.07,drop:.05, // his weight before the movement and behind it
  heavy:.017,dull:.9,   // on the forehand: a degree down, and how much harder the beats become
  pull:.05,arms:.4,     // he pulls: the arms draw the lens forward, so much of it all the time and the rest in the stride
