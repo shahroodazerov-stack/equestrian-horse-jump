@@ -11,7 +11,7 @@ export type Aid='legs'|'reins'|'back'|'forward'|'lead'|'left'|'right'|`leg${Side
 export type Told={aids:Aid[],text:string}
 // Follows how well it goes and lets a cue stand for a while, so that it can be read.
 export class Coach{
- private well=0;private last='';private before='';private changed=0;private changes=0;private trots=0;private since=0;private told?:Told
+ private well=0;private last='';private before='';private changed=0;private changes=0;private index=-1;private trots=0;private since=0;private told?:Told
  ask(s:Float32Array,j:Judge):Told|undefined{
   const next=this.find(s,j),key=next?next.aids.join()+next.text:'',stood=s[0]-this.since,off=s[6]!==j.m.gait
   // What was said just before does not come back at once, or he is sent to and fro.
@@ -31,11 +31,9 @@ export class Coach{
   if(gait<m.gait)return m.gait===3?{aids:['lead','legs'],text:tr`Canter`}:{aids:['legs'],text:m.gait===2?tr`Trot`:tr`Walk`}
   if(gait>m.gait)return m.gait===2?{aids:['back','reins'],text:tr`Trot, legs quiet`}:{aids:['reins'],text:tr`Walk, legs quiet`}
   if(m.lead&&gait===3&&s[8]!==m.lead)return {aids:['lead'],text:tr`Change lead`}
-  // Four changes, and each of them is asked for: a good canter alone does not bring one.
-  if(kind===8){
-   if(j.changes!==this.changes){this.changes=j.changes;this.changed=s[0]}
-   return j.changes<4&&j.j>3&&s[0]-this.changed>200?{aids:['lead'],text:tr`Change lead, ${j.changes+1} of 4`}:undefined
-  }
+  // Four changes, and he does only those that he is asked for. The first is asked for soon, the others leave him two strides to straighten.
+  if(j.changes!==this.changes||this.index!==j.index){this.index=j.index;this.changes=j.changes;this.changed=s[0]}
+  if(kind===8)return j.changes<4&&j.j>3&&s[0]-this.changed>(j.changes?200:60)?{aids:['lead'],text:tr`Change lead, ${j.changes+1} of 4`}:undefined
   // A piaffe is ridden into, and nobody is on the spot at once out of a passage of two metres a second.
   const end=m.path.at(-1)!
   if(kind!==1&&j.moves[j.index+1]?.special===1&&speed>1.1&&Math.hypot(end[0]-s[1],end[1]-s[2])<4.5)return {aids:['legs','reins'],text:tr`Shorter and shorter`}
