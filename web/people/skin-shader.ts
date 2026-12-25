@@ -139,7 +139,7 @@ const pars=`
   // The first lamp has a picture of its own of what stands before this face. The others read the arcs.
   // On a hollow a shadow from above reaches further down than on a bone. The model is smoother than a cheek, and the peak drew a
   // line on it as with a ruler. So the shade is looked up a little nearer to the lamp where the skin lies deeper.
-  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(2.4*dent_+.0011*mott_)*(1.-.8*scalp_);
+  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_);
   vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0034*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
@@ -217,7 +217,7 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      blood+=.21*mott_*(1.-red_)*(.5+.5*min(years,1.4))*(.55+.45*cheek_);brown+=.08*mott_*(1.-red_);
      // Below the bone the cheek of somebody who rides six horses a day falls in, from the ear down to the corner of the mouth.
      {vec2 a_=vec2(.0620,-.0330),b_=vec2(.0385,fold.w+.0045)-a_,c_=vec2(z0_,y0_)-a_;float t_=clamp(dot(c_,b_)/dot(b_,b_),0.,1.),d_=length(c_-b_*t_),fall_=exp(-d_*d_/(.0082*.0082))*face_*smoothstep(-.05,.25,t_)*mix(.55,1.,min(years,1.));
-      dent_=.0015*fall_;brown+=.20*fall_*(1.-red_);open2_*=1.-.17*fall_;}
+      dent_=.0016*fall_-.0009*exp(-pow((z0_-.0465)/.0135,2.)-pow((y0_+.0175)/.0095,2.))*face_;brown+=.20*fall_*(1.-red_);open2_*=1.-.17*fall_;}
      // The lower lip looks up at the sky. Pale and shining it was a shelf below a line, and every mouth sulked. Below it lies a hollow.
      rose_=red_*smoothstep(fold.w+.0008,fold.w-.0032,y0_);open2_*=1.-.22*rose_;
      {float sulk_=exp(-pow((y0_-fold.w+.0158)/.0046,2.))*smoothstep(.021,.007,z0_)*step(-.02,body.x)*(1.-red_);open2_*=1.-.26*sulk_;brown+=.12*sulk_;dent_+=.0007*sulk_;}
@@ -359,6 +359,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-92'
+ m.customProgramCacheKey=()=>'living-skin-93'
  return m
 }
