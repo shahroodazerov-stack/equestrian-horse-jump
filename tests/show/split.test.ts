@@ -14,7 +14,7 @@ import {dice} from '../../content/people'
 import {again,klass} from './rides'
 
 const wrong:string[]=[],ok=(good:boolean,what:string)=>{if(!good)wrong.push(what)},used=new Set<string>()
-let shown=0,said=0,foes=0
+let shown=0,told=0,said=0,foes=0
 for(const site of [0,4,6,8,12,14,16,20])for(const [i,r] of klass(site,site%2+1,3,site+5).entries()){
  const stage=(['first','only','jumpoff'] as const)[i%3],at=points(r.c),x=dice('split',site,i),reader=read(again(r),empty);let by=(x()-.5)*1.6
  const went=reader.moments.filter(m=>(m.kind==='clear'||m.kind==='land')&&at.includes(m.gate)); const you={name:'Shahrad Test',team:'CAN',horse:'Thalia'},rows=field(r.c,0,1),one=fromSingle(r.c,0,you,rows,stage)!,sit=stage==='jumpoff'?{...one,went:fromSingle(r.c,0,you,rows,'only')!.went}:one,order=sit.went.filter(q=>!q.out).sort((a,b)=>a.faults-b.faults||a.time-b.time)
@@ -27,7 +27,10 @@ for(const site of [0,4,6,8,12,14,16,20])for(const [i,r] of klass(site,site%2+1,3
  const talk=comment(en,r.c,sit,site+i,reader.moments,fresh(),9,8).said,list=talk.filter(s=>s.group==='split'),where=`${r.c.name} ${stage}`
  if(process.env.SAY){console.log('\n== '+where);for(const s of talk)console.log((s.at/120).toFixed(1).padStart(7),s.group==='split'?'*':' ',s.voice==='caller'?'F':'  I',s.text+(s.cut?' ...':''),`[${s.id}]`)}
  if(stage==='first'){ok(!list.some(s=>!went.filter(m=>m.tick<=s.at).at(-1)!.faults),`${where}: a gap where the time decides nothing`)}
- if(stage!=='first')shown+=went.filter(m=>m.against?.by!==undefined).length
+ // With a fence in the next three seconds there is no time for it, and a pole that rattled comes first.
+ if(stage!=='first')for(const m of went)if(m.against?.by!==undefined&&!m.jump?.touched&&(reader.moments.find(q=>q.kind==='takeoff'&&q.tick>m.tick)?.tick??Infinity)-m.tick>360){
+  shown++;if(list.some(s=>s.at>=m.tick&&s.at-m.tick<240))told++
+ }
  for(const s of talk.filter(s=>s.group==='foe')){
   foes++;const m=reader.moments.filter(m=>m.against?.turned&&m.tick<=s.at).at(-1),to=m?.against
   ok(!!to&&s.text.includes(family(to.name))&&(/Same|beat now|From here/.test(s.text)?to.level:!to.level)&&s.at-m!.tick<14*120,`${where}: ${s.text} for ${to?.name} ${to?.faults}`)
@@ -43,5 +46,5 @@ for(const site of [0,4,6,8,12,14,16,20])for(const [i,r] of klass(site,site%2+1,3
  }
 }
 assert.ok(foes>=3,`${foes} times somebody to beat after a pole`)
-console.log([...used].sort().join(' '));assert.deepEqual(wrong,[]);assert.ok(said>=shown*.4&&used.size>=8,`${said} of ${shown}, ${used.size} different`)
-console.log(`split ok, ${said} of ${shown} gaps were said`)
+console.log([...used].sort().join(' '));assert.deepEqual(wrong,[]);assert.ok(shown>=8&&told>=shown*.9&&said>=12&&used.size>=8,`${told} of ${shown} with time for it, ${said} in all, ${used.size} different`)
+console.log(`split ok, ${told} of ${shown} gaps with time for it were said, ${said} in all`)

@@ -57,3 +57,14 @@ sound has three parts: from .19 s after the refusal a scrape in overlapping piec
 the one before, then the thud of his weight as he stands, and with it the saddle. Measured in a real
 refusal at 5.7 m/s, 1.1 m before the fence: scrape −19 and −23 dB, thud −20 dB after .38 s, and only then the groan of the
 stand at −26 dB. Slower than that speed, beside the fence or behind it there is only the snort.
+
+## Landing in water
+
+`wet` of `web/impacts.ts` knows where the ponds are. Whoever lands there throws up a wall of water: a splash of −17 dB, the drops
+that come down behind it, and his weight below. That is as loud as a landing on grass and eleven dB above a hoof. It comes at both ponds of every course across the country, and for a horse
+that lands with its feet in the water jump of the ring.
+
+## The answer on the lap of honour
+
+`audio.wave` answers when the winner greets the stand. The ordinary welcome lay 3 dB under the hands that clap in time, so nobody heard it. This one stands 4 dB
+above them, begins in front of the rider and runs out to both ends within a second, and grows with every greeting up to the fourth.

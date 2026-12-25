@@ -58,7 +58,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // the rail where it is, and a tap on one that is already on its way down.
 // What the rider does: the saddle that comes up under him, his leg on the girth and
 // his hand on the rein. And the long breath of a horse who is pleased.
-export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'
+export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -74,7 +74,7 @@ const strength={
  chip:[.028,.045],
  runout:{scrape:[.12,0],heave:[.07,0]},
  stumble:{stagger:[.08,.3],scrape:[.03,.1],grunt:[.01,.05],swing:[.018,.05]},
- slip:[.05,.14],plough:{ground:[.06,.16],seat:[.03,.06]},
+ slip:[.05,.14],plunge:[.12,.16],plough:{ground:[.06,.16],seat:[.03,.06]},
  lost:[.075,0],found:[.03,0],
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
@@ -279,7 +279,10 @@ export class Impacts{
    if(g?.k)this.say('scuff','push',s,good===undefined?[.045,.14]:[.045+.03*good,.14],effort(g),0,{on,good})
   }else if(e.type===12){
    const g=c.g[e.index]
-   if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on,good:this.leap})
+   // Into the pond: his whole weight throws up a wall of water, and there is no ground to hear.
+   const dives=wet(c,s[1]+.9*Math.sin(s[3]),s[2]+.9*Math.cos(s[3]))
+   if(g?.k&&dives)this.say('water','plunge',s,strength.plunge,clamp((s[4]-3)/4)*.6+.4*effort(g))
+   else if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on,good:this.leap})
    if(g?.k)this.down(s,g)
   }else if(e.type===H.Jumped&&!s[St.Down]){
    // A stride behind the fence. With a rider on the ground nobody asks.

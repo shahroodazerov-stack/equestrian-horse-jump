@@ -8,7 +8,7 @@ import {ArenaAudio} from '../../web/audio'
 import {Impacts,type Hit,type How} from '../../web/impacts'
 import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
-import {burst,ovation} from '../../web/sound/ovation'
+import {burst,ovation,together,wave} from '../../web/sound/ovation'
 import {placeOf,sitsUp,talk} from '../../web/sound/place'
 import {level} from '../../web/sound/bed'
 import {touches,other,type Touch} from '../../web/sound/touch'
@@ -147,7 +147,10 @@ for(const c of [turf,sand,at(10)]){
  const p=placeOf(c),end=(l:ReturnType<typeof burst>)=>Math.max(...l.map(x=>x.at+x.long)),sum=(l:ReturnType<typeof burst>)=>10*Math.log10(l.reduce((n,x)=>n+10**(x.db/10),0))
  for(let seed=1;seed<30;seed++){
   const small=burst(false,p,seed*977),big=burst(true,p,seed*977),all=ovation({clean:true,faults:0},p,seed*977)
-  assert.deepEqual(burst(true,p,seed*977),big);assert.ok(sum(big)>sum(small)+2&&sum(all)>sum(big)+2);assert.ok(end(small)<3.6&&end(big)<5)
+  assert.deepEqual(burst(true,p,seed*977),big);
+  // The answer on the lap stands above the hands that clap in time, begins in front of him and is over before he may greet again.
+  {const one=wave(1,p,seed*977),four=wave(4,p,seed*977),hands=together(p,.6,40,seed).claps.filter(x=>x.at<1),over=p.near>.5?0:1;assert.ok(sum(one)>sum(hands)+over&&sum(one)>sum(big)+1.9&&sum(four)>sum(one)+2,`${sum(one)} ${sum(hands)} ${sum(big)}`);assert.ok(end(one)<5.2&&one.every(x=>x.at>.2)&&one[0].pan===0)}
+  assert.ok(sum(big)>sum(small)+2&&sum(all)>sum(big)+2);assert.ok(end(small)<3.6&&end(big)<5)
   for(const x of [...small,...big])assert.ok(files[x.group+'-'+x.take]&&x.rise+x.fall<=x.long+.01&&x.at>=0)
  }
  assert.ok(level(p,1)-level(p,.02)>=19)

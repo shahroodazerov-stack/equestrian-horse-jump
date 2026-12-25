@@ -115,6 +115,11 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   const turf=h.turf||(h.grassMix??0)>.5
   return [{group:turf?'brush':'drag',take:takes.pick(turf?'brush':'drag',at,14),level:turf?-3:-5,rate:rate*(.95+.17*near(at)),after:0,cut:h.light?3400:5200}]
  }
+ // The splash itself, the drops that come down again, and him under it.
+ if(h.how==='plunge'){
+  const one=takes.pick('plunge',at,3)
+  return [{group:'plunge',take:one,level:-3,rate:.86+.08*near(at),after:0},{group:'plunge',take:(one+1)%3,level:-13,rate:1.12,after:.16,cut:7000},{group:'thud',take:takes.pick('thud',at+.5625,10),level:-9,rate:.8,after:0,cut:500}]
+ }
  const foot=kind==='grass'||kind==='earth'||kind==='sand'||kind==='water'
  if(!foot)return []
  // The engine has its own order for the feet. It can only repeat itself across
