@@ -91,8 +91,9 @@ export const spots:Record<string,Spot>={
  // sun reaches everything from behind on the right: the stone is warm as bread and the people under the striped
  // roof sit in the light. The paint of its sand and that of Stockholm is pink.
  chantilly:{plate:4,turn:96,sun:[116,28],rig:s(5.6,[1.13,1,.80],1.05,1.36,.0006,{relief:1.25}),clouds:[.24,.70],sand:[.67,.71,.69],mood:{fill:.46,sky:.84}},
- // Thin cloud high up, a soft edge on every shadow.
- labaule:{veil:.12,plate:6,sun:[-64,52],rig:s(4.6,[1.04,1,.94],1.5,1.30,.0003,{disc:false}),clouds:false},
+ // A fresh morning by the sea. The sun comes from behind on the left and stands on the hotel: each balcony has
+ // its shade, the white is white, and the long clouds of the Atlantic are a tone darker than the walls.
+ labaule:{veil:.03,plate:10,turn:-62,sun:[-118,34],rig:s(5.7,[1.05,1,.92],1.15,1.34,.0003),clouds:false,mood:{sky:1,contrast:1.2}},
  // April by the harbour: white cloud on the left, a dark one on the right behind the cranes, and their
  // shadows go over the lawn quickly. The sun comes from the left, a third of the way up.
  hamburg:{plate:22,turn:-121,sun:[-64,33],rig:s(5.0,[1.05,1,.92],1.25,1.38,.0006,{disc:false,relief:1.3}),clouds:[.44,.74],row:'broken',mood:{sky:.84}},
@@ -135,8 +136,9 @@ export const spots:Record<string,Spot>={
  // shade in the ring: nothing of its colour is lost on the way down. The rock throws the sun back
  // into it, warm, and the bowls of fire (nightfall.ts) light the sand round them.
  alula:{plate:7,sun:[104,16],rig:s(5.4,[1.28,.97,.60],1.0,1.62,.0004,{pale:-1}),clouds:false,round:[.46,.26,.14],row:'late',sand:[.685,.785,.875],mood:{calm:0,cool:.04,balance:[1,1,1]}},
- // Clear after the wind.
- ramatuelle:{plate:26,turn:180,sun:[-70,50],rig:s(5.8,[1.05,1,.93],1.0,1.30,.0002),clouds:false},
+ // The mistral has swept the gulf. The sky is deep, the hills are close, and a sun half way down from the side
+ // stands in every sail and draws each hoofprint.
+ ramatuelle:{plate:26,turn:180,sun:[-100,33],rig:s(6.1,[1.05,1,.92],.95,1.30,.00012,{polar:.7}),clouds:false,mood:{contrast:1.24,fill:.46,sky:.95}},
  // The mist off the Atlantic is lifting, a rest of it lies before the hill and the harbour. The sun comes from
  // behind on the right onto the pink palace and the wall of blue tiles.
  cascais:{veil:.05,plate:35,turn:-187,sun:[112,31],rig:s(5.2,[1.05,1,.92],1.35,1.36,.0014,{mist:.20}),clouds:false,low:[.0020,6],row:'broken',mood:{sky:.74,contrast:1.20}},
