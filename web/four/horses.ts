@@ -15,7 +15,7 @@ export const guests=():Record<string,Guest>=>({
  Zilver:{name:'Zilver',look:3,wears:{coat:'dapple'},mount:m(74,84,82,66,20,70,40,66),says:tr`Cold and careful. Needs your leg all the way round.`},
  Marengo:{name:'Marengo',look:2,wears:{coat:'chestnut'},mount:m(84,72,78,62,90,58,30,56),says:tr`Hot. Wants to go quicker from fence to fence.`},
  Harrier:{name:'Harrier',look:4,wears:{coat:'liver'},mount:m(68,86,56,78,60,82,88,64),says:tr`A very long stride. Leave one out, or wait for it.`},
- Nordan:{name:'Nordan',look:3,wears:{coat:'seal'},mount:m(92,74,52,70,14,86,36,68),says:tr`Lazy and very strong. A soft leg does nothing.`},
+ Nordan:{name:'Nordan',look:3,wears:{coat:'skewbald'},mount:m(92,74,52,70,14,86,36,68),says:tr`Lazy and very strong. A soft leg does nothing.`},
  Copperhead:{name:'Copperhead',look:2,wears:{coat:'flaxen'},mount:m(90,80,88,46,86,56,44,46),says:tr`Quick, careful and nervous. Sit still and look ahead.`},
  'Banshee Bay':{name:'Banshee Bay',look:0,wears:{coat:'darkbay'},mount:m(82,88,94,30,58,60,50,42),says:tr`Hates to touch a pole. Shy of what it does not know.`},
  Romero:{name:'Romero',look:1,wears:{coat:'black'},mount:m(76,92,70,88,74,64,66,72),says:tr`Bold and hot. Takes hold as soon as it lands.`},

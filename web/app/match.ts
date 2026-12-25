@@ -14,6 +14,7 @@ export type Match={
  others():Line[]                                // who has been round already, on this course and in this round
  ridden(r:Ride):void
  words():Two
+ decides?():{fact:string,also:string}|undefined // in large letters on the card, when this round decides
  // Where he starts, for the two at the microphone. Without it they have no words for this ride.
  start?():{pos:number,of:number}
  // The player is back in the main menu.

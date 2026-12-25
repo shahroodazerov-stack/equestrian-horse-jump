@@ -27,7 +27,7 @@ import '../interface/stage.css'
 import './page.css'
 
 const shelf='showjumper-four',draw=()=>Math.floor(Math.random()*0xffffffff)
-let kept:Kept|undefined,riding:Course|undefined,was:number|undefined
+let kept:Kept|undefined,riding:Course|undefined,nth=0,was:number|undefined
 const mine=()=>kept??=restored((()=>{try{return localStorage.getItem(shelf)}catch{return null}})(),fresh(draw(),app.horse,strength()))
 const keep=()=>{try{localStorage.setItem(shelf,JSON.stringify(mine()))}catch{}}
 const tall=(cm:number)=>tr`${(cm/100).toFixed(2)} m`
@@ -89,25 +89,40 @@ on('four-stop',()=>confirmation('four-stop',tr`New final?`,tr`This ends the one 
 on('four-ride',()=>{
  const q=mine(),f=finalOf(q),at=next(f);if(!at){fourPage();return}
  if(!q.mine.length)q.level=strength()
- keep();giveBack();was??=app.horse;riding=rideOn(q,f,at.horse)
+ keep();giveBack();was??=app.horse;riding=rideOn(q,f,at.horse);nth=at.round
  Object.assign(app,{lessonAt:-1,round:undefined,grandPrix:undefined,duel:undefined,clock:undefined,rehearsal:false,course:riding,horse:riding.circuit!.mount%3,rideStart:0,wide:false,planned:undefined,withGhost:false,briefFrom:'home',outcome:undefined})
  begin()
 })
 
 // --- What the ride and the page after it ask ---
+// Before the last horse: who is in front, and by how much.
+function stakes(f:Final,horse:number){
+ const list=standings(f,true),own=list.find(t=>t.k===you(f))!,best=list.find(t=>t.k!==own.k)!,name=f.four[best.k].name,d=+(own.faults-best.faults).toFixed(2)
+ return {fact:d<0?tr`You lead by ${counted(-d,'fault')}.`:d?tr`${counted(d,'fault')} behind ${name}.`:tr`Level with ${name} in the lead.`,also:known(f,horse)}
+}
+// Somebody else has just ridden your horse, over the same fences.
+function onYours(f:Final){
+ const me=you(f),n=f.mine.length-1;if(n<1||n>=rides)return ''
+ const q=ridden(f,me).find(t=>t.round===n);if(!q)return ''
+ const who=f.four[q.k].name,horse=f.four[me].horse.name
+ return q.r.status!==1?tr`${who} did not get round on ${horse}, your horse.`:q.r.faults?tr`${who} had ${counted(q.r.faults,'fault')} on ${horse}, your horse.`:tr`${who} was clear on ${horse}, your horse.`
+}
+const timeOf=(r:Round)=>r.status===1?`${r.faults?r.faults+' / ':''}${r.time.toFixed(2)}`:outOf(r.status)??''
 function words():Two{
  const q=mine(),f=finalOf(q),n=q.mine.length,last=q.mine[n-1],me=you(f),at=next(f),list=standings(f,true),own=list.find(t=>t.k===me)!
  const rows=list.map((t):Row=>({place:t.place,team:f.four[t.k].team,name:f.four[t.k].name,horse:f.four[t.k].horse.name,faults:t.faults,you:t.k===me}))
  const sum=last.status===1?last.faults?counted(+last.faults.toFixed(2),'fault'):tr`No faults`:tr`Counts as ${counted(20,'fault')}`,all:Two['row'][number]={act:'four',text:tr`All four horses`}
  const place={big:ordinal(own.place),rank:own.place,sum,at:{open:!!at,points:true,rows}}
  if(at?.round===rides)return {...place,big:tr`Level`,rank:undefined,gain:tr`after four horses`,note:level(f),row:[{act:'four-ride',text:tr`Jump-off`},all]}
- if(at){const h=f.four[at.horse];return {...place,gain:n===1?tr`after one of four`:n===2?tr`after two of four`:tr`after three of four`,note:[tr`Next: ${h.horse.name}, the horse of ${h.name}.`,guests()[h.horse.name]?.says??''].join(' '),row:[{act:'four-ride',text:tr`Ride ${h.horse.name}`},all]}}
+ if(at){const h=f.four[at.horse];return {...place,gain:n===1?tr`after one of four`:n===2?tr`after two of four`:tr`after three of four`,note:[onYours(f),tr`Next: ${h.horse.name}, the horse of ${h.name}.`,guests()[h.horse.name]?.says??''].filter(Boolean).join(' '),row:[{act:'four-ride',text:tr`Ride ${h.horse.name}`},all]}}
  const j=jumpOff(f),first=f.four[list[0].k]
- return {...place,gain:n>rides?tr`in the jump-off`:tr`after four horses`,note:own.place===1?tr`You have won the final on four horses.`:j&&!j.riders.includes(me)?tr`${first.name} won the jump-off.`:tr`${first.name} has won.`,row:[{act:'four-new',text:tr`New final`},all]}
+ return {...place,gain:n>rides?tr`in the jump-off`:tr`after four horses`,note:[j?'':onYours(f),n>rides?tr`Jump-off: ${j!.riders.map((k,i)=>`${short(f.four[k].name)} ${timeOf(j!.rounds[i]!)}`).join(', ')}.`:'',own.place===1?tr`You have won the final on four horses.`:j&&!j.riders.includes(me)?tr`${first.name} won the jump-off.`:tr`${first.name} has won.`].filter(Boolean).join(' '),row:[{act:'four-new',text:tr`New final`},all]}
 }
 match({
  course:()=>riding,words,
- title:()=>{const n=mine().mine.length;const round=n+Number(app.screen!=='results');return round>rides?tr`Four horses, jump-off`:tr`Four horses, round ${Math.max(1,round)}`},
+ // The number belongs to the ride, also when it is seen again in the replay.
+ title:()=>nth>=rides?tr`Four horses, jump-off`:tr`Four horses, round ${nth+1}`,
+ decides(){const f=finalOf(mine()),at=next(f);return at?.round===rides-1?stakes(f,at.horse):undefined},
  rider(){const {rider}=lookOf(mine().mount);return {name:rider.name,team:rider.team,bib:rider.number}},
  rule(){const f=finalOf(mine()),at=next(f);return !at?'':at.round===rides?tr`Fewest faults, then the clock.`:known(f,at.horse)||tr`The faults of four rounds are added.`},
  // In the jump-off there is a time to beat. Before it a round says nothing about who leads.

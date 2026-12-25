@@ -4669,4 +4669,8 @@ export default {
  "Fewest faults, then the clock.":"Die wenigsten Fehler, dann die Zeit.",
  "The faults of four rounds are added.":"Die Fehler von vier Runden werden addiert.",
  "The last four ride each other’s horses. The faults of the four rounds are added.":"Die letzten vier reiten die Pferde der anderen. Die Fehler der vier Runden werden addiert.",
+ "{0} did not get round on {1}, your horse.":"{0} kam auf {1}, deinem Pferd, nicht ins Ziel.",
+ "{0} had {1} on {2}, your horse.":"{0} hatte {1} auf {2}, deinem Pferd.",
+ "{0} was clear on {1}, your horse.":"{0} blieb auf {1}, deinem Pferd, ohne Fehler.",
+ "Jump-off: {0}.":"Stechen: {0}.",
 }

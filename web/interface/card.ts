@@ -46,6 +46,7 @@ function still():Moment|undefined{
 export function decisive():Moment|undefined{
  const c=app.course,life=app.disk.career
  if(c.entry){const w=life?.state&&weekend(life);return w?moment(w):undefined}
+ const own=matchOf(c)?.decides?.();if(own)return own
  const last=still(),first=leader();if(last)return last
  if(app.grandPrix&&first&&!first.own)return {fact:first.faults?tr`Clear wins, or ${counted(first.faults,'fault')} under ${watch(first.time)}.`:rounds()<4?tr`No rail down and under ${watch(first.time)} wins.`:tr`Clear under ${watch(first.time)} wins.`,also:tr`${first.name} leads. Last to go.`}
 }
