@@ -150,7 +150,7 @@ export type Dyes={at:(i:number,kind:number,x:number,y:number,z:number,r:()=>numb
 // few: a small machine. It gets the forelock alone, in a seventh of the strands with half the joints, because that hangs in the middle of
 // his face; what hangs from the crest stays the cut-out cards of hair.glb.
 export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyle,front:boolean,dyes:Dyes,grown=1,few=false){
- const {scale,air,hangs}=styles[style],most=few?1050:styles[style].most,joints=few?[styles[style].joints[1],styles[style].joints[1]]:styles[style].joints,o=lay(horse,style,front,grown,marksFor(bodyOf(horse.skeleton))),{rows,n,crest}=o,knots=rows*(n+1)
+ const {scale,air,hangs}=styles[style],most=few?1050:styles[style].most,joints=few?[styles[style].joints[1],styles[style].joints[1]]:styles[style].joints,own_=marksFor(bodyOf(horse.skeleton)),o=lay(horse,style,front,grown,own_),{rows,n,crest}=o,knots=rows*(n+1)
  const wide=2*(n+1),data=new Float32Array(4*wide*rows),curves=new T.DataTexture(data,wide,rows,T.RGBAFormat,T.FloatType);curves.name='Mane curves'
  const eye={value:new T.Vector4()},r=rand(2203)
  // Colours by lock, the same for the ribbon and its strands.
@@ -163,7 +163,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   const place=new Float32Array(4*count),shape=new Float32Array(4*count),root=new Float32Array(3*count),tip=new Float32Array(3*count)
   // A lock on the crest gets a full share, one of the forehead a little more, a stray a few.
   const weight:number[]=[];let sum=0
-  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?.80:1;weight.push(sum)}
+  for(let i=0;i<rows;i++){sum+=few&&o.own[4*i+3]!==1?0:o.own[4*i+3]===2?.10:o.own[4*i+3]===1?.80*own_.brow[1]**1.35:1;weight.push(sum)}
   for(let i=0;i<count;i++){
    let lock=ribbon&&few?crest+i:i
    if(!ribbon){const w=r()*sum;lock=0;while(weight[lock]<w)lock++}
@@ -175,8 +175,16 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    const light=ribbon?.62:(.70+.62*r()**1.5)*(.80+.20*deep),[a,b]=tones[lock],[a2,b2]=tones[ribbon||brush?lock:(lock+1+Math.floor(9*r()))%rows],mix=.62
    // Neighbouring locks lend each other their hair. Each in a colour of its own they looked painted.
    // Only the hairs that lie outside have rusted in the sun, and most at their ends.
-   const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)?.35+.6*r():0,odd=!ribbon&&dyes.mixed&&r()<.55?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
+   const sun=!ribbon&&!brush&&dyes.rust&&(wild||deep>.35)&&r()<(dyes.sunned??0)*(wild?3:2.4)*(o.own[4*lock+3]===1?.45:1)?.25+.50*r():0,odd=!ribbon&&dyes.mixed&&r()<.55?dyes.mixed[Math.floor(r()*dyes.mixed.length)]:undefined
    for(const q of ['r','g','b'] as const){const k=3*i+(q==='r'?0:q==='g'?1:2),x=odd?odd[q]:a[q]+(a2[q]-a[q])*mix,y=odd?odd[q]*1.06:b[q]+(b2[q]-b[q])*mix,c=dyes.rust?.[q]??0;root[k]=(x+(c-x)*sun*.18)*light;tip[k]=(y+(c-y)*sun)*light}
+  }
+  // From farther off a hair is thinner than a point of the picture, and what is drawn there is chance: one pale one among the dark, the next
+  // beside it. The forelock was a net of dots. Hairs keep together in tresses, three or four to a lock, so there each takes the light of its
+  // tress. shape.w is what its colour has to be multiplied with for that.
+  if(!ribbon){
+   const tress=(i:number)=>4*place[4*i]+Math.min(3,Math.floor(2*place[4*i+1]+2)),sums=new Float32Array(4*rows),many=new Float32Array(4*rows),bright=(l:Float32Array,i:number)=>.3*l[3*i]+.6*l[3*i+1]+.1*l[3*i+2]
+   for(let i=0;i<count;i++){sums[tress(i)]+=bright(root,i);many[tress(i)]++}
+   for(let i=0;i<count;i++){const k=tress(i);shape[4*i+3]=T.MathUtils.clamp(sums[k]/many[k]/Math.max(1e-4,bright(root,i)),.22,9)}
   }
   for(const [name,list,size] of [['place',place,4],['shape',shape,4],['rootDye',root,3],['tipDye',tip,3]] as [string,Float32Array,number][])g.setAttribute(name,new T.InstancedBufferAttribute(list,size))
   g.instanceCount=count
@@ -193,17 +201,19 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  // The rain that hair is drawn with is known to its shader (web/light/soak.ts).
  let program:{uniforms:Record<string,{value:unknown}>}|undefined
  const first=hairs.material.onBeforeCompile;hairs.material.onBeforeCompile=function(shader,renderer){first.call(this,shader,renderer);program=shader}
- const at=new T.Vector3(),mid=new T.Vector3(),back=new T.Matrix4()
- const look=(camera:T.Camera,o_:T.Object3D)=>{
+ const at=new T.Vector3(),mid=new T.Vector3(),back=new T.Matrix4(),size=new T.Vector2()
+ // A strand is as wide as the picture has points: counted for a picture of 900 lines, whatever its size was, in one of 400 it fell between them.
+ const look=(gl:T.WebGLRenderer,camera:T.Camera,o_:T.Object3D)=>{
   at.setFromMatrixPosition(camera.matrixWorld);mid.set(.8,1.9,.05).applyMatrix4(o_.matrixWorld)
   const narrow=camera.projectionMatrix.elements[5],far=at.distanceTo(mid)*3.2/narrow,brief=economy(false);economy(brief)
   const share=few?far<9?1:0:brief?0:clip((13-far)/9.5)**1.3
   at.applyMatrix4(back.copy(o_.matrixWorld).invert())
-  eye.value.set(at.x,at.y,at.z,(1/narrow/900)*(few?1.8:share>0?1/Math.sqrt(Math.max(.25,share)):1))
+  const tall=gl.getRenderTarget?.()?.height??gl.getDrawingBufferSize?.(size).y??900
+  eye.value.set(at.x,at.y,at.z,(1/narrow/T.MathUtils.clamp(tall,300,2200))*(few?1.8:share>0?1/Math.sqrt(Math.max(.25,share)):1))
   return share
  }
- ribbons.onBeforeRender=(_r,_s,camera)=>{look(camera,ribbons)}
- hairs.onBeforeRender=(_r,_s,camera)=>{const g=hairs.geometry as T.InstancedBufferGeometry,share=look(camera,hairs);g.instanceCount=Math.round(most*share);g.setDrawRange(...(g.userData.blocks as [number,number][])[share>.72?0:1])}
+ ribbons.onBeforeRender=(gl,_s,camera)=>{look(gl,camera,ribbons)}
+ hairs.onBeforeRender=(gl,_s,camera)=>{const g=hairs.geometry as T.InstancedBufferGeometry,share=look(gl,camera,hairs);g.instanceCount=Math.round(most*share);g.setDrawRange(...(g.userData.blocks as [number,number][])[share>.72?0:1])}
 
  // ---- How it moves
  const aim=new Float32Array(3*knots),skin=new Float32Array(3*knots),out=new Float32Array(3*knots),p=new Float32Array(3*knots)
