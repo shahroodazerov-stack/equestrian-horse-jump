@@ -162,7 +162,7 @@ function thinShadow(m:T.Mesh,share:number){
  const g=m.geometry,index=g.getIndex();if(!index)return
  const old=index.array.slice(),n=Math.floor(index.count/6);let step=Math.round(n*.618)|1;const common=(a:number,b:number):number=>b?common(b,a%b):a;while(common(step,n)!==1)step+=2
  for(let i=0,j=0;i<n;i++,j=(j+step)%n)for(let k=0;k<6;k++)index.array[6*i+k]=old[6*j+k]
- const few=6*Math.max(1,Math.round(n*share));m.onBeforeShadow=()=>g.setDrawRange(0,few);m.onAfterShadow=()=>g.setDrawRange(0,Infinity)
+ const few=6*Math.max(1,Math.round(n*share));m.userData.shadowed=few;m.onBeforeShadow=()=>g.setDrawRange(0,few);m.onAfterShadow=()=>g.setDrawRange(0,Infinity)
 }
 export function flora(sc:T.Scene,low:boolean,wind:boolean){
  const list=sown.splice(0),air={value:new T.Vector3()}

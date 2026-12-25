@@ -73,6 +73,8 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=wo
    const lighter=light?found.find(o=>o.parent===m.parent&&(o.name===m.name+'-far'||o.name===m.name.replace(/-far$/,'-thin')&&o!==m))?.geometry??m.geometry:m.geometry
    const g=new T.BufferGeometry();for(const [k,a] of Object.entries(lighter.attributes))if(!(a instanceof T.InstancedBufferAttribute))g.setAttribute(k,a)
    g.setIndex(lighter.index);g.boundingSphere=m.geometry.boundingSphere
+   // Whoever has put the faces in a scattered order (flora.ts) says how many of them make a shadow.
+   if(lighter===m.geometry&&m.userData.shadowed)g.setDrawRange(0,m.userData.shadowed as number)
    const o=new T.InstancedMesh(g,m.material,m.instanceMatrix.count),shade:Rows={mesh:o,lists:[o.instanceMatrix],balls:new Float32Array(4*m.instanceMatrix.count),inner:Infinity,front:Infinity,all:0}
    o.name=m.name;o.customDepthMaterial=m.customDepthMaterial;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.userData=m.userData
    o.position.copy(m.position);o.quaternion.copy(m.quaternion);o.scale.copy(m.scale);m.parent!.add(o)
