@@ -1,9 +1,9 @@
 // The words for a horse that has left his line, web/interface/astray.ts, and for the first
 // round that somebody steers himself. They stand where the trainer speaks in the lessons.
 import {label,type Course} from '../../content/courses'
-import {Happens} from '../../content/ride-events'
+import {Happens,St} from '../../content/ride-events'
 import {tr} from '../../content/text'
-import {hint,spoken} from '../app/format'
+import {entryName,hint,spoken} from '../app/format'
 import {notify} from '../app/ride/hud'
 import {app} from '../app/state'
 import {ownBody} from '../ride/core'
@@ -26,7 +26,7 @@ const turns=new OwnTurn;let inside=0
 const shorter=new InsideLine;let won:{by:number,until:number}|undefined
 // After a fence that stayed up: what the turn before it has won against the marked line.
 export const ownTurn=():Line|undefined=>won&&app.run.s[0]<won.until&&!app.run.replaying?{tone:'ahead',text:tr`Inside the line`,value:'−'+won.by.toFixed(2)}:undefined
-export const wide=new BeforeWide;let back=false,fallen=0
+export const wide=new BeforeWide;let back=false,fallen=0,doubts=0
 // A Novice on his own legs who chooses the distance with his horse.
 export const holdsBack=(run:Run)=>app.lessonAt<0&&leads(run)&&!run.follow&&run.course.mode!==2&&run.version>=ownBody&&presetOf(aidsOf(app.cfg))==='novice'
 const told=(run:Run)=>run.follow&&(idle.led&&run.s[0]-idle.since<720||found.lent&&run.s[0]-found.since<720)
@@ -43,7 +43,7 @@ export const lineFound=()=>found.on&&!app.run.replaying&&leads(app.run)&&app.cfg
 // Only a Novice, and whoever has the line lent to him anyway. Nobody takes the reins from a Club rider.
 const mayLead=()=>{const mine=aidsOf(app.cfg);return mine.line||presetOf(mine)==='novice'}
 export function sets(run:Run){
- found.begin();turns.begin();wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
+ found.begin();turns.begin();doubts=0;wide.begin();shorter.begin();won=undefined;fallen=0;inside=0;back=false
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
@@ -60,6 +60,11 @@ export function sees(run:Run){
  if(found.look(asks,!!run.round,{tick:s[0],stops:s[28],follows:run.follow,novice:leads(run)&&(c.mode===2?aidsOf(app.cfg).takeOff:mayLead()),country:c.mode===2}))run.follow=true
  if(!began&&s[4]>1.5)began=s[0]
  if(leads(run)&&idle.look(s[0],!!asks?.turn,watch.steered,run.follow,.125))run.follow=true
+ // He doubts the fence. Of 17 scripted beginners who rode on as before 6 got over it, of 16 who gave a
+ // leg in every stride from then on 13. The hands alone changed nothing.
+ // It stands for a second at least, so that it can be read, and goes when he has jumped.
+ if(leads(run)&&run.version>=33&&s[6]>=3&&s[St.Wavers]>(doubts?.15:.35))doubts=s[0]+120
+ if(s[19]>=0||s[0]>doubts)doubts=0
  back=holdsBack(run)&&wide.look(c,s,app.disk.rides.length<=4)
  // On the ground, in a canter, on the sand, with the turn in his own hands.
  const legs=run.rec.steps.at(-1)?.input
@@ -84,6 +89,7 @@ export function steerCue(c:Course,g:Course['g'][number]):string{
  if(inside)return legOf(inside)
  if(asks?.turn&&!run.follow)return way(asks.turn,g)+(take?'&emsp;'+take+tr`Follow the line`:'')
  if(told(run))return tr`The horse keeps to the line for you.`+'&emsp;'+hint('line')+tr`Steer yourself`
+ if(doubts)return hint('jump')+tr`${entryName(c,app.horse)} hesitates. Squeeze.`
  // The first time that the reins are his own.
  if(fresh&&!run.follow&&began&&s[0]-began<720&&watch.steered<.5&&c.mode!==1)return hint('left')+hint('right')+tr`You steer now.`
  if(back)return spoken(takeBack())

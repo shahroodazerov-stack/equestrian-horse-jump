@@ -3,13 +3,16 @@
 //
 // The rider can ride by it with closed eyes. Three thuds make the canter, and the third, where
 // the leg belongs, is the clearest. Over the last strides before a fence it grows and counts
-// him in. The answer to the leg is crisp when it met the stride and dull when it did not.
+// him in. The answer to the leg is a round push when it met the stride, for then
+// he goes on with it, and a dry knock on his ribs when it did not.
 // A jump that came together is one deep push, nothing in the air, and a soft landing. One that
 // did not lands hard and in two. A canter that is dying grows weak and uneven, and so the hands
 // also hear when a gallop is lost in the open.
 //   What lasts is felt as long as it lasts. While he pulls there is a tug on the rein in every stride,
 // and the silence after it is his mouth letting go. A stumble is a leg that gives way and then the
-// neck that takes the reins along. A stop is the whole horse against his forelegs, and then the rider.
+// neck that takes the reins along. When he doubts the fence in front of him, two or three seconds before
+// he would stop, the beat that counts him in does not grow, each stride begins with a stutter and the rein
+// goes light: he is no longer going there with you. A leg can still save it. A stop is the whole horse against his forelegs, and then the rider.
 import {Happens,St,tells} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import type {Feel} from '../haptics'
@@ -25,7 +28,9 @@ const counts={from:3.6,more:1.7}
 // From where on a jump is a good one, below which it lands in two, and how many ticks lie between.
 const good=.6,split=.12,apart=17
 // Ticks from the leg that gives way to the neck in the hand, and from the stop to the rider's own weight.
-const neck=22,gather=42
+const neck=22,gather=42,falter=9
+// How much he doubts, felt from a fifth on and whole at four.
+const doubtOf=(s:Float32Array)=>clip((s[St.Wavers]!-.2)/.6)
 // Metres before the next fence within which he comes back out of the gallop on purpose, and how
 // many ticks pass before the hands hear of a lost one again.
 const open=30,again=600
@@ -73,16 +78,18 @@ export class Pulse{
   // As the canter dies the beats grow weak, and every other time one of them is missing. The third
   // stays the clearest, for that is where the leg can still save it.
   const dies=this.speaks&&canter?clip(s[FADES]!):0
+  const doubt=canter?doubtOf(s):0
   if(!leads){
    if(!hind){this.odd=!this.odd;if(dies>.4&&this.odd)return}
-   return {kind:hind?'hind':'hoof',much:(1-.65*dies)*(1+.4*clip((s[4]!-6)/4))}
+   if(hind&&doubt>.25&&!this.late)this.after(falter,{kind:'hoof',much:.7+.6*doubt})
+   return {kind:hind?'hind':'hoof',much:(1-.45*doubt)*(1-.65*dies)*(1+.4*clip((s[4]!-6)/4))}
   }
   const left=s[St.Left],near=left>=0&&left<counts.from?1-left/counts.from:0,weigh=(at:number)=>Math.max(0,s[at]-.34)*1.3
   if(this.pulls)return {kind:'tug',much:.7+.6*clip(s[St.Against]!),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
-  return {kind:'lead',much:(1+counts.more*near)*(1-.3*dies),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
+  return {kind:'lead',much:(1+counts.more*near*(1-doubt))*(1-.3*dies)*(1-.45*doubt),hands:[weigh(St.ReinL),weigh(St.ReinR)]}
  }
  // What the fingers feel between the footfalls, left and right. Older riding does not know it.
- reins(s:Float32Array):[number,number]|undefined{return s[6]!>0&&s[PULL[0]]!+s[PULL[1]]!>.02?[s[PULL[0]]!,s[PULL[1]]!]:undefined}
+ reins(s:Float32Array):[number,number]|undefined{return s[6]!>0&&s[PULL[0]]!+s[PULL[1]]!>.02?[s[PULL[0]]!*(1-.5*doubtOf(s)),s[PULL[1]]!*(1-.5*doubtOf(s))]:undefined}
  // After every step: what no event tells.
  step(s:Float32Array):Felt|undefined{
   const air=s[19]>=0,leg=s[St.Leg],was=this.leg;this.leg=leg
@@ -94,7 +101,7 @@ export class Pulse{
   if(leg>.95&&was<=.95){const met=s[St.Beat];return met>.55?{kind:'leg',much:.55+.45*clip((met-.55)/.4)}:{kind:'dull',much:1}}
   // Each of these is told once, when it begins, and again only after it was over.
   const begins=(on:boolean,v:number,from:number,to:number)=>on?v>to:v>from
-  const pulls=begins(this.pulls,s[St.Against],.45,.2),fades=begins(this.fades,s[FADES],.5,.2),doubts=begins(this.doubts,s[St.Wavers],.5,.2)
+  const pulls=begins(this.pulls,s[St.Against],.45,.2),fades=begins(this.fades,s[FADES],.5,.2),doubts=begins(this.doubts,s[St.Wavers],.35,.15)
   const felt:Felt|undefined=pulls&&!this.pulls?{kind:'pull',much:1}:doubts&&!this.doubts?{kind:'doubt',much:1}:fades&&!this.fades?{kind:'fade',much:1}:undefined
   this.pulls=pulls;this.fades=fades;this.doubts=doubts
   return felt
