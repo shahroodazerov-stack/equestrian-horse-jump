@@ -24,6 +24,20 @@ check('a slow picture changes neither the time nor the length of an aid',()=>{
  assert.equal(a.length,b.length);assert.ok(Math.abs(pressed(a)-pressed(b))<=1&&pressed(b)>=9,`${pressed(a)} ${pressed(b)}`)
  const first=(q:number[][])=>q.findIndex(c=>c[8]!>0);assert.ok(Math.abs(first(a)-first(b))<=1)
 })
+check('a button of a controller counts from when it went down, however long the picture took',()=>{
+ const real=performance.now,first=(says:boolean,late:number)=>{
+  let now=0;performance.now=()=>now
+  const p={id:'x',index:0,connected:true,axes:[0,0,0,0],timestamp:0,buttons:Array.from({length:17},()=>({pressed:false,value:0}))};pad=p
+  const i=hands();i.device='pad';const legs=[...steps(i,0,100)];now=100;i.poll(true,0)
+  // Down after 105 ms, and the page looks again after a picture of `late`.
+  p.buttons[0]={pressed:true,value:1};if(says)p.timestamp=105;now=100+late;i.poll(true,0);legs.push(...steps(i,100,100+late+50))
+  pad=null;return legs.findIndex(c=>(c[8]??0)>0)*step
+ }
+ try{
+  for(const late of [16,50,100])assert.ok(Math.abs(first(true,late)-105)<=step+1,`${late} ms: ${first(true,late)}`)
+  assert.ok(first(false,100)<160,'Without its word it is halfway')
+ }finally{performance.now=real}
+})
 check('two quick taps are two',()=>{
  const i=hands();steps(i,0,100);for(const [on,t] of [[true,101],[false,102],[true,104],[false,105]] as const)i.press('latL',on,false,t)
  const legs=steps(i,100+step,300).map(c=>c[8]!>0),begins=legs.filter((on,k)=>on&&!legs[k-1]).length;assert.equal(begins,2)
