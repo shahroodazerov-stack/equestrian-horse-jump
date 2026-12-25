@@ -164,7 +164,8 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
   return {s,z:(y.goals.some(g=>g.k==='country'&&!g.done)?2.4:.7)-t.km/900-cost/2500,why:[{k:'country'}]}
  }
  // Promises and doors come first.
- const vow=m?.facts.filter(f=>f.k==='vow'&&f.place===s.place&&f.until>=stamp(c.season,s.week)&&!m.facts.some(p=>(p.k==='kept'||p.k==='broke')&&p.vow===f.id)).at(-1)
+ // What was promised of Aachen is the Grand Prix of July, and no small show in August is that.
+ const vow=m?.facts.filter(f=>f.k==='vow'&&f.place===s.place&&(s.level===5||f.what!=='aachen'&&f.what!=='win')&&f.until>=stamp(c.season,s.week)&&!m.facts.some(p=>(p.k==='kept'||p.k==='broke')&&p.vow===f.id)).at(-1)
  if(vow?.k==='vow')say(9,{k:'vow',to:vow.to})
  // Where two of them want the same week, the horse can be lost and the money can't.
  const want=asked(c).find(q=>q.w===s.week&&q.p===s.place)
@@ -176,7 +177,7 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
   if(have>1&&have<need&&s.week>series[tour].final-4&&left<6)say(3.4,{k:'last',tour,have:Math.round(have),need});else if(have<need)say(tour==='bronze'&&s.level===0?.8:1.7,{k:'tour',tour,have:Math.round(have),need})
  }
  if(K.called(c,s))say(8,{k:'team',country:K.federation(y.team)})
- if((m?.dream==='aachen'||m?.dream==='win')&&s.place==='aachen'&&s.level<5)say(4.5,{k:'dream'})
+ if((m?.dream==='aachen'||m?.dream==='win')&&s.place==='aachen'&&s.level<5&&(s.level||!q.rank))say(4.5,{k:'dream'})
  if(s.level&&s.level>Math.max(0,...y.log.map(r=>r.l),...taken.map(p=>showOf(c.season,p.show)!.level)))say(4.2,{k:'door',level:s.level})
  // What horse and rider need next.
  if(q.licence<3&&cs.some(k=>k.tall>=130&&lead.grade>=k.need))say(3.6,{k:'licence',left:Math.max(1,Math.ceil(3-q.licence))})
