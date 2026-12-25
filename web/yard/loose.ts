@@ -408,6 +408,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  }
  let hot=0 // how warm he is under his coat, 0 to 1
  function pose(t:number,w:Wish={}){
+  // Whose lips can come apart (barn/feed.ts) keeps them together when he chews.
+  if(w.chew&&horse.userData.parted)w={...w,chew:w.chew*.42}
   const c=carriage(t,who,w,shape_)
   root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
   for(const [g,m] of [[head,c.head],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}

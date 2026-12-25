@@ -27,12 +27,40 @@ export function feel(o:T.Object3D|null,out:T.Vector4){
  const worry=smooth(1.15*m.white+.45*m.jaw+.35*flat+.25*m.clamp-.9*yawn)*(1-doze)
  return out.set(worry,smooth(fight-1.4*yawn),Math.max(doze,.35*clip(m.lid)*Math.max(m.rest[0],m.rest[1])),doze)
 }
+// Lips that work. A horse takes a thing from a flat hand with the upper lip alone, and that
+// lip is as good as a finger: it goes long, to one side and round the thing. What the lips
+// lie on presses them flat, and the feelers bend on it and spread.
+//   now     x to which side, y how long, z how far round the thing, w how far the lower lip
+//           comes, and below nought how far it is drawn up to the other while he chews
+//   lies    two planes in the frame of the standing head, the first for what hangs on the
+//           skull, the second for what goes with the lower jaw: a normal and how much it
+//           counts, then a point and how far from it the thing reaches
+export type Lips={now:T.Vector4,lies:[T.Vector4,T.Vector4,T.Vector4,T.Vector4]}
+export const slackLips=():Lips=>({now:new T.Vector4(),lies:[new T.Vector4(0,1,0,0),new T.Vector4(0,0,0,.1),new T.Vector4(0,1,0,0),new T.Vector4(0,0,0,.1)]})
+const resting=slackLips()
 // The eye in millimetres: b back along the opening of the lids, u up from its middle.
 const eye=`vec2 eyed(vec3 R){vec2 d=R.xy-vec2(1.2594,1.8473);return vec2(dot(d,vec2(-.911,.412)),dot(d,vec2(.412,.911)))*1000.;}`
 // For the body before it is bent: where this point of the skin goes. jaw is how far it goes
 // with the lower jaw.
 export const facePars=`
- uniform vec4 faceNow;uniform float gapeNow;${eye}
+ uniform vec4 faceNow,lipNow,lipOn[4];uniform float gapeNow;${eye}
+ // Both lips at work. ahead_ runs from the corner of the mouth to its front, off_ away from the
+ // line between the lips.
+ vec3 lipWork(vec3 R,float jaw){
+  vec2 q=R.xy-vec2(1.300,1.522);float ahead_=dot(q,vec2(.727,-.687)),off_=dot(q,vec2(.687,.727));
+  float u=smoothstep(.052,.128,ahead_)*smoothstep(.088,.012,off_)*(1.-jaw),v=smoothstep(.055,.120,ahead_)*smoothstep(-.050,-.008,off_)*jaw;
+  // The end of the lip goes farthest and the skin behind it follows.
+  float tip=u*u;vec3 go=vec3(0.);
+  go.xy+=vec2(.727,-.687)*(.0185*lipNow.y*tip*(1.-.35*smoothstep(.0,.045,abs(R.z)))+.006*abs(lipNow.x)*tip)+vec2(-.687,-.727)*(.0165*lipNow.z*tip*smoothstep(.115,.150,ahead_+.25*off_));
+  go.z+=(.0270*lipNow.x-R.z*(.07*lipNow.y+.13*lipNow.z))*tip+.007*lipNow.x*u;
+  go.xy+=vec2(.727,-.687)*.0125*max(0.,lipNow.w)*v+vec2(-.687,-.727)*(lipNow.w>0.?.0045:.0125)*lipNow.w*v;go.z+=(-.0070*lipNow.x-R.z*.12*max(0.,lipNow.w))*v;
+  return go;}
+ // What lies under them does not give way as much as they do.
+ vec3 lipLies(vec3 p,vec3 root,float jaw){
+  vec4 n=jaw>.5?lipOn[2]:lipOn[0],c=jaw>.5?lipOn[3]:lipOn[1];if(n.w<=0.)return vec3(0.);
+  vec3 d=p-c.xyz;float e=dot(n.xyz,d);vec3 flat_=d-n.xyz*e;float push=.5*(sqrt(e*e+4e-6)-e)*n.w*smoothstep(1.,.72,length(flat_)/c.w);
+  vec3 out_=p-root;out_-=n.xyz*dot(n.xyz,out_);
+  return n.xyz*push+out_*min(1.,push*9.);}
  // The lower lip. It reaches up a finger's breadth to stay with the upper one.
  vec3 lipDrop(vec3 R,float jaw){
   float open_=gapeNow*length(R.xy-vec2(1.141,1.8475))*smoothstep(1.300,1.332,R.x)*jaw,under_=max(0.,1.522-.944*(R.x-1.300)-R.y)/.030;
@@ -49,7 +77,7 @@ export const facePars=`
   if(R.y<1.62){
    vec2 c=(R.xy-vec2(1.342,1.437))/vec2(.027,.024);go+=(vec3(-.0025,.0050,0.)+N*.0022)*exp(-dot(c,c))*smoothstep(.060,.030,abs(R.z))*jaw*faceNow.y;
    vec3 n=(R-vec3(1.4300,1.5170,sign(R.z)*.0560))/vec3(.030,.030,.030);go+=vec3(-.0028,.0044,0.)*exp(-dot(n,n))*faceNow.y;
-   go+=lipDrop(R,jaw);
+   go+=lipDrop(R,jaw)+lipWork(R,jaw);if(lipOn[0].w>0.)go+=lipLies(R+go,vec3(1.375,1.470,0.),jaw);
   }
   return go;}
  float jawOf(float bone){return dot(skinWeight,1.-step(.5,abs(skinIndex-bone)));}
@@ -80,13 +108,13 @@ export const faceLines=`
   return up;}
 `
 // Hairs and gums that go with the skin of the face. rest: the body has been bent into another.
-export function withFace(m:T.Material,{face,gape}:{face:T.Vector4,gape:{value:number}},jaw:number,rest:boolean,only=''){
+export function withFace(m:T.Material,{face,gape,lips=resting}:{face:T.Vector4,gape:{value:number},lips?:Lips},jaw:number,rest:boolean,only=''){
  const old=m.onBeforeCompile,key=m.customProgramCacheKey.bind(m),name=key()
  m.onBeforeCompile=(shader,r)=>{
-  old.call(m,shader,r);shader.uniforms.faceNow={value:face};shader.uniforms.gapeNow=gape
+  old.call(m,shader,r);shader.uniforms.faceNow={value:face};shader.uniforms.gapeNow=gape;shader.uniforms.lipNow={value:lips.now};shader.uniforms.lipOn={value:lips.lies}
   const at=rest?'rest':'position'
-  shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`${only}*lipDrop(${at},1.)`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
+  shader.vertexShader=(rest&&!/attribute vec3 rest/.test(shader.vertexShader)?'attribute vec3 rest;\n':'')+(only?`attribute float ${only};\n`:'')+facePars+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=${only?`${only}*(lipDrop(${at},1.)+lipWork(${at},1.))`:`faced(${at},vec3(0.),jawOf(${jaw}.))`};`)
  }
- m.customProgramCacheKey=()=>name+'-face'+only+jaw+rest
+ m.customProgramCacheKey=()=>name+'-face2'+only+jaw+rest
  return m
 }
