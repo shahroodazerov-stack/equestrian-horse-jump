@@ -124,8 +124,10 @@ export function lyingCoat(l:Loose,rain?:T.Vector4){
  function lampless(q:T.MeshStandardMaterial){
   const own=q.onBeforeCompile,name=q.customProgramCacheKey
   q.onBeforeCompile=(s,r)=>{own.call(q,s,r);s.uniforms.boxNow=locks;s.uniforms.fieldNow=wool;s.uniforms.lampNow=lit;s.fragmentShader='uniform float boxNow,fieldNow,lampNow;\n'+s.fragmentShader.replace('vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;',`vec3 totalSpecular=reflectedLight.directSpecular+reflectedLight.indirectSpecular;
-   totalSpecular/=1.+(boxNow*step(fieldNow,0.)*70.+lampNow*90.)*max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b));`)}
-  q.customProgramCacheKey=()=>name.call(q)+'-lampless2';q.needsUpdate=true
+   totalSpecular/=1.+(boxNow*step(fieldNow,0.)*70.+lampNow*90.)*max(totalSpecular.r,max(totalSpecular.g,totalSpecular.b));
+   // In the evening the lamp hangs a metre from his crest, and the hairs that the summer had rusted were blond stripes in it.
+   totalDiffuse/=1.+max(0.,lampNow-1.)*42.*max(totalDiffuse.r,max(totalDiffuse.g,totalDiffuse.b));`)}
+  q.customProgramCacheKey=()=>name.call(q)+'-lampless3';q.needsUpdate=true
  }
  return {
   // Out in the yard one stands at his neck and sees single hairs. There the coat is as it always was.
