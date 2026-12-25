@@ -56,7 +56,7 @@ In the country he gallops through the line and comes back to a walk on the way t
 | `countryLens` | 2.65 | He comes towards a long lens, and one sees what five minutes of it were like |
 | `countryCrane` | 5.7 | From the height of his shoulder nine metres up, until he walks small into the land under the sky |
 
-Some forty people wait behind the line, on both sides of the way on which he pulls up (`web/people/crowd-field.ts`), and clap. Where he comes out of the sun a soft lamp beside the long lens opens his face (`web/show/soft.ts`).
+Some forty people wait behind the line, on both sides of the way on which he pulls up (`web/people/crowd-field.ts`), and clap. Two of his own stand further on, and when he is past them they come in from the side and go along at his shoulder. Where he comes out of the sun a soft lamp beside the long lens opens his face (`web/show/soft.ts`).
 
 The crane stands where one sees far, and best where one of the sights of `country.ts` lies behind him. Both stay on mown ground, so no tree stands before them. The page with the result comes after 8.8 seconds.
 
