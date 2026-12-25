@@ -14,15 +14,17 @@ import {clip,rand} from '../mesh'
 import {coat} from '../../content/coats'
 import type {Marks} from './marks'
 
-// How many strands are drawn when a point of the picture covers so many metres of the tail. All of them up to FINE.
-const FINE=.00134
-export const enough=(point:number,most:number)=>Math.max(Math.min(most,160),Math.min(most,5600*FINE/point))
+// How many strands are drawn when a point of the picture covers so many metres of the tail: together they are DENSE metres wide.
+const DENSE=7.5,MOST=4100
+export const enough=(point:number)=>Math.max(160,Math.min(MOST,DENSE/point))
 type Locks={low?:boolean,locks:readonly {dist:number,long:number,wide:number,sections:readonly {h:number}[]}[],full:boolean,count:number,n:number,colors:number[],gloss:number,level:boolean,heart:number,combed?:number}
-// Where a strand has its joints, in shares of 21: close up, from a horse's length behind him on, as the rider's camera sees
-// him, and on a small machine. BLOCKS: up to so many metres in a point of the picture.
-const joints=[[0,1,2,3.5,5.5,8,10.5,13,15.5,18,21],[0,1.5,4,7.5,11,14.5,18,21],[0,2.5,6.5,11,16,21]],plain=[[0,3,8.5,14.5,21]],BLOCKS=[.0020,.0042],TUFTS=.18
+// Where a strand has its joints, in shares of 21: close up, from a horse's length behind him on, across the ring, as the rider's
+// camera sees him, and on a small machine. BLOCKS: up to so many metres in a point of the picture. What the next list
+// leaves out of the waves of a lock is less than such a point.
+const joints=[[0,.8,1.7,2.8,4.1,5.5,7,8.6,10.2,11.9,13.6,15.4,17.2,19,21],[0,1,2,3.5,5.5,8,10.5,13,15.5,18,21],[0,1.5,4,7.5,11,14.5,18,21],[0,2.5,6.5,11,16,21]],plain=[[0,3,8.5,14.5,21]],BLOCKS=[.0018,.0032,.0050],TUFTS=.18
+const fract_=(x:number)=>x-Math.floor(x)
 export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,combed=0,locks,full,low=false}:Locks){
- const most=low?620:5600
+ const most=low?620:MOST
  const wide=2*(n+1),data=new Float32Array(4*wide*count),curves=new T.DataTexture(data,wide,count,T.RGBAFormat,T.FloatType)
  curves.name='Tail curves'
  const g=new T.InstancedBufferGeometry(),strip:number[]=[],faces:number[]=[],r=rand(9117)
@@ -34,7 +36,10 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
  const place=new Float32Array(4*most),shape=new Float32Array(4*most),root=new Float32Array(3*most),tip=new Float32Array(3*most)
  // Hair has not one length. Every third wisp goes down to the end, the others stop on the way, and so
  // the tail thins out by itself. One that is cut level has the scissors for that.
- const stop=locks.map(({long})=>{const deep=r()<(full?.44:.31),u=r();return level?1:low?long*(.68+.30*u):long*(deep?.96+.14*u:.55+.42*u**.85)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(1.1+1.3*v):0})
+ const stop=locks.map(({long,dist},i)=>{const deep=r()<(full?.44:.31),u=r();return level?1:low?long*(.68+.30*u)
+  // Some of the outer ones end a third of the way down, pointed, on top of the rest. Hair falls out and grows again at every length, and a
+  // tail in which all of it goes on to the hocks is a broom.
+  :i>heart&&dist>.72&&fract_(i*.618+.31)<.30?.20+.36*u:long*(deep?.96+.14*u:.55+.42*u**.85)}),flies=locks.map(({dist},i)=>{const u=r(),v=r();return i>heart&&dist>.8&&u<.085*(1-.6*combed)?-(.7+.8*v):0})
  // On the dock grows short hair, a finger to a hand and a half long. It covers where the long hair begins, or a tail starts like a brush in its handle.
  const upper=locks.flatMap(({sections},i)=>i>=heart&&sections[0].h<.15?[i]:[])
  // A broad lock has more hairs than a thin one, not thicker ones.
@@ -65,7 +70,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart,comb
   // Half a point of the picture, a metre away: of this picture, whatever its size is. Counted for one of 900 lines, whatever it was,
   // the hairs fell between the points of a smaller one and stood there as dots.
   const half=1/camera.projectionMatrix.elements[5]/T.MathUtils.clamp(gl?.getRenderTarget?.()?.height??gl?.getDrawingBufferSize?.(size).y??900,240,2400),point=2*half*at.distanceTo(mid)
-  const all=enough(point,5600),n_=shown.value=Math.min(all,most)
+  const all=enough(point),n_=shown.value=Math.min(all,most)
   g.instanceCount=Math.ceil(n_);g.setDrawRange(...blocks[Math.min(blocks.length-1,BLOCKS.filter(x=>point>x).length)])
   at.applyMatrix4(back.copy(o.matrixWorld).invert());eye.value.set(at.x,at.y,at.z,half*Math.max(1,(all/n_)**.8))
  }

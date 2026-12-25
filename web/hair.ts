@@ -108,8 +108,10 @@ const strandCurve=({last,scale=1,ribbon,bare}:Strand)=>`
     kin=place.y*(1.-.45*grow)+.62*grow*sin(f*(3.+5.*fract(place.w*7.31))+place.w*44.);
     // Where water holds a wisp together it is a round string, thick as a finger at the hocks and pointed at its end.
     near_=1.-wet*(.60*smoothstep(.05,.40,f)+.30*smoothstep(.45,.95,f));round=sqrt(max(0.,1.-kin*kin*.8));
-    over=c.w*1.1*kin*near_+(1.-.9*wet)*(.0032*grow*sin(f*(11.+9.*place.w)+place.w*50.)+.0050*pow(fract(place.w*3.77),6.)*grow*sin(f*(34.+20.*place.w)+place.w*9.)+.0105*grow*sin(f*(3.5+6.*fract(place.w*5.71))+place.w*63.)*(1.+1.2*step(.88,fract(place.w*2.39))))+bow*(.040*place.y*keeps+.032*sin(f*6.+own)+.016*out4.w*sin(own*3.1));
-    up=.003+c.w*.85*place.z*round*near_+(1.-.9*wet)*.0028*grow*sin(f*13.+place.w*23.)+bow*(.026+.030*place.z*keeps+.014*sin(f*7.+own*.55)+.018*out4.w);
+    // A lock is wavy as a whole.
+    float turn_=fract(place.x*.3711),crimp_=(1.-.9*wet)*grow*(.35+.65*fract(place.x*.7213));
+    over=c.w*1.1*kin*near_+crimp_*.0095*sin(f*(17.+12.*turn_)+place.x*2.4)+(1.-.9*wet)*(.0032*grow*sin(f*(11.+9.*place.w)+place.w*50.)+.0050*pow(fract(place.w*3.77),6.)*grow*sin(f*(34.+20.*place.w)+place.w*9.)+.0105*grow*sin(f*(3.5+6.*fract(place.w*5.71))+place.w*63.)*(1.+1.2*step(.88,fract(place.w*2.39))))+bow*(.040*place.y*keeps+.032*sin(f*6.+own)+.016*out4.w*sin(own*3.1));
+    up=.003+c.w*.85*place.z*round*near_+crimp_*.0070*sin(f*(15.+13.*turn_)+place.x*1.7)+(1.-.9*wet)*.0028*grow*sin(f*13.+place.w*23.)+bow*(.026+.030*place.z*keeps+.014*sin(f*7.+own*.55)+.018*out4.w);
     // The short hair of the dock grows out to both sides of it and lies over the long hair, down like a fountain.
     if(shape.x<.25){float x=position.x,away=shape.x*1.36*(1.-.8*wet)*(x-.52*x*x);
      // On the back of the dock it lies nearly flat, or he has a brush standing up there.
@@ -153,7 +155,7 @@ export function hairMaterial(o:Options){
    ${o.scalp?'netAt=position;':''}
    ${o.sway?'under_=position.x-.497+.2*max(0.,1.65-position.y);':''}
    ${o.pied?'bare_=dyed(position,.05*sin(position.x*31.+color.r*4.));':''}
-   ${o.strand?'transformed=strandP;flowAt=normalMatrix*strandT;'+(loose?'float own_=fract(place.w*3.31)<tress_*1.05?fract(place.x*.6180+.27*floor(place.y*2.+2.)):place.w;':tail?'float own_=fract(place.w*3.31)<tress_*.85?fract(place.x*.6180+.27*floor(place.y*1.5+1.5)):place.w;many_=vec2(tress_,own_);':'')+'lockAt='+(loose?'vec2(own_*7.3,.12+.5*position.x)':o.strand.ribbon?'vec2(place.w*7.3+position.y*.13,position.x)':'vec2(own_*7.3,.12+.5*position.x)')+';lockOf=vec4(fract('+(loose||tail?'own_':'place.w')+'*13.7),position.x,HAIRY<1.?clamp(.72+.34*place.z'+(loose?'*(1.-.65*tress_)':'')+',.12,1.):mix(shape.w,1.,.55*position.x)*(.80+.20*place.z),'+(tail?'fract(place.x*.618)':loose?'tress_':'0.')+');':o.own?'flowAt=normalMatrix*flow;lockAt=uv1.xy;lockOf=vec4(.5,uv1.y,uv1.z,0.);':'lockAt=uv;lockOf=color;'}
+   ${o.strand?'transformed=strandP;flowAt=normalMatrix*strandT;'+(loose?'float own_=fract(place.w*3.31)<tress_*1.05?fract(place.x*.6180+.27*floor(place.y*2.+2.)):place.w;':tail?'float own_=fract(place.w*3.31)<tress_*.85?fract(place.x*.6180+.27*floor(place.y*1.5+1.5)):place.w;many_=vec2(tress_,own_);':'')+'lockAt='+(loose?'vec2(own_*7.3,.12+.5*position.x)':o.strand.ribbon?'vec2(place.w*7.3+position.y*.13,position.x)':'vec2(own_*7.3,.12+.5*position.x)')+';lockOf=vec4(fract('+(loose||tail?'own_':'place.w')+'*13.7),position.x,HAIRY<1.?clamp(.72+.34*place.z'+(loose?'*(1.-.65*tress_)':'')+',.12,1.):mix(shape.w,1.,.55*position.x)*(.80+.20*place.z)'+(tail?'*(shape.x<.25?.62:1.)':'')+','+(tail?'fract(place.x*.618)':loose?'tress_':'0.')+');':o.own?'flowAt=normalMatrix*flow;lockAt=uv1.xy;lockOf=vec4(.5,uv1.y,uv1.z,0.);':'lockAt=uv;lockOf=color;'}
    ${o.sway?`{
     // Neighbouring locks lift together, the ends a little later than the roots.
     float w=color.a,ph=position.x*23.+color.r*2.4;
