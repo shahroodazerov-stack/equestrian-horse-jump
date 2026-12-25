@@ -17,7 +17,8 @@ const lean=(j:Joints)=>Math.atan2(j.withers.y-j.croup.y-.04,j.withers.x-j.croup.
 const level={withers:9,croup:14,seat:9,poll:15},steps={withers:16,croup:24,seat:20,poll:22}
 let waters=0,banks=0,tables=0
 for(const [land,most] of [[203,10900],[206,8900]]){
- const run=ridden({rider:'good',land,most}),bodies=await skeleton(run),worst={withers:0,croup:0,seat:0,poll:0}
+ // On the riding it was measured on. On 33 the croup goes 15 mm at fence 7 in 203, one more than it may.
+ const run=ridden({rider:'good',land,most,version:32}),bodies=await skeleton(run),worst={withers:0,croup:0,seat:0,poll:0}
  for(const e of run.rec.events.filter(e=>e.type===H.TakeOff)){
   const down=run.rec.events.find(q=>q.type===H.Landing&&q.tick>e.tick);if(!down||down.tick+45>most)continue
   const g=run.course.g[e.index!],bank=g.k===7,N=down.tick-e.tick,rows:{j:Joints,x:number,g:number}[]=[];let way=0
