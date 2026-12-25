@@ -34,12 +34,12 @@ const lot=(tick:number,salt:number)=>{let h=(Math.round(tick)*2654435761+salt*40
 // neck. much: how far it goes with the neck. fingers: thumb first, on top of the soft fist, above nought is tighter.
 type Own={roll:number,up:number,ahead:number,out:number,in:number,drop:number,late:number,much:number,fingers:readonly number[]}
 const pairs:readonly (readonly [Own,Own])[]=[
- [{roll:22,up:.012,ahead:-.004,out:.004,in:4.3,drop:3,late:.010,much:.94,fingers:[.10,.06,-.04,.02,-.22]},{roll:27,up:-.004,ahead:.016,out:-.002,in:6.8,drop:7,late:.034,much:1.06,fingers:[-.10,-.24,-.05,.10,.04]}],
- [{roll:27,up:-.006,ahead:.012,out:.008,in:7.4,drop:6,late:.030,much:1.10,fingers:[.05,-.20,.05,.18,.10]},{roll:23,up:.010,ahead:-.008,out:.002,in:3.7,drop:2,late:.008,much:.96,fingers:[.18,.10,.12,.10,-.15]}],
- [{roll:21.5,up:.010,ahead:.008,out:-.004,in:3.1,drop:1,late:.022,much:.84,fingers:[.20,.20,.18,.22,.12]},{roll:25,up:0,ahead:-.006,out:.002,in:5.6,drop:5,late:.006,much:.90,fingers:[.05,.12,.02,.20,.20]}],
- [{roll:24,up:.004,ahead:.010,out:.010,in:5.6,drop:4,late:.036,much:1,fingers:[-.12,-.30,-.18,0,-.25]},{roll:21,up:.014,ahead:-.004,out:.006,in:3.7,drop:7,late:.012,much:.92,fingers:[0,-.10,-.10,.05,-.35]}],
- [{roll:27,up:-.004,ahead:-.006,out:.012,in:8.1,drop:8,late:.014,much:1.14,fingers:[.15,.05,.05,.12,-.30]},{roll:23.5,up:.008,ahead:.014,out:.006,in:5,drop:3,late:.040,much:1.04,fingers:[-.05,-.18,.08,.15,.05]}],
- [{roll:23,up:.006,ahead:.006,out:0,in:5,drop:4,late:.024,much:.96,fingers:[.05,0,0,.08,-.10]},{roll:25.5,up:.002,ahead:-.004,out:.002,in:6.2,drop:5,late:.010,much:1,fingers:[0,-.08,.04,.06,-.02]}]
+ [{roll:22,up:.014,ahead:-.014,out:.006,in:3,drop:2,late:.010,much:.92,fingers:[.10,.06,-.04,.02,-.22]},{roll:28,up:-.010,ahead:.018,out:-.006,in:9,drop:8,late:.038,much:1.08,fingers:[-.10,-.24,-.05,.10,.04]}],   // Elena: the left one is higher, the right one rounder and a little ahead
+ [{roll:28.5,up:-.012,ahead:.020,out:.010,in:10,drop:7,late:.036,much:1.12,fingers:[.05,-.20,.05,.18,.10]},{roll:23,up:.010,ahead:-.010,out:.002,in:3,drop:2,late:.008,much:.96,fingers:[.18,.10,.12,.10,-.15]}],      // Marcus: the other way round, and more of it
+ [{roll:21.5,up:.010,ahead:.010,out:-.006,in:2,drop:1,late:.022,much:.84,fingers:[.20,.20,.18,.22,.12]},{roll:25.5,up:-.004,ahead:-.008,out:.004,in:6,drop:6,late:.006,much:.90,fingers:[.05,.12,.02,.20,.20]}],         // Marta holds both firmly
+ [{roll:24.5,up:-.006,ahead:.016,out:.012,in:6,drop:4,late:.040,much:1,fingers:[-.12,-.30,-.18,0,-.25]},{roll:21,up:.014,ahead:-.006,out:.006,in:3,drop:8,late:.012,much:.92,fingers:[0,-.10,-.10,.05,-.35]}],          // Halvard: two fingers do it
+ [{roll:29,up:-.008,ahead:-.010,out:.014,in:10,drop:9,late:.014,much:1.14,fingers:[.15,.05,.05,.12,-.30]},{roll:23.5,up:.012,ahead:.018,out:.004,in:4,drop:3,late:.042,much:1.04,fingers:[-.05,-.18,.08,.15,.05]}],
+ [{roll:23,up:.006,ahead:.010,out:0,in:4,drop:3,late:.026,much:.96,fingers:[.05,0,0,.08,-.10]},{roll:26,up:-.004,ahead:-.006,out:.004,in:7,drop:6,late:.010,much:1,fingers:[0,-.08,.04,.06,-.02]}]
 ]
 // ---- Places --------------------------------------------------------------------------------
 // The crest at rest, metres ahead of the middle of the horse and its height there.
@@ -106,7 +106,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
  // Taking up the rein again: when, which hand, and once or twice.
  const free=since<9&&!air?1-ramp(9-near,0,4):0,grips=[0,1].map(i=>{
   const at=(k:number)=>.36+.29*k+.06*lot(landed,4+k),mine=(k:number)=>(first+k)%2===i,b=(k:number)=>{const x=since-at(k);return x>0&&x<.38?x/.38:-1}
-  let slide=0,open=0,helps=0;for(let k=0;k<(twice?3:2);k++){const x=b(k);if(x<0)continue;const go=smooth(x/.38)*(1-smooth((x-.52)/.48)),hold=smooth(x/.18)*(1-smooth((x-.72)/.28));if(mine(k)){slide+=go;open+=smooth(x/.16)*(1-smooth((x-.36)/.14))}else helps+=hold}
+  let slide=0,open=0,helps=0;for(let k=0;k<(twice?3:2);k++){const x=b(k);if(x<0)continue;const go=smooth(x/.38)*(1-smooth((x-.52)/.48)),hold=smooth(x/.18)*(1-smooth((x-.72)/.28));if(mine(k)){slide+=go;open+=smooth(x/.26)*(1-smooth((x-.30)/.34))}else helps+=hold}
   return {slide:slide*free*live,open:open*free,helps:helps*free*live}
  })
  // At rest one of them always finds something to do. Eleven seconds, and another one.
@@ -126,25 +126,26 @@ export function fistsOf(q:Said):[Fist,Fist]{
  const row=(y:number)=>lens.down+Math.atan((2*y-1)*Math.tan(lens.half)),below=(v:Vector3)=>Math.atan2(lens.y-v.y,max(.02,v.x-lens.x))
  return [0,1].map(i=>{
   const side=i?1:-1,h=own[i],go=goes(i),grip=grips[i]
-  const takes=aid?clip((i?aid.right:aid.left)*1.0-.52)/.44:0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
+  const takes=aid?clip(((i?aid.right:aid.left)-.36)/.60):0,take=clip(takes)*(1-.75*aloft),gives=aid?clip((.30-(i?aid.right:aid.left))/.30)*ground:0
   const inside=bend*side>0?smooth(abs(bend)/.55):0,outside=bend*side<0?smooth(abs(bend)/.55):0
   const holds=clip(max(jolt&&q.later?(i===(lot(wrong,9)<.5?0:1)?jolt:q.later).hold[i]:0,rail*(i===(lot(railAt,10)<.5?0:1)?.9:.35)))
   const much=.010*h.much*gait*(1-.55*waits)*live,wave=nod(h.late),soft=clip(.5+.5*nod(h.late-.03))
   const settle=busy*(i===who_?1:0),spare=what<.40?settle:0,strokes=what>=.40&&what<.75?settle:0,opens=what>=.75?settle:0,rub=strokes*sin(TURN*1.15*(into-1.8))
+  // No hand is ever quite still. One does not know of the other.
+  const stray=(w:number,k:number)=>live*(.6*sin(w*t+2.4*k+3.1*i+q.who)+.4*sin(1.618*w*t+1.1*k+5.3*i))
   const long=act?.long??0,crawl=act?.crawl[i]??0
   // ---- Where the fist is ------------------------------------------------------------------
   const crest=max(go,.62*prop,.8*hug),mane=holds*(1-.6*crest)
-  let x=(calm?REST.calm:REST.ahead)+(calm?.7:1)*FENCE.ahead*crest+h.ahead,up=mix(REST.up+h.up,FENCE.up+.4*h.up,crest),out=REST.out+h.out
+  let x=(calm?REST.calm:REST.ahead)+(calm?.7:1)*FENCE.ahead*crest+h.ahead+.006*stray(1.7,0),up=mix(REST.up+h.up,FENCE.up+.6*h.up,crest)+.005*stray(1.13,2),out=REST.out+h.out+.004*stray(.83,4)
   x+=wave*much-.020*waits-.036*take*(1-.8*crest)+.016*gives+.05*left-.010*inside+.016*outside*ground+.10*mane+.040*(jolt?.reach??0)*4
   up+=-.045*outside*ground-.015*inside*ground-.55*wave*much+.006*waits+.010*take-.024*shock*(i===catches?1.5:.7)+.030*(jolt?.raise??0)*10*.5-.016*long-.035*mane-.030*rail*.2
   out+=.030*inside*(1-crest)+.016*outside*ground-.008*take-.030*grip.helps-.075*mane+.012*gives
   x+=.085*grip.slide-.020*grip.helps-.030*long+.55*crawl-.020*spare+.020*strokes+.010*rub;up+=.008*grip.helps-.010*grip.slide-.4*crawl-.026*spare-.052*strokes;out-=.052*spare+.040*strokes
   // As far along the crest as it takes to see him: where the neck goes down in front he has gone after it with his hands.
   const place=(x:number)=>p.set(x,CREST(x)+up,side*out).applyMatrix4(neckAt(q.coat,q.horse,x,neckM))
-  {const want=row(mix(.88,.83,crest));let a=x,b=1.06;if(below(place(x-.05))>want){for(let k=0;k<12;k++){const m=.5*(a-.05+b);if(below(place(m))>want)a=m+.05;else b=m};const need=.5*(a-.05+b)-x+.02;x+=.5*(need+sqrt(need*need+.0004))}
-   // And not further than an arm goes when the neck comes up to meet him.
-   const most=row(mix(.76,.70,crest));let c=x-.20,d=x+.05;if(below(place(x))<most+.03){for(let k=0;k<12;k++){const m=.5*(c+d);if(below(place(m))>most)c=m;else d=m}const back_=.5*(c+d)-x-.01;x+=.5*(back_-sqrt(back_*back_+.0004))}}
-  if((globalThis as any).DBG)console.log("    dbg",side,{take,gives,inside,outside,mane,crest,x,up,out,wave,much,left,lens:lens.down})
+  // And not further than an arm goes when the neck comes up to meet him.
+  const meets=(y:number)=>{const want=row(y);let a=.42,b=1.08;for(let k=0;k<14;k++){const m=.5*(a+b);if(below(place(m))>want)a=m;else b=m}return .5*(a+b)},soft_=(v:number)=>.5*(v+sqrt(v*v+.0006))
+  {const near=meets(mix(.88,.83,crest)),most=max(near+.02,meets(mix(.75,.69,crest)));x=near+soft_(x-near);x=most-soft_(most-x)}
   const at=place(x).clone();back.copy(neckM).invert()
   // The neck comes up under his hands and sinks away, 20 centimetres of it in a stride. They belong to his body as well: half
   // of that way they make, forward and down and back again.
@@ -152,7 +153,8 @@ export function fistsOf(q:Said):[Fist,Fist]{
   at.addScaledVector(own_,.52);const settled=own_.multiplyScalar(.48*.6)
   // The elbow hangs below the picture, so the forearm rises out of its lower edge: how steep, in radians.
   const inward=side*(.075+.05*inside-.02*outside*ground+.03*crest)+clip(.35*(lens.z-mid.z),-.10,.10),away=(d:number,out=n)=>out.set(-cos(d),-sin(d),inward*cos(d)).normalize().multiplyScalar(q.fore)
-  const edge=row(1.10),rises=(w:Vector3)=>{let lo=-.15,hi=.80;for(let k=0;k<10;k++){const m=.5*(lo+hi);if(below(away(m).add(w))>edge)hi=m;else lo=m}const m=.5*(lo+hi)-.12;return .12+.5*(m+sqrt(m*m+.004))}
+  // Lens, wrist and elbow are a triangle, and never more than nearly a right angle at the elbow: there it would tip over.
+  const edge=row(1.10),rises=(w:Vector3)=>{const d=hypot(w.x-lens.x,w.y-lens.y),k=d*sin(max(0,edge-below(w)))/q.fore,m=Math.asin(.94*Math.tanh((k/.94)**3)**(1/3))-edge-.12;return .12+.5*(m+sqrt(m*m+.004))}
   // ---- How it is turned -------------------------------------------------------------------
   // From the elbow over the wrist to the bit, most of the bend in the wrist. Knuckles forward, thumb on top.
   const arm=rises(p.set(-.080,.030,0).add(at));n.copy(q.starts[i]).sub(at);const slope=Math.atan2(n.y,hypot(n.x,n.z)),along=Math.atan2(-side*n.z,max(.05,n.x)),deg=PI/180
@@ -160,12 +162,12 @@ export function fistsOf(q:Said):[Fist,Fist]{
   let pitch=mix(clip(.30*slope,-.24,.10),clip(.55*slope,-.34,.16),crest)-h.drop*deg+.10*flex-.16*shock*(i===catches?1.2:.8)+.09*take-.08*spare-.05*gives
   // A wrist bends by thirty degrees and no more.
   {const lack=arm-.60-pitch;pitch+=.5*(lack+sqrt(lack*lack+.006))}
-  let yaw=(h.in*deg+.22*clip(along,-.3,.3))*(1-.35*crest)+.21*take-.10*inside*ground+.08*outside*ground+.10*grip.helps+.05*flex+.16*spare+.10*strokes-.03*waits
-  let roll=(h.roll+1.6*flex+5*crest+6*take+4*mane-2.5*waits-4*inside*ground+3*shock+9*spare+10*strokes+5*grip.helps)*deg
+  let yaw=((h.in+1.5*stray(.97,3))*deg+.22*clip(along,-.3,.3))*(1-.35*crest)+.21*take-.10*inside*ground+.08*outside*ground+.10*grip.helps+.05*flex+.16*spare+.10*strokes-.03*waits
+  let roll=(h.roll+1.3*stray(1.31,1)+1.6*flex+5*crest+6*take+4*mane-2.5*waits-4*inside*ground+3*shock+9*spare+10*strokes+5*grip.helps)*deg;roll=(27.5+7*Math.tanh((roll/deg-27.5)/7))*deg
   // In the turn the whole of him leans with the horse, a part of it is seen in the fists.
   const bank=clip(Math.atan2(V(0,0,1).transformDirection(neckM).y,1),-.4,.4)
   const fw=V(cos(pitch)*cos(yaw),sin(pitch),-side*cos(pitch)*sin(yaw)),high=V(0,1,0).addScaledVector(fw,-fw.y).normalize(),turn=new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(fw,high,V().crossVectors(fw,high)))
-  turn.premultiply(new Quaternion().setFromAxisAngle(fw,-side*(roll-LEAN*deg)-.30*bank))
+  turn.premultiply(new Quaternion().setFromAxisAngle(fw,-side*(roll-LEAN*deg)-.10*bank))
   // ---- Not into the coat: on it ------------------------------------------------------------
   // Over a fence and at the mane the knuckles lie on the neck, three millimetres in the hair.
   const lies=max(ramp(crest,.45,1),.9*mane,.9*strokes),onto=new Quaternion().setFromRotationMatrix(back).multiply(turn)
@@ -182,7 +184,7 @@ export function fistsOf(q:Said):[Fist,Fist]{
   // Thumb, first, middle, ring and little finger: 2 open, 3 the soft fist, 4 closed hard.
   const breath=(.20*(1-2*soft))*gait*(1-.6*waits)*live,s=[3,3,3,3,3].map((v,k)=>v+h.fingers[k]+.12+breath*[.3,.6,.9,1.1,1][k])
   // The ring finger first, the others within a tenth of a second after it.
-  const shut=[ramp(take,.45,1),ramp(take,.34,.95),ramp(take,.18,.8),ramp(take,0,.45),ramp(take,.10,.70)]
+  const shut=[ramp(take,.34,1.1),ramp(take,.26,1.08),ramp(take,.12,1.02),ramp(take,-.08,.90),ramp(take,.04,.98)]
   shut.forEach((v,k)=>{s[k]+=v*(3.95-s[k])})
   // The little finger opens first, the thumb keeps the rein on the first finger and presses while it slides.
   const slides=max(crest*(1-.9*mane),grip.open,.45*gives,.6*long),let_=[0,ramp(slides,.40,1)*.45,ramp(slides,.28,.95)*.62,ramp(slides,.12,.75)*.80,ramp(slides,0,.5)]
