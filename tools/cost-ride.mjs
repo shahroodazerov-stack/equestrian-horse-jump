@@ -14,7 +14,7 @@
 //                                                   one picture as a player has it. Never count with a low fps alone: an eye that
 //                                                   leaps is a cut for web/broadcast.ts, which then leaves out the picture of movements
 //                                                   (some twenty calls), and the ride looks cheaper than it is.
-//   shade=1 with leap                              the large shadow is drawn anew in every counted picture. In a ride with leaps the
+//   shade=2 with leap                              the large shadow is drawn anew in every second counted picture. In a ride with leaps the
 //                                                   leap always takes it, so that without this word the dearest pictures are never counted.
 //                                                   In the game it is one picture in 150 to 250 (every 31 m of the way across the country).
 //                                                   A picture over 2.6 M triangles keeps its list by triangles (`dear` in the file of out=).
@@ -88,7 +88,7 @@ try{
   let after=0,from=0
   for(let n=0;n<most;n++){
    if(leap&&looked&&app.screen==='riding'){tally=undefined;app.lastDisplay=performance.now();window.tick(leap);window.book.close()
-    if(shade)app.view.scene.traverse(o=>{if(o.name==='Distant shadow')o.shadow.needsUpdate=true})}
+    if(shade&&n%shade===0)app.view.scene.traverse(o=>{if(o.name==='Distant shadow')o.shadow.needsUpdate=true})}
    const heap=performance.memory.usedJSHeapSize,t=clock();app.cam=app.screen==='riding'&&!app.opening?cam:app.cam;app.lastDisplay=performance.now();thought=0;tally=draws?new Map():undefined;window.tick(1000/fps);const ms=clock()-t-thought
    const s=app.run?.s;rows.push({...line(n),ms,thought,heap:performance.memory.usedJSHeapSize-heap,tick:s?.[0],clock:s?.[26],fence:s?.[24],air:s?.[19],faults:s?.[9],screen:app.screen,opening:app.opening,wait:!!app.presentation})
    if(tally&&app.screen==='riding'&&s?.[0]>30){

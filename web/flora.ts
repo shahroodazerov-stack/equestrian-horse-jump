@@ -193,6 +193,9 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    const m=new T.InstancedMesh(g,palms(kind)?fronds:rural(kind)&&field?field:kind==='brush'&&hedge?hedge:seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=!end||palms(kind);m.customDepthMaterial=palms(kind)?feather:rural(kind)?tilth||cast:seasonal(kind)?fine:cast
    if(!end&&!palms(kind))thinShadow(m,.38);sc.add(m);return {m,main,other}
   })
+  // Thirty metres away what stands lower than a knee throws less than a line. The near shape was left out of the large shadow for that
+  // (in-sight.ts), the plain one was drawn there with all beds of the course: 200,000 triangles.
+  if(/^(bed\d|pot|urn|patch|green|lavandin)$/.test(kind))pair[1].m.userData.noShadow=true
   // How large each one stands: the flowers in a tub at the start are a bed of half a metre.
   const wide=all.map(p=>Math.min(1.15,Math.hypot(p.at.elements[0],p.at.elements[2])))
   return [{all,wide,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:rural(kind)?.55:.35}]
