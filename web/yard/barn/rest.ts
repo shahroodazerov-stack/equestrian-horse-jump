@@ -13,7 +13,7 @@ import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
 import {breath} from './breath'
 import {box,type Box} from './door'
-import {eye as eyeOf} from './eye'
+import {eye as eyeOf,nearness} from './eye'
 import {grip} from './grip'
 import type {Hand} from './input'
 import {asleep,down,flat as prone,lie,square,wakes,type Rise} from './lying'
@@ -67,13 +67,13 @@ export function rest(set:Stage,light:T.Object3D,o:{look:Horse,who:Temper,body?:R
   if(s.stood>0&&lies)lens.to.y+=.80*ease(s.stood)
   lens.fov=mix(mix(43,64,tall),mix(lies?49:46,66,tall),u)+(lies?11*ease(s.stood):5)
   void n
-  lens.focus=pose?lens.from.distanceTo(face)+.10:undefined;lens.bright=open_
+  lens.focus=pose?lens.from.distanceTo(face)+.10:undefined;lens.bright=open_;lens.open=mix(.010,.0055,s.hand)
  }
  function tick(dt:number,h:Hand,w:number,H:number,still:boolean){
   s.t+=dt;s.shook+=dt;stamp++;s.out=clip(s.out+(s.gone?-dt/.14:dt/.3));aisle.intensity=moon*(1+.9*(1-s.out))
   // Whoever goes on without a stop goes faster and faster.
   const goes=h.down&&s.out>.5&&s.came<1;s.run=goes?s.run+dt:max(0,s.run-dt*2.5);const want=goes?mix(feel.hurry[0],feel.hurry[1],ease(s.run/3)):0;s.pace+=(want-s.pace)*min(1,dt*5);s.off+=s.pace*dt;s.came=clip(s.came+s.pace*dt/feel.far*1.4)
-  view(w,H,still);head.see(dt,lens,{...(s.hand>.02?{hand:neck}:{}),mind:s.hand*.35,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
+  view(w,H,still);head.see(dt,lens,{...(s.hand>.02?{hand:neck}:{}),mind:s.hand*.92,still});head.close(dt,lens,{hand:s.hand>.02?neck:undefined,by:.85*ease(s.hand),...nearness(.74,46,w/H),turns:.35,still});const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);if(lens.roll)c.rotateZ(lens.roll);c.updateProjectionMatrix();c.updateMatrixWorld()
   // The torch goes where the hand points, and a hand is never quite still.
   const at_=h.on?h:{x:.1,y:lies?-.55:-.30};now.x+=(clip(at_.x,-.95,.95)-now.x)*min(1,dt*7);now.y+=(clip(at_.y,-.95,.95)-now.y)*min(1,dt*7)
   ray.setFromCamera(new T.Vector2(now.x+(still?0:.010*sin(s.t*1.3)),now.y+(still?0:.012*sin(s.t*1.7+1))),c);const d=ray.ray.direction,floor=d.y<-.02?(.12-lens.from.y)/d.y:9,far=min(floor,2.6);aim.copy(lens.from).addScaledVector(d,far)
