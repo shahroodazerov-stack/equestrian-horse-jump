@@ -55,7 +55,7 @@
 .fencerow .here .behind{color:var(--red)}
 .report .active:not(.here){text-decoration:underline;text-decoration-thickness:.16rem;text-underline-offset:.5em}
 /* The standings, the sectors and the marks: a table on the shade. */
-.report .full{grid-column:1/3;grid-row:3;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-stretch:80%;font-size:1.2rem;font-weight:560}
+.report .full{grid-column:1/3;grid-row:3;width:100%;max-width:none;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-stretch:80%;font-size:1.2rem;font-weight:560}
 .report:not(.by-fences) .body{grid-template-rows:auto auto minmax(0,1fr);gap:.6rem 0;padding-bottom:1.6rem}
 .report:not(.by-fences) .large{grid-column:1/3;margin-bottom:1.4rem}
 .report .full table{width:auto;min-width:min(46rem,100%)}

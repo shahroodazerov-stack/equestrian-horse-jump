@@ -174,7 +174,7 @@ function build(w:Show){
  if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(coreOf(rec.version),bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+ones.slice(i+1).reduce((n,_,k)=>n+(w.round?loose(!!ones[i+k].who.you):gap),0),i*23)
  return false
 }
-function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts})}
+function hosts(w:Show){const o=w.ones[w.honour.mine];w.people??=attend(app.view.scene,{actor:o.friend?.actor??app.view.actor,ribbon:o.ribbon,place:o.who.place,s:o.s,cuts:w.cuts,all:w.ones})}
 function join(w:Show,k:number){
  const {ones,honour:h,course:c}=w,view=app.view,rec=app.lastResult,o=ones[k]
  o.s=standing(coreOf(rec.version),bare(c),c.entry?0:app.horse,rec.version,w.ground.slots[k])
@@ -326,7 +326,7 @@ function reins(w:Show,o:One,i:number){
 // for that, with the stand behind him, and then he is yours again.
 function greet(w:Show){
  if(w.at-w.greeted<rests)return
- const {run}=w.ones[w.honour.mine];w.greeted=w.at;w.times++;w.hail=run&&hailing(w.course,w.lane,run.at,run.run.s[4]);app.audio.farewell({clean:true,faults:0,lead:true,home:true})
+ const {run}=w.ones[w.honour.mine];w.greeted=w.at;w.times++;w.hail=run&&hailing(w.course,w.lane,run.at,run.run.s[4]);app.audio.wave(w.course,w.times,Math.round(w.course.limit)*7+w.times)
 }
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120

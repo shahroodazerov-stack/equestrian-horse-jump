@@ -34,6 +34,9 @@ export const words:readonly Row[]=[
   'The first fence. {jump} Legs, until he jumps.':['There’s your first fence. Keep your legs on until he jumps.','That one there. Legs, and legs, and he goes.'],
   'The first fence. Sit still, he jumps.':'There’s your first fence. Sit still, he’ll jump it.',
   'Your first jump.':'That was your first one.',
+  // On the way from one fence to the next, for somebody on his first horse.
+  'In Paris they count the same three beats.':'In Paris they count the same three beats. The fences are just bigger.',
+  'A glass roof, and the whole stand goes quiet.':'There’s a glass roof over you there, and the whole stand goes quiet before a fence.',
   '* jumps alone.':'See, he jumps by himself.',
   'Through the flags.':['And out through the flags.','Straight on, through the flags.'],
   // Straight and turn.
@@ -104,6 +107,8 @@ export const words:readonly Row[]=[
   'Single fence first.':'This first one’s just to warm up.',
   'Two strides inside. Look at the second fence.':'Two strides in this one. Look at the second fence already.',
   'One stride inside. Look at the second fence.':'Only one stride in here, so look at the second fence.',
+  // The first lesson until Christmas 2026.
+  'A pole. Sit still.':'That’s only a pole, so just sit still.',
   // A first course.
   'Seven jumps, by number.':'Seven jumps. Just follow the numbers.',
   '{jump} Leg. No power yet.':'Leg, there’s nothing in that canter yet.',
@@ -183,7 +188,7 @@ export const words:readonly Row[]=[
 // After the round, by the id of her sentence in web/interface/trainer.ts. The page names
 // the fence and the numbers, so she does not. Without its number an id stands for all of them.
 export const after:Readonly<Record<string,string|readonly string[]>>={
- lesson0:'Good. That was walk, trot, canter and two jumps. Next time, you steer.',
+ lesson0:'Good. That was walk, trot and canter, and you jumped. Next time, you steer.',
  lesson1:'All in the middle, good. Next time we do the leg.',
  lesson2:'He came out of every turn with something in hand. Next time, we ride the turn itself.',
  lesson3:'That was your leg, he bent round it. Next time, your hands.',
@@ -260,6 +265,8 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  'one-rider':'You weren’t back in the saddle yet. Sit for three strides, and then ride.',
  'one-heat':'He was too hot to wait. Soften your hand before the turn.',
  luck:['You were lucky there, that rail moved.','That one moved, and it stayed. Lucky.'],
+ luck0:'You touched that one, and it’s solid. Give yourself more room there.',
+ lucks0:'You touched a few of those, and they’re solid. More room next time, please.',
  lucks:'A few of those moved and stayed up. You were lucky today.',
  behind:'Clear, but not quick enough. Have a look where you can turn sooner.',
  overtime:'Nothing fell, but you were too slow. Don’t wait for anything.',
@@ -267,6 +274,7 @@ export const after:Readonly<Record<string,string|readonly string[]>>={
  clear:['Clear. One of them was close, though.','Nothing down. One was close, so watch that one.'],
  out:'We’ll go back to a small fence first.',
  wrong:'You jumped the wrong one. Walk the course again, and say the numbers out loud.',
+ left:'You lost your way out there. Look for the next number as soon as you land, and turn.',
  clock:'That took far too long. If one goes wrong, leave it and ride the next.',
  finish:'There were still fences to jump. Count them before you ride.'
 }
@@ -322,7 +330,7 @@ export const lane={
  clear:['He was clear last time, so don’t change anything.'],
  tired:['He’s a bit tired today. Leave him alone wherever you can.'],
  // What this course asks.
- seen:['Take your time to number #. They had one just like it down all through the first class.'],
+ seen:['Take your time to number #. The first class had one just like it, and that’s where the poles fell.'],
  parts:['Number # is where they’ll have it down. Sit up after the first part.','Give him time at number #. In quietly, and then ride.'],
  big:['Number # is the big one. Leg on, and leave his mouth alone.','Keep something in hand for number #. That’s the big one.'],
  calm:['You know the course. Breathe out, and then go.','Jump the first one before you think about the rest.'],

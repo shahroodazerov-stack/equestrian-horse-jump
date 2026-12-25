@@ -14,8 +14,9 @@ import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
+import type {Sight} from './sound/sights'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,wave,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
@@ -87,6 +88,8 @@ export class ArenaAudio{
  songs?:Programme
 
  private nature?:Nature
+ // Where the big moment of a course across the country is, from the picture of it.
+ sight?:()=>Sight|undefined
  private active?:Sounding
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
@@ -182,6 +185,7 @@ export class ArenaAudio{
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
   this.songs=new Programme(a,this.music)
   this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
+  this.nature.sight=()=>this.sight?.()
   this.amb.connect(this.channels.space)
   const send=this.send!;send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
@@ -251,8 +255,8 @@ export class ArenaAudio{
  }
  // A hit in recorded takes if they are there, otherwise as it is computed.
  private parts(a:BaseAudioContext,h:Hit):Part[]{
-  const found=layers(h,this.takes).flatMap(l=>this.part(h,l))
-  return found.length?found:[{h,buffer:this.buffer(a,h),after:0,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
+  const found=layers(h,this.takes).flatMap(l=>this.part(h,l)),late=h.limb<0?0:h.late??0
+  return found.length?late?found.map(p=>({...p,after:p.after+late})):found:[{h,buffer:this.buffer(a,h),after:late,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
  }
  private sound(a:BaseAudioContext,parts:Part[],at:number,dest:AudioNode,bus:Bus){
   for(const p of parts){
@@ -289,12 +293,12 @@ export class ArenaAudio{
   this.send!.gain.setTargetAtTime(1,this.a!.currentTime,.04)
  }
  flush(tick:number,c:Course){
-  const a=this.a,list=this.impacts.hits,crowd=this.impacts.answers.list
-  if(!a||a.state!=='running'){list.length=crowd.length=0;return}
+  // Taken out first: should a sound card refuse one of them, the next frame does not try it again.
+  const a=this.a,list=this.impacts.hits.splice(0),crowd=this.impacts.answers.list.splice(0)
+  if(!a||a.state!=='running')return
   this.enter(c)
   if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
   if(crowd.length&&!atHome(c))this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
-  list.length=crowd.length=0
  }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){
   const a=this.a;if(!a||a.state!=='running')return
@@ -413,11 +417,18 @@ export class ArenaAudio{
  // it plays for 6 to 9 seconds with the simulation at rest, through any change of
  // page that does not call clear(). The finish itself has already started what it
  // can know, so a call within four seconds only adds the lead and the home rider.
- farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
+ // Later than that it is another moment, and no two of them are cheered alike: at the prize-giving
+ // the third, the second and the winner each have their own.
+ farewell(o:Farewell){const p=this.parting,now=this.a?.currentTime??0;this.applaud(o,p&&now-p.at<4?p.seed:mix(Math.round(now*120)))}
  // Somebody rides in: a few hands, and all of them for one of their own.
  greet(c:Course,home:boolean,seed:number){
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
   const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // The rider on the lap of honour greets the stand, for the `nth` time.
+ wave(c:Course,nth:number,seed:number){
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const o=new Ovation(a,this.stand!,this.packs);o.play(wave(nth,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
  }
  // They stay quiet for so many seconds, as they do when the winner is honoured.
  still(seconds:number){if(this.a)this.quiet=this.a.currentTime+seconds}

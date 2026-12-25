@@ -8,7 +8,7 @@ import {ArenaAudio} from '../../web/audio'
 import {Impacts,type Hit,type How} from '../../web/impacts'
 import {layers} from '../../web/sound/layers'
 import {Takes} from '../../web/sound/takes'
-import {burst,ovation} from '../../web/sound/ovation'
+import {burst,ovation,together,wave} from '../../web/sound/ovation'
 import {placeOf,sitsUp,talk} from '../../web/sound/place'
 import {level} from '../../web/sound/bed'
 import {touches,other,type Touch} from '../../web/sound/touch'
@@ -47,6 +47,15 @@ for(const c of [turf,sand])for(const [type,hows,groups] of wanted){
  if(![H.RunOut,H.StirrupLost,H.StirrupFound,H.RiderFall].includes(type as never))assert.ok(loud(hard[0])>loud(weak[0])+2,`event ${type} ${loud(weak[0])} ${loud(hard[0])}`)
  // From the side on which it happens.
  if([H.Spook,H.RunOut,H.Slip,H.StirrupLost,H.Unseated].includes(type as never)){const pan=(side:number)=>at(.6,side).find(h=>h.how===hows.find(x=>x!=='snort'))!.pan;assert.ok(pan(1)>.2&&pan(-1)<-.2)}
+}
+// A refusal: from a walk only the snort, at speed one long scrape that falls off and ends with a thud when he stands.
+for(const c of [turf,sand]){
+ const g=c.g[2],at=(speed:number,side?:number,far=2)=>{const fx=new Impacts();fx.event({tick:900,type:7,index:2,value:0,limb:-1,plane:-1,u:0,v:0,side},c,state({1:g.p[0]-far*g.d[0],2:g.p[1]-far*g.d[1],4:speed}));return fx.hits}
+ assert.deepEqual(at(2).map(h=>h.how),['snort']);assert.deepEqual(at(6,1).map(h=>h.how),['snort']);assert.deepEqual(at(6,undefined,-1.5).map(h=>h.how),['snort']);assert.deepEqual(at(6).map(h=>h.how),['snort','plough','brace'])
+ const hit=at(6)[1],l=layers(hit,new Takes()),drag=l.filter(x=>/^(skid|scrape)/.test(x.group)),down=l.find(x=>x.group==='thud')!
+ assert.ok(drag.length>1&&drag.every((x,i)=>x.group.endsWith('sand')===(c===sand)&&(!i||x.after>drag[i-1].after&&x.level<drag[i-1].level&&x.rate<drag[i-1].rate)))
+ assert.ok(down.after===hit.late&&drag.every(x=>x.after<down.after));for(const x of l)assert.ok(files[x.group+'-'+x.take],x.group+' '+x.take)
+ assert.ok(at(7)[1].late!>0&&at(3.2)[1].level<hit.level)
 }
 // A stumble that costs an iron and nearly the seat, in one tick: the iron rings once.
 {
@@ -138,7 +147,10 @@ for(const c of [turf,sand,at(10)]){
  const p=placeOf(c),end=(l:ReturnType<typeof burst>)=>Math.max(...l.map(x=>x.at+x.long)),sum=(l:ReturnType<typeof burst>)=>10*Math.log10(l.reduce((n,x)=>n+10**(x.db/10),0))
  for(let seed=1;seed<30;seed++){
   const small=burst(false,p,seed*977),big=burst(true,p,seed*977),all=ovation({clean:true,faults:0},p,seed*977)
-  assert.deepEqual(burst(true,p,seed*977),big);assert.ok(sum(big)>sum(small)+2&&sum(all)>sum(big)+2);assert.ok(end(small)<3.6&&end(big)<5)
+  assert.deepEqual(burst(true,p,seed*977),big);
+  // The answer on the lap stands above the hands that clap in time, begins in front of him and is over before he may greet again.
+  {const one=wave(1,p,seed*977),four=wave(4,p,seed*977),hands=together(p,.6,40,seed).claps.filter(x=>x.at<1),over=p.near>.5?0:1;assert.ok(sum(one)>sum(hands)+over&&sum(one)>sum(big)+1.9&&sum(four)>sum(one)+2,`${sum(one)} ${sum(hands)} ${sum(big)}`);assert.ok(end(one)<5.2&&one.every(x=>x.at>.2)&&one[0].pan===0)}
+  assert.ok(sum(big)>sum(small)+2&&sum(all)>sum(big)+2);assert.ok(end(small)<3.6&&end(big)<5)
   for(const x of [...small,...big])assert.ok(files[x.group+'-'+x.take]&&x.rise+x.fall<=x.long+.01&&x.at>=0)
  }
  assert.ok(level(p,1)-level(p,.02)>=19)

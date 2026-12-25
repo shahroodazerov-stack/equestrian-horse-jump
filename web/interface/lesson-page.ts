@@ -1,6 +1,7 @@
 // The lesson in the picture: the goal at the lower edge, where otherwise the
 // name and the clock are, and the short dip when the pair stands a few seconds
 // back. Her words go through web/coach.ts to the line that is there anyway.
+import {ofHorse} from './she'
 import {tr} from '../../content/text'
 import {lessons} from '../../content/lessons'
 import {on} from '../app/actions'
@@ -68,7 +69,7 @@ function show(l:Lesson){
  // The value of now is a figure and no gauge: how much of what is needed, in steps of five.
  const full=g.level!==undefined?Math.min(100,Math.round(g.level/g.enough!*20)*5):0
  const live=g.number!==undefined?`<strong>${g.number||'0'}</strong>`:g.level!==undefined?`<strong${full>=100?' class="enough"':''}>${full}%</strong>`:''
- const next=`<span>${g.text}</span>${live}<b class="${done?'done':''}" role="img" aria-label="${tr`${g.done} of ${g.of}`}">${g.done}/${g.of}</b>`
+ const next=`<span>${ofHorse(g.text)}</span>${live}<b class="${done?'done':''}" role="img" aria-label="${tr`${g.done} of ${g.of}`}">${g.done}/${g.of}</b>`
  if(next!==html)box.innerHTML=html=next
 }
 on('skip',()=>{const n=app.lessonAt+1;if(n<lessons.length)startLesson(n);else training()})

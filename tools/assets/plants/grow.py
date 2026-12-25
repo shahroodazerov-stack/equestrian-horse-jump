@@ -260,6 +260,26 @@ def glory_shoot(r):
     end(main[-1], np.array([0, 1., 0]), r.integers(2, 6)); return s
 
 
+def azalea_shoot(r, rich=.62):
+    """Azalea: a fan of short twigs, each with a whorl of small leaves at its end and out of its middle, on most of them, a round truss of open flowers."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.58, .70), .010, .14, 6)
+    def end(p, d, full):
+        d = unit(d); side = unit(np.cross(d, [.1, .2, 1.])); up = np.cross(side, d); a0 = r.random() * 6
+        for i in range(7): a = a0 + i * .9 + r.normal() * .2; o = side * np.cos(a) + up * np.sin(a); s.leaves.append((p - d * r.uniform(0, .03), unit(o + d * r.uniform(.15, .7)), unit(d + o * -.4 + r.normal(size=3) * .25), .125 * r.uniform(.7, 1.15), int(r.integers(0, 8))))
+        if r.random() > full: return
+        for i in range(r.integers(4, 8)): a = a0 + i * 2.39996; o = side * np.cos(a) + up * np.sin(a); f = unit(d * r.uniform(.35, 1.1) + o * .8 + r.normal(size=3) * .15); at = p + d * .035 + f * r.uniform(.045, .070); u = unit(np.cross(f, r.normal(size=3))); w = .115 * r.uniform(.82, 1.12); s.leaves.append((at - u * w * .5, u, f, w, int(r.integers(8, 16))))
+    for i in range(1, 6):
+        for q in (-1, 1):
+            if r.random() < .12: continue
+            a = np.radians(r.uniform(28, 66)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.normal() * .5], (.36 - .035 * i) * r.uniform(.6, 1.2), .005, .14, 4); end(k[-1], k[-1] - k[-2], rich)
+            if r.random() < .55: m = s.twig(k[2], [q * r.uniform(-.4, 1.), .8, r.normal() * .8], .15 * r.uniform(.6, 1.2), .0035, .12, 3); end(m[-1], m[-1] - m[-2], rich * .8)
+            j = k[1]; s.leaves.append((j, unit([q, .4, r.normal() * .5]), np.array([r.normal() * .4, r.normal() * .3, 1]), .115 * r.uniform(.7, 1.1), int(r.integers(0, 8))))
+    end(main[-1], np.array([0, 1., .1]), rich); return s
+
+
+def snow_shoot(r): return azalea_shoot(r, .42)
+
+
 def palm_shoot(r):
     """Syagrus: leaflets leave the rib in bunches, each in its own plane. They are long, soft and split at the end, and hang."""
     s = Shoot(r)
@@ -492,7 +512,9 @@ def tube(P, w, sides, tile, flare=None):
             for i in range(5): a0 = (i + .5 * r.random()) / 5 * 2 * np.pi; up = r.uniform(4.6, 7.2); out_ = r.uniform(3.0, 5.0); da = (th - a0 - .10 * np.sin(y * 1.1 + i) + np.pi) % (2 * np.pi) - np.pi; fall = np.clip(1 - np.maximum(y, 0) / up, 0, 1); R = R + w[0] * out_ * fall ** 3.1 * np.exp(-(da / (.10 + .12 * (1 - fall))) ** 2)
         R *= 1 + .12 * np.exp(-((y - r.uniform(1.2, 2.2)) / .22) ** 2) * np.maximum(0, np.cos(th - r.random() * 6)) ** 4
     n = A[:, None] * np.cos(th)[None, :, None] + B[:, None] * np.sin(th)[None, :, None]; v = P[:, None] + n * R[..., None]; wide = max(1, round(2 * np.pi * w[0] / tile)); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-    uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None], run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); k = np.arange((len(P) - 1) * (sides + 1)).reshape(-1, sides + 1)[:, :-1].ravel(); q = sides + 1; f = np.r_[np.c_[k, k + 1, k + q], np.c_[k + 1, k + q + 1, k + q]]
+    # On a plank the bark runs out along its face and back again on the other side, so that it is not drawn out into stripes.
+    out_ = (R - w[:, None]) * wide / (2 * np.pi * w[0]) if flare is not None and len(flare) > 2 and flare[2] == 'buttress' else 0
+    uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None] + out_, run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); k = np.arange((len(P) - 1) * (sides + 1)).reshape(-1, sides + 1)[:, :-1].ravel(); q = sides + 1; f = np.r_[np.c_[k, k + 1, k + q], np.c_[k + 1, k + q + 1, k + q]]
     v = v.reshape(-1, 3); m = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(m, f[:, i], c) for i in range(3)]; m = m.reshape(len(P), q, 3); m[:, 0] = m[:, -1] = m[:, 0] + m[:, -1]; m = unit(m.reshape(-1, 3)); m *= np.sign((m * n.reshape(-1, 3)).sum(1, keepdims=True)) + 1e-9
     return v.astype('f4'), unit(m).astype('f4'), uv.reshape(-1, 2).astype('f4'), f.astype('i4')
 
@@ -559,16 +581,16 @@ def pine_leaves(season):
     return pools
 
 
-def blossom(seed, colour, view=0., size=256):
+def blossom(seed, colour, view=0., size=256, heart_=(.40, .085, .15), glow_=(.62, .22, .32), thread=(.80, .50, .56)):
     """One flower, painted: five notched petals with fine veins, a rose centre and its stamens. `view` turns it away from the front."""
     r = np.random.default_rng(seed); n = size; y, x = (np.mgrid[:n, :n] + .5) / n * 2 - 1; y = y / max(.32, np.cos(view)); out = np.zeros((n, n, 4)); a0 = r.random() * 6; flat = np.array(colour)
     for k in r.permutation(5):
         a = a0 + k * 2 * np.pi / 5 + r.normal() * .07; u, v = x * np.cos(a) + y * np.sin(a), -x * np.sin(a) + y * np.cos(a); L = r.uniform(.90, .985); t = np.clip(u / L, 0, 1); w = .395 * np.sin(np.pi * t ** .82) ** .62 * (1 - .10 * t) + .02; notch = L * (1 - .15 * np.exp(-(v / .055) ** 2) - .13 * (v / .4) ** 2); m = np.clip((np.minimum(w - abs(v), notch - u)) * n * .5 + .5, 0, 1) * (u > .03)
         vein = .5 + .5 * np.sin(np.arctan2(v, u + .10) * 46 + r.random() * 6); edge = np.clip(np.minimum(w - abs(v), notch - u) / .10, 0, 1); shade = (.80 + .22 * np.clip(t * 1.9, 0, 1)) * (.90 + .10 * edge) * (1 - .055 * vein * (1 - t)) * r.uniform(.90, 1.06) * (1 + .10 * v / .4); c = flat * shade[..., None] * (1 - np.array([.02, .16, .10]) * ((1 - np.clip(t / .50, 0, 1)) + .30 * (1 - edge))[..., None])
         under = np.clip(1 - gaussian_filter(m, 7) * .30, 0, 1)[..., None]; out[..., :3] = out[..., :3] * under * (1 - m[..., None]) + c * m[..., None]; out[..., 3] = np.maximum(out[..., 3], m)
-    R = np.hypot(x, y); heart = np.clip((.17 - R) * n * .15, 0, 1)[..., None]; out[..., :3] = out[..., :3] * (1 - heart * .86) + np.array([.40, .085, .15]) * heart * .86; glow = np.exp(-(R / .27) ** 2)[..., None] * .50; out[..., :3] = out[..., :3] * (1 - glow) + np.array([.62, .22, .32]) * glow * (out[..., 3:] > 0)
+    R = np.hypot(x, y); heart = np.clip((.17 - R) * n * .15, 0, 1)[..., None]; out[..., :3] = out[..., :3] * (1 - heart * .86) + np.array(heart_) * heart * .86; glow = np.exp(-(R / .27) ** 2)[..., None] * .50; out[..., :3] = out[..., :3] * (1 - glow) + np.array(glow_) * glow * (out[..., 3:] > 0)
     for i in range(20):
-        a, l = r.random() * 6.283, r.uniform(.20, .46); q = np.clip((x * np.cos(a) + y * np.sin(a)) / l, 0, 1); d = np.hypot(x - q * l * np.cos(a), y - q * l * np.sin(a)); m = np.clip((.011 - d) * n * .5 + .5, 0, 1)[..., None] * .8; out[..., :3] = out[..., :3] * (1 - m) + np.array([.80, .50, .56]) * m; m = np.clip((.030 - np.hypot(x - l * np.cos(a), y - l * np.sin(a))) * n * .5 + .5, 0, 1)[..., None]; out[..., :3] = out[..., :3] * (1 - m) + np.array([.55, .30, .10]) * m
+        a, l = r.random() * 6.283, r.uniform(.20, .46); q = np.clip((x * np.cos(a) + y * np.sin(a)) / l, 0, 1); d = np.hypot(x - q * l * np.cos(a), y - q * l * np.sin(a)); m = np.clip((.011 - d) * n * .5 + .5, 0, 1)[..., None] * .8; out[..., :3] = out[..., :3] * (1 - m) + np.array(thread) * m; m = np.clip((.030 - np.hypot(x - l * np.cos(a), y - l * np.sin(a))) * n * .5 + .5, 0, 1)[..., None]; out[..., :3] = out[..., :3] * (1 - m) + np.array([.55, .30, .10]) * m
     ys = np.nonzero(out[..., 3].max(1) > .5)[0]; out = out[ys[0]:ys[-1] + 1]; i = distance_transform_edt(out[..., 3] < .5, return_distances=False, return_indices=True); out[..., :3] = out[..., :3][i[0], i[1]]; return out.astype('f4'), .5
 
 
@@ -692,6 +714,16 @@ def quaresmeira_leaves(season): return glory(([.290, .055, .420], [.345, .080, .
 def ipe_leaves(season): return [[blossom(720 + 20 * k + i, np.array([.800, .520, .030]) * f, .35 * (i % 3)) for i, f in enumerate((1, .84, 1.1, .94, 1.04, .9, .98, 1.06))] for k in range(2)]
 
 
+def azalea_leaves(season):
+    """The mountain azalea of Honshu, rose with a deeper throat. Eight leaves and eight flowers on one sheet, as in `glory`."""
+    c = ([.66, .150, .300], [.72, .205, .360], [.60, .115, .255], [.76, .270, .420]); k_ = dict(heart_=(.36, .030, .090), glow_=(.56, .085, .20), thread=(.78, .36, .44))
+    return [[broad(1300 + 20 * k + i, np.array(g) * f, .44, .80) for i, f in enumerate((1, .82, 1.16, .92, 1.05, .9, 1.1, 1))] + [blossom(1320 + 20 * k + i, np.array(c[(i + k) % 4]) * f, .40 * (i % 3), **k_) for i, f in enumerate((1, .88, 1.08, .94, 1.04, .9, 1, .96))] for k, g in enumerate(([.040, .074, .022], [.058, .104, .028], [.090, .140, .036]))]
+def snow_leaves(season):
+    """Shiroyashio, the white one of the same mountains: a green throat, and ivory where a flower is two days old."""
+    c = ([.66, .67, .60], [.70, .69, .63], [.60, .56, .43], [.68, .68, .62]); k_ = dict(heart_=(.30, .34, .10), glow_=(.52, .56, .34), thread=(.72, .72, .60))
+    return [[broad(1400 + 20 * k + i, np.array(g) * f, .56, .84) for i, f in enumerate((1, .82, 1.16, .92, 1.05, .9, 1.1, 1))] + [blossom(1420 + 20 * k + i, np.array(c[(i + k) % 4]) * f, .40 * (i % 3), **k_) for i, f in enumerate((1, .86, 1.05, .92, 1.02, .88, .97, .9))] for k, g in enumerate(([.046, .086, .024], [.068, .118, .030], [.104, .154, .038]))]
+
+
 def palm_leaves(season):
     """Leaflets like straps, folded along the rib. The oldest ones are straw."""
     return [[lance(700 + 20 * k + i, np.array(c) * f, w, .62, .5, 512) for i, (f, w) in enumerate(((1, .060), (.85, .052), (1.15, .066), (.95, .058), (1.05, .048)))] for k, c in enumerate(([.040, .072, .018], [.062, .104, .024], [.092, .138, .032], [.150, .108, .066]))]
@@ -781,6 +813,9 @@ SPECIES = {
     'hazel1': dict(shrub, height=2.3, width=3.3, trunk=.060, lean=(-.2, .1), seed=409, size=.52, sprays=1100, wood=(.120, .052, .040), twig=(.130, .044, .032), ragged=.26, holes=.30, tiers=((5, (.20, .50), (.80, 1.02), .05), (7, (.55, .95), (.46, .80), .12), (6, (.82, 1.05), (.20, .42), .18))),
     # Canes as long as a man is tall, up in an arch and down again until the tip strikes root.
     'briar0': dict(shrub, shoot=briar_shoot, leaves=briar_leaves, height=1.75, width=4.2, trunk=.050, lean=(.1, .2), seed=419, size=.46, sprays=1300, wood=(.105, .060, .042), twig=(.090, .050, .034), dip=.95, fan=.42, gap=.34, clump=.20, clumps=2, ragged=.24, holes=.24, low=.10, tiers=((6, (.45, .75), (.72, 1.0), .16), (8, (.75, 1.05), (.45, .80), .26), (6, (.55, 1.0), (.22, .42), .16))),
+    # In May, before their leaves are full: the rose azalea is a low dome, the white one stands in tiers.
+    'azalea0': dict(shrub, sheet='azalea', cell=384, shoot=azalea_shoot, leaves=azalea_leaves, height=1.9, width=3.0, trunk=.052, lean=(.1, .1), seed=461, size=.50, sprays=1150, wood=(.120, .088, .066), twig=(.110, .070, .046), ragged=.20, holes=.10, low=.10, gap=.36, clump=.22, flat=.62, tiers=((7, (.18, .55), (.80, 1.0), .05), (8, (.65, 1.0), (.46, .76), .12), (6, (.85, 1.05), (.20, .40), .16))),
+    'azalea1': dict(shrub, sheet='snow', cell=384, shoot=snow_shoot, leaves=snow_leaves, height=2.7, width=3.4, trunk=.062, lean=(-.2, .2), seed=467, size=.54, sprays=1050, wood=(.150, .118, .090), twig=(.120, .080, .050), ragged=.30, holes=.22, low=.12, gap=.44, clump=.26, flat=.46, tiers=((6, (.25, .55), (.84, 1.02), .05), (7, (.60, .95), (.52, .82), .08), (6, (.82, 1.05), (.24, .46), .14))),
     'olive2': dict(olive, height=6.6, width=8.2, bole=1.25, low=1.7, lead=.34, trunk=.50, boughs=26, heart=3, lean=(.8, -.4), seed=211),
     'olive3': dict(olive, height=5.4, width=5.6, bole=1.15, low=1.4, lead=.40, trunk=.26, boughs=18, heart=2, lean=(-.5, .3), seed=223, sprays=2500, turn=.60),
     # For a tub in an arena, seen from three metres: true leaves on small sprays. Not in public/trees until somebody plants it.

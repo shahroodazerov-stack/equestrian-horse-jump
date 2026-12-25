@@ -35,3 +35,36 @@ From riding 30 on the ride says how well a jump came together (`St.Together`, 0 
 The stand says a low "ooh" when a combination or one of the biggest fences came together, not more often than every 12 seconds. Measured in Paris with tenths of a second: the push lies about 9 dB above the canter, the flight 12 dB below it.
 
 Older rides do not know the number. They keep their sound, which goes by the spot, the push and the balance at the take-off.
+
+## With closed eyes
+
+Three rides through the engine with `tools/sound/round.mjs`, whole mix without voices, in dB. Each column is the mean of eighteen jumps.
+
+| | 3 s before | Last second | Take-off | In the air | Landing | The second after |
+| --- | --- | --- | --- | --- | --- | --- |
+| Paris, ridden with care | -21 | -21 | -15 | -24 | -15 | -20 |
+| Paris, let run | -20 | -18 | -17 | -19 | -14 | -17 |
+| Aachen, ridden with care | -22 | -21 | -15 | -30 | -15 | -21 |
+| The stand alone, Paris | -35 | -39 | -41 | -41 | | |
+
+A jump that worked is a push, a silence and a landing: over the clear fences in Paris the flight lies 12 dB below the push. A bad one has no silence. The stand falls by 10 dB towards a fence that counts and stays down through a line. Sand is brighter than grass: between 2 and 8 kHz it lies 3 dB higher, while the grass is 2 dB louder below 250 Hz.
+
+## A refusal at speed
+
+At more than about 3 m/s he does not just stand. He throws his hocks under his belly and
+slides up to the fence. `web/sound/plough.ts` works out how long that takes with the rate of the core, and the
+sound has three parts: from .19 s after the refusal a scrape in overlapping pieces, each lower, duller and quieter than
+the one before, then the thud of his weight as he stands, and with it the saddle. Measured in a real
+refusal at 5.7 m/s, 1.1 m before the fence: scrape −19 and −23 dB, thud −20 dB after .38 s, and only then the groan of the
+stand at −26 dB. Slower than that speed, beside the fence or behind it there is only the snort.
+
+## Landing in water
+
+`wet` of `web/impacts.ts` knows where the ponds are. Whoever lands there throws up a wall of water: a splash of −17 dB, the drops
+that come down behind it, and his weight below. That is as loud as a landing on grass and eleven dB above a hoof. It comes at both ponds of every course across the country, and for a horse
+that lands with its feet in the water jump of the ring.
+
+## The answer on the lap of honour
+
+`audio.wave` answers when the winner greets the stand. The ordinary welcome lay 3 dB under the hands that clap in time, so nobody heard it. This one stands 4 dB
+above them, begins in front of the rider and runs out to both ends within a second, and grows with every greeting up to the fourth.

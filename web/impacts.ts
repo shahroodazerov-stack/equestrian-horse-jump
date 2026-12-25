@@ -1,3 +1,4 @@
+import {plough} from './sound/plough'
 import type {Rails} from './rail-motion'
 import {inWater} from '../content/country'
 import {carriageHeight} from './carriage'
@@ -47,7 +48,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
  // How a canter goes, see sound/ear.ts: the push under a hind foot, the weight on
  // a forefoot, and the hurry in all four. `good` is how well an aid or a jump was.
  deep?:number,dull?:number,hard?:number,good?:number,
- // Seconds after its tick, when the ride ends before a thing has fallen.
+ // Seconds after its tick: the ride ends before a thing has fallen, or a foot is drawn a little later.
  late?:number}
 // What one kind can be besides itself. Of the breath a snort, a grunt and a short
 // blow at something he has seen. Of the leather the saddle under a rider who is
@@ -57,7 +58,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // the rail where it is, and a tap on one that is already on its way down.
 // What the rider does: the saddle that comes up under him, his leg on the girth and
 // his hand on the rein. And the long breath of a horse who is pleased.
-export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'
+export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'|'air'|'loose'|'plough'|'brace'|'plunge'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -73,7 +74,7 @@ const strength={
  chip:[.028,.045],
  runout:{scrape:[.12,0],heave:[.07,0]},
  stumble:{stagger:[.08,.3],scrape:[.03,.1],grunt:[.01,.05],swing:[.018,.05]},
- slip:[.05,.14],
+ slip:[.05,.14],plunge:[.12,.16],plough:{ground:[.06,.16],seat:[.03,.06]},
  lost:[.075,0],found:[.03,0],
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
@@ -207,6 +208,7 @@ export class Impacts{
    this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed)*(1+.092*change),e.limb,
     pace-(landing?.085:0)+.048*change-.017*outside*gallop)
    const foot=this.hits[this.hits.length-1]
+   if(e.impression?.late)foot.late=e.impression.late
    if(s[6]>=3&&(c.mode===0||c.mode===3)&&c.g.length>1&&!landing){
     const g=s[20]>0&&s[20]===s[24]?c.g[s[20]]:undefined
     foot.level*=10**(gather(g?.k?Math.max(0,s[21]-2)/Math.max(3,s[4]):9)/20)
@@ -277,14 +279,23 @@ export class Impacts{
    if(g?.k)this.say('scuff','push',s,good===undefined?[.045,.14]:[.045+.03*good,.14],effort(g),0,{on,good})
   }else if(e.type===12){
    const g=c.g[e.index]
-   if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on,good:this.leap})
+   // Into the pond: his whole weight throws up a wall of water, and there is no ground to hear.
+   const dives=wet(c,s[1]+.9*Math.sin(s[3]),s[2]+.9*Math.cos(s[3]))
+   if(g?.k&&dives)this.say('water','plunge',s,strength.plunge,clamp((s[4]-3)/4)*.6+.4*effort(g))
+   else if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on,good:this.leap})
    if(g?.k)this.down(s,g)
   }else if(e.type===H.Jumped&&!s[St.Down]){
    // A stride behind the fence. With a rider on the ground nobody asks.
    const {mouth,seat}=between(e.jump)
    if(mouth>0){this.say('leather','caught',s,strength.caught,mouth);if(mouth>.3)this.say('breath','huff',s,strength.look,mouth)}
    if(seat>0)this.say('leather','sit',s,strength.sit,seat)
-  }else if(e.type===7)this.nose(s,.05,{how:'snort'})
+  }else if(e.type===7){
+   this.nose(s,.05,{how:'snort'})
+   // At speed he slides up to the fence on his hocks, and stands with a jolt.
+   // Who ducks out has a side and canters on, and who is stopped behind the fence has nowhere to slide to.
+   const g=c.g[e.index],p=g&&!e.side&&c.mode!==1?plough(s[4],(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]):undefined
+   if(p){this.say('scuff','plough',s,strength.plough.ground,p.hard,0,{on,late:p.long,force:p.hard});this.say('leather','brace',s,strength.plough.seat,p.hard,0,{late:p.long})}
+  }
   else if(e.type===H.Look)this.say('breath','huff',s,strength.look,e.value)
   // Something beside the track, and he jumps away from it.
   else if(e.type===H.Spook){

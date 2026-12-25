@@ -23,7 +23,7 @@ export const single=[
   on4:['{Clears} clear, and the quickest is {leader}.',{...o,clears:[2,30]},'plan clears'],
   on5:['Nobody clear yet, so there’s a chance here.',{...o,clears:0,gone:[4,40]},'plan clears'],
   on6:['To beat, {leader}. {LeadT}. One to go.',{...o,leadClear:true,closer:true},'plan'],
-  on7:['No jump-off in this one.',o,'plan',.3]
+  on7:['No jump-off in this one.',{...o,is:f=>!f.duo},'plan',.3]
  }),
  ...expert('task',{
   on1:['That’s a quick one to beat, you’ll have to turn short.',{...o,leadClear:true},'plan2'],
@@ -43,9 +43,9 @@ export const single=[
   on2:['Bit slow for this class.',{...o,clean:true,done:[4,16],tempo:'slow'},'clock2']
  }),
  ...caller('end',{
-  on1:['{Time}. Into the lead.',{...o,leads:true,clean:true},'end'],
+  on1:['{Time}. Into the lead.',{...o,leads:true,clean:true,is:f=>!f.duo},'end'],
   on2:['Clear, and quicker than {leader}. {Time}.',{...o,leads:true,clean:true,leadClear:true},'end'],
-  on3:['{Rider} wins it, by {leadBy:gap}.',{...o,leads:true,clean:true,leadClear:true,closer:true},'end'],
+  on3:['{Rider} wins it, by {leadBy:gap}.',{...o,leads:true,clean:true,leadClear:true,closer:true,is:f=>!f.duo},'end'],
   on4:['Clear in {time}. That’s {place:th}.',{...o,clean:true,place:[2,40]},'end rank'],
   on5:['Clear. {Place:th}. {OffBy:gap} behind.',{...o,clean:true,place:[2,8],leadClear:true},'end rank'],
   on6:['Nothing down. {Time}.',{...o,clean:true},'end'],
@@ -75,7 +75,7 @@ export const single=[
  }),
  ...expert('board',{
   on1:['{Clears} clears, that’s about right.',{...o,gone:[10,60],is:f=>f.clears!/f.gone!>.2&&f.clears!/f.gone!<.4},'tally'],
-  on2:['Just turned quicker than everybody.',{...o,closer:true,leads:true,clean:true},'top2'],
+  on2:['Just turned quicker than everybody.',{...o,closer:true,leads:true,clean:true,is:f=>!f.duo},'top2'],
   on3:['The leader has had to sit there and wait. Long afternoon.',{...o,closer:true,leads:false,leadClear:true,light:'day'},'top2']
  })
 ]

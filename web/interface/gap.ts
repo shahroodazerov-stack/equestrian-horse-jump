@@ -23,8 +23,9 @@ import {owed} from './clock'
 import {aim} from './clock-page'
 
 export type Leader={name:string,time:number,faults?:number,own?:boolean}
-type Chase={leader:Leader,posts:Post[],at:number[],mine?:Ride}
-let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number}|undefined
+// `other` is the ride that the gap is taken to: your own best one, or that of whoever rides beside you.
+type Chase={leader:Leader,posts:Post[],at:number[],other?:Ride,mine?:boolean}
+let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1,faults=0,next:{line:Line,until:number,who:{name:string,faults:number,level:boolean}}|undefined
 
 function leaderNow():Leader|undefined{
  if(clocked()){const next=aim();if(next)return {name:next.name,time:next.time}}
@@ -58,17 +59,18 @@ function turnTo(run:Run,at:number|undefined,now:number){
  const his=at===undefined?undefined:splitsOf(run.course,any).find(q=>q.gate===at),r=inReach(faults,field,his&&taken>0?any.time*taken/his.at:undefined)
  chase=undefined;if(!r)return
  const {who}=r;if(r.level)chase={leader:{name:who.name,time:who.time,faults},posts:splitsOf(run.course,who),at:gatesOf(run.course).slice(1,-1).map(q=>q.gate)}
- next={line:{text:r.level?tr`Now against ${rider(who.name)}`:tr`Ahead of ${rider(who.name)}`,value:`${who.faults} / ${who.time.toFixed(2)}`},until:now+4200}
+ next={line:{text:r.level?tr`Now against ${rider(who.name)}`:tr`Ahead of ${rider(who.name)}`,value:`${who.faults} / ${who.time.toFixed(2)}`},until:now+4200,who:{name:who.name,faults:who.faults,level:r.level}}
 }
 export function openGap(run:Run){
  gap=undefined;taken=-1;chase=undefined;faults=0;next=undefined
  if(run.replaying||run.judge||app.lessonAt>=0)return
  const leader=leaderNow()
  const guest=guestIn(run.course)
- // Against the clock the name to beat stands there first, and the gap is the one to his own best round.
- if(leader&&clocked()){
-  const mine=app.ghost?.record
-  chase={leader,posts:mine?splitsIn(mine):splitsOf(run.course,leader),at:gatesOf(run.course).slice(1).map(q=>q.gate),...(mine?{mine}:{})};return
+ // Against the clock it is the one who rides beside you.
+ if(clocked()){
+  const other=app.ghost?.record,mine=!!other&&!guest;if(!leader&&!other)return
+  const to:Leader=leader??{name:'',time:0}
+  chase={leader:to,posts:other?splitsIn(other):splitsOf(run.course,to),at:gatesOf(run.course).slice(1).map(q=>q.gate),...(other?{other,mine}:{})};return
  }
  // Against one guest at home the gap is shown at each fence after the first.
  if(leader&&guest)chase={leader,posts:guest.ride?splitsIn(guest.ride):splitsOf(run.course,leader),at:gatesOf(run.course).slice(1,-1).map(q=>q.gate)}
@@ -90,7 +92,7 @@ export function hearGap(e:RideEvent,run:Run,now=performance.now()){
  }
  if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
   const his=chase.posts.find(q=>q.gate===e.index)
-  if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.mine?owed(chase.mine.events,e.index):0))*100)/100,until:now+3000}
+  if(his&&clocked())gap={by:Math.round((taken+owed(run.rec.events,e.index)-his.at-(chase.other?owed(chase.other.events,e.index):0))*100)/100,until:now+3000}
   // A rail more than the leader has, and the time decides nothing.
   else if(his&&run.s[27]===(chase.leader.faults??0))gap={by:Math.round((taken-his.at)*100)/100,until:now+3000}
   taken=-1
@@ -104,4 +106,13 @@ export function gapLine(now=performance.now()):Line|undefined{
  const tone=by<=0&&!(gap.clock&&app.course.entry&&by<-15)?'ahead':'behind'
  if(gap.clock)return {tone,text:tr`To the time`,value:sign+Math.abs(by)+' s'}
  return {tone,text:chase!.leader.own||chase!.mine?tr`To your best round`:tr`To ${rider(chase!.leader.name)}`,value:sign+Math.abs(by).toFixed(2)}
+}
+// The same for the commentary, once, when he has landed: who it is against, and seconds behind
+// him (+) or ahead (−) where they were compared. `turned` is somebody new, after a pole.
+export type Against={name:string,faults:number,level:boolean,by?:number,turned?:boolean}
+let told:typeof gap,said:typeof next
+export function against(gate:number):Against|undefined{
+ if(next&&next!==said){said=next;return {...next.who,turned:true}}
+ if(!gap||gap.clock||gap===told||!chase?.at.includes(gate)||chase.leader.own)return
+ told=gap;return {name:chase.leader.name,faults:chase.leader.faults??0,level:true,by:gap.by}
 }

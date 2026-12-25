@@ -80,7 +80,8 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
     {
      vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
-     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:fuzz.cloth};
+     // Rubber and leather are rough too, and have no nap: the grip of the rein turned grey against the sand.
+     const float fuzz_=${/^hide-|^hair-/.test(id)?fuzz.hair:/^tack-(rein|leather)/.test(id)?'0.':fuzz.cloth};
      float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
