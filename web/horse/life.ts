@@ -17,6 +17,7 @@ import {answer,kept,neckAfter,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
 import {since as strides,slack} from '../jump/landing'
+import {halt,type Halt} from '../jump/stop'
 import {freed,goesOn,jabbed} from '../jump/together'
 import {asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
@@ -104,7 +105,8 @@ function over(events:Rode['events'],tick:number,c:Rode['c']){const l=lastOf(even
 // What the waves of the stride have to know of the rider's wishes (gaitsOf in gait-trunk.ts):
 // asked and stop say how far the last wish for another gait and a refusal have come, ran that
 // he cantered up to it, and left how many strides there were still to go.
-export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number}
+// held is a refusal at speed: jump/stop.ts.
+export type Going=Way&{asked?:number,stop?:number,ran?:boolean,left?:number,held?:Halt}
 // All of it for one moment of a ride, from its events and the clock alone. Nothing but the
 // end of a halt (way.went) is remembered between two pictures, so forwards, backwards and slowly give the same horse.
 // turn is how fast he goes round, evened out where somebody has it so (Run.leanAt): the core's own shakes with every hand.
@@ -125,12 +127,13 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  // Up to 22 the speed alone says which gait it is.
  const feet=way as Going
  const refused=ago(H.Refusal);let fast=0
- feet.asked=version<23?0:asking(steps,s[0],refused);feet.stop=0
+ feet.asked=version<23?0:asking(steps,s[0],refused);feet.stop=0;feet.held=undefined
  if(version>=23&&refused<1.7){
   const e=events.filter(e=>e.type===H.Refusal&&e.tick<=s[0]).at(-1)!,[v=0,,far=9]=e.approach??[]
   // Metres to the best spot over the length of a stride at a slow canter.
   // He may have found his canter again a second later: then its swing comes back as it went.
   feet.stop=Math.max(1e-6,smooth(refused/.22)*(1-smooth((refused-1.1)/.6)));feet.ran=wanted(ride,e.tick)>=3;feet.left=refused<.5?Math.max(0,far-1.6)/Math.max(1.5,v/1.6):undefined;fast=feet.ran?v:0
+  if(version>=strides&&c.mode!==2&&!e.side&&feet.ran)feet.held=halt(refused,v,far)
  }
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood,ran:fast,version})

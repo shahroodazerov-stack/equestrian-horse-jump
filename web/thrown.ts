@@ -2,6 +2,7 @@ import * as T from 'three'
 import {clip,rand} from './mesh'
 import {harrow} from './harrow'
 import type {Impression} from './footing'
+import type {Furrow} from './jump/stop'
 import type {Splash} from './physics/water'
 import {puddleAt,wetness} from './light/soak'
 
@@ -244,6 +245,19 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    times((kick?16:9)*e,()=>fly('grains',back*(.3+1.9*r())*e+(kick?0:(r()-.5)*1.4*e),(r()-.5)*1.2*e,(.5+1.7*r())*e,1.9,.02,.07+.07*r(),.5,loam,.8+.5*r(),.85,.05,.01))
   }
  }
+ // A hoof that slides pushes a wave of sand in front of it and throws it out to both sides, as long as it slides.
+ function plough(q:Furrow){
+  const {ground,y}=place(q.x,q.v),r=rand(Math.imul(q.tick*17+q.limb*5,2654435761)),f=Math.sin(q.dir),b=Math.cos(q.dir),wet=ground==='sand'&&wetness(q.tick)>.12
+  if(ground==='water')return
+  const n=Math.floor((ground==='sand'?1500:420)*share*q.seconds*clip(q.speed/3.5))
+  for(let i=0;i<n;i++){
+   // Most of it flies where he is still fast.
+   const t=q.seconds*((i+r())/n)**1.35,on=q.speed*t-.5*q.rate*t*t,way=Math.max(0,q.speed-q.rate*t),e=.45+.75*clip(way/3.5),kind:Kind=r()<.62?'grains':r()<.75||wet||ground==='turf'?'clod':'mist'
+   const ahead=way*(.55+.55*r())+.5*e,out=(r()-.5)*(1.6+1.6*e),up=kind==='mist'?(.35+.6*r())*e:(.7+2.3*r()**1.4)*e,lump=.004+.013*r()**2,aside=(r()-.5)*.14,at=on+.07
+   const [s0,s1,life,colour,shade,alpha]=kind==='grains'?[.05,.14+.15*r(),.75,ground==='turf'?loam:wet?clump:grain,.62+.44*r(),.95]:kind==='clod'?[lump,lump,1.1,ground==='turf'?loam:clump,.8+.45*r(),1.]:[.12,.45+.35*r(),.8+.7*r(),grain,1.04,.28]
+   put(kind,r,q.x+f*at+b*aside,y+.02,-(q.v+b*at-f*aside),q.tick+120*t,f*ahead+b*out,up,f*out-b*ahead,kind==='mist'?2.8:kind==='clod'?.6:1.9,s0,s1,life,colour,shade,alpha)
+  }
+ }
  function upload(){
   if(!count)return
   for(const a of [...data,falls]){
@@ -267,7 +281,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   draw(tick:number){
    told=!!mesh.userData.records?.()
    for(const c of contacts){
-    if(!c.struck&&tick>=c.m.tick){c.struck=true;if(tick-c.m.tick<150)burst(c.m,false)}
+    if(!c.struck&&tick>=c.m.tick){c.struck=true;if(tick-c.m.tick<150){burst(c.m,false);c.m.furrows?.forEach(plough)}}
     if(!c.left&&c.m.off!==undefined&&tick>=c.m.off){c.left=true;if(tick-c.m.off<150)burst(c.m,true)}
    }
    while(contacts.length&&contacts[0].struck&&(contacts[0].left||tick-contacts[0].m.tick>240))contacts.shift()

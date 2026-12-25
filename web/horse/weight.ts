@@ -43,10 +43,12 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  if(!air&&!no&&!near?.last)return
  const u=air?0:no?left:near!.left/Math.max(2.4,.58*s[4]),here=there.left*begun(s,version)*(stopped<1?1:smooth((s[4]-2.4)/1.6))*(stopped<1?1-smooth(stopped/.45):smooth((stopped-1)/.6)),w=free*here
  const {need,sits}=effort(s,g.h,version)
+ // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
+ const knows=version<strides||air||c.mode===2?1:1-smooth((.40-u)/.12)*(1-smooth(s[36]/.45))
  // The push counts seconds and not shares of the flight: over a low fence, taken fast, it lasts longer than free.
  if(version>=strides&&c.mode!==2){const t=air?s[19]*s[43]:-1;m.up+=here*need*(rears(s[36],s[7],t)+keeps(s[18],t));m.neck-=here*need*stretches(s[36],s[7],t)}
  if(free<=0)return
- const down=w*need*sits*smooth((2.25-u)/1.25),up=w*need*smooth((1.15-u)/.95)
+ const down=w*need*sits*knows*smooth((2.25-u)/1.25),up=w*need*knows*smooth((1.15-u)/.95)
  if(!down)return
  // Phase nought is the first hind foot, the other follows a quarter of a stride later.
  const press=.5-.5*Math.cos(tau*clip((s[7]+.04)/.52)),bent=down*(.72+.45*press)

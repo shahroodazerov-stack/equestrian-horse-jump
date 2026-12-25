@@ -1,11 +1,13 @@
 import * as T from 'three'
 import {clip,canvasTexture,mesh} from './mesh'
 import {sandOf} from './nature/arena-sand'
+import type {Furrow} from './jump/stop'
 
 // World axes +x and +v point right and forward from A. The outside
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
-export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number}
+// furrows: hooves that slide while he stops in front of a fence, told with the next foot that comes down.
+export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number,furrows?:Furrow[]}
 const size=.4,extent=.19
 function dimensions(jumping:boolean){
  const [w,l,offset]=jumping?[90,120,0]:[40,80,30]
