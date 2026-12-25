@@ -2,9 +2,9 @@
 // the few numbers beneath it are those of the line on which the board lies. No paper
 // and no plan of a course: the picture says where it is, the numbers how long.
 import {counted,say,tr} from '../../content/text'
-import {intro,schooling,xc,type Course} from '../../content/courses'
+import {intro,schooling,type Course} from '../../content/courses'
 import {test} from '../../content/tests'
-import {linked,sectors} from '../../content/field'
+import {parts,wholeOf} from '../../content/stretch'
 import {lessons} from '../../content/lessons'
 import {create,disciplines,practice,programs} from '../competition'
 import {personal} from '../field'
@@ -46,7 +46,7 @@ function ridden(r:Ride):Told{
 }
 // Lines without a course of their own, by the page and what they do.
 const alone:Record<string,()=>Told>={
- field:()=>({says:tr`35 fences in ten sectors.`,facts:facts(xc).slice(0,2),picture:'country'}),
+ field:()=>({says:tr`Ten questions from the eight courses.`,picture:pictureOf(parts[3])}),
  first:()=>({says:tr`Reins, walk, canter and one jump.`,picture:'0'}),
  level:()=>({says:word(strength())+'.',facts:[[tr`Strength`,String(strength())]],picture:'1'}),
  recovery:()=>({says:'',picture:'country'}),push:()=>({says:'',picture:'country'}),orion:()=>({says:'',picture:'country'}),extension:()=>({says:'',picture:'night'}),salutestudy:()=>({says:'',picture:'dressage'})
@@ -58,7 +58,7 @@ function toldOf(page:string,act:string):Told|undefined{
  if(act==='resume'||act==='standings'){const i=programs.findIndex(p=>p.id===app.disk.session?.id);return i<0?undefined:programme(i)}
  if(name==='lesson')return course(lessons[n])
  if(name==='school')return course([intro,...practice][n])
- if(name==='region')return {...course(linked[n]),says:tr`Fences ${sectors[n].a} to ${sectors[n].b}.`}
+ if(name==='region'){const c=parts[n],nums=c.g.filter(g=>g.k).map(g=>g.num);return {...course(c),says:tr`${wholeOf(c).name}, fences ${nums[0]} to ${nums.at(-1)!}.`}}
  if(name==='less')return {...course(schooling),says:stepSays(n),picture:'../home-wide'}
  if(name==='watch')return app.disk.rides[n]&&ridden(app.disk.rides[n])
  return alone[act]?.()??(page==='archive'?{says:'',picture:'0'}:undefined)
@@ -67,11 +67,12 @@ const write=(t:Told|undefined)=>t?`${t.facts?`<dl class="numbers">${t.facts.map(
 export function listPage(o:{title:string,groups:[string,Line[]][],tabs?:string,foot?:string,back?:string}){
  const all=o.groups.flatMap(g=>g[1]),at=all.find(l=>l.on)??all.find(l=>l.first)??all[0],told=at&&toldOf(app.screen,at.act)
  const line=(l:Line)=>`<button data-act="${l.act}"${l.on===undefined?'':` aria-pressed="${l.on}"`}${l===(all.find(l=>l.first)??(o.foot?undefined:all[0]))?' data-first':''}>${say(l.name)}${l.note?`<small>${say(l.note)}</small>`:''}</button>`
- ui.innerHTML=`<div class="cover stage panel lined${o.groups.filter(g=>g[1].length).length>1?' two':''} arrive">${groundOf(shown=told?.picture??'0',far=o.groups.filter(g=>g[1].length).length>1?.8:.7)}<header><h1>${o.title}</h1>${o.tabs??''}</header><div class="body columns">${o.groups.filter(g=>g[1].length).map(([name,lines])=>`<section class="lines"${name?` aria-label="${name}"`:''}>${lines.map(line).join('')}</section>`).join('')}</div><aside class="told">${write(told)}</aside>
+ ui.innerHTML=`<div class="cover stage panel lined${o.groups.filter(g=>g[1].length).length>1?' two':''} arrive">${groundOf(shown=told?.picture??'0',far)}<header><h1>${o.title}</h1>${o.tabs??''}</header><div class="body columns">${o.groups.filter(g=>g[1].length).map(([name,lines])=>`<section class="lines"${name?` aria-label="${name}"`:''}>${lines.map(line).join('')}</section>`).join('')}</div><aside class="told">${write(told)}</aside>
  <footer class="bar"><div class="actions">${o.foot??''}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${o.back??tr`Back`}</button></div></footer></div>`
  announce(o.title)
 }
-let shown='',turn=0,far=.7
+const far=.7
+let shown='',turn=0
 // Another line: the numbers at once, the picture as soon as it is there.
 export function tellLine(act:string){
  const t=toldOf(app.screen,act),root=ui.querySelector<HTMLElement>('.lined');if(!t||!root)return

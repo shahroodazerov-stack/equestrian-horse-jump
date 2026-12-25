@@ -66,7 +66,7 @@ export function frame(now:number,dt:number,next:()=>void){
  if(!p.closing&&lasts(p.marks,s[0],p.to)<=before){p.closing=true;cutTo(next)}
  if(!canDraw())return
  discardDraw()
- const at=motion.sample(s,p.carry),cut=cutAt(p.list!,s[0])
+ const at=motion.sample(s,p.carry,run.rec.version),cut=cutAt(p.list!,s[0])
  if(cut!==p.cut){p.cut=cut;held=-1e9;app.view.reset()}
  const t=(at[0]-held)/120,up=operator.to(at[17],t,tilting,t<0||t>.55);held=at[0]
  const e=cut.shot!.eye!([at[1],at[33]+1.24+up,-at[2]],innerWidth/innerHeight,0)

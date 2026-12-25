@@ -17,7 +17,7 @@ export function useIt(d:Known,n:number,horse:number):{act:string,text:string,sai
  if(d.rides.filter(r=>r.c.id===lessons[n].id&&r.result.status===1&&!r.result.score).length>1)return
  const city=stops[nextShow].city,had=bestOf(d,clockCourse(horse,nextShow).id),name=d.night?.rival?.name,time=name?timeThere(name):undefined,mine=had?total(had).toFixed(2):''
  const said=n===steer?name&&time&&!had?tr`${name} is in ${city}. ${time.toFixed(2)} s is the time to beat, and you steer.`:tr`Six fences in ${city}, and you steer.`
-  :n===beat?had?tr`Your best in ${city} is ${mine} s. With the leg in the beat he goes quicker.`:tr`Six fences in ${city}, and your leg makes the pace.`
+  :n===beat?had?tr`Your best in ${city} is ${mine} s. Squeeze on the beat and he goes quicker.`:tr`Six fences in ${city}, and you set the pace.`
   :had?tr`Your best in ${city} is ${mine} s. A turn round the leg is a shorter one.`:tr`Six fences in ${city}, and two turns that one can ride short.`
  return {act:'morning-show',text:tr`Ride in ${city}`,said}
 }

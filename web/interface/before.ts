@@ -33,6 +33,7 @@ import {task} from './ladder-page'
 import {isFirstNight,neverAtShow} from './first-class'
 import {gateOf,seenAt,takeSoon} from './taken'
 import {ask,walksOut} from '../show/entrance'
+import {approach} from '../show/arrival/approach'
 import {arriving,expect} from '../show/arrival/play'
 import {air,dark} from '../show/shot'
 import {alive,fly,hold,relay,standsBuilt,stay} from './before-scene'
@@ -65,7 +66,7 @@ function facts():[string,string][]{
  if(c.mode===1)out.push([tr`Movements`,String(test(c.id).length)]);else if(c.limit)out.push([tr`Time allowed`,allowed(c).replace(/ s$/,'')])
  if(roaming(c))return [...out,...wildFacts(c)]
  const first=leads(c);if(first)out.push([tr`Best today, ${rider(first.name)}`,line(first.faults??0,first.time,c.mode===2)])
- else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`Clear so far`,String(rivals().filter(q=>q.off).length)])
+ else if(c.circuit&&!c.entry&&!app.rehearsal&&twoRounds(c)&&!app.grandPrix)out.push([tr`No faults so far`,String(rivals().filter(q=>q.off).length)])
  // And before the first round of a career the one who was next to you in Paris.
  const known=c.entry?theirs(app.disk.career):undefined;if(known&&known.name!==first?.name)out.push([tr`From Paris, ${rider(known.name)}`,line(known.faults,known.time,false)])
  const own=mine(c);if(own)out.push([tr`Your best`,own])
@@ -83,7 +84,7 @@ function choices():[Choice[],Choice[]]{
  const horse:Choice[]=c.entry||app.round&&app.round.stage||dayRidden(c)?[]:[[c.circuit&&!app.round?'circuit':'pair',tr`Horse`]]
  const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined,aids:Choice=['aids',tr`Assists`]
  // On the first evening the horse and the tack are given, and both can be changed on the second page.
- const plain=isFirstNight(c)&&neverAtShow(app.disk),tack:Choice[]=chooses(c)?[['tack',tr`Tack`]]:[]
+ const plain=isFirstNight(c)&&neverAtShow(app.disk),tack:Choice[]=chooses(c)?[['tack',tr`Equipment`]]:[]
  // Whoever has to be beaten can be watched, and that stands beside the ride.
  const first:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),d?['guide',tr`The test`]:['walk',tr`Walk the course`],...(plain?[]:horse),...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(plain?[]:tack),...(seen?[]:[aids])]
  const rest:Choice[]=[...(plain?[...horse,...tack]:[]),...(seen?[aids]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
@@ -104,7 +105,7 @@ export function before(){
  ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p>${lastOne()}${roaming(c)?`<p class="rule">${wildRule(c)}</p>`:''}</div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
  // The first time here the place has the picture to itself for some seconds.
- if(!low()){expect(c);ask()}
+ if(!low()){expect(c);ask();if(!there)approach(c,ui.querySelector<HTMLElement>('.before'))}
  // As soon as the crane stands there, before the line has been drawn, this place has its picture.
  const mine=++seen,stands=()=>alive()&&!arriving(),look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(stands())takeSoon('before',pic,horse,0,stands);else setTimeout(look,60)}
  if(!own)look()

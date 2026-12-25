@@ -55,7 +55,7 @@ export class Walk{
  get still(){return this.stood===undefined?-1:(this.ticks-this.stood)/120}
  // What is drawn, `part` of a tick after the last one.
  sample(part=1){
-  const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[1]+=this.off[0];s[2]+=this.off[1]
+  const s=this.shown;s.set(this.pose.sample(this.run.s,part,this.run.rec.version));s[1]+=this.off[0];s[2]+=this.off[1]
   // A bare ring has nothing to look at. What he looks at comes from look.ts.
   s[St.LookHow]=0;return s
  }

@@ -69,7 +69,7 @@ export class RideIn{
  // Each event at the place where it is seen. On his own feet he needs longer to stand still.
  tick(heard:(e:RideEvent)=>void){this.ticks++;const d=this.left,[walk,halt]=this.run.version>=ownBody?[7,4.8]:[2.6,.8];this.ride(d>walk?2:d>halt?1:0,e=>heard({...e,v:e.v-this.inward}))}
  // What is drawn, `part` of a tick after the last one.
- sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[2]-=this.inward;return s}
+ sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part,this.run.rec.version));s[2]-=this.inward;return s}
  private readonly shown=new Float32Array(stateSize)
 }
 // The way that he is seen from there: from the gate on, or as far as the place where he halts.

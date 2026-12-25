@@ -500,7 +500,25 @@ def spare(P, w, tol, loose):
     return keep
 
 
-def tube(P, w, sides, tile, flare=None):
+def arc(P, w, many=3):
+    """More places along a bough, on the curve through those it has: it grew from joint to joint, and wood knows no joints."""
+    d = np.sqrt(np.linalg.norm(np.diff(P, axis=0), axis=1)) + 1e-6; t = np.r_[0, np.cumsum(d)]; u = np.interp(np.arange((len(P) - 1) * many + 1) / many, np.arange(len(P)), t); i = np.clip(np.searchsorted(t, u, 'right') - 1, 0, len(P) - 2)
+    g = np.gradient(P, t, axis=0); h = t[i + 1] - t[i]; f = ((u - t[i]) / h)[:, None]; h = h[:, None]
+    return P[i] * (1 + 2 * f) * (1 - f) ** 2 + P[i + 1] * f * f * (3 - 2 * f) + h * (g[i] * f * (1 - f) ** 2 + g[i + 1] * f * f * (f - 1)), np.interp(u, t, w)
+
+
+def corners(w): return 16 if w > .25 else 12 if w > .15 else 8 if w > .075 else 6 if w > .045 else 4 if w > .02 else 3
+
+
+def thinner(P, w, sides, foot=0.):
+    """How many corners each ring leaves out: a bough as thick as a man at its fork ends as a twig, and a twig needs three."""
+    step = np.ones(len(w), int)
+    for i in range(1, len(w)):
+        b = step[i - 1]; step[i] = 2 * b if sides % (2 * b) == 0 and sides // (2 * b) >= corners(w[i]) and P[i, 1] >= foot else b
+    return step
+
+
+def tube(P, w, sides, tile, flare=None, step=None):
     """A limb as rings. The trunk gets the swellings and roots of its age."""
     t = unit(np.gradient(P, axis=0)); a = unit(np.cross(t[0], [.31, .17, .93])); A = []
     for q in t: a = unit(a - q * (a @ q)); A.append(a)
@@ -516,9 +534,15 @@ def tube(P, w, sides, tile, flare=None):
     n = A[:, None] * np.cos(th)[None, :, None] + B[:, None] * np.sin(th)[None, :, None]; v = P[:, None] + n * R[..., None]; wide = max(1, round(2 * np.pi * w[0] / tile)); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     # On a plank the bark runs out along its face and back again on the other side, so that it is not drawn out into stripes.
     out_ = (R - w[:, None]) * wide / (2 * np.pi * w[0]) if flare is not None and len(flare) > 2 and flare[2] == 'buttress' else 0
-    uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None] + out_, run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); k = np.arange((len(P) - 1) * (sides + 1)).reshape(-1, sides + 1)[:, :-1].ravel(); q = sides + 1; f = np.r_[np.c_[k, k + 1, k + q], np.c_[k + 1, k + q + 1, k + q]]
+    uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None] + out_, run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); q = sides + 1; f = []; step = np.ones(len(P), int) if step is None else step
+    for i in range(len(P) - 1):
+        a_, b_ = step[i], step[i + 1]; k = i * q + np.arange(0, sides, b_)
+        if a_ == b_: f += [np.c_[k, k + b_, k + q], np.c_[k + b_, k + q + b_, k + q]]
+        else: f += [np.c_[k, k + a_, k + q], np.c_[k + a_, k + q + b_, k + q], np.c_[k + a_, k + b_, k + q + b_]]             # from here on every second corner goes
+    f = np.concatenate(f)
     v = v.reshape(-1, 3); m = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); [np.add.at(m, f[:, i], c) for i in range(3)]; m = m.reshape(len(P), q, 3); m[:, 0] = m[:, -1] = m[:, 0] + m[:, -1]; m = unit(m.reshape(-1, 3)); m *= np.sign((m * n.reshape(-1, 3)).sum(1, keepdims=True)) + 1e-9
-    return v.astype('f4'), unit(m).astype('f4'), uv.reshape(-1, 2).astype('f4'), f.astype('i4')
+    kept, f = np.unique(f, return_inverse=True); f = f.reshape(-1, 3)
+    return v[kept].astype('f4'), unit(m)[kept].astype('f4'), uv.reshape(-1, 2)[kept].astype('f4'), f.astype('i4'), kept // q
 
 
 def timber(tree, g, most, seed):
@@ -528,14 +552,18 @@ def timber(tree, g, most, seed):
     limbs = tree.limbs()
     if g.get('foot') == 'buttress': P, w = limbs[0]; j = int(np.argmax(P[:, 1] > 7.4)); hang = len(tree.hang); limbs = [(P[:j + 1], w[:j + 1]), (P[j - 1:], w[j - 1:])] + tree.hang + limbs[1:-hang or None]   # only the planks at the foot need many sides
     for i, (P, w) in enumerate(limbs):
-        trunk = i == 0; k = spare(P, w, .010 if most > 1e5 else (.020 if w.max() > .1 else .048) if 'base' in g else .012 if w.max() > .1 else .030, .05 if trunk else .16 if 'base' in g and most < 1e5 else .10)
+        trunk = i == 0; fine = most > 1e5; thick = w.max() > .1
+        if thick and not fine and len(P) > 3: P, w = arc(P, w)
+        # A thick bough bends in an arc, also for a lens right below it. Only thin ones may cut a corner.
+        k = spare(P, w, .010 if fine else .009 if thick else .048 if 'base' in g else .030, (.05 if trunk else .10) if fine else .03 if trunk else .04 if thick else .16 if 'base' in g else .10)
         if trunk: k |= (P[:, 1] < 2.4)
         P, w = P[k], w[k]
         if trunk:                                                                    # more rings where the roots leave it
             y = P[:, 1]; m = int(np.argmax(y > 1.3)) + 1; old = np.arange(m, dtype=float); new = np.union1d(old, np.interp([.05, .12, .20, .31, .46, .66, .95], y[:m], old)); P = np.r_[np.stack([np.interp(new, old, P[:m, q]) for q in range(3)], 1), P[m:]]; w = np.r_[np.interp(new, old, w[:m]), w[m:]]
-        s = (60 if g.get('foot') == 'buttress' else 36 if 'foot' in g else 12 if w[1] < .16 else 30) if trunk else 10 if w[1] > .16 else 8 if w[1] > .09 else 6 if w[1] > .045 else 4 if w[1] > .02 else 3; cost = 2 * s * (len(P) - 1)
+        if fine: s = (60 if g.get('foot') == 'buttress' else 36 if 'foot' in g else 12 if w[1] < .16 else 30) if trunk else 10 if w[1] > .16 else 8 if w[1] > .09 else 6 if w[1] > .045 else 4 if w[1] > .02 else 3; step = None; cost = 2 * s * (len(P) - 1)
+        else: s = (60 if g.get('foot') == 'buttress' else 36 if 'foot' in g else 12 if w[1] < .16 else 32) if trunk else corners(w[1]); step = thinner(P, w, s, (1e9 if g.get('foot') else 2.4) if trunk else -1e9); cost = int((s // step[:-1] + s // step[1:]).sum())
         if used + cost > most: continue
-        used += cost; v, n, u, f = tube(P, w, s, g['tile'], (g['flare'], seed, g.get('foot')) if trunk else None); V.append(v); N.append(n); U.append(u); F.append(f + at); at += len(v); K.append(np.repeat(w < g['fine'][0] if 'fine' in g else np.zeros(len(w), bool), s + 1))
+        used += cost; v, n, u, f, ring = tube(P, w, s, g['tile'], (g['flare'], seed, g.get('foot')) if trunk else None, step); V.append(v); N.append(n); U.append(u); F.append(f + at); at += len(v); K.append((w < g['fine'][0] if 'fine' in g else np.zeros(len(w), bool))[ring])
     return np.concatenate(V), np.concatenate(N), np.concatenate(U), np.concatenate(F), np.concatenate(K)
 
 
@@ -1009,7 +1037,9 @@ def pictures(name, w, cloud, light, sides, side=512, ss=3):
 
 def near(name, season, art, g, tree, cloud, light, s, file, sheet):
     """The built tree in the format of near.py, with the way each spray grows and the light at its foot and at its end."""
-    at, axis, Z, R, size, tile, tone, out = s; tree.collar = .16 if 'base' in g else .62; V, W, U, F, K = timber(tree, g, g.get('limbs', WOOD), g['seed']); base = {'base': g['base']} if 'base' in g else {}; shine = through(cloud, light); q8 = lambda P: np.clip(np.round(np.sqrt(np.clip(shine(P), 0, 1)) * 255), 0, 255).astype('u1')
+    at, axis, Z, R, size, tile, tone, out = s; tree.collar = .16 if 'base' in g else .62; V, W, U, F, K = timber(tree, g, g.get('limbs', WOOD), g['seed']); base = {}
+    if g.get('base', 1e9) < len(F): import boughs; order, base = boughs.first(F, boughs.room(len(at))); F = F[order]; base = {'base': base}
+    shine = through(cloud, light); q8 = lambda P: np.clip(np.round(np.sqrt(np.clip(shine(P), 0, 1)) * 255), 0, 255).astype('u1')
     lit = q8(at + axis * size[:, None] * .15 + out * .05); tip = q8(at + axis * size[:, None] * .80 + out * .15); shade = q8(V + W * .12); shade[K] = (shade[K] * np.sqrt(g.get('fine', (0, 1))[1])).astype('u1'); lo = min(V.min(), at.min()); span = max(V.max(), at.max()) - lo; q16 = lambda p: np.clip(np.round((p - lo) / span * 65535), 0, 65535).astype('<u2'); s8 = lambda x: np.clip(np.round(x * 127), -127, 127).astype('i1'); pad = lambda n, t='u1': np.zeros((n, 1), t); n, m = len(V), len(at)
     blocks = [np.c_[q16(V), upper(g, V).astype('<u2')], np.c_[s8(W), pad(n, 'i1')], shade[:, :4], np.c_[shade[:, 4:], pad(n), pad(n)], U.astype('<f4'), F.astype('<u2' if n < 65536 else '<u4'), np.c_[q16(at), tile.astype('<u2')], np.c_[s8(Z), pad(m, 'i1')], lit[:, :4], np.c_[lit[:, 4:], im8(size[:, None] / 1.5), pad(m)], np.c_[im8(tone / 1.5), pad(m)], np.c_[s8(axis), pad(m, 'i1')], tip[:, :4], np.c_[tip[:, 4:], pad(m), pad(m)]]
     raw = b''; where = []

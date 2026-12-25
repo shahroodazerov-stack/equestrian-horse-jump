@@ -38,8 +38,9 @@ const metres=(o:T.Object3D,c:T.Camera)=>at.setFromMatrixPosition(o.matrixWorld).
 // as it was. They only began to do it too late for a page with a whole herd. They are told that the eye is `more`
 // times as far away as it is.
 const lens={matrixWorld:new T.Matrix4(),projectionMatrix:new T.Matrix4()}
+// The mane of single hairs does the same. It was as dear as the whole rest of him.
 export function sooner(root:T.Object3D,tail:(far:number)=>number,coat:(far:number)=>number){
- for(const [name,more] of [['Tail strands',tail],['Short hair',coat]] as const){
+ for(const [name,more] of [['Tail strands',tail],['Mane strands',tail],['Short hair',coat]] as const){
   const o=root.getObjectByName(name);if(!o)continue
   const own=o.onBeforeRender;o.onBeforeRender=function(r,s,c,...all){
    lens.matrixWorld.copy(c.matrixWorld);lens.projectionMatrix.copy(c.projectionMatrix);lens.projectionMatrix.elements[5]/=more(metres(o,c));own.call(this,r,s,lens as unknown as T.Camera,...all)
@@ -57,7 +58,9 @@ export function calm(m:T.Material|undefined){
 }
 // The short hairs that he has rubbed off on a fence are as pale as straw in the sun, and in the evening they stood on
 // his dock like a white feather. Out here they keep the colour that they have at the root.
-export function tidy(root:T.Object3D){
+// A black tail gives the sun back as white cords from here, so `dark` takes most of the shine off it.
+export function tidy(root:T.Object3D,dark=false){
+ if(dark)for(const name of ['Tail','Tail strands']){const shine=((root.getObjectByName(name) as T.Mesh|undefined)?.material as T.Material|undefined)?.userData?.shine;if(shine)shine.value*=.30}
  for(const name of ['Tail','Tail strands'])calm((root.getObjectByName(name) as T.Mesh|undefined)?.material as T.Material|undefined)
  const o=root.getObjectByName('Tail strands') as T.Mesh|undefined;if(!o)return
  const {shape,place,rootDye:a,tipDye:b}=o.geometry.attributes

@@ -24,9 +24,9 @@ import {atWork} from './crowd-jobs'
 import {clip,ease,mix,near,path,rig,steps,strides,swell,toward,tread,type Doing,type Hold,type Path,type Person,type Place,type Rig,type Steps,type Turn} from './cast-rig'
 
 // How much of the light the roof of the lane keeps from somebody who stands there.
-const roofed=(x:number,z:number)=>.6*ease((abs(z)-60)/6)*(1-ease((openAt(x,2,z)-.03)/.89))
+export const roofed=(x:number,z:number)=>.6*ease((abs(z)-60)/6)*(1-ease((openAt(x,2,z)-.03)/.89))
 const {PI,sin,cos,max,min,hypot,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const people:Record<'tomek'|'hanneke',Person>={
+export const people:Record<'tomek'|'hanneke',Person>={
  tomek:{who:'tomek',ball:.142,wide:.085,apart:.115,beat:.43,slack:.012},
  hanneke:{who:'hanneke',ball:.128,wide:.072,apart:.10,beat:.61,slack:.004}}
 // The last word of the trainer, for whoever has a voice for it (show/entrance.ts): the second at which it begins, counted from the

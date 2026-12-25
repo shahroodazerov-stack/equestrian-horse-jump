@@ -10,6 +10,7 @@ import {iron,M,painted,pool,type Craft,type Mat,type P3} from './fences-craft'
 import {cos,max,min,PI,round,sin,steel,type Job} from './fences-parts'
 import {luma} from './fence-colours'
 import {masonry,type Tones} from './fence-posts'
+import {quay} from './fences-paris'
 import {casked} from './fence-floor'
 import type {Design} from './fence-style'
 import {identity} from './identity'
@@ -30,6 +31,7 @@ function planted({l,site,seed,r}:Under,a:number,b:number,y:number,z:number,h:num
 // Courses of a wall between two heights. The same wall goes on above in `ground`.
 function wall(j:Under,y0:number,y1:number){
  const {k,w,site,seed,tones:[A,B],d}=j,style=(site+seed)%3,[m]=masonry(site),H=d.room-.075,z=-.02
+ if(site===5){quay(k,w,H,y0,y1,seed);return}
  if(style===0){ // Hollow boxes, painted, stacked with their joints over each other's middles.
   const n=max(2,round(H/.24)),h=H/n,a=painted(A,{wear:.65}),b=painted(B,{wear:.65}),c=max(4,round(2*w/.56));for(let r=0;r<n;r++){const lo=r*h+.028,hi=(r+1)*h+.020;if(hi<=y0||hi>y1)continue;const sh=r%2?.5:0,s=2*w/c;for(let i=0;i<c+(sh?1:0);i++){const x0=max(-w,-w+(i-sh)*s),x1=min(w,-w+(i+1-sh)*s);k.box((i*2+r*3+seed)%5<2?b:a,(x0+x1)/2,(lo+hi)/2,z+(k.r()-.5)*.014,x1-x0-.010,hi-lo-.008,.205,{b:.010,ry:(k.r()-.5)*.012})}}
  }else{

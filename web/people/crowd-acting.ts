@@ -6,9 +6,9 @@
 // the same. Whatever a card would show is shown here too, only better.
 import type {Guest} from './crowd-parties'
 import {seatedKit} from './crowd-wardrobe'
-import {inTheWave,sitsUp,type Mood} from './crowd-mood'
+import {gather,inTheWave,sitsUp,type Mood} from './crowd-mood'
 import {roomFor} from './crowd-ways'
-import {lay,poseOf,restCode,restMix} from './crowd-rest'
+import {applauds,lay,poseOf,restCode,restMix} from './crowd-rest'
 
 const {floor,min,max,sin,cos,exp,hypot,atan2,PI,abs}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},part=(x:number)=>x-floor(x)
@@ -23,6 +23,8 @@ export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:bo
  a:number,b:number,c:number,h:number[],
  // Who sits or stands beside, towards the right (1) or the left (-1), and a number both share.
  side:number,pair:number,first:boolean,
+ // Near enough to put an arm round them, with no empty seat between.
+ close:boolean,
  // Somebody sits in front. And: this one rides too, and knows what a lost stirrup means.
  behind:boolean,rides:boolean,
  // One in five has the telephone out half of the time. And: this one always claps too early.
@@ -39,11 +41,11 @@ export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:bo
 export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
  lean:number,twist:number,lift:number,bounce:number,sway:number,
  look:number,yaw:number,pitch:number,// a place to look at other than the horse, and how much
- cheer:number,dismay:number,tied:number,held:number,
+ cheer:number,dismay:number,parted:number,tied:number,held:number,
  // How far somebody is turned away from the ring, to a friend or a telephone.
  away:number,
  forth:number,face:Float32Array}// steps ahead of the place in metres, and the six movements of a face in cast.ts
-export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0,away:0,forth:0,face:new Float32Array(6)})
+export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,parted:0,tied:0,held:0,away:0,forth:0,face:new Float32Array(6)})
 
 // Company within an arm's reach on the same level.
 // From `alone` on they are at work and nobody talks to them.
@@ -52,7 +54,7 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[],alone=list.len
  list.forEach((p,i)=>{const k=key(p.x,p.z),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
  const all=list.map((g,i):Nature=>{
   const seated=g.sheet==='seated',who=g.who??0,act=acts[i]??(seated?seatedActs:g.sheet==='rail'?railActs:standingActs)[who]??'hang',p=g.phase
-  return {guest:g,seated,act,fixed:act==='flag'||act==='lens',child:seated&&(seatedKit[who]??'').includes('K'),a:part(p*7.13),b:part(p*5.31),c:part(p*2.93),h:[0,1,2,3,4,5,6,7].map(k=>loop(p+g.x*.37+g.z*.61,k+1)),side:0,pair:i,first:true,
+  return {guest:g,seated,act,fixed:act==='flag'||act==='lens',child:seated&&(seatedKit[who]??'').includes('K'),a:part(p*7.13),b:part(p*5.31),c:part(p*2.93),h:[0,1,2,3,4,5,6,7].map(k=>loop(p+g.x*.37+g.z*.61,k+1)),side:0,pair:i,first:true,close:false,
    behind:!!g.behind,rides:g.sheet==='rail'?[0,4,8,9,19].includes(who):seated?!(seatedKit[who]??'').match(/[KG]/)&&loop(p+g.x*.37+g.z*.61,10)<.24:who===7||who===13,absent:(g.follow??1)<=1&&!(seated&&(seatedKit[who]??'').match(/[KG]/))&&act!=='rail'&&loop(p+g.x*.37+g.z*.61,11)<.20,hasty:loop(p+g.x*.37+g.z*.61,12)<.006,shows:false,rest:seated&&restCode(g)>0,glass:(seated?[2,10,14,18,19]:g.sheet==='rail'?[3,14,20]:[8,10,30]).includes(who)}
  })
  all.forEach((n,i)=>{
@@ -63,7 +65,7 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[],alone=list.len
    const dx=q.x-g.x,dz=q.z-g.z,d=hypot(dx,dz),across=-dx*c+dz*s;if(d<near&&abs(across)>.72*d&&cos(q.yaw-g.yaw)>.4){near=d;best=j;way=across>0?1:-1}
   }
   if(best<0)return
-  n.side=way;all[best].side=-way;all[best].pair=n.pair;all[best].first=false;n.shows=!n.child&&all[best].child;all[best].shows=n.child&&!all[best].child
+  n.side=way;all[best].side=-way;n.close=all[best].close=near<.66;all[best].pair=n.pair;all[best].first=false;n.shows=!n.child&&all[best].child;all[best].shows=n.child&&!all[best].child
  })
  return all
 }
@@ -75,8 +77,10 @@ export const frontRow=.30,standsUp=.62,cardRise=.17
 export const risen=(stake:number)=>.52+.36*stake,staysUp=(stake:number)=>4.2+3.6*stake,lastsFor=(stake:number)=>8.6+3.4*stake
 // How far somebody has turned to the board, where the time is shown. crowd.ts has the same for the cards.
 export const toBoard=(m:Mood,g:Guest)=>m.board.power>0?ease((m.board.power-.90*part(g.phase*8.71))/.10):0
-// For the salute they do not get up as one: it takes so many seconds until the last is on their feet.
-export const gather=2.2
+// For the winner they do not get up as one: a few at first, then more and more of them. `b` is a number of their own.
+export const getsUp=(m:Mood,b:number)=>b<m.stands?ease((m.rose+m.lead-(m.spread||gather)*Math.sqrt(b))/.8):0
+// With the name the arms go up, for a few seconds. Then the hands find each other.
+export const hurrah=(m:Mood,phase:number)=>{const u=m.stands>0&&m.claps>.01?m.rose-.15-.7*part(phase*2.93):-1;return u>0?ease(u/.35)*(1-ease((u-1.1-1.5*part(phase*7.13))/.6)):0}
 // How far somebody has joined those who clap, when `share` of all do.
 export const joins=(share:number,own:number)=>ease((share-own)/.07)
 // Somebody comes in at the gate. Each notices it at a moment of their own, and those who are near before the others.
@@ -94,8 +98,10 @@ export const hails=(m:Mood,g:{x:number,z:number,phase:number,gear?:number,under?
 }
 // How far the arms go up for that. Three in ten do not wait to be greeted.
 export const raises=(hail:number,phase:number)=>part(phase*6.3)<.3?ease(2*hail):ease(2*hail-1)
-// Who got up for the salute sits down again for the lap, one after the other. A few stay as they are.
-export const seatedAgain=(m:Mood,phase:number)=>m.sits<0||part(phase*5.31)<.10?1:1-ease((m.sits-.3-1.7*part(phase*2.93))/.9)
+// Who got up for the winner sits down again for the lap, one after the other. Those who were up first stay
+// on their feet, three in ten.
+export const stayUp=.30
+export const seatedAgain=(m:Mood,phase:number)=>m.sits<0||part(phase*5.31)<stayUp?1:1-ease((m.sits-.3-1.7*part(phase*2.93))/.9)
 export type Names=Record<string,number>
 export function actor(poses:string[]){
  const N:Names={};poses.forEach((p,i)=>N[p]=i)
@@ -106,6 +112,7 @@ export function actor(poses:string[]){
  // `high` is the share of it that somebody claps above the head.
  const claps=(o:Bearing,n:Nature,now:number,w:number,standing:boolean,high=0)=>{
   if(w<=.001)return
+  clapping=max(clapping,w)
   const hit=(f:number)=>f<.30?1-ease((f+.32)/.40):ease((f-.30)/.22)*(1-ease((f-.68)/.40)),own=hit(part(now*(2.7+1.3*n.b)+n.guest.phase)),close=tact>0?own+(hit(part(time-.10+.09*(n.b-.5)))-own)*tact:own
   over(o,standing?N.sclapA:N.clapA,w);over(o,standing?N.sclapB:N.clapB,w*close)
   if(high>.01){over(o,N.highA,w*high);over(o,N.highB,w*high*close)}
@@ -113,7 +120,7 @@ export function actor(poses:string[]){
  // Applause begins in one corner and runs round from there.
  const lag=(g:Guest)=>clip(.5+(g.x-.7*g.z)/150)
  // While all clap as one, the claps since they began.
- let tact=0,time=0
+ let tact=0,time=0,clapping=0
  const mix=[0,0,0,0],studies=['read','lap','read','thighs','read']
  const idle:Record<string,string[]>={
   lap:['cross','thighs','fold','chin','backrest','slump','elbows'],fold:['fold','slump','chin','four','watch'],read:['read','cross','thighs'],knees:['knees','prop','chin','wide','elbows'],cup:['cup','drink','cross','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
@@ -121,7 +128,7 @@ export function actor(poses:string[]){
  // On their feet people know other poses. One that a figure has not learned would leave nothing of it.
  const upright:Record<string,string[]>={fold:['watch','stand','watch'],read:['watch','sfold','watch'],cup:['sdrink','watch','stand'],phone:['watch','sphone','stand']}
  return (n:Nature,now:number,m:Mood,free:number,o:Bearing)=>{
-  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=o.away=0;tact=ease((m.beat-.5*c)/.5);time=m.time
+  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.parted=o.tied=o.held=o.away=0;tact=ease((m.beat-.5*c)/.5);time=m.time;clapping=0
   o.sway=.012*sin(now*(.31+.2*h[0])+g.phase*5)*free
   if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);const t=since(m.fall,.22,n);if(t>0){o.dismay=.8*ease(t/.2)*(1-ease((m.fall.age-sitsUp-.3)/.6));o.cheer=.45*swell(m.fall.age-sitsUp-.3,6,.7,1.5)}return o}
   // The way in which this person has settled, as on the card.
@@ -148,8 +155,10 @@ export function actor(poses:string[]){
    }
   }
   // The approach: forward on the seat, hands together, phones up. Over the fence nobody moves.
+  // For some of them the lips part: they hope along.
   const tense=ease((m.hush-.45-.35*h[4])/.22),film=h[3]<(n.glass?.22:.04)&&n.act!=='rail'&&!n.child
   o.lean-=(seated?.085:.035)*m.hush*(.5+h[5])+.03*m.breath*free+.05*m.nerve*h[1];o.lift+=.5*m.breath*free;o.cheer*=calm_
+  if(h[6]<.45)o.parted=(.14+.20*h[1])*tense
   if(film)over(o,seated?N.phone:N.sphone,free*tense)
   else if(seated)over(o,h[5]<.06?N.clasp:h[5]<.28?N.knees:h[5]<.32?N.mouth:h[5]<.355?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
   else if(n.act!=='rail'&&h[5]<.25)over(o,h[5]<.10?N.smouth:N.sfold,free*tense)
@@ -162,22 +171,27 @@ export function actor(poses:string[]){
   }
   // Somebody rides in, or the prizes are given. Each joins at a moment of their own.
   if(m.claps>0){
-   const w=n.act==='flag'?0:joins(m.claps,a)*notices(m,g),hail=hails(m,g),arms=raises(hail,g.phase),stays=seated&&b<m.stands?ease((m.rose-gather*b)/.8)*seatedAgain(m,g.phase):0,wave=n.act==='flag'?0:inTheWave(m.ola,g),up=seated?(g.who??0)%2?max(stays,wave,ease(2*hail)):max(max(stays,wave,ease(2*hail))*free,arms):1
-   if(w>0||up>0){
+   const w=n.act==='flag'?0:joins(m.claps,a)*notices(m,g),hail=hails(m,g),won=hurrah(m,g.phase),stays=seated?getsUp(m,b)*seatedAgain(m,g.phase):0,wave=n.act==='flag'?0:inTheWave(m.ola,g)
+   // Whose card has no hands together on their feet only gets up to raise the arms, and as a figure stays there.
+   const arms=max(raises(hail,g.phase),seated?won*stays:won),up=seated?applauds(g.who??0)?max(stays,wave,ease(2*hail)):max(max(stays,ease(2*hail))*free,wave,arms):1
+   if(w>0||up>0||a>.77){
     if(seated&&up>0){over(o,N.rise,min(1,3.2*up*(1-up)*1.2));over(o,N.stand,up*up*(3-2*up))}
-    claps(o,n,now,w*(seated?1-up:n.act==='rail'?ease(m.rose/.8):1),!seated);if(seated)claps(o,n,now,w*up,true)
+    // Of those who would not clap some would rather have it on the telephone. That is one in twenty.
+    const films=a>.77&&h[2]<.22&&!n.child&&n.act!=='rail'&&!g.waves?free*notices(m,g)*ease(m.claps*4):0,hands=w*(1-films)
+    claps(o,n,now,hands*(seated?1-up:n.act==='rail'?ease(m.rose/.8):1),!seated);if(seated)claps(o,n,now,hands*up,true)
+    if(films>0){if(seated)over(o,N.phone,films*(1-up));over(o,N.sphone,films*(seated?up:1))}
     o.cheer=max(o.cheer,(.30+.30*ease(m.rose)+.12*sin(now*1.3+g.phase*4))*w);o.look*=1-w
-    // He rides by, or greets them. Those with a scarf hold it up, a few film it, and arms go up. Every other
+    // The winner has a name, he rides by, or greets them. Those with a scarf hold it up, a few film it, and arms go up. Every other
     // one has hands together on the card and claps here, for as long as the card is near.
-    if(hail>0&&up>.3){
-     const e=ease(up*2-.6),odd=(g.who??0)%2===1
+    if((hail>0||won>0)&&up>.3){
+     const e=ease(up*2-.6),odd=seated?(g.who??0)%2===1:free>.5&&h[0]>.55
      if(g.waves==='phone')over(o,N.sphone,e*ease(2*hail))
      else if(g.waves==='scarf')over(o,N.raise_,e*arms)
      else if(arms>0&&(!odd||free>.5&&h[0]<.45)){
       if(!odd&&h[5]>.80)claps(o,n,now,e*arms,true,free)
       else over(o,h[0]<.24?N.pump:h[5]<.34?N.one:N.raise_,e*arms*(h[2]<.5?1:.62+.38*sin(now*3.1+g.phase*4)))
      }
-     o.cheer=max(o.cheer,(.55+.35*arms)*e*ease(2*hail));if(c<.5)o.bounce=.06*arms*e*abs(sin(now*(5.2+1.2*a)+g.phase));o.sway+=.05*arms*e*sin(now*4+g.phase*9)
+     o.cheer=max(o.cheer,(.55+.35*arms)*e*max(won,ease(2*hail)));if(c<.5)o.bounce=.06*arms*e*abs(sin(now*(5.2+1.2*a)+g.phase));o.sway+=.05*arms*e*sin(now*4+g.phase*9)
     }
     // Arms go up with the wave, and come down with it.
     if(wave>0&&!n.child){over(o,N.raise_,wave*(seated?ease(up*1.4-.3):1));o.cheer=max(o.cheer,.8*wave)}
@@ -242,10 +256,19 @@ export function actor(poses:string[]){
     const high=h[3]<.17&&!n.child?free*swell(t-first+.3,4.5+4*b,.5,.9):0
     over(o,h[0]<.23?N.raise_:h[0]<.37?N.one:h[0]<.65?N.pump:h[0]<.75?N.shout:free<.5?N.up:N.sclapA,glad*burst)
     if(h[2]<.12&&!n.child)over(o,N.sphone,glad*after)
-    else if(n.side&&loop(n.pair,8)<.30){const w=glad*after*swell(t-first,3.4,.5,.7);if(n.side>0)over(o,N.hug,w);else claps(o,n,now,glad*after,true);o.twist+=n.side*.22*w;o.look=max(o.look,.7*w);o.yaw=n.side*.8}
+    else if(n.close&&loop(n.pair,8)<.40){const w=glad*after*swell(t-first,3.4,.5,.7);if(n.side>0)over(o,N.hug,w);else claps(o,n,now,glad*after,true);o.twist+=n.side*.22*w;o.look=max(o.look,.7*w);o.yaw=n.side*.8}
     else if(h[2]>.86)over(o,N.raise_,glad*after*(.5+.5*ease(1.5*sin(t*1.7+g.phase*4))))
     else claps(o,n,now,glad*after,true,high)
     if(c<.5)o.bounce=glad*burst*abs(sin(t*(5.2+1.2*a)))*.055
+   }
+  }
+  // Whoever claps is glad. One in three laughs, most smile, and a few only clap. Every other couple looks at each other
+  // now and then, for as long as one says 'did you see that?': at any moment that is one in five.
+  if(clapping>0&&!(m.fall.power>0&&m.fall.age>0)){
+   o.cheer=max(o.cheer,clapping*(h[6]<.34?.80+.15*sin(now*1.7+g.phase*6):h[6]<.84?.34+.36*h[0]:.20))
+   if(n.side&&free>0){
+    const every=4.6+2.4*loop(n.pair,16),q=now/every+loop(n.pair,17)*5,w=loop(n.pair+floor(q)*.37,18)<.78?swell(part(q)*every-.35*h[3],1.9,.32,.45)*clapping*free*.92:0
+    if(w>0){o.look=o.look*(1-w)+w;o.yaw=o.yaw*(1-w)+n.side*(.80+.15*h[4])*w;o.pitch=o.pitch*(1-w)-.03*w;o.twist+=n.side*.10*w;o.cheer=max(o.cheer,.62*w)}
    }
   }
   // The rider is on the ground. One breath in, and the talking stops. Hands go to
@@ -257,7 +280,7 @@ export function actor(poses:string[]){
    o.look*=1-still;o.twist*=1-still;o.pitch*=1-still;o.cheer*=1-still;o.bounce*=1-still
    o.lift+=1.5*swell(t,1.5,.11,1)*shock-1.2*swell(after,1.5,.3,.9);o.lean+=.13*exp(-t*3.2)*ease(t/.09)-(seated?.10:.05)*(.4+h[1])*ease((t-.35)/.7)*shock
    o.dismay=max(o.dismay*(1-ease(after/.7)),(.70+.30*h[0])*hold);o.cheer=max(o.cheer,.46*swell(after-.1,6.5,.7,1.6))
-   const rises=seated&&n.behind&&!n.child&&b<standsUp,card=rises&&(g.who??0)%2===1,up=rises?ease((t-.45+(.15-.7*h[3])*free)/.85)*(1-ease((after-2.4-1.7*c)/1.2)):0,tall=up*free,hands=c<.30+.38*close
+   const rises=seated&&n.behind&&!n.child&&b<standsUp,card=rises&&applauds(g.who??0),up=rises?ease((t-.45+(.15-.7*h[3])*free)/.85)*(1-ease((after-2.4-1.7*c)/1.2)):0,tall=up*free,hands=c<.30+.38*close
    // Whatever they had in mind before, they now sit upright and look.
    if(seated&&!hands)over(o,h[5]<.30?N.clasp:h[5]<.52?N.knees:h[5]<.70?N.thighs:N.watch,hold*free*.92);else if(!hands&&n.act!=='rail')over(o,N.sfold,hold*free*(h[5]<.4?1:0))
    if(hands)over(o,horror(n,free),hold*(1-(seated?ease(tall*1.6-.3):0)))

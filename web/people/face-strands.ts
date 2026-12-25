@@ -48,6 +48,6 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean,moves:Moves,
    .replace('#include <lights_fragment_end>',`{vec3 a=normalize(along_),n=normalize(geometryViewDir-a*dot(a,geometryViewDir));reflectedLight.indirectDiffuse+=.5*(stand_*(soft_(n)+soft_((viewMatrix*vec4(0.,.3,0.,0.)).xyz))+besideLens())*.31831*dye_*mix(.35,1.,open_);}`)
    .replace('#include <aomap_fragment>','')
  }
- m.customProgramCacheKey=()=>'strands-11'+low
+ m.customProgramCacheKey=()=>'strands-14'+low
  return m
 }

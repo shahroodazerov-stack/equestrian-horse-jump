@@ -1,9 +1,9 @@
 // A venue gets courses of its own while a career is running: what was ridden there before
 // keeps the old ones, also in the middle of a weekend, and a new career never sees them.
 import assert from 'node:assert/strict'
-import {coursesAt,formerly} from '../../content/circuit'
+import {courseAt,coursesAt,groundsAt} from '../../content/circuit'
 import {drawnAt} from '../../content/drawn'
-import {calendar} from '../../content/season-plan'
+import {calendar,places} from '../../content/season-plan'
 import {found,type Career,type Visit} from '../../web/career'
 import {laidFor,opens} from '../../web/career/laid'
 import {levelOf} from '../../content/strength'
@@ -41,4 +41,15 @@ assert.ok(off.rows.some((q,j)=>q.r[1]&&q.r[1][1]!==[...was.rows].reverse()[j].r[
 opened.laid=()=>second.laid;assert.deepEqual([0,1].map(n=>/^[a-z]+1\d\d/.test(courseOf(show,3,k,n).id)),[false,true]);opened.laid=undefined
 // Only once: the next time it is opened nothing moves.
 assert.deepEqual(opens({...save(0),state:second}),second)
+// Rome changed twice: first its courses began more kindly, then it got its own. A career that has seen the first
+// change keeps that day, gets the second one now, and each weekend stays with what was ridden on it.
+{
+ const rome=4,show=[0,1,2,3].flatMap(s=>calendar(s).map(q=>({q,s}))).find(({q})=>places[q.place].site===rome)!,on=show.s*52+show.q.week,lists=groundsAt(rome),k=classes(show.q)[0]
+ assert.equal(lists.length,3);assert.equal(lists[2],coursesAt(rome))
+ const which=(laid:number[]|undefined)=>{opened.laid=()=>laid&&{[rome]:laid};try{const id=courseOf(show.q,show.s,k).id;return /^[a-z]+1\d\d/.test(id)?2:/^[a-z]+2\d\d/.test(id)?1:0}finally{opened.laid=undefined}}
+ assert.deepEqual([undefined,[0,0,0,0,0,0],[on+1,0,0,on+9,0,0],[on-9,0,0,on+1,0,0],[on-9,0,0,on,0,0],[on-9,0,0,on,1,0],[on-9,0,0,on,0,1]].map(which),[2,2,0,1,2,1,1])
+ const c=before(20);c.state!.laid={...laidFor(c),[rome]:[7,0,0]};const next=opens(c);assert.deepEqual(next.laid![rome],[7,0,0,c.season*52+20,0,0]);assert.deepEqual(opens({...c,state:next}),next)
+ assert.deepEqual(reopened({...c,state:next}).state!.laid![rome],next.laid![rome]);assert.equal(young.state!.laid![rome].length,6)
+ for(const l of lists)for(const q of l)assert.ok(courseAt(rome,q.id),q.id+' is found again')
+}
 console.log('laid ok,',list.length,'classes in',show.id)

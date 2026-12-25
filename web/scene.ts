@@ -38,7 +38,7 @@ import {presetFor,type Preset} from './view/presets'
 import {meet} from './view/auto'
 import {loadModels} from './view/load'
 import {alike,bench,detailed,type Parts} from './view/parts'
-import {early,hold,letGo,linked,settled,unpack,warm} from './view/warm'
+import {early,hold,letGo,linked,naming,picturesOf,settled,unpack,warm} from './view/warm'
 import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -65,7 +65,14 @@ export async function gameView(canvas:HTMLCanvasElement){
  const rival=ghost()
  // `who` is somebody who rides at your home, and `taken` the coat of your own horse.
  const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[])=>{works.finish();return rival.prepare(sc,lightModel||model,course,who,taken,land.indirect)}
+ // Who will ride beside you in the ring that is being built. They wait in it, hidden, and their shaders are
+ // made with the others, so that nobody waits for them at the start.
+ let second:{who?:Parameters<typeof rival.prepare>[3],taken?:string[]}|undefined
  const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn,camera.position)
+ // The same for the next ride in this ring, while the page of the last one stands. The next picture gives
+ // them the light of the place. After it their shaders are named, and then their pictures go to the card, one with each.
+ let nameless:T.Object3D|undefined,coats:T.Texture[]=[]
+ const nextGhost=(who:NonNullable<Parameters<typeof rival.prepare>[3]>,taken?:string[])=>{if(!works.open&&sc)nameless=rival.ahead(sc,lightModel||model,course,who,taken,land.indirect)}
  let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
  let restoreIndirect:(()=>void)|undefined
@@ -103,6 +110,8 @@ export async function gameView(canvas:HTMLCanvasElement){
  // A place that is only half built is of no use to whoever wants another one now: it is left.
  let half:Parameters<typeof plan>|undefined
  const prepareInParts=(...of:Parameters<typeof plan>)=>{if(half&&!alike(half,of))works.drop();works.follow(()=>plan(...of))}
+ // Whether this course is in its ring already.
+ const stands=(c:Course,h:number)=>!works.open&&!!sc&&h===horse&&alike(course,shownIn(asHome(c)))
  // What stands of it goes. Nothing of it has been drawn, and nothing outside knows of it.
  function scrap(){
   half=undefined
@@ -145,7 +154,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    })
    mats.forEach(m=>{for(const one of [m].flat())letGo(r,one);if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();if(m instanceof T.ShaderMaterial)last!.spare(m);else m.dispose()});geos.forEach(g=>g.dispose())
   }
-  rival.gone();ahead.drop();ready.drop()
+  rival.gone();coats=[];ahead.drop();ready.drop()
   yield
   yield* making(c,h,perf,rich,light,preset)
   half=undefined
@@ -197,6 +206,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  // Before the first picture: true as long as there is more of it.
  function lay(){if(!named)return false;if(!unpacked){unpacked=true;ahead.begin(unpack(r,sc,camera,actor.root))}ahead.step();return ahead.open}
  function* readying():Parts<void>{
+  if(second&&!rival.root){prepareGhost(second.who,second.taken);yield}
   trickle=yield* warm(r,sc,camera)
   yield;picture!.warm()
   yield;reflection?.warm(r)
@@ -271,6 +281,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    // The loading screen is still up. On the processor alone every shader costs
    // a fifth of a second and nobody waits for those that may never come.
    if(wait)return
+   if(nameless){if(nameless.parent===sc){naming(r,sc,camera,nameless);coats=[...picturesOf(nameless)]}nameless=undefined}
+   else if(coats.length)r.initTexture(coats.pop()!)
    if(fresh&&!home){fresh=false;if(!software)ready.begin(readying())}
    if(ready.open){if(optics.patient)ready.step();else ready.finish()}
   }
@@ -284,11 +296,11 @@ export async function gameView(canvas:HTMLCanvasElement){
   works.finish();reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
- return {optics,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
+ return {optics,stands,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
   steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
-  prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
+  prepareGhost,nextGhost,showGhost,expectGhost(v:typeof second){second=v},draw,syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
   get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},
   get actor(){works.finish();return actor},get land(){works.finish();return land},rotate:crew.rotate,reset:crew.reset}

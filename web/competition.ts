@@ -1,9 +1,11 @@
-import {Course,ring,schooling,dressage,xc,sector} from '../content/courses'
+import {Course,ring,schooling,dressage,xc} from '../content/courses'
 import {raised} from '../content/classes'
+import {byEase,trails} from '../content/country'
+import {partOf} from '../content/stretch'
 import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
 import {railAt} from './show'
-import {older,galloped,rated,strain,tested} from './career/riding'
+import {galloped,older,rated,strain,tested} from './career/riding'
 // The first riding that had rivals of its own in a championship. Those of 24 and later
 // ride like the best of a show.
 const begun=23
@@ -12,24 +14,32 @@ export const pairs=[
  {horse:'Orion',name:'Marcus Bell',team:'GBR',bib:209,desc:'Black warmblood · A long stride with more time needed to rebalance.'},
  {horse:'Sienna',name:'Marta Rovelli',team:'ITA',bib:316,desc:'Chestnut mare · Shorter strides and precise turns on tight lines.'}]
 export const gp=dressage('gp','Grand Prix'),special=dressage('special','Grand Prix Special'),music=dressage('music','Freestyle'),eventTest=dressage('event','Eventing dressage')
-export const practice=[schooling,dressage('test','Schooling test'),sector(10,12,'Water complex'),sector(22,24,'Narrow or wide'),xc]
+// The friendliest course across the country. Until riding 30 it was the one of Attica (`xc`), and a
+// three-day event that was begun there ends there.
+export const park=trails[byEase[0]]
+export const practice=[schooling,dressage('test','Schooling test'),partOf('Water complex'),partOf('Narrow or wide'),park]
 // From round to round the fences go up, as in a real championship: 1.35 m in the
 // first qualifier, 1.50 m in the last final. Three-day horses jump 1.25 and 1.30 m.
 const tall=[135,140,145,145,150],jumping=ring.slice(0,5).map((c,i)=>raised(c,tall[i]))
+// The same course has another name where it is another round.
+const called=(c:Course,name:string):Course=>({...c,name}),halves=['First round','Second round']
 export const programs=[
  {id:'jump',name:'Individual championship',stages:jumping,desc:'Three qualifiers · Final A and B'},
  {id:'short',name:'Condensed final',stages:jumping.slice(3),desc:'Two rounds under floodlights'},
- {id:'team',name:'Team jumping',stages:jumping.slice(0,2),desc:'Best three of four per nation'},
+ {id:'team',name:'Team jumping',stages:jumping.slice(0,2).map((c,i)=>called(c,halves[i])),desc:'Best three of four per nation'},
  {id:'dress',name:'Individual dressage',stages:[gp,special,music],desc:'Grand Prix · Special · Freestyle'},
- {id:'event',name:'Three-day event',stages:[eventTest,xc,raised(ring[0],125),raised(ring[3],130)],desc:'Dressage · Cross-country · Two jumping rounds'}]
+ {id:'event',name:'Three-day event',stages:[eventTest,park,called(raised(ring[0],125),'First jumping round'),called(raised(ring[3],130),'Second jumping round')],desc:'Dressage · Cross-country · Two jumping rounds'}]
 // The rounds as they were when all of them stood at one height. A championship that was
 // begun then is ridden to its end over the same fences.
 const level:Record<string,Course[]>={jump:ring.slice(0,5),short:ring.slice(3,5),team:[ring[0],ring[1]],event:[eventTest,xc,ring[0],ring[3]]}
-export const stagesOf=(s:Pick<Session,'id'|'v'>):Course[]=>(s.v??older)<begun&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
+export const stagesOf=(s:Pick<Session,'id'|'v'|'open'>):Course[]=>{
+ const all=(s.v??older)<begun&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
+ return s.id==='event'&&!s.open?all.map(c=>c===park?xc:c):all
+}
 export const disciplines=[
  {title:'Jumping',courses:[schooling,...ring],programs:[0,1,2]},
  {title:'Dressage',courses:[practice[1],gp,special,music],programs:[3]},
- {title:'Eventing',courses:[eventTest,xc,practice[2],practice[3]],programs:[4]}]
+ {title:'Eventing',courses:[eventTest,park,practice[2],practice[3]],programs:[4]}]
 export type Result={status:number,score:number,time:number}
 export type Rival={name:string,team:string,bib:number,risk:number,results:Result[],out:boolean,total:number,player:boolean}
 export type Standing={team:string,total:number,names:string[],drop:string[]}
@@ -39,7 +49,9 @@ export type Session={id:string,horse:number,entrant?:Entrant,stage:number,seed:n
  // against. Not there in a championship from before: that one is finished on `older`.
  v?:number,
  // The riding of its dressage tests, with rivals to match. Not there in one from before.
- flat?:number}
+ flat?:number,
+ // The riding of its cross-country, on the friendliest of the eight courses. Not there in one that goes to Attica.
+ open?:number}
 const first=['Clara','Noah','Julia','Iris','Jo','Lina','Max','Fiona','Kara','Hugo','Ivo','Nina','Dani','Maya','Ana','Alix','Theo','Lucas','Nora','Luis','Dario']
 const teams=['GRE','ITA','GBR','GER','USA','CAN','NZL','AUT','BRA','FRA','ESP','BEL','SWE','DEN','AUS','SUI','NED','IRL']
 const last=['Asteri','Fiore','Vale','Heller','Castro','Page','Winter','Hart','Freire','Legrand','Rosa','Delcourt','Sund','Holm','Lane','Berger','Vos','Quill']
@@ -55,12 +67,12 @@ export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Sessi
   }
  })
  for(let j=field.length-1;j>0;j--){let k=Math.floor(r()*(j+1));[field[j],field[k]]=[field[k],field[j]]}
- return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated,...(id==='dress'||id==='event'?{flat:tested}:{})}
+ return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated,...(id==='dress'||id==='event'?{flat:tested}:{}),...(id==='event'?{open:galloped}:{})}
 }
-// What this round is ridden on. The country moved with the ring when both got to 30: a
-// championship that was begun on 25 still gallops on the old one, and every other one on the
-// riding of the single rides.
-export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode?(s.v??0)<30?undefined:galloped:s.v)??older
+// What this round is ridden on. A three-day event remembers the riding of its day across the
+// country. One that was begun before it did so gallops on the old one until 25, and from 30 on
+// the riding of the single rides.
+export const ridingOf=(s:Session,c:Course)=>(c.mode===1?s.flat:c.mode===2?s.open??((s.v??0)<30?undefined:galloped):c.mode?undefined:s.v)??older
 // How tired the horse starts, in the words of that riding.
 export const tiredOf=(s:Session,c:Course)=>ridingOf(s,c)===older?s.fatigue:strain(s.fatigue)
 export const convert=(score:number)=>Math.round((100-score)*15)/10
@@ -79,6 +91,9 @@ const others:Record<number,Others>={
  // asks for no leg of his own in none. The numbers of 25 do that.
  30:{rail:.135,better:.075,steep:2.4,stop:.003,shy:.006,pace:5.51,swift:.3,day:.4}
 }
+// The others across the country were set beside the time allowed in Attica. Where a course allows
+// more or less of it, they ride as much slower or faster.
+const attica=xc.len/xc.limit
 export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  let r=rand(seed+q.bib*1234567),h=q.risk
  if(c.mode===1){
@@ -91,7 +106,7 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
  const field=c.mode?undefined:others[riding]
  // Across country every scripted rider is home inside the time since 30. The others were
  // half of them late at the pace of before, and that was a lead for nothing.
- let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():c.mode===2?riding>=30?9.35+.25*h+.8*r():8.84+.35*h+.92*r():5.48+.35*h+.92*r()))/100
+ let time=Math.round(100*c.len/(field?field.pace+field.swift*h+field.day*r():c.mode===2?riding>=30?9.35+.25*h+.8*r():8.84+.35*h+.92*r():5.48+.35*h+.92*r())*(c.land?attica*c.limit/c.len:1))/100
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
   if(field){
@@ -116,7 +131,9 @@ export function order(s:Session){return [...s.field].sort((a,b)=>compare(s,a,b))
 export const placeOf=(s:Session,rows:Rival[],r:Rival)=>r.out?0:1+rows.findIndex(q=>!compare(s,r,q))
 export function teamSheet(field:Rival[]){
  const list:Standing[]=[]
- for(const team of teams){
+ // Yours may be none of the eighteen above, and then it took the place of the last one.
+ const here=new Set(field.map(o=>o.team))
+ for(const team of [...teams.filter(t=>here.has(t)),...[...here].filter(t=>!teams.includes(t))]){
   let q=field.filter(o=>o.team===team).sort((a,b)=>Number(a.out)-Number(b.out)||a.total-b.total)
   const counted=q.filter(a=>!a.out).slice(0,3)
   list.push({team,total:counted.length===3?counted.reduce((s,a)=>s+a.total,0):99999,names:counted.map(a=>a.name),drop:q.filter(a=>!counted.includes(a)).map(a=>a.name)})

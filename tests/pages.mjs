@@ -89,11 +89,12 @@ const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.active
 // What is written there, not how the letters are set.
 const heading=async p=>(await p.locator('h1,h2').first().textContent()).trim()
 const tap=async(p,i)=>{
- // The game reads a pad once a frame. Hold and release for two frames each, or a busy machine never sees
- // the press. Both in one go: an arrow that is held for .38 s goes on by itself.
+ // The game reads a pad once a frame, and an arrow that is held for .38 s goes on by itself. On a busy machine two
+ // frames can lie farther apart than that. So the button is let go as soon as one frame has read it, however long that takes.
  await p.evaluate(async i=>{
-  const frames=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));pad.connected=true
-  for(const down of [true,false]){pad.buttons[i]={pressed:down,value:+down};await frames()}
+  const frame=()=>new Promise(requestAnimationFrame);pad.connected=true
+  await new Promise(read=>{let once=false;pad.buttons[i]={get pressed(){if(!once){once=true;setTimeout(()=>{pad.buttons[i]={pressed:false,value:0};read()})}return true},value:1}})
+  await frame();await frame()
  },i)
  await p.waitForTimeout(60)
 }
@@ -133,6 +134,7 @@ async function apart(p,name){
    for(let i=1;i<all.length;i++)if(all[i][1].top<all[i-1][1].bottom-2)bad.push(all[i][0]+' on '+all[i-1][0])
    const no=document.querySelector('.after .five .no'),box=document.querySelector('.after>.body')
    if(no&&getComputedStyle(box).overflowX!=='visible'&&no.getBoundingClientRect().left<box.getBoundingClientRect().left)bad.push('places cut off')
+   for(const e of document.querySelectorAll('.after button')){const r=e.getBoundingClientRect();if(r.width&&(r.left<0||r.right>innerWidth))bad.push(e.textContent+' cut off, '+Math.round(r.left)+' to '+Math.round(r.right))}
    // On its side the words are at the top left, and the shade has to be there too.
    if(innerWidth>innerHeight&&!getComputedStyle(document.querySelector('.after'),'::before').backgroundImage.includes('90deg'))bad.push('no shade behind the words')
    return bad
@@ -415,7 +417,7 @@ try{
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   // The lesson lasts a minute. The clock may run faster from here.
   await p.evaluate(()=>{window.warp=4})
-  await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^Clear$/i)
+  await p.locator('.after').waitFor();await p.evaluate(()=>{window.warp=1});assert.match(await heading(p),/^No faults$/i)
   assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
   const names=await p.evaluate(()=>[...window.named]);assert.ok(names.includes('X')&&!names.includes('A'),'The ring names the button of the player: '+names)
   await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
@@ -425,13 +427,13 @@ try{
  if(!only||only==='first'){
   // The very first start: no menu, one line, and every press leads on.
   const p=await open(undefined,{},true),note=()=>p.locator('#note').innerText(),told=async(words,name)=>{await p.waitForFunction(w=>document.querySelector('#note')?.innerText.includes(w),words,{timeout:20000}).catch(async()=>assert.fail(name+': '+await note()))}
-  assert.equal(await p.locator('.home').count(),0,'A menu before the horse');assert.match(await note(),/Take up the reins/)
+  assert.equal(await p.locator('.home').count(),0,'A menu before the horse');assert.match(await note(),/Start riding/)
   assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#goal,#card,#mark,.strap')].filter(e=>e.checkVisibility()).map(e=>e.id)),[],'More than one thing to look at')
   const size=()=>p.evaluate(()=>getComputedStyle(document.documentElement).fontSize),small=await size()
-  await p.keyboard.press('2');await p.waitForTimeout(80);assert.notEqual(await size(),small,'The text does not grow');assert.match(await note(),/Take up the reins/)
+  await p.keyboard.press('2');await p.waitForTimeout(80);assert.notEqual(await size(),small,'The text does not grow');assert.match(await note(),/Start riding/)
   await p.keyboard.press('2');await p.keyboard.press('2');await sound(p,'First minute')
   // Help is about the lesson that is being ridden: she says what is different.
-  await p.keyboard.press('3');await told('only what you ask','Help changes nothing');await p.keyboard.press('3');await told('jumps alone','Help changes nothing');await p.keyboard.press('3');await told('Take up the reins','The line comes back')
+  await p.keyboard.press('3');await told('only what you ask','Help changes nothing');await p.keyboard.press('3');await told('jumps alone','Help changes nothing');await p.keyboard.press('3');await told('Start riding','The line comes back')
   // Whatever is pressed first takes the reins. Many try Enter.
   await p.keyboard.press('Enter');await told('walks on','The first press takes the reins')
   await p.keyboard.press('Enter');assert.ok(await p.locator('#hud').count(),'A second Enter leaves the lesson')
@@ -441,7 +443,7 @@ try{
   await p.evaluate(()=>localStorage.getItem('last-stride-first')).then(v=>assert.equal(v,'1'))
   await p.reload();await p.waitForSelector('.home')
   // It comes back when it is asked for, and a controller can leave it too.
-  await hub(p);await act(p,'train');await act(p,'first');await told('Take up the reins','The first minute again')
+  await hub(p);await act(p,'train');await act(p,'first');await told('Start riding','The first minute again')
   await tap(p,0);await told('walks on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
   // Clear in Paris, and then the game was left before the jump-off: the menu leads into it,
   // and after it the second lesson comes.
@@ -471,7 +473,7 @@ try{
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<8?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===8))
    await p.evaluate(()=>{window.warp=5})
    await p.locator('.after').waitFor({timeout:240000});await p.evaluate(()=>{window.warp=1})
-   assert.match(await heading(p),/^Clear$/i,'Lesson '+(n+1));assert.match(await p.locator('.five .mine').innerText(),new RegExp('^'+(n+1)+'\\b'),'Its line in the row of the lessons')
+   assert.match(await heading(p),/^No faults$/i,'Lesson '+(n+1));assert.match(await p.locator('.five .mine').innerText(),new RegExp('^'+(n+1)+'\\b'),'Its line in the row of the lessons')
    await sound(p,'Lesson result '+(n+1))
    // She says something about a fence, or nothing. One press for the rest of
    // it, and every fence on it.
@@ -529,9 +531,15 @@ try{
    row.replaceChildren(first,...more);window.back=()=>{row.replaceChildren(...was);note.replaceWith(offer)}
   })
   await apart(p,'The result of a jump-off');await p.evaluate(()=>window.back())
+  // The same offer after a round with mistakes: its reason is longer, and both buttons are in the line.
+  await p.evaluate(()=>{
+   const row=document.querySelector('.levelled>div'),was=row.innerHTML;row.querySelector('small').textContent='7 of 15 fences right, 2 rails down. Help: Guided.'
+   row.querySelector('p').innerHTML='<button class="link">Set it</button><button class="link">Choose another</button>';window.back=()=>{row.innerHTML=was}
+  })
+  await apart(p,'The offer after a first round');await p.evaluate(()=>window.back())
   assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*Other riders/);const offered=parseInt(await p.locator('.levelled').innerText());assert.equal(await p.locator('.after .primary').getAttribute('data-act'),'level-take')
   await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/21 starters/)
-  await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Classic, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
+  await p.keyboard.press('Escape');await act(p,'level-take');await there(p);assert.match(await p.locator('.before').innerText(),/Chelsea Trophy, 1\.10 m/);assert.equal(await p.locator('.primary').getAttribute('data-act'),'before-ride','The lessons end before a small first class')
   // What was offered is what is kept.
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level),offered,'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])

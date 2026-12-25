@@ -10,7 +10,7 @@ import {handPars,type Hands} from './hands'
 export const pieces=['wool','collar','linen','twill','hide','badge','vest','boot','shell','hard','hair','skin','tails','stand','jersey'] as const
 export type Piece=typeof pieces[number]
 // What a lens in front of the face must not see, see web/saddle-view.ts.
-const head:readonly Piece[]=['wool','jersey','tails','collar','linen','stand','shell','hard','hair','badge','vest']
+const head:readonly Piece[]=['wool','jersey','tails','collar','linen','stand','shell','hard','hair','badge','vest','twill']
 export type Stuff={
  rough:number,shine?:number,graze?:number,sheen?:number,fibres?:number,sheenRough?:number,sheenTone?:T.Color,coat?:number,coatRough?:number
  uniforms:Record<string,{value:unknown}>,pars:string,colour:string,bumpy?:string,normal?:string,after?:string,done?:()=>void

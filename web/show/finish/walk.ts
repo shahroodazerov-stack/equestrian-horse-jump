@@ -30,6 +30,9 @@ export const seat=([x,v,yaw]:Place,[ahead,up,side]:Seat,ground=0):At=>[x+sin(yaw
 export function clear(c:Course,at:At,[x,v]:Place){
  const to:At=[x,1.5,-v];return free(c,at[0],-at[2])>.35&&sight(c,at,to)>.1&&open(c,at,to)>.15&&!posted(c,at,x,-v)
 }
+// The same for a lens that stands far away and stays: his ears, his hips and the rider's head are free as well.
+const body=[[1.5,1.7],[-1.1,1.2],[0,2.1]] as const
+const whole=(c:Course,at:At,q:Place)=>clear(c,at,q)&&body.every(([ahead,up])=>{const to=seat(q,[ahead,up,0]);return sight(c,at,to)>.05&&open(c,at,to)>0})
 // Where he will be, one place for each half second: `path` is the line that he rides.
 export function ahead(now:Place,path:readonly P[]):Place[]{
  const all=[now],by=walks/2/step;for(let i=by;i<path.length-1;i+=by){const p=path[i|0],q=path[(i|0)+1];all.push([p[0],p[1],atan2(q[0]-p[0],q[1]-p[1])])}
@@ -37,14 +40,14 @@ export function ahead(now:Place,path:readonly P[]):Place[]{
 }
 const good=(all:readonly boolean[])=>{const i=all.indexOf(false);return (i<0?all.length:i)/2}
 // A tripod for the way that comes: from the front half of him or from his side, not from above, and rather
-// where he has what the place is known for behind him. Only where there is no other he goes behind a fence for a moment.
+// where he has what the place is known for behind him. Behind a fence he goes for a second at most, and rather never.
 function tripod(c:Course,way:readonly Place[]):At|undefined{
  const mid=way[way.length>>1],end=way[way.length-1];let best:At|undefined,cost=1e9
  for(const up of [1.9,3.2,5])for(const away of [17,23,13,29])for(let k=0;k<24;k++){
   const a=k*PI/12,at:At=[mid[0]+away*sin(a),up,-mid[1]-away*cos(a)],x=at[0]-end[0],v=-at[2]-end[1],from=(x*sin(end[2])+v*cos(end[2]))/hypot(x,v)
   if(from<-.2||free(c,at[0],-at[2])<.6||way.some(p=>hypot(p[0]-at[0],p[1]+at[2])<8))continue
   const price=1.6*beside(c,at,[mid[0],1.7,-mid[1]])+.12*(up-1.9)+.02*Math.abs(away-17)+.4*Math.abs(from-.35);if(price>=cost)continue
-  const hidden=way.filter(p=>!clear(c,at,p)).length/way.length;if(hidden>.3||price+12*hidden>=cost)continue
+  const hidden=way.filter(p=>!whole(c,at,p)).length/way.length;if(hidden>.1||price+12*hidden>=cost)continue
   cost=price+12*hidden;best=at
  }
  return best

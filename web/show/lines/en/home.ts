@@ -47,6 +47,14 @@ export const home=[
   l2:['That’s the long way round.',{phase:'ride',lost:true},'lost'],
   l3:['Off the line, and next is {nat}.',{phase:'ride',lost:true},'lost']
  }),
+ ...caller('still',{
+  l1:['Still looking for {nat}.',{phase:'ride',lost:true},'still1',5],
+  l2:['The next one is still {nat}.',{phase:'ride',lost:true},'still2',5]
+ }),
+ ...expert('still',{
+  l1:['Slow down a moment. You can’t find a fence at this pace.',{phase:'ride',lost:true},'still3',5],
+  l2:['Bring {him} back to a trot, have a look round, and it’ll come.',{phase:'ride',lost:true},'still4',5]
+ }),
  ...expert('lost',{
   l1:['Look up, find the next fence, and turn.',{phase:'ride',lost:true},'lost',1],
   l2:['No hurry. Find the next one, and ride there.',{phase:'ride',lost:true},'lost'],

@@ -11,13 +11,13 @@ import {ageing,habit,paint,type Habit} from './surfaces'
 
 const {sin,cos,PI,abs,max,min,round,floor,hypot}=Math
 type M=T.Material
-const usual:Omit<Habit,'low'>={age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,awn:0,cloth:[]}
+const usual:Omit<Habit,'low'>={body:1,age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,awn:0,cloth:[]}
 // The grand new ones stay clean: dust and rain only.
 const habits:Record<string,Partial<Habit>>={
  dublin:{age:.95,sag:.06,box:.07,dish:.03},vejer:{age:.8,sag:.09,box:.10,wash:.06,cool:.03,dish:.03},cascais:{age:.8,sag:.07,box:.08,wash:.04,cool:.04},ramatuelle:{age:.85,sag:.1,box:.10,wash:.07,dish:.02},
  monaco:{age:.6,sag:.03,box:.09,wash:.03,cool:.06,awn:.08,cloth:[0xc0202c,0xf1e6cf,0x3d6b74]},rome:{age:.85,sag:.08,box:.05,cool:.02},rio:{age:.9,wash:.07,cool:.12},mexico:{age:.8,wash:.04,cool:.03},newyork:{age:1,cool:.13},miami:{age:.6,cool:.10},stockholm:{age:.9,sag:.04},
  hamburg:{age:.8,sag:.09,box:.12},rotterdam:{age:.85,sag:.07,box:.15,wash:.035,dish:.02,awn:.07,cloth:[0xc9682f,0x2f5142,0xe6dcc4]},stgallen:{age:.75,sag:.07,box:.12},london:{age:.9,sag:.05,box:.09},versailles:{age:.6,sag:.02,box:0},chantilly:{age:.6,sag:.02,box:0},
- doha:{age:.25,sag:0,box:0},shanghai:{age:.35,sag:0,box:0},glass:{age:.35,sag:0,box:0},hall:{age:.15,sag:0,box:0},alula:{age:.6,sag:0,box:0},tokyo:{age:.6,sag:0,box:0},falsterbo:{age:.95,sag:.07,box:.06},sydney:{age:1,sag:.07},
+ doha:{age:.25,sag:0,box:0},shanghai:{age:.35,sag:0,box:0},glass:{body:0,age:.35,sag:0,box:0},hall:{body:0,age:.15,sag:0,box:0},alula:{age:.6,sag:0,box:0},tokyo:{age:.6,sag:0,box:0},falsterbo:{age:.95,sag:.07,box:.06},sydney:{age:1,sag:.07},
  wellington:{age:.35,sag:.02},labaule:{age:.8,sag:.05,box:.10,wash:.03,awn:.24,cloth:[0x2f5f94,0x2f5f94,0xf0ebdd]},barcelona:{age:.6,box:.04},athens:{age:.7},hickstead:{age:.9,sag:.08,box:.12},calgary:{age:.75,sag:.05,box:.08},aachen:{age:.4,sag:0,box:0}}
 let here=0
 export const site=()=>here
@@ -121,11 +121,19 @@ export function downpipe(f:Face,u:number,v0:number,v1:number,o=.02,m:M=paint('st
 }
 
 // Tubes, planks and a torn net before a wall that is being done up this year.
-export function scaffold(f:Face,u0:number,u1:number,h:number,o:number,net=0xe6e8e4){
+export function scaffold(f:Face,u0:number,u1:number,h:number,o:number,net=0x5f8d78,print=false){
  const {b}=f,low=habit.low,n=max(1,round((u1-u0)/2.4)),w=(u1-u0)/n,m=max(1,round(h/2)),K=paint('zinc',0xa8adae),T=paint('timber',0xb08f62),d=1.05,s=low?4:5
  for(let i=0;i<=n;i++)for(const z of [o,o+d])b.pipe(K,[f.at(u0+i*w,-.2,z),f.at(u0+i*w,h+.4+.8*lot([i,z,h]),z)],.03,s);for(let j=1;j<=m;j++){const v=j*h/m;for(const z of [o,o+d])b.pipe(K,[f.at(u0-.3,v-.08,z),f.at(u1+.3+.3*lot([j,u0,z]),v-.08,z)],.026,s);b.pipe(K,[f.at(u0-.2,v+.95,o+d),f.at(u1+.2,v+.95,o+d)],.024,s);for(let i=0;i<n;i++){if(lot([i,j,u0])<.12)continue;for(let q=0;q<(low?1:4);q++){const z=o+.06+q*(low?0:.24),t=.8+.35*lot([i,j,q]);washed(b,[t,t,t],()=>f.box(T,u0+i*w-.12,u0+(i+1)*w+.1*lot([q,i,j]),v,v+.045,z,z+(low?.95:.22)))}}}
  for(let i=0;i<n;i+=2)b.pipe(K,[f.at(u0+i*w,.1,o+d+.04),f.at(u0+min(n,i+1)*w,h/m*min(m,2),o+d+.04)],.024,s)
- for(let j=0;j<m;j++)for(let i=0;i<n;i++){const t=lot([i,j,h],7);if(t<.45)continue;const v=j*h/m,q=.86+.2*t,x=u0+i*w,z=o+d+.07;washed(b,[q,q,q],()=>b.leaf(paint('canvas',net),f.at(x+.03,v+.05+(t>.9?.7:0),z+.04*t),f.at(x+w-.03,v+.05,z),f.at(x+w-.03,v+h/m-.04,z),f.at(x+.03,v+h/m-.04-(t<.55?.5:0),z+.05),f.way(1,0)))}
+ // Netting in lengths of two storeys, tied at the tubes. The wind fills it, the ties hold it, dust and rain lie in the folds.
+ // print: the front as it will look, on the sheet in front of it, a little faded and never quite hung straight.
+ const C=paint('canvas',print?0xffffff:net),brick:P3=[.27,.095,.06],lime:P3=[.52,.48,.40],dark:P3=[.06,.075,.085],z0=o+d+.05,v0=print?h/m*1.02:0;for(let i=0;i<n;i++)for(let j=print?1:0;j<m;j+=2){const t=lot([i,j,h],7),q=lot([j,i,u0],3);if(!print&&t<.22)continue
+  const loose=t>.82,y0=j*h/m+.12,y1=min(h+.35,(j+2)*h/m+.1),x=u0+i*w,nu=low?2:print?8:6,nv=low?3:print?14:9,blow=.10+.2*q,P=(a:number,c:number):P3=>{const held=min(1,6*min(a,1-a)),hem=max(0,1-c*5),swing=loose?hem*hem*(.5+.5*sin(a*5+q*7)):0;return f.at(x+.02+(w-.04)*a+(print?.05*(q-.5)*c:0),y0+(y1-y0)*c-.10*sin(PI*a)*c+swing*.55+.03*sin(a*17+q*9)*(1-c),z0+blow*sin(PI*a)*sin(PI*min(1,c*2%1.001))+.045*sin(a*21+c*5+q*20)*held+swing*.7)}
+  const ink=(a:number,c:number):P3=>{const U=x+w*a-u0,V=y0+(y1-y0)*c-v0,W_=u1-u0,k=round(W_/2.5),e=(U/W_*k)%1,r=V%3.05,win=abs(e-.5)<.21&&r>.7&&r<2.6,frame=abs(e-.5)<.29&&r>.5&&r<2.85;return V<.25||frame&&!win?lime:win?(abs(e-.5)<.03||abs(r-1.62)<.1?lime:dark):brick}
+  for(let g=0;g<nu;g++)for(let c=0;c<nv;c++){const a0=g/nu,a1=(g+1)/nu,c0=c/nv,c1=(c+1)/nv,tone=(a:number,v:number):P3=>{const y=y0+(y1-y0)*v,tube=min(abs((y/(h/m)+.04)%1-.04)*h/m,min(a,1-a)*w),k=(.80+.2*sin(a*21+v*5+q*20+1.2)*min(1,6*min(a,1-a))+.12*(lot([i,j,8])-.5))*(tube<.06?.84:1)*(1-.34*max(0,1-v*3.2)*(.6+.4*sin(a*9+q*8)))*(1-.16*max(0,1-abs(v-.5)*22)),I=print?low?brick:ink((a0+a1)/2,(c0+c1)/2):[1,1,1] as P3,g_=print?.88:1;return [I[0]*k*g_+(print?.024:0),I[1]*k*g_*.99+(print?.024:0),I[2]*k*g_*.96+(print?.026:0)]}
+   const A=P(a0,c0),B=P(a1,c0),D=P(a1,c1),E=P(a0,c1),l=f.way(1,0),T_:[P3,P3,P3,P3]=[tone(a0,c0),tone(a1,c0),tone(a1,c1),tone(a0,c1)];b.tri(C,A,B,D,l,undefined,undefined,undefined,[T_[0],T_[1],T_[2]]);b.tri(C,A,D,E,l,undefined,undefined,undefined,[T_[0],T_[2],T_[3]]);if(loose&&c<3){b.tri(C,A,D,B,l,undefined,undefined,undefined,[T_[0],T_[2],T_[1]]);b.tri(C,A,E,D,l,undefined,undefined,undefined,[T_[0],T_[3],T_[2]])}}}
+ // Few folds on Performance, so the windows of the print lie on the cloth one by one.
+ if(print&&low){const W_=u1-u0,q=round(W_/2.5),z=z0+.36;for(let i=0;i<q;i++)for(let r=0;v0+r*3.05+2.85<h+.2;r++){const u=u0+(i+.5)*W_/q,v=v0+r*3.05,a=.21*W_/q,t=.8+.22*lot([i,r,h]),lay=(c:P3,e:number,y0:number,y1:number,o:number)=>washed(b,[c[0]*t,c[1]*t,c[2]*t],()=>b.quad(C,f.at(u-e,y0,o),f.at(u+e,y0,o),f.at(u+e,y1,o),f.at(u-e,y1,o),f.way(1,0)));if(v<.5)continue;lay(lime,a*1.38,v+.5,v+2.85,z);lay(dark,a,v+.7,v+2.6,z+.02);lay(lime,.05,v+.7,v+2.6,z+.04)}}
 }
 
 // ---------------------------------------------------------------- around the stands

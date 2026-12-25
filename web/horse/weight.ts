@@ -34,7 +34,7 @@ export function effort(s:Float32Array,h:number,version:number){
  const empty=version<22?0:clip((.50-s[St.Tank])/.40),flat=version<since?.35:1-clip(s[Aid.Frame]*1.4)
  return {need:(.40+.60*clip((h-.70)/.80))*(1+.18*empty),sits:(1-.40*flat)*(1-.45*empty)*(1-.35*clip((s[4]-6.6)/2)),empty}
 }
-export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left?:number){
+export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:number,stopped=9,left?:number,early=0){
  // The core goes over to the next fence while he is still in the air over this one, and behind the last there is none: what the push
  // had lifted him by was gone in that tick, and the whole horse fell by four centimetres.
  const flies=changeOf(s,version).flies,last=version>=strides&&s[19]>=0?c.g[s[46]]:undefined,g=flies!==undefined?c.g[flies]:last&&Math.hypot(last.p[0]-s[1],last.p[1]-s[2])<s[19]*s[43]*s[4]?last:c.g[s[24]]
@@ -46,7 +46,8 @@ export function gathers(m:Mood,s:Float32Array,free:number,c:Course,version:numbe
  const said=stopped<1,there:ReturnType<typeof stillThere>=said&&version<26?{s,left:1}:busyWith(s,version),near=air?undefined:approach(c,there.s),came=!said?undefined:there.v??(version>=26&&near?.last?s[4]:undefined)
  const no=said&&left!==undefined&&came===undefined
  if(!air&&!no&&!near?.last)return
- const v=came??s[4],u=air?0:no?left:near!.left/Math.max(2.4,.58*v),here=there.left*begun(s,version)*(said&&came===undefined?1-smooth(stopped/(version<26?.45:.32)):smooth((v-2.4)/1.6)*(said?1:smooth((stopped-1)/.6))),w=free*here
+ // early: how many metres before the spot he left the ground. From there he had not yet made up his mind, and what he had gathered was gone in that tick.
+ const v=came??s[4],u=air?early/Math.max(2.4,.58*v):no?left:near!.left/Math.max(2.4,.58*v),here=there.left*begun(s,version)*(said&&came===undefined?1-smooth(stopped/(version<26?.45:.32)):smooth((v-2.4)/1.6)*(said?1:smooth((stopped-1)/.6))),w=free*here
  const {need,sits}=effort(s,g.h,version)
  // A horse that has made up his mind to stop forgets the fence, and the core shows it to him once more two ticks before he does: nobody gathers himself in those.
  const knows=version<strides?1:1-smooth((.40-u)/.12)*(1-(air?Math.max(smooth(was(s[36],s[19]*s[43])/.45)*ebbs(s[36],s[19]*s[43],.14),smooth(s[19]*s[43]/.14)):smooth(readiness(s,version)/.45)))

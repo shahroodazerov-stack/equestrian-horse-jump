@@ -1,7 +1,8 @@
 // Whole rides, tick by tick, out of the pose that the game draws: what of him moves in a single tick, and which hoof slides over
 // the ground while it stands. A dozen moments that somebody thought of never show what a rider meets in an hour.
 //   npx tsx tools/gait/whole.ts '{"rider":"good","site":5,"seed":1,"tall":160,"drops":7}' '{"rider":"stop"}' …
-// Every ride is asked for as in tools/shoot/scripted.ts. "from" and "to" ride a part of it, "style" is the horse, 0 to 5.
+// Every ride is asked for as in tools/shoot/scripted.ts. "from" and "to" ride a part of it, "style" is the horse, 0 to 5,
+// and "horse" the same with the body that is his own.
 import {Vector3} from 'three'
 import {mare} from '../../tests/rig-canvas'
 import {follow} from '../../web/horse/life'
@@ -20,8 +21,8 @@ export type Step={tick:number,gait:number,air:number,landed:number,by:Partial<Re
 // core and in the picture, in centimetres, and how high the picture had it over the ground at most.
 export type Stance={limb:number,tick:number,ticks:number,core:number,seen:number,high:number,turn:number,grade:number,v:number,gait:number}
 const hooves:PointName[]=['hindHoofL','foreHoofL','hindHoofR','foreHoofR']
-export async function whole(run:Run,{style=0,from=60,to=1e9,ground}:{style?:number,from?:number,to?:number,ground?:(x:number,v:number)=>number}={}){
- const actor=pair(await mare(true),0,run.course.mode,true,run.course),s=run.s,bone=(n:string)=>actor.horse.skeleton.getBoneByName(n)!.matrixWorld.elements,steps:Step[]=[],stances:Stance[]=[]
+export async function whole(run:Run,{style=0,horse=0,from=60,to=1e9,ground,see}:{style?:number,horse?:number,from?:number,to?:number,ground?:(x:number,v:number)=>number,see?:(now:Readonly<Record<What,number>>,s:Float32Array)=>void}={}){
+ const actor=pair(await mare(true),horse,run.course.mode,true,run.course),s=run.s,bone=(n:string)=>actor.horse.skeleton.getBoneByName(n)!.matrixWorld.elements,steps:Step[]=[],stances:Stance[]=[]
  actor.way.manner=styles[style];actor.way.seed=style
  const p=(n:PointName)=>pointAt(actor.horse.skeleton,n,new Vector3()),last:Record<What,number>[]=[],on:({first:number,core:[number,number],seen:Vector3,l:{tick:number,core:number,seen:number,high:number}[]}|undefined)[]=[]
  // Where the ends of his tail are, all of them together: they may swing to a side and not leap there.
@@ -35,6 +36,7 @@ export async function whole(run:Run,{style=0,from=60,to=1e9,ground}:{style?:numb
   const [w,c,q,f,n]=(['withers','croup','poll','forehead','nose'] as const).map(k=>local(p(k))),spine=bone('Spine'),pelvis=bone('Pelvis'),tip=(m:number[])=>Math.atan2(m[1],Math.hypot(m[0],m[2]))*deg
   const now:Record<What,number>={croup:100*c.y,withers:100*w.y,poll:100*q.y,neck:Math.atan2(q.y-w.y,Math.hypot(q.x-w.x,q.z-w.z))*deg,nose:Math.atan2(n.x-f.x,f.y-n.y)*deg,trunk:tip(spine as never),tips:tip(pelvis as never),rolls:Math.asin(Math.max(-1,Math.min(1,pelvis[9]/Math.hypot(pelvis[8],pelvis[9],pelvis[10]))))*deg,tail:100*local(hair()).z}
   last.push(now);if(last.length>3)last.shift()
+  if(t>from)see?.(now,s)
   if(last.length===3&&t>from){
    const by:Step['by']={};for(const k of names){const d=Math.abs(last[2][k]-2*last[1][k]+last[0][k]);if(d>most[k])by[k]=d}
    if(Object.keys(by).length){

@@ -9,7 +9,7 @@
 //  calm       between fences. Lips closed, a small private softness when it goes well.
 //  looking    from six strides out: the eyes on the top rail, brows a little down, the lids
 //             narrow. The lips stay closed, and in the last stride they set.
-//  effort     lips pressed and brows down from just before the ground is left. The eyes stay open
+//  effort     lips pressed, or apart over set teeth, and brows down from just before the ground is left. The eyes stay open
 //             and on the next fence: from five metres a narrow lid is a shut one.
 //  relief     a breath out through the mouth after a clean landing, brows free.
 //  wince      at a rail: one eye narrower than the other, then teeth and brows, angry with himself.
@@ -55,16 +55,19 @@ export function looking(tau:number):Part{
  const from=(t:number)=>smooth((3.7-t)/1.5)*smooth((t+.30)/.25),brow=from(tau-LATE.brow),eyes=from(tau+LATE.eyes)
  // In the last stride the lips close and the jaw sets.
  const set=smooth((.55-tau)/.35)*smooth((tau+.30)/.25)
- return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,noseL:.02*brow,noseR:.02*brow}
+ return {browDownL:.46*brow+.14*set,browDownR:.40*brow+.16*set,cheekL:.10*eyes+.03*set,cheekR:.12*eyes+.03*set,press:.22*set,down:.10*brow,noseL:.02*brow,noseR:.02*brow}
 }
-// t: seconds since the ground was left. fly: seconds in the air, as far as they are known.
-export function effort(t:number,fly:number):Part{
+// t: seconds since the ground was left. fly: seconds in the air, as far as they are known. open: 0 with the lips pressed, 1 with
+// the teeth set and the lips apart. In photographs taken over a fence it is one or the other, about as often.
+export function effort(t:number,fly:number,open=0):Part{
  const hold=(l:number)=>bell(t-l,.13,max(.08,fly*.72-.13),.26),brow=hold(LATE.brow),eyes=hold(LATE.eyes*.6),mouth=hold(LATE.mouth*.4)
- return {browDownL:.42*brow,browDownR:.34*brow,cheekL:.13*eyes,cheekR:.11*eyes,wide:.28*eyes,press:.46*mouth,down:.22*mouth,noseL:.18*mouth,noseR:.14*mouth}
+ return {browDownL:.42*brow,browDownR:.34*brow,cheekL:.13*eyes,cheekR:.11*eyes,wide:.28*eyes,press:.46*(1-open)*mouth,down:(.22+.10*open)*mouth,jaw:.17*open*mouth,grin:.20*open*mouth,noseL:(.18+.10*open)*mouth,noseR:(.14+.12*open)*mouth}
 }
+// Which of the two it is over this fence. The same in every replay.
+export const openOver=(fence:number,who:number)=>lag(fence+7*who+2)>.52?1:0
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
- return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.036*much*mouth,blow:.15*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+ return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.115*much*mouth,blow:.20*much*mouth,down:.08*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
 }
 export function wince(t:number,a:number,side:number):Part{
  // He hears it before he feels it. Then it makes him angry, and that lasts a little longer.
@@ -127,12 +130,12 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  f.browDownL+=.035+.035*stir(.83,1.31);f.browDownR+=.035+.035*stir(.71,1.13);f.press+=.06+.05*stir(.59,.97);f.cheekL+=.03*stir(.47,.9);f.cheekR+=.03*stir(.53,.8)
  if(!c)return done(f)
  const air=s[19]>=0,down=scene.version>=22?s[St.Down]:0
- let fell:Told|undefined,jumped=Infinity,landed=Infinity,over=-1,touched=false,shock=0
+ let fell:Told|undefined,jumped=Infinity,off=0,landed=Infinity,over=-1,touched=false,shock=0
  for(let i=events.length-1;i>=0;i--){
   const e=events[i],a=(tick-e.tick)/120;if(a<0)continue
   if(a>14)break
   if(e.type===H.RiderFall)fell??=e
-  if(e.type===H.TakeOff&&jumped===Infinity)jumped=a
+  if(e.type===H.TakeOff&&jumped===Infinity){jumped=a;off=e.index??0}
   if(e.type===H.Landing&&landed===Infinity){landed=a;over=e.index??-1}
   const v=e.value??0,side=e.side||(e.tick%2?1:-1)
   // At one's own rail one looks harder than at a touch.
@@ -147,6 +150,12 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  if(down>0){
   const g=blank();add(g,fallen(fell?(tick-fell.tick)/120:down,.62,2.86));g.blinks=down>3.2
   return done(g)
+ }
+ // In the open and by day nobody rides with round eyes: the lower lids come up and the brows down. Every rider in the
+ // photographs has it. Over a fence there is less of it, because then the eyes have to be seen.
+ if(!c.night&&!c.circuit?.floodlights&&c.circuit?.hour!=='evening'){
+  const glare=(1-.55*(air?smooth(jumped/.35):1-smooth(landed/.5)))*(.92+.08*stir(.37,.61))*(1-.8*shock),{lids}=tempers[who]??tempers[0]
+  f.cheekL+=.30*lids*glare;f.cheekR+=.26*lids*glare;f.browDownL+=.17*glare;f.browDownR+=.20*glare;f.down+=.07*glare;f.close+=.07*lids*glare
  }
  const next=c.g[min(c.g.length-1,max(0,s[24]))],end=endOf(scene,tick,s)
  // ---- The next fence. Once the last one lies behind him, there is none.
@@ -163,13 +172,16 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
   if(tau<1.9&&seen>.3)f.blinks=false
   // Eyes are never quite at rest.
   f.gaze+=.018*sin(3.1*t)*sin(1.27*t+1)*(1-near)
-  // When it goes well one sees it only between the fences.
-  const good=clip((s[St.Trust]??.5)*1.4-.4)*(end.clean?1:.3)*(1-near)*(landed<9?1:0)
-  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.smileL+=.07*good*much;f.smileR+=.05*good*much}
+  // When it goes well one sees it only between the fences, and in the eyes alone: with the corners of the mouth up she
+  // looked as if she rode past friends. In photographs from the ring every mouth is straight or a little sour, the brow is low.
+  // On a long way to the next fence the lips part for the breath, a finger wide and dark between them, more towards the end of
+  // the round. Riders at work have it in most photographs, and ours had the mouth of a passport.
+  const good=clip((s[St.Trust]??.5)*1.4-.4)*(end.clean?1:.3)*(1-near)*(landed<9?1:0),work=smooth((s[4]-2)/2)
+  if(scene.version>=22){f.cheekL+=.10*good*much;f.cheekR+=.08*good*much;f.down+=.12*work;f.browDownL+=.10*work;f.browDownR+=.08*work;f.press-=.05*work;f.jaw+=.105*work*(.45+.55*f.heat)*(1-seen*smooth((5.6-tau)/1.2))*(.75+.25*sin(4.4*t))}
  }
  if(air)f.blinks=false
  if(jumped<.5)add(f,looking(-jumped))
- if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6),.9)
+ if(jumped<3)add(f,effort(jumped,air?max(.55,s[43]||.6):landed<Infinity?max(.2,jumped-landed):.6,openOver(off,who)*(1-min(1,1.25*shock))),.9)
  if(landed<1.8&&end.last===Infinity){
   if(!touched)add(f,relief(landed,.8+.2*lag(over+3)))
  }

@@ -6,6 +6,7 @@
 import type {Course,Gate} from '../../../content/courses'
 import {floorOf} from '../../../content/small'
 import {free,open} from '../ground'
+import {postPlace} from '../../venue/line-place'
 import type {At} from './stock'
 export type Eye={at:At,to:At,fov:number,open:number}
 // `look` is what kind of picture it is. Two of a kind never follow each other.
@@ -58,7 +59,7 @@ export function sight(c:Course,from:At,to:At,own=-1){
 // `half` is half of his length in this picture, less where he comes towards it.
 const lines=new WeakMap<Course,readonly {x:number,z:number}[]>()
 export function posted(c:Course,at:At,x:number,z:number,half=1.35):boolean{
- let list=lines.get(c);if(!list)lines.set(c,list=c.g.filter(g=>!g.k).flatMap(g=>[1,-1].flatMap(s=>[0,1.7].map(k=>{const [x,,z]=on(g,0,s*(g.w/2+k),0);return {x,z}}))))
+ let list=lines.get(c);if(!list)lines.set(c,list=c.g.filter(g=>!g.k).flatMap(g=>[1,-1].flatMap(s=>{const at=postPlace(c,g,s)?.at;return at===undefined?[]:[-.14,1.56].map(k=>{const [x,,z]=on(g,0,s*(at+k),0);return {x,z}})})))
  const dx=x-at[0],dz=z-at[2],far=hypot(dx,dz)
  return list.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>.2&&u<far-.4&&at[1]+(1-at[1])*u/far<2.6&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<half*u/far+.12})
 }
