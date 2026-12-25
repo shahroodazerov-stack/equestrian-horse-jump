@@ -8,7 +8,7 @@ import {coreAt} from '../../tools/career/saddle'
 import {measured,versionFor} from '../../web/career/riding'
 import {mountOf} from '../../web/career/watch/pair'
 import {budget,clockOf,find,most,search,timeOf,type Want} from '../../web/career/watch/find'
-import {clock,longest,opening,shortest,shown} from '../../web/career/watch/stretch'
+import {around,clock,longest,opening,settled,shortest,shown} from '../../web/career/watch/stretch'
 import {groundOf} from '../../web/ride/ground'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -72,6 +72,21 @@ said.push(`${found} of 12 on riding ${version}`)
 {
  const four=all.filter(c=>c.who==='rival'&&c.r[0]===4&&!c.r[2]&&c.kind!=='bars').slice(0,3),got=four.map(c=>find(c.course,wanted(c),mountOf(c.h),undefined,c.seed,budget,{core,ground:groundOf(c.course)})).filter(f=>f)
  for(const f of got)assert.equal(f!.ride.events.filter(e=>e.type===6).length,1)
+}
+// The last one after your round. The rail that puts him behind you is the picture: it is seen
+// falling, he is left soon after it, and nobody is cut to or left in the air.
+{
+ const jump=(lift:number,down?:number,stop=false)=>({lift,stop,touches:[{tick:lift+20,down:false},...(down?[{tick:down,down:true}]:[])],...(stop?{}:{jump:{down:!!down}})}) as never
+ const round=[jump(900),jump(1700,1740),jump(2500),jump(3300,3350),jump(4100)]
+ assert.equal(settled(round,0,0)?.tick,1740,'You are clear');assert.equal(settled(round,0,4)?.tick,3350,'You have a rail yourself');assert.equal(settled(round,4,4)?.tick,1740,'He brings a rail along')
+ assert.equal(settled(round,0,8),undefined,'He still passes you');assert.equal(settled([jump(900),jump(1500,undefined,true)],0,0)?.tick,1500,'A stop counts as well')
+ const lifts=[900,1700,2500,3300,4100]
+ for(const cuts of [[],[{from:0},{from:1130},{from:1990},{from:2700},{from:3500}],lifts.map(t=>({from:t-300}))])for(const fall of [1740,3350]){
+  const q=around(fall,lifts,cuts,5200)!,before=(fall-q.from)/120,then=(q.to-fall)/120
+  assert.ok(before>=3.3&&before<=7.6&&then>=2&&then<=5.5,`${before} s before the rail and ${then} s after it`)
+  assert.ok(!lifts.some(t=>[q.from,q.to].some(at=>at>t-40&&at<t+90)),`From ${q.from} to ${q.to}, in the air`)
+ }
+ assert.equal(around(4800,lifts,[],5200),undefined,'With the finish so near one sees him home')
 }
 assert.deepEqual([shown(48.74),shown(67.05),shown(60),shown(119.996)],['48.74','67.05','60.00','120.00'])
 console.log(`Watch: rounds that led and are ridden again: ${said.join(', ')}.`)

@@ -101,18 +101,29 @@ export async function gameView(canvas:HTMLCanvasElement){
  // What is still to be built, and what is still to be made ready after the first picture. Whoever
  // asks for anything of the place gets it whole. Only the page before a ride goes in steps.
  const works=bench(),ahead=bench(),ready=bench()
- const prepareInParts=(...of:Parameters<typeof plan>)=>works.follow(()=>plan(...of))
+ // A place that is only half built is of no use to whoever wants another one now: it is left.
+ let half:Parameters<typeof plan>|undefined
+ const prepareInParts=(...of:Parameters<typeof plan>)=>{if(half&&!alike(half,of))works.drop();works.follow(()=>plan(...of))}
+ // What stands of it goes. Nothing of it has been drawn, and nothing outside knows of it.
+ function scrap(){
+  half=undefined
+  sc?.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.Line){o.geometry.dispose();for(const m of [o.material].flat())m.dispose()}if(o instanceof T.InstancedMesh)o.dispose();if(o instanceof T.DirectionalLight)o.shadow.dispose()})
+  sc=undefined as unknown as T.Scene;course=undefined as unknown as Course;horse=-1
+ }
  const prepare=(...of:Parameters<typeof plan>)=>{prepareInParts(...of);works.finish()}
  function* plan(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)):Parts<void>{
+  const asked:typeof half=[c,h,perf,rich,reduceScenery,preset]
   rich=rich&&!perf;c=shownIn(asHome(c))
   const light=perf||!!(reduceScenery&&software&&smooth)
   // Whoever looked from the saddle last gives the rider his head and jacket back.
   if(masked)headless(actor.rider,false)
   crew.reset();saved=false;masked=0
   rival.hide()
+  if(half)scrap()
   if(alike(course,c)&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!land.stale()){land.clear();return}
   // The next course in the same ring: only the fences change.
   if(sc&&course&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier&&!canopy&&!banks&&withDetail(light,()=>land.change(c))){course=c;land.clear();return}
+  half=asked
   if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
@@ -138,6 +149,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   rival.gone();ahead.drop();ready.drop();two?.dispose();two=undefined
   yield
   yield* making(c,h,perf,rich,light,preset)
+  half=undefined
  }
  function* making(c:Course,h:number,perf:boolean,rich:boolean,light:boolean,preset:Preset):Parts<void>{
   groundDetail(perf);pictureSize(preset.pictures)
@@ -222,7 +234,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.updateMatrix()
   // What grows stands round the lens that is looking, also when somebody else has lent one.
   {const looks=guest?.eye??camera;land.blades?.update(s,looks.position);land.beds.select(looks,lines()*tier.plants)}
-  land.selectSockets(camera,lines())
+  land.selectSockets(guest?.eye??camera,lines())
   sight?.arrange(guest?.eye??camera)
   trickle?.()
   if(!home)shaders()
@@ -292,7 +304,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  return {optics,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){works.finish();return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareInParts,
   // The building in parts, see view/parts.ts: whether some is left, the next part, the shaders
   // named to the driver, whether it has them all, the way of the place to the card, and whether all is ready for the ride.
-  steps:{get open(){return works.open},next:works.step,shaders,linked:()=>linked(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
+  steps:{get open(){return works.open},next:()=>{const from=performance.now();do works.step();while(works.open&&performance.now()-from<12)},shaders,linked:()=>linked(r),lay,get done(){return !works.open&&!fresh&&!ready.open}},
   prepareGhost,showGhost,draw,together,alone,drawTwo,get two(){return two},syncInstances,resize,get scale(){return scale},get scene(){works.finish();return sc},
   // What stands in the ring, as the riding takes it: hedges, tables, tubs of flowers.
   get things():Things{works.finish();return ((sc?.userData.ringThings?.things??[]) as {x:number,z:number,r:number}[]).filter(t=>t.r>.05).map(t=>[t.x,-t.z,t.r].map(n=>Math.round(n*100)/100) as Things[number])},

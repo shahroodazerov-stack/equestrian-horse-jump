@@ -48,3 +48,11 @@ console.log('three cuts, one line, one number')
 // The locks of the long coat are written behind one line of the coat's own shader. If that line is
 // not found any more, the shader breaks, and a horse that is clipped or stands in the snow is not there.
 {const {anchor}=await import('../../web/yard/barn/shear'),{readFileSync}=await import('node:fs');assert.match(readFileSync('web/hide.ts','utf8'),anchor)}
+
+// The coat's shader is written by several hands, one behind the other. When two of them give the same name to two things
+// it is not compiled, and there is a pair of clippers in the air and no horse. That was so for some days, and no test saw it.
+{const {readFileSync,readdirSync}=await import('node:fs'),read=(f:string)=>readFileSync(f,'utf8'),kind='(?:float|vec2|vec3|vec4|mat2|mat3|bool|int)'
+ const own=read('web/yard/barn/shear.ts'),pars=own.slice(own.indexOf('const pars=`'),own.indexOf('// After the coat'))
+ const names=[...pars.matchAll(new RegExp(`^\\s*${kind} (\\w+)\\(`,'gm'))].map(m=>m[1]);for(const m of pars.matchAll(/;float ([^;()]+);/g))names.push(...m[1].split(',').map(q=>q.replace(/=.*/,'').trim()))
+ assert.ok(names.length>7,names.join());const others=['web/hide.ts','web/yard/barn/coat.ts','web/yard/barn/contact.ts','web/yard/barn/snowed.ts','web/yard/homecoming/lying-coat.ts',...readdirSync('web/horse').map(f=>'web/horse/'+f)]
+ for(const f of others)for(const m of read(f).matchAll(new RegExp(`${kind} (\\w+)\\(`,'g')))assert.ok(!names.includes(m[1]),`${m[1]} is a function in ${f} as well as in the winter coat`)}

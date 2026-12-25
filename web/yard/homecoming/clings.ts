@@ -9,7 +9,7 @@ import type {Ball} from './litter'
 
 const {PI,sin,cos,abs,max}=Math
 type Pose=ReturnType<Loose['pose']>
-export type Touch=Ball&{v:T.Vector3}
+export type Touch=Ball&{v:T.Vector3}   // a foot also treads the straw flat about it
 // Balls in the trunk, the hips and the neck of a horse that stands: x, y, how thick.
 const trunk=[[.50,1.03,.265],[.27,1.02,.285],[.03,1.03,.30],[-.20,1.05,.30],[-.38,1.08,.27],[.48,1.25,.25],[.24,1.25,.27],[0,1.25,.27],[-.25,1.26,.27],[.42,1.42,.14]] as const
 const hips=[[-.62,1.25,.27],[-.60,1.05,.24],[-.80,1.27,.19]] as const
@@ -28,6 +28,7 @@ export function reach(){
    for(const [k,x,y,r] of neck){q.set(x,y,0).applyMatrix4(pose.neck[k]).applyMatrix4(m);put(i++,r,dt)}
    for(const [x,y,r] of head){q.set(x,y,0).applyMatrix4(pose.face).applyMatrix4(m);put(i++,r,dt)}
    for(const line of pose.points)for(let j=1;j<4;j++)for(let k=0;k<3;k++){const u=k/3;q.copy(line[j]).lerp(line[j+1],u).applyMatrix4(m);put(i++,mix(thick[j],thick[j+1],u),dt)}
+   for(const line of pose.points){q.copy(line[4]).applyMatrix4(m);put(i,.048,dt);all[i++].foot=true}
    fresh=false;return all
   }
  }
