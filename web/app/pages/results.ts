@@ -43,11 +43,12 @@ export function classResult(r:{status:number,score:number,time:number}):Outcome{
   const first=rows.map(({off,...q})=>q)
   return {rows:[...first,me],place:0,waiting:true,class:app.course}
  }
- if(of!==app.course){me={...app.grandPrix!.line,off:{faults:done?r.score:99,time:r.time}};app.grandPrix=undefined}
+ const first=of===app.course?undefined:app.grandPrix
+ if(first){me={...first.line,off:{faults:done?r.score:99,time:r.time}};app.grandPrix=undefined}
  rows.push(me)
  const place=me.out?0:placed(rows),career=app.disk.career??={season:1,cash:0,places:{}},old=career.places[of.id]
  if(place&&!todayField()&&(!old||place<old))career.places[of.id]=place
- return {rows,place,waiting:false,class:of}
+ return {rows,place,waiting:false,class:of,...(first?{first:{...first,off:app.course}}:{})}
 }
 export function fieldReport(ride:Ride){
  const rows=splitSheet(ride)

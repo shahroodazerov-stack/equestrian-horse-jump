@@ -8,7 +8,7 @@ import {lessons} from '../../content/lessons'
 import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
-import {entryName,scenery,teamFlag,titleOf,townOf} from '../app/format'
+import {entryName,hint,scenery,teamFlag,titleOf,townOf} from '../app/format'
 import {rollReel} from '../app/pages/results'
 import {career} from '../app/pages/career'
 import {finalRank} from '../app/pages/championships'
@@ -108,6 +108,9 @@ function pressed(q:Sheet,own:ReturnType<typeof career.after>|undefined,row:Offer
  if(app.rehearsal&&app.course.mode===2&&!own)list.push({act:'practicebrief',text:tr`Practice options`})
  return list
 }
+// The key that does it from everywhere, also while he still rides: with it he is back in the
+// saddle before the page is gone.
+const anew=(list:Offer[])=>{const o=list.find((q,i)=>i&&['start','again'].includes(q.act));return o?`<button data-act="${o.act}" tabindex="-1"><i>${hint('retry')}</i>${o.text}</button>`:''}
 let last:object|undefined
 export function after(){
  const ride=app.lastResult,c=app.course,r=ride.result,q=lay(sheetOf(ride)),a=q.account,session=app.round,own=c.entry?career.after():undefined,at=standing(own)
@@ -132,7 +135,7 @@ export function after(){
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
- <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?app.disk.career?.state?.visit?tr`The show`:tr`The week`:tr`Main menu`}</button></div></footer></div>`
+ <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span>${anew(list)}<button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?app.disk.career?.state?.visit?tr`The show`:tr`The week`:tr`Main menu`}</button></div></footer></div>`
  announce([whereOf(q),head.big+(head.small??''),sum,gain,because].filter(Boolean).join('. '))
  // What the trainer thinks of it is heard as well, once. After a lesson she also says
  // what comes next.

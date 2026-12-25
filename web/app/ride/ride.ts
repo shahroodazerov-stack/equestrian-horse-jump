@@ -8,6 +8,7 @@ import {challenge} from '../../../content/pace'
 import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
+import {lastOver,mayRoll,rollIn} from './again'
 import {dayOf,ridingOn} from './riding'
 import {advance,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
@@ -55,17 +56,27 @@ import {groundEvent} from './replay'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 export function begin(again=false){
- app.grace=0
+ app.grace=breath=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen
  const day=dayOf(app.course),version=ridingOn(app.course,day);if(day)app.tiredFrom=day.fatigue
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
- page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
- if(app.lessonAt<0)steer(app.run,app.cfg)
- // Guided dressage follows the pattern, so the player can learn the aids.
- if(app.run.judge&&app.cfg.help===0)app.run.follow=true
- if(app.wide)app.run.rec.wide=true
- if(app.planned)app.run.line=app.planned
+ // Once more the same: the ride before, or the one that is still going on.
+ const once=again||from==='riding'||from==='pause',last=once&&app.lessonAt<0?from==='riding'||from==='pause'?app.run.rec:lastOver(app.course.id):undefined
+ // The jump-off again: the first round stands as it was.
+ const first=app.outcome?.first;if(once&&!app.grandPrix&&first?.off===app.course)app.grandPrix={course:first.course,line:first.line}
+ page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse)
+ const make=()=>{
+  const run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpOf(app.lessonAt,false):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things,tack:forRide(app.course,version)})
+  if(app.lessonAt<0)steer(run,app.cfg)
+  // Guided dressage follows the pattern, so the player can learn the aids.
+  if(run.judge&&app.cfg.help===0)run.follow=true
+  if(app.wide)run.rec.wide=true
+  if(app.planned)run.line=app.planned
+  return run
+ }
+ app.run=make();let rolling=mayRoll(app.run,last)
+ if(rolling&&!rollIn(app.run,last!)){rolling=false;app.run=make()}
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals())?.time:undefined
  hudView()
@@ -73,13 +84,14 @@ export function begin(again=false){
   const guest=guestIn(app.course),his=guest?.ride
   app.ghost=his?new Ghost(coreOf(his.version),his,true):best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
   if(app.ghost)app.view.prepareGhost(his&&guest.who,his&&guest.taken)
-  again=app.again=again||from==='riding'||from==='pause'
+  again=app.again=once
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
  tell.begin(app.run,app.course)
  if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  if(again)el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0
+ if(rolling)breathe(450)
 }
 // The aids of this tick. Below Expert an aid that comes too soon is kept for
 // the spot, where it earns a weak push instead of a refusal.
@@ -105,7 +117,7 @@ export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=undefined;app.ghost=app.ghostPose=undefined;app.opening=false
  hudView();tell.begin(app.run,app.course);el('card').hidden=true
- app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;app.grace=1500
+ app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;breath=0;app.grace=1500
 }
 export function pause(reason=''){
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
@@ -117,7 +129,13 @@ export function pause(reason=''){
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
- app.grace=app.run.s[4]>1&&!app.run.s[29]?1500:0
+ breath=0;app.grace=app.run.s[4]>1&&!app.run.s[29]?1500:0
+}
+// The picture dips and holds for a breath, so that nobody takes the reins in a fright.
+let breath=0
+function breathe(ms:number){
+ app.grace=breath=ms
+ const dip=document.createElement('div');dip.id='dip';dip.onanimationend=()=>dip.remove();document.getElementById('hud')?.append(dip)
 }
 function countIn(ms:number){
  app.grace=Math.max(0,app.grace-ms)
@@ -125,7 +143,7 @@ function countIn(ms:number){
  if(!app.grace){e?.remove();return}
  if(!e){e=document.createElement('div');e.id='count';e.setAttribute('role','status');ui.append(e)}
  // A lesson waits longer, so that a sentence can be read. Only the last three count.
- const n=app.grace>1500||app.grace<=quick()?'':String(Math.ceil(app.grace/500))
+ const n=app.grace>1500||app.grace<=Math.max(quick(),breath)?'':String(Math.ceil(app.grace/500))
  if(e.textContent!==n)e.textContent=n
 }
 // A fence met well enough that nobody has to say anything.

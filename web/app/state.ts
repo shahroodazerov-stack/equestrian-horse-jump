@@ -26,7 +26,8 @@ export const endings=[tr`Riding`,tr`Complete`,tr`Disobedience limit`,tr`Wrong fe
 // Where this round leaves the class. A clear first round of a Grand Prix
 // waits for the jump-off. Single rides keep the best place of each class and
 // pay nothing: money is earned in the career.
-export type Outcome={rows:Line[],place:number,waiting:boolean,class:Course}
+// `first` is the round before a jump-off, so that the jump-off can be ridden once more.
+export type Outcome={rows:Line[],place:number,waiting:boolean,class:Course,first?:{course:Course,line:Line,off:Course}}
 // Everything that more than one part of the flow reads or changes.
 export type State={
  region:number
