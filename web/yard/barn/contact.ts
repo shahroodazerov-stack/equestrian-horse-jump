@@ -26,9 +26,10 @@ const lasts=1.55,shiver=`uniform vec4 jerkAt_;uniform float since_;
    vec3 c=jerkAt_.xyz+vec3(.045+.105*run-.05*n,.055+.055*run+.03*n,0.),d=p-c;d.z*=.7;
    float r=length(d*vec3(1.,.80,1.))/.100,e=lives*exp(-r*r)*(k==0?1.:.78);if(e<.003)continue;
    // The folds stand across the pull. They lean, they fork and they end, as folds do.
-   float w=sn_(p*vec3(17.,11.,17.)+n*5.),q=(p.x+.34*p.y+.075*(w-.5)+.010*sin(t*44.)*(1.-t))/.036,f=.5+.5*sin(6.2832*q+4.*sn_(p*vec3(9.,23.,9.)+3.+n));
-   f=f*f*(3.-2.*f);float b=smoothstep(.22,.66,sn_(p*vec3(23.,13.,23.)+7.+n*3.));
-   o.x+=jerkAt_.w*e*.0024*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.22*(1.-f)*b;
+   // No two are as far apart, and none is a line: it rises out of the skin and goes back into it.
+   float w=sn_(p*vec3(8.,5.,8.)+n*5.),q=(p.x+.30*p.y+.085*(w-.5)+.010*sin(t*44.)*(1.-t))/mix(.044,.062,sn_(p*vec3(5.,3.,5.)+11.+n)),f=.5+.5*sin(6.2832*q);
+   float b=smoothstep(.18,.80,sn_(p*vec3(15.,9.,15.)+7.+n*3.));
+   o.x+=jerkAt_.w*e*.0029*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.05*(1.-f)*b;
   }
   return o;
  }
