@@ -41,7 +41,8 @@ export const facePars=`
  // one is drawn up from its own. lipLift is what the rim of the gums behind it does, below nought the rim of the lower lip.
  vec3 lipLift(vec3 R,float up){
   float o_=agape();if(o_<=0.)return vec3(0.);float s_=lipAt(R).x,back_=.0075*smoothstep(.116,.147,s_);
-  return o_*(up>0.?up*vec3(vec2(.687,.727)*.0085*smoothstep(.074,.132,s_)-vec2(.727,-.687)*back_,0.):vec3(vec2(.687,.727)*.0036*min(1.,-up),R.z*.066*-up));}
+  return o_*(up>0.?up*vec3(vec2(.687,.727)*.0085*smoothstep(.074,.132,s_)-vec2(.727,-.687)*back_,0.):vec3(vec2(.687,.727)*.0036*min(1.,-up),R.z*.066*(up<-2.5?1.9:-up)))
+   -step(up,-2.5)*(vec3(.687,.727,0.)*(.0068*smoothstep(.012,.020,gapeNow*.455)+.0100*o_)+vec3(.727,-.687,0.)*.0020*o_);}
  vec3 lipOpen(vec3 R,float jaw){
   float o_=agape();if(o_<=0.)return vec3(0.);vec2 q=lipAt(R);
   vec3 in_=vec3(clamp(q.x,.040,.096),.0150-.0050*smoothstep(.010,.045,abs(R.z)),clamp(R.z,-.024,.024)),d_=vec3(q,R.z)-in_;float l_=length(d_);

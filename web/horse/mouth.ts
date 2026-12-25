@@ -98,8 +98,9 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   // The inner side of the lip goes on behind the skin, all the way round: with the lip
   // hanging or the jaw open there was a slit between the two, and the ground shone through.
   // The rim of the lower one lies behind the skin while the lips are shut. The open jaw lays it over the edge (lipLift).
+  // Its front piece, marked -3, goes deeper as soon as the lips part, or daylight stands between the gum and the lip.
   const round=[...Array.from({length:nx+1},(_,i)=>[i,0]),...Array.from({length:nz-1},(_,k)=>[nx,k+1]),...Array.from({length:nx+1},(_,i)=>[nx-i,nz])],skirt=pos.length/3,way=low?-1:1
-  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?(low?-.0060:.0035):0,down=i===nx?(low?.0060:.0010):(low?.0095:.011)*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*(low?.945-.125*ramp(x,1.338,1.352):.97+.02*(1-ramp(x,1.318,1.346))),lip,low?.8:.45,own(x,low),low?1:0,low?-1.9*ramp(x,1.338,1.352):1)}
+  for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),x=pos[q],out=k===0||k===nz?1:.6;const ahead=i===nx?(low?-.0060:.0035):0,down=i===nx?(low?.0060:.0010):(low?.0095:.011)*out;put(x+n.x*down*way+t.x*ahead,pos[q+1]+n.y*down*way+t.y*ahead,pos[q+2]*(low?.945-.125*ramp(x,1.338,1.352):.97+.02*(1-ramp(x,1.318,1.346))),lip,low?.8:.45,own(x,low),low?1:0,low?(i===nx?-3:-1.9*ramp(x,1.338,1.352)):1)}
   if(low)for(const [i,k] of round){const q=3*(at+i*(nz+1)+k),up=.0016*(1-ramp(pos[q],1.336,1.322)),wide=k===0||k===nz?.968-.085*ramp(pos[q],1.350,1.378):1;pos[q]+=n.x*up;pos[q+1]+=n.y*up;pos[q+2]*=wide}
   for(let j=1;j<round.length;j++){const a=at+round[j-1][0]*(nz+1)+round[j-1][1],b=at+round[j][0]*(nz+1)+round[j][1],c=skirt+j-1;idx.push(a,b,c,b,c+1,c)}
  }
@@ -164,7 +165,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   for(let i=0;i<nx;i++)for(let k=0;k<sides;k++){const a=at+i*sides+k,b=at+i*sides+(k+1)%sides;idx.push(a,b,a+sides,b,b+sides,a+sides)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3))
- g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setAttribute('hangs',new T.Float32BufferAttribute(slack,1));g.setAttribute('lifts',new T.Float32BufferAttribute(lifts.map(v=>Math.max(-2.2,v)),1));g.setAttribute('fur',new T.Float32BufferAttribute(furs,1));g.setIndex(idx);g.computeVertexNormals()
+ g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));g.setAttribute('hangs',new T.Float32BufferAttribute(slack,1));g.setAttribute('lifts',new T.Float32BufferAttribute(lifts.map(v=>v===-3?v:Math.max(-2.2,v)),1));g.setAttribute('fur',new T.Float32BufferAttribute(furs,1));g.setIndex(idx);g.computeVertexNormals()
  return g
 }
 // Parts the lips of this horse and returns what lies behind them.
