@@ -63,7 +63,6 @@
 .report .full th{background:none}
 .report .full :is(td,th){border:0;padding:.36em 1.1em .36em 0}
 .report .full tr.me td{background:#fff;color:#0a0c12}
-.report .full tr.me td:last-child{}
 .report .full td:first-child{padding-left:.75rem}
 /* The small plan of a course, black on white, as other pages show it. */
 .courseplan :is(path,rect,circle){fill:none;stroke:var(--white);stroke-width:1.1;vector-effect:none}

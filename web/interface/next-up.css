@@ -21,6 +21,8 @@
 #cue,#word{display:flex;align-items:stretch;height:2.4em;background:var(--plate);font-weight:620}
 #cue{align-items:center;height:2.07em;font-size:1.16em;padding:0 .95em 0 .7em}
 #cue:empty{display:none}
+/* A line that explains a key says it with the same cap, so the key stands there once. */
+.overhead:has(#note kbd) #cue:not(.ready){display:none}
 #cue>*{flex:none}
 /* A sentence with a key in it runs on as a sentence. */
 #cue:has(.said){padding-inline:.95em}
@@ -43,7 +45,7 @@
 /* They take turns. */
 #word:not(.show),.telling #prompt,#prompt.hers{display:none}
 .hud-off #word,.no-word #word,.no-next #nextup,.hud-minimal #nextup{display:none}
-.overhead #note{position:static;transform:none;margin-top:.35em;width:max-content;max-width:min(46em,100vw - 2*(var(--pad) + 20.6em));text-align:center}
+.overhead #note{position:static;transform:none;margin-top:.35em;width:max-content;max-width:min(52em,100vw - 2*(var(--pad) + 20.6em));text-align:center}
 /* A small window: shorter plates, and the same places. */
 @media (max-width:1000px){
  .hud{--mid:23em;--right:16.4em}

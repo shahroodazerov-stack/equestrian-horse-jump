@@ -12,7 +12,7 @@ body.in-night canvas#arena{transition:opacity .9s}
 .night header .said{font-size:1.32rem;font-weight:600;opacity:0;transition:opacity .18s}
 .night header .said.on{opacity:1}
 .night footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
-.night .watch{font-size:7.4rem;font-weight:740;font-stretch:92%;line-height:.92;letter-spacing:-.02em}
+.night .watch{font-size:5.62rem;font-weight:900;font-stretch:125%;line-height:.92;letter-spacing:-.02em}
 .night .bar{margin-top:.8rem}
 .night input{width:min(34rem,100%);padding:.3rem 0;border:0;border-bottom:.3rem solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:92%;line-height:1.1;outline:0}
 .night input:focus{border-color:#d61f2c}

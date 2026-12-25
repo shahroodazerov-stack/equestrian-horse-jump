@@ -2,7 +2,7 @@
 // the one to beat stand face to face, with the course between them and the figure one rides
 // against below it. RIDE is not another page but the way down from the crane, at whose end the
 // player has the reins.
-import {tr} from '../../content/text'
+import {say,tr} from '../../content/text'
 import {test} from '../../content/tests'
 import {suggested,type Course} from '../../content/courses'
 import * as K from '../career'
@@ -72,18 +72,18 @@ function facts(c:Course):[string,string][]{
  return out
 }
 function under(f:Field){
- const c=app.course,name=titleOf(c).replace(/,? \d\.\d\d m$/,''),round=app.round?tr`${programs.find(a=>a.id===app.round!.id)!.name}, round ${app.round.stage+1}`:name===townOf(c)?tr`Cross-country`:name
+ const c=app.course,name=titleOf(c).replace(/,? \d\.\d\d m$/,''),round=app.round?tr`${say(programs.find(a=>a.id===app.round!.id)!.name)}, round ${app.round.stage+1}`:name===townOf(c)?tr`Cross-country`:name
  return round+(f.ridden&&f.ridden[1]>1?'. '+(f.ridden[0]?tr`${f.ridden[0]} of ${f.ridden[1]} have ridden`:tr`First of ${f.ridden[1]} to go`):'')
 }
 // Flag, horse and the place in the world stand under the name, on the side where it stands.
 const world=(n?:number)=>n?`<span>${tr`World`} ${n}</span>`:''
-function pairHtml(kind:'me'|'him',tag:string,name:string,team:string,horse:string,rank?:number,colour?:string){
+function pairHtml(kind:'me'|'him',tag:string,name:string,team:string,horse:string,rank?:number,colour?:string,clear=false){
  const {first,family}=parts(name)
- return `<div class="${kind}"${colour?` style="${teamStyle(colour)}"`:''}>${tag?`<i class="team">${tag}</i>`:''}<h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,family.length)}">${surname(name)}</b></h2><p>${teamFlag(team)}<b>${horse}</b>${world(rank)}</p></div>`
+ return `<div class="${kind}"${colour?` style="${teamStyle(colour)}"`:''}>${tag?`<i class="team${clear?' clear':''}">${tag}</i>`:''}<h2>${first?`<small>${first}</small>`:''}<b style="--len:${Math.max(7,family.length)}">${surname(name)}</b></h2><p>${teamFlag(team)}<b>${horse}</b>${world(rank)}</p></div>`
 }
 function pairs(c:Course,f:Field){
  const me=entrant(),life=app.disk.career,own=colourOf(mountOf(c,app.horse)),g=goal(c,f),him=f.him
- return `<div class="pairs">${pairHtml('me',f.ridden||him?tr`You ride next`:'',me.name,me.team,entryName(c,app.horse),c.entry&&life?.state?K.rankOf(life):0,own)}${g?`<div class="goal"><small>${g[0]}</small><b>${g[1].replace(' / ','<i>/</i>')}</b></div>`:'<div></div>'}${him?pairHtml('him',him.tag,him.who.name,him.who.team,him.who.horse,him.world,colourBeside(looksOf(him.who,worn(),c.entry?.rider),own)):'<div></div>'}</div>`
+ return `<div class="pairs">${pairHtml('me',f.ridden||him?tr`You ride next`:'',me.name,me.team,entryName(c,app.horse),c.entry&&life?.state?K.rankOf(life):0,own)}${g?`<div class="goal"><small>${g[0]}</small><b>${g[1].replace(' / ','<i>/</i>')}</b></div>`:'<div></div>'}${him?pairHtml('him',him.tag,him.who.name,him.who.team,him.who.horse,him.world,colourBeside(looksOf(him.who,worn(),c.entry?.rider),own),him.tag===tr`Clear`):'<div></div>'}</div>`
 }
 type Choice=[act:string,name:string,state?:string]
 function choices():[Choice[],Choice[]]{

@@ -1,12 +1,13 @@
 import * as T from 'three'
 import {groundAt,type Course} from '../content/courses'
 import {canvasTexture,clip} from './mesh'
+import {chalk,patch,pressed,type Earth} from './pressed'
 import type {Approach} from './stride'
 
-// The take-off spot, rolled in lime across the approach the way a groom marks
-// it at home. The line is where the horse leaves the ground at its present
-// speed. The band in front of the line is the last stride, the time to ask.
-export function spot(sc:T.Scene){
+// The take-off spot: the ground is churned there as before a fence that forty horses have jumped,
+// and with the high contrast it is rolled in lime, the way a groom marks it at home. Its near edge
+// to the fence is where the horse leaves the ground at its present speed. What lies in front of it is the last stride, the time to ask.
+export function spot(sc:T.Scene,earth:Earth='sand'){
  const paint=canvasTexture(256,256,c=>{
   // The line lies along the bottom of the picture, nearest the fence.
   const fade=c.createLinearGradient(0,0,0,256)
@@ -20,15 +21,15 @@ export function spot(sc:T.Scene){
   for(let i=0;i<2600;i++){n=n*48271%2147483647;const x=n%256;n=n*48271%2147483647;c.fillStyle='rgba(0,0,0,'+(.1+n%30/100)+')';c.fillRect(x,n%251,1.6,1.6)}
  })
  const across=6,deep=8,flat=new T.PlaneGeometry(1,1,across,deep)
- const mesh=new T.Mesh(flat,new T.MeshBasicMaterial({map:paint,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
+ const mesh:T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial|T.ShaderMaterial>=new T.Mesh(flat,new T.MeshBasicMaterial({map:paint,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}))
+ const lime=mesh.material as T.MeshBasicMaterial,churned=pressed(patch(earth),-2);flat.setAttribute('fade',new T.BufferAttribute(new Float32Array((across+1)*(deep+1)).fill(1),1))
  mesh.name='Take-off spot';mesh.visible=false;mesh.frustumCulled=false;mesh.renderOrder=2
  sc.add(mesh)
  let show=0,shown=-1,near=0
  return (c?:Course,s?:Float32Array,a?:Approach,dt=0)=>{
   const want=c&&s&&a&&a.last&&a.strides<5.5?a.ready?1:.5*clip((5.5-a.strides)/1.2):0
   show=want>show?Math.min(want,show+dt*5):Math.max(want,show-dt*11)
-  const m=mesh.material
-  mesh.visible=show>.01;m.opacity=show
+  mesh.material=chalk.on?lime:churned;mesh.visible=show>.01;lime.opacity=show;churned.uniforms.much.value=show
   if(!c||!s||!a||!a.last)return
   const g=c.g[a.index],[du,dv]=g.d,w=Math.min(3.2,g.w*.74)
   const take=a.left<0?near:s[21]-a.left

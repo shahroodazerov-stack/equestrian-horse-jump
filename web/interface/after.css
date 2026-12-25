@@ -62,15 +62,14 @@
 /* The whole table on the same stage, where somebody asks for it. */
 .listed>.body,.final:has(.full)>.body{display:flex;flex-direction:column}
 .after.final:has(.full) .large{font-size:4.6rem}
-.after .full{flex:1;min-height:0;margin:2.4rem 0 1.6rem;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--soft) transparent;font-size:1.2rem;font-weight:500;width:var(--wide);max-width:100%}
+.after .full{flex:1;min-height:0;margin:2.4rem 0 1.6rem;overflow:auto;scrollbar-width:none;background:var(--plate);border-top:1px solid var(--rim);font-size:1.2rem;font-weight:500;width:var(--wide);max-width:100%}
 .after .full .scroll{max-height:none;overflow:visible;margin:0}
 .after .full table{width:100%}
-.after .full :is(td,th){border:0;background:none;padding:.42em 1.1em .42em 0;white-space:nowrap}
+.after .full :is(td,th){border:0;border-bottom:1px solid var(--line);background:none;padding:.42em 1.1em .42em 0;white-space:nowrap}
 .after .full th{position:static}
 .listed .full thead{display:none}
 .after .full :is(td,th):first-child{padding-left:1.2rem;width:3.6rem}
 .after .full tr.me td{background:#fff;color:#0a0c12;font-weight:680}
-.after .full tr.me td:last-child{}
 .after .full :is(p,.tag){margin:.8rem 1.2rem;color:var(--white);white-space:normal}
 .after .full .stages{display:none}
 .numbers{display:flex;gap:0 2.4rem;margin:1.9rem 0 0;line-height:1;white-space:nowrap}

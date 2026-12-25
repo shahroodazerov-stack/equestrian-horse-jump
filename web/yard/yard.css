@@ -12,17 +12,17 @@ body.yard-dark .yard .things,body.yard-dark .yard header :is(p,.names){opacity:0
 /* A name is as large as its length allows. */
 .yard h1[style]{font-size:min(4.4rem,calc(45rem/var(--n)))}
 .yard header{position:absolute;left:var(--edge);right:var(--edge);top:6.2vh;display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem 3rem}
-.yard header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:92%;color:var(--white);line-height:1.15;max-width:none}
-/* The other horses, in one line. The one you see is white. */
-.names{display:flex;margin-right:-.7rem;min-width:0;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
-.names button{flex:none;padding:.4rem calc(.7rem + var(--redge)) .4rem .7rem;margin-left:calc(-1*var(--redge));font-size:1.16rem;font-weight:600;font-stretch:92%;line-height:1.1;color:var(--soft);white-space:nowrap}
-.names button:first-child{margin-left:0}
-.names button[aria-pressed=true]{color:var(--white);font-weight:720}
+.yard header p{margin-top:.8rem;font-size:1.24rem;font-weight:560;font-stretch:96%;color:var(--white);line-height:1.15;max-width:none}
+/* The other horses, in one strip. The one you see is white. */
+.names{display:flex;gap:1px;min-width:0;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+.names button{flex:none;position:relative;padding:.56rem 1rem .6rem;background:var(--plate);border-top:1px solid var(--rim);font-size:1.1rem;font-weight:600;font-stretch:96%;line-height:1.1;color:var(--soft);white-space:nowrap}
+.names button[aria-pressed=true]{color:var(--white);font-weight:760}
+.names button[aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto 1rem 0;height:.16rem;background:var(--white)}
 .names button.here{color:var(--mark)}
 /* The one number of a page. */
 .yard .number{flex:none;display:grid;grid-template-columns:auto auto;column-gap:1rem;align-items:baseline;justify-items:end;text-align:right;font-variant-numeric:lining-nums tabular-nums}
-.yard .number strong{grid-area:1/2;font-size:7.6rem;font-weight:760;font-stretch:92%;letter-spacing:-.02em;line-height:.78;color:var(--white)}
-.yard .number span{grid-area:1/1;font-size:2.6rem;font-weight:700;font-stretch:92%;line-height:1}
+.yard .number strong{grid-area:1/2;font-size:5.6rem;font-weight:900;font-stretch:125%;letter-spacing:-.03em;line-height:.78;color:var(--white)}
+.yard .number span{grid-area:1/1;font-size:2.13rem;font-weight:900;font-stretch:125%;line-height:1}
 .yard .number small{grid-area:2/1/3/3;margin-top:.9rem;font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.15}
 /* The row. The main one large, the things one does with the hands, and small what
    leads on, in two lines where there is no room for one. */
@@ -30,16 +30,15 @@ body.yard-dark .yard .things,body.yard-dark .yard header :is(p,.names){opacity:0
 .yard .bar .actions{flex:1;min-width:0;flex-wrap:nowrap;margin-left:-1.2rem;gap:.2rem}
 .yard .bar .actions>button{flex:none}
 .yard .bar .primary.long{font-size:1.5rem}
-.yard.box .bar .actions>.secondary{padding-inline:.75rem calc(.75rem + var(--redge))}
-.yard.box .bar .actions{flex-wrap:wrap}
-.yard .bar .less{flex:1 1 14rem;display:flex;flex-wrap:wrap;gap:0;margin-left:.3rem;min-width:0}
-.yard .bar .less .secondary{font-size:.86rem;min-height:1.85rem;padding-inline:.3rem calc(.3rem + var(--redge));margin-right:calc(-1*var(--redge))}
-/* Ten words and more still stand on one line. */
-@media (min-width:761px) and (min-aspect-ratio:10/11){
- .yard.box .bar .actions.ample>.secondary{padding-inline:.42rem calc(.42rem + var(--redge))}
- .yard.box .bar .actions.ample .less{margin-left:.1rem}
- .yard.box .bar .actions.ample .less .secondary{font-size:.82rem;padding-inline:.22rem calc(.22rem + var(--redge))}
-}
+/* At the box: what one does with the hands in the first strip, where one can go from here in the second. */
+.yard.box .bar{align-items:flex-end}
+.yard.box .bar .actions{flex-wrap:wrap;gap:1px;margin-left:0}
+.yard.box .bar .primary{align-self:stretch;margin-right:.5rem}
+.yard.box .bar .secondary{min-height:2.7rem;padding-inline:1.05rem;font-size:1.02rem;background:var(--plate)}
+.yard.box .bar .secondary:not(.here){border-top:1px solid var(--rim)}
+.yard .bar .less{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:1px;margin-top:.4rem;min-width:0}
+.yard.box .bar .less .secondary{min-height:2.3rem;font-size:.92rem;color:var(--soft)}
+.yard.box .bar .less .secondary.here{color:var(--mark)}
 .yard .bar .legend{flex:none}
 /* What stands over the row and grows upwards. */
 .yard .floor{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
@@ -71,14 +70,14 @@ body.hc .yard .hung.here b{background:#fff}
 /* While the hands are busy, and what came of it. */
 .yard .tools .secondary[aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto 1rem .3rem;height:.14rem;background:currentColor}
 .yard .tools .secondary{position:relative}
-.yard .said{position:absolute;left:var(--edge);bottom:calc(4vh + 4.4rem);max-width:none;color:var(--white);font-size:1.5rem;font-weight:680;font-stretch:92%;line-height:1.15;opacity:0;transition:opacity .35s}
+.yard .said{position:absolute;left:var(--edge);bottom:calc(4vh + 4.4rem);max-width:none;color:var(--white);padding:.5rem 1rem .56rem;background:var(--plate);border-top:1px solid var(--rim);font-size:1.24rem;font-weight:600;font-stretch:96%;line-height:1.2;opacity:0;transition:opacity .35s}
 .yard .said.on{opacity:1}
 /* It stands on the row of tools, however many lines that takes. */
-.yard .bar .said{left:0;right:0;bottom:calc(100% + .5rem)}
+.yard .bar .said{left:0;right:auto;bottom:calc(100% + .5rem)}
 .yard .lines{position:absolute;left:var(--edge);bottom:4vh;max-width:min(40rem,calc(100vw - 2*var(--edge)));display:grid;gap:.3em}
 .yard .lines p{color:var(--white);font-size:1.32rem;font-weight:600;font-stretch:92%;line-height:1.2;opacity:0;animation:line .3s calc(var(--n)*.35s) forwards}
 .yard .lines .found{font-weight:760}
-.yard .lines .stands{margin-top:.3em;font-size:2.1rem;font-weight:760;font-stretch:92%}
+.yard .lines .stands{margin-top:.3em;font-size:2rem;font-weight:850;font-stretch:125%}
 .yard .lines span{white-space:nowrap;margin-left:.3em}
 @keyframes line{from{opacity:0}to{opacity:1}}
 /* The slate says it itself. Whoever needs larger or stronger letters, or has no
@@ -97,7 +96,7 @@ body.hc .yard header>div{background:#000;padding:.4rem .8rem;margin:-.4rem -.8re
  .yard header{display:block;top:3.4vh}
  .yard h1[style]{font-size:min(2.6rem,calc(100vw/var(--n)));white-space:normal}
  .yard header p{margin-top:.4rem;font-size:1.16rem}
- .yard .names{margin:.5rem 0 0 -.7rem;max-width:calc(100vw - 2*var(--edge) + 1.4rem)}
+ .yard .names{margin:.6rem 0 0;max-width:calc(100vw - 2*var(--edge))}
  .yard .number{position:absolute;right:0;top:4.6rem}
  .yard .number strong{font-size:5.6rem}
  .yard .number small{font-size:1.16rem;margin-top:.7rem}
@@ -106,9 +105,8 @@ body.hc .yard header>div{background:#000;padding:.4rem .8rem;margin:-.4rem -.8re
  .yard .bar .actions{flex:1 1 100%;flex-wrap:wrap;margin-left:-1.2rem;gap:.1rem .2rem}
  .yard .bar .primary{margin-right:60%;white-space:nowrap}
  .yard .bar .primary.long{margin-right:0;max-width:calc(100vw - 2*var(--edge) + 1.8rem);white-space:normal;text-align:left;line-height:1.1}
- .yard .bar .primary+.secondary{margin-left:.5rem}
- .yard .bar .less{margin-left:.6rem;flex-basis:100%}
- .yard .bar .less .secondary{min-height:40px}
+ .yard.box .bar .primary{margin-right:0}
+ .yard.box .bar .less .secondary{min-height:40px}
  .yard .bar .legend{margin-right:-.4rem}
  .yard .said{bottom:calc(2.4vh + 9rem)}
  .yard .lines{bottom:calc(2.4vh + 3.4rem)}
@@ -123,7 +121,8 @@ body.hc .yard header>div{background:#000;padding:.4rem .8rem;margin:-.4rem -.8re
  .yard .number span{font-size:1.9rem}
  .yard .bar{gap:.6rem;bottom:2.6vh}
  .yard .floor{bottom:2.6vh}
- .yard .bar .less .secondary{font-size:.82rem;min-height:1.9rem}
+ .yard.box .bar .less .secondary{font-size:.86rem;min-height:1.9rem}
+ .yard.box .bar .secondary{min-height:2.2rem}
  .yard .said{bottom:calc(2.6vh + 3.2rem);font-size:1.2rem}
 }
 @media(prefers-reduced-motion:reduce){.yard .lines p{animation:none;opacity:1}}

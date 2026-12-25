@@ -33,6 +33,7 @@
 .before .word :is(p,h4,small,dt,dd){color:var(--white)}
 /* The two, and between them what is to be beaten. */
 .before .pairs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:2rem}
+.before .pairs i.team.clear{background:var(--lead);color:#fff}
 .before .pairs i.team{display:inline-block;font-style:normal;font-size:1.12rem;font-weight:700;line-height:1;padding:.42em .7em .46em;margin-bottom:.6rem}
 .before .pairs h2{font-size:1.75rem;font-weight:560;font-stretch:100%;line-height:1}
 .before .pairs h2 small{display:block;font-size:1em;font-weight:560;margin-bottom:.12em}
@@ -57,12 +58,13 @@
 #boards .key span{color:#fff}
 #boards b.up span{animation:before-up .16s cubic-bezier(.2,.8,.3,1)}
 @keyframes before-up{from{transform:translate(-50%,.5em)}}
-.before .bar{position:relative;display:flex;align-items:center;justify-content:center;gap:2rem;min-height:3.6rem;margin-top:1.9rem}
-.before .bar .actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:0;gap:.2rem .3rem}
+/* The choices are in the middle, and move to the left where the keys at the right need the room. */
+.before .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;gap:1.4rem;min-height:3.6rem;margin-top:1.9rem}
+.before .bar .actions{grid-column:2;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin:0;gap:.2rem .3rem}
 .before .bar .primary{font-size:1.9rem;font-weight:850;font-stretch:125%;text-transform:uppercase;min-height:3.4rem;padding-inline:1.5rem;margin-right:.7rem}
 .before .bar .secondary{font-size:1.16rem;font-weight:600;font-stretch:100%;text-transform:none;min-height:3rem;padding-inline:.75rem}
 .before .secondary small{margin-left:.5em;font-size:1em;font-weight:560;text-transform:none;color:var(--soft)}
-.before .bar .legend.prompts{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;margin:0;padding:0;gap:1.3rem}
+.before .bar .legend.prompts{grid-column:3;justify-self:end;display:flex;align-items:center;margin:0;padding:0;gap:1.3rem}
 .before .prompts button{display:flex;align-items:center;font-weight:600;font-size:.95rem;padding:.35em 0;color:var(--white);background:none}
 .before .prompts :is(i.k,i.p){display:contents}
 body:not(.pad) .before i.p,body.pad .before i.k{display:none}
@@ -94,7 +96,7 @@ body:not(.pad) .before i.p,body.pad .before i.k{display:none}
  .before .bar .actions{gap:.1rem .2rem}
  .before .bar .primary{flex-basis:100%;margin:0}
  .before .bar .secondary{min-height:2.6rem;font-size:1.02rem;padding-inline:.7rem}
- .before .bar .legend.prompts{position:static;transform:none;margin-top:.5rem;justify-content:center}
+ .before .bar .legend.prompts{margin-top:.5rem;justify-content:center}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .before{padding:4vh var(--edge) 2.4vh}

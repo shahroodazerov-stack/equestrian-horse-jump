@@ -202,7 +202,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)
-   mark=c.mode===1?undefined:spot(sc)
+   mark=c.mode===1?undefined:spot(sc,c.mode===2||!c.circuit?.sand&&!c.home?'grass':'sand')
    subject(actor.root)
    exposeUnlit(sc)
    sight=onlySeen(sc,land.key,tier.leafShade)

@@ -9,7 +9,7 @@ body.in-flank canvas#arena{transition:opacity .8s}
 .flank footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
 .flank footer button{pointer-events:auto}
 .flank .tall{font-size:1.5rem;font-weight:600;font-stretch:92%;line-height:1;font-variant-numeric:tabular-nums}
-.flank .tall b{font-size:7.4rem;font-weight:740;font-stretch:92%;letter-spacing:-.02em;line-height:.92}
+.flank .tall b{font-size:5.62rem;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:.92}
 .flank .said{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:92%;line-height:1.25;max-width:44rem;opacity:0;transition:opacity .35s}
 .flank .said.on{opacity:1}
 .flank .bar{margin-top:.4rem}

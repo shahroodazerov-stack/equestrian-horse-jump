@@ -18,7 +18,7 @@
 .expecting footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh;pointer-events:none}
 .expecting footer :is(button,input){pointer-events:auto}
 .expecting .tall{font-size:1.5rem;font-weight:600;font-stretch:92%;line-height:1}
-.expecting .tall b{font-size:7.4rem;font-weight:740;font-stretch:92%;letter-spacing:-.02em;line-height:.92}
+.expecting .tall b{font-size:5.62rem;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:.92}
 .expecting .line{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:92%;line-height:1.25;max-width:44rem}
 .expecting .bar{margin-top:.8rem}
 .expecting .bar .pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.3rem;text-align:left}
