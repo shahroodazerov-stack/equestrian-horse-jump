@@ -35,7 +35,8 @@ export type Told={events:readonly RideEvent[],version?:number,at?:(e:RideEvent)=
 // in through the gate, or the prizes are given. `age` counts the seconds of it. `named` is
 // how long ago one has heard who it is, 0 if that is still to come, `lap` how long the lap of honour goes on already, and
 // `quiet` is the salute, or the hymn: whoever stands stays on their feet, and no hand moves.
-export type Scene={what:'arrives'|'prizes',age:number,named?:number,quiet?:boolean,lap?:number}
+// `greeted` is how long ago the rider on the lap put an arm up for them.
+export type Scene={what:'arrives'|'prizes',age:number,named?:number,quiet?:boolean,lap?:number,greeted?:number}
 export const told={of:(_:Float32Array):Told|undefined=>undefined,scene:(_:Float32Array):Scene|undefined=>undefined}
 
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
@@ -79,6 +80,7 @@ export function feel(course:Course|undefined){
      m.hush=scene.quiet?.7:.35;return m
     }
     const lap=scene.lap??t-prizes.lap
+    if(scene.greeted!==undefined&&scene.greeted<9)m.roar=max(.01,scene.greeted)
     m.claps=scene.quiet?.001:.72+.24*ease((t-prizes.salute-.4)/2);m.stands=.46+.46*stake;m.rose=max(0,t-prizes.salute-.3)
     m.beat=scene.quiet?0:ease(lap/1.7);m.time=max(0,lap)/prizes.beat;m.hush=scene.quiet?.95:.55;return m
    }

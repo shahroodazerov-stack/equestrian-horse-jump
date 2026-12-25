@@ -73,9 +73,10 @@ function crew(shot:Shot,c:Course,film:Stock){
  }
 }
 // Whether he comes towards the lens. 400 mm from behind shows only a tail that doesn't get smaller.
-function comes(c:Course,shot:Shot,film:Stock,from:number,to:number){
- const lens=crew(shot,c,film);let good=0,all=0
- for(let t=from;t<=to;t+=24){const e=lens(t),h=film.body(t),a=film.yaw(t),x=e.at[0]-h[0],z=e.at[2]-h[2];all++;if((x*Math.sin(a)-z*Math.cos(a))/Math.hypot(x,z)>.25)good++}
+// With a lower `turned` it is enough that he goes by.
+function comes(c:Course,shot:Shot,film:Stock,from:number,to:number,turned=.25){
+ const lens=!shot.eye&&shot.cam>=tv.fence?crew(shot,c,film):(t:number)=>eyeOf(shot,film,t)!;let good=0,all=0
+ for(let t=from;t<=to;t+=24){const e=lens(t),h=film.body(t),a=film.yaw(t),x=e.at[0]-h[0],z=e.at[2]-h[2];all++;if((x*Math.sin(a)-z*Math.cos(a))/Math.hypot(x,z)>turned)good++}
  return good>=all*.8
 }
 // How much of a stretch of the ride a shot really shows: the horse is in the frame, and
@@ -165,7 +166,7 @@ export function cuts(film:Stock,against=false):Cut[]{
    for(let n=0;n<parts;n++){
     const a=Math.round(back+n*each),b=Math.round(a+each),way=line(a,b)
     const shots:Record<typeof between[number]|'track',()=>Shot>={track:()=>riding.track,corner:()=>corner(c,way,[look(),n===parts-1?want:undefined]).shot,wide:()=>wide(c,way,8.5,2.9).shot,follow:()=>riding.follow,portrait:()=>riding.portrait,stand:()=>riding.stand,long:()=>live.long,rail:()=>live.rail}
-    const free=rested<keyof typeof shots>(against?beside_:between).filter(n=>n==='rail'?along(way):n!=='long'||comes(c,live.long,film,a,b)).map(n=>shots[n]()).filter(q=>q.look!==look())
+    const free=rested<keyof typeof shots>(against?beside_:between).filter(n=>n==='rail'?along(way):n!=='long'||comes(c,live.long,film,a,b)).map(n=>shots[n]()).filter(q=>q.look!==look()&&(!against||comes(c,q,film,a,b,-.4)))
     const pick=free.find(q=>(n<parts-1||q.look!==want)&&shows(c,q,film,a,b)>.93)??free.find(q=>shows(c,q,film,a,b)>.8)
     if(pick){put(a,pick);from=g.from-lead}
    }
