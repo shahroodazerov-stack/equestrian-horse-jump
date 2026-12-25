@@ -130,7 +130,7 @@ const trussed=(o:T.Object3D)=>o instanceof T.Mesh&&o.name==='Stair iron'&&(o.geo
 // How many metres the edge of a shadow grows for each metre between the thing and the sand,
 // for the row on the right and the one on the left: two lamps of a row stand close enough
 // together to leave a dark middle under the belly, and the row across the ring is further off.
-const lampShade=[.15,.24]
+const lampShade=[.06,.11]
 // How much of the sun a rib takes away on a clear day. Old glass scatters a part of the sun,
 // and that part goes round the ribs.
 const ribs=.66
@@ -214,7 +214,7 @@ export function palace(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
    // On a grey day the light still comes from above and a little from the side where the sun
    // stands behind the cloud, so a horse has a wide soft shadow, and the iron a breath of one.
    sun.intensity=1.25;sun.color.setRGB(1,1,.995);sun.shadow.radius=softRadius(.5,sun.shadow.camera);sun.shadow.intensity=.92;if(far)far.shadow.intensity=.30
-  }else{sun.shadow.radius=softRadius(.05,sun.shadow.camera);sun.shadow.intensity=1;if(far){far.shadow.intensity=ribs;far.intensity=0;far.color.setRGB(1,1,1)}}
+  }else{sun.shadow.radius=softRadius(.02,sun.shadow.camera);sun.shadow.intensity=1;if(far){far.shadow.intensity=ribs;far.intensity=0;far.color.setRGB(1,1,1)}}
   if(!r.air&&far)far.shadow.radius=farRadius
   second.shadow.autoUpdate=!!r.air;second.shadow.needsUpdate=true
   const p=r.pane
