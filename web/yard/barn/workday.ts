@@ -13,7 +13,7 @@ type Three=[number,number,number]
 const up=new T.Vector3(0,1,0)
 const feel={
  wall:[.76,.90,1.05] as Three,          // what the photograph is multiplied by. The lime wall comes out white by it
- air:[.72,.94,1.14] as Three,           // and what lies on him from all sides
+ air:[.84,1.07,1.28] as Three,           // and what lies on him from all sides
  key:[.90,1.02,1.16] as Three,strong:1.25, // the sky in the open door, and how much of it
  from:26,high:1.02,                     // it comes from so far beside your shoulder that every rib has a shade
  lamp:.42,at:[-1.05,2.72,.95] as Three  // the lamp: as far behind him, as high and as far on his other side
@@ -27,11 +27,13 @@ export function workday(d:Daylight,brushed=true):Daylight{
  const u=dayIn(d),level=(v:Three):Three=>{const g=.2126*v[0]+.7152*v[1]+.0722*v[2];return v.map(q=>mix(q,g,.55*u)) as Three}
  return {...d,tone:times(level(d.tone),feel.wall,u),around:times(level(d.around),feel.air,u),sun:times(level(d.sun),feel.key.map(v=>v*(brushed?feel.strong:1)) as Three,u),...(brushed?{from:[mix(d.from[0],feel.from,u),mix(d.from[1],feel.high,u)] as [number,number],lamp:Math.max(d.lamp,feel.lamp*u)}:{})}
 }
-const mood:Mood={...moods.barn,fill:.26,punch:[.36,.014],contrast:1.10,colour:1.0}
+const mood:Mood={...moods.barn,fill:.34,punch:[.36,.014],contrast:1.10,colour:1.0}
 // Where he stands to be brushed: how far he is turned in the barn.
 export const stands=-256*Math.PI/180
-// After the barn has been given its light. `side` is the one on which you stand.
-export function worklight(set:Stage,d:Daylight,brushed=true,side=-1){
- if(brushed)set.hangLamp(new T.Vector3(feel.at[0],feel.at[1],-side*feel.at[2]).applyAxisAngle(up,stands))
+// The lamp hangs behind him. `side` is the one on which you stand, and between -1 and 1 you are on the way round.
+export const worklamp=(set:Stage,side=-1)=>set.hangLamp(new T.Vector3(feel.at[0],feel.at[1],-side*feel.at[2]).applyAxisAngle(up,stands))
+// After the barn has been given its light.
+export function worklight(set:Stage,d:Daylight,brushed=true){
+ if(brushed)worklamp(set)
  if(dayIn(d)>0)set.world.userData.mood=mood
 }

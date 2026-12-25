@@ -37,7 +37,7 @@ export const near:readonly (readonly [string,string])[]=[
  // So did the wrinkles that were cut into the sculpture. The muscles have a picture of their own and stay.
  ['hairN=vec3(m,','m*=1.-.86*trunk_;hairN=vec3(m,'],
  // The folds before the blade and the ribs were made for a horse that is seen across the ring.
- ['float g_=.30*exp(-dot(fold_,fold_));hideRise*=1.-g_;hideForm*=1.-.8*g_;','float g_=.86*exp(-.75*dot(fold_,fold_));hideRise*=1.-g_;hideForm*=1.-.8*g_;{vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);hideRise*=1.-.42*exp(-dot(rib_,rib_)*dot(rib_,rib_))*(.55+.9*cloud3(R*vec3(2.3,3.,2.3)+cloudOwn));}'],
+ ['float g_=.30*exp(-dot(fold_,fold_));hideRise*=1.-g_;hideForm*=1.-.8*g_;','fold_*=vec2(.70,.78);float g_=.88*exp(-dot(fold_,fold_));hideRise*=1.-g_;hideForm*=1.-.8*g_;{vec2 rib_=(R.xy-vec2(-.02,1.24))*vec2(2.7,4.6);float few_=exp(-dot(rib_,rib_)*dot(rib_,rib_))*clamp(.62+.75*cloud3(R*vec3(2.3,3.,2.3)+cloudOwn),0.,1.);hideRise*=1.-.86*few_;hideForm*=1.-.62*few_;}'],
  // Summer hair is a centimetre long and fine as silk. Drawn as thick as for the show ring it was plush.
  ['size_=clamp(log2(px/.00042),0.,2.)','size_=clamp(log2(px/.00062),0.,1.6)'],
  ['long_=mix(.00100,.00062,','long_=mix(.00074,.00056,'],
@@ -110,7 +110,7 @@ function dressed(material:Loose['material']):Taught{
     float clear0_=pow(1.-min(1.,1.55*dust_),1.5)*(.34+.66*max(0.,laid_))*(1.-.85*max(0.,-laid_))*(1.-hideHorn)*(1.-.9*hideBare)*(1.-hideVelvet)*(1.-.55*hideWhite)*mix(.45,1.,smoothstep(.45,.95,dustAt.y))*mix(1.,.5,smoothstep(1.04,1.16,restAt.x)*step(1.4,restAt.y));
     if(clear0_>.004){
      vec3 to0_=normalize(vViewPosition),n0_=normalize(mix(normal,normalize(vNormal),.25)),t0_=normalize(strandT-n0_*dot(strandT,n0_)),b0_=cross(n0_,t0_);
-     vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+1.25*hideGlint+.35*hideFine,.12,2.6),skim0_=1.-saturate(dot(n0_,to0_));
+     vec3 hue0_=sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b))));float threads0_=clamp(1.+.78*hideGlint+.25*hideFine,.2,2.2),skim0_=1.-saturate(dot(n0_,to0_));
      vec3 shine0_=vec3(0.);
      #if NUM_DIR_LIGHTS>0
      {vec3 h_=normalize(directionalLights[0].direction+to0_);float a_=dot(t0_,h_),b_=dot(b0_,h_),c_=max(.05,dot(n0_,h_));
@@ -120,7 +120,10 @@ function dressed(material:Loose['material']):Taught{
      #if defined(USE_ENVMAP)&&defined(USE_ANISOTROPY)
       shine0_+=getIBLAnisotropyRadiance(to0_,n0_,.40,b0_,.62)*vec3(.88,1.,1.10)*(.055+.42*skim0_*skim0_*skim0_)*mix(vec3(1.),hue0_,.35)*hideAO;
      #endif
-     reflectedLight.directSpecular+=shine0_*clear0_*threads0_;
+     // The brightest place is still hair and not paint.
+     shine0_/=1.+.85*dot(shine0_,vec3(.3,.6,.1));
+     // Black hair swallows what is wide and keeps what is narrow.
+     reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.46,hideInk);
     }
    }
    vec3 totalDiffuse =`)

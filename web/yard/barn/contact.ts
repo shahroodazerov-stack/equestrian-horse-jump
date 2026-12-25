@@ -28,7 +28,7 @@ const lasts=1.55,shiver=`uniform vec4 jerkAt_;uniform float since_;
    // The folds stand across the pull. They lean, they fork and they end, as folds do.
    float w=sn_(p*vec3(17.,11.,17.)+n*5.),q=(p.x+.34*p.y+.030*(w-.5)+.010*sin(t*44.)*(1.-t))/.0245,f=.5+.5*sin(6.2832*q+4.*sn_(p*vec3(9.,23.,9.)+3.+n));
    f=f*f*(3.-2.*f);float b=smoothstep(.22,.66,sn_(p*vec3(23.,13.,23.)+7.+n*3.));
-   o.x+=jerkAt_.w*e*.0036*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.34*(1.-f)*b;
+   o.x+=jerkAt_.w*e*.0026*f*b;o.y+=jerkAt_.w*e*.0075*sin(t*44.);o.z+=jerkAt_.w*e*.22*(1.-f)*b;
   }
   return o;
  }
