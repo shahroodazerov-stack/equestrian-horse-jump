@@ -20,7 +20,7 @@ const back=19.5
 export const lasts=7
 // The simulation knows no ground outside the boards, so there he rides so many metres
 // further in, and is seen where he belongs.
-const inward=24
+const deep=24
 // The gate belongs to the arena, the start line to the course. Where the two lie side
 // by side he stops at the start, otherwise he turns along the boards towards it and the
 // picture leaves him on his way.
@@ -31,8 +31,11 @@ export class RideIn{
  // Ticks since the first picture.
  ticks=0
  private readonly end?:P
- constructor(wasm:WebAssembly.Module,readonly course:Course,horse:number,version:number,mount?:Run['rec']['mount']){
-  const [x,y0]=course.spawn,y=y0+inward,a=course.yaw,gate=entryOf(course),from:P=[gate,y-back],post=inward-61
+ private readonly inward:number
+ constructor(wasm:WebAssembly.Module,readonly course:Course,horse:number,version:number,mount?:Run['rec']['mount'],
+  // So many metres further down the lane he begins.
+  further=0){
+  const inward=this.inward=deep+further,[x,y0]=course.spawn,y=y0+inward,a=course.yaw,gate=entryOf(course),from:P=[gate,y-back-further],post=inward-61
   this.end=beside(course)?[x,y]:undefined
   const run=this.run=new Run(wasm,{...bare(course),spawn:from,yaw:0},horse,0,0,0,undefined,{version,mount}),s=run.s
   // Straight down the lane, then to the place and the direction in which the ride begins.
@@ -57,9 +60,9 @@ export class RideIn{
  }
  get left(){const s=this.run.s;return !this.end?Infinity:hypot(this.end[0]-s[1],this.end[1]-s[2])*(s[2]>this.end[1]?-1:1)}
  // Each event at the place where it is seen. On his own feet he needs longer to stand still.
- tick(heard:(e:RideEvent)=>void){this.ticks++;const d=this.left,[walk,halt]=this.run.version>=ownBody?[6.4,4.2]:[2.6,.8];this.ride(d>walk?2:d>halt?1:0,e=>heard({...e,v:e.v-inward}))}
+ tick(heard:(e:RideEvent)=>void){this.ticks++;const d=this.left,[walk,halt]=this.run.version>=ownBody?[6.4,4.2]:[2.6,.8];this.ride(d>walk?2:d>halt?1:0,e=>heard({...e,v:e.v-this.inward}))}
  // What is drawn, `part` of a tick after the last one.
- sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[2]-=inward;return s}
+ sample(part:number){const s=this.shown;s.set(this.pose.sample(this.run.s,part));s[2]-=this.inward;return s}
  private readonly shown=new Float32Array(stateSize)
 }
 // The lens stands inside the ring, low and near the way in, and looks at the gate.
