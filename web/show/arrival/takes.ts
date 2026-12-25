@@ -77,14 +77,15 @@ function usual(c:Course,floor:Place['floor']):Known{
 export function knownTake(c:Course,p:Place,q:Known|undefined=c.mode===2?p.known[0]:p.known[1]??p.known[0]):Take|undefined{
  const {floor}=p,k:Known=q??usual(c,floor)
  // How much of the picture it takes: six tenths of its height or nine of its width.
- const fills=(away:number)=>2*atan(max(k.tall/.62/2,k.half/.9/p.aspect)/away)/rad
+ // Of a long low row its middle is enough, or it is a line on the horizon.
+ const broad=min(k.half,2.2*k.tall+.4*max(0,k.half-2.2*k.tall)),fills=(away:number)=>2*atan(max(k.tall/.62/2,broad/.9/p.aspect)/away)/rad
  // From the near end of a ring. What lies far behind the stands comes close in a long lens, and
  // the rows in front of it go past.
  const near=k.from?hypot(k.at[0]-k.from[0],k.at[2]-k.from[2]):max(20,hypot(k.at[0],k.at[2])-45),whole=fills(near)
  const move:Move=k.move??(c.mode!==2&&near>110&&whole<36?k.half>k.tall?'slide':'rise':k.tall>15&&(k.from||whole>30)?'tilt':'push')
  const wide=slim(k.fov??(move==='tilt'?50:k.from||c.mode!==2?max(k.from?22:18,min(40,whole)):34),p.aspect),half=tan(wide*rad/2),low=k.at[1]-k.tall/2,top=low+k.tall
  const dolly=(e:At,go:number,by:number,up=0):At=>{const a=dir(e,k.at);return [e[0]+sin(a)*go-cos(a)*by,e[1]+up,e[2]+cos(a)*go+sin(a)*by]}
- const want=max(k.tall/(move==='tilt'?1.1:.62)/2/half,k.half*2/.9/2/half/p.aspect)
+ const want=max(k.tall/(move==='tilt'?1.1:.62)/2/half,broad*2/.9/2/half/p.aspect)
  let at=k.from,price=1e9
  if(!at){
   const wild=c.mode===2,[mx,mv]=wild?[k.at[0],-k.at[2]]:[0,0],[wx,wv]=wild?[want*1.5,want*1.5]:[34,50]
@@ -104,11 +105,16 @@ export function knownTake(c:Course,p:Place,q:Known|undefined=c.mode===2?p.known[
  const from=at,a=dir(from,k.at),away=hypot(k.at[0]-from[0],k.at[2]-from[2])
  // From where the lens has found room it may be longer than was thought.
  const fov=k.from||k.fov||c.mode===2?wide:min(wide,max(18,fills(away)))
+ // Half the height of the picture out there. The top of what is known stands a fifth below the
+ // edge, and not in the middle under an empty sky: the name of the place covers what lies low.
+ // Something flat stands a third below it, or the picture is all sand.
+ const high=away*tan(fov*rad/2),above=.3+.3*max(0,min(1,(k.tall/high/2-.15)/.4)),still=min(k.at[1],top-above*high)
  return {name:'known',long:3.2,see(t){
   const u=smooth(t),go=move==='push'?goes*(u-.5):move==='tilt'?.8*u:0,by=move==='slide'?goes*(u-.5):0,up=move==='rise'?2.6*u:0
   const eye=dolly(from,go,by,up)
-  // A tilt begins at the top and comes down until the foot of it stands in the picture.
-  const aim=move==='tilt'?mix(top-(top-low)*.12,low+(top-low)*.3,ease(t*1.12)):k.at[1]
+  // A tilt begins at the top and comes down until the foot of it stands in the picture. What
+  // fits into the picture as a whole only settles in it.
+  const aim=move!=='tilt'?still:k.tall>1.7*high?mix(top-.66*high,low+k.tall*.3,ease(t*1.12)):top-(above+mix(-.16,.06,ease(t*1.12)))*high
   return {at:eye,to:[k.at[0]-cos(a)*by*.4,aim,k.at[2]+sin(a)*by*.4],fov,focus:sqrt(away*away+(aim-eye[1])**2),open:.006}
  }}
 }
