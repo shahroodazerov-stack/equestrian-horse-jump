@@ -806,7 +806,7 @@ export const designs:Record<number,Design[]>={5:[
   [water()],
   [ox(10,.95,2,{part:1}),up(11,2,{strides:1,part:2,more:.35})],
   [up(3,3),ox(3,1.04,6,{strides:6})],
-  [ox(1,1.12,4)],
+  [ox(1,1.1,4)],
   [up(9,0,{part:1}),up(11,0,{strides:1,part:2}),ox(11,.95,0,{strides:2,part:3})],
   [up(0,5)]]},
  {id:'gp114s',question:'Six fences are easy to ride fast. The double comes at 7, when you have forgotten how to wait.',name:'Jenisch sprint',mode:3,lines:[
