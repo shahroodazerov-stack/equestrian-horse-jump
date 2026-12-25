@@ -2424,7 +2424,8 @@ export default {
  "Report":"Bericht",
  "Practice options":"Möglichkeiten zum Üben",
  "Course record by {0} s":"Parcoursrekord um {0} s",
- "{0}, all of them standing":"{0}, alle stehen noch",
+ "{0} of {1} standing":"{0} von {1} stehen",
+ "{0} of {1} squeezes on the beat":"{0} von {1} Mal im Takt getrieben",
  "{0} s inside the time allowed":"{0} s unter der erlaubten Zeit",
  "The week":"Die Woche",
  // web/interface/ahead.ts
