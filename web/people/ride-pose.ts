@@ -24,7 +24,7 @@ import {early,flightBefore,fromBehind,habits,leadOf,landingWave} from './ride-be
 import type {Looking} from './ride-look'
 import {answerOf} from './ride-aids'
 import {bearingOf,bearsOf,louder} from './ride-state'
-import {standing} from './ride-light'
+import {mannered,standing,standsFrom} from './ride-light'
 import {bell} from '../horse/reactions'
 import {blank as unmoved,endOf,faceAt} from './ride-face'
 import {patAt} from './ride-pat'
@@ -178,15 +178,15 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
   // What his face does: ride-face.ts.
   const mien=told?faceAt(told,s[0],s,who,t):unmoved()
-  // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left. From version 26 on, and
+  // A hand on the neck after the last fence: ride-pat.ts. Marcus pats with his left. From standsFrom on (ride-light.ts), and
   // whenever a film asks for it, there is more: ride-moments.ts.
-  const end=told&&!dress&&!fall&&!salute&&!stands?endOf(told,s[0],s):undefined,played=root.userData.moment as Asked|undefined,asked=played??(revision>=26&&end&&told?.c?earned(told,s[0],end):undefined),act=asked&&!fall&&!stands?actOf(asked,who):undefined,pat=!asked&&end&&end.last<9?patAt(end.last,end.clean):undefined,patHand=who===1?0:1,by=sx[patHand]
+  const end=told&&!dress&&!fall&&!salute&&!stands?endOf(told,s[0],s):undefined,played=root.userData.moment as Asked|undefined,asked=played??(revision>=standsFrom&&end&&told?.c?earned(told,s[0],end):undefined),act=asked&&!fall&&!stands?actOf(asked,who):undefined,pat=!asked&&end&&end.last<9?patAt(end.last,end.clean):undefined,patHand=who===1?0:1,by=sx[patHand]
   // Leg, reins and weight of the player: ride-aids.ts. Undefined in every ride before version 25.
   const aid=dress||fall||salute||stands?undefined:look.rider?.aids
   // The same gait as the horse shows, or he posts to the trot of a horse that has struck off.
   const pace=way as Going|undefined,gait=revision<25?gaits(speed):gaitsOf(s,revision,pace?.asked,pace?.stop,pace?.ran)
   // How far he stands in the irons between the fences: ride-light.ts.
-  const light=revision>=26&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend):undefined
+  const light=revision>=standsFrom&&!dress&&!xc&&!salute&&!fall&&!stands?standing(s,aid,bearsOf(s,1,told?.events),who,bend):undefined
   if(light&&act)light.up=Math.max(light.up*(1-.8*act.long),act.up)
   const crouch=xc&&revision>=25?gait.gallop:0,sit=seatOf({light,mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined})
@@ -216,7 +216,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    sit.slack*=1-does.stretch
   }
   // How the horse goes, in his back and his arms: ride-state.ts.
-  const how=revision<25||dress||fall||salute?undefined:bearsOf(s,1-flying,told?.events),said=how&&bearingOf(how,phase,gait.canter,s[0]/120,who),bears=said&&light?louder(said,how!,phase,gait.canter,s[0]/120):said
+  const how=revision<25||dress||fall||salute?undefined:bearsOf(s,1-flying,told?.events),said=how&&bearingOf(how,phase,gait.canter,s[0]/120,who),bears=said&&light?mannered(louder(said,how!,phase,gait.canter,s[0]/120),light,phase,gait.canter):said
   if(bears){
    sit.pelvis+=bears.pelvis;sit.chest+=bears.chest;sit.ahead+=bears.ahead;sit.lift+=bears.lift;sit.head+=bears.head;sit.heel+=bears.sole
    behind.roll*=bears.swing;behind.turn*=bears.swing;for(const i of [0,1]){behind.elbow[i]*=bears.quiet;behind.calf[i]*=bears.quiet}
@@ -227,7 +227,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(act){sit.pelvis+=act.pelvis;sit.chest+=act.chest;sit.lift+=act.lift;sit.head+=.25*act.nod;sit.slack=Math.max(sit.slack,.6*act.long)}
   if(pat){sit.pelvis+=.17*pat.lean;sit.chest+=.36*pat.lean;sit.slack=Math.max(sit.slack,.5*pat.off)}
   // A knee keeps a bend to spring with: he never stands higher than that over the saddle.
-  if(light&&sit.lift>.07)sit.lift=mix(.07+.055*Math.tanh((sit.lift-.07)/.055),sit.lift,flying)
+  if(light&&sit.lift>.055)sit.lift=mix(.055+.055*Math.tanh((sit.lift-.055)/.055),sit.lift,flying)
   const seat=apply(V(SEAT[0]+sit.ahead,SEAT[1]+sit.lift,across+(j_?.across??0)+(does?.across??0)+(bears?.across??0)),spine)
   // The saddle begins lifting first. Hip and elbows take the rest as the ballistic part
   // of the flight starts.

@@ -93,10 +93,11 @@ export function seatOf(r:Riding):Seat{
   // has fallen. As it comes up he folds and gives way backwards, as it falls he opens, and so
   // the helmet stays where it is. Hip, loin and shoulders do it one after the other.
   const {up,lean,gap,hinge,loin,back}=r.light,u=up*canter,on=u*active,high_=1.15*Math.tanh(bob/.115),late=carriage*cos(phase-5.35)
-  const open=.115*hinge*(.62*high_+.38*late),rounded=high+gap+.012*carriage-.46*bob-.018*(1-loin)*high_
+  const open=.115*hinge*(.62*high_+.38*late),rounded=high+gap+.006*carriage-.41*bob-.018*(1-loin)*high_
   pelvis+=on*(lean+open+.6*rock(LAG.pelvis)-.02);chest+=on*(lean+(1-loin)*open+.03*(1-u))
-  high=mix(high,.5*(rounded+Math.sqrt(rounded*rounded+.0001)),clip(on));ahead+=on*(-.030-back-.13*lean-.026*hinge*high_-.012*late)
-  sole+=on*(.05-.05*high_);head+=on*(-.30*lean-.35*(1-loin)*open)
+  high=mix(high,.5*(rounded+Math.sqrt(rounded*rounded+.0001)),clip(on));ahead+=on*(-.056-back-.13*lean-.024*hinge*high_-.011*late)
+  // The heel under the hip and not behind it: the lower leg hangs at the girth.
+  shin+=.36*on;sole+=on*(.07-.05*high_);head+=on*(-.30*lean-.35*(1-loin)*open)
  }
  const go=(q:number,w:number)=>{
   if(w<=0)return
