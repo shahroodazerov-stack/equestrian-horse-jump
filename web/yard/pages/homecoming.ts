@@ -52,7 +52,7 @@ function watched(){
 }
 function says(k:Said,loud:number,pan:number){
  const h=hear;if(!h)return
- if(k==='call')h.call(pan);else if(k==='answer')h.answer(loud);else if(k==='nicker')h.answer(.4+.5*loud,-.35)
+ if(k==='call'){h.call(pan);later(5200,()=>hear?.dog())}else if(k==='answer')h.answer(loud);else if(k==='nicker')h.answer(.4+.5*loud,-.35)
  else if(k==='step')h.hoof('stone',loud,pan);else if(k==='ramp')h.hoof('wood',Math.min(1,.35+loud),pan)
  else if(k==='bolt')h.play('bolt2',.8,-.2);else if(k==='scrape')h.rustle(1,pan);else if(k==='down')h.thud(loud,pan)
  else if(k==='grunt'){h.rustle(.9*loud,pan);h.play('blow',.45*loud,pan,.72)}else if(k==='up'){h.thud(.7,pan);h.rustle(1,pan)}
@@ -110,7 +110,7 @@ onScreen(id,{open:()=>{if(then)open()},frame(now,dt){
   hear?.bed('wind',s.place==='ramp'||s.place==='yard'?.5:black?.1:.2);hear?.bed('chew',black?1:s.doing==='eats'&&s.phase>1.2?.8:0)
   if(black)return
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight);play.draw(innerWidth,innerHeight);app.pendingDraw=firstView(app.view.r);return}
- if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('nightyard-dark');app.lastView=0}
+ if(!showing){if(!canDraw())return;discardDraw();showing=true;hear?.cools();canvas.classList.remove('away');document.body.classList.remove('nightyard-dark');app.lastView=0}
  if(now-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();play.draw(innerWidth,innerHeight);app.lastView=now
  if(software)app.pendingDraw=firstView(app.view.r)

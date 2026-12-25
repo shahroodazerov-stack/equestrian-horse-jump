@@ -19,7 +19,8 @@ assert.deepEqual(page,tool);assert.deepEqual(numbers(cut(narrowPars,'float on','
 
 // Eyes, ears, forehead and neck stay where they were.
 for(const [x,y] of [fit.eye,fit.ear,fit.jaw,[1.30,1.955],[.8,1.7],[0,1.2]])assert.ok(Math.abs(narrow(x,y)-1)<.03,`${x} ${y} ${narrow(x,y)}`)
-assert.ok(narrow(1.32,1.66)<.90&&narrow(fit.bit[0],fit.bit[1])<.95);assert.ok(narrowed(fit.bit)[2]>fit.bit[2]&&narrowed(fit.bit)[0]===fit.bit[0])
+// Between the crest and the nostrils it may not fall in: there he looked melted. The sides run straight down (slice 17).
+assert.ok(narrow(1.29,1.70)>1&&narrow(1.32,1.66)>.95&&narrow(1.38,1.58)<.92&&narrow(fit.bit[0],fit.bit[1])<.95);assert.ok(narrowed(fit.bit)[2]>fit.bit[2]&&narrowed(fit.bit)[0]===fit.bit[0])
 const model=await mare(false),skin=(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry.attributes.position
 const wide=(x:number,y:number,r=.02)=>{let z=0;for(let i=0;i<skin.count;i++)if(Math.hypot(skin.getX(i)-x,skin.getY(i)-y)<r)z=Math.max(z,Math.abs(skin.getZ(i)));return z}
 const eyes=wide(fit.eye[0],fit.eye[1]),cheek=wide(1.33,1.65,.03),lips=wide(1.33,1.52,.03),muzzle=wide(1.41,1.50,.03)

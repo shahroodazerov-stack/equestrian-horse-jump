@@ -3,6 +3,7 @@ import type {Hit} from '../impacts'
 import {hoofTake} from '../impacts'
 import {mix,type Takes} from './takes'
 import type {Answer} from './answers'
+import {his,nobody} from './lungs'
 // What a hit sounds like in recorded takes. `level` is the loudness in dB that a
 // hit of level 1 has in the mix, whatever the take was recorded at. Hooves stay
 // where the computed ones were. The rail stands well above them: a knock is
@@ -44,14 +45,15 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   return list
  }
  if(kind==='breath'){
+  const {rate:own,edge,own:who}=h.lungs??nobody,one=(group:string,count:number)=>takes.pick(group,at,count,0,h.lungs?his(who,at,count):undefined)
   // Long and slow, with loose nostrils.
-  if(h.how==='blow')return [{group:'blow',take:takes.pick('blow',at,6),level:-4,rate:.92+.1*near(at),after:.05}]
-  if(h.how==='huff')return [{group:'huff',take:takes.pick('huff',at,8),level:-4,rate:.95+.12*near(at),after:0}]
-  if(h.how==='snort')return [{group:'snort',take:takes.pick('snort',at,6),level:-4,rate,after:0}]
-  if(h.how==='grunt')return [{group:'grunt',take:takes.pick('grunt',at,6),level:-4,rate:.94+.12*near(at),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9,after:.07,cut:3e3}]
+  if(h.how==='blow')return [{group:'blow',take:one('blow',6),level:-4,rate:own*(.92+.1*near(at)),after:.05}]
+  if(h.how==='huff')return [{group:'huff',take:one('huff',8),level:-4,rate:own*(.95+.12*near(at)),after:0}]
+  if(h.how==='snort')return [{group:'snort',take:one('snort',6),level:-4,rate:own*rate,after:0}]
+  if(h.how==='grunt')return [{group:'grunt',take:one('grunt',6),level:-4,rate:own*(.94+.12*near(at)),after:.05},{group:'puff',take:takes.pick('puff',at,28),level:-10,rate:.9*own,after:.07,cut:3e3*edge}]
   // Hard work opens the nostrils: brighter and longer. An easy canter is a soft huff.
   const work=h.work??.5
-  return [{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:1900+5200*work}]
+  return [{group:'puff',take:takes.pick('puff',at,28),level:-7+2.5*near(at),rate:own*(.9+.16*near(at+5))*(1.06-.1*work),after:0,cut:edge*(1900+5200*work)}]
  }
  if(kind==='leather'){
   if(h.how==='heave')return [{group:'heave',take:takes.pick('heave',at,8),level:-4,rate:.94+.12*near(at),after:0}]
@@ -62,11 +64,12 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   if(h.how==='lift')return [creak(-4,.78,1500)]
   // In the air the girth and the flaps stretch, long and low.
   if(h.how==='air')return [creak(-3,.77,1900),{group:'heave',take:takes.pick('heave',at+under,8),level:-11,rate:.8,after:.05,cut:1300}]
+  // It comes in every stride, so it stays under the hooves: one looks for it and finds it.
   // A leg in time is a boot that closes round him, and all of him takes it up. One
   // that comes too late or too early slaps on leather.
   if(h.how==='leg'){
-   const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at+under,10),level:-10-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
-   return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+under,8),level:-9,rate:.86,after:.02,cut:1800}]:[thud,creak(-7,1.35,5200,.01)]
+   const good=h.good??0,thud:Layer={group:'thud',take:takes.pick('thud',at+under,10),level:-14-3*(1-good),rate:(1.3-.45*good)*(.96+.08*near(at)),after:0,cut:2600-1900*good}
+   return good>.5?[thud,{group:'heave',take:takes.pick('heave',at+under,8),level:-12.5,rate:.86,after:.02,cut:1800}]:[thud,creak(-9,1.35,5200,.01)]
   }
   // He throws his head up against the hand: the bit and all its rings.
   if(h.how==='caught')return [{group:'ring',take:takes.pick('ring',at+under,14),level:-3,rate:.9+.08*near(at+4),after:0},creak(-6,1.3,5200,.012)]
@@ -75,7 +78,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
   // The rider is pushed into the front of the saddle, and it takes the weight back when he stands.
   if(h.how==='brace')return [creak(-5,.86,2600,digs),{group:'heave',take:takes.pick('heave',at+under,8),level:-4,rate:.84,after:h.late??0,cut:2600}]
   // Thin leather, and the bit moves in his mouth.
-  if(h.how==='rein')return [creak(-5,1.22,5200),{group:'ring',take:takes.pick('ring',at+under,14),level:-11-5*near(at)**2,rate:.94+.1*near(at+4),after:.03}]
+  if(h.how==='rein')return [creak(-8,1.22,5200),{group:'ring',take:takes.pick('ring',at+under,14),level:-14-5*near(at)**2,rate:.94+.1*near(at+4),after:.03}]
   const list:Layer[]=[{group:'creak',take:takes.pick('creak',at,14),level:-3-7*near(at),rate:rate*(.92+.16*near(at+3)),after:.01,cut:h.landed?undefined:3600}]
   if(h.landed)list.push({group:'iron',take:takes.pick('iron',at,6),level:-5-5*near(at+1),rate:.94+.12*near(at+2),after:.045})
   return list

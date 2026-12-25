@@ -5,13 +5,13 @@ import {counted,language,tr} from '../../content/text'
 import {order,placeOf,programs,type Rival,type Session} from '../competition'
 import {overTime} from '../judging'
 import {parts} from './names'
+// `apart`: across country, how far from the time allowed. It stands where the gap to the leader does.
 // `status`: how the ride of somebody without a result ended, if it is not the last one ridden.
-export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number,gap?:string}
+export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean,status?:number,apart?:string}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
-// riders out, so nobody counts in it. `high`: percent, where more is better. `near`: across
-// country, where the time in a row is the distance to the time allowed, and what that means.
-export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean,near?:string}
+// riders out, so nobody counts in it. `high`: percent, where more is better.
+export type Standing={rows:Row[],open:boolean,waiting?:boolean,points?:boolean,high?:boolean,cut?:boolean}
 // The list of a championship. Whoever came home and is not among those who ride on keeps
 // the result, without a place. How long a dressage test took says nothing about it.
 export function roundRows(q:Session,horse:string):Row[]{

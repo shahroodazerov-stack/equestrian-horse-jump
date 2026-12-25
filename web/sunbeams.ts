@@ -38,3 +38,25 @@ export function sunbeams(root:T.Object3D,r:Relief,trees:readonly {x:number,z:num
    }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Sunbeams';o.frustumCulled=false;o.renderOrder=7;root.add(o)
 }
+
+// Gaps in the roof. The crowns that throw the shade are flat pictures, and in a closed wood they lie one over the other
+// until not a ray comes through. Along one ray of the sun all of them are open at the same place: whatever lies on it asks
+// for the same point of one pattern, so a spot of light reaches the ground, blurred by the height it fell from. The crowns
+// rock, and the spots with them. Without sun there is no shadow map, and no spot.
+export function skylights(root:T.Object3D,sun:T.Vector3,clock:T.IUniform<number>,size:number,share:number){
+ const l=Math.hypot(sun.x,sun.z)||1,ray={value:new T.Vector4(sun.x/Math.max(.12,sun.y),sun.z/Math.max(.12,sun.y),sun.x/l,sun.z/l)},kind={value:new T.Vector3(1/size,Math.max(.35,sun.y),share)}
+ root.traverse(o=>{
+  const m=(o as T.Mesh).customDepthMaterial as T.MeshDepthMaterial|undefined;if(!m||!/^Trees · (?!hazel|briar|azalea|banana|treefern|bush)/.test(o.name)||m.userData.open)return
+  const was=m.onBeforeCompile,key=m.customProgramCacheKey();m.userData.open=true
+  m.onBeforeCompile=(s,r)=>{was.call(m,s,r);Object.assign(s.uniforms,{sunRay:ray,gapKind:kind,gapClock:clock})
+   s.vertexShader='uniform vec4 sunRay;varying vec3 gap_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ngap_=vec3(transformed.xz-sunRay.xy*transformed.y,position.y);')
+   s.fragmentShader=`uniform vec4 sunRay;uniform vec3 gapKind;uniform float gapClock;varying vec3 gap_;
+    float gapHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float gapNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(gapHash(i),gapHash(i+vec2(1.,0.)),f.x),mix(gapHash(i+vec2(0.,1.)),gapHash(i+1.),f.x),f.y);}
+    bool gapAt(vec2 u){vec2 a=sunRay.zw,p=vec2(dot(u,a)*gapKind.y,dot(u,vec2(-a.y,a.x)))*gapKind.x,i=floor(p);float many=gapKind.z*(.35+1.5*smoothstep(.30,.72,gapNoise(p*.21+3.)));
+     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=i+vec2(x,y);if(gapHash(c+9.)>many)continue;float h=gapHash(c+5.),b=.17+.33*h*h;vec2 d=p-c-.5-.8*(vec2(gapHash(c),gapHash(c+17.))-.5)-.045*vec2(sin(gapClock*.9+h*40.),cos(gapClock*.7+h*23.));float t=atan(d.y,d.x);b*=1.+.22*sin(t*3.+h*50.)+.12*sin(t*5.+h*90.);if(dot(d,d)<b*b)return true;}
+     return false;}
+`+s.fragmentShader.replace('#include <alphatest_fragment>','if(gap_.z>.24&&gapAt(gap_.xy))discard;\n#include <alphatest_fragment>')}
+  m.customProgramCacheKey=()=>key+' with gaps';m.needsUpdate=true
+ })
+}

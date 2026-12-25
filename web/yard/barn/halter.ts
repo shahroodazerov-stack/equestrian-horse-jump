@@ -12,13 +12,14 @@ const where=[1.236,1.751,.108] as const,runs=[-.275,.924,.265] as const
 const feel={stands:.0200,wide:.056,far:.135} // metres it stands off him, how far that goes along it, and beyond which nothing moves
 // The headcollar goes with the bone of the head, and the skin behind his jaw with the neck. When he
 // turns, a finger's breadth of skin comes over the strap there and it ended in the middle of his
-// cheek. So it is drawn as if it lay that much nearer, except where a hand goes round it.
-const over=.024,buckles=new WeakMap<T.Material,T.Material>()
+// cheek. So it is drawn as if it lay that much nearer, except where a hand goes round it. Behind his jaw,
+// where the strap comes round to its ring, the skin of the throat is thicker, and there it is some more.
+const over=.024,jaw=.020,buckles=new WeakMap<T.Material,T.Material>()
 function above(m:T.Material){
  const had=buckles.get(m);if(had)return had
  const c=m.clone(),key=m.customProgramCacheKey;buckles.set(m,c)
  c.onBeforeCompile=(s,r)=>{m.onBeforeCompile(s,r);s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-  {float free_=smoothstep(.11,.17,distance(vec3(position.xy,abs(position.z)),vec3(${where.map(v=>v.toFixed(3)).join()})));vec4 near_=projectionMatrix*vec4(mvPosition.xyz*(1.-${over}*free_/max(.1,length(mvPosition.xyz))),1.);gl_Position.z=near_.z/near_.w*gl_Position.w;}`)}
+  {float far_=distance(vec3(position.xy,abs(position.z)),vec3(${where.map(v=>v.toFixed(3)).join()})),free_=smoothstep(.11,.17,far_)*${over.toFixed(3)}+smoothstep(.15,.21,far_)*${jaw.toFixed(3)}*smoothstep(1.24,1.17,position.x);vec4 near_=projectionMatrix*vec4(mvPosition.xyz*(1.-free_/max(.1,length(mvPosition.xyz))),1.);gl_Position.z=near_.z/near_.w*gl_Position.w;}`)}
  c.customProgramCacheKey=()=>key.call(m)+'-worn';return c
 }
 // One for his own head, and on it.
