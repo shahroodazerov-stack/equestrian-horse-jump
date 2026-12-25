@@ -44,15 +44,15 @@ const pars=`
   sum.directDiffuse+=full*soft*terminator(c,w)*albedo_*.31831;
   // Light that has crossed the rim of a finger or the skin between thumb and hand.
   float back=max(0.,-dot(Ng_,L));sum.directDiffuse+=full*thin_*thin_*(back*.8+.02)*(1.-shut_)*mix(.25,1.,shadow)*vec3(.030,.0068,.003)*(1.-.75*deep_);
-  float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f0=mix(.028,.046,nail_),f=f0+(1.-f0)*pow(1.-lh,5.),a=rough*rough;
-  float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.14+.20*oil_+.35*nail_);
+  float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.),f0=mix(.028,.040,nail_),f=f0+(1.-f0)*pow(1.-lh,5.),a=rough*rough;
+  float s=mix(lobe(clamp(a*1.35,.05,1.),nh,nv,nl),lobe(clamp(a*.55,.018,1.),nh,nv,nl),.14+.20*oil_+.10*nail_);
   sum.directSpecular+=lit*nl*f*s*dull_;
   // Down catches light along the outline.
   sum.directDiffuse+=lit*pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L))*vec3(.034,.029,.025)*(1.-nail_);
  }`
 export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0}),deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
- const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.16,.075,.04)},strain={value:.6},dust={value:0},closed={value:0}
+ const flex={value:new Float32Array(flexed)},away={value:new T.Vector4(0,1,0,0)},beside={value:new T.Vector3(.42,.24,.15)},strain={value:.6},dust={value:0},closed={value:0}
  const {pigment,relief,veins,shade}=maps!
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{pigment:{value:pigment},relief:{value:relief},veins:{value:veins},shade:{value:shade},tone_:{value:new T.Vector3(...tone)},deep_:{value:deep},strain_:strain,away_:away,beside_:beside,dust_:dust,flex_:flex,closed_:closed})
@@ -86,7 +86,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     // Dust out of a coat: greyer, and it stays where the skin is not smooth.
     {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;}
     albedo_=clamp(albedo_,0.,.90);diffuseColor.rgb=albedo_;`)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.70,.37,oil_),.26,nail_*(1.-.5*rim_));')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.70,.37,oil_),.40,nail_*(1.-.4*rim_));')
    .replace('#include <normal_fragment_maps>',`
     Ng_=normalize(vNormal)*(gl_FrontFacing?1.:-1.);
     {
@@ -104,7 +104,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      curve_=clamp(length(fwidth(Ng_))/max(length(fwidth(vViewPosition)),1e-6)*.001,.012,.16);
     }`)
    .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
-    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','{vec3 s_=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);float f_=free_(normalize(mix(normal,Ng_,.5)),-.85,.95);irradiance+=mix(dot(s_,vec3(.33))*beside_,s_,f_);}'))
+    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','{vec3 s_=vec3(soft_(normalize(mix(normal,Ng_,.7))).r,soft_(normalize(mix(normal,Ng_,.35))).g,soft_(normal).b);float f_=free_(normalize(mix(normal,Ng_,.6)),-1.15,.80);irradiance+=mix(dot(s_,vec3(.33))*beside_,s_,f_);}'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open_*(1.-.80*shut_),.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
@@ -117,7 +117,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
  const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
  fluff.onBeforeCompile=s=>{
   s.vertexShader='varying vec2 hair_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nhair_=uv;')
-  s.fragmentShader='varying vec2 hair_;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.a*=(.14+.24*fract(hair_.x*37.))*smoothstep(1.,.55,hair_.y);')
+  s.fragmentShader='varying vec2 hair_;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.a*=(.20+.28*fract(hair_.x*37.))*smoothstep(1.,.55,hair_.y);')
  }
  fluff.customProgramCacheKey=()=>'own-hair-1'
  return {material:m as T.Material,fluff:fluff as T.Material,
