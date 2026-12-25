@@ -159,7 +159,7 @@ export async function open(canvas:HTMLCanvasElement){
    // Trees and flower beds change their detail a little late, so that nothing
    // flickers in a ride. The last camera must not decide what this one gets.
    if(!run.course.land){const above=new T.PerspectiveCamera(50,1);above.position.y=50;above.rotation.x=-Math.PI/2;view.land.beds.select(above,1e7)}
-   view.scene.traverse((o:any)=>o.userData.close?.(view.camera,.5,1))
+   view.scene.traverse((o:any)=>typeof o.userData.close==='function'&&o.userData.close(view.camera,.5,1))
   }
   // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
   view.actor.way.ride=run.version>=22||site>=200?run.rec:undefined

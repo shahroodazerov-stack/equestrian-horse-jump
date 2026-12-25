@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {hull,moorings} from '../web/fleet'
+import {hull,moorings,tide} from '../web/fleet'
 
 // Each strake continues into the next one. A dangling edge, an inverted
 // bow or two faces sharing an edge in the same direction fails here.
@@ -35,7 +35,8 @@ for(const low of [true,false]){
    o.getMatrixAt(i,at);at.decompose(place,turn,size)
    const f=new T.Vector3(1,0,0).applyQuaternion(turn),key=place.x.toFixed(2)+' '+place.z.toFixed(2)
    boats.set(key,[place.x,place.z,Math.round(f.x),Math.round(f.z),size.x])
-   assert(place.y+g.boundingBox!.min.y*size.y<0,'Hull must extend through the waterline')
+   // The water of the harbour rises with the distance, and the hulls with it.
+   assert(place.y+g.boundingBox!.min.y*size.y<tide(place.x),'Hull must extend through the waterline')
   }
  }
  const list=[...boats.values()]

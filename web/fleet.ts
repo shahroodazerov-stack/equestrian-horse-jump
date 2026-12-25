@@ -216,7 +216,7 @@ export function moorings(root:T.Object3D,low:boolean){
   g.updateWorldMatrix(true,true)
   for(const o of [...g.children])if(o instanceof T.Mesh){
    const m=new T.InstancedMesh(o.geometry,o.material,mine.length),at=new T.Matrix4(),q=new T.Quaternion()
-   mine.forEach(([x,z,yaw,s],i)=>m.setMatrixAt(i,at.compose(V(x,.16+tide(x)+.9,z),q.setFromAxisAngle(V(0,1,0),yaw),V(s,s*.55+.45,s))))
+   mine.forEach(([x,z,yaw,s],i)=>m.setMatrixAt(i,at.compose(V(x,tide(x)+.94,z),q.setFromAxisAngle(V(0,1,0),yaw),V(s,s*.55+.45,s))))
    m.castShadow=!low;m.receiveShadow=true;m.name='Moored yachts';m.computeBoundingSphere();root.add(m)
   }
   root.remove(g)
