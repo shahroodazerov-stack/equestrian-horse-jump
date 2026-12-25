@@ -76,7 +76,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
   // Whoever stands more than three and a half metres off through this lens needs only every fifth triangle: what is
   // left out moves his outline by less than a point of the picture. Nobody but the one at your hand is nearer.
   let beast:Sheep|undefined;const far=()=>min(at_.setFromMatrixPosition(h.root.matrixWorld).distanceTo(camera.position),beast?beast.face.distanceTo(camera.position):99)*2.4/camera.projectionMatrix.elements[5]
-  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.7,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h);coat_.box(true);coats.push(coat_);tidy(h.root)
+  thrifty(h.root,()=>far()>2.5);sooner(h.root,far=>mix(1,1.85,clip((far-1.3)/1.1)),far=>mix(1,1.7,clip((far-1.3)/1.1)));plainTail(h.root,()=>far()>2.5);unseen(h.root);shadier(h.root);small(h.root,()=>far()>7);const coat_=lyingCoat(h);coat_.box(true,foal?1:.62);coats.push(coat_);tidy(h.root)
   // The shade of a mane falls on his own neck, and from ten metres on nobody sees it there.
   h.mane.traverse(o=>{const own=o.onBeforeShadow,after=o.onAfterShadow;if(!(o instanceof T.Mesh)||!o.castShadow)return;const g=o.geometry as T.BufferGeometry;let count=0;o.onBeforeShadow=function(...a){own.apply(this,a);count=g.drawRange.count;if(far()>6.5)g.drawRange.count=0};o.onAfterShadow=function(...a){g.drawRange.count=count;after.apply(this,a)}})
   subject(h.root);world.add(h.root)

@@ -1,7 +1,7 @@
 // Photograph the empty hall in Paris without the rest of the game.
 //   flock /tmp/render.lock node tools/shoot/yard-hall.mjs OUT step step ...
 // go=seconds,x,y,down lets time pass with the hand there. shot=name,x,y,down takes a picture as OUTname.png.
-// see=name;from;to;fov takes one from elsewhere (metres, three each). eval= anything with h and w, the hall and the walk. LOOK, COAT, W, H.
+// see=name;from;to;fov takes one from elsewhere (metres, three each). eval= anything with h and w, the hall and the walk. LOOK, COAT, FULL=1 (the place as on a graphics card), W, H.
 import {chromium} from 'playwright'
 import {writeFileSync} from 'node:fs'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||960),H=Number(process.env.H||540)
@@ -11,7 +11,7 @@ try{
  p.on('pageerror',e=>console.log('PAGE',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,600))})
  await p.route('**/hall.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><canvas id="arena"></canvas>'}));await p.routeWebSocket(/./,()=>{})
  const t0=Date.now();await p.goto((process.env.BASE||'http://127.0.0.1:5182/')+'hall.html')
- await p.evaluate(async([look,coat])=>{const m=await import('/tools/shoot/yard-hall.ts');await m.open(5,'cinematic',look,coat);m.begin()},[Number(process.env.LOOK||3),process.env.COAT||'']);console.log('open',Date.now()-t0)
+ await p.evaluate(async([look,coat,full])=>{const m=await import('/tools/shoot/yard-hall.ts');await m.open(5,'cinematic',look,coat,full);m.begin()},[Number(process.env.LOOK||3),process.env.COAT||'',process.env.FULL==='1']);console.log('open',Date.now()-t0)
  const save=(name,s)=>writeFileSync(out+name+'.png',Buffer.from(s,'base64'))
  for(const step of steps){
   const k=step.slice(0,step.indexOf('=')),v=step.slice(k.length+1),t=Date.now()

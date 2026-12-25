@@ -16,10 +16,12 @@ import {looksOf,patience,saw} from '../../web/yard/hall/rules'
 import {lifeFor} from '../../web/yard/origin'
 import {moment} from '../../web/yard/life'
 const added=import.meta.glob(['../../web/*/feature.ts','!../../web/speed/feature.ts'])
-export async function open(level=5,preset:keyof typeof presets='cinematic',look=3,coat=''){
+export async function open(level=5,preset:keyof typeof presets='cinematic',look=3,coat='',full=false){
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
  for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing here: '+(e as Error).message)}
  const canvas=document.querySelector('canvas')!,view=await gameView(canvas)
+ // Without a graphics card the place is drawn plainer than most players see it. full takes it as it is on one.
+ if(full)Object.assign(view,{software:false})
  const show=calendar(1).find(q=>q.place==='paris'&&q.level===level)!,list=classes(show),k=list.findLast(q=>q.kind==='grandprix'||q.kind==='final')!
  const course=visit(courseOf(show,1,k),places.paris.site!,look%6,places.paris.sand)
  await Promise.all([loadThings(),loadOwnHands()])
