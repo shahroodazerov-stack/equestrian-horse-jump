@@ -83,7 +83,9 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     // Round a leg: the palm at the side of it, the fingers behind the tendon and
     // the thumb in front.
     const e=camera.matrixWorld.elements;z.subVectors(camera.position,p).setY(0).normalize();out.set(e[0],0,e[2]).normalize().addScaledVector(z,.42).normalize();to.copy(z).negate().addScaledVector(V(0,1,0),.10);to.addScaledVector(out,-to.dot(out)).normalize()
-    at.copy(p).addScaledVector(normal,-around).addScaledVector(out,around+.012*(1-press));right.lay({at,to,out,shoulder,body:chestAt(camera,1,body),shapes:shapes??{wrap:{by:1,round:around}},press,seconds:clock})
+    at.copy(p).addScaledVector(normal,-around).addScaledVector(out,around+.012*(1-press));// Deep down at a hoof the elbow goes out to the side and the shoulder stays over it, or they would be in the floor.
+    const deep=soft((.42-p.y)/.25);shoulder.y=Math.max(shoulder.y,p.y+.34*deep-(1-deep)*9);pole.set(0,-1+1.15*deep,0).addScaledVector(ask.set(e[0],0,e[2]).normalize(),1.1*deep).normalize()
+    right.lay({at,to,out,shoulder,pole,body:chestAt(camera,1,body),shapes:shapes??{wrap:{by:1,round:around}},press,seconds:clock})
     felt?.lay(0,{at,to,out,elbow:right.elbow,side:1,press,what:'wrap'});felt?.step(dt);fresh=false;return
    }
    const turn=h.turn;at.set(...h.palm);if(tool==='pick')at.applyAxisAngle(V(0,1,0),.55);at.applyMatrix4(m)
@@ -106,8 +108,9 @@ export function grip(world:T.Object3D,camera:T.PerspectiveCamera,l?:Loose,{few=f
     if(!h||!near||h.region==='poll'||h.region==='legs'||h.rest.y<.80||h.region==='face'&&!cheek(h))return 9
     const slack=kept?.05:0,faces=h.normal.dot(at.subVectors(camera.position,h.at).normalize());if(faces<.46-2*slack)return 9
     const d=h.at.distanceTo(near);if(d<.250-slack||d>.62+3*slack)return 9
-    // Not under the other arm.
-    to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.150-slack)return 9
+    // Not under the other arm, and not on the far side of it: nobody works with crossed arms.
+    if(at.subVectors(h.at,near).dot(ask.set(e[0],e[1],e[2]))>.07+slack)return 9
+    to.subVectors(right.elbow,near);const along=clip(at.subVectors(h.at,near).dot(to)/Math.max(1e-4,to.lengthSq()));if(at.addScaledVector(to,-along).length()<.175-slack)return 9
     // In the picture, as far as that can be, with some of the wrist.
     at.copy(h.at).project(camera);const out_=Math.max(0,Math.abs(at.x)*wide-Math.max(wide-.30,wide*.66))+Math.max(0,-at.y-.62)+Math.max(0,at.y-.80);if(out_>.22+4*slack)return 9
     const far=h.at.distanceTo(shoulderAt(camera,-1,h.at,shoulder));if(far>.70+slack)return 9

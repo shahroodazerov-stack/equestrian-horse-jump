@@ -13,14 +13,16 @@ import {animal,type Sheep} from './herd'
 import type {Hand} from './input'
 import {field,meadow} from './meadow-set'
 import type {Grazer} from './out'
+import {bareTrees} from './bare-trees'
 import {openHand} from './palm'
 import {powder} from './powder'
-import {seasons,wrap} from './seasons'
+import {seasons} from './seasons'
 import {fleece,type Fleece} from './shear'
 import {snowed} from './snowed'
 import {snowGround} from './snow-ground'
 import type {Models} from './stage'
 import {loadThings} from './things'
+import {loadOwnHands} from '../../people/hand-own'
 
 const {PI,sin,cos,exp,max,min,abs}=Math,gx=field.gate,gz=field.z1
 // Where they stand before it is open, yours first, and where you do.
@@ -33,14 +35,14 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  year.set({cold:1,green:0,gold:1,snow:1},.10);world.userData.exposure*=.95
  const root=world.children.find(c=>c.name==='Field')!
  // The turf and its blades lie under it. What is tall enough still looks out.
- for(const c of root.children)if(!['Trees of the field','Post and rail','Gate','Trough','Water'].includes(c.name)&&(c.name==='Ground'||c instanceof T.Mesh&&(c.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-')))c.visible=false
+ for(const c of root.children)if(!['Post and rail','Gate','Trough','Water'].includes(c.name)&&(c.name==='Ground'||c.name==='Trees of the field'||c instanceof T.Mesh&&(c.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-')))c.visible=false
  for(const m of place.blades?.meshes??[])m.visible=false
  root.traverse(q=>{if(q instanceof T.Mesh&&(q.material as T.Material).customProgramCacheKey?.().startsWith('yard-field-'))q.visible=false})
- const winter=bare(root)
+ const oaks=bareTrees(root,field.trees.map(t=>({...t,y:place.ground(t.x,t.z)-.05})),low)
  // Over snow the air is blue, and the mist in front of the wood takes its colour.
  const chill=(c:T.Color)=>{const v=c.r*.3+c.g*.6+c.b*.1;c.lerp(new T.Color(v*.90,v*1.0,v*1.20),.62)};chill((world.fog as T.FogExp2).color)
  world.traverse(q=>{const a=q instanceof T.Mesh&&q.material instanceof T.ShaderMaterial&&/^(Mist on the field|Land behind the field)$/.test(q.name)?q.material.uniforms.air:undefined;if(a){a.value=(world.fog as T.FogExp2).color}})
- const snow=snowGround(root,place.ground,out.sun,{x:gx-7,z:gz-10.5},low),dust=powder(world,(world.fog as T.FogExp2).color,out.sun,V(...rig.tint).multiplyScalar(rig.sun),snow.high,low),palm=await loadThings().then(()=>openHand(world,'quilt'))
+ const snow=snowGround(root,place.ground,out.sun,{x:gx-7,z:gz-10.5},low),dust=powder(world,(world.fog as T.FogExp2).color,out.sun,V(...rig.tint).multiplyScalar(rig.sun),snow.high,low),palm=await Promise.all([loadThings(),loadOwnHands()]).then(()=>openHand(world,'quilt'))
  const s={t:0,since:-1,open:0,turned:0,phase:'gate' as 'gate'|'out'|'may'|'called'|'here'|'done',may:0,blew:0,hollow:0,own:0,shed:0,called:-1,shine:1},herd:Sheep[]=[],coats=new Map<Sheep,ReturnType<typeof snowed>>(),lungs=new Map<Sheep,number>()
  const pan=(at:T.Vector3)=>{const d=at.clone().sub(camera.position),far=d.length();return {far,side:clip(d.normalize().dot(V(1,0,0).applyQuaternion(camera.quaternion))*.9,-1,1)}}
  const hear=(k:Parameters<NonNullable<typeof o.hears>>[0],loud:number,at:T.Vector3)=>{const {far,side}=pan(at),l=loud/(1+(far/8)**2);if(l>.012)o.hears?.(k,l,side)}
@@ -61,7 +63,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  // They have come here from the yard, and one sees which way.
  for(const [i,a] of herd.entries()){const h=a.run.state.heading;for(let n=1;n<(i===2?13:16);n++){const d=.42*n,side=(n%2?1:-1)*.12,x=a.run.state.x-(d+.6)*cos(h)+side*sin(h)+.5*sin(d*.4)*(i-1),z=a.run.state.z+(d+.6)*sin(h)+side*cos(h);snow.print(x,z,h,1.2);if(n%3)snow.print(x+.16*cos(h),z-.16*sin(h),h,1.1)}}
  const way=V(),lens={from:V(gx+3.5,0,gz+4.9),to:V(gx-1.4,1.05,gz-1.2),fov:42,focus:6},goal={from:lens.from.clone(),to:lens.to.clone(),fov:42},stand=V(),hold=V();lens.from.y=goal.from.y=place.ground(lens.from.x,lens.from.z)+snowAt.eye
- let cut=true,wide=1.6
+ const at_=V();let cut=true,wide=1.6,sharp=0
  function puff(a:Sheep,strong:number){way.copy(a.nose).sub(a.face).normalize().multiplyScalar(.75).add(V(0,-.12,0)).normalize();dust.breath(a.nose.clone().addScaledVector(way,.03),way,strong)}
  function go(){
   s.since=0;s.phase='out';o.say?.('open')
@@ -77,7 +79,7 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
  }
  const due:[number,()=>void][]=[],setTimeout_=(sec:number,f:()=>void)=>{due.push([sec,f])}
  function step(dt:number,h:Hand){
-  s.t+=dt;if(Math.floor(s.t*2)!==Math.floor((s.t-dt)*2))winter()
+  s.t+=dt
   // Hold, and it opens. Let go, and it stays where it is.
   if(s.phase==='gate'){
    const was=s.open;if(h.down)s.open=min(1,s.open+dt/snowAt.opens);if(was===0&&s.open>0){hear('latch',1,V(gx+1.7,1,gz));for(let i=0;i<9;i++)dust.throw(V(gx-1.6+3.2*i/8,snow.high(gx,gz)+1.08,gz),V(0,0,-.4),.35,.05)}
@@ -124,13 +126,14 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
   }
   goal.from.y=place.ground(goal.from.x,goal.from.z)+snowAt.eye;if(!cut)wide=mix(wide,1,0)
   const reach=s.called>=0&&mine&&['come','hand'].includes(mine.s.doing)?ease(s.called/1.2):0
-  if(reach>0){goal.from.copy(stand);goal.to.copy(mine.face).lerp(hold,.52).lerp(mine.here.add(V(0,1.15,0)),clip((mine.face.distanceTo(stand)-1.8)/3));goal.fov=mix(goal.fov,44,clip((6-mine.face.distanceTo(stand))/3))}
+  if(reach>0){goal.from.copy(stand);goal.to.copy(mine.face).lerp(hold,.52).lerp(mine.here.add(V(0,1.15,0)),clip((mine.face.distanceTo(stand)-1.8)/3));const close=ease((2.4-mine.face.distanceTo(stand))/1.1);goal.fov=mix(mix(goal.fov,44,clip((6-mine.face.distanceTo(stand))/3)),a<1?50:41,close);goal.to.lerp(at_.copy(mine.nose).lerp(hold,.45).setY(mix(hold.y,mine.nose.y,.62)),.30*close)}
   if(cut){lens.from.copy(goal.from);lens.to.copy(goal.to);lens.fov=goal.fov*(1+.12*up)}
   else{const k=1-exp(-dt*1.5),e=1-exp(-dt*2.6);lens.from.lerp(goal.from,k);lens.to.lerp(goal.to,e);lens.fov=mix(lens.fov,goal.fov*(1+.12*up),1-exp(-dt*1.7))}
   camera.position.copy(lens.from);if(!o.calm)camera.position.add(V(.006*sin(s.t*.71),.005*sin(s.t*1.13+1)+.014*sin(s.t*7)*clip(goal.from.distanceTo(lens.from)/2),.006*sin(s.t*.57+2)))
   camera.fov=lens.fov;camera.aspect=a;camera.lookAt(lens.to);camera.updateProjectionMatrix();camera.updateMatrixWorld()
   s.shine+=((1+.55*reach*clip((3.2-(mine?.face.distanceTo(stand)??9))/1.8))-s.shine)*min(1,dt*2)
-  palm.hold(hold,s.called<0||!mine?0:clip((s.called-.1)/.7)*(s.phase==='done'?0:1),camera);lens.focus=camera.position.distanceTo(lens.to)
+  palm.hold(hold,s.called<0||!mine?0:clip((s.called-.1)/.7)*(s.phase==='done'?0:1),camera);// Sharp are his lips and your fingers, as soon as they are near each other.
+  sharp+=((reach>0&&mine?ease((3-mine.face.distanceTo(stand))/1.4):0)-sharp)*min(1,dt*3);lens.focus=mix(camera.position.distanceTo(lens.to),mine?mix(mine.nose.distanceTo(camera.position),hold.distanceTo(camera.position),.35):1,sharp)
  }
  return {
   world,herd,place,snow,dust,get state(){return {...s,doing:mine?.s.doing??'',near:mine?mine.face.distanceTo(camera.position):99,sunk:snow.sunk}},get lens(){return lens},get live(){return s},
@@ -143,28 +146,8 @@ export async function firstSnow(r:T.WebGLRenderer,models:Models,quality:{low:boo
   // How it went: whoever has called and had him at the hand has had the most of it.
   how(){return s.phase==='here'||s.phase==='done'?(s.shed?1:.6):s.shed?.7:s.since>0?.4:.1},
   step(dt:number,h:Hand,w:number,H:number){for(let left=min(dt,.25);left>1e-5;left-=1/60)step(min(left,1/60),h);aim(min(dt,.25),w,H);place.step(s.t,mine&&s.since>9?mine.here.lerp(V(gx-3,0,gz-4),.35):V(gx-2,0,gz-1),0)},
-  draw(){snow.send();place.draw({focus:lens.focus,exposure:s.shine,aperture:low?0:.010+.012*clip((8-lens.focus)/4),...(mine?{pair:mine.horse.root}:{}),...(cut?{cut:true}:{})});cut=false},
+  draw(){snow.send();place.draw({focus:lens.focus,exposure:s.shine,aperture:low?0:mix(.010+.012*clip((8-lens.focus)/4),.0065,sharp),...(mine?{pair:mine.horse.root}:{}),...(cut?{cut:true}:{})});cut=false},
   ready:()=>place.ready(),
-  dispose(){wool?.dispose();palm.dispose();dust.dispose();snow.dispose();year.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()}
+  dispose(){wool?.dispose();palm.dispose();oaks.dispose();dust.dispose();snow.dispose();year.dispose();for(const a of herd.splice(0)){world.remove(a.horse.root);a.horse.dispose()}place.dispose()}
  }
-}
-// An oak in January: most of the leaves are down. What still hangs is brown and in tatters,
-// and one sees the sky through the crown.
-// The trees near the lens are built a while later, so the returned function is asked again and again.
-function bare(root:T.Object3D){
- const seen=new Set<T.Material>()
- const all=()=>root.traverse(q=>{
-  if(!(q instanceof T.Mesh)||q.userData.species===undefined&&!q.name.startsWith('Leaves'))return
-  for(const m of [q.material].flat() as T.Material[]){
-   if(seen.has(m)||m instanceof T.ShaderMaterial)continue;seen.add(m)
-   wrap(m,'-bare',s=>{const at=['#include <lights_lambert_fragment>','#include <lights_physical_fragment>','#include <lights_phong_fragment>'].find(k=>s.fragmentShader.includes(k));if(!at)return
-    s.fragmentShader=`float bareH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-     float bareN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bareH(i),bareH(i+vec3(1,0,0)),f.x),mix(bareH(i+vec3(0,1,0)),bareH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bareH(i+vec3(0,0,1)),bareH(i+vec3(1,0,1)),f.x),mix(bareH(i+vec3(0,1,1)),bareH(i+1.),f.x),f.y),f.z);}
-    `+s.fragmentShader.replace(at,`{vec3 w_=(inverse(viewMatrix)*vec4(-vViewPosition,1.)).xyz,c_=diffuseColor.rgb;float l_=dot(c_,vec3(.3,.6,.1)),leaf_=smoothstep(-.02,.10,(c_.g-c_.b)/max(c_.g,1e-4)-.10),n_=bareN(w_*.75)*.40+bareN(w_*2.6)*.34+bareN(w_*9.)*.26;
-     if(leaf_>.3&&n_>.30)discard;diffuseColor.rgb=mix(c_,l_*vec3(1.55,.95,.55)+vec3(.012,.007,.004),leaf_);}\n`+at)
-    // Near by each spray is a card of its own, and four of five have fallen.
-    s.vertexShader=s.vertexShader.replace('wide*=smoothstep(0.,1.,(shown','wide*=step(.80,fract(own*1.37+.13));wide*=smoothstep(0.,1.,(shown')})
-  }
- })
- all();return all
 }
