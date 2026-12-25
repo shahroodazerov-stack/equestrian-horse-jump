@@ -24,13 +24,13 @@ export function petals(root:T.Object3D,r:Relief,trees:readonly {name?:string,x:n
    // They fall in a square before the lens that goes with it; each keeps its place in the land for as long as it falls.
    vec2 ahead=-vec2(viewMatrix[0][2],viewMatrix[2][2]),o=cameraPosition.xz+ahead/max(length(ahead),.01)*15.-${(wide/2).toFixed(1)},p=mod((seed.xy+h.xy)*${wide.toFixed(1)}-o,${wide.toFixed(1)})+o;
    vec4 crown=texture2D(crowns_,(p-box.xy)/(vec2(${nx}.,${nz}.)*${cell.toFixed(1)}));float tall=max(crown.r*25.5,5.),G=gustAt(p,clock-u)/max(breath.z,.05);
-   bool gone=h.z>crown.g*(.16+.62*G*G)+.006;
+   bool gone=h.z>crown.g*(.30+.65*G*G)+.008;
    float kind=seed.w*3.,vy=kind<1.2?.80+.35*h.w:kind<2.1?1.0+.4*h.w:1.3+.4*h.w,y0=tall*(.34+.52*h2.x),fall=y0/vy,a=min(u,fall),down=step(fall,u),f=seed.y*6.2832+seed.x*40.,W=5.2+2.2*h2.z,free=smoothstep(0.,.5,a)*smoothstep(0.,.45,fall-a);
    p+=breath.xy*(.35+1.5*G)*(.7+.6*h2.y)*a;float swing=sin(a*W+f);p+=(kind<1.2?vec2(cos(f),sin(f))*.30*swing:.13*vec2(cos(a*9.+f),sin(a*9.+f)))*free;p+=free*.45*vec2(sin(p.y*.55+clock*1.3+f*.2),cos(p.x*.55+clock*1.1+f*.2));
    float floor_=ground_(p),y=mix(floor_+y0-vy*a+free*(kind<1.2?.10*cos(a*W*2.+f*2.):0.),floor_+.03,down);vec3 at3=vec3(p.x,max(y,floor_+.03),p.y);
    float A=down>.5?f:kind<1.2?f:f+a*(kind<2.1?15.:7.),B=down>.5?1.45+.25*sin(f*3.):kind<1.2?1.35+.95*cos(a*W+f):a*(kind<2.1?2.1:6.3)+f*2.;
    vec3 X=vec3(cos(A),0.,sin(A)),Y=vec3(-sin(A)*cos(B),sin(B),cos(A)*cos(B)),Z=cross(X,Y);
-   float d=distance(at3,cameraPosition),size=.0225*(.74+.60*h2.w)*(1.+min(d,40.)*.052)*smoothstep(.7,1.8,d)*(1.-smoothstep(31.,36.,d))*smoothstep(0.,.3,u)*smoothstep(life,life-.5,u)*(gone?0.:1.);
+   float d=distance(at3,cameraPosition),size=.0255*(.74+.60*h2.w)*(1.+min(d,40.)*.052)*smoothstep(.7,1.8,d)*(1.-smoothstep(31.,36.,d))*smoothstep(0.,.3,u)*smoothstep(life,life-.5,u)*(gone?0.:1.);
    vec3 P=at3+(X*position.x+Y*position.y+Z*position.z)*size;p_=position.xy;tone=h2.z;vec3 N=normalize(Z+.5*(X*position.x+Y*position.y)),V=normalize(cameraPosition-at3);if(dot(N,V)<0.)N=-N;float l=dot(N,sun);face=max(0.,l);thru=max(0.,-l);
    float hole=windPatch(at3.xz*.42+sun.xz*at3.y*.42+3.)*.6+windPatch(at3.xz*1.1+sun.xz*at3.y*1.1)*.4;shade_=mix(1.,mix(.34,1.,smoothstep(.40,.54,hole)),crown.g);
    gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);if(size<=0.)gl_Position=vec4(2.,2.,2.,1.);}`,
