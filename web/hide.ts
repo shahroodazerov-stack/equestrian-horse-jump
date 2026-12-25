@@ -335,7 +335,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     // brown ones, and on a grey the last dark hairs stand singly in the white: most of them round the eye, in the hollows
     // of the head and towards the muzzle, where the slate skin shines through as well.
     {
-     float grey_=greyish*smoothstep(.20,.34,light_),share_=mix(.13+straw_*(.07+.22*sooty),.07+.42*thinAt_,grey_)*(1.-dark);
+     float grey_=greyish*smoothstep(.20,.34,light_),share_=mix(.13+straw_*(.07+.22*sooty),.07+.42*thinAt_,grey_)*(1.-dark)*(1.-.8*pink_);
      vec3 other_h=mix(dye*mix(vec3(.40,.36,.34),vec3(1.7,1.25,1.0),smoothstep(.04,.012,light_)),vec3(.026,.023,.022),grey_);
      dye=mix(dye,other_h,mix(.62*share_,.80*smoothstep(1.-share_,1.06-share_,which_),close_h));
     }
@@ -408,7 +408,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
     dye=mix(dye,skin,hideBare*.65);
     dye=mix(dye,mix(vec3(.0105,.0085,.0085),vec3(.17,.085,.070),hideWhite*.6)*(1.+.5*tone),lids*.90);
     // Before and over the eye skin as dark as slate shines through the hair of every horse.
-    dye=mix(dye,mix(vec3(.036,.026,.023),dye*.45,step(.14,light_)),.46*smoothstep(.42,1.,thinAt_+.12*hideFine)*smoothstep(1.36,1.30,R.x)*(1.-hideWhite)*smoothstep(.02,.05,light_));
+    dye=mix(dye,mix(vec3(.036,.026,.023),dye*.45,step(.14,light_)),.46*smoothstep(.42,1.,thinAt_+.12*hideFine)*smoothstep(1.36,1.30,R.x)*(1.-hideWhite)*(1.-pink_)*smoothstep(.02,.05,light_));
     dye*=mix(vec3(1.),vec3(.40,.36,.35),lidFold_*(1.-.35*smoothstep(.10,.36,light_)));dye*=1.-.45*max(wedge_,wetRim_);
     // Peach skin: a bloom of short grey hair over the dark, thinnest on the lips.
     dye=mix(dye,vec3(.0375,.0315,.0290)*(1.+.7*tone+.75*hideFine+.22*cloudB),muzzle*(1.-hideWhite)*(1.-throat_)*(1.-.45*smoothstep(1.462,1.440,R.y))*mix(.20,.58,smoothstep(.012,.08,dot(coatTone,vec3(.3,.6,.1)))));

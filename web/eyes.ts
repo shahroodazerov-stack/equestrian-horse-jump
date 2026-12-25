@@ -177,7 +177,7 @@ function lashes(fit:Eye,side:number){
  for(let i=0;i<130;i++){
   const a=-26+48*(i+r())/130,[x,y,z]=margin(a),sheaf=Math.sin(a*2.1+1.3*Math.sin(a*.7)),mid=Math.max(0,1-((a+4)/27)**2)
   const lean=-.012*(a+4)+.20*sheaf+.16*(r()-.5),fall=-(.62+.26*(r()-.5)+.10*(1-mid)),len=(8+15*mid**.7)*(.62+.5*r())
-  stalk(x,y+.4*(r()-.5),z+.6*r(),[-lean,fall,.80],len,.03+.10*r(),.095+.055*r())
+  stalk(x,y+.4*(r()-.5),z+.6*r(),[-lean,1.22*fall,.62],1.1*len,.02+.10*r(),.125+.065*r())
  }
  // Sparse and short under the eye.
  for(let i=0;i<26;i++){
@@ -189,8 +189,8 @@ function lashes(fit:Eye,side:number){
 }
 const moved=V()
 // lash: the colour of the lashes. They are dark on most horses and pale on a grey (lashOf).
-export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0x8f887d:0x2a201b
-export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x2a201b){
+export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0xb4ada2:0x43362d
+export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x43362d){
  const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(lash_),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
  const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
