@@ -57,4 +57,16 @@ export const designs:Record<number,Design[]>={5:[
   [ox(12,.95,1)],
   [up(6,4),ox(6,1,6,{strides:4})],
   [ox(5,1,5),up(2,1,{strides:5})],
-  [ox(3,1.04,6)]]}]}
+  [ox(3,1.04,6)]]}],4:[
+ {id:'dash104',question:'Two turns back. Inside to the double and inside to the last is faster. Outside you see them coming.',name:'Pincio dash',mode:3,lines:[
+  [up(10,1),ox(8,.95,3,{strides:6})],
+  [up(6,5,{part:1}),up(8,5,{strides:1,part:2})],
+  [up(2,0)],
+  [ox(4,1.04,4)]]}
+],99:[
+ {id:'dash199',question:'From 1 to 2 and to the last there is a way inside. Learn it here, and use it at a show.',name:'Home dash',mode:3,lines:[
+  [up(12,2)],
+  [ox(8,.95,1),up(5,1,{strides:4})],
+  [up(3,5)],
+  [ox(4,1.04,3)]]}
+]}
