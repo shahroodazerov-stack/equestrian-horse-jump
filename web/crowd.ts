@@ -70,7 +70,7 @@ export function loadCrowd(){
   // as tall. Below sixty points for a metre a card has no face any more, so Performance gets as much as that too.
   const [colour,relief]=await Promise.all([picture('crowd/'+kind,{srgb:true,anisotropy:4,...(kind==='seated'?{side:4096,least:4096}:{least:2048})}),picture('crowd/'+kind+'-relief',{anisotropy:4,least:kind==='seated'?2048:0})])
   sheets.set(kind,{colour,relief})
- }).concat(loadFigures())).then(()=>{})
+ }).concat(loadFigures())).then(()=>{},e=>{pending=undefined;throw e})
 }
 export const standees=()=>sheets.get('standing')?.colour
 // Members of the cast with a part to play.

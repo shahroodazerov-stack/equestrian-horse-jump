@@ -34,7 +34,7 @@ try{
  Object.defineProperty(globalThis,'performance',{value:{now:()=>t},configurable:true})
  missing=false;state=0;contextLost=false
  const stuck=firstView(renderer)
- t+=90000
+ t+=300000
  assert.equal(stuck.poll(),'pending')
  t+=1
  assert.equal(stuck.poll(),'failed')

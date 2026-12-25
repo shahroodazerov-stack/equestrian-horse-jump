@@ -5,6 +5,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type {Thing} from './crowd-field'
 import {parked} from './crowd-pram'
+import {oneCall} from '../venue/gather'
 
 const {sin,cos,floor,max,PI,hypot}=Math
 type Ring=readonly [y:number,z:number,wide:number,deep:number]
@@ -69,7 +70,7 @@ export function fieldThings(list:readonly Thing[],ground:(x:number,z:number)=>nu
  const prams=list.filter(t=>t.kind==='pram');if(prams.length)root.add(parked(prams.map(t=>[t.x,t.y,t.z,t.yaw]),160))
  for(const t of list){
   if(t.kind==='pram')continue
-  const k=floor(t.x/180)+','+floor(t.z/180),out=cells.get(k)??[];cells.set(k,out)
+  const k=floor(t.x/48)+','+floor(t.z/48),out=cells.get(k)??[];cells.set(k,out)
   m.makeRotationY(t.yaw).setPosition(t.x,t.y,t.z);const put=(g:T.BufferGeometry)=>{const h=g.index?g.toNonIndexed():g;h.applyMatrix4(m);out.push(h);if(h!==g)g.dispose()},part=(g:T.BufferGeometry,c:number|((x:number,y:number,z:number)=>number))=>put(dye(g,c))
   if(t.kind==='chair')for(const g of chair(t.colour))put(g)
   else if(t.kind==='stick'){part(rod([0,-.05,-.03],[0,.42,-.03],.011),0x6b6f72);part(ball(0,.43,-.03,.13,.022,.085),t.colour);part(new T.CylinderGeometry(.035,.035,.006,10).translate(0,.012,-.03),0x6b6f72)}
@@ -94,6 +95,7 @@ export function fieldThings(list:readonly Thing[],ground:(x:number,z:number)=>nu
   }
  }
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide})
- for(const parts of cells.values()){const g=mergeGeometries(parts)!;for(const p of parts)p.dispose();g.computeBoundingSphere();const mesh=new T.Mesh(g,material);mesh.name='What the public brought';mesh.castShadow=mesh.receiveShadow=true;mesh.userData.far=160;root.add(mesh)}
+ // One call for the whole course; what lies outside the picture or too far off is left out square by square.
+ if(cells.size){const mesh=oneCall([...cells.values()].map(parts=>{const g=mergeGeometries(parts)!;for(const p of parts)p.dispose();return g}),material,'What the public brought',260);mesh.castShadow=true;root.add(mesh)}
  return root
 }

@@ -7,6 +7,7 @@ import {noise,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
 import {rowGap,type Field} from './wild-homes'
 import {breath,windShader} from './nature/wind'
+import {oneCall} from './venue/gather'
 
 export type Spot={x:number,v:number,r:number,field?:boolean}
 const place=(f:Field,a:number,b:number):readonly [number,number]=>[f.x+a*f.c-b*f.s,f.v+a*f.s+b*f.c]
@@ -97,6 +98,7 @@ export function lavender(root:T.Object3D,r:Relief,fields:readonly (Field&{berth?
    .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n   normal=normalize(normal-mat3(viewMatrix)*nap_);')
  }
  m.customProgramCacheKey=()=>'lavender field in rows '+low
+ const beds:T.BufferGeometry[]=[]
  for(const f of fields){
   const p:number[]=[],n:number[]=[],h:number[]=[],w_:number[]=[],idx:number[]=[],gap=low?1.7:1.15,rows=Math.floor((f.w-.4)/rowGap),part='berth' in f
   for(let row=-rows;row<=rows;row++){
@@ -111,6 +113,7 @@ export function lavender(root:T.Object3D,r:Relief,fields:readonly (Field&{berth?
   }
   if(!idx.length)continue
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('hump',new T.Float32BufferAttribute(h,4));g.setAttribute('across',new T.Float32BufferAttribute(w_,3));g.setIndex(idx);g.computeBoundingSphere();m.side=T.DoubleSide
-  const o=new T.Mesh(g,m);o.name='Lavender field';o.receiveShadow=true;group.add(o)
+  beds.push(g)
  }
+ if(beds.length)group.add(oneCall(beds,m,'Lavender field'))
 }
