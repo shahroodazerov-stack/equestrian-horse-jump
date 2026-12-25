@@ -33,7 +33,7 @@ export function whips(l:Loose){
   if(o.name==='Short hair'&&m!==l.material){seen.add(m);takes(m,'')}
   // The hair is fast at the root and late at the tip. At the turn it stands out from the crest and falls to the other side.
   if(/^(long|lock|mane|forelock)$/.test(o.name)){seen.add(m);takes(m,`{float w_=color.a;vec2 s_=shook(position.x);float late_=s_.x-1.7-1.5*w_-.35*sin(position.x*31.+color.r*5.);
-   loose_+=w_*s_.y*vec3(.030*sin(late_*.5+color.r*6.),.075*(.35+.65*abs(cos(late_))),.155*sin(late_));}`)}
+   loose_+=w_*s_.y*vec3(.030*sin(late_*.5+color.r*6.),.075*(.35+.65*abs(cos(late_))),.105*sin(late_));}`)}
  })
  // `u` are the seconds since he began to shake himself.
  return {step(u:number){now.value.set(u,u>=0&&u<shaking.long+.2?1:0)},dispose(){for(const f of undo)f()}}

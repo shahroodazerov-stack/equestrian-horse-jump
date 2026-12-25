@@ -19,7 +19,8 @@ export function lyingCoat(l:Loose){
      float lock_=cloud3(run_+cloudOwn),wisp_=cloud3(run_*vec3(1.7,2.1,2.1)+cloudOwn*3.1);float hair_=(.62*lock_+.38*wisp_-.5)*locksNow*fine_*(1.-hideBare)*smoothstep(1.34,1.22,R.x)*(1.-smoothstep(.13,.07,R.y));
      dye*=1.+.55*hair_;foldUp+=.0016*hair_;
      // On a dark coat a little of it is seen as much as a lot on a grey, and as a film with soft ends: he is not a pinto.
-     float dust_=dustyNow*smoothstep(.95,1.45,R.y+.06*cloudA)*(.55+.45*smoothstep(-.45,.45,cloudA))*(1.-hideBare),pale_=smoothstep(.03,.30,dot(dye,vec3(.3,.6,.1)));dye=mix(dye,vec3(.36,.275,.165)*(.55+.9*lock_),mix(.075,.40,pale_)*dust_);}
+     // The mane has kept it off the crest: a brown hem came out there when he threw his mane over.
+     float dust_=dustyNow*smoothstep(.95,1.45,R.y+.06*cloudA)*smoothstep(.62,.44,R.x)*(.55+.45*smoothstep(-.45,.45,cloudA))*(1.-hideBare),pale_=smoothstep(.03,.30,dot(dye,vec3(.3,.6,.1)));dye=mix(dye,vec3(.36,.275,.165)*(.55+.9*lock_),mix(.075,.40,pale_)*dust_);}
     hideDye=dye;diffuseColor.rgb=dye;`)
  }
  m.customProgramCacheKey=()=>key.call(m)+'-lying';m.needsUpdate=true
