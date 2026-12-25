@@ -602,7 +602,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    if(landing_&&mood.curl[i]>0&&incoming<.2){const quick=mood.curl[i]*(air?1:1-ease(clip(landing/.2)))*ease(clip((toe.y-ground(toe.x))/.35));toe.y+=.24*quick;toe.x-=.10*quick}
    // Clear of the last rail the hind legs open behind him: jump/flight.ts.
    if(!fore&&landing_&&field&&incoming>-.5&&incoming<.2){
-    const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,jumps)
+    const o=opens(-incoming,railGap([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z),s[43],way.form,jumps,railOf([field.g[s[46]],field.g[s[24]]],s[1]+dx*toe.x+dv*toe.z,s[2]+dv*toe.x-dx*toe.z).past)
     toe.x-=o.back;toe.y+=o.up;toe.z+=side*o.out;flex*=1+o.curl
    }
    if(air&&field){
