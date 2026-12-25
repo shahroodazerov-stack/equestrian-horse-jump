@@ -40,6 +40,7 @@ export function shortHair(){
 // Single hairs, seen from ahead (0), above (1) or the side (2). x how light a hair is against the others, y where
 // it glints, z which one it is from 0 to 1. A hair is drawn as wide as the lens can just tell apart: size_ counts how
 // often it is twice as wide, below nought it is finer. Then it is also longer, but not twice.
+// tufted() is the same hide as it is seen from across a ring: tufts a point wide and as long as a finger is wide.
 // clumped() is the same hide, wet: the hairs stick together in points as wide as a straw.
 export const combing=`
  vec2 strand_(vec2 at,float turn_,vec2 k_,vec2 off_,vec2 gx,vec2 gy){
@@ -63,6 +64,15 @@ export const combing=`
   if(wide_>.02){CROSSED(w,WIDE)o=wide_<.98?over_(o,w,wide_):w;}
   float turned_=abs(fract(o.y*3.+.25)-.5)*4.-1.;
   return vec3((o.x-.50196)*2.55,turned_,o.y);}
+ // A hair drawn wider stays as short as it was, and at five metres the coat was made of crumbs: lichen on a stone. Hairs
+ // that lie side by side go one way together, so a tuft is some fifteen times as long as it is wide.
+ float tufted(int view_,vec3 R,vec3 lay,vec3 gx,vec3 gy,float size_){
+  vec2 at_,way,ux,uy,o=vec2(.5),w=o;laid_(view_,R,lay,gx,gy,at_,way,ux,uy);TURNED(way);float n_=floor(size_),wide_=smoothstep(.15,.85,size_-n_);
+  #define TUFT(t) strand_(at_,t,vec2(exp2(-.30*n_-1.1),exp2(-n_)),n_*vec2(.137,.291)+.5,ux,uy)
+  #define NEXT(t) strand_(at_,t,vec2(exp2(-.30*n_-1.40),exp2(-n_-1.)),n_*vec2(.137,.291)+vec2(.637,.791),ux,uy)
+  if(wide_<.98){CROSSED(o,TUFT)}
+  if(wide_>.02){CROSSED(w,NEXT)o=mix(o,w,wide_);}
+  return (o.x-.50196)*2.55;}
  vec2 clumped(int view_,vec3 R,vec3 lay,vec3 gx,vec3 gy){
   vec2 at_,way,ux,uy,o=vec2(.5);laid_(view_,R,lay,gx,gy,at_,way,ux,uy);TURNED(way);
   #define POINTS(t) strand_(at_,t,vec2(.27,.052),vec2(.21,.43),ux,uy)
