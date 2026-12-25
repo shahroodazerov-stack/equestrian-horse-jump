@@ -66,6 +66,18 @@ const result=(faults:number,time=62)=>({status:1,score:faults,time})
  ok.ok(y.visit!.next>i+1,'Classes are passed over');ok.equal(K.latest(y.visit!),i);ok.deepEqual(fromCareer(c),before)
 }
 {
+ // The way on never ends at a class that has closed behind you, such as the Grand Prix when the
+ // last class for it was passed over in the same step.
+ let shut=0
+ for(const s of calendar(2)){
+  const list=classes(s),big=list.findIndex(k=>k.seats);if(big<0)continue
+  const {c,d}=found(5),y=c.state!,h=y.horses[0];c.season=2;y.week=s.week;y.licence=3;h.grade=h.scope=165;h.age=10;c.cash=1e5;y.invites=[{show:s.id,why:'Asked'}];ok.equal(d.arrive(s.id,[1]).why,'')
+  y.visit!.next=big-1;while(y.visit!.next>0&&list[y.visit!.next-1].day===list[big-1].day)y.visit!.next--;y.visit!.fell=list[big-1].day;K.onward(c)
+  const k=list[y.visit!.next];if(k){ok.equal(K.classOpen(c,s,k),'',s.id+' '+k.name);ok.equal(d.enter(1),'')}shut++
+ }
+ ok.ok(shut>5)
+}
+{
  // Everything: warm-up, opening class, qualifier, the big one.
  const {c,m,d,y,s,list}=at('all');K.onward(c)
  const w=d.warmUp(1)!;ok.ok(w.goals.length>1&&w.course.entry?.horse==='Paperboat'&&w.say.every(q=>q.goal&&q.why));const before=S.mountFor(c,1)

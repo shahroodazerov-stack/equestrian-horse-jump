@@ -25,7 +25,7 @@ import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {levelled} from './horse/stride-behind'
 import {begun,contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
-import {changeOf,parts,steady,stillThere,summed} from './horse/gait-change'
+import {changeOf,parts,slowed,steady,stillThere,summed} from './horse/gait-change'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
 import {lyingIn,pastern,short} from './horse/fetlock'
 import {pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
@@ -43,6 +43,7 @@ import {heldBack,legLean} from './horse/pace-change'
 import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {opens,uneven} from './jump/flight'
 import {late,leads,props,reaches,since as strides} from './jump/landing'
+import {carries} from './jump/takeoff'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Mood,type Way} from './horse/reactions'
 import type {Going} from './horse/life'
@@ -173,6 +174,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  root.userData.way=way;root.userData.build=build_;meet(way,field)
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   way.follow?.(s,revision,clock)
+  s=slowed(s,revision)
   const t=clock,phase=s[7]*2*pi,mood=way.mood,breath=breathing(t,s[7],s[4],mood.heave),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=steady(s,13)
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed);dirt(s,way);sweated(s,field,film.sweat);gaze.see(s,t,way)
@@ -391,7 +393,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const crossing=ease(clip(Math.min(s[7],1-s[7])/.185))
   const leadWave=canters*Math.sin(phase-1.36)*(s[8]||1)*crossing
   // Quarters, ribs and shoulders each have their own way across (gait-rear.ts).
-  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride))
+  // The back swings as far in a walk of 1.2 m/s as in one of 1.7: it is the first step out of a halt that is small.
+  const swings=revision<25||!active?loadBlend:loadBlend*clip(speed*.82)/active
+  const aft=summed(steps,q=>rearWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
   for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=way.manner.back*(1+mood.lilt)
   // The barrel of a cob rolls over to each hind foot, and he tucks or trails his quarters.
   aft.sway*=1+own*(manner.roll-1);aft.roll*=1+own*(.6*manner.roll-.6);aft.tip+=own*manner.under
@@ -419,7 +423,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   base.premultiply(new T.Matrix4().makeTranslation(drift+mood.ahead,s[16]-sink,0))
   const level=base.clone().multiply(new T.Matrix4().makeTranslation(0,0,aft.ribs-.017*bend))
   // The place under the saddle swings in this trunk, and the rider is carried by it.
-  const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride))
+  const ribs=summed(steps,q=>ribWave(q.phase,q.lead,q.gaits,swings,air?astride*(1-ease(clip(arc/.155))):astride))
   for(const part of ['rise','side','roll','yaw','tilt'] as const)ribs[part]*=way.manner.back*(1+mood.lilt)*(part==='roll'?1+own*.35*(manner.roll-1):1)
   const spine=level.clone().multiply(swung(ribs,1)),carried=spine.clone().invert().multiply(level)
   // The same in numbers, for the rider: where the place under him goes and turns with the stride,
@@ -441,7 +445,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const beat=canters*wave.beat,rocking=canters*.044*sin(phase-1.2)+wave.pitch
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
-  const baseAngle=mix(baseNod,-.016-.091*gallop,carriage)+wave.neck
+  // Between two fences the neck of a show jumper stands at 32 to 48 degrees, out of photographs, and not at 25.
+  const up_=dress||revision<25?0:.06*(1-gallop)*(xc?1:carries(s[36],s[7],air,landing))
+  const baseAngle=mix(baseNod,-.016+up_-.091*gallop,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
   const {poll:nose}=manner,swinging=manner.nod+mood.nod,proud=manner.neck+manner.rein*stride.walk
   const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)+going.neck

@@ -12,4 +12,8 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export const rears=(ready:number,phase:number,time:number)=>time<0?.128*smooth((phase-.58)/.42)*smooth((ready-.35)/.55):(.128+.045*smooth(time/.055))*(1-smooth((time-.055)/.135))
 // The neck comes up while the forelegs throw up the forehand, and goes ahead again as soon as the hind legs push:
 // so it stays a hand's breadth over the line of his back, and he does not go off like a horse that rears. In radians, down.
-export const stretches=(ready:number,phase:number,time:number)=>.22*(time<0?smooth((phase-.66)/.34)*smooth((ready-.45)/.45):1-smooth(time/.19))
+const pushes=(ready:number,phase:number)=>smooth((phase-.66)/.34)*smooth((ready-.45)/.45)
+export const stretches=(ready:number,phase:number,time:number)=>.22*(time<0?pushes(ready,phase):1-smooth(time/.19))
+// How much of the neck that he carries between two fences is there: none from the push until he has landed, for over a
+// fence he makes himself long, and all of it again when he canters on. landing: seconds since the forefeet touched.
+export const carries=(ready:number,phase:number,air:boolean,landing:number)=>air?0:(1-pushes(ready,phase))*smooth((landing-.12)/.5)

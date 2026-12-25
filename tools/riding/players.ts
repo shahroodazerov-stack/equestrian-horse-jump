@@ -11,6 +11,7 @@ import {Eye,cueOf,type Taught} from '../../web/ride/cue'
 import {roomToTurn,roundAgain} from '../../web/ride/round-again'
 import {walk,type Stop,type Walk} from './walk'
 import {Hands,Keys,type Timing} from './hands'
+import {Thumbs} from './thumbs'
 import {Horseman} from './horseman'
 
 export type Skill={
@@ -88,7 +89,7 @@ export class Rider{
  slip?:(i:number)=>{eye?:number,late?:number,skip?:string}|undefined
  // The strides that he was told to ride between two fences, for the trainer's exercise.
  told?:(i:number)=>number|undefined
- private body?:Hands;private fingers?:Keys;private own:Dice
+ private body?:Hands;private fingers?:Keys|Thumbs;private own:Dice
  // From version 26 on he sits on a horse that his aids push on. He feels it when he gets on.
  private pushed=false;private stuck=0;private bends=0;private man?:Horseman;private pace=6;private trend=0;private soon=6;private idea={turn:0,speed:6,gather:.4,still:false}
  constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
@@ -131,8 +132,8 @@ export class Rider{
   const {skill,walk:w,c}=this,m=empty(),tick=s[0]
   // From version 25 on leg, hand and seat are his own.
   this.pushed=s[St.Aids]>1
-  if(this.pushed&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
-  if(!this.pushed&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
+  if(this.pushed&&skill.body&&!this.man){this.man=new Horseman(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help);else if(skill.body.stick)this.fingers=new Thumbs(skill.help,()=>bell(this.own))}
+  if(!this.pushed&&s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help);else if(skill.body.stick)this.fingers=new Thumbs(skill.help,()=>bell(this.own))}
   m[6]=packAssists(skill.help,this.pushed?26:25)
   // Keep what he saw. He answers to the picture of a moment ago.
   const shot=new Float32Array(192);for(const k of seen)shot[k]=s[k];shot[0]=tick;shot.set(this.hands,HAND)
