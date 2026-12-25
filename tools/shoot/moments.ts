@@ -1,5 +1,5 @@
-// Four moments in which one feels a horse of 600 kilos: he halts, he refuses, he turns back
-// short, and he canters over a pole on the ground. A scripted rider rides them on the newest
+// Five moments in which one feels a horse of 600 kilos: he halts, he refuses, he turns back
+// short, he canters over a pole on the ground, and 'no': he refuses out of a full canter. A scripted rider rides them on the newest
 // riding. strip-page.ts films them, tests/light/moments.test.ts measures the lens in them.
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
@@ -12,7 +12,8 @@ import {packAssists} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {raised} from '../../content/classes'
-export type Moment='halt'|'refuse'|'inside'|'short'|'pole'
+import {refusal} from '../jump/refusals'
+export type Moment='halt'|'refuse'|'inside'|'short'|'pole'|'no'
 // Two fences 13 metres apart, jumped in opposite ways, with half a circle between them.
 function short():Course{
  const up:P=[0,1],down:P=[0,-1],route:P[]=[[-6.5,-47]]
@@ -22,6 +23,7 @@ function short():Course{
 export const courseOf=(m:Moment):Course=>m==='pole'?lessons[0]:m==='short'||m==='halt'?short():schooling
 // Answers with the ride and the tick at which it gets interesting.
 export function act(wasm:WebAssembly.Module,m:Moment,place=courseOf(m)):{run:Run,at:number}{
+ if(m==='no')return refusal(wasm)
  const stop=m==='refuse'?3:m==='inside'?7:-1,skill=skills.near,version=newest(0)
  const help=packAssists(skill.help),mount=stop>0?{...neutral,courage:5,trust:15}:{...neutral,...traitsOf(0)},r=new Run(wasm,place,0,help,0,m==='pole'?0:3,undefined,{version,mount}),man=new Rider(place,skill,'1')
  let at=0,till=1e9

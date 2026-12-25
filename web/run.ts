@@ -18,6 +18,8 @@ import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
 import {Judge,judging,judgingOf} from './dressage'
 import type {Ground,Ride} from './vault'
 import {clip} from './mesh'
+import {since as landings} from './jump/landing'
+import {furrows,type Slide} from './jump/stop'
 import {eventKey,reduceSheet} from './judging'
 // `wasm` is the module of the ride's own revision, see coreOf in riding-core.ts.
 // Without a version it is the rated riding, which stills and studies use.
@@ -105,6 +107,7 @@ export class Run{
   return {eye:a[0]+lag*(a[3]-a[0]),head:a[2]+lag*(a[4]-a[2]),rider:regardOf(this.regard,lag)}
  }
  private collected=0
+ private sliding?:Slide&{told?:boolean}
  private contacts:Impression[]=[]
  private planted:(Impression|undefined)[]=[]
  restoreFooting(press:(m:Impression)=>void){
@@ -203,6 +206,8 @@ export class Run{
       m.landing=!!(e.limb%2)&&(s[19]>.69||this.landingAt()<.16)
       this.planted[e.limb]=m
      }
+     // While he stops in front of a fence his hooves slide: jump/stop.ts.
+     const slide=this.sliding;if(slide&&e.tick>=slide.tick&&e.tick<slide.tick+90){m.furrows=[...slide.told?[]:furrows(slide),...e.limb%2?furrows(slide,m):[]];slide.told=true}
      this.contacts.push(m);e.impression=m
     }else{
      for(let j=this.contacts.length-1;j>=0&&this.contacts[j].tick>=e.tick;j--){
@@ -212,6 +217,7 @@ export class Run{
     }
    }
    if(judge&&e.type===13)judge.onChange(e.value)
+   if(e.type===7)this.sliding=!judge&&!e.side&&this.version>=landings&&this.course.mode!==2?{tick:e.tick,x:s[1],v:s[2],dir:s[3],from:s[4],far:s[21]}:undefined
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
     if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode===2?this.course.g:undefined);this.j=0}
