@@ -16,7 +16,7 @@ export function readGroom(b:ArrayBuffer):Groom{
  return {hairs,points,mid,scale,at:Array.from({length:points},(_,k)=>new T.InterleavedBufferAttribute(data,4,4*k,true) as unknown as T.InstancedBufferAttribute),of:new T.InstancedBufferAttribute(new Uint8Array(b,from+8*points*hairs,4*hairs),4,true),strip:new T.BufferAttribute(new Float32Array(strip),3),faces:new T.BufferAttribute(new Uint16Array(faces),1)}
 }
 // Up to here every hair is drawn, and from there on none, in metres through the lens that follows the horse.
-const ALL=1.6,NONE=9
+const ALL=1.6,NONE=9,INSIDE=.25
 export const shareAt=(far:number)=>far>=NONE?0:Math.min(1,(ALL/Math.max(ALL,far))**1.35)
 // The same in the shader of what lies below them.
 export const shareIn=`pow(${ALL.toFixed(2)}/max(${ALL.toFixed(2)},-mvPosition.z*2.3/projectionMatrix[1][1]),1.35)*step(-mvPosition.z*2.3/projectionMatrix[1][1],${NONE.toFixed(1)})`
@@ -70,8 +70,9 @@ export function groomed(own:Groom,head:T.Bone,back:T.Bone,tones:{root:T.Color,ti
  m.customProgramCacheKey=()=>'groom-2-'+K
  const o=new T.Mesh(g,m),eye=new T.Vector3(),him=new T.Vector3(),place=new T.Matrix4();o.name='Rider single hairs';o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true
  o.onBeforeRender=(_r,_s,camera)=>{
-  him.set(...mid).applyMatrix4(place.multiplyMatrices(o.matrixWorld,head.matrix));const far=eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(him)*2.3/camera.projectionMatrix.elements[5],brief=economy(false);economy(brief)
-  const share=shareAt(far)*(brief?.5:1);g.instanceCount=Math.round(own.hairs*share);wider.value=Math.min(1.8,1/Math.sqrt(clip(Math.max(share,.05))))
+  him.set(...mid).applyMatrix4(place.multiplyMatrices(o.matrixWorld,head.matrix));const near=eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(him),brief=economy(false);economy(brief)
+  // From the saddle the lens is inside the head, and nobody sees the hair on it.
+  const share=near<INSIDE?0:shareAt(near*2.3/camera.projectionMatrix.elements[5])*(brief?.5:1);g.instanceCount=Math.round(own.hairs*share);wider.value=Math.min(1.8,1/Math.sqrt(clip(Math.max(share,.05))))
  }
  return o
 }
