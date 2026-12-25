@@ -19,7 +19,7 @@ export async function loadOwnSkin(){
  const [pigment,relief,veins,shade]=await Promise.all(['','-relief','-veins','-shade'].map(k=>picture('stable/hand-own'+k,{near:true,anisotropy:8})));maps={pigment,relief,veins,shade}
 }
 export type Tone=readonly [number,number,number]
-const usual:Tone=[.355,.196,.126]
+const usual:Tone=[.285,.152,.097]
 export const flexed=15                                     // joints whose bend changes the shape of the flesh
 const pars=`
  uniform sampler2D pigment,relief,veins,shade;uniform vec3 tone_;uniform float strain_,deep_,dust_;
@@ -71,7 +71,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
    .replace('#include <map_fragment>',`
     vec3 p_=texture2D(pigment,at_).rgb,s_=texture2D(shade,at_).rgb,v_=texture2D(veins,at_).rgb;
-    float brown=(p_.r-.50196)/.22,blood=(p_.g-.50196)/.22;nail_=smoothstep(.12,.42,p_.b);rim_=smoothstep(.62,.92,p_.b);
+    float brown=(p_.r-.50196)/.19,blood=(p_.g-.50196)/.17;nail_=smoothstep(.12,.42,p_.b);rim_=smoothstep(.62,.92,p_.b);
     open_=s_.r;thin_=s_.g;oil_=s_.b;
     vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep_),blood_=vec3(.055,.34,.27)*(1.-.45*deep_);
     // A joint that is bent hard squeezes the blood out of the skin over it.
@@ -79,8 +79,8 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     albedo_=tone_*exp(-brown_*min(brown,2.4)-blood_*blood);
     // A vein lies deep: red light comes back from above it, so it looks blue green and a little darker.
     albedo_*=mix(vec3(1.),vec3(.80,.925,.955),v_.b*(.55+.35*strain_)*(1.-.5*deep_));
-    albedo_=mix(albedo_,mix(tone_,vec3(.60,.50,.40),.55)*exp(-blood_*blood*.8-vec3(.10,.22,.34)*max(brown+.55,0.)),nail_*.85);
-    albedo_=mix(albedo_,vec3(.60,.53,.42)*exp(-vec3(.7,.95,1.25)*max(brown+.30,0.)),rim_*.85);
+    albedo_=mix(albedo_,mix(tone_,vec3(.56,.44,.36),.42)*exp(-blood_*blood*.95-vec3(.30,.56,.80)*max(brown+.55,0.)),nail_*.9);
+    albedo_=mix(albedo_,mix(tone_,vec3(.58,.51,.40),.72)*exp(-vec3(.7,.95,1.25)*max(brown+.30,0.)),rim_*.85);
     // Dust out of a coat: greyer, and it stays where the skin is not smooth.
     {float d_=dust_*(.35+.65*vx_(at_*900.))*(.4+.6*vx_(at_*60.));albedo_=mix(albedo_,vec3(.30,.26,.21),clamp(d_,0.,.7)*(1.-.5*nail_));oil_*=1.-.8*dust_;}
     albedo_=clamp(albedo_,0.,.90);diffuseColor.rgb=albedo_;`)
@@ -91,7 +91,7 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
      // Slopes are true slopes, millimetre to millimetre, along the sheet.
      vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 a0=dFdx(at_),a1=dFdy(at_);float det=a0.x*a1.y-a1.x*a0.y,s=det<0.?-1.:1.;
      vec3 t_=normalize((q0*a1.y-q1*a0.y)*s+1e-12),b_=normalize((q1*a0.x-q0*a1.x)*s+1e-12);
-     vec2 r_=(texture2D(relief,at_).rg-.50196)*1.9*clamp(1.-.70*max(taut_,0.)+.5*max(-taut_,0.),.2,1.6)+(v_.rg-.50196)*.95*strain_;
+     vec2 r_=(texture2D(relief,at_).rg-.50196)*2.7*clamp(1.-.70*max(taut_,0.)+.5*max(-taut_,0.),.2,1.6)+(v_.rg-.50196)*1.35*strain_;
      float px=length(fwidth(at_))*2048.;
      // Finer than the picture can hold: the grain between the lines.
      vec2 g_=at_*vec2(9100.,9100.);float e_=(1.-smoothstep(.25,.9,px*.9))*(1.-.85*nail_);if(e_>0.)r_+=e_*.16*vec2(vx_(g_+.7)-vx_(g_-.7),vx_(g_+vec2(-.7,.7)+31.)-vx_(g_+vec2(.7,-.7)+31.));
@@ -107,13 +107,20 @@ export function ownSkin(_side:-1|1,_glove?:string,tone:Tone=usual){
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open_*(1.-.80*shut_),.03,1.);vec3 k=clamp(albedo_*.85,0.,1.),many=a/(1.-k*(1.-a)*.9);
      reflectedLight.indirectDiffuse*=many*vec3(1.05,.99,.965);
-     float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.2*a)*dull_;
+     float nv=clamp(dot(normal,geometryViewDir),0.,1.);reflectedLight.indirectSpecular*=mix(a*a,1.,.5*a)*1.25*dull_;
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.026,.022,.019)*(1.-nail_);}`)
  }
- m.customProgramCacheKey=()=>'own-hand-2'
- return {material:m as T.Material,
+ m.customProgramCacheKey=()=>'own-hand-3'
+ // Hairs are finer than a point of the picture, so their width is told by how much they cover.
+ const fluff=new T.MeshStandardMaterial({color:new T.Color(...tone).multiply(new T.Color(.62,.50,.40)),roughness:.55,transparent:true,depthWrite:false,side:T.DoubleSide})
+ fluff.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 hair_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nhair_=uv;')
+  s.fragmentShader='varying vec2 hair_;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.a*=(.14+.24*fract(hair_.x*37.))*smoothstep(1.,.55,hair_.y);')
+ }
+ fluff.customProgramCacheKey=()=>'own-hair-1'
+ return {material:m as T.Material,fluff:fluff as T.Material,
   // How far each joint is bent (0 to 1), how hard the hand grips and how far it is closed.
   state(bends:ArrayLike<number>,grip:number,shut:number){flex.value.set(bends);strain.value=.55+.75*grip;closed.value=shut},
   dust(x:number){dust.value=x},
-  drop(){m.dispose()}}
+  drop(){m.dispose();fluff.dispose()}}
 }

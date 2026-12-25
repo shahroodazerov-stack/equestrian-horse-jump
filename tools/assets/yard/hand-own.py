@@ -62,6 +62,13 @@ def form(level):
     A,B=S['male3'],S['female3'];ca,cb=A.mean(0),B.mean(0)
     s=np.sqrt(((A-ca)**2).sum()/((B-cb)**2).sum());u,_,vt=np.linalg.svd((B-cb).T@(A-ca));R=(u@np.diag([1,1,np.sign(np.linalg.det(u@vt))])@vt)
     return MAN*(a-ca)+(1-MAN)*s*((b-cb)@R),q
+def bones(p):
+    """The heads of the two bones of the arm stand out at the wrist, the outer one like half a marble. In the frame of the hand."""
+    p=np.array(p);o=p.copy();c=np.array([-.040,0,0]);out=unit((p-c)*[0,1,1])
+    for at,size,high in (((-.017,.014,.0185),(.0090,.0080,.0075),.0030),((-.009,.004,-.025),(.0095,.0090,.008),.0013),((-.004,.013,-.012),(.010,.006,.0055),.0007)):
+        o+=out*(high*np.exp(-(((p-np.array(at))/np.array(size))**2).sum(1)))[:,None]
+    # Behind them it is narrower.
+    return o-out*(.0012*np.exp(-((p[:,0]+.036)/.012)**2)*ramp(np.abs(p[:,2]),.004,.022))[:,None]
 def rim(v,q,fs,one,two):
     """Middle of the line between two patches."""
     i=np.intersect1d(np.unique(q[np.isin(fs,one)]),np.unique(q[np.isin(fs,two)]));return v[i].mean(0)
@@ -224,25 +231,28 @@ def corrected(p,W,f):
         v=np.arange(len(p));d,e,l=D[i,v],Tn[i,v],big[i,v];out+=[np.round(np.clip(np.c_[d/BEND,np.where(l>2e-5,i/127.,-1)],-1,1)*127).astype('i1'),np.round(np.clip(e/2,-1,1)*127).astype('i1')]
     print('longest correction',(big.max()*1e3).round(1),'mm, corners with a third joint',int((np.sort(big,0)[-3]>3e-4).sum()));return out
 
-def glb(path,at,index,extras):
-    """One mesh. at: name, array, componentType, normalized."""
-    blob=b'';views=[];acc=[];att={}
+def glb(path,parts,extras):
+    """Meshes. Each a name, its attributes (name, array, normalized) and its corners."""
+    blob=b'';views=[];acc=[];meshes=[]
     def put(a,target):
         nonlocal blob
         blob+=b'\0'*(-len(blob)%4);views.append(dict(buffer=0,byteOffset=len(blob),byteLength=a.nbytes,target=target));blob+=a.tobytes();return len(views)-1
     kinds={1:'SCALAR',2:'VEC2',3:'VEC3',4:'VEC4'};comp={'int8':5120,'uint8':5121,'int16':5122,'uint16':5123,'float32':5126,'uint32':5125}
-    for name,a,norm in at:
-        a=np.ascontiguousarray(a);w=a.shape[1]
-        size_=a.itemsize*w
-        if size_%4:pad=(4-size_%4)//a.itemsize;b=np.zeros((len(a),w+pad),a.dtype);b[:,:w]=a;stride=b.itemsize*b.shape[1];i=put(b,34962);views[i]['byteStride']=stride
-        else:i=put(a,34962)
-        d=dict(bufferView=i,componentType=comp[str(a.dtype)],count=len(a),type=kinds[w])
-        if norm:d['normalized']=True
-        if name=='POSITION':d['min'],d['max']=a.min(0).tolist(),a.max(0).tolist()
-        acc.append(d);att[name]=len(acc)-1
-    acc.append(dict(bufferView=put(index.astype('<u2').reshape(-1),34963),componentType=5123,count=index.size,type='SCALAR'));blob+=b'\0'*(-len(blob)%4)
-    j=dict(asset=dict(version='2.0',generator='tools/assets/yard/hand-own.py'),scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name='own-hand')],extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],
-     meshes=[dict(primitives=[dict(attributes=att,indices=len(acc)-1,extras=extras)])],accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(blob))])
+    for part_,at,index in parts:
+        att={}
+        for name,a,norm in at:
+            a=np.ascontiguousarray(a);w=a.shape[1]
+            size_=a.itemsize*w
+            if size_%4:pad=(4-size_%4)//a.itemsize;b=np.zeros((len(a),w+pad),a.dtype);b[:,:w]=a;stride=b.itemsize*b.shape[1];i=put(b,34962);views[i]['byteStride']=stride
+            else:i=put(a,34962)
+            d=dict(bufferView=i,componentType=comp[str(a.dtype)],count=len(a),type=kinds[w])
+            if norm:d['normalized']=True
+            if name=='POSITION':d['min'],d['max']=a.min(0).tolist(),a.max(0).tolist()
+            acc.append(d);att[name]=len(acc)-1
+        acc.append(dict(bufferView=put(index.astype('<u2').reshape(-1),34963),componentType=5123,count=index.size,type='SCALAR'));blob+=b'\0'*(-len(blob)%4)
+        meshes.append(dict(name=part_,primitives=[dict(attributes=att,indices=len(acc)-1,extras=dict(extras,part=part_) if not meshes else dict(part=part_))]))
+    j=dict(asset=dict(version='2.0',generator='tools/assets/yard/hand-own.py'),scene=0,scenes=[dict(nodes=list(range(len(meshes))))],nodes=[dict(mesh=i,name=m['name']) for i,m in enumerate(meshes)],extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],
+     meshes=meshes,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(blob))])
     js=json.dumps(j,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
     with open(path,'wb') as h:h.write(struct.pack('<III',0x46546C67,2,28+len(js)+len(blob))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(blob),0x004E4942)+blob)
     print(path,round((28+len(js)+len(blob))/1e3),'KB')
@@ -254,17 +264,66 @@ def place(uv):
     """The pattern on one sheet: the hand as it was cut, the upper half of the forearm smaller into the free corner."""
     uv=np.asarray(uv,float)-2;up=uv[...,:1]>1;return np.where(up,np.array([.553,.688])+(uv-np.array([1.235,.030]))*.70,uv)
 
+def hairs(p,f,W,rng=np.random.default_rng(3)):
+    """Short fine hairs on the arm, a few on the back of the hand and on the first bone of the fingers. Flat ribbons, four corners and a tip."""
+    n=normals(p,f);a=p[f];c=a.mean(1);nf=unit(n[f].mean(1));area=np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1);x,z=c[:,0],c[:,2]
+    first=sum(W[f[:,0],names.index(k+'1')] for k in FINGERS[1:]);d=ramp(nf[:,1]*.8+.35*np.sign(z)*nf[:,2],-.05,.5)*(.95*ramp(-x,-.004,.05)+.16*ramp(x,.010,.02)*ramp(z,-.012,.022)*(1-ramp(x,.066,.075))+.20*(first>.8)*(abs(x-.105)<.012)*ramp(nf[:,1],.5,.8))
+    N=360;t=rng.choice(len(f),N,p=area*d/(area*d).sum());b=rng.dirichlet([1,1,1],N);P=(a[t]*b[...,None]).sum(1);nn=nf[t];w=(W[f[t]]*b[...,None]).sum(1);arm=ramp(-P[:,0],-.004,.03)
+    way=np.stack([np.where(P[:,0]<.01,.75,.6)+0*P[:,0],-.1+0*P[:,0],np.where(P[:,0]<.01,.75,.8)+0*P[:,0]],1)+rng.normal(size=(N,3))*.16;way=unit(way-nn*(way*nn).sum(1)[:,None]);side=np.cross(nn,way);L=(.0032+.0062*arm)*rng.uniform(.5,1.25,N);thick=.00007*rng.uniform(.75,1.2,N);bend=rng.normal(size=N)*.22
+    V=[];F=[];U=[];Wh=[]
+    for k,(u,up,wide) in enumerate(((0,-.0002,1.),(.45,.26,.9),(.78,.36,.6),(1.,.38,.12))):
+        q_=P+way*(L*u)[:,None]+side*(L*bend*u*u)[:,None]+nn*((L*up if k else np.full(N,up)))[:,None]
+        for s_ in (-1,1):V.append(q_+side*(s_*thick*wide)[:,None]);U.append(np.c_[rng.uniform(0,1,N)*0+np.arange(N)/N,np.full(N,u)]);Wh.append(w)
+    V,U,Wh=(np.stack(q_,1).reshape(8*N,-1) for q_ in (V,U,Wh));o=np.arange(N)[:,None]*8
+    F=np.concatenate([o+np.array([[2*k,2*k+1,2*k+2],[2*k+1,2*k+3,2*k+2]])[j] for k in range(3) for j in range(2)]);return V,np.repeat(nn,8,0),U,F,Wh
+def thrift(p,n,q,fs):
+    """Fine where it bends and where one sees the outline, coarse on arm and palm. Four fine faces make a coarse one, and
+    where a coarse one lies beside a fine one it takes its middle corners along, so that nothing gapes. Corners of faces, three to a row."""
+    # Sixteen fine faces come from one of the body: four in the middle, then the twelve round them. Each corner makes one coarse face.
+    block=np.array([0,5,4,15,1,6,7,8,3,9,10,11,2,12,13,14]);take=(np.arange(len(q)//16)[:,None]*16+block).ravel()
+    m=len(q)//4;Q=q[take].reshape(m,4,4);c=p[Q].mean((1,2));nn=n[Q].mean((1,2));s=fs[take].reshape(m,4)[:,0];tips=np.isin(s,[k for v in SETS.values() for k in v[2:]])
+    knuckle=(c[:,0]>.066)&(nn[:,1]>-.15);bone=(nn[:,1]>.1)&(abs(c[:,0]+.012)<.016)&(c[:,2]>.004);inner=np.isin(s,[k for v in SETS.values() for k in v[:2]])&(nn[:,1]<-.35)&(s!=80)&(s!=81)
+    fine=tips|np.isin(s,[k for v in SETS.values() for k in v[:2]])&~inner|(s==9)&(knuckle|(c[:,2]<-.026)&(c[:,0]>.030))|bone
+    from collections import defaultdict
+    owner=defaultdict(set);rings=[]
+    for i in range(m):
+        cnt=defaultdict(int)
+        for a in range(4):
+            for b in range(4):cnt[Q[i,a,b]]+=1
+        mid=max(cnt,key=cnt.get);ring=[]
+        # Round the outside: from each fine face the two edges that do not touch the middle.
+        nxt={}
+        for a in range(4):
+            r=list(Q[i,a]);k=r.index(mid);u,v,w=r[(k+1)%4],r[(k+2)%4],r[(k+3)%4];nxt[u]=(v,(take[4*i+a],(k+1)%4),0);nxt[v]=(w,(take[4*i+a],(k+2)%4),0)
+        start=next(v for v in cnt if cnt[v]==1);v=start
+        for _ in range(8):ring.append((v,nxt[v][1],cnt[v]>1));v=nxt[v][0]
+        rings.append(ring)
+        if fine[i]:
+            for a in range(8):
+                if ring[a][2]:owner[ring[a][0]].add(i)
+    F=[]
+    for i in range(m):
+        if fine[i]:
+            for a in range(4):o=take[4*i+a];F+=[(o*4,o*4+1,o*4+2),(o*4,o*4+2,o*4+3)]
+        else:
+            r=[c_ for v,c_,mid_ in rings[i] if not mid_ or v in owner];r=[a*4+b for a,b in r];full=[v for v,_,mid_ in rings[i] if not mid_ or v in owner]
+            # A fan from the corner that sees the others best.
+            k=next((j for j in range(len(r)) if rings and full[j] in {v for v,_,mid_ in rings[i] if mid_}),0);r=r[k:]+r[:k];F+=[(r[0],r[j],r[j+1]) for j in range(1,len(r)-1)]
+    print('fine',int(fine.sum()),'of',m);return np.array(F)
 def build():
-    p,q=form(2);p=own(p);fs=S['fs2'];uv=place(S['uv2']);f=tri(q)
+    p,q=form(2);p=bones(own(p));fs=S['fs2'];uv=place(S['uv2']);f=tri(q)
     if flip:f=f[:,::-1]
     n=normals(p,f);print(len(p),'corners',len(f),'triangles','outward',(n*(p-p.mean(0))).sum(1).mean()>0)
     W=weights(p,q,fs,f);top=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,top,1);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1)
     # Corners on a cut of the pattern stand twice.
     corner=np.vstack([np.c_[q[:,k],np.round(uv[:,k]*20000).astype(int)] for k in range(4)]);keys,inv=np.unique(corner,axis=0,return_inverse=True);inv=inv.ravel().reshape(4,-1).T;of=keys[:,0];UV=keys[:,1:]/20000
-    F=np.vstack([inv[:,[0,1,2]],inv[:,[0,2,3]]]);F=F[:,::-1] if flip else F
+    F=inv.ravel()[thrift(p,n,q,fs)];F=F[:,::-1] if flip else F
+    # Only corners that are still used, in the order in which they are drawn.
+    _,first=np.unique(F.ravel(),return_index=True);order=F.ravel()[np.sort(first)];new=np.full(len(of),-1);new[order]=np.arange(len(order));F=new[F];of,UV=of[order],UV[order];print(len(of),'corners',len(F),'triangles drawn')
     extras=dict(bones=[dict(name=b['name'],parent=b['parent'],place=Local[i][:3,3].round(6).tolist(),turn=quaternion(Local[i][:3,:3])) for i,b in enumerate(Bones)],bent={k:round(a,2) for k,a in Bent.items()},splay={k:round(a,2) for k,a in Splay.items()},elbow=elbow.round(4).tolist())
     ba,ta,bb,tb=corrected(p,W,f)
-    glb(OUT+'/hand-own.glb',[('POSITION',p[of].astype('<f4'),False),('NORMAL',np.round(n[of]*127).astype('i1'),True),('TEXCOORD_0',UV.astype('<f4'),False),('JOINTS_0',top[of].astype('u1'),False),('WEIGHTS_0',w8[of].astype('u1'),True),('_BENDA',ba[of],True),('_TURNA',ta[of],True),('_BENDB',bb[of],True),('_TURNB',tb[of],True)],F,extras)
+    HV,HN,HU,HF,HW=hairs(p,f,W);ht=np.argsort(-HW,1)[:,:4];hw=np.take_along_axis(HW,ht,1);hw/=hw.sum(1,keepdims=True);h8=np.round(hw*255).astype(int);h8[:,0]+=255-h8.sum(1)
+    glb(OUT+'/hand-own.glb',[('skin',[('POSITION',p[of].astype('<f4'),False),('NORMAL',np.round(n[of]*127).astype('i1'),True),('TEXCOORD_0',np.round(UV*65535).astype('<u2'),True),('JOINTS_0',top[of].astype('u1'),False),('WEIGHTS_0',w8[of].astype('u1'),True),('_BENDA',ba[of],True),('_TURNA',ta[of],True),('_BENDB',bb[of],True),('_TURNB',tb[of],True)],F),('hair',[('POSITION',HV.astype('<f4'),False),('NORMAL',np.round(HN*127).astype('i1'),True),('TEXCOORD_0',HU.astype('<f4'),False),('JOINTS_0',ht.astype('u1'),False),('WEIGHTS_0',h8.astype('u1'),True)],HF)],extras)
 if DO in('form','all'):build()
 
 # Skin ----------------------------------------------------------------------
@@ -273,7 +332,7 @@ def cast(level,N):
     """For each texel of the sheet the triangle of the hand that lies there."""
     import trimesh
     from trimesh.ray.ray_pyembree import RayMeshIntersector
-    p,q=form(level);p=own(p);uv=place(S['uv%d'%level]);n=normals(p,tri(q)[:,::-1] if flip else tri(q))
+    p,q=form(level);p=bones(own(p));uv=place(S['uv%d'%level]);n=normals(p,tri(q)[:,::-1] if flip else tri(q))
     Q=np.r_[q[:,[0,1,2]],q[:,[0,2,3]]];T=np.r_[uv[:,[0,1,2]],uv[:,[0,2,3]]];flat=np.c_[T.reshape(-1,2)*N,np.zeros(3*len(Q))]
     r=RayMeshIntersector(trimesh.Trimesh(flat,np.arange(len(flat)).reshape(-1,3),process=False),scale_to_box=False);X,Y=np.meshgrid(np.arange(N)+.5,np.arange(N)+.5);o=np.c_[X.ravel(),Y.ravel(),np.full(N*N,9.)]
     loc,i,t=r.intersects_location(o,np.tile([0,0,-1.],(len(o),1)),multiple_hits=False);a,b,c=(T[t,k]*N for k in range(3));w=loc[:,:2];cr=lambda u,v:u[:,0]*v[:,1]-u[:,1]*v[:,0];A=cr(b-a,c-a);B=np.stack([cr(b-w,c-w),cr(c-w,a-w),cr(a-w,b-w)],1)/A[:,None]
@@ -321,8 +380,8 @@ def skin():
             offs=[-5.6,-4.3,-3.0,-1.8,-.6,.6,1.9,3.2,4.6] if strong else [-2.6,-1.5,-.4,.7,1.9];
             for o in offs:
                 o=o+rng.normal()*.22;deep=(.30 if strong else .17)*rng.uniform(.65,1.25)*np.exp(-(o/(5. if strong else 3.))**2);mid_=o*(1-.42*ramp(abs(f),.35,1.35))+.35*np.sin(f*3+o);c_=line(t-mid_,.30 if strong else .26)*np.exp(-(f/(.95 if strong else .85))**4)*near_*(.62+.38*value(np.stack([f*2.2,np.full(len(f),o),np.zeros(len(f))],1),a*7+b))
-                H_-=deep*c_;brown+=.42*deep/.3*c_;blood+=.25*c_
-            pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.62 if strong else .42)*pad_;brown+=.20*pad_;oil+=.10*pad_
+                H_-=deep*c_;brown+=.30*deep/.3*c_;blood+=.10*c_
+            pad_=line(f,.85)*np.exp(-(t/(6.5 if strong else 4.))**2)*near_;blood+=(.40 if strong else .26)*pad_;brown+=.16*pad_;oil+=.10*pad_
             # On the inside the creases are few, long and deep.
             g=np.abs(np.abs(f)-np.pi);inside=np.exp(-(g/1.25)**4)*near_
             for o,deep in (((-1.3,.42),(1.2,.50)) if strong else ((0.,.44),(1.6,.12))):
@@ -339,9 +398,9 @@ def skin():
         m=np.unique(q[S['fs3']==SETS[k][3]]);v_=p[m]*1e3;c0=v_.mean(0);nl=u;al=unit(d-nl*(d@nl));sd=np.cross(al,nl);la,lb=np.ptp(v_@al)/2,np.ptp(v_@sd)/2;aa,bb=la*1.10,lb*1.36;r=P-c0;A_,B_=(r@al)-.35,(r@sd);above=ramp(r@nl,-5.5,-3.)*own_
         # Straight at the sides, round at the root, and at the end it follows the tip.
         e_=(np.abs(B_/bb)**3.4+np.abs(A_/aa)**np.where(A_<0,2.6,3.0))**(1/3.);dist=(e_-1)*bb;inside=(1-ramp(dist,-.18,.18))*above;nailed=np.maximum(nailed,inside);end=aa*(1-np.abs(np.clip(B_/bb,-1,1))**3.0)**(1/3.)-A_
-        free=inside*(1-ramp(end,.55,.95));edge=np.maximum(edge,free);moon=inside*(1-ramp(np.hypot(B_/(bb*.62),(A_+aa*1.02)/(aa*(.62 if k in('thumb','index','middle') else .42))),.78,1.02))*(1. if k!='little' else .3)
+        free=inside*(1-ramp(end,.55,.95));edge=np.maximum(edge,free);moon=inside*(1-ramp(np.hypot(B_/(bb*.66),(A_+aa*1.12)/(aa*(.62 if k in('thumb','index','middle') else .40))),.62,1.08))*(1. if k!='little' else .3)
         out_=above*(1-inside);root=ramp(-A_,-aa*.55,aa*.35);H_-=.26*line(dist-.10,.30)*above*(.45+.55*root)*(1-free);H_+=.13*line(dist-1.0,.55)*above*root;H_+=.004*np.sin(B_*7.5+.5*n2_)*inside
-        blood+=out_*(.55*line(dist-1.2,1.3)+.2*line(dist-.3,.4));brown=np.where(inside>.01,brown*(1-inside)+inside*(-.55+.10*n2_),brown);blood=np.where(inside>.01,blood*(1-inside)+inside*(.62+.30*ramp(end,2.6,.9)+.10*n1-1.0*moon),blood)
+        blood+=out_*(.55*line(dist-1.2,1.3)+.2*line(dist-.3,.4));brown=np.where(inside>.01,brown*(1-inside)+inside*(-.55+.10*n2_),brown);blood=np.where(inside>.01,blood*(1-inside)+inside*(.95+.22*ramp(end,2.6,.9)+.12*n1-.62*moon),blood)
         # What the brush does not get out: a dark line under the rim and in the fold beside it.
         dirt+=above*(.75*line(end-.42,.20)*inside*(.6+.4*n2_)+.62*line(dist-.20,.22)*(1-.35*root)*(.55+.45*n3_)*(end>.2));oil=oil*(1-inside)+inside*(.86-.30*free);thin=np.maximum(thin,.5*inside)
     # Lines of the palm run where the sculptor bent it, sharpened here.
