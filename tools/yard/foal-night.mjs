@@ -1,4 +1,5 @@
 // The night in which the foal is born, in the real game from its first picture to the last, at the moments that are asked for.
+// Each picture is written as OUT-moment.png too.
 //   BASE=http://127.0.0.1:5321/ flock /tmp/render.lock node tools/yard/foal-night.mjs OUT.png 2 14 40 60 72 84
 // Moments are seconds of the night (`moments` in web/yard/barn/newborn.ts). W, H (800, 450), Q (3). It gets there by the way of scenes.mjs.
 import {chromium} from 'playwright'
@@ -21,6 +22,6 @@ try{
  await p.evaluate(()=>{Q.act('c-look3');Q.act('c-found');Q.founded();Q.act('back');hold()});await p.waitForTimeout(150)
  await p.evaluate(()=>Q.scenes.night.open());const began=Date.now();while(!await p.evaluate(()=>{tick(4);return Q.scenes.night.up()})){await p.waitForTimeout(40);if(Date.now()-began>100000)throw Error('The night stays dark')}
  console.log('light after',Date.now()-began)
- const shots=[];for(const t of at){await p.evaluate(t=>{Q.goes(.3);N.peekNight().play.to(t);Q.goes(.5)},Number(t));await p.evaluate(()=>Q.horses());await p.waitForTimeout(120);shots.push((await p.screenshot()).toString('base64'));console.log(t,JSON.stringify(await p.evaluate(()=>N.peekNight().mode)))}
+ const shots=[];for(const t of at){await p.evaluate(t=>{Q.goes(.3);N.peekNight().play.to(t);Q.goes(.5)},Number(t));await p.evaluate(()=>Q.horses());await p.waitForTimeout(120);const shot=await p.screenshot();writeFileSync(out.replace(/\.png$/,`-${t}.png`),shot);shots.push(shot.toString('base64'));console.log(t,JSON.stringify(await p.evaluate(()=>N.peekNight().mode)))}
  const sheet=await browser.newPage({viewport:{width:W*2,height:H*Math.ceil(shots.length/2)}});await sheet.setContent('<body style="margin:0;display:flex;flex-wrap:wrap">'+shots.map(s=>`<img style="display:block;width:${W}px;height:${H}px" src="data:image/png;base64,${s}">`).join(''));writeFileSync(out,await sheet.screenshot())
 }finally{await browser.close()}
