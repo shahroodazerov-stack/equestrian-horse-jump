@@ -87,8 +87,8 @@ export type Facts={
  // No foot in the water since the last pole fell.
  dryfoot?:boolean
  // Over the round of the one who rides after you: where in it, whether you are in front, whether
- // he can still catch the leader after a rail, and what becomes of it.
- scene?:'in'|'rail'|'near'|'end',front?:boolean,chance?:'gone'|'open',close?:boolean,fate?:'takes'|'holds'|'passes'|'behind'
+ // he can still catch the leader after a rail, what becomes of it, and that he has come home.
+ scene?:'in'|'rail'|'near'|'end',front?:boolean,chance?:'gone'|'open',close?:boolean,fate?:'takes'|'holds'|'passes'|'behind',across?:boolean
  // In the replay after the finish: what the deciding fence is shown for.
  look?:'rail'|'water'|'stop'|'touch'|'turn'|'bold'|'last'|'out'
  // How often he has fallen out of canter, and that he jumped this one from a trot.

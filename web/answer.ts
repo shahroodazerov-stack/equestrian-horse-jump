@@ -104,7 +104,9 @@ function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number
      float o=wing>=1.&&wing<2.5?1.:0.;q=mix(q,vec3(q.x-.10*abs(q.z)*2.,q.y+.018-abs(q.z)*.08,sign(q.z)*(.034+abs(q.z)*.05)),o);q.x-=o*abs(position.z)*.25;
      float peck=smoothstep(.72,.95,sin(time*(1.1+look.z)+look.x*30.));if(wing>2.5){q.y-=peck*.085;q.x+=.02*sin(time*5.+look.x*9.)*(1.-peck);}q.y+=.055;c.xz+=.35*vec2(sin(time*.21+look.x*20.),cos(time*.17+look.y*20.));}
     vec3 s=normalize(cross(f,u));u=cross(s,f);if(fly>.5){float bank=.5*smoothstep(1.5,4.,t)*(look.z<.8?1.:-1.);vec3 s2=s*cos(bank)-u*sin(bank);u=u*cos(bank)+s*sin(bank);s=s2;}
-    vec3 p=c+(f*q.x+u*q.y+s*q.z)*look.w;at_=p;tone_=coat*(wing>1.6&&wing<2.5?.45:wing>2.5?.72:1.)*(position.y<.03&&wing<.5?1.12:1.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+    // None flies through a long lens: large in the picture it is only a paper bird.
+    float large=projectionMatrix[1][1]/max(.1,-(viewMatrix*vec4(c,1.)).z);
+    vec3 p=c+(f*q.x+u*q.y+s*q.z)*look.w*(1.-smoothstep(.45,.7,large));at_=p;tone_=coat*(wing>1.6&&wing<2.5?.45:wing>2.5?.72:1.)*(position.y<.03&&wing<.5?1.12:1.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader:`varying vec3 at_,tone_;uniform float light;void main(){vec3 n=normalize(cross(dFdx(at_),dFdy(at_)));float l=.42+.58*abs(n.y);gl_FragColor=vec4(tone_*l*light,1.);
    #include <colorspace_fragment>
   }`})
