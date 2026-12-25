@@ -87,9 +87,11 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     over=c.w*1.1*kin*near_+(1.-.9*wet)*(.0032*grow*sin(f*(11.+9.*place.w)+place.w*50.)+.0050*pow(fract(place.w*3.77),6.)*grow*sin(f*(34.+20.*place.w)+place.w*9.)+.0105*grow*sin(f*(3.5+6.*fract(place.w*5.71))+place.w*63.))+bow*(.040*place.y*keeps+.026*sin(f*6.+own)+.016*out4.w*sin(own*3.1));
     up=.003+c.w*.85*place.z*round*near_+(1.-.9*wet)*.0028*grow*sin(f*13.+place.w*23.)+bow*(.026+.030*place.z*keeps+.014*sin(f*7.+own*.55)+.018*out4.w);
     // The short hair of the dock grows out to both sides of it and lies over the long hair, down like a fountain.
-    if(shape.x<.25){float x=position.x,out_=shape.x*1.36*(1.-.5*wet)*(x-.52*x*x);up+=out_*(.15+.50*pow(fract(place.w*5.31),1.6));over+=out_*.55*place.y;
+    if(shape.x<.25){float x=position.x,away=shape.x*1.36*(1.-.8*wet)*(x-.52*x*x);
+     // On the back of the dock it lies nearly flat, or he has a brush standing up there.
+     up+=away*(.15+.50*pow(fract(place.w*5.31),1.6))*mix(.18,1.,smoothstep(.30,.85,abs(out_.z)));over+=away*.55*place.y;
      // Some of it already starts on the croup, where the dye of the skin begins.
-     float sooner=.042*(1.-x)*(1.-x)*fract(place.w*17.3);c.xyz-=strandT*sooner;up-=.16*sooner;}`:''}
+     float sooner=.042*(1.-x)*(1.-x)*fract(place.w*17.3);c.xyz+=vec3(.93,clamp(-strandT.y,-.2,.33),-strandT.z)*sooner;up-=.35*sooner;}`:''}
     vec3 p=c.xyz+B*over+N*up;
     // Hair of the mane is lit as the curtain it is part of: a lock that stands off has no side
     // of its own, and would turn away from the sun and look for its shadow inside the neck.
@@ -236,7 +238,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-11'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-13'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
