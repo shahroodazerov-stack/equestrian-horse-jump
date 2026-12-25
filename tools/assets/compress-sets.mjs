@@ -31,6 +31,7 @@ export const sets={
  'footing/turf|sand':{srgb:1,up:1,repeat:1,how:'small',also:1},
  'footing/meadow|dry|trail':{srgb:1,up:1,repeat:1,how:'small'},
  'footing/sand-groomed|sand-ridden':{up:1,repeat:1,how:'small'},
+ 'footing/sand-crumb':{repeat:1},
  'footing/.*-n':{up:1,repeat:1},
  'trees/.*-light':{up:1,how:'small'},
  'trees/.*':{srgb:1,up:1,how:'small'}

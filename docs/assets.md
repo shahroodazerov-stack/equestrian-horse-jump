@@ -97,6 +97,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `places/finishes*.webp` | `tools/assets/places/finishes.py` packs the twelve finishes of `web/arena/surfaces.ts`. Steel, sheet, canvas, stone joints, glass-fibre and glass are drawn by it |
 | `arena/` | `tools/assets/craft.py`, `tools/assets/greens.py` |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
+| `footing/sand-bed`, `sand-prints`, `sand-crumb`, `sand-ridden` | `tools/assets/ridden.py`: hoofprints worked out one after the other in loose sand, with the relief of a scanned soil in them (Poly Haven `farm_soil`, CC0). The crumbs are strewn there |
 | `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py`, `tools/assets/herd.ts` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |

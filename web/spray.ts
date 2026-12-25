@@ -10,7 +10,8 @@ import {wetness} from './light/soak'
 export function sandSpray(site:number,low:boolean,home=false){
  const contacts:Impression[]=[]
  const {red,green,blue,damp}=harrow(site,home)
- const grain=new T.Color().setRGB(red/255,green/255,blue/255,T.SRGBColorSpace)
+ // Sand in the air comes from below the surface and shades itself: it is darker than the lit floor.
+ const grain=new T.Color().setRGB(red/255,green/255,blue/255,T.SRGBColorSpace).multiply(new T.Color(.56,.52,.43))
  const matrix=new T.Matrix4(),tint=new T.Color(),scale=new T.Vector3()
  const dry=1-damp
  function strike(m:Impression){

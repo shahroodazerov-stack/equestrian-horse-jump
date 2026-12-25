@@ -394,9 +394,9 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
     groundSlope+=(f.xy-.5)*2.381*far;groundCavity=mix(groundCavity,f.z,far);sandShade*=mix(1.,f.w,far);
    }
    if(px<.03){
-    // Crumbs and grains of two metres, read twice and turned, so that no tile shows. Raked sand is finer.
-    vec2 q2=vec2(.8193*q.x-.5734*q.y,.5734*q.x+.8193*q.y)*.4155+.37;
-    vec4 f1=texture2D(sandGrain,q*.5),f2=texture2D(sandGrain,q2);
+    // Crumbs and grains of a metre and a half, read twice and turned, so that no tile shows. Raked sand is finer.
+    vec2 q2=vec2(.8193*q.x-.5734*q.y,.5734*q.x+.8193*q.y)*.554+.37;
+    vec4 f1=texture2D(sandGrain,q*.66666667),f2=texture2D(sandGrain,q2);
     float pick=smoothstep(.45,.55,groundNoise(q*1.1+3.)*.7+groundNoise(q*4.3)*.3);close=1.-smoothstep(.010,.03,px);
     vec2 s1=(f1.xy-.5)*2.,s2=(f2.xy-.5)*2.;s2=vec2(.8193*s2.x+.5734*s2.y,.8193*s2.y-.5734*s2.x);
     groundSlope+=mix(s1,s2,pick)*close*(.50+.20*worn);grainy=mix(.5,mix(f1.z,f2.z,pick),close*(.55+.45*worn));felt=max(f1.w*(1.-pick),f2.w*pick)*close;
@@ -441,7 +441,7 @@ export function arenaSand(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Bed
    ${near?`// The floor is level: beside the lens the sheet alone says which way the sand faces.
    {vec3 up_=mix(inverseTransformDirection(normal,viewMatrix),vec3(0.,1.,0.),sandWin);
     normal=normalize(mat3(viewMatrix)*(up_-vec3(groundSlope.x,0.,groundSlope.y)*1.35));}`
-   :'normal=normalize(normal+mat3(viewMatrix)*vec3(groundSlope.x,0.,groundSlope.y)*1.2);'}
+   :'normal=normalize(normal-mat3(viewMatrix)*vec3(groundSlope.x,0.,groundSlope.y)*1.2);'}
   `).replace('#include <roughnessmap_fragment>',`
    float roughnessFactor=mix(.80,.97,groundCavity)-.12*sheen_;
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>

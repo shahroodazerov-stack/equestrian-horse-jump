@@ -229,11 +229,11 @@ def prints(folder, n=256, tx=.0025, seed=5):
     return sheet
 
 
-def felt(size, seed=3):
-    """Shreds of the felt that is mixed into the sand: bent hairs, two to four centimetres long, on two metres."""
+def felt(size, span, seed=3):
+    """Shreds of the felt that is mixed into the sand: bent hairs, one to three centimetres long."""
     from PIL import ImageDraw
-    r = np.random.default_rng(seed); im = Image.new('L', (size * 2, size * 2)); d = ImageDraw.Draw(im); px = size * 2 / 2.
-    for _ in range(820):
+    r = np.random.default_rng(seed); im = Image.new('L', (size * 2, size * 2)); d = ImageDraw.Draw(im); px = size * 2 / span
+    for _ in range(int(205 * span * span)):
         x, y = r.uniform(0, size * 2, 2); a = r.uniform(0, 6.283); long = r.uniform(.010, .034) * px; bend = r.normal(0, .5); tone = int(r.uniform(70, 235)); pts = []
         for k in range(9): pts.append((x, y)); a += bend / 4; x += np.cos(a) * long / 8; y += np.sin(a) * long / 8
         for ox in (-size * 2, 0, size * 2):
@@ -256,15 +256,15 @@ def strew(h, tx, crumbs):
                     if top > h[(cy + j) % n, (cx + i) % n]: h[(cy + j) % n, (cx + i) % n] = top
 
 
-def crumb(folder, size=2048):
-    """Red, green: slope of the crumbs, -1 to 1. Blue: light and dark. Alpha: felt. Two metres."""
-    tx = 2. / size; r = np.random.default_rng(9); soft = lambda a, m: nd.gaussian_filter(a, m / tx, mode='wrap')
+def crumb(size=1536, span=1.5):
+    """Red, green: slope of the crumbs, -1 to 1. Blue: light and dark. Alpha: felt. A metre and a half."""
+    tx = span / size; r = np.random.default_rng(9); soft = lambda a, m: nd.gaussian_filter(a, m / tx, mode='wrap')
     wave = lambda m: (lambda a: a / a.std())(soft(r.random((size, size), np.float32) - .5, m)); grain = wave(.0006)
     # Shaken sand lies smooth between its crumbs. Where a hoof has thrown some, they lie close together.
     busy = np.clip(.5 + .5 * wave(.045) + .35 * wave(.015), .06, 1.6); h = .0011 * wave(.022) + .00042 * wave(.006) + .00016 * grain
     rows = []
     for count, small, large in ((60000, .0012, .0024), (19000, .0024, .0042), (2100, .0042, .0075), (110, .0075, .0120)):
-        m = count * 3; x, y = r.uniform(0, 2, (2, m)); keep = np.nonzero(r.random(m) * 1.6 < busy[(y / tx).astype(int) % size, (x / tx).astype(int) % size])[0][:count]; k = len(keep)
+        count = int(count * span * span / 4); m = count * 3; x, y = r.uniform(0, span, (2, m)); keep = np.nonzero(r.random(m) * 1.6 < busy[(y / tx).astype(int) % size, (x / tx).astype(int) % size])[0][:count]; k = len(keep)
         rows.append(np.stack([x[keep], y[keep], small * (large / small) ** r.random(k), r.uniform(.55, 1, k), r.uniform(0, 6.283, k), r.uniform(.12, .50, k), r.uniform(0, .26, k), r.uniform(.03, .15, k), r.uniform(0, 6.283, k), r.uniform(0, 6.283, k)], 1))
     rows = np.concatenate(rows)[::-1].astype(np.float64); bare = h.copy(); h = h.astype(np.float64); strew(h, tx, np.ascontiguousarray(rows)); on = np.clip((h - bare) / .0012, 0, 1); h = nd.gaussian_filter(h, .55, mode='wrap') + .00010 * grain
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * tx); gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * tx); k = 1 / np.sqrt(1 + (gx * gx + gy * gy) / 1.2); gx *= k; gy *= k
@@ -272,7 +272,7 @@ def crumb(folder, size=2048):
     deep = sum(np.clip(soft(h, m) - h, 0, None) / m * w for m, w in ((.0018, 1.), (.004, .9), (.009, .7))); speck = r.random((size, size), np.float32); quartz = nd.gaussian_filter((speck > .988).astype(np.float32) - .9 * (speck < .010), .6, mode='wrap')
     light = .56 - .42 * np.clip(deep, 0, .7) + .030 * on + .034 * grain + .020 * wave(.004) + .42 * quartz; light += .5 - light.mean()
     print('slope', np.abs(gx).mean(), 'light', light.std(), 'deep', deep.mean())
-    return np.stack([.5 + .5 * gx, .5 + .5 * gy, np.clip(light, 0, 1), felt(size) / 255], -1) * 255
+    return np.stack([.5 + .5 * gx, .5 + .5 * gy, np.clip(light, 0, 1), felt(size, span) / 255], -1) * 255
 
 
 def save(a, path, **how):
@@ -288,8 +288,8 @@ if __name__ == '__main__':
     if what == 'prints': save(prints(folder), out, **whole)
     if what == 'crumb':
         # Without loss: a lossy WebP keeps red against green at half the size only, and slopes turn into hair.
-        a = crumb(folder); a[..., :3] = np.round(a[..., :3] / 4) * 4; a[..., 3] = np.round(a[..., 3] / 32) * 32; save(a, out, **whole)
+        a = crumb(); a[..., :3] = np.round(a[..., :3] / 4) * 4; a[..., 3] = np.round(a[..., 3] / 32) * 32; save(a, out, **whole)
     if what == 'ridden':
         # What Performance and the barn read: slope and hollow of four metres.
         tx = 4 / 1024; h, t = bed(size=1024, tx=tx, passes=70, seed=11, soil=soil_at(folder, tx)); gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * tx); gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * tx); _, sky = shaded(h, tx)
-        save(np.stack([.5 + .5 * np.clip(gx * -.6, -1, 1), .5 + .5 * np.clip(gy * .6, -1, 1), np.clip(sky, 0, 1)], -1) * 255, out, quality=92, method=6)
+        save(np.stack([.5 + .5 * np.clip(gx * -.6, -1, 1), .5 + .5 * np.clip(gy * .6, -1, 1), np.clip(sky, 0, 1)], -1) * 255, out, **whole)

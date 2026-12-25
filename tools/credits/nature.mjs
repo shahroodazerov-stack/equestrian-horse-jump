@@ -9,6 +9,8 @@ const tree=(kind,near)=>{
   modification:near?'Grown and built from sprays of leaves by tools/assets/plants/grow.py':'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
 }
 export default id=>{
+ if(/^footing\/sand-(bed|prints|ridden)\./.test(id))return {author:`${ours} (hoofprints), Amal Kumar (crumbs of soil)`,source:haven('farm_soil')+' tools/assets/ridden.py',rights:cc0,modification:'Hoofprints worked out one after the other, with the relief of a scanned soil in them'}
+ if(/^footing\/sand-crumb\./.test(id))return {author:ours,source:'tools/assets/ridden.py',rights:'Original work',modification:'Crumbs, grains and felt strewn by random numbers'}
  if(/^flora\/park\./.test(id))return {author:`ambientCG (fallen leaves), Rob Tuytel and Rico Cilliers (dock), ${ours} (bracken, nettle, thistle, rush)`,source:acg('LeafSet011','LeafSet012','LeafSet015','LeafSet016','LeafSet028')+' '+haven('weed_plant_02'),rights:cc0,modification:'Drawn, coloured and packed by tools/assets/plants/park.py'}
  if(/^flora\/south\./.test(id))return {author:ours,source:'tools/assets/plants/south.py',rights:'Original work',modification:'Lavender, poppies, cornflowers and rainforest herbs drawn and built from random numbers'}
  const at=id.match(/^trees\/(near\/)?(.+)\.\w+$/);if(!at)return

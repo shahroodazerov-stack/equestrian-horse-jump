@@ -46,7 +46,6 @@ const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
  thrown:[ours,'tools/assets/thrown.py','Water, sand and soil in flight, drawn from random numbers'],
- 'sand-ridden':[ours,'tools/assets/footing.py','Overlapping hoofprints, generated'],
  turf:['ambientCG',acg('Grass005'),'Colour levelled and tiled'],
  meadow:['ambientCG',acg('Grass004'),'Colour levelled and tiled'],
  dry:['Charlotte Baglioni',haven('withered_grass'),'Colour levelled and tiled'],
