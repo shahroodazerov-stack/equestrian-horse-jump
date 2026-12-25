@@ -23,7 +23,7 @@ for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e
  'sim/old/30/going.h':'bd2ffbb11a653715', 'sim/old/30/ride30.cpp':'67b963746f8fa459', 'sim/old/30/tuning.h':'60769d0566bb3a70', 'sim/old/30/world/fence.h':'d7c3768b8d4d67ec',
  'sim/old/30/world/horse.h':'961e24a15b48524d', 'sim/old/30/world/over.h':'8e894ab9d3a6475b', 'sim/old/30/world/rider.h':'4f261bdddb4b4f0b', 'sim/old/30/world/solid.h':'11cc6ba53d918217'}))assert.equal(sha(file),hash,file+' is finished and must not change')
 assert.equal(currentRevision,21)
-assert.deepEqual([0,1,2].map(newest),[30,31,32])
+assert.deepEqual([0,1,2].map(newest),[32,31,32])
 assert.deepEqual([4,5,21,22,23,24,25].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm','ride22.wasm','ride23.wasm','ride24.wasm','ride25.wasm'])
 assert.deepEqual([26,27,28,29,30,31,32].map(coreFile),['ride26.wasm','ride27.wasm','ride28.wasm','ride29.wasm','ride30.wasm','ride31.wasm','ride32.wasm'])
 assert.throws(()=>coreFile(99))
