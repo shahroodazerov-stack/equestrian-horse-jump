@@ -75,12 +75,16 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  // At a Grand Prix the crew stands ready at more than one fence, in twos and threes, and nearly every picture on
  // television has some of them in it: one looks along the fence, one has the hands behind the back, two talk.
  const troops=site===undefined?0:round(.4+2.2*stakeOf(c)),stood:number[][]=crew?[at(crew.g,crew.u,0)]:[]
+ // Every place beside a fence that has room for them is looked at once. The best of those left takes the next troop.
+ type Troop={at:number[][],in:number,score:number}
+ const open:Troop[]=[]
+ if(troops)for(const {g} of jumps)for(const u of [-1,1])for(const far of [2.5,3.2,4]){
+  const w=u*(g.w/2+far),spots=[at(g,w,-.55),at(g,w+u*.35,.38),at(g,w+u*1.15,-.28)],mid=spots[0]
+  if(spots.some(([x,z])=>beside(x,z,4.5)))continue
+  const room=min(...spots.map(([x,z])=>free(x,z,.45)));if(room>=3.3)open.push({at:spots,in:atan2(-u*g.d[1],-u*g.d[0]),score:min(room,6)-.3*far-.02*hypot(mid[0],mid[1])})
+ }
  for(let n=0;n<troops;n++){
-  let top=-1,troop:{at:number[][],in:number}|undefined
-  for(const {g} of jumps)for(const u of [-1,1])for(const far of [2.5,3.2,4]){
-   const w=u*(g.w/2+far),spots=[at(g,w,-.55),at(g,w+u*.35,.38),at(g,w+u*1.15,-.28)],mid=spots[0],room=min(...spots.map(([x,z])=>free(x,z,.45)));if(room<3.3||spots.some(([x,z])=>beside(x,z,4.5))||stood.some(q=>hypot(q[0]-mid[0],q[1]-mid[1])<17))continue
-   const score=min(room,6)-.3*far-.02*hypot(mid[0],mid[1]);if(score>top){top=score;troop={at:spots,in:atan2(-u*g.d[1],-u*g.d[0])}}
-  }
+  const troop=open.reduce<Troop|undefined>((best,q)=>q.score>(best?.score??-1)&&!stood.some(o=>hypot(o[0]-q.at[0][0],o[1]-q.at[0][1])<17)?q:best,undefined)
   if(!troop)break
   stood.push(troop.at[0]);const many=(n+(site??0))%3===1?2:3
   for(const [k,[x,z]] of troop.at.slice(0,many).entries())out.push(worker(x,z,troop.in+[.35,-.5,.15][k],'hand','standing'+cast.crew[k%2],cast.crew[k%2],.9+1.7*k+2.3*n,{...uniform(site,k+2*n+1),size:[1.01,.96,1.04][(k+n)%3]}))
