@@ -50,9 +50,10 @@ export const lines:((v:View)=>Line)[]=[
  // way, and then once more.
  v=>v.gait===0?v.legs?v.in<6?tr`{jump} Squeeze with your legs, and he walks on.`:v.in<14?tr`Press {jump} once, and he walks on.`:tr`${v.horse} is waiting for you. {jump} Squeeze.`:v.in<6?tr`{up} Walk on.`:v.in<14?tr`Hold {up}, and he walks on.`:tr`${v.horse} is waiting for you. Hold {up}.`:
   v.gait===1?again(v)??(v.in<4.4?v.look:v.legs?tr`{jump} Squeeze once in each stride, until he trots.`:tr`{up} Trot.`):
-  v.gait===2?v.next===2&&v.landed<1.7?tr`Your first jump.`:v.fell&&v.legs?canter(v):v.in<2.4?tr`Trot, two beats.`:again(v)??canter(v):
+  v.asks?{now:v.asks>0?tr`Turn {right}.`:tr`Turn {left}.`}:
+  v.gait===2?v.yours?tr`That turn was yours.`:v.next===2&&v.landed<1.7?tr`Your first jump.`:v.fell&&v.legs?canter(v):v.in<2.4?tr`Trot, two beats.`:again(v)??canter(v):
   v.next>v.last?tr`Through the flags.`:
-  v.asks?{now:v.asks>0?tr`Turn {right}.`:tr`Turn {left}.`}:v.yours?tr`That turn was yours.`:
+  v.yours?tr`That turn was yours.`:
   v.next===1&&v.strides<7?v.legs?tr`The first fence. {jump} Squeeze, until he jumps.`:tr`The first fence. Sit still, he jumps.`:
   v.next===2&&v.landed<2.6?tr`Your first jump.`:
   v.strides<4?'':

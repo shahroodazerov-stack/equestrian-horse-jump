@@ -19,8 +19,9 @@ export class SharedTurn{
  get just(){return this.t-this.last<1.8}
  // The bend he is in or comes to next, and how many metres are left to it.
  ahead(j:number){const at=this.far[j]??0,bend=this.bends.find(b=>b.to>at+2.5);return bend&&{way:bend.way,left:bend.at-at}}
- // The side to which he is asked to turn, from a good second before the turn until he does it.
- asks(j:number,speed:number):-1|0|1{const a=this.ahead(j);return a&&speed>1&&a.left<Math.max(4,speed*1.4)&&!this.steered?a.way:0}
+ // The side to which he is asked to turn, from a good second before the turn until he
+ // does it, or the horse has gone round with him.
+ asks(j:number,speed:number):-1|0|1{const a=this.ahead(j);return a&&speed>1&&a.left<Math.max(4,speed*1.4)&&!this.steered&&this.passed<this.how.waits+1.5?a.way:0}
  // How much of the turn he is in was his, from 0 to 1.
  get share(){return this.passed?this.steered/this.passed:0}
  // One step on the ground: `look` is where he steers and `way` where the line goes, from -1 to 1.

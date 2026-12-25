@@ -49,7 +49,7 @@ export function sets(run:Run){
  asks=undefined;began=0;idle.begin()
  if(idle.led&&leads(run)&&!run.follow){run.follow=run.rec.follow=true;idle.since=run.s[0]}
  // While the line is lent to somebody new, the turns are asked of him.
- run.shares=run.follow&&leads(run)&&run.course.mode!==2&&(led(app.disk)||isFirstNight(run.course))?new SharedTurn(run.path):undefined
+ if(app.lessonAt<0)run.shares=run.follow&&leads(run)&&run.course.mode!==2&&(led(app.disk)||isFirstNight(run.course))?new SharedTurn(run.path):undefined
  fresh=!learned(app.disk.best,1)&&!app.disk.rides.some(r=>own(r)&&r.version>=ownBody&&r.steps.length>200);watch=new Astray(fresh)
 }
 export function sees(run:Run){
