@@ -305,11 +305,13 @@ try{
   await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // RIDE is the first word at the box, and one press is enough. No card, no bell, no result.
-  await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Riding is the first thing at the box')
+  await visit(p,['raised','stable']);await p.waitForSelector('.yard.box');const first=await at(p)
+  // A quiet week has one thing in it, and that comes before riding, which is the next word then.
+  if(first!=='yard-ride'){assert.ok(['yard-clip','yard-loose'].includes(first),'The week or riding is the first thing at the box, not '+first);await p.keyboard.press('ArrowRight');assert.equal(await at(p),'yard-ride','Riding comes right behind it')}
   await p.keyboard.press('Enter');await p.waitForSelector('#hud',{timeout:90000});await canter(p);await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   assert.equal(await p.locator('#card:visible').count(),0,'No card before it');assert.ok(await p.evaluate(()=>document.body.classList.contains('free-ride')))
   await p.keyboard.press('Escape');await p.waitForSelector('[data-act=ride-home]');for(const a of ['retry','retire','leave'])assert.equal(await p.locator(`[data-act="${a}"]`).count(),0,a+' has no place in it')
-  await p.locator('[data-act=ride-home]').focus();await p.keyboard.press('Enter');await p.waitForSelector('.yard.box');assert.equal(await at(p),'yard-ride','Back in front of the same box')
+  await p.locator('[data-act=ride-home]').focus();await p.keyboard.press('Enter');await p.waitForSelector('.yard.box');assert.equal(await at(p),first,'Back in front of the same box')
   // The years of a youngster: the arrows go along its life, the ends are its first day and today.
   await visit(p,['raised','stable','yard-field-page']);assert.equal(await at(p),'field-ride','A first rider goes before every other word')
   await act(p,'yard-years2');const old=()=>p.locator('.agenow').innerText(),tall=()=>p.locator('.tallness b').innerText().then(Number)
