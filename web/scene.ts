@@ -264,7 +264,7 @@ export async function gameView(canvas:HTMLCanvasElement,menu=false){
   // The first shadow of a place takes everything that throws one to the card. Then its light is
   // measured, and the pair names its shaders. Whoever is patient gets each with a call of its own.
   const wait=optics.patient&&fresh&&shaded<2?++shaded:0
-  if(wait===1)return
+  if(wait===1){sc.userData.nameLight?.(r);return}
   // Software GL cannot develop the stadium on every frame of the menu.
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software

@@ -32,7 +32,7 @@ function listen(){
  for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','drawRangeElements'])G[name]=()=>{}
  const ask=G.getParameter;G.getParameter=function(n){return n===37446?'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)':n===37445?'Google Inc. (NVIDIA)':n===7937?'WebKit WebGL':ask.call(this,n)}
 }
-const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});let all
+const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader']});let all
 try{
  const page=await browser.newPage({viewport:{width:1280,height:720}});await page.addInitScript(listen)
  await page.goto(`http://127.0.0.1:${server.address().port}/`);await page.waitForSelector('#first',{timeout:90000})
