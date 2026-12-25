@@ -18,6 +18,7 @@ import {Nature} from './sound/nature'
 import {Along,brush,closeOf,free,shelter,type Place} from './sound/rooms'
 import {Walls} from './sound/walls'
 import type {Sight} from './sound/sights'
+import type {Flock} from './sound/flight'
 import {Sounding,awake} from './sound/sounding'
 import {ovation,burst,wave,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {together as wellJumped} from './sound/ear'
@@ -103,6 +104,8 @@ export class ArenaAudio{
  private along=new Along()
  // Where the big moment of a course across the country is, from the picture of it.
  sight?:()=>Sight|undefined
+ // Birds at rest beside the way, see web/sound/flight.ts.
+ flocks?:()=>readonly Flock[]|undefined
  // Horses that run beside him besides.
  band?:()=>Sight|undefined
  private active?:Sounding
@@ -200,7 +203,7 @@ export class ArenaAudio{
   const field=this.loadField().catch(()=>{}),packs=this.packs.load()
   this.songs=new Programme(a,this.music);this.free=new Freestyle(a,this.songs.desk)
   this.nature=new Nature(a,this.channels.space,this.packs,(b,at)=>this.heard?.({at,sound:b.sound+' '+b.take,bus:'space',db:b.db,pan:b.pan,rate:1}),this.send=a.createGain())
-  this.nature.sight=()=>this.sight?.();this.nature.band=()=>this.band?.()
+  this.nature.sight=()=>this.sight?.();this.nature.band=()=>this.band?.();this.nature.flocks=()=>this.flocks?.()
   this.amb.connect(this.channels.space)
   const send=this.send!;send.gain.value=0
   this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
