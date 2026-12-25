@@ -56,18 +56,18 @@ export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as n
 // Where the earth of a country has a colour of its own, the ring has it too: the yellow
 // marl of Andalusian bullrings, black volcanic loam round Tokyo, crushed brick, tezontle,
 // honey-coloured sandstone. As it looks in the finished picture, in sRGB.
-const soil:Record<string,number[]>={
- vejer:[229,184,112],
- tokyo:[139,115,95],
- london:[178,135,111],
- versailles:[224,184,124],
- chantilly:[215,177,127],
- shanghai:[163,143,126],
- rio:[240,206,162],
- sydney:[223,176,126],
- miami:[250,229,207],
- mexico:[211,156,120],
- alula:[214,151,107]
+export const soil:Record<string,number[]>={
+ vejer:[227,186,120],
+ tokyo:[148,127,107],
+ london:[170,136,113],
+ versailles:[221,188,140],
+ chantilly:[214,180,134],
+ shanghai:[163,145,128],
+ rio:[239,207,166],
+ sydney:[221,180,135],
+ miami:[250,230,210],
+ mexico:[209,164,133],
+ alula:[214,154,112]
 }
 // The surveyed colour of a place keeps its lightness and most of its hue. Seen
 // from the ring sand is far greyer than on a sunny photograph of it.
