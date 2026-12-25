@@ -536,7 +536,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Pricked, or flat against the neck: what it feels comes before its habit.
    const e=mood.ears[j],on=Math.max(0,e),own=1-Math.abs(e)
    // The joint has the small turns of habit, and what he feels lays the shell back from there: horse/ears.ts.
-   ears[j].set((outward-.158*sx[j])*own-.07*on*sx[j],(swivel+.12*sx[j])*own+sx[j]*.02*on,(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.05*on)
+   // Both on one thing stand close and straight up, like two fingers. One that listens alone falls out to the side, or nobody on his back could tell it from the other: from there back is only a little shorter.
+   const alone=ease(clip((-e-.08)/.34))*(1-ease(clip((-mood.ears[1-j]-.45)/.35)))
+   ears[j].set((outward-.158*sx[j])*own-.20*on*sx[j]+.52*alone*sx[j],(swivel+.12*sx[j])*own+sx[j]*.02*on,(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.05*on)
    lay(shells,j,e,nod_,mood.ears[1-j])
   }
   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k+mood.nostril*(.5+.3*breath)+.5*mood.puff,0,1.6)
@@ -672,7 +674,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch,mood.crest)
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
   exert(work,{phase:s[7],rate:s[10],speed,lead:changeOf(s,revision).led??s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
-   push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck})
+   push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck,rein:revision<25?undefined:[s[157],s[158]]})
   // The leg that holds him in a tight turn.
   if(mood.dig)for(const g of ['croup','thigh','ham'] as const){const k=at(g,mood.dig>0);work[k]=clip(work[k]+.4*Math.abs(mood.dig))}
   // Under the leg of the rider belly and thigh draw together, and the soft flesh jumps.

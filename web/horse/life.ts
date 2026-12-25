@@ -27,6 +27,7 @@ import {uneven} from './odd'
 import {bit,box,restless} from './restless'
 import {count} from '../show/ring/box'
 import {earsAfter,earsOver,since as earsSince} from './ears-fence'
+import {says} from './ears-say'
 import {onTheRein,opens,ringForm} from './ring-form'
 import {sight,sightsOf} from './sights'
 import {quartersOf} from './stride-behind'
@@ -159,7 +160,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  if(way.rose&&s[0]<way.rose.tick)way.rose=undefined
  const fidgets=Math.max(stood,way.rose&&s[4]>.05?Math.min(1.4,way.rose.had)-(s[0]-way.rose.tick)/40:0)
  // The last step before a halt runs out of him, and the next fence is the one that he goes to (gait-change.ts).
- const due=s[24]
+ const due=s[24],raw=s
  const refusal=lastOf(events,H.Refusal,s[0]);s=slowed(s,version,version>=26&&refusal?{since:(s[0]-refusal.tick)/120,was:refusal.approach?.[0]??0}:undefined)
  // Up to 22 the speed alone says which gait it is.
  const feet=way as Going
@@ -176,6 +177,8 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
  // Whose turn it is not has his eyes once it is near, and the right one lets go of them.
  const there=busyWith(s,version),other=there.s[24]===due?0:s[19]>=0?1:there.left*smooth((9-there.s[21])/4)
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
+  // What a look or a fright has laid into them already, and later how cross he is: that comes before anything his ears have to say.
+  const felt=[...m.ears];let cross=0
   manage(m,s,free,{next:c.mode===1?undefined:c.g[due],other,steps,changed:way.changed,earlier:way.earlier,stopped:refused,stood,ran:fast,version})
   country(m,s,free,{c,landed:ago(H.Landing),version,runs:way.runs,flies:changeOf(s,version).flies,left,after:way.stood})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
@@ -185,15 +188,17 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120,turn=s[32
   else if(up&&version>=26&&c.mode!==2&&way.stood!<1.3&&s[19]*s[43]<.15){const left_=blank();lands(left_,s,way.stood!+s[19]*s[43],c.g[left??-1]?.h??1,version);add(m,left_,1-smooth(s[19]*s[43]/.15))}
   goesOn(m,s,land,version);if(c.mode!==2)jabbed(m,s,version);if(version>=strides&&c.mode===0&&s[St.Down]<=0&&(flying||land<.5))way.opens=aims(m,sent(steps,s[0],looks),free,flying?s[19]*s[43]:-1,land);digs(m,s,free*(version<26?1:1-(feet.stop??0)),turn,version);if(c.mode!==1)ringForm(m,s,free*(1-(feet.stop??0)),version,c.mode===2,events);if(c.mode===0)opens(m,s,version,land);if(c.mode!==1)quartersOf(m,s,free,version,strideOf(way.manner).croup);else schooled(m,s,free,version)
   const riderless=s[St.Down]>0
-  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);offended(m,s,free,events,steps,version,way.seed??0,way.manner);if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
+  if(!riderless){const neck=m.neck;aided(m,s,version,free,clock,events,neckAfter(steps,s,version,turn));if(version>=strides)raises(m,neck,readiness(s,version),up?s[19]*s[43]:-1);answer(m,s,version,steps,free,way.seed??0,way.manner.lash);const calm_=[...m.ears];offended(m,s,free,events,steps,version,way.seed??0,way.manner);cross=Math.max(0,Math.min(calm_[0]-m.ears[0],calm_[1]-m.ears[1]));if(version>=25){fights(m,s,free,way.manner);unsure(m,s,version,free,clock,way.seed??0)}kept(m)}
   if(!riderless&&c.mode===0)onTheRein(m,s,free,version,flying?way.stood??9:land)
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner,version>=26?{c,stood:fidgets,rung:c.circuit&&c.g.length>2?Math.min(s[0]/120,ago(H.Start)):1e3}:undefined)
   uneven(m,s,free,clock,way.seed??0,c,version)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig,way.manner.glad)
-  // Last of all, for over a fence nothing else moves them.
+  // One thing at a time has his ears (ears-say.ts), and
+  let on=0;if(!riderless)on=says(m,s,{c,version,steps,events,clock,seed:way.seed??0,manner:way.manner,free,felt,cross,raw,land:flying?9:way.stood!==Infinity&&up?way.stood!:ago(H.Landing)+(way.touched??0)}).fence
+  // last of all, for over a fence nothing else moves them, what the jump does with them.
   if(version>=earsSince&&c.mode===0&&!riderless){
    const of=(k=0)=>({fence:k,seed:way.seed??0,high:c.g[k]?.h??1,pricks:way.manner.ears}),down=lastOf(events,H.Landing,s[0])
-   if(up)earsAfter(m,way.stood!+to+s[43],of(left),1-smooth((to+s[43])/.08)),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index))
+   if(up)earsAfter(m,way.stood!+to+s[43],of(left),(1-smooth((to+s[43])/.08))*(1-on*smooth((way.stood!-.75)/.3))),earsOver(m,to+s[43],to,of(lastOf(events,H.TakeOff,s[0])?.index));else if(down)earsAfter(m,ago(H.Landing),of(down.index),1-on*smooth((ago(H.Landing)-.75)/.3))
   }
  })
 }
