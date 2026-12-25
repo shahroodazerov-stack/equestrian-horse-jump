@@ -16,6 +16,7 @@ import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
 import {Pulse,type Felt} from '../../hands/pulse'
+import {court,helpInTest} from '../../ride/court'
 import {coreVersion,ownBody,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
@@ -105,6 +106,7 @@ export function begin(again=false){
 function aidsNow(at:number){
  const c=input.read(app.run.judge?.m?.special||0,at)
  c[6]=helpNow(app.run)
+ if(app.run.judge&&app.run.version>=court)c[6]=helpInTest(c[6],app.run.s)
  if(app.run.version>=ownBody)while(c.length<10)c.push(0)
  if(c[5]&8){app.asked=app.run.s[0]}
  if(app.run.version<coreVersion&&c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
