@@ -7,6 +7,7 @@ import {L,type C,type P} from '../wild-houses'
 import {H} from './crafted'
 import {bump,type Bench} from './fence-bench'
 import {skep} from './skep'
+import {holeOf,opening,roofing,siding,stacked,type Hole} from './fence-house'
 const {sin,cos,PI,abs,hypot,sqrt}=Math,V=(x:number,y:number,z:number)=>new T.Vector3(x,y,z)
 export type Body=(b:Bench)=>void
 export {cordwood,hurdle} from './fence-wood'
@@ -304,18 +305,25 @@ export const wagon=(paint:C=[.36,.075,.035],spokes:C=[.60,.46,.14],load?:C):Body
 // A roof that comes down to the rider: a hen house with someone at her window, or a bothy sunk into the hill.
 export const roofed=(cover:'shingle'|'slate'|'thatch',wall:C,tile:C,front='wdsl',paint:C=[.10,.17,.12],trim:C=lime):Body=>b=>{
  const {w,l,r,low,top,low0,k}=b,e=Math.min(.40,(top-low0)*.36),y1=top-e,z=-l/2,D=l/2,n=cover==='thatch'?1:low?2:4
- b.sill(.12);k.face([-w+.04,.1,-.07],[w-.04,.1,-.07],[w-.04,y1+.03,-.07],[-w+.04,y1+.03,-.07],L.siding,wall);k.face([w-.04,.1,-l+.07],[-w+.04,.1,-l+.07],[-w+.04,y1,-l+.07],[w-.04,y1,-l+.07],L.siding,wall)
- for(const s of [-1,1]){const x=s*(w-.04);k.face([x,.1,s>0?-.07:-l+.07],[x,.1,s>0?-l+.07:-.07],[x,y1,s>0?-l+.07:-.07],[x,y1,s>0?-.07:-l+.07],L.siding,wall,.8);k.tri([x,y1,s>0?-.07:-l+.07],[x,y1,s>0?-l+.07:-.07],[x,top-.05,z],L.siding,wall,[0,0],[l,0],[l/2,e])}
+ // From the saddle every board and shake is one; from afar the wall is one picture of them.
+ const near=!low,house={y0:.1,y1:y1+.03,top,zw:-.07},holes:Hole[]=[]
+ b.sill(.12);if(low){k.face([-w+.04,.1,-.07],[w-.04,.1,-.07],[w-.04,y1+.03,-.07],[-w+.04,y1+.03,-.07],L.siding,wall);k.face([w-.04,.1,-l+.07],[-w+.04,.1,-l+.07],[-w+.04,y1,-l+.07],[w-.04,y1,-l+.07],L.siding,wall)
+ for(const s of [-1,1]){const x=s*(w-.04);k.face([x,.1,s>0?-.07:-l+.07],[x,.1,s>0?-l+.07:-.07],[x,y1,s>0?-l+.07:-.07],[x,y1,s>0?-.07:-l+.07],L.siding,wall,.8);k.tri([x,y1,s>0?-.07:-l+.07],[x,y1,s>0?-l+.07:-.07],[x,top-.05,z],L.siding,wall,[0,0],[l,0],[l/2,e])}}
  // Courses that overlap, each a little out of line.
- const cols=low?1:Math.round(w*(cover==='thatch'?4:6));for(const s of [1,-1])for(let j=0;j<n;j++)for(let i=0;i<cols;i++){const x0=-w-.07+(2*w+.14)*i/cols,x1=-w-.07+(2*w+.14)*(i+1)/cols-(cover==='thatch'||low?0:.006),a=j/n,c=(j+1)/n,jag=low?0:.014*(r()-.5),up=.022,Y=(t:number)=>y1-.035+(e+.013)*t,Z=(t:number)=>z+s*(D+.06)*(1-t);const A:P=[x0,Y(a)+up,Z(a)+jag*s],B:P=[x1,Y(a)+up,Z(a)+jag*s],E:P=[x1,Y(c)+(j===n-1?.012:0),Z(c)],F:P=[x0,Y(c)+(j===n-1?.012:0),Z(c)],q=.72+.5*r();if(s>0)k.face(A,B,E,F,cover==='thatch'?L.thatch:L.shingle,tile,q);else k.face(B,A,F,E,cover==='thatch'?L.thatch:L.shingle,tile,q);if(s>0)k.face([x0,Y(a)-(cover==='thatch'?.09:.006),Z(a)],[x1,Y(a)-(cover==='thatch'?.09:.006),Z(a)],B,A,cover==='thatch'?L.thatch:L.plain,tile,.5)}
- b.log(b.parts.timber,V(-w-.10,top-.062,z),V(w+.10,top-.062,z),.060,.02,1.05,1.12,.003)
+ if(near&&cover!=='thatch')roofing(b,cover==='slate',tile,house)
+ else{const cols=low?1:Math.round(w*(cover==='thatch'?4:6));for(const s of [1,-1])for(let j=0;j<n;j++)for(let i=0;i<cols;i++){const x0=-w-.07+(2*w+.14)*i/cols,x1=-w-.07+(2*w+.14)*(i+1)/cols-(cover==='thatch'||low?0:.006),a=j/n,c=(j+1)/n,jag=low?0:.014*(r()-.5),up=.022,Y=(t:number)=>y1-.035+(e+.013)*t,Z=(t:number)=>z+s*(D+.06)*(1-t);const A:P=[x0,Y(a)+up,Z(a)+jag*s],B:P=[x1,Y(a)+up,Z(a)+jag*s],E:P=[x1,Y(c)+(j===n-1?.012:0),Z(c)],F:P=[x0,Y(c)+(j===n-1?.012:0),Z(c)],q=.72+.5*r();if(s>0)k.face(A,B,E,F,cover==='thatch'?L.thatch:L.shingle,tile,q);else k.face(B,A,F,E,cover==='thatch'?L.thatch:L.shingle,tile,q);if(s>0)k.face([x0,Y(a)-(cover==='thatch'?.09:.006),Z(a)],[x1,Y(a)-(cover==='thatch'?.09:.006),Z(a)],B,A,cover==='thatch'?L.thatch:L.plain,tile,.5)}}
+ b.stained(b.parts.timber,near&&cover==='shingle'?[.74,.76,.78]:[1,1,1],()=>b.log(b.parts.timber,V(-w-.10,top-.062,z),V(w+.10,top-.062,z),.060,.02,1.05,1.12,.003))
  // The front as its people use it: a letter for each thing on it, from left to right, no two houses alike.
  // d door in two halves, w window, s window with its shutters open, c shutters closed, h a hen at her window,
  // o an empty one, p the hole and the ladder of the hens, l firewood against the wall, y paper screens.
- const wide:Record<string,number>={d:1.15,w:.95,s:1.35,c:.95,h:.80,o:.80,p:.85,l:1.5,y:1.5,'.':.35},list=[...front],all=list.reduce((n,c)=>n+wide[c],0),dark:C=[.022,.017,.012],zf=-.058,y0=.13;let from=-w+.06,hens_=0
+ const wide:Record<string,number>={d:1.15,w:.95,s:1.35,c:.95,h:.80,o:.80,p:.85,l:1.5,y:1.5,'.':.35},list=[...front],all=list.reduce((n,c)=>n+wide[c],0),dark:C=[.022,.017,.012],zf=near?-.043:-.058,y0=.13;let from=-w+.06,hens_=0
+ const made:(()=>void)[]=[]
  for(const c of b.slim?list.slice(0,1):list){const W0=b.slim?2*w-.12:wide[c]/all*(2*w-.12),x=from+W0/2+.05*(r()-.5);from+=W0;const box=(X:number,Y:number,z:number,W:number,H:number,D:number,t:C,k_=1,l_:number=L.boards)=>k.box(X,Y,zf+z,W,H,D,l_,t,0,k_*(.88+.2*r())),room=y1-.05-y0,hole=(X:number,Y:number,W:number,H:number)=>k.face([X-W/2,Y-H/2,zf],[X+W/2,Y-H/2,zf],[X+W/2,Y+H/2,zf],[X-W/2,Y+H/2,zf],L.plain,dark)
   const frame=(X:number,Y:number,W:number,H:number)=>{for(const s of [-1,1]){box(X+s*(W/2+.016),Y,.012,.036,H+.04,.030,trim);box(X,Y+s*(H/2+.012),.014+.02*(s<0?1:0),W+.10,.032,s<0?.075:.034,trim)}}
-  if(c==='h'||c==='o'||c==='p'){const W=.15,h=Math.min(.34,room*.62),y=y0+(c==='p'?h*.5+.02:room*.52),N=low?4:8,arc=(q:number,s:number,o:number):P=>{const a=PI*q/N;return [x+(W+o)*cos(a),y+h*.28+(W+o)*sin(a)*.9,zf+s]}
+  if(near&&'wscdl'.includes(c)){
+   const h=holeOf(c,x,y1-.10,W0,house);if(h)holes.push(h);made.push(()=>h?opening(b,c,h,house,paint,trim):stacked(b,x,W0,house,room))
+  }
+  else if(c==='h'||c==='o'||c==='p'){const W=.15,h=Math.min(.34,room*.62),y=y0+(c==='p'?h*.5+.02:room*.52),N=low?4:8,arc=(q:number,s:number,o:number):P=>{const a=PI*q/N;return [x+(W+o)*cos(a),y+h*.28+(W+o)*sin(a)*.9,zf+s]}
    k.face([x-W,y-h*.5,zf],[x+W,y-h*.5,zf],[x+W,y+h*.28,zf],[x-W,y+h*.28,zf],L.plain,dark);for(let q=0;q<N;q++){k.tri([x,y+h*.28,zf],arc(q,0,0),arc(q+1,0,0),L.plain,dark);k.face(arc(q,.02,0),arc(q,.02,.035),arc(q+1,.02,.035),arc(q+1,.02,0),L.boards,trim)}for(const s of [-1,1])k.box(x+s*(W+.018),y-h*.11,zf+.012,.036,h*.80,.028,L.boards,trim)
    if(c==='p'){k.beam([x,y-h*.5+.01,zf+.02],[x+.16,b.at(x,.2)+.03,zf+.36],.20,L.boards,old,.022);if(!low)for(let q=1;q<5;q++)box(x+.16*q/5,y-h*.5+.03-(y-h*.5-.03)*q/5,.02+.34*q/5,.20,.02,.022,old,.8);k.tri([x-.02,y+h*.05,zf+.01],[x+.09,y-h*.45,zf+.01],[x-.12,y-h*.45,zf+.01],L.plain,[.09,.05,.03])}
    else{k.box(x,y-h*.5-.02,zf+.04,2*W+.12,.035,.10,L.boards,trim);if(c==='h')hen(b,x+.05*(r()-.5),y-h*.5,zf-.02,r()<.5?-1:1,([[.52,.20,.06],[.62,.58,.50],[.10,.075,.06],[.42,.14,.04]] as C[])[hens_++%4])}}
@@ -326,6 +334,7 @@ export const roofed=(cover:'shingle'|'slate'|'thatch',wall:C,tile:C,front='wdsl'
   else if(c==='l'){const e=low?.085:.056,N=Math.floor(W0*.88/(2.02*e)),M=Math.floor(room*.74/(1.78*e));for(let j=0;j<M;j++)for(let q=0;q<N-j%2-(r()<.3&&j===M-1?1:0);q++){const X=x-W0*.44+e+2.02*e*(q+(j%2)*.5),Y=y0+e*.8+1.76*e*j,t=.8+.4*r();b.disc([X,Y,zf+.16+.03*r()],'z',1,e*(.86+.14*r()),low?5:7,L.planks,dim([.42,.29,.16],t));if(j===M-1||q===0||q===N-1-j%2)b.turned([X,Y,zf],'z',[[e*.95,0],[e*.95,.165]],low?4:6,L.boards,[.13,.085,.055])}for(const s of [-1,1])box(x+s*W0*.455,y0+room*.40,.10,.05,room*.84,.05,old)}
   else if(c==='y'){const n=2,W=W0*.94/n,H=room-.03;for(let q=0;q<n;q++){const X=x+(q-.5)*W*.98,Z=.010+.016*q;k.face([X-W/2,y0,zf+Z],[X+W/2,y0,zf+Z],[X+W/2,y0+H,zf+Z],[X-W/2,y0+H,zf+Z],L.plain,[.60,.54,.42],.92+.12*r());for(const s of [-1,1]){box(X+s*W/2,y0+H/2,Z+.01,.030,H,.026,trim);box(X,y0+H*(s+1)/2,Z+.01,W,.034,.026,trim)}if(!low){for(const e of [-.17,.17])box(X+W*e*1.02,y0+H/2,Z+.006,.011,H,.012,trim);for(let e=1;e<4;e++)box(X,y0+H*(.22+.78*e/4),Z+.006,W,.011,.012,trim)}box(X,y0+H*.11,Z+.004,W,H*.21,.014,trim,.8)}}
  }
+ if(near){siding(b,wall,house,holes,cover!=='thatch');for(const f of made)f()}
 }
 // She looks out to see who comes.
 function hen(b:Bench,x:number,y:number,z:number,s:number,c:C){
