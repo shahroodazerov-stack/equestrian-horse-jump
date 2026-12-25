@@ -62,7 +62,7 @@ function play(career:Career|undefined,ask:(c:Career)=>Arrival|undefined,done:()=
  now_={a,career,done,own:!!a.scene.board?.yours,still:app.cfg.reduced||low(),since:performance.now(),there:false,painted:0,seen:false,clock:0,puff:0,pad:padDown(),cut:-1}
  // The photograph of the place stays until the ring has been drawn behind it.
  const ground=standIn(scenery(a.course),career.state!.horses.find(q=>q.id===a.horse)?.name??'',a.scene.board?.yours?'pair':'before')
- ui.innerHTML=`<div class="arrival"${w_own(a)}><img ${ownGround(ground)} alt="" src="${ground}">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
+ ui.innerHTML=`<div class="arrival"${w_own(a)}><img ${ownGround(ground,.74)} alt="" src="${ground}">${plates(a)}${btn('arrived',tr`Continue`,'all')}</div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  announce([a.city,a.name,a.days,...a.had?[a.had.name+' '+a.had.says]:[],a.says].join('. '))
  const w=now_
