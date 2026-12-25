@@ -61,7 +61,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   if(more){aim.x=mine.x+far*Math.cos(a0+more);aim.z=mine.z+far*sin(a0+more)}
   // It is free. You stay in the door and watch it go.
   const f=ease(s.free/2.2);if(f>0){mine.lerp(from(-1.05,-.75).setY(1.62),f);aim.lerp(V(.2,1.30,0).applyMatrix4(pose!.root),f);fov=mix(fov,40,f)}
-  const o=ease(s.open*1.0),d=doorLens(b);return {from:d.from.lerp(mine,o),to:d.to.lerp(aim,o),fov:mix(d.fov,fov,o),open:mix(d.open,.0045,o)}
+  const o=ease(s.open*1.0),d=doorLens(b);return {from:d.from.lerp(mine,o),to:d.to.lerp(aim,o),fov:mix(d.fov,fov,o),open:mix(d.open,.0020,o),focus:mix(d.from.distanceTo(d.to),1.7,o*(1-f))}
  }
  function tick(dt:number,h:Hand,still:boolean){
   s.time+=dt
@@ -133,16 +133,15 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   const at0=fist(c);palm.copy(lens.from).add(cam(at0[0],at0[1]-.38*(1-o)-.42*gone+.006*sin(s.sway*2),at0[2]))
   // A pull goes through the arm.
   const far=ring.distanceTo(palm);if(far>feel.rope&&gone===0)palm.addScaledVector(p.subVectors(ring,palm).normalize(),min(.22,far-feel.rope))
-  const toRing=p.subVectors(ring,palm).normalize(),thumb=V(0,.92,0).addScaledVector(toRing,.50+.4*s.tight).normalize(),fingers=cam(-.13,.30,-.44).normalize().addScaledVector(thumb,.36).normalize();thumb.addScaledVector(fingers,-thumb.dot(fingers)).normalize()
-  // The wrist stays straight: the arm comes from behind and below.
-  basis.makeBasis(fingers,thumb,q.crossVectors(fingers,thumb));hand.matrix.copy(basis).setPosition(palm);const spare_=hands.lay(s.time,s.tight,gone,s.sway)
+  hands.turn(ring,palm,s.tight)
+  const spare_=hands.lay(s.time,s.tight,gone,s.sway)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(hand.matrix)
   // The snap hangs from the ring and turns to where the rope pulls.
   const pull=p.subVectors(at(.004,.05,-.006),ring).normalize().multiplyScalar(.35+s.tight).add(V(0,-.8*(1-s.tight),0)).normalize();turn.setFromUnitVectors(V(0,-1,0),pull)
   const end=gone>0?ring.clone().lerp(palm.clone().add(V(0,-.45,0)).add(cam(.05,0,-.05)),ease(gone*1.6)):ring
   snap.matrix.compose(end.clone().addScaledVector(pull,.014),turn,V(1,1,1));snap.matrixWorldNeedsUpdate=true
   const swing=hands.swing(s.time,ring,palm)
-  rope.set(end.clone().addScaledVector(pull,.014+.088),at(.004,.056,-.006),at(.004,-.030,-.006),gone>0?.9:min(feel.rope-.10,end.distanceTo(palm)*mix(1.10,1,s.tight)),swing.add(V(.05,0,.02)),spare_)
+  rope.set(end.clone().addScaledVector(pull,.014+.088),at(.004,.056,-.006),at(.004,-.030,-.006),gone>0?.9:min(feel.rope-.10,end.distanceTo(palm)*mix(1.06,1,s.tight)),swing.add(V(.05,0,.02)),spare_)
  }
  return {
   way,door,frights,gate:g,box:b,hand,get state(){return {...s,fright:fright?.id}},
