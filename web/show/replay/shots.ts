@@ -52,6 +52,15 @@ export function sight(c:Course,from:At,to:At,own=-1){
  })
  return room
 }
+// The posts of start and finish are no fences, so `sight` knows nothing of them: the flag, the
+// photocell under it and the board beside them. One of them between the lens and the pair cuts
+// the horse in two.
+const lines=new WeakMap<Course,readonly {x:number,z:number}[]>()
+export function posted(c:Course,at:At,x:number,z:number):boolean{
+ let list=lines.get(c);if(!list)lines.set(c,list=c.g.filter(g=>!g.k).flatMap(g=>[1,-1].flatMap(s=>[0,1.7].map(k=>{const [x,,z]=on(g,0,s*(g.w/2+k),0);return {x,z}}))))
+ const dx=x-at[0],dz=z-at[2],far=hypot(dx,dz)
+ return list.some(p=>{const u=((p.x-at[0])*dx+(p.z-at[2])*dz)/far;return u>.2&&u<far-.4&&abs((p.x-at[0])*dz-(p.z-at[2])*dx)/far<1.35*u/far+.12})
+}
 // The part of the ring that is free: what the track and the fences take, with a
 // margin, and never behind the boards.
 export function ring(c:Course){

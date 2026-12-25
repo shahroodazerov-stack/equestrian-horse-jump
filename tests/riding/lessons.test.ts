@@ -10,9 +10,9 @@ import {lessons} from '../../content/lessons'
 import {St,unpackAssists} from '../../content/ride-events'
 import {helpOf,Lesson} from '../../web/interface/lesson'
 import {Run} from '../../web/run'
-import {schoolVersion} from '../../web/riding-core'
+import {coreFile,schoolVersion} from '../../web/riding-core'
 import {empty} from '../../web/sim'
-const wasm=new WebAssembly.Module(readFileSync('public/ride26.wasm'))
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(schoolVersion)))
 // He starts in canter, keeps to the line, and `leg` says how his legs go on: on the third beat, in the middle of
 // the first one, or not at all.
 function go(n:number,all:boolean,leg:'none'|'beat'|'anyhow'){

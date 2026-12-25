@@ -95,10 +95,10 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
  for(const g of c.g){
   // One landmark for a question. Its other elements and the longer way get a frame each, in the same mesh.
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1)||g.alt||g.part>1)continue
-  const [name,wing,over_,size=over_?1:grown,behind]=idea,pair=pairOf(c,g),great=greatOf(c,g),over=over_&&pair[0]==='O',S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,ledge=breadth(c,g),beside=!slim&&rest.some(o=>o.alt&&o.part===g.part)
+  const [name,wing,over_,size=over_?1:grown,behind]=idea,pair=pairOf(c,g),great=greatOf(c,g),over=over_&&pair[0]==='O',S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num),rest=c.g.filter(o=>o!==g&&o.k&&o.num===g.num),slim=g.w<4,ledge=breadth(c,g),near=(o:Gate)=>!!o.alt&&Math.abs((o.p[0]-g.p[0])*g.d[1]-(o.p[1]-g.p[1])*g.d[0]-aside)<3,beside=!slim&&rest.some(o=>near(o)&&o.part===g.part)
   // Beside a narrow fence the ground stays open, or it would look like a gap in a wall: the horse sees the way past, and so does the rider.
-  // Where the longer way runs beside it, the wing on that side stands beyond it and both ways lie between the wings.
-  const lane=slim&&rest.some(o=>o.alt),from=(side:number,screen=false)=>!slim?side>0&&beside?aside+4.1:Math.max(edge,ledge&&ledge+.5):side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
+  // Where the longer way runs beside it and does not leave in a loop, the wing on that side stands beyond it and both ways lie between the wings.
+  const lane=slim&&rest.some(near),from=(side:number,screen=false)=>!slim?side>0&&beside?aside+4.1:Math.max(edge,ledge&&ledge+.5):side>0&&lane&&(!over||screen)?aside+4.1:over?2.8:3.1
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   // Things in the water stand on the water, not on its bed.
   const floor=(X:number,Z:number)=>Math.max(r.height(X,-Z),(waterAt(c,X,-Z)??-99)-.05)

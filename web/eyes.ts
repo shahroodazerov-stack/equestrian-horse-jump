@@ -5,6 +5,7 @@ import {V,rand} from './mesh'
 import {single} from './hair'
 import type {Fit} from './anatomy'
 import {most,type Gaze,type Spot} from './horse/gaze'
+import {coat as coatOf} from '../content/coats'
 
 type Eye=Fit&{gaze:number[],globe:number}
 function globe(fit:Eye){
@@ -97,7 +98,7 @@ function wet(fright:{value:number},wide:{value:number},door:Door){
    diffuseColor.rgb=tone*(.22+.78*lidShade);
    // Tears stand along the lower lid as a rounded edge and gather in the inner corner.
    float below=q.y+16.2*sqrt(max(0.,1.-pow((q.x+1.)/28.,2.)));
-   float tear=smoothstep(-.6,.5,below)*smoothstep(2.3+.5*en(vec2(q.x*.35,2.)),1.1,below)*(.55+.45*en(vec2(q.x*.8,5.)))*smoothstep(27.,19.,abs(q.x));
+   float tear=smoothstep(-.3,.3,below)*smoothstep(.95+.6*en(vec2(q.x*.21,2.)),.40,below)*(.45+.55*smoothstep(.25,.7,en(vec2(q.x*.24,5.))))*smoothstep(27.,19.,abs(q.x));
   `).replace('#include <aomap_fragment>',`
    reflectedLight.indirectDiffuse*=.42+.78*lidShade;
    #ifdef USE_CLEARCOAT
@@ -172,10 +173,11 @@ function lashes(fit:Eye,side:number){
    }
   }
  }
- for(let i=0;i<112;i++){
-  const a=-26+48*(i+r())/112,[x,y,z]=margin(a),sheaf=Math.sin(a*2.1+1.3*Math.sin(a*.7)),mid=Math.max(0,1-((a+4)/27)**2)
+ // They stand in two or three rows, straight as bristles, and hang out over the upper third of the globe.
+ for(let i=0;i<130;i++){
+  const a=-26+48*(i+r())/130,[x,y,z]=margin(a),sheaf=Math.sin(a*2.1+1.3*Math.sin(a*.7)),mid=Math.max(0,1-((a+4)/27)**2)
   const lean=-.012*(a+4)+.20*sheaf+.16*(r()-.5),fall=-(.62+.26*(r()-.5)+.10*(1-mid)),len=(8+15*mid**.7)*(.62+.5*r())
-  stalk(x,y+.4*(r()-.5),z+.6*r(),[-lean,fall,.80],len,.16+.16*r(),.085+.05*r())
+  stalk(x,y+.4*(r()-.5),z+.6*r(),[-lean,1.22*fall,.62],1.1*len,.02+.10*r(),.125+.065*r())
  }
  // Sparse and short under the eye.
  for(let i=0;i<26;i++){
@@ -186,8 +188,10 @@ function lashes(fit:Eye,side:number){
  return g
 }
 const moved=V()
-export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze){
- const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(0x1b1411),shape=globe(fit)
+// lash: the colour of the lashes. They are dark on most horses and pale on a grey (lashOf).
+export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0xb4ada2:0x33281f
+export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x33281f){
+ const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(lash_),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
  const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
  return [-1,1].map(side=>{

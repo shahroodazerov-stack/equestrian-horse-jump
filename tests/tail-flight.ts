@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Line3,Vector3} from 'three'
-import {visit,coursesAt} from '../content/circuit'
+import {visit,formerly} from '../content/circuit'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {landmarks} from '../web/limb'
@@ -14,7 +14,7 @@ const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 for(const low of [true,false]){
  const scene=await mare(low)
- const c=visit(coursesAt(0)[3],0,0,false)
+ const c=visit(formerly(0)[3],0,0,false)
  const run=new Run(wasm,c,0,0)
  const actor=pair(scene,0,c.mode,low,c),{tail,bones}=actor
  const p=tail.mesh.geometry.attributes.position
