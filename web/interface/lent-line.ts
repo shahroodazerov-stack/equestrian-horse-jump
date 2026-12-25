@@ -36,7 +36,7 @@ export function lineSaid(again:boolean){
  if(mine!==app.course||again)return
  if(!aidsOf(app.cfg).line){notify(spoken(tr`{up} faster, {down} slower.`),6);return}
  const name=entryName(app.course,app.horse)
- notify(spoken(app.course.mode===2?tr`${name} keeps to the line until you steer. {up} faster, {down} slower.`:tr`{jump} once in each stride. ${name} keeps to the line until you steer.`),6)
+ notify(spoken(app.course.mode===2?tr`${name} keeps to the line until you steer. {up} faster, {down} slower.`:tr`{jump} Squeeze once in each stride. ${name} keeps to the line until you steer.`),6)
 }
 // `dt` seconds of a ride with the line in which he may have steered himself.
 export function holds(run:Run,dt:number){

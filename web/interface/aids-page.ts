@@ -30,14 +30,14 @@ type Switch={name:string,keys:string[],yours:string,values:string[],does:string[
 const old=():boolean=>version()<realAids
 const about=():Record<Name,Switch>=>({
  line:{name:tr`Line`,keys:['left','right'],yours:tr`Steer to each fence.`,values:[tr`Off`,tr`On`],does:['',tr`The horse keeps to the line.`]},
- eye:{name:tr`Eye`,keys:old()?['short','long']:['collect','jump'],yours:old()?tr`Shorten and lengthen until the distance fits.`:tr`Hand shortens the stride, leg lengthens it.`,values:[tr`Off`,tr`Half`,tr`Full`],
+ eye:{name:tr`Eye`,keys:old()?['short','long']:['collect','jump'],yours:old()?tr`Shorten and lengthen until the distance fits.`:tr`Pull to shorten the stride, squeeze to lengthen it.`,values:[tr`Off`,tr`Half`,tr`Full`],
   does:['',tr`The horse makes up half a metre before a fence.`,tr`The horse makes each distance fit.`]},
  takeOff:old()?{name:tr`Take-off`,keys:['jump'],yours:tr`Ask for the jump.`,values:[tr`Off`,tr`On`],does:['',tr`The horse takes off alone.`]}:
-  {name:tr`Leg`,keys:own()?['latL','latR']:['jump'],yours:tr`Close the leg once in each stride.`,values:[tr`Off`,tr`On`],does:['',tr`The rider closes the leg in each stride.`]},
- balance:old()?{name:tr`Balance`,keys:['collect'],yours:tr`Close both hands before the fence, then let go.`,values:[tr`Off`,tr`On`],does:['',tr`The rider closes both hands before the fence.`]}:
-  {name:tr`Hands`,keys:['short','long'],yours:tr`Take with each rein, and give.`,values:[tr`Off`,tr`On`],does:['',tr`The rider takes and gives.`]},
+  {name:tr`Leg`,keys:own()?['latL','latR']:['jump'],yours:tr`Squeeze once in each stride.`,values:[tr`Off`,tr`On`],does:['',tr`The rider squeezes in each stride.`]},
+ balance:old()?{name:tr`Balance`,keys:['collect'],yours:tr`Pull both reins before the fence, then let go.`,values:[tr`Off`,tr`On`],does:['',tr`The rider pulls both reins before the fence.`]}:
+  {name:tr`Hands`,keys:['short','long'],yours:tr`Pull each rein, then let go.`,values:[tr`Off`,tr`On`],does:['',tr`The rider pulls and lets go.`]},
  seat:{name:tr`Seat`,keys:['up'],yours:tr`Go forward at take-off.`,values:[tr`Off`,tr`On`],does:['',tr`The rider goes with the jump.`]},
- turn:{name:tr`Turns`,keys:['latR','short'],yours:tr`To the right: right leg, left rein.`,values:[tr`Off`,tr`On`],does:['',tr`The rider gives inside leg and outside rein, and steadies your line.`]},
+ turn:{name:tr`Turns`,keys:['latR','short'],yours:tr`To the right: right leg, left rein.`,values:[tr`Off`,tr`On`],does:['',tr`The rider helps him round the turn and steadies your line.`]},
  marks:{name:tr`Distance marks`,keys:[],yours:tr`Nothing is drawn in the ring.`,values:[tr`Off`,tr`Approach`,tr`Always`],does:['',tr`Take-off and number in the last strides.`,tr`Take-off and number from fence to fence.`]}
 })
 // What the rider has in hand with a switch off, for the line under the name of the page.
