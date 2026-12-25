@@ -14,6 +14,7 @@
 import * as T from 'three'
 import type {Mood,Way} from '../horse/reactions'
 import {load,packOf} from './cast-body'
+import {fetchLocks,locks} from './cast-locks'
 import {ahead,clap,clip,ease,mix,path,rig,steps,swell,toward,tread,type Doing,type Hold,type Look,type Path,type Person,type Place,type Rig,type Turn} from './cast-rig'
 import {Joy,Warm,Worry,talks} from './cast-say'
 import {lapping,lifts,type Name} from '../show/honour/cuts'
@@ -24,7 +25,7 @@ const {PI,sin,cos,max,min,abs}=Math,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const crew=['madame','president','steward'] as const
 let coming:Promise<void>|undefined,failed=false
 // They come with the first ceremony. `giversPending` is true while a picture should still wait for them.
-export const fetchGivers=()=>coming??=load('./crowd/givers.bin').catch(e=>{failed=true;console.warn('Nobody hands over the prize: '+(e as Error).message)})
+export const fetchGivers=()=>coming??=Promise.all([load('./crowd/givers.bin'),fetchLocks()]).then(()=>undefined).catch(e=>{failed=true;console.warn('Nobody hands over the prize: '+(e as Error).message)})
 export const giversReady=()=>crew.every(w=>packOf(w))
 let asked=0
 export const giversPending=()=>{if(giversReady()||failed)return false;void fetchGivers();asked||=performance.now();return performance.now()-asked<6000}
@@ -52,6 +53,8 @@ const spots={tray:[1.02,1.30],waits:[1.60,.80],pins:[1.42,.44],clear:[1.02,1.62]
 export const meets={at:[.32,1.695,-.460],along:[.08,-.50,-.86]} as const
 export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:rank=1}:{actor:{horse:T.SkinnedMesh,way:Way},rosette?:T.Object3D,low?:boolean,times:Times,place?:number}){
  const s=score(times),[lady,his,boy]=crew.map(w=>rig(world,people[w],low)),shadows=[lady,his,boy].map(()=>tread(world)),tray=traySet(rank),poll=actor.horse.skeleton.getBoneByName('Poll')!
+ // From near by every one of their hairs is there: cast-locks.ts.
+ const hair=low?[]:[lady,his,boy].flatMap((p,i)=>locks(world,crew[i],p.body,p.stage)??[])
  world.add(tray.root)
  const at=(k:keyof typeof spots,turn:number)=>({x:spots[k][0],z:spots[k][1],turn}),faces=(k:keyof typeof spots,x:number,z:number)=>toward(x-spots[k][0],z-spots[k][1])
  // They come across the grass from two sides, and not in one line. Where another horse stands at that side they come from ahead,
@@ -141,6 +144,7 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
    // Bones of the horse rest in the frame of the horse: a place at rest goes with its bone.
    if(saddle)rider.copy(saddle).applyMatrix4(back);lens.copy(eye).applyMatrix4(back)
    for(const [i,[me,d]] of doing(t).entries()){const p=me.pose(t,d,h,eye.distanceTo(V(h.x,1.2,h.z)));shadows[i].set(p.feet,h,me.person.ball)}
+   for(const l of hair)l.set(eye)
    const b=trayAt(t);tray.root.position.copy(b.p).applyMatrix4(frame);tray.root.rotation.set(.012*sin(t*1.1),h.turn+b.turn,.010*sin(t*1.4+1))
    // The rosette is on the tray, then in her fingers, then on the bridle.
    if(rosette&&keep){
@@ -155,8 +159,8 @@ export function givers(world:T.Object3D,{actor,rosette,low=false,times,place:ran
    }
    reach.at.copy(his.hands[1]).applyMatrix4(frame);reach.up=swell(t-s.up+.42,s.down-s.up+.95,.9,.6);reach.held=swell(t-s.hold,s.down-s.hold,.2,.2);reach.place.set(...meets.at).applyMatrix4(frame);reach.along.set(...meets.along).transformDirection(frame)
   },
-  show(yes:boolean){for(const p of [lady,his,boy])p.show(yes);for(const q of shadows)q.show(yes);tray.root.visible=yes},
-  drop(){way.follow=before;if(way.mood===made)way.mood=plain;if(rosette&&keep){rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q)}for(const p of [lady,his,boy])p.drop();for(const q of shadows)q.drop();tray.drop()}
+  show(yes:boolean){for(const p of [lady,his,boy])p.show(yes);for(const q of shadows)q.show(yes);for(const l of hair)l.show(yes);tray.root.visible=yes},
+  drop(){way.follow=before;if(way.mood===made)way.mood=plain;if(rosette&&keep){rosette.position.copy(keep.p);rosette.quaternion.copy(keep.q)}for(const p of [lady,his,boy])p.drop();for(const l of hair)l.drop();for(const q of shadows)q.drop();tray.drop()}
  }
  void abs;void clip;void ahead
  return self
