@@ -189,8 +189,8 @@ function lashes(fit:Eye,side:number){
 }
 const moved=V()
 // lash: the colour of the lashes. They are dark on most horses and pale on a grey (lashOf).
-export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0xb4ada2:0x43362d
-export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x43362d){
+export const lashOf=(id:string)=>coatOf(id).coat[1]>.3?0xb4ada2:0x33281f
+export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean,gaze?:Gaze,lash_=0x33281f){
  const fright={value:0},wide={value:.3},door:Door={room:{value:0},way:{value:V(0,0,1)},glow:{value:new T.Color(1,1,1)}},glass=wet(fright,wide,door),hair=single(lash_),shape=globe(fit)
  // How much of the white shows comes from what the horse feels (reactions.ts).
  const feel=()=>{fright.value=T.MathUtils.clamp((head.parent?.userData.way as {mood?:{white?:number}}|undefined)?.mood?.white??0,0,1)}
