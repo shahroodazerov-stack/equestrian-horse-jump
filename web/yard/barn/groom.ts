@@ -43,7 +43,7 @@ export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
 export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=stands,place=V(),side=-1,open=1,say=()=>{}}:{open?:number,soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world,set.camera,l,{few:set.low}),head=eye(seed),air=motes(set.world,set.sun),unshoe=shod(l.feet),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>(),he=answer(m,seed)
- const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0,behind:0,nose:9,lacks:0,gap:9,at:0,round:0,off:0,shy:false,load:0,cloud:0,edge:true,quiet:0,away:false,air:false}
+ const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,low:0,press:0,speed:0,mine:0,tilt:0,pan:0,more:0,wide:0,rock:0,came:0,blows:0,behind:0,nose:9,lacks:0,gap:9,at:0,round:0,off:0,shy:false,load:0,cloud:0,edge:true,quiet:0,away:false,air:false,empty:0}
  // The lip that goes long is the upper one alone, so they have to come apart.
  if(!set.low)parted(l)
  const calm=settle(9),ticks=ticking();let lain:T.Vector3|undefined,last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
@@ -126,7 +126,10 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // Down at the lower edge one bends the knees, at the upper edge one stands up.
   // Not while he answers, and afterwards only when the pointer moves again: nobody bends to the floor by himself.
   if(s.wide>.35)s.edge=false;else if(!px.still)s.edge=true
-  if(h.on&&Math.abs(h.y)>.74&&s.holding<0&&s.edge)s.bent=clip(s.bent-Math.sign(h.y)*dt*1.3*(Math.abs(h.y)-.74)/.26)
+  // Down only as long as there is something of him under the hand: whoever went to the words at the lower edge stood before an
+  // empty floor. And who has had nothing but floor for a while stands up again.
+  s.empty=now||tool==='pick'||!h.on||s.bent<.05?0:s.empty+dt;if(s.empty>1.4&&s.goal<0){s.goal=0;s.empty=0}
+  if(h.on&&Math.abs(h.y)>.74&&(h.y>0||now)&&s.holding<0&&s.edge)s.bent=clip(s.bent-Math.sign(h.y)*dt*1.3*(Math.abs(h.y)-.74)/.26)
   if(s.goal>=0){s.bent+=Math.sign(s.goal-s.bent)*Math.min(Math.abs(s.goal-s.bent),dt*1.3);if(s.bent===s.goal)s.goal=-1}
   // Whoever goes down a leg with his hand goes down with it.
   if(h.down&&s.goal<0&&s.holding<0&&last&&last.region==='legs'&&last.rest.y<.66&&s.bent<.9)s.bent=clip(s.bent+dt*.75*clip((.78-last.rest.y)/.3))
@@ -170,6 +173,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    // Only the feet on this side. For the others one goes round.
    const k=now.leg%2+(flank<0?0:2);if(feet[k]<1)s.holding=k
   }
+  // With the pick one looks at a foot and not at the floor between them.
+  if(tool==='pick'&&s.holding<0&&s.bent>.2&&Math.abs(h.x)<.78)s.along+=((s.along<-.05?-.64:.64)-s.along)*Math.min(1,dt*1.8)
   if(s.holding>=0)s.along+=((s.holding%2?.62:-.62)-s.along)*Math.min(1,dt*3)
   // Whoever takes something else or goes round puts the foot down first, clean or not.
   s.lifted=clip(s.lifted+(s.holding>=0&&feet[s.holding]<1&&!s.away?dt/feel.lift:-dt/.8));if(s.lifted===0){s.holding=-1;s.away=false}
