@@ -26,6 +26,7 @@ import {sets,type Hour} from './hour'
 import {coldOf,kindOf,type Kind} from './outdoors'
 import {herbs} from './meadow-herbs'
 import {mist} from './meadow-mist'
+import {winterWood} from './winter-wood'
 import {meadowRain} from './meadow-rain'
 import {furniture} from './meadow-fence'
 import {field} from './meadow-plan'
@@ -65,14 +66,15 @@ export const loadMeadow=(plate:number)=>Promise.all([land??=picture('./stable/wo
 // metres. The wood stands close, the table mountain a mile off, though the air
 // over it counts as less, or nothing of it would be left.
 const far=`float farOf(float u,float el){float d=mix(mix(130.,62.,smoothstep(0.,.10,u)),300.,smoothstep(.50,.66,u));d=mix(d,mix(260.,430.,smoothstep(1.0,2.6,el)),smoothstep(.77,.83,u)*(1.-smoothstep(.93,.972,u)));return mix(d,130.,smoothstep(.93,.975,u));}`
-export function backdrop(img:HTMLImageElement|undefined,o:Outside,air:T.Color,low:boolean){
+// `bare` is the wood of January (winter-wood.ts), which has no leaves left that would have to be dimmed.
+export function backdrop(img:HTMLImageElement|HTMLCanvasElement|undefined,o:Outside,air:T.Color,low:boolean,bare=false){
  let source:HTMLImageElement|HTMLCanvasElement|undefined=img
  if(low&&img){source=document.createElement('canvas');source.width=4096;source.height=455;source.getContext('2d')!.drawImage(img,0,0,4096,455)}
  const map=new T.Texture(source);map.wrapS=T.RepeatWrapping;map.anisotropy=4;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true
  const {rig}=o.sky,total=rig.sun*o.sun.y+rig.sky,m=new T.ShaderMaterial({name:'Land behind the field',transparent:true,depthWrite:false,side:T.BackSide,
-  uniforms:{map:{value:map},sun:{value:o.sun},key:{value:V(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},air:{value:air},haze:{value:rig.haze},cold:{value:o.cold},total:{value:total}},
+  uniforms:{map:{value:map},sun:{value:o.sun},key:{value:V(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},air:{value:air},haze:{value:rig.haze},cold:{value:bare?0:o.cold},bare_mw:{value:Number(bare)},total:{value:total}},
   vertexShader:'varying vec3 ray;void main(){ray=position;vec4 p=projectionMatrix*viewMatrix*vec4(cameraPosition+position*200.,1.);gl_Position=p.xyww;gl_Position.z*=.9999;}',
-  fragmentShader:`varying vec3 ray;uniform sampler2D map;uniform vec3 sun,key,air;uniform float fill,haze,cold,total;${far}
+  fragmentShader:`varying vec3 ray;uniform sampler2D map;uniform vec3 sun,key,air;uniform float fill,haze,cold,total,bare_mw;${far}
    float bh_(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
    float bn_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh_(i),bh_(i+vec2(1,0)),f.x),mix(bh_(i+vec2(0,1)),bh_(i+vec2(1,1)),f.x),f.y);}
    void main(){
@@ -83,7 +85,7 @@ export function backdrop(img:HTMLImageElement|undefined,o:Outside,air:T.Color,lo
     // What is dark among the leaves is farther in than what is bright. Beside its surroundings, which are the same
     // photograph seen without sharpness, a trunk stands out and the gap next to it goes back.
     vec4 about_=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0016,0.),dy*22.+vec2(0.,.014));vec3 r3_=pow(about_.rgb,vec3(2.2));float beside_=dot(r3_/max(vec3(.012),1.-r3_),vec3(.2126,.7152,.0722)),stands_=clamp(l/max(.004,beside_),.25,3.);
-    float wood_=smoothstep(.6,1.6,el)*smoothstep(.55,.95,s.a)*smoothstep(.55,.95,about_.a);c*=mix(1.,pow(stands_,.55),wood_);l=dot(c,vec3(.2126,.7152,.0722));float deep_=smoothstep(1.05,.45,stands_)*wood_;
+    float wood_=smoothstep(.6,1.6,el)*smoothstep(.55,.95,s.a)*smoothstep(.55,.95,about_.a)*(1.-bare_mw);c*=mix(1.,pow(stands_,.55),wood_);l=dot(c,vec3(.2126,.7152,.0722));float deep_=smoothstep(1.05,.45,stands_)*wood_;
     // The photograph was taken with the sun over the end of the wood. What it
     // shows is taken as the colour of the leaves, and lit again: from the front
     // where the sun shines on it, only by the sky where it stands behind.
@@ -104,6 +106,17 @@ export function backdrop(img:HTMLImageElement|undefined,o:Outside,air:T.Color,lo
  m.addEventListener('dispose',()=>map.dispose());m.userData.emitter=true
  const mesh=new T.Mesh(new T.SphereGeometry(1,48,24),m);mesh.name='Land behind the field';mesh.frustumCulled=false;mesh.renderOrder=-20;mesh.userData.horizon=true
  return mesh
+}
+
+// The photograph was cut out of its sky a little too greedily: in the birch one looked through the leaves and the bark into small
+// blue holes. Where leaves stand all round there are leaves, and what is burnt white among them is not sky (as in web/home/land.ts).
+function closed(m:T.ShaderMaterial){
+ m.fragmentShader=m.fragmentShader.replace('if(uv.y>.998||s.a<.02)discard;',`
+    vec4 round_mw=textureGrad(map,vec2(a,clamp(uv.y,.002,.998)),dx*22.+vec2(.0022,0.),dy*22.+vec2(0.,.020));float shut_mw=smoothstep(.58,.80,round_mw.a)*smoothstep(1.2,2.2,el);
+    vec3 leaf_mw=round_mw.rgb/max(.3,round_mw.a);s=mix(s,vec4(mix(leaf_mw*.82,s.rgb,smoothstep(.35,1.,s.a)),max(s.a,shut_mw)),shut_mw);
+    // Blue is never a leaf and never bark. What is left of the sky at the edges of a hole takes the colour of what stands round it.
+    float blue_mw=smoothstep(.015,.075,s.b-max(s.g,s.r*.97))*shut_mw;s.rgb=mix(s.rgb,leaf_mw*mix(.8,1.1,s.g),blue_mw);
+    if(uv.y>.998||s.a<.02)discard;`)
 }
 
 // The lie of the ground on the grid that the Countryside shaders read: height,
@@ -162,19 +175,20 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  const dome=new T.Mesh(new T.SphereGeometry(1,64,32),skyDome(plate,o.sun,rig));dome.name='Sky of the field';dome.scale.setScalar(300);dome.frustumCulled=false;dome.renderOrder=-30;dome.userData.horizon=true
  const air=horizonColour(plate,rig.sky);if(o.low&&rig.disc)air.lerp(new T.Color(...rig.tint).multiplyScalar(air.g*1.1),.30)
  if(o.kind==='winter')air.multiplyScalar(.70)
- world.fog=new T.FogExp2(air,rig.haze);world.add(dome,backdrop(wood,o,air,low))
+ world.fog=new T.FogExp2(air,rig.haze);const bare=o.cold>.5,behind=backdrop(bare?winterWood(wood):wood,o,air,low,bare);if(!bare)closed(behind.material as T.ShaderMaterial);world.add(dome,behind)
  // Leaves and the wet: in June it is green to the ground, in January it is short and pale.
- const pale=o.cold,b={rich:blend(0x5f8733,0x7d7b45,pale*.85),pale:blend(0x96a04e,0xa39562,pale*.9),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
-  water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[.088,.146,.038],ripe:[.15,.17,.062]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
+ // On a clear January morning there is hoar frost on every blade, thickest in the hollows and on what stands up.
+ const pale=o.cold,rime=o.wet>.2?0:clip((pale-.55)/.35)*(o.kind==='winter'||o.kind==='dawn'?1:.7),b={rich:blend(blend(0x5f8733,0x7d7b45,pale*.85),0xa3aba4,rime*.55),pale:blend(blend(0x96a04e,0xa39562,pale*.9),0xccd2cf,rime*.62),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
+  water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[mix(.088,.215,rime),mix(.146,.232,rime),mix(.038,.205,rime)],ripe:[mix(.15,.46,rime),mix(.17,.48,rime),mix(.062,.47,rime)]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
  const relief=lie(b,field.trees,o.sun,plot),ground=(x:number,z:number)=>relief.height(x,-z)
  const root=new T.Group();root.name='Field';world.add(root)
  breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
- const turf=groundMaterial(relief,o.sun,focus,clock,low);turf.customProgramCacheKey=()=>'yard-field-'+low+(pale>.6)+(o.wet>.3);breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
+ const turf=groundMaterial(relief,o.sun,focus,clock,low);turf.customProgramCacheKey=()=>'yard-field-'+low+(pale>.6)+(o.wet>.3)+rime.toFixed(1);breath.value.set(cos(1.35),sin(1.35),o.wet>.3?.55:o.mist>.4?.12:.30,.85)
  const tiles=groundTiles(root,relief,turf,low);tiles(0,0)
  // Horses bite the good places to the root and leave the rest to grow.
- growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,0,clip(pale*1.6)),fall:0,wide:.0060,sparse:.60,straw:[.47,.38,.20],head:[.36,.29,.17]}
+ growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,0,clip(pale*1.6)),fall:0,wide:.0060,sparse:.60,straw:[mix(.47,.62,rime),mix(.38,.60,rime),mix(.20,.52,rime)],head:[mix(.36,.60,rime),mix(.29,.59,rime),mix(.17,.54,rime)]}
  const hoofs:Impression[]=[],blades=standing(root,relief,hoofs,low,o.sun)
- for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'yard-'+key+(pale>.6)+pale.toFixed(2)}
+ for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'yard-'+key+(pale>.6)+pale.toFixed(2)+rime.toFixed(2)}
  const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})      // oaks keep their brown leaves until spring
 
  const built=furniture(root,ground,skins(),low),plants=herbs(root,ground,(x,z)=>plot&&outOf(plot,x,z)<1?0:relief.near(x,-z),o,low,seed),fogs=o.mist>.05?mist(root,ground,air,o,clock,low):undefined;if(o.wet>.3&&o.cold<.8)meadowRain(root,air,o.wet,clock,low)

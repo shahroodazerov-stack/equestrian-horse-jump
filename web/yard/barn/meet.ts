@@ -6,7 +6,8 @@ import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import {ease,type Loose,type Temper,type Wish} from '../loose'
 import type {Manner} from '../hands'
-import {greeting,type Box} from './door'
+import {greeting,mouthful,type Box} from './door'
+import {wisp} from './wisp'
 import {settle} from './settle'
 
 const feel={
@@ -24,8 +25,9 @@ const feel={
 export type Offer={ray:T.Ray,on:boolean,speed:number,thing?:{at:T.Vector3,kind:string},tries?:number,past?:number}
 export type Meeting=ReturnType<typeof meeting>
 export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
+ const hay=began<.5&&m.door!=='turns'&&tired<.5?wisp(l,who.seed):undefined
  const calm=settle(6.5,13),willing={comes:1,looks:.82,waits:.45,turns:0}[m.door],lively=who.lively
- const s={t:began,mind:1,idle:0,near:0,close:0,smelled:0,had:0,shy:0,stroke:0,calm:0,off:9,contact:false,blew:0,plays:0,wet:0,under:0}
+ const s={t:began,greeted:0,mind:1,idle:0,near:0,close:0,smelled:0,had:0,shy:0,stroke:0,calm:0,off:9,contact:false,blew:0,plays:0,wet:0,under:0}
  // Where the open hand lies: under his lips as soon as he is there, wherever the pointer is on his face.
  const offer=V(),lip:[number,number,number,number]=[0,0,0,0]
  const past:{t:number,p:T.Vector3}[]=[],hand=V(),nose=V(),target=V(),look=V(),ears=V(),spare=V();let pose:ReturnType<Loose['pose']>|undefined
@@ -55,6 +57,8 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
    const rubs=o.speed>.05&&o.speed<1.6;s.stroke=clip(s.stroke+(rubs?dt/1.6:-dt/2.5));if(!rubs)s.smelled+=dt
    if(s.smelled>mix(feel.smell[0],feel.smell[1],m.greed)&&s.stroke<.2){s.had=mix(5.5,3,m.greed);s.smelled=0;s.mind=.18;s.blew=1}
   }else{s.stroke=Math.max(0,s.stroke-dt/1.2);s.smelled=Math.max(0,s.smelled-dt*.4)}
+  // He has seen who it is and lets his breath go at you, once, with the last of the hay in his mouth.
+  if(!s.greeted&&began<.5&&tired<.5&&(m.door==='comes'||m.door==='looks')&&s.t>mix(4.4,3.5,lively)){s.greeted=1;if(!s.contact)s.blew=1}
   s.blew=Math.max(0,s.blew-dt/1.5);s.calm=clip(s.calm+(s.stroke>.5?dt/4:-dt/6))
   // What is worth looking at: the thing you point at, your hand while it moves, you.
   const elsewhere=about[Math.floor(s.t/mix(6.5,4.2,lively)+who.seed)%about.length]
@@ -79,7 +83,9 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0,tired=0){
   if(o.tries&&o.thing){const k=ease(o.tries);w.place=w.place!.clone().addScaledVector(b.out,-.42*k);w.reach!.lerp(spare.copy(o.thing.at).add(V(0,.055,0)),k);w.near=mix(w.near!,.94,k);w.lip=Math.max(w.lip??0,.62*k);w.flare=Math.max(w.flare??0,.5*k);w.level=mix(w.level??0,-.35,.6*k)}
   // He looks on from half a step farther back, with his head on his own side of the post.
   if(o.past){const k=ease(o.past);w.place=w.place!.clone().addScaledVector(b.out,-.46*k);w.near=(w.near??0)*(1-.86*k);w.level=mix(w.level??0,.02,k);w.lip=(w.lip??0)*(1-k)}
-  pose=l.pose(s.t,calm(dt,w))
+  // The head goes with it, down and up again.
+  if(s.greeted===1&&s.blew>0){const n=Math.sin(Math.PI*(1-s.blew))*s.blew;w.bend=[-.10*n,0,0,-.16*n]}else if(s.greeted===1&&s.blew===0)s.greeted=2
+  pose=l.pose(s.t,calm(dt,w));hay?.step(clip(1-s.t/mouthful),pose,w.chew??0,s.t)
   // An empty hand is worth a look with the upper lip. It goes over the palm and to its edges, in case.
   s.plays=clip(s.plays+(s.contact&&s.stroke<.4&&s.had===0?dt/.7:-dt/.35));s.wet=clip(s.wet+(s.plays>.9?dt/3:-dt/25))
   const f=s.t+who.seed*1.7,q=ease(s.plays)*mix(.55,1,m.greed);lip[0]=q*(.62*Math.sin(4.4*f)+.34*Math.sin(7.7*f+1.1));lip[1]=q*(.50+.26*Math.sin(6.1*f+.7));lip[2]=q*(.16+.12*Math.sin(5.2*f+2));lip[3]=.28*q

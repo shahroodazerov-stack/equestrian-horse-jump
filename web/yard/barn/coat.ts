@@ -184,6 +184,17 @@ function dressed(material:Loose['material']):Taught{
      reflectedLight.directSpecular+=shine0_*clear0_*threads0_*mix(1.,.26,hideInk);
     }
    }
+   // The door in a black shoulder lay there as two bands of frost with a dark groove between them. A black horse shines like
+   // dark lacquer: the light runs out softly over the muscle and never goes white, it is bluer than the lamp, and locks and
+   // single hairs break it. What is bright is pressed down, and round it lies a wide sheen that also reaches into the hollow.
+   {float coal2_=hideInk*(1.-min(1.,1.3*dust_))*(1.-hideHorn);if(coal2_>.01){
+     float most2_=max(reflectedLight.directSpecular.r,max(reflectedLight.directSpecular.g,reflectedLight.directSpecular.b)),broken2_=clamp(.92+.55*lock2_+.40*turn2_+.30*hideFine,.25,1.7);
+     reflectedLight.directSpecular*=mix(vec3(1.),vec3(.92,.98,1.06)*mix(1.,broken2_,.55)/(1.+7.*most2_),coal2_);
+     #if NUM_DIR_LIGHTS>0
+     {vec3 to2_=normalize(vViewPosition),n2_=normalize(mix(normal,normalize(vNormal),.72)),h2_=normalize(directionalLights[0].direction+to2_),t2_=normalize(strandT-n2_*dot(strandT,n2_));float a2_=dot(t2_,h2_),l2_=saturate(dot(n2_,directionalLights[0].direction)*.9+.18);
+      reflectedLight.directSpecular+=coal2_*directLight.color*vec3(.86,.97,1.10)*.0026*l2_*exp(-a2_*a2_*3.4)*broken2_*(.4+.6*hideAO)*(1.-.7*hideVelvet);}
+     #endif
+   }}
    // Under him stands his own shade: belly and the inside of the legs see the floor and not the sky.
    {float down2_=(vec4(normalize(mix(normal,normalize(vNormal),.6)),0.)*viewMatrix).y;reflectedLight.indirectDiffuse*=mix(.50,1.,smoothstep(-.92,.10,down2_));}
    // The bare skin deep in the fold before the stifle is dry, and nothing but his own thigh is before it. It mirrored the sky there in a hatched patch.
