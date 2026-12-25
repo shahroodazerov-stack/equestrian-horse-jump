@@ -4,7 +4,7 @@
 // posed only every second or third frame, each time for the tick of that frame. A figure is the person on the card: the same face, the same clothes in
 // the same colour, the same bearing at the distance where one becomes the other.
 import * as T from 'three'
-import {actor,bearing,natures,tie,type Nature} from './crowd-acting'
+import {actor,bearing,natures,tie,toBoard,type Nature} from './crowd-acting'
 import {crowdLight,crowdLit,toneOf} from './crowd-light'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
 import {handed} from './crowd-rest'
@@ -216,7 +216,9 @@ ${crowdLight}${crewShirt}
   if(!count){W[0]=sum=1;S[0]=turnsOf[i]??q.turns;R[count++]=0;ry=n.seated?.53:0}
   rx=rx/sum+o.forth;ry=ry/sum+o.bounce
   // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
-  const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,seen=atan2(-dx*c+dz*s,dx*s+dz*c)*flip,e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away),aim=min(1.3,max(-1.3,seen))
+  const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,to_=(x:number,z:number)=>atan2(-x*c+z*s,x*s+z*c)
+  let seen=to_(dx,dz)*flip;const reads=toBoard(m_,p);if(reads>0){const x=m_.board.x-p.x,z=m_.board.z-p.z,there=to_(x,z);if(abs(there)<1.9&&hypot(x,z)>6)seen+=(there*flip-seen)*reads}
+  const e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed)*(1-.78*o.away),aim=min(1.3,max(-1.3,seen))
   const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
   const D=data,row=slot*wide*4;let lx=0,lz=0

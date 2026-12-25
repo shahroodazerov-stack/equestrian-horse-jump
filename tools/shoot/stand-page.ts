@@ -87,7 +87,7 @@ export async function open(W:number,H:number,site:number,mode:string,low=false,s
   const events:RideEvent[]=[],happened=(type:number,ago:number,value=1,index=-1)=>events.push({type,tick:s[0]-ago*120,index,value,limb:-1,plane:-1,u:0,v:0}),from:[number,number]=[s[1],s[2]]
   if(more.fall){const t=more.fall[0];if(t>0){happened(Happens.RiderFall,t);s[St.Down]=t;s[St.DownSide]=1;s[4]=Math.max(0,5-1.6*t)}const on=t>0?Math.min(8,5*t-.8*t*t):5*t;s[1]+=on*Math.sin(s[3]);s[2]+=on*Math.cos(s[3])}
   if(more.event){const [type,ago,value,index]=more.event;if(ago>=0)happened(type as Happening,ago,value,index)}
-  told.of=()=>({events,version:22,at:()=>from})
+  told.of=()=>({events,version:22,at:()=>from});told.scene=()=>more.scene&&{what:more.scene[0]?'prizes':'arrives',age:more.scene[1]+(s[0]/120-50)}
   nearFigures.on=!more.cards
   // How Tomek and Hanneke feel today, by number.
   present(more.mood?{tomek:feels[more.mood[0]],hanneke:feels[more.mood[1]??more.mood[0]],philippa:feels[more.mood[2]??0]}:{tomek:'rest',hanneke:'rest',philippa:'rest'})
