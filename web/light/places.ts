@@ -120,20 +120,25 @@ export function eveningSpot(site:number):Spot|undefined{
  return plain[site]??={plate,sun:[Math.max(-140,Math.min(140,Math.round(side))),26+site%3*3],rig:s(5.1,[1.12,1,.82],1.0,1.46,.0003),clouds:false,row:'late'}
 }
 const plain:Spot[]=[]
-// Three evenings go on until the sun is low, and these are the orange ones.
+// Four evenings go on until the sun is low. The first three are the orange ones.
 export const evenings:Record<string,Spot>={
  rome:{plate:24,sun:[128,17],rig:s(4.8,[1.22,.98,.70],.95,1.60,.0003),clouds:false,row:'late',lamps:true},
  alula:{plate:27,sun:[104,10],rig:s(4.8,[1.38,.95,.50],.80,1.78,.0004),clouds:false,row:'late',lamps:true,mood:{cool:.08}},
- ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true}
+ ramatuelle:{plate:25,sun:[72,13],rig:s(5.2,[1.28,1,.58],.85,1.62,.0002),clouds:false,row:'late',lamps:true},
+ // Ahead on the left over the river, as at half past five in September: one side of each tower lies
+ // in the sun, and in the other the windows are lit. Further round to the left the old warehouse
+ // over the stand took the sun from the whole ring. The camera is set for the horse, not for the city.
+ newyork:{plate:24,sun:[-46,27],rig:s(5.6,[1.12,1,.82],1.15,1.50,.0003),clouds:false,row:'late',lamps:true,sand:[.725,.70,.665],mood:{open:1.10,fill:.44}}
+}
 }
 // Masts of thirty metres, some sixty away: the shadow of a rider is five metres long. Lower
 // than the roofs, but no stand throws a shadow into the ring at night (nightfall.ts).
 export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
 // Paris after dark, web/light/palace.ts: the key light is the row of lamps on the
 // right, the second row is made there. The plate and its sky are never seen.
-const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.622,.584,.545],mood:{fill:.30,open:.79,toe:2.5,sky:.03}}
+const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.572,.538,.504],mood:{fill:.38,open:.79,toe:2.5,sky:.03}}
 // Half past six, the jump-off: the same lamps, and the sky behind the iron is still blue.
-const palaceBlue:Spot={...palace,mood:{fill:.46,open:.86,toe:2.4,sky:.03}}
+const palaceBlue:Spot={...palace,mood:{fill:.52,open:.86,toe:2.4,sky:.03}}
 export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=blueFrom
 // The lamps are lit from here on, and from here on the glass is black.
