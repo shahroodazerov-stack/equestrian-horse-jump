@@ -64,6 +64,24 @@ The table above is a horse by himself on a straight line. In a round the wave of
 - `tools/gait/round.ts` is the whole laboratory of `tools/gaits.ts`, joint by joint, on rounds that are ridden. On riding 26 in Paris the canter stands in every real range but two, each less than a degree too much: hips roll 10.2°, neck tilts 11.6°.
 - `tools/gait/body.ts` measures it, `tools/gait/flat.ts` is a ride with every gait and no fence, `tests/gait/stride.test.ts` watches it.
 
+### All six in a round, each on his own body
+
+The table above is Thalia, and the one of the six horses further down is a straight line. What the two add up to nobody had measured. 25 December 2026, riding 32, a good rider at 1.40 m in Paris (`tools/gait/round.ts` with `"horse"` and `"style"`), the middle one of 19 to 23 strides, in the order Thalia, Orion, Sienna, Selene, Mistral, Vesper:
+
+| In one stride of the canter | Before | Now | Real |
+| --- | --- | --- | --- |
+| Trunk tilts | 9.5, 6.3, 6.2, 13.9, 6.6, 11.2° | 8.9, 6.5, 5.7, 10.8, 6.6, 9.9° | 7 to 9° [A] |
+| Hips tip | 17.6, 14.9, 13.4, 22.9, 13.0, 19.6° | 17.1, 15.0, 13.0, 19.5, 13.5, 18.2° | 15 to 16° [G] |
+| Hips roll | 10.9, 9.2, 9.1, 11.3, 17.5, 9.0° | 10.9, 10.1, 10.4, 10.8, 12.9, 9.9° | 7 to 9.5° [G] |
+| Croup up and down | 13, 7, 13, 17, 7, 15 cm | 17, 12, 14, 18, 11, 18 cm | 16 to 24 cm [A] |
+| Withers up and down | 23, 16, 19, 25, 17, 25 cm | 23, 18, 19, 24, 18, 24 cm | 13 to 23 cm [A] |
+| Neck tilts | 8.3, 13.5, 1.5, 8.8, 10.9, 3.2° | 13.1, 13.4, 12.0, 14.2, 12.3, 12.3° | 5 to 11° [A] |
+
+- **Three signs held the croup still.** A collected, a strung-out horse and one on the forehand each press the croup down in the moment in which the back goes up, so that one sees it from behind (`aids.ts`). Every horse has a little of one of them all the time: at a trot that nobody had gathered yet the croup had 3.5 cm left, real are 8 to 10. From riding 26 on they take a third of that, and only who is collected as far as it goes keeps his level croup. A good round of today is ridden at a frame of .7, and on riding 22 that was .47.
+- **A style is a share and not a second stride.** `strideOf` in `style-table.ts` keeps eight tenths of what is each horse's own in back and bounce and a third of it in the roll, and `rock` and `croup` are nearer to one.
+- **The neck stood under a ceiling.** No neck stands steeper than 77° (`stands` in `pair.ts`), and Sienna and Vesper, who carry theirs high, touched that all the time: the neck did not move for a whole round. The wave of the stride goes on under it now. It tilts by 1 to 3° more than the real range. With a beat of its own that was gone, but then the hands of the rider, which go with it, jerked or stood still.
+- `tests/gait/real.test.ts` holds four of them within a quarter of the real range, and the croup at the trot.
+
 ### Fast canter at 7 m/s and gallop at 9.5 m/s
 
 | | Before | Now | Real | Verdict |
@@ -291,12 +309,12 @@ What is not right yet: a foot that comes down late in a change of lead starts to
 
 | | Trunk rocks | Croup up and down | Hips tip | Croup tucked | Hips roll | Quarters to one side | How one knows him |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Thalia | 7.4 | 15 | 14 | -4 | 10 | 1 left | by nothing: even and round, the measure for the others |
-| Orion | 4.3 | 6 | 12 | -8 | 7 | 0 | lies flat, covers ground, the croup hardly moves |
-| Sienna | 5.8 | 19 | 12 | 2 | 8 | 4 left | quick and tight, throws the croup up |
-| Selene | 12.0 | 19 | 21 | 5 | 8 | 0 | sits down in every stride and comes up in front |
-| Mistral | 5.8 | 14 | 11 | -1 | 15 | 1 left | falls from one hip onto the other, low behind |
-| Vesper | 9.5 | 17 | 18 | 1 | 7 | 5 right | tail over the croup, rocks, and is never quite straight |
+| Thalia | 6.9 | 16 | 13 | -4 | 10 | 1 left | by nothing: even and round, the measure for the others |
+| Orion | 4.7 | 11 | 12 | -8 | 8 | 0 | lies flat, covers ground, the croup moves least |
+| Sienna | 5.3 | 19 | 12 | 2 | 9 | 4 left | quick and tight, throws the croup up |
+| Selene | 9.0 | 19 | 18 | 5 | 8 | 0 | sits down in every stride and comes up in front |
+| Mistral | 5.8 | 15 | 11 | -1 | 11 | 3 right | falls from one hip onto the other, low behind and a little across |
+| Vesper | 8.3 | 17 | 16 | 1 | 8 | 5 right | tail over the croup, rocks, and is never quite straight |
 
 `tests/gait/six.test.ts` fails when two of them come too close from behind. Real horses of one breed differ by less, these are types.
 

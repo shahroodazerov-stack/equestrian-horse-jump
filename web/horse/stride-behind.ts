@@ -25,7 +25,7 @@ export function quartersOf(m:Mood,s:Float32Array,free:number,version:number,thro
  // Who goes off without having got ready still carries his croup high out of the stride: he takes it along into the air.
  const air=s[19]>=0?s[19]*s[43]:-1;if(version<22||air>=0&&(version<strides||air>.12))return
  const on=free*(1-smooth(air/.12))*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip((air<0?readiness(s,version):was(s[36],air))-.35)/.5)*(air<0?1:ebbs(s[36],air,.12)));if(!on||version<23&&s[6]<3)return
- m.sink-=on*(version<26?.018*highOf(s):.022*throws*Math.tanh((s[16]-s[17])/.15))
+ m.sink-=on*(version<26?.018*highOf(s):.036*throws*Math.tanh((s[16]-s[17])/.15))
  m.roll-=(version<25?.026:.008)*on*Math.tanh(9*hindsOf(s,version))
 }
 // Half a dozen things let the croup down at the canter, each of them right by itself: the wave of the
