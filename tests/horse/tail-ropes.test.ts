@@ -14,8 +14,8 @@ const {pair}=await import('../../web/pair')
 const run=ridden({rider:'paces',version:25}),model=await mare(false),make=()=>pair(model,0,run.course.mode,false,run.course)
 const plain=make(),p=new Vector3(),q=new Vector3()
 type Actor=typeof plain
-const at=(a:Actor,t:number)=>{
- run.seek(t);const s=run.s;follow(a.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps,start:run.rec.start},s)
+const at=(a:Actor,t:number,said:Record<number,number>={})=>{
+ run.seek(t);const s=run.s;for(const k in said)s[k]=said[k];follow(a.way,{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps,start:run.rec.start},s)
  a.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.shoesAt());a.root.updateMatrixWorld(true)
  return Float32Array.from(a.tail.mesh.geometry.attributes.position.array)
 }
@@ -51,3 +51,6 @@ console.log('in the right circle',+toRight.toFixed(1),'cm to his right, in the l
 // What it costs: a tick of the ride, and a leap.
 let start=performance.now();for(let t=900;t<1020;t++)at(horse,t);const each=(performance.now()-start)/120;start=performance.now();for(let k=0;k<12;k++)at(horse,k%2?900:2400);const leapt=(performance.now()-start)/12
 console.log('ms for a pose',+each.toFixed(2),'with a leap',+leapt.toFixed(1))
+// Carried high, with the rider in rhythm and the horse in a frame, the hair still falls from the dock and does not fly level.
+{let back=0,down=0;const lofty=make();for(let t=1820;t<2030;t+=3){at(lofty,t,{161:.8,156:1});if(t>1900){const e=ends(lofty);back+=e.back;down+=e.down}}
+ const below=Math.atan2(down,back)*180/Math.PI;console.log('carried high it hangs',+below.toFixed(1),'degrees below level');assert(below>38,'a carried tail flies level')}

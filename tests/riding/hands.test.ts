@@ -68,6 +68,7 @@ check('keys and a controller are the same aids',()=>{
  const pad=new Body().read(at,()=>undefined,0,{x:0,y:.5,left:.5,right:.5});assert.deepEqual(pad.slice(2,5),[0,.5,.5])
  // With everything ridden for him the forward key is the pace, as it always was.
  const helped=new Body().read({...at,help:{eye:2,takeOff:true,balance:true,seat:true}},held('up'),0,noPad());assert.equal(helped[1],.75);assert.equal(helped[4],0)
+ assert.deepEqual(goes('up',{...at,help:{eye:2,takeOff:true,balance:true,seat:true},own:true,country:true},1,false),[1],'on the horse with a body and with the help of the leg a second push forward is the gallop')
  assert.deepEqual(goes('leg',{...at,target:0},3,false),[1,1,1]);assert.deepEqual(goes('down',at,3,false),[],'sitting back does not end the canter')
  assert.deepEqual(goes('leg',{...at,country:true},1,true),[1],'forward with a leg is the gallop');assert.deepEqual(goes('leg',at,1,true),[])
  // Back to the trot takes a deep seat and both reins for a second.

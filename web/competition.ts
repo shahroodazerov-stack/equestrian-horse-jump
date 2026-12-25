@@ -3,7 +3,7 @@ import {raised} from '../content/classes'
 import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
 import {railAt} from './show'
-import {measured,older,strain} from './career/riding'
+import {older,rated,strain} from './career/riding'
 // The first riding that had rivals of its own in a championship. Those of 24 and later
 // ride like the best of a show.
 const begun=23
@@ -53,7 +53,7 @@ export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Sessi
   }
  })
  for(let j=field.length-1;j>0;j--){let k=Math.floor(r()*(j+1));[field[j],field[k]]=[field[k],field[j]]}
- return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:measured}
+ return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0,v:rated}
 }
 // What this round is ridden on. Dressage and the country stay where they are until
 // Riding says that they may move.

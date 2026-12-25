@@ -36,6 +36,14 @@ export function cup(p:T.Group,side:number,w:number,y:number,z:number,low:boolean
  const c0=V(pin,y-.106,z+.080),c1=V(side*(w+.075),y-.135,z+.062),c2=V(side*(w+.094),y-.100,z+.052);rod(p,0x2c3338,c0,c1,.0024,.0024,4);rod(p,0x2c3338,c1,c2,.0024,.0024,4)
 }
 
+// A plank or a gate hangs by a tongue at each end in a cup without a hollow: it lets go at
+// the least knock. `y` is the middle of the board.
+export function flatCup(p:T.Group,side:number,w:number,y:number,z:number,low:boolean){
+ box(p,nickel,side*(w+.055),y-.012,z,.074,.010,.048);box(p,shadow,side*(w+.090),y-.020,z*.5+.016,.012,.036,z+.030)
+ if(low)return
+ box(p,nickel,side*(w+.055),y-.004,z+.026,.074,.020,.005);rod(p,0xcfd5d7,V(side*(w+.090),y-.020,z+.030),V(side*(w+.090),y-.020,z+.044),.010,.010,6)
+}
+
 // Symmetric paint layouts, with a single continuous round profile.
 // Define half the pattern from the centre to one end, in fractions of
 // half the length. Duplicate the paint boundary, never the end caps.

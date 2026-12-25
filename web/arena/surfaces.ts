@@ -43,7 +43,7 @@ const names=Object.keys(looks) as Finish[],rows=names.map(n=>looks[n] as Look)
 // How a place is lived in. lived.ts sets it when a venue is built: age from 0
 // (opened yesterday) to 1, how far old roofs have settled in metres, and how
 // often a window has a flower box, washing, a cooler or a dish beside it.
-export type Habit={age:number,sag:number,box:number,wash:number,cool:number,dish:number,low:boolean}
+export type Habit={age:number,sag:number,box:number,wash:number,cool:number,dish:number,awn?:number,cloth?:readonly number[],low:boolean}
 export const habit:Habit={age:.7,sag:.05,box:.05,wash:0,cool:0,dish:0,low:false}
 const worn={value:.7}
 export const ageing=(h:Habit)=>{Object.assign(habit,h);worn.value=h.age}

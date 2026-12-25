@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {Run} from '../../web/run'
-import {coreFile} from '../../web/riding-core'
+import {coreFile,newest} from '../../web/riding-core'
 import {field} from '../../web/show'
 import {Commentary,comment} from '../../web/show/commentary'
 import {fromSingle} from '../../web/show/from-single'
@@ -15,7 +15,7 @@ import {Reader} from '../../web/show/moments'
 import {Stock} from '../../web/show/replay/stock'
 import {Rider,skills} from '../../tools/riding/players'
 
-const version=26,wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
+const version=newest(0),wasm=new WebAssembly.Module(readFileSync(new URL('../../public/'+coreFile(version),import.meta.url)))
 let fell=0,late=0,first=0,called=0,trots=0,stays=0
 for(let q=0;q<9;q++){
  const site=(q*3)%stops.length,c=visit(coursesAt(site)[q%coursesAt(site).length],site,0,stops[site].sand)
