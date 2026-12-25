@@ -15,15 +15,16 @@ import type {Found,Moment} from './story'
 export type YearLine={at:number,key:string,line:string,facts:Fact[]}
 // `about` is what the page can draw: the horse, the rider, the place.
 export type YearPage={season:number,head:string,about:{h?:number,who?:Rider,place?:string},lines:YearLine[]}
-// `z` says how much a day counted. The page has room for eight.
-type Day={at:number,key:string,z:number,f:Found,round?:Round,cls?:string}
+// `z` says how much a day counted. The page has room for eight. The album of the year
+// (album/choose.ts) reads the same days and has a page for each of the few it takes.
+export type Day={at:number,key:string,z:number,f:Found,round?:Round,cls?:string}
 
 const room=8,names:Record<Rider,string>={luana:'Luana',halvard:'Halvard',valentin:'Valentin'}
 // More than this of one kind is a table and no year.
 const few:Record<string,number>={win:3,'win.gp':3,placed:2,out:2,fell:2,height:2,close:1,'close.behind':1,refused:1,hurt:2}
 const top=(l:readonly Round[])=>[...l].sort((a,b)=>b.tall-a.tall||a.at-b.at)[0]
 
-function daysOf(m:Memory,from:number,to:number):Day[]{
+export function daysOf(m:Memory,from:number,to:number):Day[]{
  const out:Day[]=[],mine=rounds(m,{from,to}).filter(r=>r.h>0&&horse(m,r.h)),res=results(m,{from,to}).filter(q=>q.h>0&&horse(m,q.h)),first=mine.find(r=>!r.stage)
  const put=(at:number,key:string,z:number,facts:Fact[],f:Omit<Found,'facts'>={},more:Partial<Day>={})=>out.push({at,key,z,f:{facts,then:{at},...f},...more})
  const there=(r:Round|Result)=>({h:r.h,tall:r.tall,then:{at:r.at,place:r.place}})
@@ -79,7 +80,8 @@ function written(m:Memory,season:number,lang:Lang):YearPage|undefined{
   const slots:Record<string,string>={...wordsOf(lang)(m,d.f,moment(d.at)),...(d.round?{went:wentOf(lang)(d.round)}:{}),...(d.cls?{cls:classesOf(lang)[d.cls]??'a class'}:{}),starts:String(open.length),won:String(wins.length),clear:String(fine.length)}
   return text[key].replace(/\{(\w+)\}/g,(whole,k:string)=>{const small=k[0].toLowerCase()+k.slice(1),v=slots[k]??slots[small];return v===undefined?whole:slots[k]===undefined?v[0].toUpperCase()+v.slice(1):v})
  }
- const lines:YearLine[]=list.map(d=>({at:d.at,key:d.key,line:fill(d.key,d),facts:d.f.facts}))
+ // Two falls at the same fence of the same town in one month read alike. The first is enough.
+ const lines:YearLine[]=list.map(d=>({at:d.at,key:d.key,line:fill(d.key,d),facts:d.f.facts})).filter((l,i,all)=>all.findIndex(q=>q.line===l.line)===i)
  // The rival you met most, and then the sum.
  const rival=(['luana','valentin','halvard'] as const).map(who=>({who,l:meetings(m,who,from,to).filter(q=>q.ahead)})).sort((a,b)=>b.l.length-a.l.length)[0]
  if(rival.l.length>2){const s=score(rival.l),facts=rival.l.map(q=>q.fact);lines.push({at:to,key:'score',facts,line:fill('score',{at:to,f:{facts,score:[s.you,s.they],name:{who:names[rival.who]}}})})}

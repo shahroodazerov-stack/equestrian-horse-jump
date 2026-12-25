@@ -129,7 +129,9 @@ export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.Instanced
 // Chooses the trees that stand within reach, so many and no more.
 export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUniform<number>){
  type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>}
- const kinds:Kind[]=[];let asked=false,reach=0,room=0
+ const kinds:Kind[]=[];let asked=false,room=0
+ // Shrubs have places of their own: a thicket beside the ride must not send the oak behind it back to its picture.
+ const small=(k:Kind)=>/^(hazel|briar)/.test(k.s.name)?1:0,reach=[0,0]
  const build=(s:Near,m:Model)=>{
   const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={grown,box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
@@ -143,18 +145,21 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
   if(!limit)return
   if(!asked){asked=true;room=most;for(const s of stands){const m=done.get(s.name);if(m)build(s,m);else if(!done.has(s.name))void model(s.name).then(m=>{if(m)build(s,m)})}}
   if(!kinds.length)return
-  const {x,z}=camera.position,r2=limit*limit;near.length=0
-  for(const k of kinds){const P=k.s.place.array;for(let i=0,n=k.s.place.count*4;i<n;i+=4){const a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832)near.push(d)}}
-  let goal=limit;if(near.length>most){near.sort((a,b)=>a-b);goal=Math.sqrt(near[most])*.999}
-  // It may close in at once, but opens slowly, so that no tree pops up.
-  reach=Math.min(goal,reach<1?goal:reach+.12)
+  const {x,z}=camera.position
+  for(const low of [0,1]){
+   const far=low?Math.min(limit,26):limit,many=low?Math.min(7,most):most,r2=far*far;near.length=0
+   for(const k of kinds){if(small(k)!==low)continue;const P=k.s.place.array;for(let i=0,n=k.s.place.count*4;i<n;i+=4){const a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832)near.push(d)}}
+   let goal=far;if(near.length>many){near.sort((a,b)=>a-b);goal=Math.sqrt(near[many])*.999}
+   // It may close in at once, but opens slowly, so that no tree pops up.
+   reach[low]=Math.min(goal,reach[low]<1?goal:reach[low]+.12)
+  }
   for(const k of kinds){
-   const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array;let n=0
-   for(let i=0;i<k.s.place.count&&n<room;i++){const a=P[4*i]-x,b=P[4*i+2]-z;if(a*a+b*b>=reach*reach||P[4*i+3]>=6.2832)continue
+   const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array,R=reach[small(k)];let n=0
+   for(let i=0;i<k.s.place.count&&n<room;i++){const a=P[4*i]-x,b=P[4*i+2]-z;if(a*a+b*b>=R*R||P[4*i+3]>=6.2832)continue
     for(let j=0;j<4;j++){k.place.array[4*n+j]=P[4*i+j];k.shape.array[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)k.dye.array[3*n+j]=D[3*i+j];n++}
    for(const a of [k.place,k.shape,k.dye])a.needsUpdate=true
    for(const g of k.shapes)g.instanceCount=n;for(const m of k.meshes)m.visible=n>0
-   k.reach.value=k.s.reach.value=reach
+   k.reach.value=k.s.reach.value=R
   }
  }
 }

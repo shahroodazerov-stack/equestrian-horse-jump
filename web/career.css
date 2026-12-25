@@ -159,7 +159,6 @@ tr.me .mates{color:var(--ink)}
 .rated .gauge i{position:absolute;top:-.3em;bottom:-.3em;width:2px;margin-left:-1px;background:var(--white)}
 .rated .moved dt{color:var(--white)}
 .rated .overall b{color:var(--white)}
-/* The year, told. */
 @media (max-width:760px){
  .rated{grid-template-columns:minmax(0,1fr)}
  .rated .overall{display:flex;align-items:baseline;gap:.6rem;text-align:left}

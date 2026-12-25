@@ -8,6 +8,7 @@ import * as K from '../../web/career'
 import {lineIn,seats,starts} from '../../web/career/cut'
 import {horizons,type Goal} from '../../web/career/horizons'
 import {bigOf,chosen,qualifierOf} from '../../web/career/weekend'
+import {blank} from '../../web/career/facts'
 import {scales} from '../../web/career/showday'
 import {play} from '../../tools/career/play'
 import {checked,fresh} from '../../web/vault'
@@ -46,6 +47,9 @@ ok.ok(missed>0&&missed<starred*.45,'It can be missed, and mostly is not');ok.ok(
  for(const x of [c,then]){while(x.state!.visit!.next<l.i)K.skip(x)}
  ok.equal(K.classOpen(then,s,list[l.i]),'');ok.ok(K.classOpen(then,s,list[l.back]));ok.ok(K.classOpen(c,s,list[l.i]),'No result, no Sunday');ok.equal(K.classOpen(c,s,list[l.back]),'');ok.ok(!K.enter(then,1));ok.ok(then.state!.visit!.live!.rows.length>chairs[1])
  while(at.next<l.back)K.skip(c);ok.equal(K.enter(c,1),'');const field=at.live!.rows.map(q=>q.id),all=K.sunday(c)!.list.slice(0,chairs[1]).map(q=>q.id);ok.ok(field.length>4&&!field.some(id=>all.includes(id)),'Nobody rides both')}
+// With nothing on the lorry that is ready for 1.30 m the season asks for the way there, and
+// not for a round that none of today's classes can bring.
+{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5}),h=c.state!.horses[0];h.grade=125;h.good=0;ok.match(horizons(c,blank(),'show').season!.text,/to 1\.30/);h.grade=130;ok.match(horizons(c,blank(),'show').season!.text,/licence/)}
 // The table of a tour on a Sunday evening has the points of that Sunday in it, as the
 // table of the next morning has, and the page of the week says a score once.
 {

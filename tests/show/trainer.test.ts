@@ -3,24 +3,26 @@
 // would: once, not over somebody else, and at once if it is about this stride.
 import {strict as assert} from 'node:assert'
 import {existsSync,readFileSync} from 'node:fs'
-import {afterStop,counted,eased,heavy,lent,lines,offMiddle,powerless,wrong,type View} from '../../web/interface/lesson-words'
+import {afterStop,counted,eased,heavy,heavyRound,lent,lines,noLeg,noRein,offMiddle,powerless,pulled,straightOn,wrong,type View} from '../../web/interface/lesson-words'
 import {sentences} from '../../web/interface/trainer'
 import {homeRide,skills,type Miss} from '../../content/exercises'
 import {sayTry} from '../../web/training/words'
 import {after,aloud,closing,hers,script,words} from '../../web/show/trainer/words'
 import {Trainer} from '../../web/show/trainer/voice'
 import {Shelf} from '../../web/show/voice/shelf'
-import {dice} from './rides'
+import {dice} from '../../content/people'
 
 // Everything the page can say.
-const page=new Set<string>(),r=dice(4),pick=<T>(l:readonly T[])=>l[Math.floor(r()*l.length)],put=(l:string|{now:string}|{stay:string})=>{const t=typeof l==='string'?l:'now' in l?l.now:l.stay;if(t)page.add(t)}
-for(let i=0;i<60000;i++){
+const page=new Set<string>(),r=dice('what the page can say'),pick=<T>(l:readonly T[])=>l[Math.floor(r()*l.length)],put=(l:string|{now:string}|{stay:string})=>{const t=typeof l==='string'?l:'now' in l?l.now:l.stay;if(t)page.add(t)}
+for(let i=0;i<200000;i++){
  const v:View={horse:pick(['Orion','Thalia']),legs:r()<.5,fell:r()<.2,look:pick(['Drag with the mouse to look around.','The right stick looks around.','Drag to look around.']),gait:pick([0,1,2,3]),canter:r()<.8,in:r()*6,started:r()<.8,next:pick([1,2,3,4,5,6,7,8]),last:pick([3,5,6,7]),
-  strides:r()<.2?Infinity:r()*18,landed:r()*6,turn:pick([-1,0,0,1] as const),far:r()*30,fit:pick([-1,0,0,1] as const),beats:pick([0,1,2,3,5,9]),idle:r()*4,missed:r()<.1,power:r(),balance:.5+.5*r(),against:r()*.6,took:r()<.6?0:r(),gave:r()*5}
+  strides:r()<.4?Infinity:r()*18,landed:r()*6,turn:pick([-1,0,0,1] as const),far:r()*30,fit:pick([-1,0,0,1] as const),beats:pick([0,1,2,3,5,9]),idle:r()*4,missed:r()<.1,power:r(),balance:.5+.5*r(),against:r()*.6,took:r()<.6?0:r(),gave:r()*5,
+  ahead:pick([-1,0,1] as const),round:r()<.2?undefined:{leg:r()<.4?0:r(),both:r(),rein:r(),pull:r()},over:r()*2-1,rest:r()*30,both:r()<.6,turned:r()<.2}
  put(lines[Math.floor(r()*lines.length)](v))
 }
 for(const why of ['past','order','lost','turn','landing','balance','impulsion','behind','ahead','mouth','line','angle','slow','spread','fast','heat','deep','long','sight','trust','none'] as const)for(const way of [-1,0,1] as const)for(const side of [-.9,.9])for(const off of [undefined,.34])put(wrong({off,side} as never,why,'3','Orion',way))
 put(offMiddle({side:.9,fence:'2'} as never));put(powerless());put(heavy(true));put(heavy(false));put(afterStop())
+for(const way of [-1,1]){put(noLeg(way));put(straightOn(way));put(noRein(way));put(heavyRound(way,'3'));put(pulled(way))}
 for(const f of [...Object.values(lent),...Object.values(eased)])put(f('Orion'))
 for(const [n,m] of [[7,6],[5,6],[8,7],[6,7],[6,5]])put(counted(n,m))
 for(const skill of skills){const c=homeRide(skill);for(const right of [true,false])for(const miss of ['wide','flat','short','long','left','ahead','hand','wet','rail','stop'] as Miss[])for(const value of right?[5]:[.6,5])put(sayTry(c,{side:2,right,miss,value} as never)??'')}
