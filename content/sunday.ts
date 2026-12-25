@@ -8,10 +8,11 @@
 // stand in jumpoffs.json under the name with an s behind it.
 import type {Course,Gate} from './courses'
 import {build,groups} from './jumpoff'
+import {drawnSunday} from './drawn'
 import plans from './sundays.json'
 
 const made=new Map<string,Course>()
-export const hasSunday=(c:Course)=>c.id in plans
+export const hasSunday=(c:Course)=>c.id in plans||!!drawnSunday(c)
 // The course of a venue that it is cut from: the big one or, where that leaves no
 // good way round, the derby.
 export const sundayOf=(all:readonly Course[])=>[all[0],all[3]].find(c=>c&&hasSunday(c))
@@ -23,6 +24,7 @@ export function small(c:Course,keep:readonly number[]):Course|undefined{
 }
 export function sunday(c:Course):Course{
  const had=made.get(c.id);if(had)return had
+ const own=drawnSunday(c);if(own){made.set(c.id,own);return own}
  const keep=(plans as Record<string,number[]>)[c.id],out=keep&&small(c,keep);if(!out)throw Error('No small course for '+c.id)
  made.set(c.id,out);return out
 }

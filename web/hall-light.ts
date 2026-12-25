@@ -1,11 +1,13 @@
 import {beamPitch,lightLevel,lampAt} from './palexpo'
 import * as T from 'three'
-import {bay,nave,sight} from './arena/palais-form'
+import {bay,gallery,nave,sight} from './arena/palais-form'
 
 // Static incident light from the middle of the competition floor. The
 // sampler intersects the same ceiling profiles and lamp grid as the hall.
 // It is a lighting input only. The player sees the actual trusses and suites.
 export function hallRadiance(glass:boolean,width=512){
+ // Walls of the hall, from its middle.
+ const W=glass?gallery.half[0]+3:66,L=glass?gallery.half[1]+3:81
  const height=width/2,pixels=new Uint16Array(width*height*4)
  const half=T.DataUtils.toHalfFloat
  const repeat=(p:number,period:number)=>Math.abs(p-period*Math.round(p/period))
@@ -15,12 +17,12 @@ export function hallRadiance(glass:boolean,width=512){
   for(let i=0;i<width;i++){
    const a=2*Math.PI*((i+.5)/width-.5)
    const x=radius*Math.cos(a),z=radius*Math.sin(a)
-   const wall=Math.min(66/Math.abs(x),81/Math.abs(z))
+   const wall=Math.min(W/Math.abs(x),L/Math.abs(z))
    const h=1.8+y*wall
    let red=.17,green=.125,blue=.091
    if(h>=0){
     const row=repeat(h-13.7,3.7)
-    const u=Math.abs(x)*81>66*Math.abs(z)?wall*z:wall*x
+    const u=Math.abs(x)*L>W*Math.abs(z)?wall*z:wall*x
     const pane=h>9&&h<19&&row<1.19&&repeat(u,5.96)<1.91
     const glow=.5+.5*Math.sin(11.2*Math.round(u/5.96)+Math.round(h/3.7))
     const v=pane?.19+.84*glow:glass?.3:.084
@@ -47,7 +49,7 @@ export function hallRadiance(glass:boolean,width=512){
      // Meet the same vault as the roof itself: web/arena/palais-form.ts.
      const s=sight(x,y)
      const u=s*x/nave.half
-     const iron=repeat(Math.acos(Math.min(1,Math.max(-1,u))),Math.PI/17)<.009||repeat(s*z,bay)<.26
+     const iron=repeat(Math.acos(Math.min(1,Math.max(-1,u))),2*Math.PI/(nave.chords+2))<.009||repeat(s*z,bay)<.26
      const sun=Math.max(0,(12*x+32*y-14*z)/Math.sqrt(1364))
      const f=iron?.19:1.07+.93*y+6.5*sun**26
      red=f*.916;green=f;blue=f*1.113

@@ -268,7 +268,7 @@ const make:(()=>Sets)[]=[
  },
  ()=>{
   // New York: a roof garden. Water on legs, brick, grasses that move.
-  const plume=drift('plume',2.6,.7,1.5,11),hyd=bank('broad','hydrangeas',1.4,.85),tree=crown('vine',2.8,1.3,{stems:2,size:.30,tint:0xc0d890}),loc=standard('vine',2.1,.55,'tank',{tint:0xc0d890}),bed=planted('bed'),brown=M('sandstone',0x7a4433,{wear:.45})
+  const plume=drift('feathergrass',2.6,.7,1.15,10),hyd=bank('broad','hydrangeas',1.4,.85),tree=crown('vine',2.8,1.3,{stems:2,size:.30,tint:0xc0d890}),loc=standard('vine',2.1,.55,'tank',{tint:0xc0d890}),bed=planted('bed'),brown=M('sandstone',0x7a4433,{wear:.45})
   return {groups:[
    [[P.waterTank(3.9),0,-.6],[loc,-2.0,.2],[plume,2.2,-.2,-.3],[hyd,-1.6,1.6,.2],[bed,1.4,1.6,-.2]],
    [[blockWall(brown,stone(0x9a6a52),3.4,1.0,['ivy','hydrangeas',0]),0,0],[lampPost(3.4),-2.6,.2],[lampPost(3.4),2.6,.2],[tree,.2,-1.9],[plume,0,1.0]],

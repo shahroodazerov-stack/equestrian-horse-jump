@@ -5,6 +5,7 @@
 import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
+import {cross,gallery,nave,rig,ring} from '../arena/palais-form'
 import {diffuseProbe,equirect} from '../photo-sky'
 import {followSun} from '../sun'
 import {highFrom,softRadius} from '../sun-shadow'
@@ -14,10 +15,9 @@ import {closed,skyKind} from './skies'
 
 type P3=[number,number,number]
 const {PI,cos,sin,max,exp,hypot,min}=Math
-// The trusses as they hang in web/arena/palais-show.ts: along both long sides and across.
-const rows:[P3,P3,number][]=[[[-27.4,26.9,-55],[-27.4,26.9,-15],5],[[-28.1,27.4,11],[-28.1,27.4,47],5],[[27.2,27.3,-53],[27.2,27.3,-18],5],[[27.8,26.7,14],[27.8,26.7,50],5],[[-11,30.1,-41.3],[11,30.1,-41.3],3],[[-10,30.7,36.4],[12,30.7,36.4],3]]
-const spots=rows.flatMap(([a,b,n])=>Array.from({length:n},(_,i):P3=>{const t=i/(n-1);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}))
-const floods:P3[]=[[59.4,15.6,23.3],[59.4,15.1,-23.3],[-59.4,15.1,23.3],[-59.4,15.6,-23.3]]
+// They hang from the trusses of web/arena/palais-form.ts, along both long sides and across.
+const spots=rig.flatMap(([a,b])=>{const n=a[0]===b[0]?5:3;return Array.from({length:n},(_,i):P3=>{const t=.05+.9*i/(n-1);return [a[0]+(b[0]-a[0])*t,a[1]-.7,a[2]+(b[2]-a[2])*t]})})
+const fx=gallery.half[0]-3.6,floods=[[1,1,15.6],[1,-1,15.1],[-1,1,15.1],[-1,-1,15.6]].map(([s,e,y]):P3=>[s*fx,y,nave.z+e*(cross.pier-2.7)])
 export const palaceLampsAt={spots,floods}
 
 // What horse and rider see around them: sand, people in half light, the lit salons
@@ -26,7 +26,7 @@ export function hallAtNight(eye:P3=[0,1.6,0]){
  const w=256,h=128,out=new Float32Array(4*w*h),sand=[.40,.375,.335],crowd=[.055,.05,.047],salon=[.17,.115,.06],roof=[.022,.024,.025]
  const lamps=[...spots.map(p=>[p,1] as const),...floods.map(p=>[p,1.5] as const)].map(([p,k])=>{const d=p.map((v,i)=>v-eye[i]),l=hypot(...d);return {d:d.map(v=>v/l),k:k*(30/l)**2}})
  for(let j=0;j<h;j++){const el=((j+.5)/h-.5)*PI,y=sin(el),r=cos(el);for(let i=0;i<w;i++){
-  const a=((i+.5)/w-.5)*2*PI,x=r*cos(a),z=r*sin(a),k=4*(j*w+i),t=min(63/max(1e-4,Math.abs(x)),78/max(1e-4,Math.abs(z))),up=eye[1]+t*y,c=y<0&&t*r>0&&eye[1]/-y<46?sand:up<9?crowd:up<16?salon:roof
+  const a=((i+.5)/w-.5)*2*PI,x=r*cos(a),z=r*sin(a),k=4*(j*w+i),t=min(gallery.half[0]/max(1e-4,Math.abs(x)),gallery.half[1]/max(1e-4,Math.abs(z))),up=eye[1]+t*y,c=y<0&&t*r>0&&eye[1]/-y<ring.x+4?sand:up<9?crowd:up<16?salon:roof
   let glow=0;if(y>0)for(const q of lamps){const e=q.d[0]*x+q.d[1]*y+q.d[2]*z;if(e>.99)glow+=q.k*5*exp((e-1)*900)}
   for(let n=0;n<3;n++)out[k+n]=c[n]+glow*[1,.985,.95][n];out[k+3]=1
  }}
@@ -47,7 +47,7 @@ const glassAtNight=()=>{
     // No pane sits quite straight in its putty.
     vec3 m=normalize(n+.05*(vec3(hg(cell),hg(cell+3.7),hg(cell+7.1))-.5)),r=reflect(eye,m);
     float face=max(0.,-dot(eye,m)),mirror=1.7*(.043+.957*pow(1.-face,5.)),near_=0.;vec3 seen=vec3(.004);
-    if(r.y<-.02){float t=there_.y/-r.y;vec2 at=there_.xz+r.xz*t;float o=length(max(abs(at)-vec2(43.5,58.5),0.));seen=mix(vec3(.30,.28,.25),vec3(.035,.032,.03),smoothstep(0.,5.,o));}
+    if(r.y<-.02){float t=there_.y/-r.y;vec2 at=there_.xz+r.xz*t-vec2(0.,${nave.z.toFixed(2)});float o=length(max(abs(at)-vec2(${(ring.x-1.5).toFixed(2)},${((ring.near-ring.far)/2-1.5).toFixed(2)}),0.));seen=mix(vec3(.30,.28,.25),vec3(.035,.032,.03),smoothstep(0.,5.,o));}
     for(int i=0;i<${spots.filter((_,i)=>i%2===0).length+floods.length};i++){vec3 d=lamps[i]-there_;float l=length(d);d/=l;seen+=vec3(1.,.98,.94)*2.6*exp((dot(r,d)-1.)*260.);near_+=max(0.,dot(d,m))/(l*l);}
     vec3 c=seen*mirror+vec3(.9,.95,.95)*(.0035+.55*near_*(.05+.05*hg(cell+1.3)));
     float bars=max(.9*line_(q.x,.016),.85*line_(q.y,.050));
@@ -58,7 +58,7 @@ const glassAtNight=()=>{
 }
 // Iron and cloth above the lamps. They hang under it, so it throws no shade.
 const overhead=/^(Vault iron|Scrolled iron|White cloth|Show lamps|Iron stair)$/
-const trussed=(o:T.Object3D)=>o instanceof T.Mesh&&o.name==='Stair iron'&&(o.geometry.computeBoundingBox(),o.geometry.boundingBox!.max.z>-50)
+const trussed=(o:T.Object3D)=>o instanceof T.Mesh&&o.name==='Stair iron'&&(o.geometry.computeBoundingBox(),o.geometry.boundingBox!.max.z>ring.far+10)
 const lampShade={wide:.55,takes:.80}
 export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=false){
  if(!lateUnderGlass(c))return
