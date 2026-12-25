@@ -58,6 +58,8 @@ export function fromOutcome(o:Outcome|undefined):Honour|undefined{
 // A class of the career. It has just been closed when nothing of it is still to ride.
 export function fromCareer(c:Career|undefined):Honour|undefined{
  const y=c?.state,v=y?.visit,show=c&&v&&visiting(c);if(!y||!v||!show||v.live)return
+ // The class that was ridden last. The career may have passed over some behind it already,
+ // such as the consolation class, which nobody rides who was in the Grand Prix.
  const i=latest(v),done=v.done[i],k=classes(show)[i];if(!done||!k)return
  const at=places[show.place],base={class:say(k.name),city:at.city,nation:at.flag}
  const worth=(prize:number,pts:number)=>prize&&pts?tr`Worth ${money(prize)} and ${counted(pts,'ranking point')}.`:prize?tr`Worth ${money(prize)}.`:pts?tr`Worth ${counted(pts,'ranking point')}.`:tr`${counted(done.rows.length,'pair')} started.`

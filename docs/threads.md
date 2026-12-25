@@ -1,6 +1,6 @@
 # Working side by side
 
-Ten departments build this game at the same time. That works as long as each stays in its own files. This page says where new things go, so that nobody has to change a file that somebody else owns.
+Twenty-five threads build this game at the same time. That works as long as each stays in its own files. This page says where new things go, so that nobody has to change a file that somebody else owns. Who owns which file stands in `/mnt/project-files/audit/file-owners.md`.
 
 ## A department's folder
 
@@ -22,6 +22,32 @@ onLoad(() => loadFoal())
 ```
 
 Two answers to one press, two pages of one name or two parts of one name stop the game with a message at the start, so a clash shows at once.
+
+## Who works where
+
+| Thread | Its folders for new code and tests |
+| --- | --- |
+| Riding, Physics | `web/ride/`, `web/physics/`, `tests/riding/`, `tests/physics/` |
+| Courses | `content/` plans, `tests/courses/` |
+| Keyboard and controller feel | `web/ride/body.ts`, `web/haptics.ts`, `tests/controls/` |
+| Horse, canter and turns, jump and landing | `web/horse/`, `web/gait/`, `web/jump/`, and `tests/` of the same names |
+| Riders, faces, clothes and tack | `web/people/`, `web/faces/`, `web/costume/`, and `tests/` of the same names |
+| Crowd | `web/crowd.ts`, `web/people/crowd-*`, `tests/people/crowd-*` |
+| Light and lens, performance | `web/light/`, `web/view/`, `tools/speed/`, `tests/light/`, `tests/speed/` |
+| Arenas | `web/arena/`, `web/venue/`, `tests/arenas/` |
+| Countryside, trees and ground | `web/nature/`, `tests/nature/` |
+| Yard, Career | `web/yard/`, `web/career/`, and `tests/` of the same names |
+| Sound, television | `web/sound/`, `web/show/`, and `tests/` of the same names |
+| Interface | `web/app/`, `web/interface/`, `content/text/`, `tests/interface/` |
+| Pull requests, merging, bugs, jury | `.github/`, `tools/tests.mjs`, no game files of their own |
+
+## Handing in
+
+1. **Small and often.** One thing the player sees for each pull request. Two days of work in one is reviewed late and clashes with everybody.
+2. **A draft is not checked on GitHub.** Push unfinished work as often as you like to a draft. Mark it ready when it is done. Every push to a pull request that is ready starts six machines, and all threads share about eight.
+3. **Before you mark it ready:** take in `main`, run `npx tsc`, `npx vite build` and the tests of your part. A worker (`new Worker`) cannot load `content/text`, and only the build shows that.
+4. **Numbers of others are read, not copied.** The edge of a ring is `floorOf(course)`, the names of the joints are in the horse. A copied number is the clash of tomorrow.
+5. Red after a merge that was not yours? Write to the thread "Get pull requests merge-ready". It looks at every red check.
 
 ## What is shared
 
@@ -78,12 +104,13 @@ A new test goes to `tests/<department>/<name>.test.ts`. It is found by itself.
 | Command | What it does |
 | --- | --- |
 | `npm test` | Types and all tests, several at a time |
+| `PASSED=/tmp/passed npm test` | The same, and from the second time on only the tests for which a file they read has changed |
 | `node tools/tests.mjs yard` | Only tests with that word in the name |
 | `CHROME=… node tools/pages.mjs` | Every page by keyboard, controller and touch, on a still picture |
 | `npm run build`, then `CHROME=… node tests/start.mjs /tmp/pictures` | The packed game opens and a round begins, without a graphics card |
 | `npm run build`, then `node tools/speed/pack.mjs speed-test.zip` | The speed test for a computer with a graphics card: one click, about ten minutes, and a report as a text file. In a browser it is the page `?speed` |
 
-`CHROME` is the path of a Chrome or Chromium. The first, third and fourth run on every pull request and after every merge.
+`CHROME` is the path of a Chrome or Chromium. The first, the pages and the packed game run on every pull request that is no draft, and after every merge. There a test is left out if nothing it reads has changed since it last passed on the same pull request or on `main`: `tools/touched.mjs` notes what a test reads, `tools/passed.mjs` compares. A test that starts another program always runs, and once a night all of them do.
 
 ## Where the old big files went
 
