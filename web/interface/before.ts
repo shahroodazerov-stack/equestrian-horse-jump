@@ -26,6 +26,7 @@ import {horseAt} from './pictures'
 import {allowed,minutes,rider,seconds} from './names'
 import {recordOf} from './records'
 import {dayRidden} from './today-page'
+import {walksOut} from '../show/entrance'
 import {fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
@@ -95,12 +96,12 @@ function ride(walkIn:number){
   app.rideStart=walkIn
   if(app.course.entry)career.act(walkIn?'c-warm':'c-ride');else begin()
   if((app.screen as string)!=='riding')return
-  // The name card said who comes in. The page before the ride has said it.
-  const card=document.getElementById('card');if(card)card.hidden=true
+  // The great classes begin in the lane behind the gate, see web/show/entrance.ts, and there
+  // the card says who comes in. In all others the page before the ride has said it.
+  const lane=walksOut()&&!low(),card=document.getElementById('card');if(card&&!lane)card.hidden=true
   // A slow machine and whoever wants no movement get a cut.
   if(low()||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){app.opening=false;up.line?.dispose();return}
-  fly(up)
-  document.getElementById('hud')?.classList.add('coming')
+  if(lane)up.line?.dispose();else{fly(up);document.getElementById('hud')?.classList.add('coming')}
   // The letters leave the picture while the camera sets off.
   if(cover){cover.classList.add('leaving');cover.querySelector('.ground')?.remove();cover.inert=true;document.body.append(cover);setTimeout(()=>cover.remove(),240)}
  })
