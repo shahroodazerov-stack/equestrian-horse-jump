@@ -48,7 +48,9 @@ export function test(id:string,revision=2){
   }
   if(id==='music'){
    go(10,55);turn(5,55,5,0,.5);go(-5,60);turn(-5,55,5,.5,1);go(-10,54);mark('H · Musical transition',2,'Find the downbeat',1,7)
-   go(10,30);mark('H to B · Across the beat',3,'Four changes with the music',2,8)
+   // Up to 4 the diagonal ended at the boards, and he had to turn round there on the spot. Now it runs into the circle.
+   if(revision>=5){go(5+5*Math.cos(-.876*pi),30+5*Math.sin(-.876*pi));turn(5,30,5,-.876,0)}else go(10,30);
+   mark('H to B · Across the beat',3,'Four changes with the music',2,8)
    turn(0,30,revision<4?10:track,0,2);go(10,52);mark('B to M · Reprise',3,'Stay with the music',2,7,-1)
   }
   if(revision>=2){

@@ -1,6 +1,6 @@
 # Dressage
 
-A new dressage test is ridden on revision 29: `sim/ride29.cpp`, built by `bash tools/compile-ride29.sh` (clang only). It shares the body of the horse with the jumping, `sim/world/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The career and the championships ride revision 21, on which their rivals were measured.
+A new dressage test is ridden on revision 31: `sim/ride31.cpp`, built by `bash tools/compile-ride31.sh` (clang only). The body of the horse is the one of the jumping with a few lines of its own, `sim/court/horse.h`. There a trait, `school`, is 0 for the horse who jumps and 1 for the schooled one, and nothing that the schooled one can do changes a number of the other. The career and the championships ride revision 21, on which their rivals were measured.
 
 ## What a figure is made of
 
@@ -33,7 +33,7 @@ Guided, the player steers nothing and asks for the figures with the keys of the 
     npx tsx tools/riding/dressage.ts aids gp      # eyes, reins, legs, weight and hip. A line for each movement
     npx tsx tools/riding/dressage.ts keys gp      # the same rider tapping keys
 
-`tests/riding/dressage29.test.ts` rides all five tests with the first two and the Grand Prix with the keys, keeps the rides, plays them again and compares good aids with bad ones.
+`tests/riding/dressage31.test.ts` rides all five tests with the first two and the Grand Prix with the keys, keeps the rides, plays them again and compares good aids with bad ones.
 
 | Test | asks | aids | keys |
 | --- | --- | --- | --- |
@@ -45,4 +45,13 @@ Guided, the player steers nothing and asks for the figures with the keys of the 
 
 The judge asks who rides (revision 5 of the judging, `ownShare` in `web/dressage.ts`). With every help on, a figure is worth 16 % less, with Club 3 %, and a halt always counts in full. Without this a guided ride without a fault stood level with somebody who rode all of it. A test from before keeps the marks it had.
 
-The championships of the main menu have moved to 29 with a field set beside these riders, see `tests/career/dressage.test.ts`. The career, and a championship begun before, stay on 21.
+The championships of the main menu have moved to 31 with a field set beside these riders, see `tests/career/dressage.test.ts`. The career, and a championship begun before, stay on 21.
+
+## The boards, and the pirouette
+
+Revision 29 lies finished in `sim/old/29`. Two things are different on 31.
+
+- **He does not run into the boards.** 29 held his place there and not his pace, so he trotted on the spot with sliding feet, in the hard case of the test for nine seconds. Now `boards()` looks at how tightly he would have to turn to stay inside. While the rider can still do it himself nothing happens. After that the horse turns away as tightly as he can, to the side where he is looking or where the rider clearly wants him, and goes slower where that is not enough. What the boards take from his way they take from his pace. The entrance is closed once he is through it.
+- **A canter pirouette takes its time.** .82 to .87 s to a stride instead of .65, real ones .88. A leg lasts for as many strides as before, so it asks no more of the rider, and the beat comes back as soon as he looks out of the turn.
+
+From judging 5 on the diagonal of the freestyle to B runs into the circle. Before, it ended at the boards and he had to turn round by 150 degrees on the spot. A rider with small errors came to between 57 and 79 % there and now comes to between 73 and 82.

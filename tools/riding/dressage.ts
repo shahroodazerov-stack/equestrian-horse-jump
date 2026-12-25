@@ -122,9 +122,9 @@ export function rideTest(wasm:WebAssembly.Module,id:string,hand:Hand,setup={}){
  }
  return {done:j.done,score:j.score,seconds:s[0]/120,lines,state:s}
 }
-export const module29=(file='public/ride29.wasm')=>new WebAssembly.Module(readFileSync(new URL('../../'+file,import.meta.url)))
+export const module31=(file='public/ride31.wasm')=>new WebAssembly.Module(readFileSync(new URL('../../'+file,import.meta.url)))
 if(process.argv[1]?.endsWith('riding/dressage.ts')){
- const [,,who='asks',only]=process.argv,wasm=module29()
+ const [,,who='asks',only]=process.argv,wasm=module31()
  for(const id of only?[only]:tests){
   const r=rideTest(wasm,id,who==='aids'?aids():who==='keys'?keyed():who==='keys0'?keyed(presets.expert):asks())
   if(only)for(const l of r.lines)console.log(l.name.padEnd(35),String(l.kind).padStart(2),l.mark.toFixed(1),l.metrics.map(x=>x.toFixed(2)).join(' '),'|',l.seconds.toFixed(0)+'s',Object.entries(l.means).map(([k,v])=>k+' '+v.toFixed(2)).join(' '))

@@ -1,4 +1,4 @@
-// The dressage championship of the main menu on the schooled horse of version 29: his own aids
+// The dressage championship of the main menu on the schooled horse of version 31: his own aids
 // win it, a guided ride without a fault ends in the middle, and whoever asks late or forgets half
 // of the figures is behind that. One that was begun before is finished as it was begun.
 // Run: npx tsx tests/career/dressage.test.ts
@@ -6,9 +6,9 @@ import {strict as ok} from 'node:assert'
 import {advance,create,mean,order,placeOf,programs,ridingOf,rivalResult} from '../../web/competition'
 import {older,tested} from '../../web/career/riding'
 import {checked,fresh} from '../../web/vault'
-import {aids,asks,keyed,module29,rideTest,type Hand} from '../../tools/riding/dressage'
+import {aids,asks,keyed,module31,rideTest,type Hand} from '../../tools/riding/dressage'
 
-const plan=programs.find(p=>p.id==='dress')!,wasm=module29(),n=300
+const plan=programs.find(p=>p.id==='dress')!,wasm=module31(),n=300
 const again=(s:object)=>checked(JSON.parse(JSON.stringify({...fresh(),session:s}))).session!
 // Asks for a figure so many seconds after it begins, and forgets some.
 const late=(delay:number,forgets=0):Hand=>{
