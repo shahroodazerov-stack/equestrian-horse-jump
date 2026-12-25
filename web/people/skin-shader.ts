@@ -139,7 +139,8 @@ const pars=`
   // The first lamp has a picture of its own of what stands before this face. The others read the arcs.
   // On a hollow a shadow from above reaches further down than on a bone. The model is smoother than a cheek, and the peak drew a
   // line on it as with a ruler. So the shade is looked up a little nearer to the lamp where the skin lies deeper.
-  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_);
+  // Where the lamp only grazes, as on a neck in a low sun, that made brown patches like a pelt.
+  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_)*smoothstep(.15,.50,dot(Ng_,L));
   vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));lit*=own.g;
   // Where a lamp only grazes the cheek, pores and fine lines would each catch it alone: pale flecks.
   N=normalize(mix(Ng_,N,mix(.30,1.,smoothstep(.05,.50,dot(Ng_,L)))));
@@ -378,6 +379,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-108'
+ m.customProgramCacheKey=()=>'living-skin-109'
  return m
 }
