@@ -32,7 +32,7 @@ for(const stage of [0,1]){
  assert.equal(prize.things,ridden.things,'nothing is built');assert.equal(prize.lights,3,'and no light comes or goes, or every shader would be made again')
  // The beam stands on him, two metres wide, and the house has a third of its light at most.
  assert.deepEqual(prize.far,[-20,-10-operators.beam,-10]);assert.ok(operators.beam<beams.wide)
- assert.ok(prize.paint<ridden.paint*.4&&prize.sun>ridden.sun*.9&&prize.left>0)
+ assert.ok(prize.paint<ridden.paint*.4&&prize.sun>1.5&&prize.left>1.5)
  // The first lamp looks him in the face, at an angle, from no higher than his peak allows.
  const way=h.sun.position.clone().sub(h.sun.target.position).normalize();assert.ok(way.x>.6&&way.x<.85&&way.y>.35&&way.y<.65,'from the front: '+way.toArray().map(v=>v.toFixed(2)))
  const left=h.sc.getObjectByName('Lamps on the left') as T.DirectionalLight;assert.ok(left.position.x-left.target.position.x<0,'and one from behind')

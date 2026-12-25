@@ -55,7 +55,8 @@ export function houseLights(){
     // The sand lights the vault from below.
     float high=mix(mix(.30,.17,smoothstep(3.,12.,at.y)),.46,smoothstep(15.,26.,at.y));
     // At dusk nobody has lit the ribs yet, and the iron is black against the sky.
-    float foot=fogDensity>4.5?.35:1.25;if(fogDensity>4.5)high*=mix(1.,.30,smoothstep(12.,20.,at.y));
+    // The people under the gallery have the light that comes off the sand and through the panes.
+    float foot=fogDensity>4.5?.35:1.25;if(fogDensity>4.5)high*=mix(1.5,.30,smoothstep(12.,20.,at.y));
     gl_FragColor.rgb*=mix(vec3(pool),vec3(high)+vec3(1.10,.93,.70)*wall*foot*exp(-max(0.,at.y-11.)/8.),max(smoothstep(0.,5.,out_),up));
    }
    // Four banks aimed at a quarter of the ring each: brightest there, a little less in

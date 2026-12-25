@@ -131,7 +131,7 @@ export const lampAxis=(side:number,end:number)=>V(31*side,24,32*end)
 // right, the second row is made there. The plate and its sky are never seen.
 const palace:Spot={plate:11,sun:[62,53],rig:s(3.0,[1,.995,.98],.30,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',sand:[.655,.655,.665],mood:{fill:.16,open:.95,toe:2.5,sky:.03}}
 // Half past six, the jump-off: the same lamps, and the sky behind the iron is still blue.
-const palaceBlue:Spot={...palace,mood:{fill:.18,open:.98,toe:2.5,sky:.03}}
+const palaceBlue:Spot={...palace,mood:{fill:.30,open:1.08,toe:2.4,sky:.03}}
 export const lampTurn=(right:number,high:number)=>{const [a,e]=[right,high].map(v=>v*Math.PI/180);return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))}
 export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=blueFrom
 // The lamps are lit from here on, and from here on the glass is black.

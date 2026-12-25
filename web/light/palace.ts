@@ -51,13 +51,13 @@ export const looks:Record<Look,Row>={
   pane:{sun:1,sky:[1.30,1.52,1.86],zenith:[.23,.40,.80],horizon:[.62,.74,.92],west:none,see:.62,lamps:0,sand:0}},
  grey:{lamps:0,unlit:{'White cloth':1,'Show lamps':1,'Light in the salons':.5,'Dial of the great clock':1},
   pane:{sun:.35,sky:[2.0,2.12,2.24],zenith:[.52,.58,.66],horizon:[.80,.84,.88],west:none,see:.5,lamps:0,sand:0}},
- dusk:{air:duskHaze,key:3.3,second:.50,lamps:1,lampsShade:.90,hall:{roof:[.030,.050,.105],crowd:1,sand:1,salon:1,lamps:1},
+ dusk:{air:duskHaze,key:3.6,second:.42,lamps:1,lampsShade:.92,hall:{roof:[.034,.056,.115],crowd:1.1,sand:.9,salon:1,lamps:.9},
   unlit:{'White cloth':.10,'Show lamps':3.2,'Light in the salons':.85,'Dial of the great clock':.75},
-  pane:{sun:0,sky:[.045,.072,.150],zenith:[.030,.062,.190],horizon:[.085,.140,.290],west:[.52,.50,.52],see:.80,lamps:.55,sand:.5}},
+  pane:{sun:0,sky:[.045,.080,.170],zenith:[.024,.062,.205],horizon:[.080,.150,.320],west:[.58,.62,.68],see:.84,lamps:.32,sand:.5}},
  night:{air:palaceHaze,key:3.0,second:.62,lamps:1,lampsShade:.80,hall:{roof:[.022,.024,.025],crowd:1,sand:1,salon:1,lamps:1},
   unlit:{'White cloth':.06,'Show lamps':3.2,'Light in the salons':.8,'Dial of the great clock':.75},
   pane:{sun:0,sky:none,zenith:none,horizon:none,west:none,see:0,lamps:1,sand:1}},
- honour:{air:spotHaze,key:4.6,second:3.4,lamps:.10,lampsShade:1,hall:{roof:[.008,.009,.012],crowd:.5,sand:.30,salon:.55,lamps:.10},white:.30,
+ honour:{air:spotHaze,key:2.6,second:2.3,lamps:.10,lampsShade:1,hall:{roof:[.02,.022,.028],crowd:1.2,sand:.8,salon:1.2,lamps:.25},white:.30,
   unlit:{'White cloth':.05,'Show lamps':.35,'Light in the salons':1.1,'Dial of the great clock':1.7},
   pane:{sun:0,sky:none,zenith:[.0012,.0016,.0032],horizon:[.002,.0025,.004],west:none,see:1,lamps:.35,sand:.25}}
 }
@@ -102,7 +102,7 @@ function panes(){
     float see=way.x*(.90+.16*own)*(1.-.35*dirt);see=mix(see,min(1.,see*1.5),step(.965,hg(cell+17.)));
     float c=max(0.,dot(eye,key));
     // What falls on the outside comes in spread, most of it straight on.
-    vec3 milk=(sun*(.30*max(0.,dot(n,key))+.030*c*c*c+.34*pow(c,10.)+.9*pow(c,60.))+sky*(.42+.58*max(0.,n.y))*.115)*tone_*(1.+.14*(own-.5))*(1.-.24*dirt);
+    vec3 milk=(sun*(.22*max(0.,dot(n,key))+.030*c*c*c+.26*pow(c,10.)+.9*pow(c,60.))+sky*(.42+.58*max(0.,n.y))*.115)*tone_*(1.+.14*(own-.5))*(1.-.24*dirt);
     // After sunset the sky is painted here: blue overhead, paler down where the sun went.
     float up=max(0.,eye.y),w=.5+.5*dot(normalize(eye.xz+1e-5),westward.xz);
     vec3 air=mix(horizon,zenith,smoothstep(0.,.72,up))+west*(pow(w,3.)*exp(-up*4.2)+.10*w*exp(-up*1.6));
@@ -130,7 +130,7 @@ const trussed=(o:T.Object3D)=>o instanceof T.Mesh&&o.name==='Stair iron'&&(o.geo
 // How many metres the edge of a shadow grows for each metre between the thing and the sand,
 // for the row on the right and the one on the left: two lamps of a row stand close enough
 // together to leave a dark middle under the belly, and the row across the ring is further off.
-const lampShade=[.20,.32]
+const lampShade=[.15,.24]
 // How much of the sun a rib takes away on a clear day. Old glass scatters a part of the sun,
 // and that part goes round the ribs.
 const ribs=.66

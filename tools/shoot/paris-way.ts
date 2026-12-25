@@ -25,7 +25,7 @@ const {sin,cos,min,max,hypot,PI}=Math
 let sun:T.DirectionalLight|undefined,scene:T.Scene|undefined,centre:(()=>void)|undefined
 onVenue('paris way',p=>{sun=p.sun;scene=p.scene;return {update:()=>centre?.()}})
 const people=[{place:1,name:'Robin Sample',team:'FRA',horse:'Paperboat',you:true as const},{place:2,name:'Marit Solheim',team:'NOR',horse:'Kestrel'},{place:3,name:'Jonas Reuter',team:'GER',horse:'Calluna'}]
-export type Step={name:string,scene:'arrival'|'gate'|'honour'|'follow',at?:number,shot?:string,does?:'walks'|'looks',turn?:number,side?:1|-1}
+export type Step={name:string,scene:'arrival'|'gate'|'honour'|'follow'|'hall',eye?:[At,At,number],at?:number,shot?:string,does?:'walks'|'looks',turn?:number,side?:1|-1}
 export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean,conditions?:Course['conditions'],code?:(m:unknown)=>void,tries?:[string,(k:any)=>void][]}={}){
  const view=(window as any).view,canvas=view.r.domElement as HTMLCanvasElement,out:Record<string,string>={},n=5,list=coursesAt(n),k=o.k??2,mount=o.mount??0
  await openCores();await ready()
@@ -51,9 +51,12 @@ export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean
    await finish(q.name,()=>stage.draw(1/60,{calm:false,depth:1,aspect:innerWidth/innerHeight}));stage.end()
   }
   // He stands nine metres before a fence, seen as in the round. Good enough to judge light.
-  if(q.scene==='follow'){
+  if(q.scene==='follow'||q.scene==='hall'){
    const g=c.g[q.at!],yaw=Math.atan2(g.d[0],g.d[1]),s=standing(wasm,c,mount%3,v,{at:[g.p[0]-9*g.d[0],g.p[1]-9*g.d[1]],yaw});s[24]=q.at!
+   // A lens of the television, for the glass and the stands.
+   if(q.eye){through(...q.eye);view.lend(eye,{focus:hypot(s[1]-q.eye[0][0],-s[2]-q.eye[0][2]),aperture:.006,travel:undefined})}
    await finish(q.name,()=>view.draw(s,1/60,3,0,true,6.1,47,0,0,Infinity,false,false,1,0,{head:0,eye:0},v,0))
+   if(q.eye)view.lend()
   }
   if(q.scene==='gate'){
    const w=new RideIn(wasm,c,mount%3,v),lens=porch(c);for(let i=0;i<q.at!*120;i++)w.tick(()=>{})
