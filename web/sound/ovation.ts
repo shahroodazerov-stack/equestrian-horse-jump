@@ -94,6 +94,16 @@ export function relief(p:Place,seed:number):Clap[]{
  const all=ovation({clean:false,faults:8},p,seed)
  return all.map(c=>({...c,at:c.at*.62+.1,long:c.long*(c.group==='one'?1:.72),fall:c.fall*.8,db:c.db-1.5}))
 }
+// A stand that claps in time, `count` claps `beat` seconds apart. It begins as rain and
+// comes together over the first few, as people do who hear each other.
+export function together(p:Place,beat:number,count:number,seed:number):{claps:Clap[],pulse:{at:number,low:number}[]}{
+ const long=beat*count,claps:Clap[]=[],loud=-26+15*Math.log10(p.size)-(p.hall?1.5:0),group=p.mass>.3?'clap' as const:'some' as const,piece=group==='clap'?4.2:2.7,sides=p.size>.6?4:3
+ for(let k=0;k<sides;k++)for(let at=0,i=0;at<long;at+=piece-.8,i++){
+  const h=mix(seed*211+k*7919+i*6151)
+  claps.push({group,take:(h+i)%7,at:at+.09*k,from:.2*((h>>>8)%256)/256,long:piece,rise:.8,fall:.8,db:loud-10*Math.log10(sides),rate:.96+.08*((h>>>16)%256)/256,pan:-.8+1.6*k/(sides-1)})
+ }
+ return {claps,pulse:Array.from({length:count},(_,k)=>({at:k*beat,low:Math.max(.1,.85-.75*Math.min(1,k*beat/1.7))}))}
+}
 const amp=(v:number)=>10**(v/20)
 // Plays what has not been played yet of a farewell that began at `start`.
 export class Ovation{

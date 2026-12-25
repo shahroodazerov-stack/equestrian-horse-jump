@@ -165,10 +165,11 @@ function record(e:RideEvent){
  tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
-  // The bell that has rung already is not felt a second time, and at home there is none.
-  if(e.type!==2&&e.type!==9||(e.type===9||!app.audio.rung)&&!atHome(app.course))play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
+  // At home no bell rings, and where he has saluted it has rung already.
+  const bell=e.type===Happens.Start||e.type===Happens.Finish,rings=bell&&!atHome(app.course)&&!(e.type===Happens.Start&&app.audio.rung)
+  if(!bell||rings)play(pulse.event(e,s,app.run.version>=realAids&&!app.run.judge,app.course.g[e.index]?.k===2))
   if(e.type===Happens.Step&&s[6]>=3&&e.limb===(s[8]>0?3:1))beat()
-  if((e.type===9||e.type===2&&!app.audio.rung)&&!atHome(app.course))caption(e.type===2?tr`Bell`:tr`Bell and applause`)
+  if(rings)caption(e.type===Happens.Start?tr`Bell`:tr`Bell and applause`)
   if(e.type===3&&app.course.mode!==1)app.streak=wellMet(e)?app.streak+1:0
   if([6,7,8].includes(e.type)){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)

@@ -35,6 +35,8 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
  rub:['The rail moved and stayed up.','Breath held, then let go.',4],
  neat:['Something was ridden really well.','Two or three words. You mean it.',3],
  wet:['A foot in the water.','A fact, a bit of a pity.',3],
+ again:['After the round. Everybody sees the fence again in slow motion.','Pointing at something. Relaxed, you have all the time there is.',2],
+ rival:['The last one who can still change the result is in the ring.','The hall holds its breath, and so do you. Then it breaks, one way or the other.',5],
  foot:['A foot slips or a rail is touched on the way.','Short, a little alarmed.',3],
  stop:['He stops at a fence.','Surprised.',4],
  back:['After the stop they come round again.','Calming down.',2],
