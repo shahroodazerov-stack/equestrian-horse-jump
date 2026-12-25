@@ -9,7 +9,7 @@
 //  others   polite and proud, lips closed. The eyes are often at the horse's ears.
 import {clip} from '../mesh'
 import {bell} from '../horse/reactions'
-import {blank,wells,type Face} from '../people/ride-face'
+import {blank,followed,wells,type Face} from '../people/ride-face'
 import {natureOf} from './close-up'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{sin,max}=Math
 // Smile, teeth, eyes and brows while the eyes of the ring are on somebody, and how much of it stays before and after.
@@ -32,5 +32,5 @@ export function prizeFace(t:number,own:number,place:number,name:string):Face{
  const was=sin((k-1)*12.9898+n.beat*78.233)*43758.5453,y=was-Math.floor(was),to=(q:number)=>q<.3?[0,-.30]:[(q-.65)*.42,.02]
  const [g0,r0]=to(y),[g1,r1]=to(x),look=1-.85*up
  f.gaze=(g0+(g1-g0)*in_)*look;f.raise=(r0+(r1-r0)*in_)*look;f.nod=.35*f.raise-.02*lift;f.turn=.35*f.gaze;f.heat=.55
- return f
+ return followed(f)
 }

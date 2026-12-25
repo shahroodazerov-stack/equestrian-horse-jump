@@ -139,6 +139,16 @@ export function fallen(t:number,lands:number,sits:number):Part{
 
 // ---- What is going on now --------------------------------------------------------------
 const add=(f:Face,p:Part,much=1)=>{for(const k in p)(f as unknown as Record<string,number>)[k]+=(p as Record<string,number>)[k]*much}
+// Whatever pulls at a mouth reaches the eye above it: the cheek comes up, the lower lid with it, and the upper one sinks to
+// meet it. Only a fright keeps them apart. The moments on the ground and at the prizes go through this too: there somebody
+// showed all his teeth below two round eyes.
+export function followed(f:Face){
+ const free=1-min(1,1.5*max(0,f.wide)),up=(side:'L'|'R')=>{const own=max(0,f[`cheek${side}`]),led=.66*max(0,f[`smile${side}`])+.52*max(0,f[`nose${side}`])+.46*max(0,f.grin);f[`cheek${side}`]+=free*led*max(0,1-1.25*own)}
+ up('L');up('R')
+ // Who laughs into the sun has slits, but still sees where the horse goes.
+ const laughs=clip((f.smileL+f.smileR)/1.3)
+ f.close=f.close*(1-.42*laughs)+.32*(1-.45*laughs)*free*max(0,(f.cheekL+f.cheekR)/2-.12);return f
+}
 // More than one thing at a time still leaves a face that can do it.
 const soft=(x:number,most:number)=>x<=0?max(x,-.1):x<.6*most?x:most*(.6+.4*Math.tanh((x/most-.6)/.4))
 const most:Partial<Record<Shape,number>>={jaw:.50,cheekL:1,cheekR:1,grin:1,smileL:.92,smileR:.92,press:.8,blow:.75,down:.9,noseL:1,noseR:1}
@@ -232,14 +242,8 @@ export function faceAt(scene:Scene,tick:number,s:Float32Array,who:number,t=tick/
  if(landed<.5)f.blinks=false
  if(end.last<Infinity){if(end.clean)add(f,joy(end.last,who));else add(f,honest(end.last))}
  return done(f)
- // Whatever pulls at a mouth reaches the eye above it: the cheek comes up, the lower lid with it, and the upper one sinks to
- // meet it. Only a fright keeps them apart.
  function done(f:Face){
-  const free=1-min(1,1.5*max(0,f.wide)),up=(side:'L'|'R')=>{const own=max(0,f[`cheek${side}`]),led=.66*max(0,f[`smile${side}`])+.52*max(0,f[`nose${side}`])+.46*max(0,f.grin);f[`cheek${side}`]+=free*led*max(0,1-1.25*own)}
-  up('L');up('R')
-  // Who laughs into the sun has slits, but still sees where the horse goes.
-  const laughs=clip((f.smileL+f.smileR)/1.3)
-  f.close=f.close*(1-.42*laughs)+.32*(1-.45*laughs)*free*max(0,(f.cheekL+f.cheekR)/2-.12)
+  followed(f)
   for(const k of shapes)f[k]=soft(f[k],most[k]??1);f.close=min(1,f.close);return f
  }
 }

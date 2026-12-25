@@ -47,7 +47,7 @@
 // tools/shoot/rider-clay.ts draws them: '{"moment":"clear"}'.
 import {Matrix4,Quaternion,Vector3,type Object3D} from 'three'
 import {clip,mix} from '../mesh'
-import {blank,joy,type Face} from './ride-face'
+import {blank,followed,joy,type Face} from './ride-face'
 import {home,ranked,went,type Went} from './ride-home'
 import {Happens as H} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
@@ -315,5 +315,5 @@ export function earned({events,c}:{events:readonly {type:number,tick:number}[],c
 }
 export function actOf(asked:Asked,who:number):Act|undefined{
  const {name,t}=asked;if(!(t>=0)||name!=='home'&&t>lasts[name]+1.2)return
- const a=nothing();scores[name](a,t,who,asked);return a
+ const a=nothing();scores[name](a,t,who,asked);followed(a.face);return a
 }

@@ -145,7 +145,9 @@ const pars=`
   // On a hollow a shadow from above reaches further down than on a bone. The model is smoother than a cheek, and the peak drew a
   // line on it as with a ruler. So the shade is looked up a little nearer to the lamp where the skin lies deeper.
   // Where the lamp only grazes, as on a neck in a low sun, that made brown patches like a pelt.
-  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_)*(1.-.8*scalp_)*smoothstep(.15,.50,dot(Ng_,L));
+  // Beside a mouth that laughs the cheek bulges over its own fold, and there the picture drew a brown scab.
+  float bulge_=smoothstep(.2,.7,body.z>0.?faceNow[2].x:faceNow[1].w)*exp(-pow((abs(body.z)-.040)/.013,2.)-pow((body.y+.048)/.016,2.));
+  vec3 way_=normalize(L-Ng_*dot(Ng_,L)+1e-6)*(3.4*dent_+.0016*mott_*(1.-bulge_)+.0060*bulge_)*(1.-.8*scalp_)*max(smoothstep(.15,.50,dot(Ng_,L)),bulge_);
   vec3 own=lamp_==0&&faceOn>.5&&HALL<.5&&meat_<.5?faceShade(-vViewPosition+way_,Ng_,.0021*(1.-.35*deep)*(1.-.8*scalp_)):vec3(reach(L));
   // The fold over a lid is thin skin that lets light through. In a low sun it drew a dark bow from the nose to the temple.
   float fold_=lidded();own=mix(own,vec3(1.),.60*fold_*smoothstep(.25,.75,own.g));lit*=own.g;
@@ -397,6 +399,6 @@ export function skinMaterial({maps,tone,shirt,hair=new T.Color(.03,.022,.016),ro
      reflectedLight.indirectDiffuse+=soft_(aside_(normal,.8))*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_)*step(-.5,under_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
- m.customProgramCacheKey=()=>'living-skin-123'
+ m.customProgramCacheKey=()=>'living-skin-124'
  return m
 }
