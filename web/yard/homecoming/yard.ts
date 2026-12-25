@@ -18,9 +18,9 @@ const {PI,sin,cos,hypot,max,min}=Math
 export const lorry={foot:[4.6,7.0],goes:[-.92,-.392],floor:1.115,edge:5.6,ramp:3.0} as const
 const slope=Math.asin(1.08/lorry.ramp),reach=lorry.ramp*cos(slope),yaw=Math.atan2(lorry.goes[1],-lorry.goes[0])
 export const light={
- warm:[1,.70,.40],amber:[1,.44,.09],moon:[.34,.52,1],inside:[1,.86,.66],
+ warm:[1,.70,.40],amber:[1,.44,.09],moon:[.50,.64,1],inside:[1,.86,.66],
  door:210,wall:9,cone:1.25,at:[-.35,3.42,.92],to:[.8,0,4.6],
- lorry:26,blink:10,moonlight:.30
+ lorry:26,blink:10,moonlight:.34
 } as const
 // How far along the ramp a point is: nought at its foot, 1 at the edge of the floor.
 export const along=(x:number,z:number)=>-((x-lorry.foot[0])*lorry.goes[0]+(z-lorry.foot[1])*lorry.goes[1])/reach
@@ -54,7 +54,8 @@ export async function yard(set:Stage,o:{few?:boolean}={}){
   root,over,
   // How bright the blinkers are at a moment. Bulbs, so they come and go softly.
   blinks(t:number){const u=(t*1.42)%1,v=u<.5?1-Math.exp(-u*22):Math.exp(-(u-.5)*17);amber.color.setRGB(.10+7*v,.030+2.3*v,.002+.10*v);return v},
-  step(t:number){sky.m.uniforms.time.value=t},
+  // The sky goes with the eye, or the camera would see its far side cut off.
+  step(t:number,eye?:T.Vector3){sky.m.uniforms.time.value=t;if(eye)dome.position.set(eye.x,-1,eye.z)},
   ground(h:Loose,m:T.Matrix4){const e=m.elements;under.value.set(e[12],e[14],e[0],-e[2]);h.feet.forEach((f,i)=>{const p=V().setFromMatrixPosition(f.matrix).applyMatrix4(m);feet.value[i].set(p.x,p.z,Math.exp(-max(0,p.y-ground(p.x,p.z))*22))})},
   show(on:boolean){root.visible=on},
   dispose(){set.world.remove(root);over.dispose();for(const b of bin)b.dispose()}

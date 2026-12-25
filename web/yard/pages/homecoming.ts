@@ -1,0 +1,92 @@
+// Sunday night after a big class: the lorry stands in the yard, and he comes home. It opens
+// in place of the button that leaves the show, and what that button does comes afterwards.
+// When it is shown stands in homecoming/rules.ts, what one sees in homecoming/coming.ts.
+import './homecoming.css'
+import {homeWords as words} from '../../../content/yard/homecoming'
+import {low,quality} from '../../app/apply'
+import {page} from '../../app/flow'
+import {input} from '../../app/input'
+import {gaps} from '../../app/loop'
+import {canDraw,discardDraw} from '../../app/preview'
+import {onScreen} from '../../app/screens'
+import {app,canvas} from '../../app/state'
+import {land} from '../../focus'
+import {firstView} from '../../present'
+import {announce,ui} from '../../ui'
+import {input as handOf,type Input} from '../barn/input'
+import {stage,type Stage} from '../barn/stage'
+import {loadThings,restThings} from '../barn/things'
+import {coming,type Coming,type Said} from '../homecoming/coming'
+import {clock,gate,nightOf,type Night} from '../homecoming/rules'
+import {voices} from '../homecoming/voices'
+import {didOnce,isNew} from '../known'
+import {besides,bodyIn,dressed,lifeIn,moodOf,stalls,type Stall} from './stalls'
+
+const id='yard-homecoming',none={x:0,y:0,on:false,down:false}
+let n:Night|undefined,then:(()=>void)|undefined,seen='',set:Stage|undefined,play:Coming|undefined,hands:Input|undefined,hear:ReturnType<typeof voices>|undefined,turn=0,running=false,showing=false,told=false,waits=0,shut=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[]
+const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen===id)f()},ms))}
+// Shown where the barn is drawn at all: not on the smallest setting, and in software only for whoever has asked for everything.
+const can=()=>!shut&&!low()&&!!app.view&&(!app.view.software||app.cfg.quality===3)
+gate.open=on=>{
+ const q=can()?nightOf(app.disk?.career):undefined;if(!q||q.key===seen||app.screen===id)return false
+ n=q;then=on;seen=q.key;open();return true
+}
+function open(){
+ guard();page(id,'homecoming-out');quality(true);const mine=++turn;running=showing=told=false;waits=0
+ document.body.classList.add('in-nightyard','nightyard-dark');canvas.classList.add('away')
+ app.audio.clear();hear=voices(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,true);steer??=input.steerCam;acts??=input.action
+ // The big button of the pad leads him, and only the way back leaves the page.
+ input.steerCam=()=>{};input.action=a=>{if(a==='confirm'&&input.device==='pad')return;acts!(a)}
+ ui.innerHTML=`<div class="nightyard panel stage"><header><h1>${n!.horse.name}</h1><p class="when">${clock}</p></header><footer><p class="tells" role="status"></p><div class="bar"><div class="actions"><button data-act="back" data-first>${words.leave()}</button></div></div></footer></div>`
+ announce(n!.horse.name+', '+clock);if(app.byHand)land(id)
+ later(60,()=>void build(mine))
+}
+function says(k:Said,loud:number,pan:number){
+ const h=hear;if(!h)return
+ if(k==='call')h.call(pan);else if(k==='answer')h.answer(loud);else if(k==='nicker')h.answer(.4+.5*loud,-.35)
+ else if(k==='step')h.hoof('stone',loud,pan);else if(k==='ramp')h.hoof('wood',Math.min(1,.35+loud),pan)
+ else if(k==='bolt')h.play('bolt2',.8,-.2);else if(k==='scrape')h.rustle(1,pan);else if(k==='down')h.thud(loud,pan)
+ else if(k==='grunt'){h.rustle(.9*loud,pan);h.play('blow',.45*loud,pan,.72)}else if(k==='up'){h.thud(.7,pan);h.rustle(1,pan)}
+ else if(k==='shake'){h.rustle(.7,pan);later(900,()=>hear?.play('blow',.9,pan,.9))}else if(k==='blow')h.play('blow',loud,pan)
+ else if(k==='home')later(1700,()=>{document.body.classList.add('nightyard-dark');later(1500,out)})
+}
+async function build(mine:number){
+ try{
+  const v=app.view,models=v?.models(),c=app.disk?.career;if(!models||!c)throw Error('No picture of the yard')
+  const all=stalls(c),i=all.list.findIndex(s=>s.horse.id===n!.horse.id),me=all.list[i] as Stall,mood=moodOf(lifeIn(me,n!.at),n!.at),look=dressed(me.horse,n!.at)
+  const [s]=await Promise.all([stage(v.r,models,app.idle,{low:false,rich:app.cfg.quality===3||app.cfg.quality!==1&&!v.software,software:v.software}),loadThings()])
+  if(mine!==turn){s.dispose();return}
+  set=s;const p=await coming(s,{look,who:{seed:mood.seed,lively:mood.lively},body:bodyIn(me,true),others:besides(all,i,q=>dressed(q.horse,all.at)),leather:look.leather==='black'?'black':'oak',won:n!.won,few:v.software,still:app.cfg.reduced,say:(k,l,pan)=>{if(showing)says(k,l,pan)}})
+  if(mine!==turn){p.dispose();return}
+  play=p;await s.ready().catch(()=>{});if(mine===turn){running=true;app.lastView=0}
+ // Without the picture the show is left as it always was.
+ }catch(error){console.error(error);if(mine===turn){shut=true;out()}}
+}
+function down(){
+ turn++;for(const t of timers.splice(0))clearTimeout(t)
+ play?.dispose();play=undefined;if(set){set.dispose();set=undefined;restThings()}hands?.dispose();hands=undefined;hear?.dispose();hear=undefined;running=showing=false
+ if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
+ document.body.classList.remove('in-nightyard','nightyard-dark');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
+}
+function out(){const on=then;then=undefined;down();on?.()}
+let guarded=false
+function guard(){if(guarded)return;guarded=true;new MutationObserver(()=>{if(app.screen!==id&&document.body.classList.contains('in-nightyard')){then=undefined;seen='';down()}}).observe(ui,{childList:true})}
+function hint(on:boolean){const p=ui.querySelector<HTMLElement>('.nightyard .tells');if(!p)return;if(on&&!p.textContent){p.textContent=words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']();announce(p.textContent)}p.classList.toggle('on',on)}
+onScreen(id,{open:()=>{if(then)open()},frame(now,dt){
+ if(!play||!set||!running)return
+ const software=app.view.software;hands?.step(dt)
+ if(showing){
+  const hand=hands?.hand??none,s=play.state;play.step(dt,hand,innerWidth,innerHeight)
+  // How to walk is said once in a life, and again to whoever stands there and waits.
+  if(s.place==='ramp'){waits+=dt;if(!told&&waits>(isNew('homecoming')?4.6:9)){told=true;hint(true)}}else if(told&&hand.down){told=false;hint(false)}
+  if(s.place==='aisle')didOnce('homecoming')
+  hear?.bed('wind',s.place==='ramp'||s.place==='yard'?.5:.2);hear?.bed('chew',s.doing==='eats'&&s.phase>1.2?.8:0)
+ }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight);play.draw(innerWidth,innerHeight);app.pendingDraw=firstView(app.view.r);return}
+ if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('nightyard-dark');app.lastView=0}
+ if(now-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
+ discardDraw();play.draw(innerWidth,innerHeight);app.lastView=now
+ if(software)app.pendingDraw=firstView(app.view.r)
+}})
+onScreen('homecoming-out',{open:out})
+addEventListener('resize',()=>{if(app.screen===id)app.lastView=0})
+export const peekHomecoming=()=>({play,set,showing,running,n,hands})

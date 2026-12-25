@@ -18,11 +18,13 @@ import type {Hand} from '../barn/input'
 import {square} from '../barn/lying'
 import {bedding,metered,spots} from '../barn/rest'
 import {lay} from '../barn/rope'
+import {ribbon} from '../barn/ribbons'
 import {row,type Neighbour} from '../barn/row'
 import {runner} from '../barn/run'
 import {settle} from '../barn/settle'
 import type {Lens,Stage} from '../barn/stage'
 import {chin,indoors,thing} from '../barn/things'
+import type {Rosette} from '../won'
 import {long,rolls} from './rolling'
 import {ground,heading,inLorry,light,lorry,steep,yard} from './yard'
 
@@ -36,10 +38,11 @@ export const feel={
 }
 export type Said='call'|'answer'|'step'|'ramp'|'nicker'|'bolt'|'scrape'|'down'|'grunt'|'up'|'shake'|'eats'|'blow'|'home'
 export type Place='ramp'|'yard'|'aisle'|'box'
+const pinned=[1.055,1.665,-.108] as const
 const outside:Daylight={tone:[0,0,0],pane:[0,0,0],around:[.080,.104,.165],sun:[0,0,0],from:[0,1],lamp:0}
-const inside:Daylight={tone:[.052,.050,.060],pane:[.0008,.0011,.0028],around:[.175,.168,.195],sun:[0,0,0],from:[0,1],lamp:.40}
+const inside:Daylight={tone:[.0085,.0085,.0105],pane:[.0002,.0002,.0003],around:[.175,.168,.195],sun:[0,0,0],from:[0,1],lamp:.62}
 export type Coming=Awaited<ReturnType<typeof coming>>
-export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<Build>,others:Neighbour[],leather?:string,few?:boolean,still?:boolean,say?:(k:Said,loud:number,pan:number)=>void}){
+export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<Build>,others:Neighbour[],leather?:string,won?:Rosette,few?:boolean,still?:boolean,say?:(k:Said,loud:number,pan:number)=>void}){
  const few=!!o.few,l:Loose=set.add(o.look,o.who,undefined,0,o.body),yd=await yard(set,{few}),b=box(set),them=row(set),meter=metered(o.look)
  const say=(k:Said,loud=1,at?:T.Vector3)=>o.say?.(k,loud,at?clip(at.clone().project(set.camera).x*.6,-1,1):0)
  // --- The lamps. The same ones shine in the yard and in the barn, so that nothing has to be compiled at the cut.
@@ -53,6 +56,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  set.world.add(hay);indoors(hay)
  const mouth=new T.Group(),wisp=thing('wisp');wisp.scale.setScalar(1.3);mouth.position.set(1.372,1.448,0);mouth.add(wisp);mouth.visible=false;l.head.add(mouth)
  const collar=thing('collar',o.leather as never);collar.traverse(q=>{if(q instanceof T.Mesh)q.geometry=l.bent(q.geometry,true)});l.head.add(collar)
+ // What he has won hangs at his cheek, on the ring of the headcollar.
+ const won=o.won&&ribbon(o.won,few);if(won){won.mesh.position.set(...pinned);won.mesh.rotation.set(.06,PI,0);l.head.add(won.mesh)}
  const steam=breath(set.world,200),hand=thing('hand'),snap=thing('snap'),arm=sleeve(),rope=lay(set.world);hand.matrixAutoUpdate=snap.matrixAutoUpdate=false;set.world.add(hand,snap,arm.mesh)
  // --- The two ways: from the lorry to the door, and from the gate to the straw ---
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
@@ -75,13 +80,13 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   }
   if(!yardly&&(was==='ramp'||was==='yard')){
    for(const x of hidden.splice(0))x.visible=true;yd.show(false);steam.clear()
-   way=home;s.far=.9;const a=home.at(s.far);
+   way=home;s.far=1.5;const a=home.at(s.far);
    run=runner({x:a.x,z:a.z,heading:home.heading(s.far),k:1,turns:true,ground:()=>0,landed(_i,p,speed){say('step',clip(.22+speed*.3),p)}});run.state.speed=feel.own*.8
    set.shine(inside);set.sun.visible=false;set.world.userData.dark=.05;amber.intensity=0;lamp.intensity=0;spot.color.setRGB(1,.80,.56);b.open(1.42);b.shade(l);indoors(collar)
    spot.position.copy(b.at(3.3,3.0,1.6));spot.target.position.copy(b.at(3.9,0,1.3));spot.angle=1.30;spot.intensity=78*meter;aisle.position.copy(b.at(8.6,2.5,4.6));aisle.intensity=9*meter;set.hangLamp(b.at(3.3,2.95,1.6))
-   them.face(b);them.sit(o.others,true)
+   them.show(true)
   }
-  if(place==='box'){spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=4.2*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75})}
+  if(place==='box'){spot.position.copy(b.at(.30,2.39,-.95));spot.target.position.copy(b.at(.0,.2,-1.85));spot.angle=1.12;spot.intensity=52*meter;hung.burn(.75);aisle.position.copy(b.at(.8,1.95,1.0));aisle.intensity=7*meter;set.hangLamp(b.at(.30,2.32,-.95));set.shine({...inside,lamp:.75})}
  }
  // --- His feet: along the way, or to a point in the box ---
  function follow(dt:number,want:number){
@@ -107,7 +112,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
     if(d==='scrapes'){const beat=(u*1.55)%1,k=u*1.55<2?sin(PI*beat)**1.4:0;w.stamp=[3,k*1.35]}
     if(d==='gathers'){const sq=square(V(r.x,0,r.z),r.heading);w.feet!.forEach((f,i)=>{const n=[2,0,3,1][i],v=clip(u/1.15*4-n),to=sq.feet![i];f.at.lerp(to.at,ease(v)).y+=.05*sin(PI*v);f.flex+=.45*sin(PI*v)})
      w.sway=w.sway!.map(x=>x*(1-ease(u/1.0))) as typeof w.sway}}
-   else if(d==='rolls'){const k=rolls(u);delete w.feet;delete w.sway;w.body=k.body;w.bend=k.neck;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.25*k.over;bed.press(k.press);w.wag=[.5*k.heave,0]
+   else if(d==='rolls'){const k=rolls(u);delete w.feet;delete w.sway;w.body=k.body;w.bend=k.neck;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.25*k.over;bed.press(k.press);w.wag=[.5*k.heave,1.35*k.over]
     if(k.phase==='kneels'){const c=cos(r.heading),n=sin(r.heading);w.reach=V(r.x+1.36*c,.18,r.z-1.36*n);w.near=.80*(1-ease(u/1.5))}}
    else{const sq=square(V(r.x,0,r.z),r.heading),shake=d==='shakes'&&u<1.7?sin(PI*u/1.7)**.6:0,x=shake*sin(u*43);Object.assign(w,sq);w.bend=[.06*shake,.12*x,.42*x,0];w.sway=[0,0,.010*x,.060*shake*sin(u*43-.9),0,.012*x];w.wag=[.7*x,0];w.level=-.12;w.pin=.35*shake;w.shut=.5*shake
     if(d==='eats'){const e=ease(u/1.5),bite=s.bite%3.4,up=ease((bite-1.7)/.5)*(1-ease((bite-3.0)/.4));w.reach=heap.clone().add(V(.05*sin(t*1.7),.04+.46*up,.05*cos(t*1.1)));w.near=.97*e;w.chew=.9*e;w.lip=.35*(1-up);mouth.visible=up>.25;w.look=lens.from;w.heed=.3*up;w.hark=[undefined,lens.from]}}
@@ -162,10 +167,10 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   pose=l.pose(s.t,calm(dt,wish(dt)));face.set(1.20,1.80,0).applyMatrix4(pose.face).applyMatrix4(pose.root);ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
   view(w,h)
   const outdoors=s.place==='ramp'||s.place==='yard'
-  if(outdoors){amber.intensity=light.blink*yd.blinks(s.t);yd.step(s.t);yd.ground(l,pose.root)
+  if(outdoors){amber.intensity=light.blink*yd.blinks(s.t);yd.step(s.t,lens.from);yd.ground(l,pose.root);if(s.t>.4)them.step(dt,lens.from,o.few?w/h:2.2,true)
    // The moon goes along with him, or he would walk out of his shadow.
    set.sun.target.position.set(r.x,1.2+r.y,r.z);set.sun.position.copy(set.sun.target.position).add(p.set(-6.4,6.2,1.6));set.sun.target.updateMatrixWorld()
-  }else{bed.root.visible=true;them.step(dt,s.place==='aisle'?face:lens.from,w/h,true)}
+  }else{bed.root.visible=true;them.step(dt,face,o.few?w/h:2.2,true)}
   // Warm air, and more of it when he calls.
   const every=s.called<1.7?.5:r.speed>.4?1.5:2.6,was=s.breath;s.breath+=dt/every;const ph=s.breath%1,big=s.called<1.7?1.5:outdoors?1:.35;if(Math.floor(was*every*30)!==Math.floor(s.breath*every*30)&&ph<.42)for(const z of [-.055,.055]){nose.set(1.385,1.475,z).applyMatrix4(pose.face).applyMatrix4(pose.root);out.set(.70,-.62,z*4).transformDirection(pose.face).transformDirection(pose.root);steam.puff(nose,out,big*sin(PI*ph/.42),r.speed)}
   steam.lit(outdoors?1.15:.5);steam.step(dt)
@@ -182,6 +187,8 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   lag.lerp(palm,.2);swing.subVectors(lag,palm).multiplyScalar(2);if(swing.length()>.5)swing.set(0,0,0);const start=ring.clone().addScaledVector(pull,.102),d=start.distanceTo(palm);rope.set(start,at_(.004,.056,-.006),at_(.004,-.030,-.006),d*mix(1.10,1.003,ease(s.tight*1.6)),swing.add(V(.05,0,.02)))
  }
  {const a=over.at(starts);run.state.x=a.x;run.state.z=a.z;run.state.y=ground(a.x,a.z);run.feet.forEach((f,i)=>{const c=cos(heading),n=sin(heading),x=(i%2?.76:-.65),z=(i<2?-1:1)*.146;f.at.set(a.x+x*c+z*n,0,a.z-x*n+z*c);f.at.y=ground(f.at.x,f.at.z)})}
+ // The others are led in while he is still outside, so that nobody has to wait for them at the cut.
+ them.face(b);them.sit(o.others,true);them.show(false)
  goes('ramp')
  return {
   horse:l,yard:yd,box:b,lens,row:them,lights:{spot,amber,lamp,aisle},get state(){return s},get run(){return run},get pose(){return pose},
@@ -189,7 +196,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
   // To a place of the way, for pictures.
   to(place:Place,far?:number){goes(place);if(far!==undefined){const a=way.at(far);s.far=far;const n=runner({x:a.x,z:a.z,heading:way.heading(far),k:1,ground:s.place==='yard'?ground:()=>0});n.state.speed=1.2;run=n}},
   draw(w:number,h:number){set.draw(lens,w,h,cut);cut=false},
-  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,hand,snap,arm.mesh,hay);arm.mesh.geometry.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
+  dispose(){for(const x of hidden.splice(0))x.visible=true;them.dispose();bed.dispose();steam.dispose();rope.dispose();hung.dispose();yd.dispose();b.dispose();set.world.remove(spot,spot.target,amber,lamp,lamp.target,aisle,hand,snap,arm.mesh,hay);arm.mesh.geometry.dispose();for(const x of [spot,amber,lamp,aisle])x.dispose();l.head.remove(collar,mouth);if(won){l.head.remove(won.mesh);won.dispose()};set.remove(l);set.sun.visible=true;delete set.world.userData.dark}
  }
 }
 void sign;void max

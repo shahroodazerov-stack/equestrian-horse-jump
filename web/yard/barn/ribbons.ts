@@ -131,3 +131,10 @@ export function ribbons(b:Box,list:readonly Rosette[],fresh:number,low=false){
   dispose(){root.removeFromParent();for(const o of own)o.dispose()}
  }
 }
+// One by itself, round its own pin at nought and looking along +z: on the headcollar, on the way home.
+export function ribbon(r:Rosette,low=false){
+ const s=sew(r,0,1),map=written([r],low?1:2),g=new T.BufferGeometry(),put=(k:string,a:number[],size:number,by=1)=>g.setAttribute(k,new T.BufferAttribute(new Float32Array(by===1?a:a.map(x=>x*by)),size))
+ put('position',s.p,3,size_);put('normal',s.n,3);put('color',s.c,3);put('uv',s.uv,2)
+ const cloth=new T.MeshPhysicalMaterial({vertexColors:true,map,side:T.DoubleSide,roughness:.36,sheen:.16,sheenRoughness:.30,sheenColor:new T.Color(.5,.5,.5)}),mesh=new T.Mesh(g,cloth);mesh.name='rosette';mesh.castShadow=mesh.receiveShadow=true
+ return {mesh,dispose(){map.dispose();g.dispose();cloth.dispose()}}
+}
