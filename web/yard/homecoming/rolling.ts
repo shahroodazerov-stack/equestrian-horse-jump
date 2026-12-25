@@ -16,6 +16,8 @@ const hill=(t:number,from:number,top:number,to:number)=>soft((t-from)/(top-from)
 export const roll={chest:1.95,side:2.35,over:3.25,rubs:3,rub:1.05,back:.95,rest:1.1} as const
 const ends=roll.over+.8+roll.rubs*roll.rub,sits=ends+roll.back+roll.rest,stands=sits+.95
 export const long=stands+3.3
+// From then on his legs carry him again.
+export const stood=stands
 // Going down is not getting up backwards: the forehand kneels first, one knee just before
 // the other, and the hindquarters follow. They come down slowly as long as the hocks can hold
 // them, and fall the last foot and a half.

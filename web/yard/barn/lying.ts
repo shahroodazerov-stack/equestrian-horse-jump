@@ -127,18 +127,36 @@ export function wakes(a:Pose,b:Pose,u:number):Pose{
 const thick=[.09,.055,.055,.040]
 // Half way from one lying to another a leg would go through the ground. It is raised as a whole, about
 // the joint that it hangs on, until all of it is out. `floor` is how deep the straw or the sand gives.
-// Where straw lies it is given for each place, in the frame of the horse.
-export function clear(p:Pose,floor:number|((x:number,z:number)=>number)=0):Pose{
- const q=new T.Quaternion(),up=V(0,1,0),under=typeof floor==='number'?()=>floor:floor
- for(let i=0;i<4;i++)for(let round=0;round<(typeof floor==='number'?2:4);round++){
+export function clear(p:Pose,floor=0):Pose{
+ const q=new T.Quaternion(),up=V(0,1,0)
+ for(let i=0;i<4;i++)for(let round=0;round<2;round++){
   const line=p.points[i],root=line[0];let need=0,far=1,at=line[4]
-  for(let j=1;j<5;j++){const low=under(line[j].x,line[j].z)+thick[j-1]-line[j].y;if(low>need){need=low;at=line[j]}
-   // A heap of straw is not only where a joint is. Half way between two of them the leg has to be out of it too.
-   if(typeof floor!=='number'&&j>1){const half=line[j].clone().lerp(line[j-1],.5),low_=under(half.x,half.z)+.5*(thick[j-1]+thick[j-2])-half.y;if(low_>need){need=low_;at=half}}}
+  for(let j=1;j<5;j++){const low=floor+thick[j-1]-line[j].y;if(low>need){need=low;at=line[j]}}
   if(need<=0)break
   const d=at.clone().sub(root);far=max(.25,Math.hypot(d.x,d.z));const axis=d.clone().setY(0).normalize().cross(up);if(axis.lengthSq()<.01)break
   q.setFromAxisAngle(axis.normalize(),Math.min(.5,need/far));const m=new T.Matrix4().makeTranslation(root.x,root.y,root.z).multiply(new T.Matrix4().makeRotationFromQuaternion(q)).multiply(new T.Matrix4().makeTranslation(-root.x,-root.y,-root.z))
   for(const l of p.limbs[i])l.premultiply(m);p.soles[i].premultiply(m);for(let j=1;j<5;j++)line[j].applyMatrix4(m)
+ }
+ return p
+}
+// In deep straw a leg lies on the straw and not in it. `under` is how high the straw is at a place, in the frame of the
+// horse. Each leg is turned as a whole about the joint it hangs on, until knee, fetlock, hoof and what is between them are
+// out. `kept` remembers how far that was: it goes there by the share `k` in one step, so that no leg ever jumps.
+export function bedded(p:Pose,under:(x:number,z:number)=>number,kept:T.Quaternion[],k:number):Pose{
+ const up=V(0,1,0),q=new T.Quaternion(),half=V()
+ for(let i=0;i<4;i++){
+  const root=p.points[i][0],line=p.points[i].map(v=>v.clone()),all=new T.Quaternion()
+  for(let round=0;round<5;round++){
+   let need=0;const at=V()
+   for(let j=1;j<5;j++)for(const u of j>1?[.5,1]:[1]){half.copy(line[j-1]).lerp(line[j],u);const r=u<1?.5*(thick[j-1]+thick[j-2]):thick[j-1],low=under(half.x,half.z)+r-half.y;if(low>need){need=low;at.copy(half)}}
+   if(need<.002)break
+   const d=at.sub(root),far=max(.25,Math.hypot(d.x,d.z)),axis=d.setY(0).cross(up);if(axis.lengthSq()<1e-4)break
+   q.setFromAxisAngle(axis.normalize(),min(.35,need/far));all.premultiply(q);for(let j=1;j<5;j++)line[j].sub(root).applyQuaternion(q).add(root)
+  }
+  // Never more than a third of a right angle: a leg that would have to go further is under him, and there it stays.
+  const far=all.angleTo(new T.Quaternion());if(far>.5)all.slerp(new T.Quaternion(),1-.5/far)
+  kept[i].slerp(all,k);const m=new T.Matrix4().makeTranslation(root.x,root.y,root.z).multiply(new T.Matrix4().makeRotationFromQuaternion(kept[i])).multiply(new T.Matrix4().makeTranslation(-root.x,-root.y,-root.z))
+  for(const l of p.limbs[i])l.premultiply(m);p.soles[i].premultiply(m);for(let j=1;j<5;j++)p.points[i][j].applyMatrix4(m)
  }
  return p
 }

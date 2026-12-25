@@ -16,7 +16,7 @@ import {track} from '../barn/gait'
 import {fist,ropeHands} from '../barn/rope-hands'
 import {lantern} from '../barn/hour'
 import type {Hand} from '../barn/input'
-import {clear,square} from '../barn/lying'
+import {bedded,square} from '../barn/lying'
 import {metered,spots} from '../barn/rest'
 import {lay} from '../barn/rope'
 import {ribbon} from '../barn/ribbons'
@@ -33,7 +33,7 @@ import {clings,reach} from './clings'
 import {plainer,thinner} from './coarse'
 import {armful,litter,stalk} from './litter'
 import {lyingCoat} from './lying-coat'
-import {long,rolls,shakes} from './rolling'
+import {long,rolls,shakes,stood} from './rolling'
 import {whips} from './whips'
 import {ground,heading,inLorry,light,lorry,steep,yard} from './yard'
 
@@ -99,7 +99,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
  // Chaff and dust out of the straw, golden in the light of the one lamp and gone again before the hand goes up to it.
  const chaff=powder(set.world,new T.Color(.012,.010,.008).multiplyScalar(meter),V(0,-1,0),V(0,0,0),()=>.10,few,false),any=rand(63);let owes=0,sheds=0
  // Where he touches the straw, and what of it stays on him.
- const shape=stalk(),stuck=clings(l,set.light??l.root,shape,few),loose_=whips(l),him=reach(),into=new T.Matrix4(),inBox=V(),way_=V()
+ const shape=stalk(),stuck=clings(l,set.light??l.root,shape,few),loose_=whips(l),lifts=Array.from({length:4},()=>new T.Quaternion()),him=reach(),into=new T.Matrix4(),inBox=V(),way_=V()
  const steam=breath(set.world,200),hands=ropeHands(set.world,set.camera,few,'quilt'),hand=hands.frame,snap=thing('snap'),rope=lay(set.world);snap.matrixAutoUpdate=false;set.world.add(snap)
  // --- The two ways: from the lorry to the door, and from the gate to the straw ---
  const flat=(p:T.Vector3)=>[p.x,p.z] as [number,number],R=lorry.ramp*cos(Math.asin(1.08/lorry.ramp)),starts=2.6
@@ -162,7 +162,7 @@ export async function coming(set:Stage,o:{look:Horse,who:Temper,body?:Readonly<B
     if(d==='scrapes'){const beat=(u*1.55)%1,k=u*1.55<2?sin(PI*beat)**1.4:0;w.stamp=[3,k*1.35]}
     if(d==='gathers'){const sq=square(V(r.x,0,r.z),r.heading);w.feet!.forEach((f,i)=>{const n=[2,0,3,1][i],v=clip(u/1.15*4-n),to=sq.feet![i];f.at.lerp(to.at,ease(v)).y+=.05*sin(PI*v);f.flex+=.45*sin(PI*v)})
      w.sway=w.sway!.map(x=>x*(1-ease(u/1.0))) as typeof w.sway}}
-   else if(d==='rolls'){inBox.copy(face).applyMatrix4(into);const k=rolls(u,max(0,bed.rest(inBox.x,inBox.z)-.085));delete w.feet;delete w.sway;w.body=k.own>0?clear(k.body,(x,z)=>{const c=cos(r.heading),n=sin(r.heading);inBox.set(r.x+x*c+z*n,0,r.z-x*n+z*c).applyMatrix4(into);return k.own*max(0,bed.rest(inBox.x,inBox.z)-.035,bed.at(inBox.x,inBox.z)-.030)}):k.body;w.bend=k.neck;w.own=k.own;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.85*k.over;soiled=max(soiled,k.over);coat.set(k.over,soiled);w.wag=[.5*k.heave,1.35*k.over]
+   else if(d==='rolls'){inBox.copy(face).applyMatrix4(into);const k=rolls(u,max(0,bed.rest(inBox.x,inBox.z)-.085));delete w.feet;delete w.sway;w.body=u<stood?bedded(k.body,(x,z)=>{const c=cos(r.heading),n=sin(r.heading);inBox.set(r.x+x*c+z*n,0,r.z-x*n+z*c).applyMatrix4(into);return k.own*max(0,bed.rest(inBox.x,inBox.z)-.035,bed.at(inBox.x,inBox.z)-.030)-(1-k.own)*.3},lifts,1-exp(-dt*10)):k.body;w.bend=k.neck;w.own=k.own;w.heed=.15*(1-k.press);w.level=k.phase==='rises'?.25:mix(-.35,-.1,k.over);w.shut=.55*k.over;w.open=.10*k.over;w.flare=.6*k.over;w.pin=.85*k.over;soiled=max(soiled,k.over);coat.set(k.over,soiled);w.wag=[.5*k.heave,1.35*k.over]
     if(k.phase==='kneels'){const c=cos(r.heading),n=sin(r.heading);w.reach=V(r.x+1.36*c,.18,r.z-1.36*n);w.near=.80*(1-ease(u/1.5))}}
    else{const sq=square(V(r.x,0,r.z),r.heading),{over:_,...k}=shakes(d==='shakes'?u:9);coat.set(0,soiled*(d==='shakes'?mix(1,.45,ease(u/1.8)):.45));Object.assign(w,sq,k)
     if(d==='eats'){const e=ease(u/1.5),bite=s.bite%3.4,sees=ease((s.out-.12)/.7),up=max(ease((bite-1.7)/.5)*(1-ease((bite-3.0)/.4)),sees);w.reach=heap.clone().add(V(.05*sin(t*1.7),.04+.46*up,.05*cos(t*1.1))).lerp(b.at(.86,1.16+.012*sin(t*5.2),-.98),sees);w.near=.97*e*(1-.30*sees);w.chew=.9*e;w.lip=.35*(1-up);mouth.visible=up>.25;w.look=lens.from;w.heed=mix(.3*up,.62,sees);w.hark=[undefined,lens.from]}}
