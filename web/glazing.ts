@@ -9,7 +9,7 @@ import {standees} from './crowd'
 function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false){
  const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
  const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
-  defines:{...(open?{SKY:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
+  defines:{...(open?{SKY:''}:{}),...(indoor?{HALL:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
   uniforms:{people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
    sun:sky?.sun??{value:V(0,1,0)},disc:sky?.disc??{value:0},tint:sky?.tint??{value:V(1,1,1)},
    outside:{value:day?1.5:indoor?.55:.25},inside:{value:day?dusk?2.1:.24:indoor?.75:.62},lamp:{value:day?dusk?4:1.1:2.6},warm:{value:dusk?V(1,.72,.42):V(1,.93,.82)},
@@ -54,6 +54,14 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     // Daylight falls off behind the sill. The lamps reach every corner.
     float day=exp(-q.z*.55)*outside*.17,lit=inside*(.55+.45*q.y/roof)+day;
     vec3 room=c*lit*warm*.3183+glow*lamp*warm*vec3(1.,.97,.90);
+    #ifdef HALL
+    // Behind the arches of a hall no daylight reaches the walls. Their corners lie in the shade,
+    // and one lamp on the wall at the back lights the plaster round it, as in a cloakroom.
+    vec3 near_=min(q+vec3(0.,floor_,0.),vec3(pane.z,roof+floor_,deep)-q-vec3(0.,floor_,0.)),nook=1.-.50*exp(-max(near_,0.)/.7);
+    vec3 bulb=vec3(pane.z*(.28+.44*h1(k+31.)),min(3.5+.6*h1(k+32.),roof-.6)-floor_,deep-.30),to=q-bulb;float on=step(.18,h1(k+33.));
+    room*=2.*nook.x*nook.y*nook.z;room+=on*c*vec3(1.,.80,.56)*.62/(.70+dot(to,to));
+    room+=on*vec3(1.,.82,.58)*1.5*soft(.10-length(cross(d,bulb-p)/length(d)),.018);
+    #endif
     room*=mix(.30,1.,step(.22,h1(k+7.)));
     // A table, and whoever stands behind it.
     float zt=1.1+.8*h1(k+8.),tt=zt/d.z;vec3 b=p+d*tt;
@@ -70,10 +78,10 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     #endif
     float top=.74-floor_;
     if(b.y<top&&h1(k+15.)<.7)room=mix(room,mix(vec3(.55,.53,.49),vec3(.12,.075,.045),step(.4,h1(k+16.)))*(inside*.6+exp(-zt*.55)*outside*.17)*.3183,soft(top-b.y,.02)*soft(b.y-top+.3,.02));
-    // Blinds drawn to the heights people left them at.
+    // Blinds drawn to the heights people left them at. Nobody hangs one in an arch of seven metres.
     // A wide window has several, each with a gap beside it and a dark hem.
     float part=max(1.,floor(pane.z/1.25+.5)),slat=floor(pane.x/pane.z*part),own=k+slat*2.3,across=fract(pane.x/pane.z*part)*pane.z/part;
-    float drop=h1(k+17.)<.42&&h1(own+17.)<.7?.10+.62*h1(k+18.)+.16*h1(own+18.):0.,rise=pane.y/pane.w-1.+drop,blind=soft(rise,.004)*soft(min(across,pane.z/part-across)-.018,.003);
+    float drop=h1(k+17.)<.42&&h1(own+17.)<.7?.10+.62*h1(k+18.)+.16*h1(own+18.):0.,rise=pane.y/pane.w-1.+drop,blind=step(pane.w,5.)*soft(rise,.004)*soft(min(across,pane.z/part-across)-.018,.003);
     vec3 cloth=mix(vec3(.62,.59,.52),vec3(.50,.52,.53),h1(k+19.))*(outside*.30+inside*.35)*.3183*(.90+.10*sin(pane.y*260.)*smoothstep(.012,.003,fwidth(pane.y)));
     cloth*=(1.-.5*soft(.026-rise*pane.w,.003))*(.78+.22*smoothstep(0.,.5,rise*pane.w));
     float side=h1(k+20.)<.35?1.:0.,folds=.8+.2*sin(pane.x*46.+2.*sin(pane.x*9.)),cur=side*soft(max(.13-pane.x/pane.z,pane.x/pane.z-.87),.004);

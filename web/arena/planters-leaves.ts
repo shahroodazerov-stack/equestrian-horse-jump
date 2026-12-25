@@ -6,7 +6,7 @@ import {stirred} from '../flora'
 import {rand} from '../mesh'
 import type {P3} from './fences-craft'
 import {shadeOf} from './glance'
-// Order of public/arena/greens.webp, see tools/assets/greens.py. Petals are
+// Order of public/arena/greens.webp, see tools/assets/blooms.py. Petals are
 // white on the sheet and take a dye here.
 const cells=['box','olive','geranium','rose','trail','lavender','fir','pine','fern','bamboo','strap','grass','dune','reed','broad','croton','jungle','oleander','citrus','berry','pad','holly','rhodo','grape','moss','ivy','vine','cypress','feather','plume','frond',
  'geraniums','hydrangeas','roses','daisies','cornflowers','bracts','oleanders','lavenders','foxgloves','agapanthus','marigolds','dahlias','hibiscus','paws','heliconia','lotus','thrift','edelweiss','gentians','lantana','rhodos','parsley','lilacs','poppies',
@@ -76,7 +76,7 @@ function leafage(low:boolean){
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     // Petals are grey on the sheet: only what has no colour takes the dye.
     float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),petal=vLeaf.z*mix(1.-smoothstep(.22,.42,(hi-lo)/max(hi,.02)),1.,clamp((level-1.8)/2.6,0.,1.));
-    c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,1.25)*1.25,petal);
+    c.rgb=mix(c.rgb*(twig?1.45:1.3)*mix(vColor.rgb,vec3(1.),vLeaf.z),vColor.rgb*pow(hi,1.05)*1.04,petal);
     diffuseColor.rgb=c.rgb;`)
    .replace('#include <color_fragment>','')
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(vNormal),nonPerturbedNormal=normal;
@@ -87,7 +87,7 @@ function leafage(low:boolean){
     normal=normalize(normal*.72+(normalize(X_+1e-9)*way_.x+normalize(Y_+1e-9)*way_.y)*1.15+N_*.12);
    }`}`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.60,.80,vLeaf.z)+vLeaf.w;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vMapUv.y<.6?.30+.85*vLeaf.x:vLeaf.x;reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vMapUv.y<.6?.30+.85*vLeaf.x:mix(vLeaf.x,1.15,.55*vLeaf.z);reflectedLight.indirectSpecular*=vLeaf.x*vLeaf.x;')
  }
  m.customProgramCacheKey=()=>'greens'+Number(low);m.name='Greens'
  return m
@@ -101,7 +101,7 @@ const material=(low:boolean)=>{
 }
 export type Card={yaw?:number,pitch?:number,roll?:number,tint?:T.Color,ao?:number,sway?:number,bloom?:boolean,n?:P3,dull?:number,bend?:number}
 const unripe=new T.Color(.46,.60,.24),faded=new T.Color(.44,.44,.29)
-const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),palmGreen=new T.Color(.40,.585,.43)
+const q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),w=new T.Vector3(),white=new T.Color(1,1,1),straw=new T.Color(0xc9b48c),palmGreen=new T.Color(.40,.585,.43)
 export class Leaves{
  pos:number[]=[];nor:number[]=[];uv:number[]=[];col:number[]=[];leaf:number[]=[];idx:number[]=[]
  // What the lamp sees: without the florets on a head and the stalks between others nobody
@@ -140,6 +140,8 @@ export class Leaves{
  }
  // A clump seen from every side: a few cards through one stalk.
  tuft(name:Sprig,x:number,y:number,z:number,width:number,height:number,n=4,o:Card={}){
+  // Dry plumes let light through from every side. White ones burn out under lamps, straw does not.
+  if(name==='plume')o={tint:straw,...o}
   if(this.low)n=max(2,round(n*.5))
   const a=this.r()*PI
   for(let i=0;i<n;i++){const yaw=a+i*PI/n+(this.r()-.5)*.3,s=.86+.28*this.r();this.card(name,x+(this.r()-.5)*.12*width,y,z+(this.r()-.5)*.12*width,width*s,height*s,{sway:.7,...o,yaw,pitch:(this.r()-.5)*.25,n:[sin(yaw)*.35,.85,cos(yaw)*.35]})}
