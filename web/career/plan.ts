@@ -362,7 +362,7 @@ export function due(c:K.Career,p:Plan):Due|undefined{
  for(const id of [stop.show,...stop.or?[stop.or]:[],...inWeek(c.season,y.week).filter(s=>!s.level&&!wild(s)).sort((a,b)=>till.trip(c,a,1).km-till.trip(c,b,1).km).map(s=>s.id)]){
   const s=showOf(c.season,id);if(!s)continue
   if(!K.admission(c,s).open){why??='shut';continue}
-  const need=Math.min(...classes(s).filter(k=>!K.classOpen(c,s,k)).map(k=>k.need)),able=y.horses.filter(h=>!h.hurt&&h.grade>=need)
+  const need=Math.min(...classes(s).filter(k=>!K.classOpen(c,s,k)).map(k=>k.need)),able=y.horses.filter(h=>!h.hurt&&h.grade>=need&&!K.stays(c,h))
   if(!able.length){why??='horse';continue}
   const well=able.filter(h=>h.fresh>=62),free=well.filter(h=>!spared(c,h)),fit=free.length?free:well;if(!fit.length){why??='tired';break}
   const h=[...fit.filter(q=>stop.h.includes(q.id)),...fit.filter(q=>!stop.h.includes(q.id)).sort((a,b)=>b.grade-a.grade)].slice(0,Math.max(1,stop.h.length)),t=till.trip(c,s,h.length)

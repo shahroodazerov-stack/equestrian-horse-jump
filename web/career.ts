@@ -397,12 +397,14 @@ export function lineOf(c:Career,s:Show):Lineup{
  if(team){const mates=line.riders.filter(q=>teamOf(y,q)===y.team);if(mates.length>3)line.riders=line.riders.filter(q=>q!==mates[3])}
  return brings(y,s,line,now(c),id=>ranks(c).find(q=>q.id===id)?.place)
 }
+// Why a horse has to stay at home in a week of this season, such as a mare in foal, or nothing.
+export const stays=(c:Career,h:Horse,week=c.state!.week)=>yard.barred?.(week===c.state!.week?c.state!:{...c.state!,week},h,c.season)??''
 export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
  const y=c.state!,s=showOf(c.season,id)
  if(!s||s.week!==y.week||y.visit)return tr`This show is not on this week.`
  const gate=admission(c,s);if(!gate.open)return gate.why
  const own=y.horses.filter(h=>horses.includes(h.id)),go=own.filter(h=>!absent(y,h,now(c)));if(!go.length)return own.length?closed.horse(own[0].name,back(own[0].hurt?.until??now(c)+1)):tr`Choose at least one horse.`
- for(const h of go){const no=yard.barred?.(y,h,c.season);if(no)return no}
+ for(const h of go){const no=stays(c,h);if(no)return no}
  const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<limitOf(c))return tr`There is not enough money to get there.`
  c.cash-=t.cost;tally(y,'travel',-t.road);tally(y,'stable',-t.stable)
  for(const h of go)h.fresh=clamp(h.fresh-t.tired,0,100)
@@ -429,7 +431,8 @@ export function mayRide(c:Career,s:Show,list=classes(s)):(i:number)=>boolean{
 // yours.
 export function onward(c:Career){
  const y=c.state!,v=y.visit,s=visiting(c);if(!v||!s||v.live)return
- const list=classes(s),may=mayRide(c,s,list);while(list[v.next]&&!may(v.next))skip(c)
+ // With each class that is passed over it is settled again who rides on Sunday.
+ const list=classes(s);while(list[v.next]&&!mayRide(c,s,list)(v.next))skip(c)
 }
 // The class of the visit that was ridden last. The next one is not always the one after
 // it, because classes are passed over in between.

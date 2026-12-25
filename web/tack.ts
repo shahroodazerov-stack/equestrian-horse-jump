@@ -5,7 +5,8 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {canvasTexture} from './mesh'
 import {pick,withLite} from './lite'
-import {weave,frameOf} from './cloth'
+import {weave} from './cloth'
+import {dress,sewn} from './costume/leather'
 import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
@@ -14,6 +15,7 @@ import {filmOf,workOf} from './hide'
 import {dirty} from './horse/soil'
 import {askew,threaded,worked,wornPars} from './horse/worn'
 
+export {dress,sewn}
 type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'|'braid'|'gem'|'wrap'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let pending:Promise<void>|undefined
@@ -25,30 +27,6 @@ export function loadTack(){
    parts.set(part,{geometry:part==='leather'?askew(o.geometry):part==='metal'?threaded(o.geometry):o.geometry,base})
   })
  })
-}
-const head=`
- attribute vec4 color;varying vec4 trim;varying vec2 at;`
-export function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string,{value:unknown}>,pars:string,colour:string,rough:string,normal:string,after=''){
- m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,uniforms)
-  shader.vertexShader=head+"\n"+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n trim=color;at=uv;')
-  shader.fragmentShader='varying vec4 trim;varying vec2 at;\n'+pars+frameOf+"\n"+shader.fragmentShader
-   .replace('#include <map_fragment>',colour)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;\n'+rough)
-   .replace('#include <normal_fragment_maps>',normal)
-   .replace('#include <aomap_fragment>',`
-    float open_=clamp(trim.b,0.,1.);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=clamp(open_*open_*1.1,0.,1.);
-    reflectedLight.directDiffuse*=.55+.45*open_;
-    // The ground beside the horse lies partly in its shadow, so polished
-    // leather that looks down reflects less than the sunlit sand.
-    float down_=mix(1.,.34,smoothstep(.16,-.28,inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix).y));
-    reflectedLight.indirectSpecular*=down_;
-    #ifdef USE_CLEARCOAT
-     clearcoatSpecularIndirect*=down_*open_;
-    #endif${after}`)
- }
- m.customProgramCacheKey=()=>'tack-'+key
- return m
 }
 // Breastplate, martingale and their buckles ride on the muscles of shoulder and breast.
 function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean){
@@ -63,33 +41,6 @@ function withRest(m:T.Material){
  const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-rest'
  m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.vertexShader='attribute vec3 rest;\n'+shader.vertexShader};m.customProgramCacheKey=()=>key
  return m
-}
-// Sewn leather. The first colour channel is the distance to the cut edge.
-export function sewn(tone:T.Color,thread:T.Color,rough=.42,grain=9){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:rough,specularIntensity:.62,clearcoat:.12,clearcoatRoughness:.34,side:T.DoubleSide})
- return dress(m,'leather',{hideTile:{value:weave('leather')},hideTone:{value:tone},threadTone:{value:thread},tileRate:{value:grain}},`
-  uniform sampler2D hideTile;uniform vec3 hideTone,threadTone;uniform float tileRate;float seam_,groove;vec3 tile_;
- `,`
-  tile_=texture2D(hideTile,at*tileRate).rgb;float broad=texture2D(hideTile,at*tileRate*.21+.37).b-.5;
-  float edge=trim.r*.1,wide=fwidth(edge);
-  // Stitches lie in a shallow groove a few millimetres from the edge.
-  vec2 g=vec2(dFdx(edge),dFdy(edge));vec2 su=vec2(dFdx(at.x),dFdy(at.x)),sv=vec2(dFdx(at.y),dFdy(at.y));
-  float du=dot(su,vec2(-g.y,g.x)),dv=dot(sv,vec2(-g.y,g.x)),dl=max(length(vec2(du,dv)),1e-9);
-  float along=dot(at,vec2(du,dv)/dl);
-  groove=smoothstep(.0009+wide,.0002,abs(edge-.0042))*trim.g;
-  // Ten to the inch and a little slanted, the thread dark from wax, grease and hands.
-  float dash=smoothstep(.66,.44,abs(fract((along+.55*(edge-.0042))/.0029)-.5)*2.);
-  float far=smoothstep(.0009,.0026,wide);
-  seam_=groove*mix(dash,.55,far)*step(.5,trim.g)*(1.-.6*far);
-  vec3 tone=hideTone*(.72+.56*trim.a)*(1.+.35*(tile_.b-.5)+.45*broad);
-  tone*=1.-.45*smoothstep(.0022,.0,edge)*step(.0001,trim.r);            // burnished edge
-  tone=mix(tone,tone*.45,groove*.7);tone=mix(tone,mix(threadTone,hideTone*1.6,clamp(.52+1.1*broad,.25,.85)),seam_);
-  diffuseColor.rgb=tone;
- `,`
-  roughnessFactor+=.16*(tile_.b-.5)+.12*broad+.25*seam_+.1*groove;roughnessFactor=clamp(roughnessFactor,.2,.9);
- `,`
-  vec2 bump_=(tile_.xy*2.-1.)*.55;normal=bend(normal,-vViewPosition,at,bump_);
- `)
 }
 function steel(brass:boolean){
  const m=new T.MeshStandardMaterial({color:brass?new T.Color().setRGB(.72,.50,.20):new T.Color().setRGB(.60,.59,.565),roughness:brass?.24:.2,metalness:1})
@@ -130,12 +81,24 @@ function twisted(tone:T.Color,second:T.Color){
   tw_=fract(at.x/.0085+at.y/.0176);diffuseColor.rgb=mix(a0,a1,step(.5,tw_))*(.62+.38*sin(3.14159*fract(tw_*2.)));
  `,'',`normal=bend(normal,-vViewPosition,at,vec2(.55*cos(3.14159*fract(tw_*2.)),0.));`)
 }
+// Sheepskin: a short curled pile. The skin stands there eight times, each time a little
+// higher (saddle.py), and of every layer only the locks remain that are long enough.
 function fleece(tone:T.Color){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:1,sheen:1,sheenRoughness:.8,sheenColor:new T.Color(.42,.41,.38)})
- return dress(m,'fleece',{plush:{value:weave('plush')},tone0:{value:tone}},'uniform sampler2D plush;uniform vec3 tone0;vec3 pl,pm;',`
-  pl=texture2D(plush,at*5.).rgb;pm=texture2D(plush,at*13.+.3).rgb;
-  diffuseColor.rgb=tone0*clamp(.80+.75*(pl.b-.5)+.45*(pm.b-.5),.35,1.15);
- `,'',`normal=bend(normal,-vViewPosition,at,(pl.xy*2.-1.)*2.2+(pm.xy*2.-1.)*1.2);`)
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:1,sheen:.7,sheenRoughness:.8,sheenColor:new T.Color(.42,.41,.38)})
+ return dress(m,'fleece',{plush:{value:weave('plush')},tone0:{value:tone}},`uniform sampler2D plush;uniform vec3 tone0;vec3 pl,pm;vec2 lock_;
+  vec2 wh(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+ `,`
+  pl=texture2D(plush,at*5.).rgb;pm=texture2D(plush,at*13.+.3).rgb;lock_=vec2(0.);float up_=trim.g>.5?trim.a:0.,deep_=1.;
+  if(trim.g>.5){
+   // Curls wind while they rise. Two sizes: locks of a grain of maize, and hairs within them.
+   vec2 q=at+.0016*up_*vec2(sin(at.y*900.+up_*4.),cos(at.x*760.-up_*3.));float best=9.;vec2 id=vec2(0.),to=vec2(0.);vec2 g=q/.0044,b=floor(g);
+   for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){vec2 c=b+vec2(float(x),float(y)),d=g-c-.15-.7*wh(c);float l=dot(d,d);if(l<best){best=l;id=c;to=d;}}
+   float tall=.55+.45*wh(id+7.).x,hair_=texture2D(plush,q*46.).b;
+   if(sqrt(best)*(.86+.7*(1.-hair_))>.92*sqrt(max(0.,1.-up_/tall)))discard;
+   lock_=to*1.5;deep_=mix(.50,1.12,up_/tall);
+  }else deep_=mix(1.,.62,smoothstep(.0,.02,trim.r*.1));
+  diffuseColor.rgb=tone0*clamp(.86+.5*(pl.b-.5)+.35*(pm.b-.5),.35,1.15)*deep_;
+ `,'',`normal=trim.g>.5?bend(normal,-vViewPosition,at,lock_*.9+(pm.xy*2.-1.)*.5):bend(normal,-vViewPosition,at,(pl.xy*2.-1.)*1.2+(pm.xy*2.-1.)*.9);`)
 }
 function guard(tone:T.Color){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.5,clearcoat:.12,clearcoatRoughness:.4,side:T.DoubleSide})
@@ -219,7 +182,7 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   knit:()=>crochet(cap,new T.Color(o.edge),o.bonnet==='silver'),
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
- const worn=['','halter',...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[o.boots],o.browband]
+ const worn=['','halter',...k.low?[]:['wool'],...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[o.boots],o.browband]
  // How well powder clings to each.
  const clings:Partial<Record<Part,number>>={leather:.35,metal:.15,cloth:1,fleece:.8,boot:.5,wrap:1,rope:.8}
  for(const [part,{geometry}] of parts){
