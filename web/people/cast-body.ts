@@ -6,7 +6,7 @@ import * as T from 'three'
 import {crowdLight,crowdLit} from './crowd-light'
 import {around,lamps} from './skin-shader'
 import {faceUnit,starUnit,unpackCast,type Star as Packed} from './cast-pack'
-import type {Star} from './cast'
+import {elsewhere,type Star} from './cast'
 
 type Ready={pack:Packed,colour:HTMLImageElement,slope:HTMLImageElement}
 const ready=new Map<string,Ready>()
@@ -195,6 +195,6 @@ ${crowdLight}
   // What the eyes are on, in the world. Nothing holds them at `heed` 0.
   watch(x:number,y:number,z:number,heed:number){seen.set(x,y,z,heed)},
   // In which row the pose lies, and how far away the person is for this lens.
-  at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=true}}
+  at(row:number,far:number,x:number,y:number,z:number){uniforms.row_.value=row;near=!low&&far<fine;cost.triangles=(near?pack.full.length:pack.lite.length)/3;reach.center.set(x,y+.9,z);mesh.visible=!elsewhere.has(who as Star)}}
 }
 export type Body=ReturnType<typeof body>

@@ -59,6 +59,18 @@ export function steps(way:Path,from:number,to:number,pace=.54,wide=.085,first=0)
  }
  return out
 }
+// The same for somebody who breaks into a run or comes out of one: how long a step takes, and for how much of the time
+// until its next one a foot is on the ground. Below a half there are moments without any.
+export function strides(way:Path,from:number,to:number,pace:(t:number)=>number,share:(t:number)=>number,wide=.085,first=0):Steps{
+ const out:Steps=[[],[]],at=[from];while(at.at(-1)!<to)at.push(at.at(-1)!+pace(at.at(-1)!))
+ for(let k=0;k<at.length-2;k++){
+  const j=(k+first)%2,side=j?1:-1,on=at[k],stance=(at[k+2]-on)*share(on),p=way(on+stance*.46),v=hypot(way(on+stance).x-way(on).x,way(on+stance).z-way(on).z)/stance,apart=wide*(v>2.4?.55:1)+(v<.15?.018:0),toe=p.turn-side*(v<.15?.19:v>2.4?.03:.10),x=p.x+side*apart*sin(p.turn),z=p.z+side*apart*cos(p.turn),last=out[j].at(-1)
+  if(last&&hypot(last.x-x,last.z-z)<.055&&abs(near(toe-last.turn))<.16){last.off=on+stance;continue}
+  out[j].push({x,z,turn:last?last.turn+near(toe-last.turn):toe,on,off:on+stance})
+ }
+ for(const l of out)if(l.length)l.at(-1)!.off=1e9
+ return out
+}
 export type Foot={x:number,z:number,turn:number,up:number,roll:number,held:number}
 // One foot at a second. `roll` above 0 is the heel up, below 0 the toes. `held` is how much it carries.
 export function footAt(list:readonly Plant[],t:number):Foot{
@@ -115,7 +127,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  const self={
   who:me.who,mesh:him.mesh,face:him.face,high,person:me,
   // Of the last pose, in the frame of the world: where the hands, the eyes and a place on the trunk are.
-  hands:[V(),V()],wrists:[V(),V()],short:[0,0],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
+  hands:[V(),V()],elbows:[V(),V()],wrists:[V(),V()],short:[0,0],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
   // From the frame of the person into the world and back.
   out(p:T.Vector3){const {x,z,turn}=self.root,c=cos(turn),s=sin(turn);return V(x+c*p.x+s*p.z,p.y,z-s*p.x+c*p.z)},
   own(p:T.Vector3){const {x,z,turn}=self.root,c=cos(turn),s=sin(turn),X=p.x-x,Z=p.z-z;return V(c*X-s*Z,p.y,s*X+c*Z)},
@@ -180,7 +192,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
     Q[a.h].copy(now.R)
     Q[a.f].copy(now.R).multiply(q.setFromAxisAngle(a.close,.95*now.curl));Q[a.t].copy(Q[a.f]).multiply(q.setFromAxisAngle(a.close,1.75*now.curl));Q[a.th].copy(now.R).multiply(q.setFromAxisAngle(a.along,(j?-1:1)*.75*now.thumb)).multiply(q.setFromAxisAngle(a.close,.30*now.thumb))
     for(const b of [a.f,a.th])A[b].subVectors(J[b],J[a.h]).applyQuaternion(Q[a.h]).add(A[a.h]);A[a.t].subVectors(J[a.t],J[a.f]).applyQuaternion(Q[a.f]).add(A[a.f])
-    self.wrists[j].copy(self.out(end.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
+    self.wrists[j].copy(self.out(end.clone()));self.elbows[j].copy(self.out(joint.clone()));self.hands[j].copy(self.out(a.along.clone().multiplyScalar(.10).addScaledVector(a.palm,.02).applyQuaternion(now.R).add(end)));self.turns[j].setFromAxisAngle(Y,p.turn).multiply(now.R)
    }
    // ---- What the shader reads.
    const v=V();for(let b=0;b<26;b++){const t_=v.copy(J[b]).applyQuaternion(Q[b]).negate().add(A[b]),{x,y,z,w}=Q[b];put(2*b,x,y,z,w);put(2*b+1,.5*(t_.x*w+t_.y*z-t_.z*y),.5*(t_.y*w+t_.z*x-t_.x*z),.5*(t_.z*w+t_.x*y-t_.y*x),-.5*(t_.x*x+t_.y*y+t_.z*z))}
@@ -188,7 +200,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
    put(52,wx,0,wz,PI/2+place.turn+p.turn);put(53,.62,.62,.62,1);put(54,0,shade,.9,0);put(55,1,0,0,0);put(56,0,0,0,0);put(57,J[13].x,J[13].y,J[13].z,0)
    for(const [t_,b] of [[58,10],[59,12],[60,11],[61,13]])put(t_,A[b].x,A[b].y,A[b].z,0);put(62,A[5].x,A[5].y+.09,A[5].z,0);put(63,J[5].x,J[5].y,J[5].z,0)
    stage.value.needsUpdate=true;him.at(0,far,wx,0,wz)
-   const e=goal,ex=place.x+c*e.x+s*e.z,ez=place.z-s*e.x+c*e.z;him.watch(ex,e.y,ez,d.heed??1)
+   const e=goal,ex=place.x+c*e.x+s*e.z,ez=place.z-s*e.x+c*e.z;him.watch(ex,e.y,ez,d.heed??1);him.mesh.visible=true
    // ---- The face. A blink with each turn of the eyes, and some between.
    him.face.fill(0);d.face?.(him.face);const every=3.1+beat,n=floor(t/every+beat*3),b_=t-(n-beat*3)*every-.9*(.5+.5*sin(n*12.9)),turnsNow=max(0,...d.looks.map(l=>swell(t-l[0]-.02,.20,.07,.11)));him.face[5]=max(him.face[5],swell(b_,.18,.06,.10),.9*turnsNow)
    return self
