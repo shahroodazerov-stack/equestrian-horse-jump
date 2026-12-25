@@ -75,6 +75,13 @@ export const shadeShader=`
   return left;
  }`
 
+// At noon and under lamps nearly all light comes straight from them, and a tub, a wing or a
+// planter stood on the sand as if cut out: their shadow lies on the far side, and the shade
+// under them, which took only light of the surroundings, was a tenth of what is left. But no
+// lamp shines into the seam where a thing stands. From this share of hidden sky on, up to
+// that one, so much of the straight light is gone as well.
+export const foot={from:.06,to:.72,dark:.52} as const
+
 const worked=new WeakSet<T.Material>()
 // Give a material one more line at the end of its light. Whatever else has been
 // built into its shader stays.
@@ -94,7 +101,7 @@ export function lastLight(m:T.Material,name:string,declare:string,line:string,un
 export function grounded(m:T.Material){
  if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  worked.add(m)
- lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float o_=mix(underBody(p_),.78,h_.z)*underThings(p_)*h_.x;
+ lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);vec3 h_=besideSole(p_);float t_=underThings(p_),o_=mix(underBody(p_),.78,h_.z)*t_*h_.x;h_.y*=1.-${foot.dark.toFixed(2)}*smoothstep(${foot.from.toFixed(2)},${foot.to.toFixed(2)},1.-t_);
   reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;reflectedLight.directDiffuse*=h_.y;reflectedLight.directSpecular*=h_.y;}`,{...shade,soleAt:soles.soleAt})
 }
 

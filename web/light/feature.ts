@@ -11,7 +11,7 @@ import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {lowMist} from './low-mist'
 import {moodFor} from './moods'
 import {show} from './nightfall'
-import {dampOf,sandAt} from './places'
+import {dampOf,sandAt,turfTone} from './places'
 import {puddles} from './puddles'
 import {palace} from './palace'
 import {rainfall} from './rain'
@@ -21,7 +21,8 @@ import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
 onVenue('mood',({scene,course})=>{
  scene.userData.mood=moodFor(course)
  const floor=(scene.getObjectByName('Competition surface') as T.Mesh|undefined)?.material as T.MeshStandardMaterial|undefined
- if(floor&&course.circuit?.sand)floor.color.setRGB(...sandAt(course))
+ if(floor&&(course.circuit?.sand||course.mode===1))floor.color.setRGB(...sandAt(course))
+ else if(floor&&(course.mode===0||course.mode===3)&&!course.land)floor.color.setRGB(...turfTone)
  return undefined
 })
 // The house lights go down in Geneva, and Doha switches its lamps on.
