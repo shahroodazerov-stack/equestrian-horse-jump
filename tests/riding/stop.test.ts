@@ -2,13 +2,13 @@
 // nobody walks through it, and with help the leg alone brings him around.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {coursesAt} from '../../content/circuit'
+import {groundsAt} from '../../content/circuit'
 import {packAssists} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 import {Run} from '../../web/run'
 import {empty,type RideEvent} from '../../web/sim'
 
-const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),c=coursesAt(0)[0],g=c.g[1]
+const wasm=new WebAssembly.Module(readFileSync('public/ride25.wasm')),c=groundsAt(0)[1][0],g=c.g[1]
 // A horse without courage, ridden at the first fence with the hand on. Then the
 // rider only presses on, twice in three seconds.
 function pressing(eye:0|1|2,seconds:number){

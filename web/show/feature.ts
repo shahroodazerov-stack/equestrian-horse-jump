@@ -76,8 +76,8 @@ const wanted=()=>app.cfg.commentary&&inClass()
 function situation(first=app.grandPrix):Situation|undefined{
  if(app.course.entry){const c=app.disk.career;return c?.state&&ticket(c)?fromCareer(c):undefined}
  const p=entrant(),off=!!first&&!twoRounds(app.course),you={name:p.name,team:p.team,horse:entryName(app.course,app.horse)}
- if(app.course.land)return fromTrail(app.course,app.horse,you,rivals())
- if(inAthens(app.course))return fromProgram(app.course,app.horse,you,rivals(),app.round)
+ if(app.course.land&&!app.round)return fromTrail(app.course,app.horse,you,rivals())
+ if(app.round||inAthens(app.course))return fromProgram(app.course,app.horse,you,rivals(),app.round)
  const said=fromSingle(app.course,app.horse,you,rivals(),off?'jumpoff':twoRounds(app.course)?'first':'only',off?{time:first!.line.time,limit:first!.course.limit}:undefined,
   // The first of two riders is not the last, and the short course stays open for the next try.
   dueling()&&!app.duel!.turn||clocked()?1:0)
