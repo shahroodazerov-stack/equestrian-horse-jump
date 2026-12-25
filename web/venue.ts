@@ -32,6 +32,7 @@ import {sandSpray} from './spray'
 import {thrown} from './thrown'
 import {turf} from './turf'
 import {obstacle} from './venue/fence'
+import {gather} from './venue/gather'
 import {illumination} from './venue/illumination'
 import {cos,field,sin} from './venue/kit'
 import {venueLight} from './venue/light'
@@ -64,7 +65,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  // What belongs to the ring itself is planted first and stays.
  if(moves&&!home){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
  const steady=moves?flora(sc,performanceMode,!roofed):undefined
- let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[]
+ let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[],gathered:ReturnType<typeof gather>|undefined
  function build(){
   const before=new Set(sc.children)
   border=!home&&(c.mode===0||c.mode===3)?borders(sc,c,performanceMode):undefined
@@ -76,6 +77,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
    islands(sc,c,performanceMode)
   }
   planted=flora(sc,performanceMode,!roofed);colours=jumpFlags(sc,!roofed)
+  gathered=c.mode===2?gather(sc,obs):undefined
   standing=sc.children.filter(o=>!before.has(o))
  }
  const seated=roster.length
@@ -146,6 +148,7 @@ export function venue(sc:T.Scene,asked:Course,performanceMode=false,cinematic=fa
  function selectSockets(camera:T.PerspectiveCamera,height:number){
   const focal=.5*height*camera.projectionMatrix.elements[5]
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
+  gathered?.(camera.position)
  }
  const added=parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})
  // Another course in the same ring. False when it needs a place of its own.
