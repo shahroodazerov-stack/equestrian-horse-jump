@@ -95,6 +95,8 @@ def pack(path,res):
     for i,(k,d) in enumerate(res.items()):
         j=np.argsort(-d['w'],1)[:,:4];w=np.take_along_axis(d['w'],j,1);w/=w.sum(1,keepdims=True);w=np.round(w*255).astype(int);w[:,0]+=255-w.sum(1);j=np.where(w==0,0,j)
         at=dict(POSITION=put(d['p'].astype('f4'),'VEC3',span=True),NORMAL=put(np.c_[np.round(unit(d['n'])*127),np.zeros(len(d['n']))].astype('i1'),'VEC4',True),TEXCOORD_0=put(d['uv'].astype('f4'),'VEC2'),COLOR_0=put(np.round(np.clip(d['c'],0,1)*255).astype('u1'),'VEC4',True),JOINTS_0=put(j.astype('u1'),'VEC4'),WEIGHTS_0=put(w.astype('u1'),'VEC4',True))
+        # Quarters of a metre along the edge, for the stitches, and 1 for elastic.
+        if k=='leather':at['TEXCOORD_1']=put(np.round(np.clip(d['run']*[.25,1],0,1)*65535).astype('u2'),'VEC2',True)
         idx=d['f'].ravel();prims.append(dict(attributes=at,indices=put(idx.astype('u4' if len(d['p'])>65535 else 'u2'),'SCALAR',False,34963),material=i,extras=dict(part=k,base=int(d['base']),**({'pieces':d['pieces']} if any(r[0] for r in d.get('pieces',[])) else {}))))
     n=len(JOINTS);g=dict(extensionsUsed=['KHR_mesh_quantization'],extensionsRequired=['KHR_mesh_quantization'],asset=dict(version='2.0',generator='Showjumper tack fit'),scene=0,scenes=[dict(nodes=[0,1])],nodes=[dict(name='Tack',mesh=0,skin=0),dict(name='TackRig',children=list(range(2,n+2)))]+[dict(name=s) for s in JOINTS],skins=[dict(joints=list(range(2,n+2)),skeleton=1)],materials=[dict(name=k) for k in res],meshes=[dict(primitives=prims)],buffers=[dict(byteLength=len(data))],bufferViews=views,accessors=acc)
     # A four-wide normal is not a valid accessor. Store three bytes at a stride of four.
