@@ -249,7 +249,7 @@ export function polished(tone:T.Color,finish:string){
   sk=vec2(at.x*.36,at.y);tl=woven(${layer('leather')},sk*13.).rgb;float hgt=body.x,rear=abs(at.x-.5)*.36;
   float shaft=smoothstep(.02,.05,hgt);stem_=smoothstep(.05,.13,hgt);float px_=length(fwidth(sk)),near_=1.-smoothstep(.0006,.0022,px_);
   // Zip and its facing down the back, a turned band at the top.
-  float teeth=step(rear,.0024)*shaft,faced=smoothstep(.0008,.0,abs(rear-.0125))*shaft;
+  float teeth=smoothstep(.0024+.5*px_,.0024-.5*px_,rear)*min(1.,.0055/px_)*shaft,faced=smoothstep(.0008+px_,.0,abs(rear-.0125))*min(1.,.0011/px_)*shaft;
   float bw=max(.0009,fwidth(at.y)*1.2),bs=.0009/bw,band=bs*(smoothstep(bw,.0,abs(at.y-.052))+smoothstep(bw,.0,abs(at.y-.0555)));
   worn=nn(vec3(sk*31.,2.))*.6+nn(vec3(sk*90.,5.))*.4;
   // The leather folds where the ankle bends: boots.py has the same lines in the shape, here they get their edges.
@@ -272,10 +272,10 @@ export function polished(tone:T.Color,finish:string){
   diffuseColor.rgb=mix(mix(tone0,tone1,turned)*(1.+.5*(tl.b-.5)*(1.-lacquer)),vec3(.20,.165,.125),dust*.55)*(1.-.4*faced)*(1.-.4*clamp(band,0.,1.));
   // Wax and dust stay in the folds, and the crests lose their black.
   diffuseColor.rgb*=1.+.9*clamp(fold,-.6,.5)*(1.-.7*lacquer);diffuseColor.rgb+=vec3(.012,.010,.008)*clamp(fold*1.6,0.,1.)*worn*(1.-lacquer)+vec3(.018)*sewn_;
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030)*(.4+.9*step(.5,fract(at.y/.0030))),teeth);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030)*(.4+.9*mix(step(.5,fract(at.y/.0030)),.5,smoothstep(.0005,.0014,px_))),teeth);
   // A shaft is never a smooth tube: it gives way in broad soft dents, and the light on it runs in and out of them.
   dent_=shaft*smoothstep(.41,.36,hgt)*(.0030*nn(vec3(sk.x*15.,hgt*24.+2.6*sin(sk.x*17.),k_*4.))+.0011*nn(vec3(sk.x*34.,hgt*61.,k_*7.+3.)));
-  relief_=-.0005*faced-.0004*band-.0006*teeth+dent_+near_*(.0030*fold+.0007*lap_-.0003*on_+.0004*sewn_);
+  relief_=sharp_(px_)*(-.0005*faced-.0004*band-.0006*teeth)+dent_+near_*(.0030*fold+.0007*lap_-.0003*on_+.0004*sewn_);
  `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5)-.14*lacquer-.13*shine_-.10*clamp(fold,-1.,1.);roughnessFactor=clamp(roughnessFactor,.12,.95);',`
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,sk,(tl.xy*2.-1.)*.24*(1.-.9*lacquer));`,`
   reflectedLight.indirectSpecular*=mix(.62,1.,stem_)*(1.+.8*clamp(fold,-.8,0.));
