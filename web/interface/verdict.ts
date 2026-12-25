@@ -9,7 +9,7 @@ import type {Ride} from '../vault'
 import {say} from '../../content/text'
 
 export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
-export const words:Record<Word,string>={deep:'Deep',right:'Right',long:'Long',rail:'Rail',stop:'Stop',out:'Run-out',water:'Water',hit:'Hit',lucky:'Rattled'}
+export const words:Record<Word,string>={deep:'Too close',right:'Good spot',long:'Too far off',rail:'Rail down',stop:'Stopped',out:'Ran out',water:'In the water',hit:'Hit it',lucky:'Touched it'}
 // Every cause of content/ride-events.ts, some of them split by how it came
 // about. First what it was, then what to do instead.
 export type Why=Cause|'deep'|'long'|'turn'|'landing'|'angle'|'spread'|'early'|'stride'|'late'|'unasked'|'leg'|'behind'|'ahead'|'mouth'
