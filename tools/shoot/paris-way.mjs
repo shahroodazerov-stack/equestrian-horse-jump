@@ -1,6 +1,7 @@
 // Paris from walking in to the prize-giving, without the pages of the career.
 //   node tools/shoot/paris-way.mjs OUT_DIR [NAME ...]     all of them, or the ones named
 // CODE is run in the page before the ring is built, e.g. 'places.spots.glass.sun=[-50,44]'. CONDITIONS is a weather record in JSON.
+// TRIES is a file with one line for each light to try in the same page: name | code with looks, scene, sun, mood.
 // It uses the browser of quick.mjs and holds the render lock through it.
 import {closeSync,mkdirSync,openSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
@@ -10,11 +11,17 @@ export const steps=[
  {name:'01-hall',scene:'arrival',at:1.7,turn:0},{name:'02-walk-in',scene:'arrival',at:5.2},{name:'03-head',scene:'arrival',at:9.6},
  {name:'04-lane',scene:'gate',at:1.2},{name:'05-gate',scene:'gate',at:4.2},{name:'06-ring',scene:'gate',at:6.4},
  {name:'10-follow',scene:'follow',at:1},{name:'11-follow',scene:'follow',at:4},{name:'12-follow',scene:'follow',at:8},
+ {name:'30-west',scene:'hall',at:8,eye:[[-24,3.2,46],[12,10.5,-60],62]},{name:'31-tv',scene:'hall',at:4,eye:[[38,5.2,-14],[-12,4.6,16],38]},{name:'32-low',scene:'hall',at:1,near:1,eye:[[-34,1.6,8],[30,7,-20],52]},
  {name:'20-line',scene:'honour',shot:'line',at:0},{name:'21-you',scene:'honour',shot:'you',at:0},{name:'22-salute',scene:'honour',shot:'salute',at:0},
  {name:'23-post',scene:'honour',shot:'post',at:2.2},{name:'24-lead',scene:'honour',shot:'lead',at:3},{name:'25-shoulder',scene:'honour',shot:'shoulder',at:3}]
-const [out,...names]=process.argv.slice(2),list=names.length?steps.filter(s=>names.some(n=>s.name.includes(n))):steps
+const [out,...names]=process.argv.slice(2),list=names.length?steps.flatMap(s=>{const own=names.map(n=>n.split(':').reverse()).filter(([n])=>s.name.includes(n));return own.length?[{...s,...(own.every(([,h])=>h)?{hours:own.map(([,h])=>h+'-')}:{})}]:[]}):steps
 mkdirSync(out,{recursive:true})
-const ask=`(async()=>{const m=await import('/tools/shoot/paris-way.ts');window.wayFrames=${Number(process.env.FRAMES||3)};const steps=${JSON.stringify(list)};return m.way(steps,{${process.env.CONDITIONS?`conditions:${process.env.CONDITIONS},`:''}${process.env.CODE?`code:places=>{${process.env.CODE}}`:''}})})()`
+// HOURS=15,18.5 draws all of it at each of these hours in one page. The prize-giving is at eight every time.
+const at=process.env.HOURS?.split(',')??[''],dry=h=>`{seed:0,hour:${h},cloud:0,rain:0,wet:0,mist:0,wind:[0,0]}`
+const code=process.env.CODE?`code:places=>{${process.env.CODE}},`:'',tries=process.env.TRIES?`tries:[${readFileSync(process.env.TRIES,'utf8').split('\n').filter(l=>l.trim()).map(l=>{const [name,...code]=l.split('|');return `['${name.trim()}',k=>{const {looks,scene,sun,mood,T}=k;${code.join('|')}}]`})}],`:''
+const ask=`(async()=>{const m=await import('/tools/shoot/paris-way.ts');window.wayFrames=${Number(process.env.FRAMES||3)};const steps=${JSON.stringify(list)},out={};
+ for(const [h,w] of [${at.map(h=>`['${h&&h+'-'}',${h?dry(h):process.env.CONDITIONS??'undefined'}]`)}])for(const [k,v] of Object.entries(await m.way(steps.filter(s=>!s.hours||!h||s.hours.includes(h)),{...(w?{conditions:w}:{}),${code}${tries}})))out[h+k]=v
+ return out})()`
 // A view that nobody else asks for, because the ring that it leaves behind is not its own.
 // Into a file: a pipe is cut off when quick.mjs ends, and these answers are long.
 const log=join(out,'log.txt'),into=openSync(log,'w')

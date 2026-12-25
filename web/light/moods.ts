@@ -68,3 +68,7 @@ export function moodFor(c:Course):Mood|undefined{
  }
  return mood
 }
+// The prize-giving in Paris: the camera is set for the man in the spot, and the hall round
+// him is as dark as it is.
+const honour:Mood={...moods.lamps,fill:.10,open:.92,toe:2.8,punch:[.46,.016],contrast:1.12}
+export const moodOfLook=(look:string):Mood=>structuredClone(look==='honour'?honour:moods.midday)

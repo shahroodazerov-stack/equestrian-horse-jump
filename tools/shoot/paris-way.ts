@@ -15,6 +15,7 @@ import {RideIn,porch} from '../../web/show/ride-in'
 import {coreOf,newest,openCores} from '../../web/riding-core'
 import {travel} from '../../web/travel'
 import * as places from '../../web/light/places'
+import {again,honourLight,looks} from '../../web/light/palace'
 import {onVenue} from '../../web/venue/parts'
 import {nearSettled} from '../../web/near-trees'
 import {presets} from '../../web/view/presets'
@@ -24,17 +25,24 @@ const {sin,cos,min,max,hypot,PI}=Math
 let sun:T.DirectionalLight|undefined,scene:T.Scene|undefined,centre:(()=>void)|undefined
 onVenue('paris way',p=>{sun=p.sun;scene=p.scene;return {update:()=>centre?.()}})
 const people=[{place:1,name:'Robin Sample',team:'FRA',horse:'Paperboat',you:true as const},{place:2,name:'Marit Solheim',team:'NOR',horse:'Kestrel'},{place:3,name:'Jonas Reuter',team:'GER',horse:'Calluna'}]
-export type Step={name:string,scene:'arrival'|'gate'|'honour'|'follow',at?:number,shot?:string,does?:'walks'|'looks',turn?:number,side?:1|-1}
-export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean,conditions?:Course['conditions'],code?:(m:unknown)=>void}={}){
+export type Step={name:string,scene:'arrival'|'gate'|'honour'|'follow'|'hall',eye?:[At,At,number],at?:number,shot?:string,does?:'walks'|'looks',turn?:number,side?:1|-1}
+export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean,conditions?:Course['conditions'],code?:(m:unknown)=>void,tries?:[string,(k:any)=>void][]}={}){
  const view=(window as any).view,canvas=view.r.domElement as HTMLCanvasElement,out:Record<string,string>={},n=5,list=coursesAt(n),k=o.k??2,mount=o.mount??0
  await openCores();await ready()
  const c:Course={...visit(list[k],n,mount,stops[n].sand,false,false),...(o.conditions?{conditions:o.conditions}:{})},key=[k,mount,JSON.stringify(o.conditions),String(o.code??'')].join()
  const v=newest(0),wasm=coreOf(v)
  if(o.fresh||(window as any).wayKey!==key||(window as any).wayScene!==scene||!scene){
-  o.code?.(places);await travel(c);view.prepare(c,mount%3,false,true,false,presets.cinematic);(window as any).wayKey=key;(window as any).wayScene=scene
+  o.code?.({...places,looks});await travel(c);view.prepare(c,mount%3,false,true,false,presets.cinematic);(window as any).wayKey=key;(window as any).wayScene=scene
  }
  view.resize(1);view.optics.still=true
- const finish=async(name:string,draw:()=>void)=>{view.reset();draw();await nearSettled();await new Promise(requestAnimationFrame);for(let i=0;i<Number((window as any).wayFrames??3);i++)draw();out[name]=canvas.toDataURL('image/jpeg',.95).split(',')[1]}
+ const shot=async(name:string,draw:()=>void)=>{view.reset();draw();await nearSettled();await new Promise(requestAnimationFrame);for(let i=0;i<Number((window as any).wayFrames??3);i++)draw();out[name]=canvas.toDataURL('image/jpeg',.95).split(',')[1]}
+ // `tries` are other rows for the same picture: each changes the tables, and the next one finds them as they were.
+ const finish=async(name:string,draw:()=>void)=>{
+  if(!o.tries?.length)return shot(name,draw)
+  const kept=JSON.stringify(looks),put=()=>{for(const [k,v] of Object.entries(JSON.parse(kept)))for(const [q,w] of Object.entries(v as object))(looks as any)[k][q]=w}
+  for(const [label,code] of o.tries){code({looks,scene,sun,mood:scene!.userData.mood,T});again(scene!);code({looks,scene,sun,mood:scene!.userData.mood,T});await shot(name+'~'+label,draw);put()}
+  again(scene!)
+ }
  const eye=new T.PerspectiveCamera(30,1,.04,1800),through=(at:At,to:At,fov:number)=>{eye.aspect=innerWidth/innerHeight;eye.fov=fov;eye.position.set(...at);eye.lookAt(...to);eye.updateProjectionMatrix();eye.updateMatrixWorld()}
  for(const q of steps){
   if(q.scene==='arrival'){
@@ -43,9 +51,12 @@ export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean
    await finish(q.name,()=>stage.draw(1/60,{calm:false,depth:1,aspect:innerWidth/innerHeight}));stage.end()
   }
   // He stands nine metres before a fence, seen as in the round. Good enough to judge light.
-  if(q.scene==='follow'){
+  if(q.scene==='follow'||q.scene==='hall'){
    const g=c.g[q.at!],yaw=Math.atan2(g.d[0],g.d[1]),s=standing(wasm,c,mount%3,v,{at:[g.p[0]-9*g.d[0],g.p[1]-9*g.d[1]],yaw});s[24]=q.at!
+   // A lens of the television, for the glass and the stands.
+   if(q.eye){through(...q.eye);view.lend(eye,{focus:hypot(s[1]-q.eye[0][0],-s[2]-q.eye[0][2]),aperture:.006,travel:undefined})}
    await finish(q.name,()=>view.draw(s,1/60,3,0,true,6.1,47,0,0,Infinity,false,false,1,0,{head:0,eye:0},v,0))
+   if(q.eye)view.lend()
   }
   if(q.scene==='gate'){
    const w=new RideIn(wasm,c,mount%3,v),lens=porch(c);for(let i=0;i<q.at!*120;i++)w.tick(()=>{})
@@ -56,7 +67,7 @@ export async function way(steps:Step[],o:{k?:number,mount?:number,fresh?:boolean
   if(q.scene==='honour'){
    const seats=scene!.getObjectByName('Seated public') as T.Mesh|undefined,side=seats?fullest((seats.geometry.getAttribute('place') as T.InstancedBufferAttribute).array):1,ground=parade(c,side,3),l=lane(c,side),tripod=post(c,l,26,56),moving=['post','lead','shoulder'].includes(q.shot!),taken=[lookOf(mount).horse.coat]
    const ones=people.map((who,i)=>({who,s:standing(wasm,bare(c),mount%3,v,ground.slots[i]),run:moving?new Marcher(wasm,bare(c),(mount+i)%3,v,0,l,16+(2-i)*gap,i*23):undefined,friend:undefined as Friend|undefined,ribbon:undefined as ReturnType<typeof rosette>|undefined}))
-   const loose:(()=>void)[]=[]
+   const loose:(()=>void)[]=[honourLight(scene!)]
    for(const o of ones){
     if(!('you' in o.who)){const m=view.models();o.friend=friend(scene!,m.light??m.full,c,o.who,taken,view.land.indirect);taken.push(coatOf(o.who,taken))}
     const actor=o.friend?.actor??view.actor;o.ribbon=rosette(actor,o.who.place)
