@@ -31,7 +31,7 @@ The hymn comes only where `Honour.grand` says so (`when.ts`). Its two shots are 
 
 The cup (`cup.ts`, 15,000 triangles in three draws) stands before the winner on the saddle from the first note of the hymn, with an ear in each hand, and he is the only one who has it: you, if you have won, and otherwise the one who has beaten you. Nothing says where it is. It lies between the two hands of the actor and is worked out after them, inside the picture that is drawn, so it is never late. What the arms do is the moment `cup` in `web/people/ride-moments.ts`: seven tenths of a second into `lift` he breathes in, it sinks a little and goes up, first he looks up at it and then along the stand. When it is over his head the stand gets its applause for a winner (`upAt`). `tests/show/honour-cup.test.ts` has all six riders lift it: the hands stay on the ears, and it does not touch the helmet or the saddle.
 
-There is no black card before it. While the pair canters out (`web/show/away.ts`), the first of the other two horses is made and stays unseen. Then the two bars of `web/show/replay/wipe.ts` close over the running picture, the white one says in which town the prize-giving is and which class it was, the rest is made behind them, and they open on the first shot. With reduced motion there are no bars: the last picture stands until the next one is ready.
+There is no black card before it. While the pair canters out (`web/show/away.ts`), the first of the other two horses is made and stays unseen. Then the rails of `web/show/replay/wipe.ts` close over the running picture, the board under them says in which town the prize-giving is and which class it was, the rest is made behind them, and they fall on the first shot. With reduced motion there are no rails: the last picture stands until the next one is ready.
 
 The words stand at the lower left on black boards, as on television, your own row on a white one with a red edge. The horses have the rest of the picture.
 
@@ -73,7 +73,7 @@ Where the fences leave no way round, the crew opens one, as at a real show. `cre
 
 Each of them is a ride of its own in the simulation, over a course without fences (`march.ts`), so the legs are true. On the way round they keep 7.8 metres from nose to nose, and 10.5 behind you, because your lens is there. The scored ride is not touched. The others are built like your own pair, with a coat, a kit and a body that follow from the name (`company.ts`). Their hairs and stitches are hidden, and the rest is drawn with fewer triangles over the same vertices. The coats come from different families.
 
-They cost about 30 draws and 39,000 triangles each while the ceremony runs, and nothing before and after it. They are made while you canter out and behind the bars, and dropped when the page opens.
+They cost about 30 draws and 39,000 triangles each while the ceremony runs, and nothing before and after it. They are made while you canter out and behind the rails, and dropped when the page opens.
 
 ## Rosette and rug
 

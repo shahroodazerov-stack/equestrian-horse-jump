@@ -32,25 +32,25 @@
 /* Nobody needs the buttons while the replay runs. See rest() in film.ts. */
 .ride-ui{transition:opacity .35s}
 .ride-ui.asleep{opacity:0}
-/* Between the round and its replay two bars cross the picture, white and red.
-   Where they meet the picture changes. They end below the bar with the buttons. */
-#wipe{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-#wipe i{position:absolute;top:-2%;bottom:-2%;width:100%;left:0;transform:translateX(-135%) ;animation:wipe .4s both cubic-bezier(.45,.1,.55,.9)}
-#wipe i:first-child{background:var(--white)}
-#wipe i:last-child{background:var(--red);animation-delay:.07s;width:112%;left:-6%}
+/* Between the round and its replay a fence is built over the picture and knocked down again. The rails
+   slide in from both sides, the picture changes behind them, and they fall out of it. They have
+   the paint of the show. --n counts them from the top, --o from the bottom. */
+#wipe{position:fixed;inset:0;overflow:hidden;pointer-events:none;--one:var(--p1,var(--red));--two:var(--p2,#fff)}
+#wipe i{position:absolute;left:-3%;width:106%;top:calc(100%/6*var(--n));height:calc(100%/6 + 1px);
+ background:linear-gradient(rgb(0 0 0/.34),rgb(255 255 255/.2) 20%,transparent 42%,rgb(0 0 0/.16) 72%,rgb(0 0 0/.5)),linear-gradient(90deg,var(--one) 21%,var(--two) 21% 36%,var(--one) 36% 64%,var(--two) 64% 79%,var(--one) 79%);
+ transform:translateX(-104%);animation:rail-in .24s calc(.024s*var(--n)) both cubic-bezier(.2,.75,.3,1),rail-out .3s calc(.42s + .02s*var(--o)) forwards cubic-bezier(.5,0,.9,.65)}
+#wipe i:nth-child(even){--from:104%;--tip:-5deg}
 /* While they stay closed they lie over the plates as well, or the clock stands on the title. */
 #wipe.shut,#wipe.open{z-index:3}
-#wipe.shut i{animation:shut .3s both cubic-bezier(.45,.1,.6,1)}
-#wipe.open i{animation:open .3s both cubic-bezier(.4,0,.55,.9)}
-#wipe.shut i:first-child,#wipe.open i:first-child{background:var(--red)}
-#wipe.shut i+i,#wipe.open i+i{background:#fff}
-#wipe.shut i+i,#wipe.open i:first-child{animation-delay:.05s}
-#wipe b{position:absolute;left:var(--pad,var(--edge));bottom:max(16vh,60px);max-width:80vw;color:#111315;font-size:clamp(2em,6.4vw,6em);font-weight:820;font-stretch:125%;line-height:.95;animation:title .22s .2s both cubic-bezier(.2,.7,.2,1)}
-#wipe small{display:block;margin-bottom:.5em;font-size:.3em;font-weight:620;font-stretch:100%;line-height:1.2}
-#wipe.open b{animation:untitle .12s both}
-@keyframes title{from{clip-path:inset(-.3em 100% -.3em -.1em)}to{clip-path:inset(-.3em -.1em)}}
-@keyframes untitle{from{clip-path:inset(-.3em -.1em)}to{clip-path:inset(-.3em 0 -.3em 100%)}}
-@keyframes shut{0%{transform:translateX(-135%) skewX(-18deg)}100%{transform:translateX(0) skewX(-18deg)}}
-@keyframes open{0%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(135%) skewX(-18deg)}}
-@keyframes wipe{0%{transform:translateX(-135%) skewX(-18deg)}46%,54%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(135%) skewX(-18deg)}}
-@media (prefers-reduced-motion:reduce){#why b,#why p{animation:none}}
+#wipe.shut i{animation:rail-in .24s calc(.02s*var(--n)) both cubic-bezier(.2,.75,.3,1)}
+#wipe.open i{transform:none;animation:rail-out .32s calc(.024s*var(--o)) both cubic-bezier(.5,0,.9,.65)}
+@keyframes rail-in{from{transform:translateX(var(--from,-104%))}to{transform:none}}
+@keyframes rail-out{from{transform:none}to{transform:translateY(calc(100vh/6*(var(--o) + 2.4))) rotate(var(--tip,4deg))}}
+/* What comes stands on the board under them, and it falls as the first. */
+#wipe b{position:absolute;inset:calc(100%/6*4) 0 0;display:grid;align-content:center;padding:0 var(--pad,var(--edge));background:var(--board,#111315);color:#fff;font-size:clamp(2em,6.4vw,6em);font-weight:820;line-height:.95;animation:board-in .22s .14s both cubic-bezier(.2,.75,.3,1)}
+#wipe small{margin-bottom:.6em;font-size:max(.24em,15px);font-weight:620;font-stretch:100%;line-height:1.2}
+#wipe.open b{animation:rail-out .3s both cubic-bezier(.5,0,.9,.65);--o:0;--tip:0deg}
+@keyframes board-in{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#why b,#why p{animation:none}#wipe i,#wipe b{animation-name:fade-in,fade-out!important}#wipe.open :is(i,b){animation-name:fade-out!important}}
+@keyframes fade-in{from{opacity:0}}
+@keyframes fade-out{to{opacity:0}}

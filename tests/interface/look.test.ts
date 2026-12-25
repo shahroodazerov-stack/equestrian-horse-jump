@@ -41,7 +41,8 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/interface/duel-page.css','text-transform:uppercase','Two riders: their names as on the scoreboard, their horses and helps are chosen here'],
  ['web/interface/strap.css','text-transform:uppercase','The word for reins and seat stands where the family name stood, in the same capitals'],
  ['web/interface/look.css','text-transform:uppercase','The mark, which the loading page and the main menu share'],
- ['web/show/replay/replay.css','skewX(','The two bars that close over the picture before a replay and a prize-giving'],
+ ['web/show/replay/replay.css','linear-gradient(','The rails that close over the picture before a replay and a prize-giving are round and painted'],
+ ['web/show/replay/replay.css','rotate(var(--tip','The same rails, when they are knocked down'],
  ['web/style.css','url(/film/','The first picture of the film: the game opens on it']
 ]
 // What a sheet still has wrong, while somebody is at work on it. It may only fall.

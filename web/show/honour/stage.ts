@@ -173,7 +173,7 @@ function close(){
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
 function drop(w:Show){w.soft.off();w.people?.drop();moment(app.view.actor);if(app.lap&&w.ones.some(o=>o.run?.run===app.lap)){app.lap=undefined;input.clear()}for(const f of w.loose)f();for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.cup?.drop();o.friend?.drop()}}
-// One piece for each picture of the display, behind the bars: first the pairs, then
+// One piece for each picture of the display, behind the rails: first the pairs, then
 // the lap. The place in the list decides the rank, your own pair is the one of the scene.
 function build(w:Show){
  if(w.ones.some(q=>!q.who.you&&fetching(q.who,w.course.entry?.rider)))return true
@@ -409,7 +409,7 @@ function draw(w:Show,now:number,dt:number){
  const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,led=w.cuts.findIndex(q=>q.shot==='lead'),since=led<0?-1:w.at-start(w,led)-.2,version=app.lastResult.version
  if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry,o.run!.run.rec.version)
  // One clock for the paper from the rail and the lights of the telephones, and it runs on through the cuts:
- // from the first picture, which is still behind the bars and puts the pigeons up, again when the cup is up,
+ // from the first picture, which is still behind the rails and puts the pigeons up, again when the cup is up,
  // and whenever you greet the stand. During the hymn nothing flies.
  const last=app.course.g.length-1,up=upAt(w),cheer=w.drawn?1.25+w.at-(w.greeted>0?w.greeted:w.at<up?0:up+.45):.7
  for(const o of w.ones){
@@ -448,7 +448,7 @@ function draw(w:Show,now:number,dt:number){
 let held=false
 onScreen('honour',{open:go,frame(now,dt){
  const w=show;if(!w||document.hidden)return
- // The bars have to be closed before anything takes time behind them. Without them the
+ // The rails have to be closed before anything takes time behind them. Without them the
  // last picture of the round stands still until the first one of these is there.
  if(closing()&&!closed()||w.painted++<1)return
  if(w.cut<0){if(!able||build(w))return;w.loose.push(honourLight(app.view.scene));w.cut=0;if(!closing())plate(w)}

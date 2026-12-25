@@ -60,7 +60,7 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
  const c=r.c,name=short(him.who.name),start=b.parts[0].from,end=b.parts.at(-1)!.to,eye=new PerspectiveCamera(30,1,.04,1800),names=new Names()
  let plan:ReturnType<typeof planned>|undefined,you:Shown|undefined,other:Shown|undefined,his=new Float32Array(0),lines:ReturnType<typeof trail>[]=[],at=0,k=start,cut=-1,drawn=0,state:'wait'|'made'|'runs'='wait'
  // Where they are, how far behind the one is, and where the cameras stand: a tenth of a second of work, so
- // it is not done on the finish line but behind the bars.
+ // it is not done on the finish line but behind the rails.
  const planned=()=>({...places(c,b,film,him.film),gap:behind(c,film,him.film,b),lenses:b.parts.map((p):Lens=>lensOf(c,b,{film,stretch:1},him,p))})
  function build(){
   plan=planned()
@@ -93,7 +93,7 @@ function make(r:Ride,own:Run,film:Stock,him:Rival,b:Both,lent:Lent){
  return {
   seconds:b.parts.reduce((n,q)=>n+lasts(q),0),
   say:{kind:b.why==='short'?'short' as const:'quick' as const,gate:b.gates[1]} satisfies Omit<Again,'from'|'to'>,
-  // The bars close with the two names on them, and stay as long as it takes to bring the other pair.
+  // The rails close with the two names under them, and stay as long as it takes to bring the other pair.
   enter(){close(canvas,tr`You and ${name}`,tr`Replay`)},
   // One picture. What comes back are the seconds that are left, and nothing before it runs.
   frame(now:number,dt:number):number|undefined{
