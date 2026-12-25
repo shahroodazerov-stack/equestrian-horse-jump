@@ -126,7 +126,7 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
  // Two bones from `a` towards `b`, bent to the side of `pole`. Gives the joint between and moves an end that is too far.
  const between=(a:T.Vector3,b:T.Vector3,u:number,l:number,pole:T.Vector3)=>{const d=b.clone().sub(a),far=min(d.length(),(u+l)*.992),n=d.normalize();b.copy(a).addScaledVector(n,far);const x=(u*u-l*l+far*far)/(2*far),h=sqrt(max(0,u*u-x*x)),out=pole.clone().addScaledVector(n,-pole.dot(n)).normalize();return {joint:a.clone().addScaledVector(n,x).addScaledVector(out,h),out,n}}
  const self={
-  who:me.who,mesh:him.mesh,face:him.face,high,person:me,
+  who:me.who,mesh:him.mesh,face:him.face,high,person:me,stage:data,
   // Of the last pose, in the frame of the world: where the hands, the eyes and a place on the trunk are.
   hands:[V(),V()],elbows:[V(),V()],wrists:[V(),V()],short:[0,0],eye:V(),turns:[new T.Quaternion(),new T.Quaternion()],root:{x:0,z:0,turn:0} as Place,feet:[] as Foot[],
   // From the frame of the person into the world and back.
@@ -203,6 +203,8 @@ export function rig(world:T.Object3D,me:Person,low:boolean){
    const c=cos(place.turn),s=sin(place.turn),wx=place.x+c*p.x+s*p.z,wz=place.z-s*p.x+c*p.z
    put(52,wx,0,wz,PI/2+place.turn+p.turn);put(53,.62,.62,.62,1);put(54,dark,shade,.9,0);put(55,1,0,0,0);put(56,0,0,0,0);put(57,J[13].x,J[13].y,J[13].z,0)
    for(const [t_,b] of [[58,10],[59,12],[60,11],[61,13]])put(t_,A[b].x,A[b].y,A[b].z,0);put(62,A[5].x,A[5].y+.09,A[5].z,0);put(63,J[5].x,J[5].y,J[5].z,0)
+   // How the sleeves are pulled about (sewn in cast-body.ts): the arm against the breastbone, the forearm against the arm.
+   for(const [j,a] of arm.entries()){const up=V().subVectors(A[a.l],A[a.u]).normalize(),fore=V().subVectors(A[a.h],A[a.l]).normalize(),own=up.clone().applyQuaternion(q.copy(Q[3]).invert());him.sleeve(j,ease((Math.acos(clip(-own.y,-1,1))-.80)/1.15),ease((Math.acos(clip(up.dot(fore),-1,1))-.45)/1.35),ease((own.x*.8-(j?1:-1)*own.z*.6-.15)/.8))}
    stage.value.needsUpdate=true;him.at(0,far,wx,0,wz)
    const e=goal,ex=place.x+c*e.x+s*e.z,ez=place.z-s*e.x+c*e.z;him.watch(ex,e.y,ez,d.heed??1);him.mesh.visible=true
    // ---- The face. A blink with each turn of the eyes, and some between.
