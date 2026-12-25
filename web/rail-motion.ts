@@ -36,6 +36,11 @@ export class Rails{
  private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
  private build(world:World,i:number){if(this.free)world.build(i);else world.set(i,this.plan(i))}
+ private nudge(world:World,i:number,rail:number,part?:Part){
+  const o=7*rail,a=part?.frames.at(-1),b=part?.frames.at(-2)
+  if(!a||!b||a[o+1]<this.plan(i).rails[rail].y-.06)return
+  if(hypot(a[o]-b[o],a[o+1]-b[o+1],a[o+2]-b[o+2])<.004){world.open(i,rail);world.push(i,rail,.05)}
+ }
  step(s:Float32Array){
   const module=worldModule(),tick=s[0]
   if(!module||tick<=this.last||this.c.mode===1)return
@@ -68,10 +73,12 @@ export class Rails{
     const p=begin();p.down=sign;p.rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0))
    }
    // The ride's word holds for rides whose own rule decided: a rail that was called
-   // down and still sits in its cups after a quarter of a second loses them, and so does one that is caught on the rim.
+   // down and still sits in its cups after a quarter of a second loses them. One that has come
+   // to rest up there all the same, on the rim or on the wall under it, rolls off to the front.
    if(sign){
     const rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0)),age=tick-abs(sign)
-    if(age===30&&world.resting(i,rail)===2||!free&&age===110&&world.pose(i,rail+1)[7*rail+1]>plan.rails[rail].y-.06)world.open(i,rail)
+    if(age===30&&world.resting(i,rail)===2)world.open(i,rail)
+    if(!free&&age>18&&rail>=0)this.nudge(world,i,rail,part)
    }
    const awake=world.step(i)
    if(!awake){if(part)part.still=true;this.busy.delete(i);continue}

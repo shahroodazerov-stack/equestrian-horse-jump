@@ -4,7 +4,7 @@ import type {Course} from '../../content/courses'
 import {putGates} from './over'
 import type {FencePlan} from './plan'
 type Out={memory:WebAssembly.Memory,world_plan():number,world_set(i:number):void,world_in():number,world_leg(i:number,leg:number):void,world_no_leg(i:number,leg:number):void
- world_hold(i:number,held:number):void,world_open(i:number,e:number,sides:number):void,world_step(i:number):number,world_resting(i:number,e:number):number
+ world_hold(i:number,held:number):void,world_open(i:number,e:number,sides:number):void,world_push(i:number,e:number,speed:number):void,world_step(i:number):number,world_resting(i:number,e:number):number
  world_knocks(i:number):number,world_knocked(i:number):number,world_press(i:number):number,world_pose(i:number):number,world_put(i:number,e:number):void,world_wings(i:number):number
  over_gate(i:number):number,over_state():number,over_set(i:number):void,over_near(i:number):number,over_feet(i:number):void}
 export type Knock={x:number,z:number,speed:number,mass:number,what:number,with:number}
@@ -35,6 +35,8 @@ export class World{
  // While held, no rail can leave its cups: the ride has not called one down.
  hold(i:number,held:boolean){this.o.world_hold(i,+held)}
  open(i:number,rail:number,sides=3){this.o.world_open(i,rail,sides)}
+ // Gives a rail this much more speed the way the horse goes, and it rolls.
+ push(i:number,rail:number,speed:number){this.o.world_push(i,rail,speed)}
  step(i:number){return !!this.o.world_step(i)}
  // 2 in both cups, 1 in one of them, 0 out of both.
  resting(i:number,rail:number){return this.o.world_resting(i,rail)}
