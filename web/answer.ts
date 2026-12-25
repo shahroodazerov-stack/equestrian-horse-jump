@@ -123,7 +123,7 @@ function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number
 // in to the fences that are down, and stay with them.
 function ringCrew(sc:T.Scene,c:Course,low:boolean){
  if(!standees())return undefined
- const site=c.circuit?.site??0,pairs=crewPosts(site,starsAt(c,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things),c),posts=pairs.map(p=>[p.x,p.z]),n=posts.length*2,home=pairs.flatMap(p=>[[p.x,p.z],[p.x,p.z+p.step]]),face=pairs.flatMap(p=>[-p.turn,p.turn].map(t=>p.x<0?PI/2+t:-PI/2-t))
+ const site=c.circuit?.site??0,pairs=crewPosts(site,starsAt(c,(sc.userData.ringThings as {things:{x:number,z:number,r:number}[]}|undefined)?.things),floorOf(c),c),posts=pairs.map(p=>[p.x,p.z]),n=posts.length*2,home=pairs.flatMap(p=>[[p.x,p.z],[p.x,p.z+p.step]]),face=pairs.flatMap(p=>[-p.turn,p.turn].map(t=>p.x<0?PI/2+t:-PI/2-t))
  const place=walkers(sc,home.map(([x,z],i)=>({x,y:0,z,yaw:face[i],size:.98+.05*sin(i*3+site),phase:i*1.37+site*.7,shade:1,stand:true,who:cast.crew[(i+site)%2],follow:1})),low,crewColour(site));place.setUsage(T.DynamicDrawUsage)
  let still=true
  return (s:Float32Array,after:number)=>{

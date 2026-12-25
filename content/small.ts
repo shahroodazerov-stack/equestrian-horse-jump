@@ -10,7 +10,11 @@ export const floors:Record<number,Floor>={5:{half:22,north:41,south:59,gate:-13}
 // Geneva follows as soon as its courses fit.
 export const planned:Record<number,Floor>={...floors,8:{half:25,north:31,south:59,gate:-16}}
 export const floorAt=(site?:number):Floor=>site===undefined?field:floors[site]??field
-export const floorOf=(c?:Pick<Course,'circuit'|'home'>):Floor=>floorAt(c?.home?undefined:c?.circuit?.site)
+// A ride from before the hall had its own size keeps the field it was ridden in. The courses
+// drawn for a hall have the number of their venue plus 100 in their id, and its six bars say
+// how far up the ring they reach.
+const own=(id:string)=>{const six=/^bars\d+(n\d\d)?/.exec(id);return six?!!six[1]:/^[a-z]+1\d\d(?!\d)/.test(id)}
+export const floorOf=(c?:Pick<Course,'id'|'circuit'|'home'>):Floor=>floorAt(c&&!c.home&&own(c.id)?c.circuit?.site:undefined)
 // Boards, walls and seats turn with the side they belong to: 0 is the far end, 1 the left,
 // 2 the end with the gate, 3 the right. In that frame x runs along the rail and z into the
 // ring, and its origin is the foot of the middle of the ring (0, 0) on the rail, `d` metres

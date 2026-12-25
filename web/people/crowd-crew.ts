@@ -2,6 +2,7 @@
 // watch. When the round is over they walk in to the fences that are down, by the shortest
 // way that leads round the others, one to each end, and bend down for the rail. Where they
 // are follows from the ride at one tick, so a replay has them in the same place.
+import {floorOf} from '../../content/small'
 import type {Course} from '../../content/courses'
 import {crewPosts,starsAt,uniform} from './crowd-lane'
 import type {Guest} from './crowd-parties'
@@ -31,7 +32,7 @@ export function wayRound(c:Course,from:Spot,to:Spot,but:number):Spot[]{
 export type Round={over:number,down:(i:number)=>boolean}
 export function ringCrew(c:Course|undefined,round:Round,things?:readonly {x:number,z:number,r:number}[]):Guest[]{
  if(!c?.circuit||c.home||c.mode!==0&&c.mode!==3||!c.route.length)return []
- const site=c.circuit.site,posts=crewPosts(site,starsAt(c,things as {x:number,z:number,r:number}[]),c),out:Guest[]=[]
+ const site=c.circuit.site,posts=crewPosts(site,starsAt(c,things as {x:number,z:number,r:number}[]),floorOf(c),c),out:Guest[]=[]
  let asked='',ways=new Map<number,{line:Spot[],long:number,face:number}>()
  const plan=()=>{
   const down=c.g.flatMap((g,i)=>g.k&&round.down(i)?[i]:[]).slice(0,posts.length),key=down.join();if(key===asked)return

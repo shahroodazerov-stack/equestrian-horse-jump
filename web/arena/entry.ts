@@ -4,4 +4,4 @@
 // from there to the start line.
 import type {Course} from '../../content/courses'
 import {floorOf} from '../../content/small'
-export const entryOf=(c:Pick<Course,'circuit'|'g'|'home'>)=>c.circuit?floorOf(c).gate:c.g[0].p[0]
+export const entryOf=(c:Pick<Course,'id'|'circuit'|'g'|'home'>)=>c.circuit?floorOf(c).gate:c.g[0].p[0]

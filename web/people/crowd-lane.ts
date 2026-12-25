@@ -6,7 +6,7 @@
 // the stop, never from the ride.
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
-import {floorAt} from '../../content/small'
+import {floorAt,floorOf,type Floor} from '../../content/small'
 import {stature} from './crowd-bodies'
 import {atGate,ownersPlace} from './cast-gate'
 import type {Guest} from './crowd-parties'
@@ -14,9 +14,9 @@ import type {Guest} from './crowd-parties'
 const {abs,floor,sin,sign,PI}=Math
 type Spot={x:number,z:number}
 // The rail stands a metre outside the ground that a horse can reach. The crew waits between the two.
-const edge=(site:number)=>floorAt(site).half+1
+const edge=(f:Floor)=>f.half+1
 // Where along the long side somebody may stand: the ends belong to the gate and to the corners.
-const along=(site:number,r:()=>number,spare:number)=>{const {north,south}=floorAt(site),a=-north+spare,b=south-spare;return a+(b-a)*r()}
+const along=(f:Floor,off:number,t:number)=>off-f.north+(f.north+f.south-2*off)*t
 const dice=(site:number,k:number)=>{let s=Math.imul(site+3,73856093)^Math.imul(k+7,19349663);return ()=>{s=Math.imul(s^s>>>15,1|s);s^=s+Math.imul(s^s>>>7,61|s);return ((s^s>>>14)>>>0)/4294967296}}
 // Two of the ring crew. `z` is where the first stands, `step` how far down the second, `turn`
 // how far they face each other.
@@ -33,25 +33,25 @@ export const crewShirt=`
 vec3 crewShirt(vec3 c,vec3 own){float l=dot(c,vec3(.2126,.7152,.0722)),k=smoothstep(2.9,4.1,c.r/max(.002,c.g));return mix(c,own*min(1.9,l/.070),k);}
 `
 // They stand inside the rail, where they are at a fence in a few steps, and away from the way of the horse.
-export function crewPosts(site:number,keep:readonly Spot[]=[],way?:Course):Post[]{
+export function crewPosts(site:number,keep:readonly Spot[]=[],f=floorAt(site),way?:Course):Post[]{
  const r=dice(site,1),n=2+floor(r()*2.6),first=r()<.5?-1:1,out:Post[]=[],clear=(x:number,z:number)=>!way||way.route.every((p,i)=>{
   if(!i)return true;const a=way.route[i-1],dx=p[0]-a[0],dz=a[1]-p[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z+a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-t*dx,z+a[1]-t*dz)>2.2})
  for(let k=0;k<n;k++){
   // Two on one side and one on the other as often as two and two.
-  const side=k===0?first:k===1?-first:r()<.5?first:-first,x=side*(edge(site)-.52+.12*r()),step=.72+1.5*r(),turn=r()<.55?.5+.7*r():0
-  let z=0;for(let t=0;t<40;t++){z=along(site,r,13)-step/2;if(clear(x,z)&&clear(x,z+step)&&out.every(o=>o.x*x<0||abs(o.z-z)>16)&&keep.every(o=>o.x*x<0||abs(o.z-z-step/2)>2.2+step/2))break}
+  const side=k===0?first:k===1?-first:r()<.5?first:-first,x=side*(edge(f)-.52+.12*r()),step=.72+1.5*r(),turn=r()<.55?.5+.7*r():0
+  let z=0;for(let t=0;t<40;t++){z=along(f,13,r())-step/2;if(clear(x,z)&&clear(x,z+step)&&out.every(o=>o.x*x<0||abs(o.z-z)>16)&&keep.every(o=>o.x*x<0||abs(o.z-z-step/2)>2.2+step/2))break}
   out.push({x,z,step,turn})
  }
  return out
 }
 // Where the long lenses stand.
-export function pressPlaces(site:number):Spot[]{
- const r=dice(site,2),posts=crewPosts(site),out:Spot[]=[],first=r()<.5?-1:1,groups=[1+floor(r()*2.7),floor(r()*2.7)]
+export function pressPlaces(site:number,f=floorAt(site)):Spot[]{
+ const r=dice(site,2),posts=crewPosts(site,[],f),out:Spot[]=[],first=r()<.5?-1:1,groups=[1+floor(r()*2.7),floor(r()*2.7)]
  for(const [k,n] of groups.entries())for(let i=0;i<n;i++){
   const side=k?-first:first,q=r(),many=q<.40?1:q<.70?2:q<.90?3:4
-  let z=0,ok=false;for(let t=0;t<40&&!ok;t++){z=along(site,r,16);ok=posts.every(o=>o.x*side<0||z+many*1.5<o.z-.4||z>o.z+o.step+.4)&&out.every(o=>o.x*side<0||o.z+1.6<z||o.z>z+many*1.5+1.6)}
+  let z=0,ok=false;for(let t=0;t<40&&!ok;t++){z=along(f,16,r());ok=posts.every(o=>o.x*side<0||z+many*1.5<o.z-.4||z>o.z+o.step+.4)&&out.every(o=>o.x*side<0||o.z+1.6<z||o.z>z+many*1.5+1.6)}
   if(!ok)continue
-  for(let j=0;j<many;j++){out.push({x:side*(edge(site)+1.24+.72*r()),z});z+=.98+.48*r()}
+  for(let j=0;j<many;j++){out.push({x:side*(edge(f)+1.24+.72*r()),z});z+=.98+.48*r()}
  }
  return out
 }
@@ -59,12 +59,12 @@ export function pressPlaces(site:number):Spot[]{
 // a third of the places the lane is left to those who work there.
 export function passing(c:Course|undefined,sold=1):Guest[]{
  if(!c?.circuit||c.mode!==0&&c.mode!==3)return []
- const site=c.circuit.site,r=dice(site,3),out:Guest[]=[];if(r()<.34)return out
- const busy=[...crewPosts(site).flatMap(p=>[{x:p.x,z:p.z},{x:p.x,z:p.z+p.step}]),...pressPlaces(site),...starsAt(c)]
+ const site=c.circuit.site,f=floorOf(c),r=dice(site,3),out:Guest[]=[];if(r()<.34)return out
+ const busy=[...crewPosts(site,[],f).flatMap(p=>[{x:p.x,z:p.z},{x:p.x,z:p.z+p.step}]),...pressPlaces(site,f),...starsAt(c)]
  for(let k=0,n=1+floor(r()*2.2*sold);k<n;k++){
-  const side=r()<.5?-1:1;let z=0,ok=false;for(let t=0;t<30&&!ok;t++){z=along(site,r,11);ok=[...busy,...out].every(o=>o.x*side<0||abs(o.z-z)>2.4)}
+  const side=r()<.5?-1:1;let z=0,ok=false;for(let t=0;t<30&&!ok;t++){z=along(f,11,r());ok=[...busy,...out].every(o=>o.x*side<0||abs(o.z-z)>2.4)}
   if(!ok)continue
-  const x=side*(edge(site)+1.35+.3*r()),a=r()*2*PI,steward=r()<.6,ring=-side*PI/2
+  const x=side*(edge(f)+1.35+.3*r()),a=r()*2*PI,steward=r()<.6,ring=-side*PI/2
   for(const e of [0,1]){
    const px=x+(e?1:-1)*.34*sin(a),pz=z+(e?1:-1)*.52,to=Math.atan2(x-px,z-pz)
    // They face each other and are half turned to the ring.
@@ -78,6 +78,6 @@ export function passing(c:Course|undefined,sold=1):Guest[]{
 // The people of the story who stand at a rail down the side.
 export function starsAt(c:Course,things:readonly {x:number,z:number,r:number}[]=[]):Spot[]{
  if(!c.g.length||!c.spawn)return []
- const own=ownersPlace(c,things);return [...atGate(c,things).filter(p=>abs(p.x)>edge(c.circuit?.site??0)),...own?[own]:[]].map(({x,z})=>({x,z}))
+ const own=ownersPlace(c,things);return [...atGate(c,things).filter(p=>abs(p.x)>edge(floorOf(c))),...own?[own]:[]].map(({x,z})=>({x,z}))
 }
-export const inLane=(p:Spot,site=0)=>{const e=edge(site);return abs(p.x)>e+.2&&abs(p.x)<e+3&&sign(p.x)!==0}
+export const inLane=(p:Spot,f=floorAt())=>{const e=edge(f);return abs(p.x)>e+.2&&abs(p.x)<e+3&&sign(p.x)!==0}

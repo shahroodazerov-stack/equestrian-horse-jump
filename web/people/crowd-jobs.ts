@@ -60,7 +60,7 @@ export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
  }
  if(crew)for(const k of [0,1]){const [x,z]=at(crew.g,crew.u,k?.62:-.62),inward=atan2(-Math.sign(crew.u)*crew.g.d[1],-Math.sign(crew.u)*crew.g.d[0]);out.push(worker(x,z,inward+(k?.22:-.22),'crew','standing'+cast.crew[k],cast.crew[k],1.3+2.2*k,{...uniform(c.circuit?.site,k),size:k?1.02:.97,rail:k===0?atan2(crew.g.d[0],-crew.g.d[1]):undefined}))}
  // Two photographers at the corner of the fences every picture desk wants.
- const site=c.circuit?.site,busy=site===undefined?[]:crewPosts(site,starsAt(c,things as Disc[]),c),beside=(x:number,z:number,far:number)=>taken(x,z,far)||busy.some(p=>hypot(p.x-x,p.z+p.step/2-z)<min(far,5.5))
+ const site=c.circuit?.site,busy=site===undefined?[]:crewPosts(site,starsAt(c,things as Disc[]),floorOf(c),c),beside=(x:number,z:number,far:number)=>taken(x,z,far)||busy.some(p=>hypot(p.x-x,p.z+p.step/2-z)<min(far,5.5))
  const wanted=[...jumps].filter(q=>q.i!==crew?.i).sort((a,b)=>(b.i===c.g.length-2?9:b.g.l+b.g.h)-(a.i===c.g.length-2?9:a.g.l+a.g.h));let sent=0
  for(const {g} of wanted){
   if(sent>=2)break
