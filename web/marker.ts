@@ -1,4 +1,5 @@
-// The number of the next fence. It is planted on the outer edge of the
+// The number of the next fence, and for its first three seconds in sight what stands there and
+// how high. It is planted on the outer edge of the
 // right-hand wing like a flag on its stick: the stem leads the eye from the
 // number to the fence, and the plate hangs outwards, so that neither the rails
 // nor the way between the wings is ever covered. Out of sight it waits at the
@@ -9,9 +10,11 @@ import {label,groundAt,type Course} from '../content/courses'
 import './interface/marker.css'
 import {el} from './ui'
 import {clip} from './mesh'
+import {kindOf,partsOf,signOf,tallOf} from './interface/ahead'
 import type {Approach} from './stride'
 const foot=new Vector3(),top=new Vector3()
-let x=0,y=0,stem=0,index=-1,html=''
+let x=0,y=0,stem=0,index=-1,html='',from=-1,wide=0
+const long=3*120 // ticks
 export function hideMark(){const m=el('mark');if(m)m.hidden=true;index=-1}
 // The corner of the plate on its stick, for others who need room beside it.
 export const markAt=()=>index<0?undefined:{x,y,stem}
@@ -22,7 +25,12 @@ function below(at:number){
  const q=n.getBoundingClientRect();return q.height?q.bottom+8:0
 }
 const plate=44
-export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:Approach){
+// 1.36 m behind the sign of a fence with one row of rails or two, and whether another follows at once.
+function whatOf(c:Course,i:number){
+ const g=c.g[i],all=partsOf(c,i,!!g.alt)
+ return `<span>${signOf(g)?signOf(g)+tallOf(g)+' m':[kindOf(g),tallOf(g)].filter(Boolean).join(', ')}${all.length>1&&all[0]===i?', '+(all.length>2?tr`treble`:tr`double`):''}</span>`
+}
+export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:Approach,what=true,number=true){
  const box=el('mark'),g=c.g[i]
  if(!box||!g)return hideMark()
  // Wings stand 28 cm outside the rails and are as high as a man's chest.
@@ -41,11 +49,15 @@ export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:A
  else delete box.dataset.edge
  const low=clip(py,Math.max(h*.13,below(px)),h*.72);if(low!==py){length=Math.max(0,length+py-low);py=low}
  const jump=index!==i||box.hidden,soft=jump?1:off?.25:.6
+ if(index!==i)from=-1
  index=i;x+=(px-x)*soft;y+=(py-y)*soft;stem+=(length-stem)*soft
  const name=g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`
- const next=`<i class="stem"></i><div><b>${name}</b></div>`
- if(next!==html||!box.firstChild){box.innerHTML=next;html=next}
- box.hidden=false
+ const next=`<i class="stem"></i><div>${number?`<b>${name}</b>`:''}${what&&g.k?whatOf(c,i):''}</div>`
+ if(next!==html||!box.firstChild){box.innerHTML=next;html=next;wide=box.querySelector('span')?.scrollWidth??0}
+ // It opens where there is room for it, and only once.
+ const room=outward?px+plate+wide<w-pad/2:px-plate-wide>pad/2,open=!!wide&&!off&&room&&(from<0||s[0]>=from&&s[0]<from+long)
+ if(open&&from<0)from=s[0]
+ box.classList.toggle('open',open);box.hidden=!number&&!open
  box.classList.toggle('ready',!!a?.ready&&a.last)
  box.classList.toggle('left',!off&&!outward)
  // It gives way as soon as the board of the fence itself can be read.
