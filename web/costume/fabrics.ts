@@ -234,9 +234,9 @@ export function stretch(dye:T.Color,mended?:Build){
   reflectedLight.indirectDiffuse*=1.-.38*shut_;reflectedLight.directDiffuse*=1.-.16*shut_;`)
 }
 export function polished(tone:T.Color,finish:string){
- return stuff({rough:.43,coat:.38,coatRough:.22},{tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_,worn,shine_,fold;vec2 sk;',`
+ return stuff({rough:.40,coat:.62,coatRough:.15},{tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_,worn,shine_,fold,dent_,stem_;vec2 sk;',`
   sk=vec2(at.x*.36,at.y);tl=woven(${layer('leather')},sk*13.).rgb;float hgt=body.x,rear=abs(at.x-.5)*.36;
-  float shaft=smoothstep(.02,.05,hgt),px_=length(fwidth(sk)),near_=1.-smoothstep(.0006,.0022,px_);
+  float shaft=smoothstep(.02,.05,hgt);stem_=smoothstep(.05,.13,hgt);float px_=length(fwidth(sk)),near_=1.-smoothstep(.0006,.0022,px_);
   // Zip and its facing down the back, a turned band at the top.
   float teeth=step(rear,.0024)*shaft,faced=smoothstep(.0008,.0,abs(rear-.0125))*shaft;
   float bw=max(.0009,fwidth(at.y)*1.2),bs=.0009/bw,band=bs*(smoothstep(bw,.0,abs(at.y-.052))+smoothstep(bw,.0,abs(at.y-.0555)));
@@ -262,11 +262,13 @@ export function polished(tone:T.Color,finish:string){
   // Wax and dust stay in the folds, and the crests lose their black.
   diffuseColor.rgb*=1.+.9*clamp(fold,-.6,.5)*(1.-.7*lacquer);diffuseColor.rgb+=vec3(.012,.010,.008)*clamp(fold*1.6,0.,1.)*worn*(1.-lacquer)+vec3(.018)*sewn_;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030)*(.4+.9*step(.5,fract(at.y/.0030))),teeth);
-  relief_=-.0005*faced-.0004*band-.0006*teeth+near_*(.0030*fold+.0007*lap_-.0003*on_+.0004*sewn_);
+  // A shaft is never a smooth tube: it gives way in broad soft dents, and the light on it runs in and out of them.
+  dent_=shaft*smoothstep(.41,.36,hgt)*(.0030*nn(vec3(sk.x*15.,hgt*24.+2.6*sin(sk.x*17.),k_*4.))+.0011*nn(vec3(sk.x*34.,hgt*61.,k_*7.+3.)));
+  relief_=-.0005*faced-.0004*band-.0006*teeth+dent_+near_*(.0030*fold+.0007*lap_-.0003*on_+.0004*sewn_);
  `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5)-.14*lacquer-.13*shine_-.10*clamp(fold,-1.,1.);roughnessFactor=clamp(roughnessFactor,.12,.95);',`
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,sk,(tl.xy*2.-1.)*.24*(1.-.9*lacquer));`,`
-  reflectedLight.indirectSpecular*=.62*(1.+.8*clamp(fold,-.8,0.));
-  clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*.7*(1.+.8*clamp(fold,-.8,0.));`)
+  reflectedLight.indirectSpecular*=mix(.62,1.,stem_)*(1.+.8*clamp(fold,-.8,0.));
+  clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*mix(.7,1.25,stem_)*(1.+.8*clamp(fold,-.8,0.));`)
 }
 // A riding glove: goat leather, a back of stretch cloth, ribs over the knuckles and thread that can be
 // seen. All of it is drawn in one pattern (gloves.py): below the slopes and the wear, above the thread,
