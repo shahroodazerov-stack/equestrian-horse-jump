@@ -15,7 +15,7 @@
 .after.word .top{display:block;min-height:0}
 .after.word .large{font-size:7.4rem;letter-spacing:-.04em;line-height:.84}
 .after.word .sum{margin-top:1.3rem}
-.after.word .sum{display:flex;align-items:baseline;gap:0 1.6rem}
+.after.word .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.6rem}
 .after.word .sum strong{font-size:2.5rem}
 .after.word .sum>span{font-size:1.9rem;font-weight:680}
 .after.word .sum strong~span{font-size:1.4rem;font-weight:600}
