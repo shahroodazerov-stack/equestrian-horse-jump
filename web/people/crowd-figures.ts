@@ -181,7 +181,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);s_.xyz=.5+.5*normalize(normalize(slant_)+s_.xyz*2.-1.);
   // Field glasses. The coated glass was painted as large and as green as an eye, and somebody with two of them before the
   // face was a frog. Most of what one sees of them from the front is black: the ring around, and the depth behind.
-  if(kind_>4.5&&c_.g>c_.r*1.15){vec2 g=on_*512.-vec2(148.,483.);float r=length(g)/9.4;if(r<1.05)c_.rgb=mix(c_.rgb*vec3(.16,.13,.17),vec3(.010),smoothstep(.62,.74,r));}
+  if(kind_>4.5){vec2 g=on_*512.-vec2(148.,483.);float r=length(g)/9.4;if(r<1.05){c_.rgb=mix(mix(vec3(.007),vec3(.020,.016,.028),smoothstep(-.6,.7,g.y/9.4)),vec3(.014),smoothstep(.62,.74,r));shine_=-2.;}}
   if(kind_>3.5&&kind_<4.5&&on_.y>.92&&on_.x<.08){c_.rgb=mouth_(vec2((on_.x*512.-20.)/17.,(on_.y*512.-474.)/36.),layer_,max(how.y,how.z));shine_=-1.;}
   // The picture of the head looks along an ear and smears it. That of the body has only its tone, and the shape does the rest.
   if(kind_<1.5)head_*=1.-.9*smoothstep(.066,.074,abs(from_.z))*smoothstep(-.050,-.034,from_.x)*smoothstep(.034,.022,from_.x)*smoothstep(-.030,-.018,from_.y);
@@ -235,7 +235,7 @@ ${crowdLight}${crewShirt}${clothGL}${trousersGL}${headGL}
   // Air and distance take the colour out before they take the light, as on the cards.
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w));`)
    .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(how.w>.5)gl_FragColor.a=.96;')
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?shine_>.93?.12:.62-.26*shine_:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?shine_<0.?.45:.62-.50*shine_:.40;')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?shine_>.93?.12:.62-.26*shine_:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?shine_<0.?.45:.62-.50*shine_:shine_<-1.5?.75:.40;')
    .replace('#include <normal_fragment_maps>',`
   // Cloth has an inside. Skin has none: where it folds over itself, under a lip or in the crook of an arm, it is lit as if it did not.
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*flip,0.)).xyz);
