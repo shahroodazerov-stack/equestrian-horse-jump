@@ -51,6 +51,7 @@ export function standing(s:Float32Array,a:Aids|undefined,b:Bears,who:number,bend
 export function mannered(p:Bearing,l:Light,phase:number,canter:number):Bearing{
  const on=canter*min(1,l.up),wave=l.sway*(Math.cos(phase-3.4)+.25*Math.cos(2*phase-1))
  p.sway+=on*(l.crook+wave);p.across-=on*.10*(l.crook+wave);p.face-=on*.55*(l.crook+wave);p.shoulders[1]+=on*l.shoulders
- for(const i of [0,1])p.elbow[i]+=on*(l.elbow+(i?-1:1)*.25*wave)
+ // His elbows breathe with it, in time with those of ride-behind.ts.
+ for(const i of [0,1])p.elbow[i]+=on*(l.elbow+.22*l.sway*Math.cos(phase+.40-.30*i))
  return p
 }

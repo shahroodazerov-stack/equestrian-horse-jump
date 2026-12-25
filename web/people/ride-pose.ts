@@ -216,7 +216,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    sit.slack*=1-does.stretch
   }
   // How the horse goes, in his back and his arms: ride-state.ts.
-  const how=revision<25||dress||fall||salute?undefined:bearsOf(s,1-flying,told?.events),said=how&&bearingOf(how,phase,gait.canter,s[0]/120,who),bears=said&&light?mannered(louder(said,how!,phase,gait.canter,s[0]/120),light,phase,gait.canter):said
+  const how=revision<25||dress||fall||salute?undefined:bearsOf(s,1-flying,told?.events),said=how&&bearingOf(how,phase,gait.canter,s[0]/120,who),bears=said&&light?mannered(louder(said,how!,phase,gait.canter,s[0]/120),light,phase,gait.canter*(1-flying)):said
   if(bears){
    sit.pelvis+=bears.pelvis;sit.chest+=bears.chest;sit.ahead+=bears.ahead;sit.lift+=bears.lift;sit.head+=bears.head;sit.heel+=bears.sole
    behind.roll*=bears.swing;behind.turn*=bears.swing;for(const i of [0,1]){behind.elbow[i]*=bears.quiet;behind.calf[i]*=bears.quiet}
