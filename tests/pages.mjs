@@ -461,7 +461,11 @@ try{
     assert.equal(await at(p),'first-night');await p.keyboard.press('Enter');await p.waitForSelector('.before');await there(p);assert.match(await p.locator('.before header').innerText(),/^Paris\s+First night, 1\.20 m\s/i)
     await p.keyboard.press('Escape');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
     assert.match(await p.locator('[data-act=first-night]').getAttribute('data-fact'),/^Paris/);await act(p,'first-night');await act(p,'before-ride');await p.waitForFunction(()=>document.querySelector('#hud:not(.coming)'))
-    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/);await act(p,'leave');if(await p.locator('[data-act=home]').count())await act(p,'home');for(let i=0;i<3&&!await p.locator('.home').count();i++)await p.keyboard.press('Escape')
+    await p.keyboard.press('Escape');assert.match(await helps(),/Your own/);assert.match(await p.locator('[data-act=line]').innerText(),/Steer it yourself/)
+    // Whoever gives up is taken home as well: the way at night, and out of it the morning with the next lesson.
+    await act(p,'retire');await act(p,'retired');await p.waitForSelector('.after');const home=p.locator('.after [data-act=night-home]');assert.match(await home.innerText(),/^Take \w+ home$/i);assert.equal(await at(p),'start');await home.click()
+    for(let i=0;i<40&&!await p.locator('.morning').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(250)}
+    assert.match(await p.locator('.morning').innerText(),/Paris is still open/);assert.equal(await at(p),'lesson');await p.keyboard.press('Escape');await p.waitForSelector('.home');assert.equal(await p.locator('[data-act=night-home]').count(),0,'Once')
     await act(p,'settings');await act(p,'tab0');assert.match(await helps(),/Club/,'What was lent for Paris is back')
    }else if(n<8){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }

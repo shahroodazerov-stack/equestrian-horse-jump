@@ -19,6 +19,7 @@ import {todayLine} from './today-page'
 import {giveBack} from './ladder-page'
 import {isFirstNight} from './first-class'
 import {firstOffer,nightWaits} from './first-class-page'
+import {walkHome,walkWaits} from './morning-page'
 import {horseAt} from './pictures'
 import {game,mark} from './brand'
 import {clockLine} from './clock-page'
@@ -43,6 +44,8 @@ function season():Line{
 // otherwise the last course again. Whoever has a career is no longer a pupil: the lessons
 // wait under Training.
 function now():Line{
+ // The horse of the first evening still stands at the ring.
+ if(walkWaits()){const home=walkHome();return {act:home.act,name:home.text,fact:tr`Paris, after the class`}}
  const n=riding()?-1:nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c))
  // After the first jump one night in Paris, and only then the second lesson.
  if(n===1&&nightWaits())return {act:'first-night',name:tr`Ride`,fact:tr`Paris, Grand Prix 1.20 m`}
@@ -59,7 +62,7 @@ function lines():[Line[],Line[]]{
  const wild=landOf(trails[Math.max(0,app.wild)])!,last=app.disk.rides[0]?.c,begun=resumable(),own=season()
  const day=nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
  // The place that is named is the place one sees.
- const c=quickCourse(),next=now(),site=next.act==='first-night'?5:next.act==='first-class'?9:next.act==='ride'?c.circuit?.site:undefined,reel=filmOf(site),ride:Line={...next,...(reel?{film:reel}:{pic:at(c)||String(site)})}
+ const c=quickCourse(),next=now(),site=next.act==='first-night'||next.act==='night-home'?5:next.act==='first-class'?9:next.act==='ride'?c.circuit?.site:undefined,reel=filmOf(site),ride:Line={...next,...(reel?{film:reel}:{pic:at(c)||String(site)})}
  return [[...(riding()?[own,ride]:[ride,own.act==='career'?own:{act:'career',name:tr`New career`}]),{...clockLine(),film:'paris'},...(day?[{...todayLine(true),pic:String(today(dayOf()).site)}]:[]),{act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),film:'rome'}],
   [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'duel',name:tr`Two riders`,fact:tr`One computer, in turns`,film:'paris'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
 }

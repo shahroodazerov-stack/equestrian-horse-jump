@@ -8,15 +8,17 @@ import {ui} from '../ui'
 import {groundOf} from './pictures'
 import {gateOf} from './taken'
 import './curtain.css'
-const placeOf=(c?:Course)=>c?.circuit&&c.circuit.site
-const picture=(site:number)=>{const box=document.createElement('div'),name=String(site);box.innerHTML=groundOf(name,0,gateOf(name));return [...box.querySelectorAll<HTMLImageElement>('.ground')]}
+// The name of the photograph of the place where a course stands. Lessons and training are at home.
+const placeOf=(c?:Course)=>c&&(c.circuit?String(c.circuit.site):c.land?'land-'+c.land:c.mode===1?'dressage':'../home-wide')
+const picture=(name:string)=>{const box=document.createElement('div');box.innerHTML=groundOf(name,0,gateOf(name));return [...box.querySelectorAll<HTMLImageElement>('.ground')]}
 // Loaded beforehand by a page that offers the way to another place.
-export const fetchPlace=(site:number)=>{picture(site)}
+export const fetchPlace=(site:number)=>{picture(String(site))}
 const waits=()=>app.screen==='riding'&&(app.startWait||!!app.presentation)
 // Called while the page still stands. What comes back is called when the ride has been made.
 export function curtain(from?:Course,to?:Course,page=ui.querySelector<HTMLElement>('.cover')){
- const still=[...page?.querySelectorAll<HTMLElement>(':scope>.ground')??[]].filter(e=>getComputedStyle(e).display!=='none'),site=placeOf(to)
- if(page&&!still.length&&site!==undefined&&placeOf(from)!==site)still.push(...picture(site))
+ const still=[...page?.querySelectorAll<HTMLElement>(':scope>.ground')??[]].filter(e=>getComputedStyle(e).display!=='none'),was=placeOf(from),is=placeOf(to)
+ // At the first start nothing has been drawn that would be wrong, unless it goes to a show.
+ if(page&&!still.length&&is&&was!==is&&(was||to?.circuit))still.push(...picture(is))
  return ()=>{
   if(!page||!still.length||!waits())return
   const cloth=page.cloneNode(false) as HTMLElement;cloth.classList.add('curtain');cloth.inert=true;cloth.append(...still);document.body.append(cloth)
