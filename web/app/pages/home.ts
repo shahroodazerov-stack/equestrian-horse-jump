@@ -12,6 +12,7 @@ import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
+import {travel} from '../../travel'
 import {presets} from '../../view/presets'
 import {autoStep} from '../../view/auto'
 import {makeReady} from '../coming'
@@ -27,7 +28,7 @@ import {pick} from './brief'
 let led:ReturnType<typeof barnFront>|undefined
 const barn=()=>led??=barnFront(),over=['home','settings','aids','controls','tack','level','comp','circuit','train','field','archive','career','found','today']
 new MutationObserver(()=>{if(!led?.on||first.on||app.screen==='boot')return;if(over.includes(app.screen))led.page();else led.close()}).observe(ui,{childList:true})
-let warm=false
+let warm=false,fetched=false
 export function goHome(){
  if(firstTime()&&app.screen==='boot')return startFirst()
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
@@ -39,6 +40,8 @@ export function goHome(){
  const {view}=app
  if(!warm){warm=true;const q=[schooling,0,false,app.cfg.quality!==1&&!view.software,view.software,app.cfg.quality===2||app.cfg.quality===0&&autoStep()?presets.balanced:undefined] as const;if(view.software){view.prepare(...q);view.land.board('0.00','0',tr`ATHENS`,'MARKOPOULO')}else view.prepareInParts(...q)}
  makeReady(coming)
+ // What a lesson at home needs is fetched while he reads the page, not when he presses.
+ if(!fetched&&nextLesson()>=0){fetched=true;setTimeout(()=>{if(app.screen==='home')void travel(courses8[0]).catch(()=>{fetched=false})},900)}
  front();barn().open()
 }
 // What he will most likely ride: the class he is entered for, or what the first line says.

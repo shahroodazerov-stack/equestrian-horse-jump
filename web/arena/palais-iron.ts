@@ -1,7 +1,7 @@
 // Wrought iron of 1900. Every member of the hall is a bar out of one list, so
 // what the camera sees and what throws the shadow on the sand is the same iron.
 import * as T from 'three'
-import {angle,bay,cross,dome,height,mouth,nave,outward,rail,reach,ribs,roofed,start,type P3} from './palais-form'
+import {angle,bay,cross,dome,groin,height,mouth,nave,outward,paired,rail,reach,ribs,ring,roofed,start,type P3} from './palais-form'
 
 const {sin,cos,PI,hypot,abs,round,max,min}=Math
 export type Bar={a:P3,b:P3,w:number,h:number,n?:P3,tone:number,own?:number}
@@ -42,7 +42,9 @@ export function forge(list:Bar[],low=false):T.BufferGeometry{
   const [d,s,u]=frame(o),len=hypot(o.b[0]-o.a[0],o.b[1]-o.a[1],o.b[2]-o.a[2]),seed=round(255*((o.tone*7.13+len*.317)%1))
   const c=new T.Color(o.own??0x5d745f);if(o.own===undefined){const t=o.tone-.5;c.r*=1+.14*t;c.g*=1+.10*t;c.b*=1-.10*t}
   const rgb=[c.r,c.g,c.b].map(q=>round(255*Math.sqrt(min(1,max(0,q)))))
-  for(const [m,q,e,w,h] of [[s,u,1,o.w,o.h],[s,u,-1,o.w,o.h],[u,s,1,o.h,o.w],[u,s,-1,o.h,o.w]] as [P3,P3,number,number,number][]){
+  // On Performance a flat bar is its two broad faces.
+  const flat=low&&min(o.w,o.h)<.13&&min(o.w,o.h)<.55*max(o.w,o.h),faces=[[s,u,1,o.w,o.h],[s,u,-1,o.w,o.h],[u,s,1,o.h,o.w],[u,s,-1,o.h,o.w]] as [P3,P3,number,number,number][]
+  for(const [m,q,e,w,h] of flat?faces.filter(f=>(f[3]>f[4])):faces){
    const k=v
    for(let c=0;c<4;c++){
     const i=c===1||c===2,j=c<2?-1:1,from=i?o.b:o.a
@@ -55,7 +57,7 @@ export function forge(list:Bar[],low=false):T.BufferGeometry{
   }
  }
  const g=new T.BufferGeometry()
- g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('at',new T.BufferAttribute(U,4));g.setAttribute('ink',new T.BufferAttribute(I,4,true));g.setIndex(new T.BufferAttribute(X,1))
+ g.setAttribute('position',new T.BufferAttribute(P.slice(0,3*v),3));g.setAttribute('normal',new T.BufferAttribute(N.slice(0,4*v),4,true));g.setAttribute('at',new T.BufferAttribute(U.slice(0,4*v),4));g.setAttribute('ink',new T.BufferAttribute(I.slice(0,4*v),4,true));g.setIndex(new T.BufferAttribute(X.slice(0,x),1))
  return g
 }
 
@@ -65,7 +67,8 @@ export function forge(list:Bar[],low=false):T.BufferGeometry{
 let coat:T.MeshStandardMaterial|undefined
 export function ironwork(){
  if(coat)return coat
- const m=coat=new T.MeshStandardMaterial({roughness:.52,metalness:0});m.name='Painted iron';m.userData.kept=true
+ // Behind the far rail, as the shader counts it.
+ const f=(o:number)=>(ring.far+o).toFixed(2),m=coat=new T.MeshStandardMaterial({roughness:.52,metalness:0});m.name='Painted iron';m.userData.kept=true
  m.onBeforeCompile=s=>{
   s.vertexShader=`attribute vec4 at,ink;varying vec4 vAt,vInk;varying vec3 vIn,vUp;\n`+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vAt=at;vInk=vec4(ink.rgb*ink.rgb,ink.a);vIn=position;vUp=normal;`)
@@ -99,21 +102,24 @@ export function ironwork(){
     air_=mix(.42,1.,smoothstep(3.,25.,vIn.y));
     // The great stair stands free before the end light. What leans forward gets most of
     // it, the undersides and the ribs behind the first row of columns little.
-    stage_=smoothstep(-58.,-62.,vIn.z)*smoothstep(24.,20.5,abs(vIn.x))*smoothstep(12.6,11.6,vIn.y);
-    vec3 n_=normalize(vUp);float fore=smoothstep(-74.5,-67.5,vIn.z);
+    stage_=smoothstep(${f(2)},${f(-2)},vIn.z)*smoothstep(24.,20.5,abs(vIn.x))*smoothstep(12.6,11.6,vIn.y);
+    vec3 n_=normalize(vUp);float fore=smoothstep(${f(-14.5)},${f(-7.5)},vIn.z);
     air_=mix(air_,(.20+.62*fore)*(.62+.38*n_.y)*(.72+.28*smoothstep(0.,7.,vIn.y)),stage_);
+    // Bronze paint of the stair: greener where hands never come, darker where the brush did not reach.
+    float hand_=ns(p*vec2(.8,3.3)+vInk.a*53.)*.55+ns(vIn.xy*1.7+vIn.z)*.45;
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.50,.64,.62)+vec3(.0,.006,.003),.62*stage_*smoothstep(.46,.78,hand_));
    }`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.46,.60,vInk.a),.94,max(dust_,bare_));')
    .replace('#include <normal_fragment_maps>',`if(dot(bump_,bump_)>0.){vec3 a=normalize(dFdx(vViewPosition)*dFdy(vAt.y)-dFdy(vViewPosition)*dFdx(vAt.y)),b=normalize(cross(normal,a));float g=sign(dFdx(vAt.x)*dFdy(vAt.y)-dFdy(vAt.x)*dFdx(vAt.y));vec3 tx=-a*g;vec3 ty=cross(normal,tx);if(dot(-dFdx(vViewPosition),ty)*dFdx(vAt.y)+dot(-dFdy(vViewPosition),ty)*dFdy(vAt.y)<0.)ty=-ty;normal=normalize(normal+tx*bump_.x+ty*bump_.y);}`)
    .replace('#include <aomap_fragment>',`reflectedLight.indirectDiffuse*=air_;reflectedLight.indirectSpecular*=air_;
    // Two floods on the rig are turned to it all week, warm, from the left of the ring.
    {vec3 n_=normalize(vUp);float key_=max(0.,dot(n_,normalize(vec3(-.42,.38,.82)))),fill_=max(0.,dot(n_,normalize(vec3(.75,.1,.5))));
-    reflectedLight.directDiffuse+=stage_*diffuseColor.rgb*(vec3(1.02,.80,.50)*key_*key_*1.05+vec3(.20,.25,.32)*fill_*.55)*(.35+.65*smoothstep(-74.,-68.,vIn.z));}`)
+    reflectedLight.directDiffuse+=stage_*diffuseColor.rgb*(vec3(.96,.81,.58)*key_*key_*.98+vec3(.20,.25,.32)*fill_*.55)*(.35+.65*smoothstep(${f(-14)},${f(-8)},vIn.z));}`)
    // Its gold is not given to the hundred metres of dust before it.
    .replace('#include <fog_fragment>',`vec3 near_=gl_FragColor.rgb;
    #include <fog_fragment>
    gl_FragColor.rgb=mix(gl_FragColor.rgb,near_,.75*stage_);`)
  }
- m.customProgramCacheKey=()=>'palais-iron-4'
+ m.customProgramCacheKey=()=>'palais-iron-6'
  return m
 }
 
@@ -122,34 +128,50 @@ const kept=new Map<boolean,Bar[]>()
 // Ribs, purlins, the crossing and the dome. Nothing here depends on what stands in the hall.
 export function roofIron(low=false):Bar[]{
  const was=kept.get(low);if(was)return was
- const k=new Iron(),gone=(m:number)=>(p:P3)=>roofed(p[0],p[1],p[2])<m,above=(p:P3)=>roofed(p[0],height(p[0]),p[2])<-1.2
+ const k=new Iron(),gone=(m:number)=>(p:P3)=>roofed(p[0],p[1],p[2])<m
  // One rib from the stone at the foot of one wall to the other.
- const rib=(z:number,n:number,more:number,flange:number,plate:number,lace:number,foot=true,light=false)=>{
-  const o:P3[]=[],i:P3[]=[],a0=foot?0:start*.72
-  const both=(a:number,y?:number)=>{const p=rail('outer',a),q=light?[p[0]*(1-1.25/63),p[1]-1.25*sin(a)]:rail('inner',a,more*sin(a)**.5);o.push([p[0],y??p[1],z]);i.push([q[0],y??q[1],z])}
-  const legs=low?2:4;if(foot)for(let j=0;j<legs;j++)both(0,ribs.foot+(nave.spring-ribs.foot)*j/legs)
-  for(let j=0;j<=n;j++)both(a0+(PI-2*a0)*j/n);if(foot)for(let j=legs-1;j>=0;j--)both(PI,ribs.foot+(nave.spring-ribs.foot)*j/legs)
-  k.girder(o,i,{flange,plate,lace,skip:light?above:gone(-1),plain:low,single:light});return [o,i]
+ const rib=(z:number,n:number,more:number,flange:number,plate:number,lace:number)=>{
+  const o:P3[]=[],i:P3[]=[]
+  const both=(a:number,y?:number)=>{const p=rail('outer',a),q=rail('inner',a,more*sin(a)**.5);o.push([p[0],y??p[1],z]);i.push([q[0],y??q[1],z])}
+  const legs=low?2:4;for(let j=0;j<legs;j++)both(0,ribs.foot+(nave.spring-ribs.foot)*j/legs)
+  for(let j=0;j<=n;j++)both(PI*j/n);for(let j=legs-1;j>=0;j--)both(PI,ribs.foot+(nave.spring-ribs.foot)*j/legs)
+  k.girder(o,i,{flange,plate,lace,skip:gone(-1),plain:low});return [o,i]
  }
- const pairs=[1,-1].flatMap(s=>[cross.pier,cross.pier+2*bay,cross.pier+4*bay].map(z=>s*z)),N=low?22:50
- for(const [j,z] of pairs.entries()){const great=abs(z)===cross.pier,e=great?1.15:.85,deep=great?2.2:0;let last:P3[]=[]
+ // The slender ribs in between have no foot. They end where another roof begins: at the ring of the dome, at the groin of a side barrel.
+ const light=(z:number)=>{
+  const on=(a:number)=>{const [x,y]=rail('outer',a);return roofed(x,y,z)>-.75},m=low?160:480,a0=start*.72,at=(j:number)=>a0+(PI-2*a0)*j/m;let from=-1
+  for(let j=0;j<=m+1;j++){const y=j<=m&&on(at(j));if(y&&from<0)from=j;if(y||from<0)continue
+   const A=at(from),B=at(j-1),n=round((B-A)*(low?6:12));from=-1;if(n<1)continue
+   const o:P3[]=[],i:P3[]=[];for(let q=0;q<=n;q++){const p=rail('outer',A+(B-A)*q/n);o.push([p[0],p[1],z]);i.push([p[0]*(1-1.25/ribs.outer[0]),p[1]-1.25*sin(A+(B-A)*q/n),z])}
+   k.girder(o,i,{flange:.38,plate:.26,lace:.12,plain:low,single:true})}
+ }
+ const N=low?18:40,end=nave.length/2
+ for(const [j,z] of paired.entries()){const great=abs(z)===cross.pier,e=great?1.15:.85,deep=great?2.2:0;let last:P3[]=[]
   for(const s of [-1,1]){k.tone=((j*5+s+3)*.137)%1;const [,i]=rib(z+s*e,N,deep,great?1.0:.64,great?.70:.46,great?.27:.18)
    // The pair is laced together underneath, where the rider sees it.
    if(s>0&&!low)for(let q=1;q<i.length;q++){k.bar(last[q-1],i[q],.10,.03);if(great)k.bar(i[q-1],last[q],.10,.03);k.bar(last[q],i[q],.13,.05)}else if(s>0)for(let q=2;q<i.length;q+=2)k.bar(last[q],i[q],.16,.06)
    last=i}}
- for(const s of [-1,1]){k.tone=.4+.2*s;rib(s*77.3,N,0,.64,.46,.18);for(const j of [1,3,5]){k.tone=(j*.21+s*.1+1)%1;rib(s*(cross.pier+j*bay),low?20:42,0,.38,.26,.12,false,true)}}
- for(const j of [-2,-1,0,1,2]){k.tone=.5+.12*j;rib(j*bay,low?20:42,0,.38,.26,.12,false,true)}
+ for(const s of [-1,1]){k.tone=.4+.2*s;rib(s*(end-5.7),N,0,.64,.46,.18);for(const j of [1,3]){k.tone=(j*.21+s*.1+1)%1;light(s*(cross.pier+j*bay))}}
+ for(const j of [-2,-1,0,1,2]){k.tone=.5+.12*j;light(j*bay)}
  // Purlins along the nave, lattice again, each square to the glass.
- const every=2,pitch=nave.length/(low?40:76);for(let i=0;i<=nave.chords;i+=every){
+ const every=2,pitch=nave.length/(low?36:68);for(let i=0;i<=nave.chords;i+=every){
   const a=angle(i/nave.chords),x=nave.half*cos(a),y=nave.spring+nave.rise*sin(a),[u,v]=outward(x,y),deep=i===0||i===nave.chords?1.5:.95,q=(d:number,z:number):P3=>[x-u*d,y-v*d,z];k.tone=(i*.173)%1
-  const m=round(nave.length/pitch),o=Array.from({length:m+1},(_,j)=>q(.16,-83+j*pitch)),e=Array.from({length:m+1},(_,j)=>q(deep,-83+j*pitch));k.girder(o,e,{flange:.26,plate:.12,lace:.09,plain:true,n:[u,v,0],single:true,skip:gone(.4)})}
+  // In lengths from one meeting of roofs to the next.
+  const fine=low?180:560,at=(j:number)=>-end+2*end*j/fine;let from=-1
+  for(let j=0;j<=fine+1;j++){const on=j<=fine&&roofed(x,y,at(j))>-.05;if(on&&from<0)from=j;if(on||from<0)continue
+   const A=at(from),B=at(j-1),m=max(1,round((B-A)/pitch));from=-1;if(B-A<.5)continue
+   const run=(d:number)=>Array.from({length:m+1},(_,s)=>q(d,A+(B-A)*s/m));k.girder(run(.16),run(deep),{flange:.26,plate:.12,lace:.09,plain:true,n:[u,v,0],single:true})}}
  // Slim bars carry the panes in between.
- for(let i=1;i<nave.chords;i+=2){const a=angle(i/nave.chords),x=nave.half*cos(a),y=nave.spring+nave.rise*sin(a),[u,v]=outward(x,y),m=low?20:38;for(let j=0;j<m;j++){const z=-83+(j+.5)*166/m;if(roofed(x,y,z)>.5)k.bar([x-u*.1,y-v*.1,z-83/m],[x-u*.1,y-v*.1,z+83/m],.09,.14,[u,v,0])}}
+ for(let i=1;i<nave.chords;i+=2){const a=angle(i/nave.chords),x=nave.half*cos(a),y=nave.spring+nave.rise*sin(a),[u,v]=outward(x,y),m=low?18:34,on=(z:number)=>roofed(x,y,z)>-.1
+  for(let j=0;j<m;j++){let A=-end+j*2*end/m,B=A+2*end/m;const from=on(A),to=on(B);if(!from&&!to)continue
+   // The last piece is sawn off at the groin, wherever that falls.
+   if(from!==to){let p=A,q=B;for(let h=0;h<7;h++){const t=(p+q)/2;if(on(t)===from)p=t;else q=t}if(from)B=p;else A=q}
+   k.bar([x-u*.1,y-v*.1,A],[x-u*.1,y-v*.1,B],.09,.14,[u,v,0])}}
  // Rolled ribs, two in every bay, hold the glass itself.
- const thin=low?12:32;for(let j=0;j<19;j++)for(const f of low?[.5]:[1/3,2/3]){const z=-83+(j+f)*166/19;k.tone=(j*.31+f)%1;for(let i=0;i<thin;i++){const P=(q:number):P3=>{const a=angle(q/thin),x=nave.half*cos(a),y=nave.spring+nave.rise*sin(a),[u,v]=outward(x,y);return [x-u*.16,y-v*.16,z]},a=P(i),b=P(i+1);if(roofed((a[0]+b[0])/2,height((a[0]+b[0])/2),z)>-.3)k.bar(a,b,.10,.26)}}
+ const thin=low?12:24,fields=Math.round(nave.length/bay);for(let j=0;j<fields;j++)for(const f of low?[.5]:[1/3,2/3]){const z=-end+(j+f)*2*end/fields;k.tone=(j*.31+f)%1;for(let i=0;i<thin;i++){const P=(q:number):P3=>{const a=angle(q/thin),x=nave.half*cos(a),y=nave.spring+nave.rise*sin(a),[u,v]=outward(x,y);return [x-u*.16,y-v*.16,z]},a=P(i),b=P(i+1);if(roofed((a[0]+b[0])/2,height((a[0]+b[0])/2),z)>-.3)k.bar(a,b,.10,.26)}}
  // Two dark gangways run along the crown to the dome. They give the nave its direction.
- for(const s of [-1,1])for(const e of [-1,1]){k.tone=.12;k.own=0x3c4d40;const m=low?10:22;for(const x of [3.6,5.2]){const o=Array.from({length:m+1},(_,j):P3=>[s*x,height(x)-.5,e*(dome.radius+1+(82-dome.radius)*j/m)]),i=o.map(([X,,Z]):P3=>[X,height(x)-2.7,Z]);k.girder(o,i,{flange:.24,plate:.22,lace:.10,plain:low})}
-  for(let j=0;j<m;j++){const z=dome.radius+1+(82-dome.radius)*j/m,y=height(4.4)-2.68;k.bar([s*4.4,y,e*z],[s*4.4,y,e*(z+(82-dome.radius)/m)],1.5,.05)}k.own=undefined}
+ for(const s of [-1,1])for(const e of [-1,1]){k.tone=.12;k.own=0x3c4d40;const m=low?9:19;for(const x of [3.6,5.2]){const o=Array.from({length:m+1},(_,j):P3=>[s*x,height(x)-.5,e*(dome.radius+1+(end-1-dome.radius)*j/m)]),i=o.map(([X,,Z]):P3=>[X,height(x)-2.7,Z]);k.girder(o,i,{flange:.24,plate:.22,lace:.10,plain:low})}
+  for(let j=0;j<m;j++){const z=dome.radius+1+(end-1-dome.radius)*j/m,y=height(4.4)-2.68;k.bar([s*4.4,y,e*z],[s*4.4,y,e*(z+(end-1-dome.radius)/m)],1.5,.05)}k.own=undefined}
  // The side barrels: a groin where they meet the nave, an arch in the window, ribs between.
  const b0=Math.asin((nave.eave-nave.spring)/cross.radius)
  for(const s of [-1,1]){
@@ -158,7 +180,7 @@ export function roofIron(low=false):Bar[]{
   const g=Array.from({length:n+1},(_,i)=>V(b0+(PI-2*b0)*i/n));k.tone=.3;k.girder(g.map(p=>inn(p,.15)),g.map(p=>inn(p,2.1)),{flange:.7,plate:.46,lace:.18,plain:low})
   const arch=(x:number,r:number,d:number,m:number,from:number,f:number,skip?:(p:P3)=>boolean,w=false)=>{const at=(r:number)=>Array.from({length:m+1},(_,i):P3=>{const b=from+(PI-2*from)*i/m;return [s*x,nave.spring+r*sin(b),r*cos(b)]});k.girder(at(r),at(r-d),{flange:f,plate:.3,lace:.13,plain:low||w,skip,single:w})}
   k.tone=.62;arch(cross.plane-.9,cross.radius-.2,2.2,low?18:40,0,.8);if(!low){k.tone=.7;arch(cross.plane-3.1,cross.radius-.2,1.3,30,b0,.4)}
-  for(const x of [58.4,53.2])arch(x,cross.radius-.15,.9,low?12:26,b0,.24,p=>abs(p[0])<reach(p[1])+.4,true)
+  for(const x of [cross.plane-7.8,cross.plane-13])arch(x,cross.radius-.15,.9,low?10:22,Math.asin((height(x)-nave.spring)/cross.radius)-.02,.24,undefined,true)
   for(let i=1;i<14;i++){const b=b0+(PI-2*b0)*i/14,y=nave.spring+(cross.radius-.2)*sin(b),z=(cross.radius-.2)*cos(b);k.bar([s*reach(y),y,z],[s*cross.plane,y,z],.14,i%2?.16:.42,[0,sin(b),cos(b)])}
   // Mullions of the window, tall and few.
   for(let i=-5;i<=5;i++){const z=i*4.05,h=nave.spring+Math.sqrt(max(0,(cross.radius-2)**2-z*z));k.tone=.5+.05*i;k.bar([s*(cross.plane-.35),nave.spring-.4,z],[s*(cross.plane-.35),h,z],.16,.42);if(i%5===0&&!low)k.bar([s*(cross.plane-.62),nave.spring-.4,z],[s*(cross.plane-.62),h,z],.42,.07)}
@@ -166,7 +188,7 @@ export function roofIron(low=false):Bar[]{
  }
  // Eight girders lean from the great piers and from the crowns of the side barrels to
  // the ring of the dome. Between them the crossing reads as one great star.
- for(const s of [-1,1])for(const [x0,z0,q] of [[51.5,cross.radius-1.2,.76],[51.5,1.2-cross.radius,-.76],[50.4,0,0]]){const n=low?6:13,R=dome.radius-.4,x1=R*cos(q),z1=R*sin(q),P=(t:number,d:number):P3=>{const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t+(q?Math.sign(q)*2.2*sin(PI*t):0),y=height(x),[u,v]=outward(x,y);return [s*(x-u*d),y-v*d,z]},o=Array.from({length:n+1},(_,i)=>P(i/n,.35)),e=Array.from({length:n+1},(_,i)=>P(i/n,2.0+.9*sin(PI*i/n)));k.tone=(q+1.2)*.4;k.girder(o,e,{flange:q?.7:.5,plate:.44,lace:.17,plain:low})}
+ for(const s of [-1,1])for(const [x0,z0,q] of [[34,cross.pier-1.2,.76],[34,1.2-cross.pier,-.76],[groin-.8,0,0]]){const n=low?6:13,R=dome.radius-.4,x1=R*cos(q),z1=R*sin(q),P=(t:number,d:number):P3=>{const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t+(q?Math.sign(q)*2.2*sin(PI*t):0),y=height(x),[u,v]=outward(x,y);return [s*(x-u*d),y-v*d,z]},o=Array.from({length:n+1},(_,i)=>P(i/n,.35)),e=Array.from({length:n+1},(_,i)=>P(i/n,2.0+.9*sin(PI*i/n)));k.tone=(q+1.2)*.4;k.girder(o,e,{flange:q?.7:.5,plate:.44,lace:.17,plain:low})}
  // The crown of the crossing: a lattice ring as deep as a house, hung from the ribs, and the dome on top.
  {
   const n=low?24:48,R=dome.radius,at=(r:number,y:number)=>(_:unknown,i:number):P3=>[r*cos(2*PI*i/n),y,r*sin(2*PI*i/n)],ring=(r:number,y:number)=>Array.from({length:n+1},at(r,y)),y0=height(0)-3.9
@@ -179,11 +201,12 @@ export function roofIron(low=false):Bar[]{
   for(let i=0;i<n;i++){const o=ring(R,0);k.bar([o[i][0],dome.spring,o[i][2]],[o[i+1][0],dome.spring,o[i+1][2]],.5,.6);k.bar(foot(i),foot((i+1)%n),.4,.5)}
   const r=hypot(shell(0,1)[0],shell(0,1)[2]),Y=shell(0,1)[1];for(let i=0;i<12;i++){const q=(j:number,y:number,m=1):P3=>[r*m*cos(j*PI/6),y,r*m*sin(j*PI/6)];k.bar(q(i,Y),q(i,Y+3),.2,.2);k.bar(q(i,Y+3),q(i+1,Y+3),.3,.3);k.bar(q(i,Y),q(i+1,Y),.3,.4);k.bar(q(i,Y+3),[0,Y+5,0],.14,.14)}
  }
- kept.set(low,k.bars);return k.bars
+ // All of it was drawn round the crossing.
+ const to=(p:P3):P3=>[p[0],p[1],p[2]+nave.z],all=k.bars.map(o=>({...o,a:to(o.a),b:to(o.b)}));kept.set(low,all);return all
 }
 
 // Two or three meshes along the nave, so that what lies behind the camera is not drawn.
-export function hang(root:T.Object3D,bars:Bar[],name:string,cuts=[-26,26]){
+export function hang(root:T.Object3D,bars:Bar[],name:string,cuts=[nave.z-cross.pier,nave.z+cross.pier],low=false){
  const lots:Bar[][]=Array.from({length:cuts.length+1},()=>[]);for(const o of bars){const z=(o.a[2]+o.b[2])/2;let i=0;while(i<cuts.length&&z>cuts[i])i++;lots[i].push(o)}
- for(const l of lots)if(l.length){const g=forge(l),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
+ for(const l of lots)if(l.length){const g=forge(l,low),m=new T.Mesh(g,ironwork());m.name=name;m.castShadow=false;m.receiveShadow=true;root.add(m)}
 }

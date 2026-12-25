@@ -2,6 +2,7 @@
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import type {Course} from '../../content/courses'
+import {floorOf} from '../../content/small'
 import {crane} from '../crane'
 import {type Blow,type Lens,ridingLens,still as steadyLens,strength} from '../feel'
 import {stand,standLens} from '../grandstand'
@@ -205,7 +206,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     if(low){const over=free(course,s,pos,flight.middle,cut);pos.x+=ox*over;pos.z+=oz*over;target.x+=ox*over*approach.turn;target.z+=oz*over*approach.turn}
    }
    if(cam!==2&&cam!==4&&cam!==8&&cam<9&&course.mode!==2){
-    const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
+    const ring=floorOf(course),xbound=course.mode===1?19.35:ring.half+.7,zmin=course.mode===1?-69.45:-ring.north-.6,zmax=course.mode===1?9.5:ring.south+.6
     // Behind the boards of the ring it has to look over them. The low lens rises on its way there.
     // It also goes back a little, or the hoofs would leave the picture. A horse that runs up against
     // the boards stops in one instant, and the lens doesn't.

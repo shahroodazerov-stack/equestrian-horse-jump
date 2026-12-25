@@ -1,4 +1,5 @@
 import {Course,len,type P} from '../content/courses'
+import {floorAt} from '../content/small'
 import {stands} from './interface/course-map'
 import {clip} from './mesh'
 
@@ -20,13 +21,13 @@ export const room=(c:Course,path:P[])=>path.map(p=>Math.min(...c.g.map(g=>len(g.
 export const free=(distance:number)=>distance>4.5
 // The line moved sideways at one point, by so many metres to its left or right as
 // `prior` has it, and with it a few strides before and after, but never at a fence.
-export function moved(prior:P[],lock:number[],at:number,by:number){
+export function moved(prior:P[],lock:number[],at:number,by:number,f=floorAt()){
  const path=prior.slice(),a=prior[at-1],b=prior[at+1],dist=a&&b?len(a,b):0
  if(dist<.02)return path
  const dx=(b[1]-a[1])/dist,dy=(a[0]-b[0])/dist,offset=clip(by,-6,6)
  for(let i=Math.max(0,at-34);i<=Math.min(path.length-1,at+34);i++){
   const t=clip((lock[i]-4.5)/6),weight=t*t*(3-2*t)*(.5+.5*Math.cos(Math.PI*(i-at)/34))
-  path[i]=[clip(prior[i][0]+dx*offset*weight,-43,43),clip(prior[i][1]+dy*offset*weight,-58,58)]
+  path[i]=[clip(prior[i][0]+dx*offset*weight,1-f.half,f.half-1),clip(prior[i][1]+dy*offset*weight,1-f.south,f.north-1)]
  }
  return path
 }

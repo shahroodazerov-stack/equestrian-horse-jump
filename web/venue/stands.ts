@@ -3,6 +3,7 @@ import {entryOf} from '../arena/entry'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
+import {floorOf,sideOf} from '../../content/small'
 import {airlight,bridgeAir,floodAir} from '../airlight'
 import {glance,outside,strips} from '../arena/glance'
 import {mast,masts} from '../arena/masts'
@@ -42,7 +43,7 @@ import {cabinet,scoreOffset,timingEnd} from '../timing'
 import {illumination} from './illumination'
 import {cells,cos,gold,instances,metal,navy,pi,plane,sin,stone,stripe,white} from './kit'
 export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
- const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,publicRows=rand(227),clothes=rand(24319)
+ const dress=c.mode===1,ring=floorOf(c),z0=dress?-30:0,W=dress?20:ring.half+1,L=dress?40:ring.south+1,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
  const shadeAt=(side:number,x:number,j:number)=>dress?1:evening?terraceLight(side,x,j):seatLight(stop.scene,side,x,j,sun,c.night)
@@ -58,13 +59,13 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
  yield
  for(let side=0;side<4;side++){
-  const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
+  const long=side%2>0,ang=side*pi/2,edge=sideOf(ring,side),w=dress?long?L:W:edge.half,d=dress?long?W:L:edge.d
   // local Z points inwards
   let st=group(structure,-sin(ang)*d,0,z0-cos(ang)*d),signs=group(sc,st.position.x,0,st.position.z);st.rotation.y=signs.rotation.y=ang
   if(!dress&&side===2){
    // Where a forecourt stands (web/arena/forecourt.ts) there is no room for the tents of before.
    if(c.circuit?.site&&stop.scene!=='glass'&&stop.scene!=='hall'&&!courted(c.circuit.site)){
-    for(const {start,finish} of enclosure(side,entryOf(c)))
+    for(const {start,finish} of enclosure(side,entryOf(c),ring))
      marquee(st,start,finish,c.circuit.site,performanceMode,guests)
    }
    continue
@@ -90,7 +91,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
   if(!dress&&stop.scene==='glass'){for(const x of cabins[side]??[])broadcasts.push(mediaBox(sc,st,x,side,c.circuit!.site,dress,performanceMode));continue}
   const rows=long?dress?8:14:dress?6:12,nBay=Math.floor(w/5.25)
   for(let b=0;b<nBay;b++){
-   let x=(b+.5-nBay/2)*10.5,roof=!c.circuit?.site&&side===1&&b>0&&b<nBay-1
+   let x=(b+.5-nBay/2)*10.5+(dress?0:edge.mid),roof=!c.circuit?.site&&side===1&&b>0&&b<nBay-1
    if(!long&&Math.abs(x)<11)continue
    const portal=b===1||b===nBay-2
    const booth=portal&&side===3&&!dress&&stop.scene==='athens'
@@ -293,7 +294,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  const weather=dress?courtFlags(sc,c,performanceMode,posts):boundary
  if(dress)judgesBoxes(structure,performanceMode)
  glazing(sc,structure,c.night,stop.scene==='hall'||stop.scene==='glass','Broadcast windows')
- if(!dress)glance(structure,performanceMode)
+ if(!dress)glance(structure,performanceMode,4,ring)
  bake(structure,true,dress?32:performanceMode?0:64)
  switchOn(sc,c.night)
  let indirect:T.Data3DTexture|undefined
@@ -332,7 +333,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  }
  const balconies=!dress&&stop.scene==='hall'?hosts():[]
  terraces(bays,guests,balconies)
- if(!dress)photographers(undefined,c.circuit?.site)
+ if(!dress)photographers(undefined,c.circuit?.site,ring)
  const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.
@@ -367,7 +368,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  // daylight footprint, including beyond the rider's shadow camera.
  if(!c.night)for(const o of tower.children)o.castShadow=false
  const spot=dress?undefined:stop.screen,high=typeof spot==='object'?spot:undefined
- const score=group(sc,relay?scoreOffset:high?.x??(spot as number|undefined)??0,high?.y??0,high?.z??z0-L-4)
+ const score=group(sc,relay?scoreOffset:high?.x??(spot as number|undefined)??0,high?.y??0,high?.z??z0-(dress?L:ring.north+1)-4)
  score.userData.courtCaster=dress
  if(relay)housing(score)
  // Each place carries the screen in its own way, see web/arena/board-house.ts.
@@ -378,7 +379,7 @@ export function* stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:bo
  }
  if(!housed)bake(score,!relay)
  // By day the stands throw their shade from the map of the whole arena alone.
- if(!dress&&!c.night&&photographed(c))outside(sc)
+ if(!dress&&!c.night&&photographed(c))outside(sc,ring)
  else if(!dress&&!performanceMode)for(const o of sc.children)if(o===structure||o.name==='Grandstand frame')o.traverse(m=>{if(m instanceof T.Mesh&&m.castShadow&&!(m instanceof T.InstancedMesh))strips(m)})
  if(relay)return {indirect,seating,weather,board:results(score,c),relay}
  const {mat:board,draw:drawBoard,tune}=ledWall(c)
