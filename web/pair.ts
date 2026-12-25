@@ -538,7 +538,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // The joint has the small turns of habit, and what he feels lays the shell back from there: horse/ears.ts.
    // Both on one thing stand close and straight up, like two fingers. One that listens alone falls out to the side, or nobody on his back could tell it from the other: from there back is only a little shorter.
    const alone=ease(clip((-e-.08)/.34))*(1-ease(clip((-mood.ears[1-j]-.45)/.35)))
-   ears[j].set((outward-.158*sx[j])*own-.20*on*sx[j]+.38*alone*sx[j],(swivel+.12*sx[j])*own+sx[j]*.02*on,(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.05*on)
+   ears[j].set((outward-.158*sx[j])*own-.20*on*sx[j]+.22*alone*sx[j],(swivel+.12*sx[j])*own+sx[j]*.02*on,(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.05*on)
    lay(shells,j,e,nod_,mood.ears[1-j])
   }
   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k+mood.nostril*(.5+.3*breath)+.5*mood.puff,0,1.6)
