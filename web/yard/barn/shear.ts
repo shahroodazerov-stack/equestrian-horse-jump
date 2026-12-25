@@ -112,9 +112,9 @@ export function fleece(l:Loose,style:number,long=.026){
    const ux=dx/far,uy=dy/far,R=blade+.004,side=b.z<0?0:2,x0=Math.min(a.x,b.x)-R,x1=Math.max(a.x,b.x)+R,y0=Math.min(a.y,b.y)-R,y1=Math.max(a.y,b.y)+R;let fell=0
    const j0=Math.max(0,Math.floor(y0/fine)),j1=Math.min(H-1,Math.ceil(y1/fine)),i0=Math.max(0,Math.floor((x0-left)/fine)),i1=Math.min(W-1,Math.ceil((x1-left)/fine))
    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
-    const x=i*fine+left-a.x,y=j*fine-a.y,u=x*ux+y*uy,v=x*-uy+y*ux;if(u<-.012||u>far+.010)continue
+    const x=i*fine+left-a.x,y=j*fine-a.y,u=x*ux+y*uy,v=x*-uy+y*ux;if(u<-.006||u>far+.010)continue
     // Along its two ends the comb leaves a thin line that stands until the next band takes it.
-    const e=Math.abs(v)/blade,w=wave[(i+3*j)&63],edge=clip((1.035-e)*blade/.0045),line=e>.86&&e<.93?.45+.35*w:1,k=4*(j*W+i)+side,want=255*edge*line*bite*clip(1+(u-.016*wave[(j*5+i*3)&63]+.004)/.010)
+    const e=Math.abs(v)/blade,w=wave[(i+3*j)&63],edge=clip((1.035-e)*blade/.0045),line=e>.86&&e<.93?.45+.35*w:1,k=4*(j*W+i)+side,want=255*edge*line*bite
     if(want>data[k]){fell+=(want-data[k])/255;data[k]=want}else if(e<.8)data[k+1]=Math.min(255,data[k+1]+(u>=0&&u<=far?90*fine/Math.max(fine,far)*3:0))
     // Over the back both sides are under the same blade.
     if(Math.abs(b.z)<.035){const o=k-side+(2-side);if(want>data[o])data[o]=want}
