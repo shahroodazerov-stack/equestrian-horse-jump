@@ -70,8 +70,9 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // comes for a jump-off, and what came of that and of the line of the next show.
   weeks(p:Plan,drill:boolean){const f=H.asked(c,m,p);if(f)note([f]);return H.weeksOf(c,m,p,drill)},
   duel(p:Plan,again=false){return H.duelOf(c,m,p,again)},
-  dueled(d:H.Duel,theirs:{faults:number,time:number},result:{status:number,score:number,time:number}){const {out,fact}=H.dueled(c,m,d,theirs,result);return {...out,facts:note([fact])}},
+  dueled(d:H.Duel,theirs:{faults:number,time:number},result:{status:number,score:number,time:number}){const {out,fact}=H.dueled(c,d,theirs,result);return {...out,facts:note([fact])}},
   line(p:Plan){return H.lineOf(c,p)},
+  ahead(p:Plan){return H.aheadOf(c,p)},
   lined(w:H.Waits,events:readonly RideEvent[]){const {list,fact}=H.lined(c,w,events);return {list,facts:note([fact])}},
   // What nobody saw coming: on arrival, before a round, when the show is over.
   sudden(when:U.When){return U.sudden(c,m,when)},

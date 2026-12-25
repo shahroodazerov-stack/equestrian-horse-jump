@@ -14,6 +14,7 @@ import {page} from '../flow'
 import {entryName} from '../format'
 import {onScreen} from '../screens'
 import {app} from '../state'
+import {steps} from '../../interface/ladder-page'
 import {strength} from '../../interface/level-page'
 import {minutes} from '../../interface/names'
 import {brief,pick} from './brief'
@@ -25,6 +26,7 @@ export function training(){
  const n=nextLesson(),groups:[string,Line[]][]=[
   [tr`Lessons`,[{act:'first',name:tr`The first minute`},...lessons.map((c,i)=>({act:'lesson'+i,name:c.name,note:passed(c)?tr`Clear`:'',first:i===n}))]],
   [tr`Five tries`,skills.map((k,i)=>({act:'exercise'+i,name:homeRide(k,110).name}))],
+  [tr`Less help`,steps()],
   [tr`Practice`,[{act:'field',name:tr`Cross-country school`},...[intro,...practice].map((c,i)=>({act:'school'+i,name:c.name})).slice(2),{act:'level',name:tr`Other riders`,note:String(strength())}]]]
  listPage({title:tr`Training`,tabs:tabs(groups.map(g=>g[0]),part,'drill',true),groups:[['',groups[part][1]]]})
 }

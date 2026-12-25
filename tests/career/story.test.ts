@@ -68,9 +68,13 @@ function paid(t:Told){
   ok.ok(pays,`${t.scene} answer ${i} says it costs ${a.cost}`)
  })
 }
+// The strength of the others in a new career, see `draft` in web/career-pages.ts. On the horse
+// of 26 nobody who starts among the riders of real life is called into the team in ten years,
+// and what is said on the day of the Nations Trophy would never be heard.
+const begins=50
 function careers(from:number,to:number){
 for(let seed=from;seed<=to;seed++){
- const run=telling({seed,level:levels[seed%3],seasons:10,forget:seed%2===0}),bySeason=new Map<string,number>(),byWeek=new Map<number,{home:number,there:number}>()
+ const run=telling({seed,level:levels[seed%3],seasons:10,field:begins,forget:seed%2===0}),bySeason=new Map<string,number>(),byWeek=new Map<number,{home:number,there:number}>()
  for(const s of run.said){
   const t=s.told,key=seasonOf(s.at)+' '+t.scene;bySeason.set(key,(bySeason.get(key)??0)+1);spokenAll++
   if(t.scene!=='dream')ok.ok(t.found.facts.length&&t.found.facts.every(f=>f&&f.k&&f.at<=s.at),t.scene+' speaks from facts')
@@ -279,6 +283,8 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   brings('thefourth',f,theday,[1])
   // The same evening, for somebody who had not wanted to know the number at the gate.
   f.facts.push({k:'said',at:stamp(1,20),scene:'lastone',who:'hanneke',answer:1,take:0});brings('thefourth',f,theday,[2])}
+ // All three clear before you: a rail of yours would not count.
+ {const c=known(memory());round(c,{week:8,place:'london'});brings('lastone',c,now({week:20,where:'gate',cls:{cls:'nations',tall:150,stage:0,day:5} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[0],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[0],out:[false]}]} as unknown as Moment['side']}),[1])}
  // Two of the team are round and the third fell off. She is the last to go.
  const c=known(memory());round(c,{week:8,place:'london'});brings('lastone',c,now({week:20,where:'gate',cls:{cls:'nations',tall:150,stage:0,day:5} as unknown as Moment['cls'],show:{place:'rome',level:4},side:{before:3,mates:[{n:'Anna Berg',f:[4],out:[false]},{n:'Joris Vermeer',f:[0],out:[false]},{n:'Tessa Vang',f:[12],out:[true]}]} as unknown as Moment['side']}),[3])
 }
