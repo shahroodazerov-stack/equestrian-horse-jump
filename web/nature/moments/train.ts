@@ -67,8 +67,10 @@ export const train:Plan={
       const s=k*gap,age=(out-s)/V,rare=k%9===0,some=k%3===0,life=rare?52:some?19:8.5;if(age>52)break;if(age>life||age<0)continue
       const l=luck(k,1),l2=luck(k,2),l3=luck(k,3),hard=.72+.56*noise(k*.09,2.7),up=1-Math.exp(-1.25*age),R=.42+1.75*up*hard+.40*age**.88,on=1.8*(1-Math.exp(-2.2*age))
       place(s+on+(l3-.5)*R*.5,(l-.5)*R*.75,chimney[1]-.15+4.4*up*hard+.34*age+(l2-.5)*R*.55,a);const g=drift(age);a.x+=wind.x*g;a.z+=wind.y*g
+      // Half way over the fireman puts coal on: from there the smoke stands before a pale sky, and white would be lost in it.
+      const fired=1-.86*hill(s,370,460)
       const thin=Math.exp(-age/(rare?17:some?9:6))*(1-hill(age,life*.55,life))*(1-(rare?.62:.25)*hill(age,3,13))
-      smoke.puff(a.x,a.y,a.z,R*1.25,age<1?age*.55:.55+1.6*(1-Math.exp(-(age-1)*.16))+.05*age,l,.97*thin*Math.min(1,.55+age*3),.16+.84*hill(age+2.2*noise(k*.17,9.1),.5,4.2)*(.62+.38*l2))
+      smoke.puff(a.x,a.y,a.z,R*1.25,age<1?age*.55:.55+1.6*(1-Math.exp(-(age-1)*.16))+.05*age,l,.97*thin*Math.min(1,.55+age*3),.16+.84*hill(age+2.2*noise(k*.17,9.1),.5,4.2)*(.62+.38*l2)*fired)
      }
      // Before the engine comes the smoke that it pushes through the tunnel, and it goes on breathing out for a while.
      for(let k=0;k<(low?8:26);k++){const s=-46+k*3.4,age=(S-s)/V;if(age<0||age>9)continue;const l=luck(k,5),l2=luck(k,6),R=1.5+1.25*age**.8;place(line.mouth+1+5*(1-Math.exp(-.6*age))+(l-.5)*3,(l2-.5)*(2+1.6*age),4.4+2.2*l+1.15*age,a);const g=drift(age);a.x+=wind.x*g;a.z+=wind.y*g;smoke.puff(a.x,a.y,a.z,R*1.3,.5+.30*age,l,.80*Math.min(1,age*2)*(1-hill(age,3,9)),.55+.4*l2)}

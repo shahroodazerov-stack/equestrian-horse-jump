@@ -47,7 +47,9 @@ export function viaduct(r:Relief,line:Line,low:boolean){
     if(!low){const g=1+.62/a,X0=m+(x0-m)*g,X1=m+(x1-m)*g,Y0=spring+(y0-spring)*g,Y1=spring+(y1-spring)*g,A=q(x0,(half+.07)*e,y0),B=q(x1,(half+.07)*e,y1),D=q(X1,(half+.07)*e,Y1),E=q(X0,(half+.07)*e,Y0),t=.86+.30*noise(i*7.1+j*1.9,e+3),w=j*a*Math.PI/n;if(e<0)quad(A,B,D,E,L.stucco,cope,[w,0,w+1.1,0,w+1.1,.6,w,.6],t);else quad(B,A,E,D,L.stucco,cope,[w+1.1,0,w,0,w,.6,w+1.1,.6],t)}
    }
    // Under the arch: dark towards the springing, a little light from below in the crown.
-   quad(q(x0,-half,y0),q(x0,half,y0),q(x1,half,y1),q(x1,-half,y1),L.rubble,schist,[-half,x0,half,x0,half,x1,-half,x1],.60+.10*Math.sin((j+.5)/n*Math.PI))
+   // The courses are measured along the curve, or they smear where it stands upright.
+   const c0=s0+i*span+j*a*Math.PI/n,c1=c0+a*Math.PI/n
+   quad(q(x0,-half,y0),q(x0,half,y0),q(x1,half,y1),q(x1,-half,y1),L.rubble,schist,[-half,c0,half,c0,half,c1,-half,c1],.60+.10*Math.sin((j+.5)/n*Math.PI))
   }
  }
  // Piers: slender, a little wider with every metre down. Every eighth is a broad one that could stand alone.
