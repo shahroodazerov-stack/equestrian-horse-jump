@@ -1,5 +1,6 @@
 // The part of photo.mjs that runs in the page: a round by a scripted rider in one of the
 // arenas, and the prints of it, made by the code of the game (web/career/photos).
+import {Raycaster,Vector3,type Object3D} from 'three'
 import {gameView} from '../../web/scene'
 import {nearSettled} from '../../web/near-trees'
 import {travel} from '../../web/travel'
@@ -30,7 +31,7 @@ export async function open(canvas:HTMLCanvasElement){
  // rider=stop takes all pace away from a timid horse before the third fence, as in
  // tools/shoot/scripted.ts. rider=fall is a hot horse and somebody without a seat: at
  // site 4 on version 26 seeds 22 and 39 end on the ground. `only` picks one of the pictures, `turn` where the list of places begins.
- w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,past=[],low,evening=false,only,turn=0,fast=0,frames=5,course,want}:{past?:Style[],course?:Course,want?:{kind?:string,num?:string,clear?:boolean},frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
+ w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,past=[],low,evening=false,only,turn=0,fast=0,frames=5,course,want,who}:{who?:boolean,past?:Style[],course?:Course,want?:{kind?:string,num?:string,clear?:boolean},frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
   const name=[course?course.id+course.name:site,k,mount,low,evening].join(),preset=presets[low?'performance':'cinematic'],c:Course=course??visit(coursesAt(site)[k],site,mount,stops[site].sand,false,evening)
   if(name!==key){await travel(c);view.prepare(c,mount%3,preset.low,preset.rich,false,preset);key=name}
   view.resize(1);view.optics.still=true
@@ -54,6 +55,8 @@ export async function open(canvas:HTMLCanvasElement){
    await nearSettled();await new Promise(requestAnimationFrame)
    steps=make(frames);n=steps.next();while(!n.done)n=steps.next()
    if(!n.value){out.push({i,shot,none:true});continue}
+   // What stands between the lens and the pair, by its name, nearest first.
+   if(who){const {at}=n.value.place,g=view.actor.root.position,seen=new Set<string>();for(let u=-1.2;u<=1.2;u+=.1)for(const y of [.7,1.3,1.9,2.5]){const from=new Vector3(...at),to=new Vector3(g.x+u*Math.cos(.7),y,g.z+u*Math.sin(.7)),ray=new Raycaster(from,to.clone().sub(from).normalize(),.3,from.distanceTo(to)-1.4);for(const h of ray.intersectObject(view.scene,true).slice(0,2)){let o:Object3D|null=h.object;const path:string[]=[];while(o){path.unshift(o.name||o.type);o=o.parent}seen.add(path.join('/')+' '+h.point.toArray().map(v=>v.toFixed(1)).join())}}console.log('WHO',[...seen].slice(0,12).join(' | '))}
    not.push(n.value.place.style);const print=cutOut(canvas,n.value.cut),b=(await jpeg(print))!,data=new Uint8Array(await b.arrayBuffer());let s='';for(const v of data)s+=String.fromCharCode(v)
    out.push({i,shot,text:caption(shot),kind:shot.kind,tick:shot.tick,style:n.value.place.style,room:+n.value.place.room.toFixed(2),fov:+n.value.fov.toFixed(1),bytes:b.size,data:btoa(s)})
   }
