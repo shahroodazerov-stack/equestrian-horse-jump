@@ -48,10 +48,11 @@ export function rideAway(){
 // Seconds since the finish, for the board that comes over this picture.
 export const since=()=>out?.at??-1
 const stop=()=>{out=undefined;shot=undefined;app.view.lend();app.view.optics.side=0;results()}
-// A press that was still meant for the ride does not take the moment away.
-export const goOn=()=>{if(out&&out.at>.7)stop()}
+// A press that was still meant for the ride does not take the moment away, unless its key can
+// mean only one thing.
+export const goOn=(sure=false)=>{if(out&&(sure||out.at>.7))stop()}
 
-onScreen('away',{open:goOn,frame(now,dt){
+onScreen('away',{open:()=>goOn(),frame(now,dt){
  const run=app.run,s=run.s;if(!out)return
  if(document.hidden)return
  carry+=Math.min(dt,.1)*120

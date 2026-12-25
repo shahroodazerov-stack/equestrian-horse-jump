@@ -57,7 +57,7 @@ function lines():[Line[],Line[]]{
  const day=nextLesson()<0||app.disk.rides.some(r=>r.c.circuit)
  const ride={...now(),film:'ring'}
  return [[...(riding()?[own,ride]:[ride,own.act==='career'?own:{act:'career',name:tr`New career`}]),...(day?[{...todayLine(true),pic:String(today(dayOf()).site)}]:[]),{act:'circuit',name:tr`Grand Prix`,fact:counted(stops.length,'show'),film:'ring'}],
-  [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
+  [{act:begun?'resume':'comp',name:tr`Championships`,fact:begun||tr`Jumping, dressage, eventing`,pic:'champions'},{act:'trails',name:tr`Cross-country`,fact:counted(trails.length,'course'),pic:'land-'+wild.id},{act:'train',name:tr`Training`,fact:tr`Lessons, single fences`,pic:'dressage'},{act:'duel',name:tr`Two riders`,fact:tr`One computer, in turns`,film:'ring'},{act:'stable',name:tr`Stable`,fact:tr`Horses, tack, colours`},...(last?[{act:'archive',name:tr`Replays`,fact:tr`Last eight rounds`,pic:at(last)||'night'}]:[]),{act:'settings',name:tr`Settings`}]]
 }
 // Who is at the upper right: the rider of the career with the horse of this show, or the pair
 // of the last ride.
@@ -66,7 +66,7 @@ function pair(){
  return y?{p:{name:y.name,team:y.team},with_:K.ticket(life!)?.horse?.name??tr`Season ${life!.season}`}:{p:entrant(),with_:entryName(quickCourse(),app.horse)}
 }
 export function front(){
- giveBack()
+ giveBack();app.duel=undefined
  const first=fresh(),[big,rest]=first?[[{act:'lesson',name:tr`Ride`,film:'ring'}],[{act:'settings',name:tr`Settings`}]]:lines(),{p,with_}=pair()
  ui.innerHTML=`<div class="cover home stage${first?' firsthour':''}"><img class="ground" alt="" hidden><header>${mark()}${first?'':`<p class="pair">${teamFlag(p.team)}<b>${rider(p.name)}</b><span>${with_}</span></p>`}</header><nav class="modes" aria-label="${tr`Main menu`}">${big.map(line).join('')}<hr>${rest.map(l=>line(l).replace('<button','<button class="less"')).join('')}</nav><footer class="bar"><p id="fact" role="status"></p><div class="legend"><span>${legend.more}</span>${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></footer></div>`
  announce(tr`${game}. Main menu.`)

@@ -28,7 +28,7 @@ import {recordOf} from './records'
 import {dayRidden} from './today-page'
 import {chooses} from './tack'
 import {task} from './ladder-page'
-import {seenAt,takeSoon} from './taken'
+import {gateOf,seenAt,takeSoon} from './taken'
 import {alive,fly,hold,relay,standsBuilt} from './before-scene'
 import './stage.css'
 import './before.css'
@@ -85,8 +85,8 @@ const foot=()=>`<div class="actions">${rows()}</div><div class="legend prompts t
 export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c)
  // An arena that is built already stands there with the page. No still between.
- const there=standsBuilt()&&!low(),horse=entryName(c,app.horse),own=seenAt('before',pic,horse)
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${own?.5:horseAt(pic)}" src="${own??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
+ const there=standsBuilt()&&!low(),horse=entryName(c,app.horse),own=seenAt('before',pic,horse),gate=own??gateOf(pic)
+ ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${gate?.5:horseAt(pic)}" src="${gate??`./venues/${pic}.webp`}"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:`<div class="word">${task()}</div>`}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
  // As soon as the crane stands there, before the line has been drawn, this place has its picture.
  const mine=++seen,look=()=>{if(mine!==seen||!ui.querySelector('.before'))return;if(alive())takeSoon('before',pic,horse,0,alive);else setTimeout(look,60)}

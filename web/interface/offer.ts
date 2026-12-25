@@ -50,7 +50,7 @@ export function offer(s:State):Row{
  const c=app.course,q=app.round,out=app.outcome
  const once=s.fence?fenceAgain.ride(s.fence.n):'',fence:Offer|undefined=once?{act:once,text:tr`Fence ${s.fence!.name} again`}:undefined
  // A jump-off is ridden again by itself, and the round before it stands. Or the class, from its first round.
- const again:Offer={act:'start',text:out?.first?tr`Jump-off again`:tr`Ride again`},whole:Offer|undefined=out?.first&&{act:'again',text:tr`Both rounds again`}
+ const again:Offer={act:'start',text:out?.first?tr`Jump-off again`:tr`Ride again`},whole:Offer|undefined=out?.first&&{act:'again',text:tr`Both rounds`}
  const pick=():Row=>{
   if(app.lessonAt>=0){
    const next=app.lessonAt+1

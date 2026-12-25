@@ -22,7 +22,7 @@ type Chase={leader:Leader,posts:Post[],at:number[]}
 let chase:Chase|undefined,gap:{by:number,until:number,clock?:boolean}|undefined,taken=-1
 
 function leaderNow():Leader|undefined{
- const guest=guestIn(app.course);if(guest)return {name:guest.short,time:guest.time}
+ const guest=guestIn(app.course);if(guest)return {name:guest.short,time:guest.time,...(guest.faults?{faults:guest.faults}:{})}
  if(app.ghost)return {name:tr`Your best round`,time:app.ghost.record.result.time,own:true}
  if(app.target===undefined)return
  if(app.course.entry){

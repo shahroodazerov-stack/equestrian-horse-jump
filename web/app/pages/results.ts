@@ -17,7 +17,8 @@ import {btn} from '../../ui'
 import {Ride} from '../../vault'
 import {ceremony} from '../../show/honour/stage'
 import {page} from '../flow'
-import {entrant,entryName,table,teamFlag} from '../format'
+import {dueling,entrant,entryName,table,teamFlag} from '../format'
+import {against} from '../../interface/duel-page'
 import {drawn,dueFrame} from '../loop'
 import {canDraw} from '../preview'
 import {onScreen} from '../screens'
@@ -25,6 +26,7 @@ import {app,type Outcome} from '../state'
 import {career} from './career'
 const season=()=>app.disk.career?.season??1
 export const rivals=()=>{
+ if(dueling())return against()
  // The class of the day has a field of its own, drawn from its date.
  const day=todayField();if(day)return field(day.day.course,app.horse,day.day.n,day.day.off,day.level)
  if(isFirstClass(app.course))return starters(strength())
@@ -47,7 +49,7 @@ export function classResult(r:{status:number,score:number,time:number}):Outcome{
  if(first){me={...first.line,off:{faults:done?r.score:99,time:r.time}};app.grandPrix=undefined}
  rows.push(me)
  const place=me.out?0:placed(rows),career=app.disk.career??={season:1,cash:0,places:{}},old=career.places[of.id]
- if(place&&!todayField()&&(!old||place<old))career.places[of.id]=place
+ if(place&&!todayField()&&!dueling()&&(!old||place<old))career.places[of.id]=place
  return {rows,place,waiting:false,class:of,...(first?{first:{...first,off:app.course}}:{})}
 }
 export function fieldReport(ride:Ride){

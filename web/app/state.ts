@@ -14,6 +14,7 @@ import {firstView} from '../present'
 import {Run} from '../run'
 import {gameView} from '../scene'
 import {type Line} from '../show'
+import type {Duel} from '../interface/duel'
 import {type Set as StableSet} from '../stable-set'
 import {carried} from '../stride'
 import {el} from '../ui'
@@ -30,6 +31,7 @@ export const endings=[tr`Riding`,tr`Complete`,tr`Disobedience limit`,tr`Wrong fe
 export type Outcome={rows:Line[],place:number,waiting:boolean,class:Course,first?:{course:Course,line:Line,off:Course}}
 // Everything that more than one part of the flow reads or changes.
 export type State={
+ duel:Duel|undefined
  region:number
  withGhost:boolean
  ghost:Ghost|undefined
@@ -200,7 +202,7 @@ export const app:State={
  bowStart:0,
  earned:[],
  outcome:undefined,
- grandPrix:undefined,
+ grandPrix:undefined,duel:undefined,
  ceremony:undefined!,
  ceremonyStart:0,
  reel:undefined,

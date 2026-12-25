@@ -29,6 +29,10 @@ function forget(key:string){const k=known.get(key);if(k)URL.revokeObjectURL(k.ur
 const keyOf=(kind:Kind,place:string)=>kind+' '+place
 // Only with the horse it is about: another one would be the mistake this file is here for.
 export const seenAt=(kind:Kind,place:string,horse:string)=>{const k=known.get(keyOf(kind,place));return k&&k.horse===horse?k.url:undefined}
+// The ring from the crane without anybody in it, as it comes with the game: for the first time
+// somewhere, when there is no picture of his own yet. tools/shoot/journey.mjs makes them.
+const bare=['5']
+export const gateOf=(place:string)=>bare.includes(place)?`./venues/gate-${place}.webp`:undefined
 // A picture that was never drawn is black all over.
 const eye=typeof document==='undefined'?undefined:document.createElement('canvas')
 function dark(b:ImageBitmap){
