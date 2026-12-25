@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
+import {rand} from './mesh'
 import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import {filmOf,patchwork,patchesOf} from './hide'
@@ -26,6 +27,25 @@ function spared(g:T.BufferGeometry,base:number){
  g.setIndex(new T.BufferAttribute(new Uint32Array(clear(all)),1));if(lite)g.userData.lite=new T.BufferAttribute(new Uint32Array(clear(lite.array)),1)
  return left
 }
+// Fifteen plaits by one hand are alike, and by no hand the same: one thick and one thin, one turned in too far, one that has slipped a
+// little, one that sits lower. As they come from the file they were beads on a string. Each is changed round its own middle, most at its
+// head and not at all where its hair leaves the neck, so nothing opens.
+function uneven(list:T.BufferGeometry[]){
+ const n=15,a=.507,b=1.030,at=(i:number)=>a+(b-a)*(i/(n-1))**.97,of=(x:number)=>{let i=0;while(i<n-1&&x>(at(i)+at(i+1))/2)i++;return i},mid=Array.from({length:n},()=>[0,0,0,0]),main=list[0].attributes.position
+ const r=rand(1733),own=mid.map(()=>({size:.84+.34*r()**.8,deep:.86+.34*r(),turn:(r()+r()-1)*.55,along:(r()+r()-1)*.0034,down:(r()+r()-1)*.0036-.0008}))
+ for(let i=0;i<main.count;i++){const x=main.getX(i),y=main.getY(i),z=main.getZ(i);if(x>1.05||z<.008)continue;const m=mid[of(x)];m[0]+=x;m[1]+=y;m[2]+=z;m[3]++}
+ for(const g of list){const p=g.attributes.position
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i);if(x>1.05)continue
+   const k=of(x),m=mid[k],o=own[k];if(!m[3])continue
+   const cx=m[0]/m[3],cy=m[1]/m[3],cz=m[2]/m[3],dx=x-cx,dy=p.getY(i)-cy,dz=p.getZ(i)-cz,far=Math.hypot(dx,dy)/.0205,held=Math.max(0,1-far**3)
+   if(!held)continue
+   const s=1+(o.size-1)*held,u=o.turn*held,c=Math.cos(u),q=Math.sin(u)
+   p.setXYZ(i,cx+s*(dx*c-dy*q)+o.along*held,cy+s*(dx*q+dy*c)+o.down*held,cz+dz*(dz>0?1+(o.deep-1)*held:1))
+  }
+  p.needsUpdate=true
+ }
+}
 export function loadHair(){
  return pending??=Promise.all([
   // The loose hair, and what is sewn or grows singly: plaits, thread, feelers.
@@ -36,6 +56,7 @@ export function loadHair(){
     const {part,base}=o.geometry.userData as {part:Part,base:number}
     parts.set(part,{geometry:o.geometry,base:/^(plaits|thread|wisps)$/.test(part)?spared(o.geometry,base):base})
    })
+   if(file==='plaits')uneven((['plaits','thread','wisps'] as const).flatMap(k=>parts.get(k)?.geometry??[]))
   }),
   (async()=>{
    const img=new Image();img.src='./horse/strands.webp';await img.decode()
@@ -82,11 +103,11 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     ${scale===1&&!ribbon?`// The hair of a tail lies round in its wisp and not flat. What stands off leaves the wisp in a wide
     // bow, away from the tail, and the air plays with it.
     // Below nought it is a whole wisp that flies, and its strands stay together.
-    bool pack=shape.y<0.;float own=pack?place.x*1.7:place.w*31.,keeps=pack?.30:1.,bow=abs(shape.y)*(1.-.93*wet)*f*f,round;c.w*=1.-.76*smoothstep(.40,1.,position.x);
+    bool pack=shape.y<0.;float own=pack?place.x*1.7:place.w*31.,keeps=pack?.30:1.,bow=abs(shape.y)*(1.-.93*wet)*f*f,round;c.w*=1.-.88*smoothstep(.38,.96,position.x);
     kin=place.y*(1.-.45*grow)+.62*grow*sin(f*(3.+5.*fract(place.w*7.31))+place.w*44.);
     // Where water holds a wisp together it is a round string, thick as a finger at the hocks and pointed at its end.
     near_=1.-wet*(.60*smoothstep(.05,.40,f)+.30*smoothstep(.45,.95,f));round=sqrt(max(0.,1.-kin*kin*.8));
-    over=c.w*1.1*kin*near_+(1.-.9*wet)*(.0032*grow*sin(f*(11.+9.*place.w)+place.w*50.)+.0050*pow(fract(place.w*3.77),6.)*grow*sin(f*(34.+20.*place.w)+place.w*9.)+.0105*grow*sin(f*(3.5+6.*fract(place.w*5.71))+place.w*63.))+bow*(.040*place.y*keeps+.026*sin(f*6.+own)+.016*out4.w*sin(own*3.1));
+    over=c.w*1.1*kin*near_+(1.-.9*wet)*(.0032*grow*sin(f*(11.+9.*place.w)+place.w*50.)+.0050*pow(fract(place.w*3.77),6.)*grow*sin(f*(34.+20.*place.w)+place.w*9.)+.0105*grow*sin(f*(3.5+6.*fract(place.w*5.71))+place.w*63.)*(1.+1.2*step(.88,fract(place.w*2.39))))+bow*(.040*place.y*keeps+.032*sin(f*6.+own)+.016*out4.w*sin(own*3.1));
     up=.003+c.w*.85*place.z*round*near_+(1.-.9*wet)*.0028*grow*sin(f*13.+place.w*23.)+bow*(.026+.030*place.z*keeps+.014*sin(f*7.+own*.55)+.018*out4.w);
     // The short hair of the dock grows out to both sides of it and lies over the long hair, down like a fountain.
     if(shape.x<.25){float x=position.x,away=shape.x*1.36*(1.-.8*wet)*(x-.52*x*x);
@@ -103,7 +124,7 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     ${ribbon?`// The band lies along the skin and turns only half way to the eye.
     across*=dot(across,B)<0.?-1.:1.;return p+normalize(mix(B,across,.35))*position.y*c.w*1.25*(1.-.45*wet)*(1.-.5*smoothstep(.4,1.,position.x));`:''}
     if(drop)return p+across*position.y*(.0006+${scale===1?'.0021':'.0015'}*wet*pow(position.x,1.4)*sqrt(max(0.,1.-pow(position.x,9.))));
-    return p+across*position.y*max(${scale===1&&!ribbon?'.00042':'.00026'}*shape.z*(1.-.7*f*f*f),px*${scale===1&&!ribbon?'.58*(1.+.5*wet)*(1.-.50*smoothstep(.55,1.,position.x))':'.58*(1.+.5*wet)*(1.-.60*smoothstep(.5,1.,position.x))'});}`
+    return p+across*position.y*max(${scale===1&&!ribbon?'.00042':'.00026'}*shape.z*(1.-.7*f*f*f),px*${scale===1&&!ribbon?'.58*(1.+.5*wet)*(1.-.42*smoothstep(.62,1.,position.x))':'.58*(1.+.5*wet)*(1.-.60*smoothstep(.5,1.,position.x))'});}`
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
 // holds the bun. below: single hairs lie on it, so it is the dark ground between them. It says
@@ -123,7 +144,7 @@ export function hairMaterial(o:Options){
   if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}
   if(o.strand)Object.assign(shader.uniforms,{curves:o.strand.curves,eye:o.strand.eye})
   // How far the rain has got (web/light/soak.ts sets it, nought when it is dry).
-  shader.vertexShader=`uniform vec4 soakNow;varying float wet_;varying vec2 lockAt;varying vec4 lockOf;${o.scalp?'varying vec3 netAt;':''}${o.below?'varying float bed_;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x);').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+  shader.vertexShader=`uniform vec4 soakNow;varying float wet_;varying vec2 lockAt;varying vec4 lockOf;${o.scalp?'varying vec3 netAt;':''}${o.below?'varying float bed_;':''}${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x)'+(loose?'*mix(1.,shape.w,.85*tress_)':'')+';').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
    wet_=smoothstep(.12,.60,soakNow.x);
    ${o.scalp?'netAt=position;':''}
    ${o.sway?'under_=position.x-.497+.2*max(0.,1.65-position.y);':''}
@@ -223,7 +244,7 @@ export function hairMaterial(o:Options){
    vec3 inner_=pow(max(hairDye,vec3(0.)),vec3(.58));
    ${o.scalp?'':'{float l_=dot(hairDye,vec3(.3,.6,.1)),k_=smoothstep(.010,.055,l_);inner_=mix(vec3(1.08,.98,.93)*pow(max(l_,0.),.58)*.72,inner_,k_);}'}
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${loose?'mix(.14+3.9*pow(lockOf.r,6.),.38+.80*lockOf.r*lockOf.r,lockOf.a)*.5*':o.strand?.scale?'.3*':''}${tail?'roll_*(.55+7.*pow(lockOf.r,4.5))*1.5*':''}(1.+2.4*wet_)*${o.strand?.scale&&!o.strand.ribbon?'vec3(.0104,.0086,.0079)':'vec3(.0112,.0102,.0092)'}*(f0.x+.2*f0.y)*f0.z+inner_*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0100,.0055,.0030)*smoothstep(.30,1.,lockOf.g))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(${loose?'mix(.14+3.9*pow(lockOf.r,6.),.38+.80*lockOf.r*lockOf.r,lockOf.a)*.5*':o.strand?.scale?'.3*':''}${tail?'roll_*(.55+7.*pow(lockOf.r,4.5))*1.5*':''}(1.+2.4*wet_)*${o.strand?.scale&&!o.strand.ribbon?'vec3(.0104,.0086,.0079)':'vec3(.0112,.0102,.0092)'}*(f0.x+.2*f0.y)*f0.z+inner_*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;${o.strand?'R.directDiffuse+=L.color*'+(tail?'(hairDye*.42+(1.-wet_)*vec3(.0170,.0088,.0044)*smoothstep(.22,1.,lockOf.g)*(.35+1.5*lockOf.r))':'hairDye*.36')+'*pow(saturate(-dot(L.direction,V)),3.)*(.25+.75*smoothstep(.15,.95,lockOf.g));':''}}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`
@@ -249,7 +270,7 @@ export function hairMaterial(o:Options){
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
  // of what a single strand would mirror is lost on the next.
- m.customProgramCacheKey=()=>'hair-18'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
+ m.customProgramCacheKey=()=>'hair-23'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,!!o.below,...(o.pied?['pied']:[]),...(o.thin?['thin']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
 // The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
@@ -302,7 +323,8 @@ export function single(color:T.ColorRepresentation,kept=1){
  m.customProgramCacheKey=()=>'single-hair-3'+(kept<1?kept.toFixed(3):'')
  return m
 }
-export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean,how?:boolean){
+export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean,how?:boolean,enough?:number){
+ // enough: how many single hairs at most, for a place where six of them stand about (the yard).
  // Who does not say how much he can draw (the yard) keeps the cards, the forelock too.
  const low=how??true,few=how===true
  const mane=new T.Group();mane.name='Mane';root.add(mane);fur(mane,horse)
@@ -334,7 +356,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
    const a=palette[i%palette.length].clone().lerp(dye,.35).lerp(streak,.22*r()**2).multiplyScalar((.62+.36*r())*(brush?1.7:1))
    return [a,a.clone().lerp(new T.Color(tip),Math.min(1,(pale?.35:.22)*(.5+r())*(1+1.5*own.bleach)))]
   // Nobody pulls the mane of a heavy horse with hair on its heels as short.
-  },rust,sunned:pale?.30:.05+.13*own.bleach,mixed:body.silver&&!patches.length?[...palette,streak,streak,new T.Color(0x3d3e44),new T.Color(0x55565c)]:undefined},long||brush?1:1+1.1*bodyOf(horse.skeleton).feather,low)
+  },rust,sunned:pale?.30:.05+.13*own.bleach,mixed:body.silver&&!patches.length?[...palette,streak,streak,new T.Color(0x3d3e44),new T.Color(0x55565c)]:undefined},long||brush?1:1+1.1*bodyOf(horse.skeleton).feather,low,enough)
   if(low)brow=hairy;else return {mane,plaited,set:(t:number,speed:number,sweep:number,_touch:number,ride?:Stride)=>hairy.set(t,speed,sweep,ride)}
  }
  const mat=hairMaterial({root:dye,tip:end,sway,pied}),depth=hairDepth(),styles={pulled:['mane','forelock'],long:['long','lock'],hogged:['hogged']} as Record<string,Part[]>
