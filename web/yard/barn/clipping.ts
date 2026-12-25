@@ -21,7 +21,7 @@ export const feel={
  light:.36,                   // slower than this over a ticklish place is gentle, in metres a second
  hasty:1.25,                  // faster than this the comb rides up and leaves lines
  sniff:2.0,                   // seconds with the nose at the thing until he knows it
- offer:.66                    // so much of one side, and the groom offers to do the rest
+ offer:.55                    // so much of one side, and the groom offers to do the rest
 }
 export type ClipSay='against'|'tickle'|'itch'|'afraid'|'knows'|'offer'
 export type Clipping=ReturnType<typeof clipping>
