@@ -216,7 +216,7 @@ const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
    ${low?`// Without smoothed edges a blade of two or three pixels is only a speck. The painted turf does better there.
    len*=smoothstep(3.,8.,len/max(pix*away,1e-4));`:''}
    // How far the blade leans, as an angle to each side.
-   vec2 B=o*mix(.16,.22+.40*ringed,tuss)+from*tuss*${ring.kind==='stalk'?'.30':'.85'}+(h.yz-.5)*${ring.kind==='stalk'?'.34':'mix(1.05,.42,tuss)'};B*=(.72+1.2*min(len,.5))*(1.+.45*dead*${ring.kind==='stalk'?'0.':'1.'});B=mix(B+nap_*.62,o*1.12,rosette);${ring.kind==='stalk'?'':'B=mix(B,line_*(1.25+.5*(h.w-.5))+(h.yz-.5)*.7,.72*trod_*(1.-rosette))+normalize(from_+1e-4)*coarse_*.55;'}
+   vec2 B=o*mix(.16,.22+.40*ringed,tuss)+from*tuss*${ring.kind==='stalk'?'.30':'.85'}+(h.yz-.5)*${ring.kind==='stalk'?'.34':'mix(1.05,.42,tuss)'};B*=(.72+1.2*min(len,.5))*(1.+.45*dead*${ring.kind==='stalk'?'0.':'1.'});B=mix(B+nap_*.36,o*1.12,rosette);${ring.kind==='stalk'?'':'B=mix(B,line_*(1.25+.5*(h.w-.5))+(h.yz-.5)*.7,.72*trod_*(1.-rosette))+normalize(from_+1e-4)*coarse_*.55;'}
    vec2 at_=at+off;float g2=gustAt(at_,clock),beat=clock*(2.5+1.9*h.x)+h.y*6.283-dot(at_,breath.xy)*1.25;
    B+=(breath.xy*g2*(1.+.34*sin(beat))+vec2(-breath.y,breath.x)*g2*.20*sin(beat*1.31+1.))*(.10+1.9*min(len,.55));
    // A gust shows its way over the land: bowed blades turn their bright side up.
