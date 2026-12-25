@@ -109,6 +109,10 @@ add('one','sight','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was looking at it
 add('one','trust','',f=>tr`${f.what} at ${f.fence}. ${f.horse} does not trust it. Jump an easy one first.`)
 add('one','rider','',f=>tr`${f.what} at ${f.fence}. You were not back in the saddle. Sit for three strides, then ride.`)
 add('one','heat','',f=>tr`${f.what} at ${f.fence}. ${f.horse} was too hot. Soften the hand before the turn.`)
+// A fault whose numbers are missing: a stop has no take-off to measure. It is named all
+// the same, or she would talk about a rail that stayed.
+add('one','','why',f=>tr`${f.what} at ${f.fence}. ${f.why}`)
+add('one','','',f=>tr`${f.what} at ${f.fence}.`)
 // A rail that shook and stayed.
 add('luck','','touched',f=>tr`${f.fence} rattled. ${f.touched} lower and it falls. ${f.why}`)
 add('luck','','',f=>tr`${f.fence} rattled and stayed. ${f.why}`)
@@ -229,8 +233,9 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  const pattern=(q:ReturnType<typeof weigh>[number])=>new Set(q.jumps.map(j=>j.index)).size
  for(const q of fault){
   const first=q.jumps[0],n=pattern(q)
-  plain(n>1?q.jumps:[first],{},...(n>1?[['many',on(q.matter)]] as [Kind,Matter][]:[]),['one',on(q.matter)])
+  plain(n>1?q.jumps:[first],{},...(n>1?[['many',on(q.matter)]] as [Kind,Matter][]:[]),['one',on(q.matter)],['one',''])
  }
+ const unnamed=a.jumps.filter(j=>j.faults&&!matters[j.why]).sort((x,y)=>y.faults-x.faults)[0];if(unnamed)plain([unnamed],{},['one',''])
  const lucky=a.jumps.filter(j=>j.word==='lucky'&&!j.faults)
  const luck=()=>{
   if(lucky.length>1){const m=top.find(q=>q.jumps.some(j=>lucky.includes(j))),why=m?.jumps.find(j=>lucky.includes(j))??lucky[0];plain(lucky,{why:instead(why.why)},['lucks',''])}
