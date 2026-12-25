@@ -11,19 +11,28 @@ import * as T from 'three'
 import {clip} from '../mesh'
 
 export const CHEST='Chest'
+// Four more joints between cannon and hoof: fetlock.ts turns them, Foot stays the hoof alone.
+export const legs=['LH','LF','RH','RF'],PASTERN='Pastern'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Shares of the weight of Spine that go to the front and to the back at this place.
 export const share=(x:number)=>[.92*smooth((x-.06)/.32),.92*smooth((-.05-x)/.38)] as const
+// How much of the weight of Foot goes to the Pastern here: nothing on the horn, all of it four
+// centimetres above the hairline, which falls away towards the heel (coronet in hide.ts).
+export const abovehoof=(x:number,y:number)=>smooth((y-.068-.30*(x-(x>0?.699:-.710)))/.042)
 const done=new WeakSet<object>()
 
-// Adds the joint to a skeleton. It rests where all joints rest.
+// Adds the joints to a skeleton. They rest where all joints rest.
 export function limber(skeleton:T.Skeleton){
  const at=skeleton.bones.findIndex(b=>b.name==='Spine')
  if(skeleton.bones.some(b=>b.name===CHEST)||at<0)return skeleton
- const chest=new T.Bone();chest.name=CHEST;skeleton.bones[at].parent?.add(chest)
  // A copied skeleton shares its list of inverses with the model it came from, so the list
  // is made anew. The list of bones is its own.
- skeleton.bones.push(chest);skeleton.boneInverses=[...skeleton.boneInverses,skeleton.boneInverses[at].clone()];skeleton.init()
+ skeleton.boneInverses=[...skeleton.boneInverses]
+ for(const [name,like] of [[CHEST,'Spine'],...legs.map(l=>[l+PASTERN,l+'Foot'])]){
+  const k=skeleton.bones.findIndex(b=>b.name===like);if(k<0)continue
+  const b=new T.Bone();b.name=name;skeleton.bones[k].parent?.add(b);skeleton.bones.push(b);skeleton.boneInverses.push(skeleton.boneInverses[k].clone())
+ }
+ skeleton.init()
  return skeleton
 }
 // Once for each list of weights: horses share geometries, and the bodies of build.ts
@@ -36,22 +45,32 @@ export function supple(mesh:T.SkinnedMesh){
  done.add(weights)
  // The place in the standing horse before any body bent it, or two bodies would disagree.
  const {skinIndex:j,skinWeight:w}=g.attributes,p=g.attributes.rest??g.attributes.position
- for(let i=0;i<p.count;i++){
-  let from=-1;for(let k=0;k<4;k++)if(j.getComponent(i,k)===spine&&w.getComponent(i,k)>0)from=k
-  if(from<0)continue
-  const [front,rear]=share(p.getX(i)),part=front||rear,to=front?chest:loin
-  if(part<.002)continue
-  const have=w.getComponent(i,from),give=have*part
-  let slot=-1;for(let k=0;k<4;k++)if(j.getComponent(i,k)===to&&w.getComponent(i,k)>0)slot=k
+ // Hands a part of what joint one holds here over to joint two.
+ const give=(i:number,one:number,two:number,part:number)=>{
+  let from=-1;for(let k=0;k<4;k++)if(j.getComponent(i,k)===one&&w.getComponent(i,k)>0)from=k
+  if(from<0||part<.002)return
+  const have=w.getComponent(i,from),gives=have*part
+  let slot=-1;for(let k=0;k<4;k++)if(j.getComponent(i,k)===two&&w.getComponent(i,k)>0)slot=k
   if(slot<0)for(let k=0;k<4;k++)if(!(w.getComponent(i,k)>0))slot=k
   if(slot<0){
-   // All four places are taken. The lightest hands over, or the spine itself.
+   // All four places are taken. The lightest hands over, or the joint itself.
    let least=from;for(let k=0;k<4;k++)if(w.getComponent(i,k)<w.getComponent(i,least))least=k
-   if(least===from||give<=w.getComponent(i,least)){if(part>.5)j.setComponent(i,from,to);continue}
-   const lost=w.getComponent(i,least);j.setComponent(i,least,to);w.setComponent(i,least,give+lost);w.setComponent(i,from,have-give);continue
+   if(least===from||gives<=w.getComponent(i,least)){if(part>.5)j.setComponent(i,from,two);return}
+   const lost=w.getComponent(i,least);j.setComponent(i,least,two);w.setComponent(i,least,gives+lost);w.setComponent(i,from,have-gives);return
   }
-  const old=j.getComponent(i,slot)===to?w.getComponent(i,slot):0
-  j.setComponent(i,slot,to);w.setComponent(i,slot,old+give);w.setComponent(i,from,have-give)
+  const old=j.getComponent(i,slot)===two?w.getComponent(i,slot):0
+  j.setComponent(i,slot,two);w.setComponent(i,slot,old+gives);w.setComponent(i,from,have-gives)
+ }
+ const hooves=legs.map(l=>['Foot',PASTERN,'Fetlock','Cannon'].map(j=>id(l+j)))
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),[front,rear]=share(x)
+  give(i,spine,front?chest:loin,front||rear)
+  if(y<.26)for(const [hoof,pastern,fetlock,cannon] of hooves)if(pastern>=0){
+   give(i,hoof,pastern,abovehoof(x,y))
+   // The skin of the fetlock was made for a joint that hardly moved, and a hand's breadth folded into lumps in front.
+   // Now it gives from the middle of the pastern to the end of the cannon.
+   give(i,pastern,fetlock,.42*smooth((y-.098)/.055));give(i,cannon,fetlock,.40*smooth((.238-y)/.050))
+  }
  }
  j.needsUpdate=w.needsUpdate=true
 }
