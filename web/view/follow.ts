@@ -14,8 +14,8 @@ export const stands={
  // Before it stood 4.9 back, 2.04 high and .5 to the side. The pair took 60% of the height
  // of the picture and now takes 70%. Further to the side, so that it still covers no more
  // of the fence although it is larger.
- free:{back:4.25,high:1.82,side:.76,wide:7,sky:.321} as Stand,
- middle:{back:4.25,high:1.82,side:0,wide:7,sky:.321} as Stand,
+ free:{back:4.25,high:1.82,side:.76,wide:7,sky:.319} as Stand,
+ middle:{back:4.25,high:1.82,side:0,wide:7,sky:.319} as Stand,
  // The stand up to 0.12. The far end of the setting Camera distance leads to it.
  high:{back:5.75,high:2.68,side:0,wide:0,sky:.28} as Stand
 }

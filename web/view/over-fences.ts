@@ -63,7 +63,7 @@ export const ring={...arc,
  leaves:[1.5,4,7,13], // over this stretch he gallops off from the landing,
  next:20,        // where the next fence is not nearer than this, or the lens would come close in the last stride before it,
  runs:.2,        // and where he gets further ahead than that the lens hurries after him, by so many metres at the most
- lands:[.055,.05],// radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands
+ lands:[.045,.05],// radians that it looks down and metres that it stays back for each metre that the rail raises it, or his feet would leave the picture just when he lands
  opens:2.5       // degrees that the lens opens while he is in the air, for each metre of it
 }
 // Neither speed nor force jumps at the ends of this step.
