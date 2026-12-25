@@ -77,12 +77,15 @@ const pars=`
 `
 const underAt={value:new T.Vector3()}
 
-const done=new WeakSet<T.Material>()
+// What has this light already. A copy brings the lines of its original with it, and twice would be once too often:
+// a shader that says everything twice is not drawn at all.
+const done=new WeakSet<T.Material>(),ours=new WeakSet<object>()
 export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
  if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
  done.add(m)
  const standard=m instanceof T.MeshStandardMaterial
  if(standard){m.envMap=env}
+ if(ours.has(m.onBeforeCompile)){m.needsUpdate=true;return}
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
  // The copy of a coat that has it (web/view/ghost.ts) brings it along. Twice does not compile.
  if(id.includes('-place'))return
@@ -124,7 +127,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
     }
    `)
  }
- m.needsUpdate=true
+ ours.add(m.onBeforeCompile);m.needsUpdate=true
 }
 
 // ---- Looking at the place ---------------------------------------------------
@@ -251,7 +254,7 @@ onVenue('bounce',({scene,course,low,sun})=>{
    skyOnly.dispose();both.dispose();r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
   }
  }
- const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+ const lit=(root:T.Object3D,list:T.Material[])=>root.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material,o.userData.faint??[]].flat())if(!list.includes(m)&&!(m instanceof T.ShaderMaterial)){list.push(m);litByPlace(m,mirror!.texture,cloudy)}})
  // The second and the third come in for the prize-giving (web/show/honour/company.ts). They
  // stand beside him on the same sand. Without this the ground gave them no light at all.
  const guests=new Map<T.Object3D,T.Material[]>();let many=-1
