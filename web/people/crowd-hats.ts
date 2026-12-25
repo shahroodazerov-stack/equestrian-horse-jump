@@ -137,7 +137,8 @@ export function hats(sc:T.Object3D,all:Guest[],course:Course|undefined,low:boole
  }
  const add=(g:T.InstancedBufferGeometry,m:T.Material,name:string)=>{const mesh=new T.Mesh(g,m);mesh.name=name;mesh.matrixAutoUpdate=false;mesh.receiveShadow=true;sc.add(mesh);return mesh}
  // On the cards: where the picture has its head, by the same table and the same turn as the card itself.
- const far=body(kinds,[0,.33,.62,line,1],low?7:9),slot=new T.InstancedBufferAttribute(new Float32Array(n).fill(-1),1).setUsage(T.DynamicDrawUsage)
+ // Who is still a card stands thirty metres off, where a hat is a dozen pixels wide.
+ const far=body(kinds,[0,.40,line,1],7),slot=new T.InstancedBufferAttribute(new Float32Array(n).fill(-1),1).setUsage(T.DynamicDrawUsage)
  for(const [k,v] of [['place',place],['trait',trait],['cell',cell],['dyeA',dyeA],['dyeB',dyeB],['hold',hold]] as const)far.setAttribute(k,new T.InstancedBufferAttribute(v,4))
  far.setAttribute('slot',slot);far.instanceCount=n;box.expandByScalar(2.4);far.boundingBox=box;far.boundingSphere=box.getBoundingSphere(new T.Sphere())
  const cards=add(far,make('attribute vec4 place,trait,cell;'+acting+restGL+`
