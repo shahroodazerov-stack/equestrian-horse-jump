@@ -29,6 +29,7 @@ import {approach} from '../../stride'
 import {ownBody,realAids} from '../../ride/core'
 import {Coach,Halting,type Aid} from '../../interface/court-cue'
 import {Linger} from '../../interface/linger'
+import {Nudge} from '../../interface/nudge'
 import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
@@ -38,7 +39,7 @@ import {settings} from '../apply'
 import {onRide} from './listen'
 import {boardLine,clocked,colours,entrant,entryName,eventLabel,hint,spoken,titleOf,townOf} from '../format'
 import {Word} from '../../interface/legs'
-import {beatMark,beating} from '../../interface/beat-mark'
+import {beatMark,beating,teaching} from '../../interface/beat-mark'
 import {allowed,minutes,rider,timeOf} from '../../interface/names'
 import {owed} from '../../interface/clock'
 import {input} from '../input'
@@ -123,7 +124,7 @@ export function updateHud(){
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  // In a lesson the trainer speaks, and the page does not say it a second time.
  const ready=!!cue?.[2],now=cue&&!(cue[0]?call.includes('{'+cue[0]+'}'):call)?cue[0]?hint(cue[0])+cue[1]:`<span class="said">${cue[1]}</span>`:''
- const words=!live||j||app.lessonAt>=0?now:line.look(now,s[0]/120)
+ const words=!live||j||app.lessonAt>=0?now:line.look(now,s[0]/120,s[19]>=0)
  if(words!==app.shown){el('cue').innerHTML=ofHorse(words);el('cue').className=ready?'ready':'';app.shown=words}
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.motor,'spot',app.cfg.rumble)}
@@ -201,7 +202,7 @@ function testCue():[string,string,boolean?]|undefined{
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 // What an aid is called when the rider has not found it yet.
-let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown,word=new Word()
+let quiet=new Quiet({leg:0,hand:0,turn:0}),quietOf:unknown,word=new Word(),nudge=new Nudge
 const line=new Linger
 const better={soon:tr`Later`,late:tr`Sooner`,held:tr`Shorter`}
 function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
@@ -211,11 +212,13 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   // A horse with a body of his own is answered in another way, so what was learned before him counts for less.
   const mine=run.version>=ownBody,before=app.disk.rides.filter(r=>r.version>=(mine?ownBody:realAids)&&r.steps.length>200).length
   const country=app.disk.rides.filter(r=>r.version===run.version&&r.c.mode===2&&r.steps.length>200).length
-  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}});word=new Word(run.version)
+  quiet=new Quiet({...before>2?{leg:3,hand:3,turn:3}:quiet.known,...country>2?{gallop:3,check:3}:{gallop:quiet.known.gallop,check:quiet.known.check}});word=new Word(run.version);nudge=new Nudge
  }
  // In a lesson that is hers to say.
  if(app.lessonAt>=0)return
  const help=unpackAssists(helpNow(run)),own=run.version>=ownBody&&!help.takeOff,ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),help,run.version>=30&&app.course.mode!==2),beside=own?word.look(run.s,run.rec.steps):undefined
+ const told=nudge.look(run.s,own&&ask==='leg'&&!teaching())
+ if(told==='well')return ['',tr`That’s it`]
  if(beside&&!beating()&&(!ask||ask==='hands'))return ['jump',better[beside]]
  switch(ask){
   case 'back':return [input.device==='pad'?'back':'down',tr`Hold to step back`]
@@ -223,7 +226,7 @@ function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   // Where he is a body: up in the stirrups with longer reins, and the leg. The help with the leg does it for who leans forward.
   case 'gallop':return own?run.s[St.Perch]<2?['seatUp',tr`Stand in the stirrups`]:run.s[St.Rein]>-1?['reinOut',tr`Longer reins`]:['jump',tr`Leg, and he gallops`]:run.version>=ownBody?['up',tr`Gallop`]:['',hint('up')+hint('jump')+tr`Gallop`]
   case 'check':return help.takeOff?['down',tr`Bring him back`]:run.s[St.Perch]>1?['seatIn',tr`Sit down`]:run.s[St.Rein]<0?['reinIn',tr`Shorter reins`]:['collect',tr`Take, and give`]
-  case 'leg':return beating()?undefined:['jump',help.takeOff?tr`Leg`:own?tr`Leg on the third beat`:tr`Leg as the shoulders lift`]
+  case 'leg':return own?told&&['jump',tr`One push a stride`]:beating()?undefined:['jump',help.takeOff?tr`Leg`:tr`Leg as the shoulders lift`]
   case 'hands':return ['collect',tr`Take, and give`]
   case 'turn':{const right=run.s[14]>0;return ['',hint(right?'latR':'latL')+hint(right?'short':'long')+tr`Inside leg, outside rein`]}
  }

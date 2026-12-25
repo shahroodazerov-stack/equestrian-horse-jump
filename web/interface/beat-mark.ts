@@ -17,8 +17,10 @@ import './beat.css'
 const words={met:'',soon:tr`Too soon`,late:tr`Too late`}
 const at=new Vector3(),saddle=2
 let beat:Beat|undefined,of:unknown,x=0,y=0,seen=false,said='',owed=false
-// Whether the bars are in the picture now. The cue at the strap leaves the beat to them.
+// Whether the bars are in the picture now. The cue at the strap leaves the beat to them, and the line about
+// the leg does so for as long as they are to come back after the next landing.
 export const beating=()=>seen
+export const teaching=()=>wanted()&&!(app.cfg.showBeat===1&&app.cfg.hasBeat)
 function hide(){const m=el('beat');if(m)m.hidden=true;seen=false}
 // The first fence of all has the words for itself, before it and after it.
 const first=()=>{const s=app.run.s,g=app.course.g[s[24]];return app.lessonAt===0&&(s[24]===1?Math.hypot(g.p[0]-s[1],g.p[1]-s[2])<32:s[24]===2&&app.run.sinceTouchdown()<2.6)}
