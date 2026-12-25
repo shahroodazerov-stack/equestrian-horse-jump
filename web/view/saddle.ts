@@ -10,15 +10,13 @@ import {Spring} from '../pursuit'
 import {follow} from './follow'
 export const seat={
  lens:66,          // degrees, as much as he takes in without turning his eyes. With 76 one looked down on a model. With 60 the gloves ended without a cuff over a fence. The next fence is a twenty-fifth smaller than with 64
- // Metres from the middle of the horse with the face at rest. It sits a finger above his eyes and a
- // forearm behind them, so that the withers and the front arch of the saddle cloth stand at the lower edge of the picture:
- // the neck grows out of a horse, and one sits on somebody. With -.12 it was a column that began at the edge, with -.36
- // half of the saddle was in the picture and the fists were at the edge. For this picture his hands come up into it
- // (web/people/ride-fists.ts, which reads its place here, as web/costume/beside.ts does). Head and trunk are left out of
- // the picture by name (web/saddle-view.ts), so nothing else has to be cut off.
- // In motion the withers rock: at -.26 the white fleece under the saddle came up over the edge for a third of all pictures and
- // went again, a flash in each stride. Here it is half of that, and the cloth still stands in the picture nearly all the time.
- forward:-.225,up:2.45,near:.2,
+ // Metres from the middle of the horse with the face at rest. It sits a finger above his eyes and two hands behind them,
+ // so that the front arch of the saddle cloth closes the picture below: the neck grows out of a pair of shoulders, and one
+ // sits on somebody. With -.12 it was a column that began at the edge. The withers rock in every stride: at -.225 the front
+ // edge of the cloth was in the picture for a fifth of a round, at -.37 for nine tenths, here nearly always. For this picture his
+ // hands come up into it (web/people/ride-fists.ts, which reads its place here, as web/costume/beside.ts does). Head and trunk are
+ // left out of the picture by name (web/saddle-view.ts), and so is the fleece under the saddle, whose edge came and went.
+ forward:-.40,up:2.45,near:.2,
  rest:[.10,2.431], // where his face is then, forward and up
  back:.2,ahead:.32,follow:1, // metres it ever goes back when the forehand comes up and forward when he folds, and how much of the way of his face it makes
  rides:1,          // how much of the way of his face up and down a stride. He stands in the irons and takes most of it up in hip and knee himself
@@ -43,8 +41,9 @@ export const seat={
  meets:9,          // how quickly his eyes find the height again that is counted anew when the horse lands
  steady:.10,       // how much of the nod of the horse the eyes let through
  // With reduced motion it is the same picture, but nothing of the stride is in it. Before a fence he
- // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything.
- calm:{up:2.47,soft:22,stands:.12,slow:5}
+ // rises by `stands` metres, slowly, because the neck comes up at the take-off and would hide everything, and
+ // goes forward by `goes`, as he folds: from behind his shoulders one saw both sleeves end.
+ calm:{up:2.47,soft:22,stands:.12,goes:.22,slow:5}
 }
 // Metres and radians at the setting as it comes, for a canter of six metres a second.
 export const ride={
@@ -58,7 +57,7 @@ export const ride={
  bank:.27,             // how much of the lean of the horse the horizon takes. A third is the most
  heave:.016,           // seconds more that the eyes come up late at the take-off: together a hand's breadth
  spine:60,             // his spine gives: a third of a tenth of a second passes from the saddle to the eyes. Higher is stiffer
- knees:.105,bow:.012,  // the landing: down through the knees, and the head with it
+ knees:.105,bow:.012,tips:.035, // the landing: down through the knees, the head with it, and all of him a little forward
  stop:.17,dive:.10,    // the horse brakes and his rider doesn't: forward over the neck, and the eyes go down with it, then he sits back
  knock:.011,jar:.010,  // a rail: metres and radians
  wide:5                // degrees the lens opens at a gallop
@@ -77,7 +76,7 @@ export function saddle(){
   // So they keep the height at which he was coming down, and what is missing is made up within a stride's beat.
   if(dt<=0)gap=falls=0;else{gap*=Math.exp(-dt*seat.meets);const leap=s[17]+gap-tall-falls*dt;if(o.down<.05&&Math.abs(leap)>.03)gap=clip(gap-leap,-.12,.12);falls=(s[17]+gap-tall)/dt}
   const h=s[17]+gap;tall=h
-  if(comfort){const body=high_.track(h,dt,seat.calm.soft);return {forward:seat.forward,side:side_.track(eye.z,dt,seat.leans.calm),up:seat.calm.up+.85*body+seat.calm.stands*near_.track(o.near,dt,seat.calm.slow),down:seat.down,look:0,near:seat.near,roll:0,wide:0}}
+  if(comfort){const body=high_.track(h,dt,seat.calm.soft),up=near_.track(o.near,dt,seat.calm.slow);return {forward:seat.forward+seat.calm.goes*up,side:side_.track(eye.z,dt,seat.leans.calm),up:seat.calm.up+.85*body+seat.calm.stands*up,down:seat.down,look:0,near:seat.near,roll:0,wide:0}}
   const k=strength(o.shake),much=Math.min(1,k)
   const g=soft(t,cut,{ground:[s[19]<0?1:0,11],pace:[fast(s[4]),2.6],lean:[balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll,6],
    weight:[s[told.weight]??0,9],heavy:[s[told.forehand]??0,3],pull:[s[told.against]??0,5],flow:[s[told.flow]??0,1]})
@@ -92,7 +91,7 @@ export function saddle(){
   const land=k*landing(o.down)*clip(s[4]/5)*clip(.45+beat.top()),hit=k*knock(o.knocks,s[0])
   const thrown=much*g.ground*brakes(t,s[4],cut)
   const tug=g.pull*(ride.arms+(1-ride.arms)*b.pull),before=Math.max(0,g.weight),behind=Math.max(0,-g.weight),flat=.5+.5*g.ground
-  const forward=seat.forward+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug)+ride.stop*thrown
+  const forward=seat.forward+far*Math.tanh(on/far)+much*(flat*(ride.fold*before-ride.lean*behind)+ride.pull*tug)+ride.stop*thrown+ride.tips*land
   const up=seat.up+body-much*rise(t,body,ride.heave,cut)+much*flat*(-ride.drop*before+.3*ride.drop*behind)-ride.knees*land+hard*(ride.hang*b.hang-ride.seat*b.sit-ride.back*b.pair-ride.fore*b.fore)-ride.knock*hit
   const meet=o.arc>=0?smooth((o.arc-.55)/.4):1-smooth((o.down-.12)/.6)
   const down=seat.down+near_.track(seat.land*(.4+.6*much)*meet-seat.lift*o.near-seat.steady*much*s[18]*(.35+.65*g.ground),dt,seat.lids)

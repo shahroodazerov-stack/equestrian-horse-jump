@@ -5,6 +5,8 @@ import type {Object3D,Mesh,Material} from 'three'
 // materials and stay too.
 // When the horse throws up his neck the rider goes past it and the lens stays behind him. Then
 // his own arms would hang before it like curtains, so they are left out for that moment too.
+// The fleece between saddle and saddle cloth is left out as well. From up here one looks onto its edge: a grey plate
+// that came up behind the cloth in every stride and went again. The cloth goes on under it as far as the saddle.
 export function headless(rider:Object3D,on:boolean,armless?:boolean){
  rider.userData.headless=on;if(armless!==undefined)rider.userData.armless=armless
  const bare=on&&!!rider.userData.armless
@@ -15,4 +17,5 @@ export function headless(rider:Object3D,on:boolean,armless?:boolean){
   if(o.userData.bare){o.userData.bare.value=on?1:0;for(const q of [m].flat())if(q)q.colorWrite=q.depthWrite=!bare}
   if(m&&/^Rider (skin|eye|strand|locks|hair)$/.test(o.name))m.colorWrite=m.depthWrite=!on
  })
+ const fleece=rider.parent?.getObjectByName('Tack fleece');if(fleece)fleece.visible=!on
 }
