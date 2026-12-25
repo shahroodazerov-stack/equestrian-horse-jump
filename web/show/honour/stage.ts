@@ -295,7 +295,7 @@ function reins(w:Show,o:One,i:number){
  // One comes back before a bend, and so do all of them.
  return {turn:hands.turn(m.at,m.run.s,c?.[0]??0),gap:loose(!!w.ones[i-1]?.who.you),most:min(...w.ones.map(q=>hands.most(q.run!.at))),...(c&&c[1]?{pace:.6*c[1]}:{})}
 }
-function greet(w:Show){if(w.at-w.greeted<rests)return;w.greeted=w.at;app.audio.greet(w.course,true,Math.round(w.course.limit)*7+ ++w.times)}
+function greet(w:Show){if(w.at-w.greeted<rests)return;w.greeted=w.at;w.times++;app.audio.wave(w.course,w.times,Math.round(w.course.limit)*7+w.times)}
 function draw(w:Show,now:number,dt:number){
  const name=cut(w).shot,begun=w.cuts.slice(0,w.cut).reduce((t,c)=>t+c.long,0),t=w.at-begun,mine=w.ones[w.honour.mine],moving=lapping(name),clock=w.ticks/120
  const ride=name==='ride',salute=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,bow=ride?hand(w.at-w.greeted):salute,version=app.lastResult.version

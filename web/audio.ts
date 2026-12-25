@@ -16,7 +16,7 @@ import {Bed} from './sound/bed'
 import {Nature} from './sound/nature'
 import type {Sight} from './sound/sights'
 import {Sounding,awake} from './sound/sounding'
-import {ovation,burst,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
+import {ovation,burst,wave,stir,together,relief,verdict,Ovation,type Farewell} from './sound/ovation'
 import {together as wellJumped} from './sound/ear'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf,sitsUp} from './sound/place'
@@ -422,6 +422,11 @@ export class ArenaAudio{
  greet(c:Course,home:boolean,seed:number){
   const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
   const o=new Ovation(a,this.stand!,this.packs);o.play(burst(home,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
+ }
+ // The rider on the lap of honour greets the stand, for the `nth` time.
+ wave(c:Course,nth:number,seed:number){
+  const a=this.a;if(!a||!awake(a)||placeOf(c).alone||!this.packs.count('clap'))return
+  const o=new Ovation(a,this.stand!,this.packs);o.play(wave(nth,placeOf(c),seed),a.currentTime+.05,(x,at)=>this.told(x,at));this.cheers=[...this.cheers.slice(-3),o]
  }
  // They stay quiet for so many seconds, as they do when the winner is honoured.
  still(seconds:number){if(this.a)this.quiet=this.a.currentTime+seconds}

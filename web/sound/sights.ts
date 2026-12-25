@@ -1,5 +1,6 @@
 // Each course across the country has one big moment: birds that rise from the sand, jets, a
-// steam train on its viaduct, a gust through the cherries, a herd beside the ride. The
+// steam train on its viaduct, a gust through the cherries, a herd beside the ride, balloons,
+// deer, macaws. The
 // countryside says where it is and how much of it there is (web/nature/moments), and here
 // it gets a sound. Plain numbers like air.ts. nature.ts plays them from public/sound/sights.mp3.
 import {smooth} from './place'
@@ -14,6 +15,11 @@ export const sights:Readonly<Record<string,Voice>>={
  lavender:{db:-29,near:62,once:[[4,'jets',-29]]},
  heather:{bed:'steam',db:-35,near:85,once:[[.2,'whistle',-37],[9,'whistle',-42]]},
  blossom:{bed:'gust',db:-36,near:1e3,once:[[2.5,'temple',-40]]},
+ // Balloons over the bluegrass: flame, and then again nothing.
+ bluegrass:{db:-34,near:70,once:[[1.2,'burner',-34],[5.4,'burner',-38],[11,'burner',-35],[17.5,'burner',-39],[25,'burner',-37]]},
+ // One of the deer has seen him, and then forty of them run.
+ autumn:{bed:'herd',db:-39,near:18,once:[[.1,'deer',-37],[3.2,'deer',-42]]},
+ jungle:{db:-34,near:40,once:[[.3,'macaw',-35],[2.4,'macaw',-37],[4.1,'macaw',-35],[6.6,'macaw',-39],[9.5,'macaw',-43]]},
  alps:{bed:'herd',db:-34,near:14,once:[[2.5,'snort',-40],[8,'snort',-42]]}
 }
 // From where he sits: how far away it is, and on which side.
