@@ -44,7 +44,7 @@ function season():Line{
 // What "Ride now" will be: the next lesson for somebody who is still learning,
 // otherwise the last course again. Whoever has a career is no longer a pupil: the lessons
 // wait under Training.
-function now():Line{
+export function now():Line{
  // The horse of the first evening still stands at the ring.
  if(walkWaits()){const home=walkHome();return {act:home.act,name:home.text,fact:tr`Paris, after the class`}}
  const n=riding()?-1:nextLesson(),last=app.disk.rides[0],learning=n>=0&&(!last||lessons.some(c=>c.id===last.c.id)||isFirstNight(last.c)||pausing(app.disk))

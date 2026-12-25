@@ -27,18 +27,21 @@ export function sew(parts:Parts):Suit{
  const own=pieces.filter(n=>parts.has(n)),used=(n:Piece)=>{
   // Of the skin only the shadow is needed here.
   const g=parts.get(n)!.geometry,short=(g.userData.lite as T.BufferAttribute|undefined)??g.index!
-  return n==='skin'?[...new Set(short.array as Uint32Array)]:Array.from({length:g.attributes.position.count},(_,i)=>i)
+  return n==='skin'?Uint32Array.from(new Set(short.array as Uint32Array)):Uint32Array.from({length:g.attributes.position.count},(_,i)=>i)
  },picks=own.map(used),n=picks.reduce((s,p)=>s+p.length,0)
  const at=new Float32Array(3*n),up=new Int8Array(4*n),uv=new Float32Array(2*n),rest=new Int16Array(4*n),tint=new Uint8Array(4*n),joint=new Uint8Array(4*n),pull=new Uint8Array(4*n)
  const lists:Lists={full:new Map(),lite:new Map()};let from=0
  own.forEach((name,k)=>{
   const g=parts.get(name)!.geometry,{position:p,normal:q,uv:t,_rest:r,color:c,skinIndex:j,skinWeight:w}=g.attributes,to=new Int32Array(p.count).fill(-1),id=pieces.indexOf(name)
   picks[k].forEach((i,m)=>{
-   const o=from+m;to[i]=o
-   at.set([p.getX(i),p.getY(i),p.getZ(i)],3*o);up.set([q.getX(i)*127,q.getY(i)*127,q.getZ(i)*127].map(Math.round),4*o);uv.set([t.getX(i),t.getY(i)],2*o)
-   rest.set([...(r?[r.getX(i),r.getY(i),r.getZ(i)].map(v=>Math.round(v*32767)):[0,0,0]),id*1000],4*o)
-   tint.set([c.getX(i),c.getY(i),c.getZ(i),c.getW(i)].map(v=>Math.round(v*255)),4*o);joint.set([j.getX(i),j.getY(i),j.getZ(i),j.getW(i)],4*o)
-   pull.set([w.getX(i),w.getY(i),w.getZ(i),w.getW(i)].map(v=>Math.round(v*255)),4*o)
+   const o=from+m,a=4*o,b=3*o;to[i]=o
+   at[b]=p.getX(i);at[b+1]=p.getY(i);at[b+2]=p.getZ(i);uv[2*o]=t.getX(i);uv[2*o+1]=t.getY(i)
+   up[a]=Math.round(q.getX(i)*127);up[a+1]=Math.round(q.getY(i)*127);up[a+2]=Math.round(q.getZ(i)*127)
+   if(r){rest[a]=Math.round(r.getX(i)*32767);rest[a+1]=Math.round(r.getY(i)*32767);rest[a+2]=Math.round(r.getZ(i)*32767)}
+   rest[a+3]=id*1000
+   tint[a]=Math.round(c.getX(i)*255);tint[a+1]=Math.round(c.getY(i)*255);tint[a+2]=Math.round(c.getZ(i)*255);tint[a+3]=Math.round(c.getW(i)*255)
+   joint[a]=j.getX(i);joint[a+1]=j.getY(i);joint[a+2]=j.getZ(i);joint[a+3]=j.getW(i)
+   pull[a]=Math.round(w.getX(i)*255);pull[a+1]=Math.round(w.getY(i)*255);pull[a+2]=Math.round(w.getZ(i)*255);pull[a+3]=Math.round(w.getW(i)*255)
   })
   const moved=(list:ArrayLike<number>)=>Uint32Array.from(list,i=>to[i]),short=(g.userData.lite as T.BufferAttribute|undefined)??g.index!
   if(name!=='skin')lists.full.set(name,moved(g.index!.array))
